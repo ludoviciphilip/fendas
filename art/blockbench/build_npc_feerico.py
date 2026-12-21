@@ -282,7 +282,9 @@ def gem(m, name, x, y, z, c, hi, dk, d=1.2):
 def mercadora():
     m = Model()
     skeleton(m)
-    m.bone("wings", "body", (0, 19.5, 4.4))
+    # um osso por lado, com a dobradiça na base: a animação bate as asas em sentidos opostos
+    m.bone("wingE", "body", (-3.4, 19.5, 4.4))
+    m.bone("wingD", "body", (3.4, 19.5, 4.4))
     SKIN, HAIR, ROBE, MOSS = "e0a892", "6c5a30", "776684", "58702c"
     skin = flat(SKIN)
     robe = stained(ROBE, MOSS)
@@ -354,8 +356,8 @@ def mercadora():
 
     # asas
     for n, side, x0, x1 in (("e", -1, -14.5, -3.4), ("d", 1, 3.4, 14.0)):
-        m.box("wings", f"asa_cima_{n}", (x0, 18.0, 4.3), (x1, 29.5, 4.55), wing(UPPER, UPPER_V, side))
-        m.box("wings", f"asa_baixo_{n}", (x0 + (1.0 if side < 0 else 0), 11.6, 4.7),
+        m.box(f"wing{n.upper()}", f"asa_cima_{n}", (x0, 18.0, 4.3), (x1, 29.5, 4.55), wing(UPPER, UPPER_V, side))
+        m.box(f"wing{n.upper()}", f"asa_baixo_{n}", (x0 + (1.0 if side < 0 else 0), 11.6, 4.7),
               (x1 - (0 if side < 0 else 1.0), 19.0, 4.95), wing(LOWER, LOWER_V, side))
 
     # braco esquerdo da tela: dobrado, mao segurando a alca

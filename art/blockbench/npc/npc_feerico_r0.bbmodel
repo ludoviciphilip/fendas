@@ -3614,7 +3614,7 @@
    "name": "asa_cima_e",
    "type": "cube",
    "origin": [
-    0,
+    3.4,
     19.5,
     4.4
    ],
@@ -3692,7 +3692,7 @@
    "name": "asa_baixo_e",
    "type": "cube",
    "origin": [
-    0,
+    3.4,
     19.5,
     4.4
    ],
@@ -3770,7 +3770,7 @@
    "name": "asa_cima_d",
    "type": "cube",
    "origin": [
-    0,
+    -3.4,
     19.5,
     4.4
    ],
@@ -3848,7 +3848,7 @@
    "name": "asa_baixo_d",
    "type": "cube",
    "origin": [
-    0,
+    -3.4,
     19.5,
     4.4
    ],
@@ -7276,10 +7276,32 @@
    "locked": false
   },
   {
-   "uuid": "32574343-4950-5fb5-9948-19a6657412fe",
-   "name": "wings",
+   "uuid": "1ee2825e-0ded-525f-9332-a3bb6458ca5d",
+   "name": "wingE",
    "origin": [
+    3.4,
+    19.5,
+    4.4
+   ],
+   "rotation": [
     0,
+    0,
+    0
+   ],
+   "export": true,
+   "visibility": true,
+   "mirror_uv": false,
+   "reset": false,
+   "color": 0,
+   "autouv": 0,
+   "shade": true,
+   "locked": false
+  },
+  {
+   "uuid": "d75c7c3c-1510-50f9-8cf6-0e3ef25bfde4",
+   "name": "wingD",
+   "origin": [
+    -3.4,
     19.5,
     4.4
    ],
@@ -7366,11 +7388,17 @@
        ]
       },
       {
-       "uuid": "32574343-4950-5fb5-9948-19a6657412fe",
+       "uuid": "1ee2825e-0ded-525f-9332-a3bb6458ca5d",
        "isOpen": false,
        "children": [
         "d33ca41b-8855-5b94-87fb-052a1d4dc8e1",
-        "c80e8120-2730-5939-85f3-54e2b4145aa4",
+        "c80e8120-2730-5939-85f3-54e2b4145aa4"
+       ]
+      },
+      {
+       "uuid": "d75c7c3c-1510-50f9-8cf6-0e3ef25bfde4",
+       "isOpen": false,
+       "children": [
         "e9044f0d-56dc-5731-94b3-9867684d2078",
         "456e898d-ffda-5a94-b01b-bc8e41c52c4b"
        ]

@@ -2232,6 +2232,8 @@ def write_animations():
             "loop": True,
             "bones": {
                 "wings": {"rotation": [0, 0, "math.sin(query.life_time*900)*14"]},
+                "wingE": {"rotation": [0, "math.sin(query.life_time*900)*20", 0]},
+                "wingD": {"rotation": [0, "-math.sin(query.life_time*900)*20", 0]},
             },
         },
         "animation.fendas.npc.tail_sway": {
