@@ -42,9 +42,7 @@ def clip(fam, L, keys, start_guard=True, end_guard=True, extra=None):
     for b, kfs in bones.items():
         rot = {f"{t:.2f}": [round(float(x), 1) for x in v] for t, v in kfs}
         out[b] = {"rotation": rot}
-    for b in ("rightArm", "rightItem"):
-        if b in out:
-            out[b]["override_previous_animation"] = True  # some com o "abano" vanilla por cima
+    # sem override_previous_animation: com ele o /playanimation não aparecia no cliente (0.5.8)
     return round(L, 2), out
 
 

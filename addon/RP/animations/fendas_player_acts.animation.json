@@ -31,8 +31,7 @@
        20.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -61,8 +60,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -154,8 +152,7 @@
        20.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -184,8 +181,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -277,8 +273,7 @@
        20.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -307,8 +302,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -400,8 +394,7 @@
        20.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -430,8 +423,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -523,8 +515,7 @@
        20.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -553,8 +544,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -646,8 +636,7 @@
        15.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -676,8 +665,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -769,8 +757,7 @@
        15.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -799,8 +786,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -892,8 +878,7 @@
        15.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -922,8 +907,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -1015,8 +999,7 @@
        0,
        0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -1045,8 +1028,7 @@
        0,
        0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -1138,8 +1120,7 @@
        20.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -1168,8 +1149,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -1261,8 +1241,7 @@
        20.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -1291,8 +1270,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -1384,8 +1362,7 @@
        0,
        0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -1414,8 +1391,7 @@
        0,
        0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -1507,8 +1483,7 @@
        10.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -1537,8 +1512,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -1635,8 +1609,7 @@
        10.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -1670,8 +1643,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -1773,8 +1745,7 @@
        10.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -1803,8 +1774,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -1896,8 +1866,7 @@
        10.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -1926,8 +1895,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -2019,8 +1987,7 @@
        10.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -2049,8 +2016,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -2142,8 +2108,7 @@
        10.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -2172,8 +2137,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -2265,8 +2229,7 @@
        10.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -2295,8 +2258,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -2388,8 +2350,7 @@
        10.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -2418,8 +2379,7 @@
        0.0,
        0.0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
@@ -2511,8 +2471,7 @@
        0,
        0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "rightItem": {
      "rotation": {
@@ -2541,8 +2500,7 @@
        0,
        0
       ]
-     },
-     "override_previous_animation": true
+     }
     },
     "leftArm": {
      "rotation": {
