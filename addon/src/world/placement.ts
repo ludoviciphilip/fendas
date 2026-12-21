@@ -284,32 +284,47 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, sites: Record
       const jr = i ? rng(hashStr(id + ":try" + i)) : undefined;
       const ox = rec.cx + (jr ? jr.int(-footprint * 2, footprint * 2) : 0);
       const oz = rec.cz + (jr ? jr.int(-footprint * 2, footprint * 2) : 0);
-      if (!dim.isChunkLoaded({ x: ox, y: 64, z: oz })) continue;
-      const top = await stableTopmost(dim, ox, oz);
-      if (!top) continue;
-      let biome = "";
-      try {
-        biome = dim.getBiome({ x: ox, y: top.y, z: oz }).id;
-      } catch {}
-      if (BAD_BIOME.some((b) => biome.includes(b))) continue;
-      if (def.biomeAvoid?.some((b) => biome.includes(b))) continue;
-      const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
-      if (!prefers && i < tries - 1) continue; // última tentativa aceita qualquer terreno seco
-      // amostra o footprint+anel ANTES de nivelar: rejeita litoral/lago (água demais) e
-      // terreno íngreme demais (vira pilar/parede) — pede outra tentativa de posição em
-      // vez de nivelar em cima de um sítio ruim (causa raiz do bug "vila-pilar" do QA).
-      const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
-      if (!terrain || terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) continue;
-      if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 1) continue; // última tentativa aceita, mas ainda assim nivelado com anel
-      const groundY = terrain.medianY;
-      const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
-      const R = footprint + 8;
-      const areaId = "fendas_struct_" + id.replace(/[^a-z0-9]/gi, "_");
-      await withArea(dim, areaId, { x: ox - R, y: groundY - 10, z: oz - R }, { x: ox + R, y: groundY + 24, z: oz + R }, async () => {
-        if (!dim.isChunkLoaded(center)) throw new Error("área de geração não carregou");
-        await awaitJob(flatten(dim, { x: ox, y: groundY, z: oz }, footprint, biome.includes("desert")));
-        await awaitJob(def.build(dim, center, id));
-      });
+      // v0.11.8: o sítio pode estar fora dos chunks carregados pelo jogador (gatilho maior) —
+      // carrega uma área temporária só pra sondar o terreno.
+      const probe = async (): Promise<Vector3 | undefined> => {
+        const top = await stableTopmost(dim, ox, oz);
+        if (!top) return undefined;
+        let biome = "";
+        try {
+          biome = dim.getBiome({ x: ox, y: top.y, z: oz }).id;
+        } catch {}
+        if (BAD_BIOME.some((b) => biome.includes(b))) return undefined;
+        if (def.biomeAvoid?.some((b) => biome.includes(b))) return undefined;
+        const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
+        if (!prefers && i < tries - 1) return undefined; // última tentativa aceita qualquer terreno seco
+        // amostra o footprint+anel ANTES de nivelar: rejeita litoral/lago (água demais) e
+        // terreno íngreme demais (vira pilar/parede) — pede outra tentativa de posição em
+        // vez de nivelar em cima de um sítio ruim (causa raiz do bug "vila-pilar" do QA).
+        const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
+        if (!terrain || terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) return undefined;
+        if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 1) return undefined; // última tentativa aceita, mas ainda assim nivelado com anel
+        const groundY = terrain.medianY;
+        const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
+        const R = footprint + 8;
+        const areaId = "fendas_struct_" + id.replace(/[^a-z0-9]/gi, "_");
+        await withArea(dim, areaId, { x: ox - R, y: groundY - 10, z: oz - R }, { x: ox + R, y: groundY + 24, z: oz + R }, async () => {
+          if (!dim.isChunkLoaded(center)) throw new Error("área de geração não carregou");
+          await awaitJob(flatten(dim, { x: ox, y: groundY, z: oz }, footprint, biome.includes("desert")));
+          await awaitJob(def.build(dim, center, id));
+        });
+
+        return center;
+      };
+      let got: Vector3 | undefined;
+      if (dim.isChunkLoaded({ x: ox, y: 64, z: oz })) got = await probe();
+      else {
+        const pr = footprint + 8;
+        await withArea(dim, "fendas_probe_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - pr, y: 0, z: oz - pr }, { x: ox + pr, y: 100, z: oz + pr }, async () => {
+          got = await probe();
+        });
+      }
+      if (!got) continue;
+      const center = got;
       rec.center = center;
       placed = true;
     }
@@ -370,6 +385,27 @@ function tick() {
               try {
                 if (dim.isChunkLoaded({ x: rec.cx, y: 64, z: rec.cz })) biome = dim.getBiome({ x: rec.cx, y: 64, z: rec.cz }).id;
               } catch {}
+              if (!biome) {
+                // v0.11.8: candidato fora dos chunks carregados — espia o bioma com uma área temporária
+                const gk = `peek:${def.group}:${rx},${rz}`;
+                if (!generatingNow.has(gk)) {
+                  generatingNow.add(gk);
+                  const c = { x: rec.cx, z: rec.cz };
+                  void withArea(dim, "fendas_peek_" + `${def.group}_${rx}_${rz}`.replace(/[^a-z0-9_]/gi, "_"), { x: c.x - 4, y: 60, z: c.z - 4 }, { x: c.x + 4, y: 70, z: c.z + 4 }, async () => {
+                    let b = "";
+                    try {
+                      b = dim.getBiome({ x: c.x, y: 64, z: c.z }).id;
+                    } catch {}
+                    const siblings = [...TYPES.values()].filter((d) => d.group === def.group);
+                    const matches = b ? siblings.filter((d) => d.biomePrefer?.some((x) => b.includes(x))) : [];
+                    const pool = matches.length ? matches : siblings;
+                    if (!groupOwner(def.group!, rx, rz)) setGroupOwner(def.group!, rx, rz, rng(hashStr(`${getSalt()}:groupowner:${def.group}:${rx},${rz}`)).pick(pool).id);
+                  })
+                    .catch(() => {})
+                    .finally(() => generatingNow.delete(gk));
+                }
+                continue;
+              }
               if (biome) {
                 const siblings = [...TYPES.values()].filter((d) => d.group === def.group);
                 const matches = siblings.filter((d) => d.biomePrefer?.some((b) => biome.includes(b)));
@@ -514,4 +550,42 @@ export function findSafeStandY(dim: Dimension, x: number, z: number, hintY?: num
 /** Admin/teste: tipos de estrutura conhecidos (p/ `/fendas:locais` e `/fendas:irpara`). */
 export function registeredTypeIds(): string[] {
   return [...TYPES.keys()];
+}
+
+
+/** v0.11.8: rumores — sítios (gerados ou candidatos) de um grupo/tipo mais próximos do jogador,
+ *  pra o Diário apontar direção e distância. Não gera nada; só lê a grade determinística. */
+export function nearbySites(loc: Vector3, opts: { group?: string; type?: string; regions?: number }): { cx: number; cz: number; type?: string; status: string; dist: number }[] {
+  const defs = [...TYPES.values()].filter((d) => (opts.group ? d.group === opts.group : d.id === opts.type));
+  if (!defs.length) return [];
+  const d0 = defs[0];
+  const size = d0.regionSize ?? DEFAULT_REGION_SIZE;
+  const sites = loadSites();
+  const sp = worldSpawnXZ();
+  const out: { cx: number; cz: number; type?: string; status: string; dist: number }[] = [];
+  const R = opts.regions ?? 2;
+  const prx = regionOf(loc.x, size);
+  const prz = regionOf(loc.z, size);
+  for (let rx = prx - R; rx <= prx + R; rx++) {
+    for (let rz = prz - R; rz <= prz + R; rz++) {
+      const cand = candidateFor(d0.id, rx, rz, size, d0.group);
+      if (Math.hypot(cand.cx - sp.x, cand.cz - sp.z) < (d0.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) continue;
+      let type: string | undefined = d0.group ? groupOwner(d0.group, rx, rz) : d0.id;
+      let status = "pending";
+      let cx = cand.cx;
+      let cz = cand.cz;
+      for (const d of defs) {
+        const r = sites[key(d.id, rx, rz)];
+        if (r?.status === "done") {
+          status = "done";
+          type = d.id;
+          cx = r.center?.x ?? r.cx;
+          cz = r.center?.z ?? r.cz;
+        }
+      }
+      if (type && sites[key(type, rx, rz)]?.status === "skipped") continue;
+      out.push({ cx, cz, type, status, dist: Math.hypot(cx - loc.x, cz - loc.z) });
+    }
+  }
+  return out.sort((a, b) => a.dist - b.dist);
 }

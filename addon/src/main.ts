@@ -34,6 +34,7 @@ import { startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
 import { startPlacement } from "./world/placement";
+import { startBossNames } from "./boss/bossnames";
 import { startVillages } from "./world/villages";
 import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from "./world/enemies";
 import { startAmbient } from "./world/ambient";
@@ -496,6 +497,7 @@ function start() {
   startQuests();
   startChains();
   startPlacement();
+  startBossNames();
   startVillages();
   startEnemyAi();
   startEnemySpawning();

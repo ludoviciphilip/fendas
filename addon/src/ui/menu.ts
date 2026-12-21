@@ -17,6 +17,7 @@ import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
 import { ato1Text } from "../quests/ato1";
 import { activeChainLines } from "../quests/chains";
 import { repBar } from "../races/reputation";
+import { nearbySites } from "../world/placement";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { SCHOOL_NAME, catalystFor, fmtScaling, mainhand, scaleBonus, weaponKind, weaponScaling } from "../build/scaling";
 
@@ -256,13 +257,32 @@ export async function openDiario(p: Player): Promise<void> {
   }
 }
 
+/** v0.11.8: rumores de viajantes — direção e distância aproximada dos vilarejos mais próximos. */
+function rumores(p: Player): string {
+  if (p.dimension.id !== "minecraft:overworld") return "§8(Rumores de vilarejos só chegam no mundo normal.)\n\n";
+  const near = nearbySites(p.location, { group: "vila", regions: 2 }).slice(0, 3);
+  if (!near.length) return "";
+  const rumo = (dx: number, dz: number) => {
+    const a = (Math.atan2(dx, -dz) * 180) / Math.PI;
+    const n = ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"];
+    return n[Math.round(((a + 360) % 360) / 45) % 8];
+  };
+  const out = near.map((s) => {
+    const race = s.type ? RACES.find((r) => s.type === "vila_" + r.id) : undefined;
+    const who = race ? `${race.color}vilarejo ${race.name}§7` : "§7um vilarejo";
+    const dist = s.dist < 200 ? "aqui perto" : `~${Math.round(s.dist / 100) * 100} blocos`;
+    return `§7• ${who} — ${dist} ao §f${rumo(s.cx - p.location.x, s.cz - p.location.z)}§7${s.status === "done" ? " §8(visitado)" : ""}`;
+  });
+  return "§6Rumores de viajantes§r\n" + out.join("\n") + "\n\n";
+}
+
 /** página "Povos" do Diário: reputação por raça com barra + tier, pedido na task do v0.11. */
 async function povosMenu(p: Player): Promise<void> {
   const d = getData(p);
   const lines = RACES.map((r) => `${r.color}${r.name}§r\n${repBar(d.rep[r.id] ?? 0)}`);
   await new ActionFormData()
     .title("Povos — Reputação")
-    .body(lines.join("\n\n") + "\n\n§8Tiers: Desconhecido (0) · Conhecido (20) · Amigo (40) · Honrado (70) · Exaltado (100)\n§8Reputação sobe com cadeias de missões das vilas (fala com o Posto de Missões).")
+    .body(rumores(p) + lines.join("\n\n") + "\n\n§8Tiers: Desconhecido (0) · Conhecido (20) · Amigo (40) · Honrado (70) · Exaltado (100)\n§8Reputação sobe com cadeias de missões das vilas (fala com o Posto de Missões).")
     .button("§7Voltar")
     .show(p);
   return openDiario(p);

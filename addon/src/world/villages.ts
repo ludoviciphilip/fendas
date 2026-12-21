@@ -1458,7 +1458,7 @@ export function registerVillage(plan: VillagePlan) {
     },
     onDone: (center, siteId) => registerVillageRecord(plan, center, siteId),
   };
-  registerStructureType({ ...def, group: "vila" });
+  registerStructureType({ ...def, group: "vila", triggerRadius: Math.max(def.triggerRadius ?? 0, 320) }); // v0.11.8: gatilho maior (sonda com área temporária)
   if (plan.ambient) VILLAGE_AMBIENT.set(plan.raceId, plan.ambient);
 }
 
