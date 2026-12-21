@@ -68,6 +68,9 @@
 6. **Reinos, castelos e fortes** (estruturas grandes e raras): castelo em ruínas com chefe, forte de bandidos,
    torre de mago abandonada (feitiços raros).
 
+**Decisões do grupo (21/12):** a 0.11 sai inteira de uma vez (sem fatias), com calma; vilarejos raros
+(~1 a cada 1500 blocos, cada um é uma descoberta); ordem de construção: Herdeiros e Feéricos primeiro.
+
 **Fora da 0.11:** segundo Reino (fica para 0.12), sistema de facções em guerra.
 
 ## 0.12 — "Segundo Reino"
