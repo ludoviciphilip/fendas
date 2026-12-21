@@ -30,6 +30,7 @@ import {
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
+import { speedTrail, swingTrail } from "./trails";
 import { lockTarget, onSneakTap } from "./lockon";
 import {
   applyVigor,
@@ -488,6 +489,7 @@ export function tryDodge(p: Player) {
   r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * 1.5) : IFRAMES);
   playAct(p, "dodge");
   dodgeFeel(p);
+  speedTrail(p, COL.branco, 5, false);
   fx(p.dimension, "fendas:smoke", { ...p.location, y: p.location.y + 0.4 }, { color: [0.85, 0.88, 0.95, 0.6], count: 6, radius: 0.3, size: 0.35, speed: 0.4 });
   fx(p.dimension, "fendas:mote", { ...p.location, y: p.location.y + 1 }, { color: COL.vento, count: 6, speed: 0.8, size: 0.08 });
   // rastro de "pós-imagem" ao longo da trajetória
@@ -513,7 +515,7 @@ export function tryDash(p: Player) {
   } catch {}
   playAct(p, "dash");
   dashFeel(p);
-  afterimage(p, COL.vento);
+  speedTrail(p, COL.vento, 7, true);
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.4, 1.3);
 }
 /** investida no ar; gatilho: Pular duas vezes sem estar no chão; 1 por salto */
@@ -529,7 +531,7 @@ export function tryAirDash(p: Player) {
   } catch {}
   playAct(p, "dash");
   dashFeel(p);
-  afterimage(p, COL.gelo);
+  speedTrail(p, COL.gelo, 7, true);
 }
 /** deslize; gatilho: agachar enquanto correndo */
 export function trySlide(p: Player) {
@@ -613,7 +615,9 @@ export function startCombat() {
       const mainhandHeavy = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
       const heavyFam = weaponFamily(mainhandHeavy);
       system.run(() => {
-        playAct(p, heavyActId(heavyFam.id));
+        const act = heavyActId(heavyFam.id);
+        playAct(p, act);
+        swingTrail(p, act, heavyFam.color, true);
         hitFeel(p, "heavy");
       });
     } else {
@@ -646,7 +650,7 @@ export function startCombat() {
       const actId = big ? finisherActId(fam.id) : comboActId(fam.id, step);
       system.run(() => {
         playAct(p, actId);
-        slashArc(p, fam.color, big);
+        swingTrail(p, actId, fam.color, big);
         hitFeel(p, big ? "finisher" : step > 1 ? "combo" : "light");
       });
     }

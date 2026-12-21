@@ -101,6 +101,16 @@ def slash(im, d):
     d.arc([1, 1, 14, 14], start=200, end=340, fill=(255, 255, 255, 255), width=3)
     d.arc([3, 3, 12, 12], start=205, end=335, fill=(255, 255, 255, 160), width=1)
 sprite(16, slash)
+def streak(im, d):
+    # traço horizontal macio (rastro): brilhante no meio, some nas pontas e nas bordas
+    for y in range(16):
+        for x in range(16):
+            fy = abs(y + 0.5 - 8) / 3.2
+            fx_ = abs(x + 0.5 - 8) / 8
+            if fy < 1 and fx_ < 1:
+                a = int(255 * (1 - fy) ** 1.5 * (1 - fx_ ** 2))
+                im.putpixel((x, y), (255, 255, 255, a))
+sprite(17, streak)
 
 # círculo mágico (64x64 em 0,64) e anel de alerta (64x64 em 64,64)
 def magic_circle():
@@ -321,6 +331,30 @@ effect("fendas:slash", "particles_add", {
     "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": 0},
     "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.18"},
     "minecraft:particle_appearance_billboard": {"size": ["(variable.size ?? 0.4)", "(variable.size ?? 0.4)"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(16)},
+    "minecraft:particle_appearance_tinting": COLOR,
+})
+
+# 20. rastro: ponto de brilho parado que some (seguro em qualquer versão; forma a fita do golpe)
+effect("fendas:trail", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.22"},
+    "minecraft:particle_appearance_billboard": bb("(variable.size ?? 0.2)", 0, "lookat_xyz"),
+    "minecraft:particle_appearance_tinting": COLOR,
+})
+# 21. risco direcional (alinhado à direção variable.dx/dy/dz): fita do golpe e linhas de velocidade do dash
+effect("fendas:streak", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {"direction": ["variable.dx ?? 1", "variable.dy ?? 0", "variable.dz ?? 0"]},
+    "minecraft:particle_initial_speed": 0.6,
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.22"},
+    "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 12},
+    "minecraft:particle_appearance_billboard": {
+        "size": ["(variable.radius ?? 0.5) * (1 - 0.5 * variable.particle_age / variable.particle_lifetime)", "(variable.size ?? 0.1) * (1 - 0.7 * variable.particle_age / variable.particle_lifetime)"],
+        "facing_camera_mode": "lookat_direction",
+        "direction": {"mode": "derive_from_velocity", "min_speed_threshold": 0.001},
+        "uv": uv_cell(17),
+    },
     "minecraft:particle_appearance_tinting": COLOR,
 })
 

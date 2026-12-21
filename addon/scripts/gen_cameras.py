@@ -35,17 +35,17 @@ PRESETS = [
     # radius curto para não perder o personagem atrás de paredes/mobs.
     preset(
         "fendas:ombro",
-        radius=4.0,
-        view_offset=[1.1, 0.35],
-        entity_offset=[0.0, 1.55, 0.0],
+        radius=3.6,
+        view_offset=[1.0, 0.0],
+        entity_offset=[0.0, 1.2, 0.0],  # v0.6: mais baixa (estava alta demais)
         player_effects=True,
     ),
     # Espelho: ombro esquerdo.
     preset(
         "fendas:ombro_esq",
-        radius=4.0,
-        view_offset=[-1.1, 0.35],
-        entity_offset=[0.0, 1.55, 0.0],
+        radius=3.6,
+        view_offset=[-1.0, 0.0],
+        entity_offset=[0.0, 1.2, 0.0],  # v0.6: mais baixa (estava alta demais)
         player_effects=True,
     ),
     # Câmera de batalha (Zéfira): mais larga/recuada para enquadrar o boss,

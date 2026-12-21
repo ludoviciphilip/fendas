@@ -3,14 +3,14 @@
   "minecraft:camera_preset": {
     "identifier": "fendas:ombro",
     "inherit_from": "minecraft:follow_orbit",
-    "radius": 4.0,
+    "radius": 3.6,
     "view_offset": [
-      1.1,
-      0.35
+      1.0,
+      0.0
     ],
     "entity_offset": [
       0.0,
-      1.55,
+      1.2,
       0.0
     ],
     "player_effects": true

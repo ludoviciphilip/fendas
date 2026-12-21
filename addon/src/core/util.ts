@@ -143,6 +143,7 @@ export interface FxOpts {
   speed?: number;
   size?: number;
   life?: number;
+  dir?: Vector3; // fendas:streak — direção do risco
 }
 /** dispara um efeito próprio (fendas:*) com parâmetros molang */
 export function fx(dim: Dimension, id: string, loc: Vector3, o: FxOpts = {}) {
@@ -156,6 +157,11 @@ export function fx(dim: Dimension, id: string, loc: Vector3, o: FxOpts = {}) {
     if (o.speed !== undefined) m.setFloat("variable.speed", o.speed);
     if (o.size !== undefined) m.setFloat("variable.size", o.size);
     if (o.life !== undefined) m.setFloat("variable.life", o.life);
+    if (o.dir) {
+      m.setFloat("variable.dx", o.dir.x);
+      m.setFloat("variable.dy", o.dir.y);
+      m.setFloat("variable.dz", o.dir.z);
+    }
     dim.spawnParticle(id, loc, m);
   } catch (e) {
     const s = String(e);
