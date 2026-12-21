@@ -40,6 +40,7 @@ import { SKILLS, makeScroll } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
 import { countItem, takeItem } from "../ui/menu";
 import { registerStructureType, StructureTypeDef, structureSites } from "./placement";
+import { awaitJob, withArea } from "../realm/arquipelago";
 import { CHAINS, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import { RACE_CHAIN_ORDER } from "../quests/side_quests";
 import { repBar, repTierName } from "../races/reputation";
@@ -1446,6 +1447,42 @@ function registerVillageRecord(plan: VillagePlan, center: Vector3, siteId: strin
   log(`vila gerada: ${siteId} (${race.name}) @ ${Math.round(center.x)},${Math.round(center.y)},${Math.round(center.z)} — ${posts.length} postos`);
 }
 
+const VILLAGE_BUILD = new Map<string, { plan: VillagePlan; build: StructureTypeDef["build"] }>();
+
+/** v0.11.13: refaz uma vila já gerada no mesmo lugar com o construtor atual. APAGA tudo dentro do terreno dela
+ *  (inclusive o que jogadores construíram ou guardaram): só por comando de admin. */
+export async function rebuildVillage(id: string): Promise<boolean> {
+  const rec = villages().find((x) => x.id === id);
+  const reg = rec && VILLAGE_BUILD.get(rec.raceId);
+  if (!rec || !reg) return false;
+  const dim = world.getDimension("overworld");
+  const c = { x: Math.round(rec.center.x), y: Math.round(rec.center.y), z: Math.round(rec.center.z) };
+  const R = reg.plan.footprint ?? 28;
+  const ground = c.y - 1;
+  const areaId = "fendas_refaz_" + id.replace(/[^a-z0-9]/gi, "_");
+  let ok = false;
+  await withArea(dim, areaId, { x: c.x - R - 4, y: ground, z: c.z - R - 4 }, { x: c.x + R + 4, y: ground + 40, z: c.z + R + 4 }, async () => {
+    for (const p of rec.posts) for (const e of dim.getEntities({ tags: [p.tag] })) e.remove();
+    await awaitJob(
+      (function* () {
+        for (let dx = -R; dx <= R; dx++) {
+          const h = Math.floor(Math.sqrt(R * R - dx * dx));
+          fillBox(dim, { x: c.x + dx, y: ground + 1, z: c.z - h }, { x: c.x + dx, y: ground + 40, z: c.z + h }, "minecraft:air");
+          fillBox(dim, { x: c.x + dx, y: ground, z: c.z - h }, { x: c.x + dx, y: ground, z: c.z + h }, "minecraft:grass_block");
+          yield;
+        }
+        yield* reg.build(dim, rec.center, id);
+      })()
+    );
+    // itens que caíram dos baús e plantas removidos
+    for (const e of dim.getEntities({ type: "minecraft:item", location: c, maxDistance: R + 6 })) e.remove();
+    saveVillages(villages().filter((x) => x.id !== id));
+    registerVillageRecord(reg.plan, rec.center, id);
+    ok = true;
+  });
+  return ok;
+}
+
 export function registerVillage(plan: VillagePlan) {
   const def: StructureTypeDef = {
     id: "vila_" + plan.raceId,
@@ -1491,6 +1528,7 @@ export function registerVillage(plan: VillagePlan) {
     },
     onDone: (center, siteId) => registerVillageRecord(plan, center, siteId),
   };
+  VILLAGE_BUILD.set(plan.raceId, { plan, build: def.build });
   registerStructureType({ ...def, group: "vila", triggerRadius: Math.max(def.triggerRadius ?? 0, 320) }); // v0.11.8: gatilho maior (sonda com área temporária)
   if (plan.ambient) VILLAGE_AMBIENT.set(plan.raceId, plan.ambient);
 }

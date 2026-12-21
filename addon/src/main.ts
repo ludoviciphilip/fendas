@@ -35,7 +35,7 @@ import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
 import { startPlacement } from "./world/placement";
 import { startBossNames } from "./boss/bossnames";
-import { startVillages } from "./world/villages";
+import { allVillages, rebuildVillage, startVillages } from "./world/villages";
 import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from "./world/enemies";
 import { startAmbient } from "./world/ambient";
 import { startStructureSystems } from "./world/dungeons";
@@ -236,6 +236,20 @@ system.beforeEvents.startup.subscribe((ev) => {
   );
   cr.registerCommand(
     {
+      name: "fendas:reconstruir",
+      description: "Refaz a vila em que você está com o visual atual. APAGA o que houver dentro dela (admin)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+    },
+    (origin) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system.run(() => void reconstruirVila(p as Player));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
       name: "fendas:invocar",
       description: "Invoca um dos 12 inimigos do Mundo Vivo na sua frente (admin, teste)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
@@ -412,6 +426,25 @@ async function listarLocais(p: Player, filtroTipo: string): Promise<void> {
   msg(p, `§6-- ${rows.length} sítio(s)${filtroTipo ? ` de "${filtroTipo}"` : ""} --`);
   for (const r of rows.slice(0, 15)) msg(p, r.line);
   if (rows.length > 15) msg(p, `§7(+${rows.length - 15} não exibidos — filtre por tipo)`);
+}
+
+async function reconstruirVila(p: Player): Promise<void> {
+  const v = isOverworld(p.dimension)
+    ? allVillages()
+        .map((q) => ({ q, d: Math.hypot(q.center.x - p.location.x, q.center.z - p.location.z) }))
+        .sort((a, b) => a.d - b.d)[0]
+    : undefined;
+  if (!v || v.d > 60) return msg(p, "§cEntre na vila que você quer reconstruir (até 60 blocos do centro).");
+  msg(p, "§7Reconstruindo a vila... §8(até 1 min)");
+  p.teleport({ x: v.q.center.x, y: v.q.center.y + 45, z: v.q.center.z }); // fora do caminho da obra
+  p.addEffect("slow_falling", 1200, { amplifier: 0, showParticles: false });
+  try {
+    const ok = await rebuildVillage(v.q.id);
+    if (p.isValid) msg(p, ok ? "§aVila reconstruída!" : "§cNão consegui reconstruir esta vila.");
+  } catch (e) {
+    log("reconstruir falhou", v.q.id, String(e));
+    if (p.isValid) msg(p, "§cA reconstrução falhou. Tente de novo.");
+  }
 }
 
 async function irParaLocal(p: Player, tipo: string): Promise<void> {
