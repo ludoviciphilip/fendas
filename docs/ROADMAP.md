@@ -78,6 +78,9 @@ troca os mobs vanilla com textura (Gaivoto=phantom, Sentinela=husk, Andarilho=vi
 Enxame=cave_spider) por criaturas próprias do concept artist, modeladas com o padrão Zéfira, IA telegrafada do enemies.ts e um
 elenco por ilha (Ninho, Mina, Colmeias). O Brisante é a referência de estética. Mesma regra para todo Reino futuro.
 
+**NPCs (grupo, 21/12):** os modelos têm que ficar parecidos com os concepts da wiki (`ref_raw/<raça>_lineup_1.webp`, 6 figuras
+por raça). Depois de aprovados, regenerar na wiki os renders de TODOS os personagens (NPCs, raças, mobs e chefes).
+
 **Decisões do grupo (21/12):** a 0.11 sai inteira de uma vez (sem fatias), com calma; vilarejos raros
 (~1 a cada 1500 blocos, cada um é uma descoberta); ordem de construção: Herdeiros e Feéricos primeiro.
 
@@ -100,6 +103,14 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - **Travessia:** correntes de vento que levam de ilha em ilha, planador/asas (impulso por script), montaria alada, e os
   ladrilhos viram uma rede de santuários descobertos (viagem rápida só para onde você já foi).
 - **O Santuário continua o hub seguro** (NPCs, Mercador, Oráculo, Quadro, volta ao Overworld).
+- **Direção de arte (grupo, 21/12): épico e celestial, igual aos concepts da wiki** (`docs/concept/ref_raw/av_*`, `arq_*`).
+  O concept de cada região é o alvo do construtor, e a região só fecha com comparação lado a lado (concept × print do jogo):
+  - Escala: ilhas com falésias fundas por baixo, ruínas altas e sempre outra ilha grande visível no horizonte.
+  - Mar de nuvens abaixo das ilhas, com pedaços de rocha soltos em volta das bordas.
+  - Um marco por região, visível de longe (arco de mármore, catedral de âmbar, torre com raios, cogumelo gigante).
+  - Paleta e luz próprias por região: dourado (Campos de Pena), branco (Ruínas), âmbar e roxo (Colmeias), azul-escuro com
+    raios (Picos), verde-água (Mar de Nuvens), lilás (Bosque).
+  - Começar por UMA região-piloto (Ruínas de Mármore) e só escalar para as outras depois da aprovação em jogo.
 - Migrar o bestiário inteiro para o Blockbench junto.
 - Mundo principal: como ainda é pré-1.0, o Arquipélago pode ser regenerado do zero nessa versão.
 
