@@ -114,6 +114,12 @@ de modelar; 2 tipos por grupo; golpes telegrafados; atacam nômades (evento de r
 - **Inacabados:** desenhados por um deus que parou no meio; partes do corpo são só contorno. Copiam o último golpe que viram.
 - **Lunares:** corpo de água de maré; força e humor mudam com a fase da lua do jogo.
 
+**Modelo do jogador por raça (pedido do grupo, 21/12; entra na versão das raças novas):** refazer as peças de raça no nível
+dos NPCs v3 (hoje são poucos cubos em `gen_race_parts.py`, sobre a skin). Proposta: o jogador escolhe entre "Traços"
+(a própria skin + orelhas, chifres, asas, pelos, placas) e "Corpo completo" (modelo inteiro da raça, esconde a skin).
+Base pronta: geometria com os ossos do humanoide, visível por `fendas:race`. A provar num piloto (Mudapele): armaduras por cima
+sem atravessar, todas as animações de combate, primeira pessoa, itens na mão e Switch 2. Conflita com o Actions & Stuff.
+
 ## 0.12 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Visão (grupo, 21/12):** hoje o Arquipélago é um hub com ladrilhos. Ele vira um mundo próprio nos céus, no espírito do
 Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minérios, plantas e chefes espalhados.
