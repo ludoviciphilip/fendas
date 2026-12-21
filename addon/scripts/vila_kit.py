@@ -119,10 +119,12 @@ def tex(block, face):
     im = None
     if t:
         q = _tt.get(t, {}).get("textures")
-        if isinstance(q, list): q = q[int(bits or 0) % len(q)]
+        if isinstance(q, list): q = q[int(bits if bits.isdigit() else 0) % len(q)]
         if isinstance(q, dict): q = (q.get("variations") or [q])[0].get("path") if "variations" in q else q.get("path")
         if q: im = _load(q)
     if n == "iron_chain": im = _load("textures/blocks/chain1")
+    if n.endswith("copper_chain"): im = _load("textures/blocks/" + n.replace("waxed_", "") + "1")
+    if n.endswith("copper_bulb") and bits == "lit": im = _load("textures/blocks/" + n.replace("waxed_", "") + "_lit")
     if n == "campfire_fire": im = _load("textures/blocks/campfire")
     if im is None: im = _load("textures/blocks/" + n)
     if im is None:
@@ -131,7 +133,7 @@ def tex(block, face):
     if n == "grass_block" and face == "up": im = np.dstack([im[..., :3].mean(2, keepdims=True) / 170.0 * np.array([98, 138, 62]), np.full(im.shape[:2], 255)]) if np.ptp(im[..., :3], axis=2).mean() < 12 else im
     im = im[: im.shape[1]].astype(np.float32).copy()  # 1º quadro de texturas animadas
     # blocos finos usam só um pedaço do atlas: estica esse pedaço, senão a caixa amostra pixels vazios
-    recorte = (0, 0, 3, 16) if n in ("iron_chain", "end_rod") else (0, 2, 6, 9) if n.endswith("lantern") and n not in ("sea_lantern", "jack_o_lantern") else None
+    recorte = (0, 0, 3, 16) if n in ("iron_chain", "end_rod") or n.endswith("copper_chain") else (0, 2, 6, 9) if n.endswith("lantern") and n not in ("sea_lantern", "jack_o_lantern") else None
     if recorte:
         a, c, d, e = recorte
         parte = im[c:e, a:d]
@@ -162,8 +164,12 @@ def shape(b, pos):
         if st.get("open_bit"):
             return [{0: (0, 0, 0, .19, 1, 1), 1: (.81, 0, 0, 1, 1, 1), 2: (0, 0, 0, 1, 1, .19), 3: (0, 0, .81, 1, 1, 1)}[st.get("direction", 0)]]
         return [(0, .81, 0, 1, 1, 1)] if st.get("upside_down_bit") else [(0, 0, 0, 1, .19, 1)]
-    if ("fence" in n and "gate" not in n) or n.endswith("_wall") or "pane" in n or n == "iron_bars":
-        r = .25 if n.endswith("_wall") else .06 if "pane" in n or n == "iron_bars" else .125
+    if n == "rail": return [(0, 0, 0, 1, .07, 1)]
+    if n == "anvil":
+        box = [(.12, 0, .12, .88, .25, .88), (.3, .25, .25, .7, .65, .75), (0, .65, .18, 1, 1, .82)]
+        return box if st.get("minecraft:cardinal_direction") in ("east", "west") else [(c, b_, a, f, e, d) for a, b_, c, d, e, f in box]
+    if ("fence" in n and "gate" not in n) or n.endswith("_wall") or "pane" in n or n.endswith("_bars"):
+        r = .25 if n.endswith("_wall") else .06 if "pane" in n or n.endswith("_bars") else .125
         out = [(.5 - r, 0, .5 - r, .5 + r, 1, .5 + r)]
         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             m = b.get(x + dx, y, z + dz)
@@ -171,8 +177,8 @@ def shape(b, pos):
                 q = r * .7
                 out.append((.5 if dx > 0 else 0, .2, .5 - q, 1 if dx > 0 else .5, .9, .5 + q) if dx else (.5 - q, .2, .5 if dz > 0 else 0, .5 + q, .9, 1 if dz > 0 else .5))
         return out
-    if n.endswith("chain") or n in ("end_rod", "lightning_rod"):
-        a = st.get("pillar_axis", "y"); l, h = .42, .58
+    if n.endswith("chain") or n == "end_rod" or n.endswith("lightning_rod"):
+        a = st.get("pillar_axis") or {2: "z", 3: "z", 4: "x", 5: "x"}.get(st.get("facing_direction"), "y"); l, h = .42, .58
         return [{"y": (l, 0, l, h, 1, h), "x": (0, l, l, 1, h, h), "z": (l, l, 0, h, h, 1)}[a]]
     if "lantern" in n and n not in ("sea_lantern", "jack_o_lantern"): return [(.31, .1 if st.get("hanging") else 0, .31, .69, .6, .69)]
     if "campfire" in n:  # duas toras embaixo, duas cruzadas em cima; o fogo sai em quads()
@@ -195,7 +201,7 @@ VINEISH = ("vine", "glow_lichen", "ladder", "sign", "banner", "resin_clump")
 
 
 def quads(b):
-    solid = {p for p, (n, _) in b.b.items() if n != "minecraft:air" and shape(b, p) is FULL and not any(k in n for k in CROSS + VINEISH + ("glass", "leaves"))}
+    solid = {p for p, (n, _) in b.b.items() if n != "minecraft:air" and shape(b, p) is FULL and not any(k in n for k in CROSS + VINEISH + ("glass", "leaves", "grate"))}
     for p, (n, st) in b.b.items():
         if n == "minecraft:air": continue
         x, y, z = p; s = n[10:]
@@ -231,11 +237,13 @@ def quads(b):
                 if edge and (x + nrm[0], y + nrm[1], z + nrm[2]) in solid: continue
                 if s in ("lantern", "soul_lantern"): uv = (0, .125, .375, .56)  # o miolo da textura é transparente
                 tf = f
+                if s == "rail" and f == "up" and dict(st).get("rail_direction") == 1: tf = "up*"
                 if n.endswith("chain") or n == "minecraft:end_rod":  # desenho ocupa só a faixa esquerda da textura
                     uv = (0, 0, 3 / 16, 1)
                 if ax == "x": tf = {"west": "up", "east": "up", "up": "side", "down": "side"}.get(f, "side*")
                 elif ax == "z": tf = {"north": "up", "south": "up", "up": "side*", "down": "side*"}.get(f, "side*" if f in ("up", "down") else "side")
                 bits = dict(st).get("huge_mushroom_bits")
+                if s.endswith("copper_bulb") and dict(st).get("lit"): bits = "lit"
                 yield n if bits is None else f"{n}#{bits}", tf, tuple(a + c for a, c in zip(p, o)), u, v, sh, uv
 
 
@@ -311,6 +319,12 @@ def girar_estado(k, v, n):
         lados = {4: "south", 8: "west", 16: "north", 32: "east"}
         inv = {a: c for c, a in lados.items()}
         return k, (v & 3) + sum(inv[lado(lados[i])] for i in lados if v & i)
+    if k == "rail_direction" and v < 2:
+        return k, (v + n) % 2
+    if k == "direction":  # alçapões: mesma ordem das escadas
+        lados = ["east", "south", "west", "north"]
+        nome = {0: "east", 1: "west", 2: "south", 3: "north"}[v]
+        return k, {"east": 0, "west": 1, "south": 2, "north": 3}[lados[(lados.index(nome) + n) % 4]]
     if k == "pillar_axis" and n % 2:
         return k, {"x": "z", "z": "x"}.get(v, v)
     if k == "minecraft:cardinal_direction" or (k == "minecraft:block_face" and v in GIRO_LADO):

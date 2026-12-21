@@ -1,0 +1,131 @@
+{
+ "footprint": 38,
+ "props": [
+  {
+   "id": "forjado_paredao_alto",
+   "dx": -10,
+   "dz": 41,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "forjado_paredao_alto",
+   "dx": 9,
+   "dz": 41,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "forjado_passarela",
+   "dx": -28,
+   "dz": 39,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "forjado_paredao_medio",
+   "dx": 28,
+   "dz": 40,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "forjado_paredao_medio",
+   "dx": 38,
+   "dz": 36,
+   "dy": -6,
+   "facing": 1
+  },
+  {
+   "id": "forjado_paredao_alto",
+   "dx": 41,
+   "dz": 19,
+   "dy": -6,
+   "facing": 1
+  },
+  {
+   "id": "forjado_passarela",
+   "dx": 40,
+   "dz": 1,
+   "dy": -6,
+   "facing": 1
+  },
+  {
+   "id": "forjado_paredao_ponta_d",
+   "dx": 41,
+   "dz": -17,
+   "dy": -6,
+   "facing": 1
+  },
+  {
+   "id": "forjado_paredao_medio",
+   "dx": -38,
+   "dz": 36,
+   "dy": -6,
+   "facing": 3
+  },
+  {
+   "id": "forjado_paredao_alto",
+   "dx": -41,
+   "dz": 24,
+   "dy": -6,
+   "facing": 3
+  },
+  {
+   "id": "forjado_mina",
+   "dx": -40,
+   "dz": 6,
+   "dy": -6,
+   "facing": 3
+  },
+  {
+   "id": "forjado_paredao_ponta_e",
+   "dx": -41,
+   "dz": -13,
+   "dy": -6,
+   "facing": 3
+  },
+  {
+   "id": "forjado_agulha1",
+   "dx": 37,
+   "dz": -31,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "forjado_agulha2",
+   "dx": 29,
+   "dz": -38,
+   "dy": -6,
+   "facing": 1
+  },
+  {
+   "id": "forjado_agulha2",
+   "dx": -37,
+   "dz": -29,
+   "dy": -6,
+   "facing": 2
+  },
+  {
+   "id": "forjado_agulha1",
+   "dx": -28,
+   "dz": -38,
+   "dy": -6,
+   "facing": 3
+  },
+  {
+   "id": "forjado_agulha2",
+   "dx": 27,
+   "dz": 30,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "forjado_agulha2",
+   "dx": -27,
+   "dz": 29,
+   "dy": -6,
+   "facing": 2
+  }
+ ]
+}
