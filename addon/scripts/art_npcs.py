@@ -272,10 +272,11 @@ def fur_strokes(dark, light_c, density=0.55):
     return p
 
 
-def deer_face(fur, muzzle_c, eye=(40, 30, 20), ew=0.17, eh=0.15, yf=0.36, gap=0.17):
+def deer_face(fur, muzzle_c, eye=(42, 30, 20), ew=0.20, eh=0.18, yf=0.24, gap=0.30):
     """Rosto bicho-cervo: pelagem no rosto todo + mancha de focinho mais clara na
-    parte inferior (acima do box de focinho separado) + olhos grandes com glint
-    (nunca pontinhos pretos soltos num quadrado liso)."""
+    parte inferior (acima do box de focinho separado) + olhos GRANDES, bem
+    afastados para as laterais (anatomia de cervideo, nunca pontinhos pretos
+    soltos num quadrado liso): anel claro ao redor + glint no canto."""
     def p(arr, x, y, w, h, rng):
         my0 = y + round(h * 0.58)
         arr[my0:y + h, x:x + w, :3] = muzzle_c
@@ -286,25 +287,36 @@ def deer_face(fur, muzzle_c, eye=(40, 30, 20), ew=0.17, eh=0.15, yf=0.36, gap=0.
         ey = y + round(h * yf)
         gapp = max(1, round(w * gap))
         cx = x + w // 2
-        lx = cx - gapp // 2 - ewp
-        rx = cx + gapp // 2
+        lx = max(x, cx - gapp // 2 - ewp)
+        rx = min(x + w - ewp, cx + gapp // 2)
+        ring = _lighten(fur, 70)
         for ex in (lx, rx):
+            ry0, ry1 = max(y, ey - 1), min(y + h, ey + ehp + 1)
+            rx0, rx1 = max(x, ex - 1), min(x + w, ex + ewp + 1)
+            arr[ry0:ry1, rx0:rx1, :3] = ring  # anel claro -- olho grande e legivel
+            arr[ry0:ry1, rx0:rx1, 3] = 255
             arr[ey:ey + ehp, ex:ex + ewp, :3] = eye
             arr[ey:ey + ehp, ex:ex + ewp, 3] = 255
             arr[ey, ex, :3] = (255, 255, 255)  # glint
             by_ = max(y, ey - max(1, ehp // 3))
-            arr[by_:ey, max(x, ex - 1):ex + ewp + 1, :3] = _darken(fur, 0.58)
+            arr[by_:ey, max(x, ex - 1):ex + ewp + 1, :3] = _darken(fur, 0.55)
     return p
 
 
 def nostril_dots(color=(40, 30, 25)):
+    """Nariz grande tipo cervo/alce: almofada escura cobrindo a ponta do
+    focinho + duas narinas bem marcadas (nunca so 2 pontinhos soltos)."""
     def p(arr, x, y, w, h, rng):
-        ny = y + round(h * 0.55)
-        gap = max(2, round(w * 0.24))
+        ny = y + round(h * 0.34)
+        nh = max(2, (y + h) - ny)
+        arr[ny:ny + nh, x:x + w, :3] = color
+        arr[ny:ny + nh, x:x + w, 3] = 255
+        arr[ny, x:x + w, :3] = _lighten(color, 22)
+        gap = max(2, round(w * 0.26))
         cx = x + w // 2
         for nx in (cx - gap // 2 - 1, cx + gap // 2):
             nx = max(x, min(x + w - 2, nx))
-            arr[ny:ny + max(1, round(h * 0.12)), nx:nx + 2, :3] = color
+            arr[ny + 1:ny + 1 + max(1, round(h * 0.16)), nx:nx + 2, :3] = _darken(color, 0.45)
     return p
 
 
@@ -626,25 +638,43 @@ def bone(name, parent, pivot, cubes=None, rotation=None):
 
 
 def antler_branch(tex, side_sign, base, bone_c, scale=1.0, tines=2):
-    """Chifre ramificado: haste principal saindo da cabeca + 2-3 pontas menores
-    em angulos distintos -- nunca um graveto unico (le-se como cesto/bicho-presa)."""
+    """Chifre ramificado com VOLUME: roseta/base alargada + haste principal
+    grossa + 2-4 pontas que se abrem em angulos bem distintos (e uma forqueta
+    extra na ultima ponta) -- nunca um graveto fino unico (le-se como
+    cesto/bicho-presa). Varia por papel via `scale`/`tines`."""
     bx, by, bz = base
     cubes = []
-    beam_h = 3.4 * scale
-    beam = cube(tex, (bx - 0.4 * scale, by, bz - 0.4 * scale), (0.8 * scale, beam_h, 0.8 * scale),
+    burr = cube(tex, (bx - 0.6 * scale, by - 0.5, bz - 0.6 * scale), (1.2 * scale, 0.7 * scale, 1.2 * scale),
+                {"*": noisy(_darken(bone_c, 0.85), var=10, ao=False)},
+                pivot=(bx, by, bz), rotation=(0, 0, side_sign * -22))
+    cubes.append(burr)
+    beam_h = 3.7 * scale
+    beam_w = 1.05 * scale
+    beam = cube(tex, (bx - beam_w / 2, by, bz - beam_w / 2), (beam_w, beam_h, beam_w),
                 {"*": noisy(bone_c, var=8, ao=False)},
                 pivot=(bx, by, bz), rotation=(0, 0, side_sign * -22))
     cubes.append(beam)
-    tip_y = by + beam_h * 0.6
-    for i in range(tines):
-        tscale = scale * (0.72 - i * 0.16)
-        th = 2.1 * tscale
-        tx = bx + side_sign * 0.5 * i * scale
-        ty = tip_y + i * 0.9 * scale
-        tine = cube(tex, (tx - 0.3 * tscale, ty, bz - 0.3 * tscale), (0.6 * tscale, th, 0.6 * tscale),
+    tip_y = by + beam_h * 0.55
+    n = max(2, tines)
+    for i in range(n):
+        tscale = scale * (0.84 - i * 0.14)
+        th = 2.6 * tscale
+        tw_ = max(0.42 * scale, 0.62 * tscale)
+        tx = bx + side_sign * (0.6 + 0.55 * i) * scale
+        ty = tip_y + i * 1.05 * scale
+        tz = bz - 0.25 * i * scale
+        tine = cube(tex, (tx - tw_ / 2, ty, tz - tw_ / 2), (tw_, th, tw_),
                     {"*": noisy(bone_c, var=8, ao=False)},
-                    pivot=(tx, ty, bz), rotation=(-14 - i * 10, side_sign * 16, side_sign * (-30 - i * 16)))
+                    pivot=(tx, ty, tz), rotation=(-16 - i * 9, side_sign * (14 + i * 4), side_sign * (-28 - i * 14)))
         cubes.append(tine)
+        if i == n - 1:
+            # forqueta extra na ponta final -- reforca leitura de galho que se
+            # ramifica (nunca uma ponta unica e lisa).
+            fw = tw_ * 0.55
+            fork = cube(tex, (tx - fw / 2, ty + th * 0.55, tz - fw / 2), (fw, th * 0.55, fw),
+                        {"*": noisy(bone_c, var=8, ao=False)},
+                        pivot=(tx, ty + th * 0.55, tz), rotation=(-26, side_sign * 30, side_sign * -42))
+            cubes.append(fork)
     return cubes
 
 
@@ -1052,14 +1082,15 @@ SHADAR_BUILDERS = [build_shadar_r0, build_shadar_r1, build_shadar_r2, build_shad
 
 def _mudapele_core(name, hd=(7, 7, 7.5), bd=(8, 10, 5), ad=(4, 10, 4.2), ld=(4.4, 9, 4.4),
                     fur=(112, 86, 58), fur_dark=(68, 50, 34), bone_c=(224, 212, 190), hunch=True,
-                    eye=(42, 30, 20)):
+                    eye=(42, 30, 20), ear_scale=1.0, ruff_c=None, body_extra=None):
     tex = Tex(f"npc_{name}")
-    muzzle_c = _lighten(fur, 55)
+    muzzle_c = _lighten(fur, 62)
     head_paints = {
         "north": combine(noisy(fur, var=8, folds=False), deer_face(fur, muzzle_c, eye=eye)),
         "*": noisy(fur, var=8, folds=False),
     }
-    body_paints = {"*": noisy(fur, var=12)}
+    body_fill = combine(noisy(fur, var=12), body_extra) if body_extra else noisy(fur, var=12)
+    body_paints = {"*": body_fill}
     arm_paints = {"*": noisy(fur, var=12)}
     leg_paints = {"*": noisy(fur_dark, var=10)}
     bones, info = humanoid_core(
@@ -1078,21 +1109,34 @@ def _mudapele_core(name, hd=(7, 7, 7.5), bd=(8, 10, 5), ad=(4, 10, 4.2), ld=(4.4
                 for c in b["cubes"]:
                     c["origin"][1] -= 0.9
     hw_, hh_, hz_ = info["hw"], info["hh"], info["hz"]
-    # focinho/focinheira: box separado saliente na frente da cabeca (snout real,
-    # nao rosto chapado) -- pelagem clara com narinas.
-    muz_w, muz_h, muz_d = hw_ * 0.56, hh_ * 0.34, 2.0
-    muzzle = cube(tex, (-muz_w / 2, info["head_y0"] + hh_ * 0.06, -hz_ / 2 - muz_d + 0.3),
+    # focinho/focinheira: box separado SALIENTE na frente da cabeca (snout
+    # real, nao rosto chapado) -- bem mais largo/fundo que uma mera mancha,
+    # pelagem clara com narinas grandes.
+    muz_w, muz_h, muz_d = hw_ * 0.66, hh_ * 0.38, 1.8
+    muzzle = cube(tex, (-muz_w / 2, info["head_y0"] + hh_ * 0.04, -hz_ / 2 - muz_d + 0.3),
                   (muz_w, muz_h, muz_d),
-                  {"north": combine(noisy(muzzle_c, var=6, folds=False), nostril_dots(_darken(muzzle_c, 0.4))),
+                  {"north": combine(noisy(muzzle_c, var=6, folds=False), nostril_dots(_darken(muzzle_c, 0.32))),
                    "*": noisy(muzzle_c, var=6, folds=False)})
     bones.append(bone("muzzle", "head", (0, 0, 0), cubes=[muzzle]))
-    ear_d, ear_h, ear_w = 1.3, 2.4, 1.8
+    # orelhas grandes laterais, com volume (nao chapas finas): duas camadas de
+    # profundidade e sombreamento interno mais escuro simulando concha da orelha.
+    ear_d, ear_h, ear_w = 1.8 * ear_scale, 3.1 * ear_scale, 2.3 * ear_scale
     ear_y = info["head_y0"] + hh_ * 0.42
-    ear_r = cube(tex, (-hw_/2 - ear_d, ear_y, -ear_w/2), (ear_d, ear_h, ear_w), {"*": noisy(fur, var=10)},
-                 pivot=(-hw_/2, ear_y + ear_h*0.3, 0), rotation=(0, 0, -32))
-    ear_l = cube(tex, (hw_/2, ear_y, -ear_w/2), (ear_d, ear_h, ear_w), {"*": noisy(fur, var=10)},
-                 pivot=(hw_/2, ear_y + ear_h*0.3, 0), rotation=(0, 0, 32))
+    ear_r = cube(tex, (-hw_/2 - ear_d, ear_y, -ear_w/2), (ear_d, ear_h, ear_w),
+                 {"west": noisy(_darken(fur, 0.8), var=8), "*": noisy(fur, var=10)},
+                 pivot=(-hw_/2, ear_y + ear_h*0.3, 0), rotation=(0, 0, -34))
+    ear_l = cube(tex, (hw_/2, ear_y, -ear_w/2), (ear_d, ear_h, ear_w),
+                 {"east": noisy(_darken(fur, 0.8), var=8), "*": noisy(fur, var=10)},
+                 pivot=(hw_/2, ear_y + ear_h*0.3, 0), rotation=(0, 0, 34))
     bones.append(bone("earsAnim", "head", (0, 0, 0), cubes=[ear_r, ear_l]))
+    # ruff de pelagem ao redor do pescoco -- volume que quebra a "caixa" do
+    # tronco e reforca leitura de bicho (nunca roupa, pelagem nascida ali).
+    ruff_col = ruff_c or _lighten(fur, 26)
+    rw, rz = info["bw"] + 2.2, info["bz"] + 2.0
+    ruff = cube(tex, (-rw/2, info["body_y1"] - 1.6, -rz/2), (rw, 2.4, rz),
+                {"*": combine(noisy(ruff_col, var=12, folds=False), stripes(_darken(ruff_col, 0.8), period=2, strength=10))},
+                inflate=0.15)
+    bones.append(bone("ruff", "body", (0, 0, 0), cubes=[ruff]))
     tail_base = info["body_y0"] + 2
     tail_a = cube(tex, (-1, tail_base - 4, 2), (2, 4, 2), {"*": noisy(fur, var=12)})
     tail_b = cube(tex, (-0.8, tail_base - 7, 2.6), (1.6, 3, 1.6), {"*": noisy(fur_dark, var=10)})
@@ -1104,16 +1148,27 @@ def _mudapele_core(name, hd=(7, 7, 7.5), bd=(8, 10, 5), ad=(4, 10, 4.2), ld=(4.4
 
 
 def build_mudapele_r0():
-    """Mercador -- Rauk, Farejador-Chefe: chifres assimetricos, colar de dentes, bolsa de couro."""
+    """Mercador -- Rauk, Farejador-Chefe: chifres assimetricos, colete de couro cru,
+    colar de dentes, bolsa de couro, olhos ambar."""
     name = "mudapele_r0"
-    tex, bones, info = _mudapele_core(name)
+    amber = (216, 160, 48)
+    tex, bones, info = _mudapele_core(name, eye=amber)
     bone_c = (224, 212, 190)
     fur = (112, 86, 58)
+    hide = (122, 92, 58)
     antler_base_r = (-info["hw"]/2 - 0.2, info["head_y1"] - 1.4, 0.2)
     antler_base_l = (info["hw"]/2 + 0.2, info["head_y1"] - 1.4, 0.2)
     bones.append(bone("antlers", "head", (0, 0, 0),
-                       cubes=antler_branch(tex, -1, antler_base_r, bone_c, scale=0.85, tines=2) +
-                             antler_branch(tex, 1, antler_base_l, bone_c, scale=0.6, tines=1)))
+                       cubes=antler_branch(tex, -1, antler_base_r, bone_c, scale=1.1, tines=3) +
+                             antler_branch(tex, 1, antler_base_l, bone_c, scale=0.68, tines=2)))
+    # colete de couro cru sobre a pelagem -- so na frente/costas (laterais
+    # continuam mostrando pelagem natural, como pede o concept).
+    vest = cube(tex, (-info["bw"]/2 - 0.1, info["body_y0"] + 0.4, -info["bz"]/2 - 0.1), (info["bw"] + 0.2, info["bh"] - 1.2, info["bz"] + 0.2),
+                {"north": combine(noisy(hide, var=10, folds=False), stitches(rows=3)),
+                 "south": combine(noisy(hide, var=10, folds=False), stitches(rows=2)),
+                 "east": noisy(fur, var=10), "west": noisy(fur, var=10),
+                 "up": noisy(hide, var=8), "down": noisy(fur, var=10)})
+    bones.append(bone("vest", "body", (0, 0, 0), cubes=[vest]))
     necklace = cube(tex, (-2.6, info["body_y1"] - 1.5, -info["bz"]/2 - 0.3), (5.2, 1.4, 0.4), {"*": teeth_necklace(fur)})
     bones.append(bone("necklace", "body", (0, 0, 0), cubes=[necklace]))
     pouch = cube(tex, (-info["bw"]/2 - 0.3, info["body_y0"] + 1, -1), (1.4, 2, 1.8), {"*": noisy((90, 68, 44), var=10)})
@@ -1131,8 +1186,11 @@ def build_mudapele_r1():
     bone_c = (224, 212, 190)
     feather = (216, 200, 160)
     ritual = (64, 152, 200)
-    ritual_mark = cube(tex, (-2.6, info["head_y0"] + info["hh"]*0.3, -info["hz"]/2 - 0.2), (5.2, 2, 0.2), {"*": noisy(ritual, var=4, ao=False)})
-    bones.append(bone("ritualPaint", "head", (0, 0, 0), cubes=[ritual_mark]))
+    # duas linhas verticais claras sob os olhos (pintura ritual) em vez de um
+    # unico bloco solido -- mais legivel como "pintura sobre pelagem".
+    ritual_l = cube(tex, (-2.4, info["head_y0"] + info["hh"]*0.08, -info["hz"]/2 - 0.2), (0.9, info["hh"]*0.22, 0.2), {"*": noisy(ritual, var=4, ao=False)})
+    ritual_r = cube(tex, (1.5, info["head_y0"] + info["hh"]*0.08, -info["hz"]/2 - 0.2), (0.9, info["hh"]*0.22, 0.2), {"*": noisy(ritual, var=4, ao=False)})
+    bones.append(bone("ritualPaint", "head", (0, 0, 0), cubes=[ritual_l, ritual_r]))
     mantle = cube(tex, (-5.2, info["body_y0"] + 1, 1.8), (10.4, 11, 0.6), {"*": feather_rows((140, 112, 64), feather, rows=5)})
     bones.append(bone("featherMantle", "body", (0, info["body_y1"], 1.8), cubes=[mantle]))
     staff = cube(tex, (-1, 0, -1), (2, 20, 2), {"*": noisy((90, 70, 48), var=10)})
@@ -1144,7 +1202,7 @@ def build_mudapele_r1():
 def build_mudapele_r2():
     """Missoes -- Garrafunda, Contadora de Historias: orelhas grandes, pulseiras de concha, pena no cabelo."""
     name = "mudapele_r2"
-    tex, bones, info = _mudapele_core(name, fur=(140, 80, 48), fur_dark=(90, 50, 30))
+    tex, bones, info = _mudapele_core(name, fur=(140, 80, 48), fur_dark=(90, 50, 30), ear_scale=1.5)
     ocre = (232, 208, 96)
     feather_pin = cube(tex, (-0.6, info["head_y1"] + 0.5, 1.5), (1.2, 4.5, 0.4), {"*": feather_rows((216, 200, 160), (140, 112, 64))})
     bones.append(bone("featherPin", "head", (0, 0, 0), cubes=[feather_pin]))
@@ -1155,32 +1213,28 @@ def build_mudapele_r2():
     bracelet_l = cube(tex, (info["bw"]/2 - 0.3, info["arm_y0"] + info["ah"]*0.6, -info["az"]/2), (0.5, 1, info["az"]), {"*": noisy((226, 220, 200), var=6, ao=False)})
     bones.append(bone("shellBraceletR", "rightArm", (0, 0, 0), cubes=[bracelet_r]))
     bones.append(bone("shellBraceletL", "leftArm", (0, 0, 0), cubes=[bracelet_l]))
-    big_ear_r = cube(tex, (-info["hw"]/2 - 2, info["head_y0"] + info["hh"]*0.4, -0.7), (2, 3.6, 2.2), {"*": noisy((140, 80, 48), var=10)},
-                     pivot=(-info["hw"]/2, info["head_y0"] + info["hh"]*0.55, 0), rotation=(0, 0, -34))
-    big_ear_l = cube(tex, (info["hw"]/2, info["head_y0"] + info["hh"]*0.4, -0.7), (2, 3.6, 2.2), {"*": noisy((140, 80, 48), var=10)},
-                     pivot=(info["hw"]/2, info["head_y0"] + info["hh"]*0.55, 0), rotation=(0, 0, 34))
-    bones.append(bone("bigEars", "head", (0, 0, 0), cubes=[big_ear_r, big_ear_l]))
     return tex, bones, info, name
 
 
 def build_mudapele_r3():
-    """Morador A -- Tsuli, Curtidora de Peles: bracos manchados de tinta, avental curto, pelagem cinza."""
+    """Morador A -- Tsuli, Curtidora de Peles: bracos manchados de tinta, avental curto c/ bainha, pelagem cinza."""
     name = "mudapele_r3"
     tex, bones, info = _mudapele_core(name, fur=(140, 140, 128), fur_dark=(90, 90, 80))
-    apron = cube(tex, (-3, info["body_y0"] + 0.5, -2.7), (6, 6, 0.4), {"*": noisy((96, 68, 42), var=10)})
+    apron = cube(tex, (-3, info["body_y0"] + 0.5, -2.7), (6, 6, 0.4), {"*": combine(noisy((96, 68, 42), var=10), stitches(rows=2))})
     bones.append(bone("apron", "body", (0, 0, 0), cubes=[apron]))
     stain = cube(tex, (-info["bw"]/2 - info["aw"] - 0.1, info["arm_y0"], -info["az"]/2 - 0.1), (info["aw"]+0.2, info["ah"], info["az"]+0.2),
-                 {"*": combine(noisy((140, 140, 128), var=10, ao=False), stripes((70, 90, 80), period=3))})
+                 {"*": combine(noisy((140, 140, 128), var=10, ao=False), rune_marks((160, 90, 50), glow_alpha=255, count=5))})
     bones.append(bone("dyeArm", "rightArm", (0, 0, 0), cubes=[stain]))
     return tex, bones, info, name
 
 
 def build_mudapele_r4():
-    """Morador B -- Mohr, Rastreador do Bando: postura mais baixa, presas a mostra, pelagem listrada escura."""
+    """Morador B -- Mohr, Rastreador do Bando: postura mais baixa, presas a mostra, pelagem listrada escura, pintura de caca vermelha."""
     name = "mudapele_r4"
     sc = 0.9
     tex, bones, info = _mudapele_core(name, hd=(6.6, 6.6, 7), bd=(7.6*sc, 9*sc, 4.8*sc), ad=(3.8*sc, 9*sc, 4*sc), ld=(4.2, 8, 4.2),
-                                       fur=(60, 50, 40), fur_dark=(30, 25, 20))
+                                       fur=(60, 50, 40), fur_dark=(30, 25, 20),
+                                       body_extra=stripes((26, 20, 16), period=3, strength=24))
     for b in bones:
         if b["name"] == "body":
             b["rotation"] = [16, 0, 0]
@@ -1191,6 +1245,8 @@ def build_mudapele_r4():
     fang_r = cube(tex, (-1.6, info["head_y0"] - 0.5, -info["hz"]/2 - 0.2), (0.6, 1.2, 0.5), {"*": noisy((235, 230, 215), var=4, ao=False)})
     fang_l = cube(tex, (1, info["head_y0"] - 0.5, -info["hz"]/2 - 0.2), (0.6, 1.2, 0.5), {"*": noisy((235, 230, 215), var=4, ao=False)})
     bones.append(bone("fangs", "head", (0, 0, 0), cubes=[fang_r, fang_l]))
+    hunt_paint = cube(tex, (-1.8, info["head_y0"] + info["hh"]*0.12, -info["hz"]/2 - 0.2), (1, info["hh"]*0.18, 0.2), {"*": noisy((160, 40, 30), var=4, ao=False)})
+    bones.append(bone("huntPaint", "head", (0, 0, 0), cubes=[hunt_paint]))
     return tex, bones, info, name
 
 
@@ -1210,8 +1266,8 @@ def build_mudapele_r5():
     antler_base_r = (-info["hw"]/2 - 0.2, info["head_y1"] - 1.2, 0.2)
     antler_base_l = (info["hw"]/2 + 0.2, info["head_y1"] - 1.2, 0.2)
     bones.append(bone("antlersBig", "head", (0, 0, 0),
-                       cubes=antler_branch(tex, -1, antler_base_r, bone_c, scale=1.15, tines=3) +
-                             antler_branch(tex, 1, antler_base_l, bone_c, scale=1.15, tines=3)))
+                       cubes=antler_branch(tex, -1, antler_base_r, bone_c, scale=1.35, tines=4) +
+                             antler_branch(tex, 1, antler_base_l, bone_c, scale=1.35, tines=4)))
     plate = cube(tex, (-5, info["body_y0"] + 3, -3 - 0.1), (10, 7, 0.6), {"*": combine(noisy(bone_c, var=10), plate_seams(bone_c, cols=2, rows=2))})
     bones.append(bone("bonePlate", "body", (0, 0, 0), cubes=[plate]))
     claw_r = cube(tex, (-info["aw"] - 0.1, info["arm_y0"] - 2, -info["az"]/2 - 0.1), (info["aw"]+0.2, 2, info["az"]+0.2), {"*": noisy((40, 36, 32), var=8)})

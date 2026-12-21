@@ -1751,10 +1751,10 @@ function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
   msg(p, greetLine(p, rec.raceId));
   switch (post.role) {
     case "mercador":
-      void raceShopMenu(p, rec.raceId);
+      raceShopMenu(p, rec.raceId).catch((e) => log("villages: form mercador falhou", String(e)));
       return;
     case "mestre":
-      void mestreMenu(p, rec.raceId);
+      mestreMenu(p, rec.raceId).catch((e) => log("villages: form mestre falhou", String(e)));
       return;
     case "missoes": {
       tryTalkAdvance(p, post.tag);

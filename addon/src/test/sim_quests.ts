@@ -9,7 +9,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
 import { getData, markDirty } from "../core/data";
 import { killHooks } from "../realm/mobs";
-import { CHAINS, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
+import { CHAINS, chainSpawnTag, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import "../quests/side_quests"; // garante que as cadeias (herdeiro:carroca etc.) estão registradas
 import { repTierIndex, repTierName } from "../races/reputation";
 
@@ -25,6 +25,14 @@ async function sim(name: string, x: number, z: number): Promise<Player> {
   const top = ow.getTopmostBlock({ x, z });
   const p = spawnSimulatedPlayer({ dimension: ow, x: x + 0.5, y: (top?.y ?? 80) + 2, z: z + 0.5 }, name, GameMode.Survival);
   await wait(30);
+  // este sim testa a LÓGICA das cadeias, não combate: protege o boneco contra os inimigos reais
+  // do Overworld (v0.11) que podem ter nascido perto das coordenadas de teste e matá-lo, o que
+  // derrubaria itens não-soulbound (ex. pena_celeste) do inventário e quebraria os checks de
+  // recompensa sem relação nenhuma com bug de cadeia (flakiness observada: FormRejectError à parte).
+  try {
+    (p as unknown as Entity).addEffect("resistance", 1200, { amplifier: 255, showParticles: false });
+    (p as unknown as Entity).addEffect("regeneration", 1200, { amplifier: 255, showParticles: false });
+  } catch {}
   return p as unknown as Player;
 }
 
@@ -53,8 +61,18 @@ async function driveChain(p: Player, chainId: string, anchor: { x: number; y: nu
         tryTalkAdvance(p, step.npcTag ?? "*");
         break;
       case "kill": {
-        const need = step.need ?? 1;
-        for (let i = 0; i < need; i++) for (const h of killHooks) h(p, p as unknown as Entity, step.mobMatch!);
+        if (step.spawn) {
+          // espera o runInterval (30 ticks) spawnar o alvo exclusivo da cadeia, então "mata" o alvo real
+          let target: Entity | undefined;
+          for (let tries = 0; tries < 10 && !target; tries++) {
+            await wait(10);
+            target = p.dimension.getEntities({ tags: [chainSpawnTag(chainId, p.id)] })[0];
+          }
+          if (target) for (const h of killHooks) h(p, target, step.spawn.kind);
+        } else {
+          const need = step.need ?? 1;
+          for (let i = 0; i < need; i++) for (const h of killHooks) h(p, p as unknown as Entity, step.mobMatch!);
+        }
         break;
       }
       case "collect": {

@@ -162,9 +162,34 @@ export function forget(id: string) {
 }
 
 // ---------- estado do mundo ----------
+// Dynamic properties do mundo têm limite de 32767 caracteres por string; alguns registros (ex.
+// a lista de vilas em world/villages.ts) crescem sem limite e eventualmente estourariam isso
+// (visto no sim: "String length for dynamic property 'fendas:villages', Value: 33438, Argument
+// max: 32767"). worldGet/worldSet fragmentam valores grandes em várias propriedades
+// (`fendas:<key>#0`, `#1`, ...) de forma transparente; valores pequenos continuam indo direto em
+// `fendas:<key>` como antes (compatível com mundos salvos antes dessa mudança).
+const CHUNK_SIZE = 30000;
+function chunkKey(prop: string, i: number) {
+  return `${prop}#${i}`;
+}
 export function worldGet<T>(key: string, def: T): T {
-  const raw = world.getDynamicProperty("fendas:" + key);
+  const prop = "fendas:" + key;
+  const raw = world.getDynamicProperty(prop);
   if (typeof raw !== "string") return def;
+  if (raw.startsWith("#CHUNKED#")) {
+    const n = parseInt(raw.slice(9), 10) || 0;
+    let full = "";
+    for (let i = 0; i < n; i++) {
+      const c = world.getDynamicProperty(chunkKey(prop, i));
+      if (typeof c !== "string") return def; // fragmento ausente/corrompido: não arrisca JSON pela metade
+      full += c;
+    }
+    try {
+      return JSON.parse(full) as T;
+    } catch {
+      return def;
+    }
+  }
   try {
     return JSON.parse(raw) as T;
   } catch {
@@ -172,5 +197,17 @@ export function worldGet<T>(key: string, def: T): T {
   }
 }
 export function worldSet(key: string, val: unknown) {
-  world.setDynamicProperty("fendas:" + key, JSON.stringify(val));
+  const prop = "fendas:" + key;
+  const raw = JSON.stringify(val);
+  const old = world.getDynamicProperty(prop);
+  const oldChunks = typeof old === "string" && old.startsWith("#CHUNKED#") ? parseInt(old.slice(9), 10) || 0 : 0;
+  if (raw.length <= CHUNK_SIZE) {
+    world.setDynamicProperty(prop, raw);
+    for (let i = 0; i < oldChunks; i++) world.setDynamicProperty(chunkKey(prop, i), undefined);
+    return;
+  }
+  const n = Math.ceil(raw.length / CHUNK_SIZE);
+  world.setDynamicProperty(prop, `#CHUNKED#${n}`);
+  for (let i = 0; i < n; i++) world.setDynamicProperty(chunkKey(prop, i), raw.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE));
+  for (let i = n; i < oldChunks; i++) world.setDynamicProperty(chunkKey(prop, i), undefined);
 }

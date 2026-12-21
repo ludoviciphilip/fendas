@@ -381,9 +381,27 @@ function forget(id) {
   cache.delete(id);
   dirty.delete(id);
 }
+function chunkKey(prop, i) {
+  return `${prop}#${i}`;
+}
 function worldGet(key3, def2) {
-  const raw = world2.getDynamicProperty("fendas:" + key3);
+  const prop = "fendas:" + key3;
+  const raw = world2.getDynamicProperty(prop);
   if (typeof raw !== "string") return def2;
+  if (raw.startsWith("#CHUNKED#")) {
+    const n = parseInt(raw.slice(9), 10) || 0;
+    let full = "";
+    for (let i = 0; i < n; i++) {
+      const c = world2.getDynamicProperty(chunkKey(prop, i));
+      if (typeof c !== "string") return def2;
+      full += c;
+    }
+    try {
+      return JSON.parse(full);
+    } catch {
+      return def2;
+    }
+  }
   try {
     return JSON.parse(raw);
   } catch {
@@ -391,9 +409,21 @@ function worldGet(key3, def2) {
   }
 }
 function worldSet(key3, val) {
-  world2.setDynamicProperty("fendas:" + key3, JSON.stringify(val));
+  const prop = "fendas:" + key3;
+  const raw = JSON.stringify(val);
+  const old = world2.getDynamicProperty(prop);
+  const oldChunks = typeof old === "string" && old.startsWith("#CHUNKED#") ? parseInt(old.slice(9), 10) || 0 : 0;
+  if (raw.length <= CHUNK_SIZE) {
+    world2.setDynamicProperty(prop, raw);
+    for (let i = 0; i < oldChunks; i++) world2.setDynamicProperty(chunkKey(prop, i), void 0);
+    return;
+  }
+  const n = Math.ceil(raw.length / CHUNK_SIZE);
+  world2.setDynamicProperty(prop, `#CHUNKED#${n}`);
+  for (let i = 0; i < n; i++) world2.setDynamicProperty(chunkKey(prop, i), raw.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE));
+  for (let i = n; i < oldChunks; i++) world2.setDynamicProperty(chunkKey(prop, i), void 0);
 }
-var ATTR_KEYS, ATTR_NAMES, DATA_VERSION, KEY, base, zero, cache, dirty;
+var ATTR_KEYS, ATTR_NAMES, DATA_VERSION, KEY, base, zero, cache, dirty, CHUNK_SIZE;
 var init_data = __esm({
   "src/core/data.ts"() {
     "use strict";
@@ -414,6 +444,7 @@ var init_data = __esm({
     zero = () => ({ vig: 0, fol: 0, men: 0, for: 0, des: 0, int: 0, fe: 0 });
     cache = /* @__PURE__ */ new Map();
     dirty = /* @__PURE__ */ new Set();
+    CHUNK_SIZE = 3e4;
   }
 });
 
@@ -9269,7 +9300,7 @@ function completeChain(p, id, def2) {
 }
 function showDialogue(p, title, body) {
   try {
-    void new ActionFormData2().title(title).body(body).button("\xA77Continuar").show(p);
+    new ActionFormData2().title(title).body(body).button("\xA77Continuar").show(p).catch((e) => log("chains: di\xE1logo falhou (jogador saiu?)", String(e)));
   } catch (e) {
     log("chains: di\xE1logo falhou", String(e));
   }
@@ -9277,6 +9308,7 @@ function showDialogue(p, title, body) {
 function nextStep(p, id, def2) {
   const st = chainsOf(p);
   const s = st[id];
+  cleanupChainSpawn(p, id);
   s.step++;
   s.have = 0;
   markDirty(p);
@@ -9338,28 +9370,40 @@ function startChains() {
       const def2 = CHAINS.get(id);
       if (!def2) continue;
       const step = def2.steps[s.step];
-      if (!step || step.type !== "kill" || !step.mobMatch) continue;
-      const match = step.mobMatch.startsWith("tag:") ? (() => {
-        try {
-          return dead.hasTag(step.mobMatch.slice(4));
-        } catch {
-          return false;
-        }
-      })() : kind === step.mobMatch;
-      if (!match) continue;
-      if (step.loc || step.nearStart) {
-        const anchor = step.loc ?? s.loc;
-        if (anchor) {
-          let pos;
+      if (!step || step.type !== "kill") continue;
+      let match;
+      if (step.spawn) {
+        match = (() => {
           try {
-            pos = dead.location;
+            return dead.hasTag(chainSpawnTag(id, killer.id));
           } catch {
-            pos = killer.location;
+            return false;
           }
-          const r = step.radius ?? 48;
-          if (!pos || distXZ(pos, anchor) > r) continue;
+        })();
+      } else {
+        if (!step.mobMatch) continue;
+        match = step.mobMatch.startsWith("tag:") ? (() => {
+          try {
+            return dead.hasTag(step.mobMatch.slice(4));
+          } catch {
+            return false;
+          }
+        })() : kind === step.mobMatch;
+        if (match && (step.loc || step.nearStart)) {
+          const anchor = step.loc ?? s.loc;
+          if (anchor) {
+            let pos;
+            try {
+              pos = dead.location;
+            } catch {
+              pos = killer.location;
+            }
+            const r = step.radius ?? 48;
+            if (!pos || distXZ(pos, anchor) > r) match = false;
+          }
         }
       }
+      if (!match) continue;
       advanceCounted(killer, id, def2);
     }
   });
@@ -9371,7 +9415,9 @@ function startChains() {
         const def2 = CHAINS.get(id);
         if (!def2) continue;
         const step = def2.steps[s.step];
-        if (step?.type === "reach" && step.loc) {
+        if (step?.type === "kill" && step.spawn) {
+          ensureChainSpawn(p, id, s, step.spawn);
+        } else if (step?.type === "reach" && step.loc) {
           const r = step.radius ?? 5;
           if (distXZ(p.location, step.loc) < r && Math.abs(p.location.y - step.loc.y) < r) nextStep(p, id, def2);
         } else if (step?.type === "reach_site" && step.siteType) {
@@ -9390,6 +9436,79 @@ function startChains() {
       }
     }
   }, 30);
+}
+var chainSpawns = /* @__PURE__ */ new Map();
+function chainSpawnKey(id, playerId) {
+  return `${playerId}|${id}`;
+}
+function chainSpawnTag(id, playerId) {
+  return `fendas_chainspawn_${id}_${playerId}`;
+}
+function despawnChainMobs(st) {
+  for (const e of st.mobs) {
+    try {
+      if (e.isValid) e.remove();
+    } catch {
+    }
+  }
+  st.mobs = [];
+}
+function cleanupChainSpawn(p, id) {
+  const key3 = chainSpawnKey(id, p.id);
+  const st = chainSpawns.get(key3);
+  if (!st) return;
+  despawnChainMobs(st);
+  chainSpawns.delete(key3);
+}
+function ensureChainSpawn(p, id, s, spawn) {
+  const key3 = chainSpawnKey(id, p.id);
+  let st = chainSpawns.get(key3);
+  if (st && st.step !== s.step) {
+    despawnChainMobs(st);
+    chainSpawns.delete(key3);
+    st = void 0;
+  }
+  if (!st) {
+    let anchor;
+    try {
+      anchor = s.loc ?? p.location;
+    } catch {
+      return;
+    }
+    st = { step: s.step, anchor, mobs: [] };
+    chainSpawns.set(key3, st);
+  }
+  st.mobs = st.mobs.filter((e) => {
+    try {
+      return e.isValid;
+    } catch {
+      return false;
+    }
+  });
+  const need = spawn.count ?? 1;
+  if (st.mobs.length >= need) return;
+  let dim2;
+  try {
+    dim2 = p.dimension;
+  } catch {
+    return;
+  }
+  const [dmin, dmax] = spawn.dist ?? [25, 45];
+  const tag = chainSpawnTag(id, p.id);
+  for (let i = st.mobs.length; i < need; i++) {
+    const ang = rand.next() * Math.PI * 2;
+    const dist2 = dmin + rand.next() * (dmax - dmin);
+    const loc = { x: st.anchor.x + Math.cos(ang) * dist2, y: st.anchor.y, z: st.anchor.z + Math.sin(ang) * dist2 };
+    try {
+      const e = spawnMob(dim2, spawn.kind, loc, { tag, name: spawn.name });
+      if (e) {
+        e.addTag("fendas_nomeado");
+        st.mobs.push(e);
+      }
+    } catch (e) {
+      log("chains: spawn de alvo da cadeia falhou", id, String(e));
+    }
+  }
 }
 
 // src/races/reputation.ts
@@ -10747,7 +10866,10 @@ reg({
     start: 'Kiva, Xam\xE3 de Ossos: "*fareja* Um Nomeado cheira a raiva antiga, dessas que n\xE3o passam. O bando quer ele abatido antes que ataque os filhotes. Voc\xEA tem est\xF4mago pra isso?"',
     end: 'Kiva: "O cheiro sumiu. O bando dorme tranquilo esta noite. Isso vale mais que qualquer moeda, forasteiro."'
   },
-  steps: [{ type: "kill", text: "Encontre e elimine o Nomeado que ronda o acampamento.", mobMatch: "tag:fendas_nomeado", need: 1, nearStart: true, radius: 120 }],
+  // mudapele:faro v0.11.1: Nomeados de verdade só existem no Arquipélago — este passo spawna um
+  // alvo exclusivo do jogador no Overworld (perto de onde aceitou a missão) em vez de depender de
+  // encontrar um Nomeado "de verdade" que nunca vai aparecer ali.
+  steps: [{ type: "kill", text: "Encontre e elimine o Nomeado que ronda o acampamento.", need: 1, spawn: { kind: "andarilho", count: 1, dist: [20, 40], name: "\xA76Faro de Sangue Velho\xA7r, o Nomeado" } }],
   rewardXp: 140,
   rewardItems: [["minecraft:rabbit_foot", 1]],
   rewardRep: { race: "mudapele", amount: 15 }
@@ -12337,10 +12459,10 @@ function handleInteract(p, rec, post) {
   msg(p, greetLine(p, rec.raceId));
   switch (post.role) {
     case "mercador":
-      void raceShopMenu(p, rec.raceId);
+      raceShopMenu(p, rec.raceId).catch((e) => log("villages: form mercador falhou", String(e)));
       return;
     case "mestre":
-      void mestreMenu(p, rec.raceId);
+      mestreMenu(p, rec.raceId).catch((e) => log("villages: form mestre falhou", String(e)));
       return;
     case "missoes": {
       tryTalkAdvance(p, post.tag);

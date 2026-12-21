@@ -232,7 +232,10 @@ reg({
     start: 'Kiva, Xamã de Ossos: "*fareja* Um Nomeado cheira a raiva antiga, dessas que não passam. O bando quer ele abatido antes que ataque os filhotes. Você tem estômago pra isso?"',
     end: 'Kiva: "O cheiro sumiu. O bando dorme tranquilo esta noite. Isso vale mais que qualquer moeda, forasteiro."',
   },
-  steps: [{ type: "kill", text: "Encontre e elimine o Nomeado que ronda o acampamento.", mobMatch: "tag:fendas_nomeado", need: 1, nearStart: true, radius: 120 }],
+  // mudapele:faro v0.11.1: Nomeados de verdade só existem no Arquipélago — este passo spawna um
+  // alvo exclusivo do jogador no Overworld (perto de onde aceitou a missão) em vez de depender de
+  // encontrar um Nomeado "de verdade" que nunca vai aparecer ali.
+  steps: [{ type: "kill", text: "Encontre e elimine o Nomeado que ronda o acampamento.", need: 1, spawn: { kind: "andarilho", count: 1, dist: [20, 40], name: "§6Faro de Sangue Velho§r, o Nomeado" } }],
   rewardXp: 140,
   rewardItems: [["minecraft:rabbit_foot", 1]],
   rewardRep: { race: "mudapele", amount: 15 },

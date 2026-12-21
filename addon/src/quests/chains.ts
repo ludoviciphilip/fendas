@@ -4,12 +4,12 @@
 // 3 passos" de cada posto de Missões, mas qualquer código pode registerChain() e usar
 // startChain()/tryTalkAdvance()/tryCollectTurnIn() — os ganchos de "kill" e "reach" já
 // avançam sozinhos (startChains() liga no killHooks global e numa checagem periódica).
-import { ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { getData, markDirty } from "../core/data";
-import { distXZ, log, msg } from "../core/util";
+import { distXZ, log, msg, rand } from "../core/util";
 import { addXp } from "../combat/state";
-import { killHooks } from "../realm/mobs";
+import { killHooks, spawnMob } from "../realm/mobs";
 import { structureSites } from "../world/placement";
 
 export type ChainStepType = "talk" | "kill" | "collect" | "reach" | "boss" | "reach_site";
@@ -39,6 +39,16 @@ export interface ChainStep {
    *  automaticamente (degrada com graça em vez de travar a cadeia). */
   siteType?: string;
   siteRadius?: number;
+  /** kill: quando o alvo exigido não existe naturalmente perto do jogador no Overworld (ex. mobs
+   *  exclusivos do Arquipélago, ou um mob raro demais para contar com sorte de spawn), faz este
+   *  passo SPAWNAR o próprio alvo assim que vira o passo ativo. `kind` é uma chave de MOBS
+   *  (realm/mobs.ts); os mobs nascem perto da âncora da cadeia (ou da posição do jogador, na
+   *  primeira vez) marcados com uma tag exclusiva desse jogador+cadeia, então só contam para a
+   *  própria cadeia (não interferem com mobs \"de verdade\" nem com a de outro jogador). São
+   *  repostos se morrerem/descarregarem antes da contagem bater, e removidos ao avançar o passo
+   *  ou concluir a cadeia. Quando `spawn` está definido, `mobMatch`/`nearStart`/`radius` são
+   *  ignorados para a contagem (o match é sempre pela tag de spawn), mas `need` continua valendo. */
+  spawn?: { kind: string; count?: number; dist?: [number, number]; name?: string };
 }
 
 export interface ChainDef {
@@ -142,7 +152,12 @@ function completeChain(p: Player, id: string, def: ChainDef) {
 /** diálogo da NPC num form simples (usado ao iniciar/concluir cadeias com dialogue.start/end) */
 function showDialogue(p: Player, title: string, body: string) {
   try {
-    void new ActionFormData().title(title).body(body).button("§7Continuar").show(p);
+    new ActionFormData()
+      .title(title)
+      .body(body)
+      .button("§7Continuar")
+      .show(p)
+      .catch((e) => log("chains: diálogo falhou (jogador saiu?)", String(e)));
   } catch (e) {
     log("chains: diálogo falhou", String(e));
   }
@@ -151,6 +166,7 @@ function showDialogue(p: Player, title: string, body: string) {
 function nextStep(p: Player, id: string, def: ChainDef) {
   const st = chainsOf(p);
   const s = st[id];
+  cleanupChainSpawn(p, id); // remove mobs spawnados do passo que está terminando
   s.step++;
   s.have = 0;
   markDirty(p);
@@ -219,22 +235,35 @@ export function startChains() {
       const def = CHAINS.get(id);
       if (!def) continue;
       const step = def.steps[s.step];
-      if (!step || step.type !== "kill" || !step.mobMatch) continue;
-      const match = step.mobMatch.startsWith("tag:") ? (() => { try { return dead.hasTag(step.mobMatch!.slice(4)); } catch { return false; } })() : kind === step.mobMatch;
-      if (!match) continue;
-      if (step.loc || step.nearStart) {
-        const anchor = step.loc ?? s.loc;
-        if (anchor) {
-          let pos: Vector3 | undefined;
+      if (!step || step.type !== "kill") continue;
+      let match: boolean;
+      if (step.spawn) {
+        // passo com spawn: só conta o mob que ESTA cadeia deste jogador spawnou, nunca mobs reais
+        match = (() => {
           try {
-            pos = dead.location;
+            return dead.hasTag(chainSpawnTag(id, killer.id));
           } catch {
-            pos = killer.location;
+            return false;
           }
-          const r = step.radius ?? 48;
-          if (!pos || distXZ(pos, anchor) > r) continue; // fora da área exigida: não conta
+        })();
+      } else {
+        if (!step.mobMatch) continue;
+        match = step.mobMatch.startsWith("tag:") ? (() => { try { return dead.hasTag(step.mobMatch!.slice(4)); } catch { return false; } })() : kind === step.mobMatch;
+        if (match && (step.loc || step.nearStart)) {
+          const anchor = step.loc ?? s.loc;
+          if (anchor) {
+            let pos: Vector3 | undefined;
+            try {
+              pos = dead.location;
+            } catch {
+              pos = killer.location;
+            }
+            const r = step.radius ?? 48;
+            if (!pos || distXZ(pos, anchor) > r) match = false; // fora da área exigida: não conta
+          }
         }
       }
+      if (!match) continue;
       advanceCounted(killer, id, def);
     }
   });
@@ -246,7 +275,9 @@ export function startChains() {
         const def = CHAINS.get(id);
         if (!def) continue;
         const step = def.steps[s.step];
-        if (step?.type === "reach" && step.loc) {
+        if (step?.type === "kill" && step.spawn) {
+          ensureChainSpawn(p, id, s, step.spawn);
+        } else if (step?.type === "reach" && step.loc) {
           const r = step.radius ?? 5;
           if (distXZ(p.location, step.loc) < r && Math.abs(p.location.y - step.loc.y) < r) nextStep(p, id, def);
         } else if (step?.type === "reach_site" && step.siteType) {
@@ -266,4 +297,92 @@ export function startChains() {
       }
     }
   }, 30);
+}
+
+// ------------------- passos "kill" com spawn do próprio alvo -------------------
+// cadeias que exigem um mob que não existe de verdade perto do jogador no Overworld (mobs do
+// Arquipélago, alvos únicos demais) spawnam o seu próprio alvo tageado só para si: nunca conta
+// kill de outro jogador nem de mob "de verdade", e nunca trava a cadeia esperando sorte de spawn.
+interface ChainSpawnState {
+  step: number;
+  anchor: Vector3;
+  mobs: Entity[];
+}
+const chainSpawns = new Map<string, ChainSpawnState>();
+function chainSpawnKey(id: string, playerId: string) {
+  return `${playerId}|${id}`;
+}
+/** tag exclusiva do spawn de um passo (exportada para os sims chamarem o killHook com o alvo real) */
+export function chainSpawnTag(id: string, playerId: string) {
+  return `fendas_chainspawn_${id}_${playerId}`;
+}
+
+function despawnChainMobs(st: ChainSpawnState) {
+  for (const e of st.mobs) {
+    try {
+      if (e.isValid) e.remove();
+    } catch {}
+  }
+  st.mobs = [];
+}
+
+/** chamado ao sair de um passo (avançou ou a cadeia foi concluída/abandonada): some com os mobs
+ *  que sobraram daquele passo para não deixar "Nomeados" fantasmas vagando pelo mundo. */
+function cleanupChainSpawn(p: Player, id: string) {
+  const key = chainSpawnKey(id, p.id);
+  const st = chainSpawns.get(key);
+  if (!st) return;
+  despawnChainMobs(st);
+  chainSpawns.delete(key);
+}
+
+function ensureChainSpawn(p: Player, id: string, s: ChainState, spawn: NonNullable<ChainStep["spawn"]>) {
+  const key = chainSpawnKey(id, p.id);
+  let st = chainSpawns.get(key);
+  if (st && st.step !== s.step) {
+    despawnChainMobs(st);
+    chainSpawns.delete(key);
+    st = undefined;
+  }
+  if (!st) {
+    let anchor: Vector3;
+    try {
+      anchor = s.loc ?? p.location;
+    } catch {
+      return;
+    }
+    st = { step: s.step, anchor, mobs: [] };
+    chainSpawns.set(key, st);
+  }
+  st.mobs = st.mobs.filter((e) => {
+    try {
+      return e.isValid;
+    } catch {
+      return false;
+    }
+  });
+  const need = spawn.count ?? 1;
+  if (st.mobs.length >= need) return;
+  let dim;
+  try {
+    dim = p.dimension;
+  } catch {
+    return;
+  }
+  const [dmin, dmax] = spawn.dist ?? [25, 45];
+  const tag = chainSpawnTag(id, p.id);
+  for (let i = st.mobs.length; i < need; i++) {
+    const ang = rand.next() * Math.PI * 2;
+    const dist = dmin + rand.next() * (dmax - dmin);
+    const loc: Vector3 = { x: st.anchor.x + Math.cos(ang) * dist, y: st.anchor.y, z: st.anchor.z + Math.sin(ang) * dist };
+    try {
+      const e = spawnMob(dim, spawn.kind, loc, { tag, name: spawn.name });
+      if (e) {
+        e.addTag("fendas_nomeado"); // flavor: conta como alvo nomeado p/ sistemas que já reagem a essa tag
+        st.mobs.push(e);
+      }
+    } catch (e) {
+      log("chains: spawn de alvo da cadeia falhou", id, String(e));
+    }
+  }
 }
