@@ -1,0 +1,11 @@
+{
+  "entity": "npc_shadar_r5",
+  "generator": "art_npcs",
+  "geometry_identifier": "geometry.fendas.npc_shadar_r5",
+  "animations": [],
+  "textures": {
+    "color": "npc/shadar_r5",
+    "glow": "npc/shadar_r5_glow",
+    "mer": "npc/shadar_r5_mer"
+  }
+}
