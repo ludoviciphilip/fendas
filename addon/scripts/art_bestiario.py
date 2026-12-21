@@ -176,10 +176,9 @@ def base_comps(name, family, health, armor=0, melee_dmg=None, extra_family=()):
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", name, *extra_family]},
     }
     if melee_dmg is not None:
-        comps["minecraft:attack"] = {"damage": melee_dmg}
+        comps["minecraft:attack"] = {"damage": 0}  # dano real via script (fendas:acao); vanilla só persegue
         comps["minecraft:behavior.melee_attack"] = {"priority": 3, "track_target": True}
-    if armor:
-        comps["minecraft:armor"] = {"value": armor}
+    # (minecraft:armor não existe no schema do BDS 26.x: derrubava a entidade inteira)
     return comps
 
 
@@ -222,14 +221,17 @@ def layered_wing(geo, atlas, parent, side, shoulder, cov_fn, sec_fn, tip_fn, cov
 
 
 def std_windup_attack_recovery(name, windup_bones, attack_bones, recovery_bones=None,
-                                w_t=(0.7, 0.0, 0.05), a_t=(0.08, 0.1, 0.08), r_t=(0.05, 0.0, 0.6)):
+                                w_t=(0.7, 0.0, 0.05), a_t=(0.08, 0.1, 0.08), r_t=(0.05, 0.0, 0.6),
+                                secondary=None):
     """Monta o trio padrão windup/attack/recovery (telegrafia §DESIGN.md 2.4).
     Nota: rise/fall nunca exatamente 0 (division-by-zero no preview de render_geo.eval_pose;
-    o motor real do Bedrock tolera, mas o preview não — 0.05s de ease não muda a sensação)."""
+    o motor real do Bedrock tolera, mas o preview não — 0.05s de ease não muda a sensação).
+    `secondary`: opcional {bone_2a_ordem: (bone_pai, lag_s, falloff)} -- cauda/crista/antena
+    seguindo o corpo com atraso de fase nos 3 clipes (anim_lib.follow_through)."""
     out = {}
-    out["windup"] = make_action_anim(name, "windup", windup_bones, *w_t)
-    out["attack"] = make_action_anim(name, "attack", attack_bones, *a_t)
-    out["recovery"] = make_action_anim(name, "recovery", recovery_bones or {}, *r_t)
+    out["windup"] = make_action_anim(name, "windup", windup_bones, *w_t, secondary=secondary)
+    out["attack"] = make_action_anim(name, "attack", attack_bones, *a_t, secondary=secondary)
+    out["recovery"] = make_action_anim(name, "recovery", recovery_bones or {}, *r_t, secondary=secondary)
     return out
 
 
@@ -291,7 +293,8 @@ def build_gralha_tempestade():
         "gralha_tempestade",
         {"neck": {"rotation": (-20, 0, 0)}, "rightWing": {"rotation": (0, -16, 0)}, "leftWing": {"rotation": (0, 16, 0)}},
         {"body": {"rotation": (30, 0, 0)}, "neck": {"rotation": (10, 0, 0)}},
-        {"rightWing": {"rotation": (0, 20, 0)}, "leftWing": {"rotation": (0, -20, 0)}}))
+        {"rightWing": {"rotation": (0, 20, 0)}, "leftWing": {"rotation": (0, -20, 0)}},
+        secondary={"tail": ("body", 0.1, 1.2)}))
     actions["hit"] = make_action_anim("gralha_tempestade", "hit", {"body": {"rotation": (-14, 0, 0)}}, 0.08, 0.05, 0.12)
     actions["death"] = make_death_anim(
         {"body": {"rotation": (70, 0, 0)}, "rightWing": {"rotation": (0, 0, 60)}, "leftWing": {"rotation": (0, 0, -60)}}, 0.8)
@@ -385,51 +388,114 @@ def build_harpia_penhasco():
 
 
 # ---------------------------------------------------------- 3) MATRIARCA DO NINHO
+def radial_feather_ring(geo, atlas, parent, prefix, piv_y, piv_z, n, radius, size, rot_x, tex_fn,
+                         inflate=0.15, glow_fn=None, rotation_extra=0.0):
+    """Anel radial de penas/espinhos (gola, crista) -- cada pena e um bone proprio
+    (permite balancar/pulsar individualmente em animacoes futuras sem recriar o anel)."""
+    ring_name = f"{prefix}Ring"
+    ring = geo.bone(ring_name, parent, pivot=(0, piv_y, piv_z))
+    fw, fh, fd = size
+    for i in range(n):
+        ang = i * (360 / n) + rotation_extra
+        rad = math.radians(ang)
+        px, pz = radius * math.sin(rad), piv_z - radius * math.cos(rad)
+        feather = geo.bone(f"{prefix}{i}", ring_name, pivot=(px, piv_y, pz), rotation=(rot_x, ang, 0))
+        kwargs = {}
+        if glow_fn:
+            kwargs["glow_faces"] = {"all": glow_fn}
+        geo.cube(feather, atlas, (px - fw / 2, piv_y - fh * 0.1, pz - fd / 2), size, {"all": tex_fn},
+                 inflate=inflate, **kwargs)
+    return ring
+
+
 def build_matriarca_ninho():
     rng = random.Random(9003)
     geo = Geo("geometry.fendas.matriarca_ninho", 8, 9, (0, 3, 0))
     atlas = Atlas(with_glow=True)
     skin = outlined(speckle(rng, GULL_GREY, GULL_DARK, 0.1, 0.06), OUTLINE, 1, "tb")
+    skin_dark = outlined(speckle(rng, shade(GULL_GREY, 0.78), GULL_DARK, 0.12, 0.06), OUTLINE, 1, "tb")
+    breast = vgrad(rng, shade(GULL_GREY, 1.1), shade(GULL_GREY, 0.85), 0.06)
+    plume = feather_rows(rng, GULL_GREY, GULL_DARK, 4)
 
     root = geo.bone("root", pivot=(0, 0, 0))
     body = geo.bone("body", "root", pivot=(0, 18, 0))
     geo.cube(body, atlas, (-7, 11, -11), (14, 12, 22), {"all": skin})
+    geo.cube(body, atlas, (-5.4, 12, -11.3), (10.8, 8.5, 2), {"all": breast})  # peito claro -- 2o tom
+    geo.cube(body, atlas, (-7.6, 14.5, 3.5), (15.2, 9, 8), {"all": plume}, inflate=0.25)  # dorso emplumado -- camada outer
+
     neck = geo.bone("neck", "body", pivot=(0, 20, -10), rotation=(18, 0, 0))
     geo.cube(neck, atlas, (-3, 17, -14), (6, 8, 6), {"all": skin})
-    # gola de penas eriçadas radial (outer layer / detail cubes em anel)
+    geo.cube(neck, atlas, (-3.3, 17, -14.3), (6.6, 8.6, 6.6), {"all": plume}, inflate=0.16)  # penugem do pescoco
+
+    # gola de penas eriçadas em 2 camadas (coberteiras curtas por baixo + espinhos longos emissivos por cima --
+    # quebra de silhueta radial, unica no roster aereo, agora com profundidade real)
+    radial_feather_ring(geo, atlas, "neck", "collarR", 19.6, -12, 8, 3, (5.2, 3.2, 1.1),
+                         -8, feather_rows(rng, GULL_GREY, GULL_DARK, 2), inflate=0.08)
     collar = geo.bone("collar", "neck", pivot=(0, 20, -12))
     for i in range(8):
         ang = i * 45
         rad = math.radians(ang)
         px, pz = 5 * math.sin(rad), -5 * math.cos(rad) - 12
+        glow_amt = 95 if i % 2 == 0 else 55
         feather = geo.bone(f"collarF{i}", "collar", pivot=(px, 20, pz), rotation=(-20, ang, 0))
         geo.cube(feather, atlas, (px - 5, 19, pz - 0.5), (10, 6, 1), {"all": feather_rows(rng, GULL_GREY, CYAN_GLOW, 3)},
-                 inflate=0.2, glow_faces={"all": lambda x, y, w_, h_: with_alpha(CYAN_GLOW, 70 if y < 2 else 0)})
+                 inflate=0.2, glow_faces={"all": (lambda x, y, w_, h_, ga=glow_amt: with_alpha(CYAN_GLOW, ga if y < 2 else 0))})
+
     head = geo.bone("head", "neck", pivot=(0, 22, -16))
     geo.cube(head, atlas, (-4, 20, -20), (8, 8, 9), {"all": skin},
-             glow_faces={"north": two_eyes_glow(CYAN_GLOW, gap=0.27, eye_w=0.15, eye_h=0.2, eye_y=0.5), "all": TRANSPARENT})
-    geo.cube(head, atlas, (-2, 20, -24), (4, 2, 6), {"all": solid(rng, GOLD, 0.06)})
+             glow_faces={"north": two_eyes_glow(CYAN_GLOW, gap=0.25, eye_w=0.2, eye_h=0.26, eye_y=0.46), "all": TRANSPARENT})
+    for bx in (-2.6, 1.2):  # sobrancelha dupla localizada sobre cada olho (nao um visor inteiro)
+        geo.cube(head, atlas, (bx, 25.2, -20.3), (1.4, 1.1, 2), {"all": skin_dark}, inflate=0.03)
 
-    layered_wing(geo, atlas, "body", "right", (-7, 20, -2), feather_rows(rng, GULL_GREY, GULL_DARK, 3),
+    # crista de penas eriçadas: leque amplo radiando do topo/nuca (coroa, nao um cone unico --
+    # tecnica do halo da Zefira aplicada em arco largo com alturas variaveis)
+    geo.bone("crest", "head", pivot=(0, 27, -14))
+    n_spikes = 7
+    for i in range(n_spikes):
+        t = i / (n_spikes - 1)
+        ang = -75 + t * 150
+        hgt = 3.5 + 4.5 * (1 - abs(t - 0.5) * 2)
+        rad = math.radians(ang)
+        px = 3.8 * math.sin(rad)
+        pz = -14 - 1.6 * math.cos(rad)
+        spike = geo.bone(f"crestSpike{i}", "crest", pivot=(px, 27, pz), rotation=(-32 - 8 * abs(t - 0.5) * 2, ang * 0.5, 0))
+        geo.cube(spike, atlas, (px - 0.7, 27, pz - 0.7), (1.4, hgt, 1.4), {"all": feather_rows(rng, SKY_WHITE, STORM_BLUE, 2)},
+                 glow_faces={"all": lambda x, y, w_, h_: with_alpha(CYAN_GLOW, 110 if y < 1 else 0)})
+
+    # bico com profundidade real: mandibula superior em gancho (inflate) + inferior mais curta
+    beak_u = geo.bone("beakUpper", "head", pivot=(0, 22.6, -24))
+    geo.cube(beak_u, atlas, (-2.2, 21.2, -26.8), (4.4, 2.6, 6.8), {"all": solid(rng, GOLD, 0.06)}, inflate=0.12)
+    geo.cube(beak_u, atlas, (-1.6, 20.9, -29.4), (3.2, 1.7, 2.4), {"all": solid(rng, GOLD_D, 0.08)})  # ponta em gancho
+    beak_l = geo.bone("beakLower", "head", pivot=(0, 20.4, -24))
+    geo.cube(beak_l, atlas, (-1.8, 19.6, -25.6), (3.6, 1.2, 4.6), {"all": solid(rng, shade(GOLD_D, 0.85), 0.07)})
+
+    rwing = layered_wing(geo, atlas, "body", "right", (-7, 20, -2), feather_rows(rng, GULL_GREY, GULL_DARK, 3),
                  feather_rows(rng, GULL_GREY, GULL_DARK, 5), feather_rows(rng, SKY_WHITE, STORM_BLUE, 5),
                  cov_size=(8, 2, 10), sec_size=(14, 2, 10), n_primaries=5, prim_len=14, prim_w=4, fan=26,
                  base_rot=(0, 6, 2))
-    layered_wing(geo, atlas, "body", "left", (7, 20, -2), feather_rows(rng, GULL_GREY, GULL_DARK, 3),
+    lwing = layered_wing(geo, atlas, "body", "left", (7, 20, -2), feather_rows(rng, GULL_GREY, GULL_DARK, 3),
                  feather_rows(rng, GULL_GREY, GULL_DARK, 5), feather_rows(rng, SKY_WHITE, STORM_BLUE, 5),
                  cov_size=(8, 2, 10), sec_size=(14, 2, 10), n_primaries=5, prim_len=14, prim_w=4, fan=26,
                  base_rot=(0, 6, 2))
+    for wing, sx in ((rwing, -1), (lwing, 1)):
+        for i in range(3):  # tufos de coberteiras (detail cubes) -- quebra a leitura "placa unica"
+            geo.cube(wing, atlas, (sx * 7 - (2 if sx > 0 else 0), 21 + i * 1.6, -3.5 - i * 0.6), (2, 1.6, 1.4),
+                     {"all": feather_rows(rng, SKY_WHITE, GULL_GREY, 2)}, inflate=0.1)
 
-    # pernas (direita com garra quebrada em angulo torto -- assimetria de lore)
+    # pernas (direita com garra quebrada em angulo torto -- assimetria de lore); talons de verdade nas patas
+    talon = solid(rng, GOLD_D, 0.1)
     build_biped_leg(geo, atlas, "leftLeg", "body", "l", (4, 11, 4), (4, 7, 4), (3, 6, 3), (5, 3, 7),
-                     solid(rng, shade(GULL_GREY, 0.8)), solid(rng, GOLD, 0.06), solid(rng, GOLD_D, 0.08), None, 0)
+                     solid(rng, shade(GULL_GREY, 0.8)), outlined(solid(rng, GOLD, 0.06), GOLD_D, 1, "tb"),
+                     solid(rng, GOLD_D, 0.08), talon, 3)
     rleg = build_biped_leg(geo, atlas, "rightLeg", "body", "r", (-4, 11, 4), (4, 7, 4), (3, 6, 3), (5, 3, 7),
-                           solid(rng, shade(GULL_GREY, 0.8)), solid(rng, GOLD, 0.06),
-                           solid(rng, shade(GOLD_D, 0.6)), None, 0)
+                           solid(rng, shade(GULL_GREY, 0.8)), outlined(solid(rng, GOLD, 0.06), GOLD_D, 1, "tb"),
+                           solid(rng, shade(GOLD_D, 0.6)), talon, 3)
     rleg["rotation"] = [0, 0, -14]
 
     idle_move = make_idle_move(
         {"root": {"position": [0, "math.sin(query.life_time * 50) * 1.0 + 1", 0]},
          "collar": {"rotation": [0, "math.sin(query.life_time * 80) * 6", 0]},
+         "crest": {"rotation": ["math.sin(query.life_time * 70) * 4", 0, 0]},
          "rightWing": {"rotation": [0, "6 + math.sin(query.life_time * 60) * 4", 0]},
          "leftWing": {"rotation": [0, "-6 - math.sin(query.life_time * 60) * 4", 0]}},
         {"body": {"rotation": ["query.modified_move_speed * 6", 0, 0]}})
@@ -551,10 +617,8 @@ def build_atirador_quartzo():
     comps = base_comps("atirador_quartzo", "atirador_quartzo", health=18, melee_dmg=0)
     comps.update(walk_components(0.26))
     comps["minecraft:collision_box"] = {"width": 0.6, "height": 1.9}
-    comps["minecraft:behavior.ranged_attack"] = {"priority": 3, "attack_interval_min": 1.4, "attack_interval_max": 2.2, "attack_radius": 14}
-    comps["minecraft:behavior.avoid_target"] = {"priority": 2, "max_dist": 10, "probability_per_strength": 1.0,
-                                                 "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 8}]}
-    comps["minecraft:shooter"] = {"def": "minecraft:arrow"}
+    # à distância: o tiro sai pelo script (combat/projectiles.ts); vanilla só persegue
+    comps["minecraft:behavior.melee_attack"] = {"priority": 3, "track_target": True}
     return build_entity("atirador_quartzo", geo, atlas, idle_move, actions, acao_map,
                          scale="0.95", spawn_egg=("#d7e6f0", "#78f0ff"), comps=comps)
 
@@ -713,41 +777,95 @@ def build_zangao_celestial():
 
 
 # ---------------------------------------------------------- 9) GUARDIA DO FAVO
+def compound_eyes(glow, gap=0.28, eye_w=0.22, eye_h=0.3, eye_y=0.42, cell=0.045):
+    """Olhos compostos de inseto: janela facetada (grade de celulas alternando
+    brilho) em vez de um retangulo liso -- usar em glow_faces."""
+    def f(x, y, w_, h_):
+        fx = x / max(1, w_ - 1)
+        fy = y / max(1, h_ - 1)
+        for cxf in (gap, 1 - gap):
+            if abs(fx - cxf) < eye_w and abs(fy - eye_y) < eye_h:
+                gx = int(fx / cell) % 2
+                gy = int(fy / cell) % 2
+                a = 235 if (gx + gy) % 2 == 0 else 150
+                return with_alpha(glow, a)
+        return (0, 0, 0, 0)
+    return f
+
+
+def crystal_facet(glow, rim, alpha=200):
+    """Nucleo de cristal facetado para as luvas/placas: moldura escura + brilho
+    central com faces alternadas (nao um bloco de glow uniforme)."""
+    def f(x, y, w_, h_):
+        fx = x / max(1, w_ - 1)
+        fy = y / max(1, h_ - 1)
+        if fx < 0.12 or fx > 0.88 or fy < 0.12 or fy > 0.88:
+            return (0, 0, 0, 0)
+        band = int(((fx - 0.5) + (fy - 0.5)) * 10) % 2
+        a = alpha if band == 0 else int(alpha * 0.65)
+        return with_alpha(glow, a)
+    return f
+
+
 def build_guardia_favo():
     rng = random.Random(9009)
     geo = Geo("geometry.fendas.guardia_favo", 5, 5, (0, 2.0, 0))
     atlas = Atlas(with_glow=True)
     carapace = outlined(speckle(rng, AMBER_D, shade(AMBER_D, 0.7), 0.1, 0.05), OUTLINE, 1, "t")
+    plate = outlined(speckle(rng, shade(AMBER, 0.85), AMBER_D, 0.14, 0.06), OUTLINE, 1, "tb")  # placas de armadura -- 2o tom
+    plate_d = speckle(rng, AMBER_D, shade(AMBER_D, 0.55), 0.16, 0.06)  # 3o tom (bordas/cintura, mais escuro)
 
     root = geo.bone("root", pivot=(0, 0, 0))
     body = geo.bone("body", "root", pivot=(0, 13, 0))
     geo.cube(body, atlas, (-4, 8, -3), (8, 11, 6), {"all": carapace})
+    geo.cube(body, atlas, (-4.3, 13.5, -3.3), (8.6, 5.5, 6.6), {"all": plate}, inflate=0.15)  # peitoral -- camada outer
+    geo.cube(body, atlas, (-3.6, 8, -2.8), (7.2, 3, 5.6), {"all": plate_d})  # cinto/abdomen -- 3o tom mais escuro
+    geo.cube(body, atlas, (-1.1, 15, -3.4), (2.2, 2.2, 0.3), {"all": TRANSPARENT},
+             glow_faces={"all": crystal_facet(AMBER, AMBER_D, 150)})  # nucleo de mel cristalizado no peito
+
     head = geo.bone("head", "body", pivot=(0, 19, -1))
-    face = overlay(solid(rng, carapace, 0.0) if not callable(carapace) else carapace,
-                    two_eyes_glow(CRYSTAL_V, gap=0.28, eye_w=0.16, eye_h=0.2, eye_y=0.46))
-    geo.cube(head, atlas, (-3, 18, -3.5), (6, 6, 6), {"north": face, "all": carapace},
-             glow_faces={"north": two_eyes_glow(CRYSTAL_V, gap=0.28, eye_w=0.16, eye_h=0.2, eye_y=0.46), "all": TRANSPARENT})
+    geo.cube(head, atlas, (-3, 18, -3.5), (6, 6, 6), {"all": carapace},
+             glow_faces={"north": compound_eyes(CRYSTAL_V, gap=0.27, eye_w=0.22, eye_h=0.26, eye_y=0.42), "all": TRANSPARENT})
+    geo.cube(head, atlas, (-3.1, 18.5, -3.9), (6.2, 1.6, 0.6), {"all": plate_d})  # testa/sobrancelha ceruda
+    geo.cube(head, atlas, (-1.6, 18, -4.3), (3.2, 1.4, 1), {"all": plate_d}, inflate=0.02)  # mandibulas fechadas (ameaca contida)
     ant_r = geo.bone("antennaR", "head", pivot=(1.5, 24, -3), rotation=(-30, 0, 10))
     geo.cube(ant_r, atlas, (1, 24, -3.5), (0.6, 4, 0.6), {"all": solid(rng, AMBER_D, 0.05)})
     ant_l = geo.bone("antennaL", "head", pivot=(-1.5, 24, -3), rotation=(-15, 0, -8))
     geo.cube(ant_l, atlas, (-1.6, 24, -3.5), (0.6, 2, 0.6), {"all": solid(rng, shade(AMBER_D, 0.6), 0.05)})  # quebrada
 
+    # asas pequenas decorativas, agora em 2 camadas translucidas (membrana + nervuras emissivas na borda)
+    # posicionadas atras do torso (fora do volume solido do corpo) para ficarem visiveis
+    membrane = lambda x, y, w_, h_: with_alpha(CRYSTAL_V, 55)
     for i, (sxm, sym) in enumerate(((-1, 1), (1, 1))):
-        wing = geo.bone(f"decoWing{i}", "body", pivot=(sxm * 3, 18, 1), rotation=(0, 0, sxm * 10))
-        geo.cube(wing, atlas, (sxm * 3 - (4 if sxm > 0 else 0), 16, 0), (4, 3, 1), {"all": lambda x, y, w_, h_: with_alpha(CRYSTAL_V, 50)})
+        wing = geo.bone(f"decoWing{i}", "body", pivot=(sxm * 3, 18, 3.2), rotation=(0, 0, sxm * 14))
+        geo.cube(wing, atlas, (sxm * 3 - (5 if sxm > 0 else 0), 15.5, 3.3), (5, 4, 1), {"all": membrane},
+                 glow_faces={"all": lambda x, y, w_, h_: with_alpha(CRYSTAL_V, 60 if (x == 0 or y == 0) else 0)})
+        geo.cube(wing, atlas, (sxm * 3 - (3.4 if sxm > 0 else 0), 16.5, 4.1), (3.4, 2.6, 0.5), {"all": membrane})
 
     def glove_arm(side):
         sx = -1 if side == "right" else 1
-        a = arm_bone(geo, atlas, "body", side, (sx * 5, 17, 0), (3, 7, 3), (3.5, 5.2, 3.5), carapace, carapace)
-        geo.cube(a, atlas, (sx * 5 - (3.5 if sx > 0 else 0), 17 - 7 - 5.2, -3.5), (3.5, 5, 3.5), {"all": TRANSPARENT},
-                 glow_faces={"all": lambda x, y, w_, h_: with_alpha(CRYSTAL_V, 190)})
+        a = arm_bone(geo, atlas, "body", side, (sx * 5, 17, 0), (3, 7, 3), (3.5, 5.2, 3.5), carapace, plate)
+        geo.cube(a, atlas, (sx * 5 - (3.2 if sx > 0 else -0.2), 14, -3.2), (3.4, 3, 6.4), {"all": plate_d})  # ombreira
+        gx0 = sx * 5 - (3.5 if sx > 0 else 0)
+        geo.cube(a, atlas, (gx0, 17 - 7 - 5.2, -3.5), (3.5, 5, 3.5), {"all": plate_d}, inflate=0.05)  # luva de mel endurecido
+        geo.cube(a, atlas, (gx0 + 0.6, 17 - 7 - 5.2 + 1, -2.9), (2.3, 3, 0.3), {"all": TRANSPARENT},
+                 glow_faces={"all": crystal_facet(CRYSTAL_V, AMBER_D, 210)})  # nucleo violeta facetado -- "brilha onde vai acertar"
         return a
     glove_arm("right")
     glove_arm("left")
+
+    # lança-ferrão decorativa presa as costas, na diagonal (silhueta de guarda armada, mesmo o golpe
+    # real sendo as luvas) -- curta o bastante pra nao cruzar as pernas, ponta acima do ombro
+    lance = geo.bone("lanceSheath", "body", pivot=(0, 19, 3.6), rotation=(20, 0, 10))
+    geo.cube(lance, atlas, (-0.6, 7, 3.2), (1.2, 18, 1.2), {"all": speckle(rng, shade(AMBER_D, 0.65), shade(AMBER_D, 0.45), 0.15, 0.05)})
+    geo.cube(lance, atlas, (-1, 14.5, 2.8), (2, 2, 2), {"all": plate})  # colar/guarda-mao
+    geo.cube(lance, atlas, (-0.9, 23.5, 2.9), (1.8, 4, 1.8), {"all": TRANSPARENT}, inflate=0.05,
+             glow_faces={"all": lambda x, y, w_, h_: with_alpha(CRYSTAL_V, 190 if y < 2 else 90)})  # ponta-ferrão de cristal
+
     build_biped_leg(geo, atlas, "rightLeg", "body", "r", (-2, 8, 0), (2.5, 6, 2.5), (2.2, 6, 2.2), (3, 2, 4),
-                     carapace, carapace, solid(rng, AMBER_D, 0.05), None, 0)
+                     carapace, plate, solid(rng, AMBER_D, 0.05), solid(rng, GOLD_D, 0.1), 3)
     build_biped_leg(geo, atlas, "leftLeg", "body", "l", (2, 8, 0), (2.5, 6, 2.5), (2.2, 6, 2.2), (3, 2, 4),
-                     carapace, carapace, solid(rng, AMBER_D, 0.05), None, 0)
+                     carapace, plate, solid(rng, AMBER_D, 0.05), solid(rng, GOLD_D, 0.1), 3)
 
     idle_move = make_idle_move({"root": {"position": [0, "math.sin(query.life_time * 50) * 0.6 + 0.5", 0]}},
                                 {"body": {"rotation": ["query.modified_move_speed * 6", 0, 0]}})

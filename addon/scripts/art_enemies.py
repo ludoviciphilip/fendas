@@ -32,6 +32,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import anim_lib
+
 # --------------------------------------------------------- import art_mobs ----
 _ART_MOBS_PATH = Path(__file__).resolve().parent / "art_mobs.py"
 _spec = importlib.util.spec_from_file_location("art_mobs", _ART_MOBS_PATH)
@@ -161,27 +163,18 @@ def rot_track(x=None, y=None, z=None):
 ACAO_ORDER = ["windup", "attack", "recovery", "hit", "death"]
 
 
-def make_action_anim(name, short, bone_tracks, rise, hold, fall, loop=False):
-    """bone_tracks: {bone: {"rotation": (xpeak,ypeak,zpeak), "position": (...)=None}}"""
+def make_action_anim(name, short, bone_tracks, rise, hold, fall, loop=False, secondary=None):
+    """bone_tracks: {bone: {"rotation": (xpeak,ypeak,zpeak), "position": (...)=None}}
+
+    v0.11: golpes usam keyframes catmullrom reais (anim_lib.weighted_action_bones)
+    com antecipação + overshoot de impacto + assentamento amortecido, em vez da
+    fórmula molang em trapézio linear (`trapezoid`, mantida abaixo só para quem
+    ainda a chama direto). NÃO muda `animation_length` nem os nomes dos clipes
+    (rise+hold+fall continuam a duração que o AI em enemies.ts espera).
+    `secondary`: opcional {bone_secundario: (bone_pai, lag_s, falloff)} para
+    capas/rabos/cabelo -- movimento de 2ª ordem (ver anim_lib.follow_through)."""
     length = trapezoid_len(rise, hold, fall)
-    bones = {}
-    for bone, tr in bone_tracks.items():
-        entry = {}
-        if "rotation" in tr:
-            px, py, pz = tr["rotation"]
-            entry["rotation"] = [
-                trapezoid(px, rise, hold, fall) if px else 0,
-                trapezoid(py, rise, hold, fall) if py else 0,
-                trapezoid(pz, rise, hold, fall) if pz else 0,
-            ]
-        if "position" in tr:
-            px, py, pz = tr["position"]
-            entry["position"] = [
-                trapezoid(px, rise, hold, fall) if px else 0,
-                trapezoid(py, rise, hold, fall) if py else 0,
-                trapezoid(pz, rise, hold, fall) if pz else 0,
-            ]
-        bones[bone] = entry
+    bones = anim_lib.weighted_action_bones(bone_tracks, rise, hold, fall, secondary=secondary)
     return {"loop": loop, "animation_length": length, "bones": bones}
 
 
@@ -719,13 +712,17 @@ def build_capitao_bandido():
 
     actions = {
         "windup_spin": make_action_anim("capitao_bandido", "windup_spin", {
-            "rightArm": {"rotation": (-170, 0, 0)}, "body": {"rotation": (0, 0, 0)}}, 0.7, 0.3, 0.0),
+            "rightArm": {"rotation": (-170, 0, 0)}, "body": {"rotation": (0, 0, 0)}}, 0.7, 0.3, 0.0,
+            secondary={"cape1": ("rightArm", 0.08, 1.2)}),
         "attack_spin": make_action_anim("capitao_bandido", "attack_spin", {
-            "rightArm": {"rotation": (0, 360, 0)}, "body": {"rotation": (0, 25, 0)}}, 0.12, 0.08, 0.1),
+            "rightArm": {"rotation": (0, 360, 0)}, "body": {"rotation": (0, 25, 0)}}, 0.12, 0.08, 0.1,
+            secondary={"cape1": ("body", 0.1, 1.4)}),
         "windup_charge": make_action_anim("capitao_bandido", "windup_charge", {
-            "body": {"rotation": (-30, 0, 0), "position": (0, -2, 0)}}, 0.55, 0.25, 0.0),
+            "body": {"rotation": (-30, 0, 0), "position": (0, -2, 0)}}, 0.55, 0.25, 0.0,
+            secondary={"cape1": ("body", 0.1, 1.3)}),
         "attack_charge": make_action_anim("capitao_bandido", "attack_charge", {
-            "body": {"rotation": (6, 0, 0), "position": (0, 0, 10)}, "rightArm": {"rotation": (-40, 0, 0)}}, 0.06, 0.1, 0.2),
+            "body": {"rotation": (6, 0, 0), "position": (0, 0, 10)}, "rightArm": {"rotation": (-40, 0, 0)}}, 0.06, 0.1, 0.2,
+            secondary={"cape1": ("body", 0.12, 1.5)}),
         "enrage": make_action_anim("capitao_bandido", "enrage", {
             "cape1": {"rotation": (30, 0, 0)}, "head": {"rotation": (-14, 0, 0)}}, 0.3, 0.4, 0.3),
         "hit": make_action_anim("capitao_bandido", "hit", {
@@ -759,6 +756,7 @@ def build_capitao_bandido():
         "minecraft:persistent": {},
         "minecraft:loot": {"table": LOOT_EMPTY_PATH},
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "capitao_bandido", "fendas_miniboss"]},
+        "minecraft:boss": {"should_darken_sky": False, "hud_range": 55},
         "minecraft:environment_sensor": {
             "triggers": [{
                 "filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 50},
@@ -1017,6 +1015,7 @@ def build_cleriga_corrompida():
         "minecraft:persistent": {},
         "minecraft:loot": {"table": LOOT_EMPTY_PATH},
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "cleriga_corrompida", "fendas_miniboss"]},
+        "minecraft:boss": {"should_darken_sky": False, "hud_range": 55},
     }
     write_bp("cleriga_corrompida", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 8], "default": 0, "client_sync": True}}})
     print(f"cleriga_corrompida: {geo.cube_count} cubos")
@@ -1310,6 +1309,7 @@ def build_guardiao_gelo():
         "minecraft:persistent": {},
         "minecraft:loot": {"table": LOOT_EMPTY_PATH},
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "guardiao_gelo", "fendas_miniboss"]},
+        "minecraft:boss": {"should_darken_sky": False, "hud_range": 55},
     }
     write_bp("guardiao_gelo", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 4], "default": 0, "client_sync": True}}})
     print(f"guardiao_gelo: {geo.cube_count} cubos")
@@ -1388,6 +1388,7 @@ def build_devorador_selva():
         "minecraft:persistent": {},
         "minecraft:loot": {"table": LOOT_EMPTY_PATH},
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "devorador_selva", "fendas_miniboss"]},
+        "minecraft:boss": {"should_darken_sky": False, "hud_range": 55},
     }
     write_bp("devorador_selva", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 5], "default": 0, "client_sync": True}}})
     print(f"devorador_selva: {geo.cube_count} cubos")
@@ -1462,9 +1463,11 @@ def build_rei_sitiado():
 
     actions = {
         "windup_slash": make_action_anim("rei_sitiado", "windup_slash", {
-            "rightArm": {"rotation": (-120, 0, 0)}}, 0.6, 0.0, 0.0),
+            "rightArm": {"rotation": (-120, 0, 0)}}, 0.6, 0.0, 0.0,
+            secondary={"mantoD": ("rightArm", 0.1, 1.3)}),
         "attack_slash": make_action_anim("rei_sitiado", "attack_slash", {
-            "rightArm": {"rotation": (60, 0, 0)}, "body": {"rotation": (10, 0, 0)}}, 0.08, 0.08, 0.14),
+            "rightArm": {"rotation": (60, 0, 0)}, "body": {"rotation": (10, 0, 0)}}, 0.08, 0.08, 0.14,
+            secondary={"mantoD": ("body", 0.12, 1.4)}),
         "windup_summon": make_action_anim("rei_sitiado", "windup_summon", {
             "hook": {"rotation": (0, 0, 0)}, "leftArm": {"rotation": (-40, 0, -20)}}, 0.8, 0.2, 0.0),
         "cast_summon": make_action_anim("rei_sitiado", "cast_summon", {
@@ -1511,6 +1514,7 @@ def build_rei_sitiado():
         "minecraft:persistent": {},
         "minecraft:loot": {"table": LOOT_EMPTY_PATH},
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "rei_sitiado", "fendas_boss"]},
+        "minecraft:boss": {"should_darken_sky": True, "hud_range": 70},
         "minecraft:environment_sensor": {
             "triggers": [
                 # actor_health usa valor ABSOLUTO de HP (nao percentual) -- com max=260,
