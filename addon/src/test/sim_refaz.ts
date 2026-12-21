@@ -28,7 +28,8 @@ async function run(raca: string) {
       const npcs = dim.getEntities({ tags: ["vila:" + v.id] });
       check("um NPC por posto", npcs.length === now[0]?.posts.length, `${npcs.length}/${now[0]?.posts.length}`);
       check("NPCs no nível do chão", now[0]?.posts.every((q) => Math.abs(q.pos.y - Math.round(c.y)) <= 1), now[0]?.posts.map((q) => q.pos.y - c.y).join(","));
-      check("sem itens caídos", dim.getEntities({ type: "minecraft:item", location: c, maxDistance: 45 }).length === 0);
+      const it = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: 45 });
+      check("sem itens caídos", it.length === 0, it.slice(0, 6).map((e) => (e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId + "@" + Math.round(Math.hypot(e.location.x - c.x, e.location.z - c.z))).join(","));
     });
   }
   log(`===== SIM (refaz) ${fails ? `FALHOU (${fails})` : "OK"} =====`);

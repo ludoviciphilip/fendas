@@ -1474,8 +1474,11 @@ export async function rebuildVillage(id: string): Promise<boolean> {
         yield* reg.build(dim, rec.center, id);
       })()
     );
-    // itens que caíram dos baús e plantas removidos
-    for (const e of dim.getEntities({ type: "minecraft:item", location: c, maxDistance: R + 6 })) e.remove();
+    // itens que caem dos baús e plantas removidos aparecem alguns ticks depois da obra
+    for (let i = 0; i < 3; i++) {
+      await new Promise<void>((r) => system.runTimeout(() => r(), 20));
+      for (const e of dim.getEntities({ type: "minecraft:item", location: c, maxDistance: R + 12 })) e.remove();
+    }
     saveVillages(villages().filter((x) => x.id !== id));
     registerVillageRecord(reg.plan, rec.center, id);
     ok = true;
