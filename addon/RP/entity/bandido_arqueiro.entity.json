@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:bandido_arqueiro",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/bandido_arqueiro"
+      },
+      "geometry": {
+        "default": "geometry.fendas.bandido_arqueiro"
+      },
+      "animations": {
+        "idle": "animation.fendas.bandido_arqueiro.idle",
+        "move": "animation.fendas.bandido_arqueiro.move",
+        "windup": "animation.fendas.bandido_arqueiro.windup",
+        "attack": "animation.fendas.bandido_arqueiro.attack",
+        "recovery": "animation.fendas.bandido_arqueiro.recovery",
+        "hit": "animation.fendas.bandido_arqueiro.hit",
+        "death": "animation.fendas.bandido_arqueiro.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.bandido_arqueiro.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#5a4c3c",
+        "overlay_color": "#4a3828"
+      }
+    }
+  }
+}

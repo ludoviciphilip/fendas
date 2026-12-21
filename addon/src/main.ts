@@ -35,6 +35,7 @@ import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
 import { startPlacement } from "./world/placement";
 import { startVillages } from "./world/villages";
+import { startEnemyAi, startEnemySpawning } from "./world/enemies";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 
@@ -344,6 +345,8 @@ function start() {
   startChains();
   startPlacement();
   startVillages();
+  startEnemyAi();
+  startEnemySpawning();
 
   world.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);

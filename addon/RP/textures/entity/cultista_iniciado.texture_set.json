@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "cultista_iniciado",
+    "metalness_emissive_roughness": "cultista_iniciado_mer"
+  }
+}

@@ -481,7 +481,10 @@ def build_bandido_raso():
 
     comps = {
         **base_targeting(20, 20),
-        "minecraft:attack": {"damage": 4},
+        # v0.11: dano real sai do script (enemies.ts), sincronizado com fendas:acao (telegrafia
+        # souls-like); o componente vanilla so fica de "aproximacao" (melee_attack ainda persegue
+        # o alvo, mas com damage=0 para nao bater em dobro com o dano scriptado).
+        "minecraft:attack": {"damage": 0},
         "minecraft:behavior.melee_attack": {"priority": 3, "speed_multiplier": 1.0, "track_target": True},
         "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": 0.8},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
@@ -564,7 +567,9 @@ def build_bandido_arqueiro():
 
     comps = {
         **base_targeting(22, 22),
-        "minecraft:behavior.ranged_attack": {"priority": 2, "attack_interval_min": 2, "attack_interval_max": 3, "attack_radius": 16, "set_persistent": True},
+        # v0.11: ataque a distancia sai do script (enemies.ts: windup -> launch() de
+        # combat/projectiles.ts), por isso sem minecraft:behavior.ranged_attack/shooter
+        # vanilla aqui (so kite/evasao vanilla + telegrafia/dano scriptados).
         "minecraft:behavior.avoid_mob_type": {"priority": 1, "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 6, "sprint_speed_multiplier": 1.3}]},
         "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": 0.8},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
@@ -576,7 +581,6 @@ def build_bandido_arqueiro():
         "minecraft:nameable": {},
         "minecraft:physics": {},
         "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True},
-        "minecraft:shooter": {"def": "minecraft:arrow"},
         "minecraft:health": {"value": 14, "max": 14},
         "minecraft:follow_range": {"value": 28, "max": 28},
         "minecraft:persistent": {},
@@ -650,7 +654,7 @@ def build_capitao_bandido():
 
     comps = {
         **base_targeting(26, 26),
-        "minecraft:attack": {"damage": 9},
+        "minecraft:attack": {"damage": 0},  # v0.11: dano real via script (fendas:acao)
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.1, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:behavior.random_look_around": {"priority": 8},
@@ -670,7 +674,7 @@ def build_capitao_bandido():
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "capitao_bandido", "fendas_miniboss"]},
         "minecraft:environment_sensor": {
             "triggers": [{
-                "filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 0.5},
+                "filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 50},
                 "event": "fendas:enrage", "target": "self",
             }],
         },
@@ -698,8 +702,16 @@ def build_cultista_iniciado():
     body = geo.bone("body", "root", pivot=(0, 11, 0))
     geo.cube(body, atlas, (-3.5, 11, -3), (7, 11, 6), {"all": outlined(robe_fn, OUTLINE, 1, "t")})
 
-    robe_skirt = geo.bone("robeSkirt", "body", pivot=(0, 4, 0))
-    geo.cube(robe_skirt, atlas, (-4, -4, -3.6), (8, 8, 7.2), {"all": ragged_bottom(robe_fn, 8, 8, 3)})
+    # v0.11 fix: a saia ficava flutuando a 7 unidades abaixo do corpo (pivot/posicao
+    # nao batiam com a base do bone "body", que termina em y=11) e nao havia pernas —
+    # agora a saia encosta exatamente na base do corpo e ha pernas por baixo (robe_fn).
+    robe_skirt = geo.bone("robeSkirt", "body", pivot=(0, 11, 0))
+    geo.cube(robe_skirt, atlas, (-4, 3, -3.6), (8, 8, 7.2), {"all": ragged_bottom(robe_fn, 8, 8, 3)})
+
+    build_biped_leg(geo, atlas, "rightLeg", "body", "r", (-1.6, 11, 0), (2, 5, 2.2), (1.8, 4, 2), (2.2, 1.4, 3.6),
+                     robe_fn, robe_fn, cel_v([CULT_ROBE_D, shade(CULT_ROBE_D, 0.7)]))
+    build_biped_leg(geo, atlas, "leftLeg", "body", "l", (1.6, 11, 0), (2, 5, 2.2), (1.8, 4, 2), (2.2, 1.4, 3.6),
+                     robe_fn, robe_fn, cel_v([CULT_ROBE_D, shade(CULT_ROBE_D, 0.7)]))
 
     head = geo.bone("head", "body", pivot=(0, 22, 0))
     geo.cube(head, atlas, (-2.8, 22, -2.8), (5.6, 5.6, 5.6), {"north": skin_fn, "all": skin_fn})
@@ -717,7 +729,9 @@ def build_cultista_iniciado():
     idle_move = make_idle_move(
         {"body": {"rotation": ["math.sin(query.life_time * 26) * 1.6 + 2", 0, 0]},
          "robeSkirt": {"rotation": ["math.sin(query.life_time * 40) * 3", 0, 0]}},
-        {"body": {"position": [0, "math.sin(query.modified_distance_moved * 20) * 0.6", 0]}})
+        {"body": {"position": [0, "math.sin(query.modified_distance_moved * 20) * 0.6", 0]},
+         "rightLeg": {"rotation": ["math.sin(query.modified_distance_moved * 20) * 20", 0, 0]},
+         "leftLeg": {"rotation": ["-math.sin(query.modified_distance_moved * 20) * 20", 0, 0]}})
 
     actions = {
         "windup": make_action_anim("cultista_iniciado", "windup", {
@@ -736,7 +750,7 @@ def build_cultista_iniciado():
 
     comps = {
         **base_targeting(18, 18),
-        "minecraft:behavior.ranged_attack": {"priority": 2, "attack_interval_min": 2, "attack_interval_max": 4, "attack_radius": 10, "set_persistent": True},
+        # v0.11: ataque a distancia sai do script (ver bandido_arqueiro acima).
         "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": 0.7},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:collision_box": {"width": 0.6, "height": 1.95},
@@ -747,7 +761,6 @@ def build_cultista_iniciado():
         "minecraft:nameable": {},
         "minecraft:physics": {},
         "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True},
-        "minecraft:shooter": {"def": "minecraft:small_fireball"},
         "minecraft:health": {"value": 14, "max": 14},
         "minecraft:follow_range": {"value": 26, "max": 26},
         "minecraft:persistent": {},
@@ -811,7 +824,7 @@ def build_fanatico_adaga():
 
     comps = {
         **base_targeting(20, 20),
-        "minecraft:attack": {"damage": 6},
+        "minecraft:attack": {"damage": 0},  # v0.11: dano real via script
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.3, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:collision_box": {"width": 0.55, "height": 1.85},
@@ -846,10 +859,11 @@ def build_cleriga_corrompida():
     body = geo.bone("body", "root", pivot=(0, 15, 0))
     geo.cube(body, atlas, (-3.8, 15, -2.6), (7.6, 11, 5.2), {"all": outlined(robe_a, OUTLINE, 1, "t")})
 
-    head = geo.bone("head", "body", pivot=(0, 27, 0))
-    geo.cube(head, atlas, (-3, 27, -3), (6, 6, 6), {"all": robe_a})
+    # v0.11 fix: cabeca flutuava 1 unidade acima do topo do corpo (y26) — encostada agora.
+    head = geo.bone("head", "body", pivot=(0, 26, 0))
+    geo.cube(head, atlas, (-3, 26, -3), (6, 6, 6), {"all": robe_a})
     geo.cube(head, atlas, (-3.5, 25, -3.5), (7, 10, 7), {"all": ragged_bottom(robe_b, 7, 10, 3)})  # veu comprido
-    geo.cube(head, atlas, (-1.6, 29.6, -3.1), (3.2, 1, 0.3), {"all": TRANSPARENT},
+    geo.cube(head, atlas, (-1.6, 28.6, -3.1), (3.2, 1, 0.3), {"all": TRANSPARENT},
              glow_faces={"north": eye_slit(None, CLERIC_CRYSTAL, 3.2, 1), "all": TRANSPARENT})
 
     for i, (nm, fn, sz) in enumerate((("mantoA", robe_a, (8, 13, 1)), ("mantoB", robe_b, (7.2, 15, 1)), ("mantoC", robe_c, (6, 17, 1)))):
@@ -895,7 +909,7 @@ def build_cleriga_corrompida():
     comps = {
         **base_targeting(24, 24),
         "minecraft:behavior.float": {"priority": 0},
-        "minecraft:behavior.ranged_attack": {"priority": 2, "attack_interval_min": 2, "attack_interval_max": 4, "attack_radius": 18, "set_persistent": True},
+        # v0.11: ataques a distancia (spikes/summon/lance) saem do script.
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:collision_box": {"width": 0.7, "height": 2.3},
         "minecraft:movement": {"value": 0.2},
@@ -905,7 +919,6 @@ def build_cleriga_corrompida():
         "minecraft:nameable": {},
         "minecraft:physics": {"has_gravity": False},
         "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": True},
-        "minecraft:shooter": {"def": "minecraft:small_fireball"},
         "minecraft:health": {"value": 90, "max": 90},
         "minecraft:follow_range": {"value": 30, "max": 30},
         "minecraft:persistent": {},
@@ -969,7 +982,7 @@ def build_alcateia_sombra():
 
     comps = {
         **base_targeting(20, 20),
-        "minecraft:attack": {"damage": 5},
+        "minecraft:attack": {"damage": 0},  # v0.11: dano real via script
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.3, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": 0.8},
@@ -1040,7 +1053,7 @@ def build_verme_dunas():
 
     comps = {
         **base_targeting(16, 16),
-        "minecraft:attack": {"damage": 7},
+        "minecraft:attack": {"damage": 0},  # v0.11: dano real via script
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.0, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": 0.5},
@@ -1113,7 +1126,7 @@ def build_urso_musgo():
 
     comps = {
         **base_targeting(20, 20),
-        "minecraft:attack": {"damage": 10},
+        "minecraft:attack": {"damage": 0},  # v0.11: dano real via script
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 0.9, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": 0.6},
@@ -1152,9 +1165,10 @@ def build_guardiao_gelo():
     geo.cube(body, atlas, (-1.6, 17, -4.3), (3.2, 3.2, 1), {"all": TRANSPARENT},
              glow_faces={"north": lambda x, y, w_, h_: with_alpha(ICE_CORE, 220), "all": TRANSPARENT})  # nucleo visivel
 
-    head = geo.bone("head", "body", pivot=(0, 25, 0))
-    geo.cube(head, atlas, (-3, 25, -3), (6, 6, 6), {"all": body_fn})
-    geo.cube(head, atlas, (-3.2, 25.2, -3.2), (6.4, 5.6, 6.4), {"all": ice_fn})
+    # v0.11 fix: cabeca flutuava 1 unidade acima do topo do corpo (y24) — encostada agora.
+    head = geo.bone("head", "body", pivot=(0, 24, 0))
+    geo.cube(head, atlas, (-3, 24, -3), (6, 6, 6), {"all": body_fn})
+    geo.cube(head, atlas, (-3.2, 24.2, -3.2), (6.4, 5.6, 6.4), {"all": ice_fn})
 
     arm_bone(geo, atlas, "body", "right", (-5.4, 22, 0), (2.4, 9, 2.6), (2.1, 4.6, 2.3), body_fn, body_fn)
     spear_arm = arm_bone(geo, atlas, "body", "left", (5.4, 22, 0), (2.4, 9, 2.6), (2.1, 4.6, 2.3), body_fn, body_fn)
@@ -1186,7 +1200,7 @@ def build_guardiao_gelo():
 
     comps = {
         **base_targeting(22, 22),
-        "minecraft:attack": {"damage": 10},
+        "minecraft:attack": {"damage": 0},  # v0.11: dano real via script (cone)
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 0.9, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:knockback_resistance": {"value": 0.6},
@@ -1264,7 +1278,7 @@ def build_devorador_selva():
 
     comps = {
         **base_targeting(18, 18),
-        "minecraft:attack": {"damage": 11},
+        "minecraft:attack": {"damage": 0},  # v0.11: dano real via script (puxao/mordida)
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.0, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:knockback_resistance": {"value": 0.5},
@@ -1301,15 +1315,17 @@ def build_rei_sitiado():
     geo.cube(body, atlas, (-4.5, 15, -3.2), (9, 12, 6.4), {"all": outlined(bone_fn, OUTLINE, 1, "tb")})
     geo.cube(body, atlas, (-4.8, 24, -3.5), (9.6, 3, 7), {"all": gold_fn})  # ombreira dourada desbotada
 
-    head = geo.bone("head", "body", pivot=(0, 29, 0))
-    geo.cube(head, atlas, (-3.5, 29, -3.5), (7, 7, 7), {"all": bone_fn})
-    geo.cube(head, atlas, (-1.8, 31.6, -3.7), (3.6, 1.2, 0.3), {"all": TRANSPARENT},
+    # v0.11 fix: cabeca flutuava 2 unidades acima do topo do corpo (y27) — encostada agora
+    # (coroa reposicionada junto para continuar presa na cabeca).
+    head = geo.bone("head", "body", pivot=(0, 27, 0))
+    geo.cube(head, atlas, (-3.5, 27, -3.5), (7, 7, 7), {"all": bone_fn})
+    geo.cube(head, atlas, (-1.8, 29.6, -3.7), (3.6, 1.2, 0.3), {"all": TRANSPARENT},
              glow_faces={"north": eye_slit(None, KING_EYE, 3.6, 1.2, ), "all": TRANSPARENT})
 
-    crown = geo.bone("crown", "head", pivot=(0, 36, -3.5))
-    geo.cube(crown, atlas, (-3, 35, -3.5), (6, 2.5, 6), {"all": gold_fn}, rotation=(0, 0, -15))  # coroa torta
+    crown = geo.bone("crown", "head", pivot=(0, 34, -3.5))
+    geo.cube(crown, atlas, (-3, 33, -3.5), (6, 2.5, 6), {"all": gold_fn}, rotation=(0, 0, -15))  # coroa torta
     for dx in (-2, 0, 2):
-        geo.cube(crown, atlas, (dx - 0.4, 37, -3.3), (0.8, 2, 0.8), {"all": gold_fn}, rotation=(0, 0, -15))
+        geo.cube(crown, atlas, (dx - 0.4, 35, -3.3), (0.8, 2, 0.8), {"all": gold_fn}, rotation=(0, 0, -15))
 
     for i, (nm, fn, w_) in enumerate((("mantoA", robe_fn, 16), ("mantoB", robe_fn, 14), ("mantoC", robe_fn, 12), ("mantoD", robe_fn, 10))):
         manto = geo.bone(nm, "body", pivot=(0, 15 - i, 3.2 + i * 0.6))
@@ -1373,7 +1389,7 @@ def build_rei_sitiado():
 
     comps = {
         **base_targeting(28, 28),
-        "minecraft:attack": {"damage": 16},
+        "minecraft:attack": {"damage": 0},  # v0.11: dano real via script (fases/ataques)
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.0, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:knockback_resistance": {"value": 0.8},
@@ -1392,9 +1408,9 @@ def build_rei_sitiado():
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "rei_sitiado", "fendas_boss"]},
         "minecraft:environment_sensor": {
             "triggers": [
-                {"filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 0.66},
+                {"filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 66},
                  "event": "fendas:fase2", "target": "self"},
-                {"filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 0.33},
+                {"filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 33},
                  "event": "fendas:fase3", "target": "self"},
             ],
         },

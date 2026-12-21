@@ -1,0 +1,642 @@
+// ======================= INIMIGOS DO MUNDO VIVO (v0.11) =======================
+// IA de combate "souls-like" (telegrafia) para os 12 inimigos do Overworld gerados por
+// `scripts/art_enemies.py` (ver docs/concept/inimigos_impl.md): cada inimigo tem a
+// propriedade de entidade `fendas:acao` (int) lida por uma animation controller no RP
+// (windup -> attack -> recovery -> volta a 0 sozinha); o SCRIPT é quem decide quando
+// trocar esse valor e quem aplica o dano de verdade (os BPs têm `minecraft:attack.damage`
+// zerado de propósito — ver art_enemies.py — para o vanilla só cuidar de perseguir/mirar,
+// nunca bater em dobro com o golpe scriptado).
+//
+// Dano real passa por `dealDamage()` (= `Entity.applyDamage`), que cai no MESMO
+// `beforeEvents.entityHurt` de combat/combat.ts usado pelo resto do jogo: aplica a
+// redução de armadura do jogador, os multiplicadores `fendas:dmgmul` (setados por
+// `spawnMob`), e — o que mais importa aqui — a janela de esquiva perfeita/esquiva normal
+// (`DODGEABLE`/`PERFECT_WINDOW`) continua funcionando contra esses golpes, exatamente como
+// contra qualquer outro mob.
+//
+// Durações das clips: idealmente deveriam ser lidas de `animation_length` nos JSONs de RP
+// gerados por `art_enemies.py` (como blade_paths.ts faz para o player), mas o script não
+// lê arquivos do RP em runtime; os valores abaixo foram copiados manualmente das mesmas
+// chamadas `rise+hold+fall` do Python (ver trapezoid_len em art_enemies.py) — se o Python
+// mudar os tempos de uma clip, ATUALIZAR AQUI TAMBÉM (comentado o par rise/hold/fall de
+// origem em cada entrada para facilitar).
+import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
+import { launch } from "../combat/projectiles";
+import { spawnMob } from "../realm/mobs";
+import { registerStructureType, forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
+import { allVillages } from "./villages";
+
+const T = (s: number) => Math.round(s * 20); // segundos -> ticks
+
+type MoveKind = "melee" | "ranged" | "aoe" | "pull";
+interface Move {
+  acaoWindup: number;
+  acaoAttack: number;
+  acaoRecovery?: number; // se a entidade não tiver clip de recovery dedicada, fica sem
+  windup: number; // ticks
+  attack: number;
+  recovery: number; // 0 se não houver
+  kind: MoveKind;
+  range: number; // alcance de ativação/dano
+  dmg: number;
+  radius?: number; // aoe
+  minPhase?: number; // só disponível a partir dessa fase (fendas:fase)
+  cd: number; // cooldown pós-recovery até poder agir de novo
+  color: RGBA;
+}
+interface EnemyAI {
+  aggro: number;
+  moves: Move[];
+  hitAcao: number;
+  deathAcao?: number; // se existir valor dedicado no controller (nem todos têm)
+  maxPhase?: number; // bosses/miniboss com fendas:fase
+  miniboss?: boolean;
+  boss?: boolean;
+  burrow?: boolean; // verme_dunas: fica "enterrado" (invisível) longe de jogadores
+  pull?: boolean; // devorador_selva: puxa o alvo no attack
+}
+
+const ENEMY_AI: Record<string, EnemyAI> = {
+  bandido_raso: {
+    aggro: 18,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.7), attack: T(0.25), recovery: T(0.6), kind: "melee", range: 3, dmg: 4, cd: T(0.4), color: COL.sangue }],
+  },
+  bandido_arqueiro: {
+    aggro: 20,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.8), attack: T(0.2), recovery: T(0.6), kind: "ranged", range: 16, dmg: 4, cd: T(0.5), color: COL.sangue }],
+  },
+  capitao_bandido: {
+    aggro: 22,
+    hitAcao: 5,
+    deathAcao: 6,
+    maxPhase: 1, // 0 = normal, 1 = enrage (environment_sensor já troca fendas:fase sozinho)
+    miniboss: true,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T(1.0), attack: T(0.3), recovery: T(0.3), kind: "melee", range: 3.4, dmg: 9, cd: T(0.6), color: COL.sangue },
+      { acaoWindup: 3, acaoAttack: 4, windup: T(0.8), attack: T(0.36), recovery: T(0.4), kind: "melee", range: 4.5, dmg: 13, cd: T(0.9), minPhase: 1, color: COL.alerta },
+    ],
+  },
+  cultista_iniciado: {
+    aggro: 16,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(1.0), attack: T(0.3), recovery: T(0.5), kind: "ranged", range: 14, dmg: 5, cd: T(0.5), color: COL.sombra }],
+  },
+  fanatico_adaga: {
+    aggro: 18,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.5), attack: T(0.2), recovery: T(0.8), kind: "melee", range: 3, dmg: 6, cd: T(0.3), color: COL.sangue }],
+  },
+  cleriga_corrompida: {
+    aggro: 24,
+    hitAcao: 7,
+    deathAcao: 8,
+    miniboss: true,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T(1.2), attack: T(0.4), recovery: T(0.5), kind: "aoe", range: 10, radius: 4, dmg: 8, cd: T(0.8), color: COL.sombra },
+      { acaoWindup: 5, acaoAttack: 6, windup: T(0.5), attack: T(0.2), recovery: T(0.5), kind: "ranged", range: 18, dmg: 10, cd: T(0.8), color: COL.sombra },
+      { acaoWindup: 3, acaoAttack: 4, windup: T(1.5), attack: T(0.6), recovery: T(0.6), kind: "melee" /* na verdade summon, ver onAttack */, range: 20, dmg: 0, cd: T(2.0), color: COL.sombra },
+    ],
+  },
+  alcateia_sombra: {
+    aggro: 20,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.5), attack: T(0.25), recovery: T(0.6), kind: "melee", range: 2.6, dmg: 5, cd: T(0.3), color: COL.alma }],
+  },
+  verme_dunas: {
+    aggro: 14,
+    hitAcao: 4,
+    deathAcao: 5,
+    burrow: true,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.8), attack: T(0.3), recovery: T(1.0), kind: "melee", range: 3.5, dmg: 7, cd: T(0.6), color: COL.fogo }],
+  },
+  urso_musgo: {
+    aggro: 18,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(1.0), attack: T(0.4), recovery: T(0.8), kind: "aoe", range: 3.2, radius: 2.6, dmg: 10, cd: T(0.7), color: COL.natureza }],
+  },
+  guardiao_gelo: {
+    aggro: 20,
+    hitAcao: 3,
+    deathAcao: 4,
+    miniboss: true,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, windup: T(1.0), attack: T(0.2), recovery: T(0.9), kind: "aoe", range: 4.5, radius: 3.5, dmg: 10, cd: T(0.8), color: COL.gelo }],
+  },
+  devorador_selva: {
+    aggro: 16,
+    hitAcao: 4,
+    deathAcao: 5,
+    pull: true,
+    miniboss: true,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.9), attack: T(0.37), recovery: T(1.4), kind: "pull", range: 7, dmg: 11, cd: T(0.9), color: COL.natureza }],
+  },
+  rei_sitiado: {
+    aggro: 26,
+    hitAcao: 9,
+    boss: true,
+    maxPhase: 2,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T(0.6), attack: T(0.3), recovery: T(0.4), kind: "melee", range: 3.8, dmg: 16, cd: T(0.5), color: COL.sangue },
+      { acaoWindup: 7, acaoAttack: 8, windup: T(1.0), attack: T(0.5), recovery: T(0.4), kind: "melee", range: 6, dmg: 18, cd: T(1.0), color: COL.alerta },
+      { acaoWindup: 5, acaoAttack: 6, windup: T(1.0), attack: T(1.4), recovery: T(0.4), kind: "aoe", range: 10, radius: 7, dmg: 14, cd: T(1.2), minPhase: 1, color: COL.sombra },
+      { acaoWindup: 3, acaoAttack: 4, windup: T(1.0), attack: T(0.6), recovery: T(0.5), kind: "melee" /* summon */, range: 20, dmg: 0, cd: T(2.5), minPhase: 2, color: COL.sombra },
+    ],
+  },
+};
+
+// ---------------- estado por inimigo (em memória, como marks em combat.ts) ----------------
+interface AiState {
+  stage: "idle" | "windup" | "attack" | "recovery";
+  until: number;
+  cooldownUntil: number;
+  moveIdx: number;
+  targetId?: string;
+  lastPhase: number;
+  burrowed: boolean;
+}
+const states = new Map<string, AiState>();
+function stateOf(e: Entity): AiState {
+  let s = states.get(e.id);
+  if (!s) {
+    s = { stage: "idle", until: 0, cooldownUntil: 0, moveIdx: 0, lastPhase: 0, burrowed: false };
+    states.set(e.id, s);
+  }
+  return s;
+}
+
+function setAcao(e: Entity, v: number) {
+  try {
+    e.setProperty("fendas:acao", v);
+  } catch {}
+}
+function getPhase(e: Entity): number {
+  try {
+    const v = e.getProperty("fendas:fase");
+    return typeof v === "number" ? v : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function nearestTarget(dim: Dimension, loc: Vector3, r: number): Player | undefined {
+  const ps = playersNear(dim, loc, r).filter((p) => living(p as unknown as Entity));
+  let best: Player | undefined;
+  let bd = 1e9;
+  for (const p of ps) {
+    const d = distXZ(p.location, loc);
+    if (d < bd) {
+      bd = d;
+      best = p;
+    }
+  }
+  return best;
+}
+
+function telegraph(e: Entity, color: RGBA, big = false) {
+  try {
+    const c = { ...e.location, y: e.location.y + 1.2 };
+    fx(e.dimension, "fendas:alert", c, { color, radius: big ? 2.4 : 1.4, life: 0.3 });
+    particle(e.dimension, "minecraft:crit_particle", c);
+    sound(e.dimension, big ? "mob.ravager.roar" : "mob.vindicator.ambient", e.location, 0.6, big ? 0.8 : 1.3);
+  } catch {}
+}
+
+function applyHit(e: Entity, move: Move) {
+  const dim = e.dimension;
+  try {
+    if (move.kind === "melee") {
+      const t = nearestTarget(dim, e.location, move.range);
+      if (t && dealDamage(t, move.dmg, e, "entityAttack")) {
+        fx(dim, "fendas:burst", { ...t.location, y: t.location.y + 1 }, { color: move.color, count: 14, speed: 4 });
+      }
+    } else if (move.kind === "aoe") {
+      for (const p of playersNear(dim, e.location, move.radius ?? move.range)) {
+        if (dealDamage(p, move.dmg, e, "entityAttack")) fx(dim, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: move.color, count: 16, speed: 4.5 });
+      }
+      ring(dim, "fendas:circle", { ...e.location, y: e.location.y + 0.1 }, move.radius ?? move.range, 20);
+    } else if (move.kind === "pull") {
+      const t = nearestTarget(dim, e.location, move.range);
+      if (t) {
+        const dir = sub(e.location, t.location);
+        const L = Math.hypot(dir.x, dir.z) || 1;
+        try {
+          t.applyKnockback({ x: (dir.x / L) * 1.3, z: (dir.z / L) * 1.3 }, 0.1);
+        } catch {}
+        system.runTimeout(() => {
+          if (!alive(t) || !alive(e)) return;
+          if (distXZ(t.location, e.location) <= move.range + 1.5) dealDamage(t, move.dmg, e, "entityAttack");
+        }, 6);
+      }
+    } else if (move.kind === "ranged") {
+      const t = nearestTarget(dim, e.location, move.range);
+      if (!t) return;
+      const origin = { ...e.location, y: e.location.y + 1.3 };
+      const to = { x: t.location.x - origin.x, y: t.location.y + 0.8 - origin.y, z: t.location.z - origin.z };
+      const L = Math.hypot(to.x, to.y, to.z) || 1;
+      const speed = 0.8;
+      launch({
+        dim,
+        pos: origin,
+        vel: { x: (to.x / L) * speed, y: (to.y / L) * speed, z: (to.z / L) * speed },
+        owner: e,
+        ttl: 50,
+        radius: 0.5,
+        particle: "",
+        trail: (pos) => fx(dim, "fendas:mote", pos, { color: move.color, count: 1, speed: 0, size: 0.1 }),
+        hits: "jogadores",
+        onHit: (_pos, target) => {
+          if (target) dealDamage(target, move.dmg, e, "projectile");
+        },
+      });
+    }
+  } catch (err) {
+    log("enemies: applyHit falhou", String(err));
+  }
+}
+
+/** ganchos especiais por tipo (summon de ajudantes, por ex.) além do dano padrão da move */
+function specialOnAttack(kind: string, e: Entity, moveIdx: number) {
+  if (kind === "cleriga_corrompida" && moveIdx === 2) {
+    try {
+      for (let i = 0; i < 2; i++) spawnMob(e.dimension, "alcateia_sombra", { x: e.location.x + rand.int(-2, 2), y: e.location.y, z: e.location.z + rand.int(-2, 2) }, { tag: "fendas_boss_add" });
+      fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.5 }, { color: COL.sombra, radius: 2, count: 20 });
+    } catch {}
+  }
+  if (kind === "rei_sitiado" && moveIdx === 3) {
+    try {
+      for (let i = 0; i < 3; i++) spawnMob(e.dimension, "bandido_raso", { x: e.location.x + rand.int(-3, 3), y: e.location.y, z: e.location.z + rand.int(-3, 3) }, { tag: "fendas_boss_add" });
+      fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.5 }, { color: COL.sombra, radius: 3, count: 30 });
+    } catch {}
+  }
+}
+
+const bossAnnounced = new Set<string>();
+function bossFx(kind: string, e: Entity, phase: number) {
+  const nice = kind === "rei_sitiado" ? "§4O Rei Sitiado" : kind === "guardiao_gelo" ? "§bGuardião de Gelo" : kind === "cleriga_corrompida" ? "§5Clériga Corrompida" : kind === "devorador_selva" ? "§2Devorador da Selva" : "§6Capitão Bandido";
+  for (const p of playersNear(e.dimension, e.location, 24)) {
+    if (!bossAnnounced.has(e.id)) showTitle(p, nice, { subtitle: "§7Um mini-chefe apareceu!", fadeInDuration: 8, stayDuration: 40, fadeOutDuration: 10 });
+    else showTitle(p, `${nice} — Fase ${phase + 1}`, { subtitle: "§c§lRUGIDO!", fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
+  }
+  bossAnnounced.add(e.id);
+  try {
+    e.addEffect("resistance", T(1.0), { amplifier: 3, showParticles: false }); // breve invulnerabilidade na troca de fase
+    fx(e.dimension, "fendas:ring", { ...e.location, y: e.location.y + 0.2 }, { color: COL.alerta, radius: 4, count: 40 });
+    sound(e.dimension, "mob.ravager.roar", e.location, 1, 0.7);
+  } catch {}
+}
+
+/** HUD simples de "boss bar" (sem gráfico dedicado: actionbar com HP %) — ver zefira.ts
+ *  para um padrão de título mais completo quando o 0.11 tiver um boss bar real na HUD. */
+function miniBossHud(e: Entity) {
+  const h = e.getComponent("minecraft:health");
+  if (!h) return;
+  const frac = Math.max(0, h.currentValue / h.effectiveMax);
+  const bar = "█".repeat(Math.round(frac * 20)).padEnd(20, "░");
+  for (const p of playersNear(e.dimension, e.location, 28)) p.onScreenDisplay.setActionBar(`§f${e.nameTag ?? "???"} §7[${bar}]`);
+}
+
+function aiTick(e: Entity, kind: string, ai: EnemyAI) {
+  const st = stateOf(e);
+  const t = now();
+  const phase = ai.maxPhase ? getPhase(e) : 0;
+  if (phase > st.lastPhase) {
+    st.lastPhase = phase;
+    bossFx(kind, e, phase);
+  }
+  if (ai.burrow) {
+    const near = nearestTarget(e.dimension, e.location, ai.aggro);
+    if (!near && !st.burrowed) {
+      st.burrowed = true;
+      try {
+        e.addEffect("invisibility", 1000000, { amplifier: 0, showParticles: false });
+      } catch {}
+    } else if (near && st.burrowed) {
+      st.burrowed = false;
+      try {
+        e.removeEffect("invisibility");
+      } catch {}
+      fx(e.dimension, "fendas:burst", e.location, { color: COL.fogo, count: 20, speed: 3 });
+      sound(e.dimension, "block.sand.break", e.location, 1, 0.8);
+    }
+    if (st.burrowed) return;
+  }
+  if ((ai.miniboss || ai.boss) && (st.stage === "windup" || st.stage === "attack" || st.stage === "recovery" || nearestTarget(e.dimension, e.location, ai.aggro))) {
+    if (t % 40 === 0) miniBossHud(e);
+  }
+  const moves = ai.moves.filter((m) => (m.minPhase ?? 0) <= phase);
+  if (st.stage === "idle") {
+    if (t < st.cooldownUntil) return;
+    const target = nearestTarget(e.dimension, e.location, ai.aggro);
+    if (!target) return;
+    const candidates = moves.filter((m) => distXZ(target.location, e.location) <= m.range + 2);
+    const pool = candidates.length ? candidates : moves;
+    const move = pool[rand.int(0, pool.length - 1)];
+    st.moveIdx = moves.indexOf(move);
+    st.targetId = target.id;
+    st.stage = "windup";
+    st.until = t + move.windup;
+    setAcao(e, move.acaoWindup);
+    telegraph(e, move.color, ai.miniboss || ai.boss);
+    return;
+  }
+  const move = moves[st.moveIdx] ?? moves[0];
+  if (!move) {
+    st.stage = "idle";
+    return;
+  }
+  if (st.stage === "windup" && t >= st.until) {
+    st.stage = "attack";
+    st.until = t + move.attack;
+    setAcao(e, move.acaoAttack);
+    applyHit(e, move);
+    specialOnAttack(kind, e, st.moveIdx);
+    return;
+  }
+  if (st.stage === "attack" && t >= st.until) {
+    if (move.recovery > 0) {
+      st.stage = "recovery";
+      st.until = t + move.recovery;
+      if (move.acaoRecovery !== undefined) setAcao(e, move.acaoRecovery);
+      try {
+        e.setDynamicProperty("fendas:vulneravel", true);
+      } catch {}
+    } else {
+      st.stage = "idle";
+      st.cooldownUntil = t + move.cd;
+    }
+    return;
+  }
+  if (st.stage === "recovery" && t >= st.until) {
+    try {
+      e.setDynamicProperty("fendas:vulneravel", false);
+    } catch {}
+    st.stage = "idle";
+    st.cooldownUntil = t + move.cd;
+  }
+}
+
+function kindOf(e: Entity): string | undefined {
+  try {
+    const k = e.getDynamicProperty("fendas:kind");
+    return typeof k === "string" && ENEMY_AI[k] ? k : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function startEnemyAi() {
+  system.runInterval(() => {
+    for (const dimId of ["overworld"]) {
+      let dim: Dimension;
+      try {
+        dim = world.getDimension(dimId);
+      } catch {
+        continue;
+      }
+      for (const e of dim.getEntities({ tags: ["fendas_mob"] })) {
+        if (!living(e)) continue;
+        const kind = kindOf(e);
+        if (!kind) continue;
+        try {
+          aiTick(e, kind, ENEMY_AI[kind]);
+        } catch (err) {
+          log("enemies: aiTick falhou", kind, String(err));
+        }
+      }
+    }
+  }, 4);
+
+  // hit: só interrompe o estado "default" (idle) — golpes durante windup/attack/recovery
+  // não devem ser cancelados pelo flinch (mesma regra do inimigos_impl.md).
+  world.afterEvents.entityHurt.subscribe((ev) => {
+    try {
+      const e = ev.hurtEntity;
+      const kind = kindOf(e);
+      if (!kind || !living(e)) return;
+      const st = stateOf(e);
+      if (st.stage === "idle") setAcao(e, ENEMY_AI[kind].hitAcao);
+    } catch (err) {
+      log("enemies: hurt hook falhou", String(err));
+    }
+  });
+
+  world.afterEvents.entityDie.subscribe((ev) => {
+    try {
+      const e = ev.deadEntity;
+      const kind = kindOf(e);
+      states.delete(e.id);
+      bossAnnounced.delete(e.id);
+      if (!kind) return;
+      const deathAcao = ENEMY_AI[kind].deathAcao;
+      if (deathAcao !== undefined) {
+        try {
+          e.setProperty("fendas:acao", deathAcao); // entidade continua "isValid" por ~1s após morrer
+        } catch {}
+      } else {
+        try {
+          e.playAnimation("animation.fendas." + kind + ".death");
+        } catch {}
+      }
+    } catch (err) {
+      log("enemies: death hook falhou", String(err));
+    }
+  });
+}
+
+// ====================================================================================
+// SPAWN NO OVERWORLD: acampamentos de bandidos, cultistas noturnos, bestas por bioma
+// ====================================================================================
+const WITHIN_VILLAGE_DIST = 48; // nunca spawna/gera perto de uma vila de raça
+const WORLD_SPAWN_PROTECT = 64;
+
+function nearAnyVillage(loc: Vector3): boolean {
+  try {
+    return allVillages().some((v) => distXZ(loc, v.center) < WITHIN_VILLAGE_DIST);
+  } catch {
+    return false;
+  }
+}
+function nearWorldSpawn(loc: Vector3): boolean {
+  const sp = world.getDefaultSpawnLocation();
+  return distXZ(loc, sp) < WORLD_SPAWN_PROTECT;
+}
+
+// ---------------- acampamento de bandidos (estrutura rara) ----------------
+function* buildBanditCamp(dim: Dimension, center: Vector3): Generator<void, void, void> {
+  const air = "minecraft:air";
+  const log_ = "minecraft:oak_log";
+  const planks = "minecraft:dark_oak_planks";
+  const wool = "minecraft:red_wool";
+  const c = center;
+  // fogueira central
+  try {
+    dim.setBlockType({ x: c.x, y: c.y - 1, z: c.z }, "minecraft:campfire");
+  } catch {}
+  yield;
+  // baú de loot a um lado
+  try {
+    dim.setBlockType({ x: c.x + 2, y: c.y, z: c.z }, "minecraft:chest");
+    const inv = dim.getBlock({ x: c.x + 2, y: c.y, z: c.z })?.getComponent("minecraft:inventory")?.container;
+    if (inv) {
+      inv.addItem(new ItemStack("minecraft:bread", 3 + Math.floor(Math.random() * 4)));
+      inv.addItem(new ItemStack("minecraft:arrow", 8));
+      inv.addItem(new ItemStack("minecraft:iron_ingot", 1 + Math.floor(Math.random() * 2)));
+    }
+  } catch {}
+  yield;
+  // 3 tendas simples ao redor (armação de toras + "lona" de lã)
+  const spots: [number, number][] = [
+    [-7, -6],
+    [7, -5],
+    [0, 8],
+  ];
+  for (const [dx, dz] of spots) {
+    const bx = Math.round(c.x + dx);
+    const bz = Math.round(c.z + dz);
+    for (let i = 0; i < 4; i++) {
+      const ang = (Math.PI / 2) * i;
+      const px = bx + Math.round(Math.cos(ang) * 1.5);
+      const pz = bz + Math.round(Math.sin(ang) * 1.5);
+      try {
+        dim.setBlockType({ x: px, y: c.y, z: pz }, log_);
+        dim.setBlockType({ x: px, y: c.y + 1, z: pz }, log_);
+      } catch {}
+    }
+    for (let dxx = -1; dxx <= 1; dxx++)
+      for (let dzz = -1; dzz <= 1; dzz++)
+        try {
+          dim.setBlockType({ x: bx + dxx, y: c.y + 2, z: bz + dzz }, wool);
+        } catch {}
+    yield;
+  }
+  // cerca improvisada
+  for (let i = 0; i < 16; i++) {
+    const ang = (Math.PI * 2 * i) / 16;
+    const px = Math.round(c.x + Math.cos(ang) * 12);
+    const pz = Math.round(c.z + Math.sin(ang) * 12);
+    try {
+      if (dim.getBlock({ x: px, y: c.y, z: pz })?.isAir) dim.setBlockType({ x: px, y: c.y, z: pz }, planks);
+    } catch {}
+    if (i % 4 === 0) yield;
+  }
+  void air;
+}
+
+function onBanditCampDone(center: Vector3) {
+  try {
+    const dim = world.getDimension("overworld");
+    const n = 3 + Math.floor(Math.random() * 3); // 3-5 bandidos
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const kind = Math.random() < 0.3 ? "bandido_arqueiro" : "bandido_raso";
+      spawnMob(dim, kind, { x: center.x + Math.cos(ang) * 6, y: center.y, z: center.z + Math.sin(ang) * 6 }, { tag: "fendas_camp" });
+    }
+    if (Math.random() < 0.5) spawnMob(dim, "capitao_bandido", { x: center.x, y: center.y, z: center.z + 3 }, { tag: "fendas_camp" });
+    log("acampamento de bandidos: spawnados", n, "bandidos @", Math.round(center.x), Math.round(center.z));
+  } catch (e) {
+    log("acampamento de bandidos: falha ao spawnar", String(e));
+  }
+}
+
+registerStructureType({
+  id: "acampamento_bandidos",
+  regionSize: 700, // ~1 a cada 700 blocos, conforme pedido
+  triggerRadius: 140,
+  footprint: 18,
+  biomeAvoid: ["ocean", "river", "beach", "swamp", "frozen", "jungle", "taiga", "snow", "ice"],
+  build: buildBanditCamp,
+  onDone: onBanditCampDone,
+});
+
+// ---------------- cultistas noturnos perto de ruínas / florestas escuras ----------------
+const CULTIST_CAP_PER_PLAYER = 2;
+const BEAST_CAP_PER_PLAYER = 3;
+
+function countNearbyOfKinds(dim: Dimension, loc: Vector3, r: number, kinds: string[]): number {
+  try {
+    return dim.getEntities({ tags: ["fendas_mob"], location: loc, maxDistance: r }).filter((e) => {
+      const k = e.getDynamicProperty("fendas:kind");
+      return typeof k === "string" && kinds.includes(k);
+    }).length;
+  } catch {
+    return 0;
+  }
+}
+
+function isNight(_dim: Dimension): boolean {
+  try {
+    const t = world.getTimeOfDay();
+    return t > 13000 && t < 23000;
+  } catch {
+    return false;
+  }
+}
+
+function spawnTick() {
+  const dim = world.getDimension("overworld");
+  for (const p of world.getAllPlayers()) {
+    if (p.dimension.id !== "overworld") continue;
+    const loc = p.location;
+    if (nearWorldSpawn(loc) || nearAnyVillage(loc)) continue;
+    let biome = "";
+    try {
+      biome = dim.getBiome(loc).id;
+    } catch {}
+    // cultistas: noite, perto de floresta escura/ruínas, taxa baixa
+    if (isNight(dim) && (biome.includes("dark_forest") || biome.includes("forest")) && Math.random() < 0.01) {
+      if (countNearbyOfKinds(dim, loc, 48, ["cultista_iniciado", "fanatico_adaga"]) < CULTIST_CAP_PER_PLAYER) {
+        const ang = Math.random() * Math.PI * 2;
+        const spot = { x: loc.x + Math.cos(ang) * 22, y: loc.y, z: loc.z + Math.sin(ang) * 22 };
+        if (dim.isChunkLoaded(spot)) {
+          const top = dim.getTopmostBlock({ x: Math.floor(spot.x), z: Math.floor(spot.z) });
+          if (top && !nearAnyVillage(spot) && !nearWorldSpawn(spot)) {
+            const kind = Math.random() < 0.7 ? "cultista_iniciado" : "fanatico_adaga";
+            spawnMob(dim, kind, { x: spot.x, y: top.y + 1, z: spot.z }, { tag: "fendas_night" });
+          }
+        }
+      }
+    }
+    // bestas por bioma, taxa baixa, uma emboscada/encontro por vez perto do jogador
+    let beast: string | undefined;
+    if (biome.includes("taiga") || (biome.includes("forest") && isNight(dim))) beast = "alcateia_sombra";
+    else if (biome.includes("jungle") || biome.includes("lush")) beast = "urso_musgo";
+    else if (biome.includes("desert")) beast = "verme_dunas";
+    else if (biome.includes("snowy") || biome.includes("frozen") || biome.includes("ice")) beast = "guardiao_gelo";
+    if (beast && Math.random() < (beast === "guardiao_gelo" || beast === "urso_musgo" ? 0.003 : 0.008)) {
+      if (countNearbyOfKinds(dim, loc, 40, [beast]) < BEAST_CAP_PER_PLAYER) {
+        const ang = Math.random() * Math.PI * 2;
+        const spot = { x: loc.x + Math.cos(ang) * 20, y: loc.y, z: loc.z + Math.sin(ang) * 20 };
+        if (dim.isChunkLoaded(spot) && !nearAnyVillage(spot) && !nearWorldSpawn(spot)) {
+          const top = dim.getTopmostBlock({ x: Math.floor(spot.x), z: Math.floor(spot.z) });
+          if (top) spawnMob(dim, beast, { x: spot.x, y: top.y + 1, z: spot.z }, { tag: "fendas_beast" });
+        }
+      }
+    }
+  }
+}
+
+export function startEnemySpawning() {
+  system.runInterval(() => {
+    try {
+      spawnTick();
+    } catch (e) {
+      log("enemies: spawnTick falhou", String(e));
+    }
+  }, 100); // a cada 5s por jogador
+}
+
+// ---------------- devorador_selva (mini-chefe de selva) e rei_sitiado (chefe) ----------------
+// Dungeons/castelo ainda não existem (v0.12+); por ora só spawnáveis via teste/admin.
+export function spawnTestEnemy(kind: string, dim: Dimension, loc: Vector3) {
+  spawnMob(dim, kind, loc, { tag: "fendas_teste" });
+}
+
+export { forceGenerateStructure as forceGenerateBanditCamp, SPAWN_PROTECT_DIST };

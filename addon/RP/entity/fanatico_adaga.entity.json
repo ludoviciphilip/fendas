@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:fanatico_adaga",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/fanatico_adaga",
+        "glow": "textures/entity/fanatico_adaga_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.fanatico_adaga"
+      },
+      "animations": {
+        "idle": "animation.fendas.fanatico_adaga.idle",
+        "move": "animation.fendas.fanatico_adaga.move",
+        "windup": "animation.fendas.fanatico_adaga.windup",
+        "attack": "animation.fendas.fanatico_adaga.attack",
+        "recovery": "animation.fendas.fanatico_adaga.recovery",
+        "hit": "animation.fendas.fanatico_adaga.hit",
+        "death": "animation.fendas.fanatico_adaga.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.fanatico_adaga.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.fanatico_adaga_base",
+        "controller.render.fanatico_adaga_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#c8b8b0",
+        "overlay_color": "#d83030"
+      }
+    }
+  }
+}

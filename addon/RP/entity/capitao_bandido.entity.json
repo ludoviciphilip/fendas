@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:capitao_bandido",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/capitao_bandido",
+        "glow": "textures/entity/capitao_bandido_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.capitao_bandido"
+      },
+      "animations": {
+        "idle": "animation.fendas.capitao_bandido.idle",
+        "move": "animation.fendas.capitao_bandido.move",
+        "windup_spin": "animation.fendas.capitao_bandido.windup_spin",
+        "attack_spin": "animation.fendas.capitao_bandido.attack_spin",
+        "windup_charge": "animation.fendas.capitao_bandido.windup_charge",
+        "attack_charge": "animation.fendas.capitao_bandido.attack_charge",
+        "enrage": "animation.fendas.capitao_bandido.enrage",
+        "hit": "animation.fendas.capitao_bandido.hit",
+        "death": "animation.fendas.capitao_bandido.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.capitao_bandido.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.capitao_bandido_base",
+        "controller.render.capitao_bandido_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#7a5c38",
+        "overlay_color": "#a82c2c"
+      }
+    }
+  }
+}

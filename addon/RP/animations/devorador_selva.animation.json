@@ -1,0 +1,143 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.fendas.devorador_selva.idle": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "math.sin(query.life_time * 18) * 1.4",
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            "math.sin(query.life_time * 40) * 10",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "-math.sin(query.life_time * 40) * 10",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.devorador_selva.move": {
+      "loop": true,
+      "bones": {
+        "rightLeg": {
+          "rotation": [
+            "math.sin(query.modified_distance_moved * 14) * 18",
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            "-math.sin(query.modified_distance_moved * 14) * 18",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.devorador_selva.windup": {
+      "loop": false,
+      "animation_length": 0.9,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "-60 * math.clamp(query.anim_time/0.600,0,1) * math.clamp((0.900-query.anim_time)/0.000,0,1)",
+            0,
+            "40 * math.clamp(query.anim_time/0.600,0,1) * math.clamp((0.900-query.anim_time)/0.000,0,1)"
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "-60 * math.clamp(query.anim_time/0.600,0,1) * math.clamp((0.900-query.anim_time)/0.000,0,1)",
+            0,
+            "-40 * math.clamp(query.anim_time/0.600,0,1) * math.clamp((0.900-query.anim_time)/0.000,0,1)"
+          ]
+        }
+      }
+    },
+    "animation.fendas.devorador_selva.attack": {
+      "loop": false,
+      "animation_length": 0.37,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "30 * math.clamp(query.anim_time/0.120,0,1) * math.clamp((0.370-query.anim_time)/0.100,0,1)",
+            0,
+            "-10 * math.clamp(query.anim_time/0.120,0,1) * math.clamp((0.370-query.anim_time)/0.100,0,1)"
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "30 * math.clamp(query.anim_time/0.120,0,1) * math.clamp((0.370-query.anim_time)/0.100,0,1)",
+            0,
+            "10 * math.clamp(query.anim_time/0.120,0,1) * math.clamp((0.370-query.anim_time)/0.100,0,1)"
+          ]
+        },
+        "mouth": {
+          "rotation": [
+            "-40 * math.clamp(query.anim_time/0.120,0,1) * math.clamp((0.370-query.anim_time)/0.100,0,1)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.devorador_selva.recovery": {
+      "loop": false,
+      "animation_length": 1.4,
+      "bones": {
+        "mouth": {
+          "rotation": [
+            "-55 * math.clamp(query.anim_time/0.100,0,1) * math.clamp((1.400-query.anim_time)/0.300,0,1)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.devorador_selva.hit": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "body": {
+          "rotation": [
+            "-10 * math.clamp(query.anim_time/0.050,0,1) * math.clamp((0.250-query.anim_time)/0.150,0,1)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.devorador_selva.death": {
+      "loop": false,
+      "animation_length": 1.1,
+      "bones": {
+        "body": {
+          "rotation": [
+            "60 * math.clamp(query.anim_time/1.1,0,1)",
+            0,
+            0
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            "-10 * math.clamp(query.anim_time/1.1,0,1)",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

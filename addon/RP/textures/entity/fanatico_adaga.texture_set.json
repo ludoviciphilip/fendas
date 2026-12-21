@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "fanatico_adaga",
+    "metalness_emissive_roughness": "fanatico_adaga_mer"
+  }
+}

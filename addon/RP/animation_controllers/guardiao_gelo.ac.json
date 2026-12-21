@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.guardiao_gelo.acao": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            }
+          ]
+        },
+        "ac_1": {
+          "animations": [
+            "animation.fendas.guardiao_gelo.windup_cone"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        },
+        "ac_2": {
+          "animations": [
+            "animation.fendas.guardiao_gelo.attack_cone"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        },
+        "ac_3": {
+          "animations": [
+            "animation.fendas.guardiao_gelo.hit"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        },
+        "ac_4": {
+          "animations": [
+            "animation.fendas.guardiao_gelo.death"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

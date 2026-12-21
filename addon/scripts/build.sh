@@ -16,6 +16,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_cameras.py >/dev/null
 /usr/bin/python3 scripts/art_mobs.py >/dev/null  # depois do gen_assets: substitui a Zéfira provisória
 /usr/bin/python3 scripts/art_npcs.py >/dev/null
+/usr/bin/python3 scripts/art_enemies.py >/dev/null  # v0.11: roster de inimigos do Mundo Vivo
 /usr/bin/python3 scripts/gen_race_parts.py RP >/dev/null  # v0.10: peças de raça no modelo (opção B)
 /usr/bin/python3 - <<'PY'
 import io, zipfile, pathlib

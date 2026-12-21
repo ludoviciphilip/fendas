@@ -1,0 +1,45 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:guardiao_gelo",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/guardiao_gelo",
+        "glow": "textures/entity/guardiao_gelo_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.guardiao_gelo"
+      },
+      "animations": {
+        "idle": "animation.fendas.guardiao_gelo.idle",
+        "move": "animation.fendas.guardiao_gelo.move",
+        "windup_cone": "animation.fendas.guardiao_gelo.windup_cone",
+        "attack_cone": "animation.fendas.guardiao_gelo.attack_cone",
+        "hit": "animation.fendas.guardiao_gelo.hit",
+        "death": "animation.fendas.guardiao_gelo.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.guardiao_gelo.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.guardiao_gelo_base",
+        "controller.render.guardiao_gelo_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#b8e0f0",
+        "overlay_color": "#2cc8ff"
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:rei_sitiado",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/rei_sitiado",
+        "glow": "textures/entity/rei_sitiado_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.rei_sitiado"
+      },
+      "animations": {
+        "idle": "animation.fendas.rei_sitiado.idle",
+        "move": "animation.fendas.rei_sitiado.move",
+        "windup_slash": "animation.fendas.rei_sitiado.windup_slash",
+        "attack_slash": "animation.fendas.rei_sitiado.attack_slash",
+        "windup_summon": "animation.fendas.rei_sitiado.windup_summon",
+        "cast_summon": "animation.fendas.rei_sitiado.cast_summon",
+        "windup_shout": "animation.fendas.rei_sitiado.windup_shout",
+        "attack_shout": "animation.fendas.rei_sitiado.attack_shout",
+        "windup_charge": "animation.fendas.rei_sitiado.windup_charge",
+        "attack_charge": "animation.fendas.rei_sitiado.attack_charge",
+        "enrage_phase2": "animation.fendas.rei_sitiado.enrage_phase2",
+        "enrage_phase3": "animation.fendas.rei_sitiado.enrage_phase3",
+        "hit": "animation.fendas.rei_sitiado.hit",
+        "death": "animation.fendas.rei_sitiado.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.rei_sitiado.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.rei_sitiado_base",
+        "controller.render.rei_sitiado_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#5c1c2c",
+        "overlay_color": "#d8d8e0"
+      }
+    }
+  }
+}

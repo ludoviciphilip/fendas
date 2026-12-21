@@ -1,0 +1,129 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.fendas.verme_dunas.idle": {
+      "loop": true,
+      "bones": {
+        "seg0": {
+          "position": [
+            0,
+            "math.sin(query.life_time * 20) * 0.6",
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.verme_dunas.move": {
+      "loop": true,
+      "bones": {
+        "seg1": {
+          "rotation": [
+            "math.sin(query.modified_distance_moved * 20) * 6",
+            0,
+            0
+          ]
+        },
+        "seg2": {
+          "rotation": [
+            "-math.sin(query.modified_distance_moved * 20 + 30) * 6",
+            0,
+            0
+          ]
+        },
+        "seg3": {
+          "rotation": [
+            "math.sin(query.modified_distance_moved * 20 + 60) * 6",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.verme_dunas.windup": {
+      "loop": false,
+      "animation_length": 0.8,
+      "bones": {
+        "root": {
+          "position": [
+            0,
+            "-3 * math.clamp(query.anim_time/0.600,0,1) * math.clamp((0.800-query.anim_time)/0.000,0,1)",
+            0
+          ]
+        },
+        "seg0": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.verme_dunas.attack": {
+      "loop": false,
+      "animation_length": 0.3,
+      "bones": {
+        "root": {
+          "position": [
+            0,
+            "2 * math.clamp(query.anim_time/0.150,0,1) * math.clamp((0.300-query.anim_time)/0.000,0,1)",
+            0
+          ]
+        },
+        "mouth": {
+          "rotation": [
+            0,
+            "180 * math.clamp(query.anim_time/0.150,0,1) * math.clamp((0.300-query.anim_time)/0.000,0,1)",
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.verme_dunas.recovery": {
+      "loop": false,
+      "animation_length": 1.0,
+      "bones": {
+        "root": {
+          "position": [
+            0,
+            "-4 * math.clamp(query.anim_time/0.100,0,1) * math.clamp((1.000-query.anim_time)/0.400,0,1)",
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.verme_dunas.hit": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "seg0": {
+          "rotation": [
+            "-10 * math.clamp(query.anim_time/0.050,0,1) * math.clamp((0.250-query.anim_time)/0.150,0,1)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.verme_dunas.death": {
+      "loop": false,
+      "animation_length": 0.9,
+      "bones": {
+        "root": {
+          "position": [
+            0,
+            "-14 * math.clamp(query.anim_time/0.9,0,1)",
+            0
+          ]
+        },
+        "seg0": {
+          "rotation": [
+            "30 * math.clamp(query.anim_time/0.9,0,1)",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

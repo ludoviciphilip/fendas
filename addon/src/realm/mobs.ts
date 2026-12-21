@@ -78,6 +78,21 @@ export const MOBS: Record<string, MobKind> = {
   colosso: { name: "Colosso das Ruínas", type: "minecraft:ravager", hpmul: 2.5, dmgmul: 1.2, postmax: 500, xp: 90 },
   morto_ruina: { name: "Morto das Ruínas", type: "minecraft:zombie", hpmul: 1, dmgmul: 1, postmax: 80, xp: 8, effects: [["fire_resistance", 0]] },
   esqueleto_ruina: { name: "Atirador das Ruínas", type: "minecraft:skeleton", hpmul: 1, dmgmul: 1, postmax: 60, xp: 8, effects: [["fire_resistance", 0]] },
+  // ---------- v0.11 "O Mundo Vivo": roster de inimigos do Overworld (art_enemies.py) ----------
+  // hpmul/dmgmul ficam em 1: HP/dano real já vêm do BP; dano melee real é aplicado pelo
+  // script (world/enemies.ts), não pelo minecraft:attack vanilla (zerado no BP de propósito).
+  bandido_raso: { name: "Bandido Raso", type: "fendas:bandido_raso", hpmul: 1, dmgmul: 1, postmax: 60, xp: 8 },
+  bandido_arqueiro: { name: "Bandido Arqueiro", type: "fendas:bandido_arqueiro", hpmul: 1, dmgmul: 0.9, postmax: 50, xp: 8 },
+  capitao_bandido: { name: "Capitão Bandido", type: "fendas:capitao_bandido", hpmul: 1, dmgmul: 1.3, postmax: 300, xp: 60 },
+  cultista_iniciado: { name: "Cultista Iniciado", type: "fendas:cultista_iniciado", hpmul: 1, dmgmul: 0.8, postmax: 50, xp: 8 },
+  fanatico_adaga: { name: "Fanático Ritual", type: "fendas:fanatico_adaga", hpmul: 1, dmgmul: 1.1, postmax: 60, xp: 10 },
+  cleriga_corrompida: { name: "Clériga Corrompida", type: "fendas:cleriga_corrompida", hpmul: 1, dmgmul: 1.2, postmax: 320, xp: 70 },
+  alcateia_sombra: { name: "Alcateia de Sombra", type: "fendas:alcateia_sombra", hpmul: 1, dmgmul: 1, postmax: 50, xp: 9 },
+  verme_dunas: { name: "Verme das Dunas", type: "fendas:verme_dunas", hpmul: 1, dmgmul: 1.1, postmax: 70, xp: 12 },
+  urso_musgo: { name: "Urso-Musgo", type: "fendas:urso_musgo", hpmul: 1, dmgmul: 1.2, postmax: 160, xp: 20 },
+  guardiao_gelo: { name: "Guardião de Gelo", type: "fendas:guardiao_gelo", hpmul: 1, dmgmul: 1.3, postmax: 340, xp: 75 },
+  devorador_selva: { name: "Devorador da Selva", type: "fendas:devorador_selva", hpmul: 1, dmgmul: 1.3, postmax: 320, xp: 75 },
+  rei_sitiado: { name: "O Rei Sitiado", type: "fendas:rei_sitiado", hpmul: 1, dmgmul: 1.4, postmax: 600, xp: 200 },
 };
 
 export const XP_DEFAULT_MONSTER = 8;

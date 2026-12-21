@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:urso_musgo",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/urso_musgo"
+      },
+      "geometry": {
+        "default": "geometry.fendas.urso_musgo"
+      },
+      "animations": {
+        "idle": "animation.fendas.urso_musgo.idle",
+        "move": "animation.fendas.urso_musgo.move",
+        "windup": "animation.fendas.urso_musgo.windup",
+        "attack": "animation.fendas.urso_musgo.attack",
+        "recovery": "animation.fendas.urso_musgo.recovery",
+        "hit": "animation.fendas.urso_musgo.hit",
+        "death": "animation.fendas.urso_musgo.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.urso_musgo.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#4c4034",
+        "overlay_color": "#5c8450"
+      }
+    }
+  }
+}

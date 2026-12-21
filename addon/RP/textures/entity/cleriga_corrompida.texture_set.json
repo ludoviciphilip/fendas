@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "cleriga_corrompida",
+    "metalness_emissive_roughness": "cleriga_corrompida_mer"
+  }
+}

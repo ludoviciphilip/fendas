@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:verme_dunas",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/verme_dunas",
+        "glow": "textures/entity/verme_dunas_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.verme_dunas"
+      },
+      "animations": {
+        "idle": "animation.fendas.verme_dunas.idle",
+        "move": "animation.fendas.verme_dunas.move",
+        "windup": "animation.fendas.verme_dunas.windup",
+        "attack": "animation.fendas.verme_dunas.attack",
+        "recovery": "animation.fendas.verme_dunas.recovery",
+        "hit": "animation.fendas.verme_dunas.hit",
+        "death": "animation.fendas.verme_dunas.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.verme_dunas.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.verme_dunas_base",
+        "controller.render.verme_dunas_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#c8a868",
+        "overlay_color": "#d83030"
+      }
+    }
+  }
+}

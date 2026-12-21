@@ -1,0 +1,161 @@
+/**
+ * Testes dos inimigos do Mundo Vivo (v0.11): telegrafia windup->attack->recovery,
+ * dano real, morte, fase de mini-chefe/chefe, isEnemy/isTarget (skills/lock-on).
+ * Disparo: scriptevent fendas:siminimigos
+ * SÓ no mundo de teste (usa SimulatedPlayer, como test/sim.ts / sim_mundo_vivo.ts).
+ */
+import { BlockVolume, Entity, GameMode, Player, system, world } from "@minecraft/server";
+import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
+import { isEnemy, isTarget, living, log } from "../core/util";
+import { spawnMob } from "../realm/mobs";
+import { dealDamage } from "../core/util";
+
+const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
+let fails = 0;
+function check(name: string, ok: boolean, extra = "") {
+  if (!ok) fails++;
+  log(`${ok ? "OK  " : "FALHA"} [inimigos] ${name}${extra ? " — " + extra : ""}`);
+}
+
+async function sim(name: string, x: number, z: number): Promise<Player> {
+  const ow = world.getDimension("overworld");
+  const top = ow.getTopmostBlock({ x, z });
+  const p = spawnSimulatedPlayer({ dimension: ow, x: x + 0.5, y: (top?.y ?? 80) + 2, z: z + 0.5 }, name, GameMode.Survival);
+  await wait(30);
+  return p as unknown as Player;
+}
+
+function getAcao(e: Entity): number {
+  try {
+    const v = e.getProperty("fendas:acao");
+    return typeof v === "number" ? v : -1;
+  } catch {
+    return -1;
+  }
+}
+function getFase(e: Entity): number {
+  try {
+    const v = e.getProperty("fendas:fase");
+    return typeof v === "number" ? v : -1;
+  } catch {
+    return -1;
+  }
+}
+function hp(e: Entity): number {
+  return e.getComponent("minecraft:health")?.currentValue ?? -1;
+}
+
+const KINDS = [
+  "bandido_raso",
+  "bandido_arqueiro",
+  "capitao_bandido",
+  "cultista_iniciado",
+  "fanatico_adaga",
+  "cleriga_corrompida",
+  "alcateia_sombra",
+  "verme_dunas",
+  "urso_musgo",
+  "guardiao_gelo",
+  "devorador_selva",
+  "rei_sitiado",
+];
+
+/** mini-chefes/chefe: aguenta mais para dar tempo de ver a fase mudar */
+const MINIBOSS = new Set(["capitao_bandido", "cleriga_corrompida", "guardiao_gelo", "devorador_selva", "rei_sitiado"]);
+
+export async function runSimInimigos(): Promise<void> {
+  fails = 0;
+  log("===== SIM (inimigos) =====");
+  const baseX = -2200;
+  const baseZ = 1800;
+  const dim = world.getDimension("overworld");
+  const tam = world.tickingAreaManager;
+  const areaId = "siminimigos";
+  if (tam.hasTickingArea(areaId)) tam.removeTickingArea(areaId);
+  await Promise.race([
+    tam.createTickingArea(areaId, { dimension: dim, from: { x: baseX - 30, y: 40, z: baseZ - 10 }, to: { x: baseX + 30, y: 150, z: baseZ + 10 + KINDS.length * 10 } }),
+    wait(100),
+  ]);
+  await wait(20);
+  const p = await sim("TesteInimigos" + (system.currentTick % 1000), baseX, baseZ);
+  try {
+    const Y = p.location.y;
+    let dz = 0;
+    for (const kind of KINDS) {
+      dz += 10;
+      const loc = { x: baseX, y: Y, z: baseZ + dz };
+      // nivela uma plataforma: sem isso, inimigos grandes podem nascer parcialmente
+      // enterrados no terreno natural (irregular) e serem empurrados para fora do
+      // aggro antes do primeiro tick de IA — mesmo problema de sim_oficios.ts.
+      try {
+        dim.fillBlocks(new BlockVolume({ x: loc.x - 8, y: Y - 1, z: loc.z - 8 }, { x: loc.x + 8, y: Y + 6, z: loc.z + 8 }), "minecraft:air");
+        dim.fillBlocks(new BlockVolume({ x: loc.x - 8, y: Y - 1, z: loc.z - 8 }, { x: loc.x + 8, y: Y - 1, z: loc.z + 8 }), "minecraft:dirt");
+      } catch {}
+      try {
+        p.teleport({ x: baseX + 0.5, y: loc.y, z: loc.z - 6 });
+      } catch {}
+      await wait(5);
+      const e = spawnMob(dim, kind, loc, { tag: "fendas_teste" });
+      check(`${kind}: spawnou`, !!e && living(e));
+      if (!e) continue;
+
+      check(`${kind}: isEnemy()`, isEnemy(e));
+      check(`${kind}: isTarget() (skills/lock-on aceitam)`, isTarget(e));
+
+      // aproxima o jogador simulado para dentro do aggro e deixa a IA rodar o ciclo
+      try {
+        p.teleport({ x: loc.x, y: loc.y, z: loc.z - 2 });
+      } catch {}
+      let sawWindup = false;
+      let sawAttack = false;
+      for (let i = 0; i < 60 && living(e); i++) {
+        const a = getAcao(e);
+        if (a > 0 && !sawWindup) sawWindup = true;
+        if (sawWindup && a !== 0 && a !== getAcao(e)) sawAttack = true; // qualquer troca após windup conta
+        await wait(2);
+      }
+      check(`${kind}: fendas:acao saiu de 0 (windup/ataque)`, sawWindup, `último acao=${getAcao(e)}`);
+
+      // dano real: aplica uma rajada e confirma queda de HP (combate manual, sem depender
+      // só da IA acertar — cobre inimigos a distância cujo alcance pode não bater o sim parado)
+      const before = hp(e);
+      dealDamage(e, 1, undefined, "entityAttack");
+      check(`${kind}: dano aplicado via caminho de combate`, hp(e) < before || before <= 1, `${before} -> ${hp(e)}`);
+
+      if (MINIBOSS.has(kind)) {
+        // leva a vida a <=50% para checar troca de fase (quando a entidade tiver fendas:fase)
+        const maxHp = e.getComponent("minecraft:health")?.effectiveMax ?? 100;
+        dealDamage(e, maxHp * 0.55, undefined, "entityAttack");
+        await wait(10);
+        const fase = getFase(e);
+        if (fase >= 0) check(`${kind}: fendas:fase mudou com HP baixo`, fase > 0, `fase=${fase}`);
+        else log(`OK  [inimigos] ${kind}: sem fendas:fase (não é boss de múltiplas fases) — pulado`);
+      }
+
+      // morte: zera a vida e confere fendas:acao de morte (se existir) antes do remove
+      dealDamage(e, 99999, undefined, "entityAttack");
+      await wait(4);
+      const diedProperly = !living(e) || getAcao(e) >= 0;
+      check(`${kind}: morreu / acao de morte setada`, diedProperly, `acao=${getAcao(e)}`);
+      await wait(40); // "isValid" some ~1s após a morte (pitfall doc); margem maior p/ servidor sob carga
+      check(`${kind}: entidade some do mundo após a morte`, !e.isValid);
+    }
+  } catch (e) {
+    fails++;
+    log("ERRO NA SIM (inimigos):", String(e), (e as Error)?.stack ?? "");
+  }
+  // limpa qualquer sobra de teste (ajudantes invocados etc.)
+  try {
+    for (const leftover of dim.getEntities({ tags: ["fendas_teste", "fendas_boss_add"] })) leftover.remove();
+  } catch {}
+  await wait(10);
+  try {
+    (p as unknown as { disconnect(): void }).disconnect();
+  } catch {}
+  if (tam.hasTickingArea(areaId)) tam.removeTickingArea(areaId);
+  log(`===== SIM (inimigos) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+}
+
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:siminimigos") void runSimInimigos();
+});

@@ -1,0 +1,144 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.fendas.alcateia_sombra.idle": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.life_time * 20) * 0.4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.alcateia_sombra.move": {
+      "loop": true,
+      "bones": {
+        "frontRight": {
+          "rotation": [
+            "math.sin(query.modified_distance_moved * 30) * 22",
+            0,
+            0
+          ]
+        },
+        "backLeft": {
+          "rotation": [
+            "math.sin(query.modified_distance_moved * 30) * 22",
+            0,
+            0
+          ]
+        },
+        "frontLeft": {
+          "rotation": [
+            "-math.sin(query.modified_distance_moved * 30) * 22",
+            0,
+            0
+          ]
+        },
+        "backRight": {
+          "rotation": [
+            "-math.sin(query.modified_distance_moved * 30) * 22",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.alcateia_sombra.windup": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "body": {
+          "rotation": [
+            "10 * math.clamp(query.anim_time/0.350,0,1) * math.clamp((0.500-query.anim_time)/0.000,0,1)",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "-1.2 * math.clamp(query.anim_time/0.350,0,1) * math.clamp((0.500-query.anim_time)/0.000,0,1)",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "-6 * math.clamp(query.anim_time/0.350,0,1) * math.clamp((0.500-query.anim_time)/0.000,0,1)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.alcateia_sombra.attack": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "body": {
+          "rotation": [
+            "-14 * math.clamp(query.anim_time/0.070,0,1) * math.clamp((0.250-query.anim_time)/0.130,0,1)",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "1 * math.clamp(query.anim_time/0.070,0,1) * math.clamp((0.250-query.anim_time)/0.130,0,1)",
+            "6 * math.clamp(query.anim_time/0.070,0,1) * math.clamp((0.250-query.anim_time)/0.130,0,1)"
+          ]
+        }
+      }
+    },
+    "animation.fendas.alcateia_sombra.recovery": {
+      "loop": false,
+      "animation_length": 0.6,
+      "bones": {
+        "body": {
+          "rotation": [
+            0,
+            0,
+            "70 * math.clamp(query.anim_time/0.100,0,1) * math.clamp((0.600-query.anim_time)/0.200,0,1)"
+          ],
+          "position": [
+            0,
+            "-1.5 * math.clamp(query.anim_time/0.100,0,1) * math.clamp((0.600-query.anim_time)/0.200,0,1)",
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.alcateia_sombra.hit": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "body": {
+          "rotation": [
+            0,
+            0,
+            "16 * math.clamp(query.anim_time/0.050,0,1) * math.clamp((0.250-query.anim_time)/0.150,0,1)"
+          ]
+        }
+      }
+    },
+    "animation.fendas.alcateia_sombra.death": {
+      "loop": false,
+      "animation_length": 0.6,
+      "bones": {
+        "body": {
+          "rotation": [
+            0,
+            0,
+            "85 * math.clamp(query.anim_time/0.6,0,1)"
+          ]
+        },
+        "root": {
+          "position": [
+            0,
+            "-3 * math.clamp(query.anim_time/0.6,0,1)",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

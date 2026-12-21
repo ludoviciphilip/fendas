@@ -4,8 +4,8 @@ import {
   CustomCommandParamType,
   CustomCommandStatus,
   EquipmentSlot as EquipmentSlot11,
-  system as system29,
-  world as world26
+  system as system30,
+  world as world27
 } from "@minecraft/server";
 
 // src/core/util.ts
@@ -5219,7 +5219,22 @@ var MOBS = {
   guardiao: { name: "Guardi\xE3o das Ru\xEDnas", type: "minecraft:vindicator", hpmul: 6, dmgmul: 1.3, postmax: 300, xp: 60 },
   colosso: { name: "Colosso das Ru\xEDnas", type: "minecraft:ravager", hpmul: 2.5, dmgmul: 1.2, postmax: 500, xp: 90 },
   morto_ruina: { name: "Morto das Ru\xEDnas", type: "minecraft:zombie", hpmul: 1, dmgmul: 1, postmax: 80, xp: 8, effects: [["fire_resistance", 0]] },
-  esqueleto_ruina: { name: "Atirador das Ru\xEDnas", type: "minecraft:skeleton", hpmul: 1, dmgmul: 1, postmax: 60, xp: 8, effects: [["fire_resistance", 0]] }
+  esqueleto_ruina: { name: "Atirador das Ru\xEDnas", type: "minecraft:skeleton", hpmul: 1, dmgmul: 1, postmax: 60, xp: 8, effects: [["fire_resistance", 0]] },
+  // ---------- v0.11 "O Mundo Vivo": roster de inimigos do Overworld (art_enemies.py) ----------
+  // hpmul/dmgmul ficam em 1: HP/dano real já vêm do BP; dano melee real é aplicado pelo
+  // script (world/enemies.ts), não pelo minecraft:attack vanilla (zerado no BP de propósito).
+  bandido_raso: { name: "Bandido Raso", type: "fendas:bandido_raso", hpmul: 1, dmgmul: 1, postmax: 60, xp: 8 },
+  bandido_arqueiro: { name: "Bandido Arqueiro", type: "fendas:bandido_arqueiro", hpmul: 1, dmgmul: 0.9, postmax: 50, xp: 8 },
+  capitao_bandido: { name: "Capit\xE3o Bandido", type: "fendas:capitao_bandido", hpmul: 1, dmgmul: 1.3, postmax: 300, xp: 60 },
+  cultista_iniciado: { name: "Cultista Iniciado", type: "fendas:cultista_iniciado", hpmul: 1, dmgmul: 0.8, postmax: 50, xp: 8 },
+  fanatico_adaga: { name: "Fan\xE1tico Ritual", type: "fendas:fanatico_adaga", hpmul: 1, dmgmul: 1.1, postmax: 60, xp: 10 },
+  cleriga_corrompida: { name: "Cl\xE9riga Corrompida", type: "fendas:cleriga_corrompida", hpmul: 1, dmgmul: 1.2, postmax: 320, xp: 70 },
+  alcateia_sombra: { name: "Alcateia de Sombra", type: "fendas:alcateia_sombra", hpmul: 1, dmgmul: 1, postmax: 50, xp: 9 },
+  verme_dunas: { name: "Verme das Dunas", type: "fendas:verme_dunas", hpmul: 1, dmgmul: 1.1, postmax: 70, xp: 12 },
+  urso_musgo: { name: "Urso-Musgo", type: "fendas:urso_musgo", hpmul: 1, dmgmul: 1.2, postmax: 160, xp: 20 },
+  guardiao_gelo: { name: "Guardi\xE3o de Gelo", type: "fendas:guardiao_gelo", hpmul: 1, dmgmul: 1.3, postmax: 340, xp: 75 },
+  devorador_selva: { name: "Devorador da Selva", type: "fendas:devorador_selva", hpmul: 1, dmgmul: 1.3, postmax: 320, xp: 75 },
+  rei_sitiado: { name: "O Rei Sitiado", type: "fendas:rei_sitiado", hpmul: 1, dmgmul: 1.4, postmax: 600, xp: 200 }
 };
 var XP_DEFAULT_MONSTER = 8;
 var NAMES = ["Krag", "Velha Ossa", "Murm\xFArio", "Tarrasco", "Brenna", "Vulto", "Gorvak", "Sibila", "Dente-Torto", "Askel", "Moira", "Rasgo", "Ferrugem", "Halda", "Cinzento"];
@@ -8665,6 +8680,10 @@ function ensure() {
         e.addTag(n.tag);
         e.triggerEvent(n.raceEvent);
       }
+      if (!e.hasTag("fendas_papel")) {
+        e.triggerEvent(n.tag === "fendas_oraculo" ? "fendas:set_papel_1" : "fendas:set_papel_0");
+        e.addTag("fendas_papel");
+      }
       if (!e.hasTag("fendas_fixo")) {
         e.triggerEvent("fendas:fixar");
         e.addTag("fendas_fixo");
@@ -10005,6 +10024,11 @@ function ensureNpcs() {
           e.addTag(`vila_role:${post.role}`);
           e.triggerEvent(`fendas:set_raca_${race.idx}`);
         }
+        if (!e.hasTag("fendas_papel")) {
+          const papel = post.role === "mercador" ? 0 : post.role === "mestre" ? 1 : post.role === "missoes" ? 2 : post.role === "guarda" ? 5 : 3 + (hashStr(post.tag) & 1);
+          e.triggerEvent(`fendas:set_papel_${papel}`);
+          e.addTag("fendas_papel");
+        }
         if (!e.hasTag("fendas_fixo")) {
           e.triggerEvent("fendas:fixar");
           e.addTag("fendas_fixo");
@@ -10160,6 +10184,9 @@ function startVillages() {
     system27.run(() => handleInteract(p, rec, post));
   });
 }
+function allVillages() {
+  return villages();
+}
 registerChain_herdeiro();
 registerChain_feerico();
 function registerChain_herdeiro() {
@@ -10244,9 +10271,551 @@ registerVillage({
   decorate: feericoDecorate
 });
 
+// src/world/enemies.ts
+import { ItemStack as ItemStack16, system as system28, world as world25 } from "@minecraft/server";
+var T3 = (s) => Math.round(s * 20);
+var ENEMY_AI = {
+  bandido_raso: {
+    aggro: 18,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.7), attack: T3(0.25), recovery: T3(0.6), kind: "melee", range: 3, dmg: 4, cd: T3(0.4), color: COL.sangue }]
+  },
+  bandido_arqueiro: {
+    aggro: 20,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.8), attack: T3(0.2), recovery: T3(0.6), kind: "ranged", range: 16, dmg: 4, cd: T3(0.5), color: COL.sangue }]
+  },
+  capitao_bandido: {
+    aggro: 22,
+    hitAcao: 5,
+    deathAcao: 6,
+    maxPhase: 1,
+    // 0 = normal, 1 = enrage (environment_sensor já troca fendas:fase sozinho)
+    miniboss: true,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T3(1), attack: T3(0.3), recovery: T3(0.3), kind: "melee", range: 3.4, dmg: 9, cd: T3(0.6), color: COL.sangue },
+      { acaoWindup: 3, acaoAttack: 4, windup: T3(0.8), attack: T3(0.36), recovery: T3(0.4), kind: "melee", range: 4.5, dmg: 13, cd: T3(0.9), minPhase: 1, color: COL.alerta }
+    ]
+  },
+  cultista_iniciado: {
+    aggro: 16,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(1), attack: T3(0.3), recovery: T3(0.5), kind: "ranged", range: 14, dmg: 5, cd: T3(0.5), color: COL.sombra }]
+  },
+  fanatico_adaga: {
+    aggro: 18,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.5), attack: T3(0.2), recovery: T3(0.8), kind: "melee", range: 3, dmg: 6, cd: T3(0.3), color: COL.sangue }]
+  },
+  cleriga_corrompida: {
+    aggro: 24,
+    hitAcao: 7,
+    deathAcao: 8,
+    miniboss: true,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T3(1.2), attack: T3(0.4), recovery: T3(0.5), kind: "aoe", range: 10, radius: 4, dmg: 8, cd: T3(0.8), color: COL.sombra },
+      { acaoWindup: 5, acaoAttack: 6, windup: T3(0.5), attack: T3(0.2), recovery: T3(0.5), kind: "ranged", range: 18, dmg: 10, cd: T3(0.8), color: COL.sombra },
+      { acaoWindup: 3, acaoAttack: 4, windup: T3(1.5), attack: T3(0.6), recovery: T3(0.6), kind: "melee", range: 20, dmg: 0, cd: T3(2), color: COL.sombra }
+    ]
+  },
+  alcateia_sombra: {
+    aggro: 20,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.5), attack: T3(0.25), recovery: T3(0.6), kind: "melee", range: 2.6, dmg: 5, cd: T3(0.3), color: COL.alma }]
+  },
+  verme_dunas: {
+    aggro: 14,
+    hitAcao: 4,
+    deathAcao: 5,
+    burrow: true,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.8), attack: T3(0.3), recovery: T3(1), kind: "melee", range: 3.5, dmg: 7, cd: T3(0.6), color: COL.fogo }]
+  },
+  urso_musgo: {
+    aggro: 18,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(1), attack: T3(0.4), recovery: T3(0.8), kind: "aoe", range: 3.2, radius: 2.6, dmg: 10, cd: T3(0.7), color: COL.natureza }]
+  },
+  guardiao_gelo: {
+    aggro: 20,
+    hitAcao: 3,
+    deathAcao: 4,
+    miniboss: true,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, windup: T3(1), attack: T3(0.2), recovery: T3(0.9), kind: "aoe", range: 4.5, radius: 3.5, dmg: 10, cd: T3(0.8), color: COL.gelo }]
+  },
+  devorador_selva: {
+    aggro: 16,
+    hitAcao: 4,
+    deathAcao: 5,
+    pull: true,
+    miniboss: true,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.9), attack: T3(0.37), recovery: T3(1.4), kind: "pull", range: 7, dmg: 11, cd: T3(0.9), color: COL.natureza }]
+  },
+  rei_sitiado: {
+    aggro: 26,
+    hitAcao: 9,
+    boss: true,
+    maxPhase: 2,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T3(0.6), attack: T3(0.3), recovery: T3(0.4), kind: "melee", range: 3.8, dmg: 16, cd: T3(0.5), color: COL.sangue },
+      { acaoWindup: 7, acaoAttack: 8, windup: T3(1), attack: T3(0.5), recovery: T3(0.4), kind: "melee", range: 6, dmg: 18, cd: T3(1), color: COL.alerta },
+      { acaoWindup: 5, acaoAttack: 6, windup: T3(1), attack: T3(1.4), recovery: T3(0.4), kind: "aoe", range: 10, radius: 7, dmg: 14, cd: T3(1.2), minPhase: 1, color: COL.sombra },
+      { acaoWindup: 3, acaoAttack: 4, windup: T3(1), attack: T3(0.6), recovery: T3(0.5), kind: "melee", range: 20, dmg: 0, cd: T3(2.5), minPhase: 2, color: COL.sombra }
+    ]
+  }
+};
+var states = /* @__PURE__ */ new Map();
+function stateOf(e) {
+  let s = states.get(e.id);
+  if (!s) {
+    s = { stage: "idle", until: 0, cooldownUntil: 0, moveIdx: 0, lastPhase: 0, burrowed: false };
+    states.set(e.id, s);
+  }
+  return s;
+}
+function setAcao(e, v) {
+  try {
+    e.setProperty("fendas:acao", v);
+  } catch {
+  }
+}
+function getPhase(e) {
+  try {
+    const v = e.getProperty("fendas:fase");
+    return typeof v === "number" ? v : 0;
+  } catch {
+    return 0;
+  }
+}
+function nearestTarget(dim, loc, r) {
+  const ps = playersNear(dim, loc, r).filter((p) => living(p));
+  let best;
+  let bd = 1e9;
+  for (const p of ps) {
+    const d = distXZ(p.location, loc);
+    if (d < bd) {
+      bd = d;
+      best = p;
+    }
+  }
+  return best;
+}
+function telegraph3(e, color, big = false) {
+  try {
+    const c = { ...e.location, y: e.location.y + 1.2 };
+    fx(e.dimension, "fendas:alert", c, { color, radius: big ? 2.4 : 1.4, life: 0.3 });
+    particle(e.dimension, "minecraft:crit_particle", c);
+    sound(e.dimension, big ? "mob.ravager.roar" : "mob.vindicator.ambient", e.location, 0.6, big ? 0.8 : 1.3);
+  } catch {
+  }
+}
+function applyHit(e, move) {
+  const dim = e.dimension;
+  try {
+    if (move.kind === "melee") {
+      const t = nearestTarget(dim, e.location, move.range);
+      if (t && dealDamage(t, move.dmg, e, "entityAttack")) {
+        fx(dim, "fendas:burst", { ...t.location, y: t.location.y + 1 }, { color: move.color, count: 14, speed: 4 });
+      }
+    } else if (move.kind === "aoe") {
+      for (const p of playersNear(dim, e.location, move.radius ?? move.range)) {
+        if (dealDamage(p, move.dmg, e, "entityAttack")) fx(dim, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: move.color, count: 16, speed: 4.5 });
+      }
+      ring(dim, "fendas:circle", { ...e.location, y: e.location.y + 0.1 }, move.radius ?? move.range, 20);
+    } else if (move.kind === "pull") {
+      const t = nearestTarget(dim, e.location, move.range);
+      if (t) {
+        const dir = sub(e.location, t.location);
+        const L = Math.hypot(dir.x, dir.z) || 1;
+        try {
+          t.applyKnockback({ x: dir.x / L * 1.3, z: dir.z / L * 1.3 }, 0.1);
+        } catch {
+        }
+        system28.runTimeout(() => {
+          if (!alive(t) || !alive(e)) return;
+          if (distXZ(t.location, e.location) <= move.range + 1.5) dealDamage(t, move.dmg, e, "entityAttack");
+        }, 6);
+      }
+    } else if (move.kind === "ranged") {
+      const t = nearestTarget(dim, e.location, move.range);
+      if (!t) return;
+      const origin = { ...e.location, y: e.location.y + 1.3 };
+      const to = { x: t.location.x - origin.x, y: t.location.y + 0.8 - origin.y, z: t.location.z - origin.z };
+      const L = Math.hypot(to.x, to.y, to.z) || 1;
+      const speed = 0.8;
+      launch({
+        dim,
+        pos: origin,
+        vel: { x: to.x / L * speed, y: to.y / L * speed, z: to.z / L * speed },
+        owner: e,
+        ttl: 50,
+        radius: 0.5,
+        particle: "",
+        trail: (pos) => fx(dim, "fendas:mote", pos, { color: move.color, count: 1, speed: 0, size: 0.1 }),
+        hits: "jogadores",
+        onHit: (_pos, target) => {
+          if (target) dealDamage(target, move.dmg, e, "projectile");
+        }
+      });
+    }
+  } catch (err) {
+    log("enemies: applyHit falhou", String(err));
+  }
+}
+function specialOnAttack(kind, e, moveIdx) {
+  if (kind === "cleriga_corrompida" && moveIdx === 2) {
+    try {
+      for (let i = 0; i < 2; i++) spawnMob(e.dimension, "alcateia_sombra", { x: e.location.x + rand.int(-2, 2), y: e.location.y, z: e.location.z + rand.int(-2, 2) }, { tag: "fendas_boss_add" });
+      fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.5 }, { color: COL.sombra, radius: 2, count: 20 });
+    } catch {
+    }
+  }
+  if (kind === "rei_sitiado" && moveIdx === 3) {
+    try {
+      for (let i = 0; i < 3; i++) spawnMob(e.dimension, "bandido_raso", { x: e.location.x + rand.int(-3, 3), y: e.location.y, z: e.location.z + rand.int(-3, 3) }, { tag: "fendas_boss_add" });
+      fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.5 }, { color: COL.sombra, radius: 3, count: 30 });
+    } catch {
+    }
+  }
+}
+var bossAnnounced = /* @__PURE__ */ new Set();
+function bossFx(kind, e, phase) {
+  const nice = kind === "rei_sitiado" ? "\xA74O Rei Sitiado" : kind === "guardiao_gelo" ? "\xA7bGuardi\xE3o de Gelo" : kind === "cleriga_corrompida" ? "\xA75Cl\xE9riga Corrompida" : kind === "devorador_selva" ? "\xA72Devorador da Selva" : "\xA76Capit\xE3o Bandido";
+  for (const p of playersNear(e.dimension, e.location, 24)) {
+    if (!bossAnnounced.has(e.id)) showTitle(p, nice, { subtitle: "\xA77Um mini-chefe apareceu!", fadeInDuration: 8, stayDuration: 40, fadeOutDuration: 10 });
+    else showTitle(p, `${nice} \u2014 Fase ${phase + 1}`, { subtitle: "\xA7c\xA7lRUGIDO!", fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
+  }
+  bossAnnounced.add(e.id);
+  try {
+    e.addEffect("resistance", T3(1), { amplifier: 3, showParticles: false });
+    fx(e.dimension, "fendas:ring", { ...e.location, y: e.location.y + 0.2 }, { color: COL.alerta, radius: 4, count: 40 });
+    sound(e.dimension, "mob.ravager.roar", e.location, 1, 0.7);
+  } catch {
+  }
+}
+function miniBossHud(e) {
+  const h = e.getComponent("minecraft:health");
+  if (!h) return;
+  const frac = Math.max(0, h.currentValue / h.effectiveMax);
+  const bar2 = "\u2588".repeat(Math.round(frac * 20)).padEnd(20, "\u2591");
+  for (const p of playersNear(e.dimension, e.location, 28)) p.onScreenDisplay.setActionBar(`\xA7f${e.nameTag ?? "???"} \xA77[${bar2}]`);
+}
+function aiTick(e, kind, ai) {
+  const st = stateOf(e);
+  const t = now();
+  const phase = ai.maxPhase ? getPhase(e) : 0;
+  if (phase > st.lastPhase) {
+    st.lastPhase = phase;
+    bossFx(kind, e, phase);
+  }
+  if (ai.burrow) {
+    const near = nearestTarget(e.dimension, e.location, ai.aggro);
+    if (!near && !st.burrowed) {
+      st.burrowed = true;
+      try {
+        e.addEffect("invisibility", 1e6, { amplifier: 0, showParticles: false });
+      } catch {
+      }
+    } else if (near && st.burrowed) {
+      st.burrowed = false;
+      try {
+        e.removeEffect("invisibility");
+      } catch {
+      }
+      fx(e.dimension, "fendas:burst", e.location, { color: COL.fogo, count: 20, speed: 3 });
+      sound(e.dimension, "block.sand.break", e.location, 1, 0.8);
+    }
+    if (st.burrowed) return;
+  }
+  if ((ai.miniboss || ai.boss) && (st.stage === "windup" || st.stage === "attack" || st.stage === "recovery" || nearestTarget(e.dimension, e.location, ai.aggro))) {
+    if (t % 40 === 0) miniBossHud(e);
+  }
+  const moves = ai.moves.filter((m) => (m.minPhase ?? 0) <= phase);
+  if (st.stage === "idle") {
+    if (t < st.cooldownUntil) return;
+    const target = nearestTarget(e.dimension, e.location, ai.aggro);
+    if (!target) return;
+    const candidates = moves.filter((m) => distXZ(target.location, e.location) <= m.range + 2);
+    const pool = candidates.length ? candidates : moves;
+    const move2 = pool[rand.int(0, pool.length - 1)];
+    st.moveIdx = moves.indexOf(move2);
+    st.targetId = target.id;
+    st.stage = "windup";
+    st.until = t + move2.windup;
+    setAcao(e, move2.acaoWindup);
+    telegraph3(e, move2.color, ai.miniboss || ai.boss);
+    return;
+  }
+  const move = moves[st.moveIdx] ?? moves[0];
+  if (!move) {
+    st.stage = "idle";
+    return;
+  }
+  if (st.stage === "windup" && t >= st.until) {
+    st.stage = "attack";
+    st.until = t + move.attack;
+    setAcao(e, move.acaoAttack);
+    applyHit(e, move);
+    specialOnAttack(kind, e, st.moveIdx);
+    return;
+  }
+  if (st.stage === "attack" && t >= st.until) {
+    if (move.recovery > 0) {
+      st.stage = "recovery";
+      st.until = t + move.recovery;
+      if (move.acaoRecovery !== void 0) setAcao(e, move.acaoRecovery);
+      try {
+        e.setDynamicProperty("fendas:vulneravel", true);
+      } catch {
+      }
+    } else {
+      st.stage = "idle";
+      st.cooldownUntil = t + move.cd;
+    }
+    return;
+  }
+  if (st.stage === "recovery" && t >= st.until) {
+    try {
+      e.setDynamicProperty("fendas:vulneravel", false);
+    } catch {
+    }
+    st.stage = "idle";
+    st.cooldownUntil = t + move.cd;
+  }
+}
+function kindOf(e) {
+  try {
+    const k = e.getDynamicProperty("fendas:kind");
+    return typeof k === "string" && ENEMY_AI[k] ? k : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function startEnemyAi() {
+  system28.runInterval(() => {
+    for (const dimId2 of ["overworld"]) {
+      let dim;
+      try {
+        dim = world25.getDimension(dimId2);
+      } catch {
+        continue;
+      }
+      for (const e of dim.getEntities({ tags: ["fendas_mob"] })) {
+        if (!living(e)) continue;
+        const kind = kindOf(e);
+        if (!kind) continue;
+        try {
+          aiTick(e, kind, ENEMY_AI[kind]);
+        } catch (err) {
+          log("enemies: aiTick falhou", kind, String(err));
+        }
+      }
+    }
+  }, 4);
+  world25.afterEvents.entityHurt.subscribe((ev) => {
+    const e = ev.hurtEntity;
+    const kind = kindOf(e);
+    if (!kind || !living(e)) return;
+    const st = stateOf(e);
+    if (st.stage === "idle") setAcao(e, ENEMY_AI[kind].hitAcao);
+  });
+  world25.afterEvents.entityDie.subscribe((ev) => {
+    const e = ev.deadEntity;
+    const kind = kindOf(e);
+    states.delete(e.id);
+    bossAnnounced.delete(e.id);
+    if (!kind) return;
+    const deathAcao = ENEMY_AI[kind].deathAcao;
+    if (deathAcao !== void 0) {
+      try {
+        e.setProperty("fendas:acao", deathAcao);
+      } catch {
+      }
+    } else {
+      try {
+        e.playAnimation("animation.fendas." + kind + ".death");
+      } catch {
+      }
+    }
+  });
+}
+var WITHIN_VILLAGE_DIST = 48;
+var WORLD_SPAWN_PROTECT = 64;
+function nearAnyVillage(loc) {
+  try {
+    return allVillages().some((v) => distXZ(loc, v.center) < WITHIN_VILLAGE_DIST);
+  } catch {
+    return false;
+  }
+}
+function nearWorldSpawn(loc) {
+  const sp = world25.getDefaultSpawnLocation();
+  return distXZ(loc, sp) < WORLD_SPAWN_PROTECT;
+}
+function* buildBanditCamp(dim, center) {
+  const air = "minecraft:air";
+  const log_ = "minecraft:oak_log";
+  const planks = "minecraft:dark_oak_planks";
+  const wool = "minecraft:red_wool";
+  const c = center;
+  try {
+    dim.setBlockType({ x: c.x, y: c.y - 1, z: c.z }, "minecraft:campfire");
+  } catch {
+  }
+  yield;
+  try {
+    dim.setBlockType({ x: c.x + 2, y: c.y, z: c.z }, "minecraft:chest");
+    const inv = dim.getBlock({ x: c.x + 2, y: c.y, z: c.z })?.getComponent("minecraft:inventory")?.container;
+    if (inv) {
+      inv.addItem(new ItemStack16("minecraft:bread", 3 + Math.floor(Math.random() * 4)));
+      inv.addItem(new ItemStack16("minecraft:arrow", 8));
+      inv.addItem(new ItemStack16("minecraft:iron_ingot", 1 + Math.floor(Math.random() * 2)));
+    }
+  } catch {
+  }
+  yield;
+  const spots = [
+    [-7, -6],
+    [7, -5],
+    [0, 8]
+  ];
+  for (const [dx, dz] of spots) {
+    const bx = Math.round(c.x + dx);
+    const bz = Math.round(c.z + dz);
+    for (let i = 0; i < 4; i++) {
+      const ang = Math.PI / 2 * i;
+      const px = bx + Math.round(Math.cos(ang) * 1.5);
+      const pz = bz + Math.round(Math.sin(ang) * 1.5);
+      try {
+        dim.setBlockType({ x: px, y: c.y, z: pz }, log_);
+        dim.setBlockType({ x: px, y: c.y + 1, z: pz }, log_);
+      } catch {
+      }
+    }
+    for (let dxx = -1; dxx <= 1; dxx++)
+      for (let dzz = -1; dzz <= 1; dzz++)
+        try {
+          dim.setBlockType({ x: bx + dxx, y: c.y + 2, z: bz + dzz }, wool);
+        } catch {
+        }
+    yield;
+  }
+  for (let i = 0; i < 16; i++) {
+    const ang = Math.PI * 2 * i / 16;
+    const px = Math.round(c.x + Math.cos(ang) * 12);
+    const pz = Math.round(c.z + Math.sin(ang) * 12);
+    try {
+      if (dim.getBlock({ x: px, y: c.y, z: pz })?.isAir) dim.setBlockType({ x: px, y: c.y, z: pz }, planks);
+    } catch {
+    }
+    if (i % 4 === 0) yield;
+  }
+  void air;
+}
+function onBanditCampDone(center) {
+  try {
+    const dim = world25.getDimension("overworld");
+    const n = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const kind = Math.random() < 0.3 ? "bandido_arqueiro" : "bandido_raso";
+      spawnMob(dim, kind, { x: center.x + Math.cos(ang) * 6, y: center.y, z: center.z + Math.sin(ang) * 6 }, { tag: "fendas_camp" });
+    }
+    if (Math.random() < 0.5) spawnMob(dim, "capitao_bandido", { x: center.x, y: center.y, z: center.z + 3 }, { tag: "fendas_camp" });
+    log("acampamento de bandidos: spawnados", n, "bandidos @", Math.round(center.x), Math.round(center.z));
+  } catch (e) {
+    log("acampamento de bandidos: falha ao spawnar", String(e));
+  }
+}
+registerStructureType({
+  id: "acampamento_bandidos",
+  regionSize: 700,
+  // ~1 a cada 700 blocos, conforme pedido
+  triggerRadius: 140,
+  footprint: 18,
+  biomeAvoid: ["ocean", "river", "beach", "swamp", "frozen", "jungle", "taiga", "snow", "ice"],
+  build: buildBanditCamp,
+  onDone: onBanditCampDone
+});
+var CULTIST_CAP_PER_PLAYER = 2;
+var BEAST_CAP_PER_PLAYER = 3;
+function countNearbyOfKinds(dim, loc, r, kinds) {
+  try {
+    return dim.getEntities({ tags: ["fendas_mob"], location: loc, maxDistance: r }).filter((e) => {
+      const k = e.getDynamicProperty("fendas:kind");
+      return typeof k === "string" && kinds.includes(k);
+    }).length;
+  } catch {
+    return 0;
+  }
+}
+function isNight(_dim) {
+  try {
+    const t = world25.getTimeOfDay();
+    return t > 13e3 && t < 23e3;
+  } catch {
+    return false;
+  }
+}
+function spawnTick2() {
+  const dim = world25.getDimension("overworld");
+  for (const p of world25.getAllPlayers()) {
+    if (p.dimension.id !== "overworld") continue;
+    const loc = p.location;
+    if (nearWorldSpawn(loc) || nearAnyVillage(loc)) continue;
+    let biome = "";
+    try {
+      biome = dim.getBiome(loc).id;
+    } catch {
+    }
+    if (isNight(dim) && (biome.includes("dark_forest") || biome.includes("forest")) && Math.random() < 0.01) {
+      if (countNearbyOfKinds(dim, loc, 48, ["cultista_iniciado", "fanatico_adaga"]) < CULTIST_CAP_PER_PLAYER) {
+        const ang = Math.random() * Math.PI * 2;
+        const spot = { x: loc.x + Math.cos(ang) * 22, y: loc.y, z: loc.z + Math.sin(ang) * 22 };
+        if (dim.isChunkLoaded(spot)) {
+          const top = dim.getTopmostBlock({ x: Math.floor(spot.x), z: Math.floor(spot.z) });
+          if (top && !nearAnyVillage(spot) && !nearWorldSpawn(spot)) {
+            const kind = Math.random() < 0.7 ? "cultista_iniciado" : "fanatico_adaga";
+            spawnMob(dim, kind, { x: spot.x, y: top.y + 1, z: spot.z }, { tag: "fendas_night" });
+          }
+        }
+      }
+    }
+    let beast;
+    if (biome.includes("taiga") || biome.includes("forest") && isNight(dim)) beast = "alcateia_sombra";
+    else if (biome.includes("jungle") || biome.includes("lush")) beast = "urso_musgo";
+    else if (biome.includes("desert")) beast = "verme_dunas";
+    else if (biome.includes("snowy") || biome.includes("frozen") || biome.includes("ice")) beast = "guardiao_gelo";
+    if (beast && Math.random() < (beast === "guardiao_gelo" || beast === "urso_musgo" ? 3e-3 : 8e-3)) {
+      if (countNearbyOfKinds(dim, loc, 40, [beast]) < BEAST_CAP_PER_PLAYER) {
+        const ang = Math.random() * Math.PI * 2;
+        const spot = { x: loc.x + Math.cos(ang) * 20, y: loc.y, z: loc.z + Math.sin(ang) * 20 };
+        if (dim.isChunkLoaded(spot) && !nearAnyVillage(spot) && !nearWorldSpawn(spot)) {
+          const top = dim.getTopmostBlock({ x: Math.floor(spot.x), z: Math.floor(spot.z) });
+          if (top) spawnMob(dim, beast, { x: spot.x, y: top.y + 1, z: spot.z }, { tag: "fendas_beast" });
+        }
+      }
+    }
+  }
+}
+function startEnemySpawning() {
+  system28.runInterval(() => {
+    try {
+      spawnTick2();
+    } catch (e) {
+      log("enemies: spawnTick falhou", String(e));
+    }
+  }, 100);
+}
+
 // src/test/selftest.ts
-import { system as system28, world as world25 } from "@minecraft/server";
-var wait2 = (t) => new Promise((r) => system28.runTimeout(() => r(), t));
+import { system as system29, world as world26 } from "@minecraft/server";
+var wait2 = (t) => new Promise((r) => system29.runTimeout(() => r(), t));
 var fails = 0;
 function check(name, ok, extra = "") {
   if (!ok) fails++;
@@ -10333,7 +10902,7 @@ async function testExp(lvl) {
   check(`expedi\xE7\xE3o Nv${lvl} montada`, ok && expeditions().length === before + 1);
   const e = expeditions()[expeditions().length - 1];
   if (!e) return;
-  const dim = world25.getDimension(DIM_EXP);
+  const dim = world26.getDimension(DIM_EXP);
   await withArea(dim, "teste_exp", { x: e.origin.x, y: e.origin.y, z: e.origin.z }, { x: e.origin.x + 80, y: e.origin.y + 10, z: e.origin.z + 80 }, async () => {
     let roomsOk = 0;
     for (const r of e.rooms) {
@@ -10393,12 +10962,12 @@ async function testBoss() {
     await hit(0.35);
     check("fase 3 em <33%", st.phase === 3, `fase ${st.phase}`);
     let died = false;
-    const sub2 = world25.afterEvents.entityDie.subscribe((ev) => {
+    const sub2 = world26.afterEvents.entityDie.subscribe((ev) => {
       if (ev.deadEntity.typeId === "fendas:zefira") died = true;
     });
     e.applyDamage(9999, { cause: "override" });
     await wait2(10);
-    world25.afterEvents.entityDie.unsubscribe(sub2);
+    world26.afterEvents.entityDie.unsubscribe(sub2);
     check("Z\xE9fira morre e dispara recompensas", died && !bossState());
     check("bandeira de Era registrada na vit\xF3ria", worldGet("zefira_derrotada", false));
     worldSet("zefira_cd", 0);
@@ -10421,16 +10990,16 @@ async function runSelfTest(what) {
   const all = what === "" || what === "tudo";
   log(`===== AUTOTESTE (${what || "tudo"}) =====`);
   if (what === "debug") {
-    const tam = world25.tickingAreaManager;
+    const tam = world26.tickingAreaManager;
     log("ticking:", tam.chunkCount, "/", tam.maxChunkCount, JSON.stringify(tam.getAllTickingAreas().map((t) => t.identifier)));
     log("arq_gen:", worldGet("arq_gen", 0), "pads:", worldGet("arq_pads", []).length);
     return;
   }
   if (what.startsWith("ta ")) {
     const [x, z, r, y0, y1] = what.split(" ").slice(1).map(Number);
-    const tam = world25.tickingAreaManager;
+    const tam = world26.tickingAreaManager;
     const dim = arqDim();
-    const id = "dbg_" + system28.currentTick;
+    const id = "dbg_" + system29.currentTick;
     const opts = { dimension: dim, from: { x: x - r, y: y0, z: z - r }, to: { x: x + r, y: y1, z: z + r } };
     log("dbg cap", tam.hasCapacity(opts));
     let done = false;
@@ -10462,13 +11031,13 @@ async function runSelfTest(what) {
 }
 
 // src/main.ts
-system29.beforeEvents.startup.subscribe((ev) => {
+system30.beforeEvents.startup.subscribe((ev) => {
   const cr = ev.customCommandRegistry;
   cr.registerCommand(
     { name: "fendas:menu", description: "Abre o Di\xE1rio do Andarilho", permissionLevel: CommandPermissionLevel.Any },
     (origin) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system29.run(() => void openDiario(p));
+      if (p?.typeId === "minecraft:player") system30.run(() => void openDiario(p));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -10476,7 +11045,7 @@ system29.beforeEvents.startup.subscribe((ev) => {
     { name: "fendas:arquipelago", description: "Viaja ao Arquip\xE9lago Celeste (admin)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
     (origin) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system29.run(() => void goArq(p));
+      if (p?.typeId === "minecraft:player") system30.run(() => void goArq(p));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -10490,14 +11059,14 @@ system29.beforeEvents.startup.subscribe((ev) => {
     },
     (origin, efeito) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system29.run(() => runVitrine(p, efeito ?? ""));
+      if (p?.typeId === "minecraft:player") system30.run(() => runVitrine(p, efeito ?? ""));
       return { status: CustomCommandStatus.Success };
     }
   );
   const asPlayer = (origin, fn) => {
     const p = origin.sourceEntity;
     if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
-    system29.run(() => fn(p));
+    system30.run(() => fn(p));
     return { status: CustomCommandStatus.Success };
   };
   cr.registerCommand(
@@ -10559,7 +11128,7 @@ system29.beforeEvents.startup.subscribe((ev) => {
     (origin) => asPlayer(origin, (p) => {
       const run = (c) => () => void p.runCommand(c);
       const pose = (k) => () => {
-        actNow.set(p.id, { name: `calib_${k}`, start: system29.currentTick, until: system29.currentTick + 125 });
+        actNow.set(p.id, { name: `calib_${k}`, start: system30.currentTick, until: system30.currentTick + 125 });
         p.runCommand(`playanimation @s animation.fendas.calib_${k} none 0.1 "query.anim_time > 5.8" fendas_act`);
         showTitle(p, `\xA7e${k.toUpperCase()}`, { fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 10, subtitle: "\xA77para onde a l\xE2mina aponta?" });
       };
@@ -10572,7 +11141,7 @@ system29.beforeEvents.startup.subscribe((ev) => {
         ["\xA7eF\xA7f arma no ombro?", pose("f")]
       ];
       seq.forEach(
-        ([label, fn], i) => system29.runTimeout(() => {
+        ([label, fn], i) => system30.runTimeout(() => {
           try {
             p.sendMessage(`\xA77[${i + 1}/${seq.length}] ${label}`);
             fn();
@@ -10594,7 +11163,7 @@ system29.beforeEvents.startup.subscribe((ev) => {
     },
     (origin, amount) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system29.run(() => addXp(p, amount, "admin"));
+      if (p?.typeId === "minecraft:player") system30.run(() => addXp(p, amount, "admin"));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -10611,7 +11180,7 @@ system29.beforeEvents.startup.subscribe((ev) => {
         log(s);
         if (p?.typeId === "minecraft:player") msg(p, s);
       };
-      system29.run(() => void reskinArchipelago(say));
+      system30.run(() => void reskinArchipelago(say));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -10639,9 +11208,9 @@ function tryTech(p) {
   if (!hs || !getData(p).cls) return false;
   const empty = !p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot11.Mainhand);
   if (!(hs.set === "arma" && !nativeUse(hs.kind)) && !(empty && (hs.set === "cajado" || hs.set === "selo"))) return false;
-  if ((techAt.get(p.id) ?? 0) > system29.currentTick) return true;
-  techAt.set(p.id, system29.currentTick + 6);
-  system29.run(() => p.isSneaking ? cycleAbility(p) : castSelected(p));
+  if ((techAt.get(p.id) ?? 0) > system30.currentTick) return true;
+  techAt.set(p.id, system30.currentTick + 6);
+  system30.run(() => p.isSneaking ? cycleAbility(p) : castSelected(p));
   return true;
 }
 function onItemUse(p, typeId) {
@@ -10752,14 +11321,16 @@ function start() {
   startChains();
   startPlacement();
   startVillages();
-  world26.afterEvents.playerSpawn.subscribe((ev) => {
+  startEnemyAi();
+  startEnemySpawning();
+  world27.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);
     else {
       getRT(ev.player).vigorApplied = -1;
       applyVigor(ev.player);
     }
   });
-  world26.beforeEvents.playerLeave.subscribe((ev) => {
+  world27.beforeEvents.playerLeave.subscribe((ev) => {
     const p = ev.player;
     const d = getData(p);
     d.lastSeen = Date.now();
@@ -10768,26 +11339,26 @@ function start() {
       p.setDynamicProperty("fendas:p", JSON.stringify(d));
     } catch {
     }
-    system29.run(() => {
+    system30.run(() => {
       forget(id);
       dropRT(id);
     });
   });
   const NO_TECH_BLOCK = /log|wood|stem|hyphae|copper|chest|door|gate|button|lever|barrel|crafting|furnace|smoker|bed|anvil|table|bell|shulker|hopper|dispenser|dropper|loom|grindstone|stonecutter|lectern|brewing|composter|cauldron|beacon|noteblock|repeater|comparator|jukebox|sign|campfire|anchor|lodestone|crafter|vault|spawner|frame|pot|shelf|bookshelf/;
-  world26.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  world27.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (!ev.isFirstEvent) return;
     if (NO_TECH_BLOCK.test(ev.block.typeId)) return;
     tryTech(ev.player);
   });
-  world26.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+  world27.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     if (ev.target.typeId.startsWith("fendas:npc") || ev.target.typeId === "minecraft:villager_v2" || ev.target.typeId === "minecraft:wandering_trader") return;
     if (tryTech(ev.player)) ev.cancel = true;
   });
-  world26.afterEvents.itemUse.subscribe((ev) => {
+  world27.afterEvents.itemUse.subscribe((ev) => {
     const id = ev.itemStack?.typeId;
     if (id) onItemUse(ev.source, id);
   });
-  world26.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  world27.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (!ev.isFirstEvent) return;
     const b = ev.block;
     const dim = b.dimension.id;
@@ -10801,12 +11372,12 @@ function start() {
       else if (isBellAt(dim, b.x, b.y, b.z)) action = () => void summonZefira(p);
       if (action) {
         ev.cancel = true;
-        system29.run(action);
+        system30.run(action);
         return;
       }
     }
   });
-  world26.afterEvents.projectileHitEntity.subscribe((ev) => {
+  world27.afterEvents.projectileHitEntity.subscribe((ev) => {
     const src = ev.source;
     if (src?.typeId !== "minecraft:player") return;
     const target = ev.getEntityHit()?.entity;
@@ -10819,15 +11390,15 @@ function start() {
     } catch {
     }
   });
-  system29.afterEvents.scriptEventReceive.subscribe((ev) => {
+  system30.afterEvents.scriptEventReceive.subscribe((ev) => {
     if (ev.id === "fendas:teste") void runSelfTest(ev.message.trim());
     if (ev.id === "fendas:salvar") flushDirty();
   });
-  system29.runInterval(() => flushDirty(), 200);
-  for (const p of world26.getAllPlayers()) onJoin(p);
+  system30.runInterval(() => flushDirty(), 200);
+  for (const p of world27.getAllPlayers()) onJoin(p);
   log("Fendas v0.5 carregado.");
 }
-world26.afterEvents.worldLoad.subscribe(() => start());
+world27.afterEvents.worldLoad.subscribe(() => start());
 export {
   saveData
 };

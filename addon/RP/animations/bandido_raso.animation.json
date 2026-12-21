@@ -1,0 +1,153 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.fendas.bandido_raso.idle": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "math.sin(query.life_time * 30) * 2 + 4",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.bandido_raso.move": {
+      "loop": true,
+      "bones": {
+        "rightLeg": {
+          "rotation": [
+            "math.sin(query.modified_distance_moved * 20) * 24",
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            "-math.sin(query.modified_distance_moved * 20) * 24",
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            "-math.sin(query.modified_distance_moved * 20) * 16",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "math.sin(query.modified_distance_moved * 20) * 16",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.bandido_raso.windup": {
+      "loop": false,
+      "animation_length": 0.7,
+      "bones": {
+        "leftArm": {
+          "rotation": [
+            "-150 * math.clamp(query.anim_time/0.450,0,1) * math.clamp((0.700-query.anim_time)/0.000,0,1)",
+            0,
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            "-8 * math.clamp(query.anim_time/0.450,0,1) * math.clamp((0.700-query.anim_time)/0.000,0,1)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.bandido_raso.attack": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "leftArm": {
+          "rotation": [
+            "90 * math.clamp(query.anim_time/0.080,0,1) * math.clamp((0.250-query.anim_time)/0.120,0,1)",
+            0,
+            "40 * math.clamp(query.anim_time/0.080,0,1) * math.clamp((0.250-query.anim_time)/0.120,0,1)"
+          ]
+        },
+        "body": {
+          "rotation": [
+            "18 * math.clamp(query.anim_time/0.080,0,1) * math.clamp((0.250-query.anim_time)/0.120,0,1)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.bandido_raso.recovery": {
+      "loop": false,
+      "animation_length": 0.6,
+      "bones": {
+        "leftArm": {
+          "rotation": [
+            "20 * math.clamp(query.anim_time/0.100,0,1) * math.clamp((0.600-query.anim_time)/0.300,0,1)",
+            0,
+            "-10 * math.clamp(query.anim_time/0.100,0,1) * math.clamp((0.600-query.anim_time)/0.300,0,1)"
+          ]
+        },
+        "body": {
+          "rotation": [
+            "6 * math.clamp(query.anim_time/0.100,0,1) * math.clamp((0.600-query.anim_time)/0.300,0,1)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.bandido_raso.hit": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "body": {
+          "rotation": [
+            "-14 * math.clamp(query.anim_time/0.050,0,1) * math.clamp((0.250-query.anim_time)/0.150,0,1)",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "-0.6 * math.clamp(query.anim_time/0.050,0,1) * math.clamp((0.250-query.anim_time)/0.150,0,1)",
+            0
+          ]
+        }
+      }
+    },
+    "animation.fendas.bandido_raso.death": {
+      "loop": false,
+      "animation_length": 0.6,
+      "bones": {
+        "body": {
+          "rotation": [
+            "70 * math.clamp(query.anim_time/0.6,0,1)",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "-8 * math.clamp(query.anim_time/0.6,0,1)",
+            "2 * math.clamp(query.anim_time/0.6,0,1)"
+          ]
+        },
+        "root": {
+          "rotation": [
+            0,
+            0,
+            "70 * math.clamp(query.anim_time/0.6,0,1)"
+          ]
+        }
+      }
+    }
+  }
+}

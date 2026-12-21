@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:bandido_raso",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/bandido_raso"
+      },
+      "geometry": {
+        "default": "geometry.fendas.bandido_raso"
+      },
+      "animations": {
+        "idle": "animation.fendas.bandido_raso.idle",
+        "move": "animation.fendas.bandido_raso.move",
+        "windup": "animation.fendas.bandido_raso.windup",
+        "attack": "animation.fendas.bandido_raso.attack",
+        "recovery": "animation.fendas.bandido_raso.recovery",
+        "hit": "animation.fendas.bandido_raso.hit",
+        "death": "animation.fendas.bandido_raso.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.bandido_raso.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#5a4c3c",
+        "overlay_color": "#8c2c2c"
+      }
+    }
+  }
+}

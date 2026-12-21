@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:cultista_iniciado",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/cultista_iniciado",
+        "glow": "textures/entity/cultista_iniciado_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.cultista_iniciado"
+      },
+      "animations": {
+        "idle": "animation.fendas.cultista_iniciado.idle",
+        "move": "animation.fendas.cultista_iniciado.move",
+        "windup": "animation.fendas.cultista_iniciado.windup",
+        "attack": "animation.fendas.cultista_iniciado.attack",
+        "recovery": "animation.fendas.cultista_iniciado.recovery",
+        "hit": "animation.fendas.cultista_iniciado.hit",
+        "death": "animation.fendas.cultista_iniciado.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.cultista_iniciado.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.cultista_iniciado_base",
+        "controller.render.cultista_iniciado_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#3c2c44",
+        "overlay_color": "#b458d8"
+      }
+    }
+  }
+}
