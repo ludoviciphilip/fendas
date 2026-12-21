@@ -14,14 +14,14 @@ import { startProjectiles } from "./combat/projectiles";
 import { startVfx } from "./combat/vfx";
 import { runVitrine, startVitrine } from "./test/vitrine";
 import { startSoulbound } from "./core/soulbound";
-import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp } from "./combat/state";
+import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
 import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startRealm } from "./realm/arquipelago";
 import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
 import { startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
-import { altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
+import { adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 
 // ---------------- registro (startup) ----------------
@@ -57,11 +57,75 @@ system.beforeEvents.startup.subscribe((ev) => {
       return { status: CustomCommandStatus.Success };
     }
   );
+  // ---- comandos de teste (operadores; funcionam sem cheats) ----
+  const asPlayer = (origin: { sourceEntity?: { typeId: string } }, fn: (p: Player) => void) => {
+    const p = origin.sourceEntity;
+    if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+    system.run(() => fn(p as Player));
+    return { status: CustomCommandStatus.Success };
+  };
+  cr.registerCommand(
+    {
+      name: "fendas:nivel",
+      description: "Define seu nível do Fendas (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [{ name: "nivel", type: CustomCommandParamType.Integer }],
+    },
+    (origin, lvl: number) =>
+      asPlayer(origin, (p) => {
+        const d = getData(p);
+        const target = Math.max(1, Math.min(levelCap(), Math.floor(lvl)));
+        if (target <= d.lvl) {
+          d.lvl = target;
+          d.xp = 0;
+          d.pts = Math.max(0, 2 * (target - 1) - Object.values(d.bonus).reduce((s, v) => s + v, 0));
+          markDirty(p);
+          applyVigor(p);
+          msg(p, `§eNível definido: ${target}`);
+          return;
+        }
+        let need = -d.xp;
+        for (let l = d.lvl; l < target; l++) need += xpToNext(l);
+        const rest = d.rest;
+        d.rest = 0;
+        addXp(p, need, "admin");
+        d.rest = rest;
+        markDirty(p);
+      })
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:recarregar",
+      description: "Zera recargas e enche stamina/mana (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+    },
+    (origin) =>
+      asPlayer(origin, (p) => {
+        const r = getRT(p);
+        const d = getData(p);
+        r.cd.clear();
+        r.st = maxSt(d);
+        r.mp = maxMp(d);
+        r.exhaustedUntil = 0;
+        p.onScreenDisplay.setActionBar("§aRecargas zeradas, stamina e mana cheias");
+      })
+  );
+  cr.registerCommand(
+    { name: "fendas:classe", description: "Troca de classe de graça (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => void classMenu(p, true))
+  );
+  cr.registerCommand(
+    { name: "fendas:raca", description: "Troca de povo de graça (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => void adminRaceMenu(p))
+  );
   cr.registerCommand(
     {
       name: "fendas:xp",
       description: "Dá XP do Fendas (admin)",
-      permissionLevel: CommandPermissionLevel.Admin,
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
       mandatoryParameters: [{ name: "quantidade", type: CustomCommandParamType.Integer }],
     },
     (origin, amount: number) => {

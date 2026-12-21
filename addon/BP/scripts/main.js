@@ -4554,6 +4554,9 @@ async function firstRaceMenu(p) {
     }
   });
 }
+async function adminRaceMenu(p) {
+  return racePicker(p, { free: true });
+}
 async function racePicker(p, opts) {
   const d = getData(p);
   const cur = RACE_BY_ID.get(d.race);
@@ -4642,9 +4645,9 @@ async function attrMenu(p) {
   if (k === "vig") applyVigor(p);
   return attrMenu(p);
 }
-async function classMenu(p) {
+async function classMenu(p, free = false) {
   const d = getData(p);
-  const changing = !!d.cls;
+  const changing = !!d.cls && !free;
   if (changing) {
     const inSant = p.dimension.id === DIM_ARQ && distXZ(p.location, SANT.c) < 30;
     if (!inSant || countItem(p, "fendas:cristal_brisa") < 1) {
@@ -4671,7 +4674,7 @@ ${T("Habilidade inicial")} ${HL(a?.name ?? "")}
 \xA77${a?.desc}
 \xA77Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} \xB7 Recarga ${(a.cd / 20).toFixed(0)} s`
   ).button1("\xA7aEscolher").button2("\xA77Voltar").show(p);
-  if (conf.canceled || conf.selection !== 0) return classMenu(p);
+  if (conf.canceled || conf.selection !== 0) return classMenu(p, free);
   if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
   setClass(p, c.id);
   try {
@@ -5071,11 +5074,72 @@ system14.beforeEvents.startup.subscribe((ev) => {
       return { status: CustomCommandStatus.Success };
     }
   );
+  const asPlayer = (origin, fn) => {
+    const p = origin.sourceEntity;
+    if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+    system14.run(() => fn(p));
+    return { status: CustomCommandStatus.Success };
+  };
+  cr.registerCommand(
+    {
+      name: "fendas:nivel",
+      description: "Define seu n\xEDvel do Fendas (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [{ name: "nivel", type: CustomCommandParamType.Integer }]
+    },
+    (origin, lvl) => asPlayer(origin, (p) => {
+      const d = getData(p);
+      const target = Math.max(1, Math.min(levelCap(), Math.floor(lvl)));
+      if (target <= d.lvl) {
+        d.lvl = target;
+        d.xp = 0;
+        d.pts = Math.max(0, 2 * (target - 1) - Object.values(d.bonus).reduce((s, v) => s + v, 0));
+        markDirty(p);
+        applyVigor(p);
+        msg(p, `\xA7eN\xEDvel definido: ${target}`);
+        return;
+      }
+      let need = -d.xp;
+      for (let l = d.lvl; l < target; l++) need += xpToNext(l);
+      const rest = d.rest;
+      d.rest = 0;
+      addXp(p, need, "admin");
+      d.rest = rest;
+      markDirty(p);
+    })
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:recarregar",
+      description: "Zera recargas e enche stamina/mana (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false
+    },
+    (origin) => asPlayer(origin, (p) => {
+      const r = getRT(p);
+      const d = getData(p);
+      r.cd.clear();
+      r.st = maxSt(d);
+      r.mp = maxMp(d);
+      r.exhaustedUntil = 0;
+      p.onScreenDisplay.setActionBar("\xA7aRecargas zeradas, stamina e mana cheias");
+    })
+  );
+  cr.registerCommand(
+    { name: "fendas:classe", description: "Troca de classe de gra\xE7a (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => void classMenu(p, true))
+  );
+  cr.registerCommand(
+    { name: "fendas:raca", description: "Troca de povo de gra\xE7a (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => void adminRaceMenu(p))
+  );
   cr.registerCommand(
     {
       name: "fendas:xp",
       description: "D\xE1 XP do Fendas (admin)",
-      permissionLevel: CommandPermissionLevel.Admin,
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
       mandatoryParameters: [{ name: "quantidade", type: CustomCommandParamType.Integer }]
     },
     (origin, amount) => {

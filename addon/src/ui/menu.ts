@@ -133,6 +133,11 @@ export async function firstRaceMenu(p: Player): Promise<void> {
   });
 }
 
+/** Troca de povo grátis (comando de admin para testes). */
+export async function adminRaceMenu(p: Player): Promise<void> {
+  return racePicker(p, { free: true });
+}
+
 /** Troca de povo paga, chamada pela NPC Oráculo Ventana (custo: 1 Coração da Tempestade). */
 export async function raceChangeMenu(p: Player): Promise<void> {
   const d = getData(p);
@@ -249,9 +254,9 @@ async function attrMenu(p: Player): Promise<void> {
   return attrMenu(p);
 }
 
-export async function classMenu(p: Player): Promise<void> {
+export async function classMenu(p: Player, free = false): Promise<void> {
   const d = getData(p);
-  const changing = !!d.cls;
+  const changing = !!d.cls && !free;
   if (changing) {
     const inSant = p.dimension.id === DIM_ARQ && distXZ(p.location, SANT.c) < 30;
     if (!inSant || countItem(p, "fendas:cristal_brisa") < 1) {
@@ -277,7 +282,7 @@ export async function classMenu(p: Player): Promise<void> {
     .button1("§aEscolher")
     .button2("§7Voltar")
     .show(p);
-  if (conf.canceled || conf.selection !== 0) return classMenu(p);
+  if (conf.canceled || conf.selection !== 0) return classMenu(p, free);
   if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
   setClass(p, c.id);
   try {
