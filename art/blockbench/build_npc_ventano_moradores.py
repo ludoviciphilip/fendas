@@ -6,6 +6,9 @@ Mesma escala/pintura dos demais Ventanos. Lado esquerdo da FIGURA em -X, espelha
 Bones extras das animacoes compartilhadas: mantle (capa), tail (penas do cinto), chains (chaves).
 Rodar: /usr/bin/python3 art/blockbench/build_npc_ventano_moradores.py
 """
+import math
+import random
+
 from build_npc_santuario import (Model, bracer, cloth, feathers, flat, hair, hexc, leather, metal, per,
                                  pixmap, plume, skeleton, tone, wood, worn, write)
 from build_npc_herdeiro import arm, glint
@@ -78,6 +81,107 @@ def wing(h, tip, accent="a86c44"):
                 col = tone(c, -.4)
         return tone(col, -.25) if f == "down" else col
     return p
+
+
+def plumage(seed, tones, tips, top=0, size=(26, 31), under="1f3c42"):
+    """um unico campo de penas para as duas folhas da capa (top = linha onde esta folha comeca):
+    penas sobrepostas de comprimento e tom variados, com sombra sob cada ponta, sem fileiras."""
+    cache = {}
+
+    def build():
+        W, H = size
+        rnd = random.Random(seed)
+        grid = [[hexc(under)] * W for _ in range(H)]
+        quills = []
+        x, col = 1.5, 0
+        while x < W + 1:
+            y = -rnd.uniform(2, 4) - (col % 2) * 4
+            while y < H - 4:
+                quills.append((x + rnd.uniform(-1.3, 1.3), round(y), rnd.randint(8, 15)))
+                y += rnd.uniform(5.0, 9.5)
+            x += rnd.uniform(4.0, 5.2)
+            col += 1
+        # as de baixo primeiro; as de cima ficam por cima
+        for n, (cx, y0, ln) in enumerate(sorted(quills, key=lambda q: -(q[1] + q[2]))):
+            c = hexc(tones[(n * 3 + rnd.randrange(2)) % len(tones)])
+            t = hexc(rnd.choice(tips)) if rnd.random() < .3 else tone(c, .26)
+            mine = set()
+            for i in range(ln):
+                left = ln - 1 - i  # linhas que faltam ate a ponta
+                half = (.6, 1.6, 2.1)[left] if left < 3 else 2.8
+                for px in range(int(cx - 4), int(cx + 5)):
+                    y, d = y0 + i, px + .5 - cx
+                    if 0 <= px < W and 0 <= y < H and abs(d) <= half:
+                        col_ = t if left < 4 else c
+                        if abs(d) < .55 and left >= 3:
+                            col_ = tone(col_, .17)
+                        elif d > 1.6:
+                            col_ = tone(col_, -.2)
+                        grid[y][px] = col_
+                        mine.add((px, y))
+            for px, y in mine:  # sombra curta projetada sob a ponta
+                if y >= y0 + ln - 4 and y + 1 < H and (px, y + 1) not in mine:
+                    grid[y + 1][px] = tone(grid[y + 1][px], -.38)
+        return grid
+
+    def p(f, u, v, W, H):
+        if f == "up":
+            return tone(hexc(tones[0]), .12)
+        if f == "down":
+            return hexc(under)
+        if f in ("east", "west"):
+            return tone(hexc(tones[0]), -.22 if v % 5 == 4 else 0)
+        if not cache:
+            cache[0] = build()
+        x = u + (size[0] - W) // 2
+        return cache[0][min(size[1] - 1, v + top)][max(0, min(size[0] - 1, x))]
+    return p
+
+
+def quill(h, tipc):
+    """pena de volume: haste clara, barbas escurecendo nas bordas, ponta colorida em V."""
+    c, t = hexc(h), hexc(tipc)
+
+    def p(f, u, v, W, H):
+        mid = (W - 1) / 2
+        col = t if v >= H * .68 - abs(u - mid) else c
+        if W > 2 and abs(u - mid) < .6 and v < H - 2:
+            col = tone(col, .28)
+        elif W > 2 and u in (0, W - 1):
+            col = tone(col, -.32)
+        elif (v + int(abs(u - mid))) % 3 == 0:
+            col = tone(col, -.12)
+        if v == H - 1:
+            col = tone(col, -.28)
+        return tone(col, .1) if f == "up" else (tone(col, -.2) if f == "down" else col)
+    return p
+
+
+def cape_feathers(m, x, y, z, angles, lens, widths, paints, hem):
+    """capa: folhas inclinadas pintadas com penas + penas soltas de comprimento irregular na barra."""
+    for i, (ln, ang, w, paint) in enumerate(zip(lens, angles, widths, paints)):
+        m.box("mantle", f"capa{i}", (-w, y - ln - .3, z - .4 - i * .12), (w, y + .2, z + .4 - i * .12), paint,
+              rot=[-ang, 0, 0], pivot=[0, y, z])
+        a = math.radians(ang)
+        y, z = y - ln * math.cos(a), z + ln * math.sin(a)
+    for i, (hx, drop, ln, w, lean, dz, col, tip) in enumerate(hem):
+        top = y + drop
+        kw = dict(rot=[-angles[-1], 0, lean], pivot=[hx, top, z])
+        zz = z - (drop * math.sin(math.radians(angles[-1]))) + dz
+        m.box("mantle", f"capa_pena{i}", (hx - w / 2, top - ln + 1.0, zz), (hx + w / 2, top, zz + .55),
+              quill(col, tip), **kw)
+        if ln < 6:  # as curtas terminam retas
+            continue
+        m.box("mantle", f"capa_pena{i}_bico", (hx - w / 4, top - ln, zz + .03), (hx + w / 4, top - ln + 1.1, zz + .52),
+              flat(tip, False), **kw)
+
+
+def head_feather(m, name, x, y, z, ln, col, tip, ang, yaw, w):
+    """pena larga presa na faixa do cabelo: raiz no (x, y, z), abre para fora no angulo ang."""
+    kw = dict(rot=[0, yaw, ang], pivot=[x, y, z])
+    m.box("head", name, (x - w / 2, y - ln + 1.3, z - .3), (x + w / 2, y + .2, z + .3), quill(col, tip), **kw)
+    m.box("head", name + "_bico", (x - w * .28, y - ln, z - .27), (x + w * .28, y - ln + 1.4, z + .27),
+          flat(tip, False), **kw)
 
 
 def locs(h, light):
@@ -166,8 +270,7 @@ def tecela():
     # penas penduradas no cinto (balancam com tail_sway)
     for i, (x, y, z, ln, col, tip, ang) in enumerate((
             (-4.3, 13.6, -3.9, 6.6, TEAL_L, RUST, -8), (-2.8, 13.4, -4.2, 4.8, CREAM, TEAL, -3),
-            (2.0, 13.4, -4.3, 7.0, TEAL, RUST, 6), (4.0, 13.6, -4.0, 8.2, RUST, "d8904c", 14),
-            (5.0, 13.4, -3.2, 7.2, TEAL_L, TEAL_D, 24))):
+            (2.0, 13.4, -4.3, 7.0, TEAL, RUST, 6), (4.0, 13.6, -4.0, 8.2, RUST, "d8904c", 14))):
         feather(m, "tail", f"pena_cinto{i}", x, y, z, ln, col, tip, ang)
     m.box("tail", "conta", (-1.5, 11.0, -4.35), (-.5, 12.0, -3.8), metal(GOLD))
     m.box("tail", "conta_fio", (-1.15, 11.8, -4.1), (-.85, 13.8, -3.75), rope)
@@ -175,11 +278,14 @@ def tecela():
 
     # capelete de penas + capa-asa longa
     shoulder_feathers(m, TEAL, TEAL_L)
-    y, z = drape(m, "mantle", "capa", -5.2, 5.2, 22.2, 3.4, [(6.0, 4, 0), (5.6, 8, 1.2), (4.4, 11, 2.4)],
-                 wing(TEAL_D, TEAL_L))
-    for i, (x, a) in enumerate(((-7.6, -14), (-1.0, 0), (5.7, 14))):
-        m.box("mantle", f"capa_pena{i}", (x, y - 4.2, z - .4 + (i % 2) * .12), (x + 1.9, y + 1.3, z + .35 + (i % 2) * .12),
-              twotone(TEAL, RUST), rot=[-9, 0, a * .5], pivot=[x + 1, y + 1, z])
+    m.cubes[:] = [c for c in m.cubes if not c["name"].startswith("pena_ombro_p1")]
+    tones = ("3f7876", "2e595d", "5d9691", "356a6c")
+    cape_feathers(m, 0, 22.2, 3.4, (5, 10), (8.4, 5.8), (5.4, 6.5),
+                  (plumage(3, tones, (CREAM, "a86c44", "7cb4a8")), plumage(3, tones, (CREAM, "a86c44", "7cb4a8"), top=17)),
+                  # x, sobe, comprimento, largura, inclinacao, dz, cor, ponta
+                  ((-5.6, 3.6, 7.6, 2.4, -13, .25, TEAL, RUST), (-3.4, 2.2, 5.0, 2.6, -4, .5, TEAL_L, CREAM),
+                   (-1.2, 2.8, 7.2, 2.4, 3, .2, TEAL_D, TEAL_L), (1.3, 1.9, 4.4, 2.6, -5, .55, TEAL, CREAM),
+                   (3.5, 2.6, 6.0, 2.4, 6, .3, TEAL_L, RUST), (5.7, 3.8, 6.8, 2.3, 14, .1, TEAL_D, TEAL_L)))
 
     # bracos: manga curta, braco tatuado, pulseiras de corda
     swirl = ["......", ".ppp..", ".p....", ".p.pp.", "..pp..", "......", ".pp...", "...p..", "......"]
@@ -201,7 +307,7 @@ def tecela():
     m.box("rightArm", "lanc_fio", (-7.5, 19.8, -6.5), (-5.3, 24.2, -5.9),
           pixmap(["kkkk"] + ["tttt", "dddd"] * 4 + ["kkkk"], {"t": "f6e8c0", "d": "b89c64", "k": "3a2414"}), **kw)
     m.box("rightArm", "lanc_dedos", (-7.0, 19.4, -6.2), (-5.0, 20.8, -4.6), flat("bc8660"))
-    pts = [(-5.6, 18.8), (-4.4, 15.6), (-1.6, 13.5), (2.0, 13.0), (5.6, 13.6)]
+    pts = [(-5.6, 18.8), (-4.0, 15.0), (.4, 12.9), (5.6, 13.6)]
     for i, (a, b) in enumerate(zip(pts, pts[1:])):
         line(m, "body", f"fio{i}", a, b, .35, -5.7 - .03 * (i % 2), -4.9, thread(), .35)
     # feixe de penas na outra mao
@@ -235,15 +341,14 @@ def tecela():
     m.pair(HEADS, "cabelo_lado", (-5.05, 26.0, -1.6), (-4.35, 31.2, 3.8), locks)
     m.box("head", "cabelo_tras", (-5.0, 22.4, 3.3), (5.0, 31.6, 4.9), locks)
     m.box("head", "onda_meio", (-4.4, 19.6, 3.9), (4.4, 22.8, 5.3), locks)
-    for i, (x, y) in enumerate(((-3.6, 17.2), (1.0, 17.8))):
-        m.box("head", f"onda_ponta{i}", (x, y, 4.2), (x + 2.6, 20.0, 5.2), locks)
     m.pair(HEADS, "tranca", (-5.25, 21.0, -4.5), (-3.9, 27.6, -2.9), braid("6a4228"))
     m.pair(HEADS, "tranca_baixa", (-4.6, 16.6, -4.6), (-3.3, 21.4, -3.4), braid("6a4228"))
     m.pair(HEADS, "tranca_anel", (-4.75, 17.8, -4.75), (-3.15, 18.8, -3.25), metal(GOLD))
     m.box("head", "brinco", (5.0, 24.0, -1.8), (5.5, 26.0, .2),
           pixmap(["gggg", "gddg", "gddg", "gggg"], {"g": "e4b45c", "d": "7a5220"}))
-    feather(m, "head", "pena_alta", 4.6, 30.0, -.4, 5.4, "c49468", CREAM, 112, 2.6)
-    feather(m, "head", "pena_baixa", 4.7, 29.4, -1.2, 5.0, CREAM, TEAL_L, 46, 2.4)
+    m.box("head", "faixa_penas", (4.75, 28.9, -2.6), (5.45, 30.1, 2.4), plait((TEAL, CREAM, RUST)))
+    head_feather(m, "pena_alta", 5.2, 29.7, .2, 5.6, "c49468", CREAM, 118, 34, 3.0)
+    head_feather(m, "pena_baixa", 5.3, 29.3, -.8, 5.6, CREAM, TEAL_L, 66, 30, 2.8)
     write(mirror(m), "npc_ventano_r3", metals=("conta", "tranca_anel", "brinco"))
 
 
@@ -286,7 +391,6 @@ def guardiao():
     m.box("body", "cinto", (-5.3, 13.0, -3.75), (5.3, 14.3, 3.5), belt)
     m.box("body", "fivela", (-.9, 12.6, -4.2), (1.5, 14.8, -3.7),
           pixmap(["ggggg", "gdddg", "gdggg", "gdddg", "ggggg"], {"g": "e0b45c", "d": "3a2616"}))
-    line(m, "body", "cinto_baixo", (-4.8, 10.8), (4.8, 12.8), .9, -4.0, -3.4, belt)
     m.box("body", "bolsa", (-6.0, 8.8, -4.5), (-3.4, 12.8, -2.8), worn(leather("845a38", "d8ac74")))
     ring = pixmap(["gggg", "gkkg", "gkkg", "gggg"], {"g": "e0b45c", "k": "4a3420"})
     m.box("chains", "argola", (2.4, 10.2, -4.55), (4.6, 12.4, -4.05), per(gold, north=ring))
@@ -306,11 +410,12 @@ def guardiao():
            rot=[0, 0, 12], pivot=[-2.6, 23, 0])
     m.pair(SIDES, "pelerine_b", (-9.2, 18.4, -3.1), (-4.6, 21.6, 3.2), wing(TEAL, "b08c60", "b0643c"),
            rot=[0, 0, 22], pivot=[-5, 21.6, 0])
-    y, z = drape(m, "mantle", "capa", -5.8, 5.8, 22.0, 3.6, [(5.8, 5, 0), (5.2, 10, 1.4), (3.6, 13, 2.8)],
-                 wing(TEAL_D, TEAL_L))
-    for i, (x, ln) in enumerate(((-8.4, 4.6), (-1.1, 3.6), (6.2, 4.4))):
-        m.box("mantle", f"capa_rasgo{i}", (x, y - ln, z - .35 + (i % 2) * .12), (x + 2.2, y + 1.2, z + .35 + (i % 2) * .12),
-              twotone(TEAL, "8a7050"), rot=[-11, 0, 0], pivot=[0, y + 1, z])
+    tones = ("3f7876", "2e595d", "5a7a68", "4c8a84", "356a6c")
+    cape_feathers(m, 0, 22.0, 3.6, (6, 11), (8.8, 6.0), (5.9, 7.0),
+                  (plumage(5, tones, ("b08c60", "b0643c", "a8a070")), plumage(5, tones, ("b08c60", "b0643c", "a8a070"), top=18)),
+                  ((-6.0, 3.9, 7.8, 2.5, -14, .25, TEAL, "8a7050"), (-3.6, 2.0, 4.6, 2.8, -3, .55, "5a7a68", "a8a070"),
+                   (-1.3, 3.0, 7.6, 2.5, 4, .2, TEAL_D, TEAL_L), (1.4, 1.8, 5.2, 2.6, -6, .5, TEAL, "b0643c"),
+                   (3.7, 2.8, 6.8, 2.4, 5, .3, "4a6e5c", "b08c60"), (6.1, 3.6, 5.8, 2.5, 15, .1, TEAL_D, "8a7050")))
 
     # bracos: manga rasgada, antebraco enfaixado; o da esquerda segura o cajado
     for bone, sx, ang in (("rightArm", -1, 74), ("leftArm", 1, 6)):
@@ -333,9 +438,9 @@ def guardiao():
     line(m, "rightArm", "gancho_volta", (-9.4, 36.4), (-10.8, 34.4), 1.5, -6.05, -4.65, wd_l)
     m.box("rightArm", "gancho_desce", (-11.4, 31.8, -6.0), (-10.0, 34.8, -4.7), wd_l)
     cord = plait((TEAL_L, TEAL_D))
-    for n, x0, x1, y0 in (("a", -6.6, -4.6, 31.0), ("b", -7.45, -5.75, 22.4)):
+    for n, x0, x1, y0 in (("a", -6.6, -4.6, 31.0),):
         m.box("rightArm", f"amarra_{n}", (x0, y0, -6.3), (x1, y0 + 1.2, -4.4), cord)
-    for n, x, y in (("a", -4.3, 30.4), ("b", -7.6, 22.0)):
+    for n, x, y in (("a", -4.3, 30.4),):
         m.box("rightArm", f"elo_{n}_fio", (x - .2, y - 1.6, -5.7), (x + .2, y + 1.0, -5.3), belt)
         m.box("rightArm", f"elo_{n}", (x - .8, y - 4.0, -5.85), (x + .8, y - 1.4, -5.15),
               pixmap(["gggg", "gddg", "gddg", "gddg", "gggg"], {"g": "d88448", "d": "5c2c14"}))
@@ -372,15 +477,16 @@ def guardiao():
         m.box("head", f"dread_topo{i}", (x, 31.5, -4.65 + (i % 2) * .3), (x + 2.8, 33.3 - (i != 1) * .5, 4.4),
               locks)
     m.box("head", "cabelo_tras", (-4.9, 25.0, 3.3), (4.9, 31.6, 4.9), locks)
-    for i, (x, y) in enumerate(((-4.4, 20.6), (-1.2, 19.4), (2.0, 21.0))):
-        m.box("head", f"dread_nuca{i}", (x, y, 4.3), (x + 2.4, 30.4, 5.7), locks)
+    for i, (x, y) in enumerate(((-4.2, 20.2), (.6, 19.4))):
+        m.box("head", f"dread_nuca{i}", (x, y, 4.3), (x + 3.4, 30.4, 5.7), locks)
     m.pair(HEADS, "cabelo_lado", (-5.1, 27.6, -1.4), (-4.35, 31.4, 4.2), locks)
     m.pair(HEADS, "lock", (-5.5, 22.0, -3.9), (-4.2, 30.6, -2.6), locks)
     m.pair(HEADS, "lock_baixo", (-4.9, 16.8, -4.55), (-3.6, 22.6, -3.3), locks)
     ties = pixmap(["tttt", "rrrr", "tttt"], {"t": "4c8c84", "r": "b8643c"})
-    m.pair(HEADS, "lock_anel", (-5.05, 19.0, -4.7), (-3.45, 20.3, -3.15), ties)
-    feather(m, "head", "pena_alta", 4.6, 30.4, .2, 5.6, CREAM, TEAL, 112, 2.6)
-    feather(m, "head", "pena_baixa", 4.7, 29.6, -.8, 5.2, "b98a58", TEAL_L, 48, 2.4)
+    m.box("head", "lock_anel", (-5.05, 19.0, -4.7), (-3.45, 20.3, -3.15), ties)
+    m.box("head", "faixa_penas", (4.75, 29.0, -2.6), (5.5, 30.2, 2.6), ties)
+    head_feather(m, "pena_alta", 5.2, 29.8, .4, 5.8, CREAM, TEAL, 116, 34, 3.0)
+    head_feather(m, "pena_baixa", 5.3, 29.4, -.8, 5.6, "b98a58", TEAL_L, 64, 30, 2.8)
     write(mirror(m), "npc_ventano_r4", metals=("fivela", "argola_", "chave", "elo_"))
 
 

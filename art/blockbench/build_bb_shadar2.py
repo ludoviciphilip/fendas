@@ -479,6 +479,28 @@ def build_r3():
 VEIL = (68, 72, 87)
 
 
+def sheer(img, glow, face):
+    """pano fino (opaco): dobras que abrem para baixo e barra que clareia, como se passasse luz."""
+    if face in ("up", "down"):
+        return
+    w, h = img.size
+    n = max(1, w // 7)
+    for y in range(h):
+        t = y / max(1, h - 1)
+        light = 1.0 + max(0.0, t - 0.55) * 1.3
+        for x in range(w):
+            c = img.getpixel((x, y))
+            if not c[3]:
+                continue
+            k = light
+            for i in range(n):
+                fx = (i + 0.5) * w / n + ((i + 0.5) / n - 0.5) * 3 * t
+                d = x - int(round(fx))
+                if y > h // 6 and d in (0, 1):
+                    k *= 0.8 if d == 0 else 1.14
+            px(img, x, y, mul(c[:3], k))
+
+
 def veil_face(img, glow, face):
     """veu sobre o rosto: rosto esfumado por tras do pano, olhos acesos e dobras."""
     if face != "north":
@@ -488,7 +510,7 @@ def veil_face(img, glow, face):
     e = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     for x in range(w):
         for y in range(h):
-            f = (1.0, 1.0, 0.82, 1.0, 1.16, 1.0)[x % 6]
+            f = (1.0, 1.0, 0.86, 1.0, 1.12, 1.0)[x % 6] * (1.0 + max(0, y - 13) * 0.09)
             c = VEIL
             if 3 <= x <= 14 and 4 <= y <= 15:  # rosto visto atraves do pano
                 c = (94, 98, 115)
@@ -508,9 +530,8 @@ def veil_face(img, glow, face):
                 c = (232, 200, 255) if (x == x0 + 1 and y == 8) else VIOLET
                 g.putpixel((x, y), c + (255,))
                 e.putpixel((x, y), c + (255,))
-    for x in range(w):  # barra do veu
-        g.putpixel((x, h - 1), mul(BORDER, 1.0) + (255,))
-        g.putpixel((x, h - 3), mul(BORDER, 0.72) + (255,))
+    for x in range(w):  # barra do veu: um unico fio na borda
+        g.putpixel((x, h - 1), BORDER + (255,))
     img.paste(g.resize(img.size, Image.NEAREST))
     glow.paste(e.resize(img.size, Image.NEAREST))
 
@@ -553,23 +574,23 @@ def build_r4():
     m.c("veil", "diadem", (-4.95, 4.95), (hy + 7.3, hy + 8.7), (-5.15, -4.55), P("metal", SILVER, diadem))
     m.pair(HEAD2, "diademDrop", (3.5, 4.5), (hy + 5.8, hy + 7.4), (-5.05, -4.6), P("metal", SILVER, diamond()))
     m.c("veil", "diademGem", (-0.65, 0.65), (hy + 6.3, hy + 7.4), (-5.2, -4.7), P("metal", SILVER, diamond()))
-    m.pair(HEAD2, "veilEdge", (4.3, 4.95), (hy - 2.0, hy + 8.8), (-4.9, -3.4), P("cloth", VEIL, border("b", faces=all4), rim(EDGE)))
-    m.pair(HEAD2, "veilSide", (4.35, 4.9), (hy + 6.6, hy + 8.8), (-3.6, 4.5), vp())
-    m.pair(HEAD2, "veilSideRear", (4.35, 4.95), (hy - 2.4, hy + 6.8), (1.0, 4.6), P("cloth", VEIL, pleats(1), border("b", faces=all4)))
-    m.c("veil", "veilBack", (-4.6, 4.6), (hy - 1.0, hy + 9.0), (3.9, 5.1), P("cloth", mul(VEIL, 1.06), pleats(2), rim(EDGE, sides=True)))
-    m.c("veil", "veilTail", (-3.8, 3.8), (hy - 6.0, hy + 0.0), (4.4, 5.3), P("cloth", mul(VEIL, 1.14), pleats(2), border("lrb", faces=("south",))))
+    m.pair(HEAD2, "veilEdge", (4.3, 4.95), (hy - 2.0, hy + 8.8), (-4.9, -3.4), P("cloth", VEIL, sheer, border("b", key=False, faces=all4)))
+    m.pair(HEAD2, "veilSide", (4.35, 4.9), (hy + 6.6, hy + 8.8), (-3.6, 4.5), vp(sheer))
+    m.pair(HEAD2, "veilSideRear", (4.35, 4.95), (hy - 2.4, hy + 6.8), (1.0, 4.6), P("cloth", VEIL, sheer, border("b", key=False, faces=all4)))
+    m.c("veil", "veilBack", (-4.6, 4.6), (hy - 1.0, hy + 9.0), (3.9, 5.1), P("cloth", mul(VEIL, 1.06), sheer))
+    m.c("veil", "veilTail", (-3.8, 3.8), (hy - 6.0, hy + 0.0), (4.4, 5.3), P("cloth", mul(VEIL, 1.14), sheer, border("b", key=False, faces=("south",))))
     m.c("veil", "veilTailTip", (-2.2, 2.2), (hy - 8.6, hy - 5.6), (4.5, 5.2), P("cloth", mul(VEIL, 1.14), point()))
     m.c("veil", "veilBand", (-4.75, 4.75), (hy + 6.4, hy + 7.6), (4.8, 5.35), P("metal", SILVER, diadem))
 
-    # corpete e capelet com friso
+    # corpete e capelet: friso de prata so na borda de baixo
     m.c("body", "chest", (-4.3, 4.3), (19.6, 27.6), (-2.6, 2.6), robe())
     m.c("body", "waist", (-3.8, 3.8), (16.0, 20.0), (-2.4, 2.4), robe(ROBE3))
-    cape = lambda *d: P("cloth", ROBE2, *d, border("b", faces=all4), rim(EDGE, top=True, sides=False))
+    cape = lambda *d: P("cloth", ROBE2, *d, border("b", key=False, faces=all4))
     m.c("body", "capeBack", (-6.8, 6.8), (22.6, 28.0), (0.4, 3.8), cape(folds(2)))
     m.pair(BODY2, "capeShoulder", (2.6, 7.0), (25.0, 28.4), (-3.3, 0.6), cape())
-    m.pair(BODY2, "capeDrop", (4.8, 8.2), (23.0, 26.0), (-3.2, 3.5), cape(), rot=(0, 0, 18), org=(5.0, 26.2, 0))
-    m.pair(BODY2, "lapel", (1.3, 3.0), (19.4, 25.6), (-3.05, -2.4), panel(ROBE2, "lr"))
-    m.c("body", "collar", (-2.9, 2.9), (26.8, 28.8), (-3.1, 2.8), P("cloth", ROBE3, border("t", key=False, faces=all4)))
+    m.pair(BODY2, "capeDrop", (4.8, 8.2), (23.0, 26.0), (-3.2, 3.5), P("cloth", ROBE2, rim(EDGE, top=True, sides=False)), rot=(0, 0, 18), org=(5.0, 26.2, 0))
+    m.pair(BODY2, "lapel", (1.3, 3.0), (19.4, 25.6), (-3.05, -2.4), P("cloth", ROBE2))
+    m.c("body", "collar", (-2.9, 2.9), (26.8, 28.8), (-3.1, 2.8), P("cloth", ROBE3, rim(EDGE, top=True, sides=False)))
     # corrente em V e pingente em cruz
     for side, t in ((1, "_r"), (-1, "_l")):
         bar(m, "body", "vChain" + t, (3.8 * side, 26.8), (0.4 * side, 23.6), 1.2, (-3.9, -3.2), chain)
@@ -577,40 +598,44 @@ def build_r4():
     m.c("body", "vDrop", (-0.65, 0.65), (20.0, 23.9), (-3.95, -3.3), chain)
     m.c("body", "vCross", (-1.7, 1.7), (21.6, 22.8), (-4.15, -3.6), P("metal", mul(SILVER, 1.08)))
     # cinto
-    m.c("body", "sash", (-4.2, 4.2), (17.0, 19.2), (-3.0, 2.9), P("leather", ROBE2, border("tb", key=False, faces=all4)))
-    # saia evasé em tres alturas + tabardo
+    m.c("body", "sash", (-4.2, 4.2), (17.0, 19.2), (-3.0, 2.9), P("leather", ROBE2, rim(EDGE, top=True, sides=False)))
+    # saia evase em tres alturas + tabardo
     m.c("body", "skirtTop", (-4.6, 4.6), (12.0, 17.4), (-2.7, 2.8), robe(ROBE, n=2))
     m.c("body", "skirtMid", (-5.6, 5.6), (7.6, 12.4), (-2.95, 3.05), robe(ROBE, n=2))
     m.c("body", "skirtLow", (-6.8, 6.8), (3.6, 8.0), (-3.2, 3.3), robe(ROBE, n=3))
-    m.c("body", "skirtHem", (-8.0, 8.0), (0.5, 4.0), (-3.45, 3.6), P("soft", ROBE, pleats(3), rim(mul(EDGE, 1.1), top=True, sides=False), border("b", EDGE, False, all4)))
-    m.pair(BODY2, "skirtFold", (3.6, 5.2), (0.7, 8.6), (-3.9, -3.0), P("soft", ROBE2, rim(EDGE), border("b", BORDER, False)))
-    m.c("body", "tabardHi", (-2.1, 2.1), (11.2, 17.4), (-3.55, -2.9), panel(ROBE2, "lr"))
-    m.c("body", "tabardLow", (-2.3, 2.3), (3.4, 11.4), (-4.0, -3.35), P("cloth", ROBE2, border("lr"), sigil(SILVER, 0.5), point()))
+    m.c("body", "skirtHem", (-8.0, 8.0), (0.5, 4.0), (-3.45, 3.6), P("soft", ROBE, pleats(3), border("b", EDGE, False, all4)))
+    m.pair(BODY2, "skirtFold", (3.6, 5.2), (0.7, 8.6), (-3.9, -3.0), P("soft", ROBE2, border("b", EDGE, False)))
+    m.c("body", "tabardHi", (-2.1, 2.1), (11.2, 17.4), (-3.55, -2.9), P("cloth", ROBE2, border("lr", EDGE, False)))
+    m.c("body", "tabardLow", (-2.3, 2.3), (3.4, 11.4), (-4.0, -3.35), P("cloth", ROBE2, border("lr", EDGE, False), point()))
     m.c("chains", "beltChain", (-0.6, 0.6), (11.4, 17.6), (-4.35, -3.8), chain)
     m.c("chains", "beltCharm", (-1.0, 1.0), (10.0, 11.8), (-4.5, -3.8), P("metal", SILVER, diamond()))
     # manto longo nas costas
-    m.c("cloak", "cloakUpper", (-5.6, 5.6), (14.0, 26.0), (3.0, 3.9), P("cloth", ROBE, pleats(2), border("lr", EDGE, False, ("south",)), rim(EDGE)))
-    m.c("cloak", "cloakLower", (-6.6, 6.6), (1.4, 14.6), (3.5, 4.4), P("cloth", ROBE, pleats(3), border("lrb", faces=("south",)), rim(EDGE)))
-    m.c("cloak", "cloakPanel", (-1.8, 1.8), (6.0, 22.4), (4.2, 4.85), P("cloth", ROBE2, border("lr"), sigil(SILVER, 0.56), point()))
+    m.c("cloak", "cloakUpper", (-5.6, 5.6), (14.0, 26.0), (3.0, 3.9), P("cloth", ROBE, pleats(2)))
+    m.c("cloak", "cloakLower", (-6.6, 6.6), (1.4, 14.6), (3.5, 4.4), P("cloth", ROBE, pleats(3), border("b", EDGE, False, ("south",))))
+    m.c("cloak", "cloakPanel", (-1.8, 1.8), (6.0, 22.4), (4.2, 4.85), P("cloth", ROBE2, border("lr", EDGE, False), point(EDGE)))
 
-    # mangas largas; maos juntas a frente
+    # mangas em sino: ombro estreito, abrindo ate uma boca larga que cai abaixo do punho.
+    # A boca e as maos ficam no body (como nos Feericos) para nao se separarem no andar.
+    mouth = (30, 32, 42)
+    sleeve = (90, 94, 110)
     for side in (1, -1):
         bone, sx, t = arm(side)
-        m.c(bone, "upper" + t, sx(4.3, 7.4), (20.6, 27.2), (-1.7, 1.7), robe())
-        o = (5.8 * side, 21.6, 0)
-        m.c(bone, "sleeve" + t, sx(4.2, 7.8), (15.4, 22.0), (-1.9, 1.9), robe(), rot=(36, 0, -24 * side), org=o)
-        m.c(bone, "bell" + t, sx(3.0, 7.0), (15.0, 19.8), (-4.8, -1.2), P("cloth", ROBE2, border("b", faces=all4), rim(EDGE, top=True, sides=False)), rot=(0, 0, -18 * side), org=(5.0 * side, 19.8, -3.0))
-        m.c(bone, "drape" + t, sx(3.9, 6.5), (11.6, 16.2), (-4.2, -1.8), P("cloth", ROBE, border("lrb", faces=all4)))
-        m.c(bone, "cuff" + t, sx(2.1, 4.4), (15.6, 19.6), (-5.0, -2.6), P("cloth", ROBE2, border("lr", BORDER, False, ("north", "up", "down"))))
-    # maos entrelacadas: dedos alternados, pele clara para separar da prata
-    hand = (156, 164, 184)
-    dark = (78, 82, 100)
-    m.c("rightArm", "hand_r", (0.0, 2.7), (15.9, 19.3), (-6.0, -3.6), P("flat", hand, rim(dark)))
-    m.c("leftArm", "hand_l", (-2.7, 0.0), (15.5, 18.9), (-5.9, -3.5), P("flat", mul(hand, 0.88), rim(dark)))
-    for i, y in enumerate((16.1, 17.5)):
-        m.c("rightArm", f"finger{i}", (-1.7, 0.6), (y, y + 1.0), (-6.5, -5.7), P("flat", mul(hand, 1.1), rim(dark, top=True)))
-    m.c("rightArm", "thumb_r", (-0.3, 1.5), (18.9, 20.0), (-5.8, -4.2), P("flat", hand, rim(dark, sides=False)))
-
+        m.c(bone, "upper" + t, sx(4.3, 7.4), (20.8, 27.2), (-1.7, 1.7), robe(ROBE2))
+        m.c(bone, "sleeve" + t, sx(4.2, 7.6), (17.6, 22.2), (-2.4, 1.3), robe(ROBE2), rot=(22, 0, 0), org=(5.8 * side, 22.2, 0))
+        m.c("body", "bell" + t, sx(3.5, 7.2), (12.8, 19.0), (-4.5, -0.9), P("soft", sleeve, pleats(1)),
+            rot=(0, 0, 9 * side), org=(5.4 * side, 19.0, -2.7))
+        m.c("body", "cuff" + t, sx(3.6, 8.7), (10.6, 14.2), (-4.3, -1.0),
+            P("soft", sleeve, pleats(2), border("b", BORDER, False, all4)), faces={"down": P("flat", mouth)})
+    # maos entrelacadas: a clara (dorso) pousada sobre a escura; os dedos de uma descem sobre a
+    # outra separados por frestas escuras
+    hand = (176, 184, 206)
+    under = (108, 114, 138)
+    gap = (58, 62, 82)
+    m.c("body", "hand_l", (-3.0, 0.2), (15.1, 18.0), (-5.3, -3.4), P("flat", under))
+    m.c("body", "hand_r", (-0.2, 2.7), (17.1, 18.9), (-5.8, -3.6), P("flat", hand))
+    m.c("body", "knuckle_shadow", (-0.2, 2.7), (16.0, 17.2), (-5.45, -5.0), P("flat", gap))
+    for i, (x, y) in enumerate(((-0.1, 15.8), (1.0, 15.9), (2.1, 16.2))):
+        m.c("body", f"finger{i}", (x, x + 0.75), (y, 17.3), (-5.95, -5.2), P("flat", hand))
     m.pair(LEGS, "leg", (0.4, 3.8), (1.6, 12.5), (-1.7, 1.7), P("cloth", ROBE3))
     m.pair(LEGS, "shoe", (0.6, 4.2), (0.0, 1.8), (-4.0, 2.0), P("leather", BOOT, rim(EDGE, top=True)))
     return m
