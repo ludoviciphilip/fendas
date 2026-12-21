@@ -71,20 +71,32 @@ SILVER = ((236, 239, 246, 255), (190, 196, 206, 255), (130, 138, 150, 255))
 # ============================================================ CAJADOS ===
 def cajado_aprendiz(img):
     shaft(img, 1, 14, 8, *WOOD)
-    # presilha de latão
+    # entalhes espiralados sutis no cabo (madeira trabalhada, não mais "liso")
+    px_many(img, [(3, 11), (5, 9)], WOOD_DARK[2])
+    # presilha de latão dupla (mais ornamentada que antes)
+    px_many(img, [(6, 8), (7, 8)], GOLD[2])
     px_many(img, [(6, 7), (7, 7), (8, 7)], GOLD[1])
     px_many(img, [(7, 6), (8, 6)], GOLD[0])
-    # gema violeta (diamante pequeno, modesto)
-    gd, gm, gl, gh = (60, 20, 100, 255), (120, 60, 200, 255), (178, 140, 240, 255), (232, 214, 255, 255)
-    px(img, 9, 2, gd)
-    px_many(img, [(8, 3), (10, 3)], gd)
-    px(img, 9, 3, gm)
-    px_many(img, [(7, 4), (11, 4)], gd)
-    px_many(img, [(8, 4), (10, 4)], gm)
-    px(img, 9, 4, gl)
-    px_many(img, [(8, 5), (10, 5)], gd)
-    px(img, 9, 5, gm)
-    px(img, 9, 2, gh)
+    px(img, 9, 7, GOLD[1])
+    # pequenas garras douradas segurando a gema (estilo joia)
+    px_many(img, [(7, 5), (10, 5)], GOLD[1])
+    px_many(img, [(7, 4), (10, 4)], GOLD[0])
+    # gema violeta facetada (maior e mais rica que a anterior)
+    gd, gm, gl, gh = (54, 16, 92, 255), (112, 54, 190, 255), (182, 138, 240, 255), (238, 218, 255, 255)
+    px_many(img, [(8, 1), (9, 1)], gd)
+    px_many(img, [(7, 2), (10, 2)], gd)
+    px_many(img, [(8, 2), (9, 2)], gm)
+    px_many(img, [(6, 3), (11, 3)], gd)
+    px_many(img, [(7, 3), (10, 3)], gm)
+    px_many(img, [(8, 3), (9, 3)], gl)
+    px_many(img, [(7, 4), (8, 4), (9, 4), (10, 4)], gm)
+    px(img, 8, 4, gl)
+    px_many(img, [(7, 5), (10, 5)], gd)
+    px_many(img, [(8, 5), (9, 5)], gm)
+    px(img, 8, 1, gh)
+    px(img, 8, 2, gh)
+    # leve brilho mágico ao redor da gema
+    px_many(img, [(5, 2), (12, 3), (6, 5)], (200, 170, 255, 130))
 
 
 def cajado_erudito(img):
@@ -187,15 +199,25 @@ def _seal_base(img, rim_light, rim_mid, rim_dark, core):
 
 
 def selo_sagrado(img):
-    _seal_base(img, GOLD[0], GOLD[1], GOLD[2], (236, 222, 190, 255))
+    _seal_base(img, GOLD[0], GOLD[1], GOLD[2], (242, 230, 196, 255))
     sun = (255, 236, 150, 255)
+    sun_h = (255, 250, 220, 255)
     cross = (150, 110, 30, 255)
-    # raios do sol
+    cross_l = (190, 145, 55, 255)
+    # raios do sol em cruz diagonal (8 pontas, mais ornamentado)
     px_many(img, [(7, 5), (8, 5), (7, 10), (8, 10), (5, 7), (5, 8), (10, 7), (10, 8)], sun)
-    # cruz central
+    px_many(img, [(6, 6), (9, 6), (6, 9), (9, 9)], sun)
+    # cruz central com relevo (luz/sombra)
     px_many(img, [(7, 6), (8, 6), (7, 7), (8, 7), (7, 8), (8, 8), (7, 9), (8, 9)], cross)
     px_many(img, [(6, 7), (6, 8), (9, 7), (9, 8)], cross)
-    px_many(img, [(7, 7), (8, 7)], (255, 250, 220, 255))
+    px(img, 7, 6, cross_l)
+    px(img, 6, 7, cross_l)
+    px_many(img, [(7, 7), (8, 7)], sun_h)
+    # pequena gema branca cravada no topo da cruz
+    px(img, 7, 5, sun_h)
+    # cordão trançado (duas cores) em vez de fio simples
+    px_many(img, [(6, 0), (9, 0)], (150, 115, 55, 255))
+    px_many(img, [(7, 0), (8, 0)], (110, 78, 36, 255))
 
 
 def selo_aurora(img):
@@ -403,6 +425,258 @@ def dawn_mace(img):
     px(img, 9, 2, gh)
 
 
+# ============================================================ RELIQUIA ===
+def emblema(img):
+    """Emblema do Andarilho: medalhão heráldico dourado com esmalte azul-profundo
+    e runa/estrela brilhante no centro — item de relíquia principal."""
+    cx, cy = 7.5, 7.5
+    gold_d, gold_m, gold_l, gold_h = GOLD[2], GOLD[1], GOLD[0], (255, 248, 200, 255)
+    blue_d, blue_m, blue_l = (8, 16, 56, 255), (22, 42, 118, 255), (64, 96, 188, 255)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            r = (dx * dx + dy * dy) ** 0.5
+            if r <= 6.3:
+                if r <= 4.8:
+                    if dx + dy < -2:
+                        px(img, x, y, blue_l)
+                    elif dx + dy > 2:
+                        px(img, x, y, blue_d)
+                    else:
+                        px(img, x, y, blue_m)
+                else:
+                    if dx + dy < -1:
+                        px(img, x, y, gold_l)
+                    elif dx + dy > 1:
+                        px(img, x, y, gold_d)
+                    else:
+                        px(img, x, y, gold_m)
+    # argola de pendurar no topo
+    px_many(img, [(7, 0), (8, 0)], gold_d)
+    px_many(img, [(6, 0), (9, 0)], gold_m)
+    # cravos dourados de destaque no aro (12/3/6/9 horas)
+    px_many(img, [(7, 2), (8, 2)], gold_h)
+    px_many(img, [(7, 13), (8, 13)], gold_d)
+    px(img, 2, 7, gold_h)
+    px(img, 13, 8, gold_d)
+    # runa/estrela de 4 pontas brilhante no esmalte azul
+    star = (gold_h, gold_l)
+    core = (255, 255, 255, 255)
+    px_many(img, [(7, 7), (8, 7), (7, 8), (8, 8)], gold_h)
+    px(img, 7, 7, core)
+    # braços da estrela
+    px_many(img, [(7, 4), (8, 4)], gold_l)
+    px_many(img, [(7, 5), (8, 5)], gold_m)
+    px_many(img, [(7, 10), (8, 10)], gold_l)
+    px_many(img, [(7, 11), (8, 11)], gold_m)
+    px_many(img, [(4, 7), (4, 8)], gold_l)
+    px_many(img, [(5, 7), (5, 8)], gold_m)
+    px_many(img, [(10, 7), (10, 8)], gold_l)
+    px_many(img, [(11, 7), (11, 8)], gold_m)
+    px_many(img, [(5, 5), (10, 5), (5, 10), (10, 10)], gold_l)
+    # brilho sutil ao redor da runa (glow translúcido)
+    px_many(img, [(6, 6), (9, 6), (6, 9), (9, 9)], (230, 240, 255, 140))
+
+
+# ============================================================== DIARIO ===
+def diario(img):
+    """Diário do Andarilho: livro de couro com fivela, fita marcadora e pena."""
+    leather_d, leather_m, leather_l = (62, 34, 20, 255), (104, 62, 34, 255), (148, 94, 54, 255)
+    spine_d, spine_l = (42, 22, 12, 255), (78, 46, 24, 255)
+    # lombada (encadernação) à esquerda
+    for y in range(2, 14):
+        px(img, 2, y, spine_d)
+        px(img, 3, y, spine_l)
+    # capa de couro
+    for y in range(2, 14):
+        for x in range(4, 13):
+            if x < 7 and y < 7:
+                c = leather_l
+            elif x >= 10 or y >= 10:
+                c = leather_d
+            else:
+                c = leather_m
+            px(img, x, y, c)
+    px_many(img, [(x, 2) for x in range(4, 13)], leather_l)
+    px_many(img, [(x, 13) for x in range(4, 13)], spine_d)
+    px_many(img, [(12, y) for y in range(2, 14)], spine_d)
+    # fivela/presilha dourada central com gema
+    gold_m, gold_l, gold_d = GOLD[1], GOLD[0], GOLD[2]
+    px_many(img, [(9, 7), (10, 7), (9, 9), (10, 9)], gold_m)
+    px_many(img, [(9, 6), (10, 6), (9, 10), (10, 10)], gold_d)
+    px(img, 9, 7, gold_l)
+    px(img, 10, 8, (170, 40, 45, 255))
+    px(img, 9, 8, gold_m)
+    # fita marcadora vermelha pendurada embaixo
+    px_many(img, [(6, 13), (7, 13)], (150, 30, 40, 255))
+    px_many(img, [(6, 14), (7, 15)], (180, 45, 50, 255))
+    px(img, 7, 14, (120, 20, 30, 255))
+    # pena de pássaro cruzando o canto superior direito
+    quill_d, quill_m, quill_l = (90, 70, 55, 255), (225, 218, 200, 255), (250, 248, 240, 255)
+    feather = [(13, 1), (12, 2), (11, 3), (10, 4), (9, 5)]
+    for i, (x, y) in enumerate(feather):
+        px(img, x, y, quill_l if i % 2 == 0 else quill_m)
+    px(img, 13, 1, (255, 255, 255, 255))
+    px_many(img, [(9, 6), (8, 7)], quill_d)
+    # barbas pequenas da pena
+    px_many(img, [(12, 1), (11, 2)], quill_m)
+
+
+# ===================================================== FRAGMENTO FENDA ===
+def fragmento_fenda(img):
+    """Fragmento de Fenda: estilhaço de cristal violeta/ciano com rachadura brilhante."""
+    violet_d, violet_m, violet_l = (58, 18, 96, 255), (108, 48, 168, 255), (168, 108, 220, 255)
+    cyan_h = (190, 250, 255, 255)
+    shape = {
+        1: (8, 8), 2: (7, 9), 3: (6, 10), 4: (5, 11), 5: (5, 11),
+        6: (4, 12), 7: (4, 12), 8: (5, 11), 9: (5, 11), 10: (6, 10),
+        11: (6, 10), 12: (7, 9), 13: (8, 8),
+    }
+    for y, (x0, x1) in shape.items():
+        for x in range(x0, x1 + 1):
+            cx = 8
+            c = violet_l if x < cx - 1 else (violet_d if x > cx else violet_m)
+            px(img, x, y, c)
+    # rachadura ciano brilhante em ziguezague atravessando o cristal
+    crack = [(8, 2), (7, 4), (9, 6), (7, 8), (9, 10), (8, 12)]
+    for (x, y) in crack:
+        px(img, x, y, cyan_h)
+    px_many(img, [(6, 3), (10, 7), (6, 9)], (90, 210, 230, 255))
+    # pequenas lascas/partículas flutuando ao redor (glow translúcido)
+    px_many(img, [(3, 5), (12, 6), (4, 13), (11, 11)], (190, 250, 255, 150))
+
+
+# ===================================================== CHAVE EXPEDICAO ===
+def chave_expedicao(img):
+    """Chave de Expedição: chave prateada/azul ornamentada com gema, ao estilo de masmorra."""
+    silver_d, silver_m, silver_l, silver_h = SILVER[2], SILVER[1], SILVER[0], (255, 255, 255, 255)
+    blue_d, blue_m, blue_l = (18, 50, 110, 255), (40, 100, 190, 255), (120, 180, 240, 255)
+    # argola (bow) ornamentada no canto superior-esquerdo
+    ring = [(3, 2), (4, 1), (5, 1), (6, 2), (6, 3), (5, 4), (4, 4), (3, 3)]
+    px_many(img, ring, silver_m)
+    px_many(img, [(3, 2), (4, 1)], silver_l)
+    px_many(img, [(5, 4), (6, 3)], silver_d)
+    # gema azul no centro da argola
+    px_many(img, [(4, 2), (5, 2), (4, 3), (5, 3)], blue_m)
+    px(img, 4, 2, blue_l)
+    px(img, 5, 3, blue_d)
+    # haste diagonal prateada
+    shaft_pts = [(6, 5), (7, 6), (8, 7), (9, 8), (10, 9)]
+    for (x, y) in shaft_pts:
+        px(img, x, y, silver_m)
+        px(img, x + 1, y, silver_l)
+    px_many(img, shaft_pts[0::2], silver_d)
+    # colar/anel decorativo no meio da haste
+    px_many(img, [(8, 6), (9, 7)], GOLD[1])
+    # guarda/dentes (bit) no canto inferior-direito
+    px_many(img, [(11, 10), (12, 11), (13, 12)], silver_m)
+    px(img, 12, 10, silver_l)
+    px_many(img, [(13, 11), (14, 12)], silver_d)
+    # dentes perpendiculares da chave
+    px_many(img, [(13, 10), (14, 11)], silver_l)
+    px_many(img, [(11, 12), (12, 13)], silver_d)
+    px(img, 14, 13, silver_h)
+
+
+# ========================================================= PENA CELESTE ===
+def pena_celeste(img):
+    """Pena Celeste: pena branca/azul-celeste, usada como moeda, com leve brilho dourado."""
+    sky_d, sky_m, sky_l, sky_h = (120, 165, 205, 255), (178, 212, 235, 255), (222, 240, 250, 255), (255, 255, 255, 255)
+    gold_h = (255, 236, 160, 255)
+    # haste central (ráquis) diagonal brilhante dourada
+    rachis = [(2, 14), (3, 13), (4, 12), (5, 11), (6, 10), (7, 9), (8, 8), (9, 7), (10, 6), (11, 5), (12, 4), (13, 3)]
+    for (x, y) in rachis:
+        px(img, x, y, gold_h)
+    # barbas da pena alternando dos dois lados da ráquis
+    for i, (x, y) in enumerate(rachis[1:-1], start=1):
+        length = 3 if i % 2 == 0 else 2
+        for d in range(1, length + 1):
+            px(img, x - d, y, sky_l if d == 1 else sky_m)
+            px(img, x + d - 1, y - 1, sky_m if d == 1 else sky_d)
+    # ponta superior afiada e clara
+    px_many(img, [(13, 3), (14, 2)], sky_h)
+    # base da pena (calamo) mais escura
+    px_many(img, [(1, 15), (2, 15)], (150, 120, 70, 255))
+    # brilho mágico/particulas douradas flutuando
+    px_many(img, [(9, 3), (5, 6), (11, 9)], (255, 240, 180, 160))
+
+
+# ========================================================== CRISTAL BRISA ===
+def cristal_brisa(img):
+    """Cristal de Brisa: cristal de vento ciano-pálido com redemoinho luminoso."""
+    cd, cm, cl, ch = (70, 150, 160, 255), (140, 205, 212, 255), (195, 235, 238, 255), (235, 252, 253, 255)
+    shape = {
+        1: (8, 8), 2: (7, 9), 3: (6, 10), 4: (6, 10), 5: (5, 11),
+        6: (5, 11), 7: (5, 11), 8: (5, 11), 9: (6, 10), 10: (6, 10),
+        11: (7, 9), 12: (7, 9), 13: (8, 8),
+    }
+    for y, (x0, x1) in shape.items():
+        for x in range(x0, x1 + 1):
+            c = cl if x < 7 else (cd if x > 9 else cm)
+            px(img, x, y, c)
+    # redemoinho branco brilhante em espiral no centro
+    swirl = [(8, 4), (9, 5), (9, 6), (8, 7), (7, 7), (7, 8), (8, 9), (9, 9)]
+    for (x, y) in swirl:
+        px(img, x, y, ch)
+    px(img, 8, 7, (255, 255, 255, 255))
+    # leve brisa (riscos translúcidos) ao redor
+    px_many(img, [(3, 6), (12, 8), (4, 11)], (220, 248, 250, 150))
+
+
+# =========================================================== SELO VENTO ===
+def selo_vento(img):
+    """Selo do Vento: moeda/sigilo circular azul e branco com espiral — não é catalisador."""
+    cx, cy = 7.5, 7.5
+    silver_d, silver_m, silver_l = SILVER[2], SILVER[1], SILVER[0]
+    blue_d, blue_m, blue_l = (30, 70, 130, 255), (70, 130, 200, 255), (150, 200, 240, 255)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            r = (dx * dx + dy * dy) ** 0.5
+            if r <= 6.5:
+                if r <= 5.3:
+                    if dx + dy < -2:
+                        px(img, x, y, blue_l)
+                    elif dx + dy > 2:
+                        px(img, x, y, blue_d)
+                    else:
+                        px(img, x, y, blue_m)
+                else:
+                    if dx + dy < -1:
+                        px(img, x, y, silver_l)
+                    else:
+                        px(img, x, y, silver_m if dx + dy < 2 else silver_d)
+    # espiral de vento branca atravessando o disco
+    spiral = [(8, 3), (10, 4), (11, 6), (10, 9), (8, 10), (6, 9), (6, 7), (7, 7), (8, 7), (9, 8)]
+    for (x, y) in spiral:
+        px(img, x, y, (235, 248, 255, 255))
+    px(img, 8, 7, (255, 255, 255, 255))
+
+
+# ===================================================== CORACAO TEMPESTADE ===
+def coracao_tempestade(img):
+    """Coração da Tempestade: gema em forma de coração tempestuoso com raio brilhante interno."""
+    storm_d, storm_m, storm_l = (20, 18, 45, 255), (45, 42, 85, 255), (78, 78, 130, 255)
+    shape = {
+        2: [(5, 6), (9, 10)], 3: [(4, 11)], 4: [(3, 12)], 5: [(3, 12)],
+        6: [(3, 12)], 7: [(4, 11)], 8: [(5, 10)], 9: [(6, 9)], 10: [(7, 8)],
+    }
+    for y, ranges in shape.items():
+        for (x0, x1) in ranges:
+            for x in range(x0, x1 + 1):
+                c = storm_l if (x + y) < 11 else (storm_d if (x + y) > 15 else storm_m)
+                px(img, x, y, c)
+    # raio brilhante atravessando o coração
+    bolt = [(8, 3), (6, 5), (8, 6), (6, 8), (8, 9)]
+    bolt_h = (255, 250, 210, 255)
+    bolt_m = (255, 220, 110, 255)
+    for i, (x, y) in enumerate(bolt):
+        px(img, x, y, bolt_h if i % 2 == 0 else bolt_m)
+    px_many(img, [(7, 4), (7, 7)], bolt_m)
+    # aura épica translúcida ao redor (roxo-azulado tempestuoso)
+    px_many(img, [(2, 4), (13, 5), (2, 9), (13, 8), (5, 13), (9, 13)], (120, 110, 200, 120))
+
+
 ITEM_FUNCS = {
     "cajado_aprendiz": cajado_aprendiz,
     "cajado_erudito": cajado_erudito,
@@ -418,6 +692,14 @@ ITEM_FUNCS = {
     "runic_axe": runic_axe,
     "gale_spear": gale_spear,
     "dawn_mace": dawn_mace,
+    "emblema": emblema,
+    "diario": diario,
+    "fragmento_fenda": fragmento_fenda,
+    "chave_expedicao": chave_expedicao,
+    "pena_celeste": pena_celeste,
+    "cristal_brisa": cristal_brisa,
+    "selo_vento": selo_vento,
+    "coracao_tempestade": coracao_tempestade,
 }
 
 
