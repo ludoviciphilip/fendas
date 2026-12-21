@@ -65,8 +65,11 @@ def arvore(name, seed, h):
     return b
 
 
+TUDO = [lambda: arvore("mudapele_arvore1", 11, 24), lambda: arvore("mudapele_arvore2", 29, 20)]
+
+
 if __name__ == "__main__":
-    A = [arvore("mudapele_arvore1", 11, 24), arvore("mudapele_arvore2", 29, 20)]
+    A = [f() for f in TUDO]
     for b in A:
         b.save(ROOT / f"addon/BP/structures/fendas/{b.name}.mcstructure")
         sheet(b, ROOT / f"art/vilas/previews/{b.name}.png", scale=12, cut=8)

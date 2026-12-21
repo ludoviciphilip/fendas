@@ -272,3 +272,40 @@ def sheet(b, path, scale=22, concept=None, cut=None):
     s = Image.new("RGB", (sum(i.width for i in ims) + 8 * (len(ims) - 1), H), (30, 32, 36)); x = 0
     for i in ims: s.paste(i, (x, 0)); x += i.width + 8
     Path(path).parent.mkdir(parents=True, exist_ok=True); s.save(path)
+
+
+# ======================= rotação (prévia da vila montada) =======================
+GIRO_LADO = ["north", "east", "south", "west"]
+
+
+def girar_estado(k, v, n):
+    lado = lambda nome: GIRO_LADO[(GIRO_LADO.index(nome) + n) % 4]
+    if k == "weirdo_direction":
+        nome = {0: "east", 1: "west", 2: "south", 3: "north"}[v]
+        return k, {"east": 0, "west": 1, "south": 2, "north": 3}[lado(nome)]
+    if k == "pillar_axis" and n % 2:
+        return k, {"x": "z", "z": "x"}.get(v, v)
+    if k == "minecraft:cardinal_direction":
+        return k, lado(v)
+    if k == "facing_direction" and v > 1:
+        return k, {"north": 2, "south": 3, "west": 4, "east": 5}[lado({2: "north", 3: "south", 4: "west", 5: "east"}[v])]
+    if k == "vine_direction_bits":
+        bits = {1: "south", 2: "west", 4: "north", 8: "east"}
+        inv = {a: c for c, a in bits.items()}
+        return k, sum(inv[lado(bits[i])] for i in bits if v & i)
+    if k.startswith(("minecraft:connection_", "wall_connection_type_")):
+        pre, nome = k.rsplit("_", 1)
+        return pre + "_" + lado(nome), v
+    return k, v
+
+
+def girar(b, facing):
+    """devolve (largura, profundidade, blocos) com a porta voltada para `facing`"""
+    w, _, d = b.size
+    n = {0: 0, 3: 1, 2: 2, 1: 3}[facing]  # quartos de volta no sentido horário
+    pos = [lambda x, z: (x, z), lambda x, z: (d - 1 - z, x), lambda x, z: (w - 1 - x, d - 1 - z), lambda x, z: (z, w - 1 - x)][n]
+    out = {}
+    for (x, y, z), (nome, st) in b.b.items():
+        X, Z = pos(x, z)
+        out[X, y, Z] = (nome, tuple(sorted(girar_estado(k, v, n) for k, v in st)))
+    return (d, w, out) if n % 2 else (w, d, out)
