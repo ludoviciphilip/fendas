@@ -39,6 +39,25 @@
         }
       }
     },
+    "animation.fendas.npc.idle_sway": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "rotation": [
+            0,
+            "math.sin(query.life_time*42)*2.5",
+            0
+          ]
+        },
+        "body": {
+          "position": [
+            "math.sin(query.life_time*38)*0.4",
+            0,
+            0
+          ]
+        }
+      }
+    },
     "animation.fendas.npc.walk": {
       "loop": true,
       "bones": {

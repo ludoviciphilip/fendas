@@ -9350,74 +9350,270 @@ function fillBox(dim, from, to, id) {
     log("villages: fillBlocks falhou", id, String(e));
   }
 }
-function* simpleHouse(dim, origin, w, d, h, wall, floor, roof) {
-  const { x: x0, y: y0, z: z0 } = origin;
-  fillBox(dim, { x: x0, y: y0, z: z0 }, { x: x0 + w - 1, y: y0, z: z0 + d - 1 }, floor);
-  yield;
-  fillBox(dim, { x: x0, y: y0 + 1, z: z0 }, { x: x0 + w - 1, y: y0 + h, z: z0 + d - 1 }, wall);
-  yield;
-  if (w > 2 && d > 2) fillBox(dim, { x: x0 + 1, y: y0 + 1, z: z0 + 1 }, { x: x0 + w - 2, y: y0 + h - 1, z: z0 + d - 2 }, "minecraft:air");
-  yield;
-  fillBox(dim, { x: x0, y: y0 + h + 1, z: z0 }, { x: x0 + w - 1, y: y0 + h + 1, z: z0 + d - 1 }, roof);
-  yield;
-  const doorX = x0 + Math.floor(w / 2);
-  fillBox(dim, { x: doorX, y: y0 + 1, z: z0 }, { x: doorX, y: y0 + 2, z: z0 }, "minecraft:air");
+function rotXZ(lx, lz, w, d, facing) {
+  switch (facing) {
+    case 0:
+      return { x: lx, z: lz };
+    case 1:
+      return { x: lz, z: w - 1 - lx };
+    case 2:
+      return { x: w - 1 - lx, z: d - 1 - lz };
+    default:
+      return { x: d - 1 - lz, z: lx };
+  }
+}
+function rotDims(w, d, facing) {
+  return facing % 2 === 0 ? { w, d } : { w: d, d: w };
+}
+function fillLocal(dim, origin, w, d, facing, lx0, lz0, lx1, lz1, y0, y1, id) {
+  const a = rotXZ(lx0, lz0, w, d, facing);
+  const b = rotXZ(lx1, lz1, w, d, facing);
+  fillBox(
+    dim,
+    { x: origin.x + Math.min(a.x, b.x), y: y0, z: origin.z + Math.min(a.z, b.z) },
+    { x: origin.x + Math.max(a.x, b.x), y: y1, z: origin.z + Math.max(a.z, b.z) },
+    id
+  );
+}
+function setLocal(dim, origin, w, d, facing, lx, lz, y, id) {
+  const p = rotXZ(lx, lz, w, d, facing);
   try {
-    dim.setBlockType({ x: x0, y: y0 + 2, z: z0 + Math.floor(d / 2) }, "minecraft:glass_pane");
-    dim.setBlockType({ x: x0 + w - 1, y: y0 + 2, z: z0 + Math.floor(d / 2) }, "minecraft:glass_pane");
+    dim.setBlockType({ x: origin.x + p.x, y, z: origin.z + p.z }, id);
   } catch {
   }
-  yield;
 }
-registerBuilding({
-  id: "herdeiro_casa",
-  w: 7,
-  d: 7,
-  h: 4,
-  build: function* (dim, origin) {
-    yield* simpleHouse(dim, origin, 7, 7, 4, "minecraft:oak_planks", "minecraft:stone_bricks", "minecraft:spruce_stairs");
-    try {
-      dim.setBlockType({ x: origin.x + 1, y: origin.y + 1, z: origin.z + 1 }, "minecraft:torch");
-    } catch {
+function facingTowardCenter(dx, dz) {
+  if (Math.abs(dz) >= Math.abs(dx)) return dz < 0 ? 2 : 0;
+  return dx > 0 ? 1 : 3;
+}
+function placeChest3(dim, pos, items, r) {
+  try {
+    dim.setBlockType(pos, "minecraft:chest");
+    const inv = dim.getBlock(pos)?.getComponent("minecraft:inventory")?.container;
+    if (!inv) return;
+    const slots2 = [...items];
+    for (let i = slots2.length - 1; i > 0; i--) {
+      const j = r.int(0, i);
+      [slots2[i], slots2[j]] = [slots2[j], slots2[i]];
     }
-  }
-});
-registerBuilding({
-  id: "herdeiro_forja",
-  w: 6,
-  d: 6,
-  h: 4,
-  build: function* (dim, origin) {
-    yield* simpleHouse(dim, origin, 6, 6, 4, "minecraft:cobblestone", "minecraft:stone", "minecraft:cobblestone_wall");
-    try {
-      dim.setBlockType({ x: origin.x + 2, y: origin.y + 1, z: origin.z + 4 }, "minecraft:furnace");
-      dim.setBlockType({ x: origin.x + 3, y: origin.y + 1, z: origin.z + 4 }, "minecraft:anvil");
-      dim.setBlockType({ x: origin.x + 1, y: origin.y + 1, z: origin.z + 4 }, "minecraft:smoker");
-    } catch {
-    }
-    yield;
-  }
-});
-registerBuilding({
-  id: "herdeiro_moinho",
-  w: 5,
-  d: 5,
-  h: 8,
-  build: function* (dim, origin) {
-    const { x: x0, y: y0, z: z0 } = origin;
-    fillBox(dim, { x: x0, y: y0, z: z0 }, { x: x0 + 4, y: y0, z: z0 + 4 }, "minecraft:cobblestone");
-    yield;
-    fillBox(dim, { x: x0, y: y0 + 1, z: z0 }, { x: x0 + 4, y: y0 + 8, z: z0 + 4 }, "minecraft:stripped_spruce_log");
-    yield;
-    fillBox(dim, { x: x0 + 1, y: y0 + 1, z: z0 + 1 }, { x: x0 + 3, y: y0 + 7, z: z0 + 3 }, "minecraft:air");
-    yield;
-    const doorX = x0 + 2;
-    fillBox(dim, { x: doorX, y: y0 + 1, z: z0 }, { x: doorX, y: y0 + 2, z: z0 }, "minecraft:air");
-    for (const [dx, dz] of [[2, -1], [2, 5], [-1, 2], [5, 2]]) {
+    let slot = 0;
+    for (const [id, amt] of slots2) {
       try {
-        dim.setBlockType({ x: x0 + dx, y: y0 + 7, z: z0 + dz }, "minecraft:hay_block");
+        inv.setItem(slot++, new ItemStack15(id, amt));
       } catch {
       }
+    }
+  } catch {
+  }
+}
+function trySet(dim, pos, id) {
+  try {
+    dim.setBlockType(pos, id);
+  } catch {
+  }
+}
+function trySpawn(dim, id, pos) {
+  try {
+    dim.spawnEntity(id, pos);
+  } catch {
+  }
+}
+function* path(dim, a, b, y, surface = "minecraft:dirt_path") {
+  const steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z)));
+  for (let i = 0; i <= steps; i++) {
+    const x = Math.round(a.x + (b.x - a.x) * i / steps);
+    const z = Math.round(a.z + (b.z - a.z) * i / steps);
+    trySet(dim, { x, y, z }, surface);
+    if (i % 6 === 0) yield;
+  }
+}
+var HERD_WALL = "minecraft:oak_planks";
+var HERD_ROOF = "minecraft:spruce_slab";
+var HERD_WINDOW = "minecraft:iron_bars";
+function* herdeiroInteriorBase(dim, origin, w, d, facing, h, r) {
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y, origin.y, "minecraft:cobblestone");
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + 1, origin.y + h, HERD_WALL);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, origin.y + 1, origin.y + h - 1, "minecraft:air");
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + h + 1, origin.y + h + 1, HERD_ROOF);
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 3, "minecraft:lantern");
+  setLocal(dim, origin, w, d, facing, 1, Math.floor(d / 2), origin.y + 2, HERD_WINDOW);
+  setLocal(dim, origin, w, d, facing, w - 2, Math.floor(d / 2), origin.y + 2, HERD_WINDOW);
+  setLocal(dim, origin, w, d, facing, midX, d - 2, origin.y + 2, "minecraft:lantern");
+  yield;
+}
+function registerHerdeiroCasa(id, variant) {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 4,
+    build: function* (dim, origin, facing) {
+      const w = 7, d = 7, h = 4;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* herdeiroInteriorBase(dim, origin, w, d, facing, h, r);
+      const bedId = variant === "guarda" ? "minecraft:red_bed" : variant === "mestre" ? "minecraft:blue_bed" : "minecraft:white_bed";
+      setLocal(dim, origin, w, d, facing, 2, 4, origin.y + 1, bedId);
+      setLocal(dim, origin, w, d, facing, 2, 5, origin.y + 1, bedId);
+      if (variant === "mestre") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:cartography_table");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:bookshelf");
+        setLocal(dim, origin, w, d, facing, 5, 5, origin.y + 1, "minecraft:bookshelf");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:paper", 6],
+          ["minecraft:compass", 1],
+          ["fendas:pergaminho", 1]
+        ], r);
+      } else if (variant === "guarda") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:crafting_table");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:arrow", 12],
+          ["minecraft:bread", 4],
+          ["minecraft:iron_ingot", 2]
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:furnace");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:barrel");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(4, 5, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(4, 5, w, d, facing).z }, [
+          ["minecraft:bread", 6],
+          ["minecraft:wheat", 4],
+          ["minecraft:wheat_seeds", 6]
+        ], r);
+      }
+      yield;
+    }
+  });
+}
+registerHerdeiroCasa("herdeiro_casa_mestre", "mestre");
+registerHerdeiroCasa("herdeiro_casa_guarda", "guarda");
+registerHerdeiroCasa("herdeiro_casa_morador", "morador");
+registerBuilding({
+  id: "herdeiro_forja_moinho",
+  w: 7,
+  d: 7,
+  h: 9,
+  build: function* (dim, origin, facing) {
+    const w = 7, d = 7;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, "minecraft:stone_bricks");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + 4, "minecraft:cobblestone");
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + 3, "minecraft:air");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 4, y0 + 4, "minecraft:oak_planks");
+    setLocal(dim, origin, w, d, facing, 1, 1, y0 + 4, "minecraft:air");
+    for (let i = 1; i <= 3; i++) setLocal(dim, origin, w, d, facing, 1, 1, y0 + i, "minecraft:ladder");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 5, y0 + 8, "minecraft:oak_planks");
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 5, y0 + 7, "minecraft:air");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 9, y0 + 9, "minecraft:cobblestone_wall");
+    yield;
+    const midX = Math.floor(w / 2);
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 2, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 3, "minecraft:lantern");
+    setLocal(dim, origin, w, d, facing, 1, 3, y0 + 2, HERD_WINDOW);
+    setLocal(dim, origin, w, d, facing, w - 2, 3, y0 + 2, HERD_WINDOW);
+    setLocal(dim, origin, w, d, facing, 2, 4, y0 + 1, "minecraft:furnace");
+    setLocal(dim, origin, w, d, facing, 3, 4, y0 + 1, "minecraft:anvil");
+    setLocal(dim, origin, w, d, facing, 1, 4, y0 + 1, "minecraft:smoker");
+    setLocal(dim, origin, w, d, facing, 4, 4, y0 + 1, "minecraft:lantern");
+    setLocal(dim, origin, w, d, facing, 5, 1, y0 + 1, "minecraft:chest");
+    const r = rng(hashStr(`${origin.x},${origin.z}:forja`));
+    placeChest3(dim, { x: origin.x + rotXZ(5, 1, w, d, facing).x, y: y0 + 1, z: origin.z + rotXZ(5, 1, w, d, facing).z }, [
+      ["minecraft:iron_ingot", 4],
+      ["minecraft:coal", 6],
+      ["minecraft:iron_sword", 1]
+    ], r);
+    for (let dy = 5; dy <= 10; dy++) setLocal(dim, origin, w, d, facing, w - 2, d - 2, y0 + dy, "minecraft:cobblestone");
+    yield;
+    setLocal(dim, origin, w, d, facing, 3, 3, y0 + 5, "minecraft:crafting_table");
+    setLocal(dim, origin, w, d, facing, 2, 3, y0 + 6, "minecraft:lantern");
+    for (const [lx, lz] of [
+      [midX, -1],
+      [midX, d],
+      [-1, midX],
+      [w, midX]
+    ]) {
+      setLocal(dim, origin, w, d, facing, lx, lz, y0 + 9, "minecraft:oak_fence");
+      setLocal(dim, origin, w, d, facing, lx, lz, y0 + 10, "minecraft:oak_trapdoor");
+    }
+    yield;
+  }
+});
+registerBuilding({
+  id: "herdeiro_celeiro",
+  w: 6,
+  d: 5,
+  h: 5,
+  build: function* (dim, origin, facing) {
+    const w = 6, d = 5, h = 5;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, "minecraft:oak_planks");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + h, "minecraft:hay_block");
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + h - 1, "minecraft:air");
+    for (const [lx, lz] of [
+      [0, 0],
+      [w - 1, 0],
+      [0, d - 1],
+      [w - 1, d - 1]
+    ])
+      fillLocal(dim, origin, w, d, facing, lx, lz, lx, lz, y0 + 1, y0 + h, "minecraft:oak_log");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + h + 1, y0 + h + 1, "minecraft:spruce_slab");
+    yield;
+    const midX = Math.floor(w / 2);
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 2, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 3, "minecraft:lantern");
+    setLocal(dim, origin, w, d, facing, 1, d - 2, y0 + 1, "minecraft:hay_block");
+    setLocal(dim, origin, w, d, facing, w - 2, d - 2, y0 + 1, "minecraft:lantern");
+    setLocal(dim, origin, w, d, facing, 1, d - 2, y0 + 2, "minecraft:chest");
+    const r = rng(hashStr(`${origin.x},${origin.z}:celeiro`));
+    placeChest3(dim, { x: origin.x + rotXZ(1, d - 2, w, d, facing).x, y: y0 + 2, z: origin.z + rotXZ(1, d - 2, w, d, facing).z }, [
+      ["minecraft:wheat", 10],
+      ["minecraft:hay_block", 2]
+    ], r);
+    yield;
+  }
+});
+registerBuilding({
+  id: "herdeiro_estabulo",
+  w: 7,
+  d: 5,
+  h: 3,
+  build: function* (dim, origin, facing) {
+    const w = 7, d = 5, h = 3;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, "minecraft:coarse_dirt");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, 0, y0 + 1, y0 + 1, "minecraft:oak_fence");
+    fillLocal(dim, origin, w, d, facing, 0, d - 1, w - 1, d - 1, y0 + 1, y0 + 1, "minecraft:oak_fence");
+    fillLocal(dim, origin, w, d, facing, 0, 0, 0, d - 1, y0 + 1, y0 + 1, "minecraft:oak_fence");
+    fillLocal(dim, origin, w, d, facing, w - 1, 0, w - 1, d - 1, y0 + 1, y0 + 1, "minecraft:oak_fence");
+    const midX = Math.floor(w / 2);
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:oak_fence_gate");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 1, d - 2, w - 2, d - 2, y0 + h, y0 + h, HERD_ROOF);
+    setLocal(dim, origin, w, d, facing, 1, d - 2, y0 + 1, "minecraft:hay_block");
+    setLocal(dim, origin, w, d, facing, w - 2, d - 2, y0 + 1, "minecraft:hay_block");
+    setLocal(dim, origin, w, d, facing, midX, d - 2, y0 + 1, "minecraft:lantern");
+    yield;
+    const r = rng(hashStr(`${origin.x},${origin.z}:estabulo`));
+    const horses = r.int(1, 2);
+    for (let i = 0; i < horses; i++) {
+      const p = rotXZ(2 + i * 2, 2, w, d, facing);
+      trySpawn(dim, "minecraft:horse", { x: origin.x + p.x + 0.5, y: y0 + 1, z: origin.z + p.z + 0.5 });
     }
     yield;
   }
@@ -9427,84 +9623,209 @@ registerBuilding({
   w: 5,
   d: 5,
   h: 1,
-  build: function* (dim, origin) {
+  build: function* (dim, origin, facing) {
+    const w = 5, d = 5;
     const { x: x0, y: y0, z: z0 } = origin;
-    fillBox(dim, { x: x0, y: y0, z: z0 }, { x: x0 + 4, y: y0, z: z0 + 4 }, "minecraft:cobblestone");
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, "minecraft:cobblestone");
     yield;
-    fillBox(dim, { x: x0 + 1, y: y0, z: z0 + 1 }, { x: x0 + 3, y: y0 - 2, z: z0 + 3 }, "minecraft:water");
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0, y0 - 2, "minecraft:water");
     yield;
-    fillBox(dim, { x: x0 + 1, y: y0 + 1, z: z0 + 1 }, { x: x0 + 3, y: y0 + 1, z: z0 + 3 }, "minecraft:cobblestone_wall");
-    fillBox(dim, { x: x0 + 1, y: y0 + 2, z: z0 + 2 }, { x: x0 + 3, y: y0 + 2, z: z0 + 2 }, "minecraft:cobblestone_wall");
-    try {
-      dim.setBlockType({ x: x0 + 2, y: y0 + 3, z: z0 + 2 }, "minecraft:lantern");
-    } catch {
-    }
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + 1, "minecraft:cobblestone_wall");
+    setLocal(dim, origin, w, d, facing, 2, 2, y0 + 1, "minecraft:cobblestone_wall");
+    setLocal(dim, origin, w, d, facing, 2, 2, y0 + 2, "minecraft:lantern");
+    void x0;
+    void z0;
     yield;
   }
 });
 registerBuilding({
-  id: "feerico_cogumelo",
+  id: "herdeiro_portao",
   w: 7,
-  d: 7,
-  h: 6,
-  build: function* (dim, origin) {
-    const { x: x0, y: y0, z: z0 } = origin;
-    fillBox(dim, { x: x0, y: y0, z: z0 }, { x: x0 + 6, y: y0, z: z0 + 6 }, "minecraft:mycelium");
+  d: 3,
+  h: 7,
+  build: function* (dim, origin, facing) {
+    const w = 7, d = 3, h = 7;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, 1, d - 1, y0 + 1, y0 + 3, "minecraft:cobblestone_wall");
+    fillLocal(dim, origin, w, d, facing, w - 2, 0, w - 1, d - 1, y0 + 1, y0 + 3, "minecraft:cobblestone_wall");
+    setLocal(dim, origin, w, d, facing, 0, Math.floor(d / 2), y0 + 4, "minecraft:lantern");
+    setLocal(dim, origin, w, d, facing, w - 1, Math.floor(d / 2), y0 + 4, "minecraft:lantern");
     yield;
-    fillBox(dim, { x: x0 + 2, y: y0 + 1, z: z0 + 2 }, { x: x0 + 4, y: y0 + 4, z: z0 + 4 }, "minecraft:mushroom_stem");
-    fillBox(dim, { x: x0 + 3, y: y0 + 1, z: z0 + 3 }, { x: x0 + 3, y: y0 + 4, z: z0 + 3 }, "minecraft:air");
+    fillLocal(dim, origin, w, d, facing, 0, 0, 2, 2, y0 + 1, y0 + h, "minecraft:cobblestone");
+    fillLocal(dim, origin, w, d, facing, 1, 1, 1, 1, y0 + 1, y0 + h - 1, "minecraft:air");
+    for (let i = 1; i < h - 1; i++) setLocal(dim, origin, w, d, facing, 1, 1, y0 + i, "minecraft:ladder");
+    fillLocal(dim, origin, w, d, facing, 0, 0, 2, 2, y0 + h + 1, y0 + h + 1, "minecraft:cobblestone_wall");
+    setLocal(dim, origin, w, d, facing, 1, 1, y0 + h + 2, "minecraft:lantern");
     yield;
-    fillBox(dim, { x: x0, y: y0 + 4, z: z0 }, { x: x0 + 6, y: y0 + 6, z: z0 + 6 }, "minecraft:red_mushroom_block");
-    fillBox(dim, { x: x0 + 1, y: y0 + 4, z: z0 + 1 }, { x: x0 + 5, y: y0 + 5, z: z0 + 5 }, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, 3, 0, y0 + 1, "minecraft:oak_planks");
+    setLocal(dim, origin, w, d, facing, 3, 0, y0 + 2, "minecraft:oak_sign");
     yield;
-    const doorX = x0 + 3;
-    fillBox(dim, { x: doorX, y: y0 + 1, z: z0 + 2 }, { x: doorX, y: y0 + 2, z: z0 + 2 }, "minecraft:air");
-    try {
-      dim.setBlockType({ x: x0 + 3, y: y0 + 2, z: z0 + 3 }, "minecraft:shroomlight");
-    } catch {
+  }
+});
+registerBuilding({
+  id: "herdeiro_mercado",
+  w: 5,
+  d: 3,
+  h: 3,
+  build: function* (dim, origin, facing) {
+    const w = 5, d = 3;
+    const y0 = origin.y;
+    for (const [lx, lz] of [
+      [0, 0],
+      [w - 1, 0],
+      [0, d - 1],
+      [w - 1, d - 1]
+    ])
+      fillLocal(dim, origin, w, d, facing, lx, lz, lx, lz, y0 + 1, y0 + 3, "minecraft:oak_fence");
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 4, y0 + 4, "minecraft:spruce_stairs");
+    setLocal(dim, origin, w, d, facing, 1, 1, y0 + 1, "minecraft:barrel");
+    setLocal(dim, origin, w, d, facing, 3, 1, y0 + 1, "minecraft:barrel");
+    setLocal(dim, origin, w, d, facing, 2, 1, y0 + 1, "minecraft:crafting_table");
+    setLocal(dim, origin, w, d, facing, 2, 1, y0 + 3, "minecraft:lantern");
+    yield;
+  }
+});
+function* feericoCogumeloShell(dim, origin, w, d, facing, capH, r) {
+  const y0 = origin.y;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, "minecraft:mycelium");
+  yield;
+  const cap = r.chance(0.5) ? "minecraft:red_mushroom_block" : "minecraft:brown_mushroom_block";
+  fillLocal(dim, origin, w, d, facing, 2, 2, w - 3, d - 3, y0 + 1, y0 + capH - 2, "minecraft:mushroom_stem");
+  fillLocal(dim, origin, w, d, facing, 3, 3, w - 4, d - 4, y0 + 1, y0 + capH - 2, "minecraft:air");
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + capH - 1, y0 + capH + 1, cap);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + capH - 1, y0 + capH, "minecraft:air");
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, y0 + 2, "minecraft:shroomlight");
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0, y0, "minecraft:moss_carpet");
+  yield;
+}
+function registerFeericoCabana(id, role) {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 6,
+    build: function* (dim, origin, facing) {
+      const w = 7, d = 7;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* feericoCogumeloShell(dim, origin, w, d, facing, 5, r);
+      setLocal(dim, origin, w, d, facing, 2, 4, origin.y + 1, "minecraft:shroomlight");
+      if (role === "mestre") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:lectern");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:bookshelf");
+        setLocal(dim, origin, w, d, facing, 2, 5, origin.y + 1, "minecraft:white_bed");
+        setLocal(dim, origin, w, d, facing, 2, 4, origin.y + 1, "minecraft:white_bed");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:glow_berries", 6],
+          ["fendas:pergaminho", 1]
+        ], r);
+      } else if (role === "missoes") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:loom");
+        setLocal(dim, origin, w, d, facing, 2, 5, origin.y + 1, "minecraft:pink_bed");
+        setLocal(dim, origin, w, d, facing, 2, 4, origin.y + 1, "minecraft:pink_bed");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:string", 6],
+          ["fendas:pena_celeste", 3]
+        ], r);
+      } else if (role === "guarda") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:lime_bed");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:arrow", 8],
+          ["minecraft:sweet_berries", 4]
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:green_bed");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:green_bed");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:glow_berries", 4],
+          ["minecraft:moss_block", 4]
+        ], r);
+      }
+      yield;
+    }
+  });
+}
+registerFeericoCabana("feerico_cabana_mestre", "mestre");
+registerFeericoCabana("feerico_cabana_missoes", "missoes");
+registerFeericoCabana("feerico_cabana_morador", "morador");
+registerFeericoCabana("feerico_cabana_guarda", "guarda");
+registerBuilding({
+  id: "feerico_trono",
+  w: 11,
+  d: 11,
+  h: 8,
+  build: function* (dim, origin, facing) {
+    const w = 11, d = 11;
+    const r = rng(hashStr(`${origin.x},${origin.z}:trono`));
+    yield* feericoCogumeloShell(dim, origin, w, d, facing, 7, r);
+    const cx = Math.floor(w / 2), cz = Math.floor(d / 2);
+    setLocal(dim, origin, w, d, facing, cx, cz, origin.y + 1, "minecraft:barrel");
+    setLocal(dim, origin, w, d, facing, cx - 1, cz, origin.y + 1, "minecraft:moss_carpet");
+    setLocal(dim, origin, w, d, facing, cx + 1, cz, origin.y + 1, "minecraft:moss_carpet");
+    setLocal(dim, origin, w, d, facing, cx, cz, origin.y + 2, "minecraft:lectern");
+    setLocal(dim, origin, w, d, facing, cx + 2, cz, origin.y + 1, "minecraft:chest");
+    placeChest3(dim, { x: origin.x + rotXZ(cx + 2, cz, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(cx + 2, cz, w, d, facing).z }, [
+      ["fendas:pena_celeste", 6],
+      ["minecraft:glow_berries", 8],
+      ["minecraft:emerald", 2]
+    ], r);
+    yield;
+    const topY = origin.y + 8;
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2;
+      const lx = Math.round(cx + Math.cos(a) * (w / 2 - 1));
+      const lz = Math.round(cz + Math.sin(a) * (d / 2 - 1));
+      setLocal(dim, origin, w, d, facing, lx, lz, topY, i % 2 === 0 ? "minecraft:shroomlight" : "minecraft:sea_pickle");
+      if (i % 6 === 0) yield;
     }
     yield;
   }
 });
 registerBuilding({
-  id: "feerico_clareira",
+  id: "feerico_jardim",
   w: 7,
   d: 7,
   h: 1,
-  build: function* (dim, origin) {
-    const { x: x0, y: y0, z: z0 } = origin;
-    fillBox(dim, { x: x0, y: y0, z: z0 }, { x: x0 + 6, y: y0, z: z0 + 6 }, "minecraft:grass_block");
+  build: function* (dim, origin, facing) {
+    const w = 7, d = 7;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, "minecraft:moss_block");
     yield;
-    const flowers = ["minecraft:allium", "minecraft:azure_bluet", "minecraft:pink_tulip"];
-    const r = rng(hashStr(`${x0},${z0}:clareira`));
+    fillLocal(dim, origin, w, d, facing, 2, 2, w - 3, d - 3, y0, y0, "minecraft:water");
+    setLocal(dim, origin, w, d, facing, 3, 3, y0 + 1, "minecraft:lily_pad");
+    setLocal(dim, origin, w, d, facing, 2, 3, y0 + 1, "minecraft:pointed_dripstone");
+    setLocal(dim, origin, w, d, facing, 4, 2, y0 + 1, "minecraft:pointed_dripstone");
+    const r = rng(hashStr(`${origin.x},${origin.z}:jardim`));
+    const flowers = ["minecraft:allium", "minecraft:cornflower", "minecraft:pink_petals", "minecraft:azure_bluet"];
     for (let i = 0; i < 10; i++) {
-      try {
-        dim.setBlockType({ x: x0 + r.int(0, 6), y: y0 + 1, z: z0 + r.int(0, 6) }, r.pick(flowers));
-      } catch {
-      }
+      setLocal(dim, origin, w, d, facing, r.int(0, w - 1), r.int(0, d - 1), y0 + 1, r.pick(flowers));
       if (i % 4 === 0) yield;
     }
-    for (const [dx, dz] of [[0, 0], [6, 0], [0, 6], [6, 6], [3, 3]]) {
-      try {
-        dim.setBlockType({ x: x0 + dx, y: y0 + 1, z: z0 + dz }, "minecraft:shroomlight");
-      } catch {
-      }
-    }
+    setLocal(dim, origin, w, d, facing, 0, 0, y0 + 1, "minecraft:flowering_azalea_leaves");
+    setLocal(dim, origin, w, d, facing, w - 1, d - 1, y0 + 1, "minecraft:flowering_azalea_leaves");
     yield;
   }
 });
-function* path(dim, a, b, y) {
-  const steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z)));
-  for (let i = 0; i <= steps; i++) {
-    const x = Math.round(a.x + (b.x - a.x) * i / steps);
-    const z = Math.round(a.z + (b.z - a.z) * i / steps);
-    try {
-      dim.setBlockType({ x, y, z }, "minecraft:dirt_path");
-    } catch {
-    }
-    if (i % 6 === 0) yield;
+registerBuilding({
+  id: "feerico_guardposto",
+  w: 5,
+  d: 5,
+  h: 4,
+  build: function* (dim, origin, facing) {
+    const w = 5, d = 5;
+    const r = rng(hashStr(`${origin.x},${origin.z}:guardposto`));
+    yield* feericoCogumeloShell(dim, origin, w, d, facing, 4, r);
+    setLocal(dim, origin, w, d, facing, 2, 3, origin.y + 1, "minecraft:shroomlight");
+    yield;
   }
-}
+});
 var RACE_SCHOOL = {
   herdeiro: "tecnica",
   shadar: "encantamento",
@@ -9544,27 +9865,114 @@ function registerVillage(plan) {
     id: "vila_" + plan.raceId,
     footprint: plan.footprint ?? 28,
     biomePrefer: plan.biomePrefer,
-    build: function* (dim, center) {
+    build: function* (dim, center, siteId) {
       const groundY = Math.round(center.y) - 1;
       const cx = Math.round(center.x);
       const cz = Math.round(center.z);
+      const rPick = rng(hashStr(siteId + ":layout"));
       const lm = BUILDINGS.get(plan.landmarkBuilding);
       if (lm) {
-        const origin = { x: cx - Math.floor(lm.w / 2), y: groundY, z: cz - Math.floor(lm.d / 2) };
+        const { w: lw, d: ld } = rotDims(lm.w, lm.d, 0);
+        const origin = { x: cx - Math.floor(lw / 2), y: groundY, z: cz - Math.floor(ld / 2) };
         yield* lm.build(dim, origin, 0);
       }
       for (const bp of plan.buildings) {
-        const b = BUILDINGS.get(bp.buildingId);
+        const bid = Array.isArray(bp.buildingId) ? rPick.pick(bp.buildingId) : bp.buildingId;
+        const b = BUILDINGS.get(bid);
         if (!b) continue;
-        const origin = { x: Math.round(cx + bp.dx - b.w / 2), y: groundY, z: Math.round(cz + bp.dz - b.d / 2) };
-        yield* b.build(dim, origin, 0);
-        const door = { x: origin.x + Math.floor(b.w / 2), y: groundY, z: origin.z - 2 };
+        const facing = bp.facing === "random" ? rPick.int(0, 3) : bp.facing !== void 0 ? bp.facing : facingTowardCenter(bp.dx, bp.dz);
+        const { w: bw, d: bd } = rotDims(b.w, b.d, facing);
+        const origin = { x: Math.round(cx + bp.dx - bw / 2), y: groundY, z: Math.round(cz + bp.dz - bd / 2) };
+        yield* b.build(dim, origin, facing);
+        const doorLocal = rotXZ(Math.floor(b.w / 2), -1, b.w, b.d, facing);
+        const door = { x: origin.x + doorLocal.x, y: groundY, z: origin.z + doorLocal.z };
         yield* path(dim, { x: cx, y: groundY, z: cz }, door, groundY);
       }
+      if (plan.decorate) yield* plan.decorate(dim, center, siteId);
     },
     onDone: (center, siteId) => registerVillageRecord(plan, center, siteId)
   };
   registerStructureType(def2);
+}
+function* ring2(dim, center, y, radius, step, id, gapCenterDeg, gapWidthDeg) {
+  const n = Math.max(8, Math.round(2 * Math.PI * radius / step));
+  let i = 0;
+  for (let k = 0; k < n; k++) {
+    const a = k / n * 360;
+    let diff = Math.abs((a - gapCenterDeg + 540) % 360 - 180);
+    if (diff < gapWidthDeg / 2) continue;
+    const rad = a * Math.PI / 180;
+    const x = Math.round(center.x + Math.cos(rad) * radius);
+    const z = Math.round(center.z + Math.sin(rad) * radius);
+    trySet(dim, { x, y, z }, id);
+    if (++i % 10 === 0) yield;
+  }
+}
+function* herdeiroDecorate(dim, center, siteId) {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  yield* ring2(dim, center, groundY + 1, 36, 2, "minecraft:oak_fence", 90, 40);
+  for (let a = 0; a < 360; a += 45) {
+    const rad = a * Math.PI / 180;
+    const x = Math.round(center.x + Math.cos(rad) * 36);
+    const z = Math.round(center.z + Math.sin(rad) * 36);
+    trySet(dim, { x, y: groundY + 2, z }, "minecraft:lantern");
+  }
+  yield;
+  const fx0 = Math.round(center.x) - 28;
+  const fz0 = Math.round(center.z) + 10;
+  fillBox(dim, { x: fx0, y: groundY, z: fz0 }, { x: fx0 + 6, y: groundY, z: fz0 + 4 }, "minecraft:farmland");
+  yield;
+  for (let x = fx0; x <= fx0 + 6; x++)
+    for (let z = fz0; z <= fz0 + 4; z++) trySet(dim, { x, y: groundY + 1, z }, "minecraft:wheat");
+  yield;
+  fillBox(dim, { x: fx0 - 1, y: groundY - 1, z: fz0 - 1 }, { x: fx0 - 1, y: groundY, z: fz0 + 5 }, "minecraft:water");
+  yield;
+  trySet(dim, { x: Math.round(center.x) + 3, y: groundY + 1, z: Math.round(center.z) + 3 }, "minecraft:campfire");
+  for (let i = 0; i < 4; i++) {
+    const a = r.next() * Math.PI * 2;
+    const rad2 = 10 + r.next() * 4;
+    const x = Math.round(center.x + Math.cos(a) * rad2);
+    const z = Math.round(center.z + 14 + Math.sin(a) * rad2);
+    trySet(dim, { x, y: groundY + 1, z }, r.chance(0.5) ? "minecraft:barrel" : "minecraft:hay_block");
+  }
+  yield;
+}
+function* feericoDecorate(dim, center, siteId) {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  yield* ring2(dim, center, groundY + 1, 15, 2, "minecraft:mossy_cobblestone", 0, 0);
+  yield;
+  const tx = Math.round(center.x) + 22;
+  const tz = Math.round(center.z) - 6;
+  fillBox(dim, { x: tx, y: groundY + 1, z: tz }, { x: tx, y: groundY + 10, z: tz }, "minecraft:dark_oak_log");
+  fillBox(dim, { x: tx - 3, y: groundY + 8, z: tz - 3 }, { x: tx + 3, y: groundY + 11, z: tz + 3 }, "minecraft:azalea_leaves");
+  yield;
+  for (const [dx, dz] of [
+    [-2, 0],
+    [2, 0],
+    [0, -2],
+    [0, 2]
+  ]) {
+    trySet(dim, { x: tx + dx, y: groundY + 7, z: tz + dz }, "minecraft:pale_hanging_moss");
+    trySet(dim, { x: tx + dx, y: groundY + 7, z: tz + dz }, "minecraft:chain");
+    trySet(dim, { x: tx + dx, y: groundY + 6, z: tz + dz }, "minecraft:lantern");
+  }
+  yield;
+  for (let i = 0; i < 10; i++) {
+    const x = Math.round(center.x) + r.int(-2, 2);
+    const z = Math.round(center.z) + 18 + i * 2;
+    trySet(dim, { x, y: groundY, z }, r.chance(0.5) ? "minecraft:red_mushroom" : "minecraft:brown_mushroom");
+    if (i % 3 === 0) trySet(dim, { x: x + 2, y: groundY + 1, z }, "minecraft:shroomlight");
+    if (i % 4 === 0) yield;
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = r.next() * Math.PI * 2;
+    const x = Math.round(center.x + Math.cos(a) * 20);
+    const z = Math.round(center.z + Math.sin(a) * 20);
+    trySet(dim, { x, y: groundY + 2, z }, "minecraft:glow_lichen");
+  }
+  yield;
 }
 var ROLE_LABEL = {
   mercador: "Mercador",
@@ -9784,43 +10192,56 @@ function registerChain_feerico() {
 }
 registerVillage({
   raceId: "herdeiro",
-  landmarkBuilding: "herdeiro_poco",
+  landmarkBuilding: "herdeiro_forja_moinho",
+  footprint: 42,
   biomePrefer: ["plains", "meadow", "savanna"],
   buildings: [
-    { buildingId: "herdeiro_casa", dx: 14, dz: 0 },
-    { buildingId: "herdeiro_casa", dx: -14, dz: 0 },
-    { buildingId: "herdeiro_forja", dx: 0, dz: 14 },
-    { buildingId: "herdeiro_moinho", dx: 0, dz: -14 }
+    { buildingId: "herdeiro_casa_mestre", dx: 16, dz: 0 },
+    { buildingId: "herdeiro_casa_guarda", dx: -16, dz: 0 },
+    { buildingId: "herdeiro_casa_morador", dx: 0, dz: 16 },
+    { buildingId: "herdeiro_celeiro", dx: -22, dz: 14 },
+    { buildingId: "herdeiro_estabulo", dx: -22, dz: 20, facing: "random" },
+    { buildingId: "herdeiro_poco", dx: 5, dz: 5, facing: 0 },
+    { buildingId: "herdeiro_mercado", dx: -6, dz: -8 },
+    { buildingId: "herdeiro_portao", dx: 0, dz: -30 }
   ],
   posts: [
-    { role: "morador", dx: 16, dz: -3 },
+    { role: "mercador", dx: -6, dz: -11 },
+    // barraca de mercado junto à praça
+    { role: "mestre", dx: 16, dz: -3 },
+    // porta da casa-mestre (mapas à mostra)
+    { role: "missoes", dx: 0, dz: -27, chainId: "vila_herdeiro:chain" },
+    // portão norte, quadro ao lado
+    { role: "morador", dx: 0, dz: 13 },
     { role: "morador", dx: -16, dz: -3 },
-    { role: "mestre", dx: 2, dz: 16 },
-    // forja = mestre de técnicas
-    { role: "mercador", dx: 2, dz: -16 },
-    // moinho = mercador
-    { role: "missoes", dx: 4, dz: 4, chainId: "vila_herdeiro:chain" },
-    { role: "guarda", dx: -4, dz: 4 }
-  ]
+    { role: "guarda", dx: 0, dz: -4 }
+    // patrulha entre portão e praça
+  ],
+  decorate: herdeiroDecorate
 });
 registerVillage({
   raceId: "feerico",
-  landmarkBuilding: "feerico_clareira",
+  landmarkBuilding: "feerico_trono",
+  footprint: 33,
   biomePrefer: ["forest", "flower", "dark_forest", "cherry"],
   buildings: [
-    { buildingId: "feerico_cogumelo", dx: 14, dz: 0 },
-    { buildingId: "feerico_cogumelo", dx: -14, dz: 0 },
-    { buildingId: "feerico_cogumelo", dx: 0, dz: 14 },
-    { buildingId: "feerico_cogumelo", dx: 0, dz: -14 }
+    { buildingId: "feerico_cabana_mestre", dx: 14, dz: -8 },
+    { buildingId: "feerico_cabana_missoes", dx: -14, dz: -8 },
+    { buildingId: "feerico_jardim", dx: 14, dz: 8 },
+    { buildingId: "feerico_guardposto", dx: 0, dz: 18 },
+    { buildingId: "feerico_cabana_morador", dx: -14, dz: 8 }
   ],
   posts: [
-    { role: "morador", dx: 16, dz: -3 },
-    { role: "morador", dx: -16, dz: -3 },
-    { role: "mestre", dx: 3, dz: 16 },
-    { role: "mercador", dx: 3, dz: -16 },
-    { role: "missoes", dx: 4, dz: 4, chainId: "vila_feerico:chain" },
-    { role: "guarda", dx: -4, dz: 4 }
-  ]
+    { role: "mercador", dx: 0, dz: 7 },
+    // porta do Cogumelo-Trono
+    { role: "mestre", dx: 14, dz: -11 },
+    { role: "missoes", dx: -14, dz: -11 },
+    // registra os favores perto do Trono
+    { role: "morador", dx: -14, dz: 5 },
+    { role: "guarda", dx: 0, dz: 15 }
+    // entrada da trilha
+  ],
+  decorate: feericoDecorate
 });
 
 // src/test/selftest.ts

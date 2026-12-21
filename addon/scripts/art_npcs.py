@@ -537,91 +537,196 @@ def humanoid_core(tex, hd, bd, ad, ld, paints, gap=0.0):
 # raca 0: Herdeiros do Chao
 # ----------------------------------------------------------------------------
 
-def build_herdeiro():
-    name = "herdeiro"
-    tex = Tex(f"npc_{name}")
-    skin = (215, 170, 130)
-    cloth = (110, 95, 68)
-    leather = (96, 68, 46)
-    metal = (140, 140, 148)
-    hat_c = (82, 60, 38)
 
+# ----------------------------------------------------------------------------
+# raca 0: Herdeiros do Chao -- 6 papeis (mark_variant 0..5)
+# ----------------------------------------------------------------------------
+
+def _herdeiro_core(name, hd=(8, 8, 8), bd=(8, 12, 4), ad=(4, 12, 4), ld=(4, 12, 4),
+                    skin=(215, 170, 130), hair_c=(120, 86, 52), face=None, cloth=(110, 95, 68),
+                    leg_c=(70, 60, 45), old=False, wrinkle=False):
+    tex = Tex(f"npc_{name}")
+    face = face or dict(iris=(92, 62, 40), pupil=(32, 22, 16), brow=(90, 65, 45),
+                         sclera=(250, 245, 235), mouth=(150, 78, 65))
+    if old:
+        face = dict(face); face["brow"] = (235, 232, 225)
+    def _noop(arr, x, y, w, h, rng):
+        return None
     head_paints = {
-        "north": combine(noisy(skin, var=10), face_full(skin, iris=(92, 62, 40), pupil=(32, 22, 16),
-                 brow=(90, 65, 45), sclera=(250, 245, 235), mouth=(150, 78, 65)), freckles()),
+        "north": combine(noisy(skin, var=10), face_full(skin, **face),
+                          freckles() if not old else _noop),
         "*": noisy(skin, var=10),
     }
     body_paints = {"*": combine(noisy(cloth, var=10), stitches())}
     arm_paints = {"*": noisy(cloth, var=10)}
-    leg_paints = {"*": combine(noisy((70, 60, 45), var=10), stitches())}
-    hair_c = (120, 86, 52)
-
+    leg_paints = {"*": combine(noisy(leg_c, var=10), stitches())}
     bones, info = humanoid_core(
-        tex, hd=(8, 8, 8), bd=(8, 12, 4), ad=(4, 12, 4), ld=(4, 12, 4),
+        tex, hd=hd, bd=bd, ad=ad, ld=ld,
         paints={"head": head_paints, "body": body_paints, "arm": arm_paints, "leg": leg_paints},
     )
+    if wrinkle:
+        for b in bones:
+            if b["name"] == "head":
+                b["rotation"] = [-6, 0, 0]
+    hair_back = cube(tex, (-hd[0] * 0.45, info["head_y1"] - 2.2, hd[2] * 0.3), (hd[0] * 0.9, 2.6, hd[2] * 0.2),
+                      {"*": noisy(hair_c, var=10)})
+    bones.append(bone("hair", "head", (0, 0, 0), cubes=[hair_back]))
+    ear_r = cube(tex, (-hd[0] / 2 - 0.6, info["head_y0"] + hd[1] * 0.42, -0.8), (0.6, 1.6, 1.6), {"*": noisy(skin, var=8)})
+    ear_l = cube(tex, (hd[0] / 2, info["head_y0"] + hd[1] * 0.42, -0.8), (0.6, 1.6, 1.6), {"*": noisy(skin, var=8)})
+    bones.append(bone("ears", "head", (0, 0, 0), cubes=[ear_r, ear_l]))
+    collar = cube(tex, (-hd[0] * 0.28, info["body_y1"] - 0.6, -hd[2] * 0.28), (hd[0] * 0.56, 1.2, hd[2] * 0.56),
+                  {"*": noisy((150, 130, 95), var=8)})
+    bones.append(bone("collar", "body", (0, 0, 0), cubes=[collar]))
+    boot_r = cube(tex, (-ld[0] - info["gap"] / 2, 0, -ld[2] / 2 - 0.2), (ld[0], 3, ld[2] + 0.4), {"*": noisy((55, 38, 26), var=8)})
+    boot_l = cube(tex, (info["gap"] / 2, 0, -ld[2] / 2 - 0.2), (ld[0], 3, ld[2] + 0.4), {"*": noisy((55, 38, 26), var=8)})
+    bones.append(bone("boots", "rightLeg", (0, 0, 0), cubes=[boot_r]))
+    bones.append(bone("bootsL", "leftLeg", (0, 0, 0), cubes=[boot_l]))
+    return tex, bones, info
 
-    # cabelo curto aparecendo sob a aba do chapeu
-    hair_back = cube(tex, (-3.6, info["head_y1"] - 2.2, 2.6), (7.2, 2.6, 1.6), {"*": noisy(hair_c, var=10)})
-    hair_sides_r = cube(tex, (-4.4, info["head_y1"] - 3, -2), (0.8, 3, 4), {"*": noisy(hair_c, var=10)})
-    hair_sides_l = cube(tex, (3.6, info["head_y1"] - 3, -2), (0.8, 3, 4), {"*": noisy(hair_c, var=10)})
-    bones.append(bone("hair", "head", (0, 0, 0), cubes=[hair_back, hair_sides_r, hair_sides_l]))
 
-    # avental de couro na frente (identidade de mercador)
-    apron_c = (118, 86, 54)
-    apron = cube(tex, (-3.2, info["body_y0"] + 0.5, -2.3), (6.4, 8, 0.4), {"*": combine(noisy(apron_c, var=10), stitches(rows=2))})
+def build_herdeiro_r0():
+    """Mercador -- Brom, o Forneiro: chapeu de aba larga, mochila+panela, avental, capa curta, lanterna."""
+    name = "herdeiro_r0"
+    skin = (215, 170, 130)
+    tex, bones, info = _herdeiro_core(name, skin=skin, cloth=(120, 105, 75))
+    leather = (118, 86, 54)
+    hat_c = (82, 60, 38)
+    metal = (200, 154, 60)
+    apron = cube(tex, (-3.2, info["body_y0"] + 0.5, -2.3), (6.4, 8, 0.4), {"*": combine(noisy(leather, var=10), stitches(rows=2))})
     apron_pocket = cube(tex, (-2, info["body_y0"] + 1, -2.6), (4, 2.6, 0.3), {"*": noisy((96, 68, 42), var=8)})
     bones.append(bone("apron", "body", (0, 0, 0), cubes=[apron, apron_pocket]))
-
-    # chapeu de aba larga
     hat_brim = cube(tex, (-7, info["head_y1"] - 1, -7), (14, 1, 14), {"*": noisy(hat_c, var=8)})
-    hat_top = cube(tex, (-4.2, info["head_y1"] - 1, -4.2), (8.4, 4, 8.4), {"*": combine(noisy(hat_c, var=8), buckle((60, 45, 28), (120, 95, 60)))}, inflate=0.1)
+    hat_top = cube(tex, (-4.2, info["head_y1"] - 1, -4.2), (8.4, 4, 8.4),
+                   {"*": combine(noisy(hat_c, var=8), buckle((60, 45, 28), metal))}, inflate=0.1)
     bones.append(bone("hat", "head", (0, info["head_y1"], 0), cubes=[hat_brim, hat_top]))
-
-    # mochila com panela pendurada
     backpack = cube(tex, (-3, info["body_y0"] + 2, 1.6), (6, 9, 3), {"*": combine(noisy(leather, var=10), stitches(rows=3))})
     strap_l = cube(tex, (-3.6, info["body_y1"] - 1, -2), (1, 10, 4.2), {"*": noisy(leather, var=10)})
     strap_r = cube(tex, (2.6, info["body_y1"] - 1, -2), (1, 10, 4.2), {"*": noisy(leather, var=10)})
     bones.append(bone("backpack", "body", (0, info["body_y1"], 1.6), cubes=[backpack, strap_l, strap_r]))
-
     pan_base = info["body_y0"] + 2
-    pan = cube(tex, (-2, pan_base - 1, 1.5), (4, 1, 3), {"*": combine(noisy(metal, var=14), buckle((90, 90, 95), (180, 180, 185)))}, rotation=(12, 0, 0))
-    pan_handle = cube(tex, (-0.3, pan_base, 1.5), (0.6, 1.2, 0.6), {"*": noisy((70, 50, 35))})
-    bones.append(bone("pan", "backpack", (0, pan_base, 2.5), cubes=[pan, pan_handle]))
-
-    # lanterna no cinto
+    pan = cube(tex, (-2, pan_base - 1, 1.5), (4, 1, 3), {"*": combine(noisy((160, 90, 55), var=14), buckle((90, 90, 95), (180, 180, 185)))}, rotation=(12, 0, 0))
+    bones.append(bone("pan", "backpack", (0, pan_base, 2.5), cubes=[pan]))
     lant_y = info["body_y0"] + 3
     lantern = cube(tex, (info["bw"] / 2, lant_y, -1), (2, 3, 2), {"*": lantern_glow()})
     bones.append(bone("lantern", "body", (info["bw"] / 2 + 1, lant_y + 1.5, 0), cubes=[lantern]))
-
-    # capa de lona nas costas
-    cloak = cube(tex, (-4.2, info["body_y0"] - 0.5, 2), (8.4, 12.5, 1), {"*": combine(noisy((95, 82, 58), var=12), stitches(rows=4))}, pivot=(0, info["body_y1"], 2), rotation=(8, 0, 0))
+    cloak = cube(tex, (-4.2, info["body_y0"] + 3.5, 2), (8.4, 9, 1), {"*": combine(noisy((95, 82, 58), var=12), stitches(rows=3))},
+                 pivot=(0, info["body_y1"], 2), rotation=(8, 0, 0))
     bones.append(bone("cloak", "body", (0, info["body_y1"], 2), cubes=[cloak]))
-
-    # cinto + bolsa
-    belt = cube(tex, (-4.1, info["body_y0"] + 5.5, -2.1), (8.2, 1.4, 4.2), {"*": combine(noisy((70, 50, 32), var=8), buckle())})
+    belt = cube(tex, (-4.1, info["body_y0"] + 5.5, -2.1), (8.2, 1.4, 4.2), {"*": combine(noisy((70, 50, 32), var=8), buckle(color=(170,130,40), ring=metal))})
     pouch = cube(tex, (-1.5, info["body_y0"] + 1, -3), (3, 2.4, 1.6), {"*": noisy(leather, var=10)})
     bones.append(bone("belt", "body", (0, 0, 0), cubes=[belt, pouch]))
-
-    # botas com cano
-    boot_r = cube(tex, (-4, 0, -2.1), (4, 3, 4.2), {"*": noisy((55, 38, 26), var=8)}, pivot=(-2, info["leg_y1"], 0))
-    boot_l = cube(tex, (0, 0, -2.1), (4, 3, 4.2), {"*": noisy((55, 38, 26), var=8)}, pivot=(2, info["leg_y1"], 0))
-    bones.append(bone("boots", "rightLeg", (0, 0, 0), cubes=[boot_r]))
-    bones.append(bone("bootsL", "leftLeg", (0, 0, 0), cubes=[boot_l]))
-
-    # gola e orelhas (pequeno detalhe)
-    collar = cube(tex, (-2.2, info["body_y1"] - 0.6, -2.2), (4.4, 1.2, 4.4), {"*": noisy((150, 130, 95), var=8)})
-    bones.append(bone("collar", "body", (0, 0, 0), cubes=[collar]))
-    ear_r = cube(tex, (-4.4, info["head_y0"] + 3.5, -0.8), (0.6, 1.6, 1.6), {"*": noisy(skin, var=8)})
-    ear_l = cube(tex, (3.8, info["head_y0"] + 3.5, -0.8), (0.6, 1.6, 1.6), {"*": noisy(skin, var=8)})
-    bones.append(bone("ears", "head", (0, 0, 0), cubes=[ear_r, ear_l]))
-
     return tex, bones, info, name
 
 
-# ----------------------------------------------------------------------------
-# raca 1: Shadar-kai
-# ----------------------------------------------------------------------------
+def build_herdeiro_r1():
+    """Mestre -- Ilda, a Cartografa: cachecol vermelho, colete verde-oliva, tubo de mapas, oculos, rabo-de-cavalo."""
+    name = "herdeiro_r1"
+    skin = (203, 155, 115)
+    face = dict(iris=(88, 60, 42), pupil=(30, 20, 15), brow=(70, 55, 45), sclera=(248, 242, 232), mouth=(140, 72, 62))
+    tex, bones, info = _herdeiro_core(name, hd=(7.5, 7.5, 7.5), bd=(7.5, 11.5, 3.6), ad=(3.6, 11.5, 3.6), ld=(3.8, 12, 3.8),
+                                       skin=skin, hair_c=(70, 48, 30), face=face, cloth=(76, 90, 72), leg_c=(60, 55, 48))
+    tube = (107, 74, 50)
+    scarf = (156, 59, 46)
+    tubebone = cube(tex, (-2.6, info["body_y0"] + 1, 2.2), (2.6, 11, 2.6), {"*": combine(noisy(tube, var=10), stitches(rows=3))}, rotation=(14, 0, 10))
+    bones.append(bone("tube", "body", (0, info["body_y1"] - 1, 2.2), cubes=[tubebone]))
+    scarf1 = cube(tex, (-3, info["body_y1"] - 2, -2.1), (6, 3, 4.2), {"*": combine(noisy(scarf, var=10), stripes((110,30,25), period=4))})
+    scarf2 = cube(tex, (-2.6, info["body_y1"] - 4.5, 1.6), (5.2, 4, 1.2), {"*": combine(noisy(scarf, var=10), stripes((110,30,25), period=4))}, rotation=(10, 0, 0))
+    bones.append(bone("scarfA", "body", (0, info["body_y1"] - 2, 0), cubes=[scarf1]))
+    bones.append(bone("scarfB", "scarfA", (0, info["body_y1"] - 4.5, 1.6), cubes=[scarf2]))
+    glasses = cube(tex, (-2.6, info["head_y0"] + info["hh"] * 0.58, -info["hz"]/2 - 0.3), (5.2, 1.4, 0.3), {"*": noisy((190, 160, 70), var=6, ao=False)})
+    bones.append(bone("glasses", "head", (0, 0, 0), cubes=[glasses]))
+    pony = cube(tex, (-1, info["head_y0"] + 2, 3.2), (2, 5, 2), {"*": combine(noisy((70,48,30), var=10), stripes((70,48,30), period=2))})
+    bones.append(bone("ponytail", "head", (0, 0, 0), cubes=[pony]))
+    return tex, bones, info, name
+
+
+def build_herdeiro_r2():
+    """Doador de missoes -- Joaquim, o Postigo: cajado alto com lanterna, capuz solto, prancheta, rugas, cabelo branco."""
+    name = "herdeiro_r2"
+    skin = (199, 155, 120)
+    face = dict(iris=(80, 70, 60), pupil=(30, 25, 20), brow=(235, 232, 225), sclera=(240, 235, 225), mouth=(150, 90, 80))
+    tex, bones, info = _herdeiro_core(name, hd=(7.5, 7.5, 7.5), bd=(7, 11.5, 3.8), ad=(3.4, 11.5, 3.4), ld=(3.8, 12.5, 3.8),
+                                       skin=skin, hair_c=(225, 225, 220), face=face, cloth=(91, 82, 68), leg_c=(60, 52, 42), old=True, wrinkle=True)
+    staff = (90, 65, 42)
+    staff_bone = cube(tex, (-1, 0, -1), (2, 34, 2), {"*": combine(noisy(staff, var=10), stripes(staff, period=5))}, pivot=(info["bw"]/2 + 2, 0, 0))
+    lant = cube(tex, (-1.5, 32, -1.5), (3, 4, 3), {"*": lantern_glow(glow_alpha=190)})
+    bones.append(bone("staff", "rightArm", (info["bw"]/2 + 2, info["arm_y0"] + 2, 0), cubes=[staff_bone, lant]))
+    hood = cube(tex, (-5, info["body_y1"] - 3, 2), (10, 7, 3.4), {"*": noisy((70,64,54), var=10)}, pivot=(0, info["body_y1"], 2), rotation=(14,0,0))
+    bones.append(bone("cloak", "body", (0, info["body_y1"], 2), cubes=[hood]))
+    board = cube(tex, (-info["bw"]/2 - 1.2, info["body_y0"] + 4, -1), (1, 5, 3.5), {"*": noisy((150,120,80), var=10)})
+    bones.append(bone("board", "body", (0, 0, 0), cubes=[board]))
+    belt = cube(tex, (-info["bw"]/2 - 0.1, info["body_y0"] + 5.2, -info["bz"]/2 - 0.1), (info["bw"]+0.2, 1.3, info["bz"]+0.2), {"*": noisy((48, 40, 30), var=8)})
+    bones.append(bone("belt", "body", (0, 0, 0), cubes=[belt]))
+    hairtop = cube(tex, (-info["hw"]*0.45, info["head_y1"] - 0.3, -info["hz"]*0.45), (info["hw"]*0.9, 1.6, info["hz"]*0.9), {"*": noisy((230,230,225), var=10)})
+    bones.append(bone("hairtop", "head", (0,0,0), cubes=[hairtop]))
+    return tex, bones, info, name
+
+
+def build_herdeiro_r3():
+    """Moradora A -- Rosa, a Padeira: avental branco-farinha, lenco vermelho, farinha no rosto."""
+    name = "herdeiro_r3"
+    skin = (215, 170, 130)
+    face = dict(iris=(92, 62, 40), pupil=(32, 22, 16), brow=(90, 65, 45), sclera=(250, 245, 235), mouth=(170, 90, 95))
+    tex, bones, info = _herdeiro_core(name, skin=skin, hair_c=(90, 60, 38), face=face, cloth=(138, 111, 78), leg_c=(120, 95, 65))
+    flour = (232, 224, 208)
+    apron = cube(tex, (-3.2, info["body_y0"] + 0.5, -2.3), (6.4, 10, 0.4), {"*": combine(noisy(flour, var=10), stitches(rows=2))})
+    bones.append(bone("apron", "body", (0, 0, 0), cubes=[apron]))
+    kerchief = cube(tex, (-4.1, info["head_y1"] - 0.5, -4.1), (8.2, 2, 8.2), {"*": noisy((178, 58, 58), var=10)}, inflate=0.08)
+    bones.append(bone("kerchief", "head", (0, 0, 0), cubes=[kerchief]))
+    flour_mark = cube(tex, (-info["aw"] - 0.1, info["arm_y0"], -info["az"]/2 - 0.05), (info["aw"]+0.2, 2, info["az"]+0.1), {"*": combine(noisy(flour, var=10, ao=False))})
+    bones.append(bone("flourSleeve", "rightArm", (0, 0, 0), cubes=[flour_mark]))
+    return tex, bones, info, name
+
+
+def build_herdeiro_r4():
+    """Morador B -- Bento, o Aprendiz: corpo menor, camisa fuliginosa, luva assimetrica, oculos na testa, martelo."""
+    name = "herdeiro_r4"
+    skin = (205, 160, 120)
+    face = dict(iris=(80, 55, 35), pupil=(28, 18, 12), brow=(70, 50, 35), sclera=(245, 240, 230), mouth=(140, 72, 62))
+    sc = 0.9
+    tex, bones, info = _herdeiro_core(name, hd=(7.2, 7.2, 7.2), bd=(7.2*sc, 10.8*sc, 3.6*sc), ad=(3.6*sc, 10.8*sc, 3.6*sc), ld=(3.6, 11, 3.6),
+                                       skin=skin, hair_c=(55, 42, 30), face=face, cloth=(70, 68, 62), leg_c=(60, 55, 48))
+    glove = (90, 62, 40)
+    glove_c = cube(tex, (-info["aw"] - 0.1, info["arm_y0"], -info["az"]/2 - 0.05), (info["aw"]+0.2, 3, info["az"]+0.1), {"*": noisy(glove, var=10)})
+    bones.append(bone("glove", "rightArm", (0, 0, 0), cubes=[glove_c]))
+    goggles = cube(tex, (-2.6, info["head_y1"] - 1.6, -info["hz"]/2 - 0.2), (5.2, 1.6, 0.3), {"*": noisy((150, 150, 110), var=8, ao=False)})
+    bones.append(bone("goggles", "head", (0, 0, 0), cubes=[goggles]))
+    hammer_h = cube(tex, (-0.5, info["body_y0"] + 1, -info["bz"]/2 - 1.3), (1, 3, 1), {"*": noisy((90,70,50))})
+    hammer_head = cube(tex, (-1.2, info["body_y0"] + 3.6, -info["bz"]/2 - 1.6), (2.4, 1.2, 1.6), {"*": noisy((110,110,115))})
+    bones.append(bone("hammer", "body", (0, 0, 0), cubes=[hammer_h, hammer_head]))
+    return tex, bones, info, name
+
+
+def build_herdeiro_r5():
+    """Guarda -- Capita Aurelio: peitoral de ferro, ombreiras assimetricas, capa so no ombro direito, lanca."""
+    name = "herdeiro_r5"
+    skin = (200, 148, 108)
+    face = dict(iris=(70, 55, 45), pupil=(25, 18, 14), brow=(60, 45, 35), sclera=(240, 235, 225), mouth=(140, 70, 60))
+    tex, bones, info = _herdeiro_core(name, hd=(8, 8, 8), bd=(8.5, 12.5, 4.6), ad=(4, 12.5, 4), ld=(4.2, 13, 4.2),
+                                       skin=skin, hair_c=(45, 35, 28), face=face, cloth=(91, 67, 48), leg_c=(60, 48, 35))
+    iron = (154, 156, 162)
+    chest = cube(tex, (-4, info["body_y0"] + 2, -2.4), (8, 8, 1), {"*": combine(noisy(iron, var=12), plate_seams(iron, cols=2, rows=2))})
+    bones.append(bone("chest", "body", (0, 0, 0), cubes=[chest]))
+    paul_r = cube(tex, (-info["bw"]/2 - 1, info["body_y1"] - 3, -2.5), (1.6, 3, 5), {"*": plate_seams(iron, cols=1, rows=2)})
+    paul_l = cube(tex, (info["bw"]/2 - 0.6, info["body_y1"] - 2.5, -2), (1.2, 2.4, 4), {"*": plate_seams(iron, cols=1, rows=2)})
+    bones.append(bone("paulR", "body", (0, 0, 0), cubes=[paul_r]))
+    bones.append(bone("paulL", "body", (0, 0, 0), cubes=[paul_l]))
+    cape = cube(tex, (-info["bw"]/2 - 1.2, info["body_y0"] + 2, 1.6), (4.4, 10, 1), {"*": combine(noisy((91, 46, 46), var=12), stitches(rows=3))},
+                pivot=(-info["bw"]/2, info["body_y1"], 1.6), rotation=(10, 0, 0))
+    bones.append(bone("cloak", "body", (0, info["body_y1"], 1.6), cubes=[cape]))
+    spear = cube(tex, (-1, 0, -1), (2, 40, 2), {"*": noisy((90, 70, 50), var=10)})
+    spear_tip = cube(tex, (-1.4, 38, -1.4), (2.8, 4, 2.8), {"*": noisy((190, 192, 198), var=10, ao=False)})
+    bones.append(bone("spear", "rightArm", (info["bw"]/2 + 1.6, info["arm_y0"], 0), cubes=[spear, spear_tip]))
+    shield = cube(tex, (-5, info["body_y0"] + 3, 2), (10, 10, 1), {"*": combine(noisy((110, 82, 54), var=12), buckle((154,156,162), (190,192,198)))})
+    bones.append(bone("shield", "body", (0, 0, 0), cubes=[shield]))
+    helm = cube(tex, (-4.4, info["head_y1"] - 1.5, -4.4), (8.8, 2, 8.8), {"*": noisy(iron, var=10, ao=False)})
+    bones.append(bone("helm", "head", (0, 0, 0), cubes=[helm]))
+    return tex, bones, info, name
+
+
+HERDEIRO_BUILDERS = [build_herdeiro_r0, build_herdeiro_r1, build_herdeiro_r2,
+                      build_herdeiro_r3, build_herdeiro_r4, build_herdeiro_r5]
+
 
 def build_shadar():
     name = "shadar"
@@ -760,66 +865,149 @@ def build_mudapele():
 # raca 3: Feericos da Corte do Orvalho (fay, pequeno)
 # ----------------------------------------------------------------------------
 
-def build_feerico():
-    name = "feerico"
-    tex = Tex(f"npc_{name}")
-    skin = (182, 148, 206)
-    leaf = (92, 140, 90)
-    leaf_dark = (55, 95, 55)
-    petal = (235, 170, 200)
-    wing_base = (225, 245, 245)
 
+# ----------------------------------------------------------------------------
+# raca 3: Feericos da Corte do Orvalho -- 6 papeis (mark_variant 0..5)
+# ----------------------------------------------------------------------------
+
+def _feerico_core(name, hd=(6, 6, 6), bd=(5.5, 8, 3), ad=(2.6, 8, 2.6), ld=(2.6, 7, 2.6),
+                   skin=(182, 148, 206), cloth=(92, 140, 90), cloth_dark=(55, 95, 55), face=None,
+                   serious=False):
+    tex = Tex(f"npc_{name}")
+    face = face or dict(iris=(60, 35, 90), pupil=(20, 12, 35), brow=(120, 95, 150),
+                         sclera=(240, 225, 248), mouth=(130, 75, 125))
+    if serious:
+        face = dict(face)
+        face["mouth"] = (90, 70, 95)
     head_paints = {
-        "north": combine(noisy(skin, var=8), face_full(skin, iris=(60, 35, 90), pupil=(20, 12, 35),
-                 brow=(120, 95, 150), sclera=(240, 225, 248), mouth=(130, 75, 125))),
+        "north": combine(noisy(skin, var=8), face_full(skin, **face)),
         "*": noisy(skin, var=8),
     }
-    body_paints = {"*": leaf_pattern(leaf, leaf_dark)}
+    body_paints = {"*": leaf_pattern(cloth, cloth_dark)}
     arm_paints = {"*": noisy(skin, var=8)}
-    leg_paints = {"*": leaf_pattern(leaf_dark, leaf)}
-
+    leg_paints = {"*": leaf_pattern(cloth_dark, cloth)}
     bones, info = humanoid_core(
-        tex, hd=(6, 6, 6), bd=(5.5, 8, 3), ad=(2.6, 8, 2.6), ld=(2.6, 7, 2.6),
+        tex, hd=hd, bd=bd, ad=ad, ld=ld,
         paints={"head": head_paints, "body": body_paints, "arm": arm_paints, "leg": leg_paints},
     )
+    ear_r = cube(tex, (-hd[0] / 2 - 1.1, info["head_y0"] + hd[1] * 0.45, -0.3), (1.1, 1.8, 1.1),
+                 {"*": noisy(skin, var=8)}, pivot=(-hd[0] / 2, info["head_y0"] + hd[1] * 0.45, 0), rotation=(0, 0, -36))
+    ear_l = cube(tex, (hd[0] / 2, info["head_y0"] + hd[1] * 0.45, -0.3), (1.1, 1.8, 1.1),
+                 {"*": noisy(skin, var=8)}, pivot=(hd[0] / 2, info["head_y0"] + hd[1] * 0.45, 0), rotation=(0, 0, 36))
+    bones.append(bone("ears", "head", (0, 0, 0), cubes=[ear_r, ear_l]))
+    return tex, bones, info
 
-    # cabelo de petalas + coroa de cogumelo/orvalho
+
+def _feerico_wings(tex, bones, info, base=(225, 245, 245)):
+    wing_r = cube(tex, (-9, info["body_y1"] - 1, -0.3), (8.5, 0.3, 5), {"*": wing_membrane(base)}, pivot=(-0.5, info["body_y1"] - 1, 0), rotation=(0, 0, 18))
+    wing_l = cube(tex, (0.5, info["body_y1"] - 1, -0.3), (8.5, 0.3, 5), {"*": wing_membrane(base)}, pivot=(0.5, info["body_y1"] - 1, 0), rotation=(0, 0, -18))
+    wing_r2 = cube(tex, (-7, info["body_y1"] - 4, -0.2), (6.5, 0.3, 3.6), {"*": wing_membrane(base)}, pivot=(-0.5, info["body_y1"] - 4, 0), rotation=(0, 0, 28))
+    wing_l2 = cube(tex, (0.5, info["body_y1"] - 4, -0.2), (6.5, 0.3, 3.6), {"*": wing_membrane(base)}, pivot=(0.5, info["body_y1"] - 4, 0), rotation=(0, 0, -28))
+    bones.append(bone("wings", "body", (0, info["body_y1"] - 1, 0), cubes=[wing_r, wing_l, wing_r2, wing_l2]))
+
+
+def build_feerico_r0():
+    """Mercador -- Pervinca, Guardia de Promessas: asas grandes, coroa de cogumelo, vestido em 2 camadas."""
+    name = "feerico_r0"
+    tex, bones, info = _feerico_core(name)
+    _feerico_wings(tex, bones, info)
+    petal = (235, 170, 200)
     hair = cube(tex, (-3.2, info["head_y1"] - 0.5, -3.2), (6.4, 2, 6.4), {"*": petal_hair(petal, (250, 220, 235))}, inflate=0.1)
     crown_stem = cube(tex, (-0.5, info["head_y1"] + 1, 0), (1, 1.4, 1), {"*": noisy((235, 235, 230), var=6)})
     crown_cap = cube(tex, (-1.2, info["head_y1"] + 2.2, -0.3), (2.4, 1.2, 2.4), {"*": combine(noisy((200, 60, 60), var=10), stripes((245, 245, 240), period=1))})
     bones.append(bone("crown", "head", (0, 0, 0), cubes=[hair, crown_stem, crown_cap]))
-
-    # asas de libelula translucidas (grandes, silhueta marcante)
-    wing_r = cube(tex, (-9, info["body_y1"] - 1, -0.3), (8.5, 0.3, 5), {"*": wing_membrane(wing_base)}, pivot=(-0.5, info["body_y1"] - 1, 0), rotation=(0, 0, 18))
-    wing_l = cube(tex, (0.5, info["body_y1"] - 1, -0.3), (8.5, 0.3, 5), {"*": wing_membrane(wing_base)}, pivot=(0.5, info["body_y1"] - 1, 0), rotation=(0, 0, -18))
-    wing_r2 = cube(tex, (-7, info["body_y1"] - 4, -0.2), (6.5, 0.3, 3.6), {"*": wing_membrane(wing_base)}, pivot=(-0.5, info["body_y1"] - 4, 0), rotation=(0, 0, 28))
-    wing_l2 = cube(tex, (0.5, info["body_y1"] - 4, -0.2), (6.5, 0.3, 3.6), {"*": wing_membrane(wing_base)}, pivot=(0.5, info["body_y1"] - 4, 0), rotation=(0, 0, -28))
-    bones.append(bone("wings", "body", (0, info["body_y1"] - 1, 0), cubes=[wing_r, wing_l, wing_r2, wing_l2]))
-
-    # roupa de folha extra (saiote)
-    skirt = cube(tex, (-3.2, info["body_y0"] - 1, -2), (6.4, 2, 4), {"*": leaf_pattern(leaf, leaf_dark)})
-    bones.append(bone("skirt", "body", (0, 0, 0), cubes=[skirt]))
-
-    # pulseiras finas e coleira de folhas
-    wrist_r = cube(tex, (-info["bw"] / 2 - info["aw"] - 0.2, info["arm_y0"] + 1, -info["az"] / 2), (0.4, 1, info["az"]), {"*": noisy(leaf, var=8, ao=False)})
-    wrist_l = cube(tex, (info["bw"] / 2 - 0.2, info["arm_y0"] + 1, -info["az"] / 2), (0.4, 1, info["az"]), {"*": noisy(leaf, var=8, ao=False)})
-    bones.append(bone("wristbands", "body", (0, 0, 0), cubes=[wrist_r, wrist_l]))
-    collar = cube(tex, (-2.1, info["head_y0"] - 1, -2.1), (4.2, 1, 4.2), {"*": leaf_pattern(leaf_dark, leaf)})
-    bones.append(bone("collar", "head", (0, 0, 0), cubes=[collar]))
-
-    # orelhas pontudas de fada
-    ear_r = cube(tex, (-info["hw"] / 2 - 1.1, info["head_y0"] + info["hh"] * 0.45, -0.3), (1.1, 1.8, 1.1),
-                 {"*": noisy(skin, var=8)}, pivot=(-info["hw"] / 2, info["head_y0"] + info["hh"] * 0.45, 0), rotation=(0, 0, -36))
-    ear_l = cube(tex, (info["hw"] / 2, info["head_y0"] + info["hh"] * 0.45, -0.3), (1.1, 1.8, 1.1),
-                 {"*": noisy(skin, var=8)}, pivot=(info["hw"] / 2, info["head_y0"] + info["hh"] * 0.45, 0), rotation=(0, 0, 36))
-    bones.append(bone("ears", "head", (0, 0, 0), cubes=[ear_r, ear_l]))
-
+    skirt = cube(tex, (-3.2, info["body_y0"] - 1, -2), (6.4, 2, 4), {"*": leaf_pattern((92,140,90), (55,95,55))})
+    skirt2 = cube(tex, (-3.6, info["body_y0"] - 2, -2.3), (7.2, 1.6, 4.6), {"*": petal_hair(petal, (250,220,235))})
+    bones.append(bone("skirt", "body", (0, 0, 0), cubes=[skirt, skirt2]))
+    pouch = cube(tex, (-info["bw"]/2 - 0.3, info["body_y0"] + 1, -1), (1.2, 1.6, 2), {"*": noisy((110,90,60), var=10)})
+    bones.append(bone("pouch", "body", (0, 0, 0), cubes=[pouch]))
     return tex, bones, info, name
 
 
-# ----------------------------------------------------------------------------
-# raca 4: Ventanos
-# ----------------------------------------------------------------------------
+def build_feerico_r1():
+    """Mestre -- Salvia-que-Ri: chapeu-cogumelo conico alto, manto de teia translucido, cajado com gota de orvalho."""
+    name = "feerico_r1"
+    face = dict(iris=(55, 30, 85), pupil=(18, 10, 32), brow=(110, 85, 140), sclera=(238, 222, 246), mouth=(150, 85, 140))
+    tex, bones, info = _feerico_core(name, hd=(5.6, 5.6, 5.6), bd=(5, 7.5, 3), ad=(2.4, 7.5, 2.4), ld=(2.4, 6.6, 2.4),
+                                      skin=(168, 136, 194), cloth=(74, 112, 80), cloth_dark=(44, 74, 50), face=face)
+    moss = (74, 112, 80)
+    cone1 = cube(tex, (-3, info["head_y1"] - 0.5, -3), (6, 5, 6), {"*": combine(noisy((150,70,70), var=10), stripes((235,230,225), period=2))}, inflate=0.05)
+    cone2 = cube(tex, (-2, info["head_y1"] + 4, -2), (4, 5, 4), {"*": combine(noisy((150,70,70), var=10), stripes((235,230,225), period=2))})
+    bones.append(bone("hat", "head", (0, 0, 0), cubes=[cone1, cone2]))
+    mantle = cube(tex, (-4, info["body_y0"], 1.6), (8, 9, 0.6), {"*": wing_membrane((200, 232, 224), glow_alpha=150)})
+    bones.append(bone("mantle", "body", (0, info["body_y1"], 1.6), cubes=[mantle]))
+    staff = cube(tex, (-1, 0, -1), (2, 16, 2), {"*": noisy(moss, var=12)})
+    drop = cube(tex, (-1.5, 15, -1.5), (3, 3, 3), {"*": crystal_core(glow_color=(140, 224, 240), glow_alpha=190)})
+    bones.append(bone("staff", "rightArm", (info["bw"]/2 + 1.6, info["arm_y0"] + 2, 0), cubes=[staff, drop]))
+    return tex, bones, info, name
+
+
+def build_feerico_r2():
+    """Doadora de missoes -- Fiandeira: fuso gigante nas costas com fios coloridos, vestido rosa."""
+    name = "feerico_r2"
+    face = dict(iris=(55, 35, 70), pupil=(18, 12, 28), brow=(90, 65, 110), sclera=(235, 220, 240), mouth=(95, 60, 70))
+    tex, bones, info = _feerico_core(name, skin=(192, 160, 216), cloth=(216, 140, 176), cloth_dark=(160, 90, 120), face=face, serious=True)
+    spindle = cube(tex, (-1, 0, 1.4), (2, 20, 2), {"*": noisy((150, 110, 70), var=10)})
+    bones.append(bone("spindle", "body", (0, info["body_y1"] - 1, 2.4), cubes=[spindle]))
+    thread_colors = [(200, 60, 60), (60, 140, 200), (230, 200, 60), (90, 200, 120), (170, 90, 200)]
+    threads = []
+    for i, c in enumerate(thread_colors):
+        tx = -2 + i
+        threads.append(cube(tex, (tx, 18, 2), (0.6, 6, 0.6), {"*": noisy(c, var=10, ao=False)}))
+    bones.append(bone("threads", "spindle", (0, info["body_y1"] - 1, 2.4), cubes=threads))
+    apron = cube(tex, (-2.8, info["body_y0"] + 0.5, -2.1), (5.6, 7, 0.4), {"*": combine(noisy((216,216,220), var=10), stripes((180,180,185), period=2))})
+    bones.append(bone("apron", "body", (0, 0, 0), cubes=[apron]))
+    return tex, bones, info, name
+
+
+def build_feerico_r3():
+    """Moradora A -- Cardo, Colhedor de Orvalho: cesto com gotas translucidas, chapeu de folha, pele verde-clara."""
+    name = "feerico_r3"
+    tex, bones, info = _feerico_core(name, skin=(168, 200, 144), cloth=(80, 128, 78), cloth_dark=(50, 84, 50))
+    leaf_hat = cube(tex, (-3.4, info["head_y1"] - 0.3, -3.4), (6.8, 1.6, 6.8), {"*": leaf_pattern((80,128,78),(50,84,50))}, inflate=0.1)
+    bones.append(bone("hat", "head", (0, 0, 0), cubes=[leaf_hat]))
+    basket = cube(tex, (-2.4, info["body_y0"] + 1, 1.8), (4.8, 5, 3), {"*": noisy((120, 95, 60), var=10)})
+    drops = []
+    for dx, dz in [(-1.6, 2.2), (0, 2.6), (1.4, 2.2)]:
+        drops.append(cube(tex, (dx, info["body_y0"]+5, dz), (1, 1, 1), {"*": wing_membrane((168,224,232), glow_alpha=190)}))
+    bones.append(bone("basket", "body", (0, info["body_y1"], 1.8), cubes=[basket] + drops))
+    return tex, bones, info, name
+
+
+def build_feerico_r4():
+    """Morador B -- Musgoso, Jardineiro de Cogumelos: mais largo, musgo crescendo na roupa, regador."""
+    name = "feerico_r4"
+    tex, bones, info = _feerico_core(name, bd=(6.4, 7.6, 3.4), ad=(2.9, 7.6, 2.9), skin=(140, 160, 136), cloth=(96, 118, 86), cloth_dark=(60, 80, 56))
+    moss_r = cube(tex, (-info["bw"]/2 - 0.3, info["body_y1"] - 1.6, -1.8), (1.3, 1.6, 3.6), {"*": noisy((70,110,60), var=14, ao=False)})
+    moss_l = cube(tex, (info["bw"]/2 - 1, info["body_y1"] - 1.6, -1.8), (1.3, 1.6, 3.6), {"*": noisy((70,110,60), var=14, ao=False)})
+    bones.append(bone("mossShoulders", "body", (0, 0, 0), cubes=[moss_r, moss_l]))
+    can_body = cube(tex, (-1.6, info["body_y0"] + 1, -info["bz"]/2 - 2), (3.2, 2.6, 2), {"*": noisy((120, 128, 110), var=10)})
+    can_spout = cube(tex, (1, info["body_y0"] + 2.6, -info["bz"]/2 - 3), (0.6, 0.6, 2), {"*": noisy((120,128,110), var=8, ao=False)})
+    bones.append(bone("wateringCan", "rightArm", (0, 0, 0), cubes=[can_body, can_spout]))
+    return tex, bones, info, name
+
+
+def build_feerico_r5():
+    """Guarda -- Tremoco, Guarda de Espinhos: vara de espinhos com leque no topo, armadura de casca, serio."""
+    name = "feerico_r5"
+    face = dict(iris=(60, 35, 90), pupil=(20, 12, 35), brow=(120, 95, 150), sclera=(240, 225, 248), mouth=(95, 70, 95))
+    tex, bones, info = _feerico_core(name, skin=(156, 132, 184), cloth=(107, 74, 50), cloth_dark=(70, 48, 32), face=face, serious=True)
+    bark = (107, 74, 50)
+    plate = cube(tex, (-2.6, info["body_y0"] + 2, -1.6 - 0.1), (5.2, 6, 1), {"*": combine(noisy(bark, var=12), stripes((70,48,32), period=3))})
+    bones.append(bone("plate", "body", (0, 0, 0), cubes=[plate]))
+    hood = cube(tex, (-3.6, info["head_y1"] - 0.5, -3.6), (7.2, 3.4, 7.2), {"*": noisy(bark, var=10)}, inflate=0.08)
+    bones.append(bone("hood", "head", (0, 0, 0), cubes=[hood]))
+    pole = cube(tex, (-0.8, 0, -0.8), (1.6, 18, 1.6), {"*": noisy((60, 44, 30), var=10)})
+    thorns = []
+    for a in range(-2, 3):
+        thorns.append(cube(tex, (a * 1.4 - 0.4, 17, -0.4), (0.8, 4, 0.8), {"*": noisy((30, 25, 20), var=8, ao=False)}, rotation=(0, 0, a * 10)))
+    bones.append(bone("thornStaff", "rightArm", (info["bw"]/2 + 1.3, info["arm_y0"] + 1, 0), cubes=[pole] + thorns))
+    return tex, bones, info, name
+
+
+FEERICO_BUILDERS = [build_feerico_r0, build_feerico_r1, build_feerico_r2,
+                     build_feerico_r3, build_feerico_r4, build_feerico_r5]
+
 
 def build_ventano():
     name = "ventano"
@@ -880,6 +1068,58 @@ def build_ventano():
 # raca 5: Forjados
 # ----------------------------------------------------------------------------
 
+
+def build_ventano_r1():
+    """Mestre/Oraculo -- Ciro, Piloto de Rajadas: capa curta de penas, oculos ambar, pena unica no cabelo, velas na perna."""
+    name = "ventano_r1"
+    tex = Tex(f"npc_{name}")
+    skin = (190, 140, 95)
+    hair = (72, 46, 30)
+    feather1 = (120, 136, 120)
+    feather2 = (160, 168, 144)
+    amber = (216, 200, 104)
+
+    head_paints = {
+        "north": combine(noisy(skin, var=8), face_full(skin, iris=(80, 52, 32), pupil=(30, 20, 14),
+                 brow=(70, 46, 30), sclera=(248, 238, 220), mouth=(150, 82, 68))),
+        "*": noisy(skin, var=8),
+    }
+    cloth = (74, 120, 136)
+    cloth_d = (48, 88, 104)
+    body_paints = {
+        "north": combine(noisy(cloth, var=10), stripes(cloth_d, period=5, strength=14)),
+        "*": noisy(cloth, var=10),
+    }
+    arm_paints = {"*": noisy(skin, var=8)}
+    leg_paints = {"*": noisy((150, 110, 80), var=10)}
+
+    bones, info = humanoid_core(
+        tex, hd=(7.5, 7.5, 7.5), bd=(7.5, 11, 3.6), ad=(3.6, 11, 3.6), ld=(3.8, 11.5, 3.8),
+        paints={"head": head_paints, "body": body_paints, "arm": arm_paints, "leg": leg_paints},
+    )
+
+    hair_top = cube(tex, (-4, info["head_y1"] - 0.5, -4), (8, 1.5, 8), {"*": noisy(hair, var=8)}, inflate=0.05)
+    feather_pin = cube(tex, (-0.6, info["head_y1"] + 1, -3.4), (1.2, 5, 0.4), {"*": feather_rows(feather1, (180, 160, 110))}, rotation=(-14, 0, 0))
+    bones.append(bone("hairPin", "head", (0, 0, 0), cubes=[hair_top, feather_pin]))
+
+    goggles = cube(tex, (-2.8, info["head_y0"] + info["hh"] * 0.56, -info["hz"]/2 - 0.3), (5.6, 1.4, 0.3), {"*": noisy((190, 150, 70), var=6, ao=False)})
+    lens = cube(tex, (-2.4, info["head_y0"] + info["hh"] * 0.58, -info["hz"]/2 - 0.5), (4.8, 1, 0.2), {"*": noisy(amber, var=4, ao=False)})
+    bones.append(bone("goggles", "head", (0, 0, 0), cubes=[goggles, lens]))
+
+    cape = cube(tex, (-5, info["body_y0"] + 4, 1.8), (10, 7, 0.6), {"*": feather_rows(feather1, feather2)})
+    bones.append(bone("mantle", "body", (0, info["body_y1"], 1.8), cubes=[cape]))
+
+    sail_r = cube(tex, (-4, 3, -1.8), (0.4, 4, 3.4), {"*": noisy((210, 206, 196), var=8, ao=False)})
+    sail_l = cube(tex, (3.6, 3, -1.8), (0.4, 4, 3.4), {"*": noisy((210, 206, 196), var=8, ao=False)})
+    bones.append(bone("sailR", "rightLeg", (0, 0, 0), cubes=[sail_r]))
+    bones.append(bone("sailL", "leftLeg", (0, 0, 0), cubes=[sail_l]))
+
+    belt = cube(tex, (-4.1, info["body_y0"] + 4.9, -2.1), (8.2, 1.2, 4.2), {"*": combine(noisy(hair, var=8), buckle((190,120,70),(225,165,110)))})
+    bones.append(bone("belt", "body", (0, 0, 0), cubes=[belt]))
+
+    return tex, bones, info, name
+
+
 def build_forjado():
     name = "forjado"
     tex = Tex(f"npc_{name}")
@@ -939,7 +1179,25 @@ def build_forjado():
     return tex, bones, info, name
 
 
-BUILDERS = [build_herdeiro, build_shadar, build_mudapele, build_feerico, build_ventano, build_forjado]
+BUILDERS = HERDEIRO_BUILDERS + [build_shadar, build_mudapele] + FEERICO_BUILDERS + \
+           [build_ventano, build_ventano_r1, build_forjado]
+
+RACE_NAMES = ["herdeiro", "shadar", "mudapele", "feerico", "ventano", "forjado"]
+ROLE_COUNT = 6
+ROLE_NAMES = ["mercador", "mestre", "missoes", "morador_a", "morador_b", "guarda"]
+
+# nome do asset (geo/textura) usado para cada (raca, papel). Racas sem arte nova
+# por papel reaproveitam o mesmo arquivo em todas as 6 entradas (fallback seguro
+# para NPCs salvos antigos sem mark_variant == papel 0, ja que o mesmo arquivo
+# cobre a entrada 0).
+ASSET_BY_ROLE = {
+    "herdeiro": [f"herdeiro_r{i}" for i in range(6)],
+    "shadar": ["shadar"] * 6,
+    "mudapele": ["mudapele"] * 6,
+    "feerico": [f"feerico_r{i}" for i in range(6)],
+    "ventano": ["ventano", "ventano_r1", "ventano", "ventano", "ventano", "ventano"],
+    "forjado": ["forjado"] * 6,
+}
 
 
 # ----------------------------------------------------------------------------
@@ -985,6 +1243,13 @@ def write_animations():
                 "head": {"rotation": ["math.sin(query.life_time*65)*1.5", 0, 0]},
                 "rightArm": {"rotation": ["math.sin(query.life_time*75)*2", 0, 0]},
                 "leftArm": {"rotation": ["math.sin(query.life_time*75+180)*2", 0, 0]},
+            },
+        },
+        "animation.fendas.npc.idle_sway": {
+            "loop": True,
+            "bones": {
+                "root": {"rotation": [0, "math.sin(query.life_time*42)*2.5", 0]},
+                "body": {"position": ["math.sin(query.life_time*38)*0.4", 0, 0]},
             },
         },
         "animation.fendas.npc.walk": {
@@ -1052,7 +1317,7 @@ def write_animations():
     return path
 
 
-ANIM_KEYS = ["idle", "walk", "look", "talk", "wing_flutter", "tail_sway", "mantle_flutter",
+ANIM_KEYS = ["idle", "idle_sway", "walk", "look", "talk", "wing_flutter", "tail_sway", "mantle_flutter",
              "cloak_sway", "lantern_swing", "core_pulse"]
 
 
@@ -1062,8 +1327,9 @@ ANIM_KEYS = ["idle", "walk", "look", "talk", "wing_flutter", "tail_sway", "mantl
 
 def write_client_entity():
     path = os.path.join(RP, "entity", "npc.entity.json")
-    geometry = {r: f"geometry.fendas.npc_{r}" for r in RACES}
-    textures = {r: f"textures/entity/npc/{r}" for r in RACES}
+    all_assets = sorted({a for lst in ASSET_BY_ROLE.values() for a in lst})
+    geometry = {a: f"geometry.fendas.npc_{a}" for a in all_assets}
+    textures = {a: f"textures/entity/npc/{a}" for a in all_assets}
     animations = {k: f"animation.fendas.npc.{k}" for k in ANIM_KEYS}
     data = {
         "format_version": "1.10.0",
@@ -1086,8 +1352,13 @@ def write_client_entity():
 
 def write_render_controller():
     path = os.path.join(RP, "render_controllers", "npc.rc.json")
-    geo_array = [f"Geometry.{r}" for r in RACES]
-    tex_array = [f"Texture.{r}" for r in RACES]
+    # arrays indexados por query.variant*6 + query.mark_variant (raca*6 + papel)
+    geo_array = []
+    tex_array = []
+    for race in RACE_NAMES:
+        for asset in ASSET_BY_ROLE[race]:
+            geo_array.append(f"Geometry.{asset}")
+            tex_array.append(f"Texture.{asset}")
     data = {
         "format_version": "1.10.0",
         "render_controllers": {
@@ -1096,8 +1367,8 @@ def write_render_controller():
                     "geometries": {"array.geo": geo_array},
                     "textures": {"array.tex": tex_array},
                 },
-                "geometry": "array.geo[query.variant]",
-                "textures": ["array.tex[query.variant]"],
+                "geometry": "array.geo[query.variant*6 + query.mark_variant]",
+                "textures": ["array.tex[query.variant*6 + query.mark_variant]"],
                 "materials": [{"*": "Material.default"}],
             }
         },
@@ -1116,8 +1387,8 @@ def write_behavior():
     events = {}
     for i in range(6):
         grp = {"minecraft:variant": {"value": i}}
-        if i == 3:  # feerico menor
-            grp["minecraft:scale"] = {"value": 0.7}
+        if i == 3:  # feerico menor (0.62-0.7 da altura herdeiro)
+            grp["minecraft:scale"] = {"value": 0.66}
         component_groups[f"fendas:raca_{i}"] = grp
         remove = [f"fendas:raca_{j}" for j in range(6) if j != i]
         events[f"fendas:set_raca_{i}"] = {
@@ -1125,7 +1396,19 @@ def write_behavior():
             "remove": {"component_groups": remove},
         }
 
-    # v0.10.3: NPC de posto (Mercador, Oráculo): não anda, só olha para os jogadores
+    # papel/role por raca (minecraft:mark_variant) -- 0 mercador, 1 mestre, 2 missoes,
+    # 3 morador A, 4 morador B, 5 guarda. NPCs salvos sem papel definido ficam em
+    # mark_variant == 0 (default do componente), que e o visual do Mercador/papel 0 --
+    # compatibilidade com saves antigos preservada.
+    for i in range(6):
+        component_groups[f"fendas:papel_{i}"] = {"minecraft:mark_variant": {"value": i}}
+        remove = [f"fendas:papel_{j}" for j in range(6) if j != i]
+        events[f"fendas:set_papel_{i}"] = {
+            "add": {"component_groups": [f"fendas:papel_{i}"]},
+            "remove": {"component_groups": remove},
+        }
+
+    # v0.10.3: NPC de posto (Mercador, Oraculo): nao anda, so olha para os jogadores
     component_groups["fendas:fixo"] = {"minecraft:movement": {"value": 0}}
     events["fendas:fixar"] = {"add": {"component_groups": ["fendas:fixo"]}}
 
@@ -1156,6 +1439,7 @@ def write_behavior():
                 "minecraft:navigation.walk": {"can_path_over_water": False, "avoid_water": True, "avoid_damage_blocks": True},
                 "minecraft:jump.static": {},
                 "minecraft:variant": {"value": 0},
+                "minecraft:mark_variant": {"value": 0},
                 "minecraft:behavior.look_at_player": {"priority": 1, "look_distance": 8, "probability": 0.5},
                 "minecraft:behavior.random_look_around": {"priority": 2},
                 "minecraft:home": {"restriction_radius": 6, "restriction_type": "random_movement"},

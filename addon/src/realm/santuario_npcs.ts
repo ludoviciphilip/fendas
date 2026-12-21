@@ -39,6 +39,10 @@ function ensure() {
         e.addTag(n.tag);
         e.triggerEvent(n.raceEvent);
       }
+      if (!e.hasTag("fendas_papel")) {
+        e.triggerEvent(n.tag === "fendas_oraculo" ? "fendas:set_papel_1" : "fendas:set_papel_0");
+        e.addTag("fendas_papel");
+      }
       if (!e.hasTag("fendas_fixo")) {
         e.triggerEvent("fendas:fixar");
         e.addTag("fendas_fixo");

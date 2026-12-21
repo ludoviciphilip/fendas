@@ -7,23 +7,46 @@
         "default": "entity_emissive_alpha"
       },
       "textures": {
-        "herdeiro": "textures/entity/npc/herdeiro",
-        "shadar": "textures/entity/npc/shadar",
+        "feerico_r0": "textures/entity/npc/feerico_r0",
+        "feerico_r1": "textures/entity/npc/feerico_r1",
+        "feerico_r2": "textures/entity/npc/feerico_r2",
+        "feerico_r3": "textures/entity/npc/feerico_r3",
+        "feerico_r4": "textures/entity/npc/feerico_r4",
+        "feerico_r5": "textures/entity/npc/feerico_r5",
+        "forjado": "textures/entity/npc/forjado",
+        "herdeiro_r0": "textures/entity/npc/herdeiro_r0",
+        "herdeiro_r1": "textures/entity/npc/herdeiro_r1",
+        "herdeiro_r2": "textures/entity/npc/herdeiro_r2",
+        "herdeiro_r3": "textures/entity/npc/herdeiro_r3",
+        "herdeiro_r4": "textures/entity/npc/herdeiro_r4",
+        "herdeiro_r5": "textures/entity/npc/herdeiro_r5",
         "mudapele": "textures/entity/npc/mudapele",
-        "feerico": "textures/entity/npc/feerico",
+        "shadar": "textures/entity/npc/shadar",
         "ventano": "textures/entity/npc/ventano",
-        "forjado": "textures/entity/npc/forjado"
+        "ventano_r1": "textures/entity/npc/ventano_r1"
       },
       "geometry": {
-        "herdeiro": "geometry.fendas.npc_herdeiro",
-        "shadar": "geometry.fendas.npc_shadar",
+        "feerico_r0": "geometry.fendas.npc_feerico_r0",
+        "feerico_r1": "geometry.fendas.npc_feerico_r1",
+        "feerico_r2": "geometry.fendas.npc_feerico_r2",
+        "feerico_r3": "geometry.fendas.npc_feerico_r3",
+        "feerico_r4": "geometry.fendas.npc_feerico_r4",
+        "feerico_r5": "geometry.fendas.npc_feerico_r5",
+        "forjado": "geometry.fendas.npc_forjado",
+        "herdeiro_r0": "geometry.fendas.npc_herdeiro_r0",
+        "herdeiro_r1": "geometry.fendas.npc_herdeiro_r1",
+        "herdeiro_r2": "geometry.fendas.npc_herdeiro_r2",
+        "herdeiro_r3": "geometry.fendas.npc_herdeiro_r3",
+        "herdeiro_r4": "geometry.fendas.npc_herdeiro_r4",
+        "herdeiro_r5": "geometry.fendas.npc_herdeiro_r5",
         "mudapele": "geometry.fendas.npc_mudapele",
-        "feerico": "geometry.fendas.npc_feerico",
+        "shadar": "geometry.fendas.npc_shadar",
         "ventano": "geometry.fendas.npc_ventano",
-        "forjado": "geometry.fendas.npc_forjado"
+        "ventano_r1": "geometry.fendas.npc_ventano_r1"
       },
       "animations": {
         "idle": "animation.fendas.npc.idle",
+        "idle_sway": "animation.fendas.npc.idle_sway",
         "walk": "animation.fendas.npc.walk",
         "look": "animation.fendas.npc.look",
         "talk": "animation.fendas.npc.talk",
@@ -37,6 +60,7 @@
       "scripts": {
         "animate": [
           "idle",
+          "idle_sway",
           "walk",
           "look",
           "talk",

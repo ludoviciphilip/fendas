@@ -28,7 +28,7 @@
           "value": 3
         },
         "minecraft:scale": {
-          "value": 0.7
+          "value": 0.66
         }
       },
       "fendas:raca_4": {
@@ -38,6 +38,36 @@
       },
       "fendas:raca_5": {
         "minecraft:variant": {
+          "value": 5
+        }
+      },
+      "fendas:papel_0": {
+        "minecraft:mark_variant": {
+          "value": 0
+        }
+      },
+      "fendas:papel_1": {
+        "minecraft:mark_variant": {
+          "value": 1
+        }
+      },
+      "fendas:papel_2": {
+        "minecraft:mark_variant": {
+          "value": 2
+        }
+      },
+      "fendas:papel_3": {
+        "minecraft:mark_variant": {
+          "value": 3
+        }
+      },
+      "fendas:papel_4": {
+        "minecraft:mark_variant": {
+          "value": 4
+        }
+      },
+      "fendas:papel_5": {
+        "minecraft:mark_variant": {
           "value": 5
         }
       },
@@ -144,6 +174,102 @@
           ]
         }
       },
+      "fendas:set_papel_0": {
+        "add": {
+          "component_groups": [
+            "fendas:papel_0"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:papel_1",
+            "fendas:papel_2",
+            "fendas:papel_3",
+            "fendas:papel_4",
+            "fendas:papel_5"
+          ]
+        }
+      },
+      "fendas:set_papel_1": {
+        "add": {
+          "component_groups": [
+            "fendas:papel_1"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:papel_0",
+            "fendas:papel_2",
+            "fendas:papel_3",
+            "fendas:papel_4",
+            "fendas:papel_5"
+          ]
+        }
+      },
+      "fendas:set_papel_2": {
+        "add": {
+          "component_groups": [
+            "fendas:papel_2"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:papel_0",
+            "fendas:papel_1",
+            "fendas:papel_3",
+            "fendas:papel_4",
+            "fendas:papel_5"
+          ]
+        }
+      },
+      "fendas:set_papel_3": {
+        "add": {
+          "component_groups": [
+            "fendas:papel_3"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:papel_0",
+            "fendas:papel_1",
+            "fendas:papel_2",
+            "fendas:papel_4",
+            "fendas:papel_5"
+          ]
+        }
+      },
+      "fendas:set_papel_4": {
+        "add": {
+          "component_groups": [
+            "fendas:papel_4"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:papel_0",
+            "fendas:papel_1",
+            "fendas:papel_2",
+            "fendas:papel_3",
+            "fendas:papel_5"
+          ]
+        }
+      },
+      "fendas:set_papel_5": {
+        "add": {
+          "component_groups": [
+            "fendas:papel_5"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:papel_0",
+            "fendas:papel_1",
+            "fendas:papel_2",
+            "fendas:papel_3",
+            "fendas:papel_4"
+          ]
+        }
+      },
       "fendas:fixar": {
         "add": {
           "component_groups": [
@@ -196,6 +322,9 @@
       },
       "minecraft:jump.static": {},
       "minecraft:variant": {
+        "value": 0
+      },
+      "minecraft:mark_variant": {
         "value": 0
       },
       "minecraft:behavior.look_at_player": {
