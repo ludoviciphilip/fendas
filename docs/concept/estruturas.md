@@ -5,6 +5,11 @@
 > e Feéricos primeiro**, depois Shadar, Mudapele, Ventanos, Forjados. Dungeons reaproveitam o montador de
 > Expedições (`addon/src/dungeon/`, catálogo de salas do DESIGN.md §9.2) com tema de bioma.
 
+> **Regra (Luis, 21/12): o concept é o alvo.** Todo vilarejo e toda estrutura nova seguem a sua concept art, tanto
+> nas construções quanto na composição (disposição, caminhos, chão, vegetação, luz). Quando texto e imagem
+> divergem, vale a imagem. Sem concept: gerar um, aprovar com o Luis e só então construir com
+> `addon/scripts/vila_kit.py`. Imagens das vilas: `docs/concept/ref_raw/<raça>_village_1.webp`.
+
 ## 1. Vilarejo dos Herdeiros — "Vau de Pedra" (detalhado)
 
 **Bioma:** planície/floresta temperada, perto de rio se possível. **Footprint:** 80×80 (margem de 10 blocos de
