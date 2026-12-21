@@ -14,8 +14,8 @@ import { oficiosMenu } from "./oficios_menu";
 import { CAMERA_LABEL, CameraMode, getCameraMode, setCameraMode } from "../core/camera";
 import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
-import { MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
-import { SCHOOL_NAME, catalystFor, fmtScaling, mainhand, scaleBonus, weaponScaling } from "../build/scaling";
+import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
+import { SCHOOL_NAME, catalystFor, fmtScaling, mainhand, scaleBonus, weaponKind, weaponScaling } from "../build/scaling";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -343,6 +343,53 @@ function skillLine(p: Player, id: string): string {
   return `${miss.length ? "§c" : "§a"}${a.name}§r  ${SCHOOL_NAME[meta.school]}§r\n§8Requer ${req}${meta.weapon ? " · " + (WEAPON_NAMES[meta.weapon] ?? meta.weapon) : ""} · ${a.mp ? a.mp + " mana" : a.st + " stamina"}`;
 }
 
+/** v0.9: gravar Cinza de Guerra numa arma da barra rápida */
+export async function ashMenu(p: Player, skill: string): Promise<void> {
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  if (!inv) return;
+  const meta = SKILLS[skill];
+  const name = ABILITIES.get(skill)?.name ?? skill;
+  const opts: number[] = [];
+  for (let i = 0; i < 9; i++) {
+    const it = inv.getItem(i);
+    if (it && weaponOk(meta?.weapon, weaponKind(it))) opts.push(i);
+  }
+  if (!opts.length) {
+    msg(p, `§7Nenhuma arma compatível (${WEAPON_NAMES[meta?.weapon ?? ""] ?? meta?.weapon}) na barra rápida.`);
+    return;
+  }
+  const f = new ActionFormData().title("Gravar Cinza de Guerra").body(`§7Em qual arma gravar §e${name}§7? Substitui a Cinza que já estiver nela.`);
+  for (const i of opts) {
+    const it = inv.getItem(i)!;
+    const cur = weaponArt(it);
+    f.button(`${it.nameTag ?? it.typeId.replace(/^\w+:/, "")}${cur ? `\n§8atual: ${ABILITIES.get(cur)?.name ?? cur}` : ""}`);
+  }
+  const res = await f.show(p);
+  if (res.canceled || res.selection === undefined) return;
+  const slot = opts[res.selection];
+  const weapon = inv.getItem(slot);
+  if (!weapon) return;
+  // consome a cinza (em qualquer slot)
+  let used = false;
+  for (let i = 0; i < inv.size && !used; i++) {
+    const it = inv.getItem(i);
+    if (ashSkill(it) === skill) {
+      if (it!.amount > 1) {
+        it!.amount--;
+        inv.setItem(i, it);
+      } else inv.setItem(i, undefined);
+      used = true;
+    }
+  }
+  if (!used) return;
+  engrave(weapon, skill, name);
+  inv.setItem(slot, weapon);
+  showTitle(p, "§6Cinza gravada", { subtitle: `§e${name}`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+  const miss = missingReq(p, skill);
+  if (miss.length) msg(p, `§7Para usar: §c${miss.join(", ")}`);
+  else msg(p, "§7Com essa arma na mão, a técnica aparece primeiro no Emblema.");
+}
+
 export async function memoryMenu(p: Player): Promise<void> {
   const d = getData(p);
   migrate(p);
@@ -353,7 +400,8 @@ export async function memoryMenu(p: Player): Promise<void> {
     .body(
       `§7Habilidades ativas: §f${d.equip!.length}/${n}§7 · aprendidas: §f${d.learned!.length}\n` +
         `§7Vagas: 3 + níveis 10/20/30/40 + Pedras da Memória (${d.memStones ?? 0}/${MAX_STONES}).\n` +
-        (rest ? "§aVocê está num lugar de descanso: pode trocar." : "§eTrocar habilidades só no §bSantuário§e ou perto de uma §fcama§e.")
+        (rest ? "§aVocê está num lugar de descanso: pode trocar." : "§eTrocar habilidades só no §bSantuário§e ou perto de uma §fcama§e.") +
+        (weaponArt(mainhand(p)) ? `\n§6Cinza na arma da mão: §e${ABILITIES.get(weaponArt(mainhand(p))!)?.name ?? "?"} §7(extra, não ocupa vaga)` : "")
     );
   const btns: (() => Promise<void>)[] = [];
   for (let i = 0; i < n; i++) {
@@ -531,9 +579,23 @@ export async function questList(p: Player, atBoard: boolean): Promise<void> {
 const SHOP: [string, number, string, () => ItemStack][] = [
   ["Cajado do Aprendiz §8(feitiços, INT C)", 10, "textures/items/cajado_aprendiz", () => new ItemStack("fendas:cajado_aprendiz", 1)],
   ["Selo Sagrado §8(milagres, FÉ C)", 10, "textures/items/selo_sagrado", () => new ItemStack("fendas:selo_sagrado", 1)],
-  ...Object.keys(SKILLS).map(
-    (id) => [`Pergaminho: ${ABILITIES.get(id)?.name ?? id}`, 15, "textures/items/pergaminho", () => makeScroll(id, ABILITIES.get(id)?.name ?? id)] as [string, number, string, () => ItemStack]
-  ),
+  ["Cajado do Erudito §8(INT A)", 45, "textures/items/cajado_erudito", () => new ItemStack("fendas:cajado_erudito", 1)],
+  ["Cajado da Tormenta §8(INT B, FÉ B)", 45, "textures/items/cajado_tormenta", () => new ItemStack("fendas:cajado_tormenta", 1)],
+  ["Selo da Aurora §8(FÉ A)", 45, "textures/items/selo_aurora", () => new ItemStack("fendas:selo_aurora", 1)],
+  ["Selo do Eclipse §8(FÉ B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack("fendas:selo_eclipse", 1)],
+  ["Espada Celeste §8(FOR D, DES B)", 55, "textures/items/celeste_sword", () => new ItemStack("fendas:celeste_sword", 1)],
+  ["Machado Rúnico §8(FOR A, INT D)", 55, "textures/items/runic_axe", () => new ItemStack("fendas:runic_axe", 1)],
+  ["Lança dos Ventos §8(DES A)", 55, "textures/items/gale_spear", () => new ItemStack("fendas:gale_spear", 1)],
+  ["Maça da Aurora §8(FOR B, FÉ B)", 55, "textures/items/dawn_mace", () => new ItemStack("fendas:dawn_mace", 1)],
+  ...Object.keys(SKILLS).map((id) => {
+    const meta = SKILLS[id];
+    const name = ABILITIES.get(id)?.name ?? id;
+    const top = Math.max(...Object.values(meta.req).map((v) => v ?? 0));
+    const price = 15 + Math.max(0, top - 8) * 2;
+    return meta.art
+      ? ([`Cinza de Guerra: ${name}`, price + 10, "textures/items/cinza_guerra", () => makeAsh(id, name)] as [string, number, string, () => ItemStack])
+      : ([`Pergaminho: ${name}`, price, "textures/items/pergaminho", () => makeScroll(id, name)] as [string, number, string, () => ItemStack]);
+  }),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
   ["Chave de Expedição Nv 3", 22, ICON.chave, () => makeKey(3)],

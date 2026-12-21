@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:cinza_guerra",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_cinza_guerra",
+      "minecraft:display_name": {
+        "value": "Cinza de Guerra"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:glint": true,
+      "minecraft:rarity": "rare"
+    }
+  }
+}

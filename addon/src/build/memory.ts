@@ -14,6 +14,7 @@ export interface SkillMeta {
   req: Partial<Record<AttrKey, number>>;
   weapon?: string; // técnicas: família de arma exigida na mão (ex.: "bow", "fists")
   base: number; // potência base (dano/cura) antes do escalonamento
+  art?: boolean; // v0.9: Cinza de Guerra (presa à arma)
 }
 // ⚖ req = atributo inicial da origem que começa com ela (cada origem consegue usar a sua)
 export const SKILLS: Record<string, SkillMeta> = {
@@ -26,6 +27,19 @@ export const SKILLS: Record<string, SkillMeta> = {
   palma: { school: "tecnica", req: { des: 7 }, weapon: "fists", base: 8 },
   maldicao: { school: "encantamento", req: { fe: 8, int: 4 }, base: 0 },
   lanca_raios: { school: "encantamento", req: { int: 9 }, base: 9 },
+  // v0.9 — técnicas vêm de Cinzas de Guerra (presas à arma, não ocupam vaga)
+  giro_lamina: { school: "tecnica", req: { for: 10, des: 10 }, weapon: "melee", base: 6, art: true },
+  investida: { school: "tecnica", req: { for: 12 }, weapon: "melee", base: 7, art: true },
+  pisotao: { school: "tecnica", req: { for: 16 }, weapon: "melee", base: 8, art: true },
+  chuva_flechas: { school: "tecnica", req: { des: 16 }, weapon: "bow", base: 3, art: true },
+  lanca_gelo: { school: "feitico", req: { int: 14 }, base: 9 },
+  teleporte: { school: "feitico", req: { int: 12 }, base: 0 },
+  meteoro: { school: "feitico", req: { int: 24 }, base: 18 },
+  julgamento: { school: "milagre", req: { fe: 14 }, base: 11 },
+  escudo_fe: { school: "milagre", req: { fe: 12 }, base: 0 },
+  dreno: { school: "encantamento", req: { int: 8, fe: 10 }, base: 2 },
+  tempestade: { school: "encantamento", req: { int: 18, fe: 12 }, base: 5 },
+  explosao_arcana: { school: "encantamento", req: { int: 16, fe: 8 }, base: 10 },
 };
 export const ORIGIN_SKILL: Record<string, string> = {
   guerreiro: "brado",
@@ -50,7 +64,9 @@ export const ORIGIN_KIT: Record<string, string[]> = {
   bruxo: ["fendas:selo_sagrado"],
   feiticeiro: ["fendas:cajado_aprendiz"],
 };
-export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", fists: "mãos vazias" };
+export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", fists: "mãos vazias", melee: "arma corpo a corpo" };
+const MELEE = ["sword", "axe", "mace", "spear", "trident"];
+export const weaponOk = (need: string | undefined, kind: string) => !need || (need === "melee" ? MELEE.includes(kind) : need === kind);
 
 export const MEM_LEVELS = [10, 20, 30, 40];
 export const MAX_STONES = 4;
@@ -113,7 +129,7 @@ export function canUse(p: Player, id: string): { why: string; power: number } {
   const miss = missingReq(p, id);
   if (miss.length) return { why: `§cRequisitos: ${miss.join(", ")}`, power: 1 };
   if (m.school === "tecnica") {
-    if (m.weapon && weaponKind(mainhand(p)) !== m.weapon) return { why: `§7Precisa de ${WEAPON_NAMES[m.weapon] ?? m.weapon} na mão.`, power: 1 };
+    if (!weaponOk(m.weapon, weaponKind(mainhand(p)))) return { why: `§7Precisa de ${WEAPON_NAMES[m.weapon!] ?? m.weapon} na mão.`, power: 1 };
     return { why: "", power: 1 };
   }
   if (m.school === "racial") return { why: "", power: 1 };
@@ -165,3 +181,27 @@ export function originKit(cls: string): ItemStack[] {
 }
 export const originName = (cls: string) => CLASS_BY_ID.get(cls)?.name ?? "";
 void msg;
+
+// ---------------- Cinzas de Guerra (v0.9) ----------------
+export function makeAsh(id: string, name: string): ItemStack {
+  const it = new ItemStack("fendas:cinza_guerra", 1);
+  const m = SKILLS[id];
+  it.nameTag = `§6Cinza de Guerra: §e${name}`;
+  const req = m ? Object.entries(m.req).map(([k, v]) => `${ATTR_NAMES[k as AttrKey]} ${v}`).join(", ") : "";
+  it.setLore([`§7Use para gravar numa arma (${WEAPON_NAMES[m?.weapon ?? ""] ?? m?.weapon}).`, "§7A técnica vem com a arma e não ocupa vaga.", req ? `§8Requer ${req}` : "", `§0ash:${id}`].filter(Boolean));
+  return it;
+}
+export const ashSkill = (it: ItemStack | undefined) => (it?.typeId === "fendas:cinza_guerra" ? it.getLore().find((l) => l.startsWith("§0ash:"))?.slice(6) : undefined);
+/** técnica gravada na arma (lore "§0art:<id>") */
+export function weaponArt(it: ItemStack | undefined): string | undefined {
+  try {
+    return it?.getLore().find((l) => l.startsWith("§0art:"))?.slice(6);
+  } catch {
+    return undefined;
+  }
+}
+export function engrave(it: ItemStack, id: string, name: string) {
+  const lore = it.getLore().filter((l) => !l.startsWith("§0art:") && !l.startsWith("§6Cinza:"));
+  lore.push(`§6Cinza: §e${name}`, `§0art:${id}`);
+  it.setLore(lore);
+}

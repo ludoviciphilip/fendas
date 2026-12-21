@@ -11,7 +11,7 @@ import { castSelected } from "../classes/abilities";
 import { activeProjectiles } from "../combat/projectiles";
 import { lastAct } from "../combat/anim";
 import { lockTarget, toggleLock } from "../combat/lockon";
-import { ORIGIN_SKILL, SKILLS, canUse, learn, originKit, slots } from "../build/memory";
+import { ORIGIN_SKILL, SKILLS, canUse, engrave, learn, originKit, slots } from "../build/memory";
 import { CATALYSTS, weaponMult } from "../build/scaling";
 import { comboState, tryDash, tryDodge } from "../combat/combat";
 import { CLASSES } from "../classes/defs";
@@ -158,6 +158,88 @@ async function testBuild(p: SimulatedPlayer) {
   d.memStones = 1;
   check("memória: 6 vagas no nível 20 com 1 pedra", slots(d) === 6, String(slots(d)));
   d.lvl = 1;
+}
+
+// v0.9: cada habilidade nova sai com o equipamento certo e afeta o alvo
+async function testNewSkills(p: SimulatedPlayer) {
+  const dim = arqDim();
+  for (const e of dim.getEntities({ location: { x: 0.5, y: 101, z: 6.5 }, maxDistance: 24, excludeTypes: ["minecraft:player"] }))
+    try {
+      if (e.typeId.startsWith("minecraft:") || e.hasTag("fendas_inimigo")) e.remove();
+    } catch {}
+  const cases: [string, string | undefined, string | undefined][] = [
+    ["giro_lamina", "minecraft:iron_sword", undefined],
+    ["investida", "minecraft:iron_axe", undefined],
+    ["pisotao", "fendas:dawn_mace", undefined],
+    ["chuva_flechas", "minecraft:bow", undefined],
+    ["lanca_gelo", undefined, "fendas:cajado_erudito"],
+    ["meteoro", undefined, "fendas:cajado_erudito"],
+    ["julgamento", undefined, "fendas:selo_aurora"],
+    ["escudo_fe", undefined, "fendas:selo_aurora"],
+    ["dreno", undefined, "fendas:selo_eclipse"],
+    ["tempestade", undefined, "fendas:cajado_tormenta"],
+    ["explosao_arcana", undefined, "fendas:selo_eclipse"],
+    ["teleporte", undefined, "fendas:cajado_erudito"],
+  ];
+  setClass(p, "mago");
+  const d = getData(p);
+  for (const k of Object.keys(d.attr)) (d.attr as any)[k] = 30;
+  const eq = p.getComponent("minecraft:equippable")!;
+  for (const [id, main, off] of cases) {
+    const r = getRT(p);
+    r.cd.clear();
+    r.st = maxSt(d);
+    r.mp = maxMp(d);
+    d.learned = [id];
+    d.equip = [id];
+    d.abil = 0;
+    eq.setEquipment(EquipmentSlot.Mainhand, main ? new ItemStack(main, 1) : undefined);
+    eq.setEquipment(EquipmentSlot.Offhand, off ? new ItemStack(off, 1) : undefined);
+    if (SKILLS[id].art) {
+      const w = eq.getEquipment(EquipmentSlot.Mainhand)!;
+      engrave(w, id, id);
+      eq.setEquipment(EquipmentSlot.Mainhand, w);
+      d.equip = [];
+    }
+    await tpWait(p, { x: 0.5, y: 101, z: 2.5 }, { dimension: dim, facingLocation: { x: 0.5, y: 102, z: 7.5 } });
+    const melee = (SKILLS[id].art && id !== "chuva_flechas") || id === "explosao_arcana";
+    const tpos = { x: 0.5, y: 101, z: melee ? 4.5 : 7.5 };
+    const target = dim.spawnEntity("minecraft:villager_v2", tpos);
+    target.addEffect("resistance", 400, { amplifier: 2, showParticles: false });
+    target.addTag("fendas_inimigo");
+    target.addEffect("slowness", 400, { amplifier: 255, showParticles: false });
+    const pin = system.runInterval(() => {
+      try {
+        if (target.isValid && distXZ(target.location, tpos) > 0.3) target.teleport(tpos);
+      } catch {}
+    }, 1);
+    p.lookAtEntity(target, LookDuration.Continuous);
+    await wait(8);
+    toggleLock(p);
+    const hp0 = hp(target);
+    const p0 = { ...p.location };
+    const st0 = r.st, mp0 = r.mp;
+    castSelected(p);
+    await wait(1);
+    let spent = r.st < st0 - 1;
+    await wait(11);
+    spent = spent || r.mp < mp0 - 1;
+    await wait(id === "meteoro" || id === "tempestade" ? 70 : 35);
+    const hpNow = target.isValid ? hp(target) : 0;
+    let eff = hpNow < hp0 ? `dano ${(hp0 - hpNow).toFixed(1)}` : "";
+    if (id === "escudo_fe") eff = p.getEffect("absorption") ? "absorção" : "";
+    if (id === "teleporte") eff = distXZ(p.location, p0) > 2 ? `moveu ${distXZ(p.location, p0).toFixed(1)}` : "";
+    if (id === "investida" && !eff) eff = distXZ(p.location, p0) > 2 ? "" : "";
+    check(`v0.9 ${id}`, spent && !!eff, `gastou=${spent} ${eff} why=${canUse(p, id).why}`);
+    system.clearRun(pin);
+    try {
+      if (lockTarget(p)) toggleLock(p);
+      target.remove();
+    } catch {}
+    p.removeEffect("absorption");
+    await wait(5);
+  }
+  eq.setEquipment(EquipmentSlot.Offhand, undefined);
 }
 
 async function testClasses(p: SimulatedPlayer) {
@@ -539,6 +621,7 @@ export async function runSim(what: string) {
     if (all || what === "combate") await testCombat(p);
     if (all || what === "trava") await testLockSkills(p);
     if (all || what === "build") await testBuild(p);
+    if (all || what === "novas") await testNewSkills(p);
     if (all || what === "missoes") await testQuests(p);
     if (all || what === "exp") await testExpedition(p);
     if (all || what === "boss") await testBoss(p);

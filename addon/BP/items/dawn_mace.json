@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:dawn_mace",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_dawn_mace",
+      "minecraft:display_name": {
+        "value": "Maça da Aurora"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:damage": {
+        "value": 8
+      },
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 1500
+      },
+      "minecraft:enchantable": {
+        "slot": "sword",
+        "value": 14
+      },
+      "minecraft:rarity": "rare"
+    }
+  }
+}

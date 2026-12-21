@@ -40,6 +40,33 @@
     },
     "fendas_pedra_memoria": {
       "textures": "textures/items/pedra_memoria"
+    },
+    "fendas_cajado_erudito": {
+      "textures": "textures/items/cajado_erudito"
+    },
+    "fendas_cajado_tormenta": {
+      "textures": "textures/items/cajado_tormenta"
+    },
+    "fendas_selo_aurora": {
+      "textures": "textures/items/selo_aurora"
+    },
+    "fendas_selo_eclipse": {
+      "textures": "textures/items/selo_eclipse"
+    },
+    "fendas_cinza_guerra": {
+      "textures": "textures/items/cinza_guerra"
+    },
+    "fendas_celeste_sword": {
+      "textures": "textures/items/celeste_sword"
+    },
+    "fendas_runic_axe": {
+      "textures": "textures/items/runic_axe"
+    },
+    "fendas_gale_spear": {
+      "textures": "textures/items/gale_spear"
+    },
+    "fendas_dawn_mace": {
+      "textures": "textures/items/dawn_mace"
     }
   }
 }

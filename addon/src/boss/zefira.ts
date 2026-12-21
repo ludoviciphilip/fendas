@@ -1,4 +1,11 @@
 import { flash } from "../core/light";
+import { SKILLS, makeAsh } from "../build/memory";
+import { ABILITIES } from "../classes/abilities";
+function randomAsh() {
+  const arts = Object.keys(SKILLS).filter((k) => SKILLS[k].art);
+  const id = arts[Math.floor(Math.random() * arts.length)];
+  return makeAsh(id, ABILITIES.get(id)?.name ?? id);
+}
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { showTitle } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
@@ -452,7 +459,7 @@ function onDeath(dead: Entity) {
   const legs: Legendary[] = ["lamina", "arco", "cajado", "asa"];
   for (const p of players) {
     addXp(p, 1500, "Zéfira");
-    rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), new ItemStack("fendas:pedra_memoria", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
+    rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), new ItemStack("fendas:pedra_memoria", 1), randomAsh(), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
     try {
       showTitle(p, "§6Tempestade Domada", { subtitle: first ? "§eA Era II começou: nível máximo 35" : "§7Zéfira voltará", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
     } catch {}

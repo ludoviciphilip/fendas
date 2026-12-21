@@ -6,6 +6,7 @@ import { Dimension, EquipmentSlot, ItemStack, Player, Vector3, system, world } f
 import { COL, FxOpts, RGBA, basisFromYaw, fx, fxFor, now } from "../core/util";
 import { getRT } from "./state";
 import { getData } from "../core/data";
+import { weaponKind } from "../build/scaling";
 import { BLADE } from "./blade_paths";
 import { actNow, playHold } from "./anim";
 import { lockTarget } from "./lockon";
@@ -197,14 +198,8 @@ function wantedHold(p: Player, fam: string | undefined): string {
   return fight ? `hold_${pf}_guard` : "none"; // "carry" (no ombro) volta depois da calibração
 }
 function familyOf(item: ItemStack | undefined): string | undefined {
-  if (!item) return "fists";
-  const id = item.typeId;
-  if (id.includes("_sword") || id.includes("fendas:lamina")) return "sword";
-  if (id.endsWith("_axe")) return "axe";
-  if (id === "minecraft:mace") return "mace";
-  if (id.includes("_spear")) return "spear";
-  if (id === "minecraft:trident") return "trident";
-  return undefined; // blocos, ferramentas, arcos: postura vanilla
+  const k = weaponKind(item);
+  return k && k !== "bow" ? k : undefined; // blocos, ferramentas, arcos: postura vanilla
 }
 
 const LIGHT_BY_STYLE: Record<string, number> = { fogo: 12, sagrado: 11, raio: 9, arcano: 8, gelo: 7, agua: 6, veneno: 6, sorte: 5 };

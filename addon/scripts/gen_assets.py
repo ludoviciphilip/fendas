@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 8, 0]
+VERSION = [0, 9, 0]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -57,6 +57,15 @@ for ident, biome, clouds in [("fendas:arquipelago", "minecraft:plains", 84), ("f
     w(BP / "dimensions" / (ident.split(":")[1] + ".json"), {"format_version": "1.26.50", "minecraft:dimension": {"description": {"identifier": ident}, "components": comps}})
 
 # ---------------- itens ----------------
+def WEAPON(dmg, slot, dur):
+    return {
+        "minecraft:damage": {"value": dmg},
+        "minecraft:hand_equipped": True,
+        "minecraft:durability": {"max_durability": dur},
+        "minecraft:enchantable": {"slot": slot, "value": 14},
+        "minecraft:rarity": "rare",
+    }
+
 ITEMS = {
     # id: (nome, stack, extra components)
     "emblema": ("Emblema do Andarilho", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:glint": True}),
@@ -73,6 +82,16 @@ ITEMS = {
     "selo_sagrado": ("Selo Sagrado", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True}),
     "pergaminho": ("Pergaminho de Habilidade", 1, {"minecraft:glint": True, "minecraft:rarity": "uncommon"}),
     "pedra_memoria": ("Pedra da Memória", 16, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
+    # v0.9 — catalisadores, Cinzas de Guerra, armas
+    "cajado_erudito": ("Cajado do Erudito", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "cajado_tormenta": ("Cajado da Tormenta", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "selo_aurora": ("Selo da Aurora", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "selo_eclipse": ("Selo do Eclipse", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "cinza_guerra": ("Cinza de Guerra", 1, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
+    "celeste_sword": ("Espada Celeste", 1, {**WEAPON(8, "sword", 1400), "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
+    "runic_axe": ("Machado Rúnico", 1, {**WEAPON(9, "axe", 1400), "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),
+    "gale_spear": ("Lança dos Ventos", 1, WEAPON(7, "sword", 1300)),
+    "dawn_mace": ("Maça da Aurora", 1, WEAPON(8, "sword", 1500)),
 }
 for iid, (name, stack, extra) in ITEMS.items():
     comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}
@@ -315,6 +334,64 @@ def pedra_mem(img, d):
     d.polygon([(8, 4), (11, 7), (10, 11), (6, 11), (5, 7)], fill=(150, 200, 255, 255))
     px(img, [(8, 6), (7, 8)], (255, 255, 255, 255))
 save_item("pedra_memoria", pedra_mem)
+
+def staff(gem, glow, wood=(110, 80, 55, 255)):
+    def f(img, d):
+        d.line([(3, 14), (11, 5)], fill=wood, width=2)
+        d.line([(9, 3), (14, 2)], fill=shade(wood, 0.8))
+        d.line([(10, 1), (13, 6)], fill=shade(wood, 0.8))
+        d.ellipse([10, 1, 14, 5], fill=gem, outline=OUT)
+        px(img, [(12, 2)], glow)
+    return f
+save_item("cajado_erudito", staff((90, 140, 255, 255), (230, 240, 255, 255), (70, 55, 90, 255)))
+save_item("cajado_tormenta", staff((120, 230, 255, 255), (255, 255, 200, 255), (60, 70, 90, 255)))
+
+def seal(rim, face, mark):
+    def f(img, d):
+        d.ellipse([2, 3, 13, 14], fill=rim, outline=OUT)
+        d.ellipse([4, 5, 11, 12], fill=face)
+        d.ellipse([6, 7, 9, 10], fill=mark)
+        d.line([(7, 0), (7, 3)], fill=(120, 80, 40, 255))
+    return f
+save_item("selo_aurora", seal((235, 190, 80, 255), (255, 235, 170, 255), (255, 140, 60, 255)))
+save_item("selo_eclipse", seal((60, 50, 90, 255), (25, 20, 40, 255), (230, 200, 120, 255)))
+
+def cinza(img, d):
+    d.ellipse([3, 6, 13, 14], fill=(70, 65, 70, 255), outline=OUT)
+    d.ellipse([5, 7, 11, 11], fill=(130, 120, 125, 255))
+    px(img, [(7, 8), (9, 9), (8, 10)], (255, 170, 60, 255))
+    px(img, [(8, 5), (9, 3), (7, 2)], (200, 200, 210, 160))
+save_item("cinza_guerra", cinza)
+
+def blade(color, edge, guard, hilt=(90, 60, 40, 255)):
+    def f(img, d):
+        for k in range(10):
+            x, y = 4 + k, 11 - k
+            px(img, [(x, y), (x + 1, y)], color)
+            px(img, [(x + 1, y - 1)], edge)
+        d.line([(2, 10), (6, 14)], fill=guard, width=2)
+        d.line([(1, 14), (4, 11)], fill=hilt, width=2)
+    return f
+save_item("celeste_sword", blade((150, 215, 255, 255), (235, 250, 255, 255), (230, 190, 90, 255)))
+
+def axe_icon(img, d):
+    d.line([(3, 14), (11, 4)], fill=(90, 60, 40, 255), width=2)
+    d.polygon([(9, 1), (15, 3), (14, 9), (10, 7)], fill=(120, 130, 150, 255), outline=OUT)
+    px(img, [(12, 4), (13, 6), (12, 7)], (110, 220, 255, 255))
+save_item("runic_axe", axe_icon)
+
+def spear_icon(img, d):
+    d.line([(2, 15), (11, 5)], fill=(150, 120, 80, 255), width=1)
+    d.polygon([(10, 4), (15, 0), (13, 6)], fill=(220, 240, 255, 255), outline=OUT)
+    px(img, [(8, 8), (7, 9)], (240, 250, 255, 255))
+    px(img, [(9, 5), (8, 4)], (200, 230, 255, 200))
+save_item("gale_spear", spear_icon)
+
+def mace_icon(img, d):
+    d.line([(3, 14), (9, 7)], fill=(120, 90, 50, 255), width=2)
+    d.ellipse([8, 1, 15, 8], fill=(240, 200, 90, 255), outline=OUT)
+    px(img, [(11, 3), (12, 4), (10, 5)], (255, 250, 210, 255))
+save_item("dawn_mace", mace_icon)
 
 # Zéfira 128x64 — pinta cada cubo pelo layout de box-UV
 tex = Image.new("RGBA", (128, 64), (0, 0, 0, 0))

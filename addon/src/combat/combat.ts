@@ -81,13 +81,8 @@ const FAM: Record<string, WeaponFamily> = {
   fists: { id: "fists", steps: 4, window: 12, minGap: 3, dmgMult: [1, 1.1, 1.2, 1.4], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.esmeralda, lungeSpeed: 0.45, sweepRadius: 1.4 },
 };
 export function weaponFamily(item: ItemStack | undefined): WeaponFamily {
-  const id = item?.typeId ?? "";
-  if (id.includes("_axe")) return FAM.axe;
-  if (id.includes("mace")) return FAM.mace;
-  if (id.includes("trident")) return FAM.trident;
-  if (id.includes("_spear")) return FAM.spear;
-  if (id.includes("_sword") || id.includes("fendas:lamina")) return FAM.sword;
-  return FAM.fists; // sem arma (punhos, p.ex. Monge)
+  const k = weaponKind(item);
+  return FAM[k] ?? FAM.fists; // arco, ferramentas etc.: punhos
 }
 /** leque de partículas na frente do jogador, no plano do golpe (fendas:slash) */
 function slashArc(p: Player, color: RGBA, big: boolean) {

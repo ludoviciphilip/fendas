@@ -25,11 +25,12 @@ import { getRT, maxMp, maxSt, spendMp, spendSt, total } from "../combat/state";
 import { addPostureExt, getMarks } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
+import { speedTrail } from "../combat/trails";
 import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
 import { RACE_BY_ID } from "../races/defs";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt, lightNear } from "../core/light";
-import { SKILLS, canUse, migrate } from "../build/memory";
+import { SKILLS, canUse, migrate, weaponArt } from "../build/memory";
 import { catalystFor, weaponMult } from "../build/scaling";
 
 export interface Ability {
@@ -609,6 +610,484 @@ def({
   },
 });
 
+// ======================= v0.9 — NOVAS HABILIDADES (por escola) =======================
+/** ponto-alvo: alvo travado → inimigo na mira → bloco na mira → ponto no ar */
+function targetPoint(p: Player, max: number): Vector3 {
+  const t = eyeRay(p, max);
+  if (t) return { ...t.location };
+  const head = p.getHeadLocation();
+  const dir = aimDir(p);
+  try {
+    const b = p.dimension.getBlockFromRay(head, dir, { maxDistance: max, includePassableBlocks: false });
+    if (b) return { x: b.block.x + 0.5, y: b.block.y + 1, z: b.block.z + 0.5 };
+  } catch {}
+  return add(head, mul(dir, max));
+}
+function telegraph(dim: Dimension, c: Vector3, r: number, col: RGBA, ticks: number) {
+  for (let k = 0; k < ticks; k += 4) system.runTimeout(() => fx(dim, "fendas:alert", { ...c, y: c.y + 0.05 }, { color: [col[0], col[1], col[2], 0.8], radius: r * 2, life: 0.25 }), k);
+}
+
+// ---------------- TÉCNICAS (Cinzas de Guerra) ----------------
+def({
+  id: "giro_lamina",
+  name: "Giro da Lâmina",
+  desc: "Gira a arma em volta de si: atinge todos a 3,5 blocos, empurra e abala a postura. Dano 6 × arma.",
+  st: 30,
+  cd: 160,
+  cast: (p) => {
+    anim(p, "s_heavy");
+    const dim = p.dimension;
+    const dmg = SKILLS.giro_lamina.base * P();
+    system.runTimeout(() => {
+      if (!p.isValid) return;
+      const c = p.location;
+      for (let k = 0; k < 28; k++) {
+        const a = (k / 28) * Math.PI * 2;
+        const pt = { x: c.x + Math.cos(a) * 2.3, y: c.y + 1.05, z: c.z + Math.sin(a) * 2.3 };
+        system.runTimeout(() => {
+          fx(dim, "fendas:streak", pt, { color: COL.branco, dir: { x: -Math.sin(a), y: 0, z: Math.cos(a) }, radius: 0.9, size: 0.2, life: 0.32 });
+          fx(dim, "fendas:streak", pt, { color: [0.7, 0.85, 1, 0.6], dir: { x: -Math.sin(a), y: 0, z: Math.cos(a) }, radius: 1.1, size: 0.5, life: 0.25 });
+        }, Math.floor(k / 7));
+      }
+      for (const e of enemiesNear(dim, c, 3.5)) {
+        dealDamage(e, dmg, p);
+        addPostureExt(e, 14);
+        const dd = norm(sub(e.location, c));
+        try {
+          e.applyKnockback({ x: dd.x * 1.1, z: dd.z * 1.1 }, 0.3);
+        } catch {}
+        fx(dim, "fendas:burst", up(e.location, 1), { color: COL.branco, count: 10, speed: 4, size: 0.08 });
+      }
+      fx(dim, "fendas:ring", up(c, 0.2), { color: COL.vento, radius: 3.5, count: 40 });
+      flash(dim, up(c, 1), 11, 3);
+      sound(dim, "item.trident.throw", c, 1, 0.7);
+      sound(dim, "mob.breeze.wind_burst", c, 0.6, 1.4);
+    }, 5);
+    return true;
+  },
+});
+
+def({
+  id: "investida",
+  name: "Investida Brutal",
+  desc: "Avança ~6 blocos (rumo ao alvo travado) atropelando inimigos no caminho. Dano 7 × arma e quebra de postura.",
+  st: 28,
+  cd: 140,
+  cast: (p) => {
+    const dim = p.dimension;
+    const d = aimDir(p);
+    const flat = norm({ x: d.x, y: 0, z: d.z });
+    const dmg = SKILLS.investida.base * P();
+    anim(p, "dash");
+    try {
+      p.clearVelocity();
+      p.applyImpulse({ x: flat.x * 2.2, y: 0.1, z: flat.z * 2.2 });
+    } catch {}
+    speedTrail(p, COL.sangue, 8, true);
+    const hit = new Set<string>();
+    for (const k of [2, 4, 6, 8])
+      system.runTimeout(() => {
+        if (!p.isValid) return;
+        for (const e of enemiesNear(dim, p.location, 2.2)) {
+          if (hit.has(e.id)) continue;
+          hit.add(e.id);
+          dealDamage(e, dmg, p);
+          addPostureExt(e, 22);
+          try {
+            e.applyKnockback({ x: flat.x * 1.6, z: flat.z * 1.6 }, 0.45);
+          } catch {}
+          fx(dim, "fendas:burst", up(e.location, 1), { color: COL.sangue, count: 16, speed: 5, size: 0.1 });
+          flash(dim, up(e.location, 1), 12, 3);
+          sound(dim, "random.anvil_land", e.location, 0.3, 1.6);
+        }
+      }, k);
+    sound(dim, "mob.ravager.roar", p.location, 0.4, 1.4);
+    return true;
+  },
+});
+
+def({
+  id: "pisotao",
+  name: "Pisotão",
+  desc: "Golpe no chão que gera uma onda de choque de 5 blocos: dano 8 × arma, lentidão e muita postura.",
+  st: 38,
+  cd: 260,
+  cast: (p) => {
+    anim(p, "slam");
+    const dim = p.dimension;
+    const dmg = SKILLS.pisotao.base * P();
+    system.runTimeout(() => {
+      if (!p.isValid) return;
+      const c = p.location;
+      for (const r of [1.5, 3, 4.5]) system.runTimeout(() => fx(dim, "fendas:ring", up(c, 0.15), { color: COL.cobre, radius: r, count: 30, size: 0.3 }), Math.round(r));
+      fx(dim, "fendas:shards", up(c, 0.4), { color: [0.55, 0.45, 0.35, 1], count: 30, speed: 6, radius: 0.6 });
+      fx(dim, "fendas:smoke", up(c, 0.3), { color: [0.55, 0.5, 0.45, 0.6], count: 14, radius: 1.2, size: 0.6, speed: 1.4 });
+      flash(dim, up(c, 1), 13, 4);
+      for (const e of enemiesNear(dim, c, 5)) {
+        const f = 1 - Math.min(0.5, Math.hypot(e.location.x - c.x, e.location.z - c.z) / 10);
+        dealDamage(e, dmg * f, p);
+        addPostureExt(e, 30);
+        e.addEffect("slowness", 60, { amplifier: 2, showParticles: false });
+        try {
+          e.applyKnockback({ x: 0, z: 0 }, 0.5);
+        } catch {}
+      }
+      sound(dim, "mace.heavy_smash_ground", c, 1, 0.8);
+      sound(dim, "random.explode", c, 0.4, 1.4);
+    }, 7);
+    return true;
+  },
+});
+
+def({
+  id: "chuva_flechas",
+  name: "Chuva de Flechas",
+  desc: "Dispara para o céu e faz chover flechas de luz numa área de 3 blocos por 1,5 s. Dano 3 × arco por flecha.",
+  st: 40,
+  cd: 360,
+  cast: (p) => {
+    anim(p, "volley");
+    const dim = p.dimension;
+    const c = targetPoint(p, 28);
+    const dmg = SKILLS.chuva_flechas.base * P();
+    telegraph(dim, c, 3, COL.vento, 12);
+    line(dim, "fendas:mote", up(p.getHeadLocation(), 0.3), { ...p.location, y: p.location.y + 9 }, 0.6, { color: COL.vento, size: 0.08, life: 0.4, speed: 0 });
+    sound(dim, "random.bow", p.location, 1, 0.6);
+    for (let k = 0; k < 30; k += 2)
+      system.runTimeout(() => {
+        for (let j = 0; j < 2; j++) {
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.sqrt(Math.random()) * 3;
+          const start = { x: c.x + Math.cos(a) * r - 1, y: c.y + 11, z: c.z + Math.sin(a) * r - 1 };
+          launch({
+            dim,
+            pos: start,
+            vel: { x: 0.1, y: -1.1, z: 0.1 },
+            owner: p,
+            ttl: 20,
+            radius: 0.6,
+            particle: "",
+            trail: (pos) => fx(dim, "fendas:streak", pos, { color: [0.85, 1, 0.9, 1], dir: { x: 0.09, y: -1, z: 0.09 }, radius: 0.9, size: 0.06, life: 0.12 }),
+            hits: "inimigos",
+            onHit: (pos, t) => {
+              if (t) dealDamage(t, dmg, p);
+              fx(dim, "fendas:burst", pos, { color: COL.vento, count: 4, speed: 2.5, size: 0.06 });
+            },
+          });
+        }
+      }, 12 + k);
+    return true;
+  },
+});
+
+// ---------------- FEITIÇOS (cajado · INT) ----------------
+def({
+  id: "lanca_gelo",
+  name: "Lança de Gelo",
+  desc: "Projétil rápido que atravessa inimigos e os deixa lentos. Dano 9 × potência.",
+  mp: 22,
+  cd: 50,
+  cast: (p) => {
+    anim(p, "cast_forward");
+    const dim = p.dimension;
+    const head = p.getHeadLocation();
+    const dir = aimDir(p);
+    const { mult } = overchargeMult(p);
+    const dmg = SKILLS.lanca_gelo.base * P() * mult;
+    launch({
+      dim,
+      pos: add(head, mul(dir, 0.9)),
+      vel: mul(dir, 1.6),
+      owner: p,
+      ttl: 30,
+      radius: 0.55,
+      particle: "",
+      pierce: true,
+      trail: (pos, age) => {
+        fx(dim, "fendas:streak", pos, { color: [0.85, 0.97, 1, 1], dir, radius: 1.4, size: 0.14, life: 0.18 });
+        fx(dim, "fendas:streak", pos, { color: [0.5, 0.8, 1, 0.6], dir, radius: 1.6, size: 0.42, life: 0.22 });
+        if (age % 2 === 0) fx(dim, "fendas:mist", pos, { color: [0.75, 0.92, 1, 0.35], size: 0.35, speed: 0.2, life: 0.7 });
+        if (age % 3 === 0) fx(dim, "fendas:flakes", pos, { color: COL.gelo, count: 1, size: 0.1, speed: 0.3 });
+        lightAt(dim, pos, 8, 2);
+      },
+      hits: "inimigos",
+      onHit: (pos, t) => {
+        fx(dim, "fendas:shards", pos, { color: COL.gelo, count: 14, speed: 4, radius: 0.3 });
+        fx(dim, "fendas:mist", pos, { color: [0.75, 0.92, 1, 0.5], size: 0.7, speed: 0.5, life: 1 });
+        if (t) {
+          dealDamage(t, dmg, p);
+          t.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
+        }
+        sound(dim, "random.glass", pos, 0.5, 1.6);
+      },
+    });
+    sound(dim, "mob.player.hurt_freeze", p.location, 0.6, 1.6);
+    afterSpell(p);
+    return true;
+  },
+});
+
+def({
+  id: "teleporte",
+  name: "Passo Arcano",
+  desc: "Teleporte curto de até 8 blocos (rumo ao alvo travado ou para onde olha).",
+  mp: 18,
+  cd: 120,
+  cast: (p) => {
+    const dim = p.dimension;
+    const head = p.getHeadLocation();
+    const dir = aimDir(p);
+    const flat = norm({ x: dir.x, y: 0, z: dir.z });
+    const dist = Math.max(0, rayReach(p, head, flat, 8) - 1);
+    if (dist < 1) return false;
+    const from = { ...p.location };
+    const to = { x: from.x + flat.x * dist, y: from.y + 0.05, z: from.z + flat.z * dist };
+    fx(dim, "fendas:converge", up(from, 1), { color: COL.arcano, radius: 1.2, life: 0.2, count: 50 });
+    fx(dim, "fendas:sigil", up(from, 1), { color: COL.arcano, dir: flat, radius: 1.6, life: 0.4 });
+    line(dim, "fendas:twinkle", up(from, 1), up(to, 1), 0.6, { color: COL.arcanoClaro, size: 0.15, life: 0.35 });
+    p.teleport(to, { keepVelocity: false });
+    fx(dim, "fendas:burst", up(to, 1), { color: COL.arcano, count: 20, speed: 3, size: 0.08 });
+    fx(dim, "fendas:glow", up(to, 1), { color: [0.55, 0.45, 1, 0.6], size: 2, life: 0.2 });
+    flash(dim, up(to, 1), 12, 3);
+    sound(dim, "mob.endermen.portal", to, 0.6, 1.3);
+    afterSpell(p);
+    return true;
+  },
+});
+
+def({
+  id: "meteoro",
+  name: "Meteoro",
+  desc: "Invoca um meteoro sobre o alvo: 1,5 s de aviso e explosão de 4 blocos que incendeia. Dano 18 × potência.",
+  mp: 60,
+  cd: 600,
+  cast: (p) => {
+    anim(p, "cast_raise");
+    const dim = p.dimension;
+    const c = targetPoint(p, 30);
+    const { mult } = overchargeMult(p);
+    const dmg = SKILLS.meteoro.base * P() * mult;
+    telegraph(dim, c, 4, COL.fogo, 30);
+    const start = { x: c.x - 7, y: c.y + 20, z: c.z - 7 };
+    const steps = 30;
+    for (let k = 0; k <= steps; k++)
+      system.runTimeout(() => {
+        const f = k / steps;
+        const pos = { x: start.x + (c.x - start.x) * f, y: start.y + (c.y + 0.5 - start.y) * f, z: start.z + (c.z - start.z) * f };
+        const dv = norm(sub(c, start));
+        fx(dim, "fendas:glow", pos, { color: [1, 0.55, 0.15, 0.8], size: 2.2, life: 0.1 });
+        fx(dim, "fendas:orb", pos, { color: [1, 0.85, 0.5, 1], size: 1, life: 0.1 });
+        fx(dim, "fendas:flame", pos, { color: [1, 0.45, 0.1, 1], size: 0.9, life: 0.5, speed: 0.6, radius: 0.4 });
+        fx(dim, "fendas:streak", sub(pos, mul(dv, 1.2)), { color: [1, 0.5, 0.15, 0.8], dir: dv, radius: 3, size: 0.6, life: 0.2 });
+        if (k % 2 === 0) fx(dim, "fendas:smoke", pos, { color: [0.2, 0.15, 0.12, 0.7], count: 2, size: 0.7, radius: 0.3 });
+        lightAt(dim, pos, 14, 2);
+      }, k);
+    system.runTimeout(() => {
+      fx(dim, "fendas:glow", up(c, 1), { color: [1, 1, 1, 1], size: 5, life: 0.12 });
+      fx(dim, "fendas:glow", up(c, 1), { color: [1, 0.5, 0.1, 0.8], size: 9, life: 0.35 });
+      fx(dim, "fendas:burst", up(c, 1), { color: COL.fogo, count: 60, speed: 9, size: 0.14 });
+      fx(dim, "fendas:ring", up(c, 0.2), { color: COL.fogo, radius: 5, count: 70, size: 0.35 });
+      fx(dim, "fendas:embers", up(c, 0.5), { count: 40, radius: 2 });
+      for (let j = 0; j < 10; j++) fx(dim, "fendas:flame", { x: c.x + (Math.random() - 0.5) * 6, y: c.y + 0.2, z: c.z + (Math.random() - 0.5) * 6 }, { color: [1, 0.45, 0.1, 1], size: 0.8, life: 0.8, speed: 0.8 });
+      fx(dim, "fendas:smoke", up(c, 1), { color: [0.25, 0.2, 0.18, 0.8], count: 20, radius: 2, size: 1.2, speed: 1.5 });
+      for (let k = 0; k < 4; k++) system.runTimeout(() => flash(dim, up(c, 1.5), k % 2 ? 8 : 15, 3), k * 3);
+      for (const e of enemiesNear(dim, c, 4.5)) {
+        const f = 1 - Math.min(0.6, Math.hypot(e.location.x - c.x, e.location.z - c.z) / 8);
+        dealDamage(e, dmg * f, p);
+        try {
+          e.setOnFire(4, true);
+          const dd = norm(sub(e.location, c));
+          e.applyKnockback({ x: dd.x * 1.4, z: dd.z * 1.4 }, 0.6);
+        } catch {}
+      }
+      sound(dim, "random.explode", c, 1.2, 0.7);
+      sound(dim, "mob.blaze.shoot", c, 1, 0.5);
+    }, steps);
+    sound(dim, "mob.ghast.fireball", p.location, 0.8, 0.6);
+    afterSpell(p);
+    return true;
+  },
+});
+
+// ---------------- MILAGRES (selo · FÉ) ----------------
+def({
+  id: "julgamento",
+  name: "Julgamento",
+  desc: "Uma coluna de luz desce sobre o alvo após 0,6 s. Dano 11 × potência (+50% contra mortos-vivos).",
+  mp: 30,
+  cd: 160,
+  cast: (p) => {
+    anim(p, "cast_raise");
+    const dim = p.dimension;
+    const t = eyeRay(p, 22);
+    const c = t ? { ...t.location } : targetPoint(p, 22);
+    const dmg = SKILLS.julgamento.base * P();
+    fx(dim, "fendas:circle", up(c, 0.06), { color: COL.sagrado, radius: 3.2, life: 0.9 });
+    telegraph(dim, c, 1.5, COL.sagrado, 12);
+    system.runTimeout(() => {
+      for (let y = 0; y < 14; y += 0.8) {
+        fx(dim, "fendas:streak", { x: c.x, y: c.y + y, z: c.z }, { color: [1, 1, 0.9, 1], dir: { x: 0, y: -1, z: 0 }, radius: 1.2, size: 0.35, life: 0.35 });
+        fx(dim, "fendas:streak", { x: c.x, y: c.y + y, z: c.z }, { color: [1, 0.85, 0.35, 0.6], dir: { x: 0, y: -1, z: 0 }, radius: 1.4, size: 1.3, life: 0.45 });
+      }
+      fx(dim, "fendas:column", c, { color: COL.sagrado, radius: 1.2, count: 40, speed: 4 });
+      fx(dim, "fendas:glow", up(c, 1), { color: [1, 1, 1, 1], size: 3, life: 0.12 });
+      fx(dim, "fendas:ring", up(c, 0.2), { color: COL.sagrado, radius: 2.5, count: 36 });
+      fx(dim, "fendas:twinkle", up(c, 1), { color: [1, 0.95, 0.7, 1], size: 0.3, life: 0.6, radius: 1.2 });
+      flash(dim, up(c, 1), 15, 6);
+      for (const e of enemiesNear(dim, c, 2)) {
+        let dm = dmg;
+        try {
+          if (e.matches({ families: ["undead"] })) dm *= 1.5;
+        } catch {}
+        dealDamage(e, dm, p);
+      }
+      sound(dim, "ambient.weather.thunder", c, 0.4, 1.8);
+      sound(dim, "random.orb", c, 1, 0.6);
+    }, 12);
+    return true;
+  },
+});
+
+def({
+  id: "escudo_fe",
+  name: "Escudo de Fé",
+  desc: "Você e aliados a 8 blocos ganham Absorção II (15 s) e Resistência I (6 s).",
+  mp: 35,
+  cd: 500,
+  cast: (p) => {
+    anim(p, "cast_raise");
+    const dim = p.dimension;
+    for (const a of playersNear(dim, p.location, 8)) {
+      a.addEffect("absorption", 300, { amplifier: 1, showParticles: false });
+      a.addEffect("resistance", 120, { amplifier: 0, showParticles: false });
+      fx(dim, "fendas:column", a.location, { color: COL.sagrado, radius: 0.7, count: 20, speed: 2.5 });
+      for (let k = 0; k < 16; k++) {
+        const ang = (k / 16) * Math.PI * 2;
+        fx(dim, "fendas:twinkle", { x: a.location.x + Math.cos(ang) * 0.9, y: a.location.y + 0.2 + (k % 4) * 0.5, z: a.location.z + Math.sin(ang) * 0.9 }, { color: [1, 0.9, 0.5, 1], size: 0.22, life: 0.8 });
+      }
+      fx(dim, "fendas:glow", up(a.location, 1), { color: [1, 0.85, 0.4, 0.5], size: 2.4, life: 0.4 });
+    }
+    fx(dim, "fendas:ring", up(p.location, 0.2), { color: COL.sagrado, radius: 8, count: 60 });
+    flash(dim, up(p.location, 1.5), 13, 5);
+    sound(dim, "beacon.power", p.location, 1, 1.4);
+    return true;
+  },
+});
+
+// ---------------- ENCANTAMENTOS (cajado ou selo · INT + FÉ) ----------------
+def({
+  id: "dreno",
+  name: "Dreno de Alma",
+  desc: "Feixe por 1 s que tira vida do alvo (até 12 blocos) e devolve metade para você. 5 × 2 × potência.",
+  mp: 20,
+  cd: 100,
+  cast: (p) => {
+    const t = eyeRay(p, 12);
+    if (!t) {
+      msg(p, "§7Nenhum alvo à vista.");
+      return false;
+    }
+    anim(p, "cast_forward");
+    const dim = p.dimension;
+    const dmg = SKILLS.dreno.base * P();
+    for (let k = 0; k < 5; k++)
+      system.runTimeout(() => {
+        if (!p.isValid || !alive(t)) return;
+        const from = up(t.location, 1);
+        const to = add(p.getHeadLocation(), { x: 0, y: -0.4, z: 0 });
+        const seg = sub(to, from);
+        const L = Math.hypot(seg.x, seg.y, seg.z) || 1;
+        const dv = mul(seg, 1 / L);
+        for (let s = 0.5; s < L; s += 0.9) {
+          const w = Math.sin(s * 2 + k) * 0.15;
+          fx(dim, "fendas:streak", add(add(from, mul(dv, s)), { x: 0, y: w, z: 0 }), { color: [0.9, 0.15, 0.3, 1], dir: dv, radius: 1, size: 0.12, life: 0.22 });
+        }
+        fx(dim, "fendas:wisp", from, { color: [0.85, 0.2, 0.35, 1], count: 2, size: 0.2, radius: 0.3 });
+        fx(dim, "fendas:glow", to, { color: [0.9, 0.2, 0.35, 0.6], size: 0.8, life: 0.15 });
+        if (dealDamage(t, dmg, p)) heal(p, dmg * 0.5);
+        sound(dim, "mob.vex.hurt", t.location, 0.3, 0.6);
+      }, k * 4);
+    afterSpell(p);
+    return true;
+  },
+});
+
+def({
+  id: "tempestade",
+  name: "Tempestade",
+  desc: "Por 3 s, 10 raios caem numa área de 4 blocos em volta do alvo. Dano 5 × potência por raio.",
+  mp: 55,
+  cd: 500,
+  cast: (p) => {
+    anim(p, "cast_raise");
+    const dim = p.dimension;
+    const c = targetPoint(p, 26);
+    const { mult } = overchargeMult(p);
+    const dmg = SKILLS.tempestade.base * P() * mult;
+    fx(dim, "fendas:circle", up(c, 0.06), { color: COL.raio, radius: 8, life: 3.2 });
+    fx(dim, "fendas:smoke", { ...c, y: c.y + 12 }, { color: [0.2, 0.22, 0.3, 0.8], count: 30, radius: 4, size: 2, speed: 0.4 });
+    for (let k = 0; k < 10; k++)
+      system.runTimeout(() => {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random()) * 4;
+        const at = { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r };
+        let prev = { ...at, y: at.y + 13 };
+        for (let y = 12; y >= 0; y -= 1.3) {
+          const cur = { x: at.x + (Math.random() - 0.5) * 0.8, y: at.y + y, z: at.z + (Math.random() - 0.5) * 0.8 };
+          const seg = sub(cur, prev);
+          const sl = Math.hypot(seg.x, seg.y, seg.z) || 1;
+          fx(dim, "fendas:streak", add(prev, mul(seg, 0.5)), { color: [0.9, 0.97, 1, 1], dir: mul(seg, 1 / sl), radius: sl, size: 0.12, life: 0.2 });
+          fx(dim, "fendas:streak", add(prev, mul(seg, 0.5)), { color: [0.45, 0.8, 1, 0.6], dir: mul(seg, 1 / sl), radius: sl, size: 0.45, life: 0.25 });
+          prev = cur;
+        }
+        fx(dim, "fendas:burst", up(at, 0.3), { color: COL.raio, count: 16, speed: 5, size: 0.08 });
+        fx(dim, "fendas:ring", up(at, 0.1), { color: COL.raio, radius: 1.5, count: 16 });
+        flash(dim, up(at, 1), 15, 3);
+        for (const e of enemiesNear(dim, at, 1.6)) dealDamage(e, dmg, p);
+        sound(dim, "ambient.weather.lightning.impact", at, 0.4, 1.3);
+      }, 6 + k * 6);
+    afterSpell(p);
+    return true;
+  },
+});
+
+def({
+  id: "explosao_arcana",
+  name: "Explosão Arcana",
+  desc: "Concentra energia por 0,4 s e explode em volta de você (5 blocos), empurrando. Dano 10 × potência.",
+  mp: 40,
+  cd: 240,
+  cast: (p) => {
+    const dim = p.dimension;
+    const { mult } = overchargeMult(p);
+    const dmg = SKILLS.explosao_arcana.base * P() * mult;
+    fx(dim, "fendas:converge", up(p.location, 1), { color: COL.arcano, radius: 4, life: 0.4, count: 90, size: 0.09 });
+    fx(dim, "fendas:circle", up(p.location, 0.06), { color: COL.arcano, radius: 6, life: 0.8 });
+    system.runTimeout(() => {
+      if (!p.isValid) return;
+      const c = p.location;
+      anim(p, "roar");
+      fx(dim, "fendas:glow", up(c, 1), { color: [1, 1, 1, 1], size: 4, life: 0.1 });
+      fx(dim, "fendas:glow", up(c, 1), { color: [0.55, 0.45, 1, 0.7], size: 8, life: 0.3 });
+      for (const r of [2, 3.5, 5]) system.runTimeout(() => fx(dim, "fendas:ring", up(c, 0.8), { color: r > 3 ? COL.arcanoClaro : COL.arcano, radius: r, count: 50, size: 0.3 }), Math.round(r / 2));
+      fx(dim, "fendas:burst", up(c, 1), { color: COL.arcano, count: 50, speed: 8, size: 0.12 });
+      fx(dim, "fendas:runes", up(c, 0.2), { color: COL.arcano, radius: 3, count: 14 });
+      flash(dim, up(c, 1), 15, 5);
+      for (const e of enemiesNear(dim, c, 5)) {
+        dealDamage(e, dmg, p);
+        const dd = norm(sub(e.location, c));
+        try {
+          e.applyKnockback({ x: dd.x * 2, z: dd.z * 2 }, 0.55);
+        } catch {}
+      }
+      sound(dim, "random.explode", c, 0.7, 1.5);
+      sound(dim, "mob.evocation_illager.cast_spell", c, 1, 0.8);
+    }, 8);
+    afterSpell(p);
+    return true;
+  },
+});
+
 // placeholders das habilidades de nível 5/10/15 (aparecem no Diário)
 const FUTURE: [string, string][] = [
   ["investida", "Investida"],
@@ -646,6 +1125,12 @@ export function unlockedAbilities(p: Player): Ability[] {
   const d = getData(p);
   migrate(p);
   const out: Ability[] = [];
+  // v0.9: técnica gravada na arma da mão (Cinza de Guerra) vem primeiro e não ocupa vaga
+  try {
+    const art = weaponArt(p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand));
+    const ab = art ? A.get(art) : undefined;
+    if (ab) out.push(ab);
+  } catch {}
   for (const id of d.equip ?? []) {
     const ab = A.get(id);
     if (ab) out.push(ab);
@@ -686,6 +1171,14 @@ const RITUAL_COL: Record<string, RGBA> = {
   maldicao: COL.maldicao,
   lanca_raios: COL.raio,
   encanto_feerico: COL.feerico,
+  lanca_gelo: COL.gelo,
+  teleporte: COL.arcano,
+  meteoro: COL.fogo,
+  julgamento: COL.sagrado,
+  escudo_fe: COL.sagrado,
+  dreno: COL.sangue,
+  tempestade: COL.raio,
+  explosao_arcana: COL.arcano,
 };
 function handPoint(p: Player) {
   const { fwd, right } = basisFromYaw(p.getRotation().y);

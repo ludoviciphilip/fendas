@@ -20,7 +20,7 @@ import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { startWeaponFx } from "./combat/weaponfx";
-import { MAX_STONES, learn, migrate, missingReq, scrollSkill } from "./build/memory";
+import { MAX_STONES, ashSkill, learn, migrate, missingReq, scrollSkill } from "./build/memory";
 import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
 import { startReactions } from "./combat/reactions";
@@ -30,7 +30,7 @@ import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, start
 import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
 import { startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
-import { adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
+import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 
 // ---------------- registro (startup) ----------------
@@ -241,6 +241,12 @@ function onItemUse(p: Player, typeId: string) {
         if (miss.length) msg(p, `§7Para usar: §c${miss.join(", ")}`);
         else msg(p, "§7Gerencie suas habilidades ativas no §fDiário → Habilidades e Memória§7.");
       } else msg(p, "§7Você já conhece essa habilidade.");
+      break;
+    }
+    case "fendas:cinza_guerra": {
+      const it = p.getComponent("minecraft:inventory")?.container?.getItem(p.selectedSlotIndex);
+      const id = ashSkill(it);
+      if (id && ABILITIES.get(id)) void ashMenu(p, id);
       break;
     }
     case "fendas:pedra_memoria": {

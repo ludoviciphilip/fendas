@@ -41,9 +41,17 @@ const LORE_SCALING: [string, string, Scaling][] = [
   ["fendas:lamina", "Lâmina Tempestuosa", { des: "B", fe: "S+" }],
   ["fendas:arco", "Arco do Céu Partido", { des: "S" }],
 ];
+// v0.9: armas próprias do Fendas
+export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Scaling }> = {
+  "fendas:celeste_sword": { kind: "sword", name: "Espada Celeste", sc: { for: "D", des: "B" } },
+  "fendas:runic_axe": { kind: "axe", name: "Machado Rúnico", sc: { for: "A", int: "D" } },
+  "fendas:gale_spear": { kind: "spear", name: "Lança dos Ventos", sc: { des: "A" } },
+  "fendas:dawn_mace": { kind: "mace", name: "Maça da Aurora", sc: { for: "B", fe: "B" } },
+};
 export function weaponKind(item: ItemStack | undefined): string {
   const id = item?.typeId ?? "";
   if (!item) return "fists";
+  if (CUSTOM_WEAPONS[id]) return CUSTOM_WEAPONS[id].kind;
   if (id.includes("_sword") || id.includes("fendas:lamina")) return "sword";
   if (id.endsWith("_axe")) return "axe";
   if (id === "minecraft:mace") return "mace";
@@ -57,6 +65,8 @@ export function weaponScaling(item: ItemStack | undefined): { name: string; sc: 
     const lore = item?.getLore().join(" ") ?? "";
     for (const [tag, name, sc] of LORE_SCALING) if (lore.includes(tag)) return { name, sc };
   } catch {}
+  const cw = item ? CUSTOM_WEAPONS[item.typeId] : undefined;
+  if (cw) return cw;
   const k = weaponKind(item);
   return k ? WEAPON_SCALING[k] : undefined;
 }
@@ -100,6 +110,10 @@ export interface Catalyst {
 export const CATALYSTS: Record<string, Catalyst> = {
   "fendas:cajado_aprendiz": { id: "fendas:cajado_aprendiz", name: "Cajado do Aprendiz", kind: "cajado", sc: { int: "C", fe: "E" } },
   "fendas:selo_sagrado": { id: "fendas:selo_sagrado", name: "Selo Sagrado", kind: "selo", sc: { fe: "C", int: "E" } },
+  "fendas:cajado_erudito": { id: "fendas:cajado_erudito", name: "Cajado do Erudito", kind: "cajado", sc: { int: "A" } },
+  "fendas:cajado_tormenta": { id: "fendas:cajado_tormenta", name: "Cajado da Tormenta", kind: "cajado", sc: { int: "B", fe: "B" } },
+  "fendas:selo_aurora": { id: "fendas:selo_aurora", name: "Selo da Aurora", kind: "selo", sc: { fe: "A" } },
+  "fendas:selo_eclipse": { id: "fendas:selo_eclipse", name: "Selo do Eclipse", kind: "selo", sc: { fe: "B", int: "B" } },
   "fendas:cajado_ventania": { id: "fendas:cajado_ventania", name: "Cajado da Ventania", kind: "cajado", sc: { int: "B", fe: "D" }, costMult: 0.85 },
 };
 /** feitiço → cajado; milagre → selo; encantamento → qualquer um */
