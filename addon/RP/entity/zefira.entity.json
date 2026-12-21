@@ -4,10 +4,12 @@
     "description": {
       "identifier": "fendas:zefira",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/entity/zefira"
+        "default": "textures/entity/zefira",
+        "glow": "textures/entity/zefira_glow"
       },
       "geometry": {
         "default": "geometry.fendas.zefira"
@@ -28,7 +30,8 @@
         ]
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.zefira_base",
+        "controller.render.zefira_glow"
       ],
       "spawn_egg": {
         "base_color": "#cfe8ff",

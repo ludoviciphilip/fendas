@@ -45,6 +45,41 @@
             0,
             "-10 - math.sin(query.life_time * 70) * 4"
           ]
+        },
+        "hairBack1": {
+          "rotation": [
+            "4 + math.sin(query.life_time * 60) * 5",
+            0,
+            "math.sin(query.life_time * 45) * 4"
+          ]
+        },
+        "hairBack2": {
+          "rotation": [
+            "4 + math.sin(query.life_time * 60 + 30) * 6",
+            0,
+            0
+          ]
+        },
+        "hairBack3": {
+          "rotation": [
+            "4 + math.sin(query.life_time * 60 + 60) * 7",
+            0,
+            0
+          ]
+        },
+        "halo": {
+          "rotation": [
+            0,
+            "query.life_time * 30",
+            0
+          ]
+        },
+        "cloudSwirl": {
+          "rotation": [
+            0,
+            "query.life_time * -45",
+            0
+          ]
         }
       }
     },
@@ -62,6 +97,13 @@
           "rotation": [
             "query.modified_move_speed * 25",
             0,
+            0
+          ]
+        },
+        "cloudSwirl": {
+          "rotation": [
+            0,
+            "query.life_time * -90",
             0
           ]
         }
