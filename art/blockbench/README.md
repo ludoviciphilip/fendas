@@ -357,17 +357,14 @@ Fonte: `build_npc_santuario.py` (grava `.bbmodel` + texturas; rodar com `/usr/bi
 figuras dos `*_lineup_1.webp`, que valem mais que o texto de `docs/concept/racas/`. Sheet com o
 concept ao lado: `previews/npc_santuario_v3.png` (renders com +40% de exposição).
 
-<<<<<<< HEAD
 ## NPCs Herdeiro r1/r2/r5 (`build_npc_herdeiro.py`)
 
 Mestre, missões e guarda, seguindo as figuras 2, 3 e 6 de `herdeiro_lineup_1.webp` (mesmo estilo do
 Mercador; rodar com `/usr/bin/python3`). Sheet: `previews/npc_herdeiro_v3.png` (renders com +25% de
 exposição). Atenção: na vista `front` do Blockbench, -X aparece à DIREITA de quem olha.
-=======
 ## NPCs Ventano (`npc_ventano_r0/r2/r5`)
 
 Fonte: `build_npc_ventano.py` (mercador, missões, guarda; mesma escala/pintura do Oráculo). Sheet:
 `previews/npc_ventano_v3.png` (renders com +35% de exposição). Bones extras: `mantle`, `core`
 (astrolábio), `lantern` (sino), `tail` (flâmula). +X do Blockbench é o lado esquerdo de quem olha de
 frente: `rightArm` fica em +X.
->>>>>>> art/ventano
