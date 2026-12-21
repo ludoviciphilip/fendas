@@ -1,0 +1,34 @@
+[
+  {
+    "id": "estr_acampamento_bandidos",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture made of full one-meter blocks, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, establishing shot of a small roadside bandit camp at dusk in a forest clearing: three patched tents of dirty red and brown wool on crude oak log poles, a central campfire with log seats, stolen crates, barrels and a tipped caravan wagon, a crooked lookout platform, trampled dirt ground, buildable in Minecraft, the whole structure visible inside the frame, no characters in the foreground, 16:9, no text, no letters, no watermark"
+  },
+  {
+    "id": "estr_forte_bandidos",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture made of full one-meter blocks, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, establishing shot of a bandit fort on a low hill: rough sharpened oak log palisade with uneven heights, two crooked wooden watchtowers with torches, a heavy gate made of scavenged planks and iron, patched cobblestone sections, inside a muddy courtyard with prisoner cages and one large captain's tent with a torn dark red banner, buildable in Minecraft, the whole structure visible inside the frame, no characters in the foreground, 16:9, no text, no letters, no watermark"
+  },
+  {
+    "id": "estr_castelo_ruinas",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture made of full one-meter blocks, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, establishing shot of a huge ruined castle on a misty plain under moonlight: broken outer wall with one obvious collapsed breach as entrance, shattered towers rising above the tree line, cracked and mossy stone bricks, courtyard full of rubble, a tall great hall with a partly fallen roof, a round throne room of dark deepslate with moonbeams falling through holes, torn faded banners, very few surviving torches, buildable in Minecraft, the whole structure visible inside the frame, no characters in the foreground, 16:9, no text, no letters, no watermark"
+  },
+  {
+    "id": "estr_torre_mago",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture made of full one-meter blocks, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, establishing shot of an abandoned wizard tower standing alone among old trees: slender tall spiral tower of pale quartz and purple purpur blocks, overhanging upper library floor with violet and blue stained glass, a pointed broken roof, amethyst crystals growing through the walls, glowing white magical rods, floating broken stones circling the top, outside stairway winding upward, buildable in Minecraft, the whole structure visible inside the frame, no characters in the foreground, 16:9, no text, no letters, no watermark"
+  },
+  {
+    "id": "estr_cripta_neve",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture made of full one-meter blocks, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, establishing shot of the surface entrance of a frozen crypt in a snowy mountain tundra: a monumental half-buried doorway of packed ice, blue ice and pale prismarine carved into a snow slope, two frozen guardian statues, tall jagged ice spikes framing it, a dark stairway descending with cold cyan light, blowing snow, buildable in Minecraft, the whole structure visible inside the frame, no characters in the foreground, 16:9, no text, no letters, no watermark"
+  },
+  {
+    "id": "estr_templo_selva",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture made of full one-meter blocks, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, establishing shot of the entrance of an ancient jungle temple swallowed by vegetation: a stepped mossy cobblestone pyramid split by giant jungle roots, a carved beast-mouth doorway leading down into darkness, vine-covered broken statues on both sides, traces of dark teal sculk growth glowing faintly, shafts of green light through a dense canopy, buildable in Minecraft, the whole structure visible inside the frame, no characters in the foreground, 16:9, no text, no letters, no watermark"
+  },
+  {
+    "id": "estr_mina_deserto",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture made of full one-meter blocks, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, establishing shot of the entrance of an abandoned desert mine: a collapsed sandstone excavation pit in the dunes, a tall chiseled sandstone portal with wordless carved reliefs, wooden scaffolding, cranes and minecart rails going down into a dark shaft, sand pouring from cracks, half-buried columns, hot orange sunset light, buildable in Minecraft, the whole structure visible inside the frame, no characters in the foreground, 16:9, no text, no letters, no watermark"
+  },
+  {
+    "id": "estr_cripta_afundada",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture made of full one-meter blocks, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, establishing shot of the entrance of a sunken crypt in a dark swamp: a leaning mausoleum of mud bricks half submerged in still green water, thick mangrove roots gripping its walls, a flooded stairway descending under a cracked arch, half-submerged lanterns with cold teal soul fire, tilted gravestones, low fog, buildable in Minecraft, the whole structure visible inside the frame, no characters in the foreground, 16:9, no text, no letters, no watermark"
+  }
+]

@@ -90,6 +90,24 @@ avalia os demais contra os concepts e monta a fila. Nomes e durações das anima
 
 **Fora da 0.11:** segundo Reino (fica para 0.12), sistema de facções em guerra.
 
+## Povos errantes e raças novas (pedido do grupo, 21/12; PROPOSTA, versão a decidir)
+**Nômades:** viajantes das raças andando pelo Overworld, sozinhos ou em caravana de 2 a 4, com nome, profissão, motivo da
+viagem e missão montados por sorteio de peças (quem é × o que perdeu × onde está × reviravolta). Alvos sempre criados pela
+própria missão. Reencontro: o nômade lembra do jogador e a história continua. Raros, longe de vilas, com teto por jogador.
+
+**Dissidentes hostis (um grupo por raça, nunca "a raça má"):** Herdeiros já têm os bandidos; Desbotados (Shadar que perderam
+o Véu); Sem-Volta (Mudapeles presos na forma de fera); Quebra-Juras (Feéricos que vivem de promessas rompidas); Carcereiros
+(Ventanos que querem Zéfira acorrentada); Ocos (Forjados de núcleo apagado cumprindo ordens antigas). Concept próprio antes
+de modelar; 2 tipos por grupo; golpes telegrafados; atacam nômades (evento de resgate).
+
+**Raças novas (candidatas; conceito → concept art → aprovação → NPCs, vila e traços):**
+- **Círios:** gente de cera com uma chama na cabeça. A chama é a vida: ferido, derrete e encurta. Ilumina em volta; chuva enfraquece.
+- **Uníssonos:** um fungo com uma só mente em muitos corpos. O que se conta a um, todos sabem, em qualquer vila ou estrada.
+- **Miríades:** milhares de mariposas vestindo manto e máscara. Desfazem-se em nuvem para atravessar inimigos.
+- **Avessos:** para eles o teto é o chão. Vila pendurada de cabeça para baixo em cavernas.
+- **Inacabados:** desenhados por um deus que parou no meio; partes do corpo são só contorno. Copiam o último golpe que viram.
+- **Lunares:** corpo de água de maré; força e humor mudam com a fase da lua do jogo.
+
 ## 0.12 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Visão (grupo, 21/12):** hoje o Arquipélago é um hub com ladrilhos. Ele vira um mundo próprio nos céus, no espírito do
 Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minérios, plantas e chefes espalhados.
