@@ -192,7 +192,7 @@ function wantedHold(p: Player, fam: string | undefined): string {
   const fight = !!lockTarget(p) || t - r.lastCombat < 140 || t - r.lastSwingTick < 140;
   const pf = PFX[fam];
   if (fam === "fists") return fight ? "hold_f_guard" : "none";
-  return `hold_${pf}_${fight ? "guard" : "carry"}`;
+  return fight ? `hold_${pf}_guard` : "none"; // "carry" (no ombro) volta depois da calibração
 }
 function familyOf(item: ItemStack | undefined): string | undefined {
   if (!item) return "fists";

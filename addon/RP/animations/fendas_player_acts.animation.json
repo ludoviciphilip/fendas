@@ -4879,42 +4879,15 @@
     }
    }
   },
-  "animation.fendas.hold_s_carry": {
-   "loop": true,
-   "animation_length": 2.0,
-   "bones": {
-    "rightArm": {
-     "rotation": [
-      "-this + (-30) + math.sin(query.anim_time * 140) * 1.2",
-      "-this + (0)",
-      "-this + (5)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      "-this + (-110)",
-      "-this + (0)",
-      "-this + (0)"
-     ]
-    }
-   }
-  },
   "animation.fendas.hold_s_guard": {
    "loop": true,
    "animation_length": 2.0,
    "bones": {
     "rightArm": {
      "rotation": [
-      "-this + (-50) + math.sin(query.anim_time * 140) * 1.5",
-      "-this + (20)",
+      "-this + (-30) + math.sin(query.anim_time * 140) * 1.5",
+      "-this + (8)",
       "-this + (0)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      45,
-      0,
-      0
      ]
     },
     "leftArm": {
@@ -4933,42 +4906,15 @@
     }
    }
   },
-  "animation.fendas.hold_a_carry": {
-   "loop": true,
-   "animation_length": 2.0,
-   "bones": {
-    "rightArm": {
-     "rotation": [
-      "-this + (-34) + math.sin(query.anim_time * 140) * 1.2",
-      "-this + (0)",
-      "-this + (6)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      "-this + (-115)",
-      "-this + (0)",
-      "-this + (0)"
-     ]
-    }
-   }
-  },
   "animation.fendas.hold_a_guard": {
    "loop": true,
    "animation_length": 2.0,
    "bones": {
     "rightArm": {
      "rotation": [
-      "-this + (-60) + math.sin(query.anim_time * 140) * 1.5",
-      "-this + (15)",
+      "-this + (-30) + math.sin(query.anim_time * 140) * 1.5",
+      "-this + (8)",
       "-this + (0)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      55,
-      0,
-      0
      ]
     },
     "leftArm": {
@@ -4987,42 +4933,15 @@
     }
    }
   },
-  "animation.fendas.hold_m_carry": {
-   "loop": true,
-   "animation_length": 2.0,
-   "bones": {
-    "rightArm": {
-     "rotation": [
-      "-this + (-30) + math.sin(query.anim_time * 140) * 1.2",
-      "-this + (0)",
-      "-this + (6)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      "-this + (-112)",
-      "-this + (0)",
-      "-this + (0)"
-     ]
-    }
-   }
-  },
   "animation.fendas.hold_m_guard": {
    "loop": true,
    "animation_length": 2.0,
    "bones": {
     "rightArm": {
      "rotation": [
-      "-this + (-45) + math.sin(query.anim_time * 140) * 1.5",
-      "-this + (20)",
+      "-this + (-30) + math.sin(query.anim_time * 140) * 1.5",
+      "-this + (8)",
       "-this + (0)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      40,
-      0,
-      0
      ]
     },
     "leftArm": {
@@ -5041,42 +4960,15 @@
     }
    }
   },
-  "animation.fendas.hold_sp_carry": {
-   "loop": true,
-   "animation_length": 2.0,
-   "bones": {
-    "rightArm": {
-     "rotation": [
-      "-this + (-15) + math.sin(query.anim_time * 140) * 1.2",
-      "-this + (0)",
-      "-this + (5)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      "-this + (-75)",
-      "-this + (0)",
-      "-this + (0)"
-     ]
-    }
-   }
-  },
   "animation.fendas.hold_sp_guard": {
    "loop": true,
    "animation_length": 2.0,
    "bones": {
     "rightArm": {
      "rotation": [
-      "-this + (-70) + math.sin(query.anim_time * 140) * 1.5",
-      "-this + (10)",
+      "-this + (-30) + math.sin(query.anim_time * 140) * 1.5",
+      "-this + (8)",
       "-this + (0)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      90,
-      0,
-      0
      ]
     },
     "leftArm": {
@@ -5095,42 +4987,15 @@
     }
    }
   },
-  "animation.fendas.hold_t_carry": {
-   "loop": true,
-   "animation_length": 2.0,
-   "bones": {
-    "rightArm": {
-     "rotation": [
-      "-this + (-15) + math.sin(query.anim_time * 140) * 1.2",
-      "-this + (0)",
-      "-this + (5)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      "-this + (-75)",
-      "-this + (0)",
-      "-this + (0)"
-     ]
-    }
-   }
-  },
   "animation.fendas.hold_t_guard": {
    "loop": true,
    "animation_length": 2.0,
    "bones": {
     "rightArm": {
      "rotation": [
-      "-this + (-70) + math.sin(query.anim_time * 140) * 1.5",
-      "-this + (10)",
+      "-this + (-30) + math.sin(query.anim_time * 140) * 1.5",
+      "-this + (8)",
       "-this + (0)"
-     ]
-    },
-    "rightItem": {
-     "rotation": [
-      90,
-      0,
-      0
      ]
     },
     "leftArm": {
@@ -5171,6 +5036,126 @@
      "rotation": [
       0,
       -5,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.calib_a": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      -30,
+      0,
+      5
+     ]
+    },
+    "rightItem": {
+     "rotation": [
+      -110,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.calib_b": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      -30,
+      0,
+      5
+     ]
+    },
+    "rightItem": {
+     "rotation": [
+      0,
+      -110,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.calib_c": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      -30,
+      0,
+      5
+     ]
+    },
+    "rightItem": {
+     "rotation": [
+      0,
+      0,
+      -110
+     ]
+    }
+   }
+  },
+  "animation.fendas.calib_d": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      -30,
+      0,
+      5
+     ]
+    },
+    "rightItem": {
+     "rotation": [
+      0,
+      0,
+      110
+     ]
+    }
+   }
+  },
+  "animation.fendas.calib_e": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      -30,
+      0,
+      5
+     ]
+    },
+    "rightItem": {
+     "rotation": [
+      0,
+      110,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.calib_f": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      -30,
+      0,
+      5
+     ]
+    },
+    "rightItem": {
+     "rotation": [
+      110,
+      0,
       0
      ]
     }

@@ -222,11 +222,14 @@ CARRY = {
 FIST_GUARD = {"rightArm": [-70, -12, 0], "leftArm": [-75, 12, 0], "body": [0, -5, 0]}
 
 HOLDS = {}
+# v0.6.3: no jogo a rotação do rightItem não bateu com a prévia (arma saía de lado). Enquanto calibramos
+# (/fendas:animteste → poses A–F), as posturas mexem só braço/corpo e deixam a arma na pegada vanilla.
 for fam in GUARD:
-    HOLDS[f"hold_{fam}_carry"] = {b: {"rotation": _abs(v, 1.2 if b == "rightArm" else 0)} for b, v in CARRY[fam].items()}
     g = GUARD[fam]
-    HOLDS[f"hold_{fam}_guard"] = {
-        b: {"rotation": _abs(v, 1.5 if b in ("rightArm", "leftArm") else 0) if b in ("rightArm", "leftArm") else v}
-        for b, v in g.items()
-    }
+    HOLDS[f"hold_{fam}_guard"] = {b: {"rotation": _abs(v, 1.5) if b in ("rightArm", "leftArm") else v} for b, v in g.items() if b != "rightItem"}
+    HOLDS[f"hold_{fam}_guard"]["rightArm"] = {"rotation": _abs([-30, 8, 0], 1.5)}
 HOLDS["hold_f_guard"] = {b: {"rotation": _abs(v, 1.5) if b != "body" else v} for b, v in FIST_GUARD.items()}
+# calibração: braço da "espada no ombro" + rotações candidatas do item (3 s cada)
+CALIB = {"a": [-110, 0, 0], "b": [0, -110, 0], "c": [0, 0, -110], "d": [0, 0, 110], "e": [0, 110, 0], "f": [110, 0, 0]}
+for k, v in CALIB.items():
+    HOLDS[f"calib_{k}"] = {"rightArm": {"rotation": [-30, 0, 5]}, "rightItem": {"rotation": v}}

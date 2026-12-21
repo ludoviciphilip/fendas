@@ -131,13 +131,14 @@ system.beforeEvents.startup.subscribe((ev) => {
     (origin) =>
       asPlayer(origin, (p) => {
         const run = (c: string) => () => void p.runCommand(c);
+        const pose = (k: string) => run(`playanimation @s animation.fendas.calib_${k} none 0.1 "query.anim_time > 2.6" fendas_act`);
         const seq: [string, () => void][] = [
-          ["§aD§f vanilla — dormindo (1,5 s)", run(`playanimation @s animation.player.sleeping none 0.1 "query.anim_time > 1.5" fendas_act`)],
-          ["§bF§f nossa antiga — lançar magia", run(`playanimation @s animation.fendas.cast_raise none 0.1 "" fendas_act`)],
-          ["§dG§f nova — giro da espada", () => playAct(p, "s_fin")],
-          ["§dH§f nova — salto do machado", () => playAct(p, "a_heavy")],
-          ["§dI§f nova — rolamento", () => playAct(p, "dodge")],
-          ["§dJ§f nova — combo de punhos", () => playAct(p, "f_c3")],
+          ["§eA§f arma no ombro?", pose("a")],
+          ["§eB§f arma no ombro?", pose("b")],
+          ["§eC§f arma no ombro?", pose("c")],
+          ["§eD§f arma no ombro?", pose("d")],
+          ["§eE§f arma no ombro?", pose("e")],
+          ["§eF§f arma no ombro?", pose("f")],
         ];
         seq.forEach(([label, fn], i) =>
           system.runTimeout(() => {
@@ -149,7 +150,7 @@ system.beforeEvents.startup.subscribe((ev) => {
             }
           }, 20 + i * 50)
         );
-        p.sendMessage("§7Fique em 3ª pessoa (F5) e me diga quais letras (D, F, G, H, I, J) mexeram o personagem.");
+        p.sendMessage("§7Segure uma espada, fique parado em 3ª pessoa e me diga, em cada letra (A–F), para onde a lâmina aponta.");
       })
   );
   cr.registerCommand(
