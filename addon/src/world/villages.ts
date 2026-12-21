@@ -42,6 +42,7 @@ import { countItem, takeItem } from "../ui/menu";
 import { registerStructureType, StructureTypeDef, structureSites } from "./placement";
 import { VilaLayout, buildLayout, localToVila } from "./estruturas";
 import { VILA_LAYOUTS } from "./vila_layouts";
+import { acenderVila, startAtmosfera } from "./atmosfera";
 import { awaitJob, withArea } from "../realm/arquipelago";
 import { CHAINS, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import { RACE_CHAIN_ORDER } from "../quests/side_quests";
@@ -1527,6 +1528,7 @@ export function registerVillage(plan: VillagePlan) {
       if (plan.layout) {
         const lr = rng(hashStr(siteId + ":layout"));
         yield* buildLayout(dim, center, plan.layout, { seed: hashStr(siteId), rnd: () => lr.next(), plants: VILA_PLANTS[plan.raceId] ?? VILA_PLANTS.padrao, loot: VILA_LOOT[plan.raceId] ?? {}, fillChest: (pos, items) => fillChest(dim, pos, items, lr) });
+        acenderVila(dim, center, plan.raceId);
         return;
       }
       const groundY = Math.round(center.y) - 1;
@@ -1912,6 +1914,7 @@ function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
 export function startVillages() {
   system.runInterval(ensureNpcs, 20);
   system.runInterval(ambientTick, 30);
+  startAtmosfera(villages);
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     const tags = ev.target.getTags();
     const roleTag = tags.find((t) => t.startsWith("vila_role:"));
@@ -1975,12 +1978,6 @@ registerVillage({
   biomePrefer: ["plains", "meadow", "savanna"],
   buildings: [],
   posts: layoutPosts(VILA_LAYOUTS.herdeiro, "vila_herdeiro:chain"),
-  ambient: (dim, center) => {
-    // fumaça da forja subindo da chaminé do landmark + faíscas ocasionais
-    const top = { x: center.x + 1, y: center.y + 11, z: center.z - 1 };
-    fx(dim, "fendas:smoke", top, { color: COL.branco, radius: 0.3, count: 2, speed: 0.4, life: 40 });
-    if (rand.chance(0.3)) fx(dim, "fendas:embers", { x: center.x, y: center.y + 2, z: center.z }, { color: COL.fogo, count: 2 });
-  },
 });
 
 registerVillage({
@@ -1992,14 +1989,6 @@ registerVillage({
   biomePrefer: ["forest", "flower", "dark_forest", "cherry"],
   buildings: [],
   posts: layoutPosts(VILA_LAYOUTS.feerico, "vila_feerico:chain"),
-  ambient: (dim, center) => {
-    // vagalumes/motes dourados subindo ao redor do Cogumelo-Trono
-    for (let i = 0; i < 3; i++) {
-      const a = rand.next() * Math.PI * 2;
-      const rad = rand.next() * 14;
-      fx(dim, "fendas:mote", { x: center.x + Math.cos(a) * rad, y: center.y + 1 + rand.next() * 3, z: center.z + Math.sin(a) * rad }, { color: COL.sagrado, count: 1, speed: 0.1, life: 60 });
-    }
-  },
 });
 
 // ---------------- vilas: Shadar, Mudapele, Ventano, Forjado ----------------
@@ -2061,15 +2050,6 @@ registerVillage({
   biomePrefer: ["dark_forest", "swamp", "taiga", "old_growth"],
   buildings: [],
   posts: layoutPosts(VILA_LAYOUTS.shadar, "vila_shadar:chain"),
-  ambient: (dim, center) => {
-    // névoa rasteira roxo-acinzentada + faíscas de ametista — nunca partícula quente aqui
-    for (let i = 0; i < 2; i++) {
-      const a = rand.next() * Math.PI * 2;
-      const rad = rand.next() * 20;
-      fx(dim, "fendas:mist", { x: center.x + Math.cos(a) * rad, y: center.y, z: center.z + Math.sin(a) * rad }, { color: COL.sombra, count: 1, speed: 0.05, life: 80 });
-    }
-    if (rand.chance(0.4)) fx(dim, "fendas:twinkle", { x: center.x - 8, y: center.y + 3, z: center.z + 14 }, { color: COL.arcano, count: 1 });
-  },
 });
 
 registerVillage({
@@ -2081,15 +2061,6 @@ registerVillage({
   biomePrefer: ["jungle", "forest", "taiga", "bamboo"],
   buildings: [],
   posts: layoutPosts(VILA_LAYOUTS.mudapele, "vila_mudapele:chain"),
-  ambient: (dim, center) => {
-    // fumaça do curtume + penas/pelos soltos ao vento + vagalumes à noite
-    fx(dim, "fendas:smoke", { x: center.x - 8, y: center.y + 2, z: center.z + 14 }, { color: COL.natureza, radius: 0.3, count: 1, speed: 0.2, life: 40 });
-    for (let i = 0; i < 2; i++) {
-      const a = rand.next() * Math.PI * 2;
-      const rad = rand.next() * 18;
-      fx(dim, rand.chance(0.5) ? "fendas:leaves" : "fendas:feathers", { x: center.x + Math.cos(a) * rad, y: center.y + 2, z: center.z + Math.sin(a) * rad }, { color: COL.natureza, count: 1 });
-    }
-  },
 });
 
 registerVillage({

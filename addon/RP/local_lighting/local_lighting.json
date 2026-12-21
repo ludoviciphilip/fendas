@@ -1,0 +1,185 @@
+{
+ "format_version": "1.21.120",
+ "minecraft:local_light_settings": {
+  "minecraft:soul_lantern": {
+   "light_color": "#1FD6D0",
+   "light_type": "static_light"
+  },
+  "minecraft:soul_torch": {
+   "light_color": "#1FD6D0",
+   "light_type": "static_light"
+  },
+  "minecraft:soul_campfire": {
+   "light_color": "#1FD6D0",
+   "light_type": "static_light"
+  },
+  "minecraft:soul_fire": {
+   "light_color": "#1FD6D0",
+   "light_type": "static_light"
+  },
+  "minecraft:warped_fungus": {
+   "light_color": "#1FD6D0",
+   "light_type": "static_light"
+  },
+  "minecraft:amethyst_cluster": {
+   "light_color": "#9A4DFF",
+   "light_type": "static_light"
+  },
+  "minecraft:large_amethyst_bud": {
+   "light_color": "#9A4DFF",
+   "light_type": "static_light"
+  },
+  "minecraft:medium_amethyst_bud": {
+   "light_color": "#9A4DFF",
+   "light_type": "static_light"
+  },
+  "minecraft:small_amethyst_bud": {
+   "light_color": "#9A4DFF",
+   "light_type": "static_light"
+  },
+  "minecraft:crying_obsidian": {
+   "light_color": "#9A4DFF",
+   "light_type": "static_light"
+  },
+  "minecraft:pearlescent_froglight": {
+   "light_color": "#9A4DFF",
+   "light_type": "static_light"
+  },
+  "minecraft:torch": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:lantern": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:campfire": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:fire": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:lava": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:flowing_lava": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:lit_furnace": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:lit_blast_furnace": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:lit_smoker": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:lit_pumpkin": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:magma": {
+   "light_color": "#FF8A36",
+   "light_type": "static_light"
+  },
+  "minecraft:glowstone": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:shroomlight": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:ochre_froglight": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:lit_redstone_lamp": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:copper_bulb": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:exposed_copper_bulb": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:weathered_copper_bulb": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:oxidized_copper_bulb": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:waxed_copper_bulb": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:waxed_exposed_copper_bulb": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:waxed_weathered_copper_bulb": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:waxed_oxidized_copper_bulb": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "minecraft:glow_lichen": {
+   "light_color": "#3FF0B8",
+   "light_type": "static_light"
+  },
+  "minecraft:sea_pickle": {
+   "light_color": "#3FF0B8",
+   "light_type": "static_light"
+  },
+  "minecraft:verdant_froglight": {
+   "light_color": "#3FF0B8",
+   "light_type": "static_light"
+  },
+  "minecraft:sea_lantern": {
+   "light_color": "#A9D8FF",
+   "light_type": "static_light"
+  },
+  "minecraft:end_rod": {
+   "light_color": "#A9D8FF",
+   "light_type": "static_light"
+  },
+  "minecraft:beacon": {
+   "light_color": "#A9D8FF",
+   "light_type": "static_light"
+  },
+  "fendas:luz_teal": {
+   "light_color": "#1FD6D0",
+   "light_type": "static_light"
+  },
+  "fendas:luz_violeta": {
+   "light_color": "#9A4DFF",
+   "light_type": "static_light"
+  },
+  "fendas:luz_ambar": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
+  },
+  "fendas:luz_turquesa": {
+   "light_color": "#3FF0B8",
+   "light_type": "static_light"
+  },
+  "fendas:luz_fria": {
+   "light_color": "#A9D8FF",
+   "light_type": "static_light"
+  }
+ }
+}

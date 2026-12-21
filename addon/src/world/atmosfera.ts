@@ -1,0 +1,191 @@
+// ======================= ATMOSFERA DAS VILAS (v0.11.14) =======================
+// Neblina por jogador (/fog push com RP/fogs/vila_*.json), luz colorida (blocos fendas:luz_*, cor no Vibrant
+// Visuals) e partículas enviadas só a quem está na vila. Dados gerados por scripts/gen_atmos.py.
+import { Dimension, Player, Vector3, system, world } from "@minecraft/server";
+import { COL, RGBA, distXZ, fxFor, isOverworld, log, rand } from "../core/util";
+import type { VilaLayout } from "./estruturas";
+import { VILA_LAYOUTS } from "./vila_layouts";
+
+interface Halo {
+  /** trecho do id das construções que ganham este brilho */
+  em: string;
+  /** altura acima do chão */
+  y: number;
+  cor: RGBA;
+  /** luz real: bloco e pontos em volta (raio 0 = no centro) */
+  luz?: string;
+  raio?: number;
+  n?: number;
+  tam?: number;
+}
+interface Atmos {
+  nevoa?: { cor: RGBA; tam: number; n: number; soNoite?: boolean };
+  motes?: { id: string; cor: RGBA; alto: number; chance: number; vida: number; soNoite?: boolean }[];
+  halos: Halo[];
+}
+const TEAL: RGBA = [0.12, 0.85, 0.82, 0.5];
+const VIOLETA: RGBA = [0.6, 0.3, 1, 0.5];
+const AMBAR: RGBA = [1, 0.7, 0.3, 0.4];
+const TURQUESA: RGBA = [0.25, 0.95, 0.72, 0.45];
+const FRIA: RGBA = [0.66, 0.85, 1, 0.4];
+
+export const ATMOS: Record<string, Atmos> = {
+  shadar: {
+    nevoa: { cor: [0.4, 0.26, 0.66, 0.2], tam: 2.2, n: 3 },
+    motes: [
+      { id: "fendas:twinkle", cor: [0.7, 0.45, 1, 1], alto: 5, chance: 0.7, vida: 2.5 },
+      { id: "fendas:mote", cor: [0.2, 0.9, 0.88, 0.8], alto: 9, chance: 0.6, vida: 5 },
+    ],
+    halos: [
+      { em: "torre_veu", y: 3, cor: TEAL, luz: "fendas:luz_teal", raio: 10, n: 8, tam: 3 },
+      { em: "torre_veu", y: 10, cor: TEAL, luz: "fendas:luz_teal", raio: 9, n: 4, tam: 3.5 },
+      { em: "mercado", y: 6, cor: VIOLETA, luz: "fendas:luz_violeta", raio: 5, n: 4, tam: 2 },
+      { em: "ametista", y: 4, cor: VIOLETA, luz: "fendas:luz_violeta", raio: 3, n: 2, tam: 1.8 },
+      { em: "poste", y: 6, cor: TEAL, tam: 1.6 },
+    ],
+  },
+  feerico: {
+    nevoa: { cor: [0.62, 0.85, 0.8, 0.12], tam: 2, n: 2 },
+    motes: [
+      { id: "fendas:mote", cor: [1, 0.85, 0.4, 1], alto: 6, chance: 1, vida: 6 },
+      { id: "fendas:mote", cor: [0.4, 1, 0.8, 0.9], alto: 10, chance: 0.7, vida: 6 },
+    ],
+    halos: [
+      { em: "trono", y: 3, cor: TURQUESA, luz: "fendas:luz_turquesa", raio: 12, n: 8, tam: 2.6 },
+      { em: "jardim", y: 3, cor: TURQUESA, luz: "fendas:luz_turquesa", tam: 1.8 },
+      { em: "cogumelo", y: 4, cor: TURQUESA, luz: "fendas:luz_turquesa", raio: 4, n: 1, tam: 1.6 },
+    ],
+  },
+  mudapele: {
+    nevoa: { cor: [0.6, 0.62, 0.5, 0.1], tam: 2, n: 1, soNoite: true },
+    motes: [{ id: "fendas:leaves", cor: COL.natureza, alto: 7, chance: 0.5, vida: 5 }],
+    halos: [
+      { em: "fogueira", y: 2, cor: AMBAR, tam: 2.4 },
+      { em: "totem", y: 3, cor: AMBAR, luz: "fendas:luz_ambar", raio: 8, n: 4, tam: 1.8 },
+    ],
+  },
+  herdeiro: {
+    motes: [{ id: "fendas:mote", cor: [1, 0.85, 0.55, 0.7], alto: 4, chance: 0.4, vida: 5, soNoite: true }],
+    halos: [
+      { em: "fogueira", y: 2, cor: AMBAR, tam: 2.6 },
+      { em: "poste", y: 5, cor: AMBAR, tam: 1.6 },
+      { em: "forja_moinho", y: 4, cor: AMBAR, luz: "fendas:luz_ambar", raio: 10, n: 3, tam: 1.8 },
+    ],
+  },
+  ventano: {
+    motes: [{ id: "fendas:feathers", cor: COL.vento, alto: 12, chance: 0.6, vida: 6 }],
+    halos: [{ em: "observatorio", y: 4, cor: FRIA, luz: "fendas:luz_fria", raio: 11, n: 6, tam: 2.2 }],
+  },
+  forjado: {
+    nevoa: { cor: [0.75, 0.68, 0.6, 0.12], tam: 1.8, n: 1 },
+    motes: [{ id: "fendas:embers", cor: COL.cobre, alto: 4, chance: 0.7, vida: 2 }],
+    halos: [{ em: "coracao", y: 4, cor: AMBAR, luz: "fendas:luz_ambar", raio: 12, n: 6, tam: 2.4 }],
+  },
+};
+
+/** pontos (relativos ao centro) de cada brilho de uma vila */
+function pontos(race: string, L: VilaLayout): { dx: number; y: number; dz: number; h: Halo }[] {
+  const out: { dx: number; y: number; dz: number; h: Halo }[] = [];
+  for (const h of ATMOS[race]?.halos ?? [])
+    for (const p of L.places) {
+      if (!p.id.includes(h.em) || Math.hypot(p.dx, p.dz) > L.footprint) continue;
+      const n = h.raio ? (h.n ?? 1) : 1;
+      for (let i = 0; i < n; i++) {
+        const a = ((i + 0.5) / n) * Math.PI * 2;
+        out.push({ dx: Math.round(p.dx + Math.cos(a) * (h.raio ?? 0)), y: h.y, dz: Math.round(p.dz + Math.sin(a) * (h.raio ?? 0)), h });
+      }
+    }
+  return out;
+}
+const cache = new Map<string, ReturnType<typeof pontos>>();
+function pontosDe(race: string) {
+  let c = cache.get(race);
+  if (!c && VILA_LAYOUTS[race]) cache.set(race, (c = pontos(race, VILA_LAYOUTS[race])));
+  return c ?? [];
+}
+
+/** acende as luzes coloridas depois da obra: só em ar, subindo até 5 blocos se o ponto estiver ocupado */
+export function acenderVila(dim: Dimension, center: Vector3, race: string): number {
+  const cx = Math.round(center.x - 0.5), cz = Math.round(center.z - 0.5), gy = Math.round(center.y) - 1;
+  let n = 0;
+  for (const p of pontosDe(race)) {
+    if (!p.h.luz) continue;
+    for (let k = 0; k < 6; k++) {
+      try {
+        const b = dim.getBlock({ x: cx + p.dx, y: gy + p.y + k, z: cz + p.dz });
+        if (!b?.isAir) continue;
+        b.setType(p.h.luz);
+        n++;
+      } catch (e) {
+        log("atmosfera: luz falhou", p.h.luz, String(e));
+      }
+      break;
+    }
+  }
+  return n;
+}
+
+function noite(): boolean {
+  const t = world.getTimeOfDay();
+  return t > 12500 && t < 23500;
+}
+
+/** partículas de UM jogador dentro da vila; chamado a cada 10 ticks */
+function particulas(p: Player, center: Vector3, race: string) {
+  const A = ATMOS[race];
+  const only = [p];
+  const at = (r: number, y: number): Vector3 => {
+    const a = rand.next() * Math.PI * 2;
+    const d = 3 + rand.next() * r;
+    return { x: p.location.x + Math.cos(a) * d, y, z: p.location.z + Math.sin(a) * d };
+  };
+  const escuro = noite();
+  if (A.nevoa && (escuro || !A.nevoa.soNoite) && rand.chance(0.5)) fxFor(only, "fendas:nevoa", at(18, center.y + 0.5), { color: A.nevoa.cor, count: A.nevoa.n, size: A.nevoa.tam, radius: 4, life: 7 });
+  for (const m of A.motes ?? []) if ((escuro || !m.soNoite) && rand.chance(m.chance)) fxFor(only, m.id, at(16, center.y + rand.next() * m.alto), { color: m.cor, count: 1, speed: 0.15, life: m.vida });
+  // brilho em volta das luzes: some com a distância e fica fraco de dia
+  const P = pontosDe(race);
+  for (let i = 0; i < Math.min(6, P.length); i++) {
+    const q = P[Math.floor(rand.next() * P.length)];
+    const loc = { x: center.x + q.dx, y: center.y - 1 + q.y + 0.5, z: center.z + q.dz };
+    if (distXZ(loc, p.location) > 44) continue;
+    const c = q.h.cor;
+    fxFor(only, "fendas:glow", loc, { color: [c[0], c[1], c[2], (c[3] ?? 0.4) * (escuro ? 0.7 : 0.25)], size: q.h.tam ?? 2, life: 2.5 });
+  }
+}
+
+const naVila = new Map<string, string>(); // jogador -> povo da vila em que está
+function neblina(p: Player, race: string | undefined) {
+  const cur = naVila.get(p.id);
+  if (cur === (race ?? "")) return;
+  try {
+    p.runCommand("fog @s remove fendas_vila"); // fica salva no jogador entre sessões: sempre limpa antes
+  } catch {} // o comando falha quando não havia nenhuma
+  try {
+    if (race) p.runCommand(`fog @s push fendas:vila_${race} fendas_vila`);
+  } catch (e) {
+    log("atmosfera: neblina falhou", race, String(e));
+  }
+  naVila.set(p.id, race ?? "");
+}
+/** povo da vila cuja neblina está ativa no jogador ("" = nenhuma); para os testes */
+export const neblinaDe = (p: Player) => naVila.get(p.id);
+
+export function startAtmosfera(vilas: () => { raceId: string; center: Vector3 }[]) {
+  world.afterEvents.playerLeave.subscribe((ev) => naVila.delete(ev.playerId));
+  system.runInterval(() => {
+    const all = vilas();
+    for (const p of world.getAllPlayers()) {
+      try {
+        const dentro = naVila.get(p.id);
+        // entra a 46 blocos do centro e só sai a 58: sem piscar na borda
+        const v = isOverworld(p.dimension)
+          ? all.find((q) => q.raceId in ATMOS && distXZ(q.center, p.location) < (dentro === q.raceId ? 58 : 46) && Math.abs(q.center.y - p.location.y) < 70)
+          : undefined;
+        neblina(p, v?.raceId);
+        if (v) particulas(p, v.center, v.raceId);
+      } catch (e) {
+        log("atmosfera:", String(e));
+      }
+    }
+  }, 10);
+}

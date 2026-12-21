@@ -1,46 +1,66 @@
 {
-  "format_version": [
-    1,
-    1,
-    0
-  ],
-  "fendas:cloudstone": {
-    "sound": "stone"
-  },
-  "fendas:cloudstone_bricks": {
-    "sound": "stone"
-  },
-  "fendas:sky_marble": {
-    "sound": "stone"
-  },
-  "fendas:sky_marble_bricks": {
-    "sound": "stone"
-  },
-  "fendas:sky_marble_pillar": {
-    "sound": "stone"
-  },
-  "fendas:storm_crystal": {
-    "sound": "amethyst_cluster"
-  },
-  "fendas:rune_copper_bricks": {
-    "sound": "copper"
-  },
-  "fendas:cloud_block": {
-    "sound": "wool"
-  },
-  "fendas:celestial_turf": {
-    "sound": "grass"
-  },
-  "fendas:feather_grass": {
-    "sound": "grass"
-  },
-  "fendas:starflower": {
-    "sound": "grass"
-  },
-  "fendas:aether_glass": {
-    "sound": "glass"
-  },
-  "fendas:gold_trim": {
-    "sound": "stone"
-  }
+ "format_version": [
+  1,
+  1,
+  0
+ ],
+ "fendas:cloudstone": {
+  "sound": "stone"
+ },
+ "fendas:cloudstone_bricks": {
+  "sound": "stone"
+ },
+ "fendas:sky_marble": {
+  "sound": "stone"
+ },
+ "fendas:sky_marble_bricks": {
+  "sound": "stone"
+ },
+ "fendas:sky_marble_pillar": {
+  "sound": "stone"
+ },
+ "fendas:storm_crystal": {
+  "sound": "amethyst_cluster"
+ },
+ "fendas:rune_copper_bricks": {
+  "sound": "copper"
+ },
+ "fendas:cloud_block": {
+  "sound": "wool"
+ },
+ "fendas:celestial_turf": {
+  "sound": "grass"
+ },
+ "fendas:feather_grass": {
+  "sound": "grass"
+ },
+ "fendas:starflower": {
+  "sound": "grass"
+ },
+ "fendas:aether_glass": {
+  "sound": "glass"
+ },
+ "fendas:gold_trim": {
+  "sound": "stone"
+ },
+ "fendas:luz_teal": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_violeta": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_ambar": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_turquesa": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_fria": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ }
 }

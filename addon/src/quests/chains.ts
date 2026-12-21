@@ -347,7 +347,7 @@ function groundSpot(dim: Dimension, x: number, z: number): Vector3 | undefined {
       const b = dim.getBlock({ x, y, z });
       if (!b) return undefined;
       if (b.isLiquid) return undefined;
-      if (b.isAir || /leaves|_log|_wood|mushroom|vine|bamboo|grass$|fern|flower|bush|snow_layer|sapling|petals|litter/.test(b.typeId)) continue;
+      if (b.isAir || /fendas:luz_|leaves|_log|_wood|mushroom|vine|bamboo|grass$|fern|flower|bush|snow_layer|sapling|petals|litter/.test(b.typeId)) continue;
       return b.above(1)?.isLiquid || !b.above(2)?.isAir ? undefined : { x: x + 0.5, y: y + 1, z: z + 0.5 };
     }
   } catch {}

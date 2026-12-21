@@ -1,56 +1,59 @@
 {
-  "resource_pack_name": "fendas",
-  "texture_name": "atlas.terrain",
-  "padding": 8,
-  "num_mip_levels": 4,
-  "texture_data": {
-    "fendas_cloudstone": {
-      "textures": "textures/blocks/fendas_cloudstone"
-    },
-    "fendas_cloudstone_bricks": {
-      "textures": "textures/blocks/fendas_cloudstone_bricks"
-    },
-    "fendas_sky_marble": {
-      "textures": "textures/blocks/fendas_sky_marble"
-    },
-    "fendas_sky_marble_bricks": {
-      "textures": "textures/blocks/fendas_sky_marble_bricks"
-    },
-    "fendas_sky_marble_pillar": {
-      "textures": "textures/blocks/fendas_sky_marble_pillar"
-    },
-    "fendas_sky_marble_pillar_top": {
-      "textures": "textures/blocks/fendas_sky_marble_pillar_top"
-    },
-    "fendas_storm_crystal": {
-      "textures": "textures/blocks/fendas_storm_crystal"
-    },
-    "fendas_rune_copper_bricks": {
-      "textures": "textures/blocks/fendas_rune_copper_bricks"
-    },
-    "fendas_cloud_block": {
-      "textures": "textures/blocks/fendas_cloud_block"
-    },
-    "fendas_celestial_turf_top": {
-      "textures": "textures/blocks/fendas_celestial_turf_top"
-    },
-    "fendas_celestial_turf_bottom": {
-      "textures": "textures/blocks/fendas_celestial_turf_bottom"
-    },
-    "fendas_celestial_turf_side": {
-      "textures": "textures/blocks/fendas_celestial_turf_side"
-    },
-    "fendas_feather_grass": {
-      "textures": "textures/blocks/fendas_feather_grass"
-    },
-    "fendas_starflower": {
-      "textures": "textures/blocks/fendas_starflower"
-    },
-    "fendas_aether_glass": {
-      "textures": "textures/blocks/fendas_aether_glass"
-    },
-    "fendas_gold_trim": {
-      "textures": "textures/blocks/fendas_gold_trim"
-    }
+ "resource_pack_name": "fendas",
+ "texture_name": "atlas.terrain",
+ "padding": 8,
+ "num_mip_levels": 4,
+ "texture_data": {
+  "fendas_cloudstone": {
+   "textures": "textures/blocks/fendas_cloudstone"
+  },
+  "fendas_cloudstone_bricks": {
+   "textures": "textures/blocks/fendas_cloudstone_bricks"
+  },
+  "fendas_sky_marble": {
+   "textures": "textures/blocks/fendas_sky_marble"
+  },
+  "fendas_sky_marble_bricks": {
+   "textures": "textures/blocks/fendas_sky_marble_bricks"
+  },
+  "fendas_sky_marble_pillar": {
+   "textures": "textures/blocks/fendas_sky_marble_pillar"
+  },
+  "fendas_sky_marble_pillar_top": {
+   "textures": "textures/blocks/fendas_sky_marble_pillar_top"
+  },
+  "fendas_storm_crystal": {
+   "textures": "textures/blocks/fendas_storm_crystal"
+  },
+  "fendas_rune_copper_bricks": {
+   "textures": "textures/blocks/fendas_rune_copper_bricks"
+  },
+  "fendas_cloud_block": {
+   "textures": "textures/blocks/fendas_cloud_block"
+  },
+  "fendas_celestial_turf_top": {
+   "textures": "textures/blocks/fendas_celestial_turf_top"
+  },
+  "fendas_celestial_turf_bottom": {
+   "textures": "textures/blocks/fendas_celestial_turf_bottom"
+  },
+  "fendas_celestial_turf_side": {
+   "textures": "textures/blocks/fendas_celestial_turf_side"
+  },
+  "fendas_feather_grass": {
+   "textures": "textures/blocks/fendas_feather_grass"
+  },
+  "fendas_starflower": {
+   "textures": "textures/blocks/fendas_starflower"
+  },
+  "fendas_aether_glass": {
+   "textures": "textures/blocks/fendas_aether_glass"
+  },
+  "fendas_gold_trim": {
+   "textures": "textures/blocks/fendas_gold_trim"
+  },
+  "fendas_vazio": {
+   "textures": "textures/blocks/fendas_vazio"
   }
+ }
 }

@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_forjado"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 26,
+    "fog_end": 180,
+    "fog_color": "#7A5A44",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 26,
+    "fog_end": 180,
+    "fog_color": "#7A5A44",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.045,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.34,
+      0.24,
+      0.16
+     ],
+     "absorption": [
+      0.08,
+      0.11,
+      0.14
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}

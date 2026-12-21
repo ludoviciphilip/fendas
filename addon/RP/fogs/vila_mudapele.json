@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_mudapele"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 30,
+    "fog_end": 190,
+    "fog_color": "#4E5A3C",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 30,
+    "fog_end": 190,
+    "fog_color": "#4E5A3C",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.04,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.26,
+      0.28,
+      0.16
+     ],
+     "absorption": [
+      0.06,
+      0.05,
+      0.12
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}

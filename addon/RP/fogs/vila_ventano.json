@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_ventano"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 40,
+    "fog_end": 240,
+    "fog_color": "#B9D3E6",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 40,
+    "fog_end": 240,
+    "fog_color": "#B9D3E6",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.03,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.34,
+      0.4,
+      0.48
+     ],
+     "absorption": [
+      0.07,
+      0.04,
+      0.02
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,89 @@
+#!/usr/bin/python3
+"""Atmosfera (v0.11.14): luz colorida por bloco (Vibrant Visuals), neblina por povo e a névoa rasteira.
+Roda no build.sh depois de gen_blocks.py e gen_particles.py.
+- RP/local_lighting/local_lighting.json: cor da luz estática (recurso estável desde a 1.26.10; sem VV a luz fica branca)
+- BP/blocks/luz_*.json: blocos invisíveis que só emitem luz colorida
+- RP/fogs/vila_*.json: aplicadas por jogador com /fog push (src/world/atmosfera.ts)
+- RP/particles/nevoa.json: bolsões grandes e lentos rente ao chão
+"""
+import copy, json
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+BP, RP = ROOT / "BP", ROOT / "RP"
+
+
+def w(p, o):
+    p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n")
+
+
+TEAL, VIOLETA, AMBAR, FOGO, TURQUESA, FRIA, VERDE = "#1FD6D0", "#9A4DFF", "#FFB347", "#FF8A36", "#3FF0B8", "#A9D8FF", "#8BE86A"
+LUZES = {"luz_teal": TEAL, "luz_violeta": VIOLETA, "luz_ambar": AMBAR, "luz_turquesa": TURQUESA, "luz_fria": FRIA}
+VANILLA = {
+    TEAL: ["soul_lantern", "soul_torch", "soul_campfire", "soul_fire", "warped_fungus"],
+    VIOLETA: ["amethyst_cluster", "large_amethyst_bud", "medium_amethyst_bud", "small_amethyst_bud", "crying_obsidian", "pearlescent_froglight"],
+    FOGO: ["torch", "lantern", "campfire", "fire", "lava", "flowing_lava", "lit_furnace", "lit_blast_furnace", "lit_smoker", "jack_o_lantern", "lit_pumpkin", "magma"],
+    AMBAR: ["glowstone", "shroomlight", "ochre_froglight", "lit_redstone_lamp"] + [p + "copper_bulb" for p in ("", "exposed_", "weathered_", "oxidized_", "waxed_", "waxed_exposed_", "waxed_weathered_", "waxed_oxidized_")],
+    TURQUESA: ["glow_lichen", "sea_pickle", "verdant_froglight"],
+    FRIA: ["sea_lantern", "end_rod", "beacon"],
+}
+ok = {i["name"] for i in json.loads((ROOT.parent / "ref/bedrock-samples/metadata/vanilladata_modules/mojang-blocks.json").read_text())["data_items"]}
+loc = {}
+for cor, ids in VANILLA.items():
+    for i in ids:
+        if "minecraft:" + i in ok: loc["minecraft:" + i] = {"light_color": cor, "light_type": "static_light"}
+        else: print("ignorado (não existe):", i)
+for i, cor in LUZES.items():
+    loc["fendas:" + i] = {"light_color": cor, "light_type": "static_light"}
+w(RP / "local_lighting/local_lighting.json", {"format_version": "1.21.120", "minecraft:local_light_settings": loc})
+
+# ---- blocos de luz invisíveis ----
+Image.new("RGBA", (16, 16), (0, 0, 0, 0)).save(RP / "textures/blocks/fendas_vazio.png")
+tt = json.loads((RP / "textures/terrain_texture.json").read_text())
+tt["texture_data"]["fendas_vazio"] = {"textures": "textures/blocks/fendas_vazio"}
+w(RP / "textures/terrain_texture.json", tt)
+bj = json.loads((RP / "blocks.json").read_text())
+for i in LUZES:
+    w(BP / f"blocks/{i}.json", {"format_version": "1.26.0", "minecraft:block": {
+        "description": {"identifier": "fendas:" + i, "menu_category": {"category": "none"}},
+        "components": {
+            "minecraft:geometry": "minecraft:geometry.full_block",
+            "minecraft:material_instances": {"*": {"texture": "fendas_vazio", "render_method": "alpha_test", "ambient_occlusion": False, "face_dimming": False}},
+            "minecraft:collision_box": False, "minecraft:selection_box": False,
+            "minecraft:light_emission": 13, "minecraft:light_dampening": 0, "minecraft:replaceable": {},
+            "minecraft:destructible_by_mining": {"seconds_to_destroy": 0}, "minecraft:destructible_by_explosion": {"explosion_resistance": 0}}}})
+    bj["fendas:" + i] = {"textures": "fendas_vazio", "sound": "glass"}
+w(RP / "blocks.json", bj)
+
+# ---- neblinas: (cor, início, fim, densidade, espalhamento, absorção) ----
+NEBLINA = {
+    "shadar": ("#2A1C48", 8, 110, .075, [.30, .20, .55], [.20, .26, .08]),
+    "feerico": ("#5E8F8A", 24, 170, .05, [.22, .42, .38], [.14, .05, .07]),
+    "mudapele": ("#4E5A3C", 30, 190, .04, [.26, .28, .16], [.06, .05, .12]),
+    "herdeiro": ("#C9A27C", 48, 260, .022, [.34, .25, .17], [.02, .05, .09]),
+    "ventano": ("#B9D3E6", 40, 240, .03, [.34, .40, .48], [.07, .04, .02]),
+    "forjado": ("#7A5A44", 26, 180, .045, [.34, .24, .16], [.08, .11, .14]),
+}
+for n, (cor, a, b, dens, sc, ab) in NEBLINA.items():
+    ar = {"fog_start": a, "fog_end": b, "fog_color": cor, "render_distance_type": "fixed"}
+    w(RP / f"fogs/vila_{n}.json", {"format_version": "1.21.90", "minecraft:fog_settings": {
+        "description": {"identifier": "fendas:vila_" + n},
+        "distance": {"air": ar, "weather": ar},
+        "volumetric": {"density": {"air": {"max_density": dens, "zero_density_height": 320.0, "max_density_height": 320.0}},
+                       "media_coefficients": {"air": {"scattering": sc, "absorption": ab}},
+                       "henyey_greenstein_g": {"air": {"henyey_greenstein_g": .45}}}}})
+
+# ---- névoa rasteira ----
+p = copy.deepcopy(json.loads((RP / "particles/mist.json").read_text())); e = p["particle_effect"]; c = e["components"]
+e["description"]["identifier"] = "fendas:nevoa"
+c.pop("minecraft:emitter_shape_sphere")
+c["minecraft:emitter_shape_box"] = {"half_dimensions": ["variable.radius ?? 3", 0.3, "variable.radius ?? 3"], "direction": ["math.random(-1, 1)", 0.05, "math.random(-1, 1)"]}
+c["minecraft:particle_initial_speed"] = "(variable.speed ?? 0.25) * math.random(0.5, 1)"
+c["minecraft:particle_initial_spin"] = {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-6, 6)"}
+c["minecraft:particle_lifetime_expression"] = {"max_lifetime": "(variable.life ?? 7) * math.random(0.8, 1.2)"}
+c["minecraft:particle_motion_dynamic"] = {}
+t = "(variable.size ?? 1.6) * (0.8 + 0.5 * variable.particle_age / variable.particle_lifetime)"
+c["minecraft:particle_appearance_billboard"]["size"] = [t, t]
+w(RP / "particles/nevoa.json", p)
+print(len(loc), "luzes,", len(NEBLINA), "neblinas")

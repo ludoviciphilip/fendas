@@ -1,5 +1,7 @@
 /** Reconstrói uma vila da zona de teste (nunca a de jogador). scriptevent fendas:simrefaz [raca] */
-import { system, world } from "@minecraft/server";
+import { GameMode, Player, system, world } from "@minecraft/server";
+import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
+import { neblinaDe } from "../world/atmosfera";
 import { log } from "../core/util";
 import { allVillages, rebuildVillage } from "../world/villages";
 import { localToVila } from "../world/estruturas";
@@ -46,6 +48,24 @@ async function run(raca: string) {
           const b = dim.getBlock({ x: X + o.dx, y: Y + y, z: Z + o.dz });
           return !b || b.isAir || /carpet|grass$|fern|mushroom|bush/.test(b.typeId);
         })));
+        let luzes = 0;
+        for (let dx = -14; dx <= 14; dx++) for (let dz = -14; dz <= 14; dz++) for (let y = 2; y < 17; y++) if (dim.getBlock({ x: X + dx, y: Y + y, z: Z + dz })?.typeId.startsWith("fendas:luz_")) luzes++;
+        check("luzes coloridas acesas", luzes >= 3, String(luzes));
+        const bot = spawnSimulatedPlayer({ dimension: dim, x: c.x, y: c.y + 30, z: c.z - 30 }, "Andarilho" + (system.currentTick % 1000), GameMode.Creative) as unknown as Player;
+        await wait(40);
+        check("neblina da vila aplicada", neblinaDe(bot) === raca, String(neblinaDe(bot)));
+        let cmd = "";
+        try {
+          cmd = String(bot.runCommand(`fog @s push fendas:vila_${raca} teste`).successCount);
+          bot.runCommand("fog @s remove teste");
+        } catch (e) {
+          cmd = String(e);
+        }
+        check("comando de neblina aceito", cmd === "1", cmd);
+        bot.teleport({ x: c.x + 90, y: c.y + 30, z: c.z });
+        await wait(30);
+        check("neblina sai ao deixar a vila", neblinaDe(bot) === "", String(neblinaDe(bot)));
+        (bot as unknown as { disconnect(): void }).disconnect();
         check("entradas livres", livres.length === L.places.filter((q) => q.role).length, L.places.filter((q) => q.role && !livres.includes(q)).map((q) => q.id).join(","));
       }
       const it = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: 45 });
