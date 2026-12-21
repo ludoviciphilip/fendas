@@ -8,7 +8,9 @@ import { DIM_ARQ, DIM_EXP, distXZ, log } from "../core/util";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { getRT, maxMp, maxSt, setClass, spendSt } from "../combat/state";
 import { castSelected } from "../classes/abilities";
+import { activeProjectiles } from "../combat/projectiles";
 import { lastAct } from "../combat/anim";
+import { lockTarget, toggleLock } from "../combat/lockon";
 import { comboState, tryDash, tryDodge } from "../combat/combat";
 import { CLASSES } from "../classes/defs";
 import { ISLAND_BY_ID, SANT_SPAWN, TRONO, arqDim, ensureGenerated, goArq, goHome } from "../realm/arquipelago";
@@ -149,6 +151,57 @@ async function testClasses(p: SimulatedPlayer) {
       target.remove();
     } catch {}
     p.teleport({ x: 0.5, y: 101, z: 6.5 }, { facingLocation: { x: 0.5, y: 101.5, z: 10.5 } });
+    await wait(5);
+  }
+}
+
+// trava de alvo: com o alvo travado, as habilidades acertam mesmo olhando para o lado
+async function testLockSkills(p: SimulatedPlayer) {
+  const dim = arqDim();
+  const cases: [string, number][] = [["mago", 7], ["arqueiro", 7], ["assassino", 7], ["monge", 3], ["bruxo", 7], ["feiticeiro", 7]];
+  for (const [cls, far] of cases) {
+    setClass(p, cls);
+    const r = getRT(p);
+    const d = getData(p);
+    r.cd.clear();
+    r.st = maxSt(d);
+    r.mp = maxMp(d);
+    await tpWait(p, { x: 0.5, y: 101, z: 2.5 }, { dimension: dim });
+    const tpos = { x: 0.5, y: 101, z: 2.5 + far };
+    const target = dim.spawnEntity("minecraft:villager_v2", tpos);
+    target.addTag("fendas_inimigo");
+    target.addEffect("slowness", 400, { amplifier: 255, showParticles: false });
+    const pin = system.runInterval(() => {
+      try {
+        if (target.isValid && distXZ(target.location, tpos) > 0.3 && cls !== "assassino") target.teleport(tpos);
+      } catch {}
+    }, 1);
+    await wait(4);
+    p.lookAtEntity(target, LookDuration.Continuous); // olha para o alvo e trava
+    await wait(8);
+    toggleLock(p);
+    const locked = lockTarget(p)?.id === target.id;
+    p.setRotation({ x: 0, y: -90 }); // agora olhando para +X, 90° do alvo
+    p.lookAtLocation({ x: 10.5, y: 102, z: 2.5 }, LookDuration.Continuous);
+    await wait(6);
+    const hp0 = hp(target);
+    const mp0 = r.mp, st0 = r.st;
+    castSelected(p);
+    const nproj = activeProjectiles();
+    await wait(3);
+    const behind = distXZ(p.location, target.location) < 2.2;
+    await wait(37);
+    const info = `mp ${mp0.toFixed(0)}→${r.mp.toFixed(0)} st ${st0.toFixed(0)}→${r.st.toFixed(0)} proj=${nproj} hp ${hp0}→${hp(target)} dist=${distXZ(p.location, target.location).toFixed(1)} abil=${getData(p).abil}`;
+    let effect = "";
+    if (cls === "assassino") effect = behind ? "atrás do alvo" : "";
+    else if (cls === "bruxo") effect = target.getEffect("wither") ? "wither" : "";
+    else effect = hp(target) < hp0 ? `dano ${(hp0 - hp(target)).toFixed(1)}` : "";
+    check(`trava: ${cls} acerta olhando 90° para o lado`, locked && !!effect, `travou=${locked} ${effect} | ${info}`);
+    try {
+      system.clearRun(pin);
+      if (lockTarget(p)) toggleLock(p);
+      target.remove();
+    } catch {}
     await wait(5);
   }
 }
@@ -417,6 +470,7 @@ export async function runSim(what: string) {
     if (all || what === "viagem") await testTravel(p);
     if (all || what === "classes") await testClasses(p);
     if (all || what === "combate") await testCombat(p);
+    if (all || what === "trava") await testLockSkills(p);
     if (all || what === "missoes") await testQuests(p);
     if (all || what === "exp") await testExpedition(p);
     if (all || what === "boss") await testBoss(p);

@@ -1757,6 +1757,10 @@ function findTarget(p) {
 }
 function homingTarget(p) {
   try {
+    if (p.owner && p.hits !== "jogadores") {
+      const lt = lockTarget(p.owner);
+      if (lt && lt.isValid) return lt;
+    }
     const opts = { location: p.pos, maxDistance: 10 };
     const cands = p.hits === "jogadores" ? p.dim.getPlayers(opts) : p.dim.getEntities(opts).filter((e) => isEnemy(e));
     let best;
@@ -1840,6 +1844,8 @@ function eyeRay(p, maxDistance) {
   if (lt && living(lt)) {
     const d = Math.hypot(lt.location.x - p.location.x, lt.location.y - p.location.y, lt.location.z - p.location.z);
     if (d <= maxDistance + 1) return lt;
+    msg(p, `\xA77Alvo travado longe demais (${d.toFixed(0)}/${maxDistance} blocos).`);
+    return void 0;
   }
   try {
     const hits = p.getEntitiesFromViewDirection({ maxDistance });
@@ -1847,6 +1853,25 @@ function eyeRay(p, maxDistance) {
   } catch {
   }
   return void 0;
+}
+function rayReach(p, from, dir, max) {
+  try {
+    const b = p.dimension.getBlockFromRay(from, dir, { maxDistance: max, includePassableBlocks: false });
+    if (b) return Math.min(max, Math.hypot(b.block.x + 0.5 - from.x, b.block.y + 0.5 - from.y, b.block.z + 0.5 - from.z));
+  } catch {
+  }
+  return max;
+}
+function enemiesAlong(dim, from, dir, len2, w) {
+  const mid = add(from, mul(dir, len2 / 2));
+  return enemiesNear(dim, mid, len2 / 2 + w + 1).filter((e) => {
+    const c = up(e.location, 0.9);
+    const rel = sub(c, from);
+    const along = rel.x * dir.x + rel.y * dir.y + rel.z * dir.z;
+    if (along < 0 || along > len2 + w) return false;
+    const perp = sub(rel, mul(dir, along));
+    return Math.hypot(perp.x, perp.y, perp.z) <= w;
+  });
 }
 function heal(e, amt) {
   const h = e.getComponent("minecraft:health");
@@ -1997,10 +2022,12 @@ def({
     const dim = p.dimension;
     const dmg = 3 + 0.3 * total(d, "des");
     const head = p.getHeadLocation();
-    const rot = p.getRotation();
+    const ad = aimDir(p);
+    const baseYaw = Math.atan2(-ad.x, ad.z);
+    const basePitch = -Math.asin(Math.max(-1, Math.min(1, ad.y)));
     for (const off of [-20, -10, 0, 10, 20]) {
-      const yaw = (rot.y + off) * Math.PI / 180;
-      const pitch = rot.x * Math.PI / 180;
+      const yaw = baseYaw + off * Math.PI / 180;
+      const pitch = basePitch;
       const dir = { x: -Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) };
       launch({
         dim,
@@ -2144,19 +2171,10 @@ def({
     const dmg = (5 + 0.6 * total(d, "int")) * mult;
     const head = p.getHeadLocation();
     const dir = aimDir(p);
-    let reach = 16;
-    try {
-      const b = p.getBlockFromViewDirection({ maxDistance: 16 });
-      if (b) reach = Math.min(16, Math.hypot(b.block.x - head.x, b.block.y - head.y, b.block.z - head.z));
-    } catch {
-    }
-    try {
-      for (const h of p.getEntitiesFromViewDirection({ maxDistance: reach }))
-        if (isEnemy(h.entity)) {
-          dealDamage(h.entity, dmg, p);
-          fx(dim, "fendas:burst", up(h.entity.location, 1), { color, count: 18, speed: 4 });
-        }
-    } catch {
+    const reach = rayReach(p, head, dir, 16);
+    for (const e of enemiesAlong(dim, head, dir, reach, 1.2)) {
+      dealDamage(e, dmg, p);
+      fx(dim, "fendas:burst", up(e.location, 1), { color, count: 18, speed: 4 });
     }
     let prev = add(head, mul(dir, 0.8));
     for (let s = 1.5; s < reach; s += 1.2) {
@@ -2204,7 +2222,7 @@ def({
     const flat = norm({ x: dir.x, y: 0, z: dir.z });
     let dist2 = 8;
     try {
-      const b = p.getBlockFromViewDirection({ maxDistance: 8 });
+      const b = dim.getBlockFromRay(head, flat, { maxDistance: 8, includePassableBlocks: false });
       if (b) dist2 = Math.max(0, Math.hypot(b.block.x + 0.5 - head.x, b.block.z + 0.5 - head.z) - 1.2);
     } catch {
     }
@@ -2284,7 +2302,7 @@ def({
   racial: true,
   cast: (p) => {
     const dim = p.dimension;
-    const dir = aimDir(p);
+    const dir = p.getViewDirection();
     const flat = norm({ x: dir.x, y: 0, z: dir.z });
     try {
       p.applyKnockback({ x: flat.x * 1.6, z: flat.z * 1.6 }, 1);
@@ -3231,7 +3249,7 @@ function startVfx() {
 }
 
 // src/test/vitrine.ts
-import { Player as Player11, system as system9, world as world9 } from "@minecraft/server";
+import { Player as Player12, system as system9, world as world9 } from "@minecraft/server";
 var SHOW = [
   ["C\xEDrculo m\xE1gico", "fendas:circle", { color: COL.arcano, radius: 4, life: 1.5 }, "cast_raise"],
   ["Runas", "fendas:runes", { color: COL.arcano, radius: 1.5, count: 12 }],
@@ -3276,7 +3294,7 @@ function runVitrine(p, want) {
 function startVitrine() {
   system9.afterEvents.scriptEventReceive.subscribe((ev) => {
     if (ev.id !== "fendas:vitrine") return;
-    const ps = ev.sourceEntity instanceof Player11 ? [ev.sourceEntity] : world9.getAllPlayers();
+    const ps = ev.sourceEntity instanceof Player12 ? [ev.sourceEntity] : world9.getAllPlayers();
     const want = ev.message.trim().toLowerCase();
     for (const p of ps) {
       if (want) {

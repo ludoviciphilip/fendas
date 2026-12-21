@@ -1,4 +1,5 @@
-import { Dimension, Entity, Vector3, system } from "@minecraft/server";
+import { lockTarget } from "./lockon";
+import { Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
 import { add, alive, dist, isEnemy, mul, norm, particle, sub } from "../core/util";
 
 export interface Proj {
@@ -61,6 +62,10 @@ function findTarget(p: Proj): Entity | undefined {
 
 function homingTarget(p: Proj): Entity | undefined {
   try {
+    if (p.owner && p.hits !== "jogadores") {
+      const lt = lockTarget(p.owner as Player);
+      if (lt && lt.isValid) return lt;
+    }
     const opts = { location: p.pos, maxDistance: 10 };
     const cands =
       p.hits === "jogadores"

@@ -48,12 +48,34 @@ function eyeRay(p: Player, maxDistance: number): Entity | undefined {
   if (lt && living(lt)) {
     const d = Math.hypot(lt.location.x - p.location.x, lt.location.y - p.location.y, lt.location.z - p.location.z);
     if (d <= maxDistance + 1) return lt;
+    msg(p, `§7Alvo travado longe demais (${d.toFixed(0)}/${maxDistance} blocos).`);
+    return undefined;
   }
   try {
     const hits = p.getEntitiesFromViewDirection({ maxDistance });
     for (const h of hits) if (isEnemy(h.entity)) return h.entity;
   } catch {}
   return undefined;
+}
+/** distância livre de blocos sólidos ao longo de dir */
+function rayReach(p: Player, from: Vector3, dir: Vector3, max: number) {
+  try {
+    const b = p.dimension.getBlockFromRay(from, dir, { maxDistance: max, includePassableBlocks: false });
+    if (b) return Math.min(max, Math.hypot(b.block.x + 0.5 - from.x, b.block.y + 0.5 - from.y, b.block.z + 0.5 - from.z));
+  } catch {}
+  return max;
+}
+/** inimigos a até `w` blocos da linha from→from+dir*len */
+function enemiesAlong(dim: Dimension, from: Vector3, dir: Vector3, len: number, w: number): Entity[] {
+  const mid = add(from, mul(dir, len / 2));
+  return enemiesNear(dim, mid, len / 2 + w + 1).filter((e) => {
+    const c = up(e.location, 0.9);
+    const rel = sub(c, from);
+    const along = rel.x * dir.x + rel.y * dir.y + rel.z * dir.z;
+    if (along < 0 || along > len + w) return false;
+    const perp = sub(rel, mul(dir, along));
+    return Math.hypot(perp.x, perp.y, perp.z) <= w;
+  });
 }
 function heal(e: Entity, amt: number) {
   const h = e.getComponent("minecraft:health");
@@ -219,10 +241,12 @@ def({
     const dim = p.dimension;
     const dmg = 3 + 0.3 * total(d, "des");
     const head = p.getHeadLocation();
-    const rot = p.getRotation();
+    const ad = aimDir(p); // trava de alvo: o leque sai centrado no alvo
+    const baseYaw = Math.atan2(-ad.x, ad.z);
+    const basePitch = -Math.asin(Math.max(-1, Math.min(1, ad.y)));
     for (const off of [-20, -10, 0, 10, 20]) {
-      const yaw = ((rot.y + off) * Math.PI) / 180;
-      const pitch = (rot.x * Math.PI) / 180;
+      const yaw = baseYaw + (off * Math.PI) / 180;
+      const pitch = basePitch;
       const dir = { x: -Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) };
       launch({
         dim,
@@ -370,18 +394,11 @@ def({
     const dmg = (5 + 0.6 * total(d, "int")) * mult;
     const head = p.getHeadLocation();
     const dir = aimDir(p);
-    let reach = 16;
-    try {
-      const b = p.getBlockFromViewDirection({ maxDistance: 16 });
-      if (b) reach = Math.min(16, Math.hypot(b.block.x - head.x, b.block.y - head.y, b.block.z - head.z));
-    } catch {}
-    try {
-      for (const h of p.getEntitiesFromViewDirection({ maxDistance: reach }))
-        if (isEnemy(h.entity)) {
-          dealDamage(h.entity, dmg, p);
-          fx(dim, "fendas:burst", up(h.entity.location, 1), { color, count: 18, speed: 4 });
-        }
-    } catch {}
+    const reach = rayReach(p, head, dir, 16);
+    for (const e of enemiesAlong(dim, head, dir, reach, 1.2)) {
+      dealDamage(e, dmg, p);
+      fx(dim, "fendas:burst", up(e.location, 1), { color, count: 18, speed: 4 });
+    }
     // raio em zigue-zague
     let prev = add(head, mul(dir, 0.8));
     for (let s = 1.5; s < reach; s += 1.2) {
@@ -432,7 +449,7 @@ def({
     const flat = norm({ x: dir.x, y: 0, z: dir.z });
     let dist = 8;
     try {
-      const b = p.getBlockFromViewDirection({ maxDistance: 8 });
+      const b = dim.getBlockFromRay(head, flat, { maxDistance: 8, includePassableBlocks: false });
       if (b) dist = Math.max(0, Math.hypot(b.block.x + 0.5 - head.x, b.block.z + 0.5 - head.z) - 1.2);
     } catch {}
     const from = { ...p.location };
@@ -514,7 +531,7 @@ def({
   racial: true,
   cast: (p) => {
     const dim = p.dimension;
-    const dir = aimDir(p);
+    const dir = p.getViewDirection(); // movimento: segue a visão, não a trava
     const flat = norm({ x: dir.x, y: 0, z: dir.z });
     try {
       p.applyKnockback({ x: flat.x * 1.6, z: flat.z * 1.6 }, 1.0);

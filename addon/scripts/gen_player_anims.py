@@ -344,8 +344,16 @@ MOVES = {
 }
 LUNGE = {"s_fin": 0.5, "sp_fin": 0.9, "a_fin": 0.3, "t_fin": 0.35}
 
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from weapon_moves import MOVES as WEAPON  # golpes de arma escritos à mão (v0.5.8)
+
 anims = {}
 for act in GEN_IDS:
+    if act in WEAPON:
+        L, bones = WEAPON[act]
+        anims[f"animation.fendas.{act}"] = {"animation_length": L, "bones": bones}
+        continue
     L, builder, m = MOVES[act]
     kwargs = {}
     if builder is thrust and act in LUNGE:
