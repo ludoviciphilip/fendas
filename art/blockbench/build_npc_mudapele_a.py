@@ -261,14 +261,13 @@ def mercador():
     m.box("body", "peito", (-6.0, 19.4, -3.8), (6.0, 25.2, 2.6), coat)
     m.box("body", "corcova", (-5.2, 22.6, 0), (5.2, 26.6, 3.8), fur(DARK))
     m.pair(("body", "body"), "colete", (-5.6, 15.4, -4.2), (-2.0, 24.2, -3.6), ragged(tipped(MID, TAN, 1), .7))
-    m.box("body", "gola_pelo", (-3.6, 21.8, -4.4), (3.6, 24.8, -3.6), ragged(fur(DARK), 1.4, 5))
+    m.box("body", "gola_pelo", (-3.6, 21.8, -4.4), (3.6, 24.8, -3.6), stripes_at(ragged(fur(DARK), 1.4, 5), "8a5c34", [(0, 0, 1, .2)]))
     m.pair(("body", "body"), "alca", (-4.6, 16.0, -4.7), (-3.2, 25.6, -4.1), strap())
     m.pair(("body", "body"), "alca_cima", (-4.6, 25.0, -4.4), (-3.2, 26.8, 3.4), strap())
-    # colar de dentes (cordao pintado no proprio dente de cima)
-    m.box("body", "cordao", (-3.4, 21.4, -4.9), (3.4, 22.2, -4.4), strap("3a2014", "5a3418"))
+    # colar de dentes (cordao pintado na gola)
     for n, x, y, ln, a in (("a", -3.4, 20.3, 1.8, -28), ("b", -2.0, 19.6, 2.0, -14), ("c", -.6, 18.6, 2.8, 0),
                            ("d", .8, 19.6, 2.0, 14), ("e", 2.2, 20.3, 1.8, 28)):
-        m.box("body", f"dente_{n}", (x, y, -5.25), (x + 1.2, y + ln, -4.6), ivory, rot=[0, 0, a],
+        m.box("body", f"dente_{n}", (x, y, -5.05), (x + 1.2, y + ln, -3.7), ivory, rot=[0, 0, a],
               pivot=[x + .6, y + ln, -4.9])
     m.box("body", "cinto", (-5.7, 14.4, -4.5), (5.7, 16.4, 3.4), strap(LEATHER, "9a6a40"))
     m.box("body", "fivela", (-1.6, 14.0, -5.0), (1.6, 16.8, -4.5),
@@ -288,11 +287,16 @@ def mercador():
     m.box("body", "mochila", (-5.4, 13.8, 3.6), (5.4, 26.0, 8.4), pack_)
     m.box("body", "moch_aba_cima", (-5.0, 21.4, 7.8), (5.0, 25.6, 9.4), fur("8c6038", .6))
     m.box("body", "moch_aba_baixo", (-4.6, 14.8, 7.8), (4.6, 20.2, 9.6), fur("865a34", .6))
+    def buckled(f, u, v, W, H):
+        """tira com as duas fivelas de prata pintadas."""
+        if f == "south":
+            for y in (17.4, 22.0):
+                top = round((26.2 - (y + 1.8)) / 11.8 * H)
+                if top <= v < top + 4:
+                    return hexc("c4c2b8" if v in (top, top + 3) or u in (0, W - 1) else "7a5a40")
+        return strap()(f, u, v, W, H)
     for n, x in (("e", -3.6), ("d", 2.2)):
-        m.box("body", f"moch_tira_{n}", (x, 14.4, 9.3), (x + 1.4, 26.2, 9.9), strap())
-        for k, y in enumerate((17.4, 22.0)):
-            m.box("body", f"fivela_moch_{n}{k}", (x - .2, y, 9.6), (x + 1.6, y + 1.8, 10.3),
-                  pixmap(["mmmm", "mkkm", "m..m"], {"m": "c4c2b8", "k": "7a5a40"}, base=flat("5a3018")))
+        m.box("body", f"moch_tira_{n}", (x, 14.4, 9.3), (x + 1.4, 26.2, 10.0), buckled)
     m.pair(("body", "body"), "moch_bolso", (-6.8, 14.8, 4.4), (-5.4, 20.0, 7.8), fur("8a5a32", .6))
     m.box("body", "moch_pelego", (-7.4, 15.4, 5.0), (-6.6, 19.4, 8.2), ragged(fur("a89c88"), 1.1))
 
@@ -316,24 +320,41 @@ def mercador():
         armbox(m, sx, "punho_pele", 5.8, 9.8, 12.8, 16.0, -3.0, 1.4, ragged(tipped("6b4c34", LIGHT, 3), 1.2, 6))
         armbox(m, sx, "mao", 6.2, 9.3, 9.6, 12.4, -2.7, .7, fur("8c604c"))
 
-    # feixe de lenha na mao (lado esquerdo da figura)
-    def log(f, u, v, W, H):
-        if f in ("north", "south"):
-            c = hexc("8a5a34")
-            if W > 2 and H > 2 and 0 < u < W - 1 and 0 < v < H - 1:
-                return tone(hexc("3a2014"), 0 if (u + v) % 2 else .08)
-            return tone(c, .12 if v == 0 else -.06)
-        return bands("6e4426", "54321c", 3, 1)(f, u, v, W, H)
-    rope = fur("c2a26c", .4)
-    for n, x, y, z in (("a", -11.6, 4.0, -6.0), ("b", -9.2, 4.4, -5.4), ("c", -10.6, 6.2, -6.4),
-                       ("e", -9.0, 2.2, -6.1)):
-        m.box("rightArm", f"lenha_{n}", (x, y, z), (x + 2.6, y + 2.6, z + 7.8), log)
-    for n, z in (("f", -4.4), ("t", -.6)):
-        m.box("rightArm", f"corda_{n}", (-11.8, 2.4, z), (-6.4, 9.0, z + .7),
+    # feixe de lenha na mao: toras separadas (secao em cruz = ponta redonda), comprimentos variados
+    def log(bark, cut):
+        k, c = hexc(bark), hexc(cut)
+
+        def p(f, u, v, W, H):
+            if f in ("north", "south"):
+                dx, dy = abs(u + .5 - W / 2) / (W / 2), abs(v + .5 - H / 2) / (H / 2)
+                r = max(dx, dy)
+                if r > .76:
+                    return tone(k, .04 if v < H / 2 else -.22)
+                if r < .25:
+                    return tone(c, -.22)
+                return tone(c, .2 if v < H / 2 else .02)
+            col = tone(k, .24 if f == "up" else -.3 if f == "down" else 0)
+            if f in ("east", "west"):
+                col = tone(col, .14 if v == 0 else -.34 if v == H - 1 else 0)
+            return tone(col, -.18) if (u // 3 + v * 2) % 5 == 0 else col
+        return p
+    rope = fur("d6bc84", .4)
+    for n, x, y, z0, z1, bark in (("a", -10.6, 3.4, -6.8, 1.0, "68401f"), ("b", -7.9, 3.5, -5.2, 2.4, "8c5e34"),
+                                  ("c", -11.0, 6.0, -5.4, 3.0, "94663a"), ("e", -8.3, 6.1, -7.8, .4, "5e3a22"),
+                                  ("g", -9.6, 8.4, -5.0, 1.4, "805030")):
+        paint = log(bark, "d8a866")
+        m.box("rightArm", f"lenha_{n}_h", (x - 1.25, y - .72, z0), (x + 1.25, y + .72, z1), paint)
+        m.box("rightArm", f"lenha_{n}_v", (x - .72, y - 1.25, z0 + .1), (x + .72, y + 1.25, z1 - .1), paint)
+    for n, z in (("f", -4.2), ("t", -.6)):
+        m.box("rightArm", f"corda_{n}", (-12.45, 2.0, z), (-6.55, 9.8, z + .7),
               lambda f, u, v, W, H: None if f in ("north", "south") else rope(f, u, v, W, H))
-    for n, x, a in (("e", -9.3, -34), ("d", -7.9, 34)):
-        m.box("rightArm", f"alca_feixe_{n}", (x, 8.2, -2.0), (x + .8, 11.2, -1.2), rope, rot=[0, 0, a],
-              pivot=[x + .4, 10.8, -1.6])
+
+    def handle(f, u, v, W, H):
+        if f in ("north", "south"):
+            off = abs(u + .5 - W / 2) - (v / max(1, H - 1)) * (W / 2 - 1)
+            return rope(f, u, v, W, H) if -1.2 <= off <= .8 or v == 0 and abs(u + .5 - W / 2) < 1.5 else None
+        return rope(f, u, v, W, H) if f == "up" else None
+    m.box("rightArm", "alca_feixe", (-10.4, 9.4, -2.0), (-7.2, 11.4, -1.2), handle)
 
     # cabeca: pelo escuro, mascara de cranio saliente, orelhas laterais, galhada
     hood = fur("56392a")
@@ -351,7 +372,16 @@ def mercador():
     m.pair(("earsAnim", "earsAnim"), "orelha", (-7.6, 28.2, -2.6), (-4.2, 30.6, -.6),
            painted(fur("7a5040"), ["......", ".pppp.", "..ppp.", "......"], {"p": "a4705c"}), rot=[0, 0, -18],
            pivot=[-4.3, 29, -1.6])
-    horn, tip = bone_("9a7448"), bone_("c0a070")
+    def antler(h):
+        """galhada continua: sem bordas nas pontas de cada trecho, so um lado em sombra."""
+        c = hexc(h)
+
+        def p(f, u, v, W, H):
+            if f in ("up", "down"):
+                return c
+            return tone(c, .1 if u == 0 else -.14 if u == W - 1 else 0)
+        return p
+    horn, tip = antler("a07c4e"), antler("b4925f")
 
     def seg(name, p0, p1, w, mat):
         """galho: barra de p0 ate p1 no plano da frente, sobrando meia largura em cada ponta."""
