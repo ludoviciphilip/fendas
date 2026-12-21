@@ -1418,7 +1418,8 @@ function clearDoorFire(dim: Dimension, pos: Vector3) {
     if (b?.typeId !== "minecraft:campfire") continue;
     b.setType("minecraft:air");
     const to = dim.getBlock({ x: x + dx * 2 - dz * 2, y, z: z + dz * 2 + dx * 2 });
-    if (to?.isAir && to.below(1)?.isSolid) to.setType("minecraft:campfire");
+    const under = to?.below(1);
+    if (to?.isAir && under && !under.isAir && !under.isLiquid) to.setType("minecraft:campfire");
   }
 }
 const npcErr = new Set<string>(); // loga cada posto com erro uma vez só
