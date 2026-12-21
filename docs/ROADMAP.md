@@ -88,10 +88,17 @@ elenco por ilha (Ninho, Mina, Colmeias). O Brisante é a referência de estétic
 - Boss do Reino com 3 fases, armas e catalisadores lendários próprios, Era III (nível máximo 50).
 - 6–8 habilidades novas temáticas do Reino.
 
-## 0.13 — "Mundo que reage"
+## 0.13 — "Mundo que reage" + RPG no Overworld
+**Visão (grupo, 21/12):** o Overworld deixa de ser "só a casa" e vira um mundo de RPG de verdade, estilo Skyrim/Elden Ring.
 - Eventos do mundo: invasões a vilarejos, tempestades de Fenda, caravanas, chefes errantes.
 - Crônica do grupo (registro das conquistas) e integração opcional com Discord.
 - Talentos por atributo (substituem as passivas de classe que ainda restam das origens).
+- **Linha principal no Overworld:** um "Ato II" que acontece no mundo normal (rumores, povos em conflito, mistério das Fendas se abrindo), ligando vilarejos, masmorras e o Segundo Reino.
+- **Quadros de missões nos vilarejos** e missões emergentes (caravana atacada, Nomeado do Overworld que persegue o grupo, recompensas por bandidos).
+- **Facções e reputação com consequências** (preços, guardas hostis, quests exclusivas), e NPCs com rotina (dormir, trabalhar, feira).
+- **Pontos de interesse menores** espalhados (ruínas com lore, altares, acampamentos, chefes errantes raros) para explorar a pé, com mapa/diário de descobertas.
+- **Economia RPG leve:** moeda própria aceita nos vilarejos, sem mexer no vanilla.
+- Regra: até a 1.0 o Overworld pode mudar bastante; depois da 1.0, só mudanças aditivas e seguras para mundos salvos.
 
 ## 1.0 — Realms
 - Pacote final (`dist/Fendas.mcaddon`) no Realms, teste completo no Switch 2.
@@ -101,6 +108,7 @@ elenco por ilha (Ninho, Mina, Colmeias). O Brisante é a referência de estétic
 ---
 
 ### Backlog sem versão
+- Migrar todos os mobs (inimigos comuns, bestiário, NPCs) para o fluxo do Blockbench, depois dos chefes.
 - Mais armas por família (adagas, katanas, arcos longos), escudos com aparo.
 - Clima próprio do Arquipélago no Vibrant Visuals (depende de biomas próprios estáveis).
 - Montarias do Arquipélago.

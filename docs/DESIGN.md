@@ -18,7 +18,7 @@ expedições procedurais infinitas.
 1. **Combate com intenção.** Cada golpe, esquiva e magia custa algo. Spam perde para timing.
 2. **Cooperação obrigatória, não opcional.** Classes se completam; bosses têm mecânicas de grupo.
 3. **Progresso sempre visível, nunca grind.** Toda sessão de 1h deve render pelo menos uma coisa nova (nível, item, ilha, missão).
-4. **O Overworld é a casa.** Base, construção e economia continuam vanilla; o RPG acontece nas Fendas e em volta delas.
+4. **O Overworld é o mundo vivo.** Base e construção continuam do grupo, mas o Overworld também é palco do RPG: povos, vilarejos, missões, masmorras, chefes errantes — um Skyrim/Elden Ring dentro do Minecraft. As Fendas levam aos Reinos; o Overworld é onde a história do grupo acontece. Como o mundo é eterno, mudanças pesadas no Overworld só até a 1.0; depois dela, tudo que toca o Overworld passa por cuidado redobrado (nada que apague construções ou quebre mundos salvos).
 5. **Mundo eterno.** Nada de toggles experimentais; dados versionados; conteúdo adicionado sem apagar o mundo.
 
 ---
