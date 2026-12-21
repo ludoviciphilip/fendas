@@ -444,7 +444,12 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
         const killer = ev.damageSource.damagingEntity;
         system.run(() => {
           falling.delete(p.id);
-          if (alive(p)) fallHandler(p, killer);
+          // v0.11: o killer capturado no momento do dano pode morrer/sumir antes deste
+          // callback rodar (ex.: o próprio golpe que empurrou o jogador pro vazio também
+          // matou o atacante) -- "killer" continua um objeto truthy mas inválido, e
+          // qualquer chamada nele (hasTag/getDynamicProperty/...) joga InvalidEntityError.
+          // alive() checa isValid com try/catch antes de repassar adiante.
+          if (alive(p)) fallHandler(p, alive(killer) ? killer : undefined);
         });
       }
     }

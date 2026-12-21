@@ -28,7 +28,7 @@ import { startAto1 } from "./quests/ato1";
 import { startReactions } from "./combat/reactions";
 import { ABILITIES, castSelected, cycleAbility, handSet, nativeUse, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
-import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startRealm } from "./realm/arquipelago";
+import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startLairs, startRealm } from "./realm/arquipelago";
 import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
 import { startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
@@ -490,6 +490,7 @@ function start() {
   startAbilities();
   startMobs();
   startRealm();
+  startLairs();
   startBoss();
   startExpeditions();
   startQuests();

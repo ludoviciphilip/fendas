@@ -14,15 +14,19 @@ import type { Island } from "./arquipelago";
 // ---------------- definições das ilhas (substituem as antigas em ISLANDS) ----------------
 export const NINHO: Island = {
   id: "ninho", name: "Ninho Partido", c: { x: 112, y: 128, z: -42 }, r: 34, depth: 30, kind: "recurso",
-  mobs: [["gaivoto", 3], ["brisante", 2]], trees: ["minecraft:birch_tree_feature"], ores: 0,
+  // v0.11: bestiário próprio do Arquipélago substitui o reskin vanilla (gaivoto) — ver
+  // docs/concept/bestiario_arquipelago.md. espectro_vento é roaming raro, entra com peso baixo
+  // em todas as ilhas de recurso (não tem ilha fixa).
+  mobs: [["gralha_tempestade", 3], ["harpia_penhasco", 1], ["brisante", 2], ["espectro_vento", 1]],
+  trees: ["minecraft:birch_tree_feature"], ores: 0,
 };
 export const MINA: Island = {
   id: "mina", name: "Mina Flutuante", c: { x: -112, y: 118, z: -52 }, r: 36, depth: 42, kind: "recurso",
-  mobs: [["sentinela", 2], ["arqueiro_partido", 2], ["andarilho", 1]], ores: 0,
+  mobs: [["sentinela_marmore", 2], ["atirador_quartzo", 2], ["escavador_automato", 1], ["espectro_vento", 1]], ores: 0,
 };
 export const COLMEIAS: Island = {
   id: "colmeias", name: "Ilha das Colmeias", c: { x: -22, y: 140, z: 122 }, r: 32, depth: 26, kind: "recurso",
-  mobs: [["enxame", 3], ["andarilho", 1], ["brisante", 1]],
+  mobs: [["zangao_celestial", 3], ["guardia_favo", 1], ["brisante", 1], ["espectro_vento", 1]],
   trees: ["minecraft:oak_tree_with_beehive_feature", "minecraft:oak_tree_feature"], ores: 0,
 };
 

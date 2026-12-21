@@ -1,0 +1,36 @@
+# Início
+
+Bem-vindo à **Wiki do Fendas** — um RPG cooperativo para Minecraft Bedrock, jogado por um grupo de amigos
+(PC e Nintendo Switch 2) num mundo eterno.
+
+> **O Minecraft continua sendo o lar — mas o céu se partiu.** Fendas se abrem para Reinos com regras próprias; o grupo
+> evolui personagens com atributos e combate de stamina estilo *soulslike*, enfrenta chefes com fases e mergulha em
+> expedições procedurais infinitas.
+
+## Pilares do projeto
+
+1. **Combate com intenção.** Cada golpe, esquiva e magia custa stamina ou mana. Spam perde para timing.
+2. **Cooperação obrigatória, não opcional.** Origens se completam; chefes têm mecânicas de grupo.
+3. **Progresso sempre visível, nunca grind.** Toda sessão de 1h deve render algo novo (nível, item, ilha, missão).
+4. **O Overworld é a casa.** Base, construção e economia continuam vanilla; o RPG acontece nas Fendas e ao redor delas.
+5. **Mundo eterno.** Nada de toggles experimentais; dados versionados; conteúdo é adicionado sem apagar o mundo.
+
+## O que é o Fendas, na prática
+
+- Um **add-on** (behavior + resource pack) rodando num servidor Bedrock (BDS) dedicado.
+- Um sistema de personagem **sem classes fixas**: você escolhe um **Povo** (raça) e uma **Origem** (kit inicial +
+  atributos), mas qualquer personagem pode aprender qualquer habilidade com o tempo.
+- Um **Reino** próprio — o **Arquipélago Celeste** — acessível pelo Fragmento de Fenda, com um Santuário seguro,
+  ilhas de recurso e a ilha do chefe **Zéfira, a Rainha da Tempestade**.
+- Desde a versão 0.11, o **Overworld também ganhou vida**: vilarejos dos 6 povos, bandidos, cultistas, feras de
+  bioma e estruturas espalhadas pelo mundo, para ser explorado como destino em si.
+
+## Por onde começar
+
+- **[Primeiros Passos](primeiros-passos.html)** — Emblema, Diário, escolha de Povo/Origem, o Fragmento de Fenda.
+- **[Combate](combate.html)** — combos, esquiva, trava de mira, stamina e mana.
+- **[Builds](builds.html)** — escolas de magia, catalisadores, escalonamento E–S, Memória.
+- Use a barra de busca à esquerda para achar qualquer item, habilidade, povo ou inimigo pelo nome.
+
+Esta wiki é **gerada automaticamente** a partir do código-fonte do mod sempre que ele muda — as páginas de
+dados (Itens, Armas, Habilidades, Origens, Povos, Receitas, Inimigos) nunca ficam desatualizadas.

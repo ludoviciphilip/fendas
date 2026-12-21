@@ -61,6 +61,10 @@ interface EnemyAI {
   boss?: boolean;
   burrow?: boolean; // verme_dunas: fica "enterrado" (invisível) longe de jogadores
   pull?: boolean; // devorador_selva: puxa o alvo no attack
+  // v0.11: mini-bosses do Arquipélago (matriarca_ninho, rainha_mel_cristal) — clip dedicada de
+  // "enrage" (fendas:acao) tocada uma vez na troca de fase, além do bossFx padrão.
+  enrageAcao?: number;
+  enrageSpawn?: { kind: string; n: number }; // convoca ajudantes na troca de fase (ver aiTick)
 }
 
 const ENEMY_AI: Record<string, EnemyAI> = {
@@ -157,6 +161,106 @@ const ENEMY_AI: Record<string, EnemyAI> = {
       { acaoWindup: 5, acaoAttack: 6, windup: T(1.0), attack: T(1.4), recovery: T(0.4), kind: "aoe", range: 10, radius: 7, dmg: 14, cd: T(1.2), minPhase: 1, color: COL.sombra },
       { acaoWindup: 3, acaoAttack: 4, windup: T(1.0), attack: T(0.6), recovery: T(0.5), kind: "melee" /* summon */, range: 20, dmg: 0, cd: T(2.5), minPhase: 2, color: COL.sombra },
     ],
+  },
+  // ================= v0.11: Bestiário do Arquipélago Celeste (art_bestiario.py) =================
+  // Acao maps copiados de scripts/art_bestiario.py (ver bestiario_impl.md) — se o Python mudar os
+  // estados, atualizar aqui também (mesmo aviso do cabeçalho deste arquivo p/ art_enemies.py).
+  gralha_tempestade: {
+    aggro: 16,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.7), attack: T(0.25), recovery: T(0.6), kind: "melee", range: 3, dmg: 5, cd: T(0.5), color: COL.vento }],
+  },
+  harpia_penhasco: {
+    aggro: 20,
+    hitAcao: 6,
+    deathAcao: 7,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.6), attack: T(0.3), recovery: T(0.5), kind: "melee", range: 3.5, dmg: 7, cd: T(0.5), color: COL.sagrado },
+      { acaoWindup: 4, acaoAttack: 5, windup: T(0.9), attack: T(0.3), recovery: T(1.0), kind: "melee", range: 6, dmg: 9, cd: T(0.9), color: COL.sagrado },
+    ],
+  },
+  matriarca_ninho: {
+    aggro: 30,
+    hitAcao: 7,
+    deathAcao: 8,
+    miniboss: true,
+    maxPhase: 1,
+    phaseHpCut: [0.4],
+    enrageAcao: 6,
+    enrageSpawn: { kind: "gralha_tempestade", n: 2 },
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.8), attack: T(0.35), recovery: T(0.9), kind: "melee", range: 4, dmg: 12, cd: T(0.6), color: COL.vento },
+      { acaoWindup: 4, acaoAttack: 5, windup: T(1.0), attack: T(0.4), recovery: T(1.2), kind: "aoe", range: 5, radius: 5, dmg: 14, cd: T(1.2), color: COL.alerta },
+    ],
+  },
+  sentinela_marmore: {
+    aggro: 16,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.9), attack: T(0.3), recovery: T(0.8), kind: "aoe", range: 3, radius: 3, dmg: 9, cd: T(0.6), color: COL.sagrado }],
+  },
+  atirador_quartzo: {
+    aggro: 18,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.8), attack: T(0.2), recovery: T(0.6), kind: "ranged", range: 16, dmg: 4, cd: T(0.6), color: COL.gelo }],
+  },
+  escavador_automato: {
+    aggro: 18,
+    hitAcao: 5,
+    deathAcao: 6,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T(0.6), attack: T(0.3), recovery: T(0.5), kind: "melee", range: 3.5, dmg: 10, cd: T(0.5), color: COL.sagrado },
+      { acaoWindup: 3, acaoAttack: 4, windup: T(0.8), attack: T(0.3), recovery: T(1.0), kind: "melee", range: 5, dmg: 12, cd: T(0.9), color: COL.alerta },
+    ],
+  },
+  vagoneta_devoradora: {
+    aggro: 4, // "disfarçada": só reage perto (3 blocos no concept; margem p/ latência de tick)
+    hitAcao: 5,
+    deathAcao: 6,
+    miniboss: true,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T(0.5), attack: T(0.3), recovery: T(0.8), kind: "pull", range: 3, dmg: 14, cd: T(0.8), color: COL.gelo },
+      { acaoWindup: 3, acaoAttack: 4, windup: T(0.7), attack: T(0.5), recovery: T(1.0), kind: "melee", range: 6, dmg: 16, cd: T(1.0), color: COL.gelo },
+    ],
+  },
+  zangao_celestial: {
+    aggro: 12,
+    hitAcao: 3,
+    deathAcao: 4,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, windup: T(0.5), attack: T(0.2), recovery: T(0.4), kind: "melee", range: 2, dmg: 3, cd: T(0.3), color: COL.feerico }],
+  },
+  guardia_favo: {
+    aggro: 16,
+    hitAcao: 6,
+    deathAcao: 7,
+    maxPhase: 1,
+    phaseHpCut: [0.5],
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.7), attack: T(0.3), recovery: T(0.7), kind: "aoe", range: 3, radius: 3, dmg: 8, cd: T(0.6), color: COL.feerico },
+      { acaoWindup: 4, acaoAttack: 5, windup: T(0.5), attack: T(0.25), recovery: T(0.6), kind: "melee", range: 4, dmg: 10, cd: T(0.9), minPhase: 1, color: COL.alerta },
+    ],
+  },
+  rainha_mel_cristal: {
+    aggro: 28,
+    hitAcao: 8,
+    deathAcao: 9,
+    miniboss: true,
+    maxPhase: 1,
+    phaseHpCut: [0.4],
+    enrageAcao: 7,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T(0.8), attack: T(0.3), recovery: T(0.5), kind: "aoe", range: 6, radius: 3, dmg: 8, cd: T(1.0), color: COL.feerico },
+      { acaoWindup: 3, acaoAttack: 4, windup: T(1.2), attack: T(0.3), recovery: T(0.5), kind: "melee" /* summon */, range: 20, dmg: 0, cd: T(2.0), color: COL.feerico },
+      { acaoWindup: 5, acaoAttack: 6, windup: T(0.6), attack: T(0.4), recovery: T(1.0), kind: "melee", range: 4, dmg: 14, cd: T(0.8), minPhase: 1, color: COL.alerta },
+    ],
+  },
+  espectro_vento: {
+    aggro: 18,
+    hitAcao: 5,
+    deathAcao: 6,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, windup: T(0.9), attack: T(0.3), recovery: T(0.8), kind: "melee", range: 4, dmg: 8, cd: T(0.7), color: COL.vento }],
   },
 };
 
@@ -306,6 +410,13 @@ function specialOnAttack(kind: string, e: Entity, moveIdx: number) {
       fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.5 }, { color: COL.sombra, radius: 3, count: 30 });
     } catch {}
   }
+  // v0.11: Rainha de Mel-Cristal — "Convocar Enxame" (3 Zangões Celestiais), igual à Clériga
+  if (kind === "rainha_mel_cristal" && moveIdx === 1) {
+    try {
+      for (let i = 0; i < 3; i++) spawnMob(e.dimension, "zangao_celestial", { x: e.location.x + rand.int(-3, 3), y: e.location.y, z: e.location.z + rand.int(-3, 3) }, { tag: "fendas_boss_add" });
+      fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.5 }, { color: COL.feerico, radius: 2.5, count: 24 });
+    } catch {}
+  }
 }
 
 const bossAnnounced = new Set<string>();
@@ -340,6 +451,14 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   if (phase > st.lastPhase) {
     st.lastPhase = phase;
     bossFx(kind, e, phase);
+    // v0.11: mini-bosses do Arquipélago tocam a clip dedicada de "enrage" e podem convocar
+    // ajudantes na troca de fase (Matriarca chama Gralhas; Rainha usa a move "convocar" normal).
+    if (ai.enrageAcao !== undefined) setAcao(e, ai.enrageAcao);
+    if (ai.enrageSpawn) {
+      try {
+        for (let i = 0; i < ai.enrageSpawn.n; i++) spawnMob(e.dimension, ai.enrageSpawn.kind, { x: e.location.x + rand.int(-3, 3), y: e.location.y, z: e.location.z + rand.int(-3, 3) }, { tag: "fendas_boss_add" });
+      } catch {}
+    }
   }
   if (ai.burrow) {
     const near = nearestTarget(e.dimension, e.location, ai.aggro);
@@ -424,7 +543,10 @@ function kindOf(e: Entity): string | undefined {
 
 export function startEnemyAi() {
   system.runInterval(() => {
-    for (const dimId of ["overworld"]) {
+    // v0.11: a mesma IA de telegrafia roda também no Arquipélago — bestiário próprio de lá
+    // (gralha_tempestade, harpia_penhasco, ... ver ENEMY_AI acima) reaproveita este loop
+    // em vez de duplicar a lógica em realm/.
+    for (const dimId of ["overworld", "fendas:arquipelago"]) {
       let dim: Dimension;
       try {
         dim = world.getDimension(dimId);

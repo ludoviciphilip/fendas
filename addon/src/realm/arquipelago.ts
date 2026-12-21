@@ -1,9 +1,9 @@
-import { BlockVolume, Dimension, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
+import { BlockVolume, Dimension, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
-import { COL, DIM_ARQ, DIM_EXP, distXZ, fx, log, msg, now, particle, rand, rng, sound, hashStr, showTitle } from "../core/util";
+import { alive, COL, DIM_ARQ, DIM_EXP, distXZ, fx, living, log, msg, now, particle, playersNear, rand, rng, sound, hashStr, showTitle } from "../core/util";
 import { xpPenalty } from "../combat/state";
 import { setFallHandler } from "../combat/combat";
-import { createNemesis, livingNemesisEntities, nemesisAll, nemesisVictory, spawnMob, spawnNemesis, Nemesis } from "./mobs";
+import { createNemesis, livingNemesisEntities, nemesisAll, nemesisVictory, rewardItems, spawnMob, spawnNemesis, Nemesis } from "./mobs";
 import { BRIDGE_PAIRS, buildBridge, COLMEIAS, ISLAND_BUILDERS, MINA, NEW_ISLANDS, NINHO } from "./islands_v2";
 
 export interface Island {
@@ -557,7 +557,7 @@ function sweepSafe() {
   }
 }
 
-function spawnTick() {
+export function spawnTick() {
   if (!isGenerated()) return;
   const dim = arqDim();
   const players = dim.getPlayers();
@@ -609,9 +609,183 @@ function randomSurface(dim: Dimension, is: Island): Vector3 | undefined {
   return undefined;
 }
 
+// ================================================================================
+// v0.11: covis de mini-chefe do Arquipélago (Matriarca do Ninho, Vagoneta Devoradora,
+// Rainha de Mel-Cristal) — 1 por ilha, ponto fixo perto do centro, spawna quando um
+// jogador se aproxima, respawn após 1 dia in-game (24000 ticks), título de descoberta
+// + recompensa em baú (co-op: cada jogador por perto rola o próprio drop). Versão
+// enxuta do padrão registerBossSite/bossTick de world/dungeons.ts (não reaproveitado
+// diretamente porque aquele módulo está travado na dimensão overworld — ver dim() lá).
+// ================================================================================
+interface Lair {
+  id: string;
+  kind: string;
+  island: string;
+  pos: Vector3;
+  radius: number;
+  label: string;
+}
+const LAIR_RESPAWN_TICKS = 24000; // 1 dia in-game
+export const LAIRS: Lair[] = [
+  { id: "matriarca_ninho", kind: "matriarca_ninho", island: "ninho", pos: { x: NINHO.c.x, y: NINHO.c.y + 3, z: NINHO.c.z }, radius: 40, label: "Ninho da Matriarca" },
+  { id: "vagoneta_devoradora", kind: "vagoneta_devoradora", island: "mina", pos: { x: MINA.c.x, y: MINA.c.y + 2, z: MINA.c.z }, radius: 42, label: "Jazida da Vagoneta Devoradora" },
+  { id: "rainha_mel_cristal", kind: "rainha_mel_cristal", island: "colmeias", pos: { x: COLMEIAS.c.x, y: COLMEIAS.c.y + 3, z: COLMEIAS.c.z }, radius: 38, label: "Trono da Rainha de Mel-Cristal" },
+];
+export function lairTag(id: string) {
+  return "lairof_" + id;
+}
+interface LairState {
+  conquered: boolean;
+  conqueredAt: number;
+}
+export function lairStates(): Record<string, LairState> {
+  return worldGet("arq_lair_state", {});
+}
+export function setLairState(id: string, st: LairState) {
+  const all = lairStates();
+  all[id] = st;
+  worldSet("arq_lair_state", all);
+}
+function lairRareReward(): ItemStack {
+  // reliquiário simples do mini-boss: Penas + Cristais já cobertos pelo drop normal da morte
+  // (MOBS[...].drops, ver mobs.ts) -- a recompensa extra do baú é só um "plus" de Selo do Vento.
+  return new ItemStack("fendas:selo_vento", 1);
+}
+// v0.11: SimulatedPlayer (sim de teste) e, em tese, qualquer jogador que chegue ao
+// covil por teletransporte instantâneo (admin, atalhos futuros) em vez de andar até
+// lá NÃO carregam o chunk sozinhos -- um SimulatedPlayer não é um cliente de rede de
+// verdade, então ele não aciona a distância de simulação normal do servidor; o chunk
+// do covil pode ficar descarregado indefinidamente mesmo com o jogador bem no meio
+// dele (causa real da Matriarca "nascer" e sumir de novo antes do teste conseguir
+// vê-la: FALHA [bestiario] covil). Criar/remover uma ticking area a cada aproximação
+// tem corrida (chunk cai no meio da checagem seguinte) -- muito mais simples e barato
+// manter os 3 covis SEMPRE carregados (3 áreas pequenas e fixas, bem abaixo do limite
+// de 10 áreas / 100 chunks persistentes do servidor), uma vez, no boot do Arquipélago.
+let lairAreasReady = false;
+const lastLairSpawn = new Map<string, number>();
+function ensureLairAreasRegistered(dim: Dimension) {
+  if (lairAreasReady) return;
+  lairAreasReady = true;
+  const tam = world.tickingAreaManager;
+  for (const lair of LAIRS) {
+    const id = "fendas_lair_" + lair.id;
+    const from = { x: lair.pos.x - 8, y: lair.pos.y - 8, z: lair.pos.z - 8 };
+    const to = { x: lair.pos.x + 8, y: lair.pos.y + 8, z: lair.pos.z + 8 };
+    try {
+      if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
+    } catch {}
+    tam
+      .createTickingArea(id, { dimension: dim, from, to })
+      .catch((e) => log("covil do Arquipélago: ticking area falhou", lair.id, String(e)));
+  }
+}
+export function lairTick() {
+  if (!isGenerated()) return;
+  const dim = arqDim();
+  ensureLairAreasRegistered(dim);
+  const states = lairStates();
+  let dirty = false;
+  for (const lair of LAIRS) {
+    const st = states[lair.id] ?? { conquered: false, conqueredAt: 0 };
+    if (st.conquered && now() - st.conqueredAt > LAIR_RESPAWN_TICKS) {
+      st.conquered = false;
+      states[lair.id] = st;
+      dirty = true;
+      log("covil do Arquipélago: timer de respawn expirou:", lair.id);
+    }
+    if (st.conquered) continue;
+    const hasPlayersNear = playersNear(dim, lair.pos, lair.radius).length > 0;
+    if (!dim.isChunkLoaded(lair.pos)) continue;
+    let already = false;
+    try {
+      already = dim.getEntities({ tags: [lairTag(lair.id)] }).some(living);
+    } catch {}
+    if (already) continue;
+    if (!hasPlayersNear) continue;
+    // guarda contra corrida: o lairTick de fundo (interval) e chamadas manuais
+    // (testes, comandos) podem cair no mesmo intervalo curto antes da tag do spawn
+    // anterior aparecer em getEntities() -- sem isso, dois Matriarcas nasciam juntos.
+    const lastSpawnAt = lastLairSpawn.get(lair.id) ?? -Infinity;
+    if (now() - lastSpawnAt < 20) continue;
+    lastLairSpawn.set(lair.id, now());
+    const e = spawnMob(dim, lair.kind, lair.pos, { tag: lairTag(lair.id) });
+    if (e) {
+      e.addTag("fendas_boss_arena");
+      log("covil do Arquipélago: spawn", lair.id, lair.kind, "@", Math.round(lair.pos.x), Math.round(lair.pos.z));
+    }
+  }
+  if (dirty) worldSet("arq_lair_state", states);
+}
+export function lairDiscoveryTick() {
+  for (const p of world.getAllPlayers()) {
+    if (p.dimension.id !== DIM_ARQ) continue;
+    const d = getData(p);
+    if (!(d as any).lairDiscoveries) (d as any).lairDiscoveries = [];
+    const disc: string[] = (d as any).lairDiscoveries;
+    for (const lair of LAIRS) {
+      if (disc.includes(lair.id)) continue;
+      if (distXZ(p.location, lair.pos) > lair.radius) continue;
+      disc.push(lair.id);
+      markDirty(p);
+      try {
+        showTitle(p, "§e§lNOVA ÁREA DESCOBERTA", { subtitle: `§f${lair.label}`, fadeInDuration: 12, stayDuration: 55, fadeOutDuration: 18 });
+      } catch {}
+      sound(p.dimension, "random.levelup", p.location, 0.7, 1.4);
+    }
+  }
+}
+function startLairDeathHook() {
+  world.afterEvents.entityDie.subscribe((ev) => {
+    const d = ev.deadEntity;
+    let loc: Vector3;
+    let tags: string[];
+    try {
+      tags = d.getTags();
+      loc = d.location;
+    } catch {
+      return;
+    }
+    for (const lair of LAIRS) {
+      if (!tags.includes(lairTag(lair.id))) continue;
+      setLairState(lair.id, { conquered: true, conqueredAt: now() });
+      const dim = arqDim();
+      const players = playersNear(dim, loc, 28);
+      for (const p of players) {
+        rewardItems(p, [lairRareReward()]);
+        try {
+          showTitle(p, "§6Mini-chefe derrotado", { subtitle: `§7${lair.label} — a área poderá ser refeita em 1 dia`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+        } catch {}
+        sound(dim, "random.levelup", p.location, 1, 1.1);
+      }
+      if (players.length) broadcast_lair(players.map((p) => p.name).join(", "), lair.label);
+      fx(dim, "fendas:ring", { ...loc, y: loc.y + 0.2 }, { color: COL.sagrado, radius: 5, count: 40 });
+    }
+  });
+}
+function broadcast_lair(names: string, label: string) {
+  for (const p of world.getAllPlayers()) msg(p, `§6${names} derrotaram ${label}!`);
+}
+export function startLairs() {
+  startLairDeathHook();
+  system.runInterval(() => {
+    try {
+      lairTick();
+    } catch (e) {
+      log("covil do Arquipélago: tick falhou", String(e));
+    }
+  }, 40);
+  system.runInterval(() => {
+    try {
+      lairDiscoveryTick();
+    } catch (e) {
+      log("covil do Arquipélago: descoberta falhou", String(e));
+    }
+  }, 30);
+}
+
 export function startRealm() {
   setFallHandler((p, killer) => {
-    if (killer && killer.hasTag("fendas_nomeado")) nemesisVictory(killer, p);
+    if (killer && alive(killer) && killer.hasTag("fendas_nomeado")) nemesisVictory(killer, p);
     if (p.dimension.id === DIM_EXP && expFallHandler(p)) return;
     rescue(p, killer ? "Derrubado em combate" : "Derrubado");
   });

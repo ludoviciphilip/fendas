@@ -6,6 +6,7 @@ import "./test/sim_islands";
 import "./test/sim_mundo_vivo";
 import "./test/sim_mundo_vivo2";
 import "./test/sim_inimigos";
+import "./test/sim_bestiario";
 import "./test/sim_dungeons";
 import "./test/sim_quests";
 import "./test/dump_vila";

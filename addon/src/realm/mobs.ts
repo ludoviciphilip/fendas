@@ -93,6 +93,21 @@ export const MOBS: Record<string, MobKind> = {
   guardiao_gelo: { name: "Guardião de Gelo", type: "fendas:guardiao_gelo", hpmul: 1, dmgmul: 1.3, postmax: 340, xp: 75 },
   devorador_selva: { name: "Devorador da Selva", type: "fendas:devorador_selva", hpmul: 1, dmgmul: 1.3, postmax: 320, xp: 75 },
   rei_sitiado: { name: "O Rei Sitiado", type: "fendas:rei_sitiado", hpmul: 1, dmgmul: 1.4, postmax: 600, xp: 200 },
+  // ---------- v0.11: Bestiário próprio do Arquipélago (art_bestiario.py) — substitui os ----------
+  // reskins vanilla (gaivoto/sentinela/andarilho/arqueiro_partido/enxame) nos rosters das ilhas.
+  // hpmul/dmgmul ficam em 1 pelo mesmo motivo do roster do Overworld: HP/dano reais já vêm do BP
+  // (art_bestiario.py), a IA/dano de verdade é scriptada em world/enemies.ts.
+  gralha_tempestade: { name: "Gralha-Tempestade", type: "fendas:gralha_tempestade", hpmul: 1, dmgmul: 1, postmax: 50, xp: 10, drops: [["fendas:pena_celeste", 0.45, 1, 2]] },
+  harpia_penhasco: { name: "Harpia do Penhasco", type: "fendas:harpia_penhasco", hpmul: 1, dmgmul: 1, postmax: 140, xp: 22, drops: [["fendas:pena_celeste", 0.5, 1, 3], ["fendas:cristal_brisa", 0.15, 1, 1]] },
+  matriarca_ninho: { name: "Matriarca do Ninho", type: "fendas:matriarca_ninho", hpmul: 1, dmgmul: 1, postmax: 400, xp: 90, drops: [["fendas:pena_celeste", 1, 3, 5], ["fendas:cristal_brisa", 1, 1, 2], ["fendas:selo_vento", 1, 1, 1]] },
+  sentinela_marmore: { name: "Sentinela de Mármore", type: "fendas:sentinela_marmore", hpmul: 1, dmgmul: 1, postmax: 200, xp: 16, drops: [["fendas:pena_celeste", 0.35, 1, 2], ["minecraft:iron_ingot", 0.3, 1, 2]] },
+  atirador_quartzo: { name: "Atirador de Quartzo", type: "fendas:atirador_quartzo", hpmul: 1, dmgmul: 1, postmax: 60, xp: 12, drops: [["fendas:pena_celeste", 0.3, 1, 1], ["fendas:cristal_brisa", 0.1, 1, 1]] },
+  escavador_automato: { name: "Escavador Autômato", type: "fendas:escavador_automato", hpmul: 1, dmgmul: 1, postmax: 180, xp: 22, drops: [["fendas:pena_celeste", 0.5, 1, 3]] },
+  vagoneta_devoradora: { name: "Vagoneta Devoradora", type: "fendas:vagoneta_devoradora", hpmul: 1, dmgmul: 1, postmax: 350, xp: 85, drops: [["minecraft:iron_ingot", 0.6, 1, 2], ["minecraft:gold_ingot", 0.3, 1, 1], ["fendas:cristal_brisa", 1, 1, 2], ["fendas:selo_vento", 1, 1, 1]] },
+  zangao_celestial: { name: "Zangão Celestial", type: "fendas:zangao_celestial", hpmul: 1, dmgmul: 1, postmax: 30, xp: 6, drops: [["minecraft:honeycomb", 0.25, 1, 1]] },
+  guardia_favo: { name: "Guardiã do Favo", type: "fendas:guardia_favo", hpmul: 1, dmgmul: 1, postmax: 150, xp: 20, drops: [["minecraft:honeycomb", 0.4, 1, 2], ["fendas:pena_celeste", 0.25, 1, 1]] },
+  rainha_mel_cristal: { name: "Rainha de Mel-Cristal", type: "fendas:rainha_mel_cristal", hpmul: 1, dmgmul: 1, postmax: 450, xp: 100, drops: [["fendas:pena_celeste", 1, 4, 6], ["fendas:cristal_brisa", 1, 2, 3], ["fendas:selo_vento", 1, 1, 1]] },
+  espectro_vento: { name: "Espectro do Vento", type: "fendas:espectro_vento", hpmul: 1, dmgmul: 1, postmax: 120, xp: 18, drops: [["fendas:cristal_brisa", 0.35, 1, 1], ["fendas:pena_celeste", 0.25, 1, 1]] },
 };
 
 export const XP_DEFAULT_MONSTER = 8;
@@ -128,7 +143,10 @@ function nemesisSave(all: Record<string, Nemesis>) {
 
 export function createNemesis(kind?: string): Nemesis {
   const all = nemesisAll();
-  const k = kind ?? rand.pick(["andarilho", "sentinela", "brisante", "arqueiro_partido"]);
+  // v0.11: Nomeados do Arquipélago agora nascem do bestiário próprio (não mais dos reskins
+  // vanilla) — gaivoto/sentinela/andarilho/arqueiro_partido continuam definidos acima só para
+  // Nomeados antigos já salvos em mundos existentes continuarem funcionando.
+  const k = kind ?? rand.pick(["harpia_penhasco", "sentinela_marmore", "escavador_automato", "atirador_quartzo", "guardia_favo", "espectro_vento", "brisante"]);
   const affs = Object.keys(AFFIXES);
   const a1 = rand.pick(affs);
   const list = [a1];
@@ -157,6 +175,7 @@ export function nemesisLabel(n: Nemesis) {
 
 /** nomeado matou (derrubou) um jogador: sobe de rank e ganha título */
 export function nemesisVictory(killer: Entity, victim: Player) {
+  if (!alive(killer)) return;
   const id = killer.getDynamicProperty("fendas:nemesis");
   if (typeof id !== "string") return;
   const all = nemesisAll();
