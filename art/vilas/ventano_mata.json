@@ -1,0 +1,144 @@
+{
+ "props": [
+  {
+   "id": "ventano_paredao_alto1",
+   "dx": 7,
+   "dz": 43,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_paredao_alto2",
+   "dx": -8,
+   "dz": 43,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_paredao_alto2",
+   "dx": 22,
+   "dz": 42,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_paredao_alto1",
+   "dx": -23,
+   "dz": 42,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_paredao_medio1",
+   "dx": 36,
+   "dz": 35,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_paredao_medio1",
+   "dx": -37,
+   "dz": 35,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_paredao_medio1",
+   "dx": 43,
+   "dz": 20,
+   "dy": -6,
+   "facing": 1
+  },
+  {
+   "id": "ventano_paredao_medio2",
+   "dx": -43,
+   "dz": 20,
+   "dy": -6,
+   "facing": 3
+  },
+  {
+   "id": "ventano_paredao_medio2",
+   "dx": 43,
+   "dz": 6,
+   "dy": -6,
+   "facing": 1
+  },
+  {
+   "id": "ventano_paredao_medio1",
+   "dx": -43,
+   "dz": 6,
+   "dy": -6,
+   "facing": 3
+  },
+  {
+   "id": "ventano_paredao_medio2",
+   "dx": 43,
+   "dz": -8,
+   "dy": -6,
+   "facing": 1
+  },
+  {
+   "id": "ventano_paredao_medio1",
+   "dx": -43,
+   "dz": -7,
+   "dy": -6,
+   "facing": 3
+  },
+  {
+   "id": "ventano_paredao_baixo",
+   "dx": 42,
+   "dz": -23,
+   "dy": -6,
+   "facing": 1
+  },
+  {
+   "id": "ventano_paredao_baixo",
+   "dx": -42,
+   "dz": -23,
+   "dy": -6,
+   "facing": 3
+  },
+  {
+   "id": "ventano_agulha1",
+   "dx": 30,
+   "dz": 27,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_agulha1",
+   "dx": -29,
+   "dz": 27,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_agulha2",
+   "dx": 36,
+   "dz": -34,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_agulha2",
+   "dx": -36,
+   "dz": -34,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_agulha2",
+   "dx": 26,
+   "dz": -39,
+   "dy": -6,
+   "facing": 0
+  },
+  {
+   "id": "ventano_agulha2",
+   "dx": -25,
+   "dz": -38,
+   "dy": -6,
+   "facing": 1
+  }
+ ]
+}

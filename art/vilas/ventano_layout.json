@@ -1,0 +1,294 @@
+{
+ "footprint": 40,
+ "landmark": "ventano_observatorio",
+ "buildings": [
+  {
+   "id": "ventano_observatorio",
+   "dx": 0,
+   "dz": 8,
+   "facing": 0
+  },
+  {
+   "id": "ventano_torre_guarda",
+   "dx": 21,
+   "dz": -4,
+   "facing": 0
+  },
+  {
+   "id": "ventano_torre_mestre",
+   "dx": 20,
+   "dz": 14,
+   "facing": 0
+  },
+  {
+   "id": "ventano_torre_mercador",
+   "dx": -21,
+   "dz": -4,
+   "facing": 0
+  },
+  {
+   "id": "ventano_torre_missoes",
+   "dx": -20,
+   "dz": 14,
+   "facing": 0
+  },
+  {
+   "id": "ventano_torre_morador1",
+   "dx": 9,
+   "dz": 29,
+   "facing": 0
+  },
+  {
+   "id": "ventano_torre_morador2",
+   "dx": -9,
+   "dz": 29,
+   "facing": 0
+  }
+ ],
+ "props": [
+  {
+   "id": "ventano_ponte_arco",
+   "dx": 14,
+   "dz": -19,
+   "facing": 0
+  },
+  {
+   "id": "ventano_ponte_correntes",
+   "dx": -14,
+   "dz": -19,
+   "facing": 0
+  },
+  {
+   "id": "ventano_sino_vento",
+   "dx": -17,
+   "dz": -30,
+   "facing": 0
+  },
+  {
+   "id": "ventano_moinho",
+   "dx": 34,
+   "dz": 5,
+   "facing": 0
+  },
+  {
+   "id": "ventano_totem_penas",
+   "dx": 33,
+   "dz": -8,
+   "facing": 0
+  },
+  {
+   "id": "ventano_harpa",
+   "dx": -34,
+   "dz": 5,
+   "facing": 0
+  },
+  {
+   "id": "ventano_rochedo",
+   "dx": 28,
+   "dz": -19,
+   "facing": 0
+  },
+  {
+   "id": "ventano_rochedo",
+   "dx": -28,
+   "dz": -19,
+   "facing": 1
+  },
+  {
+   "id": "ventano_lampiao",
+   "dx": 6,
+   "dz": -8,
+   "facing": 0
+  },
+  {
+   "id": "ventano_lampiao",
+   "dx": -6,
+   "dz": -8,
+   "facing": 2
+  },
+  {
+   "id": "ventano_totem_penas",
+   "dx": -33,
+   "dz": -8,
+   "facing": 0
+  },
+  {
+   "id": "ventano_lampiao",
+   "dx": 18,
+   "dz": -29,
+   "facing": 0
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:tuff",
+   "weight": 34
+  },
+  {
+   "block": "minecraft:stone",
+   "weight": 24
+  },
+  {
+   "block": "minecraft:andesite",
+   "weight": 14
+  },
+  {
+   "block": "minecraft:cobbled_deepslate",
+   "weight": 12
+  },
+  {
+   "block": "minecraft:grass_block",
+   "weight": 10
+  },
+  {
+   "block": "minecraft:coarse_dirt",
+   "weight": 6
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    0,
+    -36
+   ],
+   "to": [
+    0,
+    -10
+   ],
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "from": [
+    0,
+    -10
+   ],
+   "to": [
+    0,
+    -2
+   ],
+   "block": "minecraft:polished_andesite"
+  },
+  {
+   "from": [
+    0,
+    -10
+   ],
+   "to": [
+    -10,
+    -11
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "from": [
+    -10,
+    -11
+   ],
+   "to": [
+    -22,
+    -12
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "from": [
+    0,
+    -10
+   ],
+   "to": [
+    10,
+    -11
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "from": [
+    10,
+    -11
+   ],
+   "to": [
+    22,
+    -12
+   ],
+   "block": "minecraft:spruce_planks"
+  },
+  {
+   "from": [
+    10,
+    -11
+   ],
+   "to": [
+    12,
+    6
+   ],
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "from": [
+    12,
+    6
+   ],
+   "to": [
+    21,
+    7
+   ],
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "from": [
+    12,
+    6
+   ],
+   "to": [
+    11,
+    20
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    -11,
+    -11
+   ],
+   "to": [
+    -13,
+    6
+   ],
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "from": [
+    -13,
+    6
+   ],
+   "to": [
+    -22,
+    7
+   ],
+   "block": "minecraft:stone_bricks"
+  },
+  {
+   "from": [
+    -13,
+    6
+   ],
+   "to": [
+    -12,
+    20
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    11,
+    20
+   ],
+   "to": [
+    -12,
+    20
+   ],
+   "block": "minecraft:tuff_bricks"
+  }
+ ],
+ "notes": "Postos do Alto Vento: observatório no centro, torres em meia-lua sobre pedestais, pontes na frente; entrada em -z. Cercar com ventano_mata (paredões, mais altos atrás). Só luz fria. dx/dz = célula central da construção já girada."
+}
