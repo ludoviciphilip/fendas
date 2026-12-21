@@ -111,7 +111,7 @@ def _load(path):
 def tex(block, face):
     if (block, face) in _cache:
         return _cache[block, face]
-    n = block.replace("minecraft:", "")
+    n, _, bits = block.replace("minecraft:", "").partition("#")
     e = _bj.get(n) or _bj.get({"grass_block": "grass"}.get(n, "")) or {}
     t = e.get("carried_textures") if "leaves" in n and "carried_textures" in e else e.get("textures")
     if isinstance(t, dict):
@@ -119,7 +119,7 @@ def tex(block, face):
     im = None
     if t:
         q = _tt.get(t, {}).get("textures")
-        if isinstance(q, list): q = q[0]
+        if isinstance(q, list): q = q[int(bits or 0) % len(q)]
         if isinstance(q, dict): q = (q.get("variations") or [q])[0].get("path") if "variations" in q else q.get("path")
         if q: im = _load(q)
     if n == "iron_chain": im = _load("textures/blocks/chain1")
@@ -133,6 +133,7 @@ def tex(block, face):
     for k, c in TINT.items():
         if k in n and not any(a in n for a in NOTINT) and np.ptp(im[..., :3], axis=2).mean() < 12:
             im[..., :3] *= np.array(c) / 170.0
+    if n == "water": im[..., :3] *= np.array([.28, .52, .72]); im[..., 3] = 255
     _cache[block, face] = im.clip(0, 255)
     return _cache[block, face]
 
@@ -175,14 +176,15 @@ def shape(b, pos):
     if n in ("cauldron", "composter"):
         return [(0, 0, 0, 1, .25, 1), (0, .25, 0, .15, 1, 1), (.85, .25, 0, 1, 1, 1), (.15, .25, 0, .85, 1, .15), (.15, .25, .85, .85, 1, 1)]
     if n == "chest": return [(.06, 0, .06, .94, .87, .94)]
-    if "carpet" in n or n in ("snow_layer", "waterlily", "leaf_litter"): return [(0, 0, 0, 1, .07, 1)]
+    if n == "water": return [(0, 0, 0, 1, .88, 1)]
+    if "carpet" in n or n in ("snow_layer", "waterlily", "leaf_litter", "pink_petals"): return [(0, 0, 0, 1, .07, 1)]
     if n in ("dirt_path", "farmland"): return [(0, 0, 0, 1, .94, 1)]
     if n.endswith("_door"): return [(0, 0, 0, 1, 1, .19)]
     if n.endswith("button"): return [(.35, .4, .9, .65, .6, 1)]
     return FULL
 
 
-CROSS = ("short_grass", "tall_grass", "fern", "sapling", "flower", "tulip", "dandelion", "poppy", "roots", "cluster", "amethyst_bud", "torch", "web", "bush", "bluet", "daisy", "orchid", "allium", "cornflower", "sprouts", "dripleaf", "sea_pickle", "berries")
+CROSS = ("short_grass", "tall_grass", "fern", "sapling", "flower", "tulip", "dandelion", "poppy", "roots", "cluster", "amethyst_bud", "torch", "web", "bush", "bluet", "daisy", "orchid", "allium", "cornflower", "sprouts", "hanging_moss", "spore_blossom", "lily_of", "dripleaf", "sea_pickle", "berries")
 VINEISH = ("vine", "glow_lichen", "ladder", "sign", "banner", "resin_clump")
 
 
@@ -191,7 +193,15 @@ def quads(b):
     for p, (n, st) in b.b.items():
         if n == "minecraft:air": continue
         x, y, z = p; s = n[10:]
-        if any(k in s for k in CROSS) and not s.endswith("_block") and s not in ("mangrove_roots", "muddy_mangrove_roots"):
+        if s == "glow_lichen":
+            m = dict(st).get("multi_face_direction_bits", 0)
+            for bit, o, u, vv in ((1, (0, .03, 0), (1, 0, 0), (0, 0, 1)), (2, (0, .97, 0), (1, 0, 0), (0, 0, 1)),
+                                  (4, (0, 1, .97), (1, 0, 0), (0, -1, 0)), (8, (.03, 1, 0), (0, 0, 1), (0, -1, 0)),
+                                  (16, (0, 1, .03), (1, 0, 0), (0, -1, 0)), (32, (.97, 1, 0), (0, 0, 1), (0, -1, 0))):
+                if m & bit:
+                    yield n, "side", tuple(a + c for a, c in zip(p, o)), u, vv, 1, (0, 0, 1, 1)
+            continue
+        if s in ("brown_mushroom", "red_mushroom") or any(k in s for k in CROSS) and not s.endswith("_block") and s not in ("mangrove_roots", "muddy_mangrove_roots"):
             for a, c in (((0, 0), (1, 1)), ((0, 1), (1, 0))):
                 yield n, "side", (x + a[0], y + 1, z + a[1]), (c[0] - a[0], 0, c[1] - a[1]), (0, -1, 0), 1, (0, 0, 1, 1)
             continue
@@ -214,9 +224,12 @@ def quads(b):
                 edge = {"up": y1 == 1, "down": y0 == 0, "north": z0 == 0, "south": z1 == 1, "west": x0 == 0, "east": x1 == 1}[f]
                 if edge and (x + nrm[0], y + nrm[1], z + nrm[2]) in solid: continue
                 tf = f
+                if n.endswith("chain") or n == "minecraft:end_rod":  # desenho ocupa só a faixa esquerda da textura
+                    uv = (0, 0, 3 / 16, 1)
                 if ax == "x": tf = {"west": "up", "east": "up", "up": "side", "down": "side"}.get(f, "side*")
                 elif ax == "z": tf = {"north": "up", "south": "up", "up": "side*", "down": "side*"}.get(f, "side*" if f in ("up", "down") else "side")
-                yield n, tf, tuple(a + c for a, c in zip(p, o)), u, v, sh, uv
+                bits = dict(st).get("huge_mushroom_bits")
+                yield n if bits is None else f"{n}#{bits}", tf, tuple(a + c for a, c in zip(p, o)), u, v, sh, uv
 
 
 def render(b, yaw=35, pitch=28, scale=22, ground=True, cut=None, bg=(120, 134, 150)):
@@ -283,6 +296,14 @@ def girar_estado(k, v, n):
     if k == "weirdo_direction":
         nome = {0: "east", 1: "west", 2: "south", 3: "north"}[v]
         return k, {"east": 0, "west": 1, "south": 2, "north": 3}[lado(nome)]
+    if k == "huge_mushroom_bits":
+        for _ in range(n):  # posição na grade 3x3 da capa (1=NO .. 9=SE)
+            v = {1: 3, 3: 9, 9: 7, 7: 1, 2: 6, 6: 8, 8: 4, 4: 2}.get(v, v)
+        return k, v
+    if k == "multi_face_direction_bits":
+        lados = {4: "south", 8: "west", 16: "north", 32: "east"}
+        inv = {a: c for c, a in lados.items()}
+        return k, (v & 3) + sum(inv[lado(lados[i])] for i in lados if v & i)
     if k == "pillar_axis" and n % 2:
         return k, {"x": "z", "z": "x"}.get(v, v)
     if k == "minecraft:cardinal_direction":
