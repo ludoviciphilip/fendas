@@ -200,9 +200,10 @@ def mercador():
 
     # tronco: tunica creme de gola cruzada, casaco teal aberto, tabardo
     m.box("body", "quadril", (-4.7, 10.4, -2.5), (4.7, 13.4, 2.5), cloth(BROWN))
-    cross = pixmap(["ck......kc", ".ck....kc.", "..ck..kc..", "...ckkc...", "....ck....", ".....ck...",
-                    "......ck..", ".......ck.", "..........", ".........."],
-                   {"c": CREAM, "k": "7c6444"}, base=tunic)
+    # gola cruzada lisa: uma aba clara passa por cima da outra, com uma so linha de sombra
+    cross = pixmap(["cc......dd", "kcc....ddk", ".kcc..ddk.", "..kccddk..", "...kccdk..", "....kcck..",
+                    ".....kcc..", "......kk..", "..........", ".........."],
+                   {"c": "cfbe94", "d": "bfae86", "k": "8a704c"}, base=flat("b9a27a", False))
     m.box("body", "torso", (-5.0, 13, -2.8), (5.0, 22.6, 2.8), per(tunic, north=cross))
     m.pair(("body", "body"), "casaco_lapela", (-5.3, 13.4, -3.2), (-3.0, 22.4, -2.8), trimmed(TEAL, TAN))
     m.box("body", "casaco_costas", (-5.3, 11.5, 2.6), (5.3, 22.6, 3.2), cloth(TEAL_D))
@@ -251,22 +252,28 @@ def mercador():
         arm(m, sx, ang, tunic, tattoo_skin(SKIN, SWIRL), cuff, flat(SKIN), sleeve_end=linen_edge(TAN))
 
     def paper(f, u, v, W, H):
-        col = tone(hexc("ecdfba"), .04 if v < H / 2 else -.08)
-        if (u in (0, W - 1) and W > 4) or v in (0, H - 1) and H > 3 and W <= 4:
-            col = tone(col, -.3)
-        if f in ("north", "south") and W >= 3 and H >= 6 and 0 < u < W - 1 and v % 4 == 1:
-            col = hexc("7a5a3a")
-        if f == "up" and u % 4 == 1 and 0 < v < H - 1:
-            col = hexc("7a5a3a")
+        col = tone(hexc("ecdfba"), .06 if v == 0 else (-.2 if v == H - 1 and H > 1 else 0))
+        if f in ("north", "south") and 0 < v < H - 1 and u % 5 in (1, 2) and W > 3:
+            col = hexc("8a6a46")
         return col
+
+    def strip(name, pts, wide, z):
+        """fita de papel: segmentos finos encadeados pelos pontos (x, y)."""
+        for i, ((x0, y0), (x1, y1)) in enumerate(zip(pts, pts[1:])):
+            ln = math.hypot(x1 - x0, y1 - y0) + .45
+            cx, cy, zz = (x0 + x1) / 2, (y0 + y1) / 2, z + .03 * (i % 2)
+            m.box("rightArm", f"{name}{i}", (cx - ln / 2, cy - wide / 2, zz), (cx + ln / 2, cy + wide / 2, zz + .45),
+                  paper, rot=[0, 0, round(math.degrees(math.atan2(y1 - y0, x1 - x0)), 1)], pivot=[cx, cy, zz])
     hy, hz = grip(72)
-    m.box("rightArm", "rolo", (-9.0, hy + .5, hz - 1.9), (-4.6, hy + 2.0, hz - .5), flat("cdb888"))
-    m.box("rightArm", "fita_cai", (-6.9, hy - 6.8, hz - 2.0), (-4.7, hy + .8, hz - 1.6), paper)
-    m.box("rightArm", "fita_ponta", (-7.6, hy - 8.6, hz - 1.95), (-5.6, hy - 6.4, hz - 1.6), paper,
-          rot=[0, 0, -18], pivot=[-5.8, hy - 6.6, hz - 1.8])
     ly, lz = grip(108)
-    m.box("rightArm", "fita_sobe", (-5.6, hy + .9, hz - 2.1), (4.4, hy + 2.3, hz - 1.7), paper,
-          rot=[0, 0, 17], pivot=[-5.6, hy + 1.6, hz - 1.9])
+    pz = round(hz - 1.95, 2)
+    # barriga solta entre a mao e o astrolabio
+    strip("fita_vao", [(-6.4, hy + .8), (-4.6, hy - .7), (-2.2, hy - 1.4), (.6, hy - 1.0), (3.2, hy + .5),
+                       (5.2, hy + 2.3), (6.6, ly + .4)], 1.6, pz)
+    # sobra que cai da mao e enrola na ponta
+    strip("fita_cai", [(-6.6, hy + .6), (-7.2, hy - 2.0), (-6.6, hy - 4.4), (-7.0, hy - 6.4), (-8.3, hy - 7.2),
+                       (-9.3, hy - 6.4), (-8.9, hy - 5.3), (-8.0, hy - 5.6)], 1.3, pz - .1)
+    strip("fita_topo", [(-6.4, hy + .8), (-7.6, hy + 2.0), (-8.7, hy + 1.9), (-8.8, hy + 1.0)], 1.0, pz + .05)
     # astrolabio: pe, haste, aro octogonal com raios
     gold = metal(GOLD)
     cx, cy, cz = 8.2, 23.6, round(lz - .2, 2)
