@@ -11,6 +11,8 @@ import { castSelected } from "../classes/abilities";
 import { activeProjectiles } from "../combat/projectiles";
 import { lastAct } from "../combat/anim";
 import { lockTarget, toggleLock } from "../combat/lockon";
+import { ORIGIN_SKILL, SKILLS, canUse, learn, originKit, slots } from "../build/memory";
+import { CATALYSTS, weaponMult } from "../build/scaling";
 import { comboState, tryDash, tryDodge } from "../combat/combat";
 import { CLASSES } from "../classes/defs";
 import { ISLAND_BY_ID, SANT_SPAWN, TRONO, arqDim, ensureGenerated, goArq, goHome } from "../realm/arquipelago";
@@ -102,11 +104,73 @@ async function testTravel(p: Player) {
   check("trono liberado com 3 Selos", inThrone, JSON.stringify(p.location));
 }
 
+/** v0.8: aprende/equipa a habilidade da origem e põe o kit nas mãos (arma na principal, catalisador na secundária) */
+function equipFor(p: SimulatedPlayer, cls: string) {
+  const d = getData(p);
+  const sk = ORIGIN_SKILL[cls];
+  d.learned = [sk];
+  d.equip = [sk];
+  d.abil = 0;
+  for (const k of Object.keys(SKILLS[sk].req)) (d.attr as any)[k] = Math.max((d.attr as any)[k], (SKILLS[sk].req as any)[k]);
+  const eq = p.getComponent("minecraft:equippable")!;
+  eq.setEquipment(EquipmentSlot.Mainhand, undefined);
+  eq.setEquipment(EquipmentSlot.Offhand, undefined);
+  for (const it of originKit(cls)) {
+    if (CATALYSTS[it.typeId]) eq.setEquipment(EquipmentSlot.Offhand, it);
+    else if (it.typeId !== "minecraft:arrow") eq.setEquipment(EquipmentSlot.Mainhand, it);
+  }
+  if (SKILLS[sk].weapon === "fists") eq.setEquipment(EquipmentSlot.Mainhand, undefined);
+}
+
+async function testBuild(p: SimulatedPlayer) {
+  setClass(p, "guerreiro");
+  equipFor(p, "guerreiro");
+  const d = getData(p);
+  const eq = p.getComponent("minecraft:equippable")!;
+  // feitiço sem cajado: recusa
+  learn(p, "orbe");
+  d.equip = ["orbe"];
+  d.attr.int = 20;
+  check("feitiço sem cajado não sai", !!canUse(p, "orbe").why, canUse(p, "orbe").why);
+  eq.setEquipment(EquipmentSlot.Offhand, new ItemStack("fendas:cajado_aprendiz", 1));
+  const u = canUse(p, "orbe");
+  check("feitiço com cajado sai e escala com INT", !u.why && u.power > 1.3, `why=${u.why} power=${u.power.toFixed(2)}`);
+  d.attr.int = 3;
+  check("feitiço sem INT suficiente é recusado", canUse(p, "orbe").why.includes("Requisitos"), canUse(p, "orbe").why);
+  eq.setEquipment(EquipmentSlot.Offhand, new ItemStack("fendas:selo_sagrado", 1));
+  d.attr.int = 20;
+  check("selo não serve para feitiço", !!canUse(p, "orbe").why);
+  d.attr.fe = 20;
+  d.attr.int = 5;
+  check("selo serve para encantamento (maldição)", !canUse(p, "maldicao").why, canUse(p, "maldicao").why);
+  eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
+  d.attr.for = 1;
+  d.attr.des = 1;
+  const w1 = weaponMult(p);
+  d.attr.for = 20;
+  d.attr.des = 20;
+  const w2 = weaponMult(p);
+  check("espada escala com FOR/DES (C/C)", w1 < 1.01 && w2 > 1.6, `${w1.toFixed(2)} → ${w2.toFixed(2)}`);
+  d.lvl = 1;
+  d.memStones = 0;
+  check("memória: 3 vagas no nível 1", slots(d) === 3);
+  d.lvl = 20;
+  d.memStones = 1;
+  check("memória: 6 vagas no nível 20 com 1 pedra", slots(d) === 6, String(slots(d)));
+  d.lvl = 1;
+}
+
 async function testClasses(p: SimulatedPlayer) {
   const dim = arqDim();
+  // limpa mobs perdidos na arena de teste (atrapalhavam a mira das habilidades)
+  for (const e of dim.getEntities({ location: { x: 0.5, y: 101, z: 6.5 }, maxDistance: 24, excludeTypes: ["minecraft:player"] }))
+    try {
+      if (e.typeId.startsWith("minecraft:") || e.hasTag("fendas_inimigo")) e.remove();
+    } catch {}
   await tpWait(p, { x: 0.5, y: 101, z: 6.5 }, { dimension: dim, facingLocation: { x: 0.5, y: 101.5, z: 10.5 } });
   for (const c of CLASSES) {
     setClass(p, c.id);
+    equipFor(p, c.id);
     const r = getRT(p);
     const d = getData(p);
     r.cd.clear();
@@ -134,6 +198,7 @@ async function testClasses(p: SimulatedPlayer) {
     const st0 = r.st;
     const mp0 = r.mp;
     const p0 = hp(p);
+    log(`INFO [sim] ${c.id}: canUse=${canUse(p, ORIGIN_SKILL[c.id]).why || "ok"} equip=${getData(p).equip} abil=${getData(p).abil} mh=${p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId}`);
     castSelected(p);
     const onCd = (r.cd.get(c.abilities[0]) ?? 0) > system.currentTick;
     await wait(12); // v0.6: magias têm 9 ticks de ritual
@@ -162,6 +227,7 @@ async function testLockSkills(p: SimulatedPlayer) {
   const cases: [string, number][] = [["mago", 7], ["arqueiro", 7], ["assassino", 7], ["monge", 3], ["bruxo", 7], ["feiticeiro", 7]];
   for (const [cls, far] of cases) {
     setClass(p, cls);
+    equipFor(p, cls);
     const r = getRT(p);
     const d = getData(p);
     r.cd.clear();
@@ -472,6 +538,7 @@ export async function runSim(what: string) {
     if (all || what === "classes") await testClasses(p);
     if (all || what === "combate") await testCombat(p);
     if (all || what === "trava") await testLockSkills(p);
+    if (all || what === "build") await testBuild(p);
     if (all || what === "missoes") await testQuests(p);
     if (all || what === "exp") await testExpedition(p);
     if (all || what === "boss") await testBoss(p);

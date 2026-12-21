@@ -1,0 +1,167 @@
+// ======================= MEMÓRIA (v0.8, sem classes) =======================
+// Qualquer personagem aprende qualquer habilidade (pergaminhos, kits, chefes). Para EQUIPAR e USAR,
+// precisa dos atributos pedidos e, nas magias, do catalisador certo na mão (cajado/selo).
+// Vagas ativas: 3 + níveis 10/20/30/40 + Pedras da Memória (até 4). Trocar só em Santuário ou cama.
+import { ItemStack, Player, system } from "@minecraft/server";
+import { ATTR_NAMES, AttrKey, PlayerData, getData, markDirty } from "../core/data";
+import { DIM_ARQ, distXZ, msg } from "../core/util";
+import { total } from "../combat/state";
+import { CLASS_BY_ID } from "../classes/defs";
+import { CATALYSTS, School, catalystFor, weaponKind, mainhand } from "./scaling";
+
+export interface SkillMeta {
+  school: School;
+  req: Partial<Record<AttrKey, number>>;
+  weapon?: string; // técnicas: família de arma exigida na mão (ex.: "bow", "fists")
+  base: number; // potência base (dano/cura) antes do escalonamento
+}
+// ⚖ req = atributo inicial da origem que começa com ela (cada origem consegue usar a sua)
+export const SKILLS: Record<string, SkillMeta> = {
+  brado: { school: "tecnica", req: { for: 8 }, base: 0 },
+  orbe: { school: "feitico", req: { int: 10 }, base: 8 },
+  luz: { school: "milagre", req: { fe: 7 }, base: 7 },
+  saraivada: { school: "tecnica", req: { des: 10 }, weapon: "bow", base: 4 },
+  passo_sombrio: { school: "tecnica", req: { des: 9 }, base: 0 },
+  bosque: { school: "milagre", req: { fe: 8 }, base: 0 },
+  palma: { school: "tecnica", req: { des: 7 }, weapon: "fists", base: 8 },
+  maldicao: { school: "encantamento", req: { fe: 8, int: 4 }, base: 0 },
+  lanca_raios: { school: "encantamento", req: { int: 9 }, base: 9 },
+};
+export const ORIGIN_SKILL: Record<string, string> = {
+  guerreiro: "brado",
+  mago: "orbe",
+  paladino: "luz",
+  arqueiro: "saraivada",
+  assassino: "passo_sombrio",
+  druida: "bosque",
+  monge: "palma",
+  bruxo: "maldicao",
+  feiticeiro: "lanca_raios",
+};
+/** kit da origem: arma/catalisador */
+export const ORIGIN_KIT: Record<string, string[]> = {
+  guerreiro: ["minecraft:iron_axe"],
+  mago: ["fendas:cajado_aprendiz"],
+  paladino: ["minecraft:iron_sword", "fendas:selo_sagrado"],
+  arqueiro: ["minecraft:bow", "minecraft:arrow"],
+  assassino: ["minecraft:iron_sword"],
+  druida: ["fendas:selo_sagrado"],
+  monge: [],
+  bruxo: ["fendas:selo_sagrado"],
+  feiticeiro: ["fendas:cajado_aprendiz"],
+};
+export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", fists: "mãos vazias" };
+
+export const MEM_LEVELS = [10, 20, 30, 40];
+export const MAX_STONES = 4;
+export function slots(d: PlayerData) {
+  return 3 + MEM_LEVELS.filter((l) => d.lvl >= l).length + Math.min(MAX_STONES, d.memStones ?? 0);
+}
+
+/** v0.8: personagens antigos — aprende a habilidade da classe e equipa */
+export function migrate(p: Player) {
+  const d = getData(p);
+  if (d.learned) return false;
+  d.learned = [];
+  d.equip = [];
+  d.memStones = 0;
+  const s = ORIGIN_SKILL[d.cls];
+  if (s) {
+    d.learned.push(s);
+    d.equip.push(s);
+  }
+  // quem já jogava ganha o catalisador da origem (sem ele as magias não saem mais)
+  if (d.cls && !d.originKit) {
+    d.originKit = true;
+    const cats = (ORIGIN_KIT[d.cls] ?? []).filter((id) => CATALYSTS[id]);
+    system.runTimeout(() => {
+      for (const id of cats)
+        try {
+          const left = p.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(id, 1));
+          if (left) p.dimension.spawnItem(left, p.location);
+        } catch {}
+      msg(p, "§b§lFendas v0.8 — Sem Classes!§r §7Sua classe virou sua §fOrigem§7. Agora qualquer um aprende qualquer habilidade: veja §fDiário → Habilidades e Memória§7." + (cats.length ? " §7Você recebeu um §fcatalisador§7: magias exigem §9cajado§7 ou §6selo§7 na mão (vale a secundária)." : ""));
+    }, 60);
+  }
+  markDirty(p);
+  return true;
+}
+
+export function learn(p: Player, id: string): boolean {
+  const d = getData(p);
+  migrate(p);
+  if (!SKILLS[id] || d.learned!.includes(id)) return false;
+  d.learned!.push(id);
+  // vaga livre? equipa direto
+  if (d.equip!.length < slots(d)) d.equip!.push(id);
+  markDirty(p);
+  return true;
+}
+
+export function missingReq(p: Player, id: string): string[] {
+  const m = SKILLS[id];
+  if (!m) return [];
+  const d = getData(p);
+  const out: string[] = [];
+  for (const [k, v] of Object.entries(m.req) as [AttrKey, number][]) if (total(d, k) < v) out.push(`${ATTR_NAMES[k]} ${total(d, k)}/${v}`);
+  return out;
+}
+/** motivo para não poder usar agora (ou "" se pode) e a potência do catalisador */
+export function canUse(p: Player, id: string): { why: string; power: number } {
+  const m = SKILLS[id];
+  if (!m) return { why: "", power: 1 };
+  const miss = missingReq(p, id);
+  if (miss.length) return { why: `§cRequisitos: ${miss.join(", ")}`, power: 1 };
+  if (m.school === "tecnica") {
+    if (m.weapon && weaponKind(mainhand(p)) !== m.weapon) return { why: `§7Precisa de ${WEAPON_NAMES[m.weapon] ?? m.weapon} na mão.`, power: 1 };
+    return { why: "", power: 1 };
+  }
+  if (m.school === "racial") return { why: "", power: 1 };
+  const c = catalystFor(p, m.school);
+  if (!c) {
+    const need = m.school === "feitico" ? "um §9cajado" : m.school === "milagre" ? "um §6selo sagrado" : "um §9cajado§7 ou §6selo";
+    return { why: `§7Precisa de ${need}§7 na mão (principal ou secundária).`, power: 1 };
+  }
+  return { why: "", power: c.mult };
+}
+
+/** perto de uma cama ou no Santuário dos Ventos */
+export function atRestPlace(p: Player): boolean {
+  if (p.dimension.id === DIM_ARQ && distXZ(p.location, { x: 0.5, y: 101, z: 3.5 }) < 30) return true;
+  const l = p.location;
+  for (let dx = -3; dx <= 3; dx++)
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dz = -3; dz <= 3; dz++) {
+        try {
+          const b = p.dimension.getBlock({ x: Math.floor(l.x) + dx, y: Math.floor(l.y) + dy, z: Math.floor(l.z) + dz });
+          if (b?.typeId.endsWith("_bed") || b?.typeId === "minecraft:bed") return true;
+        } catch {}
+      }
+  return false;
+}
+
+// ---------------- pergaminhos ----------------
+export function makeScroll(id: string, name: string): ItemStack {
+  const it = new ItemStack("fendas:pergaminho", 1);
+  const m = SKILLS[id];
+  it.nameTag = `§fPergaminho: §e${name}`;
+  const req = m ? Object.entries(m.req).map(([k, v]) => `${ATTR_NAMES[k as AttrKey]} ${v}`).join(", ") : "";
+  it.setLore([`§7Use para aprender.`, req ? `§8Requer ${req}` : "", `§0sk:${id}`].filter(Boolean));
+  return it;
+}
+export function scrollSkill(it: ItemStack | undefined): string | undefined {
+  if (!it || it.typeId !== "fendas:pergaminho") return undefined;
+  const tag = it.getLore().find((l) => l.startsWith("§0sk:"));
+  return tag?.slice(5);
+}
+export function originKit(cls: string): ItemStack[] {
+  const out: ItemStack[] = [];
+  for (const id of ORIGIN_KIT[cls] ?? []) {
+    try {
+      out.push(new ItemStack(id, id === "minecraft:arrow" ? 32 : 1));
+    } catch {}
+  }
+  return out;
+}
+export const originName = (cls: string) => CLASS_BY_ID.get(cls)?.name ?? "";
+void msg;

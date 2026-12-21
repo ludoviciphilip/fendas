@@ -29,6 +29,8 @@ import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
 import { RACE_BY_ID } from "../races/defs";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt, lightNear } from "../core/light";
+import { SKILLS, canUse, migrate } from "../build/memory";
+import { catalystFor, weaponMult } from "../build/scaling";
 
 export interface Ability {
   id: string;
@@ -171,7 +173,7 @@ def({
     const dir = aimDir(p);
     const { mult, crit } = overchargeMult(p);
     const color = crit ? COL.sobrecarga : COL.arcano;
-    const dmg = (4 + 0.5 * total(d, "int")) * mult;
+    const dmg = SKILLS.orbe.base * P() * mult;
     const dim = p.dimension;
     launch({
       dim,
@@ -220,7 +222,7 @@ def({
     anim(p, "cast_raise");
     const d = getData(p);
     const dim = p.dimension;
-    const amt = 4 + 0.4 * total(d, "fe");
+    const amt = SKILLS.luz.base * P();
     castCircle(p, COL.sagrado, 3);
     fx(dim, "fendas:ring", up(p.location, 0.2), { color: COL.sagrado, radius: 6, count: 70, size: 0.25 });
     for (const a of playersNear(dim, p.location, 6)) {
@@ -247,7 +249,7 @@ def({
     anim(p, "volley");
     const d = getData(p);
     const dim = p.dimension;
-    const dmg = 3 + 0.3 * total(d, "des");
+    const dmg = SKILLS.saraivada.base * P();
     const head = p.getHeadLocation();
     const ad = aimDir(p); // trava de alvo: o leque sai centrado no alvo
     const baseYaw = Math.atan2(-ad.x, ad.z);
@@ -343,7 +345,7 @@ def({
     anim(p, "palm");
     const d = getData(p);
     const dim = p.dimension;
-    dealDamage(t, 6 + 0.4 * total(d, "des"), p);
+    dealDamage(t, SKILLS.palma.base * P(), p);
     const dir = norm(sub(t.location, p.location));
     try {
       t.applyKnockback({ x: dir.x * 2.2, z: dir.z * 2.2 }, 0.45);
@@ -399,7 +401,7 @@ def({
     const dim = p.dimension;
     const { mult, crit } = overchargeMult(p);
     const color = crit ? COL.sobrecarga : COL.raio;
-    const dmg = (5 + 0.6 * total(d, "int")) * mult;
+    const dmg = SKILLS.lanca_raios.base * P() * mult;
     const head = p.getHeadLocation();
     const dir = aimDir(p);
     const reach = rayReach(p, head, dir, 16);
@@ -642,17 +644,16 @@ export const FUTURE_NAMES = new Map(FUTURE);
 // ======================= uso =======================
 export function unlockedAbilities(p: Player): Ability[] {
   const d = getData(p);
+  migrate(p);
   const out: Ability[] = [];
-  const c = CLASS_BY_ID.get(d.cls);
-  if (c)
-    c.abilities.forEach((id, i) => {
-      const a = A.get(id);
-      if (a && d.lvl >= UNLOCK_LEVELS[i]) out.push(a);
-    });
+  for (const id of d.equip ?? []) {
+    const ab = A.get(id);
+    if (ab) out.push(ab);
+  }
   const race = RACE_BY_ID.get(d.race);
   if (race) {
-    const a = A.get(race.ability);
-    if (a) out.push(a);
+    const ab = A.get(race.ability);
+    if (ab) out.push(ab);
   }
   return out;
 }
@@ -673,6 +674,9 @@ export function cycleAbility(p: Player) {
   fx(p.dimension, "fendas:mote", up(p.location, 1.2), { color: a.racial ? COL.sagrado : COL.arcanoClaro, count: 6, speed: 0.6 });
 }
 
+let curPower = 1;
+/** potência da habilidade em curso (escalonamento) */
+const P = () => curPower;
 const CHANNEL = 9; // ticks de ritual antes da magia sair
 const channeling = new Set<string>();
 const RITUAL_COL: Record<string, RGBA> = {
@@ -733,11 +737,24 @@ export function castSelected(p: Player) {
     p.onScreenDisplay.setActionBar(`§7${a.name}: §c${((ready - t) / 20).toFixed(1)} s`);
     return;
   }
-  let mpCost = a.mp ?? 0;
-  try {
-    const off = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
-    if (off?.getLore().some((l) => l.includes("fendas:cajado"))) mpCost *= 0.85;
-  } catch {}
+  // v0.8: requisitos de atributo + catalisador; potência = escalonamento do catalisador (magias) ou da arma (técnicas)
+  let power = 1;
+  let costMult = 1;
+  if (!a.racial) {
+    const u = canUse(p, a.id);
+    if (u.why) {
+      p.onScreenDisplay.setActionBar(u.why);
+      return;
+    }
+    const meta = SKILLS[a.id];
+    if (meta?.school === "tecnica") power = weaponMult(p);
+    else if (meta) {
+      power = u.power;
+      costMult = catalystFor(p, meta.school)?.cat.costMult ?? 1;
+    }
+  }
+  curPower = power;
+  let mpCost = (a.mp ?? 0) * costMult;
   if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
     p.onScreenDisplay.setActionBar("§bMana insuficiente");
     return;
@@ -761,6 +778,7 @@ export function castSelected(p: Player) {
         return;
       }
       ritualRelease(p, col);
+      curPower = power;
       let ok2 = false;
       try {
         ok2 = a.cast(p);

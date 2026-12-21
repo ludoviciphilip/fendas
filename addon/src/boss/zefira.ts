@@ -452,7 +452,7 @@ function onDeath(dead: Entity) {
   const legs: Legendary[] = ["lamina", "arco", "cajado", "asa"];
   for (const p of players) {
     addXp(p, 1500, "Zéfira");
-    rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
+    rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), new ItemStack("fendas:pedra_memoria", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
     try {
       showTitle(p, "§6Tempestade Domada", { subtitle: first ? "§eA Era II começou: nível máximo 35" : "§7Zéfira voltará", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
     } catch {}

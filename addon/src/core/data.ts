@@ -56,6 +56,11 @@ export interface PlayerData {
   home?: { x: number; y: number; z: number; d: string };
   kit: boolean;
   rested: boolean[]; // (reservado)
+  // v0.8 — sem classes: habilidades aprendidas / equipadas (Memória) e Pedras da Memória
+  learned?: string[];
+  equip?: string[];
+  memStones?: number;
+  originKit?: boolean;
 }
 
 export const DATA_VERSION = 1;

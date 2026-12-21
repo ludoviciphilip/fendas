@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": "fendas_emblema",
       "minecraft:display_name": {
-        "value": "Emblema da Classe"
+        "value": "Emblema do Andarilho"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:cooldown": {

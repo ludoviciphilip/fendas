@@ -32,6 +32,7 @@ import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
+import { WEAPON_SCALING, scaleBonus, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
 import { lockTarget, onSneakTap } from "./lockon";
 import {
   applyVigor,
@@ -313,7 +314,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       let base = ev.damage;
       if (d.cls === "monge" && !mainhand) base = Math.max(base, 6) * (1 + 0.02 * (total(d, "des") - 1));
       ev.damage = base;
-      mult *= 1 + 0.03 * (total(d, "for") - 1) + 0.02 * (total(d, "des") - 1);
+      mult *= weaponMult(ap, mainhand); // v0.8: escalonamento da arma (letras E..S)
       const heavy = t < r.heavyUntil;
       if (heavy) mult *= HEAVY_MULT;
       if (t < r.weakUntil || exhausted(ap)) mult *= WEAK_MULT;
@@ -401,7 +402,9 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
         r.comboStep = 0; // a sequência termina; o próximo golpe começa uma nova
       }
     } else if (cause === EntityDamageCause.projectile) {
-      mult *= 1 + 0.04 * (total(d, "des") - 1);
+      const mh = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      const ws = weaponKind(mh) === "bow" ? weaponScaling(mh) : WEAPON_SCALING.bow;
+      mult *= 1 + scaleBonus(ap, ws?.sc ?? {}); // v0.8: escalonamento do arco
       if (d.cls === "arqueiro") {
         try {
           const dx = ap.location.x - target.location.x;

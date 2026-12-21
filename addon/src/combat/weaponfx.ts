@@ -5,6 +5,7 @@
 import { Dimension, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { COL, FxOpts, RGBA, basisFromYaw, fx, fxFor, now } from "../core/util";
 import { getRT } from "./state";
+import { getData } from "../core/data";
 import { BLADE } from "./blade_paths";
 import { actNow, playHold } from "./anim";
 import { lockTarget } from "./lockon";
@@ -247,6 +248,8 @@ export function startWeaponFx() {
           holdNow.set(p.id, want);
         }
       }
+      // v0.8: aura da raça (sutil, nos pés/corpo; todos veem)
+      if (t % 6 === 0) raceAura(p);
       // aura do encantamento
       if (t % 2 !== 0 || !fam || fam === "fists") continue;
       const { st, lvl } = weaponStyle(main);
@@ -284,3 +287,38 @@ export function startWeaponFx() {
 export const drawFor = (viewers: Player[]): Draw => (id, pos, o) => {
   if (viewers.length) fxFor(viewers, id, pos, o);
 };
+
+// ---------------- aura de raça (v0.8, opção A: partículas) ----------------
+const RACE_FX: Record<string, (p: Player) => void> = {
+  shadar: (p) => {
+    const l = p.location;
+    fx(p.dimension, "fendas:mist", { x: l.x + (Math.random() - 0.5) * 0.8, y: l.y + 0.15, z: l.z + (Math.random() - 0.5) * 0.8 }, { color: [0.16, 0.05, 0.25, 0.45], size: 0.45, speed: 0.15, life: 1.1 });
+    if (Math.random() < 0.2) fx(p.dimension, "fendas:wisp", { x: l.x, y: l.y + 1, z: l.z }, { color: [0.45, 0.2, 0.7, 0.6], count: 1, size: 0.16, radius: 0.4 });
+  },
+  feerico: (p) => {
+    const l = p.location;
+    fx(p.dimension, "fendas:twinkle", { x: l.x + (Math.random() - 0.5) * 1, y: l.y + 0.4 + Math.random() * 1.5, z: l.z + (Math.random() - 0.5) * 1 }, { color: [1, 0.6, 0.95, 1], size: 0.14, life: 0.5 });
+    if (Math.random() < 0.12) fx(p.dimension, "fendas:petals", { x: l.x, y: l.y + 1.6, z: l.z }, { color: [1, 0.75, 0.9, 1], count: 1, size: 0.12, speed: 0.4 });
+  },
+  forjado: (p) => {
+    const l = p.location;
+    fx(p.dimension, "fendas:embers", { x: l.x + (Math.random() - 0.5) * 0.6, y: l.y + 0.8 + Math.random() * 0.6, z: l.z + (Math.random() - 0.5) * 0.6 }, { count: 1, size: 0.05 });
+    if (Math.random() < 0.15) fx(p.dimension, "fendas:mist", { x: l.x, y: l.y + 1.6, z: l.z }, { color: [0.9, 0.9, 0.95, 0.3], size: 0.3, speed: 0.3, life: 0.9 });
+  },
+  ventano: (p) => {
+    const l = p.location;
+    fx(p.dimension, "fendas:mote", { x: l.x + (Math.random() - 0.5) * 1, y: l.y + 0.3 + Math.random() * 1.4, z: l.z + (Math.random() - 0.5) * 1 }, { color: [0.9, 0.97, 1, 0.8], size: 0.06, speed: 0.6, life: 0.5 });
+    if (Math.random() < 0.1) fx(p.dimension, "fendas:feathers", { x: l.x, y: l.y + 1.4, z: l.z }, { color: [0.95, 0.97, 1, 1], count: 1, size: 0.14, speed: 0.4 });
+  },
+  mudapele: (p) => {
+    const l = p.location;
+    if (Math.random() < 0.35) fx(p.dimension, "fendas:leaves", { x: l.x, y: l.y + 1.3, z: l.z }, { color: [0.45, 0.8, 0.3, 1], count: 1, size: 0.12, speed: 0.3 });
+    if (Math.random() < 0.3) fx(p.dimension, "fendas:drift", { x: l.x, y: l.y + 0.6, z: l.z }, { color: [0.6, 1, 0.4, 1], radius: 0.7, size: 0.035, life: 1.2 });
+  },
+};
+function raceAura(p: Player) {
+  try {
+    if (String(p.getGameMode()).toLowerCase() === "spectator" || p.isSneaking || p.getEffect("invisibility")) return;
+    RACE_FX[getData(p).race]?.(p);
+  } catch {}
+}

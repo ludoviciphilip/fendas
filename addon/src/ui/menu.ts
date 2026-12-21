@@ -14,6 +14,8 @@ import { oficiosMenu } from "./oficios_menu";
 import { CAMERA_LABEL, CameraMode, getCameraMode, setCameraMode } from "../core/camera";
 import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
+import { MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
+import { SCHOOL_NAME, catalystFor, fmtScaling, mainhand, scaleBonus, weaponScaling } from "../build/scaling";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -200,7 +202,8 @@ function ficha(p: Player) {
   const race = RACE_BY_ID.get(d.race);
   const lines = [
     `${T("Povo")} ${race ? race.color + race.name : "§7nenhum (use o Emblema)"}`,
-    `${T("Classe")} ${c ? c.color + c.name + " §7— " + c.role : "§7nenhuma (use o Emblema)"}`,
+    `${T("Origem")} ${c ? c.color + c.name : "§7nenhuma (use o Emblema)"}   ${T("Memória")} ${(d.equip ?? []).length}/${slots(d)}`,
+    weaponLine(p),
     `${T("Nível")} ${d.lvl}/${levelCap()}   §lXP:§r ${Math.floor(d.xp)}/${xpToNext(d.lvl)}${d.rest > 0 ? `   §d(descanso: +${Math.floor(d.rest)})` : ""}`,
     `${T("Recursos")} §cVida §7— §lST§r ${Math.floor(r.st)}/${maxSt(d)}   §lMP§r ${Math.floor(r.mp)}/${maxMp(d)}`,
     "",
@@ -217,7 +220,7 @@ export async function openDiario(p: Player): Promise<void> {
     .title("Diário do Andarilho")
     .body(ficha(p))
     .button(d.pts > 0 ? `§eAtributos (${d.pts})` : "Atributos", ICON.atributos)
-    .button(d.cls ? "Classe e Habilidades" : "§eEscolher Classe", d.cls ? CLASS_ICON[d.cls] : ICON.emblema)
+    .button(d.cls ? "Habilidades e Memória" : "§eEscolher Origem", d.cls ? CLASS_ICON[d.cls] : ICON.emblema)
     .button("Missões", ICON.missoes)
     .button(d.mestre ? "Ofícios" : "§eOfícios §8(novo!)", "textures/items/iron_axe")
     .button("Opções", ICON.opcoes)
@@ -228,7 +231,7 @@ export async function openDiario(p: Player): Promise<void> {
     case 0:
       return attrMenu(p);
     case 1:
-      return d.cls ? classInfo(p) : classMenu(p);
+      return d.cls ? memoryMenu(p) : classMenu(p);
     case 2:
       return questList(p, false);
     case 3:
@@ -280,13 +283,16 @@ export async function classMenu(p: Player, free = false): Promise<void> {
   if (changing) {
     const inSant = p.dimension.id === DIM_ARQ && distXZ(p.location, SANT.c) < 30;
     if (!inSant || countItem(p, "fendas:cristal_brisa") < 1) {
-      msg(p, "§7Trocar de classe exige estar no §bSantuário dos Ventos§7 e pagar §b1 Cristal de Brisa§7.");
+      msg(p, "§7Trocar de origem exige estar no §bSantuário dos Ventos§7 e pagar §b1 Cristal de Brisa§7.");
       return;
     }
   }
   const f = new ActionFormData()
-    .title(changing ? "Trocar de Classe" : "Escolha sua Classe")
-    .body(changing ? "§7Custo: 1 Cristal de Brisa. Seu nível e pontos distribuídos são mantidos." : "§7Escolha com calma — dá para trocar depois no Santuário.");
+    .title(changing ? "Trocar de Origem" : "Escolha sua Origem")
+    .body(
+      (changing ? "§7Custo: 1 Cristal de Brisa. Nível, pontos distribuídos e habilidades aprendidas são mantidos.\n\n" : "") +
+        "§7A origem só define seus §fatributos iniciais§7, o kit e a primeira habilidade. Depois, qualquer um aprende qualquer habilidade — basta ter os atributos (e o §9cajado§7/§6selo§7 nas magias)."
+    );
   for (const c of CLASSES) f.button(`${c.color}${c.name}\n§8${c.role}`, CLASS_ICON[c.id]);
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
@@ -297,7 +303,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
     .body(
       `§o${c.fantasy}§r\n\n${T("Papel")} ${c.role}\n${T("Atributos iniciais")} ${Object.entries(c.attrs)
         .map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} +${v}`)
-        .join(", ")}\n\n${T("Passiva")} ${c.passive}\n\n${T("Habilidade inicial")} ${HL(a?.name ?? "")}\n§7${a?.desc}\n§7Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} · Recarga ${(a!.cd / 20).toFixed(0)} s`
+        .join(", ")}\n\n${T("Passiva")} ${c.passive}\n\n${T("Habilidade inicial")} ${HL(a?.name ?? "")}\n§7${a?.desc}\n§7Kit: ${(ORIGIN_KIT[c.id] ?? []).map((x) => x.replace(/^\w+:/, "")).join(", ") || "mãos vazias"}\n§7Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} · Recarga ${(a!.cd / 20).toFixed(0)} s`
     )
     .button1("§aEscolher")
     .button2("§7Voltar")
@@ -305,9 +311,107 @@ export async function classMenu(p: Player, free = false): Promise<void> {
   if (conf.canceled || conf.selection !== 0) return classMenu(p, free);
   if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
   setClass(p, c.id);
+  learn(p, ORIGIN_SKILL[c.id]);
+  if (!changing && !d.originKit) {
+    d.originKit = true;
+    markDirty(p);
+    for (const it of originKit(c.id)) give(p, it);
+  }
   try {
     showTitle(p, `${c.color}${c.name}`, { subtitle: "§7Use o Emblema para lançar sua habilidade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
   } catch {}
+}
+
+function weaponLine(p: Player): string {
+  const mh = mainhand(p);
+  const ws = weaponScaling(mh);
+  const parts: string[] = [];
+  if (ws) parts.push(`${T("Arma")} ${ws.name} ${fmtScaling(ws.sc)} §7(+${Math.round(scaleBonus(p, ws.sc) * 100)}%)`);
+  for (const sch of ["feitico", "milagre"] as const) {
+    const c = catalystFor(p, sch);
+    if (c && !parts.some((x) => x.includes(c.cat.name))) parts.push(`${T("Catalisador")} ${c.cat.name} ${fmtScaling(c.cat.sc)} §7(potência ×${c.mult.toFixed(2)})`);
+  }
+  return parts.join("\n");
+}
+
+function skillLine(p: Player, id: string): string {
+  const a = ABILITIES.get(id);
+  const meta = SKILLS[id];
+  if (!a || !meta) return id;
+  const miss = missingReq(p, id);
+  const req = Object.entries(meta.req).map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} ${v}`).join(", ");
+  return `${miss.length ? "§c" : "§a"}${a.name}§r  ${SCHOOL_NAME[meta.school]}§r\n§8Requer ${req}${meta.weapon ? " · " + (WEAPON_NAMES[meta.weapon] ?? meta.weapon) : ""} · ${a.mp ? a.mp + " mana" : a.st + " stamina"}`;
+}
+
+export async function memoryMenu(p: Player): Promise<void> {
+  const d = getData(p);
+  migrate(p);
+  const n = slots(d);
+  const rest = atRestPlace(p);
+  const f = new ActionFormData()
+    .title("Memória")
+    .body(
+      `§7Habilidades ativas: §f${d.equip!.length}/${n}§7 · aprendidas: §f${d.learned!.length}\n` +
+        `§7Vagas: 3 + níveis 10/20/30/40 + Pedras da Memória (${d.memStones ?? 0}/${MAX_STONES}).\n` +
+        (rest ? "§aVocê está num lugar de descanso: pode trocar." : "§eTrocar habilidades só no §bSantuário§e ou perto de uma §fcama§e.")
+    );
+  const btns: (() => Promise<void>)[] = [];
+  for (let i = 0; i < n; i++) {
+    const id = d.equip![i];
+    f.button(id ? `§l${i + 1}.§r ${skillLine(p, id).split("\n")[0]}` : `§l${i + 1}.§r §8(vazio)`, id ? "textures/items/pergaminho" : undefined);
+    btns.push(() => slotMenu(p, i));
+  }
+  f.button("Habilidades aprendidas", "textures/items/book_writable");
+  btns.push(() => learnedMenu(p));
+  f.button("Origem", CLASS_ICON[d.cls] ?? ICON.emblema);
+  btns.push(() => classInfo(p));
+  f.button("§7Voltar");
+  btns.push(() => openDiario(p));
+  const res = await f.show(p);
+  if (res.canceled || res.selection === undefined) return;
+  return btns[res.selection]();
+}
+
+async function slotMenu(p: Player, i: number): Promise<void> {
+  const d = getData(p);
+  if (!atRestPlace(p)) {
+    msg(p, "§eTrocar habilidades só no §bSantuário dos Ventos§e ou perto de uma §fcama§e.");
+    return memoryMenu(p);
+  }
+  const opts = d.learned!.filter((id) => !d.equip!.includes(id) || d.equip![i] === id);
+  const f = new ActionFormData().title(`Vaga ${i + 1}`).body("§7Escolha a habilidade desta vaga. Em vermelho: faltam atributos (dá para equipar, mas só usa quando cumprir).");
+  for (const id of opts) f.button(skillLine(p, id));
+  f.button("§8(esvaziar vaga)");
+  f.button("§7Voltar");
+  const res = await f.show(p);
+  if (res.canceled || res.selection === undefined) return memoryMenu(p);
+  if (res.selection === opts.length + 1) return memoryMenu(p);
+  const eq = d.equip!;
+  if (res.selection === opts.length) {
+    if (i < eq.length) eq.splice(i, 1);
+  } else {
+    const id = opts[res.selection];
+    if (i < eq.length) eq[i] = id;
+    else eq.push(id);
+  }
+  d.abil = 0;
+  markDirty(p);
+  return memoryMenu(p);
+}
+
+async function learnedMenu(p: Player): Promise<void> {
+  const d = getData(p);
+  const lines = d.learned!.map((id) => {
+    const a = ABILITIES.get(id);
+    return `${skillLine(p, id)}\n§7${a?.desc ?? ""}`;
+  });
+  const res = await new ActionFormData()
+    .title("Habilidades aprendidas")
+    .body((lines.length ? lines.join("\n\n") : "§7Nenhuma ainda.") + "\n\n§8Novas habilidades: pergaminhos do Mercador do Santuário, missões e chefes.")
+    .button("§7Voltar")
+    .show(p);
+  void res;
+  return memoryMenu(p);
 }
 
 async function classInfo(p: Player): Promise<void> {
@@ -322,7 +426,7 @@ async function classInfo(p: Player): Promise<void> {
   const res = await new ActionFormData()
     .title(c.color + c.name)
     .body(`§o${c.fantasy}§r\n\n${T("Passiva")} ${c.passive}\n\n${lines.join("\n\n")}`)
-    .button("Trocar de classe", ICON.cristal)
+    .button("Trocar de origem", ICON.cristal)
     .button("§7Voltar")
     .show(p);
   if (res.selection === 0) return classMenu(p);
@@ -368,9 +472,13 @@ async function helpMenu(p: Player): Promise<void> {
         "§7• Stamina zerada = 1,5 s sem fôlego: golpes fracos, sem esquiva",
         "§7• Golpes pelas costas são críticos",
         "",
-        T("Povo e Classe"),
-        "§7• 1º uso do Emblema = escolhe seu Povo (raça), depois a Classe",
+        T("Povo, Origem e Habilidades"),
+        "§7• 1º uso do Emblema = escolhe seu Povo (raça), depois a Origem (atributos e kit iniciais)",
         "§7• Usar o Emblema = lança a habilidade selecionada · Agachar + Usar = troca",
+        "§7• Sem classes: qualquer um aprende qualquer habilidade (pergaminhos no Mercador, chefes)",
+        "§7• Para usar: atributos pedidos + §9cajado§7 (feitiços), §6selo§7 (milagres) ou qualquer um (encantamentos)",
+        "§7• Memória: 3 vagas ativas (+1 nos níveis 10/20/30/40 e com Pedras da Memória); troque no Santuário ou perto de uma cama",
+        "§7• Armas e catalisadores têm escalonamento E–S: veja no Diário",
         "§7• Trocar de Povo: Oráculo Ventana no Santuário, custa 1 Coração da Tempestade",
         "",
         T("Arquipélago Celeste"),
@@ -421,6 +529,11 @@ export async function questList(p: Player, atBoard: boolean): Promise<void> {
 
 // ---------------- Mercador ----------------
 const SHOP: [string, number, string, () => ItemStack][] = [
+  ["Cajado do Aprendiz §8(feitiços, INT C)", 10, "textures/items/cajado_aprendiz", () => new ItemStack("fendas:cajado_aprendiz", 1)],
+  ["Selo Sagrado §8(milagres, FÉ C)", 10, "textures/items/selo_sagrado", () => new ItemStack("fendas:selo_sagrado", 1)],
+  ...Object.keys(SKILLS).map(
+    (id) => [`Pergaminho: ${ABILITIES.get(id)?.name ?? id}`, 15, "textures/items/pergaminho", () => makeScroll(id, ABILITIES.get(id)?.name ?? id)] as [string, number, string, () => ItemStack]
+  ),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
   ["Chave de Expedição Nv 3", 22, ICON.chave, () => makeKey(3)],

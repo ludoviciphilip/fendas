@@ -7,7 +7,7 @@ import {
   system,
   world,
 } from "@minecraft/server";
-import { DIM_ARQ, DIM_EXP, alive, log, msg, norm, sub , showTitle } from "./core/util";
+import { DIM_ARQ, DIM_EXP, alive, log, msg, norm, sub, showTitle, sound } from "./core/util";
 import { flushDirty, forget, getData, markDirty, saveData } from "./core/data";
 import { startCombat } from "./combat/combat";
 import { startProjectiles } from "./combat/projectiles";
@@ -20,10 +20,11 @@ import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { startWeaponFx } from "./combat/weaponfx";
+import { MAX_STONES, learn, migrate, missingReq, scrollSkill } from "./build/memory";
 import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
 import { startReactions } from "./combat/reactions";
-import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
+import { ABILITIES, castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
 import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startRealm } from "./realm/arquipelago";
 import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
@@ -208,6 +209,7 @@ function onJoin(p: Player) {
   applyVigor(p);
   ensureDaily(p);
   starterKit(p);
+  migrate(p); // v0.8: classes → origem + memória
   if (d.rest > 0) msg(p, `§dXP de descanso: +${Math.floor(d.rest)} §7(dobra o XP ganho até acabar)`);
 }
 
@@ -223,6 +225,42 @@ function onItemUse(p: Player, typeId: string) {
     case "fendas:diario":
       void openDiario(p);
       break;
+    case "fendas:pergaminho": {
+      const inv = p.getComponent("minecraft:inventory")?.container;
+      const it = inv?.getItem(p.selectedSlotIndex);
+      const id = scrollSkill(it);
+      if (!id || !ABILITIES.get(id)) break;
+      if (learn(p, id)) {
+        if (it!.amount > 1) {
+          it!.amount--;
+          inv!.setItem(p.selectedSlotIndex, it);
+        } else inv!.setItem(p.selectedSlotIndex, undefined);
+        showTitle(p, "§eHabilidade aprendida", { subtitle: `§f${ABILITIES.get(id)!.name}`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+        sound(p.dimension, "random.levelup", p.location, 0.6, 1.4);
+        const miss = missingReq(p, id);
+        if (miss.length) msg(p, `§7Para usar: §c${miss.join(", ")}`);
+        else msg(p, "§7Gerencie suas habilidades ativas no §fDiário → Habilidades e Memória§7.");
+      } else msg(p, "§7Você já conhece essa habilidade.");
+      break;
+    }
+    case "fendas:pedra_memoria": {
+      const dd = getData(p);
+      if ((dd.memStones ?? 0) >= MAX_STONES) {
+        msg(p, "§7Sua memória já está no limite das Pedras.");
+        break;
+      }
+      const inv = p.getComponent("minecraft:inventory")?.container;
+      const it = inv?.getItem(p.selectedSlotIndex);
+      if (!it || it.typeId !== "fendas:pedra_memoria") break;
+      if (it.amount > 1) {
+        it.amount--;
+        inv!.setItem(p.selectedSlotIndex, it);
+      } else inv!.setItem(p.selectedSlotIndex, undefined);
+      dd.memStones = (dd.memStones ?? 0) + 1;
+      markDirty(p);
+      showTitle(p, "§bMemória ampliada", { subtitle: `§7+1 vaga de habilidade (${dd.memStones}/${MAX_STONES})`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+      break;
+    }
     case "fendas:fragmento_fenda": {
       const dim = p.dimension.id;
       if (dim === DIM_ARQ) goHome(p);

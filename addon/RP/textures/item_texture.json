@@ -28,6 +28,18 @@
     },
     "fendas_cajado_ventania": {
       "textures": "textures/items/cajado_ventania"
+    },
+    "fendas_cajado_aprendiz": {
+      "textures": "textures/items/cajado_aprendiz"
+    },
+    "fendas_selo_sagrado": {
+      "textures": "textures/items/selo_sagrado"
+    },
+    "fendas_pergaminho": {
+      "textures": "textures/items/pergaminho"
+    },
+    "fendas_pedra_memoria": {
+      "textures": "textures/items/pedra_memoria"
     }
   }
 }

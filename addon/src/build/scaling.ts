@@ -1,0 +1,122 @@
+// ======================= ESCALONAMENTO (v0.8, estilo souls) =======================
+// Letras E..S (S+ só em lendárias). bônus = Σ coef(letra) × curva(atributo).
+// Armas: família → letras (overrides por lore de lendária). Catalisadores (cajado/selo) escalam magias.
+import { EquipmentSlot, ItemStack, Player } from "@minecraft/server";
+import { AttrKey, getData } from "../core/data";
+import { total } from "../combat/state";
+
+export type Letter = "E" | "D" | "C" | "B" | "A" | "S" | "S+";
+export const COEF: Record<Letter, number> = { E: 0.3, D: 0.55, C: 0.8, B: 1.0, A: 1.25, S: 1.5, "S+": 1.75 };
+export const LETTER_COLOR: Record<Letter, string> = { E: "§7", D: "§f", C: "§a", B: "§b", A: "§d", S: "§6", "S+": "§c" };
+export type Scaling = Partial<Record<AttrKey, Letter>>;
+
+/** curva com cortes suaves: rende bem até 20, metade até 40, quase nada depois */
+export function curve(attr: number) {
+  const p = Math.max(0, attr - 1);
+  return Math.min(p, 19) * 0.025 + Math.max(0, Math.min(p, 39) - 19) * 0.0125 + Math.max(0, p - 39) * 0.004;
+}
+export function scaleBonus(p: Player, sc: Scaling): number {
+  const d = getData(p);
+  let b = 0;
+  for (const [k, L] of Object.entries(sc) as [AttrKey, Letter][]) b += COEF[L] * curve(total(d, k));
+  return b;
+}
+export function fmtScaling(sc: Scaling): string {
+  const NAMES: Record<string, string> = { vig: "VIG", fol: "FOL", men: "MEN", for: "FOR", des: "DES", int: "INT", fe: "FÉ" };
+  const parts = (Object.entries(sc) as [AttrKey, Letter][]).map(([k, L]) => `${NAMES[k]} ${LETTER_COLOR[L]}${L}§r`);
+  return parts.length ? parts.join("  ") : "§7—";
+}
+
+// ---------------- armas ----------------
+export const WEAPON_SCALING: Record<string, { name: string; sc: Scaling }> = {
+  sword: { name: "Espada", sc: { for: "C", des: "C" } },
+  axe: { name: "Machado", sc: { for: "B", des: "E" } },
+  mace: { name: "Maça", sc: { for: "A" } },
+  spear: { name: "Lança", sc: { des: "B", for: "D" } },
+  trident: { name: "Tridente", sc: { des: "C", fe: "D" } },
+  fists: { name: "Punhos", sc: { des: "B", for: "D" } },
+  bow: { name: "Arco", sc: { des: "B" } },
+};
+const LORE_SCALING: [string, string, Scaling][] = [
+  ["fendas:lamina", "Lâmina Tempestuosa", { des: "B", fe: "S+" }],
+  ["fendas:arco", "Arco do Céu Partido", { des: "S" }],
+];
+export function weaponKind(item: ItemStack | undefined): string {
+  const id = item?.typeId ?? "";
+  if (!item) return "fists";
+  if (id.includes("_sword") || id.includes("fendas:lamina")) return "sword";
+  if (id.endsWith("_axe")) return "axe";
+  if (id === "minecraft:mace") return "mace";
+  if (id.includes("_spear")) return "spear";
+  if (id === "minecraft:trident") return "trident";
+  if (id === "minecraft:bow" || id === "minecraft:crossbow") return "bow";
+  return "";
+}
+export function weaponScaling(item: ItemStack | undefined): { name: string; sc: Scaling } | undefined {
+  try {
+    const lore = item?.getLore().join(" ") ?? "";
+    for (const [tag, name, sc] of LORE_SCALING) if (lore.includes(tag)) return { name, sc };
+  } catch {}
+  const k = weaponKind(item);
+  return k ? WEAPON_SCALING[k] : undefined;
+}
+/** multiplicador de dano da arma na mão (1 = sem bônus) */
+export function weaponMult(p: Player, item?: ItemStack): number {
+  const it = item ?? mainhand(p);
+  const ws = weaponScaling(it);
+  return 1 + (ws ? scaleBonus(p, ws.sc) : 0);
+}
+export function mainhand(p: Player) {
+  try {
+    return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+  } catch {
+    return undefined;
+  }
+}
+function offhand(p: Player) {
+  try {
+    return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
+  } catch {
+    return undefined;
+  }
+}
+
+// ---------------- catalisadores ----------------
+export type School = "tecnica" | "feitico" | "milagre" | "encantamento" | "racial";
+export const SCHOOL_NAME: Record<School, string> = {
+  tecnica: "§eTécnica",
+  feitico: "§9Feitiço",
+  milagre: "§6Milagre",
+  encantamento: "§dEncantamento",
+  racial: "§aRacial",
+};
+export interface Catalyst {
+  id: string;
+  name: string;
+  kind: "cajado" | "selo";
+  sc: Scaling;
+  costMult?: number;
+}
+export const CATALYSTS: Record<string, Catalyst> = {
+  "fendas:cajado_aprendiz": { id: "fendas:cajado_aprendiz", name: "Cajado do Aprendiz", kind: "cajado", sc: { int: "C", fe: "E" } },
+  "fendas:selo_sagrado": { id: "fendas:selo_sagrado", name: "Selo Sagrado", kind: "selo", sc: { fe: "C", int: "E" } },
+  "fendas:cajado_ventania": { id: "fendas:cajado_ventania", name: "Cajado da Ventania", kind: "cajado", sc: { int: "B", fe: "D" }, costMult: 0.85 },
+};
+/** feitiço → cajado; milagre → selo; encantamento → qualquer um */
+export function fits(c: Catalyst, school: School) {
+  if (school === "feitico") return c.kind === "cajado";
+  if (school === "milagre") return c.kind === "selo";
+  if (school === "encantamento") return true;
+  return false;
+}
+/** melhor catalisador nas mãos para a escola, com o multiplicador de potência */
+export function catalystFor(p: Player, school: School): { cat: Catalyst; mult: number } | undefined {
+  let best: { cat: Catalyst; mult: number } | undefined;
+  for (const it of [mainhand(p), offhand(p)]) {
+    const c = it ? CATALYSTS[it.typeId] : undefined;
+    if (!c || !fits(c, school)) continue;
+    const m = 1 + scaleBonus(p, c.sc);
+    if (!best || m > best.mult) best = { cat: c, mult: m };
+  }
+  return best;
+}

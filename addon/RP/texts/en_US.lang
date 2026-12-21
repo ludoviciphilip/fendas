@@ -1,4 +1,4 @@
-item.fendas:emblema.name=Emblema da Classe
+item.fendas:emblema.name=Emblema do Andarilho
 item.fendas:diario.name=Diário do Andarilho
 item.fendas:fragmento_fenda.name=Fragmento de Fenda
 item.fendas:chave_expedicao.name=Chave de Expedição
@@ -7,6 +7,10 @@ item.fendas:cristal_brisa.name=Cristal de Brisa
 item.fendas:selo_vento.name=Selo do Vento
 item.fendas:coracao_tempestade.name=Coração da Tempestade
 item.fendas:cajado_ventania.name=Cajado da Ventania
+item.fendas:cajado_aprendiz.name=Cajado do Aprendiz
+item.fendas:selo_sagrado.name=Selo Sagrado
+item.fendas:pergaminho.name=Pergaminho de Habilidade
+item.fendas:pedra_memoria.name=Pedra da Memória
 entity.fendas:zefira.name=Zéfira, a Rainha da Tempestade
 item.spawn_egg.entity.fendas:zefira.name=Invocar Zéfira
 dimension.fendas:arquipelago=Arquipélago Celeste

@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 7, 1]
+VERSION = [0, 8, 0]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -59,7 +59,7 @@ for ident, biome, clouds in [("fendas:arquipelago", "minecraft:plains", 84), ("f
 # ---------------- itens ----------------
 ITEMS = {
     # id: (nome, stack, extra components)
-    "emblema": ("Emblema da Classe", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:glint": True}),
+    "emblema": ("Emblema do Andarilho", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:glint": True}),
     "diario": ("Diário do Andarilho", 1, {}),
     "fragmento_fenda": ("Fragmento de Fenda", 16, {"minecraft:cooldown": {"category": "fendas_fragmento", "duration": 3}, "minecraft:glint": True}),
     "chave_expedicao": ("Chave de Expedição", 1, {}),
@@ -68,6 +68,11 @@ ITEMS = {
     "selo_vento": ("Selo do Vento", 16, {"minecraft:glint": True}),
     "coracao_tempestade": ("Coração da Tempestade", 16, {"minecraft:glint": True, "minecraft:rarity": "epic"}),
     "cajado_ventania": ("Cajado da Ventania", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "epic"}),
+    # v0.8 — catalisadores, pergaminhos, memória
+    "cajado_aprendiz": ("Cajado do Aprendiz", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True}),
+    "selo_sagrado": ("Selo Sagrado", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True}),
+    "pergaminho": ("Pergaminho de Habilidade", 1, {"minecraft:glint": True, "minecraft:rarity": "uncommon"}),
+    "pedra_memoria": ("Pedra da Memória", 16, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
 }
 for iid, (name, stack, extra) in ITEMS.items():
     comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}
@@ -279,6 +284,37 @@ def cajado(img, d):
     d.ellipse([9, 0, 15, 6], fill=(110, 220, 255, 255), outline=OUT)
     px(img, [(12, 2)], (255, 255, 255, 255))
 save_item("cajado_ventania", cajado)
+
+def cajado_apr(img, d):
+    d.line([(3, 14), (11, 5)], fill=(130, 95, 60, 255), width=2)
+    d.line([(10, 3), (13, 2)], fill=(130, 95, 60, 255))
+    d.ellipse([10, 1, 14, 5], fill=(140, 120, 255, 255), outline=OUT)
+    px(img, [(12, 2)], (235, 225, 255, 255))
+    px(img, [(6, 11), (8, 9)], (90, 65, 40, 255))
+save_item("cajado_aprendiz", cajado_apr)
+
+def selo_sag(img, d):
+    d.ellipse([2, 3, 13, 14], fill=(205, 165, 60, 255), outline=OUT)
+    d.ellipse([4, 5, 11, 12], fill=(250, 225, 120, 255))
+    d.line([(7, 6), (7, 11)], fill=(255, 250, 220, 255))
+    d.line([(5, 8), (9, 8)], fill=(255, 250, 220, 255))
+    d.line([(7, 0), (7, 3)], fill=(120, 80, 40, 255))
+save_item("selo_sagrado", selo_sag)
+
+def pergaminho(img, d):
+    d.rectangle([3, 3, 12, 12], fill=(230, 210, 160, 255), outline=(120, 90, 50, 255))
+    d.rectangle([2, 2, 13, 3], fill=(170, 120, 70, 255))
+    d.rectangle([2, 12, 13, 13], fill=(170, 120, 70, 255))
+    for y in (5, 7, 9):
+        d.line([(5, y), (10, y)], fill=(120, 80, 140, 255))
+    px(img, [(11, 10)], (200, 40, 40, 255))
+save_item("pergaminho", pergaminho)
+
+def pedra_mem(img, d):
+    d.polygon([(8, 1), (14, 6), (12, 14), (4, 14), (2, 6)], fill=(70, 60, 120, 255), outline=OUT)
+    d.polygon([(8, 4), (11, 7), (10, 11), (6, 11), (5, 7)], fill=(150, 200, 255, 255))
+    px(img, [(8, 6), (7, 8)], (255, 255, 255, 255))
+save_item("pedra_memoria", pedra_mem)
 
 # Zéfira 128x64 — pinta cada cubo pelo layout de box-UV
 tex = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
