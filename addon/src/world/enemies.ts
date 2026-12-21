@@ -51,6 +51,12 @@ interface EnemyAI {
   hitAcao: number;
   deathAcao?: number; // se existir valor dedicado no controller (nem todos têm)
   maxPhase?: number; // bosses/miniboss com fendas:fase
+  // fracoes de HP (effectiveMax) em que a fase troca, em ordem: phaseHpCut[0] -> fase 1,
+  // phaseHpCut[1] -> fase 2, etc. Setado via SCRIPT a cada tick (ver aiTick) em vez de
+  // confiar no minecraft:environment_sensor do BP: inimigos totalmente scriptados não têm
+  // nenhum minecraft:behavior.* rodando o "AI brain" que o environment_sensor depende pra
+  // avaliar -- bug real achado no QA (HP cai abaixo do limiar, fendas:fase nunca muda).
+  phaseHpCut?: number[];
   miniboss?: boolean;
   boss?: boolean;
   burrow?: boolean; // verme_dunas: fica "enterrado" (invisível) longe de jogadores
@@ -74,7 +80,8 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     aggro: 22,
     hitAcao: 5,
     deathAcao: 6,
-    maxPhase: 1, // 0 = normal, 1 = enrage (environment_sensor já troca fendas:fase sozinho)
+    maxPhase: 1, // 0 = normal, 1 = enrage a <=50% HP (script seta fendas:fase, ver phaseHpCut)
+    phaseHpCut: [0.5],
     miniboss: true,
     moves: [
       { acaoWindup: 1, acaoAttack: 2, windup: T(1.0), attack: T(0.3), recovery: T(0.3), kind: "melee", range: 3.4, dmg: 9, cd: T(0.6), color: COL.sangue },
@@ -143,6 +150,7 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     hitAcao: 9,
     boss: true,
     maxPhase: 2,
+    phaseHpCut: [0.66, 0.33],
     moves: [
       { acaoWindup: 1, acaoAttack: 2, windup: T(0.6), attack: T(0.3), recovery: T(0.4), kind: "melee", range: 3.8, dmg: 16, cd: T(0.5), color: COL.sangue },
       { acaoWindup: 7, acaoAttack: 8, windup: T(1.0), attack: T(0.5), recovery: T(0.4), kind: "melee", range: 6, dmg: 18, cd: T(1.0), color: COL.alerta },
@@ -184,6 +192,28 @@ function getPhase(e: Entity): number {
   } catch {
     return 0;
   }
+}
+/** calcula a fase pelo HP real e grava fendas:fase via script (ver phaseHpCut no
+ *  comentário da interface) -- substitui o environment_sensor do BP, que nao reage pra
+ *  esses mobs 100% scriptados (sem minecraft:behavior.* avaliando o sensor). */
+function syncPhase(e: Entity, ai: EnemyAI): number {
+  if (!ai.maxPhase || !ai.phaseHpCut?.length) return 0;
+  let frac = 1;
+  try {
+    const h = e.getComponent("minecraft:health");
+    if (h && h.effectiveMax > 0) frac = h.currentValue / h.effectiveMax;
+  } catch {
+    return getPhase(e);
+  }
+  let target = 0;
+  for (const cut of ai.phaseHpCut) if (frac <= cut) target++;
+  target = Math.min(target, ai.maxPhase);
+  if (target !== getPhase(e)) {
+    try {
+      e.setProperty("fendas:fase", target);
+    } catch {}
+  }
+  return target;
 }
 
 function nearestTarget(dim: Dimension, loc: Vector3, r: number): Player | undefined {
@@ -306,7 +336,7 @@ function miniBossHud(e: Entity) {
 function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   const st = stateOf(e);
   const t = now();
-  const phase = ai.maxPhase ? getPhase(e) : 0;
+  const phase = ai.maxPhase ? syncPhase(e, ai) : 0;
   if (phase > st.lastPhase) {
     st.lastPhase = phase;
     bossFx(kind, e, phase);
@@ -401,7 +431,14 @@ export function startEnemyAi() {
       } catch {
         continue;
       }
-      for (const e of dim.getEntities({ tags: ["fendas_mob"] })) {
+      let ents: Entity[];
+      try {
+        ents = dim.getEntities({ tags: ["fendas_mob"] });
+      } catch (err) {
+        log("enemies: dim.getEntities falhou", String(err));
+        continue;
+      }
+      for (const e of ents) {
         if (!living(e)) continue;
         const kind = kindOf(e);
         if (!kind) continue;
@@ -640,3 +677,6 @@ export function spawnTestEnemy(kind: string, dim: Dimension, loc: Vector3) {
 }
 
 export { forceGenerateStructure as forceGenerateBanditCamp, SPAWN_PROTECT_DIST };
+
+/** Admin/teste: nomes válidos p/ `/fendas:invocar` (os 12 inimigos do Mundo Vivo). */
+export const ENEMY_KINDS: string[] = Object.keys(ENEMY_AI);

@@ -7112,8 +7112,46 @@ function startPlacement() {
     }
   }, 60);
 }
+async function forceGenerateStructure(typeId, loc) {
+  const def2 = TYPES.get(typeId);
+  if (!def2) {
+    log("forceGenerateStructure: tipo desconhecido", typeId);
+    return void 0;
+  }
+  const dim2 = overworld();
+  const ox = Math.floor(loc.x);
+  const oz = Math.floor(loc.z);
+  const footprint = def2.footprint ?? 24;
+  const R = footprint + 8;
+  const id = `${typeId}:force:${Date.now().toString(36)}${Math.floor(Math.random() * 999)}`;
+  const areaId = "fendas_struct_force_" + id.replace(/[^a-z0-9]/gi, "_");
+  let center;
+  await withArea(dim2, areaId, { x: ox - R, y: -64, z: oz - R }, { x: ox + R, y: 320, z: oz + R }, async () => {
+    const top = await stableTopmost(dim2, ox, oz);
+    const y = top?.y ?? Math.floor(loc.y);
+    center = { x: ox + 0.5, y: y + 1, z: oz + 0.5 };
+    await awaitJob(flatten(dim2, { x: ox, y, z: oz }, footprint));
+    await awaitJob(def2.build(dim2, center, id));
+  });
+  if (!center) {
+    log("forceGenerateStructure: \xE1rea n\xE3o carregou", id);
+    return void 0;
+  }
+  const sites = loadSites();
+  sites[id] = { type: typeId, rx: 0, rz: 0, status: "done", cx: ox, cz: oz, center };
+  saveSites(sites);
+  try {
+    def2.onDone?.(center, id);
+  } catch (e) {
+    log("forceGenerateStructure: onDone falhou", id, String(e));
+  }
+  return center;
+}
 function structureSites() {
   return Object.values(loadSites());
+}
+function registeredTypeIds() {
+  return [...TYPES.keys()];
 }
 var DEFAULT_REGION_SIZE, DEFAULT_TRIGGER_RADIUS, SPAWN_PROTECT_DIST, TYPES, BAD_BIOME, generatingNow;
 var init_placement = __esm({
@@ -7146,8 +7184,24 @@ function recordChest(center) {
   const k = chestKey(center);
   chestCounts.set(k, (chestCounts.get(k) ?? 0) + 1);
 }
+function resetChestCount(center) {
+  chestCounts.delete(chestKey(center));
+}
 function registerDiscoverySite(id, label, center) {
   discoverySites.set(id, { label, center });
+}
+function clearStaleSitesNear(center, radius) {
+  const d = dim();
+  for (const [id, site] of [...bossSites]) {
+    if (Math.hypot(site.arena.x - center.x, site.arena.z - center.z) <= radius) bossSites.delete(id);
+  }
+  for (const [id, site] of [...discoverySites]) {
+    if (Math.hypot(site.center.x - center.x, site.center.z - center.z) <= radius) discoverySites.delete(id);
+  }
+  try {
+    for (const e of d.getEntities({ location: center, maxDistance: radius, tags: ["fendas_boss_arena"] })) e.remove();
+  } catch {
+  }
 }
 function bossStates() {
   return worldGet("dungeon_boss_state", {});
@@ -7410,6 +7464,8 @@ function* digShaft(dim2, at, yTop, yBottom) {
 }
 function* buildDungeon(dim2, center, siteId, theme) {
   const R = rng(hashStr(siteId));
+  clearStaleSitesNear(center, 90);
+  resetChestCount(center);
   const surfY = Math.floor(center.y) - 1;
   const base2 = { x: Math.floor(center.x), y: surfY, z: Math.floor(center.z) };
   yield* theme.entrance(dim2, base2, R);
@@ -7650,6 +7706,8 @@ var require_castles = __commonJS({
     }
     function* buildCastelo(dim2, center, siteId) {
       const R = rng(hashStr(siteId));
+      clearStaleSitesNear(center, 90);
+      resetChestCount(center);
       const c = { x: Math.floor(center.x), y: Math.floor(center.y) - 1, z: Math.floor(center.z) };
       const gapAngle = R.next() * Math.PI * 2;
       ringXZ(dim2, c, 40, "minecraft:cobblestone", 1, void 0, 0);
@@ -7722,6 +7780,8 @@ var require_castles = __commonJS({
     registerRestoreHandler("castelo_ruinas", restoreCastelo);
     function* buildForte(dim2, center, siteId) {
       const R = rng(hashStr(siteId));
+      clearStaleSitesNear(center, 60);
+      resetChestCount(center);
       const c = { x: Math.floor(center.x), y: Math.floor(center.y) - 1, z: Math.floor(center.z) };
       const gapAngle = R.next() * Math.PI * 2;
       ringXZ(dim2, c, 16, "minecraft:oak_log", 4, gapAngle, 0.4);
@@ -7782,6 +7842,8 @@ var require_castles = __commonJS({
     var TOWER_FLOOR_H = 4;
     function* buildTorre(dim2, center, siteId) {
       const R = rng(hashStr(siteId));
+      clearStaleSitesNear(center, 30);
+      resetChestCount(center);
       const c = { x: Math.floor(center.x), y: Math.floor(center.y) - 1, z: Math.floor(center.z) };
       const RAD = 5;
       const totalH = TOWER_FLOORS * TOWER_FLOOR_H + 2;
@@ -12813,7 +12875,8 @@ var ENEMY_AI = {
     hitAcao: 5,
     deathAcao: 6,
     maxPhase: 1,
-    // 0 = normal, 1 = enrage (environment_sensor já troca fendas:fase sozinho)
+    // 0 = normal, 1 = enrage a <=50% HP (script seta fendas:fase, ver phaseHpCut)
+    phaseHpCut: [0.5],
     miniboss: true,
     moves: [
       { acaoWindup: 1, acaoAttack: 2, windup: T3(1), attack: T3(0.3), recovery: T3(0.3), kind: "melee", range: 3.4, dmg: 9, cd: T3(0.6), color: COL.sangue },
@@ -12882,6 +12945,7 @@ var ENEMY_AI = {
     hitAcao: 9,
     boss: true,
     maxPhase: 2,
+    phaseHpCut: [0.66, 0.33],
     moves: [
       { acaoWindup: 1, acaoAttack: 2, windup: T3(0.6), attack: T3(0.3), recovery: T3(0.4), kind: "melee", range: 3.8, dmg: 16, cd: T3(0.5), color: COL.sangue },
       { acaoWindup: 7, acaoAttack: 8, windup: T3(1), attack: T3(0.5), recovery: T3(0.4), kind: "melee", range: 6, dmg: 18, cd: T3(1), color: COL.alerta },
@@ -12912,6 +12976,26 @@ function getPhase(e) {
   } catch {
     return 0;
   }
+}
+function syncPhase(e, ai) {
+  if (!ai.maxPhase || !ai.phaseHpCut?.length) return 0;
+  let frac = 1;
+  try {
+    const h = e.getComponent("minecraft:health");
+    if (h && h.effectiveMax > 0) frac = h.currentValue / h.effectiveMax;
+  } catch {
+    return getPhase(e);
+  }
+  let target = 0;
+  for (const cut of ai.phaseHpCut) if (frac <= cut) target++;
+  target = Math.min(target, ai.maxPhase);
+  if (target !== getPhase(e)) {
+    try {
+      e.setProperty("fendas:fase", target);
+    } catch {
+    }
+  }
+  return target;
 }
 function nearestTarget(dim2, loc, r) {
   const ps = playersNear(dim2, loc, r).filter((p) => living(p));
@@ -13029,7 +13113,7 @@ function miniBossHud(e) {
 function aiTick(e, kind, ai) {
   const st = stateOf(e);
   const t = now();
-  const phase = ai.maxPhase ? getPhase(e) : 0;
+  const phase = ai.maxPhase ? syncPhase(e, ai) : 0;
   if (phase > st.lastPhase) {
     st.lastPhase = phase;
     bossFx(kind, e, phase);
@@ -13126,7 +13210,14 @@ function startEnemyAi() {
       } catch {
         continue;
       }
-      for (const e of dim2.getEntities({ tags: ["fendas_mob"] })) {
+      let ents;
+      try {
+        ents = dim2.getEntities({ tags: ["fendas_mob"] });
+      } catch (err) {
+        log("enemies: dim.getEntities falhou", String(err));
+        continue;
+      }
+      for (const e of ents) {
         if (!living(e)) continue;
         const kind = kindOf(e);
         if (!kind) continue;
@@ -13341,6 +13432,10 @@ function startEnemySpawning() {
     }
   }, 100);
 }
+function spawnTestEnemy(kind, dim2, loc) {
+  spawnMob(dim2, kind, loc, { tag: "fendas_teste" });
+}
+var ENEMY_KINDS = Object.keys(ENEMY_AI);
 
 // src/world/ambient.ts
 init_data();
@@ -13421,6 +13516,7 @@ function startAmbient() {
 // src/main.ts
 init_dungeons();
 var import_castles = __toESM(require_castles());
+init_placement();
 
 // src/test/selftest.ts
 init_util();
@@ -13799,6 +13895,51 @@ system32.beforeEvents.startup.subscribe((ev) => {
       return { status: CustomCommandStatus.Success };
     }
   );
+  cr.registerCommand(
+    {
+      name: "fendas:locais",
+      description: "Lista s\xEDtios de estruturas gerados e candidatos (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      optionalParameters: [{ name: "tipo", type: CustomCommandParamType.String }]
+    },
+    (origin, tipo) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system32.run(() => void listarLocais(p, tipo ?? ""));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:irpara",
+      description: "Teleporta pro s\xEDtio mais pr\xF3ximo do tipo (gera se s\xF3 for candidato) (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [{ name: "tipo", type: CustomCommandParamType.String }]
+    },
+    (origin, tipo) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system32.run(() => void irParaLocal(p, tipo));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:invocar",
+      description: "Invoca um dos 12 inimigos do Mundo Vivo na sua frente (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [{ name: "inimigo", type: CustomCommandParamType.String }]
+    },
+    (origin, inimigo) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system32.run(() => invocarInimigo(p, inimigo));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
 });
 function onJoin(p) {
   const d = getData(p);
@@ -13910,6 +14051,78 @@ function onItemUse(p, typeId) {
     }
   }
 }
+function distXZflat(x1, z1, x2, z2) {
+  return Math.hypot(x1 - x2, z1 - z2);
+}
+async function listarLocais(p, filtroTipo) {
+  const sites = structureSites().filter((s) => !filtroTipo || s.type === filtroTipo);
+  if (!sites.length) {
+    msg(p, filtroTipo ? `\xA77Nenhum s\xEDtio de "${filtroTipo}" explorado ainda.` : "\xA77Nenhum s\xEDtio explorado ainda (ande pelo mundo pra gerar candidatos).");
+    return;
+  }
+  const rows = sites.map((s) => {
+    const x = s.center?.x ?? s.cx;
+    const z = s.center?.z ?? s.cz;
+    const dist2 = Math.round(distXZflat(p.location.x, p.location.z, x, z));
+    const coords = s.center ? `${Math.round(s.center.x)},${Math.round(s.center.y)},${Math.round(s.center.z)}` : `~${Math.round(x)},?,${Math.round(z)} (candidato)`;
+    return { line: `\xA7e${s.type}\xA7f [${s.status}] @ ${coords} \xA77(${dist2}m)`, dist: dist2 };
+  }).sort((a, b) => a.dist - b.dist);
+  msg(p, `\xA76-- ${rows.length} s\xEDtio(s)${filtroTipo ? ` de "${filtroTipo}"` : ""} --`);
+  for (const r of rows.slice(0, 40)) msg(p, r.line);
+  if (rows.length > 40) msg(p, `\xA77(+${rows.length - 40} n\xE3o exibidos \u2014 filtre por tipo)`);
+}
+async function irParaLocal(p, tipo) {
+  const known = registeredTypeIds();
+  if (!known.includes(tipo)) {
+    msg(p, `\xA7ctipo desconhecido "${tipo}". V\xE1lidos: \xA77${known.join(", ")}`);
+    return;
+  }
+  const sites = structureSites().filter((s) => s.type === tipo);
+  if (!sites.length) {
+    msg(p, `\xA7cnenhum s\xEDtio de "${tipo}" conhecido ainda (ningu\xE9m chegou perto o bastante pra gerar um candidato nessa regi\xE3o).`);
+    return;
+  }
+  let best = sites[0];
+  let bd = Infinity;
+  for (const s of sites) {
+    const x = s.center?.x ?? s.cx;
+    const z = s.center?.z ?? s.cz;
+    const d = distXZflat(p.location.x, p.location.z, x, z);
+    if (d < bd) {
+      bd = d;
+      best = s;
+    }
+  }
+  let center = best.center;
+  if (!center) {
+    msg(p, `\xA77Gerando "${tipo}" (era s\xF3 candidato)...`);
+    center = await forceGenerateStructure(tipo, { x: best.cx, y: p.location.y, z: best.cz });
+    if (!center) {
+      msg(p, `\xA7cfalha ao gerar "${tipo}" (\xE1rea n\xE3o carregou a tempo \u2014 tente de novo perto do local).`);
+      return;
+    }
+  }
+  try {
+    p.teleport(center, { dimension: p.dimension });
+    msg(p, `\xA7aTeleportado para ${tipo} @ ${Math.round(center.x)},${Math.round(center.y)},${Math.round(center.z)}`);
+  } catch (e) {
+    msg(p, `\xA7cfalha ao teleportar: ${String(e)}`);
+  }
+}
+function invocarInimigo(p, inimigo) {
+  if (!ENEMY_KINDS.includes(inimigo)) {
+    msg(p, `\xA7cinimigo desconhecido "${inimigo}". V\xE1lidos: \xA77${ENEMY_KINDS.join(", ")}`);
+    return;
+  }
+  try {
+    const dir = p.getViewDirection();
+    const loc = { x: p.location.x + dir.x * 3, y: p.location.y, z: p.location.z + dir.z * 3 };
+    spawnTestEnemy(inimigo, p.dimension, loc);
+    msg(p, `\xA7aInvocado: ${inimigo}`);
+  } catch (e) {
+    msg(p, `\xA7cfalha ao invocar: ${String(e)}`);
+  }
+}
 var started = false;
 function start() {
   if (started) return;
@@ -14017,5 +14230,8 @@ function start() {
 }
 world29.afterEvents.worldLoad.subscribe(() => start());
 export {
+  invocarInimigo,
+  irParaLocal,
+  listarLocais,
   saveData
 };

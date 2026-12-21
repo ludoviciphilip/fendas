@@ -9,7 +9,7 @@ import { registerStructureType } from "./placement";
 import { spawnMob } from "../realm/mobs";
 import { ABILITIES } from "../classes/abilities";
 import { makeScroll, SKILLS } from "../build/memory";
-import { registerBossSite, registerDiscoverySite, registerRestoreHandler, recordChest } from "./dungeons";
+import { registerBossSite, registerDiscoverySite, registerRestoreHandler, recordChest, clearStaleSitesNear, resetChestCount } from "./dungeons";
 
 function box(dim: Dimension, a: Vector3, b: Vector3, id: string) {
   try {
@@ -40,6 +40,8 @@ function ringXZ(dim: Dimension, c: Vector3, r: number, id: string, h: number, ga
 // ================================================================================
 function* buildCastelo(dim: Dimension, center: Vector3, siteId: string): Generator<void, void, void> {
   const R = rng(hashStr(siteId));
+  clearStaleSitesNear(center, 90);
+  resetChestCount(center);
   const c = { x: Math.floor(center.x), y: Math.floor(center.y) - 1, z: Math.floor(center.z) };
   const gapAngle = R.next() * Math.PI * 2;
   // muralha externa quebrada com brecha óbvia de entrada
@@ -122,6 +124,8 @@ registerRestoreHandler("castelo_ruinas", restoreCastelo);
 // ================================================================================
 function* buildForte(dim: Dimension, center: Vector3, siteId: string): Generator<void, void, void> {
   const R = rng(hashStr(siteId));
+  clearStaleSitesNear(center, 60);
+  resetChestCount(center);
   const c = { x: Math.floor(center.x), y: Math.floor(center.y) - 1, z: Math.floor(center.z) };
   const gapAngle = R.next() * Math.PI * 2;
   ringXZ(dim, c, 16, "minecraft:oak_log", 4, gapAngle, 0.4);
@@ -191,6 +195,8 @@ const TOWER_FLOOR_H = 4;
 
 function* buildTorre(dim: Dimension, center: Vector3, siteId: string): Generator<void, void, void> {
   const R = rng(hashStr(siteId));
+  clearStaleSitesNear(center, 30);
+  resetChestCount(center);
   const c = { x: Math.floor(center.x), y: Math.floor(center.y) - 1, z: Math.floor(center.z) };
   const RAD = 5;
   const totalH = TOWER_FLOORS * TOWER_FLOOR_H + 2;

@@ -1408,9 +1408,13 @@ def build_rei_sitiado():
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "rei_sitiado", "fendas_boss"]},
         "minecraft:environment_sensor": {
             "triggers": [
-                {"filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 66},
+                # actor_health usa valor ABSOLUTO de HP (nao percentual) -- com max=260,
+                # "fase 2 com <=66% HP" e "fase 3 com <=33% HP" viram 171 e 86 pontos, nao
+                # 66/33 (que disparariam so a 25%/13%, quase morto). Bug real encontrado no
+                # QA de siminimigos: a fase nunca trocava a tempo do boss ficar perigoso.
+                {"filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 171},
                  "event": "fendas:fase2", "target": "self"},
-                {"filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 33},
+                {"filters": {"test": "actor_health", "subject": "self", "operator": "<=", "value": 86},
                  "event": "fendas:fase3", "target": "self"},
             ],
         },

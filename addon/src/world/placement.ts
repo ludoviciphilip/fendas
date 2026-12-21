@@ -41,7 +41,7 @@ export interface StructureTypeDef {
   onDone?: (center: Vector3, siteId: string) => void;
 }
 
-interface SiteRecord {
+export interface SiteRecord {
   type: string;
   rx: number;
   rz: number;
@@ -342,4 +342,9 @@ export async function forceGenerateStructure(typeId: string, loc: Vector3): Prom
 
 export function structureSites(): SiteRecord[] {
   return Object.values(loadSites());
+}
+
+/** Admin/teste: tipos de estrutura conhecidos (p/ `/fendas:locais` e `/fendas:irpara`). */
+export function registeredTypeIds(): string[] {
+  return [...TYPES.keys()];
 }

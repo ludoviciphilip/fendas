@@ -63,9 +63,23 @@ const KINDS = [
 /** mini-chefes/chefe: aguenta mais para dar tempo de ver a fase mudar */
 const MINIBOSS = new Set(["capitao_bandido", "cleriga_corrompida", "guardiao_gelo", "devorador_selva", "rei_sitiado"]);
 
-export async function runSimInimigos(): Promise<void> {
+/** `only`: nome de um inimigo (ex. "rei_sitiado") ou indice 1-based (ex. "12") -- roda
+ *  so esse, isolado, pra distinguir bug real de degradacao por acumulo entre testes
+ *  (ver `scriptevent fendas:siminimigos <id>`). Sem argumento: roda os 12 em sequencia. */
+export async function runSimInimigos(only?: string): Promise<void> {
   fails = 0;
-  log("===== SIM (inimigos) =====");
+  const sel = (only ?? "").trim();
+  let kinds = KINDS;
+  if (sel) {
+    const idx = Number(sel);
+    if (Number.isFinite(idx) && idx >= 1 && idx <= KINDS.length) kinds = [KINDS[idx - 1]];
+    else if (KINDS.includes(sel)) kinds = [sel];
+    else {
+      log(`SIM (inimigos): argumento invalido "${sel}" -- use um nome de KINDS ou indice 1-${KINDS.length}`);
+      return;
+    }
+  }
+  log(`===== SIM (inimigos)${kinds.length < KINDS.length ? " [" + kinds[0] + "]" : ""} =====`);
   const baseX = -2200;
   const baseZ = 1800;
   const dim = world.getDimension("overworld");
@@ -81,7 +95,7 @@ export async function runSimInimigos(): Promise<void> {
   try {
     const Y = p.location.y;
     let dz = 0;
-    for (const kind of KINDS) {
+    for (const kind of kinds) {
       dz += 10;
       const loc = { x: baseX, y: Y, z: baseZ + dz };
       // nivela uma plataforma: sem isso, inimigos grandes podem nascer parcialmente
@@ -93,6 +107,19 @@ export async function runSimInimigos(): Promise<void> {
       } catch {}
       try {
         p.teleport({ x: baseX + 0.5, y: loc.y, z: loc.z - 6 });
+      } catch {}
+      // cura o jogador simulado antes de cada inimigo: é o MESMO `p` o teste inteiro,
+      // e a IA acerta de verdade (dano real via dealDamage) — sem isso o jogador some
+      // morto por volta do 3o-4o inimigo e TODOS os seguintes ficam sem alvo (nearestTarget
+      // filtra living()), travando fendas:acao em 0 pro resto da sim (causa real da
+      // "degradação" reportada, não um bug da IA em si).
+      try {
+        const hpc = (p as unknown as Entity).getComponent("minecraft:health") as { resetToMaxValue?: () => void; setCurrentValue?: (v: number) => void; effectiveMax?: number } | undefined;
+        if (hpc?.resetToMaxValue) hpc.resetToMaxValue();
+        else if (hpc?.setCurrentValue && hpc.effectiveMax) hpc.setCurrentValue(hpc.effectiveMax);
+      } catch {}
+      try {
+        p.addEffect("regeneration", 10, { amplifier: 4, showParticles: false });
       } catch {}
       await wait(5);
       const e = spawnMob(dim, kind, loc, { tag: "fendas_teste" });
@@ -126,6 +153,8 @@ export async function runSimInimigos(): Promise<void> {
         // leva a vida a <=50% para checar troca de fase (quando a entidade tiver fendas:fase)
         const maxHp = e.getComponent("minecraft:health")?.effectiveMax ?? 100;
         dealDamage(e, maxHp * 0.55, undefined, "entityAttack");
+        // a fase agora e calculada por script a cada aiTick (a cada 4 ticks) a partir do
+        // HP real -- não depende mais do environment_sensor do BP (ver enemies.ts syncPhase).
         await wait(10);
         const fase = getFase(e);
         if (fase >= 0) check(`${kind}: fendas:fase mudou com HP baixo`, fase > 0, `fase=${fase}`);
@@ -157,5 +186,5 @@ export async function runSimInimigos(): Promise<void> {
 }
 
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
-  if (ev.id === "fendas:siminimigos") void runSimInimigos();
+  if (ev.id === "fendas:siminimigos") void runSimInimigos(ev.message.trim());
 });

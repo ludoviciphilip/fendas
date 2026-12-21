@@ -35,10 +35,11 @@ import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
 import { startPlacement } from "./world/placement";
 import { startVillages } from "./world/villages";
-import { startEnemyAi, startEnemySpawning } from "./world/enemies";
+import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from "./world/enemies";
 import { startAmbient } from "./world/ambient";
 import { startStructureSystems } from "./world/dungeons";
 import "./world/castles";
+import { structureSites, forceGenerateStructure, registeredTypeIds } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 
@@ -201,6 +202,52 @@ system.beforeEvents.startup.subscribe((ev) => {
       return { status: CustomCommandStatus.Success };
     }
   );
+  // ---- comandos de playtest do Mundo Vivo v0.11 (ver docs/relatorio QA siminimigos/simdungeon) ----
+  cr.registerCommand(
+    {
+      name: "fendas:locais",
+      description: "Lista sítios de estruturas gerados e candidatos (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      optionalParameters: [{ name: "tipo", type: CustomCommandParamType.String }],
+    },
+    (origin, tipo?: string) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system.run(() => void listarLocais(p as Player, tipo ?? ""));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:irpara",
+      description: "Teleporta pro sítio mais próximo do tipo (gera se só for candidato) (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [{ name: "tipo", type: CustomCommandParamType.String }],
+    },
+    (origin, tipo: string) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system.run(() => void irParaLocal(p as Player, tipo));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:invocar",
+      description: "Invoca um dos 12 inimigos do Mundo Vivo na sua frente (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [{ name: "inimigo", type: CustomCommandParamType.String }],
+    },
+    (origin, inimigo: string) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system.run(() => invocarInimigo(p as Player, inimigo));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
 });
 
 // ---------------- jogadores ----------------
@@ -318,6 +365,88 @@ function onItemUse(p: Player, typeId: string) {
       else void goArq(p);
       break;
     }
+  }
+}
+
+// ---------------- comandos de playtest (0.11): locais, irpara, invocar ----------------
+// exportadas pra o teste `fendas:testadmin` (test/sim_admin_cmds.ts) exercitar a MESMA
+// lógica sem depender de um jogador op real (customCommandRegistry exige permissão).
+export { listarLocais, irParaLocal, invocarInimigo };
+function distXZflat(x1: number, z1: number, x2: number, z2: number): number {
+  return Math.hypot(x1 - x2, z1 - z2);
+}
+
+async function listarLocais(p: Player, filtroTipo: string): Promise<void> {
+  const sites = structureSites().filter((s) => !filtroTipo || s.type === filtroTipo);
+  if (!sites.length) {
+    msg(p, filtroTipo ? `§7Nenhum sítio de "${filtroTipo}" explorado ainda.` : "§7Nenhum sítio explorado ainda (ande pelo mundo pra gerar candidatos).");
+    return;
+  }
+  const rows = sites
+    .map((s) => {
+      const x = s.center?.x ?? s.cx;
+      const z = s.center?.z ?? s.cz;
+      const dist = Math.round(distXZflat(p.location.x, p.location.z, x, z));
+      const coords = s.center ? `${Math.round(s.center.x)},${Math.round(s.center.y)},${Math.round(s.center.z)}` : `~${Math.round(x)},?,${Math.round(z)} (candidato)`;
+      return { line: `§e${s.type}§f [${s.status}] @ ${coords} §7(${dist}m)`, dist };
+    })
+    .sort((a, b) => a.dist - b.dist);
+  msg(p, `§6-- ${rows.length} sítio(s)${filtroTipo ? ` de "${filtroTipo}"` : ""} --`);
+  for (const r of rows.slice(0, 40)) msg(p, r.line);
+  if (rows.length > 40) msg(p, `§7(+${rows.length - 40} não exibidos — filtre por tipo)`);
+}
+
+async function irParaLocal(p: Player, tipo: string): Promise<void> {
+  const known = registeredTypeIds();
+  if (!known.includes(tipo)) {
+    msg(p, `§ctipo desconhecido "${tipo}". Válidos: §7${known.join(", ")}`);
+    return;
+  }
+  const sites = structureSites().filter((s) => s.type === tipo);
+  if (!sites.length) {
+    msg(p, `§cnenhum sítio de "${tipo}" conhecido ainda (ninguém chegou perto o bastante pra gerar um candidato nessa região).`);
+    return;
+  }
+  let best = sites[0];
+  let bd = Infinity;
+  for (const s of sites) {
+    const x = s.center?.x ?? s.cx;
+    const z = s.center?.z ?? s.cz;
+    const d = distXZflat(p.location.x, p.location.z, x, z);
+    if (d < bd) {
+      bd = d;
+      best = s;
+    }
+  }
+  let center = best.center;
+  if (!center) {
+    msg(p, `§7Gerando "${tipo}" (era só candidato)...`);
+    center = await forceGenerateStructure(tipo, { x: best.cx, y: p.location.y, z: best.cz });
+    if (!center) {
+      msg(p, `§cfalha ao gerar "${tipo}" (área não carregou a tempo — tente de novo perto do local).`);
+      return;
+    }
+  }
+  try {
+    p.teleport(center, { dimension: p.dimension });
+    msg(p, `§aTeleportado para ${tipo} @ ${Math.round(center.x)},${Math.round(center.y)},${Math.round(center.z)}`);
+  } catch (e) {
+    msg(p, `§cfalha ao teleportar: ${String(e)}`);
+  }
+}
+
+function invocarInimigo(p: Player, inimigo: string): void {
+  if (!ENEMY_KINDS.includes(inimigo)) {
+    msg(p, `§cinimigo desconhecido "${inimigo}". Válidos: §7${ENEMY_KINDS.join(", ")}`);
+    return;
+  }
+  try {
+    const dir = p.getViewDirection();
+    const loc = { x: p.location.x + dir.x * 3, y: p.location.y, z: p.location.z + dir.z * 3 };
+    spawnTestEnemy(inimigo, p.dimension, loc);
+    msg(p, `§aInvocado: ${inimigo}`);
+  } catch (e) {
+    msg(p, `§cfalha ao invocar: ${String(e)}`);
   }
 }
 

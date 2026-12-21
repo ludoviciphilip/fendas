@@ -184,10 +184,28 @@ export async function runSimDungeon(): Promise<void> {
           if (bossNow) {
             const bossTag = bossNow.getTags().find((t) => t.startsWith("bossof_"))!;
             const siteId = bossSiteIdForTag(bossTag) ?? bossTag;
-            // mata o chefe de verdade (dano repetido) para testar morte -> recompensa -> conquistado
+            // mata o chefe de verdade (dano repetido) para testar morte -> recompensa -> conquistado.
+            // Proteger o jogador simulado: agora que a telegrafia da IA foi corrigida (ver QA
+            // de siminimigos), o chefe acerta de VERDADE durante os ~60 ticks de combate -- se
+            // o jogador morrer, a morte derruba o inventário (vanilla) e a recompensa some
+            // junto, dando falso-negativo no assert de "recompensa entregue". Resistência alta +
+            // cura full evita a morte sem desligar o dano real que o chefe aplica.
+            try {
+              p.addEffect("resistance", 200, { amplifier: 5, showParticles: false });
+              const hpc = p.getComponent("minecraft:health") as { resetToMaxValue?: () => void } | undefined;
+              hpc?.resetToMaxValue?.();
+            } catch {}
             const invBefore = p.getComponent("minecraft:inventory")?.container;
-            let itemsBefore = 0;
-            if (invBefore) for (let i = 0; i < invBefore.size; i++) if (invBefore.getItem(i)) itemsBefore++;
+            const snapshot = (c: typeof invBefore) => {
+              const out: string[] = [];
+              if (c) for (let i = 0; i < c.size; i++) {
+                const it = c.getItem(i);
+                if (it) out.push(`${i}:${it.typeId}x${it.amount}`);
+              }
+              return out;
+            };
+            const before = snapshot(invBefore);
+            const itemsBefore = before.length;
             for (let hit = 0; hit < 60 && living(bossNow); hit++) {
               try {
                 bossNow.applyDamage(9999, { cause: "entityAttack" as any, damagingEntity: p as unknown as Entity });
@@ -196,9 +214,10 @@ export async function runSimDungeon(): Promise<void> {
             }
             await wait(10);
             check(`${type}: chefe morreu`, !living(bossNow));
-            let itemsAfter = 0;
             const invAfter = p.getComponent("minecraft:inventory")?.container;
-            if (invAfter) for (let i = 0; i < invAfter.size; i++) if (invAfter.getItem(i)) itemsAfter++;
+            const after = snapshot(invAfter);
+            const itemsAfter = after.length;
+            log(`[dungeon] ${type} inventário antes=[${before.join(",")}] depois=[${after.join(",")}]`);
             check(`${type}: recompensa entregue ao matar o chefe`, itemsAfter > itemsBefore, `${itemsBefore} -> ${itemsAfter}`);
             await wait(5);
             check(`${type}: estado "conquistado" marcado para a área`, isBossConquered(siteId), siteId);

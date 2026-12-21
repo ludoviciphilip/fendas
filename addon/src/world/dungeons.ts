@@ -73,6 +73,9 @@ export function recordChest(center: Vector3) {
   const k = chestKey(center);
   chestCounts.set(k, (chestCounts.get(k) ?? 0) + 1);
 }
+export function resetChestCount(center: Vector3) {
+  chestCounts.delete(chestKey(center));
+}
 export function chestCountNear(center: Vector3): number {
   return chestCounts.get(chestKey(center)) ?? 0;
 }
@@ -85,6 +88,34 @@ const discoverySites = new Map<string, DiscoverySite>();
 export function registerDiscoverySite(id: string, label: string, center: Vector3) {
   discoverySites.set(id, { label, center });
 }
+
+/** Bug real achado no QA de simdungeon: `forceGenerateStructure` sempre gera um siteId
+ *  novo e aleatório (`tipo:force:<ts><rnd>`) mesmo quando chamado de novo NA MESMA posição
+ *  (como o teste faz, e como fará `/fendas:irpara` ao regenerar um candidato). O site
+ *  ANTERIOR nunca saia de `bossSites`/`discoverySites` -- ficava "conquistado" travado lá,
+ *  e `bossSiteNearXZ` podia devolver esse registro velho (mesma distância do novo) em vez
+ *  do site recém-criado, fazendo o chefe não aparecer (achava o antigo já conquistado) ou
+ *  a recompensa/estado "conquistado" resolverem pro siteId errado. Chamado no início de
+ *  cada build() antes de registrar o novo site. */
+export function clearStaleSitesNear(center: Vector3, radius: number): void {
+  const d = dim();
+  for (const [id, site] of [...bossSites]) {
+    if (Math.hypot(site.arena.x - center.x, site.arena.z - center.z) <= radius) bossSites.delete(id);
+  }
+  for (const [id, site] of [...discoverySites]) {
+    if (Math.hypot(site.center.x - center.x, site.center.z - center.z) <= radius) discoverySites.delete(id);
+  }
+  // varre por LOCALIZAÇÃO (não por siteId registrado): um chefe de uma regeneração
+  // anterior pode sobreviver a reinícios do servidor sem NUNCA mais aparecer em
+  // `bossSites` (o boot só restaura o siteId canônico "tipo:rx,rz"), então ele vira um
+  // órfão invisível pros registros mas ainda vivo e tagueado no mundo -- a próxima
+  // regeneração spawna um chefe NOVO do lado do velho, e dá pra matar o errado sem
+  // querer (causa real de "recompensa"/"conquistado" resolverem pro siteId errado).
+  try {
+    for (const e of d.getEntities({ location: center, maxDistance: radius, tags: ["fendas_boss_arena"] })) e.remove();
+  } catch {}
+}
+
 
 const RESPAWN_TICKS = 72000; // 3 dias in-game (24000 ticks/dia)
 interface BossState {
@@ -504,6 +535,8 @@ function* digShaft(dim: Dimension, at: Vector3, yTop: number, yBottom: number): 
 
 function* buildDungeon(dim: Dimension, center: Vector3, siteId: string, theme: DungeonTheme): Generator<void, void, void> {
   const R = rng(hashStr(siteId));
+  clearStaleSitesNear(center, 90);
+  resetChestCount(center);
   const surfY = Math.floor(center.y) - 1;
   const base = { x: Math.floor(center.x), y: surfY, z: Math.floor(center.z) };
   yield* theme.entrance(dim, base, R);

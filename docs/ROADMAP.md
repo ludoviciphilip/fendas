@@ -68,6 +68,11 @@
 6. **Reinos, castelos e fortes** (estruturas grandes e raras): castelo em ruínas com chefe, forte de bandidos,
    torre de mago abandonada (feitiços raros).
 
+**Status (21/12, branch `v0.11`):** feito e testado no servidor de teste — 6 vilarejos (Vau de Pedra, Clareira do Orvalho
+Eterno, Enclave das Torres Baixas, Acampamento da Pele-Mãe, Postos do Alto Vento, Oficina de Cobre Viva), 36 NPCs (6 raças × 6
+papéis), 12 inimigos com golpes telegrafados, acampamentos de bandidos, 4 dungeons por bioma, castelo/forte/torre do mago,
+26 cadeias de missões com diálogo, reputação em 5 tiers, partículas de vila e de bioma. Falta: revisão visual do grupo no cliente.
+
 **Decisões do grupo (21/12):** a 0.11 sai inteira de uma vez (sem fatias), com calma; vilarejos raros
 (~1 a cada 1500 blocos, cada um é uma descoberta); ordem de construção: Herdeiros e Feéricos primeiro.
 

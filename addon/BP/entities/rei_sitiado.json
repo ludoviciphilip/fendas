@@ -116,7 +116,7 @@
               "test": "actor_health",
               "subject": "self",
               "operator": "<=",
-              "value": 66
+              "value": 171
             },
             "event": "fendas:fase2",
             "target": "self"
@@ -126,7 +126,7 @@
               "test": "actor_health",
               "subject": "self",
               "operator": "<=",
-              "value": 33
+              "value": 86
             },
             "event": "fendas:fase3",
             "target": "self"

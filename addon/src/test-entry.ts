@@ -9,3 +9,4 @@ import "./test/sim_inimigos";
 import "./test/sim_dungeons";
 import "./test/sim_quests";
 import "./test/dump_vila";
+import "./test/sim_admin_cmds";
