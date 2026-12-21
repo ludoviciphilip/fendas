@@ -631,7 +631,7 @@ function marker(p, e) {
   }
 }
 function startLockOn() {
-  system3.run(registerAssist);
+  void registerAssist;
   system3.runInterval(() => {
     for (const [id, L] of locks) {
       const p = world3.getEntity(id);

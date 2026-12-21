@@ -157,7 +157,8 @@ function marker(p: Player, e: Entity) {
 }
 
 export function startLockOn() {
-  system.run(registerAssist);
+  // aim assist nativo DESLIGADO: registrar categoria/preset fez clientes caírem ao entrar (erro "Block", 0.5.3)
+  void registerAssist;
   system.runInterval(() => {
     for (const [id, L] of locks) {
       const p = world.getEntity(id) as Player | undefined;
