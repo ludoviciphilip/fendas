@@ -350,3 +350,9 @@ ombro; nao fiz isso.
    booleano.
 8-10. ver secao acima (animators por uuid de grupo, camera three-quarter
    as vezes nao mostra diferenca de pose, `model_identifier` vazio).
+
+## NPCs do Santuário (`npc_herdeiro_r0`, `npc_ventano_r1`)
+
+Fonte: `build_npc_santuario.py` (grava `.bbmodel` + texturas; rodar com `/usr/bin/python3`). Seguem as
+figuras dos `*_lineup_1.webp`, que valem mais que o texto de `docs/concept/racas/`. Sheet com o
+concept ao lado: `previews/npc_santuario_v3.png` (renders com +40% de exposição).
