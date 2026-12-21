@@ -24,12 +24,25 @@ Veja a lista completa gerada do código em [Habilidades](habilidades.html).
 Cada mão pode carregar um item diferente, e o jogo sempre escolhe, entre as duas mãos, o catalisador que
 melhor serve à escola que você está lançando.
 
+<div class="inline-row">
+<div class="ic"><img src="assets/icons/cajado_aprendiz.png" alt="Cajado do Aprendiz"><span>Cajado</span></div>
+<div class="ic"><img src="assets/icons/selo_aurora.png" alt="Selo da Aurora"><span>Selo</span></div>
+<div class="ic"><img src="assets/icons/cajado_tormenta.png" alt="Cajado da Tormenta"><span>Cajado+</span></div>
+<div class="ic"><img src="assets/icons/selo_eclipse.png" alt="Selo do Eclipse"><span>Selo+</span></div>
+</div>
+
 ## Escalonamento (E–S+)
 
 Armas e catalisadores escalam dano/potência com letras de **E** (fraco) até **S+** (reservado a itens lendários).
 Cada letra dá um coeficiente que multiplica uma curva do atributo relevante — investir pontos no atributo certo
 rende muito até por volta de 20, metade disso até 40, e cada vez menos depois. Veja a tabela completa, item por
 item, gerada do código em [Armas & Catalisadores](armas.html).
+
+<p>
+<span class="letter letter-E">E</span><span class="letter letter-D">D</span><span class="letter letter-C">C</span>
+<span class="letter letter-B">B</span><span class="letter letter-A">A</span><span class="letter letter-S">S</span>
+<span class="letter letter-Splus">S+</span> — do mais fraco ao mais forte.
+</p>
 
 ## Memória (vagas de habilidade)
 

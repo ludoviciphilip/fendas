@@ -3,6 +3,15 @@
 O Reino próprio do Fendas: ilhas flutuantes acessadas pelo **Fragmento de Fenda**. É onde ficam o Santuário, as
 ilhas de recurso e o confronto com **Zéfira**.
 
+<div class="structure-gallery">
+<figure><img src="assets/concept/av_region_campos_de_pena_1.jpg" alt="Campos de Pena" loading="lazy"><figcaption>Campos de Pena</figcaption></figure>
+<figure><img src="assets/concept/av_region_bosque_de_nuvem_1.jpg" alt="Bosque de Nuvem" loading="lazy"><figcaption>Bosque de Nuvem</figcaption></figure>
+<figure><img src="assets/concept/av_region_mar_de_nuvens_1.jpg" alt="Mar de Nuvens" loading="lazy"><figcaption>Mar de Nuvens</figcaption></figure>
+<figure><img src="assets/concept/av_region_picos_de_tempestade_1.jpg" alt="Picos de Tempestade" loading="lazy"><figcaption>Picos de Tempestade</figcaption></figure>
+<figure><img src="assets/concept/av_region_colmeias_de_ambar_1.jpg" alt="Colmeias de Âmbar" loading="lazy"><figcaption>Colmeias de Âmbar</figcaption></figure>
+<figure><img src="assets/concept/av_region_ruinas_de_marmore_1.jpg" alt="Ruínas de Mármore" loading="lazy"><figcaption>Ruínas de Mármore</figcaption></figure>
+</div>
+
 ## Santuário dos Ventos
 
 - Zona totalmente segura: **sem spawn de monstros** no Santuário nem a poucos blocos dos pontos de chegada dos
@@ -24,6 +33,12 @@ ilhas de recurso e o confronto com **Zéfira**.
 
 Montador procedural de masmorras com um catálogo de salas e **chaves com nível e modificadores** — compradas
 ou ganhas, cada chave determina a dificuldade e o tipo de recompensa da expedição gerada.
+
+<figure class="fig">
+<img src="assets/renders/boss_rainha_mel_cristal.webp" alt="Rainha de Mel-Cristal, mini-chefe das Colmeias">
+<figcaption>Rainha de Mel-Cristal — mini-chefe da Ilha das Colmeias, um dos encontros possíveis numa expedição
+(ver bestiário completo em <a href="inimigos.html">Inimigos & Criaturas</a>).</figcaption>
+</figure>
 
 ---
 

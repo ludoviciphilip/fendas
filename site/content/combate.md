@@ -3,12 +3,25 @@
 Combate de **stamina e mana**, estilo *soulslike*: cada ação custa um recurso, e gerenciar esse custo é a
 diferença entre vencer e tomar uma surra.
 
+<div class="inline-row">
+<div class="ic"><img src="assets/icons/celeste_sword.png" alt="Celeste Sword"><span>Celeste Sword</span></div>
+<div class="ic"><img src="assets/icons/dawn_mace.png" alt="Dawn Mace"><span>Dawn Mace</span></div>
+<div class="ic"><img src="assets/icons/gale_spear.png" alt="Gale Spear"><span>Gale Spear</span></div>
+<div class="ic"><img src="assets/icons/runic_axe.png" alt="Runic Axe"><span>Runic Axe</span></div>
+</div>
+
 ## Golpes
 
 - **Atacar** = golpe leve (12 stamina).
 - **Agachar + Atacar** = golpe pesado (28 stamina, dano ×1,6, quebra postura do alvo).
 - Golpes feitos no ritmo certo **encadeiam um combo**; o último golpe da cadeia é um finalizador em área.
 - **Golpes pelas costas são críticos.**
+
+<figure class="fig">
+<img src="assets/renders/boss_capitao_bandido.webp" alt="Capitão Bandido — referência de postura de combate">
+<figcaption>Referência visual: inimigos telegrafam o golpe antes de executar — leia a pose antes de decidir entre
+bloquear, esquivar ou contra-atacar (ver convenção de telegrafia em <code>docs/concept/inimigos.md</code>).</figcaption>
+</figure>
 
 ## Esquiva, dash e deslizar
 

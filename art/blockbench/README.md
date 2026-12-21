@@ -94,6 +94,78 @@ scratch): `anims missing=[]` e `tex={color,glow,mer}=True` nos 3.
 `<id>_OLD.png` vs `_NEW.png` (comparação direta com o `.geo.json` que o
 gerador produzia antes do Blockbench assumir o asset).
 
+## `zefira` — status (v0.11)
+
+Boss-mãe do Arquipélago (`build_zefira()` em `addon/scripts/art_mobs.py`) —
+Luis ama o modelo atual ("absurdamente bom"): **não redesenhado**, só trazido
+pro Blockbench e refinado. 51 cubos (os 47 originais + bainha dourada fina no
+corpete, sombra sutil sob a franja, gema ciano central na tiara, trim na
+bainha do manto — nenhum muda a silhueta/paleta aprovadas, ver
+`previews/zefira_before_after.png`).
+
+Particularidade desta entidade (diferente de todos os outros bosses
+convertidos): Zéfira usa só 4 animações, todas MOLANG procedural
+(`query.life_time`, `query.modified_move_speed`, `query.target_x/y_rotation`,
+`variable.attack_time`), sem `animation_controller`/`fendas:acao` — não há
+estados discretos de ataque/fase que a IA (`src/boss/zefira.ts`) dispare (ela
+só usa o ataque corpo-a-corpo vanilla + partículas pros feitiços "olho"/
+"raios"). Isso significa:
+- `idle`/`move`: SÃO reproduzíveis como keyframes catmullrom reais (amostrando
+  as mesmas curvas senoidais que o molang usava) — Blockbench é dono delas.
+  Movimento secundário: ponta da asa com atraso de fase em relação à
+  secundária/coberteira (`phase=` em `bbgen.sine_bone_track`, adicionado nesta
+  rodada), cabelo com atraso crescente por elo, halo com bob vertical +
+  rotação, tiara com sway leve, manto em 2 camadas de fase.
+- `look`/`attack`: dependem de valores avaliados pelo motor a cada frame
+  (rastreio de cabeça, tempo de ataque vanilla) — um clipe de keyframes fixos
+  NÃO reproduz isso, então continuam escritos à mão em
+  `art_mobs.py::build_zefira()`, só que num arquivo separado
+  (`zefira_procedural.animation.json`) pra não colidir com o que
+  `bb_import.py` escreve em `zefira.animation.json` (convenção de arquivos
+  disjuntos).
+- Showcase extra no `.bbmodel`/manifest (`windup_attack`, `attack_impact`,
+  `recovery`, `cast_summon`, `enrage_phase2`, `enrage_phase3`, `hover_idle`):
+  golpes com antecipação + overshoot de impacto + hold (`anim_lib.
+  weighted_action_bones`, movimento secundário cabelo/manto via `secondary=`),
+  poses de invocação/fúria mais dramáticas (asas bem abertas, halo subindo/
+  girando mais rápido, braços erguidos) e um hover idle mais flutuante/gracioso
+  alternativo. **Ficam disponíveis no RP (`/playanimation`, dev) mas NÃO são
+  disparadas automaticamente**: a IA atual não tem nenhum hook de controller/
+  property pra isso — reportado honestamente a Luis em vez de inventar um
+  hook que não existe; se ele quiser essas fases/poses ativas em jogo, precisa
+  de uma integração pequena em `zefira.ts` (ex.: `fendas:acao` property +
+  `.ac.json`) fora do escopo deste trabalho de arte.
+
+Arquivos: `zefira.bbmodel` (`model_identifier` = `geometry.fendas.zefira`,
+28 bones incl. os novos `hairBack1-3`/`tiara`/`halo`/`halo_s0-9`/`cloudSwirl`
+já existentes antes, iguais aos esperados por `art_mobs.py`/sem mudança de
+nomes), `zefira.json` (manifest, `generator: art_mobs`), `textures/zefira*.png`
+(686×18 — mesmo shelf-packer em tira do gerador original, não um atlas
+quadrado, porque é a textura já aprovada por Luis), `previews/zefira_*`
+(contact sheet novo vs. render antigo, GIFs/sheets de `idle`/`move`/
+`windup_attack`/`attack_impact`/`cast_summon`/`enrage_phase2`/`enrage_phase3`/
+`hover_idle` em 3 câmeras — three-quarter esconde rotações em X dos braços,
+confirmado em `front`/`right`, ver pitfall 9 do `rei_sitiado` acima).
+
+`addon/scripts/art_mobs.py::build_zefira()` ajustado: quando
+`anim_lib.bb_manifest("zefira")` existe, pula geo/textura/`idle`/`move` (viram
+responsabilidade de `bb_import.py`) mas continua escrevendo `look`/`attack`
+(arquivo separado), `RP/entity/zefira.entity.json`,
+`RP/render_controllers/zefira.rc.json` — SEM BP próprio (BP/entities/
+zefira.json é escrito por `gen_assets.py`, inalterado). `bbgen.sine_bone_track`
+ganhou parâmetro `phase` (atraso de fase em loops, pra wing-tip-lag/cabelo).
+
+Validação: `bbmodel_validate` 0 erros/26 avisos (interpenetração esperada em
+penas/camadas). `bbmodel_validate_animations` 0 erros/2 avisos (`ground_sink`
+na ponta da asa em `idle`/`hover_idle`, aceitável — boss voadora, "chão" é
+irrelevante). Teste de integração completo em
+`/home/luis/.hermes/cache/scratch/zefira_bbint/addon`: `art_mobs.py` (+ os
+outros 7 bosses já convertidos) → `bb_import.py` →
+`zefira: geo=['geometry.fendas.zefira'] anims=9 missing=[] tex={color:True,
+glow:True, mer:True}`; sweep `json.load` em todo `RP/**` + `BP/**`: 0 erros;
+`git status --porcelain -- addon/RP addon/BP` vazio (nada vazou pro addon
+real).
+
 ## `rei_sitiado` — status (completo, v0.11)
 
 Cobre as 14 animacoes que `rei_sitiado.ac.json` (controller

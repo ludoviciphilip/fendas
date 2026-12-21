@@ -3,6 +3,12 @@
 Extraído de `addon/src/main.ts` (`registerCommand`). "Admin/GameDirectors" funciona para operadores mesmo sem
 `cheats` ligado no mundo; "Admin" puro exige permissão de operador máxima.
 
+<div class="inline-row">
+<div class="ic"><img src="assets/icons/diario.png" alt="Diário do Andarilho"><span>Diário</span></div>
+<div class="ic"><img src="assets/icons/emblema.png" alt="Emblema"><span>Emblema</span></div>
+<div class="ic"><img src="assets/icons/chave_expedicao.png" alt="Chave de Expedição"><span>Chave</span></div>
+</div>
+
 ## Comandos de jogador
 
 | Comando | Descrição |

@@ -3,6 +3,14 @@
 Os Ofícios são sistemas de progressão paralelos ao combate — coleta, produção e especialização que dão sentido
 a atividades do dia a dia no Overworld e no Arquipélago.
 
+<div class="inline-row">
+<div class="ic"><img src="assets/icons/cinza_guerra.png" alt="Cinza de Guerra"><span>Cinza de Guerra</span></div>
+<div class="ic"><img src="assets/icons/pergaminho.png" alt="Pergaminho"><span>Pergaminho</span></div>
+<div class="ic"><img src="assets/icons/chave_expedicao.png" alt="Chave de Expedição"><span>Chave</span></div>
+<div class="ic"><img src="assets/icons/cristal_brisa.png" alt="Cristal de Brisa"><span>Cristal de Brisa</span></div>
+<div class="ic"><img src="assets/icons/pena_celeste.png" alt="Pena Celeste"><span>Pena Celeste</span></div>
+</div>
+
 > Esta página reúne o que está documentado e implementado (`addon/src/oficios/`). Mecânicas específicas de cada
 > Ofício que ainda não têm uma descrição estável no design não foram incluídas aqui para não inventar
 > comportamento — consulte o changelog do mod para o detalhe mais recente.

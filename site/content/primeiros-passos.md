@@ -4,6 +4,12 @@
 
 Ao entrar no mundo pela primeira vez você recebe dois itens soulbound (nunca somem, nem na morte):
 
+<div class="inline-row">
+<div class="ic"><img src="assets/icons/emblema.png" alt="Emblema do Andarilho"><span>Emblema</span></div>
+<div class="ic"><img src="assets/icons/diario.png" alt="Diário do Andarilho"><span>Diário</span></div>
+<div class="ic"><img src="assets/icons/fragmento_fenda.png" alt="Fragmento de Fenda"><span>Fragmento de Fenda</span></div>
+</div>
+
 - **Emblema do Andarilho** — item de uso rápido. O **1º uso escolhe seu Povo** (raça); o uso seguinte escolhe sua
   **Origem** (atributos e kit iniciais). Depois disso, usar o Emblema lança a **habilidade racial**; agachar + usar
   troca de técnica (se o seu Povo tiver mais de uma presa ao punho).
@@ -19,6 +25,15 @@ Ao entrar no mundo pela primeira vez você recebe dois itens soulbound (nunca so
    magia/fé sempre recebem um catalisador; origens guerreiras recebem arma e escudo).
 3. A partir daí, qualquer habilidade pode ser aprendida por qualquer personagem (ver [Habilidades](habilidades.html))
    — a Origem só define por onde você começa.
+
+<div class="structure-gallery">
+<figure><img src="assets/concept/herdeiro_lineup_1.jpg" alt="Herdeiros" loading="lazy"><figcaption>Herdeiros</figcaption></figure>
+<figure><img src="assets/concept/feerico_lineup_1.jpg" alt="Feéricos" loading="lazy"><figcaption>Feéricos</figcaption></figure>
+<figure><img src="assets/concept/shadar_lineup_1.jpg" alt="Shadar" loading="lazy"><figcaption>Shadar</figcaption></figure>
+<figure><img src="assets/concept/mudapele_lineup_1.jpg" alt="Mudapeles" loading="lazy"><figcaption>Mudapeles</figcaption></figure>
+<figure><img src="assets/concept/ventano_lineup_1.jpg" alt="Ventano" loading="lazy"><figcaption>Ventano</figcaption></figure>
+<figure><img src="assets/concept/forjado_lineup_1.jpg" alt="Forjados" loading="lazy"><figcaption>Forjados</figcaption></figure>
+</div>
 
 ## O Fragmento de Fenda e o Santuário
 

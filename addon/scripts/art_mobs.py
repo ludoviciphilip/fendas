@@ -13,6 +13,10 @@ ROOT = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROO
 RP, BP = ROOT / "RP", ROOT / "BP"
 PREV = ROOT / "art_previews"
 
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+import anim_lib  # noqa: E402 -- bb_manifest() (ver build_zefira)
+
 # ---------------------------------------------------------------- IO ----
 def w(path: Path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1171,9 +1175,80 @@ def build_zefira():
             "leftArm": {"rotation": ["-math.sin(variable.attack_time * 180) * 120", 0, 0]},
         }},
     }
-    write_rp("zefira", geo, atlas, anims, [("idle", "idle"), ("move", "move"), ("look", "look"), ("attack", "attack")],
-             scale="1.7", spawn_egg=("#cfe8ff", "#2b4a7a"))
-    print(f"zefira: {geo.cube_count} cubos (sem BP, so RP)")
+
+    # v0.11: se art/blockbench/zefira.bbmodel + manifest existirem, Blockbench
+    # e' dono de geo/textura/idle/move (ver anim_lib.bb_manifest / art/blockbench/
+    # README.md) -- o geo/atlas acima ainda e' CONSTRUIDO em memoria (custo de
+    # CPU, sem efeito; mantem geo.cube_count pro print), mas NAO escrevemos
+    # geometry/texture/idle/move aqui: bb_import.py (roda logo depois no
+    # build.sh) escreve esses arquivos a partir do .bbmodel. "look" e "attack"
+    # dependem de query.target_x/y_rotation e variable.attack_time (avaliados
+    # pelo motor a cada frame) -- um clipe de keyframes fixos do Blockbench NAO
+    # reproduz isso, entao continuam escritos a mao aqui, só que num arquivo
+    # separado (zefira_procedural.animation.json) pra nao colidir com o que
+    # bb_import.py escreve em zefira.animation.json (convencao de arquivos
+    # disjuntos do README).
+    bb = anim_lib.bb_manifest("zefira")
+    if bb is not None:
+        bb_anim_ids = {short: f"animation.fendas.zefira.{short}" for short in bb["animations"]}
+        geo_ident = bb.get("geometry_identifier", geo.ident)
+        tex = bb.get("textures", {"color": "zefira"})
+        has_glow = bool(tex.get("glow"))
+
+        w(RP / "animations" / "zefira_procedural.animation.json", {
+            "format_version": "1.8.0",
+            "animations": {
+                "animation.fendas.zefira.look": anims["look"],
+                "animation.fendas.zefira.attack": anims["attack"],
+            },
+        })
+
+        all_anim_ids = dict(bb_anim_ids)
+        all_anim_ids["look"] = "animation.fendas.zefira.look"
+        all_anim_ids["attack"] = "animation.fendas.zefira.attack"
+        animate_list = ["idle", "move", "look", "attack"]  # EXATAMENTE como antes (contrato com a IA/BP)
+
+        textures = {"default": f"textures/entity/{tex.get('color', 'zefira')}"}
+        render_controllers = ["controller.render.default"]
+        materials = {"default": "entity_alphatest"}
+        if has_glow:
+            textures["glow"] = f"textures/entity/{tex['glow']}"
+            render_controllers = ["controller.render.zefira_base", "controller.render.zefira_glow"]
+            materials = {"default": "entity_alphatest", "glow": "entity_emissive_alpha"}
+            w(RP / "render_controllers" / "zefira.rc.json", {
+                "format_version": "1.10.0",
+                "render_controllers": {
+                    "controller.render.zefira_base": {
+                        "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
+                        "textures": ["Texture.default"],
+                    },
+                    "controller.render.zefira_glow": {
+                        "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}],
+                        "textures": ["Texture.glow"],
+                    },
+                },
+            })
+
+        w(RP / "entity" / "zefira.entity.json", {
+            "format_version": "1.10.0",
+            "minecraft:client_entity": {
+                "description": {
+                    "identifier": "fendas:zefira",
+                    "materials": materials,
+                    "textures": textures,
+                    "geometry": {"default": geo_ident},
+                    "animations": all_anim_ids,
+                    "scripts": {"scale": "1.7", "animate": animate_list},
+                    "render_controllers": render_controllers,
+                    "spawn_egg": {"base_color": "#cfe8ff", "overlay_color": "#2b4a7a"},
+                },
+            },
+        })
+        print(f"zefira: {geo.cube_count} cubos (Blockbench e' dono de geo/textura/idle/move; so RP)")
+    else:
+        write_rp("zefira", geo, atlas, anims, [("idle", "idle"), ("move", "move"), ("look", "look"), ("attack", "attack")],
+                 scale="1.7", spawn_egg=("#cfe8ff", "#2b4a7a"))
+        print(f"zefira: {geo.cube_count} cubos (sem BP, so RP)")
     return geo.cube_count
 
 

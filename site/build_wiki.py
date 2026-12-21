@@ -1007,6 +1007,11 @@ main{padding:0 3rem 3rem;max-width:980px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.1rem;margin:1.2rem 0}
 .item-icon{image-rendering:pixelated;width:48px;height:48px;vertical-align:middle;margin-right:.6rem;
   background:#0e0e10;border:1px solid var(--border);border-radius:4px;padding:4px}
+.card .weapon-icon{image-rendering:pixelated;width:72px;height:72px;display:block;float:left;margin:0 .9rem .6rem 0;
+  background:#0e0e10;border:1px solid var(--gold-dim);border-radius:6px;padding:6px}
+.card .weapon-glyph{width:72px;height:72px;display:flex;align-items:center;justify-content:center;float:left;
+  margin:0 .9rem .6rem 0;background:#0e0e10;border:1px solid var(--border);border-radius:6px;font-size:2.4rem}
+.card h3.with-icon{overflow:hidden}
 .render-img{max-width:100%;width:260px;display:block;margin:.6rem auto .8rem;border:1px solid var(--border);
   border-radius:8px;background:radial-gradient(ellipse at 50% 30%,#1d1d20,#0e0e10);image-rendering:pixelated;padding:.5rem}
 figure.fig{margin:1.4rem 0}
@@ -1245,13 +1250,35 @@ def build_pages(ctx):
 
     # ---- Armas & catalisadores ----
     weapons, catalysts, base_weapons = ctx["weapons"], ctx["catalysts"], ctx["base_weapons"]
+    icon_by_id = {it["id"]: it["icon_rel"] for it in ctx["items"] if it.get("icon_rel")}
+    FAMILY_GLYPH = {"sword": "⚔️", "axe": "🪓", "mace": "🔨", "spear": "🔱", "trident": "🔱", "bow": "🏹", "fists": "👊"}
+    FAMILY_REPRESENTATIVE = {"sword": "fendas:celeste_sword", "axe": "fendas:runic_axe",
+                              "mace": "fendas:dawn_mace", "spear": "fendas:gale_spear"}
+
+    def weapon_icon_html(item_id: str) -> str:
+        icon = icon_by_id.get(item_id)
+        if icon:
+            return f'<img class="weapon-icon" src="{icon}" alt="">'
+        return ""
+
+    def family_icon_html(kind: str) -> str:
+        rep_id = FAMILY_REPRESENTATIVE.get(kind)
+        icon = icon_by_id.get(rep_id) if rep_id else None
+        if icon:
+            return f'<img class="weapon-icon" src="{icon}" alt="">'
+        return f'<div class="weapon-glyph">{FAMILY_GLYPH.get(kind, "🗡")}</div>'
+
     w_cards = "".join(
-        f'<div class="card"><h3>{html.escape(w["name"])}</h3><p><code>{w["id"]}</code> · família: {w["kind"]}</p><p>{scaling_html(w["sc"])}</p></div>'
+        f'<div class="card">{weapon_icon_html(w["id"])}<h3 class="with-icon">{html.escape(w["name"])}</h3>'
+        f'<p><code>{w["id"]}</code> · família: {w["kind"]}</p><p>{scaling_html(w["sc"])}</p></div>'
         for w in weapons
     )
-    base_rows = "".join(f"<tr><td>{html.escape(w['name'])}</td><td>{scaling_html(w['sc'])}</td></tr>" for w in base_weapons)
+    base_rows = "".join(
+        f'<tr><td>{family_icon_html(w["kind"])}{html.escape(w["name"])}</td><td>{scaling_html(w["sc"])}</td></tr>'
+        for w in base_weapons
+    )
     c_cards = "".join(
-        f'<div class="card"><h3>{html.escape(c["name"])}</h3><p><code>{c["id"]}</code> · tipo: {c["kind"]}'
+        f'<div class="card">{weapon_icon_html(c["id"])}<h3 class="with-icon">{html.escape(c["name"])}</h3><p><code>{c["id"]}</code> · tipo: {c["kind"]}'
         + (f' · custo ×{c["costMult"]}' if c.get("costMult") else "") + f'</p><p>{scaling_html(c["sc"])}</p></div>'
         for c in catalysts
     )
@@ -1376,13 +1403,35 @@ além do Guarda. Retratos 3/4 renderizados a partir de <code>addon/RP/models/ent
 
     # ---- Inimigos ----
     mobs = ctx["mobs"]
+    boss_renders = ctx["boss_renders"]
+    boss_lore = ctx["boss_lore"]
+    boss_set = set(BOSS_IDS)
+    common_mobs = [m for m in mobs if m["id"] not in boss_set]
+    boss_mobs = [m for m in mobs if m["id"] in boss_set]
     m_cards = []
-    for m in mobs:
+    for m in common_mobs:
         drops = "".join(f"<li><code>{d['item']}</code> ({int(d['chance']*100)}%, {d['min']}–{d['max']})</li>" for d in m["drops"])
         img = f'<img class="render-img" src="{m["render"]}" alt="{html.escape(m["name"])}">' if m.get("render") else ""
         m_cards.append(f"""<div class="card"><h3>{html.escape(m['name'])}</h3>{img}
 <p>Entidade base: <code>{m['type']}</code> · multiplicador de vida ×{m['hpmul']} · dano ×{m['dmgmul']} · postura máx. {m['postmax'] if m.get('postmax') is not None else '—'} · XP {m['xp']}</p>
 {'<p>Drops:</p><ul>' + drops + '</ul>' if drops else ''}</div>""")
+    boss_cards = []
+    for bid in BOSS_IDS:
+        m = next((mm for mm in boss_mobs if mm["id"] == bid), None)
+        if not m:
+            continue
+        drops = "".join(f"<li><code>{d['item']}</code> ({int(d['chance']*100)}%, {d['min']}–{d['max']})</li>" for d in m["drops"])
+        img = boss_renders.get(bid) or m.get("render")
+        img_html = f'<img src="{img}" alt="{html.escape(m["name"])}" loading="lazy">' if img else ""
+        lore_raw = boss_lore.get(bid, "")
+        lore_html = md_to_html(lore_raw) if lore_raw else ""
+        boss_cards.append(f"""<div class="card boss-card"><div>{img_html}</div><div>
+<h3>{html.escape(m['name'])}</h3>
+<div class="boss-meta">Entidade: <code>{m['type']}</code> · vida ×{m['hpmul']} · dano ×{m['dmgmul']} ·
+postura máx. {m['postmax'] if m.get('postmax') is not None else '—'} · XP {m['xp']}</div>
+{'<p>Drops:</p><ul>' + drops + '</ul>' if drops else ''}
+<div class="boss-lore">{spoiler('Fases, telegrafias e papel no combate (spoiler)', lore_html) if lore_html else ''}</div>
+</div></div>""")
     bestiario_md = read(DOCS / "concept" / "bestiario_arquipelago.md") or ""
     inimigos_md = read(DOCS / "concept" / "inimigos.md") or ""
     concept_imgs = ctx["concept_images"]
@@ -1396,6 +1445,11 @@ além do Guarda. Retratos 3/4 renderizados a partir de <code>addon/RP/models/ent
 <p>Lista gerada a partir de <code>addon/src/realm/mobs.ts</code> (MOBS) — {len(mobs)} tipos — com renders dos modelos
 próprios do Fendas quando disponíveis. Lore e conceito vêm de <code>docs/concept/bestiario_arquipelago.md</code> e
 <code>docs/concept/inimigos.md</code>.</p>
+<h2>Chefes e mini-chefes</h2>
+<p>Os 8 chefes do jogo, modelados à mão no Blockbench (ver <code>art/blockbench/</code>) e renderizados em 3/4 com
+luz de estúdio.</p>
+{''.join(boss_cards)}
+<h2>Inimigos comuns</h2>
 <div class="grid">{''.join(m_cards)}</div>
 <h2>Referências visuais — bestiário do Arquipélago</h2>
 <div class="grid">{bestiario_gallery}</div>
@@ -1409,7 +1463,40 @@ próprios do Fendas quando disponíveis. Lore e conceito vêm de <code>docs/conc
 
     # ---- Estruturas ----
     estruturas_md = read(DOCS / "concept" / "estruturas.md") or ""
-    body = f"<h1>Estruturas</h1>{md_to_html(estruturas_md)}"
+    concept_imgs = ctx["concept_images"]
+    races = ctx["races"]
+    village_caps = {
+        "herdeiro": "Vilarejo raro dos Herdeiros", "feerico": "Clareira fúngica dos Feéricos",
+        "shadar": "Torres de blackstone dos Shadar", "mudapele": "Acampamento selvagem dos Mudapeles",
+        "ventano": "Posto cliffside dos Ventano", "forjado": "Oficina de cobre dos Forjados",
+    }
+    village_items = []
+    for r in races:
+        key = f"{r['id']}_village_1"
+        if key in concept_imgs:
+            cap = village_caps.get(r["id"], r["name"])
+            village_items.append(f'<figure><img src="{concept_imgs[key]}" alt="{html.escape(cap)}" loading="lazy"><figcaption>{html.escape(cap)}</figcaption></figure>')
+    dungeon_keys = {
+        "av_dungeon_templo_flutuante_1": "Templo Flutuante — masmorra do Arquipélago",
+        "arq_mina_lineup_1": "Mina Flutuante — masmorra de túneis e trilhos",
+        "arq_ninho_lineup_1": "Ninho Partido — masmorra de falésias e ninhos",
+        "enemy_sieged_king_1": "Castelo em Ruínas — arena do Rei Sitiado",
+        "enemy_ice_guardian_1": "Cripta de Neve — arena do Guardião de Gelo",
+        "enemy_jungle_devourer_1": "Templo da Selva — arena do Devorador da Selva",
+        "enemy_cult_cleric_1": "Cripta cultista — arena da Clériga Corrompida",
+    }
+    dungeon_items = []
+    for key, cap in dungeon_keys.items():
+        if key in concept_imgs:
+            dungeon_items.append(f'<figure><img src="{concept_imgs[key]}" alt="{html.escape(cap)}" loading="lazy"><figcaption>{html.escape(cap)}</figcaption></figure>')
+    body = f"""<h1>Estruturas</h1>
+<h2>Vilarejos raros por povo</h2>
+<p>Cada povo gera um vilarejo raro próprio (~1 a cada 1500 blocos), com arquitetura e paleta exclusivas.</p>
+<div class="structure-gallery">{''.join(village_items)}</div>
+<h2>Masmorras e castelo</h2>
+<p>Cada tema de masmorra tem um chefe ou mini-chefe próprio no fim (ver <a href="inimigos.html">Inimigos & Criaturas</a>).</p>
+<div class="structure-gallery">{''.join(dungeon_items)}</div>
+{md_to_html(estruturas_md)}"""
     pages["estruturas"] = ("Estruturas", body)
 
     # ---- Missões ----
