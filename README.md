@@ -1,5 +1,16 @@
 # Fendas — RPG cooperativo para Minecraft Bedrock
 
+Add-on de RPG souls-like para **Minecraft Bedrock 1.26.71** (só APIs estáveis, sem "Experimental"), feito para um mundo
+cooperativo de ~5 amigos (BDS agora, Realms depois). Versão atual: **0.10.0 — Polimento do Arquipélago**.
+
+- Combate souls: stamina, mana, combos, esquiva, dash, trava de alvo, rastros de lâmina, luz dinâmica.
+- "Sem Classes" estilo Elden Ring: origens, escolas (técnica/feitiço/milagre/encantamento), escalonamento E–S+, Memória.
+- 6 raças com peças no modelo, ofícios, o Arquipélago Celeste (Reino I) e a boss Zéfira.
+- Roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+**Instalar num mundo:** baixe `addon/dist/Fendas.mcaddon` e abra com o Minecraft.
+**Compilar:** `cd addon && npm install && ./scripts/build.sh` (precisa de Node e Python 3 com Pillow).
+
 Projeto do Luis + amigos. Design completo: [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ```
@@ -25,8 +36,8 @@ fendas/
 
 - O serviço sobe sozinho com o PC (linger ativo). Mundo: `bds/worlds/Fendas`.
 - **Rede (BDS 26.x usa NetherNet):** handshake em **TCP 19132** e jogo em **UDP 19132**.
-  - Na mesma rede: Servidores → Adicionar → `192.168.100.60`, porta `19132`.
-  - Pela internet: redirecionar **TCP e UDP 19132** no roteador para `192.168.100.60` e preencher
+  - Na mesma rede: Servidores → Adicionar → `<IP do PC na LAN>`, porta `19132`.
+  - Pela internet: redirecionar **TCP e UDP 19132** no roteador para `<IP do PC na LAN>` e preencher
     `server-public-ip=<IP público>` no `server.properties`. Se o provedor usa CGNAT, não dá para redirecionar → túnel.
 - **Switch 2:** console não tem "Adicionar servidor" — ver §15 do DESIGN.md (decisão pendente).
 - Sem allowlist por enquanto (`allow-list=false`). Para fechar: `allow-list=true` + `bds-cmd "allowlist add Gamertag"`.
