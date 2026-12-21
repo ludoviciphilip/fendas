@@ -9,6 +9,7 @@ import { getData, markDirty } from "../core/data";
 import { CHAINS, activeChainLines, chainSpawnTag, chainState, startChain } from "../quests/chains";
 import { RACE_CHAIN_ORDER } from "../quests/side_quests";
 import { ensureNearest } from "../world/placement";
+import { allVillages } from "../world/villages";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -27,6 +28,12 @@ export async function runSimCacadas() {
       if (!c) continue;
       p.teleport({ x: c.x + 0.5, y: c.y + 12, z: c.z + 0.5 }, { dimension: ow });
       for (let i = 0; i < 20 && !ow.isChunkLoaded({ x: c.x + 50, y: c.y, z: c.z + 50 }); i++) await wait(20);
+      if (race === "mudapele") {
+        await wait(60);
+        const vil = allVillages().find((q) => q.raceId === race && distXZ(q.center, c) < 5);
+        const presos = (vil?.posts ?? []).filter((q) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => ow.getBlock({ x: q.pos.x + dx, y: q.pos.y, z: q.pos.z + dz })?.typeId === "minecraft:campfire"));
+        check("mudapele: nenhuma fogueira na porta", !!vil && presos.length === 0, `${vil?.posts.length} postos`);
+      }
       for (const id of order) {
         const def = CHAINS.get(id)!;
         const idx = def.steps.findIndex((s) => s.type === "kill");

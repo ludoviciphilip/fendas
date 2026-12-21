@@ -854,8 +854,8 @@ function* mudapeleTenda(dim: Dimension, origin: Vector3, w: number, d: number, f
   const midX = Math.floor(w / 2);
   setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
   setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
-  // luz rasteira — nunca em poste, sempre perto do chão (campfire fora, lantern baixa dentro)
-  trySet(dim, { x: origin.x + rotXZ(midX, -1, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(midX, -1, w, d, facing).z }, "minecraft:campfire");
+  // luz rasteira — nunca em poste, sempre perto do chão (campfire fora e AO LADO da porta, lantern baixa dentro)
+  trySet(dim, { x: origin.x + rotXZ(midX + 2, -2, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(midX + 2, -2, w, d, facing).z }, "minecraft:campfire");
   setLocal(dim, origin, w, d, facing, 1, d - 2, origin.y + 1, "minecraft:lantern");
   yield;
 }
@@ -1409,6 +1409,18 @@ function floorAt(dim: Dimension, x: number, z: number, y0: number): Vector3 | un
   } catch {}
   return undefined;
 }
+/** vilas Mudapele de antes da v0.11.12 têm a fogueira tampando a porta: passa para o lado */
+const doorFixed = new Set<string>();
+function clearDoorFire(dim: Dimension, pos: Vector3) {
+  const x = Math.floor(pos.x), y = Math.floor(pos.y), z = Math.floor(pos.z);
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const b = dim.getBlock({ x: x + dx, y, z: z + dz });
+    if (b?.typeId !== "minecraft:campfire") continue;
+    b.setType("minecraft:air");
+    const to = dim.getBlock({ x: x + dx * 2 - dz * 2, y, z: z + dz * 2 + dx * 2 });
+    if (to?.isAir && to.below(1)?.isSolid) to.setType("minecraft:campfire");
+  }
+}
 const npcErr = new Set<string>(); // loga cada posto com erro uma vez só
 function registerVillageRecord(plan: VillagePlan, center: Vector3, siteId: string) {
   const dim = world.getDimension("overworld");
@@ -1615,6 +1627,10 @@ function ensureNpcs() {
     for (const post of v.posts) {
       try {
         if (!dim.isChunkLoaded(post.pos)) continue;
+        if (v.raceId === "mudapele" && !doorFixed.has(post.tag)) {
+          clearDoorFire(dim, post.pos);
+          doorFixed.add(post.tag);
+        }
         const found = dim.getEntities({ tags: [post.tag] });
         if (found.length > 1) found.slice(1).forEach((e) => e.remove());
         let e = found[0];
