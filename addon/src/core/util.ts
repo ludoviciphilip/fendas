@@ -310,6 +310,10 @@ export const inFendas = (e: Entity) => {
   return d === DIM_ARQ || d === DIM_EXP;
 };
 
+/** v0.11.10: o jogo devolve "minecraft:overworld" em Dimension.id; comparar com "overworld" puro nunca batia
+ *  e nada do Mundo Vivo nascia sozinho. Use sempre este helper. */
+export const isOverworld = (d: { id: string }) => d.id === "minecraft:overworld" || d.id === "overworld";
+
 export function todayKey() {
   const d = new Date();
   return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;

@@ -10,7 +10,7 @@
 // gerador build() que constrói o que quiserem no centro escolhido; placement.ts só
 // cuida de ONDE e QUANDO gerar (grade, distância do spawn, bioma, nivelamento do chão).
 import { BlockVolume, Dimension, Vector3, system, world } from "@minecraft/server";
-import { log, hashStr, rng, distXZ } from "../core/util";
+import { isOverworld, log, hashStr, rng, distXZ } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
 import { withArea, awaitJob } from "../realm/arquipelago";
 
@@ -74,6 +74,12 @@ function loadSites(): Record<string, SiteRecord> {
 }
 function saveSites(sites: Record<string, SiteRecord>) {
   worldSet("struct_sites", sites);
+}
+/** grava UM registro relendo o mapa atual (gerações demoram; salvar o mapa antigo apagava os vizinhos) */
+function putSite(id: string, rec: SiteRecord) {
+  const all = loadSites();
+  all[id] = rec;
+  saveSites(all);
 }
 function key(type: string, rx: number, rz: number) {
   return `${type}:${rx},${rz}`;
@@ -262,28 +268,28 @@ function* flatten(dim: Dimension, base: Vector3, r: number, desert = false): Gen
   }
 }
 
-async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, sites: Record<string, SiteRecord>) {
+async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
   const id = key(def.id, rec.rx, rec.rz);
   rec.status = "generating";
-  sites[id] = rec;
-  saveSites(sites);
+  putSite(id, rec);
   const dim = overworld();
   const footprint = def.footprint ?? 24;
   try {
     const sp = worldSpawnXZ();
     if (Math.hypot(rec.cx - sp.x, rec.cz - sp.z) < (def.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) {
       rec.status = "skipped";
-      sites[id] = rec;
-      saveSites(sites);
+      putSite(id, rec);
       log(`placement: ${id} -> skipped (perto do spawn)`);
       return;
     }
     let placed = false;
-    const tries = 6;
+    // vilas são raras (1 por região): procuram mais longe antes de desistir da região
+    const tries = def.group === "vila" ? 14 : 6;
+    const spread = def.group === "vila" ? 200 : footprint * 2;
     for (let i = 0; i < tries && !placed; i++) {
       const jr = i ? rng(hashStr(id + ":try" + i)) : undefined;
-      const ox = rec.cx + (jr ? jr.int(-footprint * 2, footprint * 2) : 0);
-      const oz = rec.cz + (jr ? jr.int(-footprint * 2, footprint * 2) : 0);
+      const ox = rec.cx + (jr ? jr.int(-spread, spread) : 0);
+      const oz = rec.cz + (jr ? jr.int(-spread, spread) : 0);
       // v0.11.8: o sítio pode estar fora dos chunks carregados pelo jogador (gatilho maior) —
       // carrega uma área temporária só pra sondar o terreno.
       const probe = async (): Promise<Vector3 | undefined> => {
@@ -296,13 +302,13 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, sites: Record
         if (BAD_BIOME.some((b) => biome.includes(b))) return undefined;
         if (def.biomeAvoid?.some((b) => biome.includes(b))) return undefined;
         const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
-        if (!prefers && i < tries - 1) return undefined; // última tentativa aceita qualquer terreno seco
+        if (!prefers && i < Math.ceil(tries / 2)) return undefined; // última tentativa aceita qualquer terreno seco
         // amostra o footprint+anel ANTES de nivelar: rejeita litoral/lago (água demais) e
         // terreno íngreme demais (vira pilar/parede) — pede outra tentativa de posição em
         // vez de nivelar em cima de um sítio ruim (causa raiz do bug "vila-pilar" do QA).
         const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
         if (!terrain || terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) return undefined;
-        if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 1) return undefined; // última tentativa aceita, mas ainda assim nivelado com anel
+        if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 2) return undefined; // última tentativa aceita, mas ainda assim nivelado com anel
         const groundY = terrain.medianY;
         const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
         const R = footprint + 8;
@@ -333,8 +339,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, sites: Record
     log("placement: falha ao gerar", id, String(e));
     rec.status = "skipped";
   }
-  sites[id] = rec;
-  saveSites(sites);
+  putSite(id, rec);
   if (rec.status === "done" && rec.center) {
     try {
       def.onDone?.(rec.center, id);
@@ -346,13 +351,14 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, sites: Record
 }
 
 const generatingNow = new Set<string>();
+let building: string | undefined;
 
 function tick() {
   const sites = loadSites();
   const dim = overworld();
   let dirty = false;
   for (const p of world.getAllPlayers()) {
-    if (p.dimension.id !== "overworld") continue;
+    if (!isOverworld(p.dimension)) continue;
     const loc = p.location;
     for (const def of TYPES.values()) {
       const size = def.regionSize ?? DEFAULT_REGION_SIZE;
@@ -421,9 +427,13 @@ function tick() {
               }
             }
           }
-          if (generatingNow.has(id)) continue;
-          generatingNow.add(id);
-          void tryGenerate(def, rec, sites).finally(() => generatingNow.delete(id));
+          // uma construção por vez: várias juntas estouravam o limite de áreas e podiam se sobrepor
+          if (building) continue;
+          building = id;
+          rec.status = "generating";
+          sites[id] = rec;
+          dirty = true;
+          void tryGenerate(def, rec).finally(() => (building = undefined));
         }
       }
     }
@@ -431,7 +441,65 @@ function tick() {
   if (dirty) saveSites(sites);
 }
 
+/** v0.11.10 (/fendas:irpara): acha o sítio mais próximo do tipo; se nenhum foi construído ainda, constrói o
+ *  candidato NATURAL mais próximo (mesma grade), pra não nascer outra estrutura por cima depois. */
+export async function ensureNearest(typeId: string, loc: { x: number; z: number }): Promise<Vector3 | undefined> {
+  const def = TYPES.get(typeId);
+  if (!def) return undefined;
+  const size = def.regionSize ?? DEFAULT_REGION_SIZE;
+  const sp = worldSpawnXZ();
+  const sibs = def.group ? [...TYPES.values()].filter((d) => d.group === def.group) : [def];
+  const prx = regionOf(loc.x, size);
+  const prz = regionOf(loc.z, size);
+  const list: { rec: SiteRecord; d: number }[] = [];
+  const sites = loadSites();
+  for (let rx = prx - 3; rx <= prx + 3; rx++) {
+    for (let rz = prz - 3; rz <= prz + 3; rz++) {
+      const rec = sites[key(typeId, rx, rz)] ?? candidateFor(typeId, rx, rz, size, def.group);
+      const at = rec.center ?? { x: rec.cx, z: rec.cz };
+      const d = Math.hypot(at.x - loc.x, at.z - loc.z);
+      if (rec.status === "done") list.push({ rec, d });
+      else if (rec.status === "pending") {
+        const owner = def.group ? groupOwner(def.group, rx, rz) : typeId;
+        if (owner && owner !== typeId) continue;
+        if (Math.hypot(rec.cx - sp.x, rec.cz - sp.z) < (def.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) continue;
+        list.push({ rec, d });
+      }
+    }
+  }
+  list.sort((a, b) => a.d - b.d);
+  const done = list.find((l) => l.rec.status === "done" && l.rec.center);
+  if (done) return done.rec.center;
+  for (const { rec } of list.slice(0, 5)) {
+    for (let i = 0; building && i < 60; i++) await wait(20);
+    if (building) return undefined;
+    building = key(typeId, rec.rx, rec.rz);
+    try {
+      if (def.group) {
+        setGroupOwner(def.group, rec.rx, rec.rz, typeId);
+        for (const o of sibs) if (o.id !== typeId) putSite(key(o.id, rec.rx, rec.rz), { ...rec, type: o.id, status: "skipped" });
+      }
+      await tryGenerate(def, rec);
+    } finally {
+      building = undefined;
+    }
+    if (rec.center) return rec.center;
+  }
+  return undefined;
+}
+
+export function structureGroup(typeId: string): string | undefined {
+  return TYPES.get(typeId)?.group;
+}
+
 export function startPlacement() {
+  // servidor desligado no meio de uma construção: volta a ser candidato em vez de travar pra sempre
+  system.run(() => {
+    const all = loadSites();
+    let n = 0;
+    for (const r of Object.values(all)) if (r.status === "generating") (r.status = "pending"), n++;
+    if (n) saveSites(all);
+  });
   system.runInterval(() => {
     try {
       tick();

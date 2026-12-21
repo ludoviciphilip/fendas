@@ -9,7 +9,7 @@
 // Infra compartilhada com world/castles.ts: registerBossSite()/registerDiscoverySite() ficam
 // aqui porque dungeons.ts carrega antes (ver main.ts) e castles.ts importa deste módulo.
 import { BlockVolume, Dimension, Entity, ItemStack, Vector3, system, world } from "@minecraft/server";
-import { COL, broadcast, distXZ, fx, hashStr, living, log, msg, now, playersNear, rng, showTitle, sound } from "../core/util";
+import { isOverworld, COL, broadcast, distXZ, fx, hashStr, living, log, msg, now, playersNear, rng, showTitle, sound } from "../core/util";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { registerStructureType, structureSites, forceGenerateStructure } from "./placement";
 import { spawnMob, rewardItems } from "../realm/mobs";
@@ -216,7 +216,7 @@ function startBossDeathHook() {
 
 function discoveryTick() {
   for (const p of world.getAllPlayers()) {
-    if (p.dimension.id !== "overworld") continue;
+    if (!isOverworld(p.dimension)) continue;
     const d = getData(p);
     if (!d.discoveries) d.discoveries = [];
     for (const [id, site] of discoverySites) {

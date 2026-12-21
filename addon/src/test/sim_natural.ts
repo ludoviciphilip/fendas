@@ -1,0 +1,65 @@
+/**
+ * v0.11.10: geração NATURAL do Mundo Vivo, pelo mesmo caminho de um jogador de verdade (sem forceGenerate).
+ * Existe porque os outros testes forçavam a construção e não viram que nada nascia sozinho.
+ * Disparo: scriptevent fendas:simnatural
+ */
+import { GameMode, Player, system, world } from "@minecraft/server";
+import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
+import { isOverworld, log } from "../core/util";
+import { nearbySites, structureSites } from "../world/placement";
+import { allVillages } from "../world/villages";
+import { irParaLocal } from "../main";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
+
+const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
+
+export async function runSimNatural() {
+  let fails = 0;
+  const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simnatural]", n, x ? "— " + x : ""));
+  log("===== SIM (natural) =====");
+  const ow = world.getDimension("overworld");
+  const bx = TEST_ZONE_X + 20000 + Math.floor(Math.random() * 20000);
+  const bz = TEST_ZONE_Z;
+  const p = spawnSimulatedPlayer({ dimension: ow, x: bx, y: 200, z: bz }, "Andarilho" + (system.currentTick % 1000), GameMode.Creative) as unknown as Player;
+  try {
+    await wait(40);
+    check("dimensão reconhecida como Overworld", isOverworld(p.dimension), p.dimension.id);
+    await wait(80);
+    check("candidatos registrados só de estar no mundo", structureSites().some((s) => Math.abs(s.cx - bx) < 4000), `${structureSites().length} registros`);
+    const targets = nearbySites({ x: bx, y: 0, z: bz }, { group: "vila", regions: 1 }).filter((t) => t.status === "pending").slice(0, 3);
+    let ok = 0;
+    for (const t of targets) {
+      const n0 = allVillages().length;
+      const t0 = system.currentTick;
+      p.teleport({ x: t.cx - 240, y: 180, z: t.cz }, { dimension: ow }); // chega perto, sem passar por cima
+      while (system.currentTick - t0 < 2400 && allVillages().length === n0) await wait(20);
+      const v = allVillages()[n0];
+      if (v) {
+        ok++;
+        p.teleport({ x: v.center.x, y: v.center.y + 25, z: v.center.z }, { dimension: ow });
+        await wait(100);
+        const npcs = ow.getEntities({ type: "fendas:npc", tags: ["vila:" + v.id] });
+        check(`vila ${v.raceId} nasceu ao chegar a 240 blocos`, npcs.length > 0, `${Math.round((system.currentTick - t0) / 20)} s, ${npcs.length} NPCs, dist. do ponto ${Math.round(Math.hypot(v.center.x - t.cx, v.center.z - t.cz))}`);
+      } else log("[simnatural] sem vila em", t.cx, t.cz, "bioma", (() => { try { return ow.getBiome({ x: t.cx - 240, y: 64, z: t.cz }).id; } catch { return "?"; } })());
+    }
+    check("ao menos 2 de 3 regiões geram vila", ok >= Math.min(2, targets.length), `${ok}/${targets.length}`);
+    const c0 = { ...p.location };
+    await irParaLocal(p, "vila_shadar");
+    await wait(20);
+    check("irpara vila_shadar leva até uma vila Shadar", allVillages().some((v) => v.raceId === "shadar" && Math.hypot(v.center.x - p.location.x, v.center.z - p.location.z) < 10), `andou ${Math.round(Math.hypot(p.location.x - c0.x, p.location.z - c0.z))}`);
+    const by: Record<string, number> = {};
+    for (const s of structureSites()) by[`${s.type.split("_")[0]}:${s.status}`] = (by[`${s.type.split("_")[0]}:${s.status}`] ?? 0) + 1;
+    log("[simnatural] registros", by);
+  } catch (e) {
+    fails++;
+    log("ERRO NA SIM (natural):", String(e), (e as Error)?.stack ?? "");
+  }
+  try {
+    (p as unknown as { disconnect(): void }).disconnect();
+  } catch {}
+  log(`===== SIM (natural) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+}
+
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simnatural") void runSimNatural();
+});

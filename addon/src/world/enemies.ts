@@ -21,7 +21,7 @@
 // mudar os tempos de uma clip, ATUALIZAR AQUI TAMBÉM (comentado o par rise/hold/fall de
 // origem em cada entrada para facilitar).
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
-import { COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
+import { isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
 import { launch } from "../combat/projectiles";
 import { spawnMob } from "../realm/mobs";
 import { registerStructureType, forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
@@ -805,7 +805,7 @@ function isNight(_dim: Dimension): boolean {
 function spawnTick() {
   const dim = world.getDimension("overworld");
   for (const p of world.getAllPlayers()) {
-    if (p.dimension.id !== "overworld") continue;
+    if (!isOverworld(p.dimension)) continue;
     const loc = p.location;
     if (nearWorldSpawn(loc) || nearAnyVillage(loc)) continue;
     let biome = "";
@@ -870,7 +870,7 @@ function despawnSweep() {
   } catch {
     return;
   }
-  const players = world.getAllPlayers().filter((p) => p.dimension.id === "overworld");
+  const players = world.getAllPlayers().filter((p) => isOverworld(p.dimension));
   for (const e of ents) {
     if (!DESPAWN_TAGS.some((t) => e.hasTag(t))) continue;
     let minD = Infinity;

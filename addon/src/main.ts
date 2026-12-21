@@ -7,7 +7,7 @@ import {
   system,
   world,
 } from "@minecraft/server";
-import { DIM_ARQ, DIM_EXP, alive, log, msg, norm, sub, showTitle, sound } from "./core/util";
+import { DIM_ARQ, DIM_EXP, isOverworld, alive, log, msg, norm, sub, showTitle, sound } from "./core/util";
 import { flushDirty, forget, getData, markDirty, saveData } from "./core/data";
 import { startCombat } from "./combat/combat";
 import { startProjectiles } from "./combat/projectiles";
@@ -40,7 +40,7 @@ import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from ".
 import { startAmbient } from "./world/ambient";
 import { startStructureSystems } from "./world/dungeons";
 import "./world/castles";
-import { structureSites, forceGenerateStructure, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
+import { structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 
@@ -382,13 +382,15 @@ async function listarLocais(p: Player, filtroTipo: string): Promise<void> {
   // ficam escondidos — são a causa do /fendas:locais repetindo o mesmo lugar várias vezes.
   const incluirForce = filtroTipo === "forcados" || filtroTipo === "todos";
   const tipoReal = incluirForce ? "" : filtroTipo;
-  let sites = structureSites({ includeForce: incluirForce }).filter((s) => !tipoReal || s.type === tipoReal);
+  let sites = structureSites({ includeForce: incluirForce }).filter((s) => s.status !== "skipped" && (!tipoReal || s.type === tipoReal));
   // dedupe por tipo + posição arredondada (vários "force" no mesmo lugar viravam várias linhas)
   const dedup = new Map<string, SiteRecord>();
   for (const s of sites) {
     const x = s.center?.x ?? s.cx;
     const z = s.center?.z ?? s.cz;
-    const k = `${s.type}:${Math.round(x / 40)}:${Math.round(z / 40)}`;
+    // vilas/dungeons ainda não construídas: um só ponto por região (o povo/tema é decidido na chegada)
+    const g = s.status === "done" || tipoReal ? undefined : structureGroup(s.type);
+    const k = `${g ?? s.type}:${Math.round(x / 40)}:${Math.round(z / 40)}`;
     const prev = dedup.get(k);
     if (!prev || (s.status === "done" && prev.status !== "done")) dedup.set(k, s);
   }
@@ -403,12 +405,13 @@ async function listarLocais(p: Player, filtroTipo: string): Promise<void> {
       const z = s.center?.z ?? s.cz;
       const dist = Math.round(distXZflat(p.location.x, p.location.z, x, z));
       const coords = s.center ? `${Math.round(s.center.x)},${Math.round(s.center.y)},${Math.round(s.center.z)}` : `~${Math.round(x)},?,${Math.round(z)} (candidato)`;
-      return { line: `§e${s.type}§f [${s.status}] @ ${coords} §7(${dist}m)`, dist };
+      const nome = s.status === "done" || tipoReal ? s.type : (structureGroup(s.type) ?? s.type);
+      return { line: `§e${nome}§f [${s.status}] @ ${coords} §7(${dist}m)`, dist };
     })
     .sort((a, b) => a.dist - b.dist);
   msg(p, `§6-- ${rows.length} sítio(s)${filtroTipo ? ` de "${filtroTipo}"` : ""} --`);
-  for (const r of rows.slice(0, 40)) msg(p, r.line);
-  if (rows.length > 40) msg(p, `§7(+${rows.length - 40} não exibidos — filtre por tipo)`);
+  for (const r of rows.slice(0, 15)) msg(p, r.line);
+  if (rows.length > 15) msg(p, `§7(+${rows.length - 15} não exibidos — filtre por tipo)`);
 }
 
 async function irParaLocal(p: Player, tipo: string): Promise<void> {
@@ -417,38 +420,22 @@ async function irParaLocal(p: Player, tipo: string): Promise<void> {
     msg(p, `§ctipo desconhecido "${tipo}". Válidos: §7${known.join(", ")}`);
     return;
   }
-  const sites = structureSites().filter((s) => s.type === tipo);
-  if (!sites.length) {
-    msg(p, `§cnenhum sítio de "${tipo}" conhecido ainda (ninguém chegou perto o bastante pra gerar um candidato nessa região).`);
-    return;
-  }
-  let best = sites[0];
-  let bd = Infinity;
-  for (const s of sites) {
-    const x = s.center?.x ?? s.cx;
-    const z = s.center?.z ?? s.cz;
-    const d = distXZflat(p.location.x, p.location.z, x, z);
-    if (d < bd) {
-      bd = d;
-      best = s;
-    }
-  }
-  let center = best.center;
+  const ow = world.getDimension("overworld");
+  const from = isOverworld(p.dimension) ? p.location : world.getDefaultSpawnLocation();
+  msg(p, `§7Procurando "${tipo}"... §8(se ainda não existir, construo agora: até 1 min)`);
+  const center = await ensureNearest(tipo, from);
+  if (!p.isValid) return;
   if (!center) {
-    msg(p, `§7Gerando "${tipo}" (era só candidato)...`);
-    center = await forceGenerateStructure(tipo, { x: best.cx, y: p.location.y, z: best.cz });
-    if (!center) {
-      msg(p, `§cfalha ao gerar "${tipo}" (área não carregou a tempo — tente de novo perto do local).`);
-      return;
-    }
+    msg(p, `§cnão achei terreno bom para "${tipo}" aqui perto. Tente de novo mais longe.`);
+    return;
   }
   // nunca teleporta pro MEIO da estrutura: acha o topo sólido de verdade (ignora água/
   // árvore) com 2 blocos de ar acima, perto do y registrado — bug do QA (nivelamento
   // antigo virava pilar e o centro salvo ficava enterrado dentro dele).
-  const safeY = findSafeStandY(p.dimension, Math.round(center.x), Math.round(center.z), Math.round(center.y));
+  const safeY = findSafeStandY(ow, Math.round(center.x), Math.round(center.z), Math.round(center.y));
   const dest = { x: center.x, y: (safeY ?? Math.round(center.y)) + 0.1, z: center.z };
   try {
-    p.teleport(dest, { dimension: p.dimension });
+    p.teleport(dest, { dimension: ow });
     msg(p, `§aTeleportado para ${tipo} @ ${Math.round(dest.x)},${Math.round(dest.y)},${Math.round(dest.z)}`);
   } catch (e) {
     msg(p, `§cfalha ao teleportar: ${String(e)}`);

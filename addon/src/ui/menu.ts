@@ -271,7 +271,7 @@ function rumores(p: Player): string {
     const race = s.type ? RACES.find((r) => s.type === "vila_" + r.id) : undefined;
     const who = race ? `${race.color}vilarejo ${race.name}§7` : "§7um vilarejo";
     const dist = s.dist < 200 ? "aqui perto" : `~${Math.round(s.dist / 100) * 100} blocos`;
-    return `§7• ${who} — ${dist} ao §f${rumo(s.cx - p.location.x, s.cz - p.location.z)}§7${s.status === "done" ? " §8(visitado)" : ""}`;
+    return `§7• ${who} — ${dist} ao §f${rumo(s.cx - p.location.x, s.cz - p.location.z)}§7, perto de §fX ${Math.round(s.cx / 10) * 10} Z ${Math.round(s.cz / 10) * 10}§7${s.status === "done" ? " §8(visitado)" : ""}`;
   });
   return "§6Rumores de viajantes§r\n" + out.join("\n") + "\n\n";
 }
