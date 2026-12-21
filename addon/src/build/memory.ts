@@ -40,13 +40,13 @@ export const ORIGIN_SKILL: Record<string, string> = {
 };
 /** kit da origem: arma/catalisador */
 export const ORIGIN_KIT: Record<string, string[]> = {
-  guerreiro: ["minecraft:iron_axe"],
+  guerreiro: ["minecraft:iron_sword", "minecraft:shield"],
   mago: ["fendas:cajado_aprendiz"],
   paladino: ["minecraft:iron_sword", "fendas:selo_sagrado"],
   arqueiro: ["minecraft:bow", "minecraft:arrow"],
   assassino: ["minecraft:iron_sword"],
   druida: ["fendas:selo_sagrado"],
-  monge: [],
+  monge: ["minecraft:leather_chestplate"],
   bruxo: ["fendas:selo_sagrado"],
   feiticeiro: ["fendas:cajado_aprendiz"],
 };
