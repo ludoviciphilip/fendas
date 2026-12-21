@@ -39,7 +39,7 @@ async function testGen() {
   check("Arquipélago gerado", worldGet<number>("arq_gen", 0) >= 1, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const dim = arqDim();
   await withArea(dim, "teste_sant", { x: -12, y: 95, z: -12 }, { x: 12, y: 106, z: 12 }, async () => {
-    check("piso do Santuário", dim.getBlock({ x: SANT.c.x, y: SANT.c.y, z: SANT.c.z })?.typeId.includes("stone_brick") ?? false, dim.getBlock(SANT.c)?.typeId);
+    check("piso do Santuário", dim.getBlock({ x: SANT.c.x, y: SANT.c.y, z: SANT.c.z })?.typeId.startsWith("fendas:") ?? false, dim.getBlock(SANT.c)?.typeId);
     check("Quadro (púlpito)", dim.getBlock(BOARD_POS)?.typeId === "minecraft:lectern");
     check("Altar (magnetita)", dim.getBlock(ALTAR_POS)?.typeId === "minecraft:lodestone");
     check("Mercador (barril)", dim.getBlock(SHOP_POS)?.typeId === "minecraft:barrel");

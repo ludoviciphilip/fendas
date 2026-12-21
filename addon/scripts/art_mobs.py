@@ -304,6 +304,20 @@ def write_rp(name, geo: Geo, atlas: Atlas, animations: dict, extra_anim_names: l
     if glow_img is not None:
         wpng(RP / "textures" / "entity" / f"{name}_glow.png", glow_img)
         textures["glow"] = f"textures/entity/{name}_glow"
+        # Vibrant Visuals/RTX: texture_set com MER derivado do canal alpha do glow
+        # (onde o glow acende => emissive alto; sem metal; rugosidade media).
+        mer_img = Image.new("RGB", (tw, th), (0, 0, 170))
+        glow_px = glow_img.load()
+        mer_px = mer_img.load()
+        for yy in range(th):
+            for xx in range(tw):
+                _, _, _, a = glow_px[xx, yy]
+                mer_px[xx, yy] = (0, a, 170)
+        wpng(RP / "textures" / "entity" / f"{name}_mer.png", mer_img)
+        w(RP / "textures" / "entity" / f"{name}.texture_set.json", {
+            "format_version": "1.16.100",
+            "minecraft:texture_set": {"color": name, "metalness_emissive_roughness": f"{name}_mer"},
+        })
         w(RP / "render_controllers" / f"{name}.rc.json", {
             "format_version": "1.10.0",
             "render_controllers": {
@@ -1020,13 +1034,27 @@ def build_zefira():
     geo.cube(hair3, atlas, (-1.8, 8, 4.6), (3.6, 8, 1.2), {"all": ragged_bottom(speckle(rng, HAIR_D, shade(HAIR_D, 0.75), 0.14, 0.06), 3.6, 8, 3)})
 
     def wing(side):
+        """asa ampla e em camadas (coberteiras + secundarias + primarias em leque),
+        legivel de frente e de lado -- nada de placa de 1px."""
         sx = -1 if side == "right" else 1
-        wing_b = geo.bone(f"{side}Wing", "body", pivot=(sx * 2.5, 24, 2), rotation=(0, -25 * sx * -1, 0))
-        geo.cube(wing_b, atlas, (sx * 3 - (0 if sx > 0 else 1), 10, 2), (1, 16, 10), {"all": feather_rows(rng, SKY_WHITE, STORM_BLUE, 5)})
-        tip = geo.bone(f"{side}WingTip", f"{side}Wing", pivot=(sx * 4, 10, 2))
-        geo.cube(tip, atlas, (sx * 4 - (0 if sx > 0 else 1), 2, 2), (1, 10, 9), {"all": feather_rows(rng, SKY_WHITE, STORM_BLUE_D, 6)})
-        cov = geo.bone(f"{side}WingCov", f"{side}Wing", pivot=(sx * 2, 22, 2))
-        geo.cube(cov, atlas, (sx * 2 - (0 if sx > 0 else 1), 18, 1), (1, 7, 6), {"all": feather_rows(rng, SKY_WHITE, (170, 200, 235, 255), 3)})
+        wing_b = geo.bone(f"{side}Wing", "body", pivot=(sx * 2.5, 24, 2), rotation=(0, 25 * sx, 6 * -sx))
+        # coberteiras: placa curta e larga junto ao corpo (plano XY, fina em Z -> legivel de frente)
+        cx0 = sx * 2.5 - (0 if sx > 0 else 6)
+        geo.cube(wing_b, atlas, (cx0, 17, 1.5), (6, 9, 1.4), {"all": feather_rows(rng, SKY_WHITE, (176, 206, 236, 255), 3)})
+        # secundarias: placa media, um pouco mais baixa e para fora
+        sec = geo.bone(f"{side}WingSec", f"{side}Wing", pivot=(sx * 7.5, 18, 2.2), rotation=(0, 0, 8 * -sx))
+        sx0 = sx * 7.5 - (0 if sx > 0 else 8)
+        geo.cube(sec, atlas, (sx0, 9, 1.8), (8, 10, 1.3), {"all": feather_rows(rng, SKY_WHITE, STORM_BLUE, 5)})
+        # primarias: leque de 4 penas compridas tipo "dedos", cada uma com angulo proprio
+        tip = geo.bone(f"{side}WingTip", f"{side}WingSec", pivot=(sx * 15, 9, 2.4))
+        for i in range(4):
+            fx = sx * (15 + i * 0.2)
+            fy = 10 - i * 1.4
+            fw, fh = 3.6, 11 - i * 0.6
+            ang = -14 + i * 9  # leque abrindo
+            geo.cube(tip, atlas, (fx - (0 if sx > 0 else fw), fy - fh, 2 - 0.6), (fw, fh, 1.1),
+                     {"all": feather_rows(rng, SKY_WHITE, STORM_BLUE_D, 4)}, rotation=(ang * 0.4, 0, ang * -sx),
+                     pivot=(fx - (0 if sx > 0 else fw) + fw / 2, fy, 2))
         return wing_b
     wing("right")
     wing("left")
@@ -1055,13 +1083,13 @@ def build_zefira():
                  {"all": vgrad(rng, with_alpha(SKY_WHITE, 220), with_alpha(STORM_BLUE, 120), 0.08)}, rotation=(0, -ang, 0))
 
     halo = geo.bone("halo", "root", pivot=(0, 38, 0))
-    for i in range(8):
-        ang = 45 * i
+    for i in range(10):
+        ang = 36 * i
         rad = math.radians(ang)
-        px, pz = 4.6 * math.cos(rad), 4.6 * math.sin(rad)
+        px, pz = 5.2 * math.cos(rad), 5.2 * math.sin(rad)
         shard = geo.bone(f"halo_s{i}", "halo", pivot=(px, 38, pz), rotation=(0, -ang, 0))
-        geo.cube(shard, atlas, (px - 0.5, 37.6, pz - 0.2), (1, 0.8, 0.4), {"all": transparent},
-                 glow_faces={"all": lambda x, y, w_, h_: with_alpha(CYAN_GLOW, 170)})
+        geo.cube(shard, atlas, (px - 1.1, 37.5, pz - 0.5), (2.2, 1.2, 1), {"all": transparent},
+                 glow_faces={"all": lambda x, y, w_, h_: with_alpha(CYAN_GLOW, 220)})
 
     anims = {
         "idle": {"loop": True, "bones": {

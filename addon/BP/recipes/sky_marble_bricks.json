@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:sky_marble_bricks"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MM",
+      "MM"
+    ],
+    "key": {
+      "M": {
+        "item": "fendas:sky_marble"
+      }
+    },
+    "unlock": [
+      {
+        "item": "fendas:sky_marble"
+      }
+    ],
+    "result": {
+      "item": "fendas:sky_marble_bricks",
+      "count": 4
+    }
+  }
+}

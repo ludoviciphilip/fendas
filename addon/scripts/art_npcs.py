@@ -649,9 +649,14 @@ def build_mudapele():
     antler_tip_l = cube(tex, (2.7, info["head_y1"] + 2, -0.5), (0.7, 1.6, 0.7), {"*": noisy(bone_c, var=8)}, rotation=(0, 0, 34))
     bones.append(bone("antlers", "head", (0, 0, 0), cubes=[antler_r, antler_l, antler_tip_r, antler_tip_l]))
 
-    # orelhas de animal
-    ear_r = cube(tex, (-3.6, info["head_y1"] - 1.5, 1), (1.4, 1.8, 0.4), {"*": noisy(fur, var=10)}, rotation=(0, 0, -20))
-    ear_l = cube(tex, (2.2, info["head_y1"] - 1.5, 1), (1.4, 1.8, 0.4), {"*": noisy(fur, var=10)}, rotation=(0, 0, 20))
+    # orelhas de animal: encostadas na lateral da cabeca (pivot na borda => nao flutuam)
+    hw_, hh_ = info["hw"], info["hh"]
+    ear_d, ear_h, ear_w = 1.3, 2.4, 1.8
+    ear_y = info["head_y0"] + hh_ * 0.42
+    ear_r = cube(tex, (-hw_ / 2 - ear_d, ear_y, -ear_w / 2), (ear_d, ear_h, ear_w), {"*": noisy(fur, var=10)},
+                 pivot=(-hw_ / 2, ear_y + ear_h * 0.3, 0), rotation=(0, 0, -32))
+    ear_l = cube(tex, (hw_ / 2, ear_y, -ear_w / 2), (ear_d, ear_h, ear_w), {"*": noisy(fur, var=10)},
+                 pivot=(hw_ / 2, ear_y + ear_h * 0.3, 0), rotation=(0, 0, 32))
     bones.append(bone("earsAnim", "head", (0, 0, 0), cubes=[ear_r, ear_l]))
 
     # cauda

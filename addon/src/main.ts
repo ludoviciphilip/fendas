@@ -17,11 +17,11 @@ import { startSoulbound } from "./core/soulbound";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp } from "./combat/state";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
-import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, startRealm } from "./realm/arquipelago";
+import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startRealm } from "./realm/arquipelago";
 import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
 import { startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
-import { altarMenu, classMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
+import { altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 
 // ---------------- registro (startup) ----------------
@@ -70,6 +70,23 @@ system.beforeEvents.startup.subscribe((ev) => {
       return { status: CustomCommandStatus.Success };
     }
   );
+  cr.registerCommand(
+    {
+      name: "fendas:reskin",
+      description: "Reconverte os blocos antigos do Arquipélago para o palete celeste (admin)",
+      permissionLevel: CommandPermissionLevel.Admin,
+      cheatsRequired: false,
+    },
+    (origin) => {
+      const p = origin.sourceEntity;
+      const say = (s: string) => {
+        log(s);
+        if (p?.typeId === "minecraft:player") msg(p as Player, s);
+      };
+      system.run(() => void reskinArchipelago(say));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
 });
 
 // ---------------- jogadores ----------------
@@ -94,7 +111,8 @@ function onItemUse(p: Player, typeId: string) {
   const d = getData(p);
   switch (typeId) {
     case "fendas:emblema":
-      if (!d.cls) void classMenu(p);
+      if (!d.race) void firstRaceMenu(p);
+      else if (!d.cls) void classMenu(p);
       else if (p.isSneaking) cycleAbility(p);
       else castSelected(p);
       break;

@@ -144,9 +144,9 @@ function column(is: Island, dx: number, dz: number) {
 
 function* buildIsland(dim: Dimension, is: Island): Generator<void, void, void> {
   const R = Math.ceil(is.r * 1.25);
-  const top = is.kind === "trono" ? "minecraft:polished_deepslate" : "minecraft:grass_block";
-  const under = is.kind === "trono" ? "minecraft:deepslate" : "minecraft:dirt";
-  const body = is.id === "mina" ? "minecraft:tuff" : "minecraft:stone";
+  const top = is.kind === "trono" ? "fendas:sky_marble_bricks" : "fendas:celestial_turf";
+  const under = is.kind === "trono" ? "fendas:cloudstone_bricks" : "fendas:cloudstone";
+  const body = is.id === "mina" ? "minecraft:tuff" : "fendas:cloudstone";
   let n = 0;
   for (let dx = -R; dx <= R; dx++) {
     for (let dz = -R; dz <= R; dz++) {
@@ -177,7 +177,7 @@ function* buildIsland(dim: Dimension, is: Island): Generator<void, void, void> {
     for (let j = 0; j < r.int(2, 5); j++) {
       const p = { x: is.c.x + dx + r.int(-1, 1), y: y + r.int(-1, 1), z: is.c.z + dz + r.int(-1, 1) };
       const b = dim.getBlock(p);
-      if (b && (b.typeId === body || b.typeId === "minecraft:stone")) b.setType(ore);
+      if (b && (b.typeId === body || b.typeId === "fendas:cloudstone")) b.setType(ore);
     }
     yield;
   }
@@ -189,7 +189,7 @@ function* decorateSantuario(dim: Dimension): Generator<void, void, void> {
     for (let dz = -10; dz <= 10; dz++) {
       const d = Math.hypot(dx, dz);
       if (d > 10.4) continue;
-      const id = d > 9.2 ? "minecraft:chiseled_stone_bricks" : (dx + dz) % 5 === 0 ? "minecraft:mossy_stone_bricks" : "minecraft:stone_bricks";
+      const id = d > 9.2 ? "fendas:gold_trim" : (dx + dz) % 5 === 0 ? "fendas:rune_copper_bricks" : "fendas:sky_marble_bricks";
       dim.setBlockType({ x: c.x + dx, y: c.y, z: c.z + dz }, id);
     }
   yield;
@@ -221,14 +221,14 @@ function* decorateTrono(dim: Dimension): Generator<void, void, void> {
     for (let dz = -TRONO.r - 6; dz <= TRONO.r + 6; dz++) {
       const d = Math.hypot(dx, dz);
       if (d <= 22.5) {
-        const id = d > 21 ? "minecraft:chiseled_quartz_block" : Math.floor(d) % 6 === 0 ? "minecraft:quartz_bricks" : "minecraft:polished_deepslate";
+        const id = d > 21 ? "fendas:gold_trim" : Math.floor(d) % 6 === 0 ? "fendas:storm_crystal" : "fendas:sky_marble_bricks";
         dim.setBlockType({ x: c.x + dx, y: c.y, z: c.z + dz }, id);
       }
     }
     yield;
   }
   for (const p of PILLARS) {
-    dim.fillBlocks(new BlockVolume({ x: p.x - 1, y: c.y, z: p.z - 1 }, { x: p.x + 1, y: c.y, z: p.z + 1 }), "minecraft:waxed_copper");
+    dim.fillBlocks(new BlockVolume({ x: p.x - 1, y: c.y, z: p.z - 1 }, { x: p.x + 1, y: c.y, z: p.z + 1 }), "fendas:rune_copper_bricks");
     try {
       dim.setBlockType({ x: p.x, y: c.y + 1, z: p.z }, "minecraft:waxed_lightning_rod"); // não oxida
     } catch {
@@ -237,6 +237,53 @@ function* decorateTrono(dim: Dimension): Generator<void, void, void> {
     yield;
   }
   dim.setBlockType(BELL_POS, "minecraft:bell");
+}
+
+function* decorateFlourish(dim: Dimension, is: Island): Generator<void, void, void> {
+  if (is.kind === "trono") return; // o Trono já tem mármore, ouro e cristal no piso
+  const r = rng(hashStr(is.id + ":flourish"));
+  let n = 0;
+  // grama-de-pena e flor-estelar nas bordas, sobre o topo da ilha
+  for (let i = 0; i < Math.round(is.r * 0.8); i++) {
+    const a = r.next() * Math.PI * 2;
+    const rr = r.next() * is.r * 0.85;
+    const dx = Math.round(Math.cos(a) * rr);
+    const dz = Math.round(Math.sin(a) * rr);
+    const col = column(is, dx, dz);
+    if (!col) continue;
+    const p = { x: is.c.x + dx, y: col.top + 1, z: is.c.z + dz };
+    const b = dim.getBlock(p);
+    if (b && b.typeId === "minecraft:air") b.setType(r.chance(0.3) ? "fendas:starflower" : "fendas:feather_grass");
+    if (++n % 20 === 0) yield;
+  }
+  // cravos de cristal da tempestade, cravados perto da borda do corpo da ilha
+  for (let i = 0; i < Math.max(1, Math.round(is.r / 8)); i++) {
+    const a = r.next() * Math.PI * 2;
+    const rr = is.r * (0.5 + r.next() * 0.4);
+    const dx = Math.round(Math.cos(a) * rr);
+    const dz = Math.round(Math.sin(a) * rr);
+    const col = column(is, dx, dz);
+    if (!col) continue;
+    const y = col.top - 1 - Math.floor(r.next() * 2);
+    try {
+      dim.setBlockType({ x: is.c.x + dx, y, z: is.c.z + dz }, "fendas:storm_crystal");
+    } catch {}
+    yield;
+  }
+  // nuvens soltas pendendo sob a ilha, flutuando no vazio
+  for (let i = 0; i < Math.max(2, Math.round(is.r / 4)); i++) {
+    const a = r.next() * Math.PI * 2;
+    const rr = r.next() * is.r * 0.9;
+    const dx = Math.round(Math.cos(a) * rr);
+    const dz = Math.round(Math.sin(a) * rr);
+    const col = column(is, dx, dz);
+    if (!col) continue;
+    const y = col.bottom - 2 - Math.floor(r.next() * 4);
+    try {
+      dim.setBlockType({ x: is.c.x + dx, y, z: is.c.z + dz }, "fendas:cloud_block");
+    } catch {}
+    if (++n % 10 === 0) yield;
+  }
 }
 
 function padSurface(dim: Dimension, x: number, z: number, fallbackY: number) {
@@ -269,6 +316,7 @@ async function generateAll() {
       await awaitJob(buildIsland(dim, is));
       if (is.kind === "santuario") await awaitJob(decorateSantuario(dim));
       if (is.kind === "trono") await awaitJob(decorateTrono(dim));
+      await awaitJob(decorateFlourish(dim, is));
       // árvores
       if (is.trees) {
         const r = rng(hashStr(is.id + ":trees"));
@@ -556,4 +604,72 @@ export function startRealm() {
 let expFallHandler: (p: Player) => boolean = () => false;
 export function setExpFallHandler(f: (p: Player) => boolean) {
   expFallHandler = f;
+}
+
+// ---------------- /fendas:reskin — converte o palete antigo p/ o celeste ----------------
+/** ids vanilla usados pelo gerador ANTES do v0.3 -> blocos celestes equivalentes.
+ * Qualquer bloco destes dentro do volume das ilhas (inclusive construções de jogador
+ * feitas com os mesmos ids) é convertido — ver riscos no relatório. */
+const RESKIN_MAP: Record<string, string> = {
+  "minecraft:grass_block": "fendas:celestial_turf",
+  "minecraft:dirt": "fendas:cloudstone",
+  "minecraft:stone": "fendas:cloudstone",
+  "minecraft:polished_deepslate": "fendas:sky_marble_bricks",
+  "minecraft:deepslate": "fendas:cloudstone_bricks",
+  "minecraft:stone_bricks": "fendas:sky_marble_bricks",
+  "minecraft:mossy_stone_bricks": "fendas:rune_copper_bricks",
+  "minecraft:chiseled_stone_bricks": "fendas:gold_trim",
+  "minecraft:chiseled_quartz_block": "fendas:gold_trim",
+  "minecraft:quartz_bricks": "fendas:storm_crystal",
+  "minecraft:waxed_copper": "fendas:rune_copper_bricks",
+};
+
+function* reskinIsland(dim: Dimension, is: Island, report: (s: string) => void): Generator<void, void, void> {
+  const R = Math.ceil(is.r * 1.25);
+  let n = 0;
+  let changed = 0;
+  for (let dx = -R; dx <= R; dx++) {
+    for (let dz = -R; dz <= R; dz++) {
+      const col = column(is, dx, dz);
+      if (!col) continue;
+      const x = is.c.x + dx;
+      const z = is.c.z + dz;
+      for (let y = col.bottom; y <= col.top; y++) {
+        const b = dim.getBlock({ x, y, z });
+        if (!b) continue;
+        const to = RESKIN_MAP[b.typeId];
+        if (to) {
+          b.setType(to);
+          changed++;
+        }
+      }
+      if (++n % 25 === 0) yield;
+    }
+  }
+  report(`  ${is.name}: ${changed} blocos reconvertidos`);
+}
+
+/** Admin: reconverte os blocos vanilla usados pelas versões antigas do gerador
+ * (dentro do volume de cada ilha) para os novos blocos celestes. Idempotente —
+ * rodar de novo não faz nada se já estiver tudo convertido. */
+export async function reskinArchipelago(report: (s: string) => void = log): Promise<void> {
+  const dim = arqDim();
+  report("reskin: iniciando conversão do Arquipélago para o palete celeste…");
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const is of ISLANDS) {
+    const R = Math.ceil(is.r * 1.3) + 2;
+    x0 = Math.min(x0, is.c.x - R);
+    x1 = Math.max(x1, is.c.x + R);
+    z0 = Math.min(z0, is.c.z - R);
+    z1 = Math.max(z1, is.c.z + R);
+    y0 = Math.min(y0, is.c.y - is.depth - 4);
+    y1 = Math.max(y1, is.c.y + 20);
+  }
+  const t0 = Date.now();
+  await withArea(dim, "fendas_reskin", { x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }, async () => {
+    for (const is of ISLANDS) {
+      await awaitJob(reskinIsland(dim, is, report));
+    }
+  });
+  report(`reskin: concluído em ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }

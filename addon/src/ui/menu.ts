@@ -9,6 +9,47 @@ import { claimQuest, ensureDaily, questProgressText, rerollQuest } from "../ques
 import { KeyInfo, MODIFIERS, makeKey, readKey } from "../core/items";
 import { SANT } from "../realm/arquipelago";
 import { startExpedition } from "../dungeon/expedicao";
+import { RACES, RACE_BY_ID, RaceDef } from "../races/defs";
+
+// ---------------- paleta § (storm blues / branco / dourado) ----------------
+// Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
+// §f corpo principal, §7 secundário/apagado, §a positivo, §c negativo ou custo.
+const T = (s: string) => `§l§b${s}§r`; // cabeçalho de seção
+const HL = (s: string) => `§e${s}§r`; // destaque dourado
+
+// ---------------- ícones (vanilla + próprios) ----------------
+const CLASS_ICON: Record<string, string> = {
+  guerreiro: "textures/items/diamond_sword",
+  mago: "textures/items/blaze_rod",
+  paladino: "textures/items/shield",
+  arqueiro: "textures/items/bow_standby",
+  assassino: "textures/items/iron_sword",
+  druida: "textures/items/oak_sapling",
+  monge: "textures/items/stick",
+  bruxo: "textures/items/spider_eye",
+  feiticeiro: "textures/items/nether_star",
+};
+const RACE_ICON: Record<string, string> = {
+  herdeiro: "textures/items/compass_item",
+  shadar: "textures/items/amethyst_shard",
+  mudapele: "textures/items/rabbit_foot",
+  feerico: "textures/items/glow_berries",
+  ventano: "textures/items/feather",
+  forjado: "textures/items/copper_ingot",
+};
+const ICON = {
+  atributos: "textures/items/enchanted_book",
+  missoes: "textures/items/writable_book",
+  opcoes: "textures/items/clock_item",
+  ajuda: "textures/items/map_filled",
+  chave: "textures/items/chave_expedicao",
+  fragmento: "textures/items/fragmento_fenda",
+  cristal: "textures/items/cristal_brisa",
+  dourada: "textures/items/apple_golden",
+  perola: "textures/items/ender_pearl",
+  emblema: "textures/items/emblema",
+  coracao: "textures/items/coracao_tempestade",
+};
 
 // ---------------- inventário ----------------
 export function countItem(p: Player, id: string) {
@@ -43,19 +84,120 @@ function give(p: Player, it: ItemStack) {
   if (left) p.dimension.spawnItem(left, p.location);
 }
 
+// ---------------- raça: aplicar escolha ----------------
+function applyRace(p: Player, id: string) {
+  const d = getData(p);
+  d.race = id;
+  markDirty(p);
+  const r = getRT(p);
+  const ms = maxSt(d);
+  const mm = maxMp(d);
+  if (r.st > ms) r.st = ms;
+  if (r.mp > mm) r.mp = mm;
+  applyVigor(p);
+}
+
+function raceBody(r: RaceDef): string {
+  const a = ABILITIES.get(r.ability);
+  const attrs = Object.entries(r.attrs)
+    .map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} ${v! >= 0 ? "+" : ""}${v}`)
+    .join(", ");
+  const lines = [
+    `§o${r.tagline}§r`,
+    "",
+    r.lore,
+    "",
+    `${T("Atributos")} ${attrs}`,
+    "",
+    T("Traços"),
+    ...r.traits.map(([n, desc]) => `§6${n}:§r ${desc}`),
+  ];
+  if (a) lines.push("", `${T("Habilidade racial")} ${HL(a.name)}`, `§7${a.desc}`, `§7Custo: ${a.mp ? a.mp + " mana" : a.st ? a.st + " stamina" : "passiva"} · Recarga ${(a.cd / 20).toFixed(0)} s`);
+  lines.push("", `§7Onde vivem: §f${r.home}`);
+  return lines.join("\n");
+}
+
+interface RacePickOpts {
+  free: boolean;
+  afterPick?: () => Promise<void>;
+}
+
+/** Escolha de povo no primeiro uso do Emblema (grátis, obrigatória antes da classe). */
+export async function firstRaceMenu(p: Player): Promise<void> {
+  return racePicker(p, {
+    free: true,
+    afterPick: async () => {
+      const d = getData(p);
+      if (!d.cls) await classMenu(p);
+    },
+  });
+}
+
+/** Troca de povo paga, chamada pela NPC Oráculo Ventana (custo: 1 Coração da Tempestade). */
+export async function raceChangeMenu(p: Player): Promise<void> {
+  const d = getData(p);
+  if (!d.race) return firstRaceMenu(p);
+  if (countItem(p, "fendas:coracao_tempestade") < 1) {
+    msg(p, "§7Trocar de povo exige §b1 Coração da Tempestade§7.");
+    return;
+  }
+  return racePicker(p, { free: false });
+}
+
+async function racePicker(p: Player, opts: RacePickOpts): Promise<void> {
+  const d = getData(p);
+  const cur = RACE_BY_ID.get(d.race);
+  const f = new ActionFormData()
+    .title(opts.free ? "Escolha seu Povo" : "Oráculo Ventana")
+    .body(
+      opts.free
+        ? "§7Antes de escolher sua classe, escolha de onde você vem.\n§7Cada povo dá atributos, traços e §b1 habilidade racial§7.\n§7(dá para trocar depois com a Oráculo Ventana, custa 1 Coração da Tempestade)"
+        : `§7Povo atual: ${cur ? cur.color + cur.name : "§7nenhum"}\n§cCusto: 1 Coração da Tempestade§7. O progresso de nível é mantido.`
+    );
+  for (const r of RACES) f.button(`${r.color}${r.name}\n§8${r.tagline}`, RACE_ICON[r.id]);
+  if (!opts.free) f.button("§7Cancelar");
+  const res = await f.show(p);
+  if (res.canceled || res.selection === undefined) return;
+  if (!opts.free && res.selection === RACES.length) return;
+  return raceDetail(p, RACES[res.selection], opts);
+}
+
+async function raceDetail(p: Player, r: RaceDef, opts: RacePickOpts): Promise<void> {
+  const conf = await new MessageFormData()
+    .title(r.color + r.name)
+    .body(raceBody(r))
+    .button1("§aConfirmar")
+    .button2("§7Voltar")
+    .show(p);
+  if (conf.canceled) return;
+  if (conf.selection === 1) return racePicker(p, opts);
+  if (!opts.free && !takeItem(p, "fendas:coracao_tempestade", 1)) {
+    msg(p, "§cVocê não tem mais o Coração da Tempestade.");
+    return;
+  }
+  applyRace(p, r.id);
+  msg(p, `${r.color}§lAgora você é ${r.name}.§r §7(${opts.free ? "escolha inicial" : "trocado na Oráculo Ventana"})`);
+  try {
+    p.onScreenDisplay.setTitle(`${r.color}${r.name}`, { subtitle: "§7Novo povo, novos traços", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+  } catch {}
+  if (opts.afterPick) await opts.afterPick();
+}
+
 // ---------------- Diário ----------------
 function ficha(p: Player) {
   const d = getData(p);
   const c = CLASS_BY_ID.get(d.cls);
   const r = getRT(p);
+  const race = RACE_BY_ID.get(d.race);
   const lines = [
-    `§lClasse:§r ${c ? c.color + c.name + " §7— " + c.role : "§7nenhuma (use o Emblema)"}`,
-    `§lNível:§r ${d.lvl}/${levelCap()}   §lXP:§r ${Math.floor(d.xp)}/${xpToNext(d.lvl)}${d.rest > 0 ? `   §d(descanso: +${Math.floor(d.rest)})` : ""}`,
-    `§lStamina:§r ${Math.floor(r.st)}/${maxSt(d)}   §lMana:§r ${Math.floor(r.mp)}/${maxMp(d)}`,
+    `${T("Povo")} ${race ? race.color + race.name : "§7nenhum (use o Emblema)"}`,
+    `${T("Classe")} ${c ? c.color + c.name + " §7— " + c.role : "§7nenhuma (use o Emblema)"}`,
+    `${T("Nível")} ${d.lvl}/${levelCap()}   §lXP:§r ${Math.floor(d.xp)}/${xpToNext(d.lvl)}${d.rest > 0 ? `   §d(descanso: +${Math.floor(d.rest)})` : ""}`,
+    `${T("Recursos")} §cVida §7— §lST§r ${Math.floor(r.st)}/${maxSt(d)}   §lMP§r ${Math.floor(r.mp)}/${maxMp(d)}`,
     "",
     ATTR_KEYS.map((k) => `§7${ATTR_NAMES[k]}: §f${total(d, k)}`).join("  "),
-    d.pts > 0 ? `\n§e${d.pts} ponto(s) de atributo para distribuir!` : "",
-    `\n§7Missões concluídas: ${d.questsDone}`,
+    d.pts > 0 ? `\n${HL(d.pts + " ponto(s) de atributo para distribuir!")}` : "",
+    `\n§7Missões concluídas: §f${d.questsDone}`,
   ];
   return lines.join("\n");
 }
@@ -65,11 +207,11 @@ export async function openDiario(p: Player): Promise<void> {
   const f = new ActionFormData()
     .title("Diário do Andarilho")
     .body(ficha(p))
-    .button(d.pts > 0 ? `§eAtributos (${d.pts})` : "Atributos")
-    .button(d.cls ? "Classe e Habilidades" : "§eEscolher Classe")
-    .button("Missões")
-    .button("Opções")
-    .button("Como jogar");
+    .button(d.pts > 0 ? `§eAtributos (${d.pts})` : "Atributos", ICON.atributos)
+    .button(d.cls ? "Classe e Habilidades" : "§eEscolher Classe", d.cls ? CLASS_ICON[d.cls] : ICON.emblema)
+    .button("Missões", ICON.missoes)
+    .button("Opções", ICON.opcoes)
+    .button("Como jogar", ICON.ajuda);
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
   switch (res.selection) {
@@ -88,9 +230,11 @@ export async function openDiario(p: Player): Promise<void> {
 
 async function attrMenu(p: Player): Promise<void> {
   const d = getData(p);
-  const f = new ActionFormData().title("Atributos").body(`§e${d.pts} ponto(s) livres.§r\nCada nível dá 2 pontos.\n\n§7Vigor: +2 vida, -1% dano · Fôlego: +8 stamina · Mente: +10 mana · Força/Destreza: dano · Intelecto/Fé: magia`);
-  for (const k of ATTR_KEYS) f.button(`+1 ${ATTR_NAMES[k]} §8(${total(d, k)})`);
-  f.button("Voltar");
+  const f = new ActionFormData()
+    .title("Atributos")
+    .body(`${HL(d.pts + " ponto(s) livres.")} §7Cada nível dá 2.\n\n§7Vigor: +2 vida, -1% dano · Fôlego: +8 stamina · Mente: +10 mana · Força/Destreza: dano · Intelecto/Fé: magia`);
+  for (const k of ATTR_KEYS) f.button(`+1 ${ATTR_NAMES[k]} §8(${total(d, k)})`, ICON.atributos);
+  f.button("§7Voltar");
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined || res.selection >= ATTR_KEYS.length) return openDiario(p);
   if (d.pts <= 0) {
@@ -115,8 +259,10 @@ export async function classMenu(p: Player): Promise<void> {
       return;
     }
   }
-  const f = new ActionFormData().title(changing ? "Trocar de Classe" : "Escolha sua Classe").body(changing ? "§7Custo: 1 Cristal de Brisa. Seu nível e pontos distribuídos são mantidos." : "§7Escolha com calma — dá para trocar depois no Santuário.");
-  for (const c of CLASSES) f.button(`${c.color}${c.name}\n§8${c.role}`);
+  const f = new ActionFormData()
+    .title(changing ? "Trocar de Classe" : "Escolha sua Classe")
+    .body(changing ? "§7Custo: 1 Cristal de Brisa. Seu nível e pontos distribuídos são mantidos." : "§7Escolha com calma — dá para trocar depois no Santuário.");
+  for (const c of CLASSES) f.button(`${c.color}${c.name}\n§8${c.role}`, CLASS_ICON[c.id]);
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
   const c = CLASSES[res.selection];
@@ -124,12 +270,12 @@ export async function classMenu(p: Player): Promise<void> {
   const conf = await new MessageFormData()
     .title(c.color + c.name)
     .body(
-      `§o${c.fantasy}§r\n\n§lPapel:§r ${c.role}\n§lAtributos iniciais:§r ${Object.entries(c.attrs)
+      `§o${c.fantasy}§r\n\n${T("Papel")} ${c.role}\n${T("Atributos iniciais")} ${Object.entries(c.attrs)
         .map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} +${v}`)
-        .join(", ")}\n\n§lPassiva:§r ${c.passive}\n\n§lHabilidade inicial — ${a?.name}:§r ${a?.desc}\n§7Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} · Recarga ${(a!.cd / 20).toFixed(0)} s`
+        .join(", ")}\n\n${T("Passiva")} ${c.passive}\n\n${T("Habilidade inicial")} ${HL(a?.name ?? "")}\n§7${a?.desc}\n§7Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} · Recarga ${(a!.cd / 20).toFixed(0)} s`
     )
     .button1("§aEscolher")
-    .button2("Voltar")
+    .button2("§7Voltar")
     .show(p);
   if (conf.canceled || conf.selection !== 0) return classMenu(p);
   if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
@@ -150,9 +296,9 @@ async function classInfo(p: Player): Promise<void> {
   });
   const res = await new ActionFormData()
     .title(c.color + c.name)
-    .body(`§o${c.fantasy}§r\n\n§lPassiva:§r ${c.passive}\n\n${lines.join("\n\n")}`)
-    .button("Trocar de classe")
-    .button("Voltar")
+    .body(`§o${c.fantasy}§r\n\n${T("Passiva")} ${c.passive}\n\n${lines.join("\n\n")}`)
+    .button("Trocar de classe", ICON.cristal)
+    .button("§7Voltar")
     .show(p);
   if (res.selection === 0) return classMenu(p);
   if (res.selection === 1) return openDiario(p);
@@ -177,25 +323,27 @@ async function helpMenu(p: Player): Promise<void> {
     .title("Como jogar")
     .body(
       [
-        "§lCombate§r",
+        T("Combate"),
         "§7• Atacar = golpe leve (12 stamina)",
         "§7• Agachar + Atacar = golpe pesado (28 stamina, x1,6 de dano, quebra postura)",
         "§7• Agachar + Pular = esquiva com invencibilidade (25 stamina)",
         "§7• Stamina zerada = 1,5 s sem fôlego: golpes fracos, sem esquiva",
         "§7• Golpes pelas costas são críticos",
         "",
-        "§lHabilidades§r",
-        "§7• Usar o Emblema = lança a habilidade · Agachar + Usar = troca",
+        T("Povo e Classe"),
+        "§7• 1º uso do Emblema = escolhe seu Povo (raça), depois a Classe",
+        "§7• Usar o Emblema = lança a habilidade selecionada · Agachar + Usar = troca",
+        "§7• Trocar de Povo: Oráculo Ventana no Santuário, custa 1 Coração da Tempestade",
         "",
-        "§lArquipélago Celeste§r",
+        T("Arquipélago Celeste"),
         "§7• Use o Fragmento de Fenda para ir e voltar",
         "§7• Pise nos ladrilhos azuis para viajar entre ilhas",
-        "§7• Cair no vazio ou ser derrubado não mata: você volta ao Santuário e perde 20% do XP do nível",
+        "§7• Cair no vazio ou ser derrubado não mata: você volta ao Santuário e perde parte do XP do nível",
         "§7• Púlpito = Quadro de Missões · Magnetita = Altar de Expedição · Barril = Mercador",
         "§7• Trono: exige 3 Selos do Vento (Nomeados). Toque o sino para invocar Zéfira.",
       ].join("\n")
     )
-    .button("Voltar")
+    .button("§7Voltar")
     .show(p);
   return openDiario(p);
 }
@@ -207,23 +355,23 @@ export async function questList(p: Player, atBoard: boolean): Promise<void> {
   const f = new ActionFormData()
     .title(atBoard ? "Quadro de Missões" : "Missões")
     .body(atBoard ? "§7Missões renovam a cada dia. Você pode trocar 1 por dia." : "§7Para resgatar recompensas, vá ao Quadro (púlpito) no Santuário.");
-  for (const q of d.quests) f.button(questProgressText(q));
+  for (const q of d.quests) f.button(questProgressText(q), ICON.missoes);
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
   const q = d.quests[res.selection];
   if (!q) return;
-  const lines = [`§7Pedido por: §f${q.giver}`, "", q.desc, "", `§lProgresso:§r ${q.have}/${q.need}`, `§lRecompensa:§r ${q.rewardXp} XP, ${q.rewardPenas} Penas${q.rewardKey ? `, Chave Nv ${q.rewardKey}` : ""}`];
+  const lines = [`§7Pedido por: §f${q.giver}`, "", q.desc, "", `${T("Progresso")} ${q.have}/${q.need}`, `${T("Recompensa")} ${q.rewardXp} XP, ${q.rewardPenas} Penas${q.rewardKey ? `, Chave Nv ${q.rewardKey}` : ""}`];
   const g = new ActionFormData().title(q.title).body(lines.join("\n"));
   const opts: string[] = [];
   if (atBoard && (q.done || q.type === "coleta")) {
-    g.button(q.type === "coleta" && !q.done ? "§aEntregar itens" : "§aResgatar recompensa");
+    g.button(q.type === "coleta" && !q.done ? "§aEntregar itens" : "§aResgatar recompensa", ICON.dourada);
     opts.push("claim");
   }
   if (atBoard && !q.done) {
     g.button(`Trocar missão §8(${d.rerolls} restante)`);
     opts.push("reroll");
   }
-  g.button("Voltar");
+  g.button("§7Voltar");
   opts.push("back");
   const r2 = await g.show(p);
   if (r2.canceled || r2.selection === undefined) return;
@@ -234,23 +382,34 @@ export async function questList(p: Player, atBoard: boolean): Promise<void> {
 }
 
 // ---------------- Mercador ----------------
-const SHOP: [string, number, () => ItemStack][] = [
-  ["Chave de Expedição Nv 1", 8, () => makeKey(1)],
-  ["Chave de Expedição Nv 2", 14, () => makeKey(2)],
-  ["Chave de Expedição Nv 3", 22, () => makeKey(3)],
-  ["Fragmento de Fenda", 15, () => new ItemStack("fendas:fragmento_fenda", 1)],
-  ["Cristal de Brisa", 6, () => new ItemStack("fendas:cristal_brisa", 1)],
-  ["Maçã Dourada", 12, () => new ItemStack("minecraft:golden_apple", 1)],
-  ["Pérola do Fim", 5, () => new ItemStack("minecraft:ender_pearl", 1)],
+const SHOP: [string, number, string, () => ItemStack][] = [
+  ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
+  ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
+  ["Chave de Expedição Nv 3", 22, ICON.chave, () => makeKey(3)],
+  ["Fragmento de Fenda", 15, ICON.fragmento, () => new ItemStack("fendas:fragmento_fenda", 1)],
+  ["Cristal de Brisa", 6, ICON.cristal, () => new ItemStack("fendas:cristal_brisa", 1)],
+  ["Maçã Dourada", 12, ICON.dourada, () => new ItemStack("minecraft:golden_apple", 1)],
+  ["Pérola do Fim", 5, ICON.perola, () => new ItemStack("minecraft:ender_pearl", 1)],
 ];
 
 export async function shopMenu(p: Player): Promise<void> {
   const penas = countItem(p, "fendas:pena_celeste");
-  const f = new ActionFormData().title("Mercador do Santuário").body(`§7Você tem §f${penas} Penas Celestes§7.`);
-  for (const [name, cost] of SHOP) f.button(`${name}\n${penas >= cost ? "§2" : "§4"}${cost} penas`);
+  const f = new ActionFormData().title("Mercador do Santuário").body(`§7Você tem ${HL(penas + " Penas Celestes")}§7.`);
+  for (const [name, cost, icon] of SHOP) f.button(`${name}\n${penas >= cost ? "§2" : "§4"}${cost} penas`, icon);
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
-  const [name, cost, make] = SHOP[res.selection];
+  const [name, cost, , make] = SHOP[res.selection];
+  if (penas < cost) {
+    msg(p, "§cPenas insuficientes.");
+    return shopMenu(p);
+  }
+  const conf = await new MessageFormData()
+    .title("Confirmar compra")
+    .body(`Comprar ${HL(name)} §7por ${cost} Penas Celestes?`)
+    .button1("§aComprar")
+    .button2("§7Cancelar")
+    .show(p);
+  if (conf.canceled || conf.selection !== 0) return shopMenu(p);
   if (!takeItem(p, "fendas:pena_celeste", cost)) {
     msg(p, "§cPenas insuficientes.");
     return shopMenu(p);
@@ -278,10 +437,10 @@ export async function altarMenu(p: Player) {
   const res = await new MessageFormData()
     .title(`Expedição Nv ${info.lvl}`)
     .body(
-      `§lModificadores:§r ${info.mods.length ? info.mods.map((m) => `\n§c• ${MODIFIERS[m].name}§7 — ${MODIFIERS[m].desc} (+${Math.round(MODIFIERS[m].bonus * 100)}%)`).join("") : "nenhum"}\n\n§lGrupo (${party.length}):§r ${party.map((x) => x.name).join(", ")}\n\n§7A chave será consumida.`
+      `${T("Modificadores")} ${info.mods.length ? info.mods.map((m) => `\n§c• ${MODIFIERS[m].name}§7 — ${MODIFIERS[m].desc} (+${Math.round(MODIFIERS[m].bonus * 100)}%)`).join("") : "nenhum"}\n\n${T("Grupo")} (${party.length}): ${party.map((x) => x.name).join(", ")}\n\n§7A chave será consumida.`
     )
     .button1("§aEntrar")
-    .button2("Cancelar")
+    .button2("§7Cancelar")
     .show(p);
   if (res.canceled || res.selection !== 0) return;
   // consome a chave (confere que ainda está na mão)
@@ -306,7 +465,7 @@ export function starterKit(p: Player) {
     give(p, new ItemStack("fendas:diario", 1));
     give(p, new ItemStack("fendas:fragmento_fenda", 1));
     give(p, makeKey(1));
-    msg(p, "§b§lBem-vindo às Fendas.§r §7Você recebeu o §fEmblema§7 (classe e habilidades), o §fDiário§7 (ficha e missões), um §fFragmento de Fenda§7 (viagem ao Arquipélago) e uma §fChave de Expedição§7.");
-    msg(p, "§7Comece usando o §fEmblema§7 para escolher sua classe.");
+    msg(p, "§b§lBem-vindo às Fendas.§r §7Você recebeu o §fEmblema§7 (povo, classe e habilidades), o §fDiário§7 (ficha e missões), um §fFragmento de Fenda§7 (viagem ao Arquipélago) e uma §fChave de Expedição§7.");
+    msg(p, "§7Comece usando o §fEmblema§7 para escolher seu povo e sua classe.");
   }, 40);
 }

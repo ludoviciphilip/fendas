@@ -1,0 +1,490 @@
+#!/usr/bin/env python3
+"""Gera os blocos celestes do Arquipélago (BP/blocks, RP/textures/blocks, RP/models/blocks,
+RP/blocks.json, RP/textures/terrain_texture.json, texture_set.json p/ Vibrant Visuals/RTX,
+receitas e lang). Rodar DEPOIS de gen_assets.py (ele reescreve RP/texts/*.lang a cada build):
+    /usr/bin/python3 addon/scripts/gen_blocks.py
+Idempotente, seed fixa. Paleta: azuis de tempestade, branco-céu, pedra pálida, cobre oxidado,
+runas cianas brilhantes, dourado suave.
+"""
+import json, random
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+BP, RP = ROOT / "BP", ROOT / "RP"
+
+
+def w(path: Path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def wpng(path: Path, img: Image.Image):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
+def clamp(v):
+    return max(0, min(255, int(round(v))))
+
+
+def shade(c, f):
+    a = c[3] if len(c) > 3 else 255
+    return (clamp(c[0] * f), clamp(c[1] * f), clamp(c[2] * f), a)
+
+
+def lerp(c1, c2, t):
+    a1 = c1[3] if len(c1) > 3 else 255
+    a2 = c2[3] if len(c2) > 3 else 255
+    return (clamp(c1[0] + (c2[0] - c1[0]) * t), clamp(c1[1] + (c2[1] - c1[1]) * t),
+            clamp(c1[2] + (c2[2] - c1[2]) * t), clamp(a1 + (a2 - a1) * t))
+
+
+def paint(fn, size=16):
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    for y in range(size):
+        for x in range(size):
+            img.putpixel((x, y), fn(x, y, size, size))
+    return img
+
+
+# ---------------------------------------------------------- paleta -----
+SKY_WHITE = (232, 240, 250, 255)
+STORM_BLUE = (74, 108, 158, 255)
+STORM_BLUE_D = (46, 70, 112, 255)
+PALE_STONE = (182, 190, 200, 255)
+PALE_STONE_D = (148, 156, 168, 255)
+COPPER = (118, 168, 140, 255)
+COPPER_D = (82, 126, 104, 255)
+COPPER_RAW = (176, 120, 86, 255)
+CYAN_GLOW = (120, 240, 255, 255)
+GOLD = (236, 200, 96, 255)
+GOLD_D = (184, 150, 64, 255)
+MARBLE = (226, 230, 238, 255)
+MARBLE_VEIN = (120, 160, 210, 255)
+
+
+# ------------------------------------------------------ pintores -------
+def stone_tex(rng, base, dark, vein=None, vein_density=0.05):
+    def f(x, y, w_, h_):
+        n = (rng.random() - 0.5) * 0.16
+        c = shade(base, 1 + n) if rng.random() > 0.35 else shade(dark, 1 + n)
+        if vein and rng.random() < vein_density:
+            c = vein
+        return c
+    return f
+
+
+def brick_tex(rng, mortar, stone, bw=8, bh=4):
+    def f(x, y, w_, h_):
+        row = y // bh
+        off = (bw // 2) if row % 2 else 0
+        col = (x + off) % bw
+        if col == 0 or y % bh == 0:
+            return shade(mortar, 1 + rng.uniform(-0.05, 0.05))
+        return shade(stone, 1 + rng.uniform(-0.1, 0.1))
+    return f
+
+
+def pillar_tex(rng, base, dark, col_period=4):
+    def f(x, y, w_, h_):
+        c = base if (x // col_period) % 2 == 0 else shade(base, 0.9)
+        if y % 5 == 0:
+            c = shade(dark, 1.0)
+        return shade(c, 1 + rng.uniform(-0.05, 0.05))
+    return f
+
+
+def marble_tex(rng, base, vein):
+    def f(x, y, w_, h_):
+        v = abs(((x * 3 + y * 5) % 17) - 8) < 1.1 or abs(((x * 5 - y * 2) % 13) - 6) < 0.9
+        c = vein if v and rng.random() < 0.8 else base
+        return shade(c, 1 + rng.uniform(-0.05, 0.05))
+    return f
+
+
+def crystal_tex(rng, base, glow, facets=5):
+    def f(x, y, w_, h_):
+        cx, cy = w_ / 2, h_ / 2
+        d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+        facet = (int(d * facets) % 2) == 0
+        t = max(0.0, 1 - d / (w_ * 0.75))
+        c = lerp(base, glow, t * (0.55 if facet else 0.85))
+        return shade(c, 1 + rng.uniform(-0.05, 0.05))
+    return f
+
+
+def rune_copper_tex(rng, mortar, stone, glow):
+    base = brick_tex(rng, mortar, stone, bw=8, bh=8)
+
+    def f(x, y, w_, h_):
+        c = base(x, y, w_, h_)
+        # runa gravada em cada tijolo (metade superior e inferior), formato de "Y" partido
+        bx, by = x % 8, y % 8
+        rune_px = {(3, 1), (4, 1), (3, 2), (4, 2), (2, 3), (5, 3), (3, 4), (4, 4), (3, 5), (4, 5), (3, 6), (4, 6)}
+        if (bx, by) in rune_px:
+            return glow
+        return c
+    return f
+
+
+def cloud_tex(rng, base, edge_alpha=190):
+    def f(x, y, w_, h_):
+        cx, cy = w_ / 2 - 0.5, h_ / 2 - 0.5
+        d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+        puffy = 0.35 * (1 if (int(x / 3) + int(y / 3)) % 2 == 0 else -1)
+        a = 255 if d < w_ * 0.52 + puffy * 3 else edge_alpha if d < w_ * 0.6 else 0
+        a = max(0, min(255, a))
+        return shade(base, 1 + rng.uniform(-0.04, 0.08) - d * 0.01)[:3] + (a,)
+    return f
+
+
+def turf_top(rng, grass, grass_d):
+    def f(x, y, w_, h_):
+        c = grass if rng.random() > 0.3 else grass_d
+        return shade(c, 1 + rng.uniform(-0.08, 0.08))
+    return f
+
+
+def turf_side(rng, grass, grass_d, stone):
+    def f(x, y, w_, h_):
+        if y < 4:
+            c = grass if (x + y) % 3 else grass_d
+        elif y == 4:
+            c = shade(grass_d, 0.8)
+        else:
+            c = stone if rng.random() > 0.3 else shade(stone, 0.9)
+        return shade(c, 1 + rng.uniform(-0.06, 0.06))
+    return f
+
+
+def cross_blade(rng, base, tip, flower=None):
+    def f(x, y, w_, h_):
+        if flower and 5 <= x <= 10 and 1 <= y <= 6:
+            fx, fy = x - 7.5, y - 3.5
+            if fx * fx + fy * fy < 7:
+                return flower
+        if (x + y * 2) % 5 == 0 and rng.random() < 0.5:
+            return (0, 0, 0, 0)
+        t = y / (w_ - 1)
+        return lerp(tip, base, t)
+    return f
+
+
+def glass_tex(rng, base, frame):
+    def f(x, y, w_, h_):
+        edge = x in (0, w_ - 1) or y in (0, h_ - 1)
+        c = frame if edge else shade(base, 1 + rng.uniform(-0.04, 0.1))
+        a = 255 if edge else 130
+        return c[:3] + (a,)
+    return f
+
+
+def gold_trim_tex(rng, gold, gold_d, stone):
+    def f(x, y, w_, h_):
+        if y < 3 or y > h_ - 4:
+            return shade(gold if (x // 2) % 2 == 0 else gold_d, 1 + rng.uniform(-0.05, 0.05))
+        return shade(stone, 1 + rng.uniform(-0.08, 0.08))
+    return f
+
+
+def mer(metal=0, emissive=0, rough=180):
+    """imagem MER uniforme (metalness, emissive, roughness nos canais R,G,B)."""
+    return Image.new("RGB", (16, 16), (metal, emissive, rough))
+
+
+def mer_from(fn, metal, rough):
+    """MER por-pixel: emissive vem de onde o pintor de cor acendeu runas/cristal (alpha==255 "glow spots" aproximado)."""
+    img = Image.new("RGB", (16, 16), (metal, 0, rough))
+    return img
+
+
+# ----------------------------------------------------- escritor --------
+BLOCKS = {}  # id -> dict(desc, sound, components, textures{face:name}, item_textures{name:path})
+RECIPES = []
+LANG = []
+
+
+def register(bid, name_pt, sound, components, textures, mer_images=None, obtainable=True):
+    BLOCKS[bid] = {"sound": sound, "components": components, "textures": textures}
+    LANG.append(f"tile.fendas:{bid}.name={name_pt}")
+    if mer_images:
+        for tex_name, img in mer_images.items():
+            wpng(RP / "textures" / "blocks" / f"{tex_name}_mer.png", img)
+            w(RP / "textures" / "blocks" / f"{tex_name}.texture_set.json", {
+                "format_version": "1.16.100",
+                "minecraft:texture_set": {"color": tex_name, "metalness_emissive_roughness": f"{tex_name}_mer"},
+            })
+
+
+def write_block_json(bid):
+    data = BLOCKS[bid]
+    comps = dict(data["components"])
+    if "minecraft:destructible_by_mining" not in comps:
+        comps["minecraft:destructible_by_mining"] = {"seconds_to_destroy": 1.4}
+    if "minecraft:destructible_by_explosion" not in comps:
+        comps["minecraft:destructible_by_explosion"] = {"explosion_resistance": 6}
+    if "minecraft:loot" not in comps:
+        w(BP / "loot_tables" / "blocks" / f"{bid}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": f"fendas:{bid}"}]}]})
+        comps["minecraft:loot"] = f"loot_tables/blocks/{bid}.json"
+    w(BP / "blocks" / f"{bid}.json", {
+        "format_version": "1.26.0",
+        "minecraft:block": {
+            "description": {"identifier": f"fendas:{bid}", "menu_category": {"category": "construction", "group": "minecraft:itemGroup.name.stone"}},
+            "components": comps,
+        },
+    })
+
+
+def shaped(rid, pattern, key, result, count=1):
+    w(BP / "recipes" / f"{rid}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {
+        "description": {"identifier": f"fendas:{rid}"}, "tags": ["crafting_table"], "pattern": pattern,
+        "key": {k: {"item": v} for k, v in key.items()}, "unlock": [{"item": v} for v in list(key.values())[:1]],
+        "result": {"item": result, "count": count}}})
+
+
+def mat(face_textures, render_method="opaque", face_dimming=True):
+    """face_textures: str (uniforme) ou dict face->texture_name."""
+    if isinstance(face_textures, str):
+        inst = {"*": {"texture": face_textures, "render_method": render_method}}
+    else:
+        inst = {k: {"texture": v, "render_method": render_method} for k, v in face_textures.items()}
+    if not face_dimming:
+        for v in inst.values():
+            v["face_dimming"] = False
+    return inst
+
+
+# =================================================== texturas + blocos ===
+def gen_cloudstone():
+    rng = random.Random(1)
+    img = paint(stone_tex(rng, PALE_STONE, PALE_STONE_D, STORM_BLUE, 0.015))
+    wpng(RP / "textures" / "blocks" / "fendas_cloudstone.png", img)
+    register("cloudstone", "Pedra-Nuvem", "stone", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat("fendas_cloudstone"),
+        "minecraft:map_color": "#b6bec8",
+    }, {"*": "fendas_cloudstone"})
+
+
+def gen_cloudstone_bricks():
+    rng = random.Random(2)
+    img = paint(brick_tex(rng, shade(PALE_STONE_D, 0.8), PALE_STONE))
+    wpng(RP / "textures" / "blocks" / "fendas_cloudstone_bricks.png", img)
+    register("cloudstone_bricks", "Tijolo de Pedra-Nuvem", "stone", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat("fendas_cloudstone_bricks"),
+        "minecraft:map_color": "#a3acb8",
+    }, {"*": "fendas_cloudstone_bricks"})
+
+
+def gen_sky_marble():
+    rng = random.Random(3)
+    img = paint(marble_tex(rng, MARBLE, MARBLE_VEIN))
+    wpng(RP / "textures" / "blocks" / "fendas_sky_marble.png", img)
+    register("sky_marble", "Mármore Celeste", "stone", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat("fendas_sky_marble"),
+        "minecraft:map_color": "#e2e6ee",
+    }, {"*": "fendas_sky_marble"})
+
+
+def gen_sky_marble_bricks():
+    rng = random.Random(4)
+    img = paint(brick_tex(rng, MARBLE_VEIN, MARBLE, bw=8, bh=4))
+    wpng(RP / "textures" / "blocks" / "fendas_sky_marble_bricks.png", img)
+    register("sky_marble_bricks", "Mármore Celeste Lapidado", "stone", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat("fendas_sky_marble_bricks"),
+        "minecraft:map_color": "#d7dcea",
+    }, {"*": "fendas_sky_marble_bricks"})
+    shaped("sky_marble_bricks", ["MM", "MM"], {"M": "fendas:sky_marble"}, "fendas:sky_marble_bricks", 4)
+
+
+def gen_sky_marble_pillar():
+    rng = random.Random(5)
+    side = paint(pillar_tex(rng, MARBLE, MARBLE_VEIN))
+    top = paint(stone_tex(rng, MARBLE, shade(MARBLE, 0.92), MARBLE_VEIN, 0.25))
+    wpng(RP / "textures" / "blocks" / "fendas_sky_marble_pillar.png", side)
+    wpng(RP / "textures" / "blocks" / "fendas_sky_marble_pillar_top.png", top)
+    register("sky_marble_pillar", "Pilar de Mármore Celeste", "stone", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat({"up": "fendas_sky_marble_pillar_top", "down": "fendas_sky_marble_pillar_top", "*": "fendas_sky_marble_pillar"}),
+        "minecraft:map_color": "#dfe3ec",
+    }, {"*": "fendas_sky_marble_pillar", "up": "fendas_sky_marble_pillar_top"})
+    shaped("sky_marble_pillar", ["M", "M"], {"M": "fendas:sky_marble_bricks"}, "fendas:sky_marble_pillar", 2)
+
+
+def gen_storm_crystal():
+    rng = random.Random(6)
+    img = paint(crystal_tex(rng, STORM_BLUE_D, CYAN_GLOW))
+    wpng(RP / "textures" / "blocks" / "fendas_storm_crystal.png", img)
+    mer_img = Image.new("RGB", (16, 16), (0, 0, 60))
+    for y in range(16):
+        for x in range(16):
+            cx, cy = 8, 8
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            e = clamp(255 - d * 28)
+            mer_img.putpixel((x, y), (20, e, 40))
+    register("storm_crystal", "Cristal da Tempestade", "amethyst_cluster", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat("fendas_storm_crystal", render_method="alpha_test"),
+        "minecraft:map_color": "#5ad4ff",
+        "minecraft:light_emission": 13,
+        "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.2},
+    }, {"*": "fendas_storm_crystal"}, mer_images={"fendas_storm_crystal": mer_img})
+
+
+def gen_rune_copper():
+    rng = random.Random(7)
+    img = paint(rune_copper_tex(rng, COPPER_D, COPPER, CYAN_GLOW))
+    wpng(RP / "textures" / "blocks" / "fendas_rune_copper_bricks.png", img)
+    mer_img = Image.new("RGB", (16, 16), (0, 0, 0))
+    base = img
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = base.getpixel((x, y))
+            is_rune = (r, g, b) == CYAN_GLOW[:3]
+            mer_img.putpixel((x, y), (200, 255 if is_rune else 0, 90))
+    register("rune_copper_bricks", "Tijolo de Cobre Rúnico", "copper", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat("fendas_rune_copper_bricks"),
+        "minecraft:map_color": "#5a8c74",
+        "minecraft:light_emission": 6,
+    }, {"*": "fendas_rune_copper_bricks"}, mer_images={"fendas_rune_copper_bricks": mer_img})
+    shaped("rune_copper_bricks", ["CC", "CC"], {"C": "minecraft:copper_ingot"}, "fendas:rune_copper_bricks", 2)
+
+
+def gen_cloud_block():
+    rng = random.Random(8)
+    img = paint(cloud_tex(rng, SKY_WHITE))
+    wpng(RP / "textures" / "blocks" / "fendas_cloud_block.png", img)
+    register("cloud_block", "Nuvem Solidificada", "wool", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat("fendas_cloud_block", render_method="blend", face_dimming=False),
+        "minecraft:map_color": "#e8f0fa",
+        "minecraft:friction": 0.4,
+    }, {"*": "fendas_cloud_block"})
+
+
+def gen_celestial_turf():
+    rng = random.Random(9)
+    grass = (150, 210, 190, 255)
+    grass_d = (108, 172, 158, 255)
+    stone = PALE_STONE
+    top = paint(turf_top(rng, grass, grass_d))
+    side = paint(turf_side(rng, grass, grass_d, stone))
+    bottom = paint(stone_tex(rng, shade(stone, 0.85), shade(stone, 0.7)))
+    wpng(RP / "textures" / "blocks" / "fendas_celestial_turf_top.png", top)
+    wpng(RP / "textures" / "blocks" / "fendas_celestial_turf_side.png", side)
+    wpng(RP / "textures" / "blocks" / "fendas_celestial_turf_bottom.png", bottom)
+    register("celestial_turf", "Grama Celeste", "grass", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat({"up": "fendas_celestial_turf_top", "down": "fendas_celestial_turf_bottom", "*": "fendas_celestial_turf_side"}),
+        "minecraft:map_color": "#96d2be",
+    }, {"up": "fendas_celestial_turf_top", "down": "fendas_celestial_turf_bottom", "*": "fendas_celestial_turf_side"})
+
+
+def gen_feather_grass():
+    rng = random.Random(10)
+    img = paint(cross_blade(rng, (120, 190, 180, 255), (210, 235, 225, 255)))
+    wpng(RP / "textures" / "blocks" / "fendas_feather_grass.png", img)
+    register("feather_grass", "Grama de Pena", "grass", {
+        "minecraft:geometry": "minecraft:geometry.cross",
+        "minecraft:material_instances": mat("fendas_feather_grass", render_method="alpha_test"),
+        "minecraft:map_color": "#9fd3c4",
+        "minecraft:collision_box": False,
+        "minecraft:destructible_by_mining": {"seconds_to_destroy": 0},
+    }, {"*": "fendas_feather_grass"})
+
+
+def gen_starflower():
+    rng = random.Random(11)
+    img = paint(cross_blade(rng, (90, 150, 150, 255), (190, 220, 220, 255), flower=CYAN_GLOW))
+    wpng(RP / "textures" / "blocks" / "fendas_starflower.png", img)
+    mer_img = Image.new("RGB", (16, 16), (0, 0, 120))
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = img.getpixel((x, y))
+            glow = (r, g, b) == CYAN_GLOW[:3]
+            mer_img.putpixel((x, y), (0, 255 if glow else 0, 120))
+    register("starflower", "Flor Estelar", "grass", {
+        "minecraft:geometry": "minecraft:geometry.cross",
+        "minecraft:material_instances": mat("fendas_starflower", render_method="alpha_test"),
+        "minecraft:map_color": "#7ee0e8",
+        "minecraft:collision_box": False,
+        "minecraft:light_emission": 8,
+        "minecraft:destructible_by_mining": {"seconds_to_destroy": 0},
+    }, {"*": "fendas_starflower"}, mer_images={"fendas_starflower": mer_img})
+
+
+def gen_aether_glass():
+    rng = random.Random(12)
+    img = paint(glass_tex(rng, (200, 225, 245, 255), (220, 235, 248, 255)))
+    wpng(RP / "textures" / "blocks" / "fendas_aether_glass.png", img)
+    register("aether_glass", "Vidro do Éter", "glass", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat("fendas_aether_glass", render_method="blend", face_dimming=False),
+        "minecraft:map_color": "#c8e1f5",
+    }, {"*": "fendas_aether_glass"})
+
+
+def gen_gold_trim():
+    rng = random.Random(13)
+    img = paint(gold_trim_tex(rng, GOLD, GOLD_D, PALE_STONE))
+    wpng(RP / "textures" / "blocks" / "fendas_gold_trim.png", img)
+    mer_img = Image.new("RGB", (16, 16), (0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            is_gold = y < 3 or y > 12
+            mer_img.putpixel((x, y), (210, 0, 60) if is_gold else (10, 0, 150))
+    register("gold_trim", "Ornamento de Ouro Intemperizado", "stone", {
+        "minecraft:geometry": "minecraft:geometry.full_block",
+        "minecraft:material_instances": mat("fendas_gold_trim"),
+        "minecraft:map_color": "#d9c272",
+    }, {"*": "fendas_gold_trim"}, mer_images={"fendas_gold_trim": mer_img})
+    shaped("gold_trim", ["GSG"], {"G": "minecraft:gold_ingot", "S": "fendas:sky_marble"}, "fendas:gold_trim", 2)
+
+
+def main():
+    for fn in [gen_cloudstone, gen_cloudstone_bricks, gen_sky_marble, gen_sky_marble_bricks, gen_sky_marble_pillar,
+               gen_storm_crystal, gen_rune_copper, gen_cloud_block, gen_celestial_turf, gen_feather_grass,
+               gen_starflower, gen_aether_glass, gen_gold_trim]:
+        fn()
+
+    for bid in BLOCKS:
+        write_block_json(bid)
+
+    # RP/textures/terrain_texture.json — um nome lógico por textura usada
+    tex_data = {}
+    for data in BLOCKS.values():
+        for name in data["textures"].values():
+            tex_data[name] = {"textures": f"textures/blocks/{name}"}
+    terrain_path = RP / "textures" / "terrain_texture.json"
+    terrain = json.loads(terrain_path.read_text()) if terrain_path.exists() else {
+        "resource_pack_name": "fendas", "texture_name": "atlas.terrain", "padding": 8, "num_mip_levels": 4, "texture_data": {}}
+    terrain["texture_data"].update(tex_data)
+    w(terrain_path, terrain)
+
+    # RP/blocks.json — sons
+    blocks_json_path = RP / "blocks.json"
+    bj = json.loads(blocks_json_path.read_text()) if blocks_json_path.exists() else {"format_version": [1, 1, 0]}
+    for bid, data in BLOCKS.items():
+        bj[f"fendas:{bid}"] = {"sound": data["sound"]}
+    w(blocks_json_path, bj)
+
+    # lang: acrescenta às línguas já escritas pelo gen_assets.py (nunca duplica)
+    for code in ["pt_BR", "en_US"]:
+        p = RP / "texts" / f"{code}.lang"
+        existing = p.read_text(encoding="utf-8") if p.exists() else ""
+        lines = existing.splitlines()
+        have = set(lines)
+        new_lines = [l for l in LANG if l not in have]
+        if new_lines:
+            p.write_text(existing.rstrip("\n") + "\n" + "\n".join(new_lines) + "\n", encoding="utf-8")
+
+    print(f"OK: {len(BLOCKS)} blocos — {', '.join(BLOCKS)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -38,6 +38,7 @@ import {
   xpToNext,
 } from "./state";
 import { CLASS_BY_ID } from "../classes/defs";
+import { unlockedAbilities } from "../classes/abilities";
 
 // ---------------- configuração ⚖ ----------------
 export const COST = { light: 12, heavy: 28, dodge: 25 };
@@ -347,16 +348,26 @@ function hud(p: Player) {
   const d = getData(p);
   if (!d.hud) return;
   const r = getRT(p);
+  const t = now();
   const hp = p.getComponent("minecraft:health");
   const hpTxt = hp ? `§c${Math.ceil(hp.currentValue)}/${Math.round(hp.effectiveMax)}` : "";
   const st = bar(r.st, maxSt(d), 14, exhausted(p) ? "§4" : "§e");
   const mp = bar(r.mp, maxMp(d), 10, "§b");
   const pct = Math.floor((d.xp / xpToNext(d.lvl)) * 100);
   const cls = CLASS_BY_ID.get(d.cls);
-  let oc = "";
-  if (d.cls === "feiticeiro" && r.overcharge > 0) oc = ` §d✦${r.overcharge}`;
+  let extra = "";
+  if (d.cls === "feiticeiro" && r.overcharge > 0) extra += ` §d✦${r.overcharge}`;
+  if (t < r.beastUntil) extra += " §2[Fera]";
+  // habilidade selecionada (classe ou racial) + recarga
+  const list = unlockedAbilities(p);
+  if (list.length) {
+    const a = list[Math.min(d.abil, list.length - 1)];
+    const ready = r.cd.get(a.id) ?? 0;
+    const mark = a.racial ? "★" : "›";
+    extra += t < ready ? ` §7${mark}§c${Math.ceil((ready - t) / 20)}s` : ` §7${mark}§a●`;
+  }
   const tag = cls ? `${cls.color}${cls.name.slice(0, 3).toUpperCase()}` : "§7---";
-  p.onScreenDisplay.setActionBar(`${hpTxt}  §lST§r ${st}  §lMP§r ${mp}${oc}  ${tag} §7Nv${d.lvl} ${pct}%`);
+  p.onScreenDisplay.setActionBar(`${hpTxt}  §lST§r ${st}  §lMP§r ${mp}${extra}  ${tag} §7Nv${d.lvl} ${pct}%`);
 }
 
 // --------------- laço ---------------

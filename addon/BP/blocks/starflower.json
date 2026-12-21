@@ -1,0 +1,31 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "fendas:starflower",
+      "menu_category": {
+        "category": "construction",
+        "group": "minecraft:itemGroup.name.stone"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "fendas_starflower",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:map_color": "#7ee0e8",
+      "minecraft:collision_box": false,
+      "minecraft:light_emission": 8,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:loot": "loot_tables/blocks/starflower.json"
+    }
+  }
+}

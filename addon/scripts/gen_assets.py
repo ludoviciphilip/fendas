@@ -128,7 +128,7 @@ geo = {
     "format_version": "1.12.0",
     "minecraft:geometry": [{
         "description": {"identifier": "geometry.fendas.zefira", "texture_width": 128, "texture_height": 64,
-                        "visible_bounds_width": 4, "visible_bounds_height": 5, "visible_bounds_offset": [0, 2, 0]},
+                        "visible_bounds_width": 4, "visible_bounds_height": 5, "visible_bounds_offset": [0, 3, 0]},
         "bones": [
             {"name": "root", "pivot": [0, 0, 0]},
             {"name": "robe", "parent": "root", "pivot": [0, 14, 0], "cubes": [

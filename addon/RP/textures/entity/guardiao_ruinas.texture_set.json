@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "guardiao_ruinas",
+    "metalness_emissive_roughness": "guardiao_ruinas_mer"
+  }
+}
