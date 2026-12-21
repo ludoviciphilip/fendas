@@ -1393,14 +1393,19 @@ function saveVillages(v: VillageRecord[]) {
   worldSet("villages", v);
 }
 
-/** primeiro lugar em que dá pra ficar em pé, subindo a partir de y0-1: bloco firme embaixo e 2 de ar */
-function floorAt(dim: Dimension, x: number, z: number, y0: number): number | undefined {
+/** piso livre mais próximo do posto: bloco firme embaixo e 2 de ar, no nível do chão (até +2). Se o posto cai
+ *  num móvel ou parede, tenta em volta (até 4 blocos) antes de aceitar algo mais alto. */
+function floorAt(dim: Dimension, x: number, z: number, y0: number): Vector3 | undefined {
+  const free = (px: number, y: number, pz: number) => {
+    const under = dim.getBlock({ x: px, y: y - 1, z: pz });
+    return !!under && !under.isAir && !under.isLiquid && !!dim.getBlock({ x: px, y, z: pz })?.isAir && !!dim.getBlock({ x: px, y: y + 1, z: pz })?.isAir;
+  };
+  const around: [number, number][] = [];
+  for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) around.push([dx, dz]);
+  around.sort((m, n) => Math.hypot(...m) - Math.hypot(...n));
   try {
-    for (let y = y0 - 1; y <= y0 + 14; y++) {
-      const under = dim.getBlock({ x, y: y - 1, z });
-      if (!under || under.isAir || under.isLiquid) continue;
-      if (dim.getBlock({ x, y, z })?.isAir && dim.getBlock({ x, y: y + 1, z })?.isAir) return y;
-    }
+    for (const [dx, dz] of around) for (const y of [y0, y0 + 1, y0 - 1, y0 + 2]) if (free(x + dx, y, z + dz)) return { x: x + dx, y, z: z + dz };
+    for (let y = y0 + 3; y <= y0 + 14; y++) if (free(x, y, z)) return { x, y, z };
   } catch {}
   return undefined;
 }
@@ -1419,8 +1424,8 @@ function registerVillageRecord(plan: VillagePlan, center: Vector3, siteId: strin
       const half = def ? Math.max(def.w, def.d) / 2 + 1 : 4;
       return (q.dy ?? 0) > 0 && Math.abs(q.dx - p.dx) <= half && Math.abs(q.dz - p.dz) <= half;
     });
-    const y = floorAt(dim, x, z, Math.round(center.y) + (b?.dy ?? 0)) ?? Math.round(center.y);
-    return { tag: `vila_post:${siteId}:${i}`, role: p.role, pos: { x: x + 0.5, y, z: z + 0.5 }, name: r.pick(race.names), chainId: p.chainId };
+    const at = floorAt(dim, x, z, Math.round(center.y) + (b?.dy ?? 0)) ?? { x, y: Math.round(center.y), z };
+    return { tag: `vila_post:${siteId}:${i}`, role: p.role, pos: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, name: r.pick(race.names), chainId: p.chainId };
   });
   const list = villages();
   list.push({ id: siteId, raceId: plan.raceId, center, posts });
