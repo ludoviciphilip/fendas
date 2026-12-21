@@ -1,6 +1,6 @@
 import { BlockPermutation, BlockVolume, Dimension, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
-import { DIM_EXP, alive, broadcast, living, log, msg, now, particle, playersNear, ring, rng, sound } from "../core/util";
+import { COL, DIM_EXP, alive, fx, broadcast, living, log, msg, now, particle, playersNear, ring, rng, sound } from "../core/util";
 import { KeyInfo, MODIFIERS, makeKey } from "../core/items";
 import { awaitJob, setExpFallHandler, toSantuario, withArea } from "../realm/arquipelago";
 import { rewardItems, spawnMob } from "../realm/mobs";
@@ -283,13 +283,60 @@ function lootFor(lvl: number, R: ReturnType<typeof rng>): ItemStack[] {
   return out;
 }
 
+// ---------------- baús compartilhados ----------------
+// Cada membro do grupo abre o MESMO baú e recebe a própria rolagem de loot (nada de "quem chegar primeiro").
+interface SharedChest {
+  exp: string;
+  lvl: number;
+  seed: number;
+  room: Room;
+  claimed: Set<string>;
+}
+const chests = new Map<string, SharedChest>();
+export const isSharedChest = (v: Vector3) => chests.has(ckey(v));
+export const sharedChestAt = (v: Vector3) => chests.get(ckey(v));
+const ckey = (v: Vector3) => `${Math.floor(v.x)},${Math.floor(v.y)},${Math.floor(v.z)}`;
+
 function placeChest(e: Expedition, r: Room, R: ReturnType<typeof rng>) {
   const dim = dimE();
   const c = roomCenter(e, r);
   const pos = { x: Math.floor(c.x), y: Math.floor(c.y), z: Math.floor(c.z) };
   dim.setBlockType(pos, "minecraft:chest");
-  const inv = dim.getBlock(pos)?.getComponent("minecraft:inventory")?.container;
-  if (inv) for (const it of lootFor(e.lvl, R)) inv.addItem(it);
+  chests.set(ckey(pos), { exp: e.id, lvl: e.lvl, seed: R.int(0, 0x7fffffff), room: r, claimed: new Set() });
+  fx(dim, "fendas:column", pos, { color: COL.sagrado, radius: 0.6, count: 20, speed: 2 });
+}
+
+function hashId(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+export function openSharedChest(p: Player, pos: Vector3, ch: SharedChest) {
+  const e = exps.get(ch.exp);
+  if (ch.room.mimic && e) {
+    ch.room.mimic = false;
+    spawnWave(e, ch.room, 1, ["andarilho"], { name: "§5Mímico", hpmul: 2 });
+    for (const pl of dimE().getPlayers({ location: pos, maxDistance: 40 })) msg(pl, "§5O baú tinha dentes! §7Derrotem o Mímico e o baú continua aí.");
+    return;
+  }
+  if (ch.claimed.has(p.id)) {
+    p.onScreenDisplay.setActionBar("§7Você já pegou a sua parte deste baú.");
+    return;
+  }
+  ch.claimed.add(p.id);
+  const items = lootFor(ch.lvl, rng((ch.seed ^ hashId(p.id)) >>> 0));
+  rewardItems(p, items);
+  const at = { x: pos.x + 0.5, y: pos.y + 1, z: pos.z + 0.5 };
+  fx(p.dimension, "fendas:burst", at, { color: COL.sagrado, count: 24, speed: 3 });
+  fx(p.dimension, "fendas:mote", at, { color: COL.branco, count: 10, speed: 1 });
+  sound(p.dimension, "random.chestopen", at, 0.8, 1);
+  sound(p.dimension, "random.orb", at, 0.6, 1.3);
+  const names = items.map((it) => `${it.amount}× ${it.typeId.replace(/^\w+:/, "").replace(/_/g, " ")}`).join("§7, §f");
+  msg(p, `§6Sua parte do baú: §f${names}`);
+  const party = e?.party.length ?? 1;
+  const left = Math.max(0, party - ch.claimed.size);
+  p.onScreenDisplay.setActionBar(left ? `§eLoot compartilhado: §7faltam ${left} do grupo abrirem` : "§aTodo o grupo pegou sua parte.");
 }
 
 // ---------------- início ----------------
@@ -504,6 +551,7 @@ function completeExpedition(e: Expedition, r: Room) {
 
 function cleanup(e: Expedition) {
   exps.delete(e.id);
+  for (const [k, ch] of chests) if (ch.exp === e.id) chests.delete(k);
   const dim = dimE();
   const o = e.origin;
   void withArea(dim, "fendas_expc_" + e.slot, { x: o.x - 2, y: o.y - 2, z: o.z - 2 }, { x: o.x + GRID * CELL + 2, y: o.y + H + 2, z: o.z + GRID * CELL + 2 }, async () => {
@@ -671,21 +719,25 @@ export function startExpeditions() {
       }
   });
 
-  world.afterEvents.blockContainerOpened?.subscribe?.((ev: any) => {
-    try {
-      if (ev.block?.dimension?.id !== DIM_EXP) return;
-      const loc = ev.block.location;
-      for (const e of exps.values())
-        for (const r of e.rooms) {
-          if (r.type !== "tesouro" || !r.mimic) continue;
-          const c = roomCenter(e, r);
-          if (Math.floor(c.x) === loc.x && Math.floor(c.z) === loc.z) {
-            r.mimic = false;
-            spawnWave(e, r, 1, ["andarilho"], { name: "§5Mímico", hpmul: 2 });
-            msg(ev.player ?? ev.source, "§5O baú tinha dentes!");
-          }
-        }
-    } catch {}
+  // baús compartilhados: abrir = receber a própria rolagem; não dá para quebrar
+  world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    if (ev.block.dimension.id !== DIM_EXP) return;
+    const ch = chests.get(ckey(ev.block.location));
+    if (!ch) return;
+    ev.cancel = true;
+    if (!ev.isFirstEvent) return;
+    const p = ev.player;
+    const pos = { ...ev.block.location };
+    system.run(() => {
+      try {
+        openSharedChest(p, pos, ch);
+      } catch (err) {
+        log("baú", String(err));
+      }
+    });
+  });
+  world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+    if (ev.block.dimension.id === DIM_EXP && chests.has(ckey(ev.block.location))) ev.cancel = true;
   });
 
   world.afterEvents.entityDie.subscribe((ev) => {

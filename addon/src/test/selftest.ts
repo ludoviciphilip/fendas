@@ -3,7 +3,7 @@ import { DIM_ARQ, DIM_EXP, log } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
 import { ALTAR_POS, BELL_POS, BOARD_POS, ISLANDS, PILLARS, SANT, SHOP_POS, TRONO, arqDim, ensureGenerated, withArea } from "../realm/arquipelago";
 import { bossState, despawnBoss, summonZefira } from "../boss/zefira";
-import { expeditions, planLayout, startExpedition } from "../dungeon/expedicao";
+import { expeditions, isSharedChest, planLayout, startExpedition } from "../dungeon/expedicao";
 import { MOBS, createNemesis, nemesisAll, spawnMob, spawnNemesis } from "../realm/mobs";
 import { ABILITIES } from "../classes/abilities";
 import { CLASSES } from "../classes/defs";
@@ -112,7 +112,10 @@ async function testExp(lvl: number) {
       if (wall && !wall.isAir && inner?.isAir) roomsOk++;
       if (r.type === "descanso") check("fogueira na sala de descanso", dim.getBlock({ x: o.x + 8, y: o.y + 1, z: o.z + 8 })?.typeId === "minecraft:campfire");
       if (r.type === "puzzle") check("3 alavancas no puzzle", (r.levers ?? []).every((l) => dim.getBlock(l)?.typeId === "minecraft:lever"));
-      if (r.type === "tesouro") check("baú na sala de tesouro", dim.getBlock({ x: o.x + 8, y: o.y + 1, z: o.z + 8 })?.typeId === "minecraft:chest");
+      if (r.type === "tesouro") {
+        check("baú na sala de tesouro", dim.getBlock({ x: o.x + 8, y: o.y + 1, z: o.z + 8 })?.typeId === "minecraft:chest");
+        check("baú de tesouro é compartilhado", isSharedChest({ x: o.x + 8, y: o.y + 1, z: o.z + 8 }));
+      }
     }
     check(`paredes e interior das ${e.rooms.length} salas`, roomsOk === e.rooms.length, `${roomsOk}/${e.rooms.length}`);
     // mapa ASCII

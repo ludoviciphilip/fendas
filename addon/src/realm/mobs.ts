@@ -1,6 +1,6 @@
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, worldGet, worldSet } from "../core/data";
-import { alive, broadcast, dealDamage, distXZ, log, msg, now, particle, playersNear, rand, sound } from "../core/util";
+import { COL, alive, broadcast, fx, dealDamage, distXZ, log, msg, now, particle, playersNear, rand, sound } from "../core/util";
 import { addXp } from "../combat/state";
 import { hurtHooks } from "../combat/combat";
 
@@ -255,13 +255,13 @@ export function startMobs() {
       addXp(killer, xp);
       for (const o of playersNear(dim, loc, 32)) if (o.id !== killer.id) addXp(o, xp * 0.7);
     }
-    // loot
-    for (const [item, ch, lo, hi] of custom?.drops ?? []) {
-      if (Math.random() < ch) {
-        try {
-          dim.spawnItem(new ItemStack(item, lo + Math.floor(Math.random() * (hi - lo + 1))), loc);
-        } catch {}
-      }
+    // loot compartilhado: cada jogador por perto (32 blocos) rola o próprio drop, direto no inventário
+    const looters = sharedLooters(killer, dim, loc);
+    for (const pl of looters) {
+      const got: ItemStack[] = [];
+      for (const [item, ch, lo, hi] of custom?.drops ?? [])
+        if (Math.random() < ch) got.push(new ItemStack(item, lo + Math.floor(Math.random() * (hi - lo + 1))));
+      if (got.length) lootFx(pl, got);
     }
     if (isNemesis) {
       const all = nemesisAll();
@@ -271,10 +271,7 @@ export function startMobs() {
         nemesisSave(all);
         broadcast(`§6★ ${killer.name} derrotou ${nemesisLabel(n)}§6!`);
       }
-      try {
-        dim.spawnItem(new ItemStack("fendas:selo_vento", 1), loc);
-        dim.spawnItem(new ItemStack("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1)), loc);
-      } catch {}
+      for (const pl of looters) lootFx(pl, [new ItemStack("fendas:selo_vento", 1), new ItemStack("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1))]);
     }
     for (const h of killHooks) {
       try {
@@ -356,6 +353,21 @@ export function nearestPlayerDist(dim: Dimension, loc: Vector3) {
   let best = 1e9;
   for (const p of dim.getPlayers()) best = Math.min(best, distXZ(p.location, loc));
   return best;
+}
+
+function sharedLooters(killer: Player, dim: Dimension, loc: Vector3): Player[] {
+  const out = [killer];
+  try {
+    for (const o of dim.getPlayers({ location: loc, maxDistance: 32 })) if (o.id !== killer.id) out.push(o);
+  } catch {}
+  return out;
+}
+function lootFx(p: Player, items: ItemStack[]) {
+  rewardItems(p, items);
+  try {
+    fx(p.dimension, "fendas:mote", { ...p.location, y: p.location.y + 1.2 }, { color: COL.sagrado, count: 6, speed: 0.8, size: 0.08 });
+    sound(p.dimension, "random.pop", p.location, 0.4, 1.4);
+  } catch {}
 }
 
 export function rewardItems(p: Player, items: ItemStack[]) {

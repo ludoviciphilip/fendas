@@ -12,7 +12,7 @@ import { tryDodge } from "../combat/combat";
 import { CLASSES } from "../classes/defs";
 import { ISLAND_BY_ID, SANT_SPAWN, TRONO, arqDim, ensureGenerated, goArq, goHome } from "../realm/arquipelago";
 import { createNemesis, spawnMob, spawnNemesis, nemesisAll } from "../realm/mobs";
-import { expeditions, startExpedition } from "../dungeon/expedicao";
+import { expeditions, openSharedChest, sharedChestAt, startExpedition } from "../dungeon/expedicao";
 import { claimQuest, ensureDaily } from "../quests/quests";
 import { despawnBoss, summonZefira, bossState } from "../boss/zefira";
 import { makeKey } from "../core/items";
@@ -297,6 +297,22 @@ async function testExpedition(p: Player) {
     return false;
   })());
   check("missão de expedição concluída", d.quests.find((q) => q.id === "t3")?.done ?? false);
+  // baú final compartilhado: cada um pega a própria parte, uma vez
+  {
+    const g0 = e.rooms.find((r) => r.type === "guardiao")!;
+    const pos = { x: Math.floor(e.origin.x + g0.i * 16 + 8.5), y: Math.floor(e.origin.y + 1), z: Math.floor(e.origin.z + g0.j * 16 + 8.5) };
+    const ch = sharedChestAt(pos);
+    check("baú final é compartilhado", !!ch, JSON.stringify(pos));
+    if (ch) {
+      ch.room.mimic = false;
+      const before = countItem(p, "fendas:pena_celeste");
+      openSharedChest(p, pos, ch);
+      const mid = countItem(p, "fendas:pena_celeste");
+      openSharedChest(p, pos, ch);
+      check("baú: jogador recebe a parte dele", mid > before, `${before}→${mid}`);
+      check("baú: não pega duas vezes", countItem(p, "fendas:pena_celeste") === mid);
+    }
+  }
   // sai pelo portal do guardião
   const g = e.rooms.find((r) => r.type === "guardiao")!;
   p.teleport({ x: e.origin.x + g.i * 16 + 8.5, y: e.origin.y + 1, z: e.origin.z + g.j * 16 + 12.5 });

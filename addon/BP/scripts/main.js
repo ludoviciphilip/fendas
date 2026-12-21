@@ -2382,13 +2382,12 @@ function startMobs() {
       addXp(killer, xp);
       for (const o of playersNear(dim, loc, 32)) if (o.id !== killer.id) addXp(o, xp * 0.7);
     }
-    for (const [item, ch, lo, hi] of custom?.drops ?? []) {
-      if (Math.random() < ch) {
-        try {
-          dim.spawnItem(new ItemStack2(item, lo + Math.floor(Math.random() * (hi - lo + 1))), loc);
-        } catch {
-        }
-      }
+    const looters = sharedLooters(killer, dim, loc);
+    for (const pl of looters) {
+      const got = [];
+      for (const [item, ch, lo, hi] of custom?.drops ?? [])
+        if (Math.random() < ch) got.push(new ItemStack2(item, lo + Math.floor(Math.random() * (hi - lo + 1))));
+      if (got.length) lootFx(pl, got);
     }
     if (isNemesis) {
       const all = nemesisAll();
@@ -2398,11 +2397,7 @@ function startMobs() {
         nemesisSave(all);
         broadcast(`\xA76\u2605 ${killer.name} derrotou ${nemesisLabel(n)}\xA76!`);
       }
-      try {
-        dim.spawnItem(new ItemStack2("fendas:selo_vento", 1), loc);
-        dim.spawnItem(new ItemStack2("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1)), loc);
-      } catch {
-      }
+      for (const pl of looters) lootFx(pl, [new ItemStack2("fendas:selo_vento", 1), new ItemStack2("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1))]);
     }
     for (const h of killHooks) {
       try {
@@ -2473,6 +2468,22 @@ function startMobs() {
   });
 }
 function markNemesisLoose(_id) {
+}
+function sharedLooters(killer, dim, loc) {
+  const out = [killer];
+  try {
+    for (const o of dim.getPlayers({ location: loc, maxDistance: 32 })) if (o.id !== killer.id) out.push(o);
+  } catch {
+  }
+  return out;
+}
+function lootFx(p, items) {
+  rewardItems(p, items);
+  try {
+    fx(p.dimension, "fendas:mote", { ...p.location, y: p.location.y + 1.2 }, { color: COL.sagrado, count: 6, speed: 0.8, size: 0.08 });
+    sound(p.dimension, "random.pop", p.location, 0.4, 1.4);
+  } catch {
+  }
 }
 function rewardItems(p, items) {
   const inv = p.getComponent("minecraft:inventory")?.container;
@@ -3785,13 +3796,47 @@ function lootFor(lvl, R) {
   if (lvl >= 4 && R.chance(0.08 * lvl)) out.push(new ItemStack5("minecraft:netherite_scrap", 1));
   return out;
 }
+var chests = /* @__PURE__ */ new Map();
+var isSharedChest = (v) => chests.has(ckey(v));
+var ckey = (v) => `${Math.floor(v.x)},${Math.floor(v.y)},${Math.floor(v.z)}`;
 function placeChest(e, r, R) {
   const dim = dimE();
   const c = roomCenter(e, r);
   const pos = { x: Math.floor(c.x), y: Math.floor(c.y), z: Math.floor(c.z) };
   dim.setBlockType(pos, "minecraft:chest");
-  const inv = dim.getBlock(pos)?.getComponent("minecraft:inventory")?.container;
-  if (inv) for (const it of lootFor(e.lvl, R)) inv.addItem(it);
+  chests.set(ckey(pos), { exp: e.id, lvl: e.lvl, seed: R.int(0, 2147483647), room: r, claimed: /* @__PURE__ */ new Set() });
+  fx(dim, "fendas:column", pos, { color: COL.sagrado, radius: 0.6, count: 20, speed: 2 });
+}
+function hashId(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+function openSharedChest(p, pos, ch) {
+  const e = exps.get(ch.exp);
+  if (ch.room.mimic && e) {
+    ch.room.mimic = false;
+    spawnWave(e, ch.room, 1, ["andarilho"], { name: "\xA75M\xEDmico", hpmul: 2 });
+    for (const pl of dimE().getPlayers({ location: pos, maxDistance: 40 })) msg(pl, "\xA75O ba\xFA tinha dentes! \xA77Derrotem o M\xEDmico e o ba\xFA continua a\xED.");
+    return;
+  }
+  if (ch.claimed.has(p.id)) {
+    p.onScreenDisplay.setActionBar("\xA77Voc\xEA j\xE1 pegou a sua parte deste ba\xFA.");
+    return;
+  }
+  ch.claimed.add(p.id);
+  const items = lootFor(ch.lvl, rng((ch.seed ^ hashId(p.id)) >>> 0));
+  rewardItems(p, items);
+  const at = { x: pos.x + 0.5, y: pos.y + 1, z: pos.z + 0.5 };
+  fx(p.dimension, "fendas:burst", at, { color: COL.sagrado, count: 24, speed: 3 });
+  fx(p.dimension, "fendas:mote", at, { color: COL.branco, count: 10, speed: 1 });
+  sound(p.dimension, "random.chestopen", at, 0.8, 1);
+  sound(p.dimension, "random.orb", at, 0.6, 1.3);
+  const names = items.map((it) => `${it.amount}\xD7 ${it.typeId.replace(/^\w+:/, "").replace(/_/g, " ")}`).join("\xA77, \xA7f");
+  msg(p, `\xA76Sua parte do ba\xFA: \xA7f${names}`);
+  const party = e?.party.length ?? 1;
+  const left = Math.max(0, party - ch.claimed.size);
+  p.onScreenDisplay.setActionBar(left ? `\xA7eLoot compartilhado: \xA77faltam ${left} do grupo abrirem` : "\xA7aTodo o grupo pegou sua parte.");
 }
 function scaling(e) {
   const n = Math.max(1, e.party.length);
@@ -3991,6 +4036,7 @@ function completeExpedition(e, r) {
 }
 function cleanup(e) {
   exps.delete(e.id);
+  for (const [k, ch] of chests) if (ch.exp === e.id) chests.delete(k);
   const dim = dimE();
   const o = e.origin;
   void withArea(dim, "fendas_expc_" + e.slot, { x: o.x - 2, y: o.y - 2, z: o.z - 2 }, { x: o.x + GRID * CELL + 2, y: o.y + H + 2, z: o.z + GRID * CELL + 2 }, async () => {
@@ -4150,22 +4196,24 @@ function startExpeditions() {
         }
       }
   });
-  world12.afterEvents.blockContainerOpened?.subscribe?.((ev) => {
-    try {
-      if (ev.block?.dimension?.id !== DIM_EXP) return;
-      const loc = ev.block.location;
-      for (const e of exps.values())
-        for (const r of e.rooms) {
-          if (r.type !== "tesouro" || !r.mimic) continue;
-          const c = roomCenter(e, r);
-          if (Math.floor(c.x) === loc.x && Math.floor(c.z) === loc.z) {
-            r.mimic = false;
-            spawnWave(e, r, 1, ["andarilho"], { name: "\xA75M\xEDmico", hpmul: 2 });
-            msg(ev.player ?? ev.source, "\xA75O ba\xFA tinha dentes!");
-          }
-        }
-    } catch {
-    }
+  world12.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    if (ev.block.dimension.id !== DIM_EXP) return;
+    const ch = chests.get(ckey(ev.block.location));
+    if (!ch) return;
+    ev.cancel = true;
+    if (!ev.isFirstEvent) return;
+    const p = ev.player;
+    const pos = { ...ev.block.location };
+    system11.run(() => {
+      try {
+        openSharedChest(p, pos, ch);
+      } catch (err) {
+        log("ba\xFA", String(err));
+      }
+    });
+  });
+  world12.beforeEvents.playerBreakBlock.subscribe((ev) => {
+    if (ev.block.dimension.id === DIM_EXP && chests.has(ckey(ev.block.location))) ev.cancel = true;
   });
   world12.afterEvents.entityDie.subscribe((ev) => {
     const d = ev.deadEntity;
@@ -4886,7 +4934,10 @@ async function testExp(lvl) {
       if (wall && !wall.isAir && inner?.isAir) roomsOk++;
       if (r.type === "descanso") check("fogueira na sala de descanso", dim.getBlock({ x: o.x + 8, y: o.y + 1, z: o.z + 8 })?.typeId === "minecraft:campfire");
       if (r.type === "puzzle") check("3 alavancas no puzzle", (r.levers ?? []).every((l) => dim.getBlock(l)?.typeId === "minecraft:lever"));
-      if (r.type === "tesouro") check("ba\xFA na sala de tesouro", dim.getBlock({ x: o.x + 8, y: o.y + 1, z: o.z + 8 })?.typeId === "minecraft:chest");
+      if (r.type === "tesouro") {
+        check("ba\xFA na sala de tesouro", dim.getBlock({ x: o.x + 8, y: o.y + 1, z: o.z + 8 })?.typeId === "minecraft:chest");
+        check("ba\xFA de tesouro \xE9 compartilhado", isSharedChest({ x: o.x + 8, y: o.y + 1, z: o.z + 8 }));
+      }
     }
     check(`paredes e interior das ${e.rooms.length} salas`, roomsOk === e.rooms.length, `${roomsOk}/${e.rooms.length}`);
     const sym = { entrada: "E", combate: "C", elite: "X", plataformas: "P", armadilha: "A", puzzle: "?", tesouro: "$", descanso: "F", guardiao: "G" };
