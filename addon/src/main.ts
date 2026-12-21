@@ -130,11 +130,12 @@ system.beforeEvents.startup.subscribe((ev) => {
       asPlayer(origin, (p) => {
         const run = (c: string) => () => void p.runCommand(c);
         const seq: [string, () => void][] = [
-          ["§aD§f vanilla /playanimation — dormindo", run(`playanimation @s animation.player.sleeping none 0 "" fendas_dbg_d`)],
-          ["§aE§f vanilla /playanimation — comemorar", run(`playanimation @s animation.humanoid.celebrating none 0 "" fendas_dbg_e`)],
-          ["§bF§f nossa antiga (v0.2) — lançar magia", run(`playanimation @s animation.fendas.cast_raise none 0 "" fendas_dbg_f`)],
-          ["§dG§f nossa nova — giro da espada", run(`playanimation @s animation.fendas.s_fin none 0 "" fendas_dbg_g`)],
-          ["§eA§f sistema por propriedade — giro da espada", () => playAct(p, "s_fin")],
+          ["§aD§f vanilla — dormindo (1,5 s)", run(`playanimation @s animation.player.sleeping none 0.1 "query.anim_time > 1.5" fendas_act`)],
+          ["§bF§f nossa antiga — lançar magia", run(`playanimation @s animation.fendas.cast_raise none 0.1 "" fendas_act`)],
+          ["§dG§f nova — giro da espada", () => playAct(p, "s_fin")],
+          ["§dH§f nova — salto do machado", () => playAct(p, "a_heavy")],
+          ["§dI§f nova — rolamento", () => playAct(p, "dodge")],
+          ["§dJ§f nova — combo de punhos", () => playAct(p, "f_c3")],
         ];
         seq.forEach(([label, fn], i) =>
           system.runTimeout(() => {
@@ -146,7 +147,7 @@ system.beforeEvents.startup.subscribe((ev) => {
             }
           }, 20 + i * 50)
         );
-        p.sendMessage("§7Fique em 3ª pessoa (F5) e me diga quais letras (D, E, F, G, A) mexeram o personagem.");
+        p.sendMessage("§7Fique em 3ª pessoa (F5) e me diga quais letras (D, F, G, H, I, J) mexeram o personagem.");
       })
   );
   cr.registerCommand(

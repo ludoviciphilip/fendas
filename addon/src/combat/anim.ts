@@ -78,41 +78,35 @@ export function heavyActId(familyId: string): ActName {
   return `${pfx}_heavy` as ActName;
 }
 
-// --------------- liga/desliga (opção do Diário → Opções, fica a cargo da UI) ---------------
-const disabled = new Set<string>();
+// --------------- liga/desliga (Diário → Opções), persistido no jogador ---------------
+const ANIM_KEY = "fendas:animOff";
 export function setAnimEnabled(p: Player, enabled: boolean) {
-  if (enabled) disabled.delete(p.id);
-  else disabled.add(p.id);
+  try {
+    p.setDynamicProperty(ANIM_KEY, enabled ? undefined : true);
+  } catch {}
 }
 export function isAnimEnabled(p: Player): boolean {
-  return !disabled.has(p.id);
+  try {
+    return p.getDynamicProperty(ANIM_KEY) !== true;
+  } catch {
+    return true;
+  }
 }
 
 // --------------- disparo ---------------
-const parity = new Map<string, number>();
-/**
- * Toca a ação `name` no jogador via entity properties (client-driven,
- * funciona em 1ª e 3ª pessoa). Para entidades que não são Player, cai no
- * `playAnimation` de sempre (mobs/NPCs não têm o problema acima).
- */
+// v0.5.3: o caminho por entity property + controller não aparece no cliente (teste do Luis:
+// nada mexeu). O /playanimation, sim, funciona no jogador (D/E/F do /fendas:animteste).
+// Todas as ações usam o MESMO controller ("fendas_act"): a nova substitui a anterior,
+// então golpes não acumulam e a pose volta ao normal quando o clipe (não-loop) acaba.
+export const lastAct = new Map<string, string>(); // para testes
 export function playAct(e: Entity, name: ActName | string) {
   if (!(e instanceof Player)) {
     rawAnim(e, name);
     return;
   }
   if (!isAnimEnabled(e)) return;
-  const idx = ACT_INDEX[name];
-  if (idx === undefined) {
-    rawAnim(e, name); // nome desconhecido: melhor tocar algo do que nada
-    return;
-  }
-  const par = (parity.get(e.id) ?? 0) ^ 1;
-  parity.set(e.id, par);
+  lastAct.set(e.id, name);
   try {
-    e.setProperty("fendas:act_n", par);
-    e.setProperty("fendas:act", idx);
-  } catch {
-    // property ausente (RP/BP antigos sem o override) — fallback antigo
-    rawAnim(e, name);
-  }
+    e.runCommand(`playanimation @s animation.fendas.${name} none 0.08 "" fendas_act`);
+  } catch {}
 }

@@ -398,33 +398,31 @@ function heavyActId(familyId) {
   const pfx = FAM_PREFIX[familyId] ?? "f";
   return `${pfx}_heavy`;
 }
-var disabled = /* @__PURE__ */ new Set();
+var ANIM_KEY = "fendas:animOff";
 function setAnimEnabled(p, enabled) {
-  if (enabled) disabled.delete(p.id);
-  else disabled.add(p.id);
+  try {
+    p.setDynamicProperty(ANIM_KEY, enabled ? void 0 : true);
+  } catch {
+  }
 }
 function isAnimEnabled(p) {
-  return !disabled.has(p.id);
+  try {
+    return p.getDynamicProperty(ANIM_KEY) !== true;
+  } catch {
+    return true;
+  }
 }
-var parity = /* @__PURE__ */ new Map();
+var lastAct = /* @__PURE__ */ new Map();
 function playAct(e, name) {
   if (!(e instanceof Player3)) {
     anim(e, name);
     return;
   }
   if (!isAnimEnabled(e)) return;
-  const idx = ACT_INDEX[name];
-  if (idx === void 0) {
-    anim(e, name);
-    return;
-  }
-  const par = (parity.get(e.id) ?? 0) ^ 1;
-  parity.set(e.id, par);
+  lastAct.set(e.id, name);
   try {
-    e.setProperty("fendas:act_n", par);
-    e.setProperty("fendas:act", idx);
+    e.runCommand(`playanimation @s animation.fendas.${name} none 0.08 "" fendas_act`);
   } catch {
-    anim(e, name);
   }
 }
 
@@ -495,7 +493,7 @@ function dashFeel(p) {
 }
 
 // src/combat/lockon.ts
-import { MolangVariableMap as MolangVariableMap2, system as system3, world as world3 } from "@minecraft/server";
+import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, MolangVariableMap as MolangVariableMap2, system as system3, world as world3 } from "@minecraft/server";
 var LOCK_CFG = {
   range: 20,
   breakRange: 26,
@@ -557,6 +555,7 @@ function toggleLock(p) {
     return;
   }
   locks.set(p.id, { target: t, lostTicks: 0 });
+  setAssist(p, true);
   let name = t.typeId.replace(/^\w+:/, "");
   try {
     if (t.nameTag) name = t.nameTag;
@@ -568,8 +567,39 @@ function toggleLock(p) {
   } catch {
   }
 }
+var assistReady = false;
+function registerAssist() {
+  try {
+    const reg = world3.getAimAssist();
+    if (!reg.getCategory("fendas:inimigos")) {
+      const c = new AimAssistCategorySettings("fendas:inimigos");
+      c.defaultEntityPriority = 0;
+      c.defaultBlockPriority = 0;
+      c.setEntityTypeFamilyPriorities({ monster: 100, fendas_inimigo: 100, boss: 120 });
+      reg.addCategory(c);
+    }
+    if (!reg.getPreset("fendas:trava")) {
+      const ps = new AimAssistPresetSettings("fendas:trava");
+      ps.defaultItemSettings = "fendas:inimigos";
+      ps.handSettings = "fendas:inimigos";
+      ps.setExcludedEntityTypeFamilyTargets(["player"]);
+      reg.addPreset(ps);
+    }
+    assistReady = true;
+  } catch (e) {
+    console.warn("[Fendas] aim assist indispon\xEDvel:", String(e));
+  }
+}
+function setAssist(p, on) {
+  if (!assistReady) return;
+  try {
+    p.getAimAssist().set(on ? { presetId: "fendas:trava", targetMode: AimAssistTargetMode.Angle, viewAngle: { x: 30, y: 30 }, distance: LOCK_CFG.range } : void 0);
+  } catch {
+  }
+}
 function release(p, why) {
   locks.delete(p.id);
+  setAssist(p, false);
   if (why)
     try {
       p.onScreenDisplay.setActionBar(why);
@@ -601,6 +631,7 @@ function marker(p, e) {
   }
 }
 function startLockOn() {
+  system3.run(registerAssist);
   system3.runInterval(() => {
     for (const [id, L] of locks) {
       const p = world3.getEntity(id);
@@ -637,9 +668,16 @@ function startLockOn() {
         const want = anglesTo(p, aimPoint(e));
         const cur = p.getRotation();
         const k = LOCK_CFG.smooth;
-        const yaw = cur.y + wrap(want.yaw - cur.y) * k;
-        const pitch = cur.x + (Math.max(-60, Math.min(60, want.pitch)) - cur.x) * k;
-        p.setRotation({ x: pitch, y: yaw });
+        const dy = wrap(want.yaw - cur.y);
+        const dp = Math.max(-60, Math.min(60, want.pitch)) - cur.x;
+        if (system3.currentTick % 2 === 0 && (Math.abs(dy) > 4 || Math.abs(dp) > 6)) {
+          const rx = (cur.x + dp * k) * Math.PI / 180;
+          const ry = (cur.y + dy * k) * Math.PI / 180;
+          const eye = p.getHeadLocation();
+          const look = { x: eye.x - Math.sin(ry) * Math.cos(rx) * 10, y: eye.y - Math.sin(rx) * 10, z: eye.z + Math.cos(ry) * Math.cos(rx) * 10 };
+          if (p.hasTag("fendas_simulado")) p.setRotation({ x: rx * 180 / Math.PI, y: ry * 180 / Math.PI });
+          else p.teleport(p.location, { facingLocation: look, keepVelocity: true });
+        }
       } catch {
       }
       if (system3.currentTick % 2 === 0) marker(p, e);
@@ -6573,11 +6611,12 @@ system18.beforeEvents.startup.subscribe((ev) => {
     (origin) => asPlayer(origin, (p) => {
       const run = (c) => () => void p.runCommand(c);
       const seq = [
-        ["\xA7aD\xA7f vanilla /playanimation \u2014 dormindo", run(`playanimation @s animation.player.sleeping none 0 "" fendas_dbg_d`)],
-        ["\xA7aE\xA7f vanilla /playanimation \u2014 comemorar", run(`playanimation @s animation.humanoid.celebrating none 0 "" fendas_dbg_e`)],
-        ["\xA7bF\xA7f nossa antiga (v0.2) \u2014 lan\xE7ar magia", run(`playanimation @s animation.fendas.cast_raise none 0 "" fendas_dbg_f`)],
-        ["\xA7dG\xA7f nossa nova \u2014 giro da espada", run(`playanimation @s animation.fendas.s_fin none 0 "" fendas_dbg_g`)],
-        ["\xA7eA\xA7f sistema por propriedade \u2014 giro da espada", () => playAct(p, "s_fin")]
+        ["\xA7aD\xA7f vanilla \u2014 dormindo (1,5 s)", run(`playanimation @s animation.player.sleeping none 0.1 "query.anim_time > 1.5" fendas_act`)],
+        ["\xA7bF\xA7f nossa antiga \u2014 lan\xE7ar magia", run(`playanimation @s animation.fendas.cast_raise none 0.1 "" fendas_act`)],
+        ["\xA7dG\xA7f nova \u2014 giro da espada", () => playAct(p, "s_fin")],
+        ["\xA7dH\xA7f nova \u2014 salto do machado", () => playAct(p, "a_heavy")],
+        ["\xA7dI\xA7f nova \u2014 rolamento", () => playAct(p, "dodge")],
+        ["\xA7dJ\xA7f nova \u2014 combo de punhos", () => playAct(p, "f_c3")]
       ];
       seq.forEach(
         ([label, fn], i) => system18.runTimeout(() => {
@@ -6589,7 +6628,7 @@ system18.beforeEvents.startup.subscribe((ev) => {
           }
         }, 20 + i * 50)
       );
-      p.sendMessage("\xA77Fique em 3\xAA pessoa (F5) e me diga quais letras (D, E, F, G, A) mexeram o personagem.");
+      p.sendMessage("\xA77Fique em 3\xAA pessoa (F5) e me diga quais letras (D, F, G, H, I, J) mexeram o personagem.");
     })
   );
   cr.registerCommand(

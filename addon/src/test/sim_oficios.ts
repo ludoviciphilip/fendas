@@ -135,6 +135,7 @@ async function runLock() {
   const o = { x: sp.x + 4, y: Y, z: sp.z + 4 };
   const p = spawnSimulatedPlayer({ dimension: ow, x: sp.x + 0.5, y: 120, z: sp.z + 0.5 }, "Mira" + (system.currentTick % 1000), GameMode.Survival);
   await wait(40);
+  p.addTag("fendas_simulado");
   try {
     p.teleport({ x: o.x + 0.5, y: Y + 1, z: o.z + 0.5 });
     await wait(20);

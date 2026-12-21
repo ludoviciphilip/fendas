@@ -39,7 +39,7 @@ GEN_IDS = [a for a in ACTS if a not in ("none", "cast_forward", "cast_raise", "r
 # ------------------------------------------------------------ keyframes
 def kf(*pairs):
     """pairs = (t, [x,y,z]) ; t em segundos (absoluto)."""
-    return {f"{t:.3f}": v for t, v in pairs}
+    return {f"{t:.2f}": v for t, v in pairs}
 
 def bone(rot_pairs=None, pos_pairs=None):
     b = {}
@@ -61,9 +61,6 @@ def mirror_to_item(bones):
 def anim_def(length, bones, loop=False):
     # rightItem é FILHO de rightArm: copiar a rotação dobrava o giro. Braços/corpo sobrescrevem o vanilla durante a ação.
     bones = {k: dict(v) for k, v in bones.items()}
-    for b in ("rightArm", "leftArm"):
-        if b in bones:
-            bones[b]["override_previous_animation"] = True
     d = {"animation_length": length, "bones": bones}
     if loop:
         d["loop"] = True
@@ -295,63 +292,4 @@ for act in GEN_IDS:
     json.dumps({"format_version": "1.8.0", "animations": anims}, indent=1)
 )
 
-# ------------------------------------------------------------ animation controller
-# Nomes CURTOS (fendas_<ação>) — controllers só enxergam o mapa "animations" da entidade cliente;
-# por isso este script também registra os nomes em RP/entity/player.entity.json.
-# Disparo por MUDANÇA: chave = act*2 + act_n; v.fendas_key guarda a última tocada.
-SHORT = {act: f"fendas_{act}" for act in ACTS if act != "none"}
-KEY = "(query.property('fendas:act') * 2 + query.property('fendas:act_n'))"
-
-def enter_cond(i, p):
-    return f"query.property('fendas:act') == {i} && query.property('fendas:act_n') == {p} && {KEY} != v.fendas_key"
-
-states = {
-    "default": {
-        "transitions": [{f"act_{i}_{p}": enter_cond(i, p)} for i, act in enumerate(ACTS) if act != "none" for p in (0, 1)],
-    }
-}
-for i, act in enumerate(ACTS):
-    if act == "none":
-        continue
-    for p in (0, 1):
-        tr = [{"default": "q.any_animation_finished"}]
-        for j, act2 in enumerate(ACTS):
-            if act2 == "none":
-                continue
-            for q in (0, 1):
-                if (j, q) != (i, p):
-                    tr.append({f"act_{j}_{q}": enter_cond(j, q)})
-        states[f"act_{i}_{p}"] = {
-            "animations": [SHORT[act]],
-            "on_entry": [f"v.fendas_key = {i * 2 + p};"],
-            "blend_transition": 0.06,
-            "transitions": tr,
-        }
-
-ac = {
-    "format_version": "1.10.0",
-    "animation_controllers": {
-        "controller.animation.fendas.player_acts": {"initial_state": "default", "states": states}
-    },
-}
-(RP / "animation_controllers").mkdir(parents=True, exist_ok=True)
-(RP / "animation_controllers" / "fendas_player_acts.animation_controllers.json").write_text(json.dumps(ac, indent=1))
-
-# registra os nomes curtos + inicialização na entidade cliente do jogador (idempotente)
-pe = RP / "entity" / "player.entity.json"
-ent = json.loads(pe.read_text())
-desc = ent["minecraft:client_entity"]["description"]
-anims_map = desc.setdefault("animations", {})
-for act, short in SHORT.items():
-    anims_map[short] = f"animation.fendas.{act}"
-anims_map["fendas_acts"] = "controller.animation.fendas.player_acts"
-scr = desc.setdefault("scripts", {})
-init = scr.setdefault("initialize", [])
-if not any("fendas_key" in x for x in init):
-    init.append("v.fendas_key = -1;")
-anim_list = scr.setdefault("animate", [])
-if "fendas_acts" not in anim_list:
-    anim_list.append("fendas_acts")
-pe.write_text(json.dumps(ent, indent=1))
-
-print("animações de combate geradas:", len(anims), "| estados do controller:", len(states))
+print("animações de combate geradas:", len(anims))

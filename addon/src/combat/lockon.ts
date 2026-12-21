@@ -1,4 +1,4 @@
-import { Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
+import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
 import { COL, isEnemy, living, msg } from "../core/util";
 
@@ -78,6 +78,7 @@ export function toggleLock(p: Player) {
     return;
   }
   locks.set(p.id, { target: t, lostTicks: 0 });
+  setAssist(p, true);
   let name = t.typeId.replace(/^\w+:/, "");
   try {
     if (t.nameTag) name = t.nameTag;
@@ -88,8 +89,40 @@ export function toggleLock(p: Player) {
   } catch {}
 }
 
+// assistência de mira nativa (puxa a mira suavemente para monstros) enquanto travado
+let assistReady = false;
+function registerAssist() {
+  try {
+    const reg = world.getAimAssist();
+    if (!reg.getCategory("fendas:inimigos")) {
+      const c = new AimAssistCategorySettings("fendas:inimigos");
+      c.defaultEntityPriority = 0;
+      c.defaultBlockPriority = 0;
+      c.setEntityTypeFamilyPriorities({ monster: 100, fendas_inimigo: 100, boss: 120 });
+      reg.addCategory(c);
+    }
+    if (!reg.getPreset("fendas:trava")) {
+      const ps = new AimAssistPresetSettings("fendas:trava");
+      ps.defaultItemSettings = "fendas:inimigos";
+      ps.handSettings = "fendas:inimigos";
+      ps.setExcludedEntityTypeFamilyTargets(["player"]);
+      reg.addPreset(ps);
+    }
+    assistReady = true;
+  } catch (e) {
+    console.warn("[Fendas] aim assist indisponível:", String(e));
+  }
+}
+function setAssist(p: Player, on: boolean) {
+  if (!assistReady) return;
+  try {
+    p.getAimAssist().set(on ? { presetId: "fendas:trava", targetMode: AimAssistTargetMode.Angle, viewAngle: { x: 30, y: 30 }, distance: LOCK_CFG.range } : undefined);
+  } catch {}
+}
+
 function release(p: Player, why?: string) {
   locks.delete(p.id);
+  setAssist(p, false);
   if (why)
     try {
       p.onScreenDisplay.setActionBar(why);
@@ -124,6 +157,7 @@ function marker(p: Player, e: Entity) {
 }
 
 export function startLockOn() {
+  system.run(registerAssist);
   system.runInterval(() => {
     for (const [id, L] of locks) {
       const p = world.getEntity(id) as Player | undefined;
@@ -161,9 +195,19 @@ export function startLockOn() {
         const want = anglesTo(p, aimPoint(e));
         const cur = p.getRotation();
         const k = LOCK_CFG.smooth;
-        const yaw = cur.y + wrap(want.yaw - cur.y) * k;
-        const pitch = cur.x + (Math.max(-60, Math.min(60, want.pitch)) - cur.x) * k;
-        p.setRotation({ x: pitch, y: yaw });
+        const dy = wrap(want.yaw - cur.y);
+        const dp = Math.max(-60, Math.min(60, want.pitch)) - cur.x;
+        // setRotation não chega ao cliente; teleporte no próprio lugar com rotação sim.
+        // Só corrige quando desviou (>4°) e a cada 2 ticks, para não travar o movimento.
+        if (system.currentTick % 2 === 0 && (Math.abs(dy) > 4 || Math.abs(dp) > 6)) {
+          const rx = ((cur.x + dp * k) * Math.PI) / 180;
+          const ry = ((cur.y + dy * k) * Math.PI) / 180;
+          const eye = p.getHeadLocation();
+          const look = { x: eye.x - Math.sin(ry) * Math.cos(rx) * 10, y: eye.y - Math.sin(rx) * 10, z: eye.z + Math.cos(ry) * Math.cos(rx) * 10 };
+          // jogador simulado ignora rotação por teleporte (o "olhar" dele é controlado pela IA de teste)
+          if (p.hasTag("fendas_simulado")) p.setRotation({ x: (rx * 180) / Math.PI, y: (ry * 180) / Math.PI });
+          else p.teleport(p.location, { facingLocation: look, keepVelocity: true });
+        }
       } catch {}
       if (system.currentTick % 2 === 0) marker(p, e);
     }

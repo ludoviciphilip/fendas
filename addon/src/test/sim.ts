@@ -8,6 +8,7 @@ import { DIM_ARQ, DIM_EXP, distXZ, log } from "../core/util";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { getRT, maxMp, maxSt, setClass, spendSt } from "../combat/state";
 import { castSelected } from "../classes/abilities";
+import { lastAct } from "../combat/anim";
 import { comboState, tryDash, tryDodge } from "../combat/combat";
 import { CLASSES } from "../classes/defs";
 import { ISLAND_BY_ID, SANT_SPAWN, TRONO, arqDim, ensureGenerated, goArq, goHome } from "../realm/arquipelago";
@@ -170,7 +171,7 @@ async function testCombat(p: SimulatedPlayer) {
   await wait(3);
   check("golpe leve gasta stamina", st0 - r.st >= 11, `${st0.toFixed(0)}→${r.st.toFixed(0)}`);
   // v0.5: o golpe leve deve ter gravado a entity property fendas:act (sem arma → fists combo1 = índice 22)
-  check("golpe leve grava fendas:act (fists combo1)", p.getProperty("fendas:act") === 22, `act=${p.getProperty("fendas:act")}`);
+  check("golpe leve toca a animação (fists combo1)", lastAct.get(p.id) === "f_c1", `act=${lastAct.get(p.id)}`);
   // pesado
   await wait(25);
   r.st = maxSt(d);
@@ -178,15 +179,13 @@ async function testCombat(p: SimulatedPlayer) {
   await wait(2);
   const hpA = hp(t);
   const st1 = r.st;
-  const actNBefore = p.getProperty("fendas:act_n");
   p.attackEntity(t);
   await wait(4);
   p.isSneaking = false;
   check("golpe pesado gasta mais stamina", st1 - r.st >= 20, `${st1.toFixed(0)}→${r.st.toFixed(0)}`);
   check("golpe pesado causa dano", hp(t) < hpA, `${hpA}→${hp(t)}`);
   // v0.5: sword heavy = índice 5; act_n precisa alternar (paridade) para forçar o controller a re-tocar
-  check("golpe pesado grava fendas:act (fists heavy)", p.getProperty("fendas:act") === 26, `act=${p.getProperty("fendas:act")}`);
-  check("fendas:act_n alterna paridade", p.getProperty("fendas:act_n") !== actNBefore, `${actNBefore}→${p.getProperty("fendas:act_n")}`);
+  check("golpe pesado toca a animação (fists heavy)", lastAct.get(p.id) === "f_heavy", `act=${lastAct.get(p.id)}`);
   // exaustão
   t.teleport({ x: 0.5, y: 101, z: 8.5 });
   await wait(3);
