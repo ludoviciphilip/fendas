@@ -130,6 +130,12 @@ def tex(block, face):
         im = np.full((16, 16, 4), (255, 0, 255, 255), np.uint8)
     if n == "grass_block" and face == "up": im = np.dstack([im[..., :3].mean(2, keepdims=True) / 170.0 * np.array([98, 138, 62]), np.full(im.shape[:2], 255)]) if np.ptp(im[..., :3], axis=2).mean() < 12 else im
     im = im[: im.shape[1]].astype(np.float32).copy()  # 1º quadro de texturas animadas
+    # blocos finos usam só um pedaço do atlas: estica esse pedaço, senão a caixa amostra pixels vazios
+    recorte = (0, 0, 3, 16) if n in ("iron_chain", "end_rod") else (0, 2, 6, 9) if n.endswith("lantern") and n not in ("sea_lantern", "jack_o_lantern") else None
+    if recorte:
+        a, c, d, e = recorte
+        parte = im[c:e, a:d]
+        im = parte[np.arange(16) * parte.shape[0] // 16][:, np.arange(16) * parte.shape[1] // 16]
     for k, c in TINT.items():
         if k in n and not any(a in n for a in NOTINT) and np.ptp(im[..., :3], axis=2).mean() < 12:
             im[..., :3] *= np.array(c) / 170.0
@@ -307,7 +313,7 @@ def girar_estado(k, v, n):
         return k, (v & 3) + sum(inv[lado(lados[i])] for i in lados if v & i)
     if k == "pillar_axis" and n % 2:
         return k, {"x": "z", "z": "x"}.get(v, v)
-    if k == "minecraft:cardinal_direction":
+    if k == "minecraft:cardinal_direction" or (k == "minecraft:block_face" and v in GIRO_LADO):
         return k, lado(v)
     if k == "facing_direction" and v > 1:
         return k, {"north": 2, "south": 3, "west": 4, "east": 5}[lado({2: "north", 3: "south", 4: "west", 5: "east"}[v])]
