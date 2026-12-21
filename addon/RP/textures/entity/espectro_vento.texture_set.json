@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "espectro_vento",
+    "metalness_emissive_roughness": "espectro_vento_mer"
+  }
+}

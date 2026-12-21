@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:sentinela_marmore",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/sentinela_marmore",
+        "glow": "textures/entity/sentinela_marmore_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.sentinela_marmore"
+      },
+      "animations": {
+        "idle": "animation.fendas.sentinela_marmore.idle",
+        "move": "animation.fendas.sentinela_marmore.move",
+        "windup": "animation.fendas.sentinela_marmore.windup",
+        "attack": "animation.fendas.sentinela_marmore.attack",
+        "recovery": "animation.fendas.sentinela_marmore.recovery",
+        "hit": "animation.fendas.sentinela_marmore.hit",
+        "death": "animation.fendas.sentinela_marmore.death"
+      },
+      "scripts": {
+        "scale": "1.15",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.sentinela_marmore.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.sentinela_marmore_base",
+        "controller.render.sentinela_marmore_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#8e949c",
+        "overlay_color": "#f2d15c"
+      }
+    }
+  }
+}

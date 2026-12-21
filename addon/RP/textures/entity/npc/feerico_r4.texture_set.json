@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "feerico_r4",
+    "metalness_emissive_roughness": "feerico_r4_mer"
+  }
+}

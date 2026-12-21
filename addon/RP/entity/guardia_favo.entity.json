@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:guardia_favo",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/guardia_favo",
+        "glow": "textures/entity/guardia_favo_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.guardia_favo"
+      },
+      "animations": {
+        "idle": "animation.fendas.guardia_favo.idle",
+        "move": "animation.fendas.guardia_favo.move",
+        "windup": "animation.fendas.guardia_favo.windup",
+        "attack": "animation.fendas.guardia_favo.attack",
+        "recovery": "animation.fendas.guardia_favo.recovery",
+        "windup_charge": "animation.fendas.guardia_favo.windup_charge",
+        "attack_charge": "animation.fendas.guardia_favo.attack_charge",
+        "hit": "animation.fendas.guardia_favo.hit",
+        "death": "animation.fendas.guardia_favo.death"
+      },
+      "scripts": {
+        "scale": "1.1",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.guardia_favo.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.guardia_favo_base",
+        "controller.render.guardia_favo_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#8c5a1e",
+        "overlay_color": "#c77fe8"
+      }
+    }
+  }
+}

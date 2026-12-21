@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:matriarca_ninho",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/matriarca_ninho",
+        "glow": "textures/entity/matriarca_ninho_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.matriarca_ninho"
+      },
+      "animations": {
+        "idle": "animation.fendas.matriarca_ninho.idle",
+        "move": "animation.fendas.matriarca_ninho.move",
+        "windup": "animation.fendas.matriarca_ninho.windup",
+        "attack": "animation.fendas.matriarca_ninho.attack",
+        "recovery": "animation.fendas.matriarca_ninho.recovery",
+        "windup_wingstorm": "animation.fendas.matriarca_ninho.windup_wingstorm",
+        "attack_wingstorm": "animation.fendas.matriarca_ninho.attack_wingstorm",
+        "enrage": "animation.fendas.matriarca_ninho.enrage",
+        "hit": "animation.fendas.matriarca_ninho.hit",
+        "death": "animation.fendas.matriarca_ninho.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.matriarca_ninho.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.matriarca_ninho_base",
+        "controller.render.matriarca_ninho_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#c6cdd6",
+        "overlay_color": "#78f0ff"
+      }
+    }
+  }
+}

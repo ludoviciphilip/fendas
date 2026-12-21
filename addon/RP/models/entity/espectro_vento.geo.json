@@ -1,0 +1,339 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.fendas.espectro_vento",
+        "texture_width": 184,
+        "texture_height": 20,
+        "visible_bounds_width": 5,
+        "visible_bounds_height": 6,
+        "visible_bounds_offset": [
+          0,
+          2.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            14,
+            0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                7,
+                -3
+              ],
+              "size": [
+                8,
+                14,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "hood",
+          "pivot": [
+            0,
+            21,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                18,
+                -3
+              ],
+              "size": [
+                6,
+                6,
+                6
+              ],
+              "uv": [
+                28,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -3.3,
+                17.7,
+                -3.3
+              ],
+              "size": [
+                6.6,
+                6.6,
+                6.6
+              ],
+              "uv": [
+                52,
+                0
+              ],
+              "inflate": 0.1
+            }
+          ]
+        },
+        {
+          "name": "cloakOuter",
+          "pivot": [
+            0,
+            16,
+            3
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                0,
+                3
+              ],
+              "size": [
+                10,
+                16,
+                1
+              ],
+              "uv": [
+                80,
+                0
+              ],
+              "inflate": 0.2
+            }
+          ]
+        },
+        {
+          "name": "cloakInner",
+          "pivot": [
+            0,
+            14,
+            2.5
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                1,
+                2.5
+              ],
+              "size": [
+                8,
+                13,
+                1
+              ],
+              "uv": [
+                102,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rightArm",
+          "pivot": [
+            -4,
+            18,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                8,
+                -1.5
+              ],
+              "size": [
+                3,
+                10,
+                3
+              ],
+              "uv": [
+                120,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rightHand",
+          "pivot": [
+            -4,
+            8,
+            0
+          ],
+          "parent": "rightArm",
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                5,
+                -1
+              ],
+              "size": [
+                2,
+                3,
+                2
+              ],
+              "uv": [
+                132,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leftArm",
+          "pivot": [
+            4,
+            18,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                4,
+                8,
+                -1.5
+              ],
+              "size": [
+                3,
+                10,
+                3
+              ],
+              "uv": [
+                140,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leftHand",
+          "pivot": [
+            4,
+            8,
+            0
+          ],
+          "parent": "leftArm",
+          "cubes": [
+            {
+              "origin": [
+                4,
+                5,
+                -1
+              ],
+              "size": [
+                2,
+                3,
+                2
+              ],
+              "uv": [
+                152,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tatters",
+          "pivot": [
+            0,
+            7,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -3.3,
+                3,
+                -1
+              ],
+              "size": [
+                1.6,
+                4,
+                1
+              ],
+              "uv": [
+                160,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -1.6,
+                3,
+                -1
+              ],
+              "size": [
+                1.6,
+                4,
+                1
+              ],
+              "uv": [
+                166,
+                0
+              ]
+            },
+            {
+              "origin": [
+                0.0,
+                3,
+                -1
+              ],
+              "size": [
+                1.6,
+                4,
+                1
+              ],
+              "uv": [
+                172,
+                0
+              ]
+            },
+            {
+              "origin": [
+                1.7,
+                3,
+                -1
+              ],
+              "size": [
+                1.6,
+                4,
+                1
+              ],
+              "uv": [
+                178,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

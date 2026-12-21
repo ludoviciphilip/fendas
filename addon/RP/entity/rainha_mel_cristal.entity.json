@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:rainha_mel_cristal",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/rainha_mel_cristal",
+        "glow": "textures/entity/rainha_mel_cristal_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.rainha_mel_cristal"
+      },
+      "animations": {
+        "idle": "animation.fendas.rainha_mel_cristal.idle",
+        "move": "animation.fendas.rainha_mel_cristal.move",
+        "windup_honey": "animation.fendas.rainha_mel_cristal.windup_honey",
+        "attack_honey": "animation.fendas.rainha_mel_cristal.attack_honey",
+        "windup_summon": "animation.fendas.rainha_mel_cristal.windup_summon",
+        "cast_summon": "animation.fendas.rainha_mel_cristal.cast_summon",
+        "windup_bite": "animation.fendas.rainha_mel_cristal.windup_bite",
+        "attack_bite": "animation.fendas.rainha_mel_cristal.attack_bite",
+        "enrage": "animation.fendas.rainha_mel_cristal.enrage",
+        "hit": "animation.fendas.rainha_mel_cristal.hit",
+        "death": "animation.fendas.rainha_mel_cristal.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.rainha_mel_cristal.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.rainha_mel_cristal_base",
+        "controller.render.rainha_mel_cristal_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#8c5a1e",
+        "overlay_color": "#c77fe8"
+      }
+    }
+  }
+}

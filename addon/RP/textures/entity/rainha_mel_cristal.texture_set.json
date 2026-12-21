@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "rainha_mel_cristal",
+    "metalness_emissive_roughness": "rainha_mel_cristal_mer"
+  }
+}

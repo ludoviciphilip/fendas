@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "escavador_automato",
+    "metalness_emissive_roughness": "escavador_automato_mer"
+  }
+}

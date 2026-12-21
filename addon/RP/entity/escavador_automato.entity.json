@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:escavador_automato",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/escavador_automato",
+        "glow": "textures/entity/escavador_automato_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.escavador_automato"
+      },
+      "animations": {
+        "idle": "animation.fendas.escavador_automato.idle",
+        "move": "animation.fendas.escavador_automato.move",
+        "windup": "animation.fendas.escavador_automato.windup",
+        "attack": "animation.fendas.escavador_automato.attack",
+        "recovery": "animation.fendas.escavador_automato.recovery",
+        "windup_charge": "animation.fendas.escavador_automato.windup_charge",
+        "attack_charge": "animation.fendas.escavador_automato.attack_charge",
+        "hit": "animation.fendas.escavador_automato.hit",
+        "death": "animation.fendas.escavador_automato.death"
+      },
+      "scripts": {
+        "scale": "1.3",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.escavador_automato.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.escavador_automato_base",
+        "controller.render.escavador_automato_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#8e949c",
+        "overlay_color": "#5e8c78"
+      }
+    }
+  }
+}

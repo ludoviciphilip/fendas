@@ -16,7 +16,7 @@
       },
       "animations": {
         "idle": "animation.fendas.cleriga_corrompida.idle",
-        "move": "animation.fendas.cleriga_corrompida.move",
+        "float_idle": "animation.fendas.cleriga_corrompida.float_idle",
         "windup_spikes": "animation.fendas.cleriga_corrompida.windup_spikes",
         "attack_spikes": "animation.fendas.cleriga_corrompida.attack_spikes",
         "windup_summon": "animation.fendas.cleriga_corrompida.windup_summon",

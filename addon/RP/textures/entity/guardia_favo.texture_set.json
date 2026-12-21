@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "guardia_favo",
+    "metalness_emissive_roughness": "guardia_favo_mer"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "herdeiro_r1",
+    "metalness_emissive_roughness": "herdeiro_r1_mer"
+  }
+}

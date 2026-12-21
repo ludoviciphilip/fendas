@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "forjado_r2",
+    "metalness_emissive_roughness": "forjado_r2_mer"
+  }
+}

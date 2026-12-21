@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:vagoneta_devoradora",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/vagoneta_devoradora",
+        "glow": "textures/entity/vagoneta_devoradora_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.vagoneta_devoradora"
+      },
+      "animations": {
+        "idle": "animation.fendas.vagoneta_devoradora.idle",
+        "move": "animation.fendas.vagoneta_devoradora.move",
+        "windup_reveal": "animation.fendas.vagoneta_devoradora.windup_reveal",
+        "attack_bite": "animation.fendas.vagoneta_devoradora.attack_bite",
+        "windup_rail": "animation.fendas.vagoneta_devoradora.windup_rail",
+        "attack_rail": "animation.fendas.vagoneta_devoradora.attack_rail",
+        "hit": "animation.fendas.vagoneta_devoradora.hit",
+        "death": "animation.fendas.vagoneta_devoradora.death"
+      },
+      "scripts": {
+        "scale": "1.4",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.vagoneta_devoradora.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vagoneta_devoradora_base",
+        "controller.render.vagoneta_devoradora_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#60656e",
+        "overlay_color": "#f2d15c"
+      }
+    }
+  }
+}

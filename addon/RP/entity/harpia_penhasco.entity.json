@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:harpia_penhasco",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/harpia_penhasco",
+        "glow": "textures/entity/harpia_penhasco_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.harpia_penhasco"
+      },
+      "animations": {
+        "idle": "animation.fendas.harpia_penhasco.idle",
+        "move": "animation.fendas.harpia_penhasco.move",
+        "windup": "animation.fendas.harpia_penhasco.windup",
+        "attack": "animation.fendas.harpia_penhasco.attack",
+        "recovery": "animation.fendas.harpia_penhasco.recovery",
+        "windup_dive": "animation.fendas.harpia_penhasco.windup_dive",
+        "attack_dive": "animation.fendas.harpia_penhasco.attack_dive",
+        "hit": "animation.fendas.harpia_penhasco.hit",
+        "death": "animation.fendas.harpia_penhasco.death"
+      },
+      "scripts": {
+        "scale": "1.1",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.harpia_penhasco.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.harpia_penhasco_base",
+        "controller.render.harpia_penhasco_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#8e949c",
+        "overlay_color": "#f2d15c"
+      }
+    }
+  }
+}

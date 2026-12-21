@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "shadar_r5",
+    "metalness_emissive_roughness": "shadar_r5_mer"
+  }
+}

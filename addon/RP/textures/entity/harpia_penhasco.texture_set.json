@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "harpia_penhasco",
+    "metalness_emissive_roughness": "harpia_penhasco_mer"
+  }
+}

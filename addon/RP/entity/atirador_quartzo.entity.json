@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:atirador_quartzo",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/atirador_quartzo",
+        "glow": "textures/entity/atirador_quartzo_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.atirador_quartzo"
+      },
+      "animations": {
+        "idle": "animation.fendas.atirador_quartzo.idle",
+        "move": "animation.fendas.atirador_quartzo.move",
+        "windup_charge": "animation.fendas.atirador_quartzo.windup_charge",
+        "attack_shoot": "animation.fendas.atirador_quartzo.attack_shoot",
+        "recovery_reload": "animation.fendas.atirador_quartzo.recovery_reload",
+        "hit": "animation.fendas.atirador_quartzo.hit",
+        "death": "animation.fendas.atirador_quartzo.death"
+      },
+      "scripts": {
+        "scale": "0.95",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.atirador_quartzo.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.atirador_quartzo_base",
+        "controller.render.atirador_quartzo_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#d7e6f0",
+        "overlay_color": "#78f0ff"
+      }
+    }
+  }
+}

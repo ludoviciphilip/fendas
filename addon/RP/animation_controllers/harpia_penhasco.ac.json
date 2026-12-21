@@ -1,0 +1,105 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.harpia_penhasco.acao": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            }
+          ]
+        },
+        "ac_1": {
+          "animations": [
+            "animation.fendas.harpia_penhasco.windup"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        },
+        "ac_2": {
+          "animations": [
+            "animation.fendas.harpia_penhasco.attack"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        },
+        "ac_3": {
+          "animations": [
+            "animation.fendas.harpia_penhasco.recovery"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        },
+        "ac_4": {
+          "animations": [
+            "animation.fendas.harpia_penhasco.windup_dive"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        },
+        "ac_5": {
+          "animations": [
+            "animation.fendas.harpia_penhasco.attack_dive"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        },
+        "ac_6": {
+          "animations": [
+            "animation.fendas.harpia_penhasco.hit"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        },
+        "ac_7": {
+          "animations": [
+            "animation.fendas.harpia_penhasco.death"
+          ],
+          "transitions": [
+            {
+              "default": "query.any_animation_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

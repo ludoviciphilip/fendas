@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:espectro_vento",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/espectro_vento",
+        "glow": "textures/entity/espectro_vento_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.espectro_vento"
+      },
+      "animations": {
+        "idle": "animation.fendas.espectro_vento.idle",
+        "move": "animation.fendas.espectro_vento.move",
+        "windup_reach": "animation.fendas.espectro_vento.windup_reach",
+        "attack_reach": "animation.fendas.espectro_vento.attack_reach",
+        "dissolve": "animation.fendas.espectro_vento.dissolve",
+        "reform": "animation.fendas.espectro_vento.reform",
+        "hit": "animation.fendas.espectro_vento.hit",
+        "death": "animation.fendas.espectro_vento.death"
+      },
+      "scripts": {
+        "scale": "1.1",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.espectro_vento.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.espectro_vento_base",
+        "controller.render.espectro_vento_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#ecf3fa",
+        "overlay_color": "#78f0ff"
+      }
+    }
+  }
+}

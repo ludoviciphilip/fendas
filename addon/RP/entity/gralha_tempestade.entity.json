@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:gralha_tempestade",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/gralha_tempestade",
+        "glow": "textures/entity/gralha_tempestade_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.gralha_tempestade"
+      },
+      "animations": {
+        "idle": "animation.fendas.gralha_tempestade.idle",
+        "move": "animation.fendas.gralha_tempestade.move",
+        "windup": "animation.fendas.gralha_tempestade.windup",
+        "attack": "animation.fendas.gralha_tempestade.attack",
+        "recovery": "animation.fendas.gralha_tempestade.recovery",
+        "hit": "animation.fendas.gralha_tempestade.hit",
+        "death": "animation.fendas.gralha_tempestade.death"
+      },
+      "scripts": {
+        "scale": "0.9",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.gralha_tempestade.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gralha_tempestade_base",
+        "controller.render.gralha_tempestade_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#c6cdd6",
+        "overlay_color": "#5a606c"
+      }
+    }
+  }
+}

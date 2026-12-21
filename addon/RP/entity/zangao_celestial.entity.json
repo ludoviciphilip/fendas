@@ -1,0 +1,45 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:zangao_celestial",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/zangao_celestial",
+        "glow": "textures/entity/zangao_celestial_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.zangao_celestial"
+      },
+      "animations": {
+        "idle": "animation.fendas.zangao_celestial.idle",
+        "move": "animation.fendas.zangao_celestial.move",
+        "windup_sting": "animation.fendas.zangao_celestial.windup_sting",
+        "attack_sting": "animation.fendas.zangao_celestial.attack_sting",
+        "hit": "animation.fendas.zangao_celestial.hit",
+        "death": "animation.fendas.zangao_celestial.death"
+      },
+      "scripts": {
+        "scale": "0.6",
+        "animate": [
+          "idle",
+          "move",
+          {
+            "controller.animation.zangao_celestial.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.zangao_celestial_base",
+        "controller.render.zangao_celestial_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#e8a23c",
+        "overlay_color": "#c77fe8"
+      }
+    }
+  }
+}
