@@ -19,7 +19,38 @@ Convenções deste projeto (ver art_enemies.py): rotação em graus, eixo x do
 braço -90=frente/-180=cima; usar `query.anim_time` implícito (os keyframes
 já estão em segundos absolutos dentro do clipe).
 """
+import json
 import math
+import os
+from pathlib import Path
+
+# ===================================================== Blockbench overrides =
+# Shared by art_enemies.py / art_bestiario.py / art_mobs.py (all import this
+# module): if a hand-built `art/blockbench/<id>.bbmodel` + sidecar
+# `art/blockbench/<id>.json` manifest exist for an entity id, that id's
+# geometry/texture/animation are owned by Blockbench and must NOT be
+# overwritten by the procedural generators -- `bb_import.py` (run right after
+# the art generators in build.sh) writes those files instead, using the exact
+# names/identifiers declared in the manifest. See art/blockbench/README.md.
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+BLOCKBENCH_DIR = _REPO_ROOT / "art" / "blockbench"
+
+
+def bb_manifest(entity_id):
+    """Returns the parsed manifest dict for `entity_id` if both
+    art/blockbench/<entity_id>.bbmodel and the sidecar .json manifest exist,
+    else None. A missing .bbmodel with a present .json (or vice-versa) is
+    treated as "not ready yet" (None), not an error, so WIP assets don't
+    silently break the build mid-edit."""
+    bbmodel = BLOCKBENCH_DIR / f"{entity_id}.bbmodel"
+    manifest = BLOCKBENCH_DIR / f"{entity_id}.json"
+    if not (bbmodel.exists() and manifest.exists()):
+        return None
+    with open(manifest, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    data.setdefault("entity", entity_id)
+    return data
+
 
 LERP_LINEAR = "linear"
 LERP_SMOOTH = "catmullrom"

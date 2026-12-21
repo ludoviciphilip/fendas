@@ -1,0 +1,19 @@
+{
+  "entity": "rei_sitiado",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.rei_sitiado",
+  "animations": [
+    "idle", "move",
+    "windup_slash", "attack_slash",
+    "windup_summon", "cast_summon",
+    "windup_shout", "attack_shout",
+    "windup_charge", "attack_charge",
+    "enrage_phase2", "enrage_phase3",
+    "hit", "death"
+  ],
+  "textures": {
+    "color": "rei_sitiado",
+    "glow": "rei_sitiado_glow",
+    "mer": "rei_sitiado_mer"
+  }
+}

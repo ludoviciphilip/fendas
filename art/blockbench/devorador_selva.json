@@ -1,0 +1,11 @@
+{
+  "entity": "devorador_selva",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.devorador_selva",
+  "animations": ["idle", "move", "windup", "attack", "recovery", "hit", "death"],
+  "textures": {
+    "color": "devorador_selva",
+    "glow": "devorador_selva_glow",
+    "mer": "devorador_selva_mer"
+  }
+}

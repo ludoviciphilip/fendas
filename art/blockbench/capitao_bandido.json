@@ -1,0 +1,12 @@
+{
+  "entity": "capitao_bandido",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.capitao_bandido",
+  "animations": ["idle", "move", "windup_spin", "attack_spin", "windup_charge",
+                 "attack_charge", "enrage", "hit", "death"],
+  "textures": {
+    "color": "capitao_bandido",
+    "glow": "capitao_bandido_glow",
+    "mer": "capitao_bandido_mer"
+  }
+}

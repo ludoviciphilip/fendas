@@ -235,31 +235,85 @@ def write_controller(name, acao_map):
 def write_entity_full(name, geo, atlas, idle_move_anims, action_clips, acao_map,
                        scale="1.0", spawn_egg=("#8c2c2c", "#3c342a")):
     """Escreve geo+textura+anims+entity.json (client) com controller de acao embutido,
-    sem depender de write_rp (que nao sabe de animation_controllers/eventos)."""
-    img, tw, th, glow_img = atlas.finish()
-    wpng(RP / "textures" / "entity" / f"{name}.png", img)
-    w(RP / "models" / "entity" / f"{name}.geo.json", geo.to_json(tw, th))
+    sem depender de write_rp (que nao sabe de animation_controllers/eventos).
 
-    anim_ids = {}
-    all_anims = {}
-    for short, clip in idle_move_anims.items():
-        anim_ids[short] = f"animation.fendas.{name}.{short}"
-        all_anims[anim_ids[short]] = clip
-    for short, clip in action_clips.items():
-        anim_ids[short] = f"animation.fendas.{name}.{short}"
-        all_anims[anim_ids[short]] = clip
-    w(RP / "animations" / f"{name}.animation.json", {
-        "format_version": "1.8.0",
-        "animations": all_anims,
-    })
+    v0.11: se existir `art/blockbench/<name>.bbmodel` + manifest sidecar, esse
+    bicho e' "dono do Blockbench" (ver anim_lib.bb_manifest / art/blockbench/README.md):
+    o geo/atlas ainda e' CONSTRUIDO em memoria pela funcao chamadora (custo de
+    CPU, sem efeito), mas NAO escrevemos geometry/texture/animation.json aqui
+    -- quem escreve esses arquivos e' `bb_import.py` (roda logo depois dos
+    geradores de arte no build.sh), usando os MESMOS nomes/identificadores
+    que escreveriamos. Continuamos escrevendo controller + entity.json (RP)
+    aqui, referenciando os nomes de animacao/geometria do manifest, pra tudo
+    ficar consistente nao importa a ordem relativa dentro do build.sh."""
+    bb = anim_lib.bb_manifest(name)
+    if bb is not None:
+        anim_ids = {short: f"animation.fendas.{name}.{short}" for short in bb["animations"]}
+        geo_ident = bb.get("geometry_identifier", geo.ident)
+        tex = bb.get("textures", {"color": name})
+        has_glow = bool(tex.get("glow"))
+    else:
+        img, tw, th, glow_img = atlas.finish()
+        wpng(RP / "textures" / "entity" / f"{name}.png", img)
+        w(RP / "models" / "entity" / f"{name}.geo.json", geo.to_json(tw, th))
 
-    ctrl_acao_map = {v: anim_ids[short] for v, short in acao_map.items()}
+        anim_ids = {}
+        all_anims = {}
+        for short, clip in idle_move_anims.items():
+            anim_ids[short] = f"animation.fendas.{name}.{short}"
+            all_anims[anim_ids[short]] = clip
+        for short, clip in action_clips.items():
+            anim_ids[short] = f"animation.fendas.{name}.{short}"
+            all_anims[anim_ids[short]] = clip
+        w(RP / "animations" / f"{name}.animation.json", {
+            "format_version": "1.8.0",
+            "animations": all_anims,
+        })
+        geo_ident = geo.ident
+        has_glow = glow_img is not None
+
+    ctrl_acao_map = {v: anim_ids[short] for v, short in acao_map.items() if short in anim_ids}
     ctrl_id = write_controller(name, ctrl_acao_map)
 
     textures = {"default": f"textures/entity/{name}"}
     render_controllers = ["controller.render.default"]
     materials = {"default": "entity_alphatest"}
-    if glow_img is not None:
+    if bb is not None:
+        if has_glow:
+            textures["glow"] = f"textures/entity/{name}_glow"
+            render_controllers = [f"controller.render.{name}_base", f"controller.render.{name}_glow"]
+            materials = {"default": "entity_alphatest", "glow": "entity_emissive_alpha"}
+            w(RP / "render_controllers" / f"{name}.rc.json", {
+                "format_version": "1.10.0",
+                "render_controllers": {
+                    f"controller.render.{name}_base": {
+                        "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
+                        "textures": ["Texture.default"],
+                    },
+                    f"controller.render.{name}_glow": {
+                        "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}],
+                        "textures": ["Texture.glow"],
+                    },
+                },
+            })
+        animate_list = list(idle_move_anims.keys()) + [{ctrl_id: "query.is_alive"}]
+        w(RP / "entity" / f"{name}.entity.json", {
+            "format_version": "1.10.0",
+            "minecraft:client_entity": {
+                "description": {
+                    "identifier": f"fendas:{name}",
+                    "materials": materials,
+                    "textures": textures,
+                    "geometry": {"default": geo_ident},
+                    "animations": anim_ids,
+                    "scripts": {"scale": scale, "animate": animate_list},
+                    "render_controllers": render_controllers,
+                    "spawn_egg": {"base_color": spawn_egg[0], "overlay_color": spawn_egg[1]},
+                },
+            },
+        })
+        return (0, 0)
+    if has_glow:
         wpng(RP / "textures" / "entity" / f"{name}_glow.png", glow_img)
         textures["glow"] = f"textures/entity/{name}_glow"
         mer_img = Image.new("RGB", (tw, th), (0, 0, 170))

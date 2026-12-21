@@ -1,150 +1,194 @@
-# Rei Sitiado — rebuild em Blockbench headless (prototipo, v0.11)
+# Blockbench assets — `art/blockbench/` (v0.11)
 
-Prototipo de qualidade: `rei_sitiado.bbmodel` (formato bedrock) substitui o
-modelo gerado por `addon/scripts/art_enemies.py::build_rei_sitiado()` por um
-modelo com 82 cubos hand-placed, atlas quadrado 256x256 pintado a mao +
-textura emissiva separada, e 6 animacoes com easing catmullrom/bezier.
+Pipeline hibrido (ver skill `fendas-minecraft-rpg`): bosses/criaturas podem ser
+modelados a mao em Blockbench headless em vez de gerados proceduralmente por
+`addon/scripts/art_*.py`. Quando um `.bbmodel` + manifest existem para um id,
+**Blockbench e dono daquele asset**: os geradores Python param de escrever a
+geometria/textura/animacao dele (continuam escrevendo o resto: BP entity, RP
+entity.json, animation/render controllers) e `addon/scripts/bb_import.py`
+(rodado logo depois dos geradores em `scripts/build.sh`) exporta o `.bbmodel`
+para dentro do RP usando os MESMOS nomes/identificadores que o gerador teria
+usado, para que entity.json/controllers continuem batendo.
 
-Arquivos deste diretorio:
-- `rei_sitiado.bbmodel` — o modelo fonte (edite com os tools headless ou
-  Blockbench desktop, nunca os dois ao mesmo tempo no mesmo arquivo).
-- `textures/rei_sitiado.png` (256x256, diffuse) e `textures/rei_sitiado_glow.png`
-  (256x256, emissive — so pixels de brilho tem alpha) gerados por PIL
-  (nao sao pintura manual pixel-a-pixel no Blockbench, sao proceduralmente
-  "hand-authored" via Python seguindo as mesmas convencoes dos NPCs: 3 bandas
-  de tom por face, outline, rust streak, dobras de pano).
-- `previews/` — contact sheets e poses-chave renderizadas para revisao.
+## Regra "Blockbench e dono deste asset"
 
-## Workflow usado
+Um id passa a ser dono do Blockbench quando existem os dois arquivos:
+- `art/blockbench/<id>.bbmodel` — o modelo fonte.
+- `art/blockbench/<id>.json` — o manifest sidecar (formato abaixo).
 
-1. Li `addon/RP/models/entity/rei_sitiado.geo.json` para extrair os nomes de
-   bone exatos exigidos pelo controller (`root, body, head, crown, mantoA..D,
-   rightArm, sword, leftArm, hook, rightLeg, leftLeg`).
-2. Gerei as 103 operacoes de geometria (21 grupos, 82 cubos) com um script
-   Python (`gen_ops.py`) e apliquei tudo num unico `bbmodel_edit` (atomic —
-   se uma op falha nenhuma e salva).
-3. `bbmodel_validate` → 0 erros, so avisos de mirror/interpenetracao
-   esperados (coroa torta, manto rasgado assimetrico por lore, armadura em
-   camadas que se sobrepoe de proposito).
-4. Pintei o atlas em Python/PIL usando os retangulos de UV REAIS que o
-   Blockbench atribuiu a cada face (ver pitfall do box-UV abaixo), com
-   categorias de material (aco, couro, ouro, osso, capa) e bandas de sombra
-   por face (north/up mais claro, east/down mais escuro) para simular luz.
-5. `bbmodel_add_texture` (base + glow com `render_mode:"emissive"`) e
-   `assign_texture` para todos os 82 cubos.
-6. `bbmodel_contact_sheet` (front/3-4/left/back) + `vision` em 3 passes:
-   1a passagem revelou um bug critico de UV (ver pitfall 1); 2a passagem
-   (depois do fix) confirmou aco/couro/ouro/osso corretos; 3a passagem nas
-   poses-chave (windup/attack/death) confirmou leitura das poses e detectou
-   que o swing do braço fica atrás do torso em camera 3/4 (documentado como
-   limitação, não corrigido neste prototipo).
-7. Animacoes: `idle` (respiracao + sway de capa com atraso por camada =
-   secondary motion), `move` (caminhada pesada), `windup_slash` (0.7s,
-   antecipacao grande: torso recua e gira, braco vai a -130°), `attack_slash`
-   (0.5s: swing rapido com overshoot a 70°, impact hold ~0.1s via keyframe
-   `step`, depois recovery), `hit` (stagger curto), `death` (2s: ajoelha,
-   coroa se solta e rola, capas caem — mesmo beat do spec).
-8. `bbmodel_validate_animations` → 0 erros; 3 avisos de `ground_sink`
-   (pes afundam no chao durante crouch de impacto e no collapse da morte —
-   reduzi os deslocamentos ate ficar em ~0.5 unidades no impacto e ~3 na
-   morte, que e aceitavel pro beat de "ajoelhar e virar poeira").
-9. Export: `bbmodel_export_bedrock_geometry` / `_export_bedrock_animation`
-   (sem `output` — o tool recusa paths fora do `--root`; escrevi os JSONs
-   retornados inline em `/home/luis/.hermes/cache/scratch/rei_bb/export/`).
-10. Comparação: re-renderizei o geo.json ANTIGO com
-    `addon/scripts/render_geo.py` (python3 do sistema — a venv do Hermes não
-    tem numpy/PIL) e montei `compare.png` ao lado do contact sheet novo.
+`anim_lib.bb_manifest(id)` (usado por `write_entity_full` em
+`art_enemies.py`, compartilhado por `art_bestiario.py` que importa a mesma
+funcao) retorna `None` se QUALQUER um dos dois faltar — um `.bbmodel` sem
+manifest (ainda em edicao) e tratado como "nao pronto", o gerador procedural
+continua no comando normalmente. So' quando os dois existem o gerador:
+1. ainda CONSTROI o geo/atlas em memoria (o `build_<id>()` nao muda), so' nao
+   escreve esses arquivos no RP;
+2. escreve animation_controllers (`<id>.ac.json`), render_controllers
+   (`<id>.rc.json`, se o manifest declarar textura `glow`) e `<id>.entity.json`
+   referenciando os nomes de animacao/geometria do MANIFEST (nao os que o
+   atlas/geo em memoria teriam gerado);
+3. continua escrevendo o BP entity (`write_bp`) normalmente — isso nunca muda.
 
-## Pitfalls do tool headless (importante para o proximo uso)
+`bb_import.py` roda depois (mesmo `scripts/build.sh`) e escreve os arquivos
+que faltaram: `RP/models/entity/<id>.geo.json`, `RP/animations/<id>.animation.json`,
+`RP/textures/entity/<id>.png[_glow][_mer].png` + `.texture_set.json`.
+A ordem relativa dos dois passos no `build.sh` nao importa pro resultado final
+(so' importa que ambos rodem no mesmo build) porque cada um escreve um
+conjunto de arquivos disjunto.
 
-1. **Box-UV automatico NAO empacota globalmente.** Criar 82 cubos com
-   `box_uv:true` e sem `uv_offset` fez cada cubo calcular seu proprio net a
-   partir de (0,0) — ou seja, TODOS os cubos tentam ocupar o canto superior
-   esquerdo do atlas e se sobrepoem maciçamente (textura saiu toda
-   vinho/capa porque a capa foi pintada por ultimo e "venceu" a sobreposicao
-   na maioria dos pixels). Isso NAO e um bug de timing (resolution setada
-   antes ou depois de criar os cubos deu o mesmo resultado). Fix: ignore
-   `box_uv` automatico para modelos com muitos cubos; calcule voce mesmo um
-   retangulo por FACE com um shelf-packer simples (6 faces por cubo,
-   `(w,h)`/`(d,h)`/`(w,d)` conforme a face) e grave com `faces: {face:
-   {uv:[x1,y1,x2,y2]}}` explicito + `box_uv:false`. Reaplicar via
-   `bbmodel_edit update_node` nao pegou de primeira (ver pitfall 2) — editar
-   o `.bbmodel` (é so JSON) diretamente com Python e mais confiavel pra isso.
-2. `bbmodel_edit update_node {box_uv:false, faces:{...}}` as vezes retorna
-   sucesso mas o `.bbmodel` no disco continua com o box_uv antigo (confirmado
-   comparando antes/depois); edite o JSON do `.bbmodel` direto quando isso
-   acontecer (e so um array `elements[]`, campos `box_uv`/`faces` por cubo,
-   `meta.box_uv` no nivel do projeto). Os outros tools (`validate`, `render`,
-   `export_*`) so LEEM o arquivo, entao essa edicao manual e segura.
-3. `bbmodel_add_texture` usa a chave `image` (nao `source`, que o `--list`
-   sugere como "source"). `bbmodel_create` com `overwrite:true` apaga
-   texturas e animacoes anteriores — reaplique tudo depois de recriar.
-4. `bbmodel_export_bedrock_geometry`/`_animation` recusam `output` fora do
-   `--root` do call.ts; para exportar pra fora do workspace (ex.: scratch),
-   chame sem `output` e escreva o JSON retornado you mesmo.
-5. `bbmodel_get_node` em lote (82 chamadas) funciona mas cada chamada
-   reinicia o processo bun — orçe ~1-2s por chamada (~90s pra 82 cubos).
-6. Camera `three-quarter`/`front` do `bbmodel_contact_sheet` escondem swings
-   de braco que giram majoritariamente no eixo X (o braco gira "pra dentro"
-   do torso do ponto de vista da camera); valide poses de ataque tambem pela
-   view `right`/`left` antes de aprovar a leitura da animacao.
-7. `loop` em `add_animation` espera a string `"once"|"loop"|"hold"`, nao
-   booleano, apesar do nome do campo (`loop`).
+### Formato do manifest (`art/blockbench/<id>.json`)
 
-## Como isso deve entrar no build (ainda nao fiz — so documentando)
-
-`addon/scripts/art_enemies.py::build_rei_sitiado()` deve, no topo da funcao:
-
-```python
-BB_GEO = ROOT / "art/blockbench/rei_sitiado.bbmodel"
-if BB_GEO.exists():
-    # usa o modelo hand-built em vez de gerar geo/textura proceduralmente:
-    # 1. exportar geo + anim do .bbmodel (rodando os headless tools, OU
-    #    cachear um export já feito em art/blockbench/export/ e so copiar)
-    # 2. copiar para addon/RP/models/entity/rei_sitiado.geo.json
-    # 3. copiar textures/rei_sitiado.png -> RP/textures/entity/rei_sitiado.png
-    #    e textures/rei_sitiado_glow.png -> RP/textures/entity/rei_sitiado_glow.png
-    #    (o `_mer.png` e `texture_set.json` do VV continuam vindo do Atlas
-    #    atual ou precisam ser recriados a mao — este prototipo nao gerou MER)
-    # 4. copiar o animation.json exportado -> RP/animations/rei_sitiado.animation.json
-    # 5. PULAR toda a geracao procedural de geo/atlas/animacao pra esse bicho
-    #    (continuar escrevendo os componentes da entidade normalmente)
-    return copy_blockbench_rei_sitiado(...)
+```json
+{
+  "entity": "rei_sitiado",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.rei_sitiado",
+  "animations": ["idle", "move", "windup_slash", "..."],
+  "textures": {
+    "color": "rei_sitiado",
+    "glow": "rei_sitiado_glow",
+    "mer": "rei_sitiado_mer"
+  }
+}
 ```
+- `entity`: id da entidade (igual ao nome do `.bbmodel`; opcional, default =
+  nome do arquivo).
+- `generator`: qual gerador Python e' dono do resto da entidade (so'
+  documentacao/auditoria, nao e' lido por codigo).
+- `geometry_identifier`: identificador Bedrock que o `.bbmodel` deve exportar
+  (setar via `bbmodel_edit {op:"set_model_properties", model_identifier:...}`
+  — um `.bbmodel` novo tem `model_identifier` vazio e exporta
+  `"geometry."`, o que NAO bate com o que o RP entity.json espera. `bb_import.py`
+  avisa em stderr se nao bater).
+- `animations`: lista EXATA dos nomes curtos que o `.bbmodel` deve ter — tem
+  que cobrir tudo que o `<id>.ac.json` referencia (ver `acao_map` do
+  `build_<id>()`), senao o controller cai em `default` silenciosamente pros
+  estados sem clipe.
+- `textures.color/glow/mer`: nomes finais (sem `.png`) que vao parar em
+  `RP/textures/entity/`. `bb_import.py` procura o PNG fonte em
+  `art/blockbench/textures/<bbmodel_stem>[_glow][_mer].png` primeiro, com
+  fallback pro nome declarado direto. `glow` ausente/null = sem camada
+  emissiva (so' 1 render controller, sem MER/texture_set).
 
-**Nomes de animacao que o `rei_sitiado.ac.json` (controller
-`controller.animation.rei_sitiado.acao`) exige, por `fendas:acao`:**
-`idle` (default/sem acao), `move`,
-`ac_1 -> animation.fendas.rei_sitiado.windup_slash`,
-`ac_2 -> attack_slash`, `ac_3 -> windup_summon`, `ac_4 -> cast_summon`,
-`ac_5 -> windup_shout`, `ac_6 -> attack_shout`, `ac_7 -> windup_charge`,
-`ac_8 -> attack_charge`, `ac_9 -> hit`, mais `enrage_phase2`,
-`enrage_phase3` e `death` fora do range 0-9 (chamados por outro caminho,
-ver `write_entity_full`/`idle_move` em `art_enemies.py`).
+## `rei_sitiado` — status (completo, v0.11)
 
-Este prototipo cobre **idle, move, windup_slash, attack_slash, hit, death**
-(os 6 que o brief pedia). **Faltam** `windup_summon`, `cast_summon`,
+Cobre as 14 animacoes que `rei_sitiado.ac.json` (controller
+`controller.animation.rei_sitiado.acao`, por `fendas:acao`) + os caminhos de
+`enrage_phase2/3`/`death` fora do range 0-9 exigem: `idle`, `move`,
+`windup_slash`, `attack_slash`, `windup_summon`, `cast_summon`,
 `windup_shout`, `attack_shout`, `windup_charge`, `attack_charge`,
-`enrage_phase2`, `enrage_phase3` — sem eles, se esse export substituir o
-.geo.json/.animation.json do addon hoje, o controller vai cair no estado
-`default` (sem tocar animacao) pra `ac_3` a `ac_8`, o que e melhor que
-travar mas pior que silencio. Antes de trocar pra valer, complete essas 8
-animacoes no mesmo `.bbmodel` (os bones e a estrutura ja estao prontos,
-e so repetir o padrao de `windup_slash`/`attack_slash` com os bones certos
-pra cada golpe).
+`enrage_phase2`, `enrage_phase3`, `hit`, `death`.
 
-## Resultado
+Duracoes batem EXATAMENTE com `art_enemies.py::build_rei_sitiado()` (que por
+sua vez `enemies.ts` copia em `T(...)` hardcoded — nao mudar um lado sem o
+outro): `windup_slash=0.6s`, `attack_slash=0.3s`, `windup_summon=1.0s`,
+`cast_summon=0.6s`, `windup_shout=1.0s`, `attack_shout=1.4s`,
+`windup_charge=1.0s`, `attack_charge=0.5s`, `enrage_phase2=1.0s`,
+`enrage_phase3=1.0s`, `hit=0.25s`, `death=2.0s` (`idle=2.6s`/`move=1.1s`
+loop, livres).
 
-- Geometria: 82 cubos (21 grupos/bones), mesmos nomes de bone do modelo
-  atual + sub-bones de detalhe (pauldron_r/l, gauntlet_r/l, greave_r/l,
-  beard). `bbmodel_validate`: 0 erros.
-- Textura: atlas 256x256 (`rei_sitiado.png`) + emissive 256x256
-  (`rei_sitiado_glow.png`, olhos e gemas da coroa brilhando).
-- Animacoes: idle, move, windup_slash, attack_slash, hit, death — todas com
-  catmullrom/bezier, impact hold via `step`, secondary motion na capa (4
-  camadas com atraso de fase). `bbmodel_validate_animations`: 0 erros, 3
-  avisos de ground_sink menores (pes afundam ~0.5u no impacto, ~3u no
-  collapse da morte — aceitavel pro beat de morte, no limite pro impact).
-- Export Bedrock (NAO copiado pro addon): `/home/luis/.hermes/cache/scratch/rei_bb/export/`
-  (`rei_sitiado.geo.json`, `rei_sitiado.animation.json`, `textures/`).
-- Comparacao: `/home/luis/.hermes/cache/scratch/rei_bb/compare.png`.
+Arquivos:
+- `rei_sitiado.bbmodel` — fonte (83 cubos: os 82 originais + `head_back`,
+  uma placa atras do craneo pra nao ler como caixa careca de qualquer
+  angulo). `model_identifier` setado para `geometry.fendas.rei_sitiado`.
+- `rei_sitiado.json` — manifest (ver formato acima).
+- `textures/rei_sitiado.png` (256x256) — paleta metalica clareada (~640px
+  regraved: cinzas de baixa saturacao com valor 0.25-0.75 subiram ~28% de
+  brilho, mantendo matiz/saturacao pra nao lavar ouro/osso/manto) + placa
+  traseira da cabeca pintada; `rei_sitiado_glow.png` (olhos/gemas da coroa);
+  `rei_sitiado_mer.png` (novo: metalness alto nas regioes cinzas/aco,
+  roughness menor no metal, emissive = alpha do glow) + `.texture_set.json`.
+- `previews/` — `contact_rest.png` (6 vistas em repouso), `key_poses_final.png`
+  (12 poses de acao), `sword_arc_fixed.png` (fix do swing, ver abaixo).
+
+### Fix do swing da espada (pedido explicito da brief)
+
+O braco direito so' com rotacao X/Z nao aparece: o manto (`mantoA..D`,
+16->10 unidades de largura) cobre toda a silhueta lateral do torso (braco
+fica em x=±5, manto cobre x=-8..8) em QUALQUER camera testada
+(front/three-quarter/right/left) — nao e' so' um angulo de camera ruim, e'
+geometria (capa larga na frente do corpo). Fix aplicado: alem de aumentar a
+rotacao Z (arco lateral) no `windup_slash`/`attack_slash`, o braco ganhou
+keyframes de `position` empurrando-o pra fora (+x) e pra frente da capa (+z)
+durante o swing, o suficiente pra espada/antebraco ficarem visiveis na frente
+do manto em vez de atras dele (ver `previews/sword_arc_fixed.png`: espada e
+gauntlet visiveis na lateral direita, olhos brilhando). Limitacao conhecida
+que sobra: o arco ainda e' mais "espada na cintura" que um swing dramatico —
+alargar mais a `position` deixaria o braco visualmente desconectado do
+ombro; nao fiz isso.
+
+### Pitfall extra encontrado nesta rodada (alem dos ja documentados abaixo)
+
+8. Os `animators` de uma animacao sao indexados pela chave do dict ser o
+   **UUID do GRUPO/bone** (nao um UUID aleatorio novo) — o campo `name`
+   dentro do animator e' so' um label de exibicao, NAO e' usado por
+   `bbmodel_validate_animations`/export pra resolver qual bone e' animado.
+   Criar uma animacao nova com `{uuid4(): {"name": "rightArm", ...}}` passa
+   no append do JSON mas falha a validacao com "animates X, which is not a
+   group in this model" (22 erros na primeira tentativa). Pegue o uuid real
+   em `bbmodel.groups` (lista `{uuid,name,...}`) e use ELE como chave.
+9. Camera `three-quarter` do `bbmodel_render` reproduz pose por pose (`time`/
+   `animation`) mas em varias poses testadas (charge/shout/summon/enrage) a
+   silhueta renderizada saiu visualmente IDENTICA a` rest apesar de
+   `bbmodel_sample_pose` confirmar que a rotacao mudou numericamente —
+   suspeita de que o angulo isometrico dessa camera, combinado com rotacoes
+   majoritariamente no eixo X de bones proximos do centro do corpo, nao
+   desloca pixels o suficiente pra humanos notarem na miniatura. Sempre
+   confirme poses de acao tambem com `front`/`right`/`left`, nunca so'
+   `three-quarter` (reforca o pitfall 6 abaixo).
+10. `bbmodel_edit {op:"set_model_properties", model_identifier:...}` e'
+    obrigatorio num `.bbmodel` novo — o default e' string vazia, que exporta
+    como identificador Bedrock `"geometry."` (sem namespace), quebrando
+    silenciosamente o RP entity.json (`geometry.default` nao bate com nada).
+
+## Validacao desta rodada
+
+- `bbmodel_validate`: 0 erros, 38 avisos (mirror/interpenetracao esperados
+  por design: coroa torta, manto rasgado assimetrico, armaduras em camada).
+- `bbmodel_validate_animations`: 0 erros, 4 avisos `ground_sink` (pes afundam
+  um pouco durante o agachamento do `windup_charge`/`attack_charge` e nos
+  beats ja conhecidos de `hit`/`death` — aceitavel pros beats de impacto).
+- Build-chain real testado em `/home/luis/.hermes/cache/scratch/bbint/addon`:
+  `art_enemies.py` (gera BP+controllers+entity.json referenciando o
+  manifest, PULA geo/textura/animation.json) -> `bb_import.py` (exporta e
+  escreve os arquivos que faltaram). Verificado por script:
+  - `geo.json` identifier == RP entity.json `geometry.default` ==
+    `geometry_identifier` do manifest: `geometry.fendas.rei_sitiado` nos 3.
+  - as 14 animacoes que `rei_sitiado.ac.json` referencia (mais `enrage_*`/
+    `death`) existem tanto no `entity.json` quanto no `animation.json`
+    exportado: 0 faltando.
+  - as 4 texturas (`color`/`glow`/`mer`/`texture_set.json`) existem em
+    `RP/textures/entity/`.
+  - sweep de `json.load` em todo `RP/**/*.json` + `BP/**/*.json`: 0 erros de
+    parse.
+  - `render_geo.py` no `.geo.json` EXPORTADO (nao o `.bbmodel`) confirma
+    visualmente que o modelo que vai pro jogo e' o mesmo revisado no
+    Blockbench.
+
+## Pitfalls do tool headless (gerais, de uso continuo)
+
+1. **Box-UV automatico NAO empacota globalmente.** Criar muitos cubos com
+   `box_uv:true` e sem `uv_offset` faz cada cubo calcular seu proprio net a
+   partir de (0,0) — todos se sobrepoem no canto superior esquerdo. Fix:
+   calcule voce mesmo um retangulo por FACE com um shelf-packer simples e
+   grave com `faces: {face: {uv:[x1,y1,x2,y2]}}` explicito + `box_uv:false`.
+2. `bbmodel_edit update_node {box_uv:false, faces:{...}}` as vezes retorna
+   sucesso mas o `.bbmodel` no disco continua com o box_uv antigo; editar o
+   JSON do `.bbmodel` direto (so' um array `elements[]`) e' mais confiavel.
+   Os outros tools (`validate`, `render`, `export_*`) so' LEEM o arquivo,
+   entao essa edicao manual e' segura — so' use o uuid REAL do bone (ver
+   pitfall 8 acima) quando adicionar `animators` manualmente.
+3. `bbmodel_add_texture` usa a chave `image` (nao `source`). `bbmodel_create`
+   com `overwrite:true` apaga texturas e animacoes anteriores.
+4. `bbmodel_export_bedrock_geometry`/`_animation` recusam `output` fora do
+   `--root` do call.ts; pra escrever fora do workspace, chame sem `output` e
+   escreva o JSON retornado voce mesmo (e' isso que `bb_import.py` faz).
+5. `bbmodel_get_node` em lote funciona mas cada chamada reinicia o processo
+   bun — orce ~1-2s por chamada.
+6. Camera `three-quarter`/`front` do `bbmodel_contact_sheet`/`bbmodel_render`
+   escondem swings de braco que giram majoritariamente no eixo X; valide
+   poses de ataque tambem pela view `right`/`left` (e veja pitfall 9).
+7. `loop` em `add_animation` espera a string `"once"|"loop"|"hold"`, nao
+   booleano.
+8-10. ver secao acima (animators por uuid de grupo, camera three-quarter
+   as vezes nao mostra diferenca de pose, `model_identifier` vazio).
