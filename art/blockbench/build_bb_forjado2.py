@@ -23,7 +23,9 @@ P_R3 = dict(BASE, stone=(158, 161, 146), stone2=(110, 113, 100), dark=(46, 50, 4
             stain=[(106, 122, 60), (92, 96, 66)])
 P_R4 = dict(BASE, stone=(112, 114, 106), stone2=(84, 88, 82), dark=(50, 52, 48), iron=(150, 154, 148),
             teal=(116, 168, 146), copper=(198, 122, 78), stain=[(96, 132, 114), (128, 98, 76)])
-METAL.update({"teal": (110, 140)})
+METAL.update({"teal": (110, 140), "glass": (40, 50)})
+P_R2.update(glass=(246, 204, 160), cork=(74, 52, 38), flask=(228, 138, 72))
+P_R3.update(mosshi=(214, 232, 126), mossdk=(76, 96, 30))
 
 
 def box(m, bone, name, x0, x1, y0, y1, z0, z1, mat, **kw):
@@ -72,19 +74,27 @@ def rivets(*pts):
     return f
 
 
-def moss(seed, depth=0.45, cover=1.0):
-    """musgo escorrendo do topo, em franjas irregulares."""
+def moss(seed, depth=0.45, cover=1.0, mat="moss"):
+    """musgo escorrendo: lobulos de alturas diferentes, pingos longos e sombra sob a barra."""
     def f(px, gl, w, h, p):
         rng = random.Random(seed)
-        hi, base, sh, _ = pal(p["moss"])
-        d = max(1, round(h * depth))
-        x = 0
+        hi, base, sh, _ = pal(p[mat])
+        under = pal(p["dark"])[1]
+        d = max(2, round(h * depth))
+        x, last = 0, -1
         while x < w:
-            run = rng.choice((1, 2, 2, 3))
-            n = rng.randrange(max(1, d // 3), d + 1) if rng.random() < cover else 0
-            for xx in range(x, min(w, x + run)):
-                for y in range(n):
-                    px(xx, y, hi if y == 0 else (base if y < n - 1 else sh))
+            kind = rng.choice([k for k in (0, 1, 2, 3) if k != last])
+            last = kind
+            run = (2, 2, 3, 2)[kind]
+            n = max(1, round(d * (.2, .6, 1.0, 1.75)[kind])) + rng.randrange(2)
+            if rng.random() > cover:
+                n = 0
+            for i in range(min(run, w - x)):
+                m = min(h - 1, n - (1 if kind == 3 and i == 1 else 0) - (1 if i == 2 else 0))
+                for y in range(m):
+                    px(x + i, y, hi if y == 0 else (base if y < m - 2 else sh))
+                if m > 1:
+                    px(x + i, m, under)
             x += run
     return f
 
@@ -133,6 +143,18 @@ def halo(fy, rx, ry):
     return f
 
 
+def glass(px, gl, w, h, p):
+    """vidro: faixa clara vertical, ponto de brilho e nivel do liquido."""
+    hi = (255, 236, 208)
+    for x in range(1, w - 1):
+        px(x, max(1, round(h * .3)), pal(p["flask"])[0])
+    for y in range(1, h - 1):
+        px(1, y, hi)
+        px(2, y, (250, 186, 128))
+    for x, y in ((2, 1), (2, 2), (3, 1)):
+        px(x, y, (255, 250, 240))
+
+
 def crystal(m, y, z, w, h, mat="core"):
     """cristal hexagonal: corpo + losango + nucleo quente, saltado a frente do peito."""
     k = w / 1.414
@@ -152,16 +174,16 @@ def build_r2():
     for s in (1, -1):
         b = "rightLeg" if s > 0 else "leftLeg"
         stain = blot("moss2", [(.1, .55, .45, .75)] if s > 0 else [(.6, .2, .9, .34)])
-        mx(m, s, b, "thigh", 2.2, 5.4, 10.4, 17.2, -2, 2, "stone", style="nobolt", deco={"north": stain})
-        mx(m, s, b, "thighband", 2, 5.6, 12.4, 13.8, -2.3, 2.3, "leather2")
-        mx(m, s, b, "knee", 2.7, 4.9, 8.6, 10.8, -1.3, 1.3, "dark")
-        mx(m, s, b, "kneepin", 4.6, 5.6, 9, 10.4, -.8, .8, "leather")
-        mx(m, s, b, "shin", 2.1, 5.7, 1.8, 9, -2.3, 2, "stone", style="nobolt",
+        mx(m, s, b, "thigh", 2.2, 5.4, 10.4, 17.2, -3, 2.8, "stone", style="nobolt", deco={"north": stain})
+        mx(m, s, b, "thighband", 2, 5.6, 12.4, 13.8, -3.3, 3.1, "leather2")
+        mx(m, s, b, "knee", 2.7, 4.9, 8.6, 10.8, -2, 2, "dark")
+        mx(m, s, b, "kneepin", 4.6, 5.6, 9, 10.4, -1.1, 1.1, "leather")
+        mx(m, s, b, "shin", 2.1, 5.7, 1.8, 9, -3.3, 3, "stone", style="nobolt",
            deco={"north": merge(rivets((.25, .12), (.75, .12)), blot("stone2", [(0, .62, 1, .72)]))})
-        mx(m, s, b, "foot", 1.9, 6.1, 0, 2, -3.4, 2.2, "stone2")
-        mx(m, s, "body", "hipside", 3.4, 5.6, 16.4, 19, -2.6, 2.6, "leather2", rz=10, origin=[4, 18, 0])
+        mx(m, s, b, "foot", 1.9, 6.1, 0, 2, -4.6, 3.2, "stone2")
+        mx(m, s, "body", "hipside", 3.4, 5.6, 16.4, 19, -3.1, 3, "leather2", rz=10, origin=[4, 18, 0])
     # cintura fina e tronco em cunha
-    box(m, "body", "pelvis", -4.2, 4.2, 16.4, 19.2, -2.6, 2.6, "stone", style="nobolt",
+    box(m, "body", "pelvis", -4.2, 4.2, 16.4, 19.2, -3.1, 3, "stone", style="nobolt",
         deco={"north": blot("stone2", [(.32, .3, .68, 1)])})
     box(m, "body", "waist", -2.2, 2.2, 19, 21.4, -1.8, 1.8, "dark")
     box(m, "body", "belly", -3.6, 3.6, 20.4, 22.4, -2.8, 2.6, "stone2")
@@ -173,7 +195,7 @@ def build_r2():
         mx(m, s, "body", "strap", 3.1, 4.7, 22.8, 31.2, -4.6, -3.9, "leather", rz=-13, origin=[3.9, 27, -4], style="nobolt")
         mx(m, s, "body", "buckle", 2.7, 5.1, 26, 28.2, -5.1, -4.5, "iron", rz=-13, origin=[3.9, 27, -4])
         mx(m, s, "body", "strap_top", 3.2, 4.6, 30.4, 31.4, -4.2, 4, "leather2")
-    crystal(m, 25, -4.7, 3, 2.6)
+    crystal(m, 25, -4.6, 3, 2.6)
     for s in (1, -1):
         mx(m, s, "body", "bezel", 1.7, 2.6, 23.6, 26.4, -4.1, -3.4, "stone2")
     # mochila + rolo (rolo aparece sobre o ombro -X, direita de quem olha)
@@ -189,31 +211,35 @@ def build_r2():
         b = "rightArm" if s > 0 else "leftArm"
         mx(m, s, b, "pauldron", 5.7, 10.6, 27.2, 31.6, -3, 3, "leather", rz=-14, origin=[7, 30, 0], style="nobolt",
            deco={f: rivets((.2, .25), (.75, .25), (.2, .75), (.75, .75)) for f in ("north", "south")})
-        mx(m, s, b, "joint", 6, 8, 26.4, 28.6, -1.4, 1.4, "dark")
-        mx(m, s, b, "upperarm", 7.2, 10, 19.6, 28, -1.5, 1.5, "stone", style="nobolt")
-        mx(m, s, b, "upperband", 7, 10.2, 21.2, 22.6, -1.8, 1.8, "leather2")
-        mx(m, s, b, "elbow", 8, 10, 17.8, 20.2, -1.1, 1.1, "dark")
-        mx(m, s, b, "forearm", 7.6, 11, 9, 18.2, -1.8, 1.8, "stone", style="nobolt",
+        mx(m, s, b, "joint", 6, 8, 26.4, 28.6, -1.9, 1.9, "dark")
+        mx(m, s, b, "upperarm", 7.2, 10, 19.6, 28, -2.4, 2.4, "stone", style="nobolt")
+        mx(m, s, b, "upperband", 7, 10.2, 21.2, 22.6, -2.7, 2.7, "leather2")
+        mx(m, s, b, "elbow", 8, 10, 17.8, 20.2, -1.7, 1.7, "dark")
+        mx(m, s, b, "forearm", 7.6, 11, 9, 18.2, -2.9, 2.9, "stone", style="nobolt",
            deco={"north": blot("moss2", [(.15, .62, .5, .8)]) if s > 0 else blot("stone2", [(.5, .2, 1, .3)])})
-        mx(m, s, b, "bandhi", 7.3, 11.3, 15, 16.4, -2.1, 2.1, "leather2")
-        mx(m, s, b, "bandlo", 7.3, 11.3, 10, 11.4, -2.1, 2.1, "leather2")
-        mx(m, s, b, "wrist", 8.3, 10.3, 7.8, 9.2, -1, 1, "dark")
+        mx(m, s, b, "bandhi", 7.3, 11.3, 15, 16.4, -3.2, 3.2, "leather2")
+        mx(m, s, b, "bandlo", 7.3, 11.3, 10, 11.4, -3.2, 3.2, "leather2")
+        mx(m, s, b, "wrist", 8.3, 10.3, 7.8, 9.2, -1.6, 1.6, "dark")
     # gancho na mao direita (+X, esquerda de quem olha)
-    box(m, "rightArm", "hook_socket", 7.9, 10.9, 6.4, 8.2, -1.6, 1.6, "stone2", style="nobolt")
+    box(m, "rightArm", "hook_socket", 7.9, 10.9, 6.4, 8.2, -2.2, 2.2, "stone2", style="nobolt")
     box(m, "rightArm", "hook_shank", 8.6, 10.2, 3, 6.6, -.9, .7, "iron")
     box(m, "rightArm", "hook_bend", 9.4, 13.2, 2, 3.6, -.9, .7, "iron")
     box(m, "rightArm", "hook_tip", 11.8, 13.2, 3.4, 5.8, -.9, .7, "iron")
     # mao articulada (-X)
-    box(m, "leftArm", "palm", -11, -7.6, 5.6, 8.2, -1.6, 1.4, "stone2", style="nobolt")
+    box(m, "leftArm", "palm", -11, -7.6, 5.6, 8.2, -2.3, 2.1, "stone2", style="nobolt")
     for k in range(3):
         x = -11 + k * 1.2
-        box(m, "leftArm", "finger", x, x + 1.05, 3.2, 5.8, -1.6, .2, "stone")
-    box(m, "leftArm", "thumb", -7.8, -6.6, 4.4, 6.8, -2.2, -.8, "stone")
-    # frascos de cobre amarrados no braco -X
-    for y0, y1, x0 in ((21.6, 25.6, -12.6), (10.8, 15.4, -13.4)):
-        box(m, "leftArm", "flask", x0, x0 + 2.8, y0, y1, -2.2, .6, "flask", style="nobolt")
-        box(m, "leftArm", "flaskcap", x0 + .7, x0 + 2.1, y1, y1 + 1.2, -1.5, -.1, "iron")
-        box(m, "leftArm", "flaskband", x0 - .2, x0 + 3, y0 + 1.4, y0 + 2.4, -2.4, .8, "dark")
+        box(m, "leftArm", "finger", x, x + 1.05, 3.2, 5.8, -2.2, .6, "stone")
+    box(m, "leftArm", "thumb", -7.8, -6.6, 4.4, 6.8, -2.8, -1.2, "stone")
+    # frascos de vidro ambar no braco -X: bojo, ombro, gargalo claro e rolha
+    for y0, x0 in ((20.8, -12.8), (10.4, -13.8)):
+        cx = x0 + 1.5
+        box(m, "leftArm", "flask", x0, x0 + 3, y0, y0 + 3.4, -2.6, .6, "flask", style="nobolt",
+            deco={f: glass for f in ("north", "south", "east", "west")})
+        box(m, "leftArm", "flaskshoulder", cx - 1, cx + 1, y0 + 3.4, y0 + 4.1, -2, 0, "glass")
+        box(m, "leftArm", "flaskneck", cx - .6, cx + .6, y0 + 4.1, y0 + 5.2, -1.6, -.4, "glass")
+        box(m, "leftArm", "flaskcork", cx - .85, cx + .85, y0 + 5.2, y0 + 6.3, -1.85, -.15, "cork")
+        box(m, "leftArm", "flaskband", x0 - .2, x0 + 3.2, y0 + .7, y0 + 1.5, -2.8, .8, "dark")
     # cabeca alta e estreita, faixa de couro, nariz comprido
     box(m, "head", "neck", -1.8, 1.8, 29.8, 31.4, -2.4, 1.6, "dark")
     box(m, "head", "skull", -3.4, 3.4, 31, 38, -4.6, 1.8, "stone", style="nobolt")
@@ -237,16 +263,16 @@ def build_r3():
     rig(m, body_y1=28, head_y0=26, shoulder_x=7.4, arm_y1=27, leg_x=4.4, leg_y1=13, core_y=21, core_z=-5.6)
     for s in (1, -1):
         b = "rightLeg" if s > 0 else "leftLeg"
-        mx(m, s, b, "thigh", 1.8, 7, 8, 13.6, -2.6, 2.6, "stone", style="nobolt",
+        mx(m, s, b, "thigh", 1.8, 7, 8, 13.6, -3.2, 3.2, "stone", style="nobolt",
            deco={"north": moss(10 + s, .6), "east": moss(12 + s, .4), "west": moss(14 + s, .4), "up": moss_top(3)})
-        mx(m, s, b, "knee", 2.6, 6, 6.4, 8.4, -1.8, 1.8, "dark")
-        mx(m, s, b, "kneerock", 2.6, 6.2, 6.6, 9.4, -3.6, -2.2, "stone2", style="nobolt",
+        mx(m, s, b, "knee", 2.6, 6, 6.4, 8.4, -2.4, 2.4, "dark")
+        mx(m, s, b, "kneerock", 2.6, 6.2, 6.6, 9.4, -4.2, -2.3, "stone2", style="nobolt",
            deco={"north": moss(16 + s, .4)})
-        mx(m, s, b, "shin", 1.6, 7.4, 2, 7, -2.8, 2.8, "stone", style="nobolt",
+        mx(m, s, b, "shin", 1.6, 7.4, 2, 7, -3.5, 3.5, "stone", style="nobolt",
            deco={"north": moss(18 + s, .35, .7), "south": moss(19 + s, .5)})
-        mx(m, s, b, "foot", 1.4, 7.8, 0, 2.6, -4, 3, "stone2", style="nobolt",
+        mx(m, s, b, "foot", 1.4, 7.8, 0, 2.6, -4.8, 3.9, "stone2", style="nobolt",
            deco={"up": moss_top(4 + s, .5), "north": moss(20 + s, .35, .6)})
-        mx(m, s, b, "toecrack", 4.4, 4.9, 0, 1.6, -4.2, -3.8, "dark")
+        mx(m, s, b, "toecrack", 4.4, 4.9, 0, 1.6, -5, -4.6, "dark")
         mx(m, s, b, "tuft_foot", 6.4, 8, 2.4, 4, -2, -.4, "moss2")
     box(m, "body", "pelvis", -4.8, 4.8, 12.4, 15.4, -3, 3, "stone2", style="nobolt", deco={"north": moss(21, .4, .6)})
     box(m, "body", "belt", -5.2, 5.2, 14.8, 17, -3.6, 3.6, "stone", style="nobolt", deco={"north": moss(22, .5, .5)})
@@ -258,12 +284,12 @@ def build_r3():
            deco={"north": moss(26 + s, .45, .8)})
         mx(m, s, "body", "bezel", 1.8, 2.9, 19.4, 22.8, -5.1, -4.3, "stone2")
     crystal(m, 21.2, -5.7, 3.2, 2.8)
-    # colar de musgo quebrado em tufos de alturas diferentes
-    for x0, x1, y0, y1, mat in ((-5.4, -2.6, 23.8, 26, "moss"), (-2.8, .4, 24.4, 25.6, "moss2"),
-                                (.2, 2.8, 23.4, 25.6, "moss"), (2.6, 5.4, 24.2, 26.6, "moss2")):
-        box(m, "body", "collar", x0, x1, y0, y1, -5.8, -3.4, mat, deco={"north": moss_top(29 + int(x0 * 3), .4)})
-    for x, y0, w in ((-4.8, 22.2, 1.3), (-3, 23.6, 1.1), (2.6, 22.8, 1.4), (4.4, 20.6, 1.2)):
-        box(m, "body", "drip", x, x + w, y0 - .6, 24.4, -5.9, -4.9, "moss2" if y0 > 22.5 else "moss")
+    # colar de musgo quebrado em tufos de alturas diferentes (tom escuro: a barba fica na frente)
+    for x0, x1, y0, y1, mat in ((-5.6, -2.6, 23.2, 26, "moss2"), (-2.8, .4, 24.6, 25.8, "moss2"),
+                                (.2, 2.8, 22.8, 25.4, "moss2"), (2.6, 5.6, 24.4, 26.8, "moss")):
+        box(m, "body", "collar", x0, x1, y0, y1, -5.8, -3.4, "mossdk")
+    for x, y0, y1, w in ((-5.4, 20.2, 23.6, 1.1), (-4.0, 22.2, 23.6, .9), (4.5, 19.6, 24.8, 1.1)):
+        box(m, "body", "drip", x, x + w, y0, y1, -5.9, -4.9, "moss" if y0 < 21 else "moss2")
     box(m, "body", "hump", -5.6, 5.6, 21.6, 28.6, 3.6, 6.2, "stone2", style="nobolt",
         deco={"south": moss(30, .55), "up": moss_top(7, 1)})
     box(m, "body", "moss_back", -4, 2.4, 28.4, 29.6, 2.6, 5.6, "moss", deco={"south": moss(31, .5)})
@@ -273,7 +299,7 @@ def build_r3():
         box(m, bone, "hang", x, x + 1.3, y0, y1, z, z + 1.2, "moss2" if y0 % 2 > 1 else "moss")
     for s in (1, -1):
         b = "rightLeg" if s > 0 else "leftLeg"
-        mx(m, s, b, "tuft_knee", 3, 4.6, 8.8, 10.6, -3.9, -2.6, "moss")
+        mx(m, s, b, "tuft_knee", 3, 4.6, 8.8, 10.6, -4.5, -3, "moss")
     # pedra soldada numa haste (ferramenta velha), atras do ombro +X
     box(m, "body", "peg", 6, 7.2, 27, 34, 3.4, 4.6, "stone2")
     box(m, "body", "pegrock", 5, 8.2, 33.4, 36.4, 2.4, 5.6, "stone", style="nobolt")
@@ -283,23 +309,23 @@ def build_r3():
               "up": moss_top(8)})
     box(m, "rightArm", "boulder_top", 7.2, 11.6, 30.4, 32.6, -2.6, 2.8, "stone", style="nobolt",
         deco={"north": moss(36, .6), "up": moss_top(9, 1)})
-    box(m, "rightArm", "upperarm", 8, 11.6, 18.6, 24, -2, 2, "stone2", style="nobolt", deco={"north": moss(37, .5)})
-    box(m, "rightArm", "elbow", 8.8, 11, 17.4, 19, -1.4, 1.4, "dark")
-    box(m, "rightArm", "forearm", 7.8, 13, 11, 18, -2.8, 2.6, "stone", style="nobolt",
+    box(m, "rightArm", "upperarm", 8, 11.6, 18.6, 24, -2.9, 2.9, "stone2", style="nobolt", deco={"north": moss(37, .5)})
+    box(m, "rightArm", "elbow", 8.8, 11, 17.4, 19, -2.1, 2.1, "dark")
+    box(m, "rightArm", "forearm", 7.8, 13, 11, 18, -3.5, 3.4, "stone", style="nobolt",
         deco={"north": moss(38, .5), "east": moss(39, .6), "west": moss(40, .4), "up": moss_top(10)})
-    box(m, "rightArm", "wrist", 9, 11.6, 9.8, 11.4, -1.4, 1.4, "dark")
+    box(m, "rightArm", "wrist", 9, 11.6, 9.8, 11.4, -2, 2, "dark")
     box(m, "rightArm", "palm", 8.4, 12.4, 7.8, 10.2, -2.2, 1.8, "stone2", style="nobolt")
     for k in range(3):
         x = 8.4 + k * 1.38
         box(m, "rightArm", "finger", x, x + 1.22, 5.4, 8, -2.2, -.2, "stone")
     box(m, "rightArm", "thumb", 7.2, 8.6, 6.8, 9.4, -2.6, -1, "stone")
-    box(m, "rightArm", "drip_arm", 12.2, 13.4, 9.2, 12, -2.6, -1.4, "moss2")
+    box(m, "rightArm", "drip_arm", 11.9, 13.3, 8.6, 12, -3.9, -2.6, "moss2")
     # braco -X dobrado segurando a picareta no ombro
     box(m, "leftArm", "boulder_l", -13, -6.2, 22.8, 29.8, -3.4, 3.8, "stone2", style="nobolt",
         deco={"north": moss(41, .5), "south": moss(42, .5), "east": moss(43, .45), "west": moss(44, .45),
               "up": moss_top(11)})
-    bar(m, "leftArm", "upperarm_l", (-8.8, 24.6), (-11.8, 18.4), 3.4, -2, 1.8, "stone2", style="nobolt")
-    box(m, "leftArm", "elbow_l", -13.6, -10, 16.8, 19.8, -3.4, 1.4, "dark")
+    bar(m, "leftArm", "upperarm_l", (-8.8, 24.6), (-11.8, 18.4), 3.4, -2.6, 2.6, "stone2", style="nobolt")
+    box(m, "leftArm", "elbow_l", -13.6, -10, 16.8, 19.8, -3.4, 2.2, "dark")
     bar(m, "leftArm", "forearm_l", (-12.4, 17.6), (-11, 24.4), 4.4, -5.4, -1.6, "stone", style="nobolt",
         deco={"north": moss(45, .45), "east": moss(46, .5), "west": moss(47, .5)})
     box(m, "leftArm", "fist", -13.2, -8.8, 23.2, 27.2, -4.8, -.4, "stone", style="nobolt")
@@ -326,9 +352,16 @@ def build_r3():
     box(m, "head", "brow", -3.6, 3.6, 30.3, 31.9, -5.9, -4.4, "stone", style="nobolt")
     box(m, "head", "nose", -.6, .6, 28.2, 30.5, -5.8, -5, "stone2")
     box(m, "head", "jaw", -2.6, 2.6, 26, 28.4, -5.5, -4.4, "stone2", deco={"north": mouth})
-    box(m, "head", "beard", -1.8, 1.2, 25.2, 27, -6, -5.3, "moss", deco={"north": moss(51, .7)})
+    # barba de musgo em mechas desiguais, na frente do colar
+    for x0, x1, y0, y1, z, mat in ((-2.4, 2.4, 25.9, 26.9, -6.9, "mosshi"), (-2.6, -1.5, 24.4, 26.0, -6.7, "mosshi"),
+                                   (-1.5, -.5, 23.0, 26.0, -6.9, "mosshi"), (-.5, .5, 22.2, 26.0, -6.7, "moss"),
+                                   (.5, 1.5, 23.8, 26.0, -6.9, "mosshi"), (1.5, 2.3, 25.0, 26.0, -6.6, "moss")):
+        box(m, "head", "beard", x0, x1, y0, y1, z, -5.3, mat)
     box(m, "head", "mosscap", -1.2, 3.6, 32.1, 33.2, -5.2, -.4, "moss", deco={"north": moss(52, .9)})
     box(m, "head", "tuft_head", -3, -1.6, 32.2, 33.8, -1, .4, "moss2")
+    for bone, x, y0, y1, z, mat in (("rightArm", 9.2, 21.6, 23.2, -4.1, "moss"), ("leftArm", -11.6, 20.4, 23, -3.7, "moss"),
+                                    ("leftArm", -7.6, 21.8, 23, -3.7, "moss2"), ("rightArm", 8.2, 9.4, 11.3, -3.8, "moss")):
+        box(m, bone, "drip_edge", x, x + 1.1, y0, y1, z, z + .9, mat)
     box(m, "rightArm", "tuft_sh", 10, 11.6, 32.4, 34.2, -.8, .8, "moss2")
     return m
 

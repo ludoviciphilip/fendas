@@ -210,6 +210,28 @@ def skeleton(m, body, head, shoulder, sy, sz, hip, hy, hz):
 SIDES = (("r", -1, "rightArm", "rightLeg"), ("l", 1, "leftArm", "leftLeg"))
 
 
+def bands(h, strap, at, period, seed=0):
+    """couro com uma correia pintada perto do punho."""
+    a, b = mott(h, seed=seed), mott(strap, .5)
+
+    def p(f, u, v, W, H):
+        if f not in ("up", "down") and H - at - 1 <= v < H - at + 1:
+            return b(f, u, v, W, H)
+        return a(f, u, v, W, H)
+    return p
+
+
+def fingers(h):
+    """tres dedos num bloco: frestas recortadas na metade de baixo."""
+    a = mott(h, .6)
+
+    def p(f, u, v, W, H):
+        if f in ("north", "south") and v >= 1 and u in (W // 3, 2 * W // 3):
+            return None if v > H // 3 else tone(hexc(h), -.3)
+        return a(f, u, v, W, H)
+    return p
+
+
 def side_box(m, bone, name, sx, a, b, y0, y1, z0, z1, paint, rot=None, pivot=None):
     """a/b = distancia do eixo central; sx escolhe o lado (rot y/z e pivot x espelhados)."""
     r = [rot[0], rot[1] * sx, rot[2] * sx] if rot else None
@@ -424,6 +446,25 @@ def curtidora():
     write(mirror(m), "npc_mudapele_r3", metals=("av_fivela", "faca_a", "raspa", "pa", "cruz_pino"), splay=5)
 
 
+def spike(h, tip, seed=0):
+    """mecha pontuda: recorte que afina para a ponta (v=0 em cima = ponta)."""
+    c, t = hexc(h), hexc(tip)
+
+    def p(f, u, v, W, H):
+        if f == "down":
+            return tone(c, -.3)
+        if f == "up":
+            return None
+        k = 1 - v / max(1, H - 1)          # 1 na ponta
+        lo = int(k * W * .5 + (.6 if (v + seed) % 3 == 0 else 0))
+        hi = W - int(k * W * .35 + (.6 if (v + seed) % 4 == 1 else 0))
+        if not lo <= u < max(hi, lo + 1):
+            return None
+        col = t if k > .6 else (tone(t, -.12) if k > .35 else c)
+        return tone(col, -.18) if (u // 2 + seed) % 2 else col
+    return p
+
+
 # ================================================================ r4 RASTREADOR
 def rastreador():
     m = Model()
@@ -441,14 +482,15 @@ def rastreador():
     m.bone("tail", "body", (0, 13.4, 4.2))
     FUR, FUR_D, FUR_L, BELLY = "755640", "523d2c", "a87f55", "927660"
     CLOTH, BONE, CLAW = "8a6038", "ddd0b2", "d3c29c"
+    TORSO, ARM, ARM_IN = "583e2d", "9a7654", "a98a6c"       # ~25% de valor entre braco e tronco
 
     def tilt(name, x, y0, y1, z0, z1, paint, extra=0):
         m.box("body", name, (-x, y0, z0), (x, y1, z1), paint, rot=[-A - extra, 0, 0], pivot=[0, *HIP])
 
     # tronco inclinado: quadril, ventre, caixa do peito, peitoral claro
     m.box("body", "quadril", (-4.2, 11.2, .0), (4.2, 15.4, 5.0), mott(FUR_D))
-    tilt("ventre", 3.8, 13.6, 19.6, -.4, 4.4, mott(FUR, seed=1))
-    tilt("peito", 5.2, 18.6, 25.4, -2.0, 4.8, mott(FUR, seed=2))
+    tilt("ventre", 3.8, 13.6, 19.6, -.4, 4.4, mott(TORSO, seed=1))
+    tilt("peito", 5.2, 18.6, 25.4, -2.0, 4.8, mott(TORSO, seed=2))
     tilt("peitoral", 3.6, 19.6, 24.6, -2.8, -1.4, mott(BELLY, 1.1, seed=3))
     tilt("barriga", 2.4, 14.6, 20.0, -1.0, .4, mott(BELLY, 1.0, seed=4))
     tilt("corcova", 4.4, 20.4, 26.2, 3.8, 6.4, mott(FUR, seed=5))
@@ -460,10 +502,19 @@ def rastreador():
     tilt("juba_crista", 2.6, 25.4, 28.4, 3.0, 6.6, tufts("8a6644", "b89066", 3), -6)
     for s, sx in (("r", -1), ("l", 1)):
         d = 0 if sx < 0 else 3
-        side_box(m, "body", "juba_flanco", sx, 3.6, 6.2, 20.0, 26.4, 3.0, 6.6, tufts(FUR, FUR_L, d),
+        side_box(m, "body", "juba_flanco", sx, 3.6, 6.2, 20.0, 26.4, 3.0, 6.6, tufts(FUR_D, FUR, d),
                  [-A - 6, 0, 0], [0, *HIP])
         side_box(m, "body", "juba_gola", sx, 2.4, 5.6, 20.6, 25.4, -2.9, -1.6, tufts(FUR_L, None, d + 1),
                  [-A, 0, 0], [0, *HIP])
+    # mechas pontudas e desiguais: crista, costas e ombros quebram o contorno
+    # (x, y e z no tronco em pe; phi = 0 aponta para cima, 90 para tras)
+    for i, (x, y, z, w, ln, phi, rz) in enumerate((
+            (-3.6, 26.4, 5.4, 2.4, 3.8, 18, 24), (-.6, 27.4, 4.6, 2.2, 4.6, 8, -6), (2.8, 26.0, 5.6, 2.6, 3.4, 34, -28),
+            (-2.0, 23.6, 6.8, 2.4, 4.0, 62, 14), (2.0, 21.6, 6.8, 2.6, 3.2, 92, -18), (-.4, 18.4, 6.0, 2.2, 3.8, 112, 8),
+            (-4.6, 24.6, 4.6, 2.4, 3.8, 20, 48), (4.8, 24.0, 4.6, 2.2, 4.4, 30, -46), (.8, 27.4, 1.8, 2.0, 2.8, -22, -14))):
+        wy, wz = T(y, z - .5)
+        m.box("body", f"mecha_{i}", (x - w / 2, wy, wz - .7), (x + w / 2, wy + ln, wz + .7),
+              spike("8a6644", "cfa97a", i), rot=[phi - A, 0, rz], pivot=[x, wy, wz])
     # correia no peito com dente
     tilt("correia", 5.4, 19.0, 20.2, -3.0, 5.0, mott("5a3a22", .5))
     tilt("dente_cordao", .7, 16.8, 19.2, -3.5, -2.8, ragged(bone_p(BONE), (0, 2, 2)))
@@ -489,13 +540,13 @@ def rastreador():
     # bracos longos: ombro peludo, braco, antebraco para a frente, mao com garras
     for s, sx, arm, _ in SIDES:
         d = 0 if sx < 0 else 3
-        side_box(m, arm, "ombro", sx, 4.8, 8.8, sy - 3.0, sy + 2.2, sz - 2.4, sz + 2.6, mott(FUR, seed=d))
-        side_box(m, arm, "ombro_pelo", sx, 5.0, 9.5, sy - 2.2, sy + 2.9, sz - 2.8, sz + 3.0, tufts(FUR_L, "b89066", d))
-        seg_yz(m, arm, f"braco_{s}", (sy - 2.0, sz), (sy - 8.0, sz + 1.2), 7.8 * sx, 2.9, 3.0, mott(BELLY, seed=d), .6)
-        seg_yz(m, arm, f"antebraco_{s}", (sy - 7.6, sz + 1.2), (sy - 12.0, sz - 2.4), 8.4 * sx, 3.4, 3.4, mott(FUR, seed=d + 1), .6)
+        side_box(m, arm, "ombro", sx, 4.8, 8.8, sy - 3.0, sy + 2.2, sz - 2.4, sz + 2.6, mott(ARM, seed=d))
+        side_box(m, arm, "ombro_pelo", sx, 5.0, 9.5, sy - 2.2, sy + 2.9, sz - 2.8, sz + 3.0, tufts("b08a62", "d0ac7e", d))
+        seg_yz(m, arm, f"braco_{s}", (sy - 2.0, sz), (sy - 8.0, sz + 1.2), 7.8 * sx, 2.9, 3.0, mott(ARM_IN, seed=d), .6)
+        seg_yz(m, arm, f"antebraco_{s}", (sy - 7.6, sz + 1.2), (sy - 12.0, sz - 2.4), 8.4 * sx, 3.4, 3.4, mott(ARM, seed=d + 1), .6)
         side_box(m, arm, "cotovelo", sx, 7.4, 9.4, sy - 9.0, sy - 5.6, sz + 1.8, sz + 4.2, tufts(FUR_D, None, d))
         ky, kz = sy - 12.4, sz - 2.8
-        side_box(m, arm, "mao", sx, 6.7, 10.1, ky - 2.2, ky + .8, kz - 1.8, kz + 1.4, mott("7e6252", .7, seed=d))
+        side_box(m, arm, "mao", sx, 6.7, 10.1, ky - 2.2, ky + .8, kz - 1.8, kz + 1.4, mott("a5846a", .7, seed=d))
         for n, a in enumerate((6.7, 7.95, 9.2)):
             side_box(m, arm, f"dedo{n}", sx, a, a + .9, ky - 4.0, ky - 1.8, kz - 1.9, kz - .5, mott("6d5244", .5))
             side_box(m, arm, f"garra{n}", sx, a + .1, a + .8, ky - 5.2, ky - 3.8, kz - 2.3, kz - 1.2, bone_p(CLAW, n))
@@ -584,8 +635,12 @@ def guarda():
     # juba espetada nas costas
     m.box("body", "juba_alta", (-5.0, 30.4, 3.6), (5.0, 36.0, 6.8), tufts("5a4130", PELT, 1))
     m.box("body", "juba_meio", (-3.6, 26.8, 5.0), (3.6, 32.0, 6.6), tufts("43301f", "5a4130", 4), rot=[-14, 0, 0], pivot=[0, 32, 5.4])
-    for n, x, y, a in (("a", -3.4, 34.2, 48), ("b", 1.6, 34.8, 58)):
-        m.box("body", f"espeto_{n}", (x, y, 4.0), (x + 2.0, y + 5.2, 5.6), tufts("33241a", PELT), rot=[a, 0, 0], pivot=[x, y, 4.6])
+    # mechas de pelo em alturas e saliencias diferentes: o perfil das costas deixa de ser reto
+    for i, (x, y, z, w, ln, rx, rz) in enumerate((
+            (-3.0, 34.2, 5.6, 2.6, 4.0, 44, 16), (2.2, 33.0, 6.0, 2.4, 4.8, 62, -14), (-3.4, 29.4, 6.2, 2.4, 4.2, 112, 16),
+            (1.2, 28.4, 6.0, 2.8, 4.6, 134, -8))):
+        m.box("body", f"mecha_{i}", (x - w / 2, y, z - .7), (x + w / 2, y + ln, z + .7),
+              spike("5a4130", "9a8260", i), rot=[rx, 0, rz], pivot=[x, y, z])
     # costelas de osso na frente e atras, coluna de vertebras
     for i, (y, x1) in enumerate(((27.6, 6.9), (25.2, 6.4), (22.8, 5.6))):
         z = -4.6 if i < 2 else -3.6
@@ -609,35 +664,58 @@ def guarda():
                  [0, 0, 7], [4.6, 19.4, 0])
 
     # bracos: ombreira de cranio, braceletes de osso, mao com tres garras curvas
-    skull = painted(["LLLLLLLLLL", "bbbbbbbbbb", "bbbbbbbbbb", "bbbkkbbbbb", "bbbkkbbbbb", "ssssbbbsss", "bbbbsssbbb"],
-                    {"L": "f2e8ce", "b": BONE, "s": BONE_D, "k": "3a2a1c", "t": "a8966f", "d": "6a5a40"}, None)
+    def plate(h, seed=0):
+        """placa de osso: aresta clara em cima, nervura central, sombra funda na barra em bicos."""
+        c = hexc(h)
+
+        def p(f, u, v, W, H):
+            if f == "up":
+                return tone(c, .24 if 0 < u < W - 1 else .05)
+            if f == "down":
+                return tone(c, -.45)
+            cut = 1 if H > 3 and W > 4 and u in (0, W - 1) else 0      # so os cantos de baixo arredondados
+            if v >= H - cut:
+                return None
+            if v >= H - cut - 1:
+                return tone(c, -.46)
+            if v == 0:
+                return tone(c, .26)
+            if v >= H - cut - 2 and H > 4:
+                return tone(c, -.2)
+            col = tone(c, .08 if v < H * .4 else -.08)
+            if u == W // 2 and W > 4:
+                col = tone(col, .16)
+            elif u == W // 2 + 1 and W > 4:
+                col = tone(col, -.18)
+            return col
+        return p
     for s, sx, arm, _ in SIDES:
         d = 0 if sx < 0 else 3
         side_box(m, arm, "ombro", sx, 6.2, 10.6, 27.6, 33.0, -2.8, 3.0, mott(HIDE, seed=d))
-        side_box(m, arm, "ombreira", sx, 6.4, 12.4, 30.8, 35.6, -3.8, 3.6, per(bone_p(BONE, d), north=skull, east=skull, west=skull),
-                 [0, 0, -16], [7.0, 32, 0])
-        side_box(m, arm, "ombreira_aba", sx, 9.4, 12.4, 28.0, 31.4, -3.0, 2.8, ragged(bone_p(BONE_D, d), (0, 2, 1, 3)),
-                 [0, 0, -12], [9.4, 31.4, 0])
+        # tres placas sobrepostas, cada uma mais larga e caida que a de cima
+        for n, (xa, xb, ya, yb, hz, col, ang) in enumerate((
+                (6.2, 10.4, 33.0, 35.6, 2.8, "e6dabc", -10), (7.0, 12.2, 30.8, 33.8, 3.8, "dacdae", -20),
+                (8.6, 13.4, 28.4, 31.6, 3.3, "c6b591", -30))):
+            side_box(m, arm, f"ombreira{n}", sx, xa, xb, ya, yb, -hz - .2, hz, plate(col, n + d),
+                     [0, 0, ang], [xa, yb, 0])
         side_box(m, arm, "braco", sx, 7.4, 11.0, 22.8, 28.6, -2.2, 2.2, mott(HIDE, seed=d + 1))
-        side_box(m, arm, "antebraco", sx, 7.8, 12.4, 17.4, 23.8, -2.8, 2.2, mott(HIDE_D, seed=d))
+        side_box(m, arm, "antebraco", sx, 7.8, 12.4, 17.4, 23.8, -2.8, 2.2, bands(HIDE_D, "80532f", 5, 6, seed=d))
         side_box(m, arm, "bracadeira", sx, 11.2, 13.2, 17.8, 25.0, -2.4, 1.8, ragged(bone_p(BONE, d + 1), (0, 2, 0, 1)))
-        side_box(m, arm, "correia_b", sx, 7.6, 12.6, 18.2, 19.4, -3.0, 2.4, mott("80532f", .5))
         side_box(m, arm, "mao", sx, 8.0, 12.4, 14.6, 17.8, -3.2, 1.4, mott("5e4a3c", .8, seed=d))
+        side_box(m, arm, "dedos", sx, 8.0, 12.3, 12.4, 15.0, -3.3, -1.5, fingers("4a382c"))
         for n, a in enumerate((8.0, 9.55, 11.1)):
-            side_box(m, arm, f"dedo{n}", sx, a, a + 1.2, 12.4, 15.0, -3.3, -1.5, mott("4a382c", .6, seed=n))
             side_box(m, arm, f"garra{n}", sx, a + .15, a + 1.05, 10.4, 12.8, -3.9, -2.6, bone_p(BONE, n),
                      [18, 0, 0], [a, 12.6, -2.6])
 
     # pernas: coxa grossa, joelheira de cranio, canela recuada, pata com garras
-    knee = painted(["LLLLLLLL", "bbbbbbbb", "bbbbbbbb", "ssbbkbss", "bbsssbbb", "bbbbbbbb"],
-                   {"L": "f2e8ce", "b": BONE, "s": BONE_D, "k": "241810", "t": "a8966f"}, bone_p(BONE))
     for s, sx, _, leg in SIDES:
         d = 0 if sx < 0 else 3
         x = 3.6 * sx
         seg_yz(m, leg, f"coxa_{s}", (18.0, 1.0), (10.6, -.8), x, 4.8, 5.0, mott(HIDE, seed=d), .8)
         seg_yz(m, leg, f"canela_{s}", (10.8, -.8), (4.6, 2.4), x, 3.8, 4.0, mott(HIDE_D, seed=d + 1), .8)
         seg_yz(m, leg, f"jarrete_{s}", (4.8, 2.4), (1.4, .8), x, 3.4, 3.4, mott(HIDE, seed=d), .6)
-        side_box(m, leg, "joelheira", sx, 1.6, 5.8, 8.4, 13.0, -4.6, -2.6, per(bone_p(BONE, d), north=knee))
+        side_box(m, leg, "joelheira_a", sx, 2.0, 5.4, 11.0, 13.8, -4.3, -2.6, plate("e6dabc", d), [-14, 0, 0], [3.6, 12.4, -3.4])
+        side_box(m, leg, "joelheira_b", sx, 1.5, 5.9, 8.2, 11.6, -4.9, -2.8, plate("cdbd99", d + 1), [8, 0, 0], [3.6, 10.0, -3.8])
         side_box(m, leg, "pata", sx, 1.2, 6.0, 0, 2.4, -2.6, 2.8, mott("4a2f26", .8, seed=d))
         for n, a in enumerate((1.2, 2.95, 4.7)):
             side_box(m, leg, f"unha{n}", sx, a, a + 1.3, 0, 1.4, -4.6, -2.4, bone_p(BONE, n))
