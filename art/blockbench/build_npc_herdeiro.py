@@ -347,6 +347,33 @@ def cartografa():
                                         "oculo_r", "oculo_ponte"))
 
 
+def lip(h):
+    """degrau do capuz: borda de cima clara e sombra embaixo, para os tres degraus se separarem."""
+    base, c = fall(h, False), hexc(h)
+
+    def p(f, u, v, W, H):
+        if f not in ("up", "down") and v == H - 1:
+            return tone(c, -.45)
+        if f not in ("up", "down") and v == 0:
+            return tone(c, .2)
+        return base(f, u, v, W, H)
+    return p
+
+
+def ridge(h):
+    """dobra em relevo: crista clara no meio, flancos escuros."""
+    c = hexc(h)
+
+    def p(f, u, v, W, H):
+        if f in ("east", "west", "down"):
+            return tone(c, -.55)
+        if f == "up":
+            return tone(c, .1)
+        col = tone(c, .24) if u == 0 else (tone(c, -.45) if u == W - 1 else tone(c, .08))
+        return tone(col, -.1) if v > H * .7 else col
+    return p
+
+
 # ================================================================ r2 PORTEIRO
 def porteiro():
     m = Model()
@@ -398,6 +425,19 @@ def porteiro():
     m.box("cloak", "capa_baixo", (-6.9, 4.0, 3.9), (6.7, 9.0, 4.95), fall("4e4234"))
     for i, (x, y, w) in enumerate(((-6.6, 1.0, 2.0), (-2.0, 2.0, 2.0), (3.6, .8, 2.2))):
         m.box("cloak", f"capa_tira_{i}", (x, y, 4.2), (x + w, 4.2, 5.0), robe_d)
+
+    # barra rasgada: farrapos de comprimentos diferentes (frente, lados, costas)
+    for i, (x0, x1, y0, top, z0, z1) in enumerate((
+            (-5.2, -4.2, 1.7, 3.6, -3.3, -2.6), (-3.4, -2.4, 2.5, 3.6, -3.3, -2.6), (-1.6, -.6, 3.0, 4.8, -3.1, -2.4),
+            (.2, 1.4, 3.7, 4.8, -3.1, -2.4), (1.7, 2.9, 1.6, 3.2, -3.35, -2.65), (4.0, 5.2, 2.0, 3.2, -3.35, -2.65),
+            (-5.7, -4.9, 2.2, 4.2, -1.6, -.2), (-5.7, -4.9, 2.9, 4.2, .9, 2.2), (4.9, 5.7, 2.5, 4.2, -2.0, -.8),
+            (4.9, 5.7, 1.9, 4.2, .6, 2.0), (-5.0, -3.6, 2.6, 4.4, 2.5, 3.2), (-1.2, .2, 3.0, 4.4, 2.5, 3.2),
+            (2.6, 3.8, 2.3, 4.4, 2.5, 3.2))):
+        m.box("body", f"barra_{i}", (x0 - .1, y0 - .4, z0), (x1 + .1, top, z1), robe_d if i % 3 else robe)
+    # dobras em relevo nas costas, mais largas embaixo
+    for i, (x, low) in enumerate(((-5.4, 4.6), (.2, 4.2), (4.2, 4.9))):
+        m.box("cloak", f"dobra_alta_{i}", (x - .5, 14.0, 4.7), (x + .5, 20.6 - (i % 2), 5.4), ridge("7e6c52"))
+        m.box("cloak", f"dobra_baixa_{i}", (x - .85, low, 4.75), (x + .85, 14.4, 5.6), ridge("73624a"))
 
     # cinto, cinturao cruzado, ponteira e argola de chaves
     m.box("body", "cinto", (-5.3, 12.4, -3.6), (5.3, 14.0, 3.6), strap)
@@ -495,9 +535,33 @@ def porteiro():
     m.box("head", "capuz_tras", (-4.8, 21.6, 1.8), (4.8, 30.2, 4.4), hood)
     m.box("head", "capuz_bico", (-2.8, 23.2, 4.2), (2.8, 29.6, 5.8), hood)
     m.box("head", "capuz_bico_ponta", (-1.6, 20.8, 4.4), (1.6, 23.4, 5.4), hood_d)
+    # ponta macia caida: tres degraus centrados, recuando e descendo
+    m.box("head", "capuz_queda_1", (-3.4, 29.8, -2.0), (3.4, 31.8, 5.2), lip("7a6950"))
+    m.box("head", "capuz_queda_2", (-2.3, 28.4, 4.6), (2.3, 30.6, 7.6), lip("74634c"))
+    m.box("head", "capuz_queda_3", (-1.2, 25.8, 6.8), (1.2, 29.2, 9.2), lip("6e5e47"))
     espelhar(m)
     write(m, "npc_herdeiro_r2", metals=("fivela", "cinto_ponteira", "argola", "chave", "lan_argola", "lan_topo",
                                         "lan_teto", "lan_haste", "lan_base"))
+
+
+def studded():
+    """cravo de ferro: brilho no canto, sombra embaixo (le mesmo com 2 px)."""
+    c = hexc("c9c5bd")
+
+    def p(f, u, v, W, H):
+        if u == 0 and v == 0:
+            return tone(c, .6)
+        return tone(c, -.45) if v == H - 1 and H > 1 else c
+    return p
+
+
+def wrapped():
+    """punho enrolado em tiras de couro claro/escuro."""
+    c = hexc("9a6a40")
+
+    def p(f, u, v, W, H):
+        return tone(c, -.5) if (u + v) % 3 == 0 else tone(c, .08 if u == 0 else -.04)
+    return p
 
 
 # ================================================================ r5 GUARDA
@@ -507,17 +571,19 @@ def guarda():
     m.bone("cloak", "body", (0, 22.5, 3.2))
     SKIN = "c4906a"
     skin = flat(SKIN)
-    iron = steel()
-    iron_l = steel("8c8783")
+    iron = steel("8a8581")
+    iron_l = steel("aaa5a0")
     iron_d = steel("585350", "603a28")
-    chain = mail()
+    chain = mail("423e3b")
+    plate_chest = steel("bab5af")
+    plate_shin = steel("9c9792")
     hide = worn(leather("7c4e30", "c09060"))
     strap = leather("5e3a22", "b08850")
     red = fall("7a2c26", False)
     red_r = fall("6a241e")
     brass = metal("c29a50")
     wd = wood("68452a")
-    stud = metal("bcb8b0")
+    stud = studded()
 
     # pernas: grevas, joelheiras, botas reforcadas
     m.pair(LEGS, "calca", (-4.6, 4.6, -2.1), (-.4, 11.4, 2.1), cloth("46382e"))
@@ -525,8 +591,8 @@ def guarda():
     m.pair(LEGS, "sola", (-4.95, 0, -4.1), (-.2, .7, 2.7), flat("2a1c14", False))
     m.pair(LEGS, "biqueira", (-4.7, .7, -4.0), (-.45, 2.8, -2.5), iron_d)
     m.pair(LEGS, "cano", (-5.05, 4.4, -2.75), (-.2, 5.8, 2.75), strap)
-    m.pair(LEGS, "greva", (-4.3, 1.8, -3.0), (-.8, 4.4, -2.5), iron)
-    m.pair(LEGS, "joelheira", (-4.6, 5.6, -3.2), (-.6, 8.4, -1.9), iron_l)
+    m.pair(LEGS, "greva", (-4.3, 1.8, -3.0), (-.8, 4.4, -2.5), plate_shin)
+    m.pair(LEGS, "joelheira", (-4.6, 5.6, -3.2), (-.6, 8.4, -1.9), plate_shin)
 
     # quadril: cota de malha, panos vermelhos, escarcelas
     m.box("body", "malha", (-5.0, 7.8, -2.6), (5.0, 13.4, 2.6), chain)
@@ -539,8 +605,8 @@ def guarda():
 
     # tronco: peitoral, gorjal, cintos
     m.box("body", "torso", (-5.4, 13.2, -2.9), (5.4, 22.4, 2.9), chain)
-    m.box("body", "peitoral", (-4.8, 17.0, -3.8), (4.8, 22.0, -2.9), iron_l)
-    m.box("body", "peitoral_quilha", (-.6, 17.2, -4.15), (.6, 21.6, -3.8), iron_l)
+    m.box("body", "peitoral", (-4.8, 17.0, -3.8), (4.8, 22.0, -2.9), plate_chest)
+    m.box("body", "peitoral_quilha", (-.6, 17.2, -4.15), (.6, 21.6, -3.8), plate_chest)
     m.box("body", "ventre", (-4.4, 14.6, -3.6), (4.4, 17.2, -2.9), iron)
     m.box("body", "costas", (-4.8, 15.0, 2.9), (4.8, 22.0, 3.6), iron_d)
     m.box("body", "gorjal", (-4.0, 21.4, -3.6), (4.0, 23.2, 3.2), iron_d)
@@ -548,18 +614,20 @@ def guarda():
     m.box("body", "cinto", (-5.7, 13.0, -4.0), (5.7, 14.8, 3.8), strap)
     m.box("body", "fivela", (-1.3, 12.7, -4.5), (1.3, 15.1, -4.0),
           pixmap(["bbbbb", "bdddb", "bdbbb", "bdddb", "bbbbb"], {"b": "d2aa5c", "d": "3a2616"}))
-    m.box("body", "tiracolo", (-.8, 13.8, -4.3), (.8, 23.2, -3.85), strap, rot=[0, 0, -40], pivot=[0, 18.4, -4.3])
-    m.box("body", "tiracolo_fivela", (-.4, 18.0, -4.65), (1.3, 19.6, -4.25),
-          pixmap(["gggg", "gddg", "gddg", "gggg"], {"g": "d2aa5c", "d": "3a2616"}), rot=[0, 0, -40],
-          pivot=[.45, 18.8, -4.4])
+    thin = flat("4a2c1a", False)
+    m.box("body", "tiracolo", (-.45, 13.8, -4.3), (.45, 23.2, -3.85), thin, rot=[0, 0, -40], pivot=[0, 18.4, -4.3])
+    m.box("body", "tiracolo_fivela", (-.25, 18.3, -4.55), (.95, 19.5, -4.25),
+          pixmap(["gg", "gd"], {"g": "d2aa5c", "d": "3a2616"}), rot=[0, 0, -40], pivot=[.45, 18.8, -4.4])
 
-    # espada embainhada no quadril esquerdo, cruzando a frente
+    # espada embainhada no quadril esquerdo, cruzando a frente: bainha escura com bocal/anel/ponteira + punho
     lean = dict(rot=[0, 0, 36], pivot=[4.2, 10.8, -5])
-    m.box("body", "bainha", (2.7, 2, -5.5), (4.7, 10.8, -4.5), worn(leather("694028", "b08456")), **lean)
-    m.box("body", "bainha_ponteira", (2.85, 0.6, -5.45), (4.55, 2.1, -4.55), iron_l, **lean)
-    m.box("body", "guarda_mao", (1.3, 10.7, -5.7), (6.1, 11.8, -4.4), iron_l, **lean)
-    m.box("body", "punho_espada", (3.0, 11.8, -5.4), (4.4, 15.2, -4.6), leather("2e1c14", "c8a468"), **lean)
-    m.box("body", "pomo", (2.7, 15, -5.55), (4.7, 16.4, -4.45), iron_l, **lean)
+    m.box("body", "bainha", (2.9, 1.6, -5.5), (4.5, 10.8, -4.5), flat("2c201c"), **lean)
+    m.box("body", "bainha_ponteira", (2.95, .4, -5.6), (4.45, 2.2, -4.4), iron_l, **lean)
+    m.box("body", "bainha_anel", (2.7, 6.4, -5.65), (4.7, 7.2, -4.4), iron_l, **lean)
+    m.box("body", "bainha_bocal", (2.65, 9.4, -5.65), (4.75, 10.8, -4.4), iron_l, **lean)
+    m.box("body", "guarda_mao", (1.0, 10.8, -5.75), (6.4, 11.7, -4.35), plate_chest, **lean)
+    m.box("body", "punho_espada", (3.1, 11.7, -5.4), (4.3, 15.2, -4.6), wrapped(), **lean)
+    m.box("body", "pomo", (2.8, 15, -5.65), (4.6, 16.8, -4.35), metal("c29a50"), **lean)
 
     # capa vermelha, caindo pelo lado esquerdo
     m.box("cloak", "capa_alta", (-4.6, 15.0, 3.7), (6.8, 22.6, 4.7), red)
@@ -586,12 +654,20 @@ def guarda():
     # ombreira esquerda de couro, grande e cravejada
     box = arm(m, "leftArm")
     kw = ([0, 0, -10], [5, 22, 0])
-    box("ombreira", 4.6, 10.2, 20.6, 24.6, -3.3, 3.3, hide, *kw)
-    box("ombreira_topo", 5.2, 9.4, 24.4, 25.4, -2.6, 2.6, hide, *kw)
-    box("ombreira_lamina", 6.4, 10.6, 18.4, 20.8, -2.9, 2.9, hide, *kw)
-    box("ombreira_aro", 4.5, 10.8, 20.2, 21.0, -3.5, 3.5, iron_d, *kw)
-    for n, a, y, z in (("a", 5.6, 22.8, -3.7), ("b", 8.0, 22.8, -3.7), ("c", 6.8, 19.0, -3.3), ("d", 9.0, 19.0, -3.3)):
-        box(f"cravo_{n}", a, a + .9, y, y + .9, z, z + .5, stud, *kw)
+    pad = worn(leather("8a5832", "c89864"))
+    box("ombreira", 5.0, 11.4, 20.4, 25.2, -3.8, 3.8, pad, *kw)
+    box("ombreira_topo", 5.8, 10.4, 25.0, 26.2, -3.0, 3.0, pad, *kw)
+    box("ombreira_lamina", 6.6, 11.8, 17.8, 20.6, -3.3, 3.3, worn(leather("744626", "b88a58")), *kw)
+    box("ombreira_aro", 4.9, 12.0, 20.0, 20.9, -4.0, 4.0, iron_d, *kw)
+    # cravos: frente, costas, lado de fora e topo
+    for n, a, y in (("a", 5.8, 23.0), ("b", 7.8, 23.0), ("c", 9.8, 23.0), ("d", 7.6, 18.4), ("e", 9.8, 18.4)):
+        z = 3.8 if y > 20 else 3.3
+        box(f"cravo_{n}", a, a + 1.1, y, y + 1.1, -z - .55, -z, stud, *kw)
+        box(f"cravo_tras_{n}", a, a + 1.1, y, y + 1.1, z, z + .55, stud, *kw)
+    for n, z in (("a", -2.5), ("b", -.55), ("c", 1.4)):
+        box(f"cravo_fora_{n}", 11.4, 11.95, 22.6, 23.7, z, z + 1.1, stud, *kw)
+    for n, a, z in (("a", 6.6, -1.9), ("b", 8.6, -1.9), ("c", 7.6, .8)):
+        box(f"cravo_topo_{n}", a, a + 1.1, 26.2, 26.7, z, z + 1.1, stud, *kw)
     # lanca na mao direita
     m.box("rightArm", "lanca_haste", (-10.0, 0, -6.2), (-8.9, 30.0, -5.1), wd)
     m.box("rightArm", "lanca_contraponta", (-10.2, 0, -6.4), (-8.7, 1.6, -4.9), iron_d)
@@ -640,7 +716,7 @@ def guarda():
     espelhar(m)
     write(m, "npc_herdeiro_r5", metals=("fivela", "tiracolo_fivela", "biqueira", "greva", "joelheira", "escarcela",
                                         "peitoral", "ventre", "costas", "gorjal", "malha", "torso", "bainha_ponteira",
-                                        "guarda_mao", "pomo", "braçal", "ombreira_aro", "ombreira_lamina_r",
+                                        "guarda_mao", "pomo", "bainha_anel", "bainha_bocal", "braçal", "ombreira_aro", "ombreira_lamina_r",
                                         "ombreira_r", "cravo", "lanca_contraponta", "lanca_bocal", "lanca_asas",
                                         "lanca_folha", "lanca_ponta", "lanca_nervura", "elmo"))
 

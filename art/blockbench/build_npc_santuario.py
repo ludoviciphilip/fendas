@@ -199,6 +199,19 @@ def plume(h, tipc):
     return p
 
 
+def back_feather(h, tipc, body):
+    """pena das costas: base lisa, haste clara de 1 px, faixa e ponta creme."""
+    c, t = hexc(h), hexc(tipc)
+
+    def p(f, u, v, W, H):
+        base = c if body and v < H - 2 else t
+        col = tone(base, -.12) if u in (0, W - 1) and W > 2 else base
+        if body and u == W // 2:
+            col = tone(t, -.08) if v < H - 2 else tone(t, -.3)
+        return tone(col, .1) if f == "up" else col
+    return p
+
+
 def pixmap(rows, pal, glow="", base=None):
     """arte desenhada a mao; '.' = material base."""
     def p(f, u, v, W, H):
@@ -383,6 +396,23 @@ def bracer(h):
     return p
 
 
+def hide_apron(h, light):
+    """couro continuo do avental: sem contorno horizontal nem costura, so as bordas laterais."""
+    c, l = hexc(h), hexc(light)
+    lit = {(1, 1), (2, 1), (1, 2), (8, 5), (9, 5), (4, 8), (5, 8)}
+
+    def p(f, u, v, W, H):
+        if f in ("up", "down"):
+            return tone(c, .1 if f == "up" else -.3)
+        col = l if (u % 13, v % 11) in lit else c
+        if u in (0, W - 1):
+            col = tone(c, -.26)
+        elif u == 1:
+            col = tone(col, .08)
+        return col
+    return p
+
+
 # ================================================================ MERCADOR
 def mercador():
     m = Model()
@@ -392,14 +422,14 @@ def mercador():
 
     SKIN, HAIR = "c89674", "3f2a1e"
     skin = flat(SKIN)
-    shirt = worn(linen("8f7e62"))
-    apron = worn(leather("80492e", "c8905a"), -.2, .09)
-    apron_d = worn(leather("6b3a24", "b07c4c"))
+    shirt = worn(linen("b89678"))
+    apron = hide_apron("7c5640", "9c6e50")
+    apron_d = hide_apron("70492f", "9c6e50")
     belt = leather("4a2c1c", "a8804c")
     brass = metal("b9a77a")
-    canvas = worn(leather("76653f", "b8a472"))
-    canvas_d = worn(leather("5c4d31", "a08c5c"))
-    pants = cloth("5c5238")
+    canvas = worn(leather("80694f", "b8a472"))
+    canvas_d = worn(leather("66533e", "a08c5c"))
+    pants = cloth("3f3a28")
     boot = worn(leather("6e4a30", "b08456"))
 
     # pernas curtas e grossas, botas pesadas
@@ -410,15 +440,15 @@ def mercador():
 
     # tronco largo
     m.box("body", "quadril", (-5, 10.4, -2.6), (5, 13.4, 2.6), pants)
-    lace_v = pixmap([".......", ".s...s.", "..k.k..", "...k...", "..k.k..", "...k...", ".......", ".......",
-                     "......."], {"s": SKIN, "k": "2a180e"}, base=shirt)
+    lace_v = pixmap([".v...v.", ".v.k.v.", "..v.v..", "..vkv..", "...v...", ".......", ".......", "......."],
+                    {"v": "8e6a57", "k": "413028"}, base=flat("b89678", False))
     m.box("body", "camisa", (-5.2, 13, -2.8), (5.2, 22.6, 2.8), shirt)
     m.box("body", "gola_cordao", (-1.8, 18.8, -3.1), (1.8, 22.6, -2.8), lace_v)
     m.pair(("body", "body"), "ombro", (-6.0, 20.2, -2.6), (-4.6, 22.8, 2.6), shirt)
 
     # avental de couro: peitilho, bolso, alcas, cinto, saia longa esfarrapada
     m.box("body", "av_peito", (-3.6, 13.4, -3.6), (3.6, 19.4, -2.8), apron)
-    m.box("body", "av_bolso", (-2.4, 15.2, -4.0), (2.4, 18.2, -3.6), leather("96542f", "e0a868"))
+    m.box("body", "av_bolso", (-2.4, 15.2, -4.0), (2.4, 18.2, -3.6), leather("875b40", "c8986a"))
     m.pair(("body", "body"), "av_alca", (-3.6, 19.4, -3.45), (-2.3, 22.8, -2.75), belt)
     m.pair(("body", "body"), "av_rebite", (-3.5, 18.6, -3.95), (-2.5, 19.6, -3.55), brass)
     m.box("body", "av_saia", (-4.6, 8.2, -4.0), (4.6, 13.4, -2.9), apron)
@@ -442,7 +472,7 @@ def mercador():
             m.box(bone, f"{n}_{side}", (x0, y0, z0), (x1, y1, z1), paint, rot, pivot)
         piv = [sx * 7.4, 17.4, 0]
         box("manga", 5.3, 8.8, 18, 22.2, -1.9, 1.9, shirt)
-        box("manga_dobra", 5.2, 9.2, 16.6, 18.4, -2.1, 2.1, linen("a8977a"))
+        box("manga_dobra", 5.2, 9.2, 16.6, 18.4, -2.1, 2.1, linen("cbb092"))
         box("antebraco", 6.2, 8.8, 14.2, 17, -1.3, 1.3, skin, [fx, 0, 0], piv)
         box("bracadeira", 6.0, 9.0, 12, 14.8, -1.6, 1.6, bracer("5a3620"), [fx, 0, 0], piv)
         box("mao", 6.0, 9.0, 9.6, 12.2, -1.8, 1.6, flat("dca884"), [fx, 0, 0], piv)
@@ -457,13 +487,13 @@ def mercador():
     copper = worn(metal("a9592c"), -.22, .16)
     hole = pixmap(["cccccccc", "cddddddc", "cdkkkkdc", "cdkkkkdc", "cddddddc", "cccccccc"],
                   {"c": "d98a50", "d": "6a3418", "k": "3a1c0e"})
-    m.box("body", "cesto", (8.0, 4.6, -2.6), (13.4, 9.0, 2.4), per(copper, up=hole))
-    m.box("body", "cesto_borda", (7.8, 8.2, -2.8), (13.6, 9.0, -2.4), metal("c9784a"))
+    m.box("body", "cesto", (6.5, 4.6, -2.6), (11.9, 9.0, 2.4), per(copper, up=hole))
+    m.box("body", "cesto_borda", (6.3, 8.2, -2.8), (12.1, 9.0, -2.4), metal("c9784a"))
     wire = metal("6c6860")
-    m.box("body", "alca_fora", (12.6, 9, -0.4), (13.1, 14.4, 0.2), wire)
-    m.box("body", "alca_dentro", (8.5, 9, -0.4), (9.0, 14.4, 0.2), wire)
-    m.box("body", "alca_topo", (8.5, 14.4, -0.4), (13.1, 15, 0.2), wire)
-    m.box("body", "alca_gancho", (8.5, 14.4, -0.2), (9.1, 15, 4.0), leather("4a2c1c"))
+    m.box("body", "alca_fora", (11.1, 9, -0.4), (11.6, 14.4, 0.2), wire)
+    m.box("body", "alca_dentro", (7.0, 9, -0.4), (7.5, 14.4, 0.2), wire)
+    m.box("body", "alca_topo", (7.0, 14.4, -0.4), (11.6, 15, 0.2), wire)
+    m.box("body", "alca_gancho", (7.0, 14.4, -0.2), (7.6, 15, 4.0), leather("4a2c1c"))
 
     # mochila alta verde-oliva, rolo por cima
     m.box("body", "moc", (-6.6, 11.4, 3), (6.6, 25, 9), canvas)
@@ -599,21 +629,37 @@ def oraculo():
     m.box("body", "gola_tras", (-4.8, 21.0, 1.6), (4.8, 24.0, 3.8), teal)
 
     # capa presa nas costas, abre para um lado (cloak_sway)
-    def cape(f, u, v, W, H):
-        if f in ("north", "south") and (v in (H - 2, H - 3) or (H > 12 and v > H - 8 and (u + v) % 7 == 0)):
-            return tone(hexc(CREAM), -.25)
-        return worn(cloth(TEAL_D if f == "north" else TEAL), -.14, .08)(f, u, v, W, H)
-    m.box("cloak", "capa_alta", (-6.0, 15.6, 3.0), (5.8, 22.6, 4.0), cloth(TEAL))
-    m.box("cloak", "capa_meio", (-9.6, 10.6, 3.4), (6.0, 16.0, 4.4), cloth(TEAL))
-    m.box("cloak", "capa_baixo", (-12.2, 6.0, 3.8), (4.6, 11.0, 4.8), cape)
-    m.box("cloak", "capa_aba", (-9.4, 6.4, 3.0), (-6.6, 19.0, 4.0), cape, rot=[0, 0, -24], pivot=[-7, 18, 3.5])
+    def folds(hem, n=3):
+        """pano com n dobras verticais (sombra, meio, luz) continuas entre os degraus."""
+        dark, mid, light = hexc("1f4446"), hexc("2f6466"), hexc("3f7a78")
+
+        def p(f, u, v, W, H):
+            if f in ("up", "down"):
+                return tone(mid, .08 if f == "up" else -.3)
+            if hem and v in (H - 2, H - 3):
+                return tone(hexc(CREAM), -.25)
+            col = mid
+            if W > 3:
+                t = (u + .5) / W * n % 1
+                col = dark if t < .28 else light if .46 <= t < .72 else mid
+                if u in (0, W - 1):
+                    col = tone(mid, -.3)
+            return col
+        return p
+    m.box("cloak", "capa_alta", (-6.0, 15.6, 3.0), (5.8, 22.6, 4.0), folds(False))
+    m.box("cloak", "capa_meio", (-7.8, 10.6, 3.4), (5.6, 16.0, 4.4), folds(False))
+    m.box("cloak", "capa_baixo", (-8.9, 6.0, 3.8), (4.4, 11.0, 4.8), folds(True))
+    m.box("cloak", "capa_aba", (-7.4, 6.4, 3.0), (-4.8, 19.0, 4.0), folds(True, 1), rot=[0, 0, -15], pivot=[-7, 18, 3.5])
     # manto de penas em camadas (mantle_flutter)
     m.box("mantle", "penas_cima", (-6.2, 18.8, 3.6), (6.2, 23.2, 5.0), feathers(TEAL, CREAM))
-    m.box("mantle", "penas_meio", (-5.4, 15.6, 3.9), (5.4, 19.4, 5.2), feathers(RUST, CREAM))
-    for i, (x, y, a, col) in enumerate(((-4, 11.6, -10, TEAL), (-1.4, 10.4, -3, RUST), (1.4, 10.4, 3, TEAL),
+    m.box("mantle", "penas_meio", (-5.4, 15.6, 3.9), (5.4, 19.4, 5.2), feathers("2f6466", "cfc4a8"))
+    for i, (x, y, a, col) in enumerate(((-4, 11.6, -10, RUST), (-1.4, 10.4, -3, "2f6466"), (1.4, 10.4, 3, "2f6466"),
                                         (4, 11.6, 10, RUST))):
-        m.box("mantle", f"pena_costas{i}", (x - 1.3, y, 4.7 + .08 * (i % 2)), (x + 1.3, 16.4, 5.4 + .08 * (i % 2)),
-              plume(col, CREAM), rot=[0, 0, a], pivot=[x, 16.4, 5])
+        # corpo + ponta creme em dois degraus
+        for n, w, y0, y1 in (("", 1.3, y + 1.8, 16.4), ("_ponta", .8, y + .7, y + 1.8), ("_bico", .35, y, y + .7)):
+            z = 4.7 + .08 * (i % 2) + (.04 if n == "_ponta" else 0)
+            m.box("mantle", f"pena_costas{i}{n}", (x - w, y0, z), (x + w, y1, z + .7),
+                  back_feather(col, "cfc4a8", not n), rot=[0, 0, a], pivot=[x, 16.4, 5])
     m.pair(("mantle", "mantle"), "ombreira_pena", (-7.2, 20.4, -0.2), (-4.8, 22.8, 4.4), feathers(TEAL_D, CREAM),
            rot=[0, 0, 16], pivot=[-5, 22.6, 2])
 
@@ -633,9 +679,9 @@ def oraculo():
 
     # cabeca grande, pintura facial, cabelo penteado para tras
     face = pixmap([
-        "hhhhhhhhhhhhhhhhhh",
-        "hhhhhhhhhhhhhhhhhh",
-        "hhhsssshhhhsssshhh",
+        "hhhhhhhssssshhhhhh",
+        "hhhhhhssqqsshhhhhh",
+        "hhhsssshqshsssshhh",
         "hhsspppsssssssSshh",
         "hspsssssssssssssSh",
         "hssssssssssssssssh",
@@ -649,7 +695,7 @@ def oraculo():
         "hsssssssssssssppsh",
         "hSssssssssssssssSh",
         "SSSSSSSSSSSSSSSSSS",
-    ], {"h": HAIR, "s": SKIN, "S": "96664a", "p": PAINT, "M": "5a2e24"})
+    ], {"h": HAIR, "s": SKIN, "S": "96664a", "p": PAINT, "q": "d8e4dc", "M": "5a2e24"})
     locks = hair(HAIR, "7c5436")
     m.box("head", "cabeca", (-4.5, 23.2, -4.2), (4.5, 31.2, 4.2), per(skin, north=face, south=locks, up=locks))
     m.box("head", "nariz", (-.9, 26.0, -4.8), (.9, 27.6, -4.2), flat("a06c4c", False))
