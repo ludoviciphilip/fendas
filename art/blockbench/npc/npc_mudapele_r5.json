@@ -1,0 +1,11 @@
+{
+  "entity": "npc_mudapele_r5",
+  "generator": "art_npcs",
+  "geometry_identifier": "geometry.fendas.npc_mudapele_r5",
+  "animations": [],
+  "textures": {
+    "color": "npc/mudapele_r5",
+    "glow": "npc/mudapele_r5_glow",
+    "mer": "npc/mudapele_r5_mer"
+  }
+}
