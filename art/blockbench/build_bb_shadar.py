@@ -558,9 +558,9 @@ def build_r1():
     hood2 = P("cloth", CLOTH2)
     m.c("head", "hoodTop", (-5.3, 5.3), (38.0, 40.0), (-5.0, 4.8), hood2)
     # capuz em ponta: duas abas inclinadas fechando num bico
-    m.pair(HEAD2, "hoodRoof", (0.0, 5.4), (39.4, 41.2), (-4.7, 4.5), hood, rot=(0, 0, -27), org=(5.3, 39.6, 0))
+    m.pair(HEAD2, "hoodRoof", (0.0, 5.0), (39.0, 41.4), (-4.7, 4.5), hood, rot=(0, 0, -22), org=(4.9, 39.4, 0))
     m.c("head", "hoodGable", (-2.8, 2.8), (39.8, 41.8), (-4.2, 4.0), hood2)
-    m.c("head", "hoodPeak", (-1.3, 1.3), (41.6, 44.1), (-4.0, 3.4), hood)
+    m.c("head", "hoodPeak", (-1.3, 1.3), (41.4, 43.5), (-4.0, 3.4), hood)
     m.c("head", "hoodBrim", (-4.2, 4.2), (37.3, 38.4), (-5.4, -4.0), hood)
     m.pair(HEAD2, "hoodNotch", (2.4, 4.4), (36.3, 37.5), (-5.3, -4.1), hood)
     m.pair(HEAD2, "hoodSide", (4.2, 5.7), (29.0, 38.6), (-4.9, 4.6), hood)
