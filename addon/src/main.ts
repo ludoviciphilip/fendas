@@ -36,6 +36,9 @@ import { startChains } from "./quests/chains";
 import { startPlacement } from "./world/placement";
 import { startVillages } from "./world/villages";
 import { startEnemyAi, startEnemySpawning } from "./world/enemies";
+import { startAmbient } from "./world/ambient";
+import { startStructureSystems } from "./world/dungeons";
+import "./world/castles";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 
@@ -347,6 +350,8 @@ function start() {
   startVillages();
   startEnemyAi();
   startEnemySpawning();
+  startAmbient();
+  startStructureSystems();
 
   world.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);

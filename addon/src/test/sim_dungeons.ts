@@ -1,0 +1,220 @@
+/**
+ * Testes das dungeons procedurais do Overworld e das grandes estruturas raras (v0.11):
+ * world/dungeons.ts (4 temas + sala de chefe/respawn/descoberta) e world/castles.ts
+ * (Castelo em Ruínas, Forte de Bandidos, Torre do Mago). Disparo: scriptevent fendas:simdungeon
+ * SÓ no mundo de teste (usa SimulatedPlayer, como test/sim.ts / sim_mundo_vivo.ts).
+ */
+import { BlockVolume, Dimension, Entity, GameMode, Player, Vector3, system, world } from "@minecraft/server";
+import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
+import { living, log } from "../core/util";
+import { forceGenerateStructure } from "../world/placement";
+import { bossSiteIdForTag, bossSiteNearXZ, chestCountNear, isBossConquered } from "../world/dungeons";
+
+const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
+let fails = 0;
+function check(name: string, ok: boolean, extra = "") {
+  if (!ok) fails++;
+  log(`${ok ? "OK  " : "FALHA"} [dungeon] ${name}${extra ? " — " + extra : ""}`);
+}
+
+async function sim(name: string, x: number, z: number): Promise<Player> {
+  const ow = world.getDimension("overworld");
+  const top = ow.getTopmostBlock({ x, z });
+  const p = spawnSimulatedPlayer({ dimension: ow, x: x + 0.5, y: (top?.y ?? 80) + 2, z: z + 0.5 }, name, GameMode.Survival);
+  await wait(30);
+  return p as unknown as Player;
+}
+
+// ---------------- contagem de blocos (proxy de "sala"/"baú" sem depender do estado interno) ----------------
+function countBlocks(dim: Dimension, c: Vector3, rXZ: number, yFrom: number, yTo: number, matches: (id: string) => boolean, stepXZ = 2, stepY = 1): number {
+  let n = 0;
+  const cx = Math.floor(c.x);
+  const cz = Math.floor(c.z);
+  for (let x = cx - rXZ; x <= cx + rXZ; x += stepXZ) {
+    for (let z = cz - rXZ; z <= cz + rXZ; z += stepXZ) {
+      for (let y = yFrom; y <= yTo; y += stepY) {
+        try {
+          const id = dim.getBlock({ x, y, z })?.typeId;
+          if (id && matches(id)) n++;
+        } catch {}
+      }
+    }
+  }
+  return n;
+}
+function countEntitiesTag(dim: Dimension, c: Vector3, r: number, tagPrefix: string): number {
+  try {
+    return dim.getEntities({ location: c, maxDistance: r }).filter((e) => e.getTags().some((t) => t.startsWith(tagPrefix))).length;
+  } catch {
+    return 0;
+  }
+}
+
+// ---------------- dump visual (ASCII top-down + cortes verticais) para PIL fora do jogo ----------------
+function charFor(id: string): string {
+  if (id === "minecraft:air") return ".";
+  if (id.includes("chest") || id.includes("dispenser") || id.includes("lectern") || id.includes("barrel")) return "C";
+  if (id.includes("lava") || id.includes("magma")) return "!";
+  if (id.includes("ladder")) return "d";
+  if (id.includes("water")) return "~";
+  if (id.includes("lantern") || id.includes("shroomlight") || id.includes("glowstone") || id.includes("end_rod") || id.includes("torch")) return "*";
+  if (id.includes("ice") || id.includes("snow")) return "n";
+  if (id.includes("sand") || id.includes("terracotta")) return "s";
+  if (id.includes("mud") || id.includes("mossy") || id.includes("vine")) return "m";
+  if (id.includes("purpur") || id.includes("quartz") || id.includes("amethyst")) return "A";
+  if (id.includes("wool") || id.includes("log") || id.includes("planks")) return "w";
+  if (id.includes("fence") || id.includes("bars") || id.includes("wall")) return "|";
+  if (id.includes("dirt") || id.includes("grass_block") || id.includes("podzol") || id.includes("mycelium") || id.includes("coarse_dirt")) return "g";
+  if (id.includes("gravel") || id.includes("clay")) return "a";
+  if (id.includes("_ore")) return "o";
+  if (id.includes("granite") || id.includes("diorite") || id.includes("andesite") || id.includes("calcite") || id.includes("tuff") || id.includes("dripstone") || id.includes("raw_")) return "r";
+  if (id.includes("stone") || id.includes("deepslate") || id.includes("cobble")) return "#";
+  return "?";
+}
+function dumpSlice(label: string, dim: Dimension, c: Vector3, rXZ: number, y: number, horiz: boolean, axis: "X" | "Z") {
+  let row = "";
+  const cx = Math.floor(c.x);
+  const cz = Math.floor(c.z);
+  if (horiz) {
+    for (let dz = -rXZ; dz <= rXZ; dz++) {
+      row = "";
+      for (let dx = -rXZ; dx <= rXZ; dx++) {
+        let id = "minecraft:air";
+        try {
+          id = dim.getBlock({ x: cx + dx, y, z: cz + dz })?.typeId ?? "minecraft:air";
+        } catch {}
+        row += charFor(id);
+      }
+      log(`DDUMP plan ${label}_y${y} ${dz} ${row}`);
+    }
+  } else {
+    for (let dy = 20; dy >= -34; dy--) {
+      row = "";
+      for (let d = -rXZ; d <= rXZ; d++) {
+        let id = "minecraft:air";
+        try {
+          id = dim.getBlock(axis === "X" ? { x: cx + d, y: c.y + dy, z: cz } : { x: cx, y: c.y + dy, z: cz + d })?.typeId ?? "minecraft:air";
+        } catch {}
+        row += charFor(id);
+      }
+      log(`DDUMP slice${axis} ${label} ${dy} ${row}`);
+    }
+  }
+}
+function dumpStructure(label: string, dim: Dimension, c: Vector3, rXZ: number) {
+  log(`DDUMP meta ${label} cx=${Math.round(c.x)} cz=${Math.round(c.z)} cy=${Math.round(c.y)} r=${rXZ}`);
+  dumpSlice(label, dim, c, rXZ, 0, false, "X");
+  dumpSlice(label, dim, c, rXZ, 0, false, "Z");
+  for (const dy of [-1, -8, -16, -24]) dumpSlice(label, dim, c, rXZ, c.y + dy, true, "X");
+  log(`DDUMP done ${label}`);
+}
+
+async function withTickingArea(dim: Dimension, id: string, c: Vector3, r: number, yLo: number, yHi: number, fn: () => Promise<void>) {
+  const tam = world.tickingAreaManager;
+  try {
+    if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
+    await Promise.race([tam.createTickingArea(id, { dimension: dim, from: { x: c.x - r, y: yLo, z: c.z - r }, to: { x: c.x + r, y: yHi, z: c.z + r } }), wait(100)]);
+  } catch {}
+  await fn();
+  try {
+    if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
+  } catch {}
+}
+
+const DUNGEON_THEMES = ["dungeon_cripta_neve", "dungeon_templo_selva", "dungeon_mina_deserto", "dungeon_cripta_afundada"];
+const CASTLE_TYPES = ["castelo_ruinas", "forte_bandidos", "torre_mago"];
+
+export async function runSimDungeon(): Promise<void> {
+  fails = 0;
+  log("===== SIM (dungeon/castelo) =====");
+  const dim = world.getDimension("overworld");
+  const baseX = 6000;
+  const baseZ = -6000;
+  const spacing = 400;
+  let idx = 0;
+
+  for (const type of [...DUNGEON_THEMES, ...CASTLE_TYPES]) {
+    const isCastle = CASTLE_TYPES.includes(type);
+    const x = baseX + idx * spacing;
+    const z = baseZ;
+    idx++;
+    const t0 = Date.now();
+    const center = await forceGenerateStructure(type, { x, y: 80, z });
+    const genMs = Date.now() - t0;
+    check(`${type}: gerou (centro definido)`, !!center, JSON.stringify(center));
+    if (!center) continue;
+    check(`${type}: tempo de geração aceitável (<15s)`, genMs < 15000, `${genMs}ms`);
+
+    const areaId = "simd_" + type;
+    const r = isCastle ? 48 : 75;
+    await withTickingArea(dim, areaId, center, r + 6, Math.round(center.y) - 50, Math.round(center.y) + 24, async () => {
+      await wait(20);
+
+      // ---------------- chests (loot) ----------------
+      const chestN = chestCountNear(center);
+      check(`${type}: pelo menos 1 baú de loot existe`, chestN >= 1, `encontrados ${chestN}`);
+
+      // ---------------- inimigos spawnados ----------------
+      const mobTagPrefix = isCastle ? (type === "castelo_ruinas" ? "fendas_castle_mob" : type === "forte_bandidos" ? "fendas_fort_mob" : "fendas_tower_mob") : "fendas_dungeon_mob";
+      const mobN = countEntitiesTag(dim, center, r + 10, mobTagPrefix);
+      if (type !== "torre_mago" || true) check(`${type}: inimigos comuns spawnados`, mobN >= 1, `encontrados ${mobN}`);
+
+      // ---------------- dump visual (para revisão em PNG) ----------------
+      dumpStructure(type, dim, center, r > 30 ? 30 : r);
+
+      // ---------------- sala de chefe (dungeons + castelo/forte; torre não tem) ----------------
+      if (type !== "torre_mago") {
+        const site = bossSiteNearXZ(center.x, center.z);
+        check(`${type}: sala de chefe registrada (arena + descoberta)`, !!site, site ? `${site.kind} @ ${Math.round(site.arena.x)},${Math.round(site.arena.y)},${Math.round(site.arena.z)}` : "nenhum");
+        const p = await sim("DTeste" + (system.currentTick % 1000), Math.round(center.x), Math.round(center.z));
+        await withTickingArea(dim, areaId + "_p", site?.arena ?? center, 20, Math.round(center.y) - 60, Math.round(center.y) + 24, async () => {
+          await wait(10);
+          let bossNow: Entity | undefined;
+          if (site) {
+            for (let tries = 0; tries < 8 && !bossNow; tries++) {
+              try {
+                p.teleport(site.arena, { dimension: dim });
+              } catch {}
+              await wait(45);
+              const cand = dim.getEntities({ location: site.arena, maxDistance: site.radius + 6 }).filter((e) => living(e) && e.getTags().some((t) => t.startsWith("bossof_")));
+              bossNow = cand[0];
+            }
+          }
+          check(`${type}: chefe/mini-chefe apareceu ao entrar na arena`, !!bossNow, bossNow ? bossNow.typeId : "nenhum");
+          if (bossNow) {
+            const bossTag = bossNow.getTags().find((t) => t.startsWith("bossof_"))!;
+            const siteId = bossSiteIdForTag(bossTag) ?? bossTag;
+            // mata o chefe de verdade (dano repetido) para testar morte -> recompensa -> conquistado
+            const invBefore = p.getComponent("minecraft:inventory")?.container;
+            let itemsBefore = 0;
+            if (invBefore) for (let i = 0; i < invBefore.size; i++) if (invBefore.getItem(i)) itemsBefore++;
+            for (let hit = 0; hit < 60 && living(bossNow); hit++) {
+              try {
+                bossNow.applyDamage(9999, { cause: "entityAttack" as any, damagingEntity: p as unknown as Entity });
+              } catch {}
+              await wait(2);
+            }
+            await wait(10);
+            check(`${type}: chefe morreu`, !living(bossNow));
+            let itemsAfter = 0;
+            const invAfter = p.getComponent("minecraft:inventory")?.container;
+            if (invAfter) for (let i = 0; i < invAfter.size; i++) if (invAfter.getItem(i)) itemsAfter++;
+            check(`${type}: recompensa entregue ao matar o chefe`, itemsAfter > itemsBefore, `${itemsBefore} -> ${itemsAfter}`);
+            await wait(5);
+            check(`${type}: estado "conquistado" marcado para a área`, isBossConquered(siteId), siteId);
+          }
+        });
+        try {
+          (p as unknown as { disconnect(): void }).disconnect();
+        } catch {}
+      }
+    });
+    log(`${type}: gerado em ${genMs}ms @ ${Math.round(center.x)},${Math.round(center.y)},${Math.round(center.z)}`);
+  }
+
+  log(`===== SIM (dungeon/castelo) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+}
+
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simdungeon") void runSimDungeon();
+});

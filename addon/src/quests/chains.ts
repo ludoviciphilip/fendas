@@ -5,12 +5,14 @@
 // startChain()/tryTalkAdvance()/tryCollectTurnIn() — os ganchos de "kill" e "reach" já
 // avançam sozinhos (startChains() liga no killHooks global e numa checagem periódica).
 import { ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
 import { getData, markDirty } from "../core/data";
 import { distXZ, log, msg } from "../core/util";
 import { addXp } from "../combat/state";
 import { killHooks } from "../realm/mobs";
+import { structureSites } from "../world/placement";
 
-export type ChainStepType = "talk" | "kill" | "collect" | "reach" | "boss";
+export type ChainStepType = "talk" | "kill" | "collect" | "reach" | "boss" | "reach_site";
 
 export interface ChainStep {
   type: ChainStepType;
@@ -24,9 +26,19 @@ export interface ChainStep {
   item?: string;
   /** kill/collect: quantidade necessária (padrão 1) */
   need?: number;
-  /** reach: local e raio (padrão 5 blocos) */
+  /** reach: local e raio (padrão 5 blocos). kill: quando definido (ou nearStart=true), SÓ conta
+   *  mortes dentro deste raio — corrige a limitação de "kill N conta em qualquer lugar". */
   loc?: Vector3;
   radius?: number;
+  /** kill: em vez de loc fixo (que não escala quando a mesma cadeia tem várias vilas geradas),
+   *  usa a âncora gravada no início da cadeia (ver startChain(..., anchor)) — ex. o centro da
+   *  vila mais próxima no momento em que o jogador aceitou a missão. */
+  nearStart?: boolean;
+  /** reach_site: resolve em runtime o sítio mais próximo (world/placement.ts) de `siteType`
+   *  (ex. "acampamento_bandidos"); se nenhum existir ainda em lugar algum, o passo é concluído
+   *  automaticamente (degrada com graça em vez de travar a cadeia). */
+  siteType?: string;
+  siteRadius?: number;
 }
 
 export interface ChainDef {
@@ -35,13 +47,20 @@ export interface ChainDef {
   steps: ChainStep[];
   rewardXp: number;
   rewardItems?: [string, number][];
-  rewardRep?: { race: string; amount: number };
+  rewardRep?: { race: string; amount: number } | { race: string; amount: number }[];
+  /** raça "dona" da cadeia, para listar/ofertar pelo posto de Missões daquela vila (ver villages.ts) */
+  raceId?: string;
+  /** falas da NPC mostradas num diálogo (ActionFormData) ao iniciar/concluir a cadeia */
+  dialogue?: { start?: string; end?: string };
 }
 
 export interface ChainState {
   step: number;
   have: number;
   done: boolean;
+  /** âncora opcional gravada ao iniciar a cadeia (ex. centro da vila mais próxima);
+   *  usada por passos "kill" com nearStart=true. */
+  loc?: Vector3;
 }
 
 export const CHAINS = new Map<string, ChainDef>();
@@ -55,16 +74,19 @@ function chainsOf(p: Player): Record<string, ChainState> {
   return d.chains;
 }
 
-/** inicia a cadeia para o jogador, se ele ainda não a tiver. Retorna false se já tinha ou se o id não existe. */
-export function startChain(p: Player, chainId: string): boolean {
+/** inicia a cadeia para o jogador, se ele ainda não a tiver. Retorna false se já tinha ou se o id não existe.
+ *  `anchor` (opcional): ponto gravado no estado da cadeia (ex. centro da vila onde foi aceita) — usado por
+ *  passos "kill" com `nearStart: true` para restringir a área sem precisar de coordenadas fixas no ChainDef. */
+export function startChain(p: Player, chainId: string, anchor?: Vector3): boolean {
   const def = CHAINS.get(chainId);
   if (!def) return false;
   const st = chainsOf(p);
   if (st[chainId]) return false;
-  st[chainId] = { step: 0, have: 0, done: false };
+  st[chainId] = { step: 0, have: 0, done: false, loc: anchor };
   markDirty(p);
   msg(p, `§6Nova cadeia de missões: §f${def.title}`);
   msg(p, `§7${def.steps[0].text}`);
+  if (def.dialogue?.start) showDialogue(p, def.title, def.dialogue.start);
   return true;
 }
 
@@ -111,8 +133,19 @@ function completeChain(p: Player, id: string, def: ChainDef) {
       log("chains: item de recompensa inválido", item, String(e));
     }
   }
-  if (def.rewardRep) addChainRep(p, def.rewardRep.race, def.rewardRep.amount);
+  const reps = Array.isArray(def.rewardRep) ? def.rewardRep : def.rewardRep ? [def.rewardRep] : [];
+  for (const r of reps) addChainRep(p, r.race, r.amount);
   msg(p, `§a✔ Cadeia concluída: §f${def.title}§7! §a+${def.rewardXp} XP`);
+  if (def.dialogue?.end) showDialogue(p, def.title, def.dialogue.end);
+}
+
+/** diálogo da NPC num form simples (usado ao iniciar/concluir cadeias com dialogue.start/end) */
+function showDialogue(p: Player, title: string, body: string) {
+  try {
+    void new ActionFormData().title(title).body(body).button("§7Continuar").show(p);
+  } catch (e) {
+    log("chains: diálogo falhou", String(e));
+  }
 }
 
 function nextStep(p: Player, id: string, def: ChainDef) {
@@ -188,7 +221,21 @@ export function startChains() {
       const step = def.steps[s.step];
       if (!step || step.type !== "kill" || !step.mobMatch) continue;
       const match = step.mobMatch.startsWith("tag:") ? (() => { try { return dead.hasTag(step.mobMatch!.slice(4)); } catch { return false; } })() : kind === step.mobMatch;
-      if (match) advanceCounted(killer, id, def);
+      if (!match) continue;
+      if (step.loc || step.nearStart) {
+        const anchor = step.loc ?? s.loc;
+        if (anchor) {
+          let pos: Vector3 | undefined;
+          try {
+            pos = dead.location;
+          } catch {
+            pos = killer.location;
+          }
+          const r = step.radius ?? 48;
+          if (!pos || distXZ(pos, anchor) > r) continue; // fora da área exigida: não conta
+        }
+      }
+      advanceCounted(killer, id, def);
     }
   });
   system.runInterval(() => {
@@ -202,6 +249,19 @@ export function startChains() {
         if (step?.type === "reach" && step.loc) {
           const r = step.radius ?? 5;
           if (distXZ(p.location, step.loc) < r && Math.abs(p.location.y - step.loc.y) < r) nextStep(p, id, def);
+        } else if (step?.type === "reach_site" && step.siteType) {
+          const sites = structureSites().filter((x) => x.type === step.siteType && x.status === "done" && x.center);
+          if (sites.length === 0) {
+            // nenhum sítio desse tipo existe ainda em lugar nenhum: degrada com graça (não trava a cadeia)
+            nextStep(p, id, def);
+            continue;
+          }
+          let bestD = Infinity;
+          for (const site of sites) {
+            const dd = distXZ(p.location, site.center!);
+            if (dd < bestD) bestD = dd;
+          }
+          if (bestD < (step.siteRadius ?? 16)) nextStep(p, id, def);
         }
       }
     }

@@ -16,6 +16,7 @@ import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
 import { ato1Text } from "../quests/ato1";
 import { activeChainLines } from "../quests/chains";
+import { repBar } from "../races/reputation";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { SCHOOL_NAME, catalystFor, fmtScaling, mainhand, scaleBonus, weaponKind, weaponScaling } from "../build/scaling";
 
@@ -227,6 +228,7 @@ export async function openDiario(p: Player): Promise<void> {
     .button(d.cls ? "Habilidades e Memória" : "§eEscolher Origem", d.cls ? CLASS_ICON[d.cls] : ICON.emblema)
     .button("§6Ato I §8— próximo passo", "textures/items/map_filled")
     .button("Missões", ICON.missoes)
+    .button("Povos §8(reputação)", ICON.emblema)
     .button(d.mestre ? "Ofícios" : "§eOfícios §8(novo!)", "textures/items/iron_axe")
     .button("Opções", ICON.opcoes)
     .button("Como jogar", ICON.ajuda);
@@ -244,12 +246,26 @@ export async function openDiario(p: Player): Promise<void> {
     case 3:
       return questList(p, false);
     case 4:
-      return oficiosMenu(p, () => openDiario(p));
+      return povosMenu(p);
     case 5:
-      return optionsMenu(p);
+      return oficiosMenu(p, () => openDiario(p));
     case 6:
+      return optionsMenu(p);
+    case 7:
       return helpMenu(p);
   }
+}
+
+/** página "Povos" do Diário: reputação por raça com barra + tier, pedido na task do v0.11. */
+async function povosMenu(p: Player): Promise<void> {
+  const d = getData(p);
+  const lines = RACES.map((r) => `${r.color}${r.name}§r\n${repBar(d.rep[r.id] ?? 0)}`);
+  await new ActionFormData()
+    .title("Povos — Reputação")
+    .body(lines.join("\n\n") + "\n\n§8Tiers: Desconhecido (0) · Conhecido (20) · Amigo (40) · Honrado (70) · Exaltado (100)\n§8Reputação sobe com cadeias de missões das vilas (fala com o Posto de Missões).")
+    .button("§7Voltar")
+    .show(p);
+  return openDiario(p);
 }
 
 async function attrMenu(p: Player, prev?: number[], warn = ""): Promise<void> {
@@ -501,11 +517,13 @@ async function optionsMenu(p: Player) {
     .dropdown("Câmera", CAM_MODES.map((m) => CAMERA_LABEL[m]), { defaultValueIndex: Math.max(0, CAM_MODES.indexOf(cur)) })
     .toggle("Tremor de câmera e impacto", { defaultValue: feelEnabled(p) })
     .toggle("Animações de combate próprias", { defaultValue: isAnimEnabled(p) })
+    .toggle("Partículas ambiente de bioma (vagalumes, folhas, neve...)", { defaultValue: d.ambient !== false })
     .show(p);
   if (res.canceled || !res.formValues) return;
   const v = res.formValues;
   d.dodge = v[0] === 0 ? "sj" : "dd";
   d.hud = !!v[1];
+  d.ambient = !!v[5];
   markDirty(p);
   const mode = CAM_MODES[Number(v[2]) || 0];
   if (mode !== cur) setCameraMode(p, mode);

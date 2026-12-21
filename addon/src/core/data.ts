@@ -65,6 +65,11 @@ export interface PlayerData {
   abilSel?: Record<string, string>; // v0.10.1: habilidade escolhida por conjunto (emblema/cajado/selo/arma) // passo da trilha principal (v0.10)
   // v0.11 — "O Mundo Vivo": cadeias de missões secundárias das vilas (quests/chains.ts)
   chains?: Record<string, { step: number; have: number; done: boolean }>;
+  // v0.11 — dungeons/castelos (world/dungeons.ts, world/castles.ts): ids de sítios já
+  // descobertos (showTitle "NOVA ÁREA DESCOBERTA" uma vez), para o Diário listar depois.
+  discoveries?: string[];
+  /** v0.11: partículas ambiente de bioma (world/ambient.ts) ligadas/desligadas em Opções */
+  ambient?: boolean;
 }
 
 export const DATA_VERSION = 1;
@@ -100,6 +105,7 @@ export function freshData(): PlayerData {
     visited: [],
     kit: false,
     rested: [],
+    ambient: true,
   };
 }
 

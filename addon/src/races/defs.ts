@@ -66,6 +66,7 @@ export const RACES: RaceDef[] = [
       { name: "Fragmento de Fenda", item: "fendas:fragmento_fenda", amount: 1, price: 13 },
       { name: "Sela", item: "minecraft:saddle", amount: 1, price: 12, rep: 25 },
       { name: "Maçã Dourada", item: "minecraft:golden_apple", amount: 1, price: 9, rep: 50 },
+      { name: "Capa de Caravaneiro §8(Honrado)", item: "minecraft:leather_horse_armor", amount: 1, price: 30, rep: 70 },
     ],
   },
   {
@@ -105,6 +106,7 @@ export const RACES: RaceDef[] = [
       { name: "8 Pedras-negras Polidas", item: "minecraft:polished_blackstone", amount: 8, price: 2 },
       { name: "Lanterna de Alma ×4", item: "minecraft:soul_lantern", amount: 4, price: 4, rep: 25 },
       { name: "Fragmento de Eco", item: "minecraft:echo_shard", amount: 1, price: 18, rep: 50 },
+      { name: "Fragmentos de Eco ×2 §8(Honrado)", item: "minecraft:echo_shard", amount: 2, price: 32, rep: 70 },
     ],
   },
   {
@@ -143,6 +145,7 @@ export const RACES: RaceDef[] = [
       { name: "12 Ossos", item: "minecraft:bone", amount: 12, price: 2 },
       { name: "Pé de Coelho", item: "minecraft:rabbit_foot", amount: 1, price: 5, rep: 25 },
       { name: "Armadura de Lobo", item: "minecraft:wolf_armor", amount: 1, price: 16, rep: 50 },
+      { name: "Garra Ritual da Pele-Mãe §8(Honrado)", item: "minecraft:bone_block", amount: 2, price: 22, rep: 70 },
     ],
   },
   {
@@ -182,6 +185,7 @@ export const RACES: RaceDef[] = [
       { name: "4 Cenouras Douradas", item: "minecraft:golden_carrot", amount: 4, price: 5 },
       { name: "8 Frascos de Experiência", item: "minecraft:experience_bottle", amount: 8, price: 8, rep: 25 },
       { name: "Totem da Imortalidade", item: "minecraft:totem_of_undying", amount: 1, price: 40, rep: 50 },
+      { name: "Fio de Orvalhim §8(Honrado)", item: "minecraft:string", amount: 1, price: 20, rep: 70 },
     ],
   },
   {
@@ -220,6 +224,7 @@ export const RACES: RaceDef[] = [
       { name: "4 Cargas de Vento", item: "minecraft:wind_charge", amount: 4, price: 4 },
       { name: "Chave de Expedição Nv 2", item: "chave:2", amount: 1, price: 12, rep: 25 },
       { name: "Selo do Vento", item: "fendas:selo_vento", amount: 1, price: 40, rep: 50 },
+      { name: "Cristais de Brisa ×3 §8(Honrado)", item: "fendas:cristal_brisa", amount: 3, price: 28, rep: 70 },
     ],
   },
   {
@@ -258,6 +263,7 @@ export const RACES: RaceDef[] = [
       { name: "Bloco de Carvão ×2", item: "minecraft:coal_block", amount: 2, price: 3 },
       { name: "Bigorna", item: "minecraft:anvil", amount: 1, price: 14, rep: 25 },
       { name: "Fragmento de Netherite", item: "minecraft:netherite_scrap", amount: 1, price: 45, rep: 50 },
+      { name: "Placa de Cobre Viva ×4 §8(Honrado)", item: "minecraft:copper_block", amount: 4, price: 24, rep: 70 },
     ],
   },
 ];

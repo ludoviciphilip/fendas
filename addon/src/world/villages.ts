@@ -39,8 +39,10 @@ import { School, SCHOOL_NAME } from "../build/scaling";
 import { SKILLS, makeScroll } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
 import { countItem, takeItem } from "../ui/menu";
-import { registerStructureType, StructureTypeDef } from "./placement";
+import { registerStructureType, StructureTypeDef, structureSites } from "./placement";
 import { CHAINS, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
+import { RACE_CHAIN_ORDER } from "../quests/side_quests";
+import { repBar, repTierName } from "../races/reputation";
 
 // ---------------- prédios pluggáveis ----------------
 export interface BuildingDef {
@@ -1720,7 +1722,27 @@ function greetLine(p: Player, raceId: string): string {
   const race = RACE_BY_ID.get(raceId)!;
   const rep = getData(p).rep[raceId] ?? 0;
   const tier = rep >= 67 ? 2 : rep >= 34 ? 1 : 0;
-  return `${race.color}${rand.pick(race.greet[tier])}§r §8(reputação: ${rep}/100)`;
+  return `${race.color}${rand.pick(race.greet[tier])}§r §8(${repTierName(rep)}: ${rep}/100)`;
+}
+
+/** rumor de morador: às vezes aponta para o sítio raro mais próximo já gerado (placement.ts),
+ *  em vez da fala padrão — só se houver um a uma distância "contável" (até 400 blocos). */
+function rumorLine(p: Player, race: ReturnType<typeof RACE_BY_ID.get>): string | undefined {
+  if (!race || !rand.chance(0.35)) return undefined;
+  const sites = structureSites().filter((s) => s.status === "done" && s.center && !s.type.startsWith("vila_"));
+  if (!sites.length) return undefined;
+  let best = sites[0];
+  let bestD = Infinity;
+  for (const s of sites) {
+    const d = Math.hypot(s.center!.x - p.location.x, s.center!.z - p.location.z);
+    if (d < bestD) {
+      bestD = d;
+      best = s;
+    }
+  }
+  if (bestD > 400) return undefined;
+  const dir = bestD < 1 ? "bem aqui perto" : `a uns ${Math.round(bestD / 10) * 10} blocos daqui`;
+  return `${race.color}§o"Ouvi dizer que tem algo estranho ${dir}..."§r §8(rumor: ${best.type.replace(/_/g, " ")})`;
 }
 
 function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
@@ -1735,26 +1757,38 @@ function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
       void mestreMenu(p, rec.raceId);
       return;
     case "missoes": {
-      const chainId = post.chainId ?? rec.id + ":chain";
       tryTalkAdvance(p, post.tag);
-      if (!chainState(p, chainId)) {
-        if (CHAINS.has(chainId)) startChain(p, chainId);
+      const order = RACE_CHAIN_ORDER[rec.raceId] ?? (post.chainId ? [post.chainId] : []);
+      let target: string | undefined;
+      for (const cid of order) {
+        const s = chainState(p, cid);
+        if (!s || !s.done) {
+          target = cid;
+          break;
+        }
+      }
+      if (!target) {
+        msg(p, "§7Obrigado por tudo que fez pela vila. Por enquanto, não tenho mais nada pra pedir.");
+        return;
+      }
+      if (!chainState(p, target)) {
+        if (CHAINS.has(target)) startChain(p, target, rec.center);
         else msg(p, "§7Nada de novo por aqui, por enquanto.");
         return;
       }
-      const res = tryCollectTurnIn(p, chainId);
+      const res = tryCollectTurnIn(p, target);
       if (res) {
         msg(p, res);
         return;
       }
-      const s = chainState(p, chainId)!;
-      const def = CHAINS.get(chainId)!;
+      const s = chainState(p, target)!;
+      const def = CHAINS.get(target)!;
       msg(p, s.done ? "§7Obrigado por tudo que fez pela vila." : `§7${def.steps[s.step].text}`);
       return;
     }
     default:
       tryTalkAdvance(p, post.tag);
-      msg(p, `${race.color}${rand.pick(race.talk)}`);
+      msg(p, post.role === "morador" ? rumorLine(p, race) ?? `${race.color}${rand.pick(race.talk)}` : `${race.color}${rand.pick(race.talk)}`);
   }
 }
 
