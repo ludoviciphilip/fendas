@@ -23,6 +23,7 @@ import { startWeaponFx } from "./combat/weaponfx";
 import { MAX_STONES, ashSkill, learn, migrate, missingReq, scrollSkill } from "./build/memory";
 import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
+import { startSantuarioNpcs } from "./realm/santuario_npcs";
 import { startReactions } from "./combat/reactions";
 import { ABILITIES, castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -243,6 +244,18 @@ function onItemUse(p: Player, typeId: string) {
       } else msg(p, "§7Você já conhece essa habilidade.");
       break;
     }
+    case "fendas:cajado_aprendiz":
+    case "fendas:cajado_erudito":
+    case "fendas:cajado_tormenta":
+    case "fendas:cajado_ventania":
+    case "fendas:selo_sagrado":
+    case "fendas:selo_aurora":
+    case "fendas:selo_eclipse":
+      // v0.9.2: catalisador na mão principal lança como o Emblema (agachado = troca)
+      if (!d.cls) void classMenu(p);
+      else if (p.isSneaking) cycleAbility(p);
+      else castSelected(p);
+      break;
     case "fendas:cinza_guerra": {
       const it = p.getComponent("minecraft:inventory")?.container?.getItem(p.selectedSlotIndex);
       const id = ashSkill(it);
@@ -291,6 +304,7 @@ function start() {
   startCameraSystem();
   startLockOn();
   startLights();
+  startSantuarioNpcs();
   startWeaponFx();
   startReactions();
   startAbilities();
