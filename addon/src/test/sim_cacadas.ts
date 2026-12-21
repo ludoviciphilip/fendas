@@ -27,7 +27,11 @@ export async function runSimCacadas() {
       check(`vila ${race} encontrada`, !!c);
       if (!c) continue;
       p.teleport({ x: c.x + 0.5, y: c.y + 12, z: c.z + 0.5 }, { dimension: ow });
-      for (let i = 0; i < 20 && !ow.isChunkLoaded({ x: c.x + 50, y: c.y, z: c.z + 50 }); i++) await wait(20);
+const tam = world.tickingAreaManager; // jogador simulado não carrega chunks longe dele
+      if (tam.hasTickingArea("simcaca")) tam.removeTickingArea("simcaca");
+      await Promise.race([tam.createTickingArea("simcaca", { dimension: ow, from: { x: c.x - 72, y: 0, z: c.z - 72 }, to: { x: c.x + 72, y: 100, z: c.z + 72 } }), wait(600)]);
+      const cantos = [[-60, -60], [60, -60], [-60, 60], [60, 60]].filter(([dx, dz]) => ow.isChunkLoaded({ x: c.x + dx, y: c.y, z: c.z + dz })).length;
+      log("[simcacadas]", race, "cantos carregados", cantos, "/ 4");
       if (race === "mudapele") {
         await wait(60);
         const vil = allVillages().find((q) => q.raceId === race && distXZ(q.center, c) < 5);
@@ -48,7 +52,7 @@ export async function runSimCacadas() {
         let dmin = 999;
         let dy = 0;
         const t0 = system.currentTick;
-        while (s.step === idx && !s.done && system.currentTick - t0 < 1600) {
+        while (s.step === idx && !s.done && system.currentTick - t0 < 900) {
           await wait(20);
           for (const e of ow.getEntities({ tags: [chainSpawnTag(id)] })) {
             dmin = Math.min(dmin, distXZ(e.location, c));
@@ -69,6 +73,7 @@ export async function runSimCacadas() {
     log("ERRO NA SIM (cacadas):", String(e), (e as Error)?.stack ?? "");
   }
   try {
+    if (world.tickingAreaManager.hasTickingArea("simcaca")) world.tickingAreaManager.removeTickingArea("simcaca");
     getData(p).chains = {};
     (p as unknown as { disconnect(): void }).disconnect();
   } catch {}

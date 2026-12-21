@@ -379,7 +379,10 @@ function huntTick(p: Player, id: string, s: ChainState, step: ChainStep): Entity
     spot = groundSpot(p.dimension, c.x, c.z);
   }
   for (let i = 0; i < 24 && !spot; i++) spot = groundSpot(p.dimension, Math.floor(p.location.x + rand.int(-20, 20)), Math.floor(p.location.z + rand.int(-20, 20)));
-  if (!spot) return undefined;
+  if (!spot) {
+    log("chains: sem chão para os alvos de", id, "perto de", Math.round(anchor.x), Math.round(anchor.z));
+    return undefined;
+  }
   const n = Math.min(3, (step.need ?? 1) - s.have);
   let first: Entity | undefined;
   for (let i = 0; i < n; i++) {
