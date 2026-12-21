@@ -16,6 +16,7 @@ import { runVitrine, startVitrine } from "./test/vitrine";
 import { startSoulbound } from "./core/soulbound";
 import { startOficios } from "./oficios/oficios";
 import { startCameraSystem } from "./core/camera";
+import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -121,6 +122,31 @@ system.beforeEvents.startup.subscribe((ev) => {
   cr.registerCommand(
     { name: "fendas:raca", description: "Troca de povo de graça (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
     (origin) => asPlayer(origin, (p) => void adminRaceMenu(p))
+  );
+  cr.registerCommand(
+    { name: "fendas:animteste", description: "Testa as animações próprias (diagnóstico)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    (origin) =>
+      asPlayer(origin, (p) => {
+        const seq: [string, string, () => void][] = [];
+        for (const [act, nome] of [["s_fin", "giro da espada"], ["a_heavy", "salto do machado"], ["dodge", "rolamento"], ["f_fin", "palma"]] as const) {
+          seq.push([`§eA§f propriedade — ${nome}`, act, () => playAct(p, act)]);
+        }
+        for (const [act, nome] of [["s_fin", "giro da espada"], ["a_heavy", "salto do machado"]] as const) {
+          seq.push([`§bB§f playAnimation c/ controller — ${nome}`, act, () => p.playAnimation(`animation.fendas.${act}`, { controller: "fendas_dbg", blendOutTime: 0.1 })]);
+          seq.push([`§dC§f /playanimation — ${nome}`, act, () => void p.runCommand(`playanimation @s animation.fendas.${act} none 0.1 "" fendas_dbg2`)]);
+        }
+        seq.forEach(([label, , fn], i) =>
+          system.runTimeout(() => {
+            try {
+              p.sendMessage(`§7[${i + 1}/${seq.length}] ${label}`);
+              fn();
+            } catch (e) {
+              p.sendMessage(`§c  erro: ${String(e)}`);
+            }
+          }, 20 + i * 40)
+        );
+        p.sendMessage("§7Fique em 3ª pessoa (F5). Me diga quais letras (A, B, C) mexeram o personagem.");
+      })
   );
   cr.registerCommand(
     {

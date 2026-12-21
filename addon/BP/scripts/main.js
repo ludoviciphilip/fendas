@@ -6406,6 +6406,30 @@ system17.beforeEvents.startup.subscribe((ev) => {
     (origin) => asPlayer(origin, (p) => void adminRaceMenu(p))
   );
   cr.registerCommand(
+    { name: "fendas:animteste", description: "Testa as anima\xE7\xF5es pr\xF3prias (diagn\xF3stico)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => {
+      const seq = [];
+      for (const [act, nome] of [["s_fin", "giro da espada"], ["a_heavy", "salto do machado"], ["dodge", "rolamento"], ["f_fin", "palma"]]) {
+        seq.push([`\xA7eA\xA7f propriedade \u2014 ${nome}`, act, () => playAct(p, act)]);
+      }
+      for (const [act, nome] of [["s_fin", "giro da espada"], ["a_heavy", "salto do machado"]]) {
+        seq.push([`\xA7bB\xA7f playAnimation c/ controller \u2014 ${nome}`, act, () => p.playAnimation(`animation.fendas.${act}`, { controller: "fendas_dbg", blendOutTime: 0.1 })]);
+        seq.push([`\xA7dC\xA7f /playanimation \u2014 ${nome}`, act, () => void p.runCommand(`playanimation @s animation.fendas.${act} none 0.1 "" fendas_dbg2`)]);
+      }
+      seq.forEach(
+        ([label, , fn], i) => system17.runTimeout(() => {
+          try {
+            p.sendMessage(`\xA77[${i + 1}/${seq.length}] ${label}`);
+            fn();
+          } catch (e) {
+            p.sendMessage(`\xA7c  erro: ${String(e)}`);
+          }
+        }, 20 + i * 40)
+      );
+      p.sendMessage("\xA77Fique em 3\xAA pessoa (F5). Me diga quais letras (A, B, C) mexeram o personagem.");
+    })
+  );
+  cr.registerCommand(
     {
       name: "fendas:xp",
       description: "D\xE1 XP do Fendas (admin)",
