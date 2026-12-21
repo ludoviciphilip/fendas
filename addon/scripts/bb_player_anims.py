@@ -74,6 +74,52 @@ def _unmirror_clip(clip):
     return bones
 
 
+# v0.11.6: "calma" — o jogador achou os clipes do Blockbench frenéticos (braço a ~180°, pulso girando 140°,
+# cabeça/pernas sacudindo). Encolhe o desvio de cada osso em relação à pose inicial do clipe (mantém a
+# emenda com a guarda e os tempos). 1.0 = como autorado.
+CALM = {"rightArm": 0.72, "leftArm": 0.55, "rightItem": 0.55, "leftItem": 0.55, "body": 0.75,
+        "head": 0.45, "rightLeg": 0.6, "leftLeg": 0.6}
+CALM_DEFAULT = 0.7
+
+
+def _calm_track(tr, k):
+    if k >= 0.999 or not isinstance(tr, dict) or not tr:
+        return tr
+    keys = sorted(tr, key=float)
+    def vec(v):
+        return v.get("post", v.get("pre")) if isinstance(v, dict) else v
+    base = vec(tr[keys[0]])
+    if not isinstance(base, list) or not all(isinstance(x, (int, float)) for x in base):
+        return tr
+    def sc(v):
+        if not isinstance(v, list) or not all(isinstance(x, (int, float)) for x in v):
+            return v
+        return [round(b + (x - b) * k, 3) for x, b in zip(v, base)]
+    out = {}
+    for t in keys:
+        v = tr[t]
+        if isinstance(v, dict):
+            v = dict(v)
+            for kk in ("pre", "post"):
+                if kk in v:
+                    v[kk] = sc(v[kk])
+            out[t] = v
+        else:
+            out[t] = sc(v)
+    return out
+
+
+def _calm_clip(bones, short):
+    if short.startswith("hold_"):
+        return bones
+    for b, ch in bones.items():
+        k = CALM.get(b, CALM_DEFAULT)
+        for c in ("rotation", "position"):
+            if c in ch:
+                ch[c] = _calm_track(ch[c], k)
+    return bones
+
+
 def main():
     files = sorted((REPO / "art" / "blockbench").glob("player_anims_*.bbmodel"))
     if not files:
@@ -103,7 +149,7 @@ def main():
                 print(f"  aviso: {short} com duração diferente ({clip.get('animation_length')} vs {old.get('animation_length')}), ignorado", file=sys.stderr)
                 continue
             new = {k: v for k, v in old.items() if k != "bones"}
-            new["bones"] = _unmirror_clip(clip)
+            new["bones"] = _calm_clip(_unmirror_clip(clip), short)
             acts["animations"][key] = new
             dirty.add(target)
             n += 1
