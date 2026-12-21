@@ -111,6 +111,13 @@ function worldSpawnXZ(): { x: number; z: number } {
 }
 
 const BAD_BIOME = ["ocean", "river", "beach", "swamp", "frozen", "deep_dark", "mushroom_fields"];
+/** fração máxima de colunas-amostra com água na superfície dentro do footprint+anel antes
+ *  de rejeitar o sítio (pede outra tentativa) — pego do playtest: vilas nasciam em
+ *  litoral/lago e o flatten() virava uma coluna de terra saindo do oceano. */
+const MAX_WATER_FRACTION = 0.12;
+/** diferença máxima entre o maior e o menor "chão sólido" amostrado no footprint+anel
+ *  antes de rejeitar o sítio por terreno íngreme demais. */
+const MAX_HEIGHT_SPREAD = 16;
 
 function wait(t: number): Promise<void> {
   return new Promise((r) => system.runTimeout(() => r(), t));
@@ -136,30 +143,121 @@ async function stableTopmost(dim: Dimension, x: number, z: number) {
   }
 }
 
-/** achata o terreno num raio r ao redor de base, na altura base.y */
-function* flatten(dim: Dimension, base: Vector3, r: number): Generator<void, void, void> {
-  const y = base.y;
-  let n = 0;
-  for (let dx = -r; dx <= r; dx++) {
-    for (let dz = -r; dz <= r; dz++) {
-      const x = base.x + dx;
-      const z = base.z + dz;
+// ---------------- chão "de verdade": ignora água/folhagem/troncos/plantas/camada de neve ----------------
+const IGNORE_SURFACE_SUBSTR = [
+  "water", "leaves", "log", "sapling", "snow_layer", "vine", "lily_pad", "kelp", "seagrass",
+  "bamboo", "sugar_cane", "flower", "tall_grass", "short_grass", "fern", "dead_bush", "mushroom",
+  "crop", "wheat", "carrots", "potatoes", "beetroots", "torch", "campfire", "fire", "web", "scaffolding",
+  "coral", "sea_pickle", "ice", // gelo flutuante de rio/oceano não conta como "chão"
+];
+function isGroundBlock(id: string): boolean {
+  if (!id || id === "minecraft:air") return false;
+  return !IGNORE_SURFACE_SUBSTR.some((s) => id.includes(s));
+}
+/** desce a partir de `fromY` (inclusive) até achar o primeiro bloco "de chão de verdade"
+ *  (ver isGroundBlock) — usado em vez do topo bruto pra não contar água/árvore/planta. */
+function groundHeightSync(dim: Dimension, x: number, z: number, fromY: number): number | undefined {
+  let y = Math.min(Math.floor(fromY), 319);
+  for (let i = 0; i < 80 && y > -64; i++) {
+    let id: string | undefined;
+    try {
+      id = dim.getBlock({ x, y, z })?.typeId;
+    } catch {
+      return undefined;
+    }
+    if (isGroundBlock(id ?? "")) return y;
+    y--;
+  }
+  return undefined;
+}
+
+interface TerrainSample {
+  medianY: number;
+  waterFraction: number;
+  spread: number;
+  centerIsWater: boolean;
+}
+/** amostra o footprint+anel (grade esparsa) para decidir se o sítio serve: rejeita água
+ *  demais (litoral/lago) ou terreno íngreme demais, e devolve a altura mediana do chão
+ *  (ignorando água/árvore/planta) pra usar como base do nivelamento. */
+function sampleTerrain(dim: Dimension, cx: number, cz: number, r: number, stride = 4): TerrainSample | undefined {
+  const heights: number[] = [];
+  let waterSamples = 0;
+  let total = 0;
+  let centerIsWater = false;
+  for (let dx = -r; dx <= r; dx += stride) {
+    for (let dz = -r; dz <= r; dz += stride) {
+      if (Math.hypot(dx, dz) > r) continue;
+      const x = cx + dx;
+      const z = cz + dz;
       let top;
       try {
         top = dim.getTopmostBlock({ x, z });
       } catch {
+        return undefined;
+      }
+      if (!top) return undefined;
+      total++;
+      const isWater = top.typeId.includes("water");
+      if (isWater) waterSamples++;
+      if (dx === 0 && dz === 0 && isWater) centerIsWater = true;
+      const g = groundHeightSync(dim, x, z, top.y);
+      if (g === undefined) return undefined;
+      heights.push(g);
+    }
+  }
+  if (!heights.length) return undefined;
+  heights.sort((a, b) => a - b);
+  const medianY = heights[Math.floor(heights.length / 2)];
+  const spread = heights[heights.length - 1] - heights[0];
+  return { medianY, waterFraction: total ? waterSamples / total : 0, spread, centerIsWater };
+}
+
+/** achata o terreno com footprint circular + anel de transição suave (sem paredes/pilares):
+ *  núcleo (raio r) fica plano em base.y; do raio r até r+RING a altura desliza em smoothstep
+ *  até o chão natural da coluna, e o topo/subsolo são recompostos com a paleta local da
+ *  superfície (grama+terra, ou areia no deserto) — nunca deixa coluna "pelada" de pedra crua. */
+const FLATTEN_RING = 10;
+function* flatten(dim: Dimension, base: Vector3, r: number, desert = false): Generator<void, void, void> {
+  const yFlat = Math.round(base.y);
+  const top = desert ? "minecraft:sand" : "minecraft:grass_block";
+  const sub = desert ? "minecraft:sand" : "minecraft:dirt";
+  const R = r;
+  const RMAX = r + FLATTEN_RING;
+  let n = 0;
+  for (let dx = -RMAX; dx <= RMAX; dx++) {
+    for (let dz = -RMAX; dz <= RMAX; dz++) {
+      const dRad = Math.hypot(dx, dz);
+      if (dRad > RMAX) continue; // footprint circular, não quadrado (sem cantos retos)
+      const x = base.x + dx;
+      const z = base.z + dz;
+      let topNat;
+      try {
+        topNat = dim.getTopmostBlock({ x, z });
+      } catch {
         continue;
       }
-      if (!top) continue;
+      if (!topNat) continue;
+      const natY = groundHeightSync(dim, x, z, topNat.y) ?? topNat.y;
+      let targetY: number;
+      if (dRad <= R) targetY = yFlat;
+      else {
+        const t = Math.min(1, (dRad - R) / FLATTEN_RING);
+        const smooth = t * t * (3 - 2 * t); // smoothstep: transição suave, nunca degrau
+        targetY = Math.round(yFlat + (natY - yFlat) * smooth);
+      }
       try {
-        if (top.y > y) dim.fillBlocks(new BlockVolume({ x, y: y + 1, z }, { x, y: top.y + 3, z }), "minecraft:air");
-        else if (top.y < y) {
-          const surf = dim.getBlock({ x, y: top.y, z })?.typeId ?? "minecraft:dirt";
-          const fillId = surf.includes("grass") || surf.includes("dirt") || surf.includes("sand") ? "minecraft:dirt" : surf;
-          dim.fillBlocks(new BlockVolume({ x, y: top.y + 1, z }, { x, y, z }), fillId);
-        }
+        // limpa qualquer coisa acima do alvo (árvores, pilares, folhagem) até acima do topo natural
+        const clearTop = Math.max(topNat.y, targetY) + 6;
+        if (clearTop > targetY) dim.fillBlocks(new BlockVolume({ x, y: targetY + 1, z }, { x, y: clearTop, z }), "minecraft:air");
+        // preenche o vão abaixo quando está ERGUENDO o terreno (ex.: sobre água/vale) com
+        // sub-camada até perto da superfície, pra nunca deixar bloco flutuando sobre ar/água
+        if (natY + 1 <= targetY - 4) dim.fillBlocks(new BlockVolume({ x, y: natY + 1, z }, { x, y: targetY - 4, z }), sub);
+        const subFrom = Math.max(natY + 1, targetY - 3);
+        if (subFrom <= targetY - 1) dim.fillBlocks(new BlockVolume({ x, y: subFrom, z }, { x, y: targetY - 1, z }), sub);
+        dim.setBlockType({ x, y: targetY, z }, top);
       } catch {}
-      if (++n % 30 === 0) yield;
+      if (++n % 40 === 0) yield;
     }
   }
 }
@@ -197,12 +295,19 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, sites: Record
       if (def.biomeAvoid?.some((b) => biome.includes(b))) continue;
       const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
       if (!prefers && i < tries - 1) continue; // última tentativa aceita qualquer terreno seco
-      const center = { x: ox + 0.5, y: top.y + 1, z: oz + 0.5 };
+      // amostra o footprint+anel ANTES de nivelar: rejeita litoral/lago (água demais) e
+      // terreno íngreme demais (vira pilar/parede) — pede outra tentativa de posição em
+      // vez de nivelar em cima de um sítio ruim (causa raiz do bug "vila-pilar" do QA).
+      const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
+      if (!terrain || terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) continue;
+      if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 1) continue; // última tentativa aceita, mas ainda assim nivelado com anel
+      const groundY = terrain.medianY;
+      const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
       const R = footprint + 8;
       const areaId = "fendas_struct_" + id.replace(/[^a-z0-9]/gi, "_");
-      await withArea(dim, areaId, { x: ox - R, y: top.y - 10, z: oz - R }, { x: ox + R, y: top.y + 24, z: oz + R }, async () => {
+      await withArea(dim, areaId, { x: ox - R, y: groundY - 10, z: oz - R }, { x: ox + R, y: groundY + 24, z: oz + R }, async () => {
         if (!dim.isChunkLoaded(center)) throw new Error("área de geração não carregou");
-        await awaitJob(flatten(dim, { x: ox, y: top!.y, z: oz }, footprint));
+        await awaitJob(flatten(dim, { x: ox, y: groundY, z: oz }, footprint, biome.includes("desert")));
         await awaitJob(def.build(dim, center, id));
       });
       rec.center = center;
@@ -321,8 +426,18 @@ export async function forceGenerateStructure(typeId: string, loc: Vector3): Prom
   await withArea(dim, areaId, { x: ox - R, y: -64, z: oz - R }, { x: ox + R, y: 320, z: oz + R }, async () => {
     const top = await stableTopmost(dim, ox, oz);
     const y = top?.y ?? Math.floor(loc.y);
-    center = { x: ox + 0.5, y: y + 1, z: oz + 0.5 };
-    await awaitJob(flatten(dim, { x: ox, y, z: oz }, footprint));
+    let biome = "";
+    try {
+      biome = dim.getBiome({ x: ox, y, z: oz }).id;
+    } catch {}
+    // mesmo sendo um força bruta (admin/teste), usa a amostragem do footprint pra achar a
+    // altura mediana do chão de verdade (ignora água/árvore) em vez de um único pixel central
+    // — senão forceGenerateStructure nasce em pilar igual ao bug original quando o ponto
+    // pedido cai bem em cima de água/árvore.
+    const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
+    const groundY = terrain?.medianY ?? y;
+    center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
+    await awaitJob(flatten(dim, { x: ox, y: groundY, z: oz }, footprint, biome.includes("desert")));
     await awaitJob(def.build(dim, center, id));
   });
   if (!center) {
@@ -340,8 +455,60 @@ export async function forceGenerateStructure(typeId: string, loc: Vector3): Prom
   return center;
 }
 
-export function structureSites(): SiteRecord[] {
-  return Object.values(loadSites());
+export function structureSites(opts?: { includeForce?: boolean }): SiteRecord[] {
+  const all = loadSites();
+  if (opts?.includeForce) return Object.values(all);
+  return Object.entries(all)
+    .filter(([id]) => !id.includes(":force:"))
+    .map(([, r]) => r);
+}
+
+/** Admin/teste: remove do registro (world props) todos os sítios "force" (gerados por
+ *  sim/irpara, não pela grade normal) — usado por sims pra não poluir /fendas:locais nem
+ *  o save com entradas de teste. Não remove os blocos já construídos (seria destrutivo e
+ *  as estruturas de teste ficam na zona de teste longe de onde Luis joga de qualquer forma). */
+export function clearForceSites(): number {
+  const all = loadSites();
+  let n = 0;
+  for (const id of Object.keys(all)) {
+    if (id.includes(":force:")) {
+      delete all[id];
+      n++;
+    }
+  }
+  if (n) saveSites(all);
+  return n;
+}
+
+/** Admin/teste: acha um Y seguro pra ficar em pé em (x,z) — primeiro "chão de verdade"
+ *  (ignora água/árvore/planta, ver isGroundBlock) com pelo menos 2 blocos de ar acima.
+ *  Usado por /fendas:irpara pra nunca teleportar o jogador pro MEIO de uma estrutura
+ *  (bug do QA: nivelamento antigo virava pilar e o centro registrado ficava enterrado). */
+export function findSafeStandY(dim: Dimension, x: number, z: number, hintY?: number): number | undefined {
+  let fromY = hintY ?? 319;
+  try {
+    const top = dim.getTopmostBlock({ x, z });
+    if (top) fromY = Math.max(top.y, hintY ?? top.y);
+  } catch {}
+  let y = Math.min(Math.floor(fromY) + 6, 319); // começa um pouco acima pro caso de estar sob algo
+  for (let i = 0; i < 160 && y > -64; i++) {
+    let id: string | undefined;
+    let id1: string | undefined;
+    let id2: string | undefined;
+    try {
+      id = dim.getBlock({ x, y, z })?.typeId;
+      id1 = dim.getBlock({ x, y: y + 1, z })?.typeId;
+      id2 = dim.getBlock({ x, y: y + 2, z })?.typeId;
+    } catch {
+      y--;
+      continue;
+    }
+    if (isGroundBlock(id ?? "") && (id1 ?? "minecraft:air") === "minecraft:air" && (id2 ?? "minecraft:air") === "minecraft:air") {
+      return y + 1;
+    }
+    y--;
+  }
+  return undefined;
 }
 
 /** Admin/teste: tipos de estrutura conhecidos (p/ `/fendas:locais` e `/fendas:irpara`). */

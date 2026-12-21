@@ -8,11 +8,12 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
 import { getData, markDirty } from "../core/data";
 import { killHooks } from "../realm/mobs";
-import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "../world/placement";
+import { clearForceSites, forceGenerateStructure, SPAWN_PROTECT_DIST } from "../world/placement";
 import { allVillages, RACE_SCHOOL, tryBuyMestreSkill, tryBuyRaceShopItem } from "../world/villages";
 import { chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import { RACE_BY_ID } from "../races/defs";
 import { SKILLS } from "../build/memory";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -39,10 +40,10 @@ function countItemLocal(p: Player, id: string) {
 export async function runSimVila(): Promise<void> {
   fails = 0;
   log("===== SIM (vila) =====");
-  // longe o bastante do spawn para não ser pulado pela proteção, e com bastante espaço
-  // entre as duas vilas para não se sobreporem.
-  const baseX = 2000;
-  const baseZ = -1500;
+  // zona de teste bem longe de onde Luis joga (QA: sims perto do spawn poluíam a área de
+  // jogo) + espaço suficiente entre as duas vilas para não se sobreporem.
+  const baseX = TEST_ZONE_X + 2000;
+  const baseZ = TEST_ZONE_Z - 1500;
   const p = await sim("Vilarejo" + (system.currentTick % 1000), baseX, baseZ);
   const tam = world.tickingAreaManager;
   const dim = world.getDimension("overworld");
@@ -161,6 +162,7 @@ export async function runSimVila(): Promise<void> {
       if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
     } catch {}
   }
+  clearForceSites(); // não deixa as entradas "force" da sim poluindo /fendas:locais
   log(`===== SIM (vila) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 

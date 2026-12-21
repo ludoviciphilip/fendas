@@ -7,8 +7,9 @@
 import { BlockVolume, Dimension, Entity, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { living, log } from "../core/util";
-import { forceGenerateStructure } from "../world/placement";
+import { forceGenerateStructure, clearForceSites } from "../world/placement";
 import { bossSiteIdForTag, bossSiteNearXZ, chestCountNear, isBossConquered } from "../world/dungeons";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -128,8 +129,8 @@ export async function runSimDungeon(): Promise<void> {
   fails = 0;
   log("===== SIM (dungeon/castelo) =====");
   const dim = world.getDimension("overworld");
-  const baseX = 6000;
-  const baseZ = -6000;
+  const baseX = TEST_ZONE_X + 6000;
+  const baseZ = TEST_ZONE_Z - 6000;
   const spacing = 400;
   let idx = 0;
 
@@ -232,6 +233,7 @@ export async function runSimDungeon(): Promise<void> {
   }
 
   log(`===== SIM (dungeon/castelo) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+  clearForceSites(); // não deixa as entradas "force" da sim poluindo /fendas:locais
 }
 
 system.afterEvents.scriptEventReceive.subscribe((ev) => {

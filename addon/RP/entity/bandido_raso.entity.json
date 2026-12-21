@@ -4,10 +4,12 @@
     "description": {
       "identifier": "fendas:bandido_raso",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/entity/bandido_raso"
+        "default": "textures/entity/bandido_raso",
+        "glow": "textures/entity/bandido_raso_glow"
       },
       "geometry": {
         "default": "geometry.fendas.bandido_raso"
@@ -32,7 +34,8 @@
         ]
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.bandido_raso_base",
+        "controller.render.bandido_raso_glow"
       ],
       "spawn_egg": {
         "base_color": "#5a4c3c",

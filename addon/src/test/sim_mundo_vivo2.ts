@@ -8,11 +8,12 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
 import { getData, markDirty } from "../core/data";
 import { killHooks } from "../realm/mobs";
-import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "../world/placement";
+import { clearForceSites, forceGenerateStructure, SPAWN_PROTECT_DIST } from "../world/placement";
 import { allVillages, RACE_SCHOOL, tryBuyMestreSkill, tryBuyRaceShopItem } from "../world/villages";
 import { chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import { RACE_BY_ID } from "../races/defs";
 import { SKILLS } from "../build/memory";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -42,9 +43,9 @@ const EXPECT_ROLES = ["mercador", "mestre", "missoes", "morador", "guarda"];
 export async function runSimVila2(): Promise<void> {
   fails = 0;
   log("===== SIM (vila2 — Shadar/Mudapele/Ventano/Forjado) =====");
-  // longe o bastante do spawn e das vilas do simvila original, bem espaçadas entre si
-  const baseX = 2600;
-  const baseZ = 1800;
+  // zona de teste longe do spawn (QA: coordenadas antigas ficavam perto da área de jogo)
+  const baseX = TEST_ZONE_X + 2600;
+  const baseZ = TEST_ZONE_Z + 1800;
   const t0 = Date.now();
   const p = await sim("Vilarejo2" + (system.currentTick % 1000), baseX, baseZ);
   const tam = world.tickingAreaManager;
@@ -141,6 +142,7 @@ export async function runSimVila2(): Promise<void> {
       if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
     } catch {}
   }
+  clearForceSites(); // não deixa as entradas "force" da sim poluindo /fendas:locais
   log(`===== SIM (vila2) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 

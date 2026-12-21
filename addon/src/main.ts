@@ -39,7 +39,7 @@ import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from ".
 import { startAmbient } from "./world/ambient";
 import { startStructureSystems } from "./world/dungeons";
 import "./world/castles";
-import { structureSites, forceGenerateStructure, registeredTypeIds } from "./world/placement";
+import { structureSites, forceGenerateStructure, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 
@@ -377,7 +377,21 @@ function distXZflat(x1: number, z1: number, x2: number, z2: number): number {
 }
 
 async function listarLocais(p: Player, filtroTipo: string): Promise<void> {
-  const sites = structureSites().filter((s) => !filtroTipo || s.type === filtroTipo);
+  // "forcados"/"todos" mostra também os sítios force:* (sim/irpara de teste); por padrão
+  // ficam escondidos — são a causa do /fendas:locais repetindo o mesmo lugar várias vezes.
+  const incluirForce = filtroTipo === "forcados" || filtroTipo === "todos";
+  const tipoReal = incluirForce ? "" : filtroTipo;
+  let sites = structureSites({ includeForce: incluirForce }).filter((s) => !tipoReal || s.type === tipoReal);
+  // dedupe por tipo + posição arredondada (vários "force" no mesmo lugar viravam várias linhas)
+  const dedup = new Map<string, SiteRecord>();
+  for (const s of sites) {
+    const x = s.center?.x ?? s.cx;
+    const z = s.center?.z ?? s.cz;
+    const k = `${s.type}:${Math.round(x / 40)}:${Math.round(z / 40)}`;
+    const prev = dedup.get(k);
+    if (!prev || (s.status === "done" && prev.status !== "done")) dedup.set(k, s);
+  }
+  sites = [...dedup.values()];
   if (!sites.length) {
     msg(p, filtroTipo ? `§7Nenhum sítio de "${filtroTipo}" explorado ainda.` : "§7Nenhum sítio explorado ainda (ande pelo mundo pra gerar candidatos).");
     return;
@@ -427,9 +441,14 @@ async function irParaLocal(p: Player, tipo: string): Promise<void> {
       return;
     }
   }
+  // nunca teleporta pro MEIO da estrutura: acha o topo sólido de verdade (ignora água/
+  // árvore) com 2 blocos de ar acima, perto do y registrado — bug do QA (nivelamento
+  // antigo virava pilar e o centro salvo ficava enterrado dentro dele).
+  const safeY = findSafeStandY(p.dimension, Math.round(center.x), Math.round(center.z), Math.round(center.y));
+  const dest = { x: center.x, y: (safeY ?? Math.round(center.y)) + 0.1, z: center.z };
   try {
-    p.teleport(center, { dimension: p.dimension });
-    msg(p, `§aTeleportado para ${tipo} @ ${Math.round(center.x)},${Math.round(center.y)},${Math.round(center.z)}`);
+    p.teleport(dest, { dimension: p.dimension });
+    msg(p, `§aTeleportado para ${tipo} @ ${Math.round(dest.x)},${Math.round(dest.y)},${Math.round(dest.z)}`);
   } catch (e) {
     msg(p, `§cfalha ao teleportar: ${String(e)}`);
   }

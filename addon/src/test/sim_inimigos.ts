@@ -9,6 +9,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { isEnemy, isTarget, living, log } from "../core/util";
 import { spawnMob } from "../realm/mobs";
 import { dealDamage } from "../core/util";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -80,8 +81,8 @@ export async function runSimInimigos(only?: string): Promise<void> {
     }
   }
   log(`===== SIM (inimigos)${kinds.length < KINDS.length ? " [" + kinds[0] + "]" : ""} =====`);
-  const baseX = -2200;
-  const baseZ = 1800;
+  const baseX = TEST_ZONE_X - 2200;
+  const baseZ = TEST_ZONE_Z + 1800;
   const dim = world.getDimension("overworld");
   const tam = world.tickingAreaManager;
   const areaId = "siminimigos";

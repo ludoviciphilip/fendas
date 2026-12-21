@@ -12,6 +12,7 @@ import { killHooks } from "../realm/mobs";
 import { CHAINS, chainSpawnTag, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import "../quests/side_quests"; // garante que as cadeias (herdeiro:carroca etc.) estão registradas
 import { repTierIndex, repTierName } from "../races/reputation";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -95,8 +96,8 @@ async function driveChain(p: Player, chainId: string, anchor: { x: number; y: nu
 export async function runSimQuests(): Promise<void> {
   fails = 0;
   log("===== SIM (side-quests) =====");
-  const baseX = -2200;
-  const baseZ = 1800;
+  const baseX = TEST_ZONE_X - 2200;
+  const baseZ = TEST_ZONE_Z + 1800;
   const p = await sim("Questeiro" + (system.currentTick % 1000), baseX, baseZ);
   const anchor = { x: baseX, y: 80, z: baseZ };
   try {

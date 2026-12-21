@@ -489,10 +489,17 @@ export function startEnemyAi() {
 }
 
 // ====================================================================================
-// SPAWN NO OVERWORLD: acampamentos de bandidos, cultistas noturnos, bestas por bioma
+// SPAWN NO OVERWORLD: patrulhas de bandidos (dia), cultistas (noite), bestas por bioma
 // ====================================================================================
+// Redesenhado no QA do playtest: as taxas antigas (beasts ~0.3-0.8%/5s, cultistas só
+// 1%/5s à noite em floresta, SEM bandidos de dia) faziam os 12 inimigos novos praticamente
+// nunca aparecerem andando pelo mundo (só via /fendas:invocar). Alvo: um grupo novo a
+// cada ~2-4 min andando por aí (spawnTick roda a cada 100 ticks = 5s por jogador, então
+// uma chance de ~0.03-0.06 por rolagem dá essa cadência média).
 const WITHIN_VILLAGE_DIST = 48; // nunca spawna/gera perto de uma vila de raça
 const WORLD_SPAWN_PROTECT = 64;
+const SPAWN_MIN_DIST = 24; // "fora de vista" preferencialmente — 24-40 blocos do jogador
+const SPAWN_MAX_DIST = 40;
 
 function nearAnyVillage(loc: Vector3): boolean {
   try {
@@ -504,6 +511,31 @@ function nearAnyVillage(loc: Vector3): boolean {
 function nearWorldSpawn(loc: Vector3): boolean {
   const sp = world.getDefaultSpawnLocation();
   return distXZ(loc, sp) < WORLD_SPAWN_PROTECT;
+}
+
+/** acha um ponto a SPAWN_MIN_DIST..SPAWN_MAX_DIST do jogador, em chão sólido de verdade
+ *  (nunca água/folhagem), longe de vila/spawn do mundo — usado por todo spawn natural. */
+function pickSpawnSpot(dim: Dimension, loc: Vector3): Vector3 | undefined {
+  for (let tries = 0; tries < 6; tries++) {
+    const ang = Math.random() * Math.PI * 2;
+    const d = SPAWN_MIN_DIST + Math.random() * (SPAWN_MAX_DIST - SPAWN_MIN_DIST);
+    const x = Math.floor(loc.x + Math.cos(ang) * d);
+    const z = Math.floor(loc.z + Math.sin(ang) * d);
+    if (!dim.isChunkLoaded({ x, y: 64, z })) continue;
+    let top;
+    try {
+      top = dim.getTopmostBlock({ x, z });
+    } catch {
+      continue;
+    }
+    if (!top) continue;
+    const id = top.typeId;
+    if (id.includes("water") || id.includes("leaves") || id === "minecraft:air") continue;
+    const spot = { x: x + 0.5, y: top.y + 1, z: z + 0.5 };
+    if (nearAnyVillage(spot) || nearWorldSpawn(spot)) continue;
+    return spot;
+  }
+  return undefined;
 }
 
 // ---------------- acampamento de bandidos (estrutura rara) ----------------
@@ -593,9 +625,40 @@ registerStructureType({
   onDone: onBanditCampDone,
 });
 
-// ---------------- cultistas noturnos perto de ruínas / florestas escuras ----------------
-const CULTIST_CAP_PER_PLAYER = 2;
-const BEAST_CAP_PER_PLAYER = 3;
+// ---------------- patrulhas de bandidos (dia, biomas abertos) ----------------
+const BANDIT_PATROL_BIOMES = ["plains", "savanna", "forest", "meadow", "taiga"];
+const BANDIT_PATROL_CHANCE = 0.035; // ~1x a cada ~2.4min (5s por rolagem)
+const BANDIT_PATROL_CAP_PER_PLAYER = 4;
+
+function spawnBanditPatrol(dim: Dimension, loc: Vector3) {
+  const spot = pickSpawnSpot(dim, loc);
+  if (!spot) return;
+  const n = 2 + Math.floor(Math.random() * 3); // 2-4
+  let spawned = 0;
+  for (let i = 0; i < n; i++) {
+    const ang = (Math.PI * 2 * i) / n;
+    const kind = Math.random() < 0.35 ? "bandido_arqueiro" : "bandido_raso";
+    const px = spot.x + Math.cos(ang) * 2.5;
+    const pz = spot.z + Math.sin(ang) * 2.5;
+    if (spawnMob(dim, kind, { x: px, y: spot.y, z: pz }, { tag: "fendas_patrol" })) spawned++;
+  }
+  if (spawned) log("patrulha de bandidos: spawnada", spawned, "@", Math.round(spot.x), Math.round(spot.z));
+}
+
+// ---------------- cultistas noturnos (qualquer bioma terrestre; mais em floresta escura) ----------------
+const CULTIST_CAP_PER_PLAYER = 3;
+const BEAST_CAP_PER_PLAYER = 4;
+const CULTIST_CHANCE_BASE = 0.03;
+const CULTIST_CHANCE_DARK_FOREST = 0.06;
+/** bestas por bioma ~5-10x mais frequentes que a versão original do QA (0.003-0.008) */
+const BEAST_CHANCE: Record<string, number> = {
+  alcateia_sombra: 0.045, // taiga / floresta à noite
+  urso_musgo: 0.022, // selva / lush
+  verme_dunas: 0.05, // deserto
+};
+/** mini-chefe: fica raro mesmo — guardiao_gelo em bioma nevado, ~1x a cada ~20min */
+const MINIBOSS_CHANCE_SNOWY = 1 / 240;
+const MINIBOSS_CAP_PER_PLAYER = 1;
 
 function countNearbyOfKinds(dim: Dimension, loc: Vector3, r: number, kinds: string[]): number {
   try {
@@ -627,36 +690,85 @@ function spawnTick() {
     try {
       biome = dim.getBiome(loc).id;
     } catch {}
-    // cultistas: noite, perto de floresta escura/ruínas, taxa baixa
-    if (isNight(dim) && (biome.includes("dark_forest") || biome.includes("forest")) && Math.random() < 0.01) {
-      if (countNearbyOfKinds(dim, loc, 48, ["cultista_iniciado", "fanatico_adaga"]) < CULTIST_CAP_PER_PLAYER) {
-        const ang = Math.random() * Math.PI * 2;
-        const spot = { x: loc.x + Math.cos(ang) * 22, y: loc.y, z: loc.z + Math.sin(ang) * 22 };
-        if (dim.isChunkLoaded(spot)) {
-          const top = dim.getTopmostBlock({ x: Math.floor(spot.x), z: Math.floor(spot.z) });
-          if (top && !nearAnyVillage(spot) && !nearWorldSpawn(spot)) {
-            const kind = Math.random() < 0.7 ? "cultista_iniciado" : "fanatico_adaga";
-            spawnMob(dim, kind, { x: spot.x, y: top.y + 1, z: spot.z }, { tag: "fendas_night" });
-          }
+    if (!biome || biome.includes("ocean") || biome.includes("river")) continue; // nunca em cima d'água
+    const night = isNight(dim);
+
+    // -------- patrulha de bandidos: de dia, biomas abertos --------
+    if (!night && BANDIT_PATROL_BIOMES.some((b) => biome.includes(b)) && Math.random() < BANDIT_PATROL_CHANCE) {
+      if (countNearbyOfKinds(dim, loc, 56, ["bandido_raso", "bandido_arqueiro", "capitao_bandido"]) < BANDIT_PATROL_CAP_PER_PLAYER) {
+        spawnBanditPatrol(dim, loc);
+      }
+    }
+
+    // -------- cultistas: à noite, qualquer bioma terrestre (mais em floresta escura) --------
+    if (night && !biome.includes("beach") && !biome.includes("desert") && !biome.includes("snowy") && !biome.includes("ice") && !biome.includes("frozen")) {
+      const chance = biome.includes("dark_forest") ? CULTIST_CHANCE_DARK_FOREST : CULTIST_CHANCE_BASE;
+      if (Math.random() < chance && countNearbyOfKinds(dim, loc, 48, ["cultista_iniciado", "fanatico_adaga"]) < CULTIST_CAP_PER_PLAYER) {
+        const spot = pickSpawnSpot(dim, loc);
+        if (spot) {
+          const kind = Math.random() < 0.7 ? "cultista_iniciado" : "fanatico_adaga";
+          spawnMob(dim, kind, spot, { tag: "fendas_night" });
         }
       }
     }
-    // bestas por bioma, taxa baixa, uma emboscada/encontro por vez perto do jogador
+
+    // -------- bestas por bioma (bem mais frequentes que antes) --------
     let beast: string | undefined;
-    if (biome.includes("taiga") || (biome.includes("forest") && isNight(dim))) beast = "alcateia_sombra";
+    if (biome.includes("taiga") || (biome.includes("forest") && night)) beast = "alcateia_sombra";
     else if (biome.includes("jungle") || biome.includes("lush")) beast = "urso_musgo";
     else if (biome.includes("desert")) beast = "verme_dunas";
-    else if (biome.includes("snowy") || biome.includes("frozen") || biome.includes("ice")) beast = "guardiao_gelo";
-    if (beast && Math.random() < (beast === "guardiao_gelo" || beast === "urso_musgo" ? 0.003 : 0.008)) {
-      if (countNearbyOfKinds(dim, loc, 40, [beast]) < BEAST_CAP_PER_PLAYER) {
-        const ang = Math.random() * Math.PI * 2;
-        const spot = { x: loc.x + Math.cos(ang) * 20, y: loc.y, z: loc.z + Math.sin(ang) * 20 };
-        if (dim.isChunkLoaded(spot) && !nearAnyVillage(spot) && !nearWorldSpawn(spot)) {
-          const top = dim.getTopmostBlock({ x: Math.floor(spot.x), z: Math.floor(spot.z) });
-          if (top) spawnMob(dim, beast, { x: spot.x, y: top.y + 1, z: spot.z }, { tag: "fendas_beast" });
-        }
+    if (beast && Math.random() < BEAST_CHANCE[beast] && countNearbyOfKinds(dim, loc, 40, [beast]) < BEAST_CAP_PER_PLAYER) {
+      const spot = pickSpawnSpot(dim, loc);
+      if (spot) spawnMob(dim, beast, spot, { tag: "fendas_beast" });
+    }
+
+    // -------- mini-chefe raro: guardiao_gelo em bioma nevado --------
+    if ((biome.includes("snowy") || biome.includes("frozen") || biome.includes("ice")) && Math.random() < MINIBOSS_CHANCE_SNOWY) {
+      if (countNearbyOfKinds(dim, loc, 64, ["guardiao_gelo"]) < MINIBOSS_CAP_PER_PLAYER) {
+        const spot = pickSpawnSpot(dim, loc);
+        if (spot) spawnMob(dim, "guardiao_gelo", spot, { tag: "fendas_miniboss" });
       }
     }
+  }
+}
+
+/** despawna inimigos de spawn natural (patrulha/cultista/besta/mini-chefe) quando ficam
+ *  há um tempo a mais de ~96 blocos de TODO jogador — evita acúmulo permanente no mundo.
+ *  Não mexe em mobs de acampamento/dungeon/castelo/cadeia (esses têm seu próprio ciclo
+ *  de vida / limpeza dedicados). */
+const DESPAWN_TAGS = ["fendas_patrol", "fendas_night", "fendas_beast", "fendas_miniboss"];
+const DESPAWN_DIST = 96;
+const DESPAWN_CHECKS_NEEDED = 2; // ~2 varreduras seguidas longe (ver intervalo abaixo)
+
+function despawnSweep() {
+  const dim = world.getDimension("overworld");
+  let ents: Entity[];
+  try {
+    ents = dim.getEntities({ tags: ["fendas_mob"] });
+  } catch {
+    return;
+  }
+  const players = world.getAllPlayers().filter((p) => p.dimension.id === "overworld");
+  for (const e of ents) {
+    if (!DESPAWN_TAGS.some((t) => e.hasTag(t))) continue;
+    let minD = Infinity;
+    for (const p of players) {
+      const d = distXZ(p.location, e.location);
+      if (d < minD) minD = d;
+    }
+    const far = players.length === 0 || minD > DESPAWN_DIST;
+    try {
+      const cur = (e.getDynamicProperty("fendas:fardur") as number) ?? 0;
+      if (far) {
+        if (cur + 1 >= DESPAWN_CHECKS_NEEDED) {
+          e.remove();
+          continue;
+        }
+        e.setDynamicProperty("fendas:fardur", cur + 1);
+      } else if (cur) {
+        e.setDynamicProperty("fendas:fardur", 0);
+      }
+    } catch {}
   }
 }
 
@@ -668,6 +780,13 @@ export function startEnemySpawning() {
       log("enemies: spawnTick falhou", String(e));
     }
   }, 100); // a cada 5s por jogador
+  system.runInterval(() => {
+    try {
+      despawnSweep();
+    } catch (e) {
+      log("enemies: despawnSweep falhou", String(e));
+    }
+  }, 300); // a cada ~15s
 }
 
 // ---------------- devorador_selva (mini-chefe de selva) e rei_sitiado (chefe) ----------------

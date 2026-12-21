@@ -10,3 +10,4 @@ import "./test/sim_dungeons";
 import "./test/sim_quests";
 import "./test/dump_vila";
 import "./test/sim_admin_cmds";
+import "./test/sim_terreno";

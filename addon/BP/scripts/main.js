@@ -6952,30 +6952,94 @@ async function stableTopmost(dim2, x, z) {
     return void 0;
   }
 }
-function* flatten(dim2, base2, r) {
-  const y = base2.y;
-  let n = 0;
-  for (let dx = -r; dx <= r; dx++) {
-    for (let dz = -r; dz <= r; dz++) {
-      const x = base2.x + dx;
-      const z = base2.z + dz;
+function isGroundBlock(id) {
+  if (!id || id === "minecraft:air") return false;
+  return !IGNORE_SURFACE_SUBSTR.some((s) => id.includes(s));
+}
+function groundHeightSync(dim2, x, z, fromY) {
+  let y = Math.min(Math.floor(fromY), 319);
+  for (let i = 0; i < 80 && y > -64; i++) {
+    let id;
+    try {
+      id = dim2.getBlock({ x, y, z })?.typeId;
+    } catch {
+      return void 0;
+    }
+    if (isGroundBlock(id ?? "")) return y;
+    y--;
+  }
+  return void 0;
+}
+function sampleTerrain(dim2, cx, cz, r, stride = 4) {
+  const heights = [];
+  let waterSamples = 0;
+  let total2 = 0;
+  let centerIsWater = false;
+  for (let dx = -r; dx <= r; dx += stride) {
+    for (let dz = -r; dz <= r; dz += stride) {
+      if (Math.hypot(dx, dz) > r) continue;
+      const x = cx + dx;
+      const z = cz + dz;
       let top;
       try {
         top = dim2.getTopmostBlock({ x, z });
       } catch {
+        return void 0;
+      }
+      if (!top) return void 0;
+      total2++;
+      const isWater = top.typeId.includes("water");
+      if (isWater) waterSamples++;
+      if (dx === 0 && dz === 0 && isWater) centerIsWater = true;
+      const g = groundHeightSync(dim2, x, z, top.y);
+      if (g === void 0) return void 0;
+      heights.push(g);
+    }
+  }
+  if (!heights.length) return void 0;
+  heights.sort((a, b) => a - b);
+  const medianY = heights[Math.floor(heights.length / 2)];
+  const spread = heights[heights.length - 1] - heights[0];
+  return { medianY, waterFraction: total2 ? waterSamples / total2 : 0, spread, centerIsWater };
+}
+function* flatten(dim2, base2, r, desert = false) {
+  const yFlat = Math.round(base2.y);
+  const top = desert ? "minecraft:sand" : "minecraft:grass_block";
+  const sub2 = desert ? "minecraft:sand" : "minecraft:dirt";
+  const R = r;
+  const RMAX = r + FLATTEN_RING;
+  let n = 0;
+  for (let dx = -RMAX; dx <= RMAX; dx++) {
+    for (let dz = -RMAX; dz <= RMAX; dz++) {
+      const dRad = Math.hypot(dx, dz);
+      if (dRad > RMAX) continue;
+      const x = base2.x + dx;
+      const z = base2.z + dz;
+      let topNat;
+      try {
+        topNat = dim2.getTopmostBlock({ x, z });
+      } catch {
         continue;
       }
-      if (!top) continue;
+      if (!topNat) continue;
+      const natY = groundHeightSync(dim2, x, z, topNat.y) ?? topNat.y;
+      let targetY;
+      if (dRad <= R) targetY = yFlat;
+      else {
+        const t = Math.min(1, (dRad - R) / FLATTEN_RING);
+        const smooth = t * t * (3 - 2 * t);
+        targetY = Math.round(yFlat + (natY - yFlat) * smooth);
+      }
       try {
-        if (top.y > y) dim2.fillBlocks(new BlockVolume4({ x, y: y + 1, z }, { x, y: top.y + 3, z }), "minecraft:air");
-        else if (top.y < y) {
-          const surf = dim2.getBlock({ x, y: top.y, z })?.typeId ?? "minecraft:dirt";
-          const fillId = surf.includes("grass") || surf.includes("dirt") || surf.includes("sand") ? "minecraft:dirt" : surf;
-          dim2.fillBlocks(new BlockVolume4({ x, y: top.y + 1, z }, { x, y, z }), fillId);
-        }
+        const clearTop = Math.max(topNat.y, targetY) + 6;
+        if (clearTop > targetY) dim2.fillBlocks(new BlockVolume4({ x, y: targetY + 1, z }, { x, y: clearTop, z }), "minecraft:air");
+        if (natY + 1 <= targetY - 4) dim2.fillBlocks(new BlockVolume4({ x, y: natY + 1, z }, { x, y: targetY - 4, z }), sub2);
+        const subFrom = Math.max(natY + 1, targetY - 3);
+        if (subFrom <= targetY - 1) dim2.fillBlocks(new BlockVolume4({ x, y: subFrom, z }, { x, y: targetY - 1, z }), sub2);
+        dim2.setBlockType({ x, y: targetY, z }, top);
       } catch {
       }
-      if (++n % 30 === 0) yield;
+      if (++n % 40 === 0) yield;
     }
   }
 }
@@ -7013,12 +7077,16 @@ async function tryGenerate(def2, rec, sites) {
       if (def2.biomeAvoid?.some((b) => biome.includes(b))) continue;
       const prefers = def2.biomePrefer?.length ? def2.biomePrefer.some((b) => biome.includes(b)) : true;
       if (!prefers && i < tries - 1) continue;
-      const center = { x: ox + 0.5, y: top.y + 1, z: oz + 0.5 };
+      const terrain = sampleTerrain(dim2, ox, oz, footprint + 8);
+      if (!terrain || terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) continue;
+      if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 1) continue;
+      const groundY = terrain.medianY;
+      const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
       const R = footprint + 8;
       const areaId = "fendas_struct_" + id.replace(/[^a-z0-9]/gi, "_");
-      await withArea(dim2, areaId, { x: ox - R, y: top.y - 10, z: oz - R }, { x: ox + R, y: top.y + 24, z: oz + R }, async () => {
+      await withArea(dim2, areaId, { x: ox - R, y: groundY - 10, z: oz - R }, { x: ox + R, y: groundY + 24, z: oz + R }, async () => {
         if (!dim2.isChunkLoaded(center)) throw new Error("\xE1rea de gera\xE7\xE3o n\xE3o carregou");
-        await awaitJob(flatten(dim2, { x: ox, y: top.y, z: oz }, footprint));
+        await awaitJob(flatten(dim2, { x: ox, y: groundY, z: oz }, footprint, biome.includes("desert")));
         await awaitJob(def2.build(dim2, center, id));
       });
       rec.center = center;
@@ -7129,8 +7197,15 @@ async function forceGenerateStructure(typeId, loc) {
   await withArea(dim2, areaId, { x: ox - R, y: -64, z: oz - R }, { x: ox + R, y: 320, z: oz + R }, async () => {
     const top = await stableTopmost(dim2, ox, oz);
     const y = top?.y ?? Math.floor(loc.y);
-    center = { x: ox + 0.5, y: y + 1, z: oz + 0.5 };
-    await awaitJob(flatten(dim2, { x: ox, y, z: oz }, footprint));
+    let biome = "";
+    try {
+      biome = dim2.getBiome({ x: ox, y, z: oz }).id;
+    } catch {
+    }
+    const terrain = sampleTerrain(dim2, ox, oz, footprint + 8);
+    const groundY = terrain?.medianY ?? y;
+    center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
+    await awaitJob(flatten(dim2, { x: ox, y: groundY, z: oz }, footprint, biome.includes("desert")));
     await awaitJob(def2.build(dim2, center, id));
   });
   if (!center) {
@@ -7147,13 +7222,42 @@ async function forceGenerateStructure(typeId, loc) {
   }
   return center;
 }
-function structureSites() {
-  return Object.values(loadSites());
+function structureSites(opts) {
+  const all = loadSites();
+  if (opts?.includeForce) return Object.values(all);
+  return Object.entries(all).filter(([id]) => !id.includes(":force:")).map(([, r]) => r);
+}
+function findSafeStandY(dim2, x, z, hintY) {
+  let fromY = hintY ?? 319;
+  try {
+    const top = dim2.getTopmostBlock({ x, z });
+    if (top) fromY = Math.max(top.y, hintY ?? top.y);
+  } catch {
+  }
+  let y = Math.min(Math.floor(fromY) + 6, 319);
+  for (let i = 0; i < 160 && y > -64; i++) {
+    let id;
+    let id1;
+    let id2;
+    try {
+      id = dim2.getBlock({ x, y, z })?.typeId;
+      id1 = dim2.getBlock({ x, y: y + 1, z })?.typeId;
+      id2 = dim2.getBlock({ x, y: y + 2, z })?.typeId;
+    } catch {
+      y--;
+      continue;
+    }
+    if (isGroundBlock(id ?? "") && (id1 ?? "minecraft:air") === "minecraft:air" && (id2 ?? "minecraft:air") === "minecraft:air") {
+      return y + 1;
+    }
+    y--;
+  }
+  return void 0;
 }
 function registeredTypeIds() {
   return [...TYPES.keys()];
 }
-var DEFAULT_REGION_SIZE, DEFAULT_TRIGGER_RADIUS, SPAWN_PROTECT_DIST, TYPES, BAD_BIOME, generatingNow;
+var DEFAULT_REGION_SIZE, DEFAULT_TRIGGER_RADIUS, SPAWN_PROTECT_DIST, TYPES, BAD_BIOME, MAX_WATER_FRACTION, MAX_HEIGHT_SPREAD, IGNORE_SURFACE_SUBSTR, FLATTEN_RING, generatingNow;
 var init_placement = __esm({
   "src/world/placement.ts"() {
     "use strict";
@@ -7165,6 +7269,42 @@ var init_placement = __esm({
     SPAWN_PROTECT_DIST = 300;
     TYPES = /* @__PURE__ */ new Map();
     BAD_BIOME = ["ocean", "river", "beach", "swamp", "frozen", "deep_dark", "mushroom_fields"];
+    MAX_WATER_FRACTION = 0.12;
+    MAX_HEIGHT_SPREAD = 16;
+    IGNORE_SURFACE_SUBSTR = [
+      "water",
+      "leaves",
+      "log",
+      "sapling",
+      "snow_layer",
+      "vine",
+      "lily_pad",
+      "kelp",
+      "seagrass",
+      "bamboo",
+      "sugar_cane",
+      "flower",
+      "tall_grass",
+      "short_grass",
+      "fern",
+      "dead_bush",
+      "mushroom",
+      "crop",
+      "wheat",
+      "carrots",
+      "potatoes",
+      "beetroots",
+      "torch",
+      "campfire",
+      "fire",
+      "web",
+      "scaffolding",
+      "coral",
+      "sea_pickle",
+      "ice"
+      // gelo flutuante de rio/oceano não conta como "chão"
+    ];
+    FLATTEN_RING = 10;
     generatingNow = /* @__PURE__ */ new Set();
   }
 });
@@ -13266,6 +13406,8 @@ function startEnemyAi() {
 }
 var WITHIN_VILLAGE_DIST = 48;
 var WORLD_SPAWN_PROTECT = 64;
+var SPAWN_MIN_DIST = 24;
+var SPAWN_MAX_DIST = 40;
 function nearAnyVillage(loc) {
   try {
     return allVillages().some((v) => distXZ(loc, v.center) < WITHIN_VILLAGE_DIST);
@@ -13276,6 +13418,28 @@ function nearAnyVillage(loc) {
 function nearWorldSpawn(loc) {
   const sp = world25.getDefaultSpawnLocation();
   return distXZ(loc, sp) < WORLD_SPAWN_PROTECT;
+}
+function pickSpawnSpot(dim2, loc) {
+  for (let tries = 0; tries < 6; tries++) {
+    const ang = Math.random() * Math.PI * 2;
+    const d = SPAWN_MIN_DIST + Math.random() * (SPAWN_MAX_DIST - SPAWN_MIN_DIST);
+    const x = Math.floor(loc.x + Math.cos(ang) * d);
+    const z = Math.floor(loc.z + Math.sin(ang) * d);
+    if (!dim2.isChunkLoaded({ x, y: 64, z })) continue;
+    let top;
+    try {
+      top = dim2.getTopmostBlock({ x, z });
+    } catch {
+      continue;
+    }
+    if (!top) continue;
+    const id = top.typeId;
+    if (id.includes("water") || id.includes("leaves") || id === "minecraft:air") continue;
+    const spot = { x: x + 0.5, y: top.y + 1, z: z + 0.5 };
+    if (nearAnyVillage(spot) || nearWorldSpawn(spot)) continue;
+    return spot;
+  }
+  return void 0;
 }
 function* buildBanditCamp(dim2, center) {
   const air = "minecraft:air";
@@ -13362,8 +13526,37 @@ registerStructureType({
   build: buildBanditCamp,
   onDone: onBanditCampDone
 });
-var CULTIST_CAP_PER_PLAYER = 2;
-var BEAST_CAP_PER_PLAYER = 3;
+var BANDIT_PATROL_BIOMES = ["plains", "savanna", "forest", "meadow", "taiga"];
+var BANDIT_PATROL_CHANCE = 0.035;
+var BANDIT_PATROL_CAP_PER_PLAYER = 4;
+function spawnBanditPatrol(dim2, loc) {
+  const spot = pickSpawnSpot(dim2, loc);
+  if (!spot) return;
+  const n = 2 + Math.floor(Math.random() * 3);
+  let spawned = 0;
+  for (let i = 0; i < n; i++) {
+    const ang = Math.PI * 2 * i / n;
+    const kind = Math.random() < 0.35 ? "bandido_arqueiro" : "bandido_raso";
+    const px = spot.x + Math.cos(ang) * 2.5;
+    const pz = spot.z + Math.sin(ang) * 2.5;
+    if (spawnMob(dim2, kind, { x: px, y: spot.y, z: pz }, { tag: "fendas_patrol" })) spawned++;
+  }
+  if (spawned) log("patrulha de bandidos: spawnada", spawned, "@", Math.round(spot.x), Math.round(spot.z));
+}
+var CULTIST_CAP_PER_PLAYER = 3;
+var BEAST_CAP_PER_PLAYER = 4;
+var CULTIST_CHANCE_BASE = 0.03;
+var CULTIST_CHANCE_DARK_FOREST = 0.06;
+var BEAST_CHANCE = {
+  alcateia_sombra: 0.045,
+  // taiga / floresta à noite
+  urso_musgo: 0.022,
+  // selva / lush
+  verme_dunas: 0.05
+  // deserto
+};
+var MINIBOSS_CHANCE_SNOWY = 1 / 240;
+var MINIBOSS_CAP_PER_PLAYER = 1;
 function countNearbyOfKinds(dim2, loc, r, kinds) {
   try {
     return dim2.getEntities({ tags: ["fendas_mob"], location: loc, maxDistance: r }).filter((e) => {
@@ -13393,33 +13586,71 @@ function spawnTick2() {
       biome = dim2.getBiome(loc).id;
     } catch {
     }
-    if (isNight(dim2) && (biome.includes("dark_forest") || biome.includes("forest")) && Math.random() < 0.01) {
-      if (countNearbyOfKinds(dim2, loc, 48, ["cultista_iniciado", "fanatico_adaga"]) < CULTIST_CAP_PER_PLAYER) {
-        const ang = Math.random() * Math.PI * 2;
-        const spot = { x: loc.x + Math.cos(ang) * 22, y: loc.y, z: loc.z + Math.sin(ang) * 22 };
-        if (dim2.isChunkLoaded(spot)) {
-          const top = dim2.getTopmostBlock({ x: Math.floor(spot.x), z: Math.floor(spot.z) });
-          if (top && !nearAnyVillage(spot) && !nearWorldSpawn(spot)) {
-            const kind = Math.random() < 0.7 ? "cultista_iniciado" : "fanatico_adaga";
-            spawnMob(dim2, kind, { x: spot.x, y: top.y + 1, z: spot.z }, { tag: "fendas_night" });
-          }
+    if (!biome || biome.includes("ocean") || biome.includes("river")) continue;
+    const night = isNight(dim2);
+    if (!night && BANDIT_PATROL_BIOMES.some((b) => biome.includes(b)) && Math.random() < BANDIT_PATROL_CHANCE) {
+      if (countNearbyOfKinds(dim2, loc, 56, ["bandido_raso", "bandido_arqueiro", "capitao_bandido"]) < BANDIT_PATROL_CAP_PER_PLAYER) {
+        spawnBanditPatrol(dim2, loc);
+      }
+    }
+    if (night && !biome.includes("beach") && !biome.includes("desert") && !biome.includes("snowy") && !biome.includes("ice") && !biome.includes("frozen")) {
+      const chance = biome.includes("dark_forest") ? CULTIST_CHANCE_DARK_FOREST : CULTIST_CHANCE_BASE;
+      if (Math.random() < chance && countNearbyOfKinds(dim2, loc, 48, ["cultista_iniciado", "fanatico_adaga"]) < CULTIST_CAP_PER_PLAYER) {
+        const spot = pickSpawnSpot(dim2, loc);
+        if (spot) {
+          const kind = Math.random() < 0.7 ? "cultista_iniciado" : "fanatico_adaga";
+          spawnMob(dim2, kind, spot, { tag: "fendas_night" });
         }
       }
     }
     let beast;
-    if (biome.includes("taiga") || biome.includes("forest") && isNight(dim2)) beast = "alcateia_sombra";
+    if (biome.includes("taiga") || biome.includes("forest") && night) beast = "alcateia_sombra";
     else if (biome.includes("jungle") || biome.includes("lush")) beast = "urso_musgo";
     else if (biome.includes("desert")) beast = "verme_dunas";
-    else if (biome.includes("snowy") || biome.includes("frozen") || biome.includes("ice")) beast = "guardiao_gelo";
-    if (beast && Math.random() < (beast === "guardiao_gelo" || beast === "urso_musgo" ? 3e-3 : 8e-3)) {
-      if (countNearbyOfKinds(dim2, loc, 40, [beast]) < BEAST_CAP_PER_PLAYER) {
-        const ang = Math.random() * Math.PI * 2;
-        const spot = { x: loc.x + Math.cos(ang) * 20, y: loc.y, z: loc.z + Math.sin(ang) * 20 };
-        if (dim2.isChunkLoaded(spot) && !nearAnyVillage(spot) && !nearWorldSpawn(spot)) {
-          const top = dim2.getTopmostBlock({ x: Math.floor(spot.x), z: Math.floor(spot.z) });
-          if (top) spawnMob(dim2, beast, { x: spot.x, y: top.y + 1, z: spot.z }, { tag: "fendas_beast" });
-        }
+    if (beast && Math.random() < BEAST_CHANCE[beast] && countNearbyOfKinds(dim2, loc, 40, [beast]) < BEAST_CAP_PER_PLAYER) {
+      const spot = pickSpawnSpot(dim2, loc);
+      if (spot) spawnMob(dim2, beast, spot, { tag: "fendas_beast" });
+    }
+    if ((biome.includes("snowy") || biome.includes("frozen") || biome.includes("ice")) && Math.random() < MINIBOSS_CHANCE_SNOWY) {
+      if (countNearbyOfKinds(dim2, loc, 64, ["guardiao_gelo"]) < MINIBOSS_CAP_PER_PLAYER) {
+        const spot = pickSpawnSpot(dim2, loc);
+        if (spot) spawnMob(dim2, "guardiao_gelo", spot, { tag: "fendas_miniboss" });
       }
+    }
+  }
+}
+var DESPAWN_TAGS = ["fendas_patrol", "fendas_night", "fendas_beast", "fendas_miniboss"];
+var DESPAWN_DIST = 96;
+var DESPAWN_CHECKS_NEEDED = 2;
+function despawnSweep() {
+  const dim2 = world25.getDimension("overworld");
+  let ents;
+  try {
+    ents = dim2.getEntities({ tags: ["fendas_mob"] });
+  } catch {
+    return;
+  }
+  const players = world25.getAllPlayers().filter((p) => p.dimension.id === "overworld");
+  for (const e of ents) {
+    if (!DESPAWN_TAGS.some((t) => e.hasTag(t))) continue;
+    let minD = Infinity;
+    for (const p of players) {
+      const d = distXZ(p.location, e.location);
+      if (d < minD) minD = d;
+    }
+    const far = players.length === 0 || minD > DESPAWN_DIST;
+    try {
+      const cur = e.getDynamicProperty("fendas:fardur") ?? 0;
+      if (far) {
+        if (cur + 1 >= DESPAWN_CHECKS_NEEDED) {
+          e.remove();
+          continue;
+        }
+        e.setDynamicProperty("fendas:fardur", cur + 1);
+      } else if (cur) {
+        e.setDynamicProperty("fendas:fardur", 0);
+      }
+    } catch {
     }
   }
 }
@@ -13431,6 +13662,13 @@ function startEnemySpawning() {
       log("enemies: spawnTick falhou", String(e));
     }
   }, 100);
+  system28.runInterval(() => {
+    try {
+      despawnSweep();
+    } catch (e) {
+      log("enemies: despawnSweep falhou", String(e));
+    }
+  }, 300);
 }
 function spawnTestEnemy(kind, dim2, loc) {
   spawnMob(dim2, kind, loc, { tag: "fendas_teste" });
@@ -14055,7 +14293,18 @@ function distXZflat(x1, z1, x2, z2) {
   return Math.hypot(x1 - x2, z1 - z2);
 }
 async function listarLocais(p, filtroTipo) {
-  const sites = structureSites().filter((s) => !filtroTipo || s.type === filtroTipo);
+  const incluirForce = filtroTipo === "forcados" || filtroTipo === "todos";
+  const tipoReal = incluirForce ? "" : filtroTipo;
+  let sites = structureSites({ includeForce: incluirForce }).filter((s) => !tipoReal || s.type === tipoReal);
+  const dedup = /* @__PURE__ */ new Map();
+  for (const s of sites) {
+    const x = s.center?.x ?? s.cx;
+    const z = s.center?.z ?? s.cz;
+    const k = `${s.type}:${Math.round(x / 40)}:${Math.round(z / 40)}`;
+    const prev = dedup.get(k);
+    if (!prev || s.status === "done" && prev.status !== "done") dedup.set(k, s);
+  }
+  sites = [...dedup.values()];
   if (!sites.length) {
     msg(p, filtroTipo ? `\xA77Nenhum s\xEDtio de "${filtroTipo}" explorado ainda.` : "\xA77Nenhum s\xEDtio explorado ainda (ande pelo mundo pra gerar candidatos).");
     return;
@@ -14102,9 +14351,11 @@ async function irParaLocal(p, tipo) {
       return;
     }
   }
+  const safeY = findSafeStandY(p.dimension, Math.round(center.x), Math.round(center.z), Math.round(center.y));
+  const dest = { x: center.x, y: (safeY ?? Math.round(center.y)) + 0.1, z: center.z };
   try {
-    p.teleport(center, { dimension: p.dimension });
-    msg(p, `\xA7aTeleportado para ${tipo} @ ${Math.round(center.x)},${Math.round(center.y)},${Math.round(center.z)}`);
+    p.teleport(dest, { dimension: p.dimension });
+    msg(p, `\xA7aTeleportado para ${tipo} @ ${Math.round(dest.x)},${Math.round(dest.y)},${Math.round(dest.z)}`);
   } catch (e) {
     msg(p, `\xA7cfalha ao teleportar: ${String(e)}`);
   }

@@ -12,8 +12,9 @@ import { GameMode, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { living, log } from "../core/util";
 import { ENEMY_KINDS } from "../world/enemies";
-import { registeredTypeIds } from "../world/placement";
+import { registeredTypeIds, clearForceSites } from "../world/placement";
 import { listarLocais, irParaLocal, invocarInimigo } from "../main";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -34,8 +35,8 @@ export async function runSimAdminCmds(): Promise<void> {
   fails = 0;
   log("===== SIM (admin cmds) =====");
   const dim = world.getDimension("overworld");
-  const baseX = -3200;
-  const baseZ = 2800;
+  const baseX = TEST_ZONE_X - 3200;
+  const baseZ = TEST_ZONE_Z + 2800;
   const tam = world.tickingAreaManager;
   const areaId = "simadmincmds";
   if (tam.hasTickingArea(areaId)) tam.removeTickingArea(areaId);
@@ -90,6 +91,7 @@ export async function runSimAdminCmds(): Promise<void> {
     (p as unknown as { disconnect(): void }).disconnect();
   } catch {}
   if (tam.hasTickingArea(areaId)) tam.removeTickingArea(areaId);
+  clearForceSites(); // não deixa as entradas "force" da sim poluindo /fendas:locais
   log(`===== SIM (admin cmds) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 

@@ -411,14 +411,18 @@ EYE_HI = (255, 255, 255, 255)
 
 def two_eyes_glow(glow, hi=EYE_HI, gap=0.27, eye_w=0.13, eye_h=0.22, eye_y=0.5):
     """Dois olhos emissivos distintos com brilho central mais claro (nao uma faixa
-    unica) -- usar em glow_faces (vai para a textura _glow / entity_emissive_alpha)."""
+    unica) -- usar em glow_faces (vai para a textura _glow / entity_emissive_alpha).
+    Usa banda em PIXELS absolutos (como `eye_slit` de art_mobs), nao fracao normalizada
+    de y: cubos de olho sao propositalmente finos (1-2px de altura) e `y/(h_-1)` zera
+    sempre que h_==1, apagando o olho inteiro -- bug real encontrado no QA v0.11."""
     def f(x, y, w_, h_):
         fx = x / max(1, w_ - 1)
-        fy = y / max(1, h_ - 1)
-        if abs(fy - eye_y) < eye_h:
+        cy = (h_ - 1) * eye_y
+        band = max(0.6, h_ * max(eye_h, 0.14))
+        if abs(y - cy) < band:
             for cxf in (gap, 1 - gap):
                 if abs(fx - cxf) < eye_w:
-                    if abs(fx - cxf) < eye_w * 0.4 and abs(fy - eye_y) < eye_h * 0.5:
+                    if abs(fx - cxf) < eye_w * 0.4 and abs(y - cy) < band * 0.5:
                         return with_alpha(hi, 255)
                     return with_alpha(glow, 165)
         return (0, 0, 0, 0)
@@ -488,7 +492,7 @@ def quiver_bone(geo, atlas, body_name, piv, body_fn, feather_fn):
 def build_bandido_raso():
     rng_seed = 1001
     geo = Geo("geometry.fendas.bandido_raso", 3, 3, (0, 1.4, 0))
-    atlas = Atlas()
+    atlas = Atlas(with_glow=True)  # v0.11 fix: precisa de glow p/ olhos pintados (rosto)
 
     cloth = cel_v([BANDIT_BASE, BANDIT_MID, BANDIT_DARK])
     skin_fn = cel_v([SKIN, SKIN_D])
@@ -580,7 +584,7 @@ def build_bandido_raso():
 # ======================================================== 2) BANDIDO ARQUEIRO
 def build_bandido_arqueiro():
     geo = Geo("geometry.fendas.bandido_arqueiro", 3, 3, (0, 1.4, 0))
-    atlas = Atlas()
+    atlas = Atlas(with_glow=True)  # v0.11 fix: precisa de glow p/ olhos pintados (rosto)
 
     cloth = cel_v([BANDIT_BASE, BANDIT_MID, BANDIT_DARK])
     skin_fn = cel_v([SKIN, SKIN_D])
@@ -950,9 +954,10 @@ def build_cleriga_corrompida():
     # v0.11 fix: cabeca flutuava 1 unidade acima do topo do corpo (y26) — encostada agora.
     head = geo.bone("head", "body", pivot=(0, 26, 0))
     geo.cube(head, atlas, (-3, 26, -3), (6, 6, 6), {"all": robe_a})
-    geo.cube(head, atlas, (-3.5, 25, -3.5), (7, 10, 7), {"all": ragged_bottom(robe_b, 7, 10, 3)})  # veu comprido
+    geo.cube(head, atlas, (-3.5, 25, -3.5), (7, 10, 7), {"all": overlay(ragged_bottom(robe_b, 7, 10, 3), brow_bar(shade(CLERIC_ROBE_C, 0.7), y=0.42, thickness=0.1, gap=0.29, brow_w=0.16))}, inflate=0.4)  # véu comprido (camada externa)
     geo.cube(head, atlas, (-1.6, 28.6, -3.1), (3.2, 1, 0.3), {"all": TRANSPARENT},
-             glow_faces={"north": eye_slit(None, CLERIC_CRYSTAL, 3.2, 1), "all": TRANSPARENT})
+             glow_faces={"north": two_eyes_glow(CLERIC_CRYSTAL, eye_y=0.5, eye_w=0.26, gap=0.3), "all": TRANSPARENT})
+    geo.cube(body, atlas, (-1.5, 24.6, -2.8), (3, 1, 0.5), {"all": cel_v([CLERIC_CRYSTAL, shade(CLERIC_CRYSTAL, 0.6)])})  # colar de contas no pescoco
 
     for i, (nm, fn, sz) in enumerate((("mantoA", robe_a, (8, 13, 1)), ("mantoB", robe_b, (7.2, 15, 1)), ("mantoC", robe_c, (6, 17, 1)))):
         manto = geo.bone(nm, "body", pivot=(0, 15, 2.6 + i * 1))
@@ -1394,31 +1399,43 @@ def build_rei_sitiado():
     geo = Geo("geometry.fendas.rei_sitiado", 5, 6, (0, 2.6, 0))
     atlas = Atlas(with_glow=True)
 
-    robe_fn = cel_v([KING_ROBE, KING_ROBE_D])
+    robe_fn = cel_v([KING_ROBE, KING_ROBE_D, shade(KING_ROBE_D, 0.72)])
     gold_fn = cel_v([KING_GOLD, KING_GOLD_D])
-    bone_fn = cel_v([KING_BONE, KING_BONE_D])
+    bone_fn = cel_v([KING_BONE, shade(KING_BONE, 0.88), KING_BONE_D])  # v0.11 fix: 3 tons (era quase flat com 2 tons proximos)
 
     root = geo.bone("root", pivot=(0, 0, 0))
     body = geo.bone("body", "root", pivot=(0, 15, 0))
     geo.cube(body, atlas, (-4.5, 15, -3.2), (9, 12, 6.4), {"all": outlined(bone_fn, OUTLINE, 1, "tb")})
-    geo.cube(body, atlas, (-4.8, 24, -3.5), (9.6, 3, 7), {"all": gold_fn})  # ombreira dourada desbotada
+    geo.cube(body, atlas, (-4.8, 24, -3.5), (9.6, 3, 7), {"all": gold_fn}, inflate=0.25)  # ombreira dourada desbotada (camada externa)
+    for dx in (-3.6, -1.2, 1.2, 3.6):
+        geo.cube(body, atlas, (dx - 0.4, 23.2, -3.6), (0.8, 0.9, 0.3), {"all": cel_v([KING_GOLD_D, shade(KING_GOLD_D, 0.6)])})  # rebites da ombreira
+    geo.cube(body, atlas, (-0.8, 16.5, -3.6), (1.6, 2, 0.4), {"all": cel_v([KING_GOLD_D, shade(KING_GOLD_D, 0.6)])})  # fivela do cinto
+    geo.cube(body, atlas, (-4.8, 18.5, -3.5), (0.5, 4.5, 7), {"all": gold_fn})  # tira do cinto ate o ombro (coeso com v0.11 fix de profundidade)
 
     # v0.11 fix: cabeca flutuava 2 unidades acima do topo do corpo (y27) — encostada agora
     # (coroa reposicionada junto para continuar presa na cabeca).
+    # v0.11 fix: rei sem rosto nenhum -- caveira real com orbitas fundas, sombra de
+    # mandibula e olhos vazios/brancos fracos (concept: "morto-vivo, sem cor viva").
     head = geo.bone("head", "body", pivot=(0, 27, 0))
-    geo.cube(head, atlas, (-3.5, 27, -3.5), (7, 7, 7), {"all": bone_fn})
-    geo.cube(head, atlas, (-1.8, 29.6, -3.7), (3.6, 1.2, 0.3), {"all": TRANSPARENT},
-             glow_faces={"north": eye_slit(None, KING_EYE, 3.6, 1.2, ), "all": TRANSPARENT})
+    geo.cube(head, atlas, (-3.5, 27, -3.5), (7, 7, 7),
+             {"north": overlay(bone_fn, brow_bar(KING_BONE_D, y=0.32, thickness=0.11, gap=0.28, brow_w=0.2), mouth_bar(shade(KING_BONE_D, 0.75), y=0.72, thickness=0.14, w_frac=0.55)), "all": bone_fn},
+             glow_faces={"north": two_eyes_glow(KING_EYE, hi=KING_EYE, eye_y=0.46, eye_w=0.17, eye_h=0.16, gap=0.28), "all": TRANSPARENT})
 
     crown = geo.bone("crown", "head", pivot=(0, 34, -3.5))
-    geo.cube(crown, atlas, (-3, 33, -3.5), (6, 2.5, 6), {"all": gold_fn}, rotation=(0, 0, -15))  # coroa torta
+    geo.cube(crown, atlas, (-3, 33, -3.5), (6, 2.5, 6), {"all": gold_fn}, rotation=(0, 0, -15), inflate=0.2)  # coroa torta (camada externa)
     for dx in (-2, 0, 2):
         geo.cube(crown, atlas, (dx - 0.4, 35, -3.3), (0.8, 2, 0.8), {"all": gold_fn}, rotation=(0, 0, -15))
 
+    # v0.11 fix QA ("capa caida atras das pernas"): o manto tinha pivot/origem perto da
+    # BASE do corpo (y15, igual ao pivot de "body"), entao pendurava quase todo abaixo
+    # das pernas/chao em vez de cair a partir dos ombros. Agora o pivot fica perto do
+    # ombro (topo do corpo = y27) e o pano desce a partir dali, como no Capitao Bandido.
+    SHOULDER_Y = 25.5
     for i, (nm, fn, w_) in enumerate((("mantoA", robe_fn, 16), ("mantoB", robe_fn, 14), ("mantoC", robe_fn, 12), ("mantoD", robe_fn, 10))):
-        manto = geo.bone(nm, "body", pivot=(0, 15 - i, 3.2 + i * 0.6))
+        piv_y = SHOULDER_Y - i * 0.4
+        manto = geo.bone(nm, "body", pivot=(0, piv_y, 3.2 + i * 0.6))
         hh = 20 - i * 2
-        geo.cube(manto, atlas, (-w_ / 2, 15 - hh, 3.2 + i * 0.6), (w_, hh, 1), {"all": outlined(ragged_bottom(fn, w_, hh, 3), OUTLINE, 1, "t")})
+        geo.cube(manto, atlas, (-w_ / 2, piv_y - hh, 3.2 + i * 0.6), (w_, hh, 1), {"all": outlined(ragged_bottom(fn, w_, hh, 3), OUTLINE, 1, "t")})
 
     sword_arm = arm_bone(geo, atlas, "body", "right", (-5, 24, 0), (2.6, 10, 2.8), (2.3, 5, 2.5), bone_fn, bone_fn)
     sword = geo.bone("sword", "rightArm", pivot=(-5, 9, 0))

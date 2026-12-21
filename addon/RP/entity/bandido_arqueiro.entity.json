@@ -4,10 +4,12 @@
     "description": {
       "identifier": "fendas:bandido_arqueiro",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/entity/bandido_arqueiro"
+        "default": "textures/entity/bandido_arqueiro",
+        "glow": "textures/entity/bandido_arqueiro_glow"
       },
       "geometry": {
         "default": "geometry.fendas.bandido_arqueiro"
@@ -32,7 +34,8 @@
         ]
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.bandido_arqueiro_base",
+        "controller.render.bandido_arqueiro_glow"
       ],
       "spawn_egg": {
         "base_color": "#5a4c3c",
