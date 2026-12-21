@@ -315,7 +315,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
         if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 2) return no(`desnível ${terrain.spread} ${biome}`); // última tentativa aceita, mas ainda assim nivelado com anel
         const groundY = terrain.medianY;
         const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
-        const R = footprint + 8;
+        const R = footprint + 11; // árvores e rochedos da borda passam do terreno nivelado
         const areaId = "fendas_struct_" + id.replace(/[^a-z0-9]/gi, "_");
         await withArea(dim, areaId, { x: ox - R, y: groundY - 10, z: oz - R }, { x: ox + R, y: groundY + 24, z: oz + R }, async () => {
           if (!dim.isChunkLoaded(center)) throw new Error("área de geração não carregou");

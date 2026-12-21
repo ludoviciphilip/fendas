@@ -1444,9 +1444,33 @@ function fillChest(dim: Dimension, pos: Vector3, items: [string, number][], r: R
 }
 const VILA_PLANTS: Record<string, [string, number][]> = {
   padrao: [["minecraft:short_grass", 8], ["minecraft:fern", 2]],
+  herdeiro: [["minecraft:short_grass", 10], ["minecraft:dandelion", 1], ["minecraft:poppy", 1], ["minecraft:oxeye_daisy", 1]],
+  feerico: [["minecraft:short_grass", 4], ["minecraft:fern", 5], ["minecraft:red_mushroom", 1], ["minecraft:brown_mushroom", 1], ["minecraft:allium", 1], ["minecraft:azure_bluet", 1]],
+  shadar: [["minecraft:fern", 2], ["minecraft:brown_mushroom", 1]],
   mudapele: [["minecraft:short_grass", 6], ["minecraft:fern", 6], ["minecraft:firefly_bush", 2], ["minecraft:brown_mushroom", 1]],
 };
 const VILA_LOOT: Record<string, Record<string, [string, number][]>> = {
+  herdeiro: {
+    mercador: [["minecraft:bread", 6], ["minecraft:iron_ingot", 3]],
+    mestre: [["minecraft:paper", 6], ["fendas:pergaminho", 1]],
+    missoes: [["minecraft:torch", 12], ["minecraft:apple", 4]],
+    guarda: [["minecraft:arrow", 12], ["minecraft:iron_ingot", 2]],
+    morador: [["minecraft:wheat", 8], ["minecraft:carrot", 5]],
+  },
+  feerico: {
+    mercador: [["minecraft:glow_berries", 8], ["minecraft:honey_bottle", 1]],
+    mestre: [["minecraft:experience_bottle", 3], ["fendas:pergaminho", 1]],
+    missoes: [["minecraft:string", 8], ["minecraft:golden_carrot", 2]],
+    guarda: [["minecraft:arrow", 10], ["minecraft:sweet_berries", 6]],
+    morador: [["minecraft:brown_mushroom", 6], ["minecraft:glow_berries", 4]],
+  },
+  shadar: {
+    mercador: [["minecraft:amethyst_shard", 4], ["minecraft:ender_pearl", 1]],
+    mestre: [["minecraft:amethyst_shard", 3], ["fendas:pergaminho", 1]],
+    missoes: [["minecraft:soul_lantern", 2], ["minecraft:bone", 6]],
+    guarda: [["minecraft:arrow", 12], ["minecraft:iron_ingot", 3]],
+    morador: [["minecraft:candle", 4], ["minecraft:beetroot", 5]],
+  },
   mudapele: {
     mercador: [["minecraft:leather", 6], ["minecraft:bone", 8]],
     mestre: [["minecraft:bone_meal", 6], ["fendas:pergaminho", 1]],
@@ -1944,28 +1968,13 @@ function registerChain_feerico() {
 // ---------------- vilas: Vau de Pedra (Herdeiros) e Clareira do Orvalho Eterno (Feéricos) ----------------
 registerVillage({
   raceId: "herdeiro",
-  landmarkBuilding: "herdeiro_forja_moinho",
-  footprint: 42,
+  // v0.11.14: vila inteira a partir do concept (art/vilas/herdeiro*.py e herdeiro_layout.json)
+  landmarkBuilding: "",
+  layout: VILA_LAYOUTS.herdeiro,
+  footprint: VILA_LAYOUTS.herdeiro.footprint,
   biomePrefer: ["plains", "meadow", "savanna"],
-  buildings: [
-    { buildingId: "herdeiro_casa_mestre", dx: 16, dz: 0 },
-    { buildingId: "herdeiro_casa_guarda", dx: -16, dz: 0 },
-    { buildingId: "herdeiro_casa_morador", dx: 0, dz: 16 },
-    { buildingId: "herdeiro_celeiro", dx: -22, dz: 14 },
-    { buildingId: "herdeiro_estabulo", dx: -22, dz: 20, facing: "random" },
-    { buildingId: "herdeiro_poco", dx: 5, dz: 5, facing: 0 },
-    { buildingId: "herdeiro_mercado", dx: -6, dz: -8 },
-    { buildingId: "herdeiro_portao", dx: 0, dz: -30 },
-  ],
-  posts: [
-    { role: "mercador", dx: -6, dz: -11 }, // barraca de mercado junto à praça
-    { role: "mestre", dx: 16, dz: -3 }, // porta da casa-mestre (mapas à mostra)
-    { role: "missoes", dx: 0, dz: -27, chainId: "vila_herdeiro:chain" }, // portão norte, quadro ao lado
-    { role: "morador", dx: 0, dz: 13 },
-    { role: "morador", dx: -16, dz: -3 },
-    { role: "guarda", dx: 0, dz: -4 }, // patrulha entre portão e praça
-  ],
-  decorate: herdeiroDecorate,
+  buildings: [],
+  posts: layoutPosts(VILA_LAYOUTS.herdeiro, "vila_herdeiro:chain"),
   ambient: (dim, center) => {
     // fumaça da forja subindo da chaminé do landmark + faíscas ocasionais
     const top = { x: center.x + 1, y: center.y + 11, z: center.z - 1 };
@@ -1976,24 +1985,13 @@ registerVillage({
 
 registerVillage({
   raceId: "feerico",
-  landmarkBuilding: "feerico_trono",
-  footprint: 33,
+  // v0.11.14: vila inteira a partir do concept (art/vilas/feerico*.py e feerico_layout.json)
+  landmarkBuilding: "",
+  layout: VILA_LAYOUTS.feerico,
+  footprint: VILA_LAYOUTS.feerico.footprint,
   biomePrefer: ["forest", "flower", "dark_forest", "cherry"],
-  buildings: [
-    { buildingId: "feerico_cabana_mestre", dx: 14, dz: -8 },
-    { buildingId: "feerico_cabana_missoes", dx: -14, dz: -8 },
-    { buildingId: "feerico_jardim", dx: 14, dz: 8 },
-    { buildingId: "feerico_guardposto", dx: 0, dz: 18 },
-    { buildingId: "feerico_cabana_morador", dx: -14, dz: 8 },
-  ],
-  posts: [
-    { role: "mercador", dx: 0, dz: 7 }, // porta do Cogumelo-Trono
-    { role: "mestre", dx: 14, dz: -11 },
-    { role: "missoes", dx: -14, dz: -11 }, // registra os favores perto do Trono
-    { role: "morador", dx: -14, dz: 5 },
-    { role: "guarda", dx: 0, dz: 15 }, // entrada da trilha
-  ],
-  decorate: feericoDecorate,
+  buildings: [],
+  posts: layoutPosts(VILA_LAYOUTS.feerico, "vila_feerico:chain"),
   ambient: (dim, center) => {
     // vagalumes/motes dourados subindo ao redor do Cogumelo-Trono
     for (let i = 0; i < 3; i++) {
@@ -2056,27 +2054,13 @@ CHAINS.set("vila_forjado:chain", {
 
 registerVillage({
   raceId: "shadar",
-  landmarkBuilding: "shadar_torre_veu",
-  footprint: 40,
+  // v0.11.14: vila inteira a partir do concept (art/vilas/shadar*.py e shadar_layout.json)
+  landmarkBuilding: "",
+  layout: VILA_LAYOUTS.shadar,
+  footprint: VILA_LAYOUTS.shadar.footprint,
   biomePrefer: ["dark_forest", "swamp", "taiga", "old_growth"],
-  buildings: [
-    { buildingId: "shadar_casa_mestre", dx: 16, dz: 6 },
-    { buildingId: "shadar_casa_guarda", dx: -16, dz: 6 },
-    { buildingId: "shadar_casa_morador1", dx: 14, dz: -14 },
-    { buildingId: "shadar_casa_morador2", dx: -14, dz: -14 },
-    { buildingId: "shadar_mercado", dx: 0, dz: 14 },
-    { buildingId: "shadar_posto_missoes", dx: 0, dz: 24, facing: 2 },
-    { buildingId: "shadar_gruta", dx: -8, dz: -2, facing: "random" },
-  ],
-  posts: [
-    { role: "mercador", dx: 0, dz: 11 }, // mercado noturno — único cluster de luz
-    { role: "mestre", dx: 16, dz: 3 },
-    { role: "missoes", dx: 0, dz: 21, chainId: "vila_shadar:chain" },
-    { role: "morador", dx: 14, dz: -11 },
-    { role: "morador", dx: -14, dz: -11 },
-    { role: "guarda", dx: -16, dz: 3 },
-  ],
-  decorate: shadarDecorate,
+  buildings: [],
+  posts: layoutPosts(VILA_LAYOUTS.shadar, "vila_shadar:chain"),
   ambient: (dim, center) => {
     // névoa rasteira roxo-acinzentada + faíscas de ametista — nunca partícula quente aqui
     for (let i = 0; i < 2; i++) {

@@ -41,19 +41,23 @@ export function localToVila(p: VilaPlace, lx: number, lz: number): { dx: number;
   return { dx: p.dx - Math.floor(rw / 2) + q[0], dz: p.dz - Math.floor(rd / 2) + q[1] };
 }
 
-/** ruído suave 0..1 para o chão formar manchas em vez de xadrez */
+/** ruído 0..1 para o chão formar manchas de contorno irregular (nunca retângulos nem xadrez) */
 function noise(x: number, z: number, seed: number): number {
-  const h = (a: number, b: number) => {
-    const s = Math.sin(a * 127.1 + b * 311.7 + seed * 0.013) * 43758.5453;
+  const h = (a: number, b: number, k: number) => {
+    const s = Math.sin(a * 127.1 + b * 311.7 + (seed % 9973) * 0.013 + k * 74.7) * 43758.5453;
     return s - Math.floor(s);
   };
-  const S = 5;
-  const gx = Math.floor(x / S), gz = Math.floor(z / S);
-  const sm = (t: number) => t * t * (3 - 2 * t);
-  const fx = sm(x / S - gx), fz = sm(z / S - gz);
-  const v = (h(gx, gz) * (1 - fx) + h(gx + 1, gz) * fx) * (1 - fz) + (h(gx, gz + 1) * (1 - fx) + h(gx + 1, gz + 1) * fx) * fz;
-  const t = Math.min(1, Math.max(0, (v - 0.18) / 0.64));
-  return Math.min(0.999, Math.max(0, t * 0.8 + h(x, z) * 0.2)); // grão fino por cima da mancha
+  const base = (px: number, pz: number, S: number, k: number) => {
+    const gx = Math.floor(px / S), gz = Math.floor(pz / S);
+    const sm = (t: number) => t * t * (3 - 2 * t);
+    const fx = sm(px / S - gx), fz = sm(pz / S - gz);
+    return (h(gx, gz, k) * (1 - fx) + h(gx + 1, gz, k) * fx) * (1 - fz) + (h(gx, gz + 1, k) * (1 - fx) + h(gx + 1, gz + 1, k) * fx) * fz;
+  };
+  const wx = x + (base(x, z, 3.7, 1) - 0.5) * 7;
+  const wz = z + (base(x, z, 3.7, 2) - 0.5) * 7;
+  const v = base(wx, wz, 6.3, 3) * 0.65 + base(wx, wz, 2.6, 4) * 0.35;
+  const t = Math.min(1, Math.max(0, (v - 0.2) / 0.6));
+  return Math.min(0.999, Math.max(0, t * 0.76 + h(x, z, 5) * 0.24));
 }
 
 /** monta a vila inteira: chão, trilhas, construções, objetos, árvores, baús e vegetação rasteira */
@@ -88,7 +92,13 @@ export function* buildLayout(
       const x = Math.round(x0 + ((x1 - x0) * i) / len), z = Math.round(z0 + ((z1 - z0) * i) / len);
       for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
         trail.add(`${x + a},${z + b}`);
-        if (opts.rnd() < 0.9) set(cx + x + a, gy, cz + z + b, id);
+        if (opts.rnd() < 0.92) set(cx + x + a, gy, cz + z + b, id);
+      }
+      // beirada gasta: a trilha avança um bloco para fora aqui e ali
+      if (opts.rnd() < 0.55) {
+        const q = Math.floor(opts.rnd() * 4);
+        const e = [[-1, opts.rnd() < 0.5 ? 0 : 1], [2, opts.rnd() < 0.5 ? 0 : 1], [opts.rnd() < 0.5 ? 0 : 1, -1], [opts.rnd() < 0.5 ? 0 : 1, 2]][q];
+        set(cx + x + e[0], gy, cz + z + e[1], id);
       }
     }
     yield;
