@@ -1,0 +1,77 @@
+# FENDAS — Roadmap
+
+> Documento vivo (atualizado em 21/12/2026). Cada versão tem um **tema**, o que entra e o que fica de fora.
+> Regras que valem para tudo: só APIs estáveis no mundo real; nada que apague o mundo; conteúdo testado no
+> servidor de teste (`fendas-teste`, porta 19142) antes de ir para o mundo real.
+
+## Onde estamos
+
+| Versão | Tema | Status |
+|---|---|---|
+| 0.1–0.4 | Base: classes, raças, Arquipélago, Zéfira, expedições, ofícios, HUD Souls | ✅ no ar |
+| 0.5 | Combate: animações de golpe, combos, esquiva/dash, trava de alvo | ✅ no ar |
+| 0.6 | Visual do combate: rastros na lâmina, auras de encantamento, reações dos inimigos, ritual das magias | ✅ no ar |
+| 0.7 | Luz dinâmica, brilho dos mobs | ✅ no ar |
+| 0.8 | Sem classes: origem, Memória, escolas, catalisadores, escalonamento E–S | ✅ no ar |
+| 0.9 | 12 habilidades novas, Cinzas de Guerra, 4 armas e 4 catalisadores, pixel art dos itens | ✅ no ar |
+| 0.9.1 | Habilidades acertam animais; **peças de raça no modelo (só teste)** | 🧪 teste |
+
+---
+
+## 0.9.x — fechamento do combate (curto)
+- [ ] Validar a opção B das raças no servidor de teste. Se funcionar sem conflito → mundo real (atenção: substitui o
+      modelo do jogador; conflita com o Actions & Stuff no Realms — decidir qual fica).
+- [ ] Espada no ombro (calibração A–F do `/fendas:animteste`) e posturas de repouso.
+- [ ] Investigar o dash que não anda no jogador simulado (teste automático).
+- [ ] Balancear custos/dano das 21 habilidades jogando em grupo.
+
+## 0.10 — "O Mundo Vivo" (world building)
+**Objetivo:** sair do Overworld deixa de ser a única aventura; o próprio Overworld ganha povos, lugares e perigos.
+
+1. **Vilarejos das 6 raças** (estruturas geradas por script perto de onde os jogadores exploram, uma vez por região):
+   - Herdeiros: aldeia de pedra e madeira com forja e moinho.
+   - Shadar: torres escuras, lanternas de alma, mercado noturno.
+   - Mudapele: acampamento na floresta, totens, curtume.
+   - Feéricos: clareira com cogumelos gigantes e luzes flutuantes.
+   - Ventanos: postos em penhascos e montanhas, pontes e cata-ventos.
+   - Forjados: oficina de cobre com engrenagens e fornalhas.
+   - Cada um com 3–6 NPCs da raça: mercador (as lojas de raça, que já existem no código, finalmente ligadas),
+     mestre de habilidades (pergaminhos da escola favorita da raça), quem dá missões e moradores.
+2. **Side-quests por vilarejo:** cadeias curtas de 3–5 missões com história (resgatar, escoltar, caçar um Nomeado,
+   recuperar relíquia numa dungeon), recompensas de reputação → descontos e itens exclusivos da raça.
+3. **Dungeons procedurais no Overworld:** entradas espalhadas pelo mundo (ruínas, criptas, minas), montadas com o mesmo
+   gerador das Expedições, mas com tema do bioma (cripta de neve, templo da selva, mina de deserto), chefe no fim.
+4. **NPCs e inimigos modelados:** substituir os modelos atuais por arte final (com o pixel artist e um modelador):
+   - Os 6 NPCs de raça com variações (roupas por profissão).
+   - Inimigos novos do Overworld: bandidos, cultistas, bestas por bioma, mini-chefes das dungeons.
+   - Animações próprias (andar, atacar, telegrafar golpes, morrer).
+5. **Visual do Overworld:** partículas de ambiente por bioma (vagalumes à noite nas planícies, folhas caindo nas
+   florestas, poeira no deserto, neve fina na tundra, esporos nos pântanos), luz dinâmica nos vilarejos, fumaça das
+   chaminés, brilho nos santuários.
+6. **Reinos, castelos e fortes** (estruturas grandes e raras): castelo em ruínas com chefe, forte de bandidos,
+   torre de mago abandonada (feitiços raros).
+
+**Fora da 0.10:** segundo Reino (fica para 0.11), sistema de facções em guerra.
+
+## 0.11 — "Segundo Reino"
+- Nova Fenda e novo Reino (tema a decidir com o grupo: Abismo Submerso, Deserto de Vidro, Floresta Invertida...).
+- Boss do Reino com 3 fases, armas e catalisadores lendários próprios, Era III (nível máximo 50).
+- 6–8 habilidades novas temáticas do Reino.
+
+## 0.12 — "Mundo que reage"
+- Eventos do mundo: invasões a vilarejos, tempestades de Fenda, caravanas, chefes errantes.
+- Crônica do grupo (registro das conquistas) e integração opcional com Discord.
+- Talentos por atributo (substituem as passivas de classe que ainda restam das origens).
+
+## 1.0 — Realms
+- Pacote final (`dist/Fendas.mcaddon`) no Realms, teste completo no Switch 2.
+- Revisão de desempenho (partículas/luzes com teto por jogador) e opção "efeitos reduzidos".
+- Guia do jogador dentro do jogo revisado.
+
+---
+
+### Backlog sem versão
+- Mais armas por família (adagas, katanas, arcos longos), escudos com aparo.
+- Clima próprio do Arquipélago no Vibrant Visuals (depende de biomas próprios estáveis).
+- Montarias do Arquipélago.
+- Concept arts do grupo para mobs e NPCs.
