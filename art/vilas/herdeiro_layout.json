@@ -1,0 +1,546 @@
+{
+ "footprint": 40,
+ "landmark": "herdeiro_forja_moinho",
+ "buildings": [
+  {
+   "id": "herdeiro_forja_moinho",
+   "dx": 0,
+   "dz": 11,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_casa_missoes",
+   "dx": 15,
+   "dz": -14,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_casa_mercador",
+   "dx": -15,
+   "dz": -14,
+   "facing": 3
+  },
+  {
+   "id": "herdeiro_casa_mestre",
+   "dx": 17,
+   "dz": 5,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_casa_morador1",
+   "dx": -18,
+   "dz": 4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_casa_guarda",
+   "dx": 27,
+   "dz": -20,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_casa_morador2",
+   "dx": -22,
+   "dz": 20,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_celeiro",
+   "dx": 20,
+   "dz": 21,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_poco",
+   "dx": -11,
+   "dz": 24,
+   "facing": 0
+  }
+ ],
+ "props": [
+  {
+   "id": "herdeiro_fogueira",
+   "dx": 0,
+   "dz": -12,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_carroca",
+   "dx": 6,
+   "dz": -3,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_carroca",
+   "dx": -7,
+   "dz": -2,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_feno",
+   "dx": 5,
+   "dz": -20,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_feno",
+   "dx": -5,
+   "dz": -21,
+   "facing": 2
+  },
+  {
+   "id": "herdeiro_poste",
+   "dx": -7,
+   "dz": -16,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_poste",
+   "dx": 7,
+   "dz": -16,
+   "facing": 2
+  },
+  {
+   "id": "herdeiro_poste",
+   "dx": -4,
+   "dz": -27,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_poste",
+   "dx": -4,
+   "dz": -33,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_poste",
+   "dx": -11,
+   "dz": 12,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_poste",
+   "dx": 11,
+   "dz": 14,
+   "facing": 3
+  },
+  {
+   "id": "herdeiro_horta",
+   "dx": -29,
+   "dz": -5,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_horta",
+   "dx": 28,
+   "dz": -6,
+   "facing": 3
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:grass_block",
+   "weight": 80
+  },
+  {
+   "block": "minecraft:moss_block",
+   "weight": 8
+  },
+  {
+   "block": "minecraft:coarse_dirt",
+   "weight": 3
+  },
+  {
+   "block": "minecraft:podzol",
+   "weight": 2
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    -2,
+    -39
+   ],
+   "to": [
+    0,
+    -31
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    0,
+    -31
+   ],
+   "to": [
+    -1,
+    -23
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -1,
+    -23
+   ],
+   "to": [
+    0,
+    -16
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -4,
+    -18
+   ],
+   "to": [
+    2,
+    -18
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -7,
+    -16
+   ],
+   "to": [
+    6,
+    -16
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -8,
+    -14
+   ],
+   "to": [
+    8,
+    -14
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -8,
+    -12
+   ],
+   "to": [
+    8,
+    -12
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -9,
+    -10
+   ],
+   "to": [
+    8,
+    -10
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -8,
+    -8
+   ],
+   "to": [
+    8,
+    -8
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -8,
+    -6
+   ],
+   "to": [
+    7,
+    -6
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -6,
+    -4
+   ],
+   "to": [
+    8,
+    -4
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -4,
+    -2
+   ],
+   "to": [
+    5,
+    -2
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -2,
+    0
+   ],
+   "to": [
+    3,
+    0
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -7,
+    -13
+   ],
+   "to": [
+    -3,
+    -13
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    3,
+    -7
+   ],
+   "to": [
+    6,
+    -7
+   ],
+   "block": "minecraft:dirt_with_roots"
+  },
+  {
+   "from": [
+    -5,
+    -5
+   ],
+   "to": [
+    -2,
+    -5
+   ],
+   "block": "minecraft:dirt_with_roots"
+  },
+  {
+   "from": [
+    6,
+    -13
+   ],
+   "to": [
+    10,
+    -14
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -6,
+    -13
+   ],
+   "to": [
+    -10,
+    -14
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    6,
+    -5
+   ],
+   "to": [
+    13,
+    -3
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    13,
+    -3
+   ],
+   "to": [
+    17,
+    -3
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -6,
+    -5
+   ],
+   "to": [
+    -13,
+    -4
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -13,
+    -4
+   ],
+   "to": [
+    -18,
+    -3
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    0,
+    -28
+   ],
+   "to": [
+    10,
+    -25
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    10,
+    -25
+   ],
+   "to": [
+    22,
+    -27
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    22,
+    -27
+   ],
+   "to": [
+    26,
+    -27
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -7,
+    -3
+   ],
+   "to": [
+    -11,
+    3
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -11,
+    3
+   ],
+   "to": [
+    -11,
+    16
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -11,
+    16
+   ],
+   "to": [
+    -6,
+    22
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -6,
+    22
+   ],
+   "to": [
+    -1,
+    29
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -1,
+    29
+   ],
+   "to": [
+    -3,
+    37
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -11,
+    12
+   ],
+   "to": [
+    -17,
+    13
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -17,
+    13
+   ],
+   "to": [
+    -22,
+    13
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    8,
+    -2
+   ],
+   "to": [
+    11,
+    4
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    11,
+    4
+   ],
+   "to": [
+    11,
+    13
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    11,
+    13
+   ],
+   "to": [
+    20,
+    14
+   ],
+   "block": "minecraft:grass_path"
+  }
+ ],
+ "notes": "Praça de terra batida com a fogueira e a forja-moinho ao fundo dela; a frente (-z) é a estrada de entrada, com a casa de vigia. Caminhos com 2 blocos de largura (from -> to, +1 em x e z), só no piso. dx/dz = célula central da construção já girada. Capim e flores são espalhados pelo gerador no solo de grama."
+}

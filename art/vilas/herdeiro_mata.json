@@ -1,0 +1,236 @@
+{
+ "footprint": 40,
+ "props": [
+  {
+   "id": "herdeiro_carvalho1",
+   "dx": 39,
+   "dz": 2,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_abeto",
+   "dx": 38,
+   "dz": 12,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_carvalho2",
+   "dx": 35,
+   "dz": 20,
+   "dy": -4,
+   "facing": 2
+  },
+  {
+   "id": "herdeiro_carvalho1",
+   "dx": 16,
+   "dz": 36,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "herdeiro_abeto",
+   "dx": 7,
+   "dz": 36,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_carvalho2",
+   "dx": -7,
+   "dz": 38,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_carvalho1",
+   "dx": -18,
+   "dz": 36,
+   "dy": -4,
+   "facing": 2
+  },
+  {
+   "id": "herdeiro_carvalho2",
+   "dx": -34,
+   "dz": 22,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "herdeiro_abeto",
+   "dx": -37,
+   "dz": 11,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_carvalho1",
+   "dx": -39,
+   "dz": 0,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_carvalho2",
+   "dx": -32,
+   "dz": -21,
+   "dy": -4,
+   "facing": 2
+  },
+  {
+   "id": "herdeiro_abeto",
+   "dx": 36,
+   "dz": -11,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "herdeiro_abeto",
+   "dx": -27,
+   "dz": -30,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_abeto",
+   "dx": 36,
+   "dz": 5,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_abeto",
+   "dx": 28,
+   "dz": 28,
+   "dy": -4,
+   "facing": 2
+  },
+  {
+   "id": "herdeiro_abeto",
+   "dx": -35,
+   "dz": -6,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "herdeiro_mureta",
+   "dx": -35,
+   "dz": -10,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_mureta",
+   "dx": 35,
+   "dz": -10,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_sebe",
+   "dx": 35,
+   "dz": 6,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_mureta",
+   "dx": 33,
+   "dz": 15,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_sebe",
+   "dx": 11,
+   "dz": 34,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_mureta",
+   "dx": 0,
+   "dz": 36,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_sebe",
+   "dx": -11,
+   "dz": 34,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_mureta",
+   "dx": -33,
+   "dz": 15,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_sebe",
+   "dx": -36,
+   "dz": 5,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_mureta",
+   "dx": -27,
+   "dz": -24,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_mureta",
+   "dx": 22,
+   "dz": -28,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_sebe",
+   "dx": -21,
+   "dz": -29,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_sebe",
+   "dx": 36,
+   "dz": -2,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_mureta",
+   "dx": -12,
+   "dz": -34,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_mureta",
+   "dx": 12,
+   "dz": -34,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "herdeiro_sebe",
+   "dx": -34,
+   "dz": -12,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "herdeiro_sebe",
+   "dx": 34,
+   "dz": -12,
+   "dy": -4,
+   "facing": 1
+  }
+ ]
+}

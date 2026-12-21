@@ -213,6 +213,7 @@ def quads(b):
             for f, o, u, v, sh, nrm, uv in F:
                 edge = {"up": y1 == 1, "down": y0 == 0, "north": z0 == 0, "south": z1 == 1, "west": x0 == 0, "east": x1 == 1}[f]
                 if edge and (x + nrm[0], y + nrm[1], z + nrm[2]) in solid: continue
+                if s in ("lantern", "soul_lantern"): uv = (0, .125, .375, .56)  # o miolo da textura é transparente
                 tf = f
                 if ax == "x": tf = {"west": "up", "east": "up", "up": "side", "down": "side"}.get(f, "side*")
                 elif ax == "z": tf = {"north": "up", "south": "up", "up": "side*", "down": "side*"}.get(f, "side*" if f in ("up", "down") else "side")
