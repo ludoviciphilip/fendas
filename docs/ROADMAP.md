@@ -90,7 +90,13 @@ avalia os demais contra os concepts e monta a fila. Nomes e durações das anima
 
 **Fora da 0.11:** segundo Reino (fica para 0.12), sistema de facções em guerra.
 
-## Povos errantes e raças novas (pedido do grupo, 21/12; PROPOSTA, versão a decidir)
+## Povos errantes e raças novas (pedido do grupo, 21/12)
+**Decidido com o Luis (21/12):**
+- Nômades e dissidentes hostis fecham a **0.11**. Depois disso, nada novo entra nela.
+- Raças novas ganham uma versão própria **antes do Arquipélago Vivo** (renumerar as versões seguintes ao fechar a 0.11).
+- Primeiras três: **Círios, Uníssonos e Miríades**, jogáveis desde o início.
+- **Lunares** são a próxima candidata: o Luis quer uma raça aquática.
+
 **Nômades:** viajantes das raças andando pelo Overworld, sozinhos ou em caravana de 2 a 4, com nome, profissão, motivo da
 viagem e missão montados por sorteio de peças (quem é × o que perdeu × onde está × reviravolta). Alvos sempre criados pela
 própria missão. Reencontro: o nômade lembra do jogador e a história continua. Raros, longe de vilas, com teto por jogador.
