@@ -274,6 +274,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
   putSite(id, rec);
   const dim = overworld();
   const footprint = def.footprint ?? 24;
+  const motivos: string[] = [];
   try {
     const sp = worldSpawnXZ();
     if (Math.hypot(rec.cx - sp.x, rec.cz - sp.z) < (def.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) {
@@ -283,6 +284,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
       return;
     }
     let placed = false;
+    const no = (m: string) => (motivos.push(m), undefined);
     // vilas são raras (1 por região): procuram mais longe antes de desistir da região
     const tries = def.group === "vila" ? 14 : 6;
     const spread = def.group === "vila" ? 200 : footprint * 2;
@@ -294,21 +296,22 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
       // carrega uma área temporária só pra sondar o terreno.
       const probe = async (): Promise<Vector3 | undefined> => {
         const top = await stableTopmost(dim, ox, oz);
-        if (!top) return undefined;
+        if (!top) return no("sem topo");
         let biome = "";
         try {
           biome = dim.getBiome({ x: ox, y: top.y, z: oz }).id;
         } catch {}
-        if (BAD_BIOME.some((b) => biome.includes(b))) return undefined;
-        if (def.biomeAvoid?.some((b) => biome.includes(b))) return undefined;
+        if (BAD_BIOME.some((b) => biome.includes(b))) return no("bioma " + biome);
+        if (def.biomeAvoid?.some((b) => biome.includes(b))) return no("bioma evitado " + biome);
         const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
-        if (!prefers && i < Math.ceil(tries / 2)) return undefined; // última tentativa aceita qualquer terreno seco
+        if (!prefers && i < Math.ceil(tries / 2)) return no("bioma não preferido " + biome); // última tentativa aceita qualquer terreno seco
         // amostra o footprint+anel ANTES de nivelar: rejeita litoral/lago (água demais) e
         // terreno íngreme demais (vira pilar/parede) — pede outra tentativa de posição em
         // vez de nivelar em cima de um sítio ruim (causa raiz do bug "vila-pilar" do QA).
         const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
-        if (!terrain || terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) return undefined;
-        if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 2) return undefined; // última tentativa aceita, mas ainda assim nivelado com anel
+        if (!terrain) return no("sem amostra de terreno");
+        if (terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) return no(`água ${Math.round(terrain.waterFraction * 100)}% ${biome}`);
+        if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 2) return no(`desnível ${terrain.spread} ${biome}`); // última tentativa aceita, mas ainda assim nivelado com anel
         const groundY = terrain.medianY;
         const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
         const R = footprint + 8;
@@ -322,12 +325,16 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
         return center;
       };
       let got: Vector3 | undefined;
+      try {
       if (dim.isChunkLoaded({ x: ox, y: 64, z: oz })) got = await probe();
       else {
         const pr = footprint + 8;
         await withArea(dim, "fendas_probe_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - pr, y: 0, z: oz - pr }, { x: ox + pr, y: 100, z: oz + pr }, async () => {
           got = await probe();
         });
+      }
+      } catch (e) {
+        no(String(e).slice(0, 60)); // chunk que não carregou a tempo: tenta outro ponto em vez de perder a região
       }
       if (!got) continue;
       const center = got;
@@ -347,7 +354,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
       log("placement: onDone falhou", id, String(e));
     }
   }
-  log(`placement: ${id} -> ${rec.status}${rec.center ? ` @ ${Math.round(rec.center.x)},${Math.round(rec.center.y)},${Math.round(rec.center.z)}` : ""}`);
+  log(`placement: ${id} -> ${rec.status}${motivos.length && rec.status === "skipped" ? " [" + motivos.join("; ") + "]" : ""}${rec.center ? ` @ ${Math.round(rec.center.x)},${Math.round(rec.center.y)},${Math.round(rec.center.z)}` : ""}`);
 }
 
 const generatingNow = new Set<string>();
