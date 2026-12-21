@@ -668,6 +668,16 @@ def lantern_glow(glass=(255, 215, 120), frame=(70, 70, 75), glow_alpha=140):
     return p
 
 
+def glowing_fill(color, var=6, ao=False, alpha=255):
+    """preenchimento solido pixel-art que tambem acende por completo na folha de
+    glow -- usado em lentes/cristais pequenos que nao precisam da logica radial
+    de crystal_core (ex.: lentes de oculos do Piloto de Rajadas Ventano)."""
+    def p(arr, x, y, w, h, rng):
+        noisy(color, var=var, ao=ao, alpha=alpha)(arr, x, y, w, h, rng)
+        _glow_mark(arr, x, y, w, h, True, color)
+    return p
+
+
 # ----------------------------------------------------------------------------
 # construcao de geometria
 # ----------------------------------------------------------------------------
@@ -1027,6 +1037,11 @@ def _shadar_core(name, hd=(7, 8, 7), bd=(7, 14, 3.5), ad=(3.4, 13, 3.4), ld=(3.4
     bones.append(bone("bootsL", "leftLeg", (0, 0, 0), cubes=[boot_l]))
     ring_belt = cube(tex, (-bd[0]/2 - 0.1, info["body_y0"] + 1, -bd[2]/2 + 0.1), (bd[0] + 0.2, 1, bd[2]), {"*": combine(noisy((40, 35, 48), var=8), buckle(silver, (220, 220, 230)))})
     bones.append(bone("waistRing", "body", (0, 0, 0), cubes=[ring_belt]))
+    # depth pass v0.12.1: trim de prata bordada no colarinho -- camada externa
+    # fina (nunca muda a silhueta) que reforca a identidade "prata = ancora".
+    collar_trim = cube(tex, (-bd[0]/2 - 0.05, info["body_y1"] - 0.5, -bd[2]/2 - 0.05), (bd[0] + 0.1, 0.6, bd[2] + 0.1),
+                       {"*": noisy(silver, var=6, ao=False)}, inflate=0.05)
+    bones.append(bone("collarTrim", "body", (0, 0, 0), cubes=[collar_trim]))
     return tex, bones, info
 
 
@@ -1053,6 +1068,17 @@ def build_shadar_r0():
     pauldron_r = cube(tex, (-info["bw"]/2 - 0.8, info["body_y1"] - 2.5, -2), (1, 2, 4), {"*": rune_marks(silver, glow_alpha=255, count=2)})
     pauldron_l = cube(tex, (info["bw"]/2 - 0.2, info["body_y1"] - 2.5, -2), (1, 2, 4), {"*": rune_marks(silver, glow_alpha=255, count=2)})
     bones.append(bone("pauldrons", "body", (0, 0, 0), cubes=[pauldron_r, pauldron_l]))
+    # depth pass v0.12.1: espinhos de prata nas ombreiras + elos visiveis da
+    # corrente cruzada + friso no capuz -- camadas de detalhe pedidas no concept
+    # (pauldron spikes, chain links, hood rim).
+    spike_r = cube(tex, (-info["bw"]/2 - 0.9, info["body_y1"] - 1, -1), (0.6, 1.4, 0.6), {"*": noisy(_darken(silver, 0.6), var=6, ao=False)}, rotation=(0, 0, -20))
+    spike_l = cube(tex, (info["bw"]/2 - 0.1, info["body_y1"] - 1, -1), (0.6, 1.4, 0.6), {"*": noisy(_darken(silver, 0.6), var=6, ao=False)}, rotation=(0, 0, 20))
+    bones.append(bone("pauldronSpikes", "body", (0, 0, 0), cubes=[spike_r, spike_l]))
+    chain_link_a = cube(tex, (-4.1, info["body_y0"] + 6, -1.3), (1.4, 1.3, 1.4), {"*": noisy(silver, var=6, ao=False)})
+    chain_link_b = cube(tex, (2.7, info["body_y0"] + 6, -1.3), (1.4, 1.3, 1.4), {"*": noisy(silver, var=6, ao=False)})
+    bones.append(bone("chainLinks", "chains", (0, 0, 0), cubes=[chain_link_a, chain_link_b]))
+    hood_rim = cube(tex, (-4.3, info["head_y1"] - 2.1, -1.1), (8.6, 0.4, 0.4), {"*": noisy(silver, var=6, ao=False)})
+    bones.append(bone("hoodRim", "head", (0, 0, 0), cubes=[hood_rim]))
     return tex, bones, info, name
 
 
@@ -1078,6 +1104,13 @@ def build_shadar_r1():
     bones.append(bone("daggersX", "body", (0, info["body_y1"] - 2, 1.4), cubes=[dagger_a, dagger_b]))
     belt_pouch = cube(tex, (-info["bw"]/2 - 0.1, info["body_y0"] + 1, -1), (1.4, 2, 1.6), {"*": noisy(couro, var=8)})
     bones.append(bone("pouchBelt", "body", (0, 0, 0), cubes=[belt_pouch]))
+    # depth pass v0.12.1: cabos das adagas (detalhe separado da lamina) + friso
+    # fino na borda do capuz fechado (concept: dagger hilts, hood rim).
+    hilt_a = cube(tex, (-2, info["body_y1"] - 10.8, 1.3), (1.6, 1.2, 1), {"*": noisy(tira, var=6, ao=False)}, rotation=(0, 0, 35))
+    hilt_b = cube(tex, (0, info["body_y1"] - 10.8, 1.3), (1.6, 1.2, 1), {"*": noisy(tira, var=6, ao=False)}, rotation=(0, 0, -35))
+    bones.append(bone("daggerHilts", "body", (0, 0, 0), cubes=[hilt_a, hilt_b]))
+    hood_rim = cube(tex, (-4.4, info["head_y1"] - 3.2, -3.9), (8.8, 0.5, 8.2), {"*": noisy(silver, var=6, ao=False)}, inflate=0.1)
+    bones.append(bone("hoodRimTrim", "head", (0, 0, 0), cubes=[hood_rim]))
     return tex, bones, info, name
 
 
@@ -1097,6 +1130,14 @@ def build_shadar_r2():
     scroll_a = cube(tex, (-info["bw"]/2 - 0.1, info["body_y0"] + 1, -1.6), (1.2, 2.4, 1.2), {"*": noisy((150, 120, 80), var=10)})
     scroll_b = cube(tex, (info["bw"]/2 - 1.1, info["body_y0"] + 1, -1.6), (1.2, 2.4, 1.2), {"*": noisy((150, 120, 80), var=10)})
     bones.append(bone("scrolls", "body", (0, 0, 0), cubes=[scroll_a, scroll_b]))
+    # depth pass v0.12.1: rebites no sino de prata + tampas de couro nas pontas
+    # dos pergaminhos (concept: identidade sonora/material da raca).
+    rivet_a = cube(tex, (-1.3, info["body_y1"] - 11, 1.3), (0.6, 0.6, 0.6), {"*": noisy(_lighten(silver, 20), var=4, ao=False)})
+    rivet_b = cube(tex, (0.7, info["body_y1"] - 11, 1.3), (0.6, 0.6, 0.6), {"*": noisy(_lighten(silver, 20), var=4, ao=False)})
+    bones.append(bone("bellRivets", "bellChain", (0, 0, 0), cubes=[rivet_a, rivet_b]))
+    cap_a = cube(tex, (-info["bw"]/2 - 0.1, info["body_y0"] + 3.3, -1.6), (1.2, 0.3, 1.2), {"*": noisy((90, 70, 50), var=6, ao=False)})
+    cap_b = cube(tex, (info["bw"]/2 - 1.1, info["body_y0"] + 3.3, -1.6), (1.2, 0.3, 1.2), {"*": noisy((90, 70, 50), var=6, ao=False)})
+    bones.append(bone("scrollCaps", "body", (0, 0, 0), cubes=[cap_a, cap_b]))
     return tex, bones, info, name
 
 
@@ -1113,6 +1154,14 @@ def build_shadar_r3():
     tat_r = cube(tex, (-info["bw"]/2 - info["aw"] - 0.1, info["arm_y0"], -info["az"]/2 - 0.1), (info["aw"]+0.2, info["ah"], info["az"]+0.2),
                  {"*": combine(noisy((150,140,160), var=8), tattoo_lines(tat, glow_alpha=200, count=2))})
     bones.append(bone("tattooArm", "rightArm", (0, 0, 0), cubes=[tat_r]))
+    # depth pass v0.12.1: agulhas de prata espetadas no avental + friso bordado
+    # na barra (concept: silver embroidery trim, agulhas presas).
+    needle_a = cube(tex, (-1.2, info["body_y0"] + 7.2, -2.1), (0.3, 1.4, 0.3), {"*": noisy(silver, var=4, ao=False)}, rotation=(20, 0, 0))
+    needle_b = cube(tex, (0, info["body_y0"] + 7.4, -2.1), (0.3, 1.6, 0.3), {"*": noisy(silver, var=4, ao=False)}, rotation=(-10, 0, 0))
+    needle_c = cube(tex, (1.1, info["body_y0"] + 7.1, -2.1), (0.3, 1.3, 0.3), {"*": noisy(silver, var=4, ao=False)}, rotation=(15, 0, 0))
+    bones.append(bone("silverNeedles", "apron", (0, 0, 0), cubes=[needle_a, needle_b, needle_c]))
+    apron_trim = cube(tex, (-3.1, info["body_y0"] + 0.4, -2.1), (6.2, 0.3, 0.3), {"*": noisy(silver, var=6, ao=False)})
+    bones.append(bone("apronTrim", "body", (0, 0, 0), cubes=[apron_trim]))
     return tex, bones, info, name
 
 
@@ -1128,6 +1177,14 @@ def build_shadar_r4():
     bones.append(bone("veil", "head", (0, 0, 0), cubes=[veil]))
     necklace = cube(tex, (-2.6, info["body_y1"] - 1.5, -info["bz"]/2 - 0.3), (5.2, 1, 0.4), {"*": noisy(silver, var=6, ao=False)})
     bones.append(bone("necklace", "body", (0, 0, 0), cubes=[necklace]))
+    # depth pass v0.12.1: contas individuais no colar + friso na borda do veu
+    # (concept: colar de contas de prata, veu facial leve).
+    bead_a = cube(tex, (-2.3, info["body_y1"] - 1.8, -info["bz"]/2 - 0.35), (0.7, 0.7, 0.4), {"*": noisy(silver, var=6, ao=False)})
+    bead_b = cube(tex, (-0.35, info["body_y1"] - 2, -info["bz"]/2 - 0.4), (0.7, 0.7, 0.4), {"*": noisy(silver, var=6, ao=False)})
+    bead_c = cube(tex, (1.6, info["body_y1"] - 1.8, -info["bz"]/2 - 0.35), (0.7, 0.7, 0.4), {"*": noisy(silver, var=6, ao=False)})
+    bones.append(bone("necklaceBeads", "necklace", (0, 0, 0), cubes=[bead_a, bead_b, bead_c]))
+    veil_trim = cube(tex, (-2.4, info["head_y0"] + info["hh"]*0.56 + 2.1, -info["hz"]/2 - 0.2), (4.8, 0.3, 0.3), {"*": noisy(_darken(silver, 0.6), var=6, ao=False)})
+    bones.append(bone("veilTrim", "head", (0, 0, 0), cubes=[veil_trim]))
     return tex, bones, info, name
 
 
@@ -1151,6 +1208,14 @@ def build_shadar_r5():
     bones.append(bone("halberd", "rightArm", (info["bw"]/2 + 1.6, info["arm_y0"], 0), cubes=[spear, blade]))
     chest_rune = cube(tex, (-1.6, info["body_y0"] + 7, -info["bz"]/2 - 0.3), (3.2, 2.6, 0.3), {"*": rune_marks((150, 40, 220), glow_alpha=235, count=3)})
     bones.append(bone("chestRune", "body", (0, 0, 0), cubes=[chest_rune]))
+    # depth pass v0.12.1: espinhos de armadura nas ombreiras (silhueta de
+    # "chifres") + pingente de corrente com runa violeta no cinto.
+    spike_r = cube(tex, (-info["bw"]/2 - 0.9, info["body_y1"] + 3, -1.5), (0.8, 2, 0.8), {"*": noisy(_darken(iron, 0.7), var=6, ao=False)})
+    spike_l = cube(tex, (info["bw"]/2 + 0.1, info["body_y1"] + 2, -1), (0.6, 1.4, 0.6), {"*": noisy(_darken(iron, 0.7), var=6, ao=False)})
+    bones.append(bone("pauldronSpikes", "body", (0, 0, 0), cubes=[spike_r, spike_l]))
+    pendant_chain = cube(tex, (-0.4, info["body_y0"] + 1, -info["bz"]/2 - 0.3), (0.8, 2.6, 0.5), {"*": noisy(silver, var=6, ao=False)})
+    pendant = cube(tex, (-0.6, info["body_y0"] - 0.6, -info["bz"]/2 - 0.5), (1.2, 1.2, 0.5), {"*": rune_marks((150, 40, 220), glow_alpha=220, count=1)})
+    bones.append(bone("beltPendant", "body", (0, 0, 0), cubes=[pendant_chain, pendant]))
     return tex, bones, info, name
 
 
@@ -1218,6 +1283,14 @@ def _mudapele_core(name, hd=(7, 7, 7.5), bd=(8, 10, 5), ad=(4, 10, 4.2), ld=(4.4
                 {"*": combine(noisy(ruff_col, var=12, folds=False), stripes(_darken(ruff_col, 0.8), period=2, strength=10))},
                 inflate=0.15)
     bones.append(bone("ruff", "body", (0, 0, 0), cubes=[ruff]))
+    # depth pass v0.12.1: tufos de pelagem saindo do ruff -- camada externa que
+    # quebra a borda reta do colarete (concept: fur ruff tufts). Precisam
+    # ultrapassar a borda ja inflada do ruff (rw/2+0.15) para nao ficarem
+    # escondidos dentro do proprio volume do colarete.
+    tuft_a = cube(tex, (rw/2 + 0.1, info["body_y1"] - 1.2, -0.6), (0.9, 1.6, 1.2), {"*": noisy(ruff_col, var=10, ao=False)})
+    tuft_b = cube(tex, (-rw/2 - 1.0, info["body_y1"] - 1.2, -0.6), (0.9, 1.6, 1.2), {"*": noisy(ruff_col, var=10, ao=False)})
+    tuft_c = cube(tex, (-0.5, info["body_y1"] - 0.6, -rz/2 - 0.9), (1, 1.2, 0.8), {"*": noisy(_lighten(ruff_col, 12), var=10, ao=False)})
+    bones.append(bone("ruffTufts", "ruff", (0, 0, 0), cubes=[tuft_a, tuft_b, tuft_c]))
     tail_base = info["body_y0"] + 2
     tail_a = cube(tex, (-1, tail_base - 4, 2), (2, 4, 2), {"*": noisy(fur, var=12)})
     tail_b = cube(tex, (-0.8, tail_base - 7, 2.6), (1.6, 3, 1.6), {"*": noisy(fur_dark, var=10)})
@@ -1256,6 +1329,13 @@ def build_mudapele_r0():
     bones.append(bone("pouch", "body", (0, 0, 0), cubes=[pouch]))
     bone_ring_r = cube(tex, (-info["bw"]/2 - info["aw"] - 0.3, info["arm_y0"] + 1, -info["az"]/2), (0.6, 1.2, info["az"]), {"*": noisy(bone_c, var=8)})
     bones.append(bone("armBandR", "rightArm", (0, 0, 0), cubes=[bone_ring_r]))
+    # depth pass v0.12.1: contas de osso entre os dentes do colar + tira de
+    # couro visivel presa na bolsa (concept: tooth/bone necklace beads, pouch).
+    bead_a = cube(tex, (-1.2, info["body_y1"] - 2.2, -info["bz"]/2 - 0.5), (0.6, 0.6, 0.3), {"*": noisy(bone_c, var=6, ao=False)})
+    bead_b = cube(tex, (0.6, info["body_y1"] - 2.2, -info["bz"]/2 - 0.5), (0.6, 0.6, 0.3), {"*": noisy(bone_c, var=6, ao=False)})
+    bones.append(bone("necklaceBeads", "necklace", (0, 0, 0), cubes=[bead_a, bead_b]))
+    pouch_strap = cube(tex, (-info["bw"]/2 - 0.35, info["body_y0"] + 2.9, -1.3), (1.5, 0.3, 0.3), {"*": noisy(_darken(hide, 0.6), var=6, ao=False)})
+    bones.append(bone("pouchStrap", "pouch", (0, 0, 0), cubes=[pouch_strap]))
     return tex, bones, info, name
 
 
@@ -1277,6 +1357,11 @@ def build_mudapele_r1():
     staff = cube(tex, (-1, 0, -1), (2, 20, 2), {"*": noisy((90, 70, 48), var=10)})
     skull = cube(tex, (-2, 19, -2), (4, 4, 4), {"*": bone_mask(bone_c, hole=(20, 16, 14))})
     bones.append(bone("staff", "rightArm", (info["bw"]/2 + 1.6, info["arm_y0"] + 2, 0), cubes=[staff, skull]))
+    # depth pass v0.12.1: contas de osso penduradas no manto de penas (concept:
+    # manto de penas E ossos -- faltavam os ossos).
+    bead_a = cube(tex, (-3.5, info["body_y0"] + 2, 1.5), (0.6, 0.8, 0.3), {"*": noisy(bone_c, var=6, ao=False)})
+    bead_b = cube(tex, (3, info["body_y0"] + 2, 1.5), (0.6, 0.8, 0.3), {"*": noisy(bone_c, var=6, ao=False)})
+    bones.append(bone("mantleBoneBeads", "featherMantle", (0, 0, 0), cubes=[bead_a, bead_b]))
     return tex, bones, info, name
 
 
@@ -1294,6 +1379,13 @@ def build_mudapele_r2():
     bracelet_l = cube(tex, (info["bw"]/2 - 0.3, info["arm_y0"] + info["ah"]*0.6, -info["az"]/2), (0.5, 1, info["az"]), {"*": noisy((226, 220, 200), var=6, ao=False)})
     bones.append(bone("shellBraceletR", "rightArm", (0, 0, 0), cubes=[bracelet_r]))
     bones.append(bone("shellBraceletL", "leftArm", (0, 0, 0), cubes=[bracelet_l]))
+    # depth pass v0.12.1: concha pendurada na pulseira + pintura de historia
+    # tambem no braco esquerdo (concept pedia pintura nos dois bracos).
+    shell_pendant_r = cube(tex, (-info["bw"]/2 - info["aw"] - 0.5, info["arm_y0"] + info["ah"]*0.5, -info["az"]/2 - 0.3), (0.6, 0.6, 0.4), {"*": noisy((226,220,200), var=6, ao=False)})
+    bones.append(bone("shellPendantR", "shellBraceletR", (0, 0, 0), cubes=[shell_pendant_r]))
+    story_paint_l = cube(tex, (info["bw"]/2 - 0.1, info["arm_y0"], -info["az"]/2 - 0.1), (info["aw"]+0.2, info["ah"], info["az"]+0.2),
+                         {"*": combine(noisy((140, 80, 48), var=12), rune_marks(ocre, glow_alpha=255, count=3))})
+    bones.append(bone("storyPaintL", "leftArm", (0, 0, 0), cubes=[story_paint_l]))
     return tex, bones, info, name
 
 
@@ -1306,6 +1398,13 @@ def build_mudapele_r3():
     stain = cube(tex, (-info["bw"]/2 - info["aw"] - 0.1, info["arm_y0"], -info["az"]/2 - 0.1), (info["aw"]+0.2, info["ah"], info["az"]+0.2),
                  {"*": combine(noisy((140, 140, 128), var=10, ao=False), rune_marks((160, 90, 50), glow_alpha=255, count=5))})
     bones.append(bone("dyeArm", "rightArm", (0, 0, 0), cubes=[stain]))
+    # depth pass v0.12.1: bolsa de ferramentas de curtume + tiras do avental
+    # amarradas (concept: pouches, wraps).
+    pouch = cube(tex, (-info["bw"]/2 - 0.3, info["body_y0"] + 1, -1), (1.3, 1.8, 1.6), {"*": noisy((90, 68, 44), var=10)})
+    bones.append(bone("toolPouch", "body", (0, 0, 0), cubes=[pouch]))
+    tie_a = cube(tex, (-2.6, info["body_y0"] + 5.8, -2.8), (0.3, 1.6, 0.3), {"*": noisy((70, 52, 32), var=6, ao=False)})
+    tie_b = cube(tex, (2.3, info["body_y0"] + 5.8, -2.8), (0.3, 1.6, 0.3), {"*": noisy((70, 52, 32), var=6, ao=False)})
+    bones.append(bone("apronTies", "apron", (0, 0, 0), cubes=[tie_a, tie_b]))
     return tex, bones, info, name
 
 
@@ -1328,6 +1427,12 @@ def build_mudapele_r4():
     bones.append(bone("fangs", "head", (0, 0, 0), cubes=[fang_r, fang_l]))
     hunt_paint = cube(tex, (-1.8, info["head_y0"] + info["hh"]*0.12, -info["hz"]/2 - 0.2), (1, info["hh"]*0.18, 0.2), {"*": noisy((160, 40, 30), var=4, ao=False)})
     bones.append(bone("huntPaint", "head", (0, 0, 0), cubes=[hunt_paint]))
+    # depth pass v0.12.1: pingente de dente/osso no peito + pintura de caca
+    # tambem no lado direito do rosto (concept pedia riscos nos dois lados).
+    pendant = cube(tex, (-0.6, info["body_y1"] - 1.5, -info["bz"]/2*0.9 - 0.3), (1.2, 1.4, 0.4), {"*": noisy((235, 230, 215), var=4, ao=False)})
+    bones.append(bone("toothPendant", "body", (0, 0, 0), cubes=[pendant]))
+    hunt_paint_r = cube(tex, (0.8, info["head_y0"] + info["hh"]*0.12, -info["hz"]/2 - 0.2), (1, info["hh"]*0.18, 0.2), {"*": noisy((160, 40, 30), var=4, ao=False)})
+    bones.append(bone("huntPaintR", "head", (0, 0, 0), cubes=[hunt_paint_r]))
     return tex, bones, info, name
 
 
@@ -1357,6 +1462,15 @@ def build_mudapele_r5():
     bones.append(bone("clawsL", "leftArm", (0, 0, 0), cubes=[claw_l]))
     necklace = cube(tex, (-2.8, info["body_y1"] - 2, -info["bz"]/2 - 0.3), (5.6, 1.6, 0.4), {"*": teeth_necklace((42, 36, 30))})
     bones.append(bone("heavyNecklace", "body", (0, 0, 0), cubes=[necklace]))
+    # depth pass v0.12.1: amarras de couro na base das garras + rebites nas
+    # placas de osso (concept: wraps on claws, placas de osso amarradas).
+    wrap_r = cube(tex, (-info["aw"] - 0.3, info["arm_y0"] - 2.3, -info["az"]/2 - 0.2), (info["aw"]+0.6, 0.8, info["az"]+0.4), {"*": noisy((70, 55, 30), var=8, ao=False)})
+    wrap_l = cube(tex, (info["bw"]/2 - 0.3, info["arm_y0"] - 2.3, -info["az"]/2 - 0.2), (info["aw"]+0.6, 0.8, info["az"]+0.4), {"*": noisy((70, 55, 30), var=8, ao=False)})
+    bones.append(bone("clawWrapR", "clawsR", (0, 0, 0), cubes=[wrap_r]))
+    bones.append(bone("clawWrapL", "clawsL", (0, 0, 0), cubes=[wrap_l]))
+    rivet_a = cube(tex, (-2, info["body_y0"] + 4.5, -3.4), (0.7, 0.7, 0.4), {"*": noisy(_lighten(bone_c, 20), var=4, ao=False)})
+    rivet_b = cube(tex, (1.4, info["body_y0"] + 4.5, -3.4), (0.7, 0.7, 0.4), {"*": noisy(_lighten(bone_c, 20), var=4, ao=False)})
+    bones.append(bone("plateRivets", "bonePlate", (0, 0, 0), cubes=[rivet_a, rivet_b]))
     return tex, bones, info, name
 
 
@@ -1560,6 +1674,13 @@ def _ventano_core(name, hd=(8, 8, 8), bd=(8, 12, 4), ad=(4, 12, 4), ld=(4, 12, 4
     bones.append(bone("hairTop", "head", (0, 0, 0), cubes=[hair_top]))
     belt = cube(tex, (-bd[0]/2 - 0.1, info["body_y0"] + bd[1]*0.42, -bd[2]/2 - 0.1), (bd[0]+0.2, 1.2, bd[2]+0.2), {"*": combine(noisy(hair_c, var=8), buckle((190,120,70),(225,165,110)))})
     bones.append(bone("belt", "body", (0, 0, 0), cubes=[belt]))
+    # depth pass v0.12.1: rebites de cobre no cinto -- camada de detalhe comum
+    # a todos os Ventanos (material "cobre oxidando" da vila, DESIGN §Ventano).
+    # protrusao real (0.3 alem da face frontal do cinto, nao so 0.05) para o
+    # rebite nao ficar escondido dentro do volume do proprio cinto.
+    rivet_a = cube(tex, (-bd[0]*0.25, info["body_y0"] + bd[1]*0.42 + 0.3, -bd[2]/2 - 0.35), (0.7, 0.7, 0.3), {"*": noisy((190,120,70), var=4, ao=False)})
+    rivet_b = cube(tex, (bd[0]*0.25 - 0.7, info["body_y0"] + bd[1]*0.42 + 0.3, -bd[2]/2 - 0.35), (0.7, 0.7, 0.3), {"*": noisy((190,120,70), var=4, ao=False)})
+    bones.append(bone("beltRivets", "belt", (0, 0, 0), cubes=[rivet_a, rivet_b]))
     return tex, bones, info
 
 
@@ -1582,6 +1703,13 @@ def build_ventano_r0():
     anklet_l = cube(tex, (0.2, 2, -1.8), (3.6, 1, 3.6), {"*": bracelet((190, 120, 70))})
     bones.append(bone("ankletR", "rightLeg", (0, 0, 0), cubes=[anklet_r]))
     bones.append(bone("ankletL", "leftLeg", (0, 0, 0), cubes=[anklet_l]))
+    # depth pass v0.12.1: contas de cobre na tranca + borlas de pena na ponta
+    # do manto (concept: braid beads, lance/manto feather tassels).
+    bead_a = cube(tex, (-1.4, info["head_y0"] - 7, 2.3), (0.9, 0.9, 0.4), {"*": noisy((190,120,70), var=4, ao=False)})
+    bead_b = cube(tex, (0.6, info["head_y0"] - 4, 2.3), (0.8, 0.8, 0.4), {"*": noisy((190,120,70), var=4, ao=False)})
+    bones.append(bone("braidBeads", "braid", (0, 0, 0), cubes=[bead_a, bead_b]))
+    tassel = cube(tex, (-0.7, info["body_y0"] - 4.6, 2.9), (1.4, 2.4, 0.5), {"*": feather_rows((200, 90, 70), (210, 205, 180))})
+    bones.append(bone("tailTassel", "mantle", (0, 0, 0), cubes=[tassel]))
     return tex, bones, info, name
 
 
@@ -1599,6 +1727,13 @@ def build_ventano_r2():
     hammer_h = cube(tex, (-0.5, 0, -0.5), (1, 6, 1), {"*": noisy((90, 70, 50))})
     hammer_head = cube(tex, (-1, 5.5, -1), (2, 1.4, 2), {"*": noisy(copper, var=8)})
     bones.append(bone("hammer", "rightArm", (0, info["arm_y0"] + 2, 0), cubes=[hammer_h, hammer_head]))
+    # depth pass v0.12.1: rebites de cobre no sino + pingo de patina escorrida
+    # (concept: cobre oxidando para patina nas bordas, "gradiente de material").
+    rivet_a = cube(tex, (-2, info["body_y0"] + 4, 1.6), (0.8, 0.8, 0.4), {"*": noisy(_lighten(copper, 30), var=4, ao=False)})
+    rivet_b = cube(tex, (1.2, info["body_y0"] + 4, 1.6), (0.8, 0.8, 0.4), {"*": noisy(_lighten(copper, 30), var=4, ao=False)})
+    bones.append(bone("bellRivets", "bigBell", (0, 0, 0), cubes=[rivet_a, rivet_b]))
+    patina_drip = cube(tex, (-1, info["body_y0"] + 2.6, 1.8), (2, 0.8, 0.5), {"*": noisy(patina, var=6, ao=False)})
+    bones.append(bone("patinaDrip", "bigBell", (0, 0, 0), cubes=[patina_drip]))
     return tex, bones, info, name
 
 
@@ -1614,6 +1749,12 @@ def build_ventano_r3():
     bones.append(bone("hangingFeathers", "body", (0, 0, 0), cubes=[hanging_a, hanging_b, hanging_c]))
     cuff_r = cube(tex, (-info["bw"]/2 - info["aw"] - 0.1, info["arm_y0"] + info["ah"]*0.7, -info["az"]/2 - 0.1), (info["aw"]+0.2, 1.4, info["az"]+0.2), {"*": feather_rows(feather1, feather2, rows=2)})
     bones.append(bone("cuffFeatherR", "rightArm", (0, 0, 0), cubes=[cuff_r]))
+    # depth pass v0.12.1: punho de penas tambem no braco esquerdo + conta de
+    # cobre amarrando a tira (concept: "rodeada por penas penduradas").
+    cuff_l = cube(tex, (info["bw"]/2 - 0.1, info["arm_y0"] + info["ah"]*0.7, -info["az"]/2 - 0.1), (info["aw"]+0.2, 1.4, info["az"]+0.2), {"*": feather_rows(feather2, feather1, rows=2)})
+    bones.append(bone("cuffFeatherL", "leftArm", (0, 0, 0), cubes=[cuff_l]))
+    tie_bead = cube(tex, (-0.4, info["body_y0"] - 2.2, -2.4), (0.8, 0.8, 0.4), {"*": noisy((190,120,70), var=4, ao=False)})
+    bones.append(bone("featherTieBead", "hangingFeathers", (0, 0, 0), cubes=[tie_bead]))
     return tex, bones, info, name
 
 
@@ -1625,6 +1766,13 @@ def build_ventano_r4():
     hook_pole = cube(tex, (-0.8, 0, -0.8), (1.6, 36, 1.6), {"*": noisy((90, 70, 50), var=10)})
     hook = cube(tex, (-2, 34, -0.8), (2.8, 3, 1.6), {"*": noisy((150, 150, 155), var=8, ao=False)}, rotation=(0, 0, -30))
     bones.append(bone("hookStaff", "rightArm", (info["bw"]/2 + 1.6, info["arm_y0"] + 2, 0), cubes=[hook_pole, hook]))
+    # depth pass v0.12.1: amarras de couro no cajado + bolsa de reparo no cinto
+    # (concept: ferramenta de reparo de pontes, "o mais robusto dos Ventanos").
+    wrap_a = cube(tex, (-1, 10, -1), (2, 0.6, 2), {"*": noisy((70, 55, 38), var=6, ao=False)})
+    wrap_b = cube(tex, (-1, 22, -1), (2, 0.6, 2), {"*": noisy((70, 55, 38), var=6, ao=False)})
+    bones.append(bone("poleWraps", "hookStaff", (0, 0, 0), cubes=[wrap_a, wrap_b]))
+    pouch = cube(tex, (-info["bw"]/2 - 0.3, info["body_y0"] + 1, -1), (1.3, 1.8, 1.4), {"*": noisy((60, 48, 38), var=8)})
+    bones.append(bone("beltPouch", "body", (0, 0, 0), cubes=[pouch]))
     return tex, bones, info, name
 
 
@@ -1652,6 +1800,13 @@ def build_ventano_r5():
     spear_tip = cube(tex, (-1.4, 42, -1.4), (2.8, 4, 2.8), {"*": noisy((210, 206, 196), var=6, ao=False)})
     spear_feather = cube(tex, (-2, 2, -0.5), (0.6, 5, 1), {"*": noisy((232, 228, 220), var=4, ao=False)})
     bones.append(bone("spear", "rightArm", (info["bw"]/2 + 1.6, info["arm_y0"], 0), cubes=[spear, spear_tip, spear_feather]))
+    # depth pass v0.12.1: pena de destaque na BASE da lanca (nao na ponta --
+    # detalhe de identidade do concept) + rebites nas placas de cobre simetricas.
+    base_feather = cube(tex, (-2.8, 0, -0.7), (0.8, 4, 1.2), {"*": feather_rows((232, 228, 220), (210, 205, 180))})
+    bones.append(bone("spearBaseFeather", "spear", (0, 0, 0), cubes=[base_feather]))
+    plate_rivet_a = cube(tex, (-3, info["body_y0"] + 4, -info["bz"]/2 - 0.3), (0.6, 0.6, 0.3), {"*": noisy(_lighten(copper, 30), var=4, ao=False)})
+    plate_rivet_b = cube(tex, (2.4, info["body_y0"] + 4, -info["bz"]/2 - 0.3), (0.6, 0.6, 0.3), {"*": noisy(_lighten(copper, 30), var=4, ao=False)})
+    bones.append(bone("plateRivets", "copperPlate", (0, 0, 0), cubes=[plate_rivet_a, plate_rivet_b]))
     return tex, bones, info, name
 
 
@@ -1690,8 +1845,13 @@ def build_ventano_r1():
     bones.append(bone("hairPin", "head", (0, 0, 0), cubes=[hair_top, feather_pin]))
 
     goggles = cube(tex, (-2.8, info["head_y0"] + info["hh"] * 0.56, -info["hz"]/2 - 0.3), (5.6, 1.4, 0.3), {"*": noisy((190, 150, 70), var=6, ao=False)})
-    lens = cube(tex, (-2.4, info["head_y0"] + info["hh"] * 0.58, -info["hz"]/2 - 0.5), (4.8, 1, 0.2), {"*": noisy(amber, var=4, ao=False)})
+    lens = cube(tex, (-2.4, info["head_y0"] + info["hh"] * 0.58, -info["hz"]/2 - 0.5), (4.8, 1, 0.2), {"*": glowing_fill(amber, var=4, ao=False)})
     bones.append(bone("goggles", "head", (0, 0, 0), cubes=[goggles, lens]))
+    # depth pass v0.12.1: tiras de couro prendendo os oculos de latao (concept:
+    # goggles straps) -- camada que contorna a cabeca, nunca so a lente solta.
+    strap_a = cube(tex, (-3, info["head_y0"] + info["hh"] * 0.56, -info["hz"]/2), (0.4, 1.4, info["hz"]*0.5), {"*": noisy((90, 70, 50), var=6, ao=False)}, rotation=(0, 20, 0))
+    strap_b = cube(tex, (2.6, info["head_y0"] + info["hh"] * 0.56, -info["hz"]/2), (0.4, 1.4, info["hz"]*0.5), {"*": noisy((90, 70, 50), var=6, ao=False)}, rotation=(0, -20, 0))
+    bones.append(bone("gogglesStraps", "head", (0, 0, 0), cubes=[strap_a, strap_b]))
 
     cape = cube(tex, (-5, info["body_y0"] + 4, 1.8), (10, 7, 0.6), {"*": feather_rows(feather1, feather2)})
     bones.append(bone("mantle", "body", (0, info["body_y1"], 1.8), cubes=[cape]))
