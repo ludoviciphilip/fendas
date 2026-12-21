@@ -70,6 +70,30 @@ conjunto de arquivos disjunto.
   fallback pro nome declarado direto. `glow` ausente/null = sem camada
   emissiva (so' 1 render controller, sem MER/texture_set).
 
+## `matriarca_ninho` / `vagoneta_devoradora` / `rainha_mel_cristal` — status (v0.11)
+
+3 mini-chefes do Arquipélago, construídos via `art/blockbench/build_bb_bosses.py`
+(ferramenta local, não roda no build.sh): reusa `art_mobs.Geo/Atlas` (mesmo
+shelf-packer/pintura dos geradores) + `art_enemies.make_action_anim/
+make_death_anim` (catmullrom com antecipação/overshoot) via `bbgen.py`, que
+converte o resultado num `.bbmodel` real (`bbgen.geo_to_bbmodel`).
+`matriarca_ninho`: 76 cubos (porte do gerador + cauda em leque nova + asas
+dobradas no repouso, que antes ficavam "avião de papel" horizontal — fix
+aplicado depois da 1ª revisão visual). `vagoneta_devoradora`: 90 cubos
+(chassi em 3 segmentos tapered + crosta de minério em calombos irregulares +
+22 dentes + rodas com raios + correntes, bem acima dos 17 cubos do gerador).
+`rainha_mel_cristal`: 75 cubos (trono de favo hexagonal + abdômen afunilado
+em 4 segmentos + 6 pernas articuladas + coroa de 8 pontas de cristal + asas
+em 2 camadas — tinha um bug de sinal que escondia as asas dentro do corpo,
+corrigido na 2ª revisão). `bbmodel_validate`: 0 erros nos 3 (56–222 avisos,
+interpenetração esperada em penas/favo/espinhos). `bbmodel_validate_animations`:
+0 erros, só `ground_sink` nos beats de impacto conhecidos. Teste de integração
+completo (`art_bestiario.py` + `bb_import.py` com `FENDAS_ADDON_ROOT` em
+scratch): `anims missing=[]` e `tex={color,glow,mer}=True` nos 3.
+`previews/<id>_contact.png` (6 vistas), `_keypose_*.png` (pose de ataque),
+`<id>_OLD.png` vs `_NEW.png` (comparação direta com o `.geo.json` que o
+gerador produzia antes do Blockbench assumir o asset).
+
 ## `rei_sitiado` — status (completo, v0.11)
 
 Cobre as 14 animacoes que `rei_sitiado.ac.json` (controller

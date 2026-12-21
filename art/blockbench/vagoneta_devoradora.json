@@ -1,0 +1,20 @@
+{
+  "entity": "vagoneta_devoradora",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.vagoneta_devoradora",
+  "animations": [
+    "idle",
+    "move",
+    "windup_reveal",
+    "attack_bite",
+    "windup_rail",
+    "attack_rail",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "vagoneta_devoradora",
+    "glow": "vagoneta_devoradora_glow",
+    "mer": "vagoneta_devoradora_mer"
+  }
+}

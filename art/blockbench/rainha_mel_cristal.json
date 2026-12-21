@@ -1,0 +1,23 @@
+{
+  "entity": "rainha_mel_cristal",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.rainha_mel_cristal",
+  "animations": [
+    "idle",
+    "move",
+    "windup_honey",
+    "attack_honey",
+    "windup_summon",
+    "cast_summon",
+    "windup_bite",
+    "attack_bite",
+    "enrage",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "rainha_mel_cristal",
+    "glow": "rainha_mel_cristal_glow",
+    "mer": "rainha_mel_cristal_mer"
+  }
+}

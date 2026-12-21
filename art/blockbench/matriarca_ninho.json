@@ -1,0 +1,22 @@
+{
+  "entity": "matriarca_ninho",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.matriarca_ninho",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "windup_wingstorm",
+    "attack_wingstorm",
+    "enrage",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "matriarca_ninho",
+    "glow": "matriarca_ninho_glow",
+    "mer": "matriarca_ninho_mer"
+  }
+}
