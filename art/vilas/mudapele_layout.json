@@ -1,0 +1,468 @@
+{
+ "footprint": 36,
+ "landmark": "mudapele_totem",
+ "buildings": [
+  {
+   "id": "mudapele_totem",
+   "dx": 0,
+   "dz": 0,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_tenda_mercador",
+   "dx": 14,
+   "dz": 11,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_tenda_morador2",
+   "dx": -13,
+   "dz": 12,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_tenda_missoes",
+   "dx": -25,
+   "dz": 12,
+   "facing": 3
+  },
+  {
+   "id": "mudapele_tenda_mestre",
+   "dx": -19,
+   "dz": -2,
+   "facing": 3
+  },
+  {
+   "id": "mudapele_tenda_guarda",
+   "dx": 20,
+   "dz": -2,
+   "facing": 1
+  },
+  {
+   "id": "mudapele_tenda_morador1",
+   "dx": 16,
+   "dz": -16,
+   "facing": 1
+  },
+  {
+   "id": "mudapele_curtume",
+   "dx": -13,
+   "dz": -16,
+   "facing": 2
+  }
+ ],
+ "props": [
+  {
+   "id": "mudapele_fogueira",
+   "dx": 6,
+   "dz": -11,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_fogueira",
+   "dx": -10,
+   "dz": 3,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_fogueira",
+   "dx": 10,
+   "dz": 1,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_varal",
+   "dx": 11,
+   "dz": -7,
+   "facing": 1
+  },
+  {
+   "id": "mudapele_varal",
+   "dx": -10,
+   "dz": -7,
+   "facing": 3
+  },
+  {
+   "id": "mudapele_varal",
+   "dx": -5,
+   "dz": 11,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_varal",
+   "dx": 5,
+   "dz": 10,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_varal",
+   "dx": -4,
+   "dz": -20,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_raiz",
+   "dx": 25,
+   "dz": -12,
+   "facing": 1
+  },
+  {
+   "id": "mudapele_raiz",
+   "dx": 25,
+   "dz": 9,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_raiz",
+   "dx": -6,
+   "dz": 25,
+   "facing": 3
+  },
+  {
+   "id": "mudapele_raiz",
+   "dx": -23,
+   "dz": -15,
+   "facing": 2
+  },
+  {
+   "id": "mudapele_raiz",
+   "dx": 6,
+   "dz": 22,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_raiz",
+   "dx": -12,
+   "dz": 22,
+   "facing": 2
+  },
+  {
+   "id": "mudapele_raiz",
+   "dx": 7,
+   "dz": -24,
+   "facing": 1
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:grass_block",
+   "weight": 30
+  },
+  {
+   "block": "minecraft:moss_block",
+   "weight": 24
+  },
+  {
+   "block": "minecraft:podzol",
+   "weight": 20
+  },
+  {
+   "block": "minecraft:coarse_dirt",
+   "weight": 18
+  },
+  {
+   "block": "minecraft:dirt_with_roots",
+   "weight": 8
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    0,
+    -30
+   ],
+   "to": [
+    0,
+    -9
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    0,
+    -9
+   ],
+   "to": [
+    0,
+    -8
+   ],
+   "block": "minecraft:packed_mud"
+  },
+  {
+   "from": [
+    0,
+    -8
+   ],
+   "to": [
+    6,
+    -8
+   ],
+   "block": "minecraft:packed_mud"
+  },
+  {
+   "from": [
+    6,
+    -8
+   ],
+   "to": [
+    6,
+    -3
+   ],
+   "block": "minecraft:packed_mud"
+  },
+  {
+   "from": [
+    6,
+    -3
+   ],
+   "to": [
+    13,
+    -3
+   ],
+   "block": "minecraft:packed_mud"
+  },
+  {
+   "from": [
+    0,
+    -9
+   ],
+   "to": [
+    -8,
+    -9
+   ],
+   "block": "minecraft:packed_mud"
+  },
+  {
+   "from": [
+    -8,
+    -9
+   ],
+   "to": [
+    -8,
+    -3
+   ],
+   "block": "minecraft:packed_mud"
+  },
+  {
+   "from": [
+    -8,
+    -3
+   ],
+   "to": [
+    -13,
+    -3
+   ],
+   "block": "minecraft:packed_mud"
+  },
+  {
+   "from": [
+    0,
+    -9
+   ],
+   "to": [
+    0,
+    -8
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    0,
+    -8
+   ],
+   "to": [
+    6,
+    -8
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    6,
+    -8
+   ],
+   "to": [
+    6,
+    -2
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    6,
+    -2
+   ],
+   "to": [
+    13,
+    -2
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    13,
+    -2
+   ],
+   "to": [
+    13,
+    4
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    0,
+    -9
+   ],
+   "to": [
+    0,
+    -8
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    0,
+    -8
+   ],
+   "to": [
+    6,
+    -8
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    6,
+    -8
+   ],
+   "to": [
+    6,
+    2
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    6,
+    2
+   ],
+   "to": [
+    7,
+    2
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    7,
+    2
+   ],
+   "to": [
+    7,
+    7
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    7,
+    7
+   ],
+   "to": [
+    -9,
+    7
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -9,
+    7
+   ],
+   "to": [
+    -9,
+    6
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -9,
+    6
+   ],
+   "to": [
+    -14,
+    6
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -14,
+    6
+   ],
+   "to": [
+    -19,
+    6
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -19,
+    6
+   ],
+   "to": [
+    -19,
+    12
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    0,
+    -9
+   ],
+   "to": [
+    0,
+    -17
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    0,
+    -17
+   ],
+   "to": [
+    9,
+    -17
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    0,
+    -9
+   ],
+   "to": [
+    0,
+    -13
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    0,
+    -13
+   ],
+   "to": [
+    -7,
+    -13
+   ],
+   "block": "minecraft:coarse_dirt"
+  }
+ ],
+ "notes": "Praça de terra batida ao redor do totem; a frente (-z) fica aberta como eixo de chegada e o crânio olha para lá. Fogo só no chão (fogueiras e caldeirão), sem lanternas em postes. Fora dos .mcstructure e por conta do gerador: capim e samambaia espalhados (~16% do solo de grama/musgo, nunca nos caminhos), árvores altas de selva com cipós e raízes grandes em anel a partir do raio 30, penumbra e vaga-lumes. Caminhos com 2 blocos de largura: o segmento vai de from a to ocupando também +1 em x e em z, só no piso e só onde não há construção em y=1. dx/dz = célula central da construção já girada (canto = dx - largura//2)."
+}
