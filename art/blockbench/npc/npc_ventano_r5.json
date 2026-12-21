@@ -1,0 +1,11 @@
+{
+  "entity": "npc_ventano_r5",
+  "generator": "art_npcs",
+  "geometry_identifier": "geometry.fendas.npc_ventano_r5",
+  "animations": [],
+  "textures": {
+    "color": "npc/ventano_r5",
+    "glow": "npc/ventano_r5_glow",
+    "mer": "npc/ventano_r5_mer"
+  }
+}
