@@ -1,0 +1,11 @@
+{
+  "entity": "npc_forjado_r2",
+  "generator": "art_npcs",
+  "geometry_identifier": "geometry.fendas.npc_forjado_r2",
+  "animations": [],
+  "textures": {
+    "color": "npc/forjado_r2",
+    "glow": "npc/forjado_r2_glow",
+    "mer": "npc/forjado_r2_mer"
+  }
+}
