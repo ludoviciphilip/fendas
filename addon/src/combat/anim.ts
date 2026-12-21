@@ -1,0 +1,118 @@
+/**
+ * v0.5 — sistema de animação client-driven do jogador ("combate visual").
+ *
+ * DIAGNÓSTICO (ver docs/DESIGN.md [v0.5] para a versão completa):
+ *  `Entity.playAnimation()` funciona em mobs/NPCs comuns, mas na entidade
+ *  `minecraft:player` ele não produz nenhum efeito visível: o player.json/
+ *  player.entity.json vanilla só expõe UM ponto de entrada em
+ *  `scripts.animate` ("root" → controller.animation.player.root), e esse
+ *  controller nunca lê animações soltas tocadas por script — ele decide
+ *  sozinho, a cada frame, o que tocar nos braços/pernas (idle, ataque
+ *  vanilla, remar, atirar...). Uma chamada solta de playAnimation entra
+ *  numa pilha que o próprio controller do jogador sobrescreve no frame
+ *  seguinte. Resultado: nada muda (é um bug/limitação conhecida do
+ *  Bedrock, não um erro de uso). Além disso o modelo em primeira pessoa
+ *  usa bones e sub-controllers próprios (first_person_attack_controller),
+ *  então mesmo se a chamada "pegasse" em 3ª pessoa o atacante não veria
+ *  nada em 1ª pessoa.
+ *
+ * SOLUÇÃO: substituir o player.entity.json (RP) e o player.json (BP) pelos
+ *  arquivos vanilla exatos (`ref/vanilla_rp`, `ref/vanilla_bp`) + duas
+ *  entity properties client_sync (`fendas:act` int, `fendas:act_n` int de
+ *  paridade p/ re-disparar a mesma ação duas vezes seguidas) + um NOVO
+ *  animation controller (`controller.animation.fendas.player_acts`,
+ *  RP/animation_controllers/fendas_player_acts.animation_controllers.json)
+ *  adicionado a `scripts.animate` DEPOIS de "root", para que ele blende por
+ *  cima nos bones que especificar (rightArm/leftArm/body/head/pernas) —
+ *  o script só grava as duas properties com `Entity.setProperty`, o RP
+ *  decide sozinho (via `query.property`) qual animação tocar.
+ *  CAVEAT não verificável neste ambiente: não é possível confirmar em um
+ *  cliente real que a engine não exige nenhum toggle de "Experimentos"
+ *  para `client_sync` properties na entidade `minecraft:player`
+ *  especificamente (outros add-ons que mexem em player.json, como "More
+ *  Body Actions", pedem "Beta APIs" — mas por causa do uso de Script API
+ *  deles, não necessariamente pela property em si). Testar com Luis no
+ *  cliente antes de deploy; se o controller não disparar nada, o fallback
+ *  documentado é usar apenas comandos `/playanimation` via scriptevent
+ *  (mesmo princípio, sem properties) — ver docs/DESIGN.md.
+ */
+import { Entity, Player } from "@minecraft/server";
+import { anim as rawAnim } from "../core/util";
+
+// Mantido em sincronia com ACTS em scripts/gen_player_anims.py — a ordem
+// É o índice usado na entity property `fendas:act` (int). "none" = 0.
+export const ACTS = [
+  "none",
+  "s_c1", "s_c2", "s_c3", "s_fin", "s_heavy",
+  "a_c1", "a_c2", "a_fin", "a_heavy",
+  "m_c1", "m_fin", "m_heavy",
+  "sp_c1", "sp_c2", "sp_c3", "sp_fin", "sp_heavy",
+  "t_c1", "t_c2", "t_fin", "t_heavy",
+  "f_c1", "f_c2", "f_c3", "f_fin", "f_heavy",
+  "dodge", "dash", "slide", "mantle", "parry",
+  "cast_forward", "cast_raise", "roar", "slam", "palm", "volley",
+] as const;
+export type ActName = (typeof ACTS)[number];
+const ACT_INDEX: Record<string, number> = Object.fromEntries(ACTS.map((a, i) => [a, i]));
+
+/** famílias de arma → prefixo usado nos ids de ação (ver combat.ts FAM) */
+export const FAM_PREFIX: Record<string, string> = {
+  sword: "s",
+  axe: "a",
+  mace: "m",
+  spear: "sp",
+  trident: "t",
+  fists: "f",
+};
+/** id de ação de um passo de combo (1-based) para a família dada */
+export function comboActId(familyId: string, step: number): ActName {
+  const pfx = FAM_PREFIX[familyId] ?? "f";
+  return `${pfx}_c${step}` as ActName;
+}
+export function finisherActId(familyId: string): ActName {
+  const pfx = FAM_PREFIX[familyId] ?? "f";
+  return `${pfx}_fin` as ActName;
+}
+export function heavyActId(familyId: string): ActName {
+  const pfx = FAM_PREFIX[familyId] ?? "f";
+  return `${pfx}_heavy` as ActName;
+}
+
+// --------------- liga/desliga (opção do Diário → Opções, fica a cargo da UI) ---------------
+const disabled = new Set<string>();
+export function setAnimEnabled(p: Player, enabled: boolean) {
+  if (enabled) disabled.delete(p.id);
+  else disabled.add(p.id);
+}
+export function isAnimEnabled(p: Player): boolean {
+  return !disabled.has(p.id);
+}
+
+// --------------- disparo ---------------
+const parity = new Map<string, number>();
+/**
+ * Toca a ação `name` no jogador via entity properties (client-driven,
+ * funciona em 1ª e 3ª pessoa). Para entidades que não são Player, cai no
+ * `playAnimation` de sempre (mobs/NPCs não têm o problema acima).
+ */
+export function playAct(e: Entity, name: ActName | string) {
+  if (!(e instanceof Player)) {
+    rawAnim(e, name);
+    return;
+  }
+  if (!isAnimEnabled(e)) return;
+  const idx = ACT_INDEX[name];
+  if (idx === undefined) {
+    rawAnim(e, name); // nome desconhecido: melhor tocar algo do que nada
+    return;
+  }
+  const par = (parity.get(e.id) ?? 0) ^ 1;
+  parity.set(e.id, par);
+  try {
+    e.setProperty("fendas:act_n", par);
+    e.setProperty("fendas:act", idx);
+  } catch {
+    // property ausente (RP/BP antigos sem o override) — fallback antigo
+    rawAnim(e, name);
+  }
+}

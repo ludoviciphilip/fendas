@@ -11,6 +11,9 @@ import { SANT } from "../realm/arquipelago";
 import { startExpedition } from "../dungeon/expedicao";
 import { RACES, RACE_BY_ID, RaceDef } from "../races/defs";
 import { oficiosMenu } from "./oficios_menu";
+import { CAMERA_LABEL, CameraMode, getCameraMode, setCameraMode } from "../core/camera";
+import { feelEnabled, setFeelEnabled } from "../combat/feel";
+import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -326,17 +329,27 @@ async function classInfo(p: Player): Promise<void> {
   if (res.selection === 1) return openDiario(p);
 }
 
+const CAM_MODES: CameraMode[] = ["vanilla", "ombro", "ombro_esq", "batalha"];
 async function optionsMenu(p: Player) {
   const d = getData(p);
+  const cur = getCameraMode(p);
   const res = await new ModalFormData()
     .title("Opções")
     .dropdown("Esquiva", ["Agachar + Pular", "Agachar duas vezes rápido"], { defaultValueIndex: d.dodge === "sj" ? 0 : 1 })
     .toggle("Mostrar barras (HUD)", { defaultValue: d.hud })
+    .dropdown("Câmera", CAM_MODES.map((m) => CAMERA_LABEL[m]), { defaultValueIndex: Math.max(0, CAM_MODES.indexOf(cur)) })
+    .toggle("Tremor de câmera e impacto", { defaultValue: feelEnabled(p) })
+    .toggle("Animações de combate próprias", { defaultValue: isAnimEnabled(p) })
     .show(p);
   if (res.canceled || !res.formValues) return;
-  d.dodge = res.formValues[0] === 0 ? "sj" : "dd";
-  d.hud = !!res.formValues[1];
+  const v = res.formValues;
+  d.dodge = v[0] === 0 ? "sj" : "dd";
+  d.hud = !!v[1];
   markDirty(p);
+  const mode = CAM_MODES[Number(v[2]) || 0];
+  if (mode !== cur) setCameraMode(p, mode);
+  setFeelEnabled(p, !!v[3]);
+  setAnimEnabled(p, !!v[4]);
   msg(p, "§aOpções salvas.");
 }
 
@@ -348,7 +361,9 @@ async function helpMenu(p: Player): Promise<void> {
         T("Combate"),
         "§7• Atacar = golpe leve (12 stamina)",
         "§7• Agachar + Atacar = golpe pesado (28 stamina, x1,6 de dano, quebra postura)",
-        "§7• Agachar + Pular = esquiva com invencibilidade (25 stamina)",
+        "§7• Agachar + Pular = esquiva com invencibilidade (25 stamina); no começo dela = esquiva perfeita",
+        "§7• Golpes no ritmo encadeiam um combo; o último é um finalizador em área",
+        "§7• Pular duas vezes = dash (no ar também) · Agachar correndo = deslizar",
         "§7• Stamina zerada = 1,5 s sem fôlego: golpes fracos, sem esquiva",
         "§7• Golpes pelas costas são críticos",
         "",
@@ -362,7 +377,7 @@ async function helpMenu(p: Player): Promise<void> {
         "§7• Pise nos ladrilhos azuis para viajar entre ilhas",
         "§7• Cair no vazio ou ser derrubado não mata: você volta ao Santuário e perde parte do XP do nível",
         "§7• Púlpito = Quadro de Missões · Magnetita = Altar de Expedição · Barril = Mercador",
-        "§7• Trono: exige 3 Selos do Vento (Nomeados). Toque o sino para invocar Zéfira.",
+        "§7• Ilha do Trono: toque o sino para invocar Zéfira (fiquem todos na arena).",
       ].join("\n")
     )
     .button("§7Voltar")

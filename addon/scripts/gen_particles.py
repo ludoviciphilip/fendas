@@ -354,42 +354,12 @@ anims = {
     "animation.fendas.volley": anim(0.6, {
         "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [-90, 15, 0]), (0.45, [-90, 15, 0]), (0.6, [0, 0, 0]))},
         "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [-90, -30, 0]), (0.3, [-85, -60, 0]), (0.35, [-90, -10, 0]), (0.6, [0, 0, 0]))}}),
-    "animation.fendas.heavy": anim(0.5, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.15, [-170, -20, 0]), (0.28, [-40, 20, 0]), (0.5, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.15, [-6, 20, 0]), (0.28, [12, -20, 0]), (0.5, [0, 0, 0]))}}),
-    "animation.fendas.dodge": anim(0.35, {
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.1, [25, 0, 0]), (0.35, [0, 0, 0]))},
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [40, 0, 20]), (0.35, [0, 0, 0]))},
-        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [40, 0, -20]), (0.35, [0, 0, 0]))},
-        "rightLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-40, 0, 0]), (0.35, [0, 0, 0]))},
-        "leftLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-40, 0, 0]), (0.35, [0, 0, 0]))}}),
-    # ---- v0.4: combo de golpes leves (1-2-3 + finalizador) e movimentação ----
-    "animation.fendas.combo1": anim(0.3, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.08, [-70, 10, 0]), (0.18, [-50, -10, 0]), (0.3, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.08, [4, -8, 0]), (0.3, [0, 0, 0]))}}),
-    "animation.fendas.combo2": anim(0.28, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.07, [-60, -25, 10]), (0.16, [-45, 20, 0]), (0.28, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.07, [4, 10, 0]), (0.28, [0, 0, 0]))}}),
-    "animation.fendas.combo3": anim(0.26, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.06, [-90, 0, 25]), (0.14, [-30, 0, -10]), (0.26, [0, 0, 0]))},
-        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.06, [-30, 0, -20]), (0.26, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.06, [6, 0, 0]), (0.26, [0, 0, 0]))}}),
-    "animation.fendas.finisher": anim(0.4, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [-160, -30, 0]), (0.22, [10, 30, 0]), (0.4, [0, 0, 0]))},
-        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [-80, 20, 0]), (0.22, [0, 0, 0]), (0.4, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.1, [10, -15, 0]), (0.22, [-6, 15, 0]), (0.4, [0, 0, 0]))}}),
-    "animation.fendas.dash": anim(0.25, {
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.08, [18, 0, 0]), (0.25, [0, 0, 0]))},
-        "rightLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [35, 0, 0]), (0.25, [0, 0, 0]))},
-        "leftLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-35, 0, 0]), (0.25, [0, 0, 0]))}}),
-    "animation.fendas.slide": anim(0.4, {
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.1, [35, 0, 0]), (0.4, [0, 0, 0]))},
-        "rightLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-55, 0, 10]), (0.4, [0, 0, 0]))},
-        "leftLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-55, 0, -10]), (0.4, [0, 0, 0]))}}),
-    "animation.fendas.mantle": anim(0.3, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.12, [-150, 0, 0]), (0.3, [0, 0, 0]))},
-        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.12, [-150, 0, 0]), (0.3, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.12, [-15, 0, 0]), (0.3, [0, 0, 0]))}}),
+    # v0.5: combo/finalizador/pesado por família de arma e movimentação
+    # (dodge/dash/slide/mantle/parry) migraram para
+    # scripts/gen_player_anims.py + RP/animations/fendas_player_acts.animation.json,
+    # disparados via entity properties (ver combat/anim.ts). Os nomes antigos
+    # (combo1/2/3, finisher, heavy, dodge, dash, slide, mantle) não são mais
+    # gerados aqui — só as animações de conjuração abaixo continuam.
 }
 (RP / "animations").mkdir(parents=True, exist_ok=True)
 (RP / "animations" / "fendas_player.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, indent=1))

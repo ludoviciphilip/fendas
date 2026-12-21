@@ -4,7 +4,6 @@ import {
   COL,
   add,
   alive,
-  anim,
   dealDamage,
   enemiesNear,
   fx,
@@ -21,6 +20,7 @@ import {
 } from "../core/util";
 import { getRT, maxMp, maxSt, spendMp, spendSt, total } from "../combat/state";
 import { addPostureExt, getMarks } from "../combat/combat";
+import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
 import { RACE_BY_ID } from "../races/defs";

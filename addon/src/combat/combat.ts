@@ -15,7 +15,6 @@ import {
   COL,
   RGBA,
   alive,
-  anim,
   basisFromYaw,
   dealDamage,
   enemiesNear,
@@ -29,6 +28,8 @@ import {
   sub,
   up,
 } from "../core/util";
+import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
+import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import {
   applyVigor,
   exhausted,
@@ -278,6 +279,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
         fx(p.dimension, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: COL.branco, count: perfect ? 22 : 14, speed: perfect ? 4.5 : 3, size: 0.1 });
         fx(p.dimension, "fendas:ring", { ...p.location, y: p.location.y + 0.2 }, { color: COL.vento, radius: perfect ? 2 : 1.5, count: 20 });
         sound(p.dimension, "random.orb", p.location, 0.5, perfect ? 2.2 : 2);
+        if (perfect) hitFeel(p, "perfectDodge");
       });
       return;
     }
@@ -483,7 +485,8 @@ export function tryDodge(p: Player) {
   } catch {}
   r.dodgeStartTick = t;
   r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * 1.5) : IFRAMES);
-  anim(p, "dodge");
+  playAct(p, "dodge");
+  dodgeFeel(p);
   fx(p.dimension, "fendas:smoke", { ...p.location, y: p.location.y + 0.4 }, { color: [0.85, 0.88, 0.95, 0.6], count: 6, radius: 0.3, size: 0.35, speed: 0.4 });
   fx(p.dimension, "fendas:mote", { ...p.location, y: p.location.y + 1 }, { color: COL.vento, count: 6, speed: 0.8, size: 0.08 });
   // rastro de "pós-imagem" ao longo da trajetória
@@ -505,7 +508,8 @@ export function tryDash(p: Player) {
     p.clearVelocity();
     p.applyImpulse({ x: fwd.x * DASH_SPEED, y: 0.08, z: fwd.z * DASH_SPEED });
   } catch {}
-  anim(p, "dash");
+  playAct(p, "dash");
+  dashFeel(p);
   afterimage(p, COL.vento);
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.4, 1.3);
 }
@@ -520,7 +524,8 @@ export function tryAirDash(p: Player) {
   try {
     p.applyImpulse({ x: fwd.x * AIRDASH_SPEED, y: 0.12, z: fwd.z * AIRDASH_SPEED });
   } catch {}
-  anim(p, "dash");
+  playAct(p, "dash");
+  dashFeel(p);
   afterimage(p, COL.gelo);
 }
 /** deslize; gatilho: agachar enquanto correndo */
@@ -535,7 +540,7 @@ export function trySlide(p: Player) {
   try {
     p.applyImpulse({ x: fwd.x * SLIDE_SPEED, y: 0, z: fwd.z * SLIDE_SPEED });
   } catch {}
-  anim(p, "slide");
+  playAct(p, "slide");
   fx(p.dimension, "fendas:smoke", p.location, { color: [0.6, 0.6, 0.6, 0.5], count: 8, radius: 0.4 });
   sound(p.dimension, "mob.rabbit.jump", p.location, 0.5, 0.7);
 }
@@ -568,7 +573,7 @@ function tryMantle(p: Player) {
       r.mantleCdUntil = t + MANTLE_CD;
       p.clearVelocity();
       p.applyImpulse({ x: fwd.x * 0.35, y: 0.55, z: fwd.z * 0.35 });
-      anim(p, "mantle");
+      playAct(p, "mantle");
       fx(p.dimension, "fendas:mote", up(loc, 1.2), { color: COL.vento, count: 8, speed: 0.6, size: 0.09 });
     }
   } catch {}
@@ -602,7 +607,12 @@ export function startCombat() {
     if (heavy) {
       r.heavyUntil = t + 8;
       r.comboStep = 0; // golpe pesado quebra a sequência de golpes leves
-      system.run(() => anim(p, "heavy"));
+      const mainhandHeavy = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      const heavyFam = weaponFamily(mainhandHeavy);
+      system.run(() => {
+        playAct(p, heavyActId(heavyFam.id));
+        hitFeel(p, "heavy");
+      });
     } else {
       r.heavyUntil = 0;
       // v0.4: combo — avança com ritmo, quebra se perder a janela, pune o spam
@@ -629,11 +639,12 @@ export function startCombat() {
       r.pendingFamily = fam.id;
       r.pendingExpiry = t + 4;
       if (spam) cost *= 1.4; // custa mais e não progride: pune o botão-espeto
-      const animName = fam.animSteps[Math.min(step, fam.animSteps.length) - 1];
       const big = step === fam.steps;
+      const actId = big ? finisherActId(fam.id) : comboActId(fam.id, step);
       system.run(() => {
-        anim(p, animName);
+        playAct(p, actId);
         slashArc(p, fam.color, big);
+        hitFeel(p, big ? "finisher" : step > 1 ? "combo" : "light");
       });
     }
     if (exhausted(p) || !spendSt(p, cost)) r.weakUntil = now() + 8;

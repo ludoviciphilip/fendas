@@ -165,6 +165,8 @@ export function fx(dim: Dimension, id: string, loc: Vector3, o: FxOpts = {}) {
   }
 }
 export const up = (l: Vector3, dy: number): Vector3 => ({ x: l.x, y: l.y + dy, z: l.z });
+/** limita um valor a [lo, hi] (v0.5: câmera/game feel usam para não estourar intensidade) */
+export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 /** anima o jogador (RP/animations/fendas_player.animation.json) */
 export function anim(e: Entity, name: string, blend = 0.15) {
   try {

@@ -27,6 +27,7 @@ import { launch } from "../combat/projectiles";
 import { spawnMob, rewardItems } from "../realm/mobs";
 import { addXp } from "../combat/state";
 import { makeKey, makeLegendary, Legendary } from "../core/items";
+import { zefiraIntroCam } from "../core/camera";
 
 const BOSS = "fendas:zefira";
 const ARENA_R = 22;
@@ -108,6 +109,9 @@ export function summonZefira(p?: Player): boolean {
       showTitle(pl, "§bZéfira", { subtitle: "§7a Rainha da Tempestade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
     } catch {}
   sound(dim, "mob.wither.spawn", TRONO.c, 1, 1.3);
+  try {
+    zefiraIntroCam(players, e.location);
+  } catch {}
   ring(dim, "minecraft:white_smoke_particle", { ...TRONO.c, y: TRONO.c.y + 1.2 }, 4, 30);
   fx(dim, "fendas:spiral", TRONO.c, { color: COL.raio, radius: 3, count: 80, speed: 6 });
   fx(dim, "fendas:feathers", { ...TRONO.c, y: TRONO.c.y + 3 }, { color: COL.branco, count: 30, radius: 2, speed: 3 });
