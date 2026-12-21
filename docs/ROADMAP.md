@@ -103,6 +103,12 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - **Travessia:** correntes de vento que levam de ilha em ilha, planador/asas (impulso por script), montaria alada, e os
   ladrilhos viram uma rede de santuários descobertos (viagem rápida só para onde você já foi).
 - **O Santuário continua o hub seguro** (NPCs, Mercador, Oráculo, Quadro, volta ao Overworld).
+- **A testar no início da 0.12: subdimensões com céu próprio (ideia do grupo, 21/12).** A dimensão em JSON aceita um
+  `minecraft:default_biome`, inclusive bioma customizado, que define cor de céu e neblina. Plano:
+  - Regiões abertas ficam na mesma dimensão, para manter o voo e o horizonte contínuos. A neblina muda por jogador (`/fog push`).
+  - Subdimensão só onde a passagem faz sentido: Picos de Tempestade, Mar de Nuvens, dungeons grandes e arenas de chefe.
+  - Protótipo antes de decidir: 1 dimensão extra com bioma próprio + 1 neblina por região, sem Experimental. Medir tela de
+    carregamento, grupo dividido entre dimensões, transição da neblina e resultado com e sem Vibrant Visuals.
 - **Direção de arte (grupo, 21/12): épico e celestial, igual aos concepts da wiki** (`docs/concept/ref_raw/av_*`, `arq_*`).
   O concept de cada região é o alvo do construtor, e a região só fecha com comparação lado a lado (concept × print do jogo):
   - Escala: ilhas com falésias fundas por baixo, ruínas altas e sempre outra ilha grande visível no horizonte.
