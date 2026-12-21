@@ -78,6 +78,42 @@ def bread():
     return p
 
 
+def loaf(dome=False):
+    """pao redondo: casca lisa, so a base escurece; domo claro com um corte."""
+    def p(f, u, v, W, H):
+        crust, top, score = hexc("ac6c2c"), hexc("da9a4c"), hexc("f2d694")
+        if f == "up":
+            if dome and abs((u - W / 2 + .5) - (v - H / 2 + .5)) < .8 and 0 < u < W - 1:
+                return score
+            return tone(top, -.14 if u in (0, W - 1) or v in (0, H - 1) else .12)
+        if f == "down":
+            return tone(crust, -.4)
+        col = top if dome else (tone(crust, -.3) if v == H - 1 else crust)
+        return tone(col, -.18) if u in (0, W - 1) and W > 2 else col
+    return p
+
+
+def kerchief(h, seed=0, edge=False):
+    """pano de lenco: rugas diagonais suaves (sem pregas verticais de chapeu) e bainha escura."""
+    c = hexc(h)
+
+    def p(f, u, v, W, H):
+        if f == "down":
+            return tone(c, -.3)
+        k = (u + (v if u < W / 2 else -v) + seed * 5) % 13
+        col = tone(c, .04 if f == "up" else 0)
+        if k == 0:
+            col = tone(col, -.13)
+        elif k in (1, 2):
+            col = tone(col, .1)
+        if edge and f == "north" and v == H - 1:
+            col = tone(c, -.3)
+        elif f not in ("up", "down") and v == H - 1 and H > 2:
+            col = tone(col, -.18)
+        return col
+    return p
+
+
 def plank(h="7c5230"):
     """tabua: veios no sentido do comprimento."""
     c = hexc(h)
@@ -141,8 +177,9 @@ def padeira():
     cream = folds("d3c4a6", 8, FLOUR)
     cream_d = folds("c4b291", 8, FLOUR, hem=True)
     band = linen("b6a382")
-    scarf = folds("d4c6a8", 5, "f4eee0")
-    scarf_d = folds("c3b290", 5)
+    scarf = kerchief("d8cbae")
+    scarf_d = kerchief("bfae8c", 1)
+    brim = kerchief("d8cbae", 2, True)
     locks = hair(HAIR, "70482c")
     shoe = worn(leather("704a2e", "a87c52"))
     wd = plank()
@@ -203,8 +240,11 @@ def padeira():
     line(m, "body", "pa_pescoco", (.2, 16.5), (2.0, 16.9), 1.1, -6.2, -4.5, wd)
     m.box("body", "pa_tabua", (.8, 16.5, -8.8), (8.6, 17.5, -4.6), wd)
     m.box("body", "pa_tabua_aba", (.8, 16.3, -9.1), (8.6, 17.1, -8.8), plank("68421f"))
-    m.box("body", "pao", (1.9, 17.4, -8.3), (7.7, 20.0, -5.1), bread())
-    m.box("body", "pao_topo", (2.8, 19.9, -7.8), (6.8, 20.9, -5.6), bread())
+    # dois paes redondos: planta octogonal (duas caixas cruzadas) + domo
+    for n, cx, cz in (("a", 2.8, -6.0), ("b", 6.9, -7.1)):
+        m.box("body", f"pao_{n}", (cx - 1.95, 17.45, cz - 1.15), (cx + 1.95, 19.1, cz + 1.15), loaf())
+        m.box("body", f"pao_{n}_lado", (cx - 1.3, 17.4, cz - 1.75), (cx + 1.3, 19.05, cz + 1.75), loaf())
+        m.box("body", f"pao_{n}_domo", (cx - 1.3, 19.0, cz - 1.15), (cx + 1.3, 19.95, cz + 1.15), loaf(True))
 
     # cabeca
     face = pixmap([
@@ -231,26 +271,29 @@ def padeira():
     m.box("head", "cabeca", (-4.5, 23.4, -4.2), (4.5, 31.4, 4.2), per(skin, north=face, south=locks, up=locks, east=temple(SKIN, locks),
                                                                   west=temple(SKIN, locks)))
     m.box("head", "nariz", (-.8, 25.8, -4.65), (.8, 27.0, -4.2), flat("c99470", False))
-    m.pair(("head", "head"), "cabelo_lado", (-5.0, 24.8, -2.8), (-4.3, 30.8, 3.6), locks)
+    m.pair(("head", "head"), "cabelo_lado", (-4.75, 24.8, -2.8), (-4.3, 30.8, 3.6), locks)
     m.pair(("head", "head"), "mecha", (-4.95, 24.6, -4.45), (-3.9, 30.6, -3.3), locks)
     m.pair(("head", "head"), "franja", (-4.2, 29.6, -4.6), (-1.2, 30.8, -4.1), locks)
     m.box("head", "cabelo_tras", (-4.8, 23.6, 3.3), (4.8, 28.0, 4.9), locks)
-    m.box("head", "coque", (-2.8, 23.2, 4.4), (2.6, 26.6, 6.4), locks)
-    m.box("head", "coque_volta", (-1.8, 22.6, 4.8), (1.6, 23.4, 6.0), locks)
+    m.box("head", "coque", (-2.8, 22.9, 4.1), (2.6, 25.8, 5.8), locks)
+    m.box("head", "coque_volta", (-1.8, 22.3, 4.5), (1.6, 23.1, 5.5), locks)
 
-    # lenco: faixa na testa, copa em degraus, pano caindo atras, no de lado
-    m.box("head", "lenco_testa", (-5.0, 30.4, -4.8), (5.0, 32.2, -3.6), scarf)
-    m.box("head", "lenco_vinco", (-4.6, 30.1, -4.95), (4.6, 30.7, -4.5), scarf_d)
-    m.box("head", "lenco_topo", (-5.05, 31.3, -4.3), (5.05, 32.5, 4.6), scarf)
-    m.box("head", "lenco_copa", (-3.8, 32.4, -2.8), (3.8, 33.1, 3.6), scarf)
-    m.pair(("head", "head"), "lenco_lado", (-5.3, 28.8, -1.6), (-4.5, 31.6, 4.6), scarf_d)
-    m.box("head", "lenco_tras", (-5.2, 27.4, 3.7), (5.2, 31.8, 5.4), scarf)
-    m.box("head", "lenco_bico", (-3.2, 26.0, 4.6), (3.2, 27.8, 5.6), scarf_d)
-    m.box("head", "lenco_bico_ponta", (-1.5, 25.0, 4.7), (1.5, 26.2, 5.4), scarf_d)
-    m.box("head", "lenco_no", (-6.4, 25.8, 2.6), (-4.4, 28.2, 4.8), scarf)
-    m.box("head", "lenco_ponta_a", (-8.0, 25.0, 2.9), (-5.8, 26.6, 4.2), scarf, rot=[0, 0, 20], pivot=[-6, 26, 3.5])
-    m.box("head", "lenco_ponta_b", (-6.9, 23.4, 3.1), (-5.5, 26.2, 4.4), scarf_d, rot=[0, 0, -16],
-          pivot=[-6, 26, 3.7])
+    # lenco de pano baixo, colado ao cranio: testa em arco, abas nas temporas, bico na nuca e no pequeno
+    m.box("head", "lenco_testa", (-2.6, 31.2, -4.6), (2.6, 31.7, -4.1), brim)
+    m.pair(("head", "head"), "lenco_canto", (-4.65, 30.5, -4.75), (-2.6, 31.65, -4.15), brim)
+    m.pair(("head", "head"), "lenco_quina", (-4.95, 29.4, -4.7), (-4.0, 30.7, -4.1), brim)
+    m.box("head", "lenco_topo", (-4.65, 31.3, -4.25), (4.65, 31.75, 4.5), scarf)
+    m.pair(("head", "head"), "lenco_lado", (-5.0, 28.0, -3.9), (-4.5, 30.3, -2.4), scarf_d)
+    m.pair(("head", "head"), "lenco_fonte", (-5.05, 29.0, -2.6), (-4.45, 31.6, 4.6), scarf)
+    m.box("head", "lenco_copa", (-3.0, 31.7, -3.0), (3.0, 32.15, 3.4), scarf)
+    m.pair(("head", "head"), "lenco_caida", (-5.0, 28.0, 1.4), (-4.45, 29.2, 4.6), scarf)
+    m.box("head", "lenco_tras", (-4.9, 27.6, 4.2), (4.9, 31.7, 5.05), scarf)
+    m.box("head", "lenco_bico", (-3.1, 26.2, 4.6), (3.1, 27.8, 5.3), scarf_d)
+    m.box("head", "lenco_bico_meio", (-1.9, 25.0, 4.75), (1.9, 26.4, 5.9), scarf_d)
+    m.box("head", "lenco_bico_ponta", (-.8, 23.9, 5.2), (.8, 25.2, 6.2), scarf_d)
+    m.box("head", "lenco_no", (-1.1, 27.2, 4.9), (1.1, 28.6, 6.0), scarf)
+    m.pair(("head", "head"), "lenco_ponta", (-2.5, 26.4, 5.2), (-.9, 27.4, 5.75), scarf,
+           rot=[0, 0, 24], pivot=[-.9, 27.4, 5.4])
     write(mirror(m), "npc_herdeiro_r3")
 
 

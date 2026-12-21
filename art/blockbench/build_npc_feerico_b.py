@@ -64,6 +64,35 @@ def drape(h, spots=(), size=(19, 17), seed=0):
     return blotch(base, spots, size, seed)
 
 
+def cape(h, patches=(), n=3, hem=0):
+    """manto caido: poucas dobras verticais continuas, que abrem para baixo."""
+    c = hexc(h)
+
+    def p(f, u, v, W, H):
+        if f == "up":
+            return tone(c, .12)
+        if f == "down":
+            return tone(c, -.3)
+        col = c
+        if f in ("north", "south"):
+            t = v / max(1, H - 1)
+            x = (u + .5 - W / 2) / (1 + .35 * t) + W / 2
+            step = W / n
+            k = (x % step) / step
+            col = tone(c, .2 if .2 <= k < .42 else (-.24 if .68 <= k < .86 else (.07 if k < .55 else -.07)))
+            if v < 2:
+                col = tone(c, .14)
+            for px_, py, pw, ph, ph_c in patches:
+                if px_ <= u / W < px_ + pw and py <= t < py + ph and (u + v * 2) % 7:
+                    col = tone(hexc(ph_c), -.08 if k >= .68 else .04)
+        else:
+            col = tone(c, -.14)
+        if hem and v >= H - 1 - (0, 1, 0, 0, 2, 1)[(u + SIDE[f]) % 6]:
+            col = tone(col, -.24)
+        return col
+    return p
+
+
 def profile(skin, locks, rows, pal):
     """lado da cabeca: metade da frente e' rosto de perfil, o resto cabelo. Colunas: frente -> tras."""
     art = pixmap([r.replace("h", ".") for r in rows], pal, base=locks)
@@ -168,7 +197,7 @@ def fiandeira():
     tunic = blotch("9c8c90", moss)
     tunic_l = blotch("b4a4aa", moss, seed=5)
     under = blotch("5c6c48", [(2, 1, 4, 4, "7c6878"), (10, 6, 4, 3, "465438"), (6, 11, 3, 3, "879060")], (15, 14))
-    cloak = drape("7e6670", [(2, 3, 5, 4, "6c7048"), (12, 11, 4, 5, "887c54"), (8, 18, 5, 3, "605444"),
+    cloak = drape("927a86", [(2, 3, 5, 4, "6c7048"), (12, 11, 4, 5, "887c54"), (8, 18, 5, 3, "605444"),
                              (16, 4, 3, 3, "94787c")], (21, 23))
     hood = drape("a08e7e", [(1, 1, 4, 3, "768048"), (9, 7, 5, 3, "687044"), (4, 11, 3, 2, "9c9460")], (16, 14))
     cuff = blotch("6e7c46", [(2, 0, 3, 2, "88904c"), (8, 3, 3, 2, "5a6438")], (13, 7))
@@ -187,8 +216,6 @@ def fiandeira():
     m.box("body", "tunica_saia", (-5.0, 8.4, -3.2), (5.0, 13.2, 3.3), tunic)
     for n, x0, x1, y in (("a", -5.2, -2.6, 5.6), ("b", -2.6, -.9, 6.6), ("c", 1.0, 3.0, 6.2), ("d", 3.0, 5.2, 5.2)):
         m.box("body", f"aba_{n}", (x0, y, -3.4), (x1, 8.6, -2.7), ragged(tunic_l, (2, 0, 1, 3, 0), -.35))
-    m.pair(("body", "body"), "aba_lado", (-5.2, 5.8, -2.8), (-4.5, 8.6, 3.2), ragged(tunic_l, (2, 0, 1, 3, 0), -.35))
-    m.box("body", "aba_tras", (-5.1, 6.0, 2.7), (5.1, 8.6, 3.5), ragged(tunic_l, (2, 0, 1, 3, 0), -.35))
     m.box("body", "remendo_saia", (2.0, 7.4, -3.75), (4.4, 9.8, -3.4), patch("62744c"))
 
     m.box("body", "torso", (-4.3, 13, -2.6), (4.3, 22.4, 2.6), tunic)
@@ -199,14 +226,21 @@ def fiandeira():
     # gola/echarpe e manto com capuz caido
     m.box("body", "echarpe", (-5.0, 20.8, -3.6), (5.0, 23.2, 3.6), cloak)
     m.box("body", "echarpe_dobra", (-3.8, 19.6, -3.9), (-1.2, 21.2, -3.2), cloak)
-    m.box("body", "echarpe_dobra_b", (1.4, 19.8, -3.85), (3.9, 21.2, -3.2), cloak)
-    m.box("mantle", "capuz_caido", (-4.6, 18.6, 3.2), (4.6, 23.0, 5.6), ragged(drape("5c4854"), (0, 1, 2, 3, 3, 2, 1, 0), .22))
-    m.box("mantle", "manto_alto", (-5.6, 14.6, 3.0), (5.6, 20.2, 4.5), cloak)
-    m.box("mantle", "manto_baixo", (-5.9, 9.6, 3.5), (5.9, 15.0, 4.8), ragged(cloak, (5, 2, 0, 3, 1, 4, 0, 0, 2), -.25))
-    for n, x0, x1, y in (("a", -5.9, -3.8, 7.6), ("c", 3.6, 5.9, 7.2)):
-        m.box("mantle", f"manto_ponta_{n}", (x0, y, 3.7), (x1, 9.8, 4.6), ragged(cloak, (1, 0, 2)))
-    m.box("mantle", "remendo_manto", (.6, 11.2, 4.7), (3.6, 14.0, 5.1), patch("647050"))
-    m.pair(("mantle", "mantle"), "manto_ombro", (-7.5, 17.6, .8), (-4.6, 22.0, 4.2), ragged(cloak, (3, 1, 0, 2), -.25))
+    # um manto so, caindo dos ombros: folha inclinada + duas abas que alargam para baixo
+    mc = "a68c9a"
+    lean = dict(rot=[-6, 0, 0], pivot=[0, 22.0, 3.6])
+    m.box("mantle", "manto_alto", (-4.6, 10.2, 3.1), (4.6, 22.0, 4.2),
+          cape(mc, [(.08, .5, .22, .16, "7c8456"), (.66, .22, .2, .14, "8c6c80")], 3, 1), **lean)
+    for n, x0, x1, px, a in (("e", -5.7, -3.3, -3.9, -5), ("d", 3.3, 5.7, 3.9, 5)):
+        m.box("mantle", f"manto_lado_{n}", (x0, 9.9, 3.0), (x1, 21.8, 4.05), cape(mc, (), 1, 1),
+              rot=[-6, 0, a], pivot=[px, 22.0, 3.6])
+    # barra irregular, no mesmo plano da folha
+    for n, x0, x1, y in (("a", -5.6, -3.0, 6.4), ("c", -1.0, 1.6, 7.4), ("d", 3.6, 5.8, 8.2)):
+        m.box("mantle", f"manto_ponta_{n}", (x0, y, 3.15), (x1, 10.4, 4.12), cape(mc, (), 1, 1), **lean)
+    m.box("mantle", "remendo_manto", (1.0, 12.4, 4.05), (3.8, 15.0, 4.45), patch("748460"), **lean)
+    # capuz caido em bico sobre o manto
+    m.box("mantle", "capuz_caido", (-4.0, 20.0, 3.4), (4.0, 23.0, 5.3), cape("8a7080", n=2, hem=1))
+    m.box("mantle", "capuz_bico", (-2.2, 18.2, 3.8), (2.2, 20.2, 5.0), cape("8a7080", n=1, hem=1))
 
     # ombros (balancam) e antebracos presos ao cajado (parados)
     m.pair(("rightArm", "leftArm"), "manga", (-7.1, 15.6, -1.8), (-4.2, 21.2, 1.8), tunic_l)
@@ -218,7 +252,6 @@ def fiandeira():
     m.box("body", "antebraco_l", (4.1, 12.6, -5.2), (6.7, 15.4, -.6), tunic_l)
     m.box("body", "punho_l", (2.6, 11.6, -6.0), (5.0, 14.6, -3.8), cuff)
     m.box("body", "mao_l", (-.1, 11.6, -7.2), (3.2, 14.2, -4.4), hand)
-    m.box("body", "remendo_manga", (4.6, 13.0, -5.55), (6.4, 15.0, -5.2), patch("8c6c74"))
 
     # amuleto azul com cordao
     cord = flat("c89c50", False)
@@ -251,10 +284,15 @@ def fiandeira():
 
     # fios soltos do carretel (tail_sway)
     blue_t, red_t, green_t = flat("5890d0", False), flat("d8606c", False), flat("80b464", False)
-    m.box("tail", "fio_azul", (-11.0, 20.6, .4), (-10.4, 29.6, 1.0), blue_t)
-    m.box("tail", "fio_volta", (-10.6, 20.6, .45), (-8.2, 21.2, .95), red_t)
-    m.box("tail", "fio_sobe", (-8.8, 21.0, .4), (-8.2, 28.6, 1.0), red_t)
-    m.box("tail", "fio_rosa", (-11.3, 24.0, 2.8), (-10.7, 30.4, 3.4), green_t)
+    # os fios pendurados fazem uma curva em degraus (segmentos que se sobrepoem)
+    def strand(name, pts, paint, z0, z1, w=.6):
+        for i, (x, y0, y1) in enumerate(pts):
+            m.box("tail", f"{name}{i}", (x, y0, z0 + i * .02), (x + w, y1, z1 - i * .02), paint)
+
+    strand("fio_azul", ((-10.7, 26.6, 29.8), (-11.2, 23.4, 26.8), (-10.6, 20.4, 23.6)), blue_t, .4, 1.0)
+    m.box("tail", "fio_volta", (-10.2, 20.4, .45), (-8.6, 21.0, .95), red_t)
+    strand("fio_sobe", ((-8.9, 20.6, 22.8), (-8.4, 22.5, 25.4), (-8.6, 25.1, 28.6)), red_t, .4, 1.0)
+    strand("fio_rosa", ((-10.9, 27.4, 30.4), (-11.4, 25.4, 27.7), (-11.1, 23.6, 25.7)), green_t, 2.8, 3.4)
     m.box("tail", "fio_laco", (-11.2, 29.3, .5), (-9.6, 29.9, 3.3), green_t)
     # fio que escorre pela saia ate o chao (frente) e por tras
     m.box("body", "fio_saia", (-2.9, 6.0, -3.85), (-2.3, 15.4, -3.25), red_t)
@@ -262,9 +300,8 @@ def fiandeira():
           pivot=[-3.0, 6.2, -3.5])
     m.box("body", "fio_chao_a", (-7.4, 0, -4.0), (-3.8, .5, -3.4), rainbow(2))
     m.box("body", "fio_chao_b", (-7.6, .02, -5.8), (-7.0, .52, -3.6), rainbow(3))
-    m.box("body", "fio_chao_c", (-7.4, .04, -6.2), (-5.0, .54, -5.6), rainbow(5))
-    m.box("body", "fio_tras", (2.6, 0, 4.0), (3.2, 10.4, 4.6), red_t)
-    m.box("body", "fio_tras_chao", (2.8, 0, 4.2), (6.6, .5, 4.8), rainbow(4))
+    m.box("body", "fio_tras", (4.0, 0, 4.3), (4.6, 9.6, 4.9), red_t)
+    m.box("body", "fio_tras_chao", (4.2, 0, 4.6), (7.2, .5, 5.2), rainbow(4))
 
     # cabeca
     m.box("body", "pescoco", (-1.9, 22.2, -1.7), (1.9, 23.4, 1.7), flat("9c84a8"))
