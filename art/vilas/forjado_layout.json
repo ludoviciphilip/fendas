@@ -1,0 +1,523 @@
+{
+ "footprint": 38,
+ "landmark": "forjado_coracao",
+ "buildings": [
+  {
+   "id": "forjado_coracao",
+   "dx": 0,
+   "dz": 5,
+   "facing": 0
+  },
+  {
+   "id": "forjado_oficina_mercador",
+   "dx": 18,
+   "dz": 7,
+   "facing": 0
+  },
+  {
+   "id": "forjado_oficina_missoes",
+   "dx": -18,
+   "dz": 7,
+   "facing": 0
+  },
+  {
+   "id": "forjado_oficina_mestre",
+   "dx": 22,
+   "dz": -11,
+   "facing": 1
+  },
+  {
+   "id": "forjado_oficina_guarda",
+   "dx": -22,
+   "dz": -11,
+   "facing": 3
+  },
+  {
+   "id": "forjado_oficina_morador1",
+   "dx": 13,
+   "dz": 24,
+   "facing": 0
+  },
+  {
+   "id": "forjado_oficina_morador2",
+   "dx": -13,
+   "dz": 24,
+   "facing": 0
+  }
+ ],
+ "props": [
+  {
+   "id": "forjado_poste",
+   "dx": 5,
+   "dz": -8,
+   "facing": 0
+  },
+  {
+   "id": "forjado_poste",
+   "dx": 5,
+   "dz": -15,
+   "facing": 0
+  },
+  {
+   "id": "forjado_poste",
+   "dx": 5,
+   "dz": -22,
+   "facing": 0
+  },
+  {
+   "id": "forjado_poste",
+   "dx": -5,
+   "dz": -8,
+   "facing": 0
+  },
+  {
+   "id": "forjado_poste",
+   "dx": -5,
+   "dz": -15,
+   "facing": 0
+  },
+  {
+   "id": "forjado_poste",
+   "dx": -5,
+   "dz": -22,
+   "facing": 0
+  },
+  {
+   "id": "forjado_poste",
+   "dx": 0,
+   "dz": 24,
+   "facing": 0
+  },
+  {
+   "id": "forjado_bigorna",
+   "dx": 11,
+   "dz": -8,
+   "facing": 0
+  },
+  {
+   "id": "forjado_canos",
+   "dx": -11,
+   "dz": -7,
+   "facing": 0
+  },
+  {
+   "id": "forjado_sucata",
+   "dx": -11,
+   "dz": -16,
+   "facing": 0
+  },
+  {
+   "id": "forjado_engrenagem",
+   "dx": 11,
+   "dz": -16,
+   "facing": 0
+  },
+  {
+   "id": "forjado_guindaste",
+   "dx": 24,
+   "dz": -24,
+   "facing": 0
+  },
+  {
+   "id": "forjado_vagonete",
+   "dx": -12,
+   "dz": -26,
+   "facing": 0
+  },
+  {
+   "id": "forjado_vagonete",
+   "dx": -21,
+   "dz": -26,
+   "facing": 0
+  },
+  {
+   "id": "forjado_vagonete",
+   "dx": 12,
+   "dz": -30,
+   "facing": 0
+  },
+  {
+   "id": "forjado_poste",
+   "dx": 29,
+   "dz": 1,
+   "facing": 0
+  },
+  {
+   "id": "forjado_canos",
+   "dx": 26,
+   "dz": 17,
+   "facing": 3
+  },
+  {
+   "id": "forjado_sucata",
+   "dx": -26,
+   "dz": 18,
+   "facing": 0
+  },
+  {
+   "id": "forjado_engrenagem",
+   "dx": 0,
+   "dz": 31,
+   "facing": 0
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:cobbled_deepslate",
+   "weight": 36
+  },
+  {
+   "block": "minecraft:tuff",
+   "weight": 34
+  },
+  {
+   "block": "minecraft:deepslate",
+   "weight": 16
+  },
+  {
+   "block": "minecraft:andesite",
+   "weight": 6
+  },
+  {
+   "block": "minecraft:stone",
+   "weight": 4
+  },
+  {
+   "block": "minecraft:moss_block",
+   "weight": 4
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    -1,
+    -36
+   ],
+   "to": [
+    -1,
+    -5
+   ],
+   "block": "minecraft:polished_andesite"
+  },
+  {
+   "from": [
+    -4,
+    -36
+   ],
+   "to": [
+    3,
+    -36
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -4,
+    -34
+   ],
+   "to": [
+    3,
+    -34
+   ],
+   "block": "minecraft:waxed_exposed_cut_copper"
+  },
+  {
+   "from": [
+    -4,
+    -32
+   ],
+   "to": [
+    3,
+    -32
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    -4,
+    -30
+   ],
+   "to": [
+    3,
+    -30
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -4,
+    -28
+   ],
+   "to": [
+    3,
+    -28
+   ],
+   "block": "minecraft:waxed_weathered_cut_copper"
+  },
+  {
+   "from": [
+    -4,
+    -26
+   ],
+   "to": [
+    3,
+    -26
+   ],
+   "block": "minecraft:polished_deepslate"
+  },
+  {
+   "from": [
+    -4,
+    -24
+   ],
+   "to": [
+    3,
+    -24
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -4,
+    -22
+   ],
+   "to": [
+    3,
+    -22
+   ],
+   "block": "minecraft:waxed_exposed_cut_copper"
+  },
+  {
+   "from": [
+    -4,
+    -20
+   ],
+   "to": [
+    3,
+    -20
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    -4,
+    -18
+   ],
+   "to": [
+    3,
+    -18
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -4,
+    -16
+   ],
+   "to": [
+    3,
+    -16
+   ],
+   "block": "minecraft:waxed_weathered_cut_copper"
+  },
+  {
+   "from": [
+    -4,
+    -14
+   ],
+   "to": [
+    3,
+    -14
+   ],
+   "block": "minecraft:polished_deepslate"
+  },
+  {
+   "from": [
+    -4,
+    -12
+   ],
+   "to": [
+    3,
+    -12
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -4,
+    -10
+   ],
+   "to": [
+    3,
+    -10
+   ],
+   "block": "minecraft:waxed_exposed_cut_copper"
+  },
+  {
+   "from": [
+    -4,
+    -8
+   ],
+   "to": [
+    3,
+    -8
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    -4,
+    -6
+   ],
+   "to": [
+    3,
+    -6
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -8,
+    -6
+   ],
+   "to": [
+    8,
+    -6
+   ],
+   "block": "minecraft:polished_andesite"
+  },
+  {
+   "from": [
+    -8,
+    -8
+   ],
+   "to": [
+    8,
+    -8
+   ],
+   "block": "minecraft:waxed_weathered_cut_copper"
+  },
+  {
+   "from": [
+    -6,
+    -10
+   ],
+   "to": [
+    6,
+    -10
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -6,
+    -12
+   ],
+   "to": [
+    6,
+    -12
+   ],
+   "block": "minecraft:waxed_exposed_cut_copper"
+  },
+  {
+   "from": [
+    -18,
+    -3
+   ],
+   "to": [
+    -8,
+    -6
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    8,
+    -6
+   ],
+   "to": [
+    18,
+    -3
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    -18,
+    -3
+   ],
+   "to": [
+    -18,
+    -1
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    18,
+    -3
+   ],
+   "to": [
+    18,
+    -1
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    8,
+    -10
+   ],
+   "to": [
+    15,
+    -11
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    -9,
+    -10
+   ],
+   "to": [
+    -16,
+    -11
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    10,
+    -3
+   ],
+   "to": [
+    11,
+    16
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -12,
+    -3
+   ],
+   "to": [
+    -11,
+    16
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -11,
+    16
+   ],
+   "to": [
+    13,
+    16
+   ],
+   "block": "minecraft:polished_tuff"
+  }
+ ],
+ "notes": "Enclave-oficina Forjado: Coração-forja no centro, oficinas em volta, frente (-z) aberta com trilhas e trilhos. Lâmpadas de cobre enceradas e acesas; faíscas e vapor ficam por conta do código. Entorno rochoso em forjado_mata.json. dx/dz = célula central da construção já girada (canto = dx - largura//2)."
+}
