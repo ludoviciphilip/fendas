@@ -1,7 +1,7 @@
 import { Player } from "@minecraft/server";
 import { getData } from "../core/data";
 import { getRT, maxMp, maxSt, exhausted } from "../combat/state";
-import { unlockedAbilities } from "../classes/abilities";
+import { selectedFor } from "../classes/abilities";
 import { now, hudTitleSuppressed } from "../core/util";
 import { lockTarget } from "../combat/lockon";
 
@@ -88,9 +88,8 @@ export function buildHudString(p: Player): string | undefined {
   const stBar = segBar(stMax > 0 ? r.st / stMax : 0, segsFor(stMax, BAR_CFG.st), exh ? G.stFlash : G.stFull, G.stEmpty);
 
   let line4 = `${G.lvl}§fNv${d.lvl} `;
-  const list = unlockedAbilities(p);
-  if (list.length) {
-    const a = list[Math.min(d.abil, list.length - 1)];
+  const a = selectedFor(p);
+  if (a) {
     const ready = r.cd.get(a.id) ?? 0;
     const mark = a.racial ? G.racial : G.ready;
     line4 += t < ready ? `${mark}§c${Math.ceil((ready - t) / 20)}s ` : `${mark}§a${a.name.slice(0, 12)} `;

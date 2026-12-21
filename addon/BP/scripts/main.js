@@ -2918,7 +2918,8 @@ function canUse(p, id) {
   const miss = missingReq(p, id);
   if (miss.length) return { why: `\xA7cRequisitos: ${miss.join(", ")}`, power: 1 };
   if (m.school === "tecnica") {
-    if (!weaponOk(m.weapon, weaponKind(mainhand(p)))) return { why: `\xA77Precisa de ${WEAPON_NAMES[m.weapon] ?? m.weapon} na m\xE3o.`, power: 1 };
+    const wk = mainhand(p)?.typeId === "fendas:emblema" ? "fists" : weaponKind(mainhand(p));
+    if (!weaponOk(m.weapon, wk)) return { why: `\xA77Precisa de ${WEAPON_NAMES[m.weapon] ?? m.weapon} na m\xE3o.`, power: 1 };
     return { why: "", power: 1 };
   }
   if (m.school === "racial") return { why: "", power: 1 };
@@ -4025,39 +4026,83 @@ var FUTURE = [
   ["tempestade", "Tempestade"]
 ];
 var FUTURE_NAMES = new Map(FUTURE);
-function unlockedAbilities(p) {
+var NATIVE_USE = /* @__PURE__ */ new Set(["bow", "spear", "trident"]);
+function handSet(p) {
+  const it = mainhand(p);
+  const id = it?.typeId ?? "";
+  if (id === "fendas:emblema") return { set: "emblema", kind: "fists" };
+  const c = CATALYSTS[id];
+  if (c) return { set: c.kind, kind: c.kind };
+  const k = weaponKind(it);
+  if (k && k !== "fists") return { set: "arma", kind: k };
+  if (!it) {
+    try {
+      const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot7.Offhand)?.typeId ?? ""];
+      if (off) return { set: off.kind, kind: off.kind };
+    } catch {
+    }
+  }
+  return void 0;
+}
+var nativeUse = (kind) => NATIVE_USE.has(kind);
+function abilitiesFor(p, hs = handSet(p)) {
+  if (!hs) return [];
   const d = getData(p);
   migrate2(p);
   const out = [];
-  try {
-    const art = weaponArt(p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot7.Mainhand));
-    const ab = art ? A2.get(art) : void 0;
-    if (ab) out.push(ab);
-  } catch {
+  const push = (id) => {
+    const ab = A2.get(id);
+    if (ab && !out.includes(ab)) out.push(ab);
+  };
+  if (hs.set === "arma") {
+    try {
+      const art = weaponArt(mainhand(p));
+      if (art) push(art);
+    } catch {
+    }
   }
   for (const id of d.equip ?? []) {
-    const ab = A2.get(id);
-    if (ab) out.push(ab);
+    const m = SKILLS[id];
+    if (!m) continue;
+    if (hs.set === "cajado" && (m.school === "feitico" || m.school === "encantamento")) push(id);
+    else if (hs.set === "selo" && (m.school === "milagre" || m.school === "encantamento")) push(id);
+    else if (hs.set === "arma" && m.school === "tecnica" && m.weapon !== "fists" && weaponOk(m.weapon, hs.kind)) push(id);
+    else if (hs.set === "emblema" && m.school === "tecnica" && m.weapon === "fists") push(id);
   }
-  const race = RACE_BY_ID.get(d.race);
-  if (race) {
-    const ab = A2.get(race.ability);
-    if (ab) out.push(ab);
+  if (hs.set === "emblema") {
+    const race = RACE_BY_ID.get(d.race);
+    if (race) push(race.ability);
   }
   return out;
 }
-function cycleAbility(p) {
-  const list2 = unlockedAbilities(p);
+function selectedFor(p, hs = handSet(p)) {
+  const list2 = abilitiesFor(p, hs);
+  if (!list2.length || !hs) return void 0;
   const d = getData(p);
-  if (list2.length <= 1) {
-    msg(p, "\xA77S\xF3 uma habilidade dispon\xEDvel por enquanto.");
+  const want = d.abilSel?.[hs.set];
+  return list2.find((a) => a.id === want) ?? list2[0];
+}
+var SET_EMPTY = {
+  cajado: "\xA77Nenhum \xA79feiti\xE7o\xA77 ativo. Equipe no \xA7fDi\xE1rio \u2192 Habilidades e Mem\xF3ria\xA77.",
+  selo: "\xA77Nenhum \xA76milagre\xA77 ativo. Equipe no \xA7fDi\xE1rio \u2192 Habilidades e Mem\xF3ria\xA77.",
+  arma: "\xA77Nenhuma \xA7ft\xE9cnica\xA77 ativa para esta arma.",
+  emblema: "\xA77Escolha seu povo primeiro."
+};
+function cycleAbility(p) {
+  const hs = handSet(p);
+  if (!hs) return;
+  const list2 = abilitiesFor(p, hs);
+  if (!list2.length) {
+    p.onScreenDisplay.setActionBar(SET_EMPTY[hs.set]);
     return;
   }
-  d.abil = (d.abil + 1) % list2.length;
+  const d = getData(p);
+  const cur = selectedFor(p, hs);
+  const a = list2[(list2.indexOf(cur) + 1) % list2.length];
+  d.abilSel = { ...d.abilSel ?? {}, [hs.set]: a.id };
   markDirty(p);
-  const a = list2[d.abil];
   try {
-    p.onScreenDisplay.setActionBar(`\xA7eHabilidade: \xA7f${a.name}${a.racial ? " \xA77(racial)" : ""}`);
+    p.onScreenDisplay.setActionBar(list2.length > 1 ? `\xA7eHabilidade: \xA7f${a.name} \xA78(${list2.indexOf(a) + 1}/${list2.length})` : `\xA7eHabilidade: \xA7f${a.name} \xA77(s\xF3 uma neste item)`);
   } catch {
   }
   fx(p.dimension, "fendas:mote", up(p.location, 1.2), { color: a.racial ? COL.sagrado : COL.arcanoClaro, count: 6, speed: 0.6 });
@@ -4116,10 +4161,14 @@ function ritualRelease(p, col) {
   flash2(dim, at, 15, 4);
 }
 function castSelected(p) {
-  const list2 = unlockedAbilities(p);
-  if (!list2.length) return;
+  const hs = handSet(p);
+  if (!hs) return;
+  const a = selectedFor(p, hs);
+  if (!a) {
+    p.onScreenDisplay.setActionBar(SET_EMPTY[hs.set]);
+    return;
+  }
   const d = getData(p);
-  const a = list2[Math.min(d.abil, list2.length - 1)];
   const r = getRT(p);
   const t = now();
   if (!a.racial && t < r.beastUntil) {
@@ -4289,9 +4338,8 @@ function buildHudString(p) {
   const exh = exhausted(p);
   const stBar = segBar(stMax > 0 ? r.st / stMax : 0, segsFor(stMax, BAR_CFG.st), exh ? G.stFlash : G.stFull, G.stEmpty);
   let line4 = `${G.lvl}\xA7fNv${d.lvl} `;
-  const list2 = unlockedAbilities(p);
-  if (list2.length) {
-    const a = list2[Math.min(d.abil, list2.length - 1)];
+  const a = selectedFor(p);
+  if (a) {
     const ready = r.cd.get(a.id) ?? 0;
     const mark = a.racial ? G.racial : G.ready;
     line4 += t < ready ? `${mark}\xA7c${Math.ceil((ready - t) / 20)}s ` : `${mark}\xA7a${a.name.slice(0, 12)} `;
@@ -8105,7 +8153,7 @@ ${T2("Habilidade inicial")} ${HL(a?.name ?? "")}
     for (const it of originKit(c.id)) give(p, it);
   }
   try {
-    showTitle(p, `${c.color}${c.name}`, { subtitle: "\xA77Use o Emblema para lan\xE7ar sua habilidade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+    showTitle(p, `${c.color}${c.name}`, { subtitle: "\xA77Use o item da sua escola (arma, cajado ou selo) para lan\xE7ar", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
   } catch {
   }
 }
@@ -8287,7 +8335,10 @@ async function helpMenu(p) {
       "",
       T2("Povo, Origem e Habilidades"),
       "\xA77\u2022 1\xBA uso do Emblema = escolhe seu Povo (ra\xE7a), depois a Origem (atributos e kit iniciais)",
-      "\xA77\u2022 Usar o Emblema = lan\xE7a a habilidade selecionada \xB7 Agachar + Usar = troca",
+      "\xA77\u2022 Cada item lan\xE7a as SUAS habilidades: \xA79cajado\xA77 = feiti\xE7os, \xA76selo\xA77 = milagres (os dois = encantamentos), \xA7farma\xA77 = t\xE9cnicas dela, \xA7fEmblema\xA77 = habilidade da ra\xE7a",
+      "\xA77\u2022 Usar = lan\xE7a a selecionada \xB7 Agachar + Usar = troca (cada item lembra a sua)",
+      "\xA77\u2022 Espada, machado e ma\xE7a: use mirando o ch\xE3o ou o inimigo \xB7 Arco, lan\xE7a e tridente: agachar + usar",
+      "\xA77\u2022 Catalisador na m\xE3o secund\xE1ria tamb\xE9m lan\xE7a, se a m\xE3o principal estiver vazia",
       "\xA77\u2022 Sem classes: qualquer um aprende qualquer habilidade (pergaminhos no Mercador, chefes)",
       "\xA77\u2022 Para usar: atributos pedidos + \xA79cajado\xA77 (feiti\xE7os), \xA76selo\xA77 (milagres) ou qualquer um (encantamentos)",
       "\xA77\u2022 Mem\xF3ria: 3 vagas ativas (+1 nos n\xEDveis 10/20/30/40 e com Pedras da Mem\xF3ria); troque no Santu\xE1rio ou perto de uma cama",
@@ -9308,6 +9359,15 @@ function onJoin(p) {
   migrate2(p);
   if (d.rest > 0) msg(p, `\xA7dXP de descanso: +${Math.floor(d.rest)} \xA77(dobra o XP ganho at\xE9 acabar)`);
 }
+var techAt = /* @__PURE__ */ new Map();
+function tryTech(p) {
+  const hs = handSet(p);
+  if (hs?.set !== "arma" || nativeUse(hs.kind) || !getData(p).cls) return false;
+  if ((techAt.get(p.id) ?? 0) > system26.currentTick) return true;
+  techAt.set(p.id, system26.currentTick + 6);
+  system26.run(() => p.isSneaking ? cycleAbility(p) : castSelected(p));
+  return true;
+}
 function onItemUse(p, typeId) {
   const d = getData(p);
   switch (typeId) {
@@ -9349,6 +9409,14 @@ function onItemUse(p, typeId) {
       else if (p.isSneaking) cycleAbility(p);
       else castSelected(p);
       break;
+    default: {
+      const hs = handSet(p);
+      if (hs?.set !== "arma" || !d.cls) break;
+      if (nativeUse(hs.kind)) {
+        if (p.isSneaking) castSelected(p);
+      } else tryTech(p);
+      break;
+    }
     case "fendas:cinza_guerra": {
       const it = p.getComponent("minecraft:inventory")?.container?.getItem(p.selectedSlotIndex);
       const id = ashSkill(it);
@@ -9426,9 +9494,19 @@ function start() {
       dropRT(id);
     });
   });
+  const NO_TECH_BLOCK = /log|wood|stem|hyphae|copper|chest|door|gate|button|lever|barrel|crafting|furnace|smoker|bed|anvil|table|bell|shulker|hopper|dispenser|dropper|loom|grindstone|stonecutter|lectern|brewing|composter|cauldron|beacon|noteblock|repeater|comparator|jukebox|sign|campfire|anchor|lodestone|crafter|vault|spawner|frame|pot|shelf|bookshelf/;
+  world23.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    if (!ev.isFirstEvent) return;
+    if (NO_TECH_BLOCK.test(ev.block.typeId)) return;
+    tryTech(ev.player);
+  });
+  world23.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+    if (ev.target.typeId.startsWith("fendas:npc") || ev.target.typeId === "minecraft:villager_v2" || ev.target.typeId === "minecraft:wandering_trader") return;
+    if (tryTech(ev.player)) ev.cancel = true;
+  });
   world23.afterEvents.itemUse.subscribe((ev) => {
     const id = ev.itemStack?.typeId;
-    if (id?.startsWith("fendas:")) onItemUse(ev.source, id);
+    if (id) onItemUse(ev.source, id);
   });
   world23.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (!ev.isFirstEvent) return;
@@ -9445,6 +9523,7 @@ function start() {
       if (action) {
         ev.cancel = true;
         system26.run(action);
+        return;
       }
     }
   });

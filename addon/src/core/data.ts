@@ -61,7 +61,8 @@ export interface PlayerData {
   equip?: string[];
   memStones?: number;
   originKit?: boolean;
-  ato1?: number; // passo da trilha principal (v0.10)
+  ato1?: number;
+  abilSel?: Record<string, string>; // v0.10.1: habilidade escolhida por conjunto (emblema/cajado/selo/arma) // passo da trilha principal (v0.10)
 }
 
 export const DATA_VERSION = 1;

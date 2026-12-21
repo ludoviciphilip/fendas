@@ -7,7 +7,7 @@ import { LookDuration, SimulatedPlayer, spawnSimulatedPlayer } from "@minecraft/
 import { DIM_ARQ, DIM_EXP, distXZ, log } from "../core/util";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { getRT, maxMp, maxSt, setClass, spendSt } from "../combat/state";
-import { castSelected } from "../classes/abilities";
+import { abilitiesFor, castSelected, cycleAbility, selectedFor } from "../classes/abilities";
 import { activeProjectiles } from "../combat/projectiles";
 import { lastAct } from "../combat/anim";
 import { lockTarget, toggleLock } from "../combat/lockon";
@@ -119,11 +119,13 @@ function equipFor(p: SimulatedPlayer, cls: string) {
   const eq = p.getComponent("minecraft:equippable")!;
   eq.setEquipment(EquipmentSlot.Mainhand, undefined);
   eq.setEquipment(EquipmentSlot.Offhand, undefined);
+  const spell = SKILLS[sk].school !== "tecnica";
   for (const it of originKit(cls)) {
-    if (CATALYSTS[it.typeId]) eq.setEquipment(EquipmentSlot.Offhand, it);
-    else if (it.typeId !== "minecraft:arrow") eq.setEquipment(EquipmentSlot.Mainhand, it);
+    if (CATALYSTS[it.typeId]) eq.setEquipment(spell ? EquipmentSlot.Mainhand : EquipmentSlot.Offhand, it);
+    else if (it.typeId === "minecraft:shield") eq.setEquipment(EquipmentSlot.Offhand, it);
+    else if (it.typeId !== "minecraft:arrow" && !spell) eq.setEquipment(EquipmentSlot.Mainhand, it);
   }
-  if (SKILLS[sk].weapon === "fists") eq.setEquipment(EquipmentSlot.Mainhand, undefined);
+  if (SKILLS[sk].weapon === "fists") eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:emblema", 1));
 }
 
 async function testBuild(p: SimulatedPlayer) {
@@ -155,6 +157,49 @@ async function testBuild(p: SimulatedPlayer) {
   d.attr.des = 20;
   const w2 = weaponMult(p);
   check("espada escala com FOR/DES (C/C)", w1 < 1.01 && w2 > 1.6, `${w1.toFixed(2)} → ${w2.toFixed(2)}`);
+  // v0.10.1: o que está na mão define o conjunto de habilidades
+  d.attr.int = 20;
+  d.attr.fe = 20;
+  d.equip = ["orbe", "luz", "maldicao", "brado"];
+  d.race = d.race || "herdeiro";
+  const names = () => abilitiesFor(p).map((a) => a.id).join(",");
+  eq.setEquipment(EquipmentSlot.Offhand, undefined);
+  eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:cajado_aprendiz", 1));
+  check("cajado: só feitiços e encantamentos", names() === "orbe,maldicao", names());
+  eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:selo_sagrado", 1));
+  check("selo: só milagres e encantamentos", names() === "luz,maldicao", names());
+  eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
+  check("espada: só técnicas", names() === "brado", names());
+  eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:emblema", 1));
+  check("emblema: só a racial", abilitiesFor(p).length === 1 && !!abilitiesFor(p)[0].racial, names());
+  eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:selo_sagrado", 1));
+  cycleAbility(p);
+  check("trocar no selo não mexe no cajado", selectedFor(p)?.id === "maldicao" && (eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:cajado_aprendiz", 1)), selectedFor(p)?.id === "orbe"), `${getData(p).abilSel?.selo}/${selectedFor(p)?.id}`);
+  // clique de verdade (itemUse) com o cajado na mão lança o feitiço
+  {
+    const r = getRT(p);
+    r.cd.clear();
+    r.mp = maxMp(d);
+    const inv = p.getComponent("minecraft:inventory")!.container!;
+    p.selectedSlotIndex = 0;
+    inv.setItem(0, new ItemStack("fendas:cajado_aprendiz", 1));
+    const mp0 = r.mp;
+    p.useItemInSlot(0);
+    await wait(14);
+    check("usar o cajado (clique) lança o feitiço", (r.cd.get("orbe") ?? 0) > 0 || r.mp < mp0 - 1, `mp ${mp0}→${r.mp}`);
+    r.cd.clear();
+    r.st = maxSt(d);
+    inv.setItem(0, new ItemStack("minecraft:iron_sword", 1));
+    d.attr.for = 20;
+    const bl = p.dimension.getBlock({ x: Math.floor(p.location.x), y: Math.floor(p.location.y) - 1, z: Math.floor(p.location.z) })!;
+    p.lookAtBlock(bl.location);
+    await wait(2);
+    p.interactWithBlock(bl.location);
+    await wait(6);
+    log(`INFO [sim] espada+clique em bloco (o simulado não dispara interact; conferir no cliente): cd=${[...r.cd.keys()]}`);
+    inv.setItem(0, undefined);
+  }
+  d.equip = ["orbe"];
   d.lvl = 1;
   d.memStones = 0;
   check("memória: 3 vagas no nível 1", slots(d) === 3);
@@ -197,8 +242,8 @@ async function testNewSkills(p: SimulatedPlayer) {
     d.learned = [id];
     d.equip = [id];
     d.abil = 0;
-    eq.setEquipment(EquipmentSlot.Mainhand, main ? new ItemStack(main, 1) : undefined);
-    eq.setEquipment(EquipmentSlot.Offhand, off ? new ItemStack(off, 1) : undefined);
+    eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack(main ?? off!, 1));
+    eq.setEquipment(EquipmentSlot.Offhand, undefined);
     if (SKILLS[id].art) {
       const w = eq.getEquipment(EquipmentSlot.Mainhand)!;
       engrave(w, id, id);

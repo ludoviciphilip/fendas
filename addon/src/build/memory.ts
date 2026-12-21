@@ -129,7 +129,8 @@ export function canUse(p: Player, id: string): { why: string; power: number } {
   const miss = missingReq(p, id);
   if (miss.length) return { why: `§cRequisitos: ${miss.join(", ")}`, power: 1 };
   if (m.school === "tecnica") {
-    if (!weaponOk(m.weapon, weaponKind(mainhand(p)))) return { why: `§7Precisa de ${WEAPON_NAMES[m.weapon!] ?? m.weapon} na mão.`, power: 1 };
+    const wk = mainhand(p)?.typeId === "fendas:emblema" ? "fists" : weaponKind(mainhand(p));
+    if (!weaponOk(m.weapon, wk)) return { why: `§7Precisa de ${WEAPON_NAMES[m.weapon!] ?? m.weapon} na mão.`, power: 1 };
     return { why: "", power: 1 };
   }
   if (m.school === "racial") return { why: "", power: 1 };

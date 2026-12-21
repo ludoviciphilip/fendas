@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 10, 0]
+VERSION = [0, 10, 1]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -76,17 +76,17 @@ ITEMS = {
     "cristal_brisa": ("Cristal de Brisa", 64, {}),
     "selo_vento": ("Selo do Vento", 16, {"minecraft:glint": True}),
     "coracao_tempestade": ("Coração da Tempestade", 16, {"minecraft:glint": True, "minecraft:rarity": "epic"}),
-    "cajado_ventania": ("Cajado da Ventania", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "epic"}),
+    "cajado_ventania": ("Cajado da Ventania", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "epic"}),
     # v0.8 — catalisadores, pergaminhos, memória
-    "cajado_aprendiz": ("Cajado do Aprendiz", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:allow_off_hand": True, "minecraft:hand_equipped": True}),
-    "selo_sagrado": ("Selo Sagrado", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:allow_off_hand": True, "minecraft:hand_equipped": True}),
+    "cajado_aprendiz": ("Cajado do Aprendiz", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True}),
+    "selo_sagrado": ("Selo Sagrado", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True}),
     "pergaminho": ("Pergaminho de Habilidade", 1, {"minecraft:glint": True, "minecraft:rarity": "uncommon"}),
     "pedra_memoria": ("Pedra da Memória", 16, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
     # v0.9 — catalisadores, Cinzas de Guerra, armas
-    "cajado_erudito": ("Cajado do Erudito", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
-    "cajado_tormenta": ("Cajado da Tormenta", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
-    "selo_aurora": ("Selo da Aurora", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
-    "selo_eclipse": ("Selo do Eclipse", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "cajado_erudito": ("Cajado do Erudito", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "cajado_tormenta": ("Cajado da Tormenta", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "selo_aurora": ("Selo da Aurora", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "selo_eclipse": ("Selo do Eclipse", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "cinza_guerra": ("Cinza de Guerra", 1, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
     "celeste_sword": ("Espada Celeste", 1, {**WEAPON(8, "sword", 1400), "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "runic_axe": ("Machado Rúnico", 1, {**WEAPON(9, "axe", 1400), "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),

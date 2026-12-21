@@ -31,8 +31,8 @@ import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
 import { RACE_BY_ID } from "../races/defs";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt, lightNear } from "../core/light";
-import { SKILLS, canUse, migrate, weaponArt } from "../build/memory";
-import { catalystFor, weaponMult } from "../build/scaling";
+import { SKILLS, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
+import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
 
 export interface Ability {
   id: string;
@@ -1122,42 +1122,94 @@ const FUTURE: [string, string][] = [
 export const FUTURE_NAMES = new Map(FUTURE);
 
 // ======================= uso =======================
-export function unlockedAbilities(p: Player): Ability[] {
+// v0.10.1: cada coisa na mão tem o seu conjunto — cajado: feitiços (+encantamentos), selo: milagres (+encantamentos),
+// arma: técnicas daquela arma (Cinza de Guerra primeiro), Emblema: só a habilidade da raça (+ técnicas de punho).
+export type HandSet = "emblema" | "cajado" | "selo" | "arma";
+const NATIVE_USE = new Set(["bow", "spear", "trident"]);
+export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
+  const it = mainhand(p);
+  const id = it?.typeId ?? "";
+  if (id === "fendas:emblema") return { set: "emblema", kind: "fists" };
+  const c = CATALYSTS[id];
+  if (c) return { set: c.kind as HandSet, kind: c.kind };
+  const k = weaponKind(it);
+  if (k && k !== "fists") return { set: "arma", kind: k };
+  // mão principal vazia + catalisador na secundária: vale o catalisador (o clique usa a mão secundária)
+  if (!it) {
+    try {
+      const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""];
+      if (off) return { set: off.kind as HandSet, kind: off.kind };
+    } catch {}
+  }
+  return undefined;
+}
+/** armas cujo clique direito já faz algo (arco, lança, tridente): a técnica sai com agachar + usar */
+export const nativeUse = (kind: string) => NATIVE_USE.has(kind);
+export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
+  if (!hs) return [];
   const d = getData(p);
   migrate(p);
   const out: Ability[] = [];
-  // v0.9: técnica gravada na arma da mão (Cinza de Guerra) vem primeiro e não ocupa vaga
-  try {
-    const art = weaponArt(p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand));
-    const ab = art ? A.get(art) : undefined;
-    if (ab) out.push(ab);
-  } catch {}
-  for (const id of d.equip ?? []) {
+  const push = (id: string) => {
     const ab = A.get(id);
-    if (ab) out.push(ab);
+    if (ab && !out.includes(ab)) out.push(ab);
+  };
+  if (hs.set === "arma") {
+    try {
+      const art = weaponArt(mainhand(p));
+      if (art) push(art);
+    } catch {}
   }
-  const race = RACE_BY_ID.get(d.race);
-  if (race) {
-    const ab = A.get(race.ability);
-    if (ab) out.push(ab);
+  for (const id of d.equip ?? []) {
+    const m = SKILLS[id];
+    if (!m) continue;
+    if (hs.set === "cajado" && (m.school === "feitico" || m.school === "encantamento")) push(id);
+    else if (hs.set === "selo" && (m.school === "milagre" || m.school === "encantamento")) push(id);
+    else if (hs.set === "arma" && m.school === "tecnica" && m.weapon !== "fists" && weaponOk(m.weapon, hs.kind)) push(id);
+    else if (hs.set === "emblema" && m.school === "tecnica" && m.weapon === "fists") push(id);
+  }
+  if (hs.set === "emblema") {
+    const race = RACE_BY_ID.get(d.race);
+    if (race) push(race.ability);
   }
   return out;
 }
-
-export function cycleAbility(p: Player) {
-  const list = unlockedAbilities(p);
+/** habilidade selecionada no conjunto da mão atual */
+export function selectedFor(p: Player, hs = handSet(p)): Ability | undefined {
+  const list = abilitiesFor(p, hs);
+  if (!list.length || !hs) return undefined;
   const d = getData(p);
-  if (list.length <= 1) {
-    msg(p, "§7Só uma habilidade disponível por enquanto.");
+  const want = d.abilSel?.[hs.set];
+  return list.find((a) => a.id === want) ?? list[0];
+}
+const SET_EMPTY: Record<HandSet, string> = {
+  cajado: "§7Nenhum §9feitiço§7 ativo. Equipe no §fDiário → Habilidades e Memória§7.",
+  selo: "§7Nenhum §6milagre§7 ativo. Equipe no §fDiário → Habilidades e Memória§7.",
+  arma: "§7Nenhuma §ftécnica§7 ativa para esta arma.",
+  emblema: "§7Escolha seu povo primeiro.",
+};
+export function cycleAbility(p: Player) {
+  const hs = handSet(p);
+  if (!hs) return;
+  const list = abilitiesFor(p, hs);
+  if (!list.length) {
+    p.onScreenDisplay.setActionBar(SET_EMPTY[hs.set]);
     return;
   }
-  d.abil = (d.abil + 1) % list.length;
+  const d = getData(p);
+  const cur = selectedFor(p, hs)!;
+  const a = list[(list.indexOf(cur) + 1) % list.length];
+  d.abilSel = { ...(d.abilSel ?? {}), [hs.set]: a.id };
   markDirty(p);
-  const a = list[d.abil];
   try {
-    p.onScreenDisplay.setActionBar(`§eHabilidade: §f${a.name}${a.racial ? " §7(racial)" : ""}`);
+    p.onScreenDisplay.setActionBar(list.length > 1 ? `§eHabilidade: §f${a.name} §8(${list.indexOf(a) + 1}/${list.length})` : `§eHabilidade: §f${a.name} §7(só uma neste item)`);
   } catch {}
   fx(p.dimension, "fendas:mote", up(p.location, 1.2), { color: a.racial ? COL.sagrado : COL.arcanoClaro, count: 6, speed: 0.6 });
+}
+/** compat: lista de tudo (menus antigos) */
+export function unlockedAbilities(p: Player): Ability[] {
+  const hs = handSet(p);
+  return hs ? abilitiesFor(p, hs) : [];
 }
 
 let curPower = 1;
@@ -1216,10 +1268,14 @@ function ritualRelease(p: Player, col: RGBA) {
 }
 
 export function castSelected(p: Player) {
-  const list = unlockedAbilities(p);
-  if (!list.length) return;
+  const hs = handSet(p);
+  if (!hs) return;
+  const a = selectedFor(p, hs);
+  if (!a) {
+    p.onScreenDisplay.setActionBar(SET_EMPTY[hs.set]);
+    return;
+  }
   const d = getData(p);
-  const a = list[Math.min(d.abil, list.length - 1)];
   const r = getRT(p);
   const t = now();
   if (!a.racial && t < r.beastUntil) {

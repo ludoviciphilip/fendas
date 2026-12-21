@@ -26,7 +26,7 @@ import { startLights } from "./core/light";
 import { startSantuarioNpcs } from "./realm/santuario_npcs";
 import { startAto1 } from "./quests/ato1";
 import { startReactions } from "./combat/reactions";
-import { ABILITIES, castSelected, cycleAbility, startAbilities } from "./classes/abilities";
+import { ABILITIES, castSelected, cycleAbility, handSet, nativeUse, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
 import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startRealm } from "./realm/arquipelago";
 import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
@@ -215,13 +215,23 @@ function onJoin(p: Player) {
   if (d.rest > 0) msg(p, `§dXP de descanso: +${Math.floor(d.rest)} §7(dobra o XP ganho até acabar)`);
 }
 
+const techAt = new Map<string, number>();
+function tryTech(p: Player): boolean {
+  const hs = handSet(p);
+  if (hs?.set !== "arma" || nativeUse(hs.kind) || !getData(p).cls) return false;
+  if ((techAt.get(p.id) ?? 0) > system.currentTick) return true;
+  techAt.set(p.id, system.currentTick + 6);
+  system.run(() => (p.isSneaking ? cycleAbility(p) : castSelected(p)));
+  return true;
+}
+
 function onItemUse(p: Player, typeId: string) {
   const d = getData(p);
   switch (typeId) {
     case "fendas:emblema":
       if (!d.race) void firstRaceMenu(p);
       else if (!d.cls) void classMenu(p);
-      else if (p.isSneaking) cycleAbility(p);
+      else if (p.isSneaking) cycleAbility(p); // só troca se tiver técnica de punho além da racial
       else castSelected(p);
       break;
     case "fendas:diario":
@@ -252,11 +262,21 @@ function onItemUse(p: Player, typeId: string) {
     case "fendas:selo_sagrado":
     case "fendas:selo_aurora":
     case "fendas:selo_eclipse":
-      // v0.9.2: catalisador na mão principal lança como o Emblema (agachado = troca)
+      // v0.10.1: catalisador lança e troca as habilidades da SUA escola (agachado = troca)
       if (!d.cls) void classMenu(p);
       else if (p.isSneaking) cycleAbility(p);
       else castSelected(p);
       break;
+    default: {
+      // armas (vanilla ou do Fendas): usar = técnica; agachar + usar = troca.
+      // Arco, lança e tridente já usam o clique: a técnica sai com agachar + usar (troca no Diário).
+      const hs = handSet(p);
+      if (hs?.set !== "arma" || !d.cls) break;
+      if (nativeUse(hs.kind)) {
+        if (p.isSneaking) castSelected(p);
+      } else tryTech(p);
+      break;
+    }
     case "fendas:cinza_guerra": {
       const it = p.getComponent("minecraft:inventory")?.container?.getItem(p.selectedSlotIndex);
       const id = ashSkill(it);
@@ -337,9 +357,21 @@ function start() {
     });
   });
 
+  // espadas/machados/maças não disparam itemUse no Bedrock: a técnica sai ao usar (clique direito) mirando um bloco ou criatura
+  const NO_TECH_BLOCK = /log|wood|stem|hyphae|copper|chest|door|gate|button|lever|barrel|crafting|furnace|smoker|bed|anvil|table|bell|shulker|hopper|dispenser|dropper|loom|grindstone|stonecutter|lectern|brewing|composter|cauldron|beacon|noteblock|repeater|comparator|jukebox|sign|campfire|anchor|lodestone|crafter|vault|spawner|frame|pot|shelf|bookshelf/;
+  world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    if (!ev.isFirstEvent) return;
+    if (NO_TECH_BLOCK.test(ev.block.typeId)) return;
+    tryTech(ev.player);
+  });
+  world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+    if (ev.target.typeId.startsWith("fendas:npc") || ev.target.typeId === "minecraft:villager_v2" || ev.target.typeId === "minecraft:wandering_trader") return;
+    if (tryTech(ev.player)) ev.cancel = true;
+  });
+
   world.afterEvents.itemUse.subscribe((ev) => {
     const id = ev.itemStack?.typeId;
-    if (id?.startsWith("fendas:")) onItemUse(ev.source, id);
+    if (id) onItemUse(ev.source, id);
   });
 
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
@@ -357,6 +389,7 @@ function start() {
       if (action) {
         ev.cancel = true;
         system.run(action);
+        return;
       }
     }
   });

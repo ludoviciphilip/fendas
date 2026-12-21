@@ -324,7 +324,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
     for (const it of originKit(c.id)) give(p, it);
   }
   try {
-    showTitle(p, `${c.color}${c.name}`, { subtitle: "§7Use o Emblema para lançar sua habilidade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+    showTitle(p, `${c.color}${c.name}`, { subtitle: "§7Use o item da sua escola (arma, cajado ou selo) para lançar", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
   } catch {}
 }
 
@@ -528,7 +528,10 @@ async function helpMenu(p: Player): Promise<void> {
         "",
         T("Povo, Origem e Habilidades"),
         "§7• 1º uso do Emblema = escolhe seu Povo (raça), depois a Origem (atributos e kit iniciais)",
-        "§7• Usar o Emblema = lança a habilidade selecionada · Agachar + Usar = troca",
+        "§7• Cada item lança as SUAS habilidades: §9cajado§7 = feitiços, §6selo§7 = milagres (os dois = encantamentos), §farma§7 = técnicas dela, §fEmblema§7 = habilidade da raça",
+        "§7• Usar = lança a selecionada · Agachar + Usar = troca (cada item lembra a sua)",
+        "§7• Espada, machado e maça: use mirando o chão ou o inimigo · Arco, lança e tridente: agachar + usar",
+        "§7• Catalisador na mão secundária também lança, se a mão principal estiver vazia",
         "§7• Sem classes: qualquer um aprende qualquer habilidade (pergaminhos no Mercador, chefes)",
         "§7• Para usar: atributos pedidos + §9cajado§7 (feitiços), §6selo§7 (milagres) ou qualquer um (encantamentos)",
         "§7• Memória: 3 vagas ativas (+1 nos níveis 10/20/30/40 e com Pedras da Memória); troque no Santuário ou perto de uma cama",
