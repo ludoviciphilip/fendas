@@ -356,3 +356,9 @@ ombro; nao fiz isso.
 Fonte: `build_npc_santuario.py` (grava `.bbmodel` + texturas; rodar com `/usr/bin/python3`). Seguem as
 figuras dos `*_lineup_1.webp`, que valem mais que o texto de `docs/concept/racas/`. Sheet com o
 concept ao lado: `previews/npc_santuario_v3.png` (renders com +40% de exposição).
+
+## NPCs Herdeiro r1/r2/r5 (`build_npc_herdeiro.py`)
+
+Mestre, missões e guarda, seguindo as figuras 2, 3 e 6 de `herdeiro_lineup_1.webp` (mesmo estilo do
+Mercador; rodar com `/usr/bin/python3`). Sheet: `previews/npc_herdeiro_v3.png` (renders com +25% de
+exposição). Atenção: na vista `front` do Blockbench, -X aparece à DIREITA de quem olha.
