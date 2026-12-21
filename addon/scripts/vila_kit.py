@@ -122,6 +122,8 @@ def tex(block, face):
         if isinstance(q, list): q = q[0]
         if isinstance(q, dict): q = (q.get("variations") or [q])[0].get("path") if "variations" in q else q.get("path")
         if q: im = _load(q)
+    if n == "iron_chain": im = _load("textures/blocks/chain1")
+    if n == "campfire_fire": im = _load("textures/blocks/campfire")
     if im is None: im = _load("textures/blocks/" + n)
     if im is None:
         print("prévia sem textura:", n, face)
@@ -166,7 +168,13 @@ def shape(b, pos):
         a = st.get("pillar_axis", "y"); l, h = .42, .58
         return [{"y": (l, 0, l, h, 1, h), "x": (0, l, l, 1, h, h), "z": (l, l, 0, h, h, 1)}[a]]
     if "lantern" in n and n not in ("sea_lantern", "jack_o_lantern"): return [(.31, .1 if st.get("hanging") else 0, .31, .69, .6, .69)]
-    if "campfire" in n: return [(0, 0, 0, 1, .44, 1)]
+    if "campfire" in n:  # duas toras embaixo, duas cruzadas em cima; o fogo sai em quads()
+        return [(.06, 0, .06, .31, .25, .94), (.69, 0, .06, .94, .25, .94), (.06, .19, .06, .94, .44, .31), (.06, .19, .69, .94, .44, .94)]
+    if n.endswith("candle"):
+        return [(x0, 0, z0, x0 + .14, .4, z0 + .14) for x0, z0 in ((.42, .42), (.2, .6), (.65, .25), (.65, .65))[: st.get("candles", 0) + 1]]
+    if n in ("cauldron", "composter"):
+        return [(0, 0, 0, 1, .25, 1), (0, .25, 0, .15, 1, 1), (.85, .25, 0, 1, 1, 1), (.15, .25, 0, .85, 1, .15), (.15, .25, .85, .85, 1, 1)]
+    if n == "chest": return [(.06, 0, .06, .94, .87, .94)]
     if "carpet" in n or n in ("snow_layer", "waterlily", "leaf_litter"): return [(0, 0, 0, 1, .07, 1)]
     if n in ("dirt_path", "farmland"): return [(0, 0, 0, 1, .94, 1)]
     if n.endswith("_door"): return [(0, 0, 0, 1, 1, .19)]
@@ -191,6 +199,9 @@ def quads(b):
             yield n, "side", (x, y + 1, z + .95), (1, 0, 0), (0, -1, 0), .9, (0, 0, 1, 1)
             yield n, "side", (x + .95, y + 1, z), (0, 0, 1), (0, -1, 0), .8, (0, 0, 1, 1)
             continue
+        if s == "campfire" and not dict(st).get("extinguished"):
+            for a, c in (((.1, .1), (.9, .9)), ((.1, .9), (.9, .1))):
+                yield "minecraft:campfire_fire", "side", (x + a[0], y + 1.15, z + a[1]), (c[0] - a[0], 0, c[1] - a[1]), (0, -.95, 0), 1.15, (0, 0, 1, 1)
         ax = dict(st).get("pillar_axis", "y")
         for x0, y0, z0, x1, y1, z1 in shape(b, p):
             F = [("up", (x0, y1, z0), (x1 - x0, 0, 0), (0, 0, z1 - z0), 1.0, (0, 1, 0), (x0, z0, x1, z1)),
@@ -247,7 +258,7 @@ def render(b, yaw=35, pitch=28, scale=22, ground=True, cut=None, bg=(120, 134, 1
         if rot: a1, a2 = a2, a1
         c = T[(a2 * th).astype(int).clip(0, th - 1), (a1 * tw).astype(int).clip(0, tw - 1)]
         m &= c[..., 3] > 100
-        k = 1.12 if any(e in n for e in EMISSIVE) else sh
+        k = 1.12 if any(e in n for e in EMISSIVE) and (n != "minecraft:campfire" or face == "up") else sh
         img[y0:y1, x0:x1][m] = (c[..., :3] * k)[m]; zb[y0:y1, x0:x1][m] = z[m]
     return Image.fromarray(img.clip(0, 255).astype(np.uint8))
 
