@@ -1,6 +1,5 @@
 {
   "namespace": "hud",
-  "//": "HUD Souls do Fendas. Strings de título que começam com 'fhud:' (ui/hud.ts HUD_MARK) NÃO aparecem no centro; viram o painel do canto superior esquerdo. Títulos normais seguem iguais.",
   "hud_title_text/title_frame": {
     "modifications": [
       {
