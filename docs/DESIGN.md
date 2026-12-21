@@ -70,6 +70,38 @@ Isso é o coração do "Elden Ring feel": quem gasta tudo apanha.
 **Atenção Switch:** agachar no Switch é clique do analógico direito. Precisamos testar se "agachar + pular"
 é confortável. Alternativa já prevista na configuração: **duplo-toque de agachar = esquiva**.
 
+### 2.2b Combate dinâmico e movimentação responsiva [v0.4]
+
+Pedido do grupo: um combate "mais Elden Ring" mas com o ritmo de ataques consecutivos e rápidos de mods de
+combate da versão Java, e uma esquiva mais responsiva. Implementado em `addon/src/combat/combat.ts`
+(`combat/state.ts` guarda o estado em tempo real; tudo configurável no bloco ⚖ no topo do arquivo):
+
+- **Combo de golpes leves.** Cada família de arma (espada, machado, maça, lança, tridente, punhos — ataque
+  desarmado do Monge) tem sua própria sequência (2–4 golpes + finalizador), janela de ritmo e sensação:
+  acertar o próximo golpe dentro da janela avança a sequência (dano e postura crescentes); perder a janela
+  reinicia; golpes **mais rápidos que o intervalo mínimo da arma não avançam** (Bedrock não tem cooldown de
+  ataque, então o "spam" é punido com stamina extra em vez de recompensado). O finalizador dá uma pequena
+  investida na direção do alvo e, em armas com alcance de área (espada/machado/maça/tridente/punhos), um
+  golpe leve em área nos inimigos próximos. Cada passo toca uma animação (`combo1/2/3`, `finisher`) e um
+  leque de partículas `fendas:slash` na direção do golpe. O golpe pesado (agachar + atacar) continua
+  existindo como antes e **quebra** a sequência leve ao ser usado (ele já funciona como opção "carregada").
+  `comboState(p)` exporta o passo atual para a HUD.
+- **Esquiva mais responsiva.** Mesmo gatilho (agachar+pular / duplo-agachar), mas: `clearVelocity()` antes do
+  impulso (a esquiva fica consistente mesmo correndo), impulso mais forte, rastro de partículas na
+  trajetória, e **esquiva perfeita**: anular um golpe nos primeiros 4 ticks da esquiva devolve stamina e dá
+  bônus de dano (×1,2) no próximo golpe.
+- **Movimentação nova**, todas custam Fôlego e respeitam exaustão/montaria/elytra/voo criativo:
+  - **Investida** (chão): duplo toque de Pular sem agachar.
+  - **Investida aérea**: Pular no ar (sem agachar); uma por salto.
+  - **Deslize**: agachar enquanto em sprint.
+  - **Escalada de saliência** (mantle): detectada automaticamente ao pular contra uma parede de 1–2 blocos
+    com espaço livre acima — dá um impulso para cima (não é um gatilho de botão).
+  - Pulo de parede (wall-jump) **não entrou**: exigiria rastrear contato lateral contínuo com paredes e
+    testamos que o risco de atrapalhar natação/elytra/montaria não valia a robustez ganha nesta versão.
+- **Terceiro gatilho de esquiva:** a API estável não permite registrar uma tecla própria (`InputButton` é um
+  enum fixo), então não há como dar ao jogador uma terceira opção dedicada. Mantivemos `sj`/`dd` e aproveitamos
+  o duplo-toque de Pular (já seria um gatilho "livre" quando o jogador não está agachado) para a investida.
+
 ### 2.3 Dano
 
 ```

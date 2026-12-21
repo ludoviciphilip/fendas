@@ -1,7 +1,7 @@
 import { ItemStack, Player, system } from "@minecraft/server";
 import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
 import { ATTR_KEYS, ATTR_NAMES, getData, markDirty } from "../core/data";
-import { DIM_ARQ, distXZ, msg, playersNear } from "../core/util";
+import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
 import { ABILITIES, FUTURE_NAMES } from "../classes/abilities";
 import { applyVigor, getRT, maxMp, maxSt, setClass, total, xpToNext, levelCap } from "../combat/state";
@@ -10,6 +10,7 @@ import { KeyInfo, MODIFIERS, makeKey, readKey } from "../core/items";
 import { SANT } from "../realm/arquipelago";
 import { startExpedition } from "../dungeon/expedicao";
 import { RACES, RACE_BY_ID, RaceDef } from "../races/defs";
+import { oficiosMenu } from "./oficios_menu";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -183,7 +184,7 @@ async function raceDetail(p: Player, r: RaceDef, opts: RacePickOpts): Promise<vo
   applyRace(p, r.id);
   msg(p, `${r.color}§lAgora você é ${r.name}.§r §7(${opts.free ? "escolha inicial" : "trocado na Oráculo Ventana"})`);
   try {
-    p.onScreenDisplay.setTitle(`${r.color}${r.name}`, { subtitle: "§7Novo povo, novos traços", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+    showTitle(p, `${r.color}${r.name}`, { subtitle: "§7Novo povo, novos traços", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
   } catch {}
   if (opts.afterPick) await opts.afterPick();
 }
@@ -215,6 +216,7 @@ export async function openDiario(p: Player): Promise<void> {
     .button(d.pts > 0 ? `§eAtributos (${d.pts})` : "Atributos", ICON.atributos)
     .button(d.cls ? "Classe e Habilidades" : "§eEscolher Classe", d.cls ? CLASS_ICON[d.cls] : ICON.emblema)
     .button("Missões", ICON.missoes)
+    .button(d.mestre ? "Ofícios" : "§eOfícios §8(novo!)", "textures/items/iron_axe")
     .button("Opções", ICON.opcoes)
     .button("Como jogar", ICON.ajuda);
   const res = await f.show(p);
@@ -227,31 +229,46 @@ export async function openDiario(p: Player): Promise<void> {
     case 2:
       return questList(p, false);
     case 3:
-      return optionsMenu(p);
+      return oficiosMenu(p, () => openDiario(p));
     case 4:
+      return optionsMenu(p);
+    case 5:
       return helpMenu(p);
   }
 }
 
-async function attrMenu(p: Player): Promise<void> {
+async function attrMenu(p: Player, prev?: number[], warn = ""): Promise<void> {
   const d = getData(p);
-  const f = new ActionFormData()
-    .title("Atributos")
-    .body(`${HL(d.pts + " ponto(s) livres.")} §7Cada nível dá 2.\n\n§7Vigor: +2 vida, -1% dano · Fôlego: +8 stamina · Mente: +10 mana · Força/Destreza: dano · Intelecto/Fé: magia`);
-  for (const k of ATTR_KEYS) f.button(`+1 ${ATTR_NAMES[k]} §8(${total(d, k)})`, ICON.atributos);
-  f.button("§7Voltar");
-  const res = await f.show(p);
-  if (res.canceled || res.selection === undefined || res.selection >= ATTR_KEYS.length) return openDiario(p);
+  const info = "§7Vigor: +2 vida, -1% dano · Fôlego: +8 stamina · Mente: +10 mana · Força/Destreza: dano · Intelecto/Fé: magia";
   if (d.pts <= 0) {
-    msg(p, "§7Sem pontos livres.");
-    return attrMenu(p);
+    await new ActionFormData()
+      .title("Atributos")
+      .body(`§7Sem pontos livres agora. §8(cada nível dá 2)\n\n${ATTR_KEYS.map((k) => `§7${ATTR_NAMES[k]}: §f${total(d, k)}`).join("\n")}\n\n${info}`)
+      .button("§7Voltar")
+      .show(p);
+    return openDiario(p);
   }
-  const k = ATTR_KEYS[res.selection];
-  d.bonus[k]++;
-  d.pts--;
+  // distribui vários pontos de uma vez: um slider por atributo, confirma tudo junto
+  const f = new ModalFormData().title(`Atributos — ${d.pts} ponto(s)`);
+  ATTR_KEYS.forEach((k, i) =>
+    f.slider(`${i === 0 ? (warn ? warn + "\n" : "") + info + "\n\n" : ""}§f${ATTR_NAMES[k]} §8(atual ${total(d, k)})§r  +`, 0, d.pts, {
+      valueStep: 1,
+      defaultValue: Math.min(d.pts, prev?.[i] ?? 0),
+    })
+  );
+  f.submitButton("Distribuir");
+  const res = await f.show(p);
+  if (res.canceled || !res.formValues) return openDiario(p);
+  const add = ATTR_KEYS.map((_, i) => Math.max(0, Math.floor(Number(res.formValues![i]) || 0)));
+  const sum = add.reduce((a, b) => a + b, 0);
+  if (sum === 0) return openDiario(p);
+  if (sum > d.pts) return attrMenu(p, add, `§cVocê escolheu ${sum} pontos, mas só tem ${d.pts}.`);
+  ATTR_KEYS.forEach((k, i) => (d.bonus[k] += add[i]));
+  d.pts -= sum;
   markDirty(p);
-  if (k === "vig") applyVigor(p);
-  return attrMenu(p);
+  if (add[ATTR_KEYS.indexOf("vig")]) applyVigor(p);
+  msg(p, `§aAtributos: ${ATTR_KEYS.filter((_, i) => add[i]).map((k) => `${ATTR_NAMES[k]} +${add[ATTR_KEYS.indexOf(k)]}`).join(", ")}${d.pts ? ` §7(sobram ${d.pts})` : ""}`);
+  return d.pts > 0 ? attrMenu(p) : openDiario(p);
 }
 
 export async function classMenu(p: Player, free = false): Promise<void> {
@@ -286,7 +303,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
   if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
   setClass(p, c.id);
   try {
-    p.onScreenDisplay.setTitle(`${c.color}${c.name}`, { subtitle: "§7Use o Emblema para lançar sua habilidade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+    showTitle(p, `${c.color}${c.name}`, { subtitle: "§7Use o Emblema para lançar sua habilidade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
   } catch {}
 }
 

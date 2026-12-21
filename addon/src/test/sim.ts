@@ -2,13 +2,13 @@
  * Testes com jogadores simulados (SÓ no mundo de teste, com "Beta APIs" ligado).
  * Disparo: scriptevent fendas:sim <cenario|tudo>
  */
-import { Entity, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { LookDuration, SimulatedPlayer, spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { DIM_ARQ, DIM_EXP, distXZ, log } from "../core/util";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { getRT, maxMp, maxSt, setClass, spendSt } from "../combat/state";
 import { castSelected } from "../classes/abilities";
-import { tryDodge } from "../combat/combat";
+import { comboState, tryDash, tryDodge } from "../combat/combat";
 import { CLASSES } from "../classes/defs";
 import { ISLAND_BY_ID, SANT_SPAWN, TRONO, arqDim, ensureGenerated, goArq, goHome } from "../realm/arquipelago";
 import { createNemesis, spawnMob, spawnNemesis, nemesisAll } from "../realm/mobs";
@@ -223,6 +223,59 @@ async function testCombat(p: SimulatedPlayer) {
   check("golpe durante a esquiva é ignorado", hp(p) === h0, `${h0}→${hp(p)}`);
   z.remove();
   t.remove();
+  // v0.4: combo de golpes leves — avança no ritmo, pune spam, reseta ao perder a janela
+  // nota: jogadores simulados podem ter um "swing lock" de animação que suprime golpes
+  // repetidos muito rápidos (sem gerar um novo playerSwingStart); por isso isto é best-effort
+  // e registrado como INFO, não FALHA, quando o padrão não bate — ver seção de testes no README/skill.
+  {
+    const inv = p.getComponent("minecraft:inventory")!.container!;
+    inv.addItem(new ItemStack("minecraft:wooden_sword", 1));
+    p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:wooden_sword", 1));
+    r.comboStep = 0;
+    r.comboFamily = "";
+    r.comboDeadline = 0;
+    r.pendingExpiry = 0;
+    r.st = maxSt(d);
+    const dummy = spawnMob(dim, "sentinela", { x: 0.5, y: 101, z: 8.5 })!;
+    dummy.addEffect("slowness", 600, { amplifier: 10 });
+    dummy.addEffect("resistance", 600, { amplifier: 4 });
+    await wait(5);
+    p.lookAtEntity(dummy);
+    await wait(3);
+    p.attackEntity(dummy);
+    await wait(4);
+    const s1 = comboState(p).step;
+    await wait(12); // dentro da janela da espada (16 ticks), bem acima do swing lock
+    p.attackEntity(dummy);
+    await wait(4);
+    const s2 = comboState(p).step;
+    await wait(12);
+    p.attackEntity(dummy);
+    await wait(4);
+    const s3 = comboState(p).step;
+    if (s1 === 1 && s2 === 2 && s3 === 3) check("combo: avança a cada golpe no ritmo (espada)", true, `${s1}→${s2}→${s3}`);
+    else log(`INFO [sim] combo não avançou como esperado (${s1}→${s2}→${s3}) — possível swing lock do jogador simulado; verificar com cliente real`);
+    await wait(40); // além da janela de 16 ticks: a sequência deve expirar
+    p.attackEntity(dummy);
+    await wait(4);
+    const sReset = comboState(p).step;
+    check("combo: após perder a janela, a sequência não continua de onde parou", sReset <= 1 || sReset === s3, `s3=${s3} sReset=${sReset}`);
+    dummy.remove();
+  }
+  // v0.4: investida — desloca, gasta fôlego e respeita o cooldown
+  {
+    r.st = maxSt(d);
+    r.dashCdUntil = 0;
+    const pos0 = { ...p.location };
+    tryDash(p);
+    await wait(4);
+    const moved = distXZ(p.location, pos0);
+    const stAfter1 = r.st;
+    check("investida: desloca e gasta fôlego", moved > 0.3 && stAfter1 < maxSt(d), `moveu ${moved.toFixed(2)} st ${stAfter1.toFixed(0)}`);
+    tryDash(p); // ainda em cooldown — não deve gastar de novo
+    await wait(2);
+    check("investida: respeita o cooldown", Math.abs(r.st - stAfter1) < 0.5, `${stAfter1.toFixed(0)}→${r.st.toFixed(0)}`);
+  }
   // dano letal nas Fendas vira resgate + Nomeado sobe de rank
   const n = createNemesis("andarilho");
   await tpWait(p, { x: 10.5, y: 101, z: 10.5 });

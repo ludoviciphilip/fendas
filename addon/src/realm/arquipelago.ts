@@ -1,6 +1,6 @@
 import { BlockVolume, Dimension, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
-import { COL, DIM_ARQ, DIM_EXP, distXZ, fx, log, msg, now, particle, rand, rng, sound, hashStr } from "../core/util";
+import { COL, DIM_ARQ, DIM_EXP, distXZ, fx, log, msg, now, particle, rand, rng, sound, hashStr, showTitle } from "../core/util";
 import { xpPenalty } from "../combat/state";
 import { setFallHandler } from "../combat/combat";
 import { createNemesis, livingNemesisEntities, nemesisAll, nemesisVictory, spawnMob, spawnNemesis, Nemesis } from "./mobs";
@@ -384,7 +384,7 @@ export async function goArq(p: Player) {
   sound(p.dimension, "portal.travel", p.location, 0.3, 1.4);
   await tpCustom(p, arqDim(), SANT_SPAWN);
   try {
-    p.onScreenDisplay.setTitle("§bArquipélago Celeste", { subtitle: "§7Santuário dos Ventos", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
+    showTitle(p, "§bArquipélago Celeste", { subtitle: "§7Santuário dos Ventos", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
   } catch {}
 }
 
@@ -423,7 +423,7 @@ export function rescue(p: Player, reason: string) {
       p.addEffect("slowness", 100, { amplifier: 1 });
       p.addEffect("weakness", 200, { amplifier: 0 });
       p.extinguishFire();
-      p.onScreenDisplay.setTitle("§cVocê caiu", { subtitle: `§7${reason} §8(-${loss} XP)`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 20 });
+      showTitle(p, "§cVocê caiu", { subtitle: `§7${reason} §8(-${loss} XP)`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 20 });
     } catch {}
   });
 }
@@ -454,7 +454,7 @@ function onPad(p: Player, pads: PadDef[]) {
   p.teleport(arrive, { facingLocation: { x: is.c.x, y: arrive.y, z: is.c.z } });
   sound(p.dimension, "mob.breeze.jump", arrive, 0.8, 1.2);
   try {
-    p.onScreenDisplay.setTitle(" ", { subtitle: `§b${is.name}`, fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
+    showTitle(p, " ", { subtitle: `§b${is.name}`, fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
   } catch {}
 }
 

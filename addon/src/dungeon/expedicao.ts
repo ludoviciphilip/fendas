@@ -1,6 +1,6 @@
 import { BlockPermutation, BlockVolume, Dimension, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
-import { COL, DIM_EXP, alive, fx, broadcast, living, log, msg, now, particle, playersNear, ring, rng, sound } from "../core/util";
+import { COL, DIM_EXP, alive, fx, broadcast, living, log, msg, now, particle, playersNear, ring, rng, sound, showTitle } from "../core/util";
 import { KeyInfo, MODIFIERS, makeKey } from "../core/items";
 import { awaitJob, setExpFallHandler, toSantuario, withArea } from "../realm/arquipelago";
 import { rewardItems, spawnMob } from "../realm/mobs";
@@ -405,7 +405,7 @@ export async function startExpedition(party: Player[], info: KeyInfo): Promise<b
       try {
         p.teleport({ x: c.x + 2.5, y: c.y, z: c.z }, { dimension: dim });
         if (e.mods.includes("sem_folego")) p.addTag("fendas_sem_folego");
-        p.onScreenDisplay.setTitle(`§bExpedição Nv ${e.lvl}`, {
+        showTitle(p, `§bExpedição Nv ${e.lvl}`, {
           subtitle: e.mods.length ? "§c" + e.mods.map((m) => MODIFIERS[m].name).join(" · ") : "§7Ruínas Celestes",
           fadeInDuration: 10,
           stayDuration: 60,
@@ -497,7 +497,7 @@ function onEnter(e: Expedition, r: Room, p: Player) {
       r.wave = 1;
       for (const pl of playersNear(dimE(), p.location, 40))
         try {
-          pl.onScreenDisplay.setTitle("§4Guardião", { subtitle: "§7Derrote-o para concluir a expedição", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+          showTitle(pl, "§4Guardião", { subtitle: "§7Derrote-o para concluir a expedição", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
         } catch {}
       break;
     case "armadilha":
@@ -537,7 +537,7 @@ function completeExpedition(e: Expedition, r: Room) {
     addXp(p, (100 + 60 * e.lvl) * bonus, "Expedição");
     rewardItems(p, [new ItemStack("fendas:pena_celeste", Math.round((4 + 2 * e.lvl) * bonus)), makeKey(Math.min(10, e.lvl + 1))]);
     try {
-      p.onScreenDisplay.setTitle("§aExpedição concluída", {
+      showTitle(p, "§aExpedição concluída", {
         subtitle: `§7${((now() - e.start) / 1200).toFixed(1)} min${timed ? " §a(no tempo!)" : ""} · pise no portal azul para voltar`,
         fadeInDuration: 10,
         stayDuration: 70,
@@ -682,7 +682,7 @@ export function startExpeditions() {
     if (h) h.setCurrentValue(h.effectiveMax * 0.5);
     p.addEffect("slowness", 100, { amplifier: 1 });
     try {
-      p.onScreenDisplay.setTitle("§cVocê caiu", { subtitle: `§7De volta à entrada §8(-${loss} XP)`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+      showTitle(p, "§cVocê caiu", { subtitle: `§7De volta à entrada §8(-${loss} XP)`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
     } catch {}
     return true;
   });

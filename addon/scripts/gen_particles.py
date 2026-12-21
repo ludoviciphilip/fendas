@@ -97,6 +97,10 @@ def flake(im, d):
         d.line([(8 - dx, 8 - dy), (8 + dx, 8 + dy)], fill=(255, 255, 255, 255))
     radial(im, 8, 8, 3, 1)
 sprite(15, flake)
+def slash(im, d):
+    d.arc([1, 1, 14, 14], start=200, end=340, fill=(255, 255, 255, 255), width=3)
+    d.arc([3, 3, 12, 12], start=205, end=335, fill=(255, 255, 255, 160), width=1)
+sprite(16, slash)
 
 # círculo mágico (64x64 em 0,64) e anel de alerta (64x64 em 64,64)
 def magic_circle():
@@ -310,6 +314,15 @@ effect("fendas:orb", "particles_add", {
     "minecraft:particle_appearance_billboard": {"size": ["(variable.size ?? 0.35)", "(variable.size ?? 0.35)"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(13)},
     "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1", f"{C}.a ?? 1"]},
 })
+# 19. arco de corte (combos de golpes leves)
+effect("fendas:slash", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {},
+    "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": 0},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.18"},
+    "minecraft:particle_appearance_billboard": {"size": ["(variable.size ?? 0.4)", "(variable.size ?? 0.4)"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(16)},
+    "minecraft:particle_appearance_tinting": COLOR,
+})
 
 # ------------------------------------------------------------------ animações do jogador (conjuração)
 def anim(length, bones):
@@ -350,6 +363,33 @@ anims = {
         "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [40, 0, -20]), (0.35, [0, 0, 0]))},
         "rightLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-40, 0, 0]), (0.35, [0, 0, 0]))},
         "leftLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-40, 0, 0]), (0.35, [0, 0, 0]))}}),
+    # ---- v0.4: combo de golpes leves (1-2-3 + finalizador) e movimentação ----
+    "animation.fendas.combo1": anim(0.3, {
+        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.08, [-70, 10, 0]), (0.18, [-50, -10, 0]), (0.3, [0, 0, 0]))},
+        "body": {"rotation": kf((0, [0, 0, 0]), (0.08, [4, -8, 0]), (0.3, [0, 0, 0]))}}),
+    "animation.fendas.combo2": anim(0.28, {
+        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.07, [-60, -25, 10]), (0.16, [-45, 20, 0]), (0.28, [0, 0, 0]))},
+        "body": {"rotation": kf((0, [0, 0, 0]), (0.07, [4, 10, 0]), (0.28, [0, 0, 0]))}}),
+    "animation.fendas.combo3": anim(0.26, {
+        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.06, [-90, 0, 25]), (0.14, [-30, 0, -10]), (0.26, [0, 0, 0]))},
+        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.06, [-30, 0, -20]), (0.26, [0, 0, 0]))},
+        "body": {"rotation": kf((0, [0, 0, 0]), (0.06, [6, 0, 0]), (0.26, [0, 0, 0]))}}),
+    "animation.fendas.finisher": anim(0.4, {
+        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [-160, -30, 0]), (0.22, [10, 30, 0]), (0.4, [0, 0, 0]))},
+        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [-80, 20, 0]), (0.22, [0, 0, 0]), (0.4, [0, 0, 0]))},
+        "body": {"rotation": kf((0, [0, 0, 0]), (0.1, [10, -15, 0]), (0.22, [-6, 15, 0]), (0.4, [0, 0, 0]))}}),
+    "animation.fendas.dash": anim(0.25, {
+        "body": {"rotation": kf((0, [0, 0, 0]), (0.08, [18, 0, 0]), (0.25, [0, 0, 0]))},
+        "rightLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [35, 0, 0]), (0.25, [0, 0, 0]))},
+        "leftLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-35, 0, 0]), (0.25, [0, 0, 0]))}}),
+    "animation.fendas.slide": anim(0.4, {
+        "body": {"rotation": kf((0, [0, 0, 0]), (0.1, [35, 0, 0]), (0.4, [0, 0, 0]))},
+        "rightLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-55, 0, 10]), (0.4, [0, 0, 0]))},
+        "leftLeg": {"rotation": kf((0, [0, 0, 0]), (0.1, [-55, 0, -10]), (0.4, [0, 0, 0]))}}),
+    "animation.fendas.mantle": anim(0.3, {
+        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.12, [-150, 0, 0]), (0.3, [0, 0, 0]))},
+        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.12, [-150, 0, 0]), (0.3, [0, 0, 0]))},
+        "body": {"rotation": kf((0, [0, 0, 0]), (0.12, [-15, 0, 0]), (0.3, [0, 0, 0]))}}),
 }
 (RP / "animations").mkdir(parents=True, exist_ok=True)
 (RP / "animations" / "fendas_player.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, indent=1))

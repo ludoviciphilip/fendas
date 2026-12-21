@@ -1,0 +1,120 @@
+{
+  "namespace": "hud",
+  "//1": "HUD Souls (barras no canto superior esquerdo) — esconde o título/legenda central de verdade quando a string carrega o marcador privado U+E1FF (ui/hud.ts HUD_MARK), e mostra um painel customizado no lugar. Sem o marcador, o título central continua normal (troca de classe/raça, Zéfira, expedições, nível...).",
+  "hud_title_text/title_frame/title": {
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": {
+          "binding_type": "view",
+          "source_property_name": "((#text - '') = #text)",
+          "target_property_name": "#visible"
+        }
+      }
+    ]
+  },
+  "hud_title_text/title_frame/title_background": {
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": {
+          "binding_name": "#hud_title_text_string"
+        }
+      },
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": {
+          "binding_type": "view",
+          "source_property_name": "((#hud_title_text_string - '') = #hud_title_text_string)",
+          "target_property_name": "#visible"
+        }
+      }
+    ]
+  },
+  "fendas_hud_backdrop": {
+    "type": "image",
+    "texture": "textures/ui/Black",
+    "alpha": 0.35,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [
+      2,
+      2
+    ],
+    "size": [
+      112,
+      50
+    ],
+    "layer": 1,
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#hud_title_text_string - '') != #hud_title_text_string)",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "fendas_hud_text": {
+    "type": "label",
+    "text": "#text",
+    "localize": false,
+    "shadow": true,
+    "line_padding": 1,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [
+      6,
+      5
+    ],
+    "layer": 2,
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#hud_title_text_string - '')",
+        "target_property_name": "#text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#hud_title_text_string - '') != #hud_title_text_string)",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "fendas_hud_panel": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "fendas_hud_backdrop@hud.fendas_hud_backdrop": {}
+      },
+      {
+        "fendas_hud_text@hud.fendas_hud_text": {}
+      }
+    ]
+  },
+  "root_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
+            "fendas_hud_panel@hud.fendas_hud_panel": {}
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "codepoint_base": "U+E100",
+  "cells": {
+    "U+E100": "cap_left",
+    "U+E101": "cap_right",
+    "U+E102": "hp_full",
+    "U+E103": "hp_empty",
+    "U+E104": "mp_full",
+    "U+E105": "mp_empty",
+    "U+E106": "st_full",
+    "U+E107": "st_empty",
+    "U+E108": "st_flash",
+    "U+E109": "overcharge_full",
+    "U+E10A": "overcharge_empty",
+    "U+E10B": "level_badge",
+    "U+E10C": "racial_star",
+    "U+E10D": "ability_ready",
+    "U+E10E": "beast_paw",
+    "U+E1FF": "hud_private_marker (transparent)"
+  }
+}

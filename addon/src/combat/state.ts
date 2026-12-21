@@ -1,7 +1,7 @@
 import { EntityDamageCause, Player, world } from "@minecraft/server";
 import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty, worldGet } from "../core/data";
 import { CLASS_BY_ID } from "../classes/defs";
-import { COL, fx, msg, now, particle, sound } from "../core/util";
+import { COL, fx, msg, now, particle, sound, showTitle } from "../core/util";
 import { RACE_BY_ID } from "../races/defs";
 
 /** estado em tempo real (não persistido) */
@@ -22,6 +22,23 @@ export interface RT {
   vigorApplied: number;
   lastY: number;
   beastUntil: number;
+  // ---- v0.4: combo de golpes leves ----
+  comboStep: number;
+  comboFamily: string;
+  comboDeadline: number;
+  lastSwingTick: number;
+  pendingStep: number;
+  pendingFamily: string;
+  pendingExpiry: number;
+  // ---- v0.4: esquiva responsiva ----
+  dodgeStartTick: number;
+  perfectBonusUntil: number;
+  // ---- v0.4: movimentação ----
+  airDashUsed: boolean;
+  lastJumpTapTick: number;
+  dashCdUntil: number;
+  slideUntil: number;
+  mantleCdUntil: number;
 }
 const rts = new Map<string, RT>();
 
@@ -45,6 +62,20 @@ export function getRT(p: Player): RT {
       vigorApplied: -1,
       lastY: 0,
       beastUntil: 0,
+      comboStep: 0,
+      comboFamily: "",
+      comboDeadline: 0,
+      lastSwingTick: -9999,
+      pendingStep: 0,
+      pendingFamily: "",
+      pendingExpiry: 0,
+      dodgeStartTick: -9999,
+      perfectBonusUntil: 0,
+      airDashUsed: false,
+      lastJumpTapTick: -9999,
+      dashCdUntil: 0,
+      slideUntil: 0,
+      mantleCdUntil: 0,
     };
     rts.set(p.id, r);
   }
@@ -175,7 +206,7 @@ export function addXp(p: Player, amount: number, reason = "") {
     fx(p.dimension, "fendas:column", p.location, { color: COL.sagrado, radius: 0.7, count: 50, speed: 4 });
     fx(p.dimension, "fendas:spiral", p.location, { color: COL.branco, radius: 1, count: 40, speed: 3 });
     try {
-      p.onScreenDisplay.setTitle(`§6Nível ${d.lvl}`, {
+      showTitle(p, `§6Nível ${d.lvl}`, {
         subtitle: `§e+${2 * up} pontos de atributo §7(Diário → Atributos)`,
         fadeInDuration: 5,
         stayDuration: 50,

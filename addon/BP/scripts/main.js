@@ -3,9 +3,9 @@ import {
   CommandPermissionLevel,
   CustomCommandParamType,
   CustomCommandStatus,
-  EquipmentSlot as EquipmentSlot5,
-  system as system14,
-  world as world15
+  EquipmentSlot as EquipmentSlot6,
+  system as system15,
+  world as world16
 } from "@minecraft/server";
 
 // src/core/util.ts
@@ -15,6 +15,18 @@ var DIM_EXP = "fendas:expedicoes";
 var now = () => system.currentTick;
 function log(...a) {
   console.warn("[Fendas] " + a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" "));
+}
+var titleSuppressUntil = /* @__PURE__ */ new Map();
+function showTitle(p, title, opts) {
+  const total2 = (opts?.fadeInDuration ?? 10) + (opts?.stayDuration ?? 50) + (opts?.fadeOutDuration ?? 10) + 4;
+  titleSuppressUntil.set(p.id, now() + total2);
+  try {
+    p.onScreenDisplay.setTitle(title, opts);
+  } catch {
+  }
+}
+function hudTitleSuppressed(p) {
+  return now() < (titleSuppressUntil.get(p.id) ?? 0);
 }
 var add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
 var sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
@@ -67,10 +79,6 @@ function rng(seed) {
   };
 }
 var rand = rng((Date.now() ^ 2654435769) >>> 0);
-function bar(value, max, segs, full, empty = "\xA78") {
-  const n = Math.max(0, Math.min(segs, Math.round(value / Math.max(1, max) * segs)));
-  return full + "|".repeat(n) + empty + "|".repeat(segs - n);
-}
 var badParticles = /* @__PURE__ */ new Set();
 function particle(dim, id, loc) {
   if (badParticles.has(id)) return;
@@ -235,6 +243,10 @@ function freshData() {
     cls: "",
     race: "",
     rep: {},
+    ofi: {},
+    mestre: "",
+    mestreTroca: 0,
+    ofOff: [],
     lvl: 1,
     xp: 0,
     pts: 0,
@@ -315,11 +327,11 @@ function worldSet(key2, val) {
 // src/combat/combat.ts
 import {
   EntityDamageCause as EntityDamageCause2,
-  EquipmentSlot as EquipmentSlot2,
+  EquipmentSlot as EquipmentSlot3,
   InputButton,
   ButtonState,
-  system as system4,
-  world as world5
+  system as system5,
+  world as world6
 } from "@minecraft/server";
 
 // src/combat/state.ts
@@ -687,7 +699,21 @@ function getRT(p) {
       cd: /* @__PURE__ */ new Map(),
       vigorApplied: -1,
       lastY: 0,
-      beastUntil: 0
+      beastUntil: 0,
+      comboStep: 0,
+      comboFamily: "",
+      comboDeadline: 0,
+      lastSwingTick: -9999,
+      pendingStep: 0,
+      pendingFamily: "",
+      pendingExpiry: 0,
+      dodgeStartTick: -9999,
+      perfectBonusUntil: 0,
+      airDashUsed: false,
+      lastJumpTapTick: -9999,
+      dashCdUntil: 0,
+      slideUntil: 0,
+      mantleCdUntil: 0
     };
     rts.set(p.id, r);
   }
@@ -812,7 +838,7 @@ function addXp(p, amount, reason = "") {
     fx(p.dimension, "fendas:column", p.location, { color: COL.sagrado, radius: 0.7, count: 50, speed: 4 });
     fx(p.dimension, "fendas:spiral", p.location, { color: COL.branco, radius: 1, count: 40, speed: 3 });
     try {
-      p.onScreenDisplay.setTitle(`\xA76N\xEDvel ${d.lvl}`, {
+      showTitle(p, `\xA76N\xEDvel ${d.lvl}`, {
         subtitle: `\xA7e+${2 * up2} pontos de atributo \xA77(Di\xE1rio \u2192 Atributos)`,
         fadeInDuration: 5,
         stayDuration: 50,
@@ -851,11 +877,513 @@ function setClass(p, id) {
   applyVigor(p);
 }
 
+// src/oficios/oficios.ts
+import { EquipmentSlot, ItemStack, system as system2, world as world4 } from "@minecraft/server";
+var CFG = {
+  capNormal: 10,
+  capMestre: 20,
+  xpTo: (l) => 30 + 20 * l,
+  // ⚖ nv1→2 = 50 xp
+  maxTree: 96,
+  maxVein: 32,
+  mestreChangeCost: "fendas:cristal_brisa"
+};
+var OFICIOS = [
+  {
+    id: "lenhador",
+    name: "Lenhador",
+    color: "\xA76",
+    icon: "textures/items/iron_axe",
+    how: "Corte troncos de \xE1rvores naturais.",
+    perks: [
+      { lvl: 3, name: "Derrubada", desc: "Cortar um tronco com machado derruba a \xE1rvore inteira (at\xE9 96 troncos). N\xE3o afeta constru\xE7\xF5es." },
+      { lvl: 7, name: "Replantio", desc: "Depois da derrubada, uma muda \xE9 replantada sozinha na base." },
+      { lvl: 12, name: "Bra\xE7o de Lenhador", desc: "Derrubar d\xE1 Pressa II por 8 s. \xA78(Mestre)" },
+      { lvl: 20, name: "Floresta Generosa", desc: "25% de chance de tora extra por tronco. \xA78(Mestre)" }
+    ]
+  },
+  {
+    id: "minerador",
+    name: "Minerador",
+    color: "\xA77",
+    icon: "textures/items/iron_pickaxe",
+    how: "Quebre min\xE9rios com picareta.",
+    perks: [
+      { lvl: 3, name: "Veio", desc: "Quebrar um min\xE9rio com picareta extrai o veio inteiro (at\xE9 32 blocos). Fortuna e Toque Suave valem." },
+      { lvl: 7, name: "Olho de Garimpeiro", desc: "15% de chance de drop dobrado nos min\xE9rios do veio." },
+      { lvl: 12, name: "F\xF4lego de Mina", desc: "Abaixo da altura 40 com picareta na m\xE3o: Pressa I. \xA78(Mestre)" },
+      { lvl: 20, name: "Fundi\xE7\xE3o", desc: "Ferro, ouro e cobre brutos saem j\xE1 em lingote. \xA78(Mestre)" }
+    ]
+  },
+  {
+    id: "agricultor",
+    name: "Agricultor",
+    color: "\xA7a",
+    icon: "textures/items/wheat",
+    how: "Colha planta\xE7\xF5es maduras.",
+    perks: [
+      { lvl: 3, name: "Replantio Autom\xE1tico", desc: "Colher uma planta madura replanta a semente sozinho." },
+      { lvl: 7, name: "Colheita em \xC1rea", desc: "Colher com uma enxada na m\xE3o colhe 3\xD73 (e replanta)." },
+      { lvl: 12, name: "M\xE3o Verde", desc: "30% de chance de colheita extra. \xA78(Mestre)" },
+      { lvl: 20, name: "B\xEAn\xE7\xE3o da Terra", desc: "A cada 10 s, planta\xE7\xF5es a at\xE9 6 blocos crescem um est\xE1gio. \xA78(Mestre)" }
+    ]
+  },
+  {
+    id: "cacador",
+    name: "Ca\xE7ador",
+    color: "\xA7c",
+    icon: "textures/items/bow_standby",
+    how: "Abata animais e monstros do Overworld.",
+    perks: [
+      { lvl: 3, name: "Esfolar", desc: "50% de chance de drop extra (carne, couro, penas, l\xE3\u2026)." },
+      { lvl: 7, name: "Fogueira de Campo", desc: "Carnes caem j\xE1 assadas." },
+      { lvl: 12, name: "Predador", desc: "+15% de dano em criaturas do Overworld. \xA78(Mestre)" },
+      { lvl: 20, name: "Trof\xE9u", desc: "5% de chance de dropar a cabe\xE7a do monstro (zumbi, esqueleto, creeper\u2026). \xA78(Mestre)" }
+    ]
+  }
+];
+var OFICIO_BY_ID = new Map(OFICIOS.map((o) => [o.id, o]));
+function ofLvl(p, id) {
+  return getData(p).ofi[id]?.lvl ?? 1;
+}
+function ofCap(p, id) {
+  return getData(p).mestre === id ? CFG.capMestre : CFG.capNormal;
+}
+function hasPerk(p, id, lvl) {
+  const d = getData(p);
+  if (d.ofOff.includes(`${id}:${lvl}`)) return false;
+  return ofLvl(p, id) >= lvl && (lvl <= CFG.capNormal || d.mestre === id);
+}
+function addOfXp(p, id, amount) {
+  const d = getData(p);
+  const o = d.ofi[id] ??= { lvl: 1, xp: 0 };
+  const cap = ofCap(p, id);
+  if (o.lvl >= cap) {
+    o.xp = Math.min(o.xp + amount, CFG.xpTo(o.lvl));
+    markDirty(p);
+    return;
+  }
+  o.xp += amount;
+  const def2 = OFICIO_BY_ID.get(id);
+  while (o.lvl < cap && o.xp >= CFG.xpTo(o.lvl)) {
+    o.xp -= CFG.xpTo(o.lvl);
+    o.lvl++;
+    const perk = def2.perks.find((k) => k.lvl === o.lvl && (k.lvl <= CFG.capNormal || d.mestre === id));
+    msg(p, `${def2.color}\xA7l${def2.name} ${o.lvl}\xA7r${perk ? ` \xA77\u2014 t\xE9cnica nova: \xA7f${perk.name}\xA77 (${perk.desc})` : ""}`);
+    fx(p.dimension, "fendas:column", p.location, { color: COL.sagrado, radius: 0.5, count: 24, speed: 2.5 });
+    sound(p.dimension, "random.levelup", p.location, 0.6, 1.5);
+  }
+  markDirty(p);
+  try {
+    p.onScreenDisplay.setActionBar(`${def2.color}${def2.name} ${o.lvl} \xA77+${amount} \xA78(${Math.floor(o.xp)}/${CFG.xpTo(o.lvl)})`);
+  } catch {
+  }
+}
+var ORE_XP = {
+  coal_ore: 4,
+  deepslate_coal_ore: 4,
+  copper_ore: 4,
+  deepslate_copper_ore: 4,
+  iron_ore: 8,
+  deepslate_iron_ore: 8,
+  gold_ore: 10,
+  deepslate_gold_ore: 10,
+  nether_gold_ore: 5,
+  redstone_ore: 6,
+  deepslate_redstone_ore: 6,
+  lit_redstone_ore: 6,
+  lit_deepslate_redstone_ore: 6,
+  lapis_ore: 7,
+  deepslate_lapis_ore: 7,
+  diamond_ore: 30,
+  deepslate_diamond_ore: 30,
+  emerald_ore: 30,
+  deepslate_emerald_ore: 30,
+  quartz_ore: 4,
+  ancient_debris: 50
+};
+var ORE_ORBS = {
+  coal: [0, 2],
+  diamond: [3, 7],
+  emerald: [3, 7],
+  lapis: [2, 5],
+  redstone: [1, 5],
+  quartz: [2, 5],
+  nether_gold: [0, 1]
+};
+var SMELT = {
+  "minecraft:raw_iron": "minecraft:iron_ingot",
+  "minecraft:raw_gold": "minecraft:gold_ingot",
+  "minecraft:raw_copper": "minecraft:copper_ingot"
+};
+var CROPS = {
+  "minecraft:wheat": ["growth", 7, "minecraft:wheat_seeds"],
+  "minecraft:carrots": ["growth", 7, "minecraft:carrot"],
+  "minecraft:potatoes": ["growth", 7, "minecraft:potato"],
+  "minecraft:beetroot": ["growth", 7, "minecraft:beetroot_seeds"],
+  "minecraft:nether_wart": ["age", 3, "minecraft:nether_wart"]
+};
+var SAPLING = {
+  oak: "minecraft:oak_sapling",
+  spruce: "minecraft:spruce_sapling",
+  birch: "minecraft:birch_sapling",
+  jungle: "minecraft:jungle_sapling",
+  acacia: "minecraft:acacia_sapling",
+  dark_oak: "minecraft:dark_oak_sapling",
+  cherry: "minecraft:cherry_sapling",
+  mangrove: "minecraft:mangrove_propagule",
+  pale_oak: "minecraft:pale_oak_sapling"
+};
+var COOK = {
+  "minecraft:beef": "minecraft:cooked_beef",
+  "minecraft:porkchop": "minecraft:cooked_porkchop",
+  "minecraft:chicken": "minecraft:cooked_chicken",
+  "minecraft:mutton": "minecraft:cooked_mutton",
+  "minecraft:rabbit": "minecraft:cooked_rabbit",
+  "minecraft:cod": "minecraft:cooked_cod",
+  "minecraft:salmon": "minecraft:cooked_salmon"
+};
+var HEADS = {
+  "minecraft:zombie": "minecraft:zombie_head",
+  "minecraft:skeleton": "minecraft:skeleton_skull",
+  "minecraft:creeper": "minecraft:creeper_head",
+  "minecraft:wither_skeleton": "minecraft:wither_skeleton_skull",
+  "minecraft:piglin": "minecraft:piglin_head"
+};
+var short = (t) => t.replace("minecraft:", "");
+var isLog = (t) => /_(log|stem)$/.test(t) && !t.includes("stripped");
+var isLeaves = (t) => t.endsWith("_leaves") || t.endsWith("wart_block") || t === "minecraft:shroomlight";
+var isOre = (t) => short(t) in ORE_XP;
+var woodOf = (t) => short(t).replace(/_(log|stem)$/, "");
+function heldTool(p) {
+  return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+}
+function toolKind(it) {
+  const t = it?.typeId ?? "";
+  if (t.endsWith("_axe")) return "axe";
+  if (t.endsWith("_pickaxe")) return "pickaxe";
+  if (t.endsWith("_hoe")) return "hoe";
+  return "";
+}
+function wearTool(p, n) {
+  const eq = p.getComponent("minecraft:equippable");
+  const it = eq?.getEquipment(EquipmentSlot.Mainhand);
+  if (!it) return false;
+  const dur = it.getComponent("minecraft:durability");
+  if (!dur) return true;
+  let unb = 0;
+  try {
+    unb = it.getComponent("minecraft:enchantable")?.getEnchantment("unbreaking")?.level ?? 0;
+  } catch {
+  }
+  let dmg = 0;
+  const chance = dur.getDamageChance(unb) / 100;
+  for (let i = 0; i < n; i++) if (Math.random() < chance) dmg++;
+  if (dur.damage + dmg >= dur.maxDurability) return false;
+  dur.damage += dmg;
+  eq.setEquipment(EquipmentSlot.Mainhand, it);
+  return true;
+}
+var NEIGH = [];
+for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) if (dx || dy || dz) NEIGH.push({ x: dx, y: dy, z: dz });
+function flood(dim, start2, match, max, upOnly = false) {
+  const seen = /* @__PURE__ */ new Set([`${start2.x},${start2.y},${start2.z}`]);
+  const out = [];
+  const q = [start2];
+  while (q.length && out.length < max) {
+    const c = q.shift();
+    for (const n of NEIGH) {
+      if (upOnly && n.y < 0) continue;
+      const v = { x: c.x + n.x, y: c.y + n.y, z: c.z + n.z };
+      const k = `${v.x},${v.y},${v.z}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      let b;
+      try {
+        b = dim.getBlock(v);
+      } catch {
+      }
+      if (!b || !match(b.typeId)) continue;
+      out.push(b);
+      q.push(v);
+      if (out.length >= max) break;
+    }
+  }
+  return out;
+}
+function isNaturalTree(dim, logs, start2) {
+  const top = [start2, ...logs.map((l) => l.location)].reduce((a, b) => b.y > a.y ? b : a);
+  for (let dx = -2; dx <= 2; dx++)
+    for (let dy = -1; dy <= 2; dy++)
+      for (let dz = -2; dz <= 2; dz++) {
+        try {
+          const b = dim.getBlock({ x: top.x + dx, y: top.y + dy, z: top.z + dz });
+          if (!b || !isLeaves(b.typeId)) continue;
+          const persistent = b.permutation.getState("persistent_bit");
+          if (persistent !== true) return true;
+        } catch {
+        }
+      }
+  return false;
+}
+function breakWithLoot(p, b, tool, mod) {
+  const dim = b.dimension;
+  let items = [];
+  try {
+    items = world4.getLootTableManager().generateLootFromBlock(b, tool) ?? [];
+  } catch {
+  }
+  const at = { x: b.location.x + 0.5, y: b.location.y + 0.5, z: b.location.z + 0.5 };
+  b.setType("minecraft:air");
+  if (mod) items = mod(items);
+  for (const it of items) dim.spawnItem(it, at);
+  return at;
+}
+function orbs(dim, at, ore) {
+  const key2 = Object.keys(ORE_ORBS).find((k) => ore.includes(k));
+  if (!key2) return;
+  const [lo, hi] = ORE_ORBS[key2];
+  const n = lo + Math.floor(Math.random() * (hi - lo + 1));
+  for (let i = 0; i < n; i++)
+    try {
+      dim.spawnEntity("minecraft:xp_orb", at);
+    } catch {
+    }
+}
+var busy = /* @__PURE__ */ new Set();
+function onBreak(p, b, broken) {
+  const t = broken.type.id;
+  const dim = b.dimension;
+  const loc = b.location;
+  if (isLog(t)) {
+    const logs = flood(dim, loc, isLog, CFG.maxTree, true);
+    const natural = isNaturalTree(dim, logs, loc);
+    if (!natural) return;
+    addOfXp(p, "lenhador", 4);
+    if (!hasPerk(p, "lenhador", 3) || toolKind(heldTool(p)) !== "axe" || p.isSneaking || !logs.length) return;
+    const tool = heldTool(p);
+    let n = 0;
+    const extra = hasPerk(p, "lenhador", 20);
+    for (const lb of logs.sort((a, c) => a.location.y - c.location.y)) {
+      if (!wearTool(p, 1)) {
+        msg(p, "\xA77Seu machado est\xE1 quase quebrando \u2014 derrubada interrompida.");
+        break;
+      }
+      breakWithLoot(p, lb, tool, (it) => extra && Math.random() < 0.25 ? [...it, new ItemStack(lb.typeId, 1)] : it);
+      n++;
+    }
+    if (n) {
+      addOfXp(p, "lenhador", Math.min(60, n * 2));
+      fx(dim, "fendas:leaves", up(loc, 2), { color: COL.natureza, count: 20, radius: 1.5, speed: 2 });
+      sound(dim, "dig.wood", loc, 1, 0.7);
+    }
+    if (hasPerk(p, "lenhador", 7)) {
+      const sap = SAPLING[woodOf(t)];
+      const below = dim.getBlock({ x: loc.x, y: loc.y - 1, z: loc.z })?.typeId ?? "";
+      if (sap && /dirt|grass_block|podzol|moss_block|mud|rooted_dirt/.test(below))
+        system2.runTimeout(() => {
+          try {
+            const here = dim.getBlock(loc);
+            if (here?.isAir) here.setType(sap);
+          } catch {
+          }
+        }, 5);
+    }
+    if (hasPerk(p, "lenhador", 12)) p.addEffect("haste", 160, { amplifier: 1, showParticles: false });
+    return;
+  }
+  if (isOre(t)) {
+    addOfXp(p, "minerador", ORE_XP[short(t)]);
+    if (!hasPerk(p, "minerador", 3) || toolKind(heldTool(p)) !== "pickaxe" || p.isSneaking) return;
+    const base2 = short(t).replace(/^(deepslate_|lit_)+/, "").replace(/^lit_/, "");
+    const vein = flood(dim, loc, (x) => isOre(x) && short(x).replace(/^(deepslate_|lit_)+/, "") === base2, CFG.maxVein - 1);
+    const tool = heldTool(p);
+    const dbl = hasPerk(p, "minerador", 7);
+    const smelt = hasPerk(p, "minerador", 20);
+    let n = 0;
+    for (const ob of vein) {
+      if (!wearTool(p, 1)) {
+        msg(p, "\xA77Sua picareta est\xE1 quase quebrando \u2014 veio interrompido.");
+        break;
+      }
+      const ot = ob.typeId;
+      const at = breakWithLoot(p, ob, tool, (items) => {
+        let out = items;
+        if (dbl && Math.random() < 0.15) out = [...out, ...out.map((i) => i.clone())];
+        if (smelt) out = out.map((i) => SMELT[i.typeId] ? new ItemStack(SMELT[i.typeId], i.amount) : i);
+        return out;
+      });
+      orbs(dim, at, short(ot));
+      addOfXp(p, "minerador", Math.ceil(ORE_XP[short(ot)] / 2));
+      n++;
+    }
+    if (n) {
+      fx(dim, "fendas:shards", up(loc, 0.5), { color: COL.branco, count: 16, speed: 3 });
+      sound(dim, "random.orb", loc, 0.5, 0.8);
+    }
+    return;
+  }
+  const crop = CROPS[t];
+  if (crop) {
+    const [state, mature, seed] = crop;
+    if (broken.getState(state) !== mature) return;
+    addOfXp(p, "agricultor", 3);
+    const replant = (blk, perm) => {
+      system2.runTimeout(() => {
+        try {
+          const below = blk.dimension.getBlock({ x: blk.location.x, y: blk.location.y - 1, z: blk.location.z });
+          const okSoil = t === "minecraft:nether_wart" ? below?.typeId === "minecraft:soul_sand" : below?.typeId === "minecraft:farmland";
+          if (blk.isAir && okSoil) blk.setPermutation(perm.withState(state, 0));
+        } catch {
+        }
+      }, 2);
+    };
+    const takeSeed = () => {
+      try {
+        for (const e of dim.getEntities({ type: "minecraft:item", location: { x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 }, maxDistance: 1.5 })) {
+          const it = e.getComponent("minecraft:item")?.itemStack;
+          if (it?.typeId !== seed) continue;
+          if (it.amount <= 1) e.remove();
+          else {
+            const nit = it.clone();
+            nit.amount--;
+            dim.spawnItem(nit, e.location);
+            e.remove();
+          }
+          return;
+        }
+      } catch {
+      }
+    };
+    if (hasPerk(p, "agricultor", 3)) {
+      replant(b, broken);
+      system2.runTimeout(takeSeed, 1);
+    }
+    if (hasPerk(p, "agricultor", 12) && Math.random() < 0.3)
+      try {
+        dim.spawnItem(new ItemStack(t === "minecraft:wheat" ? "minecraft:wheat" : seed, 1), { x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 });
+      } catch {
+      }
+    if (hasPerk(p, "agricultor", 7) && toolKind(heldTool(p)) === "hoe" && !busy.has(p.id)) {
+      busy.add(p.id);
+      try {
+        for (let dx = -1; dx <= 1; dx++)
+          for (let dz = -1; dz <= 1; dz++) {
+            if (!dx && !dz) continue;
+            const nb = dim.getBlock({ x: loc.x + dx, y: loc.y, z: loc.z + dz });
+            const c2 = nb && CROPS[nb.typeId];
+            if (!nb || !c2 || nb.permutation.getState(c2[0]) !== c2[1]) continue;
+            const perm = nb.permutation;
+            breakWithLoot(p, nb, heldTool(p));
+            addOfXp(p, "agricultor", 3);
+            if (hasPerk(p, "agricultor", 3)) replant(nb, perm);
+          }
+      } finally {
+        busy.delete(p.id);
+      }
+      fx(dim, "fendas:leaves", up(loc, 0.8), { color: COL.natureza, count: 12, radius: 1.5, speed: 1 });
+    }
+  }
+}
+function startOficios() {
+  world4.afterEvents.playerBreakBlock.subscribe((ev) => {
+    const p = ev.player;
+    if (busy.has(p.id)) return;
+    busy.add(p.id);
+    try {
+      onBreak(p, ev.block, ev.brokenBlockPermutation);
+    } catch (e) {
+      console.warn("[Fendas] of\xEDcio", String(e));
+    } finally {
+      busy.delete(p.id);
+    }
+  });
+  world4.afterEvents.entityDie.subscribe((ev) => {
+    const k = ev.damageSource.damagingEntity;
+    if (k?.typeId !== "minecraft:player") return;
+    const p = k;
+    const dead = ev.deadEntity;
+    let t, dim, loc, fam = false;
+    try {
+      t = dead.typeId;
+      if (!t.startsWith("minecraft:") || t === "minecraft:player") return;
+      if (dead.getDynamicProperty("fendas:kind")) return;
+      dim = dead.dimension;
+      loc = dead.location;
+      fam = dead.matches({ families: ["monster"] });
+    } catch {
+      return;
+    }
+    addOfXp(p, "cacador", fam ? 4 : 5);
+    const cook = hasPerk(p, "cacador", 7);
+    const skin = hasPerk(p, "cacador", 3) && Math.random() < 0.5;
+    if (cook || skin)
+      system2.run(() => {
+        try {
+          for (const e of dim.getEntities({ type: "minecraft:item", location: loc, maxDistance: 2.5 })) {
+            const comp = e.getComponent("minecraft:item");
+            const it = comp?.itemStack;
+            if (!it) continue;
+            let out = it;
+            if (cook && COOK[it.typeId]) out = new ItemStack(COOK[it.typeId], it.amount);
+            if (skin && it.maxAmount > 1) out = new ItemStack(out.typeId, Math.min(out.maxAmount, out.amount + 1));
+            if (out !== it) {
+              dim.spawnItem(out, e.location);
+              e.remove();
+            }
+          }
+        } catch {
+        }
+      });
+    if (hasPerk(p, "cacador", 20) && HEADS[t] && Math.random() < 0.05)
+      try {
+        dim.spawnItem(new ItemStack(HEADS[t], 1), loc);
+      } catch {
+      }
+  });
+  let tick3 = 0;
+  system2.runInterval(() => {
+    tick3++;
+    for (const p of world4.getAllPlayers()) {
+      try {
+        if (hasPerk(p, "minerador", 12) && p.location.y < 40 && toolKind(heldTool(p)) === "pickaxe" && p.dimension.id === "minecraft:overworld")
+          p.addEffect("haste", 60, { amplifier: 0, showParticles: false });
+        if (tick3 % 5 === 0 && hasPerk(p, "agricultor", 20)) blessCrops(p);
+      } catch {
+      }
+    }
+  }, 40);
+}
+function blessCrops(p) {
+  const dim = p.dimension;
+  const c = p.location;
+  let n = 0;
+  for (let dx = -6; dx <= 6; dx++)
+    for (let dz = -6; dz <= 6; dz++)
+      for (let dy = -2; dy <= 1; dy++) {
+        const b = dim.getBlock({ x: Math.floor(c.x) + dx, y: Math.floor(c.y) + dy, z: Math.floor(c.z) + dz });
+        const crop = b && CROPS[b.typeId];
+        if (!b || !crop) continue;
+        const age = b.permutation.getState(crop[0]);
+        if (age >= crop[1]) continue;
+        b.setPermutation(b.permutation.withState(crop[0], age + 1));
+        if (n++ < 6) fx(dim, "fendas:mote", { x: b.location.x + 0.5, y: b.location.y + 0.6, z: b.location.z + 0.5 }, { color: COL.natureza, count: 3, speed: 0.4 });
+      }
+}
+function predatorMult(p, target) {
+  if (!hasPerk(p, "cacador", 12)) return 1;
+  try {
+    if (target.getDynamicProperty("fendas:kind")) return 1;
+  } catch {
+  }
+  return target.typeId.startsWith("minecraft:") ? 1.15 : 1;
+}
+
 // src/classes/abilities.ts
-import { EquipmentSlot, system as system3, world as world4 } from "@minecraft/server";
+import { EquipmentSlot as EquipmentSlot2, system as system4, world as world5 } from "@minecraft/server";
 
 // src/combat/projectiles.ts
-import { system as system2 } from "@minecraft/server";
+import { system as system3 } from "@minecraft/server";
 var list = [];
 function launch(p) {
   p.age = 0;
@@ -911,7 +1439,7 @@ function homingTarget(p) {
   }
 }
 function startProjectiles() {
-  system2.runInterval(() => {
+  system3.runInterval(() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const p = list[i];
       p.age++;
@@ -1038,7 +1566,7 @@ def({
     }
     fx(dim, "fendas:ring", up(p.location, 0.2), { color: COL.sangue, radius: 8, count: 60, size: 0.3 });
     const c = { ...p.location };
-    system3.runTimeout(() => fx(dim, "fendas:ring", up(c, 0.4), { color: COL.fogo, radius: 5, count: 40 }), 4);
+    system4.runTimeout(() => fx(dim, "fendas:ring", up(c, 0.4), { color: COL.fogo, radius: 5, count: 40 }), 4);
     fx(dim, "fendas:embers", up(p.location, 1), { count: 30, radius: 0.8 });
     sound(dim, "mob.ravager.roar", p.location, 0.8, 1.3);
     return true;
@@ -1110,7 +1638,7 @@ def({
       a.removeEffect("wither");
       fx(dim, "fendas:column", a.location, { color: COL.sagrado, radius: 0.6, count: 26, speed: 3 });
       const al = { ...a.location };
-      system3.runTimeout(() => fx(dim, "fendas:mote", up(al, 2.2), { color: COL.branco, count: 8, speed: 0.6, size: 0.15 }), 6);
+      system4.runTimeout(() => fx(dim, "fendas:mote", up(al, 2.2), { color: COL.branco, count: 8, speed: 0.6, size: 0.15 }), 6);
     }
     sound(dim, "beacon.power", p.location, 0.7, 1.5);
     sound(dim, "random.orb", p.location, 1, 0.6);
@@ -1545,7 +2073,7 @@ function castSelected(p) {
   }
   let mpCost = a.mp ?? 0;
   try {
-    const off = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
+    const off = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot2.Offhand);
     if (off?.getLore().some((l) => l.includes("fendas:cajado"))) mpCost *= 0.85;
   } catch {
   }
@@ -1570,7 +2098,7 @@ function castSelected(p) {
   r.lastCombat = t;
 }
 function startAbilities() {
-  system3.runInterval(() => {
+  system4.runInterval(() => {
     const t = now();
     for (let i = zones.length - 1; i >= 0; i--) {
       const z = zones[i];
@@ -1588,7 +2116,7 @@ function startAbilities() {
       }
     }
   }, 20);
-  world4.afterEvents.entityDie.subscribe((ev) => {
+  world5.afterEvents.entityDie.subscribe((ev) => {
     const e = ev.deadEntity;
     let m;
     try {
@@ -1597,7 +2125,7 @@ function startAbilities() {
       return;
     }
     if (now() >= m.cursedUntil || !m.cursedBy) return;
-    const owner = world4.getAllPlayers().find((pl) => pl.id === m.cursedBy);
+    const owner = world5.getAllPlayers().find((pl) => pl.id === m.cursedBy);
     let loc, dim;
     try {
       loc = e.location;
@@ -1613,6 +2141,79 @@ function startAbilities() {
   });
 }
 
+// src/ui/hud.ts
+var HUD_MARK = "\uE1FF";
+var G = {
+  capL: "\uE100",
+  capR: "\uE101",
+  hpFull: "\uE102",
+  hpEmpty: "\uE103",
+  mpFull: "\uE104",
+  mpEmpty: "\uE105",
+  stFull: "\uE106",
+  stEmpty: "\uE107",
+  stFlash: "\uE108",
+  ocFull: "\uE109",
+  ocEmpty: "\uE10A",
+  lvl: "\uE10B",
+  racial: "\uE10C",
+  ready: "\uE10D",
+  beast: "\uE10E"
+};
+var BAR_CFG = {
+  hp: { minSegs: 10, maxSegs: 20, scaleMax: 40 },
+  mp: { minSegs: 8, maxSegs: 16, scaleMax: 150 },
+  st: { minSegs: 10, maxSegs: 18, scaleMax: 180 }
+};
+function segsFor(max, cfg) {
+  const t = Math.max(0, Math.min(1, max / cfg.scaleMax));
+  return Math.round(cfg.minSegs + (cfg.maxSegs - cfg.minSegs) * t);
+}
+function segBar(frac, segs, full, empty) {
+  const n = Math.max(0, Math.min(segs, Math.round(frac * segs)));
+  return G.capL + full.repeat(n) + empty.repeat(segs - n) + G.capR;
+}
+function buildHudString(p) {
+  const d = getData(p);
+  if (!d.hud) return void 0;
+  const r = getRT(p);
+  const t = now();
+  const hpc = p.getComponent("minecraft:health");
+  const hp = hpc ? Math.max(0, hpc.currentValue) : 0;
+  const hpMax = hpc ? hpc.effectiveMax : 20;
+  const mpMax = maxMp(d);
+  const stMax = maxSt(d);
+  const hpBar = segBar(hpMax > 0 ? hp / hpMax : 0, segsFor(hpMax, BAR_CFG.hp), G.hpFull, G.hpEmpty);
+  const mpBar = segBar(mpMax > 0 ? r.mp / mpMax : 0, segsFor(mpMax, BAR_CFG.mp), G.mpFull, G.mpEmpty);
+  const exh = exhausted(p);
+  const stBar = segBar(stMax > 0 ? r.st / stMax : 0, segsFor(stMax, BAR_CFG.st), exh ? G.stFlash : G.stFull, G.stEmpty);
+  let line4 = `${G.lvl}\xA7fNv${d.lvl} `;
+  const list2 = unlockedAbilities(p);
+  if (list2.length) {
+    const a = list2[Math.min(d.abil, list2.length - 1)];
+    const ready = r.cd.get(a.id) ?? 0;
+    const mark = a.racial ? G.racial : G.ready;
+    line4 += t < ready ? `${mark}\xA7c${Math.ceil((ready - t) / 20)}s ` : `${mark}\xA7a${a.name.slice(0, 12)} `;
+  }
+  if (d.cls === "feiticeiro" && r.overcharge > 0) {
+    const n = Math.max(0, Math.min(5, r.overcharge));
+    line4 += G.ocFull.repeat(n) + G.ocEmpty.repeat(5 - n) + " ";
+  }
+  if (t < r.beastUntil) line4 += `${G.beast}\xA72Fera `;
+  return `${HUD_MARK}${hpBar}\xA7f ${Math.ceil(hp)}/${Math.round(hpMax)}
+${mpBar}\xA7f ${Math.round(r.mp)}/${Math.round(mpMax)}
+${stBar}\xA7f ${Math.round(r.st)}/${Math.round(stMax)}
+` + line4;
+}
+function hud(p) {
+  if (hudTitleSuppressed(p)) return;
+  const text = buildHudString(p);
+  try {
+    p.onScreenDisplay.setTitle(text ?? "", { fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 0 });
+  } catch {
+  }
+}
+
 // src/combat/combat.ts
 var COST = { light: 12, heavy: 28, dodge: 25 };
 var HEAVY_MULT = 1.6;
@@ -1620,6 +2221,70 @@ var WEAK_MULT = 0.3;
 var IFRAMES = 8;
 var REGEN_DELAY = 16;
 var STRAFE_X_IS_LEFT = true;
+var FAM = {
+  sword: { id: "sword", steps: 4, window: 16, minGap: 4, dmgMult: [1, 1.1, 1.22, 1.5], postureAdd: [8, 9, 10, 22], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.branco, lungeSpeed: 0.55, sweepRadius: 2.2 },
+  axe: { id: "axe", steps: 3, window: 18, minGap: 5, dmgMult: [1.15, 1.3, 1.7], postureAdd: [12, 14, 30], animSteps: ["combo1", "combo2", "finisher"], color: COL.sangue, lungeSpeed: 0.4, sweepRadius: 1.8 },
+  mace: { id: "mace", steps: 2, window: 20, minGap: 6, dmgMult: [1.2, 1.8], postureAdd: [16, 34], animSteps: ["combo1", "finisher"], color: COL.sagrado, lungeSpeed: 0.3, sweepRadius: 1.6 },
+  spear: { id: "spear", steps: 4, window: 14, minGap: 3, dmgMult: [1, 1.05, 1.15, 1.35], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.vento, lungeSpeed: 0.7, sweepRadius: 0 },
+  trident: { id: "trident", steps: 3, window: 16, minGap: 4, dmgMult: [1.05, 1.2, 1.5], postureAdd: [10, 12, 24], animSteps: ["combo1", "combo2", "finisher"], color: COL.raio, lungeSpeed: 0.5, sweepRadius: 1.5 },
+  fists: { id: "fists", steps: 4, window: 12, minGap: 3, dmgMult: [1, 1.1, 1.2, 1.4], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.esmeralda, lungeSpeed: 0.45, sweepRadius: 1.4 }
+};
+function weaponFamily(item) {
+  const id = item?.typeId ?? "";
+  if (id.includes("_axe")) return FAM.axe;
+  if (id.includes("mace")) return FAM.mace;
+  if (id.includes("trident")) return FAM.trident;
+  if (id.includes("_spear")) return FAM.spear;
+  if (id.includes("_sword") || id.includes("fendas:lamina")) return FAM.sword;
+  return FAM.fists;
+}
+function slashArc(p, color, big) {
+  try {
+    const { fwd, right } = basisFromYaw(p.getRotation().y);
+    const eye = p.getHeadLocation();
+    const n = big ? 7 : 5;
+    const spread = (big ? 75 : 55) * Math.PI / 180;
+    const reach = big ? 1.7 : 1.3;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n - 0.5) * spread;
+      const dx = fwd.x * Math.cos(a) - right.x * Math.sin(a);
+      const dz = fwd.z * Math.cos(a) - right.z * Math.sin(a);
+      fx(p.dimension, "fendas:slash", { x: eye.x + dx * reach, y: eye.y - 0.25, z: eye.z + dz * reach }, { color, size: big ? 0.55 : 0.38, life: 0.16 });
+    }
+  } catch {
+  }
+}
+var PERFECT_WINDOW = 4;
+var PERFECT_REFUND = 14;
+var PERFECT_DMG_MULT = 1.2;
+var DOUBLE_TAP_WINDOW = 6;
+var DASH_COST = 20;
+var DASH_CD = 20;
+var DASH_SPEED = 1.05;
+var AIRDASH_COST = 22;
+var AIRDASH_SPEED = 0.85;
+var SLIDE_COST = 18;
+var SLIDE_CD = 16;
+var SLIDE_SPEED = 0.95;
+var MANTLE_COST = 10;
+var MANTLE_CD = 16;
+function canAct(p) {
+  try {
+    if (p.isGliding) return false;
+    if (p.isFlying) return false;
+    if (p.getComponent("minecraft:riding")) return false;
+  } catch {
+  }
+  return true;
+}
+function afterimage(p, color) {
+  try {
+    const l = up(p.location, 0.9);
+    fx(p.dimension, "fendas:mote", l, { color, count: 5, speed: 0.4, size: 0.1 });
+    fx(p.dimension, "fendas:smoke", l, { color: [color[0], color[1], color[2], 0.4], count: 5, radius: 0.3, size: 0.3 });
+  } catch {
+  }
+}
 var DODGEABLE = /* @__PURE__ */ new Set([
   EntityDamageCause2.entityAttack,
   EntityDamageCause2.projectile,
@@ -1658,7 +2323,7 @@ function addPosture(e, amount) {
   if (m.post >= postureMax(e)) {
     m.post = 0;
     m.stunUntil = t + 40;
-    system4.run(() => {
+    system5.run(() => {
       if (!alive(e)) return;
       try {
         e.addEffect("slowness", 40, { amplifier: 6, showParticles: false });
@@ -1722,10 +2387,16 @@ function onHurtBefore(ev) {
     const r = getRT(p);
     if (t < r.dodgeUntil && DODGEABLE.has(cause)) {
       ev.cancel = true;
-      system4.run(() => {
-        fx(p.dimension, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: COL.branco, count: 14, speed: 3, size: 0.1 });
-        fx(p.dimension, "fendas:ring", { ...p.location, y: p.location.y + 0.2 }, { color: COL.vento, radius: 1.5, count: 20 });
-        sound(p.dimension, "random.orb", p.location, 0.5, 2);
+      const perfect = t - r.dodgeStartTick <= PERFECT_WINDOW;
+      if (perfect) {
+        const dmax = maxSt(getData(p));
+        r.st = Math.min(dmax, r.st + PERFECT_REFUND);
+        r.perfectBonusUntil = t + 60;
+      }
+      system5.run(() => {
+        fx(p.dimension, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: COL.branco, count: perfect ? 22 : 14, speed: perfect ? 4.5 : 3, size: 0.1 });
+        fx(p.dimension, "fendas:ring", { ...p.location, y: p.location.y + 0.2 }, { color: COL.vento, radius: perfect ? 2 : 1.5, count: 20 });
+        sound(p.dimension, "random.orb", p.location, 0.5, perfect ? 2.2 : 2);
       });
       return;
     }
@@ -1749,7 +2420,7 @@ function onHurtBefore(ev) {
     r.lastCombat = t;
     let mult = 1;
     if (cause === EntityDamageCause2.entityAttack) {
-      const mainhand = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot2.Mainhand);
+      const mainhand = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot3.Mainhand);
       let base2 = ev.damage;
       if (d.cls === "monge" && !mainhand) base2 = Math.max(base2, 6) * (1 + 0.02 * (total(d, "des") - 1));
       ev.damage = base2;
@@ -1759,7 +2430,7 @@ function onHurtBefore(ev) {
       if (t < r.weakUntil || exhausted(ap)) mult *= WEAK_MULT;
       if (isBehind(ap, target)) {
         mult *= d.cls === "assassino" ? 2.2 : 1.5;
-        system4.run(() => {
+        system5.run(() => {
           const c = { ...target.location, y: target.location.y + 1.2 };
           particle(target.dimension, "minecraft:critical_hit_emitter", c);
           fx(target.dimension, "fendas:burst", c, { color: COL.sangue, count: 16, speed: 4, size: 0.1 });
@@ -1771,10 +2442,28 @@ function onHurtBefore(ev) {
         } catch {
         }
       }
-      addPosture(target, heavy ? 35 + 2 * total(d, "for") : 8);
+      mult *= predatorMult(ap, target);
+      let comboFam;
+      let comboStepUsed = 0;
+      if (!heavy && t <= r.pendingExpiry && r.pendingFamily) {
+        comboFam = FAM[r.pendingFamily];
+        comboStepUsed = r.pendingStep;
+        if (comboFam) {
+          const idx = Math.min(comboStepUsed, comboFam.dmgMult.length) - 1;
+          mult *= comboFam.dmgMult[idx];
+          addPosture(target, comboFam.postureAdd[idx]);
+        }
+      } else if (!heavy) {
+        addPosture(target, 8);
+      }
+      if (heavy) addPosture(target, 35 + 2 * total(d, "for"));
+      if (t < r.perfectBonusUntil) {
+        mult *= PERFECT_DMG_MULT;
+        r.perfectBonusUntil = 0;
+      }
       const L = lore(mainhand);
       if (heavy && L.includes("fendas:lamina") && Math.random() < 0.3) {
-        system4.run(() => {
+        system5.run(() => {
           try {
             target.dimension.spawnEntity("minecraft:lightning_bolt", target.location);
           } catch {
@@ -1782,7 +2471,7 @@ function onHurtBefore(ev) {
         });
       }
       if (heavy) {
-        system4.run(() => {
+        system5.run(() => {
           if (!alive(target) || !alive(ap)) return;
           const dir = norm(sub(target.location, ap.location));
           try {
@@ -1798,6 +2487,31 @@ function onHurtBefore(ev) {
           } catch {
           }
         });
+      }
+      if (comboFam && comboStepUsed === comboFam.steps) {
+        const dmgSnapshot = ev.damage * mult;
+        system5.run(() => {
+          if (!alive(target) || !alive(ap)) return;
+          const dir = norm(sub(target.location, ap.location));
+          try {
+            ap.clearVelocity();
+            ap.applyImpulse({ x: dir.x * comboFam.lungeSpeed, y: 0.05, z: dir.z * comboFam.lungeSpeed });
+          } catch {
+          }
+          try {
+            target.applyKnockback({ x: dir.x * 0.5, z: dir.z * 0.5 }, 0.15);
+          } catch {
+          }
+          fx(target.dimension, "fendas:burst", up(target.location, 1), { color: comboFam.color, count: 22, speed: 5, size: 0.13 });
+          sound(target.dimension, "random.anvil_land", target.location, 0.3, 1.5);
+          if (comboFam.sweepRadius > 0) {
+            for (const e of enemiesNear(target.dimension, target.location, comboFam.sweepRadius)) {
+              if (e.id === target.id) continue;
+              dealDamage(e, Math.max(1, dmgSnapshot * 0.4), ap, "entityAttack");
+            }
+          }
+        });
+        r.comboStep = 0;
       }
     } else if (cause === EntityDamageCause2.projectile) {
       mult *= 1 + 0.04 * (total(d, "des") - 1);
@@ -1838,7 +2552,7 @@ function onHurtBefore(ev) {
       if (!falling.has(p.id)) {
         falling.add(p.id);
         const killer = ev.damageSource.damagingEntity;
-        system4.run(() => {
+        system5.run(() => {
           falling.delete(p.id);
           if (alive(p)) fallHandler(p, killer);
         });
@@ -1847,6 +2561,7 @@ function onHurtBefore(ev) {
   }
 }
 function tryDodge(p) {
+  if (!canAct(p)) return;
   const d = getData(p);
   const r = getRT(p);
   const t = now();
@@ -1874,78 +2589,189 @@ function tryDodge(p) {
     dz /= l;
   }
   try {
-    p.applyKnockback({ x: dx * 1.15, z: dz * 1.15 }, 0.18);
+    p.clearVelocity();
+    p.applyKnockback({ x: dx * 1.4, z: dz * 1.4 }, 0.2);
   } catch {
   }
+  r.dodgeStartTick = t;
   r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * 1.5) : IFRAMES);
   anim(p, "dodge");
   fx(p.dimension, "fendas:smoke", { ...p.location, y: p.location.y + 0.4 }, { color: [0.85, 0.88, 0.95, 0.6], count: 6, radius: 0.3, size: 0.35, speed: 0.4 });
   fx(p.dimension, "fendas:mote", { ...p.location, y: p.location.y + 1 }, { color: COL.vento, count: 6, speed: 0.8, size: 0.08 });
+  fx(p.dimension, "fendas:mote", { x: p.location.x - dx * 0.5, y: p.location.y + 0.9, z: p.location.z - dz * 0.5 }, { color: COL.vento, count: 4, speed: 0.3, size: 0.07 });
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.5, 1.6);
 }
-function hud(p) {
-  const d = getData(p);
-  if (!d.hud) return;
+function tryDash(p) {
+  if (!canAct(p)) return;
   const r = getRT(p);
   const t = now();
-  const hp = p.getComponent("minecraft:health");
-  const hpTxt = hp ? `\xA7c${Math.ceil(hp.currentValue)}/${Math.round(hp.effectiveMax)}` : "";
-  const st = bar(r.st, maxSt(d), 14, exhausted(p) ? "\xA74" : "\xA7e");
-  const mp = bar(r.mp, maxMp(d), 10, "\xA7b");
-  const pct = Math.floor(d.xp / xpToNext(d.lvl) * 100);
-  const cls = CLASS_BY_ID.get(d.cls);
-  let extra = "";
-  if (d.cls === "feiticeiro" && r.overcharge > 0) extra += ` \xA7d\u2726${r.overcharge}`;
-  if (t < r.beastUntil) extra += " \xA72[Fera]";
-  const list2 = unlockedAbilities(p);
-  if (list2.length) {
-    const a = list2[Math.min(d.abil, list2.length - 1)];
-    const ready = r.cd.get(a.id) ?? 0;
-    const mark = a.racial ? "\u2605" : "\u203A";
-    extra += t < ready ? ` \xA77${mark}\xA7c${Math.ceil((ready - t) / 20)}s` : ` \xA77${mark}\xA7a\u25CF`;
+  if (t < r.dashCdUntil || exhausted(p)) return;
+  if (!spendSt(p, DASH_COST)) return;
+  r.dashCdUntil = t + DASH_CD;
+  const { fwd } = basisFromYaw(p.getRotation().y);
+  try {
+    p.clearVelocity();
+    p.applyImpulse({ x: fwd.x * DASH_SPEED, y: 0.08, z: fwd.z * DASH_SPEED });
+  } catch {
   }
-  const tag = cls ? `${cls.color}${cls.name.slice(0, 3).toUpperCase()}` : "\xA77---";
-  p.onScreenDisplay.setActionBar(`${hpTxt}  \xA7lST\xA7r ${st}  \xA7lMP\xA7r ${mp}${extra}  ${tag} \xA77Nv${d.lvl} ${pct}%`);
+  anim(p, "dash");
+  afterimage(p, COL.vento);
+  sound(p.dimension, "mob.phantom.swoop", p.location, 0.4, 1.3);
+}
+function tryAirDash(p) {
+  if (!canAct(p)) return;
+  const r = getRT(p);
+  if (r.airDashUsed || exhausted(p)) return;
+  if (!spendSt(p, AIRDASH_COST)) return;
+  r.airDashUsed = true;
+  const { fwd } = basisFromYaw(p.getRotation().y);
+  try {
+    p.applyImpulse({ x: fwd.x * AIRDASH_SPEED, y: 0.12, z: fwd.z * AIRDASH_SPEED });
+  } catch {
+  }
+  anim(p, "dash");
+  afterimage(p, COL.gelo);
+}
+function trySlide(p) {
+  if (!canAct(p)) return;
+  const r = getRT(p);
+  const t = now();
+  if (t < r.slideUntil + SLIDE_CD || exhausted(p) || !p.isOnGround) return;
+  if (!spendSt(p, SLIDE_COST)) return;
+  r.slideUntil = t;
+  const { fwd } = basisFromYaw(p.getRotation().y);
+  try {
+    p.applyImpulse({ x: fwd.x * SLIDE_SPEED, y: 0, z: fwd.z * SLIDE_SPEED });
+  } catch {
+  }
+  anim(p, "slide");
+  fx(p.dimension, "fendas:smoke", p.location, { color: [0.6, 0.6, 0.6, 0.5], count: 8, radius: 0.4 });
+  sound(p.dimension, "mob.rabbit.jump", p.location, 0.5, 0.7);
+}
+function tryMantle(p) {
+  const r = getRT(p);
+  const t = now();
+  if (t < r.mantleCdUntil || !canAct(p)) return;
+  if (p.isOnGround || p.isSwimming) return;
+  let v;
+  try {
+    v = p.getVelocity();
+  } catch {
+    return;
+  }
+  if (v.y <= 0 || v.y > 0.7) return;
+  const { fwd } = basisFromYaw(p.getRotation().y);
+  const loc = p.location;
+  const ax = Math.floor(loc.x + fwd.x * 0.65);
+  const az = Math.floor(loc.z + fwd.z * 0.65);
+  try {
+    const feetY = Math.floor(loc.y);
+    const wallFeet = p.dimension.getBlock({ x: ax, y: feetY, z: az });
+    const wallHead = p.dimension.getBlock({ x: ax, y: feetY + 1, z: az });
+    const clearAbove = p.dimension.getBlock({ x: ax, y: feetY + 2, z: az });
+    const headroom = p.dimension.getBlock({ x: Math.floor(loc.x), y: feetY + 2, z: Math.floor(loc.z) });
+    const solid = (b) => !!b && !b.isAir && !b.isLiquid;
+    if (solid(wallFeet) && solid(wallHead) && !solid(clearAbove) && !solid(headroom)) {
+      if (!spendSt(p, MANTLE_COST)) return;
+      r.mantleCdUntil = t + MANTLE_CD;
+      p.clearVelocity();
+      p.applyImpulse({ x: fwd.x * 0.35, y: 0.55, z: fwd.z * 0.35 });
+      anim(p, "mantle");
+      fx(p.dimension, "fendas:mote", up(loc, 1.2), { color: COL.vento, count: 8, speed: 0.6, size: 0.09 });
+    }
+  } catch {
+  }
 }
 function startCombat() {
-  world5.beforeEvents.entityHurt.subscribe(onHurtBefore);
-  world5.afterEvents.entityDie.subscribe((ev) => {
+  world6.beforeEvents.entityHurt.subscribe(onHurtBefore);
+  world6.afterEvents.entityDie.subscribe((ev) => {
     const id = ev.deadEntity.id;
-    system4.runTimeout(() => forgetMarks(id), 5);
+    system5.runTimeout(() => forgetMarks(id), 5);
   });
-  world5.afterEvents.playerSwingStart.subscribe((ev) => {
+  world6.afterEvents.playerSwingStart.subscribe((ev) => {
     if (ev.swingSource !== "Attack") return;
     const p = ev.player;
     const d = getData(p);
     const r = getRT(p);
+    const t = now();
     const heavy = p.isSneaking;
     let cost = heavy ? COST.heavy : COST.light;
     if (heavy && d.cls === "guerreiro") cost *= 0.8;
-    if (!heavy && now() < r.beastUntil) cost *= 0.5;
+    if (!heavy && t < r.beastUntil) cost *= 0.5;
     if (heavy) {
-      r.heavyUntil = now() + 8;
-      system4.run(() => anim(p, "heavy"));
-    } else r.heavyUntil = 0;
+      r.heavyUntil = t + 8;
+      r.comboStep = 0;
+      system5.run(() => anim(p, "heavy"));
+    } else {
+      r.heavyUntil = 0;
+      const mainhand = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot3.Mainhand);
+      const fam = weaponFamily(mainhand);
+      const gap = t - r.lastSwingTick;
+      let step;
+      let spam = false;
+      if (r.comboStep > 0 && r.comboFamily === fam.id && t <= r.comboDeadline) {
+        if (gap < fam.minGap) {
+          step = r.comboStep;
+          spam = true;
+        } else {
+          step = r.comboStep >= fam.steps ? 1 : r.comboStep + 1;
+        }
+      } else {
+        step = 1;
+      }
+      r.comboStep = step;
+      r.comboFamily = fam.id;
+      r.lastSwingTick = t;
+      r.comboDeadline = t + fam.window;
+      r.pendingStep = step;
+      r.pendingFamily = fam.id;
+      r.pendingExpiry = t + 4;
+      if (spam) cost *= 1.4;
+      const animName = fam.animSteps[Math.min(step, fam.animSteps.length) - 1];
+      const big = step === fam.steps;
+      system5.run(() => {
+        anim(p, animName);
+        slashArc(p, fam.color, big);
+      });
+    }
     if (exhausted(p) || !spendSt(p, cost)) r.weakUntil = now() + 8;
   });
-  world5.afterEvents.playerButtonInput.subscribe((ev) => {
+  world6.afterEvents.playerButtonInput.subscribe((ev) => {
     const p = ev.player;
     if (ev.newButtonState !== ButtonState.Pressed) return;
     const d = getData(p);
-    if (ev.button === InputButton.Jump && d.dodge === "sj" && p.isSneaking) tryDodge(p);
-    if (ev.button === InputButton.Sneak && d.dodge === "dd") {
-      const r = getRT(p);
-      if (now() - r.lastSneak <= 7) {
-        r.lastSneak = -100;
+    const r = getRT(p);
+    const t = now();
+    if (ev.button === InputButton.Jump) {
+      if (d.dodge === "sj" && p.isSneaking) {
         tryDodge(p);
-      } else r.lastSneak = now();
+        return;
+      }
+      const doubleTap = t - r.lastJumpTapTick <= DOUBLE_TAP_WINDOW;
+      r.lastJumpTapTick = t;
+      if (doubleTap && !p.isSneaking) {
+        if (p.isOnGround) tryDash(p);
+        else tryAirDash(p);
+      }
+    }
+    if (ev.button === InputButton.Sneak) {
+      if (p.isSprinting) {
+        trySlide(p);
+        return;
+      }
+      if (d.dodge === "dd") {
+        if (now() - r.lastSneak <= 7) {
+          r.lastSneak = -100;
+          tryDodge(p);
+        } else r.lastSneak = now();
+      }
     }
   });
   let k = 0;
-  system4.runInterval(() => {
+  system5.runInterval(() => {
     const t = now();
     k++;
-    for (const p of world5.getAllPlayers()) {
+    for (const p of world6.getAllPlayers()) {
       try {
         const d = getData(p);
         const r = getRT(p);
@@ -1958,6 +2784,8 @@ function startCombat() {
         }
         r.mp = Math.min(mm, r.mp + mpRegenPerSec(d, t - r.lastCombat < 120) / 10);
         if (r.st > ms) r.st = ms;
+        if (p.isOnGround) r.airDashUsed = false;
+        else tryMantle(p);
         if (d.cls === "feiticeiro" && r.overcharge > 0 && t >= r.overchargeDecay) {
           r.overcharge--;
           r.overchargeDecay = t + 80;
@@ -1978,7 +2806,7 @@ function startCombat() {
 }
 
 // src/combat/vfx.ts
-import { EquipmentSlot as EquipmentSlot3, system as system5, world as world6 } from "@minecraft/server";
+import { EquipmentSlot as EquipmentSlot4, system as system6, world as world7 } from "@minecraft/server";
 var AURAS = [
   ["fire_aspect", 1, "fendas:embers", COL.fogo, "minecraft:basic_flame_particle", 0.9],
   ["flame", 1, "fendas:embers", COL.fogo, "minecraft:basic_flame_particle", 0.8],
@@ -2009,10 +2837,10 @@ function handPos(p) {
   };
 }
 function startVfx() {
-  system5.runInterval(() => {
-    for (const p of world6.getAllPlayers()) {
+  system6.runInterval(() => {
+    for (const p of world7.getAllPlayers()) {
       try {
-        const item = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot3.Mainhand);
+        const item = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot4.Mainhand);
         if (!item) continue;
         const parts = [];
         const ench = item.getComponent("minecraft:enchantable");
@@ -2043,7 +2871,7 @@ function startVfx() {
 }
 
 // src/test/vitrine.ts
-import { Player as Player7, system as system6, world as world7 } from "@minecraft/server";
+import { Player as Player8, system as system7, world as world8 } from "@minecraft/server";
 var SHOW = [
   ["C\xEDrculo m\xE1gico", "fendas:circle", { color: COL.arcano, radius: 4, life: 1.5 }, "cast_raise"],
   ["Runas", "fendas:runes", { color: COL.arcano, radius: 1.5, count: 12 }],
@@ -2083,12 +2911,12 @@ function runVitrine(p, want) {
     else p.sendMessage("\xA77Efeitos: " + SHOW.map(([, id]) => id.replace("fendas:", "")).join(", "));
     return;
   }
-  SHOW.forEach((_, i) => system6.runTimeout(() => show(p, i), i * 40));
+  SHOW.forEach((_, i) => system7.runTimeout(() => show(p, i), i * 40));
 }
 function startVitrine() {
-  system6.afterEvents.scriptEventReceive.subscribe((ev) => {
+  system7.afterEvents.scriptEventReceive.subscribe((ev) => {
     if (ev.id !== "fendas:vitrine") return;
-    const ps = ev.sourceEntity instanceof Player7 ? [ev.sourceEntity] : world7.getAllPlayers();
+    const ps = ev.sourceEntity instanceof Player8 ? [ev.sourceEntity] : world8.getAllPlayers();
     const want = ev.message.trim().toLowerCase();
     for (const p of ps) {
       if (want) {
@@ -2096,13 +2924,13 @@ function startVitrine() {
         if (i >= 0) show(p, i);
         continue;
       }
-      SHOW.forEach((_, i) => system6.runTimeout(() => show(p, i), i * 40));
+      SHOW.forEach((_, i) => system7.runTimeout(() => show(p, i), i * 40));
     }
   });
 }
 
 // src/core/soulbound.ts
-import { ItemStack, system as system7, world as world8 } from "@minecraft/server";
+import { ItemStack as ItemStack3, system as system8, world as world9 } from "@minecraft/server";
 var ESSENTIAL = /* @__PURE__ */ new Set(["fendas:emblema", "fendas:diario", "fendas:fragmento_fenda"]);
 var LEGEND_MARKS = ["fendas:lamina", "fendas:arco", "fendas:cajado", "fendas:asa"];
 function isSoulbound(it) {
@@ -2134,7 +2962,7 @@ function restoreEssentials(p, quiet = false) {
   const back = [];
   for (const [id, name] of [["fendas:emblema", "Emblema"], ["fendas:diario", "Di\xE1rio"]]) {
     if (has(p, id)) continue;
-    const it = new ItemStack(id, 1);
+    const it = new ItemStack3(id, 1);
     it.keepOnDeath = true;
     const left = p.getComponent("minecraft:inventory")?.container?.addItem(it);
     if (left) p.dimension.spawnItem(left, p.location);
@@ -2144,9 +2972,9 @@ function restoreEssentials(p, quiet = false) {
   return back;
 }
 function startSoulbound() {
-  world8.afterEvents.playerSpawn.subscribe((ev) => {
+  world9.afterEvents.playerSpawn.subscribe((ev) => {
     const p = ev.player;
-    system7.runTimeout(() => {
+    system8.runTimeout(() => {
       try {
         if (!p.isValid) return;
         bindInventory(p);
@@ -2155,8 +2983,8 @@ function startSoulbound() {
       }
     }, ev.initialSpawn ? 60 : 10);
   });
-  system7.runInterval(() => {
-    for (const p of world8.getAllPlayers())
+  system8.runInterval(() => {
+    for (const p of world9.getAllPlayers())
       try {
         bindInventory(p);
       } catch {
@@ -2165,7 +2993,7 @@ function startSoulbound() {
 }
 
 // src/realm/mobs.ts
-import { ItemStack as ItemStack2, system as system8, world as world9 } from "@minecraft/server";
+import { ItemStack as ItemStack4, system as system9, world as world10 } from "@minecraft/server";
 var MOBS = {
   gaivoto: {
     name: "Gaivoto",
@@ -2349,7 +3177,7 @@ function killerOf(src) {
   return void 0;
 }
 function startMobs() {
-  world9.afterEvents.entityDie.subscribe((ev) => {
+  world10.afterEvents.entityDie.subscribe((ev) => {
     const dead = ev.deadEntity;
     const killer = killerOf(ev.damageSource);
     let kind = "";
@@ -2386,7 +3214,7 @@ function startMobs() {
     for (const pl of looters) {
       const got = [];
       for (const [item, ch, lo, hi] of custom?.drops ?? [])
-        if (Math.random() < ch) got.push(new ItemStack2(item, lo + Math.floor(Math.random() * (hi - lo + 1))));
+        if (Math.random() < ch) got.push(new ItemStack4(item, lo + Math.floor(Math.random() * (hi - lo + 1))));
       if (got.length) lootFx(pl, got);
     }
     if (isNemesis) {
@@ -2397,7 +3225,7 @@ function startMobs() {
         nemesisSave(all);
         broadcast(`\xA76\u2605 ${killer.name} derrotou ${nemesisLabel(n)}\xA76!`);
       }
-      for (const pl of looters) lootFx(pl, [new ItemStack2("fendas:selo_vento", 1), new ItemStack2("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1))]);
+      for (const pl of looters) lootFx(pl, [new ItemStack4("fendas:selo_vento", 1), new ItemStack4("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1))]);
     }
     for (const h of killHooks) {
       try {
@@ -2416,7 +3244,7 @@ function startMobs() {
     const n = nemesisAll()[id];
     if (n?.affixes.includes("vampirico")) {
       const amt = ev.damage * 0.5;
-      system8.run(() => {
+      system9.run(() => {
         if (!alive(src)) return;
         const h = src.getComponent("minecraft:health");
         if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amt));
@@ -2424,11 +3252,11 @@ function startMobs() {
       });
     }
   });
-  system8.runInterval(() => {
+  system9.runInterval(() => {
     for (const dimId2 of ["fendas:arquipelago", "fendas:expedicoes", "overworld"]) {
       let dim;
       try {
-        dim = world9.getDimension(dimId2);
+        dim = world10.getDimension(dimId2);
       } catch {
         continue;
       }
@@ -2445,7 +3273,7 @@ function startMobs() {
       }
     }
   }, 20);
-  world9.afterEvents.entityDie.subscribe((ev) => {
+  world10.afterEvents.entityDie.subscribe((ev) => {
     const e = ev.deadEntity;
     let id, loc, dim;
     try {
@@ -2458,7 +3286,7 @@ function startMobs() {
     if (typeof id !== "string") return;
     const n = nemesisAll()[id];
     if (n?.affixes.includes("explosivo")) {
-      system8.runTimeout(() => {
+      system9.runTimeout(() => {
         try {
           dim.createExplosion(loc, 3, { breaksBlocks: false });
         } catch {
@@ -2494,7 +3322,7 @@ function rewardItems(p, items) {
 }
 
 // src/realm/arquipelago.ts
-import { BlockVolume, EquipmentSlot as EquipmentSlot4, system as system9, world as world10 } from "@minecraft/server";
+import { BlockVolume, EquipmentSlot as EquipmentSlot5, system as system10, world as world11 } from "@minecraft/server";
 var ISLANDS = [
   { id: "santuario", name: "Santu\xE1rio dos Ventos", c: { x: 0, y: 100, z: 0 }, r: 22, depth: 26, kind: "santuario", trees: ["minecraft:fancy_oak_tree_feature"] },
   { id: "ninho", name: "Ninho Partido", c: { x: 64, y: 124, z: -26 }, r: 15, depth: 18, kind: "recurso", mobs: [["gaivoto", 3], ["brisante", 2]], trees: ["minecraft:birch_tree_feature"], ores: 12 },
@@ -2536,7 +3364,7 @@ var PAD_LAYOUT = [
 var GEN_VERSION = 1;
 var genPromise;
 function arqDim() {
-  return world10.getDimension(DIM_ARQ);
+  return world11.getDimension(DIM_ARQ);
 }
 var isGenerated = () => worldGet("arq_gen", 0) >= GEN_VERSION;
 function awaitJob(gen) {
@@ -2549,32 +3377,32 @@ function awaitJob(gen) {
       }
       resolve();
     }
-    system9.runJob(wrap());
+    system10.runJob(wrap());
   });
 }
 async function withArea(dim, id, from, to, fn) {
-  const tam = world10.tickingAreaManager;
+  const tam = world11.tickingAreaManager;
   const opts = { dimension: dim, from, to };
   try {
     if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
     if (!tam.hasCapacity(opts)) log("ticking area sem capacidade:", id, `${tam.chunkCount}/${tam.maxChunkCount}`);
-    const t0 = system9.currentTick;
+    const t0 = system10.currentTick;
     let timedOut = false;
     await Promise.race([
       tam.createTickingArea(id, opts),
-      new Promise((r) => system9.runTimeout(() => (timedOut = true, r()), 60))
+      new Promise((r) => system10.runTimeout(() => (timedOut = true, r()), 60))
     ]);
     if (timedOut) {
       log("ticking area demorou >3 s, tentando de novo:", id);
       tam.removeTickingArea(id);
-      await system9.waitTicks(10);
+      await system10.waitTicks(10);
       let again = false;
       await Promise.race([
         tam.createTickingArea(id, opts).then(() => again = true),
-        new Promise((r) => system9.runTimeout(() => r(), 400))
+        new Promise((r) => system10.runTimeout(() => r(), 400))
       ]);
       if (!again) log("ticking area n\xE3o carregou:", id);
-    } else if (system9.currentTick - t0 > 40) log("ticking area lenta:", id, system9.currentTick - t0, "ticks");
+    } else if (system10.currentTick - t0 > 40) log("ticking area lenta:", id, system10.currentTick - t0, "ticks");
   } catch (e) {
     log("ticking area falhou", id, String(e));
   }
@@ -2826,7 +3654,7 @@ async function goArq(p) {
   sound(p.dimension, "portal.travel", p.location, 0.3, 1.4);
   await tpCustom(p, arqDim(), SANT_SPAWN);
   try {
-    p.onScreenDisplay.setTitle("\xA7bArquip\xE9lago Celeste", { subtitle: "\xA77Santu\xE1rio dos Ventos", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
+    showTitle(p, "\xA7bArquip\xE9lago Celeste", { subtitle: "\xA77Santu\xE1rio dos Ventos", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
   } catch {
   }
 }
@@ -2838,13 +3666,13 @@ function goHome(p) {
   const h = d.home;
   try {
     if (h) {
-      p.teleport({ x: h.x, y: h.y, z: h.z }, { dimension: world10.getDimension(h.d) });
+      p.teleport({ x: h.x, y: h.y, z: h.z }, { dimension: world11.getDimension(h.d) });
     } else {
       const sp = p.getSpawnPoint();
       if (sp) p.teleport({ x: sp.x, y: sp.y, z: sp.z }, { dimension: sp.dimension });
       else {
-        const ds = world10.getDefaultSpawnLocation();
-        const ow = world10.getDimension("overworld");
+        const ds = world11.getDefaultSpawnLocation();
+        const ow = world11.getDimension("overworld");
         p.teleport({ x: ds.x + 0.5, y: ds.y > 320 ? 100 : ds.y, z: ds.z + 0.5 }, { dimension: ow, checkForBlocks: false });
         if (ds.y > 320) p.addEffect("slow_falling", 400, { amplifier: 0 });
       }
@@ -2862,7 +3690,7 @@ function rescue(p, reason) {
       p.addEffect("slowness", 100, { amplifier: 1 });
       p.addEffect("weakness", 200, { amplifier: 0 });
       p.extinguishFire();
-      p.onScreenDisplay.setTitle("\xA7cVoc\xEA caiu", { subtitle: `\xA77${reason} \xA78(-${loss} XP)`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 20 });
+      showTitle(p, "\xA7cVoc\xEA caiu", { subtitle: `\xA77${reason} \xA78(-${loss} XP)`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 20 });
     } catch {
     }
   });
@@ -2891,7 +3719,7 @@ function onPad(p, pads) {
   p.teleport(arrive, { facingLocation: { x: is.c.x, y: arrive.y, z: is.c.z } });
   sound(p.dimension, "mob.breeze.jump", arrive, 0.8, 1.2);
   try {
-    p.onScreenDisplay.setTitle(" ", { subtitle: `\xA7b${is.name}`, fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
+    showTitle(p, " ", { subtitle: `\xA7b${is.name}`, fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
   } catch {
   }
 }
@@ -2971,11 +3799,11 @@ function startRealm() {
     rescue(p, killer ? "Derrubado em combate" : "Derrubado");
   });
   let k = 0;
-  system9.runInterval(() => {
+  system10.runInterval(() => {
     if (!isGenerated()) return;
     k++;
     const pads = worldGet("arq_pads", []);
-    for (const p of world10.getPlayers({})) {
+    for (const p of world11.getPlayers({})) {
       try {
         if (p.dimension.id !== DIM_ARQ) continue;
         const loc = p.location;
@@ -3004,12 +3832,12 @@ function startRealm() {
         }
         if (k % 8 === 0) {
           const eq = p.getComponent("minecraft:equippable");
-          const chest = eq?.getEquipment(EquipmentSlot4.Chest);
+          const chest = eq?.getEquipment(EquipmentSlot5.Chest);
           if (chest && chest.getLore().some((l) => l.includes("fendas:asa"))) {
             const dur = chest.getComponent("minecraft:durability");
             if (dur && dur.damage > 0) {
               dur.damage = 0;
-              eq.setEquipment(EquipmentSlot4.Chest, chest);
+              eq.setEquipment(EquipmentSlot5.Chest, chest);
             }
           }
         }
@@ -3017,7 +3845,7 @@ function startRealm() {
       }
     }
   }, 5);
-  system9.runInterval(() => {
+  system10.runInterval(() => {
     try {
       spawnTick();
     } catch (e) {
@@ -3089,10 +3917,10 @@ async function reskinArchipelago(report = log) {
 }
 
 // src/boss/zefira.ts
-import { ItemStack as ItemStack4, system as system10, world as world11 } from "@minecraft/server";
+import { ItemStack as ItemStack6, system as system11, world as world12 } from "@minecraft/server";
 
 // src/core/items.ts
-import { ItemStack as ItemStack3 } from "@minecraft/server";
+import { ItemStack as ItemStack5 } from "@minecraft/server";
 var MODIFIERS = {
   ventos: { name: "Ventos Fortes", desc: "Rajadas peri\xF3dicas empurram", bonus: 0.1 },
   blindados: { name: "Inimigos Blindados", desc: "Mobs com +30% de vida efetiva", bonus: 0.15 },
@@ -3114,7 +3942,7 @@ function makeKey(lvl, mods, seed) {
     }
   }
   const s = seed ?? rand.int(1, 2e9);
-  const it = new ItemStack3("fendas:chave_expedicao", 1);
+  const it = new ItemStack5("fendas:chave_expedicao", 1);
   it.nameTag = `\xA7bChave de Expedi\xE7\xE3o \xA7fNv ${lv}`;
   it.setLore([
     ...m.length ? m.map((x) => `\xA7c\u2022 ${MODIFIERS[x].name} \xA77(${MODIFIERS[x].desc})`) : ["\xA77Sem modificadores"],
@@ -3134,22 +3962,22 @@ function makeLegendary(kind) {
   let it;
   switch (kind) {
     case "lamina":
-      it = new ItemStack3("minecraft:diamond_sword", 1);
+      it = new ItemStack5("minecraft:diamond_sword", 1);
       it.nameTag = "\xA76L\xE2mina Tempestuosa";
       it.setLore(["\xA77Golpes pesados t\xEAm 30% de chance de", "\xA77invocar um raio.", "\xA78fendas:lamina"]);
       break;
     case "arco":
-      it = new ItemStack3("minecraft:bow", 1);
+      it = new ItemStack5("minecraft:bow", 1);
       it.nameTag = "\xA76Arco do C\xE9u Partido";
       it.setLore(["\xA77Flechas empurram os inimigos com for\xE7a.", "\xA78fendas:arco"]);
       break;
     case "cajado":
-      it = new ItemStack3("fendas:cajado_ventania", 1);
+      it = new ItemStack5("fendas:cajado_ventania", 1);
       it.nameTag = "\xA76Cajado da Ventania";
       it.setLore(["\xA77Na m\xE3o secund\xE1ria: habilidades com mana", "\xA77custam 15% menos.", "\xA78fendas:cajado"]);
       break;
     default:
-      it = new ItemStack3("minecraft:elytra", 1);
+      it = new ItemStack5("minecraft:elytra", 1);
       it.nameTag = "\xA76Asa de Z\xE9fira";
       it.setLore(["\xA77N\xE3o se desgasta no Arquip\xE9lago.", "\xA78fendas:asa"]);
   }
@@ -3166,6 +3994,8 @@ function makeLegendary(kind) {
 // src/boss/zefira.ts
 var BOSS = "fendas:zefira";
 var ARENA_R = 22;
+var WIPE_TICKS = 200;
+var SHIELD_MAX = 1200;
 var S;
 var bossState = () => S;
 function despawnBoss() {
@@ -3179,7 +4009,7 @@ function despawnBoss() {
 var bossHooks = [];
 function arenaPlayers() {
   try {
-    return arqDim().getPlayers({ location: TRONO.c, maxDistance: 34 }).filter((p) => distXZ(p.location, TRONO.c) <= ARENA_R + 4);
+    return arqDim().getPlayers({ location: TRONO.c, maxDistance: 34 }).filter((p) => distXZ(p.location, TRONO.c) <= ARENA_R + 4 && (p.getComponent("minecraft:health")?.currentValue ?? 0) > 0);
   } catch {
     return [];
   }
@@ -3199,6 +4029,10 @@ function summonZefira(p) {
     return false;
   }
   const dim = arqDim();
+  try {
+    for (const a of dim.getEntities({ tags: ["zefira_add"] })) a.remove();
+  } catch {
+  }
   const players = arenaPlayers();
   const n = Math.max(1, players.length);
   let e;
@@ -3215,10 +4049,10 @@ function summonZefira(p) {
     e.nameTag = "\xA7bZ\xE9fira, a Rainha da Tempestade";
   } catch {
   }
-  S = { e, phase: 1, next: now() + 60, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false };
+  S = { e, phase: 1, next: now() + 60, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false, shieldSince: 0 };
   for (const pl of players)
     try {
-      pl.onScreenDisplay.setTitle("\xA7bZ\xE9fira", { subtitle: "\xA77a Rainha da Tempestade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
+      showTitle(pl, "\xA7bZ\xE9fira", { subtitle: "\xA77a Rainha da Tempestade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
     } catch {
     }
   sound(dim, "mob.wither.spawn", TRONO.c, 1, 1.3);
@@ -3242,13 +4076,13 @@ function nearestPlayer(e) {
 }
 function telegraph(dim, c, ticks, r, part, done, color = COL.alerta) {
   let t = 0;
-  const id = system10.runInterval(() => {
+  const id = system11.runInterval(() => {
     t += 4;
     fx(dim, "fendas:alert", { ...c, y: c.y + 0.1 }, { color, radius: r * 2, life: 0.22 });
     fx(dim, "fendas:circle", { ...c, y: c.y + 0.12 }, { color, radius: Math.max(0.3, r * 2 * (t / ticks)), life: 0.22 });
     if (t % 8 === 0) ring(dim, part, { ...c, y: c.y + 0.2 }, r * (t / ticks), 12);
     if (t >= ticks) {
-      system10.clearRun(id);
+      system11.clearRun(id);
       done();
     }
   }, 4);
@@ -3295,7 +4129,7 @@ function plumas(st) {
   sound(dim, "mob.breeze.shoot", e.location, 1, 1.2);
   fx(dim, "fendas:feathers", { ...e.location, y: e.location.y + 2.5 }, { color: COL.raio, count: 12, speed: 1.5, radius: 0.8 });
   fx(dim, "fendas:orb", { ...e.location, y: e.location.y + 2.2 }, { color: COL.raio, size: 1.2, life: 0.6 });
-  system10.runTimeout(() => {
+  system11.runTimeout(() => {
     if (!alive(e) || !alive(t)) return;
     const origin = { ...e.location, y: e.location.y + 2 };
     const base2 = norm(sub({ ...t.location, y: t.location.y + 1 }, origin));
@@ -3330,10 +4164,10 @@ function olho(st) {
   sound(dim, "mob.breeze.idle_ground", e.location, 1, 0.5);
   for (const p of arenaPlayers()) msg(p, "\xA7c\xA7lO OLHO DO FURAC\xC3O! \xA7r\xA77Afaste-se ou esquive na hora certa!");
   let t = 0;
-  const id = system10.runInterval(() => {
+  const id = system11.runInterval(() => {
     t += 5;
     if (!alive(e)) {
-      system10.clearRun(id);
+      system11.clearRun(id);
       return;
     }
     ring(dim, "minecraft:white_smoke_particle", { ...e.location, y: e.location.y + 0.5 }, 16 - t / 50 * 11, 14);
@@ -3349,7 +4183,7 @@ function olho(st) {
         }
     }
     if (t >= 50) {
-      system10.clearRun(id);
+      system11.clearRun(id);
       particle(dim, "minecraft:huge_explosion_emitter", e.location);
       fx(dim, "fendas:ring", { ...e.location, y: e.location.y + 0.4 }, { color: COL.raio, radius: 6, count: 80, size: 0.35 });
       fx(dim, "fendas:burst", { ...e.location, y: e.location.y + 1 }, { color: COL.branco, count: 60, speed: 8 });
@@ -3401,7 +4235,7 @@ function phaseCheck(st) {
     st.phase = 2;
     for (const p of arenaPlayers())
       try {
-        p.onScreenDisplay.setTitle("\xA7bO Vendaval", { subtitle: "\xA77Derrote os Brisantes para romper o escudo", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+        showTitle(p, "\xA7bO Vendaval", { subtitle: "\xA77Derrote os Brisantes para romper o escudo", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
       } catch {
       }
     for (const dx of [-4, 4]) spawnMob(dim, "brisante", { x: st.e.location.x + dx, y: st.e.location.y + 1, z: st.e.location.z }, { tag: "zefira_add", hpmul: 1.5, name: "\xA7bBrisante da Tempestade" });
@@ -3410,7 +4244,7 @@ function phaseCheck(st) {
     st.phase = 3;
     for (const p of arenaPlayers())
       try {
-        p.onScreenDisplay.setTitle("\xA79A Tempestade", { subtitle: "\xA77Dois de voc\xEAs nos pilares opostos a derrubam!", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
+        showTitle(p, "\xA79A Tempestade", { subtitle: "\xA77Dois de voc\xEAs nos pilares opostos a derrubam!", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
       } catch {
       }
     sound(dim, "ambient.weather.thunder", st.e.location, 1, 0.7);
@@ -3442,7 +4276,7 @@ function pillarsTick(st) {
     }
     for (const p of ps)
       try {
-        p.onScreenDisplay.setTitle("\xA7eDERRUBADA!", { subtitle: "\xA77Dano em dobro por 6 s", fadeInDuration: 2, stayDuration: 30, fadeOutDuration: 6 });
+        showTitle(p, "\xA7eDERRUBADA!", { subtitle: "\xA77Dano em dobro por 6 s", fadeInDuration: 2, stayDuration: 30, fadeOutDuration: 6 });
       } catch {
       }
   }
@@ -3456,8 +4290,10 @@ function tick() {
       if (found.length) {
         const e2 = found[0];
         const f = hpFrac(e2);
-        S = { e: e2, phase: f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1, next: now() + 40, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false };
+        S = { e: e2, phase: f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1, next: now() + 40, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false, shieldSince: 0 };
         for (const extra of found.slice(1)) extra.remove();
+      } else if (tickN % 50 === 0) {
+        for (const a of arqDim().getEntities({ tags: ["zefira_add"] })) a.remove();
       }
     } catch {
     }
@@ -3476,16 +4312,33 @@ function tick() {
   const ps = arenaPlayers();
   if (!ps.length) {
     st.emptyTicks += 2;
-    if (st.emptyTicks > 600) {
-      e.remove();
-      for (const a of e.dimension.getEntities({ tags: ["zefira_add"] })) a.remove();
-      S = void 0;
-      broadcast("\xA77Z\xE9fira se dissolve no vento\u2026 (ningu\xE9m ficou na arena)");
+    if (st.emptyTicks > WIPE_TICKS) {
+      despawnBoss();
+      broadcast("\xA77A tempestade se acalma\u2026 \xA7fZ\xE9fira\xA77 voltou ao Trono. \xA78(toque o sino para tentar de novo)");
       return;
     }
   } else st.emptyTicks = 0;
   if (st.addsAlive) {
-    st.addsAlive = e.dimension.getEntities({ tags: ["zefira_add"] }).some(living);
+    const adds = e.dimension.getEntities({ tags: ["zefira_add"] }).filter(living);
+    for (const a of adds)
+      if (distXZ(a.location, TRONO.c) > ARENA_R - 2 || a.location.y < TRONO.c.y - 2 || a.location.y > TRONO.c.y + 14)
+        try {
+          a.teleport({ x: TRONO.c.x + (Math.random() * 10 - 5), y: TRONO.c.y + 2, z: TRONO.c.z + (Math.random() * 10 - 5) });
+        } catch {
+        }
+    if (!st.shieldSince) st.shieldSince = t;
+    if (t - st.shieldSince > SHIELD_MAX) {
+      for (const a of adds)
+        try {
+          fx(a.dimension, "fendas:burst", { ...a.location, y: a.location.y + 1 }, { color: COL.vento, count: 20, speed: 3 });
+          a.remove();
+        } catch {
+        }
+      for (const p of ps) msg(p, "\xA7bOs Brisantes se desfazem no vento \u2014 o escudo caiu!");
+      adds.length = 0;
+    }
+    st.addsAlive = adds.length > 0;
+    if (!st.addsAlive) st.shieldSince = 0;
     if (tickN % 3 === 0) {
       fx(e.dimension, "fendas:orb", { ...e.location, y: e.location.y + 1.4 }, { color: [0.4, 0.8, 1, 0.35], size: 4, life: 0.35 });
       fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.2 }, { color: COL.raio, radius: 1.6, count: 2 });
@@ -3534,9 +4387,9 @@ function onDeath(dead) {
   const legs = ["lamina", "arco", "cajado", "asa"];
   for (const p of players) {
     addXp(p, 1500, "Z\xE9fira");
-    rewardItems(p, [new ItemStack4("fendas:pena_celeste", 40), new ItemStack4("fendas:coracao_tempestade", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
+    rewardItems(p, [new ItemStack6("fendas:pena_celeste", 40), new ItemStack6("fendas:coracao_tempestade", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
     try {
-      p.onScreenDisplay.setTitle("\xA76Tempestade Domada", { subtitle: first ? "\xA7eA Era II come\xE7ou: n\xEDvel m\xE1ximo 35" : "\xA77Z\xE9fira voltar\xE1", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
+      showTitle(p, "\xA76Tempestade Domada", { subtitle: first ? "\xA7eA Era II come\xE7ou: n\xEDvel m\xE1ximo 35" : "\xA77Z\xE9fira voltar\xE1", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
     } catch {
     }
   }
@@ -3565,10 +4418,10 @@ function startBoss() {
     const c = ev.damageSource.cause;
     if (c === "fall" || c === "void" || c === "lightning" || c === "suffocation") ev.cancel = true;
   });
-  world11.afterEvents.entityDie.subscribe((ev) => {
+  world12.afterEvents.entityDie.subscribe((ev) => {
     if (ev.deadEntity.typeId === BOSS) onDeath(ev.deadEntity);
   });
-  system10.runInterval(() => {
+  system11.runInterval(() => {
     try {
       tick();
     } catch (e) {
@@ -3578,7 +4431,7 @@ function startBoss() {
 }
 
 // src/dungeon/expedicao.ts
-import { BlockPermutation, BlockVolume as BlockVolume2, ItemStack as ItemStack5, system as system11, world as world12 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation2, BlockVolume as BlockVolume2, ItemStack as ItemStack7, system as system12, world as world13 } from "@minecraft/server";
 var PALETTES = [
   { wall: "minecraft:stone_bricks", floor: "minecraft:polished_andesite", light: "minecraft:sea_lantern", accent: "minecraft:mossy_stone_bricks" },
   { wall: "minecraft:quartz_bricks", floor: "minecraft:smooth_quartz", light: "minecraft:sea_lantern", accent: "minecraft:light_blue_stained_glass" },
@@ -3593,7 +4446,7 @@ var exps = /* @__PURE__ */ new Map();
 var expeditions = () => [...exps.values()];
 var expHooks = [];
 var key = (i, j) => `${i},${j}`;
-var dimE = () => world12.getDimension(DIM_EXP);
+var dimE = () => world13.getDimension(DIM_EXP);
 function cellOrigin(e, r) {
   return { x: e.origin.x + r.i * CELL, y: e.origin.y, z: e.origin.z + r.j * CELL };
 }
@@ -3756,7 +4609,7 @@ function* buildRoom(e, r, R) {
         const lp = { x: o.x + 5 + k * 3, y: o.y + 1, z: o.z + 9 };
         dim.setBlockType({ ...lp, y: o.y }, LEVER_COLORS[k]);
         try {
-          dim.getBlock(lp)?.setPermutation(BlockPermutation.resolve("minecraft:lever", { lever_direction: "up_north_south", open_bit: false }));
+          dim.getBlock(lp)?.setPermutation(BlockPermutation2.resolve("minecraft:lever", { lever_direction: "up_north_south", open_bit: false }));
         } catch (err) {
           log("alavanca", String(err));
         }
@@ -3778,7 +4631,7 @@ function* buildRoom(e, r, R) {
   yield;
 }
 function lootFor(lvl, R) {
-  const out = [new ItemStack5("fendas:pena_celeste", 3 + lvl * 2 + R.int(0, 3))];
+  const out = [new ItemStack7("fendas:pena_celeste", 3 + lvl * 2 + R.int(0, 3))];
   const pool = [
     ["minecraft:iron_ingot", 3, 8],
     ["minecraft:gold_ingot", 2, 6],
@@ -3791,9 +4644,9 @@ function lootFor(lvl, R) {
   ];
   for (let k = 0; k < 2 + Math.floor(lvl / 3); k++) {
     const [id, lo, hi] = R.pick(pool);
-    out.push(new ItemStack5(id, R.int(lo, hi)));
+    out.push(new ItemStack7(id, R.int(lo, hi)));
   }
-  if (lvl >= 4 && R.chance(0.08 * lvl)) out.push(new ItemStack5("minecraft:netherite_scrap", 1));
+  if (lvl >= 4 && R.chance(0.08 * lvl)) out.push(new ItemStack7("minecraft:netherite_scrap", 1));
   return out;
 }
 var chests = /* @__PURE__ */ new Map();
@@ -3900,7 +4753,7 @@ async function startExpedition(party, info) {
       try {
         p.teleport({ x: c.x + 2.5, y: c.y, z: c.z }, { dimension: dim });
         if (e.mods.includes("sem_folego")) p.addTag("fendas_sem_folego");
-        p.onScreenDisplay.setTitle(`\xA7bExpedi\xE7\xE3o Nv ${e.lvl}`, {
+        showTitle(p, `\xA7bExpedi\xE7\xE3o Nv ${e.lvl}`, {
           subtitle: e.mods.length ? "\xA7c" + e.mods.map((m) => MODIFIERS[m].name).join(" \xB7 ") : "\xA77Ru\xEDnas Celestes",
           fadeInDuration: 10,
           stayDuration: 60,
@@ -3983,7 +4836,7 @@ function onEnter(e, r, p) {
       r.wave = 1;
       for (const pl of playersNear(dimE(), p.location, 40))
         try {
-          pl.onScreenDisplay.setTitle("\xA74Guardi\xE3o", { subtitle: "\xA77Derrote-o para concluir a expedi\xE7\xE3o", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+          showTitle(pl, "\xA74Guardi\xE3o", { subtitle: "\xA77Derrote-o para concluir a expedi\xE7\xE3o", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
         } catch {
         }
       break;
@@ -4020,9 +4873,9 @@ function completeExpedition(e, r) {
   const players = dim.getPlayers({ location: c, maxDistance: 120 }).filter((p) => expOf(p) === e);
   for (const p of players) {
     addXp(p, (100 + 60 * e.lvl) * bonus, "Expedi\xE7\xE3o");
-    rewardItems(p, [new ItemStack5("fendas:pena_celeste", Math.round((4 + 2 * e.lvl) * bonus)), makeKey(Math.min(10, e.lvl + 1))]);
+    rewardItems(p, [new ItemStack7("fendas:pena_celeste", Math.round((4 + 2 * e.lvl) * bonus)), makeKey(Math.min(10, e.lvl + 1))]);
     try {
-      p.onScreenDisplay.setTitle("\xA7aExpedi\xE7\xE3o conclu\xEDda", {
+      showTitle(p, "\xA7aExpedi\xE7\xE3o conclu\xEDda", {
         subtitle: `\xA77${((now() - e.start) / 1200).toFixed(1)} min${timed ? " \xA7a(no tempo!)" : ""} \xB7 pise no portal azul para voltar`,
         fadeInDuration: 10,
         stayDuration: 70,
@@ -4113,7 +4966,7 @@ function tick2() {
       if (r.type === "armadilha" && tickN2 % 6 === 0) {
         const c = roomCenter(e, r);
         ring(dim, "minecraft:white_smoke_particle", { ...c, y: c.y + 0.5 }, 6, 20);
-        system11.runTimeout(() => {
+        system12.runTimeout(() => {
           if (!alive(p)) return;
           try {
             p.applyKnockback({ x: Math.random() < 0.5 ? 0.9 : -0.9, z: 0 }, 0.2);
@@ -4135,7 +4988,7 @@ function tick2() {
     if (e.mods.includes("ventos") && tickN2 % 10 === 0) {
       for (const p of inside) {
         particle(dim, "minecraft:wind_explosion_emitter", p.location);
-        system11.runTimeout(() => {
+        system12.runTimeout(() => {
           if (!alive(p)) return;
           const a = Math.random() * Math.PI * 2;
           try {
@@ -4159,12 +5012,12 @@ function startExpeditions() {
     if (h) h.setCurrentValue(h.effectiveMax * 0.5);
     p.addEffect("slowness", 100, { amplifier: 1 });
     try {
-      p.onScreenDisplay.setTitle("\xA7cVoc\xEA caiu", { subtitle: `\xA77De volta \xE0 entrada \xA78(-${loss} XP)`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+      showTitle(p, "\xA7cVoc\xEA caiu", { subtitle: `\xA77De volta \xE0 entrada \xA78(-${loss} XP)`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
     } catch {
     }
     return true;
   });
-  world12.afterEvents.leverAction.subscribe((ev) => {
+  world13.afterEvents.leverAction.subscribe((ev) => {
     if (ev.dimension.id !== DIM_EXP || !ev.isPowered) return;
     const b = ev.block;
     for (const e of exps.values())
@@ -4184,10 +5037,10 @@ function startExpeditions() {
         } else {
           r.step = 0;
           sound(ev.dimension, "note.bass", b.location, 1, 0.5);
-          system11.runTimeout(() => {
+          system12.runTimeout(() => {
             for (const lp of r.levers)
               try {
-                ev.dimension.getBlock(lp)?.setPermutation(BlockPermutation.resolve("minecraft:lever", { lever_direction: "up_north_south", open_bit: false }));
+                ev.dimension.getBlock(lp)?.setPermutation(BlockPermutation2.resolve("minecraft:lever", { lever_direction: "up_north_south", open_bit: false }));
               } catch {
               }
           }, 10);
@@ -4196,7 +5049,7 @@ function startExpeditions() {
         }
       }
   });
-  world12.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  world13.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (ev.block.dimension.id !== DIM_EXP) return;
     const ch = chests.get(ckey(ev.block.location));
     if (!ch) return;
@@ -4204,7 +5057,7 @@ function startExpeditions() {
     if (!ev.isFirstEvent) return;
     const p = ev.player;
     const pos = { ...ev.block.location };
-    system11.run(() => {
+    system12.run(() => {
       try {
         openSharedChest(p, pos, ch);
       } catch (err) {
@@ -4212,10 +5065,10 @@ function startExpeditions() {
       }
     });
   });
-  world12.beforeEvents.playerBreakBlock.subscribe((ev) => {
+  world13.beforeEvents.playerBreakBlock.subscribe((ev) => {
     if (ev.block.dimension.id === DIM_EXP && chests.has(ckey(ev.block.location))) ev.cancel = true;
   });
-  world12.afterEvents.entityDie.subscribe((ev) => {
+  world13.afterEvents.entityDie.subscribe((ev) => {
     const d = ev.deadEntity;
     let loc;
     try {
@@ -4228,7 +5081,7 @@ function startExpeditions() {
       if (!e.mods.includes("sangue")) continue;
       if (Math.abs(loc.x - e.origin.x - 40) > 60 || Math.abs(loc.z - e.origin.z - 40) > 60) continue;
       particle(dimE(), "minecraft:lava_particle", loc);
-      system11.runTimeout(() => {
+      system12.runTimeout(() => {
         try {
           dimE().createExplosion(loc, 2, { breaksBlocks: false });
         } catch {
@@ -4236,7 +5089,7 @@ function startExpeditions() {
       }, 20);
     }
   });
-  system11.runInterval(() => {
+  system12.runInterval(() => {
     try {
       tick2();
     } catch (err) {
@@ -4246,7 +5099,7 @@ function startExpeditions() {
 }
 
 // src/quests/quests.ts
-import { ItemStack as ItemStack6, world as world13 } from "@minecraft/server";
+import { ItemStack as ItemStack8, world as world14 } from "@minecraft/server";
 var GIVERS_N = ["Ilda", "Brom", "Sefa", "Odran", "Maelis", "Tib\xFArcio", "Wren", "Ione", "Caspar", "N\xE1dia", "Otto", "L\xFAcia", "Dario", "Fenna"];
 var GIVERS_P = ["a cart\xF3grafa", "o ferreiro", "a guardi\xE3 do Santu\xE1rio", "o pescador de nuvens", "a herbalista", "o velho vigia", "a mercadora", "o sineiro", "a arqueira aposentada", "o escriba"];
 var GIVERS_T = ["ansiosa", "rabugento", "curiosa", "supersticioso", "generosa", "desconfiado", "sonhadora", "impaciente"];
@@ -4390,7 +5243,7 @@ function claimQuest(p, idx) {
   }
   if (!q.done) return "\xA77Ainda n\xE3o conclu\xEDda.";
   addXp(p, q.rewardXp, "Miss\xE3o");
-  const items = [new ItemStack6("fendas:pena_celeste", q.rewardPenas)];
+  const items = [new ItemStack8("fendas:pena_celeste", q.rewardPenas)];
   if (q.rewardKey) items.push(makeKey(q.rewardKey));
   rewardItems(p, items);
   d.quests.splice(idx, 1);
@@ -4425,7 +5278,7 @@ function startQuests() {
   killHooks.push((killer, _dead, kind) => {
     if (kind.startsWith("nomeado:")) {
       const id = kind.slice(8);
-      for (const p of world13.getAllPlayers()) progress(p, "nomeado", (q) => q.target.startsWith(id + "@"));
+      for (const p of world14.getAllPlayers()) progress(p, "nomeado", (q) => q.target.startsWith(id + "@"));
       return;
     }
     progress(killer, "caca", (q) => q.target === kind);
@@ -4437,7 +5290,7 @@ function startQuests() {
   setPendingNemesis(() => {
     const out = [];
     const all = nemesisAll();
-    for (const p of world13.getAllPlayers()) {
+    for (const p of world14.getAllPlayers()) {
       for (const q of getData(p).quests) {
         if (q.type !== "nomeado" || q.done) continue;
         const [id, island] = q.target.split("@");
@@ -4450,8 +5303,102 @@ function startQuests() {
 }
 
 // src/ui/menu.ts
-import { ItemStack as ItemStack7, system as system12 } from "@minecraft/server";
-import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+import { ItemStack as ItemStack9, system as system13 } from "@minecraft/server";
+import { ActionFormData as ActionFormData2, MessageFormData as MessageFormData2, ModalFormData } from "@minecraft/server-ui";
+
+// src/ui/oficios_menu.ts
+import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
+var bar = (v, max, n = 12) => {
+  const k = Math.max(0, Math.min(n, Math.round(v / Math.max(1, max) * n)));
+  return "\xA7a" + "|".repeat(k) + "\xA78" + "|".repeat(n - k);
+};
+async function oficiosMenu(p, back) {
+  const d = getData(p);
+  const f = new ActionFormData().title("Of\xEDcios").body(
+    `\xA77Todo of\xEDcio evolui fazendo a atividade. Os comuns v\xE3o at\xE9 o \xA7fn\xEDvel ${CFG.capNormal}\xA77;
+\xA77o seu of\xEDcio de \xA76Mestre\xA77 vai at\xE9 \xA7f${CFG.capMestre}\xA77 e libera as t\xE9cnicas finais.
+
+\xA76Mestre: \xA7f${d.mestre ? OFICIOS.find((o) => o.id === d.mestre).name : "\xA77nenhum \u2014 escolha um!"}`
+  );
+  for (const o of OFICIOS) {
+    const l = ofLvl(p, o.id);
+    const xp = d.ofi[o.id]?.xp ?? 0;
+    f.button(`${o.color}${o.name}${d.mestre === o.id ? " \xA76\u2605" : ""} \xA78nv ${l}/${ofCap(p, o.id)}
+${bar(xp, CFG.xpTo(l))}`, o.icon);
+  }
+  f.button("\xA77Voltar");
+  const res = await f.show(p);
+  if (res.canceled || res.selection === void 0) return;
+  if (res.selection >= OFICIOS.length) return back?.();
+  return oficioDetail(p, OFICIOS[res.selection], back);
+}
+async function oficioDetail(p, o, back) {
+  const d = getData(p);
+  const l = ofLvl(p, o.id);
+  const isM = d.mestre === o.id;
+  const lines = o.perks.map((k) => {
+    const mestreOnly = k.lvl > CFG.capNormal;
+    const unlocked = l >= k.lvl && (!mestreOnly || isM);
+    const off = d.ofOff.includes(`${o.id}:${k.lvl}`);
+    const tag = unlocked ? off ? "\xA7c[desligada]" : "\xA7a[ativa]" : mestreOnly && !isM ? "\xA78[s\xF3 Mestre]" : `\xA78[nv ${k.lvl}]`;
+    return `${unlocked ? "\xA7f" : "\xA77"}Nv ${k.lvl} \u2014 ${k.name} ${tag}
+\xA77${k.desc}`;
+  });
+  const f = new ActionFormData().title(`${o.color}${o.name}${isM ? " \xA76\u2605 Mestre" : ""}`).body(`\xA77Como evoluir: \xA7f${o.how}
+\xA77N\xEDvel \xA7f${l}/${ofCap(p, o.id)}\xA77 \xB7 XP \xA7f${Math.floor(d.ofi[o.id]?.xp ?? 0)}/${CFG.xpTo(l)}
+
+${lines.join("\n\n")}`);
+  const unlockedPerks = o.perks.filter((k) => hasPerkRaw(p, o.id, k.lvl));
+  for (const k of unlockedPerks) f.button(`${d.ofOff.includes(`${o.id}:${k.lvl}`) ? "\xA7aLigar" : "\xA7cDesligar"} \xA7r${k.name}`);
+  const canMestre = !isM;
+  if (canMestre) f.button(d.mestre ? "\xA76Tornar Mestre \xA78(1 Cristal de Brisa)" : "\xA76Tornar Mestre \xA78(gr\xE1tis)", "textures/items/nether_star");
+  f.button("\xA77Voltar");
+  const res = await f.show(p);
+  if (res.canceled || res.selection === void 0) return;
+  const s = res.selection;
+  if (s < unlockedPerks.length) {
+    const key2 = `${o.id}:${unlockedPerks[s].lvl}`;
+    d.ofOff = d.ofOff.includes(key2) ? d.ofOff.filter((x) => x !== key2) : [...d.ofOff, key2];
+    markDirty(p);
+    return oficioDetail(p, o, back);
+  }
+  if (canMestre && s === unlockedPerks.length) {
+    await chooseMestre(p, o);
+    return oficioDetail(p, o, back);
+  }
+  return oficiosMenu(p, back);
+}
+function hasPerkRaw(p, id, lvl) {
+  const d = getData(p);
+  return ofLvl(p, id) >= lvl && (lvl <= CFG.capNormal || d.mestre === id);
+}
+async function chooseMestre(p, o) {
+  const d = getData(p);
+  const paid = !!d.mestre;
+  if (paid && countItem(p, CFG.mestreChangeCost) < 1) {
+    msg(p, "\xA77Trocar de Mestre custa \xA7b1 Cristal de Brisa\xA77.");
+    return;
+  }
+  const old = OFICIOS.find((x) => x.id === d.mestre);
+  const conf = await new MessageFormData().title("Of\xEDcio de Mestre").body(
+    `\xA77Tornar-se \xA76Mestre ${o.color}${o.name}\xA77?
+
+\xA77Ele poder\xE1 ir at\xE9 o n\xEDvel \xA7f${CFG.capMestre}\xA77.` + (old ? `
+\xA7c${old.name} volta ao limite ${CFG.capNormal}\xA77 (o XP acima fica guardado, mas as t\xE9cnicas de Mestre desligam).` : "") + (paid ? "\n\n\xA7bCusto: 1 Cristal de Brisa" : "\n\n\xA7aA primeira escolha \xE9 gr\xE1tis.")
+  ).button1("\xA76Confirmar").button2("\xA77Cancelar").show(p);
+  if (conf.canceled || conf.selection !== 0) return;
+  if (paid && !takeItem(p, CFG.mestreChangeCost, 1)) return;
+  d.mestre = o.id;
+  if (paid) d.mestreTroca++;
+  markDirty(p);
+  msg(p, `\xA76\xA7lVoc\xEA agora \xE9 Mestre ${o.color}${o.name}\xA76!`);
+  try {
+    showTitle(p, `\xA76Mestre ${o.name}`, { subtitle: `\xA77limite de n\xEDvel: ${CFG.capMestre}`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+  } catch {
+  }
+}
+
+// src/ui/menu.ts
 var T = (s) => `\xA7l\xA7b${s}\xA7r`;
 var HL = (s) => `\xA7e${s}\xA7r`;
 var CLASS_ICON = {
@@ -4560,7 +5507,7 @@ async function adminRaceMenu(p) {
 async function racePicker(p, opts) {
   const d = getData(p);
   const cur = RACE_BY_ID.get(d.race);
-  const f = new ActionFormData().title(opts.free ? "Escolha seu Povo" : "Or\xE1culo Ventana").body(
+  const f = new ActionFormData2().title(opts.free ? "Escolha seu Povo" : "Or\xE1culo Ventana").body(
     opts.free ? "\xA77Antes de escolher sua classe, escolha de onde voc\xEA vem.\n\xA77Cada povo d\xE1 atributos, tra\xE7os e \xA7b1 habilidade racial\xA77.\n\xA77(d\xE1 para trocar depois com a Or\xE1culo Ventana, custa 1 Cora\xE7\xE3o da Tempestade)" : `\xA77Povo atual: ${cur ? cur.color + cur.name : "\xA77nenhum"}
 \xA7cCusto: 1 Cora\xE7\xE3o da Tempestade\xA77. O progresso de n\xEDvel \xE9 mantido.`
   );
@@ -4573,7 +5520,7 @@ async function racePicker(p, opts) {
   return raceDetail(p, RACES[res.selection], opts);
 }
 async function raceDetail(p, r, opts) {
-  const conf = await new MessageFormData().title(r.color + r.name).body(raceBody(r)).button1("\xA7aConfirmar").button2("\xA77Voltar").show(p);
+  const conf = await new MessageFormData2().title(r.color + r.name).body(raceBody(r)).button1("\xA7aConfirmar").button2("\xA77Voltar").show(p);
   if (conf.canceled) return;
   if (conf.selection === 1) return racePicker(p, opts);
   if (!opts.free && !takeItem(p, "fendas:coracao_tempestade", 1)) {
@@ -4583,7 +5530,7 @@ async function raceDetail(p, r, opts) {
   applyRace(p, r.id);
   msg(p, `${r.color}\xA7lAgora voc\xEA \xE9 ${r.name}.\xA7r \xA77(${opts.free ? "escolha inicial" : "trocado na Or\xE1culo Ventana"})`);
   try {
-    p.onScreenDisplay.setTitle(`${r.color}${r.name}`, { subtitle: "\xA77Novo povo, novos tra\xE7os", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+    showTitle(p, `${r.color}${r.name}`, { subtitle: "\xA77Novo povo, novos tra\xE7os", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
   } catch {
   }
   if (opts.afterPick) await opts.afterPick();
@@ -4609,7 +5556,7 @@ ${HL(d.pts + " ponto(s) de atributo para distribuir!")}` : "",
 }
 async function openDiario(p) {
   const d = getData(p);
-  const f = new ActionFormData().title("Di\xE1rio do Andarilho").body(ficha(p)).button(d.pts > 0 ? `\xA7eAtributos (${d.pts})` : "Atributos", ICON.atributos).button(d.cls ? "Classe e Habilidades" : "\xA7eEscolher Classe", d.cls ? CLASS_ICON[d.cls] : ICON.emblema).button("Miss\xF5es", ICON.missoes).button("Op\xE7\xF5es", ICON.opcoes).button("Como jogar", ICON.ajuda);
+  const f = new ActionFormData2().title("Di\xE1rio do Andarilho").body(ficha(p)).button(d.pts > 0 ? `\xA7eAtributos (${d.pts})` : "Atributos", ICON.atributos).button(d.cls ? "Classe e Habilidades" : "\xA7eEscolher Classe", d.cls ? CLASS_ICON[d.cls] : ICON.emblema).button("Miss\xF5es", ICON.missoes).button(d.mestre ? "Of\xEDcios" : "\xA7eOf\xEDcios \xA78(novo!)", "textures/items/iron_axe").button("Op\xE7\xF5es", ICON.opcoes).button("Como jogar", ICON.ajuda);
   const res = await f.show(p);
   if (res.canceled || res.selection === void 0) return;
   switch (res.selection) {
@@ -4620,30 +5567,44 @@ async function openDiario(p) {
     case 2:
       return questList(p, false);
     case 3:
-      return optionsMenu(p);
+      return oficiosMenu(p, () => openDiario(p));
     case 4:
+      return optionsMenu(p);
+    case 5:
       return helpMenu(p);
   }
 }
-async function attrMenu(p) {
+async function attrMenu(p, prev, warn = "") {
   const d = getData(p);
-  const f = new ActionFormData().title("Atributos").body(`${HL(d.pts + " ponto(s) livres.")} \xA77Cada n\xEDvel d\xE1 2.
-
-\xA77Vigor: +2 vida, -1% dano \xB7 F\xF4lego: +8 stamina \xB7 Mente: +10 mana \xB7 For\xE7a/Destreza: dano \xB7 Intelecto/F\xE9: magia`);
-  for (const k2 of ATTR_KEYS) f.button(`+1 ${ATTR_NAMES[k2]} \xA78(${total(d, k2)})`, ICON.atributos);
-  f.button("\xA77Voltar");
-  const res = await f.show(p);
-  if (res.canceled || res.selection === void 0 || res.selection >= ATTR_KEYS.length) return openDiario(p);
+  const info = "\xA77Vigor: +2 vida, -1% dano \xB7 F\xF4lego: +8 stamina \xB7 Mente: +10 mana \xB7 For\xE7a/Destreza: dano \xB7 Intelecto/F\xE9: magia";
   if (d.pts <= 0) {
-    msg(p, "\xA77Sem pontos livres.");
-    return attrMenu(p);
+    await new ActionFormData2().title("Atributos").body(`\xA77Sem pontos livres agora. \xA78(cada n\xEDvel d\xE1 2)
+
+${ATTR_KEYS.map((k) => `\xA77${ATTR_NAMES[k]}: \xA7f${total(d, k)}`).join("\n")}
+
+${info}`).button("\xA77Voltar").show(p);
+    return openDiario(p);
   }
-  const k = ATTR_KEYS[res.selection];
-  d.bonus[k]++;
-  d.pts--;
+  const f = new ModalFormData().title(`Atributos \u2014 ${d.pts} ponto(s)`);
+  ATTR_KEYS.forEach(
+    (k, i) => f.slider(`${i === 0 ? (warn ? warn + "\n" : "") + info + "\n\n" : ""}\xA7f${ATTR_NAMES[k]} \xA78(atual ${total(d, k)})\xA7r  +`, 0, d.pts, {
+      valueStep: 1,
+      defaultValue: Math.min(d.pts, prev?.[i] ?? 0)
+    })
+  );
+  f.submitButton("Distribuir");
+  const res = await f.show(p);
+  if (res.canceled || !res.formValues) return openDiario(p);
+  const add2 = ATTR_KEYS.map((_, i) => Math.max(0, Math.floor(Number(res.formValues[i]) || 0)));
+  const sum = add2.reduce((a, b) => a + b, 0);
+  if (sum === 0) return openDiario(p);
+  if (sum > d.pts) return attrMenu(p, add2, `\xA7cVoc\xEA escolheu ${sum} pontos, mas s\xF3 tem ${d.pts}.`);
+  ATTR_KEYS.forEach((k, i) => d.bonus[k] += add2[i]);
+  d.pts -= sum;
   markDirty(p);
-  if (k === "vig") applyVigor(p);
-  return attrMenu(p);
+  if (add2[ATTR_KEYS.indexOf("vig")]) applyVigor(p);
+  msg(p, `\xA7aAtributos: ${ATTR_KEYS.filter((_, i) => add2[i]).map((k) => `${ATTR_NAMES[k]} +${add2[ATTR_KEYS.indexOf(k)]}`).join(", ")}${d.pts ? ` \xA77(sobram ${d.pts})` : ""}`);
+  return d.pts > 0 ? attrMenu(p) : openDiario(p);
 }
 async function classMenu(p, free = false) {
   const d = getData(p);
@@ -4655,14 +5616,14 @@ async function classMenu(p, free = false) {
       return;
     }
   }
-  const f = new ActionFormData().title(changing ? "Trocar de Classe" : "Escolha sua Classe").body(changing ? "\xA77Custo: 1 Cristal de Brisa. Seu n\xEDvel e pontos distribu\xEDdos s\xE3o mantidos." : "\xA77Escolha com calma \u2014 d\xE1 para trocar depois no Santu\xE1rio.");
+  const f = new ActionFormData2().title(changing ? "Trocar de Classe" : "Escolha sua Classe").body(changing ? "\xA77Custo: 1 Cristal de Brisa. Seu n\xEDvel e pontos distribu\xEDdos s\xE3o mantidos." : "\xA77Escolha com calma \u2014 d\xE1 para trocar depois no Santu\xE1rio.");
   for (const c2 of CLASSES) f.button(`${c2.color}${c2.name}
 \xA78${c2.role}`, CLASS_ICON[c2.id]);
   const res = await f.show(p);
   if (res.canceled || res.selection === void 0) return;
   const c = CLASSES[res.selection];
   const a = ABILITIES.get(c.abilities[0]);
-  const conf = await new MessageFormData().title(c.color + c.name).body(
+  const conf = await new MessageFormData2().title(c.color + c.name).body(
     `\xA7o${c.fantasy}\xA7r
 
 ${T("Papel")} ${c.role}
@@ -4678,7 +5639,7 @@ ${T("Habilidade inicial")} ${HL(a?.name ?? "")}
   if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
   setClass(p, c.id);
   try {
-    p.onScreenDisplay.setTitle(`${c.color}${c.name}`, { subtitle: "\xA77Use o Emblema para lan\xE7ar sua habilidade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+    showTitle(p, `${c.color}${c.name}`, { subtitle: "\xA77Use o Emblema para lan\xE7ar sua habilidade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
   } catch {
   }
 }
@@ -4692,7 +5653,7 @@ async function classInfo(p) {
 \xA77${a.desc}`;
     return `\xA78Nv${lvl} \u2014 ${FUTURE_NAMES.get(id) ?? id} (em breve)`;
   });
-  const res = await new ActionFormData().title(c.color + c.name).body(`\xA7o${c.fantasy}\xA7r
+  const res = await new ActionFormData2().title(c.color + c.name).body(`\xA7o${c.fantasy}\xA7r
 
 ${T("Passiva")} ${c.passive}
 
@@ -4710,7 +5671,7 @@ async function optionsMenu(p) {
   msg(p, "\xA7aOp\xE7\xF5es salvas.");
 }
 async function helpMenu(p) {
-  await new ActionFormData().title("Como jogar").body(
+  await new ActionFormData2().title("Como jogar").body(
     [
       T("Combate"),
       "\xA77\u2022 Atacar = golpe leve (12 stamina)",
@@ -4737,14 +5698,14 @@ async function helpMenu(p) {
 async function questList(p, atBoard) {
   ensureDaily(p);
   const d = getData(p);
-  const f = new ActionFormData().title(atBoard ? "Quadro de Miss\xF5es" : "Miss\xF5es").body(atBoard ? "\xA77Miss\xF5es renovam a cada dia. Voc\xEA pode trocar 1 por dia." : "\xA77Para resgatar recompensas, v\xE1 ao Quadro (p\xFAlpito) no Santu\xE1rio.");
+  const f = new ActionFormData2().title(atBoard ? "Quadro de Miss\xF5es" : "Miss\xF5es").body(atBoard ? "\xA77Miss\xF5es renovam a cada dia. Voc\xEA pode trocar 1 por dia." : "\xA77Para resgatar recompensas, v\xE1 ao Quadro (p\xFAlpito) no Santu\xE1rio.");
   for (const q2 of d.quests) f.button(questProgressText(q2), ICON.missoes);
   const res = await f.show(p);
   if (res.canceled || res.selection === void 0) return;
   const q = d.quests[res.selection];
   if (!q) return;
   const lines = [`\xA77Pedido por: \xA7f${q.giver}`, "", q.desc, "", `${T("Progresso")} ${q.have}/${q.need}`, `${T("Recompensa")} ${q.rewardXp} XP, ${q.rewardPenas} Penas${q.rewardKey ? `, Chave Nv ${q.rewardKey}` : ""}`];
-  const g = new ActionFormData().title(q.title).body(lines.join("\n"));
+  const g = new ActionFormData2().title(q.title).body(lines.join("\n"));
   const opts = [];
   if (atBoard && (q.done || q.type === "coleta")) {
     g.button(q.type === "coleta" && !q.done ? "\xA7aEntregar itens" : "\xA7aResgatar recompensa", ICON.dourada);
@@ -4767,14 +5728,14 @@ var SHOP = [
   ["Chave de Expedi\xE7\xE3o Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedi\xE7\xE3o Nv 2", 14, ICON.chave, () => makeKey(2)],
   ["Chave de Expedi\xE7\xE3o Nv 3", 22, ICON.chave, () => makeKey(3)],
-  ["Fragmento de Fenda", 15, ICON.fragmento, () => new ItemStack7("fendas:fragmento_fenda", 1)],
-  ["Cristal de Brisa", 6, ICON.cristal, () => new ItemStack7("fendas:cristal_brisa", 1)],
-  ["Ma\xE7\xE3 Dourada", 12, ICON.dourada, () => new ItemStack7("minecraft:golden_apple", 1)],
-  ["P\xE9rola do Fim", 5, ICON.perola, () => new ItemStack7("minecraft:ender_pearl", 1)]
+  ["Fragmento de Fenda", 15, ICON.fragmento, () => new ItemStack9("fendas:fragmento_fenda", 1)],
+  ["Cristal de Brisa", 6, ICON.cristal, () => new ItemStack9("fendas:cristal_brisa", 1)],
+  ["Ma\xE7\xE3 Dourada", 12, ICON.dourada, () => new ItemStack9("minecraft:golden_apple", 1)],
+  ["P\xE9rola do Fim", 5, ICON.perola, () => new ItemStack9("minecraft:ender_pearl", 1)]
 ];
 async function shopMenu(p) {
   const penas = countItem(p, "fendas:pena_celeste");
-  const f = new ActionFormData().title("Mercador do Santu\xE1rio").body(`\xA77Voc\xEA tem ${HL(penas + " Penas Celestes")}\xA77.`);
+  const f = new ActionFormData2().title("Mercador do Santu\xE1rio").body(`\xA77Voc\xEA tem ${HL(penas + " Penas Celestes")}\xA77.`);
   for (const [name2, cost2, icon] of SHOP) f.button(`${name2}
 ${penas >= cost2 ? "\xA72" : "\xA74"}${cost2} penas`, icon);
   const res = await f.show(p);
@@ -4784,7 +5745,7 @@ ${penas >= cost2 ? "\xA72" : "\xA74"}${cost2} penas`, icon);
     msg(p, "\xA7cPenas insuficientes.");
     return shopMenu(p);
   }
-  const conf = await new MessageFormData().title("Confirmar compra").body(`Comprar ${HL(name)} \xA77por ${cost} Penas Celestes?`).button1("\xA7aComprar").button2("\xA77Cancelar").show(p);
+  const conf = await new MessageFormData2().title("Confirmar compra").body(`Comprar ${HL(name)} \xA77por ${cost} Penas Celestes?`).button1("\xA7aComprar").button2("\xA77Cancelar").show(p);
   if (conf.canceled || conf.selection !== 0) return shopMenu(p);
   if (!takeItem(p, "fendas:pena_celeste", cost)) {
     msg(p, "\xA7cPenas insuficientes.");
@@ -4800,11 +5761,11 @@ async function altarMenu(p) {
   const item = inv?.getItem(slot);
   const info = readKey(item);
   if (!info) {
-    await new ActionFormData().title("Altar de Expedi\xE7\xE3o").body("\xA77Segure uma \xA7bChave de Expedi\xE7\xE3o\xA77 e use o Altar.\n\nTodos a at\xE9 8 blocos entram juntos.\nChaves v\xEAm de miss\xF5es, do Mercador e de expedi\xE7\xF5es conclu\xEDdas (a pr\xF3xima chave \xE9 sempre um n\xEDvel acima).").button("Ok").show(p);
+    await new ActionFormData2().title("Altar de Expedi\xE7\xE3o").body("\xA77Segure uma \xA7bChave de Expedi\xE7\xE3o\xA77 e use o Altar.\n\nTodos a at\xE9 8 blocos entram juntos.\nChaves v\xEAm de miss\xF5es, do Mercador e de expedi\xE7\xF5es conclu\xEDdas (a pr\xF3xima chave \xE9 sempre um n\xEDvel acima).").button("Ok").show(p);
     return;
   }
   const party = playersNear(p.dimension, p.location, 8);
-  const res = await new MessageFormData().title(`Expedi\xE7\xE3o Nv ${info.lvl}`).body(
+  const res = await new MessageFormData2().title(`Expedi\xE7\xE3o Nv ${info.lvl}`).body(
     `${T("Modificadores")} ${info.mods.length ? info.mods.map((m) => `
 \xA7c\u2022 ${MODIFIERS[m].name}\xA77 \u2014 ${MODIFIERS[m].desc} (+${Math.round(MODIFIERS[m].bonus * 100)}%)`).join("") : "nenhum"}
 
@@ -4828,10 +5789,10 @@ function starterKit(p) {
   if (d.kit) return;
   d.kit = true;
   markDirty(p);
-  system12.runTimeout(() => {
-    give(p, new ItemStack7("fendas:emblema", 1));
-    give(p, new ItemStack7("fendas:diario", 1));
-    give(p, new ItemStack7("fendas:fragmento_fenda", 1));
+  system13.runTimeout(() => {
+    give(p, new ItemStack9("fendas:emblema", 1));
+    give(p, new ItemStack9("fendas:diario", 1));
+    give(p, new ItemStack9("fendas:fragmento_fenda", 1));
     give(p, makeKey(1));
     msg(p, "\xA7b\xA7lBem-vindo \xE0s Fendas.\xA7r \xA77Voc\xEA recebeu o \xA7fEmblema\xA77 (povo, classe e habilidades), o \xA7fDi\xE1rio\xA77 (ficha e miss\xF5es), um \xA7fFragmento de Fenda\xA77 (viagem ao Arquip\xE9lago) e uma \xA7fChave de Expedi\xE7\xE3o\xA77.");
     msg(p, "\xA77Comece usando o \xA7fEmblema\xA77 para escolher seu povo e sua classe.");
@@ -4839,8 +5800,8 @@ function starterKit(p) {
 }
 
 // src/test/selftest.ts
-import { system as system13, world as world14 } from "@minecraft/server";
-var wait = (t) => new Promise((r) => system13.runTimeout(() => r(), t));
+import { system as system14, world as world15 } from "@minecraft/server";
+var wait = (t) => new Promise((r) => system14.runTimeout(() => r(), t));
 var fails = 0;
 function check(name, ok, extra = "") {
   if (!ok) fails++;
@@ -4927,7 +5888,7 @@ async function testExp(lvl) {
   check(`expedi\xE7\xE3o Nv${lvl} montada`, ok && expeditions().length === before + 1);
   const e = expeditions()[expeditions().length - 1];
   if (!e) return;
-  const dim = world14.getDimension(DIM_EXP);
+  const dim = world15.getDimension(DIM_EXP);
   await withArea(dim, "teste_exp", { x: e.origin.x, y: e.origin.y, z: e.origin.z }, { x: e.origin.x + 80, y: e.origin.y + 10, z: e.origin.z + 80 }, async () => {
     let roomsOk = 0;
     for (const r of e.rooms) {
@@ -4978,20 +5939,34 @@ async function testBoss() {
     const hpShield = h.currentValue;
     await hit(0.2);
     check("escudo: imune com Brisantes vivos", Math.abs(h.currentValue - hpShield) < 0.01, `${hpShield.toFixed(0)} \u2192 ${h.currentValue.toFixed(0)}`);
+    adds[0].teleport({ x: TRONO.c.x + 40, y: TRONO.c.y + 2, z: TRONO.c.z });
+    await wait(6);
+    check("Brisante que foge volta para a arena", distXZ(adds[0].location, TRONO.c) < 22, distXZ(adds[0].location, TRONO.c).toFixed(1));
     for (const a of adds) a.kill();
     await wait(6);
     check("escudo cai sem Brisantes", !st.addsAlive);
     await hit(0.35);
     check("fase 3 em <33%", st.phase === 3, `fase ${st.phase}`);
     let died = false;
-    const sub2 = world14.afterEvents.entityDie.subscribe((ev) => {
+    const sub2 = world15.afterEvents.entityDie.subscribe((ev) => {
       if (ev.deadEntity.typeId === "fendas:zefira") died = true;
     });
     e.applyDamage(9999, { cause: "override" });
     await wait(10);
-    world14.afterEvents.entityDie.unsubscribe(sub2);
+    world15.afterEvents.entityDie.unsubscribe(sub2);
     check("Z\xE9fira morre e dispara recompensas", died && !bossState());
     check("bandeira de Era registrada na vit\xF3ria", worldGet("zefira_derrotada", false));
+    worldSet("zefira_cd", 0);
+    check("reinvoca\xE7\xE3o", summonZefira());
+    await wait(4);
+    const st2 = bossState();
+    if (st2) {
+      st2.e.applyDamage(st2.e.getComponent("minecraft:health").effectiveMax * 0.4, { cause: "override" });
+      await wait(6);
+    }
+    await wait(230);
+    check("sem ningu\xE9m vivo na arena: Z\xE9fira some", !bossState() && dim.getEntities({ type: "fendas:zefira" }).length === 0);
+    check("\u2026e leva os Brisantes junto", dim.getEntities({ tags: ["zefira_add"] }).length === 0, String(dim.getEntities({ tags: ["zefira_add"] }).length));
   });
   worldSet("zefira_derrotada", flagBefore);
   worldSet("zefira_cd", cdBefore);
@@ -5001,16 +5976,16 @@ async function runSelfTest(what) {
   const all = what === "" || what === "tudo";
   log(`===== AUTOTESTE (${what || "tudo"}) =====`);
   if (what === "debug") {
-    const tam = world14.tickingAreaManager;
+    const tam = world15.tickingAreaManager;
     log("ticking:", tam.chunkCount, "/", tam.maxChunkCount, JSON.stringify(tam.getAllTickingAreas().map((t) => t.identifier)));
     log("arq_gen:", worldGet("arq_gen", 0), "pads:", worldGet("arq_pads", []).length);
     return;
   }
   if (what.startsWith("ta ")) {
     const [x, z, r, y0, y1] = what.split(" ").slice(1).map(Number);
-    const tam = world14.tickingAreaManager;
+    const tam = world15.tickingAreaManager;
     const dim = arqDim();
-    const id = "dbg_" + system13.currentTick;
+    const id = "dbg_" + system14.currentTick;
     const opts = { dimension: dim, from: { x: x - r, y: y0, z: z - r }, to: { x: x + r, y: y1, z: z + r } };
     log("dbg cap", tam.hasCapacity(opts));
     let done = false;
@@ -5042,13 +6017,13 @@ async function runSelfTest(what) {
 }
 
 // src/main.ts
-system14.beforeEvents.startup.subscribe((ev) => {
+system15.beforeEvents.startup.subscribe((ev) => {
   const cr = ev.customCommandRegistry;
   cr.registerCommand(
     { name: "fendas:menu", description: "Abre o Di\xE1rio do Andarilho", permissionLevel: CommandPermissionLevel.Any },
     (origin) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system14.run(() => void openDiario(p));
+      if (p?.typeId === "minecraft:player") system15.run(() => void openDiario(p));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -5056,7 +6031,7 @@ system14.beforeEvents.startup.subscribe((ev) => {
     { name: "fendas:arquipelago", description: "Viaja ao Arquip\xE9lago Celeste (admin)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
     (origin) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system14.run(() => void goArq(p));
+      if (p?.typeId === "minecraft:player") system15.run(() => void goArq(p));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -5070,14 +6045,14 @@ system14.beforeEvents.startup.subscribe((ev) => {
     },
     (origin, efeito) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system14.run(() => runVitrine(p, efeito ?? ""));
+      if (p?.typeId === "minecraft:player") system15.run(() => runVitrine(p, efeito ?? ""));
       return { status: CustomCommandStatus.Success };
     }
   );
   const asPlayer = (origin, fn) => {
     const p = origin.sourceEntity;
     if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
-    system14.run(() => fn(p));
+    system15.run(() => fn(p));
     return { status: CustomCommandStatus.Success };
   };
   cr.registerCommand(
@@ -5144,7 +6119,7 @@ system14.beforeEvents.startup.subscribe((ev) => {
     },
     (origin, amount) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system14.run(() => addXp(p, amount, "admin"));
+      if (p?.typeId === "minecraft:player") system15.run(() => addXp(p, amount, "admin"));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -5161,7 +6136,7 @@ system14.beforeEvents.startup.subscribe((ev) => {
         log(s);
         if (p?.typeId === "minecraft:player") msg(p, s);
       };
-      system14.run(() => void reskinArchipelago(say));
+      system15.run(() => void reskinArchipelago(say));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -5212,20 +6187,21 @@ function start() {
   startVfx();
   startVitrine();
   startSoulbound();
+  startOficios();
   startAbilities();
   startMobs();
   startRealm();
   startBoss();
   startExpeditions();
   startQuests();
-  world15.afterEvents.playerSpawn.subscribe((ev) => {
+  world16.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);
     else {
       getRT(ev.player).vigorApplied = -1;
       applyVigor(ev.player);
     }
   });
-  world15.beforeEvents.playerLeave.subscribe((ev) => {
+  world16.beforeEvents.playerLeave.subscribe((ev) => {
     const p = ev.player;
     const d = getData(p);
     d.lastSeen = Date.now();
@@ -5234,16 +6210,16 @@ function start() {
       p.setDynamicProperty("fendas:p", JSON.stringify(d));
     } catch {
     }
-    system14.run(() => {
+    system15.run(() => {
       forget(id);
       dropRT(id);
     });
   });
-  world15.afterEvents.itemUse.subscribe((ev) => {
+  world16.afterEvents.itemUse.subscribe((ev) => {
     const id = ev.itemStack?.typeId;
     if (id?.startsWith("fendas:")) onItemUse(ev.source, id);
   });
-  world15.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  world16.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (!ev.isFirstEvent) return;
     const b = ev.block;
     const dim = b.dimension.id;
@@ -5257,32 +6233,32 @@ function start() {
       else if (isBellAt(dim, b.x, b.y, b.z)) action = () => void summonZefira(p);
       if (action) {
         ev.cancel = true;
-        system14.run(action);
+        system15.run(action);
       }
     }
   });
-  world15.afterEvents.projectileHitEntity.subscribe((ev) => {
+  world16.afterEvents.projectileHitEntity.subscribe((ev) => {
     const src = ev.source;
     if (src?.typeId !== "minecraft:player") return;
     const target = ev.getEntityHit()?.entity;
     if (!alive(target)) return;
     try {
-      const bow = src.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot5.Mainhand);
+      const bow = src.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot6.Mainhand);
       if (!bow?.getLore().some((l) => l.includes("fendas:arco"))) return;
       const dir = norm(sub(target.location, src.location));
       target.applyKnockback({ x: dir.x * 1.4, z: dir.z * 1.4 }, 0.3);
     } catch {
     }
   });
-  system14.afterEvents.scriptEventReceive.subscribe((ev) => {
+  system15.afterEvents.scriptEventReceive.subscribe((ev) => {
     if (ev.id === "fendas:teste") void runSelfTest(ev.message.trim());
     if (ev.id === "fendas:salvar") flushDirty();
   });
-  system14.runInterval(() => flushDirty(), 200);
-  for (const p of world15.getAllPlayers()) onJoin(p);
-  log("Fendas v0.3 carregado.");
+  system15.runInterval(() => flushDirty(), 200);
+  for (const p of world16.getAllPlayers()) onJoin(p);
+  log("Fendas v0.4 carregado.");
 }
-world15.afterEvents.worldLoad.subscribe(() => start());
+world16.afterEvents.worldLoad.subscribe(() => start());
 export {
   saveData
 };

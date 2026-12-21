@@ -34,6 +34,10 @@ export interface PlayerData {
   cls: string; // "" = sem classe
   race: string; // "" = sem raça (escolhe no Emblema)
   rep: Record<string, number>; // reputação por raça (0..100)
+  ofi: Record<string, { lvl: number; xp: number }>; // ofícios
+  mestre: string; // ofício de Mestre ("" = nenhum)
+  mestreTroca: number; // quantas vezes trocou de Mestre
+  ofOff: string[]; // técnicas desligadas ("lenhador:3")
   lvl: number;
   xp: number;
   pts: number;
@@ -66,6 +70,10 @@ export function freshData(): PlayerData {
     cls: "",
     race: "",
     rep: {},
+    ofi: {},
+    mestre: "",
+    mestreTroca: 0,
+    ofOff: [],
     lvl: 1,
     xp: 0,
     pts: 0,

@@ -1,4 +1,4 @@
-import { Dimension, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
+import { Dimension, Entity, MolangVariableMap, Player, TitleDisplayOptions, Vector3, system, world } from "@minecraft/server";
 
 export const DIM_ARQ = "fendas:arquipelago";
 export const DIM_EXP = "fendas:expedicoes";
@@ -8,6 +8,28 @@ export const now = () => system.currentTick;
 
 export function log(...a: unknown[]) {
   console.warn("[Fendas] " + a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
+}
+
+// ---------- títulos reais vs. HUD de barras (ui/hud.ts) ----------
+// A HUD (barras no canto superior esquerdo) usa o canal de título
+// (onScreenDisplay.setTitle) com um marcador privado, renderizado por
+// RP/ui/hud_screen.json num painel customizado. Para não piscar por cima de
+// títulos "de verdade" (troca de raça/classe, Zéfira, expedições...), todo
+// código que mostra um título real deve chamar showTitle() em vez de
+// p.onScreenDisplay.setTitle() diretamente: isso marca uma janela de
+// supressão (duração do fade/stay/fadeOut) durante a qual ui/hud.ts pula a
+// atualização da HUD, deixando o título real terminar sua animação sem ser
+// sobrescrito a cada poucos ticks.
+const titleSuppressUntil = new Map<string, number>();
+export function showTitle(p: Player, title: string, opts?: TitleDisplayOptions) {
+  const total = (opts?.fadeInDuration ?? 10) + (opts?.stayDuration ?? 50) + (opts?.fadeOutDuration ?? 10) + 4;
+  titleSuppressUntil.set(p.id, now() + total);
+  try {
+    p.onScreenDisplay.setTitle(title, opts);
+  } catch {}
+}
+export function hudTitleSuppressed(p: Player): boolean {
+  return now() < (titleSuppressUntil.get(p.id) ?? 0);
 }
 
 // ---------- vetores ----------

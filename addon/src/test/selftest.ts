@@ -1,5 +1,5 @@
 import { Entity, system, world } from "@minecraft/server";
-import { DIM_ARQ, DIM_EXP, log } from "../core/util";
+import { DIM_ARQ, DIM_EXP, distXZ, log } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
 import { ALTAR_POS, BELL_POS, BOARD_POS, ISLANDS, PILLARS, SANT, SHOP_POS, TRONO, arqDim, ensureGenerated, withArea } from "../realm/arquipelago";
 import { bossState, despawnBoss, summonZefira } from "../boss/zefira";
@@ -155,6 +155,9 @@ async function testBoss() {
     const hpShield = h.currentValue;
     await hit(0.2);
     check("escudo: imune com Brisantes vivos", Math.abs(h.currentValue - hpShield) < 0.01, `${hpShield.toFixed(0)} → ${h.currentValue.toFixed(0)}`);
+    adds[0].teleport({ x: TRONO.c.x + 40, y: TRONO.c.y + 2, z: TRONO.c.z });
+    await wait(6);
+    check("Brisante que foge volta para a arena", distXZ(adds[0].location, TRONO.c) < 22, distXZ(adds[0].location, TRONO.c).toFixed(1));
     for (const a of adds) a.kill();
     await wait(6);
     check("escudo cai sem Brisantes", !st.addsAlive);
@@ -169,6 +172,18 @@ async function testBoss() {
     world.afterEvents.entityDie.unsubscribe(sub);
     check("Zéfira morre e dispara recompensas", died && !bossState());
     check("bandeira de Era registrada na vitória", worldGet<boolean>("zefira_derrotada", false));
+    // derrota do grupo: ninguém vivo na arena → Zéfira e Brisantes somem em ~10 s
+    worldSet("zefira_cd", 0);
+    check("reinvocação", summonZefira());
+    await wait(4);
+    const st2 = bossState();
+    if (st2) {
+      st2.e.applyDamage(st2.e.getComponent("minecraft:health")!.effectiveMax * 0.4, { cause: "override" as any });
+      await wait(6);
+    }
+    await wait(230);
+    check("sem ninguém vivo na arena: Zéfira some", !bossState() && dim.getEntities({ type: "fendas:zefira" }).length === 0);
+    check("…e leva os Brisantes junto", dim.getEntities({ tags: ["zefira_add"] }).length === 0, String(dim.getEntities({ tags: ["zefira_add"] }).length));
   });
   // restaura o estado do mundo (teste não conta como vitória)
   worldSet("zefira_derrotada", flagBefore);

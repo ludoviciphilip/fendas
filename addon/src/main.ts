@@ -14,6 +14,7 @@ import { startProjectiles } from "./combat/projectiles";
 import { startVfx } from "./combat/vfx";
 import { runVitrine, startVitrine } from "./test/vitrine";
 import { startSoulbound } from "./core/soulbound";
+import { startOficios } from "./oficios/oficios";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -203,6 +204,7 @@ function start() {
   startVfx();
   startVitrine();
   startSoulbound();
+  startOficios();
   startAbilities();
   startMobs();
   startRealm();
@@ -277,7 +279,7 @@ function start() {
   system.runInterval(() => flushDirty(), 200);
 
   for (const p of world.getAllPlayers()) onJoin(p);
-  log("Fendas v0.3 carregado.");
+  log("Fendas v0.4 carregado.");
 }
 
 world.afterEvents.worldLoad.subscribe(() => start());

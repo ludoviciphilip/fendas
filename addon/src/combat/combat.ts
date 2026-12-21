@@ -4,6 +4,7 @@ import {
   EquipmentSlot,
   InputButton,
   ButtonState,
+  ItemStack,
   Player,
   Entity,
   system,
@@ -12,11 +13,13 @@ import {
 import { getData } from "../core/data";
 import {
   COL,
+  RGBA,
   alive,
   anim,
   basisFromYaw,
+  dealDamage,
+  enemiesNear,
   fx,
-  bar,
   dot,
   inFendas,
   norm,
@@ -24,6 +27,7 @@ import {
   particle,
   sound,
   sub,
+  up,
 } from "../core/util";
 import {
   applyVigor,
@@ -35,10 +39,10 @@ import {
   spendSt,
   stRegenPerSec,
   total,
-  xpToNext,
 } from "./state";
-import { CLASS_BY_ID } from "../classes/defs";
-import { unlockedAbilities } from "../classes/abilities";
+import { predatorMult } from "../oficios/oficios";
+import { hud } from "../ui/hud";
+
 
 // ---------------- configuração ⚖ ----------------
 export const COST = { light: 12, heavy: 28, dodge: 25 };
@@ -48,6 +52,95 @@ const IFRAMES = 8;
 const REGEN_DELAY = 16; // ticks sem gastar antes de regenerar stamina
 /** sinal do eixo X do vetor de movimento (true = x positivo é "esquerda"). Ajustar no teste com cliente. */
 export const STRAFE_X_IS_LEFT = true;
+
+// ---------------- v0.4: combo de golpes leves ⚖ ----------------
+/** cada família de arma tem seu próprio ritmo/sensação; índice 0 = 1º golpe, último = finalizador */
+interface WeaponFamily {
+  id: string;
+  steps: number; // golpes até o finalizador (inclusive)
+  window: number; // ticks para acertar o próximo golpe e manter a sequência
+  minGap: number; // ticks mínimos entre golpes; mais rápido que isso é "spam" (não avança, custa mais)
+  dmgMult: number[];
+  postureAdd: number[];
+  animSteps: string[]; // animation.fendas.<nome>
+  color: RGBA;
+  lungeSpeed: number; // impulso do finalizador em direção ao alvo
+  sweepRadius: number; // alcance do golpe em área do finalizador (0 = sem área)
+}
+const FAM: Record<string, WeaponFamily> = {
+  sword: { id: "sword", steps: 4, window: 16, minGap: 4, dmgMult: [1, 1.1, 1.22, 1.5], postureAdd: [8, 9, 10, 22], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.branco, lungeSpeed: 0.55, sweepRadius: 2.2 },
+  axe: { id: "axe", steps: 3, window: 18, minGap: 5, dmgMult: [1.15, 1.3, 1.7], postureAdd: [12, 14, 30], animSteps: ["combo1", "combo2", "finisher"], color: COL.sangue, lungeSpeed: 0.4, sweepRadius: 1.8 },
+  mace: { id: "mace", steps: 2, window: 20, minGap: 6, dmgMult: [1.2, 1.8], postureAdd: [16, 34], animSteps: ["combo1", "finisher"], color: COL.sagrado, lungeSpeed: 0.3, sweepRadius: 1.6 },
+  spear: { id: "spear", steps: 4, window: 14, minGap: 3, dmgMult: [1, 1.05, 1.15, 1.35], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.vento, lungeSpeed: 0.7, sweepRadius: 0 },
+  trident: { id: "trident", steps: 3, window: 16, minGap: 4, dmgMult: [1.05, 1.2, 1.5], postureAdd: [10, 12, 24], animSteps: ["combo1", "combo2", "finisher"], color: COL.raio, lungeSpeed: 0.5, sweepRadius: 1.5 },
+  fists: { id: "fists", steps: 4, window: 12, minGap: 3, dmgMult: [1, 1.1, 1.2, 1.4], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.esmeralda, lungeSpeed: 0.45, sweepRadius: 1.4 },
+};
+function weaponFamily(item: ItemStack | undefined): WeaponFamily {
+  const id = item?.typeId ?? "";
+  if (id.includes("_axe")) return FAM.axe;
+  if (id.includes("mace")) return FAM.mace;
+  if (id.includes("trident")) return FAM.trident;
+  if (id.includes("_spear")) return FAM.spear;
+  if (id.includes("_sword") || id.includes("fendas:lamina")) return FAM.sword;
+  return FAM.fists; // sem arma (punhos, p.ex. Monge)
+}
+/** leque de partículas na frente do jogador, no plano do golpe (fendas:slash) */
+function slashArc(p: Player, color: RGBA, big: boolean) {
+  try {
+    const { fwd, right } = basisFromYaw(p.getRotation().y);
+    const eye = p.getHeadLocation();
+    const n = big ? 7 : 5;
+    const spread = ((big ? 75 : 55) * Math.PI) / 180;
+    const reach = big ? 1.7 : 1.3;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n - 0.5) * spread;
+      const dx = fwd.x * Math.cos(a) - right.x * Math.sin(a);
+      const dz = fwd.z * Math.cos(a) - right.z * Math.sin(a);
+      fx(p.dimension, "fendas:slash", { x: eye.x + dx * reach, y: eye.y - 0.25, z: eye.z + dz * reach }, { color, size: big ? 0.55 : 0.38, life: 0.16 });
+    }
+  } catch {}
+}
+/** estado do combo para exibição externa (HUD fica em src/ui/hud.ts) */
+export function comboState(p: Player): { step: number; max: number; family: string } {
+  const r = getRT(p);
+  const fam = FAM[r.comboFamily];
+  const active = now() <= r.comboDeadline && r.comboStep > 0;
+  return { step: active ? r.comboStep : 0, max: fam?.steps ?? 0, family: active ? r.comboFamily : "" };
+}
+
+// ---------------- v0.4: esquiva perfeita ⚖ ----------------
+const PERFECT_WINDOW = 4; // ticks iniciais da esquiva que concedem bônus se anularem um golpe
+const PERFECT_REFUND = 14; // stamina devolvida numa esquiva perfeita
+const PERFECT_DMG_MULT = 1.2; // bônus de dano no golpe seguinte
+
+// ---------------- v0.4: movimentação ⚖ ----------------
+const DOUBLE_TAP_WINDOW = 6; // ticks entre dois toques de Pular para virar investida
+const DASH_COST = 20;
+const DASH_CD = 20;
+const DASH_SPEED = 1.05;
+const AIRDASH_COST = 22;
+const AIRDASH_SPEED = 0.85;
+const SLIDE_COST = 18;
+const SLIDE_CD = 16;
+const SLIDE_SPEED = 0.95;
+const MANTLE_COST = 10;
+const MANTLE_CD = 16;
+/** golpes/movimentos extras não devem brigar com montaria, elytra ou voo criativo */
+function canAct(p: Player): boolean {
+  try {
+    if (p.isGliding) return false;
+    if (p.isFlying) return false;
+    if (p.getComponent("minecraft:riding")) return false;
+  } catch {}
+  return true;
+}
+function afterimage(p: Player, color: RGBA) {
+  try {
+    const l = up(p.location, 0.9);
+    fx(p.dimension, "fendas:mote", l, { color, count: 5, speed: 0.4, size: 0.1 });
+    fx(p.dimension, "fendas:smoke", l, { color: [color[0], color[1], color[2], 0.4], count: 5, radius: 0.3, size: 0.3 });
+  } catch {}
+}
 
 const DODGEABLE = new Set<string>([
   EntityDamageCause.entityAttack,
@@ -174,11 +267,17 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     const r = getRT(p);
     if (t < r.dodgeUntil && DODGEABLE.has(cause)) {
       ev.cancel = true;
+      const perfect = t - r.dodgeStartTick <= PERFECT_WINDOW;
+      if (perfect) {
+        const dmax = maxSt(getData(p));
+        r.st = Math.min(dmax, r.st + PERFECT_REFUND);
+        r.perfectBonusUntil = t + 60;
+      }
       system.run(() => {
-        // esquiva perfeita: lampejo prateado
-        fx(p.dimension, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: COL.branco, count: 14, speed: 3, size: 0.1 });
-        fx(p.dimension, "fendas:ring", { ...p.location, y: p.location.y + 0.2 }, { color: COL.vento, radius: 1.5, count: 20 });
-        sound(p.dimension, "random.orb", p.location, 0.5, 2);
+        // esquiva perfeita: lampejo prateado (mais intenso se "perfeita", nos primeiros frames)
+        fx(p.dimension, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: COL.branco, count: perfect ? 22 : 14, speed: perfect ? 4.5 : 3, size: 0.1 });
+        fx(p.dimension, "fendas:ring", { ...p.location, y: p.location.y + 0.2 }, { color: COL.vento, radius: perfect ? 2 : 1.5, count: 20 });
+        sound(p.dimension, "random.orb", p.location, 0.5, perfect ? 2.2 : 2);
       });
       return;
     }
@@ -225,7 +324,27 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
           if (target.matches({ families: ["undead"] })) mult *= 1.5;
         } catch {}
       }
-      addPosture(target, heavy ? 35 + 2 * total(d, "for") : 8);
+      mult *= predatorMult(ap, target);
+      // v0.4: combo de golpes leves (janela de ritmo lida no playerSwingStart)
+      let comboFam: WeaponFamily | undefined;
+      let comboStepUsed = 0;
+      if (!heavy && t <= r.pendingExpiry && r.pendingFamily) {
+        comboFam = FAM[r.pendingFamily];
+        comboStepUsed = r.pendingStep;
+        if (comboFam) {
+          const idx = Math.min(comboStepUsed, comboFam.dmgMult.length) - 1;
+          mult *= comboFam.dmgMult[idx];
+          addPosture(target, comboFam.postureAdd[idx]);
+        }
+      } else if (!heavy) {
+        addPosture(target, 8);
+      }
+      if (heavy) addPosture(target, 35 + 2 * total(d, "for"));
+      // bônus de esquiva perfeita: o golpe seguinte sai mais forte
+      if (t < r.perfectBonusUntil) {
+        mult *= PERFECT_DMG_MULT;
+        r.perfectBonusUntil = 0; // consome o bônus
+      }
       const L = lore(mainhand);
       if (heavy && L.includes("fendas:lamina") && Math.random() < 0.3) {
         system.run(() => {
@@ -250,6 +369,30 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
               fx(target.dimension, "fendas:embers", { ...target.location, y: target.location.y + 1 }, { count: 18, radius: 0.5 });
           } catch {}
         });
+      }
+      // v0.4: finalizador do combo — investida curta + golpe em área
+      if (comboFam && comboStepUsed === comboFam.steps) {
+        const dmgSnapshot = ev.damage * mult;
+        system.run(() => {
+          if (!alive(target) || !alive(ap)) return;
+          const dir = norm(sub(target.location, ap.location));
+          try {
+            ap.clearVelocity();
+            ap.applyImpulse({ x: dir.x * comboFam!.lungeSpeed, y: 0.05, z: dir.z * comboFam!.lungeSpeed });
+          } catch {}
+          try {
+            target.applyKnockback({ x: dir.x * 0.5, z: dir.z * 0.5 }, 0.15);
+          } catch {}
+          fx(target.dimension, "fendas:burst", up(target.location, 1), { color: comboFam!.color, count: 22, speed: 5, size: 0.13 });
+          sound(target.dimension, "random.anvil_land", target.location, 0.3, 1.5);
+          if (comboFam!.sweepRadius > 0) {
+            for (const e of enemiesNear(target.dimension, target.location, comboFam!.sweepRadius)) {
+              if (e.id === target.id) continue;
+              dealDamage(e, Math.max(1, dmgSnapshot * 0.4), ap, "entityAttack");
+            }
+          }
+        });
+        r.comboStep = 0; // a sequência termina; o próximo golpe começa uma nova
       }
     } else if (cause === EntityDamageCause.projectile) {
       mult *= 1 + 0.04 * (total(d, "des") - 1);
@@ -306,6 +449,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
 
 // --------------- esquiva ---------------
 export function tryDodge(p: Player) {
+  if (!canAct(p)) return;
   const d = getData(p);
   const r = getRT(p);
   const t = now();
@@ -334,41 +478,107 @@ export function tryDodge(p: Player) {
     dz /= l;
   }
   try {
-    p.applyKnockback({ x: dx * 1.15, z: dz * 1.15 }, 0.18);
+    p.clearVelocity(); // zera o momentum atual: a esquiva fica consistente e imediata, sprint ou parado
+    p.applyKnockback({ x: dx * 1.4, z: dz * 1.4 }, 0.2);
   } catch {}
+  r.dodgeStartTick = t;
   r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * 1.5) : IFRAMES);
   anim(p, "dodge");
   fx(p.dimension, "fendas:smoke", { ...p.location, y: p.location.y + 0.4 }, { color: [0.85, 0.88, 0.95, 0.6], count: 6, radius: 0.3, size: 0.35, speed: 0.4 });
   fx(p.dimension, "fendas:mote", { ...p.location, y: p.location.y + 1 }, { color: COL.vento, count: 6, speed: 0.8, size: 0.08 });
+  // rastro de "pós-imagem" ao longo da trajetória
+  fx(p.dimension, "fendas:mote", { x: p.location.x - dx * 0.5, y: p.location.y + 0.9, z: p.location.z - dz * 0.5 }, { color: COL.vento, count: 4, speed: 0.3, size: 0.07 });
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.5, 1.6);
 }
 
-// --------------- HUD ---------------
-function hud(p: Player) {
-  const d = getData(p);
-  if (!d.hud) return;
+// --------------- movimentação v0.4 ---------------
+/** investida para frente (chão); gatilho: duplo toque de Pular sem agachar */
+export function tryDash(p: Player) {
+  if (!canAct(p)) return;
   const r = getRT(p);
   const t = now();
-  const hp = p.getComponent("minecraft:health");
-  const hpTxt = hp ? `§c${Math.ceil(hp.currentValue)}/${Math.round(hp.effectiveMax)}` : "";
-  const st = bar(r.st, maxSt(d), 14, exhausted(p) ? "§4" : "§e");
-  const mp = bar(r.mp, maxMp(d), 10, "§b");
-  const pct = Math.floor((d.xp / xpToNext(d.lvl)) * 100);
-  const cls = CLASS_BY_ID.get(d.cls);
-  let extra = "";
-  if (d.cls === "feiticeiro" && r.overcharge > 0) extra += ` §d✦${r.overcharge}`;
-  if (t < r.beastUntil) extra += " §2[Fera]";
-  // habilidade selecionada (classe ou racial) + recarga
-  const list = unlockedAbilities(p);
-  if (list.length) {
-    const a = list[Math.min(d.abil, list.length - 1)];
-    const ready = r.cd.get(a.id) ?? 0;
-    const mark = a.racial ? "★" : "›";
-    extra += t < ready ? ` §7${mark}§c${Math.ceil((ready - t) / 20)}s` : ` §7${mark}§a●`;
-  }
-  const tag = cls ? `${cls.color}${cls.name.slice(0, 3).toUpperCase()}` : "§7---";
-  p.onScreenDisplay.setActionBar(`${hpTxt}  §lST§r ${st}  §lMP§r ${mp}${extra}  ${tag} §7Nv${d.lvl} ${pct}%`);
+  if (t < r.dashCdUntil || exhausted(p)) return;
+  if (!spendSt(p, DASH_COST)) return;
+  r.dashCdUntil = t + DASH_CD;
+  const { fwd } = basisFromYaw(p.getRotation().y);
+  try {
+    p.clearVelocity();
+    p.applyImpulse({ x: fwd.x * DASH_SPEED, y: 0.08, z: fwd.z * DASH_SPEED });
+  } catch {}
+  anim(p, "dash");
+  afterimage(p, COL.vento);
+  sound(p.dimension, "mob.phantom.swoop", p.location, 0.4, 1.3);
 }
+/** investida no ar; gatilho: Pular duas vezes sem estar no chão; 1 por salto */
+export function tryAirDash(p: Player) {
+  if (!canAct(p)) return;
+  const r = getRT(p);
+  if (r.airDashUsed || exhausted(p)) return;
+  if (!spendSt(p, AIRDASH_COST)) return;
+  r.airDashUsed = true;
+  const { fwd } = basisFromYaw(p.getRotation().y);
+  try {
+    p.applyImpulse({ x: fwd.x * AIRDASH_SPEED, y: 0.12, z: fwd.z * AIRDASH_SPEED });
+  } catch {}
+  anim(p, "dash");
+  afterimage(p, COL.gelo);
+}
+/** deslize; gatilho: agachar enquanto correndo */
+export function trySlide(p: Player) {
+  if (!canAct(p)) return;
+  const r = getRT(p);
+  const t = now();
+  if (t < r.slideUntil + SLIDE_CD || exhausted(p) || !p.isOnGround) return;
+  if (!spendSt(p, SLIDE_COST)) return;
+  r.slideUntil = t;
+  const { fwd } = basisFromYaw(p.getRotation().y);
+  try {
+    p.applyImpulse({ x: fwd.x * SLIDE_SPEED, y: 0, z: fwd.z * SLIDE_SPEED });
+  } catch {}
+  anim(p, "slide");
+  fx(p.dimension, "fendas:smoke", p.location, { color: [0.6, 0.6, 0.6, 0.5], count: 8, radius: 0.4 });
+  sound(p.dimension, "mob.rabbit.jump", p.location, 0.5, 0.7);
+}
+/** detecta uma borda de 1-2 blocos à frente enquanto pula contra uma parede e impulsiona para cima */
+function tryMantle(p: Player) {
+  const r = getRT(p);
+  const t = now();
+  if (t < r.mantleCdUntil || !canAct(p)) return;
+  if (p.isOnGround || p.isSwimming) return;
+  let v: { x: number; y: number; z: number };
+  try {
+    v = p.getVelocity();
+  } catch {
+    return;
+  }
+  if (v.y <= 0 || v.y > 0.7) return; // só no início da subida do pulo
+  const { fwd } = basisFromYaw(p.getRotation().y);
+  const loc = p.location;
+  const ax = Math.floor(loc.x + fwd.x * 0.65);
+  const az = Math.floor(loc.z + fwd.z * 0.65);
+  try {
+    const feetY = Math.floor(loc.y);
+    const wallFeet = p.dimension.getBlock({ x: ax, y: feetY, z: az });
+    const wallHead = p.dimension.getBlock({ x: ax, y: feetY + 1, z: az });
+    const clearAbove = p.dimension.getBlock({ x: ax, y: feetY + 2, z: az });
+    const headroom = p.dimension.getBlock({ x: Math.floor(loc.x), y: feetY + 2, z: Math.floor(loc.z) });
+    const solid = (b?: { isAir: boolean; isLiquid: boolean }) => !!b && !b.isAir && !b.isLiquid;
+    if (solid(wallFeet) && solid(wallHead) && !solid(clearAbove) && !solid(headroom)) {
+      if (!spendSt(p, MANTLE_COST)) return;
+      r.mantleCdUntil = t + MANTLE_CD;
+      p.clearVelocity();
+      p.applyImpulse({ x: fwd.x * 0.35, y: 0.55, z: fwd.z * 0.35 });
+      anim(p, "mantle");
+      fx(p.dimension, "fendas:mote", up(loc, 1.2), { color: COL.vento, count: 8, speed: 0.6, size: 0.09 });
+    }
+  } catch {}
+}
+
+
+// --------------- HUD ---------------
+// A HUD (barras estilo Souls no canto superior esquerdo) foi movida para
+// ui/hud.ts (glifos customizados + RP/ui/hud_screen.json). Este laço de tick
+// continua chamando hud(p) a cada tick par, só que agora é a função importada.
 
 // --------------- laço ---------------
 export function startCombat() {
@@ -384,14 +594,48 @@ export function startCombat() {
     const p = ev.player;
     const d = getData(p);
     const r = getRT(p);
+    const t = now();
     const heavy = p.isSneaking;
     let cost = heavy ? COST.heavy : COST.light;
     if (heavy && d.cls === "guerreiro") cost *= 0.8;
-    if (!heavy && now() < r.beastUntil) cost *= 0.5;
+    if (!heavy && t < r.beastUntil) cost *= 0.5;
     if (heavy) {
-      r.heavyUntil = now() + 8;
+      r.heavyUntil = t + 8;
+      r.comboStep = 0; // golpe pesado quebra a sequência de golpes leves
       system.run(() => anim(p, "heavy"));
-    } else r.heavyUntil = 0;
+    } else {
+      r.heavyUntil = 0;
+      // v0.4: combo — avança com ritmo, quebra se perder a janela, pune o spam
+      const mainhand = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      const fam = weaponFamily(mainhand);
+      const gap = t - r.lastSwingTick;
+      let step: number;
+      let spam = false;
+      if (r.comboStep > 0 && r.comboFamily === fam.id && t <= r.comboDeadline) {
+        if (gap < fam.minGap) {
+          step = r.comboStep; // golpe fora do ritmo: não avança a sequência
+          spam = true;
+        } else {
+          step = r.comboStep >= fam.steps ? 1 : r.comboStep + 1;
+        }
+      } else {
+        step = 1; // janela perdida ou troca de arma: nova sequência
+      }
+      r.comboStep = step;
+      r.comboFamily = fam.id;
+      r.lastSwingTick = t;
+      r.comboDeadline = t + fam.window;
+      r.pendingStep = step;
+      r.pendingFamily = fam.id;
+      r.pendingExpiry = t + 4;
+      if (spam) cost *= 1.4; // custa mais e não progride: pune o botão-espeto
+      const animName = fam.animSteps[Math.min(step, fam.animSteps.length) - 1];
+      const big = step === fam.steps;
+      system.run(() => {
+        anim(p, animName);
+        slashArc(p, fam.color, big);
+      });
+    }
     if (exhausted(p) || !spendSt(p, cost)) r.weakUntil = now() + 8;
   });
 
@@ -399,13 +643,33 @@ export function startCombat() {
     const p = ev.player;
     if (ev.newButtonState !== ButtonState.Pressed) return;
     const d = getData(p);
-    if (ev.button === InputButton.Jump && d.dodge === "sj" && p.isSneaking) tryDodge(p);
-    if (ev.button === InputButton.Sneak && d.dodge === "dd") {
-      const r = getRT(p);
-      if (now() - r.lastSneak <= 7) {
-        r.lastSneak = -100;
+    const r = getRT(p);
+    const t = now();
+    if (ev.button === InputButton.Jump) {
+      if (d.dodge === "sj" && p.isSneaking) {
         tryDodge(p);
-      } else r.lastSneak = now();
+        return;
+      }
+      // v0.4: duplo toque de Pular (sem agachar) = investida — no chão ou no ar
+      const doubleTap = t - r.lastJumpTapTick <= DOUBLE_TAP_WINDOW;
+      r.lastJumpTapTick = t;
+      if (doubleTap && !p.isSneaking) {
+        if (p.isOnGround) tryDash(p);
+        else tryAirDash(p);
+      }
+    }
+    if (ev.button === InputButton.Sneak) {
+      // v0.4: agachar correndo = deslize (não conflita com a esquiva de duplo-agachar: só dispara se já estiver em sprint)
+      if (p.isSprinting) {
+        trySlide(p);
+        return;
+      }
+      if (d.dodge === "dd") {
+        if (now() - r.lastSneak <= 7) {
+          r.lastSneak = -100;
+          tryDodge(p);
+        } else r.lastSneak = now();
+      }
     }
   });
 
@@ -427,6 +691,8 @@ export function startCombat() {
         }
         r.mp = Math.min(mm, r.mp + mpRegenPerSec(d, t - r.lastCombat < 120) / 10);
         if (r.st > ms) r.st = ms;
+        if (p.isOnGround) r.airDashUsed = false; // libera outra investida aérea ao pisar no chão
+        else tryMantle(p); // detecta borda à frente enquanto sobe de um pulo
         if (d.cls === "feiticeiro" && r.overcharge > 0 && t >= r.overchargeDecay) {
           r.overcharge--;
           r.overchargeDecay = t + 80;

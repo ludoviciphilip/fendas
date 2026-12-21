@@ -1,4 +1,5 @@
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { showTitle } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
 import {
   COL,
@@ -39,7 +40,11 @@ interface State {
   pillarCd: number;
   emptyTicks: number;
   addsAlive: boolean;
+  shieldSince: number;
 }
+// ⚖ reset da luta
+const WIPE_TICKS = 200; // 10 s sem ninguém VIVO na arena → a tempestade se acalma
+const SHIELD_MAX = 1200; // 60 s de escudo no máximo: depois os Brisantes se desfazem
 let S: State | undefined;
 export const bossState = () => S;
 export function despawnBoss() {
@@ -56,7 +61,7 @@ function arenaPlayers(): Player[] {
   try {
     return arqDim()
       .getPlayers({ location: TRONO.c, maxDistance: 34 })
-      .filter((p) => distXZ(p.location, TRONO.c) <= ARENA_R + 4);
+      .filter((p) => distXZ(p.location, TRONO.c) <= ARENA_R + 4 && (p.getComponent("minecraft:health")?.currentValue ?? 0) > 0);
   } catch {
     return [];
   }
@@ -78,6 +83,10 @@ export function summonZefira(p?: Player): boolean {
     return false;
   }
   const dim = arqDim();
+  // restos de uma luta anterior não podem manter o escudo
+  try {
+    for (const a of dim.getEntities({ tags: ["zefira_add"] })) a.remove();
+  } catch {}
   const players = arenaPlayers();
   const n = Math.max(1, players.length);
   let e: Entity;
@@ -93,10 +102,10 @@ export function summonZefira(p?: Player): boolean {
   try {
     e.nameTag = "§bZéfira, a Rainha da Tempestade";
   } catch {}
-  S = { e, phase: 1, next: now() + 60, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false };
+  S = { e, phase: 1, next: now() + 60, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false, shieldSince: 0 };
   for (const pl of players)
     try {
-      pl.onScreenDisplay.setTitle("§bZéfira", { subtitle: "§7a Rainha da Tempestade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
+      showTitle(pl, "§bZéfira", { subtitle: "§7a Rainha da Tempestade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
     } catch {}
   sound(dim, "mob.wither.spawn", TRONO.c, 1, 1.3);
   ring(dim, "minecraft:white_smoke_particle", { ...TRONO.c, y: TRONO.c.y + 1.2 }, 4, 30);
@@ -283,7 +292,7 @@ function phaseCheck(st: State) {
     st.phase = 2;
     for (const p of arenaPlayers())
       try {
-        p.onScreenDisplay.setTitle("§bO Vendaval", { subtitle: "§7Derrote os Brisantes para romper o escudo", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+        showTitle(p, "§bO Vendaval", { subtitle: "§7Derrote os Brisantes para romper o escudo", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
       } catch {}
     for (const dx of [-4, 4]) spawnMob(dim, "brisante", { x: st.e.location.x + dx, y: st.e.location.y + 1, z: st.e.location.z }, { tag: "zefira_add", hpmul: 1.5, name: "§bBrisante da Tempestade" });
     st.addsAlive = true;
@@ -291,7 +300,7 @@ function phaseCheck(st: State) {
     st.phase = 3;
     for (const p of arenaPlayers())
       try {
-        p.onScreenDisplay.setTitle("§9A Tempestade", { subtitle: "§7Dois de vocês nos pilares opostos a derrubam!", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
+        showTitle(p, "§9A Tempestade", { subtitle: "§7Dois de vocês nos pilares opostos a derrubam!", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
       } catch {}
     sound(dim, "ambient.weather.thunder", st.e.location, 1, 0.7);
   }
@@ -322,7 +331,7 @@ function pillarsTick(st: State) {
     } catch {}
     for (const p of ps)
       try {
-        p.onScreenDisplay.setTitle("§eDERRUBADA!", { subtitle: "§7Dano em dobro por 6 s", fadeInDuration: 2, stayDuration: 30, fadeOutDuration: 6 });
+        showTitle(p, "§eDERRUBADA!", { subtitle: "§7Dano em dobro por 6 s", fadeInDuration: 2, stayDuration: 30, fadeOutDuration: 6 });
       } catch {}
   }
 }
@@ -337,8 +346,11 @@ function tick() {
       if (found.length) {
         const e = found[0];
         const f = hpFrac(e);
-        S = { e, phase: f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1, next: now() + 40, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false };
+        S = { e, phase: f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1, next: now() + 40, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false, shieldSince: 0 };
         for (const extra of found.slice(1)) extra.remove();
+      } else if (tickN % 50 === 0) {
+        // Brisantes órfãos (boss já sumiu) não ficam no mundo
+        for (const a of arqDim().getEntities({ tags: ["zefira_add"] })) a.remove();
       }
     } catch {}
     return;
@@ -354,21 +366,37 @@ function tick() {
   if (distXZ(e.location, TRONO.c) > ARENA_R - 1 || e.location.y < TRONO.c.y - 2) {
     e.teleport({ x: TRONO.c.x + 0.5, y: TRONO.c.y + 1, z: TRONO.c.z + 0.5 });
   }
-  // reset sem jogadores
+  // reset: ninguém vivo na arena (todos morreram ou fugiram) → despawn; precisa tocar o sino de novo
   const ps = arenaPlayers();
   if (!ps.length) {
     st.emptyTicks += 2;
-    if (st.emptyTicks > 600) {
-      e.remove();
-      for (const a of e.dimension.getEntities({ tags: ["zefira_add"] })) a.remove();
-      S = undefined;
-      broadcast("§7Zéfira se dissolve no vento… (ninguém ficou na arena)");
+    if (st.emptyTicks > WIPE_TICKS) {
+      despawnBoss();
+      broadcast("§7A tempestade se acalma… §fZéfira§7 voltou ao Trono. §8(toque o sino para tentar de novo)");
       return;
     }
   } else st.emptyTicks = 0;
   // escudo da fase 2
   if (st.addsAlive) {
-    st.addsAlive = e.dimension.getEntities({ tags: ["zefira_add"] }).some(living);
+    const adds = e.dimension.getEntities({ tags: ["zefira_add"] }).filter(living);
+    // coleira dos Brisantes: não podem fugir da arena (senão o escudo nunca cai)
+    for (const a of adds)
+      if (distXZ(a.location, TRONO.c) > ARENA_R - 2 || a.location.y < TRONO.c.y - 2 || a.location.y > TRONO.c.y + 14)
+        try {
+          a.teleport({ x: TRONO.c.x + (Math.random() * 10 - 5), y: TRONO.c.y + 2, z: TRONO.c.z + (Math.random() * 10 - 5) });
+        } catch {}
+    if (!st.shieldSince) st.shieldSince = t;
+    if (t - st.shieldSince > SHIELD_MAX) {
+      for (const a of adds)
+        try {
+          fx(a.dimension, "fendas:burst", { ...a.location, y: a.location.y + 1 }, { color: COL.vento, count: 20, speed: 3 });
+          a.remove();
+        } catch {}
+      for (const p of ps) msg(p, "§bOs Brisantes se desfazem no vento — o escudo caiu!");
+      adds.length = 0;
+    }
+    st.addsAlive = adds.length > 0;
+    if (!st.addsAlive) st.shieldSince = 0;
     if (tickN % 3 === 0) {
       fx(e.dimension, "fendas:orb", { ...e.location, y: e.location.y + 1.4 }, { color: [0.4, 0.8, 1, 0.35], size: 4, life: 0.35 });
       fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.2 }, { color: COL.raio, radius: 1.6, count: 2 });
@@ -420,7 +448,7 @@ function onDeath(dead: Entity) {
     addXp(p, 1500, "Zéfira");
     rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
     try {
-      p.onScreenDisplay.setTitle("§6Tempestade Domada", { subtitle: first ? "§eA Era II começou: nível máximo 35" : "§7Zéfira voltará", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
+      showTitle(p, "§6Tempestade Domada", { subtitle: first ? "§eA Era II começou: nível máximo 35" : "§7Zéfira voltará", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
     } catch {}
   }
   for (const h of bossHooks) h(players);

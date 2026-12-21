@@ -8,6 +8,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
   --outfile=BP/scripts/main.js --log-level=warning
 /usr/bin/python3 scripts/gen_assets.py >/dev/null
 /usr/bin/python3 scripts/gen_blocks.py >/dev/null
+/usr/bin/python3 scripts/gen_hud.py >/dev/null
 /usr/bin/python3 scripts/gen_particles.py >/dev/null
 /usr/bin/python3 scripts/art_mobs.py >/dev/null  # depois do gen_assets: substitui a Zéfira provisória
 /usr/bin/python3 scripts/art_npcs.py >/dev/null
