@@ -140,7 +140,7 @@ function particulas(p: Player, center: Vector3, race: string) {
     return { x: p.location.x + Math.cos(a) * d, y, z: p.location.z + Math.sin(a) * d };
   };
   const escuro = noite();
-  if (A.nevoa && (escuro || !A.nevoa.soNoite) && rand.chance(0.5)) fxFor(only, "fendas:nevoa", at(18, center.y + 0.5), { color: A.nevoa.cor, count: A.nevoa.n, size: A.nevoa.tam, radius: 4, life: 7 });
+  if (A.nevoa && (escuro || !A.nevoa.soNoite) && rand.chance(0.5)) fxFor(only, "fendas:nevoa", at(18, center.y + A.nevoa.tam * 0.95), { color: A.nevoa.cor, count: A.nevoa.n, size: A.nevoa.tam * 0.8, radius: 4, life: 7 });
   for (const m of A.motes ?? []) if ((escuro || !m.soNoite) && rand.chance(m.chance)) fxFor(only, m.id, at(16, center.y + rand.next() * m.alto), { color: m.cor, count: 1, speed: 0.15, life: m.vida });
   // brilho em volta das luzes: some com a distância e fica fraco de dia
   const P = pontosDe(race);

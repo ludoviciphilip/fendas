@@ -105,7 +105,7 @@ def arvore_morta(name, seed, h):
     s = 13
     b = Build(name, s, SUB + h + 3, s)
     c = s // 2
-    madeira = {"dark_oak_log": 6, "mangrove_log": 2, "spruce_log": 1}
+    madeira = {"dark_oak_log": 6, "spruce_log": 2, "stripped_dark_oak_log": 1}
     log = lambda x, y, z, eixo="y": b.set(x, y, z, r.choices(list(madeira), list(madeira.values()))[0], pillar_axis=eixo)
     for y in range(SUB + 1):
         log(c, y, c)
