@@ -103,7 +103,7 @@ def paredao(name, seed, w, h, d, agua=None, arvores=2):
         for y in range(alt + 1):
             b.set(x, y, z, rocha(r, x, y, z, fase))
     if agua is not None:
-        queda(b, altura, agua, 3)
+        pass  # quedas de vidro removidas: no conjunto liam como faixas azuis
     livres = []
     for (x, z), alt in sorted(altura.items()):
         if "glass" in (b.get(x, alt, z) or "") or (x, alt, z) not in b.b:

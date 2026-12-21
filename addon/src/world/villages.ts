@@ -1448,9 +1448,25 @@ const VILA_PLANTS: Record<string, [string, number][]> = {
   herdeiro: [["minecraft:short_grass", 10], ["minecraft:dandelion", 1], ["minecraft:poppy", 1], ["minecraft:oxeye_daisy", 1]],
   feerico: [["minecraft:short_grass", 4], ["minecraft:fern", 5], ["minecraft:red_mushroom", 1], ["minecraft:brown_mushroom", 1], ["minecraft:allium", 1], ["minecraft:azure_bluet", 1]],
   shadar: [["minecraft:fern", 2], ["minecraft:brown_mushroom", 1]],
+  ventano: [["minecraft:short_grass", 8], ["minecraft:azure_bluet", 1]],
+  forjado: [["minecraft:short_grass", 3], ["minecraft:fern", 1]],
   mudapele: [["minecraft:short_grass", 6], ["minecraft:fern", 6], ["minecraft:firefly_bush", 2], ["minecraft:brown_mushroom", 1]],
 };
 const VILA_LOOT: Record<string, Record<string, [string, number][]>> = {
+  ventano: {
+    mercador: [["minecraft:feather", 8], ["minecraft:wind_charge", 3]],
+    mestre: [["fendas:cristal_brisa", 1], ["fendas:pergaminho", 1]],
+    missoes: [["minecraft:feather", 6], ["minecraft:copper_ingot", 4]],
+    guarda: [["minecraft:arrow", 14], ["minecraft:iron_ingot", 2]],
+    morador: [["minecraft:bread", 4], ["minecraft:feather", 4]],
+  },
+  forjado: {
+    mercador: [["minecraft:copper_ingot", 8], ["minecraft:iron_ingot", 3]],
+    mestre: [["minecraft:redstone", 6], ["fendas:pergaminho", 1]],
+    missoes: [["minecraft:coal", 10], ["minecraft:copper_ingot", 4]],
+    guarda: [["minecraft:iron_ingot", 4], ["minecraft:flint", 4]],
+    morador: [["minecraft:coal", 6], ["minecraft:raw_copper", 6]],
+  },
   herdeiro: {
     mercador: [["minecraft:bread", 6], ["minecraft:iron_ingot", 3]],
     mestre: [["minecraft:paper", 6], ["fendas:pergaminho", 1]],
@@ -2065,62 +2081,22 @@ registerVillage({
 
 registerVillage({
   raceId: "ventano",
-  landmarkBuilding: "ventano_observatorio",
-  footprint: 42,
+  // v0.11.15: vila inteira a partir do concept (art/vilas/ventano*.py e ventano_layout.json)
+  landmarkBuilding: "",
+  layout: VILA_LAYOUTS.ventano,
+  footprint: VILA_LAYOUTS.ventano.footprint,
   biomePrefer: ["mountain", "peak", "windswept", "stony_peaks", "cliff", "extreme"],
-  buildings: [
-    { buildingId: "ventano_posto_mercador", dx: 14, dz: 6, dy: 4 },
-    { buildingId: "ventano_posto_mestre", dx: -14, dz: 6, dy: 6 },
-    { buildingId: "ventano_posto_missoes", dx: 14, dz: -12, dy: 2 },
-    { buildingId: "ventano_posto_guarda", dx: -14, dz: -12, dy: 8 },
-    { buildingId: "ventano_posto_morador1", dx: 0, dz: 18, dy: 3 },
-    { buildingId: "ventano_posto_morador2", dx: 0, dz: -20, dy: 5 },
-  ],
-  posts: [
-    { role: "mercador", dx: 14, dz: 9 },
-    { role: "mestre", dx: -14, dz: 9 },
-    { role: "missoes", dx: 14, dz: -9, chainId: "vila_ventano:chain" },
-    { role: "guarda", dx: -14, dz: -9 },
-    { role: "morador", dx: 0, dz: 21 },
-    { role: "morador", dx: 0, dz: -17 },
-  ],
-  decorate: ventanoDecorate,
-  ambient: (dim, center) => {
-    // penas caindo lentamente + rajadas visíveis (linhas de vento) + sinos
-    for (let i = 0; i < 2; i++) {
-      const a = rand.next() * Math.PI * 2;
-      const rad = rand.next() * 22;
-      fx(dim, "fendas:feathers", { x: center.x + Math.cos(a) * rad, y: center.y + 6 + rand.next() * 4, z: center.z + Math.sin(a) * rad }, { color: COL.vento, count: 1 });
-    }
-    if (rand.chance(0.35)) fx(dim, "fendas:streak", { x: center.x, y: center.y + 4, z: center.z }, { color: COL.vento, dir: { x: 1, y: 0, z: 0.3 }, speed: 1.2 });
-  },
+  buildings: [],
+  posts: layoutPosts(VILA_LAYOUTS.ventano, "vila_ventano:chain"),
 });
 
 registerVillage({
   raceId: "forjado",
-  landmarkBuilding: "forjado_coracao",
-  footprint: 36,
+  // v0.11.15: vila inteira a partir do concept (art/vilas/forjado*.py e forjado_layout.json)
+  landmarkBuilding: "",
+  layout: VILA_LAYOUTS.forjado,
+  footprint: VILA_LAYOUTS.forjado.footprint,
   biomePrefer: ["badlands", "stony", "mountain", "cave", "mesa"],
-  buildings: [
-    { buildingId: "forjado_oficina_mercador", dx: 15, dz: 7 },
-    { buildingId: "forjado_oficina_mestre", dx: -15, dz: 7 },
-    { buildingId: "forjado_oficina_missoes", dx: 15, dz: -11 },
-    { buildingId: "forjado_oficina_guarda", dx: -15, dz: -11 },
-    { buildingId: "forjado_oficina_morador1", dx: 0, dz: 17 },
-    { buildingId: "forjado_oficina_morador2", dx: 0, dz: -19 },
-  ],
-  posts: [
-    { role: "mercador", dx: 15, dz: 10 },
-    { role: "mestre", dx: -15, dz: 10 },
-    { role: "missoes", dx: 15, dz: -8, chainId: "vila_forjado:chain" },
-    { role: "guarda", dx: -15, dz: -8 },
-    { role: "morador", dx: 0, dz: 20 },
-    { role: "morador", dx: 0, dz: -16 },
-  ],
-  decorate: forjadoDecorate,
-  ambient: (dim, center) => {
-    // fumaça da forja viva + faíscas de cobre junto ao Coração da Oficina
-    fx(dim, "fendas:smoke", { x: center.x, y: center.y + 7, z: center.z }, { color: COL.cobre, radius: 0.3, count: 2, speed: 0.3, life: 40 });
-    if (rand.chance(0.4)) fx(dim, "fendas:embers", { x: center.x, y: center.y + 2, z: center.z }, { color: COL.cobre, count: 2 });
-  },
+  buildings: [],
+  posts: layoutPosts(VILA_LAYOUTS.forjado, "vila_forjado:chain"),
 });

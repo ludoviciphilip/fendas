@@ -311,7 +311,7 @@ def bandeira(b, x, y, z, comp=5, altura=3, cor=("cyan_wool", "light_blue_wool"),
         b.set(x + dx * sentido, topo + dy, z, cor[1] if i in (2, 6, 8) else cor[0])
 
 
-def pendao(b, cx, cz, f, hw, y, n=4, cor=("cyan_wool", "purple_wool"), u=0):
+def pendao(b, cx, cz, f, hw, y, n=4, cor=("cyan_wool", "light_blue_wool"), u=0):
     """pano pendurado na parede, um bloco saliente, terminando em alçapão"""
     for k in range(n):
         fset(b, cx, cz, f, u, hw, y - k, cor[0] if k % 3 != 1 else cor[1], out=1)
@@ -473,7 +473,7 @@ def observatorio():
         for u in (-2, 2):
             janela(b, cx, cz, f, u, 3, s0 + 3, 1, verga=False)
     pendao(b, cx, cz, "n", 3, s0 + 4, 4, ("cyan_wool", "light_blue_wool"), u=0)
-    pendao(b, cx, cz, "e", 3, s1 - 2, 5, ("purple_wool", "blue_wool"), u=2)
+    pendao(b, cx, cz, "e", 3, s1 - 2, 5, ("light_blue_wool", "blue_wool"), u=2)
     cornija(b, cx, cz, 3, s1, "dark_oak_stairs", passo=2)
     # ---- galeria de madeira e braços de cobre com setas
     g = s1 + 1
@@ -540,7 +540,7 @@ def observatorio():
     haste(b, cx, hub, cz - 4, "n")
     haste(b, cx, hub, cz + 4, "s")
     # ---- torrinhas laterais com telhado de madeira e passarela em arco
-    for s, topo, cor in ((-1, 17, ("cyan_wool", "light_blue_wool")), (1, 14, ("purple_wool", "cyan_wool"))):
+    for s, topo, cor in ((-1, 17, ("cyan_wool", "light_blue_wool")), (1, 14, ("light_blue_wool", "cyan_wool"))):
         tx, tz = cx + s * 6, 14
         for x in range(tx - 1, tx + 2):
             for z in range(tz - 1, tz + 2):
@@ -604,7 +604,7 @@ def torre_mercador():
         janela(b, tx, tz, f, 0, 2, 10, 2, verga=f != "n")
     cornija(b, tx, tz, 2, 16, "dark_oak_stairs", passo=2)
     y = telhado(b, r, tx, tz, 2, 17)
-    bandeira(b, tx, y, tz, 5, 3, ("cyan_wool", "purple_wool"))
+    bandeira(b, tx, y, tz, 5, 3, ("cyan_wool", "light_blue_wool"))
     # anexo mais baixo com ameias (o corpo largo atrás da torre no concept)
     for x in range(8, 11):
         for z in range(6, 11):
@@ -624,9 +624,9 @@ def torre_mercador():
             b.set(x, yy, z, "spruce_fence")
     for x in range(8, 11):
         for z in range(1, 6):
-            b.set(x, hp + 3 + (1 if 2 <= z <= 4 else 0), z, "purple_wool" if x % 2 else "cyan_wool")
-        b.set(x, hp + 3, 2, "purple_wool" if x % 2 else "cyan_wool")
-        b.set(x, hp + 3, 4, "purple_wool" if x % 2 else "cyan_wool")
+            b.set(x, hp + 3 + (1 if 2 <= z <= 4 else 0), z, "light_blue_wool" if x % 2 else "cyan_wool")
+        b.set(x, hp + 3, 2, "light_blue_wool" if x % 2 else "cyan_wool")
+        b.set(x, hp + 3, 4, "light_blue_wool" if x % 2 else "cyan_wool")
     b.set(9, hp + 1, 3, "barrel", facing_direction=1)
     corrente(b, 9, hp + 3, 3)
     pendao(b, tx, tz, "w", 2, 13, 4)
@@ -728,7 +728,7 @@ def torre_missoes():
     for yy in range(y, min(24, y + 1)):
         haste(b, tx, yy, tz)
     bandeira(b, tx - 2, 20, tz - 3 + 0, 0, 1) if False else None
-    pendao(b, tx, tz, "n", 2, 13, 4, ("purple_wool", "cyan_wool"), u=-1)
+    pendao(b, tx, tz, "n", 2, 13, 4, ("light_blue_wool", "cyan_wool"), u=-1)
     # mural de avisos e vela de vento no terraço
     for yy in range(hp + 1, hp + 8):
         b.set(2, yy, 4, "stripped_spruce_log", pillar_axis="y")
@@ -742,7 +742,7 @@ def torre_missoes():
     b.set(cx - 2, 1, 4, "lectern", **{"minecraft:cardinal_direction": "east"})
     for x in (cx - 1, cx, cx + 1):
         for z in (3, 4, 5):
-            b.set(x, 1, z, "purple_carpet" if x == cx else "cyan_carpet")
+            b.set(x, 1, z, "light_blue_carpet" if x == cx else "cyan_carpet")
     ceu(b, hp, cx)
     return finalizar(b, 41)
 
@@ -784,7 +784,7 @@ def torre_guarda():
     janela(b, tx, tz, "e", 0, 2, 11, 2)
     cornija(b, tx, tz, 2, 17, "dark_oak_stairs", passo=2)
     y = telhado(b, r, tx, tz, 2, 18)
-    bandeira(b, tx, y, tz, 4, 2, ("purple_wool", "cyan_wool"), -1)
+    bandeira(b, tx, y, tz, 4, 2, ("light_blue_wool", "cyan_wool"), -1)
     pendao(b, 6, 7, "n", 2, 8, 2, ("blue_wool", "cyan_wool"), u=-2)
     # arsenal
     b.set(cx - 2, 1, 3, "grindstone", attachment="standing", direction=0)
