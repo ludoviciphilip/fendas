@@ -81,6 +81,10 @@ elenco por ilha (Ninho, Mina, Colmeias). O Brisante é a referência de estétic
 **NPCs (grupo, 21/12):** os modelos têm que ficar parecidos com os concepts da wiki (`ref_raw/<raça>_lineup_1.webp`, 6 figuras
 por raça). Depois de aprovados, regenerar na wiki os renders de TODOS os personagens (NPCs, raças, mobs e chefes).
 
+**Mobs v3 (grupo, 21/12):** liberado refazer qualquer mob pelo processo dos NPCs v3 (concept como alvo, corpo novo, 3 a 4 modelos
+por equipe, revisão do diretor de arte). Ordem: depois dos NPCs, `verme_dunas` e `espectro_vento`; em seguida o diretor de arte
+avalia os demais contra os concepts e monta a fila. Nomes e durações das animações não mudam.
+
 **Decisões do grupo (21/12):** a 0.11 sai inteira de uma vez (sem fatias), com calma; vilarejos raros
 (~1 a cada 1500 blocos, cada um é uma descoberta); ordem de construção: Herdeiros e Feéricos primeiro.
 
