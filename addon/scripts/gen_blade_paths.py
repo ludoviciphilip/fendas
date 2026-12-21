@@ -20,6 +20,36 @@ for full, anim in A.items():
         b, t = ae.blade_at(anim, min(L, i / 20))
         samples.append(b + t)
     out[name] = samples
+# v0.11.4: clipes do Blockbench (catmullrom) têm antecipação/overshoot/assentamento — amostrados a 20 Hz a fita
+# virava zigue-zague (desenhava o recuo e a volta pra guarda). Para eles: só o corte principal, a 60 Hz.
+import math
+cut = {}
+for full, anim in A.items():
+    name = full.split(".")[-1]
+    if anim.get("loop") or '"lerp_mode"' not in json.dumps(anim.get("bones", {})):
+        continue
+    L = float(anim.get("animation_length", 0.5))
+    n = int(round(L * 60)) + 1
+    pts = [sum(ae.blade_at(anim, min(L, i / 60)), []) if False else (lambda bt: bt[0] + bt[1])(ae.blade_at(anim, min(L, i / 60))) for i in range(n)]
+    tip = [q[3:6] for q in pts]
+    vel = [[tip[i + 1][j] - tip[i][j] for j in range(3)] for i in range(n - 1)]
+    sp = [math.sqrt(sum(c * c for c in v)) for v in vel]
+    if not sp or max(sp) < 0.05:
+        continue
+    skip = min(len(sp) - 1, 6)  # 1º 0,1 s = sair da pose anterior, não é corte
+    pk = max(range(skip, len(sp)), key=lambda i: sp[i])
+    def ok(i, j):
+        a, b = vel[i], vel[j]
+        d = sum(x * y for x, y in zip(a, b)) / (sp[i] * sp[j] + 1e-9)
+        return d > math.cos(math.radians(75))
+    lo = pk
+    while lo > skip and sp[lo - 1] >= 0.3 * sp[pk] and ok(lo - 1, lo):
+        lo -= 1
+    hi = pk
+    while hi < len(sp) - 1 and sp[hi + 1] >= 0.3 * sp[pk] and ok(hi, hi + 1):
+        hi += 1
+    lo = max(0, lo - 1); hi = min(n - 1, hi + 2)
+    cut[name] = {"t0": lo, "pts": [[round(x, 3) for x in pts[i]] for i in range(lo, hi + 1)]}
 lens = {}
 for f in ("fendas_player_acts.animation.json", "fendas_player.animation.json"):
     for full, anim in json.load(open(os.path.join(HERE, "..", "RP/animations", f)))["animations"].items():
@@ -29,5 +59,7 @@ src = "// GERADO por scripts/gen_blade_paths.py — não editar à mão\n"
 src += "// [cabo(direita,cima,frente), ponta(direita,cima,frente)] por tick\n"
 src += "export const BLADE: Record<string, number[][]> = " + json.dumps(out, separators=(",", ":")) + ";\n"
 src += "export const ANIM_TICKS: Record<string, number> = " + json.dumps(lens, separators=(",", ":")) + ";\n"
+src += "// corte principal dos clipes do Blockbench: t0 em 1/60 s, pts a 60 Hz\n"
+src += "export const CUT: Record<string, { t0: number; pts: number[][] }> = " + json.dumps(cut, separators=(",", ":")) + ";\n"
 open(os.path.join(HERE, "..", "src/combat/blade_paths.ts"), "w").write(src)
-print("blade paths:", len(out))
+print("blade paths:", len(out), "cortes:", {k: (v["t0"], len(v["pts"])) for k, v in cut.items()})

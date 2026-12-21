@@ -5,7 +5,7 @@
 //   fendas:streak — risco alinhado à direção (tangente do arco / sentido do dash)
 import { EquipmentSlot, Player, Vector3, system } from "@minecraft/server";
 import { COL, RGBA, add, basisFromYaw, fx, mul, norm, sub } from "../core/util";
-import { BLADE } from "./blade_paths";
+import { BLADE, CUT } from "./blade_paths";
 import { drawIn, relToWorld, weaponStyle } from "./weaponfx";
 import { flash } from "../core/light";
 
@@ -69,16 +69,24 @@ export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
   const core = light(col);
   const strength = 1 + 0.12 * Math.min(5, lvl) + (big ? 0.25 : 0);
   const lerp6 = (a: number[], b: number[], f: number) => a.map((v, i) => v + (b[i] - v) * f);
-  for (let k = 1; k < path.length; k++) {
-    const A0 = path[k - 1];
-    const B0 = path[k];
-    const sp = Math.hypot(B0[3] - A0[3], B0[4] - A0[4], B0[5] - A0[5]);
-    if (sp < 0.16) continue; // só desenha enquanto a lâmina está cortando
+  // v0.11.4: clipes do Blockbench usam só o corte principal (60 Hz); os demais, a trajetória por tick
+  const segs: [number, number[], number[]][] = [];
+  const c = CUT[act];
+  if (c) {
+    for (let j = 1; j < c.pts.length; j++) segs.push([Math.floor((c.t0 + j) / 3), c.pts[j - 1], c.pts[j]]);
+  } else {
+    for (let k = 1; k < path.length; k++) {
+      const A0 = path[k - 1];
+      const B0 = path[k];
+      if (Math.hypot(B0[3] - A0[3], B0[4] - A0[4], B0[5] - A0[5]) >= 0.16) segs.push([k, A0, B0]); // só enquanto corta
+    }
+  }
+  for (const [k, A0, B0] of segs) {
     system.runTimeout(() => {
       if (!p.isValid) return;
       const dim = p.dimension;
       const draw = drawIn(dim);
-      for (const sub of [1 / 3, 2 / 3, 1]) {
+      for (const sub of c ? [1] : [1 / 3, 2 / 3, 1]) {
         const s0 = lerp6(A0, B0, sub - 1 / 3);
         const s1 = lerp6(A0, B0, sub);
         const base = relToWorld(p, s1, 0);
