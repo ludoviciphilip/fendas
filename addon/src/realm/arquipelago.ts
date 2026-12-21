@@ -1,6 +1,6 @@
 import { BlockVolume, Dimension, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
-import { DIM_ARQ, DIM_EXP, distXZ, log, msg, now, particle, rand, rng, sound, hashStr } from "../core/util";
+import { COL, DIM_ARQ, DIM_EXP, distXZ, fx, log, msg, now, particle, rand, rng, sound, hashStr } from "../core/util";
 import { xpPenalty } from "../combat/state";
 import { setFallHandler } from "../combat/combat";
 import { createNemesis, livingNemesisEntities, nemesisAll, nemesisVictory, spawnMob, spawnNemesis, Nemesis } from "./mobs";
@@ -229,7 +229,11 @@ function* decorateTrono(dim: Dimension): Generator<void, void, void> {
   }
   for (const p of PILLARS) {
     dim.fillBlocks(new BlockVolume({ x: p.x - 1, y: c.y, z: p.z - 1 }, { x: p.x + 1, y: c.y, z: p.z + 1 }), "minecraft:waxed_copper");
-    dim.setBlockType({ x: p.x, y: c.y + 1, z: p.z }, "minecraft:lightning_rod");
+    try {
+      dim.setBlockType({ x: p.x, y: c.y + 1, z: p.z }, "minecraft:waxed_lightning_rod"); // não oxida
+    } catch {
+      dim.setBlockType({ x: p.x, y: c.y + 1, z: p.z }, "minecraft:lightning_rod");
+    }
     yield;
   }
   dim.setBlockType(BELL_POS, "minecraft:bell");
@@ -397,7 +401,8 @@ function onPad(p: Player, pads: PadDef[]) {
   const toC = { x: is.c.x - dest.x, z: is.c.z - dest.z };
   const l = Math.hypot(toC.x, toC.z) || 1;
   const arrive = { x: dest.x + 0.5 + (toC.x / l) * 3, y: dest.y + 1, z: dest.z + 0.5 + (toC.z / l) * 3 };
-  for (let i = 0; i < 8; i++) particle(p.dimension, "minecraft:white_smoke_particle", { ...loc, y: loc.y + i * 0.3 });
+  fx(p.dimension, "fendas:spiral", loc, { color: COL.vento, radius: 1, count: 40, speed: 4 });
+  fx(p.dimension, "fendas:feathers", { ...loc, y: loc.y + 1 }, { color: COL.branco, count: 8, speed: 2 });
   p.teleport(arrive, { facingLocation: { x: is.c.x, y: arrive.y, z: is.c.z } });
   sound(p.dimension, "mob.breeze.jump", arrive, 0.8, 1.2);
   try {

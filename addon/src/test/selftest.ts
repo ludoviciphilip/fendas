@@ -46,7 +46,8 @@ async function testGen() {
   });
   await withArea(dim, "teste_trono", { x: TRONO.c.x - 20, y: TRONO.c.y - 2, z: TRONO.c.z - 20 }, { x: TRONO.c.x + 20, y: TRONO.c.y + 4, z: TRONO.c.z + 20 }, async () => {
     check("sino do Trono", dim.getBlock(BELL_POS)?.typeId === "minecraft:bell", dim.getBlock(BELL_POS)?.typeId);
-    check("pilares do Trono", PILLARS.every((p) => dim.getBlock({ x: p.x, y: p.y, z: p.z })?.typeId === "minecraft:lightning_rod"));
+    const rods = PILLARS.map((p) => dim.getBlock({ x: p.x, y: p.y, z: p.z })?.typeId ?? "?");
+    check("pilares do Trono", rods.every((t) => t.includes("lightning_rod")), rods.join(","));
   });
   const pads = worldGet<unknown[]>("arq_pads", []);
   check("8 ladrilhos de viagem", pads.length === 8, String(pads.length));

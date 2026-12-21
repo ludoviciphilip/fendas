@@ -7,6 +7,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui \
   --outfile=BP/scripts/main.js --log-level=warning
 /usr/bin/python3 scripts/gen_assets.py >/dev/null
+/usr/bin/python3 scripts/gen_particles.py >/dev/null
 /usr/bin/python3 - <<'PY'
 import io, zipfile, pathlib
 root = pathlib.Path(".")

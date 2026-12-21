@@ -1,0 +1,60 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:npc",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "herdeiro": "textures/entity/npc/herdeiro",
+        "shadar": "textures/entity/npc/shadar",
+        "mudapele": "textures/entity/npc/mudapele",
+        "feerico": "textures/entity/npc/feerico",
+        "ventano": "textures/entity/npc/ventano",
+        "forjado": "textures/entity/npc/forjado"
+      },
+      "geometry": {
+        "herdeiro": "geometry.fendas.npc_herdeiro",
+        "shadar": "geometry.fendas.npc_shadar",
+        "mudapele": "geometry.fendas.npc_mudapele",
+        "feerico": "geometry.fendas.npc_feerico",
+        "ventano": "geometry.fendas.npc_ventano",
+        "forjado": "geometry.fendas.npc_forjado"
+      },
+      "animations": {
+        "idle": "animation.fendas.npc.idle",
+        "walk": "animation.fendas.npc.walk",
+        "look": "animation.fendas.npc.look",
+        "talk": "animation.fendas.npc.talk",
+        "wing_flutter": "animation.fendas.npc.wing_flutter",
+        "tail_sway": "animation.fendas.npc.tail_sway",
+        "mantle_flutter": "animation.fendas.npc.mantle_flutter",
+        "cloak_sway": "animation.fendas.npc.cloak_sway",
+        "lantern_swing": "animation.fendas.npc.lantern_swing",
+        "core_pulse": "animation.fendas.npc.core_pulse"
+      },
+      "scripts": {
+        "animate": [
+          "idle",
+          "walk",
+          "look",
+          "talk",
+          "wing_flutter",
+          "tail_sway",
+          "mantle_flutter",
+          "cloak_sway",
+          "lantern_swing",
+          "core_pulse"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.npc"
+      ],
+      "spawn_egg": {
+        "base_color": "#8a7a62",
+        "overlay_color": "#3f6b8a"
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
+import { Dimension, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 
 export const DIM_ARQ = "fendas:arquipelago";
 export const DIM_EXP = "fendas:expedicoes";
@@ -88,6 +88,74 @@ export function particle(dim: Dimension, id: string, loc: Vector3) {
     log("partícula inválida:", id, m);
   }
 }
+// ---------- efeitos próprios (RP/particles) ----------
+export type RGBA = [number, number, number, number?];
+export const COL = {
+  arcano: [0.55, 0.45, 1, 1] as RGBA,
+  arcanoClaro: [0.8, 0.75, 1, 1] as RGBA,
+  sagrado: [1, 0.85, 0.35, 1] as RGBA,
+  sangue: [1, 0.25, 0.15, 1] as RGBA,
+  natureza: [0.45, 1, 0.4, 1] as RGBA,
+  sombra: [0.45, 0.2, 0.7, 1] as RGBA,
+  maldicao: [0.4, 0.95, 0.35, 1] as RGBA,
+  raio: [0.45, 0.9, 1, 1] as RGBA,
+  sobrecarga: [1, 0.35, 0.9, 1] as RGBA,
+  vento: [0.9, 0.97, 1, 1] as RGBA,
+  fogo: [1, 0.55, 0.15, 1] as RGBA,
+  alma: [0.35, 0.8, 1, 1] as RGBA,
+  esmeralda: [0.3, 1, 0.5, 1] as RGBA,
+  gelo: [0.7, 0.95, 1, 1] as RGBA,
+  feerico: [1, 0.6, 0.95, 1] as RGBA,
+  cobre: [0.35, 0.95, 0.85, 1] as RGBA,
+  branco: [1, 1, 1, 1] as RGBA,
+  alerta: [1, 0.2, 0.15, 0.9] as RGBA,
+};
+const FX_DEFAULT_COLOR: Record<string, RGBA> = {
+  "fendas:smoke": [0.2, 0.1, 0.25, 0.85],
+  "fendas:alert": COL.alerta,
+};
+export interface FxOpts {
+  color?: RGBA;
+  radius?: number;
+  count?: number;
+  speed?: number;
+  size?: number;
+  life?: number;
+}
+/** dispara um efeito próprio (fendas:*) com parâmetros molang */
+export function fx(dim: Dimension, id: string, loc: Vector3, o: FxOpts = {}) {
+  if (badParticles.has(id)) return;
+  try {
+    const m = new MolangVariableMap();
+    const c = o.color ?? FX_DEFAULT_COLOR[id] ?? COL.branco;
+    m.setColorRGBA("variable.color", { red: c[0], green: c[1], blue: c[2], alpha: c[3] ?? 1 });
+    if (o.radius !== undefined) m.setFloat("variable.radius", o.radius);
+    if (o.count !== undefined) m.setFloat("variable.count", o.count);
+    if (o.speed !== undefined) m.setFloat("variable.speed", o.speed);
+    if (o.size !== undefined) m.setFloat("variable.size", o.size);
+    if (o.life !== undefined) m.setFloat("variable.life", o.life);
+    dim.spawnParticle(id, loc, m);
+  } catch (e) {
+    const s = String(e);
+    if (s.includes("nload")) return;
+    badParticles.add(id);
+    log("efeito inválido:", id, s);
+  }
+}
+export const up = (l: Vector3, dy: number): Vector3 => ({ x: l.x, y: l.y + dy, z: l.z });
+/** anima o jogador (RP/animations/fendas_player.animation.json) */
+export function anim(e: Entity, name: string, blend = 0.15) {
+  try {
+    e.playAnimation("animation.fendas." + name, { blendOutTime: blend });
+  } catch {}
+}
+/** linha de partículas entre dois pontos */
+export function line(dim: Dimension, id: string, a: Vector3, b: Vector3, step: number, o: FxOpts = {}) {
+  const d = sub(b, a);
+  const L = len(d);
+  for (let t = 0; t <= L; t += step) fx(dim, id, add(a, mul(d, t / (L || 1))), o);
+}
+
 export function sound(dim: Dimension, id: string, loc: Vector3, volume = 1, pitch = 1) {
   try {
     dim.playSound(id, loc, { volume, pitch });

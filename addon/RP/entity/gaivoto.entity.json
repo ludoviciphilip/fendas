@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:gaivoto",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/gaivoto"
+      },
+      "geometry": {
+        "default": "geometry.fendas.gaivoto"
+      },
+      "animations": {
+        "idle": "animation.fendas.gaivoto.idle",
+        "move": "animation.fendas.gaivoto.move",
+        "look": "animation.fendas.gaivoto.look",
+        "attack": "animation.fendas.gaivoto.attack"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          "look",
+          "attack"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#c7ced8",
+        "overlay_color": "#5a6678"
+      }
+    }
+  }
+}

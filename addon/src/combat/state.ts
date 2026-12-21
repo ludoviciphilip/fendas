@@ -1,7 +1,8 @@
 import { EntityDamageCause, Player, world } from "@minecraft/server";
 import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty, worldGet } from "../core/data";
 import { CLASS_BY_ID } from "../classes/defs";
-import { msg, now, particle, sound } from "../core/util";
+import { COL, fx, msg, now, particle, sound } from "../core/util";
+import { RACE_BY_ID } from "../races/defs";
 
 /** estado em tempo real (não persistido) */
 export interface RT {
@@ -20,6 +21,7 @@ export interface RT {
   cd: Map<string, number>;
   vigorApplied: number;
   lastY: number;
+  beastUntil: number;
 }
 const rts = new Map<string, RT>();
 
@@ -42,6 +44,7 @@ export function getRT(p: Player): RT {
       cd: new Map(),
       vigorApplied: -1,
       lastY: 0,
+      beastUntil: 0,
     };
     rts.set(p.id, r);
   }
@@ -51,10 +54,10 @@ export function dropRT(id: string) {
   rts.delete(id);
 }
 
-export const total = (d: PlayerData, k: AttrKey) => d.attr[k] + d.bonus[k];
+export const total = (d: PlayerData, k: AttrKey) => d.attr[k] + d.bonus[k] + (RACE_BY_ID.get(d.race)?.attrs[k] ?? 0);
 export const isMagic = (d: PlayerData) => !!CLASS_BY_ID.get(d.cls)?.magic;
 
-export const maxSt = (d: PlayerData) => 100 + 8 * (total(d, "fol") - 1);
+export const maxSt = (d: PlayerData) => 100 + 8 * (total(d, "fol") - 1) - (d.race === "forjado" ? 10 : 0);
 export const maxMp = (d: PlayerData) => 50 + 10 * (total(d, "men") - 1) + (isMagic(d) ? 50 : 0);
 export const stRegenPerSec = (d: PlayerData) => 22 * (1 + 0.03 * (total(d, "fol") - 1));
 export function mpRegenPerSec(d: PlayerData, inCombat: boolean) {
@@ -162,12 +165,15 @@ export function addXp(p: Player, amount: number, reason = "") {
   }
   if (up > 0) {
     sound(p.dimension, "random.levelup", p.location);
-    for (let i = 0; i < 12; i++)
+    for (let i = 0; i < 6; i++)
       particle(p.dimension, "minecraft:totem_particle", {
         x: p.location.x + Math.cos(i) * 0.8,
         y: p.location.y + 1 + (i % 3) * 0.3,
         z: p.location.z + Math.sin(i) * 0.8,
       });
+    fx(p.dimension, "fendas:circle", { ...p.location, y: p.location.y + 0.05 }, { color: COL.sagrado, radius: 4, life: 1.6 });
+    fx(p.dimension, "fendas:column", p.location, { color: COL.sagrado, radius: 0.7, count: 50, speed: 4 });
+    fx(p.dimension, "fendas:spiral", p.location, { color: COL.branco, radius: 1, count: 40, speed: 3 });
     try {
       p.onScreenDisplay.setTitle(`§6Nível ${d.lvl}`, {
         subtitle: `§e+${2 * up} pontos de atributo §7(Diário → Atributos)`,

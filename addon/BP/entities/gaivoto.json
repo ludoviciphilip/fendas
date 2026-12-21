@@ -1,0 +1,91 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "fendas:gaivoto",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "components": {
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "reselect_targets": true,
+        "must_see": false,
+        "within_radius": 28,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            "max_dist": 28
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      },
+      "minecraft:attack": {
+        "damage": 4
+      },
+      "minecraft:behavior.circle_around_anchor": {
+        "priority": 3,
+        "goal_radius": 1,
+        "height_offset_range": {
+          "min": -2,
+          "max": 3
+        },
+        "height_above_target_range": {
+          "min": 6,
+          "max": 14
+        }
+      },
+      "minecraft:behavior.swoop_attack": {
+        "priority": 2
+      },
+      "minecraft:breathable": {
+        "breathes_air": true,
+        "total_supply": 15
+      },
+      "minecraft:collision_box": {
+        "width": 0.7,
+        "height": 1.6
+      },
+      "minecraft:movement": {
+        "value": 0.5
+      },
+      "minecraft:movement.glide": {
+        "start_speed": 0.1,
+        "speed_when_turning": 0.2
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:nameable": {},
+      "minecraft:physics": {
+        "has_gravity": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:follow_range": {
+        "value": 40,
+        "max": 40
+      },
+      "minecraft:persistent": {},
+      "minecraft:loot": {
+        "table": "loot_tables/empty.json"
+      },
+      "minecraft:type_family": {
+        "family": [
+          "monster",
+          "gaivoto"
+        ]
+      }
+    }
+  }
+}

@@ -32,6 +32,8 @@ export interface Quest {
 export interface PlayerData {
   v: number;
   cls: string; // "" = sem classe
+  race: string; // "" = sem raça (escolhe no Emblema)
+  rep: Record<string, number>; // reputação por raça (0..100)
   lvl: number;
   xp: number;
   pts: number;
@@ -62,6 +64,8 @@ export function freshData(): PlayerData {
   return {
     v: DATA_VERSION,
     cls: "",
+    race: "",
+    rep: {},
     lvl: 1,
     xp: 0,
     pts: 0,

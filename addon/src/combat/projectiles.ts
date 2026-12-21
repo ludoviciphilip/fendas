@@ -10,6 +10,8 @@ export interface Proj {
   radius: number;
   particle: string;
   trailEvery?: number;
+  /** rastro customizado (substitui `particle`) */
+  trail?: (pos: Vector3, age: number) => void;
   /** "inimigos" = mobs hostis (projétil de jogador); "jogadores" = jogadores (projétil de boss) */
   hits: "inimigos" | "jogadores";
   homing?: number; // força de curva por tick (0..1)
@@ -125,7 +127,13 @@ export function startProjectiles() {
           }
         }
       }
-      if (!dead && (!p.trailEvery || p.age! % p.trailEvery === 0)) particle(p.dim, p.particle, p.pos);
+      if (!dead && (!p.trailEvery || p.age! % p.trailEvery === 0)) {
+        if (p.trail) {
+          try {
+            p.trail(p.pos, p.age!);
+          } catch {}
+        } else if (p.particle) particle(p.dim, p.particle, p.pos);
+      }
       if (dead) list.splice(i, 1);
     }
   }, 1);

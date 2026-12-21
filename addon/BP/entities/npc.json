@@ -1,0 +1,212 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "fendas:npc",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "fendas:raca_0": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "fendas:raca_1": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "fendas:raca_2": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "fendas:raca_3": {
+        "minecraft:variant": {
+          "value": 3
+        },
+        "minecraft:scale": {
+          "value": 0.7
+        }
+      },
+      "fendas:raca_4": {
+        "minecraft:variant": {
+          "value": 4
+        }
+      },
+      "fendas:raca_5": {
+        "minecraft:variant": {
+          "value": 5
+        }
+      }
+    },
+    "events": {
+      "fendas:set_raca_0": {
+        "add": {
+          "component_groups": [
+            "fendas:raca_0"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:raca_1",
+            "fendas:raca_2",
+            "fendas:raca_3",
+            "fendas:raca_4",
+            "fendas:raca_5"
+          ]
+        }
+      },
+      "fendas:set_raca_1": {
+        "add": {
+          "component_groups": [
+            "fendas:raca_1"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:raca_0",
+            "fendas:raca_2",
+            "fendas:raca_3",
+            "fendas:raca_4",
+            "fendas:raca_5"
+          ]
+        }
+      },
+      "fendas:set_raca_2": {
+        "add": {
+          "component_groups": [
+            "fendas:raca_2"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:raca_0",
+            "fendas:raca_1",
+            "fendas:raca_3",
+            "fendas:raca_4",
+            "fendas:raca_5"
+          ]
+        }
+      },
+      "fendas:set_raca_3": {
+        "add": {
+          "component_groups": [
+            "fendas:raca_3"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:raca_0",
+            "fendas:raca_1",
+            "fendas:raca_2",
+            "fendas:raca_4",
+            "fendas:raca_5"
+          ]
+        }
+      },
+      "fendas:set_raca_4": {
+        "add": {
+          "component_groups": [
+            "fendas:raca_4"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:raca_0",
+            "fendas:raca_1",
+            "fendas:raca_2",
+            "fendas:raca_3",
+            "fendas:raca_5"
+          ]
+        }
+      },
+      "fendas:set_raca_5": {
+        "add": {
+          "component_groups": [
+            "fendas:raca_5"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "fendas:raca_0",
+            "fendas:raca_1",
+            "fendas:raca_2",
+            "fendas:raca_3",
+            "fendas:raca_4"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "npc_fendas",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.8
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:nameable": {
+        "always_show": true,
+        "allow_name_tag_renaming": false
+      },
+      "minecraft:persistent": {},
+      "minecraft:movement": {
+        "value": 0.2
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:jump.static": {},
+      "minecraft:variant": {
+        "value": 0
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 1,
+        "look_distance": 8,
+        "probability": 0.5
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 2
+      },
+      "minecraft:home": {
+        "restriction_radius": 5,
+        "restriction_type": "none"
+      },
+      "minecraft:behavior.move_towards_home_restriction": {
+        "priority": 3,
+        "speed_multiplier": 0.8
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 4,
+        "speed_multiplier": 0.5,
+        "interval": 180
+      }
+    }
+  }
+}

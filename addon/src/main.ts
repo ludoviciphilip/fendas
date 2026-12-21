@@ -12,6 +12,7 @@ import { flushDirty, forget, getData, markDirty, saveData } from "./core/data";
 import { startCombat } from "./combat/combat";
 import { startProjectiles } from "./combat/projectiles";
 import { startVfx } from "./combat/vfx";
+import { startVitrine } from "./test/vitrine";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp } from "./combat/state";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -103,6 +104,7 @@ function start() {
   startCombat();
   startProjectiles();
   startVfx();
+  startVitrine();
   startAbilities();
   startMobs();
   startRealm();
@@ -177,7 +179,7 @@ function start() {
   system.runInterval(() => flushDirty(), 200);
 
   for (const p of world.getAllPlayers()) onJoin(p);
-  log("Fendas v0.1 carregado.");
+  log("Fendas v0.2-dev carregado.");
 }
 
 world.afterEvents.worldLoad.subscribe(() => start());

@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:guardiao_ruinas",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/guardiao_ruinas",
+        "glow": "textures/entity/guardiao_ruinas_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.guardiao_ruinas"
+      },
+      "animations": {
+        "idle": "animation.fendas.guardiao_ruinas.idle",
+        "move": "animation.fendas.guardiao_ruinas.move",
+        "look": "animation.fendas.guardiao_ruinas.look",
+        "attack": "animation.fendas.guardiao_ruinas.attack"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          "look",
+          "attack"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.guardiao_ruinas_base",
+        "controller.render.guardiao_ruinas_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#8e94a0",
+        "overlay_color": "#9c7a44"
+      }
+    }
+  }
+}

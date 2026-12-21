@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:arqueiro_partido",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/arqueiro_partido"
+      },
+      "geometry": {
+        "default": "geometry.fendas.arqueiro_partido"
+      },
+      "animations": {
+        "idle": "animation.fendas.arqueiro_partido.idle",
+        "move": "animation.fendas.arqueiro_partido.move",
+        "look": "animation.fendas.arqueiro_partido.look",
+        "draw": "animation.fendas.arqueiro_partido.draw"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "move",
+          "look",
+          "draw"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#d8d2c0",
+        "overlay_color": "#4a6278"
+      }
+    }
+  }
+}

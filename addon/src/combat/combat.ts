@@ -11,8 +11,11 @@ import {
 } from "@minecraft/server";
 import { getData } from "../core/data";
 import {
+  COL,
   alive,
+  anim,
   basisFromYaw,
+  fx,
   bar,
   dot,
   inFendas,
@@ -100,8 +103,11 @@ function addPosture(e: Entity, amount: number) {
       try {
         e.addEffect("slowness", 40, { amplifier: 6, showParticles: false });
         e.addEffect("weakness", 40, { amplifier: 2, showParticles: false });
-        for (let i = 0; i < 6; i++)
-          particle(e.dimension, "minecraft:critical_hit_emitter", { ...e.location, y: e.location.y + 1.5 + i * 0.1 });
+        const c = { ...e.location, y: e.location.y + 1.2 };
+        fx(e.dimension, "fendas:shards", c, { color: COL.sagrado, count: 24, speed: 5, radius: 0.4 });
+        fx(e.dimension, "fendas:ring", c, { color: COL.branco, radius: 2.5, count: 32 });
+        fx(e.dimension, "fendas:orb", c, { color: COL.sagrado, size: 1.5, life: 0.12 });
+        particle(e.dimension, "minecraft:critical_hit_emitter", c);
         sound(e.dimension, "random.anvil_land", e.location, 0.5, 1.6);
       } catch {}
     });
@@ -167,7 +173,12 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     const r = getRT(p);
     if (t < r.dodgeUntil && DODGEABLE.has(cause)) {
       ev.cancel = true;
-      system.run(() => particle(p.dimension, "minecraft:white_smoke_particle", { ...p.location, y: p.location.y + 1 }));
+      system.run(() => {
+        // esquiva perfeita: lampejo prateado
+        fx(p.dimension, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: COL.branco, count: 14, speed: 3, size: 0.1 });
+        fx(p.dimension, "fendas:ring", { ...p.location, y: p.location.y + 0.2 }, { color: COL.vento, radius: 1.5, count: 20 });
+        sound(p.dimension, "random.orb", p.location, 0.5, 2);
+      });
       return;
     }
     const d = getData(p);
@@ -202,7 +213,11 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       if (t < r.weakUntil || exhausted(ap)) mult *= WEAK_MULT;
       if (isBehind(ap, target)) {
         mult *= d.cls === "assassino" ? 2.2 : 1.5;
-        system.run(() => particle(target.dimension, "minecraft:critical_hit_emitter", { ...target.location, y: target.location.y + 1.2 }));
+        system.run(() => {
+          const c = { ...target.location, y: target.location.y + 1.2 };
+          particle(target.dimension, "minecraft:critical_hit_emitter", c);
+          fx(target.dimension, "fendas:burst", c, { color: COL.sangue, count: 16, speed: 4, size: 0.1 });
+        });
       }
       if (d.cls === "paladino") {
         try {
@@ -226,12 +241,12 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
             target.applyKnockback({ x: dir.x * 0.9, z: dir.z * 0.9 }, 0.25);
           } catch {}
           sound(target.dimension, "random.anvil_land", target.location, 0.25, 1.8);
+          fx(target.dimension, "fendas:burst", { ...target.location, y: target.location.y + 1 }, { color: COL.branco, count: 12, speed: 4, size: 0.09 });
           // brasas de Aspecto Flamejante
           try {
             const ench = mainhand?.getComponent("minecraft:enchantable");
             if (ench?.hasEnchantment("fire_aspect"))
-              for (let i = 0; i < 5; i++)
-                particle(target.dimension, "minecraft:lava_particle", { ...target.location, y: target.location.y + 1 });
+              fx(target.dimension, "fendas:embers", { ...target.location, y: target.location.y + 1 }, { count: 18, radius: 0.5 });
           } catch {}
         });
       }
@@ -321,7 +336,9 @@ export function tryDodge(p: Player) {
     p.applyKnockback({ x: dx * 1.15, z: dz * 1.15 }, 0.18);
   } catch {}
   r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * 1.5) : IFRAMES);
-  for (let i = 0; i < 4; i++) particle(p.dimension, "minecraft:white_smoke_particle", { ...p.location, y: p.location.y + 0.2 + i * 0.2 });
+  anim(p, "dodge");
+  fx(p.dimension, "fendas:smoke", { ...p.location, y: p.location.y + 0.4 }, { color: [0.85, 0.88, 0.95, 0.6], count: 6, radius: 0.3, size: 0.35, speed: 0.4 });
+  fx(p.dimension, "fendas:mote", { ...p.location, y: p.location.y + 1 }, { color: COL.vento, count: 6, speed: 0.8, size: 0.08 });
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.5, 1.6);
 }
 
@@ -359,8 +376,11 @@ export function startCombat() {
     const heavy = p.isSneaking;
     let cost = heavy ? COST.heavy : COST.light;
     if (heavy && d.cls === "guerreiro") cost *= 0.8;
-    if (heavy) r.heavyUntil = now() + 8;
-    else r.heavyUntil = 0;
+    if (!heavy && now() < r.beastUntil) cost *= 0.5;
+    if (heavy) {
+      r.heavyUntil = now() + 8;
+      system.run(() => anim(p, "heavy"));
+    } else r.heavyUntil = 0;
     if (exhausted(p) || !spendSt(p, cost)) r.weakUntil = now() + 8;
   });
 

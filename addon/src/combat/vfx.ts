@@ -1,26 +1,28 @@
 import { EquipmentSlot, Player, system, world } from "@minecraft/server";
-import { basisFromYaw, particle } from "../core/util";
+import { COL, FxOpts, RGBA, basisFromYaw, fx, particle } from "../core/util";
 
-/** aura por encantamento: [id do encantamento, nível mínimo, partícula, chance por pulso] */
-const AURAS: [string, number, string, number][] = [
-  ["fire_aspect", 1, "minecraft:basic_flame_particle", 0.9],
-  ["flame", 1, "minecraft:basic_flame_particle", 0.8],
-  ["smite", 1, "minecraft:blue_flame_particle", 0.8],
-  ["bane_of_arthropods", 1, "minecraft:mycelium_dust_particle", 0.8],
-  ["sharpness", 4, "minecraft:basic_crit_particle", 0.5],
-  ["power", 4, "minecraft:basic_crit_particle", 0.5],
-  ["knockback", 1, "minecraft:white_smoke_particle", 0.4],
-  ["punch", 1, "minecraft:white_smoke_particle", 0.4],
-  ["looting", 1, "minecraft:villager_happy", 0.25],
-  ["frost_walker", 1, "minecraft:snowflake_particle", 0.6],
-  ["density", 1, "minecraft:basic_crit_particle", 0.4],
-  ["wind_burst", 1, "minecraft:white_smoke_particle", 0.6],
+/** aura por encantamento: [id, nível mínimo, efeito próprio, cor, partícula vanilla extra (ou ""), chance por pulso] */
+type Aura = [string, number, string, RGBA, string, number];
+const AURAS: Aura[] = [
+  ["fire_aspect", 1, "fendas:embers", COL.fogo, "minecraft:basic_flame_particle", 0.9],
+  ["flame", 1, "fendas:embers", COL.fogo, "minecraft:basic_flame_particle", 0.8],
+  ["smite", 1, "fendas:mote", COL.alma, "minecraft:blue_flame_particle", 0.8],
+  ["bane_of_arthropods", 1, "fendas:mote", COL.maldicao, "", 0.6],
+  ["sharpness", 4, "fendas:mote", COL.branco, "", 0.6],
+  ["power", 4, "fendas:mote", COL.branco, "", 0.6],
+  ["knockback", 1, "fendas:mote", COL.vento, "", 0.4],
+  ["punch", 1, "fendas:mote", COL.vento, "", 0.4],
+  ["looting", 1, "fendas:mote", COL.esmeralda, "", 0.35],
+  ["frost_walker", 1, "fendas:flakes", COL.gelo, "", 0.5],
+  ["density", 1, "fendas:mote", COL.cobre, "", 0.4],
+  ["wind_burst", 1, "fendas:mote", COL.vento, "", 0.6],
+  ["mending", 1, "fendas:mote", COL.sagrado, "", 0.25],
 ];
 
-const LORE_AURAS: [string, string][] = [
-  ["fendas:lamina", "minecraft:electric_spark_particle"],
-  ["fendas:arco", "minecraft:white_smoke_particle"],
-  ["fendas:cajado", "minecraft:electric_spark_particle"],
+const LORE_AURAS: [string, string, RGBA][] = [
+  ["fendas:lamina", "fendas:bolt", COL.raio],
+  ["fendas:arco", "fendas:feathers", COL.branco],
+  ["fendas:cajado", "fendas:runes", COL.arcano],
 ];
 
 function handPos(p: Player) {
@@ -39,26 +41,28 @@ export function startVfx() {
       try {
         const item = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
         if (!item) continue;
-        const parts: [string, number][] = [];
+        const parts: [string, RGBA, string, number][] = [];
         const ench = item.getComponent("minecraft:enchantable");
         if (ench) {
           for (const e of ench.getEnchantments()) {
-            for (const [id, lv, part, ch] of AURAS) if (e.type.id === id && e.level >= lv) parts.push([part, ch]);
+            for (const [id, lv, eff, col, van, ch] of AURAS) if (e.type.id === id && e.level >= lv) parts.push([eff, col, van, ch]);
           }
         }
         const lore = item.getLore().join("|");
-        for (const [mark, part] of LORE_AURAS) if (lore.includes(mark)) parts.push([part, 0.9]);
+        for (const [mark, eff, col] of LORE_AURAS) if (lore.includes(mark)) parts.push([eff, col, "", 0.7]);
         if (!parts.length) continue;
         const base = handPos(p);
-        for (const [part, ch] of parts) {
+        for (const [eff, col, van, ch] of parts) {
           if (Math.random() > ch) continue;
           // espalha ao longo da "lâmina": 0 a 0,7 bloco acima da mão
           const k = Math.random() * 0.7;
-          particle(p.dimension, part, {
-            x: base.x + (Math.random() - 0.5) * 0.15,
-            y: base.y + k,
-            z: base.z + (Math.random() - 0.5) * 0.15,
-          });
+          const at = { x: base.x + (Math.random() - 0.5) * 0.15, y: base.y + k, z: base.z + (Math.random() - 0.5) * 0.15 };
+          const o: FxOpts = { color: col, count: 1, speed: 0.15, size: 0.07, life: 0.5, radius: 0.05 };
+          if (eff === "fendas:bolt") o.size = 0.18;
+          if (eff === "fendas:runes") o.size = 0.12;
+          if (eff === "fendas:feathers") Object.assign(o, { size: 0.12, speed: 0.4 });
+          fx(p.dimension, eff, at, o);
+          if (van && Math.random() < 0.5) particle(p.dimension, van, at);
         }
       } catch {}
     }

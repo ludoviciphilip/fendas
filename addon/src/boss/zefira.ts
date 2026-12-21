@@ -1,8 +1,11 @@
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
 import {
+  COL,
   DIM_ARQ,
+  RGBA,
   alive,
+  fx,
   broadcast,
   dealDamage,
   distXZ,
@@ -97,6 +100,9 @@ export function summonZefira(p?: Player): boolean {
     } catch {}
   sound(dim, "mob.wither.spawn", TRONO.c, 1, 1.3);
   ring(dim, "minecraft:white_smoke_particle", { ...TRONO.c, y: TRONO.c.y + 1.2 }, 4, 30);
+  fx(dim, "fendas:spiral", TRONO.c, { color: COL.raio, radius: 3, count: 80, speed: 6 });
+  fx(dim, "fendas:feathers", { ...TRONO.c, y: TRONO.c.y + 3 }, { color: COL.branco, count: 30, radius: 2, speed: 3 });
+  fx(dim, "fendas:ring", { ...TRONO.c, y: TRONO.c.y + 0.3 }, { color: COL.raio, radius: 14, count: 90, size: 0.3 });
   return true;
 }
 
@@ -114,11 +120,14 @@ function nearestPlayer(e: Entity): Player | undefined {
   return best;
 }
 
-function telegraph(dim: Dimension, c: Vector3, ticks: number, r: number, part: string, done: () => void) {
+/** telegrafia: disco de alerta (raio final) + anel que cresce até ele; quando fecha, o golpe sai */
+function telegraph(dim: Dimension, c: Vector3, ticks: number, r: number, part: string, done: () => void, color: RGBA = COL.alerta) {
   let t = 0;
   const id = system.runInterval(() => {
     t += 4;
-    ring(dim, part, { ...c, y: c.y + 0.2 }, r * (t / ticks), 18);
+    fx(dim, "fendas:alert", { ...c, y: c.y + 0.1 }, { color, radius: r * 2, life: 0.22 });
+    fx(dim, "fendas:circle", { ...c, y: c.y + 0.12 }, { color, radius: Math.max(0.3, r * 2 * (t / ticks)), life: 0.22 });
+    if (t % 8 === 0) ring(dim, part, { ...c, y: c.y + 0.2 }, r * (t / ticks), 12);
     if (t >= ticks) {
       system.clearRun(id);
       done();
@@ -134,9 +143,15 @@ function rajada(st: State) {
   const fwd = norm(sub(t.location, e.location));
   sound(dim, "mob.breeze.charge", e.location, 1, 0.8);
   st.busyUntil = now() + 26;
+  fx(dim, "fendas:spiral", e.location, { color: COL.vento, radius: 1.5, count: 40, speed: 3 });
   telegraph(dim, e.location, 20, 3, "minecraft:white_smoke_particle", () => {
     if (!alive(e)) return;
-    for (let i = 1; i < 9; i++) particle(dim, "minecraft:wind_explosion_emitter", { x: e.location.x + fwd.x * i, y: e.location.y + 1, z: e.location.z + fwd.z * i });
+    for (let i = 1; i < 9; i++) {
+      const at = { x: e.location.x + fwd.x * i, y: e.location.y + 1, z: e.location.z + fwd.z * i };
+      if (i % 2) particle(dim, "minecraft:wind_explosion_emitter", at);
+      fx(dim, "fendas:burst", at, { color: COL.vento, count: 8 + i, speed: 2 + i * 0.4, size: 0.12 });
+    }
+    fx(dim, "fendas:feathers", { ...e.location, y: e.location.y + 1.5 }, { color: COL.branco, count: 14, speed: 4 });
     for (const p of arenaPlayers()) {
       const to = sub(p.location, e.location);
       const d = Math.hypot(to.x, to.z);
@@ -160,7 +175,8 @@ function plumas(st: State) {
   const dim = e.dimension;
   st.busyUntil = now() + 16;
   sound(dim, "mob.breeze.shoot", e.location, 1, 1.2);
-  for (let i = 0; i < 6; i++) particle(dim, "minecraft:endrod", { ...e.location, y: e.location.y + 2 + i * 0.2 });
+  fx(dim, "fendas:feathers", { ...e.location, y: e.location.y + 2.5 }, { color: COL.raio, count: 12, speed: 1.5, radius: 0.8 });
+  fx(dim, "fendas:orb", { ...e.location, y: e.location.y + 2.2 }, { color: COL.raio, size: 1.2, life: 0.6 });
   system.runTimeout(() => {
     if (!alive(e) || !alive(t)) return;
     const origin = { ...e.location, y: e.location.y + 2 };
@@ -176,7 +192,11 @@ function plumas(st: State) {
         owner: e,
         ttl: 45,
         radius: 0.6,
-        particle: "minecraft:endrod",
+        particle: "",
+        trail: (pos, age) => {
+          fx(dim, "fendas:feathers", pos, { color: COL.vento, count: 1, speed: 0, size: 0.3, radius: 0.01 });
+          if (age % 2 === 0) fx(dim, "fendas:mote", pos, { color: COL.raio, count: 2, speed: 0.2, size: 0.08 });
+        },
         hits: "jogadores",
         onHit: (_pos, target) => {
           if (target) dealDamage(target, 3, e, "projectile");
@@ -199,7 +219,9 @@ function olho(st: State) {
       system.clearRun(id);
       return;
     }
-    ring(dim, "minecraft:white_smoke_particle", { ...e.location, y: e.location.y + 0.5 }, 16 - (t / 50) * 11, 26);
+    ring(dim, "minecraft:white_smoke_particle", { ...e.location, y: e.location.y + 0.5 }, 16 - (t / 50) * 11, 14);
+    fx(dim, "fendas:alert", { ...e.location, y: e.location.y + 0.1 }, { color: COL.alerta, radius: 10, life: 0.28 });
+    fx(dim, "fendas:spiral", e.location, { color: COL.vento, radius: 4 - (t / 50) * 3, count: 50, speed: 5 });
     for (const p of arenaPlayers()) {
       const to = sub(e.location, p.location);
       const n = norm({ x: to.x, y: 0, z: to.z });
@@ -211,6 +233,8 @@ function olho(st: State) {
     if (t >= 50) {
       system.clearRun(id);
       particle(dim, "minecraft:huge_explosion_emitter", e.location);
+      fx(dim, "fendas:ring", { ...e.location, y: e.location.y + 0.4 }, { color: COL.raio, radius: 6, count: 80, size: 0.35 });
+      fx(dim, "fendas:burst", { ...e.location, y: e.location.y + 1 }, { color: COL.branco, count: 60, speed: 8 });
       sound(dim, "random.explode", e.location, 1, 0.8);
       for (const p of arenaPlayers()) {
         const to = sub(p.location, e.location);
@@ -233,11 +257,21 @@ function raios(st: State) {
   const targets = arenaPlayers().slice(0, 3);
   for (const p of targets) {
     const mark = { ...p.location };
-    telegraph(dim, mark, 24, 2.2, "minecraft:electric_spark_particle", () => {
-      try {
-        dim.spawnEntity("minecraft:lightning_bolt", mark);
-      } catch {}
-    });
+    telegraph(
+      dim,
+      mark,
+      24,
+      2.2,
+      "minecraft:electric_spark_particle",
+      () => {
+        try {
+          dim.spawnEntity("minecraft:lightning_bolt", mark);
+        } catch {}
+        fx(dim, "fendas:bolt", { ...mark, y: mark.y + 1 }, { color: COL.raio, count: 6, size: 0.6 });
+        fx(dim, "fendas:shards", { ...mark, y: mark.y + 0.5 }, { color: COL.raio, count: 16, speed: 5 });
+      },
+      COL.raio,
+    );
   }
   sound(dim, "ambient.weather.thunder", e.location, 0.6, 1.2);
 }
@@ -270,7 +304,12 @@ function pillarsTick(st: State) {
   const on = PILLARS.map((pl) => ps.some((p) => Math.abs(p.location.x - (pl.x + 0.5)) <= 1.7 && Math.abs(p.location.z - (pl.z + 0.5)) <= 1.7 && p.location.y >= pl.y - 0.2 && p.location.y <= pl.y + 2));
   for (let i = 0; i < 4; i++) {
     const pl = PILLARS[i];
-    if (tickN % 5 === 0) particle(dim, on[i] ? "minecraft:villager_happy" : "minecraft:electric_spark_particle", { x: pl.x + 0.5, y: pl.y + 1.4, z: pl.z + 0.5 });
+    if (tickN % 5 === 0) {
+      const at = { x: pl.x + 0.5, y: pl.y + 0.1, z: pl.z + 0.5 };
+      fx(dim, "fendas:circle", at, { color: on[i] ? COL.sagrado : COL.raio, radius: 3.4, life: 0.55 });
+      if (on[i]) fx(dim, "fendas:column", at, { color: COL.sagrado, radius: 0.8, count: 8 });
+      else fx(dim, "fendas:mote", { ...at, y: at.y + 1.3 }, { color: COL.raio, count: 3, speed: 0.6 });
+    }
   }
   if (t < st.pillarCd) return;
   if ((on[0] && on[1]) || (on[2] && on[3])) {
@@ -330,12 +369,18 @@ function tick() {
   // escudo da fase 2
   if (st.addsAlive) {
     st.addsAlive = e.dimension.getEntities({ tags: ["zefira_add"] }).some(living);
-    if (tickN % 3 === 0) ring(e.dimension, "minecraft:blue_flame_particle", { ...e.location, y: e.location.y + 1 }, 1.4, 12);
+    if (tickN % 3 === 0) {
+      fx(e.dimension, "fendas:orb", { ...e.location, y: e.location.y + 1.4 }, { color: [0.4, 0.8, 1, 0.35], size: 4, life: 0.35 });
+      fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.2 }, { color: COL.raio, radius: 1.6, count: 2 });
+    }
   }
   phaseCheck(st);
   if (st.phase >= 3) pillarsTick(st);
   if (t < st.stunUntil) {
-    if (tickN % 3 === 0) particle(e.dimension, "minecraft:critical_hit_emitter", { ...e.location, y: e.location.y + 2.5 });
+    if (tickN % 3 === 0) {
+      particle(e.dimension, "minecraft:critical_hit_emitter", { ...e.location, y: e.location.y + 2.5 });
+      fx(e.dimension, "fendas:bolt", { ...e.location, y: e.location.y + 1.2 }, { color: COL.sagrado, count: 2, size: 0.4 });
+    }
     return;
   }
   if (t >= st.next && t >= st.busyUntil && ps.length) {
@@ -383,6 +428,9 @@ function onDeath(dead: Entity) {
   if (first) broadcast("§e§lA ERA II COMEÇOU. §r§7O nível máximo agora é 35. O sino do Trono fica mudo por 10 minutos.");
   try {
     for (let i = 0; i < 20; i++) particle(arqDim(), "minecraft:totem_particle", { x: loc.x + Math.random() * 4 - 2, y: loc.y + Math.random() * 3, z: loc.z + Math.random() * 4 - 2 });
+    fx(arqDim(), "fendas:column", loc, { color: COL.sagrado, radius: 2, count: 80, speed: 5 });
+    fx(arqDim(), "fendas:feathers", { ...loc, y: loc.y + 2 }, { color: COL.branco, count: 50, radius: 2, speed: 4 });
+    fx(arqDim(), "fendas:ring", { ...loc, y: loc.y + 0.4 }, { color: COL.raio, radius: 18, count: 120, size: 0.4 });
   } catch {}
 }
 

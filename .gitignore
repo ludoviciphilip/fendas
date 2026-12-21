@@ -4,3 +4,7 @@ bds/
 !bds/run.py
 !bds/backup.sh
 !bds/bds-cmd
+bds-dev/
+release/
+ref/
+addon/art_previews/

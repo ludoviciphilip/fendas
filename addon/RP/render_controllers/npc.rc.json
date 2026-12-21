@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.npc": {
+      "arrays": {
+        "geometries": {
+          "array.geo": [
+            "Geometry.herdeiro",
+            "Geometry.shadar",
+            "Geometry.mudapele",
+            "Geometry.feerico",
+            "Geometry.ventano",
+            "Geometry.forjado"
+          ]
+        },
+        "textures": {
+          "array.tex": [
+            "Texture.herdeiro",
+            "Texture.shadar",
+            "Texture.mudapele",
+            "Texture.feerico",
+            "Texture.ventano",
+            "Texture.forjado"
+          ]
+        }
+      },
+      "geometry": "array.geo[query.variant]",
+      "textures": [
+        "array.tex[query.variant]"
+      ],
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ]
+    }
+  }
+}
