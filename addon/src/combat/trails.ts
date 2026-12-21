@@ -7,6 +7,7 @@ import { EquipmentSlot, Player, Vector3, system } from "@minecraft/server";
 import { COL, RGBA, add, basisFromYaw, fx, mul, norm, sub } from "../core/util";
 import { BLADE } from "./blade_paths";
 import { drawIn, relToWorld, weaponStyle } from "./weaponfx";
+import { flash } from "../core/light";
 
 type Arc = {
   kind: "arc";
@@ -98,6 +99,7 @@ export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
         if (st) {
           for (const f of [0.5, 0.8]) st.along(draw, add(base, mul(sub3(tip, base), f)), strength, true);
           if (st.edge) st.edge(draw, add(tip, mul(sub3(tip, base), 0.12)), tan, big);
+          if (sub === 1) flash(dim, tip, big ? 14 : 11, 3);
         }
         if (Math.random() < (big ? 0.8 : 0.35)) fx(dim, "fendas:burst", tip, { color: col, count: big ? 4 : 2, speed: 3.5, size: 0.07 });
       }

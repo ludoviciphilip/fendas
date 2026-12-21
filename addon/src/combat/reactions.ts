@@ -5,6 +5,7 @@ import { Entity, EntityDamageCause, EquipmentSlot, Player, system, world } from 
 import { COL, RGBA, fx, now } from "../core/util";
 import { getRT } from "./state";
 import { weaponStyle } from "./weaponfx";
+import { flash } from "../core/light";
 
 const stagUntil = new Map<string, number>();
 export function react(e: Entity, kind: "flinch" | "heavy" | "stagger") {
@@ -30,6 +31,7 @@ export function impactFx(attacker: Player, target: Entity, color: RGBA, big: boo
     fx(dim, "fendas:glow", at, { color: [1, 1, 1, 0.9], size: big ? 1.3 : 0.8, life: 0.08 });
     fx(dim, "fendas:glow", at, { color: [color[0], color[1], color[2], 0.6], size: big ? 2 : 1.3, life: 0.14 });
     fx(dim, "fendas:burst", at, { color, count: big ? 22 : 10, speed: big ? 6 : 4.5, size: big ? 0.11 : 0.08 });
+    flash(dim, at, big ? 13 : 9, big ? 4 : 2);
     if (big) fx(dim, "fendas:ring", { ...target.location, y: target.location.y + 0.15 }, { color, radius: 1.6, count: 24 });
   } catch {}
 }

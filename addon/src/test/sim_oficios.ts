@@ -5,6 +5,7 @@ import { getData } from "../core/data";
 import { log } from "../core/util";
 import { CFG, addOfXp, hasPerk, testBreak } from "../oficios/oficios";
 import { aimDir, lockTarget, toggleLock } from "../combat/lockon";
+import { activeLights, flash } from "../core/light";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -165,7 +166,49 @@ async function runLock() {
   log(fails ? `===== SIM TRAVA: ${fails} FALHA(S) =====` : "===== SIM TRAVA OK =====");
 }
 
+async function runLight() {
+  fails = 0;
+  log("===== SIM LUZ =====");
+  const ow = world.getDimension("overworld");
+  const sp = world.getDefaultSpawnLocation();
+  const Y = 250;
+  const o = { x: sp.x + 4, y: Y, z: sp.z + 4 };
+  const p = spawnSimulatedPlayer({ dimension: ow, x: sp.x + 0.5, y: 120, z: sp.z + 0.5 }, "Luz" + (system.currentTick % 1000), GameMode.Survival);
+  await wait(40);
+  try {
+    ow.fillBlocks(new BlockVolume({ x: o.x - 3, y: Y - 1, z: o.z - 3 }, { x: o.x + 3, y: Y - 1, z: o.z + 3 }), "minecraft:stone");
+    p.teleport({ x: o.x + 0.5, y: Y, z: o.z + 0.5 });
+    await wait(10);
+    const isL = (id?: string) => !!id && id.startsWith("minecraft:light_block");
+    const around = () => [0, 1, 2].map((dy) => ow.getBlock({ x: o.x, y: Y + dy, z: o.z })?.typeId);
+    p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:torch", 1));
+    await wait(8);
+    check("tocha na mão acende luz no corpo", around().some(isL), around().join(","));
+    p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, undefined);
+    await wait(12);
+    check("luz some ao guardar a tocha", !around().some(isL), around().join(","));
+    flash(ow, { x: o.x + 2.5, y: Y + 1.5, z: o.z + 0.5 }, 15, 3);
+    const fb = () => ow.getBlock({ x: o.x + 2, y: Y + 1, z: o.z })?.typeId;
+    check("clarão acende", isL(fb()), String(fb()));
+    await wait(8);
+    check("clarão apaga", fb() === "minecraft:air", String(fb()));
+    ow.setBlockType({ x: o.x - 2, y: Y + 1, z: o.z }, "minecraft:glass");
+    flash(ow, { x: o.x - 1.5, y: Y + 1.5, z: o.z + 0.5 }, 15, 3);
+    check("clarão não substitui bloco", ow.getBlock({ x: o.x - 2, y: Y + 1, z: o.z })?.typeId === "minecraft:glass");
+    log(`INFO luzes ativas: ${activeLights()}`);
+  } catch (e) {
+    fails++;
+    log("ERRO NA SIM LUZ:", String(e));
+  }
+  try {
+    ow.fillBlocks(new BlockVolume({ x: o.x - 3, y: Y - 1, z: o.z - 3 }, { x: o.x + 3, y: Y + 3, z: o.z + 3 }), "minecraft:air");
+    (p as any).disconnect?.();
+  } catch {}
+  log(fails ? `===== SIM LUZ: ${fails} FALHA(S) =====` : "===== SIM LUZ OK =====");
+}
+
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simluz") void runLight();
   if (ev.id === "fendas:simof") void run();
   if (ev.id === "fendas:simlock") void runLock();
 });

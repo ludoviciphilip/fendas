@@ -1,3 +1,4 @@
+import { flash } from "../core/light";
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { showTitle } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
@@ -248,6 +249,7 @@ function olho(st: State) {
       particle(dim, "minecraft:huge_explosion_emitter", e.location);
       fx(dim, "fendas:ring", { ...e.location, y: e.location.y + 0.4 }, { color: COL.raio, radius: 6, count: 80, size: 0.35 });
       fx(dim, "fendas:burst", { ...e.location, y: e.location.y + 1 }, { color: COL.branco, count: 60, speed: 8 });
+      flash(dim, { ...e.location, y: e.location.y + 1.5 }, 15, 8);
       sound(dim, "random.explode", e.location, 1, 0.8);
       for (const p of arenaPlayers()) {
         const to = sub(p.location, e.location);
@@ -463,6 +465,7 @@ function onDeath(dead: Entity) {
     fx(arqDim(), "fendas:column", loc, { color: COL.sagrado, radius: 2, count: 80, speed: 5 });
     fx(arqDim(), "fendas:feathers", { ...loc, y: loc.y + 2 }, { color: COL.branco, count: 50, radius: 2, speed: 4 });
     fx(arqDim(), "fendas:ring", { ...loc, y: loc.y + 0.4 }, { color: COL.raio, radius: 18, count: 120, size: 0.4 });
+    for (let k = 0; k < 6; k++) system.runTimeout(() => flash(arqDim(), { ...loc, y: loc.y + 2 }, k % 2 ? 6 : 15, 2), k * 3);
   } catch {}
 }
 

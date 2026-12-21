@@ -115,9 +115,8 @@ def rune_strip(rng, base, glow, density=0.45, amt=0.06):
     return f
 
 def eye_slit(rng, glow, w_, h_):
-    cy = h_ / 2
-
     def f(x, y, ww, hh):
+        cy = (hh - 1) / 2  # v0.7: centro da face real (faces de 1 px ficavam apagadas)
         if abs(y - cy) < max(0.6, hh * 0.14):
             return with_alpha(glow, 150)
         return (0, 0, 0, 0)
@@ -512,8 +511,10 @@ def build_brisante():
     root = geo.bone("root", pivot=(0, 0, 0))
     core = geo.bone("core", "root", pivot=(0, 22, 0))
     crystal_fn = vgrad(rng, (170, 230, 245, 230), (80, 170, 220, 230), 0.05)
-    geo.cube(core, atlas, (-2.5, 19.5, -2.5), (5, 5, 5), {"all": crystal_fn}, rotation=(45, 45, 0))
-    geo.cube(core, atlas, (-1.5, 20.5, -1.5), (3, 3, 3), {"all": solid(rng, (210, 245, 255, 210))}, rotation=(20, 20, 20))
+    geo.cube(core, atlas, (-2.5, 19.5, -2.5), (5, 5, 5), {"all": crystal_fn}, rotation=(45, 45, 0),
+             glow_faces={"all": lambda x, y, w_, h_: with_alpha((120, 220, 255), 90 if (x + y) % 3 else 170)})
+    geo.cube(core, atlas, (-1.5, 20.5, -1.5), (3, 3, 3), {"all": solid(rng, (210, 245, 255, 210))}, rotation=(20, 20, 20),
+             glow_faces={"all": lambda x, y, w_, h_: with_alpha((230, 250, 255), 200)})
 
     transparent = lambda x, y, w_, h_: (0, 0, 0, 0)
     geo.cube(core, atlas, (-2, 21.5, -3.2), (4, 1.4, 1), {"all": transparent},

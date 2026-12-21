@@ -28,6 +28,7 @@ import { launch } from "../combat/projectiles";
 import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
 import { RACE_BY_ID } from "../races/defs";
 import { aimDir, lockTarget } from "../combat/lockon";
+import { flash, lightAt, lightNear } from "../core/light";
 
 export interface Ability {
   id: string;
@@ -182,6 +183,7 @@ def({
       particle: "",
       trail: (pos, age) => {
         fx(dim, "fendas:glow", pos, { color: [color[0], color[1], color[2], 0.55], size: 1.3 + 0.15 * Math.sin(age * 0.8), life: 0.1 });
+        lightAt(dim, pos, 12, 3);
         fx(dim, "fendas:orb", pos, { color, size: 0.45 + 0.06 * Math.sin(age), life: 0.1 });
         const oa = age * 0.9;
         fx(dim, "fendas:twinkle", add(pos, { x: Math.cos(oa) * 0.45, y: Math.sin(oa * 1.3) * 0.3, z: Math.sin(oa) * 0.45 }), { color: COL.arcanoClaro, size: 0.16, life: 0.25 });
@@ -194,6 +196,7 @@ def({
         fx(dim, "fendas:burst", pos, { color, count: 40, speed: 6 });
         fx(dim, "fendas:ring", pos, { color: COL.arcanoClaro, radius: 3, count: 36 });
         fx(dim, "fendas:orb", pos, { color: COL.branco, size: 1.6, life: 0.12 });
+        flash(dim, pos, 15, 6);
         sound(dim, "random.explode", pos, 0.35, 1.7);
         sound(dim, "mob.allay.item_given", pos, 1, 0.6);
         let n = 0;
@@ -429,6 +432,8 @@ def({
     }
     fx(dim, "fendas:glow", start, { color: [color[0], color[1], color[2], 0.8], size: 1.4, life: 0.18 });
     fx(dim, "fendas:glow", end, { color: [1, 1, 1, 0.9], size: 1.2, life: 0.1 });
+    for (let s = 1.5; s < reach; s += 3) flash(dim, add(head, mul(dir, s)), 15, 4);
+    flash(dim, end, 15, 6);
     fx(dim, "fendas:glow", end, { color: [color[0], color[1], color[2], 0.7], size: 2.4, life: 0.25 });
     fx(dim, "fendas:burst", end, { color, count: 26, speed: 6, size: 0.1 });
     fx(dim, "fendas:ring", end, { color, radius: 2, count: 24 });
@@ -697,6 +702,7 @@ function ritualStart(p: Player, col: RGBA) {
       const hp = handPoint(p);
       fx(p.dimension, "fendas:glow", hp, { color: [col[0], col[1], col[2], 0.7], size: 0.4 + k * 0.09, life: 0.12 });
       fx(p.dimension, "fendas:glow", hp, { color: [1, 1, 1, 0.8], size: 0.15 + k * 0.03, life: 0.1 });
+      lightNear(p.dimension, hp, 6 + k, 3);
     }, k);
   sound(dim, "mob.evocation_illager.prepare_attack", p.location, 0.5, 1.5);
 }
@@ -708,6 +714,7 @@ function ritualRelease(p: Player, col: RGBA) {
   fx(dim, "fendas:glow", at, { color: [1, 1, 1, 0.9], size: 1.2, life: 0.08 });
   fx(dim, "fendas:glow", at, { color: [col[0], col[1], col[2], 0.7], size: 2, life: 0.2 });
   fx(dim, "fendas:burst", at, { color: col, count: 16, speed: 4, size: 0.08 });
+  flash(dim, at, 15, 4);
 }
 
 export function castSelected(p: Player) {

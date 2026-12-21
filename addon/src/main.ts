@@ -20,6 +20,7 @@ import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { startWeaponFx } from "./combat/weaponfx";
+import { startLights } from "./core/light";
 import { startReactions } from "./combat/reactions";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -239,6 +240,7 @@ function start() {
   startOficios();
   startCameraSystem();
   startLockOn();
+  startLights();
   startWeaponFx();
   startReactions();
   startAbilities();

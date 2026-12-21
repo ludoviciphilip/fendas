@@ -9,6 +9,7 @@ import { BLADE } from "./blade_paths";
 import { actNow, playHold } from "./anim";
 import { lockTarget } from "./lockon";
 import { getCameraMode } from "../core/camera";
+import { setWeaponLight } from "../core/light";
 
 export const PFX: Record<string, string> = { sword: "s", axe: "a", mace: "m", spear: "sp", trident: "t", fists: "f" };
 
@@ -205,7 +206,21 @@ function familyOf(item: ItemStack | undefined): string | undefined {
   return undefined; // blocos, ferramentas, arcos: postura vanilla
 }
 
+const LIGHT_BY_STYLE: Record<string, number> = { fogo: 12, sagrado: 11, raio: 9, arcano: 8, gelo: 7, agua: 6, veneno: 6, sorte: 5 };
 export function startWeaponFx() {
+  setWeaponLight((p) => {
+    try {
+      const it = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      if (!it || !familyOf(it) || familyOf(it) === "fists") return 0;
+      const { st, lvl } = weaponStyle(it);
+      if (!st) return 0;
+      const base = LIGHT_BY_STYLE[st.id] ?? 0;
+      const flick = st.id === "fogo" ? Math.round(Math.random() * 2) : st.id === "raio" && Math.random() < 0.15 ? 5 : 0;
+      return base ? Math.min(15, base + Math.min(2, lvl >> 1) - flick + (st.id === "raio" ? flick : 0)) : 0;
+    } catch {
+      return 0;
+    }
+  });
   system.runInterval(() => {
     const t = system.currentTick;
     for (const p of world.getAllPlayers()) {
