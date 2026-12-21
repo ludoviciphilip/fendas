@@ -3,8 +3,10 @@
 // e rastro de velocidade no dash/esquiva. Tudo por partículas próprias:
 //   fendas:trail  — ponto de brilho parado que some (forma a fita)
 //   fendas:streak — risco alinhado à direção (tangente do arco / sentido do dash)
-import { Player, Vector3, system } from "@minecraft/server";
+import { EquipmentSlot, Player, Vector3, system } from "@minecraft/server";
 import { COL, RGBA, add, basisFromYaw, fx, mul, norm, sub } from "../core/util";
+import { BLADE } from "./blade_paths";
+import { drawIn, relToWorld, weaponStyle } from "./weaponfx";
 
 type Arc = {
   kind: "arc";
@@ -53,8 +55,54 @@ export const SWINGS: Record<string, Swing> = {
 
 const light = (c: RGBA): RGBA => [c[0] + (1 - c[0]) * 0.55, c[1] + (1 - c[1]) * 0.55, c[2] + (1 - c[2]) * 0.55, 1];
 
-/** fita do golpe: amostra o arco ao longo dos ticks do corte */
+/** v0.6: fita que segue a lâmina de verdade (blade_paths.ts) + partículas do encantamento */
 export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
+  const path = BLADE[act];
+  if (!path || act.startsWith("f_")) return legacyTrail(p, act, color, big);
+  let main;
+  try {
+    main = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+  } catch {}
+  const { st, lvl } = weaponStyle(main);
+  const col: RGBA = st ? st.color : color;
+  const core = light(col);
+  const strength = 1 + 0.12 * Math.min(5, lvl) + (big ? 0.25 : 0);
+  const lerp6 = (a: number[], b: number[], f: number) => a.map((v, i) => v + (b[i] - v) * f);
+  for (let k = 1; k < path.length; k++) {
+    const A0 = path[k - 1];
+    const B0 = path[k];
+    const sp = Math.hypot(B0[3] - A0[3], B0[4] - A0[4], B0[5] - A0[5]);
+    if (sp < 0.16) continue; // só desenha enquanto a lâmina está cortando
+    system.runTimeout(() => {
+      if (!p.isValid) return;
+      const dim = p.dimension;
+      const draw = drawIn(dim);
+      for (const sub of [1 / 3, 2 / 3, 1]) {
+        const s0 = lerp6(A0, B0, sub - 1 / 3);
+        const s1 = lerp6(A0, B0, sub);
+        const base = relToWorld(p, s1, 0);
+        const tip = relToWorld(p, s1, 3);
+        const tipPrev = relToWorld(p, s0, 3);
+        const tan = norm(sub3(tip, tipPrev));
+        const segLen = Math.hypot(tip.x - tipPrev.x, tip.y - tipPrev.y, tip.z - tipPrev.z);
+        for (const f of [0.4, 0.62, 0.82, 1]) {
+          const pt = add(base, mul(sub3(tip, base), f));
+          fx(dim, "fendas:streak", pt, { color: col, dir: tan, radius: Math.max(0.35, segLen * 1.6 * f), size: (big ? 0.2 : 0.14) * (0.5 + f * 0.6), life: 0.26 });
+        }
+        fx(dim, "fendas:trail", tip, { color: core, size: big ? 0.2 : 0.13, life: 0.2 });
+        if (st) for (const f of [0.55, 0.95]) st.along(draw, add(base, mul(sub3(tip, base), f)), strength, true);
+        if (big && Math.random() < 0.5) fx(dim, "fendas:burst", tip, { color: col, count: 2, speed: 3, size: 0.08 });
+      }
+    }, k);
+  }
+}
+
+function sub3(a: Vector3, b: Vector3): Vector3 {
+  return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
+}
+
+/** (punhos e fallback) arco aproximado das versões 0.6.0 */
+function legacyTrail(p: Player, act: string, color: RGBA, big: boolean) {
   const sw = SWINGS[act];
   if (!sw) return;
   const yaw = p.getRotation().y;

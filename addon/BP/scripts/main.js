@@ -3,9 +3,9 @@ import {
   CommandPermissionLevel,
   CustomCommandParamType,
   CustomCommandStatus,
-  EquipmentSlot as EquipmentSlot6,
-  system as system19,
-  world as world18
+  EquipmentSlot as EquipmentSlot9,
+  system as system22,
+  world as world20
 } from "@minecraft/server";
 
 // src/core/util.ts
@@ -115,6 +115,27 @@ var FX_DEFAULT_COLOR = {
   "fendas:smoke": [0.2, 0.1, 0.25, 0.85],
   "fendas:alert": COL.alerta
 };
+function fxFor(viewers, id, loc, o = {}) {
+  if (badParticles.has(id)) return;
+  const m = new MolangVariableMap();
+  const c = o.color ?? FX_DEFAULT_COLOR[id] ?? COL.branco;
+  m.setColorRGBA("variable.color", { red: c[0], green: c[1], blue: c[2], alpha: c[3] ?? 1 });
+  if (o.radius !== void 0) m.setFloat("variable.radius", o.radius);
+  if (o.count !== void 0) m.setFloat("variable.count", o.count);
+  if (o.speed !== void 0) m.setFloat("variable.speed", o.speed);
+  if (o.size !== void 0) m.setFloat("variable.size", o.size);
+  if (o.life !== void 0) m.setFloat("variable.life", o.life);
+  if (o.dir) {
+    m.setFloat("variable.dx", o.dir.x);
+    m.setFloat("variable.dy", o.dir.y);
+    m.setFloat("variable.dz", o.dir.z);
+  }
+  for (const v of viewers)
+    try {
+      v.spawnParticle(id, loc, m);
+    } catch {
+    }
+}
 function fx(dim, id, loc, o = {}) {
   if (badParticles.has(id)) return;
   try {
@@ -332,16 +353,22 @@ function worldSet(key2, val) {
 
 // src/combat/combat.ts
 import {
-  EntityDamageCause as EntityDamageCause2,
-  EquipmentSlot as EquipmentSlot3,
+  EntityDamageCause as EntityDamageCause3,
+  EquipmentSlot as EquipmentSlot6,
   InputButton,
   ButtonState,
-  system as system8,
-  world as world7
+  system as system12,
+  world as world10
 } from "@minecraft/server";
 
 // src/combat/anim.ts
-import { Player as Player3 } from "@minecraft/server";
+import { Player as Player3, system as system2 } from "@minecraft/server";
+
+// src/combat/blade_paths.ts
+var BLADE = { "s_c1": [[0.12, 0.818, 0.459, -0.274, 0.887, 1.142], [-0.15, 1.201, 0.555, -0.647, 1.621, 1.004], [-0.191, 1.61, 0.393, -0.561, 2.289, 0.559], [0.093, 1.399, 0.622, -0.183, 1.834, 1.222], [0.631, 0.822, 0.083, 1.211, 0.454, 0.476], [0.489, 0.713, -0.142, 1.066, 0.181, -0.041], [0.392, 0.677, -0.196, 0.952, 0.117, -0.196], [0.481, 0.688, -0.074, 1.073, 0.235, 0.189], [0.506, 0.709, 0.093, 0.986, 0.374, 0.625], [0.449, 0.737, 0.266, 0.685, 0.533, 0.993], [0.311, 0.774, 0.401, 0.228, 0.705, 1.185], [0.12, 0.818, 0.459, -0.274, 0.887, 1.142]], "s_c2": [[0.12, 0.818, 0.459, -0.274, 0.887, 1.142], [0.541, 0.803, 0.289, 0.919, 0.653, 0.967], [0.637, 0.805, -0.177, 1.343, 0.448, -0.154], [0.512, 1.044, 0.483, 0.748, 1.029, 1.238], [-0.322, 1.416, 0.228, -0.968, 1.87, 0.273], [-0.309, 1.536, 0.139, -0.808, 2.147, 0.087], [-0.315, 1.544, 0.138, -0.762, 2.195, 0.091], [-0.342, 1.376, 0.276, -0.905, 1.925, 0.365], [-0.278, 1.197, 0.411, -0.887, 1.622, 0.682], [-0.135, 1.023, 0.493, -0.709, 1.307, 0.958], [0.047, 0.87, 0.489, -0.411, 1.002, 1.12]], "s_c3": [[0.12, 0.818, 0.459, -0.274, 0.887, 1.142], [-0.177, 0.922, 0.362, -0.9, 0.972, 0.679], [-0.307, 1.048, 0.08, -1.078, 1.079, -0.094], [0.244, 1.055, 0.563, 0.093, 1.055, 1.339], [0.795, 1.028, -0.22, 1.585, 0.99, -0.237], [0.726, 0.993, -0.38, 1.476, 0.904, -0.616], [0.757, 0.956, -0.267, 1.538, 0.868, -0.359], [0.764, 0.92, 0.029, 1.495, 0.867, 0.326], [0.642, 0.886, 0.283, 1.141, 0.869, 0.896], [0.435, 0.855, 0.439, 0.576, 0.874, 1.217], [0.205, 0.828, 0.476, -0.045, 0.883, 1.224]], "s_fin": [[0.12, 0.818, 0.459, -0.274, 0.887, 1.142], [0.101, 1.203, 0.651, -0.152, 1.666, 1.241], [0.2, 1.622, 0.565, 0.104, 2.348, 0.863], [0.313, 1.872, 0.226, 0.313, 2.656, 0.12], [0.319, 1.656, 0.486, 0.293, 2.343, 0.877], [0.337, 0.861, 0.399, 0.314, 0.556, 1.129], [0.352, 0.74, -0.276, 0.352, -0.051, -0.266], [0.352, 0.747, -0.292, 0.352, -0.044, -0.304], [0.352, 0.754, -0.308, 0.352, -0.036, -0.342], [0.352, 0.762, -0.324, 0.352, -0.027, -0.379], [0.354, 0.708, -0.212, 0.329, -0.07, -0.074], [0.344, 0.674, -0.091, 0.274, -0.046, 0.228], [0.321, 0.661, 0.033, 0.19, 0.043, 0.509], [0.285, 0.669, 0.155, 0.084, 0.191, 0.753], [0.238, 0.699, 0.271, -0.036, 0.389, 0.945], [0.182, 0.75, 0.373, -0.158, 0.626, 1.076], [0.12, 0.818, 0.459, -0.274, 0.887, 1.142]], "s_heavy": [[0.12, 0.818, 0.459, -0.274, 0.887, 1.142], [-0.035, 0.857, 0.44, -0.623, 0.926, 0.964], [-0.171, 0.9, 0.363, -0.895, 0.969, 0.675], [-0.268, 0.947, 0.24, -1.053, 1.016, 0.309], [-0.309, 0.998, 0.09, -1.076, 1.067, -0.092], [-0.287, 1.05, -0.064, -0.958, 1.119, -0.477], [-0.207, 1.104, -0.196, -0.714, 1.173, -0.799], [0.142, 1.075, 0.575, -0.145, 1.104, 1.312], [0.783, 1.047, -0.295, 1.567, 1.035, -0.398], [0.44, 1.028, -0.711, 0.878, 0.99, -1.369], [0.416, 1.016, -0.718, 0.828, 0.961, -1.391], [0.392, 1.005, -0.723, 0.777, 0.932, -1.41], [0.471, 0.986, -0.673, 0.954, 0.912, -1.294], [0.659, 0.958, -0.483, 1.359, 0.904, -0.848], [0.759, 0.931, -0.24, 1.548, 0.898, -0.281], [0.758, 0.905, 0.014, 1.493, 0.892, 0.306], [0.664, 0.881, 0.237, 1.212, 0.888, 0.808], [0.502, 0.858, 0.395, 0.762, 0.886, 1.141], [0.308, 0.837, 0.469, 0.234, 0.886, 1.255], [0.12, 0.818, 0.459, -0.274, 0.887, 1.142]], "a_c1": [[0.118, 0.871, 0.522, -0.24, 0.94, 1.224], [-0.11, 1.179, 0.588, -0.592, 1.558, 1.087], [-0.216, 1.508, 0.458, -0.653, 2.129, 0.682], [-0.122, 1.759, 0.266, -0.342, 2.519, 0.262], [0.084, 1.331, 0.615, -0.215, 1.69, 1.254], [0.551, 0.768, 0.028, 1.002, 0.269, 0.445], [0.317, 0.722, -0.349, 0.672, 0.019, -0.417], [0.238, 0.731, -0.393, 0.521, 8e-3, -0.541], [0.307, 0.711, -0.333, 0.662, 5e-3, -0.364], [0.429, 0.688, -0.146, 0.839, 0.069, 0.127], [0.458, 0.698, 0.09, 0.756, 0.231, 0.654], [0.378, 0.746, 0.319, 0.429, 0.484, 1.064], [0.204, 0.83, 0.484, -0.043, 0.803, 1.235]], "a_c2": [[0.118, 0.871, 0.522, -0.24, 0.94, 1.224], [-0.137, 0.937, 0.438, -0.798, 1.006, 0.868], [-0.297, 1.011, 0.226, -1.084, 1.08, 0.268], [-0.302, 1.088, -0.035, -1.004, 1.157, -0.392], [0.044, 1.084, 0.558, -0.368, 1.126, 1.233], [0.819, 1.06, -0.131, 1.604, 1.066, -0.036], [0.717, 1.035, -0.442, 1.447, 1.008, -0.743], [0.659, 1.012, -0.509, 1.339, 0.95, -0.908], [0.764, 0.984, -0.297, 1.544, 0.936, -0.422], [0.787, 0.956, 0.011, 1.532, 0.934, 0.276], [0.675, 0.929, 0.287, 1.202, 0.934, 0.876], [0.465, 0.903, 0.47, 0.644, 0.935, 1.24], [0.214, 0.88, 0.532, 3e-3, 0.938, 1.292]], "a_fin": [[0.118, 0.871, 0.522, -0.24, 0.94, 1.224], [0.12, 1.183, 0.663, -0.126, 1.588, 1.296], [0.194, 1.521, 0.629, 0.074, 2.183, 1.046], [0.286, 1.785, 0.421, 0.261, 2.569, 0.519], [0.345, 1.898, 0.101, 0.352, 2.648, -0.152], [0.352, 1.675, 0.47, 0.352, 2.376, 0.835], [0.352, 0.802, 0.317, 0.352, 0.387, 0.99], [0.352, 0.845, -0.451, 0.352, 0.09, -0.686], [0.352, 0.855, -0.463, 0.352, 0.106, -0.717], [0.352, 0.866, -0.475, 0.352, 0.123, -0.747], [0.352, 0.876, -0.487, 0.352, 0.14, -0.776], [0.36, 0.819, -0.42, 0.358, 0.046, -0.588], [0.363, 0.736, -0.283, 0.338, -0.053, -0.23], [0.351, 0.683, -0.131, 0.281, -0.058, 0.137], [0.323, 0.663, 0.029, 0.192, 0.029, 0.483], [0.279, 0.679, 0.187, 0.078, 0.202, 0.785], [0.224, 0.728, 0.333, -0.047, 0.447, 1.021], [0.159, 0.809, 0.459, -0.172, 0.745, 1.174], [0.118, 0.871, 0.522, -0.24, 0.94, 1.224]], "a_heavy": [[0.118, 0.871, 0.522, -0.24, 0.94, 1.224], [0.107, 1.072, 0.635, -0.183, 1.375, 1.305], [0.133, 1.3, 0.674, -0.074, 1.809, 1.243], [0.185, 1.525, 0.631, 0.06, 2.193, 1.036], [0.247, 1.716, 0.51, 0.192, 2.48, 0.704], [0.303, 1.847, 0.325, 0.295, 2.637, 0.285], [0.34, 1.903, 0.104, 0.351, 2.645, -0.172], [0.352, 1.878, -0.122, 0.352, 2.501, -0.609], [0.352, 1.4, 0.587, 0.352, 1.835, 1.247], [0.352, 0.699, 0.013, 0.352, 6e-3, 0.393], [0.352, 0.936, -0.543, 0.352, 0.24, -0.919], [0.352, 0.944, -0.55, 0.352, 0.254, -0.937], [0.352, 0.952, -0.556, 0.352, 0.268, -0.954], [0.352, 0.96, -0.563, 0.352, 0.283, -0.971], [0.352, 0.969, -0.569, 0.352, 0.298, -0.988], [0.352, 0.875, -0.514, 0.352, 0.109, -0.713], [0.352, 0.793, -0.438, 0.352, 3e-3, -0.398], [0.352, 0.729, -0.344, 0.352, -0.013, -0.07], [0.352, 0.686, -0.238, 0.352, 0.061, 0.246], [0.352, 0.668, -0.127, 0.352, 0.216, 0.523], [0.352, 0.674, -0.016, 0.352, 0.437, 0.739], [0.352, 0.703, 0.088, 0.352, 0.703, 0.879]], "m_c1": [[0.134, 0.795, 0.435, -0.26, 0.864, 1.118], [-0.022, 1.101, 0.605, -0.428, 1.488, 1.163], [-0.081, 1.467, 0.582, -0.406, 2.102, 0.923], [4e-3, 1.76, 0.407, -0.15, 2.531, 0.493], [0.056, 1.685, 0.478, -0.16, 2.393, 0.755], [0.347, 0.971, 0.492, 0.341, 0.846, 1.273], [0.304, 0.723, -0.311, 0.457, -0.051, -0.261], [0.287, 0.732, -0.34, 0.426, -0.046, -0.329], [0.269, 0.743, -0.369, 0.393, -0.037, -0.397], [0.314, 0.708, -0.288, 0.472, -0.057, -0.163], [0.363, 0.668, -0.105, 0.497, 1e-3, 0.299], [0.352, 0.666, 0.093, 0.363, 0.178, 0.715], [0.281, 0.703, 0.275, 0.109, 0.453, 1.005], [0.162, 0.777, 0.414, -0.199, 0.793, 1.118]], "m_fin": [[0.134, 0.795, 0.435, -0.26, 0.864, 1.118], [0.1, 1.07, 0.624, -0.186, 1.452, 1.255], [0.15, 1.407, 0.659, -0.01, 2.038, 1.109], [0.241, 1.706, 0.516, 0.188, 2.477, 0.688], [0.322, 1.881, 0.235, 0.326, 2.657, 0.084], [0.352, 1.883, -0.097, 0.352, 2.531, -0.551], [0.352, 1.369, 0.589, 0.352, 1.769, 1.272], [0.352, 0.696, -0.017, 0.352, -0.016, 0.327], [0.352, 0.957, -0.558, 0.352, 0.28, -0.967], [0.352, 0.961, -0.561, 0.352, 0.288, -0.976], [0.352, 0.966, -0.565, 0.352, 0.296, -0.985], [0.352, 0.97, -0.568, 0.352, 0.303, -0.994], [0.352, 0.975, -0.572, 0.352, 0.311, -1.003], [0.368, 0.85, -0.466, 0.361, 0.085, -0.667], [0.37, 0.75, -0.33, 0.327, -0.039, -0.285], [0.354, 0.682, -0.174, 0.251, -0.049, 0.108], [0.32, 0.653, -8e-3, 0.141, 0.052, 0.474], [0.27, 0.662, 0.156, 8e-3, 0.253, 0.78], [0.207, 0.711, 0.308, -0.131, 0.533, 1], [0.134, 0.795, 0.435, -0.26, 0.864, 1.118]], "m_heavy": [[0.134, 0.795, 0.435, -0.26, 0.864, 1.118], [0.098, 0.996, 0.592, -0.221, 1.31, 1.244], [0.112, 1.245, 0.666, -0.115, 1.774, 1.209], [0.163, 1.501, 0.639, 0.03, 2.189, 1.005], [0.232, 1.719, 0.512, 0.177, 2.496, 0.652], [0.297, 1.864, 0.306, 0.294, 2.647, 0.197], [0.341, 1.911, 0.058, 0.356, 2.619, -0.294], [0.352, 1.855, -0.188, 0.352, 2.415, -0.747], [0.352, 1.533, 0.552, 0.352, 2.108, 1.095], [0.352, 0.751, 0.22, 0.352, 0.225, 0.811], [0.352, 1.041, -0.613, 0.352, 0.435, -1.121], [0.352, 1.045, -0.615, 0.352, 0.443, -1.128], [0.352, 1.049, -0.618, 0.352, 0.451, -1.135], [0.352, 1.054, -0.62, 0.352, 0.458, -1.141], [0.352, 1.058, -0.623, 0.352, 0.466, -1.148], [0.352, 1.062, -0.625, 0.352, 0.474, -1.154], [0.352, 0.948, -0.577, 0.352, 0.221, -0.887], [0.352, 0.846, -0.501, 0.352, 0.057, -0.56], [0.352, 0.762, -0.401, 0.352, -3e-3, -0.202], [0.352, 0.704, -0.285, 0.352, 0.044, 0.151], [0.352, 0.674, -0.159, 0.352, 0.19, 0.467], [0.352, 0.674, -0.032, 0.352, 0.419, 0.717], [0.352, 0.703, 0.088, 0.352, 0.703, 0.879]], "sp_c1": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129], [-0.011, 0.919, 0.538, -0.513, 0.714, 1.115], [-0.083, 0.962, 0.544, -0.652, 0.824, 1.075], [0.276, 0.973, 0.534, 0.163, 0.853, 1.308], [0.48, 0.983, 0.414, 0.683, 0.873, 1.171], [0.48, 0.983, 0.414, 0.683, 0.873, 1.171], [0.391, 0.958, 0.469, 0.452, 0.814, 1.244], [0.276, 0.93, 0.511, 0.159, 0.743, 1.271], [0.163, 0.903, 0.527, -0.12, 0.674, 1.23], [0.059, 0.878, 0.52, -0.367, 0.608, 1.129]], "sp_c2": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129], [-0.04, 0.9, 0.512, -0.585, 0.666, 1.035], [-0.046, 0.931, 0.519, -0.592, 0.746, 1.061], [0.386, 0.995, 0.477, 0.443, 0.906, 1.261], [0.205, 0.984, 0.553, -5e-3, 0.881, 1.309], [0.02, 0.969, 0.565, -0.432, 0.844, 1.202], [0.47, 1.011, 0.442, 0.651, 0.945, 1.209], [0.435, 0.984, 0.456, 0.563, 0.877, 1.229], [0.284, 0.94, 0.516, 0.18, 0.77, 1.282], [0.138, 0.901, 0.53, -0.18, 0.667, 1.216], [0.059, 0.878, 0.52, -0.367, 0.608, 1.129]], "sp_c3": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129], [-0.203, 0.954, 0.376, -0.935, 0.806, 0.636], [-0.312, 1.039, 0.085, -1.073, 1.016, -0.131], [-0.084, 1.061, 0.502, -0.659, 1.07, 1.045], [0.809, 1.04, -0.051, 1.575, 1.018, 0.146], [0.731, 1.021, -0.397, 1.484, 0.973, -0.634], [0.718, 1.001, -0.401, 1.465, 0.923, -0.65], [0.782, 0.971, -0.046, 1.54, 0.849, 0.145], [0.671, 0.943, 0.275, 1.201, 0.776, 0.838], [0.437, 0.915, 0.482, 0.578, 0.704, 1.231], [0.162, 0.889, 0.538, -0.118, 0.635, 1.233]], "sp_fin": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129], [-0.022, 0.893, 0.517, -0.546, 0.646, 1.056], [-0.1, 0.908, 0.502, -0.708, 0.684, 0.955], [-0.172, 0.923, 0.476, -0.85, 0.72, 0.83], [0.115, 0.917, 0.519, -0.234, 0.711, 1.198], [0.504, 0.915, 0.305, 0.773, 0.689, 1.014], [0.561, 0.918, 0.224, 0.944, 0.691, 0.878], [0.561, 0.918, 0.224, 0.944, 0.691, 0.878], [0.561, 0.918, 0.224, 0.944, 0.691, 0.878], [0.469, 0.904, 0.343, 0.67, 0.665, 1.069], [0.357, 0.894, 0.432, 0.363, 0.645, 1.183], [0.233, 0.886, 0.49, 0.047, 0.628, 1.214], [0.108, 0.88, 0.517, -0.255, 0.614, 1.167]], "sp_heavy": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129], [-0.125, 0.927, 0.452, -0.776, 0.736, 0.859], [-0.263, 0.979, 0.307, -1.037, 0.869, 0.43], [-0.322, 1.035, 0.113, -1.089, 1.008, -0.079], [-0.285, 1.094, -0.09, -0.915, 1.149, -0.565], [-0.157, 1.155, -0.256, -0.546, 1.292, -0.931], [0.029, 1.096, 0.562, -0.397, 1.155, 1.226], [0.805, 1.04, -0.157, 1.592, 1.019, -0.082], [0.332, 1.003, -0.75, 0.654, 0.928, -1.468], [0.309, 0.993, -0.752, 0.603, 0.904, -1.48], [0.286, 0.983, -0.752, 0.553, 0.879, -1.49], [0.483, 0.968, -0.645, 0.984, 0.84, -1.243], [0.713, 0.949, -0.345, 1.462, 0.792, -0.545], [0.755, 0.931, 0.019, 1.477, 0.745, 0.282], [0.611, 0.913, 0.333, 1.048, 0.698, 0.957], [0.347, 0.895, 0.512, 0.347, 0.653, 1.264], [0.059, 0.878, 0.52, -0.367, 0.608, 1.129]], "t_c1": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129], [-0.019, 0.907, 0.526, -0.534, 0.685, 1.084], [-0.096, 0.938, 0.518, -0.691, 0.764, 1.01], [0.158, 0.96, 0.551, -0.121, 0.82, 1.278], [0.503, 0.984, 0.389, 0.746, 0.875, 1.134], [0.503, 0.984, 0.389, 0.746, 0.875, 1.134], [0.464, 0.973, 0.419, 0.643, 0.849, 1.18], [0.362, 0.947, 0.478, 0.378, 0.785, 1.252], [0.257, 0.923, 0.513, 0.111, 0.724, 1.264], [0.154, 0.9, 0.526, -0.141, 0.665, 1.221], [0.059, 0.878, 0.52, -0.367, 0.608, 1.129]], "t_c2": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129], [-0.187, 1.181, 0.532, -0.815, 1.352, 0.982], [-0.272, 1.513, 0.355, -0.822, 2.064, 0.492], [-0.155, 1.474, 0.481, -0.643, 1.99, 0.831], [0.534, 0.888, 0.318, 0.839, 0.626, 0.999], [0.441, 0.732, -0.282, 0.929, 0.109, -0.26], [0.371, 0.729, -0.345, 0.807, 0.073, -0.424], [0.429, 0.722, -0.252, 0.876, 0.071, -0.199], [0.497, 0.726, -0.015, 0.886, 0.128, 0.327], [0.447, 0.754, 0.232, 0.635, 0.24, 0.804], [0.288, 0.806, 0.427, 0.179, 0.405, 1.1], [0.059, 0.878, 0.52, -0.367, 0.608, 1.129]], "t_fin": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129], [0.067, 1.173, 0.658, -0.277, 1.334, 1.352], [0.168, 1.503, 0.631, -9e-3, 2.047, 1.178], [0.288, 1.769, 0.423, 0.252, 2.534, 0.621], [0.352, 1.892, 0.086, 0.352, 2.649, -0.146], [0.352, 1.442, 0.573, 0.352, 1.922, 1.202], [0.352, 0.804, 0.301, 0.352, 0.383, 0.97], [0.352, 0.705, 0.013, 0.352, 0.018, 0.405], [0.352, 0.704, 7e-3, 0.352, 0.013, 0.392], [0.352, 0.704, 2e-3, 0.352, 9e-3, 0.38], [0.352, 0.703, -4e-3, 0.352, 5e-3, 0.367], [0.334, 0.709, 0.104, 0.281, 0.061, 0.555], [0.303, 0.725, 0.207, 0.186, 0.137, 0.724], [0.257, 0.75, 0.302, 0.068, 0.232, 0.869], [0.2, 0.785, 0.388, -0.067, 0.343, 0.987], [0.134, 0.828, 0.461, -0.214, 0.469, 1.075], [0.059, 0.878, 0.52, -0.367, 0.608, 1.129]], "t_heavy": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129], [6e-3, 0.876, 0.51, -0.49, 0.6, 1.061], [-0.044, 0.873, 0.495, -0.601, 0.592, 0.98], [-0.089, 0.87, 0.476, -0.699, 0.582, 0.89], [-0.13, 0.867, 0.454, -0.781, 0.572, 0.793], [-0.167, 0.864, 0.43, -0.849, 0.56, 0.69], [-0.084, 0.87, 0.46, -0.697, 0.585, 0.871], [0.264, 0.892, 0.456, 0.127, 0.642, 1.194], [0.593, 0.933, 0.17, 1.044, 0.723, 0.785], [0.593, 0.933, 0.17, 1.044, 0.723, 0.785], [0.593, 0.933, 0.17, 1.044, 0.723, 0.785], [0.593, 0.933, 0.17, 1.044, 0.723, 0.785], [0.576, 0.896, 0.185, 0.999, 0.7, 0.823], [0.523, 0.814, 0.205, 0.872, 0.655, 0.897], [0.465, 0.751, 0.203, 0.733, 0.63, 0.937], [0.412, 0.711, 0.178, 0.593, 0.629, 0.943], [0.372, 0.694, 0.137, 0.464, 0.653, 0.921], [0.352, 0.703, 0.088, 0.352, 0.703, 0.879]], "f_c1": [[0.518, 1.171, 0.513, 0.597, 1.915, 0.771], [0.4, 1.288, 0.595, 0.41, 2.07, 0.713], [0.271, 1.405, 0.628, 0.276, 2.195, 0.59], [0.246, 1.428, 0.628, 0.258, 2.216, 0.56], [0.246, 1.428, 0.628, 0.258, 2.216, 0.56], [0.359, 1.326, 0.611, 0.36, 2.114, 0.68], [0.494, 1.197, 0.535, 0.553, 1.951, 0.765], [0.518, 1.171, 0.513, 0.597, 1.915, 0.771], [0.518, 1.171, 0.513, 0.597, 1.915, 0.771]], "f_c2": [[0.518, 1.171, 0.513, 0.597, 1.915, 0.771], [0.478, 0.956, 0.41, 0.622, 1.537, 0.927], [0.422, 0.793, 0.232, 0.599, 1.121, 0.929], [0.41, 0.769, 0.19, 0.589, 1.039, 0.911], [0.41, 0.769, 0.19, 0.589, 1.039, 0.911], [0.461, 0.897, 0.36, 0.62, 1.405, 0.945], [0.511, 1.121, 0.497, 0.607, 1.838, 0.817], [0.518, 1.171, 0.513, 0.597, 1.915, 0.771], [0.518, 1.171, 0.513, 0.597, 1.915, 0.771]], "f_c3": [[0.518, 1.171, 0.513, 0.597, 1.915, 0.771], [0.549, 1.043, 0.506, 0.937, 1.68, 0.77], [0.487, 0.853, 0.432, 1.087, 1.246, 0.767], [0.387, 0.734, 0.3, 1.055, 0.881, 0.697], [0.387, 0.734, 0.3, 1.055, 0.881, 0.697], [0.424, 0.768, 0.354, 1.079, 1.003, 0.731], [0.547, 1.021, 0.502, 0.967, 1.635, 0.772], [0.518, 1.171, 0.513, 0.597, 1.915, 0.771], [0.518, 1.171, 0.513, 0.597, 1.915, 0.771]], "f_fin": [[0.518, 1.171, 0.513, 0.597, 1.915, 0.771], [0.18, 1.038, 0.572, 0.044, 1.696, 0.989], [-0.063, 0.918, 0.436, -0.527, 1.455, 0.786], [0.084, 1.153, 0.577, -0.039, 1.888, 0.843], [0.483, 1.511, 0.437, 0.433, 2.28, 0.261], [0.565, 1.64, 0.257, 0.36, 2.341, -0.047], [0.565, 1.64, 0.257, 0.36, 2.341, -0.047], [0.579, 1.549, 0.339, 0.456, 2.304, 0.137], [0.571, 1.382, 0.447, 0.562, 2.173, 0.444], [0.529, 1.206, 0.507, 0.598, 1.964, 0.722], [0.518, 1.171, 0.513, 0.597, 1.915, 0.771], [0.518, 1.171, 0.513, 0.597, 1.915, 0.771], [0.518, 1.171, 0.513, 0.597, 1.915, 0.771]], "f_heavy": [[0.352, 0.703, 0.088, 0.352, 0.703, 0.879], [0.305, 0.695, 0.025, 0.302, 0.62, 0.813], [0.257, 0.696, -0.038, 0.248, 0.547, 0.739], [0.21, 0.707, -0.1, 0.188, 0.486, 0.66], [0.164, 0.726, -0.16, 0.125, 0.438, 0.576], [0.251, 0.807, 0.333, 0.351, 1.158, 1.035], [0.358, 1.594, 0.519, 0.379, 2.324, 0.215], [0.249, 1.826, -0.229, 0.249, 1.582, -0.981], [0.249, 1.826, -0.229, 0.249, 1.582, -0.981], [0.249, 1.826, -0.229, 0.249, 1.582, -0.981], [0.272, 1.883, 0.108, 0.213, 2.099, -0.651], [0.311, 1.738, 0.418, 0.231, 2.342, -0.087], [0.347, 1.44, 0.592, 0.28, 2.224, 0.515], [0.365, 1.09, 0.568, 0.33, 1.784, 0.946], [0.363, 0.81, 0.352, 0.355, 1.173, 1.055], [0.352, 0.703, 0.088, 0.352, 0.703, 0.879]], "dodge": [[0.352, 0.703, 0.088, 0.352, 0.703, 0.879], [0.271, 0.731, -0.221, 0.24, 0.36, 0.477], [0.206, 0.903, -0.481, 0.085, 0.26, -0.035], [0.174, 1.173, -0.631, -0.072, 0.429, -0.526], [0.174, 1.233, -0.645, -0.1, 0.492, -0.611], [0.174, 1.233, -0.645, -0.1, 0.492, -0.611], [0.176, 1.138, -0.62, -0.054, 0.396, -0.472], [0.185, 1.024, -0.569, 8e-3, 0.309, -0.281], [0.202, 0.921, -0.497, 0.072, 0.264, -0.077], [0.224, 0.834, -0.407, 0.137, 0.263, 0.133], [0.251, 0.765, -0.302, 0.199, 0.305, 0.339], [0.281, 0.719, -0.186, 0.256, 0.389, 0.533], [0.313, 0.697, -0.062, 0.305, 0.512, 0.707], [0.345, 0.7, 0.063, 0.345, 0.668, 0.853]], "dash": [[0.352, 0.703, 0.088, 0.352, 0.703, 0.879], [0.316, 0.701, 0.064, 0.322, 0.691, 0.855], [0.283, 0.703, 0.041, 0.307, 0.681, 0.831], [0.26, 0.707, 0.023, 0.307, 0.675, 0.812], [0.26, 0.707, 0.023, 0.307, 0.675, 0.812], [0.263, 0.706, 0.025, 0.307, 0.676, 0.814], [0.279, 0.703, 0.037, 0.307, 0.68, 0.827], [0.295, 0.701, 0.05, 0.311, 0.685, 0.84], [0.313, 0.701, 0.062, 0.32, 0.69, 0.853], [0.332, 0.701, 0.075, 0.334, 0.696, 0.866], [0.352, 0.703, 0.088, 0.352, 0.703, 0.879]], "slide": [[0.352, 0.703, 0.088, 0.352, 0.703, 0.879], [0.287, 0.707, -0.134, 0.28, 0.453, 0.615], [0.222, 0.786, -0.342, 0.194, 0.307, 0.287], [0.159, 0.93, -0.509, 0.097, 0.28, -0.062], [0.147, 0.965, -0.535, 0.077, 0.289, -0.131], [0.147, 0.965, -0.535, 0.077, 0.289, -0.131], [0.163, 0.948, -0.526, 0.104, 0.282, -0.103], [0.184, 0.926, -0.513, 0.137, 0.275, -0.066], [0.205, 0.906, -0.498, 0.169, 0.271, -0.028], [0.226, 0.887, -0.483, 0.2, 0.27, 0.011], [0.248, 0.87, -0.466, 0.23, 0.271, 0.05], [0.269, 0.853, -0.448, 0.258, 0.274, 0.09], [0.291, 0.838, -0.429, 0.285, 0.28, 0.131], [0.313, 0.798, -0.369, 0.31, 0.302, 0.247], [0.334, 0.707, -0.123, 0.334, 0.472, 0.633], [0.352, 0.703, 0.088, 0.352, 0.703, 0.879]], "mantle": [[0.352, 0.703, 0.088, 0.352, 0.703, 0.879], [0.352, 0.942, 0.489, 0.352, 1.506, 1.044], [0.352, 1.389, 0.604, 0.352, 2.18, 0.589], [0.352, 1.779, 0.368, 0.352, 2.322, -0.207], [0.352, 1.887, 0.02, 0.352, 1.983, -0.765], [0.352, 1.887, 0.02, 0.352, 1.983, -0.765], [0.352, 1.885, 0.081, 0.352, 2.063, -0.69], [0.352, 1.782, 0.362, 0.352, 2.32, -0.218], [0.352, 1.55, 0.556, 0.352, 2.305, 0.319], [0.352, 1.25, 0.608, 0.352, 2.022, 0.778], [0.352, 0.96, 0.503, 0.352, 1.546, 1.035], [0.352, 0.759, 0.268, 0.352, 1.002, 1.02], [0.352, 0.703, 0.088, 0.352, 0.703, 0.879]], "parry": [[0.352, 0.703, 0.088, 0.352, 0.703, 0.879], [0.441, 0.813, 0.32, 0.476, 1.161, 1.029], [0.517, 1.037, 0.48, 0.467, 1.66, 0.965], [0.516, 1.326, 0.536, 0.287, 2.063, 0.707], [0.503, 1.385, 0.533, 0.232, 2.121, 0.636], [0.503, 1.385, 0.533, 0.232, 2.121, 0.636], [0.504, 1.368, 0.535, 0.247, 2.106, 0.655], [0.505, 1.347, 0.537, 0.265, 2.088, 0.678], [0.505, 1.327, 0.539, 0.281, 2.068, 0.701], [0.504, 1.306, 0.54, 0.297, 2.047, 0.723], [0.503, 1.285, 0.541, 0.311, 2.025, 0.745], [0.501, 1.264, 0.541, 0.325, 2.002, 0.766], [0.5, 1.252, 0.541, 0.332, 1.988, 0.778]], "hold_s_carry": [[0.338, 1.129, 0.155, 0.382, 1.635, -0.451]], "hold_s_guard": [[0.12, 0.818, 0.459, -0.274, 0.887, 1.142]], "hold_a_carry": [[0.336, 1.137, 0.146, 0.378, 1.542, -0.532]], "hold_a_guard": [[0.118, 0.871, 0.522, -0.24, 0.94, 1.224]], "hold_m_carry": [[0.335, 1.128, 0.147, 0.386, 1.612, -0.476]], "hold_m_guard": [[0.134, 0.795, 0.435, -0.26, 0.864, 1.118]], "hold_sp_carry": [[0.328, 1.02, 0.225, 0.397, 1.808, 0.225]], "hold_sp_guard": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129]], "hold_t_carry": [[0.328, 1.02, 0.225, 0.397, 1.808, 0.225]], "hold_t_guard": [[0.059, 0.878, 0.52, -0.367, 0.608, 1.129]], "hold_f_guard": [[0.518, 1.171, 0.513, 0.597, 1.915, 0.771]] };
+var ANIM_TICKS = { "s_c1": 11, "s_c2": 10, "s_c3": 10, "s_fin": 16, "s_heavy": 19, "a_c1": 12, "a_c2": 12, "a_fin": 18, "a_heavy": 21, "m_c1": 13, "m_fin": 19, "m_heavy": 22, "sp_c1": 9, "sp_c2": 10, "sp_c3": 10, "sp_fin": 12, "sp_heavy": 16, "t_c1": 10, "t_c2": 11, "t_fin": 16, "t_heavy": 17, "f_c1": 8, "f_c2": 8, "f_c3": 8, "f_fin": 12, "f_heavy": 15, "dodge": 13, "dash": 10, "slide": 15, "mantle": 12, "parry": 12, "clear": 1, "react_flinch": 6, "react_heavy": 11, "react_stagger": 28, "cast_forward": 12, "cast_raise": 16, "channel": 9, "roar": 18, "slam": 14, "palm": 10, "volley": 13 };
+
+// src/combat/anim.ts
 var ACTS = [
   "none",
   "s_c1",
@@ -418,6 +445,7 @@ function isAnimEnabled(p) {
   }
 }
 var lastAct = /* @__PURE__ */ new Map();
+var actNow = /* @__PURE__ */ new Map();
 function playAct(e, name) {
   if (!(e instanceof Player3)) {
     anim(e, name);
@@ -425,14 +453,24 @@ function playAct(e, name) {
   }
   if (!isAnimEnabled(e)) return;
   lastAct.set(e.id, name);
+  const t = system2.currentTick;
+  actNow.set(e.id, { name, start: t, until: t + (ANIM_TICKS[name] ?? 14) });
   try {
-    e.runCommand(`playanimation @s animation.fendas.${name} none 0.25 "query.any_animation_finished" fendas_act`);
+    e.runCommand(`playanimation @s animation.fendas.${name} none 0.12 "query.any_animation_finished" fendas_act`);
+  } catch {
+  }
+}
+function playHold(p, name) {
+  if (!isAnimEnabled(p)) return;
+  try {
+    if (name === "none") p.runCommand(`playanimation @s animation.fendas.clear none 0.3 "query.any_animation_finished" fendas_act`);
+    else p.runCommand(`playanimation @s animation.fendas.${name} none 0.25 "query.is_sleeping || query.is_riding || query.is_swimming || query.is_gliding" fendas_act`);
   } catch {
   }
 }
 
 // src/combat/feel.ts
-import { CameraShakeType, system as system2 } from "@minecraft/server";
+import { CameraShakeType, system as system3 } from "@minecraft/server";
 var FEEL_KEY = "fendas:feelShake";
 function feelEnabled(p) {
   try {
@@ -487,7 +525,7 @@ function hitFeel(p, kind) {
   shake(p, cfg.positional, cfg.rotational, cfg.dur);
   for (const [id, vol, pitch] of cfg.sounds) sound(p.dimension, id, p.location, vol, pitch);
   if (kind === "perfectDodge") flash(p);
-  if (kind === "hurtBig") system2.run(() => microHitStop(p));
+  if (kind === "hurtBig") system3.run(() => microHitStop(p));
 }
 function dodgeFeel(_p) {
 }
@@ -495,293 +533,13 @@ function dashFeel(_p) {
 }
 
 // src/combat/trails.ts
-import { system as system3 } from "@minecraft/server";
-var A = (tilt, from, to, delay, dur = 3, r) => ({ kind: "arc", tilt, from, to, delay, dur, r });
-var T = (delay, dur = 2, len2, side) => ({ kind: "thrust", delay, dur, len: len2, side });
-var SWINGS = {
-  s_c1: [A(50, 110, -70, 2)],
-  s_c2: [A(40, -90, 100, 2)],
-  s_c3: [A(5, 105, -95, 2)],
-  s_fin: [A(90, 110, -55, 3, 3, 1.9)],
-  s_heavy: [A(0, 140, -140, 6, 4, 2.1)],
-  a_c1: [A(55, 110, -60, 3)],
-  a_c2: [A(5, 105, -90, 3)],
-  a_fin: [A(90, 115, -60, 4, 3, 1.9)],
-  a_heavy: [A(90, 120, -70, 7, 3, 2.1)],
-  m_c1: [A(70, 110, -50, 4)],
-  m_fin: [A(90, 120, -70, 5, 3, 1.9)],
-  m_heavy: [A(90, 125, -75, 7, 3, 2.1)],
-  sp_c1: [T(2)],
-  sp_c2: [T(2), T(5)],
-  sp_c3: [A(5, 100, -80, 2, 3, 2.2)],
-  sp_fin: [T(3, 3, 3)],
-  sp_heavy: [A(0, 120, -120, 5, 4, 2.4)],
-  t_c1: [T(2)],
-  t_c2: [A(50, 100, -60, 3)],
-  t_fin: [A(90, 115, -40, 4, 3, 2)],
-  t_heavy: [T(6, 3, 3)],
-  f_c1: [T(1, 2, 1.2, 0.25)],
-  f_c2: [T(1, 2, 1.2, -0.25)],
-  f_c3: [A(10, 70, -40, 1, 2, 1.1)],
-  f_fin: [T(2, 2, 1.5, 0)],
-  f_heavy: [A(80, -60, 80, 3, 3, 1.2)]
-};
-var light = (c) => [c[0] + (1 - c[0]) * 0.55, c[1] + (1 - c[1]) * 0.55, c[2] + (1 - c[2]) * 0.55, 1];
-function swingTrail(p, act, color, big) {
-  const sw = SWINGS[act];
-  if (!sw) return;
-  const yaw = p.getRotation().y;
-  const { fwd, right } = basisFromYaw(yaw);
-  const upv = { x: 0, y: 1, z: 0 };
-  const core = light(color);
-  for (const s of sw) {
-    const steps = s.dur * 3;
-    for (let i = 0; i <= steps; i++) {
-      const tick3 = s.delay + Math.floor(i / 3);
-      system3.runTimeout(() => {
-        if (!p.isValid) return;
-        const eye = p.getHeadLocation();
-        const c = add(add({ x: eye.x, y: eye.y - 0.45, z: eye.z }, mul(right, 0.3)), mul(fwd, 0.2));
-        let pt;
-        let tan;
-        const f = i / steps;
-        if (s.kind === "arc") {
-          const tl = s.tilt * Math.PI / 180;
-          const u = add(mul(right, Math.cos(tl)), mul(upv, Math.sin(tl)));
-          const th = (s.from + (s.to - s.from) * f) * Math.PI / 180;
-          const R = (s.r ?? 1.6) * (big ? 1.12 : 1);
-          pt = add(c, add(mul(fwd, Math.cos(th) * R), mul(u, Math.sin(th) * R)));
-          const sgn = s.to > s.from ? 1 : -1;
-          tan = norm(add(mul(fwd, -Math.sin(th) * sgn), mul(u, Math.cos(th) * sgn)));
-        } else {
-          const L = s.len ?? 2.2;
-          const sc = add(c, mul(right, (s.side ?? 0.05) - 0.3));
-          pt = add(sc, mul(fwd, 0.5 + L * f));
-          tan = fwd;
-        }
-        const dim = p.dimension;
-        fx(dim, "fendas:streak", pt, { color, dir: tan, radius: big ? 0.75 : 0.55, size: big ? 0.2 : 0.14, life: 0.24 });
-        fx(dim, "fendas:trail", pt, { color: core, size: big ? 0.16 : 0.11, life: 0.18 });
-        if (big && i % 2 === 0) fx(dim, "fendas:mote", pt, { color, count: 1, speed: 0.6, size: 0.06, life: 0.4 });
-      }, Math.max(1, tick3));
-    }
-  }
-}
-function speedTrail(p, color, ticks = 7, strong = true) {
-  let last = { ...p.location };
-  for (let k = 1; k <= ticks; k++) {
-    system3.runTimeout(() => {
-      if (!p.isValid) return;
-      const now2 = p.location;
-      const mv = sub(now2, last);
-      const l = Math.hypot(mv.x, mv.y, mv.z);
-      const dir = l > 0.01 ? mul(mv, 1 / l) : basisFromYaw(p.getRotation().y).fwd;
-      const dim2 = p.dimension;
-      const fade = 1 - k / (ticks + 1);
-      const col = [color[0], color[1], color[2], 0.9 * fade + 0.1];
-      for (const h of [1.25, 0.55]) {
-        for (let s = 0; s <= 2; s++) {
-          const at = add(add(last, mul(sub(now2, last), s / 2)), { x: 0, y: h, z: 0 });
-          fx(dim2, "fendas:trail", at, { color: col, size: 0.22 * fade + 0.06, life: 0.3 });
-        }
-      }
-      if (strong) {
-        for (let j = 0; j < 3; j++) {
-          const off = { x: (Math.random() - 0.5) * 0.9, y: 0.2 + Math.random() * 1.5, z: (Math.random() - 0.5) * 0.9 };
-          fx(dim2, "fendas:streak", add(now2, off), { color: light(color), dir: mul(dir, -1), radius: 0.9, size: 0.05, life: 0.18 });
-        }
-      }
-      last = { ...now2 };
-    }, k);
-  }
-  const dim = p.dimension;
-  fx(dim, "fendas:ring", { ...p.location, y: p.location.y + 0.1 }, { color, radius: 1.1, count: 18 });
-  fx(dim, "fendas:smoke", { ...p.location, y: p.location.y + 0.3 }, { color: [0.85, 0.9, 1, 0.5], count: 6, radius: 0.35, size: 0.35, speed: 0.3 });
-}
-var TRAIL_COLORS = { dash: COL.vento, airdash: COL.gelo, dodge: COL.branco };
+import { EquipmentSlot as EquipmentSlot2, system as system7 } from "@minecraft/server";
 
-// src/combat/lockon.ts
-import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, MolangVariableMap as MolangVariableMap2, system as system4, world as world3 } from "@minecraft/server";
-var LOCK_CFG = {
-  range: 20,
-  breakRange: 26,
-  coneDeg: 40,
-  tapWindow: 8,
-  // ticks entre toques
-  smooth: 0.7,
-  // 0..1 por correção (1 = instantâneo)
-  losGrace: 40
-};
-var locks = /* @__PURE__ */ new Map();
-var taps = /* @__PURE__ */ new Map();
-var lockTarget = (p) => locks.get(p.id)?.target;
-function aimDir(p) {
-  const t = lockTarget(p);
-  if (t && living(t)) {
-    const eye = p.getHeadLocation();
-    const a = aimPoint(t);
-    const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
-    const l = Math.hypot(d.x, d.y, d.z) || 1;
-    return { x: d.x / l, y: d.y / l, z: d.z / l };
-  }
-  return p.getViewDirection();
-}
-function aimPoint(e) {
-  try {
-    const h = e.getHeadLocation();
-    return { x: h.x, y: (h.y + e.location.y) / 2 + 0.3, z: h.z };
-  } catch {
-    return { ...e.location, y: e.location.y + 1 };
-  }
-}
-function pickTarget(p) {
-  const eye = p.getHeadLocation();
-  const v = p.getViewDirection();
-  let best;
-  let bestScore = 1e9;
-  for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
-    if (e.id === p.id || !isEnemy(e) || !living(e)) continue;
-    const a = aimPoint(e);
-    const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
-    const len2 = Math.hypot(d.x, d.y, d.z) || 1;
-    const cos = (d.x * v.x + d.y * v.y + d.z * v.z) / len2;
-    const ang = Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI;
-    if (ang > LOCK_CFG.coneDeg) continue;
-    const score = ang * 2 + len2;
-    if (score < bestScore) {
-      bestScore = score;
-      best = e;
-    }
-  }
-  return best;
-}
-function toggleLock(p) {
-  if (locks.has(p.id)) {
-    release(p, "\xA77Mira solta.");
-    return;
-  }
-  const t = pickTarget(p);
-  if (!t) {
-    p.onScreenDisplay.setActionBar("\xA77Nenhum inimigo na mira para travar.");
-    return;
-  }
-  locks.set(p.id, { target: t, lostTicks: 0 });
-  let name = t.typeId.replace(/^\w+:/, "");
-  try {
-    if (t.nameTag) name = t.nameTag;
-  } catch {
-  }
-  p.onScreenDisplay.setActionBar(`\xA7c\u25CE \xA7fAlvo: \xA7e${name} \xA77(habilidades e investidas miram nele)`);
-  try {
-    p.playSound("random.click", { pitch: 1.6, volume: 0.6 });
-  } catch {
-  }
-}
-var assistReady = false;
-function registerAssist() {
-  try {
-    const reg = world3.getAimAssist();
-    if (!reg.getCategory("fendas:inimigos")) {
-      const c = new AimAssistCategorySettings("fendas:inimigos");
-      c.defaultEntityPriority = 0;
-      c.defaultBlockPriority = 0;
-      c.setEntityTypeFamilyPriorities({ monster: 100, fendas_inimigo: 100, boss: 120 });
-      reg.addCategory(c);
-    }
-    if (!reg.getPreset("fendas:trava")) {
-      const ps = new AimAssistPresetSettings("fendas:trava");
-      ps.defaultItemSettings = "fendas:inimigos";
-      ps.handSettings = "fendas:inimigos";
-      ps.setExcludedEntityTypeFamilyTargets(["player"]);
-      reg.addPreset(ps);
-    }
-    assistReady = true;
-  } catch (e) {
-    console.warn("[Fendas] aim assist indispon\xEDvel:", String(e));
-  }
-}
-function setAssist(p, on) {
-  if (!assistReady) return;
-  try {
-    p.getAimAssist().set(on ? { presetId: "fendas:trava", targetMode: AimAssistTargetMode.Angle, viewAngle: { x: 30, y: 30 }, distance: LOCK_CFG.range } : void 0);
-  } catch {
-  }
-}
-function release(p, why) {
-  locks.delete(p.id);
-  setAssist(p, false);
-  if (why)
-    try {
-      p.onScreenDisplay.setActionBar(why);
-    } catch {
-    }
-}
-function onSneakTap(p) {
-  const t = system4.currentTick;
-  const need = getData(p).dodge === "dd" ? 3 : 2;
-  const arr = (taps.get(p.id) ?? []).filter((x) => t - x <= LOCK_CFG.tapWindow * (need - 1));
-  arr.push(t);
-  if (arr.length >= need) {
-    taps.set(p.id, []);
-    toggleLock(p);
-    return true;
-  }
-  taps.set(p.id, arr);
-  return false;
-}
-function marker(p, e) {
-  try {
-    const m = new MolangVariableMap2();
-    m.setColorRGBA("variable.color", { red: COL.sangue[0], green: COL.sangue[1], blue: COL.sangue[2], alpha: 1 });
-    m.setFloat("variable.size", 0.35);
-    m.setFloat("variable.life", 0.12);
-    const h = e.getHeadLocation();
-    p.spawnParticle("fendas:orb", { x: h.x, y: h.y + 0.9, z: h.z }, m);
-  } catch {
-  }
-}
-function startLockOn() {
-  void registerAssist;
-  system4.runInterval(() => {
-    for (const [id, L] of locks) {
-      const p = world3.getEntity(id);
-      if (!p || !p.isValid) {
-        locks.delete(id);
-        continue;
-      }
-      const e = L.target;
-      if (!living(e) || e.dimension.id !== p.dimension.id) {
-        release(p, "\xA77Alvo perdido.");
-        continue;
-      }
-      const dist2 = Math.hypot(e.location.x - p.location.x, e.location.y - p.location.y, e.location.z - p.location.z);
-      if (dist2 > LOCK_CFG.breakRange) {
-        release(p, "\xA77Alvo longe demais.");
-        continue;
-      }
-      let visible = true;
-      try {
-        const eye = p.getHeadLocation();
-        const a = aimPoint(e);
-        const dir = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
-        const len2 = Math.hypot(dir.x, dir.y, dir.z);
-        const hit = p.dimension.getBlockFromRay(eye, { x: dir.x / len2, y: dir.y / len2, z: dir.z / len2 }, { maxDistance: len2, includePassableBlocks: false });
-        if (hit) visible = false;
-      } catch {
-      }
-      L.lostTicks = visible ? 0 : L.lostTicks + 1;
-      if (L.lostTicks > LOCK_CFG.losGrace) {
-        release(p, "\xA77Alvo fora de vista.");
-        continue;
-      }
-      if (system4.currentTick % 2 === 0) marker(p, e);
-    }
-  }, 1);
-  world3.afterEvents.playerLeave.subscribe((ev) => locks.delete(ev.playerId));
-}
+// src/combat/weaponfx.ts
+import { EquipmentSlot, system as system6, world as world6 } from "@minecraft/server";
 
 // src/combat/state.ts
-import { EntityDamageCause, world as world4 } from "@minecraft/server";
+import { EntityDamageCause, world as world3 } from "@minecraft/server";
 
 // src/classes/defs.ts
 var UNLOCK_LEVELS = [1, 5, 10, 15];
@@ -1323,8 +1081,713 @@ function setClass(p, id) {
   applyVigor(p);
 }
 
+// src/combat/lockon.ts
+import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, MolangVariableMap as MolangVariableMap2, system as system4, world as world4 } from "@minecraft/server";
+var LOCK_CFG = {
+  range: 20,
+  breakRange: 26,
+  coneDeg: 40,
+  tapWindow: 8,
+  // ticks entre toques
+  smooth: 0.7,
+  // 0..1 por correção (1 = instantâneo)
+  losGrace: 40
+};
+var locks = /* @__PURE__ */ new Map();
+var taps = /* @__PURE__ */ new Map();
+var lockTarget = (p) => locks.get(p.id)?.target;
+function aimDir(p) {
+  const t = lockTarget(p);
+  if (t && living(t)) {
+    const eye = p.getHeadLocation();
+    const a = aimPoint(t);
+    const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
+    const l = Math.hypot(d.x, d.y, d.z) || 1;
+    return { x: d.x / l, y: d.y / l, z: d.z / l };
+  }
+  return p.getViewDirection();
+}
+function aimPoint(e) {
+  try {
+    const h = e.getHeadLocation();
+    return { x: h.x, y: (h.y + e.location.y) / 2 + 0.3, z: h.z };
+  } catch {
+    return { ...e.location, y: e.location.y + 1 };
+  }
+}
+function pickTarget(p) {
+  const eye = p.getHeadLocation();
+  const v = p.getViewDirection();
+  let best;
+  let bestScore = 1e9;
+  for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
+    if (e.id === p.id || !isEnemy(e) || !living(e)) continue;
+    const a = aimPoint(e);
+    const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
+    const len2 = Math.hypot(d.x, d.y, d.z) || 1;
+    const cos = (d.x * v.x + d.y * v.y + d.z * v.z) / len2;
+    const ang = Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI;
+    if (ang > LOCK_CFG.coneDeg) continue;
+    const score = ang * 2 + len2;
+    if (score < bestScore) {
+      bestScore = score;
+      best = e;
+    }
+  }
+  return best;
+}
+function toggleLock(p) {
+  if (locks.has(p.id)) {
+    release(p, "\xA77Mira solta.");
+    return;
+  }
+  const t = pickTarget(p);
+  if (!t) {
+    p.onScreenDisplay.setActionBar("\xA77Nenhum inimigo na mira para travar.");
+    return;
+  }
+  locks.set(p.id, { target: t, lostTicks: 0 });
+  let name = t.typeId.replace(/^\w+:/, "");
+  try {
+    if (t.nameTag) name = t.nameTag;
+  } catch {
+  }
+  p.onScreenDisplay.setActionBar(`\xA7c\u25CE \xA7fAlvo: \xA7e${name} \xA77(habilidades e investidas miram nele)`);
+  try {
+    p.playSound("random.click", { pitch: 1.6, volume: 0.6 });
+  } catch {
+  }
+}
+var assistReady = false;
+function registerAssist() {
+  try {
+    const reg = world4.getAimAssist();
+    if (!reg.getCategory("fendas:inimigos")) {
+      const c = new AimAssistCategorySettings("fendas:inimigos");
+      c.defaultEntityPriority = 0;
+      c.defaultBlockPriority = 0;
+      c.setEntityTypeFamilyPriorities({ monster: 100, fendas_inimigo: 100, boss: 120 });
+      reg.addCategory(c);
+    }
+    if (!reg.getPreset("fendas:trava")) {
+      const ps = new AimAssistPresetSettings("fendas:trava");
+      ps.defaultItemSettings = "fendas:inimigos";
+      ps.handSettings = "fendas:inimigos";
+      ps.setExcludedEntityTypeFamilyTargets(["player"]);
+      reg.addPreset(ps);
+    }
+    assistReady = true;
+  } catch (e) {
+    console.warn("[Fendas] aim assist indispon\xEDvel:", String(e));
+  }
+}
+function setAssist(p, on) {
+  if (!assistReady) return;
+  try {
+    p.getAimAssist().set(on ? { presetId: "fendas:trava", targetMode: AimAssistTargetMode.Angle, viewAngle: { x: 30, y: 30 }, distance: LOCK_CFG.range } : void 0);
+  } catch {
+  }
+}
+function release(p, why) {
+  locks.delete(p.id);
+  setAssist(p, false);
+  if (why)
+    try {
+      p.onScreenDisplay.setActionBar(why);
+    } catch {
+    }
+}
+function onSneakTap(p) {
+  const t = system4.currentTick;
+  const need = getData(p).dodge === "dd" ? 3 : 2;
+  const arr = (taps.get(p.id) ?? []).filter((x) => t - x <= LOCK_CFG.tapWindow * (need - 1));
+  arr.push(t);
+  if (arr.length >= need) {
+    taps.set(p.id, []);
+    toggleLock(p);
+    return true;
+  }
+  taps.set(p.id, arr);
+  return false;
+}
+function marker(p, e) {
+  try {
+    const m = new MolangVariableMap2();
+    m.setColorRGBA("variable.color", { red: COL.sangue[0], green: COL.sangue[1], blue: COL.sangue[2], alpha: 1 });
+    m.setFloat("variable.size", 0.35);
+    m.setFloat("variable.life", 0.12);
+    const h = e.getHeadLocation();
+    p.spawnParticle("fendas:orb", { x: h.x, y: h.y + 0.9, z: h.z }, m);
+  } catch {
+  }
+}
+function startLockOn() {
+  void registerAssist;
+  system4.runInterval(() => {
+    for (const [id, L] of locks) {
+      const p = world4.getEntity(id);
+      if (!p || !p.isValid) {
+        locks.delete(id);
+        continue;
+      }
+      const e = L.target;
+      if (!living(e) || e.dimension.id !== p.dimension.id) {
+        release(p, "\xA77Alvo perdido.");
+        continue;
+      }
+      const dist2 = Math.hypot(e.location.x - p.location.x, e.location.y - p.location.y, e.location.z - p.location.z);
+      if (dist2 > LOCK_CFG.breakRange) {
+        release(p, "\xA77Alvo longe demais.");
+        continue;
+      }
+      let visible = true;
+      try {
+        const eye = p.getHeadLocation();
+        const a = aimPoint(e);
+        const dir = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
+        const len2 = Math.hypot(dir.x, dir.y, dir.z);
+        const hit = p.dimension.getBlockFromRay(eye, { x: dir.x / len2, y: dir.y / len2, z: dir.z / len2 }, { maxDistance: len2, includePassableBlocks: false });
+        if (hit) visible = false;
+      } catch {
+      }
+      L.lostTicks = visible ? 0 : L.lostTicks + 1;
+      if (L.lostTicks > LOCK_CFG.losGrace) {
+        release(p, "\xA77Alvo fora de vista.");
+        continue;
+      }
+      if (system4.currentTick % 2 === 0) marker(p, e);
+    }
+  }, 1);
+  world4.afterEvents.playerLeave.subscribe((ev) => locks.delete(ev.playerId));
+}
+
+// src/core/camera.ts
+import { system as system5, world as world5 } from "@minecraft/server";
+import { EasingType } from "@minecraft/server";
+var MODE_KEY = "fendas:camMode";
+var DEFAULT_MODE = "vanilla";
+var PRESET_ID = {
+  vanilla: null,
+  ombro: "fendas:ombro",
+  ombro_esq: "fendas:ombro_esq",
+  batalha: "fendas:batalha"
+};
+function isCameraMode(v) {
+  return v === "vanilla" || v === "ombro" || v === "ombro_esq" || v === "batalha";
+}
+function getCameraMode(p) {
+  try {
+    const v = p.getDynamicProperty(MODE_KEY);
+    if (isCameraMode(v)) return v;
+  } catch {
+  }
+  return DEFAULT_MODE;
+}
+function applyPreset(p, mode) {
+  try {
+    const id = PRESET_ID[mode];
+    if (!id) p.camera.clear();
+    else p.camera.setCamera(id);
+    return true;
+  } catch (e) {
+    log("c\xE2mera: setCamera falhou", mode, String(e));
+    return false;
+  }
+}
+function reapplyCameraMode(p) {
+  applyPreset(p, getCameraMode(p));
+}
+function setCameraMode(p, mode) {
+  try {
+    p.setDynamicProperty(MODE_KEY, mode);
+  } catch (e) {
+    log("c\xE2mera: setDynamicProperty falhou", String(e));
+    return false;
+  }
+  return applyPreset(p, mode);
+}
+var CAMERA_LABEL = {
+  vanilla: "Padr\xE3o",
+  ombro: "Ombro (direita)",
+  ombro_esq: "Ombro (esquerda)",
+  batalha: "Batalha (larga)"
+};
+function startCameraSystem() {
+  world5.afterEvents.playerSpawn.subscribe((ev) => {
+    system5.runTimeout(() => {
+      try {
+        if (ev.player.isValid) reapplyCameraMode(ev.player);
+      } catch {
+      }
+    }, 5);
+  });
+  world5.afterEvents.playerDimensionChange.subscribe((ev) => {
+    system5.runTimeout(() => {
+      try {
+        if (ev.player.isValid) reapplyCameraMode(ev.player);
+      } catch {
+      }
+    }, 5);
+  });
+}
+function zefiraIntroCam(players, bossLoc, opts = {}) {
+  const totalSec = opts.seconds ?? 2;
+  const wide = /* @__PURE__ */ new Map();
+  for (const p of players) {
+    try {
+      if (!p.isValid) continue;
+      const dir = norm(sub(bossLoc, p.location));
+      const camPos = { x: bossLoc.x - dir.x * 9, y: bossLoc.y + 5.5, z: bossLoc.z - dir.z * 9 };
+      wide.set(p.id, camPos);
+      p.camera.setCamera("minecraft:free", { location: camPos, facingLocation: bossLoc });
+    } catch (e) {
+      log("c\xE2mera z\xE9fira: setCamera inicial falhou", String(e));
+    }
+  }
+  system5.runTimeout(() => {
+    for (const p of players) {
+      try {
+        if (!p.isValid) continue;
+        const start2 = wide.get(p.id);
+        if (!start2) continue;
+        const dir = norm(sub(bossLoc, p.location));
+        const closer = { x: bossLoc.x - dir.x * 4.5, y: bossLoc.y + 2.5, z: bossLoc.z - dir.z * 4.5 };
+        p.camera.setCamera("minecraft:free", {
+          location: closer,
+          facingLocation: bossLoc,
+          easeOptions: { easeTime: Math.max(0.3, totalSec - 0.5), easeType: EasingType.OutSine }
+        });
+      } catch (e) {
+        log("c\xE2mera z\xE9fira: ease falhou", String(e));
+      }
+    }
+  }, 4);
+  system5.runTimeout(() => {
+    for (const p of players) {
+      try {
+        if (!p.isValid) continue;
+        p.camera.clear();
+        reapplyCameraMode(p);
+      } catch {
+      }
+    }
+  }, Math.round(totalSec * 20));
+}
+
+// src/combat/weaponfx.ts
+var PFX = { sword: "s", axe: "a", mace: "m", spear: "sp", trident: "t", fists: "f" };
+var drawIn = (dim) => (id, pos, o) => fx(dim, id, pos, o);
+var ST = {
+  fogo: {
+    id: "fogo",
+    color: COL.fogo,
+    along: (draw, pos, s, moving) => {
+      draw("fendas:flame", pos, { color: [1, 0.5, 0.12, 1], size: (moving ? 0.34 : 0.24) * s, life: moving ? 0.35 : 0.45, speed: 0.3, radius: 0.06 });
+      if (Math.random() < 0.35) draw("fendas:embers", pos, { count: 1, size: 0.05 });
+    }
+  },
+  sagrado: {
+    id: "sagrado",
+    color: COL.sagrado,
+    along: (draw, pos, s, moving) => {
+      draw("fendas:flame", pos, { color: [1, 0.85, 0.35, 0.8], size: 0.2 * s, life: 0.35, speed: 0.2 });
+      if (Math.random() < (moving ? 0.5 : 0.2)) draw("fendas:twinkle", pos, { color: [1, 0.95, 0.7, 1], size: 0.2, life: 0.4, radius: 0.12 });
+    }
+  },
+  arcano: {
+    id: "arcano",
+    color: COL.arcano,
+    along: (draw, pos, s, moving) => {
+      draw("fendas:glow", pos, { color: [0.55, 0.45, 1, 0.45], size: 0.35 * s, life: moving ? 0.2 : 0.12 });
+      if (Math.random() < 0.35) draw("fendas:twinkle", pos, { color: COL.arcanoClaro, size: 0.16, life: 0.35, radius: 0.1 });
+    }
+  },
+  veneno: {
+    id: "veneno",
+    color: COL.maldicao,
+    along: (draw, pos, s) => {
+      draw("fendas:wisp", pos, { color: [0.4, 0.95, 0.35, 0.8], count: 1, size: 0.18 * s, radius: 0.05 });
+      if (Math.random() < 0.25) draw("fendas:mote", pos, { color: [0.6, 1, 0.3, 1], size: 0.06, speed: 0.2 });
+    }
+  },
+  vento: {
+    id: "vento",
+    color: COL.vento,
+    along: (draw, pos, s, moving) => {
+      if (moving || Math.random() < 0.4) draw("fendas:mote", pos, { color: [0.85, 0.95, 1, 0.8], size: 0.07 * s, speed: 0.9, life: 0.35 });
+    }
+  },
+  sorte: {
+    id: "sorte",
+    color: COL.esmeralda,
+    along: (draw, pos) => {
+      if (Math.random() < 0.45) draw("fendas:twinkle", pos, { color: [0.4, 1, 0.55, 1], size: 0.17, life: 0.4, radius: 0.12 });
+    }
+  },
+  raio: {
+    id: "raio",
+    color: COL.raio,
+    along: (draw, pos, s, moving) => {
+      draw("fendas:glow", pos, { color: [0.45, 0.9, 1, 0.35], size: 0.3 * s, life: 0.1 });
+      if (Math.random() < (moving ? 0.6 : 0.15)) draw("fendas:bolt", pos, { color: COL.raio, size: 0.22, count: 1 });
+    }
+  },
+  gelo: {
+    id: "gelo",
+    color: COL.gelo,
+    along: (draw, pos, s) => {
+      draw("fendas:glow", pos, { color: [0.7, 0.95, 1, 0.3], size: 0.28 * s, life: 0.12 });
+      if (Math.random() < 0.3) draw("fendas:flakes", pos, { color: COL.gelo, count: 1, size: 0.1, speed: 0.3 });
+    }
+  },
+  agua: {
+    id: "agua",
+    color: COL.alma,
+    along: (draw, pos) => {
+      if (Math.random() < 0.5) draw("fendas:mote", pos, { color: [0.35, 0.75, 1, 0.9], size: 0.07, speed: 0.1, life: 0.5 });
+    }
+  },
+  sombra: {
+    id: "sombra",
+    color: COL.sombra,
+    along: (draw, pos, s) => {
+      draw("fendas:smoke", pos, { color: [0.18, 0.06, 0.28, 0.55], count: 1, size: 0.2 * s, radius: 0.04, speed: 0.1 });
+    }
+  }
+};
+var ENCH = [
+  ["fire_aspect", "fogo"],
+  ["flame", "fogo"],
+  ["channeling", "raio"],
+  ["smite", "sagrado"],
+  ["bane_of_arthropods", "veneno"],
+  ["sharpness", "arcano"],
+  ["impaling", "gelo"],
+  ["riptide", "agua"],
+  ["density", "sombra"],
+  ["breach", "sombra"],
+  ["wind_burst", "vento"],
+  ["knockback", "vento"],
+  ["punch", "vento"],
+  ["looting", "sorte"],
+  ["loyalty", "agua"]
+];
+function weaponStyle(item) {
+  if (!item) return { lvl: 0 };
+  try {
+    const lore2 = item.getLore().join(" ").toLowerCase();
+    if (lore2.includes("fendas:lamina") || lore2.includes("tempestade")) return { st: ST.raio, lvl: 3 };
+    const list2 = item.getComponent("minecraft:enchantable")?.getEnchantments() ?? [];
+    for (const [id, st] of ENCH) {
+      const e = list2.find((x) => x.type.id.replace(/^minecraft:/, "") === id);
+      if (e) return { st: ST[st], lvl: e.level };
+    }
+  } catch {
+  }
+  return { lvl: 0 };
+}
+function relToWorld(p, r, o) {
+  const { fwd, right } = basisFromYaw(p.getRotation().y);
+  const l = p.location;
+  const sneak = p.isSneaking ? -0.28 : 0;
+  return {
+    x: l.x + right.x * r[o] + fwd.x * r[o + 2],
+    y: l.y + r[o + 1] + sneak,
+    z: l.z + right.z * r[o] + fwd.z * r[o + 2]
+  };
+}
+function bladeNow(p, hold) {
+  const a = actNow.get(p.id);
+  const t = system6.currentTick;
+  if (a && t < a.until && BLADE[a.name]) {
+    const s = BLADE[a.name];
+    return s[Math.min(s.length - 1, t - a.start)];
+  }
+  if (hold && BLADE[hold]) return BLADE[hold][0];
+  return void 0;
+}
+var holdNow = /* @__PURE__ */ new Map();
+function wantedHold(p, fam) {
+  if (!fam) return "none";
+  if (p.isSleeping || p.isSwimming || p.isGliding || p.isFlying) return "none";
+  try {
+    if (p.getComponent("minecraft:riding")) return "none";
+  } catch {
+  }
+  const r = getRT(p);
+  const t = now();
+  const fight = !!lockTarget(p) || t - r.lastCombat < 140 || t - r.lastSwingTick < 140;
+  const pf = PFX[fam];
+  if (fam === "fists") return fight ? "hold_f_guard" : "none";
+  return `hold_${pf}_${fight ? "guard" : "carry"}`;
+}
+function familyOf(item) {
+  if (!item) return "fists";
+  const id = item.typeId;
+  if (id.includes("_sword") || id.includes("fendas:lamina")) return "sword";
+  if (id.endsWith("_axe")) return "axe";
+  if (id === "minecraft:mace") return "mace";
+  if (id.includes("_spear")) return "spear";
+  if (id === "minecraft:trident") return "trident";
+  return void 0;
+}
+function startWeaponFx() {
+  system6.runInterval(() => {
+    const t = system6.currentTick;
+    for (const p of world6.getAllPlayers()) {
+      let main;
+      try {
+        main = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      } catch {
+        continue;
+      }
+      const fam = familyOf(main);
+      if (t % 4 === 0) {
+        const want = wantedHold(p, fam);
+        const a2 = actNow.get(p.id);
+        const cur = holdNow.get(p.id) ?? "none";
+        if (a2 && t < a2.until) {
+        } else if (a2) {
+          actNow.delete(p.id);
+          if (want !== "none" || cur !== "none") playHold(p, want);
+          holdNow.set(p.id, want);
+        } else if (want !== cur) {
+          playHold(p, want);
+          holdNow.set(p.id, want);
+        }
+      }
+      if (t % 2 !== 0 || !fam || fam === "fists") continue;
+      const { st, lvl } = weaponStyle(main);
+      if (!st) continue;
+      const hold = holdNow.get(p.id) ?? "";
+      const bl = bladeNow(p, hold);
+      if (!bl) continue;
+      const a = actNow.get(p.id);
+      const moving = !!a && t < a.until;
+      if (moving) continue;
+      const base2 = relToWorld(p, bl, 0);
+      const tip = relToWorld(p, bl, 3);
+      const ownerSees = getCameraMode(p) !== "vanilla";
+      const draw = ownerSees ? drawIn(p.dimension) : drawFor(p.dimension.getPlayers({ location: p.location, maxDistance: 48 }).filter((v) => v.id !== p.id));
+      const strength = 0.8 + 0.12 * Math.min(5, lvl);
+      const n = 2 + Math.min(3, lvl);
+      for (let i = 0; i < n; i++) {
+        const f = 0.25 + Math.random() * 0.8;
+        st.along(draw, { x: base2.x + (tip.x - base2.x) * f, y: base2.y + (tip.y - base2.y) * f, z: base2.z + (tip.z - base2.z) * f }, strength, false);
+      }
+    }
+  }, 1);
+  world6.afterEvents.playerLeave.subscribe((ev) => {
+    holdNow.delete(ev.playerId);
+    actNow.delete(ev.playerId);
+  });
+}
+var drawFor = (viewers) => (id, pos, o) => {
+  if (viewers.length) fxFor(viewers, id, pos, o);
+};
+
+// src/combat/trails.ts
+var A = (tilt, from, to, delay, dur = 3, r) => ({ kind: "arc", tilt, from, to, delay, dur, r });
+var T = (delay, dur = 2, len2, side) => ({ kind: "thrust", delay, dur, len: len2, side });
+var SWINGS = {
+  s_c1: [A(50, 110, -70, 2)],
+  s_c2: [A(40, -90, 100, 2)],
+  s_c3: [A(5, 105, -95, 2)],
+  s_fin: [A(90, 110, -55, 3, 3, 1.9)],
+  s_heavy: [A(0, 140, -140, 6, 4, 2.1)],
+  a_c1: [A(55, 110, -60, 3)],
+  a_c2: [A(5, 105, -90, 3)],
+  a_fin: [A(90, 115, -60, 4, 3, 1.9)],
+  a_heavy: [A(90, 120, -70, 7, 3, 2.1)],
+  m_c1: [A(70, 110, -50, 4)],
+  m_fin: [A(90, 120, -70, 5, 3, 1.9)],
+  m_heavy: [A(90, 125, -75, 7, 3, 2.1)],
+  sp_c1: [T(2)],
+  sp_c2: [T(2), T(5)],
+  sp_c3: [A(5, 100, -80, 2, 3, 2.2)],
+  sp_fin: [T(3, 3, 3)],
+  sp_heavy: [A(0, 120, -120, 5, 4, 2.4)],
+  t_c1: [T(2)],
+  t_c2: [A(50, 100, -60, 3)],
+  t_fin: [A(90, 115, -40, 4, 3, 2)],
+  t_heavy: [T(6, 3, 3)],
+  f_c1: [T(1, 2, 1.2, 0.25)],
+  f_c2: [T(1, 2, 1.2, -0.25)],
+  f_c3: [A(10, 70, -40, 1, 2, 1.1)],
+  f_fin: [T(2, 2, 1.5, 0)],
+  f_heavy: [A(80, -60, 80, 3, 3, 1.2)]
+};
+var light = (c) => [c[0] + (1 - c[0]) * 0.55, c[1] + (1 - c[1]) * 0.55, c[2] + (1 - c[2]) * 0.55, 1];
+function swingTrail(p, act, color, big) {
+  const path = BLADE[act];
+  if (!path || act.startsWith("f_")) return legacyTrail(p, act, color, big);
+  let main;
+  try {
+    main = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot2.Mainhand);
+  } catch {
+  }
+  const { st, lvl } = weaponStyle(main);
+  const col = st ? st.color : color;
+  const core = light(col);
+  const strength = 1 + 0.12 * Math.min(5, lvl) + (big ? 0.25 : 0);
+  const lerp6 = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+  for (let k = 1; k < path.length; k++) {
+    const A0 = path[k - 1];
+    const B0 = path[k];
+    const sp = Math.hypot(B0[3] - A0[3], B0[4] - A0[4], B0[5] - A0[5]);
+    if (sp < 0.16) continue;
+    system7.runTimeout(() => {
+      if (!p.isValid) return;
+      const dim = p.dimension;
+      const draw = drawIn(dim);
+      for (const sub2 of [1 / 3, 2 / 3, 1]) {
+        const s0 = lerp6(A0, B0, sub2 - 1 / 3);
+        const s1 = lerp6(A0, B0, sub2);
+        const base2 = relToWorld(p, s1, 0);
+        const tip = relToWorld(p, s1, 3);
+        const tipPrev = relToWorld(p, s0, 3);
+        const tan = norm(sub3(tip, tipPrev));
+        const segLen = Math.hypot(tip.x - tipPrev.x, tip.y - tipPrev.y, tip.z - tipPrev.z);
+        for (const f of [0.4, 0.62, 0.82, 1]) {
+          const pt = add(base2, mul(sub3(tip, base2), f));
+          fx(dim, "fendas:streak", pt, { color: col, dir: tan, radius: Math.max(0.35, segLen * 1.6 * f), size: (big ? 0.2 : 0.14) * (0.5 + f * 0.6), life: 0.26 });
+        }
+        fx(dim, "fendas:trail", tip, { color: core, size: big ? 0.2 : 0.13, life: 0.2 });
+        if (st) for (const f of [0.55, 0.95]) st.along(draw, add(base2, mul(sub3(tip, base2), f)), strength, true);
+        if (big && Math.random() < 0.5) fx(dim, "fendas:burst", tip, { color: col, count: 2, speed: 3, size: 0.08 });
+      }
+    }, k);
+  }
+}
+function sub3(a, b) {
+  return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
+}
+function legacyTrail(p, act, color, big) {
+  const sw = SWINGS[act];
+  if (!sw) return;
+  const yaw = p.getRotation().y;
+  const { fwd, right } = basisFromYaw(yaw);
+  const upv = { x: 0, y: 1, z: 0 };
+  const core = light(color);
+  for (const s of sw) {
+    const steps = s.dur * 3;
+    for (let i = 0; i <= steps; i++) {
+      const tick3 = s.delay + Math.floor(i / 3);
+      system7.runTimeout(() => {
+        if (!p.isValid) return;
+        const eye = p.getHeadLocation();
+        const c = add(add({ x: eye.x, y: eye.y - 0.45, z: eye.z }, mul(right, 0.3)), mul(fwd, 0.2));
+        let pt;
+        let tan;
+        const f = i / steps;
+        if (s.kind === "arc") {
+          const tl = s.tilt * Math.PI / 180;
+          const u = add(mul(right, Math.cos(tl)), mul(upv, Math.sin(tl)));
+          const th = (s.from + (s.to - s.from) * f) * Math.PI / 180;
+          const R = (s.r ?? 1.6) * (big ? 1.12 : 1);
+          pt = add(c, add(mul(fwd, Math.cos(th) * R), mul(u, Math.sin(th) * R)));
+          const sgn = s.to > s.from ? 1 : -1;
+          tan = norm(add(mul(fwd, -Math.sin(th) * sgn), mul(u, Math.cos(th) * sgn)));
+        } else {
+          const L = s.len ?? 2.2;
+          const sc = add(c, mul(right, (s.side ?? 0.05) - 0.3));
+          pt = add(sc, mul(fwd, 0.5 + L * f));
+          tan = fwd;
+        }
+        const dim = p.dimension;
+        fx(dim, "fendas:streak", pt, { color, dir: tan, radius: big ? 0.75 : 0.55, size: big ? 0.2 : 0.14, life: 0.24 });
+        fx(dim, "fendas:trail", pt, { color: core, size: big ? 0.16 : 0.11, life: 0.18 });
+        if (big && i % 2 === 0) fx(dim, "fendas:mote", pt, { color, count: 1, speed: 0.6, size: 0.06, life: 0.4 });
+      }, Math.max(1, tick3));
+    }
+  }
+}
+function speedTrail(p, color, ticks = 7, strong = true) {
+  let last = { ...p.location };
+  for (let k = 1; k <= ticks; k++) {
+    system7.runTimeout(() => {
+      if (!p.isValid) return;
+      const now2 = p.location;
+      const mv = sub(now2, last);
+      const l = Math.hypot(mv.x, mv.y, mv.z);
+      const dir = l > 0.01 ? mul(mv, 1 / l) : basisFromYaw(p.getRotation().y).fwd;
+      const dim2 = p.dimension;
+      const fade = 1 - k / (ticks + 1);
+      const col = [color[0], color[1], color[2], 0.9 * fade + 0.1];
+      for (const h of [1.25, 0.55]) {
+        for (let s = 0; s <= 2; s++) {
+          const at = add(add(last, mul(sub(now2, last), s / 2)), { x: 0, y: h, z: 0 });
+          fx(dim2, "fendas:trail", at, { color: col, size: 0.22 * fade + 0.06, life: 0.3 });
+        }
+      }
+      if (strong) {
+        for (let j = 0; j < 3; j++) {
+          const off = { x: (Math.random() - 0.5) * 0.9, y: 0.2 + Math.random() * 1.5, z: (Math.random() - 0.5) * 0.9 };
+          fx(dim2, "fendas:streak", add(now2, off), { color: light(color), dir: mul(dir, -1), radius: 0.9, size: 0.05, life: 0.18 });
+        }
+      }
+      last = { ...now2 };
+    }, k);
+  }
+  const dim = p.dimension;
+  fx(dim, "fendas:ring", { ...p.location, y: p.location.y + 0.1 }, { color, radius: 1.1, count: 18 });
+  fx(dim, "fendas:smoke", { ...p.location, y: p.location.y + 0.3 }, { color: [0.85, 0.9, 1, 0.5], count: 6, radius: 0.35, size: 0.35, speed: 0.3 });
+}
+var TRAIL_COLORS = { dash: COL.vento, airdash: COL.gelo, dodge: COL.branco };
+
+// src/combat/reactions.ts
+import { EntityDamageCause as EntityDamageCause2, EquipmentSlot as EquipmentSlot3, Player as Player10, system as system8, world as world7 } from "@minecraft/server";
+var stagUntil = /* @__PURE__ */ new Map();
+function react(e, kind) {
+  try {
+    if (!e.isValid || e.typeId === "minecraft:player") return;
+    const t = now();
+    if (kind !== "stagger" && (stagUntil.get(e.id) ?? 0) > t) return;
+    if (kind === "stagger") stagUntil.set(e.id, t + 28);
+    e.playAnimation(`animation.fendas.react_${kind}`, { controller: "fendas_react", blendOutTime: 0.12, stopExpression: "query.any_animation_finished" });
+  } catch {
+  }
+}
+function impactFx(attacker, target, color, big) {
+  try {
+    const eye = attacker.getHeadLocation();
+    const c = { x: target.location.x, y: target.location.y + 1.1, z: target.location.z };
+    const dx = eye.x - c.x;
+    const dz = eye.z - c.z;
+    const l = Math.hypot(dx, dz) || 1;
+    const at = { x: c.x + dx / l * 0.45, y: c.y, z: c.z + dz / l * 0.45 };
+    const dim = target.dimension;
+    fx(dim, "fendas:glow", at, { color: [1, 1, 1, 0.9], size: big ? 1.3 : 0.8, life: 0.08 });
+    fx(dim, "fendas:glow", at, { color: [color[0], color[1], color[2], 0.6], size: big ? 2 : 1.3, life: 0.14 });
+    fx(dim, "fendas:burst", at, { color, count: big ? 22 : 10, speed: big ? 6 : 4.5, size: big ? 0.11 : 0.08 });
+    if (big) fx(dim, "fendas:ring", { ...target.location, y: target.location.y + 0.15 }, { color, radius: 1.6, count: 24 });
+  } catch {
+  }
+}
+function startReactions() {
+  world7.afterEvents.entityHurt.subscribe((ev) => {
+    const src = ev.damageSource.damagingEntity;
+    const tgt = ev.hurtEntity;
+    if (!(src instanceof Player10) || tgt.typeId === "minecraft:player") return;
+    const melee = ev.damageSource.cause === EntityDamageCause2.entityAttack;
+    const r = getRT(src);
+    const big = melee && now() < r.heavyUntil || ev.damage >= 9;
+    react(tgt, big ? "heavy" : "flinch");
+    if (!melee) return;
+    let col = COL.branco;
+    try {
+      const { st } = weaponStyle(src.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot3.Mainhand));
+      if (st) col = st.color;
+    } catch {
+    }
+    impactFx(src, tgt, col, big);
+  });
+  world7.afterEvents.entityDie.subscribe((ev) => stagUntil.delete(ev.deadEntity.id));
+  void system8;
+}
+
 // src/oficios/oficios.ts
-import { EquipmentSlot, ItemStack, system as system5, world as world5 } from "@minecraft/server";
+import { EquipmentSlot as EquipmentSlot4, ItemStack as ItemStack2, system as system9, world as world8 } from "@minecraft/server";
 var CFG2 = {
   capNormal: 10,
   capMestre: 20,
@@ -1502,7 +1965,7 @@ var isLeaves = (t) => t.endsWith("_leaves") || t.endsWith("wart_block") || t ===
 var isOre = (t) => short(t) in ORE_XP;
 var woodOf = (t) => short(t).replace(/_(log|stem)$/, "");
 function heldTool(p) {
-  return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+  return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot4.Mainhand);
 }
 function toolKind(it) {
   const t = it?.typeId ?? "";
@@ -1513,7 +1976,7 @@ function toolKind(it) {
 }
 function wearTool(p, n) {
   const eq = p.getComponent("minecraft:equippable");
-  const it = eq?.getEquipment(EquipmentSlot.Mainhand);
+  const it = eq?.getEquipment(EquipmentSlot4.Mainhand);
   if (!it) return false;
   const dur = it.getComponent("minecraft:durability");
   if (!dur) return true;
@@ -1527,7 +1990,7 @@ function wearTool(p, n) {
   for (let i = 0; i < n; i++) if (Math.random() < chance) dmg++;
   if (dur.damage + dmg >= dur.maxDurability) return false;
   dur.damage += dmg;
-  eq.setEquipment(EquipmentSlot.Mainhand, it);
+  eq.setEquipment(EquipmentSlot4.Mainhand, it);
   return true;
 }
 var NEIGH = [];
@@ -1576,7 +2039,7 @@ function breakWithLoot(p, b, tool, mod) {
   const dim = b.dimension;
   let items = [];
   try {
-    items = world5.getLootTableManager().generateLootFromBlock(b, tool) ?? [];
+    items = world8.getLootTableManager().generateLootFromBlock(b, tool) ?? [];
   } catch {
   }
   const at = { x: b.location.x + 0.5, y: b.location.y + 0.5, z: b.location.z + 0.5 };
@@ -1615,7 +2078,7 @@ function onBreak(p, b, broken) {
         msg(p, "\xA77Seu machado est\xE1 quase quebrando \u2014 derrubada interrompida.");
         break;
       }
-      breakWithLoot(p, lb, tool, (it) => extra && Math.random() < 0.25 ? [...it, new ItemStack(lb.typeId, 1)] : it);
+      breakWithLoot(p, lb, tool, (it) => extra && Math.random() < 0.25 ? [...it, new ItemStack2(lb.typeId, 1)] : it);
       n++;
     }
     if (n) {
@@ -1627,7 +2090,7 @@ function onBreak(p, b, broken) {
       const sap = SAPLING[woodOf(t)];
       const below = dim.getBlock({ x: loc.x, y: loc.y - 1, z: loc.z })?.typeId ?? "";
       if (sap && /dirt|grass_block|podzol|moss_block|mud|rooted_dirt/.test(below))
-        system5.runTimeout(() => {
+        system9.runTimeout(() => {
           try {
             const here = dim.getBlock(loc);
             if (here?.isAir) here.setType(sap);
@@ -1656,7 +2119,7 @@ function onBreak(p, b, broken) {
       const at = breakWithLoot(p, ob, tool, (items) => {
         let out = items;
         if (dbl && Math.random() < 0.15) out = [...out, ...out.map((i) => i.clone())];
-        if (smelt) out = out.map((i) => SMELT[i.typeId] ? new ItemStack(SMELT[i.typeId], i.amount) : i);
+        if (smelt) out = out.map((i) => SMELT[i.typeId] ? new ItemStack2(SMELT[i.typeId], i.amount) : i);
         return out;
       });
       orbs(dim, at, short(ot));
@@ -1675,7 +2138,7 @@ function onBreak(p, b, broken) {
     if (broken.getState(state) !== mature) return;
     addOfXp(p, "agricultor", 3);
     const replant = (blk, perm) => {
-      system5.runTimeout(() => {
+      system9.runTimeout(() => {
         try {
           const below = blk.dimension.getBlock({ x: blk.location.x, y: blk.location.y - 1, z: blk.location.z });
           const okSoil = t === "minecraft:nether_wart" ? below?.typeId === "minecraft:soul_sand" : below?.typeId === "minecraft:farmland";
@@ -1703,11 +2166,11 @@ function onBreak(p, b, broken) {
     };
     if (hasPerk(p, "agricultor", 3)) {
       replant(b, broken);
-      system5.runTimeout(takeSeed, 1);
+      system9.runTimeout(takeSeed, 1);
     }
     if (hasPerk(p, "agricultor", 12) && Math.random() < 0.3)
       try {
-        dim.spawnItem(new ItemStack(t === "minecraft:wheat" ? "minecraft:wheat" : seed, 1), { x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 });
+        dim.spawnItem(new ItemStack2(t === "minecraft:wheat" ? "minecraft:wheat" : seed, 1), { x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 });
       } catch {
       }
     if (hasPerk(p, "agricultor", 7) && toolKind(heldTool(p)) === "hoe" && !busy.has(p.id)) {
@@ -1732,7 +2195,7 @@ function onBreak(p, b, broken) {
   }
 }
 function startOficios() {
-  world5.afterEvents.playerBreakBlock.subscribe((ev) => {
+  world8.afterEvents.playerBreakBlock.subscribe((ev) => {
     const p = ev.player;
     if (busy.has(p.id)) return;
     busy.add(p.id);
@@ -1744,7 +2207,7 @@ function startOficios() {
       busy.delete(p.id);
     }
   });
-  world5.afterEvents.entityDie.subscribe((ev) => {
+  world8.afterEvents.entityDie.subscribe((ev) => {
     const k = ev.damageSource.damagingEntity;
     if (k?.typeId !== "minecraft:player") return;
     const p = k;
@@ -1764,15 +2227,15 @@ function startOficios() {
     const cook = hasPerk(p, "cacador", 7);
     const skin = hasPerk(p, "cacador", 3) && Math.random() < 0.5;
     if (cook || skin)
-      system5.run(() => {
+      system9.run(() => {
         try {
           for (const e of dim.getEntities({ type: "minecraft:item", location: loc, maxDistance: 2.5 })) {
             const comp = e.getComponent("minecraft:item");
             const it = comp?.itemStack;
             if (!it) continue;
             let out = it;
-            if (cook && COOK[it.typeId]) out = new ItemStack(COOK[it.typeId], it.amount);
-            if (skin && it.maxAmount > 1) out = new ItemStack(out.typeId, Math.min(out.maxAmount, out.amount + 1));
+            if (cook && COOK[it.typeId]) out = new ItemStack2(COOK[it.typeId], it.amount);
+            if (skin && it.maxAmount > 1) out = new ItemStack2(out.typeId, Math.min(out.maxAmount, out.amount + 1));
             if (out !== it) {
               dim.spawnItem(out, e.location);
               e.remove();
@@ -1783,14 +2246,14 @@ function startOficios() {
       });
     if (hasPerk(p, "cacador", 20) && HEADS[t] && Math.random() < 0.05)
       try {
-        dim.spawnItem(new ItemStack(HEADS[t], 1), loc);
+        dim.spawnItem(new ItemStack2(HEADS[t], 1), loc);
       } catch {
       }
   });
   let tick3 = 0;
-  system5.runInterval(() => {
+  system9.runInterval(() => {
     tick3++;
-    for (const p of world5.getAllPlayers()) {
+    for (const p of world8.getAllPlayers()) {
       try {
         if (hasPerk(p, "minerador", 12) && p.location.y < 40 && toolKind(heldTool(p)) === "pickaxe" && p.dimension.id === "minecraft:overworld")
           p.addEffect("haste", 60, { amplifier: 0, showParticles: false });
@@ -1826,10 +2289,10 @@ function predatorMult(p, target) {
 }
 
 // src/classes/abilities.ts
-import { EquipmentSlot as EquipmentSlot2, system as system7, world as world6 } from "@minecraft/server";
+import { EquipmentSlot as EquipmentSlot5, system as system11, world as world9 } from "@minecraft/server";
 
 // src/combat/projectiles.ts
-import { system as system6 } from "@minecraft/server";
+import { system as system10 } from "@minecraft/server";
 var list = [];
 function launch(p) {
   p.age = 0;
@@ -1889,7 +2352,7 @@ function homingTarget(p) {
   }
 }
 function startProjectiles() {
-  system6.runInterval(() => {
+  system10.runInterval(() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const p = list[i];
       p.age++;
@@ -2042,7 +2505,7 @@ def({
     }
     fx(dim, "fendas:ring", up(p.location, 0.2), { color: COL.sangue, radius: 8, count: 60, size: 0.3 });
     const c = { ...p.location };
-    system7.runTimeout(() => fx(dim, "fendas:ring", up(c, 0.4), { color: COL.fogo, radius: 5, count: 40 }), 4);
+    system11.runTimeout(() => fx(dim, "fendas:ring", up(c, 0.4), { color: COL.fogo, radius: 5, count: 40 }), 4);
     fx(dim, "fendas:embers", up(p.location, 1), { count: 30, radius: 0.8 });
     sound(dim, "mob.ravager.roar", p.location, 0.8, 1.3);
     return true;
@@ -2073,7 +2536,10 @@ def({
       radius: 0.6,
       particle: "",
       trail: (pos, age) => {
+        fx(dim, "fendas:glow", pos, { color: [color[0], color[1], color[2], 0.55], size: 1.3 + 0.15 * Math.sin(age * 0.8), life: 0.1 });
         fx(dim, "fendas:orb", pos, { color, size: 0.45 + 0.06 * Math.sin(age), life: 0.1 });
+        const oa = age * 0.9;
+        fx(dim, "fendas:twinkle", add(pos, { x: Math.cos(oa) * 0.45, y: Math.sin(oa * 1.3) * 0.3, z: Math.sin(oa) * 0.45 }), { color: COL.arcanoClaro, size: 0.16, life: 0.25 });
         fx(dim, "fendas:mote", pos, { color: COL.arcanoClaro, count: 2, speed: 0.4, size: 0.09 });
         if (age % 3 === 0) fx(dim, "fendas:runes", pos, { color, radius: 0.35, count: 1, size: 0.14 });
       },
@@ -2114,7 +2580,7 @@ def({
       a.removeEffect("wither");
       fx(dim, "fendas:column", a.location, { color: COL.sagrado, radius: 0.6, count: 26, speed: 3 });
       const al = { ...a.location };
-      system7.runTimeout(() => fx(dim, "fendas:mote", up(al, 2.2), { color: COL.branco, count: 8, speed: 0.6, size: 0.15 }), 6);
+      system11.runTimeout(() => fx(dim, "fendas:mote", up(al, 2.2), { color: COL.branco, count: 8, speed: 0.6, size: 0.15 }), 6);
     }
     sound(dim, "beacon.power", p.location, 0.7, 1.5);
     sound(dim, "random.orb", p.location, 1, 0.6);
@@ -2287,15 +2753,32 @@ def({
       dealDamage(e, dmg, p);
       fx(dim, "fendas:burst", up(e.location, 1), { color, count: 18, speed: 4 });
     }
-    let prev = add(head, mul(dir, 0.8));
-    for (let s = 1.5; s < reach; s += 1.2) {
-      const jitter = { x: (Math.random() - 0.5) * 0.5, y: (Math.random() - 0.5) * 0.5, z: (Math.random() - 0.5) * 0.5 };
+    const start2 = add(head, mul(dir, 0.8));
+    const end = add(head, mul(dir, reach));
+    for (let s = 0.8; s < reach; s += 0.9) {
+      const at = add(head, mul(dir, s + 0.45));
+      fx(dim, "fendas:streak", at, { color: [1, 1, 1, 1], dir, radius: 1.3, size: crit ? 0.16 : 0.11, life: 0.28 });
+      fx(dim, "fendas:streak", at, { color: [color[0], color[1], color[2], 0.7], dir, radius: 1.4, size: crit ? 0.6 : 0.42, life: 0.36 });
+    }
+    let prev = start2;
+    for (let s = 1.5; s < reach; s += 1.1) {
+      const jitter = { x: (Math.random() - 0.5) * 0.7, y: (Math.random() - 0.5) * 0.7, z: (Math.random() - 0.5) * 0.7 };
       const cur = add(add(head, mul(dir, s)), jitter);
-      line(dim, "fendas:mote", prev, cur, 0.3, { color, size: 0.11, life: 0.22, speed: 0 });
-      if (Math.random() < 0.4) fx(dim, "fendas:bolt", cur, { color, count: 1, size: 0.3 });
+      const seg = sub(cur, prev);
+      const sl = Math.hypot(seg.x, seg.y, seg.z) || 1;
+      fx(dim, "fendas:streak", add(prev, mul(seg, 0.5)), { color, dir: mul(seg, 1 / sl), radius: sl, size: 0.09, life: 0.2 });
+      if (Math.random() < 0.35) {
+        const bd = norm(add(dir, { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.3) * 1.4, z: (Math.random() - 0.5) * 1.6 }));
+        fx(dim, "fendas:streak", add(cur, mul(bd, 0.5)), { color, dir: bd, radius: 1, size: 0.06, life: 0.18 });
+      }
+      if (Math.random() < 0.5) fx(dim, "fendas:bolt", cur, { color, count: 1, size: 0.3 });
       prev = cur;
     }
-    fx(dim, "fendas:burst", add(head, mul(dir, reach)), { color, count: 20, speed: 4 });
+    fx(dim, "fendas:glow", start2, { color: [color[0], color[1], color[2], 0.8], size: 1.4, life: 0.18 });
+    fx(dim, "fendas:glow", end, { color: [1, 1, 1, 0.9], size: 1.2, life: 0.1 });
+    fx(dim, "fendas:glow", end, { color: [color[0], color[1], color[2], 0.7], size: 2.4, life: 0.25 });
+    fx(dim, "fendas:burst", end, { color, count: 26, speed: 6, size: 0.1 });
+    fx(dim, "fendas:ring", end, { color, radius: 2, count: 24 });
     sound(dim, "ambient.weather.lightning.impact", p.location, 0.3, crit ? 0.8 : 1.6);
     afterSpell(p);
     return true;
@@ -2524,6 +3007,47 @@ function cycleAbility(p) {
   }
   fx(p.dimension, "fendas:mote", up(p.location, 1.2), { color: a.racial ? COL.sagrado : COL.arcanoClaro, count: 6, speed: 0.6 });
 }
+var CHANNEL = 9;
+var channeling = /* @__PURE__ */ new Set();
+var RITUAL_COL = {
+  orbe: COL.arcano,
+  luz: COL.sagrado,
+  bosque: COL.natureza,
+  maldicao: COL.maldicao,
+  lanca_raios: COL.raio,
+  encanto_feerico: COL.feerico
+};
+function handPoint(p) {
+  const { fwd, right } = basisFromYaw(p.getRotation().y);
+  const l = p.location;
+  return { x: l.x + right.x * 0.25 + fwd.x * 0.55, y: l.y + 1.25, z: l.z + right.z * 0.25 + fwd.z * 0.55 };
+}
+function ritualStart(p, col) {
+  const dim = p.dimension;
+  playAct(p, "channel");
+  fx(dim, "fendas:circle", up(p.location, 0.06), { color: col, radius: 3.2, life: 1.1 });
+  fx(dim, "fendas:runes", up(p.location, 0.1), { color: col, radius: 1.3, count: 10 });
+  fx(dim, "fendas:spiral", p.location, { color: col, radius: 0.9, count: 24, speed: 2.4 });
+  const h = handPoint(p);
+  fx(dim, "fendas:converge", h, { color: col, radius: 1.7, life: CHANNEL / 20, count: 70 });
+  for (let k = 0; k < CHANNEL; k += 2)
+    system11.runTimeout(() => {
+      if (!p.isValid) return;
+      const hp = handPoint(p);
+      fx(p.dimension, "fendas:glow", hp, { color: [col[0], col[1], col[2], 0.7], size: 0.4 + k * 0.09, life: 0.12 });
+      fx(p.dimension, "fendas:glow", hp, { color: [1, 1, 1, 0.8], size: 0.15 + k * 0.03, life: 0.1 });
+    }, k);
+  sound(dim, "mob.evocation_illager.prepare_attack", p.location, 0.5, 1.5);
+}
+function ritualRelease(p, col) {
+  const dim = p.dimension;
+  const dir = aimDir(p);
+  const at = add(p.getHeadLocation(), add(mul(dir, 1.1), { x: 0, y: -0.25, z: 0 }));
+  fx(dim, "fendas:sigil", at, { color: col, dir, radius: 1.5, life: 0.5 });
+  fx(dim, "fendas:glow", at, { color: [1, 1, 1, 0.9], size: 1.2, life: 0.08 });
+  fx(dim, "fendas:glow", at, { color: [col[0], col[1], col[2], 0.7], size: 2, life: 0.2 });
+  fx(dim, "fendas:burst", at, { color: col, count: 16, speed: 4, size: 0.08 });
+}
 function castSelected(p) {
   const list2 = unlockedAbilities(p);
   if (!list2.length) return;
@@ -2542,7 +3066,7 @@ function castSelected(p) {
   }
   let mpCost = a.mp ?? 0;
   try {
-    const off = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot2.Offhand);
+    const off = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot5.Offhand);
     if (off?.getLore().some((l) => l.includes("fendas:cajado"))) mpCost *= 0.85;
   } catch {
   }
@@ -2554,6 +3078,35 @@ function castSelected(p) {
     p.onScreenDisplay.setActionBar("\xA7eStamina insuficiente");
     return;
   }
+  if ((a.mp ?? 0) > 0 && !channeling.has(p.id)) {
+    channeling.add(p.id);
+    r.cd.set(a.id, t + CHANNEL + 2);
+    const col = RITUAL_COL[a.id] ?? COL.arcano;
+    ritualStart(p, col);
+    system11.runTimeout(() => {
+      channeling.delete(p.id);
+      if (!p.isValid) return;
+      r.cd.delete(a.id);
+      if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
+        p.onScreenDisplay.setActionBar("\xA7bMana insuficiente");
+        return;
+      }
+      ritualRelease(p, col);
+      let ok2 = false;
+      try {
+        ok2 = a.cast(p);
+      } catch (e) {
+        console.warn("[Fendas] erro na habilidade", a.id, String(e));
+      }
+      if (!ok2) return;
+      if (mpCost) spendMp(p, mpCost);
+      if (a.st) spendSt(p, a.st);
+      r.cd.set(a.id, now() + a.cd);
+      r.lastCombat = now();
+    }, CHANNEL);
+    return;
+  }
+  if (channeling.has(p.id)) return;
   let ok = false;
   try {
     ok = a.cast(p);
@@ -2567,7 +3120,7 @@ function castSelected(p) {
   r.lastCombat = t;
 }
 function startAbilities() {
-  system7.runInterval(() => {
+  system11.runInterval(() => {
     const t = now();
     for (let i = zones.length - 1; i >= 0; i--) {
       const z = zones[i];
@@ -2585,7 +3138,7 @@ function startAbilities() {
       }
     }
   }, 20);
-  world6.afterEvents.entityDie.subscribe((ev) => {
+  world9.afterEvents.entityDie.subscribe((ev) => {
     const e = ev.deadEntity;
     let m;
     try {
@@ -2594,7 +3147,7 @@ function startAbilities() {
       return;
     }
     if (now() >= m.cursedUntil || !m.cursedBy) return;
-    const owner = world6.getAllPlayers().find((pl) => pl.id === m.cursedBy);
+    const owner = world9.getAllPlayers().find((pl) => pl.id === m.cursedBy);
     let loc, dim;
     try {
       loc = e.location;
@@ -2738,16 +3291,16 @@ function canAct(p) {
   return true;
 }
 var DODGEABLE = /* @__PURE__ */ new Set([
-  EntityDamageCause2.entityAttack,
-  EntityDamageCause2.projectile,
-  EntityDamageCause2.entityExplosion,
-  EntityDamageCause2.blockExplosion,
-  EntityDamageCause2.magic,
-  EntityDamageCause2.sonicBoom,
-  EntityDamageCause2.ramAttack,
-  EntityDamageCause2.maceSmash,
-  EntityDamageCause2.lightning,
-  EntityDamageCause2.fireworks
+  EntityDamageCause3.entityAttack,
+  EntityDamageCause3.projectile,
+  EntityDamageCause3.entityExplosion,
+  EntityDamageCause3.blockExplosion,
+  EntityDamageCause3.magic,
+  EntityDamageCause3.sonicBoom,
+  EntityDamageCause3.ramAttack,
+  EntityDamageCause3.maceSmash,
+  EntityDamageCause3.lightning,
+  EntityDamageCause3.fireworks
 ]);
 var marks = /* @__PURE__ */ new Map();
 function getMarks(e) {
@@ -2775,11 +3328,12 @@ function addPosture(e, amount) {
   if (m.post >= postureMax(e)) {
     m.post = 0;
     m.stunUntil = t + 40;
-    system8.run(() => {
+    system12.run(() => {
       if (!alive(e)) return;
       try {
         e.addEffect("slowness", 40, { amplifier: 6, showParticles: false });
         e.addEffect("weakness", 40, { amplifier: 2, showParticles: false });
+        react(e, "stagger");
         const c = { ...e.location, y: e.location.y + 1.2 };
         fx(e.dimension, "fendas:shards", c, { color: COL.sagrado, count: 24, speed: 5, radius: 0.4 });
         fx(e.dimension, "fendas:ring", c, { color: COL.branco, radius: 2.5, count: 32 });
@@ -2845,7 +3399,7 @@ function onHurtBefore(ev) {
         r.st = Math.min(dmax, r.st + PERFECT_REFUND);
         r.perfectBonusUntil = t + 60;
       }
-      system8.run(() => {
+      system12.run(() => {
         fx(p.dimension, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: COL.branco, count: perfect ? 22 : 14, speed: perfect ? 4.5 : 3, size: 0.1 });
         fx(p.dimension, "fendas:ring", { ...p.location, y: p.location.y + 0.2 }, { color: COL.vento, radius: perfect ? 2 : 1.5, count: 20 });
         sound(p.dimension, "random.orb", p.location, 0.5, perfect ? 2.2 : 2);
@@ -2864,7 +3418,7 @@ function onHurtBefore(ev) {
       if (typeof dm === "number") dmg *= dm;
     }
     ev.damage = dmg;
-    if (src || cause === EntityDamageCause2.projectile) r.lastCombat = t;
+    if (src || cause === EntityDamageCause3.projectile) r.lastCombat = t;
   }
   const ap = attackerPlayer(ev);
   if (ap && target.typeId !== "minecraft:player") {
@@ -2872,8 +3426,8 @@ function onHurtBefore(ev) {
     const r = getRT(ap);
     r.lastCombat = t;
     let mult = 1;
-    if (cause === EntityDamageCause2.entityAttack) {
-      const mainhand = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot3.Mainhand);
+    if (cause === EntityDamageCause3.entityAttack) {
+      const mainhand = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot6.Mainhand);
       let base2 = ev.damage;
       if (d.cls === "monge" && !mainhand) base2 = Math.max(base2, 6) * (1 + 0.02 * (total(d, "des") - 1));
       ev.damage = base2;
@@ -2883,7 +3437,7 @@ function onHurtBefore(ev) {
       if (t < r.weakUntil || exhausted(ap)) mult *= WEAK_MULT;
       if (isBehind(ap, target)) {
         mult *= d.cls === "assassino" ? 2.2 : 1.5;
-        system8.run(() => {
+        system12.run(() => {
           const c = { ...target.location, y: target.location.y + 1.2 };
           particle(target.dimension, "minecraft:critical_hit_emitter", c);
           fx(target.dimension, "fendas:burst", c, { color: COL.sangue, count: 16, speed: 4, size: 0.1 });
@@ -2916,7 +3470,7 @@ function onHurtBefore(ev) {
       }
       const L = lore(mainhand);
       if (heavy && L.includes("fendas:lamina") && Math.random() < 0.3) {
-        system8.run(() => {
+        system12.run(() => {
           try {
             target.dimension.spawnEntity("minecraft:lightning_bolt", target.location);
           } catch {
@@ -2924,7 +3478,7 @@ function onHurtBefore(ev) {
         });
       }
       if (heavy) {
-        system8.run(() => {
+        system12.run(() => {
           if (!alive(target) || !alive(ap)) return;
           const dir = norm(sub(target.location, ap.location));
           try {
@@ -2943,7 +3497,7 @@ function onHurtBefore(ev) {
       }
       if (comboFam && comboStepUsed === comboFam.steps) {
         const dmgSnapshot = ev.damage * mult;
-        system8.run(() => {
+        system12.run(() => {
           if (!alive(target) || !alive(ap)) return;
           const dir = norm(sub(target.location, ap.location));
           try {
@@ -2966,7 +3520,7 @@ function onHurtBefore(ev) {
         });
         r.comboStep = 0;
       }
-    } else if (cause === EntityDamageCause2.projectile) {
+    } else if (cause === EntityDamageCause3.projectile) {
       mult *= 1 + 0.04 * (total(d, "des") - 1);
       if (d.cls === "arqueiro") {
         try {
@@ -2988,7 +3542,7 @@ function onHurtBefore(ev) {
   }
   if (target.typeId !== "minecraft:player") {
     const hm = target.getDynamicProperty("fendas:hpmul");
-    if (typeof hm === "number" && hm > 0 && cause !== EntityDamageCause2.override && cause !== EntityDamageCause2.void && cause !== EntityDamageCause2.selfDestruct) ev.damage /= hm;
+    if (typeof hm === "number" && hm > 0 && cause !== EntityDamageCause3.override && cause !== EntityDamageCause3.void && cause !== EntityDamageCause3.selfDestruct) ev.damage /= hm;
   }
   for (const h of hurtHooks) {
     try {
@@ -3005,7 +3559,7 @@ function onHurtBefore(ev) {
       if (!falling.has(p.id)) {
         falling.add(p.id);
         const killer = ev.damageSource.damagingEntity;
-        system8.run(() => {
+        system12.run(() => {
           falling.delete(p.id);
           if (alive(p)) fallHandler(p, killer);
         });
@@ -3142,12 +3696,12 @@ function tryMantle(p) {
   }
 }
 function startCombat() {
-  world7.beforeEvents.entityHurt.subscribe(onHurtBefore);
-  world7.afterEvents.entityDie.subscribe((ev) => {
+  world10.beforeEvents.entityHurt.subscribe(onHurtBefore);
+  world10.afterEvents.entityDie.subscribe((ev) => {
     const id = ev.deadEntity.id;
-    system8.runTimeout(() => forgetMarks(id), 5);
+    system12.runTimeout(() => forgetMarks(id), 5);
   });
-  world7.afterEvents.playerSwingStart.subscribe((ev) => {
+  world10.afterEvents.playerSwingStart.subscribe((ev) => {
     if (ev.swingSource !== "Attack") return;
     const p = ev.player;
     const d = getData(p);
@@ -3160,9 +3714,9 @@ function startCombat() {
     if (heavy) {
       r.heavyUntil = t + 8;
       r.comboStep = 0;
-      const mainhandHeavy = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot3.Mainhand);
+      const mainhandHeavy = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot6.Mainhand);
       const heavyFam = weaponFamily(mainhandHeavy);
-      system8.run(() => {
+      system12.run(() => {
         const act = heavyActId(heavyFam.id);
         playAct(p, act);
         swingTrail(p, act, heavyFam.color, true);
@@ -3170,7 +3724,7 @@ function startCombat() {
       });
     } else {
       r.heavyUntil = 0;
-      const mainhand = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot3.Mainhand);
+      const mainhand = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot6.Mainhand);
       const fam = weaponFamily(mainhand);
       const gap = t - r.lastSwingTick;
       let step;
@@ -3195,7 +3749,7 @@ function startCombat() {
       if (spam) cost *= 1.4;
       const big = step === fam.steps;
       const actId = big ? finisherActId(fam.id) : comboActId(fam.id, step);
-      system8.run(() => {
+      system12.run(() => {
         playAct(p, actId);
         swingTrail(p, actId, fam.color, big);
         hitFeel(p, big ? "finisher" : step > 1 ? "combo" : "light");
@@ -3203,7 +3757,7 @@ function startCombat() {
     }
     if (exhausted(p) || !spendSt(p, cost)) r.weakUntil = now() + 8;
   });
-  world7.afterEvents.playerButtonInput.subscribe((ev) => {
+  world10.afterEvents.playerButtonInput.subscribe((ev) => {
     const p = ev.player;
     if (ev.newButtonState !== ButtonState.Pressed) return;
     const d = getData(p);
@@ -3236,10 +3790,10 @@ function startCombat() {
     }
   });
   let k = 0;
-  system8.runInterval(() => {
+  system12.runInterval(() => {
     const t = now();
     k++;
-    for (const p of world7.getAllPlayers()) {
+    for (const p of world10.getAllPlayers()) {
       try {
         const d = getData(p);
         const r = getRT(p);
@@ -3274,7 +3828,7 @@ function startCombat() {
 }
 
 // src/combat/vfx.ts
-import { EquipmentSlot as EquipmentSlot4, system as system9, world as world8 } from "@minecraft/server";
+import { EquipmentSlot as EquipmentSlot7, system as system13, world as world11 } from "@minecraft/server";
 var AURAS = [
   ["fire_aspect", 1, "fendas:embers", COL.fogo, "minecraft:basic_flame_particle", 0.9],
   ["flame", 1, "fendas:embers", COL.fogo, "minecraft:basic_flame_particle", 0.8],
@@ -3305,10 +3859,10 @@ function handPos(p) {
   };
 }
 function startVfx() {
-  system9.runInterval(() => {
-    for (const p of world8.getAllPlayers()) {
+  system13.runInterval(() => {
+    for (const p of world11.getAllPlayers()) {
       try {
-        const item = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot4.Mainhand);
+        const item = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot7.Mainhand);
         if (!item) continue;
         const parts = [];
         const ench = item.getComponent("minecraft:enchantable");
@@ -3339,7 +3893,7 @@ function startVfx() {
 }
 
 // src/test/vitrine.ts
-import { Player as Player13, system as system10, world as world9 } from "@minecraft/server";
+import { Player as Player16, system as system14, world as world12 } from "@minecraft/server";
 var SHOW = [
   ["C\xEDrculo m\xE1gico", "fendas:circle", { color: COL.arcano, radius: 4, life: 1.5 }, "cast_raise"],
   ["Runas", "fendas:runes", { color: COL.arcano, radius: 1.5, count: 12 }],
@@ -3379,12 +3933,12 @@ function runVitrine(p, want) {
     else p.sendMessage("\xA77Efeitos: " + SHOW.map(([, id]) => id.replace("fendas:", "")).join(", "));
     return;
   }
-  SHOW.forEach((_, i) => system10.runTimeout(() => show(p, i), i * 40));
+  SHOW.forEach((_, i) => system14.runTimeout(() => show(p, i), i * 40));
 }
 function startVitrine() {
-  system10.afterEvents.scriptEventReceive.subscribe((ev) => {
+  system14.afterEvents.scriptEventReceive.subscribe((ev) => {
     if (ev.id !== "fendas:vitrine") return;
-    const ps = ev.sourceEntity instanceof Player13 ? [ev.sourceEntity] : world9.getAllPlayers();
+    const ps = ev.sourceEntity instanceof Player16 ? [ev.sourceEntity] : world12.getAllPlayers();
     const want = ev.message.trim().toLowerCase();
     for (const p of ps) {
       if (want) {
@@ -3392,13 +3946,13 @@ function startVitrine() {
         if (i >= 0) show(p, i);
         continue;
       }
-      SHOW.forEach((_, i) => system10.runTimeout(() => show(p, i), i * 40));
+      SHOW.forEach((_, i) => system14.runTimeout(() => show(p, i), i * 40));
     }
   });
 }
 
 // src/core/soulbound.ts
-import { ItemStack as ItemStack3, system as system11, world as world10 } from "@minecraft/server";
+import { ItemStack as ItemStack4, system as system15, world as world13 } from "@minecraft/server";
 var ESSENTIAL = /* @__PURE__ */ new Set(["fendas:emblema", "fendas:diario", "fendas:fragmento_fenda"]);
 var LEGEND_MARKS = ["fendas:lamina", "fendas:arco", "fendas:cajado", "fendas:asa"];
 function isSoulbound(it) {
@@ -3430,7 +3984,7 @@ function restoreEssentials(p, quiet = false) {
   const back = [];
   for (const [id, name] of [["fendas:emblema", "Emblema"], ["fendas:diario", "Di\xE1rio"]]) {
     if (has(p, id)) continue;
-    const it = new ItemStack3(id, 1);
+    const it = new ItemStack4(id, 1);
     it.keepOnDeath = true;
     const left = p.getComponent("minecraft:inventory")?.container?.addItem(it);
     if (left) p.dimension.spawnItem(left, p.location);
@@ -3440,9 +3994,9 @@ function restoreEssentials(p, quiet = false) {
   return back;
 }
 function startSoulbound() {
-  world10.afterEvents.playerSpawn.subscribe((ev) => {
+  world13.afterEvents.playerSpawn.subscribe((ev) => {
     const p = ev.player;
-    system11.runTimeout(() => {
+    system15.runTimeout(() => {
       try {
         if (!p.isValid) return;
         bindInventory(p);
@@ -3451,8 +4005,8 @@ function startSoulbound() {
       }
     }, ev.initialSpawn ? 60 : 10);
   });
-  system11.runInterval(() => {
-    for (const p of world10.getAllPlayers())
+  system15.runInterval(() => {
+    for (const p of world13.getAllPlayers())
       try {
         bindInventory(p);
       } catch {
@@ -3460,121 +4014,8 @@ function startSoulbound() {
   }, 100);
 }
 
-// src/core/camera.ts
-import { system as system12, world as world11 } from "@minecraft/server";
-import { EasingType } from "@minecraft/server";
-var MODE_KEY = "fendas:camMode";
-var DEFAULT_MODE = "vanilla";
-var PRESET_ID = {
-  vanilla: null,
-  ombro: "fendas:ombro",
-  ombro_esq: "fendas:ombro_esq",
-  batalha: "fendas:batalha"
-};
-function isCameraMode(v) {
-  return v === "vanilla" || v === "ombro" || v === "ombro_esq" || v === "batalha";
-}
-function getCameraMode(p) {
-  try {
-    const v = p.getDynamicProperty(MODE_KEY);
-    if (isCameraMode(v)) return v;
-  } catch {
-  }
-  return DEFAULT_MODE;
-}
-function applyPreset(p, mode) {
-  try {
-    const id = PRESET_ID[mode];
-    if (!id) p.camera.clear();
-    else p.camera.setCamera(id);
-    return true;
-  } catch (e) {
-    log("c\xE2mera: setCamera falhou", mode, String(e));
-    return false;
-  }
-}
-function reapplyCameraMode(p) {
-  applyPreset(p, getCameraMode(p));
-}
-function setCameraMode(p, mode) {
-  try {
-    p.setDynamicProperty(MODE_KEY, mode);
-  } catch (e) {
-    log("c\xE2mera: setDynamicProperty falhou", String(e));
-    return false;
-  }
-  return applyPreset(p, mode);
-}
-var CAMERA_LABEL = {
-  vanilla: "Padr\xE3o",
-  ombro: "Ombro (direita)",
-  ombro_esq: "Ombro (esquerda)",
-  batalha: "Batalha (larga)"
-};
-function startCameraSystem() {
-  world11.afterEvents.playerSpawn.subscribe((ev) => {
-    system12.runTimeout(() => {
-      try {
-        if (ev.player.isValid) reapplyCameraMode(ev.player);
-      } catch {
-      }
-    }, 5);
-  });
-  world11.afterEvents.playerDimensionChange.subscribe((ev) => {
-    system12.runTimeout(() => {
-      try {
-        if (ev.player.isValid) reapplyCameraMode(ev.player);
-      } catch {
-      }
-    }, 5);
-  });
-}
-function zefiraIntroCam(players, bossLoc, opts = {}) {
-  const totalSec = opts.seconds ?? 2;
-  const wide = /* @__PURE__ */ new Map();
-  for (const p of players) {
-    try {
-      if (!p.isValid) continue;
-      const dir = norm(sub(bossLoc, p.location));
-      const camPos = { x: bossLoc.x - dir.x * 9, y: bossLoc.y + 5.5, z: bossLoc.z - dir.z * 9 };
-      wide.set(p.id, camPos);
-      p.camera.setCamera("minecraft:free", { location: camPos, facingLocation: bossLoc });
-    } catch (e) {
-      log("c\xE2mera z\xE9fira: setCamera inicial falhou", String(e));
-    }
-  }
-  system12.runTimeout(() => {
-    for (const p of players) {
-      try {
-        if (!p.isValid) continue;
-        const start2 = wide.get(p.id);
-        if (!start2) continue;
-        const dir = norm(sub(bossLoc, p.location));
-        const closer = { x: bossLoc.x - dir.x * 4.5, y: bossLoc.y + 2.5, z: bossLoc.z - dir.z * 4.5 };
-        p.camera.setCamera("minecraft:free", {
-          location: closer,
-          facingLocation: bossLoc,
-          easeOptions: { easeTime: Math.max(0.3, totalSec - 0.5), easeType: EasingType.OutSine }
-        });
-      } catch (e) {
-        log("c\xE2mera z\xE9fira: ease falhou", String(e));
-      }
-    }
-  }, 4);
-  system12.runTimeout(() => {
-    for (const p of players) {
-      try {
-        if (!p.isValid) continue;
-        p.camera.clear();
-        reapplyCameraMode(p);
-      } catch {
-      }
-    }
-  }, Math.round(totalSec * 20));
-}
-
 // src/realm/mobs.ts
-import { ItemStack as ItemStack4, system as system13, world as world12 } from "@minecraft/server";
+import { ItemStack as ItemStack5, system as system16, world as world14 } from "@minecraft/server";
 var MOBS = {
   gaivoto: {
     name: "Gaivoto",
@@ -3758,7 +4199,7 @@ function killerOf(src) {
   return void 0;
 }
 function startMobs() {
-  world12.afterEvents.entityDie.subscribe((ev) => {
+  world14.afterEvents.entityDie.subscribe((ev) => {
     const dead = ev.deadEntity;
     const killer = killerOf(ev.damageSource);
     let kind = "";
@@ -3795,7 +4236,7 @@ function startMobs() {
     for (const pl of looters) {
       const got = [];
       for (const [item, ch, lo, hi] of custom?.drops ?? [])
-        if (Math.random() < ch) got.push(new ItemStack4(item, lo + Math.floor(Math.random() * (hi - lo + 1))));
+        if (Math.random() < ch) got.push(new ItemStack5(item, lo + Math.floor(Math.random() * (hi - lo + 1))));
       if (got.length) lootFx(pl, got);
     }
     if (isNemesis) {
@@ -3806,7 +4247,7 @@ function startMobs() {
         nemesisSave(all);
         broadcast(`\xA76\u2605 ${killer.name} derrotou ${nemesisLabel(n)}\xA76!`);
       }
-      for (const pl of looters) lootFx(pl, [new ItemStack4("fendas:selo_vento", 1), new ItemStack4("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1))]);
+      for (const pl of looters) lootFx(pl, [new ItemStack5("fendas:selo_vento", 1), new ItemStack5("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1))]);
     }
     for (const h of killHooks) {
       try {
@@ -3825,7 +4266,7 @@ function startMobs() {
     const n = nemesisAll()[id];
     if (n?.affixes.includes("vampirico")) {
       const amt = ev.damage * 0.5;
-      system13.run(() => {
+      system16.run(() => {
         if (!alive(src)) return;
         const h = src.getComponent("minecraft:health");
         if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amt));
@@ -3833,11 +4274,11 @@ function startMobs() {
       });
     }
   });
-  system13.runInterval(() => {
+  system16.runInterval(() => {
     for (const dimId2 of ["fendas:arquipelago", "fendas:expedicoes", "overworld"]) {
       let dim;
       try {
-        dim = world12.getDimension(dimId2);
+        dim = world14.getDimension(dimId2);
       } catch {
         continue;
       }
@@ -3854,7 +4295,7 @@ function startMobs() {
       }
     }
   }, 20);
-  world12.afterEvents.entityDie.subscribe((ev) => {
+  world14.afterEvents.entityDie.subscribe((ev) => {
     const e = ev.deadEntity;
     let id, loc, dim;
     try {
@@ -3867,7 +4308,7 @@ function startMobs() {
     if (typeof id !== "string") return;
     const n = nemesisAll()[id];
     if (n?.affixes.includes("explosivo")) {
-      system13.runTimeout(() => {
+      system16.runTimeout(() => {
         try {
           dim.createExplosion(loc, 3, { breaksBlocks: false });
         } catch {
@@ -3903,7 +4344,7 @@ function rewardItems(p, items) {
 }
 
 // src/realm/arquipelago.ts
-import { BlockVolume, EquipmentSlot as EquipmentSlot5, system as system14, world as world13 } from "@minecraft/server";
+import { BlockVolume, EquipmentSlot as EquipmentSlot8, system as system17, world as world15 } from "@minecraft/server";
 var ISLANDS = [
   { id: "santuario", name: "Santu\xE1rio dos Ventos", c: { x: 0, y: 100, z: 0 }, r: 22, depth: 26, kind: "santuario", trees: ["minecraft:fancy_oak_tree_feature"] },
   { id: "ninho", name: "Ninho Partido", c: { x: 64, y: 124, z: -26 }, r: 15, depth: 18, kind: "recurso", mobs: [["gaivoto", 3], ["brisante", 2]], trees: ["minecraft:birch_tree_feature"], ores: 12 },
@@ -3945,7 +4386,7 @@ var PAD_LAYOUT = [
 var GEN_VERSION = 1;
 var genPromise;
 function arqDim() {
-  return world13.getDimension(DIM_ARQ);
+  return world15.getDimension(DIM_ARQ);
 }
 var isGenerated = () => worldGet("arq_gen", 0) >= GEN_VERSION;
 function awaitJob(gen) {
@@ -3958,32 +4399,32 @@ function awaitJob(gen) {
       }
       resolve();
     }
-    system14.runJob(wrap());
+    system17.runJob(wrap());
   });
 }
 async function withArea(dim, id, from, to, fn) {
-  const tam = world13.tickingAreaManager;
+  const tam = world15.tickingAreaManager;
   const opts = { dimension: dim, from, to };
   try {
     if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
     if (!tam.hasCapacity(opts)) log("ticking area sem capacidade:", id, `${tam.chunkCount}/${tam.maxChunkCount}`);
-    const t0 = system14.currentTick;
+    const t0 = system17.currentTick;
     let timedOut = false;
     await Promise.race([
       tam.createTickingArea(id, opts),
-      new Promise((r) => system14.runTimeout(() => (timedOut = true, r()), 60))
+      new Promise((r) => system17.runTimeout(() => (timedOut = true, r()), 60))
     ]);
     if (timedOut) {
       log("ticking area demorou >3 s, tentando de novo:", id);
       tam.removeTickingArea(id);
-      await system14.waitTicks(10);
+      await system17.waitTicks(10);
       let again = false;
       await Promise.race([
         tam.createTickingArea(id, opts).then(() => again = true),
-        new Promise((r) => system14.runTimeout(() => r(), 400))
+        new Promise((r) => system17.runTimeout(() => r(), 400))
       ]);
       if (!again) log("ticking area n\xE3o carregou:", id);
-    } else if (system14.currentTick - t0 > 40) log("ticking area lenta:", id, system14.currentTick - t0, "ticks");
+    } else if (system17.currentTick - t0 > 40) log("ticking area lenta:", id, system17.currentTick - t0, "ticks");
   } catch (e) {
     log("ticking area falhou", id, String(e));
   }
@@ -4247,13 +4688,13 @@ function goHome(p) {
   const h = d.home;
   try {
     if (h) {
-      p.teleport({ x: h.x, y: h.y, z: h.z }, { dimension: world13.getDimension(h.d) });
+      p.teleport({ x: h.x, y: h.y, z: h.z }, { dimension: world15.getDimension(h.d) });
     } else {
       const sp = p.getSpawnPoint();
       if (sp) p.teleport({ x: sp.x, y: sp.y, z: sp.z }, { dimension: sp.dimension });
       else {
-        const ds = world13.getDefaultSpawnLocation();
-        const ow = world13.getDimension("overworld");
+        const ds = world15.getDefaultSpawnLocation();
+        const ow = world15.getDimension("overworld");
         p.teleport({ x: ds.x + 0.5, y: ds.y > 320 ? 100 : ds.y, z: ds.z + 0.5 }, { dimension: ow, checkForBlocks: false });
         if (ds.y > 320) p.addEffect("slow_falling", 400, { amplifier: 0 });
       }
@@ -4380,11 +4821,11 @@ function startRealm() {
     rescue(p, killer ? "Derrubado em combate" : "Derrubado");
   });
   let k = 0;
-  system14.runInterval(() => {
+  system17.runInterval(() => {
     if (!isGenerated()) return;
     k++;
     const pads = worldGet("arq_pads", []);
-    for (const p of world13.getPlayers({})) {
+    for (const p of world15.getPlayers({})) {
       try {
         if (p.dimension.id !== DIM_ARQ) continue;
         const loc = p.location;
@@ -4413,12 +4854,12 @@ function startRealm() {
         }
         if (k % 8 === 0) {
           const eq = p.getComponent("minecraft:equippable");
-          const chest = eq?.getEquipment(EquipmentSlot5.Chest);
+          const chest = eq?.getEquipment(EquipmentSlot8.Chest);
           if (chest && chest.getLore().some((l) => l.includes("fendas:asa"))) {
             const dur = chest.getComponent("minecraft:durability");
             if (dur && dur.damage > 0) {
               dur.damage = 0;
-              eq.setEquipment(EquipmentSlot5.Chest, chest);
+              eq.setEquipment(EquipmentSlot8.Chest, chest);
             }
           }
         }
@@ -4426,7 +4867,7 @@ function startRealm() {
       }
     }
   }, 5);
-  system14.runInterval(() => {
+  system17.runInterval(() => {
     try {
       spawnTick();
     } catch (e) {
@@ -4498,10 +4939,10 @@ async function reskinArchipelago(report = log) {
 }
 
 // src/boss/zefira.ts
-import { ItemStack as ItemStack6, system as system15, world as world14 } from "@minecraft/server";
+import { ItemStack as ItemStack7, system as system18, world as world16 } from "@minecraft/server";
 
 // src/core/items.ts
-import { ItemStack as ItemStack5 } from "@minecraft/server";
+import { ItemStack as ItemStack6 } from "@minecraft/server";
 var MODIFIERS = {
   ventos: { name: "Ventos Fortes", desc: "Rajadas peri\xF3dicas empurram", bonus: 0.1 },
   blindados: { name: "Inimigos Blindados", desc: "Mobs com +30% de vida efetiva", bonus: 0.15 },
@@ -4523,7 +4964,7 @@ function makeKey(lvl, mods, seed) {
     }
   }
   const s = seed ?? rand.int(1, 2e9);
-  const it = new ItemStack5("fendas:chave_expedicao", 1);
+  const it = new ItemStack6("fendas:chave_expedicao", 1);
   it.nameTag = `\xA7bChave de Expedi\xE7\xE3o \xA7fNv ${lv}`;
   it.setLore([
     ...m.length ? m.map((x) => `\xA7c\u2022 ${MODIFIERS[x].name} \xA77(${MODIFIERS[x].desc})`) : ["\xA77Sem modificadores"],
@@ -4543,22 +4984,22 @@ function makeLegendary(kind) {
   let it;
   switch (kind) {
     case "lamina":
-      it = new ItemStack5("minecraft:diamond_sword", 1);
+      it = new ItemStack6("minecraft:diamond_sword", 1);
       it.nameTag = "\xA76L\xE2mina Tempestuosa";
       it.setLore(["\xA77Golpes pesados t\xEAm 30% de chance de", "\xA77invocar um raio.", "\xA78fendas:lamina"]);
       break;
     case "arco":
-      it = new ItemStack5("minecraft:bow", 1);
+      it = new ItemStack6("minecraft:bow", 1);
       it.nameTag = "\xA76Arco do C\xE9u Partido";
       it.setLore(["\xA77Flechas empurram os inimigos com for\xE7a.", "\xA78fendas:arco"]);
       break;
     case "cajado":
-      it = new ItemStack5("fendas:cajado_ventania", 1);
+      it = new ItemStack6("fendas:cajado_ventania", 1);
       it.nameTag = "\xA76Cajado da Ventania";
       it.setLore(["\xA77Na m\xE3o secund\xE1ria: habilidades com mana", "\xA77custam 15% menos.", "\xA78fendas:cajado"]);
       break;
     default:
-      it = new ItemStack5("minecraft:elytra", 1);
+      it = new ItemStack6("minecraft:elytra", 1);
       it.nameTag = "\xA76Asa de Z\xE9fira";
       it.setLore(["\xA77N\xE3o se desgasta no Arquip\xE9lago.", "\xA78fendas:asa"]);
   }
@@ -4661,13 +5102,13 @@ function nearestPlayer(e) {
 }
 function telegraph(dim, c, ticks, r, part, done, color = COL.alerta) {
   let t = 0;
-  const id = system15.runInterval(() => {
+  const id = system18.runInterval(() => {
     t += 4;
     fx(dim, "fendas:alert", { ...c, y: c.y + 0.1 }, { color, radius: r * 2, life: 0.22 });
     fx(dim, "fendas:circle", { ...c, y: c.y + 0.12 }, { color, radius: Math.max(0.3, r * 2 * (t / ticks)), life: 0.22 });
     if (t % 8 === 0) ring(dim, part, { ...c, y: c.y + 0.2 }, r * (t / ticks), 12);
     if (t >= ticks) {
-      system15.clearRun(id);
+      system18.clearRun(id);
       done();
     }
   }, 4);
@@ -4714,7 +5155,7 @@ function plumas(st) {
   sound(dim, "mob.breeze.shoot", e.location, 1, 1.2);
   fx(dim, "fendas:feathers", { ...e.location, y: e.location.y + 2.5 }, { color: COL.raio, count: 12, speed: 1.5, radius: 0.8 });
   fx(dim, "fendas:orb", { ...e.location, y: e.location.y + 2.2 }, { color: COL.raio, size: 1.2, life: 0.6 });
-  system15.runTimeout(() => {
+  system18.runTimeout(() => {
     if (!alive(e) || !alive(t)) return;
     const origin = { ...e.location, y: e.location.y + 2 };
     const base2 = norm(sub({ ...t.location, y: t.location.y + 1 }, origin));
@@ -4749,10 +5190,10 @@ function olho(st) {
   sound(dim, "mob.breeze.idle_ground", e.location, 1, 0.5);
   for (const p of arenaPlayers()) msg(p, "\xA7c\xA7lO OLHO DO FURAC\xC3O! \xA7r\xA77Afaste-se ou esquive na hora certa!");
   let t = 0;
-  const id = system15.runInterval(() => {
+  const id = system18.runInterval(() => {
     t += 5;
     if (!alive(e)) {
-      system15.clearRun(id);
+      system18.clearRun(id);
       return;
     }
     ring(dim, "minecraft:white_smoke_particle", { ...e.location, y: e.location.y + 0.5 }, 16 - t / 50 * 11, 14);
@@ -4768,7 +5209,7 @@ function olho(st) {
         }
     }
     if (t >= 50) {
-      system15.clearRun(id);
+      system18.clearRun(id);
       particle(dim, "minecraft:huge_explosion_emitter", e.location);
       fx(dim, "fendas:ring", { ...e.location, y: e.location.y + 0.4 }, { color: COL.raio, radius: 6, count: 80, size: 0.35 });
       fx(dim, "fendas:burst", { ...e.location, y: e.location.y + 1 }, { color: COL.branco, count: 60, speed: 8 });
@@ -4972,7 +5413,7 @@ function onDeath(dead) {
   const legs = ["lamina", "arco", "cajado", "asa"];
   for (const p of players) {
     addXp(p, 1500, "Z\xE9fira");
-    rewardItems(p, [new ItemStack6("fendas:pena_celeste", 40), new ItemStack6("fendas:coracao_tempestade", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
+    rewardItems(p, [new ItemStack7("fendas:pena_celeste", 40), new ItemStack7("fendas:coracao_tempestade", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
     try {
       showTitle(p, "\xA76Tempestade Domada", { subtitle: first ? "\xA7eA Era II come\xE7ou: n\xEDvel m\xE1ximo 35" : "\xA77Z\xE9fira voltar\xE1", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
     } catch {
@@ -5003,10 +5444,10 @@ function startBoss() {
     const c = ev.damageSource.cause;
     if (c === "fall" || c === "void" || c === "lightning" || c === "suffocation") ev.cancel = true;
   });
-  world14.afterEvents.entityDie.subscribe((ev) => {
+  world16.afterEvents.entityDie.subscribe((ev) => {
     if (ev.deadEntity.typeId === BOSS) onDeath(ev.deadEntity);
   });
-  system15.runInterval(() => {
+  system18.runInterval(() => {
     try {
       tick();
     } catch (e) {
@@ -5016,7 +5457,7 @@ function startBoss() {
 }
 
 // src/dungeon/expedicao.ts
-import { BlockPermutation as BlockPermutation2, BlockVolume as BlockVolume2, ItemStack as ItemStack7, system as system16, world as world15 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation2, BlockVolume as BlockVolume2, ItemStack as ItemStack8, system as system19, world as world17 } from "@minecraft/server";
 var PALETTES = [
   { wall: "minecraft:stone_bricks", floor: "minecraft:polished_andesite", light: "minecraft:sea_lantern", accent: "minecraft:mossy_stone_bricks" },
   { wall: "minecraft:quartz_bricks", floor: "minecraft:smooth_quartz", light: "minecraft:sea_lantern", accent: "minecraft:light_blue_stained_glass" },
@@ -5031,7 +5472,7 @@ var exps = /* @__PURE__ */ new Map();
 var expeditions = () => [...exps.values()];
 var expHooks = [];
 var key = (i, j) => `${i},${j}`;
-var dimE = () => world15.getDimension(DIM_EXP);
+var dimE = () => world17.getDimension(DIM_EXP);
 function cellOrigin(e, r) {
   return { x: e.origin.x + r.i * CELL, y: e.origin.y, z: e.origin.z + r.j * CELL };
 }
@@ -5216,7 +5657,7 @@ function* buildRoom(e, r, R) {
   yield;
 }
 function lootFor(lvl, R) {
-  const out = [new ItemStack7("fendas:pena_celeste", 3 + lvl * 2 + R.int(0, 3))];
+  const out = [new ItemStack8("fendas:pena_celeste", 3 + lvl * 2 + R.int(0, 3))];
   const pool = [
     ["minecraft:iron_ingot", 3, 8],
     ["minecraft:gold_ingot", 2, 6],
@@ -5229,9 +5670,9 @@ function lootFor(lvl, R) {
   ];
   for (let k = 0; k < 2 + Math.floor(lvl / 3); k++) {
     const [id, lo, hi] = R.pick(pool);
-    out.push(new ItemStack7(id, R.int(lo, hi)));
+    out.push(new ItemStack8(id, R.int(lo, hi)));
   }
-  if (lvl >= 4 && R.chance(0.08 * lvl)) out.push(new ItemStack7("minecraft:netherite_scrap", 1));
+  if (lvl >= 4 && R.chance(0.08 * lvl)) out.push(new ItemStack8("minecraft:netherite_scrap", 1));
   return out;
 }
 var chests = /* @__PURE__ */ new Map();
@@ -5458,7 +5899,7 @@ function completeExpedition(e, r) {
   const players = dim.getPlayers({ location: c, maxDistance: 120 }).filter((p) => expOf(p) === e);
   for (const p of players) {
     addXp(p, (100 + 60 * e.lvl) * bonus, "Expedi\xE7\xE3o");
-    rewardItems(p, [new ItemStack7("fendas:pena_celeste", Math.round((4 + 2 * e.lvl) * bonus)), makeKey(Math.min(10, e.lvl + 1))]);
+    rewardItems(p, [new ItemStack8("fendas:pena_celeste", Math.round((4 + 2 * e.lvl) * bonus)), makeKey(Math.min(10, e.lvl + 1))]);
     try {
       showTitle(p, "\xA7aExpedi\xE7\xE3o conclu\xEDda", {
         subtitle: `\xA77${((now() - e.start) / 1200).toFixed(1)} min${timed ? " \xA7a(no tempo!)" : ""} \xB7 pise no portal azul para voltar`,
@@ -5551,7 +5992,7 @@ function tick2() {
       if (r.type === "armadilha" && tickN2 % 6 === 0) {
         const c = roomCenter(e, r);
         ring(dim, "minecraft:white_smoke_particle", { ...c, y: c.y + 0.5 }, 6, 20);
-        system16.runTimeout(() => {
+        system19.runTimeout(() => {
           if (!alive(p)) return;
           try {
             p.applyKnockback({ x: Math.random() < 0.5 ? 0.9 : -0.9, z: 0 }, 0.2);
@@ -5573,7 +6014,7 @@ function tick2() {
     if (e.mods.includes("ventos") && tickN2 % 10 === 0) {
       for (const p of inside) {
         particle(dim, "minecraft:wind_explosion_emitter", p.location);
-        system16.runTimeout(() => {
+        system19.runTimeout(() => {
           if (!alive(p)) return;
           const a = Math.random() * Math.PI * 2;
           try {
@@ -5602,7 +6043,7 @@ function startExpeditions() {
     }
     return true;
   });
-  world15.afterEvents.leverAction.subscribe((ev) => {
+  world17.afterEvents.leverAction.subscribe((ev) => {
     if (ev.dimension.id !== DIM_EXP || !ev.isPowered) return;
     const b = ev.block;
     for (const e of exps.values())
@@ -5622,7 +6063,7 @@ function startExpeditions() {
         } else {
           r.step = 0;
           sound(ev.dimension, "note.bass", b.location, 1, 0.5);
-          system16.runTimeout(() => {
+          system19.runTimeout(() => {
             for (const lp of r.levers)
               try {
                 ev.dimension.getBlock(lp)?.setPermutation(BlockPermutation2.resolve("minecraft:lever", { lever_direction: "up_north_south", open_bit: false }));
@@ -5634,7 +6075,7 @@ function startExpeditions() {
         }
       }
   });
-  world15.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  world17.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (ev.block.dimension.id !== DIM_EXP) return;
     const ch = chests.get(ckey(ev.block.location));
     if (!ch) return;
@@ -5642,7 +6083,7 @@ function startExpeditions() {
     if (!ev.isFirstEvent) return;
     const p = ev.player;
     const pos = { ...ev.block.location };
-    system16.run(() => {
+    system19.run(() => {
       try {
         openSharedChest(p, pos, ch);
       } catch (err) {
@@ -5650,10 +6091,10 @@ function startExpeditions() {
       }
     });
   });
-  world15.beforeEvents.playerBreakBlock.subscribe((ev) => {
+  world17.beforeEvents.playerBreakBlock.subscribe((ev) => {
     if (ev.block.dimension.id === DIM_EXP && chests.has(ckey(ev.block.location))) ev.cancel = true;
   });
-  world15.afterEvents.entityDie.subscribe((ev) => {
+  world17.afterEvents.entityDie.subscribe((ev) => {
     const d = ev.deadEntity;
     let loc;
     try {
@@ -5666,7 +6107,7 @@ function startExpeditions() {
       if (!e.mods.includes("sangue")) continue;
       if (Math.abs(loc.x - e.origin.x - 40) > 60 || Math.abs(loc.z - e.origin.z - 40) > 60) continue;
       particle(dimE(), "minecraft:lava_particle", loc);
-      system16.runTimeout(() => {
+      system19.runTimeout(() => {
         try {
           dimE().createExplosion(loc, 2, { breaksBlocks: false });
         } catch {
@@ -5674,7 +6115,7 @@ function startExpeditions() {
       }, 20);
     }
   });
-  system16.runInterval(() => {
+  system19.runInterval(() => {
     try {
       tick2();
     } catch (err) {
@@ -5684,7 +6125,7 @@ function startExpeditions() {
 }
 
 // src/quests/quests.ts
-import { ItemStack as ItemStack8, world as world16 } from "@minecraft/server";
+import { ItemStack as ItemStack9, world as world18 } from "@minecraft/server";
 var GIVERS_N = ["Ilda", "Brom", "Sefa", "Odran", "Maelis", "Tib\xFArcio", "Wren", "Ione", "Caspar", "N\xE1dia", "Otto", "L\xFAcia", "Dario", "Fenna"];
 var GIVERS_P = ["a cart\xF3grafa", "o ferreiro", "a guardi\xE3 do Santu\xE1rio", "o pescador de nuvens", "a herbalista", "o velho vigia", "a mercadora", "o sineiro", "a arqueira aposentada", "o escriba"];
 var GIVERS_T = ["ansiosa", "rabugento", "curiosa", "supersticioso", "generosa", "desconfiado", "sonhadora", "impaciente"];
@@ -5828,7 +6269,7 @@ function claimQuest(p, idx) {
   }
   if (!q.done) return "\xA77Ainda n\xE3o conclu\xEDda.";
   addXp(p, q.rewardXp, "Miss\xE3o");
-  const items = [new ItemStack8("fendas:pena_celeste", q.rewardPenas)];
+  const items = [new ItemStack9("fendas:pena_celeste", q.rewardPenas)];
   if (q.rewardKey) items.push(makeKey(q.rewardKey));
   rewardItems(p, items);
   d.quests.splice(idx, 1);
@@ -5863,7 +6304,7 @@ function startQuests() {
   killHooks.push((killer, _dead, kind) => {
     if (kind.startsWith("nomeado:")) {
       const id = kind.slice(8);
-      for (const p of world16.getAllPlayers()) progress(p, "nomeado", (q) => q.target.startsWith(id + "@"));
+      for (const p of world18.getAllPlayers()) progress(p, "nomeado", (q) => q.target.startsWith(id + "@"));
       return;
     }
     progress(killer, "caca", (q) => q.target === kind);
@@ -5875,7 +6316,7 @@ function startQuests() {
   setPendingNemesis(() => {
     const out = [];
     const all = nemesisAll();
-    for (const p of world16.getAllPlayers()) {
+    for (const p of world18.getAllPlayers()) {
       for (const q of getData(p).quests) {
         if (q.type !== "nomeado" || q.done) continue;
         const [id, island] = q.target.split("@");
@@ -5888,7 +6329,7 @@ function startQuests() {
 }
 
 // src/ui/menu.ts
-import { ItemStack as ItemStack9, system as system17 } from "@minecraft/server";
+import { ItemStack as ItemStack10, system as system20 } from "@minecraft/server";
 import { ActionFormData as ActionFormData2, MessageFormData as MessageFormData2, ModalFormData } from "@minecraft/server-ui";
 
 // src/ui/oficios_menu.ts
@@ -6323,10 +6764,10 @@ var SHOP = [
   ["Chave de Expedi\xE7\xE3o Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedi\xE7\xE3o Nv 2", 14, ICON.chave, () => makeKey(2)],
   ["Chave de Expedi\xE7\xE3o Nv 3", 22, ICON.chave, () => makeKey(3)],
-  ["Fragmento de Fenda", 15, ICON.fragmento, () => new ItemStack9("fendas:fragmento_fenda", 1)],
-  ["Cristal de Brisa", 6, ICON.cristal, () => new ItemStack9("fendas:cristal_brisa", 1)],
-  ["Ma\xE7\xE3 Dourada", 12, ICON.dourada, () => new ItemStack9("minecraft:golden_apple", 1)],
-  ["P\xE9rola do Fim", 5, ICON.perola, () => new ItemStack9("minecraft:ender_pearl", 1)]
+  ["Fragmento de Fenda", 15, ICON.fragmento, () => new ItemStack10("fendas:fragmento_fenda", 1)],
+  ["Cristal de Brisa", 6, ICON.cristal, () => new ItemStack10("fendas:cristal_brisa", 1)],
+  ["Ma\xE7\xE3 Dourada", 12, ICON.dourada, () => new ItemStack10("minecraft:golden_apple", 1)],
+  ["P\xE9rola do Fim", 5, ICON.perola, () => new ItemStack10("minecraft:ender_pearl", 1)]
 ];
 async function shopMenu(p) {
   const penas = countItem(p, "fendas:pena_celeste");
@@ -6384,10 +6825,10 @@ function starterKit(p) {
   if (d.kit) return;
   d.kit = true;
   markDirty(p);
-  system17.runTimeout(() => {
-    give(p, new ItemStack9("fendas:emblema", 1));
-    give(p, new ItemStack9("fendas:diario", 1));
-    give(p, new ItemStack9("fendas:fragmento_fenda", 1));
+  system20.runTimeout(() => {
+    give(p, new ItemStack10("fendas:emblema", 1));
+    give(p, new ItemStack10("fendas:diario", 1));
+    give(p, new ItemStack10("fendas:fragmento_fenda", 1));
     give(p, makeKey(1));
     msg(p, "\xA7b\xA7lBem-vindo \xE0s Fendas.\xA7r \xA77Voc\xEA recebeu o \xA7fEmblema\xA77 (povo, classe e habilidades), o \xA7fDi\xE1rio\xA77 (ficha e miss\xF5es), um \xA7fFragmento de Fenda\xA77 (viagem ao Arquip\xE9lago) e uma \xA7fChave de Expedi\xE7\xE3o\xA77.");
     msg(p, "\xA77Comece usando o \xA7fEmblema\xA77 para escolher seu povo e sua classe.");
@@ -6395,8 +6836,8 @@ function starterKit(p) {
 }
 
 // src/test/selftest.ts
-import { system as system18, world as world17 } from "@minecraft/server";
-var wait = (t) => new Promise((r) => system18.runTimeout(() => r(), t));
+import { system as system21, world as world19 } from "@minecraft/server";
+var wait = (t) => new Promise((r) => system21.runTimeout(() => r(), t));
 var fails = 0;
 function check(name, ok, extra = "") {
   if (!ok) fails++;
@@ -6483,7 +6924,7 @@ async function testExp(lvl) {
   check(`expedi\xE7\xE3o Nv${lvl} montada`, ok && expeditions().length === before + 1);
   const e = expeditions()[expeditions().length - 1];
   if (!e) return;
-  const dim = world17.getDimension(DIM_EXP);
+  const dim = world19.getDimension(DIM_EXP);
   await withArea(dim, "teste_exp", { x: e.origin.x, y: e.origin.y, z: e.origin.z }, { x: e.origin.x + 80, y: e.origin.y + 10, z: e.origin.z + 80 }, async () => {
     let roomsOk = 0;
     for (const r of e.rooms) {
@@ -6543,12 +6984,12 @@ async function testBoss() {
     await hit(0.35);
     check("fase 3 em <33%", st.phase === 3, `fase ${st.phase}`);
     let died = false;
-    const sub2 = world17.afterEvents.entityDie.subscribe((ev) => {
+    const sub2 = world19.afterEvents.entityDie.subscribe((ev) => {
       if (ev.deadEntity.typeId === "fendas:zefira") died = true;
     });
     e.applyDamage(9999, { cause: "override" });
     await wait(10);
-    world17.afterEvents.entityDie.unsubscribe(sub2);
+    world19.afterEvents.entityDie.unsubscribe(sub2);
     check("Z\xE9fira morre e dispara recompensas", died && !bossState());
     check("bandeira de Era registrada na vit\xF3ria", worldGet("zefira_derrotada", false));
     worldSet("zefira_cd", 0);
@@ -6571,16 +7012,16 @@ async function runSelfTest(what) {
   const all = what === "" || what === "tudo";
   log(`===== AUTOTESTE (${what || "tudo"}) =====`);
   if (what === "debug") {
-    const tam = world17.tickingAreaManager;
+    const tam = world19.tickingAreaManager;
     log("ticking:", tam.chunkCount, "/", tam.maxChunkCount, JSON.stringify(tam.getAllTickingAreas().map((t) => t.identifier)));
     log("arq_gen:", worldGet("arq_gen", 0), "pads:", worldGet("arq_pads", []).length);
     return;
   }
   if (what.startsWith("ta ")) {
     const [x, z, r, y0, y1] = what.split(" ").slice(1).map(Number);
-    const tam = world17.tickingAreaManager;
+    const tam = world19.tickingAreaManager;
     const dim = arqDim();
-    const id = "dbg_" + system18.currentTick;
+    const id = "dbg_" + system21.currentTick;
     const opts = { dimension: dim, from: { x: x - r, y: y0, z: z - r }, to: { x: x + r, y: y1, z: z + r } };
     log("dbg cap", tam.hasCapacity(opts));
     let done = false;
@@ -6612,13 +7053,13 @@ async function runSelfTest(what) {
 }
 
 // src/main.ts
-system19.beforeEvents.startup.subscribe((ev) => {
+system22.beforeEvents.startup.subscribe((ev) => {
   const cr = ev.customCommandRegistry;
   cr.registerCommand(
     { name: "fendas:menu", description: "Abre o Di\xE1rio do Andarilho", permissionLevel: CommandPermissionLevel.Any },
     (origin) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system19.run(() => void openDiario(p));
+      if (p?.typeId === "minecraft:player") system22.run(() => void openDiario(p));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -6626,7 +7067,7 @@ system19.beforeEvents.startup.subscribe((ev) => {
     { name: "fendas:arquipelago", description: "Viaja ao Arquip\xE9lago Celeste (admin)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
     (origin) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system19.run(() => void goArq(p));
+      if (p?.typeId === "minecraft:player") system22.run(() => void goArq(p));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -6640,14 +7081,14 @@ system19.beforeEvents.startup.subscribe((ev) => {
     },
     (origin, efeito) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system19.run(() => runVitrine(p, efeito ?? ""));
+      if (p?.typeId === "minecraft:player") system22.run(() => runVitrine(p, efeito ?? ""));
       return { status: CustomCommandStatus.Success };
     }
   );
   const asPlayer = (origin, fn) => {
     const p = origin.sourceEntity;
     if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
-    system19.run(() => fn(p));
+    system22.run(() => fn(p));
     return { status: CustomCommandStatus.Success };
   };
   cr.registerCommand(
@@ -6717,7 +7158,7 @@ system19.beforeEvents.startup.subscribe((ev) => {
         ["\xA7dJ\xA7f nova \u2014 combo de punhos", () => playAct(p, "f_c3")]
       ];
       seq.forEach(
-        ([label, fn], i) => system19.runTimeout(() => {
+        ([label, fn], i) => system22.runTimeout(() => {
           try {
             p.sendMessage(`\xA77[${i + 1}/${seq.length}] ${label}`);
             fn();
@@ -6739,7 +7180,7 @@ system19.beforeEvents.startup.subscribe((ev) => {
     },
     (origin, amount) => {
       const p = origin.sourceEntity;
-      if (p?.typeId === "minecraft:player") system19.run(() => addXp(p, amount, "admin"));
+      if (p?.typeId === "minecraft:player") system22.run(() => addXp(p, amount, "admin"));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -6756,7 +7197,7 @@ system19.beforeEvents.startup.subscribe((ev) => {
         log(s);
         if (p?.typeId === "minecraft:player") msg(p, s);
       };
-      system19.run(() => void reskinArchipelago(say));
+      system22.run(() => void reskinArchipelago(say));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -6810,20 +7251,22 @@ function start() {
   startOficios();
   startCameraSystem();
   startLockOn();
+  startWeaponFx();
+  startReactions();
   startAbilities();
   startMobs();
   startRealm();
   startBoss();
   startExpeditions();
   startQuests();
-  world18.afterEvents.playerSpawn.subscribe((ev) => {
+  world20.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);
     else {
       getRT(ev.player).vigorApplied = -1;
       applyVigor(ev.player);
     }
   });
-  world18.beforeEvents.playerLeave.subscribe((ev) => {
+  world20.beforeEvents.playerLeave.subscribe((ev) => {
     const p = ev.player;
     const d = getData(p);
     d.lastSeen = Date.now();
@@ -6832,16 +7275,16 @@ function start() {
       p.setDynamicProperty("fendas:p", JSON.stringify(d));
     } catch {
     }
-    system19.run(() => {
+    system22.run(() => {
       forget(id);
       dropRT(id);
     });
   });
-  world18.afterEvents.itemUse.subscribe((ev) => {
+  world20.afterEvents.itemUse.subscribe((ev) => {
     const id = ev.itemStack?.typeId;
     if (id?.startsWith("fendas:")) onItemUse(ev.source, id);
   });
-  world18.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  world20.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (!ev.isFirstEvent) return;
     const b = ev.block;
     const dim = b.dimension.id;
@@ -6855,32 +7298,32 @@ function start() {
       else if (isBellAt(dim, b.x, b.y, b.z)) action = () => void summonZefira(p);
       if (action) {
         ev.cancel = true;
-        system19.run(action);
+        system22.run(action);
       }
     }
   });
-  world18.afterEvents.projectileHitEntity.subscribe((ev) => {
+  world20.afterEvents.projectileHitEntity.subscribe((ev) => {
     const src = ev.source;
     if (src?.typeId !== "minecraft:player") return;
     const target = ev.getEntityHit()?.entity;
     if (!alive(target)) return;
     try {
-      const bow = src.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot6.Mainhand);
+      const bow = src.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot9.Mainhand);
       if (!bow?.getLore().some((l) => l.includes("fendas:arco"))) return;
       const dir = norm(sub(target.location, src.location));
       target.applyKnockback({ x: dir.x * 1.4, z: dir.z * 1.4 }, 0.3);
     } catch {
     }
   });
-  system19.afterEvents.scriptEventReceive.subscribe((ev) => {
+  system22.afterEvents.scriptEventReceive.subscribe((ev) => {
     if (ev.id === "fendas:teste") void runSelfTest(ev.message.trim());
     if (ev.id === "fendas:salvar") flushDirty();
   });
-  system19.runInterval(() => flushDirty(), 200);
-  for (const p of world18.getAllPlayers()) onJoin(p);
+  system22.runInterval(() => flushDirty(), 200);
+  for (const p of world20.getAllPlayers()) onJoin(p);
   log("Fendas v0.5 carregado.");
 }
-world18.afterEvents.worldLoad.subscribe(() => start());
+world20.afterEvents.worldLoad.subscribe(() => start());
 export {
   saveData
 };

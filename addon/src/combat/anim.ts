@@ -36,7 +36,8 @@
  *  documentado é usar apenas comandos `/playanimation` via scriptevent
  *  (mesmo princípio, sem properties) — ver docs/DESIGN.md.
  */
-import { Entity, Player } from "@minecraft/server";
+import { Entity, Player, system } from "@minecraft/server";
+import { ANIM_TICKS } from "./blade_paths";
 import { anim as rawAnim } from "../core/util";
 
 // Mantido em sincronia com ACTS em scripts/gen_player_anims.py — a ordem
@@ -99,6 +100,8 @@ export function isAnimEnabled(p: Player): boolean {
 // Todas as ações usam o MESMO controller ("fendas_act"): a nova substitui a anterior,
 // então golpes não acumulam e a pose volta ao normal quando o clipe (não-loop) acaba.
 export const lastAct = new Map<string, string>(); // para testes
+/** ação em curso por jogador (para a postura não atropelar o golpe e a aura seguir a lâmina) */
+export const actNow = new Map<string, { name: string; start: number; until: number }>();
 export function playAct(e: Entity, name: ActName | string) {
   if (!(e instanceof Player)) {
     rawAnim(e, name);
@@ -106,7 +109,17 @@ export function playAct(e: Entity, name: ActName | string) {
   }
   if (!isAnimEnabled(e)) return;
   lastAct.set(e.id, name);
+  const t = system.currentTick;
+  actNow.set(e.id, { name, start: t, until: t + (ANIM_TICKS[name] ?? 14) });
   try {
-    e.runCommand(`playanimation @s animation.fendas.${name} none 0.25 "query.any_animation_finished" fendas_act`);
+    e.runCommand(`playanimation @s animation.fendas.${name} none 0.12 "query.any_animation_finished" fendas_act`);
+  } catch {}
+}
+/** postura em loop no mesmo canal (substituída por qualquer golpe; volta depois dele) */
+export function playHold(p: Player, name: string) {
+  if (!isAnimEnabled(p)) return;
+  try {
+    if (name === "none") p.runCommand(`playanimation @s animation.fendas.clear none 0.3 "query.any_animation_finished" fendas_act`);
+    else p.runCommand(`playanimation @s animation.fendas.${name} none 0.25 "query.is_sleeping || query.is_riding || query.is_swimming || query.is_gliding" fendas_act`);
   } catch {}
 }

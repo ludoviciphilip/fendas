@@ -346,7 +346,7 @@ LUNGE = {"s_fin": 0.5, "sp_fin": 0.9, "a_fin": 0.3, "t_fin": 0.35}
 
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
-from weapon_moves import MOVES as WEAPON  # golpes de arma escritos à mão (v0.5.8)
+from weapon_moves import MOVES as WEAPON, HOLDS  # golpes de arma escritos à mão (v0.5.8) + posturas (v0.6)
 
 anims = {}
 for act in GEN_IDS:
@@ -361,6 +361,34 @@ for act in GEN_IDS:
     bones = builder(L, m, **kwargs)
     bones.pop("body_spin_placeholder", None)
     anims[f"animation.fendas.{act}"] = anim_def(L, bones, act=act)
+
+for name, bones in HOLDS.items():
+    anims[f"animation.fendas.{name}"] = {"loop": True, "animation_length": 2.0, "bones": bones}
+anims["animation.fendas.clear"] = {"animation_length": 0.05, "bones": {"body": {"rotation": [0, 0, 0]}}}
+
+# ---------- reações dos inimigos (v0.6): root/body/head existem em todos os mobs do Fendas e nos humanoides vanilla
+def _r(L, keys):
+    bones = {}
+    for t, pose in keys:
+        for b, v in pose.items():
+            bones.setdefault(b, {}).setdefault("rotation", {})[f"{t:.2f}"] = v
+    return {"animation_length": L, "bones": bones}
+anims["animation.fendas.react_flinch"] = _r(0.32, [
+    (0, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]}),
+    (0.05, {"root": [-7, 0, 0], "body": [-10, 0, 3], "head": [-16, 0, 0]}),
+    (0.32, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]})])
+anims["animation.fendas.react_heavy"] = _r(0.55, [
+    (0, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]}),
+    (0.06, {"root": [-14, 0, 4], "body": [-16, 0, 6], "head": [-24, 0, 0]}),
+    (0.22, {"root": [-9, 0, 2], "body": [-8, 0, 3], "head": [-12, 0, 0]}),
+    (0.55, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]})])
+anims["animation.fendas.react_stagger"] = _r(1.4, [
+    (0, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]}),
+    (0.1, {"root": [-12, 0, 8], "body": [18, 0, -6], "head": [25, 0, 0]}),
+    (0.4, {"root": [-6, 0, -8], "body": [24, 0, 8], "head": [32, 10, 0]}),
+    (0.75, {"root": [-8, 0, 7], "body": [22, 0, -7], "head": [30, -10, 0]}),
+    (1.1, {"root": [-4, 0, -3], "body": [14, 0, 3], "head": [18, 0, 0]}),
+    (1.4, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]})])
 
 (RP / "animations").mkdir(parents=True, exist_ok=True)
 (RP / "animations" / "fendas_player_acts.animation.json").write_text(

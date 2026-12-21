@@ -111,6 +111,26 @@ def streak(im, d):
                 a = int(255 * (1 - fy) ** 1.5 * (1 - fx_ ** 2))
                 im.putpixel((x, y), (255, 255, 255, a))
 sprite(17, streak)
+# 18-21: chama (4 quadros de flipbook)
+def flame_frame(k):
+    def f(im, d):
+        r = random.Random(40 + k)
+        sway = math.sin(k * 1.7) * 1.2
+        for y in range(16):
+            for x in range(16):
+                fy = min(1.0, max(0.0, (15.5 - y) / 15))  # 0 embaixo, 1 em cima
+                w = 5.2 * (1 - fy) ** 0.7 * (0.55 + 0.45 * math.sin(math.pi * min(1, fy * 1.6)))
+                cx = 8 + sway * fy ** 1.5 + math.sin(fy * 9 + k * 2) * 0.9 * fy
+                dx = abs(x + 0.5 - cx)
+                if w > 0.2 and dx < w:
+                    a = (1 - (dx / w) ** 2) * (1 - fy ** 2.2)
+                    a *= 0.75 + 0.25 * r.random()
+                    im.putpixel((x, y), (255, 255, 255, int(255 * max(0, min(1, a * 1.25)))))
+        im2 = im.filter(ImageFilter.GaussianBlur(0.5))
+        im.paste(Image.alpha_composite(im2, im))
+    return f
+for k in range(4):
+    sprite(18 + k, flame_frame(k))
 
 # círculo mágico (64x64 em 0,64) e anel de alerta (64x64 em 64,64)
 def magic_circle():
@@ -150,7 +170,9 @@ atlas.save(RP / "textures" / "particle" / "fendas_particles.png")
 OUT = RP / "particles"
 OUT.mkdir(parents=True, exist_ok=True)
 C = "variable.color"
-COLOR = {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1", f"({C}.a ?? 1) * (1 - variable.particle_age / variable.particle_lifetime)"]}
+# v0.6: "núcleo quente" — começa quase branco e satura na cor conforme envelhece (brilho de energia)
+_HOT = "math.pow(1 - variable.particle_age / variable.particle_lifetime, 4) * 0.55"
+COLOR = {"color": [f"({C}.r ?? 1) + (1 - ({C}.r ?? 1)) * {_HOT}", f"({C}.g ?? 1) + (1 - ({C}.g ?? 1)) * {_HOT}", f"({C}.b ?? 1) + (1 - ({C}.b ?? 1)) * {_HOT}", f"({C}.a ?? 1) * (1 - variable.particle_age / variable.particle_lifetime)"]}
 COLOR_SOLID_FADE_LATE = {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1", f"({C}.a ?? 1) * math.clamp(2 - 2 * variable.particle_age / variable.particle_lifetime, 0, 1)"]}
 
 def uv_cell(i):
@@ -190,7 +212,11 @@ effect("fendas:burst", "particles_add", {
     "minecraft:particle_initial_speed": "(variable.speed ?? 4) * math.random(0.5, 1.2)",
     "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.35, 0.8)"},
     "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -3, 0], "linear_drag_coefficient": 3.5},
-    "minecraft:particle_appearance_billboard": bb("(variable.size ?? 0.14)", 1),
+    "minecraft:particle_appearance_billboard": {
+        "size": ["(variable.size ?? 0.14) * 2.6 * (1 - 0.6 * variable.particle_age / variable.particle_lifetime)", "(variable.size ?? 0.14) * 0.55 * (1 - 0.6 * variable.particle_age / variable.particle_lifetime)"],
+        "facing_camera_mode": "lookat_direction",
+        "direction": {"mode": "derive_from_velocity", "min_speed_threshold": 0.01},
+        "uv": uv_cell(17)},
     "minecraft:particle_appearance_tinting": COLOR,
 })
 # 3. anel que se expande no chão (onda de choque)
@@ -358,36 +384,123 @@ effect("fendas:streak", "particles_add", {
     "minecraft:particle_appearance_tinting": COLOR,
 })
 
+# 22. chama (aura de arma em fogo, magias de fogo) — flipbook de 4 quadros, sobe e apaga do branco à cor ao escuro
+_t = "variable.particle_age / variable.particle_lifetime"
+effect("fendas:flame", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_sphere": {"radius": "variable.radius ?? 0.05", "direction": [0, 1, 0]},
+    "minecraft:particle_initial_speed": "(variable.speed ?? 0.4) * math.random(0.6, 1.2)",
+    "minecraft:particle_initial_spin": {"rotation": "math.random(-15, 15)"},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "(variable.life ?? 0.45) * math.random(0.7, 1.2)"},
+    "minecraft:particle_motion_dynamic": {"linear_acceleration": ["math.random(-0.4,0.4)", 2.2, "math.random(-0.4,0.4)"], "linear_drag_coefficient": 2.2},
+    "minecraft:particle_appearance_billboard": {
+        "size": [f"(variable.size ?? 0.25) * (0.7 + 0.6 * {_t}) * (1 - 0.55 * {_t})", f"(variable.size ?? 0.25) * 1.3 * (0.7 + 0.6 * {_t}) * (1 - 0.4 * {_t})"],
+        "facing_camera_mode": "lookat_y",
+        "uv": {"texture_width": AW, "texture_height": AH, "flipbook": {"base_UV": list(cell(18)), "size_UV": [16, 16], "step_UV": [16, 0], "frames_per_second": 12, "max_frame": 4, "stretch_to_lifetime": True, "loop": False}}},
+    "minecraft:particle_appearance_tinting": {"color": [
+        f"({C}.r ?? 1) + (1 - ({C}.r ?? 1)) * math.pow(1 - {_t}, 5) * 0.8", f"(({C}.g ?? 0.5) + (1 - ({C}.g ?? 0.5)) * math.pow(1 - {_t}, 5) * 0.8) * (1 - 0.45 * {_t})",
+        f"(({C}.b ?? 0.1) + (1 - ({C}.b ?? 0.1)) * math.pow(1 - {_t}, 5) * 0.8) * (1 - 0.6 * {_t})", f"({C}.a ?? 1) * math.min(1, (1 - {_t}) * 1.6)"]},
+})
+# 23. halo de brilho (luz em volta de mãos, orbes, impactos) — cresce um pouco e some
+effect("fendas:glow", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.15"},
+    "minecraft:particle_appearance_billboard": {"size": [f"(variable.size ?? 0.6) * (0.85 + 0.3 * {_t})", f"(variable.size ?? 0.6) * (0.85 + 0.3 * {_t})"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(0)},
+    "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1", f"({C}.a ?? 0.6) * (1 - {_t})"]},
+})
+# 24. energia convergindo (carregar magia): nasce numa esfera e corre para o centro
+effect("fendas:converge", "particles_add", {
+    "minecraft:emitter_rate_steady": {"spawn_rate": "variable.count ?? 40", "max_particles": 80},
+    "minecraft:emitter_lifetime_once": {"active_time": "variable.life ?? 0.4"},
+    "minecraft:emitter_shape_sphere": {"radius": "variable.radius ?? 1.4", "surface_only": True, "direction": "inwards"},
+    "minecraft:particle_initial_speed": "(variable.radius ?? 1.4) / 0.28",
+    "minecraft:particle_lifetime_expression": {"max_lifetime": 0.28},
+    "minecraft:particle_appearance_billboard": {
+        "size": ["(variable.size ?? 0.07) * 3", "(variable.size ?? 0.07)"], "facing_camera_mode": "lookat_direction",
+        "direction": {"mode": "derive_from_velocity", "min_speed_threshold": 0.01}, "uv": uv_cell(17)},
+    "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1", f"({C}.a ?? 1) * math.min(1, {_t} * 3)"]},
+})
+# 25. selo vertical (círculo mágico em pé, virado para variable.dx/dy/dz) — sai na frente da mão ao lançar
+effect("fendas:sigil", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {"direction": ["variable.dx ?? 0", "variable.dy ?? 0", "variable.dz ?? 1"]},
+    "minecraft:particle_initial_speed": 0.05,
+    "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": 220},
+    "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 20},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.45"},
+    "minecraft:particle_appearance_billboard": {
+        "size": [f"(variable.radius ?? 1.2) * math.min(1, {_t} * 5)", f"(variable.radius ?? 1.2) * math.min(1, {_t} * 5)"],
+        "facing_camera_mode": "direction_z",
+        "direction": {"mode": "derive_from_velocity", "min_speed_threshold": 0.0001},
+        "uv": {"texture_width": AW, "texture_height": AH, "uv": [0, 64], "uv_size": [64, 64]}},
+    "minecraft:particle_appearance_tinting": COLOR_SOLID_FADE_LATE,
+})
+# 26. cintilar (estrela que pisca — encantamentos de corte/sorte)
+effect("fendas:twinkle", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_sphere": {"radius": "variable.radius ?? 0.06"},
+    "minecraft:particle_initial_spin": {"rotation": "math.random(0, 90)", "rotation_rate": 90},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.35"},
+    "minecraft:particle_appearance_billboard": {"size": [f"(variable.size ?? 0.18) * math.sin({_t} * 180)", f"(variable.size ?? 0.18) * math.sin({_t} * 180)"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(1)},
+    "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1", f"{C}.a ?? 1"]},
+})
+
 # ------------------------------------------------------------------ animações do jogador (conjuração)
 def anim(length, bones):
     return {"animation_length": length, "bones": bones}
 def kf(*pairs):
     return {f"{t:.2f}": v for t, v in pairs}
+Z3 = [0, 0, 0]
 anims = {
-    "animation.fendas.cast_forward": anim(0.5, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.12, [-110, 15, 0]), (0.3, [-95, 5, 0]), (0.5, [0, 0, 0]))},
-        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.12, [-40, -10, 0]), (0.5, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.12, [8, -12, 0]), (0.5, [0, 0, 0]))}}),
-    "animation.fendas.cast_raise": anim(0.7, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.2, [-170, 0, 15]), (0.5, [-165, 0, 20]), (0.7, [0, 0, 0]))},
-        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.2, [-170, 0, -15]), (0.5, [-165, 0, -20]), (0.7, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.2, [-8, 0, 0]), (0.7, [0, 0, 0]))},
-        "head": {"rotation": kf((0, [0, 0, 0]), (0.2, [-20, 0, 0]), (0.7, [0, 0, 0]))}}),
-    "animation.fendas.roar": anim(0.8, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.15, [-20, 0, 70]), (0.6, [-25, 0, 75]), (0.8, [0, 0, 0]))},
-        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.15, [-20, 0, -70]), (0.6, [-25, 0, -75]), (0.8, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.15, [-12, 0, 0]), (0.8, [0, 0, 0]))},
-        "head": {"rotation": kf((0, [0, 0, 0]), (0.15, [-30, 0, 0]), (0.8, [0, 0, 0]))}}),
-    "animation.fendas.slam": anim(0.6, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.2, [-175, 0, 10]), (0.32, [-30, 0, 10]), (0.6, [0, 0, 0]))},
-        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.2, [-175, 0, -10]), (0.32, [-30, 0, -10]), (0.6, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.2, [-10, 0, 0]), (0.32, [20, 0, 0]), (0.6, [0, 0, 0]))}}),
-    "animation.fendas.palm": anim(0.45, {
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.08, [-40, 30, 0]), (0.16, [-95, -10, 0]), (0.45, [0, 0, 0]))},
-        "body": {"rotation": kf((0, [0, 0, 0]), (0.08, [0, 25, 0]), (0.16, [5, -25, 0]), (0.45, [0, 0, 0]))}}),
-    "animation.fendas.volley": anim(0.6, {
-        "leftArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [-90, 15, 0]), (0.45, [-90, 15, 0]), (0.6, [0, 0, 0]))},
-        "rightArm": {"rotation": kf((0, [0, 0, 0]), (0.1, [-90, -30, 0]), (0.3, [-85, -60, 0]), (0.35, [-90, -10, 0]), (0.6, [0, 0, 0]))}}),
+    # v0.6: conjurações com corpo e pernas (passo à frente, inclinação, braço de apoio)
+    "animation.fendas.cast_forward": anim(0.6, {
+        "rightArm": {"rotation": kf((0, [-100, 10, 0]), (0.08, [-125, 20, 0]), (0.16, [-92, -4, 0]), (0.36, [-90, -4, 0]), (0.6, Z3))},
+        "leftArm": {"rotation": kf((0, [-70, -10, 0]), (0.08, [-20, -25, -20]), (0.36, [-15, -20, -25]), (0.6, Z3))},
+        "body": {"rotation": kf((0, Z3), (0.08, [-6, 18, 0]), (0.16, [10, -16, 0]), (0.36, [8, -12, 0]), (0.6, Z3))},
+        "head": {"rotation": kf((0, Z3), (0.16, [5, 10, 0]), (0.6, Z3))},
+        "rightLeg": {"rotation": kf((0, Z3), (0.16, [22, 0, 3]), (0.4, [18, 0, 3]), (0.6, Z3))},
+        "leftLeg": {"rotation": kf((0, Z3), (0.16, [-26, 0, -3]), (0.4, [-22, 0, -3]), (0.6, Z3))}}),
+    "animation.fendas.cast_raise": anim(0.8, {
+        "rightArm": {"rotation": kf((0, Z3), (0.22, [-175, 0, 22]), (0.55, [-170, 0, 26]), (0.8, Z3))},
+        "leftArm": {"rotation": kf((0, Z3), (0.22, [-175, 0, -22]), (0.55, [-170, 0, -26]), (0.8, Z3))},
+        "body": {"rotation": kf((0, Z3), (0.22, [-12, 0, 0]), (0.8, Z3))},
+        "head": {"rotation": kf((0, Z3), (0.22, [-30, 0, 0]), (0.8, Z3))},
+        "rightLeg": {"rotation": kf((0, Z3), (0.22, [-6, 0, 8]), (0.8, Z3))},
+        "leftLeg": {"rotation": kf((0, Z3), (0.22, [-6, 0, -8]), (0.8, Z3))}}),
+    # canalizar (0,45 s): mãos se juntam na frente do peito e sobem, corpo recua; termina pronto p/ cast_forward
+    "animation.fendas.channel": anim(0.45, {
+        "rightArm": {"rotation": kf((0, Z3), (0.15, [-70, 30, 0]), (0.45, [-100, 10, 0]))},
+        "leftArm": {"rotation": kf((0, Z3), (0.15, [-70, -30, 0]), (0.45, [-70, -10, 0]))},
+        "body": {"rotation": kf((0, Z3), (0.45, [-5, 8, 0]))},
+        "head": {"rotation": kf((0, Z3), (0.45, [-6, 0, 0]))},
+        "rightLeg": {"rotation": kf((0, Z3), (0.45, [8, 0, 6]))},
+        "leftLeg": {"rotation": kf((0, Z3), (0.45, [-4, 0, -6]))}}),
+    "animation.fendas.roar": anim(0.9, {
+        "rightArm": {"rotation": kf((0, Z3), (0.15, [-20, 0, 75]), (0.65, [-25, 0, 80]), (0.9, Z3))},
+        "leftArm": {"rotation": kf((0, Z3), (0.15, [-20, 0, -75]), (0.65, [-25, 0, -80]), (0.9, Z3))},
+        "body": {"rotation": kf((0, Z3), (0.15, [-14, 0, 0]), (0.9, Z3))},
+        "head": {"rotation": kf((0, Z3), (0.15, [-34, 0, 0]), (0.9, Z3))},
+        "rightLeg": {"rotation": kf((0, Z3), (0.15, [0, 0, 12]), (0.9, Z3))},
+        "leftLeg": {"rotation": kf((0, Z3), (0.15, [0, 0, -12]), (0.9, Z3))}}),
+    "animation.fendas.slam": anim(0.7, {
+        "rightArm": {"rotation": kf((0, Z3), (0.22, [-185, 0, 10]), (0.34, [-25, 0, 10]), (0.7, Z3))},
+        "leftArm": {"rotation": kf((0, Z3), (0.22, [-185, 0, -10]), (0.34, [-25, 0, -10]), (0.7, Z3))},
+        "body": {"rotation": kf((0, Z3), (0.22, [-12, 0, 0]), (0.34, [28, 0, 0]), (0.55, [24, 0, 0]), (0.7, Z3))},
+        "rightLeg": {"rotation": kf((0, Z3), (0.34, [25, 0, 10]), (0.7, Z3))},
+        "leftLeg": {"rotation": kf((0, Z3), (0.34, [-30, 0, -10]), (0.7, Z3))}}),
+    "animation.fendas.palm": anim(0.5, {
+        "rightArm": {"rotation": kf((0, Z3), (0.08, [-40, 35, 0]), (0.16, [-95, -10, 0]), (0.32, [-92, -8, 0]), (0.5, Z3))},
+        "leftArm": {"rotation": kf((0, Z3), (0.16, [-20, -10, -20]), (0.5, Z3))},
+        "body": {"rotation": kf((0, Z3), (0.08, [0, 30, 0]), (0.16, [8, -28, 0]), (0.5, Z3))},
+        "rightLeg": {"rotation": kf((0, Z3), (0.16, [22, 0, 2]), (0.5, Z3))},
+        "leftLeg": {"rotation": kf((0, Z3), (0.16, [-30, 0, -2]), (0.5, Z3))}}),
+    "animation.fendas.volley": anim(0.65, {
+        "leftArm": {"rotation": kf((0, Z3), (0.1, [-90, 15, 0]), (0.45, [-90, 15, 0]), (0.65, Z3))},
+        "rightArm": {"rotation": kf((0, Z3), (0.1, [-90, -30, 0]), (0.3, [-85, -60, 0]), (0.35, [-90, -10, 0]), (0.65, Z3))},
+        "body": {"rotation": kf((0, Z3), (0.1, [0, -20, 0]), (0.65, Z3))},
+        "rightLeg": {"rotation": kf((0, Z3), (0.1, [15, 0, 4]), (0.65, Z3))},
+        "leftLeg": {"rotation": kf((0, Z3), (0.1, [-18, 0, -4]), (0.65, Z3))}}),
     # v0.5: combo/finalizador/pesado por família de arma e movimentação
     # (dodge/dash/slide/mantle/parry) migraram para
     # scripts/gen_player_anims.py + RP/animations/fendas_player_acts.animation.json,

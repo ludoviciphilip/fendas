@@ -2,6 +2,8 @@ import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from
 import { getData, markDirty } from "../core/data";
 import {
   COL,
+  RGBA,
+  basisFromYaw,
   add,
   alive,
   dealDamage,
@@ -179,7 +181,10 @@ def({
       radius: 0.6,
       particle: "",
       trail: (pos, age) => {
+        fx(dim, "fendas:glow", pos, { color: [color[0], color[1], color[2], 0.55], size: 1.3 + 0.15 * Math.sin(age * 0.8), life: 0.1 });
         fx(dim, "fendas:orb", pos, { color, size: 0.45 + 0.06 * Math.sin(age), life: 0.1 });
+        const oa = age * 0.9;
+        fx(dim, "fendas:twinkle", add(pos, { x: Math.cos(oa) * 0.45, y: Math.sin(oa * 1.3) * 0.3, z: Math.sin(oa) * 0.45 }), { color: COL.arcanoClaro, size: 0.16, life: 0.25 });
         fx(dim, "fendas:mote", pos, { color: COL.arcanoClaro, count: 2, speed: 0.4, size: 0.09 });
         if (age % 3 === 0) fx(dim, "fendas:runes", pos, { color, radius: 0.35, count: 1, size: 0.14 });
       },
@@ -399,16 +404,34 @@ def({
       dealDamage(e, dmg, p);
       fx(dim, "fendas:burst", up(e.location, 1), { color, count: 18, speed: 4 });
     }
-    // raio em zigue-zague
-    let prev = add(head, mul(dir, 0.8));
-    for (let s = 1.5; s < reach; s += 1.2) {
-      const jitter = { x: (Math.random() - 0.5) * 0.5, y: (Math.random() - 0.5) * 0.5, z: (Math.random() - 0.5) * 0.5 };
+    // v0.6: raio em camadas — núcleo branco, halo saturado, zigue-zague elétrico e galhos
+    const start = add(head, mul(dir, 0.8));
+    const end = add(head, mul(dir, reach));
+    for (let s = 0.8; s < reach; s += 0.9) {
+      const at = add(head, mul(dir, s + 0.45));
+      fx(dim, "fendas:streak", at, { color: [1, 1, 1, 1], dir, radius: 1.3, size: crit ? 0.16 : 0.11, life: 0.28 });
+      fx(dim, "fendas:streak", at, { color: [color[0], color[1], color[2], 0.7], dir, radius: 1.4, size: crit ? 0.6 : 0.42, life: 0.36 });
+    }
+    let prev = start;
+    for (let s = 1.5; s < reach; s += 1.1) {
+      const jitter = { x: (Math.random() - 0.5) * 0.7, y: (Math.random() - 0.5) * 0.7, z: (Math.random() - 0.5) * 0.7 };
       const cur = add(add(head, mul(dir, s)), jitter);
-      line(dim, "fendas:mote", prev, cur, 0.3, { color, size: 0.11, life: 0.22, speed: 0 });
-      if (Math.random() < 0.4) fx(dim, "fendas:bolt", cur, { color, count: 1, size: 0.3 });
+      const seg = sub(cur, prev);
+      const sl = Math.hypot(seg.x, seg.y, seg.z) || 1;
+      fx(dim, "fendas:streak", add(prev, mul(seg, 0.5)), { color, dir: mul(seg, 1 / sl), radius: sl, size: 0.09, life: 0.2 });
+      if (Math.random() < 0.35) {
+        // galho
+        const bd = norm(add(dir, { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.3) * 1.4, z: (Math.random() - 0.5) * 1.6 }));
+        fx(dim, "fendas:streak", add(cur, mul(bd, 0.5)), { color, dir: bd, radius: 1, size: 0.06, life: 0.18 });
+      }
+      if (Math.random() < 0.5) fx(dim, "fendas:bolt", cur, { color, count: 1, size: 0.3 });
       prev = cur;
     }
-    fx(dim, "fendas:burst", add(head, mul(dir, reach)), { color, count: 20, speed: 4 });
+    fx(dim, "fendas:glow", start, { color: [color[0], color[1], color[2], 0.8], size: 1.4, life: 0.18 });
+    fx(dim, "fendas:glow", end, { color: [1, 1, 1, 0.9], size: 1.2, life: 0.1 });
+    fx(dim, "fendas:glow", end, { color: [color[0], color[1], color[2], 0.7], size: 2.4, life: 0.25 });
+    fx(dim, "fendas:burst", end, { color, count: 26, speed: 6, size: 0.1 });
+    fx(dim, "fendas:ring", end, { color, radius: 2, count: 24 });
     sound(dim, "ambient.weather.lightning.impact", p.location, 0.3, crit ? 0.8 : 1.6);
     afterSpell(p);
     return true;
@@ -645,6 +668,48 @@ export function cycleAbility(p: Player) {
   fx(p.dimension, "fendas:mote", up(p.location, 1.2), { color: a.racial ? COL.sagrado : COL.arcanoClaro, count: 6, speed: 0.6 });
 }
 
+const CHANNEL = 9; // ticks de ritual antes da magia sair
+const channeling = new Set<string>();
+const RITUAL_COL: Record<string, RGBA> = {
+  orbe: COL.arcano,
+  luz: COL.sagrado,
+  bosque: COL.natureza,
+  maldicao: COL.maldicao,
+  lanca_raios: COL.raio,
+  encanto_feerico: COL.feerico,
+};
+function handPoint(p: Player) {
+  const { fwd, right } = basisFromYaw(p.getRotation().y);
+  const l = p.location;
+  return { x: l.x + right.x * 0.25 + fwd.x * 0.55, y: l.y + 1.25, z: l.z + right.z * 0.25 + fwd.z * 0.55 };
+}
+function ritualStart(p: Player, col: RGBA) {
+  const dim = p.dimension;
+  anim(p, "channel");
+  fx(dim, "fendas:circle", up(p.location, 0.06), { color: col, radius: 3.2, life: 1.1 });
+  fx(dim, "fendas:runes", up(p.location, 0.1), { color: col, radius: 1.3, count: 10 });
+  fx(dim, "fendas:spiral", p.location, { color: col, radius: 0.9, count: 24, speed: 2.4 });
+  const h = handPoint(p);
+  fx(dim, "fendas:converge", h, { color: col, radius: 1.7, life: CHANNEL / 20, count: 70 });
+  for (let k = 0; k < CHANNEL; k += 2)
+    system.runTimeout(() => {
+      if (!p.isValid) return;
+      const hp = handPoint(p);
+      fx(p.dimension, "fendas:glow", hp, { color: [col[0], col[1], col[2], 0.7], size: 0.4 + k * 0.09, life: 0.12 });
+      fx(p.dimension, "fendas:glow", hp, { color: [1, 1, 1, 0.8], size: 0.15 + k * 0.03, life: 0.1 });
+    }, k);
+  sound(dim, "mob.evocation_illager.prepare_attack", p.location, 0.5, 1.5);
+}
+function ritualRelease(p: Player, col: RGBA) {
+  const dim = p.dimension;
+  const dir = aimDir(p);
+  const at = add(p.getHeadLocation(), add(mul(dir, 1.1), { x: 0, y: -0.25, z: 0 }));
+  fx(dim, "fendas:sigil", at, { color: col, dir, radius: 1.5, life: 0.5 });
+  fx(dim, "fendas:glow", at, { color: [1, 1, 1, 0.9], size: 1.2, life: 0.08 });
+  fx(dim, "fendas:glow", at, { color: [col[0], col[1], col[2], 0.7], size: 2, life: 0.2 });
+  fx(dim, "fendas:burst", at, { color: col, count: 16, speed: 4, size: 0.08 });
+}
+
 export function castSelected(p: Player) {
   const list = unlockedAbilities(p);
   if (!list.length) return;
@@ -674,6 +739,36 @@ export function castSelected(p: Player) {
     p.onScreenDisplay.setActionBar("§eStamina insuficiente");
     return;
   }
+  // v0.6: magias (custam mana) têm um ritual curto antes de sair: canaliza, junta energia e solta pelo selo
+  if ((a.mp ?? 0) > 0 && !channeling.has(p.id)) {
+    channeling.add(p.id);
+    r.cd.set(a.id, t + CHANNEL + 2);
+    const col = RITUAL_COL[a.id] ?? COL.arcano;
+    ritualStart(p, col);
+    system.runTimeout(() => {
+      channeling.delete(p.id);
+      if (!p.isValid) return;
+      r.cd.delete(a.id);
+      if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
+        p.onScreenDisplay.setActionBar("§bMana insuficiente");
+        return;
+      }
+      ritualRelease(p, col);
+      let ok2 = false;
+      try {
+        ok2 = a.cast(p);
+      } catch (e) {
+        console.warn("[Fendas] erro na habilidade", a.id, String(e));
+      }
+      if (!ok2) return;
+      if (mpCost) spendMp(p, mpCost);
+      if (a.st) spendSt(p, a.st);
+      r.cd.set(a.id, now() + a.cd);
+      r.lastCombat = now();
+    }, CHANNEL);
+    return;
+  }
+  if (channeling.has(p.id)) return;
   let ok = false;
   try {
     ok = a.cast(p);

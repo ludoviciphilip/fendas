@@ -31,6 +31,7 @@ import {
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
+import { react } from "./reactions";
 import { lockTarget, onSneakTap } from "./lockon";
 import {
   applyVigor,
@@ -78,7 +79,7 @@ const FAM: Record<string, WeaponFamily> = {
   trident: { id: "trident", steps: 3, window: 16, minGap: 4, dmgMult: [1.05, 1.2, 1.5], postureAdd: [10, 12, 24], animSteps: ["combo1", "combo2", "finisher"], color: COL.raio, lungeSpeed: 0.5, sweepRadius: 1.5 },
   fists: { id: "fists", steps: 4, window: 12, minGap: 3, dmgMult: [1, 1.1, 1.2, 1.4], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.esmeralda, lungeSpeed: 0.45, sweepRadius: 1.4 },
 };
-function weaponFamily(item: ItemStack | undefined): WeaponFamily {
+export function weaponFamily(item: ItemStack | undefined): WeaponFamily {
   const id = item?.typeId ?? "";
   if (id.includes("_axe")) return FAM.axe;
   if (id.includes("mace")) return FAM.mace;
@@ -200,6 +201,7 @@ function addPosture(e: Entity, amount: number) {
       try {
         e.addEffect("slowness", 40, { amplifier: 6, showParticles: false });
         e.addEffect("weakness", 40, { amplifier: 2, showParticles: false });
+        react(e, "stagger");
         const c = { ...e.location, y: e.location.y + 1.2 };
         fx(e.dimension, "fendas:shards", c, { color: COL.sagrado, count: 24, speed: 5, radius: 0.4 });
         fx(e.dimension, "fendas:ring", c, { color: COL.branco, radius: 2.5, count: 32 });

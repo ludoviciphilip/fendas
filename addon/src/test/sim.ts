@@ -136,8 +136,9 @@ async function testClasses(p: SimulatedPlayer) {
     const p0 = hp(p);
     castSelected(p);
     const onCd = (r.cd.get(c.abilities[0]) ?? 0) > system.currentTick;
-    await wait(30);
+    await wait(12); // v0.6: magias têm 9 ticks de ritual
     const spent = r.st < st0 - 1 || r.mp < mp0 - 1;
+    await wait(33);
     let effect = "";
     if (["guerreiro"].includes(c.id)) effect = p.getEffect("resistance") ? "resistência" : "";
     else if (["paladino"].includes(c.id)) effect = "cura";

@@ -22,9 +22,30 @@ GUARD = {
 }
 
 
+def _legs(keys):
+    """v0.6: pernas acompanham o golpe — recua o pé de trás na preparação, avança a esquerda no impacto.
+    Golpes verticais (corpo inclinado > 20°) abrem a base."""
+    out = []
+    for i, (t, pose) in enumerate(keys):
+        if "rightLeg" in pose or "leftLeg" in pose:
+            out.append((t, pose))
+            continue
+        lean = (pose.get("body") or [0, 0, 0])[0]
+        pose = dict(pose)
+        if i == 0:
+            pose["rightLeg"], pose["leftLeg"] = [14, 0, 2], [-6, 0, -2]
+        elif lean > 20:
+            pose["rightLeg"], pose["leftLeg"] = [26, 0, 9], [-34, 0, -9]
+        else:
+            pose["rightLeg"], pose["leftLeg"] = [20, 0, 3], [-28, 0, -3]
+        out.append((t, pose))
+    return out
+
+
 def clip(fam, L, keys, start_guard=True, end_guard=True, extra=None):
     """keys: lista de (t, pose_dict) com poses parciais; preenche guarda no início/fim."""
-    gd = GUARD[fam]
+    gd = dict(GUARD[fam], rightLeg=[0, 0, 0], leftLeg=[0, 0, 0])
+    keys = _legs(keys)
     bones = {}
     seq = []
     if start_guard:
@@ -180,3 +201,32 @@ for k in ("a_heavy", "m_heavy", "t_heavy"):
     L, bones = MOVES[k]
     for b in bones.values():
         b["rotation"][f"{L:.2f}"] = [0, 0, 0]
+
+
+# ---------------- v0.6: posturas paradas/andando (loop), tocadas no mesmo canal dos golpes ----------------
+# "carry" = fora de combate (espada no ombro, lança em pé); "guard" = em combate (igual à guarda dos combos,
+# então o golpe sai da postura sem salto). "-this + v" anula o balanço vanilla do braço (truque das animações vanilla).
+def _abs(v, breath=0.0):
+    x, y, z = v
+    bx = f" + math.sin(query.anim_time * 140) * {breath}" if breath else ""
+    return [f"-this + ({x}){bx}", f"-this + ({y})", f"-this + ({z})"]
+
+
+CARRY = {
+    "s": {"rightArm": [-30, 0, 5], "rightItem": [-110, 0, 0]},
+    "a": {"rightArm": [-34, 0, 6], "rightItem": [-115, 0, 0]},
+    "m": {"rightArm": [-30, 0, 6], "rightItem": [-112, 0, 0]},
+    "sp": {"rightArm": [-15, 0, 5], "rightItem": [-75, 0, 0]},
+    "t": {"rightArm": [-15, 0, 5], "rightItem": [-75, 0, 0]},
+}
+FIST_GUARD = {"rightArm": [-70, -12, 0], "leftArm": [-75, 12, 0], "body": [0, -5, 0]}
+
+HOLDS = {}
+for fam in GUARD:
+    HOLDS[f"hold_{fam}_carry"] = {b: {"rotation": _abs(v, 1.2 if b == "rightArm" else 0)} for b, v in CARRY[fam].items()}
+    g = GUARD[fam]
+    HOLDS[f"hold_{fam}_guard"] = {
+        b: {"rotation": _abs(v, 1.5 if b in ("rightArm", "leftArm") else 0) if b in ("rightArm", "leftArm") else v}
+        for b, v in g.items()
+    }
+HOLDS["hold_f_guard"] = {b: {"rotation": _abs(v, 1.5) if b != "body" else v} for b, v in FIST_GUARD.items()}

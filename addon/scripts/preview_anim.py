@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import render_geo as rg  # noqa: E402
+import anim_eval as ae  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 GEO = os.path.join(ROOT, "ref/vanilla_rp/models/entity/humanoid.custom.geo.json")
@@ -80,9 +81,9 @@ def main():
     geo, tex = build_geo(tmp)
     frames = []
     for i in range(n):
-        t = L * i / (n - 1)
+        t = L * i / max(1, n - 1)
         f = tmp + f"_{i}.png"
-        rg.render(geo, tex, f, pose=pose_at(anim, t), scale=SCALE, views=views)
+        rg.render(geo, tex, f, pose=ae.pose_at(anim, t), scale=SCALE, views=views)
         im = Image.open(f)
         ImageDraw.Draw(im).text((4, 4), f"t={t:.2f}", fill=(255, 255, 0, 255))
         frames.append(im)

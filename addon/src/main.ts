@@ -19,6 +19,8 @@ import { startCameraSystem } from "./core/camera";
 import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
+import { startWeaponFx } from "./combat/weaponfx";
+import { startReactions } from "./combat/reactions";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
 import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startRealm } from "./realm/arquipelago";
@@ -236,6 +238,8 @@ function start() {
   startOficios();
   startCameraSystem();
   startLockOn();
+  startWeaponFx();
+  startReactions();
   startAbilities();
   startMobs();
   startRealm();
