@@ -213,7 +213,7 @@ function start() {
   system.runInterval(() => flushDirty(), 200);
 
   for (const p of world.getAllPlayers()) onJoin(p);
-  log("Fendas v0.2 carregado.");
+  log("Fendas v0.3 carregado.");
 }
 
 world.afterEvents.worldLoad.subscribe(() => start());
