@@ -1779,7 +1779,7 @@ function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
       mestreMenu(p, rec.raceId).catch((e) => log("villages: form mestre falhou", String(e)));
       return;
     case "missoes": {
-      tryTalkAdvance(p, post.tag);
+      tryTalkAdvance(p, post.tag, rec.raceId);
       const order = RACE_CHAIN_ORDER[rec.raceId] ?? (post.chainId ? [post.chainId] : []);
       let target: string | undefined;
       for (const cid of order) {
@@ -1809,7 +1809,7 @@ function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
       return;
     }
     default:
-      tryTalkAdvance(p, post.tag);
+      tryTalkAdvance(p, post.tag, rec.raceId);
       msg(p, post.role === "morador" ? rumorLine(p, race) ?? `${race.color}${rand.pick(race.talk)}` : `${race.color}${rand.pick(race.talk)}`);
   }
 }
@@ -1847,7 +1847,7 @@ function registerChain_herdeiro() {
     title: "Problemas na vila",
     steps: [
       { type: "talk", text: "Converse com um morador para saber o que aflige a vila.", npcTag: "*" },
-      { type: "kill", text: "Zumbis andam rondando a vila à noite. Elimine 5.", mobMatch: "minecraft:zombie", need: 5 },
+      { type: "kill", text: "Bandidos rondam a vila. Elimine 5.", mobMatch: "bandido_raso", need: 5, spawn: { kind: "bandido_raso" } },
       { type: "collect", text: "Leve 3 Trigos ao posto de Missões, para ajudar no estoque de inverno.", item: "minecraft:wheat", need: 3 },
     ],
     rewardXp: 150,
@@ -1861,7 +1861,7 @@ function registerChain_feerico() {
     title: "O favor da Corte",
     steps: [
       { type: "talk", text: "Converse com um feérico da clareira sobre o favor pedido.", npcTag: "*" },
-      { type: "kill", text: "Aranhas assustam os visitantes da clareira. Elimine 5.", mobMatch: "minecraft:spider", need: 5 },
+      { type: "kill", text: "Aranhas da mata assustam os visitantes da clareira. Elimine 5.", mobMatch: "minecraft:spider", need: 5, spawn: { kind: "aranha_mata" } },
       { type: "collect", text: "Leve 3 Bagas Brilhantes ao posto de Missões, como prova de boa vontade.", item: "minecraft:glow_berries", need: 3 },
     ],
     rewardXp: 150,
@@ -1939,7 +1939,7 @@ CHAINS.set("vila_shadar:chain", {
   title: "Ecos do Véu",
   steps: [
     { type: "talk", text: "Converse com um Shadar-kai do enclave sobre os ecos que rondam a torre.", npcTag: "*" },
-    { type: "kill", text: "Famintos da Sombra se aproximam demais da luz do mercado noturno. Elimine 5.", mobMatch: "minecraft:zombie", need: 5 },
+    { type: "kill", text: "Famintos da Sombra, lobos feitos de escuridão, rondam a borda do enclave. Elimine 5.", mobMatch: "alcateia_sombra", need: 5, spawn: { kind: "alcateia_sombra", name: "Faminto da Sombra" } },
     { type: "collect", text: "Leve 3 Fragmentos de Ametista ao posto de Missões, para selar a Torre do Véu.", item: "minecraft:amethyst_shard", need: 3 },
   ],
   rewardXp: 150,
@@ -1951,7 +1951,7 @@ CHAINS.set("vila_mudapele:chain", {
   title: "O chamado da Pele-Mãe",
   steps: [
     { type: "talk", text: "Converse com um Mudapele do acampamento sobre o chamado do totem.", npcTag: "*" },
-    { type: "kill", text: "Aranhas invadem o acampamento à noite. Elimine 5.", mobMatch: "minecraft:spider", need: 5 },
+    { type: "kill", text: "Aranhas da mata cercam o acampamento. Elimine 5.", mobMatch: "minecraft:spider", need: 5, spawn: { kind: "aranha_mata" } },
     { type: "collect", text: "Leve 3 Couros ao posto de Missões, para o curtume do bando.", item: "minecraft:leather", need: 3 },
   ],
   rewardXp: 150,
@@ -1963,7 +1963,7 @@ CHAINS.set("vila_ventano:chain", {
   title: "O sino do Alto Vento",
   steps: [
     { type: "talk", text: "Converse com um Ventano dos postos sobre o sino que não para de tocar.", npcTag: "*" },
-    { type: "kill", text: "Fantasmas do vento (esqueletos) rondam as pontes. Elimine 5.", mobMatch: "minecraft:skeleton", need: 5 },
+    { type: "kill", text: "Espectros do Vento rondam os postos. Elimine 3.", mobMatch: "espectro_vento", need: 3, spawn: { kind: "espectro_vento" } },
     { type: "collect", text: "Leve 3 Cargas de Vento ao posto de Missões, para acalmar as correntes.", item: "minecraft:wind_charge", need: 3 },
   ],
   rewardXp: 150,
@@ -1975,7 +1975,7 @@ CHAINS.set("vila_forjado:chain", {
   title: "O núcleo que esfria",
   steps: [
     { type: "talk", text: "Converse com um Forjado da oficina sobre o núcleo que esfria.", npcTag: "*" },
-    { type: "kill", text: "Enxames de minério corrompido (zumbis) atacam os túneis. Elimine 5.", mobMatch: "minecraft:zombie", need: 5 },
+    { type: "kill", text: "Autômatos corrompidos cavam em volta da oficina. Elimine 3.", mobMatch: "escavador_automato", need: 3, spawn: { kind: "escavador_automato", name: "Autômato Corrompido" } },
     { type: "collect", text: "Leve 3 Lingotes de Cobre ao posto de Missões, para reacender o Coração da Oficina.", item: "minecraft:copper_ingot", need: 3 },
   ],
   rewardXp: 150,

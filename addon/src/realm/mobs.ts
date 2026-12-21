@@ -73,6 +73,7 @@ export const MOBS: Record<string, MobKind> = {
     xp: 6,
     drops: [["minecraft:honeycomb", 0.25, 1, 1]],
   },
+  aranha_mata: { name: "Aranha da Mata", type: "minecraft:spider", hpmul: 1, dmgmul: 1, postmax: 50, xp: 8 },
   // mobs de expedição
   guardiao: { name: "Guardião das Ruínas", type: "minecraft:vindicator", hpmul: 6, dmgmul: 1.3, postmax: 300, xp: 60 },
   colosso: { name: "Colosso das Ruínas", type: "minecraft:ravager", hpmul: 2.5, dmgmul: 1.2, postmax: 500, xp: 90 },

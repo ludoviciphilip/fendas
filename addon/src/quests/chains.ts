@@ -4,13 +4,13 @@
 // 3 passos" de cada posto de Missões, mas qualquer código pode registerChain() e usar
 // startChain()/tryTalkAdvance()/tryCollectTurnIn() — os ganchos de "kill" e "reach" já
 // avançam sozinhos (startChains() liga no killHooks global e numa checagem periódica).
-import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { getData, markDirty } from "../core/data";
-import { distXZ, log, msg, rand } from "../core/util";
+import { distXZ, isOverworld, log, msg, rand } from "../core/util";
 import { addXp } from "../combat/state";
-import { killHooks, spawnMob } from "../realm/mobs";
-import { structureSites } from "../world/placement";
+import { MOBS, killHooks, spawnMob } from "../realm/mobs";
+import { nearbySites } from "../world/placement";
 
 export type ChainStepType = "talk" | "kill" | "collect" | "reach" | "boss" | "reach_site";
 
@@ -20,6 +20,8 @@ export interface ChainStep {
   text: string;
   /** talk: tag do NPC que avança este passo ao ser interagido */
   npcTag?: string;
+  /** talk: só avança falando com um NPC desta raça (missões que mandam a outra vila) */
+  npcRace?: string;
   /** kill/boss: typeId do mob (ex. "minecraft:zombie") OU "tag:xxx" para casar por tag */
   mobMatch?: string;
   /** collect: typeId do item a entregar no posto de Missões */
@@ -39,16 +41,10 @@ export interface ChainStep {
    *  automaticamente (degrada com graça em vez de travar a cadeia). */
   siteType?: string;
   siteRadius?: number;
-  /** kill: quando o alvo exigido não existe naturalmente perto do jogador no Overworld (ex. mobs
-   *  exclusivos do Arquipélago, ou um mob raro demais para contar com sorte de spawn), faz este
-   *  passo SPAWNAR o próprio alvo assim que vira o passo ativo. `kind` é uma chave de MOBS
-   *  (realm/mobs.ts); os mobs nascem perto da âncora da cadeia (ou da posição do jogador, na
-   *  primeira vez) marcados com uma tag exclusiva desse jogador+cadeia, então só contam para a
-   *  própria cadeia (não interferem com mobs \"de verdade\" nem com a de outro jogador). São
-   *  repostos se morrerem/descarregarem antes da contagem bater, e removidos ao avançar o passo
-   *  ou concluir a cadeia. Quando `spawn` está definido, `mobMatch`/`nearStart`/`radius` são
-   *  ignorados para a contagem (o match é sempre pela tag de spawn), mas `need` continua valendo. */
-  spawn?: { kind: string; count?: number; dist?: [number, number]; name?: string };
+  /** kill (v0.11.12): a missão cria os próprios alvos, em ondas de até 3, na borda da vila onde foi
+   *  aceita. Mobs naturais são proibidos perto de vilas, então sem isto a caçada não tinha alvo.
+   *  Contam os alvos da missão (de qualquer jogador na mesma missão) e mobs naturais de `mobMatch`. */
+  spawn?: { kind: string; dist?: [number, number]; name?: string; elite?: boolean };
 }
 
 export interface ChainDef {
@@ -104,6 +100,13 @@ export function chainState(p: Player, chainId: string): ChainState | undefined {
   return chainsOf(p)[chainId];
 }
 
+/** a caçada só acontece com o jogador a até esta distância da vila que deu a missão */
+const HUNT_RANGE = 90;
+export function rumo(dx: number, dz: number): string {
+  const n = ["leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste", "norte", "nordeste"];
+  return n[((Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) % 8) + 8) % 8];
+}
+
 /** linhas prontas para o Diário: cadeia ativa + texto do próximo passo */
 export function activeChainLines(p: Player): string[] {
   const st = chainsOf(p);
@@ -115,7 +118,12 @@ export function activeChainLines(p: Player): string[] {
     const step = def.steps[s.step];
     if (!step) continue;
     const prog = step.need && step.need > 1 ? ` §8(${s.have}/${step.need})` : "";
-    out.push(`§6${def.title}§7: ${step.text}${prog}`);
+    let onde = "";
+    if (step.type === "kill" && s.loc) {
+      const d = distXZ(p.location, s.loc);
+      onde = d > HUNT_RANGE ? ` §e(volte à vila: ${Math.round(d)} blocos ao ${rumo(s.loc.x - p.location.x, s.loc.z - p.location.z)}, X ${Math.round(s.loc.x)} Z ${Math.round(s.loc.z)})` : " §e(os alvos estão por perto)";
+    }
+    out.push(`§6${def.title}§7: ${step.text}${prog}${onde}`);
   }
   return out;
 }
@@ -186,14 +194,14 @@ function advanceCounted(p: Player, id: string, def: ChainDef, amount = 1) {
 }
 
 /** chamado pela interação com um NPC marcado com npcTag — avança passos do tipo "talk" */
-export function tryTalkAdvance(p: Player, npcTag: string) {
+export function tryTalkAdvance(p: Player, npcTag: string, raceId?: string) {
   const st = chainsOf(p);
   for (const [id, s] of Object.entries(st)) {
     if (s.done) continue;
     const def = CHAINS.get(id);
     if (!def) continue;
     const step = def.steps[s.step];
-    if (step?.type === "talk" && (step.npcTag === npcTag || step.npcTag === "*")) nextStep(p, id, def);
+    if (step?.type === "talk" && (step.npcTag === npcTag || step.npcTag === "*") && (!step.npcRace || step.npcRace === raceId)) nextStep(p, id, def);
   }
 }
 
@@ -229,160 +237,157 @@ export function tryCollectTurnIn(p: Player, chainId: string): string | undefined
 
 export function startChains() {
   killHooks.push((killer, dead, kind) => {
-    const st = chainsOf(killer);
-    for (const [id, s] of Object.entries(st)) {
-      if (s.done) continue;
-      const def = CHAINS.get(id);
-      if (!def) continue;
-      const step = def.steps[s.step];
-      if (!step || step.type !== "kill") continue;
-      let match: boolean;
-      if (step.spawn) {
-        // passo com spawn: só conta o mob que ESTA cadeia deste jogador spawnou, nunca mobs reais
-        match = (() => {
+    let pos: Vector3;
+    try {
+      pos = dead.location;
+    } catch {
+      pos = killer.location;
+    }
+    for (const p of world.getAllPlayers()) {
+      // em grupo: quem está perto e na mesma missão também recebe
+      const near = p.id === killer.id || (p.dimension.id === killer.dimension.id && distXZ(p.location, pos) <= 48);
+      if (!near) continue;
+      for (const [id, s] of Object.entries(chainsOf(p))) {
+        if (s.done) continue;
+        const def = CHAINS.get(id);
+        const step = def?.steps[s.step];
+        if (!def || step?.type !== "kill") continue;
+        let match = !!step.mobMatch && kind === step.mobMatch && p.id === killer.id;
+        const tag = step.mobMatch?.startsWith("tag:") ? step.mobMatch.slice(4) : step.spawn ? chainSpawnTag(id) : undefined;
+        if (!match && tag) {
           try {
-            return dead.hasTag(chainSpawnTag(id, killer.id));
-          } catch {
-            return false;
-          }
-        })();
-      } else {
-        if (!step.mobMatch) continue;
-        match = step.mobMatch.startsWith("tag:") ? (() => { try { return dead.hasTag(step.mobMatch!.slice(4)); } catch { return false; } })() : kind === step.mobMatch;
-        if (match && (step.loc || step.nearStart)) {
-          const anchor = step.loc ?? s.loc;
-          if (anchor) {
-            let pos: Vector3 | undefined;
-            try {
-              pos = dead.location;
-            } catch {
-              pos = killer.location;
-            }
-            const r = step.radius ?? 48;
-            if (!pos || distXZ(pos, anchor) > r) match = false; // fora da área exigida: não conta
-          }
+            match = dead.hasTag(tag);
+          } catch {}
         }
+        if (!match) continue;
+        const need = step.need ?? 1;
+        const n = Math.min(need, s.have + 1);
+        if (need > 1) msg(p, `§e${def.title}§7: ${n}/${need}`);
+        advanceCounted(p, id, def);
       }
-      if (!match) continue;
-      advanceCounted(killer, id, def);
     }
   });
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
-      const st = chainsOf(p);
-      for (const [id, s] of Object.entries(st)) {
+      if (!isOverworld(p.dimension)) continue;
+      let guided = false; // uma indicação por vez na tela
+      for (const [id, s] of Object.entries(chainsOf(p))) {
         if (s.done) continue;
         const def = CHAINS.get(id);
-        if (!def) continue;
-        const step = def.steps[s.step];
-        if (step?.type === "kill" && step.spawn) {
-          ensureChainSpawn(p, id, s, step.spawn);
-        } else if (step?.type === "reach" && step.loc) {
+        const step = def?.steps[s.step];
+        if (!def || !step) continue;
+        if (step.type === "kill" && step.spawn) {
+          const t = huntTick(p, id, s, step);
+          if (t && !guided) {
+            guided = true;
+            const d = distXZ(p.location, t.location);
+            if (d > 10) bar(p, `§c${huntName(step)} §f${s.have}/${step.need ?? 1} §7· ${Math.round(d)} blocos ao §f${rumo(t.location.x - p.location.x, t.location.z - p.location.z)}`);
+          }
+        } else if (step.type === "reach" && step.loc) {
           const r = step.radius ?? 5;
           if (distXZ(p.location, step.loc) < r && Math.abs(p.location.y - step.loc.y) < r) nextStep(p, id, def);
-        } else if (step?.type === "reach_site" && step.siteType) {
-          const sites = structureSites().filter((x) => x.type === step.siteType && x.status === "done" && x.center);
-          if (sites.length === 0) {
-            // nenhum sítio desse tipo existe ainda em lugar nenhum: degrada com graça (não trava a cadeia)
-            nextStep(p, id, def);
-            continue;
+        } else if (step.type === "reach_site" && step.siteType) {
+          // o mais próximo, já construído ou ainda por nascer (nasce quando o jogador chega perto)
+          const site = nearbySites(p.location, { type: step.siteType, regions: 3 })[0];
+          if (!site || (site.status === "done" && site.dist < (step.siteRadius ?? 16))) nextStep(p, id, def);
+          else if (!guided) {
+            guided = true;
+            bar(p, `§6${def.title}§7 · ${Math.round(site.dist)} blocos ao §f${rumo(site.cx - p.location.x, site.cz - p.location.z)}`);
           }
-          let bestD = Infinity;
-          for (const site of sites) {
-            const dd = distXZ(p.location, site.center!);
-            if (dd < bestD) bestD = dd;
-          }
-          if (bestD < (step.siteRadius ?? 16)) nextStep(p, id, def);
         }
       }
     }
   }, 30);
 }
 
-// ------------------- passos "kill" com spawn do próprio alvo -------------------
-// cadeias que exigem um mob que não existe de verdade perto do jogador no Overworld (mobs do
-// Arquipélago, alvos únicos demais) spawnam o seu próprio alvo tageado só para si: nunca conta
-// kill de outro jogador nem de mob "de verdade", e nunca trava a cadeia esperando sorte de spawn.
-interface ChainSpawnState {
-  step: number;
-  anchor: Vector3;
-  mobs: Entity[];
-}
-const chainSpawns = new Map<string, ChainSpawnState>();
-function chainSpawnKey(id: string, playerId: string) {
-  return `${playerId}|${id}`;
-}
-/** tag exclusiva do spawn de um passo (exportada para os sims chamarem o killHook com o alvo real) */
-export function chainSpawnTag(id: string, playerId: string) {
-  return `fendas_chainspawn_${id}_${playerId}`;
+function bar(p: Player, t: string) {
+  try {
+    p.onScreenDisplay.setActionBar(t);
+  } catch {}
 }
 
-function despawnChainMobs(st: ChainSpawnState) {
-  for (const e of st.mobs) {
+// ------------------- alvos das missões de caça -------------------
+/** tag dos alvos de uma missão (compartilhada por quem está na mesma missão) */
+export function chainSpawnTag(id: string) {
+  return `fendas_chainspawn_${id}`;
+}
+function huntName(step: ChainStep): string {
+  return step.spawn?.name ?? MOBS[step.spawn!.kind]?.name ?? "Alvo";
+}
+function huntMobs(dim: Dimension, id: string, anchor: Vector3): Entity[] {
+  try {
+    return dim.getEntities({ tags: [chainSpawnTag(id)] }).filter((e) => e.isValid && distXZ(e.location, anchor) < HUNT_RANGE + 20);
+  } catch {
+    return [];
+  }
+}
+
+/** ao sair do passo, some com os alvos que sobraram, a menos que outro jogador ainda os cace */
+function cleanupChainSpawn(p: Player, id: string) {
+  const mine = chainsOf(p)[id];
+  const step = CHAINS.get(id)?.steps[mine.step];
+  if (!step?.spawn) return;
+  for (const o of world.getAllPlayers()) {
+    const s = o.id === p.id ? undefined : chainsOf(o)[id];
+    if (s && !s.done && s.step === mine.step) return;
+  }
+  for (const e of huntMobs(world.getDimension("overworld"), id, mine.loc ?? p.location)) {
     try {
-      if (e.isValid) e.remove();
+      e.remove();
     } catch {}
   }
-  st.mobs = [];
 }
 
-/** chamado ao sair de um passo (avançou ou a cadeia foi concluída/abandonada): some com os mobs
- *  que sobraram daquele passo para não deixar "Nomeados" fantasmas vagando pelo mundo. */
-function cleanupChainSpawn(p: Player, id: string) {
-  const key = chainSpawnKey(id, p.id);
-  const st = chainSpawns.get(key);
-  if (!st) return;
-  despawnChainMobs(st);
-  chainSpawns.delete(key);
-}
-
-function ensureChainSpawn(p: Player, id: string, s: ChainState, spawn: NonNullable<ChainStep["spawn"]>) {
-  const key = chainSpawnKey(id, p.id);
-  let st = chainSpawns.get(key);
-  if (st && st.step !== s.step) {
-    despawnChainMobs(st);
-    chainSpawns.delete(key);
-    st = undefined;
-  }
-  if (!st) {
-    let anchor: Vector3;
-    try {
-      anchor = s.loc ?? p.location;
-    } catch {
-      return;
-    }
-    st = { step: s.step, anchor, mobs: [] };
-    chainSpawns.set(key, st);
-  }
-  st.mobs = st.mobs.filter((e) => {
-    try {
-      return e.isValid;
-    } catch {
-      return false;
-    }
-  });
-  const need = spawn.count ?? 1;
-  if (st.mobs.length >= need) return;
-  let dim;
+/** chão de verdade na coluna, atravessando copa, tronco e plantas (florestas densas só têm folha no topo) */
+function groundSpot(dim: Dimension, x: number, z: number): Vector3 | undefined {
   try {
-    dim = p.dimension;
-  } catch {
-    return;
-  }
-  const [dmin, dmax] = spawn.dist ?? [25, 45];
-  const tag = chainSpawnTag(id, p.id);
-  for (let i = st.mobs.length; i < need; i++) {
-    const ang = rand.next() * Math.PI * 2;
-    const dist = dmin + rand.next() * (dmax - dmin);
-    const loc: Vector3 = { x: st.anchor.x + Math.cos(ang) * dist, y: st.anchor.y, z: st.anchor.z + Math.sin(ang) * dist };
-    try {
-      const e = spawnMob(dim, spawn.kind, loc, { tag, name: spawn.name });
-      if (e) {
-        e.addTag("fendas_nomeado"); // flavor: conta como alvo nomeado p/ sistemas que já reagem a essa tag
-        st.mobs.push(e);
-      }
-    } catch (e) {
-      log("chains: spawn de alvo da cadeia falhou", id, String(e));
+    const top = dim.getTopmostBlock({ x, z });
+    if (!top || top.y > 310) return undefined;
+    for (let y = top.y; y > top.y - 40; y--) {
+      const b = dim.getBlock({ x, y, z });
+      if (!b) return undefined;
+      if (b.isLiquid) return undefined;
+      if (b.isAir || /leaves|_log|_wood|mushroom|vine|bamboo|grass$|fern|flower|bush|snow_layer|sapling|petals|litter/.test(b.typeId)) continue;
+      return b.above(1)?.isLiquid || !b.above(2)?.isAir ? undefined : { x: x + 0.5, y: y + 1, z: z + 0.5 };
     }
+  } catch {}
+  return undefined;
+}
+
+const nextWave = new Map<string, number>();
+/** mantém a caçada viva perto do jogador e devolve o alvo mais próximo dele */
+function huntTick(p: Player, id: string, s: ChainState, step: ChainStep): Entity | undefined {
+  if (!s.loc) {
+    s.loc = { x: Math.round(p.location.x), y: Math.round(p.location.y), z: Math.round(p.location.z) };
+    markDirty(p);
   }
+  const anchor = s.loc;
+  if (distXZ(p.location, anchor) > HUNT_RANGE) return undefined;
+  const mobs = huntMobs(p.dimension, id, anchor);
+  if (mobs.length) return mobs.sort((a, b) => distXZ(a.location, p.location) - distXZ(b.location, p.location))[0];
+  const key = `${id}:${Math.round(anchor.x)},${Math.round(anchor.z)}`;
+  if ((nextWave.get(key) ?? 0) > system.currentTick) return undefined;
+  nextWave.set(key, system.currentTick + 100); // 5 s de respiro entre ondas
+  const spawn = step.spawn!;
+  const [lo, hi] = spawn.dist ?? [44, 58]; // fora das casas (vilas têm raio 33 a 42)
+  let spot: Vector3 | undefined;
+  for (let i = 0; i < 24 && !spot; i++) {
+    const a = rand.next() * Math.PI * 2;
+    const r = lo + rand.next() * (hi - lo);
+    const c = { x: Math.floor(anchor.x + Math.cos(a) * r), z: Math.floor(anchor.z + Math.sin(a) * r) };
+    if (distXZ({ ...c, y: 0 }, p.location) < 14) continue; // não brota em cima do jogador
+    spot = groundSpot(p.dimension, c.x, c.z);
+  }
+  for (let i = 0; i < 24 && !spot; i++) spot = groundSpot(p.dimension, Math.floor(p.location.x + rand.int(-20, 20)), Math.floor(p.location.z + rand.int(-20, 20)));
+  if (!spot) return undefined;
+  const n = Math.min(3, (step.need ?? 1) - s.have);
+  let first: Entity | undefined;
+  for (let i = 0; i < n; i++) {
+    const at = (i && groundSpot(p.dimension, Math.floor(spot.x) + rand.int(-3, 3), Math.floor(spot.z) + rand.int(-3, 3))) || spot;
+    const e = spawnMob(p.dimension, spawn.kind, at, { tag: chainSpawnTag(id), name: spawn.name && "§c" + spawn.name });
+    if (e && spawn.elite) e.addTag("fendas_nomeado");
+    first ??= e;
+  }
+  if (first) msg(p, `§c${huntName(step)}§7: avistado a ${Math.round(distXZ(p.location, spot))} blocos ao §f${rumo(spot.x - p.location.x, spot.z - p.location.z)}§7.`);
+  return first;
 }

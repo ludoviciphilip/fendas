@@ -23,8 +23,8 @@ reg({
   },
   steps: [
     { type: "talk", text: "Fale com Joaquim sobre a fumaça na estrada do norte.", npcTag: "*" },
-    { type: "kill", text: "Elimine 6 Bandidos Rasos perto da estrada do norte.", mobMatch: "bandido_raso", need: 6, nearStart: true, radius: 80 },
-    { type: "reach_site", text: "Visite o Forte de Bandidos marcado no mapa.", siteType: "acampamento_bandidos", siteRadius: 20 },
+    { type: "kill", text: "Elimine 6 Bandidos Rasos perto da estrada do norte.", mobMatch: "bandido_raso", need: 6, spawn: { kind: "bandido_raso" } },
+    { type: "reach_site", text: "Encontre o acampamento de bandidos (siga a direção na tela).", siteType: "acampamento_bandidos", siteRadius: 20 },
   ],
   rewardXp: 140,
   rewardItems: [["fendas:pena_celeste", 40]],
@@ -59,7 +59,7 @@ reg({
   },
   steps: [
     { type: "talk", text: "Siga os rastros do Shadar-kai até onde ele parou.", npcTag: "*" },
-    { type: "kill", text: "Afaste os lobos-sombra que seguiram o rastro até a vila (3).", mobMatch: "alcateia_sombra", need: 3, nearStart: true, radius: 80 },
+    { type: "kill", text: "Afaste os lobos-sombra que seguiram o rastro até a vila (3).", mobMatch: "alcateia_sombra", need: 3, spawn: { kind: "alcateia_sombra" } },
     { type: "talk", text: "Volte e conte a Joaquim o que encontrou.", npcTag: "*" },
   ],
   rewardXp: 110,
@@ -78,7 +78,7 @@ reg({
     start: 'Capitã Aurélio: "Testando sua resistência, forasteiro. Topa um desafio de verdade, sem magia, só fôlego?"',
     end: 'Capitã Aurélio: "Teimoso que só. Gostei. Isso aqui é meu, mas acho que serve mais pra você."',
   },
-  steps: [{ type: "kill", text: "Sobreviva 3 ondas: elimine 9 Bandidos Rasos na arena de treino.", mobMatch: "bandido_raso", need: 9, nearStart: true, radius: 60 }],
+  steps: [{ type: "kill", text: "Sobreviva 3 ondas: elimine 9 Bandidos Rasos na arena de treino.", mobMatch: "bandido_raso", need: 9, spawn: { kind: "bandido_raso" } }],
   rewardXp: 150,
   rewardItems: [
     ["minecraft:leather_horse_armor", 1],
@@ -101,7 +101,7 @@ reg({
   steps: [
     { type: "collect", text: "Traga 8 Bagas Brilhantes para o chá de boas-vindas da Corte.", item: "minecraft:glow_berries", need: 8 },
     { type: "talk", text: "Alguém andou roubando orvalho dos cogumelos à noite. Descubra quem.", npcTag: "*" },
-    { type: "kill", text: "Afaste o Mudapele faminto que roubava o orvalho (se preferir não negociar).", mobMatch: "minecraft:spider", need: 1, nearStart: true, radius: 40 },
+    { type: "kill", text: "Afaste a fera da sombra que roubava o orvalho.", mobMatch: "alcateia_sombra", need: 1, spawn: { kind: "alcateia_sombra" } },
   ],
   rewardXp: 120,
   rewardItems: [["fendas:pena_celeste", 35]],
@@ -121,7 +121,7 @@ reg({
   },
   steps: [
     { type: "talk", text: "Procure runas antigas na borda da Clareira que guardam o nome perdido.", npcTag: "*" },
-    { type: "collect", text: "Decifre os símbolos: traga 3 Pergaminhos como prova do estudo.", item: "fendas:pergaminho", need: 1 },
+    { type: "collect", text: "Decifre os símbolos: traga 1 Pergaminho como prova do estudo.", item: "fendas:pergaminho", need: 1 },
     { type: "talk", text: "Volte à Fiandeira com o nome decifrado: Orvalhim.", npcTag: "*" },
   ],
   rewardXp: 130,
@@ -138,7 +138,7 @@ reg({
     end: 'Tremoço: "Você não hesitou com o ferro deles. Isso... diz algo sobre você. Bom, eu acho."',
   },
   steps: [
-    { type: "kill", text: "Afaste os Bandidos Rasos acampados na borda da floresta (4).", mobMatch: "bandido_raso", need: 4, nearStart: true, radius: 70 },
+    { type: "kill", text: "Afaste os Bandidos Rasos acampados na borda da floresta (4).", mobMatch: "bandido_raso", need: 4, spawn: { kind: "bandido_raso" } },
     { type: "talk", text: "Acompanhe Tremoço até o acampamento abandonado.", npcTag: "*" },
   ],
   rewardXp: 110,
@@ -155,8 +155,8 @@ reg({
     end: '"Uma dívida da Corte do Orvalho, paga depois de gerações. Isso é... raro. Avise a Pervinca que o vento lembra dela com carinho."',
   },
   steps: [
-    { type: "collect", text: "Leve o Selo do Vento emprestado até um NPC Ventano.", item: "fendas:selo_vento", need: 1 },
-    { type: "talk", text: "Diga ao Ventano que a dívida da Corte está paga.", npcTag: "*" },
+    { type: "collect", text: "Consiga 1 Selo do Vento (os Nomeados do Arquipélago carregam) e mostre no posto de Missões.", item: "fendas:selo_vento", need: 1 },
+    { type: "talk", text: "Diga a um Ventano que a dívida está paga (Diário → Povos mostra as vilas mais próximas).", npcTag: "*", npcRace: "ventano" },
   ],
   rewardXp: 160,
   rewardItems: [["minecraft:totem_of_undying", 1]],
@@ -179,7 +179,7 @@ reg({
   },
   steps: [
     { type: "talk", text: "Converse com Ithrae sobre o Véu roubado.", npcTag: "*" },
-    { type: "kill", text: "Encontre e elimine o Cultista que levou o Véu (e os que o acompanham).", mobMatch: "cultista_iniciado", need: 3, nearStart: true, radius: 90 },
+    { type: "kill", text: "Encontre e elimine o Cultista que levou o Véu (e os que o acompanham).", mobMatch: "cultista_iniciado", need: 3, spawn: { kind: "cultista_iniciado" } },
     { type: "talk", text: "Devolva o Véu a Ithrae.", npcTag: "*" },
   ],
   rewardXp: 130,
@@ -211,7 +211,7 @@ reg({
   },
   steps: [
     { type: "talk", text: "Converse com Moriel sobre o costume Feérico de lembrar nomes.", npcTag: "*" },
-    { type: "talk", text: "Leve a pergunta de Moriel até a Fiandeira, na Clareira do Orvalho Eterno.", npcTag: "*" },
+    { type: "talk", text: "Leve a pergunta de Moriel a um Feérico (Diário → Povos mostra as vilas mais próximas).", npcTag: "*", npcRace: "feerico" },
   ],
   rewardXp: 100,
   rewardItems: [["fendas:pena_celeste", 25]],
@@ -235,7 +235,7 @@ reg({
   // mudapele:faro v0.11.1: Nomeados de verdade só existem no Arquipélago — este passo spawna um
   // alvo exclusivo do jogador no Overworld (perto de onde aceitou a missão) em vez de depender de
   // encontrar um Nomeado "de verdade" que nunca vai aparecer ali.
-  steps: [{ type: "kill", text: "Encontre e elimine o Nomeado que ronda o acampamento.", need: 1, spawn: { kind: "andarilho", count: 1, dist: [20, 40], name: "§6Faro de Sangue Velho§r, o Nomeado" } }],
+  steps: [{ type: "kill", text: "Encontre e elimine o Nomeado que ronda o acampamento.", need: 1, spawn: { kind: "andarilho", name: "§6Faro de Sangue Velho§r, o Nomeado", elite: true } }],
   rewardXp: 140,
   rewardItems: [["minecraft:rabbit_foot", 1]],
   rewardRep: { race: "mudapele", amount: 15 },
@@ -271,7 +271,7 @@ reg({
   },
   steps: [
     { type: "talk", text: "Converse com Garrafunda sobre o Mudapele preso na Forma Bestial.", npcTag: "*" },
-    { type: "kill", text: "Afaste os predadores que rondam o Mudapele perdido na floresta (2 Ursos-de-Musgo).", mobMatch: "urso_musgo", need: 2, nearStart: true, radius: 100 },
+    { type: "kill", text: "Afaste os predadores que rondam o Mudapele perdido na floresta (2 Ursos-de-Musgo).", mobMatch: "urso_musgo", need: 2, spawn: { kind: "urso_musgo" } },
     { type: "talk", text: "Ajude-o a lembrar como voltar a ser gente.", npcTag: "*" },
   ],
   rewardXp: 150,
@@ -308,7 +308,7 @@ reg({
     end: 'Aerin: "Pronta. A corrente aguenta mais uma geração de passos. Obrigado por não ter medo de altura."',
   },
   steps: [
-    { type: "kill", text: "Afaste os esqueletos (fantasmas do vento) que rondam a ponte danificada (4).", mobMatch: "minecraft:skeleton", need: 4, nearStart: true, radius: 90 },
+    { type: "kill", text: "Afaste os Brisantes selvagens que danificaram a ponte (3).", mobMatch: "brisante", need: 3, spawn: { kind: "brisante" } },
     { type: "collect", text: "Traga 6 Lingotes de Cobre para o reparo da corrente.", item: "minecraft:copper_ingot", need: 6 },
   ],
   rewardXp: 110,
@@ -375,7 +375,7 @@ reg({
   },
   steps: [
     { type: "talk", text: "Converse com a arquivista de runas sobre o rastro do Construtor Original.", npcTag: "*" },
-    { type: "kill", text: "Afaste os zumbis (minério corrompido) que guardam o rastro nos túneis (5).", mobMatch: "minecraft:zombie", need: 5, nearStart: true, radius: 100 },
+    { type: "kill", text: "Afaste os autômatos corrompidos que guardam o rastro (3).", mobMatch: "escavador_automato", need: 3, spawn: { kind: "escavador_automato" } },
     { type: "talk", text: "Volte com o que descobriu sobre os Ventanos.", npcTag: "*" },
   ],
   rewardXp: 170,

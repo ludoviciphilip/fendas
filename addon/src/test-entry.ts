@@ -14,3 +14,4 @@ import "./test/sim_admin_cmds";
 import "./test/sim_terreno";
 import "./test/bench_realm";
 import "./test/sim_natural";
+import "./test/sim_cacadas";

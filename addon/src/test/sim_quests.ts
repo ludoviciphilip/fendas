@@ -12,6 +12,7 @@ import { killHooks } from "../realm/mobs";
 import { CHAINS, chainSpawnTag, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import "../quests/side_quests"; // garante que as cadeias (herdeiro:carroca etc.) estão registradas
 import { repTierIndex, repTierName } from "../races/reputation";
+import { ensureNearest } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -67,7 +68,7 @@ async function driveChain(p: Player, chainId: string, anchor: { x: number; y: nu
           let target: Entity | undefined;
           for (let tries = 0; tries < 10 && !target; tries++) {
             await wait(10);
-            target = p.dimension.getEntities({ tags: [chainSpawnTag(chainId, p.id)] })[0];
+            target = p.dimension.getEntities({ tags: [chainSpawnTag(chainId)] })[0];
           }
           if (target) for (const h of killHooks) h(p, target, step.spawn.kind);
         } else {
@@ -81,8 +82,13 @@ async function driveChain(p: Player, chainId: string, anchor: { x: number; y: nu
         tryCollectTurnIn(p, chainId);
         break;
       }
+      case "reach_site": {
+        const at = await ensureNearest(step.siteType!, p.location);
+        if (at) p.teleport({ x: at.x, y: at.y + 1, z: at.z });
+        await wait(100);
+        break;
+      }
       case "reach":
-      case "reach_site":
         await wait(45); // deixa o runInterval de 30 ticks (startChains) rodar e degradar/avançar
         break;
       case "boss":
