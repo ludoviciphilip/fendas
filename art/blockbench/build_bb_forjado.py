@@ -36,7 +36,7 @@ def pal(base):
 
 
 # palettes sampled from the concept crops (docs/concept/ref_raw/forjado_lineup_1.webp)
-MERC = {"stone": (162, 164, 155), "stone2": (130, 131, 123), "copper": (172, 116, 80), "patina": (96, 140, 118),
+MERC = {"shadowstone": (84, 89, 84), "core": (79, 224, 232), "core_hi": (228, 255, 255), "stone": (162, 164, 155), "stone2": (130, 131, 123), "copper": (172, 116, 80), "patina": (96, 140, 118),
         "leather": (132, 98, 72), "leather2": (96, 70, 53), "wood": (128, 92, 66), "iron": (170, 168, 160),
         "dark": (58, 57, 54), "moss": (112, 132, 66), "cyan": (130, 250, 250), "cyan2": (220, 255, 255),
         "gold": (190, 152, 96), "stain": [(134, 104, 74), (104, 120, 74)]}
@@ -46,6 +46,9 @@ GUARDA = dict(MERC, stone=(126, 128, 119), stone2=(96, 98, 91), teal=(100, 136, 
               stain=[(104, 142, 124), (138, 100, 74)])
 METAL = {"copper": (190, 90), "patina": (90, 150), "iron": (210, 80), "gold": (220, 60), "teal": (110, 140)}
 GLOWMATS = {"cyan", "cyan2"}
+# cristal do mercador (corpo #4fe0e8, nucleo #e4ffff)
+CORE_BODY, CORE_HOT = (79, 224, 232), (228, 255, 255)
+RUNE, HALO = (127, 240, 238), (63, 140, 138)
 
 
 class Model:
@@ -89,6 +92,16 @@ def paint_face(img, glow, mer, rect, mat, palette, face, style, deco, seed):
     def px(xx, yy, col):
         if 0 <= xx < w and 0 <= yy < h:
             img.putpixel((x0 + xx, y0 + yy), tuple(col) + (255,))
+
+    if mat in ("core", "core_hi"):
+        for yy in range(h):
+            for xx in range(w):
+                hot = mat == "core_hi" or (w * .22 <= xx < w * .78 and h * .22 <= yy < h * .78)
+                col = CORE_HOT if hot else CORE_BODY
+                px(xx, yy, col)
+                glow.putpixel((x0 + xx, y0 + yy), col + (255,))
+                mer.putpixel((x0 + xx, y0 + yy), (0, 255, 80))
+        return
 
     if mat in GLOWMATS:
         core = pal(palette[mat])[0]
@@ -139,8 +152,9 @@ def paint_face(img, glow, mer, rect, mat, palette, face, style, deco, seed):
             px(rng.randrange(w), rng.randrange(h), ph)
     if mat in ("leather", "leather2", "cloth") and min(w, h) >= 5:
         for xx in range(1, w - 1, 3):                  # stitching
-            px(xx, 1, pal(palette[mat])[0])
-            px(xx, h - 2, pal(palette[mat])[0])
+            stitch = palette.get("stitch") if mat == "leather" else None
+            px(xx, 1, stitch or pal(palette[mat])[0])
+            px(xx, h - 2, stitch or pal(palette[mat])[0])
     if mat == "wood":
         if h >= w:
             for xx in range(1, w, 3):
@@ -179,6 +193,15 @@ def paint_face(img, glow, mer, rect, mat, palette, face, style, deco, seed):
                 for k in range(min(depth, h)):
                     px(xx, k, mp[0] if k == 0 else (mp[1] if k < 2 else mp[2]))
 
+    if style in ("shade", "moss") and palette.get("shadow") and mat == "stone":
+        # valor: sombra funda no pe e face de baixo, luz no topo
+        sc = palette["shadow"]
+        if face == "down":
+            d.rectangle([x0, y0, x0 + w - 1, y0 + h - 1], fill=sc + (255,))
+        elif face != "up" and h >= 6:
+            for xx in range(w):
+                px(xx, h - 1, sc)
+                px(xx, h - 2, sc)
     if face in deco:
         def gl(xx, yy, col):
             if 0 <= xx < w and 0 <= yy < h:
@@ -379,35 +402,64 @@ def mouth_deco(px, gl, w, h, p):
         px(x, y + 1, pal(p["stone2"])[0])
 
 
-def rune(px_, gl, ox, oy, kind, col):
-    glyphs = [("x.x", ".x.", "xxx", ".x.", "x.x"), ("xxx", "x..", "xxx", "..x", "xxx"),
-              (".x.", "xxx", "x.x", "x.x", ".x."), ("x..", "xxx", "x.x", "..x", ".xx"),
-              ("xxx", ".x.", ".x.", "xx.", ".x.")]
-    for j, row in enumerate(glyphs[kind % len(glyphs)]):
-        for i, ch in enumerate(row):
-            if ch == "x":
-                gl(ox + i, oy + j, col)
+# glifos 5x5 angulares, assimetricos: tracos retos, ganchos e pontos (nada de letra ou numero)
+GLYPHS = (
+    ("..#..",     # asa dupla com pontos
+     ".#.#.",
+     "#...#",
+     ".....",
+     "##.#."),
+    ("##...",     # canto quebrado, ponto e contra-gancho
+     "#..#.",
+     "....#",
+     ".#.##",
+     ".#..."),
+    ("#...#",     # pinca aberta
+     ".#.#.",
+     ".....",
+     "##..#",
+     ".#.##"),
+    ("#..##",     # ganchos opostos
+     ".#..#",
+     ".....",
+     "#..#.",
+     "##..#"),
+    (".#...",     # losango com rabicho
+     "#.#..",
+     ".#..#",
+     "....#",
+     "##.##"),
+)
+
+
+def rune(gl, ox, oy, kind, k=1):
+    """glifo com halo de 1 px; gl(x, y, cor) pinta cor + emissivo."""
+    on = {(ox + i * k + a, oy + j * k + b) for j, row in enumerate(GLYPHS[kind % len(GLYPHS)])
+          for i, ch in enumerate(row) if ch == "#" for a in range(k) for b in range(k)}
+    for x, y in on:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            # vaos internos ficam escuros para os tracos nao virarem borrao
+            if q not in on and sum((q[0] + a, q[1] + b) in on for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) < 2:
+                gl(q[0], q[1], HALO)
+    for x, y in on:
+        gl(x, y, RUNE)
 
 
 def runes(*spots, big=False):
     def f(px, gl, w, h, p):
-        k_ = max(1, min(2, w // 6, h // 8)) if big else 1
+        k = 2 if big and min(w, h) >= 12 else 1
         for fx, fy, kind in spots:
-            ox = max(1, int(fx * w - 1.5 * k_))
-            oy = max(1, int(fy * h - 2.5 * k_))
-
-            def cell(x, y, col, ox=ox, oy=oy):
-                for i in range(k_):
-                    for j in range(k_):
-                        gl(ox + (x - ox) * k_ + i, oy + (y - oy) * k_ + j, col)
-            rune(px, cell, ox, oy, kind, p["rune"])
+            ox = max(0, min(w - 5 * k, round(fx * w - 2.5 * k)))
+            oy = max(0, min(h - 5 * k, round(fy * h - 2.5 * k)))
+            rune(gl, ox, oy, kind, k)
     return f
 
 
 # ================================================================ r0 MERCADOR
 def build_r0():
     """Brosk (concept fig. 1): muralha baixa de pedra, ombreiras em dois degraus, avental longo, martelo na mao."""
-    m = Model("r0", MERC)
+    m = Model("r0", dict(MERC, leather=(124, 80, 55), stitch=(56, 30, 18), shadow=(64, 69, 65)))
     rig(m, body_y1=26, head_y0=27, shoulder_x=8, arm_y1=25, leg_x=4.4, leg_y1=11, core_y=23.2, core_z=-5)
     for s in (1, -1):
         leg(m, s, 4.4, 6.2, 11, style="moss" if s < 0 else "bolt", knee_mat="stone")
@@ -416,7 +468,7 @@ def build_r0():
     m.c("body", "belly", (-7, 15, -4.4), (7, 20, 4.4), "stone")
     m.c("body", "chest", (-8, 19.4, -4.8), (8, 27, 4.8), "stone", style="moss")
     for s in (1, -1):
-        mx(m, s, "body", "pec", 2.2, 7.6, 22.4, 26.4, -5.7, -4.6, "stone", style="bolt")
+        mx(m, s, "body", "pec", 2.2, 7.6, 22.4, 26.4, -5.7, -4.6, "stone", style="shade")
         mx(m, s, "body", "collar", 2.4, 7, 26, 28.2, -4.6, 3.6, "stone2", rz=-8)
         mx(m, s, "body", "side", 7.4, 8.8, 15.5, 21, -3.4, 3.4, "stone2")
         mx(m, s, "body", "backplate", .5, 7.4, 19.8, 26.4, 4.6, 5.6, "stone2", style="bolt")
@@ -424,9 +476,9 @@ def build_r0():
     # core in a V notch above the apron
     for s in (1, -1):
         mx(m, s, "body", "notch", 1.0, 2.4, 20.9, 25.6, -5.9, -4.6, "stone2", rz=-32)
-    m.c("core", "crystal", (-1.6, 21.6, -5.7), (1.6, 24.8, -4.5), "cyan", rot=[0, 0, 45])
-    m.c("core", "crystal_hi", (-1, 23.6, -5.9), (1, 25.2, -4.8), "cyan2")
-
+    # cristal a frente dos notch, cerca de 4x4, emissivo
+    m.c("core", "crystal", (-1.5, 21.6, -6.5), (1.5, 24.6, -4.6), "core", rot=[0, 0, 45])
+    m.c("core", "crystal_hi", (-.75, 22.35, -6.8), (.75, 23.85, -6.4), "core_hi", rot=[0, 0, 45])
     def pocket(px, gl, w, h, p):
         hi, base, sh, out = pal(p["leather"])
         x0, x1, y0, y1 = w // 4, w - w // 4, h // 5, h * 3 // 5
@@ -461,25 +513,25 @@ def build_r0():
         b = "rightArm" if s > 0 else "leftArm"
         mx(m, s, b, "pauldron", 7.6, 15.8, 22.6, 27.4, -4.6, 4.6, "stone", rz=-8, origin=[9, 26, 0],
            style="moss")
-        mx(m, s, b, "pauldron_lip", 8.2, 16.2, 21.6, 23, -4.9, 4.9, "stone2", rz=-8, origin=[9, 26, 0])
+        mx(m, s, b, "pauldron_lip", 8.2, 16.2, 21.6, 23, -4.9, 4.9, "shadowstone", rz=-8, origin=[9, 26, 0])
         mx(m, s, b, "pauldron_top", 9.4, 15, 27.2, 30.2, -3.4, 3.4, "stone", rz=-8, origin=[9, 26, 0],
-           style="bolt")
+           style="shade")
         mx(m, s, b, "pauldron_edge", 9.2, 15.2, 27, 28, -3.7, 3.7, "stone2", rz=-8, origin=[9, 26, 0])
     cx = arm(m, 1, 8, 25, 17.4, 9.4, 4.4, 6.6, 5.4, bend=40)
     arm(m, -1, 8, 25, 17.4, 9.4, 4.4, 6.6, 5.4, bend=12, style="moss")
     # the hammer, held across the front by the right fist
     hp = [cx, 9.4, -6.4]
-    r = [0, 0, -14]
+    r = [0, 0, -36]
 
     def h(name, x0, x1, y0, y1, z0, z1, mat, **kw):
         m.c("rightArm", name, (x0, y0, z0), (x1, y1, z1), mat, rot=r, origin=hp, **kw)
-    h("h_shaft", 2.5, cx + 4.4, 8.4, 10.4, -7.6, -5.6, "wood")
+    h("h_shaft", 5.5, cx + 4.4, 8.4, 10.4, -7.6, -5.6, "wood")
     h("h_pommel", cx + 4, cx + 6, 8, 10.8, -8, -5.2, "dark")
     h("h_grip", cx + 2.4, cx + 4, 8.1, 10.7, -7.9, -5.3, "leather2")
-    h("h_collar", 7, 8.2, 8, 10.8, -8, -5.2, "copper")
-    h("h_head", 1, 7, 4.8, 14, -10.8, -5.8, "iron", style="bolt")
-    h("h_cap_t", .5, 7.5, 13, 15, -11.3, -5.4, "stone2", style="bolt")
-    h("h_cap_b", .5, 7.5, 3.8, 5.8, -11.3, -5.4, "stone2", style="bolt")
+    h("h_collar", 8.4, 9.6, 8, 10.8, -8, -5.2, "copper")
+    h("h_head", 3.6, 8.6, 5.9, 12.9, -10.6, -6.1, "iron", style="bolt")
+    h("h_cap_t", 3.2, 9.0, 12.4, 14.0, -10.85, -5.85, "stone2", style="bolt")
+    h("h_cap_b", 3.2, 9.0, 4.8, 6.4, -10.85, -5.85, "stone2", style="bolt")
     h("h_peg", 3.8, 5.6, 8.6, 10.4, -11.6, -10.6, "copper")
     # small head with the split crest
     m.c("head", "neck", (-2.6, 26.4, -2.4), (2.6, 29, 2.4), "dark")
@@ -500,7 +552,8 @@ def build_r0():
 # ================================================================ r1 MESTRE
 def build_r1():
     """Vigilia (concept fig. 2): runas ciano, ombreiras com friso dourado, antebracos erguidos com a tabua."""
-    m = Model("r1", MESTRE)
+    m = Model("r1", dict(MESTRE, gold=(138, 110, 62), slate=(78, 78, 71), pale=(144, 139, 124),
+                           tab=(99, 115, 108)))
     rig(m, body_y1=31, head_y0=32, shoulder_x=7, arm_y1=30, leg_x=4, leg_y1=16, core_y=26, core_z=-4.6)
     for s in (1, -1):
         leg(m, s, 4, 5.4, 16, knee_mat="stone2",
@@ -519,18 +572,19 @@ def build_r1():
         deco={"south": runes((.3, .5, 1), (.72, .5, 4), big=True),
               "east": runes((.5, .5, 2)), "west": runes((.5, .5, 3))})
     for s in (1, -1):
-        mx(m, s, "body", "pec", .3, 6.6, 23.8, 30.4, -5, -3.6, "stone", rz=-5, style="bolt",
-           deco={"north": runes((.3, .4, 1 if s > 0 else 3), (.72, .62, 0 if s > 0 else 4), big=True)})
+        mx(m, s, "body", "pec", .3, 6.6, 23.8, 30.4, -5, -3.6, "slate", rz=-5, style="nobolt",
+           deco={"north": runes((.5, .5, 1 if s > 0 else 2), big=True)})
         mx(m, s, "body", "pec_base", 1, 5.6, 22.6, 24, -5.2, -3.6, "stone2", rz=14)
         mx(m, s, "body", "backplate", .4, 6, 24, 30, 3.6, 4.8, "stone2", style="bolt",
            deco={"south": runes((.5, .5, 0 if s > 0 else 2), big=True)})
 
     def inscription(px, gl, w, h, p):
-        for x in range(3, w - 3):
-            if x % 4 != 0:
-                gl(x, h // 2 - 1 + (x % 3 == 0), pal(p["rune"])[2])
-                if x % 2:
-                    gl(x, h // 2 + 1, pal(p["rune"])[2])
+        # entalhe: losangos e tracos, sem forma de escrita
+        y = h // 2
+        for x in range(3, w - 3, 6):
+            for dx, dy in ((0, 0), (1, -1), (1, 1), (2, 0)):
+                gl(x + dx, y + dy, HALO)
+            gl(x + 4, y, RUNE)
     m.c("body", "gorget", (-5, 30, -5.2), (5, 33, -2), "stone2", deco={"north": inscription}, style="nobolt")
     m.c("body", "gorget_trim", (-5.4, 29.4, -5.4), (5.4, 30.4, -2), "gold")
     m.c("body", "collar_back", (-5, 30.4, 1.6), (5, 32.6, 4.4), "stone2")
@@ -539,10 +593,15 @@ def build_r1():
     for s in (1, -1):
         b = "rightArm" if s > 0 else "leftArm"
         o = [8, 30, 0]
-        mx(m, s, b, "pauldron", 6.8, 14.2, 27.4, 33, -4.2, 4.2, "stone", rz=-12, origin=o, style="bolt",
-           deco={"north": runes((.55, .5, 0 if s > 0 else 2), big=True), "south": runes((.5, .5, 4), big=True)})
-        mx(m, s, b, "pauldron_trim_t", 6.6, 14.6, 32.8, 34, -4.5, 4.5, "gold", rz=-12, origin=o)
-        mx(m, s, b, "pauldron_trim_o", 13.8, 15, 27, 33, -4.5, 4.5, "gold", rz=-12, origin=o)
+        side_rune = runes((.5, .45, 0 if s > 0 else 4), big=True)
+        mx(m, s, b, "pauldron", 6.8, 14.2, 27.4, 33, -4.2, 4.2, "pale", rz=-12, origin=o, style="nobolt",
+           deco={"north": runes((.55, .5, 0 if s > 0 else 2), big=True), "south": runes((.5, .5, 4), big=True),
+                 "east": side_rune, "west": side_rune})
+        # friso dourado so nas bordas
+        for z0, z1 in ((-4.5, -3.3), (3.3, 4.5)):
+            mx(m, s, b, "pauldron_trim_t", 6.6, 14.6, 32.6, 33.7, z0, z1, "gold", rz=-12, origin=o)
+        mx(m, s, b, "pauldron_trim_e", 13.4, 14.6, 32.6, 33.6, -3.3, 3.3, "gold", rz=-12, origin=o)
+        mx(m, s, b, "pauldron_trim_o", 13.8, 14.5, 27.4, 28.6, -4.4, 4.4, "gold", rz=-12, origin=o)
         mx(m, s, b, "pauldron_low", 8.4, 15.2, 26, 27.6, -3.8, 3.8, "stone2", rz=-12, origin=o)
         arm(m, s, 7, 30, 22.4, 14.4, 3.8, 5.4, 4.2, band="gold", bend=68 if s > 0 else 78,
             yaw=44 if s > 0 else 36,
@@ -550,26 +609,28 @@ def build_r1():
                        "east": runes((.5, .4, 1)), "west": runes((.5, .4, 1))})
 
     def page(px, gl, w, h, p):
-        for x in range(2, w - 2):
-            for y in range(3, h - 3):
-                gl(x, y, (52, 112, 118))
-        rune(px, lambda x, y, c: [gl(2 * x - w // 2 + 3 + i, 2 * y - 4 + j, c) for i in (0, 1) for j in (0, 1)],
-             w // 2 - 3, 4, 1, p["rune"])
-        for x in range(3, w - 3):
-            if x % 4:
-                gl(x, h - 5, p["rune"])
-                gl(x, h - 8, p["rune"])
-        for x in range(1, w - 1):
-            gl(x, 1, pal(p["rune"])[2]); gl(x, h - 2, pal(p["rune"])[2])
-    # tablet: resting on the left hand, the right hand reaching to it
-    m.c("leftArm", "tablet", (-6.8, 19.4, -11), (-.6, 28.6, -9.2), "stone2", rot=[-8, 0, 12],
-        origin=[-3.7, 20, -10], deco={"north": page}, style="nobolt")
-    m.c("leftArm", "tablet_cradle", (-7, 18.4, -11), (-3, 19.8, -7.6), "stone")
+        k = 2 if w >= 12 and h >= 22 else 1
+        ox = (w - 5 * k) // 2
+        rune(gl, ox, h // 2 - 5 * k - 1, 3, k)
+        rune(gl, ox, h // 2 + 2, 0, k)
+
+    def edge_glow(px, gl, w, h, p):
+        for x in range(w):
+            gl(x, 0, HALO); gl(x, h - 1, HALO)
+        for y in range(h):
+            gl(0, y, HALO); gl(w - 1, y, HALO)
+    # tabua de pedra com cantos chanfrados (dois cubos cruzados), sobre as duas maos
+    TX, TY, TZ = -1.0, 17.8, -10.2
+    tr, to = [10, 0, 6], [TX, TY, TZ]
+    m.c("leftArm", "tablet", (TX - 2.3, TY, TZ - 1), (TX + 2.3, TY + 7.5, TZ + 1), "tab", rot=tr, origin=to,
+        deco={"north": page}, style="nobolt")
+    m.c("leftArm", "tablet_wide", (TX - 3, TY + .8, TZ - .9), (TX + 3, TY + 6.7, TZ + .9), "tab", rot=tr, origin=to,
+        deco={"north": edge_glow}, style="nobolt")
     # head: banded helm, long nose piece, no mouth
     m.c("head", "neck", (-2, 31, -2), (2, 34, 2), "dark")
     m.c("head", "skull", (-3.8, 33.4, -3.4), (3.8, 41, 3.6), "stone", style="nobolt",
         deco={"east": runes((.5, .5, 3)), "west": runes((.5, .5, 0))})
-    m.c("head", "band", (-4.3, 38.2, -4.6), (4.3, 39.8, 4.1), "gold")
+    m.c("head", "band", (-4.3, 39.2, -4.6), (4.3, 40.2, 4.1), "gold")
     m.c("head", "brow", (-4, 37, -4.4), (4, 38.4, -3), "stone2", style="nobolt")
     for s in (1, -1):
         mx(m, s, "head", "cheek", 2.5, 4.1, 33.8, 37.2, -4.3, -3, "stone", style="nobolt")
@@ -578,8 +639,7 @@ def build_r1():
         mx(m, s, "head", "earstud", 4.6, 5.3, 35.6, 37, -.6, .6, "gold")
     m.c("head", "nose", (-.8, 31.8, -5.2), (.8, 37.4, -3.6), "stone", style="nobolt")
     m.c("head", "chin", (-2.6, 33, -4), (2.6, 35, -3), "stone2", style="nobolt")
-    m.c("head", "cap", (-3, 40.8, -3.2), (3, 42.6, 3), "stone2", style="bolt")
-    m.c("head", "cap_top", (-1.6, 42.4, -2.2), (1.6, 43.6, 2), "stone")
+    m.c("head", "cap", (-3.9, 40.2, -3.5), (3.9, 42.4, 3.7), "stone2", style="nobolt")
     m.c("head", "nape", (-3, 34, 3.4), (3, 38.4, 4.6), "stone2", deco={"south": runes((.5, .5, 1))})
     return m
 
