@@ -159,15 +159,45 @@ def turf_side(rng, grass, grass_d, stone):
 
 
 def cross_blade(rng, base, tip, flower=None):
+    """v0.10.2: tufos de verdade — lâminas finas e curvas saindo do chão, com ar entre elas."""
+    from PIL import Image as _I
+    img = _I.new("RGBA", (16, 16), (0, 0, 0, 0))
+    blades = []
+    xs = [1, 3, 5, 7, 9, 11, 13, 14] if not flower else [2, 4, 11, 13]
+    for x0 in xs:
+        h = rng.randint(6, 14)
+        bend = rng.choice([-1, 1]) * rng.uniform(0.15, 0.45)
+        blades.append((x0, h, bend))
+    for x0, h, bend in blades:
+        for k in range(h):
+            y = 15 - k
+            x = int(round(x0 + bend * (k * k) / 10))
+            if not 0 <= x < 16:
+                break
+            t = k / max(1, h - 1)
+            c = lerp(base, tip, t)
+            c = shade(c, 0.8 + 0.25 * t)
+            img.putpixel((x, y), c[:3] + (255,))
+            # pena: pequenas barbas laterais no terço de cima
+            if t > 0.55 and k % 2 == 0:
+                for dx in (-1, 1):
+                    xx = x + dx
+                    if 0 <= xx < 16 and rng.random() < 0.6:
+                        img.putpixel((xx, y), shade(tip, 0.95)[:3] + (255,))
+    if flower:
+        cx, cy = 7, 4
+        star = {(0, 0): 1.25, (0, -1): 1.1, (0, 1): 1.1, (-1, 0): 1.1, (1, 0): 1.1,
+                (0, -2): 0.95, (0, 2): 0.95, (-2, 0): 0.95, (2, 0): 0.95, (0, -3): 0.8, (-3, 0): 0.8, (3, 0): 0.8,
+                (-1, -1): 0.75, (1, -1): 0.75, (-1, 1): 0.75, (1, 1): 0.75}
+        for (dx, dy), k in star.items():
+            img.putpixel((cx + dx, cy + dy), shade(flower, k)[:3] + (255,))
+        img.putpixel((cx, cy), (255, 255, 240, 255))
+        for y in range(7, 16):
+            img.putpixel((7, y), shade(base, 0.85)[:3] + (255,))
+        img.putpixel((8, 11), shade(base, 1.05)[:3] + (255,)); img.putpixel((9, 10), shade(base, 1.05)[:3] + (255,))
+        img.putpixel((6, 13), shade(base, 1.05)[:3] + (255,)); img.putpixel((5, 12), shade(base, 1.05)[:3] + (255,))
     def f(x, y, w_, h_):
-        if flower and 5 <= x <= 10 and 1 <= y <= 6:
-            fx, fy = x - 7.5, y - 3.5
-            if fx * fx + fy * fy < 7:
-                return flower
-        if (x + y * 2) % 5 == 0 and rng.random() < 0.5:
-            return (0, 0, 0, 0)
-        t = y / (w_ - 1)
-        return lerp(tip, base, t)
+        return img.getpixel((x, y))
     return f
 
 
