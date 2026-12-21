@@ -78,7 +78,14 @@ class Packer:
 
 class Tex:
     """Uma folha de textura por raca: cada chamada a face() aloca um retangulo
-    unico e registra a funcao que vai pintar aqueles pixels."""
+    unico e registra a funcao que vai pintar aqueles pixels.
+
+    Glow (v0.12): durante render(), para cada celula ativamos _GLOW["arr"]
+    apontando para uma segunda folha (mesmo layout de UV) do mesmo tamanho.
+    Pintores que marcam brilho (eyes_overlay, rune_marks, tattoo_lines,
+    crystal_core, wing_membrane, lantern_glow, face_full/pupil_glow) escrevem
+    nessa folha via _glow_mark(); o resto do pintor nunca toca nela, entao a
+    folha de glow comeca 100% transparente e so acende onde ha brilho real."""
 
     def __init__(self, name, width=TEXW):
         self.name = name
@@ -86,6 +93,7 @@ class Tex:
         self.packer = Packer(width)
         self.cells = []
         self.rng = rng_of(name)
+        self.last_glow = None
 
     def face(self, w, h, paint):
         w = max(1, int(round(w)))
@@ -100,15 +108,58 @@ class Tex:
         arr[..., 0] = 255
         arr[..., 1] = 0
         arr[..., 2] = 255  # magenta = "esqueci de pintar" (nao deve sobrar nenhum)
+        garr = np.zeros((h, self.width, 4), dtype=np.uint8)  # camada emissiva, comeca vazia
         for x, y, w, hh, paint in self.cells:
-            paint(arr, x, y, w, hh, self.rng)
+            _GLOW["arr"] = garr
+            try:
+                paint(arr, x, y, w, hh, self.rng)
+            finally:
+                _GLOW["arr"] = None
+        self.last_glow = garr
         return arr
+
+    def has_glow(self):
+        return self.last_glow is not None and bool(self.last_glow[..., 3].any())
 
     def save(self, path):
         arr = self.render()
         os.makedirs(os.path.dirname(path), exist_ok=True)
         Image.fromarray(arr, "RGBA").save(path)
         return arr.shape[1], arr.shape[0]
+
+    def save_glow(self, path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        Image.fromarray(self.last_glow, "RGBA").save(path)
+        return self.last_glow.shape[1], self.last_glow.shape[0]
+
+
+# ----------------------------------------------------------------------------
+# contexto global de glow (v0.12): camada emissiva real (2a textura + material
+# entity_emissive_alpha num 2o render pass), igual ao padrao de art_mobs.py/
+# art_enemies.py -- NUNCA mais alpha baixo na textura base (isso so lia como
+# transparencia no cliente, nao como luz). Pintores de brilho escrevem a cor
+# acesa, em alpha=255, na folha de glow via _glow_mark(); a folha base
+# permanece sempre opaca (alpha=255) nessas mesmas regioes.
+# ----------------------------------------------------------------------------
+_GLOW = {"arr": None}
+
+
+def _glow_mark(arr, x, y, w, h, mask, color):
+    """Pinta color (alpha=255) na folha de glow atual, so onde mask e True."""
+    g = _GLOW["arr"]
+    if g is None:
+        return
+    region = g[y:y + h, x:x + w]
+    if np.isscalar(mask) or mask is True:
+        region[..., 0] = color[0]
+        region[..., 1] = color[1]
+        region[..., 2] = color[2]
+        region[..., 3] = 255
+        return
+    region[..., 0][mask] = color[0]
+    region[..., 1][mask] = color[1]
+    region[..., 2][mask] = color[2]
+    region[..., 3][mask] = 255
 
 
 # ----------------------------------------------------------------------------
@@ -298,6 +349,7 @@ def deer_face(fur, muzzle_c, eye=(42, 30, 20), ew=0.20, eh=0.18, yf=0.24, gap=0.
             arr[ey:ey + ehp, ex:ex + ewp, :3] = eye
             arr[ey:ey + ehp, ex:ex + ewp, 3] = 255
             arr[ey, ex, :3] = (255, 255, 255)  # glint
+            _glow_mark(arr, ex, ey, 1, 1, True, (255, 248, 210))  # glint ambar acende de verdade
             by_ = max(y, ey - max(1, ehp // 3))
             arr[by_:ey, max(x, ex - 1):ex + ewp + 1, :3] = _darken(fur, 0.55)
     return p
@@ -333,7 +385,9 @@ def eyes_overlay(color, glow_alpha=None, ew=0.16, eh=0.14, yf=0.40, gap=0.10):
             arr[ey:ey + ehp, ex:ex + ewp, 0] = color[0]
             arr[ey:ey + ehp, ex:ex + ewp, 1] = color[1]
             arr[ey:ey + ehp, ex:ex + ewp, 2] = color[2]
-            arr[ey:ey + ehp, ex:ex + ewp, 3] = glow_alpha if glow_alpha is not None else 255
+            arr[ey:ey + ehp, ex:ex + ewp, 3] = 255  # base SEMPRE opaca; glow real vai na 2a folha
+            if glow_alpha is not None:
+                _glow_mark(arr, ex, ey, ewp, ehp, True, color)
     return p
 
 
@@ -357,8 +411,9 @@ def face_full(skin, iris, pupil, brow=(60, 45, 40), sclera=(248, 248, 250), mout
             iw, ih = max(1, round(ewp * 0.62)), max(1, round(ehp * 0.78))
             ix, iy = ex + (ewp - iw) // 2, ey + (ehp - ih) // 2
             arr[iy:iy + ih, ix:ix + iw, :3] = iris
+            arr[iy:iy + ih, ix:ix + iw, 3] = 255  # base opaca; brilho real na folha de glow
             if pupil_glow is not None:
-                arr[iy:iy + ih, ix:ix + iw, 3] = pupil_glow
+                _glow_mark(arr, ix, iy, iw, ih, True, iris)
             # pupila
             pw, ph = max(1, round(iw * 0.5)), max(1, round(ih * 0.55))
             px, py = ix + (iw - pw) // 2, iy + (ih - ph) // 2
@@ -445,6 +500,7 @@ def buckle(color=(190, 160, 70), ring=(230, 200, 110)):
 
 def rune_marks(color=(190, 230, 255), glow_alpha=170, count=4):
     def p(arr, x, y, w, h, rng):
+        g = _GLOW["arr"]
         for _ in range(count):
             px = x + rng.integers(1, max(2, w - 1))
             py = y + rng.integers(1, max(2, h - 1))
@@ -454,12 +510,16 @@ def rune_marks(color=(190, 230, 255), glow_alpha=170, count=4):
                 xx = min(w - 1, max(0, px + (k if horiz else 0)))
                 yy = min(h - 1, max(0, py + (0 if horiz else k)))
                 arr[y + yy, x + xx, :3] = color
-                arr[y + yy, x + xx, 3] = glow_alpha
+                arr[y + yy, x + xx, 3] = 255  # base opaca
+                if g is not None:
+                    g[y + yy, x + xx, :3] = color
+                    g[y + yy, x + xx, 3] = 255
     return p
 
 
 def tattoo_lines(color=(150, 210, 255), glow_alpha=180, count=3):
     def p(arr, x, y, w, h, rng):
+        g = _GLOW["arr"]
         for _ in range(count):
             py = y + rng.integers(0, h)
             length = rng.integers(w // 3, max(w // 3 + 1, w - 1))
@@ -468,7 +528,10 @@ def tattoo_lines(color=(150, 210, 255), glow_alpha=180, count=3):
                 yy = py + round(math.sin(k * 0.6) * 1)
                 yy = min(y + h - 1, max(y, yy))
                 arr[yy, sx + k, :3] = color
-                arr[yy, sx + k, 3] = glow_alpha
+                arr[yy, sx + k, 3] = 255  # base opaca
+                if g is not None:
+                    g[yy, sx + k, :3] = color
+                    g[yy, sx + k, 3] = 255
     return p
 
 
@@ -508,8 +571,10 @@ def crystal_core(glow_color=(110, 195, 255), glow_alpha=150, dark=(40, 40, 50)):
         glow = np.array(glow_color, dtype=np.float32)
         rgb = base * (1 - t) + glow * t
         arr[y:y + h, x:x + w, :3] = _clip(rgb).astype(np.uint8)
-        a = (255 - t[..., 0] * (255 - glow_alpha)).astype(np.uint8)
-        arr[y:y + h, x:x + w, 3] = a
+        arr[y:y + h, x:x + w, 3] = 255  # base opaca (sem buraco); nucleo acende na folha de glow
+        # miolo (t alto == mais perto do centro) brilha de verdade no 2o pass
+        core_mask = (t[..., 0] > 0.35)
+        _glow_mark(arr, x, y, w, h, core_mask, glow_color)
     return p
 
 
@@ -520,9 +585,10 @@ def wing_membrane(base=(225, 245, 245), vein=(170, 210, 220), glow_alpha=190):
         vmask = ((xx % 3 == 0) | (yy % 5 == 0))
         sub = arr[y:y + h, x:x + w, :3]
         sub[vmask] = vein
-        # estipulado fino para sugerir translucidez sem quebrar o material
+        arr[y:y + h, x:x + w, 3] = 255  # base opaca (membrana solida e legivel)
+        # pontilhado fino sugere a nervura translucida brilhando por dentro
         dot_mask = ((xx + yy) % 4 == 0)
-        arr[y:y + h, x:x + w, 3] = np.where(dot_mask, glow_alpha, 215).astype(np.uint8)
+        _glow_mark(arr, x, y, w, h, dot_mask, vein)
     return p
 
 
@@ -597,7 +663,8 @@ def lantern_glow(glass=(255, 215, 120), frame=(70, 70, 75), glow_alpha=140):
         gw, gh = max(1, w // 2), max(1, h // 2)
         gx, gy = x + (w - gw) // 2, y + (h - gh) // 2
         arr[gy:gy + gh, gx:gx + gw, :3] = glass
-        arr[gy:gy + gh, gx:gx + gw, 3] = glow_alpha
+        arr[gy:gy + gh, gx:gx + gw, 3] = 255  # base opaca; o vidro acende de verdade na folha de glow
+        _glow_mark(arr, gx, gy, gw, gh, True, glass)
     return p
 
 
@@ -780,9 +847,10 @@ def build_herdeiro_r0():
     apron_pocket = cube(tex, (-2, info["body_y0"] + 1, -2.6), (4, 2.6, 0.3), {"*": noisy((96, 68, 42), var=8)})
     bones.append(bone("apron", "body", (0, 0, 0), cubes=[apron, apron_pocket]))
     hat_brim = cube(tex, (-7, info["head_y1"] - 1, -7), (14, 1, 14), {"*": noisy(hat_c, var=8)})
+    hat_band = cube(tex, (-7.1, info["head_y1"] - 0.5, -7.1), (14.2, 0.6, 14.2), {"*": noisy(metal, var=6, ao=False)})
     hat_top = cube(tex, (-4.2, info["head_y1"] - 1, -4.2), (8.4, 4, 8.4),
                    {"*": combine(noisy(hat_c, var=8), buckle((60, 45, 28), metal))}, inflate=0.1)
-    bones.append(bone("hat", "head", (0, info["head_y1"], 0), cubes=[hat_brim, hat_top]))
+    bones.append(bone("hat", "head", (0, info["head_y1"], 0), cubes=[hat_brim, hat_band, hat_top]))
     backpack = cube(tex, (-3, info["body_y0"] + 2, 1.6), (6, 9, 3), {"*": combine(noisy(leather, var=10), stitches(rows=3))})
     strap_l = cube(tex, (-3.6, info["body_y1"] - 1, -2), (1, 10, 4.2), {"*": noisy(leather, var=10)})
     strap_r = cube(tex, (2.6, info["body_y1"] - 1, -2), (1, 10, 4.2), {"*": noisy(leather, var=10)})
@@ -792,13 +860,15 @@ def build_herdeiro_r0():
     bones.append(bone("pan", "backpack", (0, pan_base, 2.5), cubes=[pan]))
     lant_y = info["body_y0"] + 3
     lantern = cube(tex, (info["bw"] / 2, lant_y, -1), (2, 3, 2), {"*": lantern_glow()})
-    bones.append(bone("lantern", "body", (info["bw"] / 2 + 1, lant_y + 1.5, 0), cubes=[lantern]))
+    cage = cube(tex, (info["bw"] / 2 - 0.1, lant_y - 0.1, -1.1), (2.2, 3.2, 2.2), {"*": noisy((60, 58, 62), var=6, ao=False)}, inflate=0.05)
+    bones.append(bone("lantern", "body", (info["bw"] / 2 + 1, lant_y + 1.5, 0), cubes=[lantern, cage]))
     cloak = cube(tex, (-4.2, info["body_y0"] + 3.5, 2), (8.4, 9, 1), {"*": combine(noisy((95, 82, 58), var=12), stitches(rows=3))},
                  pivot=(0, info["body_y1"], 2), rotation=(8, 0, 0))
     bones.append(bone("cloak", "body", (0, info["body_y1"], 2), cubes=[cloak]))
     belt = cube(tex, (-4.1, info["body_y0"] + 5.5, -2.1), (8.2, 1.4, 4.2), {"*": combine(noisy((70, 50, 32), var=8), buckle(color=(170,130,40), ring=metal))})
     pouch = cube(tex, (-1.5, info["body_y0"] + 1, -3), (3, 2.4, 1.6), {"*": noisy(leather, var=10)})
-    bones.append(bone("belt", "body", (0, 0, 0), cubes=[belt, pouch]))
+    pouch2 = cube(tex, (1.6, info["body_y0"] + 1.2, -2.9), (2, 1.8, 1.4), {"*": combine(noisy(leather, var=10), buckle((170,130,40), metal))})
+    bones.append(bone("belt", "body", (0, 0, 0), cubes=[belt, pouch, pouch2]))
     return tex, bones, info, name
 
 
@@ -812,10 +882,13 @@ def build_herdeiro_r1():
     tube = (107, 74, 50)
     scarf = (156, 59, 46)
     tubebone = cube(tex, (-2.6, info["body_y0"] + 1, 2.2), (2.6, 11, 2.6), {"*": combine(noisy(tube, var=10), stitches(rows=3))}, rotation=(14, 0, 10))
-    bones.append(bone("tube", "body", (0, info["body_y1"] - 1, 2.2), cubes=[tubebone]))
+    tube_cap_top = cube(tex, (-2.7, info["body_y0"] + 11.5, 2.1), (2.8, 0.8, 2.8), {"*": noisy((60, 48, 40), var=6, ao=False)}, rotation=(14, 0, 10))
+    tube_cap_bot = cube(tex, (-2.7, info["body_y0"] + 0.6, 2.3), (2.8, 0.8, 2.8), {"*": noisy((60, 48, 40), var=6, ao=False)}, rotation=(14, 0, 10))
+    bones.append(bone("tube", "body", (0, info["body_y1"] - 1, 2.2), cubes=[tubebone, tube_cap_top, tube_cap_bot]))
     scarf1 = cube(tex, (-3, info["body_y1"] - 2, -2.1), (6, 3, 4.2), {"*": combine(noisy(scarf, var=10), stripes((110,30,25), period=4))})
     scarf2 = cube(tex, (-2.6, info["body_y1"] - 4.5, 1.6), (5.2, 4, 1.2), {"*": combine(noisy(scarf, var=10), stripes((110,30,25), period=4))}, rotation=(10, 0, 0))
-    bones.append(bone("scarfA", "body", (0, info["body_y1"] - 2, 0), cubes=[scarf1]))
+    knot = cube(tex, (-1.1, info["body_y1"] - 2.6, -2.3), (2.2, 2.2, 1.2), {"*": combine(noisy(_darken(scarf, 0.8), var=8), buckle(_darken(scarf,0.6), _lighten(scarf,30)))})
+    bones.append(bone("scarfA", "body", (0, info["body_y1"] - 2, 0), cubes=[scarf1, knot]))
     bones.append(bone("scarfB", "scarfA", (0, info["body_y1"] - 4.5, 1.6), cubes=[scarf2]))
     glasses = cube(tex, (-2.6, info["head_y0"] + info["hh"] * 0.58, -info["hz"]/2 - 0.3), (5.2, 1.4, 0.3), {"*": noisy((190, 160, 70), var=6, ao=False)})
     bones.append(bone("glasses", "head", (0, 0, 0), cubes=[glasses]))
@@ -834,7 +907,8 @@ def build_herdeiro_r2():
     staff = (90, 65, 42)
     staff_bone = cube(tex, (-1, 0, -1), (2, 34, 2), {"*": combine(noisy(staff, var=10), stripes(staff, period=5))}, pivot=(info["bw"]/2 + 2, 0, 0))
     lant = cube(tex, (-1.5, 32, -1.5), (3, 4, 3), {"*": lantern_glow(glow_alpha=190)})
-    bones.append(bone("staff", "rightArm", (info["bw"]/2 + 2, info["arm_y0"] + 2, 0), cubes=[staff_bone, lant]))
+    lant_cage = cube(tex, (-1.6, 31.9, -1.6), (3.2, 4.2, 3.2), {"*": noisy((55, 50, 48), var=6, ao=False)}, inflate=0.04)
+    bones.append(bone("staff", "rightArm", (info["bw"]/2 + 2, info["arm_y0"] + 2, 0), cubes=[staff_bone, lant, lant_cage]))
     hood = cube(tex, (-5, info["body_y1"] - 3, 2), (10, 7, 3.4), {"*": noisy((70,64,54), var=10)}, pivot=(0, info["body_y1"], 2), rotation=(14,0,0))
     bones.append(bone("cloak", "body", (0, info["body_y1"], 2), cubes=[hood]))
     board = cube(tex, (-info["bw"]/2 - 1.2, info["body_y0"] + 4, -1), (1, 5, 3.5), {"*": noisy((150,120,80), var=10)})
@@ -854,9 +928,11 @@ def build_herdeiro_r3():
     tex, bones, info = _herdeiro_core(name, skin=skin, hair_c=(90, 60, 38), face=face, cloth=(138, 111, 78), leg_c=(120, 95, 65))
     flour = (232, 224, 208)
     apron = cube(tex, (-3.2, info["body_y0"] + 0.5, -2.3), (6.4, 10, 0.4), {"*": combine(noisy(flour, var=10), stitches(rows=2))})
-    bones.append(bone("apron", "body", (0, 0, 0), cubes=[apron]))
+    apron_pocket = cube(tex, (-1.8, info["body_y0"] + 1.2, -2.6), (3.6, 2.4, 0.3), {"*": noisy((200, 192, 176), var=8)})
+    bones.append(bone("apron", "body", (0, 0, 0), cubes=[apron, apron_pocket]))
     kerchief = cube(tex, (-4.1, info["head_y1"] - 0.5, -4.1), (8.2, 2, 8.2), {"*": noisy((178, 58, 58), var=10)}, inflate=0.08)
-    bones.append(bone("kerchief", "head", (0, 0, 0), cubes=[kerchief]))
+    kerchief_knot = cube(tex, (-1, info["head_y1"] + 0.3, 2.6), (2, 1.6, 1.4), {"*": noisy((150, 44, 44), var=8, ao=False)})
+    bones.append(bone("kerchief", "head", (0, 0, 0), cubes=[kerchief, kerchief_knot]))
     flour_mark = cube(tex, (-info["aw"] - 0.1, info["arm_y0"], -info["az"]/2 - 0.05), (info["aw"]+0.2, 2, info["az"]+0.1), {"*": combine(noisy(flour, var=10, ao=False))})
     bones.append(bone("flourSleeve", "rightArm", (0, 0, 0), cubes=[flour_mark]))
     return tex, bones, info, name
@@ -878,6 +954,8 @@ def build_herdeiro_r4():
     hammer_h = cube(tex, (-0.5, info["body_y0"] + 1, -info["bz"]/2 - 1.3), (1, 3, 1), {"*": noisy((90,70,50))})
     hammer_head = cube(tex, (-1.2, info["body_y0"] + 3.6, -info["bz"]/2 - 1.6), (2.4, 1.2, 1.6), {"*": noisy((110,110,115))})
     bones.append(bone("hammer", "body", (0, 0, 0), cubes=[hammer_h, hammer_head]))
+    toolpouch = cube(tex, (info["bw"]/2 - 1.6, info["body_y0"] + 1, -info["bz"]/2 - 0.1), (1.6, 2.2, 1.4), {"*": noisy((78, 60, 42), var=10)})
+    bones.append(bone("toolPouch", "body", (0, 0, 0), cubes=[toolpouch]))
     return tex, bones, info, name
 
 
@@ -890,11 +968,14 @@ def build_herdeiro_r5():
                                        skin=skin, hair_c=(45, 35, 28), face=face, cloth=(91, 67, 48), leg_c=(60, 48, 35))
     iron = (154, 156, 162)
     chest = cube(tex, (-4, info["body_y0"] + 2, -2.4), (8, 8, 1), {"*": combine(noisy(iron, var=12), plate_seams(iron, cols=2, rows=2))})
-    bones.append(bone("chest", "body", (0, 0, 0), cubes=[chest]))
+    mail_edge = cube(tex, (-4.1, info["body_y0"] + 1.5, -2.5), (8.2, 0.7, 1.2), {"*": noisy((110, 112, 118), var=18, ao=False)})
+    bones.append(bone("chest", "body", (0, 0, 0), cubes=[chest, mail_edge]))
     paul_r = cube(tex, (-info["bw"]/2 - 1, info["body_y1"] - 3, -2.5), (1.6, 3, 5), {"*": plate_seams(iron, cols=1, rows=2)})
+    paul_r_rivet = cube(tex, (-info["bw"]/2 - 0.55, info["body_y1"] - 1.6, -0.6), (0.7, 0.7, 0.7), {"*": buckle(_lighten(iron, 20), _lighten(iron, 60))})
     paul_l = cube(tex, (info["bw"]/2 - 0.6, info["body_y1"] - 2.5, -2), (1.2, 2.4, 4), {"*": plate_seams(iron, cols=1, rows=2)})
-    bones.append(bone("paulR", "body", (0, 0, 0), cubes=[paul_r]))
-    bones.append(bone("paulL", "body", (0, 0, 0), cubes=[paul_l]))
+    paul_l_rivet = cube(tex, (info["bw"]/2 - 0.3, info["body_y1"] - 1.3, -0.4), (0.6, 0.6, 0.6), {"*": buckle(_lighten(iron, 20), _lighten(iron, 60))})
+    bones.append(bone("paulR", "body", (0, 0, 0), cubes=[paul_r, paul_r_rivet]))
+    bones.append(bone("paulL", "body", (0, 0, 0), cubes=[paul_l, paul_l_rivet]))
     cape = cube(tex, (-info["bw"]/2 - 1.2, info["body_y0"] + 2, 1.6), (4.4, 10, 1), {"*": combine(noisy((91, 46, 46), var=12), stitches(rows=3))},
                 pivot=(-info["bw"]/2, info["body_y1"], 1.6), rotation=(10, 0, 0))
     bones.append(bone("cloak", "body", (0, info["body_y1"], 1.6), cubes=[cape]))
@@ -1337,12 +1418,16 @@ def build_feerico_r0():
     hair = cube(tex, (-3.2, info["head_y1"] - 0.5, -3.2), (6.4, 2, 6.4), {"*": petal_hair(petal, (250, 220, 235))}, inflate=0.1)
     crown_stem = cube(tex, (-0.5, info["head_y1"] + 1, 0), (1, 1.4, 1), {"*": noisy((235, 235, 230), var=6)})
     crown_cap = cube(tex, (-1.2, info["head_y1"] + 2.2, -0.3), (2.4, 1.2, 2.4), {"*": combine(noisy((200, 60, 60), var=10), stripes((245, 245, 240), period=1))})
-    bones.append(bone("crown", "head", (0, 0, 0), cubes=[hair, crown_stem, crown_cap]))
+    blossoms = []
+    for a, (bx, bz) in enumerate([(-1.6, -1.6), (1.6, -1.6), (-1.6, 1.6), (1.6, 1.6)]):
+        blossoms.append(cube(tex, (bx, info["head_y1"] + 1.6, bz), (0.9, 0.9, 0.9), {"*": noisy((235, 150, 185), var=8, ao=False)}))
+    bones.append(bone("crown", "head", (0, 0, 0), cubes=[hair, crown_stem, crown_cap] + blossoms))
     skirt = cube(tex, (-3.2, info["body_y0"] - 1, -2), (6.4, 2, 4), {"*": leaf_pattern((92,140,90), (55,95,55))})
     skirt2 = cube(tex, (-3.6, info["body_y0"] - 2, -2.3), (7.2, 1.6, 4.6), {"*": petal_hair(petal, (250,220,235))})
     bones.append(bone("skirt", "body", (0, 0, 0), cubes=[skirt, skirt2]))
     pouch = cube(tex, (-info["bw"]/2 - 0.3, info["body_y0"] + 1, -1), (1.2, 1.6, 2), {"*": noisy((110,90,60), var=10)})
-    bones.append(bone("pouch", "body", (0, 0, 0), cubes=[pouch]))
+    dew_bead = cube(tex, (-info["bw"]/2 - 0.1, info["body_y0"] + 2.7, -0.2), (0.6, 0.6, 0.6), {"*": crystal_core((170, 220, 250), glow_alpha=200)})
+    bones.append(bone("pouch", "body", (0, 0, 0), cubes=[pouch, dew_bead]))
     return tex, bones, info, name
 
 
@@ -1358,6 +1443,9 @@ def build_feerico_r1():
     bones.append(bone("hat", "head", (0, 0, 0), cubes=[cone1, cone2]))
     mantle = cube(tex, (-4, info["body_y0"], 1.6), (8, 9, 0.6), {"*": wing_membrane((200, 232, 224), glow_alpha=150)})
     bones.append(bone("mantle", "body", (0, info["body_y1"], 1.6), cubes=[mantle]))
+    leaf_pad_r = cube(tex, (-info["bw"]/2 - 1, info["body_y1"] - 1.6, -1.8), (1, 1.4, 3.2), {"*": leaf_pattern(moss, _darken(moss, 0.7))})
+    leaf_pad_l = cube(tex, (info["bw"]/2, info["body_y1"] - 1.6, -1.8), (1, 1.4, 3.2), {"*": leaf_pattern(moss, _darken(moss, 0.7))})
+    bones.append(bone("leafPauldrons", "body", (0, 0, 0), cubes=[leaf_pad_r, leaf_pad_l]))
     staff = cube(tex, (-1, 0, -1), (2, 16, 2), {"*": noisy(moss, var=12)})
     drop = cube(tex, (-1.5, 15, -1.5), (3, 3, 3), {"*": crystal_core(glow_color=(140, 224, 240), glow_alpha=190)})
     bones.append(bone("staff", "rightArm", (info["bw"]/2 + 1.6, info["arm_y0"] + 2, 0), cubes=[staff, drop]))
@@ -1397,6 +1485,8 @@ def build_feerico_r3():
     for dx, dz in [(-1.6, 2.2), (0, 2.6), (1.4, 2.2)]:
         drops.append(cube(tex, (dx, info["body_y0"]+5, dz), (1, 1, 1), {"*": wing_membrane((168,224,232), glow_alpha=190)}))
     bones.append(bone("basket", "body", (0, info["body_y1"], 1.8), cubes=[basket] + drops))
+    leaf_pad = cube(tex, (-info["bw"]/2 - 0.6, info["body_y1"] - 1.4, -1.6), (0.9, 1.2, 2.8), {"*": leaf_pattern((80,128,78), (50,84,50))})
+    bones.append(bone("leafPauldron", "body", (0, 0, 0), cubes=[leaf_pad]))
     return tex, bones, info, name
 
 
@@ -1409,7 +1499,9 @@ def build_feerico_r4():
     bones.append(bone("hairBack", "head", (0, 0, 0), cubes=[hair_back]))
     moss_r = cube(tex, (-info["bw"]/2 - 0.3, info["body_y1"] - 1.6, -1.8), (1.3, 1.6, 3.6), {"*": noisy((70,110,60), var=14, ao=False)})
     moss_l = cube(tex, (info["bw"]/2 - 1, info["body_y1"] - 1.6, -1.8), (1.3, 1.6, 3.6), {"*": noisy((70,110,60), var=14, ao=False)})
-    bones.append(bone("mossShoulders", "body", (0, 0, 0), cubes=[moss_r, moss_l]))
+    leaf_tip_r = cube(tex, (-info["bw"]/2 - 0.4, info["body_y1"] - 0.3, -1), (1, 0.9, 2), {"*": leaf_pattern((70,110,60), (45,75,40))})
+    leaf_tip_l = cube(tex, (info["bw"]/2 - 0.6, info["body_y1"] - 0.3, -1), (1, 0.9, 2), {"*": leaf_pattern((70,110,60), (45,75,40))})
+    bones.append(bone("mossShoulders", "body", (0, 0, 0), cubes=[moss_r, moss_l, leaf_tip_r, leaf_tip_l]))
     can_body = cube(tex, (-1.6, info["body_y0"] + 1, -info["bz"]/2 - 2), (3.2, 2.6, 2), {"*": noisy((120, 128, 110), var=10)})
     can_spout = cube(tex, (1, info["body_y0"] + 2.6, -info["bz"]/2 - 3), (0.6, 0.6, 2), {"*": noisy((120,128,110), var=8, ao=False)})
     bones.append(bone("wateringCan", "rightArm", (0, 0, 0), cubes=[can_body, can_spout]))
@@ -1423,7 +1515,10 @@ def build_feerico_r5():
     tex, bones, info = _feerico_core(name, skin=(156, 132, 184), cloth=(107, 74, 50), cloth_dark=(70, 48, 32), face=face, serious=True, hair_c=(90, 70, 60))
     bark = (107, 74, 50)
     plate = cube(tex, (-2.6, info["body_y0"] + 2, -1.6 - 0.1), (5.2, 6, 1), {"*": combine(noisy(bark, var=12), stripes((70,48,32), period=3))})
-    bones.append(bone("plate", "body", (0, 0, 0), cubes=[plate]))
+    studs = []
+    for sx in (-1.6, 0, 1.6):
+        studs.append(cube(tex, (sx - 0.3, info["body_y0"] + 5, -1.9), (0.6, 0.6, 0.4), {"*": noisy((30, 25, 20), var=6, ao=False)}))
+    bones.append(bone("plate", "body", (0, 0, 0), cubes=[plate] + studs))
     hood = cube(tex, (-3.6, info["head_y1"] - 0.5, -3.6), (7.2, 3.4, 7.2), {"*": noisy(bark, var=10)}, inflate=0.08)
     bones.append(bone("hood", "head", (0, 0, 0), cubes=[hood]))
     pole = cube(tex, (-0.8, 0, -0.8), (1.6, 18, 1.6), {"*": noisy((60, 44, 30), var=10)})
@@ -1644,6 +1739,23 @@ def _forjado_core(name, hd=(9, 9, 9), bd=(12, 14, 6.5), ad=(5.5, 13, 5.5), ld=(5
     moss_r = cube(tex, (-info["bw"]/2 - 0.3, info["body_y1"] - 1.5, -2), (1.4, 1.4, 4), {"*": noisy(moss, var=14, ao=False)})
     moss_l = cube(tex, (info["bw"]/2 - 1.1, info["body_y1"] - 1.5, -2), (1.4, 1.4, 4), {"*": noisy(moss, var=14, ao=False)})
     bones.append(bone("mossShoulders", "body", (0, 0, 0), cubes=[moss_r, moss_l]))
+    # depth pass v0.12: profundidade de construto -- testa saliente (sobrancelha de
+    # pedra, camada externa) + placa de queixo abaixo da boca, para o rosto nao ficar
+    # so um par de olhos acesos numa caixa lisa.
+    brow = cube(tex, (-info["hw"]/2 + 0.3, info["head_y1"] - info["hh"]*0.56, -info["hz"]/2 - 0.15),
+                (info["hw"] - 0.6, info["hh"]*0.14, 0.4), {"*": plate_seams(stone_dark, cols=2, rows=1)}, inflate=0.08)
+    jaw = cube(tex, (-info["hw"]/2 + 0.5, info["head_y0"], -info["hz"]/2 - 0.1),
+               (info["hw"] - 1, info["hh"]*0.2, 0.3), {"*": plate_seams(stone_dark, cols=1, rows=1)}, inflate=0.05)
+    bones.append(bone("browRidge", "head", (0, 0, 0), cubes=[brow, jaw]))
+    # rebites/juntas nos ombros e cotovelos -- camada externa + detalhe legivel a 10 blocos
+    rivet_c = _lighten(stone_dark, 40)
+    sh_r = cube(tex, (-info["bw"]/2 - 0.55, info["body_y1"] - 1.6, -0.6), (1.1, 1.1, 1.2), {"*": buckle(rivet_c, _lighten(rivet_c, 30))})
+    sh_l = cube(tex, (info["bw"]/2 - 0.55, info["body_y1"] - 1.6, -0.6), (1.1, 1.1, 1.2), {"*": buckle(rivet_c, _lighten(rivet_c, 30))})
+    el_r = cube(tex, (-info["bw"]/2 - info["aw"]/2 - 0.5, info["arm_y0"] + info["ah"]*0.55, -0.5), (1, 1, 1), {"*": buckle(rivet_c, _lighten(rivet_c, 30))})
+    el_l = cube(tex, (info["bw"]/2 + info["aw"]/2 - 0.5, info["arm_y0"] + info["ah"]*0.55, -0.5), (1, 1, 1), {"*": buckle(rivet_c, _lighten(rivet_c, 30))})
+    bones.append(bone("jointRivets", "body", (0, 0, 0), cubes=[sh_r, sh_l]))
+    bones.append(bone("elbowRivetR", "rightArm", (0, 0, 0), cubes=[el_r]))
+    bones.append(bone("elbowRivetL", "leftArm", (0, 0, 0), cubes=[el_l]))
     return tex, bones, info
 
 
@@ -1718,11 +1830,24 @@ def build_forjado_r3():
 def build_forjado_r4():
     """Morador B -- Bigorna, Estudante de Sentimentos: cabeca vira constantemente, nucleo de pulso irregular."""
     name = "forjado_r4"
+    stone_dark = (134, 92, 50)
     tex, bones, info = _forjado_core(name, hd=(8.2, 8.2, 8.2), bd=(10.6, 13.6, 6.2), ad=(5, 12.6, 5), ld=(5, 11.6, 5),
-                                      stone=(192, 134, 78), eye_w=0.16, eye_h=0.16)
+                                      stone=(192, 134, 78), stone_dark=stone_dark, eye_w=0.16, eye_h=0.16)
     core_y = info["body_y0"] + 7
     core = cube(tex, (-1.8, core_y - 1.8, -info["bz"]/2 - 1.1), (3.6, 3.6, 1.1), {"*": crystal_core((170, 220, 255))})
     bones.append(bone("core", "body", (0, core_y, -info["bz"]/2), cubes=[core]))
+    # depth pass v0.12: ainda era o NPC mais chapado da raca (so nucleo+musgo) --
+    # placa peitoral fina (camada externa), ombreiras pequenas e cinto com fivela,
+    # sem mudar silhueta geral (personagem "curioso/desajeitado", nao um guerreiro).
+    chest = cube(tex, (-info["bw"]/2 + 0.6, info["body_y1"] - 5.5, -info["bz"]/2 - 0.15), (info["bw"] - 1.2, 4.6, 0.4),
+                 {"*": combine(plate_seams(stone_dark, cols=2, rows=2), rune_marks((190, 225, 255), glow_alpha=140, count=2))}, inflate=0.1)
+    bones.append(bone("chestPlate", "body", (0, 0, 0), cubes=[chest]))
+    pad_r = cube(tex, (-info["bw"]/2 - info["aw"]*0.6 - 0.3, info["body_y1"] - 2.2, -2.4), (1.6, 2.2, 4.8), {"*": plate_seams(stone_dark, cols=1, rows=2)})
+    pad_l = cube(tex, (info["bw"]/2 - 1.3, info["body_y1"] - 2.2, -2.4), (1.6, 2.2, 4.8), {"*": plate_seams(stone_dark, cols=1, rows=2)})
+    bones.append(bone("smallPads", "body", (0, 0, 0), cubes=[pad_r, pad_l]))
+    belt = cube(tex, (-info["bw"]/2 - 0.1, info["body_y0"] + 1.4, -info["bz"]/2 - 0.1), (info["bw"] + 0.2, 1.6, info["bz"] + 0.2),
+                {"*": combine(plate_seams(stone_dark, cols=2, rows=1), buckle((205, 170, 90), (235, 205, 130)))})
+    bones.append(bone("beltPlate", "body", (0, 0, 0), cubes=[belt]))
     return tex, bones, info, name
 
 
@@ -1897,18 +2022,20 @@ def write_client_entity():
     all_assets = sorted({a for lst in ASSET_BY_ROLE.values() for a in lst})
     geometry = {a: f"geometry.fendas.npc_{a}" for a in all_assets}
     textures = {a: f"textures/entity/npc/{a}" for a in all_assets}
+    for a in all_assets:
+        textures[f"{a}_glow"] = f"textures/entity/npc/{a}_glow"
     animations = {k: f"animation.fendas.npc.{k}" for k in ANIM_KEYS}
     data = {
         "format_version": "1.10.0",
         "minecraft:client_entity": {
             "description": {
                 "identifier": "fendas:npc",
-                "materials": {"default": "entity_emissive_alpha"},
+                "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"},
                 "textures": textures,
                 "geometry": geometry,
                 "animations": animations,
                 "scripts": {"animate": ANIM_KEYS},
-                "render_controllers": ["controller.render.npc"],
+                "render_controllers": ["controller.render.npc_base", "controller.render.npc_glow"],
                 "spawn_egg": {"base_color": "#8a7a62", "overlay_color": "#3f6b8a"},
             }
         },
@@ -1920,16 +2047,23 @@ def write_client_entity():
 def write_render_controller():
     path = os.path.join(RP, "render_controllers", "npc.rc.json")
     # arrays indexados por query.variant*6 + query.mark_variant (raca*6 + papel)
+    # v0.12: dois render passes, igual ao padrao de art_mobs.py/art_enemies.py --
+    # npc_base desenha a textura normal (opaca, entity_alphatest) e npc_glow
+    # desenha, por cima, a MESMA geometria com a folha de glow (so os pixels de
+    # brilho tem alpha != 0 ali) usando material entity_emissive_alpha, que
+    # ignora luz do mundo nesses pixels (brilho real, nao transparencia).
     geo_array = []
     tex_array = []
+    glow_tex_array = []
     for race in RACE_NAMES:
         for asset in ASSET_BY_ROLE[race]:
             geo_array.append(f"Geometry.{asset}")
             tex_array.append(f"Texture.{asset}")
+            glow_tex_array.append(f"Texture.{asset}_glow")
     data = {
         "format_version": "1.10.0",
         "render_controllers": {
-            "controller.render.npc": {
+            "controller.render.npc_base": {
                 "arrays": {
                     "geometries": {"array.geo": geo_array},
                     "textures": {"array.tex": tex_array},
@@ -1937,7 +2071,16 @@ def write_render_controller():
                 "geometry": "array.geo[query.variant*6 + query.mark_variant]",
                 "textures": ["array.tex[query.variant*6 + query.mark_variant]"],
                 "materials": [{"*": "Material.default"}],
-            }
+            },
+            "controller.render.npc_glow": {
+                "arrays": {
+                    "geometries": {"array.geo": geo_array},
+                    "textures": {"array.glowtex": glow_tex_array},
+                },
+                "geometry": "array.geo[query.variant*6 + query.mark_variant]",
+                "textures": ["array.glowtex[query.variant*6 + query.mark_variant]"],
+                "materials": [{"*": "Material.glow"}],
+            },
         },
     }
     jwrite(path, data)
@@ -2042,10 +2185,29 @@ def main():
     for build in BUILDERS:
         tex, bones, info, name = build()
         tw, th = tex.save(os.path.join(RP, "textures", "entity", "npc", f"{name}.png"))
+        # v0.12: folha emissiva real (2a textura, mesmo layout de UV) + MER/texture_set
+        # para Vibrant Visuals/RTX, igual ao padrao de art_mobs.py/art_enemies.py.
+        glow_path = os.path.join(RP, "textures", "entity", "npc", f"{name}_glow.png")
+        tex.save_glow(glow_path)
+        glow_img = Image.open(glow_path).convert("RGBA")
+        mer_img = Image.new("RGB", (tw, th), (0, 0, 170))
+        glow_px = glow_img.load()
+        mer_px = mer_img.load()
+        for yy in range(th):
+            for xx in range(tw):
+                _, _, _, a = glow_px[xx, yy]
+                mer_px[xx, yy] = (0, a, 170)
+        wpng_path = os.path.join(RP, "textures", "entity", "npc", f"{name}_mer.png")
+        os.makedirs(os.path.dirname(wpng_path), exist_ok=True)
+        mer_img.save(wpng_path)
+        jwrite(os.path.join(RP, "textures", "entity", "npc", f"{name}.texture_set.json"), {
+            "format_version": "1.16.100",
+            "minecraft:texture_set": {"color": name, "metalness_emissive_roughness": f"{name}_mer"},
+        })
         write_geometry(name, bones, tw, th)
         extra_bones = [b["name"] for b in bones if b["name"] not in
                        ("root", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg")]
-        report.append((name, count_cubes(bones), (tw, th), extra_bones))
+        report.append((name, count_cubes(bones), (tw, th), extra_bones, tex.has_glow()))
 
     write_animations()
     write_client_entity()
@@ -2059,8 +2221,8 @@ def main():
             print(f"[WARN] preview falhou para {name}: {e}")
 
     print("=== resumo ===")
-    for name, cubes, size, extra in report:
-        print(f"{name}: {cubes} cubos, textura {size[0]}x{size[1]}, bones extras: {extra}")
+    for name, cubes, size, extra, has_glow in report:
+        print(f"{name}: {cubes} cubos, textura {size[0]}x{size[1]}, bones extras: {extra}, glow: {has_glow}")
 
 
 if __name__ == "__main__":
