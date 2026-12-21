@@ -1,0 +1,180 @@
+{
+ "footprint": 38,
+ "props": [
+  {
+   "id": "shadar_paredao2",
+   "dx": 35,
+   "dz": -14,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "shadar_paredao1",
+   "dx": 39,
+   "dz": 3,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "shadar_paredao2",
+   "dx": 34,
+   "dz": 19,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "shadar_paredao2",
+   "dx": 22,
+   "dz": 32,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "shadar_paredao2",
+   "dx": 5,
+   "dz": 39,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "shadar_paredao2",
+   "dx": -12,
+   "dz": 37,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "shadar_paredao2",
+   "dx": -27,
+   "dz": 28,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "shadar_paredao1",
+   "dx": -37,
+   "dz": 13,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "shadar_paredao2",
+   "dx": -39,
+   "dz": -4,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "shadar_paredao2",
+   "dx": -33,
+   "dz": -19,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "shadar_agulha1",
+   "dx": 35,
+   "dz": 11,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "shadar_agulha1",
+   "dx": 13,
+   "dz": 34,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "shadar_agulha2",
+   "dx": -4,
+   "dz": 36,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "shadar_agulha1",
+   "dx": -20,
+   "dz": 31,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "shadar_agulha2",
+   "dx": -36,
+   "dz": 5,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "shadar_agulha2",
+   "dx": -26,
+   "dz": -23,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "shadar_agulha2",
+   "dx": 28,
+   "dz": -25,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "shadar_agulha2",
+   "dx": 28,
+   "dz": 27,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "shadar_arvore_morta1",
+   "dx": 29,
+   "dz": 27,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "shadar_arvore_morta2",
+   "dx": -30,
+   "dz": 19,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "shadar_arvore_morta1",
+   "dx": -33,
+   "dz": -11,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "shadar_arvore_morta2",
+   "dx": 34,
+   "dz": -4,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "shadar_arvore_morta2",
+   "dx": -24,
+   "dz": -31,
+   "dy": -4,
+   "facing": 2
+  },
+  {
+   "id": "shadar_arvore_morta2",
+   "dx": 25,
+   "dz": -32,
+   "dy": -4,
+   "facing": 2
+  },
+  {
+   "id": "shadar_arvore_morta2",
+   "dx": 5,
+   "dz": 34,
+   "dy": -4,
+   "facing": 0
+  }
+ ]
+}

@@ -1,0 +1,349 @@
+{
+ "footprint": 36,
+ "landmark": "shadar_torre_veu",
+ "buildings": [
+  {
+   "id": "shadar_torre_veu",
+   "dx": -7,
+   "dz": 7,
+   "facing": 0
+  },
+  {
+   "id": "shadar_torre_mestre",
+   "dx": 13,
+   "dz": 14,
+   "facing": 0
+  },
+  {
+   "id": "shadar_torre_guarda",
+   "dx": 25,
+   "dz": 6,
+   "facing": 1
+  },
+  {
+   "id": "shadar_torre_missoes",
+   "dx": 9,
+   "dz": -3,
+   "facing": 0
+  },
+  {
+   "id": "shadar_torre_morador1",
+   "dx": 22,
+   "dz": -9,
+   "facing": 0
+  },
+  {
+   "id": "shadar_torre_morador2",
+   "dx": -22,
+   "dz": -6,
+   "facing": 3
+  },
+  {
+   "id": "shadar_mercado_mercador",
+   "dx": -2,
+   "dz": -18,
+   "facing": 0
+  }
+ ],
+ "props": [
+  {
+   "id": "shadar_obelisco",
+   "dx": -9,
+   "dz": 22,
+   "facing": 0
+  },
+  {
+   "id": "shadar_obelisco",
+   "dx": -19,
+   "dz": 15,
+   "facing": 1
+  },
+  {
+   "id": "shadar_poste",
+   "dx": 4,
+   "dz": -27,
+   "facing": 0
+  },
+  {
+   "id": "shadar_poste",
+   "dx": -9,
+   "dz": -27,
+   "facing": 2
+  },
+  {
+   "id": "shadar_poste",
+   "dx": 1,
+   "dz": -7,
+   "facing": 0
+  },
+  {
+   "id": "shadar_poste",
+   "dx": 17,
+   "dz": 1,
+   "facing": 0
+  },
+  {
+   "id": "shadar_poste",
+   "dx": -12,
+   "dz": -15,
+   "facing": 2
+  },
+  {
+   "id": "shadar_poste",
+   "dx": 13,
+   "dz": -19,
+   "facing": 0
+  },
+  {
+   "id": "shadar_ametista",
+   "dx": 20,
+   "dz": -20,
+   "facing": 0
+  },
+  {
+   "id": "shadar_ametista",
+   "dx": -27,
+   "dz": 5,
+   "facing": 1
+  },
+  {
+   "id": "shadar_ametista",
+   "dx": 12,
+   "dz": -26,
+   "facing": 2
+  },
+  {
+   "id": "shadar_ametista",
+   "dx": -17,
+   "dz": -23,
+   "facing": 3
+  },
+  {
+   "id": "shadar_ametista",
+   "dx": 0,
+   "dz": 27,
+   "facing": 0
+  },
+  {
+   "id": "shadar_ametista",
+   "dx": 9,
+   "dz": 25,
+   "facing": 1
+  },
+  {
+   "id": "shadar_santuario",
+   "dx": 0,
+   "dz": 19,
+   "facing": 0
+  },
+  {
+   "id": "shadar_arco",
+   "dx": -20,
+   "dz": 5,
+   "facing": 3
+  },
+  {
+   "id": "shadar_arco",
+   "dx": 21,
+   "dz": 17,
+   "facing": 1
+  },
+  {
+   "id": "shadar_muro",
+   "dx": -20,
+   "dz": -15,
+   "facing": 0
+  },
+  {
+   "id": "shadar_muro",
+   "dx": 11,
+   "dz": -14,
+   "facing": 0
+  },
+  {
+   "id": "shadar_muro",
+   "dx": -9,
+   "dz": -6,
+   "facing": 1
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:tuff",
+   "weight": 44
+  },
+  {
+   "block": "minecraft:andesite",
+   "weight": 24
+  },
+  {
+   "block": "minecraft:cobbled_deepslate",
+   "weight": 18
+  },
+  {
+   "block": "minecraft:smooth_basalt",
+   "weight": 9
+  },
+  {
+   "block": "minecraft:soul_soil",
+   "weight": 5
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    0,
+    -34
+   ],
+   "to": [
+    -2,
+    -26
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -2,
+    -26
+   ],
+   "to": [
+    -2,
+    -23
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    -2,
+    -26
+   ],
+   "to": [
+    6,
+    -18
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    6,
+    -18
+   ],
+   "to": [
+    8,
+    -12
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    8,
+    -12
+   ],
+   "to": [
+    2,
+    -7
+   ],
+   "block": "minecraft:polished_andesite"
+  },
+  {
+   "from": [
+    2,
+    -7
+   ],
+   "to": [
+    -6,
+    -4
+   ],
+   "block": "minecraft:polished_andesite"
+  },
+  {
+   "from": [
+    8,
+    -12
+   ],
+   "to": [
+    18,
+    -17
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    8,
+    -12
+   ],
+   "to": [
+    15,
+    -2
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    15,
+    -2
+   ],
+   "to": [
+    17,
+    8
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    15,
+    -2
+   ],
+   "to": [
+    10,
+    4
+   ],
+   "block": "minecraft:polished_andesite"
+  },
+  {
+   "from": [
+    -6,
+    -4
+   ],
+   "to": [
+    -13,
+    -6
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    -13,
+    -6
+   ],
+   "to": [
+    -14,
+    6
+   ],
+   "block": "minecraft:tuff_bricks"
+  },
+  {
+   "from": [
+    2,
+    -7
+   ],
+   "to": [
+    2,
+    6
+   ],
+   "block": "minecraft:polished_tuff"
+  },
+  {
+   "from": [
+    2,
+    6
+   ],
+   "to": [
+    0,
+    13
+   ],
+   "block": "minecraft:polished_tuff"
+  }
+ ],
+ "notes": "Enclave escuro: Torre do Véu à direita do eixo de chegada (-z), mercado noturno na frente como único cluster de luz no chão, casas-torre em meia-lua. Cercar com shadar_mata (espigões e árvores mortas). Só luz fria. Caminhos com 2 blocos de largura; dx/dz = célula central da construção já girada."
+}
