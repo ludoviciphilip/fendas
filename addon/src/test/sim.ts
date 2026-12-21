@@ -234,7 +234,22 @@ async function testNewSkills(p: SimulatedPlayer) {
     ["tempestade", undefined, "fendas:cajado_tormenta"],
     ["explosao_arcana", undefined, "fendas:selo_eclipse"],
     ["teleporte", undefined, "fendas:cajado_erudito"],
+    // v0.11 — TOP-12 primeira leva (docs/concept/skills_v2.md §7)
+    ["fio_execucao", "minecraft:iron_sword", undefined],
+    ["fenda_terrestre", "fendas:dawn_mace", undefined],
+    ["lamina_vendaval", "minecraft:iron_sword", undefined],
+    ["investida_perfurante", "fendas:gale_spear", undefined],
+    ["lanca_gancho", "fendas:gale_spear", undefined],
+    ["flecha_perfurante", "minecraft:bow", undefined],
+    ["prisao_gelo", undefined, "fendas:cajado_erudito"],
+    ["fogo_juizo", undefined, "fendas:selo_eclipse"],
+    ["marca_destino", undefined, "fendas:selo_eclipse"],
+    ["punho_fe", undefined, "fendas:selo_aurora"],
+    ["combo_cem_maos", "fendas:emblema", undefined],
   ];
+  // habilidades de alcance corpo-a-corpo que não são "art" (o flag genérico abaixo só
+  // marca melee quem tem Cinza de Guerra): o alvo precisa ficar perto pra elas acertarem.
+  const MELEE_OVERRIDE = new Set(["lamina_vendaval", "punho_fe", "combo_cem_maos"]);
   setClass(p, "mago");
   const d = getData(p);
   for (const k of Object.keys(d.attr)) (d.attr as any)[k] = 30;
@@ -256,7 +271,7 @@ async function testNewSkills(p: SimulatedPlayer) {
       d.equip = [];
     }
     await tpWait(p, { x: 0.5, y: 101, z: 2.5 }, { dimension: dim, facingLocation: { x: 0.5, y: 102, z: 7.5 } });
-    const melee = (SKILLS[id].art && id !== "chuva_flechas") || id === "explosao_arcana";
+    const melee = (SKILLS[id].art && id !== "chuva_flechas") || id === "explosao_arcana" || MELEE_OVERRIDE.has(id);
     const tpos = { x: 0.5, y: 101, z: melee ? 4.5 : 7.5 };
     const target = dim.spawnEntity("minecraft:villager_v2", tpos);
     target.addEffect("resistance", 400, { amplifier: 2, showParticles: false });
@@ -294,6 +309,40 @@ async function testNewSkills(p: SimulatedPlayer) {
     await wait(5);
   }
   eq.setEquipment(EquipmentSlot.Offhand, undefined);
+
+  // v0.11: Laço de Espinhos (2ª racial do Feérico) — Emblema na mão, root + dano ao longo do tempo
+  {
+    d.race = "feerico";
+    const r = getRT(p);
+    r.cd.clear();
+    r.mp = maxMp(d);
+    eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:emblema", 1));
+    eq.setEquipment(EquipmentSlot.Offhand, undefined);
+    await tpWait(p, { x: 0.5, y: 101, z: 2.5 }, { dimension: dim, facingLocation: { x: 0.5, y: 101.5, z: 4.5 } });
+    const tpos = { x: 0.5, y: 101, z: 4.5 };
+    const target = dim.spawnEntity("minecraft:villager_v2", tpos);
+    target.addTag("fendas_inimigo");
+    p.lookAtEntity(target, LookDuration.Continuous);
+    await wait(8);
+    toggleLock(p);
+    const hp0 = hp(target);
+    const mp0 = r.mp;
+    const names = () => abilitiesFor(p).map((a) => a.id).join(",");
+    check("emblema do Feérico lista a racial + a 2ª racial", names() === "encanto_feerico,laco_espinhos", names());
+    d.abilSel = { ...(d.abilSel ?? {}), emblema: "laco_espinhos" };
+    castSelected(p);
+    await wait(11);
+    const spent = r.mp < mp0 - 1;
+    await wait(45);
+    const rooted = target.isValid && target.getEffect("slowness") !== undefined;
+    const dano = target.isValid ? hp0 - hp(target) : hp0;
+    check("v0.11 laco_espinhos", spent && rooted && dano > 0, `gastou=${spent} rooted=${rooted} dano=${dano.toFixed(1)}`);
+    try {
+      if (lockTarget(p)) toggleLock(p);
+      target.remove();
+    } catch {}
+    eq.setEquipment(EquipmentSlot.Mainhand, undefined);
+  }
 }
 
 async function testClasses(p: SimulatedPlayer) {

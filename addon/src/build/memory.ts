@@ -40,6 +40,24 @@ export const SKILLS: Record<string, SkillMeta> = {
   dreno: { school: "encantamento", req: { int: 8, fe: 10 }, base: 2 },
   tempestade: { school: "encantamento", req: { int: 18, fe: 12 }, base: 5 },
   explosao_arcana: { school: "encantamento", req: { int: 16, fe: 8 }, base: 10 },
+  // v0.11 — TOP-12 primeira leva do catálogo v2 (docs/concept/skills_v2.md §7)
+  fio_execucao: { school: "tecnica", req: { for: 14, des: 14 }, weapon: "sword", base: 9, art: true },
+  fenda_terrestre: { school: "tecnica", req: { for: 18 }, weapon: "mace", base: 9, art: true },
+  lamina_vendaval: { school: "tecnica", req: { for: 10, des: 14 }, weapon: "sword", base: 7 },
+  investida_perfurante: { school: "tecnica", req: { des: 12, for: 8 }, weapon: "spear", base: 8 },
+  lanca_gancho: { school: "tecnica", req: { des: 14 }, weapon: "spear", base: 5, art: true },
+  flecha_perfurante: { school: "tecnica", req: { des: 14 }, weapon: "bow", base: 5 },
+  prisao_gelo: { school: "feitico", req: { int: 20 }, base: 0 },
+  // [v0.11] Fogo do Juízo: doc pede Cinza de Guerra, mas art/engrave só sabe prender
+  // técnicas a ARMAS (weaponArt); um milagre não tem arma própria pra gravar — vira
+  // Pergaminho (vendido pelo Mestre Feérico, escola milagre) em vez de drop de chefe.
+  fogo_juizo: { school: "milagre", req: { fe: 20, int: 6 }, base: 10 },
+  marca_destino: { school: "encantamento", req: { int: 12, fe: 12 }, base: 0 },
+  punho_fe: { school: "milagre", req: { fe: 14 }, base: 8 },
+  // [v0.11] Combo das Cem Mãos: mesmo motivo — técnica de punho não tem item de arma
+  // pra gravar a Cinza (Emblema não conta como "arma" pra weaponKind/weaponArt); vira
+  // Pergaminho normal (escola técnica, peso punhos).
+  combo_cem_maos: { school: "tecnica", req: { des: 16 }, weapon: "fists", base: 0.8 },
 };
 export const ORIGIN_SKILL: Record<string, string> = {
   guerreiro: "brado",
@@ -64,7 +82,7 @@ export const ORIGIN_KIT: Record<string, string[]> = {
   bruxo: ["fendas:selo_sagrado"],
   feiticeiro: ["fendas:cajado_aprendiz"],
 };
-export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", fists: "mãos vazias", melee: "arma corpo a corpo" };
+export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", mace: "maça", spear: "lança", trident: "tridente" };
 const MELEE = ["sword", "axe", "mace", "spear", "trident"];
 export const weaponOk = (need: string | undefined, kind: string) => !need || (need === "melee" ? MELEE.includes(kind) : need === kind);
 

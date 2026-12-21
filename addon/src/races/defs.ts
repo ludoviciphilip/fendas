@@ -19,6 +19,8 @@ export interface RaceDef {
   attrs: Partial<Record<AttrKey, number>>;
   traits: [string, string][];
   ability: string;
+  /** v0.11: 2ª habilidade racial (skills_v2.md §5) — mesmo item Emblema, mesmo handSet; opcional até cada raça ganhar a sua. */
+  ability2?: string;
   home: string;
   speech: string; // jeito de falar (para o Diário)
   names: string[];
@@ -163,6 +165,7 @@ export const RACES: RaceDef[] = [
       ["Ferro Frio", "Segurando arma de ferro: -15% de dano."],
     ],
     ability: "encanto_feerico",
+    ability2: "laco_espinhos",
     home: "Corte do Orvalho",
     speech: "Musical, enigmática, sempre falando de trocas.",
     names: ["Pervinca", "Orvalhina", "Lumbrel", "Cardo", "Sálvia-que-Ri", "Fiandeira", "Tremoço", "Brisélia", "Musgoso", "Nenúfar"],

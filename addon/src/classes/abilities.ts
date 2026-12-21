@@ -7,6 +7,7 @@ import {
   add,
   alive,
   dealDamage,
+  distXZ,
   enemiesNear,
   fx,
   isEnemy,
@@ -23,7 +24,7 @@ import {
   up,
 } from "../core/util";
 import { getRT, maxMp, maxSt, spendMp, spendSt, total } from "../combat/state";
-import { addPostureExt, getMarks } from "../combat/combat";
+import { addPostureExt, getMarks, hurtHooks } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { speedTrail } from "../combat/trails";
@@ -88,6 +89,14 @@ function heal(e: Entity, amt: number) {
   const h = e.getComponent("minecraft:health");
   if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amt));
 }
+/** gira um vetor no plano XZ (graus) — usado pra espalhar as 3 fissuras de Fenda Terrestre */
+function rotateY(v: Vector3, deg: number): Vector3 {
+  const r = (deg * Math.PI) / 180;
+  const c = Math.cos(r), s = Math.sin(r);
+  return { x: v.x * c + v.z * s, y: v.y, z: -v.x * s + v.z * c };
+}
+/** v0.11: Marca do Destino (encantamento) — próximo dano de habilidade no alvo marcado ganha +25% e consome a marca */
+const fateMarks = new Map<string, number>();
 function overchargeMult(p: Player) {
   const d = getData(p);
   if (d.cls !== "feiticeiro") return { mult: 1, crit: false };
@@ -1089,6 +1098,464 @@ def({
   },
 });
 
+// ---------------- v0.11 — TOP-12 primeira leva (docs/concept/skills_v2.md §7) ----------------
+def({
+  id: "fio_execucao",
+  name: "Fio da Execução",
+  desc: "Finalizador: consome a postura acumulada do alvo (dobra o dano com +50%) e executa quem estiver abaixo de 25% de vida (2,5× em elites/chefes).",
+  st: 36,
+  cd: 320,
+  cast: (p) => {
+    const t = eyeRay(p, 3.5);
+    if (!t) {
+      msg(p, "§7Chegue mais perto do alvo.");
+      return false;
+    }
+    anim(p, "s_fin");
+    const dim = p.dimension;
+    const base = SKILLS.fio_execucao.base * P();
+    const m = getMarks(t);
+    const highPosture = m.post >= 50;
+    m.post = 0; // consome a postura marcada
+    let dmg = highPosture ? base * 2 : base;
+    const h = t.getComponent("minecraft:health");
+    const frac = h ? h.currentValue / h.effectiveMax : 1;
+    const elite = typeof t.getDynamicProperty("fendas:hpmul") === "number";
+    let executed = false;
+    if (frac <= 0.25) {
+      if (elite) dmg = base * 2.5;
+      else {
+        dmg = (h?.currentValue ?? dmg) + 999;
+        executed = true;
+      }
+    }
+    const hit = up(t.location, 1);
+    dealDamage(t, dmg, p);
+    fx(dim, "fendas:glow", hit, { color: COL.branco, size: 1.2, life: 0.12 });
+    fx(dim, "fendas:burst", hit, { color: COL.sangue, count: executed ? 44 : 30, speed: 7 });
+    fx(dim, "fendas:ring", hit, { color: COL.sangue, radius: 1.6, count: 30 });
+    fx(dim, "fendas:ring", hit, { color: COL.branco, radius: 3.2, count: 36 });
+    flash(dim, hit, 15, 4);
+    sound(dim, "random.explode", hit, 0.3, 2.0);
+    sound(dim, "mob.irongolem.hit", hit, 1, 0.8);
+    return true;
+  },
+});
+
+def({
+  id: "fenda_terrestre",
+  name: "Fenda Terrestre",
+  desc: "Abre 3 fissuras retas (6 blocos) que causam dano e Lentidão II a quem pisar nelas por 1,5 s.",
+  st: 40,
+  cd: 360,
+  cast: (p) => {
+    anim(p, "slam");
+    const dim = p.dimension;
+    const dmg = SKILLS.fenda_terrestre.base * P();
+    system.runTimeout(() => {
+      if (!p.isValid) return;
+      const c = { ...p.location };
+      const lt = lockTarget(p);
+      const baseDir = lt ? norm(sub(lt.location, c)) : norm({ x: aimDir(p).x, y: 0, z: aimDir(p).z });
+      const dirs = [baseDir, rotateY(baseDir, 125), rotateY(baseDir, -125)];
+      const lines: Vector3[][] = [];
+      for (const d of dirs) {
+        const pts: Vector3[] = [];
+        for (let s = 0.3; s <= 6; s += 0.3) pts.push(add(c, mul(d, s)));
+        lines.push(pts);
+        for (const pt of pts) fx(dim, "fendas:crack", pt, { color: COL.cobre, radius: 0.55 });
+        fx(dim, "fendas:burst", up(pts[pts.length - 1], 0.1), { color: COL.cobre, count: 16, speed: 4 });
+      }
+      for (const r of [1.4, 2.6, 4]) fx(dim, "fendas:ring", up(c, 0.15), { color: COL.cobre, radius: r, count: 30 });
+      fx(dim, "fendas:shards", up(c, 0.3), { color: [0.5, 0.5, 0.5, 1], count: 24, speed: 5, radius: 0.5 });
+      flash(dim, up(c, 1), 13, 4);
+      sound(dim, "mace.heavy_smash_ground", c, 1, 0.8);
+      sound(dim, "random.explode", c, 0.4, 0.6);
+      const hitOnce = new Set<string>();
+      const dmgAt = (pts: Vector3[]) => {
+        for (const e of enemiesNear(dim, c, 7)) {
+          if (hitOnce.has(e.id)) continue;
+          for (const pt of pts)
+            if (distXZ(e.location, pt) < 0.9) {
+              dealDamage(e, dmg, p);
+              addPostureExt(e, 10);
+              e.addEffect("slowness", 30, { amplifier: 1 });
+              hitOnce.add(e.id);
+              break;
+            }
+        }
+      };
+      for (const pts of lines) dmgAt(pts);
+      // fissura continua "queimando" o chão por 1,5 s: reaplica lentidão a quem pisar
+      let k = 0;
+      const iv = system.runInterval(() => {
+        k += 4;
+        if (k > 30 || !p.isValid) {
+          system.clearRun(iv);
+          return;
+        }
+        for (const pts of lines)
+          for (const e of enemiesNear(dim, c, 7))
+            for (const pt of pts)
+              if (distXZ(e.location, pt) < 0.9) {
+                e.addEffect("slowness", 10, { amplifier: 1, showParticles: false });
+                fx(dim, "fendas:crack", pt, { color: COL.cobre, radius: 0.4 });
+                break;
+              }
+      }, 4);
+    }, 7);
+    return true;
+  },
+});
+
+def({
+  id: "lamina_vendaval",
+  name: "Lâmina do Vendaval",
+  desc: "3 cortes rapidíssimos avançando, ignorando a janela do combo. Cada corte 0,6× dano da arma; o 3º quebra postura.",
+  st: 32,
+  cd: 280,
+  cast: (p) => {
+    const dim = p.dimension;
+    const dmg = SKILLS.lamina_vendaval.base * P() * 0.6;
+    const dir = norm({ x: aimDir(p).x, y: 0, z: aimDir(p).z });
+    for (let i = 0; i < 3; i++)
+      system.runTimeout(() => {
+        if (!p.isValid) return;
+        anim(p, i === 0 ? "s_c1" : i === 1 ? "s_c2" : "s_c3");
+        try {
+          p.applyImpulse({ x: dir.x * 0.3, y: 0, z: dir.z * 0.3 });
+        } catch {}
+        const c = p.location;
+        for (const e of enemiesNear(dim, c, 2.4)) {
+          dealDamage(e, dmg, p);
+          if (i === 2) addPostureExt(e, 10);
+          fx(dim, "fendas:burst", up(e.location, 1), { color: COL.vento, count: 10, speed: 4, size: 0.08 });
+        }
+        fx(dim, "fendas:streak", up(c, 1), { color: COL.vento, dir, radius: 1.3, size: 0.4, life: 0.3 });
+        fx(dim, "fendas:streak", up(c, 1), { color: COL.branco, dir, radius: 1.1, size: 0.15, life: 0.22 });
+        fx(dim, "fendas:drift", up(c, 0.8), { color: COL.vento, count: 6, speed: 0.4 });
+        sound(dim, "mob.breeze.wind_burst", c, 0.4, 1.4);
+        sound(dim, "item.trident.riptide_1", c, 0.6, 1.2);
+        if (i === 2) fx(dim, "fendas:ring", up(c, 0.2), { color: COL.vento, radius: 1.6, count: 24 });
+      }, i * 4);
+    return true;
+  },
+});
+
+def({
+  id: "investida_perfurante",
+  name: "Investida Perfurante",
+  desc: "Avança 8 blocos perfurando tudo na linha (1,2 de largura). Aplica Sangramento leve.",
+  st: 28,
+  cd: 240,
+  cast: (p) => {
+    const dim = p.dimension;
+    const d = aimDir(p);
+    const flat = norm({ x: d.x, y: 0, z: d.z });
+    const dmg = SKILLS.investida_perfurante.base * P();
+    anim(p, "dash");
+    try {
+      p.clearVelocity();
+      p.applyImpulse({ x: flat.x * 2.4, y: 0.08, z: flat.z * 2.4 });
+    } catch {}
+    speedTrail(p, COL.vento, 9, true);
+    const head = p.getHeadLocation();
+    for (const e of enemiesAlong(dim, head, flat, 8, 0.6)) {
+      dealDamage(e, dmg, p);
+      fx(dim, "fendas:burst", up(e.location, 1), { color: COL.vento, count: 10, speed: 3, size: 0.08 });
+      for (const k of [10, 20, 30]) system.runTimeout(() => alive(e) && dealDamage(e, dmg * 0.15, p), k);
+    }
+    line(dim, "fendas:streak", add(head, mul(flat, 0.3)), add(head, mul(flat, 8)), 0.5, { color: COL.vento, dir: flat, radius: 1, size: 0.16, life: 0.25 });
+    line(dim, "fendas:mote", add(head, mul(flat, 1)), add(head, mul(flat, 8)), 0.4, { color: COL.vento, size: 0.08, life: 0.3, speed: 0 });
+    fx(dim, "fendas:burst", add(head, mul(flat, 8)), { color: COL.branco, count: 16, speed: 3 });
+    sound(dim, "item.trident.riptide_1", p.location, 1, 1.1);
+    return true;
+  },
+});
+
+def({
+  id: "lanca_gancho",
+  name: "Lança-Gancho",
+  desc: "Arremessa a lança até o alvo (até 10 blocos): puxa inimigos até você, ou puxa você até um ponto sólido mirado.",
+  st: 24,
+  cd: 280,
+  cast: (p) => {
+    const dim = p.dimension;
+    const t = eyeRay(p, 10);
+    const head = p.getHeadLocation();
+    anim(p, "sp_c1");
+    if (t) {
+      line(dim, "fendas:chain", head, up(t.location, 1), 0.5, { color: COL.cobre });
+      fx(dim, "fendas:burst", up(t.location, 1), { color: COL.cobre, count: 14, speed: 3 });
+      fx(dim, "fendas:glow", up(t.location, 1), { color: COL.branco, size: 0.8, life: 0.15 });
+      sound(dim, "item.trident.throw", p.location, 1, 1.2);
+      system.runTimeout(() => {
+        if (!alive(t) || !p.isValid) return;
+        const dir = norm(sub(p.location, t.location));
+        try {
+          t.applyKnockback({ x: dir.x * 2.2, z: dir.z * 2.2 }, 0.3);
+        } catch {}
+        dealDamage(t, SKILLS.lanca_gancho.base * P(), p);
+        addPostureExt(t, 8);
+        sound(dim, "item.trident.return", t.location, 1, 1);
+        sound(dim, "random.anvil_land", t.location, 0.3, 1.6);
+      }, 4);
+      return true;
+    }
+    const dir = aimDir(p);
+    const reach = rayReach(p, head, dir, 10);
+    if (reach < 2) {
+      msg(p, "§7Nenhum ponto sólido à vista.");
+      return false;
+    }
+    const dest = add(head, mul(dir, reach - 1.2));
+    line(dim, "fendas:chain", head, add(head, mul(dir, reach)), 0.5, { color: COL.cobre });
+    fx(dim, "fendas:burst", add(head, mul(dir, reach)), { color: COL.cobre, count: 14, speed: 3 });
+    sound(dim, "item.trident.throw", p.location, 1, 1.2);
+    system.runTimeout(() => {
+      if (!p.isValid) return;
+      p.teleport(dest, { keepVelocity: false });
+      fx(dim, "fendas:glow", up(dest, 1), { color: COL.branco, size: 1.5, life: 0.15 });
+      fx(dim, "fendas:burst", up(dest, 1), { color: COL.cobre, count: 18, speed: 3 });
+      sound(dim, "item.trident.return", dest, 1, 1);
+      sound(dim, "random.anvil_land", dest, 0.4, 1.3);
+      speedTrail(p, COL.cobre, 5, true);
+    }, 5);
+    return true;
+  },
+});
+
+def({
+  id: "flecha_perfurante",
+  name: "Flecha Perfurante",
+  desc: "Flecha que atravessa todos os inimigos em linha; cada alvo além do 1º recebe +20% de dano.",
+  st: 24,
+  cd: 200,
+  cast: (p) => {
+    anim(p, "volley");
+    const dim = p.dimension;
+    const head = p.getHeadLocation();
+    const dir = aimDir(p);
+    const dmg = SKILLS.flecha_perfurante.base * P();
+    let n = 0;
+    launch({
+      dim,
+      pos: add(head, mul(dir, 0.8)),
+      vel: mul(dir, 2.6),
+      owner: p,
+      ttl: 30,
+      radius: 0.4,
+      particle: "",
+      pierce: true,
+      trail: (pos) => {
+        fx(dim, "fendas:streak", pos, { color: COL.sagrado, dir, radius: 1.6, size: 0.1, life: 0.16 });
+        fx(dim, "fendas:streak", pos, { color: COL.branco, dir, radius: 1.2, size: 0.05, life: 0.14 });
+      },
+      hits: "inimigos",
+      onHit: (pos, t) => {
+        fx(dim, "fendas:burst", pos, { color: COL.sagrado, count: 10, speed: 3, size: 0.07 });
+        if (t) {
+          dealDamage(t, dmg * (1 + 0.2 * n), p);
+          fx(dim, "fendas:twinkle", up(t.location, 1.2), { color: COL.sagrado, size: 0.25, life: 0.5 });
+          n++;
+        }
+      },
+    });
+    sound(dim, "random.bow", p.location, 1, 1.6);
+    return true;
+  },
+});
+
+def({
+  id: "prisao_gelo",
+  name: "Prisão de Gelo",
+  desc: "Congela um alvo por 2,5 s (imóvel); em elites/chefes, Lentidão III e +dano recebido em vez de congelar.",
+  mp: 30,
+  cd: 320,
+  cast: (p) => {
+    const t = eyeRay(p, 16);
+    if (!t) {
+      msg(p, "§7Nenhum alvo à vista.");
+      return false;
+    }
+    anim(p, "cast_forward");
+    const dim = p.dimension;
+    const elite = typeof t.getDynamicProperty("fendas:hpmul") === "number";
+    const m = getMarks(t);
+    m.markedUntil = now() + 50;
+    if (elite) t.addEffect("slowness", 50, { amplifier: 2 });
+    else {
+      t.addEffect("slowness", 50, { amplifier: 250, showParticles: false });
+      t.addEffect("weakness", 50, { amplifier: 250, showParticles: false });
+    }
+    fx(dim, "fendas:mist", up(t.location, 1), { color: COL.gelo, size: 1.1, speed: 0.1, life: 1.2 });
+    for (let k = 0; k < 10; k++) fx(dim, "fendas:shards", up(t.location, 0.4 + (k % 4) * 0.5), { color: COL.gelo, count: 2, speed: 0.05, radius: 0.5 });
+    fx(dim, "fendas:glow", up(t.location, 1), { color: [0.7, 0.95, 1, 0.6], size: 1.8, life: 0.4 });
+    sound(dim, "random.glass", t.location, 0.7, 0.6);
+    afterSpell(p);
+    return true;
+  },
+});
+
+def({
+  id: "fogo_juizo",
+  name: "Fogo do Juízo",
+  desc: "Feixe sustentado por 1,5 s na direção do alvo (cancela se você se mover). Dano por tick.",
+  mp: 40,
+  cd: 320,
+  cast: (p) => {
+    anim(p, "channel");
+    const dim = p.dimension;
+    const dmg = SKILLS.fogo_juizo.base * P();
+    const startLoc = { ...p.location };
+    sound(dim, "beacon.activate", p.location, 0.6, 1.2);
+    let k = 0;
+    const iv = system.runInterval(() => {
+      k += 2;
+      if (k > 30 || !p.isValid || distXZ(p.location, startLoc) > 0.7 || Math.abs(p.location.y - startLoc.y) > 0.7) {
+        system.clearRun(iv);
+        return;
+      }
+      const head = p.getHeadLocation();
+      const dir = aimDir(p);
+      const reach = rayReach(p, head, dir, 10);
+      const end = add(head, mul(dir, reach));
+      const mid = add(head, mul(dir, reach / 2));
+      fx(dim, "fendas:beam", mid, { color: [1, 1, 0.9, 1], dir, radius: reach, size: 0.1, life: 0.14 });
+      fx(dim, "fendas:beam", mid, { color: COL.sagrado, dir, radius: reach, size: 0.32, life: 0.16 });
+      if (k % 4 === 0) fx(dim, "fendas:embers", add(head, mul(dir, reach * Math.random())), { count: 2, radius: 0.3 });
+      lightAt(dim, end, 12, 2);
+      if (k % 10 === 0)
+        for (const e of enemiesAlong(dim, head, dir, reach, 0.9)) {
+          dealDamage(e, dmg, p);
+          fx(dim, "fendas:burst", up(e.location, 1), { color: COL.sagrado, count: 14, speed: 3 });
+        }
+      sound(dim, "ambient.weather.thunder", p.location, 0.15, 1.9);
+    }, 2);
+    return true;
+  },
+});
+
+def({
+  id: "marca_destino",
+  name: "Marca do Destino",
+  desc: "Marca um alvo por 10 s: a próxima habilidade que acertá-lo causa +25% de dano e consome a marca.",
+  mp: 22,
+  cd: 200,
+  cast: (p) => {
+    const t = eyeRay(p, 16);
+    if (!t) {
+      msg(p, "§7Nenhum alvo à vista.");
+      return false;
+    }
+    anim(p, "cast_forward");
+    const dim = p.dimension;
+    fateMarks.set(t.id, now() + 200);
+    fx(dim, "fendas:runes", up(t.location, 2.1), { color: COL.arcano, radius: 0.4, count: 6 });
+    fx(dim, "fendas:glow", up(t.location, 1.8), { color: COL.sagrado, size: 0.5, life: 0.3 });
+    sound(dim, "random.orb", t.location, 0.6, 1.6);
+    afterSpell(p);
+    return true;
+  },
+});
+
+def({
+  id: "punho_fe",
+  name: "Punho da Fé",
+  desc: "Soco sagrado corpo a corpo que cura você em 30% do dano causado.",
+  mp: 24,
+  cd: 240,
+  cast: (p) => {
+    const t = eyeRay(p, 4.5);
+    if (!t) {
+      msg(p, "§7Chegue mais perto do alvo.");
+      return false;
+    }
+    anim(p, "palm");
+    const dim = p.dimension;
+    const dmg = SKILLS.punho_fe.base * P();
+    dealDamage(t, dmg, p);
+    heal(p, dmg * 0.3);
+    const hit = up(t.location, 1);
+    fx(dim, "fendas:orb", hit, { color: COL.sagrado, size: 1.3, life: 0.1 });
+    fx(dim, "fendas:ring", hit, { color: COL.sagrado, radius: 2, count: 28 });
+    line(dim, "fendas:twinkle", hit, up(p.location, 1), 0.5, { color: COL.sagrado, size: 0.18, life: 0.4 });
+    sound(dim, "random.orb", hit, 1, 1.1);
+    sound(dim, "mob.irongolem.hit", hit, 1, 0.9);
+    afterSpell(p);
+    return true;
+  },
+});
+
+def({
+  id: "combo_cem_maos",
+  name: "Combo das Cem Mãos",
+  desc: "6 socos automáticos rápidos (0,15 s cada); o último quebra postura.",
+  st: 60,
+  cd: 200,
+  cast: (p) => {
+    const t = eyeRay(p, 3.5);
+    if (!t) {
+      msg(p, "§7Nenhum alvo à vista.");
+      return false;
+    }
+    const dim = p.dimension;
+    const dmg = SKILLS.combo_cem_maos.base * P();
+    for (let i = 0; i < 6; i++)
+      system.runTimeout(() => {
+        if (!p.isValid) return;
+        anim(p, i % 2 === 0 ? "f_c1" : "f_c2");
+        if (alive(t) && distXZ(p.location, t.location) < 4) {
+          dealDamage(t, dmg, p);
+          if (i === 5) addPostureExt(t, 16);
+          fx(dim, "fendas:streak", up(t.location, 1), { color: COL.branco, dir: norm(sub(t.location, p.location)), radius: 0.8, size: 0.12, life: 0.14 });
+          sound(dim, "mob.irongolem.hit", t.location, 0.8, i % 2 === 0 ? 1 : 1.3);
+        }
+        if (i === 5) fx(dim, "fendas:burst", up(p.location, 1.1), { color: COL.branco, count: 26, speed: 5 });
+      }, i * 3);
+    return true;
+  },
+});
+
+// ---------------- v0.11 — racial extra do Feérico (skills_v2.md §5) ----------------
+def({
+  id: "laco_espinhos",
+  name: "Laço de Espinhos",
+  desc: "Prende um inimigo com espinhos vivos por 3 s (root + 2 de dano/s).",
+  mp: 20,
+  cd: 400,
+  racial: true,
+  cast: (p) => {
+    const t = eyeRay(p, 10);
+    if (!t) {
+      msg(p, "§7Nenhum alvo à vista.");
+      return false;
+    }
+    anim(p, "cast_forward");
+    const dim = p.dimension;
+    // [v0.11] usa fendas:shards (provisório) no lugar da fendas:thorn do doc — a 2ª leva
+    // de partículas (thorn/web) fica pra depois, igual o próprio doc sugere cortar escopo.
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      fx(dim, "fendas:shards", { x: t.location.x + Math.cos(a) * 0.6, y: t.location.y + 0.1, z: t.location.z + Math.sin(a) * 0.6 }, { color: [0.55, 0.85, 0.35, 1], count: 2, speed: 1.2, radius: 0.2 });
+    }
+    fx(dim, "fendas:petals", up(t.location, 1), { color: COL.feerico, count: 10, speed: 1, radius: 0.5 });
+    sound(dim, "block.azalea_leaves.place", t.location, 1, 1.3);
+    let k = 0;
+    const iv = system.runInterval(() => {
+      k += 20;
+      if (k > 60 || !alive(t)) {
+        system.clearRun(iv);
+        return;
+      }
+      t.addEffect("slowness", 25, { amplifier: 250, showParticles: false });
+      dealDamage(t, 2, p);
+      fx(dim, "fendas:shards", up(t.location, 0.3), { color: [0.55, 0.85, 0.35, 1], count: 2, speed: 0.6, radius: 0.3 });
+    }, 20);
+    return true;
+  },
+});
+
 // placeholders das habilidades de nível 5/10/15 (aparecem no Diário)
 const FUTURE: [string, string][] = [
   ["investida", "Investida"],
@@ -1181,7 +1648,10 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   }
   if (hs.set === "emblema") {
     const race = RACE_BY_ID.get(d.race);
-    if (race) push(race.ability);
+    if (race) {
+      push(race.ability);
+      if (race.ability2) push(race.ability2);
+    }
   }
   return out;
 }
@@ -1243,6 +1713,11 @@ const RITUAL_COL: Record<string, RGBA> = {
   dreno: COL.sangue,
   tempestade: COL.raio,
   explosao_arcana: COL.arcano,
+  prisao_gelo: COL.gelo,
+  fogo_juizo: COL.sagrado,
+  marca_destino: COL.arcano,
+  punho_fe: COL.sagrado,
+  laco_espinhos: COL.feerico,
 };
 function handPoint(p: Player) {
   const { fwd, right } = basisFromYaw(p.getRotation().y);
@@ -1369,6 +1844,15 @@ export function castSelected(p: Player) {
 }
 
 export function startAbilities() {
+  // v0.11: Marca do Destino — a próxima habilidade que acertar o alvo marcado ganha +25% e consome a marca
+  hurtHooks.push((ev) => {
+    const id = ev.hurtEntity.id;
+    const until = fateMarks.get(id);
+    if (until === undefined) return;
+    if (now() < until) ev.damage *= 1.25;
+    fateMarks.delete(id);
+  });
+
   // zonas do druida
   system.runInterval(() => {
     const t = now();

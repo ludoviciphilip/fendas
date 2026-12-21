@@ -3,11 +3,11 @@
 Todos os efeitos são parametrizáveis pelo script via MolangVariableMap:
   variable.color (RGBA), variable.radius, variable.count, variable.speed, variable.size, variable.life
 Valores ausentes caem nos padrões (operador ??)."""
-import json, math, random
+import json, math, os, random
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else Path(__file__).resolve().parent.parent
 RP = ROOT / "RP"
 ATLAS = "textures/particle/fendas_particles"
 AW = AH = 128
@@ -131,6 +131,39 @@ def flame_frame(k):
     return f
 for k in range(4):
     sprite(18 + k, flame_frame(k))
+
+# v0.11 — 3 partículas novas da 1ª leva (docs/concept/skills_v2.md §0 / §7)
+# 22. rachadura (fissura em zigue-zague, "deitada" como circle/alert): fan de 3-4 linhas
+# divergindo de um ponto, núcleo quente
+def crack(im, d):
+    r = random.Random(77)
+    radial(im, 8, 13, 3, 1.4, 230)
+    for branch in range(4):
+        x, y = 8 + r.uniform(-1, 1), 13.5
+        ang = -90 + r.uniform(-35, 35)
+        pts = [(x, y)]
+        for _ in range(4):
+            ang += r.uniform(-28, 28)
+            x += math.cos(math.radians(ang)) * 2.6
+            y += math.sin(math.radians(ang)) * 2.6
+            pts.append((max(0, min(15, x)), max(0, min(15, y))))
+        d.line(pts, fill=(255, 255, 255, 240), width=1)
+sprite(22, crack)
+# 23. elo de corrente (dois arcos sobrepostos, visto de lado)
+def chain_link(im, d):
+    d.ellipse([2, 4, 10, 12], outline=(255, 255, 255, 255), width=2)
+    d.ellipse([6, 4, 14, 12], outline=(255, 255, 255, 255), width=2)
+sprite(23, chain_link)
+# 24. barra sólida (feixe esticado): núcleo brilhante só com falloff vertical — horizontal
+# fica cheio de propósito, pra esticar sem "repetir" quando o quad vira um feixe longo
+def beam_tex(im, d):
+    for y in range(16):
+        fy = abs(y + 0.5 - 8) / 8
+        if fy < 1:
+            a = int(255 * (1 - fy) ** 1.2)
+            for x in range(16):
+                im.putpixel((x, y), (255, 255, 255, a))
+sprite(24, beam_tex)
 
 # círculo mágico (64x64 em 0,64) e anel de alerta (64x64 em 64,64)
 def magic_circle():
@@ -465,6 +498,44 @@ effect("fendas:mist", "particles_blend", {
     "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -0.15, 0], "linear_drag_coefficient": 2.5},
     "minecraft:particle_appearance_billboard": {"size": [f"(variable.size ?? 0.35) * (0.5 + 1.2 * {_t})", f"(variable.size ?? 0.35) * (0.5 + 1.2 * {_t})"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(6)},
     "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 0.8", f"{C}.g ?? 0.95", f"{C}.b ?? 1", f"({C}.a ?? 0.5) * math.sin({_t} * 180)"]},
+})
+
+# v0.11 — 3 novos efeitos (docs/concept/skills_v2.md §0): fissura, corrente, feixe
+# 29. rachadura (fissura "deitada" no chão, núcleo quente esvaindo pra cor do efeito)
+effect("fendas:crack", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {"offset": [0, 0.03, 0]},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.5"},
+    "minecraft:particle_appearance_billboard": {
+        "size": [f"(variable.radius ?? 1.2) * math.min(1, variable.particle_age * 10)", f"(variable.radius ?? 1.2) * math.min(1, variable.particle_age * 10)"],
+        "facing_camera_mode": "emitter_transform_xz",
+        "uv": uv_cell(22),
+    },
+    "minecraft:particle_appearance_tinting": {"color": [
+        f"({C}.r ?? 1) + (1 - ({C}.r ?? 1)) * math.pow(1 - {_t}, 3) * 0.6", f"({C}.g ?? 1) + (1 - ({C}.g ?? 1)) * math.pow(1 - {_t}, 3) * 0.6",
+        f"({C}.b ?? 1) + (1 - ({C}.b ?? 1)) * math.pow(1 - {_t}, 3) * 0.6", f"({C}.a ?? 1) * (1 - {_t})"]},
+})
+# 30. elo de corrente (chamado em sequência via line() pra formar a corrente toda)
+effect("fendas:chain", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {},
+    "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)"},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.4"},
+    "minecraft:particle_appearance_billboard": {"size": ["(variable.size ?? 0.22)", "(variable.size ?? 0.22)"], "facing_camera_mode": "lookat_xyz", "uv": uv_cell(23)},
+    "minecraft:particle_appearance_tinting": COLOR_SOLID_FADE_LATE,
+})
+# 31. feixe sustentado (um único quad comprido, length = variable.radius, direção fixa via variable.dx/dy/dz)
+effect("fendas:beam", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 0.15"},
+    "minecraft:particle_appearance_billboard": {
+        "size": ["(variable.radius ?? 3)", "(variable.size ?? 0.12)"],
+        "facing_camera_mode": "lookat_direction",
+        "direction": {"mode": "custom_direction", "custom_direction": ["variable.dx ?? 1", "variable.dy ?? 0", "variable.dz ?? 0"]},
+        "uv": uv_cell(24),
+    },
+    "minecraft:particle_appearance_tinting": COLOR,
 })
 
 # ------------------------------------------------------------------ animações do jogador (conjuração)
