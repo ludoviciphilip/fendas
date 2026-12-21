@@ -81,7 +81,9 @@ async function testTravel(p: Player) {
   const pad = pads.find((q) => q.id === "s_ninho")!;
   p.teleport({ x: pad.x + 0.5, y: pad.y + 1, z: pad.z + 0.5 });
   const ninho = ISLAND_BY_ID.get("ninho")!;
+  p.isSneaking = true;
   const ok = await waitFor(() => distXZ(p.location, ninho.c) < ninho.r + 2, 60);
+  p.isSneaking = false;
   check("ladrilho leva ao Ninho Partido", ok, JSON.stringify(p.location));
   await wait(20);
   check("ilha registrada como visitada", getData(p).visited.includes("ninho"));
@@ -100,7 +102,9 @@ async function testTravel(p: Player) {
   p.teleport({ x: tp.x + 0.5 + 6, y: tp.y + 1, z: tp.z + 0.5 });
   await wait(70);
   p.teleport({ x: tp.x + 0.5, y: tp.y + 1, z: tp.z + 0.5 });
+  p.isSneaking = true;
   const inThrone = await waitFor(() => distXZ(p.location, TRONO.c) < TRONO.r + 2, 60);
+  p.isSneaking = false;
   check("trono liberado com 3 Selos", inThrone, JSON.stringify(p.location));
 }
 
@@ -361,7 +365,7 @@ async function testCombat(p: SimulatedPlayer) {
   const r = getRT(p);
   const d = getData(p);
   await tpWait(p, { x: 0.5, y: 101, z: 6.5 }, { dimension: dim });
-  const t = spawnMob(dim, "sentinela", { x: 0.5, y: 101, z: 8.5 })!;
+  const t = spawnMob(dim, "sentinela", { x: 0.5, y: 101, z: 8.5 }, { tag: "fendas_teste" })!;
   t.addEffect("slowness", 400, { amplifier: 10 });
   t.addEffect("weakness", 400, { amplifier: 10 });
   await wait(5);
@@ -424,7 +428,7 @@ async function testCombat(p: SimulatedPlayer) {
   r.st = maxSt(d);
   tryDodge(p);
   const h0 = hp(p);
-  const z = spawnMob(dim, "morto_ruina", { x: p.location.x + 1, y: p.location.y, z: p.location.z })!;
+  const z = spawnMob(dim, "morto_ruina", { x: p.location.x + 1, y: p.location.y, z: p.location.z }, { tag: "fendas_teste" })!;
   p.applyDamage(4, { cause: "entityAttack" as any, damagingEntity: z });
   await wait(2);
   check("golpe durante a esquiva é ignorado", hp(p) === h0, `${h0}→${hp(p)}`);
@@ -443,7 +447,7 @@ async function testCombat(p: SimulatedPlayer) {
     r.comboDeadline = 0;
     r.pendingExpiry = 0;
     r.st = maxSt(d);
-    const dummy = spawnMob(dim, "sentinela", { x: 0.5, y: 101, z: 8.5 })!;
+    const dummy = spawnMob(dim, "sentinela", { x: 0.5, y: 101, z: 8.5 }, { tag: "fendas_teste" })!;
     dummy.addEffect("slowness", 600, { amplifier: 10 });
     dummy.addEffect("resistance", 600, { amplifier: 4 });
     await wait(5);
@@ -508,7 +512,7 @@ async function testQuests(p: Player) {
   const dim = arqDim();
   await tpWait(p, { x: 0.5, y: 101, z: 0.5 }, { dimension: dim });
   for (let i = 0; i < 2; i++) {
-    const g = spawnMob(dim, "gaivoto", { x: 3.5, y: 103, z: 3.5 })!;
+    const g = spawnMob(dim, "gaivoto", { x: 3.5, y: 103, z: 3.5 }, { tag: "fendas_teste" })!;
     await wait(2);
     g.applyDamage(999, { cause: "entityAttack" as any, damagingEntity: p });
     await wait(5);

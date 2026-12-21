@@ -1,0 +1,87 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.fendas_race": {
+   "geometry": "Geometry.fendas_race",
+   "materials": [
+    {
+     "*": "Material.default"
+    },
+    {
+     "feerico_wing*": "Material.fendas_blend"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_race"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "shadar_hornR": "query.property('fendas:race') == 2"
+    },
+    {
+     "shadar_hornL": "query.property('fendas:race') == 2"
+    },
+    {
+     "shadar_collar": "query.property('fendas:race') == 2"
+    },
+    {
+     "mudapele_antlerR": "query.property('fendas:race') == 3"
+    },
+    {
+     "mudapele_earR": "query.property('fendas:race') == 3"
+    },
+    {
+     "mudapele_antlerL": "query.property('fendas:race') == 3"
+    },
+    {
+     "mudapele_earL": "query.property('fendas:race') == 3"
+    },
+    {
+     "mudapele_tail": "query.property('fendas:race') == 3"
+    },
+    {
+     "feerico_earR": "query.property('fendas:race') == 4"
+    },
+    {
+     "feerico_wingR": "query.property('fendas:race') == 4"
+    },
+    {
+     "feerico_earL": "query.property('fendas:race') == 4"
+    },
+    {
+     "feerico_wingL": "query.property('fendas:race') == 4"
+    },
+    {
+     "ventano_crest0": "query.property('fendas:race') == 5"
+    },
+    {
+     "ventano_crest1": "query.property('fendas:race') == 5"
+    },
+    {
+     "ventano_crest2": "query.property('fendas:race') == 5"
+    },
+    {
+     "ventano_pauldronR": "query.property('fendas:race') == 5"
+    },
+    {
+     "ventano_pauldronL": "query.property('fendas:race') == 5"
+    },
+    {
+     "forjado_shoulderR": "query.property('fendas:race') == 6"
+    },
+    {
+     "forjado_shoulderL": "query.property('fendas:race') == 6"
+    },
+    {
+     "forjado_core": "query.property('fendas:race') == 6"
+    },
+    {
+     "forjado_brow": "query.property('fendas:race') == 6"
+    }
+   ]
+  }
+ }
+}

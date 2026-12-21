@@ -17,7 +17,8 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ADDON = os.path.dirname(HERE)
+_ADDON_OVERRIDE = os.environ.get("FENDAS_ADDON_ROOT")
+ADDON = _ADDON_OVERRIDE if _ADDON_OVERRIDE else os.path.dirname(HERE)
 RP = os.path.join(ADDON, "RP")
 BP = os.path.join(ADDON, "BP")
 PREV = os.path.join(ADDON, "art_previews")
@@ -198,6 +199,61 @@ def eyes_overlay(color, glow_alpha=None, ew=0.16, eh=0.14, yf=0.40, gap=0.10):
     return p
 
 
+def face_full(skin, iris, pupil, brow=(60, 45, 40), sclera=(248, 248, 250), mouth=(110, 60, 60),
+              ew=0.15, eh=0.15, yf=0.40, gap=0.12, brow_yf=0.26, mouth_yf=0.74, pupil_glow=None):
+    """Rosto completo: sobrancelhas + olhos (esclera+iris+pupila) + nariz + boca.
+    Muito mais legivel que um ponto preto solto num quadrado de pele lisa."""
+    def p(arr, x, y, w, h, rng):
+        ewp = max(2, round(w * ew))
+        ehp = max(2, round(h * eh))
+        ey = y + round(h * yf)
+        gapp = max(1, round(w * gap))
+        cx = x + w // 2
+        lx = cx - gapp // 2 - ewp
+        rx = cx + gapp // 2
+        for ex in (lx, rx):
+            # esclera (branco do olho)
+            arr[ey:ey + ehp, ex:ex + ewp, :3] = sclera
+            arr[ey:ey + ehp, ex:ex + ewp, 3] = 255
+            # iris centralizada
+            iw, ih = max(1, round(ewp * 0.62)), max(1, round(ehp * 0.78))
+            ix, iy = ex + (ewp - iw) // 2, ey + (ehp - ih) // 2
+            arr[iy:iy + ih, ix:ix + iw, :3] = iris
+            if pupil_glow is not None:
+                arr[iy:iy + ih, ix:ix + iw, 3] = pupil_glow
+            # pupila
+            pw, ph = max(1, round(iw * 0.5)), max(1, round(ih * 0.55))
+            px, py = ix + (iw - pw) // 2, iy + (ih - ph) // 2
+            arr[py:py + ph, px:px + pw, :3] = pupil
+            # sombra sob o olho (contorno inferior)
+            if ey + ehp < y + h:
+                arr[ey + ehp, ex:ex + ewp, :3] = (
+                    np.clip(np.array(skin, dtype=np.float32) - 24, 0, 255).astype(np.uint8))
+        # sobrancelhas acima dos olhos
+        by_ = y + round(h * brow_yf)
+        bh = max(1, round(h * 0.07))
+        for ex in (lx, rx):
+            arr[by_:by_ + bh, ex - round(ewp * 0.05):ex + ewp + round(ewp * 0.1), :3] = brow
+        # nariz: leve sombra vertical central entre os olhos e a boca
+        nw = max(1, round(w * 0.08))
+        nx = x + w // 2 - nw // 2
+        ny0 = ey + ehp
+        ny1 = y + round(h * mouth_yf) - 1
+        if ny1 > ny0:
+            sub = arr[ny0:ny1, nx:nx + nw, :3].astype(np.float32)
+            arr[ny0:ny1, nx:nx + nw, :3] = np.clip(sub - 14, 0, 255).astype(np.uint8)
+        # boca
+        my = y + round(h * mouth_yf)
+        mw = max(2, round(w * 0.34))
+        mx = x + w // 2 - mw // 2
+        mh = max(1, round(h * 0.035))
+        arr[my:my + mh, mx:mx + mw, :3] = mouth
+        # sombra labial inferior (volume)
+        if my + mh < y + h:
+            arr[my + mh, mx:mx + mw, :3] = np.clip(np.array(skin, dtype=np.float32) - 18, 0, 255).astype(np.uint8)
+    return p
+
+
 def mouth_overlay(color=(90, 55, 55), yf=0.72, wf=0.32, hpx=1):
     def p(arr, x, y, w, h, rng):
         mw = max(1, round(w * wf))
@@ -370,7 +426,8 @@ def petal_hair(c1, c2):
 def bone_mask(color=(225, 215, 195), hole=(25, 20, 20)):
     def p(arr, x, y, w, h, rng):
         noisy(color, var=8, light=14)(arr, x, y, w, h, rng)
-        eyes_overlay(hole, glow_alpha=255, ew=0.18, eh=0.16, yf=0.4, gap=0.14)(arr, x, y, w, h, rng)
+        face_full(color, iris=hole, pupil=(255, 230, 160), brow=(140, 130, 110), sclera=(40, 34, 30),
+                  mouth=(60, 48, 40), ew=0.17, eh=0.15, yf=0.4, gap=0.13, pupil_glow=220)(arr, x, y, w, h, rng)
     return p
 
 
@@ -490,17 +547,31 @@ def build_herdeiro():
     hat_c = (82, 60, 38)
 
     head_paints = {
-        "north": combine(noisy(skin, var=10), eyes_overlay((40, 35, 30)), nose_shade(), mouth_overlay(), freckles()),
+        "north": combine(noisy(skin, var=10), face_full(skin, iris=(92, 62, 40), pupil=(32, 22, 16),
+                 brow=(90, 65, 45), sclera=(250, 245, 235), mouth=(150, 78, 65)), freckles()),
         "*": noisy(skin, var=10),
     }
     body_paints = {"*": combine(noisy(cloth, var=10), stitches())}
     arm_paints = {"*": noisy(cloth, var=10)}
     leg_paints = {"*": combine(noisy((70, 60, 45), var=10), stitches())}
+    hair_c = (120, 86, 52)
 
     bones, info = humanoid_core(
         tex, hd=(8, 8, 8), bd=(8, 12, 4), ad=(4, 12, 4), ld=(4, 12, 4),
         paints={"head": head_paints, "body": body_paints, "arm": arm_paints, "leg": leg_paints},
     )
+
+    # cabelo curto aparecendo sob a aba do chapeu
+    hair_back = cube(tex, (-3.6, info["head_y1"] - 2.2, 2.6), (7.2, 2.6, 1.6), {"*": noisy(hair_c, var=10)})
+    hair_sides_r = cube(tex, (-4.4, info["head_y1"] - 3, -2), (0.8, 3, 4), {"*": noisy(hair_c, var=10)})
+    hair_sides_l = cube(tex, (3.6, info["head_y1"] - 3, -2), (0.8, 3, 4), {"*": noisy(hair_c, var=10)})
+    bones.append(bone("hair", "head", (0, 0, 0), cubes=[hair_back, hair_sides_r, hair_sides_l]))
+
+    # avental de couro na frente (identidade de mercador)
+    apron_c = (118, 86, 54)
+    apron = cube(tex, (-3.2, info["body_y0"] + 0.5, -2.3), (6.4, 8, 0.4), {"*": combine(noisy(apron_c, var=10), stitches(rows=2))})
+    apron_pocket = cube(tex, (-2, info["body_y0"] + 1, -2.6), (4, 2.6, 0.3), {"*": noisy((96, 68, 42), var=8)})
+    bones.append(bone("apron", "body", (0, 0, 0), cubes=[apron, apron_pocket]))
 
     # chapeu de aba larga
     hat_brim = cube(tex, (-7, info["head_y1"] - 1, -7), (14, 1, 14), {"*": noisy(hat_c, var=8)})
@@ -562,7 +633,8 @@ def build_shadar():
     eye = (150, 40, 220)
 
     head_paints = {
-        "north": combine(noisy(skin, var=8), eyes_overlay((10, 8, 15), glow_alpha=255), eyes_overlay(eye, glow_alpha=150, ew=0.08, eh=0.07, yf=0.42), mouth_overlay((50, 45, 60))),
+        "north": combine(noisy(skin, var=8), face_full(skin, iris=eye, pupil=(12, 8, 18), brow=(170, 170, 185),
+                 sclera=(205, 200, 215), mouth=(55, 48, 62), pupil_glow=180)),
         "*": noisy(skin, var=8),
     }
     body_paints = {"*": combine(noisy(mantle, var=10), rune_marks(silver, glow_alpha=255, count=3))}
@@ -698,7 +770,8 @@ def build_feerico():
     wing_base = (225, 245, 245)
 
     head_paints = {
-        "north": combine(noisy(skin, var=8), eyes_overlay((40, 25, 60)), mouth_overlay((110, 70, 110))),
+        "north": combine(noisy(skin, var=8), face_full(skin, iris=(60, 35, 90), pupil=(20, 12, 35),
+                 brow=(120, 95, 150), sclera=(240, 225, 248), mouth=(130, 75, 125))),
         "*": noisy(skin, var=8),
     }
     body_paints = {"*": leaf_pattern(leaf, leaf_dark)}
@@ -734,6 +807,13 @@ def build_feerico():
     collar = cube(tex, (-2.1, info["head_y0"] - 1, -2.1), (4.2, 1, 4.2), {"*": leaf_pattern(leaf_dark, leaf)})
     bones.append(bone("collar", "head", (0, 0, 0), cubes=[collar]))
 
+    # orelhas pontudas de fada
+    ear_r = cube(tex, (-info["hw"] / 2 - 1.1, info["head_y0"] + info["hh"] * 0.45, -0.3), (1.1, 1.8, 1.1),
+                 {"*": noisy(skin, var=8)}, pivot=(-info["hw"] / 2, info["head_y0"] + info["hh"] * 0.45, 0), rotation=(0, 0, -36))
+    ear_l = cube(tex, (info["hw"] / 2, info["head_y0"] + info["hh"] * 0.45, -0.3), (1.1, 1.8, 1.1),
+                 {"*": noisy(skin, var=8)}, pivot=(info["hw"] / 2, info["head_y0"] + info["hh"] * 0.45, 0), rotation=(0, 0, 36))
+    bones.append(bone("ears", "head", (0, 0, 0), cubes=[ear_r, ear_l]))
+
     return tex, bones, info, name
 
 
@@ -752,11 +832,17 @@ def build_ventano():
     tattoo = (150, 210, 255)
 
     head_paints = {
-        "north": combine(noisy(skin, var=8), eyes_overlay((50, 35, 25)), nose_shade(), mouth_overlay(), tattoo_lines(tattoo, glow_alpha=210, count=2)),
+        "north": combine(noisy(skin, var=8), face_full(skin, iris=(80, 52, 32), pupil=(30, 20, 14),
+                 brow=(70, 46, 30), sclera=(248, 238, 220), mouth=(150, 82, 68)), tattoo_lines(tattoo, glow_alpha=190, count=1)),
         "*": noisy(skin, var=8),
     }
-    body_paints = {"*": combine(noisy(skin, var=10), tattoo_lines(tattoo, glow_alpha=210, count=2))}
-    arm_paints = {"*": combine(noisy(skin, var=8), bracelet(copper))}
+    cloth = (56, 104, 122)
+    cloth_d = (36, 74, 92)
+    body_paints = {
+        "north": combine(feather_rows(cloth, feather2, rows=4), stripes(cloth_d, period=6, strength=14)),
+        "*": feather_rows(cloth, cloth_d, rows=4),
+    }
+    arm_paints = {"*": combine(noisy(skin, var=8), bracelet(copper), tattoo_lines(tattoo, glow_alpha=190, count=1))}
     leg_paints = {"*": noisy((150, 110, 80), var=10)}
 
     bones, info = humanoid_core(
@@ -804,7 +890,8 @@ def build_forjado():
     glow = (110, 195, 255)
 
     head_paints = {
-        "north": combine(plate_seams(stone, cols=3, rows=2), eyes_overlay(glow, glow_alpha=140, ew=0.22, eh=0.1, yf=0.42)),
+        "north": combine(plate_seams(stone, cols=3, rows=2), eyes_overlay(glow, glow_alpha=180, ew=0.24, eh=0.12, yf=0.4),
+                 mouth_overlay((40, 42, 48), yf=0.68, wf=0.4, hpx=2)),
         "*": plate_seams(stone, cols=2, rows=2),
     }
     body_paints = {

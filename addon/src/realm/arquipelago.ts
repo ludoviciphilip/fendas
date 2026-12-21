@@ -4,6 +4,7 @@ import { COL, DIM_ARQ, DIM_EXP, distXZ, fx, log, msg, now, particle, rand, rng, 
 import { xpPenalty } from "../combat/state";
 import { setFallHandler } from "../combat/combat";
 import { createNemesis, livingNemesisEntities, nemesisAll, nemesisVictory, spawnMob, spawnNemesis, Nemesis } from "./mobs";
+import { BRIDGE_PAIRS, buildBridge, COLMEIAS, ISLAND_BUILDERS, MINA, NEW_ISLANDS, NINHO } from "./islands_v2";
 
 export interface Island {
   id: string;
@@ -19,9 +20,10 @@ export interface Island {
 
 export const ISLANDS: Island[] = [
   { id: "santuario", name: "Santuário dos Ventos", c: { x: 0, y: 100, z: 0 }, r: 22, depth: 26, kind: "santuario", trees: ["minecraft:fancy_oak_tree_feature"] },
-  { id: "ninho", name: "Ninho Partido", c: { x: 64, y: 124, z: -26 }, r: 15, depth: 18, kind: "recurso", mobs: [["gaivoto", 3], ["brisante", 2]], trees: ["minecraft:birch_tree_feature"], ores: 12 },
-  { id: "mina", name: "Mina Flutuante", c: { x: -60, y: 116, z: -30 }, r: 16, depth: 24, kind: "recurso", mobs: [["sentinela", 2], ["arqueiro_partido", 2], ["andarilho", 1]], ores: 70 },
-  { id: "colmeias", name: "Ilha das Colmeias", c: { x: -10, y: 132, z: 62 }, r: 14, depth: 16, kind: "recurso", mobs: [["enxame", 3], ["andarilho", 1], ["brisante", 1]], trees: ["minecraft:oak_tree_with_beehive_feature", "minecraft:oak_tree_feature"], ores: 10 },
+  // v0.10: ilhas de recurso redesenhadas, bem maiores e com identidade própria — ver realm/islands_v2.ts
+  NINHO,
+  MINA,
+  COLMEIAS,
   { id: "trono", name: "Ilha do Trono", c: { x: 0, y: 176, z: -120 }, r: 24, depth: 20, kind: "trono" },
   { id: "d1", name: "Ilhota", c: { x: 30, y: 110, z: 40 }, r: 5, depth: 7, kind: "decor" },
   { id: "d2", name: "Ilhota", c: { x: -35, y: 140, z: 10 }, r: 4, depth: 6, kind: "decor" },
@@ -29,6 +31,7 @@ export const ISLANDS: Island[] = [
   { id: "d4", name: "Ilhota", c: { x: -45, y: 105, z: 70 }, r: 5, depth: 7, kind: "decor" },
   { id: "d5", name: "Ilhota", c: { x: 85, y: 135, z: 30 }, r: 4, depth: 6, kind: "decor" },
   { id: "d6", name: "Ilhota", c: { x: -80, y: 128, z: -80 }, r: 5, depth: 7, kind: "decor" },
+  ...NEW_ISLANDS,
 ];
 export const ISLAND_BY_ID = new Map(ISLANDS.map((i) => [i.id, i]));
 export const TRONO = ISLAND_BY_ID.get("trono")!;
@@ -61,13 +64,13 @@ const PAD_LAYOUT: [string, string, number, number, string][] = [
   ["s_mina", "santuario", -15, -4, "mina_s"],
   ["s_colmeias", "santuario", 0, 15, "colmeias_s"],
   ["s_trono", "santuario", 11, 11, "trono_s"],
-  ["ninho_s", "ninho", -9, 3, "s_ninho"],
-  ["mina_s", "mina", 9, 3, "s_mina"],
-  ["colmeias_s", "colmeias", 2, -9, "s_colmeias"],
+  ["ninho_s", "ninho", -16, 6, "s_ninho"],
+  ["mina_s", "mina", 16, 6, "s_mina"],
+  ["colmeias_s", "colmeias", 3, -16, "s_colmeias"],
   ["trono_s", "trono", 0, 20, "s_trono"],
 ];
 
-export const GEN_VERSION = 1;
+export const GEN_VERSION = 2;
 let genPromise: Promise<void> | undefined;
 
 export function arqDim(): Dimension {
@@ -298,32 +301,33 @@ async function generateAll() {
   const dim = arqDim();
   log("gerando o Arquipélago…");
   const t0 = Date.now();
-  // uma única área carregada cobrindo todas as ilhas (~170 chunks): criar/remover áreas em sequência travava
-  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
+  // v0.10: ilhas de recurso agora grandes e bem espalhadas — gerar cada uma
+  // na sua própria área ticando (em vez de uma área gigante cobrindo tudo)
+  // para não estourar o limite de chunks do tickingAreaManager.
+  const pads: PadDef[] = [];
   for (const is of ISLANDS) {
-    const R = Math.ceil(is.r * 1.3) + 2;
-    x0 = Math.min(x0, is.c.x - R);
-    x1 = Math.max(x1, is.c.x + R);
-    z0 = Math.min(z0, is.c.z - R);
-    z1 = Math.max(z1, is.c.z + R);
-    y0 = Math.min(y0, is.c.y - is.depth - 4);
-    y1 = Math.max(y1, is.c.y + 20);
-  }
-  await withArea(dim, "fendas_gen", { x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }, async () => {
-    if (!dim.isChunkLoaded(SANT.c) || !dim.isChunkLoaded(TRONO.c)) throw new Error("área de geração não carregou");
-    const pads: PadDef[] = [];
-    for (const is of ISLANDS) {
-      await awaitJob(buildIsland(dim, is));
-      if (is.kind === "santuario") await awaitJob(decorateSantuario(dim));
-      if (is.kind === "trono") await awaitJob(decorateTrono(dim));
-      await awaitJob(decorateFlourish(dim, is));
+    const R = Math.ceil(is.r * 1.3) + 4;
+    const yUp = is.kind === "recurso" ? 42 : 20;
+    const from = { x: is.c.x - R, y: is.c.y - is.depth - 10, z: is.c.z - R };
+    const to = { x: is.c.x + R, y: is.c.y + yUp, z: is.c.z + R };
+    await withArea(dim, "fendas_gen_" + is.id, from, to, async () => {
+      if (!dim.isChunkLoaded(is.c)) throw new Error(`área de geração de ${is.id} não carregou`);
+      const builder = ISLAND_BUILDERS[is.id];
+      if (builder) {
+        await awaitJob(builder(dim, is));
+      } else {
+        await awaitJob(buildIsland(dim, is));
+        if (is.kind === "santuario") await awaitJob(decorateSantuario(dim));
+        if (is.kind === "trono") await awaitJob(decorateTrono(dim));
+        await awaitJob(decorateFlourish(dim, is));
+      }
       // árvores
       if (is.trees) {
         const r = rng(hashStr(is.id + ":trees"));
-        const count = is.kind === "santuario" ? 3 : 5;
+        const count = is.kind === "santuario" ? 3 : is.kind === "recurso" ? 10 : 5;
         for (let i = 0; i < count; i++) {
           const a = r.next() * Math.PI * 2;
-          const rr = is.kind === "santuario" ? r.int(13, 17) : r.int(3, is.r - 4);
+          const rr = is.kind === "santuario" ? r.int(13, 17) : r.int(5, is.r - 5);
           const x = Math.round(is.c.x + Math.cos(a) * rr);
           const z = Math.round(is.c.z + Math.sin(a) * rr);
           const y = padSurface(dim, x, z, is.c.y) + 1;
@@ -344,10 +348,19 @@ async function generateAll() {
         dim.fillBlocks(new BlockVolume({ x: x - 1, y: y + 1, z: z - 1 }, { x: x + 1, y: y + 3, z: z + 1 }), "minecraft:air");
         pads.push({ id, x, y, z, to, island: is.id });
       }
-    }
-    worldSet("arq_pads", pads);
-    worldSet("arq_gen", GEN_VERSION);
-  });
+    });
+  }
+  worldSet("arq_pads", pads);
+  // pontes de pedra flutuante entre ilhotas próximas (puramente decorativas/de exploração)
+  for (const [, a, , b] of BRIDGE_PAIRS) {
+    const x0 = Math.min(a.x, b.x) - 3, x1 = Math.max(a.x, b.x) + 3;
+    const z0 = Math.min(a.z, b.z) - 3, z1 = Math.max(a.z, b.z) + 3;
+    const y0 = Math.min(a.y, b.y) - 6, y1 = Math.max(a.y, b.y) + 4;
+    await withArea(dim, "fendas_gen_bridge", { x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }, async () => {
+      await awaitJob(buildBridge(dim, a, b));
+    });
+  }
+  worldSet("arq_gen", GEN_VERSION);
   if (isGenerated()) log(`Arquipélago gerado em ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   else log("FALHA ao gerar o Arquipélago");
 }
@@ -536,7 +549,7 @@ function sweepSafe() {
   if (!dim.getPlayers().length) return;
   for (const e of dim.getEntities({ location: SANT.c, maxDistance: SANT.r + 14 })) {
     try {
-      if (e.typeId === "minecraft:player" || e.hasTag("fendas_nomeado") || e.typeId === "fendas:zefira") continue;
+      if (e.typeId === "minecraft:player" || e.hasTag("fendas_nomeado") || e.hasTag("fendas_teste") || e.typeId === "fendas:zefira") continue;
       if (!e.hasTag("fendas_mob") && !e.matches({ families: ["monster"] })) continue;
       fx(dim, "fendas:smoke", { ...e.location, y: e.location.y + 1 }, { color: [0.9, 0.95, 1, 0.6], count: 8 });
       e.remove();
@@ -659,7 +672,7 @@ export function startRealm() {
       if (!e.isValid || e.dimension.id !== DIM_ARQ || e.typeId === "minecraft:player" || e.hasTag("fendas_nomeado")) return;
       if (!e.matches({ families: ["monster"] }) && !e.typeId.startsWith("fendas:")) return;
       if (e.typeId.startsWith("fendas:npc") || e.typeId === "fendas:zefira") return;
-      if (inSafeZone(e.location)) system.run(() => e.isValid && !e.hasTag("fendas_nomeado") && e.remove());
+      if (inSafeZone(e.location)) system.run(() => e.isValid && !e.hasTag("fendas_nomeado") && !e.hasTag("fendas_teste") && e.remove());
     } catch {}
   });
   system.runInterval(() => {
@@ -731,21 +744,14 @@ function* reskinIsland(dim: Dimension, is: Island, report: (s: string) => void):
 export async function reskinArchipelago(report: (s: string) => void = log): Promise<void> {
   const dim = arqDim();
   report("reskin: iniciando conversão do Arquipélago para o palete celeste…");
-  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const t0 = Date.now();
   for (const is of ISLANDS) {
     const R = Math.ceil(is.r * 1.3) + 2;
-    x0 = Math.min(x0, is.c.x - R);
-    x1 = Math.max(x1, is.c.x + R);
-    z0 = Math.min(z0, is.c.z - R);
-    z1 = Math.max(z1, is.c.z + R);
-    y0 = Math.min(y0, is.c.y - is.depth - 4);
-    y1 = Math.max(y1, is.c.y + 20);
-  }
-  const t0 = Date.now();
-  await withArea(dim, "fendas_reskin", { x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }, async () => {
-    for (const is of ISLANDS) {
+    const from = { x: is.c.x - R, y: is.c.y - is.depth - 4, z: is.c.z - R };
+    const to = { x: is.c.x + R, y: is.c.y + 20, z: is.c.z + R };
+    await withArea(dim, "fendas_reskin_" + is.id, from, to, async () => {
       await awaitJob(reskinIsland(dim, is, report));
-    }
-  });
+    });
+  }
   report(`reskin: concluído em ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }

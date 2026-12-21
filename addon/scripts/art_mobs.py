@@ -8,7 +8,8 @@ import json, math, random
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent
+import os
+ROOT = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else Path(__file__).resolve().parent.parent
 RP, BP = ROOT / "RP", ROOT / "BP"
 PREV = ROOT / "art_previews"
 
@@ -122,6 +123,36 @@ def eye_slit(rng, glow, w_, h_):
         return (0, 0, 0, 0)
     return f
 
+def face_paint(rng, skin, brow, eye_white, iris, pupil, mouth, blush=None, brow_y=0.18, eye_y=0.42, mouth_y=0.74):
+    """Rosto completo numa face plana (usado no cubo da cabeca): sobrancelhas,
+    olhos com esclera+iris+pupila, sombra de nariz e boca. Pensado para faces
+    pequenas (6-9 px) tipo Minecraft: usa proporcoes, nao pixels fixos."""
+    def f(x, y, w_, h_):
+        fx = x / max(1, w_ - 1)
+        fy = y / max(1, h_ - 1)
+        # sobrancelhas: duas barras finas acima dos olhos
+        if abs(fy - brow_y) < 0.07 and (0.14 < fx < 0.40 or 0.60 < fx < 0.86):
+            return shade(brow, noise(rng, 0.05))
+        # olhos: esclera + iris central + pupila, dois olhos simetricos
+        if abs(fy - eye_y) < 0.11:
+            for cxf in (0.27, 0.73):
+                if abs(fx - cxf) < 0.14:
+                    if abs(fx - cxf) < 0.045 and abs(fy - eye_y) < 0.055:
+                        return shade(pupil, noise(rng, 0.04))
+                    if abs(fx - cxf) < 0.09:
+                        return shade(iris, noise(rng, 0.05))
+                    return eye_white
+        # nariz: leve sombra vertical central
+        if abs(fx - 0.5) < 0.05 and 0.50 < fy < 0.66:
+            return shade(skin, 0.9)
+        # boca: linha curva fina
+        if abs(fy - mouth_y) < 0.045 and 0.36 < fx < 0.64:
+            return shade(mouth, noise(rng, 0.08))
+        if blush and 0.60 < fy < 0.74 and (0.08 < fx < 0.22 or 0.78 < fx < 0.92):
+            return shade(blush, noise(rng, 0.1))
+        return shade(skin, noise(rng, 0.05))
+    return f
+
 def moss_patch(rng, base, moss, density=0.3, amt=0.07):
     def f(x, y, w_, h_):
         if y < h_ * 0.4 and rng.random() < density:
@@ -133,6 +164,19 @@ def cloth_weave(rng, c1, c2, amt=0.06):
     def f(x, y, w_, h_):
         base = c1 if (x + y) % 2 == 0 else c2
         return shade(base, noise(rng, amt))
+    return f
+
+def cloth_folds(rng, base, dark, period=3, amt=0.05):
+    """dobras verticais sutis de tecido: faixas mais escuras periodicas + leve
+    gradiente vertical de luz (mais claro no topo)."""
+    def f(x, y, w_, h_):
+        t = y / max(1, h_ - 1)
+        col = lerp(base, dark, 0.25 * t)
+        if x % period == 0:
+            col = shade(col, 0.86)
+        elif x % period == 1:
+            col = shade(col, 1.06)
+        return shade(col, noise(rng, amt))
     return f
 
 def ragged_bottom(fn, w_total, h_total, jag=2):
@@ -1012,15 +1056,25 @@ def build_zefira():
 
     root = geo.bone("root", pivot=(0, 0, 0))
     body = geo.bone("body", "root", pivot=(0, 26, 0))
-    geo.cube(body, atlas, (-4.5, 14, -2.5), (9, 13, 5), {"all": outlined(speckle(rng, ROBE, shade(ROBE, 0.85), 0.12, 0.06), OUTLINE, 1, "tb")})
+    geo.cube(body, atlas, (-4.5, 14, -2.5), (9, 13, 5), {"all": outlined(cloth_folds(rng, ROBE, shade(ROBE, 0.7), 3, 0.05), OUTLINE, 1, "tb")})
     geo.cube(body, atlas, (-4.7, 24, -2.7), (9.4, 2.4, 5.4), {"all": speckle(rng, TRIM, shade(TRIM, 0.85), 0.12, 0.05)})
     geo.cube(body, atlas, (-0.8, 14, -2.7), (1.6, 13, 0.3), {"all": solid(rng, GOLD, 0.08)})
 
     head = geo.bone("head", "body", pivot=(0, 27, 0))
-    geo.cube(head, atlas, (-3.5, 27, -3.5), (7, 7.5, 7), {"all": speckle(rng, SKIN, shade(SKIN, 0.92), 0.08, 0.04)})
-    geo.cube(head, atlas, (-3.6, 32, -3.6), (7.2, 2.5, 7.2), {"all": speckle(rng, HAIR, HAIR_D, 0.15, 0.05)})  # franja
-    geo.cube(head, atlas, (-3.7, 27.8, -3.9), (7.4, 1.6, 0.3), {"all": transparent},
-             glow_faces={"north": eye_slit(rng, CYAN_GLOW, 7.4, 1.6), "all": transparent}, pivot=(0, 30, -3.5))
+    BROW = (150, 158, 178, 255)
+    IRIS = (110, 220, 250, 255)
+    PUPIL = (20, 30, 55, 255)
+    LIP = (190, 120, 130, 255)
+    BLUSH = (236, 160, 170, 255)
+    skin_face = face_paint(rng, SKIN, BROW, (245, 248, 252, 255), IRIS, PUPIL, LIP, blush=BLUSH)
+    geo.cube(head, atlas, (-3.5, 27, -3.5), (7, 7.5, 7),
+             {"north": skin_face, "all": speckle(rng, SKIN, shade(SKIN, 0.92), 0.08, 0.04)},
+             glow_faces={"north": lambda x, y, w_, h_: (
+                 with_alpha(CYAN_GLOW, 190) if (abs(y / max(1, h_ - 1) - 0.42) < 0.09 and
+                     (abs(x / max(1, w_ - 1) - 0.27) < 0.09 or abs(x / max(1, w_ - 1) - 0.73) < 0.09)) else (0, 0, 0, 0)),
+                 "all": lambda x, y, w_, h_: (0, 0, 0, 0)})
+    geo.cube(head, atlas, (-3.6, 32, -3.6), (7.2, 2.5, 7.2),
+             {"north": vgrad(rng, HAIR, HAIR_D, 0.06), "all": speckle(rng, HAIR, HAIR_D, 0.15, 0.05)})  # franja
 
     tiara = geo.bone("tiara", "head", pivot=(0, 34.5, -3.5))
     geo.cube(tiara, atlas, (-3.8, 34, -3.8), (7.6, 1, 7.6), {"all": solid(rng, GOLD, 0.06)})
@@ -1028,11 +1082,11 @@ def build_zefira():
         geo.cube(tiara, atlas, (dx - 0.4, 34.8, -4), (0.8, 2.6, 0.8), {"all": solid(rng, GOLD, 0.08)}, rotation=(0, 0, dx * 4))
 
     hair1 = geo.bone("hairBack1", "head", pivot=(0, 32, 3.3))
-    geo.cube(hair1, atlas, (-3.2, 25, 3.3), (6.4, 8, 2), {"all": speckle(rng, HAIR, HAIR_D, 0.1, 0.06)})
+    geo.cube(hair1, atlas, (-3.2, 25, 3.3), (6.4, 8, 2), {"north": vgrad(rng, HAIR, HAIR_D, 0.06), "south": vgrad(rng, HAIR, HAIR_D, 0.06), "all": speckle(rng, HAIR, HAIR_D, 0.1, 0.06)})
     hair2 = geo.bone("hairBack2", "hairBack1", pivot=(0, 24, 4.6))
-    geo.cube(hair2, atlas, (-2.6, 16, 4), (5.2, 9, 1.6), {"all": speckle(rng, HAIR_D, shade(HAIR_D, 0.8), 0.12, 0.06)})
+    geo.cube(hair2, atlas, (-2.6, 16, 4), (5.2, 9, 1.6), {"north": vgrad(rng, HAIR_D, shade(HAIR_D, 0.75), 0.07), "all": speckle(rng, HAIR_D, shade(HAIR_D, 0.8), 0.12, 0.06)})
     hair3 = geo.bone("hairBack3", "hairBack2", pivot=(0, 15, 5.2))
-    geo.cube(hair3, atlas, (-1.8, 8, 4.6), (3.6, 8, 1.2), {"all": ragged_bottom(speckle(rng, HAIR_D, shade(HAIR_D, 0.75), 0.14, 0.06), 3.6, 8, 3)})
+    geo.cube(hair3, atlas, (-1.8, 8, 4.6), (3.6, 8, 1.2), {"all": ragged_bottom(vgrad(rng, HAIR_D, shade(HAIR_D, 0.65), 0.08), 3.6, 8, 3)})
 
     def wing(side):
         """asa ampla e em camadas (coberteiras + secundarias + primarias em leque),
@@ -1063,16 +1117,16 @@ def build_zefira():
     def arm(side):
         sx = -1 if side == "right" else 1
         arm_b = geo.bone(f"{side}Arm", "body", pivot=(sx * 5, 24, 0))
-        geo.cube(arm_b, atlas, (sx * 5 - (0 if sx > 0 else 3), 13, -2), (3, 12, 4), {"all": speckle(rng, TRIM if False else ROBE, shade(ROBE, 0.8), 0.1, 0.06)})
+        geo.cube(arm_b, atlas, (sx * 5 - (0 if sx > 0 else 3), 13, -2), (3, 12, 4), {"all": cloth_folds(rng, ROBE, shade(ROBE, 0.65), 2, 0.06)})
         geo.cube(arm_b, atlas, (sx * 5 - (0 if sx > 0 else 3.2), 13, -2.2), (3.2, 2, 4.4), {"all": solid(rng, GOLD, 0.07)})
         return arm_b
     arm("right")
     arm("left")
 
     robe = geo.bone("robe", "root", pivot=(0, 14, 0))
-    geo.cube(robe, atlas, (-5, 4, -3), (10, 10, 6), {"all": speckle(rng, ROBE, shade(ROBE, 0.85), 0.1, 0.06)})
+    geo.cube(robe, atlas, (-5, 4, -3), (10, 10, 6), {"all": cloth_folds(rng, ROBE, shade(ROBE, 0.68), 3, 0.06)})
     geo.cube(robe, atlas, (-5.3, 3, -3.3), (10.6, 2, 6.6), {"all": solid(rng, GOLD, 0.06)})  # barra dourada
-    geo.cube(robe, atlas, (-3, 0, -3), (6, 4, 6), {"all": speckle(rng, shade(ROBE, 0.9), shade(ROBE, 0.7), 0.15, 0.08)})
+    geo.cube(robe, atlas, (-3, 0, -3), (6, 4, 6), {"all": cloth_folds(rng, shade(ROBE, 0.85), shade(ROBE, 0.55), 2, 0.08)})
 
     cloud = geo.bone("cloudSwirl", "root", pivot=(0, -1, 0))
     for i in range(6):

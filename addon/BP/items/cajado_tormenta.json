@@ -13,6 +13,10 @@
         "value": "Cajado da Tormenta"
       },
       "minecraft:max_stack_size": 1,
+      "minecraft:cooldown": {
+        "category": "fendas_emblema",
+        "duration": 0.3
+      },
       "minecraft:allow_off_hand": true,
       "minecraft:hand_equipped": true,
       "minecraft:rarity": "rare"
