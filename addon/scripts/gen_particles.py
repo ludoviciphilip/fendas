@@ -445,6 +445,27 @@ effect("fendas:twinkle", "particles_add", {
     "minecraft:particle_appearance_billboard": {"size": [f"(variable.size ?? 0.18) * math.sin({_t} * 180)", f"(variable.size ?? 0.18) * math.sin({_t} * 180)"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(1)},
     "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1", f"{C}.a ?? 1"]},
 })
+# 27. poeira estelar / brasa flutuante (ambiente em volta de armas encantadas): ponto pequeno que deriva e pisca
+effect("fendas:drift", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_sphere": {"radius": "variable.radius ?? 0.8"},
+    "minecraft:particle_initial_speed": "(variable.speed ?? 0.25) * math.random(0.3, 1)",
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "(variable.life ?? 1.4) * math.random(0.6, 1.2)"},
+    "minecraft:particle_motion_dynamic": {"linear_acceleration": ["math.sin(variable.particle_age * 200 + variable.particle_random_1 * 360) * 0.3", "variable.rise ?? 0.35", "math.cos(variable.particle_age * 200 + variable.particle_random_2 * 360) * 0.3"], "linear_drag_coefficient": 1.2},
+    "minecraft:particle_appearance_billboard": {"size": ["(variable.size ?? 0.05)", "(variable.size ?? 0.05)"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(0)},
+    "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1", f"({C}.a ?? 1) * math.sin({_t} * 180) * (0.6 + 0.4 * math.sin(variable.particle_age * 1500 + variable.particle_random_3 * 360))"]},
+})
+# 28. névoa (gelo, sombra): mancha macia que se espalha devagar, mistura normal
+effect("fendas:mist", "particles_blend", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_sphere": {"radius": "variable.radius ?? 0.1", "direction": "outwards"},
+    "minecraft:particle_initial_speed": "(variable.speed ?? 0.3) * math.random(0.5, 1)",
+    "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-40, 40)"},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "(variable.life ?? 0.9) * math.random(0.7, 1.2)"},
+    "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -0.15, 0], "linear_drag_coefficient": 2.5},
+    "minecraft:particle_appearance_billboard": {"size": [f"(variable.size ?? 0.35) * (0.5 + 1.2 * {_t})", f"(variable.size ?? 0.35) * (0.5 + 1.2 * {_t})"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(6)},
+    "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 0.8", f"{C}.g ?? 0.95", f"{C}.b ?? 1", f"({C}.a ?? 0.5) * math.sin({_t} * 180)"]},
+})
 
 # ------------------------------------------------------------------ animações do jogador (conjuração)
 def anim(length, bones):

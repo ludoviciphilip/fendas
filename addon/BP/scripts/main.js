@@ -1384,6 +1384,11 @@ var ST = {
     along: (draw, pos, s, moving) => {
       draw("fendas:flame", pos, { color: [1, 0.5, 0.12, 1], size: (moving ? 0.34 : 0.24) * s, life: moving ? 0.35 : 0.45, speed: 0.3, radius: 0.06 });
       if (Math.random() < 0.35) draw("fendas:embers", pos, { count: 1, size: 0.05 });
+    },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [1, 0.35 + Math.random() * 0.25, 0.08, 1], radius: 1.1, size: 0.045, speed: 0.2, life: 1.6 }),
+    edge: (draw, pos, tan, big) => {
+      draw("fendas:flame", pos, { color: [1, 0.45, 0.1, 1], size: big ? 0.6 : 0.42, life: 0.45, speed: 0.5, radius: 0.12 });
+      if (Math.random() < 0.6) draw("fendas:burst", pos, { color: [1, 0.55, 0.15, 1], count: 2, speed: 3.5, size: 0.06 });
     }
   },
   sagrado: {
@@ -1392,7 +1397,9 @@ var ST = {
     along: (draw, pos, s, moving) => {
       draw("fendas:flame", pos, { color: [1, 0.85, 0.35, 0.8], size: 0.2 * s, life: 0.35, speed: 0.2 });
       if (Math.random() < (moving ? 0.5 : 0.2)) draw("fendas:twinkle", pos, { color: [1, 0.95, 0.7, 1], size: 0.2, life: 0.4, radius: 0.12 });
-    }
+    },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [1, 0.9, 0.55, 1], radius: 1, size: 0.05, speed: 0.15, life: 1.5 }),
+    edge: (draw, pos, tan, big) => draw("fendas:flame", pos, { color: [1, 0.88, 0.4, 0.9], size: big ? 0.45 : 0.3, life: 0.35, speed: 0.3 })
   },
   arcano: {
     id: "arcano",
@@ -1400,7 +1407,9 @@ var ST = {
     along: (draw, pos, s, moving) => {
       draw("fendas:glow", pos, { color: [0.55, 0.45, 1, 0.45], size: 0.35 * s, life: moving ? 0.2 : 0.12 });
       if (Math.random() < 0.35) draw("fendas:twinkle", pos, { color: COL.arcanoClaro, size: 0.16, life: 0.35, radius: 0.1 });
-    }
+    },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.55, 0.6, 1, 1], radius: 1.3, size: 0.04, speed: 0.1, life: 1.8 }),
+    edge: (draw, pos) => draw("fendas:twinkle", pos, { color: [0.75, 0.7, 1, 1], size: 0.22, life: 0.45, radius: 0.15 })
   },
   veneno: {
     id: "veneno",
@@ -1408,7 +1417,8 @@ var ST = {
     along: (draw, pos, s) => {
       draw("fendas:wisp", pos, { color: [0.4, 0.95, 0.35, 0.8], count: 1, size: 0.18 * s, radius: 0.05 });
       if (Math.random() < 0.25) draw("fendas:mote", pos, { color: [0.6, 1, 0.3, 1], size: 0.06, speed: 0.2 });
-    }
+    },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.5, 1, 0.3, 1], radius: 1, size: 0.04, speed: 0.1, life: 1.4 })
   },
   vento: {
     id: "vento",
@@ -1422,7 +1432,8 @@ var ST = {
     color: COL.esmeralda,
     along: (draw, pos) => {
       if (Math.random() < 0.45) draw("fendas:twinkle", pos, { color: [0.4, 1, 0.55, 1], size: 0.17, life: 0.4, radius: 0.12 });
-    }
+    },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.4, 1, 0.55, 1], radius: 1.1, size: 0.04, speed: 0.1, life: 1.5 })
   },
   raio: {
     id: "raio",
@@ -1430,7 +1441,9 @@ var ST = {
     along: (draw, pos, s, moving) => {
       draw("fendas:glow", pos, { color: [0.45, 0.9, 1, 0.35], size: 0.3 * s, life: 0.1 });
       if (Math.random() < (moving ? 0.6 : 0.15)) draw("fendas:bolt", pos, { color: COL.raio, size: 0.22, count: 1 });
-    }
+    },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.5, 0.9, 1, 1], radius: 1.2, size: 0.04, speed: 0.3, life: 0.9 }),
+    edge: (draw, pos) => draw("fendas:bolt", pos, { color: COL.raio, size: 0.35, count: 1 })
   },
   gelo: {
     id: "gelo",
@@ -1438,6 +1451,11 @@ var ST = {
     along: (draw, pos, s) => {
       draw("fendas:glow", pos, { color: [0.7, 0.95, 1, 0.3], size: 0.28 * s, life: 0.12 });
       if (Math.random() < 0.3) draw("fendas:flakes", pos, { color: COL.gelo, count: 1, size: 0.1, speed: 0.3 });
+    },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.5, 0.8, 1, 1], radius: 1.3, size: 0.04, speed: 0.1, life: 1.8 }),
+    edge: (draw, pos, tan, big) => {
+      draw("fendas:mist", pos, { color: [0.75, 0.92, 1, 0.45], size: big ? 0.8 : 0.55, speed: 0.4, life: 1 });
+      if (Math.random() < 0.5) draw("fendas:twinkle", pos, { color: [0.7, 0.9, 1, 1], size: 0.18, life: 0.5, radius: 0.2 });
     }
   },
   agua: {
@@ -1452,7 +1470,9 @@ var ST = {
     color: COL.sombra,
     along: (draw, pos, s) => {
       draw("fendas:smoke", pos, { color: [0.18, 0.06, 0.28, 0.55], count: 1, size: 0.2 * s, radius: 0.04, speed: 0.1 });
-    }
+    },
+    ambient: (draw, pos) => draw("fendas:mist", pos, { color: [0.2, 0.07, 0.3, 0.35], size: 0.5, speed: 0.1, life: 1.2, radius: 0.8 }),
+    edge: (draw, pos) => draw("fendas:mist", pos, { color: [0.25, 0.08, 0.35, 0.5], size: 0.6, speed: 0.3, life: 0.8 })
   }
 };
 var ENCH = [
@@ -1571,6 +1591,10 @@ function startWeaponFx() {
       const draw = ownerSees ? drawIn(p.dimension) : drawFor(p.dimension.getPlayers({ location: p.location, maxDistance: 48 }).filter((v) => v.id !== p.id));
       const strength = 0.8 + 0.12 * Math.min(5, lvl);
       const n = 2 + Math.min(3, lvl);
+      if (st.ambient && t % 4 === 0) {
+        const l = p.location;
+        for (let k = 0; k < 1 + Math.min(2, lvl >> 1); k++) st.ambient(draw, { x: l.x + (Math.random() - 0.5) * 1.6, y: l.y + 0.3 + Math.random() * 1.6, z: l.z + (Math.random() - 0.5) * 1.6 });
+      }
       for (let i = 0; i < n; i++) {
         const f = 0.25 + Math.random() * 0.8;
         st.along(draw, { x: base2.x + (tip.x - base2.x) * f, y: base2.y + (tip.y - base2.y) * f, z: base2.z + (tip.z - base2.z) * f }, strength, false);
@@ -1648,13 +1672,19 @@ function swingTrail(p, act, color, big) {
         const tipPrev = relToWorld(p, s0, 3);
         const tan = norm(sub3(tip, tipPrev));
         const segLen = Math.hypot(tip.x - tipPrev.x, tip.y - tipPrev.y, tip.z - tipPrev.z);
-        for (const f of [0.4, 0.62, 0.82, 1]) {
+        const life = big ? 0.42 : 0.3;
+        for (const f of [0.2, 0.35, 0.5, 0.64, 0.77, 0.89, 1]) {
           const pt = add(base2, mul(sub3(tip, base2), f));
-          fx(dim, "fendas:streak", pt, { color: col, dir: tan, radius: Math.max(0.35, segLen * 1.6 * f), size: (big ? 0.2 : 0.14) * (0.5 + f * 0.6), life: 0.26 });
+          fx(dim, "fendas:streak", pt, { color: col, dir: tan, radius: Math.max(0.35, segLen * 1.7 * f), size: (big ? 0.24 : 0.16) * (0.45 + f * 0.7), life: life * (0.6 + 0.4 * f) });
         }
-        fx(dim, "fendas:trail", tip, { color: core, size: big ? 0.2 : 0.13, life: 0.2 });
-        if (st) for (const f of [0.55, 0.95]) st.along(draw, add(base2, mul(sub3(tip, base2), f)), strength, true);
-        if (big && Math.random() < 0.5) fx(dim, "fendas:burst", tip, { color: col, count: 2, speed: 3, size: 0.08 });
+        fx(dim, "fendas:glow", add(base2, mul(sub3(tip, base2), 0.7)), { color: [col[0], col[1], col[2], big ? 0.35 : 0.22], size: big ? 1.3 : 0.9, life: 0.18 });
+        fx(dim, "fendas:streak", tip, { color: [1, 1, 1, 1], dir: tan, radius: Math.max(0.3, segLen * 1.8), size: big ? 0.09 : 0.06, life: 0.22 });
+        fx(dim, "fendas:trail", tip, { color: core, size: big ? 0.22 : 0.14, life: 0.22 });
+        if (st) {
+          for (const f of [0.5, 0.8]) st.along(draw, add(base2, mul(sub3(tip, base2), f)), strength, true);
+          if (st.edge) st.edge(draw, add(tip, mul(sub3(tip, base2), 0.12)), tan, big);
+        }
+        if (Math.random() < (big ? 0.8 : 0.35)) fx(dim, "fendas:burst", tip, { color: col, count: big ? 4 : 2, speed: 3.5, size: 0.07 });
       }
     }, k);
   }

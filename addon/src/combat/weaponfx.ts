@@ -19,6 +19,10 @@ export interface Style {
   color: RGBA;
   /** partículas ao longo da lâmina (aura parada e rastro do golpe) */
   along: (draw: Draw, pos: Vector3, strength: number, moving: boolean) => void;
+  /** v0.6.2: ambiente em volta do portador (brasas flutuando, poeira estelar, névoa) */
+  ambient?: (draw: Draw, pos: Vector3) => void;
+  /** borda externa do arco no golpe (chamas, geada...) */
+  edge?: (draw: Draw, pos: Vector3, tan: Vector3, big: boolean) => void;
 }
 export const drawIn = (dim: Dimension): Draw => (id, pos, o) => fx(dim, id, pos, o);
 const ST: Record<string, Style> = {
@@ -29,6 +33,11 @@ const ST: Record<string, Style> = {
       draw("fendas:flame", pos, { color: [1, 0.5, 0.12, 1], size: (moving ? 0.34 : 0.24) * s, life: moving ? 0.35 : 0.45, speed: 0.3, radius: 0.06 });
       if (Math.random() < 0.35) draw("fendas:embers", pos, { count: 1, size: 0.05 });
     },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [1, 0.35 + Math.random() * 0.25, 0.08, 1], radius: 1.1, size: 0.045, speed: 0.2, life: 1.6 }),
+    edge: (draw, pos, tan, big) => {
+      draw("fendas:flame", pos, { color: [1, 0.45, 0.1, 1], size: big ? 0.6 : 0.42, life: 0.45, speed: 0.5, radius: 0.12 });
+      if (Math.random() < 0.6) draw("fendas:burst", pos, { color: [1, 0.55, 0.15, 1], count: 2, speed: 3.5, size: 0.06 });
+    }
   },
   sagrado: {
     id: "sagrado",
@@ -37,6 +46,8 @@ const ST: Record<string, Style> = {
       draw("fendas:flame", pos, { color: [1, 0.85, 0.35, 0.8], size: 0.2 * s, life: 0.35, speed: 0.2 });
       if (Math.random() < (moving ? 0.5 : 0.2)) draw("fendas:twinkle", pos, { color: [1, 0.95, 0.7, 1], size: 0.2, life: 0.4, radius: 0.12 });
     },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [1, 0.9, 0.55, 1], radius: 1, size: 0.05, speed: 0.15, life: 1.5 }),
+    edge: (draw, pos, tan, big) => draw("fendas:flame", pos, { color: [1, 0.88, 0.4, 0.9], size: big ? 0.45 : 0.3, life: 0.35, speed: 0.3 })
   },
   arcano: {
     id: "arcano",
@@ -45,6 +56,8 @@ const ST: Record<string, Style> = {
       draw("fendas:glow", pos, { color: [0.55, 0.45, 1, 0.45], size: 0.35 * s, life: moving ? 0.2 : 0.12 });
       if (Math.random() < 0.35) draw("fendas:twinkle", pos, { color: COL.arcanoClaro, size: 0.16, life: 0.35, radius: 0.1 });
     },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.55, 0.6, 1, 1], radius: 1.3, size: 0.04, speed: 0.1, life: 1.8 }),
+    edge: (draw, pos) => draw("fendas:twinkle", pos, { color: [0.75, 0.7, 1, 1], size: 0.22, life: 0.45, radius: 0.15 })
   },
   veneno: {
     id: "veneno",
@@ -53,6 +66,7 @@ const ST: Record<string, Style> = {
       draw("fendas:wisp", pos, { color: [0.4, 0.95, 0.35, 0.8], count: 1, size: 0.18 * s, radius: 0.05 });
       if (Math.random() < 0.25) draw("fendas:mote", pos, { color: [0.6, 1, 0.3, 1], size: 0.06, speed: 0.2 });
     },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.5, 1, 0.3, 1], radius: 1, size: 0.04, speed: 0.1, life: 1.4 })
   },
   vento: {
     id: "vento",
@@ -67,6 +81,7 @@ const ST: Record<string, Style> = {
     along: (draw, pos) => {
       if (Math.random() < 0.45) draw("fendas:twinkle", pos, { color: [0.4, 1, 0.55, 1], size: 0.17, life: 0.4, radius: 0.12 });
     },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.4, 1, 0.55, 1], radius: 1.1, size: 0.04, speed: 0.1, life: 1.5 })
   },
   raio: {
     id: "raio",
@@ -75,6 +90,8 @@ const ST: Record<string, Style> = {
       draw("fendas:glow", pos, { color: [0.45, 0.9, 1, 0.35], size: 0.3 * s, life: 0.1 });
       if (Math.random() < (moving ? 0.6 : 0.15)) draw("fendas:bolt", pos, { color: COL.raio, size: 0.22, count: 1 });
     },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.5, 0.9, 1, 1], radius: 1.2, size: 0.04, speed: 0.3, life: 0.9 }),
+    edge: (draw, pos) => draw("fendas:bolt", pos, { color: COL.raio, size: 0.35, count: 1 })
   },
   gelo: {
     id: "gelo",
@@ -83,6 +100,11 @@ const ST: Record<string, Style> = {
       draw("fendas:glow", pos, { color: [0.7, 0.95, 1, 0.3], size: 0.28 * s, life: 0.12 });
       if (Math.random() < 0.3) draw("fendas:flakes", pos, { color: COL.gelo, count: 1, size: 0.1, speed: 0.3 });
     },
+    ambient: (draw, pos) => draw("fendas:drift", pos, { color: [0.5, 0.8, 1, 1], radius: 1.3, size: 0.04, speed: 0.1, life: 1.8 }),
+    edge: (draw, pos, tan, big) => {
+      draw("fendas:mist", pos, { color: [0.75, 0.92, 1, 0.45], size: big ? 0.8 : 0.55, speed: 0.4, life: 1 });
+      if (Math.random() < 0.5) draw("fendas:twinkle", pos, { color: [0.7, 0.9, 1, 1], size: 0.18, life: 0.5, radius: 0.2 });
+    }
   },
   agua: {
     id: "agua",
@@ -97,6 +119,8 @@ const ST: Record<string, Style> = {
     along: (draw, pos, s) => {
       draw("fendas:smoke", pos, { color: [0.18, 0.06, 0.28, 0.55], count: 1, size: 0.2 * s, radius: 0.04, speed: 0.1 });
     },
+    ambient: (draw, pos) => draw("fendas:mist", pos, { color: [0.2, 0.07, 0.3, 0.35], size: 0.5, speed: 0.1, life: 1.2, radius: 0.8 }),
+    edge: (draw, pos) => draw("fendas:mist", pos, { color: [0.25, 0.08, 0.35, 0.5], size: 0.6, speed: 0.3, life: 0.8 })
   },
 };
 // encantamento → estilo (prioridade = ordem)
@@ -226,6 +250,10 @@ export function startWeaponFx() {
       const draw: Draw = ownerSees ? drawIn(p.dimension) : drawFor(p.dimension.getPlayers({ location: p.location, maxDistance: 48 }).filter((v) => v.id !== p.id));
       const strength = 0.8 + 0.12 * Math.min(5, lvl);
       const n = 2 + Math.min(3, lvl);
+      if (st.ambient && t % 4 === 0) {
+        const l = p.location;
+        for (let k = 0; k < 1 + Math.min(2, lvl >> 1); k++) st.ambient(draw, { x: l.x + (Math.random() - 0.5) * 1.6, y: l.y + 0.3 + Math.random() * 1.6, z: l.z + (Math.random() - 0.5) * 1.6 });
+      }
       for (let i = 0; i < n; i++) {
         const f = 0.25 + Math.random() * 0.8;
         st.along(draw, { x: base.x + (tip.x - base.x) * f, y: base.y + (tip.y - base.y) * f, z: base.z + (tip.z - base.z) * f }, strength, false);
