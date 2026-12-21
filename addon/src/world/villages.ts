@@ -1393,6 +1393,7 @@ function saveVillages(v: VillageRecord[]) {
   worldSet("villages", v);
 }
 
+const npcErr = new Set<string>(); // loga cada posto com erro uma vez só
 function registerVillageRecord(plan: VillagePlan, center: Vector3, siteId: string) {
   const dim = world.getDimension("overworld");
   const race = RACE_BY_ID.get(plan.raceId)!;
@@ -1620,7 +1621,9 @@ function ensureNpcs() {
         e.nameTag = npcLabel(v.raceId, post);
         const d = Math.hypot(e.location.x - post.pos.x, e.location.z - post.pos.z);
         if (d > 2.5) e.teleport(post.pos);
-      } catch {}
+      } catch (err) {
+        if (!npcErr.has(post.tag)) npcErr.add(post.tag), log("vila: NPC do posto falhou", post.tag, String(err));
+      }
     }
   }
 }

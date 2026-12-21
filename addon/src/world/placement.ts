@@ -289,6 +289,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
     const tries = def.group === "vila" ? 14 : 6;
     const spread = def.group === "vila" ? 200 : footprint * 2;
     for (let i = 0; i < tries && !placed; i++) {
+      if (i >= 5 && motivos.length >= 5 && motivos.every((m) => m.includes("ocean"))) break; // região é mar aberto
       const jr = i ? rng(hashStr(id + ":try" + i)) : undefined;
       const ox = rec.cx + (jr ? jr.int(-spread, spread) : 0);
       const oz = rec.cz + (jr ? jr.int(-spread, spread) : 0);
@@ -354,7 +355,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
       log("placement: onDone falhou", id, String(e));
     }
   }
-  log(`placement: ${id} -> ${rec.status}${motivos.length && rec.status === "skipped" ? " [" + motivos.join("; ") + "]" : ""}${rec.center ? ` @ ${Math.round(rec.center.x)},${Math.round(rec.center.y)},${Math.round(rec.center.z)}` : ""}`);
+  log(`placement: ${id} -> ${rec.status}${motivos.length && rec.status === "skipped" ? " [" + [...new Set(motivos)].join("; ") + "]" : ""}${rec.center ? ` @ ${Math.round(rec.center.x)},${Math.round(rec.center.y)},${Math.round(rec.center.z)}` : ""}`);
 }
 
 const generatingNow = new Set<string>();
