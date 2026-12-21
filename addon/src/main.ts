@@ -7,7 +7,7 @@ import {
   system,
   world,
 } from "@minecraft/server";
-import { DIM_ARQ, DIM_EXP, alive, log, msg, norm, sub } from "./core/util";
+import { DIM_ARQ, DIM_EXP, alive, log, msg, norm, sub , showTitle } from "./core/util";
 import { flushDirty, forget, getData, markDirty, saveData } from "./core/data";
 import { startCombat } from "./combat/combat";
 import { startProjectiles } from "./combat/projectiles";
@@ -20,6 +20,7 @@ import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { startWeaponFx } from "./combat/weaponfx";
+import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
 import { startReactions } from "./combat/reactions";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
@@ -132,7 +133,12 @@ system.beforeEvents.startup.subscribe((ev) => {
     (origin) =>
       asPlayer(origin, (p) => {
         const run = (c: string) => () => void p.runCommand(c);
-        const pose = (k: string) => run(`playanimation @s animation.fendas.calib_${k} none 0.1 "query.anim_time > 2.6" fendas_act`);
+        // v0.7.1: 6 s por pose, marcada como "ação" para a postura automática não atropelar
+        const pose = (k: string) => () => {
+          actNow.set(p.id, { name: `calib_${k}`, start: system.currentTick, until: system.currentTick + 125 });
+          p.runCommand(`playanimation @s animation.fendas.calib_${k} none 0.1 "query.anim_time > 5.8" fendas_act`);
+          showTitle(p, `§e${k.toUpperCase()}`, { fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 10, subtitle: "§7para onde a lâmina aponta?" });
+        };
         const seq: [string, () => void][] = [
           ["§eA§f arma no ombro?", pose("a")],
           ["§eB§f arma no ombro?", pose("b")],
@@ -149,7 +155,7 @@ system.beforeEvents.startup.subscribe((ev) => {
             } catch (e) {
               p.sendMessage(`§c  erro: ${String(e)}`);
             }
-          }, 20 + i * 50)
+          }, 20 + i * 130)
         );
         p.sendMessage("§7Segure uma espada, fique parado em 3ª pessoa e me diga, em cada letra (A–F), para onde a lâmina aponta.");
       })

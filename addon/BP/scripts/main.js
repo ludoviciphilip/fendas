@@ -7382,7 +7382,11 @@ system23.beforeEvents.startup.subscribe((ev) => {
     { name: "fendas:animteste", description: "Testa as anima\xE7\xF5es pr\xF3prias (diagn\xF3stico)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
     (origin) => asPlayer(origin, (p) => {
       const run = (c) => () => void p.runCommand(c);
-      const pose = (k) => run(`playanimation @s animation.fendas.calib_${k} none 0.1 "query.anim_time > 2.6" fendas_act`);
+      const pose = (k) => () => {
+        actNow.set(p.id, { name: `calib_${k}`, start: system23.currentTick, until: system23.currentTick + 125 });
+        p.runCommand(`playanimation @s animation.fendas.calib_${k} none 0.1 "query.anim_time > 5.8" fendas_act`);
+        showTitle(p, `\xA7e${k.toUpperCase()}`, { fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 10, subtitle: "\xA77para onde a l\xE2mina aponta?" });
+      };
       const seq = [
         ["\xA7eA\xA7f arma no ombro?", pose("a")],
         ["\xA7eB\xA7f arma no ombro?", pose("b")],
@@ -7399,7 +7403,7 @@ system23.beforeEvents.startup.subscribe((ev) => {
           } catch (e) {
             p.sendMessage(`\xA7c  erro: ${String(e)}`);
           }
-        }, 20 + i * 50)
+        }, 20 + i * 130)
       );
       p.sendMessage("\xA77Segure uma espada, fique parado em 3\xAA pessoa e me diga, em cada letra (A\u2013F), para onde a l\xE2mina aponta.");
     })
