@@ -15,6 +15,7 @@ import { CAMERA_LABEL, CameraMode, getCameraMode, setCameraMode } from "../core/
 import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
 import { ato1Text } from "../quests/ato1";
+import { activeChainLines } from "../quests/chains";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { SCHOOL_NAME, catalystFor, fmtScaling, mainhand, scaleBonus, weaponKind, weaponScaling } from "../build/scaling";
 
@@ -212,6 +213,8 @@ function ficha(p: Player) {
     d.pts > 0 ? `\n${HL(d.pts + " ponto(s) de atributo para distribuir!")}` : "",
     `\n§7Missões concluídas: §f${d.questsDone}`,
   ];
+  const chains = activeChainLines(p);
+  if (chains.length) lines.push("", T("Cadeias de missões"), ...chains);
   return lines.join("\n");
 }
 

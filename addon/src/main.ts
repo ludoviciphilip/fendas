@@ -32,6 +32,9 @@ import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, start
 import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
 import { startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
+import { startChains } from "./quests/chains";
+import { startPlacement } from "./world/placement";
+import { startVillages } from "./world/villages";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 
@@ -338,6 +341,9 @@ function start() {
   startBoss();
   startExpeditions();
   startQuests();
+  startChains();
+  startPlacement();
+  startVillages();
 
   world.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);
