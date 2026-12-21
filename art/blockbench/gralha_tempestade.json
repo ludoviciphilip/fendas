@@ -1,0 +1,19 @@
+{
+  "entity": "gralha_tempestade",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.gralha_tempestade",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "gralha_tempestade",
+    "glow": "gralha_tempestade_glow",
+    "mer": "gralha_tempestade_mer"
+  }
+}

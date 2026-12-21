@@ -1,0 +1,19 @@
+{
+  "entity": "cultista_iniciado",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.cultista_iniciado",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "cultista_iniciado",
+    "glow": "cultista_iniciado_glow",
+    "mer": "cultista_iniciado_mer"
+  }
+}

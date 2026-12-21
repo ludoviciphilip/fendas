@@ -1,0 +1,20 @@
+{
+  "entity": "espectro_vento",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.espectro_vento",
+  "animations": [
+    "idle",
+    "move",
+    "windup_reach",
+    "attack_reach",
+    "dissolve",
+    "reform",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "espectro_vento",
+    "glow": "espectro_vento_glow",
+    "mer": "espectro_vento_mer"
+  }
+}

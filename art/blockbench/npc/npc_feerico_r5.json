@@ -1,0 +1,11 @@
+{
+  "entity": "npc_feerico_r5",
+  "generator": "art_npcs",
+  "geometry_identifier": "geometry.fendas.npc_feerico_r5",
+  "animations": [],
+  "textures": {
+    "color": "npc/feerico_r5",
+    "glow": "npc/feerico_r5_glow",
+    "mer": "npc/feerico_r5_mer"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "entity": "brisante",
+  "generator": "art_mobs",
+  "geometry_identifier": "geometry.fendas.brisante",
+  "animations": [
+    "idle",
+    "move",
+    "spin"
+  ],
+  "textures": {
+    "color": "brisante",
+    "glow": "brisante_glow",
+    "mer": "brisante_mer"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "entity": "bandido_arqueiro",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.bandido_arqueiro",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "bandido_arqueiro",
+    "glow": "bandido_arqueiro_glow",
+    "mer": "bandido_arqueiro_mer"
+  }
+}

@@ -94,6 +94,68 @@ scratch): `anims missing=[]` e `tex={color,glow,mer}=True` nos 3.
 `<id>_OLD.png` vs `_NEW.png` (comparação direta com o `.geo.json` que o
 gerador produzia antes do Blockbench assumir o asset).
 
+## Arquipélago — 9 criaturas COMUNS + brisante — status (v0.11)
+
+`gralha_tempestade`, `harpia_penhasco`, `sentinela_marmore`, `atirador_quartzo`,
+`escavador_automato`, `zangao_celestial`, `guardia_favo`, `espectro_vento`,
+`brisante`: construídos via `art/blockbench/build_bb_arquipelago_comuns.py`
+(ferramenta local, igual `build_bb_bosses.py`): reusa a MESMA geometria/pintura
+que `addon/scripts/art_bestiario.py` já define pra essas 8 (`art_mobs.py` pro
+brisante) + reforço de detalhe (camadas outer com `inflate`, cubos pequenos de
+acabamento — fivelas, rebites, friso, lascas de cristal) pra sair da faixa
+13–38 cubos do gerador puro e entrar em 35–90 (final: 35–40 cada). `bbgen.py`
+converte pro `.bbmodel`; `idle`/`move` (e `spin` do brisante) viraram keyframes
+catmullrom reais com movimento secundário por atraso de fase
+(`bbgen.sine_bone_track(phase=...)`): ponta de asa atrasada em relação à asa
+(gralha/harpia), cauda atrasada em relação ao corpo (gralha), antenas/crista
+atrasadas (guardia_favo/gralha), farrapos do manto em 3 camadas com fases
+diferentes + fiapos de vento orbitando (espectro_vento), asas de inseto em
+ciclo de vibração curto de 0.18s (zangao_celestial), fragmentos/satélites
+cristalinos com fase crescente (brisante). Windup/attack/recovery/hit/death
+continuam EXATAMENTE os mesmos nomes/durações que `art_bestiario.py` define
+(contrato com `enemies.ts`) — só idle/move/spin passaram a ser propriedade do
+Blockbench.
+
+`harpia_penhasco` mantém as DUAS asas (pedido do jogador, já fixado no
+gerador — não reintroduzir asa única). `brisante`: `art_mobs.py::build_brisante()`
+foi ajustado pra honrar `anim_lib.bb_manifest("brisante")` igual
+`build_zefira()` — quando o `.bbmodel`+manifest existem, Blockbench é dono de
+`idle`/`move`/`spin` (keyframes); `look`/`attack` (dependem de
+`query.target_x/y_rotation`/`variable.attack_time`, avaliados pelo motor a
+cada frame) continuam escritos à mão, só que num arquivo separado
+(`brisante_procedural.animation.json`, convenção de arquivos disjuntos).
+
+Validação (`bbmodel_validate` / `bbmodel_validate_animations`, todas as 9): 0
+ERROS em todas — avisos (5–42, interpenetração esperada em penas/armadura
+sobreposta/manto). Revisão visual (≥2 passes de vision por modelo): sheet
+comparativo OLD-vs-NEW combinado (`previews/arquipelago_comuns_compare_sheet.png`)
++ 3 colagens de contact sheet 6-vistas por criatura
+(`previews/collage_0.png` a `collage_2.png`, 3 criaturas cada) + sheets
+individuais `previews/<id>_contact.png` e `previews/<id>_compare.png` — sem
+geometria quebrada/partes flutuantes; silhuetas mais orgânicas e em camadas
+que o gerador puro.
+
+Teste de integração completo (`art_bestiario.py` + `art_mobs.py` + `bb_import.py`
+com `FENDAS_ADDON_ROOT` em scratch, rodado com `env -i` pra garantir isolamento
+real de ambiente — ver pitfall abaixo): todas as 9 com `anims missing=[]` e
+`tex={color:True, glow:True, mer:True}`; sweep `json.load` em `RP/**`+`BP/**`:
+0 erros; `git status --porcelain -- addon/RP addon/BP` vazio antes/depois (nada
+vazou pro addon real).
+
+**Pitfall confirmado nesta rodada** (já suspeitado na skill, agora reproduzido
+e isolado): rodar os geradores com `export FENDAS_ADDON_ROOT=... && cd ... &&
+python3 ...` numa única chamada de shell encadeada escreveu nos 3 passos
+normalmente no scratch, MAS o teste de integração anterior (mesma sessão,
+chamada separada) tinha deixado o addon real sujo (confirmado por
+`git status --porcelain` + diff idêntico byte-a-byte com o scratch) mesmo com
+a env var aparentemente correta. Revertido com `git checkout -- addon/RP
+addon/BP && git clean -fd addon/RP addon/BP` (seguro: nenhum outro child
+buildava no momento) e o build foi refeito com `env -i PATH="$PATH"
+HOME="$HOME" FENDAS_ADDON_ROOT=... python3 ...` (ambiente limpo, sem
+herança de shell) nos 3 passos, cada um verificado com `git status
+--porcelain` vazio imediatamente depois — rodar SEMPRE dessa forma (isolada)
+e SEMPRE conferir o diff logo após cada passo, não só no final.
+
 ## `zefira` — status (v0.11)
 
 Boss-mãe do Arquipélago (`build_zefira()` em `addon/scripts/art_mobs.py`) —

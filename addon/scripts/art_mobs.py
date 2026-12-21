@@ -610,8 +610,73 @@ def build_brisante():
             "core": {"position": [0, "math.sin(variable.attack_time * 180) * 2", 0]},
         }},
     }
-    write_rp("brisante", geo, atlas, anims, [("idle", "idle"), ("move", "move"), ("spin", "spin"), ("look", "look"), ("attack", "attack")],
-             scale="1.0", spawn_egg=("#bfe9f5", "#3a6690"))
+    # v0.11: se art/blockbench/brisante.bbmodel + manifest existirem, Blockbench e'
+    # dono de geo/textura/idle/move/spin (ver anim_lib.bb_manifest / art/blockbench/
+    # README.md, mesmo padrao do build_zefira()) -- "look"/"attack" dependem de
+    # query.target_x/y_rotation e variable.attack_time (avaliados pelo motor a
+    # cada frame), entao continuam escritos a mao, num arquivo separado
+    # (brisante_procedural.animation.json) pra nao colidir com o que bb_import.py
+    # escreve em brisante.animation.json (convencao de arquivos disjuntos).
+    bb = anim_lib.bb_manifest("brisante")
+    if bb is not None:
+        bb_anim_ids = {short: f"animation.fendas.brisante.{short}" for short in bb["animations"]}
+        geo_ident = bb.get("geometry_identifier", geo.ident)
+        tex = bb.get("textures", {"color": "brisante"})
+        has_glow = bool(tex.get("glow"))
+
+        w(RP / "animations" / "brisante_procedural.animation.json", {
+            "format_version": "1.8.0",
+            "animations": {
+                "animation.fendas.brisante.look": anims["look"],
+                "animation.fendas.brisante.attack": anims["attack"],
+            },
+        })
+
+        all_anim_ids = dict(bb_anim_ids)
+        all_anim_ids["look"] = "animation.fendas.brisante.look"
+        all_anim_ids["attack"] = "animation.fendas.brisante.attack"
+        animate_list = ["idle", "move", "spin", "look", "attack"]  # EXATAMENTE como antes
+
+        textures = {"default": f"textures/entity/{tex.get('color', 'brisante')}"}
+        render_controllers = ["controller.render.default"]
+        materials = {"default": "entity_alphatest"}
+        if has_glow:
+            textures["glow"] = f"textures/entity/{tex['glow']}"
+            render_controllers = ["controller.render.brisante_base", "controller.render.brisante_glow"]
+            materials = {"default": "entity_alphatest", "glow": "entity_emissive_alpha"}
+            w(RP / "render_controllers" / "brisante.rc.json", {
+                "format_version": "1.10.0",
+                "render_controllers": {
+                    "controller.render.brisante_base": {
+                        "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
+                        "textures": ["Texture.default"],
+                    },
+                    "controller.render.brisante_glow": {
+                        "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}],
+                        "textures": ["Texture.glow"],
+                    },
+                },
+            })
+
+        w(RP / "entity" / "brisante.entity.json", {
+            "format_version": "1.10.0",
+            "minecraft:client_entity": {
+                "description": {
+                    "identifier": "fendas:brisante",
+                    "materials": materials,
+                    "textures": textures,
+                    "geometry": {"default": geo_ident},
+                    "animations": all_anim_ids,
+                    "scripts": {"scale": "1.0", "animate": animate_list},
+                    "render_controllers": render_controllers,
+                    "spawn_egg": {"base_color": "#bfe9f5", "overlay_color": "#3a6690"},
+                },
+            },
+        })
+        print(f"brisante: {geo.cube_count} cubos (Blockbench e' dono de geo/textura/idle/move/spin; so RP)")
+    else:
+        write_rp("brisante", geo, atlas, anims, [("idle", "idle"), ("move", "move"), ("spin", "spin"), ("look", "look"), ("attack", "attack")],
+                 scale="1.0", spawn_egg=("#bfe9f5", "#3a6690"))
 
     comps = {
         **base_targeting(26, 26),

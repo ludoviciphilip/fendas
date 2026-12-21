@@ -1,0 +1,18 @@
+{
+  "entity": "zangao_celestial",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.zangao_celestial",
+  "animations": [
+    "idle",
+    "move",
+    "windup_sting",
+    "attack_sting",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "zangao_celestial",
+    "glow": "zangao_celestial_glow",
+    "mer": "zangao_celestial_mer"
+  }
+}

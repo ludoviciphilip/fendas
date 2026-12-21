@@ -1,0 +1,19 @@
+{
+  "entity": "alcateia_sombra",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.alcateia_sombra",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "alcateia_sombra",
+    "glow": "alcateia_sombra_glow",
+    "mer": "alcateia_sombra_mer"
+  }
+}

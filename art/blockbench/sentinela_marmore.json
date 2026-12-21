@@ -1,0 +1,19 @@
+{
+  "entity": "sentinela_marmore",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.sentinela_marmore",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "sentinela_marmore",
+    "glow": "sentinela_marmore_glow",
+    "mer": "sentinela_marmore_mer"
+  }
+}

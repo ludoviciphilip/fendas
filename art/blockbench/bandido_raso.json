@@ -1,0 +1,19 @@
+{
+  "entity": "bandido_raso",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.bandido_raso",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "bandido_raso",
+    "glow": "bandido_raso_glow",
+    "mer": "bandido_raso_mer"
+  }
+}

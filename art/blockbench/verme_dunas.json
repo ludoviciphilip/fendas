@@ -1,0 +1,19 @@
+{
+  "entity": "verme_dunas",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.verme_dunas",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "verme_dunas",
+    "glow": "verme_dunas_glow",
+    "mer": "verme_dunas_mer"
+  }
+}

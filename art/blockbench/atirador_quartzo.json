@@ -1,0 +1,19 @@
+{
+  "entity": "atirador_quartzo",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.atirador_quartzo",
+  "animations": [
+    "idle",
+    "move",
+    "windup_charge",
+    "attack_shoot",
+    "recovery_reload",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "atirador_quartzo",
+    "glow": "atirador_quartzo_glow",
+    "mer": "atirador_quartzo_mer"
+  }
+}

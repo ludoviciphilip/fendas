@@ -1,0 +1,21 @@
+{
+  "entity": "guardia_favo",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.guardia_favo",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "windup_charge",
+    "attack_charge",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "guardia_favo",
+    "glow": "guardia_favo_glow",
+    "mer": "guardia_favo_mer"
+  }
+}

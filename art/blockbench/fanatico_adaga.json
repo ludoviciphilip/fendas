@@ -1,0 +1,19 @@
+{
+  "entity": "fanatico_adaga",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.fanatico_adaga",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "fanatico_adaga",
+    "glow": "fanatico_adaga_glow",
+    "mer": "fanatico_adaga_mer"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "entity": "escavador_automato",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.escavador_automato",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "windup_charge",
+    "attack_charge",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "escavador_automato",
+    "glow": "escavador_automato_glow",
+    "mer": "escavador_automato_mer"
+  }
+}

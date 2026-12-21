@@ -28,6 +28,22 @@ TEXW = 256       # largura fixa da folha de textura de cada raca
 
 RACES = ["herdeiro", "shadar", "mudapele", "feerico", "ventano", "forjado"]
 
+# v0.12.1: migracao para Blockbench (fase 1, Herdeiro+Feerico). Um papel de
+# NPC passa a ser dono do Blockbench quando existem os dois arquivos abaixo
+# (mesma regra de art/blockbench/README.md) -- quando dono, este gerador NAO
+# escreve geo/textura/preview daquele papel (fica a cargo de bb_import.py),
+# mas continua escrevendo tudo o resto (animations/entity/render_controller/
+# BP), que ja referencia os mesmos nomes/identificadores em qualquer caso.
+_REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
+_BB_NPC_DIR = os.path.join(_REPO_ROOT, "art", "blockbench", "npc")
+
+
+def bb_npc_owns(name):
+    """True se art/blockbench/npc/npc_<name>.bbmodel + .json (manifest) existem."""
+    bb = os.path.join(_BB_NPC_DIR, f"npc_{name}.bbmodel")
+    mf = os.path.join(_BB_NPC_DIR, f"npc_{name}.json")
+    return os.path.isfile(bb) and os.path.isfile(mf)
+
 # ----------------------------------------------------------------------------
 # utilidades deterministicas
 # ----------------------------------------------------------------------------
@@ -755,9 +771,15 @@ def antler_branch(tex, side_sign, base, bone_c, scale=1.0, tines=2):
     return cubes
 
 
-def humanoid_core(tex, hd, bd, ad, ld, paints, gap=0.0):
+def humanoid_core(tex, hd, bd, ad, ld, paints, gap=0.0, neck=0.0):
     """Monta body/head/rightArm/leftArm/rightLeg/leftLeg com proporcoes dadas.
-    hd/bd/ad/ld = (largura, altura, profundidade). Retorna (bones[], info)."""
+    hd/bd/ad/ld = (largura, altura, profundidade). Retorna (bones[], info).
+    `neck` (v0.12.1, Herdeiro/Feerico): gap vertical entre o topo do tronco e a
+    cabeca, preenchido por um cubo fino (bone 'neck') com a paint paints['neck']
+    (default = mesma paint da cabeca) -- sem isso a cabeca encostava direto no
+    tronco (gap 0), lido como 'sem pescoco'/chapado. default 0.0 preserva o
+    comportamento antigo para racas que nao passam o parametro (shadar,
+    mudapele, ventano, forjado)."""
     hw, hh, hz = hd
     bw, bh, bz = bd
     aw, ah, az = ad
@@ -766,7 +788,7 @@ def humanoid_core(tex, hd, bd, ad, ld, paints, gap=0.0):
     leg_y1 = lh
     body_y0 = leg_y1
     body_y1 = body_y0 + bh
-    head_y0 = body_y1
+    head_y0 = body_y1 + neck
     arm_y1 = body_y1
     arm_y0 = arm_y1 - ah
 
@@ -786,9 +808,14 @@ def humanoid_core(tex, hd, bd, ad, ld, paints, gap=0.0):
         bone("rightLeg", "root", (-gap / 2 - lw / 2, leg_y1, 0), cubes=[c_rleg]),
         bone("leftLeg", "root", (gap / 2 + lw / 2, leg_y1, 0), cubes=[c_lleg]),
     ]
+    if neck > 0:
+        nw, nz = hw * 0.42, hz * 0.42
+        neck_paint = paints.get("neck", paints["head"])
+        c_neck = cube(tex, (-nw / 2, body_y1, -nz / 2), (nw, neck, nz), neck_paint)
+        bones.append(bone("neck", "body", (0, 0, 0), cubes=[c_neck]))
     info = dict(bw=bw, bh=bh, bz=bz, hw=hw, hh=hh, hz=hz, aw=aw, ah=ah, az=az, lw=lw, lh=lh, lz=lz,
                 body_y0=body_y0, body_y1=body_y1, head_y0=head_y0, head_y1=head_y0 + hh,
-                arm_y0=arm_y0, arm_y1=arm_y1, leg_y1=leg_y1, gap=gap)
+                arm_y0=arm_y0, arm_y1=arm_y1, leg_y1=leg_y1, gap=gap, neck=neck)
     return bones, info
 
 
@@ -800,6 +827,64 @@ def humanoid_core(tex, hd, bd, ad, ld, paints, gap=0.0):
 # ----------------------------------------------------------------------------
 # raca 0: Herdeiros do Chao -- 6 papeis (mark_variant 0..5)
 # ----------------------------------------------------------------------------
+
+def _npc_depth_pass(tex, bones, info, trim_c, cuff_c, pad_c=None, buckle_c=None):
+    """v0.12.1 (fase Blockbench: Herdeiro + Feerico): camada extra de detalhe
+    universal (friso no colarinho, rebites nos punhos, bainha da calca,
+    ombreiras finas, fivela do cinto) para elevar a contagem de cubos para a
+    faixa 30-70 cubos pedida pelo pipeline Blockbench (bosses como ponto de
+    comparacao), sem mudar silhueta/paleta ja aprovadas em docs/concept. Cada
+    papel ainda mantem os detalhes UNICOS que ja tinha (chapeu, cajado,
+    ferramenta etc.) -- isto e so a camada compartilhada que faltava."""
+    pad_c = pad_c or trim_c
+    buckle_c = buckle_c or cuff_c
+    collar_trim = cube(tex, (-info["bw"] * 0.25, info["body_y1"] - 0.3, -info["bz"] / 2 - 0.02),
+                        (info["bw"] * 0.5, 0.35, info["bz"] + 0.04), {"*": noisy(trim_c, var=6, ao=False)})
+    bones.append(bone("collarTrimNeck", "body", (0, 0, 0), cubes=[collar_trim]))
+    cuff_r = cube(tex, (-info["bw"] / 2 - info["aw"] - 0.05, info["arm_y0"] + 0.1, -info["az"] / 2 - 0.05),
+                  (info["aw"] + 0.1, 0.45, info["az"] + 0.1), {"*": noisy(cuff_c, var=6, ao=False)})
+    cuff_l = cube(tex, (info["bw"] / 2 - 0.05, info["arm_y0"] + 0.1, -info["az"] / 2 - 0.05),
+                  (info["aw"] + 0.1, 0.45, info["az"] + 0.1), {"*": noisy(cuff_c, var=6, ao=False)})
+    bones.append(bone("cuffTrimR", "rightArm", (0, 0, 0), cubes=[cuff_r]))
+    bones.append(bone("cuffTrimL", "leftArm", (0, 0, 0), cubes=[cuff_l]))
+    hem_r = cube(tex, (-info["lw"] - info["gap"] / 2 - 0.05, 0.25, -info["lz"] / 2 - 0.05),
+                 (info["lw"] + 0.1, 0.45, info["lz"] + 0.1), {"*": noisy(cuff_c, var=6, ao=False)})
+    hem_l = cube(tex, (info["gap"] / 2 - 0.05, 0.25, -info["lz"] / 2 - 0.05),
+                 (info["lw"] + 0.1, 0.45, info["lz"] + 0.1), {"*": noisy(cuff_c, var=6, ao=False)})
+    bones.append(bone("hemTrimR", "rightLeg", (0, 0, 0), cubes=[hem_r]))
+    bones.append(bone("hemTrimL", "leftLeg", (0, 0, 0), cubes=[hem_l]))
+    pad_r = cube(tex, (-info["bw"] / 2 - 0.5, info["body_y1"] - 1.4, -info["bz"] / 2 * 0.6),
+                 (0.5, 1.1, info["bz"] * 0.6), {"*": noisy(pad_c, var=8, ao=False)})
+    pad_l = cube(tex, (info["bw"] / 2, info["body_y1"] - 1.4, -info["bz"] / 2 * 0.6),
+                 (0.5, 1.1, info["bz"] * 0.6), {"*": noisy(pad_c, var=8, ao=False)})
+    bones.append(bone("shoulderSeamR", "body", (0, 0, 0), cubes=[pad_r]))
+    bones.append(bone("shoulderSeamL", "body", (0, 0, 0), cubes=[pad_l]))
+    buckle_c_ = cube(tex, (-0.6, info["body_y0"] + info["bh"] * 0.38, -info["bz"] / 2 - 0.1),
+                      (1.2, 1.2, 0.3), {"*": combine(noisy(buckle_c, var=6, ao=False), buckle(buckle_c, _lighten(buckle_c, 40)))})
+    bones.append(bone("beltBuckleDetail", "body", (0, 0, 0), cubes=[buckle_c_]))
+    knee_r = cube(tex, (-info["lw"] - info["gap"] / 2 - 0.05, info["leg_y1"] * 0.42, -info["lz"] / 2 - 0.05),
+                  (info["lw"] + 0.1, 0.8, info["lz"] + 0.1), {"*": noisy(trim_c, var=6, ao=False)})
+    knee_l = cube(tex, (info["gap"] / 2 - 0.05, info["leg_y1"] * 0.42, -info["lz"] / 2 - 0.05),
+                  (info["lw"] + 0.1, 0.8, info["lz"] + 0.1), {"*": noisy(trim_c, var=6, ao=False)})
+    bones.append(bone("kneeTrimR", "rightLeg", (0, 0, 0), cubes=[knee_r]))
+    bones.append(bone("kneeTrimL", "leftLeg", (0, 0, 0), cubes=[knee_l]))
+    back_plate = cube(tex, (-info["bw"] * 0.3, info["body_y1"] - 2, info["bz"] / 2 + 0.02),
+                       (info["bw"] * 0.6, 1.6, 0.25), {"*": noisy(pad_c, var=6, ao=False)})
+    bones.append(bone("backPlateTrim", "body", (0, 0, 0), cubes=[back_plate]))
+    chin_stud = cube(tex, (-0.35, info["head_y1"] * 0.0 + info["body_y1"] + info.get("neck", 0) * 0.4, info["hz"] * -0.52),
+                      (0.7, 0.5, 0.2), {"*": noisy(buckle_c, var=4, ao=False)})
+    bones.append(bone("collarStud", "body", (0, 0, 0), cubes=[chin_stud]))
+    ear_cuff_r = cube(tex, (-info["hw"] / 2 - 0.5, info["head_y0"] + info["hh"] * 0.35, -0.4),
+                       (0.45, 0.9, 0.8), {"*": noisy(buckle_c, var=4, ao=False)})
+    ear_cuff_l = cube(tex, (info["hw"] / 2 + 0.05, info["head_y0"] + info["hh"] * 0.35, -0.4),
+                       (0.45, 0.9, 0.8), {"*": noisy(buckle_c, var=4, ao=False)})
+    bones.append(bone("earCuffR", "head", (0, 0, 0), cubes=[ear_cuff_r]))
+    bones.append(bone("earCuffL", "head", (0, 0, 0), cubes=[ear_cuff_l]))
+    brow_accent = cube(tex, (-info["hw"] * 0.3, info["head_y1"] - info["hh"] * 0.22, -info["hz"] / 2 - 0.03),
+                        (info["hw"] * 0.6, info["hh"] * 0.08, 0.15), {"*": noisy(trim_c, var=4, ao=False)})
+    bones.append(bone("browAccent", "head", (0, 0, 0), cubes=[brow_accent]))
+    return bones
+
 
 def _herdeiro_core(name, hd=(8, 8, 8), bd=(8, 12, 4), ad=(4, 12, 4), ld=(4, 12, 4),
                     skin=(215, 170, 130), hair_c=(120, 86, 52), face=None, cloth=(110, 95, 68),
@@ -821,9 +906,11 @@ def _herdeiro_core(name, hd=(8, 8, 8), bd=(8, 12, 4), ad=(4, 12, 4), ld=(4, 12, 
     hand_skin = skin
     arm_paints = {"*": sleeve_cuff(cloth, hand_skin)}
     leg_paints = {"*": combine(trouser_boot(leg_c, (55, 38, 26)), stitches(rows=1))}
+    neck_paints = {"*": noisy(skin, var=8, folds=False)}
     bones, info = humanoid_core(
         tex, hd=hd, bd=bd, ad=ad, ld=ld,
-        paints={"head": head_paints, "body": body_paints, "arm": arm_paints, "leg": leg_paints},
+        paints={"head": head_paints, "body": body_paints, "arm": arm_paints, "leg": leg_paints, "neck": neck_paints},
+        neck=round(hd[1] * 0.17, 2),
     )
     if wrinkle:
         for b in bones:
@@ -879,6 +966,7 @@ def build_herdeiro_r0():
     pouch = cube(tex, (-1.5, info["body_y0"] + 1, -3), (3, 2.4, 1.6), {"*": noisy(leather, var=10)})
     pouch2 = cube(tex, (1.6, info["body_y0"] + 1.2, -2.9), (2, 1.8, 1.4), {"*": combine(noisy(leather, var=10), buckle((170,130,40), metal))})
     bones.append(bone("belt", "body", (0, 0, 0), cubes=[belt, pouch, pouch2]))
+    _npc_depth_pass(tex, bones, info, trim_c=metal, cuff_c=leather, buckle_c=metal)
     return tex, bones, info, name
 
 
@@ -904,6 +992,7 @@ def build_herdeiro_r1():
     bones.append(bone("glasses", "head", (0, 0, 0), cubes=[glasses]))
     pony = cube(tex, (-1, info["head_y0"] + 2, 3.2), (2, 5, 2), {"*": combine(noisy((70,48,30), var=10), stripes((70,48,30), period=2))})
     bones.append(bone("ponytail", "head", (0, 0, 0), cubes=[pony]))
+    _npc_depth_pass(tex, bones, info, trim_c=(190, 160, 70), cuff_c=(76, 90, 72), buckle_c=(190, 160, 70))
     return tex, bones, info, name
 
 
@@ -927,6 +1016,7 @@ def build_herdeiro_r2():
     bones.append(bone("belt", "body", (0, 0, 0), cubes=[belt]))
     hairtop = cube(tex, (-info["hw"]*0.45, info["head_y1"] - 0.3, -info["hz"]*0.45), (info["hw"]*0.9, 1.6, info["hz"]*0.9), {"*": noisy((230,230,225), var=10)})
     bones.append(bone("hairtop", "head", (0,0,0), cubes=[hairtop]))
+    _npc_depth_pass(tex, bones, info, trim_c=(150, 120, 80), cuff_c=(91, 82, 68), buckle_c=(200, 154, 60))
     return tex, bones, info, name
 
 
@@ -945,6 +1035,7 @@ def build_herdeiro_r3():
     bones.append(bone("kerchief", "head", (0, 0, 0), cubes=[kerchief, kerchief_knot]))
     flour_mark = cube(tex, (-info["aw"] - 0.1, info["arm_y0"], -info["az"]/2 - 0.05), (info["aw"]+0.2, 2, info["az"]+0.1), {"*": combine(noisy(flour, var=10, ao=False))})
     bones.append(bone("flourSleeve", "rightArm", (0, 0, 0), cubes=[flour_mark]))
+    _npc_depth_pass(tex, bones, info, trim_c=(178, 58, 58), cuff_c=(138, 111, 78), buckle_c=(200, 154, 60))
     return tex, bones, info, name
 
 
@@ -966,6 +1057,7 @@ def build_herdeiro_r4():
     bones.append(bone("hammer", "body", (0, 0, 0), cubes=[hammer_h, hammer_head]))
     toolpouch = cube(tex, (info["bw"]/2 - 1.6, info["body_y0"] + 1, -info["bz"]/2 - 0.1), (1.6, 2.2, 1.4), {"*": noisy((78, 60, 42), var=10)})
     bones.append(bone("toolPouch", "body", (0, 0, 0), cubes=[toolpouch]))
+    _npc_depth_pass(tex, bones, info, trim_c=(150, 150, 110), cuff_c=(70, 68, 62), buckle_c=(90, 62, 40))
     return tex, bones, info, name
 
 
@@ -996,6 +1088,7 @@ def build_herdeiro_r5():
     bones.append(bone("shield", "body", (0, 0, 0), cubes=[shield]))
     helm = cube(tex, (-4.4, info["head_y1"] - 1.5, -4.4), (8.8, 2, 8.8), {"*": noisy(iron, var=10, ao=False)})
     bones.append(bone("helm", "head", (0, 0, 0), cubes=[helm]))
+    _npc_depth_pass(tex, bones, info, trim_c=iron, cuff_c=(91, 67, 48), buckle_c=iron)
     return tex, bones, info, name
 
 
@@ -1503,9 +1596,11 @@ def _feerico_core(name, hd=(6, 6, 6), bd=(5.5, 8, 3), ad=(2.6, 8, 2.6), ld=(2.6,
     body_paints = {"*": leaf_pattern(cloth, cloth_dark)}
     arm_paints = {"*": noisy(skin, var=6, folds=False)}
     leg_paints = {"*": leaf_pattern(cloth_dark, cloth)}
+    neck_paints = {"*": noisy(skin, var=6, folds=False)}
     bones, info = humanoid_core(
         tex, hd=hd, bd=bd, ad=ad, ld=ld,
-        paints={"head": head_paints, "body": body_paints, "arm": arm_paints, "leg": leg_paints},
+        paints={"head": head_paints, "body": body_paints, "arm": arm_paints, "leg": leg_paints, "neck": neck_paints},
+        neck=round(hd[1] * 0.19, 2),
     )
     ear_r = cube(tex, (-hd[0] / 2 - 1.1, info["head_y0"] + hd[1] * 0.45, -0.3), (1.1, 1.8, 1.1),
                  {"*": noisy(skin, var=8)}, pivot=(-hd[0] / 2, info["head_y0"] + hd[1] * 0.45, 0), rotation=(0, 0, -36))
@@ -1542,6 +1637,7 @@ def build_feerico_r0():
     pouch = cube(tex, (-info["bw"]/2 - 0.3, info["body_y0"] + 1, -1), (1.2, 1.6, 2), {"*": noisy((110,90,60), var=10)})
     dew_bead = cube(tex, (-info["bw"]/2 - 0.1, info["body_y0"] + 2.7, -0.2), (0.6, 0.6, 0.6), {"*": crystal_core((170, 220, 250), glow_alpha=200)})
     bones.append(bone("pouch", "body", (0, 0, 0), cubes=[pouch, dew_bead]))
+    _npc_depth_pass(tex, bones, info, trim_c=petal, cuff_c=(92, 140, 90), buckle_c=(200, 60, 60))
     return tex, bones, info, name
 
 
@@ -1563,6 +1659,7 @@ def build_feerico_r1():
     staff = cube(tex, (-1, 0, -1), (2, 16, 2), {"*": noisy(moss, var=12)})
     drop = cube(tex, (-1.5, 15, -1.5), (3, 3, 3), {"*": crystal_core(glow_color=(140, 224, 240), glow_alpha=190)})
     bones.append(bone("staff", "rightArm", (info["bw"]/2 + 1.6, info["arm_y0"] + 2, 0), cubes=[staff, drop]))
+    _npc_depth_pass(tex, bones, info, trim_c=(150, 70, 70), cuff_c=moss, buckle_c=(140, 224, 240))
     return tex, bones, info, name
 
 
@@ -1585,6 +1682,7 @@ def build_feerico_r2():
     bones.append(bone("threads", "spindle", (0, info["body_y1"] - 1, 2.4), cubes=threads))
     apron = cube(tex, (-2.8, info["body_y0"] + 0.5, -2.1), (5.6, 7, 0.4), {"*": combine(noisy((216,216,220), var=10), stripes((180,180,185), period=2))})
     bones.append(bone("apron", "body", (0, 0, 0), cubes=[apron]))
+    _npc_depth_pass(tex, bones, info, trim_c=(216, 140, 176), cuff_c=(160, 90, 120), buckle_c=(230, 200, 60))
     return tex, bones, info, name
 
 
@@ -1601,6 +1699,7 @@ def build_feerico_r3():
     bones.append(bone("basket", "body", (0, info["body_y1"], 1.8), cubes=[basket] + drops))
     leaf_pad = cube(tex, (-info["bw"]/2 - 0.6, info["body_y1"] - 1.4, -1.6), (0.9, 1.2, 2.8), {"*": leaf_pattern((80,128,78), (50,84,50))})
     bones.append(bone("leafPauldron", "body", (0, 0, 0), cubes=[leaf_pad]))
+    _npc_depth_pass(tex, bones, info, trim_c=(80, 128, 78), cuff_c=(50, 84, 50), buckle_c=(168, 224, 232))
     return tex, bones, info, name
 
 
@@ -1619,6 +1718,7 @@ def build_feerico_r4():
     can_body = cube(tex, (-1.6, info["body_y0"] + 1, -info["bz"]/2 - 2), (3.2, 2.6, 2), {"*": noisy((120, 128, 110), var=10)})
     can_spout = cube(tex, (1, info["body_y0"] + 2.6, -info["bz"]/2 - 3), (0.6, 0.6, 2), {"*": noisy((120,128,110), var=8, ao=False)})
     bones.append(bone("wateringCan", "rightArm", (0, 0, 0), cubes=[can_body, can_spout]))
+    _npc_depth_pass(tex, bones, info, trim_c=(96, 118, 86), cuff_c=(60, 80, 56), buckle_c=(70, 110, 60))
     return tex, bones, info, name
 
 
@@ -1640,6 +1740,7 @@ def build_feerico_r5():
     for a in range(-2, 3):
         thorns.append(cube(tex, (a * 1.4 - 0.4, 17, -0.4), (0.8, 4, 0.8), {"*": noisy((30, 25, 20), var=8, ao=False)}, rotation=(0, 0, a * 10)))
     bones.append(bone("thornStaff", "rightArm", (info["bw"]/2 + 1.3, info["arm_y0"] + 1, 0), cubes=[pole] + thorns))
+    _npc_depth_pass(tex, bones, info, trim_c=bark, cuff_c=(70, 48, 32), buckle_c=(30, 25, 20))
     return tex, bones, info, name
 
 
@@ -2342,8 +2443,13 @@ def render_preview(name):
 
 def main():
     report = []
+    bb_owned = []
     for build in BUILDERS:
         tex, bones, info, name = build()
+        if bb_npc_owns(name):
+            bb_owned.append(name)
+            report.append((name, count_cubes(bones), None, None, None))
+            continue
         tw, th = tex.save(os.path.join(RP, "textures", "entity", "npc", f"{name}.png"))
         # v0.12: folha emissiva real (2a textura, mesmo layout de UV) + MER/texture_set
         # para Vibrant Visuals/RTX, igual ao padrao de art_mobs.py/art_enemies.py.
@@ -2375,6 +2481,8 @@ def main():
     write_behavior()
 
     for name, *_ in report:
+        if name in bb_owned:
+            continue
         try:
             render_preview(name)
         except Exception as e:
@@ -2382,6 +2490,9 @@ def main():
 
     print("=== resumo ===")
     for name, cubes, size, extra, has_glow in report:
+        if name in bb_owned:
+            print(f"{name}: {cubes} cubos (fonte: Blockbench, bb_import.py escreve geo/textura)")
+            continue
         print(f"{name}: {cubes} cubos, textura {size[0]}x{size[1]}, bones extras: {extra}, glow: {has_glow}")
 
 

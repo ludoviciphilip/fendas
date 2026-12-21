@@ -1,0 +1,21 @@
+{
+  "entity": "harpia_penhasco",
+  "generator": "art_bestiario",
+  "geometry_identifier": "geometry.fendas.harpia_penhasco",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "windup_dive",
+    "attack_dive",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "harpia_penhasco",
+    "glow": "harpia_penhasco_glow",
+    "mer": "harpia_penhasco_mer"
+  }
+}

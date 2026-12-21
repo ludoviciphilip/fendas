@@ -61,11 +61,15 @@ def _call_headless(tool, args):
 
 
 def _discover_assets():
-    """Todo .bbmodel com manifest .json sidecar em art/blockbench/."""
+    """Todo .bbmodel com manifest .json sidecar em art/blockbench/ (recursivo,
+    v0.12.1: inclui subpastas como art/blockbench/npc/ para os modelos
+    multi-geometria de NPC -- um .bbmodel por papel, nao por entidade)."""
     out = []
     if not ART_BLOCKBENCH.is_dir():
         return out
-    for bbmodel in sorted(ART_BLOCKBENCH.glob("*.bbmodel")):
+    for bbmodel in sorted(ART_BLOCKBENCH.rglob("*.bbmodel")):
+        if (ART_BLOCKBENCH / "textures") in bbmodel.parents:
+            continue
         manifest_path = bbmodel.with_suffix(".json")
         if not manifest_path.exists():
             continue
@@ -89,7 +93,7 @@ def import_asset(bbmodel_path, manifest):
     """Exporta geo + animacoes + texturas do .bbmodel para dentro do RP,
     usando os nomes do manifest."""
     entity_id = manifest["entity"]
-    rel_file = f"blockbench/{bbmodel_path.name}"
+    rel_file = f"blockbench/{bbmodel_path.relative_to(ART_BLOCKBENCH).as_posix()}"
     tex = manifest.get("textures", {"color": entity_id})
 
     # ---- geometry ----
@@ -153,6 +157,7 @@ def import_asset(bbmodel_path, manifest):
             print(f"  !! aviso: textura '{key}' nao encontrada ({src}) para {entity_id}", file=sys.stderr)
             return False
         dst = out_dir / f"{name}.png"
+        dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(src.read_bytes())
         return True
 
@@ -163,7 +168,9 @@ def import_asset(bbmodel_path, manifest):
     if has_mer:
         color_name = tex.get("color", entity_id)
         mer_name = tex.get("mer")
-        _write_json(out_dir / f"{color_name}.texture_set.json", {
+        tsj = out_dir / f"{color_name}.texture_set.json"
+        tsj.parent.mkdir(parents=True, exist_ok=True)
+        _write_json(tsj, {
             "format_version": "1.16.100",
             "minecraft:texture_set": {
                 "color": color_name,

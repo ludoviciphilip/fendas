@@ -1,0 +1,11 @@
+{
+  "entity": "npc_herdeiro_r2",
+  "generator": "art_npcs",
+  "geometry_identifier": "geometry.fendas.npc_herdeiro_r2",
+  "animations": [],
+  "textures": {
+    "color": "npc/herdeiro_r2",
+    "glow": "npc/herdeiro_r2_glow",
+    "mer": "npc/herdeiro_r2_mer"
+  }
+}
