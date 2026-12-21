@@ -791,6 +791,78 @@ def build_concept_images():
     return mapping
 
 
+NPC_ROLES = [("mercador", "Mercador"), ("mestre", "Mestre de Ofício"), ("missoes", "Doador de Missões"),
+             ("morador_a", "Morador A"), ("morador_b", "Morador B"), ("guarda", "Guarda")]
+
+
+def build_npc_portraits(races: list[dict]) -> dict:
+    """Copia os retratos 3/4 pré-renderizados (site/assets/renders/npc_<raça>_<papel>.webp) para o build.
+    Gerados por um script de render fora do addon (não altera addon/RP)."""
+    out_dir = OUT / "assets" / "renders"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cache_dir = ASSETS_SRC / "renders"
+    result = {}
+    for r in races:
+        items = []
+        for role, label in NPC_ROLES:
+            name = f"npc_{r['id']}_{role}"
+            cached = cache_dir / f"{name}.webp"
+            if cached.exists():
+                shutil.copy(cached, out_dir / f"{name}.webp")
+                items.append((role, label, f"assets/renders/{name}.webp"))
+            else:
+                warn(f"sem retrato de NPC para {r['id']}/{role}")
+        result[r["id"]] = items
+    return result
+
+
+BOSS_IDS = ["rei_sitiado", "capitao_bandido", "cleriga_corrompida", "guardiao_gelo",
+            "devorador_selva", "matriarca_ninho", "vagoneta_devoradora", "rainha_mel_cristal"]
+
+# (arquivo de origem em docs/concept, regex do cabeçalho "### N. Nome")
+BOSS_SOURCE = {
+    "capitao_bandido": ("inimigos.md", r"###\s*3\.\s*Capit[aã]o Bandido"),
+    "cleriga_corrompida": ("inimigos.md", r"###\s*6\.\s*Cl[ée]riga Corrompida"),
+    "guardiao_gelo": ("inimigos.md", r"###\s*10\.\s*Guardi[aã]o de Gelo"),
+    "devorador_selva": ("inimigos.md", r"###\s*11\.\s*Devorador da Selva"),
+    "rei_sitiado": ("inimigos.md", r"###\s*12\.\s*O Rei Sitiado"),
+    "matriarca_ninho": ("bestiario_arquipelago.md", r"###\s*3\.\s*Matriarca do Ninho"),
+    "vagoneta_devoradora": ("bestiario_arquipelago.md", r"###\s*7\.\s*Vagoneta Devoradora"),
+    "rainha_mel_cristal": ("bestiario_arquipelago.md", r"###\s*10\.\s*Rainha de Mel-Cristal"),
+}
+
+
+def extract_section(md: str, heading_pattern: str) -> str:
+    m = re.search(heading_pattern, md)
+    if not m:
+        return ""
+    rest = md[m.end():]
+    nxt = re.search(r"\n#{1,3}\s", rest)
+    body = rest[: nxt.start()] if nxt else rest
+    return body.strip()
+
+
+def build_boss_renders(mobs: list[dict]) -> dict:
+    """Copia os renders Blockbench (3/4, iluminados, fundo removido) dos 8 chefes."""
+    out_dir = OUT / "assets" / "renders"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cache_dir = ASSETS_SRC / "renders"
+    renders = {}
+    lore = {}
+    for bid in BOSS_IDS:
+        cached = cache_dir / f"boss_{bid}.webp"
+        if cached.exists():
+            shutil.copy(cached, out_dir / f"boss_{bid}.webp")
+            renders[bid] = f"assets/renders/boss_{bid}.webp"
+        else:
+            warn(f"sem render de chefe para {bid}")
+        src_name, pat = BOSS_SOURCE.get(bid, (None, None))
+        if src_name:
+            md = read(DOCS / "concept" / src_name) or ""
+            lore[bid] = extract_section(md, pat)
+    return renders, lore
+
+
 # --------------------------------------------------------------------------------------
 # Layout HTML
 # --------------------------------------------------------------------------------------
@@ -946,6 +1018,29 @@ figure.fig figcaption{font-family:var(--sans);font-size:.82rem;color:var(--ink-d
 .gallery-item:hover img{transform:scale(1.06)}
 .gallery-item .cap{position:absolute;left:0;right:0;bottom:0;padding:.5rem .7rem;font-family:var(--sans);font-size:.78rem;
   color:var(--ink);background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
+.npc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.8rem;margin:1rem 0}
+.npc-grid .npc-item{text-align:center;font-family:var(--sans)}
+.npc-grid .npc-item img{width:100%;border-radius:6px;border:1px solid var(--border);
+  background:radial-gradient(ellipse at 50% 30%,#1d1d20,#0e0e10);image-rendering:pixelated}
+.npc-grid .npc-item .lbl{font-size:.72rem;color:var(--ink-dim);margin-top:.3rem;line-height:1.2}
+.npc-grid .npc-item .race{color:var(--gold);display:block;font-size:.68rem;letter-spacing:.03em;text-transform:uppercase}
+.boss-card{display:grid;grid-template-columns:220px 1fr;gap:1.5rem;padding:1.5rem;margin:1.6rem 0;
+  border-color:var(--gold-dim);background:linear-gradient(160deg,#1c1a17,#17171a 140%)}
+.boss-card img{width:100%;border-radius:8px;border:1px solid var(--gold-dim);
+  background:radial-gradient(ellipse at 50% 30%,#241f12,#0e0e10);image-rendering:pixelated}
+.boss-card h3{font-size:1.45rem;margin-top:0}
+.boss-card .boss-meta{font-family:var(--sans);font-size:.78rem;color:var(--ink-dim);margin-bottom:.6rem}
+.boss-card .boss-lore{font-size:.92rem;color:var(--ink-dim)}
+@media (max-width:720px){.boss-card{grid-template-columns:1fr}.boss-card img{max-width:220px;margin:0 auto}}
+.inline-img{max-width:440px;width:100%;display:block;margin:1.1rem auto;border:1px solid var(--border);border-radius:8px}
+.inline-row{display:flex;flex-wrap:wrap;gap:.9rem;margin:1rem 0;align-items:flex-end}
+.inline-row .ic{text-align:center;font-family:var(--sans);font-size:.7rem;color:var(--ink-dim)}
+.inline-row img{height:64px;display:block;border:1px solid var(--border);border-radius:6px;background:#0e0e10;
+  padding:4px;image-rendering:pixelated;margin:0 auto .3rem}
+.structure-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.1rem;margin:1.1rem 0}
+.structure-gallery figure{margin:0}
+.structure-gallery img{width:100%;border-radius:8px;border:1px solid var(--border);display:block}
+.structure-gallery figcaption{font-family:var(--sans);font-size:.78rem;color:var(--ink-dim);margin-top:.4rem;text-align:center}
 table{border-collapse:collapse;width:100%;margin:1rem 0}
 table.md-table th,table.md-table td,table:not(.md-table) th, table:not(.md-table) td{
   border:1px solid var(--border);padding:.5rem .7rem;text-align:left;font-size:.94rem}
@@ -1219,6 +1314,7 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
 
     # ---- Raças ----
     races = ctx["races"]
+    npc_portraits = ctx["npc_portraits"]
     r_cards = []
     for r in races:
         attrs = ", ".join(f"{ATTR_NAMES.get(k,k)} {'+' if v>=0 else ''}{v}" for k, v in r["attrs"].items()) or "—"
@@ -1228,6 +1324,15 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
             for s in r["shop"]
         )
         img = f'<img class="render-img" src="{r["render"]}" alt="{html.escape(r["name"])}">' if r.get("render") else ""
+        npcs = npc_portraits.get(r["id"], [])
+        npc_html = ""
+        if npcs:
+            npc_items = "".join(
+                f'<div class="npc-item"><img src="{path}" alt="{html.escape(r["name"])} — {label}" loading="lazy">'
+                f'<div class="lbl">{html.escape(label)}</div></div>'
+                for role, label, path in npcs
+            )
+            npc_html = f'<h4>NPCs do povo</h4><div class="npc-grid">{npc_items}</div>'
         r_cards.append(f"""<div class="card"><h3>{html.escape(r['name'])}</h3>
 {img}
 <p><em>{html.escape(r['tagline'])}</em></p>
@@ -1237,11 +1342,25 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
 <p>Lar: {html.escape(r['home'])}</p>
 <h4>Traços</h4><ul>{traits}</ul>
 <h4>Loja</h4><table><tr><th>Item</th><th>ID</th><th>Qtd.</th><th>Preço</th><th>Reputação mín.</th></tr>{shop_rows}</table>
+{npc_html}
 </div>""")
+    # Galeria "Povos e seus NPCs" — os 36 NPCs (6 povos × 6 papéis) num grid único com nome do papel
+    all_npc_items = []
+    for r in races:
+        for role, label, path in npc_portraits.get(r["id"], []):
+            all_npc_items.append(
+                f'<div class="npc-item"><img src="{path}" alt="{html.escape(r["name"])} — {label}" loading="lazy">'
+                f'<div class="lbl"><span class="race">{html.escape(r["name"])}</span>{html.escape(label)}</div></div>'
+            )
+    povos_npcs_section = f"""<h2 id="povos-e-seus-npcs">Povos e seus NPCs</h2>
+<p>Cada povo tem 6 papéis de NPC fixos no vilarejo: Mercador, Mestre de Ofício, Doador de Missões e dois Moradores,
+além do Guarda. Retratos 3/4 renderizados a partir de <code>addon/RP/models/entity/npc_&lt;raça&gt;_r0..r5.geo.json</code>.</p>
+<div class="npc-grid">{''.join(all_npc_items)}</div>"""
     body = f"""<h1>Povos (Raças)</h1>
 <p>6 povos jogáveis. Fonte: <code>addon/src/races/defs.ts</code>. Imagens renderizadas a partir dos modelos
 (<code>addon/RP/models/entity/npc_&lt;raça&gt;_r0.geo.json</code>) com <code>addon/scripts/render_geo.py</code>.</p>
-{''.join(r_cards)}"""
+{''.join(r_cards)}
+{povos_npcs_section}"""
     pages["racas"] = ("Povos (Raças)", body)
 
     # ---- Receitas ----
@@ -1369,10 +1488,13 @@ def main():
     build_mob_renders(mobs)
     recipes = parse_recipes()
     concept_images = build_concept_images()
+    npc_portraits = build_npc_portraits(races)
+    boss_renders, boss_lore = build_boss_renders(mobs)
 
     ctx = dict(version=version, items=items, weapons=weapons, catalysts=catalysts, base_weapons=base_weapons,
                skills=skills, origin_skill=origin_skill, origin_kit=origin_kit, ability_names=ability_names,
-               origins=origins, races=races, mobs=mobs, recipes=recipes, concept_images=concept_images)
+               origins=origins, races=races, mobs=mobs, recipes=recipes, concept_images=concept_images,
+               npc_portraits=npc_portraits, boss_renders=boss_renders, boss_lore=boss_lore)
 
     pages = build_pages(ctx)
     search_entries = build_search_index(pages)

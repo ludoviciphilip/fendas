@@ -219,17 +219,21 @@ def _track_to_keyframes(track, channel):
     return out
 
 
-def sine_bone_track(axes, period, n=8):
+def sine_bone_track(axes, period, n=8, phase=0.0):
     """axes: {"rotation": (xpeak,ypeak,zpeak)} ou {"position": (...)}; retorna
     track no formato bedrock (compativel com _track_to_keyframes) para um
     ciclo de idle/move senoidal suave (mesma tecnica usada pelos .bbmodel
-    ja' convertidos a mao: amostra N pontos/periodo, catmullrom, fecha em 0)."""
+    ja' convertidos a mao: amostra N pontos/periodo, catmullrom, fecha em 0).
+    `phase` (0..1, fração do período): atraso de fase para movimento secundário
+    -- ponta de asa/cabelo "chegando atrasado" em relação ao bone pai, mesma
+    amplitude/período mas senoide deslocada (emula follow_through em loops)."""
     out = {}
     for channel, peaks in axes.items():
         pts = []
         for i in range(n + 1):
             t = period * i / n
-            vec = [peaks[a] * math.sin(2 * math.pi * i / n) for a in range(3)]
+            ang = 2 * math.pi * (i / n - phase)
+            vec = [peaks[a] * math.sin(ang) for a in range(3)]
             pts.append((round(t, 4), vec))
         out[channel] = anim_lib.track_from_points(pts)
     return out

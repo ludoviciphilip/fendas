@@ -1,0 +1,21 @@
+{
+  "entity": "zefira",
+  "generator": "art_mobs",
+  "geometry_identifier": "geometry.fendas.zefira",
+  "animations": [
+    "idle",
+    "move",
+    "windup_attack",
+    "attack_impact",
+    "recovery",
+    "cast_summon",
+    "enrage_phase2",
+    "enrage_phase3",
+    "hover_idle"
+  ],
+  "textures": {
+    "color": "zefira",
+    "glow": "zefira_glow",
+    "mer": "zefira_mer"
+  }
+}
