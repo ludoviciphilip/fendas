@@ -4,6 +4,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { getData } from "../core/data";
 import { log } from "../core/util";
 import { CFG, addOfXp, hasPerk, testBreak } from "../oficios/oficios";
+import { lockTarget, toggleLock } from "../combat/lockon";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -125,6 +126,47 @@ async function run() {
   log(fails ? `===== SIM OFÍCIOS: ${fails} FALHA(S) =====` : "===== SIM OFÍCIOS OK =====");
 }
 
+async function runLock() {
+  fails = 0;
+  log("===== SIM TRAVA DE MIRA =====");
+  const ow = world.getDimension("overworld");
+  const sp = world.getDefaultSpawnLocation();
+  const Y = 250;
+  const o = { x: sp.x + 4, y: Y, z: sp.z + 4 };
+  const p = spawnSimulatedPlayer({ dimension: ow, x: sp.x + 0.5, y: 120, z: sp.z + 0.5 }, "Mira" + (system.currentTick % 1000), GameMode.Survival);
+  await wait(40);
+  try {
+    p.teleport({ x: o.x + 0.5, y: Y + 1, z: o.z + 0.5 });
+    await wait(20);
+    ow.fillBlocks(new BlockVolume({ x: o.x - 4, y: Y - 1, z: o.z - 4 }, { x: o.x + 12, y: Y - 1, z: o.z + 4 }), "minecraft:stone");
+    p.teleport({ x: o.x + 0.5, y: Y, z: o.z + 0.5 }, { rotation: { x: 0, y: -90 } }); // olhando para +X
+    const z = ow.spawnEntity("minecraft:zombie", { x: o.x + 6.5, y: Y, z: o.z + 2.5 });
+    z.addEffect("slowness", 200, { amplifier: 10 });
+    await wait(10);
+    p.setRotation({ x: 0, y: -90 });
+    await wait(2);
+    toggleLock(p);
+    check("trava no inimigo na frente", lockTarget(p)?.id === z.id);
+    const r0 = p.getRotation();
+    await wait(20);
+    const r1 = p.getRotation();
+    const want = (Math.atan2(-(z.location.x - p.location.x), z.location.z - p.location.z) * 180) / Math.PI;
+    const diff = Math.abs(((((r1.y - want) + 180) % 360) + 360) % 360 - 180);
+    check("visão gira até o alvo", diff < 12, `yaw ${r0.y.toFixed(1)} → ${r1.y.toFixed(1)} (alvo ${want.toFixed(1)})`);
+    z.kill();
+    await wait(10);
+    check("solta quando o alvo morre", !lockTarget(p));
+  } catch (e) {
+    fails++;
+    log("ERRO NA SIM TRAVA:", String(e));
+  }
+  try {
+    (p as any).disconnect?.();
+  } catch {}
+  log(fails ? `===== SIM TRAVA: ${fails} FALHA(S) =====` : "===== SIM TRAVA OK =====");
+}
+
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   if (ev.id === "fendas:simof") void run();
+  if (ev.id === "fendas:simlock") void runLock();
 });

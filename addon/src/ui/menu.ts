@@ -364,6 +364,7 @@ async function helpMenu(p: Player): Promise<void> {
         "§7• Agachar + Pular = esquiva com invencibilidade (25 stamina); no começo dela = esquiva perfeita",
         "§7• Golpes no ritmo encadeiam um combo; o último é um finalizador em área",
         "§7• Pular duas vezes = dash (no ar também) · Agachar correndo = deslizar",
+        "§7• Agachar 2× rápido = trava a mira no inimigo (3× se a esquiva for \"agachar duas vezes\")",
         "§7• Stamina zerada = 1,5 s sem fôlego: golpes fracos, sem esquiva",
         "§7• Golpes pelas costas são críticos",
         "",

@@ -16,6 +16,7 @@ import { runVitrine, startVitrine } from "./test/vitrine";
 import { startSoulbound } from "./core/soulbound";
 import { startOficios } from "./oficios/oficios";
 import { startCameraSystem } from "./core/camera";
+import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
@@ -127,15 +128,15 @@ system.beforeEvents.startup.subscribe((ev) => {
     { name: "fendas:animteste", description: "Testa as animações próprias (diagnóstico)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
     (origin) =>
       asPlayer(origin, (p) => {
-        const seq: [string, string, () => void][] = [];
-        for (const [act, nome] of [["s_fin", "giro da espada"], ["a_heavy", "salto do machado"], ["dodge", "rolamento"], ["f_fin", "palma"]] as const) {
-          seq.push([`§eA§f propriedade — ${nome}`, act, () => playAct(p, act)]);
-        }
-        for (const [act, nome] of [["s_fin", "giro da espada"], ["a_heavy", "salto do machado"]] as const) {
-          seq.push([`§bB§f playAnimation c/ controller — ${nome}`, act, () => p.playAnimation(`animation.fendas.${act}`, { controller: "fendas_dbg", blendOutTime: 0.1 })]);
-          seq.push([`§dC§f /playanimation — ${nome}`, act, () => void p.runCommand(`playanimation @s animation.fendas.${act} none 0.1 "" fendas_dbg2`)]);
-        }
-        seq.forEach(([label, , fn], i) =>
+        const run = (c: string) => () => void p.runCommand(c);
+        const seq: [string, () => void][] = [
+          ["§aD§f vanilla /playanimation — dormindo", run(`playanimation @s animation.player.sleeping none 0 "" fendas_dbg_d`)],
+          ["§aE§f vanilla /playanimation — comemorar", run(`playanimation @s animation.humanoid.celebrating none 0 "" fendas_dbg_e`)],
+          ["§bF§f nossa antiga (v0.2) — lançar magia", run(`playanimation @s animation.fendas.cast_raise none 0 "" fendas_dbg_f`)],
+          ["§dG§f nossa nova — giro da espada", run(`playanimation @s animation.fendas.s_fin none 0 "" fendas_dbg_g`)],
+          ["§eA§f sistema por propriedade — giro da espada", () => playAct(p, "s_fin")],
+        ];
+        seq.forEach(([label, fn], i) =>
           system.runTimeout(() => {
             try {
               p.sendMessage(`§7[${i + 1}/${seq.length}] ${label}`);
@@ -143,9 +144,9 @@ system.beforeEvents.startup.subscribe((ev) => {
             } catch (e) {
               p.sendMessage(`§c  erro: ${String(e)}`);
             }
-          }, 20 + i * 40)
+          }, 20 + i * 50)
         );
-        p.sendMessage("§7Fique em 3ª pessoa (F5). Me diga quais letras (A, B, C) mexeram o personagem.");
+        p.sendMessage("§7Fique em 3ª pessoa (F5) e me diga quais letras (D, E, F, G, A) mexeram o personagem.");
       })
   );
   cr.registerCommand(
@@ -233,6 +234,7 @@ function start() {
   startSoulbound();
   startOficios();
   startCameraSystem();
+  startLockOn();
   startAbilities();
   startMobs();
   startRealm();

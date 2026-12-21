@@ -30,6 +30,7 @@ import {
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
+import { onSneakTap } from "./lockon";
 import {
   applyVigor,
   exhausted,
@@ -675,6 +676,7 @@ export function startCombat() {
         trySlide(p);
         return;
       }
+      if (onSneakTap(p)) return; // trava de mira (2 toques; 3 no modo "agachar duas vezes")
       if (d.dodge === "dd") {
         if (now() - r.lastSneak <= 7) {
           r.lastSneak = -100;

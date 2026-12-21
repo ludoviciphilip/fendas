@@ -3,6 +3,7 @@ import { getData } from "../core/data";
 import { getRT, maxMp, maxSt, exhausted } from "../combat/state";
 import { unlockedAbilities } from "../classes/abilities";
 import { now, hudTitleSuppressed } from "../core/util";
+import { lockTarget } from "../combat/lockon";
 
 /**
  * HUD "Souls" no canto superior esquerdo: barras de Vida/Mana/Stamina +
@@ -99,6 +100,12 @@ export function buildHudString(p: Player): string | undefined {
     line4 += G.ocFull.repeat(n) + G.ocEmpty.repeat(5 - n) + " ";
   }
   if (t < r.beastUntil) line4 += `${G.beast}§2Fera `;
+  const lt = lockTarget(p);
+  if (lt)
+    try {
+      const h = lt.getComponent("minecraft:health");
+      line4 += `§c◎ ${h ? Math.ceil(h.currentValue) + "♥" : ""} `;
+    } catch {}
 
   return (
     `${HUD_MARK}${hpBar}§f ${Math.ceil(hp)}/${Math.round(hpMax)}\n` +
