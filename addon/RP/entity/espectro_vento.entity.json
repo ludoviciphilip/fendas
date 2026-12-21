@@ -27,8 +27,12 @@
       "scripts": {
         "scale": "1.1",
         "animate": [
-          "idle",
-          "move",
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
           {
             "controller.animation.espectro_vento.acao": "query.is_alive"
           }

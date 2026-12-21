@@ -26,8 +26,12 @@
       "scripts": {
         "scale": "1.0",
         "animate": [
-          "idle",
-          "move",
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
           {
             "controller.animation.fanatico_adaga.acao": "query.is_alive"
           }

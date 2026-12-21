@@ -4,7 +4,7 @@
     {
       "description": {
         "identifier": "geometry.fendas.harpia_penhasco",
-        "texture_width": 268,
+        "texture_width": 318,
         "texture_height": 16,
         "visible_bounds_width": 4,
         "visible_bounds_height": 5,
@@ -233,7 +233,7 @@
                 2
               ],
               "uv": [
-                260,
+                310,
                 0
               ]
             }
@@ -546,6 +546,154 @@
           ]
         },
         {
+          "name": "leftWing",
+          "pivot": [
+            3.5,
+            20,
+            1
+          ],
+          "parent": "body",
+          "rotation": [
+            0,
+            24,
+            -8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3.5,
+                17.6,
+                0.3
+              ],
+              "size": [
+                5,
+                8,
+                1.4
+              ],
+              "uv": [
+                226,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leftWingSec",
+          "pivot": [
+            8.5,
+            16.8,
+            1
+          ],
+          "parent": "leftWing",
+          "cubes": [
+            {
+              "origin": [
+                8.5,
+                8.8,
+                0.35
+              ],
+              "size": [
+                6,
+                8,
+                1.3
+              ],
+              "uv": [
+                238,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leftWingTip",
+          "pivot": [
+            14.5,
+            14.4,
+            1
+          ],
+          "parent": "leftWingSec",
+          "cubes": [
+            {
+              "origin": [
+                14.5,
+                5.4,
+                0.5
+              ],
+              "size": [
+                3,
+                9.0,
+                1.0
+              ],
+              "uv": [
+                252,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                -13.0
+              ],
+              "pivot": [
+                16.0,
+                9.9,
+                1.0
+              ]
+            },
+            {
+              "origin": [
+                14.8,
+                6.12,
+                0.5
+              ],
+              "size": [
+                3,
+                8.28,
+                1.0
+              ],
+              "uv": [
+                260,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0.0
+              ],
+              "pivot": [
+                16.3,
+                10.26,
+                1.0
+              ]
+            },
+            {
+              "origin": [
+                15.1,
+                6.84,
+                0.5
+              ],
+              "size": [
+                3,
+                7.56,
+                1.0
+              ],
+              "uv": [
+                268,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                13.0
+              ],
+              "pivot": [
+                16.6,
+                10.62,
+                1.0
+              ]
+            }
+          ]
+        },
+        {
           "name": "leftArm",
           "pivot": [
             3.5,
@@ -566,7 +714,7 @@
                 2.4
               ],
               "uv": [
-                226,
+                276,
                 0
               ]
             },
@@ -582,7 +730,7 @@
                 2.6
               ],
               "uv": [
-                234,
+                284,
                 0
               ]
             },
@@ -598,7 +746,7 @@
                 4
               ],
               "uv": [
-                246,
+                296,
                 0
               ]
             }

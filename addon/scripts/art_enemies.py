@@ -70,6 +70,16 @@ TRANSPARENT = lambda x, y, w_, h_: (0, 0, 0, 0)
 # Convenção desta brief: SEM ruído procedural. Cel-shading por bandas planas +
 # contorno/AO de 1px crisp (reaproveitando `outlined` de art_mobs, que já é flat).
 
+def _gate(k):
+    """v0.11.1: 'move' só toca andando (clipes do Blockbench não multiplicam pela velocidade);
+    'idle' some quando anda. Peso de blend pela velocidade."""
+    if k == "move":
+        return {k: "math.clamp(query.modified_move_speed * 6, 0, 1)"}
+    if k == "idle":
+        return {k: "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"}
+    return k
+
+
 def flat(color):
     def f(x, y, w_, h_):
         return color
@@ -296,7 +306,7 @@ def write_entity_full(name, geo, atlas, idle_move_anims, action_clips, acao_map,
                     },
                 },
             })
-        animate_list = list(idle_move_anims.keys()) + [{ctrl_id: "query.is_alive"}]
+        animate_list = [_gate(k) for k in idle_move_anims.keys()] + [{ctrl_id: "query.is_alive"}]
         w(RP / "entity" / f"{name}.entity.json", {
             "format_version": "1.10.0",
             "minecraft:client_entity": {
@@ -344,7 +354,7 @@ def write_entity_full(name, geo, atlas, idle_move_anims, action_clips, acao_map,
         materials = {"default": "entity_alphatest", "glow": "entity_emissive_alpha"}
         render_controllers = [f"controller.render.{name}_base", f"controller.render.{name}_glow"]
 
-    animate_list = list(idle_move_anims.keys()) + [{ctrl_id: "query.is_alive"}]
+    animate_list = [_gate(k) for k in idle_move_anims.keys()] + [{ctrl_id: "query.is_alive"}]
     w(RP / "entity" / f"{name}.entity.json", {
         "format_version": "1.10.0",
         "minecraft:client_entity": {

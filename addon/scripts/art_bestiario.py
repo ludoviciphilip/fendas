@@ -353,6 +353,11 @@ def build_harpia_penhasco():
                  feather_rows(rng, STONE_SKIN, GULL_DARK, 4), feather_rows(rng, GULL_GREY, STONE_D, 4),
                  cov_size=(5, 8, 1.4), sec_size=(7, 9, 1.3), n_primaries=4, prim_len=10, prim_w=3, fan=30,
                  base_rot=(0, 24, 8))
+    # v0.11.1: a asa única lia como bug no jogo — harpia ganha as duas asas (a esquerda um pouco menor/rasgada)
+    layered_wing(geo, atlas, "body", "left", (3.5, 20, 1), feather_rows(rng, STONE_SKIN, GULL_DARK, 3),
+                 feather_rows(rng, STONE_SKIN, GULL_DARK, 4), feather_rows(rng, GULL_GREY, STONE_D, 4),
+                 cov_size=(5, 8, 1.4), sec_size=(6, 8, 1.3), n_primaries=3, prim_len=9, prim_w=3, fan=26,
+                 base_rot=(0, 24, 8))
     # braco humano direito com garra de pedra (assimetria: braco atrofiado sob a asa do outro lado)
     claw = arm_bone(geo, atlas, "body", "left", (3.5, 20, 0), (2.4, 8, 2.4), (2.6, 5, 2.6),
                      solid(rng, FACE_SKIN, 0.05), solid(rng, GOLD, 0.06))
@@ -362,9 +367,11 @@ def build_harpia_penhasco():
     idle_move = make_idle_move(
         {"root": {"position": [0, "math.sin(query.life_time * 70) * 1.5 + 2", 0]},
          "rightWing": {"rotation": [0, "24 + math.sin(query.life_time * 150) * 12", 0]},
+         "leftWing": {"rotation": [0, "-24 - math.sin(query.life_time * 150) * 12", 0]},
          "head": {"rotation": [0, "math.sin(query.life_time * 40) * 12", 0]}},
         {"body": {"rotation": ["query.modified_move_speed * 10", 0, 0]},
-         "rightWing": {"rotation": [0, "30 + math.sin(query.modified_distance_moved * 40) * 30", 0]}})
+         "rightWing": {"rotation": [0, "30 + math.sin(query.modified_distance_moved * 40) * 30", 0]},
+         "leftWing": {"rotation": [0, "-30 - math.sin(query.modified_distance_moved * 40) * 30", 0]}})
 
     actions = {}
     actions.update(std_windup_attack_recovery(

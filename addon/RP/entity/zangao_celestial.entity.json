@@ -25,8 +25,12 @@
       "scripts": {
         "scale": "0.6",
         "animate": [
-          "idle",
-          "move",
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
           {
             "controller.animation.zangao_celestial.acao": "query.is_alive"
           }
