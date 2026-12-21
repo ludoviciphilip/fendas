@@ -218,7 +218,10 @@ function onJoin(p: Player) {
 const techAt = new Map<string, number>();
 function tryTech(p: Player): boolean {
   const hs = handSet(p);
-  if (hs?.set !== "arma" || nativeUse(hs.kind) || !getData(p).cls) return false;
+  if (!hs || !getData(p).cls) return false;
+  // arma (sem arco/lança/tridente) ou mão vazia com catalisador na secundária: nenhum dos dois dispara itemUse
+  const empty = !p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+  if (!(hs.set === "arma" && !nativeUse(hs.kind)) && !(empty && (hs.set === "cajado" || hs.set === "selo"))) return false;
   if ((techAt.get(p.id) ?? 0) > system.currentTick) return true;
   techAt.set(p.id, system.currentTick + 6);
   system.run(() => (p.isSneaking ? cycleAbility(p) : castSelected(p)));

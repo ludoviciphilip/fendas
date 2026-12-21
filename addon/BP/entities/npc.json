@@ -40,6 +40,11 @@
         "minecraft:variant": {
           "value": 5
         }
+      },
+      "fendas:fixo": {
+        "minecraft:movement": {
+          "value": 0
+        }
       }
     },
     "events": {
@@ -138,6 +143,13 @@
             "fendas:raca_4"
           ]
         }
+      },
+      "fendas:fixar": {
+        "add": {
+          "component_groups": [
+            "fendas:fixo"
+          ]
+        }
       }
     },
     "components": {
@@ -195,8 +207,8 @@
         "priority": 2
       },
       "minecraft:home": {
-        "restriction_radius": 5,
-        "restriction_type": "none"
+        "restriction_radius": 6,
+        "restriction_type": "random_movement"
       },
       "minecraft:behavior.move_towards_home_restriction": {
         "priority": 3,

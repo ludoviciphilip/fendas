@@ -39,6 +39,11 @@ function ensure() {
         e.addTag(n.tag);
         e.triggerEvent(n.raceEvent);
       }
+      if (!e.hasTag("fendas_fixo")) {
+        e.triggerEvent("fendas:fixar");
+        e.addTag("fendas_fixo");
+        e.teleport(n.pos);
+      }
       e.nameTag = n.name;
       // fica no posto
       const d = Math.hypot(e.location.x - n.pos.x, e.location.z - n.pos.z);

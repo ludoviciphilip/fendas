@@ -170,6 +170,11 @@ async function testBuild(p: SimulatedPlayer) {
   check("selo: só milagres e encantamentos", names() === "luz,maldicao", names());
   eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
   check("espada: só técnicas", names() === "brado", names());
+  eq.setEquipment(EquipmentSlot.Offhand, new ItemStack("fendas:cajado_aprendiz", 1));
+  check("espada + cajado na secundária: técnicas e feitiços", names() === "brado,orbe,maldicao", names());
+  eq.setEquipment(EquipmentSlot.Mainhand, undefined);
+  check("mão vazia + cajado na secundária: feitiços", names() === "orbe,maldicao", names());
+  eq.setEquipment(EquipmentSlot.Offhand, undefined);
   eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:emblema", 1));
   check("emblema: só a racial", abilitiesFor(p).length === 1 && !!abilitiesFor(p)[0].racial, names());
   eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:selo_sagrado", 1));

@@ -1168,6 +1168,17 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
     else if (hs.set === "arma" && m.school === "tecnica" && m.weapon !== "fists" && weaponOk(m.weapon, hs.kind)) push(id);
     else if (hs.set === "emblema" && m.school === "tecnica" && m.weapon === "fists") push(id);
   }
+  // v0.10.3: arma na principal + catalisador na secundária (estilo Elden Ring): as magias dele entram na lista da arma
+  if (hs.set === "arma") {
+    try {
+      const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""];
+      if (off)
+        for (const id of d.equip ?? []) {
+          const m = SKILLS[id];
+          if (m && (m.school === "encantamento" || (off.kind === "cajado" ? m.school === "feitico" : m.school === "milagre"))) push(id);
+        }
+    } catch {}
+  }
   if (hs.set === "emblema") {
     const race = RACE_BY_ID.get(d.race);
     if (race) push(race.ability);

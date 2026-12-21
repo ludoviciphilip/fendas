@@ -4069,6 +4069,17 @@ function abilitiesFor(p, hs = handSet(p)) {
     else if (hs.set === "arma" && m.school === "tecnica" && m.weapon !== "fists" && weaponOk(m.weapon, hs.kind)) push(id);
     else if (hs.set === "emblema" && m.school === "tecnica" && m.weapon === "fists") push(id);
   }
+  if (hs.set === "arma") {
+    try {
+      const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot7.Offhand)?.typeId ?? ""];
+      if (off)
+        for (const id of d.equip ?? []) {
+          const m = SKILLS[id];
+          if (m && (m.school === "encantamento" || (off.kind === "cajado" ? m.school === "feitico" : m.school === "milagre"))) push(id);
+        }
+    } catch {
+    }
+  }
   if (hs.set === "emblema") {
     const race = RACE_BY_ID.get(d.race);
     if (race) push(race.ability);
@@ -8500,6 +8511,11 @@ function ensure() {
         e.addTag(n.tag);
         e.triggerEvent(n.raceEvent);
       }
+      if (!e.hasTag("fendas_fixo")) {
+        e.triggerEvent("fendas:fixar");
+        e.addTag("fendas_fixo");
+        e.teleport(n.pos);
+      }
       e.nameTag = n.name;
       const d = Math.hypot(e.location.x - n.pos.x, e.location.z - n.pos.z);
       if (d > 2.5) e.teleport(n.pos);
@@ -9362,7 +9378,9 @@ function onJoin(p) {
 var techAt = /* @__PURE__ */ new Map();
 function tryTech(p) {
   const hs = handSet(p);
-  if (hs?.set !== "arma" || nativeUse(hs.kind) || !getData(p).cls) return false;
+  if (!hs || !getData(p).cls) return false;
+  const empty = !p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot11.Mainhand);
+  if (!(hs.set === "arma" && !nativeUse(hs.kind)) && !(empty && (hs.set === "cajado" || hs.set === "selo"))) return false;
   if ((techAt.get(p.id) ?? 0) > system26.currentTick) return true;
   techAt.set(p.id, system26.currentTick + 6);
   system26.run(() => p.isSneaking ? cycleAbility(p) : castSelected(p));

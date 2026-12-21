@@ -1125,6 +1125,10 @@ def write_behavior():
             "remove": {"component_groups": remove},
         }
 
+    # v0.10.3: NPC de posto (Mercador, Oráculo): não anda, só olha para os jogadores
+    component_groups["fendas:fixo"] = {"minecraft:movement": {"value": 0}}
+    events["fendas:fixar"] = {"add": {"component_groups": ["fendas:fixo"]}}
+
     data = {
         "format_version": "1.26.0",
         "minecraft:entity": {
@@ -1154,7 +1158,7 @@ def write_behavior():
                 "minecraft:variant": {"value": 0},
                 "minecraft:behavior.look_at_player": {"priority": 1, "look_distance": 8, "probability": 0.5},
                 "minecraft:behavior.random_look_around": {"priority": 2},
-                "minecraft:home": {"restriction_radius": 5, "restriction_type": "none"},
+                "minecraft:home": {"restriction_radius": 6, "restriction_type": "random_movement"},
                 "minecraft:behavior.move_towards_home_restriction": {"priority": 3, "speed_multiplier": 0.8},
                 "minecraft:behavior.random_stroll": {"priority": 4, "speed_multiplier": 0.5, "interval": 180},
             },
