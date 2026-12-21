@@ -1,0 +1,138 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "bedrock",
+		"box_uv": true
+	},
+	"name": "teste",
+	"model_identifier": "",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 16,
+		"height": 16
+	},
+	"elements": [
+		{
+			"name": "c",
+			"box_uv": true,
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"from": [
+				-4,
+				0,
+				-2
+			],
+			"to": [
+				4,
+				12,
+				2
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				0,
+				6,
+				0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4,
+						4,
+						12,
+						16
+					]
+				},
+				"east": {
+					"uv": [
+						0,
+						4,
+						4,
+						16
+					]
+				},
+				"south": {
+					"uv": [
+						16,
+						4,
+						24,
+						16
+					]
+				},
+				"west": {
+					"uv": [
+						12,
+						4,
+						16,
+						16
+					]
+				},
+				"up": {
+					"uv": [
+						12,
+						4,
+						4,
+						0
+					]
+				},
+				"down": {
+					"uv": [
+						20,
+						0,
+						12,
+						4
+					]
+				}
+			},
+			"type": "cube",
+			"uuid": "d5f289db-680e-4012-abee-c4df6227b835"
+		}
+	],
+	"groups": [
+		{
+			"name": "body",
+			"uuid": "c9aefd5a-0582-44e9-9154-f937d6a90452",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"export": true,
+			"visibility": true,
+			"mirror_uv": false,
+			"reset": false,
+			"color": 0,
+			"autouv": 0,
+			"shade": true,
+			"locked": false
+		}
+	],
+	"outliner": [
+		{
+			"uuid": "c9aefd5a-0582-44e9-9154-f937d6a90452",
+			"isOpen": false,
+			"children": [
+				"d5f289db-680e-4012-abee-c4df6227b835"
+			]
+		}
+	],
+	"textures": [],
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {},
+	"ai_used": true,
+	"ai_agents": "headless-call"
+}
