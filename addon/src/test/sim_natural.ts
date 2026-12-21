@@ -37,9 +37,19 @@ export async function runSimNatural() {
       if (v) {
         ok++;
         p.teleport({ x: v.center.x, y: v.center.y + 25, z: v.center.z }, { dimension: ow });
+        const area = "simnat_vila";
+        const tam = world.tickingAreaManager;
+        if (tam.hasTickingArea(area)) tam.removeTickingArea(area);
+        await Promise.race([tam.createTickingArea(area, { dimension: ow, from: { x: v.center.x - 40, y: 0, z: v.center.z - 40 }, to: { x: v.center.x + 40, y: 100, z: v.center.z + 40 } }), wait(400)]);
         const count = () => { try { return ow.getEntities({ type: "fendas:npc", tags: ["vila:" + v.id] }); } catch { return []; } };
         for (let i = 0; i < 20 && count().length < v.posts.length; i++) await wait(20);
         const npcs = count();
+        const roof = v.posts.filter((q) => {
+          const y = Math.round(q.pos.y);
+          for (let k = 2; k < 14; k++) if (!(ow.getBlock({ x: q.pos.x, y: y + k, z: q.pos.z })?.isAir ?? true)) return false; // tem teto em cima
+          return y - v.center.y > 3;
+        });
+        check(`vila ${v.raceId}: ninguém no telhado`, roof.length === 0, roof.map((q) => q.role + "@" + Math.round(q.pos.y - v.center.y)).join(","));
         log("[simnatural] postos", v.posts.map((q) => `${q.role}@${Math.round(q.pos.y - v.center.y)} carregado=${ow.isChunkLoaded(q.pos)}`).join(" "), "| jogador", Math.round(p.location.x), Math.round(p.location.y), Math.round(p.location.z), "| npcs perto", ow.getEntities({ type: "fendas:npc", location: v.center, maxDistance: 60 }).length);
         check(`vila ${v.raceId} nasceu ao chegar a 240 blocos`, npcs.length > 0, `${Math.round((system.currentTick - t0) / 20)} s, ${npcs.length} NPCs, dist. do ponto ${Math.round(Math.hypot(v.center.x - t.cx, v.center.z - t.cz))}`);
       } else log("[simnatural] sem vila em", t.cx, t.cz, "bioma", (() => { try { return ow.getBiome({ x: t.cx - 240, y: 64, z: t.cz }).id; } catch { return "?"; } })());

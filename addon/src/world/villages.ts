@@ -1393,6 +1393,17 @@ function saveVillages(v: VillageRecord[]) {
   worldSet("villages", v);
 }
 
+/** primeiro lugar em que dá pra ficar em pé, subindo a partir de y0-1: bloco firme embaixo e 2 de ar */
+function floorAt(dim: Dimension, x: number, z: number, y0: number): number | undefined {
+  try {
+    for (let y = y0 - 1; y <= y0 + 14; y++) {
+      const under = dim.getBlock({ x, y: y - 1, z });
+      if (!under || under.isAir || under.isLiquid) continue;
+      if (dim.getBlock({ x, y, z })?.isAir && dim.getBlock({ x, y: y + 1, z })?.isAir) return y;
+    }
+  } catch {}
+  return undefined;
+}
 const npcErr = new Set<string>(); // loga cada posto com erro uma vez só
 function registerVillageRecord(plan: VillagePlan, center: Vector3, siteId: string) {
   const dim = world.getDimension("overworld");
@@ -1401,11 +1412,14 @@ function registerVillageRecord(plan: VillagePlan, center: Vector3, siteId: strin
   const posts: VillagePost[] = plan.posts.map((p, i) => {
     const x = Math.round(center.x + p.dx);
     const z = Math.round(center.z + p.dz);
-    let y = Math.round(center.y);
-    try {
-      const top = dim.getTopmostBlock({ x, z });
-      if (top && top.y < 310) y = top.y + 1;
-    } catch {}
+    // v0.11.10: o PISO, não o topo (getTopmostBlock punha mestre/moradores/guarda em cima do telhado).
+    // Prédio erguido (postos Ventanos, dy > 0) começa a procurar na altura da plataforma.
+    const b = plan.buildings.find((q) => {
+      const def = BUILDINGS.get(Array.isArray(q.buildingId) ? q.buildingId[0] : q.buildingId);
+      const half = def ? Math.max(def.w, def.d) / 2 + 1 : 4;
+      return (q.dy ?? 0) > 0 && Math.abs(q.dx - p.dx) <= half && Math.abs(q.dz - p.dz) <= half;
+    });
+    const y = floorAt(dim, x, z, Math.round(center.y) + (b?.dy ?? 0)) ?? Math.round(center.y);
     return { tag: `vila_post:${siteId}:${i}`, role: p.role, pos: { x: x + 0.5, y, z: z + 0.5 }, name: r.pick(race.names), chainId: p.chainId };
   });
   const list = villages();
