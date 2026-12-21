@@ -10,22 +10,33 @@ import { allVillages } from "../world/villages";
 function charFor(id: string): string {
   if (id === "minecraft:air") return ".";
   if (id.includes("water")) return "~";
-  if (id.includes("dirt_path")) return ":";
+  if (id.includes("dirt_path") || id.includes("scaffolding")) return ":";
   if (id.includes("farmland") || id === "minecraft:wheat") return "f";
   if (id.includes("mycelium") || id.includes("moss_block") || id.includes("grass") || id.includes("coarse_dirt") || id.includes("mud") || id.includes("dirt") || id.includes("podzol")) return ",";
   if (id.includes("sand") || id.includes("gravel")) return "s";
   if (id.includes("moss_carpet")) return ";";
-  if (id.includes("lantern") || id.includes("shroomlight") || id.includes("sea_pickle") || id.includes("glowstone")) return "*";
+  if (id.includes("lantern") || id.includes("shroomlight") || id.includes("sea_pickle") || id.includes("glowstone") || id.includes("end_rod") || id.includes("copper_bulb")) return "*";
   if (id.includes("mushroom")) return "m";
-  if (id.includes("fence") || id.includes("wall")) return "|";
+  if (id.includes("fence") || id.includes("wall") || id.includes("iron_bars")) return "|";
   if (id.includes("leaves") || id.includes("azalea")) return "L";
-  if (id.includes("log") || id.includes("planks") || id.includes("hay") || id.includes("slab") || id.includes("stairs") || id.includes("trapdoor")) return "w";
-  if (id.includes("stone") || id.includes("cobble")) return "#";
-  if (id.includes("chest") || id.includes("barrel") || id.includes("furnace") || id.includes("anvil") || id.includes("smoker") || id.includes("crafting") || id.includes("cartography") || id.includes("loom") || id.includes("lectern") || id.includes("bookshelf")) return "C";
+  if (id.includes("copper")) return "c";
+  if (id.includes("amethyst")) return "A";
+  if (id.includes("wool") || id.includes("bone_block") || id.includes("bamboo")) return "b";
+  if (id.includes("glass") || id.includes("tinted_glass")) return "g";
+  if (id.includes("terracotta") || id.includes("red_sand")) return "T";
+  if (id.includes("vine") || id.includes("fern") || id.includes("sapling") || id.includes("dripleaf") || id.includes("bush") || id.includes("spore") || id.includes("fungus") || id.includes("nylium") || id.includes("roots_block")) return "L";
+  if (id.includes("log") || id.includes("planks") || id.includes("hay") || id.includes("slab") || id.includes("stairs") || id.includes("trapdoor") || id.includes("roots")) return "w";
+  if (id.includes("stone") || id.includes("cobble") || id.includes("calcite") || id.includes("tuff") || id.includes("quartz") || id.includes("deepslate") || id.includes("concrete")) return "#";
+  if (id.includes("chest") || id.includes("barrel") || id.includes("furnace") || id.includes("anvil") || id.includes("smoker") || id.includes("crafting") || id.includes("cartography") || id.includes("loom") || id.includes("lectern") || id.includes("bookshelf") || id.includes("smithing") || id.includes("composter") || id.includes("cauldron") || id.includes("bell") || id.includes("lightning_rod")) return "C";
   if (id.includes("bed")) return "B";
   if (id.includes("flower") || id.includes("allium") || id.includes("cornflower") || id.includes("petals") || id.includes("bluet") || id.includes("tulip")) return "F";
   if (id.includes("ladder") || id.includes("trapdoor") || id.includes("sign") || id.includes("door") || id.includes("chain")) return "d";
   if (id.includes("dripstone") || id.includes("lily_pad")) return "p";
+  if (id.includes("campfire")) return "^";
+  if (id.includes("coral")) return "~";
+  if (id.includes("granite") || id.includes("diorite") || id.includes("andesite") || id.includes("clay")) return "#";
+  if (id.includes("snow") || id.includes("ice")) return "n";
+  if (id.includes("_ore")) return "o";
   return "?";
 }
 
@@ -75,23 +86,29 @@ function dumpVillage(label: string, center: Vector3, radius: number) {
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 
+const RADIUS_BY_RACE: Record<string, number> = {
+  herdeiro: 44,
+  feerico: 35,
+  shadar: 42,
+  mudapele: 35,
+  ventano: 45,
+  forjado: 38,
+};
+
 async function dumpAll() {
   const vs = allVillages();
-  const vH = vs.filter((v) => v.raceId === "herdeiro").pop();
-  const vF = vs.filter((v) => v.raceId === "feerico").pop();
-  if (!vH && !vF) {
-    log("VDUMP: nenhuma vila registrada ainda — rode fendas:simvila antes");
+  if (vs.length === 0) {
+    log("VDUMP: nenhuma vila registrada ainda — rode fendas:simvila / fendas:simvila2 antes");
     return;
   }
   const dim = world.getDimension("overworld");
   const tam = world.tickingAreaManager;
   const areas: string[] = [];
-  for (const [label, v, radius] of [
-    ["H", vH, 44],
-    ["F", vF, 35],
-  ] as const) {
-    if (!v) continue;
-    const id = "dumpvila_" + label;
+  const latest = new Map<string, (typeof vs)[number]>();
+  for (const v of vs) latest.set(v.raceId, v); // allVillages() está em ordem de criação — pega a última de cada raça
+  for (const [raceId, v] of latest) {
+    const radius = RADIUS_BY_RACE[raceId] ?? 40;
+    const id = "dumpvila_" + raceId;
     areas.push(id);
     try {
       if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
@@ -102,8 +119,7 @@ async function dumpAll() {
     } catch {}
   }
   await wait(20);
-  if (vH) dumpVillage("herdeiro", vH.center, 44);
-  if (vF) dumpVillage("feerico", vF.center, 35);
+  for (const [raceId, v] of latest) dumpVillage(raceId, v.center, RADIUS_BY_RACE[raceId] ?? 40);
   for (const id of areas) {
     try {
       if (tam.hasTickingArea(id)) tam.removeTickingArea(id);

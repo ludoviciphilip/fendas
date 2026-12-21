@@ -9191,12 +9191,23 @@ function key2(type, rx, rz) {
 function regionOf(v, size) {
   return Math.floor(v / size);
 }
-function candidateFor(type, rx, rz, size) {
-  const r = rng(hashStr(`${getSalt()}:${type}:${rx},${rz}`));
+function candidateFor(type, rx, rz, size, posSeed) {
+  const r = rng(hashStr(`${getSalt()}:${posSeed ?? type}:${rx},${rz}`));
   const margin = Math.round(size * 0.1);
   const cx = rx * size + margin + Math.floor(r.next() * (size - margin * 2));
   const cz = rz * size + margin + Math.floor(r.next() * (size - margin * 2));
   return { type, rx, rz, status: "pending", cx, cz };
+}
+function groupOwnerMap() {
+  return worldGet("village_owners", {});
+}
+function groupOwner(group, rx, rz) {
+  return groupOwnerMap()[`${group}:${rx},${rz}`];
+}
+function setGroupOwner(group, rx, rz, typeId) {
+  const map = groupOwnerMap();
+  map[`${group}:${rx},${rz}`] = typeId;
+  worldSet("village_owners", map);
 }
 function worldSpawnXZ() {
   const sp = world23.getDefaultSpawnLocation();
@@ -9314,6 +9325,7 @@ async function tryGenerate(def2, rec, sites) {
 var generatingNow = /* @__PURE__ */ new Set();
 function tick3() {
   const sites = loadSites();
+  const dim = overworld();
   let dirty3 = false;
   for (const p of world23.getAllPlayers()) {
     if (p.dimension.id !== "overworld") continue;
@@ -9330,12 +9342,41 @@ function tick3() {
           const id = key2(def2.id, rx, rz);
           let rec = sites[id];
           if (!rec) {
-            rec = candidateFor(def2.id, rx, rz, size);
+            rec = candidateFor(def2.id, rx, rz, size, def2.group);
             sites[id] = rec;
             dirty3 = true;
           }
           if (rec.status !== "pending") continue;
           if (distXZ(loc, { x: rec.cx, y: 0, z: rec.cz }) > trig) continue;
+          if (def2.group) {
+            const owner = groupOwner(def2.group, rx, rz);
+            if (owner && owner !== def2.id) {
+              rec.status = "skipped";
+              sites[id] = rec;
+              dirty3 = true;
+              continue;
+            }
+            if (!owner) {
+              let biome = "";
+              try {
+                if (dim.isChunkLoaded({ x: rec.cx, y: 64, z: rec.cz })) biome = dim.getBiome({ x: rec.cx, y: 64, z: rec.cz }).id;
+              } catch {
+              }
+              if (biome) {
+                const siblings = [...TYPES.values()].filter((d) => d.group === def2.group);
+                const matches = siblings.filter((d) => d.biomePrefer?.some((b) => biome.includes(b)));
+                const pool = matches.length ? matches : siblings;
+                const winner = rng(hashStr(`${getSalt()}:groupowner:${def2.group}:${rx},${rz}`)).pick(pool);
+                setGroupOwner(def2.group, rx, rz, winner.id);
+                if (winner.id !== def2.id) {
+                  rec.status = "skipped";
+                  sites[id] = rec;
+                  dirty3 = true;
+                  continue;
+                }
+              }
+            }
+          }
           if (generatingNow.has(id)) continue;
           generatingNow.add(id);
           void tryGenerate(def2, rec, sites).finally(() => generatingNow.delete(id));
@@ -9845,6 +9886,624 @@ registerBuilding({
     yield;
   }
 });
+var SHA_WALL = "minecraft:polished_blackstone";
+var SHA_WALL2 = "minecraft:blackstone";
+var SHA_FLOOR = "minecraft:cracked_deepslate_bricks";
+var SHA_ROOF = "minecraft:polished_blackstone_brick_slab";
+var SHA_WINDOW = "minecraft:tinted_glass";
+var SHA_LIGHT = "minecraft:soul_lantern";
+function* shadarShell(dim, origin, w, d, facing, h) {
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y, origin.y, SHA_FLOOR);
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + 1, origin.y + h, SHA_WALL);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, origin.y + 1, origin.y + h - 1, "minecraft:air");
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + h + 1, origin.y + h + 1, SHA_ROOF);
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, d - 2, origin.y + 2, SHA_LIGHT);
+  setLocal(dim, origin, w, d, facing, 1, Math.floor(d / 2), origin.y + 2, SHA_WINDOW);
+  setLocal(dim, origin, w, d, facing, w - 2, Math.floor(d / 2), origin.y + 2, SHA_WINDOW);
+  yield;
+}
+function registerShadarCasa(id, variant) {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 4,
+    build: function* (dim, origin, facing) {
+      const w = 7, d = 7, h = 4;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* shadarShell(dim, origin, w, d, facing, h);
+      setLocal(dim, origin, w, d, facing, 2, 4, origin.y + 1, "minecraft:black_bed");
+      setLocal(dim, origin, w, d, facing, 2, 5, origin.y + 1, "minecraft:black_bed");
+      if (variant === "mestre") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:cartography_table");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:chain");
+        setLocal(dim, origin, w, d, facing, 5, 5, origin.y + 1, "minecraft:bookshelf");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:amethyst_shard", 4],
+          ["fendas:pergaminho", 1]
+        ], r);
+      } else if (variant === "guarda") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:cobbled_deepslate_wall");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:arrow", 10],
+          ["minecraft:iron_ingot", 3]
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, variant === "morador1" ? "minecraft:cauldron" : "minecraft:loom");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:string", 4],
+          ["minecraft:chain", 3]
+        ], r);
+      }
+      yield;
+    }
+  });
+}
+registerShadarCasa("shadar_casa_mestre", "mestre");
+registerShadarCasa("shadar_casa_guarda", "guarda");
+registerShadarCasa("shadar_casa_morador1", "morador1");
+registerShadarCasa("shadar_casa_morador2", "morador2");
+registerBuilding({
+  id: "shadar_torre_veu",
+  w: 7,
+  d: 7,
+  h: 13,
+  build: function* (dim, origin, facing) {
+    const w = 7, d = 7, h = 13;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, SHA_FLOOR);
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + h, SHA_WALL2);
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + h - 1, "minecraft:air");
+    yield;
+    const midX = Math.floor(w / 2);
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 2, "minecraft:air");
+    for (let i = 1; i <= h - 2; i++) setLocal(dim, origin, w, d, facing, 1, 1, y0 + i, "minecraft:ladder");
+    setLocal(dim, origin, w, d, facing, midX, d - 2, y0 + 2, SHA_LIGHT);
+    setLocal(dim, origin, w, d, facing, 1, 3, y0 + 3, SHA_WINDOW);
+    setLocal(dim, origin, w, d, facing, w - 2, 3, y0 + 3, SHA_WINDOW);
+    yield;
+    for (const [lx, lz] of [[0, 3], [w - 1, 3], [3, 0], [3, d - 1]]) {
+      for (let dy = 2; dy <= h - 2; dy += 3) setLocal(dim, origin, w, d, facing, lx, lz, y0 + dy, "minecraft:chain");
+    }
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + h + 1, y0 + h + 1, "minecraft:polished_blackstone_bricks");
+    setLocal(dim, origin, w, d, facing, midX, Math.floor(d / 2), y0 + h + 2, "minecraft:crying_obsidian");
+    setLocal(dim, origin, w, d, facing, midX, Math.floor(d / 2), y0 + h + 3, SHA_LIGHT);
+    setLocal(dim, origin, w, d, facing, midX, Math.floor(d / 2), y0 + h + 4, SHA_LIGHT);
+    const r = rng(hashStr(`${origin.x},${origin.z}:torre_veu`));
+    setLocal(dim, origin, w, d, facing, midX, 4, y0 + 1, "minecraft:lectern");
+    setLocal(dim, origin, w, d, facing, midX - 1, 4, y0 + 1, "minecraft:chest");
+    placeChest3(dim, { x: origin.x + rotXZ(midX - 1, 4, w, d, facing).x, y: y0 + 1, z: origin.z + rotXZ(midX - 1, 4, w, d, facing).z }, [
+      ["minecraft:ender_pearl", 2],
+      ["minecraft:echo_shard", 1],
+      ["fendas:pergaminho", 1]
+    ], r);
+    yield;
+  }
+});
+registerBuilding({
+  id: "shadar_mercado",
+  w: 7,
+  d: 5,
+  h: 4,
+  build: function* (dim, origin, facing) {
+    const w = 7, d = 5;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, SHA_FLOOR);
+    yield;
+    for (const [lx, lz] of [[0, 0], [w - 1, 0], [0, d - 1], [w - 1, d - 1]])
+      fillLocal(dim, origin, w, d, facing, lx, lz, lx, lz, y0 + 1, y0 + 3, "minecraft:polished_blackstone_bricks");
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 4, y0 + 4, SHA_ROOF);
+    setLocal(dim, origin, w, d, facing, 1, 1, y0 + 1, "minecraft:barrel");
+    setLocal(dim, origin, w, d, facing, 5, 1, y0 + 1, "minecraft:barrel");
+    setLocal(dim, origin, w, d, facing, 3, 1, y0 + 1, "minecraft:budding_amethyst");
+    setLocal(dim, origin, w, d, facing, 3, 2, y0 + 1, "minecraft:amethyst_cluster");
+    setLocal(dim, origin, w, d, facing, 2, 2, y0 + 2, SHA_LIGHT);
+    setLocal(dim, origin, w, d, facing, 4, 2, y0 + 2, SHA_LIGHT);
+    setLocal(dim, origin, w, d, facing, 3, 3, y0 + 2, "minecraft:amethyst_block");
+    yield;
+  }
+});
+registerBuilding({
+  id: "shadar_posto_missoes",
+  w: 5,
+  d: 3,
+  h: 4,
+  build: function* (dim, origin, facing) {
+    const w = 5, d = 3;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, SHA_FLOOR);
+    for (const [lx, lz] of [[0, 0], [w - 1, 0]]) fillLocal(dim, origin, w, d, facing, lx, lz, lx, lz, y0 + 1, y0 + 3, SHA_WALL2);
+    setLocal(dim, origin, w, d, facing, 2, 0, y0 + 1, "minecraft:oak_sign");
+    setLocal(dim, origin, w, d, facing, 2, 1, y0 + 3, "minecraft:chain");
+    setLocal(dim, origin, w, d, facing, 2, 1, y0 + 2, "minecraft:chain");
+    setLocal(dim, origin, w, d, facing, 2, 1, y0 + 1, SHA_LIGHT);
+    yield;
+  }
+});
+registerBuilding({
+  id: "shadar_gruta",
+  w: 7,
+  d: 5,
+  h: 4,
+  build: function* (dim, origin, facing) {
+    const w = 7, d = 5;
+    const y0 = origin.y;
+    const r = rng(hashStr(`${origin.x},${origin.z}:gruta`));
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, "minecraft:deepslate");
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + 3, "minecraft:deepslate_bricks");
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + 3, "minecraft:air");
+    for (let i = 0; i < 8; i++) {
+      setLocal(dim, origin, w, d, facing, r.int(1, w - 2), r.int(1, d - 2), y0 + r.int(1, 2), r.chance(0.5) ? "minecraft:amethyst_cluster" : "minecraft:budding_amethyst");
+    }
+    setLocal(dim, origin, w, d, facing, Math.floor(w / 2), 0, y0 + 1, "minecraft:air");
+    yield;
+  }
+});
+function* shadarDecorate(dim, center, siteId) {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  yield* ring2(dim, center, groundY + 1, 32, 2, SHA_WALL2, 0, 0);
+  yield;
+  for (let a = 0; a < 360; a += 60) {
+    const rad = a * Math.PI / 180;
+    const x = Math.round(center.x + Math.cos(rad) * 32);
+    const z = Math.round(center.z + Math.sin(rad) * 32);
+    trySet(dim, { x, y: groundY + 2, z }, "minecraft:chain");
+  }
+  yield;
+  trySet(dim, { x: Math.round(center.x) + 4, y: groundY + 1, z: Math.round(center.z) + 2 }, "minecraft:crying_obsidian");
+  for (let i = 0; i < 5; i++) {
+    const x = Math.round(center.x) + r.int(-25, 25);
+    const z = Math.round(center.z) + r.int(-25, 25);
+    trySet(dim, { x, y: groundY + 1, z }, "minecraft:polished_blackstone_wall");
+  }
+  yield;
+}
+var MUD_WALL = "minecraft:bamboo_planks";
+var MUD_POST = "minecraft:mangrove_roots";
+var MUD_ROOF = "minecraft:brown_wool";
+var MUD_FLOOR = "minecraft:mud";
+function* mudapeleTenda(dim, origin, w, d, facing, h, r) {
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y, origin.y, r.chance(0.5) ? MUD_FLOOR : "minecraft:coarse_dirt");
+  yield;
+  for (const [lx, lz] of [[0, 0], [w - 1, 0], [0, d - 1], [w - 1, d - 1]]) fillLocal(dim, origin, w, d, facing, lx, lz, lx, lz, origin.y + 1, origin.y + h, MUD_POST);
+  fillLocal(dim, origin, w, d, facing, 1, 0, w - 2, d - 1, origin.y + 1, origin.y + h - 1, MUD_WALL);
+  fillLocal(dim, origin, w, d, facing, 0, 1, w - 1, d - 2, origin.y + 1, origin.y + h - 1, MUD_WALL);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, origin.y + 1, origin.y + h - 1, "minecraft:air");
+  yield;
+  for (let lx = 0; lx < w; lx++)
+    for (let lz = 0; lz < d; lz++) {
+      const edge = lx === 0 || lx === w - 1 || lz === 0 || lz === d - 1;
+      setLocal(dim, origin, w, d, facing, lx, lz, origin.y + h + (edge ? 0 : r.chance(0.5) ? 1 : 0), MUD_ROOF);
+    }
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
+  trySet(dim, { x: origin.x + rotXZ(midX, -1, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(midX, -1, w, d, facing).z }, "minecraft:campfire");
+  setLocal(dim, origin, w, d, facing, 1, d - 2, origin.y + 1, "minecraft:lantern");
+  yield;
+}
+function registerMudapeleTenda(id, variant) {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 4,
+    build: function* (dim, origin, facing) {
+      const w = 7, d = 7, h = 4;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* mudapeleTenda(dim, origin, w, d, facing, h, r);
+      if (variant === "mercador") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:barrel");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:leather", 6],
+          ["minecraft:bone", 8]
+        ], r);
+      } else if (variant === "mestre") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:bone_block");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:lectern");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:bone_meal", 6],
+          ["fendas:pergaminho", 1]
+        ], r);
+      } else if (variant === "missoes") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:composter");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:feather", 6],
+          ["minecraft:nautilus_shell", 1]
+        ], r);
+      } else if (variant === "guarda") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:bone_block");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:bone", 10],
+          ["minecraft:arrow", 8]
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, variant === "morador1" ? "minecraft:cauldron" : "minecraft:composter");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:leather", 4],
+          ["minecraft:sweet_berries", 6]
+        ], r);
+      }
+      yield;
+    }
+  });
+}
+registerMudapeleTenda("mudapele_tenda_mercador", "mercador");
+registerMudapeleTenda("mudapele_tenda_mestre", "mestre");
+registerMudapeleTenda("mudapele_tenda_missoes", "missoes");
+registerMudapeleTenda("mudapele_tenda_guarda", "guarda");
+registerMudapeleTenda("mudapele_tenda_morador1", "morador1");
+registerMudapeleTenda("mudapele_tenda_morador2", "morador2");
+registerBuilding({
+  id: "mudapele_totem",
+  w: 5,
+  d: 5,
+  h: 10,
+  build: function* (dim, origin, facing) {
+    const w = 5, d = 5, h = 10;
+    const r = rng(hashStr(`${origin.x},${origin.z}:totem`));
+    const cx = 2, cz = 2;
+    fillLocal(dim, origin, w, d, facing, cx, cz, cx, cz, origin.y, origin.y + h, r.chance(0.5) ? "minecraft:bone_block" : "minecraft:jungle_log");
+    yield;
+    const theme = r.pick(["raposa", "lobo", "urso", "corvo"]);
+    if (theme === "corvo") {
+      for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) setLocal(dim, origin, w, d, facing, cx + dx, cz + dz, origin.y + h, "minecraft:feather");
+      setLocal(dim, origin, w, d, facing, cx, cz, origin.y + h + 1, "minecraft:bone_block");
+    } else if (theme === "urso") {
+      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) setLocal(dim, origin, w, d, facing, cx + dx, cz + dz, origin.y + h, "minecraft:bone_block");
+    } else {
+      setLocal(dim, origin, w, d, facing, cx - 1, cz, origin.y + h, "minecraft:bone_block");
+      setLocal(dim, origin, w, d, facing, cx + 1, cz, origin.y + h, "minecraft:bone_block");
+    }
+    yield;
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2;
+      const x = cx + Math.round(Math.cos(a) * 2);
+      const z = cz + Math.round(Math.sin(a) * 2);
+      if (x >= 0 && x < w && z >= 0 && z < d) setLocal(dim, origin, w, d, facing, x, z, origin.y + 3, r.chance(0.5) ? "minecraft:white_wool" : "minecraft:brown_wool");
+    }
+    trySet(dim, { x: origin.x + rotXZ(cx, -1, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(cx, -1, w, d, facing).z }, "minecraft:campfire");
+    yield;
+  }
+});
+registerBuilding({
+  id: "mudapele_curtume",
+  w: 5,
+  d: 5,
+  h: 3,
+  build: function* (dim, origin, facing) {
+    const w = 5, d = 5;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, MUD_FLOOR);
+    setLocal(dim, origin, w, d, facing, 1, 1, y0 + 1, "minecraft:composter");
+    setLocal(dim, origin, w, d, facing, 3, 1, y0 + 1, "minecraft:cauldron");
+    setLocal(dim, origin, w, d, facing, 2, 2, y0 + 1, "minecraft:cauldron");
+    trySet(dim, { x: origin.x + rotXZ(2, -1, w, d, facing).x, y: y0 + 1, z: origin.z + rotXZ(2, -1, w, d, facing).z }, "minecraft:campfire");
+    yield;
+  }
+});
+function* mudapeleDecorate(dim, center, siteId) {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  for (let i = 0; i < 10; i++) {
+    const a = r.next() * Math.PI * 2;
+    const rad = 10 + r.next() * 20;
+    const x = Math.round(center.x + Math.cos(a) * rad);
+    const z = Math.round(center.z + Math.sin(a) * rad);
+    trySet(dim, { x, y: groundY + 1, z }, r.chance(0.3) ? "minecraft:campfire" : r.chance(0.5) ? "minecraft:bone" : "minecraft:hanging_roots");
+    if (i % 4 === 0) yield;
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = r.next() * Math.PI * 2;
+    const rad = 14 + r.next() * 16;
+    const x = Math.round(center.x + Math.cos(a) * rad);
+    const z = Math.round(center.z + Math.sin(a) * rad);
+    trySet(dim, { x, y: groundY + 2, z }, "minecraft:hanging_roots");
+    trySet(dim, { x, y: groundY, z }, "minecraft:moss_block");
+  }
+  yield;
+}
+var VEN_WALL = "minecraft:calcite";
+var VEN_WALL2 = "minecraft:tuff_bricks";
+var VEN_FLOOR = "minecraft:quartz_bricks";
+var VEN_WINDOW = "minecraft:glass";
+var VEN_LIGHT = "minecraft:sea_lantern";
+function* ventanoShell(dim, origin, w, d, facing, h) {
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y, origin.y, VEN_FLOOR);
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + 1, origin.y + h, VEN_WALL);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, origin.y + 1, origin.y + h - 1, "minecraft:air");
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + h + 1, origin.y + h + 1, "minecraft:tuff_slab");
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, d - 2, origin.y + 2, VEN_LIGHT);
+  setLocal(dim, origin, w, d, facing, 1, Math.floor(d / 2), origin.y + 2, VEN_WINDOW);
+  setLocal(dim, origin, w, d, facing, w - 2, Math.floor(d / 2), origin.y + 2, VEN_WINDOW);
+  yield;
+}
+function registerVentanoPosto(id, variant) {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 4,
+    build: function* (dim, origin, facing) {
+      const w = 7, d = 7, h = 4;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* ventanoShell(dim, origin, w, d, facing, h);
+      setLocal(dim, origin, w, d, facing, 2, 4, origin.y + 1, "minecraft:white_bed");
+      setLocal(dim, origin, w, d, facing, 2, 5, origin.y + 1, "minecraft:white_bed");
+      if (variant === "mercador") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:copper_block");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:feather", 8],
+          ["minecraft:wind_charge", 2]
+        ], r);
+      } else if (variant === "mestre") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:lectern");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:bookshelf");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:wind_charge", 4],
+          ["fendas:pergaminho", 1]
+        ], r);
+      } else if (variant === "missoes") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:bell");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:copper_ingot", 4],
+          ["minecraft:feather", 4]
+        ], r);
+      } else if (variant === "guarda") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:lightning_rod");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:arrow", 10],
+          ["minecraft:wind_charge", 2]
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:loom");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:feather", 10]
+        ], r);
+      }
+      yield;
+    }
+  });
+}
+registerVentanoPosto("ventano_posto_mercador", "mercador");
+registerVentanoPosto("ventano_posto_mestre", "mestre");
+registerVentanoPosto("ventano_posto_missoes", "missoes");
+registerVentanoPosto("ventano_posto_guarda", "guarda");
+registerVentanoPosto("ventano_posto_morador1", "morador1");
+registerVentanoPosto("ventano_posto_morador2", "morador2");
+registerBuilding({
+  id: "ventano_observatorio",
+  w: 7,
+  d: 7,
+  h: 14,
+  build: function* (dim, origin, facing) {
+    const w = 7, d = 7, h = 14;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, VEN_FLOOR);
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + h, VEN_WALL2);
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + h - 1, "minecraft:air");
+    yield;
+    const midX = Math.floor(w / 2);
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 2, "minecraft:air");
+    for (let i = 1; i <= h - 2; i++) setLocal(dim, origin, w, d, facing, 1, 1, y0 + i, "minecraft:ladder");
+    setLocal(dim, origin, w, d, facing, midX, d - 2, y0 + 2, VEN_LIGHT);
+    setLocal(dim, origin, w, d, facing, 1, 3, y0 + 4, VEN_WINDOW);
+    setLocal(dim, origin, w, d, facing, w - 2, 3, y0 + 4, VEN_WINDOW);
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + h + 1, y0 + h + 1, "minecraft:white_concrete");
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      const lx = Math.round(midX + Math.cos(a) * 2.5);
+      const lz = Math.round(midX + Math.sin(a) * 2.5);
+      if (lx >= 0 && lx < w && lz >= 0 && lz < d) setLocal(dim, origin, w, d, facing, lx, lz, y0 + h + 2, i % 2 === 0 ? "minecraft:lightning_rod" : "minecraft:copper_block");
+    }
+    setLocal(dim, origin, w, d, facing, midX, midX, y0 + h + 2, "minecraft:lightning_rod");
+    setLocal(dim, origin, w, d, facing, midX, midX, y0 + h + 3, "minecraft:end_rod");
+    const r = rng(hashStr(`${origin.x},${origin.z}:observatorio`));
+    setLocal(dim, origin, w, d, facing, midX, 4, y0 + 1, "minecraft:lectern");
+    setLocal(dim, origin, w, d, facing, midX - 1, 4, y0 + 1, "minecraft:chest");
+    placeChest3(dim, { x: origin.x + rotXZ(midX - 1, 4, w, d, facing).x, y: y0 + 1, z: origin.z + rotXZ(midX - 1, 4, w, d, facing).z }, [
+      ["minecraft:wind_charge", 4],
+      ["fendas:cristal_brisa", 2],
+      ["fendas:pergaminho", 1]
+    ], r);
+    yield;
+  }
+});
+function* ventanoDecorate(dim, center, siteId) {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  for (let a = 0; a < 360; a += 40) {
+    const rad = a * Math.PI / 180;
+    const x = Math.round(center.x + Math.cos(rad) * 34);
+    const z = Math.round(center.z + Math.sin(rad) * 34);
+    trySet(dim, { x, y: groundY + 1, z }, "minecraft:white_concrete");
+    trySet(dim, { x, y: groundY + 2, z }, "minecraft:bell");
+  }
+  yield;
+  for (let i = 0; i < 4; i++) {
+    const a = r.next() * Math.PI * 2;
+    const rad1 = 12, rad2 = 26;
+    const steps = 10;
+    for (let s = 0; s <= steps; s++) {
+      const rr = rad1 + (rad2 - rad1) * s / steps;
+      const x = Math.round(center.x + Math.cos(a) * rr);
+      const z = Math.round(center.z + Math.sin(a) * rr);
+      const y = groundY + 5 + Math.round(2 * Math.sin(s / steps * Math.PI));
+      trySet(dim, { x, y, z }, "minecraft:scaffolding");
+      if (s % 2 === 0) trySet(dim, { x, y: y + 1, z }, "minecraft:chain");
+    }
+  }
+  yield;
+}
+var FORJ_COPPER_STAGES = ["minecraft:copper_block", "minecraft:exposed_copper", "minecraft:weathered_copper", "minecraft:oxidized_copper"];
+var FORJ_FLOOR = "minecraft:cobbled_deepslate";
+var FORJ_WINDOW = "minecraft:iron_bars";
+var FORJ_LIGHT = "minecraft:lantern";
+function* forjadoShell(dim, origin, w, d, facing, h, stage) {
+  const wallId = FORJ_COPPER_STAGES[stage % FORJ_COPPER_STAGES.length];
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y, origin.y, FORJ_FLOOR);
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + 1, origin.y + h, wallId);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, origin.y + 1, origin.y + h - 1, "minecraft:air");
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + h + 1, origin.y + h + 1, "minecraft:cobbled_deepslate_slab");
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, d - 2, origin.y + 2, FORJ_LIGHT);
+  setLocal(dim, origin, w, d, facing, 1, Math.floor(d / 2), origin.y + 2, FORJ_WINDOW);
+  setLocal(dim, origin, w, d, facing, w - 2, Math.floor(d / 2), origin.y + 2, FORJ_WINDOW);
+  setLocal(dim, origin, w, d, facing, midX - 1, 0, origin.y + 1, FORJ_COPPER_STAGES[(stage + 1) % 4]);
+  setLocal(dim, origin, w, d, facing, midX + 1, 0, origin.y + 1, FORJ_COPPER_STAGES[(stage + 1) % 4]);
+  yield;
+}
+function registerForjadoOficina(id, variant, stage) {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 4,
+    build: function* (dim, origin, facing) {
+      const w = 7, d = 7, h = 4;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* forjadoShell(dim, origin, w, d, facing, h, stage);
+      if (variant === "mercador") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:smithing_table");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:copper_ingot", 8],
+          ["minecraft:iron_ingot", 4]
+        ], r);
+      } else if (variant === "mestre") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:lectern");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:bookshelf");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:coal_block", 2],
+          ["fendas:pergaminho", 1]
+        ], r);
+      } else if (variant === "missoes") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:cartography_table");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:copper_ingot", 6],
+          ["minecraft:raw_copper", 6]
+        ], r);
+      } else if (variant === "guarda") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:anvil");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:arrow", 10],
+          ["minecraft:iron_ingot", 4]
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:furnace");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest3(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:raw_copper", 8],
+          ["minecraft:coal", 4]
+        ], r);
+      }
+      yield;
+    }
+  });
+}
+registerForjadoOficina("forjado_oficina_mercador", "mercador", 0);
+registerForjadoOficina("forjado_oficina_mestre", "mestre", 1);
+registerForjadoOficina("forjado_oficina_missoes", "missoes", 2);
+registerForjadoOficina("forjado_oficina_guarda", "guarda", 3);
+registerForjadoOficina("forjado_oficina_morador1", "morador1", 1);
+registerForjadoOficina("forjado_oficina_morador2", "morador2", 2);
+registerBuilding({
+  id: "forjado_coracao",
+  w: 9,
+  d: 9,
+  h: 6,
+  build: function* (dim, origin, facing) {
+    const w = 9, d = 9, h = 6;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, FORJ_FLOOR);
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + h, "minecraft:copper_block");
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + h - 1, "minecraft:air");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + h + 1, y0 + h + 1, "minecraft:oxidized_cut_copper_slab");
+    yield;
+    const midX = Math.floor(w / 2);
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 2, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, midX, y0 + 1, "minecraft:blast_furnace");
+    setLocal(dim, origin, w, d, facing, midX, midX, y0 + 2, FORJ_LIGHT);
+    setLocal(dim, origin, w, d, facing, 1, midX, y0 + 2, FORJ_WINDOW);
+    setLocal(dim, origin, w, d, facing, w - 2, midX, y0 + 2, FORJ_WINDOW);
+    yield;
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2;
+      const lx = Math.round(midX + Math.cos(a) * 3);
+      const lz = Math.round(midX + Math.sin(a) * 3);
+      if (lx >= 1 && lx < w - 1 && lz >= 1 && lz < d - 1) setLocal(dim, origin, w, d, facing, lx, lz, y0 + 1, "minecraft:copper_bulb");
+    }
+    const r = rng(hashStr(`${origin.x},${origin.z}:coracao`));
+    setLocal(dim, origin, w, d, facing, midX + 2, midX, y0 + 1, "minecraft:chest");
+    placeChest3(dim, { x: origin.x + rotXZ(midX + 2, midX, w, d, facing).x, y: y0 + 1, z: origin.z + rotXZ(midX + 2, midX, w, d, facing).z }, [
+      ["minecraft:copper_ingot", 10],
+      ["minecraft:netherite_scrap", 1],
+      ["fendas:pergaminho", 1]
+    ], r);
+    yield;
+  }
+});
+function* forjadoDecorate(dim, center, siteId) {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  for (let ring4 = 0; ring4 < 4; ring4++) {
+    yield* ring2(dim, center, groundY + 1, 14 + ring4 * 6, 2, FORJ_COPPER_STAGES[ring4], -1, 0);
+  }
+  yield;
+  for (let i = 0; i < 8; i++) {
+    const a = r.next() * Math.PI * 2;
+    const rad = 10 + r.next() * 20;
+    const x = Math.round(center.x + Math.cos(a) * rad);
+    const z = Math.round(center.z + Math.sin(a) * rad);
+    trySet(dim, { x, y: groundY + 1, z }, r.pick(["minecraft:raw_copper_block", "minecraft:copper_ore", "minecraft:deepslate_copper_ore"]));
+    if (i % 4 === 0) yield;
+  }
+  yield;
+}
 var RACE_SCHOOL = {
   herdeiro: "tecnica",
   shadar: "encantamento",
@@ -9901,17 +10560,29 @@ function registerVillage(plan) {
         if (!b) continue;
         const facing = bp.facing === "random" ? rPick.int(0, 3) : bp.facing !== void 0 ? bp.facing : facingTowardCenter(bp.dx, bp.dz);
         const { w: bw, d: bd } = rotDims(b.w, b.d, facing);
-        const origin = { x: Math.round(cx + bp.dx - bw / 2), y: groundY, z: Math.round(cz + bp.dz - bd / 2) };
+        const by = groundY + (bp.dy ?? 0);
+        const origin = { x: Math.round(cx + bp.dx - bw / 2), y: by, z: Math.round(cz + bp.dz - bd / 2) };
+        if (bp.dy && bp.dy > 0) {
+          for (const [cxo, czo] of [[0, 0], [bw - 1, 0], [0, bd - 1], [bw - 1, bd - 1]]) {
+            fillBox(dim, { x: origin.x + cxo, y: groundY, z: origin.z + czo }, { x: origin.x + cxo, y: by - 1, z: origin.z + czo }, "minecraft:scaffolding");
+          }
+          yield;
+        }
         yield* b.build(dim, origin, facing);
         const doorLocal = rotXZ(Math.floor(b.w / 2), -1, b.w, b.d, facing);
-        const door = { x: origin.x + doorLocal.x, y: groundY, z: origin.z + doorLocal.z };
-        yield* path(dim, { x: cx, y: groundY, z: cz }, door, groundY);
+        const door = { x: origin.x + doorLocal.x, y: by, z: origin.z + doorLocal.z };
+        if (bp.dy && bp.dy > 0) {
+          yield* path(dim, { x: cx, y: by, z: cz }, door, by, "minecraft:scaffolding");
+        } else {
+          yield* path(dim, { x: cx, y: groundY, z: cz }, door, groundY);
+        }
       }
       if (plan.decorate) yield* plan.decorate(dim, center, siteId);
     },
     onDone: (center, siteId) => registerVillageRecord(plan, center, siteId)
   };
-  registerStructureType(def2);
+  registerStructureType({ ...def2, group: "vila" });
+  if (plan.ambient) VILLAGE_AMBIENT.set(plan.raceId, plan.ambient);
 }
 function* ring2(dim, center, y, radius, step, id, gapCenterDeg, gapWidthDeg) {
   const n = Math.max(8, Math.round(2 * Math.PI * radius / step));
@@ -9992,6 +10663,23 @@ function* feericoDecorate(dim, center, siteId) {
     trySet(dim, { x, y: groundY + 2, z }, "minecraft:glow_lichen");
   }
   yield;
+}
+var VILLAGE_AMBIENT = /* @__PURE__ */ new Map();
+function ambientTick() {
+  const dim = world24.getDimension("overworld");
+  for (const v of villages()) {
+    const fn = VILLAGE_AMBIENT.get(v.raceId);
+    if (!fn) continue;
+    try {
+      if (!dim.isChunkLoaded(v.center)) continue;
+      if (playersNearSimple(dim, v.center, 64).length === 0) continue;
+      fn(dim, v.center);
+    } catch {
+    }
+  }
+}
+function playersNearSimple(dim, loc, r) {
+  return dim.getPlayers({ location: loc, maxDistance: r });
 }
 var ROLE_LABEL = {
   mercador: "Mercador",
@@ -10168,6 +10856,7 @@ function handleInteract(p, rec, post) {
 }
 function startVillages() {
   system27.runInterval(ensureNpcs, 20);
+  system27.runInterval(ambientTick, 30);
   world24.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     const tags = ev.target.getTags();
     const roleTag = tags.find((t) => t.startsWith("vila_role:"));
@@ -10244,7 +10933,12 @@ registerVillage({
     { role: "guarda", dx: 0, dz: -4 }
     // patrulha entre portão e praça
   ],
-  decorate: herdeiroDecorate
+  decorate: herdeiroDecorate,
+  ambient: (dim, center) => {
+    const top = { x: center.x + 1, y: center.y + 11, z: center.z - 1 };
+    fx(dim, "fendas:smoke", top, { color: COL.branco, radius: 0.3, count: 2, speed: 0.4, life: 40 });
+    if (rand.chance(0.3)) fx(dim, "fendas:embers", { x: center.x, y: center.y + 2, z: center.z }, { color: COL.fogo, count: 2 });
+  }
 });
 registerVillage({
   raceId: "feerico",
@@ -10268,7 +10962,185 @@ registerVillage({
     { role: "guarda", dx: 0, dz: 15 }
     // entrada da trilha
   ],
-  decorate: feericoDecorate
+  decorate: feericoDecorate,
+  ambient: (dim, center) => {
+    for (let i = 0; i < 3; i++) {
+      const a = rand.next() * Math.PI * 2;
+      const rad = rand.next() * 14;
+      fx(dim, "fendas:mote", { x: center.x + Math.cos(a) * rad, y: center.y + 1 + rand.next() * 3, z: center.z + Math.sin(a) * rad }, { color: COL.sagrado, count: 1, speed: 0.1, life: 60 });
+    }
+  }
+});
+CHAINS.set("vila_shadar:chain", {
+  id: "vila_shadar:chain",
+  title: "Ecos do V\xE9u",
+  steps: [
+    { type: "talk", text: "Converse com um Shadar-kai do enclave sobre os ecos que rondam a torre.", npcTag: "*" },
+    { type: "kill", text: "Famintos da Sombra se aproximam demais da luz do mercado noturno. Elimine 5.", mobMatch: "minecraft:zombie", need: 5 },
+    { type: "collect", text: "Leve 3 Fragmentos de Ametista ao posto de Miss\xF5es, para selar a Torre do V\xE9u.", item: "minecraft:amethyst_shard", need: 3 }
+  ],
+  rewardXp: 150,
+  rewardItems: [["minecraft:amethyst_shard", 4]],
+  rewardRep: { race: "shadar", amount: 10 }
+});
+CHAINS.set("vila_mudapele:chain", {
+  id: "vila_mudapele:chain",
+  title: "O chamado da Pele-M\xE3e",
+  steps: [
+    { type: "talk", text: "Converse com um Mudapele do acampamento sobre o chamado do totem.", npcTag: "*" },
+    { type: "kill", text: "Aranhas invadem o acampamento \xE0 noite. Elimine 5.", mobMatch: "minecraft:spider", need: 5 },
+    { type: "collect", text: "Leve 3 Couros ao posto de Miss\xF5es, para o curtume do bando.", item: "minecraft:leather", need: 3 }
+  ],
+  rewardXp: 150,
+  rewardItems: [["minecraft:cooked_beef", 6]],
+  rewardRep: { race: "mudapele", amount: 10 }
+});
+CHAINS.set("vila_ventano:chain", {
+  id: "vila_ventano:chain",
+  title: "O sino do Alto Vento",
+  steps: [
+    { type: "talk", text: "Converse com um Ventano dos postos sobre o sino que n\xE3o para de tocar.", npcTag: "*" },
+    { type: "kill", text: "Fantasmas do vento (esqueletos) rondam as pontes. Elimine 5.", mobMatch: "minecraft:skeleton", need: 5 },
+    { type: "collect", text: "Leve 3 Cargas de Vento ao posto de Miss\xF5es, para acalmar as correntes.", item: "minecraft:wind_charge", need: 3 }
+  ],
+  rewardXp: 150,
+  rewardItems: [["minecraft:feather", 8]],
+  rewardRep: { race: "ventano", amount: 10 }
+});
+CHAINS.set("vila_forjado:chain", {
+  id: "vila_forjado:chain",
+  title: "O n\xFAcleo que esfria",
+  steps: [
+    { type: "talk", text: "Converse com um Forjado da oficina sobre o n\xFAcleo que esfria.", npcTag: "*" },
+    { type: "kill", text: "Enxames de min\xE9rio corrompido (zumbis) atacam os t\xFAneis. Elimine 5.", mobMatch: "minecraft:zombie", need: 5 },
+    { type: "collect", text: "Leve 3 Lingotes de Cobre ao posto de Miss\xF5es, para reacender o Cora\xE7\xE3o da Oficina.", item: "minecraft:copper_ingot", need: 3 }
+  ],
+  rewardXp: 150,
+  rewardItems: [["minecraft:copper_ingot", 6]],
+  rewardRep: { race: "forjado", amount: 10 }
+});
+registerVillage({
+  raceId: "shadar",
+  landmarkBuilding: "shadar_torre_veu",
+  footprint: 40,
+  biomePrefer: ["dark_forest", "swamp", "taiga", "old_growth"],
+  buildings: [
+    { buildingId: "shadar_casa_mestre", dx: 16, dz: 6 },
+    { buildingId: "shadar_casa_guarda", dx: -16, dz: 6 },
+    { buildingId: "shadar_casa_morador1", dx: 14, dz: -14 },
+    { buildingId: "shadar_casa_morador2", dx: -14, dz: -14 },
+    { buildingId: "shadar_mercado", dx: 0, dz: 14 },
+    { buildingId: "shadar_posto_missoes", dx: 0, dz: 24, facing: 2 },
+    { buildingId: "shadar_gruta", dx: -8, dz: -2, facing: "random" }
+  ],
+  posts: [
+    { role: "mercador", dx: 0, dz: 11 },
+    // mercado noturno — único cluster de luz
+    { role: "mestre", dx: 16, dz: 3 },
+    { role: "missoes", dx: 0, dz: 21, chainId: "vila_shadar:chain" },
+    { role: "morador", dx: 14, dz: -11 },
+    { role: "morador", dx: -14, dz: -11 },
+    { role: "guarda", dx: -16, dz: 3 }
+  ],
+  decorate: shadarDecorate,
+  ambient: (dim, center) => {
+    for (let i = 0; i < 2; i++) {
+      const a = rand.next() * Math.PI * 2;
+      const rad = rand.next() * 20;
+      fx(dim, "fendas:mist", { x: center.x + Math.cos(a) * rad, y: center.y, z: center.z + Math.sin(a) * rad }, { color: COL.sombra, count: 1, speed: 0.05, life: 80 });
+    }
+    if (rand.chance(0.4)) fx(dim, "fendas:twinkle", { x: center.x - 8, y: center.y + 3, z: center.z + 14 }, { color: COL.arcano, count: 1 });
+  }
+});
+registerVillage({
+  raceId: "mudapele",
+  landmarkBuilding: "mudapele_totem",
+  footprint: 33,
+  biomePrefer: ["jungle", "forest", "taiga", "bamboo"],
+  buildings: [
+    { buildingId: "mudapele_tenda_mercador", dx: -14, dz: 6 },
+    { buildingId: "mudapele_tenda_mestre", dx: 14, dz: -10 },
+    { buildingId: "mudapele_tenda_missoes", dx: -14, dz: -10 },
+    { buildingId: "mudapele_tenda_morador1", dx: 14, dz: 8 },
+    { buildingId: "mudapele_tenda_morador2", dx: 0, dz: 16 },
+    { buildingId: "mudapele_tenda_guarda", dx: 0, dz: -16 },
+    { buildingId: "mudapele_curtume", dx: -8, dz: 14, facing: "random" }
+  ],
+  posts: [
+    { role: "mercador", dx: -14, dz: 3 },
+    { role: "mestre", dx: 14, dz: -7 },
+    { role: "missoes", dx: -14, dz: -7, chainId: "vila_mudapele:chain" },
+    { role: "morador", dx: 14, dz: 5 },
+    { role: "morador", dx: 0, dz: 13 },
+    { role: "guarda", dx: 0, dz: -13 }
+  ],
+  decorate: mudapeleDecorate,
+  ambient: (dim, center) => {
+    fx(dim, "fendas:smoke", { x: center.x - 8, y: center.y + 2, z: center.z + 14 }, { color: COL.natureza, radius: 0.3, count: 1, speed: 0.2, life: 40 });
+    for (let i = 0; i < 2; i++) {
+      const a = rand.next() * Math.PI * 2;
+      const rad = rand.next() * 18;
+      fx(dim, rand.chance(0.5) ? "fendas:leaves" : "fendas:feathers", { x: center.x + Math.cos(a) * rad, y: center.y + 2, z: center.z + Math.sin(a) * rad }, { color: COL.natureza, count: 1 });
+    }
+  }
+});
+registerVillage({
+  raceId: "ventano",
+  landmarkBuilding: "ventano_observatorio",
+  footprint: 42,
+  biomePrefer: ["mountain", "peak", "windswept", "stony_peaks", "cliff", "extreme"],
+  buildings: [
+    { buildingId: "ventano_posto_mercador", dx: 14, dz: 6, dy: 4 },
+    { buildingId: "ventano_posto_mestre", dx: -14, dz: 6, dy: 6 },
+    { buildingId: "ventano_posto_missoes", dx: 14, dz: -12, dy: 2 },
+    { buildingId: "ventano_posto_guarda", dx: -14, dz: -12, dy: 8 },
+    { buildingId: "ventano_posto_morador1", dx: 0, dz: 18, dy: 3 },
+    { buildingId: "ventano_posto_morador2", dx: 0, dz: -20, dy: 5 }
+  ],
+  posts: [
+    { role: "mercador", dx: 14, dz: 9 },
+    { role: "mestre", dx: -14, dz: 9 },
+    { role: "missoes", dx: 14, dz: -9, chainId: "vila_ventano:chain" },
+    { role: "guarda", dx: -14, dz: -9 },
+    { role: "morador", dx: 0, dz: 21 },
+    { role: "morador", dx: 0, dz: -17 }
+  ],
+  decorate: ventanoDecorate,
+  ambient: (dim, center) => {
+    for (let i = 0; i < 2; i++) {
+      const a = rand.next() * Math.PI * 2;
+      const rad = rand.next() * 22;
+      fx(dim, "fendas:feathers", { x: center.x + Math.cos(a) * rad, y: center.y + 6 + rand.next() * 4, z: center.z + Math.sin(a) * rad }, { color: COL.vento, count: 1 });
+    }
+    if (rand.chance(0.35)) fx(dim, "fendas:streak", { x: center.x, y: center.y + 4, z: center.z }, { color: COL.vento, dir: { x: 1, y: 0, z: 0.3 }, speed: 1.2 });
+  }
+});
+registerVillage({
+  raceId: "forjado",
+  landmarkBuilding: "forjado_coracao",
+  footprint: 36,
+  biomePrefer: ["badlands", "stony", "mountain", "cave", "mesa"],
+  buildings: [
+    { buildingId: "forjado_oficina_mercador", dx: 15, dz: 7 },
+    { buildingId: "forjado_oficina_mestre", dx: -15, dz: 7 },
+    { buildingId: "forjado_oficina_missoes", dx: 15, dz: -11 },
+    { buildingId: "forjado_oficina_guarda", dx: -15, dz: -11 },
+    { buildingId: "forjado_oficina_morador1", dx: 0, dz: 17 },
+    { buildingId: "forjado_oficina_morador2", dx: 0, dz: -19 }
+  ],
+  posts: [
+    { role: "mercador", dx: 15, dz: 10 },
+    { role: "mestre", dx: -15, dz: 10 },
+    { role: "missoes", dx: 15, dz: -8, chainId: "vila_forjado:chain" },
+    { role: "guarda", dx: -15, dz: -8 },
+    { role: "morador", dx: 0, dz: 20 },
+    { role: "morador", dx: 0, dz: -16 }
+  ],
+  decorate: forjadoDecorate,
+  ambient: (dim, center) => {
+    fx(dim, "fendas:smoke", { x: center.x, y: center.y + 7, z: center.z }, { color: COL.cobre, radius: 0.3, count: 2, speed: 0.3, life: 40 });
+    if (rand.chance(0.4)) fx(dim, "fendas:embers", { x: center.x, y: center.y + 2, z: center.z }, { color: COL.cobre, count: 2 });
+  }
 });
 
 // src/world/enemies.ts
@@ -10618,29 +11490,37 @@ function startEnemyAi() {
     }
   }, 4);
   world25.afterEvents.entityHurt.subscribe((ev) => {
-    const e = ev.hurtEntity;
-    const kind = kindOf(e);
-    if (!kind || !living(e)) return;
-    const st = stateOf(e);
-    if (st.stage === "idle") setAcao(e, ENEMY_AI[kind].hitAcao);
+    try {
+      const e = ev.hurtEntity;
+      const kind = kindOf(e);
+      if (!kind || !living(e)) return;
+      const st = stateOf(e);
+      if (st.stage === "idle") setAcao(e, ENEMY_AI[kind].hitAcao);
+    } catch (err) {
+      log("enemies: hurt hook falhou", String(err));
+    }
   });
   world25.afterEvents.entityDie.subscribe((ev) => {
-    const e = ev.deadEntity;
-    const kind = kindOf(e);
-    states.delete(e.id);
-    bossAnnounced.delete(e.id);
-    if (!kind) return;
-    const deathAcao = ENEMY_AI[kind].deathAcao;
-    if (deathAcao !== void 0) {
-      try {
-        e.setProperty("fendas:acao", deathAcao);
-      } catch {
+    try {
+      const e = ev.deadEntity;
+      const kind = kindOf(e);
+      states.delete(e.id);
+      bossAnnounced.delete(e.id);
+      if (!kind) return;
+      const deathAcao = ENEMY_AI[kind].deathAcao;
+      if (deathAcao !== void 0) {
+        try {
+          e.setProperty("fendas:acao", deathAcao);
+        } catch {
+        }
+      } else {
+        try {
+          e.playAnimation("animation.fendas." + kind + ".death");
+        } catch {
+        }
       }
-    } else {
-      try {
-        e.playAnimation("animation.fendas." + kind + ".death");
-      } catch {
-      }
+    } catch (err) {
+      log("enemies: death hook falhou", String(err));
     }
   });
 }

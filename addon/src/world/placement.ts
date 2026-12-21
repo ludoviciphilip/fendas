@@ -21,6 +21,10 @@ export const SPAWN_PROTECT_DIST = 300;
 
 export interface StructureTypeDef {
   id: string;
+  /** quando definido, este tipo compartilha a grade de região com os demais do mesmo grupo:
+   *  só UM tipo do grupo gera por região (o escolhido por bioma+hash — ver groupOwner em tick()),
+   *  evitando que vários tipos "concorrentes" (ex.: as 6 vilas de raça) fiquem próximos demais. */
+  group?: string;
   regionSize?: number;
   triggerRadius?: number;
   minDistFromSpawn?: number;
@@ -78,12 +82,27 @@ function regionOf(v: number, size: number) {
   return Math.floor(v / size);
 }
 
-function candidateFor(type: string, rx: number, rz: number, size: number): SiteRecord {
-  const r = rng(hashStr(`${getSalt()}:${type}:${rx},${rz}`));
+function candidateFor(type: string, rx: number, rz: number, size: number, posSeed?: string): SiteRecord {
+  // posSeed (= def.group quando houver) faz os tipos de um mesmo grupo mirarem a MESMA posição
+  // candidata na região — essencial para "só um vence" fazer sentido (ver groupOwner).
+  const r = rng(hashStr(`${getSalt()}:${posSeed ?? type}:${rx},${rz}`));
   const margin = Math.round(size * 0.1);
   const cx = rx * size + margin + Math.floor(r.next() * (size - margin * 2));
   const cz = rz * size + margin + Math.floor(r.next() * (size - margin * 2));
   return { type, rx, rz, status: "pending", cx, cz };
+}
+
+// ---------------- arbitragem de grupo (ex.: "vila" — as 6 vilas de raça na mesma grade) ----------------
+function groupOwnerMap(): Record<string, string> {
+  return worldGet<Record<string, string>>("village_owners", {});
+}
+function groupOwner(group: string, rx: number, rz: number): string | undefined {
+  return groupOwnerMap()[`${group}:${rx},${rz}`];
+}
+function setGroupOwner(group: string, rx: number, rz: number, typeId: string) {
+  const map = groupOwnerMap();
+  map[`${group}:${rx},${rz}`] = typeId;
+  worldSet("village_owners", map);
 }
 
 function worldSpawnXZ(): { x: number; z: number } {
@@ -210,6 +229,7 @@ const generatingNow = new Set<string>();
 
 function tick() {
   const sites = loadSites();
+  const dim = overworld();
   let dirty = false;
   for (const p of world.getAllPlayers()) {
     if (p.dimension.id !== "overworld") continue;
@@ -226,12 +246,40 @@ function tick() {
           const id = key(def.id, rx, rz);
           let rec = sites[id];
           if (!rec) {
-            rec = candidateFor(def.id, rx, rz, size);
+            rec = candidateFor(def.id, rx, rz, size, def.group);
             sites[id] = rec;
             dirty = true;
           }
           if (rec.status !== "pending") continue;
           if (distXZ(loc, { x: rec.cx, y: 0, z: rec.cz }) > trig) continue;
+          if (def.group) {
+            const owner = groupOwner(def.group, rx, rz);
+            if (owner && owner !== def.id) {
+              rec.status = "skipped";
+              sites[id] = rec;
+              dirty = true;
+              continue;
+            }
+            if (!owner) {
+              let biome = "";
+              try {
+                if (dim.isChunkLoaded({ x: rec.cx, y: 64, z: rec.cz })) biome = dim.getBiome({ x: rec.cx, y: 64, z: rec.cz }).id;
+              } catch {}
+              if (biome) {
+                const siblings = [...TYPES.values()].filter((d) => d.group === def.group);
+                const matches = siblings.filter((d) => d.biomePrefer?.some((b) => biome.includes(b)));
+                const pool = matches.length ? matches : siblings;
+                const winner = rng(hashStr(`${getSalt()}:groupowner:${def.group}:${rx},${rz}`)).pick(pool);
+                setGroupOwner(def.group, rx, rz, winner.id);
+                if (winner.id !== def.id) {
+                  rec.status = "skipped";
+                  sites[id] = rec;
+                  dirty = true;
+                  continue;
+                }
+              }
+            }
+          }
           if (generatingNow.has(id)) continue;
           generatingNow.add(id);
           void tryGenerate(def, rec, sites).finally(() => generatingNow.delete(id));

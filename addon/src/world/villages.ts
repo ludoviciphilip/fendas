@@ -33,7 +33,7 @@
 import { BlockVolume, Dimension, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
-import { hashStr, log, msg, rand, rng } from "../core/util";
+import { COL, fx, hashStr, log, msg, rand, rng } from "../core/util";
 import { RACE_BY_ID, RACES } from "../races/defs";
 import { School, SCHOOL_NAME } from "../build/scaling";
 import { SKILLS, makeScroll } from "../build/memory";
@@ -609,6 +609,724 @@ registerBuilding({
   },
 });
 
+// =========================================================================================
+// SHADAR — "Enclave das Torres Baixas": blackstone/deepslate, luz fria escassa (soul_lantern),
+// mercado noturno = único cluster de luz, ametistas na gruta junto à torre.
+// =========================================================================================
+const SHA_WALL = "minecraft:polished_blackstone";
+const SHA_WALL2 = "minecraft:blackstone";
+const SHA_FLOOR = "minecraft:cracked_deepslate_bricks";
+const SHA_ROOF = "minecraft:polished_blackstone_brick_slab";
+const SHA_WINDOW = "minecraft:tinted_glass";
+const SHA_LIGHT = "minecraft:soul_lantern";
+
+function* shadarShell(dim: Dimension, origin: Vector3, w: number, d: number, facing: 0 | 1 | 2 | 3, h: number): Generator<void, void, void> {
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y, origin.y, SHA_FLOOR);
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + 1, origin.y + h, SHA_WALL);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, origin.y + 1, origin.y + h - 1, "minecraft:air");
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + h + 1, origin.y + h + 1, SHA_ROOF);
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
+  // luz deliberadamente escassa: só a porta e o fundo, nunca as paredes externas (soul = frio)
+  setLocal(dim, origin, w, d, facing, midX, d - 2, origin.y + 2, SHA_LIGHT);
+  setLocal(dim, origin, w, d, facing, 1, Math.floor(d / 2), origin.y + 2, SHA_WINDOW);
+  setLocal(dim, origin, w, d, facing, w - 2, Math.floor(d / 2), origin.y + 2, SHA_WINDOW);
+  yield;
+}
+
+function registerShadarCasa(id: string, variant: "mestre" | "guarda" | "morador1" | "morador2") {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 4,
+    build: function* (dim, origin, facing) {
+      const w = 7,
+        d = 7,
+        h = 4;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* shadarShell(dim, origin, w, d, facing, h);
+      setLocal(dim, origin, w, d, facing, 2, 4, origin.y + 1, "minecraft:black_bed");
+      setLocal(dim, origin, w, d, facing, 2, 5, origin.y + 1, "minecraft:black_bed");
+      if (variant === "mestre") {
+        // Ithrae, Caçador de Ecos: capa fechada, adagas — mesa de mapas sombrios
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:cartography_table");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:chain");
+        setLocal(dim, origin, w, d, facing, 5, 5, origin.y + 1, "minecraft:bookshelf");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:amethyst_shard", 4],
+          ["fendas:pergaminho", 1],
+        ], r);
+      } else if (variant === "guarda") {
+        // Kaelan, Guardião do Enclave
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:cobbled_deepslate_wall");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:arrow", 10],
+          ["minecraft:iron_ingot", 3],
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, variant === "morador1" ? "minecraft:cauldron" : "minecraft:loom");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:string", 4],
+          ["minecraft:chain", 3],
+        ], r);
+      }
+      yield;
+    },
+  });
+}
+registerShadarCasa("shadar_casa_mestre", "mestre");
+registerShadarCasa("shadar_casa_guarda", "guarda");
+registerShadarCasa("shadar_casa_morador1", "morador1");
+registerShadarCasa("shadar_casa_morador2", "morador2");
+
+/** landmark: Torre do Véu — a mais alta do enclave, farol de soul_lantern visível à noite */
+registerBuilding({
+  id: "shadar_torre_veu",
+  w: 7,
+  d: 7,
+  h: 13,
+  build: function* (dim, origin, facing) {
+    const w = 7,
+      d = 7,
+      h = 13;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, SHA_FLOOR);
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + h, SHA_WALL2);
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + h - 1, "minecraft:air");
+    yield;
+    const midX = Math.floor(w / 2);
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 2, "minecraft:air");
+    for (let i = 1; i <= h - 2; i++) setLocal(dim, origin, w, d, facing, 1, 1, y0 + i, "minecraft:ladder");
+    setLocal(dim, origin, w, d, facing, midX, d - 2, y0 + 2, SHA_LIGHT);
+    setLocal(dim, origin, w, d, facing, 1, 3, y0 + 3, SHA_WINDOW);
+    setLocal(dim, origin, w, d, facing, w - 2, 3, y0 + 3, SHA_WINDOW);
+    yield;
+    // correntes decorativas descendo pelas faces externas
+    for (const [lx, lz] of [[0, 3], [w - 1, 3], [3, 0], [3, d - 1]] as const) {
+      for (let dy = 2; dy <= h - 2; dy += 3) setLocal(dim, origin, w, d, facing, lx, lz, y0 + dy, "minecraft:chain");
+    }
+    yield;
+    // teto + farol da torre (único ponto de luz visível de longe)
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + h + 1, y0 + h + 1, "minecraft:polished_blackstone_bricks");
+    setLocal(dim, origin, w, d, facing, midX, Math.floor(d / 2), y0 + h + 2, "minecraft:crying_obsidian");
+    setLocal(dim, origin, w, d, facing, midX, Math.floor(d / 2), y0 + h + 3, SHA_LIGHT);
+    setLocal(dim, origin, w, d, facing, midX, Math.floor(d / 2), y0 + h + 4, SHA_LIGHT);
+    const r = rng(hashStr(`${origin.x},${origin.z}:torre_veu`));
+    setLocal(dim, origin, w, d, facing, midX, 4, y0 + 1, "minecraft:lectern");
+    setLocal(dim, origin, w, d, facing, midX - 1, 4, y0 + 1, "minecraft:chest");
+    placeChest(dim, { x: origin.x + rotXZ(midX - 1, 4, w, d, facing).x, y: y0 + 1, z: origin.z + rotXZ(midX - 1, 4, w, d, facing).z }, [
+      ["minecraft:ender_pearl", 2],
+      ["minecraft:echo_shard", 1],
+      ["fendas:pergaminho", 1],
+    ], r);
+    yield;
+  },
+});
+
+/** mercado noturno — único cluster de luz simultânea da vila, barracas + ametista */
+registerBuilding({
+  id: "shadar_mercado",
+  w: 7,
+  d: 5,
+  h: 4,
+  build: function* (dim, origin, facing) {
+    const w = 7,
+      d = 5;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, SHA_FLOOR);
+    yield;
+    for (const [lx, lz] of [[0, 0], [w - 1, 0], [0, d - 1], [w - 1, d - 1]] as const)
+      fillLocal(dim, origin, w, d, facing, lx, lz, lx, lz, y0 + 1, y0 + 3, "minecraft:polished_blackstone_bricks");
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 4, y0 + 4, SHA_ROOF);
+    setLocal(dim, origin, w, d, facing, 1, 1, y0 + 1, "minecraft:barrel");
+    setLocal(dim, origin, w, d, facing, 5, 1, y0 + 1, "minecraft:barrel");
+    setLocal(dim, origin, w, d, facing, 3, 1, y0 + 1, "minecraft:budding_amethyst");
+    setLocal(dim, origin, w, d, facing, 3, 2, y0 + 1, "minecraft:amethyst_cluster");
+    setLocal(dim, origin, w, d, facing, 2, 2, y0 + 2, SHA_LIGHT);
+    setLocal(dim, origin, w, d, facing, 4, 2, y0 + 2, SHA_LIGHT);
+    setLocal(dim, origin, w, d, facing, 3, 3, y0 + 2, "minecraft:amethyst_block");
+    yield;
+  },
+});
+
+/** posto de missões (Moriel, Arauto de Dívidas) junto a um sino-corrente */
+registerBuilding({
+  id: "shadar_posto_missoes",
+  w: 5,
+  d: 3,
+  h: 4,
+  build: function* (dim, origin, facing) {
+    const w = 5,
+      d = 3;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, SHA_FLOOR);
+    for (const [lx, lz] of [[0, 0], [w - 1, 0]] as const) fillLocal(dim, origin, w, d, facing, lx, lz, lx, lz, y0 + 1, y0 + 3, SHA_WALL2);
+    setLocal(dim, origin, w, d, facing, 2, 0, y0 + 1, "minecraft:oak_sign");
+    setLocal(dim, origin, w, d, facing, 2, 1, y0 + 3, "minecraft:chain");
+    setLocal(dim, origin, w, d, facing, 2, 1, y0 + 2, "minecraft:chain");
+    setLocal(dim, origin, w, d, facing, 2, 1, y0 + 1, SHA_LIGHT);
+    yield;
+  },
+});
+
+/** gruta de ametista — decorativa, junto à torre, reforça "procurar o enclave pela luz" */
+registerBuilding({
+  id: "shadar_gruta",
+  w: 7,
+  d: 5,
+  h: 4,
+  build: function* (dim, origin, facing) {
+    const w = 7,
+      d = 5;
+    const y0 = origin.y;
+    const r = rng(hashStr(`${origin.x},${origin.z}:gruta`));
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, "minecraft:deepslate");
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + 3, "minecraft:deepslate_bricks");
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + 3, "minecraft:air");
+    for (let i = 0; i < 8; i++) {
+      setLocal(dim, origin, w, d, facing, r.int(1, w - 2), r.int(1, d - 2), y0 + r.int(1, 2), r.chance(0.5) ? "minecraft:amethyst_cluster" : "minecraft:budding_amethyst");
+    }
+    setLocal(dim, origin, w, d, facing, Math.floor(w / 2), 0, y0 + 1, "minecraft:air");
+    yield;
+  },
+});
+
+function* shadarDecorate(dim: Dimension, center: Vector3, siteId: string): Generator<void, void, void> {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  // muralha baixa de blackstone, sem vão simétrico — a vila deve ser "procurada"
+  yield* ring(dim, center, groundY + 1, 32, 2, SHA_WALL2, 0, 0);
+  yield;
+  // correntes entre postes do perímetro (sem luz nenhuma aqui — propositalmente escuro)
+  for (let a = 0; a < 360; a += 60) {
+    const rad = (a * Math.PI) / 180;
+    const x = Math.round(center.x + Math.cos(rad) * 32);
+    const z = Math.round(center.z + Math.sin(rad) * 32);
+    trySet(dim, { x, y: groundY + 2, z }, "minecraft:chain");
+  }
+  yield;
+  // altar de crying_obsidian perto da torre
+  trySet(dim, { x: Math.round(center.x) + 4, y: groundY + 1, z: Math.round(center.z) + 2 }, "minecraft:crying_obsidian");
+  for (let i = 0; i < 5; i++) {
+    const x = Math.round(center.x) + r.int(-25, 25);
+    const z = Math.round(center.z) + r.int(-25, 25);
+    trySet(dim, { x, y: groundY + 1, z }, "minecraft:polished_blackstone_wall");
+  }
+  yield;
+}
+
+// =========================================================================================
+// MUDAPELE — "Acampamento da Pele-Mãe": orgânico, sem muros/cercas retas, tendas espalhadas,
+// fogueiras baixas (nunca luz em postes altos), totem de osso/jungle_log central.
+// =========================================================================================
+const MUD_WALL = "minecraft:bamboo_planks";
+const MUD_POST = "minecraft:mangrove_roots";
+const MUD_ROOF = "minecraft:brown_wool";
+const MUD_FLOOR = "minecraft:mud";
+
+function* mudapeleTenda(dim: Dimension, origin: Vector3, w: number, d: number, facing: 0 | 1 | 2 | 3, h: number, r: ReturnType<typeof rng>): Generator<void, void, void> {
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y, origin.y, r.chance(0.5) ? MUD_FLOOR : "minecraft:coarse_dirt");
+  yield;
+  for (const [lx, lz] of [[0, 0], [w - 1, 0], [0, d - 1], [w - 1, d - 1]] as const) fillLocal(dim, origin, w, d, facing, lx, lz, lx, lz, origin.y + 1, origin.y + h, MUD_POST);
+  fillLocal(dim, origin, w, d, facing, 1, 0, w - 2, d - 1, origin.y + 1, origin.y + h - 1, MUD_WALL);
+  fillLocal(dim, origin, w, d, facing, 0, 1, w - 1, d - 2, origin.y + 1, origin.y + h - 1, MUD_WALL);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, origin.y + 1, origin.y + h - 1, "minecraft:air");
+  yield;
+  // teto irregular de peles — nunca plano/simétrico
+  for (let lx = 0; lx < w; lx++)
+    for (let lz = 0; lz < d; lz++) {
+      const edge = lx === 0 || lx === w - 1 || lz === 0 || lz === d - 1;
+      setLocal(dim, origin, w, d, facing, lx, lz, origin.y + h + (edge ? 0 : (r.chance(0.5) ? 1 : 0)), MUD_ROOF);
+    }
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
+  // luz rasteira — nunca em poste, sempre perto do chão (campfire fora, lantern baixa dentro)
+  trySet(dim, { x: origin.x + rotXZ(midX, -1, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(midX, -1, w, d, facing).z }, "minecraft:campfire");
+  setLocal(dim, origin, w, d, facing, 1, d - 2, origin.y + 1, "minecraft:lantern");
+  yield;
+}
+
+function registerMudapeleTenda(id: string, variant: "mercador" | "mestre" | "missoes" | "guarda" | "morador1" | "morador2") {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 4,
+    build: function* (dim, origin, facing) {
+      const w = 7,
+        d = 7,
+        h = 4;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* mudapeleTenda(dim, origin, w, d, facing, h, r);
+      if (variant === "mercador") {
+        // Rauk, Farejador-Chefe
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:barrel");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:leather", 6],
+          ["minecraft:bone", 8],
+        ], r);
+      } else if (variant === "mestre") {
+        // Kiva, Xamã de Ossos — cajado, pintura ritual
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:bone_block");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:lectern");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:bone_meal", 6],
+          ["fendas:pergaminho", 1],
+        ], r);
+      } else if (variant === "missoes") {
+        // Garrafunda, Contadora de Histórias
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:composter");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:feather", 6],
+          ["minecraft:nautilus_shell", 1],
+        ], r);
+      } else if (variant === "guarda") {
+        // Ossa, Guardiã da Garra
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:bone_block");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:bone", 10],
+          ["minecraft:arrow", 8],
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, variant === "morador1" ? "minecraft:cauldron" : "minecraft:composter");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:leather", 4],
+          ["minecraft:sweet_berries", 6],
+        ], r);
+      }
+      yield;
+    },
+  });
+}
+registerMudapeleTenda("mudapele_tenda_mercador", "mercador");
+registerMudapeleTenda("mudapele_tenda_mestre", "mestre");
+registerMudapeleTenda("mudapele_tenda_missoes", "missoes");
+registerMudapeleTenda("mudapele_tenda_guarda", "guarda");
+registerMudapeleTenda("mudapele_tenda_morador1", "morador1");
+registerMudapeleTenda("mudapele_tenda_morador2", "morador2");
+
+/** landmark: Totem da Pele-Mãe — coluna de bone_block + jungle_log, topo varia por seed */
+registerBuilding({
+  id: "mudapele_totem",
+  w: 5,
+  d: 5,
+  h: 10,
+  build: function* (dim, origin, facing) {
+    const w = 5,
+      d = 5,
+      h = 10;
+    const r = rng(hashStr(`${origin.x},${origin.z}:totem`));
+    const cx = 2,
+      cz = 2;
+    fillLocal(dim, origin, w, d, facing, cx, cz, cx, cz, origin.y, origin.y + h, r.chance(0.5) ? "minecraft:bone_block" : "minecraft:jungle_log");
+    yield;
+    // topo sorteado: raposa/lobo (orelhas), urso (garras largas), corvo (penas)
+    const theme = r.pick(["raposa", "lobo", "urso", "corvo"] as const);
+    if (theme === "corvo") {
+      for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) setLocal(dim, origin, w, d, facing, cx + dx, cz + dz, origin.y + h, "minecraft:feather");
+      setLocal(dim, origin, w, d, facing, cx, cz, origin.y + h + 1, "minecraft:bone_block");
+    } else if (theme === "urso") {
+      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) setLocal(dim, origin, w, d, facing, cx + dx, cz + dz, origin.y + h, "minecraft:bone_block");
+    } else {
+      // raposa/lobo: "chifres/orelhas" de osso nos cantos superiores
+      setLocal(dim, origin, w, d, facing, cx - 1, cz, origin.y + h, "minecraft:bone_block");
+      setLocal(dim, origin, w, d, facing, cx + 1, cz, origin.y + h, "minecraft:bone_block");
+    }
+    yield;
+    // peles penduradas secando ao redor, chifres/presas decorativos
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const x = cx + Math.round(Math.cos(a) * 2);
+      const z = cz + Math.round(Math.sin(a) * 2);
+      if (x >= 0 && x < w && z >= 0 && z < d) setLocal(dim, origin, w, d, facing, x, z, origin.y + 3, r.chance(0.5) ? "minecraft:white_wool" : "minecraft:brown_wool");
+    }
+    trySet(dim, { x: origin.x + rotXZ(cx, -1, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(cx, -1, w, d, facing).z }, "minecraft:campfire");
+    yield;
+  },
+});
+
+/** curtume: composter + cauldron, sem posto de NPC — decorativo (luz baixa) */
+registerBuilding({
+  id: "mudapele_curtume",
+  w: 5,
+  d: 5,
+  h: 3,
+  build: function* (dim, origin, facing) {
+    const w = 5,
+      d = 5;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, MUD_FLOOR);
+    setLocal(dim, origin, w, d, facing, 1, 1, y0 + 1, "minecraft:composter");
+    setLocal(dim, origin, w, d, facing, 3, 1, y0 + 1, "minecraft:cauldron");
+    setLocal(dim, origin, w, d, facing, 2, 2, y0 + 1, "minecraft:cauldron");
+    trySet(dim, { x: origin.x + rotXZ(2, -1, w, d, facing).x, y: y0 + 1, z: origin.z + rotXZ(2, -1, w, d, facing).z }, "minecraft:campfire");
+    yield;
+  },
+});
+
+function* mudapeleDecorate(dim: Dimension, center: Vector3, siteId: string): Generator<void, void, void> {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  // SEM muros/cercas retas: espalha fogueiras baixas e penas/ossos soltos em pontos orgânicos
+  for (let i = 0; i < 10; i++) {
+    const a = r.next() * Math.PI * 2;
+    const rad = 10 + r.next() * 20;
+    const x = Math.round(center.x + Math.cos(a) * rad);
+    const z = Math.round(center.z + Math.sin(a) * rad);
+    trySet(dim, { x, y: groundY + 1, z }, r.chance(0.3) ? "minecraft:campfire" : r.chance(0.5) ? "minecraft:bone" : "minecraft:hanging_roots");
+    if (i % 4 === 0) yield;
+  }
+  // cobertura orgânica de moss/hanging_roots sobre alguns pontos (nunca em grade)
+  for (let i = 0; i < 8; i++) {
+    const a = r.next() * Math.PI * 2;
+    const rad = 14 + r.next() * 16;
+    const x = Math.round(center.x + Math.cos(a) * rad);
+    const z = Math.round(center.z + Math.sin(a) * rad);
+    trySet(dim, { x, y: groundY + 2, z }, "minecraft:hanging_roots");
+    trySet(dim, { x, y: groundY, z }, "minecraft:moss_block");
+  }
+  yield;
+}
+
+// =========================================================================================
+// VENTANO — "Postos do Alto Vento": calcite/tuff claro, vertical, pontes de scaffolding/chain
+// ligando postos em níveis de altura distintos (vista de baixo para cima).
+// =========================================================================================
+const VEN_WALL = "minecraft:calcite";
+const VEN_WALL2 = "minecraft:tuff_bricks";
+const VEN_FLOOR = "minecraft:quartz_bricks";
+const VEN_WINDOW = "minecraft:glass";
+const VEN_LIGHT = "minecraft:sea_lantern";
+
+function* ventanoShell(dim: Dimension, origin: Vector3, w: number, d: number, facing: 0 | 1 | 2 | 3, h: number): Generator<void, void, void> {
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y, origin.y, VEN_FLOOR);
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + 1, origin.y + h, VEN_WALL);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, origin.y + 1, origin.y + h - 1, "minecraft:air");
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + h + 1, origin.y + h + 1, "minecraft:tuff_slab");
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, d - 2, origin.y + 2, VEN_LIGHT);
+  setLocal(dim, origin, w, d, facing, 1, Math.floor(d / 2), origin.y + 2, VEN_WINDOW);
+  setLocal(dim, origin, w, d, facing, w - 2, Math.floor(d / 2), origin.y + 2, VEN_WINDOW);
+  yield;
+}
+
+function registerVentanoPosto(id: string, variant: "mercador" | "mestre" | "missoes" | "guarda" | "morador1" | "morador2") {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 4,
+    build: function* (dim, origin, facing) {
+      const w = 7,
+        d = 7,
+        h = 4;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* ventanoShell(dim, origin, w, d, facing, h);
+      setLocal(dim, origin, w, d, facing, 2, 4, origin.y + 1, "minecraft:white_bed");
+      setLocal(dim, origin, w, d, facing, 2, 5, origin.y + 1, "minecraft:white_bed");
+      if (variant === "mercador") {
+        // Aerin, Leitor de Correntes
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:copper_block");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:feather", 8],
+          ["minecraft:wind_charge", 2],
+        ], r);
+      } else if (variant === "mestre") {
+        // Ciro, Piloto de Rajadas
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:lectern");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:bookshelf");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:wind_charge", 4],
+          ["fendas:pergaminho", 1],
+        ], r);
+      } else if (variant === "missoes") {
+        // Halina, Sineira
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:bell");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:copper_ingot", 4],
+          ["minecraft:feather", 4],
+        ], r);
+      } else if (variant === "guarda") {
+        // Isaura, Vigia do Alto
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:lightning_rod");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:arrow", 10],
+          ["minecraft:wind_charge", 2],
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:loom");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:feather", 10],
+        ], r);
+      }
+      yield;
+    },
+  });
+}
+registerVentanoPosto("ventano_posto_mercador", "mercador");
+registerVentanoPosto("ventano_posto_mestre", "mestre");
+registerVentanoPosto("ventano_posto_missoes", "missoes");
+registerVentanoPosto("ventano_posto_guarda", "guarda");
+registerVentanoPosto("ventano_posto_morador1", "morador1");
+registerVentanoPosto("ventano_posto_morador2", "morador2");
+
+/** landmark: Observatório de Correntes — torre mais alta, anel de lightning_rod+copper no topo */
+registerBuilding({
+  id: "ventano_observatorio",
+  w: 7,
+  d: 7,
+  h: 14,
+  build: function* (dim, origin, facing) {
+    const w = 7,
+      d = 7,
+      h = 14;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, VEN_FLOOR);
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + h, VEN_WALL2);
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + h - 1, "minecraft:air");
+    yield;
+    const midX = Math.floor(w / 2);
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 2, "minecraft:air");
+    for (let i = 1; i <= h - 2; i++) setLocal(dim, origin, w, d, facing, 1, 1, y0 + i, "minecraft:ladder");
+    setLocal(dim, origin, w, d, facing, midX, d - 2, y0 + 2, VEN_LIGHT);
+    setLocal(dim, origin, w, d, facing, 1, 3, y0 + 4, VEN_WINDOW);
+    setLocal(dim, origin, w, d, facing, w - 2, 3, y0 + 4, VEN_WINDOW);
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + h + 1, y0 + h + 1, "minecraft:white_concrete");
+    // anel giratório cerimonial: lightning_rod + copper alternados
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const lx = Math.round(midX + Math.cos(a) * 2.5);
+      const lz = Math.round(midX + Math.sin(a) * 2.5);
+      if (lx >= 0 && lx < w && lz >= 0 && lz < d) setLocal(dim, origin, w, d, facing, lx, lz, y0 + h + 2, i % 2 === 0 ? "minecraft:lightning_rod" : "minecraft:copper_block");
+    }
+    setLocal(dim, origin, w, d, facing, midX, midX, y0 + h + 2, "minecraft:lightning_rod");
+    setLocal(dim, origin, w, d, facing, midX, midX, y0 + h + 3, "minecraft:end_rod");
+    const r = rng(hashStr(`${origin.x},${origin.z}:observatorio`));
+    setLocal(dim, origin, w, d, facing, midX, 4, y0 + 1, "minecraft:lectern");
+    setLocal(dim, origin, w, d, facing, midX - 1, 4, y0 + 1, "minecraft:chest");
+    placeChest(dim, { x: origin.x + rotXZ(midX - 1, 4, w, d, facing).x, y: y0 + 1, z: origin.z + rotXZ(midX - 1, 4, w, d, facing).z }, [
+      ["minecraft:wind_charge", 4],
+      ["fendas:cristal_brisa", 2],
+      ["fendas:pergaminho", 1],
+    ], r);
+    yield;
+  },
+});
+
+function* ventanoDecorate(dim: Dimension, center: Vector3, siteId: string): Generator<void, void, void> {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  // sineiros e bandeirolas no perímetro — vista de baixo para cima
+  for (let a = 0; a < 360; a += 40) {
+    const rad = (a * Math.PI) / 180;
+    const x = Math.round(center.x + Math.cos(rad) * 34);
+    const z = Math.round(center.z + Math.sin(rad) * 34);
+    trySet(dim, { x, y: groundY + 1, z }, "minecraft:white_concrete");
+    trySet(dim, { x, y: groundY + 2, z }, "minecraft:bell");
+  }
+  yield;
+  // pontes de scaffolding/chain ligando os postos elevados ao observatório (visual, em arco)
+  for (let i = 0; i < 4; i++) {
+    const a = r.next() * Math.PI * 2;
+    const rad1 = 12,
+      rad2 = 26;
+    const steps = 10;
+    for (let s = 0; s <= steps; s++) {
+      const rr = rad1 + ((rad2 - rad1) * s) / steps;
+      const x = Math.round(center.x + Math.cos(a) * rr);
+      const z = Math.round(center.z + Math.sin(a) * rr);
+      const y = groundY + 5 + Math.round(2 * Math.sin((s / steps) * Math.PI));
+      trySet(dim, { x, y, z }, "minecraft:scaffolding");
+      if (s % 2 === 0) trySet(dim, { x, y: y + 1, z }, "minecraft:chain");
+    }
+  }
+  yield;
+}
+
+// =========================================================================================
+// FORJADO — "Oficina de Cobre Viva": gradiente real dos 4 estágios de oxidação do cobre lado
+// a lado (identidade da vila), blast_furnace + anel de copper_bulb no landmark.
+// =========================================================================================
+const FORJ_COPPER_STAGES = ["minecraft:copper_block", "minecraft:exposed_copper", "minecraft:weathered_copper", "minecraft:oxidized_copper"];
+const FORJ_FLOOR = "minecraft:cobbled_deepslate";
+const FORJ_WINDOW = "minecraft:iron_bars";
+const FORJ_LIGHT = "minecraft:lantern";
+
+function* forjadoShell(dim: Dimension, origin: Vector3, w: number, d: number, facing: 0 | 1 | 2 | 3, h: number, stage: number): Generator<void, void, void> {
+  const wallId = FORJ_COPPER_STAGES[stage % FORJ_COPPER_STAGES.length];
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y, origin.y, FORJ_FLOOR);
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + 1, origin.y + h, wallId);
+  fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, origin.y + 1, origin.y + h - 1, "minecraft:air");
+  yield;
+  fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, origin.y + h + 1, origin.y + h + 1, "minecraft:cobbled_deepslate_slab");
+  yield;
+  const midX = Math.floor(w / 2);
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 1, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, 0, origin.y + 2, "minecraft:air");
+  setLocal(dim, origin, w, d, facing, midX, d - 2, origin.y + 2, FORJ_LIGHT);
+  setLocal(dim, origin, w, d, facing, 1, Math.floor(d / 2), origin.y + 2, FORJ_WINDOW);
+  setLocal(dim, origin, w, d, facing, w - 2, Math.floor(d / 2), origin.y + 2, FORJ_WINDOW);
+  // listel de cobre do estágio seguinte na base da porta — o gradiente aparece até nos detalhes
+  setLocal(dim, origin, w, d, facing, midX - 1, 0, origin.y + 1, FORJ_COPPER_STAGES[(stage + 1) % 4]);
+  setLocal(dim, origin, w, d, facing, midX + 1, 0, origin.y + 1, FORJ_COPPER_STAGES[(stage + 1) % 4]);
+  yield;
+}
+
+function registerForjadoOficina(id: string, variant: "mercador" | "mestre" | "missoes" | "guarda" | "morador1" | "morador2", stage: number) {
+  registerBuilding({
+    id,
+    w: 7,
+    d: 7,
+    h: 4,
+    build: function* (dim, origin, facing) {
+      const w = 7,
+        d = 7,
+        h = 4;
+      const r = rng(hashStr(`${origin.x},${origin.z}:${id}`));
+      yield* forjadoShell(dim, origin, w, d, facing, h, stage);
+      if (variant === "mercador") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:smithing_table");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:copper_ingot", 8],
+          ["minecraft:iron_ingot", 4],
+        ], r);
+      } else if (variant === "mestre") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:lectern");
+        setLocal(dim, origin, w, d, facing, 4, 5, origin.y + 1, "minecraft:bookshelf");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:coal_block", 2],
+          ["fendas:pergaminho", 1],
+        ], r);
+      } else if (variant === "missoes") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:cartography_table");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:copper_ingot", 6],
+          ["minecraft:raw_copper", 6],
+        ], r);
+      } else if (variant === "guarda") {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:anvil");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:arrow", 10],
+          ["minecraft:iron_ingot", 4],
+        ], r);
+      } else {
+        setLocal(dim, origin, w, d, facing, 4, 4, origin.y + 1, "minecraft:furnace");
+        setLocal(dim, origin, w, d, facing, 5, 4, origin.y + 1, "minecraft:chest");
+        placeChest(dim, { x: origin.x + rotXZ(5, 4, w, d, facing).x, y: origin.y + 1, z: origin.z + rotXZ(5, 4, w, d, facing).z }, [
+          ["minecraft:raw_copper", 8],
+          ["minecraft:coal", 4],
+        ], r);
+      }
+      yield;
+    },
+  });
+}
+registerForjadoOficina("forjado_oficina_mercador", "mercador", 0);
+registerForjadoOficina("forjado_oficina_mestre", "mestre", 1);
+registerForjadoOficina("forjado_oficina_missoes", "missoes", 2);
+registerForjadoOficina("forjado_oficina_guarda", "guarda", 3);
+registerForjadoOficina("forjado_oficina_morador1", "morador1", 1);
+registerForjadoOficina("forjado_oficina_morador2", "morador2", 2);
+
+/** landmark: Coração da Oficina — blast_furnace central + anel de copper_bulb */
+registerBuilding({
+  id: "forjado_coracao",
+  w: 9,
+  d: 9,
+  h: 6,
+  build: function* (dim, origin, facing) {
+    const w = 9,
+      d = 9,
+      h = 6;
+    const y0 = origin.y;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0, y0, FORJ_FLOOR);
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + 1, y0 + h, "minecraft:copper_block");
+    fillLocal(dim, origin, w, d, facing, 1, 1, w - 2, d - 2, y0 + 1, y0 + h - 1, "minecraft:air");
+    yield;
+    fillLocal(dim, origin, w, d, facing, 0, 0, w - 1, d - 1, y0 + h + 1, y0 + h + 1, "minecraft:oxidized_cut_copper_slab");
+    yield;
+    const midX = Math.floor(w / 2);
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 1, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, 0, y0 + 2, "minecraft:air");
+    setLocal(dim, origin, w, d, facing, midX, midX, y0 + 1, "minecraft:blast_furnace");
+    setLocal(dim, origin, w, d, facing, midX, midX, y0 + 2, FORJ_LIGHT);
+    setLocal(dim, origin, w, d, facing, 1, midX, y0 + 2, FORJ_WINDOW);
+    setLocal(dim, origin, w, d, facing, w - 2, midX, y0 + 2, FORJ_WINDOW);
+    yield;
+    // anel de copper_bulb ao redor do forno — identidade visual, não precisa estar aceso
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const lx = Math.round(midX + Math.cos(a) * 3);
+      const lz = Math.round(midX + Math.sin(a) * 3);
+      if (lx >= 1 && lx < w - 1 && lz >= 1 && lz < d - 1) setLocal(dim, origin, w, d, facing, lx, lz, y0 + 1, "minecraft:copper_bulb");
+    }
+    const r = rng(hashStr(`${origin.x},${origin.z}:coracao`));
+    setLocal(dim, origin, w, d, facing, midX + 2, midX, y0 + 1, "minecraft:chest");
+    placeChest(dim, { x: origin.x + rotXZ(midX + 2, midX, w, d, facing).x, y: y0 + 1, z: origin.z + rotXZ(midX + 2, midX, w, d, facing).z }, [
+      ["minecraft:copper_ingot", 10],
+      ["minecraft:netherite_scrap", 1],
+      ["fendas:pergaminho", 1],
+    ], r);
+    yield;
+  },
+});
+
+function* forjadoDecorate(dim: Dimension, center: Vector3, siteId: string): Generator<void, void, void> {
+  const groundY = Math.round(center.y) - 1;
+  const r = rng(hashStr(siteId + ":decor"));
+  // gradiente de cobre no chão também — anel com os 4 estágios lado a lado, visível de cima
+  for (let ring4 = 0; ring4 < 4; ring4++) {
+    yield* ring(dim, center, groundY + 1, 14 + ring4 * 6, 2, FORJ_COPPER_STAGES[ring4], -1, 0);
+  }
+  yield;
+  // minério espalhado perto das cavernas/montanha
+  for (let i = 0; i < 8; i++) {
+    const a = r.next() * Math.PI * 2;
+    const rad = 10 + r.next() * 20;
+    const x = Math.round(center.x + Math.cos(a) * rad);
+    const z = Math.round(center.z + Math.sin(a) * rad);
+    trySet(dim, { x, y: groundY + 1, z }, r.pick(["minecraft:raw_copper_block", "minecraft:copper_ore", "minecraft:deepslate_copper_ore"]));
+    if (i % 4 === 0) yield;
+  }
+  yield;
+}
+
 // ---------------- escola favorita de cada raça (para o Mestre vender pergaminhos) ----------------
 export const RACE_SCHOOL: Record<string, School> = {
   herdeiro: "tecnica",
@@ -628,6 +1346,9 @@ interface BuildingPlacement {
   dz: number;
   /** 0..3 fixo, "center" (porta aponta pro centro, default) ou "random" */
   facing?: 0 | 1 | 2 | 3 | "random";
+  /** elevação acima do chão nivelado (Ventanos: níveis ligados por pontes/andaimes).
+   *  Quando >0, villages.ts ergue pernas de scaffolding sob o prédio até o chão. */
+  dy?: number;
 }
 interface PostDef {
   role: NpcRole;
@@ -644,6 +1365,9 @@ export interface VillagePlan {
   biomePrefer?: string[];
   /** decoração extra (muros, cercas, campos, anel de pedras, árvore ancestral, luzes penduradas...) */
   decorate?: (dim: Dimension, center: Vector3, siteId: string) => Generator<void, void, void>;
+  /** partículas ambiente da vila (ver startVillageAmbience) — chamada a cada poucos segundos
+   *  quando há jogador a ~64 blocos, 1x por vila viva (não por posto) */
+  ambient?: (dim: Dimension, center: Vector3) => void;
 }
 
 interface VillagePost {
@@ -709,18 +1433,31 @@ export function registerVillage(plan: VillagePlan) {
         if (!b) continue;
         const facing: 0 | 1 | 2 | 3 = bp.facing === "random" ? (rPick.int(0, 3) as 0 | 1 | 2 | 3) : bp.facing !== undefined ? bp.facing : facingTowardCenter(bp.dx, bp.dz);
         const { w: bw, d: bd } = rotDims(b.w, b.d, facing);
-        const origin = { x: Math.round(cx + bp.dx - bw / 2), y: groundY, z: Math.round(cz + bp.dz - bd / 2) };
+        const by = groundY + (bp.dy ?? 0);
+        const origin = { x: Math.round(cx + bp.dx - bw / 2), y: by, z: Math.round(cz + bp.dz - bd / 2) };
+        if (bp.dy && bp.dy > 0) {
+          // Ventanos: posto erguido — pernas de scaffolding nos 4 cantos até o chão nivelado
+          for (const [cxo, czo] of [[0, 0], [bw - 1, 0], [0, bd - 1], [bw - 1, bd - 1]] as const) {
+            fillBox(dim, { x: origin.x + cxo, y: groundY, z: origin.z + czo }, { x: origin.x + cxo, y: by - 1, z: origin.z + czo }, "minecraft:scaffolding");
+          }
+          yield;
+        }
         yield* b.build(dim, origin, facing);
-        // caminho até a porta (porta fica a ~1 bloco fora da aresta local lz=0, já rotacionada)
+        // caminho/ponte até a porta (porta fica a ~1 bloco fora da aresta local lz=0, já rotacionada)
         const doorLocal = rotXZ(Math.floor(b.w / 2), -1, b.w, b.d, facing);
-        const door = { x: origin.x + doorLocal.x, y: groundY, z: origin.z + doorLocal.z };
-        yield* path(dim, { x: cx, y: groundY, z: cz }, door, groundY);
+        const door = { x: origin.x + doorLocal.x, y: by, z: origin.z + doorLocal.z };
+        if (bp.dy && bp.dy > 0) {
+          yield* path(dim, { x: cx, y: by, z: cz }, door, by, "minecraft:scaffolding");
+        } else {
+          yield* path(dim, { x: cx, y: groundY, z: cz }, door, groundY);
+        }
       }
       if (plan.decorate) yield* plan.decorate(dim, center, siteId);
     },
     onDone: (center, siteId) => registerVillageRecord(plan, center, siteId),
   };
-  registerStructureType(def);
+  registerStructureType({ ...def, group: "vila" });
+  if (plan.ambient) VILLAGE_AMBIENT.set(plan.raceId, plan.ambient);
 }
 
 // ---------------- decoração extra: muros/cercas, campos, anel de pedras, árvore, luzes ----------------
@@ -816,7 +1553,25 @@ function* feericoDecorate(dim: Dimension, center: Vector3, siteId: string): Gene
   yield;
 }
 
-// ---------------- manutenção dos NPCs (como realm/santuario_npcs.ts) ----------------
+// ---------------- partículas ambiente (uma vila "viva" perto de jogadores) ----------------
+const VILLAGE_AMBIENT = new Map<string, (dim: Dimension, center: Vector3) => void>();
+function ambientTick() {
+  const dim = world.getDimension("overworld");
+  for (const v of villages()) {
+    const fn = VILLAGE_AMBIENT.get(v.raceId);
+    if (!fn) continue;
+    try {
+      if (!dim.isChunkLoaded(v.center)) continue;
+      if (playersNearSimple(dim, v.center, 64).length === 0) continue;
+      fn(dim, v.center);
+    } catch {}
+  }
+}
+function playersNearSimple(dim: Dimension, loc: Vector3, r: number) {
+  return dim.getPlayers({ location: loc, maxDistance: r });
+}
+
+
 const ROLE_LABEL: Record<NpcRole, string> = {
   mercador: "Mercador",
   mestre: "Mestre",
@@ -1005,6 +1760,7 @@ function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
 
 export function startVillages() {
   system.runInterval(ensureNpcs, 20);
+  system.runInterval(ambientTick, 30);
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     const tags = ev.target.getTags();
     const roleTag = tags.find((t) => t.startsWith("vila_role:"));
@@ -1083,6 +1839,12 @@ registerVillage({
     { role: "guarda", dx: 0, dz: -4 }, // patrulha entre portão e praça
   ],
   decorate: herdeiroDecorate,
+  ambient: (dim, center) => {
+    // fumaça da forja subindo da chaminé do landmark + faíscas ocasionais
+    const top = { x: center.x + 1, y: center.y + 11, z: center.z - 1 };
+    fx(dim, "fendas:smoke", top, { color: COL.branco, radius: 0.3, count: 2, speed: 0.4, life: 40 });
+    if (rand.chance(0.3)) fx(dim, "fendas:embers", { x: center.x, y: center.y + 2, z: center.z }, { color: COL.fogo, count: 2 });
+  },
 });
 
 registerVillage({
@@ -1105,4 +1867,192 @@ registerVillage({
     { role: "guarda", dx: 0, dz: 15 }, // entrada da trilha
   ],
   decorate: feericoDecorate,
+  ambient: (dim, center) => {
+    // vagalumes/motes dourados subindo ao redor do Cogumelo-Trono
+    for (let i = 0; i < 3; i++) {
+      const a = rand.next() * Math.PI * 2;
+      const rad = rand.next() * 14;
+      fx(dim, "fendas:mote", { x: center.x + Math.cos(a) * rad, y: center.y + 1 + rand.next() * 3, z: center.z + Math.sin(a) * rad }, { color: COL.sagrado, count: 1, speed: 0.1, life: 60 });
+    }
+  },
+});
+
+// ---------------- vilas: Shadar, Mudapele, Ventano, Forjado ----------------
+CHAINS.set("vila_shadar:chain", {
+  id: "vila_shadar:chain",
+  title: "Ecos do Véu",
+  steps: [
+    { type: "talk", text: "Converse com um Shadar-kai do enclave sobre os ecos que rondam a torre.", npcTag: "*" },
+    { type: "kill", text: "Famintos da Sombra se aproximam demais da luz do mercado noturno. Elimine 5.", mobMatch: "minecraft:zombie", need: 5 },
+    { type: "collect", text: "Leve 3 Fragmentos de Ametista ao posto de Missões, para selar a Torre do Véu.", item: "minecraft:amethyst_shard", need: 3 },
+  ],
+  rewardXp: 150,
+  rewardItems: [["minecraft:amethyst_shard", 4]],
+  rewardRep: { race: "shadar", amount: 10 },
+});
+CHAINS.set("vila_mudapele:chain", {
+  id: "vila_mudapele:chain",
+  title: "O chamado da Pele-Mãe",
+  steps: [
+    { type: "talk", text: "Converse com um Mudapele do acampamento sobre o chamado do totem.", npcTag: "*" },
+    { type: "kill", text: "Aranhas invadem o acampamento à noite. Elimine 5.", mobMatch: "minecraft:spider", need: 5 },
+    { type: "collect", text: "Leve 3 Couros ao posto de Missões, para o curtume do bando.", item: "minecraft:leather", need: 3 },
+  ],
+  rewardXp: 150,
+  rewardItems: [["minecraft:cooked_beef", 6]],
+  rewardRep: { race: "mudapele", amount: 10 },
+});
+CHAINS.set("vila_ventano:chain", {
+  id: "vila_ventano:chain",
+  title: "O sino do Alto Vento",
+  steps: [
+    { type: "talk", text: "Converse com um Ventano dos postos sobre o sino que não para de tocar.", npcTag: "*" },
+    { type: "kill", text: "Fantasmas do vento (esqueletos) rondam as pontes. Elimine 5.", mobMatch: "minecraft:skeleton", need: 5 },
+    { type: "collect", text: "Leve 3 Cargas de Vento ao posto de Missões, para acalmar as correntes.", item: "minecraft:wind_charge", need: 3 },
+  ],
+  rewardXp: 150,
+  rewardItems: [["minecraft:feather", 8]],
+  rewardRep: { race: "ventano", amount: 10 },
+});
+CHAINS.set("vila_forjado:chain", {
+  id: "vila_forjado:chain",
+  title: "O núcleo que esfria",
+  steps: [
+    { type: "talk", text: "Converse com um Forjado da oficina sobre o núcleo que esfria.", npcTag: "*" },
+    { type: "kill", text: "Enxames de minério corrompido (zumbis) atacam os túneis. Elimine 5.", mobMatch: "minecraft:zombie", need: 5 },
+    { type: "collect", text: "Leve 3 Lingotes de Cobre ao posto de Missões, para reacender o Coração da Oficina.", item: "minecraft:copper_ingot", need: 3 },
+  ],
+  rewardXp: 150,
+  rewardItems: [["minecraft:copper_ingot", 6]],
+  rewardRep: { race: "forjado", amount: 10 },
+});
+
+registerVillage({
+  raceId: "shadar",
+  landmarkBuilding: "shadar_torre_veu",
+  footprint: 40,
+  biomePrefer: ["dark_forest", "swamp", "taiga", "old_growth"],
+  buildings: [
+    { buildingId: "shadar_casa_mestre", dx: 16, dz: 6 },
+    { buildingId: "shadar_casa_guarda", dx: -16, dz: 6 },
+    { buildingId: "shadar_casa_morador1", dx: 14, dz: -14 },
+    { buildingId: "shadar_casa_morador2", dx: -14, dz: -14 },
+    { buildingId: "shadar_mercado", dx: 0, dz: 14 },
+    { buildingId: "shadar_posto_missoes", dx: 0, dz: 24, facing: 2 },
+    { buildingId: "shadar_gruta", dx: -8, dz: -2, facing: "random" },
+  ],
+  posts: [
+    { role: "mercador", dx: 0, dz: 11 }, // mercado noturno — único cluster de luz
+    { role: "mestre", dx: 16, dz: 3 },
+    { role: "missoes", dx: 0, dz: 21, chainId: "vila_shadar:chain" },
+    { role: "morador", dx: 14, dz: -11 },
+    { role: "morador", dx: -14, dz: -11 },
+    { role: "guarda", dx: -16, dz: 3 },
+  ],
+  decorate: shadarDecorate,
+  ambient: (dim, center) => {
+    // névoa rasteira roxo-acinzentada + faíscas de ametista — nunca partícula quente aqui
+    for (let i = 0; i < 2; i++) {
+      const a = rand.next() * Math.PI * 2;
+      const rad = rand.next() * 20;
+      fx(dim, "fendas:mist", { x: center.x + Math.cos(a) * rad, y: center.y, z: center.z + Math.sin(a) * rad }, { color: COL.sombra, count: 1, speed: 0.05, life: 80 });
+    }
+    if (rand.chance(0.4)) fx(dim, "fendas:twinkle", { x: center.x - 8, y: center.y + 3, z: center.z + 14 }, { color: COL.arcano, count: 1 });
+  },
+});
+
+registerVillage({
+  raceId: "mudapele",
+  landmarkBuilding: "mudapele_totem",
+  footprint: 33,
+  biomePrefer: ["jungle", "forest", "taiga", "bamboo"],
+  buildings: [
+    { buildingId: "mudapele_tenda_mercador", dx: -14, dz: 6 },
+    { buildingId: "mudapele_tenda_mestre", dx: 14, dz: -10 },
+    { buildingId: "mudapele_tenda_missoes", dx: -14, dz: -10 },
+    { buildingId: "mudapele_tenda_morador1", dx: 14, dz: 8 },
+    { buildingId: "mudapele_tenda_morador2", dx: 0, dz: 16 },
+    { buildingId: "mudapele_tenda_guarda", dx: 0, dz: -16 },
+    { buildingId: "mudapele_curtume", dx: -8, dz: 14, facing: "random" },
+  ],
+  posts: [
+    { role: "mercador", dx: -14, dz: 3 },
+    { role: "mestre", dx: 14, dz: -7 },
+    { role: "missoes", dx: -14, dz: -7, chainId: "vila_mudapele:chain" },
+    { role: "morador", dx: 14, dz: 5 },
+    { role: "morador", dx: 0, dz: 13 },
+    { role: "guarda", dx: 0, dz: -13 },
+  ],
+  decorate: mudapeleDecorate,
+  ambient: (dim, center) => {
+    // fumaça do curtume + penas/pelos soltos ao vento + vagalumes à noite
+    fx(dim, "fendas:smoke", { x: center.x - 8, y: center.y + 2, z: center.z + 14 }, { color: COL.natureza, radius: 0.3, count: 1, speed: 0.2, life: 40 });
+    for (let i = 0; i < 2; i++) {
+      const a = rand.next() * Math.PI * 2;
+      const rad = rand.next() * 18;
+      fx(dim, rand.chance(0.5) ? "fendas:leaves" : "fendas:feathers", { x: center.x + Math.cos(a) * rad, y: center.y + 2, z: center.z + Math.sin(a) * rad }, { color: COL.natureza, count: 1 });
+    }
+  },
+});
+
+registerVillage({
+  raceId: "ventano",
+  landmarkBuilding: "ventano_observatorio",
+  footprint: 42,
+  biomePrefer: ["mountain", "peak", "windswept", "stony_peaks", "cliff", "extreme"],
+  buildings: [
+    { buildingId: "ventano_posto_mercador", dx: 14, dz: 6, dy: 4 },
+    { buildingId: "ventano_posto_mestre", dx: -14, dz: 6, dy: 6 },
+    { buildingId: "ventano_posto_missoes", dx: 14, dz: -12, dy: 2 },
+    { buildingId: "ventano_posto_guarda", dx: -14, dz: -12, dy: 8 },
+    { buildingId: "ventano_posto_morador1", dx: 0, dz: 18, dy: 3 },
+    { buildingId: "ventano_posto_morador2", dx: 0, dz: -20, dy: 5 },
+  ],
+  posts: [
+    { role: "mercador", dx: 14, dz: 9 },
+    { role: "mestre", dx: -14, dz: 9 },
+    { role: "missoes", dx: 14, dz: -9, chainId: "vila_ventano:chain" },
+    { role: "guarda", dx: -14, dz: -9 },
+    { role: "morador", dx: 0, dz: 21 },
+    { role: "morador", dx: 0, dz: -17 },
+  ],
+  decorate: ventanoDecorate,
+  ambient: (dim, center) => {
+    // penas caindo lentamente + rajadas visíveis (linhas de vento) + sinos
+    for (let i = 0; i < 2; i++) {
+      const a = rand.next() * Math.PI * 2;
+      const rad = rand.next() * 22;
+      fx(dim, "fendas:feathers", { x: center.x + Math.cos(a) * rad, y: center.y + 6 + rand.next() * 4, z: center.z + Math.sin(a) * rad }, { color: COL.vento, count: 1 });
+    }
+    if (rand.chance(0.35)) fx(dim, "fendas:streak", { x: center.x, y: center.y + 4, z: center.z }, { color: COL.vento, dir: { x: 1, y: 0, z: 0.3 }, speed: 1.2 });
+  },
+});
+
+registerVillage({
+  raceId: "forjado",
+  landmarkBuilding: "forjado_coracao",
+  footprint: 36,
+  biomePrefer: ["badlands", "stony", "mountain", "cave", "mesa"],
+  buildings: [
+    { buildingId: "forjado_oficina_mercador", dx: 15, dz: 7 },
+    { buildingId: "forjado_oficina_mestre", dx: -15, dz: 7 },
+    { buildingId: "forjado_oficina_missoes", dx: 15, dz: -11 },
+    { buildingId: "forjado_oficina_guarda", dx: -15, dz: -11 },
+    { buildingId: "forjado_oficina_morador1", dx: 0, dz: 17 },
+    { buildingId: "forjado_oficina_morador2", dx: 0, dz: -19 },
+  ],
+  posts: [
+    { role: "mercador", dx: 15, dz: 10 },
+    { role: "mestre", dx: -15, dz: 10 },
+    { role: "missoes", dx: 15, dz: -8, chainId: "vila_forjado:chain" },
+    { role: "guarda", dx: -15, dz: -8 },
+    { role: "morador", dx: 0, dz: 20 },
+    { role: "morador", dx: 0, dz: -16 },
+  ],
+  decorate: forjadoDecorate,
+  ambient: (dim, center) => {
+    // fumaça da forja viva + faíscas de cobre junto ao Coração da Oficina
+    fx(dim, "fendas:smoke", { x: center.x, y: center.y + 7, z: center.z }, { color: COL.cobre, radius: 0.3, count: 2, speed: 0.3, life: 40 });
+    if (rand.chance(0.4)) fx(dim, "fendas:embers", { x: center.x, y: center.y + 2, z: center.z }, { color: COL.cobre, count: 2 });
+  },
 });
