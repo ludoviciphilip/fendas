@@ -431,19 +431,58 @@ export function rescue(p: Player, reason: string) {
 // ---------------- laço do Reino ----------------
 const padCd = new Map<string, number>();
 
+// v0.10: o ladrilho só ativa AGACHANDO em cima dele, com 1 s de carga (cancela se sair ou tomar dano)
+const padCharge = new Map<string, { pad: string; t0: number; hp: number }>();
+const PAD_CHARGE = 20;
+let padHintAt = new Map<string, number>();
+function padAt(pads: PadDef[], loc: Vector3) {
+  return pads.find((q) => Math.abs(q.x + 0.5 - loc.x) <= 1.8 && Math.abs(q.z + 0.5 - loc.z) <= 1.8 && Math.abs(q.y + 1 - loc.y) <= 1.2);
+}
 function onPad(p: Player, pads: PadDef[]) {
   const t = now();
-  if ((padCd.get(p.id) ?? 0) > t) return;
   const loc = p.location;
-  const pad = pads.find((q) => Math.abs(q.x + 0.5 - loc.x) <= 1.8 && Math.abs(q.z + 0.5 - loc.z) <= 1.8 && Math.abs(q.y + 1 - loc.y) <= 1.2);
-  if (!pad) return;
+  const pad = padAt(pads, loc);
+  const ch = padCharge.get(p.id);
+  if (!pad) {
+    padCharge.delete(p.id);
+    return;
+  }
+  if ((padCd.get(p.id) ?? 0) > t) return;
   const dest = pads.find((q) => q.id === pad.to);
   if (!dest) return;
+  if (!p.isSneaking) {
+    if (ch) {
+      padCharge.delete(p.id);
+      p.onScreenDisplay.setActionBar("§7Viagem cancelada.");
+    } else if ((padHintAt.get(p.id) ?? 0) < t) {
+      padHintAt.set(p.id, t + 60);
+      p.onScreenDisplay.setActionBar(`§bLadrilho de vento → §f${ISLAND_BY_ID.get(dest.island)!.name} §7(agache para viajar)`);
+    }
+    return;
+  }
   if (dest.island === "trono" && !canEnterThrone(p)) {
     padCd.set(p.id, t + 60);
     msg(p, "§7A corrente de vento te rejeita. §bTraga 3 Selos do Vento §7(dropados por Nomeados).");
     return;
   }
+  const hp = p.getComponent("minecraft:health")?.currentValue ?? 0;
+  if (!ch || ch.pad !== pad.id) {
+    padCharge.set(p.id, { pad: pad.id, t0: t, hp });
+    sound(p.dimension, "mob.breeze.charge", loc, 0.5, 1.4);
+    return;
+  }
+  if (hp < ch.hp - 0.01) {
+    padCharge.delete(p.id);
+    padCd.set(p.id, t + 20);
+    p.onScreenDisplay.setActionBar("§cViagem interrompida pelo ataque!");
+    return;
+  }
+  const k = (t - ch.t0) / PAD_CHARGE;
+  const bar = "§b" + "▮".repeat(Math.round(k * 10)) + "§8" + "▮".repeat(10 - Math.round(k * 10));
+  p.onScreenDisplay.setActionBar(`${bar} §7${ISLAND_BY_ID.get(dest.island)!.name}`);
+  fx(p.dimension, "fendas:spiral", loc, { color: COL.vento, radius: 0.7 + k * 0.6, count: 10, speed: 2 + k * 3 });
+  if (t - ch.t0 < PAD_CHARGE) return;
+  padCharge.delete(p.id);
   padCd.set(p.id, t + 50);
   const is = ISLAND_BY_ID.get(dest.island)!;
   const toC = { x: is.c.x - dest.x, z: is.c.z - dest.z };
@@ -485,6 +524,26 @@ function countMobs(dim: Dimension, is: Island) {
   }
 }
 
+const islandCd = new Map<string, number>();
+/** v0.10: áreas seguras — Santuário inteiro e a chegada de cada ladrilho */
+export function inSafeZone(loc: Vector3): boolean {
+  if (distXZ(loc, SANT.c) < SANT.r + 12 && Math.abs(loc.y - SANT.c.y) < 40) return true;
+  for (const q of worldGet<PadDef[]>("arq_pads", [])) if (q.island !== "santuario" && distXZ(loc, { x: q.x, y: q.y, z: q.z }) < 9) return true;
+  return false;
+}
+function sweepSafe() {
+  const dim = arqDim();
+  if (!dim.getPlayers().length) return;
+  for (const e of dim.getEntities({ location: SANT.c, maxDistance: SANT.r + 14 })) {
+    try {
+      if (e.typeId === "minecraft:player" || e.hasTag("fendas_nomeado") || e.typeId === "fendas:zefira") continue;
+      if (!e.hasTag("fendas_mob") && !e.matches({ families: ["monster"] })) continue;
+      fx(dim, "fendas:smoke", { ...e.location, y: e.location.y + 1 }, { color: [0.9, 0.95, 1, 0.6], count: 8 });
+      e.remove();
+    } catch {}
+  }
+}
+
 function spawnTick() {
   if (!isGenerated()) return;
   const dim = arqDim();
@@ -503,12 +562,15 @@ function spawnTick() {
       const loc = randomSurface(dim, is);
       if (loc) spawnNemesis(dim, pend.n, loc);
     }
-    const cap = 3 + near.length;
+    // v0.10: menos mobs, em ondas: teto pequeno, pausa entre spawns e longe dos jogadores e da chegada
+    const cap = 2 + near.length;
     if (countMobs(dim, is) >= cap) continue;
+    if ((islandCd.get(is.id) ?? 0) > now()) continue;
     const loc = randomSurface(dim, is);
     if (!loc) continue;
-    // evita spawn na cara do jogador
-    if (near.some((p) => distXZ(p.location, loc) < 8)) continue;
+    if (near.some((p) => distXZ(p.location, loc) < 14)) continue;
+    if (inSafeZone(loc)) continue;
+    islandCd.set(is.id, now() + 160 + Math.floor(Math.random() * 120));
     if (!alive.length && Math.random() < 0.03) {
       const all = Object.values(nemesisAll()).filter((n) => !n.defeated);
       const n = all.length && Math.random() < 0.6 ? rand.pick(all) : createNemesis();
@@ -591,6 +653,20 @@ export function startRealm() {
     }
   }, 5);
 
+  world.afterEvents.entitySpawn.subscribe((ev) => {
+    const e = ev.entity;
+    try {
+      if (!e.isValid || e.dimension.id !== DIM_ARQ || e.typeId === "minecraft:player" || e.hasTag("fendas_nomeado")) return;
+      if (!e.matches({ families: ["monster"] }) && !e.typeId.startsWith("fendas:")) return;
+      if (e.typeId.startsWith("fendas:npc") || e.typeId === "fendas:zefira") return;
+      if (inSafeZone(e.location)) system.run(() => e.isValid && !e.hasTag("fendas_nomeado") && e.remove());
+    } catch {}
+  });
+  system.runInterval(() => {
+    try {
+      sweepSafe();
+    } catch {}
+  }, 20);
   system.runInterval(() => {
     try {
       spawnTick();
