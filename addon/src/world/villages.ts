@@ -40,6 +40,8 @@ import { SKILLS, makeScroll } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
 import { countItem, takeItem } from "../ui/menu";
 import { registerStructureType, StructureTypeDef, structureSites } from "./placement";
+import { VilaLayout, buildLayout, localToVila } from "./estruturas";
+import { VILA_LAYOUTS } from "./vila_layouts";
 import { awaitJob, withArea } from "../realm/arquipelago";
 import { CHAINS, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import { RACE_CHAIN_ORDER } from "../quests/side_quests";
@@ -984,30 +986,6 @@ registerBuilding({
   },
 });
 
-function* mudapeleDecorate(dim: Dimension, center: Vector3, siteId: string): Generator<void, void, void> {
-  const groundY = Math.round(center.y) - 1;
-  const r = rng(hashStr(siteId + ":decor"));
-  // SEM muros/cercas retas: espalha fogueiras baixas e penas/ossos soltos em pontos orgânicos
-  for (let i = 0; i < 10; i++) {
-    const a = r.next() * Math.PI * 2;
-    const rad = 10 + r.next() * 20;
-    const x = Math.round(center.x + Math.cos(a) * rad);
-    const z = Math.round(center.z + Math.sin(a) * rad);
-    trySet(dim, { x, y: groundY + 1, z }, r.chance(0.3) ? "minecraft:campfire" : r.chance(0.5) ? "minecraft:bone" : "minecraft:hanging_roots");
-    if (i % 4 === 0) yield;
-  }
-  // cobertura orgânica de moss/hanging_roots sobre alguns pontos (nunca em grade)
-  for (let i = 0; i < 8; i++) {
-    const a = r.next() * Math.PI * 2;
-    const rad = 14 + r.next() * 16;
-    const x = Math.round(center.x + Math.cos(a) * rad);
-    const z = Math.round(center.z + Math.sin(a) * rad);
-    trySet(dim, { x, y: groundY + 2, z }, "minecraft:hanging_roots");
-    trySet(dim, { x, y: groundY, z }, "minecraft:moss_block");
-  }
-  yield;
-}
-
 // =========================================================================================
 // VENTANO — "Postos do Alto Vento": calcite/tuff claro, vertical, pontes de scaffolding/chain
 // ligando postos em níveis de altura distintos (vista de baixo para cima).
@@ -1366,6 +1344,8 @@ export interface VillagePlan {
   posts: PostDef[];
   footprint?: number;
   biomePrefer?: string[];
+  /** vila desenhada inteira em art/vilas (substitui landmark, buildings e decorate) */
+  layout?: VilaLayout;
   /** decoração extra (muros, cercas, campos, anel de pedras, árvore ancestral, luzes penduradas...) */
   decorate?: (dim: Dimension, center: Vector3, siteId: string) => Generator<void, void, void>;
   /** partículas ambiente da vila (ver startVillageAmbience) — chamada a cada poucos segundos
@@ -1429,8 +1409,8 @@ function registerVillageRecord(plan: VillagePlan, center: Vector3, siteId: strin
   const race = RACE_BY_ID.get(plan.raceId)!;
   const r = rng(hashStr(siteId + ":posts"));
   const posts: VillagePost[] = plan.posts.map((p, i) => {
-    const x = Math.round(center.x + p.dx);
-    const z = Math.round(center.z + p.dz);
+    const x = plan.layout ? Math.floor(center.x + p.dx) : Math.round(center.x + p.dx);
+    const z = plan.layout ? Math.floor(center.z + p.dz) : Math.round(center.z + p.dz);
     // v0.11.10: o PISO, não o topo (getTopmostBlock punha mestre/moradores/guarda em cima do telhado).
     // Prédio erguido (postos Ventanos, dy > 0) começa a procurar na altura da plataforma.
     const b = plan.buildings.find((q) => {
@@ -1447,6 +1427,34 @@ function registerVillageRecord(plan: VillagePlan, center: Vector3, siteId: strin
   log(`vila gerada: ${siteId} (${race.name}) @ ${Math.round(center.x)},${Math.round(center.y)},${Math.round(center.z)} — ${posts.length} postos`);
 }
 
+/** NPC ao lado da entrada (1 bloco para fora, 1 para o lado), sem tampar a passagem */
+function layoutPosts(L: VilaLayout, chainId: string): PostDef[] {
+  return L.places
+    .filter((p) => p.role)
+    .map((p) => ({ role: p.role as NpcRole, ...localToVila(p, Math.floor(p.size[0] / 2) + 1, -1), ...(p.role === "missoes" ? { chainId } : {}) }));
+}
+function fillChest(dim: Dimension, pos: Vector3, items: [string, number][], r: ReturnType<typeof rng>) {
+  try {
+    const inv = dim.getBlock(pos)?.getComponent("minecraft:inventory")?.container;
+    if (!inv) return log("vila: baú não encontrado", JSON.stringify(pos));
+    for (const [id, n] of items) inv.setItem(r.int(0, inv.size - 1), new ItemStack(id, Math.max(1, r.int(Math.ceil(n / 2), n))));
+  } catch (e) {
+    log("vila: baú falhou", String(e));
+  }
+}
+const VILA_PLANTS: Record<string, [string, number][]> = {
+  padrao: [["minecraft:short_grass", 8], ["minecraft:fern", 2]],
+  mudapele: [["minecraft:short_grass", 6], ["minecraft:fern", 6], ["minecraft:firefly_bush", 2], ["minecraft:brown_mushroom", 1]],
+};
+const VILA_LOOT: Record<string, Record<string, [string, number][]>> = {
+  mudapele: {
+    mercador: [["minecraft:leather", 6], ["minecraft:bone", 8]],
+    mestre: [["minecraft:bone_meal", 6], ["fendas:pergaminho", 1]],
+    missoes: [["minecraft:feather", 6], ["minecraft:nautilus_shell", 1]],
+    guarda: [["minecraft:bone", 10], ["minecraft:arrow", 8]],
+    morador: [["minecraft:leather", 4], ["minecraft:sweet_berries", 6]],
+  },
+};
 const VILLAGE_BUILD = new Map<string, { plan: VillagePlan; build: StructureTypeDef["build"] }>();
 
 /** v0.11.13: refaz uma vila já gerada no mesmo lugar com o construtor atual. APAGA tudo dentro do terreno dela
@@ -1461,7 +1469,7 @@ export async function rebuildVillage(id: string): Promise<boolean> {
   const ground = c.y - 1;
   const areaId = "fendas_refaz_" + id.replace(/[^a-z0-9]/gi, "_");
   let ok = false;
-  await withArea(dim, areaId, { x: c.x - R - 4, y: ground, z: c.z - R - 4 }, { x: c.x + R + 4, y: ground + 40, z: c.z + R + 4 }, async () => {
+  await withArea(dim, areaId, { x: c.x - R - 9, y: ground, z: c.z - R - 9 }, { x: c.x + R + 9, y: ground + 40, z: c.z + R + 9 }, async () => {
     for (const p of rec.posts) for (const e of dim.getEntities({ tags: [p.tag] })) e.remove();
     await awaitJob(
       (function* () {
@@ -1492,6 +1500,11 @@ export function registerVillage(plan: VillagePlan) {
     footprint: plan.footprint ?? 28,
     biomePrefer: plan.biomePrefer,
     build: function* (dim, center, siteId) {
+      if (plan.layout) {
+        const lr = rng(hashStr(siteId + ":layout"));
+        yield* buildLayout(dim, center, plan.layout, { seed: hashStr(siteId), rnd: () => lr.next(), plants: VILA_PLANTS[plan.raceId] ?? VILA_PLANTS.padrao, loot: VILA_LOOT[plan.raceId] ?? {}, fillChest: (pos, items) => fillChest(dim, pos, items, lr) });
+        return;
+      }
       const groundY = Math.round(center.y) - 1;
       const cx = Math.round(center.x);
       const cz = Math.round(center.z);
@@ -2077,27 +2090,13 @@ registerVillage({
 
 registerVillage({
   raceId: "mudapele",
-  landmarkBuilding: "mudapele_totem",
-  footprint: 33,
+  // v0.11.13: vila inteira a partir do concept (art/vilas/mudapele*.py e mudapele_layout.json)
+  landmarkBuilding: "",
+  layout: VILA_LAYOUTS.mudapele,
+  footprint: VILA_LAYOUTS.mudapele.footprint,
   biomePrefer: ["jungle", "forest", "taiga", "bamboo"],
-  buildings: [
-    { buildingId: "mudapele_tenda_mercador", dx: -14, dz: 6 },
-    { buildingId: "mudapele_tenda_mestre", dx: 14, dz: -10 },
-    { buildingId: "mudapele_tenda_missoes", dx: -14, dz: -10 },
-    { buildingId: "mudapele_tenda_morador1", dx: 14, dz: 8 },
-    { buildingId: "mudapele_tenda_morador2", dx: 0, dz: 16 },
-    { buildingId: "mudapele_tenda_guarda", dx: 0, dz: -16 },
-    { buildingId: "mudapele_curtume", dx: -8, dz: 14, facing: "random" },
-  ],
-  posts: [
-    { role: "mercador", dx: -14, dz: 3 },
-    { role: "mestre", dx: 14, dz: -7 },
-    { role: "missoes", dx: -14, dz: -7, chainId: "vila_mudapele:chain" },
-    { role: "morador", dx: 14, dz: 5 },
-    { role: "morador", dx: 0, dz: 13 },
-    { role: "guarda", dx: 0, dz: -13 },
-  ],
-  decorate: mudapeleDecorate,
+  buildings: [],
+  posts: layoutPosts(VILA_LAYOUTS.mudapele, "vila_mudapele:chain"),
   ambient: (dim, center) => {
     // fumaça do curtume + penas/pelos soltos ao vento + vagalumes à noite
     fx(dim, "fendas:smoke", { x: center.x - 8, y: center.y + 2, z: center.z + 14 }, { color: COL.natureza, radius: 0.3, count: 1, speed: 0.2, life: 40 });

@@ -2,6 +2,8 @@
 import { system, world } from "@minecraft/server";
 import { log } from "../core/util";
 import { allVillages, rebuildVillage } from "../world/villages";
+import { localToVila } from "../world/estruturas";
+import { VILA_LAYOUTS } from "../world/vila_layouts";
 import { withArea } from "../realm/arquipelago";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -28,6 +30,24 @@ async function run(raca: string) {
       const npcs = dim.getEntities({ tags: ["vila:" + v.id] });
       check("um NPC por posto", npcs.length === now[0]?.posts.length, `${npcs.length}/${now[0]?.posts.length}`);
       check("NPCs no nível do chão", now[0]?.posts.every((q) => Math.abs(q.pos.y - Math.round(c.y)) <= 1), now[0]?.posts.map((q) => q.pos.y - c.y).join(","));
+      if (raca in VILA_LAYOUTS) {
+        const L = VILA_LAYOUTS[raca];
+        const X = Math.round(c.x - 0.5), Z = Math.round(c.z - 0.5), Y = Math.round(c.y) - 1;
+        let cheios = 0;
+        const com = L.places.filter((q) => q.chest);
+        for (const q of com) {
+          const o = localToVila(q, q.chest![0], q.chest![2]);
+          const inv = dim.getBlock({ x: X + o.dx, y: Y + q.chest![1], z: Z + o.dz })?.getComponent("minecraft:inventory")?.container;
+          if (inv && inv.emptySlotsCount < inv.size) cheios++;
+        }
+        check("baús no lugar e com itens", cheios === com.length, `${cheios}/${com.length}`);
+        const livres = L.places.filter((q) => q.role).filter((q) => [0, -1, -2].every((lz) => [1, 2].every((y) => {
+          const o = localToVila(q, Math.floor(q.size[0] / 2), lz);
+          const b = dim.getBlock({ x: X + o.dx, y: Y + y, z: Z + o.dz });
+          return !b || b.isAir || /carpet|grass$|fern|mushroom|bush/.test(b.typeId);
+        })));
+        check("entradas livres", livres.length === L.places.filter((q) => q.role).length, L.places.filter((q) => q.role && !livres.includes(q)).map((q) => q.id).join(","));
+      }
       const it = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: 45 });
       check("sem itens caídos", it.length === 0, it.slice(0, 6).map((e) => (e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId + "@" + Math.round(Math.hypot(e.location.x - c.x, e.location.z - c.z))).join(","));
     });

@@ -1,0 +1,61 @@
+{
+ "footprint": 38,
+ "props": [
+  {
+   "id": "mudapele_arvore1",
+   "dx": 33,
+   "dz": 13,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_arvore2",
+   "dx": 20,
+   "dz": 31,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "mudapele_arvore1",
+   "dx": -3,
+   "dz": 38,
+   "dy": -4,
+   "facing": 2
+  },
+  {
+   "id": "mudapele_arvore2",
+   "dx": -23,
+   "dz": 28,
+   "dy": -4,
+   "facing": 3
+  },
+  {
+   "id": "mudapele_arvore1",
+   "dx": -37,
+   "dz": 5,
+   "dy": -4,
+   "facing": 0
+  },
+  {
+   "id": "mudapele_arvore2",
+   "dx": -34,
+   "dz": -18,
+   "dy": -4,
+   "facing": 1
+  },
+  {
+   "id": "mudapele_arvore1",
+   "dx": 28,
+   "dz": -22,
+   "dy": -4,
+   "facing": 2
+  },
+  {
+   "id": "mudapele_arvore2",
+   "dx": 37,
+   "dz": -5,
+   "dy": -4,
+   "facing": 3
+  }
+ ]
+}
