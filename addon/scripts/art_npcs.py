@@ -120,28 +120,118 @@ def _clip(a):
     return np.clip(a, 0, 255)
 
 
-def noisy(color, var=10, alpha=255, light=14, ao=True, horiz=False):
-    """preenchimento base com ruido de pixel + gradiente de luz + AO nas bordas."""
+def _darken(color, f=0.6):
+    return tuple(int(max(0, min(255, c * f))) for c in color)
+
+
+def _lighten(color, amt=30):
+    return tuple(int(max(0, min(255, c + amt))) for c in color)
+
+
+def _posterize_shade(h, w, bands, light, horiz):
+    """gradiente de luz discretizado em degraus (bandas de tom), luz vindo do
+    canto superior-esquerdo -- pixel art de verdade usa bandas, nao gradiente continuo."""
+    n = w if horiz else h
+    if n <= 1:
+        return np.zeros((h, w, 1), dtype=np.float32)
+    bands = max(2, int(bands))
+    idx = (np.arange(n) * bands // max(1, n))
+    step = (2.0 * light) / max(1, bands - 1)
+    vals = light - idx * step
+    if horiz:
+        return np.broadcast_to(vals.reshape(1, n, 1), (h, w, 1)).astype(np.float32).copy()
+    return np.broadcast_to(vals.reshape(n, 1, 1), (h, w, 1)).astype(np.float32).copy()
+
+
+def noisy(color, var=10, alpha=255, light=14, ao=True, horiz=False, bands=4, folds=True):
+    """preenchimento base pixel-art: cor chapada + bandas de sombreamento (luz top-left),
+    contorno 1px mais escuro nas bordas (silhueta limpa), dobras como linhas 1px deliberadas
+    e so um traco muito sutil de dithering em xadrez (nunca ruido aleatorio por pixel)."""
     def p(arr, x, y, w, h, rng):
         base = np.array(color, dtype=np.float32).reshape(1, 1, 3)
-        var_i = max(1, int(round(var)))
-        noise = rng.integers(-var_i, var_i + 1, size=(h, w, 1)).astype(np.float32)
-        rgb = base + noise
-        if h > 1 and not horiz:
-            grad = np.linspace(light, -light * 0.7, h).reshape(h, 1, 1)
-            rgb = rgb + grad
-        if w > 1 and horiz:
-            grad = np.linspace(light, -light * 0.7, w).reshape(1, w, 1)
-            rgb = rgb + grad
+        shade = _posterize_shade(h, w, bands, light, horiz)
+        rgb = base + shade
+        if var:
+            yy, xx = np.mgrid[0:h, 0:w]
+            dither_mask = ((xx % 3 == 0) & (yy % 3 == 1)).astype(np.float32)
+            rgb = rgb - dither_mask[..., None] * min(6, max(2, int(var) // 3))
+        if folds and h > 10 and not horiz:
+            for frac in (0.34, 0.66):
+                fy = int(h * frac)
+                if 0 < fy < h:
+                    rgb[fy, :, :] -= 18
         if ao:
-            if h > 2:
-                rgb[0, :, :] -= 20
-                rgb[-1, :, :] -= 10
-            if w > 2:
-                rgb[:, 0, :] -= 14
-                rgb[:, -1, :] -= 14
+            if h >= 2:
+                rgb[0, :, :] += light * 0.5
+                rgb[-1, :, :] -= 26
+            if w >= 2:
+                rgb[:, 0, :] += light * 0.25
+                rgb[:, -1, :] -= 20
         arr[y:y + h, x:x + w, :3] = _clip(rgb).astype(np.uint8)
         arr[y:y + h, x:x + w, 3] = alpha
+    return p
+
+
+def hair_overlay(color, top_frac=0.30, side_frac=0.14, part=False):
+    """volume de cabelo sobre a cabeca: franja (bangs) cobrindo a testa com borda
+    serrilhada deliberada + laterais cobrindo as orelhas. Pintar ANTES do rosto."""
+    def p(arr, x, y, w, h, rng):
+        base_h = max(1, round(h * top_frac))
+        dark = _darken(color, 0.82)
+        for col in range(w):
+            jit = (1 if col % 3 == 1 else (-1 if col % 5 == 0 else 0))
+            hgt = max(1, min(h - 1, base_h + jit))
+            c = dark if (part and col == w // 2) else color
+            arr[y:y + hgt, x + col, :3] = c
+            arr[y:y + hgt, x + col, 3] = 255
+        sw = max(1, round(w * side_frac))
+        arr[y:y + h, x:x + sw, :3] = color
+        arr[y:y + h, x + w - sw:x + w, :3] = color
+    return p
+
+
+def sleeve_cuff(cloth, skin, cuff_frac=0.76, trim_frac=0.08):
+    """braco = manga com punho (cuff) + mao de pele visivel na ponta."""
+    def p(arr, x, y, w, h, rng):
+        noisy(cloth, var=10)(arr, x, y, w, h, rng)
+        cy = y + round(h * cuff_frac)
+        if cy >= y + h:
+            return
+        th = max(1, round((y + h - cy) * trim_frac * 4))
+        th = min(th, y + h - cy)
+        arr[cy:cy + th, x:x + w, :3] = _darken(cloth, 0.72)
+        arr[cy:cy + th, x:x + w, 3] = 255
+        hy = cy + th
+        if hy < y + h:
+            arr[hy:y + h, x:x + w, :3] = skin
+            arr[hy:y + h, x:x + w, 3] = 255
+            arr[hy, x:x + w, :3] = _darken(skin, 0.82)
+    return p
+
+
+def trouser_boot(cloth, boot, boot_frac=0.80):
+    """perna = calca + cano da bota marcado com linha de contorno."""
+    def p(arr, x, y, w, h, rng):
+        noisy(cloth, var=10)(arr, x, y, w, h, rng)
+        by = y + round(h * boot_frac)
+        if by < y + h:
+            noisy(boot, var=8, light=10, folds=False)(arr, x, by, w, y + h - by, rng)
+            arr[by, x:x + w, :3] = _darken(boot, 0.6)
+    return p
+
+
+def blush(color=(235, 140, 150), alpha=140, yf=0.52, wf=0.14, gap=0.30):
+    """bochechas rosadas discretas, abaixo dos olhos."""
+    def p(arr, x, y, w, h, rng):
+        bw = max(1, round(w * wf))
+        bh = max(1, round(h * 0.08))
+        by = y + round(h * yf)
+        gapp = max(1, round(w * gap))
+        cx = x + w // 2
+        for bx in (cx - gapp // 2 - bw, cx + gapp // 2):
+            sub = arr[by:by + bh, bx:bx + bw, :3].astype(np.float32)
+            blend = sub * (1 - alpha / 255.0) + np.array(color, dtype=np.float32) * (alpha / 255.0)
+            arr[by:by + bh, bx:bx + bw, :3] = _clip(blend).astype(np.uint8)
     return p
 
 
@@ -225,6 +315,8 @@ def face_full(skin, iris, pupil, brow=(60, 45, 40), sclera=(248, 248, 250), mout
             pw, ph = max(1, round(iw * 0.5)), max(1, round(ih * 0.55))
             px, py = ix + (iw - pw) // 2, iy + (ih - ph) // 2
             arr[py:py + ph, px:px + pw, :3] = pupil
+            # brilho (highlight) no canto superior-esquerdo da iris -- olho "vivo"
+            arr[iy, ix, :3] = (255, 255, 255)
             # sombra sob o olho (contorno inferior)
             if ey + ehp < y + h:
                 arr[ey + ehp, ex:ex + ewp, :3] = (
@@ -400,26 +492,27 @@ def feather_rows(c1, c2, rows=None):
     return p
 
 
-def leaf_pattern(base, dark):
+def leaf_pattern(base, dark, hem="bottom"):
+    """tecido chapado com bainha (hem) em ziguezague deliberado -- nunca manchas
+    de ruido aleatorio (isso parecia camuflagem)."""
     def p(arr, x, y, w, h, rng):
-        noisy(base, var=10, light=12)(arr, x, y, w, h, rng)
-        for _ in range(max(2, (w * h) // 24)):
-            px = x + rng.integers(0, w)
-            py = y + rng.integers(0, h)
-            r = rng.integers(1, 3)
-            y0, y1 = max(y, py - r), min(y + h, py + r)
-            x0, x1 = max(x, px - r), min(x + w, px + r)
-            arr[y0:y1, x0:x1, :3] = dark
+        noisy(base, var=8, light=14)(arr, x, y, w, h, rng)
+        hy = (y + h - 2) if hem == "bottom" else y
+        for col in range(0, w, 2):
+            yy = hy + (1 if (col // 2) % 2 == 0 else 0)
+            yy = min(y + h - 1, max(y, yy))
+            arr[yy, x + col, :3] = dark
+            if col + 1 < w:
+                arr[yy, x + col + 1, :3] = dark
     return p
 
 
 def petal_hair(c1, c2):
+    """cabelo/petala em tom pastel com estrias verticais deliberadas (nao pontos aleatorios)."""
     def p(arr, x, y, w, h, rng):
         noisy(c1, var=8, light=18)(arr, x, y, w, h, rng)
-        for _ in range(max(2, (w * h) // 10)):
-            px = x + rng.integers(0, w)
-            py = y + rng.integers(0, h)
-            arr[py, px, :3] = c2
+        for col in range(0, w, 3):
+            arr[y:y + h, x + col, :3] = c2
     return p
 
 
@@ -553,13 +646,15 @@ def _herdeiro_core(name, hd=(8, 8, 8), bd=(8, 12, 4), ad=(4, 12, 4), ld=(4, 12, 
     def _noop(arr, x, y, w, h, rng):
         return None
     head_paints = {
-        "north": combine(noisy(skin, var=10), face_full(skin, **face),
+        "north": combine(noisy(skin, var=10, folds=False), hair_overlay(hair_c),
+                          face_full(skin, **face), blush(alpha=60) if not old else _noop,
                           freckles() if not old else _noop),
-        "*": noisy(skin, var=10),
+        "*": noisy(skin, var=10, folds=False),
     }
     body_paints = {"*": combine(noisy(cloth, var=10), stitches())}
-    arm_paints = {"*": noisy(cloth, var=10)}
-    leg_paints = {"*": combine(noisy(leg_c, var=10), stitches())}
+    hand_skin = skin
+    arm_paints = {"*": sleeve_cuff(cloth, hand_skin)}
+    leg_paints = {"*": combine(trouser_boot(leg_c, (55, 38, 26)), stitches(rows=1))}
     bones, info = humanoid_core(
         tex, hd=hd, bd=bd, ad=ad, ld=ld,
         paints={"head": head_paints, "body": body_paints, "arm": arm_paints, "leg": leg_paints},
@@ -872,19 +967,20 @@ def build_mudapele():
 
 def _feerico_core(name, hd=(6, 6, 6), bd=(5.5, 8, 3), ad=(2.6, 8, 2.6), ld=(2.6, 7, 2.6),
                    skin=(182, 148, 206), cloth=(92, 140, 90), cloth_dark=(55, 95, 55), face=None,
-                   serious=False):
+                   serious=False, hair_c=(235, 205, 225)):
     tex = Tex(f"npc_{name}")
-    face = face or dict(iris=(60, 35, 90), pupil=(20, 12, 35), brow=(120, 95, 150),
-                         sclera=(240, 225, 248), mouth=(130, 75, 125))
+    face = face or dict(iris=(60, 35, 90), pupil=(20, 12, 35), brow=_darken(hair_c, 0.55),
+                         sclera=(240, 225, 248), mouth=(130, 75, 125), pupil_glow=190)
     if serious:
         face = dict(face)
         face["mouth"] = (90, 70, 95)
     head_paints = {
-        "north": combine(noisy(skin, var=8), face_full(skin, **face)),
-        "*": noisy(skin, var=8),
+        "north": combine(noisy(skin, var=6, folds=False), hair_overlay(hair_c, top_frac=0.26, side_frac=0.16),
+                          face_full(skin, **face), blush(color=(240, 150, 170), alpha=120)),
+        "*": noisy(skin, var=6, folds=False),
     }
     body_paints = {"*": leaf_pattern(cloth, cloth_dark)}
-    arm_paints = {"*": noisy(skin, var=8)}
+    arm_paints = {"*": noisy(skin, var=6, folds=False)}
     leg_paints = {"*": leaf_pattern(cloth_dark, cloth)}
     bones, info = humanoid_core(
         tex, hd=hd, bd=bd, ad=ad, ld=ld,
@@ -927,7 +1023,7 @@ def build_feerico_r0():
 def build_feerico_r1():
     """Mestre -- Salvia-que-Ri: chapeu-cogumelo conico alto, manto de teia translucido, cajado com gota de orvalho."""
     name = "feerico_r1"
-    face = dict(iris=(55, 30, 85), pupil=(18, 10, 32), brow=(110, 85, 140), sclera=(238, 222, 246), mouth=(150, 85, 140))
+    face = dict(iris=(55, 30, 85), pupil=(18, 10, 32), brow=(110, 85, 140), sclera=(238, 222, 246), mouth=(150, 85, 140), pupil_glow=190)
     tex, bones, info = _feerico_core(name, hd=(5.6, 5.6, 5.6), bd=(5, 7.5, 3), ad=(2.4, 7.5, 2.4), ld=(2.4, 6.6, 2.4),
                                       skin=(168, 136, 194), cloth=(74, 112, 80), cloth_dark=(44, 74, 50), face=face)
     moss = (74, 112, 80)
@@ -945,8 +1041,12 @@ def build_feerico_r1():
 def build_feerico_r2():
     """Doadora de missoes -- Fiandeira: fuso gigante nas costas com fios coloridos, vestido rosa."""
     name = "feerico_r2"
-    face = dict(iris=(55, 35, 70), pupil=(18, 12, 28), brow=(90, 65, 110), sclera=(235, 220, 240), mouth=(95, 60, 70))
-    tex, bones, info = _feerico_core(name, skin=(192, 160, 216), cloth=(216, 140, 176), cloth_dark=(160, 90, 120), face=face, serious=True)
+    face = dict(iris=(55, 35, 70), pupil=(18, 12, 28), brow=(90, 65, 110), sclera=(235, 220, 240), mouth=(95, 60, 70), pupil_glow=190)
+    hair_c = (225, 180, 210)
+    tex, bones, info = _feerico_core(name, skin=(192, 160, 216), cloth=(216, 140, 176), cloth_dark=(160, 90, 120), face=face, serious=True, hair_c=hair_c)
+    bun = cube(tex, (-1.4, info["head_y1"] - 0.4, -0.5), (2.8, 2.2, 2.6), {"*": noisy(hair_c, var=6, folds=False)})
+    pin = cube(tex, (0, info["head_y1"] + 1.4, 0), (0.4, 1.6, 0.4), {"*": noisy((235, 235, 230), var=4, ao=False)})
+    bones.append(bone("hairBun", "head", (0, 0, 0), cubes=[bun, pin]))
     spindle = cube(tex, (-1, 0, 1.4), (2, 20, 2), {"*": noisy((150, 110, 70), var=10)})
     bones.append(bone("spindle", "body", (0, info["body_y1"] - 1, 2.4), cubes=[spindle]))
     thread_colors = [(200, 60, 60), (60, 140, 200), (230, 200, 60), (90, 200, 120), (170, 90, 200)]
@@ -977,7 +1077,10 @@ def build_feerico_r3():
 def build_feerico_r4():
     """Morador B -- Musgoso, Jardineiro de Cogumelos: mais largo, musgo crescendo na roupa, regador."""
     name = "feerico_r4"
-    tex, bones, info = _feerico_core(name, bd=(6.4, 7.6, 3.4), ad=(2.9, 7.6, 2.9), skin=(140, 160, 136), cloth=(96, 118, 86), cloth_dark=(60, 80, 56))
+    hair_c = (200, 215, 160)
+    tex, bones, info = _feerico_core(name, bd=(6.4, 7.6, 3.4), ad=(2.9, 7.6, 2.9), skin=(140, 160, 136), cloth=(96, 118, 86), cloth_dark=(60, 80, 56), hair_c=hair_c)
+    hair_back = cube(tex, (-info["hw"] * 0.42, info["head_y1"] - 1.8, info["hz"] * 0.25), (info["hw"] * 0.84, 2.2, info["hz"] * 0.3), {"*": noisy(hair_c, var=6, folds=False)})
+    bones.append(bone("hairBack", "head", (0, 0, 0), cubes=[hair_back]))
     moss_r = cube(tex, (-info["bw"]/2 - 0.3, info["body_y1"] - 1.6, -1.8), (1.3, 1.6, 3.6), {"*": noisy((70,110,60), var=14, ao=False)})
     moss_l = cube(tex, (info["bw"]/2 - 1, info["body_y1"] - 1.6, -1.8), (1.3, 1.6, 3.6), {"*": noisy((70,110,60), var=14, ao=False)})
     bones.append(bone("mossShoulders", "body", (0, 0, 0), cubes=[moss_r, moss_l]))
@@ -990,8 +1093,8 @@ def build_feerico_r4():
 def build_feerico_r5():
     """Guarda -- Tremoco, Guarda de Espinhos: vara de espinhos com leque no topo, armadura de casca, serio."""
     name = "feerico_r5"
-    face = dict(iris=(60, 35, 90), pupil=(20, 12, 35), brow=(120, 95, 150), sclera=(240, 225, 248), mouth=(95, 70, 95))
-    tex, bones, info = _feerico_core(name, skin=(156, 132, 184), cloth=(107, 74, 50), cloth_dark=(70, 48, 32), face=face, serious=True)
+    face = dict(iris=(60, 35, 90), pupil=(20, 12, 35), brow=(120, 95, 150), sclera=(240, 225, 248), mouth=(95, 70, 95), pupil_glow=170)
+    tex, bones, info = _feerico_core(name, skin=(156, 132, 184), cloth=(107, 74, 50), cloth_dark=(70, 48, 32), face=face, serious=True, hair_c=(90, 70, 60))
     bark = (107, 74, 50)
     plate = cube(tex, (-2.6, info["body_y0"] + 2, -1.6 - 0.1), (5.2, 6, 1), {"*": combine(noisy(bark, var=12), stripes((70,48,32), period=3))})
     bones.append(bone("plate", "body", (0, 0, 0), cubes=[plate]))
@@ -1080,9 +1183,10 @@ def build_ventano_r1():
     amber = (216, 200, 104)
 
     head_paints = {
-        "north": combine(noisy(skin, var=8), face_full(skin, iris=(80, 52, 32), pupil=(30, 20, 14),
-                 brow=(70, 46, 30), sclera=(248, 238, 220), mouth=(150, 82, 68))),
-        "*": noisy(skin, var=8),
+        "north": combine(noisy(skin, var=6, folds=False), hair_overlay(hair, top_frac=0.24, side_frac=0.13),
+                 face_full(skin, iris=(80, 52, 32), pupil=(30, 20, 14),
+                 brow=_darken(hair, 0.7), sclera=(248, 238, 220), mouth=(150, 82, 68))),
+        "*": noisy(skin, var=6, folds=False),
     }
     cloth = (74, 120, 136)
     cloth_d = (48, 88, 104)
@@ -1090,8 +1194,8 @@ def build_ventano_r1():
         "north": combine(noisy(cloth, var=10), stripes(cloth_d, period=5, strength=14)),
         "*": noisy(cloth, var=10),
     }
-    arm_paints = {"*": noisy(skin, var=8)}
-    leg_paints = {"*": noisy((150, 110, 80), var=10)}
+    arm_paints = {"*": sleeve_cuff(cloth, skin)}
+    leg_paints = {"*": trouser_boot((150, 110, 80), (60, 44, 32))}
 
     bones, info = humanoid_core(
         tex, hd=(7.5, 7.5, 7.5), bd=(7.5, 11, 3.6), ad=(3.6, 11, 3.6), ld=(3.8, 11.5, 3.8),
