@@ -1,6 +1,6 @@
 import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
-import { COL, isEnemy, living, msg } from "../core/util";
+import { COL, isEnemy, isTarget, living, msg } from "../core/util";
 
 // ======================= TRAVA DE MIRA (lock-on) =======================
 // Gatilho: agachar 2× rápido (ou 3× se a esquiva estiver em "agachar duas vezes").
@@ -63,7 +63,7 @@ function pickTarget(p: Player): Entity | undefined {
   let best: Entity | undefined;
   let bestScore = 1e9;
   for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
-    if (e.id === p.id || !isEnemy(e) || !living(e)) continue;
+    if (e.id === p.id || !isTarget(e) || !living(e)) continue;
     const a = aimPoint(e);
     const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
     const len = Math.hypot(d.x, d.y, d.z) || 1;

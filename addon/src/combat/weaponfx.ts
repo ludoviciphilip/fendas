@@ -6,6 +6,7 @@ import { Dimension, EquipmentSlot, ItemStack, Player, Vector3, system, world } f
 import { COL, FxOpts, RGBA, basisFromYaw, fx, fxFor, now } from "../core/util";
 import { getRT } from "./state";
 import { getData } from "../core/data";
+import { RACE_BY_ID } from "../races/defs";
 import { weaponKind } from "../build/scaling";
 import { BLADE } from "./blade_paths";
 import { actNow, playHold } from "./anim";
@@ -243,6 +244,8 @@ export function startWeaponFx() {
           holdNow.set(p.id, want);
         }
       }
+      // v0.9.1 (opção B, só no pacote de TESTE): propriedade da raça para as peças no modelo
+      if (t % 40 === 0) syncRaceProp(p);
       // v0.8: aura da raça (sutil, nos pés/corpo; todos veem)
       if (t % 6 === 0) raceAura(p);
       // aura do encantamento
@@ -316,4 +319,16 @@ function raceAura(p: Player) {
     if (String(p.getGameMode()).toLowerCase() === "spectator" || p.isSneaking || p.getEffect("invisibility")) return;
     RACE_FX[getData(p).race]?.(p);
   } catch {}
+}
+
+let raceProp = true; // desliga sozinho se o pacote não tiver a propriedade (mundo real)
+function syncRaceProp(p: Player) {
+  if (!raceProp) return;
+  try {
+    const r = RACE_BY_ID.get(getData(p).race);
+    const v = r ? r.idx + 1 : 0;
+    if (p.getProperty("fendas:race") !== v) p.setProperty("fendas:race", v);
+  } catch {
+    raceProp = false;
+  }
 }

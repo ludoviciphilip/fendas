@@ -209,8 +209,32 @@ function isEnemy(e) {
     return false;
   }
 }
+var NEVER_HIT = /* @__PURE__ */ new Set([
+  "minecraft:villager",
+  "minecraft:villager_v2",
+  "minecraft:wandering_trader",
+  "minecraft:iron_golem",
+  "minecraft:snow_golem",
+  "minecraft:allay",
+  "minecraft:armor_stand",
+  "minecraft:npc"
+]);
+function isTarget(e) {
+  if (isEnemy(e)) return true;
+  if (!alive(e) || e.typeId === "minecraft:player" || NEVER_HIT.has(e.typeId) || e.typeId.startsWith("fendas:npc")) return false;
+  try {
+    if (!e.matches({ families: ["mob"] })) return false;
+    if (e.nameTag) return false;
+    const tm = e.getComponent("minecraft:tameable");
+    if (tm?.isTamed) return false;
+    if (e.getComponent("minecraft:is_tamed")) return false;
+  } catch {
+    return false;
+  }
+  return true;
+}
 function enemiesNear(dim, loc, r) {
-  return dim.getEntities({ location: loc, maxDistance: r }).filter(isEnemy);
+  return dim.getEntities({ location: loc, maxDistance: r }).filter(isTarget);
 }
 function playersNear(dim, loc, r) {
   return dim.getPlayers({ location: loc, maxDistance: r });
@@ -1234,7 +1258,7 @@ function pickTarget(p) {
   let best;
   let bestScore = 1e9;
   for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
-    if (e.id === p.id || !isEnemy(e) || !living(e)) continue;
+    if (e.id === p.id || !isTarget(e) || !living(e)) continue;
     const a = aimPoint(e);
     const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
     const len2 = Math.hypot(d.x, d.y, d.z) || 1;
@@ -1876,6 +1900,7 @@ function startWeaponFx() {
           holdNow.set(p.id, want);
         }
       }
+      if (t % 40 === 0) syncRaceProp(p);
       if (t % 6 === 0) raceAura(p);
       if (t % 2 !== 0 || !fam || fam === "fists") continue;
       const { st, lvl } = weaponStyle(main);
@@ -1942,6 +1967,17 @@ function raceAura(p) {
     if (String(p.getGameMode()).toLowerCase() === "spectator" || p.isSneaking || p.getEffect("invisibility")) return;
     RACE_FX[getData(p).race]?.(p);
   } catch {
+  }
+}
+var raceProp = true;
+function syncRaceProp(p) {
+  if (!raceProp) return;
+  try {
+    const r = RACE_BY_ID.get(getData(p).race);
+    const v = r ? r.idx + 1 : 0;
+    if (p.getProperty("fendas:race") !== v) p.setProperty("fendas:race", v);
+  } catch {
+    raceProp = false;
   }
 }
 
@@ -2675,7 +2711,7 @@ function findTarget(p) {
       if (!alive(e)) continue;
       if (p.owner && e.id === p.owner.id) continue;
       if (p.hitSet.has(e.id)) continue;
-      if (p.hits === "inimigos" && !isEnemy(e)) continue;
+      if (p.hits === "inimigos" && !isTarget(e)) continue;
       if (p.hits === "jogadores" && e.typeId !== "minecraft:player") continue;
       const feet = e.location;
       let top = feet.y + 1.8;
@@ -2966,7 +3002,7 @@ function eyeRay(p, maxDistance) {
   }
   try {
     const hits = p.getEntitiesFromViewDirection({ maxDistance });
-    for (const h of hits) if (isEnemy(h.entity)) return h.entity;
+    for (const h of hits) if (isTarget(h.entity)) return h.entity;
   } catch {
   }
   return void 0;

@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./scripts/build.sh >/dev/null
-rm -rf build/BPT && mkdir -p build && cp -r BP build/BPT
+rm -rf build/BPT build/RPT && mkdir -p build && cp -r BP build/BPT && cp -r RP build/RPT
+/usr/bin/python3 scripts/gen_race_parts.py build/RPT >/dev/null
 npx esbuild src/test-entry.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-gametest \
   --outfile=build/BPT/scripts/main.js --log-level=warning
@@ -20,6 +21,18 @@ m["dependencies"] = [d for d in m["dependencies"] if "module_name" not in d] + [
     {"module_name": "@minecraft/server-ui", "version": "2.5.0-beta"},
     {"module_name": "@minecraft/server-gametest", "version": "1.0.0-beta"},
 ]
+pathlib.Path("build/BPT/manifest.json").write_text(json.dumps(m, indent=2))
+# v0.9.1 — OPÇÃO B (teste): propriedade da raça no jogador; RP de teste com peças de raça
+pj = pathlib.Path("build/BPT/entities/player.json")
+e = json.loads(pj.read_text())
+e["minecraft:entity"]["description"].setdefault("properties", {})["fendas:race"] = {"type": "int", "range": [0, 6], "default": 0, "client_sync": True}
+pj.write_text(json.dumps(e, indent=2))
+r = json.loads(pathlib.Path("build/RPT/manifest.json").read_text())
+r["header"]["name"] = "Fendas RP (TESTE)"
+r["header"]["uuid"] = U["rpt_header"]
+r["modules"][0]["uuid"] = U["rpt_res"]
+pathlib.Path("build/RPT/manifest.json").write_text(json.dumps(r, indent=2))
+m["dependencies"] = [d for d in m["dependencies"] if "module_name" in d] + [{"uuid": U["rpt_header"], "version": r["header"]["version"]}]
 pathlib.Path("build/BPT/manifest.json").write_text(json.dumps(m, indent=2))
 PY
 echo "build-test ok"

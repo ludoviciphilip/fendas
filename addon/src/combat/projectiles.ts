@@ -1,6 +1,6 @@
 import { lockTarget } from "./lockon";
 import { Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
-import { add, alive, dist, isEnemy, mul, norm, particle, sub } from "../core/util";
+import { add, alive, dist, isEnemy, isTarget, mul, norm, particle, sub } from "../core/util";
 
 export interface Proj {
   dim: Dimension;
@@ -39,7 +39,7 @@ function findTarget(p: Proj): Entity | undefined {
       if (!alive(e)) continue;
       if (p.owner && e.id === p.owner.id) continue;
       if (p.hitSet!.has(e.id)) continue;
-      if (p.hits === "inimigos" && !isEnemy(e)) continue;
+      if (p.hits === "inimigos" && !isTarget(e)) continue;
       if (p.hits === "jogadores" && e.typeId !== "minecraft:player") continue;
       // cilindro aproximado: pés → cabeça
       const feet = e.location;

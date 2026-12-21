@@ -253,8 +253,35 @@ export function isEnemy(e: Entity): boolean {
   }
 }
 
+/** v0.9.1: alvo válido de habilidade = inimigo OU animal/criatura neutra (nunca jogadores, aldeões, golems,
+ *  NPCs do Fendas, bichos domesticados ou com nome — protege os pets do grupo) */
+const NEVER_HIT = new Set([
+  "minecraft:villager",
+  "minecraft:villager_v2",
+  "minecraft:wandering_trader",
+  "minecraft:iron_golem",
+  "minecraft:snow_golem",
+  "minecraft:allay",
+  "minecraft:armor_stand",
+  "minecraft:npc",
+]);
+export function isTarget(e: Entity): boolean {
+  if (isEnemy(e)) return true;
+  if (!alive(e) || e.typeId === "minecraft:player" || NEVER_HIT.has(e.typeId) || e.typeId.startsWith("fendas:npc")) return false;
+  try {
+    if (!e.matches({ families: ["mob"] })) return false;
+    if (e.nameTag) return false;
+    const tm = e.getComponent("minecraft:tameable") as any;
+    if (tm?.isTamed) return false;
+    if (e.getComponent("minecraft:is_tamed")) return false;
+  } catch {
+    return false;
+  }
+  return true;
+}
+
 export function enemiesNear(dim: Dimension, loc: Vector3, r: number): Entity[] {
-  return dim.getEntities({ location: loc, maxDistance: r }).filter(isEnemy);
+  return dim.getEntities({ location: loc, maxDistance: r }).filter(isTarget);
 }
 export function playersNear(dim: Dimension, loc: Vector3, r: number): Player[] {
   return dim.getPlayers({ location: loc, maxDistance: r });

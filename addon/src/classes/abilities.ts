@@ -10,6 +10,7 @@ import {
   enemiesNear,
   fx,
   isEnemy,
+  isTarget,
   living,
   line,
   msg,
@@ -59,7 +60,7 @@ function eyeRay(p: Player, maxDistance: number): Entity | undefined {
   }
   try {
     const hits = p.getEntitiesFromViewDirection({ maxDistance });
-    for (const h of hits) if (isEnemy(h.entity)) return h.entity;
+    for (const h of hits) if (isTarget(h.entity)) return h.entity;
   } catch {}
   return undefined;
 }
