@@ -34,6 +34,17 @@ function show(p: Player, i: number) {
   } catch {}
 }
 
+export function runVitrine(p: Player, want: string) {
+  want = want.trim().toLowerCase();
+  if (want) {
+    const i = SHOW.findIndex(([n, id]) => id.endsWith(want) || n.toLowerCase().includes(want));
+    if (i >= 0) show(p, i);
+    else p.sendMessage("§7Efeitos: " + SHOW.map(([, id]) => id.replace("fendas:", "")).join(", "));
+    return;
+  }
+  SHOW.forEach((_, i) => system.runTimeout(() => show(p, i), i * 40));
+}
+
 export function startVitrine() {
   system.afterEvents.scriptEventReceive.subscribe((ev) => {
     if (ev.id !== "fendas:vitrine") return;

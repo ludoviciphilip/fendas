@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:chave_expedicao",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_chave_expedicao",
+      "minecraft:display_name": {
+        "value": "Chave de Expedição"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

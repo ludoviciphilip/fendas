@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:zefira",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/zefira"
+      },
+      "geometry": {
+        "default": "geometry.fendas.zefira"
+      },
+      "animations": {
+        "idle": "animation.fendas.zefira.idle",
+        "move": "animation.fendas.zefira.move",
+        "look": "animation.fendas.zefira.look",
+        "attack": "animation.fendas.zefira.attack"
+      },
+      "scripts": {
+        "scale": "1.7",
+        "animate": [
+          "idle",
+          "move",
+          "look",
+          "attack"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#cfe8ff",
+        "overlay_color": "#2b4a7a"
+      }
+    }
+  }
+}

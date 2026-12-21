@@ -12,7 +12,8 @@ import { flushDirty, forget, getData, markDirty, saveData } from "./core/data";
 import { startCombat } from "./combat/combat";
 import { startProjectiles } from "./combat/projectiles";
 import { startVfx } from "./combat/vfx";
-import { startVitrine } from "./test/vitrine";
+import { runVitrine, startVitrine } from "./test/vitrine";
+import { startSoulbound } from "./core/soulbound";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp } from "./combat/state";
 import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -39,6 +40,20 @@ system.beforeEvents.startup.subscribe((ev) => {
     (origin) => {
       const p = origin.sourceEntity;
       if (p?.typeId === "minecraft:player") system.run(() => void goArq(p as Player));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:vitrine",
+      description: "Mostra os efeitos visuais do Fendas",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+      optionalParameters: [{ name: "efeito", type: CustomCommandParamType.String }],
+    },
+    (origin, efeito?: string) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId === "minecraft:player") system.run(() => runVitrine(p as Player, efeito ?? ""));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -105,6 +120,7 @@ function start() {
   startProjectiles();
   startVfx();
   startVitrine();
+  startSoulbound();
   startAbilities();
   startMobs();
   startRealm();
@@ -179,7 +195,7 @@ function start() {
   system.runInterval(() => flushDirty(), 200);
 
   for (const p of world.getAllPlayers()) onJoin(p);
-  log("Fendas v0.2-dev carregado.");
+  log("Fendas v0.2 carregado.");
 }
 
 world.afterEvents.worldLoad.subscribe(() => start());

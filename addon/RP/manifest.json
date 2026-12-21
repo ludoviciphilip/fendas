@@ -25,5 +25,15 @@
         0
       ]
     }
-  ]
+  ],
+  "capabilities": [
+    "pbr",
+    "raytraced"
+  ],
+  "metadata": {
+    "authors": [
+      "Fendas"
+    ],
+    "product_type": "addon"
+  }
 }

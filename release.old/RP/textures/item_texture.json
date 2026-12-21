@@ -1,0 +1,33 @@
+{
+  "resource_pack_name": "fendas",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "fendas_emblema": {
+      "textures": "textures/items/emblema"
+    },
+    "fendas_diario": {
+      "textures": "textures/items/diario"
+    },
+    "fendas_fragmento_fenda": {
+      "textures": "textures/items/fragmento_fenda"
+    },
+    "fendas_chave_expedicao": {
+      "textures": "textures/items/chave_expedicao"
+    },
+    "fendas_pena_celeste": {
+      "textures": "textures/items/pena_celeste"
+    },
+    "fendas_cristal_brisa": {
+      "textures": "textures/items/cristal_brisa"
+    },
+    "fendas_selo_vento": {
+      "textures": "textures/items/selo_vento"
+    },
+    "fendas_coracao_tempestade": {
+      "textures": "textures/items/coracao_tempestade"
+    },
+    "fendas_cajado_ventania": {
+      "textures": "textures/items/cajado_ventania"
+    }
+  }
+}

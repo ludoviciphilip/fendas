@@ -40,6 +40,9 @@ w(RP / "manifest.json", {
     "format_version": 2,
     "header": {"name": "Fendas RP", "description": "Fendas — RPG cooperativo (visual)", "uuid": U["rp_header"], "version": VERSION, "min_engine_version": MIN_ENGINE},
     "modules": [{"type": "resources", "uuid": U["rp_res"], "version": VERSION}],
+    # Visuais Vibrantes (pbr) e RTX (raytraced) continuam ativáveis com o pack
+    "capabilities": ["pbr", "raytraced"],
+    "metadata": {"authors": ["Fendas"], "product_type": "addon"},
 })
 
 # ---------------- dimensões ----------------

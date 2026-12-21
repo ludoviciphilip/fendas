@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:diario"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FB"
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:feather"
+      },
+      "B": {
+        "item": "minecraft:book"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:feather"
+      }
+    ],
+    "result": {
+      "item": "fendas:diario",
+      "count": 1
+    }
+  }
+}
