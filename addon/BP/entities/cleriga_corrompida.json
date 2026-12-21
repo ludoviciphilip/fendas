@@ -81,6 +81,10 @@
           "cleriga_corrompida",
           "fendas_miniboss"
         ]
+      },
+      "minecraft:boss": {
+        "should_darken_sky": false,
+        "hud_range": 55
       }
     }
   }

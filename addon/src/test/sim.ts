@@ -4,16 +4,16 @@
  */
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { LookDuration, SimulatedPlayer, spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { DIM_ARQ, DIM_EXP, distXZ, log } from "../core/util";
+import { DIM_ARQ, DIM_EXP, distXZ, log, now } from "../core/util";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { getRT, maxMp, maxSt, setClass, spendSt } from "../combat/state";
-import { abilitiesFor, castSelected, cycleAbility, selectedFor } from "../classes/abilities";
+import { abilitiesFor, castSelected, cycleAbility, isFated, selectedFor } from "../classes/abilities";
 import { activeProjectiles } from "../combat/projectiles";
 import { lastAct } from "../combat/anim";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { ORIGIN_SKILL, SKILLS, canUse, engrave, learn, originKit, slots } from "../build/memory";
 import { CATALYSTS, weaponMult } from "../build/scaling";
-import { comboState, tryDash, tryDodge } from "../combat/combat";
+import { comboState, getMarks, tryDash, tryDodge } from "../combat/combat";
 import { CLASSES } from "../classes/defs";
 import { ISLAND_BY_ID, SANT_SPAWN, TRONO, arqDim, ensureGenerated, goArq, goHome } from "../realm/arquipelago";
 import { createNemesis, spawnMob, spawnNemesis, nemesisAll } from "../realm/mobs";
@@ -299,6 +299,12 @@ async function testNewSkills(p: SimulatedPlayer) {
     if (id === "escudo_fe") eff = p.getEffect("absorption") ? "absorção" : "";
     if (id === "teleporte") eff = distXZ(p.location, p0) > 2 ? `moveu ${distXZ(p.location, p0).toFixed(1)}` : "";
     if (id === "investida" && !eff) eff = distXZ(p.location, p0) > 2 ? "" : "";
+    // [v0.11] prisão de gelo e marca do destino não causam dano — são debuff/mark puro;
+    // a checagem genérica de dano nunca passaria. prisao_gelo usa o mesmo markedUntil
+    // (getMarks) consumido como +15% de dano no combat.ts; marca_destino usa o map
+    // fateMarks interno de abilities.ts, exposto só pro teste via isFated().
+    if (id === "prisao_gelo") eff = target.isValid && getMarks(target).markedUntil > now() ? "marcado" : "";
+    if (id === "marca_destino") eff = target.isValid && isFated(target) ? "marcado" : "";
     check(`v0.9 ${id}`, spent && !!eff, `gastou=${spent} ${eff} why=${canUse(p, id).why}`);
     system.clearRun(pin);
     try {
@@ -328,7 +334,10 @@ async function testNewSkills(p: SimulatedPlayer) {
     const hp0 = hp(target);
     const mp0 = r.mp;
     const names = () => abilitiesFor(p).map((a) => a.id).join(",");
-    check("emblema do Feérico lista a racial + a 2ª racial", names() === "encanto_feerico,laco_espinhos", names());
+    // [v0.11] Emblema = racial(is) + técnicas de punho (regra do sistema); combo_cem_maos
+    // (equipado no caso anterior do loop, deixado em d.equip de propósito) deve aparecer
+    // DEPOIS das racionais — abilitiesFor lista a(s) racial(is) primeiro.
+    check("emblema do Feérico lista a racial + a 2ª racial + técnica de punho", names() === "encanto_feerico,laco_espinhos,combo_cem_maos", names());
     d.abilSel = { ...(d.abilSel ?? {}), emblema: "laco_espinhos" };
     castSelected(p);
     await wait(11);

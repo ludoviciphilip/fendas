@@ -889,6 +889,7 @@ var init_defs2 = __esm({
           ["Ferro Frio", "Segurando arma de ferro: -15% de dano."]
         ],
         ability: "encanto_feerico",
+        ability2: "laco_espinhos",
         home: "Corte do Orvalho",
         speech: "Musical, enigm\xE1tica, sempre falando de trocas.",
         names: ["Pervinca", "Orvalhina", "Lumbrel", "Cardo", "S\xE1lvia-que-Ri", "Fiandeira", "Tremo\xE7o", "Bris\xE9lia", "Musgoso", "Nen\xFAfar"],
@@ -3148,7 +3149,25 @@ var init_memory = __esm({
       escudo_fe: { school: "milagre", req: { fe: 12 }, base: 0 },
       dreno: { school: "encantamento", req: { int: 8, fe: 10 }, base: 2 },
       tempestade: { school: "encantamento", req: { int: 18, fe: 12 }, base: 5 },
-      explosao_arcana: { school: "encantamento", req: { int: 16, fe: 8 }, base: 10 }
+      explosao_arcana: { school: "encantamento", req: { int: 16, fe: 8 }, base: 10 },
+      // v0.11 — TOP-12 primeira leva do catálogo v2 (docs/concept/skills_v2.md §7)
+      fio_execucao: { school: "tecnica", req: { for: 14, des: 14 }, weapon: "sword", base: 9, art: true },
+      fenda_terrestre: { school: "tecnica", req: { for: 18 }, weapon: "mace", base: 9, art: true },
+      lamina_vendaval: { school: "tecnica", req: { for: 10, des: 14 }, weapon: "sword", base: 7 },
+      investida_perfurante: { school: "tecnica", req: { des: 12, for: 8 }, weapon: "spear", base: 8 },
+      lanca_gancho: { school: "tecnica", req: { des: 14 }, weapon: "spear", base: 5, art: true },
+      flecha_perfurante: { school: "tecnica", req: { des: 14 }, weapon: "bow", base: 5 },
+      prisao_gelo: { school: "feitico", req: { int: 20 }, base: 0 },
+      // [v0.11] Fogo do Juízo: doc pede Cinza de Guerra, mas art/engrave só sabe prender
+      // técnicas a ARMAS (weaponArt); um milagre não tem arma própria pra gravar — vira
+      // Pergaminho (vendido pelo Mestre Feérico, escola milagre) em vez de drop de chefe.
+      fogo_juizo: { school: "milagre", req: { fe: 20, int: 6 }, base: 10 },
+      marca_destino: { school: "encantamento", req: { int: 12, fe: 12 }, base: 0 },
+      punho_fe: { school: "milagre", req: { fe: 14 }, base: 8 },
+      // [v0.11] Combo das Cem Mãos: mesmo motivo — técnica de punho não tem item de arma
+      // pra gravar a Cinza (Emblema não conta como "arma" pra weaponKind/weaponArt); vira
+      // Pergaminho normal (escola técnica, peso punhos).
+      combo_cem_maos: { school: "tecnica", req: { des: 16 }, weapon: "fists", base: 0.8 }
     };
     ORIGIN_SKILL = {
       guerreiro: "brado",
@@ -3172,7 +3191,7 @@ var init_memory = __esm({
       bruxo: ["fendas:selo_sagrado"],
       feiticeiro: ["fendas:cajado_aprendiz"]
     };
-    WEAPON_NAMES = { bow: "arco ou besta", fists: "m\xE3os vazias", melee: "arma corpo a corpo" };
+    WEAPON_NAMES = { bow: "arco ou besta", fists: "m\xE3os vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", mace: "ma\xE7a", spear: "lan\xE7a", trident: "tridente" };
     MELEE = ["sword", "axe", "mace", "spear", "trident"];
     weaponOk = (need, kind) => !need || (need === "melee" ? MELEE.includes(kind) : need === kind);
     MEM_LEVELS = [10, 20, 30, 40];
@@ -3220,6 +3239,11 @@ function enemiesAlong(dim2, from, dir, len2, w) {
 function heal(e, amt) {
   const h = e.getComponent("minecraft:health");
   if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amt));
+}
+function rotateY(v, deg) {
+  const r = deg * Math.PI / 180;
+  const c = Math.cos(r), s = Math.sin(r);
+  return { x: v.x * c + v.z * s, y: v.y, z: -v.x * s + v.z * c };
 }
 function overchargeMult(p) {
   const d = getData(p);
@@ -3300,6 +3324,13 @@ function abilitiesFor(p, hs = handSet(p)) {
     } catch {
     }
   }
+  if (hs.set === "emblema") {
+    const race = RACE_BY_ID.get(d.race);
+    if (race) {
+      push(race.ability);
+      if (race.ability2) push(race.ability2);
+    }
+  }
   for (const id of d.equip ?? []) {
     const m = SKILLS[id];
     if (!m) continue;
@@ -3318,10 +3349,6 @@ function abilitiesFor(p, hs = handSet(p)) {
         }
     } catch {
     }
-  }
-  if (hs.set === "emblema") {
-    const race = RACE_BY_ID.get(d.race);
-    if (race) push(race.ability);
   }
   return out;
 }
@@ -3472,6 +3499,13 @@ function castSelected(p) {
   r.lastCombat = t;
 }
 function startAbilities() {
+  hurtHooks.push((ev) => {
+    const id = ev.hurtEntity.id;
+    const until = fateMarks.get(id);
+    if (until === void 0) return;
+    if (now() < until) ev.damage *= 1.25;
+    fateMarks.delete(id);
+  });
   system13.runInterval(() => {
     const t = now();
     for (let i = zones.length - 1; i >= 0; i--) {
@@ -3514,7 +3548,7 @@ function startAbilities() {
     if (owner) getRT(owner).mp = Math.min(maxMp(getData(owner)), getRT(owner).mp + 5);
   });
 }
-var A2, def, ABILITIES, zones, FUTURE, FUTURE_NAMES, NATIVE_USE, nativeUse, SET_EMPTY, curPower, P, CHANNEL, channeling, RITUAL_COL;
+var A2, def, ABILITIES, fateMarks, zones, FUTURE, FUTURE_NAMES, NATIVE_USE, nativeUse, SET_EMPTY, curPower, P, CHANNEL, channeling, RITUAL_COL;
 var init_abilities = __esm({
   "src/classes/abilities.ts"() {
     "use strict";
@@ -3533,6 +3567,7 @@ var init_abilities = __esm({
     A2 = /* @__PURE__ */ new Map();
     def = (a) => A2.set(a.id, a);
     ABILITIES = A2;
+    fateMarks = /* @__PURE__ */ new Map();
     zones = [];
     def({
       id: "brado",
@@ -4452,6 +4487,451 @@ var init_abilities = __esm({
         return true;
       }
     });
+    def({
+      id: "fio_execucao",
+      name: "Fio da Execu\xE7\xE3o",
+      desc: "Finalizador: consome a postura acumulada do alvo (dobra o dano com +50%) e executa quem estiver abaixo de 25% de vida (2,5\xD7 em elites/chefes).",
+      st: 36,
+      cd: 320,
+      cast: (p) => {
+        const t = eyeRay(p, 3.5);
+        if (!t) {
+          msg(p, "\xA77Chegue mais perto do alvo.");
+          return false;
+        }
+        playAct(p, "s_fin");
+        const dim2 = p.dimension;
+        const base2 = SKILLS.fio_execucao.base * P();
+        const m = getMarks(t);
+        const highPosture = m.post >= 50;
+        m.post = 0;
+        let dmg = highPosture ? base2 * 2 : base2;
+        const h = t.getComponent("minecraft:health");
+        const frac = h ? h.currentValue / h.effectiveMax : 1;
+        const elite = typeof t.getDynamicProperty("fendas:hpmul") === "number";
+        let executed = false;
+        if (frac <= 0.25) {
+          if (elite) dmg = base2 * 2.5;
+          else {
+            dmg = (h?.currentValue ?? dmg) + 999;
+            executed = true;
+          }
+        }
+        const hit = up(t.location, 1);
+        dealDamage(t, dmg, p);
+        fx(dim2, "fendas:glow", hit, { color: COL.branco, size: 1.2, life: 0.12 });
+        fx(dim2, "fendas:burst", hit, { color: COL.sangue, count: executed ? 44 : 30, speed: 7 });
+        fx(dim2, "fendas:ring", hit, { color: COL.sangue, radius: 1.6, count: 30 });
+        fx(dim2, "fendas:ring", hit, { color: COL.branco, radius: 3.2, count: 36 });
+        flash2(dim2, hit, 15, 4);
+        sound(dim2, "random.explode", hit, 0.3, 2);
+        sound(dim2, "mob.irongolem.hit", hit, 1, 0.8);
+        return true;
+      }
+    });
+    def({
+      id: "fenda_terrestre",
+      name: "Fenda Terrestre",
+      desc: "Abre 3 fissuras retas (6 blocos) que causam dano e Lentid\xE3o II a quem pisar nelas por 1,5 s.",
+      st: 40,
+      cd: 360,
+      cast: (p) => {
+        playAct(p, "slam");
+        const dim2 = p.dimension;
+        const dmg = SKILLS.fenda_terrestre.base * P();
+        system13.runTimeout(() => {
+          if (!p.isValid) return;
+          const c = { ...p.location };
+          const lt = lockTarget(p);
+          const baseDir = lt ? norm(sub(lt.location, c)) : norm({ x: aimDir(p).x, y: 0, z: aimDir(p).z });
+          const dirs = [baseDir, rotateY(baseDir, 125), rotateY(baseDir, -125)];
+          const lines = [];
+          for (const d of dirs) {
+            const pts = [];
+            for (let s = 0.3; s <= 6; s += 0.3) pts.push(add(c, mul(d, s)));
+            lines.push(pts);
+            for (const pt of pts) fx(dim2, "fendas:crack", pt, { color: COL.cobre, radius: 0.55 });
+            fx(dim2, "fendas:burst", up(pts[pts.length - 1], 0.1), { color: COL.cobre, count: 16, speed: 4 });
+          }
+          for (const r of [1.4, 2.6, 4]) fx(dim2, "fendas:ring", up(c, 0.15), { color: COL.cobre, radius: r, count: 30 });
+          fx(dim2, "fendas:shards", up(c, 0.3), { color: [0.5, 0.5, 0.5, 1], count: 24, speed: 5, radius: 0.5 });
+          flash2(dim2, up(c, 1), 13, 4);
+          sound(dim2, "mace.heavy_smash_ground", c, 1, 0.8);
+          sound(dim2, "random.explode", c, 0.4, 0.6);
+          const hitOnce = /* @__PURE__ */ new Set();
+          const dmgAt = (pts) => {
+            for (const e of enemiesNear(dim2, c, 7)) {
+              if (hitOnce.has(e.id)) continue;
+              for (const pt of pts)
+                if (distXZ(e.location, pt) < 0.9) {
+                  dealDamage(e, dmg, p);
+                  addPostureExt(e, 10);
+                  e.addEffect("slowness", 30, { amplifier: 1 });
+                  hitOnce.add(e.id);
+                  break;
+                }
+            }
+          };
+          for (const pts of lines) dmgAt(pts);
+          let k = 0;
+          const iv = system13.runInterval(() => {
+            k += 4;
+            if (k > 30 || !p.isValid) {
+              system13.clearRun(iv);
+              return;
+            }
+            for (const pts of lines)
+              for (const e of enemiesNear(dim2, c, 7))
+                for (const pt of pts)
+                  if (distXZ(e.location, pt) < 0.9) {
+                    e.addEffect("slowness", 10, { amplifier: 1, showParticles: false });
+                    fx(dim2, "fendas:crack", pt, { color: COL.cobre, radius: 0.4 });
+                    break;
+                  }
+          }, 4);
+        }, 7);
+        return true;
+      }
+    });
+    def({
+      id: "lamina_vendaval",
+      name: "L\xE2mina do Vendaval",
+      desc: "3 cortes rapid\xEDssimos avan\xE7ando, ignorando a janela do combo. Cada corte 0,6\xD7 dano da arma; o 3\xBA quebra postura.",
+      st: 32,
+      cd: 280,
+      cast: (p) => {
+        const dim2 = p.dimension;
+        const dmg = SKILLS.lamina_vendaval.base * P() * 0.6;
+        const dir = norm({ x: aimDir(p).x, y: 0, z: aimDir(p).z });
+        for (let i = 0; i < 3; i++)
+          system13.runTimeout(() => {
+            if (!p.isValid) return;
+            playAct(p, i === 0 ? "s_c1" : i === 1 ? "s_c2" : "s_c3");
+            try {
+              p.applyImpulse({ x: dir.x * 0.3, y: 0, z: dir.z * 0.3 });
+            } catch {
+            }
+            const c = p.location;
+            for (const e of enemiesNear(dim2, c, 2.4)) {
+              dealDamage(e, dmg, p);
+              if (i === 2) addPostureExt(e, 10);
+              fx(dim2, "fendas:burst", up(e.location, 1), { color: COL.vento, count: 10, speed: 4, size: 0.08 });
+            }
+            fx(dim2, "fendas:streak", up(c, 1), { color: COL.vento, dir, radius: 1.3, size: 0.4, life: 0.3 });
+            fx(dim2, "fendas:streak", up(c, 1), { color: COL.branco, dir, radius: 1.1, size: 0.15, life: 0.22 });
+            fx(dim2, "fendas:drift", up(c, 0.8), { color: COL.vento, count: 6, speed: 0.4 });
+            sound(dim2, "mob.breeze.wind_burst", c, 0.4, 1.4);
+            sound(dim2, "item.trident.riptide_1", c, 0.6, 1.2);
+            if (i === 2) fx(dim2, "fendas:ring", up(c, 0.2), { color: COL.vento, radius: 1.6, count: 24 });
+          }, i * 4);
+        return true;
+      }
+    });
+    def({
+      id: "investida_perfurante",
+      name: "Investida Perfurante",
+      desc: "Avan\xE7a 8 blocos perfurando tudo na linha (1,2 de largura). Aplica Sangramento leve.",
+      st: 28,
+      cd: 240,
+      cast: (p) => {
+        const dim2 = p.dimension;
+        const d = aimDir(p);
+        const flat = norm({ x: d.x, y: 0, z: d.z });
+        const dmg = SKILLS.investida_perfurante.base * P();
+        playAct(p, "dash");
+        try {
+          p.clearVelocity();
+          p.applyImpulse({ x: flat.x * 2.4, y: 0.08, z: flat.z * 2.4 });
+        } catch {
+        }
+        speedTrail(p, COL.vento, 9, true);
+        const head = p.getHeadLocation();
+        const hitOrigin = up(p.location, 0.9);
+        for (const e of enemiesAlong(dim2, hitOrigin, flat, 8, 0.6)) {
+          dealDamage(e, dmg, p);
+          fx(dim2, "fendas:burst", up(e.location, 1), { color: COL.vento, count: 10, speed: 3, size: 0.08 });
+          for (const k of [10, 20, 30]) system13.runTimeout(() => alive(e) && dealDamage(e, dmg * 0.15, p), k);
+        }
+        line(dim2, "fendas:streak", add(head, mul(flat, 0.3)), add(head, mul(flat, 8)), 0.5, { color: COL.vento, dir: flat, radius: 1, size: 0.16, life: 0.25 });
+        line(dim2, "fendas:mote", add(head, mul(flat, 1)), add(head, mul(flat, 8)), 0.4, { color: COL.vento, size: 0.08, life: 0.3, speed: 0 });
+        fx(dim2, "fendas:burst", add(head, mul(flat, 8)), { color: COL.branco, count: 16, speed: 3 });
+        sound(dim2, "item.trident.riptide_1", p.location, 1, 1.1);
+        return true;
+      }
+    });
+    def({
+      id: "lanca_gancho",
+      name: "Lan\xE7a-Gancho",
+      desc: "Arremessa a lan\xE7a at\xE9 o alvo (at\xE9 10 blocos): puxa inimigos at\xE9 voc\xEA, ou puxa voc\xEA at\xE9 um ponto s\xF3lido mirado.",
+      st: 24,
+      cd: 280,
+      cast: (p) => {
+        const dim2 = p.dimension;
+        const t = eyeRay(p, 10);
+        const head = p.getHeadLocation();
+        playAct(p, "sp_c1");
+        if (t) {
+          line(dim2, "fendas:chain", head, up(t.location, 1), 0.5, { color: COL.cobre });
+          fx(dim2, "fendas:burst", up(t.location, 1), { color: COL.cobre, count: 14, speed: 3 });
+          fx(dim2, "fendas:glow", up(t.location, 1), { color: COL.branco, size: 0.8, life: 0.15 });
+          sound(dim2, "item.trident.throw", p.location, 1, 1.2);
+          system13.runTimeout(() => {
+            if (!alive(t) || !p.isValid) return;
+            const dir2 = norm(sub(p.location, t.location));
+            try {
+              t.applyKnockback({ x: dir2.x * 2.2, z: dir2.z * 2.2 }, 0.3);
+            } catch {
+            }
+            dealDamage(t, SKILLS.lanca_gancho.base * P(), p);
+            addPostureExt(t, 8);
+            sound(dim2, "item.trident.return", t.location, 1, 1);
+            sound(dim2, "random.anvil_land", t.location, 0.3, 1.6);
+          }, 4);
+          return true;
+        }
+        const dir = aimDir(p);
+        const reach = rayReach(p, head, dir, 10);
+        if (reach < 2) {
+          msg(p, "\xA77Nenhum ponto s\xF3lido \xE0 vista.");
+          return false;
+        }
+        const dest = add(head, mul(dir, reach - 1.2));
+        line(dim2, "fendas:chain", head, add(head, mul(dir, reach)), 0.5, { color: COL.cobre });
+        fx(dim2, "fendas:burst", add(head, mul(dir, reach)), { color: COL.cobre, count: 14, speed: 3 });
+        sound(dim2, "item.trident.throw", p.location, 1, 1.2);
+        system13.runTimeout(() => {
+          if (!p.isValid) return;
+          p.teleport(dest, { keepVelocity: false });
+          fx(dim2, "fendas:glow", up(dest, 1), { color: COL.branco, size: 1.5, life: 0.15 });
+          fx(dim2, "fendas:burst", up(dest, 1), { color: COL.cobre, count: 18, speed: 3 });
+          sound(dim2, "item.trident.return", dest, 1, 1);
+          sound(dim2, "random.anvil_land", dest, 0.4, 1.3);
+          speedTrail(p, COL.cobre, 5, true);
+        }, 5);
+        return true;
+      }
+    });
+    def({
+      id: "flecha_perfurante",
+      name: "Flecha Perfurante",
+      desc: "Flecha que atravessa todos os inimigos em linha; cada alvo al\xE9m do 1\xBA recebe +20% de dano.",
+      st: 24,
+      cd: 200,
+      cast: (p) => {
+        playAct(p, "volley");
+        const dim2 = p.dimension;
+        const head = p.getHeadLocation();
+        const dir = aimDir(p);
+        const dmg = SKILLS.flecha_perfurante.base * P();
+        let n = 0;
+        launch({
+          dim: dim2,
+          pos: add(head, mul(dir, 0.8)),
+          vel: mul(dir, 2.6),
+          owner: p,
+          ttl: 30,
+          radius: 0.4,
+          particle: "",
+          pierce: true,
+          trail: (pos) => {
+            fx(dim2, "fendas:streak", pos, { color: COL.sagrado, dir, radius: 1.6, size: 0.1, life: 0.16 });
+            fx(dim2, "fendas:streak", pos, { color: COL.branco, dir, radius: 1.2, size: 0.05, life: 0.14 });
+          },
+          hits: "inimigos",
+          onHit: (pos, t) => {
+            fx(dim2, "fendas:burst", pos, { color: COL.sagrado, count: 10, speed: 3, size: 0.07 });
+            if (t) {
+              dealDamage(t, dmg * (1 + 0.2 * n), p);
+              fx(dim2, "fendas:twinkle", up(t.location, 1.2), { color: COL.sagrado, size: 0.25, life: 0.5 });
+              n++;
+            }
+          }
+        });
+        sound(dim2, "random.bow", p.location, 1, 1.6);
+        return true;
+      }
+    });
+    def({
+      id: "prisao_gelo",
+      name: "Pris\xE3o de Gelo",
+      desc: "Congela um alvo por 2,5 s (im\xF3vel); em elites/chefes, Lentid\xE3o III e +dano recebido em vez de congelar.",
+      mp: 30,
+      cd: 320,
+      cast: (p) => {
+        const t = eyeRay(p, 16);
+        if (!t) {
+          msg(p, "\xA77Nenhum alvo \xE0 vista.");
+          return false;
+        }
+        playAct(p, "cast_forward");
+        const dim2 = p.dimension;
+        const elite = typeof t.getDynamicProperty("fendas:hpmul") === "number";
+        const m = getMarks(t);
+        m.markedUntil = now() + 50;
+        if (elite) t.addEffect("slowness", 50, { amplifier: 2 });
+        else {
+          t.addEffect("slowness", 50, { amplifier: 250, showParticles: false });
+          t.addEffect("weakness", 50, { amplifier: 250, showParticles: false });
+        }
+        fx(dim2, "fendas:mist", up(t.location, 1), { color: COL.gelo, size: 1.1, speed: 0.1, life: 1.2 });
+        for (let k = 0; k < 10; k++) fx(dim2, "fendas:shards", up(t.location, 0.4 + k % 4 * 0.5), { color: COL.gelo, count: 2, speed: 0.05, radius: 0.5 });
+        fx(dim2, "fendas:glow", up(t.location, 1), { color: [0.7, 0.95, 1, 0.6], size: 1.8, life: 0.4 });
+        sound(dim2, "random.glass", t.location, 0.7, 0.6);
+        afterSpell(p);
+        return true;
+      }
+    });
+    def({
+      id: "fogo_juizo",
+      name: "Fogo do Ju\xEDzo",
+      desc: "Feixe sustentado por 1,5 s na dire\xE7\xE3o do alvo (cancela se voc\xEA se mover). Dano por tick.",
+      mp: 40,
+      cd: 320,
+      cast: (p) => {
+        playAct(p, "channel");
+        const dim2 = p.dimension;
+        const dmg = SKILLS.fogo_juizo.base * P();
+        const startLoc = { ...p.location };
+        sound(dim2, "beacon.activate", p.location, 0.6, 1.2);
+        let k = 0;
+        const iv = system13.runInterval(() => {
+          k += 2;
+          if (k > 30 || !p.isValid || distXZ(p.location, startLoc) > 0.7 || Math.abs(p.location.y - startLoc.y) > 0.7) {
+            system13.clearRun(iv);
+            return;
+          }
+          const head = p.getHeadLocation();
+          const dir = aimDir(p);
+          const reach = rayReach(p, head, dir, 10);
+          const end = add(head, mul(dir, reach));
+          const mid = add(head, mul(dir, reach / 2));
+          fx(dim2, "fendas:beam", mid, { color: [1, 1, 0.9, 1], dir, radius: reach, size: 0.1, life: 0.14 });
+          fx(dim2, "fendas:beam", mid, { color: COL.sagrado, dir, radius: reach, size: 0.32, life: 0.16 });
+          if (k % 4 === 0) fx(dim2, "fendas:embers", add(head, mul(dir, reach * Math.random())), { count: 2, radius: 0.3 });
+          lightAt(dim2, end, 12, 2);
+          if (k % 10 === 0)
+            for (const e of enemiesAlong(dim2, head, dir, reach, 0.9)) {
+              dealDamage(e, dmg, p);
+              fx(dim2, "fendas:burst", up(e.location, 1), { color: COL.sagrado, count: 14, speed: 3 });
+            }
+          sound(dim2, "ambient.weather.thunder", p.location, 0.15, 1.9);
+        }, 2);
+        return true;
+      }
+    });
+    def({
+      id: "marca_destino",
+      name: "Marca do Destino",
+      desc: "Marca um alvo por 10 s: a pr\xF3xima habilidade que acert\xE1-lo causa +25% de dano e consome a marca.",
+      mp: 22,
+      cd: 200,
+      cast: (p) => {
+        const t = eyeRay(p, 16);
+        if (!t) {
+          msg(p, "\xA77Nenhum alvo \xE0 vista.");
+          return false;
+        }
+        playAct(p, "cast_forward");
+        const dim2 = p.dimension;
+        fateMarks.set(t.id, now() + 200);
+        fx(dim2, "fendas:runes", up(t.location, 2.1), { color: COL.arcano, radius: 0.4, count: 6 });
+        fx(dim2, "fendas:glow", up(t.location, 1.8), { color: COL.sagrado, size: 0.5, life: 0.3 });
+        sound(dim2, "random.orb", t.location, 0.6, 1.6);
+        afterSpell(p);
+        return true;
+      }
+    });
+    def({
+      id: "punho_fe",
+      name: "Punho da F\xE9",
+      desc: "Soco sagrado corpo a corpo que cura voc\xEA em 30% do dano causado.",
+      mp: 24,
+      cd: 240,
+      cast: (p) => {
+        const t = eyeRay(p, 4.5);
+        if (!t) {
+          msg(p, "\xA77Chegue mais perto do alvo.");
+          return false;
+        }
+        playAct(p, "palm");
+        const dim2 = p.dimension;
+        const dmg = SKILLS.punho_fe.base * P();
+        dealDamage(t, dmg, p);
+        heal(p, dmg * 0.3);
+        const hit = up(t.location, 1);
+        fx(dim2, "fendas:orb", hit, { color: COL.sagrado, size: 1.3, life: 0.1 });
+        fx(dim2, "fendas:ring", hit, { color: COL.sagrado, radius: 2, count: 28 });
+        line(dim2, "fendas:twinkle", hit, up(p.location, 1), 0.5, { color: COL.sagrado, size: 0.18, life: 0.4 });
+        sound(dim2, "random.orb", hit, 1, 1.1);
+        sound(dim2, "mob.irongolem.hit", hit, 1, 0.9);
+        afterSpell(p);
+        return true;
+      }
+    });
+    def({
+      id: "combo_cem_maos",
+      name: "Combo das Cem M\xE3os",
+      desc: "6 socos autom\xE1ticos r\xE1pidos (0,15 s cada); o \xFAltimo quebra postura.",
+      st: 60,
+      cd: 200,
+      cast: (p) => {
+        const t = eyeRay(p, 3.5);
+        if (!t) {
+          msg(p, "\xA77Nenhum alvo \xE0 vista.");
+          return false;
+        }
+        const dim2 = p.dimension;
+        const dmg = SKILLS.combo_cem_maos.base * P();
+        for (let i = 0; i < 6; i++)
+          system13.runTimeout(() => {
+            if (!p.isValid) return;
+            playAct(p, i % 2 === 0 ? "f_c1" : "f_c2");
+            if (alive(t) && distXZ(p.location, t.location) < 4) {
+              dealDamage(t, dmg, p);
+              if (i === 5) addPostureExt(t, 16);
+              fx(dim2, "fendas:streak", up(t.location, 1), { color: COL.branco, dir: norm(sub(t.location, p.location)), radius: 0.8, size: 0.12, life: 0.14 });
+              sound(dim2, "mob.irongolem.hit", t.location, 0.8, i % 2 === 0 ? 1 : 1.3);
+            }
+            if (i === 5) fx(dim2, "fendas:burst", up(p.location, 1.1), { color: COL.branco, count: 26, speed: 5 });
+          }, i * 3);
+        return true;
+      }
+    });
+    def({
+      id: "laco_espinhos",
+      name: "La\xE7o de Espinhos",
+      desc: "Prende um inimigo com espinhos vivos por 3 s (root + 2 de dano/s).",
+      mp: 20,
+      cd: 400,
+      racial: true,
+      cast: (p) => {
+        const t = eyeRay(p, 10);
+        if (!t) {
+          msg(p, "\xA77Nenhum alvo \xE0 vista.");
+          return false;
+        }
+        playAct(p, "cast_forward");
+        const dim2 = p.dimension;
+        for (let k2 = 0; k2 < 8; k2++) {
+          const a = k2 / 8 * Math.PI * 2;
+          fx(dim2, "fendas:shards", { x: t.location.x + Math.cos(a) * 0.6, y: t.location.y + 0.1, z: t.location.z + Math.sin(a) * 0.6 }, { color: [0.55, 0.85, 0.35, 1], count: 2, speed: 1.2, radius: 0.2 });
+        }
+        fx(dim2, "fendas:petals", up(t.location, 1), { color: COL.feerico, count: 10, speed: 1, radius: 0.5 });
+        sound(dim2, "block.azalea_leaves.place", t.location, 1, 1.3);
+        let k = 0;
+        const iv = system13.runInterval(() => {
+          k += 20;
+          if (k > 60 || !alive(t)) {
+            system13.clearRun(iv);
+            return;
+          }
+          t.addEffect("slowness", 25, { amplifier: 250, showParticles: false });
+          dealDamage(t, 2, p);
+          fx(dim2, "fendas:shards", up(t.location, 0.3), { color: [0.55, 0.85, 0.35, 1], count: 2, speed: 0.6, radius: 0.3 });
+        }, 20);
+        return true;
+      }
+    });
     FUTURE = [
       ["investida", "Investida"],
       ["pisotao", "Pisot\xE3o"],
@@ -4508,7 +4988,12 @@ var init_abilities = __esm({
       escudo_fe: COL.sagrado,
       dreno: COL.sangue,
       tempestade: COL.raio,
-      explosao_arcana: COL.arcano
+      explosao_arcana: COL.arcano,
+      prisao_gelo: COL.gelo,
+      fogo_juizo: COL.sagrado,
+      marca_destino: COL.arcano,
+      punho_fe: COL.sagrado,
+      laco_espinhos: COL.feerico
     };
   }
 });
@@ -4881,7 +5366,7 @@ function onHurtBefore(ev) {
         const killer = ev.damageSource.damagingEntity;
         system14.run(() => {
           falling.delete(p.id);
-          if (alive(p)) fallHandler(p, killer);
+          if (alive(p)) fallHandler(p, alive(killer) ? killer : void 0);
         });
       }
     }
@@ -5219,7 +5704,7 @@ function nemesisSave(all) {
 }
 function createNemesis(kind) {
   const all = nemesisAll();
-  const k = kind ?? rand.pick(["andarilho", "sentinela", "brisante", "arqueiro_partido"]);
+  const k = kind ?? rand.pick(["harpia_penhasco", "sentinela_marmore", "escavador_automato", "atirador_quartzo", "guardia_favo", "espectro_vento", "brisante"]);
   const affs = Object.keys(AFFIXES);
   const a1 = rand.pick(affs);
   const list2 = [a1];
@@ -5245,6 +5730,7 @@ function nemesisLabel(n) {
   return `\xA76${n.name}, ${n.title}${n.rank > 1 ? ` \xA7e[Rank ${n.rank}]` : ""}`;
 }
 function nemesisVictory(killer, victim) {
+  if (!alive(killer)) return;
   const id = killer.getDynamicProperty("fendas:nemesis");
   if (typeof id !== "string") return;
   const all = nemesisAll();
@@ -5547,7 +6033,22 @@ var init_mobs = __esm({
       urso_musgo: { name: "Urso-Musgo", type: "fendas:urso_musgo", hpmul: 1, dmgmul: 1.2, postmax: 160, xp: 20 },
       guardiao_gelo: { name: "Guardi\xE3o de Gelo", type: "fendas:guardiao_gelo", hpmul: 1, dmgmul: 1.3, postmax: 340, xp: 75 },
       devorador_selva: { name: "Devorador da Selva", type: "fendas:devorador_selva", hpmul: 1, dmgmul: 1.3, postmax: 320, xp: 75 },
-      rei_sitiado: { name: "O Rei Sitiado", type: "fendas:rei_sitiado", hpmul: 1, dmgmul: 1.4, postmax: 600, xp: 200 }
+      rei_sitiado: { name: "O Rei Sitiado", type: "fendas:rei_sitiado", hpmul: 1, dmgmul: 1.4, postmax: 600, xp: 200 },
+      // ---------- v0.11: Bestiário próprio do Arquipélago (art_bestiario.py) — substitui os ----------
+      // reskins vanilla (gaivoto/sentinela/andarilho/arqueiro_partido/enxame) nos rosters das ilhas.
+      // hpmul/dmgmul ficam em 1 pelo mesmo motivo do roster do Overworld: HP/dano reais já vêm do BP
+      // (art_bestiario.py), a IA/dano de verdade é scriptada em world/enemies.ts.
+      gralha_tempestade: { name: "Gralha-Tempestade", type: "fendas:gralha_tempestade", hpmul: 1, dmgmul: 1, postmax: 50, xp: 10, drops: [["fendas:pena_celeste", 0.45, 1, 2]] },
+      harpia_penhasco: { name: "Harpia do Penhasco", type: "fendas:harpia_penhasco", hpmul: 1, dmgmul: 1, postmax: 140, xp: 22, drops: [["fendas:pena_celeste", 0.5, 1, 3], ["fendas:cristal_brisa", 0.15, 1, 1]] },
+      matriarca_ninho: { name: "Matriarca do Ninho", type: "fendas:matriarca_ninho", hpmul: 1, dmgmul: 1, postmax: 400, xp: 90, drops: [["fendas:pena_celeste", 1, 3, 5], ["fendas:cristal_brisa", 1, 1, 2], ["fendas:selo_vento", 1, 1, 1]] },
+      sentinela_marmore: { name: "Sentinela de M\xE1rmore", type: "fendas:sentinela_marmore", hpmul: 1, dmgmul: 1, postmax: 200, xp: 16, drops: [["fendas:pena_celeste", 0.35, 1, 2], ["minecraft:iron_ingot", 0.3, 1, 2]] },
+      atirador_quartzo: { name: "Atirador de Quartzo", type: "fendas:atirador_quartzo", hpmul: 1, dmgmul: 1, postmax: 60, xp: 12, drops: [["fendas:pena_celeste", 0.3, 1, 1], ["fendas:cristal_brisa", 0.1, 1, 1]] },
+      escavador_automato: { name: "Escavador Aut\xF4mato", type: "fendas:escavador_automato", hpmul: 1, dmgmul: 1, postmax: 180, xp: 22, drops: [["fendas:pena_celeste", 0.5, 1, 3]] },
+      vagoneta_devoradora: { name: "Vagoneta Devoradora", type: "fendas:vagoneta_devoradora", hpmul: 1, dmgmul: 1, postmax: 350, xp: 85, drops: [["minecraft:iron_ingot", 0.6, 1, 2], ["minecraft:gold_ingot", 0.3, 1, 1], ["fendas:cristal_brisa", 1, 1, 2], ["fendas:selo_vento", 1, 1, 1]] },
+      zangao_celestial: { name: "Zang\xE3o Celestial", type: "fendas:zangao_celestial", hpmul: 1, dmgmul: 1, postmax: 30, xp: 6, drops: [["minecraft:honeycomb", 0.25, 1, 1]] },
+      guardia_favo: { name: "Guardi\xE3 do Favo", type: "fendas:guardia_favo", hpmul: 1, dmgmul: 1, postmax: 150, xp: 20, drops: [["minecraft:honeycomb", 0.4, 1, 2], ["fendas:pena_celeste", 0.25, 1, 1]] },
+      rainha_mel_cristal: { name: "Rainha de Mel-Cristal", type: "fendas:rainha_mel_cristal", hpmul: 1, dmgmul: 1, postmax: 450, xp: 100, drops: [["fendas:pena_celeste", 1, 4, 6], ["fendas:cristal_brisa", 1, 2, 3], ["fendas:selo_vento", 1, 1, 1]] },
+      espectro_vento: { name: "Espectro do Vento", type: "fendas:espectro_vento", hpmul: 1, dmgmul: 1, postmax: 120, xp: 18, drops: [["fendas:cristal_brisa", 0.35, 1, 1], ["fendas:pena_celeste", 0.25, 1, 1]] }
     };
     XP_DEFAULT_MONSTER = 8;
     NAMES = ["Krag", "Velha Ossa", "Murm\xFArio", "Tarrasco", "Brenna", "Vulto", "Gorvak", "Sibila", "Dente-Torto", "Askel", "Moira", "Rasgo", "Ferrugem", "Halda", "Cinzento"];
@@ -6145,7 +6646,10 @@ var init_islands_v2 = __esm({
       r: 34,
       depth: 30,
       kind: "recurso",
-      mobs: [["gaivoto", 3], ["brisante", 2]],
+      // v0.11: bestiário próprio do Arquipélago substitui o reskin vanilla (gaivoto) — ver
+      // docs/concept/bestiario_arquipelago.md. espectro_vento é roaming raro, entra com peso baixo
+      // em todas as ilhas de recurso (não tem ilha fixa).
+      mobs: [["gralha_tempestade", 3], ["harpia_penhasco", 1], ["brisante", 2], ["espectro_vento", 1]],
       trees: ["minecraft:birch_tree_feature"],
       ores: 0
     };
@@ -6156,7 +6660,7 @@ var init_islands_v2 = __esm({
       r: 36,
       depth: 42,
       kind: "recurso",
-      mobs: [["sentinela", 2], ["arqueiro_partido", 2], ["andarilho", 1]],
+      mobs: [["sentinela_marmore", 2], ["atirador_quartzo", 2], ["escavador_automato", 1], ["espectro_vento", 1]],
       ores: 0
     };
     COLMEIAS = {
@@ -6166,7 +6670,7 @@ var init_islands_v2 = __esm({
       r: 32,
       depth: 26,
       kind: "recurso",
-      mobs: [["enxame", 3], ["andarilho", 1], ["brisante", 1]],
+      mobs: [["zangao_celestial", 3], ["guardia_favo", 1], ["brisante", 1], ["espectro_vento", 1]],
       trees: ["minecraft:oak_tree_with_beehive_feature", "minecraft:oak_tree_feature"],
       ores: 0
     };
@@ -6199,7 +6703,7 @@ var init_islands_v2 = __esm({
 });
 
 // src/realm/arquipelago.ts
-import { BlockVolume as BlockVolume2, EquipmentSlot as EquipmentSlot10, system as system19, world as world16 } from "@minecraft/server";
+import { BlockVolume as BlockVolume2, EquipmentSlot as EquipmentSlot10, ItemStack as ItemStack9, system as system19, world as world16 } from "@minecraft/server";
 function arqDim() {
   return world16.getDimension(DIM_ARQ);
 }
@@ -6688,9 +7192,141 @@ function randomSurface(dim2, is) {
   }
   return void 0;
 }
+function lairTag(id) {
+  return "lairof_" + id;
+}
+function lairStates() {
+  return worldGet("arq_lair_state", {});
+}
+function setLairState(id, st) {
+  const all = lairStates();
+  all[id] = st;
+  worldSet("arq_lair_state", all);
+}
+function lairRareReward() {
+  return new ItemStack9("fendas:selo_vento", 1);
+}
+function ensureLairAreasRegistered(dim2) {
+  if (lairAreasReady) return;
+  lairAreasReady = true;
+  const tam = world16.tickingAreaManager;
+  for (const lair of LAIRS) {
+    const id = "fendas_lair_" + lair.id;
+    const from = { x: lair.pos.x - 8, y: lair.pos.y - 8, z: lair.pos.z - 8 };
+    const to = { x: lair.pos.x + 8, y: lair.pos.y + 8, z: lair.pos.z + 8 };
+    try {
+      if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
+    } catch {
+    }
+    tam.createTickingArea(id, { dimension: dim2, from, to }).catch((e) => log("covil do Arquip\xE9lago: ticking area falhou", lair.id, String(e)));
+  }
+}
+function lairTick() {
+  if (!isGenerated()) return;
+  const dim2 = arqDim();
+  ensureLairAreasRegistered(dim2);
+  const states2 = lairStates();
+  let dirty3 = false;
+  for (const lair of LAIRS) {
+    const st = states2[lair.id] ?? { conquered: false, conqueredAt: 0 };
+    if (st.conquered && now() - st.conqueredAt > LAIR_RESPAWN_TICKS) {
+      st.conquered = false;
+      states2[lair.id] = st;
+      dirty3 = true;
+      log("covil do Arquip\xE9lago: timer de respawn expirou:", lair.id);
+    }
+    if (st.conquered) continue;
+    const hasPlayersNear = playersNear(dim2, lair.pos, lair.radius).length > 0;
+    if (!dim2.isChunkLoaded(lair.pos)) continue;
+    let already = false;
+    try {
+      already = dim2.getEntities({ tags: [lairTag(lair.id)] }).some(living);
+    } catch {
+    }
+    if (already) continue;
+    if (!hasPlayersNear) continue;
+    const lastSpawnAt = lastLairSpawn.get(lair.id) ?? -Infinity;
+    if (now() - lastSpawnAt < 20) continue;
+    lastLairSpawn.set(lair.id, now());
+    const e = spawnMob(dim2, lair.kind, lair.pos, { tag: lairTag(lair.id) });
+    if (e) {
+      e.addTag("fendas_boss_arena");
+      log("covil do Arquip\xE9lago: spawn", lair.id, lair.kind, "@", Math.round(lair.pos.x), Math.round(lair.pos.z));
+    }
+  }
+  if (dirty3) worldSet("arq_lair_state", states2);
+}
+function lairDiscoveryTick() {
+  for (const p of world16.getAllPlayers()) {
+    if (p.dimension.id !== DIM_ARQ) continue;
+    const d = getData(p);
+    if (!d.lairDiscoveries) d.lairDiscoveries = [];
+    const disc = d.lairDiscoveries;
+    for (const lair of LAIRS) {
+      if (disc.includes(lair.id)) continue;
+      if (distXZ(p.location, lair.pos) > lair.radius) continue;
+      disc.push(lair.id);
+      markDirty(p);
+      try {
+        showTitle(p, "\xA7e\xA7lNOVA \xC1REA DESCOBERTA", { subtitle: `\xA7f${lair.label}`, fadeInDuration: 12, stayDuration: 55, fadeOutDuration: 18 });
+      } catch {
+      }
+      sound(p.dimension, "random.levelup", p.location, 0.7, 1.4);
+    }
+  }
+}
+function startLairDeathHook() {
+  world16.afterEvents.entityDie.subscribe((ev) => {
+    const d = ev.deadEntity;
+    let loc;
+    let tags;
+    try {
+      tags = d.getTags();
+      loc = d.location;
+    } catch {
+      return;
+    }
+    for (const lair of LAIRS) {
+      if (!tags.includes(lairTag(lair.id))) continue;
+      setLairState(lair.id, { conquered: true, conqueredAt: now() });
+      const dim2 = arqDim();
+      const players = playersNear(dim2, loc, 28);
+      for (const p of players) {
+        rewardItems(p, [lairRareReward()]);
+        try {
+          showTitle(p, "\xA76Mini-chefe derrotado", { subtitle: `\xA77${lair.label} \u2014 a \xE1rea poder\xE1 ser refeita em 1 dia`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+        } catch {
+        }
+        sound(dim2, "random.levelup", p.location, 1, 1.1);
+      }
+      if (players.length) broadcast_lair(players.map((p) => p.name).join(", "), lair.label);
+      fx(dim2, "fendas:ring", { ...loc, y: loc.y + 0.2 }, { color: COL.sagrado, radius: 5, count: 40 });
+    }
+  });
+}
+function broadcast_lair(names, label) {
+  for (const p of world16.getAllPlayers()) msg(p, `\xA76${names} derrotaram ${label}!`);
+}
+function startLairs() {
+  startLairDeathHook();
+  system19.runInterval(() => {
+    try {
+      lairTick();
+    } catch (e) {
+      log("covil do Arquip\xE9lago: tick falhou", String(e));
+    }
+  }, 40);
+  system19.runInterval(() => {
+    try {
+      lairDiscoveryTick();
+    } catch (e) {
+      log("covil do Arquip\xE9lago: descoberta falhou", String(e));
+    }
+  }, 30);
+}
 function startRealm() {
   setFallHandler((p, killer) => {
-    if (killer && killer.hasTag("fendas_nomeado")) nemesisVictory(killer, p);
+    if (killer && alive(killer) && killer.hasTag("fendas_nomeado")) nemesisVictory(killer, p);
     if (p.dimension.id === DIM_EXP && expFallHandler(p)) return;
     rescue(p, killer ? "Derrubado em combate" : "Derrubado");
   });
@@ -6806,7 +7442,7 @@ async function reskinArchipelago(report = log) {
   }
   report(`reskin: conclu\xEDdo em ${((Date.now() - t0) / 1e3).toFixed(1)} s`);
 }
-var ISLANDS, ISLAND_BY_ID, TRONO, SANT, SANT_SPAWN, BOARD_POS, ALTAR_POS, SHOP_POS, RING_C, BELL_POS, PILLARS, PAD_LAYOUT, GEN_VERSION, genPromise, isGenerated, padCd, padCharge, PAD_CHARGE, padHintAt, visitHooks, pendingNemesis, islandCd, expFallHandler, RESKIN_MAP;
+var ISLANDS, ISLAND_BY_ID, TRONO, SANT, SANT_SPAWN, BOARD_POS, ALTAR_POS, SHOP_POS, RING_C, BELL_POS, PILLARS, PAD_LAYOUT, GEN_VERSION, genPromise, isGenerated, padCd, padCharge, PAD_CHARGE, padHintAt, visitHooks, pendingNemesis, islandCd, LAIR_RESPAWN_TICKS, LAIRS, lairAreasReady, lastLairSpawn, expFallHandler, RESKIN_MAP;
 var init_arquipelago = __esm({
   "src/realm/arquipelago.ts"() {
     "use strict";
@@ -6865,6 +7501,14 @@ var init_arquipelago = __esm({
     visitHooks = [];
     pendingNemesis = () => [];
     islandCd = /* @__PURE__ */ new Map();
+    LAIR_RESPAWN_TICKS = 24e3;
+    LAIRS = [
+      { id: "matriarca_ninho", kind: "matriarca_ninho", island: "ninho", pos: { x: NINHO.c.x, y: NINHO.c.y + 3, z: NINHO.c.z }, radius: 40, label: "Ninho da Matriarca" },
+      { id: "vagoneta_devoradora", kind: "vagoneta_devoradora", island: "mina", pos: { x: MINA.c.x, y: MINA.c.y + 2, z: MINA.c.z }, radius: 42, label: "Jazida da Vagoneta Devoradora" },
+      { id: "rainha_mel_cristal", kind: "rainha_mel_cristal", island: "colmeias", pos: { x: COLMEIAS.c.x, y: COLMEIAS.c.y + 3, z: COLMEIAS.c.z }, radius: 38, label: "Trono da Rainha de Mel-Cristal" }
+    ];
+    lairAreasReady = false;
+    lastLairSpawn = /* @__PURE__ */ new Map();
     expFallHandler = () => false;
     RESKIN_MAP = {
       "minecraft:grass_block": "fendas:celestial_turf",
@@ -7310,7 +7954,7 @@ var init_placement = __esm({
 });
 
 // src/world/dungeons.ts
-import { BlockVolume as BlockVolume6, ItemStack as ItemStack17, system as system30, world as world27 } from "@minecraft/server";
+import { BlockVolume as BlockVolume6, ItemStack as ItemStack18, system as system30, world as world27 } from "@minecraft/server";
 function dim() {
   return world27.getDimension("overworld");
 }
@@ -7387,7 +8031,7 @@ function randomRareReward(R) {
   const roll = R.next();
   if (roll < 0.35) {
     const ids = Object.keys(CUSTOM_WEAPONS);
-    return new ItemStack17(R.pick(ids), 1);
+    return new ItemStack18(R.pick(ids), 1);
   } else if (roll < 0.7) {
     const artIds = Object.keys(SKILLS).filter((id2) => SKILLS[id2].art);
     const id = R.pick(artIds.length ? artIds : Object.keys(SKILLS));
@@ -7548,7 +8192,7 @@ function* buildDRoom(dim2, floorOrigin, y, r, theme, R, out, floorIdx, structCen
       } else {
         try {
           dim2.setBlockType({ x: c.x, y: o.y + 1, z: c.z - 2 }, "minecraft:dispenser");
-          dim2.getBlock({ x: c.x, y: o.y + 1, z: c.z - 2 })?.getComponent("minecraft:inventory")?.container?.setItem(0, new ItemStack17("minecraft:arrow", 64));
+          dim2.getBlock({ x: c.x, y: o.y + 1, z: c.z - 2 })?.getComponent("minecraft:inventory")?.container?.setItem(0, new ItemStack18("minecraft:arrow", 64));
           dim2.setBlockType({ x: c.x, y: o.y, z: c.z }, "minecraft:stone_pressure_plate");
         } catch {
         }
@@ -7559,8 +8203,8 @@ function* buildDRoom(dim2, floorOrigin, y, r, theme, R, out, floorIdx, structCen
         dim2.setBlockType(c, "minecraft:chest");
         const inv = dim2.getBlock(c)?.getComponent("minecraft:inventory")?.container;
         if (inv) {
-          inv.addItem(new ItemStack17("fendas:pena_celeste", 4 + R.int(0, 6)));
-          inv.addItem(new ItemStack17(R.pick(["minecraft:iron_ingot", "minecraft:gold_ingot", "minecraft:emerald"]), R.int(1, 5)));
+          inv.addItem(new ItemStack18("fendas:pena_celeste", 4 + R.int(0, 6)));
+          inv.addItem(new ItemStack18(R.pick(["minecraft:iron_ingot", "minecraft:gold_ingot", "minecraft:emerald"]), R.int(1, 5)));
           if (R.chance(0.22)) inv.addItem(randomRareReward(R));
         }
       } catch {
@@ -7809,7 +8453,7 @@ var init_dungeons = __esm({
 });
 
 // src/world/castles.ts
-import { BlockVolume as BlockVolume7, ItemStack as ItemStack18 } from "@minecraft/server";
+import { BlockVolume as BlockVolume7, ItemStack as ItemStack19 } from "@minecraft/server";
 var require_castles = __commonJS({
   "src/world/castles.ts"() {
     "use strict";
@@ -7887,9 +8531,9 @@ var require_castles = __commonJS({
       try {
         const inv = dim2.getBlock(castleChest)?.getComponent("minecraft:inventory")?.container;
         if (inv) {
-          inv.addItem(new ItemStack18("fendas:pena_celeste", 10 + R.int(0, 10)));
-          inv.addItem(new ItemStack18("minecraft:gold_ingot", R.int(2, 5)));
-          inv.addItem(new ItemStack18("minecraft:iron_ingot", R.int(2, 6)));
+          inv.addItem(new ItemStack19("fendas:pena_celeste", 10 + R.int(0, 10)));
+          inv.addItem(new ItemStack19("minecraft:gold_ingot", R.int(2, 5)));
+          inv.addItem(new ItemStack19("minecraft:iron_ingot", R.int(2, 6)));
         }
       } catch {
       }
@@ -7943,9 +8587,9 @@ var require_castles = __commonJS({
       try {
         const inv = dim2.getBlock(forteChest)?.getComponent("minecraft:inventory")?.container;
         if (inv) {
-          inv.addItem(new ItemStack18("fendas:pena_celeste", 6 + R.int(0, 8)));
-          inv.addItem(new ItemStack18("minecraft:arrow", 16));
-          inv.addItem(new ItemStack18("minecraft:iron_ingot", R.int(1, 3)));
+          inv.addItem(new ItemStack19("fendas:pena_celeste", 6 + R.int(0, 8)));
+          inv.addItem(new ItemStack19("minecraft:arrow", 16));
+          inv.addItem(new ItemStack19("minecraft:iron_ingot", R.int(1, 3)));
         }
       } catch {
       }
@@ -8033,7 +8677,7 @@ var require_castles = __commonJS({
           while (picks.size < Math.min(2, spellIds.length)) picks.add(R.pick(spellIds));
           let slot = 0;
           for (const id of picks) inv.setItem(slot++, makeScroll(id, ABILITIES.get(id)?.name ?? id));
-          inv.setItem(slot, new ItemStack18("minecraft:amethyst_shard", 2 + R.int(0, 3)));
+          inv.setItem(slot, new ItemStack19("minecraft:amethyst_shard", 2 + R.int(0, 3)));
         }
       } catch {
       }
@@ -8289,7 +8933,7 @@ init_util();
 init_defs();
 init_abilities();
 init_state();
-import { ItemStack as ItemStack13, system as system24 } from "@minecraft/server";
+import { ItemStack as ItemStack14, system as system24 } from "@minecraft/server";
 import { ActionFormData as ActionFormData3, MessageFormData as MessageFormData2, ModalFormData } from "@minecraft/server-ui";
 
 // src/quests/quests.ts
@@ -8297,16 +8941,16 @@ init_data();
 init_util();
 init_arquipelago();
 init_mobs();
-import { ItemStack as ItemStack11, world as world18 } from "@minecraft/server";
+import { ItemStack as ItemStack12, world as world18 } from "@minecraft/server";
 
 // src/dungeon/expedicao.ts
 init_data();
 init_util();
-import { BlockPermutation as BlockPermutation3, BlockVolume as BlockVolume3, ItemStack as ItemStack10, system as system20, world as world17 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation3, BlockVolume as BlockVolume3, ItemStack as ItemStack11, system as system20, world as world17 } from "@minecraft/server";
 
 // src/core/items.ts
 init_util();
-import { ItemStack as ItemStack9 } from "@minecraft/server";
+import { ItemStack as ItemStack10 } from "@minecraft/server";
 var MODIFIERS = {
   ventos: { name: "Ventos Fortes", desc: "Rajadas peri\xF3dicas empurram", bonus: 0.1 },
   blindados: { name: "Inimigos Blindados", desc: "Mobs com +30% de vida efetiva", bonus: 0.15 },
@@ -8328,7 +8972,7 @@ function makeKey(lvl, mods, seed) {
     }
   }
   const s = seed ?? rand.int(1, 2e9);
-  const it = new ItemStack9("fendas:chave_expedicao", 1);
+  const it = new ItemStack10("fendas:chave_expedicao", 1);
   it.nameTag = `\xA7bChave de Expedi\xE7\xE3o \xA7fNv ${lv}`;
   it.setLore([
     ...m.length ? m.map((x) => `\xA7c\u2022 ${MODIFIERS[x].name} \xA77(${MODIFIERS[x].desc})`) : ["\xA77Sem modificadores"],
@@ -8348,22 +8992,22 @@ function makeLegendary(kind) {
   let it;
   switch (kind) {
     case "lamina":
-      it = new ItemStack9("minecraft:diamond_sword", 1);
+      it = new ItemStack10("minecraft:diamond_sword", 1);
       it.nameTag = "\xA76L\xE2mina Tempestuosa";
       it.setLore(["\xA77Golpes pesados t\xEAm 30% de chance de", "\xA77invocar um raio.", "\xA78fendas:lamina"]);
       break;
     case "arco":
-      it = new ItemStack9("minecraft:bow", 1);
+      it = new ItemStack10("minecraft:bow", 1);
       it.nameTag = "\xA76Arco do C\xE9u Partido";
       it.setLore(["\xA77Flechas empurram os inimigos com for\xE7a.", "\xA78fendas:arco"]);
       break;
     case "cajado":
-      it = new ItemStack9("fendas:cajado_ventania", 1);
+      it = new ItemStack10("fendas:cajado_ventania", 1);
       it.nameTag = "\xA76Cajado da Ventania";
       it.setLore(["\xA77Na m\xE3o secund\xE1ria: habilidades com mana", "\xA77custam 15% menos.", "\xA78fendas:cajado"]);
       break;
     default:
-      it = new ItemStack9("minecraft:elytra", 1);
+      it = new ItemStack10("minecraft:elytra", 1);
       it.nameTag = "\xA76Asa de Z\xE9fira";
       it.setLore(["\xA77N\xE3o se desgasta no Arquip\xE9lago.", "\xA78fendas:asa"]);
   }
@@ -8581,7 +9225,7 @@ function* buildRoom(e, r, R) {
   yield;
 }
 function lootFor(lvl, R) {
-  const out = [new ItemStack10("fendas:pena_celeste", 3 + lvl * 2 + R.int(0, 3))];
+  const out = [new ItemStack11("fendas:pena_celeste", 3 + lvl * 2 + R.int(0, 3))];
   const pool = [
     ["minecraft:iron_ingot", 3, 8],
     ["minecraft:gold_ingot", 2, 6],
@@ -8594,9 +9238,9 @@ function lootFor(lvl, R) {
   ];
   for (let k = 0; k < 2 + Math.floor(lvl / 3); k++) {
     const [id, lo, hi] = R.pick(pool);
-    out.push(new ItemStack10(id, R.int(lo, hi)));
+    out.push(new ItemStack11(id, R.int(lo, hi)));
   }
-  if (lvl >= 4 && R.chance(0.08 * lvl)) out.push(new ItemStack10("minecraft:netherite_scrap", 1));
+  if (lvl >= 4 && R.chance(0.08 * lvl)) out.push(new ItemStack11("minecraft:netherite_scrap", 1));
   return out;
 }
 var chests = /* @__PURE__ */ new Map();
@@ -8823,7 +9467,7 @@ function completeExpedition(e, r) {
   const players = dim2.getPlayers({ location: c, maxDistance: 120 }).filter((p) => expOf(p) === e);
   for (const p of players) {
     addXp(p, (100 + 60 * e.lvl) * bonus, "Expedi\xE7\xE3o");
-    rewardItems(p, [new ItemStack10("fendas:pena_celeste", Math.round((4 + 2 * e.lvl) * bonus)), makeKey(Math.min(10, e.lvl + 1))]);
+    rewardItems(p, [new ItemStack11("fendas:pena_celeste", Math.round((4 + 2 * e.lvl) * bonus)), makeKey(Math.min(10, e.lvl + 1))]);
     try {
       showTitle(p, "\xA7aExpedi\xE7\xE3o conclu\xEDda", {
         subtitle: `\xA77${((now() - e.start) / 1200).toFixed(1)} min${timed ? " \xA7a(no tempo!)" : ""} \xB7 pise no portal azul para voltar`,
@@ -9193,7 +9837,7 @@ function claimQuest(p, idx) {
   }
   if (!q.done) return "\xA77Ainda n\xE3o conclu\xEDda.";
   addXp(p, q.rewardXp, "Miss\xE3o");
-  const items = [new ItemStack11("fendas:pena_celeste", q.rewardPenas)];
+  const items = [new ItemStack12("fendas:pena_celeste", q.rewardPenas)];
   if (q.rewardKey) items.push(makeKey(q.rewardKey));
   rewardItems(p, items);
   d.quests.splice(idx, 1);
@@ -9437,7 +10081,7 @@ init_util();
 init_state();
 init_mobs();
 init_placement();
-import { ItemStack as ItemStack12, system as system23, world as world21 } from "@minecraft/server";
+import { ItemStack as ItemStack13, system as system23, world as world21 } from "@minecraft/server";
 import { ActionFormData as ActionFormData2 } from "@minecraft/server-ui";
 var CHAINS = /* @__PURE__ */ new Map();
 function chainsOf(p) {
@@ -9490,7 +10134,7 @@ function completeChain(p, id, def2) {
   addXp(p, def2.rewardXp, "Cadeia de miss\xF5es");
   for (const [item, n] of def2.rewardItems ?? []) {
     try {
-      give(p, new ItemStack12(item, n));
+      give(p, new ItemStack13(item, n));
     } catch (e) {
       log("chains: item de recompensa inv\xE1lido", item, String(e));
     }
@@ -10239,16 +10883,16 @@ async function questList(p, atBoard) {
   return questList(p, atBoard);
 }
 var SHOP = [
-  ["Cajado do Aprendiz \xA78(feiti\xE7os, INT C)", 10, "textures/items/cajado_aprendiz", () => new ItemStack13("fendas:cajado_aprendiz", 1)],
-  ["Selo Sagrado \xA78(milagres, F\xC9 C)", 10, "textures/items/selo_sagrado", () => new ItemStack13("fendas:selo_sagrado", 1)],
-  ["Cajado do Erudito \xA78(INT A)", 45, "textures/items/cajado_erudito", () => new ItemStack13("fendas:cajado_erudito", 1)],
-  ["Cajado da Tormenta \xA78(INT B, F\xC9 B)", 45, "textures/items/cajado_tormenta", () => new ItemStack13("fendas:cajado_tormenta", 1)],
-  ["Selo da Aurora \xA78(F\xC9 A)", 45, "textures/items/selo_aurora", () => new ItemStack13("fendas:selo_aurora", 1)],
-  ["Selo do Eclipse \xA78(F\xC9 B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack13("fendas:selo_eclipse", 1)],
-  ["Espada Celeste \xA78(FOR D, DES B)", 55, "textures/items/celeste_sword", () => new ItemStack13("fendas:celeste_sword", 1)],
-  ["Machado R\xFAnico \xA78(FOR A, INT D)", 55, "textures/items/runic_axe", () => new ItemStack13("fendas:runic_axe", 1)],
-  ["Lan\xE7a dos Ventos \xA78(DES A)", 55, "textures/items/gale_spear", () => new ItemStack13("fendas:gale_spear", 1)],
-  ["Ma\xE7a da Aurora \xA78(FOR B, F\xC9 B)", 55, "textures/items/dawn_mace", () => new ItemStack13("fendas:dawn_mace", 1)],
+  ["Cajado do Aprendiz \xA78(feiti\xE7os, INT C)", 10, "textures/items/cajado_aprendiz", () => new ItemStack14("fendas:cajado_aprendiz", 1)],
+  ["Selo Sagrado \xA78(milagres, F\xC9 C)", 10, "textures/items/selo_sagrado", () => new ItemStack14("fendas:selo_sagrado", 1)],
+  ["Cajado do Erudito \xA78(INT A)", 45, "textures/items/cajado_erudito", () => new ItemStack14("fendas:cajado_erudito", 1)],
+  ["Cajado da Tormenta \xA78(INT B, F\xC9 B)", 45, "textures/items/cajado_tormenta", () => new ItemStack14("fendas:cajado_tormenta", 1)],
+  ["Selo da Aurora \xA78(F\xC9 A)", 45, "textures/items/selo_aurora", () => new ItemStack14("fendas:selo_aurora", 1)],
+  ["Selo do Eclipse \xA78(F\xC9 B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack14("fendas:selo_eclipse", 1)],
+  ["Espada Celeste \xA78(FOR D, DES B)", 55, "textures/items/celeste_sword", () => new ItemStack14("fendas:celeste_sword", 1)],
+  ["Machado R\xFAnico \xA78(FOR A, INT D)", 55, "textures/items/runic_axe", () => new ItemStack14("fendas:runic_axe", 1)],
+  ["Lan\xE7a dos Ventos \xA78(DES A)", 55, "textures/items/gale_spear", () => new ItemStack14("fendas:gale_spear", 1)],
+  ["Ma\xE7a da Aurora \xA78(FOR B, F\xC9 B)", 55, "textures/items/dawn_mace", () => new ItemStack14("fendas:dawn_mace", 1)],
   ...Object.keys(SKILLS).map((id) => {
     const meta = SKILLS[id];
     const name = ABILITIES.get(id)?.name ?? id;
@@ -10259,10 +10903,10 @@ var SHOP = [
   ["Chave de Expedi\xE7\xE3o Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedi\xE7\xE3o Nv 2", 14, ICON.chave, () => makeKey(2)],
   ["Chave de Expedi\xE7\xE3o Nv 3", 22, ICON.chave, () => makeKey(3)],
-  ["Fragmento de Fenda", 15, ICON.fragmento, () => new ItemStack13("fendas:fragmento_fenda", 1)],
-  ["Cristal de Brisa", 6, ICON.cristal, () => new ItemStack13("fendas:cristal_brisa", 1)],
-  ["Ma\xE7\xE3 Dourada", 12, ICON.dourada, () => new ItemStack13("minecraft:golden_apple", 1)],
-  ["P\xE9rola do Fim", 5, ICON.perola, () => new ItemStack13("minecraft:ender_pearl", 1)]
+  ["Fragmento de Fenda", 15, ICON.fragmento, () => new ItemStack14("fendas:fragmento_fenda", 1)],
+  ["Cristal de Brisa", 6, ICON.cristal, () => new ItemStack14("fendas:cristal_brisa", 1)],
+  ["Ma\xE7\xE3 Dourada", 12, ICON.dourada, () => new ItemStack14("minecraft:golden_apple", 1)],
+  ["P\xE9rola do Fim", 5, ICON.perola, () => new ItemStack14("minecraft:ender_pearl", 1)]
 ];
 async function shopMenu(p) {
   const penas = countItem(p, "fendas:pena_celeste");
@@ -10321,9 +10965,9 @@ function starterKit(p) {
   d.kit = true;
   markDirty(p);
   system24.runTimeout(() => {
-    give2(p, new ItemStack13("fendas:emblema", 1));
-    give2(p, new ItemStack13("fendas:diario", 1));
-    give2(p, new ItemStack13("fendas:fragmento_fenda", 1));
+    give2(p, new ItemStack14("fendas:emblema", 1));
+    give2(p, new ItemStack14("fendas:diario", 1));
+    give2(p, new ItemStack14("fendas:fragmento_fenda", 1));
     give2(p, makeKey(1));
     msg(p, "\xA7b\xA7lBem-vindo \xE0s Fendas.\xA7r \xA77Voc\xEA recebeu o \xA7fEmblema\xA77 (povo, classe e habilidades), o \xA7fDi\xE1rio\xA77 (ficha e miss\xF5es), um \xA7fFragmento de Fenda\xA77 (viagem ao Arquip\xE9lago) e uma \xA7fChave de Expedi\xE7\xE3o\xA77.");
     msg(p, "\xA77Comece usando o \xA7fEmblema\xA77 para escolher seu povo e sua classe.");
@@ -10400,7 +11044,7 @@ init_combat();
 init_projectiles();
 init_mobs();
 init_state();
-import { ItemStack as ItemStack14, system as system26, world as world23 } from "@minecraft/server";
+import { ItemStack as ItemStack15, system as system26, world as world23 } from "@minecraft/server";
 init_camera();
 function randomAsh() {
   const arts = Object.keys(SKILLS).filter((k) => SKILLS[k].art);
@@ -10807,7 +11451,7 @@ function onDeath(dead) {
   const legs = ["lamina", "arco", "cajado", "asa"];
   for (const p of players) {
     addXp(p, 1500, "Z\xE9fira");
-    rewardItems(p, [new ItemStack14("fendas:pena_celeste", 40), new ItemStack14("fendas:coracao_tempestade", 1), new ItemStack14("fendas:pedra_memoria", 1), randomAsh(), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
+    rewardItems(p, [new ItemStack15("fendas:pena_celeste", 40), new ItemStack15("fendas:coracao_tempestade", 1), new ItemStack15("fendas:pedra_memoria", 1), randomAsh(), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
     try {
       showTitle(p, "\xA76Tempestade Domada", { subtitle: first ? "\xA7eA Era II come\xE7ou: n\xEDvel m\xE1ximo 35" : "\xA77Z\xE9fira voltar\xE1", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
     } catch {
@@ -10861,7 +11505,7 @@ init_defs2();
 init_scaling();
 init_memory();
 init_abilities();
-import { BlockVolume as BlockVolume5, ItemStack as ItemStack15, system as system27, world as world24 } from "@minecraft/server";
+import { BlockVolume as BlockVolume5, ItemStack as ItemStack16, system as system27, world as world24 } from "@minecraft/server";
 import { ActionFormData as ActionFormData4, MessageFormData as MessageFormData3 } from "@minecraft/server-ui";
 init_placement();
 
@@ -11277,7 +11921,7 @@ function placeChest3(dim2, pos, items, r) {
     let slot = 0;
     for (const [id, amt] of slots2) {
       try {
-        inv.setItem(slot++, new ItemStack15(id, amt));
+        inv.setItem(slot++, new ItemStack16(id, amt));
       } catch {
       }
     }
@@ -12560,7 +13204,7 @@ function tryBuyRaceShopItem(p, raceId, itemIndex) {
   if (s.rep && rep < s.rep) return "\xA7creputa\xE7\xE3o insuficiente";
   if (countItem(p, "fendas:pena_celeste") < s.price) return "\xA7cpenas insuficientes";
   if (!takeItem(p, "fendas:pena_celeste", s.price)) return "\xA7cpenas insuficientes";
-  give3(p, new ItemStack15(s.item, s.amount));
+  give3(p, new ItemStack16(s.item, s.amount));
   return "ok";
 }
 async function raceShopMenu(p, raceId) {
@@ -12995,7 +13639,7 @@ init_util();
 init_projectiles();
 init_mobs();
 init_placement();
-import { ItemStack as ItemStack16, system as system28, world as world25 } from "@minecraft/server";
+import { ItemStack as ItemStack17, system as system28, world as world25 } from "@minecraft/server";
 var T3 = (s) => Math.round(s * 20);
 var ENEMY_AI = {
   bandido_raso: {
@@ -13092,6 +13736,107 @@ var ENEMY_AI = {
       { acaoWindup: 5, acaoAttack: 6, windup: T3(1), attack: T3(1.4), recovery: T3(0.4), kind: "aoe", range: 10, radius: 7, dmg: 14, cd: T3(1.2), minPhase: 1, color: COL.sombra },
       { acaoWindup: 3, acaoAttack: 4, windup: T3(1), attack: T3(0.6), recovery: T3(0.5), kind: "melee", range: 20, dmg: 0, cd: T3(2.5), minPhase: 2, color: COL.sombra }
     ]
+  },
+  // ================= v0.11: Bestiário do Arquipélago Celeste (art_bestiario.py) =================
+  // Acao maps copiados de scripts/art_bestiario.py (ver bestiario_impl.md) — se o Python mudar os
+  // estados, atualizar aqui também (mesmo aviso do cabeçalho deste arquivo p/ art_enemies.py).
+  gralha_tempestade: {
+    aggro: 16,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.7), attack: T3(0.25), recovery: T3(0.6), kind: "melee", range: 3, dmg: 5, cd: T3(0.5), color: COL.vento }]
+  },
+  harpia_penhasco: {
+    aggro: 20,
+    hitAcao: 6,
+    deathAcao: 7,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.6), attack: T3(0.3), recovery: T3(0.5), kind: "melee", range: 3.5, dmg: 7, cd: T3(0.5), color: COL.sagrado },
+      { acaoWindup: 4, acaoAttack: 5, windup: T3(0.9), attack: T3(0.3), recovery: T3(1), kind: "melee", range: 6, dmg: 9, cd: T3(0.9), color: COL.sagrado }
+    ]
+  },
+  matriarca_ninho: {
+    aggro: 30,
+    hitAcao: 7,
+    deathAcao: 8,
+    miniboss: true,
+    maxPhase: 1,
+    phaseHpCut: [0.4],
+    enrageAcao: 6,
+    enrageSpawn: { kind: "gralha_tempestade", n: 2 },
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.8), attack: T3(0.35), recovery: T3(0.9), kind: "melee", range: 4, dmg: 12, cd: T3(0.6), color: COL.vento },
+      { acaoWindup: 4, acaoAttack: 5, windup: T3(1), attack: T3(0.4), recovery: T3(1.2), kind: "aoe", range: 5, radius: 5, dmg: 14, cd: T3(1.2), color: COL.alerta }
+    ]
+  },
+  sentinela_marmore: {
+    aggro: 16,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.9), attack: T3(0.3), recovery: T3(0.8), kind: "aoe", range: 3, radius: 3, dmg: 9, cd: T3(0.6), color: COL.sagrado }]
+  },
+  atirador_quartzo: {
+    aggro: 18,
+    hitAcao: 4,
+    deathAcao: 5,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.8), attack: T3(0.2), recovery: T3(0.6), kind: "ranged", range: 16, dmg: 4, cd: T3(0.6), color: COL.gelo }]
+  },
+  escavador_automato: {
+    aggro: 18,
+    hitAcao: 5,
+    deathAcao: 6,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T3(0.6), attack: T3(0.3), recovery: T3(0.5), kind: "melee", range: 3.5, dmg: 10, cd: T3(0.5), color: COL.sagrado },
+      { acaoWindup: 3, acaoAttack: 4, windup: T3(0.8), attack: T3(0.3), recovery: T3(1), kind: "melee", range: 5, dmg: 12, cd: T3(0.9), color: COL.alerta }
+    ]
+  },
+  vagoneta_devoradora: {
+    aggro: 4,
+    // "disfarçada": só reage perto (3 blocos no concept; margem p/ latência de tick)
+    hitAcao: 5,
+    deathAcao: 6,
+    miniboss: true,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T3(0.5), attack: T3(0.3), recovery: T3(0.8), kind: "pull", range: 3, dmg: 14, cd: T3(0.8), color: COL.gelo },
+      { acaoWindup: 3, acaoAttack: 4, windup: T3(0.7), attack: T3(0.5), recovery: T3(1), kind: "melee", range: 6, dmg: 16, cd: T3(1), color: COL.gelo }
+    ]
+  },
+  zangao_celestial: {
+    aggro: 12,
+    hitAcao: 3,
+    deathAcao: 4,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, windup: T3(0.5), attack: T3(0.2), recovery: T3(0.4), kind: "melee", range: 2, dmg: 3, cd: T3(0.3), color: COL.feerico }]
+  },
+  guardia_favo: {
+    aggro: 16,
+    hitAcao: 6,
+    deathAcao: 7,
+    maxPhase: 1,
+    phaseHpCut: [0.5],
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T3(0.7), attack: T3(0.3), recovery: T3(0.7), kind: "aoe", range: 3, radius: 3, dmg: 8, cd: T3(0.6), color: COL.feerico },
+      { acaoWindup: 4, acaoAttack: 5, windup: T3(0.5), attack: T3(0.25), recovery: T3(0.6), kind: "melee", range: 4, dmg: 10, cd: T3(0.9), minPhase: 1, color: COL.alerta }
+    ]
+  },
+  rainha_mel_cristal: {
+    aggro: 28,
+    hitAcao: 8,
+    deathAcao: 9,
+    miniboss: true,
+    maxPhase: 1,
+    phaseHpCut: [0.4],
+    enrageAcao: 7,
+    moves: [
+      { acaoWindup: 1, acaoAttack: 2, windup: T3(0.8), attack: T3(0.3), recovery: T3(0.5), kind: "aoe", range: 6, radius: 3, dmg: 8, cd: T3(1), color: COL.feerico },
+      { acaoWindup: 3, acaoAttack: 4, windup: T3(1.2), attack: T3(0.3), recovery: T3(0.5), kind: "melee", range: 20, dmg: 0, cd: T3(2), color: COL.feerico },
+      { acaoWindup: 5, acaoAttack: 6, windup: T3(0.6), attack: T3(0.4), recovery: T3(1), kind: "melee", range: 4, dmg: 14, cd: T3(0.8), minPhase: 1, color: COL.alerta }
+    ]
+  },
+  espectro_vento: {
+    aggro: 18,
+    hitAcao: 5,
+    deathAcao: 6,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, windup: T3(0.9), attack: T3(0.3), recovery: T3(0.8), kind: "melee", range: 4, dmg: 8, cd: T3(0.7), color: COL.vento }]
   }
 };
 var states = /* @__PURE__ */ new Map();
@@ -13227,6 +13972,13 @@ function specialOnAttack(kind, e, moveIdx) {
     } catch {
     }
   }
+  if (kind === "rainha_mel_cristal" && moveIdx === 1) {
+    try {
+      for (let i = 0; i < 3; i++) spawnMob(e.dimension, "zangao_celestial", { x: e.location.x + rand.int(-3, 3), y: e.location.y, z: e.location.z + rand.int(-3, 3) }, { tag: "fendas_boss_add" });
+      fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.5 }, { color: COL.feerico, radius: 2.5, count: 24 });
+    } catch {
+    }
+  }
 }
 var bossAnnounced = /* @__PURE__ */ new Set();
 function bossFx(kind, e, phase) {
@@ -13257,6 +14009,13 @@ function aiTick(e, kind, ai) {
   if (phase > st.lastPhase) {
     st.lastPhase = phase;
     bossFx(kind, e, phase);
+    if (ai.enrageAcao !== void 0) setAcao(e, ai.enrageAcao);
+    if (ai.enrageSpawn) {
+      try {
+        for (let i = 0; i < ai.enrageSpawn.n; i++) spawnMob(e.dimension, ai.enrageSpawn.kind, { x: e.location.x + rand.int(-3, 3), y: e.location.y, z: e.location.z + rand.int(-3, 3) }, { tag: "fendas_boss_add" });
+      } catch {
+      }
+    }
   }
   if (ai.burrow) {
     const near2 = nearestTarget(e.dimension, e.location, ai.aggro);
@@ -13343,7 +14102,7 @@ function kindOf(e) {
 }
 function startEnemyAi() {
   system28.runInterval(() => {
-    for (const dimId2 of ["overworld"]) {
+    for (const dimId2 of ["overworld", "fendas:arquipelago"]) {
       let dim2;
       try {
         dim2 = world25.getDimension(dimId2);
@@ -13456,9 +14215,9 @@ function* buildBanditCamp(dim2, center) {
     dim2.setBlockType({ x: c.x + 2, y: c.y, z: c.z }, "minecraft:chest");
     const inv = dim2.getBlock({ x: c.x + 2, y: c.y, z: c.z })?.getComponent("minecraft:inventory")?.container;
     if (inv) {
-      inv.addItem(new ItemStack16("minecraft:bread", 3 + Math.floor(Math.random() * 4)));
-      inv.addItem(new ItemStack16("minecraft:arrow", 8));
-      inv.addItem(new ItemStack16("minecraft:iron_ingot", 1 + Math.floor(Math.random() * 2)));
+      inv.addItem(new ItemStack17("minecraft:bread", 3 + Math.floor(Math.random() * 4)));
+      inv.addItem(new ItemStack17("minecraft:arrow", 8));
+      inv.addItem(new ItemStack17("minecraft:iron_ingot", 1 + Math.floor(Math.random() * 2)));
     }
   } catch {
   }
@@ -14394,6 +15153,7 @@ function start() {
   startAbilities();
   startMobs();
   startRealm();
+  startLairs();
   startBoss();
   startExpeditions();
   startQuests();

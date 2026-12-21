@@ -4,7 +4,8 @@
     "description": {
       "identifier": "fendas:npc",
       "materials": {
-        "default": "entity_emissive_alpha"
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
       },
       "textures": {
         "feerico_r0": "textures/entity/npc/feerico_r0",
@@ -42,7 +43,43 @@
         "ventano_r2": "textures/entity/npc/ventano_r2",
         "ventano_r3": "textures/entity/npc/ventano_r3",
         "ventano_r4": "textures/entity/npc/ventano_r4",
-        "ventano_r5": "textures/entity/npc/ventano_r5"
+        "ventano_r5": "textures/entity/npc/ventano_r5",
+        "feerico_r0_glow": "textures/entity/npc/feerico_r0_glow",
+        "feerico_r1_glow": "textures/entity/npc/feerico_r1_glow",
+        "feerico_r2_glow": "textures/entity/npc/feerico_r2_glow",
+        "feerico_r3_glow": "textures/entity/npc/feerico_r3_glow",
+        "feerico_r4_glow": "textures/entity/npc/feerico_r4_glow",
+        "feerico_r5_glow": "textures/entity/npc/feerico_r5_glow",
+        "forjado_r0_glow": "textures/entity/npc/forjado_r0_glow",
+        "forjado_r1_glow": "textures/entity/npc/forjado_r1_glow",
+        "forjado_r2_glow": "textures/entity/npc/forjado_r2_glow",
+        "forjado_r3_glow": "textures/entity/npc/forjado_r3_glow",
+        "forjado_r4_glow": "textures/entity/npc/forjado_r4_glow",
+        "forjado_r5_glow": "textures/entity/npc/forjado_r5_glow",
+        "herdeiro_r0_glow": "textures/entity/npc/herdeiro_r0_glow",
+        "herdeiro_r1_glow": "textures/entity/npc/herdeiro_r1_glow",
+        "herdeiro_r2_glow": "textures/entity/npc/herdeiro_r2_glow",
+        "herdeiro_r3_glow": "textures/entity/npc/herdeiro_r3_glow",
+        "herdeiro_r4_glow": "textures/entity/npc/herdeiro_r4_glow",
+        "herdeiro_r5_glow": "textures/entity/npc/herdeiro_r5_glow",
+        "mudapele_r0_glow": "textures/entity/npc/mudapele_r0_glow",
+        "mudapele_r1_glow": "textures/entity/npc/mudapele_r1_glow",
+        "mudapele_r2_glow": "textures/entity/npc/mudapele_r2_glow",
+        "mudapele_r3_glow": "textures/entity/npc/mudapele_r3_glow",
+        "mudapele_r4_glow": "textures/entity/npc/mudapele_r4_glow",
+        "mudapele_r5_glow": "textures/entity/npc/mudapele_r5_glow",
+        "shadar_r0_glow": "textures/entity/npc/shadar_r0_glow",
+        "shadar_r1_glow": "textures/entity/npc/shadar_r1_glow",
+        "shadar_r2_glow": "textures/entity/npc/shadar_r2_glow",
+        "shadar_r3_glow": "textures/entity/npc/shadar_r3_glow",
+        "shadar_r4_glow": "textures/entity/npc/shadar_r4_glow",
+        "shadar_r5_glow": "textures/entity/npc/shadar_r5_glow",
+        "ventano_r0_glow": "textures/entity/npc/ventano_r0_glow",
+        "ventano_r1_glow": "textures/entity/npc/ventano_r1_glow",
+        "ventano_r2_glow": "textures/entity/npc/ventano_r2_glow",
+        "ventano_r3_glow": "textures/entity/npc/ventano_r3_glow",
+        "ventano_r4_glow": "textures/entity/npc/ventano_r4_glow",
+        "ventano_r5_glow": "textures/entity/npc/ventano_r5_glow"
       },
       "geometry": {
         "feerico_r0": "geometry.fendas.npc_feerico_r0",
@@ -111,7 +148,8 @@
         ]
       },
       "render_controllers": [
-        "controller.render.npc"
+        "controller.render.npc_base",
+        "controller.render.npc_glow"
       ],
       "spawn_egg": {
         "base_color": "#8a7a62",

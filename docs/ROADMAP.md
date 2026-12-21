@@ -83,12 +83,32 @@ elenco por ilha (Ninho, Mina, Colmeias). O Brisante é a referência de estétic
 
 **Fora da 0.11:** segundo Reino (fica para 0.12), sistema de facções em guerra.
 
-## 0.12 — "Segundo Reino"
+## 0.12 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
+**Visão (grupo, 21/12):** hoje o Arquipélago é um hub com ladrilhos. Ele vira um mundo próprio nos céus, no espírito do
+Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minérios, plantas e chefes espalhados.
+- **Motor de Reino (reutilizável por todos os Reinos):** geração procedural determinística por região, feita por script
+  conforme os jogadores exploram (ilhas, cadeias de ilhotas, pontes naturais, cachoeiras para o vazio, nuvens sólidas),
+  com densidade e altura variando por região. O Bedrock estável não deixa criar gerador de terreno/bioma próprio, então
+  tudo é gerado por jobs de script em volta dos jogadores (como as ilhas atuais), com registro do que já foi gerado.
+- **Regiões celestes** (os "biomas" do Reino): Campos de Pena, Bosque de Nuvem, Colmeias de Âmbar, Picos de Tempestade,
+  Ruínas de Mármore, Mar de Nuvens. Cada uma com paleta de blocos, plantas, partículas, mobs e música/sons próprios.
+  (Limite: céu/neblina do Vibrant Visuals é por bioma real; a dimensão inteira tem um só — a cor vem de partículas e luz.)
+- **Recursos próprios:** minérios celestes (ex. Prata-de-Vento, Âmbar Vivo, Cristal de Tempestade), madeiras e plantas
+  colhíveis, com ofícios e receitas ligados (armas, catalisadores e armaduras do Reino).
+- **Dungeons e chefes espalhados:** templos flutuantes, colmeias-masmorra, minas no interior das ilhas, torres de
+  tempestade; os 3 mini-chefes de hoje viram chefes de região e a Zéfira fica no coração do Reino.
+- **Travessia:** correntes de vento que levam de ilha em ilha, planador/asas (impulso por script), montaria alada, e os
+  ladrilhos viram uma rede de santuários descobertos (viagem rápida só para onde você já foi).
+- **O Santuário continua o hub seguro** (NPCs, Mercador, Oráculo, Quadro, volta ao Overworld).
+- Migrar o bestiário inteiro para o Blockbench junto.
+- Mundo principal: como ainda é pré-1.0, o Arquipélago pode ser regenerado do zero nessa versão.
+
+## 0.13 — "Segundo Reino" (já nasce com o Motor de Reino)
 - Nova Fenda e novo Reino (tema a decidir com o grupo: Abismo Submerso, Deserto de Vidro, Floresta Invertida...).
 - Boss do Reino com 3 fases, armas e catalisadores lendários próprios, Era III (nível máximo 50).
 - 6–8 habilidades novas temáticas do Reino.
 
-## 0.13 — "Mundo que reage" + RPG no Overworld
+## 0.14 — "Mundo que reage" + RPG no Overworld
 **Visão (grupo, 21/12):** o Overworld deixa de ser "só a casa" e vira um mundo de RPG de verdade, estilo Skyrim/Elden Ring.
 - Eventos do mundo: invasões a vilarejos, tempestades de Fenda, caravanas, chefes errantes.
 - Crônica do grupo (registro das conquistas) e integração opcional com Discord.

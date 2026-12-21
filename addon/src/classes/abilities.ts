@@ -97,6 +97,11 @@ function rotateY(v: Vector3, deg: number): Vector3 {
 }
 /** v0.11: Marca do Destino (encantamento) — próximo dano de habilidade no alvo marcado ganha +25% e consome a marca */
 const fateMarks = new Map<string, number>();
+/** hook de teste: alvo tem a Marca do Destino ativa agora? (fendas:sim novas) */
+export function isFated(e: Entity): boolean {
+  const until = fateMarks.get(e.id);
+  return until !== undefined && now() < until;
+}
 function overchargeMult(p: Player) {
   const d = getData(p);
   if (d.cls !== "feiticeiro") return { mult: 1, crit: false };
@@ -1260,7 +1265,12 @@ def({
     } catch {}
     speedTrail(p, COL.vento, 9, true);
     const head = p.getHeadLocation();
-    for (const e of enemiesAlong(dim, head, flat, 8, 0.6)) {
+    // [v0.11] a linha de acerto usa a direção achatada (y=0): originar do olho do jogador
+    // fazia a diferença normal de altura entre olho e centro do alvo "vazar" pro cálculo de
+    // perpendicular (enemiesAlong só zera o eixo do avanço), errando alvos no chão. Origina
+    // a partir da altura de centro-de-corpo (mesma referência usada pra medir o alvo).
+    const hitOrigin = up(p.location, 0.9);
+    for (const e of enemiesAlong(dim, hitOrigin, flat, 8, 0.6)) {
       dealDamage(e, dmg, p);
       fx(dim, "fendas:burst", up(e.location, 1), { color: COL.vento, count: 10, speed: 3, size: 0.08 });
       for (const k of [10, 20, 30]) system.runTimeout(() => alive(e) && dealDamage(e, dmg * 0.15, p), k);
@@ -1627,6 +1637,15 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
       if (art) push(art);
     } catch {}
   }
+  // [v0.11] Emblema lista a(s) racial(is) primeiro, técnicas de punho depois (doc: "a
+  // habilidade da raça (+ técnicas de punho)" — a raça é a identidade principal do set).
+  if (hs.set === "emblema") {
+    const race = RACE_BY_ID.get(d.race);
+    if (race) {
+      push(race.ability);
+      if (race.ability2) push(race.ability2);
+    }
+  }
   for (const id of d.equip ?? []) {
     const m = SKILLS[id];
     if (!m) continue;
@@ -1645,13 +1664,6 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
           if (m && (m.school === "encantamento" || (off.kind === "cajado" ? m.school === "feitico" : m.school === "milagre"))) push(id);
         }
     } catch {}
-  }
-  if (hs.set === "emblema") {
-    const race = RACE_BY_ID.get(d.race);
-    if (race) {
-      push(race.ability);
-      if (race.ability2) push(race.ability2);
-    }
   }
   return out;
 }

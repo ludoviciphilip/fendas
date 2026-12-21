@@ -109,6 +109,10 @@
           "fendas_boss"
         ]
       },
+      "minecraft:boss": {
+        "should_darken_sky": true,
+        "hud_range": 70
+      },
       "minecraft:environment_sensor": {
         "triggers": [
           {
