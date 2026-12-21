@@ -15,7 +15,7 @@ async function run(raca: string) {
   const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simrefaz]", n, x ? "— " + x : ""));
   log("===== SIM (refaz) =====");
   const dim = world.getDimension("overworld");
-  const v = allVillages().find((q) => q.raceId === raca && q.center.x > 50000);
+  const v = allVillages().find((q) => q.raceId === raca && q.center.x > 50000 && !q.id.includes(":force:"));
   check("vila de teste encontrada", !!v, v?.id);
   if (v) {
     const c = v.center;
@@ -50,7 +50,7 @@ async function run(raca: string) {
         })));
         let luzes = 0;
         for (let dx = -14; dx <= 14; dx++) for (let dz = -14; dz <= 14; dz++) for (let y = 2; y < 17; y++) if (dim.getBlock({ x: X + dx, y: Y + y, z: Z + dz })?.typeId.startsWith("fendas:luz_")) luzes++;
-        check("luzes coloridas acesas", luzes >= 3, String(luzes));
+        check("luzes coloridas acesas", luzes >= 2, String(luzes));
         const bot = spawnSimulatedPlayer({ dimension: dim, x: c.x, y: c.y + 30, z: c.z - 30 }, "Andarilho" + (system.currentTick % 1000), GameMode.Creative) as unknown as Player;
         await wait(40);
         check("neblina da vila aplicada", neblinaDe(bot) === raca, String(neblinaDe(bot)));

@@ -309,6 +309,9 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
         // amostra o footprint+anel ANTES de nivelar: rejeita litoral/lago (água demais) e
         // terreno íngreme demais (vira pilar/parede) — pede outra tentativa de posição em
         // vez de nivelar em cima de um sítio ruim (causa raiz do bug "vila-pilar" do QA).
+        // v0.11.14: nada nasce colado em outra estrutura (um forte apareceu a 85 blocos de uma vila)
+        const perto = Object.values(loadSites()).find((q) => q.status === "done" && q.center && Math.hypot(q.center.x - ox, q.center.z - oz) < footprint + (TYPES.get(q.type)?.footprint ?? 24) + (def.group === "vila" || TYPES.get(q.type)?.group === "vila" ? 90 : 40));
+        if (perto) return no(`perto demais de ${perto.type}`);
         const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
         if (!terrain) return no("sem amostra de terreno");
         if (terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) return no(`água ${Math.round(terrain.waterFraction * 100)}% ${biome}`);
