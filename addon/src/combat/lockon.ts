@@ -12,7 +12,7 @@ export const LOCK_CFG = {
   breakRange: 26,
   coneDeg: 40,
   tapWindow: 8, // ticks entre toques
-  smooth: 0.45, // 0..1 por tick (1 = instantâneo)
+  smooth: 0.7, // 0..1 por correção (1 = instantâneo)
   losGrace: 40,
 };
 
@@ -200,14 +200,14 @@ export function startLockOn() {
         const dp = Math.max(-60, Math.min(60, want.pitch)) - cur.x;
         // setRotation não chega ao cliente; teleporte no próprio lugar com rotação sim.
         // Só corrige quando desviou (>4°) e a cada 2 ticks, para não travar o movimento.
-        if (system.currentTick % 2 === 0 && (Math.abs(dy) > 4 || Math.abs(dp) > 6)) {
+        if (system.currentTick % 2 === 0 && (Math.abs(dy) > 6 || Math.abs(dp) > 8)) {
           const rx = ((cur.x + dp * k) * Math.PI) / 180;
           const ry = ((cur.y + dy * k) * Math.PI) / 180;
           const eye = p.getHeadLocation();
           const look = { x: eye.x - Math.sin(ry) * Math.cos(rx) * 10, y: eye.y - Math.sin(rx) * 10, z: eye.z + Math.cos(ry) * Math.cos(rx) * 10 };
           // jogador simulado ignora rotação por teleporte (o "olhar" dele é controlado pela IA de teste)
           if (p.hasTag("fendas_simulado")) p.setRotation({ x: (rx * 180) / Math.PI, y: (ry * 180) / Math.PI });
-          else p.teleport(p.location, { facingLocation: look, keepVelocity: true });
+          else p.runCommand(`tp @s ~ ~ ~ facing ${look.x.toFixed(2)} ${look.y.toFixed(2)} ${look.z.toFixed(2)}`);
         }
       } catch {}
       if (system.currentTick % 2 === 0) marker(p, e);

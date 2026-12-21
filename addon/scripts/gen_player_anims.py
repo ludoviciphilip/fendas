@@ -58,7 +58,39 @@ def mirror_to_item(bones):
         bones["rightItem"] = {"rotation": bones["rightArm"]["rotation"]}
     return bones
 
+STRETCH = 1.6  # ⚖ golpes ficaram rápidos demais no cliente (pareciam cortados)
+HOLD = 0.10    # ⚖ segura a pose do impacto antes de recuperar
+
+def _stretch_hold(length, bones):
+    """estica o tempo e congela a pose de impacto (keyframe de maior amplitude do braço/corpo)."""
+    def times(b):
+        return sorted({float(t) for ch in ("rotation", "position") for t in b.get(ch, {})})
+    ref = bones.get("rightArm") or next(iter(bones.values()))
+    rot = ref.get("rotation", {})
+    peak_t = max(rot, key=lambda t: sum(abs(x) for x in rot[t])) if rot else None
+    peak = float(peak_t) if peak_t is not None else length / 2
+    out = {}
+    for name, b in bones.items():
+        nb = {}
+        for ch in ("rotation", "position"):
+            if ch not in b:
+                continue
+            kfs = {}
+            items = sorted(((float(t), v) for t, v in b[ch].items()), key=lambda x: x[0])
+            for t, v in items:
+                nt = t * STRETCH + (HOLD if t > peak + 1e-6 else 0)
+                kfs[f"{nt:.2f}"] = v
+                if abs(t - peak) < 1e-6:
+                    kfs[f"{t * STRETCH + HOLD:.2f}"] = v  # segura o impacto
+            nb[ch] = kfs
+        for k, v in b.items():
+            if k not in ("rotation", "position"):
+                nb[k] = v
+        out[name] = nb
+    return round(length * STRETCH + HOLD, 2), out
+
 def anim_def(length, bones, loop=False):
+    length, bones = _stretch_hold(length, bones)
     # rightItem é FILHO de rightArm: copiar a rotação dobrava o giro. Braços/corpo sobrescrevem o vanilla durante a ação.
     bones = {k: dict(v) for k, v in bones.items()}
     d = {"animation_length": length, "bones": bones}

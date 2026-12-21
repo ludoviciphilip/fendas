@@ -421,7 +421,7 @@ function playAct(e, name) {
   if (!isAnimEnabled(e)) return;
   lastAct.set(e.id, name);
   try {
-    e.runCommand(`playanimation @s animation.fendas.${name} none 0.08 "" fendas_act`);
+    e.runCommand(`playanimation @s animation.fendas.${name} none 0.12 "query.any_animation_finished" fendas_act`);
   } catch {
   }
 }
@@ -500,8 +500,8 @@ var LOCK_CFG = {
   coneDeg: 40,
   tapWindow: 8,
   // ticks entre toques
-  smooth: 0.45,
-  // 0..1 por tick (1 = instantâneo)
+  smooth: 0.7,
+  // 0..1 por correção (1 = instantâneo)
   losGrace: 40
 };
 var locks = /* @__PURE__ */ new Map();
@@ -670,13 +670,13 @@ function startLockOn() {
         const k = LOCK_CFG.smooth;
         const dy = wrap(want.yaw - cur.y);
         const dp = Math.max(-60, Math.min(60, want.pitch)) - cur.x;
-        if (system3.currentTick % 2 === 0 && (Math.abs(dy) > 4 || Math.abs(dp) > 6)) {
+        if (system3.currentTick % 2 === 0 && (Math.abs(dy) > 6 || Math.abs(dp) > 8)) {
           const rx = (cur.x + dp * k) * Math.PI / 180;
           const ry = (cur.y + dy * k) * Math.PI / 180;
           const eye = p.getHeadLocation();
           const look = { x: eye.x - Math.sin(ry) * Math.cos(rx) * 10, y: eye.y - Math.sin(rx) * 10, z: eye.z + Math.cos(ry) * Math.cos(rx) * 10 };
           if (p.hasTag("fendas_simulado")) p.setRotation({ x: rx * 180 / Math.PI, y: ry * 180 / Math.PI });
-          else p.teleport(p.location, { facingLocation: look, keepVelocity: true });
+          else p.runCommand(`tp @s ~ ~ ~ facing ${look.x.toFixed(2)} ${look.y.toFixed(2)} ${look.z.toFixed(2)}`);
         }
       } catch {
       }
