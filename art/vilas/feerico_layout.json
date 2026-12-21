@@ -1,0 +1,378 @@
+{
+ "footprint": 38,
+ "landmark": "feerico_trono",
+ "buildings": [
+  {
+   "id": "feerico_trono",
+   "dx": 0,
+   "dz": 0,
+   "facing": 0
+  },
+  {
+   "id": "feerico_casa_mercador",
+   "dx": 22,
+   "dz": -7,
+   "facing": 1
+  },
+  {
+   "id": "feerico_casa_missoes",
+   "dx": 22,
+   "dz": 15,
+   "facing": 1
+  },
+  {
+   "id": "feerico_casa_mestre",
+   "dx": -22,
+   "dz": -7,
+   "facing": 3
+  },
+  {
+   "id": "feerico_casa_morador1",
+   "dx": -22,
+   "dz": 15,
+   "facing": 3
+  },
+  {
+   "id": "feerico_casa_morador2",
+   "dx": 0,
+   "dz": 31,
+   "facing": 0
+  },
+  {
+   "id": "feerico_casa_guarda",
+   "dx": 13,
+   "dz": -24,
+   "facing": 0
+  },
+  {
+   "id": "feerico_jardim",
+   "dx": -11,
+   "dz": -21,
+   "facing": 0
+  },
+  {
+   "id": "feerico_jardim",
+   "dx": -1,
+   "dz": 18,
+   "facing": 2
+  },
+  {
+   "id": "feerico_jardim",
+   "dx": 14,
+   "dz": 28,
+   "facing": 0
+  },
+  {
+   "id": "feerico_jardim",
+   "dx": -14,
+   "dz": 28,
+   "facing": 0
+  }
+ ],
+ "props": [
+  {
+   "id": "feerico_ponte",
+   "dx": 22,
+   "dz": 4,
+   "facing": 1
+  },
+  {
+   "id": "feerico_ponte",
+   "dx": -22,
+   "dz": 4,
+   "facing": 3
+  },
+  {
+   "id": "feerico_cogumelos",
+   "dx": 24,
+   "dz": -18,
+   "facing": 0
+  },
+  {
+   "id": "feerico_cogumelos",
+   "dx": -25,
+   "dz": -18,
+   "facing": 1
+  },
+  {
+   "id": "feerico_cogumelos",
+   "dx": -5,
+   "dz": -32,
+   "facing": 2
+  },
+  {
+   "id": "feerico_cogumelos",
+   "dx": 33,
+   "dz": 4,
+   "facing": 3
+  },
+  {
+   "id": "feerico_tronco",
+   "dx": -31,
+   "dz": 5,
+   "facing": 1
+  },
+  {
+   "id": "feerico_tronco",
+   "dx": -21,
+   "dz": -26,
+   "facing": 0
+  },
+  {
+   "id": "feerico_orvalho",
+   "dx": 9,
+   "dz": 15,
+   "facing": 0
+  },
+  {
+   "id": "feerico_orvalho",
+   "dx": -9,
+   "dz": 15,
+   "facing": 1
+  },
+  {
+   "id": "feerico_tufo",
+   "dx": 5,
+   "dz": -13,
+   "facing": 0
+  },
+  {
+   "id": "feerico_tufo",
+   "dx": -5,
+   "dz": -13,
+   "facing": 1
+  },
+  {
+   "id": "feerico_tufo",
+   "dx": 13,
+   "dz": 4,
+   "facing": 2
+  },
+  {
+   "id": "feerico_tufo",
+   "dx": -13,
+   "dz": 4,
+   "facing": 3
+  },
+  {
+   "id": "feerico_tufo",
+   "dx": 7,
+   "dz": -33,
+   "facing": 0
+  },
+  {
+   "id": "feerico_tufo",
+   "dx": 13,
+   "dz": -14,
+   "facing": 1
+  },
+  {
+   "id": "feerico_tufo",
+   "dx": -13,
+   "dz": -14,
+   "facing": 0
+  },
+  {
+   "id": "feerico_passos",
+   "dx": -1,
+   "dz": -22,
+   "facing": 0
+  },
+  {
+   "id": "feerico_passos",
+   "dx": -33,
+   "dz": -4,
+   "facing": 1
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:moss_block",
+   "weight": 40
+  },
+  {
+   "block": "minecraft:grass_block",
+   "weight": 28
+  },
+  {
+   "block": "minecraft:podzol",
+   "weight": 16
+  },
+  {
+   "block": "minecraft:dirt_with_roots",
+   "weight": 10
+  },
+  {
+   "block": "minecraft:mossy_cobblestone",
+   "weight": 6
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    0,
+    -36
+   ],
+   "to": [
+    -2,
+    -28
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -2,
+    -28
+   ],
+   "to": [
+    1,
+    -19
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    1,
+    -19
+   ],
+   "to": [
+    -1,
+    -11
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -1,
+    -12
+   ],
+   "to": [
+    9,
+    -11
+   ],
+   "block": "minecraft:mossy_cobblestone"
+  },
+  {
+   "from": [
+    9,
+    -11
+   ],
+   "to": [
+    14,
+    -8
+   ],
+   "block": "minecraft:mossy_cobblestone"
+  },
+  {
+   "from": [
+    -1,
+    -12
+   ],
+   "to": [
+    -10,
+    -11
+   ],
+   "block": "minecraft:mossy_cobblestone"
+  },
+  {
+   "from": [
+    -10,
+    -11
+   ],
+   "to": [
+    -15,
+    -8
+   ],
+   "block": "minecraft:mossy_cobblestone"
+  },
+  {
+   "from": [
+    9,
+    -11
+   ],
+   "to": [
+    13,
+    0
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "from": [
+    13,
+    0
+   ],
+   "to": [
+    14,
+    14
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    -10,
+    -11
+   ],
+   "to": [
+    -13,
+    0
+   ],
+   "block": "minecraft:moss_block"
+  },
+  {
+   "from": [
+    -13,
+    0
+   ],
+   "to": [
+    -15,
+    14
+   ],
+   "block": "minecraft:grass_path"
+  },
+  {
+   "from": [
+    13,
+    5
+   ],
+   "to": [
+    7,
+    13
+   ],
+   "block": "minecraft:mossy_cobblestone"
+  },
+  {
+   "from": [
+    7,
+    13
+   ],
+   "to": [
+    7,
+    22
+   ],
+   "block": "minecraft:mossy_cobblestone"
+  },
+  {
+   "from": [
+    7,
+    22
+   ],
+   "to": [
+    0,
+    24
+   ],
+   "block": "minecraft:mossy_cobblestone"
+  },
+  {
+   "from": [
+    0,
+    -28
+   ],
+   "to": [
+    13,
+    -32
+   ],
+   "block": "minecraft:dirt_with_roots"
+  }
+ ],
+ "notes": "Trono-cogumelo no centro, escadaria voltada para a chegada (-z). Casas nas laterais viradas para o trono, ligadas em pares por pontes de corda no deck y=4. Jardins de orvalho fechados. Só luz fria (shroomlight, froglight, sea_lantern, líquen). Ambiente sugerido ao gerador: penumbra, névoa rasteira e motes dourados. dx/dz = célula central da construção já girada (canto = dx - largura//2)."
+}
