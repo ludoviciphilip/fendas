@@ -30,6 +30,10 @@ def molang(v, t):
 
 
 def track(tr, t):
+    # v0.11.3: clipes do Blockbench usam keyframes {pre,post,lerp_mode} (catmullrom)
+    if isinstance(tr, dict) and any(isinstance(v, dict) for v in tr.values()):
+        import anim_lib
+        return anim_lib.eval_keyframe_track(tr, t)
     if isinstance(tr, list):
         return [molang(x, t) for x in tr]
     ks = sorted(((float(k), v) for k, v in tr.items()), key=lambda x: x[0])
