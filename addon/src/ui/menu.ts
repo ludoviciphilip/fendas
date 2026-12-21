@@ -25,10 +25,10 @@ const HL = (s: string) => `§e${s}§r`; // destaque dourado
 const CLASS_ICON: Record<string, string> = {
   guerreiro: "textures/items/diamond_sword",
   mago: "textures/items/blaze_rod",
-  paladino: "textures/items/shield",
+  paladino: "textures/items/iron_chestplate",
   arqueiro: "textures/items/bow_standby",
   assassino: "textures/items/iron_sword",
-  druida: "textures/items/oak_sapling",
+  druida: "textures/blocks/sapling_oak",
   monge: "textures/items/stick",
   bruxo: "textures/items/spider_eye",
   feiticeiro: "textures/items/nether_star",
@@ -42,8 +42,8 @@ const RACE_ICON: Record<string, string> = {
   forjado: "textures/items/copper_ingot",
 };
 const ICON = {
-  atributos: "textures/items/enchanted_book",
-  missoes: "textures/items/writable_book",
+  atributos: "textures/items/book_enchanted",
+  missoes: "textures/items/book_writable",
   opcoes: "textures/items/clock_item",
   ajuda: "textures/items/map_filled",
   chave: "textures/items/chave_expedicao",

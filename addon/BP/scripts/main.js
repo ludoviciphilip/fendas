@@ -6460,10 +6460,10 @@ var HL = (s) => `\xA7e${s}\xA7r`;
 var CLASS_ICON = {
   guerreiro: "textures/items/diamond_sword",
   mago: "textures/items/blaze_rod",
-  paladino: "textures/items/shield",
+  paladino: "textures/items/iron_chestplate",
   arqueiro: "textures/items/bow_standby",
   assassino: "textures/items/iron_sword",
-  druida: "textures/items/oak_sapling",
+  druida: "textures/blocks/sapling_oak",
   monge: "textures/items/stick",
   bruxo: "textures/items/spider_eye",
   feiticeiro: "textures/items/nether_star"
@@ -6477,8 +6477,8 @@ var RACE_ICON = {
   forjado: "textures/items/copper_ingot"
 };
 var ICON = {
-  atributos: "textures/items/enchanted_book",
-  missoes: "textures/items/writable_book",
+  atributos: "textures/items/book_enchanted",
+  missoes: "textures/items/book_writable",
   opcoes: "textures/items/clock_item",
   ajuda: "textures/items/map_filled",
   chave: "textures/items/chave_expedicao",
