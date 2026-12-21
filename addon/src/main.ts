@@ -24,6 +24,7 @@ import { MAX_STONES, ashSkill, learn, migrate, missingReq, scrollSkill } from ".
 import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
 import { startSantuarioNpcs } from "./realm/santuario_npcs";
+import { startAto1 } from "./quests/ato1";
 import { startReactions } from "./combat/reactions";
 import { ABILITIES, castSelected, cycleAbility, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -305,6 +306,7 @@ function start() {
   startLockOn();
   startLights();
   startSantuarioNpcs();
+  startAto1();
   startWeaponFx();
   startReactions();
   startAbilities();

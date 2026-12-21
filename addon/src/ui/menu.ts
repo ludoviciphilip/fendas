@@ -14,6 +14,7 @@ import { oficiosMenu } from "./oficios_menu";
 import { CAMERA_LABEL, CameraMode, getCameraMode, setCameraMode } from "../core/camera";
 import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
+import { ato1Text } from "../quests/ato1";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { SCHOOL_NAME, catalystFor, fmtScaling, mainhand, scaleBonus, weaponKind, weaponScaling } from "../build/scaling";
 
@@ -221,6 +222,7 @@ export async function openDiario(p: Player): Promise<void> {
     .body(ficha(p))
     .button(d.pts > 0 ? `§eAtributos (${d.pts})` : "Atributos", ICON.atributos)
     .button(d.cls ? "Habilidades e Memória" : "§eEscolher Origem", d.cls ? CLASS_ICON[d.cls] : ICON.emblema)
+    .button("§6Ato I §8— próximo passo", "textures/items/map_filled")
     .button("Missões", ICON.missoes)
     .button(d.mestre ? "Ofícios" : "§eOfícios §8(novo!)", "textures/items/iron_axe")
     .button("Opções", ICON.opcoes)
@@ -232,13 +234,17 @@ export async function openDiario(p: Player): Promise<void> {
       return attrMenu(p);
     case 1:
       return d.cls ? memoryMenu(p) : classMenu(p);
-    case 2:
-      return questList(p, false);
+    case 2: {
+      await new ActionFormData().title("Ato I — A Fenda").body(ato1Text(p)).button("§7Voltar").show(p);
+      return openDiario(p);
+    }
     case 3:
-      return oficiosMenu(p, () => openDiario(p));
+      return questList(p, false);
     case 4:
-      return optionsMenu(p);
+      return oficiosMenu(p, () => openDiario(p));
     case 5:
+      return optionsMenu(p);
+    case 6:
       return helpMenu(p);
   }
 }

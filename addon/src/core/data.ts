@@ -61,6 +61,7 @@ export interface PlayerData {
   equip?: string[];
   memStones?: number;
   originKit?: boolean;
+  ato1?: number; // passo da trilha principal (v0.10)
 }
 
 export const DATA_VERSION = 1;
