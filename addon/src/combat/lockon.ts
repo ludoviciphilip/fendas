@@ -24,6 +24,18 @@ const locks = new Map<string, Lock>();
 const taps = new Map<string, number[]>();
 
 export const lockTarget = (p: Player) => locks.get(p.id)?.target;
+/** direção do olho do jogador até o alvo travado (ou a direção da mira, sem trava) */
+export function aimDir(p: Player): Vector3 {
+  const t = lockTarget(p);
+  if (t && living(t)) {
+    const eye = p.getHeadLocation();
+    const a = aimPoint(t);
+    const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
+    const l = Math.hypot(d.x, d.y, d.z) || 1;
+    return { x: d.x / l, y: d.y / l, z: d.z / l };
+  }
+  return p.getViewDirection();
+}
 
 function aimPoint(e: Entity): Vector3 {
   try {
@@ -78,12 +90,12 @@ export function toggleLock(p: Player) {
     return;
   }
   locks.set(p.id, { target: t, lostTicks: 0 });
-  setAssist(p, true);
+
   let name = t.typeId.replace(/^\w+:/, "");
   try {
     if (t.nameTag) name = t.nameTag;
   } catch {}
-  p.onScreenDisplay.setActionBar(`§c◎ §fTravado em §e${name}`);
+  p.onScreenDisplay.setActionBar(`§c◎ §fAlvo: §e${name} §7(habilidades e investidas miram nele)`);
   try {
     p.playSound("random.click", { pitch: 1.6, volume: 0.6 });
   } catch {}
@@ -191,25 +203,6 @@ export function startLockOn() {
         release(p, "§7Alvo fora de vista.");
         continue;
       }
-      // gira a visão suavemente até o alvo
-      try {
-        const want = anglesTo(p, aimPoint(e));
-        const cur = p.getRotation();
-        const k = LOCK_CFG.smooth;
-        const dy = wrap(want.yaw - cur.y);
-        const dp = Math.max(-60, Math.min(60, want.pitch)) - cur.x;
-        // setRotation não chega ao cliente; teleporte no próprio lugar com rotação sim.
-        // Só corrige quando desviou (>4°) e a cada 2 ticks, para não travar o movimento.
-        if (system.currentTick % 2 === 0 && (Math.abs(dy) > 6 || Math.abs(dp) > 8)) {
-          const rx = ((cur.x + dp * k) * Math.PI) / 180;
-          const ry = ((cur.y + dy * k) * Math.PI) / 180;
-          const eye = p.getHeadLocation();
-          const look = { x: eye.x - Math.sin(ry) * Math.cos(rx) * 10, y: eye.y - Math.sin(rx) * 10, z: eye.z + Math.cos(ry) * Math.cos(rx) * 10 };
-          // jogador simulado ignora rotação por teleporte (o "olhar" dele é controlado pela IA de teste)
-          if (p.hasTag("fendas_simulado")) p.setRotation({ x: (rx * 180) / Math.PI, y: (ry * 180) / Math.PI });
-          else p.runCommand(`tp @s ~ ~ ~ facing ${look.x.toFixed(2)} ${look.y.toFixed(2)} ${look.z.toFixed(2)}`);
-        }
-      } catch {}
       if (system.currentTick % 2 === 0) marker(p, e);
     }
   }, 1);

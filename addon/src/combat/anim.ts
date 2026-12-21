@@ -107,6 +107,6 @@ export function playAct(e: Entity, name: ActName | string) {
   if (!isAnimEnabled(e)) return;
   lastAct.set(e.id, name);
   try {
-    e.runCommand(`playanimation @s animation.fendas.${name} none 0.12 "query.any_animation_finished" fendas_act`);
+    e.runCommand(`playanimation @s animation.fendas.${name} none 0.25 "query.any_animation_finished" fendas_act`);
   } catch {}
 }

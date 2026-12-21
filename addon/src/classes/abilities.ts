@@ -8,6 +8,7 @@ import {
   enemiesNear,
   fx,
   isEnemy,
+  living,
   line,
   msg,
   mul,
@@ -24,6 +25,7 @@ import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
 import { RACE_BY_ID } from "../races/defs";
+import { aimDir, lockTarget } from "../combat/lockon";
 
 export interface Ability {
   id: string;
@@ -42,6 +44,11 @@ export const ABILITIES = A;
 
 // ---------- utilidades ----------
 function eyeRay(p: Player, maxDistance: number): Entity | undefined {
+  const lt = lockTarget(p);
+  if (lt && living(lt)) {
+    const d = Math.hypot(lt.location.x - p.location.x, lt.location.y - p.location.y, lt.location.z - p.location.z);
+    if (d <= maxDistance + 1) return lt;
+  }
   try {
     const hits = p.getEntitiesFromViewDirection({ maxDistance });
     for (const h of hits) if (isEnemy(h.entity)) return h.entity;
@@ -136,7 +143,7 @@ def({
     castCircle(p, COL.arcano, 1.2);
     const d = getData(p);
     const head = p.getHeadLocation();
-    const dir = p.getViewDirection();
+    const dir = aimDir(p);
     const { mult, crit } = overchargeMult(p);
     const color = crit ? COL.sobrecarga : COL.arcano;
     const dmg = (4 + 0.5 * total(d, "int")) * mult;
@@ -362,7 +369,7 @@ def({
     const color = crit ? COL.sobrecarga : COL.raio;
     const dmg = (5 + 0.6 * total(d, "int")) * mult;
     const head = p.getHeadLocation();
-    const dir = p.getViewDirection();
+    const dir = aimDir(p);
     let reach = 16;
     try {
       const b = p.getBlockFromViewDirection({ maxDistance: 16 });
@@ -421,7 +428,7 @@ def({
   cast: (p) => {
     const dim = p.dimension;
     const head = p.getHeadLocation();
-    const dir = p.getViewDirection();
+    const dir = aimDir(p);
     const flat = norm({ x: dir.x, y: 0, z: dir.z });
     let dist = 8;
     try {
@@ -507,7 +514,7 @@ def({
   racial: true,
   cast: (p) => {
     const dim = p.dimension;
-    const dir = p.getViewDirection();
+    const dir = aimDir(p);
     const flat = norm({ x: dir.x, y: 0, z: dir.z });
     try {
       p.applyKnockback({ x: flat.x * 1.6, z: flat.z * 1.6 }, 1.0);

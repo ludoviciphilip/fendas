@@ -4,7 +4,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { getData } from "../core/data";
 import { log } from "../core/util";
 import { CFG, addOfXp, hasPerk, testBreak } from "../oficios/oficios";
-import { lockTarget, toggleLock } from "../combat/lockon";
+import { aimDir, lockTarget, toggleLock } from "../combat/lockon";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -148,12 +148,10 @@ async function runLock() {
     await wait(2);
     toggleLock(p);
     check("trava no inimigo na frente", lockTarget(p)?.id === z.id);
-    const r0 = p.getRotation();
-    await wait(20);
-    const r1 = p.getRotation();
-    const want = (Math.atan2(-(z.location.x - p.location.x), z.location.z - p.location.z) * 180) / Math.PI;
-    const diff = Math.abs(((((r1.y - want) + 180) % 360) + 360) % 360 - 180);
-    check("visão gira até o alvo", diff < 12, `yaw ${r0.y.toFixed(1)} → ${r1.y.toFixed(1)} (alvo ${want.toFixed(1)})`);
+    const ad = aimDir(p);
+    const toZ = { x: z.location.x - p.location.x, z: z.location.z - p.location.z };
+    const l = Math.hypot(toZ.x, toZ.z) || 1;
+    check("mira assistida aponta para o alvo", ad.x * (toZ.x / l) + ad.z * (toZ.z / l) > 0.9, `dot=${(ad.x * (toZ.x / l) + ad.z * (toZ.z / l)).toFixed(2)}`);
     z.kill();
     await wait(10);
     check("solta quando o alvo morre", !lockTarget(p));

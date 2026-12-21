@@ -421,7 +421,7 @@ function playAct(e, name) {
   if (!isAnimEnabled(e)) return;
   lastAct.set(e.id, name);
   try {
-    e.runCommand(`playanimation @s animation.fendas.${name} none 0.12 "query.any_animation_finished" fendas_act`);
+    e.runCommand(`playanimation @s animation.fendas.${name} none 0.25 "query.any_animation_finished" fendas_act`);
   } catch {
   }
 }
@@ -466,16 +466,15 @@ function microHitStop(target) {
   }
 }
 var CFG = {
+  // ⚖ v0.5.7: bem mais sutil (o tremor escondia as animações)
   light: { positional: 0, rotational: 0, dur: 0, sounds: [] },
-  // golpe leve já tem o slash; shake aqui seria ruído a cada clique
-  combo: { positional: 0.25, rotational: 0.3, dur: 0.08, sounds: [["hit", 0.3, 1.1]] },
-  finisher: { positional: 0.6, rotational: 0.4, dur: 0.15, sounds: [["mace.smash_ground", 0.5, 1]] },
-  heavy: { positional: 0.9, rotational: 0.5, dur: 0.2, sounds: [["mace.heavy_smash_ground", 0.6, 0.9]] },
-  crit: { positional: 0.4, rotational: 0.55, dur: 0.12, sounds: [["item.trident.hit", 0.5, 1.2]] },
-  parry: { positional: 0.3, rotational: 0.7, dur: 0.12, sounds: [["item.shield.block", 0.6, 1.1]] },
-  perfectDodge: { positional: 0.25, rotational: 0.15, dur: 0.1, sounds: [] },
-  // já tem random.orb no combat.ts; só o flash extra
-  hurtBig: { positional: 1.1, rotational: 0.6, dur: 0.25, sounds: [["game.player.hurt", 0.6, 0.85]] }
+  combo: { positional: 0, rotational: 0, dur: 0, sounds: [["hit", 0.25, 1.15]] },
+  finisher: { positional: 0.05, rotational: 0.03, dur: 0.1, sounds: [["mace.smash_ground", 0.45, 1.05]] },
+  heavy: { positional: 0.08, rotational: 0.04, dur: 0.12, sounds: [["mace.heavy_smash_ground", 0.5, 0.95]] },
+  crit: { positional: 0.04, rotational: 0.04, dur: 0.08, sounds: [["item.trident.hit", 0.5, 1.2]] },
+  parry: { positional: 0.03, rotational: 0.06, dur: 0.1, sounds: [["item.shield.block", 0.6, 1.1]] },
+  perfectDodge: { positional: 0, rotational: 0, dur: 0, sounds: [] },
+  hurtBig: { positional: 0.1, rotational: 0.05, dur: 0.15, sounds: [["game.player.hurt", 0.6, 0.85]] }
 };
 function hitFeel(p, kind) {
   const cfg = CFG[kind];
@@ -485,11 +484,9 @@ function hitFeel(p, kind) {
   if (kind === "perfectDodge") flash(p);
   if (kind === "hurtBig") system2.run(() => microHitStop(p));
 }
-function dodgeFeel(p) {
-  shake(p, 0.15, 0.1, 0.08);
+function dodgeFeel(_p) {
 }
-function dashFeel(p) {
-  shake(p, 0.2, 0.12, 0.08);
+function dashFeel(_p) {
 }
 
 // src/combat/lockon.ts
@@ -507,6 +504,17 @@ var LOCK_CFG = {
 var locks = /* @__PURE__ */ new Map();
 var taps = /* @__PURE__ */ new Map();
 var lockTarget = (p) => locks.get(p.id)?.target;
+function aimDir(p) {
+  const t = lockTarget(p);
+  if (t && living(t)) {
+    const eye = p.getHeadLocation();
+    const a = aimPoint(t);
+    const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
+    const l = Math.hypot(d.x, d.y, d.z) || 1;
+    return { x: d.x / l, y: d.y / l, z: d.z / l };
+  }
+  return p.getViewDirection();
+}
 function aimPoint(e) {
   try {
     const h = e.getHeadLocation();
@@ -515,14 +523,6 @@ function aimPoint(e) {
     return { ...e.location, y: e.location.y + 1 };
   }
 }
-function anglesTo(p, to) {
-  const eye = p.getHeadLocation();
-  const dx = to.x - eye.x, dy = to.y - eye.y, dz = to.z - eye.z;
-  const yaw = Math.atan2(-dx, dz) * 180 / Math.PI;
-  const pitch = -Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI;
-  return { yaw, pitch };
-}
-var wrap = (a) => ((a + 180) % 360 + 360) % 360 - 180;
 function pickTarget(p) {
   const eye = p.getHeadLocation();
   const v = p.getViewDirection();
@@ -555,13 +555,12 @@ function toggleLock(p) {
     return;
   }
   locks.set(p.id, { target: t, lostTicks: 0 });
-  setAssist(p, true);
   let name = t.typeId.replace(/^\w+:/, "");
   try {
     if (t.nameTag) name = t.nameTag;
   } catch {
   }
-  p.onScreenDisplay.setActionBar(`\xA7c\u25CE \xA7fTravado em \xA7e${name}`);
+  p.onScreenDisplay.setActionBar(`\xA7c\u25CE \xA7fAlvo: \xA7e${name} \xA77(habilidades e investidas miram nele)`);
   try {
     p.playSound("random.click", { pitch: 1.6, volume: 0.6 });
   } catch {
@@ -663,22 +662,6 @@ function startLockOn() {
       if (L.lostTicks > LOCK_CFG.losGrace) {
         release(p, "\xA77Alvo fora de vista.");
         continue;
-      }
-      try {
-        const want = anglesTo(p, aimPoint(e));
-        const cur = p.getRotation();
-        const k = LOCK_CFG.smooth;
-        const dy = wrap(want.yaw - cur.y);
-        const dp = Math.max(-60, Math.min(60, want.pitch)) - cur.x;
-        if (system3.currentTick % 2 === 0 && (Math.abs(dy) > 6 || Math.abs(dp) > 8)) {
-          const rx = (cur.x + dp * k) * Math.PI / 180;
-          const ry = (cur.y + dy * k) * Math.PI / 180;
-          const eye = p.getHeadLocation();
-          const look = { x: eye.x - Math.sin(ry) * Math.cos(rx) * 10, y: eye.y - Math.sin(rx) * 10, z: eye.z + Math.cos(ry) * Math.cos(rx) * 10 };
-          if (p.hasTag("fendas_simulado")) p.setRotation({ x: rx * 180 / Math.PI, y: ry * 180 / Math.PI });
-          else p.runCommand(`tp @s ~ ~ ~ facing ${look.x.toFixed(2)} ${look.y.toFixed(2)} ${look.z.toFixed(2)}`);
-        }
-      } catch {
       }
       if (system3.currentTick % 2 === 0) marker(p, e);
     }
@@ -1853,6 +1836,11 @@ var A = /* @__PURE__ */ new Map();
 var def = (a) => A.set(a.id, a);
 var ABILITIES = A;
 function eyeRay(p, maxDistance) {
+  const lt = lockTarget(p);
+  if (lt && living(lt)) {
+    const d = Math.hypot(lt.location.x - p.location.x, lt.location.y - p.location.y, lt.location.z - p.location.z);
+    if (d <= maxDistance + 1) return lt;
+  }
   try {
     const hits = p.getEntitiesFromViewDirection({ maxDistance });
     for (const h of hits) if (isEnemy(h.entity)) return h.entity;
@@ -1935,7 +1923,7 @@ def({
     castCircle(p, COL.arcano, 1.2);
     const d = getData(p);
     const head = p.getHeadLocation();
-    const dir = p.getViewDirection();
+    const dir = aimDir(p);
     const { mult, crit } = overchargeMult(p);
     const color = crit ? COL.sobrecarga : COL.arcano;
     const dmg = (4 + 0.5 * total(d, "int")) * mult;
@@ -2155,7 +2143,7 @@ def({
     const color = crit ? COL.sobrecarga : COL.raio;
     const dmg = (5 + 0.6 * total(d, "int")) * mult;
     const head = p.getHeadLocation();
-    const dir = p.getViewDirection();
+    const dir = aimDir(p);
     let reach = 16;
     try {
       const b = p.getBlockFromViewDirection({ maxDistance: 16 });
@@ -2212,7 +2200,7 @@ def({
   cast: (p) => {
     const dim = p.dimension;
     const head = p.getHeadLocation();
-    const dir = p.getViewDirection();
+    const dir = aimDir(p);
     const flat = norm({ x: dir.x, y: 0, z: dir.z });
     let dist2 = 8;
     try {
@@ -2296,7 +2284,7 @@ def({
   racial: true,
   cast: (p) => {
     const dim = p.dimension;
-    const dir = p.getViewDirection();
+    const dir = aimDir(p);
     const flat = norm({ x: dir.x, y: 0, z: dir.z });
     try {
       p.applyKnockback({ x: flat.x * 1.6, z: flat.z * 1.6 }, 1);
@@ -2969,7 +2957,9 @@ function tryDash(p) {
   if (t < r.dashCdUntil || exhausted(p)) return;
   if (!spendSt(p, DASH_COST)) return;
   r.dashCdUntil = t + DASH_CD;
-  const { fwd } = basisFromYaw(p.getRotation().y);
+  let { fwd } = basisFromYaw(p.getRotation().y);
+  const lt = lockTarget(p);
+  if (lt) fwd = norm({ x: lt.location.x - p.location.x, y: 0, z: lt.location.z - p.location.z });
   try {
     p.clearVelocity();
     p.applyImpulse({ x: fwd.x * DASH_SPEED, y: 0.08, z: fwd.z * DASH_SPEED });
@@ -3852,7 +3842,7 @@ function arqDim() {
 var isGenerated = () => worldGet("arq_gen", 0) >= GEN_VERSION;
 function awaitJob(gen) {
   return new Promise((resolve) => {
-    function* wrap2() {
+    function* wrap() {
       try {
         yield* gen;
       } catch (e) {
@@ -3860,7 +3850,7 @@ function awaitJob(gen) {
       }
       resolve();
     }
-    system13.runJob(wrap2());
+    system13.runJob(wrap());
   });
 }
 async function withArea(dim, id, from, to, fn) {

@@ -77,14 +77,15 @@ interface FeelCfg {
   sounds: [string, number, number][]; // id, volume, pitch
 }
 const CFG: Record<HitKind, FeelCfg> = {
-  light: { positional: 0, rotational: 0, dur: 0, sounds: [] }, // golpe leve já tem o slash; shake aqui seria ruído a cada clique
-  combo: { positional: 0.25, rotational: 0.3, dur: 0.08, sounds: [["hit", 0.3, 1.1]] },
-  finisher: { positional: 0.6, rotational: 0.4, dur: 0.15, sounds: [["mace.smash_ground", 0.5, 1]] },
-  heavy: { positional: 0.9, rotational: 0.5, dur: 0.2, sounds: [["mace.heavy_smash_ground", 0.6, 0.9]] },
-  crit: { positional: 0.4, rotational: 0.55, dur: 0.12, sounds: [["item.trident.hit", 0.5, 1.2]] },
-  parry: { positional: 0.3, rotational: 0.7, dur: 0.12, sounds: [["item.shield.block", 0.6, 1.1]] },
-  perfectDodge: { positional: 0.25, rotational: 0.15, dur: 0.1, sounds: [] }, // já tem random.orb no combat.ts; só o flash extra
-  hurtBig: { positional: 1.1, rotational: 0.6, dur: 0.25, sounds: [["game.player.hurt", 0.6, 0.85]] },
+  // ⚖ v0.5.7: bem mais sutil (o tremor escondia as animações)
+  light: { positional: 0, rotational: 0, dur: 0, sounds: [] },
+  combo: { positional: 0, rotational: 0, dur: 0, sounds: [["hit", 0.25, 1.15]] },
+  finisher: { positional: 0.05, rotational: 0.03, dur: 0.1, sounds: [["mace.smash_ground", 0.45, 1.05]] },
+  heavy: { positional: 0.08, rotational: 0.04, dur: 0.12, sounds: [["mace.heavy_smash_ground", 0.5, 0.95]] },
+  crit: { positional: 0.04, rotational: 0.04, dur: 0.08, sounds: [["item.trident.hit", 0.5, 1.2]] },
+  parry: { positional: 0.03, rotational: 0.06, dur: 0.1, sounds: [["item.shield.block", 0.6, 1.1]] },
+  perfectDodge: { positional: 0, rotational: 0, dur: 0, sounds: [] },
+  hurtBig: { positional: 0.1, rotational: 0.05, dur: 0.15, sounds: [["game.player.hurt", 0.6, 0.85]] },
 };
 
 /**
@@ -103,11 +104,7 @@ export function hitFeel(p: Player, kind: HitKind) {
 }
 
 /** esquiva: whoosh bem leve, não deve cansar em uso repetido */
-export function dodgeFeel(p: Player) {
-  shake(p, 0.15, 0.1, 0.08);
-}
+export function dodgeFeel(_p: Player) {}
 
 /** dash/investida: idem, levemente mais forte que a esquiva */
-export function dashFeel(p: Player) {
-  shake(p, 0.2, 0.12, 0.08);
-}
+export function dashFeel(_p: Player) {}

@@ -30,7 +30,7 @@ import {
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
-import { onSneakTap } from "./lockon";
+import { lockTarget, onSneakTap } from "./lockon";
 import {
   applyVigor,
   exhausted,
@@ -504,7 +504,9 @@ export function tryDash(p: Player) {
   if (t < r.dashCdUntil || exhausted(p)) return;
   if (!spendSt(p, DASH_COST)) return;
   r.dashCdUntil = t + DASH_CD;
-  const { fwd } = basisFromYaw(p.getRotation().y);
+  let { fwd } = basisFromYaw(p.getRotation().y);
+  const lt = lockTarget(p);
+  if (lt) fwd = norm({ x: lt.location.x - p.location.x, y: 0, z: lt.location.z - p.location.z }); // dash vai até o alvo travado
   try {
     p.clearVelocity();
     p.applyImpulse({ x: fwd.x * DASH_SPEED, y: 0.08, z: fwd.z * DASH_SPEED });

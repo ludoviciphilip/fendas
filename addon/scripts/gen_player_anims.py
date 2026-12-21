@@ -89,8 +89,43 @@ def _stretch_hold(length, bones):
         out[name] = nb
     return round(length * STRETCH + HOLD, 2), out
 
-def anim_def(length, bones, loop=False):
+# postura de guarda por família: combos começam e terminam nela, então um golpe "emenda" no outro
+GUARD = {
+    "s": {"rightArm": [-35, 10, 8], "leftArm": [-20, -10, -4], "body": [0, -8, 0]},
+    "a": {"rightArm": [-45, 0, 12], "leftArm": [-40, 20, 0], "body": [0, -6, 0]},
+    "m": {"rightArm": [-30, 0, 12], "leftArm": [-15, 0, -4], "body": [0, -4, 0]},
+    "sp": {"rightArm": [-55, -15, 0], "leftArm": [-50, 25, 0], "body": [0, -12, 0]},
+    "t": {"rightArm": [-50, -10, 0], "leftArm": [-40, 20, 0], "body": [0, -10, 0]},
+    "f": {"rightArm": [-70, -12, 0], "leftArm": [-75, 12, 0], "body": [0, -5, 0]},
+}
+
+def apply_guard(act, length, bones):
+    """combos: 1º keyframe = guarda; recuperação termina na guarda aos ~80% e segura até o fim."""
+    pfx, _, kind = act.partition("_")
+    if pfx not in GUARD or not (kind.startswith("c") or kind == "fin"):
+        return bones
+    gd = GUARD[pfx]
+    settle = round(length * 0.8, 2)
+    out = {k: {kk: (dict(vv) if isinstance(vv, dict) else vv) for kk, vv in v.items()} for k, v in bones.items()}
+    for bname, pose in gd.items():
+        b = out.setdefault(bname, {})
+        rot = b.setdefault("rotation", {})
+        if not rot:
+            rot["0.00"] = [0, 0, 0]
+        keys = sorted(rot, key=float)
+        if kind != "c1" or True:
+            rot[keys[0]] = pose  # começa já em guarda (o anterior termina nela)
+        # tira keyframes depois do "assentar" e fecha em guarda
+        for k in keys:
+            if float(k) >= settle - 1e-6 and k != keys[0]:
+                rot.pop(k)
+        rot[f"{settle:.2f}"] = pose
+        rot[f"{length:.2f}"] = pose
+    return out
+
+def anim_def(length, bones, loop=False, act=""):
     length, bones = _stretch_hold(length, bones)
+    bones = apply_guard(act, length, bones)
     # rightItem é FILHO de rightArm: copiar a rotação dobrava o giro. Braços/corpo sobrescrevem o vanilla durante a ação.
     bones = {k: dict(v) for k, v in bones.items()}
     d = {"animation_length": length, "bones": bones}
@@ -317,7 +352,7 @@ for act in GEN_IDS:
         kwargs["lunge"] = LUNGE[act]
     bones = builder(L, m, **kwargs)
     bones.pop("body_spin_placeholder", None)
-    anims[f"animation.fendas.{act}"] = anim_def(L, bones)
+    anims[f"animation.fendas.{act}"] = anim_def(L, bones, act=act)
 
 (RP / "animations").mkdir(parents=True, exist_ok=True)
 (RP / "animations" / "fendas_player_acts.animation.json").write_text(
