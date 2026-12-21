@@ -88,13 +88,19 @@ def _calm_track(tr, k):
     keys = sorted(tr, key=float)
     def vec(v):
         return v.get("post", v.get("pre")) if isinstance(v, dict) else v
-    base = vec(tr[keys[0]])
-    if not isinstance(base, list) or not all(isinstance(x, (int, float)) for x in base):
+    def num(v):
+        try:
+            return [float(x) for x in v] if isinstance(v, list) else None
+        except (TypeError, ValueError):
+            return None
+    base = num(vec(tr[keys[0]]))
+    if base is None:
         return tr
     def sc(v):
-        if not isinstance(v, list) or not all(isinstance(x, (int, float)) for x in v):
+        f = num(v)
+        if f is None:
             return v
-        return [round(b + (x - b) * k, 3) for x, b in zip(v, base)]
+        return [round(b + (x - b) * k, 3) for x, b in zip(f, base)]
     out = {}
     for t in keys:
         v = tr[t]
