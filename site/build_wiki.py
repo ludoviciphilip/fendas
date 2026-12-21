@@ -569,8 +569,22 @@ def md_to_html(md: str) -> str:
             in_quote = False
 
     i = 0
+    in_callout = False
     while i < len(lines):
         line = lines[i]
+        callout_m = re.match(r"^:::(dica|aviso|perigo)\s*$", line.strip())
+        if callout_m and not in_callout:
+            close_lists(); close_quote()
+            out.append(f'<div class="callout callout-{callout_m.group(1)}">')
+            in_callout = True
+            i += 1
+            continue
+        if in_callout and line.strip() == ":::":
+            close_lists(); close_quote()
+            out.append("</div>")
+            in_callout = False
+            i += 1
+            continue
         if line.strip().startswith("```"):
             close_lists(); close_quote()
             if not in_code:
@@ -782,85 +796,213 @@ def build_concept_images():
 # --------------------------------------------------------------------------------------
 
 NAV = [
-    ("index", "Início"),
-    ("primeiros-passos", "Primeiros Passos"),
-    ("combate", "Combate"),
-    ("builds", "Builds"),
-    ("oficios", "Ofícios"),
-    ("itens", "Itens"),
-    ("armas", "Armas & Catalisadores"),
-    ("habilidades", "Habilidades"),
-    ("origens", "Origens"),
-    ("racas", "Povos (Raças)"),
-    ("receitas", "Receitas"),
-    ("inimigos", "Inimigos & Criaturas"),
-    ("arquipelago", "O Arquipélago"),
-    ("mundo-vivo", "O Mundo Vivo"),
-    ("estruturas", "Estruturas"),
-    ("missoes", "Missões"),
-    ("comandos", "Comandos"),
+    ("index", "Início", "🏠"),
+    ("primeiros-passos", "Primeiros Passos", "🧭"),
+    ("combate", "Combate", "⚔️"),
+    ("builds", "Builds", "🪄"),
+    ("oficios", "Ofícios", "🔨"),
+    ("itens", "Itens", "🎒"),
+    ("armas", "Armas & Catalisadores", "🗡"),
+    ("habilidades", "Habilidades", "✨"),
+    ("origens", "Origens", "🎭"),
+    ("racas", "Povos (Raças)", "👥"),
+    ("receitas", "Receitas", "📜"),
+    ("inimigos", "Inimigos & Criaturas", "💀"),
+    ("arquipelago", "O Arquipélago", "☁️"),
+    ("mundo-vivo", "O Mundo Vivo", "🌲"),
+    ("estruturas", "Estruturas", "🏛"),
+    ("missoes", "Missões", "📯"),
+    ("galeria", "Galeria de Arte", "🖼"),
+    ("comandos", "Comandos", "⌨"),
 ]
 
+# Seção -> banner (procura site/assets/banners/<chave>.jpg; cai para arte de conceito abaixo).
+BANNER_SECTION = {
+    "index": "inicio", "primeiros-passos": "primeiros-passos", "combate": "combate",
+    "builds": "builds", "oficios": "oficios", "arquipelago": "arquipelago",
+    "mundo-vivo": "mundo-vivo", "inimigos": "bestiario",
+}
+BANNER_FALLBACK_CONCEPT = {
+    "inicio": "shadar_village_1", "primeiros-passos": "herdeiro_village_1", "combate": "enemy_bandit_captain_1",
+    "builds": "enemy_sieged_king_1", "oficios": "forjado_village_1", "arquipelago": "arq_colmeias_lineup_1",
+    "mundo-vivo": "feerico_village_1", "bestiario": "arq_matriarca_ninho_1",
+}
+BANNER_FALLBACK_SLUG = {
+    "racas": "shadar_lineup_1", "armas": "enemy_cult_cleric_1", "habilidades": "enemy_ice_guardian_1",
+    "origens": "ventano_lineup_1", "receitas": "forjado_village_1", "estruturas": "herdeiro_village_1",
+    "missoes": "enemy_sieged_king_1",
+}
+
+
+def banner_for(slug: str, concept_imgs: dict) -> str | None:
+    """Devolve a URL (relativa) do banner de uma página: arquivo gerado pelo Flow > arte de conceito."""
+    section = BANNER_SECTION.get(slug)
+    if section:
+        banner_file = SITE_DIR / "assets" / "banners" / f"{section}.jpg"
+        if banner_file.exists():
+            return f"assets/banners/{section}.jpg"
+        key = BANNER_FALLBACK_CONCEPT.get(section)
+        if key and key in concept_imgs:
+            return concept_imgs[key]
+        return None
+    key = BANNER_FALLBACK_SLUG.get(slug)
+    if key and key in concept_imgs:
+        return concept_imgs[key]
+    return None
+
 CSS = """
+@font-face{font-family:'Cinzel';src:url('assets/fonts/Cinzel.woff2') format('woff2');font-weight:400 900;font-display:swap;}
+@font-face{font-family:'EB Garamond';src:url('assets/fonts/EBGaramond.woff2') format('woff2');font-weight:400 800;font-style:normal;font-display:swap;}
+@font-face{font-family:'EB Garamond';src:url('assets/fonts/EBGaramond-Italic.woff2') format('woff2');font-weight:400 800;font-style:italic;font-display:swap;}
 :root{
-  --bg:#0b0b0d; --bg2:#121214; --panel:#17171a; --ink:#e7dfc9; --ink-dim:#a89f88;
-  --gold:#d4af37; --cyan:#5fe1ff; --border:#2a2a2e;
-  --serif: Georgia, 'Times New Roman', Cambria, serif;
+  --bg:#0b0b0d; --bg2:#121214; --panel:#17171a; --panel2:#1c1b17; --ink:#e7dfc9; --ink-dim:#a89f88;
+  --gold:#d4af37; --gold-dim:#8a7527; --cyan:#5fe1ff; --border:#2a2a2e;
+  --serif: 'Cinzel', Georgia, 'Times New Roman', Cambria, serif;
+  --body: 'EB Garamond', Georgia, 'Times New Roman', Cambria, serif;
   --sans: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);}
-body{min-height:100vh}
-a{color:var(--cyan);text-decoration:none}
-a:hover{text-decoration:underline}
-h1,h2,h3,h4{font-family:var(--serif);color:var(--gold);letter-spacing:.02em;font-weight:600}
-h1{border-bottom:1px solid var(--border);padding-bottom:.4em}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0;background:
+  radial-gradient(ellipse 1200px 800px at 15% -10%, #1b1a1d 0%, transparent 60%),
+  var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;}
+body{min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 1200px 800px at 15% -10%, #1b1a1d 0%, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 1px, transparent 1px, transparent 3px);
+}
+a{color:var(--cyan);text-decoration:none;transition:color .15s}
+a:hover{color:#bdf2ff;text-decoration:underline}
+h1,h2,h3,h4{font-family:var(--serif);color:var(--gold);letter-spacing:.03em;font-weight:600;line-height:1.3}
+h1{font-size:2.1rem;border-bottom:1px solid var(--border);padding-bottom:.5em;display:flex;align-items:center;gap:.5rem}
+h2{font-size:1.5rem;margin-top:2.2rem;position:relative;padding-bottom:.3rem}
+h2::after{content:"";display:block;width:4.5rem;height:2px;margin-top:.45rem;
+  background:linear-gradient(90deg,var(--gold),transparent)}
+h3{font-size:1.18rem}
+p,li{color:var(--ink)}
+strong{color:#f3e9c9}
+.divider,hr{border:none;height:1px;margin:2.2rem 0;
+  background:linear-gradient(90deg,transparent,var(--gold-dim) 20%,var(--gold) 50%,var(--gold-dim) 80%,transparent);
+  position:relative}
+.divider::before,hr::before{content:"❖";position:absolute;left:50%;top:-.75rem;transform:translateX(-50%);
+  color:var(--gold);background:var(--bg);padding:0 .6rem;font-size:.85rem}
 .layout{display:flex;min-height:100vh}
 .sidebar{
-  width:260px;flex-shrink:0;background:linear-gradient(180deg,var(--bg2),var(--bg));
-  border-right:1px solid var(--border);padding:1.2rem 1rem;position:sticky;top:0;height:100vh;overflow-y:auto;
+  width:272px;flex-shrink:0;background:linear-gradient(180deg,var(--bg2),var(--bg));
+  border-right:1px solid var(--border);padding:1.3rem 1rem;position:sticky;top:0;height:100vh;overflow-y:auto;
 }
-.sidebar h2{font-size:1.1rem;margin:0 0 .2rem}
-.sidebar .ver{color:var(--ink-dim);font-size:.75rem;margin-bottom:1rem}
-.sidebar nav a{display:block;padding:.35rem .5rem;border-radius:4px;color:var(--ink-dim);font-size:.92rem;border-left:2px solid transparent}
+.sidebar h2{font-size:1.25rem;margin:0 0 .15rem;display:flex;align-items:center;gap:.4rem}
+.sidebar .ver{color:var(--ink-dim);font-size:.72rem;margin-bottom:1rem;font-family:var(--sans)}
+.sidebar nav a{display:flex;align-items:center;gap:.55rem;padding:.42rem .55rem;border-radius:5px;
+  color:var(--ink-dim);font-size:.93rem;font-family:var(--sans);border-left:2px solid transparent}
+.sidebar nav a .ic{width:1.3em;text-align:center;flex-shrink:0}
 .sidebar nav a:hover{background:#1e1e22;color:var(--ink);text-decoration:none}
 .sidebar nav a.active{color:var(--gold);border-left-color:var(--gold);background:#1e1e22}
-#search{width:100%;padding:.5rem;margin:.6rem 0 1rem;background:#0e0e10;border:1px solid var(--border);color:var(--ink);border-radius:4px;font-family:var(--sans)}
+#search{width:100%;padding:.55rem .6rem;margin:.6rem 0 1rem;background:#0e0e10;border:1px solid var(--border);
+  color:var(--ink);border-radius:5px;font-family:var(--sans)}
 #search-results{margin-bottom:1rem}
-#search-results a{display:block;padding:.3rem .4rem;font-size:.85rem;border-bottom:1px solid var(--border)}
-main{flex:1;padding:2.4rem 3rem;max-width:980px}
+#search-results a{display:block;padding:.3rem .4rem;font-size:.85rem;border-bottom:1px solid var(--border);font-family:var(--sans)}
+.content-col{flex:1;min-width:0}
+main{padding:0 3rem 3rem;max-width:980px}
+.breadcrumbs{font-family:var(--sans);font-size:.82rem;color:var(--ink-dim);padding:1rem 3rem 0;max-width:980px}
+.breadcrumbs a{color:var(--ink-dim)}
+.breadcrumbs a:hover{color:var(--cyan)}
+.page-banner{position:relative;height:260px;margin-bottom:0;overflow:hidden;
+  background:radial-gradient(ellipse at center,#232227 0%,var(--bg) 75%)}
+.page-banner img{width:100%;height:100%;object-fit:cover;object-position:center 35%;
+  filter:saturate(1.05) contrast(1.05);transform:scale(1.02)}
+.page-banner .overlay{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(11,11,13,.15) 0%,rgba(11,11,13,.55) 60%,var(--bg) 100%)}
+.page-banner .banner-title{position:absolute;left:3rem;bottom:1.3rem;right:1.5rem;margin:0;border:none;padding:0;
+  font-size:2.3rem;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.hero{position:relative;min-height:62vh;display:flex;align-items:flex-end;overflow:hidden;
+  border-bottom:1px solid var(--border);margin:0 0 2rem}
+.hero img.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.hero .overlay{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(11,11,13,.2) 0%,rgba(11,11,13,.55) 55%,var(--bg) 100%)}
+.hero-inner{position:relative;padding:3rem 3rem 2.6rem;max-width:980px}
+.hero h1{border:none;font-size:3rem;margin:0 0 .5rem;text-shadow:0 3px 18px rgba(0,0,0,.85);padding:0}
+.hero .subtitle{font-family:var(--body);font-style:italic;color:var(--ink-dim);font-size:1.15rem;max-width:40rem;
+  text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.tag-school{font-size:.72rem;padding:.1rem .5rem;border-radius:3px;border:1px solid var(--border);font-family:var(--sans)}
 .badge{display:inline-block;background:#1e1e22;border:1px solid var(--border);color:var(--ink-dim);
-  padding:.1rem .6rem;border-radius:12px;font-size:.75rem;margin-left:.6rem;vertical-align:middle}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;margin:1rem 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem;margin:1.2rem 0}
+  padding:.1rem .6rem;border-radius:12px;font-size:.75rem;margin-left:.6rem;vertical-align:middle;font-family:var(--sans)}
+.card{background:linear-gradient(160deg,var(--panel),var(--panel2) 140%);border:1px solid var(--border);
+  border-radius:9px;padding:1.1rem 1.3rem;margin:1rem 0;transition:transform .18s,border-color .18s,box-shadow .18s}
 .grid .card{margin:0}
+.grid .card:hover{transform:translateY(-3px);border-color:var(--gold-dim);
+  box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 1px rgba(212,175,55,.15)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.1rem;margin:1.2rem 0}
 .item-icon{image-rendering:pixelated;width:48px;height:48px;vertical-align:middle;margin-right:.6rem;
   background:#0e0e10;border:1px solid var(--border);border-radius:4px;padding:4px}
-.render-img{max-width:260px;display:block;margin:.6rem 0;border:1px solid var(--border);border-radius:6px;background:#0e0e10;image-rendering:pixelated}
-.concept-img{max-width:100%;border:1px solid var(--border);border-radius:6px;margin:.6rem 0}
+.render-img{max-width:100%;width:260px;display:block;margin:.6rem auto .8rem;border:1px solid var(--border);
+  border-radius:8px;background:radial-gradient(ellipse at 50% 30%,#1d1d20,#0e0e10);image-rendering:pixelated;padding:.5rem}
+figure.fig{margin:1.4rem 0}
+figure.fig img{width:100%;border:1px solid var(--border);border-radius:8px;display:block}
+figure.fig figcaption{font-family:var(--sans);font-size:.82rem;color:var(--ink-dim);margin-top:.45rem;text-align:center}
+.concept-img{max-width:100%;border:1px solid var(--border);border-radius:6px;margin:.6rem 0;transition:transform .2s}
+.gallery-item{position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--border)}
+.gallery-item img{width:100%;display:block;transition:transform .35s}
+.gallery-item:hover img{transform:scale(1.06)}
+.gallery-item .cap{position:absolute;left:0;right:0;bottom:0;padding:.5rem .7rem;font-family:var(--sans);font-size:.78rem;
+  color:var(--ink);background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
 table{border-collapse:collapse;width:100%;margin:1rem 0}
-table.md-table th,table.md-table td,table:not(.md-table) th, table:not(.md-table) td{border:1px solid var(--border);padding:.4rem .6rem;text-align:left;font-size:.92rem}
-table th{color:var(--gold);background:#1a1a1d}
-code{background:#0e0e10;border:1px solid var(--border);padding:.05rem .3rem;border-radius:3px;color:var(--cyan);font-size:.9em}
+table.md-table th,table.md-table td,table:not(.md-table) th, table:not(.md-table) td{
+  border:1px solid var(--border);padding:.5rem .7rem;text-align:left;font-size:.94rem}
+table tr:hover td{background:#19191c}
+table th{color:var(--gold);background:#1a1a1d;font-family:var(--serif);font-weight:600;letter-spacing:.02em}
+code{background:#0e0e10;border:1px solid var(--border);padding:.05rem .3rem;border-radius:3px;color:var(--cyan);
+  font-size:.88em;font-family:ui-monospace,Consolas,monospace}
 pre{background:#0e0e10;border:1px solid var(--border);padding:.8rem;border-radius:6px;overflow-x:auto}
-blockquote{border-left:3px solid var(--gold);margin:1rem 0;padding:.2rem 1rem;color:var(--ink-dim);font-style:italic}
-.letter{display:inline-block;min-width:1.6em;text-align:center;font-weight:bold;border-radius:4px;padding:.05rem .4rem;margin-right:.3rem}
+blockquote{border-left:3px solid var(--gold);margin:1.3rem 0;padding:.6rem 1.2rem;color:var(--ink-dim);
+  font-style:italic;background:rgba(212,175,55,.05);border-radius:0 6px 6px 0}
+.callout{border-radius:8px;padding:.9rem 1.2rem;margin:1.3rem 0;border:1px solid var(--border);
+  font-family:var(--body);position:relative;padding-left:2.6rem}
+.callout::before{position:absolute;left:1rem;top:.85rem;font-size:1.1rem}
+.callout-dica{background:rgba(95,225,255,.07);border-color:#2e5862}
+.callout-dica::before{content:"💡"}
+.callout-aviso{background:rgba(212,175,55,.08);border-color:var(--gold-dim)}
+.callout-aviso::before{content:"⚠"}
+.callout-perigo{background:rgba(255,80,80,.07);border-color:#6b2a2a}
+.callout-perigo::before{content:"☠"}
+.letter{display:inline-block;min-width:1.6em;text-align:center;font-weight:bold;border-radius:4px;padding:.05rem .4rem;margin-right:.3rem;font-family:var(--sans)}
 .letter-E{background:#3a3a3a;color:#ccc} .letter-D{background:#444;color:#fff} .letter-C{background:#2d4d2d;color:#9f9}
 .letter-B{background:#204d55;color:var(--cyan)} .letter-A{background:#4a2d55;color:#e3b3ff}
 .letter-S{background:#5c4512;color:var(--gold)} .letter-Splus{background:#5c1212;color:#ff9b9b}
-.spoiler{border:1px dashed var(--gold);border-radius:6px;margin:1rem 0;overflow:hidden}
-.spoiler summary{cursor:pointer;padding:.6rem 1rem;color:var(--gold);font-family:var(--serif);background:#1c1a12;list-style:none}
+.spoiler{border:1px dashed var(--gold);border-radius:8px;margin:1.3rem 0;overflow:hidden;background:rgba(212,175,55,.03)}
+.spoiler summary{cursor:pointer;padding:.7rem 1.1rem;color:var(--gold);font-family:var(--serif);background:#1c1a12;
+  list-style:none;transition:background .15s}
+.spoiler summary:hover{background:#231f15}
 .spoiler summary::-webkit-details-marker{display:none}
 .spoiler summary::before{content:"▸ ";}
 .spoiler[open] summary::before{content:"▾ ";}
-.spoiler .inner{padding:.2rem 1.2rem 1rem}
-footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--ink-dim);font-size:.8rem}
-.hero{text-align:center;padding:3rem 1rem;background:radial-gradient(ellipse at center, #1a1a1f 0%, var(--bg) 70%);border-bottom:1px solid var(--border)}
-.hero h1{border:none;font-size:2.6rem}
-.tag-school{font-size:.72rem;padding:.1rem .5rem;border-radius:3px;border:1px solid var(--border)}
-.sc-tecnica{color:#ffd866}.sc-feitico{color:#8ab4ff}.sc-milagre{color:#d4af37}.sc-encantamento{color:#e59bff}.sc-racial{color:#8aff9b}
+.spoiler .inner{padding:.3rem 1.3rem 1.1rem}
+.prevnext{display:flex;justify-content:space-between;gap:1rem;margin-top:2.6rem;font-family:var(--sans)}
+.prevnext a{flex:1;border:1px solid var(--border);border-radius:8px;padding:.8rem 1rem;background:var(--panel);
+  transition:border-color .15s}
+.prevnext a:hover{border-color:var(--gold-dim);text-decoration:none}
+.prevnext .lbl{display:block;font-size:.72rem;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.06em}
+.prevnext .next{text-align:right}
 .toc{columns:2;gap:2rem}
-@media (max-width:900px){.layout{flex-direction:column}.sidebar{position:static;height:auto;width:auto}main{padding:1.4rem}}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--ink-dim);font-size:.8rem;font-family:var(--sans)}
+::selection{background:var(--gold);color:#1a1300}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#333;border-radius:5px}
+.sc-tecnica{color:#ffd866}.sc-feitico{color:#8ab4ff}.sc-milagre{color:#d4af37}.sc-encantamento{color:#e59bff}.sc-racial{color:#8aff9b}
+@media (max-width:900px){
+  .layout{flex-direction:column}
+  .sidebar{position:static;height:auto;width:auto;border-right:none;border-bottom:1px solid var(--border)}
+  main{padding:0 1.2rem 2rem}
+  .breadcrumbs{padding:1rem 1.2rem 0}
+  .hero-inner{padding:2rem 1.2rem}
+  .hero h1{font-size:2.1rem}
+  .hero{min-height:44vh}
+  .page-banner{height:160px}
+  .page-banner .banner-title{left:1.2rem;font-size:1.5rem}
+  .toc{columns:1}
+  .prevnext{flex-direction:column}
+}
 """
 
 SEARCH_JS = """
@@ -892,10 +1034,51 @@ def letter_badge(k, v):
     return f'<span class="letter {cls}">{v}</span> {ATTR_NAMES.get(k, k.upper())}'
 
 
-def page_shell(slug: str, title: str, body_html: str, version: str, search_entries: list) -> str:
+def page_shell(slug: str, title: str, body_html: str, version: str, search_entries: list, concept_imgs: dict | None = None) -> str:
+    concept_imgs = concept_imgs or {}
     nav_links = "\n".join(
-        f'<a href="{s}.html" class="{"active" if s == slug else ""}">{t}</a>' for s, t in NAV
+        f'<a href="{s}.html" class="{"active" if s == slug else ""}"><span class="ic">{ic}</span>{t}</a>'
+        for s, t, ic in NAV
     )
+    slugs = [n[0] for n in NAV]
+    idx = slugs.index(slug) if slug in slugs else -1
+    prevnext = ""
+    if idx >= 0:
+        prev_html = ""
+        next_html = ""
+        if idx > 0:
+            ps, pt, _ = NAV[idx - 1]
+            prev_html = f'<a class="prev" href="{ps}.html"><span class="lbl">← Anterior</span>{html.escape(pt)}</a>'
+        if idx < len(NAV) - 1:
+            ns, nt, _ = NAV[idx + 1]
+            next_html = f'<a class="next" href="{ns}.html"><span class="lbl">Próximo →</span>{html.escape(nt)}</a>'
+        if prev_html or next_html:
+            prevnext = f'<div class="prevnext">{prev_html or "<span></span>"}{next_html or "<span></span>"}</div>'
+
+    banner_url = banner_for(slug, concept_imgs)
+
+    if slug == "index":
+        breadcrumbs = ""
+        hero_or_banner = f"""<div class="hero">
+  {f'<img class="hero-bg" src="{banner_url}" alt="">' if banner_url else ""}
+  <div class="overlay"></div>
+  <div class="hero-inner">
+    <h1>🗡 Wiki Fendas</h1>
+    <p class="subtitle">Um RPG cooperativo soulslike para Minecraft Bedrock — povos, origens, combate de stamina e o Arquipélago Celeste.</p>
+  </div>
+</div>"""
+    else:
+        crumb_title = html.escape(title)
+        breadcrumbs = f'<div class="breadcrumbs"><a href="index.html">Início</a> › {crumb_title}</div>'
+        hero_or_banner = (
+            f'<div class="page-banner"><img src="{banner_url}" alt=""><div class="overlay"></div>'
+            f'<h1 class="banner-title">{crumb_title}</h1></div>'
+            if banner_url else ""
+        )
+
+    if slug == "index":
+        body_html = re.sub(r"^\s*<h1[^>]*>.*?</h1>", "", body_html, count=1)
+
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -913,10 +1096,15 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
     <div id="search-results"></div>
     <nav>{nav_links}</nav>
   </aside>
-  <main>
+  <div class="content-col">
+    {hero_or_banner}
+    {breadcrumbs}
+    <main>
     {body_html}
+    {prevnext}
     <footer>Gerado automaticamente por <code>site/build_wiki.py</code> a partir do código-fonte do mod Fendas · v{version}</footer>
-  </main>
+    </main>
+  </div>
 </div>
 <script>{SEARCH_JS}</script>
 </body>
@@ -1112,6 +1300,47 @@ próprios do Fendas quando disponíveis. Lore e conceito vêm de <code>docs/conc
 {spoiler('Conteúdo completo das cadeias de missão (contém spoilers de enredo)', md_to_html(quests_md))}"""
     pages["missoes"] = ("Missões", body)
 
+    # ---- Galeria de Arte ----
+    concept_imgs = ctx["concept_images"]
+    gallery_captions = {
+        "herdeiro_lineup_1": "Herdeiros — povo humano, vida simples de vilarejo",
+        "feerico_lineup_1": "Feéricos — pequena corte da fada do musgo e orvalho",
+        "shadar_lineup_1": "Shadar — elfos-sombra de correntes e tatuagens rúnicas",
+        "mudapele_lineup_1": "Mudapeles — metamorfos ferais com máscaras de osso",
+        "ventano_lineup_1": "Ventano — sacerdotes do vento com mantos de pena",
+        "forjado_lineup_1": "Forjados — golens de pedra e cobre com núcleo de cristal",
+        "herdeiro_village_1": "Vilarejo raro dos Herdeiros",
+        "feerico_village_1": "Clareira fúngica dos Feéricos",
+        "shadar_village_1": "Torres de blackstone dos Shadar",
+        "mudapele_village_1": "Acampamento selvagem dos Mudapeles",
+        "ventano_village_1": "Posto cliffside dos Ventano",
+        "forjado_village_1": "Oficina de cobre dos Forjados",
+        "enemy_bandit_captain_1": "Capitão bandido — mini-chefe do Overworld",
+        "enemy_cult_cleric_1": "Clériga corrompida — mini-chefe cultista",
+        "enemy_ice_guardian_1": "Guardião de gelo — mini-chefe de masmorra",
+        "enemy_jungle_devourer_1": "Devorador da selva — mini-chefe de templo",
+        "enemy_dune_worm_1": "Verme das dunas — ameaça do deserto",
+        "enemy_sieged_king_1": "O Rei Sitiado — chefe de castelo",
+        "av_region_bosque_de_nuvem_1": "Bosque de Nuvem — região do Arquipélago",
+        "av_region_campos_de_pena_1": "Campos de Pena — região do Arquipélago",
+    }
+    gallery_items = []
+    for key, rel in concept_imgs.items():
+        if key.startswith("arq_"):
+            continue
+        if key in gallery_captions:
+            cap = gallery_captions[key]
+        else:
+            pretty = re.sub(r"_\d+$", "", key).replace("av_region_", "").replace("_", " ")
+            cap = pretty[:1].upper() + pretty[1:]
+        gallery_items.append(f'<div class="gallery-item"><img src="{rel}" alt="{html.escape(cap)}" loading="lazy"><div class="cap">{html.escape(cap)}</div></div>')
+    body = f"""<h1>Galeria de Arte Conceitual</h1>
+<p>Arte de conceito usada para guiar a direção visual do Fendas (souls-like sombrio, dourado <code>#d4af37</code> e
+ciano-tempestade <code>#5fe1ff</code>) — povos, vilarejos raros e inimigos mini-chefe. Ver também a
+<a href="inimigos.html">galeria do bestiário do Arquipélago</a> na página de Inimigos.</p>
+<div class="grid">{''.join(gallery_items)}</div>"""
+    pages["galeria"] = ("Galeria de Arte", body)
+
     return pages
 
 
@@ -1149,14 +1378,30 @@ def main():
     search_entries = build_search_index(pages)
     (OUT / "search-index.json").write_text(json.dumps(search_entries, ensure_ascii=False), encoding="utf-8")
 
+    # ---- fontes self-hosted (Cinzel, EB Garamond — OFL) ----
+    fonts_src = SITE_DIR / "assets" / "fonts"
+    fonts_out = OUT / "assets" / "fonts"
+    if fonts_src.is_dir():
+        fonts_out.mkdir(parents=True, exist_ok=True)
+        for f in fonts_src.glob("*"):
+            shutil.copy(f, fonts_out / f.name)
+
+    # ---- banners de seção gerados pelo Google Flow (site/assets/banners/<secao>.jpg), se existirem ----
+    banners_src = SITE_DIR / "assets" / "banners"
+    banners_out = OUT / "assets" / "banners"
+    if banners_src.is_dir():
+        banners_out.mkdir(parents=True, exist_ok=True)
+        for f in banners_src.glob("*"):
+            shutil.copy(f, banners_out / f.name)
+
     for slug, (title, body) in pages.items():
-        html_out = page_shell(slug, title, body, version, search_entries)
+        html_out = page_shell(slug, title, body, version, search_entries, concept_images)
         (OUT / f"{slug}.html").write_text(html_out, encoding="utf-8")
 
     # index.html = cópia de "Início" se existir, senão placeholder
     if "index" not in pages:
         warn("não há content/index.md — gerando página inicial mínima")
-        (OUT / "index.html").write_text(page_shell("index", "Início", "<h1>Wiki Fendas</h1><p>Conteúdo em construção.</p>", version, search_entries), encoding="utf-8")
+        (OUT / "index.html").write_text(page_shell("index", "Início", "<h1>Wiki Fendas</h1><p>Conteúdo em construção.</p>", version, search_entries, concept_images), encoding="utf-8")
 
     print(f"Build concluído. {len(pages)} páginas geradas em {OUT}")
     if WARNINGS:

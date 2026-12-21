@@ -1,0 +1,50 @@
+[
+  {
+    "section": "inicio",
+    "slug": "index",
+    "out_path": "site/assets/banners/inicio.jpg",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, epic wide establishing shot of a cracked night sky above a dark stone Overworld valley, a single jagged glowing cyan Fenda (reality tear) splitting open above a lantern-lit village silhouette, golden campfire light below meeting cold storm-cyan light from the tear above, drifting embers, distant floating islands barely visible through the crack, dramatic rim lighting, wide panoramic banner composition, 21:9, no text, no letters, no watermark"
+  },
+  {
+    "section": "primeiros-passos",
+    "slug": "primeiros-passos",
+    "out_path": "site/assets/banners/primeiros-passos.jpg",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, a lone adventurer seen from behind standing at a village gate at dawn, wearing a simple starting kit with a glowing Emblema pendant and a leather-bound Diário at the belt, warm lantern light behind them, a dirt road leading out toward distant misty hills and hinted ruins, muted earthy palette with one warm gold accent on the Emblema, wide panoramic banner composition, 21:9, no text, no letters, no watermark"
+  },
+  {
+    "section": "combate",
+    "slug": "combate",
+    "out_path": "site/assets/banners/combate.jpg",
+    "prompt": "Minecraft-style blocky voxel character concept art, cubic box-shaped body parts, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, dynamic mid-combat action banner: a player character mid-dodge-roll away from a bandit captain's greatsword spin-attack, motion blur trail on the dodge, sparks where blade meets stone, dusty brown and iron-grey palette with a single saturated red cape accent on the enemy, dramatic low-angle rim lighting, wide panoramic banner composition, 21:9, no text, no letters, no watermark"
+  },
+  {
+    "section": "builds",
+    "slug": "builds",
+    "out_path": "site/assets/banners/builds.jpg",
+    "prompt": "Minecraft-style blocky voxel character concept art, cubic box-shaped body parts, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, a lineup of three contrasting builds standing side by side: a heavy warrior with sword and shield, a robed mage holding a glowing cajado staff with blue spell light, and a priest holding a holy selo seal with golden miracle light, each lit by their own school's accent color (blue feitiço, gold milagre, violet encantamento) against a dark neutral background, full body, three-quarter view, wide panoramic banner composition, 21:9, no text, no letters, no watermark"
+  },
+  {
+    "section": "oficios",
+    "slug": "oficios",
+    "out_path": "site/assets/banners/oficios.jpg",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, a cozy crafting workshop interior banner: a forge with glowing embers, an anvil, hanging tools, crates of ore and herbs, a workbench with a half-finished enchanted weapon glowing faintly, warm amber firelight against cool blue shadow, steam rising, wide panoramic banner composition, 21:9, no text, no letters, no watermark"
+  },
+  {
+    "section": "arquipelago",
+    "slug": "arquipelago",
+    "out_path": "site/assets/banners/arquipelago.jpg",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped terrain, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, a vast sky realm banner: scattered floating islands of crystal and honeycomb stone drifting in a pale lilac void sky, glowing wind-pads connecting a central safe Santuário island to distant resource islands, storm clouds and a silhouette of a giant winged tempest queen boss in the far distance, cool cyan and violet palette with warm lantern-light accents on the Santuário, wide panoramic banner composition, 21:9, no text, no letters, no watermark"
+  },
+  {
+    "section": "mundo-vivo",
+    "slug": "mundo-vivo",
+    "out_path": "site/assets/banners/mundo-vivo.jpg",
+    "prompt": "Minecraft-style blocky voxel scene concept art, cubic box-shaped architecture, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, a living Overworld banner at golden-hour dusk: a winding dirt road connecting a distant rare village silhouette, a ruined watchtower, and a roaming patrol of small bandit figures on a hillside, tall grass and scattered wildflowers in the foreground, warm amber sky fading to deep blue, sense of a world full of discoverable places, wide panoramic banner composition, 21:9, no text, no letters, no watermark"
+  },
+  {
+    "section": "bestiario",
+    "slug": "inimigos",
+    "out_path": "site/assets/banners/bestiario.jpg",
+    "prompt": "Minecraft-style blocky voxel creature concept art, cubic box-shaped body parts, pixel-art textures, dark fantasy souls-like atmosphere, painterly lighting, a dramatic bestiary banner lineup silhouetted against a stormy backlight: a hulking ice guardian, a segmented sand worm rearing up, and a crystal-winged queen bee boss, each with one distinct glowing accent color (cyan, red, honey-gold), fog and embers drifting between them, dark near-black background throwing the silhouettes and glows into sharp contrast, wide panoramic banner composition, 21:9, no text, no letters, no watermark"
+  }
+]

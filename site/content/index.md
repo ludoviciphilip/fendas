@@ -32,5 +32,18 @@ Bem-vindo à **Wiki do Fendas** — um RPG cooperativo para Minecraft Bedrock, j
 - **[Builds](builds.html)** — escolas de magia, catalisadores, escalonamento E–S, Memória.
 - Use a barra de busca à esquerda para achar qualquer item, habilidade, povo ou inimigo pelo nome.
 
+:::dica
+Comece pela página **Primeiros Passos**: ela cobre o Emblema, o Diário e a escolha de Povo/Origem — a base de
+qualquer personagem novo.
+:::
+
+:::aviso
+Os capítulos de **Missões** e parte de **Inimigos** contêm spoilers de enredo e ficam escondidos atrás de um
+botão "clique para revelar".
+:::
+
+---
+
+
 Esta wiki é **gerada automaticamente** a partir do código-fonte do mod sempre que ele muda — as páginas de
 dados (Itens, Armas, Habilidades, Origens, Povos, Receitas, Inimigos) nunca ficam desatualizadas.
