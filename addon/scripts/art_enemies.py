@@ -399,6 +399,69 @@ KING_BONE_D = (160, 156, 146, 255)
 KING_EYE = (216, 216, 224, 255)
 
 
+# ===================================================== rosto / profundidade ==
+# v0.11 QA (playtest real): inimigos humanoides nao tinham rosto nenhum ("chapado") e
+# o Rei Sitiado renderizava corpo/membros quase sem detalhe de textura + capa solta
+# atras das pernas (pivot errado). Helpers abaixo dao: (1) olhos de verdade (2 pontos
+# emissivos com brilho central, nao uma unica faixa), (2) sobrancelha/sombra de capuz,
+# (3) boca/mascara, (4) composicao de camadas (overlay) para pintar rosto sobre a
+# textura existente sem recriar cada paleta.
+EYE_HI = (255, 255, 255, 255)
+
+
+def two_eyes_glow(glow, hi=EYE_HI, gap=0.27, eye_w=0.13, eye_h=0.22, eye_y=0.5):
+    """Dois olhos emissivos distintos com brilho central mais claro (nao uma faixa
+    unica) -- usar em glow_faces (vai para a textura _glow / entity_emissive_alpha)."""
+    def f(x, y, w_, h_):
+        fx = x / max(1, w_ - 1)
+        fy = y / max(1, h_ - 1)
+        if abs(fy - eye_y) < eye_h:
+            for cxf in (gap, 1 - gap):
+                if abs(fx - cxf) < eye_w:
+                    if abs(fx - cxf) < eye_w * 0.4 and abs(fy - eye_y) < eye_h * 0.5:
+                        return with_alpha(hi, 255)
+                    return with_alpha(glow, 165)
+        return (0, 0, 0, 0)
+    return f
+
+
+def brow_bar(color, y=0.22, thickness=0.09, gap=0.27, brow_w=0.17):
+    """Barra de sombra/sobrancelha alinhada com two_eyes_glow; usar via `overlay`."""
+    def f(x, y_, w_, h_):
+        fx = x / max(1, w_ - 1)
+        fy = y_ / max(1, h_ - 1)
+        if abs(fy - y) < thickness:
+            for cxf in (gap, 1 - gap):
+                if abs(fx - cxf) < brow_w:
+                    return color
+        return None
+    return f
+
+
+def mouth_bar(color, y=0.76, thickness=0.08, w_frac=0.42):
+    """Boca/sombra de mascara/barba; usar via `overlay`."""
+    def f(x, y_, w_, h_):
+        fx = x / max(1, w_ - 1)
+        fy = y_ / max(1, h_ - 1)
+        if abs(fy - y) < thickness and abs(fx - 0.5) < w_frac / 2:
+            return color
+        return None
+    return f
+
+
+def overlay(*fns):
+    """Compoe pintores de face: cada fn em `fns` (do ultimo pro primeiro) pode
+    retornar None para deixar o pixel passar para a camada de baixo. A primeira
+    (fns[0]) e a base e deve sempre retornar uma cor."""
+    def f(x, y, w_, h_):
+        for fn in reversed(fns):
+            c = fn(x, y, w_, h_) if callable(fn) else fn
+            if c is not None:
+                return c
+        return (0, 0, 0, 0)
+    return f
+
+
 # ================================================================= helpers ===
 
 def arm_bone(geo, atlas, body_name, side, shoulder_piv, upper_size, fore_size, upper_fn, fore_fn):
@@ -435,14 +498,20 @@ def build_bandido_raso():
     root = geo.bone("root", pivot=(0, 0, 0))
     body = geo.bone("body", "root", pivot=(0, 12, 0))
     geo.cube(body, atlas, (-3.5, 12, -3), (7, 10, 6), {"all": outlined(leather_fn, OUTLINE, 1, "tb")})
-    geo.cube(body, atlas, (-3.7, 12, -3.2), (7.4, 3, 6.4), {"all": cloth})  # colete sobreposto
+    geo.cube(body, atlas, (-3.7, 12, -3.2), (7.4, 3, 6.4), {"all": cloth}, inflate=0.3)  # colete sobreposto (camada externa)
+    geo.cube(body, atlas, (-0.6, 16.5, -3.3), (1.2, 1.4, 0.3), {"all": cel_v([STEEL, STEEL_D])})  # fivela do cinto
+    geo.cube(body, atlas, (2.2, 14, -3.3), (1.6, 2, 1.4), {"all": leather_fn})  # bolsa pendurada no cinto
 
     head = geo.bone("head", "body", pivot=(0, 22, 0))
-    geo.cube(head, atlas, (-3, 22, -3), (6, 6, 6), {"north": skin_fn, "all": skin_fn})
-    geo.cube(head, atlas, (-3.2, 23.2, -3.3), (6.4, 1.6, 6.6), {"north": outlined(scarf_fn, OUTLINE, 1, "tb"), "all": outlined(scarf_fn, OUTLINE, 1, "tb")})  # lenço no rosto
+    # v0.11 fix: humanoides sem rosto ("chapado") -- olhos de verdade acima do lenco
+    # (brilho fraco, 2 pontos) + sombra de sobrancelha, visiveis entre o lenco e a testa.
+    geo.cube(head, atlas, (-3, 22, -3), (6, 6, 6),
+             {"north": overlay(skin_fn, brow_bar(shade(SKIN_D, 0.7), y=0.3)), "all": skin_fn},
+             glow_faces={"north": two_eyes_glow((150, 210, 255, 255), eye_y=0.1), "all": TRANSPARENT})
+    geo.cube(head, atlas, (-3.2, 23.2, -3.3), (6.4, 1.6, 6.6), {"north": outlined(scarf_fn, OUTLINE, 1, "tb"), "all": outlined(scarf_fn, OUTLINE, 1, "tb")}, inflate=0.25)  # lenço no rosto (camada externa)
 
-    cape = geo.bone("cape", "body", pivot=(0, 20, 3))
-    geo.cube(cape, atlas, (-3.6, 10, 3), (7.2, 9, 1), {"all": outlined(ragged_bottom(cloth, 7.2, 9, 3), OUTLINE, 1, "t")})
+    cape = geo.bone("cape", "body", pivot=(0, 22, 3))
+    geo.cube(cape, atlas, (-3.6, 10, 3), (7.2, 11, 1), {"all": outlined(ragged_bottom(cloth, 7.2, 11, 3), OUTLINE, 1, "t")})
 
     arm_bone(geo, atlas, "body", "right", (-4, 20, 0), (2.4, 8, 2.6), (2.1, 4, 2.3), leather_fn, skin_fn)
     axe_arm = arm_bone(geo, atlas, "body", "left", (4, 20, 0), (2.4, 8, 2.6), (2.1, 4, 2.3), leather_fn, skin_fn)
@@ -524,11 +593,16 @@ def build_bandido_arqueiro():
     geo.cube(body, atlas, (-3.3, 12, -2.8), (6.6, 9, 5.6), {"all": outlined(leather_fn, OUTLINE, 1, "tb")})
 
     head = geo.bone("head", "body", pivot=(0, 21, 0))
-    geo.cube(head, atlas, (-2.8, 21, -2.8), (5.6, 5.6, 5.6), {"north": skin_fn, "all": skin_fn})
-    geo.cube(head, atlas, (-3.1, 24.2, -3.1), (6.2, 2.8, 6.2), {"all": outlined(ragged_bottom(hood_fn, 6.2, 2.8, 2), OUTLINE, 1, "b")})  # capuz baixo
+    # v0.11 fix: arqueiro sem rosto nenhum -- olhos por baixo do capuz (so o brilho,
+    # a concept diz "capuz baixo cobrindo os olhos") + sombra de sobrancelha no capuz.
+    geo.cube(head, atlas, (-2.8, 21, -2.8), (5.6, 5.6, 5.6),
+             {"north": skin_fn, "all": skin_fn},
+             glow_faces={"north": two_eyes_glow((150, 210, 255, 255), eye_y=0.58, eye_h=0.16), "all": TRANSPARENT})
+    geo.cube(head, atlas, (-3.1, 24.2, -3.1), (6.2, 2.8, 6.2), {"all": outlined(ragged_bottom(overlay(hood_fn, brow_bar(shade(BANDIT_DARK, 0.6), y=0.75, thickness=0.14)), 6.2, 2.8, 2), OUTLINE, 1, "b")}, inflate=0.3)  # capuz baixo (camada externa)
     geo.cube(head, atlas, (-3.1, 22.4, -3.1), (6.2, 1.4, 6.2), {"north": outlined(scarf_fn, OUTLINE, 1, "tb"), "all": scarf_fn})
 
     quiver_bone(geo, atlas, "body", (2.6, 18, 2.6), leather_fn, cel_v([BANDIT_SCARF, BANDIT_SCARF_D]))
+    geo.cube(body, atlas, (-3.3, 18, -2.9), (0.6, 4, 0.6), {"all": leather_fn}, inflate=0.1)  # tira do peito segurando a aljava
 
     arm_bone(geo, atlas, "body", "right", (-3.6, 19, 0), (2.1, 7, 2.3), (1.8, 3.6, 2), leather_fn, skin_fn)
     bow_arm = arm_bone(geo, atlas, "body", "left", (3.6, 19, 0), (2.1, 7, 2.3), (1.8, 3.6, 2), leather_fn, skin_fn)
@@ -604,13 +678,22 @@ def build_capitao_bandido():
     root = geo.bone("root", pivot=(0, 0, 0))
     body = geo.bone("body", "root", pivot=(0, 13, 0))
     geo.cube(body, atlas, (-4, 13, -3.2), (8, 11, 6.4), {"all": outlined(patch_fn, OUTLINE, 1, "tb")})
+    geo.cube(body, atlas, (-4.3, 20, -3.5), (8.6, 3, 7), {"all": cel_v([CAPTAIN_PIECE_A, STEEL_D])}, inflate=0.3)  # peitoral extra (camada externa)
+    geo.cube(body, atlas, (-0.7, 15.5, -3.6), (1.4, 1.6, 0.4), {"all": cel_v([KING_GOLD, KING_GOLD_D])})  # fivela do cinto
+    geo.cube(body, atlas, (2.6, 14.5, -3.6), (1.8, 2.2, 1.6), {"all": patch_fn})  # bolsa de saque no cinto
 
     head = geo.bone("head", "body", pivot=(0, 24, 0))
-    geo.cube(head, atlas, (-3.2, 24, -3.2), (6.4, 6.4, 6.4), {"north": skin_fn, "all": skin_fn})
-    geo.cube(head, atlas, (-3.4, 28.8, -3.4), (6.8, 1.6, 6.8), {"all": cel_v([CAPTAIN_PIECE_A, STEEL_D])})  # elmo
+    # v0.11 fix: capitao sem rosto nenhum ("chapado") -- rosto marcado (cicatriz de
+    # batalha), sobrancelha carrancuda e olhos por baixo do elmo.
+    geo.cube(head, atlas, (-3.2, 24, -3.2), (6.4, 6.4, 6.4),
+             {"north": overlay(scar_marks(SKIN, (90, 40, 40, 255), 2), brow_bar(shade(SKIN_D, 0.6), y=0.3, thickness=0.1), mouth_bar(shade(SKIN_D, 0.55), y=0.78)), "all": skin_fn},
+             glow_faces={"north": two_eyes_glow((255, 210, 140, 255), eye_y=0.5, eye_h=0.14), "all": TRANSPARENT})
+    geo.cube(head, atlas, (-3.4, 28.8, -3.4), (6.8, 1.6, 6.8), {"all": cel_v([CAPTAIN_PIECE_A, STEEL_D])}, inflate=0.3)  # elmo (camada externa)
+    geo.cube(head, atlas, (-3.5, 26.5, -3.6), (0.8, 2.2, 0.3), {"all": cel_v([CAPTAIN_PIECE_A, STEEL_D])})  # tira de couro do elmo
+    geo.cube(head, atlas, (2.7, 26.5, -3.6), (0.8, 2.2, 0.3), {"all": cel_v([CAPTAIN_PIECE_A, STEEL_D])})
 
-    cape1 = geo.bone("cape1", "body", pivot=(0, 22, 3.2))
-    geo.cube(cape1, atlas, (-4.4, 10, 3.2), (8.8, 11, 1), {"all": outlined(ragged_bottom(cape_fn, 8.8, 11, 2), OUTLINE, 1, "t")})
+    cape1 = geo.bone("cape1", "body", pivot=(0, 24, 3.2))
+    geo.cube(cape1, atlas, (-4.4, 10, 3.2), (8.8, 14, 1), {"all": outlined(ragged_bottom(cape_fn, 8.8, 14, 2), OUTLINE, 1, "t")})
 
     arm_bone(geo, atlas, "body", "right", (-4.6, 22, 0), (2.8, 9, 3), (3.4, 4.6, 3.6), patch_fn, patch_fn)  # braco de guerra (manopla maior)
     arm_bone(geo, atlas, "body", "left", (4.6, 22, 0), (2.6, 9, 2.8), (2.3, 4.4, 2.6), patch_fn, patch_fn)
@@ -715,9 +798,10 @@ def build_cultista_iniciado():
 
     head = geo.bone("head", "body", pivot=(0, 22, 0))
     geo.cube(head, atlas, (-2.8, 22, -2.8), (5.6, 5.6, 5.6), {"north": skin_fn, "all": skin_fn})
-    geo.cube(head, atlas, (-3.4, 23.5, -3.4), (6.8, 6, 6.8), {"all": ragged_bottom(robe_fn, 6.8, 6, 2)})  # capuz fundo
+    geo.cube(head, atlas, (-3.4, 23.5, -3.4), (6.8, 6, 6.8), {"all": overlay(ragged_bottom(robe_fn, 6.8, 6, 2), brow_bar(shade(CULT_ROBE_D, 0.6), y=0.52, thickness=0.12))}, inflate=0.35)  # capuz fundo (camada externa)
     geo.cube(head, atlas, (-2, 23.8, -3.2), (4, 1.4, 0.3), {"all": TRANSPARENT},
-             glow_faces={"north": eye_slit(None, CULT_SYMBOL, 4, 1.4), "all": TRANSPARENT})
+             glow_faces={"north": two_eyes_glow(CULT_SYMBOL, eye_y=0.5, eye_w=0.3, gap=0.3), "all": TRANSPARENT})
+    geo.cube(head, atlas, (-1.2, 22.4, -3.1), (2.4, 0.8, 0.3), {"all": overlay(skin_fn, mouth_bar(shade(CULT_SKIN, 0.55), y=0.5, w_frac=0.8))})  # boca/queixo visivel abaixo do capuz
 
     geo.cube(body, atlas, (-2.2, 15, -3.1), (4.4, 4.4, 0.3), {"all": TRANSPARENT},
              glow_faces={"north": lambda x, y, w_, h_: with_alpha(CULT_SYMBOL, 200) if (x in (0, 3) or y in (0, 3) or (x, y) in ((1, 1), (2, 2), (1, 2), (2, 1))) else (0, 0, 0, 0),
@@ -784,11 +868,15 @@ def build_fanatico_adaga():
     root = geo.bone("root", pivot=(0, 0, 0))
     body = geo.bone("body", "root", pivot=(0, 12, 0))
     geo.cube(body, atlas, (-3.2, 12, -2.3), (6.4, 9, 4.6), {"north": scar_fn, "all": skin_fn})
+    geo.cube(body, atlas, (-3.4, 17.5, -2.6), (0.8, 6, 5.2), {"all": cel_v([FANATIC_PANTS, shade(FANATIC_PANTS, 0.6)])})  # tira de couro cruzando o peito
+    geo.cube(body, atlas, (-0.9, 12.5, -2.6), (1.8, 2, 0.4), {"all": cel_v([FANATIC_PANTS, shade(FANATIC_PANTS, 0.6)])})  # fivela do cinto
 
     head = geo.bone("head", "body", pivot=(0, 21, 0))
     geo.cube(head, atlas, (-2.9, 21, -2.9), (5.8, 5.8, 5.8), {"north": skin_fn, "all": skin_fn})
+    geo.cube(head, atlas, (-2.2, 22.1, -3.1), (4.4, 1, 0.3), {"all": overlay(skin_fn, brow_bar(shade(FANATIC_SKIN, 0.55), y=0.5, thickness=0.3, gap=0.3, brow_w=0.2))})  # sobrancelha carrancuda
     geo.cube(head, atlas, (-2, 22.6, -3.1), (4, 1.2, 0.3), {"all": TRANSPARENT},
-             glow_faces={"north": eye_slit(None, FANATIC_EYE, 4, 1.2), "all": TRANSPARENT})
+             glow_faces={"north": two_eyes_glow(FANATIC_EYE, eye_y=0.5, eye_w=0.28, gap=0.3), "all": TRANSPARENT})
+    geo.cube(head, atlas, (-1.6, 23.6, -3.1), (3.2, 0.9, 0.3), {"all": overlay(skin_fn, mouth_bar((70, 30, 30, 255), y=0.5, w_frac=0.7))})  # boca aberta em transe ritual
 
     arm_bone(geo, atlas, "body", "right", (-3.6, 20, 0), (1.7, 8, 1.9), (1.5, 3.8, 1.7), skin_fn, skin_fn)
     arm_bone(geo, atlas, "body", "left", (3.6, 20, 0), (1.7, 8, 1.9), (1.5, 3.8, 1.7), skin_fn, skin_fn)

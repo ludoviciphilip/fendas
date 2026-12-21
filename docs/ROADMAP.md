@@ -73,6 +73,11 @@ Eterno, Enclave das Torres Baixas, Acampamento da Pele-Mãe, Postos do Alto Vent
 papéis), 12 inimigos com golpes telegrafados, acampamentos de bandidos, 4 dungeons por bioma, castelo/forte/torre do mago,
 26 cadeias de missões com diálogo, reputação em 5 tiers, partículas de vila e de bioma. Falta: revisão visual do grupo no cliente.
 
+**Bestiário do Arquipélago (pedido do grupo, 21/12):** cada Reino tem mobs próprios com a estética dele. O Arquipélago
+troca os mobs vanilla com textura (Gaivoto=phantom, Sentinela=husk, Andarilho=vindicator, Arqueiro Partido=stray,
+Enxame=cave_spider) por criaturas próprias do concept artist, modeladas com o padrão Zéfira, IA telegrafada do enemies.ts e um
+elenco por ilha (Ninho, Mina, Colmeias). O Brisante é a referência de estética. Mesma regra para todo Reino futuro.
+
 **Decisões do grupo (21/12):** a 0.11 sai inteira de uma vez (sem fatias), com calma; vilarejos raros
 (~1 a cada 1500 blocos, cada um é uma descoberta); ordem de construção: Herdeiros e Feéricos primeiro.
 
