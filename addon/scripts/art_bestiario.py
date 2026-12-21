@@ -162,6 +162,8 @@ def walk_components(speed=0.24):
         "minecraft:movement.basic": {},
         "minecraft:movement": {"value": speed},
         "minecraft:jump.static": {},
+        "minecraft:physics": {},  # v0.11.7: sem isso os andarilhos do Arquipélago flutuavam (sem gravidade)
+        "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True},
     }
 
 

@@ -123,6 +123,29 @@ def import_asset(bbmodel_path, manifest):
     # animation controllers expect fully qualified identifiers
     # ("animation.fendas.<entity>.<short>") -- same convention art_enemies.py
     # uses, so re-key them here.
+    # v0.11.7: trava contra "andar arrastando" — se no move as duas pernas (ou braços) têm a MESMA
+    # trajetória, o gerador perdeu o sinal do lado esquerdo; inverte o X do esquerdo (passo alternado).
+    for short, clip in raw_anims.items():
+        if not short.endswith("move"):
+            continue
+        bones = clip.get("bones", {})
+        for r, l in (("rightLeg", "leftLeg"), ("rightArm", "leftArm")):
+            R = bones.get(r, {}).get("rotation"); L = bones.get(l, {}).get("rotation")
+            if isinstance(R, dict) and isinstance(L, dict) and len(R) > 2 and json.dumps(R, sort_keys=True) == json.dumps(L, sort_keys=True):
+                def _n(v):
+                    try:
+                        return -float(v)
+                    except (TypeError, ValueError):
+                        return f"-({v})"
+                for t, kf in L.items():
+                    if isinstance(kf, dict):
+                        for kk in ("pre", "post"):
+                            if kk in kf:
+                                kf[kk] = [_n(kf[kk][0])] + list(kf[kk][1:])
+                    elif isinstance(kf, list):
+                        L[t] = [_n(kf[0])] + kf[1:]
+                print(f"  aviso: {entity_id}.{short}: {l} em fase com {r}, invertido", file=sys.stderr)
+
     anim_json = {
         "format_version": anim_result.get("format_version", "1.8.0"),
         "animations": {
@@ -173,8 +196,8 @@ def import_asset(bbmodel_path, manifest):
         _write_json(tsj, {
             "format_version": "1.16.100",
             "minecraft:texture_set": {
-                "color": color_name,
-                "metalness_emissive_roughness": mer_name,
+                "color": Path(color_name).name,  # v0.11.7: relativo à pasta do texture_set (npc/x → npc/npc/x quebrava)
+                "metalness_emissive_roughness": Path(mer_name).name,
             },
         })
 
