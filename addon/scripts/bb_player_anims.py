@@ -13,6 +13,10 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else HERE.parent
 ACTS = ADDON / "RP" / "animations" / "fendas_player_acts.animation.json"
+# v0.11.x: algumas acts (conjuração: cast_forward/cast_raise/channel/roar/slam/
+# palm/volley) vivem no arquivo de mão fendas_player.animation.json, não no
+# gerado fendas_player_acts.animation.json -- tentamos os dois, na ordem.
+PLAYER = ADDON / "RP" / "animations" / "fendas_player.animation.json"
 BB = Path.home() / "Projects" / "tools" / "blockbench-mcp-plugin"
 
 
@@ -56,40 +60,56 @@ def unmirror_track(tr, axes):
     return out
 
 
+def _unmirror_clip(clip):
+    bones = {}
+    for b, ch in clip.get("bones", {}).items():
+        nb = {}
+        if "rotation" in ch:
+            nb["rotation"] = unmirror_track(ch["rotation"], (0, 1))
+        if "position" in ch:
+            nb["position"] = unmirror_track(ch["position"], (0,))
+        if "scale" in ch:
+            nb["scale"] = ch["scale"]
+        bones[b] = nb
+    return bones
+
+
 def main():
     files = sorted((REPO / "art" / "blockbench").glob("player_anims_*.bbmodel"))
-    if not files or not ACTS.exists():
+    if not files:
         return
-    acts = json.loads(ACTS.read_text())
+    # cada arquivo de destino só é carregado/gravado se existir E tiver pelo
+    # menos 1 clipe exportado batendo nele (evita reescrever arquivo intocado).
+    docs = {}
+    if ACTS.exists():
+        docs[ACTS] = json.loads(ACTS.read_text())
+    if PLAYER.exists():
+        docs[PLAYER] = json.loads(PLAYER.read_text())
+    dirty = set()
     n = 0
     for f in files:
         clips = export(f"blockbench/{f.name}")
         for name, clip in clips.items():
             short = name.split(".")[-1]
             key = f"animation.fendas.{short}"
-            if key not in acts["animations"]:
+            # procura a chave nos arquivos carregados, na ordem ACTS -> PLAYER
+            target = next((doc for doc in (ACTS, PLAYER) if doc in docs and key in docs[doc]["animations"]), None)
+            if target is None:
                 print(f"  aviso: {short} não existe no gerador, ignorado", file=sys.stderr)
                 continue
+            acts = docs[target]
             old = acts["animations"][key]
             if abs(float(clip.get("animation_length", 0)) - float(old.get("animation_length", 0))) > 0.011:
                 print(f"  aviso: {short} com duração diferente ({clip.get('animation_length')} vs {old.get('animation_length')}), ignorado", file=sys.stderr)
                 continue
-            bones = {}
-            for b, ch in clip.get("bones", {}).items():
-                nb = {}
-                if "rotation" in ch:
-                    nb["rotation"] = unmirror_track(ch["rotation"], (0, 1))
-                if "position" in ch:
-                    nb["position"] = unmirror_track(ch["position"], (0,))
-                if "scale" in ch:
-                    nb["scale"] = ch["scale"]
-                bones[b] = nb
             new = {k: v for k, v in old.items() if k != "bones"}
-            new["bones"] = bones
+            new["bones"] = _unmirror_clip(clip)
             acts["animations"][key] = new
+            dirty.add(target)
             n += 1
-    ACTS.write_text(json.dumps(acts, indent=1))
-    print(f"bb_player_anims: {n} clipes do Blockbench")
+    for target in dirty:
+        target.write_text(json.dumps(docs[target], indent=1))
+    print(f"bb_player_anims: {n} clipes do Blockbench ({', '.join(p.name for p in dirty)})")
 
 
 if __name__ == "__main__":
