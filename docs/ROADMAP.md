@@ -14,7 +14,7 @@
 | 0.7 | Luz dinâmica, brilho dos mobs | ✅ no ar |
 | 0.8 | Sem classes: origem, Memória, escolas, catalisadores, escalonamento E–S | ✅ no ar |
 | 0.9 | 12 habilidades novas, Cinzas de Guerra, 4 armas e 4 catalisadores, pixel art dos itens | ✅ no ar |
-| 0.9.1 | Habilidades acertam animais; **peças de raça no modelo (só teste)** | 🧪 teste |
+| 0.9.1–0.9.3 | Habilidades acertam animais; NPCs no Santuário; **peças de raça no modelo (só teste)** | 🧪 teste |
 
 ---
 
@@ -25,7 +25,24 @@
 - [ ] Investigar o dash que não anda no jogador simulado (teste automático).
 - [ ] Balancear custos/dano das 21 habilidades jogando em grupo.
 
-## 0.10 — "O Mundo Vivo" (world building)
+## 0.10 — "Polimento do Arquipélago" (Reino I)
+**Objetivo:** deixar o primeiro Reino redondo antes de abrir o mundo. Feedback do grupo (21/12).
+1. **Progressão clara:** trilha de missões principal do Reino ("Ato I") no Diário, com marcador do próximo passo,
+   placas/NPC guia no Santuário e mensagens de onde conseguir cada item (Penas, Selos do Vento, Cristais).
+2. **Teleportadores por interação:** pisar não teleporta mais. Ativa ao **agachar sobre ele** ou tocar no pedestal,
+   com 1 s de canalização (cancelado ao tomar dano) e efeito visual de carga.
+3. **Ilhas maiores e com personalidade** (equipe: arquiteto de estruturas):
+   - Cada ilha com tema, relevo, ruínas, segredos, baús escondidos e pontos de vista.
+   - Ex.: Ninho dos Gaivotos (penhascos e ninhos), Colmeias (cristais e cavernas), Mina Celeste (túneis),
+     Ruínas do Guardião (templo), Jardim Flutuante (pontes entre ilhotas).
+   - Spawn de mobs com teto por ilha e por jogador, longe do ponto de chegada, em ondas com pausa.
+4. **Zéfira com rosto e mais presença** (equipe: modelador + pixel artist): rosto, expressões por fase,
+   cabelo/asas animados, entrada cinematográfica e falas.
+5. **NPCs do Santuário com modelo e skin de verdade** (Mercador, Oráculo e futuros mestres), com animações de idle e
+   de "atendimento".
+6. Corrigir `/fendas:raca` no servidor de teste (faltava o op lá — corrigido).
+
+## 0.11 — "O Mundo Vivo" (world building)
 **Objetivo:** sair do Overworld deixa de ser a única aventura; o próprio Overworld ganha povos, lugares e perigos.
 
 1. **Vilarejos das 6 raças** (estruturas geradas por script perto de onde os jogadores exploram, uma vez por região):
@@ -51,14 +68,14 @@
 6. **Reinos, castelos e fortes** (estruturas grandes e raras): castelo em ruínas com chefe, forte de bandidos,
    torre de mago abandonada (feitiços raros).
 
-**Fora da 0.10:** segundo Reino (fica para 0.11), sistema de facções em guerra.
+**Fora da 0.11:** segundo Reino (fica para 0.12), sistema de facções em guerra.
 
-## 0.11 — "Segundo Reino"
+## 0.12 — "Segundo Reino"
 - Nova Fenda e novo Reino (tema a decidir com o grupo: Abismo Submerso, Deserto de Vidro, Floresta Invertida...).
 - Boss do Reino com 3 fases, armas e catalisadores lendários próprios, Era III (nível máximo 50).
 - 6–8 habilidades novas temáticas do Reino.
 
-## 0.12 — "Mundo que reage"
+## 0.13 — "Mundo que reage"
 - Eventos do mundo: invasões a vilarejos, tempestades de Fenda, caravanas, chefes errantes.
 - Crônica do grupo (registro das conquistas) e integração opcional com Discord.
 - Talentos por atributo (substituem as passivas de classe que ainda restam das origens).
