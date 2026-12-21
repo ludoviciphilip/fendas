@@ -356,3 +356,10 @@ ombro; nao fiz isso.
 Fonte: `build_npc_santuario.py` (grava `.bbmodel` + texturas; rodar com `/usr/bin/python3`). Seguem as
 figuras dos `*_lineup_1.webp`, que valem mais que o texto de `docs/concept/racas/`. Sheet com o
 concept ao lado: `previews/npc_santuario_v3.png` (renders com +40% de exposição).
+
+## NPCs Ventano (`npc_ventano_r0/r2/r5`)
+
+Fonte: `build_npc_ventano.py` (mercador, missões, guarda; mesma escala/pintura do Oráculo). Sheet:
+`previews/npc_ventano_v3.png` (renders com +35% de exposição). Bones extras: `mantle`, `core`
+(astrolábio), `lantern` (sino), `tail` (flâmula). +X do Blockbench é o lado esquerdo de quem olha de
+frente: `rightArm` fica em +X.
