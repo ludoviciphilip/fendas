@@ -1,0 +1,134 @@
+import { Dimension, Entity, Vector3, system } from "@minecraft/server";
+import { add, alive, dist, isEnemy, mul, norm, particle, sub } from "../core/util";
+
+export interface Proj {
+  dim: Dimension;
+  pos: Vector3;
+  vel: Vector3; // blocos/tick
+  owner?: Entity;
+  ttl: number;
+  radius: number;
+  particle: string;
+  trailEvery?: number;
+  /** "inimigos" = mobs hostis (projétil de jogador); "jogadores" = jogadores (projétil de boss) */
+  hits: "inimigos" | "jogadores";
+  homing?: number; // força de curva por tick (0..1)
+  pierce?: boolean;
+  onHit: (pos: Vector3, target?: Entity) => void;
+  hitSet?: Set<string>;
+  age?: number;
+}
+
+const list: Proj[] = [];
+
+export function launch(p: Proj) {
+  p.age = 0;
+  p.hitSet = new Set();
+  list.push(p);
+}
+
+function findTarget(p: Proj): Entity | undefined {
+  try {
+    const cands = p.dim.getEntities({ location: p.pos, maxDistance: p.radius + 3 });
+    let best: Entity | undefined;
+    let bd = 1e9;
+    for (const e of cands) {
+      if (!alive(e)) continue;
+      if (p.owner && e.id === p.owner.id) continue;
+      if (p.hitSet!.has(e.id)) continue;
+      if (p.hits === "inimigos" && !isEnemy(e)) continue;
+      if (p.hits === "jogadores" && e.typeId !== "minecraft:player") continue;
+      // cilindro aproximado: pés → cabeça
+      const feet = e.location;
+      let top = feet.y + 1.8;
+      try {
+        top = e.getHeadLocation().y + 0.3;
+      } catch {}
+      if (p.pos.y < feet.y - 0.3 || p.pos.y > top) continue;
+      const h = Math.hypot(p.pos.x - feet.x, p.pos.z - feet.z);
+      if (h > p.radius + 0.45) continue;
+      if (h < bd) {
+        bd = h;
+        best = e;
+      }
+    }
+    return best;
+  } catch {}
+  return undefined;
+}
+
+function homingTarget(p: Proj): Entity | undefined {
+  try {
+    const opts = { location: p.pos, maxDistance: 10 };
+    const cands =
+      p.hits === "jogadores"
+        ? p.dim.getPlayers(opts)
+        : p.dim.getEntities(opts).filter((e) => isEnemy(e));
+    let best: Entity | undefined;
+    let bd = 1e9;
+    for (const e of cands) {
+      const d = dist(e.location, p.pos);
+      if (d < bd) {
+        bd = d;
+        best = e;
+      }
+    }
+    return best;
+  } catch {
+    return undefined;
+  }
+}
+
+export function startProjectiles() {
+  system.runInterval(() => {
+    for (let i = list.length - 1; i >= 0; i--) {
+      const p = list[i];
+      p.age!++;
+      p.ttl--;
+      let dead = p.ttl <= 0;
+      if (!dead && p.homing) {
+        const t = homingTarget(p);
+        if (t) {
+          const speed = Math.hypot(p.vel.x, p.vel.y, p.vel.z);
+          const want = mul(norm(sub({ ...t.location, y: t.location.y + 1 }, p.pos)), speed);
+          p.vel = add(mul(p.vel, 1 - p.homing), mul(want, p.homing));
+        }
+      }
+      // sub-passos de 0,5 bloco
+      const speed = Math.hypot(p.vel.x, p.vel.y, p.vel.z);
+      const steps = Math.max(1, Math.ceil(speed / 0.5));
+      const step = mul(p.vel, 1 / steps);
+      for (let s = 0; s < steps && !dead; s++) {
+        p.pos = add(p.pos, step);
+        let block;
+        try {
+          block = p.dim.getBlock(p.pos);
+        } catch {
+          block = undefined;
+        }
+        if (!block) {
+          dead = true; // fora do mundo carregado
+          break;
+        }
+        if (!block.isAir && !block.isLiquid && !block.typeId.includes("grass") && !block.typeId.includes("flower")) {
+          p.onHit(p.pos);
+          dead = true;
+          break;
+        }
+        const t = findTarget(p);
+        if (t) {
+          p.hitSet!.add(t.id);
+          p.onHit(p.pos, t);
+          if (!p.pierce) {
+            dead = true;
+            break;
+          }
+        }
+      }
+      if (!dead && (!p.trailEvery || p.age! % p.trailEvery === 0)) particle(p.dim, p.particle, p.pos);
+      if (dead) list.splice(i, 1);
+    }
+  }, 1);
+}
+
+export const activeProjectiles = () => list.length;

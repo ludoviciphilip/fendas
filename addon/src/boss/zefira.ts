@@ -1,0 +1,415 @@
+import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { worldGet, worldSet } from "../core/data";
+import {
+  DIM_ARQ,
+  alive,
+  broadcast,
+  dealDamage,
+  distXZ,
+  dot,
+  living,
+  log,
+  msg,
+  norm,
+  now,
+  particle,
+  ring,
+  sound,
+  sub,
+} from "../core/util";
+import { BELL_POS, PILLARS, TRONO, arqDim } from "../realm/arquipelago";
+import { hurtHooks } from "../combat/combat";
+import { launch } from "../combat/projectiles";
+import { spawnMob, rewardItems } from "../realm/mobs";
+import { addXp } from "../combat/state";
+import { makeKey, makeLegendary, Legendary } from "../core/items";
+
+const BOSS = "fendas:zefira";
+const ARENA_R = 22;
+
+interface State {
+  e: Entity;
+  phase: number;
+  next: number;
+  busyUntil: number;
+  stunUntil: number;
+  pillarCd: number;
+  emptyTicks: number;
+  addsAlive: boolean;
+}
+let S: State | undefined;
+export const bossState = () => S;
+export function despawnBoss() {
+  try {
+    for (const e of arqDim().getEntities({ type: BOSS })) e.remove();
+    for (const e of arqDim().getEntities({ tags: ["zefira_add"] })) e.remove();
+  } catch {}
+  S = undefined;
+}
+
+export const bossHooks: ((players: Player[]) => void)[] = [];
+
+function arenaPlayers(): Player[] {
+  try {
+    return arqDim()
+      .getPlayers({ location: TRONO.c, maxDistance: 34 })
+      .filter((p) => distXZ(p.location, TRONO.c) <= ARENA_R + 4);
+  } catch {
+    return [];
+  }
+}
+
+function hpFrac(e: Entity) {
+  const h = e.getComponent("minecraft:health");
+  return h ? h.currentValue / h.effectiveMax : 1;
+}
+
+export function summonZefira(p?: Player): boolean {
+  if (S && alive(S.e)) {
+    if (p) msg(p, "§7Zéfira já está aqui.");
+    return false;
+  }
+  const cdUntil = worldGet<number>("zefira_cd", 0);
+  if (Date.now() < cdUntil) {
+    if (p) msg(p, `§7O sino está mudo. Tente em ${Math.ceil((cdUntil - Date.now()) / 60000)} min.`);
+    return false;
+  }
+  const dim = arqDim();
+  const players = arenaPlayers();
+  const n = Math.max(1, players.length);
+  let e: Entity;
+  try {
+    e = dim.spawnEntity(BOSS, { x: TRONO.c.x + 0.5, y: TRONO.c.y + 1, z: TRONO.c.z + 0.5 });
+  } catch (err) {
+    log("falha ao invocar Zéfira", String(err));
+    return false;
+  }
+  e.setDynamicProperty("fendas:hpmul", 1 + 0.6 * (n - 1));
+  e.setDynamicProperty("fendas:postmax", 400);
+  e.addTag("fendas_inimigo");
+  try {
+    e.nameTag = "§bZéfira, a Rainha da Tempestade";
+  } catch {}
+  S = { e, phase: 1, next: now() + 60, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false };
+  for (const pl of players)
+    try {
+      pl.onScreenDisplay.setTitle("§bZéfira", { subtitle: "§7a Rainha da Tempestade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
+    } catch {}
+  sound(dim, "mob.wither.spawn", TRONO.c, 1, 1.3);
+  ring(dim, "minecraft:white_smoke_particle", { ...TRONO.c, y: TRONO.c.y + 1.2 }, 4, 30);
+  return true;
+}
+
+// ---------------- ataques ----------------
+function nearestPlayer(e: Entity): Player | undefined {
+  let best: Player | undefined;
+  let bd = 1e9;
+  for (const p of arenaPlayers()) {
+    const d = distXZ(p.location, e.location);
+    if (d < bd) {
+      bd = d;
+      best = p;
+    }
+  }
+  return best;
+}
+
+function telegraph(dim: Dimension, c: Vector3, ticks: number, r: number, part: string, done: () => void) {
+  let t = 0;
+  const id = system.runInterval(() => {
+    t += 4;
+    ring(dim, part, { ...c, y: c.y + 0.2 }, r * (t / ticks), 18);
+    if (t >= ticks) {
+      system.clearRun(id);
+      done();
+    }
+  }, 4);
+}
+
+function rajada(st: State) {
+  const e = st.e;
+  const t = nearestPlayer(e);
+  if (!t) return;
+  const dim = e.dimension;
+  const fwd = norm(sub(t.location, e.location));
+  sound(dim, "mob.breeze.charge", e.location, 1, 0.8);
+  st.busyUntil = now() + 26;
+  telegraph(dim, e.location, 20, 3, "minecraft:white_smoke_particle", () => {
+    if (!alive(e)) return;
+    for (let i = 1; i < 9; i++) particle(dim, "minecraft:wind_explosion_emitter", { x: e.location.x + fwd.x * i, y: e.location.y + 1, z: e.location.z + fwd.z * i });
+    for (const p of arenaPlayers()) {
+      const to = sub(p.location, e.location);
+      const d = Math.hypot(to.x, to.z);
+      if (d > 9) continue;
+      const n = norm({ x: to.x, y: 0, z: to.z });
+      if (dot(n, { x: fwd.x, y: 0, z: fwd.z }) < 0.5) continue;
+      if (dealDamage(p, 4, e, "entityAttack")) {
+        try {
+          p.applyKnockback({ x: n.x * 1.6, z: n.z * 1.6 }, 0.35);
+        } catch {}
+      }
+    }
+    sound(dim, "mob.breeze.wind_burst", e.location, 1, 0.9);
+  });
+}
+
+function plumas(st: State) {
+  const e = st.e;
+  const t = nearestPlayer(e);
+  if (!t) return;
+  const dim = e.dimension;
+  st.busyUntil = now() + 16;
+  sound(dim, "mob.breeze.shoot", e.location, 1, 1.2);
+  for (let i = 0; i < 6; i++) particle(dim, "minecraft:endrod", { ...e.location, y: e.location.y + 2 + i * 0.2 });
+  system.runTimeout(() => {
+    if (!alive(e) || !alive(t)) return;
+    const origin = { ...e.location, y: e.location.y + 2 };
+    const base = norm(sub({ ...t.location, y: t.location.y + 1 }, origin));
+    const yaw = Math.atan2(base.z, base.x);
+    for (const off of [-0.45, -0.27, -0.09, 0.09, 0.27, 0.45]) {
+      const a = yaw + off;
+      const dir = { x: Math.cos(a), y: base.y, z: Math.sin(a) };
+      launch({
+        dim,
+        pos: origin,
+        vel: { x: dir.x * 0.8, y: dir.y * 0.8, z: dir.z * 0.8 },
+        owner: e,
+        ttl: 45,
+        radius: 0.6,
+        particle: "minecraft:endrod",
+        hits: "jogadores",
+        onHit: (_pos, target) => {
+          if (target) dealDamage(target, 3, e, "projectile");
+        },
+      });
+    }
+  }, 12);
+}
+
+function olho(st: State) {
+  const e = st.e;
+  const dim = e.dimension;
+  st.busyUntil = now() + 70;
+  sound(dim, "mob.breeze.idle_ground", e.location, 1, 0.5);
+  for (const p of arenaPlayers()) msg(p, "§c§lO OLHO DO FURACÃO! §r§7Afaste-se ou esquive na hora certa!");
+  let t = 0;
+  const id = system.runInterval(() => {
+    t += 5;
+    if (!alive(e)) {
+      system.clearRun(id);
+      return;
+    }
+    ring(dim, "minecraft:white_smoke_particle", { ...e.location, y: e.location.y + 0.5 }, 16 - (t / 50) * 11, 26);
+    for (const p of arenaPlayers()) {
+      const to = sub(e.location, p.location);
+      const n = norm({ x: to.x, y: 0, z: to.z });
+      if (Math.hypot(to.x, to.z) > 2.5)
+        try {
+          p.applyKnockback({ x: n.x * 0.45, z: n.z * 0.45 }, 0);
+        } catch {}
+    }
+    if (t >= 50) {
+      system.clearRun(id);
+      particle(dim, "minecraft:huge_explosion_emitter", e.location);
+      sound(dim, "random.explode", e.location, 1, 0.8);
+      for (const p of arenaPlayers()) {
+        const to = sub(p.location, e.location);
+        if (Math.hypot(to.x, to.z) > 5) continue;
+        if (dealDamage(p, 8, e, "entityExplosion")) {
+          const n = norm({ x: to.x, y: 0, z: to.z });
+          try {
+            p.applyKnockback({ x: n.x * 1.4, z: n.z * 1.4 }, 0.5);
+          } catch {}
+        }
+      }
+    }
+  }, 5);
+}
+
+function raios(st: State) {
+  const e = st.e;
+  const dim = e.dimension;
+  st.busyUntil = now() + 30;
+  const targets = arenaPlayers().slice(0, 3);
+  for (const p of targets) {
+    const mark = { ...p.location };
+    telegraph(dim, mark, 24, 2.2, "minecraft:electric_spark_particle", () => {
+      try {
+        dim.spawnEntity("minecraft:lightning_bolt", mark);
+      } catch {}
+    });
+  }
+  sound(dim, "ambient.weather.thunder", e.location, 0.6, 1.2);
+}
+
+function phaseCheck(st: State) {
+  const f = hpFrac(st.e);
+  const dim = st.e.dimension;
+  if (st.phase === 1 && f <= 0.66) {
+    st.phase = 2;
+    for (const p of arenaPlayers())
+      try {
+        p.onScreenDisplay.setTitle("§bO Vendaval", { subtitle: "§7Derrote os Brisantes para romper o escudo", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+      } catch {}
+    for (const dx of [-4, 4]) spawnMob(dim, "brisante", { x: st.e.location.x + dx, y: st.e.location.y + 1, z: st.e.location.z }, { tag: "zefira_add", hpmul: 1.5, name: "§bBrisante da Tempestade" });
+    st.addsAlive = true;
+  } else if (st.phase === 2 && f <= 0.33) {
+    st.phase = 3;
+    for (const p of arenaPlayers())
+      try {
+        p.onScreenDisplay.setTitle("§9A Tempestade", { subtitle: "§7Dois de vocês nos pilares opostos a derrubam!", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
+      } catch {}
+    sound(dim, "ambient.weather.thunder", st.e.location, 1, 0.7);
+  }
+}
+
+function pillarsTick(st: State) {
+  const dim = st.e.dimension;
+  const t = now();
+  const ps = arenaPlayers();
+  const on = PILLARS.map((pl) => ps.some((p) => Math.abs(p.location.x - (pl.x + 0.5)) <= 1.7 && Math.abs(p.location.z - (pl.z + 0.5)) <= 1.7 && p.location.y >= pl.y - 0.2 && p.location.y <= pl.y + 2));
+  for (let i = 0; i < 4; i++) {
+    const pl = PILLARS[i];
+    if (tickN % 5 === 0) particle(dim, on[i] ? "minecraft:villager_happy" : "minecraft:electric_spark_particle", { x: pl.x + 0.5, y: pl.y + 1.4, z: pl.z + 0.5 });
+  }
+  if (t < st.pillarCd) return;
+  if ((on[0] && on[1]) || (on[2] && on[3])) {
+    st.pillarCd = t + 400;
+    st.stunUntil = t + 120;
+    try {
+      dim.spawnEntity("minecraft:lightning_bolt", st.e.location);
+      st.e.addEffect("slowness", 120, { amplifier: 10, showParticles: false });
+      st.e.addEffect("weakness", 120, { amplifier: 3, showParticles: false });
+    } catch {}
+    for (const p of ps)
+      try {
+        p.onScreenDisplay.setTitle("§eDERRUBADA!", { subtitle: "§7Dano em dobro por 6 s", fadeInDuration: 2, stayDuration: 30, fadeOutDuration: 6 });
+      } catch {}
+  }
+}
+
+let tickN = 0;
+function tick() {
+  tickN++;
+  if (!S) {
+    // adota uma Zéfira existente (ex.: depois de reiniciar o servidor)
+    try {
+      const found = arqDim().getEntities({ type: BOSS });
+      if (found.length) {
+        const e = found[0];
+        const f = hpFrac(e);
+        S = { e, phase: f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1, next: now() + 40, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false };
+        for (const extra of found.slice(1)) extra.remove();
+      }
+    } catch {}
+    return;
+  }
+  const st = S;
+  if (!alive(st.e)) {
+    S = undefined;
+    return;
+  }
+  const e = st.e;
+  const t = now();
+  // coleira
+  if (distXZ(e.location, TRONO.c) > ARENA_R - 1 || e.location.y < TRONO.c.y - 2) {
+    e.teleport({ x: TRONO.c.x + 0.5, y: TRONO.c.y + 1, z: TRONO.c.z + 0.5 });
+  }
+  // reset sem jogadores
+  const ps = arenaPlayers();
+  if (!ps.length) {
+    st.emptyTicks += 2;
+    if (st.emptyTicks > 600) {
+      e.remove();
+      for (const a of e.dimension.getEntities({ tags: ["zefira_add"] })) a.remove();
+      S = undefined;
+      broadcast("§7Zéfira se dissolve no vento… (ninguém ficou na arena)");
+      return;
+    }
+  } else st.emptyTicks = 0;
+  // escudo da fase 2
+  if (st.addsAlive) {
+    st.addsAlive = e.dimension.getEntities({ tags: ["zefira_add"] }).some(living);
+    if (tickN % 3 === 0) ring(e.dimension, "minecraft:blue_flame_particle", { ...e.location, y: e.location.y + 1 }, 1.4, 12);
+  }
+  phaseCheck(st);
+  if (st.phase >= 3) pillarsTick(st);
+  if (t < st.stunUntil) {
+    if (tickN % 3 === 0) particle(e.dimension, "minecraft:critical_hit_emitter", { ...e.location, y: e.location.y + 2.5 });
+    return;
+  }
+  if (t >= st.next && t >= st.busyUntil && ps.length) {
+    const pool: [() => void, number][] = [
+      [() => rajada(st), 3],
+      [() => plumas(st), 3],
+    ];
+    if (st.phase >= 2) pool.push([() => olho(st), 2]);
+    if (st.phase >= 3) pool.push([() => raios(st), 3]);
+    const tot = pool.reduce((s, x) => s + x[1], 0);
+    let r = Math.random() * tot;
+    for (const [fn, w] of pool) {
+      r -= w;
+      if (r <= 0) {
+        fn();
+        break;
+      }
+    }
+    st.next = t + (st.phase === 1 ? 80 : st.phase === 2 ? 65 : 50);
+  }
+}
+
+function onDeath(dead: Entity) {
+  let loc: Vector3;
+  try {
+    loc = dead.location;
+  } catch {
+    loc = TRONO.c;
+  }
+  S = undefined;
+  const players = arqDim().getPlayers({ location: TRONO.c, maxDistance: 40 });
+  const first = !worldGet<boolean>("zefira_derrotada", false);
+  worldSet("zefira_derrotada", true);
+  worldSet("zefira_cd", Date.now() + 10 * 60 * 1000);
+  const legs: Legendary[] = ["lamina", "arco", "cajado", "asa"];
+  for (const p of players) {
+    addXp(p, 1500, "Zéfira");
+    rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
+    try {
+      p.onScreenDisplay.setTitle("§6Tempestade Domada", { subtitle: first ? "§eA Era II começou: nível máximo 35" : "§7Zéfira voltará", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
+    } catch {}
+  }
+  for (const h of bossHooks) h(players);
+  broadcast(`§6★ Zéfira, a Rainha da Tempestade, foi derrotada por ${players.map((p) => p.name).join(", ") || "alguém"}!`);
+  if (first) broadcast("§e§lA ERA II COMEÇOU. §r§7O nível máximo agora é 35. O sino do Trono fica mudo por 10 minutos.");
+  try {
+    for (let i = 0; i < 20; i++) particle(arqDim(), "minecraft:totem_particle", { x: loc.x + Math.random() * 4 - 2, y: loc.y + Math.random() * 3, z: loc.z + Math.random() * 4 - 2 });
+  } catch {}
+}
+
+export function isBellAt(dimId: string, x: number, y: number, z: number) {
+  return dimId === DIM_ARQ && x === BELL_POS.x && y === BELL_POS.y && z === BELL_POS.z;
+}
+
+export function startBoss() {
+  hurtHooks.push((ev) => {
+    if (ev.hurtEntity.typeId !== BOSS || !S) return;
+    if (S.addsAlive) {
+      ev.cancel = true;
+      return;
+    }
+    if (now() < S.stunUntil) ev.damage *= 2;
+    // não pode ser empurrada para fora / dano de queda/void ignorado
+    const c = ev.damageSource.cause;
+    if (c === "fall" || c === "void" || c === "lightning" || c === "suffocation") ev.cancel = true;
+  });
+  world.afterEvents.entityDie.subscribe((ev) => {
+    if (ev.deadEntity.typeId === BOSS) onDeath(ev.deadEntity);
+  });
+  system.runInterval(() => {
+    try {
+      tick();
+    } catch (e) {
+      log("boss tick", String(e));
+    }
+  }, 2);
+}

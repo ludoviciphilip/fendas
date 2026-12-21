@@ -1,0 +1,185 @@
+import {
+  CommandPermissionLevel,
+  CustomCommandParamType,
+  CustomCommandStatus,
+  EquipmentSlot,
+  Player,
+  system,
+  world,
+} from "@minecraft/server";
+import { DIM_ARQ, DIM_EXP, alive, log, msg, norm, sub } from "./core/util";
+import { flushDirty, forget, getData, markDirty, saveData } from "./core/data";
+import { startCombat } from "./combat/combat";
+import { startProjectiles } from "./combat/projectiles";
+import { startVfx } from "./combat/vfx";
+import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp } from "./combat/state";
+import { castSelected, cycleAbility, startAbilities } from "./classes/abilities";
+import { startMobs } from "./realm/mobs";
+import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, startRealm } from "./realm/arquipelago";
+import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
+import { startExpeditions } from "./dungeon/expedicao";
+import { ensureDaily, startQuests } from "./quests/quests";
+import { altarMenu, classMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
+import { runSelfTest } from "./test/selftest";
+
+// ---------------- registro (startup) ----------------
+system.beforeEvents.startup.subscribe((ev) => {
+  const cr = ev.customCommandRegistry;
+  cr.registerCommand(
+    { name: "fendas:menu", description: "Abre o Diário do Andarilho", permissionLevel: CommandPermissionLevel.Any },
+    (origin) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId === "minecraft:player") system.run(() => void openDiario(p as Player));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    { name: "fendas:arquipelago", description: "Viaja ao Arquipélago Celeste (admin)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId === "minecraft:player") system.run(() => void goArq(p as Player));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:xp",
+      description: "Dá XP do Fendas (admin)",
+      permissionLevel: CommandPermissionLevel.Admin,
+      mandatoryParameters: [{ name: "quantidade", type: CustomCommandParamType.Integer }],
+    },
+    (origin, amount: number) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId === "minecraft:player") system.run(() => addXp(p as Player, amount, "admin"));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+});
+
+// ---------------- jogadores ----------------
+function onJoin(p: Player) {
+  const d = getData(p);
+  const hours = (Date.now() - d.lastSeen) / 3.6e6;
+  if (hours > 0.25) {
+    d.rest = Math.min(1500, d.rest + Math.floor(hours * 50));
+    markDirty(p);
+  }
+  const r = getRT(p);
+  r.st = maxSt(d);
+  r.mp = maxMp(d);
+  r.vigorApplied = -1;
+  applyVigor(p);
+  ensureDaily(p);
+  starterKit(p);
+  if (d.rest > 0) msg(p, `§dXP de descanso: +${Math.floor(d.rest)} §7(dobra o XP ganho até acabar)`);
+}
+
+function onItemUse(p: Player, typeId: string) {
+  const d = getData(p);
+  switch (typeId) {
+    case "fendas:emblema":
+      if (!d.cls) void classMenu(p);
+      else if (p.isSneaking) cycleAbility(p);
+      else castSelected(p);
+      break;
+    case "fendas:diario":
+      void openDiario(p);
+      break;
+    case "fendas:fragmento_fenda": {
+      const dim = p.dimension.id;
+      if (dim === DIM_ARQ) goHome(p);
+      else if (dim === DIM_EXP) msg(p, "§7Dentro das ruínas o Fragmento não funciona. Use o portal azul da entrada.");
+      else void goArq(p);
+      break;
+    }
+  }
+}
+
+// ---------------- mundo ----------------
+let started = false;
+function start() {
+  if (started) return;
+  started = true;
+  startCombat();
+  startProjectiles();
+  startVfx();
+  startAbilities();
+  startMobs();
+  startRealm();
+  startBoss();
+  startExpeditions();
+  startQuests();
+
+  world.afterEvents.playerSpawn.subscribe((ev) => {
+    if (ev.initialSpawn) onJoin(ev.player);
+    else {
+      getRT(ev.player).vigorApplied = -1;
+      applyVigor(ev.player);
+    }
+  });
+  world.beforeEvents.playerLeave.subscribe((ev) => {
+    const p = ev.player;
+    const d = getData(p);
+    d.lastSeen = Date.now();
+    const id = p.id;
+    try {
+      p.setDynamicProperty("fendas:p", JSON.stringify(d));
+    } catch {}
+    system.run(() => {
+      forget(id);
+      dropRT(id);
+    });
+  });
+
+  world.afterEvents.itemUse.subscribe((ev) => {
+    const id = ev.itemStack?.typeId;
+    if (id?.startsWith("fendas:")) onItemUse(ev.source, id);
+  });
+
+  world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    if (!ev.isFirstEvent) return;
+    const b = ev.block;
+    const dim = b.dimension.id;
+    const p = ev.player;
+    if (dim === DIM_ARQ) {
+      const at = (q: { x: number; y: number; z: number }) => b.x === q.x && b.y === q.y && b.z === q.z;
+      let action: (() => void) | undefined;
+      if (at(BOARD_POS)) action = () => void questList(p, true);
+      else if (at(ALTAR_POS)) action = () => void altarMenu(p);
+      else if (at(SHOP_POS)) action = () => void shopMenu(p);
+      else if (isBellAt(dim, b.x, b.y, b.z)) action = () => void summonZefira(p);
+      if (action) {
+        ev.cancel = true;
+        system.run(action);
+      }
+    }
+  });
+
+  // Arco do Céu Partido: flechas empurram
+  world.afterEvents.projectileHitEntity.subscribe((ev) => {
+    const src = ev.source;
+    if (src?.typeId !== "minecraft:player") return;
+    const target = ev.getEntityHit()?.entity;
+    if (!alive(target)) return;
+    try {
+      const bow = (src as Player).getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      if (!bow?.getLore().some((l) => l.includes("fendas:arco"))) return;
+      const dir = norm(sub(target.location, src.location));
+      target.applyKnockback({ x: dir.x * 1.4, z: dir.z * 1.4 }, 0.3);
+    } catch {}
+  });
+
+  system.afterEvents.scriptEventReceive.subscribe((ev) => {
+    if (ev.id === "fendas:teste") void runSelfTest(ev.message.trim());
+    if (ev.id === "fendas:salvar") flushDirty();
+  });
+
+  system.runInterval(() => flushDirty(), 200);
+
+  for (const p of world.getAllPlayers()) onJoin(p);
+  log("Fendas v0.1 carregado.");
+}
+
+world.afterEvents.worldLoad.subscribe(() => start());
+
+export { saveData };

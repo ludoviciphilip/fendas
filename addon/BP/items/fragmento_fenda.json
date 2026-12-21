@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:fragmento_fenda",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_fragmento_fenda",
+      "minecraft:display_name": {
+        "value": "Fragmento de Fenda"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:cooldown": {
+        "category": "fendas_fragmento",
+        "duration": 3
+      },
+      "minecraft:glint": true
+    }
+  }
+}

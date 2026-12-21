@@ -1,0 +1,369 @@
+import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { getData, worldGet, worldSet } from "../core/data";
+import { alive, broadcast, dealDamage, distXZ, log, msg, now, particle, playersNear, rand, sound } from "../core/util";
+import { addXp } from "../combat/state";
+import { hurtHooks } from "../combat/combat";
+
+export interface MobKind {
+  name: string;
+  type: string;
+  hpmul: number;
+  dmgmul: number;
+  postmax: number;
+  xp: number;
+  effects?: [string, number][]; // efeito, amplificador (permanente)
+  drops?: [string, number, number, number][]; // item, chance, min, max
+}
+
+export const MOBS: Record<string, MobKind> = {
+  gaivoto: {
+    name: "Gaivoto",
+    type: "minecraft:phantom",
+    hpmul: 1,
+    dmgmul: 1,
+    postmax: 60,
+    xp: 10,
+    effects: [["fire_resistance", 0]],
+    drops: [["fendas:pena_celeste", 0.45, 1, 2]],
+  },
+  brisante: {
+    name: "Brisante",
+    type: "minecraft:breeze",
+    hpmul: 1.2,
+    dmgmul: 1,
+    postmax: 80,
+    xp: 14,
+    drops: [["fendas:cristal_brisa", 0.55, 1, 2], ["fendas:pena_celeste", 0.2, 1, 1]],
+  },
+  sentinela: {
+    name: "Sentinela de Pedra",
+    type: "minecraft:husk",
+    hpmul: 2.5,
+    dmgmul: 1.5,
+    postmax: 220,
+    xp: 18,
+    effects: [["slowness", 0], ["fire_resistance", 0]],
+    drops: [["fendas:pena_celeste", 0.35, 1, 2], ["minecraft:iron_ingot", 0.3, 1, 2]],
+  },
+  andarilho: {
+    name: "Andarilho Partido",
+    type: "minecraft:vindicator",
+    hpmul: 1.5,
+    dmgmul: 1,
+    postmax: 140,
+    xp: 20,
+    drops: [["fendas:pena_celeste", 0.5, 1, 3]],
+  },
+  arqueiro_partido: {
+    name: "Arqueiro Partido",
+    type: "minecraft:stray",
+    hpmul: 1.2,
+    dmgmul: 1,
+    postmax: 80,
+    xp: 12,
+    effects: [["fire_resistance", 0]],
+    drops: [["fendas:pena_celeste", 0.3, 1, 1]],
+  },
+  enxame: {
+    name: "Enxame",
+    type: "minecraft:cave_spider",
+    hpmul: 1,
+    dmgmul: 0.8,
+    postmax: 30,
+    xp: 6,
+    drops: [["minecraft:honeycomb", 0.25, 1, 1]],
+  },
+  // mobs de expedição
+  guardiao: { name: "Guardião das Ruínas", type: "minecraft:vindicator", hpmul: 6, dmgmul: 1.3, postmax: 300, xp: 60 },
+  colosso: { name: "Colosso das Ruínas", type: "minecraft:ravager", hpmul: 2.5, dmgmul: 1.2, postmax: 500, xp: 90 },
+  morto_ruina: { name: "Morto das Ruínas", type: "minecraft:zombie", hpmul: 1, dmgmul: 1, postmax: 80, xp: 8, effects: [["fire_resistance", 0]] },
+  esqueleto_ruina: { name: "Atirador das Ruínas", type: "minecraft:skeleton", hpmul: 1, dmgmul: 1, postmax: 60, xp: 8, effects: [["fire_resistance", 0]] },
+};
+
+export const XP_DEFAULT_MONSTER = 8;
+
+// --------------- Nomeados (Nemesis) ---------------
+export interface Nemesis {
+  id: string;
+  name: string;
+  title: string;
+  kind: string;
+  rank: number;
+  affixes: string[];
+  kills: string[];
+  defeated: boolean;
+}
+
+const NAMES = ["Krag", "Velha Ossa", "Murmúrio", "Tarrasco", "Brenna", "Vulto", "Gorvak", "Sibila", "Dente-Torto", "Askel", "Moira", "Rasgo", "Ferrugem", "Halda", "Cinzento"];
+const TITLES = ["o Asa-Quebrada", "a Faminta", "o Sem-Rosto", "Quebra-Pontes", "a Tempestuosa", "o Eco do Vazio", "Mão-de-Ferro", "o Último Vigia", "a Que Não Cai"];
+export const AFFIXES: Record<string, string> = {
+  veloz: "§bVeloz",
+  blindado: "§7Blindado",
+  vampirico: "§4Vampírico",
+  explosivo: "§cExplosivo",
+  invocador: "§5Invocador",
+};
+
+export function nemesisAll(): Record<string, Nemesis> {
+  return worldGet<Record<string, Nemesis>>("nemesis", {});
+}
+function nemesisSave(all: Record<string, Nemesis>) {
+  worldSet("nemesis", all);
+}
+
+export function createNemesis(kind?: string): Nemesis {
+  const all = nemesisAll();
+  const k = kind ?? rand.pick(["andarilho", "sentinela", "brisante", "arqueiro_partido"]);
+  const affs = Object.keys(AFFIXES);
+  const a1 = rand.pick(affs);
+  const list = [a1];
+  if (rand.chance(0.4)) {
+    const a2 = rand.pick(affs.filter((x) => x !== a1));
+    list.push(a2);
+  }
+  const n: Nemesis = {
+    id: "n" + Date.now().toString(36) + rand.int(0, 999),
+    name: rand.pick(NAMES),
+    title: rand.pick(TITLES),
+    kind: k,
+    rank: 1,
+    affixes: list,
+    kills: [],
+    defeated: false,
+  };
+  all[n.id] = n;
+  nemesisSave(all);
+  return n;
+}
+
+export function nemesisLabel(n: Nemesis) {
+  return `§6${n.name}, ${n.title}${n.rank > 1 ? ` §e[Rank ${n.rank}]` : ""}`;
+}
+
+/** nomeado matou (derrubou) um jogador: sobe de rank e ganha título */
+export function nemesisVictory(killer: Entity, victim: Player) {
+  const id = killer.getDynamicProperty("fendas:nemesis");
+  if (typeof id !== "string") return;
+  const all = nemesisAll();
+  const n = all[id];
+  if (!n) return;
+  n.rank++;
+  n.kills.push(victim.name);
+  n.title = `Matador de ${victim.name}`;
+  nemesisSave(all);
+  try {
+    killer.nameTag = nemesisLabel(n);
+    killer.setDynamicProperty("fendas:hpmul", 4 + n.rank);
+    killer.setDynamicProperty("fendas:dmgmul", 1.4 + 0.15 * n.rank);
+  } catch {}
+  broadcast(`§4☠ ${n.name} derrubou ${victim.name} e agora é conhecido como §6${n.name}, ${n.title}§4.`);
+}
+
+// --------------- spawn ---------------
+export function spawnMob(dim: Dimension, kind: string, loc: Vector3, extra?: { hpmul?: number; dmgmul?: number; tag?: string; name?: string }): Entity | undefined {
+  const k = MOBS[kind];
+  if (!k) return undefined;
+  let e: Entity;
+  try {
+    e = dim.spawnEntity(k.type, loc);
+  } catch (err) {
+    log("falha ao spawnar", kind, String(err));
+    return undefined;
+  }
+  e.addTag("fendas_mob");
+  if (extra?.tag) e.addTag(extra.tag);
+  e.setDynamicProperty("fendas:kind", kind);
+  e.setDynamicProperty("fendas:hpmul", k.hpmul * (extra?.hpmul ?? 1));
+  e.setDynamicProperty("fendas:dmgmul", k.dmgmul * (extra?.dmgmul ?? 1));
+  e.setDynamicProperty("fendas:postmax", k.postmax);
+  try {
+    e.nameTag = extra?.name ?? "§f" + k.name;
+  } catch {}
+  for (const [eff, amp] of k.effects ?? []) {
+    try {
+      e.addEffect(eff, 20000000, { amplifier: amp, showParticles: false });
+    } catch {}
+  }
+  return e;
+}
+
+export function spawnNemesis(dim: Dimension, n: Nemesis, loc: Vector3): Entity | undefined {
+  const e = spawnMob(dim, n.kind, loc, { hpmul: 4 + n.rank, dmgmul: 1.4 + 0.15 * n.rank, tag: "fendas_nomeado", name: nemesisLabel(n) });
+  if (!e) return undefined;
+  e.setDynamicProperty("fendas:nemesis", n.id);
+  e.setDynamicProperty("fendas:postmax", 300);
+  for (const a of n.affixes) {
+    try {
+      if (a === "veloz") e.addEffect("speed", 20000000, { amplifier: 1, showParticles: false });
+      if (a === "blindado") e.addEffect("resistance", 20000000, { amplifier: 0, showParticles: false });
+    } catch {}
+  }
+  sound(dim, "mob.wither.spawn", loc, 0.4, 1.4);
+  for (const p of playersNear(dim, loc, 48)) msg(p, `§6Um Nomeado surgiu: ${nemesisLabel(n)} §7(${n.affixes.map((a) => AFFIXES[a]).join("§7, ")}§7)`);
+  return e;
+}
+
+export function livingNemesisEntities(dim: Dimension): Entity[] {
+  try {
+    return dim.getEntities({ tags: ["fendas_nomeado"] });
+  } catch {
+    return [];
+  }
+}
+
+// --------------- morte / XP / loot ---------------
+export const killHooks: ((killer: Player, dead: Entity, kind: string) => void)[] = [];
+
+function killerOf(src: { damagingEntity?: Entity; damagingProjectile?: Entity }): Player | undefined {
+  const d = src.damagingEntity;
+  if (d && d.typeId === "minecraft:player") return d as Player;
+  return undefined;
+}
+
+export function startMobs() {
+  world.afterEvents.entityDie.subscribe((ev) => {
+    const dead = ev.deadEntity;
+    const killer = killerOf(ev.damageSource);
+    let kind = "";
+    let loc: Vector3;
+    let dim: Dimension;
+    let isNemesis: string | undefined;
+    let isMonster = false;
+    try {
+      const k = dead.getDynamicProperty("fendas:kind");
+      kind = typeof k === "string" ? k : "";
+      const n = dead.getDynamicProperty("fendas:nemesis");
+      isNemesis = typeof n === "string" ? n : undefined;
+      loc = dead.location;
+      dim = dead.dimension;
+      isMonster = dead.matches({ families: ["monster"] });
+    } catch {
+      return;
+    }
+    const custom = MOBS[kind];
+    if (!killer) {
+      if (isNemesis) markNemesisLoose(isNemesis);
+      return;
+    }
+    // XP
+    let xp = 0;
+    if (custom) xp = custom.xp;
+    else if (isMonster) xp = XP_DEFAULT_MONSTER;
+    if (isNemesis) xp = 150;
+    if (dead.typeId === "fendas:zefira") xp = 0; // o boss distribui XP próprio
+    if (xp > 0) {
+      addXp(killer, xp);
+      for (const o of playersNear(dim, loc, 32)) if (o.id !== killer.id) addXp(o, xp * 0.7);
+    }
+    // loot
+    for (const [item, ch, lo, hi] of custom?.drops ?? []) {
+      if (Math.random() < ch) {
+        try {
+          dim.spawnItem(new ItemStack(item, lo + Math.floor(Math.random() * (hi - lo + 1))), loc);
+        } catch {}
+      }
+    }
+    if (isNemesis) {
+      const all = nemesisAll();
+      const n = all[isNemesis];
+      if (n) {
+        n.defeated = true;
+        nemesisSave(all);
+        broadcast(`§6★ ${killer.name} derrotou ${nemesisLabel(n)}§6!`);
+      }
+      try {
+        dim.spawnItem(new ItemStack("fendas:selo_vento", 1), loc);
+        dim.spawnItem(new ItemStack("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1)), loc);
+      } catch {}
+    }
+    for (const h of killHooks) {
+      try {
+        h(killer, dead, isNemesis ? "nomeado:" + isNemesis : kind || dead.typeId);
+      } catch (e) {
+        log("killHook", String(e));
+      }
+    }
+  });
+
+  // afixos de nomeados que reagem a dano
+  hurtHooks.push((ev) => {
+    const src = ev.damageSource.damagingEntity;
+    if (!src || ev.hurtEntity.typeId !== "minecraft:player") return;
+    if (!src.hasTag("fendas_nomeado")) return;
+    const id = src.getDynamicProperty("fendas:nemesis");
+    if (typeof id !== "string") return;
+    const n = nemesisAll()[id];
+    if (n?.affixes.includes("vampirico")) {
+      const amt = ev.damage * 0.5;
+      system.run(() => {
+        if (!alive(src)) return;
+        const h = src.getComponent("minecraft:health");
+        if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amt));
+        particle(src.dimension, "minecraft:heart_particle", { ...src.location, y: src.location.y + 2 });
+      });
+    }
+  });
+
+  // afixos ativos (Invocador) + brilho dos nomeados; Explosivo ao morrer
+  system.runInterval(() => {
+    for (const dimId of ["fendas:arquipelago", "fendas:expedicoes", "overworld"]) {
+      let dim: Dimension;
+      try {
+        dim = world.getDimension(dimId);
+      } catch {
+        continue;
+      }
+      for (const e of livingNemesisEntities(dim)) {
+        try {
+          particle(dim, "minecraft:villager_angry", { ...e.location, y: e.location.y + 2.3 });
+          const id = e.getDynamicProperty("fendas:nemesis");
+          const n = typeof id === "string" ? nemesisAll()[id] : undefined;
+          if (n?.affixes.includes("invocador") && now() % 200 < 20 && playersNear(dim, e.location, 16).length) {
+            for (let i = 0; i < 2; i++) spawnMob(dim, "enxame", { x: e.location.x + rand.int(-2, 2), y: e.location.y, z: e.location.z + rand.int(-2, 2) });
+          }
+        } catch {}
+      }
+    }
+  }, 20);
+
+  world.afterEvents.entityDie.subscribe((ev) => {
+    const e = ev.deadEntity;
+    let id: unknown, loc: Vector3, dim: Dimension;
+    try {
+      id = e.getDynamicProperty("fendas:nemesis");
+      loc = e.location;
+      dim = e.dimension;
+    } catch {
+      return;
+    }
+    if (typeof id !== "string") return;
+    const n = nemesisAll()[id];
+    if (n?.affixes.includes("explosivo")) {
+      system.runTimeout(() => {
+        try {
+          dim.createExplosion(loc, 3, { breaksBlocks: false });
+        } catch {}
+      }, 10);
+    }
+  });
+}
+
+function markNemesisLoose(_id: string) {
+  /* morreu sem jogador (queda etc.): continua "vivo" no registro, reaparece depois */
+}
+
+export function nearestPlayerDist(dim: Dimension, loc: Vector3) {
+  let best = 1e9;
+  for (const p of dim.getPlayers()) best = Math.min(best, distXZ(p.location, loc));
+  return best;
+}
+
+export function rewardItems(p: Player, items: ItemStack[]) {
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  for (const it of items) {
+    const left = inv?.addItem(it);
+    if (left) p.dimension.spawnItem(left, p.location);
+  }
+}
+
+export { dealDamage, getData };

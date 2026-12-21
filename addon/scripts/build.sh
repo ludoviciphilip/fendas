@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Compila o TypeScript, regenera assets e empacota .mcaddon em dist/
+set -euo pipefail
+cd "$(dirname "$0")/.."
+npx tsc -p . 
+npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
+  --external:@minecraft/server --external:@minecraft/server-ui \
+  --outfile=BP/scripts/main.js --log-level=warning
+/usr/bin/python3 scripts/gen_assets.py >/dev/null
+/usr/bin/python3 - <<'PY'
+import io, zipfile, pathlib
+root = pathlib.Path(".")
+(root / "dist").mkdir(exist_ok=True)
+def pack(folder):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted((root / folder).rglob("*")):
+            if f.is_file():
+                z.write(f, f.relative_to(root / folder).as_posix())
+    return buf.getvalue()
+with zipfile.ZipFile(root / "dist" / "Fendas.mcaddon", "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("Fendas_BP.mcpack", pack("BP"))
+    z.writestr("Fendas_RP.mcpack", pack("RP"))
+PY
+echo "build ok: dist/Fendas.mcaddon"

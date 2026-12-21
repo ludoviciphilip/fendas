@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""Gera manifestos, itens, entidade da Zéfira, dimensões, receitas, textos e texturas do Fendas.
+Rodar: /usr/bin/python3 scripts/gen_assets.py   (idempotente; UUIDs ficam em scripts/uuids.json)"""
+import json, os, random, uuid
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent
+BP, RP = ROOT / "BP", ROOT / "RP"
+VERSION = [0, 1, 0]
+MIN_ENGINE = [1, 26, 70]
+
+uf = ROOT / "scripts" / "uuids.json"
+U = json.loads(uf.read_text()) if uf.exists() else {}
+for k in ["bp_header", "bp_data", "bp_script", "rp_header", "rp_res"]:
+    U.setdefault(k, str(uuid.uuid4()))
+uf.write_text(json.dumps(U, indent=2))
+
+
+def w(path: Path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+# ---------------- manifestos ----------------
+w(BP / "manifest.json", {
+    "format_version": 2,
+    "header": {"name": "Fendas BP", "description": "Fendas — RPG cooperativo (lógica)", "uuid": U["bp_header"], "version": VERSION, "min_engine_version": MIN_ENGINE},
+    "modules": [
+        {"type": "data", "uuid": U["bp_data"], "version": VERSION},
+        {"type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": U["bp_script"], "version": VERSION},
+    ],
+    "dependencies": [
+        {"uuid": U["rp_header"], "version": VERSION},
+        {"module_name": "@minecraft/server", "version": "2.12.0"},
+        {"module_name": "@minecraft/server-ui", "version": "2.4.0"},
+    ],
+})
+w(RP / "manifest.json", {
+    "format_version": 2,
+    "header": {"name": "Fendas RP", "description": "Fendas — RPG cooperativo (visual)", "uuid": U["rp_header"], "version": VERSION, "min_engine_version": MIN_ENGINE},
+    "modules": [{"type": "resources", "uuid": U["rp_res"], "version": VERSION}],
+})
+
+# ---------------- dimensões ----------------
+for ident, biome, clouds in [("fendas:arquipelago", "minecraft:plains", 84), ("fendas:expedicoes", "minecraft:plains", None)]:
+    comps = {
+        "minecraft:dimension_height": {"min_y": 0, "height_range": 320},
+        "minecraft:generation": {"generator_type": "void"},
+        "minecraft:default_biome": {"biome": biome},
+    }
+    if clouds is not None:
+        comps["minecraft:clouds"] = {"height": clouds}
+    w(BP / "dimensions" / (ident.split(":")[1] + ".json"), {"format_version": "1.26.50", "minecraft:dimension": {"description": {"identifier": ident}, "components": comps}})
+
+# ---------------- itens ----------------
+ITEMS = {
+    # id: (nome, stack, extra components)
+    "emblema": ("Emblema da Classe", 1, {"minecraft:cooldown": {"category": "fendas_emblema", "duration": 0.3}, "minecraft:glint": True}),
+    "diario": ("Diário do Andarilho", 1, {}),
+    "fragmento_fenda": ("Fragmento de Fenda", 16, {"minecraft:cooldown": {"category": "fendas_fragmento", "duration": 3}, "minecraft:glint": True}),
+    "chave_expedicao": ("Chave de Expedição", 1, {}),
+    "pena_celeste": ("Pena Celeste", 64, {}),
+    "cristal_brisa": ("Cristal de Brisa", 64, {}),
+    "selo_vento": ("Selo do Vento", 16, {"minecraft:glint": True}),
+    "coracao_tempestade": ("Coração da Tempestade", 16, {"minecraft:glint": True, "minecraft:rarity": "epic"}),
+    "cajado_ventania": ("Cajado da Ventania", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "epic"}),
+}
+for iid, (name, stack, extra) in ITEMS.items():
+    comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}
+    comps.update(extra)
+    w(BP / "items" / f"{iid}.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": f"fendas:{iid}", "menu_category": {"category": "items"}}, "components": comps}})
+
+# ---------------- receitas ----------------
+def shaped(rid, pattern, key, result, count=1):
+    w(BP / "recipes" / f"{rid}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {
+        "description": {"identifier": f"fendas:{rid}"}, "tags": ["crafting_table"], "pattern": pattern,
+        "key": {k: {"item": v} for k, v in key.items()}, "unlock": [{"item": v} for v in list(key.values())[:1]],
+        "result": {"item": result, "count": count}}})
+
+shaped("fragmento_fenda", ["FLF", "LPL", "FLF"], {"F": "minecraft:feather", "L": "minecraft:lapis_lazuli", "P": "minecraft:ender_pearl"}, "fendas:fragmento_fenda")
+shaped("emblema", [" G ", "GBG", " G "], {"G": "minecraft:gold_ingot", "B": "minecraft:book"}, "fendas:emblema")
+shaped("diario", ["FB"], {"F": "minecraft:feather", "B": "minecraft:book"}, "fendas:diario")
+
+# ---------------- entidade: Zéfira ----------------
+w(BP / "entities" / "zefira.json", {
+    "format_version": "1.21.60",
+    "minecraft:entity": {
+        "description": {"identifier": "fendas:zefira", "is_spawnable": True, "is_summonable": True, "is_experimental": False},
+        "components": {
+            "minecraft:type_family": {"family": ["zefira", "monster", "mob", "boss"]},
+            "minecraft:health": {"value": 300, "max": 300},
+            "minecraft:attack": {"damage": 7},
+            "minecraft:movement": {"value": 0.27},
+            "minecraft:movement.basic": {},
+            "minecraft:jump.static": {},
+            "minecraft:navigation.walk": {"can_path_over_water": False, "avoid_water": True, "avoid_damage_blocks": True},
+            "minecraft:collision_box": {"width": 1.1, "height": 3.6},
+            "minecraft:scale": {"value": 1.0},
+            "minecraft:physics": {},
+            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+            "minecraft:knockback_resistance": {"value": 1.0},
+            "minecraft:fire_immune": {},
+            "minecraft:persistent": {},
+            "minecraft:follow_range": {"value": 48, "max": 48},
+            "minecraft:boss": {"should_darken_sky": False, "hud_range": 48},
+            "minecraft:nameable": {"always_show": True, "allow_name_tag_renaming": False},
+            "minecraft:behavior.nearest_attackable_target": {"priority": 1, "must_see": False, "reselect_targets": True, "within_radius": 40,
+                "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 40}]},
+            "minecraft:behavior.hurt_by_target": {"priority": 1},
+            "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.15, "track_target": True},
+            "minecraft:behavior.look_at_player": {"priority": 7, "look_distance": 16},
+            "minecraft:behavior.random_stroll": {"priority": 8, "speed_multiplier": 0.7},
+        },
+    },
+})
+
+# geometria original: rainha alada flutuando (sem pernas), textura 128x64
+def cube(origin, size, uv, pivot=None, rot=None, inflate=0):
+    c = {"origin": origin, "size": size, "uv": uv}
+    if inflate: c["inflate"] = inflate
+    return c
+
+geo = {
+    "format_version": "1.12.0",
+    "minecraft:geometry": [{
+        "description": {"identifier": "geometry.fendas.zefira", "texture_width": 128, "texture_height": 64,
+                        "visible_bounds_width": 4, "visible_bounds_height": 5, "visible_bounds_offset": [0, 2, 0]},
+        "bones": [
+            {"name": "root", "pivot": [0, 0, 0]},
+            {"name": "robe", "parent": "root", "pivot": [0, 14, 0], "cubes": [
+                cube([-5, 4, -3], [10, 10, 6], [0, 32]),
+                cube([-3, 0, -3], [6, 4, 6], [64, 48]),
+            ]},
+            {"name": "body", "parent": "root", "pivot": [0, 26, 0], "cubes": [cube([-4, 14, -2], [8, 12, 4], [16, 16])]},
+            {"name": "head", "parent": "body", "pivot": [0, 26, 0], "cubes": [
+                cube([-4, 26, -4], [8, 8, 8], [0, 0]),
+                cube([-3, 34, -1], [1, 5, 1], [32, 0]),
+                cube([-0.5, 34, -1], [1, 6, 1], [36, 0]),
+                cube([2, 34, -1], [1, 5, 1], [40, 0]),
+            ]},
+            {"name": "rightArm", "parent": "body", "pivot": [-5, 24, 0], "cubes": [cube([-7, 13, -2], [3, 12, 4], [40, 16])]},
+            {"name": "leftArm", "parent": "body", "pivot": [5, 24, 0], "cubes": [cube([4, 13, -2], [3, 12, 4], [40, 32])]},
+            {"name": "rightWing", "parent": "body", "pivot": [-2, 24, 2], "rotation": [0, -25, 0], "cubes": [cube([-3, 10, 2], [1, 16, 10], [64, 0])]},
+            {"name": "leftWing", "parent": "body", "pivot": [2, 24, 2], "rotation": [0, 25, 0], "cubes": [cube([2, 10, 2], [1, 16, 10], [88, 0])]},
+        ],
+    }],
+}
+w(RP / "models" / "entity" / "zefira.geo.json", geo)
+
+w(RP / "animations" / "zefira.animation.json", {
+    "format_version": "1.8.0",
+    "animations": {
+        "animation.fendas.zefira.idle": {"loop": True, "bones": {
+            "root": {"position": [0, "math.sin(query.life_time * 90) * 1.2 + 2", 0]},
+            "robe": {"rotation": ["math.sin(query.life_time * 120) * 4", 0, "math.cos(query.life_time * 100) * 3"]},
+            "rightWing": {"rotation": [0, "-25 - math.sin(query.life_time * 160) * 18", 0]},
+            "leftWing": {"rotation": [0, "25 + math.sin(query.life_time * 160) * 18", 0]},
+            "rightArm": {"rotation": ["math.sin(query.life_time * 80) * 6", 0, "10 + math.sin(query.life_time * 70) * 4"]},
+            "leftArm": {"rotation": ["-math.sin(query.life_time * 80) * 6", 0, "-10 - math.sin(query.life_time * 70) * 4"]},
+        }},
+        "animation.fendas.zefira.move": {"loop": True, "bones": {
+            "body": {"rotation": ["query.modified_move_speed * 15", 0, 0]},
+            "robe": {"rotation": ["query.modified_move_speed * 25", 0, 0]},
+        }},
+        "animation.fendas.zefira.look": {"loop": True, "bones": {
+            "head": {"rotation": ["query.target_x_rotation", "query.target_y_rotation", 0]},
+        }},
+        "animation.fendas.zefira.attack": {"loop": True, "bones": {
+            "rightArm": {"rotation": ["-math.sin(variable.attack_time * 180) * 120", 0, 0]},
+            "leftArm": {"rotation": ["-math.sin(variable.attack_time * 180) * 120", 0, 0]},
+        }},
+    },
+})
+
+w(RP / "entity" / "zefira.entity.json", {
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {"description": {
+        "identifier": "fendas:zefira",
+        "materials": {"default": "entity_alphatest"},
+        "textures": {"default": "textures/entity/zefira"},
+        "geometry": {"default": "geometry.fendas.zefira"},
+        "animations": {"idle": "animation.fendas.zefira.idle", "move": "animation.fendas.zefira.move",
+                       "look": "animation.fendas.zefira.look", "attack": "animation.fendas.zefira.attack"},
+        "scripts": {"scale": "1.7", "animate": ["idle", "move", "look", "attack"]},
+        "render_controllers": ["controller.render.default"],
+        "spawn_egg": {"base_color": "#cfe8ff", "overlay_color": "#2b4a7a"},
+    }},
+})
+
+# ---------------- textos ----------------
+names = {iid: n for iid, (n, _s, _e) in ITEMS.items()}
+lang = [f"item.fendas:{k}.name={v}" for k, v in names.items()]
+lang += ["entity.fendas:zefira.name=Zéfira, a Rainha da Tempestade", "item.spawn_egg.entity.fendas:zefira.name=Invocar Zéfira",
+         "dimension.fendas:arquipelago=Arquipélago Celeste", "dimension.fendas:expedicoes=Ruínas Celestes"]
+for code in ["pt_BR", "en_US"]:
+    p = RP / "texts" / f"{code}.lang"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("\n".join(lang) + "\n", encoding="utf-8")
+w(RP / "texts" / "languages.json", ["pt_BR", "en_US"])
+
+# ---------------- texturas ----------------
+w(RP / "textures" / "item_texture.json", {"resource_pack_name": "fendas", "texture_name": "atlas.items",
+    "texture_data": {f"fendas_{k}": {"textures": f"textures/items/{k}"} for k in ITEMS}})
+
+rnd = random.Random(7)
+
+def px(img, pts, color):
+    for x, y in pts:
+        if 0 <= x < img.width and 0 <= y < img.height:
+            img.putpixel((x, y), color)
+
+def shade(c, f):
+    return tuple(max(0, min(255, int(v * f))) for v in c[:3]) + ((c[3],) if len(c) == 4 else (255,))
+
+def save_item(name, draw_fn):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    draw_fn(img, ImageDraw.Draw(img))
+    p = RP / "textures" / "items" / f"{name}.png"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    img.save(p)
+
+OUT = (30, 30, 40, 255)
+
+def emblema(img, d):
+    d.polygon([(8, 1), (14, 4), (13, 11), (8, 15), (3, 11), (2, 4)], fill=(214, 170, 60, 255), outline=OUT)
+    d.polygon([(8, 4), (11, 6), (10, 10), (8, 12), (6, 10), (5, 6)], fill=(70, 130, 200, 255))
+    px(img, [(8, 6), (8, 7), (7, 8), (9, 8), (8, 9)], (230, 240, 255, 255))
+save_item("emblema", emblema)
+
+def diario(img, d):
+    d.rectangle([3, 2, 12, 14], fill=(120, 72, 40, 255), outline=OUT)
+    d.rectangle([4, 3, 4, 13], fill=(90, 52, 28, 255))
+    d.rectangle([6, 5, 11, 7], fill=(220, 200, 150, 255))
+    d.line([(13, 1), (10, 9)], fill=(240, 240, 250, 255))
+    px(img, [(14, 1), (12, 3)], (200, 220, 240, 255))
+save_item("diario", diario)
+
+def fragmento(img, d):
+    d.polygon([(8, 0), (12, 6), (9, 15), (5, 9), (6, 4)], fill=(120, 60, 200, 255), outline=OUT)
+    d.polygon([(8, 2), (10, 6), (8, 12), (7, 6)], fill=(110, 220, 255, 255))
+    px(img, [(8, 4), (8, 5)], (255, 255, 255, 255))
+save_item("fragmento_fenda", fragmento)
+
+def chave(img, d):
+    d.ellipse([1, 1, 7, 7], fill=(190, 200, 215, 255), outline=OUT)
+    d.ellipse([3, 3, 5, 5], fill=(60, 160, 230, 255))
+    d.line([(6, 6), (14, 14)], fill=(190, 200, 215, 255), width=2)
+    px(img, [(12, 14), (13, 12), (10, 12), (11, 10)], (150, 160, 175, 255))
+save_item("chave_expedicao", chave)
+
+def pena(img, d):
+    d.polygon([(12, 1), (14, 3), (9, 10), (5, 12), (4, 11), (6, 7)], fill=(175, 215, 250, 255), outline=(70, 110, 160, 255))
+    d.line([(13, 2), (3, 14)], fill=(245, 250, 255, 255))
+    px(img, [(10, 5), (8, 8), (11, 3)], (120, 170, 230, 255))
+save_item("pena_celeste", pena)
+
+def cristal(img, d):
+    d.polygon([(8, 1), (13, 7), (8, 15), (3, 7)], fill=(120, 230, 240, 255), outline=OUT)
+    d.polygon([(8, 3), (10, 7), (8, 12), (6, 7)], fill=(200, 255, 255, 255))
+save_item("cristal_brisa", cristal)
+
+def selo(img, d):
+    d.ellipse([1, 1, 14, 14], fill=(50, 90, 160, 255), outline=OUT)
+    d.ellipse([4, 4, 11, 11], outline=(180, 220, 255, 255))
+    d.arc([5, 5, 10, 10], 0, 270, fill=(255, 255, 255, 255))
+save_item("selo_vento", selo)
+
+def coracao(img, d):
+    d.polygon([(8, 14), (2, 7), (3, 3), (6, 2), (8, 4), (10, 2), (13, 3), (14, 7)], fill=(60, 90, 170, 255), outline=OUT)
+    d.line([(9, 3), (7, 8), (10, 8), (7, 13)], fill=(255, 225, 90, 255))
+save_item("coracao_tempestade", coracao)
+
+def cajado(img, d):
+    d.line([(3, 14), (11, 4)], fill=(110, 80, 50, 255), width=2)
+    d.ellipse([9, 0, 15, 6], fill=(110, 220, 255, 255), outline=OUT)
+    px(img, [(12, 2)], (255, 255, 255, 255))
+save_item("cajado_ventania", cajado)
+
+# Zéfira 128x64 — pinta cada cubo pelo layout de box-UV
+tex = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
+
+def paint_box(u, v, w_, h, d_, faces):
+    """faces: dict top,bottom,right,front,left,back -> callable(x0,y0,w,h) ou cor"""
+    rects = {
+        "top": (u + d_, v, w_, d_), "bottom": (u + d_ + w_, v, w_, d_),
+        "right": (u, v + d_, d_, h), "front": (u + d_, v + d_, w_, h),
+        "left": (u + d_ + w_, v + d_, d_, h), "back": (u + 2 * d_ + w_, v + d_, w_, h),
+    }
+    for name, (x0, y0, ww, hh) in rects.items():
+        f = faces.get(name, faces.get("all"))
+        for yy in range(hh):
+            for xx in range(ww):
+                col = f(xx, yy, ww, hh) if callable(f) else f
+                tex.putpixel((x0 + xx, y0 + yy), col)
+
+def noisy(base, amt=0.08):
+    return lambda x, y, w_, h_: shade(base, 1 + rnd.uniform(-amt, amt))
+
+SKIN = (222, 233, 246, 255)
+HAIR = (200, 212, 228, 255)
+ROBE = (43, 74, 122, 255)
+TRIM = (111, 168, 220, 255)
+GOLD = (242, 209, 92, 255)
+
+def head_front(x, y, w_, h_):
+    if y < 2:
+        return shade(HAIR, 1 + rnd.uniform(-0.06, 0.06))
+    if y == 4 and x in (1, 2, 5, 6):
+        return (120, 240, 255, 255)  # olhos brilhando
+    if y == 3 and x in (1, 2, 5, 6):
+        return shade(SKIN, 0.8)
+    if y == 6 and 3 <= x <= 4:
+        return shade(SKIN, 0.75)
+    if x in (0, 7) and y > 1:
+        return shade(HAIR, 0.95)
+    return shade(SKIN, 1 + rnd.uniform(-0.03, 0.03))
+
+paint_box(0, 0, 8, 8, 8, {"front": head_front, "all": lambda x, y, w_, h_: shade(HAIR, 1 + rnd.uniform(-0.1, 0.1) - (0.15 if (x + y) % 5 == 0 else 0))})
+for u in (32, 36, 40):
+    paint_box(u, 0, 1, 5, 1, {"all": noisy(GOLD, 0.1)})
+
+def body_front(x, y, w_, h_):
+    if x in (3, 4):
+        return GOLD if y % 3 else shade(GOLD, 0.8)
+    if y < 2:
+        return shade(TRIM, 1.05)
+    return shade(ROBE, 1 + rnd.uniform(-0.07, 0.07))
+paint_box(16, 16, 8, 12, 4, {"front": body_front, "all": noisy(ROBE)})
+
+def arm(x, y, w_, h_):
+    if y >= h_ - 3:
+        return shade(SKIN, 1 + rnd.uniform(-0.03, 0.03))
+    if y == h_ - 4:
+        return GOLD
+    return shade(TRIM if y < 3 else ROBE, 1 + rnd.uniform(-0.07, 0.07))
+paint_box(40, 16, 3, 12, 4, {"all": arm})
+paint_box(40, 32, 3, 12, 4, {"all": arm})
+
+def robe(x, y, w_, h_):
+    if y >= h_ - 2:
+        return shade(TRIM, 1 + rnd.uniform(-0.05, 0.05))
+    if (x + y * 2) % 7 == 0:
+        return shade(ROBE, 1.25)
+    return shade(ROBE, 0.9 + y * 0.02 + rnd.uniform(-0.05, 0.05))
+paint_box(0, 32, 10, 10, 6, {"all": robe})
+
+def cloud(x, y, w_, h_):
+    a = 255 if rnd.random() > 0.15 else 0
+    return shade((235, 242, 250, a), 1 - y * 0.05)
+paint_box(64, 48, 6, 4, 6, {"all": cloud})
+
+def wing(x, y, w_, h_):
+    t = y / max(1, h_ - 1)
+    base = (245, 250, 255, 255)
+    tip = (120, 180, 235, 255)
+    col = tuple(int(base[i] * (1 - t) + tip[i] * t) for i in range(3)) + (255,)
+    if (x + y) % 4 == 0:
+        col = shade(col, 0.85)
+    if y == h_ - 1 and x % 2:
+        col = (0, 0, 0, 0)
+    return col
+paint_box(64, 0, 1, 16, 10, {"all": wing})
+paint_box(88, 0, 1, 16, 10, {"all": wing})
+
+(RP / "textures" / "entity").mkdir(parents=True, exist_ok=True)
+tex.save(RP / "textures" / "entity" / "zefira.png")
+
+# ícones dos packs
+icon = Image.new("RGBA", (64, 64), (20, 32, 60, 255))
+di = ImageDraw.Draw(icon)
+for i in range(40):
+    x, y = rnd.randint(0, 63), rnd.randint(0, 63)
+    di.point((x, y), fill=(200, 220, 255, 255))
+di.polygon([(32, 6), (42, 26), (34, 58), (24, 34), (26, 18)], fill=(120, 60, 200, 255))
+di.polygon([(32, 12), (37, 26), (32, 48), (28, 28)], fill=(110, 220, 255, 255))
+icon.save(BP / "pack_icon.png")
+icon.save(RP / "pack_icon.png")
+print("ok:", BP, RP)

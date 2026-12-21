@@ -1,0 +1,215 @@
+import { EntityDamageCause, Player, world } from "@minecraft/server";
+import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty, worldGet } from "../core/data";
+import { CLASS_BY_ID } from "../classes/defs";
+import { msg, now, particle, sound } from "../core/util";
+
+/** estado em tempo real (não persistido) */
+export interface RT {
+  st: number;
+  mp: number;
+  lastSpend: number;
+  lastCombat: number;
+  dodgeUntil: number;
+  exhaustedUntil: number;
+  heavyUntil: number;
+  weakUntil: number;
+  lastSneak: number;
+  freeDodgeAt: number;
+  overcharge: number;
+  overchargeDecay: number;
+  cd: Map<string, number>;
+  vigorApplied: number;
+  lastY: number;
+}
+const rts = new Map<string, RT>();
+
+export function getRT(p: Player): RT {
+  let r = rts.get(p.id);
+  if (!r) {
+    r = {
+      st: 100,
+      mp: 50,
+      lastSpend: 0,
+      lastCombat: -9999,
+      dodgeUntil: 0,
+      exhaustedUntil: 0,
+      heavyUntil: 0,
+      weakUntil: 0,
+      lastSneak: -100,
+      freeDodgeAt: 0,
+      overcharge: 0,
+      overchargeDecay: 0,
+      cd: new Map(),
+      vigorApplied: -1,
+      lastY: 0,
+    };
+    rts.set(p.id, r);
+  }
+  return r;
+}
+export function dropRT(id: string) {
+  rts.delete(id);
+}
+
+export const total = (d: PlayerData, k: AttrKey) => d.attr[k] + d.bonus[k];
+export const isMagic = (d: PlayerData) => !!CLASS_BY_ID.get(d.cls)?.magic;
+
+export const maxSt = (d: PlayerData) => 100 + 8 * (total(d, "fol") - 1);
+export const maxMp = (d: PlayerData) => 50 + 10 * (total(d, "men") - 1) + (isMagic(d) ? 50 : 0);
+export const stRegenPerSec = (d: PlayerData) => 22 * (1 + 0.03 * (total(d, "fol") - 1));
+export function mpRegenPerSec(d: PlayerData, inCombat: boolean) {
+  let r = (inCombat ? 1.5 : 3) * (1 + 0.04 * (total(d, "men") - 1));
+  if (d.cls === "mago") r *= 1.25;
+  return r;
+}
+
+/** gasta stamina; retorna false (e esgota) se não havia o suficiente */
+export function spendSt(p: Player, amount: number): boolean {
+  const r = getRT(p);
+  r.lastSpend = now();
+  if (r.st >= amount) {
+    r.st -= amount;
+    if (r.st <= 0.01) exhaust(p);
+    return true;
+  }
+  r.st = 0;
+  exhaust(p);
+  return false;
+}
+export function exhaust(p: Player) {
+  const r = getRT(p);
+  r.st = 0;
+  r.exhaustedUntil = now() + 30;
+  try {
+    p.addEffect("slowness", 30, { amplifier: 0, showParticles: false });
+  } catch {}
+  try {
+    p.playSound("random.breath", { volume: 0.6, pitch: 0.7 });
+  } catch {}
+}
+export const exhausted = (p: Player) => now() < getRT(p).exhaustedUntil;
+
+/** gasta mana; Bruxo pode pagar com vida */
+export function spendMp(p: Player, amount: number): boolean {
+  const r = getRT(p);
+  const d = getData(p);
+  if (r.mp >= amount) {
+    r.mp -= amount;
+    return true;
+  }
+  if (d.cls === "bruxo") {
+    const falta = amount - r.mp;
+    const vida = Math.ceil((falta / 10) * 2);
+    const h = p.getComponent("minecraft:health");
+    if (h && h.currentValue > vida + 1) {
+      r.mp = 0;
+      p.applyDamage(vida, { cause: EntityDamageCause.magic });
+      particle(p.dimension, "minecraft:soul_particle", { ...p.location, y: p.location.y + 1 });
+      return true;
+    }
+  }
+  msg(p, "§bMana insuficiente.");
+  return false;
+}
+
+export function applyVigor(p: Player) {
+  const d = getData(p);
+  const r = getRT(p);
+  const extraHp = 2 * (total(d, "vig") - 1);
+  const levels = Math.floor(extraHp / 4); // cada nível de Health Boost = +4 HP
+  const has = p.getEffect("health_boost");
+  if (r.vigorApplied === levels && (levels === 0 || (has && has.amplifier === levels - 1))) return;
+  r.vigorApplied = levels;
+  try {
+    p.removeEffect("health_boost");
+    if (levels > 0) p.addEffect("health_boost", 20000000, { amplifier: levels - 1, showParticles: false });
+  } catch {}
+}
+
+// ---------- XP / nível ----------
+export const xpToNext = (n: number) => 60 + 40 * n + 6 * n * n;
+export function levelCap(): number {
+  return worldGet<boolean>("zefira_derrotada", false) ? 35 : 20;
+}
+
+export function addXp(p: Player, amount: number, reason = "") {
+  const d = getData(p);
+  let amt = Math.round(amount);
+  if (d.rest > 0) {
+    const bonus = Math.min(d.rest, amt);
+    d.rest -= bonus;
+    amt += bonus;
+  }
+  const cap = levelCap();
+  if (d.lvl >= cap) {
+    d.xp = Math.min(d.xp + amt, xpToNext(d.lvl));
+    markDirty(p);
+    return;
+  }
+  d.xp += amt;
+  let up = 0;
+  while (d.lvl < cap && d.xp >= xpToNext(d.lvl)) {
+    d.xp -= xpToNext(d.lvl);
+    d.lvl++;
+    d.pts += 2;
+    up++;
+  }
+  markDirty(p);
+  if (reason) {
+    try {
+      p.onScreenDisplay.updateSubtitle(`§a+${amt} XP §7${reason}`);
+    } catch {}
+  }
+  if (up > 0) {
+    sound(p.dimension, "random.levelup", p.location);
+    for (let i = 0; i < 12; i++)
+      particle(p.dimension, "minecraft:totem_particle", {
+        x: p.location.x + Math.cos(i) * 0.8,
+        y: p.location.y + 1 + (i % 3) * 0.3,
+        z: p.location.z + Math.sin(i) * 0.8,
+      });
+    try {
+      p.onScreenDisplay.setTitle(`§6Nível ${d.lvl}`, {
+        subtitle: `§e+${2 * up} pontos de atributo §7(Diário → Atributos)`,
+        fadeInDuration: 5,
+        stayDuration: 50,
+        fadeOutDuration: 10,
+      });
+    } catch {}
+    const cls = CLASS_BY_ID.get(d.cls);
+    if (cls) {
+      for (const lv of [5, 10, 15]) {
+        if (d.lvl >= lv && d.lvl - up < lv)
+          msg(p, `§6Novo marco de habilidade (nível ${lv}) — chega numa próxima versão do Fendas.`);
+      }
+    }
+  }
+}
+
+/** penalidade de "queda": perde 20% do progresso do nível atual (nunca o nível) */
+export function xpPenalty(p: Player) {
+  const d = getData(p);
+  const loss = Math.floor(d.xp * 0.2);
+  d.xp -= loss;
+  markDirty(p);
+  return loss;
+}
+
+export function setClass(p: Player, id: string) {
+  const d = getData(p);
+  const c = CLASS_BY_ID.get(id);
+  if (!c) return;
+  d.cls = id;
+  for (const k of ATTR_KEYS) d.attr[k] = 1 + (c.attrs[k] ?? 0);
+  d.abil = 0;
+  markDirty(p);
+  const r = getRT(p);
+  r.st = maxSt(d);
+  r.mp = maxMp(d);
+  r.vigorApplied = -1;
+  applyVigor(p);
+}
+
+export function allPlayers() {
+  return world.getAllPlayers();
+}

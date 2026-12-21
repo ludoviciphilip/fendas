@@ -1,0 +1,4157 @@
+// src/main.ts
+import {
+  CommandPermissionLevel,
+  CustomCommandParamType,
+  CustomCommandStatus,
+  EquipmentSlot as EquipmentSlot5,
+  system as system12,
+  world as world13
+} from "@minecraft/server";
+
+// src/core/util.ts
+import { system, world } from "@minecraft/server";
+var DIM_ARQ = "fendas:arquipelago";
+var DIM_EXP = "fendas:expedicoes";
+var now = () => system.currentTick;
+function log(...a) {
+  console.warn("[Fendas] " + a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" "));
+}
+var add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
+var sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+var mul = (a, s) => ({ x: a.x * s, y: a.y * s, z: a.z * s });
+var len = (a) => Math.hypot(a.x, a.y, a.z);
+var dist = (a, b) => len(sub(a, b));
+var distXZ = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+var norm = (a) => {
+  const l = len(a) || 1;
+  return mul(a, 1 / l);
+};
+var dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+function basisFromYaw(yawDeg) {
+  const r = yawDeg * Math.PI / 180;
+  const fwd = { x: -Math.sin(r), y: 0, z: Math.cos(r) };
+  const right = { x: -Math.cos(r), y: 0, z: -Math.sin(r) };
+  return { fwd, right };
+}
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function rng(seed) {
+  let a = seed >>> 0;
+  const next = () => {
+    a = a + 1831565813 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  return {
+    next,
+    int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
+    pick: (arr) => arr[Math.floor(next() * arr.length)],
+    chance: (p) => next() < p,
+    weighted: (items) => {
+      const tot = items.reduce((s, i) => s + i[1], 0);
+      let r = next() * tot;
+      for (const [it, w] of items) {
+        r -= w;
+        if (r <= 0) return it;
+      }
+      return items[items.length - 1][0];
+    }
+  };
+}
+var rand = rng((Date.now() ^ 2654435769) >>> 0);
+function bar(value, max, segs, full, empty = "\xA78") {
+  const n = Math.max(0, Math.min(segs, Math.round(value / Math.max(1, max) * segs)));
+  return full + "|".repeat(n) + empty + "|".repeat(segs - n);
+}
+var badParticles = /* @__PURE__ */ new Set();
+function particle(dim, id, loc) {
+  if (badParticles.has(id)) return;
+  try {
+    dim.spawnParticle(id, loc);
+  } catch (e) {
+    const m = String(e);
+    if (m.includes("Unloaded") || m.includes("unloaded")) return;
+    badParticles.add(id);
+    log("part\xEDcula inv\xE1lida:", id, m);
+  }
+}
+function sound(dim, id, loc, volume = 1, pitch = 1) {
+  try {
+    dim.playSound(id, loc, { volume, pitch });
+  } catch {
+  }
+}
+function ring(dim, id, c, r, n = 16) {
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2;
+    particle(dim, id, { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r });
+  }
+}
+function alive(e) {
+  try {
+    return !!e && e.isValid;
+  } catch {
+    return false;
+  }
+}
+function living(e) {
+  try {
+    const h = e.getComponent("minecraft:health");
+    return e.isValid && (!h || h.currentValue > 0);
+  } catch {
+    return false;
+  }
+}
+function isEnemy(e) {
+  if (!alive(e) || e.typeId === "minecraft:player") return false;
+  if (e.hasTag("fendas_inimigo")) return true;
+  try {
+    return e.matches({ families: ["monster"] });
+  } catch {
+    return false;
+  }
+}
+function enemiesNear(dim, loc, r) {
+  return dim.getEntities({ location: loc, maxDistance: r }).filter(isEnemy);
+}
+function playersNear(dim, loc, r) {
+  return dim.getPlayers({ location: loc, maxDistance: r });
+}
+function msg(p, text) {
+  try {
+    p.sendMessage(text);
+  } catch {
+  }
+}
+function broadcast(text) {
+  world.sendMessage(text);
+}
+function dimId(e) {
+  try {
+    return e.dimension.id;
+  } catch {
+    return "";
+  }
+}
+var inFendas = (e) => {
+  const d = dimId(e);
+  return d === DIM_ARQ || d === DIM_EXP;
+};
+function todayKey() {
+  const d = /* @__PURE__ */ new Date();
+  return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+}
+function dealDamage(target, amount, source, cause = "magic") {
+  if (!alive(target)) return false;
+  try {
+    return target.applyDamage(amount, { cause, damagingEntity: source });
+  } catch {
+    return false;
+  }
+}
+
+// src/core/data.ts
+import { world as world2 } from "@minecraft/server";
+var ATTR_KEYS = ["vig", "fol", "men", "for", "des", "int", "fe"];
+var ATTR_NAMES = {
+  vig: "Vigor",
+  fol: "F\xF4lego",
+  men: "Mente",
+  for: "For\xE7a",
+  des: "Destreza",
+  int: "Intelecto",
+  fe: "F\xE9"
+};
+var DATA_VERSION = 1;
+var KEY = "fendas:p";
+var base = () => ({ vig: 3, fol: 3, men: 3, for: 3, des: 3, int: 3, fe: 3 });
+var zero = () => ({ vig: 0, fol: 0, men: 0, for: 0, des: 0, int: 0, fe: 0 });
+function freshData() {
+  return {
+    v: DATA_VERSION,
+    cls: "",
+    lvl: 1,
+    xp: 0,
+    pts: 0,
+    attr: base(),
+    bonus: zero(),
+    rest: 0,
+    lastSeen: Date.now(),
+    abil: 0,
+    dodge: "sj",
+    hud: true,
+    quests: [],
+    questDay: "",
+    rerolls: 1,
+    questsDone: 0,
+    visited: [],
+    kit: false,
+    rested: []
+  };
+}
+function migrate(d) {
+  const f = freshData();
+  const out = { ...f, ...d };
+  out.attr = { ...f.attr, ...d.attr || {} };
+  out.bonus = { ...f.bonus, ...d.bonus || {} };
+  out.v = DATA_VERSION;
+  return out;
+}
+var cache = /* @__PURE__ */ new Map();
+var dirty = /* @__PURE__ */ new Set();
+function getData(p) {
+  let d = cache.get(p.id);
+  if (d) return d;
+  const raw = p.getDynamicProperty(KEY);
+  if (typeof raw === "string") {
+    try {
+      d = migrate(JSON.parse(raw));
+    } catch (e) {
+      log("dados corrompidos de", p.name, String(e));
+      d = freshData();
+    }
+  } else d = freshData();
+  cache.set(p.id, d);
+  return d;
+}
+function markDirty(p) {
+  dirty.add(p.id);
+}
+function saveData(p) {
+  const d = cache.get(p.id);
+  if (!d) return;
+  try {
+    p.setDynamicProperty(KEY, JSON.stringify(d));
+    dirty.delete(p.id);
+  } catch (e) {
+    log("falha ao salvar", p.name, String(e));
+  }
+}
+function flushDirty() {
+  for (const p of world2.getAllPlayers()) if (dirty.has(p.id)) saveData(p);
+}
+function forget(id) {
+  cache.delete(id);
+  dirty.delete(id);
+}
+function worldGet(key2, def2) {
+  const raw = world2.getDynamicProperty("fendas:" + key2);
+  if (typeof raw !== "string") return def2;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return def2;
+  }
+}
+function worldSet(key2, val) {
+  world2.setDynamicProperty("fendas:" + key2, JSON.stringify(val));
+}
+
+// src/combat/combat.ts
+import {
+  EntityDamageCause as EntityDamageCause2,
+  EquipmentSlot,
+  InputButton,
+  ButtonState,
+  system as system2,
+  world as world4
+} from "@minecraft/server";
+
+// src/combat/state.ts
+import { EntityDamageCause, world as world3 } from "@minecraft/server";
+
+// src/classes/defs.ts
+var UNLOCK_LEVELS = [1, 5, 10, 15];
+var CLASSES = [
+  {
+    id: "guerreiro",
+    name: "Guerreiro",
+    color: "\xA7c",
+    role: "Tanque / corpo a corpo",
+    fantasy: "A muralha que bate de volta.",
+    magic: false,
+    attrs: { vig: 6, fol: 5, for: 7, des: 2 },
+    passive: "Coura\xE7a: -10% de dano recebido; golpes pesados custam 20% menos stamina.",
+    abilities: ["brado", "investida", "pisotao", "trincheira"]
+  },
+  {
+    id: "mago",
+    name: "Mago",
+    color: "\xA79",
+    role: "Dano m\xE1gico em \xE1rea / controle",
+    fantasy: "Controle e \xE1rea, com efici\xEAncia.",
+    magic: true,
+    attrs: { men: 7, int: 9, fol: 2, vig: 2 },
+    passive: "Erudi\xE7\xE3o: +25% de regenera\xE7\xE3o de mana; magias que acertam 3+ alvos devolvem 10% do custo.",
+    abilities: ["orbe", "lanca_gelo", "teleporte", "meteoro"]
+  },
+  {
+    id: "paladino",
+    name: "Paladino",
+    color: "\xA7e",
+    role: "Tanque / suporte",
+    fantasy: "O escudo do grupo.",
+    magic: true,
+    attrs: { vig: 6, for: 5, fe: 6, men: 3 },
+    passive: "Aura Sagrada: aliados a 6 blocos recebem -8% de dano; dano x1,5 contra mortos-vivos.",
+    abilities: ["luz", "julgamento", "escudo_fe", "ressurreicao"]
+  },
+  {
+    id: "arqueiro",
+    name: "Arqueiro",
+    color: "\xA7a",
+    role: "Dano \xE0 dist\xE2ncia",
+    fantasy: "Precis\xE3o \xE0 dist\xE2ncia.",
+    magic: false,
+    attrs: { des: 9, fol: 5, vig: 3, men: 3 },
+    passive: "Olho de Falc\xE3o: flechas a 20+ blocos causam +25%; esquiva custa 20% menos.",
+    abilities: ["saraivada", "flecha_marcadora", "salto_tras", "chuva_flechas"]
+  },
+  {
+    id: "assassino",
+    name: "Assassino",
+    color: "\xA78",
+    role: "Dano explosivo em alvo \xFAnico",
+    fantasy: "Quem voc\xEA n\xE3o v\xEA.",
+    magic: false,
+    attrs: { des: 8, for: 4, fol: 6, vig: 2 },
+    passive: "L\xE2mina Oculta: cr\xEDtico pelas costas x2,2; i-frames da esquiva +50%.",
+    abilities: ["passo_sombrio", "veneno", "fumaca", "execucao"]
+  },
+  {
+    id: "druida",
+    name: "Druida",
+    color: "\xA72",
+    role: "Suporte / cura em \xE1rea",
+    fantasy: "A natureza como arma e rem\xE9dio.",
+    magic: true,
+    attrs: { fe: 7, men: 6, vig: 4, fol: 3 },
+    passive: "Ra\xEDzes: regenera vida pisando em grama ou folhas.",
+    abilities: ["bosque", "matilha", "espinhos", "urso"]
+  },
+  {
+    id: "monge",
+    name: "Monge",
+    color: "\xA76",
+    role: "Corpo a corpo veloz / mobilidade",
+    fantasy: "O corpo \xE9 a arma.",
+    magic: false,
+    attrs: { des: 6, fol: 8, for: 4, vig: 2 },
+    passive: "Disciplina: socos causam dano de espada (escala com Destreza); 1 esquiva gr\xE1tis a cada 4 s.",
+    abilities: ["palma", "rajada_golpes", "passo_vento", "iluminacao"]
+  },
+  {
+    id: "bruxo",
+    name: "Bruxo",
+    color: "\xA75",
+    role: "Dano ao longo do tempo / maldi\xE7\xF5es",
+    fantasy: "Pactos e maldi\xE7\xF5es.",
+    magic: true,
+    attrs: { fe: 7, men: 5, vig: 5, int: 3 },
+    passive: "Pacto: sem mana, magias consomem vida (2 de vida = 10 de mana). Amaldi\xE7oados que morrem devolvem 5 de mana.",
+    abilities: ["maldicao", "dreno", "servo", "pacto_final"]
+  },
+  {
+    id: "feiticeiro",
+    name: "Feiticeiro",
+    color: "\xA7d",
+    role: "Dano m\xE1gico explosivo / alto risco",
+    fantasy: "Poder bruto, risco bruto.",
+    magic: true,
+    attrs: { int: 8, men: 6, fol: 3, vig: 3 },
+    passive: "Sangue Arcano: cada magia gera Sobrecarga (+12% de dano por ponto, m\xE1x. 5). Em 5, a magia \xE9 cr\xEDtica e te queima.",
+    abilities: ["lanca_raios", "explosao_arcana", "pele_mana", "tempestade"]
+  }
+];
+var CLASS_BY_ID = new Map(CLASSES.map((c) => [c.id, c]));
+
+// src/combat/state.ts
+var rts = /* @__PURE__ */ new Map();
+function getRT(p) {
+  let r = rts.get(p.id);
+  if (!r) {
+    r = {
+      st: 100,
+      mp: 50,
+      lastSpend: 0,
+      lastCombat: -9999,
+      dodgeUntil: 0,
+      exhaustedUntil: 0,
+      heavyUntil: 0,
+      weakUntil: 0,
+      lastSneak: -100,
+      freeDodgeAt: 0,
+      overcharge: 0,
+      overchargeDecay: 0,
+      cd: /* @__PURE__ */ new Map(),
+      vigorApplied: -1,
+      lastY: 0
+    };
+    rts.set(p.id, r);
+  }
+  return r;
+}
+function dropRT(id) {
+  rts.delete(id);
+}
+var total = (d, k) => d.attr[k] + d.bonus[k];
+var isMagic = (d) => !!CLASS_BY_ID.get(d.cls)?.magic;
+var maxSt = (d) => 100 + 8 * (total(d, "fol") - 1);
+var maxMp = (d) => 50 + 10 * (total(d, "men") - 1) + (isMagic(d) ? 50 : 0);
+var stRegenPerSec = (d) => 22 * (1 + 0.03 * (total(d, "fol") - 1));
+function mpRegenPerSec(d, inCombat) {
+  let r = (inCombat ? 1.5 : 3) * (1 + 0.04 * (total(d, "men") - 1));
+  if (d.cls === "mago") r *= 1.25;
+  return r;
+}
+function spendSt(p, amount) {
+  const r = getRT(p);
+  r.lastSpend = now();
+  if (r.st >= amount) {
+    r.st -= amount;
+    if (r.st <= 0.01) exhaust(p);
+    return true;
+  }
+  r.st = 0;
+  exhaust(p);
+  return false;
+}
+function exhaust(p) {
+  const r = getRT(p);
+  r.st = 0;
+  r.exhaustedUntil = now() + 30;
+  try {
+    p.addEffect("slowness", 30, { amplifier: 0, showParticles: false });
+  } catch {
+  }
+  try {
+    p.playSound("random.breath", { volume: 0.6, pitch: 0.7 });
+  } catch {
+  }
+}
+var exhausted = (p) => now() < getRT(p).exhaustedUntil;
+function spendMp(p, amount) {
+  const r = getRT(p);
+  const d = getData(p);
+  if (r.mp >= amount) {
+    r.mp -= amount;
+    return true;
+  }
+  if (d.cls === "bruxo") {
+    const falta = amount - r.mp;
+    const vida = Math.ceil(falta / 10 * 2);
+    const h = p.getComponent("minecraft:health");
+    if (h && h.currentValue > vida + 1) {
+      r.mp = 0;
+      p.applyDamage(vida, { cause: EntityDamageCause.magic });
+      particle(p.dimension, "minecraft:soul_particle", { ...p.location, y: p.location.y + 1 });
+      return true;
+    }
+  }
+  msg(p, "\xA7bMana insuficiente.");
+  return false;
+}
+function applyVigor(p) {
+  const d = getData(p);
+  const r = getRT(p);
+  const extraHp = 2 * (total(d, "vig") - 1);
+  const levels = Math.floor(extraHp / 4);
+  const has = p.getEffect("health_boost");
+  if (r.vigorApplied === levels && (levels === 0 || has && has.amplifier === levels - 1)) return;
+  r.vigorApplied = levels;
+  try {
+    p.removeEffect("health_boost");
+    if (levels > 0) p.addEffect("health_boost", 2e7, { amplifier: levels - 1, showParticles: false });
+  } catch {
+  }
+}
+var xpToNext = (n) => 60 + 40 * n + 6 * n * n;
+function levelCap() {
+  return worldGet("zefira_derrotada", false) ? 35 : 20;
+}
+function addXp(p, amount, reason = "") {
+  const d = getData(p);
+  let amt = Math.round(amount);
+  if (d.rest > 0) {
+    const bonus = Math.min(d.rest, amt);
+    d.rest -= bonus;
+    amt += bonus;
+  }
+  const cap = levelCap();
+  if (d.lvl >= cap) {
+    d.xp = Math.min(d.xp + amt, xpToNext(d.lvl));
+    markDirty(p);
+    return;
+  }
+  d.xp += amt;
+  let up = 0;
+  while (d.lvl < cap && d.xp >= xpToNext(d.lvl)) {
+    d.xp -= xpToNext(d.lvl);
+    d.lvl++;
+    d.pts += 2;
+    up++;
+  }
+  markDirty(p);
+  if (reason) {
+    try {
+      p.onScreenDisplay.updateSubtitle(`\xA7a+${amt} XP \xA77${reason}`);
+    } catch {
+    }
+  }
+  if (up > 0) {
+    sound(p.dimension, "random.levelup", p.location);
+    for (let i = 0; i < 12; i++)
+      particle(p.dimension, "minecraft:totem_particle", {
+        x: p.location.x + Math.cos(i) * 0.8,
+        y: p.location.y + 1 + i % 3 * 0.3,
+        z: p.location.z + Math.sin(i) * 0.8
+      });
+    try {
+      p.onScreenDisplay.setTitle(`\xA76N\xEDvel ${d.lvl}`, {
+        subtitle: `\xA7e+${2 * up} pontos de atributo \xA77(Di\xE1rio \u2192 Atributos)`,
+        fadeInDuration: 5,
+        stayDuration: 50,
+        fadeOutDuration: 10
+      });
+    } catch {
+    }
+    const cls = CLASS_BY_ID.get(d.cls);
+    if (cls) {
+      for (const lv of [5, 10, 15]) {
+        if (d.lvl >= lv && d.lvl - up < lv)
+          msg(p, `\xA76Novo marco de habilidade (n\xEDvel ${lv}) \u2014 chega numa pr\xF3xima vers\xE3o do Fendas.`);
+      }
+    }
+  }
+}
+function xpPenalty(p) {
+  const d = getData(p);
+  const loss = Math.floor(d.xp * 0.2);
+  d.xp -= loss;
+  markDirty(p);
+  return loss;
+}
+function setClass(p, id) {
+  const d = getData(p);
+  const c = CLASS_BY_ID.get(id);
+  if (!c) return;
+  d.cls = id;
+  for (const k of ATTR_KEYS) d.attr[k] = 1 + (c.attrs[k] ?? 0);
+  d.abil = 0;
+  markDirty(p);
+  const r = getRT(p);
+  r.st = maxSt(d);
+  r.mp = maxMp(d);
+  r.vigorApplied = -1;
+  applyVigor(p);
+}
+
+// src/combat/combat.ts
+var COST = { light: 12, heavy: 28, dodge: 25 };
+var HEAVY_MULT = 1.6;
+var WEAK_MULT = 0.3;
+var IFRAMES = 8;
+var REGEN_DELAY = 16;
+var STRAFE_X_IS_LEFT = true;
+var DODGEABLE = /* @__PURE__ */ new Set([
+  EntityDamageCause2.entityAttack,
+  EntityDamageCause2.projectile,
+  EntityDamageCause2.entityExplosion,
+  EntityDamageCause2.blockExplosion,
+  EntityDamageCause2.magic,
+  EntityDamageCause2.sonicBoom,
+  EntityDamageCause2.ramAttack,
+  EntityDamageCause2.maceSmash,
+  EntityDamageCause2.lightning,
+  EntityDamageCause2.fireworks
+]);
+var marks = /* @__PURE__ */ new Map();
+function getMarks(e) {
+  let m = marks.get(e.id);
+  if (!m) {
+    m = { cursedUntil: 0, markedUntil: 0, post: 0, postT: now(), stunUntil: 0 };
+    marks.set(e.id, m);
+  }
+  return m;
+}
+function forgetMarks(id) {
+  marks.delete(id);
+}
+function postureMax(e) {
+  const v = e.getDynamicProperty("fendas:postmax");
+  return typeof v === "number" ? v : 100;
+}
+function addPosture(e, amount) {
+  const m = getMarks(e);
+  const t = now();
+  m.post = Math.max(0, m.post - (t - m.postT) / 20 * 10);
+  m.postT = t;
+  if (t < m.stunUntil) return;
+  m.post += amount;
+  if (m.post >= postureMax(e)) {
+    m.post = 0;
+    m.stunUntil = t + 40;
+    system2.run(() => {
+      if (!alive(e)) return;
+      try {
+        e.addEffect("slowness", 40, { amplifier: 6, showParticles: false });
+        e.addEffect("weakness", 40, { amplifier: 2, showParticles: false });
+        for (let i = 0; i < 6; i++)
+          particle(e.dimension, "minecraft:critical_hit_emitter", { ...e.location, y: e.location.y + 1.5 + i * 0.1 });
+        sound(e.dimension, "random.anvil_land", e.location, 0.5, 1.6);
+      } catch {
+      }
+    });
+  }
+}
+function addPostureExt(e, amount) {
+  addPosture(e, amount);
+}
+var hurtHooks = [];
+var fallHandler = () => {
+};
+function setFallHandler(f) {
+  fallHandler = f;
+}
+var falling = /* @__PURE__ */ new Set();
+function attackerPlayer(ev) {
+  const d = ev.damageSource.damagingEntity;
+  if (d && d.typeId === "minecraft:player") return d;
+  return void 0;
+}
+function isBehind(attacker, target) {
+  try {
+    const tv = target.getViewDirection();
+    const toA = norm(sub(attacker.location, target.location));
+    return dot({ x: tv.x, y: 0, z: tv.z }, { x: toA.x, y: 0, z: toA.z }) < -0.5;
+  } catch {
+    return false;
+  }
+}
+function paladinNear(p) {
+  try {
+    for (const o of p.dimension.getPlayers({ location: p.location, maxDistance: 6 }))
+      if (getData(o).cls === "paladino") return true;
+  } catch {
+  }
+  return false;
+}
+function lore(item) {
+  try {
+    return item ? item.getLore().join("|") : "";
+  } catch {
+    return "";
+  }
+}
+function onHurtBefore(ev) {
+  const target = ev.hurtEntity;
+  const cause = ev.damageSource.cause;
+  const t = now();
+  if (target.typeId === "minecraft:player") {
+    const p = target;
+    const r = getRT(p);
+    if (t < r.dodgeUntil && DODGEABLE.has(cause)) {
+      ev.cancel = true;
+      system2.run(() => particle(p.dimension, "minecraft:white_smoke_particle", { ...p.location, y: p.location.y + 1 }));
+      return;
+    }
+    const d = getData(p);
+    let red = Math.min(0.25, 0.01 * (total(d, "vig") - 1));
+    if (d.cls === "guerreiro") red += 0.1;
+    if (paladinNear(p)) red += 0.08;
+    let dmg = ev.damage * (1 - Math.min(0.5, red));
+    const src = ev.damageSource.damagingEntity;
+    if (src) {
+      const dm = src.getDynamicProperty("fendas:dmgmul");
+      if (typeof dm === "number") dmg *= dm;
+    }
+    ev.damage = dmg;
+    if (src || cause === EntityDamageCause2.projectile) r.lastCombat = t;
+  }
+  const ap = attackerPlayer(ev);
+  if (ap && target.typeId !== "minecraft:player") {
+    const d = getData(ap);
+    const r = getRT(ap);
+    r.lastCombat = t;
+    let mult = 1;
+    if (cause === EntityDamageCause2.entityAttack) {
+      const mainhand = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      let base2 = ev.damage;
+      if (d.cls === "monge" && !mainhand) base2 = Math.max(base2, 6) * (1 + 0.02 * (total(d, "des") - 1));
+      ev.damage = base2;
+      mult *= 1 + 0.03 * (total(d, "for") - 1) + 0.02 * (total(d, "des") - 1);
+      const heavy = t < r.heavyUntil;
+      if (heavy) mult *= HEAVY_MULT;
+      if (t < r.weakUntil || exhausted(ap)) mult *= WEAK_MULT;
+      if (isBehind(ap, target)) {
+        mult *= d.cls === "assassino" ? 2.2 : 1.5;
+        system2.run(() => particle(target.dimension, "minecraft:critical_hit_emitter", { ...target.location, y: target.location.y + 1.2 }));
+      }
+      if (d.cls === "paladino") {
+        try {
+          if (target.matches({ families: ["undead"] })) mult *= 1.5;
+        } catch {
+        }
+      }
+      addPosture(target, heavy ? 35 + 2 * total(d, "for") : 8);
+      const L = lore(mainhand);
+      if (heavy && L.includes("fendas:lamina") && Math.random() < 0.3) {
+        system2.run(() => {
+          try {
+            target.dimension.spawnEntity("minecraft:lightning_bolt", target.location);
+          } catch {
+          }
+        });
+      }
+      if (heavy) {
+        system2.run(() => {
+          if (!alive(target) || !alive(ap)) return;
+          const dir = norm(sub(target.location, ap.location));
+          try {
+            target.applyKnockback({ x: dir.x * 0.9, z: dir.z * 0.9 }, 0.25);
+          } catch {
+          }
+          sound(target.dimension, "random.anvil_land", target.location, 0.25, 1.8);
+          try {
+            const ench = mainhand?.getComponent("minecraft:enchantable");
+            if (ench?.hasEnchantment("fire_aspect"))
+              for (let i = 0; i < 5; i++)
+                particle(target.dimension, "minecraft:lava_particle", { ...target.location, y: target.location.y + 1 });
+          } catch {
+          }
+        });
+      }
+    } else if (cause === EntityDamageCause2.projectile) {
+      mult *= 1 + 0.04 * (total(d, "des") - 1);
+      if (d.cls === "arqueiro") {
+        try {
+          const dx = ap.location.x - target.location.x;
+          const dz = ap.location.z - target.location.z;
+          if (Math.hypot(dx, dz) >= 20) mult *= 1.25;
+        } catch {
+        }
+      }
+    }
+    const m = getMarks(target);
+    if (t < m.cursedUntil) mult *= 1.15;
+    if (t < m.markedUntil) mult *= 1.15;
+    if (t < m.stunUntil) mult *= 1.3;
+    ev.damage *= mult;
+  } else if (target.typeId !== "minecraft:player") {
+    const m = marks.get(target.id);
+    if (m && t < m.cursedUntil) ev.damage *= 1.15;
+  }
+  if (target.typeId !== "minecraft:player") {
+    const hm = target.getDynamicProperty("fendas:hpmul");
+    if (typeof hm === "number" && hm > 0 && cause !== EntityDamageCause2.override && cause !== EntityDamageCause2.void && cause !== EntityDamageCause2.selfDestruct) ev.damage /= hm;
+  }
+  for (const h of hurtHooks) {
+    try {
+      h(ev);
+    } catch {
+    }
+    if (ev.cancel) return;
+  }
+  if (target.typeId === "minecraft:player" && inFendas(target)) {
+    const hp = target.getComponent("minecraft:health");
+    if (hp && ev.damage >= hp.currentValue) {
+      ev.cancel = true;
+      const p = target;
+      if (!falling.has(p.id)) {
+        falling.add(p.id);
+        const killer = ev.damageSource.damagingEntity;
+        system2.run(() => {
+          falling.delete(p.id);
+          if (alive(p)) fallHandler(p, killer);
+        });
+      }
+    }
+  }
+}
+function tryDodge(p) {
+  const d = getData(p);
+  const r = getRT(p);
+  const t = now();
+  if (t < r.dodgeUntil + 4) return;
+  if (exhausted(p)) {
+    p.onScreenDisplay.setActionBar("\xA7cSem f\xF4lego!");
+    return;
+  }
+  let cost = Math.max(15, COST.dodge * (1 - 0.02 * (total(d, "des") - 1)));
+  if (d.cls === "arqueiro") cost *= 0.8;
+  const free = d.cls === "monge" && t >= r.freeDodgeAt;
+  if (free) r.freeDodgeAt = t + 80;
+  else if (!spendSt(p, cost)) return;
+  const mv = p.inputInfo.getMovementVector();
+  const { fwd, right } = basisFromYaw(p.getRotation().y);
+  const sx = STRAFE_X_IS_LEFT ? -mv.x : mv.x;
+  let dx = fwd.x * mv.y + right.x * sx;
+  let dz = fwd.z * mv.y + right.z * sx;
+  const l = Math.hypot(dx, dz);
+  if (l < 0.1) {
+    dx = -fwd.x;
+    dz = -fwd.z;
+  } else {
+    dx /= l;
+    dz /= l;
+  }
+  try {
+    p.applyKnockback({ x: dx * 1.15, z: dz * 1.15 }, 0.18);
+  } catch {
+  }
+  r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * 1.5) : IFRAMES);
+  for (let i = 0; i < 4; i++) particle(p.dimension, "minecraft:white_smoke_particle", { ...p.location, y: p.location.y + 0.2 + i * 0.2 });
+  sound(p.dimension, "mob.phantom.swoop", p.location, 0.5, 1.6);
+}
+function hud(p) {
+  const d = getData(p);
+  if (!d.hud) return;
+  const r = getRT(p);
+  const hp = p.getComponent("minecraft:health");
+  const hpTxt = hp ? `\xA7c${Math.ceil(hp.currentValue)}/${Math.round(hp.effectiveMax)}` : "";
+  const st = bar(r.st, maxSt(d), 14, exhausted(p) ? "\xA74" : "\xA7e");
+  const mp = bar(r.mp, maxMp(d), 10, "\xA7b");
+  const pct = Math.floor(d.xp / xpToNext(d.lvl) * 100);
+  const cls = CLASS_BY_ID.get(d.cls);
+  let oc = "";
+  if (d.cls === "feiticeiro" && r.overcharge > 0) oc = ` \xA7d\u2726${r.overcharge}`;
+  const tag = cls ? `${cls.color}${cls.name.slice(0, 3).toUpperCase()}` : "\xA77---";
+  p.onScreenDisplay.setActionBar(`${hpTxt}  \xA7lST\xA7r ${st}  \xA7lMP\xA7r ${mp}${oc}  ${tag} \xA77Nv${d.lvl} ${pct}%`);
+}
+function startCombat() {
+  world4.beforeEvents.entityHurt.subscribe(onHurtBefore);
+  world4.afterEvents.entityDie.subscribe((ev) => {
+    const id = ev.deadEntity.id;
+    system2.runTimeout(() => forgetMarks(id), 5);
+  });
+  world4.afterEvents.playerSwingStart.subscribe((ev) => {
+    if (ev.swingSource !== "Attack") return;
+    const p = ev.player;
+    const d = getData(p);
+    const r = getRT(p);
+    const heavy = p.isSneaking;
+    let cost = heavy ? COST.heavy : COST.light;
+    if (heavy && d.cls === "guerreiro") cost *= 0.8;
+    if (heavy) r.heavyUntil = now() + 8;
+    else r.heavyUntil = 0;
+    if (exhausted(p) || !spendSt(p, cost)) r.weakUntil = now() + 8;
+  });
+  world4.afterEvents.playerButtonInput.subscribe((ev) => {
+    const p = ev.player;
+    if (ev.newButtonState !== ButtonState.Pressed) return;
+    const d = getData(p);
+    if (ev.button === InputButton.Jump && d.dodge === "sj" && p.isSneaking) tryDodge(p);
+    if (ev.button === InputButton.Sneak && d.dodge === "dd") {
+      const r = getRT(p);
+      if (now() - r.lastSneak <= 7) {
+        r.lastSneak = -100;
+        tryDodge(p);
+      } else r.lastSneak = now();
+    }
+  });
+  let k = 0;
+  system2.runInterval(() => {
+    const t = now();
+    k++;
+    for (const p of world4.getAllPlayers()) {
+      try {
+        const d = getData(p);
+        const r = getRT(p);
+        const ms = maxSt(d);
+        const mm = maxMp(d);
+        if (t - r.lastSpend >= REGEN_DELAY && !exhausted(p)) {
+          let rate = stRegenPerSec(d) / 10;
+          if (p.hasTag("fendas_sem_folego")) rate *= 0.7;
+          r.st = Math.min(ms, r.st + rate);
+        }
+        r.mp = Math.min(mm, r.mp + mpRegenPerSec(d, t - r.lastCombat < 120) / 10);
+        if (r.st > ms) r.st = ms;
+        if (d.cls === "feiticeiro" && r.overcharge > 0 && t >= r.overchargeDecay) {
+          r.overcharge--;
+          r.overchargeDecay = t + 80;
+        }
+        if (k % 2 === 0) hud(p);
+        if (k % 50 === 0) applyVigor(p);
+        if (d.cls === "druida" && k % 20 === 0) {
+          const b = p.dimension.getBlock({ x: p.location.x, y: p.location.y - 1, z: p.location.z });
+          if (b && (b.typeId.includes("grass") || b.typeId.includes("leaves") || b.typeId.includes("moss"))) {
+            const h = p.getComponent("minecraft:health");
+            if (h && h.currentValue < h.effectiveMax) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 1));
+          }
+        }
+      } catch {
+      }
+    }
+  }, 2);
+}
+
+// src/combat/projectiles.ts
+import { system as system3 } from "@minecraft/server";
+var list = [];
+function launch(p) {
+  p.age = 0;
+  p.hitSet = /* @__PURE__ */ new Set();
+  list.push(p);
+}
+function findTarget(p) {
+  try {
+    const cands = p.dim.getEntities({ location: p.pos, maxDistance: p.radius + 3 });
+    let best;
+    let bd = 1e9;
+    for (const e of cands) {
+      if (!alive(e)) continue;
+      if (p.owner && e.id === p.owner.id) continue;
+      if (p.hitSet.has(e.id)) continue;
+      if (p.hits === "inimigos" && !isEnemy(e)) continue;
+      if (p.hits === "jogadores" && e.typeId !== "minecraft:player") continue;
+      const feet = e.location;
+      let top = feet.y + 1.8;
+      try {
+        top = e.getHeadLocation().y + 0.3;
+      } catch {
+      }
+      if (p.pos.y < feet.y - 0.3 || p.pos.y > top) continue;
+      const h = Math.hypot(p.pos.x - feet.x, p.pos.z - feet.z);
+      if (h > p.radius + 0.45) continue;
+      if (h < bd) {
+        bd = h;
+        best = e;
+      }
+    }
+    return best;
+  } catch {
+  }
+  return void 0;
+}
+function homingTarget(p) {
+  try {
+    const opts = { location: p.pos, maxDistance: 10 };
+    const cands = p.hits === "jogadores" ? p.dim.getPlayers(opts) : p.dim.getEntities(opts).filter((e) => isEnemy(e));
+    let best;
+    let bd = 1e9;
+    for (const e of cands) {
+      const d = dist(e.location, p.pos);
+      if (d < bd) {
+        bd = d;
+        best = e;
+      }
+    }
+    return best;
+  } catch {
+    return void 0;
+  }
+}
+function startProjectiles() {
+  system3.runInterval(() => {
+    for (let i = list.length - 1; i >= 0; i--) {
+      const p = list[i];
+      p.age++;
+      p.ttl--;
+      let dead = p.ttl <= 0;
+      if (!dead && p.homing) {
+        const t = homingTarget(p);
+        if (t) {
+          const speed2 = Math.hypot(p.vel.x, p.vel.y, p.vel.z);
+          const want = mul(norm(sub({ ...t.location, y: t.location.y + 1 }, p.pos)), speed2);
+          p.vel = add(mul(p.vel, 1 - p.homing), mul(want, p.homing));
+        }
+      }
+      const speed = Math.hypot(p.vel.x, p.vel.y, p.vel.z);
+      const steps = Math.max(1, Math.ceil(speed / 0.5));
+      const step = mul(p.vel, 1 / steps);
+      for (let s = 0; s < steps && !dead; s++) {
+        p.pos = add(p.pos, step);
+        let block;
+        try {
+          block = p.dim.getBlock(p.pos);
+        } catch {
+          block = void 0;
+        }
+        if (!block) {
+          dead = true;
+          break;
+        }
+        if (!block.isAir && !block.isLiquid && !block.typeId.includes("grass") && !block.typeId.includes("flower")) {
+          p.onHit(p.pos);
+          dead = true;
+          break;
+        }
+        const t = findTarget(p);
+        if (t) {
+          p.hitSet.add(t.id);
+          p.onHit(p.pos, t);
+          if (!p.pierce) {
+            dead = true;
+            break;
+          }
+        }
+      }
+      if (!dead && (!p.trailEvery || p.age % p.trailEvery === 0)) particle(p.dim, p.particle, p.pos);
+      if (dead) list.splice(i, 1);
+    }
+  }, 1);
+}
+
+// src/combat/vfx.ts
+import { EquipmentSlot as EquipmentSlot2, system as system4, world as world5 } from "@minecraft/server";
+var AURAS = [
+  ["fire_aspect", 1, "minecraft:basic_flame_particle", 0.9],
+  ["flame", 1, "minecraft:basic_flame_particle", 0.8],
+  ["smite", 1, "minecraft:blue_flame_particle", 0.8],
+  ["bane_of_arthropods", 1, "minecraft:mycelium_dust_particle", 0.8],
+  ["sharpness", 4, "minecraft:basic_crit_particle", 0.5],
+  ["power", 4, "minecraft:basic_crit_particle", 0.5],
+  ["knockback", 1, "minecraft:white_smoke_particle", 0.4],
+  ["punch", 1, "minecraft:white_smoke_particle", 0.4],
+  ["looting", 1, "minecraft:villager_happy", 0.25],
+  ["frost_walker", 1, "minecraft:snowflake_particle", 0.6],
+  ["density", 1, "minecraft:basic_crit_particle", 0.4],
+  ["wind_burst", 1, "minecraft:white_smoke_particle", 0.6]
+];
+var LORE_AURAS = [
+  ["fendas:lamina", "minecraft:electric_spark_particle"],
+  ["fendas:arco", "minecraft:white_smoke_particle"],
+  ["fendas:cajado", "minecraft:electric_spark_particle"]
+];
+function handPos(p) {
+  const head = p.getHeadLocation();
+  const { fwd, right } = basisFromYaw(p.getRotation().y);
+  return {
+    x: head.x + fwd.x * 0.45 + right.x * 0.38,
+    y: head.y - 0.55,
+    z: head.z + fwd.z * 0.45 + right.z * 0.38
+  };
+}
+function startVfx() {
+  system4.runInterval(() => {
+    for (const p of world5.getAllPlayers()) {
+      try {
+        const item = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot2.Mainhand);
+        if (!item) continue;
+        const parts = [];
+        const ench = item.getComponent("minecraft:enchantable");
+        if (ench) {
+          for (const e of ench.getEnchantments()) {
+            for (const [id, lv, part, ch] of AURAS) if (e.type.id === id && e.level >= lv) parts.push([part, ch]);
+          }
+        }
+        const lore2 = item.getLore().join("|");
+        for (const [mark, part] of LORE_AURAS) if (lore2.includes(mark)) parts.push([part, 0.9]);
+        if (!parts.length) continue;
+        const base2 = handPos(p);
+        for (const [part, ch] of parts) {
+          if (Math.random() > ch) continue;
+          const k = Math.random() * 0.7;
+          particle(p.dimension, part, {
+            x: base2.x + (Math.random() - 0.5) * 0.15,
+            y: base2.y + k,
+            z: base2.z + (Math.random() - 0.5) * 0.15
+          });
+        }
+      } catch {
+      }
+    }
+  }, 3);
+}
+
+// src/classes/abilities.ts
+import { EquipmentSlot as EquipmentSlot3, system as system5, world as world6 } from "@minecraft/server";
+var A = /* @__PURE__ */ new Map();
+var def = (a) => A.set(a.id, a);
+var ABILITIES = A;
+function eyeRay(p, maxDistance) {
+  try {
+    const hits = p.getEntitiesFromViewDirection({ maxDistance });
+    for (const h of hits) if (isEnemy(h.entity)) return h.entity;
+  } catch {
+  }
+  return void 0;
+}
+function heal(e, amt) {
+  const h = e.getComponent("minecraft:health");
+  if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amt));
+}
+function overchargeMult(p) {
+  const d = getData(p);
+  if (d.cls !== "feiticeiro") return { mult: 1, crit: false };
+  const r = getRT(p);
+  const crit = r.overcharge >= 5;
+  return { mult: (1 + 0.12 * r.overcharge) * (crit ? 1.5 : 1), crit };
+}
+function afterSpell(p) {
+  const d = getData(p);
+  if (d.cls !== "feiticeiro") return;
+  const r = getRT(p);
+  if (r.overcharge >= 5) {
+    r.overcharge = 0;
+    try {
+      p.setOnFire(2, true);
+    } catch {
+    }
+    msg(p, "\xA7dSobrecarga liberada!");
+  } else r.overcharge++;
+  r.overchargeDecay = now() + 80;
+}
+var zones = [];
+def({
+  id: "brado",
+  name: "Brado de Guerra",
+  desc: "Resist\xEAncia I para voc\xEA, For\xE7a I para aliados e Fraqueza para inimigos em 8 blocos (6 s).",
+  st: 40,
+  cd: 400,
+  cast: (p) => {
+    p.addEffect("resistance", 120, { amplifier: 0 });
+    for (const a of playersNear(p.dimension, p.location, 8)) if (a.id !== p.id) a.addEffect("strength", 120, { amplifier: 0 });
+    for (const e of enemiesNear(p.dimension, p.location, 8)) {
+      e.addEffect("weakness", 120, { amplifier: 0 });
+      e.addEffect("slowness", 40, { amplifier: 0 });
+    }
+    ring(p.dimension, "minecraft:critical_hit_emitter", { ...p.location, y: p.location.y + 0.3 }, 3, 20);
+    sound(p.dimension, "mob.ravager.roar", p.location, 0.8, 1.3);
+    return true;
+  }
+});
+def({
+  id: "orbe",
+  name: "Orbe Arcana",
+  desc: "Proj\xE9til teleguiado que explode (3 blocos). Dano 4 + 0,5\xD7INT.",
+  mp: 20,
+  cd: 30,
+  cast: (p) => {
+    const d = getData(p);
+    const head = p.getHeadLocation();
+    const dir = p.getViewDirection();
+    const { mult } = overchargeMult(p);
+    const dmg = (4 + 0.5 * total(d, "int")) * mult;
+    launch({
+      dim: p.dimension,
+      pos: add(head, mul(dir, 0.8)),
+      vel: mul(dir, 0.9),
+      owner: p,
+      ttl: 60,
+      radius: 0.6,
+      particle: "minecraft:endrod",
+      hits: "inimigos",
+      homing: 0.12,
+      onHit: (pos) => {
+        particle(p.dimension, "minecraft:large_explosion", pos);
+        sound(p.dimension, "random.explode", pos, 0.4, 1.6);
+        let n = 0;
+        for (const e of enemiesNear(p.dimension, pos, 3)) if (dealDamage(e, dmg, p)) n++;
+        if (n >= 3 && d.cls === "mago") getRT(p).mp += 2;
+      }
+    });
+    sound(p.dimension, "mob.evocation_illager.cast_spell", p.location, 0.5, 1.5);
+    afterSpell(p);
+    return true;
+  }
+});
+def({
+  id: "luz",
+  name: "Luz Restauradora",
+  desc: "Cura 4 + 0,4\xD7F\xC9 de voc\xEA e aliados em 6 blocos e remove Veneno/Wither.",
+  mp: 30,
+  cd: 300,
+  cast: (p) => {
+    const d = getData(p);
+    const amt = 4 + 0.4 * total(d, "fe");
+    for (const a of playersNear(p.dimension, p.location, 6)) {
+      heal(a, amt);
+      a.removeEffect("poison");
+      a.removeEffect("wither");
+      for (let i = 0; i < 5; i++) particle(a.dimension, "minecraft:heart_particle", { ...a.location, y: a.location.y + 1 + i * 0.2 });
+    }
+    ring(p.dimension, "minecraft:totem_particle", { ...p.location, y: p.location.y + 0.2 }, 6, 28);
+    sound(p.dimension, "beacon.power", p.location, 0.6, 1.4);
+    return true;
+  }
+});
+def({
+  id: "saraivada",
+  name: "Saraivada",
+  desc: "5 flechas em leque. Dano por flecha 3 + 0,3\xD7DES.",
+  st: 35,
+  cd: 200,
+  cast: (p) => {
+    const d = getData(p);
+    const dmg = 3 + 0.3 * total(d, "des");
+    const head = p.getHeadLocation();
+    const rot = p.getRotation();
+    for (const off of [-20, -10, 0, 10, 20]) {
+      const yaw = (rot.y + off) * Math.PI / 180;
+      const pitch = rot.x * Math.PI / 180;
+      const dir = { x: -Math.sin(yaw) * Math.cos(pitch), y: -Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) };
+      launch({
+        dim: p.dimension,
+        pos: add(head, mul(dir, 0.8)),
+        vel: mul(dir, 2.2),
+        owner: p,
+        ttl: 25,
+        radius: 0.5,
+        particle: "minecraft:basic_crit_particle",
+        hits: "inimigos",
+        onHit: (_pos, t) => {
+          if (t) dealDamage(t, dmg, p);
+        }
+      });
+    }
+    sound(p.dimension, "random.bow", p.location, 1, 1.2);
+    return true;
+  }
+});
+def({
+  id: "passo_sombrio",
+  name: "Passo Sombrio",
+  desc: "Teleporta para as costas do alvo (at\xE9 12 blocos) e fica invis\xEDvel por 2 s.",
+  st: 30,
+  cd: 240,
+  cast: (p) => {
+    const t = eyeRay(p, 12);
+    if (!t) {
+      msg(p, "\xA77Nenhum alvo \xE0 vista.");
+      return false;
+    }
+    const tv = t.getViewDirection();
+    const back = norm({ x: tv.x, y: 0, z: tv.z });
+    const dest = { x: t.location.x - back.x * 1.4, y: t.location.y, z: t.location.z - back.z * 1.4 };
+    for (let i = 0; i < 6; i++) particle(p.dimension, "minecraft:large_smoke_particle", { ...p.location, y: p.location.y + i * 0.3 });
+    p.teleport(dest, { facingLocation: { ...t.location, y: t.location.y + 1 } });
+    p.addEffect("invisibility", 40, { amplifier: 0, showParticles: false });
+    sound(p.dimension, "mob.endermen.portal", dest, 0.6, 1.4);
+    return true;
+  }
+});
+def({
+  id: "bosque",
+  name: "Bosque Vivo",
+  desc: "C\xEDrculo de 5 blocos por 8 s: Regenera\xE7\xE3o II para aliados, Lentid\xE3o II para inimigos.",
+  mp: 35,
+  cd: 360,
+  cast: (p) => {
+    zones.push({ dim: p.dimension, c: { ...p.location }, r: 5, until: now() + 160, owner: p.id });
+    sound(p.dimension, "block.azalea_leaves.place", p.location, 1, 0.8);
+    return true;
+  }
+});
+def({
+  id: "palma",
+  name: "Palma Trovejante",
+  desc: "Soco que arremessa o alvo e quebra a postura dele. Dano 6 + 0,4\xD7DES.",
+  st: 30,
+  cd: 160,
+  cast: (p) => {
+    const t = eyeRay(p, 4.5);
+    if (!t) {
+      msg(p, "\xA77Chegue mais perto do alvo.");
+      return false;
+    }
+    const d = getData(p);
+    dealDamage(t, 6 + 0.4 * total(d, "des"), p);
+    const dir = norm(sub(t.location, p.location));
+    try {
+      t.applyKnockback({ x: dir.x * 2.2, z: dir.z * 2.2 }, 0.45);
+    } catch {
+    }
+    addPostureExt(t, 9999);
+    particle(p.dimension, "minecraft:huge_explosion_emitter", { ...t.location, y: t.location.y + 1 });
+    sound(p.dimension, "random.explode", t.location, 0.4, 1.8);
+    return true;
+  }
+});
+def({
+  id: "maldicao",
+  name: "Maldi\xE7\xE3o Definhante",
+  desc: "Amaldi\xE7oa o alvo por 8 s: Wither, +15% de dano recebido do grupo e explode em sombras ao morrer.",
+  mp: 25,
+  cd: 120,
+  cast: (p) => {
+    const t = eyeRay(p, 16);
+    if (!t) {
+      msg(p, "\xA77Nenhum alvo \xE0 vista.");
+      return false;
+    }
+    const m = getMarks(t);
+    m.cursedUntil = now() + 160;
+    m.cursedBy = p.id;
+    t.addEffect("wither", 160, { amplifier: 0 });
+    for (let i = 0; i < 8; i++) particle(t.dimension, "minecraft:soul_particle", { ...t.location, y: t.location.y + 0.3 * i });
+    sound(p.dimension, "mob.wither.ambient", t.location, 0.4, 1.5);
+    afterSpell(p);
+    return true;
+  }
+});
+def({
+  id: "lanca_raios",
+  name: "Lan\xE7a de Raios",
+  desc: "Raio instant\xE2neo em linha (16 blocos) que atravessa alvos. Dano 5 + 0,6\xD7INT.",
+  mp: 25,
+  cd: 40,
+  cast: (p) => {
+    const d = getData(p);
+    const { mult, crit } = overchargeMult(p);
+    const dmg = (5 + 0.6 * total(d, "int")) * mult;
+    const head = p.getHeadLocation();
+    const dir = p.getViewDirection();
+    let reach = 16;
+    try {
+      const b = p.getBlockFromViewDirection({ maxDistance: 16 });
+      if (b) reach = Math.min(16, Math.hypot(b.block.x - head.x, b.block.y - head.y, b.block.z - head.z));
+    } catch {
+    }
+    try {
+      for (const h of p.getEntitiesFromViewDirection({ maxDistance: reach }))
+        if (isEnemy(h.entity)) dealDamage(h.entity, dmg, p);
+    } catch {
+    }
+    for (let s = 1; s < reach; s += 0.6) particle(p.dimension, "minecraft:electric_spark_particle", add(head, mul(dir, s)));
+    sound(p.dimension, "ambient.weather.lightning.impact", p.location, 0.3, crit ? 0.8 : 1.6);
+    afterSpell(p);
+    return true;
+  }
+});
+var FUTURE = [
+  ["investida", "Investida"],
+  ["pisotao", "Pisot\xE3o"],
+  ["trincheira", "\xDAltima Trincheira"],
+  ["lanca_gelo", "Lan\xE7a de Gelo"],
+  ["teleporte", "Teleporte Curto"],
+  ["meteoro", "Meteoro"],
+  ["julgamento", "Julgamento"],
+  ["escudo_fe", "Escudo de F\xE9"],
+  ["ressurreicao", "Ressurrei\xE7\xE3o"],
+  ["flecha_marcadora", "Flecha Marcadora"],
+  ["salto_tras", "Salto para Tr\xE1s"],
+  ["chuva_flechas", "Chuva de Flechas"],
+  ["veneno", "Veneno na L\xE2mina"],
+  ["fumaca", "Bomba de Fuma\xE7a"],
+  ["execucao", "Execu\xE7\xE3o"],
+  ["matilha", "Chamado da Matilha"],
+  ["espinhos", "Espinhos"],
+  ["urso", "Forma de Urso"],
+  ["rajada_golpes", "Rajada de Golpes"],
+  ["passo_vento", "Passo do Vento"],
+  ["iluminacao", "Ilumina\xE7\xE3o"],
+  ["dreno", "Dreno de Alma"],
+  ["servo", "Servo Sombrio"],
+  ["pacto_final", "Pacto Final"],
+  ["explosao_arcana", "Explos\xE3o Arcana"],
+  ["pele_mana", "Pele de Mana"],
+  ["tempestade", "Tempestade"]
+];
+var FUTURE_NAMES = new Map(FUTURE);
+function unlockedAbilities(p) {
+  const d = getData(p);
+  const c = CLASS_BY_ID.get(d.cls);
+  if (!c) return [];
+  const out = [];
+  c.abilities.forEach((id, i) => {
+    const a = A.get(id);
+    if (a && d.lvl >= UNLOCK_LEVELS[i]) out.push(a);
+  });
+  return out;
+}
+function cycleAbility(p) {
+  const list2 = unlockedAbilities(p);
+  const d = getData(p);
+  if (list2.length <= 1) {
+    msg(p, "\xA77S\xF3 uma habilidade dispon\xEDvel por enquanto (novas nos n\xEDveis 5, 10 e 15).");
+    return;
+  }
+  d.abil = (d.abil + 1) % list2.length;
+  markDirty(p);
+  msg(p, `\xA7eHabilidade: \xA7f${list2[d.abil].name}`);
+}
+function castSelected(p) {
+  const list2 = unlockedAbilities(p);
+  if (!list2.length) return;
+  const d = getData(p);
+  const a = list2[Math.min(d.abil, list2.length - 1)];
+  const r = getRT(p);
+  const t = now();
+  const ready = r.cd.get(a.id) ?? 0;
+  if (t < ready) {
+    p.onScreenDisplay.setActionBar(`\xA77${a.name}: \xA7c${((ready - t) / 20).toFixed(1)} s`);
+    return;
+  }
+  let mpCost = a.mp ?? 0;
+  try {
+    const off = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot3.Offhand);
+    if (off?.getLore().some((l) => l.includes("fendas:cajado"))) mpCost *= 0.85;
+  } catch {
+  }
+  if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
+    p.onScreenDisplay.setActionBar("\xA7bMana insuficiente");
+    return;
+  }
+  if (a.st && r.st < a.st) {
+    p.onScreenDisplay.setActionBar("\xA7eStamina insuficiente");
+    return;
+  }
+  let ok = false;
+  try {
+    ok = a.cast(p);
+  } catch (e) {
+    console.warn("[Fendas] erro na habilidade", a.id, String(e));
+  }
+  if (!ok) return;
+  if (mpCost) spendMp(p, mpCost);
+  if (a.st) spendSt(p, a.st);
+  r.cd.set(a.id, t + a.cd);
+  r.lastCombat = t;
+}
+function startAbilities() {
+  system5.runInterval(() => {
+    const t = now();
+    for (let i = zones.length - 1; i >= 0; i--) {
+      const z = zones[i];
+      if (t >= z.until) {
+        zones.splice(i, 1);
+        continue;
+      }
+      try {
+        ring(z.dim, "minecraft:villager_happy", { ...z.c, y: z.c.y + 0.2 }, z.r, 18);
+        for (const a of playersNear(z.dim, z.c, z.r)) a.addEffect("regeneration", 40, { amplifier: 1, showParticles: false });
+        for (const e of enemiesNear(z.dim, z.c, z.r)) e.addEffect("slowness", 40, { amplifier: 1 });
+      } catch {
+      }
+    }
+  }, 20);
+  world6.afterEvents.entityDie.subscribe((ev) => {
+    const e = ev.deadEntity;
+    let m;
+    try {
+      m = getMarks(e);
+    } catch {
+      return;
+    }
+    if (now() >= m.cursedUntil || !m.cursedBy) return;
+    const owner = world6.getAllPlayers().find((pl) => pl.id === m.cursedBy);
+    let loc, dim;
+    try {
+      loc = e.location;
+      dim = e.dimension;
+    } catch {
+      return;
+    }
+    particle(dim, "minecraft:soul_particle", loc);
+    particle(dim, "minecraft:large_explosion", loc);
+    for (const o of enemiesNear(dim, loc, 3)) if (alive(o)) dealDamage(o, 4, owner);
+    if (owner) getRT(owner).mp += 5;
+  });
+}
+
+// src/realm/mobs.ts
+import { ItemStack, system as system6, world as world7 } from "@minecraft/server";
+var MOBS = {
+  gaivoto: {
+    name: "Gaivoto",
+    type: "minecraft:phantom",
+    hpmul: 1,
+    dmgmul: 1,
+    postmax: 60,
+    xp: 10,
+    effects: [["fire_resistance", 0]],
+    drops: [["fendas:pena_celeste", 0.45, 1, 2]]
+  },
+  brisante: {
+    name: "Brisante",
+    type: "minecraft:breeze",
+    hpmul: 1.2,
+    dmgmul: 1,
+    postmax: 80,
+    xp: 14,
+    drops: [["fendas:cristal_brisa", 0.55, 1, 2], ["fendas:pena_celeste", 0.2, 1, 1]]
+  },
+  sentinela: {
+    name: "Sentinela de Pedra",
+    type: "minecraft:husk",
+    hpmul: 2.5,
+    dmgmul: 1.5,
+    postmax: 220,
+    xp: 18,
+    effects: [["slowness", 0], ["fire_resistance", 0]],
+    drops: [["fendas:pena_celeste", 0.35, 1, 2], ["minecraft:iron_ingot", 0.3, 1, 2]]
+  },
+  andarilho: {
+    name: "Andarilho Partido",
+    type: "minecraft:vindicator",
+    hpmul: 1.5,
+    dmgmul: 1,
+    postmax: 140,
+    xp: 20,
+    drops: [["fendas:pena_celeste", 0.5, 1, 3]]
+  },
+  arqueiro_partido: {
+    name: "Arqueiro Partido",
+    type: "minecraft:stray",
+    hpmul: 1.2,
+    dmgmul: 1,
+    postmax: 80,
+    xp: 12,
+    effects: [["fire_resistance", 0]],
+    drops: [["fendas:pena_celeste", 0.3, 1, 1]]
+  },
+  enxame: {
+    name: "Enxame",
+    type: "minecraft:cave_spider",
+    hpmul: 1,
+    dmgmul: 0.8,
+    postmax: 30,
+    xp: 6,
+    drops: [["minecraft:honeycomb", 0.25, 1, 1]]
+  },
+  // mobs de expedição
+  guardiao: { name: "Guardi\xE3o das Ru\xEDnas", type: "minecraft:vindicator", hpmul: 6, dmgmul: 1.3, postmax: 300, xp: 60 },
+  colosso: { name: "Colosso das Ru\xEDnas", type: "minecraft:ravager", hpmul: 2.5, dmgmul: 1.2, postmax: 500, xp: 90 },
+  morto_ruina: { name: "Morto das Ru\xEDnas", type: "minecraft:zombie", hpmul: 1, dmgmul: 1, postmax: 80, xp: 8, effects: [["fire_resistance", 0]] },
+  esqueleto_ruina: { name: "Atirador das Ru\xEDnas", type: "minecraft:skeleton", hpmul: 1, dmgmul: 1, postmax: 60, xp: 8, effects: [["fire_resistance", 0]] }
+};
+var XP_DEFAULT_MONSTER = 8;
+var NAMES = ["Krag", "Velha Ossa", "Murm\xFArio", "Tarrasco", "Brenna", "Vulto", "Gorvak", "Sibila", "Dente-Torto", "Askel", "Moira", "Rasgo", "Ferrugem", "Halda", "Cinzento"];
+var TITLES = ["o Asa-Quebrada", "a Faminta", "o Sem-Rosto", "Quebra-Pontes", "a Tempestuosa", "o Eco do Vazio", "M\xE3o-de-Ferro", "o \xDAltimo Vigia", "a Que N\xE3o Cai"];
+var AFFIXES = {
+  veloz: "\xA7bVeloz",
+  blindado: "\xA77Blindado",
+  vampirico: "\xA74Vamp\xEDrico",
+  explosivo: "\xA7cExplosivo",
+  invocador: "\xA75Invocador"
+};
+function nemesisAll() {
+  return worldGet("nemesis", {});
+}
+function nemesisSave(all) {
+  worldSet("nemesis", all);
+}
+function createNemesis(kind) {
+  const all = nemesisAll();
+  const k = kind ?? rand.pick(["andarilho", "sentinela", "brisante", "arqueiro_partido"]);
+  const affs = Object.keys(AFFIXES);
+  const a1 = rand.pick(affs);
+  const list2 = [a1];
+  if (rand.chance(0.4)) {
+    const a2 = rand.pick(affs.filter((x) => x !== a1));
+    list2.push(a2);
+  }
+  const n = {
+    id: "n" + Date.now().toString(36) + rand.int(0, 999),
+    name: rand.pick(NAMES),
+    title: rand.pick(TITLES),
+    kind: k,
+    rank: 1,
+    affixes: list2,
+    kills: [],
+    defeated: false
+  };
+  all[n.id] = n;
+  nemesisSave(all);
+  return n;
+}
+function nemesisLabel(n) {
+  return `\xA76${n.name}, ${n.title}${n.rank > 1 ? ` \xA7e[Rank ${n.rank}]` : ""}`;
+}
+function nemesisVictory(killer, victim) {
+  const id = killer.getDynamicProperty("fendas:nemesis");
+  if (typeof id !== "string") return;
+  const all = nemesisAll();
+  const n = all[id];
+  if (!n) return;
+  n.rank++;
+  n.kills.push(victim.name);
+  n.title = `Matador de ${victim.name}`;
+  nemesisSave(all);
+  try {
+    killer.nameTag = nemesisLabel(n);
+    killer.setDynamicProperty("fendas:hpmul", 4 + n.rank);
+    killer.setDynamicProperty("fendas:dmgmul", 1.4 + 0.15 * n.rank);
+  } catch {
+  }
+  broadcast(`\xA74\u2620 ${n.name} derrubou ${victim.name} e agora \xE9 conhecido como \xA76${n.name}, ${n.title}\xA74.`);
+}
+function spawnMob(dim, kind, loc, extra) {
+  const k = MOBS[kind];
+  if (!k) return void 0;
+  let e;
+  try {
+    e = dim.spawnEntity(k.type, loc);
+  } catch (err) {
+    log("falha ao spawnar", kind, String(err));
+    return void 0;
+  }
+  e.addTag("fendas_mob");
+  if (extra?.tag) e.addTag(extra.tag);
+  e.setDynamicProperty("fendas:kind", kind);
+  e.setDynamicProperty("fendas:hpmul", k.hpmul * (extra?.hpmul ?? 1));
+  e.setDynamicProperty("fendas:dmgmul", k.dmgmul * (extra?.dmgmul ?? 1));
+  e.setDynamicProperty("fendas:postmax", k.postmax);
+  try {
+    e.nameTag = extra?.name ?? "\xA7f" + k.name;
+  } catch {
+  }
+  for (const [eff, amp] of k.effects ?? []) {
+    try {
+      e.addEffect(eff, 2e7, { amplifier: amp, showParticles: false });
+    } catch {
+    }
+  }
+  return e;
+}
+function spawnNemesis(dim, n, loc) {
+  const e = spawnMob(dim, n.kind, loc, { hpmul: 4 + n.rank, dmgmul: 1.4 + 0.15 * n.rank, tag: "fendas_nomeado", name: nemesisLabel(n) });
+  if (!e) return void 0;
+  e.setDynamicProperty("fendas:nemesis", n.id);
+  e.setDynamicProperty("fendas:postmax", 300);
+  for (const a of n.affixes) {
+    try {
+      if (a === "veloz") e.addEffect("speed", 2e7, { amplifier: 1, showParticles: false });
+      if (a === "blindado") e.addEffect("resistance", 2e7, { amplifier: 0, showParticles: false });
+    } catch {
+    }
+  }
+  sound(dim, "mob.wither.spawn", loc, 0.4, 1.4);
+  for (const p of playersNear(dim, loc, 48)) msg(p, `\xA76Um Nomeado surgiu: ${nemesisLabel(n)} \xA77(${n.affixes.map((a) => AFFIXES[a]).join("\xA77, ")}\xA77)`);
+  return e;
+}
+function livingNemesisEntities(dim) {
+  try {
+    return dim.getEntities({ tags: ["fendas_nomeado"] });
+  } catch {
+    return [];
+  }
+}
+var killHooks = [];
+function killerOf(src) {
+  const d = src.damagingEntity;
+  if (d && d.typeId === "minecraft:player") return d;
+  return void 0;
+}
+function startMobs() {
+  world7.afterEvents.entityDie.subscribe((ev) => {
+    const dead = ev.deadEntity;
+    const killer = killerOf(ev.damageSource);
+    let kind = "";
+    let loc;
+    let dim;
+    let isNemesis;
+    let isMonster = false;
+    try {
+      const k = dead.getDynamicProperty("fendas:kind");
+      kind = typeof k === "string" ? k : "";
+      const n = dead.getDynamicProperty("fendas:nemesis");
+      isNemesis = typeof n === "string" ? n : void 0;
+      loc = dead.location;
+      dim = dead.dimension;
+      isMonster = dead.matches({ families: ["monster"] });
+    } catch {
+      return;
+    }
+    const custom = MOBS[kind];
+    if (!killer) {
+      if (isNemesis) markNemesisLoose(isNemesis);
+      return;
+    }
+    let xp = 0;
+    if (custom) xp = custom.xp;
+    else if (isMonster) xp = XP_DEFAULT_MONSTER;
+    if (isNemesis) xp = 150;
+    if (dead.typeId === "fendas:zefira") xp = 0;
+    if (xp > 0) {
+      addXp(killer, xp);
+      for (const o of playersNear(dim, loc, 32)) if (o.id !== killer.id) addXp(o, xp * 0.7);
+    }
+    for (const [item, ch, lo, hi] of custom?.drops ?? []) {
+      if (Math.random() < ch) {
+        try {
+          dim.spawnItem(new ItemStack(item, lo + Math.floor(Math.random() * (hi - lo + 1))), loc);
+        } catch {
+        }
+      }
+    }
+    if (isNemesis) {
+      const all = nemesisAll();
+      const n = all[isNemesis];
+      if (n) {
+        n.defeated = true;
+        nemesisSave(all);
+        broadcast(`\xA76\u2605 ${killer.name} derrotou ${nemesisLabel(n)}\xA76!`);
+      }
+      try {
+        dim.spawnItem(new ItemStack("fendas:selo_vento", 1), loc);
+        dim.spawnItem(new ItemStack("fendas:pena_celeste", 5 + 2 * (n?.rank ?? 1)), loc);
+      } catch {
+      }
+    }
+    for (const h of killHooks) {
+      try {
+        h(killer, dead, isNemesis ? "nomeado:" + isNemesis : kind || dead.typeId);
+      } catch (e) {
+        log("killHook", String(e));
+      }
+    }
+  });
+  hurtHooks.push((ev) => {
+    const src = ev.damageSource.damagingEntity;
+    if (!src || ev.hurtEntity.typeId !== "minecraft:player") return;
+    if (!src.hasTag("fendas_nomeado")) return;
+    const id = src.getDynamicProperty("fendas:nemesis");
+    if (typeof id !== "string") return;
+    const n = nemesisAll()[id];
+    if (n?.affixes.includes("vampirico")) {
+      const amt = ev.damage * 0.5;
+      system6.run(() => {
+        if (!alive(src)) return;
+        const h = src.getComponent("minecraft:health");
+        if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amt));
+        particle(src.dimension, "minecraft:heart_particle", { ...src.location, y: src.location.y + 2 });
+      });
+    }
+  });
+  system6.runInterval(() => {
+    for (const dimId2 of ["fendas:arquipelago", "fendas:expedicoes", "overworld"]) {
+      let dim;
+      try {
+        dim = world7.getDimension(dimId2);
+      } catch {
+        continue;
+      }
+      for (const e of livingNemesisEntities(dim)) {
+        try {
+          particle(dim, "minecraft:villager_angry", { ...e.location, y: e.location.y + 2.3 });
+          const id = e.getDynamicProperty("fendas:nemesis");
+          const n = typeof id === "string" ? nemesisAll()[id] : void 0;
+          if (n?.affixes.includes("invocador") && now() % 200 < 20 && playersNear(dim, e.location, 16).length) {
+            for (let i = 0; i < 2; i++) spawnMob(dim, "enxame", { x: e.location.x + rand.int(-2, 2), y: e.location.y, z: e.location.z + rand.int(-2, 2) });
+          }
+        } catch {
+        }
+      }
+    }
+  }, 20);
+  world7.afterEvents.entityDie.subscribe((ev) => {
+    const e = ev.deadEntity;
+    let id, loc, dim;
+    try {
+      id = e.getDynamicProperty("fendas:nemesis");
+      loc = e.location;
+      dim = e.dimension;
+    } catch {
+      return;
+    }
+    if (typeof id !== "string") return;
+    const n = nemesisAll()[id];
+    if (n?.affixes.includes("explosivo")) {
+      system6.runTimeout(() => {
+        try {
+          dim.createExplosion(loc, 3, { breaksBlocks: false });
+        } catch {
+        }
+      }, 10);
+    }
+  });
+}
+function markNemesisLoose(_id) {
+}
+function rewardItems(p, items) {
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  for (const it of items) {
+    const left = inv?.addItem(it);
+    if (left) p.dimension.spawnItem(left, p.location);
+  }
+}
+
+// src/realm/arquipelago.ts
+import { BlockVolume, EquipmentSlot as EquipmentSlot4, system as system7, world as world8 } from "@minecraft/server";
+var ISLANDS = [
+  { id: "santuario", name: "Santu\xE1rio dos Ventos", c: { x: 0, y: 100, z: 0 }, r: 22, depth: 26, kind: "santuario", trees: ["minecraft:fancy_oak_tree_feature"] },
+  { id: "ninho", name: "Ninho Partido", c: { x: 64, y: 124, z: -26 }, r: 15, depth: 18, kind: "recurso", mobs: [["gaivoto", 3], ["brisante", 2]], trees: ["minecraft:birch_tree_feature"], ores: 12 },
+  { id: "mina", name: "Mina Flutuante", c: { x: -60, y: 116, z: -30 }, r: 16, depth: 24, kind: "recurso", mobs: [["sentinela", 2], ["arqueiro_partido", 2], ["andarilho", 1]], ores: 70 },
+  { id: "colmeias", name: "Ilha das Colmeias", c: { x: -10, y: 132, z: 62 }, r: 14, depth: 16, kind: "recurso", mobs: [["enxame", 3], ["andarilho", 1], ["brisante", 1]], trees: ["minecraft:oak_tree_with_beehive_feature", "minecraft:oak_tree_feature"], ores: 10 },
+  { id: "trono", name: "Ilha do Trono", c: { x: 0, y: 176, z: -120 }, r: 24, depth: 20, kind: "trono" },
+  { id: "d1", name: "Ilhota", c: { x: 30, y: 110, z: 40 }, r: 5, depth: 7, kind: "decor" },
+  { id: "d2", name: "Ilhota", c: { x: -35, y: 140, z: 10 }, r: 4, depth: 6, kind: "decor" },
+  { id: "d3", name: "Ilhota", c: { x: 40, y: 150, z: -80 }, r: 6, depth: 8, kind: "decor" },
+  { id: "d4", name: "Ilhota", c: { x: -45, y: 105, z: 70 }, r: 5, depth: 7, kind: "decor" },
+  { id: "d5", name: "Ilhota", c: { x: 85, y: 135, z: 30 }, r: 4, depth: 6, kind: "decor" },
+  { id: "d6", name: "Ilhota", c: { x: -80, y: 128, z: -80 }, r: 5, depth: 7, kind: "decor" }
+];
+var ISLAND_BY_ID = new Map(ISLANDS.map((i) => [i.id, i]));
+var TRONO = ISLAND_BY_ID.get("trono");
+var SANT = ISLAND_BY_ID.get("santuario");
+var SANT_SPAWN = { x: 0.5, y: 101, z: 3.5 };
+var BOARD_POS = { x: 5, y: 101, z: -3 };
+var ALTAR_POS = { x: -5, y: 101, z: -3 };
+var SHOP_POS = { x: 6, y: 101, z: 5 };
+var RING_C = { x: 0, y: 104, z: -11 };
+var BELL_POS = { x: TRONO.c.x, y: TRONO.c.y + 1, z: TRONO.c.z + 15 };
+var PILLARS = [
+  { x: TRONO.c.x + 17, y: TRONO.c.y + 1, z: TRONO.c.z },
+  { x: TRONO.c.x - 17, y: TRONO.c.y + 1, z: TRONO.c.z },
+  { x: TRONO.c.x, y: TRONO.c.y + 1, z: TRONO.c.z + 17 },
+  { x: TRONO.c.x, y: TRONO.c.y + 1, z: TRONO.c.z - 17 }
+];
+var PAD_LAYOUT = [
+  ["s_ninho", "santuario", 15, -4, "ninho_s"],
+  ["s_mina", "santuario", -15, -4, "mina_s"],
+  ["s_colmeias", "santuario", 0, 15, "colmeias_s"],
+  ["s_trono", "santuario", 11, 11, "trono_s"],
+  ["ninho_s", "ninho", -9, 3, "s_ninho"],
+  ["mina_s", "mina", 9, 3, "s_mina"],
+  ["colmeias_s", "colmeias", 2, -9, "s_colmeias"],
+  ["trono_s", "trono", 0, 20, "s_trono"]
+];
+var GEN_VERSION = 1;
+var genPromise;
+function arqDim() {
+  return world8.getDimension(DIM_ARQ);
+}
+var isGenerated = () => worldGet("arq_gen", 0) >= GEN_VERSION;
+function awaitJob(gen) {
+  return new Promise((resolve) => {
+    function* wrap() {
+      try {
+        yield* gen;
+      } catch (e) {
+        log("erro no job:", String(e));
+      }
+      resolve();
+    }
+    system7.runJob(wrap());
+  });
+}
+async function withArea(dim, id, from, to, fn) {
+  const tam = world8.tickingAreaManager;
+  const opts = { dimension: dim, from, to };
+  try {
+    if (tam.hasTickingArea(id)) tam.removeTickingArea(id);
+    if (!tam.hasCapacity(opts)) log("ticking area sem capacidade:", id, `${tam.chunkCount}/${tam.maxChunkCount}`);
+    const t0 = system7.currentTick;
+    let timedOut = false;
+    await Promise.race([
+      tam.createTickingArea(id, opts),
+      new Promise((r) => system7.runTimeout(() => (timedOut = true, r()), 60))
+    ]);
+    if (timedOut) {
+      log("ticking area demorou >3 s, tentando de novo:", id);
+      tam.removeTickingArea(id);
+      await system7.waitTicks(10);
+      let again = false;
+      await Promise.race([
+        tam.createTickingArea(id, opts).then(() => again = true),
+        new Promise((r) => system7.runTimeout(() => r(), 400))
+      ]);
+      if (!again) log("ticking area n\xE3o carregou:", id);
+    } else if (system7.currentTick - t0 > 40) log("ticking area lenta:", id, system7.currentTick - t0, "ticks");
+  } catch (e) {
+    log("ticking area falhou", id, String(e));
+  }
+  try {
+    await fn();
+  } finally {
+    try {
+      tam.removeTickingArea(id);
+    } catch {
+    }
+  }
+}
+function column(is, dx, dz) {
+  const seed = hashStr(is.id);
+  const ph = seed % 1e3 / 159;
+  const d = Math.hypot(dx, dz) / is.r;
+  const a = Math.atan2(dz, dx);
+  const edge = 1 + 0.16 * Math.sin(a * 3 + ph) + 0.08 * Math.sin(a * 7 + ph * 2);
+  if (d > edge) return void 0;
+  const flat = is.kind === "santuario" || is.kind === "trono";
+  const bump = flat ? 0 : Math.round(1.4 * Math.sin(dx * 0.31 + ph) * Math.cos(dz * 0.27 - ph));
+  const top = is.c.y + bump;
+  const k = 1 - d / edge;
+  const noise = ((Math.sin(dx * 1.7 + ph) + Math.cos(dz * 1.3 - ph)) * 0.5 + 1) * 1.5;
+  const depth = Math.max(1, Math.round(is.depth * Math.pow(k, 0.65) + noise));
+  return { top, bottom: top - depth };
+}
+function* buildIsland(dim, is) {
+  const R = Math.ceil(is.r * 1.25);
+  const top = is.kind === "trono" ? "minecraft:polished_deepslate" : "minecraft:grass_block";
+  const under = is.kind === "trono" ? "minecraft:deepslate" : "minecraft:dirt";
+  const body = is.id === "mina" ? "minecraft:tuff" : "minecraft:stone";
+  let n = 0;
+  for (let dx = -R; dx <= R; dx++) {
+    for (let dz = -R; dz <= R; dz++) {
+      const col = column(is, dx, dz);
+      if (!col) continue;
+      const x = is.c.x + dx;
+      const z = is.c.z + dz;
+      const { top: t, bottom: b } = col;
+      if (b <= t - 4) dim.fillBlocks(new BlockVolume({ x, y: b, z }, { x, y: t - 4, z }), body);
+      dim.fillBlocks(new BlockVolume({ x, y: Math.max(b, t - 3), z }, { x, y: t - 1, z }), under);
+      dim.setBlockType({ x, y: t, z }, top);
+      if (++n % 40 === 0) yield;
+    }
+  }
+  const r = rng(hashStr(is.id + ":ores"));
+  const ores = is.id === "mina" ? ["minecraft:iron_ore", "minecraft:iron_ore", "minecraft:coal_ore", "minecraft:copper_ore", "minecraft:gold_ore", "minecraft:lapis_ore", "minecraft:diamond_ore", "minecraft:redstone_ore"] : ["minecraft:coal_ore", "minecraft:iron_ore", "minecraft:copper_ore"];
+  for (let i = 0; i < (is.ores ?? 0); i++) {
+    const dx = r.int(-is.r, is.r);
+    const dz = r.int(-is.r, is.r);
+    const col = column(is, dx, dz);
+    if (!col || col.bottom > col.top - 5) continue;
+    const y = r.int(col.bottom, col.top - 4);
+    const ore = r.pick(ores);
+    for (let j = 0; j < r.int(2, 5); j++) {
+      const p = { x: is.c.x + dx + r.int(-1, 1), y: y + r.int(-1, 1), z: is.c.z + dz + r.int(-1, 1) };
+      const b = dim.getBlock(p);
+      if (b && (b.typeId === body || b.typeId === "minecraft:stone")) b.setType(ore);
+    }
+    yield;
+  }
+}
+function* decorateSantuario(dim) {
+  const c = SANT.c;
+  for (let dx = -10; dx <= 10; dx++)
+    for (let dz = -10; dz <= 10; dz++) {
+      const d = Math.hypot(dx, dz);
+      if (d > 10.4) continue;
+      const id = d > 9.2 ? "minecraft:chiseled_stone_bricks" : (dx + dz) % 5 === 0 ? "minecraft:mossy_stone_bricks" : "minecraft:stone_bricks";
+      dim.setBlockType({ x: c.x + dx, y: c.y, z: c.z + dz }, id);
+    }
+  yield;
+  for (let i = 0; i < 48; i++) {
+    const a = i / 48 * Math.PI * 2;
+    const x = Math.round(RING_C.x + Math.cos(a) * 3.4);
+    const y = Math.round(RING_C.y + Math.sin(a) * 3.4);
+    if (y <= c.y) continue;
+    dim.setBlockType({ x, y, z: RING_C.z }, "minecraft:crying_obsidian");
+  }
+  dim.setBlockType({ x: RING_C.x - 4, y: c.y + 1, z: RING_C.z }, "minecraft:soul_lantern");
+  dim.setBlockType({ x: RING_C.x + 4, y: c.y + 1, z: RING_C.z }, "minecraft:soul_lantern");
+  yield;
+  dim.setBlockType(BOARD_POS, "minecraft:lectern");
+  dim.setBlockType(ALTAR_POS, "minecraft:lodestone");
+  dim.setBlockType(SHOP_POS, "minecraft:barrel");
+  for (const [x, z] of [[-7, -7], [7, -7], [-7, 7], [7, 7]]) {
+    dim.setBlockType({ x, y: c.y + 1, z }, "minecraft:oak_fence");
+    dim.setBlockType({ x, y: c.y + 2, z }, "minecraft:lantern");
+  }
+  yield;
+}
+function* decorateTrono(dim) {
+  const c = TRONO.c;
+  for (let dx = -TRONO.r - 6; dx <= TRONO.r + 6; dx++) {
+    for (let dz = -TRONO.r - 6; dz <= TRONO.r + 6; dz++) {
+      const d = Math.hypot(dx, dz);
+      if (d <= 22.5) {
+        const id = d > 21 ? "minecraft:chiseled_quartz_block" : Math.floor(d) % 6 === 0 ? "minecraft:quartz_bricks" : "minecraft:polished_deepslate";
+        dim.setBlockType({ x: c.x + dx, y: c.y, z: c.z + dz }, id);
+      }
+    }
+    yield;
+  }
+  for (const p of PILLARS) {
+    dim.fillBlocks(new BlockVolume({ x: p.x - 1, y: c.y, z: p.z - 1 }, { x: p.x + 1, y: c.y, z: p.z + 1 }), "minecraft:waxed_copper");
+    dim.setBlockType({ x: p.x, y: c.y + 1, z: p.z }, "minecraft:lightning_rod");
+    yield;
+  }
+  dim.setBlockType(BELL_POS, "minecraft:bell");
+}
+function padSurface(dim, x, z, fallbackY) {
+  try {
+    const b = dim.getTopmostBlock({ x, z });
+    if (b) return b.y;
+  } catch {
+  }
+  return fallbackY;
+}
+async function generateAll() {
+  const dim = arqDim();
+  log("gerando o Arquip\xE9lago\u2026");
+  const t0 = Date.now();
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const is of ISLANDS) {
+    const R = Math.ceil(is.r * 1.3) + 2;
+    x0 = Math.min(x0, is.c.x - R);
+    x1 = Math.max(x1, is.c.x + R);
+    z0 = Math.min(z0, is.c.z - R);
+    z1 = Math.max(z1, is.c.z + R);
+    y0 = Math.min(y0, is.c.y - is.depth - 4);
+    y1 = Math.max(y1, is.c.y + 20);
+  }
+  await withArea(dim, "fendas_gen", { x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }, async () => {
+    if (!dim.isChunkLoaded(SANT.c) || !dim.isChunkLoaded(TRONO.c)) throw new Error("\xE1rea de gera\xE7\xE3o n\xE3o carregou");
+    const pads = [];
+    for (const is of ISLANDS) {
+      await awaitJob(buildIsland(dim, is));
+      if (is.kind === "santuario") await awaitJob(decorateSantuario(dim));
+      if (is.kind === "trono") await awaitJob(decorateTrono(dim));
+      if (is.trees) {
+        const r = rng(hashStr(is.id + ":trees"));
+        const count = is.kind === "santuario" ? 3 : 5;
+        for (let i = 0; i < count; i++) {
+          const a = r.next() * Math.PI * 2;
+          const rr = is.kind === "santuario" ? r.int(13, 17) : r.int(3, is.r - 4);
+          const x = Math.round(is.c.x + Math.cos(a) * rr);
+          const z = Math.round(is.c.z + Math.sin(a) * rr);
+          const y = padSurface(dim, x, z, is.c.y) + 1;
+          try {
+            dim.placeFeature(r.pick(is.trees), { x, y, z });
+          } catch (e) {
+            log("\xE1rvore falhou", String(e));
+          }
+        }
+      }
+      for (const [id, isl, ox, oz, to] of PAD_LAYOUT) {
+        if (isl !== is.id) continue;
+        const x = is.c.x + ox;
+        const z = is.c.z + oz;
+        const y = is.kind === "trono" || is.kind === "santuario" ? is.c.y : padSurface(dim, x, z, is.c.y);
+        dim.fillBlocks(new BlockVolume({ x: x - 1, y, z: z - 1 }, { x: x + 1, y, z: z + 1 }), "minecraft:light_blue_glazed_terracotta");
+        dim.fillBlocks(new BlockVolume({ x: x - 1, y: y + 1, z: z - 1 }, { x: x + 1, y: y + 3, z: z + 1 }), "minecraft:air");
+        pads.push({ id, x, y, z, to, island: is.id });
+      }
+    }
+    worldSet("arq_pads", pads);
+    worldSet("arq_gen", GEN_VERSION);
+  });
+  if (isGenerated()) log(`Arquip\xE9lago gerado em ${((Date.now() - t0) / 1e3).toFixed(1)} s`);
+  else log("FALHA ao gerar o Arquip\xE9lago");
+}
+function ensureGenerated() {
+  if (isGenerated()) return Promise.resolve();
+  if (!genPromise) genPromise = generateAll().finally(() => genPromise = void 0);
+  return genPromise;
+}
+async function tpCustom(p, dim, loc) {
+  const id = "fendas_tp_" + p.id.replace(/[^a-z0-9]/gi, "");
+  await withArea(dim, id, { x: loc.x - 6, y: loc.y - 4, z: loc.z - 6 }, { x: loc.x + 6, y: loc.y + 4, z: loc.z + 6 }, async () => {
+    try {
+      p.teleport(loc, { dimension: dim });
+    } catch (e) {
+      log("tp falhou", String(e));
+    }
+  });
+}
+async function goArq(p) {
+  const d = getData(p);
+  const cur = p.dimension.id;
+  if (cur !== DIM_ARQ && cur !== DIM_EXP) {
+    d.home = { x: p.location.x, y: p.location.y, z: p.location.z, d: cur };
+    markDirty(p);
+  }
+  if (!isGenerated()) {
+    msg(p, "\xA7bO Arquip\xE9lago est\xE1 se formando\u2026 \xA77(leva alguns segundos na primeira vez)");
+    await ensureGenerated();
+  }
+  sound(p.dimension, "portal.travel", p.location, 0.3, 1.4);
+  await tpCustom(p, arqDim(), SANT_SPAWN);
+  try {
+    p.onScreenDisplay.setTitle("\xA7bArquip\xE9lago Celeste", { subtitle: "\xA77Santu\xE1rio dos Ventos", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
+  } catch {
+  }
+}
+function toSantuario(p) {
+  return tpCustom(p, arqDim(), SANT_SPAWN);
+}
+function goHome(p) {
+  const d = getData(p);
+  const h = d.home;
+  try {
+    if (h) {
+      p.teleport({ x: h.x, y: h.y, z: h.z }, { dimension: world8.getDimension(h.d) });
+    } else {
+      const sp = p.getSpawnPoint();
+      if (sp) p.teleport({ x: sp.x, y: sp.y, z: sp.z }, { dimension: sp.dimension });
+      else {
+        const ds = world8.getDefaultSpawnLocation();
+        const ow = world8.getDimension("overworld");
+        p.teleport({ x: ds.x + 0.5, y: ds.y > 320 ? 100 : ds.y, z: ds.z + 0.5 }, { dimension: ow, checkForBlocks: false });
+        if (ds.y > 320) p.addEffect("slow_falling", 400, { amplifier: 0 });
+      }
+    }
+  } catch (e) {
+    log("goHome", String(e));
+  }
+}
+function rescue(p, reason) {
+  const loss = xpPenalty(p);
+  void tpCustom(p, arqDim(), SANT_SPAWN).then(() => {
+    try {
+      const h = p.getComponent("minecraft:health");
+      if (h) h.setCurrentValue(Math.max(h.currentValue, h.effectiveMax * 0.5));
+      p.addEffect("slowness", 100, { amplifier: 1 });
+      p.addEffect("weakness", 200, { amplifier: 0 });
+      p.extinguishFire();
+      p.onScreenDisplay.setTitle("\xA7cVoc\xEA caiu", { subtitle: `\xA77${reason} \xA78(-${loss} XP)`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 20 });
+    } catch {
+    }
+  });
+}
+var padCd = /* @__PURE__ */ new Map();
+function onPad(p, pads) {
+  const t = now();
+  if ((padCd.get(p.id) ?? 0) > t) return;
+  const loc = p.location;
+  const pad = pads.find((q) => Math.abs(q.x + 0.5 - loc.x) <= 1.8 && Math.abs(q.z + 0.5 - loc.z) <= 1.8 && Math.abs(q.y + 1 - loc.y) <= 1.2);
+  if (!pad) return;
+  const dest = pads.find((q) => q.id === pad.to);
+  if (!dest) return;
+  if (dest.island === "trono" && !canEnterThrone(p)) {
+    padCd.set(p.id, t + 60);
+    msg(p, "\xA77A corrente de vento te rejeita. \xA7bTraga 3 Selos do Vento \xA77(dropados por Nomeados).");
+    return;
+  }
+  padCd.set(p.id, t + 50);
+  const is = ISLAND_BY_ID.get(dest.island);
+  const toC = { x: is.c.x - dest.x, z: is.c.z - dest.z };
+  const l = Math.hypot(toC.x, toC.z) || 1;
+  const arrive = { x: dest.x + 0.5 + toC.x / l * 3, y: dest.y + 1, z: dest.z + 0.5 + toC.z / l * 3 };
+  for (let i = 0; i < 8; i++) particle(p.dimension, "minecraft:white_smoke_particle", { ...loc, y: loc.y + i * 0.3 });
+  p.teleport(arrive, { facingLocation: { x: is.c.x, y: arrive.y, z: is.c.z } });
+  sound(p.dimension, "mob.breeze.jump", arrive, 0.8, 1.2);
+  try {
+    p.onScreenDisplay.setTitle(" ", { subtitle: `\xA7b${is.name}`, fadeInDuration: 5, stayDuration: 30, fadeOutDuration: 10 });
+  } catch {
+  }
+}
+function canEnterThrone(p) {
+  if (worldGet("zefira_derrotada", false)) return true;
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  let n = 0;
+  if (inv)
+    for (let i = 0; i < inv.size; i++) {
+      const it = inv.getItem(i);
+      if (it?.typeId === "fendas:selo_vento") n += it.amount;
+    }
+  return n >= 3;
+}
+var visitHooks = [];
+var pendingNemesis = () => [];
+function setPendingNemesis(f) {
+  pendingNemesis = f;
+}
+function countMobs(dim, is) {
+  try {
+    return dim.getEntities({ location: is.c, maxDistance: is.r + 12, tags: ["fendas_mob"] }).length;
+  } catch {
+    return 99;
+  }
+}
+function spawnTick() {
+  if (!isGenerated()) return;
+  const dim = arqDim();
+  const players = dim.getPlayers();
+  if (!players.length) return;
+  const alive2 = livingNemesisEntities(dim);
+  for (const is of ISLANDS) {
+    if (!is.mobs) continue;
+    const near = players.filter((p) => distXZ(p.location, is.c) < is.r + 40);
+    if (!near.length) continue;
+    for (const pend of pendingNemesis()) {
+      if (pend.island !== is.id) continue;
+      if (alive2.some((e) => e.getDynamicProperty("fendas:nemesis") === pend.n.id)) continue;
+      if (!near.some((p) => distXZ(p.location, is.c) < is.r + 10)) continue;
+      const loc2 = randomSurface(dim, is);
+      if (loc2) spawnNemesis(dim, pend.n, loc2);
+    }
+    const cap = 3 + near.length;
+    if (countMobs(dim, is) >= cap) continue;
+    const loc = randomSurface(dim, is);
+    if (!loc) continue;
+    if (near.some((p) => distXZ(p.location, loc) < 8)) continue;
+    if (!alive2.length && Math.random() < 0.03) {
+      const all = Object.values(nemesisAll()).filter((n2) => !n2.defeated);
+      const n = all.length && Math.random() < 0.6 ? rand.pick(all) : createNemesis();
+      spawnNemesis(dim, n, loc);
+      continue;
+    }
+    const kind = rand.weighted(is.mobs);
+    spawnMob(dim, kind, loc);
+  }
+}
+function randomSurface(dim, is) {
+  for (let i = 0; i < 6; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const rr = Math.random() * is.r * 0.75;
+    const x = Math.round(is.c.x + Math.cos(a) * rr);
+    const z = Math.round(is.c.z + Math.sin(a) * rr);
+    try {
+      const b = dim.getTopmostBlock({ x, z });
+      if (b && b.y > is.c.y - 6 && !b.typeId.includes("leaves") && !b.typeId.includes("log")) return { x: x + 0.5, y: b.y + 1, z: z + 0.5 };
+    } catch {
+    }
+  }
+  return void 0;
+}
+function startRealm() {
+  setFallHandler((p, killer) => {
+    if (killer && killer.hasTag("fendas_nomeado")) nemesisVictory(killer, p);
+    if (p.dimension.id === DIM_EXP && expFallHandler(p)) return;
+    rescue(p, killer ? "Derrubado em combate" : "Derrubado");
+  });
+  let k = 0;
+  system7.runInterval(() => {
+    if (!isGenerated()) return;
+    k++;
+    const pads = worldGet("arq_pads", []);
+    for (const p of world8.getPlayers({})) {
+      try {
+        if (p.dimension.id !== DIM_ARQ) continue;
+        const loc = p.location;
+        if (loc.y < 45) {
+          rescue(p, "O vazio te engoliu");
+          continue;
+        }
+        onPad(p, pads);
+        if (Math.abs(loc.z - (RING_C.z + 0.5)) < 0.9 && Math.abs(loc.x - (RING_C.x + 0.5)) < 2.6 && loc.y < RING_C.y + 3) {
+          if ((padCd.get(p.id) ?? 0) <= now()) {
+            padCd.set(p.id, now() + 60);
+            goHome(p);
+            continue;
+          }
+        }
+        const d = getData(p);
+        for (const is of ISLANDS) {
+          if (is.kind === "decor") continue;
+          if (distXZ(loc, is.c) < is.r + 3) {
+            if (!d.visited.includes(is.id)) {
+              d.visited.push(is.id);
+              markDirty(p);
+            }
+            for (const h of visitHooks) h(p, is.id);
+          }
+        }
+        if (k % 8 === 0) {
+          const eq = p.getComponent("minecraft:equippable");
+          const chest = eq?.getEquipment(EquipmentSlot4.Chest);
+          if (chest && chest.getLore().some((l) => l.includes("fendas:asa"))) {
+            const dur = chest.getComponent("minecraft:durability");
+            if (dur && dur.damage > 0) {
+              dur.damage = 0;
+              eq.setEquipment(EquipmentSlot4.Chest, chest);
+            }
+          }
+        }
+      } catch {
+      }
+    }
+  }, 5);
+  system7.runInterval(() => {
+    try {
+      spawnTick();
+    } catch (e) {
+      log("spawnTick", String(e));
+    }
+  }, 40);
+}
+var expFallHandler = () => false;
+function setExpFallHandler(f) {
+  expFallHandler = f;
+}
+
+// src/boss/zefira.ts
+import { ItemStack as ItemStack3, system as system8, world as world9 } from "@minecraft/server";
+
+// src/core/items.ts
+import { ItemStack as ItemStack2 } from "@minecraft/server";
+var MODIFIERS = {
+  ventos: { name: "Ventos Fortes", desc: "Rajadas peri\xF3dicas empurram", bonus: 0.1 },
+  blindados: { name: "Inimigos Blindados", desc: "Mobs com +30% de vida efetiva", bonus: 0.15 },
+  sem_folego: { name: "Sem F\xF4lego", desc: "Stamina regenera 30% mais devagar", bonus: 0.2 },
+  sangue: { name: "Sangue Fervente", desc: "Mobs explodem ao morrer", bonus: 0.15 },
+  escuridao: { name: "Escurid\xE3o", desc: "Escurid\xE3o peri\xF3dica", bonus: 0.1 },
+  tempo: { name: "Tempo Contado", desc: "B\xF4nus se terminar a tempo", bonus: 0.25 }
+};
+function makeKey(lvl, mods, seed) {
+  const lv = Math.max(1, Math.min(10, Math.floor(lvl)));
+  let m = mods;
+  if (!m) {
+    const n = lv <= 2 ? rand.int(0, 1) : lv <= 5 ? rand.int(1, 2) : rand.int(2, 3);
+    const pool = Object.keys(MODIFIERS);
+    m = [];
+    while (m.length < n) {
+      const x = rand.pick(pool);
+      if (!m.includes(x)) m.push(x);
+    }
+  }
+  const s = seed ?? rand.int(1, 2e9);
+  const it = new ItemStack2("fendas:chave_expedicao", 1);
+  it.nameTag = `\xA7bChave de Expedi\xE7\xE3o \xA7fNv ${lv}`;
+  it.setLore([
+    ...m.length ? m.map((x) => `\xA7c\u2022 ${MODIFIERS[x].name} \xA77(${MODIFIERS[x].desc})`) : ["\xA77Sem modificadores"],
+    "\xA78Use no Altar do Santu\xE1rio",
+    `\xA70fk:${lv}:${m.join(",")}:${s}`
+  ]);
+  return it;
+}
+function readKey(it) {
+  if (!it || it.typeId !== "fendas:chave_expedicao") return void 0;
+  const tag = it.getLore().find((l) => l.startsWith("\xA70fk:"));
+  if (!tag) return { lvl: 1, mods: [], seed: rand.int(1, 1e9) };
+  const [, lvl, mods, seed] = tag.slice(2).split(":");
+  return { lvl: parseInt(lvl) || 1, mods: mods ? mods.split(",").filter(Boolean) : [], seed: parseInt(seed) || 1 };
+}
+function makeLegendary(kind) {
+  let it;
+  switch (kind) {
+    case "lamina":
+      it = new ItemStack2("minecraft:diamond_sword", 1);
+      it.nameTag = "\xA76L\xE2mina Tempestuosa";
+      it.setLore(["\xA77Golpes pesados t\xEAm 30% de chance de", "\xA77invocar um raio.", "\xA78fendas:lamina"]);
+      break;
+    case "arco":
+      it = new ItemStack2("minecraft:bow", 1);
+      it.nameTag = "\xA76Arco do C\xE9u Partido";
+      it.setLore(["\xA77Flechas empurram os inimigos com for\xE7a.", "\xA78fendas:arco"]);
+      break;
+    case "cajado":
+      it = new ItemStack2("fendas:cajado_ventania", 1);
+      it.nameTag = "\xA76Cajado da Ventania";
+      it.setLore(["\xA77Na m\xE3o secund\xE1ria: habilidades com mana", "\xA77custam 15% menos.", "\xA78fendas:cajado"]);
+      break;
+    default:
+      it = new ItemStack2("minecraft:elytra", 1);
+      it.nameTag = "\xA76Asa de Z\xE9fira";
+      it.setLore(["\xA77N\xE3o se desgasta no Arquip\xE9lago.", "\xA78fendas:asa"]);
+  }
+  try {
+    const ench = it.getComponent("minecraft:enchantable");
+    if (kind === "lamina") ench?.addEnchantment({ type: "sharpness", level: 3 });
+    if (kind === "arco") ench?.addEnchantment({ type: "power", level: 3 });
+    if (kind === "asa") ench?.addEnchantment({ type: "unbreaking", level: 3 });
+  } catch {
+  }
+  return it;
+}
+
+// src/boss/zefira.ts
+var BOSS = "fendas:zefira";
+var ARENA_R = 22;
+var S;
+var bossState = () => S;
+function despawnBoss() {
+  try {
+    for (const e of arqDim().getEntities({ type: BOSS })) e.remove();
+    for (const e of arqDim().getEntities({ tags: ["zefira_add"] })) e.remove();
+  } catch {
+  }
+  S = void 0;
+}
+var bossHooks = [];
+function arenaPlayers() {
+  try {
+    return arqDim().getPlayers({ location: TRONO.c, maxDistance: 34 }).filter((p) => distXZ(p.location, TRONO.c) <= ARENA_R + 4);
+  } catch {
+    return [];
+  }
+}
+function hpFrac(e) {
+  const h = e.getComponent("minecraft:health");
+  return h ? h.currentValue / h.effectiveMax : 1;
+}
+function summonZefira(p) {
+  if (S && alive(S.e)) {
+    if (p) msg(p, "\xA77Z\xE9fira j\xE1 est\xE1 aqui.");
+    return false;
+  }
+  const cdUntil = worldGet("zefira_cd", 0);
+  if (Date.now() < cdUntil) {
+    if (p) msg(p, `\xA77O sino est\xE1 mudo. Tente em ${Math.ceil((cdUntil - Date.now()) / 6e4)} min.`);
+    return false;
+  }
+  const dim = arqDim();
+  const players = arenaPlayers();
+  const n = Math.max(1, players.length);
+  let e;
+  try {
+    e = dim.spawnEntity(BOSS, { x: TRONO.c.x + 0.5, y: TRONO.c.y + 1, z: TRONO.c.z + 0.5 });
+  } catch (err) {
+    log("falha ao invocar Z\xE9fira", String(err));
+    return false;
+  }
+  e.setDynamicProperty("fendas:hpmul", 1 + 0.6 * (n - 1));
+  e.setDynamicProperty("fendas:postmax", 400);
+  e.addTag("fendas_inimigo");
+  try {
+    e.nameTag = "\xA7bZ\xE9fira, a Rainha da Tempestade";
+  } catch {
+  }
+  S = { e, phase: 1, next: now() + 60, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false };
+  for (const pl of players)
+    try {
+      pl.onScreenDisplay.setTitle("\xA7bZ\xE9fira", { subtitle: "\xA77a Rainha da Tempestade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 20 });
+    } catch {
+    }
+  sound(dim, "mob.wither.spawn", TRONO.c, 1, 1.3);
+  ring(dim, "minecraft:white_smoke_particle", { ...TRONO.c, y: TRONO.c.y + 1.2 }, 4, 30);
+  return true;
+}
+function nearestPlayer(e) {
+  let best;
+  let bd = 1e9;
+  for (const p of arenaPlayers()) {
+    const d = distXZ(p.location, e.location);
+    if (d < bd) {
+      bd = d;
+      best = p;
+    }
+  }
+  return best;
+}
+function telegraph(dim, c, ticks, r, part, done) {
+  let t = 0;
+  const id = system8.runInterval(() => {
+    t += 4;
+    ring(dim, part, { ...c, y: c.y + 0.2 }, r * (t / ticks), 18);
+    if (t >= ticks) {
+      system8.clearRun(id);
+      done();
+    }
+  }, 4);
+}
+function rajada(st) {
+  const e = st.e;
+  const t = nearestPlayer(e);
+  if (!t) return;
+  const dim = e.dimension;
+  const fwd = norm(sub(t.location, e.location));
+  sound(dim, "mob.breeze.charge", e.location, 1, 0.8);
+  st.busyUntil = now() + 26;
+  telegraph(dim, e.location, 20, 3, "minecraft:white_smoke_particle", () => {
+    if (!alive(e)) return;
+    for (let i = 1; i < 9; i++) particle(dim, "minecraft:wind_explosion_emitter", { x: e.location.x + fwd.x * i, y: e.location.y + 1, z: e.location.z + fwd.z * i });
+    for (const p of arenaPlayers()) {
+      const to = sub(p.location, e.location);
+      const d = Math.hypot(to.x, to.z);
+      if (d > 9) continue;
+      const n = norm({ x: to.x, y: 0, z: to.z });
+      if (dot(n, { x: fwd.x, y: 0, z: fwd.z }) < 0.5) continue;
+      if (dealDamage(p, 4, e, "entityAttack")) {
+        try {
+          p.applyKnockback({ x: n.x * 1.6, z: n.z * 1.6 }, 0.35);
+        } catch {
+        }
+      }
+    }
+    sound(dim, "mob.breeze.wind_burst", e.location, 1, 0.9);
+  });
+}
+function plumas(st) {
+  const e = st.e;
+  const t = nearestPlayer(e);
+  if (!t) return;
+  const dim = e.dimension;
+  st.busyUntil = now() + 16;
+  sound(dim, "mob.breeze.shoot", e.location, 1, 1.2);
+  for (let i = 0; i < 6; i++) particle(dim, "minecraft:endrod", { ...e.location, y: e.location.y + 2 + i * 0.2 });
+  system8.runTimeout(() => {
+    if (!alive(e) || !alive(t)) return;
+    const origin = { ...e.location, y: e.location.y + 2 };
+    const base2 = norm(sub({ ...t.location, y: t.location.y + 1 }, origin));
+    const yaw = Math.atan2(base2.z, base2.x);
+    for (const off of [-0.45, -0.27, -0.09, 0.09, 0.27, 0.45]) {
+      const a = yaw + off;
+      const dir = { x: Math.cos(a), y: base2.y, z: Math.sin(a) };
+      launch({
+        dim,
+        pos: origin,
+        vel: { x: dir.x * 0.8, y: dir.y * 0.8, z: dir.z * 0.8 },
+        owner: e,
+        ttl: 45,
+        radius: 0.6,
+        particle: "minecraft:endrod",
+        hits: "jogadores",
+        onHit: (_pos, target) => {
+          if (target) dealDamage(target, 3, e, "projectile");
+        }
+      });
+    }
+  }, 12);
+}
+function olho(st) {
+  const e = st.e;
+  const dim = e.dimension;
+  st.busyUntil = now() + 70;
+  sound(dim, "mob.breeze.idle_ground", e.location, 1, 0.5);
+  for (const p of arenaPlayers()) msg(p, "\xA7c\xA7lO OLHO DO FURAC\xC3O! \xA7r\xA77Afaste-se ou esquive na hora certa!");
+  let t = 0;
+  const id = system8.runInterval(() => {
+    t += 5;
+    if (!alive(e)) {
+      system8.clearRun(id);
+      return;
+    }
+    ring(dim, "minecraft:white_smoke_particle", { ...e.location, y: e.location.y + 0.5 }, 16 - t / 50 * 11, 26);
+    for (const p of arenaPlayers()) {
+      const to = sub(e.location, p.location);
+      const n = norm({ x: to.x, y: 0, z: to.z });
+      if (Math.hypot(to.x, to.z) > 2.5)
+        try {
+          p.applyKnockback({ x: n.x * 0.45, z: n.z * 0.45 }, 0);
+        } catch {
+        }
+    }
+    if (t >= 50) {
+      system8.clearRun(id);
+      particle(dim, "minecraft:huge_explosion_emitter", e.location);
+      sound(dim, "random.explode", e.location, 1, 0.8);
+      for (const p of arenaPlayers()) {
+        const to = sub(p.location, e.location);
+        if (Math.hypot(to.x, to.z) > 5) continue;
+        if (dealDamage(p, 8, e, "entityExplosion")) {
+          const n = norm({ x: to.x, y: 0, z: to.z });
+          try {
+            p.applyKnockback({ x: n.x * 1.4, z: n.z * 1.4 }, 0.5);
+          } catch {
+          }
+        }
+      }
+    }
+  }, 5);
+}
+function raios(st) {
+  const e = st.e;
+  const dim = e.dimension;
+  st.busyUntil = now() + 30;
+  const targets = arenaPlayers().slice(0, 3);
+  for (const p of targets) {
+    const mark = { ...p.location };
+    telegraph(dim, mark, 24, 2.2, "minecraft:electric_spark_particle", () => {
+      try {
+        dim.spawnEntity("minecraft:lightning_bolt", mark);
+      } catch {
+      }
+    });
+  }
+  sound(dim, "ambient.weather.thunder", e.location, 0.6, 1.2);
+}
+function phaseCheck(st) {
+  const f = hpFrac(st.e);
+  const dim = st.e.dimension;
+  if (st.phase === 1 && f <= 0.66) {
+    st.phase = 2;
+    for (const p of arenaPlayers())
+      try {
+        p.onScreenDisplay.setTitle("\xA7bO Vendaval", { subtitle: "\xA77Derrote os Brisantes para romper o escudo", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+      } catch {
+      }
+    for (const dx of [-4, 4]) spawnMob(dim, "brisante", { x: st.e.location.x + dx, y: st.e.location.y + 1, z: st.e.location.z }, { tag: "zefira_add", hpmul: 1.5, name: "\xA7bBrisante da Tempestade" });
+    st.addsAlive = true;
+  } else if (st.phase === 2 && f <= 0.33) {
+    st.phase = 3;
+    for (const p of arenaPlayers())
+      try {
+        p.onScreenDisplay.setTitle("\xA79A Tempestade", { subtitle: "\xA77Dois de voc\xEAs nos pilares opostos a derrubam!", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
+      } catch {
+      }
+    sound(dim, "ambient.weather.thunder", st.e.location, 1, 0.7);
+  }
+}
+function pillarsTick(st) {
+  const dim = st.e.dimension;
+  const t = now();
+  const ps = arenaPlayers();
+  const on = PILLARS.map((pl) => ps.some((p) => Math.abs(p.location.x - (pl.x + 0.5)) <= 1.7 && Math.abs(p.location.z - (pl.z + 0.5)) <= 1.7 && p.location.y >= pl.y - 0.2 && p.location.y <= pl.y + 2));
+  for (let i = 0; i < 4; i++) {
+    const pl = PILLARS[i];
+    if (tickN % 5 === 0) particle(dim, on[i] ? "minecraft:villager_happy" : "minecraft:electric_spark_particle", { x: pl.x + 0.5, y: pl.y + 1.4, z: pl.z + 0.5 });
+  }
+  if (t < st.pillarCd) return;
+  if (on[0] && on[1] || on[2] && on[3]) {
+    st.pillarCd = t + 400;
+    st.stunUntil = t + 120;
+    try {
+      dim.spawnEntity("minecraft:lightning_bolt", st.e.location);
+      st.e.addEffect("slowness", 120, { amplifier: 10, showParticles: false });
+      st.e.addEffect("weakness", 120, { amplifier: 3, showParticles: false });
+    } catch {
+    }
+    for (const p of ps)
+      try {
+        p.onScreenDisplay.setTitle("\xA7eDERRUBADA!", { subtitle: "\xA77Dano em dobro por 6 s", fadeInDuration: 2, stayDuration: 30, fadeOutDuration: 6 });
+      } catch {
+      }
+  }
+}
+var tickN = 0;
+function tick() {
+  tickN++;
+  if (!S) {
+    try {
+      const found = arqDim().getEntities({ type: BOSS });
+      if (found.length) {
+        const e2 = found[0];
+        const f = hpFrac(e2);
+        S = { e: e2, phase: f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1, next: now() + 40, busyUntil: 0, stunUntil: 0, pillarCd: 0, emptyTicks: 0, addsAlive: false };
+        for (const extra of found.slice(1)) extra.remove();
+      }
+    } catch {
+    }
+    return;
+  }
+  const st = S;
+  if (!alive(st.e)) {
+    S = void 0;
+    return;
+  }
+  const e = st.e;
+  const t = now();
+  if (distXZ(e.location, TRONO.c) > ARENA_R - 1 || e.location.y < TRONO.c.y - 2) {
+    e.teleport({ x: TRONO.c.x + 0.5, y: TRONO.c.y + 1, z: TRONO.c.z + 0.5 });
+  }
+  const ps = arenaPlayers();
+  if (!ps.length) {
+    st.emptyTicks += 2;
+    if (st.emptyTicks > 600) {
+      e.remove();
+      for (const a of e.dimension.getEntities({ tags: ["zefira_add"] })) a.remove();
+      S = void 0;
+      broadcast("\xA77Z\xE9fira se dissolve no vento\u2026 (ningu\xE9m ficou na arena)");
+      return;
+    }
+  } else st.emptyTicks = 0;
+  if (st.addsAlive) {
+    st.addsAlive = e.dimension.getEntities({ tags: ["zefira_add"] }).some(living);
+    if (tickN % 3 === 0) ring(e.dimension, "minecraft:blue_flame_particle", { ...e.location, y: e.location.y + 1 }, 1.4, 12);
+  }
+  phaseCheck(st);
+  if (st.phase >= 3) pillarsTick(st);
+  if (t < st.stunUntil) {
+    if (tickN % 3 === 0) particle(e.dimension, "minecraft:critical_hit_emitter", { ...e.location, y: e.location.y + 2.5 });
+    return;
+  }
+  if (t >= st.next && t >= st.busyUntil && ps.length) {
+    const pool = [
+      [() => rajada(st), 3],
+      [() => plumas(st), 3]
+    ];
+    if (st.phase >= 2) pool.push([() => olho(st), 2]);
+    if (st.phase >= 3) pool.push([() => raios(st), 3]);
+    const tot = pool.reduce((s, x) => s + x[1], 0);
+    let r = Math.random() * tot;
+    for (const [fn, w] of pool) {
+      r -= w;
+      if (r <= 0) {
+        fn();
+        break;
+      }
+    }
+    st.next = t + (st.phase === 1 ? 80 : st.phase === 2 ? 65 : 50);
+  }
+}
+function onDeath(dead) {
+  let loc;
+  try {
+    loc = dead.location;
+  } catch {
+    loc = TRONO.c;
+  }
+  S = void 0;
+  const players = arqDim().getPlayers({ location: TRONO.c, maxDistance: 40 });
+  const first = !worldGet("zefira_derrotada", false);
+  worldSet("zefira_derrotada", true);
+  worldSet("zefira_cd", Date.now() + 10 * 60 * 1e3);
+  const legs = ["lamina", "arco", "cajado", "asa"];
+  for (const p of players) {
+    addXp(p, 1500, "Z\xE9fira");
+    rewardItems(p, [new ItemStack3("fendas:pena_celeste", 40), new ItemStack3("fendas:coracao_tempestade", 1), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
+    try {
+      p.onScreenDisplay.setTitle("\xA76Tempestade Domada", { subtitle: first ? "\xA7eA Era II come\xE7ou: n\xEDvel m\xE1ximo 35" : "\xA77Z\xE9fira voltar\xE1", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
+    } catch {
+    }
+  }
+  for (const h of bossHooks) h(players);
+  broadcast(`\xA76\u2605 Z\xE9fira, a Rainha da Tempestade, foi derrotada por ${players.map((p) => p.name).join(", ") || "algu\xE9m"}!`);
+  if (first) broadcast("\xA7e\xA7lA ERA II COME\xC7OU. \xA7r\xA77O n\xEDvel m\xE1ximo agora \xE9 35. O sino do Trono fica mudo por 10 minutos.");
+  try {
+    for (let i = 0; i < 20; i++) particle(arqDim(), "minecraft:totem_particle", { x: loc.x + Math.random() * 4 - 2, y: loc.y + Math.random() * 3, z: loc.z + Math.random() * 4 - 2 });
+  } catch {
+  }
+}
+function isBellAt(dimId2, x, y, z) {
+  return dimId2 === DIM_ARQ && x === BELL_POS.x && y === BELL_POS.y && z === BELL_POS.z;
+}
+function startBoss() {
+  hurtHooks.push((ev) => {
+    if (ev.hurtEntity.typeId !== BOSS || !S) return;
+    if (S.addsAlive) {
+      ev.cancel = true;
+      return;
+    }
+    if (now() < S.stunUntil) ev.damage *= 2;
+    const c = ev.damageSource.cause;
+    if (c === "fall" || c === "void" || c === "lightning" || c === "suffocation") ev.cancel = true;
+  });
+  world9.afterEvents.entityDie.subscribe((ev) => {
+    if (ev.deadEntity.typeId === BOSS) onDeath(ev.deadEntity);
+  });
+  system8.runInterval(() => {
+    try {
+      tick();
+    } catch (e) {
+      log("boss tick", String(e));
+    }
+  }, 2);
+}
+
+// src/dungeon/expedicao.ts
+import { BlockPermutation, BlockVolume as BlockVolume2, ItemStack as ItemStack4, system as system9, world as world10 } from "@minecraft/server";
+var PALETTES = [
+  { wall: "minecraft:stone_bricks", floor: "minecraft:polished_andesite", light: "minecraft:sea_lantern", accent: "minecraft:mossy_stone_bricks" },
+  { wall: "minecraft:quartz_bricks", floor: "minecraft:smooth_quartz", light: "minecraft:sea_lantern", accent: "minecraft:light_blue_stained_glass" },
+  { wall: "minecraft:deepslate_bricks", floor: "minecraft:polished_deepslate", light: "minecraft:shroomlight", accent: "minecraft:cracked_deepslate_bricks" },
+  { wall: "minecraft:prismarine_bricks", floor: "minecraft:dark_prismarine", light: "minecraft:sea_lantern", accent: "minecraft:prismarine" }
+];
+var CELL = 16;
+var H = 10;
+var GRID = 5;
+var MOB_POOL = ["morto_ruina", "esqueleto_ruina", "andarilho", "brisante", "arqueiro_partido"];
+var exps = /* @__PURE__ */ new Map();
+var expeditions = () => [...exps.values()];
+var expHooks = [];
+var key = (i, j) => `${i},${j}`;
+var dimE = () => world10.getDimension(DIM_EXP);
+function cellOrigin(e, r) {
+  return { x: e.origin.x + r.i * CELL, y: e.origin.y, z: e.origin.z + r.j * CELL };
+}
+function roomCenter(e, r) {
+  const o = cellOrigin(e, r);
+  return { x: o.x + 8.5, y: o.y + 1, z: o.z + 8.5 };
+}
+function planLayout(lvl, seed) {
+  const R = rng(seed);
+  const L = Math.min(12, 5 + lvl);
+  const dirs = [
+    [0, -1, "N", "S"],
+    [0, 1, "S", "N"],
+    [1, 0, "E", "W"],
+    [-1, 0, "W", "E"]
+  ];
+  let path = [];
+  for (let attempt = 0; attempt < 400 && path.length < L; attempt++) {
+    const start2 = [R.int(0, GRID - 1), R.int(0, GRID - 1)];
+    const p = [start2];
+    const seen = /* @__PURE__ */ new Set([key(...start2)]);
+    while (p.length < L) {
+      const [ci, cj] = p[p.length - 1];
+      const opts = dirs.map(([di, dj]) => [ci + di, cj + dj]).filter(([a, b]) => a >= 0 && b >= 0 && a < GRID && b < GRID && !seen.has(key(a, b)));
+      if (!opts.length) break;
+      const n = R.pick(opts);
+      p.push(n);
+      seen.add(key(...n));
+    }
+    if (p.length > path.length) path = p;
+  }
+  const rooms = [];
+  const grid = /* @__PURE__ */ new Map();
+  const mk = (i, j, type) => {
+    const r = { k: rooms.length, i, j, type, doors: /* @__PURE__ */ new Set(), entered: false, cleared: false, sealed: false, wave: 0, rested: /* @__PURE__ */ new Set() };
+    rooms.push(r);
+    grid.set(key(i, j), r);
+    return r;
+  };
+  const link = (a, b) => {
+    for (const [di, dj, d, od] of dirs)
+      if (a.i + di === b.i && a.j + dj === b.j) {
+        a.doors.add(d);
+        b.doors.add(od);
+      }
+  };
+  const mid = Math.floor(path.length / 2);
+  path.forEach(([i, j], idx) => {
+    let t;
+    if (idx === 0) t = "entrada";
+    else if (idx === path.length - 1) t = "guardiao";
+    else if (idx === mid) t = "descanso";
+    else
+      t = R.weighted([
+        ["combate", 5],
+        ["elite", lvl >= 2 ? 2 : 0.5],
+        ["plataformas", 2],
+        ["armadilha", 2]
+      ]);
+    const r = mk(i, j, t);
+    if (idx > 0) link(rooms[idx - 1], r);
+  });
+  const branches = lvl >= 3 ? 2 : 1;
+  for (let b = 0; b < branches; b++) {
+    for (let tries = 0; tries < 20; tries++) {
+      const host = rooms[R.int(1, Math.max(1, path.length - 2))];
+      const [di, dj] = R.pick(dirs);
+      const ni = host.i + di;
+      const nj = host.j + dj;
+      if (ni < 0 || nj < 0 || ni >= GRID || nj >= GRID || grid.has(key(ni, nj))) continue;
+      const r = mk(ni, nj, R.chance(0.55) ? "tesouro" : "puzzle");
+      link(host, r);
+      break;
+    }
+  }
+  return { rooms, grid, palette: R.pick(PALETTES), rand: R };
+}
+function doorBox(o, d) {
+  switch (d) {
+    case "N":
+      return [{ x: o.x + 7, y: o.y + 1, z: o.z }, { x: o.x + 9, y: o.y + 3, z: o.z }];
+    case "S":
+      return [{ x: o.x + 7, y: o.y + 1, z: o.z + CELL }, { x: o.x + 9, y: o.y + 3, z: o.z + CELL }];
+    case "W":
+      return [{ x: o.x, y: o.y + 1, z: o.z + 7 }, { x: o.x, y: o.y + 3, z: o.z + 9 }];
+    default:
+      return [{ x: o.x + CELL, y: o.y + 1, z: o.z + 7 }, { x: o.x + CELL, y: o.y + 3, z: o.z + 9 }];
+  }
+}
+function setDoors(e, r, block) {
+  const dim = dimE();
+  const o = cellOrigin(e, r);
+  for (const d of r.doors) {
+    const [a, b] = doorBox(o, d);
+    try {
+      dim.fillBlocks(new BlockVolume2(a, b), block);
+    } catch {
+    }
+  }
+  r.sealed = block !== "minecraft:air";
+}
+var LEVER_COLORS = ["minecraft:red_wool", "minecraft:lime_wool", "minecraft:blue_wool"];
+function* buildRoom(e, r, R) {
+  const dim = dimE();
+  const o = cellOrigin(e, r);
+  const P = e.palette;
+  const box = (a, b, id) => dim.fillBlocks(new BlockVolume2(a, b), id);
+  box(o, { x: o.x + CELL, y: o.y + H, z: o.z + CELL }, P.wall);
+  yield;
+  box({ x: o.x + 1, y: o.y + 1, z: o.z + 1 }, { x: o.x + CELL - 1, y: o.y + H - 1, z: o.z + CELL - 1 }, "minecraft:air");
+  box({ x: o.x + 1, y: o.y, z: o.z + 1 }, { x: o.x + CELL - 1, y: o.y, z: o.z + CELL - 1 }, P.floor);
+  for (let k = 0; k < 6; k++) {
+    const side = R.int(0, 3);
+    const t = R.int(2, CELL - 2);
+    const y = o.y + R.int(1, 5);
+    const pos = side === 0 ? { x: o.x + t, y, z: o.z } : side === 1 ? { x: o.x + t, y, z: o.z + CELL } : side === 2 ? { x: o.x, y, z: o.z + t } : { x: o.x + CELL, y, z: o.z + t };
+    dim.setBlockType(pos, P.accent);
+  }
+  for (const [dx, dz] of [[4, 4], [12, 4], [4, 12], [12, 12]]) dim.setBlockType({ x: o.x + dx, y: o.y + H, z: o.z + dz }, P.light);
+  yield;
+  for (const d of r.doors) {
+    const [a, b] = doorBox(o, d);
+    box(a, b, "minecraft:air");
+  }
+  const c = { x: o.x + 8, y: o.y, z: o.z + 8 };
+  switch (r.type) {
+    case "entrada":
+    case "guardiao":
+      if (r.type === "entrada") box({ x: c.x - 1, y: c.y, z: c.z - 1 }, { x: c.x + 1, y: c.y, z: c.z + 1 }, "minecraft:light_blue_glazed_terracotta");
+      else box({ x: c.x - 2, y: c.y, z: c.z - 2 }, { x: c.x + 2, y: c.y, z: c.z + 2 }, "minecraft:chiseled_stone_bricks");
+      break;
+    case "plataformas": {
+      box({ x: o.x + 2, y: o.y, z: o.z + 2 }, { x: o.x + CELL - 2, y: o.y, z: o.z + CELL - 2 }, "minecraft:air");
+      box({ x: c.x - 1, y: c.y, z: c.z - 1 }, { x: c.x + 1, y: c.y, z: c.z + 1 }, P.floor);
+      for (const d of r.doors) {
+        const [a] = doorBox(o, d);
+        const sx = Math.sign(c.x - a.x);
+        const sz = Math.sign(c.z - (a.z + (d === "W" || d === "E" ? 1 : 0)));
+        for (let s = 2; s <= 6; s += 2) {
+          const px = d === "W" || d === "E" ? a.x + sx * s : c.x + R.int(-1, 1);
+          const pz = d === "N" || d === "S" ? a.z + sz * s : c.z + R.int(-1, 1);
+          box({ x: px, y: c.y, z: pz }, { x: px + 1, y: c.y, z: pz + 1 }, P.floor);
+        }
+      }
+      break;
+    }
+    case "armadilha":
+      for (let z = o.z + 3; z <= o.z + CELL - 3; z += 4) box({ x: o.x + 1, y: o.y, z }, { x: o.x + CELL - 1, y: o.y, z }, "minecraft:magma");
+      break;
+    case "puzzle": {
+      const order = [0, 1, 2];
+      for (let k = 2; k > 0; k--) {
+        const m = R.int(0, k);
+        [order[k], order[m]] = [order[m], order[k]];
+      }
+      r.order = order;
+      r.step = 0;
+      r.levers = [];
+      for (let k = 0; k < 3; k++) {
+        const lp = { x: o.x + 5 + k * 3, y: o.y + 1, z: o.z + 9 };
+        dim.setBlockType({ ...lp, y: o.y }, LEVER_COLORS[k]);
+        try {
+          dim.getBlock(lp)?.setPermutation(BlockPermutation.resolve("minecraft:lever", { lever_direction: "up_north_south", open_bit: false }));
+        } catch (err) {
+          log("alavanca", String(err));
+        }
+        r.levers.push(lp);
+        dim.setBlockType({ x: o.x + 6 + k * 2, y: o.y + 5, z: o.z + 1 }, LEVER_COLORS[order[k]]);
+      }
+      dim.setBlockType({ x: o.x + 8, y: o.y + 6, z: o.z + 1 }, "minecraft:glowstone");
+      break;
+    }
+    case "tesouro":
+      r.mimic = R.chance(0.15);
+      placeChest(e, r, R);
+      break;
+    case "descanso":
+      dim.setBlockType({ x: c.x, y: c.y + 1, z: c.z }, "minecraft:campfire");
+      for (const [dx, dz] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) dim.setBlockType({ x: c.x + dx, y: c.y + 1, z: c.z + dz }, "minecraft:oak_log");
+      break;
+  }
+  yield;
+}
+function lootFor(lvl, R) {
+  const out = [new ItemStack4("fendas:pena_celeste", 3 + lvl * 2 + R.int(0, 3))];
+  const pool = [
+    ["minecraft:iron_ingot", 3, 8],
+    ["minecraft:gold_ingot", 2, 6],
+    ["minecraft:diamond", 1, Math.max(1, Math.floor(lvl / 2))],
+    ["minecraft:emerald", 2, 6],
+    ["minecraft:golden_apple", 1, 2],
+    ["minecraft:ender_pearl", 1, 3],
+    ["fendas:cristal_brisa", 1, 4],
+    ["minecraft:experience_bottle", 3, 8]
+  ];
+  for (let k = 0; k < 2 + Math.floor(lvl / 3); k++) {
+    const [id, lo, hi] = R.pick(pool);
+    out.push(new ItemStack4(id, R.int(lo, hi)));
+  }
+  if (lvl >= 4 && R.chance(0.08 * lvl)) out.push(new ItemStack4("minecraft:netherite_scrap", 1));
+  return out;
+}
+function placeChest(e, r, R) {
+  const dim = dimE();
+  const c = roomCenter(e, r);
+  const pos = { x: Math.floor(c.x), y: Math.floor(c.y), z: Math.floor(c.z) };
+  dim.setBlockType(pos, "minecraft:chest");
+  const inv = dim.getBlock(pos)?.getComponent("minecraft:inventory")?.container;
+  if (inv) for (const it of lootFor(e.lvl, R)) inv.addItem(it);
+}
+function scaling(e) {
+  const n = Math.max(1, e.party.length);
+  return {
+    hpmul: (1 + 0.15 * e.lvl) * (1 + 0.35 * (n - 1)) * (e.mods.includes("blindados") ? 1.3 : 1),
+    dmgmul: 1 + 0.1 * e.lvl
+  };
+}
+var building = false;
+async function startExpedition(party, info) {
+  if (building) {
+    for (const p of party) msg(p, "\xA77Outra expedi\xE7\xE3o est\xE1 sendo montada. Tente em alguns segundos.");
+    return false;
+  }
+  building = true;
+  try {
+    const slot = worldGet("exp_slot", 0);
+    worldSet("exp_slot", (slot + 1) % 1024);
+    const origin = { x: slot % 32 * 512 + 256, y: 64, z: Math.floor(slot / 32) * 512 + 256 };
+    const plan = planLayout(info.lvl, info.seed);
+    const e = {
+      id: "e" + slot,
+      slot,
+      origin,
+      lvl: info.lvl,
+      mods: info.mods,
+      seed: info.seed,
+      party: party.map((p) => p.id),
+      rooms: plan.rooms,
+      grid: plan.grid,
+      start: now(),
+      done: false,
+      doneAt: 0,
+      absentTicks: 0,
+      palette: plan.palette
+    };
+    const dim = dimE();
+    const t0 = Date.now();
+    await withArea(dim, "fendas_exp_" + slot, { x: origin.x - 2, y: origin.y - 2, z: origin.z - 2 }, { x: origin.x + GRID * CELL + 2, y: origin.y + H + 2, z: origin.z + GRID * CELL + 2 }, async () => {
+      await awaitJob(
+        (function* () {
+          for (let i = 0; i < GRID; i++)
+            for (let j = 0; j < GRID; j++) {
+              const o = { x: origin.x + i * CELL, y: origin.y, z: origin.z + j * CELL };
+              dim.fillBlocks(new BlockVolume2(o, { x: o.x + CELL, y: o.y + H, z: o.z + CELL }), "minecraft:air");
+              yield;
+            }
+        })()
+      );
+      await awaitJob(
+        (function* () {
+          for (const r of e.rooms) yield* buildRoom(e, r, plan.rand);
+        })()
+      );
+    });
+    exps.set(e.id, e);
+    log(`expedi\xE7\xE3o ${e.id} Nv${e.lvl} montada: ${e.rooms.length} salas em ${((Date.now() - t0) / 1e3).toFixed(1)} s`, e.rooms.map((r) => r.type).join(","));
+    const entrance = e.rooms[0];
+    const c = roomCenter(e, entrance);
+    for (const p of party) {
+      try {
+        p.teleport({ x: c.x + 2.5, y: c.y, z: c.z }, { dimension: dim });
+        if (e.mods.includes("sem_folego")) p.addTag("fendas_sem_folego");
+        p.onScreenDisplay.setTitle(`\xA7bExpedi\xE7\xE3o Nv ${e.lvl}`, {
+          subtitle: e.mods.length ? "\xA7c" + e.mods.map((m) => MODIFIERS[m].name).join(" \xB7 ") : "\xA77Ru\xEDnas Celestes",
+          fadeInDuration: 10,
+          stayDuration: 60,
+          fadeOutDuration: 20
+        });
+      } catch {
+      }
+    }
+    return true;
+  } catch (err) {
+    log("falha ao montar expedi\xE7\xE3o", String(err));
+    return false;
+  } finally {
+    building = false;
+  }
+}
+function roomOf(e, loc) {
+  const i = Math.floor((loc.x - e.origin.x) / CELL);
+  const j = Math.floor((loc.z - e.origin.z) / CELL);
+  const r = e.grid.get(key(i, j));
+  if (!r) return void 0;
+  const o = cellOrigin(e, r);
+  if (loc.x < o.x + 1.5 || loc.x > o.x + CELL - 0.5 || loc.z < o.z + 1.5 || loc.z > o.z + CELL - 0.5) return void 0;
+  return r;
+}
+function expOf(p) {
+  for (const e of exps.values()) if (e.party.includes(p.id)) return e;
+  for (const e of exps.values()) {
+    const l = p.location;
+    if (l.x >= e.origin.x - 4 && l.x <= e.origin.x + GRID * CELL + 4 && l.z >= e.origin.z - 4 && l.z <= e.origin.z + GRID * CELL + 4) return e;
+  }
+  return void 0;
+}
+function spawnPoints(e, r, n) {
+  const c = roomCenter(e, r);
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const a = k / n * Math.PI * 2 + Math.random();
+    const rr = 3 + Math.random() * 3.5;
+    out.push({ x: c.x + Math.cos(a) * rr, y: c.y, z: c.z + Math.sin(a) * rr });
+  }
+  return out;
+}
+var roomTag = (e, r) => `${e.id}_r${r.k}`;
+function spawnWave(e, r, count, kinds, extra) {
+  const dim = dimE();
+  const { hpmul, dmgmul } = scaling(e);
+  for (const pt of spawnPoints(e, r, count)) {
+    particle(dim, "minecraft:large_explosion", pt);
+    spawnMob(dim, kinds[Math.floor(Math.random() * kinds.length)], pt, { hpmul: hpmul * (extra?.hpmul ?? 1), dmgmul, tag: roomTag(e, r), name: extra?.name });
+  }
+  for (const pl of dim.getEntities({ tags: [roomTag(e, r)] })) pl.addTag("exp_mob");
+}
+function roomMobs(e, r) {
+  try {
+    return dimE().getEntities({ tags: [roomTag(e, r)] }).filter(living);
+  } catch {
+    return [];
+  }
+}
+function onEnter(e, r, p) {
+  r.entered = true;
+  const n = Math.max(1, e.party.length);
+  switch (r.type) {
+    case "combate":
+      setDoors(e, r, "minecraft:iron_bars");
+      spawnWave(e, r, 2 + Math.floor(e.lvl / 2) + n, MOB_POOL);
+      r.wave = 1;
+      msg(p, "\xA7cEmboscada! \xA77As portas se fecharam.");
+      break;
+    case "elite":
+      setDoors(e, r, "minecraft:iron_bars");
+      spawnWave(e, r, 1, [e.lvl >= 5 ? "andarilho" : "sentinela"], { name: "\xA7cElite das Ru\xEDnas", hpmul: 3 });
+      r.wave = 1;
+      break;
+    case "guardiao":
+      setDoors(e, r, "minecraft:iron_bars");
+      spawnWave(e, r, 1, [e.lvl >= 6 ? "colosso" : "guardiao"], { name: `\xA74Guardi\xE3o Nv ${e.lvl}` });
+      spawnWave(e, r, Math.floor(e.lvl / 3), MOB_POOL);
+      r.wave = 1;
+      for (const pl of playersNear(dimE(), p.location, 40))
+        try {
+          pl.onScreenDisplay.setTitle("\xA74Guardi\xE3o", { subtitle: "\xA77Derrote-o para concluir a expedi\xE7\xE3o", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+        } catch {
+        }
+      break;
+    case "armadilha":
+      spawnWave(e, r, 2, ["esqueleto_ruina"]);
+      r.cleared = true;
+      msg(p, "\xA76Cuidado com o ch\xE3o quente e com as rajadas.");
+      break;
+    case "puzzle":
+      msg(p, "\xA7eAs cores na parede indicam a ordem das alavancas (da esquerda para a direita).");
+      break;
+    default:
+      r.cleared = true;
+  }
+}
+function completeRoom(e, r) {
+  r.cleared = true;
+  setDoors(e, r, "minecraft:air");
+  sound(dimE(), "random.levelup", roomCenter(e, r), 0.6, 1.4);
+  if (r.type === "guardiao") completeExpedition(e, r);
+}
+function completeExpedition(e, r) {
+  if (e.done) return;
+  e.done = true;
+  e.doneAt = now();
+  const dim = dimE();
+  const c = roomCenter(e, r);
+  const o = cellOrigin(e, r);
+  dim.fillBlocks(new BlockVolume2({ x: o.x + 7, y: o.y, z: o.z + 11 }, { x: o.x + 9, y: o.y, z: o.z + 13 }), "minecraft:light_blue_glazed_terracotta");
+  placeChest(e, r, rng(e.seed ^ 48879));
+  const elapsedMin = (now() - e.start) / 1200;
+  const timed = e.mods.includes("tempo") && elapsedMin <= 8 + 2 * e.lvl;
+  const bonus = 1 + e.mods.reduce((s, m) => s + (m === "tempo" ? timed ? MODIFIERS[m].bonus : 0 : MODIFIERS[m].bonus), 0);
+  const players = dim.getPlayers({ location: c, maxDistance: 120 }).filter((p) => expOf(p) === e);
+  for (const p of players) {
+    addXp(p, (100 + 60 * e.lvl) * bonus, "Expedi\xE7\xE3o");
+    rewardItems(p, [new ItemStack4("fendas:pena_celeste", Math.round((4 + 2 * e.lvl) * bonus)), makeKey(Math.min(10, e.lvl + 1))]);
+    try {
+      p.onScreenDisplay.setTitle("\xA7aExpedi\xE7\xE3o conclu\xEDda", {
+        subtitle: `\xA77${((now() - e.start) / 1200).toFixed(1)} min${timed ? " \xA7a(no tempo!)" : ""} \xB7 pise no portal azul para voltar`,
+        fadeInDuration: 10,
+        stayDuration: 70,
+        fadeOutDuration: 20
+      });
+    } catch {
+    }
+  }
+  for (const h of expHooks) h(players, e);
+  broadcast(`\xA7b${players.map((p) => p.name).join(", ")} conclu\xEDram uma Expedi\xE7\xE3o Nv ${e.lvl}.`);
+}
+function cleanup(e) {
+  exps.delete(e.id);
+  const dim = dimE();
+  const o = e.origin;
+  void withArea(dim, "fendas_expc_" + e.slot, { x: o.x - 2, y: o.y - 2, z: o.z - 2 }, { x: o.x + GRID * CELL + 2, y: o.y + H + 2, z: o.z + GRID * CELL + 2 }, async () => {
+    try {
+      for (const ent of dim.getEntities({ location: { x: o.x + 40, y: o.y + 5, z: o.z + 40 }, maxDistance: 70 }))
+        if (ent.typeId !== "minecraft:player") ent.remove();
+    } catch {
+    }
+    await awaitJob(
+      (function* () {
+        for (const r of e.rooms) {
+          const c = cellOrigin(e, r);
+          dim.fillBlocks(new BlockVolume2(c, { x: c.x + CELL, y: c.y + H, z: c.z + CELL }), "minecraft:air");
+          yield;
+        }
+      })()
+    );
+  });
+  log("expedi\xE7\xE3o limpa:", e.id);
+}
+function leave(p) {
+  p.removeTag("fendas_sem_folego");
+  void toSantuario(p);
+}
+var lastSafe = /* @__PURE__ */ new Map();
+var tickN2 = 0;
+function tick2() {
+  tickN2++;
+  const dim = dimE();
+  const players = dim.getPlayers();
+  for (const p of players) if (!expOf(p)) leave(p);
+  for (const e of [...exps.values()]) {
+    const inside = players.filter((p) => expOf(p) === e);
+    if (!inside.length) {
+      e.absentTicks += 10;
+      if (e.absentTicks > (e.done ? 200 : 2400)) cleanup(e);
+      continue;
+    }
+    e.absentTicks = 0;
+    for (const p of inside) {
+      const l = p.location;
+      if (l.y < e.origin.y - 6) {
+        const safe = lastSafe.get(p.id) ?? roomCenter(e, e.rooms[0]);
+        p.teleport(safe);
+        p.applyDamage(3, { cause: "fall" });
+        continue;
+      }
+      if (p.isOnGround) lastSafe.set(p.id, { ...l });
+      const r = roomOf(e, l);
+      if (!r) continue;
+      if (!r.entered) onEnter(e, r, p);
+      if ((r.type === "entrada" || r.type === "guardiao" && e.done) && Math.abs(l.y - (e.origin.y + 1)) < 1.2) {
+        const c = roomCenter(e, r);
+        const pz = r.type === "guardiao" ? c.z + 4 : c.z;
+        if (Math.abs(l.x - c.x) < 1.6 && Math.abs(l.z - pz) < 1.6) {
+          leave(p);
+          continue;
+        }
+      }
+      if (r.type === "descanso" && !r.rested.has(p.id)) {
+        const c = roomCenter(e, r);
+        if (Math.hypot(l.x - c.x, l.z - c.z) < 3) {
+          r.rested.add(p.id);
+          const d = getData(p);
+          const rt = getRT(p);
+          rt.st = maxSt(d);
+          rt.mp = maxMp(d);
+          const h = p.getComponent("minecraft:health");
+          if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * 0.5));
+          msg(p, "\xA76A fogueira te aquece. \xA77(+50% vida, stamina e mana cheias)");
+          ring(dim, "minecraft:basic_flame_particle", { ...c, y: c.y + 0.5 }, 1.5, 12);
+        }
+      }
+      if (r.type === "armadilha" && tickN2 % 6 === 0) {
+        const c = roomCenter(e, r);
+        ring(dim, "minecraft:white_smoke_particle", { ...c, y: c.y + 0.5 }, 6, 20);
+        system9.runTimeout(() => {
+          if (!alive(p)) return;
+          try {
+            p.applyKnockback({ x: Math.random() < 0.5 ? 0.9 : -0.9, z: 0 }, 0.2);
+          } catch {
+          }
+        }, 15);
+      }
+    }
+    for (const r of e.rooms) {
+      if (!r.entered || r.cleared) continue;
+      if (r.type === "combate" || r.type === "elite" || r.type === "guardiao") {
+        if (roomMobs(e, r).length) continue;
+        if (r.type === "combate" && r.wave < 2) {
+          r.wave++;
+          spawnWave(e, r, 2 + Math.floor(e.lvl / 2) + Math.max(1, e.party.length), MOB_POOL);
+        } else completeRoom(e, r);
+      }
+    }
+    if (e.mods.includes("ventos") && tickN2 % 10 === 0) {
+      for (const p of inside) {
+        particle(dim, "minecraft:wind_explosion_emitter", p.location);
+        system9.runTimeout(() => {
+          if (!alive(p)) return;
+          const a = Math.random() * Math.PI * 2;
+          try {
+            p.applyKnockback({ x: Math.cos(a) * 0.8, z: Math.sin(a) * 0.8 }, 0.25);
+          } catch {
+          }
+        }, 15);
+      }
+    }
+    if (e.mods.includes("escuridao") && tickN2 % 30 === 0) for (const p of inside) p.addEffect("darkness", 80, { amplifier: 0 });
+  }
+}
+function startExpeditions() {
+  setExpFallHandler((p) => {
+    const e = expOf(p);
+    if (!e) return false;
+    const loss = xpPenalty(p);
+    const c = roomCenter(e, e.rooms[0]);
+    p.teleport({ x: c.x + 2.5, y: c.y, z: c.z });
+    const h = p.getComponent("minecraft:health");
+    if (h) h.setCurrentValue(h.effectiveMax * 0.5);
+    p.addEffect("slowness", 100, { amplifier: 1 });
+    try {
+      p.onScreenDisplay.setTitle("\xA7cVoc\xEA caiu", { subtitle: `\xA77De volta \xE0 entrada \xA78(-${loss} XP)`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+    } catch {
+    }
+    return true;
+  });
+  world10.afterEvents.leverAction.subscribe((ev) => {
+    if (ev.dimension.id !== DIM_EXP || !ev.isPowered) return;
+    const b = ev.block;
+    for (const e of exps.values())
+      for (const r of e.rooms) {
+        if (r.type !== "puzzle" || r.cleared || !r.levers) continue;
+        const idx = r.levers.findIndex((l) => l.x === b.x && l.y === b.y && l.z === b.z);
+        if (idx < 0) continue;
+        if (r.order[r.step] === idx) {
+          r.step++;
+          sound(ev.dimension, "note.pling", b.location, 1, 1 + r.step * 0.25);
+          if (r.step === 3) {
+            r.cleared = true;
+            placeChest(e, r, rng(e.seed ^ r.k));
+            sound(ev.dimension, "random.levelup", b.location, 1, 1.2);
+            msg(ev.player, "\xA7aO mecanismo destrava. Um ba\xFA aparece!");
+          }
+        } else {
+          r.step = 0;
+          sound(ev.dimension, "note.bass", b.location, 1, 0.5);
+          system9.runTimeout(() => {
+            for (const lp of r.levers)
+              try {
+                ev.dimension.getBlock(lp)?.setPermutation(BlockPermutation.resolve("minecraft:lever", { lever_direction: "up_north_south", open_bit: false }));
+              } catch {
+              }
+          }, 10);
+          spawnWave(e, r, 2, ["morto_ruina"]);
+          msg(ev.player, "\xA7cOrdem errada! \xA77As alavancas voltaram.");
+        }
+      }
+  });
+  world10.afterEvents.blockContainerOpened?.subscribe?.((ev) => {
+    try {
+      if (ev.block?.dimension?.id !== DIM_EXP) return;
+      const loc = ev.block.location;
+      for (const e of exps.values())
+        for (const r of e.rooms) {
+          if (r.type !== "tesouro" || !r.mimic) continue;
+          const c = roomCenter(e, r);
+          if (Math.floor(c.x) === loc.x && Math.floor(c.z) === loc.z) {
+            r.mimic = false;
+            spawnWave(e, r, 1, ["andarilho"], { name: "\xA75M\xEDmico", hpmul: 2 });
+            msg(ev.player ?? ev.source, "\xA75O ba\xFA tinha dentes!");
+          }
+        }
+    } catch {
+    }
+  });
+  world10.afterEvents.entityDie.subscribe((ev) => {
+    const d = ev.deadEntity;
+    let loc;
+    try {
+      if (!d.hasTag("exp_mob")) return;
+      loc = d.location;
+    } catch {
+      return;
+    }
+    for (const e of exps.values()) {
+      if (!e.mods.includes("sangue")) continue;
+      if (Math.abs(loc.x - e.origin.x - 40) > 60 || Math.abs(loc.z - e.origin.z - 40) > 60) continue;
+      particle(dimE(), "minecraft:lava_particle", loc);
+      system9.runTimeout(() => {
+        try {
+          dimE().createExplosion(loc, 2, { breaksBlocks: false });
+        } catch {
+        }
+      }, 20);
+    }
+  });
+  system9.runInterval(() => {
+    try {
+      tick2();
+    } catch (err) {
+      log("exp tick", String(err));
+    }
+  }, 10);
+}
+
+// src/quests/quests.ts
+import { ItemStack as ItemStack5, world as world11 } from "@minecraft/server";
+var GIVERS_N = ["Ilda", "Brom", "Sefa", "Odran", "Maelis", "Tib\xFArcio", "Wren", "Ione", "Caspar", "N\xE1dia", "Otto", "L\xFAcia", "Dario", "Fenna"];
+var GIVERS_P = ["a cart\xF3grafa", "o ferreiro", "a guardi\xE3 do Santu\xE1rio", "o pescador de nuvens", "a herbalista", "o velho vigia", "a mercadora", "o sineiro", "a arqueira aposentada", "o escriba"];
+var GIVERS_T = ["ansiosa", "rabugento", "curiosa", "supersticioso", "generosa", "desconfiado", "sonhadora", "impaciente"];
+function giver() {
+  const prof = rand.pick(GIVERS_P);
+  const fem = prof.startsWith("a ");
+  let trait = rand.pick(GIVERS_T);
+  trait = fem ? trait.replace(/o$/, "a") : trait.replace(/a$/, "o");
+  return `${rand.pick(GIVERS_N)}, ${prof} ${trait}`;
+}
+var COLLECT = [
+  ["fendas:cristal_brisa", "Cristais de Brisa", 3, 8],
+  ["minecraft:honeycomb", "Favos de Mel", 2, 5],
+  ["minecraft:iron_ingot", "Lingotes de Ferro", 4, 10],
+  ["minecraft:coal", "Carv\xF5es", 8, 16]
+];
+var HOOK_TEXT = [
+  "Ao terminar, voc\xEA encontra um bilhete amassado\u2026",
+  "Quem te pediu isso ficou aliviado \u2014 e lembrou de outra coisa.",
+  "Pegadas estranhas levam para longe dali\u2026"
+];
+function qid() {
+  return Date.now().toString(36) + rand.int(0, 99999).toString(36);
+}
+function rewardsFor(lvl, mult = 1) {
+  return {
+    rewardXp: Math.round((60 + 25 * lvl) * mult),
+    rewardPenas: Math.round(rand.int(3, 8) * mult),
+    rewardKey: rand.chance(0.2) ? Math.min(10, 1 + Math.floor(lvl / 4)) : 0
+  };
+}
+function makeQuest(p, chain = 0, exclude) {
+  const d = getData(p);
+  const lvl = d.lvl;
+  const unvisited = ISLANDS.filter((i) => i.kind === "recurso" && !d.visited.includes(i.id));
+  const types = [
+    ["caca", 3],
+    ["coleta", 2],
+    ["exploracao", unvisited.length ? 2 : 0.5],
+    ["nomeado", lvl >= 4 ? 1.5 : 0.3],
+    ["expedicao", 1.5]
+  ];
+  const t = rand.weighted(types.filter(([x]) => x !== exclude));
+  const g = giver();
+  const base2 = { id: qid(), giver: g, have: 0, chain, done: false };
+  const recurso = ISLANDS.filter((i) => i.kind === "recurso");
+  switch (t) {
+    case "caca": {
+      const is = rand.pick(recurso);
+      const kind = rand.weighted(is.mobs);
+      const n = Math.min(12, 3 + Math.floor(lvl / 2) + rand.int(0, 3));
+      return { ...base2, type: t, title: `Ca\xE7a: ${n}\xD7 ${MOBS[kind].name}`, desc: `"Eles est\xE3o infestando a ${is.name}. D\xEA um jeito." \u2014 ${g}`, target: kind, need: n, ...rewardsFor(lvl) };
+    }
+    case "coleta": {
+      const [id, name, lo, hi] = rand.pick(COLLECT);
+      const n = rand.int(lo, hi);
+      return { ...base2, type: t, title: `Coleta: ${n} ${name}`, desc: `"Preciso de ${name.toLowerCase()} para um servi\xE7o. Traga ao Quadro." \u2014 ${g}`, target: id, need: n, ...rewardsFor(lvl, 0.9) };
+    }
+    case "exploracao": {
+      const is = unvisited.length ? rand.pick(unvisited) : rand.pick(recurso);
+      return { ...base2, type: t, title: `Explora\xE7\xE3o: ${is.name}`, desc: `"Ningu\xE9m volta de l\xE1 com not\xEDcias. V\xE1 ver o que h\xE1." \u2014 ${g}`, target: is.id, need: 1, ...rewardsFor(lvl, 0.8) };
+    }
+    case "nomeado": {
+      const pool = Object.values(nemesisAll()).filter((n2) => !n2.defeated);
+      const n = pool.length && rand.chance(0.7) ? rand.pick(pool) : createNemesis();
+      const is = rand.pick(recurso);
+      return {
+        ...base2,
+        type: t,
+        title: `Nomeado: ${n.name}`,
+        desc: `"${nemesisLabel(n)}\xA7r foi visto na ${is.name}. ${n.kills.length ? `J\xE1 derrubou ${n.kills.join(", ")}.` : "Ningu\xE9m sobreviveu para contar."}" \u2014 ${g}`,
+        target: `${n.id}@${is.id}`,
+        need: 1,
+        ...rewardsFor(lvl, 1.8),
+        rewardKey: Math.min(10, 2 + Math.floor(lvl / 4))
+      };
+    }
+    default: {
+      const min = Math.max(1, Math.min(5, 1 + Math.floor(lvl / 4)));
+      return { ...base2, type: "expedicao", title: `Expedi\xE7\xE3o: conclua uma Nv ${min}+`, desc: `"As ru\xEDnas sob o Altar escondem coisas antigas. Volte com hist\xF3rias." \u2014 ${g}`, target: String(min), need: 1, ...rewardsFor(lvl, 1.4) };
+    }
+  }
+}
+function ensureDaily(p) {
+  const d = getData(p);
+  const today = todayKey();
+  if (d.questDay === today && d.quests.length) return;
+  d.quests = d.quests.filter((q) => q.done || q.have > 0).slice(0, 3);
+  while (d.quests.length < 3) d.quests.push(makeQuest(p));
+  d.questDay = today;
+  d.rerolls = 1;
+  markDirty(p);
+}
+function progress(p, type, match, amount = 1) {
+  const d = getData(p);
+  let changed = false;
+  for (const q of d.quests) {
+    if (q.done || q.type !== type || !match(q)) continue;
+    q.have = Math.min(q.need, q.have + amount);
+    changed = true;
+    if (q.have >= q.need) {
+      q.done = true;
+      msg(p, `\xA7a\u2714 Miss\xE3o conclu\xEDda: \xA7f${q.title} \xA77\u2014 volte ao Quadro de Miss\xF5es no Santu\xE1rio.`);
+      sound(p.dimension, "random.orb", p.location, 1, 1.4);
+    } else if (type === "caca") {
+      try {
+        p.onScreenDisplay.updateSubtitle(`\xA77${q.title}: \xA7f${q.have}/${q.need}`);
+      } catch {
+      }
+    }
+  }
+  if (changed) markDirty(p);
+}
+function claimQuest(p, idx) {
+  const d = getData(p);
+  const q = d.quests[idx];
+  if (!q) return "\xA7cMiss\xE3o inexistente.";
+  if (q.type === "coleta" && !q.done) {
+    const inv = p.getComponent("minecraft:inventory")?.container;
+    if (!inv) return "";
+    let have = 0;
+    for (let i = 0; i < inv.size; i++) {
+      const it = inv.getItem(i);
+      if (it?.typeId === q.target) have += it.amount;
+    }
+    if (have < q.need) return `\xA77Voc\xEA tem ${have}/${q.need}.`;
+    let left = q.need;
+    for (let i = 0; i < inv.size && left > 0; i++) {
+      const it = inv.getItem(i);
+      if (it?.typeId !== q.target) continue;
+      const take = Math.min(left, it.amount);
+      left -= take;
+      if (take >= it.amount) inv.setItem(i, void 0);
+      else {
+        it.amount -= take;
+        inv.setItem(i, it);
+      }
+    }
+    q.have = q.need;
+    q.done = true;
+  }
+  if (!q.done) return "\xA77Ainda n\xE3o conclu\xEDda.";
+  addXp(p, q.rewardXp, "Miss\xE3o");
+  const items = [new ItemStack5("fendas:pena_celeste", q.rewardPenas)];
+  if (q.rewardKey) items.push(makeKey(q.rewardKey));
+  rewardItems(p, items);
+  d.quests.splice(idx, 1);
+  d.questsDone++;
+  let out = `\xA7a+${q.rewardXp} XP, +${q.rewardPenas} Penas${q.rewardKey ? `, Chave Nv ${q.rewardKey}` : ""}`;
+  if (q.chain < 2 && rand.chance(0.25)) {
+    const next = makeQuest(p, q.chain + 1, q.type);
+    next.title = "\xA7d\u21AA " + next.title;
+    next.desc = `\xA7d${rand.pick(HOOK_TEXT)}\xA7r ` + next.desc;
+    next.rewardXp = Math.round(next.rewardXp * 1.3);
+    d.quests.push(next);
+    out += "\n\xA7dUma nova pista surgiu! (miss\xE3o encadeada)";
+  }
+  markDirty(p);
+  sound(p.dimension, "random.levelup", p.location, 0.7, 1.3);
+  return out;
+}
+function rerollQuest(p, idx) {
+  const d = getData(p);
+  if (d.rerolls <= 0) return "\xA77Voc\xEA j\xE1 trocou uma miss\xE3o hoje.";
+  if (!d.quests[idx]) return "";
+  d.quests[idx] = makeQuest(p, 0, d.quests[idx].type);
+  d.rerolls--;
+  markDirty(p);
+  return "\xA7eMiss\xE3o trocada.";
+}
+function questProgressText(q) {
+  const st = q.done ? "\xA7a[PRONTA]" : `\xA77${q.have}/${q.need}`;
+  return `${st} \xA7f${q.title}`;
+}
+function startQuests() {
+  killHooks.push((killer, _dead, kind) => {
+    if (kind.startsWith("nomeado:")) {
+      const id = kind.slice(8);
+      for (const p of world11.getAllPlayers()) progress(p, "nomeado", (q) => q.target.startsWith(id + "@"));
+      return;
+    }
+    progress(killer, "caca", (q) => q.target === kind);
+  });
+  visitHooks.push((p, island) => progress(p, "exploracao", (q) => q.target === island));
+  expHooks.push((players, e) => {
+    for (const p of players) progress(p, "expedicao", (q) => e.lvl >= parseInt(q.target));
+  });
+  setPendingNemesis(() => {
+    const out = [];
+    const all = nemesisAll();
+    for (const p of world11.getAllPlayers()) {
+      for (const q of getData(p).quests) {
+        if (q.type !== "nomeado" || q.done) continue;
+        const [id, island] = q.target.split("@");
+        const n = all[id];
+        if (n && !n.defeated && ISLAND_BY_ID.has(island) && !out.some((o) => o.n.id === id)) out.push({ n, island });
+      }
+    }
+    return out;
+  });
+}
+
+// src/ui/menu.ts
+import { ItemStack as ItemStack6, system as system10 } from "@minecraft/server";
+import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+function countItem(p, id) {
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  let n = 0;
+  if (inv)
+    for (let i = 0; i < inv.size; i++) {
+      const it = inv.getItem(i);
+      if (it?.typeId === id) n += it.amount;
+    }
+  return n;
+}
+function takeItem(p, id, n) {
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  if (!inv || countItem(p, id) < n) return false;
+  let left = n;
+  for (let i = 0; i < inv.size && left > 0; i++) {
+    const it = inv.getItem(i);
+    if (it?.typeId !== id) continue;
+    const take = Math.min(left, it.amount);
+    left -= take;
+    if (take >= it.amount) inv.setItem(i, void 0);
+    else {
+      it.amount -= take;
+      inv.setItem(i, it);
+    }
+  }
+  return true;
+}
+function give(p, it) {
+  const left = p.getComponent("minecraft:inventory")?.container?.addItem(it);
+  if (left) p.dimension.spawnItem(left, p.location);
+}
+function ficha(p) {
+  const d = getData(p);
+  const c = CLASS_BY_ID.get(d.cls);
+  const r = getRT(p);
+  const lines = [
+    `\xA7lClasse:\xA7r ${c ? c.color + c.name + " \xA77\u2014 " + c.role : "\xA77nenhuma (use o Emblema)"}`,
+    `\xA7lN\xEDvel:\xA7r ${d.lvl}/${levelCap()}   \xA7lXP:\xA7r ${Math.floor(d.xp)}/${xpToNext(d.lvl)}${d.rest > 0 ? `   \xA7d(descanso: +${Math.floor(d.rest)})` : ""}`,
+    `\xA7lStamina:\xA7r ${Math.floor(r.st)}/${maxSt(d)}   \xA7lMana:\xA7r ${Math.floor(r.mp)}/${maxMp(d)}`,
+    "",
+    ATTR_KEYS.map((k) => `\xA77${ATTR_NAMES[k]}: \xA7f${total(d, k)}`).join("  "),
+    d.pts > 0 ? `
+\xA7e${d.pts} ponto(s) de atributo para distribuir!` : "",
+    `
+\xA77Miss\xF5es conclu\xEDdas: ${d.questsDone}`
+  ];
+  return lines.join("\n");
+}
+async function openDiario(p) {
+  const d = getData(p);
+  const f = new ActionFormData().title("Di\xE1rio do Andarilho").body(ficha(p)).button(d.pts > 0 ? `\xA7eAtributos (${d.pts})` : "Atributos").button(d.cls ? "Classe e Habilidades" : "\xA7eEscolher Classe").button("Miss\xF5es").button("Op\xE7\xF5es").button("Como jogar");
+  const res = await f.show(p);
+  if (res.canceled || res.selection === void 0) return;
+  switch (res.selection) {
+    case 0:
+      return attrMenu(p);
+    case 1:
+      return d.cls ? classInfo(p) : classMenu(p);
+    case 2:
+      return questList(p, false);
+    case 3:
+      return optionsMenu(p);
+    case 4:
+      return helpMenu(p);
+  }
+}
+async function attrMenu(p) {
+  const d = getData(p);
+  const f = new ActionFormData().title("Atributos").body(`\xA7e${d.pts} ponto(s) livres.\xA7r
+Cada n\xEDvel d\xE1 2 pontos.
+
+\xA77Vigor: +2 vida, -1% dano \xB7 F\xF4lego: +8 stamina \xB7 Mente: +10 mana \xB7 For\xE7a/Destreza: dano \xB7 Intelecto/F\xE9: magia`);
+  for (const k2 of ATTR_KEYS) f.button(`+1 ${ATTR_NAMES[k2]} \xA78(${total(d, k2)})`);
+  f.button("Voltar");
+  const res = await f.show(p);
+  if (res.canceled || res.selection === void 0 || res.selection >= ATTR_KEYS.length) return openDiario(p);
+  if (d.pts <= 0) {
+    msg(p, "\xA77Sem pontos livres.");
+    return attrMenu(p);
+  }
+  const k = ATTR_KEYS[res.selection];
+  d.bonus[k]++;
+  d.pts--;
+  markDirty(p);
+  if (k === "vig") applyVigor(p);
+  return attrMenu(p);
+}
+async function classMenu(p) {
+  const d = getData(p);
+  const changing = !!d.cls;
+  if (changing) {
+    const inSant = p.dimension.id === DIM_ARQ && distXZ(p.location, SANT.c) < 30;
+    if (!inSant || countItem(p, "fendas:cristal_brisa") < 1) {
+      msg(p, "\xA77Trocar de classe exige estar no \xA7bSantu\xE1rio dos Ventos\xA77 e pagar \xA7b1 Cristal de Brisa\xA77.");
+      return;
+    }
+  }
+  const f = new ActionFormData().title(changing ? "Trocar de Classe" : "Escolha sua Classe").body(changing ? "\xA77Custo: 1 Cristal de Brisa. Seu n\xEDvel e pontos distribu\xEDdos s\xE3o mantidos." : "\xA77Escolha com calma \u2014 d\xE1 para trocar depois no Santu\xE1rio.");
+  for (const c2 of CLASSES) f.button(`${c2.color}${c2.name}
+\xA78${c2.role}`);
+  const res = await f.show(p);
+  if (res.canceled || res.selection === void 0) return;
+  const c = CLASSES[res.selection];
+  const a = ABILITIES.get(c.abilities[0]);
+  const conf = await new MessageFormData().title(c.color + c.name).body(
+    `\xA7o${c.fantasy}\xA7r
+
+\xA7lPapel:\xA7r ${c.role}
+\xA7lAtributos iniciais:\xA7r ${Object.entries(c.attrs).map(([k, v]) => `${ATTR_NAMES[k]} +${v}`).join(", ")}
+
+\xA7lPassiva:\xA7r ${c.passive}
+
+\xA7lHabilidade inicial \u2014 ${a?.name}:\xA7r ${a?.desc}
+\xA77Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} \xB7 Recarga ${(a.cd / 20).toFixed(0)} s`
+  ).button1("\xA7aEscolher").button2("Voltar").show(p);
+  if (conf.canceled || conf.selection !== 0) return classMenu(p);
+  if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
+  setClass(p, c.id);
+  try {
+    p.onScreenDisplay.setTitle(`${c.color}${c.name}`, { subtitle: "\xA77Use o Emblema para lan\xE7ar sua habilidade", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+  } catch {
+  }
+}
+async function classInfo(p) {
+  const d = getData(p);
+  const c = CLASS_BY_ID.get(d.cls);
+  const lines = c.abilities.map((id, i) => {
+    const a = ABILITIES.get(id);
+    const lvl = UNLOCK_LEVELS[i];
+    if (a) return `${d.lvl >= lvl ? "\xA7a" : "\xA78"}Nv${lvl} \u2014 ${a.name}\xA7r
+\xA77${a.desc}`;
+    return `\xA78Nv${lvl} \u2014 ${FUTURE_NAMES.get(id) ?? id} (em breve)`;
+  });
+  const res = await new ActionFormData().title(c.color + c.name).body(`\xA7o${c.fantasy}\xA7r
+
+\xA7lPassiva:\xA7r ${c.passive}
+
+${lines.join("\n\n")}`).button("Trocar de classe").button("Voltar").show(p);
+  if (res.selection === 0) return classMenu(p);
+  if (res.selection === 1) return openDiario(p);
+}
+async function optionsMenu(p) {
+  const d = getData(p);
+  const res = await new ModalFormData().title("Op\xE7\xF5es").dropdown("Esquiva", ["Agachar + Pular", "Agachar duas vezes r\xE1pido"], { defaultValueIndex: d.dodge === "sj" ? 0 : 1 }).toggle("Mostrar barras (HUD)", { defaultValue: d.hud }).show(p);
+  if (res.canceled || !res.formValues) return;
+  d.dodge = res.formValues[0] === 0 ? "sj" : "dd";
+  d.hud = !!res.formValues[1];
+  markDirty(p);
+  msg(p, "\xA7aOp\xE7\xF5es salvas.");
+}
+async function helpMenu(p) {
+  await new ActionFormData().title("Como jogar").body(
+    [
+      "\xA7lCombate\xA7r",
+      "\xA77\u2022 Atacar = golpe leve (12 stamina)",
+      "\xA77\u2022 Agachar + Atacar = golpe pesado (28 stamina, x1,6 de dano, quebra postura)",
+      "\xA77\u2022 Agachar + Pular = esquiva com invencibilidade (25 stamina)",
+      "\xA77\u2022 Stamina zerada = 1,5 s sem f\xF4lego: golpes fracos, sem esquiva",
+      "\xA77\u2022 Golpes pelas costas s\xE3o cr\xEDticos",
+      "",
+      "\xA7lHabilidades\xA7r",
+      "\xA77\u2022 Usar o Emblema = lan\xE7a a habilidade \xB7 Agachar + Usar = troca",
+      "",
+      "\xA7lArquip\xE9lago Celeste\xA7r",
+      "\xA77\u2022 Use o Fragmento de Fenda para ir e voltar",
+      "\xA77\u2022 Pise nos ladrilhos azuis para viajar entre ilhas",
+      "\xA77\u2022 Cair no vazio ou ser derrubado n\xE3o mata: voc\xEA volta ao Santu\xE1rio e perde 20% do XP do n\xEDvel",
+      "\xA77\u2022 P\xFAlpito = Quadro de Miss\xF5es \xB7 Magnetita = Altar de Expedi\xE7\xE3o \xB7 Barril = Mercador",
+      "\xA77\u2022 Trono: exige 3 Selos do Vento (Nomeados). Toque o sino para invocar Z\xE9fira."
+    ].join("\n")
+  ).button("Voltar").show(p);
+  return openDiario(p);
+}
+async function questList(p, atBoard) {
+  ensureDaily(p);
+  const d = getData(p);
+  const f = new ActionFormData().title(atBoard ? "Quadro de Miss\xF5es" : "Miss\xF5es").body(atBoard ? "\xA77Miss\xF5es renovam a cada dia. Voc\xEA pode trocar 1 por dia." : "\xA77Para resgatar recompensas, v\xE1 ao Quadro (p\xFAlpito) no Santu\xE1rio.");
+  for (const q2 of d.quests) f.button(questProgressText(q2));
+  const res = await f.show(p);
+  if (res.canceled || res.selection === void 0) return;
+  const q = d.quests[res.selection];
+  if (!q) return;
+  const lines = [`\xA77Pedido por: \xA7f${q.giver}`, "", q.desc, "", `\xA7lProgresso:\xA7r ${q.have}/${q.need}`, `\xA7lRecompensa:\xA7r ${q.rewardXp} XP, ${q.rewardPenas} Penas${q.rewardKey ? `, Chave Nv ${q.rewardKey}` : ""}`];
+  const g = new ActionFormData().title(q.title).body(lines.join("\n"));
+  const opts = [];
+  if (atBoard && (q.done || q.type === "coleta")) {
+    g.button(q.type === "coleta" && !q.done ? "\xA7aEntregar itens" : "\xA7aResgatar recompensa");
+    opts.push("claim");
+  }
+  if (atBoard && !q.done) {
+    g.button(`Trocar miss\xE3o \xA78(${d.rerolls} restante)`);
+    opts.push("reroll");
+  }
+  g.button("Voltar");
+  opts.push("back");
+  const r2 = await g.show(p);
+  if (r2.canceled || r2.selection === void 0) return;
+  const op = opts[r2.selection];
+  if (op === "claim") msg(p, claimQuest(p, res.selection));
+  if (op === "reroll") msg(p, rerollQuest(p, res.selection));
+  return questList(p, atBoard);
+}
+var SHOP = [
+  ["Chave de Expedi\xE7\xE3o Nv 1", 8, () => makeKey(1)],
+  ["Chave de Expedi\xE7\xE3o Nv 2", 14, () => makeKey(2)],
+  ["Chave de Expedi\xE7\xE3o Nv 3", 22, () => makeKey(3)],
+  ["Fragmento de Fenda", 15, () => new ItemStack6("fendas:fragmento_fenda", 1)],
+  ["Cristal de Brisa", 6, () => new ItemStack6("fendas:cristal_brisa", 1)],
+  ["Ma\xE7\xE3 Dourada", 12, () => new ItemStack6("minecraft:golden_apple", 1)],
+  ["P\xE9rola do Fim", 5, () => new ItemStack6("minecraft:ender_pearl", 1)]
+];
+async function shopMenu(p) {
+  const penas = countItem(p, "fendas:pena_celeste");
+  const f = new ActionFormData().title("Mercador do Santu\xE1rio").body(`\xA77Voc\xEA tem \xA7f${penas} Penas Celestes\xA77.`);
+  for (const [name2, cost2] of SHOP) f.button(`${name2}
+${penas >= cost2 ? "\xA72" : "\xA74"}${cost2} penas`);
+  const res = await f.show(p);
+  if (res.canceled || res.selection === void 0) return;
+  const [name, cost, make] = SHOP[res.selection];
+  if (!takeItem(p, "fendas:pena_celeste", cost)) {
+    msg(p, "\xA7cPenas insuficientes.");
+    return shopMenu(p);
+  }
+  give(p, make());
+  msg(p, `\xA7aComprou: ${name}`);
+  return shopMenu(p);
+}
+async function altarMenu(p) {
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  const slot = p.selectedSlotIndex;
+  const item = inv?.getItem(slot);
+  const info = readKey(item);
+  if (!info) {
+    await new ActionFormData().title("Altar de Expedi\xE7\xE3o").body("\xA77Segure uma \xA7bChave de Expedi\xE7\xE3o\xA77 e use o Altar.\n\nTodos a at\xE9 8 blocos entram juntos.\nChaves v\xEAm de miss\xF5es, do Mercador e de expedi\xE7\xF5es conclu\xEDdas (a pr\xF3xima chave \xE9 sempre um n\xEDvel acima).").button("Ok").show(p);
+    return;
+  }
+  const party = playersNear(p.dimension, p.location, 8);
+  const res = await new MessageFormData().title(`Expedi\xE7\xE3o Nv ${info.lvl}`).body(
+    `\xA7lModificadores:\xA7r ${info.mods.length ? info.mods.map((m) => `
+\xA7c\u2022 ${MODIFIERS[m].name}\xA77 \u2014 ${MODIFIERS[m].desc} (+${Math.round(MODIFIERS[m].bonus * 100)}%)`).join("") : "nenhum"}
+
+\xA7lGrupo (${party.length}):\xA7r ${party.map((x) => x.name).join(", ")}
+
+\xA77A chave ser\xE1 consumida.`
+  ).button1("\xA7aEntrar").button2("Cancelar").show(p);
+  if (res.canceled || res.selection !== 0) return;
+  const now2 = inv?.getItem(slot);
+  if (!readKey(now2)) return;
+  inv.setItem(slot, void 0);
+  for (const x of party) msg(x, "\xA7bO Altar desperta\u2026 as ru\xEDnas se montam.");
+  const ok = await startExpedition(party, info);
+  if (!ok) {
+    give(p, makeKey(info.lvl, info.mods, info.seed));
+    msg(p, "\xA7cA expedi\xE7\xE3o falhou ao se formar. Sua chave foi devolvida.");
+  }
+}
+function starterKit(p) {
+  const d = getData(p);
+  if (d.kit) return;
+  d.kit = true;
+  markDirty(p);
+  system10.runTimeout(() => {
+    give(p, new ItemStack6("fendas:emblema", 1));
+    give(p, new ItemStack6("fendas:diario", 1));
+    give(p, new ItemStack6("fendas:fragmento_fenda", 1));
+    give(p, makeKey(1));
+    msg(p, "\xA7b\xA7lBem-vindo \xE0s Fendas.\xA7r \xA77Voc\xEA recebeu o \xA7fEmblema\xA77 (classe e habilidades), o \xA7fDi\xE1rio\xA77 (ficha e miss\xF5es), um \xA7fFragmento de Fenda\xA77 (viagem ao Arquip\xE9lago) e uma \xA7fChave de Expedi\xE7\xE3o\xA77.");
+    msg(p, "\xA77Comece usando o \xA7fEmblema\xA77 para escolher sua classe.");
+  }, 40);
+}
+
+// src/test/selftest.ts
+import { system as system11, world as world12 } from "@minecraft/server";
+var wait = (t) => new Promise((r) => system11.runTimeout(() => r(), t));
+var fails = 0;
+function check(name, ok, extra = "") {
+  if (!ok) fails++;
+  log(`${ok ? "OK  " : "FALHA"} ${name}${extra ? " \u2014 " + extra : ""}`);
+}
+async function testDefs() {
+  check("9 classes definidas", CLASSES.length === 9);
+  for (const c of CLASSES) check(`habilidade inicial de ${c.name}`, ABILITIES.has(c.abilities[0]), c.abilities[0]);
+  const k = makeKey(4, ["ventos", "tempo"], 12345);
+  const r = readKey(k);
+  check("chave: grava e l\xEA n\xEDvel/modificadores/semente", !!r && r.lvl === 4 && r.mods.join() === "ventos,tempo" && r.seed === 12345, JSON.stringify(r));
+  const a = planLayout(5, 777);
+  const b = planLayout(5, 777);
+  check("layout determin\xEDstico pela semente", a.rooms.map((x) => x.type + x.i + x.j).join() === b.rooms.map((x) => x.type + x.i + x.j).join());
+  for (let lv = 1; lv <= 10; lv++) {
+    const L = planLayout(lv, 1e3 + lv);
+    const main = L.rooms.filter((x) => !["tesouro", "puzzle"].includes(x.type));
+    const ok = L.rooms[0].type === "entrada" && main[main.length - 1].type === "guardiao" && L.rooms.some((x) => x.type === "descanso") && L.rooms.every((x) => x.doors.size > 0);
+    check(`layout Nv${lv}: ${L.rooms.length} salas`, ok, L.rooms.map((x) => x.type).join(","));
+  }
+}
+async function testGen() {
+  const t0 = Date.now();
+  await ensureGenerated();
+  check("Arquip\xE9lago gerado", worldGet("arq_gen", 0) >= 1, `${((Date.now() - t0) / 1e3).toFixed(1)} s`);
+  const dim = arqDim();
+  await withArea(dim, "teste_sant", { x: -12, y: 95, z: -12 }, { x: 12, y: 106, z: 12 }, async () => {
+    check("piso do Santu\xE1rio", dim.getBlock({ x: SANT.c.x, y: SANT.c.y, z: SANT.c.z })?.typeId.includes("stone_brick") ?? false, dim.getBlock(SANT.c)?.typeId);
+    check("Quadro (p\xFAlpito)", dim.getBlock(BOARD_POS)?.typeId === "minecraft:lectern");
+    check("Altar (magnetita)", dim.getBlock(ALTAR_POS)?.typeId === "minecraft:lodestone");
+    check("Mercador (barril)", dim.getBlock(SHOP_POS)?.typeId === "minecraft:barrel");
+  });
+  await withArea(dim, "teste_trono", { x: TRONO.c.x - 20, y: TRONO.c.y - 2, z: TRONO.c.z - 20 }, { x: TRONO.c.x + 20, y: TRONO.c.y + 4, z: TRONO.c.z + 20 }, async () => {
+    check("sino do Trono", dim.getBlock(BELL_POS)?.typeId === "minecraft:bell", dim.getBlock(BELL_POS)?.typeId);
+    check("pilares do Trono", PILLARS.every((p) => dim.getBlock({ x: p.x, y: p.y, z: p.z })?.typeId === "minecraft:lightning_rod"));
+  });
+  const pads = worldGet("arq_pads", []);
+  check("8 ladrilhos de viagem", pads.length === 8, String(pads.length));
+  for (const is of ISLANDS.filter((i) => i.kind !== "decor")) {
+    await withArea(dim, "teste_" + is.id, { x: is.c.x - 2, y: is.c.y - is.depth, z: is.c.z - 2 }, { x: is.c.x + 2, y: is.c.y + 2, z: is.c.z + 2 }, async () => {
+      const b = dim.getTopmostBlock({ x: is.c.x, z: is.c.z });
+      check(`ilha ${is.name} existe`, !!b && Math.abs(b.y - is.c.y) <= 6, `${b?.typeId} y=${b?.y}`);
+    });
+  }
+}
+async function testMobs() {
+  const dim = arqDim();
+  await withArea(dim, "teste_mobs", { x: -12, y: 95, z: -12 }, { x: 12, y: 110, z: 12 }, async () => {
+    const spawned = [];
+    for (const k of Object.keys(MOBS)) {
+      const e = spawnMob(dim, k, { x: 8.5, y: 101, z: 8.5 });
+      check(`spawn ${k} (${MOBS[k].type})`, !!e && e.getDynamicProperty("fendas:kind") === k);
+      if (e) spawned.push(e);
+    }
+    const s = spawnMob(dim, "sentinela", { x: -8.5, y: 101, z: 8.5 });
+    if (s) {
+      const h = s.getComponent("minecraft:health");
+      const before = h.currentValue;
+      s.applyDamage(5, { cause: "entityAttack" });
+      await wait(2);
+      const lost = before - h.currentValue;
+      check("Sentinela recebe dano / 2,5 (hpmul)", Math.abs(lost - 2) < 0.6, `perdeu ${lost.toFixed(2)} de 5`);
+      spawned.push(s);
+    }
+    const n = createNemesis("andarilho");
+    const ne = spawnNemesis(dim, n, { x: -8.5, y: 101, z: -8.5 });
+    check("Nomeado spawna com nome e registro", !!ne && ne.nameTag.includes(n.name) && !!nemesisAll()[n.id], ne?.nameTag);
+    if (ne) spawned.push(ne);
+    await wait(5);
+    for (const e of spawned)
+      try {
+        e.remove();
+      } catch {
+      }
+    const all = nemesisAll();
+    delete all[n.id];
+    worldSet("nemesis", all);
+  });
+}
+async function testExp(lvl) {
+  const before = expeditions().length;
+  const ok = await startExpedition([], { lvl, mods: ["ventos", "blindados"], seed: 4242 + lvl });
+  check(`expedi\xE7\xE3o Nv${lvl} montada`, ok && expeditions().length === before + 1);
+  const e = expeditions()[expeditions().length - 1];
+  if (!e) return;
+  const dim = world12.getDimension(DIM_EXP);
+  await withArea(dim, "teste_exp", { x: e.origin.x, y: e.origin.y, z: e.origin.z }, { x: e.origin.x + 80, y: e.origin.y + 10, z: e.origin.z + 80 }, async () => {
+    let roomsOk = 0;
+    for (const r of e.rooms) {
+      const o = { x: e.origin.x + r.i * 16, y: e.origin.y, z: e.origin.z + r.j * 16 };
+      const wall = dim.getBlock({ x: o.x, y: o.y + 6, z: o.z + 3 });
+      const inner = dim.getBlock({ x: o.x + 3, y: o.y + 5, z: o.z + 3 });
+      if (wall && !wall.isAir && inner?.isAir) roomsOk++;
+      if (r.type === "descanso") check("fogueira na sala de descanso", dim.getBlock({ x: o.x + 8, y: o.y + 1, z: o.z + 8 })?.typeId === "minecraft:campfire");
+      if (r.type === "puzzle") check("3 alavancas no puzzle", (r.levers ?? []).every((l) => dim.getBlock(l)?.typeId === "minecraft:lever"));
+      if (r.type === "tesouro") check("ba\xFA na sala de tesouro", dim.getBlock({ x: o.x + 8, y: o.y + 1, z: o.z + 8 })?.typeId === "minecraft:chest");
+    }
+    check(`paredes e interior das ${e.rooms.length} salas`, roomsOk === e.rooms.length, `${roomsOk}/${e.rooms.length}`);
+    const sym = { entrada: "E", combate: "C", elite: "X", plataformas: "P", armadilha: "A", puzzle: "?", tesouro: "$", descanso: "F", guardiao: "G" };
+    for (let j = 0; j < 5; j++) {
+      let line = "";
+      for (let i = 0; i < 5; i++) line += e.grid.get(`${i},${j}`) ? sym[e.grid.get(`${i},${j}`).type] : ".";
+      log("   mapa " + line);
+    }
+  });
+}
+async function testBoss() {
+  const flagBefore = worldGet("zefira_derrotada", false);
+  const cdBefore = worldGet("zefira_cd", 0);
+  worldSet("zefira_cd", 0);
+  const dim = arqDim();
+  await withArea(dim, "teste_boss", { x: TRONO.c.x - 24, y: TRONO.c.y - 2, z: TRONO.c.z - 24 }, { x: TRONO.c.x + 24, y: TRONO.c.y + 10, z: TRONO.c.z + 24 }, async () => {
+    despawnBoss();
+    worldSet("zefira_derrotada", false);
+    await wait(2);
+    check("Z\xE9fira invocada", summonZefira());
+    await wait(4);
+    const st = bossState();
+    if (!st) return check("estado do boss", false);
+    const e = st.e;
+    const h = e.getComponent("minecraft:health");
+    check("vida base 300", Math.round(h.effectiveMax) === 300, String(h.effectiveMax));
+    const hit = async (frac) => {
+      e.applyDamage(h.effectiveMax * frac, { cause: "override" });
+      await wait(6);
+    };
+    await hit(0.36);
+    check("fase 2 em <66%", st.phase === 2, `fase ${st.phase}, vida ${h.currentValue.toFixed(0)}`);
+    const adds = dim.getEntities({ tags: ["zefira_add"] });
+    check("2 Brisantes invocados na fase 2", adds.length === 2, String(adds.length));
+    const hpShield = h.currentValue;
+    await hit(0.2);
+    check("escudo: imune com Brisantes vivos", Math.abs(h.currentValue - hpShield) < 0.01, `${hpShield.toFixed(0)} \u2192 ${h.currentValue.toFixed(0)}`);
+    for (const a of adds) a.kill();
+    await wait(6);
+    check("escudo cai sem Brisantes", !st.addsAlive);
+    await hit(0.35);
+    check("fase 3 em <33%", st.phase === 3, `fase ${st.phase}`);
+    let died = false;
+    const sub2 = world12.afterEvents.entityDie.subscribe((ev) => {
+      if (ev.deadEntity.typeId === "fendas:zefira") died = true;
+    });
+    e.applyDamage(9999, { cause: "override" });
+    await wait(10);
+    world12.afterEvents.entityDie.unsubscribe(sub2);
+    check("Z\xE9fira morre e dispara recompensas", died && !bossState());
+    check("bandeira de Era registrada na vit\xF3ria", worldGet("zefira_derrotada", false));
+  });
+  worldSet("zefira_derrotada", flagBefore);
+  worldSet("zefira_cd", cdBefore);
+}
+async function runSelfTest(what) {
+  fails = 0;
+  const all = what === "" || what === "tudo";
+  log(`===== AUTOTESTE (${what || "tudo"}) =====`);
+  if (what === "debug") {
+    const tam = world12.tickingAreaManager;
+    log("ticking:", tam.chunkCount, "/", tam.maxChunkCount, JSON.stringify(tam.getAllTickingAreas().map((t) => t.identifier)));
+    log("arq_gen:", worldGet("arq_gen", 0), "pads:", worldGet("arq_pads", []).length);
+    return;
+  }
+  if (what.startsWith("ta ")) {
+    const [x, z, r, y0, y1] = what.split(" ").slice(1).map(Number);
+    const tam = world12.tickingAreaManager;
+    const dim = arqDim();
+    const id = "dbg_" + system11.currentTick;
+    const opts = { dimension: dim, from: { x: x - r, y: y0, z: z - r }, to: { x: x + r, y: y1, z: z + r } };
+    log("dbg cap", tam.hasCapacity(opts));
+    let done = false;
+    tam.createTickingArea(id, opts).then(() => {
+      done = true;
+      log("dbg resolvido");
+    }, (e) => log("dbg rejeitado", String(e)));
+    for (let i = 0; i < 12; i++) {
+      await wait(20);
+      const ta = tam.getTickingArea(id);
+      const corners = [[x - r, z - r], [x + r, z - r], [x - r, z + r], [x + r, z + r], [x, z]].map(([a, b]) => dim.isChunkLoaded({ x: a, y: 100, z: b }) ? 1 : 0).join("");
+      log("dbg t", i, "full", ta?.isFullyLoaded, "chunks", ta?.chunkCount, "cantos", corners, "done", done);
+      if (done) break;
+    }
+    tam.removeTickingArea(id);
+    return;
+  }
+  try {
+    if (all || what === "defs") await testDefs();
+    if (all || what === "gerar") await testGen();
+    if (all || what === "mobs") await testMobs();
+    if (all || what.startsWith("exp")) await testExp(parseInt(what.split(" ")[1] ?? "4") || 4);
+    if (all || what === "boss") await testBoss();
+  } catch (e) {
+    fails++;
+    log("ERRO NO TESTE:", String(e), e?.stack ?? "");
+  }
+  log(`===== AUTOTESTE ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+}
+
+// src/main.ts
+system12.beforeEvents.startup.subscribe((ev) => {
+  const cr = ev.customCommandRegistry;
+  cr.registerCommand(
+    { name: "fendas:menu", description: "Abre o Di\xE1rio do Andarilho", permissionLevel: CommandPermissionLevel.Any },
+    (origin) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId === "minecraft:player") system12.run(() => void openDiario(p));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    { name: "fendas:arquipelago", description: "Viaja ao Arquip\xE9lago Celeste (admin)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId === "minecraft:player") system12.run(() => void goArq(p));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:xp",
+      description: "D\xE1 XP do Fendas (admin)",
+      permissionLevel: CommandPermissionLevel.Admin,
+      mandatoryParameters: [{ name: "quantidade", type: CustomCommandParamType.Integer }]
+    },
+    (origin, amount) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId === "minecraft:player") system12.run(() => addXp(p, amount, "admin"));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+});
+function onJoin(p) {
+  const d = getData(p);
+  const hours = (Date.now() - d.lastSeen) / 36e5;
+  if (hours > 0.25) {
+    d.rest = Math.min(1500, d.rest + Math.floor(hours * 50));
+    markDirty(p);
+  }
+  const r = getRT(p);
+  r.st = maxSt(d);
+  r.mp = maxMp(d);
+  r.vigorApplied = -1;
+  applyVigor(p);
+  ensureDaily(p);
+  starterKit(p);
+  if (d.rest > 0) msg(p, `\xA7dXP de descanso: +${Math.floor(d.rest)} \xA77(dobra o XP ganho at\xE9 acabar)`);
+}
+function onItemUse(p, typeId) {
+  const d = getData(p);
+  switch (typeId) {
+    case "fendas:emblema":
+      if (!d.cls) void classMenu(p);
+      else if (p.isSneaking) cycleAbility(p);
+      else castSelected(p);
+      break;
+    case "fendas:diario":
+      void openDiario(p);
+      break;
+    case "fendas:fragmento_fenda": {
+      const dim = p.dimension.id;
+      if (dim === DIM_ARQ) goHome(p);
+      else if (dim === DIM_EXP) msg(p, "\xA77Dentro das ru\xEDnas o Fragmento n\xE3o funciona. Use o portal azul da entrada.");
+      else void goArq(p);
+      break;
+    }
+  }
+}
+var started = false;
+function start() {
+  if (started) return;
+  started = true;
+  startCombat();
+  startProjectiles();
+  startVfx();
+  startAbilities();
+  startMobs();
+  startRealm();
+  startBoss();
+  startExpeditions();
+  startQuests();
+  world13.afterEvents.playerSpawn.subscribe((ev) => {
+    if (ev.initialSpawn) onJoin(ev.player);
+    else {
+      getRT(ev.player).vigorApplied = -1;
+      applyVigor(ev.player);
+    }
+  });
+  world13.beforeEvents.playerLeave.subscribe((ev) => {
+    const p = ev.player;
+    const d = getData(p);
+    d.lastSeen = Date.now();
+    const id = p.id;
+    try {
+      p.setDynamicProperty("fendas:p", JSON.stringify(d));
+    } catch {
+    }
+    system12.run(() => {
+      forget(id);
+      dropRT(id);
+    });
+  });
+  world13.afterEvents.itemUse.subscribe((ev) => {
+    const id = ev.itemStack?.typeId;
+    if (id?.startsWith("fendas:")) onItemUse(ev.source, id);
+  });
+  world13.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    if (!ev.isFirstEvent) return;
+    const b = ev.block;
+    const dim = b.dimension.id;
+    const p = ev.player;
+    if (dim === DIM_ARQ) {
+      const at = (q) => b.x === q.x && b.y === q.y && b.z === q.z;
+      let action;
+      if (at(BOARD_POS)) action = () => void questList(p, true);
+      else if (at(ALTAR_POS)) action = () => void altarMenu(p);
+      else if (at(SHOP_POS)) action = () => void shopMenu(p);
+      else if (isBellAt(dim, b.x, b.y, b.z)) action = () => void summonZefira(p);
+      if (action) {
+        ev.cancel = true;
+        system12.run(action);
+      }
+    }
+  });
+  world13.afterEvents.projectileHitEntity.subscribe((ev) => {
+    const src = ev.source;
+    if (src?.typeId !== "minecraft:player") return;
+    const target = ev.getEntityHit()?.entity;
+    if (!alive(target)) return;
+    try {
+      const bow = src.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot5.Mainhand);
+      if (!bow?.getLore().some((l) => l.includes("fendas:arco"))) return;
+      const dir = norm(sub(target.location, src.location));
+      target.applyKnockback({ x: dir.x * 1.4, z: dir.z * 1.4 }, 0.3);
+    } catch {
+    }
+  });
+  system12.afterEvents.scriptEventReceive.subscribe((ev) => {
+    if (ev.id === "fendas:teste") void runSelfTest(ev.message.trim());
+    if (ev.id === "fendas:salvar") flushDirty();
+  });
+  system12.runInterval(() => flushDirty(), 200);
+  for (const p of world13.getAllPlayers()) onJoin(p);
+  log("Fendas v0.1 carregado.");
+}
+world13.afterEvents.worldLoad.subscribe(() => start());
+export {
+  saveData
+};
