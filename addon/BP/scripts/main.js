@@ -2142,7 +2142,7 @@ function startAbilities() {
 }
 
 // src/ui/hud.ts
-var HUD_MARK = "\uE1FF";
+var HUD_MARK = "fhud:";
 var G = {
   capL: "\uE100",
   capR: "\uE101",

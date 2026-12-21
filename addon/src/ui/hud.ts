@@ -29,7 +29,7 @@ import { now, hudTitleSuppressed } from "../core/util";
  */
 
 // marcador privado: nunca aparece em texto normal (glifo em branco na célula 0xFF de glyph_E1.png)
-export const HUD_MARK = "\uE1FF";
+export const HUD_MARK = "fhud:"; // precisa bater com RP/ui/hud_screen.json
 
 // glifos de scripts/gen_hud.py (RP/font/glyph_E1.png, U+E100..U+E1FF)
 const G = {
