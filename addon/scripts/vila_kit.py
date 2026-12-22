@@ -335,5 +335,7 @@ def girar(b, facing):
     out = {}
     for (x, y, z), (nome, st) in b.b.items():
         X, Z = pos(x, z)
+        if "trapdoor" in nome:  # "direction" do alçapão gira como o das escadas
+            st = [(("direction", girar_estado("weirdo_direction", v, n)[1]) if k == "direction" else (k, v)) for k, v in st]
         out[X, y, Z] = (nome, tuple(sorted(girar_estado(k, v, n) for k, v in st)))
     return (d, w, out) if n % 2 else (w, d, out)

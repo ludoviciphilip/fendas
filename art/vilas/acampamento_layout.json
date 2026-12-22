@@ -1,0 +1,195 @@
+{
+ "footprint": 18,
+ "landmark": "acampamento_fogueira",
+ "buildings": [
+  {
+   "id": "acampamento_tenda1",
+   "dx": 11,
+   "dz": -2,
+   "facing": 1
+  },
+  {
+   "id": "acampamento_tenda2",
+   "dx": 8,
+   "dz": 9,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_tenda3",
+   "dx": -11,
+   "dz": 1,
+   "facing": 3
+  },
+  {
+   "id": "acampamento_vigia",
+   "dx": -3,
+   "dz": 12,
+   "facing": 0
+  }
+ ],
+ "props": [
+  {
+   "id": "acampamento_fogueira",
+   "dx": 0,
+   "dz": -1,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_carroca",
+   "dx": -7,
+   "dz": -10,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_estacas",
+   "dx": -13,
+   "dz": 8,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_estacas",
+   "dx": 5,
+   "dz": 15,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_estacas",
+   "dx": -14,
+   "dz": -7,
+   "facing": 1
+  },
+  {
+   "id": "acampamento_cerca",
+   "dx": 9,
+   "dz": -11,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_cerca",
+   "dx": -1,
+   "dz": -15,
+   "facing": 2
+  },
+  {
+   "id": "acampamento_espantalho",
+   "dx": 4,
+   "dz": -11,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_espantalho",
+   "dx": -6,
+   "dz": -15,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_caixotes",
+   "dx": 14,
+   "dz": 5,
+   "facing": 1
+  },
+  {
+   "id": "acampamento_caixotes",
+   "dx": -11,
+   "dz": 11,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_varal",
+   "dx": 8,
+   "dz": 4,
+   "facing": 0
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:grass_block",
+   "weight": 36
+  },
+  {
+   "block": "minecraft:coarse_dirt",
+   "weight": 28
+  },
+  {
+   "block": "minecraft:podzol",
+   "weight": 18
+  },
+  {
+   "block": "minecraft:dirt_with_roots",
+   "weight": 10
+  },
+  {
+   "block": "minecraft:packed_mud",
+   "weight": 8
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    0,
+    -17
+   ],
+   "to": [
+    0,
+    -7
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    -4,
+    -5
+   ],
+   "to": [
+    3,
+    -5
+   ],
+   "block": "minecraft:packed_mud"
+  },
+  {
+   "from": [
+    -5,
+    3
+   ],
+   "to": [
+    3,
+    3
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    3,
+    -3
+   ],
+   "to": [
+    7,
+    -3
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    -7,
+    0
+   ],
+   "to": [
+    -4,
+    0
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    2,
+    3
+   ],
+   "to": [
+    2,
+    12
+   ],
+   "block": "minecraft:packed_mud"
+  }
+ ],
+ "notes": "Acampamento de bandidos; gerado por art/vilas/acampamento.py"
+}
