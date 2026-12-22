@@ -2,8 +2,18 @@
   "entity": "cleriga_corrompida",
   "generator": "art_enemies",
   "geometry_identifier": "geometry.fendas.cleriga_corrompida",
-  "animations": ["idle", "float_idle", "windup_spikes", "attack_spikes", "windup_summon",
-                 "cast_summon", "windup_lance", "attack_lance", "hit", "death"],
+  "animations": [
+    "idle",
+    "float_idle",
+    "windup_spikes",
+    "attack_spikes",
+    "windup_summon",
+    "cast_summon",
+    "windup_lance",
+    "attack_lance",
+    "hit",
+    "death"
+  ],
   "textures": {
     "color": "cleriga_corrompida",
     "glow": "cleriga_corrompida_glow",
