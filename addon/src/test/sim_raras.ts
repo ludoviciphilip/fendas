@@ -17,7 +17,23 @@ async function run() {
   let k = 0;
   for (const [id, E] of Object.entries(ESTRUTURAS)) {
     const t0 = system.currentTick;
-    const c = await forceGenerateStructure(id, { x: TEST_ZONE_X + 9000 + k++ * 300, y: 80, z: TEST_ZONE_Z + 3000 });
+    // forceGenerateStructure ignora bioma: procura terra firme antes, senão a obra nasce no fundo do mar
+    let alvo: { x: number; z: number } | undefined;
+    for (let t = 0; t < 14 && !alvo; t++) {
+      const q = { x: TEST_ZONE_X + 9000 + k++ * 220, z: TEST_ZONE_Z + 4000 };
+      const F0 = VILA_LAYOUTS[E.arte].footprint;
+      await withArea(dim, "simraras_p", { x: q.x - F0, y: 60, z: q.z - F0 }, { x: q.x + F0, y: 70, z: q.z + F0 }, async () => {
+        await wait(10);
+        const seco = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => {
+          const t = dim.getTopmostBlock({ x: q.x + a * F0, z: q.z + b * F0 });
+          return !!t && !/water|kelp|seagrass|ice/.test(t.typeId) && t.y > 60;
+        });
+        if (seco) alvo = q;
+      });
+    }
+    check(`${id}: achou terra firme`, !!alvo, JSON.stringify(alvo));
+    if (!alvo) continue;
+    const c = await forceGenerateStructure(id, { ...alvo, y: 80 });
     check(`${id}: gerou`, !!c, c ? `${c.x},${c.y},${c.z} em ${Math.round((system.currentTick - t0) / 20)} s` : "");
     if (!c) continue;
     const M = MARCOS[E.arte], F = VILA_LAYOUTS[E.arte].footprint;
@@ -34,7 +50,7 @@ async function run() {
         const chao = dim.getBlock({ ...p, y: p.y - 1 });
         return !chao || chao.isAir || [0, 1].some((h) => { const b = dim.getBlock({ ...p, y: p.y + h }); return !b || !(b.isAir || /carpet|grass$|fern|bush|luz_/.test(b.typeId)); });
       });
-      check(`${id}: guardas e chefe com piso e espaço`, !ruins.length, JSON.stringify(ruins));
+      check(`${id}: guardas e chefe com piso e espaço`, !ruins.length, JSON.stringify(ruins.map((m) => ({ ...m, b: [-1, 0, 1].map((h) => { const p = marcoPos(c, m); return dim.getBlock({ ...p, y: p.y + h })?.typeId; }) }))));
       const g = dim.getEntities({ location: c, maxDistance: F + 40 }).filter((e) => living(e) && e.getTags().some((t) => t.startsWith(E.tag)));
       check(`${id}: guardas vivos`, g.length >= M.guards.length, `${g.length}/${M.guards.length} alturas ${g.map((e) => Math.round(e.location.y - c.y)).join(",")}`);
       const s = bossSiteNearXZ(c.x, c.z, F + 10);
