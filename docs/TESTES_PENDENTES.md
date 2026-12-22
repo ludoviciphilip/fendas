@@ -40,6 +40,14 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 ## 6b. Rolagem do Diário
 - [x] O analógico direito rola o texto (Luis, 22/12). O direcional não rola; a caixa selecionável saiu na 0.12.13.
 
+## 8. Espada longa (0.13.0), em terceira pessoa
+- [ ] Correndo e atacando: golpe próprio, alcança mais longe.
+- [ ] Atacar logo depois da esquiva: contra-ataque rápido.
+- [ ] Em luta, agachar até o brilho e atacar: golpe carregado. A pose de carga convence?
+- [ ] O rastro acompanha a lâmina, ou sai espelhado?
+- [ ] Alcance: acertar um pouco mais longe parece justo?
+- [ ] De perto, o pesado e a sequência agora recebem o bônus que faltava: os inimigos ficaram fáceis demais?
+
 ## 7. Primeira história (0.12.7): ADIADA
 **Decisão do Luis (2026-12-22):** jogar com o grupo quando o mod estiver pronto, ou com os primeiros reinos, para render gameplay.
 Não bloqueia o fechamento da 0.12.
