@@ -85,7 +85,7 @@ def views_row(stem, W, h, names=("front", "three-quarter", "right", "back")):
     row = Image.new("RGB", (W, h), BG)
     n = len(names)
     for i, v in enumerate(names):
-        row.paste(label(render(f"{stem}.bbmodel", v, size=(W // n, h)), v), (i * (W // n), 0))
+        row.paste(label(render(f"{stem}.bbmodel", v, "idle", 0.0, size=(W // n, h)), v), (i * (W // n), 0))
     return row
 
 
@@ -111,7 +111,7 @@ def main(argv):
         c = concept(stem, 500)
         top.paste(c, (0, 0))
         rest = W - c.width
-        top.paste(render(f"{stem}.bbmodel", "three-quarter", size=(rest, 500)), (c.width, 0))
+        top.paste(render(f"{stem}.bbmodel", "three-quarter", "idle", 0.0, size=(rest, 500)), (c.width, 0))
         rows = [top, views_row(stem, W, 420, ("front", "right", "back"))]
     elif "--clip" in argv:
         i = argv.index("--clip")
@@ -122,7 +122,7 @@ def main(argv):
         c = concept(stem, 440)
         top.paste(c, (0, 0))
         rest = W - c.width
-        top.paste(label(render(f"{stem}.bbmodel", "three-quarter", size=(rest, 440)), "three-quarter"), (c.width, 0))
+        top.paste(label(render(f"{stem}.bbmodel", "three-quarter", "idle", 0.0, size=(rest, 440)), "three-quarter"), (c.width, 0))
         rows = [top, views_row(stem, W, 370, ("front", "right", "back"))]
         rows += poses_rows(stem, "three-quarter", POSES[stem])
     sheet = stack(rows, W)

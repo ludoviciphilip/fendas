@@ -328,3 +328,41 @@ def report(m, res):
     print(f"{m.stem}: {len(m.cubes)} cubos")
     for n, r in res.items():
         print(f"  {n:14s} " + " ".join(f"{k}={v}" for k, v in r.items()))
+
+
+# ---------------------------------------------------------- arma na mão
+def hold(m, pose, prev, bone, fore, hand_pt, axis_body, edge_body, length, plant=0.0, floor=1.4):
+    """arma montada ao longo de -Y: eixo/fio dados no espaço do tronco; a ponta nunca passa de `floor`.
+    plant=1 encosta a ponta em `floor`."""
+    w = m.world(pose)
+    BM = w["body"][0]
+    FM, ft = w[fore]
+    hand = add(mv(FM, hand_pt), ft)
+    a = unit(mv(BM, unit(axis_body)))
+    need = max(-.99, min(.99, (floor - hand[1]) / length))
+    dy = max(need, a[1] + (need - a[1]) * plant)
+    h = math.hypot(a[0], a[2])
+    if h < 1e-6:
+        a, h = [a[0], a[1], -1.0], 1.0
+    k = math.sqrt(max(0, 1 - dy * dy)) / h
+    a = [a[0] * k, dy, a[2] * k]
+    Mw = K.orient([0, -1, 0], [1, 0, 0], a, mv(BM, edge_body))
+    set_rot(m, pose, bone, mmul(mt(FM), Mw), prev)
+
+
+def on_floor(m, pose, skip=()):
+    """sobe a raiz se algo (fora `skip`) atravessar o chão; devolve quanto subiu."""
+    low = low_of(m, pose, lambda c: c["bone"] not in skip)
+    if low < 0:
+        p = pose["root"].get("p", [0, 0, 0])
+        pose["root"]["p"] = [p[0], p[1] - low, p[2]]
+        return -low
+    return 0.0
+
+
+def rest_from(m, pose, bones):
+    """a pose de guarda vira a rotação de repouso da geometria (só ossos orientados por set_rot)."""
+    for b in bones:
+        r = pose.get(b, {}).get("r")
+        if r:
+            m.bones[b]["rest"] = [round(a + v, 2) for a, v in zip(m.bones[b]["rest"], r)]
