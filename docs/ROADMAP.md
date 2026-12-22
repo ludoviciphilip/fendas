@@ -205,4 +205,5 @@ Os 23 anteriores aos dissidentes estão longe do concept. Padrão mínimo: Chifr
 - **Narrativa:** a história deixa de ser contada por uma lista de tarefas ("vá até lá e faça isso"). Definir como ela chega ao jogador: diálogos, cenas, ruínas, diário, sonhos.
 - **Direção visual aprovada (Luis, 2026-12-22):** celestial e cósmico (azul-noite, constelações, ouro rachado, algo de errado nas estrelas) com a sobriedade souls da wiki (preto, dourado gasto, muito espaço vazio).
 - **Piloto:** tela de diálogo com NPC (retrato, nome, fala, respostas). O concept aprovado define o estilo de loja, diário, habilidades e HUD.
+- **Concepts aprovados pelo Luis (2026-12-22):** diálogo na base da tela para conversas; janela central para lojas e mestres; diário em constelação; tela de votação. São o alvo de todas as interfaces (imagens fora do repositório, por spoiler).
 - Menus separados do visual: se o JSON UI quebrar numa atualização, a tela volta ao padrão do jogo e continua funcionando.
