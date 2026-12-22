@@ -89,7 +89,7 @@ avalia os demais contra os concepts e monta a fila. Nomes e durações das anima
 **Decisões do grupo (21/12):** a 0.11 sai inteira de uma vez (sem fatias), com calma; vilarejos raros
 (~1 a cada 1500 blocos, cada um é uma descoberta); ordem de construção: Herdeiros e Feéricos primeiro.
 
-**Fora da 0.11:** segundo Reino (fica para 0.14), sistema de facções em guerra.
+**Fora da 0.11:** segundo Reino (fica para 0.15), sistema de facções em guerra.
 
 ## Povos errantes e raças novas (pedido do grupo, 21/12)
 **Decidido com o Luis (21/12):**
@@ -124,13 +124,18 @@ sem atravessar, todas as animações de combate, primeira pessoa, itens na mão 
 ## 0.12 — Narrativa (em andamento, branch `narrativa`)
 Diário em constelação, pistas no mundo, sonhos, votação do grupo e uma primeira história completa. Detalhes em "Interfaces e narrativa".
 
-## Combate e chefes, segunda passada (pedido do Luis, 2026-12-22; versão a definir)
+## 0.13 — Combate e chefes, segunda passada (pedido do Luis, 2026-12-22)
+**Tipos de arma (decisão do Luis):** cada tipo tem golpes e animações próprios; uma arma nova só escolhe o tipo e já herda tudo.
+Algumas armas especiais terão golpes exclusivos, mais adiante. Tipos citados: espada longa, espada curta, adaga, machado,
+machadinha, alabarda, lança, luvas "etc". Hoje existem seis famílias em `combat.ts`: espada, machado, maça, lança, tridente e punhos.
+Ordem: piloto com a espada (animações, variações e câmera), aprovação do Luis em jogo, outros tipos, magias e habilidades,
+e uma luta de chefe modelo (proposta: Rei Sitiado).
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
 - Câmera melhor.
 - Lutas de chefe épicas, no espírito de Elden Ring: fases, partículas e espetáculo.
 
-## 0.13 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
+## 0.14 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Meta de direção de arte (Luis, 2026-12-22):** chegar a uma região nova tem de tirar o fôlego, como em Elden Ring. As referências
 dele ficam em `docs/privado/ref_arquipelago/` (fora do Git, imagens de terceiros). O que elas têm em comum:
 - Um marco gigante visível de quase todo lugar, que orienta e dá vontade de ir.
@@ -155,7 +160,7 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - **Travessia:** correntes de vento que levam de ilha em ilha, planador/asas (impulso por script), montaria alada, e os
   ladrilhos viram uma rede de santuários descobertos (viagem rápida só para onde você já foi).
 - **O Santuário continua o hub seguro** (NPCs, Mercador, Oráculo, Quadro, volta ao Overworld).
-- **A testar no início da 0.13: subdimensões com céu próprio (ideia do grupo, 21/12).** A dimensão em JSON aceita um
+- **A testar no início da 0.14: subdimensões com céu próprio (ideia do grupo, 21/12).** A dimensão em JSON aceita um
   `minecraft:default_biome`, inclusive bioma customizado, que define cor de céu e neblina. Plano:
   - Regiões abertas ficam na mesma dimensão, para manter o voo e o horizonte contínuos. A neblina muda por jogador (`/fog push`).
   - Subdimensão só onde a passagem faz sentido: Picos de Tempestade, Mar de Nuvens, dungeons grandes e arenas de chefe.
@@ -172,12 +177,12 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - Migrar o bestiário inteiro para o Blockbench junto.
 - Mundo principal: como ainda é pré-1.0, o Arquipélago pode ser regenerado do zero nessa versão.
 
-## 0.14 — "Segundo Reino" (já nasce com o Motor de Reino)
+## 0.15 — "Segundo Reino" (já nasce com o Motor de Reino)
 - Nova Fenda e novo Reino (tema a decidir com o grupo: Abismo Submerso, Deserto de Vidro, Floresta Invertida...).
 - Boss do Reino com 3 fases, armas e catalisadores lendários próprios, Era III (nível máximo 50).
 - 6–8 habilidades novas temáticas do Reino.
 
-## 0.15 — "Mundo que reage" + RPG no Overworld
+## 0.16 — "Mundo que reage" + RPG no Overworld
 **Visão (grupo, 21/12):** o Overworld deixa de ser "só a casa" e vira um mundo de RPG de verdade, estilo Skyrim/Elden Ring.
 - Eventos do mundo: invasões a vilarejos, tempestades de Fenda, caravanas, chefes errantes.
 - Crônica do grupo (registro das conquistas) e integração opcional com Discord.
