@@ -45,6 +45,8 @@ export interface RT {
   golpe: number;
   /** golpe cuja lâmina ainda está a caminho */
   atual?: Golpe;
+  /** dano que o jogo já tinha calculado, com a armadura descontada: vale no lugar do novo cálculo */
+  jaCalculado?: number;
   acertouEm: number;
   /** o dano em curso é do impacto agendado, não do clique */
   doMod?: boolean;

@@ -307,6 +307,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     let mult = 1;
     if (cause === EntityDamageCause.entityAttack) {
       const mainhand = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      if (danoDoMod.agora && r.jaCalculado !== undefined) ev.damage = r.jaCalculado; // senão a armadura descontaria duas vezes
       let base = ev.damage;
       if (d.cls === "monge" && !mainhand) base = Math.max(base, 6) * (1 + 0.02 * (total(d, "des") - 1));
       ev.damage = base;

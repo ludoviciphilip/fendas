@@ -167,12 +167,14 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
       } catch {}
     });
   }
-  const bate = (e: Entity, dano: number) => {
+  const bate = (e: Entity, dano: number, jaCalculado?: number) => {
     const { especial, heavyUntil, pendingExpiry, pendingStep, pendingFamily, weakUntil } = r;
     prepara(r);
+    r.jaCalculado = jaCalculado;
     try {
       dealDamage(e, dano, p, "entityAttack");
     } finally {
+      r.jaCalculado = undefined;
       Object.assign(r, { especial, heavyUntil, pendingExpiry, pendingStep, pendingFamily, weakUntil });
     }
   };
@@ -182,14 +184,14 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
       const n = g.nativo;
       const alcance = esp?.alcance ?? T.alcance;
       const L = T.procura || esp?.area ? naFrente(p, alcance, esp?.abertura ?? 30) : [];
-      const base = n?.dano ?? danoBase(item);
+      const base = danoBase(item);
       const jaAcertou = r.acertouEm >= t0 - 1;
       r.doMod = true;
       // quem estava na mira do clique ainda conta se não fugiu para longe
       const mirado = n?.alvo.isValid && Math.hypot(n.alvo.location.x - p.location.x, n.alvo.location.z - p.location.z) <= alcance + 1.2 ? n.alvo : undefined;
       const alvo = jaAcertou ? undefined : (mirado ?? L[0]);
       if (alvo) {
-        bate(alvo, base);
+        bate(alvo, base, alvo.id === n?.id ? n.dano : undefined);
         efeitosDoAtaque(p, alvo, item, n?.gasto ?? gasto0);
       }
       if (esp?.area) for (const e of L.filter((q) => q.id !== alvo?.id && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) bate(e, base * esp.area);
