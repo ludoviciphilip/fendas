@@ -15,6 +15,7 @@ F0, GIRO = 0.7, 4 * math.pi  # começo da rampa (ângulo a partir da frente) e d
 QUARTZO = {"quartz_block": 5, "quartz_bricks": 3, "smooth_quartz": 2, "calcite": 2}
 PURPUR = {"purpur_block": 5, "purpur_pillar": 1}
 MEIO, ALTO = 6, 18        # pés das salas com porta na rampa (nas costas)
+ALTURA = 56
 
 
 def dist(x, z):
@@ -184,6 +185,17 @@ def biblioteca(b, r):
 
 
 # ------------------------------------------------------------------ telhado pontudo e quebrado
+ROXO = {"purple_concrete": 7, "purple_terracotta": 9, "crying_obsidian": 1}
+# (meia largura, corte) de cada fiada: beiral aberto e agulha alta e fina
+ANEIS = [(8, 13), (6, 10), (5, 8), (5, 8), (4, 6), (4, 6), (3, 5), (3, 5), (3, 4), (2, 3), (2, 3), (2, 3),
+         (1, 2), (1, 2), (1, 2), (1, 1), (1, 1)]
+
+
+def fachada(lado, d, c):
+    """ponto na face `lado`, a d células do centro, deslocado c ao longo dela"""
+    return {"n": (C + c, C - d), "s": (C + c, C + d), "w": (C - d, C + c), "e": (C + d, C + c)}[lado]
+
+
 def telhado(b, r):
     y0 = TOPO + 5
     for x in range(21):  # forro e beiral escuro
@@ -192,52 +204,91 @@ def telhado(b, r):
                 put(b, r, x, y0, z, {"dark_oak_planks": 1})
             elif octo(x, z, 8, 13):
                 b.stair(x, y0, z, "dark_oak_stairs", lado_de(x, z), top=True)
-    aneis = [(8, 13), (6, 9), (5, 8), (4, 6), (3, 5), (2, 3), (2, 3), (1, 2), (1, 2)]
-    for k, (hw, corte) in enumerate(aneis):
+    for k, (hw, corte) in enumerate(ANEIS):
         y = y0 + 1 + k
-        prox = aneis[k + 1] if k + 1 < len(aneis) else (0, 0)
+        prox = ANEIS[k + 1] if k + 1 < len(ANEIS) else (0, 0)
         for x in range(21):
             for z in range(21):
                 if not octo(x, z, hw, corte):
                     continue
                 if octo(x, z, hw - 1, corte - 2):
                     if not octo(x, z, prox[0] - 1, prox[1] - 2):
-                        b.set(x, y, z, "purpur_block", pillar_axis="y")  # apoio sob o anel de cima
+                        put(b, r, x, y, z, ROXO)  # apoio sob o anel de cima
                     continue
-                m = "purpur_stairs" if (x + z + k) % 7 else "crimson_stairs"
-                if k >= 8:
-                    m = "polished_blackstone_brick_stairs"
-                if abs(abs(x - C) - abs(z - C)) <= 0 and k < 8:  # espigões escuros
-                    m = "crimson_stairs"
+                espigao = abs(abs(x - C) - abs(z - C)) == 0
                 if k == 0:
-                    m = "dark_oak_stairs"
-                if hw == prox[0]:
-                    put(b, r, x, y, z, PURPUR)
-                else:
-                    b.stair(x, y, z, m, lado_de(x, z))
-    yt = y0 + 1 + len(aneis)
-    b.set(C, yt - 1, C, "purpur_block", pillar_axis="y")
-    for y in range(yt, 43):  # agulha
-        b.set(C, y, C, "polished_blackstone_wall" if y > yt else "purpur_pillar", **({} if y > yt else {"pillar_axis": "y"}))
-    b.set(C, 43, C, "end_rod", facing_direction=1)
-    # rombo diagonal na frente/esquerda, com as bordas queimadas
+                    b.stair(x, y, z, "dark_oak_stairs", lado_de(x, z))
+                elif espigao:                                     # espigões escuros
+                    put(b, r, x, y, z, {"crying_obsidian": 1, "purple_terracotta": 3})
+                elif (hw, corte) == prox:
+                    b.set(x, y, z, "purple_terracotta")
+                else:                                             # degradê: claro no beiral, escuro na ponta
+                    m = "purpur_stairs" if k < 4 or (k < 6 and r.random() < .4) else "crimson_stairs"
+                    b.stair(x, y, z, "polished_blackstone_brick_stairs" if k >= 14 else m, lado_de(x, z))
+    yt = y0 + 1 + len(ANEIS)
+    for y in range(y0 + 1, yt):  # pendural de madeira (aparece pelos rombos)
+        tora(b, C, y, C, "dark_oak_log")
+    tora(b, C, yt, C, "purpur_pillar")
+    for y in range(yt + 1, yt + 4):
+        b.set(C, y, C, "polished_blackstone_wall")
+    b.set(C, yt + 4, C, "end_rod", facing_direction=1)
+    # empenas pontudas sobre as quatro janelas
+    for lado in "nswe":
+        for c, h, m in ((-2, 2, None), (2, 2, None), (-1, 2, "cheio"), (0, 2, "cheio"), (1, 2, "cheio"), (0, 3, "cheio")):
+            x, z = fachada(lado, 8, c)
+            if m:
+                put(b, r, x, y0 + h, z, {"purple_terracotta": 1})
+        for c, h in ((-2, 2), (2, 2), (-1, 3), (1, 3)):
+            x, z = fachada(lado, 8, c)
+            alto = {"n": "e", "s": "e", "w": "s", "e": "s"}[lado]
+            if c > 0:
+                alto = {"e": "w", "s": "n"}[alto]
+            b.stair(x, y0 + h, z, "purpur_stairs", alto)
+        x, z = fachada(lado, 8, 0)
+        b.set(x, y0 + 4, z, "polished_blackstone_wall")
+    # rombos: um rasgo diagonal na frente (direita da imagem), um furo atrás e um alto
     furo = set()
-    for k, x0, larg in ((1, 4, 2), (2, 2, 3), (3, 1, 3), (4, 0, 3), (5, 0, 2), (6, -1, 2)):
-        for dx in range(x0, x0 + larg):
-            for z in range(0, C):
-                p = (C + dx, y0 + 1 + k, z)
-                if p in b.b and abs(z - C) >= 1:
+
+    def rasgo(k, x0, x1, frente=True):
+        for x in range(C + x0, C + x1 + 1):
+            for z in (range(0, C + 1) if frente else range(C + 1, 21)):
+                p = (x, y0 + 1 + k, z)
+                if p in b.b and (x, z) != (C, C):
                     furo.add(p)
+
+    for k, x0, x1 in ((2, -6, -4), (3, -5, -1), (4, -4, 0), (5, -5, -1), (6, -4, 0), (7, -3, 0), (8, -2, 0), (9, -1, 2), (10, 0, 2)):
+        rasgo(k, x0, x1)
+    for k, x0, x1 in ((4, 1, 2), (5, 0, 3), (6, 1, 2)):
+        rasgo(k, x0, x1, False)
+    for k, x0, x1 in ((12, -1, -1), (13, -1, 0)):
+        rasgo(k, x0, x1)
     for p in furo:
-        del b.b[p]
-    for x, y, z in sorted(furo):
-        b.set(x, y, z, "air")
-    for (x, y, z), (n, _) in sorted(b.b.items()):
-        if y > y0 and n != AIR and any(q in furo for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1))):
-            put(b, r, x, y, z, {"blackstone": 2, "polished_blackstone": 1, "obsidian": 1, "purpur_block": 1})
-    for x, y, z in ((C + 4, 36, C - 1), (C + 2, 39, C)):  # farpas
-        if b.get(x - 1, y, z) not in (None, AIR):
-            b.set(x, y, z, "blackstone_wall")
+        b.set(*p, "air")
+    for (x, y, z), (n, _) in sorted(b.b.items()):  # bordas queimadas
+        if y > y0 + 1 and n != AIR and "log" not in n and "wall" not in n \
+                and any(q in furo for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1))):
+            put(b, r, x, y, z, {"blackstone": 1, "obsidian": 4})
+
+
+def enfeites(b, r):
+    """vitrais em arco, parapeito sob as janelas e mísulas escuras sob o balanço"""
+    for lado in "nswe":
+        for c, alto in ((-1, -1), (1, 1)):
+            x, z = fachada(lado, 7, c)
+            eixo = {"n": ("w", "e"), "s": ("w", "e"), "w": ("n", "s"), "e": ("n", "s")}[lado]
+            b.stair(x, TOPO + 3, z, "purpur_stairs", eixo[c > 0], top=True)
+        for c in (-3, 3):
+            for y in (TOPO + 1, TOPO + 2):
+                x, z = fachada(lado, 7, c)
+                b.set(x, y, z, "purple_stained_glass" if y == TOPO + 1 else "magenta_stained_glass")
+        for c in range(-3, 4):
+            x, z = fachada(lado, 8, c)
+            if b.get(x, TOPO, z) is None:
+                b.slab(x, TOPO, z, "purpur_slab")
+        for c in (-4, 4):
+            x, z = fachada(lado, 8, c)
+            if b.get(x, TOPO, z) is None:
+                b.set(x, TOPO, z, "dark_oak_fence")
 
 
 # ------------------------------------------------------------------ rampa em espiral
@@ -316,23 +367,24 @@ def hastes(b, r):
 
 
 def pedras(b, r):
-    soltas = [(1, 30, 6, 2), (3, 35, 4, 1), (0, 36, 11, 2), (2, 40, 8, 1), (5, 41, 3, 1), (19, 29, 7, 2), (18, 34, 3, 1), (20, 37, 10, 1),
-              (17, 40, 6, 2), (15, 43, 9, 1), (4, 29, 17, 1), (16, 33, 17, 2), (8, 40, 19, 1), (2, 33, 1, 1), (17, 31, 1, 1), (6, 43, 13, 1),
-              (0, 27, 10, 1), (20, 27, 13, 1), (14, 38, 1, 1)]
+    soltas = [(1, 34, 6, 2), (3, 41, 4, 1), (1, 40, 11, 2), (4, 46, 8, 1), (6, 50, 5, 1), (18, 33, 7, 2), (17, 39, 3, 1), (18, 43, 10, 1),
+              (15, 46, 6, 2), (13, 51, 9, 1), (4, 33, 17, 1), (16, 37, 17, 2), (8, 47, 16, 1), (2, 37, 1, 1), (17, 31, 1, 1), (6, 53, 12, 1),
+              (0, 29, 10, 1), (20, 29, 13, 1), (14, 49, 3, 1), (3, 36, 13, 1), (15, 41, 13, 1), (6, 44, 14, 1), (14, 44, 2, 1)]
     for x, y, z, s in soltas:
         cubo = [(x, y, z)] if s == 1 else [(x, y, z), (x + 1, y, z), (x, y, z + 1), (x, y + 1, z), (x + 1, y + 1, z)]
         for p in cubo:
-            if p[0] < 21 and p[1] < 44 and p[2] < 21 and p not in b.b:
+            if p[0] < 21 and p[1] < ALTURA and p[2] < 21 and p not in b.b:
                 put(b, r, *p, {"cobbled_deepslate": 3, "deepslate": 2, "polished_blackstone": 1, "tuff": 1})
                 b.soltos.add(p)
 
 
 def torre():
     r = random.Random(131)
-    b = nova(P + "torre", 21, 44, 21)
+    b = nova(P + "torre", 21, ALTURA, 21)
     fuste(b, r)
     biblioteca(b, r)
     telhado(b, r)
+    enfeites(b, r)
     rampa(b, r)
     moveis(b, r)
     ametista(b, r)

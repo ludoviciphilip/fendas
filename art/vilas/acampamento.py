@@ -46,7 +46,8 @@ def tenda(name, seed, d, bau_dentro=False, lona=("mangrove", "spruce", "mangrove
                 if r.random() < .09:
                     m = r.choice(["pale_oak", "birch"])  # remendo claro
                 b.stair(x, y, z, m + "_stairs", alto)
-                put(b, r, dentro, y, z, cheio[mad])
+                if z >= 3:  # forro escuro; os 2 primeiros vãos sem forro deixam a boca larga
+                    put(b, r, dentro, y, z, {"black_wool": 2, "brown_wool": 1})
         put(b, r, 4, 5, z, cheio[lona[4]])
         b.stair(3, 5, z, lona[4] + "_stairs", "e")
         b.stair(5, 5, z, lona[4] + "_stairs", "w")
@@ -54,7 +55,7 @@ def tenda(name, seed, d, bau_dentro=False, lona=("mangrove", "spruce", "mangrove
     # fundo fechado com pano escuro
     for y in range(1, 5):
         for x in range(y + 1, 8 - y):
-            put(b, r, x, y, d - 2, {"brown_wool": 4, "black_wool": 1, "dark_oak_planks": 2})
+            put(b, r, x, y, d - 2, {"black_wool": 4, "brown_wool": 1})
     # armação da frente: cumeeira saindo, varas cruzadas e pontas claras
     for x, alto in ((0, "e"), (8, "w")):
         b.stair(x, 1, 0, "dark_oak_stairs", alto)
@@ -82,8 +83,11 @@ def tenda(name, seed, d, bau_dentro=False, lona=("mangrove", "spruce", "mangrove
         bau(b, 5, 1, d - 3, "north")
     else:
         b.set(5, 1, d - 3, "composter", composter_fill_level=0)
-    ar(b, 2, 1, 0, 6, 1, d - 3)
-    ar(b, 3, 2, 0, 5, 3, d - 3)
+    ar(b, 1, 1, 0, 7, 1, 2)
+    ar(b, 2, 2, 0, 6, 2, 2)
+    ar(b, 3, 3, 0, 5, 3, 2)
+    ar(b, 2, 1, 3, 6, 1, d - 3)
+    ar(b, 3, 2, 3, 5, 3, d - 3)
     piso(b, r)
     return finalizar(b)
 
@@ -155,23 +159,26 @@ def vigia():
         if i in (1, 3):
             for yy in range(1, y - 1):
                 b.set(x, yy, 3, "spruce_fence")
-    # toldo de lona fina, caído nas bordas
+    # toldo de lona remendada (vermelho e marrom), caído nas bordas
     for x in range(0, 6):
         for z in range(0, 7):
             if z in (0, 6):
-                b.slab(x, 10, z, "spruce_slab" if x in (1, 4) else "birch_slab")
+                b.slab(x, 10, z, "spruce_slab" if x in (1, 4) else "mangrove_slab")
             elif (x, z) in ((1, 2), (4, 4), (4, 1)):
                 b.set(x, 10, z, "brown_wool")
             else:
-                b.slab(x, 10, z, "birch_slab" if (x + 2 * z) % 5 else "spruce_slab", top=True)
+                b.slab(x, 10, z, "mangrove_slab" if (x + 2 * z) % 5 else "dark_oak_slab", top=True)
         for z in (2, 3, 4):
-            b.slab(x, 11, z, "spruce_slab" if (x, z) in ((2, 3), (5, 2), (0, 4)) else "birch_slab")
+            if (x, z) in ((1, 2), (2, 2), (4, 4)):
+                b.set(x, 11, z, "red_wool")
+            else:
+                b.slab(x, 11, z, "spruce_slab" if (x, z) in ((2, 3), (3, 3), (5, 2), (0, 4)) else "mangrove_slab")
     for x, z in ((0, 1), (0, 5), (5, 1), (5, 5)):
         b.set(x, 10, z, "spruce_fence")
-    for x, m in ((0, "birch"), (2, "spruce"), (3, "birch"), (5, "birch")):  # franja rasgada
+    for x, m in ((0, "mangrove"), (2, "spruce"), (3, "mangrove"), (5, "mangrove")):  # franja rasgada
         alcapao(b, x, 9, 0, m, 2)
     for x, z in ((1, 6), (4, 6)):
-        alcapao(b, x, 9, z, "birch", 3)
+        alcapao(b, x, 9, z, "mangrove", 3)
     # braço com lanterna
     tora(b, 6, 10, 0, "stripped_spruce_log", "x"); tora(b, 7, 10, 0, "stripped_spruce_log", "x")
     b.set(7, 9, 0, "iron_chain", pillar_axis="y"); lanterna(b, 7, 8, 0, True)
@@ -285,6 +292,41 @@ def caixotes():
     return finalizar(b)
 
 
+def tocha_alta():
+    r = random.Random(33)
+    b = nova(P + "tocha", 1, 4, 1)
+    put(b, r, 0, 0, 0, CHAO)
+    b.set(0, 1, 0, "spruce_fence"); b.set(0, 2, 0, "spruce_fence")
+    b.set(0, 3, 0, "torch", torch_facing_direction="top")
+    return finalizar(b)
+
+
+# ------------------------------------------------------------------ pinheiros em volta
+def pinheiro(name, seed, h, larg):
+    """copa em camadas; persistent_bit para não decair"""
+    r = random.Random(seed)
+    lado, c = 2 * larg + 1, larg
+    b = nova(P + name, lado, h + 4, lado)
+    put(b, r, c, 0, c, {"podzol": 1, "coarse_dirt": 1})
+    for y in range(1, h + 1):
+        tora(b, c, y, c, "spruce_log")
+    for y in range(5, h + 3):
+        teto = 0 if y >= h + 2 else 1 if y >= h - 1 else larg if y < h - 6 else 2
+        raio = teto if (h - y) % 2 else max(teto - 1, 1 if teto else 0)
+        if larg == 1 and y >= h - 4 and (h - y) % 2 == 0:
+            raio = 0
+        for x in range(lado):
+            for z in range(lado):
+                dx, dz = abs(x - c), abs(z - c)
+                if max(dx, dz) <= raio and dx + dz <= raio + (raio > 1) and (x, y, z) not in b.b:
+                    b.set(x, y, z, "spruce_leaves", persistent_bit=True)
+    b.set(c, h + 3, c, "spruce_leaves", persistent_bit=True)
+    return finalizar(b)
+
+
+MATA = [lambda: pinheiro("pinheiro1", 201, 16, 3), lambda: pinheiro("pinheiro2", 202, 12, 2), lambda: pinheiro("pinheiro3", 203, 14, 1), lambda: pinheiro("pinheiro4", 204, 11, 1)]
+
+
 def varal():
     """bandeirolas entre dois mastros"""
     r = random.Random(31)
@@ -301,7 +343,8 @@ def varal():
 
 
 TUDO = [lambda: tenda("tenda1", 1, 8), lambda: tenda("tenda2", 2, 7), lambda: tenda("tenda3", 3, 8, bau_dentro=True),
-        fogo_central, vigia, carroca, estacas, cerca, espantalho, caixotes, varal]
+        fogo_central, vigia, carroca, estacas, cerca, espantalho, caixotes, varal,
+        tocha_alta] + MATA
 
 
 # ------------------------------------------------------------------ layout
@@ -310,21 +353,32 @@ def layout():
     return {
         "footprint": 18,
         "landmark": P + "fogueira",
-        "buildings": [q("tenda1", 11, -1, 0), q("tenda2", 8, 9, 0), q("tenda3", -11, 0, 0), q("vigia", -3, 12, 0)],
+        # bocas das tendas (z = 0 da peça) viradas para a fogueira: 1 = para -x, 3 = para +x
+        "buildings": [q("tenda1", 11, -3, 1), q("tenda2", 10, 7, 1), q("tenda3", -11, 0, 3), q("vigia", -3, 12, 0)],
         "props": [q("fogueira", 0, -1), q("carroca", -7, -10), q("estacas", -13, 9), q("estacas", 5, 15), q("estacas", -14, -8, 1),
-                  q("cerca", 9, -11), q("cerca", -1, -15, 2), q("espantalho", 4, -11), q("espantalho", -6, -15),
-                  q("caixotes", 14, 5, 1), q("caixotes", -11, 11), q("varal", 8, 4)],
+                  q("cerca", 8, -12), q("cerca", -1, -15, 2), q("espantalho", 4, -11), q("espantalho", -6, -15),
+                  q("caixotes", 16, 1, 1), q("caixotes", -11, 11), q("varal", 5, 5, 1), q("tocha", 5, -7), q("tocha", -6, 5)],
         "ground": [{"block": "minecraft:grass_block", "weight": 36}, {"block": "minecraft:coarse_dirt", "weight": 28},
                    {"block": "minecraft:podzol", "weight": 18}, {"block": "minecraft:dirt_with_roots", "weight": 10},
                    {"block": "minecraft:packed_mud", "weight": 8}],
         "paths": [{"from": [0, -17], "to": [0, -7], "block": "minecraft:coarse_dirt"},
                   {"from": [-4, -5], "to": [3, -5], "block": "minecraft:packed_mud"},
-                  {"from": [-5, 3], "to": [3, 3], "block": "minecraft:coarse_dirt"},
-                  {"from": [3, -3], "to": [7, -3], "block": "minecraft:coarse_dirt"},
-                  {"from": [-7, 0], "to": [-4, 0], "block": "minecraft:coarse_dirt"},
-                  {"from": [2, 3], "to": [2, 12], "block": "minecraft:packed_mud"}],
+                  {"from": [-4, 2], "to": [3, 2], "block": "minecraft:coarse_dirt"},
+                  {"from": [3, -3], "to": [5, -3], "block": "minecraft:coarse_dirt"},
+                  {"from": [3, 2], "to": [5, 6], "block": "minecraft:packed_mud"},
+                  {"from": [-7, -1], "to": [-4, -1], "block": "minecraft:coarse_dirt"},
+                  {"from": [2, 3], "to": [2, 9], "block": "minecraft:packed_mud"}],
         "notes": "Acampamento de bandidos; gerado por art/vilas/acampamento.py",
     }
+
+
+# (pinheiro, dx, dz): só na borda, fora da área de andar
+PINHEIROS = [("pinheiro3", -17, 1), ("pinheiro4", -16, 5), ("pinheiro2", -12, 5), ("pinheiro3", -11, 10), ("pinheiro3", -3, 16), ("pinheiro4", 1, 17), ("pinheiro3", 3, 13),
+             ("pinheiro4", 5, 16), ("pinheiro3", 7, 13), ("pinheiro4", 11, 12), ("pinheiro3", 14, 9), ("pinheiro4", 14, 5), ("pinheiro3", 12, 2), ("pinheiro3", 17, 2)]
+
+
+def mata():
+    return {"footprint": 18, "props": [{"id": P + i, "dx": x, "dz": z, "facing": 0} for i, x, z in PINHEIROS]}
 
 
 GUARDAS = [(4, -5), (-5, -4), (2, 5), (1, -13)]  # no chão; o 5º fica na vigia
@@ -334,7 +388,7 @@ ENTRADA = (0, -16)
 if __name__ == "__main__":
     mod = sys.modules[__name__]
     pecas, erros = salvar_pecas(mod)
-    gravar_layout("acampamento", layout())
+    gravar_layout("acampamento", layout(), mata())
     L, M, B = carregar("acampamento", [mod])
     v, marcos, sobre, dono, soltos = montar(L, M, B)
     marcos += [("guard", x, 1, z) for x, z in GUARDAS] + [("entrance", ENTRADA[0], 1, ENTRADA[1])]
