@@ -18,6 +18,9 @@ try:
 except Exception:
     HAVE_PIL = False
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import wiki_arte as arte
+
 # --------------------------------------------------------------------------------------
 # Caminhos
 # --------------------------------------------------------------------------------------
@@ -43,6 +46,9 @@ def read(path: Path) -> str | None:
     except Exception as e:
         warn(f"não consegui ler {path}: {e}")
         return None
+
+
+arte.init(warn)
 
 
 # --------------------------------------------------------------------------------------
@@ -701,32 +707,6 @@ def try_render_geo(geo: Path, tex: Path, dst_sheet: Path) -> bool:
         return False
 
 
-def build_race_renders(races: list[dict]):
-    out_dir = OUT / "assets" / "renders"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    cache_dir = ASSETS_SRC / "renders"
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    for r in races:
-        name = f"raca_{r['id']}"
-        dst = out_dir / f"{name}.png"
-        cached = cache_dir / f"{name}.png"
-        if cached.exists():
-            shutil.copy(cached, dst)
-            r["render"] = f"assets/renders/{name}.png"
-            continue
-        geo = ADDON / "RP" / "models" / "entity" / f"npc_{r['id']}_r0.geo.json"
-        tex = ADDON / "RP" / "textures" / "entity" / "npc" / f"{r['id']}_r0.png"
-        sheet = out_dir / f"{name}_sheet.png"
-        if try_render_geo(geo, tex, sheet):
-            crop_front_view(sheet, dst)
-            sheet.unlink(missing_ok=True)
-            shutil.copy(dst, cached)
-            r["render"] = f"assets/renders/{name}.png"
-        else:
-            warn(f"sem render para raça {r['id']} (modelo/textura ausente) — página sem imagem")
-            r["render"] = None
-
-
 def build_mob_renders(mobs: list[dict]):
     out_dir = OUT / "assets" / "renders"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -757,41 +737,7 @@ def build_mob_renders(mobs: list[dict]):
             m["render"] = None
 
 
-def build_concept_images():
-    """Converte docs/concept/ref_raw/*.webp -> jpg ~1000px de largura."""
-    out_dir = OUT / "assets" / "concept"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    cache_dir = ASSETS_SRC / "concept"
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    src_dir = DOCS / "concept" / "ref_raw"
-    mapping = {}
-    if not src_dir.is_dir():
-        return mapping
-    for f in sorted(src_dir.glob("*.webp")):
-        name = f.stem + ".jpg"
-        dst = out_dir / name
-        cached = cache_dir / name
-        if cached.exists():
-            shutil.copy(cached, dst)
-            mapping[f.stem] = f"assets/concept/{name}"
-            continue
-        if HAVE_PIL:
-            try:
-                im = Image.open(f).convert("RGB")
-                if im.width > 1000:
-                    ratio = 1000 / im.width
-                    im = im.resize((1000, int(im.height * ratio)))
-                im.save(dst, "JPEG", quality=85)
-                shutil.copy(dst, cached)
-                mapping[f.stem] = f"assets/concept/{name}"
-            except Exception as e:
-                warn(f"falha ao converter imagem de conceito {f.name}: {e}")
-        else:
-            warn("Pillow ausente: pulando conversão de imagens de conceito")
-    return mapping
-
-
-NPC_ROLES = [("mercador", "Mercador"), ("mestre", "Mestre de Ofício"), ("missoes", "Doador de Missões"),
+NPC_ROLES = [("mercador", "Mercador"), ("mestre", "Mestre de Habilidades"), ("missoes", "Doador de Missões"),
              ("morador_a", "Morador A"), ("morador_b", "Morador B"), ("guarda", "Guarda")]
 
 
@@ -880,11 +826,12 @@ NAV = [
     ("racas", "Povos (Raças)", "👥"),
     ("receitas", "Receitas", "📜"),
     ("inimigos", "Inimigos & Criaturas", "💀"),
+    ("dissidentes", "Dissidentes", "🎗"),
     ("arquipelago", "O Arquipélago", "☁️"),
     ("mundo-vivo", "O Mundo Vivo", "🌲"),
     ("estruturas", "Estruturas", "🏛"),
     ("missoes", "Missões", "📯"),
-    ("galeria", "Galeria de Arte", "🖼"),
+    ("galeria", "Galeria", "🖼"),
     ("comandos", "Comandos", "⌨"),
 ]
 
@@ -900,8 +847,8 @@ BANNER_FALLBACK_CONCEPT = {
     "mundo-vivo": "feerico_village_1", "bestiario": "arq_matriarca_ninho_1",
 }
 BANNER_FALLBACK_SLUG = {
-    "racas": "shadar_lineup_1", "armas": "enemy_cult_cleric_1", "habilidades": "enemy_ice_guardian_1",
-    "origens": "ventano_lineup_1", "receitas": "forjado_village_1", "estruturas": "herdeiro_village_1",
+    "dissidentes": "estr_cripta_afundada_1", "galeria": "ventano_village_1", "racas": "herdeiro_village_1", "armas": "enemy_cult_cleric_1", "habilidades": "enemy_ice_guardian_1",
+    "origens": "ventano_lineup_1", "receitas": "forjado_village_1", "estruturas": "estr_castelo_ruinas_1",
     "missoes": "enemy_sieged_king_1",
 }
 
@@ -915,11 +862,11 @@ def banner_for(slug: str, concept_imgs: dict) -> str | None:
             return f"assets/banners/{section}.jpg"
         key = BANNER_FALLBACK_CONCEPT.get(section)
         if key and key in concept_imgs:
-            return concept_imgs[key]
+            return concept_imgs[key]["src"]
         return None
     key = BANNER_FALLBACK_SLUG.get(slug)
     if key and key in concept_imgs:
-        return concept_imgs[key]
+        return concept_imgs[key]["src"]
     return None
 
 CSS = """
@@ -1160,7 +1107,7 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
     if slug == "index":
         breadcrumbs = ""
         hero_or_banner = f"""<div class="hero">
-  {f'<img class="hero-bg" src="{banner_url}" alt="">' if banner_url else ""}
+  {f'<img class="hero-bg" src="{banner_url}" alt="Céu de tempestade sobre o mundo do Fendas">' if banner_url else ""}
   <div class="overlay"></div>
   <div class="hero-inner">
     <h1>🗡 Wiki Fendas</h1>
@@ -1171,13 +1118,15 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
         crumb_title = html.escape(title)
         breadcrumbs = f'<div class="breadcrumbs"><a href="index.html">Início</a> › {crumb_title}</div>'
         hero_or_banner = (
-            f'<div class="page-banner"><img src="{banner_url}" alt=""><div class="overlay"></div>'
+            f'<div class="page-banner"><img src="{banner_url}" alt="Ilustração de abertura: {crumb_title}"><div class="overlay"></div>'
             f'<h1 class="banner-title">{crumb_title}</h1></div>'
             if banner_url else ""
         )
 
-    if slug == "index":
+    if slug == "index" or banner_url:  # o título já está no topo
         body_html = re.sub(r"^\s*<h1[^>]*>.*?</h1>", "", body_html, count=1)
+
+    body_html = re.sub(r"<table.*?</table>", lambda m: f'<div class="scroll">{m.group(0)}</div>', body_html, flags=re.S)
 
     return f"""<!doctype html>
 <html lang="pt-BR">
@@ -1185,15 +1134,17 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} — Wiki Fendas</title>
-<style>{CSS}</style>
+<style>{CSS}{arte.CSS}</style>
+<script>document.documentElement.className="js"</script>
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <h2>🗡 Wiki Fendas</h2>
     <div class="ver">versão do mod: v{version}</div>
-    <input id="search" type="search" placeholder="Buscar na wiki...">
+    <input id="search" type="search" placeholder="Buscar na wiki..." aria-label="Buscar na wiki">
     <div id="search-results"></div>
+    <button id="menu-btn" type="button" aria-expanded="false">☰ Menu</button>
     <nav>{nav_links}</nav>
   </aside>
   <div class="content-col">
@@ -1206,7 +1157,7 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
     </main>
   </div>
 </div>
-<script>{SEARCH_JS}</script>
+<script>{SEARCH_JS}{arte.JS}</script>
 </body>
 </html>"""
 
@@ -1240,7 +1191,7 @@ def build_pages(ctx):
     # ---- Itens ----
     rows = []
     for it in ctx["items"]:
-        icon = f'<img class="item-icon" src="{it["icon_rel"]}" alt="">' if it.get("icon_rel") else ""
+        icon = f'<img class="item-icon" src="{it["icon_rel"]}" alt="Ícone: {html.escape(it["name"])}" loading="lazy">' if it.get("icon_rel") else ""
         rows.append(f"<tr><td>{icon}{html.escape(it['name'])}</td><td><code>{it['id']}</code></td><td>{it['stack']}</td></tr>")
     body = f"""<h1>Itens</h1>
 <p>Lista gerada a partir de <code>addon/BP/items/*.json</code> ({len(ctx['items'])} itens), com ícones extraídos de
@@ -1258,14 +1209,14 @@ def build_pages(ctx):
     def weapon_icon_html(item_id: str) -> str:
         icon = icon_by_id.get(item_id)
         if icon:
-            return f'<img class="weapon-icon" src="{icon}" alt="">'
+            return f'<img class="weapon-icon" src="{icon}" alt="Ícone da arma" loading="lazy">'
         return ""
 
     def family_icon_html(kind: str) -> str:
         rep_id = FAMILY_REPRESENTATIVE.get(kind)
         icon = icon_by_id.get(rep_id) if rep_id else None
         if icon:
-            return f'<img class="weapon-icon" src="{icon}" alt="">'
+            return f'<img class="weapon-icon" src="{icon}" alt="Ícone da família de arma" loading="lazy">'
         return f'<div class="weapon-glyph">{FAMILY_GLYPH.get(kind, "🗡")}</div>'
 
     w_cards = "".join(
@@ -1342,6 +1293,7 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
     # ---- Raças ----
     races = ctx["races"]
     npc_portraits = ctx["npc_portraits"]
+    c, vilas, built = ctx["concept_images"], ctx["vilas"], ctx["built"]
     r_cards = []
     for r in races:
         attrs = ", ".join(f"{ATTR_NAMES.get(k,k)} {'+' if v>=0 else ''}{v}" for k, v in r["attrs"].items()) or "—"
@@ -1350,7 +1302,6 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
             f"<tr><td>{html.escape(s['name'])}</td><td><code>{s['item']}</code></td><td>{s['amount']}</td><td>{s['price']} Penas Celestes</td><td>{s['rep'] or '—'}</td></tr>"
             for s in r["shop"]
         )
-        img = f'<img class="render-img" src="{r["render"]}" alt="{html.escape(r["name"])}">' if r.get("render") else ""
         npcs = npc_portraits.get(r["id"], [])
         npc_html = ""
         if npcs:
@@ -1360,34 +1311,33 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
                 for role, label, path in npcs
             )
             npc_html = f'<h4>NPCs do povo</h4><div class="npc-grid">{npc_items}</div>'
-        r_cards.append(f"""<div class="card"><h3>{html.escape(r['name'])}</h3>
-{img}
+        rid = r["id"]
+        vila = vilas.get(rid, "")
+        turns = "".join(
+            arte.zoom(c, f"turn_{rid}_r{i}", f"{r['name']}: {arte.PAPEIS[i]} (frente, lado e costas)")
+            for i in range(6) if f"turn_{rid}_r{i}" in c
+        )
+        turns_html = f'<h4>Folhas de personagem (conceito)</h4><div class="gallery">{turns}</div>' if turns else ""
+        r_cards.append(f"""<div class="card"><h2 id="{rid}">{html.escape(r['plural'])}</h2>
+{arte.zoom(c, f"{rid}_lineup_1", f"{r['plural']}: o povo (conceito)")}
 <p><em>{html.escape(r['tagline'])}</em></p>
 <p>{html.escape(r['lore'])}</p>
 <p>Atributos iniciais: {attrs}</p>
-<p>Habilidade racial (Emblema): <code>{r['ability']}</code></p>
-<p>Lar: {html.escape(r['home'])}</p>
+<p>Habilidade racial (Emblema): <strong>{html.escape(ctx['ability_names'].get(r['ability'], {}).get('name', r['ability']))}</strong></p>
 <h4>Traços</h4><ul>{traits}</ul>
+<h4>Vilarejo: <a href="estruturas.html#vila-{rid}">{html.escape(vila)}</a></h4>
+{arte.pair(c, f"{rid}_village_1", built.get(rid), vila)}
 <h4>Loja</h4><table><tr><th>Item</th><th>ID</th><th>Qtd.</th><th>Preço</th><th>Reputação mín.</th></tr>{shop_rows}</table>
 {npc_html}
+{turns_html}
 </div>""")
-    # Galeria "Povos e seus NPCs" — os 36 NPCs (6 povos × 6 papéis) num grid único com nome do papel
-    all_npc_items = []
-    for r in races:
-        for role, label, path in npc_portraits.get(r["id"], []):
-            all_npc_items.append(
-                f'<div class="npc-item"><img src="{path}" alt="{html.escape(r["name"])} — {label}" loading="lazy">'
-                f'<div class="lbl"><span class="race">{html.escape(r["name"])}</span>{html.escape(label)}</div></div>'
-            )
-    povos_npcs_section = f"""<h2 id="povos-e-seus-npcs">Povos e seus NPCs</h2>
-<p>Cada povo tem 6 papéis de NPC fixos no vilarejo: Mercador, Mestre de Ofício, Doador de Missões e dois Moradores,
-além do Guarda. Retratos 3/4 renderizados a partir de <code>addon/RP/models/entity/npc_&lt;raça&gt;_r0..r5.geo.json</code>.</p>
-<div class="npc-grid">{''.join(all_npc_items)}</div>"""
+    indice = "".join(f'<a href="#{r["id"]}">{html.escape(r["plural"])}</a>' for r in races)
     body = f"""<h1>Povos (Raças)</h1>
-<p>6 povos jogáveis. Fonte: <code>addon/src/races/defs.ts</code>. Imagens renderizadas a partir dos modelos
-(<code>addon/RP/models/entity/npc_&lt;raça&gt;_r0.geo.json</code>) com <code>addon/scripts/render_geo.py</code>.</p>
+<p>{len(races)} povos jogáveis. Cada um tem um vilarejo próprio no Overworld, com NPCs de {len(set(arte.PAPEIS))} papéis.</p>
+<nav class="chips" aria-label="Povos">{indice}</nav>
 {''.join(r_cards)}
-{povos_npcs_section}"""
+<div class="callout callout-dica"><p>Há três povos novos em estudo. Eles ainda <strong>não</strong> são jogáveis: veja
+<a href="galeria.html#futuras">Raças futuras</a> na Galeria.</p></div>"""
     pages["racas"] = ("Povos (Raças)", body)
 
     # ---- Receitas ----
@@ -1408,96 +1358,62 @@ além do Guarda. Retratos 3/4 renderizados a partir de <code>addon/RP/models/ent
     boss_set = set(BOSS_IDS)
     common_mobs = [m for m in mobs if m["id"] not in boss_set]
     boss_mobs = [m for m in mobs if m["id"] in boss_set]
-    m_cards = []
-    for m in common_mobs:
-        drops = "".join(f"<li><code>{d['item']}</code> ({int(d['chance']*100)}%, {d['min']}–{d['max']})</li>" for d in m["drops"])
-        img = f'<img class="render-img" src="{m["render"]}" alt="{html.escape(m["name"])}">' if m.get("render") else ""
-        m_cards.append(f"""<div class="card"><h3>{html.escape(m['name'])}</h3>{img}
-<p>Entidade base: <code>{m['type']}</code> · multiplicador de vida ×{m['hpmul']} · dano ×{m['dmgmul']} · postura máx. {m['postmax'] if m.get('postmax') is not None else '—'} · XP {m['xp']}</p>
-{'<p>Drops:</p><ul>' + drops + '</ul>' if drops else ''}</div>""")
+    c = ctx["concept_images"]
+    by_id = {m["id"]: m for m in mobs}
+
+    def conceito(mid):
+        keys = [k for k in c if arte.mob_of(k, by_id) == mid]
+        keys.sort(key=lambda k: not k.startswith("turn_"))
+        return keys[0] if keys else ""
+
+    def nome_drop(i):
+        return next((it["name"] for it in ctx["items"] if it["id"] == i), arte.ITENS.get(i, i))
+
+    def drops_html(m):
+        d = "".join(f"<li>{html.escape(nome_drop(d['item']))} ({int(d['chance']*100)}%, {d['min']}–{d['max']})</li>" for d in m["drops"])
+        return f"<p>Drops:</p><ul>{d}</ul>" if d else ""
+
+    def stats(m):
+        post = m["postmax"] if m.get("postmax") is not None else "—"
+        return f'<dl class="stats"><div><dt>Postura</dt><dd>{post}</dd></div><div><dt>XP</dt><dd>{m["xp"]}</dd></div></dl>'
+
+    def mob_card(m):
+        key = conceito(m["id"])
+        vis = arte.pair(c, key, m.get("render"), m["name"]) if key or m.get("render") else ""
+        return f'<article class="card"><h3 id="{m["id"]}">{html.escape(m["name"])}</h3>{vis}{stats(m)}{drops_html(m)}</article>'
+
+    com_arte = [m for m in common_mobs if m["type"].startswith("fendas:") or conceito(m["id"])]
+    vanilla = [m for m in common_mobs if m not in com_arte]
     boss_cards = []
     for bid in BOSS_IDS:
-        m = next((mm for mm in boss_mobs if mm["id"] == bid), None)
+        m = by_id.get(bid)
         if not m:
             continue
-        drops = "".join(f"<li><code>{d['item']}</code> ({int(d['chance']*100)}%, {d['min']}–{d['max']})</li>" for d in m["drops"])
         img = boss_renders.get(bid) or m.get("render")
-        img_html = f'<img src="{img}" alt="{html.escape(m["name"])}" loading="lazy">' if img else ""
-        lore_raw = boss_lore.get(bid, "")
-        lore_html = md_to_html(lore_raw) if lore_raw else ""
-        boss_cards.append(f"""<div class="card boss-card"><div>{img_html}</div><div>
-<h3>{html.escape(m['name'])}</h3>
-<div class="boss-meta">Entidade: <code>{m['type']}</code> · vida ×{m['hpmul']} · dano ×{m['dmgmul']} ·
-postura máx. {m['postmax'] if m.get('postmax') is not None else '—'} · XP {m['xp']}</div>
-{'<p>Drops:</p><ul>' + drops + '</ul>' if drops else ''}
-<div class="boss-lore">{spoiler('Fases, telegrafias e papel no combate (spoiler)', lore_html) if lore_html else ''}</div>
-</div></div>""")
+        lore_raw = boss_lore.get(bid, "").split("\n", 1)[-1].strip()
+        lore_html = spoiler("Fases, avisos de golpe e papel no combate", md_to_html(lore_raw)) if lore_raw else ""
+        boss_cards.append(f'<article class="card boss"><h3 id="{bid}">{html.escape(m["name"])}</h3>'
+                          f'{arte.pair(c, conceito(bid), img, m["name"])}{stats(m)}{drops_html(m)}{lore_html}</article>')
     bestiario_md = read(DOCS / "concept" / "bestiario_arquipelago.md") or ""
-    inimigos_md = read(DOCS / "concept" / "inimigos.md") or ""
-    concept_imgs = ctx["concept_images"]
-    bestiario_gallery = "".join(
-        f'<img class="concept-img" src="{concept_imgs[k]}" alt="{k}">' for k in concept_imgs if k.startswith("arq_")
-    )
-    enemy_gallery = "".join(
-        f'<img class="concept-img" src="{concept_imgs[k]}" alt="{k}">' for k in concept_imgs if k.startswith("enemy_")
-    )
     body = f"""<h1>Inimigos & Criaturas</h1>
-<p>Lista gerada a partir de <code>addon/src/realm/mobs.ts</code> (MOBS) — {len(mobs)} tipos — com renders dos modelos
-próprios do Fendas quando disponíveis. Lore e conceito vêm de <code>docs/concept/bestiario_arquipelago.md</code> e
-<code>docs/concept/inimigos.md</code>.</p>
-<h2>Chefes e mini-chefes</h2>
-<p>Os 8 chefes do jogo, modelados à mão no Blockbench (ver <code>art/blockbench/</code>) e renderizados em 3/4 com
-luz de estúdio.</p>
+<p>Cada card mostra a arte conceitual ao lado do modelo do jogo, quando os dois existem. Os bandos hostis de cada povo
+têm página própria: <a href="dissidentes.html">Dissidentes</a>.</p>
+<nav class="chips" aria-label="Seções"><a href="#chefes">Chefes e mini-chefes</a><a href="#comuns">Criaturas</a><a href="#vanilla">Outros</a></nav>
+<h2 id="chefes">Chefes e mini-chefes</h2>
 {''.join(boss_cards)}
-<h2>Inimigos comuns</h2>
-<div class="grid">{''.join(m_cards)}</div>
-<h2>Referências visuais — bestiário do Arquipélago</h2>
-<div class="grid">{bestiario_gallery}</div>
-<h2>Referências visuais — inimigos do Overworld</h2>
-<div class="grid">{enemy_gallery}</div>
+<h2 id="comuns">Criaturas do Fendas</h2>
+{''.join(mob_card(m) for m in com_arte)}
+<h2 id="vanilla">Inimigos com corpo do Minecraft</h2>
+<p>Usam modelos do próprio Minecraft, com nome e atributos do Fendas.</p>
+<table><tr><th>Nome</th><th>Postura</th><th>XP</th></tr>{''.join(f"<tr><td>{html.escape(m['name'])}</td><td>{m['postmax'] if m.get('postmax') is not None else '—'}</td><td>{m['xp']}</td></tr>" for m in vanilla)}</table>
 <h2>Lore do bestiário do Arquipélago</h2>
-{spoiler('Lore completa (bestiário do Arquipélago)', md_to_html(bestiario_md))}
-<h2>Notas de design — inimigos do Mundo Vivo</h2>
-{md_to_html(inimigos_md)}"""
+{spoiler('Lore completa (documento de criação; pode diferir do jogo)', md_to_html(bestiario_md))}"""
     pages["inimigos"] = ("Inimigos & Criaturas", body)
 
-    # ---- Estruturas ----
-    estruturas_md = read(DOCS / "concept" / "estruturas.md") or ""
-    concept_imgs = ctx["concept_images"]
-    races = ctx["races"]
-    village_caps = {
-        "herdeiro": "Vilarejo raro dos Herdeiros", "feerico": "Clareira fúngica dos Feéricos",
-        "shadar": "Torres de blackstone dos Shadar", "mudapele": "Acampamento selvagem dos Mudapeles",
-        "ventano": "Posto cliffside dos Ventano", "forjado": "Oficina de cobre dos Forjados",
-    }
-    village_items = []
-    for r in races:
-        key = f"{r['id']}_village_1"
-        if key in concept_imgs:
-            cap = village_caps.get(r["id"], r["name"])
-            village_items.append(f'<figure><img src="{concept_imgs[key]}" alt="{html.escape(cap)}" loading="lazy"><figcaption>{html.escape(cap)}</figcaption></figure>')
-    dungeon_keys = {
-        "av_dungeon_templo_flutuante_1": "Templo Flutuante — masmorra do Arquipélago",
-        "arq_mina_lineup_1": "Mina Flutuante — masmorra de túneis e trilhos",
-        "arq_ninho_lineup_1": "Ninho Partido — masmorra de falésias e ninhos",
-        "enemy_sieged_king_1": "Castelo em Ruínas — arena do Rei Sitiado",
-        "enemy_ice_guardian_1": "Cripta de Neve — arena do Guardião de Gelo",
-        "enemy_jungle_devourer_1": "Templo da Selva — arena do Devorador da Selva",
-        "enemy_cult_cleric_1": "Cripta cultista — arena da Clériga Corrompida",
-    }
-    dungeon_items = []
-    for key, cap in dungeon_keys.items():
-        if key in concept_imgs:
-            dungeon_items.append(f'<figure><img src="{concept_imgs[key]}" alt="{html.escape(cap)}" loading="lazy"><figcaption>{html.escape(cap)}</figcaption></figure>')
-    body = f"""<h1>Estruturas</h1>
-<h2>Vilarejos raros por povo</h2>
-<p>Cada povo gera um vilarejo raro próprio (~1 a cada 1500 blocos), com arquitetura e paleta exclusivas.</p>
-<div class="structure-gallery">{''.join(village_items)}</div>
-<h2>Masmorras e castelo</h2>
-<p>Cada tema de masmorra tem um chefe ou mini-chefe próprio no fim (ver <a href="inimigos.html">Inimigos & Criaturas</a>).</p>
-<div class="structure-gallery">{''.join(dungeon_items)}</div>
-{md_to_html(estruturas_md)}"""
-    pages["estruturas"] = ("Estruturas", body)
+    # ---- Dissidentes e Estruturas ----
+    dados, grupos, regras = ctx["dissidentes"]
+    pages["dissidentes"] = ("Dissidentes", arte.page_dissidentes(c, dados, grupos, regras, ctx["crops"]))
+    pages["estruturas"] = ("Estruturas", arte.page_estruturas(c, ctx["sitios"], ctx["vilas"], ctx["races"], built=ctx["built"]))
 
     # ---- Missões ----
     quests_md = read(DOCS / "concept" / "side-quests.md") or ""
@@ -1506,46 +1422,8 @@ luz de estúdio.</p>
 {spoiler('Conteúdo completo das cadeias de missão (contém spoilers de enredo)', md_to_html(quests_md))}"""
     pages["missoes"] = ("Missões", body)
 
-    # ---- Galeria de Arte ----
-    concept_imgs = ctx["concept_images"]
-    gallery_captions = {
-        "herdeiro_lineup_1": "Herdeiros — povo humano, vida simples de vilarejo",
-        "feerico_lineup_1": "Feéricos — pequena corte da fada do musgo e orvalho",
-        "shadar_lineup_1": "Shadar — elfos-sombra de correntes e tatuagens rúnicas",
-        "mudapele_lineup_1": "Mudapeles — metamorfos ferais com máscaras de osso",
-        "ventano_lineup_1": "Ventano — sacerdotes do vento com mantos de pena",
-        "forjado_lineup_1": "Forjados — golens de pedra e cobre com núcleo de cristal",
-        "herdeiro_village_1": "Vilarejo raro dos Herdeiros",
-        "feerico_village_1": "Clareira fúngica dos Feéricos",
-        "shadar_village_1": "Torres de blackstone dos Shadar",
-        "mudapele_village_1": "Acampamento selvagem dos Mudapeles",
-        "ventano_village_1": "Posto cliffside dos Ventano",
-        "forjado_village_1": "Oficina de cobre dos Forjados",
-        "enemy_bandit_captain_1": "Capitão bandido — mini-chefe do Overworld",
-        "enemy_cult_cleric_1": "Clériga corrompida — mini-chefe cultista",
-        "enemy_ice_guardian_1": "Guardião de gelo — mini-chefe de masmorra",
-        "enemy_jungle_devourer_1": "Devorador da selva — mini-chefe de templo",
-        "enemy_dune_worm_1": "Verme das dunas — ameaça do deserto",
-        "enemy_sieged_king_1": "O Rei Sitiado — chefe de castelo",
-        "av_region_bosque_de_nuvem_1": "Bosque de Nuvem — região do Arquipélago",
-        "av_region_campos_de_pena_1": "Campos de Pena — região do Arquipélago",
-    }
-    gallery_items = []
-    for key, rel in concept_imgs.items():
-        if key.startswith("arq_"):
-            continue
-        if key in gallery_captions:
-            cap = gallery_captions[key]
-        else:
-            pretty = re.sub(r"_\d+$", "", key).replace("av_region_", "").replace("_", " ")
-            cap = pretty[:1].upper() + pretty[1:]
-        gallery_items.append(f'<div class="gallery-item"><img src="{rel}" alt="{html.escape(cap)}" loading="lazy"><div class="cap">{html.escape(cap)}</div></div>')
-    body = f"""<h1>Galeria de Arte Conceitual</h1>
-<p>Arte de conceito usada para guiar a direção visual do Fendas (souls-like sombrio, dourado <code>#d4af37</code> e
-ciano-tempestade <code>#5fe1ff</code>) — povos, vilarejos raros e inimigos mini-chefe. Ver também a
-<a href="inimigos.html">galeria do bestiário do Arquipélago</a> na página de Inimigos.</p>
-<div class="grid">{''.join(gallery_items)}</div>"""
-    pages["galeria"] = ("Galeria de Arte", body)
+    # ---- Galeria ----
+    pages["galeria"] = ("Galeria", arte.page_galeria(c, by_id, boss_set, dados, grupos, ctx["races"], ctx["vilas"], ctx["sitios"]))
 
     return pages
 
@@ -1560,6 +1438,7 @@ def build_search_index(pages: dict):
 
 
 def main():
+    shutil.rmtree(OUT, ignore_errors=True)  # só artefato de build (ignorado no git)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "assets").mkdir(exist_ok=True)
 
@@ -1570,17 +1449,22 @@ def main():
     skills, origin_skill, origin_kit, ability_names = parse_skills()
     origins = parse_origins(origin_skill, origin_kit, ability_names)
     races = parse_races()
-    build_race_renders(races)
     mobs = parse_mobs()
     build_mob_renders(mobs)
     recipes = parse_recipes()
-    concept_images = build_concept_images()
+    concept_images = arte.concept_images()
+    dissidentes = arte.parse_dissidentes()
+    crops = arte.model_crops(dissidentes[1])
+    built = arte.built_structures()
+    sitios = arte.parse_sitios({m["id"]: m for m in mobs})
+    vilas = arte.parse_vilas()
     npc_portraits = build_npc_portraits(races)
     boss_renders, boss_lore = build_boss_renders(mobs)
 
     ctx = dict(version=version, items=items, weapons=weapons, catalysts=catalysts, base_weapons=base_weapons,
                skills=skills, origin_skill=origin_skill, origin_kit=origin_kit, ability_names=ability_names,
                origins=origins, races=races, mobs=mobs, recipes=recipes, concept_images=concept_images,
+               dissidentes=dissidentes, crops=crops, built=built, sitios=sitios, vilas=vilas,
                npc_portraits=npc_portraits, boss_renders=boss_renders, boss_lore=boss_lore)
 
     pages = build_pages(ctx)

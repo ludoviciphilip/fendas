@@ -3,13 +3,29 @@
 O Reino próprio do Fendas: ilhas flutuantes acessadas pelo **Fragmento de Fenda**. É onde ficam o Santuário, as
 ilhas de recurso e o confronto com **Zéfira**.
 
+## Ilhas do jogo
+
+Três ilhas têm criaturas próprias, cada uma com um chefe: **Ninho Partido**, **Mina Flutuante** e **Ilha das
+Colmeias**.
+
 <div class="structure-gallery">
-<figure><img src="assets/concept/av_region_campos_de_pena_1.jpg" alt="Campos de Pena" loading="lazy"><figcaption>Campos de Pena</figcaption></figure>
-<figure><img src="assets/concept/av_region_bosque_de_nuvem_1.jpg" alt="Bosque de Nuvem" loading="lazy"><figcaption>Bosque de Nuvem</figcaption></figure>
-<figure><img src="assets/concept/av_region_mar_de_nuvens_1.jpg" alt="Mar de Nuvens" loading="lazy"><figcaption>Mar de Nuvens</figcaption></figure>
-<figure><img src="assets/concept/av_region_picos_de_tempestade_1.jpg" alt="Picos de Tempestade" loading="lazy"><figcaption>Picos de Tempestade</figcaption></figure>
-<figure><img src="assets/concept/av_region_colmeias_de_ambar_1.jpg" alt="Colmeias de Âmbar" loading="lazy"><figcaption>Colmeias de Âmbar</figcaption></figure>
-<figure><img src="assets/concept/av_region_ruinas_de_marmore_1.jpg" alt="Ruínas de Mármore" loading="lazy"><figcaption>Ruínas de Mármore</figcaption></figure>
+<figure><img src="assets/concept/arq_ninho_lineup_1.jpg" alt="Criaturas do Ninho Partido (conceito)" loading="lazy"><figcaption>Ninho Partido</figcaption></figure>
+<figure><img src="assets/concept/arq_mina_lineup_1.jpg" alt="Criaturas da Mina Flutuante (conceito)" loading="lazy"><figcaption>Mina Flutuante</figcaption></figure>
+<figure><img src="assets/concept/arq_colmeias_lineup_1.jpg" alt="Criaturas da Ilha das Colmeias (conceito)" loading="lazy"><figcaption>Ilha das Colmeias</figcaption></figure>
+</div>
+
+## Regiões celestes <span class="status">Em produção</span>
+
+As regiões abaixo **ainda não estão no jogo**. São a arte que guia o Arquipélago maior que o grupo está
+preparando. Masmorras e chefes novos estão na [Galeria](galeria.html#arquipelago).
+
+<div class="structure-gallery">
+<figure><img src="assets/concept/av_region_campos_de_pena_1.jpg" alt="Campos de Pena (conceito, em produção)" loading="lazy"><figcaption>Campos de Pena</figcaption></figure>
+<figure><img src="assets/concept/av_region_bosque_de_nuvem_1.jpg" alt="Bosque de Nuvem (conceito, em produção)" loading="lazy"><figcaption>Bosque de Nuvem</figcaption></figure>
+<figure><img src="assets/concept/av_region_mar_de_nuvens_1.jpg" alt="Mar de Nuvens (conceito, em produção)" loading="lazy"><figcaption>Mar de Nuvens</figcaption></figure>
+<figure><img src="assets/concept/av_region_picos_de_tempestade_1.jpg" alt="Picos de Tempestade (conceito, em produção)" loading="lazy"><figcaption>Picos de Tempestade</figcaption></figure>
+<figure><img src="assets/concept/av_region_colmeias_de_ambar_1.jpg" alt="Colmeias de Âmbar (conceito, em produção)" loading="lazy"><figcaption>Colmeias de Âmbar</figcaption></figure>
+<figure><img src="assets/concept/av_region_ruinas_de_marmore_1.jpg" alt="Ruínas de Mármore (conceito, em produção)" loading="lazy"><figcaption>Ruínas de Mármore</figcaption></figure>
 </div>
 
 ## Santuário dos Ventos
