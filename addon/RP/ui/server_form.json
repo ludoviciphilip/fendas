@@ -1728,13 +1728,34 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "((not (not ((#title_text - 'fdlg:') = #title_text))) and (not (not ((#title_text - 'fjan:') = #title_text))) and (not (not ((#title_text - 'fcmp:') = #title_text))))",
+              "source_property_name": "((not (not ((#title_text - 'fdlg:') = #title_text))) and (not (not ((#title_text - 'fjan:') = #title_text))))",
               "target_property_name": "#visible"
             }
           ],
           "controls": [
             {
-              "form@server_form.long_form": {}
+              "sem_compacta": {
+                "type": "panel",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "bindings": [
+                  {
+                    "binding_name": "#title_text"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not (not ((#title_text - 'fcmp:') = #title_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "controls": [
+                  {
+                    "form@server_form.long_form": {}
+                  }
+                ]
+              }
             }
           ]
         }

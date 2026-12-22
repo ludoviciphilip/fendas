@@ -6,7 +6,7 @@ A tela só aparece quando o título do ActionForm começa com a marca `fdlg:` (v
 Qualquer outro formulário continua usando o long_form original do jogo, sem mudança.
 Textos de binding só em ASCII e nada de chave de topo que não seja objeto: o cliente descarta o arquivo inteiro em silêncio.
 """
-import json, os, random
+import json, os, random, re
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -350,8 +350,13 @@ def tela():
             "controls": [
                 {"original": {
                     "type": "panel", "size": ["100%", "100%"],
-                    "bindings": [TITULO, ve(f"((not {marcado}) and (not {marcado_j}) and (not {marcado_c}))", "#visible")],
-                    "controls": [{"form@server_form.long_form": {}}],
+                    "bindings": [TITULO, ve(f"((not {marcado}) and (not {marcado_j}))", "#visible")],
+                    # uma condição por painel: com três termos num "and" só, o cliente ignorou a regra e abriu as duas janelas (0.11.37)
+                    "controls": [{"sem_compacta": {
+                        "type": "panel", "size": ["100%", "100%"],
+                        "bindings": [TITULO, ve(f"(not {marcado_c})", "#visible")],
+                        "controls": [{"form@server_form.long_form": {}}],
+                    }}],
                 }},
                 {"dialogo": {
                     "type": "panel", "size": ["100%", "100%"],
@@ -456,13 +461,34 @@ def tela():
     }
 
 
+def confere_regras(o):
+    """no máximo um and/or por par de parênteses: o cliente descarta o resto sem avisar"""
+    if isinstance(o, dict):
+        e = o.get("source_property_name")
+        if isinstance(e, str):
+            conta = [0]
+            for t in re.findall(r"\(|\)|\band\b|\bor\b", re.sub(r"'[^']*'", "''", e)):
+                if t == "(":
+                    conta.append(0)
+                elif t == ")":
+                    conta.pop()
+                else:
+                    conta[-1] += 1
+                    assert conta[-1] < 2, f"agrupe em pares: {e}"
+        for v in o.values():
+            confere_regras(v)
+    elif isinstance(o, list):
+        for v in o:
+            confere_regras(v)
+
+
 if __name__ == "__main__":
     texturas()
+    confere_regras(tela())
     s = json.dumps(tela(), indent=2, ensure_ascii=True)
     (RP / "ui").mkdir(exist_ok=True)
     (RP / "ui/server_form.json").write_text(s + "\n")
     # confere referências de textura
-    import re
     for t in set(re.findall(rf'"({T}[a-z_]+)"', s)):
         assert (RP / f"{t}.png").exists(), t
     faltam = [f"ret_r{i}p{p}" for i in range(6) for p in range(6) if not (TEX / f"ret_r{i}p{p}.png").exists()]
