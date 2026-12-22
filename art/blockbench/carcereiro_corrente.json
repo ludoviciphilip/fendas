@@ -1,0 +1,19 @@
+{
+  "entity": "carcereiro_corrente",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.carcereiro_corrente",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "carcereiro_corrente",
+    "glow": "carcereiro_corrente_glow",
+    "mer": "carcereiro_corrente_mer"
+  }
+}
