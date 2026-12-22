@@ -12,6 +12,13 @@
  ],
  "props": [
   {
+   "id": "mina_deserto_borda",
+   "dx": 0,
+   "dz": -20,
+   "facing": 0,
+   "dy": -4
+  },
+  {
    "id": "mina_deserto_paredao",
    "dx": 0,
    "dz": 20,
@@ -30,22 +37,34 @@
    "facing": 0
   },
   {
-   "id": "mina_deserto_colunas",
-   "dx": -12,
+   "id": "mina_deserto_canto_no",
+   "dx": -20,
    "dz": -20,
    "facing": 0
   },
   {
-   "id": "mina_deserto_colunas",
-   "dx": 12,
+   "id": "mina_deserto_canto_ne",
+   "dx": 20,
    "dz": -20,
-   "facing": 2
+   "facing": 0
+  },
+  {
+   "id": "mina_deserto_canto_so",
+   "dx": -20,
+   "dz": 20,
+   "facing": 0
+  },
+  {
+   "id": "mina_deserto_canto_se",
+   "dx": 20,
+   "dz": 20,
+   "facing": 0
   }
  ],
  "ground": [
   {
    "block": "minecraft:sand",
-   "weight": 6
+   "weight": 5
   },
   {
    "block": "minecraft:sandstone",
@@ -54,20 +73,24 @@
   {
    "block": "minecraft:smooth_sandstone",
    "weight": 1
+  },
+  {
+   "block": "minecraft:red_sand",
+   "weight": 1
   }
  ],
  "paths": [
   {
    "from": [
     -1,
-    -23
+    -24
    ],
    "to": [
     -1,
-    -16
+    -23
    ],
    "block": "minecraft:cut_sandstone"
   }
  ],
- "notes": "Escavação: portal em -z atrás de um fosso de 4 blocos com pontes; dunas em terraços nos lados e no fundo. Peça principal com dy -6."
+ "notes": "Bacia escavada em terraços; portal monumental em -z atrás de um fosso de 4 blocos com passarelas. Peça principal com dy -6, borda com dy -4."
 }

@@ -153,8 +153,10 @@ def checar(b, principal=False, guardas=()):
         st, s = dict(st), n[10:]
         baixo, cima = b.get(x, y - 1, z), b.get(x, y + 1, z)
         apoio_baixo = cheio(baixo) or bool(baixo) and (baixo.endswith(("_fence", "_wall")) or baixo == "minecraft:iron_chain")
-        if s in ("sand", "gravel", "red_sand", "powder_snow", "ice", "frosted_ice", "lava", "mob_spawner", "scaffolding") or "suspicious" in s or "command" in s or "redstone" in s:
+        if s in ("gravel", "powder_snow", "ice", "frosted_ice", "lava", "mob_spawner", "scaffolding") or "suspicious" in s or "command" in s or "redstone" in s:
             erros.append(f"proibido {s} {(x, y, z)}")
+        if s in ("sand", "red_sand") and not (y > 0 and cheio(baixo)):
+            erros.append(f"areia sem apoio {(x, y, z)}")
         if "leaves" in s and not st.get("persistent_bit"):
             erros.append(f"folha que decai {(x, y, z)}")
         if (s in ("rail", "snow_layer") or s.endswith("carpet")) and not cheio(baixo):
@@ -179,7 +181,8 @@ def checar(b, principal=False, guardas=()):
                 erros.append(f"água funda/corrente {(x, y, z)}")
         if n == AIR and y <= G and principal:  # abaixo do chão nada pode dar para o terreno cru
             viz = [(x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)] + ([(x, y - 1, z)] if y < G else [])
-            if any(q not in b.b for q in viz):
+            frente = getattr(b, "aberto", -1)  # fosso que continua na peça vizinha (-z); furos_montado confere
+            if any(q not in b.b and not (q[2] < 0 and abs(x - W // 2) <= frente) for q in viz):
                 erros.append(f"buraco aberto {(x, y, z)}")
     if principal:
         cx, cz = W // 2, D // 2
@@ -212,6 +215,15 @@ def checar(b, principal=False, guardas=()):
     for e in erros[:25]:
         print("ERRO", b.name, e)
     return not erros
+
+
+def furos_montado(v):
+    """na montagem (chão em y = SUB), todo ar abaixo do chão precisa de parede e piso definidos"""
+    e = [(x, y, z) for (x, y, z), c in v.b.items() if c[0] == AIR and y < SUB
+         and any(q not in v.b for q in ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1), (x, y - 1, z)))]
+    for p in e[:10]:
+        print("ERRO furo na montagem", p)
+    return not e
 
 
 def _anda(b, a, alvo):
@@ -335,6 +347,7 @@ def gerar(mod, nome, predio, props, solo, trilha, notas, guardas, vista):
                 print("ERRO sobrepõe", p["id"], (p["dx"], p["dz"]), i2)
                 ok = False
         caixas.append((p["id"], c))
+    ok &= furos_montado(compor(mod, L, nome))
     folha(mod, L, nome, b, *vista)
     return ok
 
