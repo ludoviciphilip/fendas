@@ -22,9 +22,9 @@ hexc, tone, rnd, mott, folds, ragged, pix, per, cut = (
 
 # ================================================================ paleta e materiais
 SKIN, SKIN_L, SKIN_D = "7e7086", "96879c", "564a60"
-GREEN, GREEN_L, GREEN_D = "57613a", "737f50", "3a422a"
+GREEN, GREEN_L, GREEN_D = "5e693f", "7b8855", "414a2f"
 THORN, ROOT, ROOT_L = "1d1a17", "26231b", "454030"
-PARCH = "b9a983"
+PARCH = "c9b990"
 GLOW = "a6ff9a"
 
 
@@ -85,7 +85,7 @@ def parchment(seed=0, torn=True):
             return None
         col = c
         if u in (0, W - 1) or v == 0 or v >= H - 2:
-            col = tone(c, -.22)
+            col = tone(c, -.34)
         elif rnd(u // 2, v // 2, seed) < .2:
             col = tone(c, -.1)
         elif rnd(u // 2, v // 2, seed, 2) > .85:
@@ -128,6 +128,8 @@ def wing(shape, holes, veins, seed=0, mirror=False):
     def p(f, u, v, W, H):
         if f not in ("north", "south"):
             return None
+        if f == "south":
+            u = W - 1 - u
         if mirror:
             u = W - 1 - u
         if (W, H) not in cache:
@@ -165,10 +167,10 @@ def wings(m, root, w1, h1, w2, h2, lift=0, sweep=24, seed=0, spread=4):
         px = (x * s, y, z)
         x0, x1 = sorted((x * s - .6 * s, x * s + (w1 - .6) * s))
         m.box(bone, f"asa_sup_{t}", (x0, y - h1 * .12 + lift, z), (x1, y + h1 * .88 + lift, z + .4),
-              wing(UPPER, UPPER_H, UPPER_V, seed, s < 0), rot=[0, 0, -spread * s], pivot=px)
+              wing(UPPER, UPPER_H, UPPER_V, seed, s < 0), rot=[0, 0, spread * s], pivot=px)
         x0, x1 = sorted((x * s - .5 * s, x * s + (w2 - .5) * s))
         m.box(bone, f"asa_inf_{t}", (x0, y - h2 * 1.05 + lift, z + .5), (x1, y - h2 * .05 + lift, z + .9),
-              wing(LOWER, LOWER_H, LOWER_V, seed + 3, s < 0), rot=[0, 0, 4 * s], pivot=px)
+              wing(LOWER, LOWER_H, LOWER_V, seed + 3, s < 0), rot=[0, 0, -7 * s], pivot=px)
         m.cbox(bone, f"asa_raiz_{t}", (x * s + .9 * s, y + .6, z - .1), (3.0, 1.2, 1.2), mott("4a3f4c", seed=seed + 5),
                rot=[0, 0, 32 * s])
 
@@ -176,6 +178,33 @@ def wings(m, root, w1, h1, w2, h2, lift=0, sweep=24, seed=0, spread=4):
 def flap(k, fold=0, lift=0):
     """k = batida para trás/frente; fold = fecha para trás; lift = levanta as pontas."""
     return {"rightWing": R(0, -k - fold, lift), "leftWing": R(0, k + fold, -lift)}
+
+
+# ================================================================ continuidade de ângulos
+def nearest(e, ref):
+    """representação de Euler (x,y,z ou a equivalente x+180, 180-y, z+180) mais próxima de `ref`."""
+    cands = (e, (e[0] + 180, 180 - e[1], e[2] + 180))
+    fit = [[v + 360 * round((r - v) / 360) for v, r in zip(c, ref)] for c in cands]
+    return min(fit, key=lambda c: sum(abs(a - b) for a, b in zip(c, ref)))
+
+
+def finish(m):
+    """os clipes de combate se emendam sem giros: recovery termina no repouso, attack no começo do recovery."""
+    idle = m.clips["idle"][2]
+    for name, after in (("recovery", None), ("attack", "recovery"), ("windup", "attack")):
+        for bone, ch in m.clips[name][2].items():
+            if "r" not in ch:
+                continue
+            rest = m.bones[bone]["rest"]
+            src = m.clips[after][2] if after else idle
+            ref = src.get(bone, {}).get("r", [(0, (0, 0, 0))])[0][1]
+            ref = [a + b for a, b in zip(ref, rest)]
+            vals = ch["r"]
+            for i in range(len(vals) - 1, -1, -1):
+                t, v = vals[i]
+                ref = nearest([a + b for a, b in zip(v, rest)], ref)
+                vals[i] = (t, [round(a - b, 2) for a, b in zip(ref, rest)])
+    B.write(m)
 
 
 # ================================================================ peças comuns
@@ -263,6 +292,9 @@ def trapaceiro():
     m = B.Model("quebra_jura_trapaceiro")
     B.skeleton(m, 11.6, 12.4, (0, 20.8, -2.6), (4.6, 20.4, -1.7), (8.0, 15.4, -.4), (10.0, 10.6, -2.2),
                (5.6, 6.6, -2.6), (7.0, 1.2, .9))
+    for side, kn, ft in (("right", (6.4, 6.8, -3.2), (8.4, 1.2, -1.8)), ("left", (-6.2, 6.0, -.8), (-8.0, 1.2, 3.2))):
+        m.bones[f"{side}Leg"]["tip"] = list(kn)
+        m.bones[f"{side}Shin"].update(pivot=list(kn), tip=list(ft))
     m.bone("skirtF", "body", (0, 13, -2.0))
     m.bone("skirtB", "body", (0, 13, 2.0))
     m.bone("skirtR", "body", (2.8, 13, 0))
@@ -324,7 +356,7 @@ def trapaceiro():
               rot=[0, -28 * s, 0], pivot=[3.2 * s, 24.6, -3.3])
     crown(m, 0, 26.4, -3.4, 6.5, 5.6, 1)
 
-    wings(m, (1.6, 20.4, 2.6), 12.0, 12.0, 10.5, 5.5, lift=.4, sweep=36, seed=1)
+    wings(m, (1.6, 20.4, 2.6), 12.0, 12.0, 10.5, 5.5, lift=-.8, sweep=32, seed=1, spread=2)
 
     # braços longos e adagas de espinho
     for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
@@ -351,7 +383,7 @@ def trapaceiro():
 
     legs(m, 2.0, 1.7, 2.4, 30)
     trapaceiro_anims(m)
-    B.write(m)
+    finish(m)
 
 
 def skirt(f=0, b=0, s=0):
@@ -513,7 +545,7 @@ def arqueiro():
               rot=[0, -30 * s, 0], pivot=[2.7 * s, 35.6, -1])
     crown(m, 0, 37.4, -1.1, 5.5, 5.0, 2)
 
-    wings(m, (1.4, 29.6, 2.4), 15.0, 12.5, 11.0, 6.0, lift=.3, sweep=28, seed=2, spread=2)
+    wings(m, (1.4, 29.6, 2.4), 15.0, 12.0, 11.0, 6.0, lift=-.6, sweep=24, seed=2, spread=1)
 
     for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
         sh, el = m.bones[f"{side}Arm"]["pivot"], m.bones[f"{side}Forearm"]["pivot"]
@@ -529,7 +561,7 @@ def arqueiro():
     arc(m)
     legs(m, 1.6, 1.4, 2.2, 50)
     arqueiro_anims(m)
-    B.write(m)
+    finish(m)
 
 
 def arc(m):
@@ -699,18 +731,18 @@ def arqueiro_anims(m):
 # ================================================================ 3. ENREDADEIRA
 # raízes: (x, z) na saída da saia; (x, y, z) do meio; (x, y, z) da ponta (nós intermediários em zigue-zague)
 ROOTS = (
-    ((2.4, -1.4), (5.0, 8.4, -2.6), (9.2, 3.6, -3.4)),
-    ((-2.4, -1.4), (-5.2, 8.0, -2.4), (-9.0, 4.4, -2.0)),
-    ((.9, -2.0), (1.6, 7.2, -3.6), (4.4, 1.4, -4.2)),
-    ((-.9, -2.0), (-2.2, 6.8, -3.2), (-3.6, .8, -3.0)),
-    ((2.8, .2), (5.6, 9.6, .6), (8.6, 7.4, 1.0)),
-    ((-2.8, .2), (-5.4, 7.6, .4), (-7.6, 1.6, .8)),
-    ((1.6, 1.6), (3.6, 7.0, 3.0), (6.0, 1.8, 3.6)),
-    ((-1.6, 1.6), (-3.2, 7.8, 3.2), (-5.8, 4.6, 4.8)),
-    ((0, .2), (.6, 7.0, .2), (-.6, .7, .6)),
-    ((0, 1.8), (-.4, 7.4, 3.4), (1.8, 2.4, 5.2)),
+    ((2.4, -1.4), (5.6, 7.6, -2.9), (9.9, 1.8, -3.7)),
+    ((-2.4, -1.4), (-5.8, 7.2, -2.6), (-9.6, 2.4, -2.2)),
+    ((0.9, -2.0), (1.8, 6.4, -3.7), (4.5, 0.7, -4.4)),
+    ((-0.9, -2.0), (-2.5, 6.0, -3.3), (-3.8, 0.4, -3.1)),
+    ((2.8, 0.2), (6.5, 9.2, 0.7), (9.9, 5.6, 1.1)),
+    ((-2.8, 0.2), (-5.8, 6.8, 0.4), (-8.3, 0.9, 0.9)),
+    ((1.6, 1.6), (3.8, 6.4, 3.3), (6.0, 0.9, 4.0)),
+    ((-1.6, 1.6), (-3.4, 7.0, 3.3), (-5.8, 3.0, 4.8)),
+    ((0, 0.2), (0.7, 6.2, 0.2), (-0.7, 0.4, 0.7)),
+    ((0, 1.8), (-0.4, 6.6, 3.5), (2.0, 1.2, 5.3)),
 )
-ROOT_Y = 13.6
+ROOT_Y = 14.0
 
 
 def enredadeira():
@@ -720,7 +752,7 @@ def enredadeira():
     m.bone("head", "body", (0, 28.4, 0))
     for side, s in (("right", 1), ("left", -1)):
         sh = (3.4 * s, 27.0, .2)
-        el, ha = ((6.0, 23.0, .4), (8.6, 19.6, -1.2)) if s > 0 else ((-5.6, 22.6, -.4), (-5.6, 23.6, -5.0))
+        el, ha = ((6.6, 23.6, .4), (9.8, 20.4, -1.2)) if s > 0 else ((-5.6, 22.6, -.4), (-5.6, 23.6, -5.0))
         m.bone(f"{side}Arm", "body", sh, tip=el)
         m.bone(f"{side}Forearm", f"{side}Arm", el, tip=ha)
     m.bone("hairB", "body", (0, 33, 2.6))
@@ -745,48 +777,50 @@ def enredadeira():
         scrap(m, "skirtF", f"saia{i}", (x * 1.05, 18.9, -4.2 + abs(x) * .12), 2.6, 4.2, 5 + i, rz)
     scrap(m, "skirtB", "costas", (1.6, 19.0, 3.2), 2.4, 3.2, 9, -6)
     # saia curta de folhas/trapos sobre as raízes
-    m.box("skirtF", "saia_f", (-3.3, 11.8, -2.9), (3.3, 19.6, -2.1), cloth(GREEN, 1, (1, 5, 0, 7, 3, 4)),
+    m.box("skirtF", "saia_f", (-3.3, 12.8, -2.9), (3.3, 19.6, -2.1), cloth(GREEN, 1, (1, 5, 0, 7, 3, 4)),
           rot=[10, 0, 0], pivot=[0, 19.4, -2.2])
     m.box("skirtF", "saia_f2", (-2.0, 13.4, -3.3), (2.0, 19.2, -2.7), cloth(GREEN_L, 3, (2, 4, 0, 5)),
           rot=[9, 0, 0], pivot=[0, 19.2, -2.6])
-    m.box("skirtB", "saia_b", (-3.3, 11.4, 2.0), (3.3, 19.8, 2.8), cloth(GREEN_D, 2, (2, 7, 0, 5, 3)),
+    m.box("skirtB", "saia_b", (-3.3, 12.4, 2.0), (3.3, 19.8, 2.8), cloth(GREEN_D, 2, (2, 7, 0, 5, 3)),
           rot=[-11, 0, 0], pivot=[0, 19.4, 2.2])
     for s, t, bone in ((1, "r", "skirtR"), (-1, "l", "skirtL")):
         m.cbox(bone, f"saia_lado_{t}", (3.8 * s, 16.0, 0), (.9, 8.0, 4.8), cloth(GREEN, 3 + s, (1, 5, 0, 3, 6)),
                rot=[0, 0, 17 * s])
     # raízes: cepa central + dez cadeias de dois ossos
-    m.box("roots", "cepa", (-2.8, 10.6, -1.8), (2.8, 18.0, 1.8), bark(ROOT, ROOT_L, 2))
+    m.box("roots", "cepa", (-2.2, 11.6, -1.5), (2.2, 18.0, 1.5), bark(ROOT, ROOT_L, 2))
     for i, (start, mid, end) in enumerate(ROOTS):
-        p0 = (start[0], ROOT_Y - (i % 3) * .7, start[1])
+        p0 = (start[0] * .85, ROOT_Y - (i % 3) * .7, start[1])
         jit = lambda a, b, k: tuple((x + y) / 2 + d for x, y, d in zip(a, b, k))
         sg = 1 if i % 2 else -1
-        q1 = jit(p0, mid, (1.1 * sg, .2, -.6 * sg))
-        q2 = jit(mid, end, (-1.2 * sg, .3, .7 * sg))
         a, b = f"root{i}a", f"root{i}b"
+        ux, uz = B.unit([end[0], end[2] + .01])
+        mid = (mid[0] - 1.5 * ux, mid[1] - .4, mid[2] - 1.5 * uz)  # joelho para dentro: ziguezague visível
         m.bone(a, "roots", p0, tip=mid)
         m.bone(b, a, mid, tip=end)
         br = bark(ROOT if i % 3 else THORN, ROOT_L, 10 + i)
-        w = 1.8 if i % 3 else 1.5
-        m.seg(a, f"raiz{i}_0", p0, q1, w, w, br, .45)
-        m.seg(a, f"raiz{i}_1", q1, mid, w * .85, w * .85, br, .4)
-        if i < 5:
-            m.seg(b, f"raiz{i}_2", mid, q2, w * .68, w * .68, br, .35)
-            m.seg(b, f"raiz{i}_3", q2, end, w * .48, w * .48, br, .25)
-        else:  # raízes de trás/fundo: um só trecho final, mais grosso
-            m.seg(b, f"raiz{i}_2", mid, end, w * .58, w * .58, br, .35)
+        w = 1.65 if i % 3 else 1.4
+        q1 = jit(p0, mid, (2.1 * sg * abs(uz) + 2.4 * ux, .2, -2.1 * sg * abs(ux) + 2.4 * uz))
+        q2 = jit(mid, end, (-2.2 * sg * abs(uz), .5, 2.2 * sg * abs(ux)))
+        if i < 5:  # quatro trechos, a ponta enrolada para cima
+            hook = (end[0] + 1.8 * ux - .9 * sg * uz, end[1] + 1.5, end[2] + 1.8 * uz + .9 * sg * ux)
+            chain_ = ((a, p0, q1, w), (a, q1, mid, w * .85), (b, mid, end, w * .65), (b, end, hook, w * .48))
+        else:
+            chain_ = ((a, p0, mid, w * .95), (b, mid, q2, w * .72), (b, q2, end, w * .52))
+        for k, (bone, u0, u1, wk) in enumerate(chain_):
+            m.seg(bone, f"raiz{i}_{k}", u0, u1, wk, wk, br, .42)
 
     # cabeça: rosto, cabelo escuro comprido, orelhas, coroa
-    smile = pix(["...........",
-                 "hhhh...hhhh",
-                 "h..d...d..h",
-                 "kkkk...kkkk",
-                 "kEWk...kWEk",
-                 "kEEk...kEEk",
-                 "kkkk.d.kkkk",
-                 ".....d.....",
-                 "m.........m",
-                 "mtmtmtmtmtm",
-                 ".mtmtmtmtm."], dict(EYES, h="181512"), flesh(SKIN_L, 6), glow="EW")
+    smile = pix(["hhhhh..hhhhh",
+                 "hh.d....d.hh",
+                 ".kkkk..kkkk.",
+                 ".kEWk..kWEk.",
+                 ".kEEk..kEEk.",
+                 ".kkkk..kkkk.",
+                 ".....dd.....",
+                 ".m........m.",
+                 ".mmmmmmmmmm.",
+                 ".mtmtmtmtmm.",
+                 "..mtmtmtmm.."], dict(EYES, h="181512"), flesh(SKIN_L, 6), glow="EW")
     hair = folds("24201c", 9, 1.3)
     hair_t = ragged(folds("2c2721", 5, 1.3), (3, 0, 6, 1, 4, 2))
     m.box("head", "rosto", (-3.0, 29.2, -3.0), (3.0, 34.8, 1.6), per(flesh(SKIN, 7), north=smile, up=hair))
@@ -796,7 +830,7 @@ def enredadeira():
     for s, t in ((1, "r"), (-1, "l")):
         x0, x1 = sorted((2.9 * s, 3.8 * s))
         m.box("head", f"cabelo_lado_{t}", (x0, 27.0, -.9), (x1, 35.0, 1.8), hair_t)
-        x0, x1 = sorted((2.95 * s, 3.85 * s))
+        x0, x1 = sorted((3.15 * s, 3.95 * s))
         m.box("head", f"mecha_{t}", (x0, 24.4, -3.3), (x1, 34.6, -2.55), hair_t)
         ear = ["o....", "ooo..", ".oppo", "..ooo"]
         x0, x1 = sorted((3.4 * s, 5.4 * s))
@@ -834,7 +868,7 @@ def enredadeira():
     m.box("flower", "flor_miolo", (fx - 1.3, fy + 3.0, fz - 1.3), (fx + 1.3, fy + 5.6, fz + 1.3), mott("3f2a3c", 1.2, 14))
     for i, (dx, dy, dz, rx, rz) in enumerate(((1.45, 4.1, 0, 0, -22), (-1.45, 4.0, 0, 0, 24), (0, 4.0, -1.45, -24, 0),
                                               (0, 4.1, 1.45, 22, 0), (.2, 5.9, -.1, 8, -10))):
-        size = (.8, 2.4, 2.0) if dx and abs(dx) > 1 else (2.0, 2.4, .8) if dz and abs(dz) > 1 else (1.8, .9, 1.8)
+        size = (1.0, 2.9, 2.4) if dx and abs(dx) > 1 else (2.4, 2.9, 1.0) if dz and abs(dz) > 1 else (2.2, 1.0, 2.2)
         m.cbox("flower", f"flor_petala{i}", (fx + dx, fy + dy, fz + dz), size, petal, rot=[rx, 0, rz])
     m.cbox("flower", "flor_brasa", (fx, fy + 5.0, fz - 1.4), (.9, .9, .5), glow("7ef06a"))
     m.bone("sparks", "flower", (fx, fy + 4.6, fz))
@@ -843,7 +877,7 @@ def enredadeira():
                                           (3.0, -.6, 1.0, .5))):
         m.cbox("sparks", f"faisca{i}", (fx + dx, fy + 4.6 + dy, fz + dz), (sz, sz, sz), glow())
     enredadeira_anims(m)
-    B.write(m)
+    finish(m)
 
 
 def enredadeira_anims(m):
