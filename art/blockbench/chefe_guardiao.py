@@ -258,10 +258,10 @@ GATHER = dict(rh=[13, 33, -17], rp=[1, -.4, .3], lh=[-7, 31, -17], lp=[-1, -.4, 
               body_r=[-12, 0, 0], body_p=[0, -2.6, 0], head_r=[6, 0, 0], core=1.15)
 HIGH = dict(rh=[6.5, 53.5, -3.0], rp=[1, -.1, 0], lh=[-.5, 51.5, -3.5], lp=[-1, -.1, 0], sa=[.16, .86, .5],
             plant=0, body_r=[9, 0, 0], body_p=[0, .6, 1.4], head_r=[-6, 0, 0], core=1.45, pr=[0, 0, 24],
-            pl=[0, 0, -24], lf=[-1.6, 0, 4.0], rf=[1.6, 0, -3.0])
+            pl=[0, 0, -24], lf=[-1.6, 0, 4.0], rf=[1.6, 0, -5.0])
 MID = dict(rh=[8.0, 40, -20], rp=[1, -.5, .2], lh=[-3, 38, -20], lp=[-1, -.5, .2], sa=[0, .35, -.94], plant=0,
            body_r=[-12, 0, 0], body_p=[0, -1.5, -1.5], core=1.45, pr=[0, 0, 10], pl=[0, 0, -10], lf=[-1.6, 0, 4.0],
-           rf=[1.6, 0, -4.5])
+           rf=[1.6, 0, -5.0])
 SLAM = dict(rh=[7.0, 19.0, -18.5], rp=[1, .3, .4], lh=[-2.5, 19.0, -18.0], lp=[-1, .3, .4], sa=[-.04, -.4, -.92],
             plant=1, body_r=[-27, 0, 0], body_p=[0, -5.0, -3.0], head_r=[20, 0, 0], core=1.3, lf=[-1.6, 0, 4.0],
             rf=[1.6, 0, -5.0], pr=[-10, 0, 4], pl=[-10, 0, -4])
@@ -312,9 +312,14 @@ def clips(m):
     bake(m, "idle", 2.2, "loop", idle, pf)
     bake(m, "move", .9, "loop", move, pf)
     bake(m, "windup_cone", 1.0, "once", windup2, pf)
+    DEEP = dict(SLAM, body_p=[0, -5.4, -3.2])
     bake(m, "attack_cone", .2, "once", keys([(0, END_HIGH), (1 / 24, MID, "lin"), (2 / 24, SLAM, "lin"),
-                                             (3 / 24, dict(SLAM, body_p=[0, -5.4, -3.2]), "out"),
-                                             (.2, GUARD, "io")]), pf)
+                                             (3 / 24, DEEP, "out"), (.2, DEEP, "lin")]), pf, after="windup_cone")
+    # fica cravado (janela para o jogador), arranca a lâmina e volta à guarda
+    PULL = dict(SLAM, body_p=[0, -3.0, -1.5], body_r=[-18, 0, 0], head_r=[10, 0, 0], rh=[11, 25, -16], lh=[-10, 21, -14],
+                sa=[.1, -.45, -.89], core=1.0)
+    bake(m, "recovery_cone", .9, "once", keys([(0, DEEP), (8 / 24, dict(DEEP, body_p=[0, -5.0, -3.0], core=.9), "io"),
+                                               (15 / 24, PULL, "io"), (.9, GUARD, "io")]), pf, after="attack_cone")
     HURT = dict(body_r=[9, -9, -4], body_p=[0, -.6, 2.4], head_r=[-12, 12, 6], rh=[19, 24, -2], lh=[-19, 25, 0],
                 plant=0, sa=[0, -.4, -.9], core=.75, pr=[0, 0, 8], pl=[0, 0, -12])
     bake(m, "hit", .25, "once", keys([(0, GUARD), (2 / 24, HURT, "out"), (.25, GUARD, "io")]), pf)
@@ -387,7 +392,7 @@ def death(m, pf):
     m.clips["death"] = (1.3, "hold", frames)
 
 
-ORDER = ("windup_cone", "attack_cone", "hit", "death", "idle", "move")
+ORDER = ("windup_cone", "attack_cone", "recovery_cone", "hit", "death", "idle", "move")
 
 
 def main(check=False):
@@ -400,6 +405,7 @@ def main(check=False):
         res = C.measure(m, feet=[(f"{s}Foot", m.limbs[s]["an"]) for s in ("right", "left")], weapon=blade, body=solid,
                         joins=[("windup_cone", "attack_cone")])
         C.report(m, res)
+        C.euler_report(m, [("windup_cone", "attack_cone", "recovery_cone")], "windup_cone")
     return m
 
 

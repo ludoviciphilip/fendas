@@ -414,7 +414,7 @@ def drape(m, pose, prev, q):
             break
     for up in (0, .15, .3, .5, .75, 1.0, 1.4, 2.0):
         dirs = [[d[0], d[1] + up * f, d[2] - up * f * .7] for d, f in ((q["c1"], .4), (q["c2"], .8), (q["hk"], 1.0))]
-        C.chain(m, pose, prev, CHAIN, dirs, [0, -1, 0], floor=2.0)
+        C.chain(m, pose, prev, CHAIN, dirs, [0, -1, 0], floor=2.0, heading=-1.0)
         if C.low_of(m, pose, lambda c: c["bone"] in CHAIN) >= -.05:
             break
 
@@ -455,13 +455,13 @@ def Q(**k):
 
 GUARD = {}
 # golpe: espada erguida atrás do ombro direito, tronco torcido
-SL_HIGH = dict(rh=[14.0, 46.0, 1.0], rp=[1, -.2, .5], lh=[-8, 30, -13], lp=[-1, -.3, .3], sa=[.45, .62, .64],
+SL_HIGH = dict(rh=[14.0, 46.0, 1.0], rp=[1, -.6, -.3], lh=[-8, 30, -13], lp=[-1, -.3, .3], sa=[.45, .62, .64],
                sb=[0, 0, 1], body_r=[-4, -34, -6], body_p=[0, -1.0, 1.6], head_r=[6, 26, 4], jaw=-14,
                rf=[3.0, 0, -6.0], lf=[-3.0, 0, 4.0], cape=[.2, .3, .42, .6], c1=[-.2, -1, .1])
-SL_MID = dict(rh=[11.0, 35.0, -17.0], rp=[1, -.2, .2], lh=[-12, 27, -6], sa=[.25, .28, -.93], sb=[.3, -1, -.2],
+SL_MID = dict(rh=[11.0, 35.0, -17.0], rp=[.3, 0, 1], lh=[-12, 27, -6], sa=[.25, .28, -.93], sb=[.3, -1, -.2],
               body_r=[-17, 0, 0], body_p=[0, -2.6, -2.0], head_r=[10, 0, 0], jaw=-22, rf=[3.0, 0, -6.0],
               lf=[-3.0, 0, 4.0], cape=[.3, .5, .7, .9])
-SL_HIT = dict(rh=[1.0, 24.0, -16.5], rp=[1, .2, .2], lh=[-15, 27, 2], lp=[-1, 0, .6], sa=[-.62, -.55, -.56],
+SL_HIT = dict(rh=[1.0, 24.0, -16.5], rp=[.3, -1, .3], lh=[-15, 27, 2], lp=[-1, 0, .6], sa=[-.62, -.55, -.56],
               sb=[.6, -.8, 0], body_r=[-24, 30, 5], body_p=[0, -4.0, -3.0], head_r=[14, -22, -4], jaw=-24,
               rf=[3.0, 0, -6.0], lf=[-3.0, 0, 4.0], cape=[.45, .7, .95, 1.2], cx=[.1, .18, .28, .4])
 # invocação: gancho erguido ao céu, espada cravada à frente, cabeça baixa
@@ -472,7 +472,7 @@ CAST = dict(lh=[-9.0, 20.0, -17.0], lp=[-1, .3, .3], rh=[16.0, 25.0, -8.0], sa=[
             body_p=[0, -7.0, -2.5], head_r=[26, 14, 0], jaw=-30, c1=[0, -.55, -.83], c2=[0, -.6, -.8],
             hk=[.1, -.5, -.86], rf=[2.0, 0, 4.0], lf=[-2.0, 0, -8.0], cape=[.5, .75, .95, 1.2])
 # grito: braços abertos em cruz, peito para fora, cabeça jogada para trás
-SHOUT_W = dict(rh=[23.0, 39.0, 2.0], rp=[.2, -1, .4], lh=[-23.0, 39.0, 2.0], lp=[-.2, -1, .4], sa=[.93, .34, -.1],
+SHOUT_W = dict(rh=[23.0, 39.0, 2.0], rp=[1, -.3, .4], lh=[-23.0, 39.0, 2.0], lp=[-1, -.3, .4], sa=[.93, .34, -.1],
                sb=[0, 0, 1], body_r=[14, 0, 0], body_p=[0, .2, 1.8], head_r=[20, 0, 0], jaw=-16,
                rf=[3.0, 0, -2.0], lf=[-3.0, 0, 2.0], c1=[-.3, -1, 0], cape=[.06, .12, .18, .3])
 SHOUT = dict(rh=[18.0, 24.0, 7.0], rp=[1, .2, .8], lh=[-18.0, 24.0, 7.0], lp=[-1, .2, .8], sa=[.8, -.2, .56],
@@ -532,27 +532,34 @@ def clips(m):
                  cx=[.02 * s, .05 * s, .08 * math.sin(C.TAU * (u - .15)), .12 * math.sin(C.TAU * (u - .25))],
                  tab=-4 + 6 * w(.15))
 
-    def once(name, length, ks, fx=None, lift=2.4):
+    def once(name, length, ks, fx=None, lift=2.4, after=None):
         base = keys(ks, lift)
-        bake(m, name, length, "once", (lambda t: fx(t, base(t))) if fx else base, pf)
+        bake(m, name, length, "once", (lambda t: fx(t, base(t))) if fx else base, pf, after=after)
 
     bake(m, "idle", 2.6, "loop", idle, pf)
     bake(m, "move", 1.1, "loop", move, pf)
 
+    SL_END = dict(SL_HIT, rh=[-1, 21, -15], body_p=[0, -4.6, -3.2])
     sl_end = dict(SL_HIGH, rh=[14.5, 46.5, 2.0], body_r=[-2, -38, -7])
     once("windup_slash", .6, [(0, GUARD), (5 / 24, dict(SL_HIGH, rh=[20, 33, -4], sa=[.9, 0, .2], body_r=[-10, -18, -3]), "io"),
                               (11 / 24, SL_HIGH, "out"), (.6, sl_end, "io")])
     once("attack_slash", .3, [(0, sl_end), (2 / 24, SL_MID, "lin"), (3 / 24, SL_HIT, "lin"),
                               (4 / 24, dict(SL_HIT, rh=[-1, 21, -15], body_p=[0, -4.6, -3.2]), "out"),
-                              (5.5 / 24, dict(rh=[7, 21, -16], sa=[0, -.5, -.87], sb=[1, -.2, 0], body_r=[-22, 10, 0]), "lin"), (.3, GUARD, "lin")])
+                              (.3, SL_END, "io")], after="windup_slash")
+    once("recovery_slash", .4, [(0, SL_END), (4 / 24, dict(rh=[7, 21, -16], sa=[0, -.5, -.87], sb=[1, -.2, 0],
+                                                         body_r=[-23, 10, 0]), "io"), (.4, GUARD, "io")], after="attack_slash")
 
     sum_end = dict(SUM, lh=[-15.5, 50.5, -4], body_r=[-1, 12, 5], head_r=[-15, -7, 0])
     once("windup_summon", 1.0, [(0, GUARD), (6 / 24, dict(SUM, lh=[-21, 33, -10], plant=.6, c1=[-.3, -1, -.2]), "io"),
                                 (16 / 24, SUM, "out"), (1.0, sum_end, "io")],
          lambda t, q: shake(q, t, .35, ("lh",)) if .68 < t < .99 else q)
+    CAST_END = dict(CAST, body_p=[0, -7.6, -2.8])
     once("cast_summon", .6, [(0, sum_end), (3 / 24, dict(SUM, lh=[-17, 40, -15], rh=[11, 27, -14], sa=[.5, -.85, -.2], body_r=[-12, 0, 0], c1=[0, -.3, -.95],
                                                          c2=[0, -.6, -.8], plant=.5), "in"),
-                             (6 / 24, CAST, "in"), (9 / 24, dict(CAST, body_p=[0, -7.6, -2.8]), "out"), (.6, GUARD, "io")])
+                             (6 / 24, CAST, "in"), (9 / 24, CAST_END, "out"), (.6, CAST_END, "lin")], after="windup_summon")
+    once("recovery_summon", .5, [(0, CAST_END), (5 / 24, dict(rh=[13, 25, -13], sa=[.6, -.75, -.3], lh=[-13, 23, -13],
+                                                             body_r=[-27, -6, 0], body_p=[0, -4, -1]), "io"),
+                                 (.5, GUARD, "io")], after="cast_summon")
 
     sh_end = dict(SHOUT_W, head_r=[26, 0, 0], body_r=[17, 0, 0], jaw=-22)
     once("windup_shout", 1.0, [(0, GUARD), (7 / 24, dict(SHOUT_W, rh=[17, 26, -9], lh=[-17, 26, -9], sa=[.8, -.3, -.5],
@@ -567,19 +574,24 @@ def clips(m):
             q["cp"] = [.25 * s, 0, 0]
             q = shake(q, t, .4)
         return q
+    SPENT = dict(SHOUT, rh=[16, 23, -2], lh=[-16, 24, -2], sa=[.7, -.45, -.3], body_r=[-28, 0, 0], head_r=[18, 0, 0],
+                 jaw=-12, cape=[.3, .45, .6, .9], c1=[0, -1, .1], c2=[0, -1, .1], hk=[0, -1, 0])
     once("attack_shout", 1.4, [(0, sh_end), (6 / 24, dict(SHOUT_W, body_r=[0, 0, 0], body_p=[0, -1.5, 0], head_r=[24, 0, 0],
                                                           jaw=-28, rh=[25, 36, 0], lh=[-25, 36, 0]), "in"),
                                (12 / 24, SHOUT, "in"), (26 / 24, dict(SHOUT, body_r=[-32, 0, 0]), "lin"),
-                               (1.4, GUARD, "io")], roar)
+                               (1.4, SPENT, "io")], roar, after="windup_shout")
+    once("recovery_shout", .4, [(0, SPENT), (.4, GUARD, "io")], after="attack_shout")
 
     ch_end = dict(CH_W, rh=[12.5, 24.5, 10.0], body_p=[0, -9.0, 1.8])
     once("windup_charge", 1.0, [(0, GUARD), (7 / 24, dict(CH_W, rh=[17, 28, -3], sa=[.3, 0, -.95], body_p=[0, -4, 0],
                                                           lf=[-2, 0, -5], rf=[2, 0, 4]), "io"),
                                 (15 / 24, CH_W, "io"), (1.0, ch_end, "io")],
          lambda t, q: shake(q, t, .3, ("rh",)) if .66 < t < .99 else q)
+    CH_END = dict(CH_HIT, body_p=[0, -7.8, -8.6])
     once("attack_charge", .5, [(0, ch_end), (2 / 24, dict(CH_HIT, rh=[11, 27, -8], body_p=[0, -8, -3]), "in"),
-                               (5 / 24, CH_HIT, "lin"), (7 / 24, dict(CH_HIT, body_p=[0, -7.8, -8.6]), "out"),
-                               (.5, GUARD, "io")], lift=1.4)
+                               (5 / 24, CH_HIT, "lin"), (7 / 24, CH_END, "out"),
+                               (.5, CH_END, "lin")], lift=1.4, after="windup_charge")
+    once("recovery_charge", .4, [(0, CH_END), (.4, GUARD, "io")], after="attack_charge")
 
     UP = dict(rh=[9.0, 53.0, -5.0], rp=[1, -.2, .2], sa=[.05, 1, -.05], sb=[1, 0, 0], lh=[-20, 36, -6], lp=[-.3, -1, .3],
               body_r=[10, 0, 0], head_r=[18, 0, 0], jaw=-34, body_p=[0, 0, 1], rf=[3, 0, -1], lf=[-3, 0, 2],
@@ -661,8 +673,11 @@ def death(m, pf):
     m.clips["death"] = (2.0, "once", frames)
 
 
-ORDER = ("idle", "move", "windup_slash", "attack_slash", "windup_summon", "cast_summon", "windup_shout",
-         "attack_shout", "windup_charge", "attack_charge", "enrage_phase2", "enrage_phase3", "hit", "death")
+ORDER = ("idle", "move", "windup_slash", "attack_slash", "recovery_slash", "windup_summon", "cast_summon",
+         "recovery_summon", "windup_shout", "attack_shout", "recovery_shout", "windup_charge", "attack_charge",
+         "recovery_charge", "enrage_phase2", "enrage_phase3", "hit", "death")
+CHAINS = [("windup_slash", "attack_slash", "recovery_slash"), ("windup_summon", "cast_summon", "recovery_summon"),
+          ("windup_shout", "attack_shout", "recovery_shout"), ("windup_charge", "attack_charge", "recovery_charge")]
 JOINS = [("windup_slash", "attack_slash"), ("windup_summon", "cast_summon"), ("windup_shout", "attack_shout"),
          ("windup_charge", "attack_charge")]
 
@@ -677,6 +692,7 @@ def main(check=False):
         res = C.measure(m, feet=[(f"{s}Foot", m.limbs[s]["an"]) for s in ("right", "left")], weapon=blade_, body=solid,
                         joins=JOINS)
         C.report(m, res)
+        C.euler_report(m, CHAINS, "windup_slash")
     return m
 
 

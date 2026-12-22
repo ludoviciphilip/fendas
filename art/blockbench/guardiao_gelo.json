@@ -5,6 +5,7 @@
   "animations": [
     "windup_cone",
     "attack_cone",
+    "recovery_cone",
     "hit",
     "death",
     "idle",
