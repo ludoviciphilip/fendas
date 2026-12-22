@@ -9,12 +9,12 @@ from PIL import Image
 from gen_retratos import OUT, RACAS, REPO, render
 
 FIGURA = {0: 1, 1: 0, 2: 2, 3: 0, 4: 3, 5: 4}  # papel que representa cada povo; igual a FIGURA em src/ui/menu.ts
-W, H = 240, 320
-CONCEITO = REPO / "docs/privado/ui/origem_1.webp"
+W, H = 480, 640
+ICONES = REPO / "addon/scripts/ui_icones"  # nove ícones em alta, fundo já recortado
 
 
 def figura(i, p):
-    im = render(f"npc/npc_{RACAS[i]}_r{p}.bbmodel")
+    im = render(f"npc/npc_{RACAS[i]}_r{p}.bbmodel", 1500, preset="icon")  # "icon" não projeta sombra: a borda dela entortava o corpo
     k = min((W - 8) / im.width, (H - 8) / im.height)
     im = im.resize((round(im.width * k), round(im.height * k)), Image.Resampling.LANCZOS)
     s = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -23,20 +23,23 @@ def figura(i, p):
 
 
 def icones():
-    """os nove ícones saem do concept aprovado, reduzidos à grade de pixels dele"""
-    im = Image.open(CONCEITO).convert("RGB")
-    k = im.width / 1376
     for n in range(9):
-        x, y = 133 + 160.3 * (n % 3), 143 + 176.8 * (n // 3)
-        c = im.crop([round(v * k) for v in (x + 11, y + 11, x + 123, y + 123)]).resize((40, 40), Image.Resampling.BOX).convert("RGBA")
-        c.putdata([(r, g, b, 0) if max(r, g, b) < 52 else (r, g, b, 255) for r, g, b, _ in c.getdata()])
-        if n == 1:  # no concept o Mago está selecionado: tira a moldura acesa e o fundo claro da borda
-            for px in range(40):
-                for py in range(40):
-                    r, g, b, _ = c.getpixel((px, py))
-                    if min(px, py, 39 - px, 39 - py) < 4 or max(r, g, b) < 75:
-                        c.putpixel((px, py), (r, g, b, 0))
-        c.resize((160, 160), Image.Resampling.NEAREST).save(OUT / f"fig_org{n}.png", optimize=True)
+        im = Image.open(ICONES / f"org{n}.png").convert("RGBA")
+        im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+        im.thumbnail((240, 240), Image.Resampling.LANCZOS)
+        q = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+        q.paste(im, ((256 - im.width) // 2, (256 - im.height) // 2))
+        q.save(OUT / f"fig_org{n}.png", optimize=True)
+    # o escudo do Minecraft não tem ícone de item, só a silhueta apagada do espaço vazio
+    P = {"o": (58, 38, 20), "m": (142, 100, 52), "l": (176, 130, 74), "f": (150, 152, 158), "b": (208, 210, 216)}
+    D = ["  oooooooooooo  ", "  offffffffffo  ", "  oflllmmlllfo  ", "  oflmmmmmmlfo  ", "  oflmmbbmmlfo  ", "  oflmbffbmlfo  ", "  oflmbffbmlfo  ", "  oflmmbbmmlfo  ",
+         "  oflmmmmmmlfo  ", "  oflmmmmmmlfo  ", "  offlmmmmlffo  ", "   offlmmlffo   ", "    offllffo    ", "     offffo     ", "      oooo      ", "                "]
+    e = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, l in enumerate(D):
+        for x, c in enumerate(l):
+            if c != " ":
+                e.putpixel((x, y), (*P[c], 255))
+    e.save(OUT / "kit_escudo.png")
 
 
 if __name__ == "__main__":

@@ -60,8 +60,8 @@ def busto(src: Path, dst: Path):
     dst.write_text(json.dumps(d))
 
 
-def render(rel: str) -> Image.Image:
-    a = {"file": f"blockbench/{rel}", "view": "three-quarter", "orthographic": True, "width": 1000, "height": 1000}
+def render(rel: str, lado: int = 1000, **extra) -> Image.Image:
+    a = {"file": f"blockbench/{rel}", "view": "three-quarter", "orthographic": True, "width": lado, "height": lado, **extra}
     r = subprocess.run([str(BB / "node_modules/.bin/bun"), "run", "headless/call.ts", "--root", str(REPO / "art"), "bbmodel_render", json.dumps(a)],
                        cwd=BB, capture_output=True, text=True, timeout=100, stdin=subprocess.DEVNULL)
     m = re.findall(r'(/[^"\s\\]+\.png)', r.stdout)

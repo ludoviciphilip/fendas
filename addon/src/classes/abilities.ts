@@ -149,7 +149,7 @@ const zones: Zone[] = [];
 def({
   id: "brado",
   name: "Brado de Guerra",
-  desc: "Resistência I para você, Força I para aliados e Fraqueza para inimigos em 8 blocos (6 s).",
+  desc: "Por 6 segundos, você resiste mais, os aliados a até 8 blocos batem mais forte e os inimigos enfraquecem.",
   st: 40,
   cd: 400,
   cast: (p) => {
@@ -178,7 +178,7 @@ def({
 def({
   id: "orbe",
   name: "Orbe Arcana",
-  desc: "Projétil teleguiado que explode (3 blocos). Dano 4 + 0,5×INT.",
+  desc: "Uma esfera que persegue o alvo e explode em 3 blocos. Causa 4 de dano, mais 0,5 por ponto de Intelecto.",
   mp: 20,
   cd: 30,
   cast: (p) => {
@@ -231,7 +231,7 @@ def({
 def({
   id: "luz",
   name: "Luz Restauradora",
-  desc: "Cura 4 + 0,4×FÉ de você e aliados em 6 blocos e remove Veneno/Wither.",
+  desc: "Cura você e os aliados a até 6 blocos e limpa Veneno e Decomposição. Cura 4 de vida, mais 0,4 por ponto de Fé.",
   mp: 30,
   cd: 300,
   cast: (p) => {
@@ -258,7 +258,7 @@ def({
 def({
   id: "saraivada",
   name: "Saraivada",
-  desc: "5 flechas em leque. Dano por flecha 3 + 0,3×DES.",
+  desc: "Dispara 5 flechas em leque. Cada uma causa 3 de dano, mais 0,3 por ponto de Destreza.",
   st: 35,
   cd: 200,
   cast: (p) => {
@@ -303,7 +303,7 @@ def({
 def({
   id: "passo_sombrio",
   name: "Passo Sombrio",
-  desc: "Teleporta para as costas do alvo (até 12 blocos) e fica invisível por 2 s.",
+  desc: "Você surge atrás de um alvo a até 12 blocos e fica invisível por 2 segundos.",
   st: 30,
   cd: 240,
   cast: (p) => {
@@ -331,7 +331,7 @@ def({
 def({
   id: "bosque",
   name: "Bosque Vivo",
-  desc: "Círculo de 5 blocos por 8 s: Regeneração II para aliados, Lentidão II para inimigos.",
+  desc: "Abre um círculo de 5 blocos por 8 segundos. Dentro dele, aliados regeneram vida e inimigos ficam lentos.",
   mp: 35,
   cd: 360,
   cast: (p) => {
@@ -349,7 +349,7 @@ def({
 def({
   id: "palma",
   name: "Palma Trovejante",
-  desc: "Soco que arremessa o alvo e quebra a postura dele. Dano 6 + 0,4×DES.",
+  desc: "Um soco que arremessa o alvo e quebra a postura dele. Causa 6 de dano, mais 0,4 por ponto de Destreza.",
   st: 30,
   cd: 160,
   cast: (p) => {
@@ -381,7 +381,7 @@ def({
 def({
   id: "maldicao",
   name: "Maldição Definhante",
-  desc: "Amaldiçoa o alvo por 8 s: Wither, +15% de dano recebido do grupo e explode em sombras ao morrer.",
+  desc: "Por 8 segundos, o alvo definha e recebe 15% mais dano do grupo. Se morrer assim, explode em sombras.",
   mp: 25,
   cd: 120,
   cast: (p) => {
@@ -408,7 +408,7 @@ def({
 def({
   id: "lanca_raios",
   name: "Lança de Raios",
-  desc: "Raio instantâneo em linha (16 blocos) que atravessa alvos. Dano 5 + 0,6×INT.",
+  desc: "Um raio em linha reta, de 16 blocos, que atravessa os alvos. Causa 5 de dano, mais 0,6 por ponto de Intelecto.",
   mp: 25,
   cd: 40,
   cast: (p) => {
@@ -465,7 +465,7 @@ def({
 def({
   id: "segundo_folego",
   name: "Segundo Fôlego",
-  desc: "Recupera 60% da stamina e 6 de vida na hora.",
+  desc: "Você recupera na hora 60% da stamina e 6 de vida.",
   cd: 1800,
   racial: true,
   cast: (p) => {
@@ -484,7 +484,7 @@ def({
 def({
   id: "passo_veu",
   name: "Passo do Véu",
-  desc: "Teletransporte de até 8 blocos para onde olha, atravessando e ferindo inimigos no caminho (4 + 0,3×DES).",
+  desc: "Você atravessa até 8 blocos na direção do olhar e fere quem estiver no caminho. Causa 4 de dano, mais 0,3 por ponto de Destreza.",
   st: 20,
   cd: 360,
   racial: true,
@@ -523,7 +523,7 @@ def({
 def({
   id: "forma_bestial",
   name: "Forma Bestial",
-  desc: "12 s de Força I, Velocidade II e Salto II; golpes leves custam metade. Habilidades de classe bloqueadas durante a forma.",
+  desc: "Por 12 segundos, você bate mais forte, corre e salta mais, e golpes leves gastam metade da stamina. As outras habilidades ficam bloqueadas.",
   cd: 1200,
   racial: true,
   cast: (p) => {
@@ -545,7 +545,7 @@ def({
 def({
   id: "encanto_feerico",
   name: "Encanto Feérico",
-  desc: "Inimigos em 6 blocos ficam enfeitiçados (lentos e fracos, 5 s); aliados ganham Regeneração I.",
+  desc: "Inimigos a até 6 blocos ficam lentos e fracos por 5 segundos, e os aliados regeneram vida.",
   mp: 25,
   cd: 800,
   racial: true,
@@ -571,7 +571,7 @@ def({
 def({
   id: "lufada",
   name: "Lufada",
-  desc: "Impulso para cima e para frente que empurra inimigos próximos — salva de quedas no vazio.",
+  desc: "O vento joga você para cima e para a frente e empurra os inimigos próximos. Também salva de uma queda no vazio.",
   st: 20,
   cd: 280,
   racial: true,
@@ -600,7 +600,7 @@ def({
 def({
   id: "nucleo",
   name: "Núcleo Sobrecarregado",
-  desc: "6 s de Resistência II e um pulso que empurra e fere todos ao redor (raio 4, dano 4 + 0,3×FOR).",
+  desc: "Um pulso empurra e fere todos a até 4 blocos, e você resiste muito mais por 6 segundos. Causa 4 de dano, mais 0,3 por ponto de Força.",
   st: 30,
   cd: 900,
   racial: true,

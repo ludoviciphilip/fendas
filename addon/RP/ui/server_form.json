@@ -307,7 +307,8 @@
                                 "source_property_name": "(#title_text - ('%.9s' * #title_text))",
                                 "target_property_name": "#nome"
                               }
-                            ]
+                            ],
+                            "localize": false
                           }
                         }
                       ]
@@ -426,7 +427,8 @@
                 "line_padding": 1,
                 "text_alignment": "left",
                 "anchor_from": "top_left",
-                "anchor_to": "top_left"
+                "anchor_to": "top_left",
+                "localize": false
               }
             }
           ]
@@ -642,7 +644,8 @@
                                 "binding_collection_name": "form_buttons",
                                 "binding_name": "#form_button_text"
                               }
-                            ]
+                            ],
+                            "localize": false
                           }
                         }
                       ]
@@ -819,7 +822,8 @@
                                 "source_property_name": "(#form_button_text - '~f~')",
                                 "target_property_name": "#texto"
                               }
-                            ]
+                            ],
+                            "localize": false
                           }
                         }
                       ]
@@ -1140,7 +1144,8 @@
                                 "source_property_name": "(#title_text - ('%.9s' * #title_text))",
                                 "target_property_name": "#nome"
                               }
-                            ]
+                            ],
+                            "localize": false
                           }
                         }
                       ]
@@ -1259,7 +1264,8 @@
                 "line_padding": 1,
                 "text_alignment": "left",
                 "anchor_from": "top_left",
-                "anchor_to": "top_left"
+                "anchor_to": "top_left",
+                "localize": false
               }
             }
           ],
@@ -1495,7 +1501,8 @@
                                 "binding_collection_name": "form_buttons",
                                 "binding_name": "#form_button_text"
                               }
-                            ]
+                            ],
+                            "localize": false
                           }
                         }
                       ]
@@ -1672,7 +1679,8 @@
                                 "source_property_name": "(#form_button_text - '~f~')",
                                 "target_property_name": "#texto"
                               }
-                            ]
+                            ],
+                            "localize": false
                           }
                         }
                       ]
@@ -1820,7 +1828,8 @@
                           "binding_collection_name": "form_buttons",
                           "binding_name": "#form_button_text"
                         }
-                      ]
+                      ],
+                      "localize": false
                     }
                   }
                 ]
@@ -1961,7 +1970,8 @@
                           "source_property_name": "(#form_button_text - '~f~')",
                           "target_property_name": "#texto"
                         }
-                      ]
+                      ],
+                      "localize": false
                     }
                   }
                 ]
@@ -2106,7 +2116,8 @@
                           "binding_collection_name": "form_buttons",
                           "binding_name": "#form_button_text"
                         }
-                      ]
+                      ],
+                      "localize": false
                     }
                   }
                 ]
@@ -2247,7 +2258,8 @@
                           "source_property_name": "(#form_button_text - '~f~')",
                           "target_property_name": "#texto"
                         }
-                      ]
+                      ],
+                      "localize": false
                     }
                   }
                 ]
@@ -2288,7 +2300,8 @@
               "binding_name": "#form_button_text"
             }
           ],
-          "line_padding": 1
+          "line_padding": 1,
+          "localize": false
         }
       }
     ]
@@ -2357,7 +2370,7 @@
               "escrito": {
                 "type": "panel",
                 "size": [
-                  "fill",
+                  "100% - 24px",
                   "100%c"
                 ],
                 "controls": [
@@ -2384,7 +2397,263 @@
                           "binding_name": "#form_button_text"
                         }
                       ],
-                      "line_padding": 1
+                      "line_padding": 1,
+                      "localize": false
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "fesc_parada": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "comum": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "controls": [
+            {
+              "botao@common.button": {
+                "$pressed_button_name": "button.form_button_click",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$button_focus_precedence": 0,
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons",
+                    "binding_name": "#form_button_text"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not (not ((#form_button_text - '~f~') = #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "controls": [
+                  {
+                    "default": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/esc_vazio",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "hover": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_botao_foco",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "pressed": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_botao_aperta",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ponto": {
+                      "type": "image",
+                      "texture": "textures/ui/fendas/dlg_traco",
+                      "size": [
+                        "100% - 40px",
+                        1
+                      ],
+                      "layer": 5,
+                      "keep_ratio": false
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "escolhido": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "controls": [
+            {
+              "botao@common.button": {
+                "$pressed_button_name": "button.form_button_click",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$button_focus_precedence": 10,
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons",
+                    "binding_name": "#form_button_text"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#form_button_text - '~f~') = #form_button_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "controls": [
+                  {
+                    "default": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/esc_marcado",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "hover": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_botao_foco",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "pressed": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_botao_aperta",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ponto": {
+                      "type": "image",
+                      "texture": "textures/ui/fendas/dlg_traco",
+                      "size": [
+                        "100% - 40px",
+                        1
+                      ],
+                      "layer": 5,
+                      "keep_ratio": false
                     }
                   }
                 ]
@@ -2654,7 +2923,8 @@
                                     }
                                   ],
                                   "anchor_from": "left_middle",
-                                  "anchor_to": "left_middle"
+                                  "anchor_to": "left_middle",
+                                  "localize": false
                                 }
                               }
                             ]
@@ -2865,7 +3135,8 @@
                                     }
                                   ],
                                   "anchor_from": "left_middle",
-                                  "anchor_to": "left_middle"
+                                  "anchor_to": "left_middle",
+                                  "localize": false
                                 }
                               }
                             ]
@@ -2907,7 +3178,8 @@
             0.8
           ],
           "line_padding": 1,
-          "text_alignment": "left"
+          "text_alignment": "left",
+          "localize": false
         }
       },
       {
@@ -2920,7 +3192,7 @@
         }
       },
       {
-        "habilidade": {
+        "caixa": {
           "type": "stack_panel",
           "orientation": "vertical",
           "size": [
@@ -2930,8 +3202,8 @@
           "collection_name": "form_buttons",
           "controls": [
             {
-              "i8@server_form.fesc_caixa": {
-                "collection_index": 8
+              "i9@server_form.fesc_caixa": {
+                "collection_index": 9
               }
             }
           ]
@@ -2942,34 +3214,25 @@
           "type": "panel",
           "size": [
             "100%",
-            5
+            4
           ]
         }
       },
       {
-        "historia": {
+        "parada": {
           "type": "stack_panel",
           "orientation": "vertical",
           "size": [
             "100%",
-            "100%c"
+            9
           ],
           "collection_name": "form_buttons",
           "controls": [
             {
-              "i9@server_form.fesc_texto": {
-                "collection_index": 9
+              "i10@server_form.fesc_parada": {
+                "collection_index": 10
               }
             }
-          ]
-        }
-      },
-      {
-        "v3": {
-          "type": "panel",
-          "size": [
-            "100%",
-            4
           ]
         }
       }
@@ -3098,7 +3361,8 @@
                                     0.69,
                                     0.36
                                   ],
-                                  "shadow": true
+                                  "shadow": true,
+                                  "localize": false
                                 }
                               }
                             ]
@@ -3582,7 +3846,8 @@
                                 "source_property_name": "(#title_text - ('%.9s' * #title_text))",
                                 "target_property_name": "#nome"
                               }
-                            ]
+                            ],
+                            "localize": false
                           }
                         },
                         {
@@ -3689,18 +3954,57 @@
                           }
                         },
                         {
-                          "nao": {
+                          "baixo": {
                             "type": "stack_panel",
-                            "orientation": "vertical",
+                            "orientation": "horizontal",
                             "size": [
                               "100%",
                               18
                             ],
-                            "collection_name": "form_buttons",
                             "controls": [
                               {
-                                "i7@server_form.fesc_volta": {
-                                  "collection_index": 7
+                                "pagina": {
+                                  "type": "stack_panel",
+                                  "orientation": "vertical",
+                                  "size": [
+                                    "50% - 2px",
+                                    "100%"
+                                  ],
+                                  "collection_name": "form_buttons",
+                                  "controls": [
+                                    {
+                                      "i8@server_form.fesc_volta": {
+                                        "collection_index": 8
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "v": {
+                                  "type": "panel",
+                                  "size": [
+                                    4,
+                                    "100%"
+                                  ]
+                                }
+                              },
+                              {
+                                "nao": {
+                                  "type": "stack_panel",
+                                  "orientation": "vertical",
+                                  "size": [
+                                    "50% - 2px",
+                                    "100%"
+                                  ],
+                                  "collection_name": "form_buttons",
+                                  "controls": [
+                                    {
+                                      "i7@server_form.fesc_volta": {
+                                        "collection_index": 7
+                                      }
+                                    }
+                                  ]
                                 }
                               }
                             ]
@@ -3893,7 +4197,8 @@
                         -1
                       ],
                       "anchor_from": "bottom_middle",
-                      "anchor_to": "bottom_middle"
+                      "anchor_to": "bottom_middle",
+                      "localize": false
                     }
                   }
                 ]
@@ -4076,7 +4381,8 @@
                         -1
                       ],
                       "anchor_from": "bottom_middle",
-                      "anchor_to": "bottom_middle"
+                      "anchor_to": "bottom_middle",
+                      "localize": false
                     }
                   }
                 ]
@@ -4112,7 +4418,8 @@
             0.8
           ],
           "line_padding": 1,
-          "text_alignment": "left"
+          "text_alignment": "left",
+          "localize": false
         }
       },
       {
@@ -4156,7 +4463,8 @@
                         0.0
                       ],
                       "anchor_from": "left_middle",
-                      "anchor_to": "left_middle"
+                      "anchor_to": "left_middle",
+                      "localize": false
                     }
                   }
                 ]
@@ -4324,6 +4632,24 @@
             4
           ]
         }
+      },
+      {
+        "parada": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "size": [
+            "100%",
+            9
+          ],
+          "collection_name": "form_buttons",
+          "controls": [
+            {
+              "i17@server_form.fesc_parada": {
+                "collection_index": 17
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -4450,7 +4776,8 @@
                                     0.69,
                                     0.36
                                   ],
-                                  "shadow": true
+                                  "shadow": true,
+                                  "localize": false
                                 }
                               }
                             ]
@@ -4949,7 +5276,8 @@
                                             "source_property_name": "(#title_text - ('%.9s' * #title_text))",
                                             "target_property_name": "#nome"
                                           }
-                                        ]
+                                        ],
+                                        "localize": false
                                       }
                                     },
                                     {
@@ -5589,7 +5917,8 @@
               "source_property_name": "(#title_text - ('%.9s' * #title_text))",
               "target_property_name": "#nome"
             }
-          ]
+          ],
+          "localize": false
         }
       },
       {
@@ -5629,7 +5958,8 @@
           ],
           "layer": 2,
           "line_padding": 1,
-          "text_alignment": "left"
+          "text_alignment": "left",
+          "localize": false
         }
       }
     ]
@@ -5780,7 +6110,8 @@
                     "binding_type": "collection",
                     "binding_collection_name": "form_buttons"
                   }
-                ]
+                ],
+                "localize": false
               }
             }
           ]

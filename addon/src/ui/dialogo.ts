@@ -1,6 +1,7 @@
 // Conversa com NPC: ponto único por onde passam as falas dos nômades.
 // Tela própria (scripts/gen_ui.py → RP/ui/server_form.json): aparece quando o título começa com MARCA + retrato de 4 letras.
 // Quem escolhe a janela padrão nas Opções recebe o formulário normal do jogo.
+import { semPct } from "./janela";
 import { Player } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { getData } from "../core/data";
@@ -30,8 +31,8 @@ export function paginas(t: string, max = PAGINA): string[] {
 }
 
 async function mostra(p: Player, titulo: string, corpo: string, respostas: string[]): Promise<number> {
-  const f = new ActionFormData().title(titulo).body(corpo);
-  for (const r of respostas) f.button(r);
+  const f = new ActionFormData().title(titulo).body(semPct(corpo));
+  for (const r of respostas) f.button(semPct(r));
   try {
     const res = await f.show(p);
     return res.canceled || res.selection === undefined ? -1 : res.selection;

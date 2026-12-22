@@ -9,7 +9,9 @@ const MARCA_COMPACTA = "fcmp:"; // linhas baixas: sete cabem sem rolar até na m
 export const FOCO = "~f~"; // começo do texto do botão que já abre selecionado
 /** cores escuras do Minecraft somem no azul-noite: cada uma vira a versão clara */
 const CLARA: Record<string, string> = { "0": "7", "1": "9", "2": "a", "3": "b", "4": "c", "5": "d", "8": "7" };
-export const clareia = (t: string) => t.replace(/§([0-58])/g, (_m, c: string) => "§" + CLARA[c]);
+/** o cliente some com o "%" dos formulários (MCPE-238783): escrito por extenso, sempre aparece */
+export const semPct = (t: string) => t.replace(/(\d)%/g, "$1 por cento");
+export const clareia = (t: string) => semPct(t).replace(/§([0-58])/g, (_m, c: string) => "§" + CLARA[c]);
 /** sem cor, e nunca começando com número: o cliente some com o título ao cortar a marca */
 const semCor = (t: string) => t.replace(/§./g, "").replace(/^(?=\d)/, "§r");
 
@@ -54,7 +56,7 @@ export class Janela {
   }
   async show(p: Player): Promise<{ canceled: boolean; selection?: number }> {
     const padrao = !!getData(p).uiPadrao;
-    const cor = padrao ? (t: string) => t : clareia;
+    const cor = padrao ? semPct : clareia;
     const f = new ActionFormData().title(padrao ? this.titulo : this.marca + this.rosto + semCor(this.titulo)).body(cor(this.corpo));
     this.botoes.forEach(([t, i], n) => {
       // o §r evita que o texto comece com número depois que o cliente tira a marca (ele sumiria da tela)

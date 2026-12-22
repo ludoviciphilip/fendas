@@ -2,8 +2,9 @@
 
 Os botões do formulário têm lugar fixo pelo índice, e alguns "botões" só carregam texto ou ícone (nunca viram botão na tela).
 Índices iguais aos de src/ui/escolha.ts:
-  povo   frac:  0-5 linhas | 6 confirmar | 7 voltar | 8 habilidade | 9 história
-  origem forg:  0-8 grade  | 9 confirmar | 10 voltar | 11 habilidade | 12-15 kit | 16 frase
+  povo   frac:  0-5 linhas | 6 confirmar | 7 voltar | 8 troca de página | 9 caixa | 10 parada
+  origem forg:  0-8 grade  | 9 confirmar | 10 voltar | 11 habilidade | 12-15 kit | 16 frase | 17 parada
+"parada": o controle só rola até onde existe algo para focar, então o fim de cada texto tem uma marca focável.
 """
 TEXTO = [0.91, 0.88, 0.8]
 DOURADO = [0.86, 0.69, 0.36]
@@ -99,9 +100,11 @@ def telas(g):
         "fesc_caixa": {**imagem("dlg_botao", ["100%", "100%c + 10px"], layer=1), "controls": [
             {"linha": {"type": "stack_panel", "orientation": "horizontal", "size": ["100% - 10px", "100%c"], "controls": [
                 {"lugar": {"type": "panel", "size": [24, 22], "controls": [{"icone": icone([20, 20], **canto("top_left"))}]}},
-                {"escrito": {"type": "panel", "size": ["fill", "100%c"], "controls": [{"t": rotulo(line_padding=1, shadow=False)}]}},
+                # largura em conta fechada: com "fill" o cliente mede o texto antes de saber a largura e a caixa sobra embaixo
+                {"escrito": {"type": "panel", "size": ["100% - 24px", "100%c"], "controls": [{"t": rotulo(line_padding=1, shadow=False)}]}},
             ]}},
         ]},
+        "fesc_parada": dupla(lambda sel: [{"ponto": imagem("dlg_traco", ["100% - 40px", 1], layer=5, keep_ratio=False)}], base="esc_vazio"),
         "fesc_vaga": {"type": "panel", "size": ["100%", "100%"], "bindings": [{**col, "binding_name": "#form_button_text"}, ve("(not (#form_button_text = '-'))", "#visible")],
                       "controls": [{"q": imagem("dlg_botao", ["100%", "100%"], layer=1)}, {"icone": icone([16, 16])}]},
         # ---------- povo ----------
@@ -114,8 +117,8 @@ def telas(g):
         ]),
         "frac_lista": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 6px", "100%c"], **canto("top_left"), "controls": [
             {"corpo": corpo}, {"v1": vao(5)},
-            {"habilidade": fixo(8, "fesc_caixa", ["100%", "100%c"])}, {"v2": vao(5)},
-            {"historia": fixo(9, "fesc_texto", ["100%", "100%c"])}, {"v3": vao(4)},
+            {"caixa": fixo(9, "fesc_caixa", ["100%", "100%c"])}, {"v2": vao(4)},
+            {"parada": fixo(10, "fesc_parada", ["100%", 9])},
         ]},
         "frac_conteudo": tela([
             {"lista": painel(["27%", "100%"], [{"coluna": coluna([
@@ -135,7 +138,9 @@ def telas(g):
                 {"nome": titulo}, {"v1": vao(3)}, {"traco": imagem("dlg_traco", ["100%", 1], layer=2, keep_ratio=False)}, {"v2": vao(5)},
                 {"rola": rolagem("frac_lista")}, {"v3": vao(4)},
                 {"sim": fixo(6, "fesc_acao", ["100%", 20])}, {"v4": vao(3)},
-                {"nao": fixo(7, "fesc_volta", ["100%", 18])},
+                {"baixo": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 18], "controls": [
+                    {"pagina": fixo(8, "fesc_volta", ["50% - 2px", "100%"])}, {"v": vao(4, "h")}, {"nao": fixo(7, "fesc_volta", ["50% - 2px", "100%"])},
+                ]}},
             ])}], "24")},
         ], [640, 350]),
         # ---------- origem ----------
@@ -150,6 +155,7 @@ def telas(g):
                 *({f"k{i}": {"type": "panel", "size": [25, 22], "controls": [{"c": fixo(12 + i, "fesc_vaga", [22, 22], **canto("left_middle"))}]}} for i in range(4)),
             ]}}, {"v2": vao(5)},
             {"habilidade": fixo(11, "fesc_caixa", ["100%", "100%c"])}, {"v3": vao(4)},
+            {"parada": fixo(17, "fesc_parada", ["100%", 9])},
         ]},
         "forg_conteudo": tela([
             {"grade": painel(["45%", "100%"], [{"coluna": coluna([

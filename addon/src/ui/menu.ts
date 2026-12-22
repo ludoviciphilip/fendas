@@ -165,28 +165,33 @@ export async function raceChangeMenu(p: Player): Promise<void> {
 /** quem representa cada povo na tela, na ordem de RACES (scripts/gen_figuras.py) */
 const FIGURA_POVO = ["r0p1", "r1p0", "r2p2", "r3p0", "r4p3", "r5p4"];
 const OURO = (s: string) => `§6${s}§r`;
-const custoDe = (a: { mp?: number; st?: number; cd: number }) => `§7${a.mp ? a.mp + " de mana" : a.st ? a.st + " de stamina" : "sem custo"}, recarga ${(a.cd / 20).toFixed(0)} s`;
+const custoDe = (a: { mp?: number; st?: number; cd: number }) => `§7${a.mp ? a.mp + " de mana" : a.st ? a.st + " de stamina" : "Sem custo"}. Recarga de ${String(a.cd / 20).replace(".", ",")} segundos.`;
 
 async function racePicker(p: Player, opts: RacePickOpts): Promise<void> {
   const d = getData(p);
   if (!d.uiPadrao) {
-    const i = await escolhe(p, "povo", Math.max(0, RACES.findIndex((r) => r.id === d.race)), (n) => {
+    const i = await escolhe(p, "povo", Math.max(0, RACES.findIndex((r) => r.id === d.race)), (n, pagina) => {
       const r = RACES[n];
       const a = ABILITIES.get(r.ability);
       return {
         figura: FIGURA_POVO[n],
         nome: r.name,
-        corpo: [
+        temPagina: true,
+        corpo: pagina ? `§o${r.tagline}§r\n\n${r.lore}` : [
           `§o${r.tagline}§r`,
           "",
           Object.entries(r.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} ${v! >= 0 ? "§a+" : "§c"}${v}§r`).join("   "),
           "",
-          ...r.traits.map(([t, desc]) => `${OURO(t + ":")} ${desc}`),
+          r.traits.map(([t, desc]) => `${OURO(t)}\n${desc}`).join("\n"),
         ].join("\n"),
         linhas: RACES.map((q, k): Linha => [q.name.split(" ")[0], `textures/ui/fendas/ret_${FIGURA_POVO[k]}`]),
         confirmar: opts.free ? "Confirmar" : r.id === d.race ? "Este já é o seu povo" : "Confirmar (1 Coração)",
         voltar: opts.free ? "Decidir depois" : "Voltar",
-        dados: [[a ? `${OURO(a.name)}\n${a.desc}\n${custoDe(a)}` : "Sem habilidade racial", ICON.emblema], [`§7${r.lore}\n\nOnde vivem: §f${r.home}`]],
+        dados: [
+          [pagina ? "Ver os traços" : "Ver a história"],
+          pagina ? [`${OURO("Onde vivem")}\n${r.home}`, ICON.emblema] : [a ? `§7Habilidade do povo§r\n${OURO(a.name)}\n${a.desc}\n${custoDe(a)}` : "Sem habilidade do povo", ICON.emblema],
+          ["-"],
+        ],
       };
     });
     if (i < 0 || !p.isValid) return;
@@ -388,7 +393,7 @@ async function attrMenu(p: Player): Promise<void> {
 
 const KIT_ICONE: Record<string, string> = {
   "minecraft:iron_sword": "textures/items/iron_sword",
-  "minecraft:shield": "textures/ui/empty_armor_slot_shield",
+  "minecraft:shield": "textures/ui/fendas/kit_escudo",
   "minecraft:bow": "textures/items/bow_standby",
   "minecraft:arrow": "textures/items/arrow",
   "minecraft:leather_chestplate": "textures/items/leather_chestplate",
@@ -414,7 +419,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
         corpo: [
           Object.entries(q.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} §a+${v}§r`).join("   "),
           "",
-          `${OURO(q.passive.split(":")[0] + ":")}${q.passive.slice(q.passive.indexOf(":") + 1)}`,
+          `${OURO(q.passive.split(": ")[0])}\n${q.passive.slice(q.passive.indexOf(":") + 2)}`,
           "",
           "§7A origem só define o começo. Depois, qualquer um aprende qualquer habilidade.",
         ].join("\n"),
@@ -422,9 +427,10 @@ export async function classMenu(p: Player, free = false): Promise<void> {
         confirmar: changing ? "Trocar (1 Cristal)" : "Confirmar",
         voltar: changing ? "Voltar" : "Decidir depois",
         dados: [
-          [ab ? `${OURO(ab.name)}\n${ab.desc}\n${custoDe(ab)}` : "-", "textures/items/pergaminho"],
+          [ab ? `§7Primeira habilidade§r\n${OURO(ab.name)}\n${ab.desc}\n${custoDe(ab)}` : "-", "textures/items/pergaminho"],
           ...[0, 1, 2, 3].map((k): Linha => (kit[k] ? ["item", KIT_ICONE[kit[k]] ?? kit[k].replace("fendas:", "textures/items/")] : ["-"])),
           [`§o${q.fantasy}§r\n§7${q.role}`],
+          ["-"],
         ],
       };
     });

@@ -79,6 +79,7 @@ def texturas():
             if d2 < 1:
                 im.putpixel((x, y), (156, 124, 66, int(90 * (1 - d2))))
     im.save(TEX / "esc_chao.png")
+    Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(TEX / "esc_vazio.png")
     r = random.Random(11)
     for nome, lado in (("dlg_racha_e", 1), ("dlg_racha_d", -1)):
         W, H = 56, 40
@@ -484,6 +485,19 @@ def tela():
     }
 
 
+def sem_traducao(o):
+    """o cliente trata "%" como começo de código de tradução e some com ele"""
+    if isinstance(o, dict):
+        if o.get("type") == "label":
+            o["localize"] = False
+        for v in o.values():
+            sem_traducao(v)
+    elif isinstance(o, list):
+        for v in o:
+            sem_traducao(v)
+    return o
+
+
 def confere_regras(o):
     """no máximo um and/or por par de parênteses: o cliente descarta o resto sem avisar"""
     if isinstance(o, dict):
@@ -508,7 +522,7 @@ def confere_regras(o):
 if __name__ == "__main__":
     texturas()
     confere_regras(tela())
-    s = json.dumps(tela(), indent=2, ensure_ascii=True)
+    s = json.dumps(sem_traducao(tela()), indent=2, ensure_ascii=True)
     (RP / "ui").mkdir(exist_ok=True)
     (RP / "ui/server_form.json").write_text(s + "\n")
     # confere referências de textura

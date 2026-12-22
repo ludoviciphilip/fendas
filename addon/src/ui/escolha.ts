@@ -14,14 +14,17 @@ export interface Tela {
   confirmar: string;
   voltar: string;
   dados: Linha[];
+  /** o primeiro item de `dados` é o botão que troca de página */
+  temPagina?: boolean;
 }
 
 /** devolve o índice escolhido, ou -1 se voltou ou fechou */
-export async function escolhe(p: Player, tipo: "povo" | "origem", inicial: number, monta: (i: number) => Tela): Promise<number> {
+export async function escolhe(p: Player, tipo: "povo" | "origem", inicial: number, monta: (i: number, pagina: number) => Tela): Promise<number> {
   const marca = tipo === "povo" ? "frac:" : "forg:";
   let i = inicial;
+  let pagina = 0;
   for (;;) {
-    const t = monta(i);
+    const t = monta(i, pagina);
     const f = new ActionFormData().title(marca + t.figura + t.nome).body(clareia(t.corpo));
     const poe = ([txt, ic]: Linha, foco = false) => {
       const s = (foco ? FOCO + "§r" : "") + clareia(txt);
@@ -32,8 +35,9 @@ export async function escolhe(p: Player, tipo: "povo" | "origem", inicial: numbe
     poe([t.voltar]);
     t.dados.forEach((l) => poe(l));
     const r = await f.show(p);
-    if (!p.isValid || r.canceled || r.selection === undefined || r.selection > t.linhas.length) return -1;
+    if (!p.isValid || r.canceled || r.selection === undefined || r.selection === t.linhas.length + 1) return -1;
     if (r.selection === t.linhas.length) return i;
-    i = r.selection;
+    if (r.selection < t.linhas.length) i = r.selection;
+    else if (t.temPagina && r.selection === t.linhas.length + 2) pagina = 1 - pagina;
   }
 }
