@@ -6,9 +6,10 @@ A tela só aparece quando o título do ActionForm começa com a marca `fdlg:` (v
 Qualquer outro formulário continua usando o long_form original do jogo, sem mudança.
 Textos de binding só em ASCII e nada de chave de topo que não seja objeto: o cliente descarta o arquivo inteiro em silêncio.
 """
-import json, os, random, re
+import json, os, random, re, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+import ui_escolha
 
 ADDON = Path(os.environ.get("FENDAS_ADDON_ROOT", Path(__file__).resolve().parents[1]))
 RP = ADDON / "RP"
@@ -70,6 +71,14 @@ def texturas():
     moldura("dlg_botao", (8, 12, 28, 225), OURO_ESC, (60, 48, 30, 255))
     moldura("dlg_botao_foco", (20, 28, 60, 245), OURO_LUZ, OURO, brilho=True)
     moldura("dlg_botao_aperta", (44, 40, 52, 250), OURO_LUZ, OURO_LUZ, brilho=True)
+    moldura("esc_marcado", (17, 23, 48, 240), (214, 172, 88, 255), OURO, brilho=True)
+    im = Image.new("RGBA", (96, 12), (0, 0, 0, 0))
+    for x in range(96):
+        for y in range(12):
+            d2 = ((x - 47.5) / 48) ** 2 + ((y - 5.5) / 6) ** 2
+            if d2 < 1:
+                im.putpixel((x, y), (156, 124, 66, int(90 * (1 - d2))))
+    im.save(TEX / "esc_chao.png")
     r = random.Random(11)
     for nome, lado in (("dlg_racha_e", 1), ("dlg_racha_d", -1)):
         W, H = 56, 40
@@ -336,6 +345,7 @@ def tela():
         "namespace": "server_form",
         **janela(),
         **compacta(janela()),
+        **ui_escolha.telas(sys.modules[__name__]),
         # troca só quem o jogo chama para o ActionForm; o long_form original vai dentro, intacto
         "main_screen_content": {
             "size": ["100%", "100%"],
@@ -355,7 +365,15 @@ def tela():
                     "controls": [{"sem_compacta": {
                         "type": "panel", "size": ["100%", "100%"],
                         "bindings": [TITULO, ve(f"(not {marcado_c})", "#visible")],
-                        "controls": [{"form@server_form.long_form": {}}],
+                        "controls": [{"sem_povo": {
+                            "type": "panel", "size": ["100%", "100%"],
+                            "bindings": [TITULO, ve("((#title_text - 'frac:') = #title_text)", "#visible")],
+                            "controls": [{"sem_origem": {
+                                "type": "panel", "size": ["100%", "100%"],
+                                "bindings": [TITULO, ve("((#title_text - 'forg:') = #title_text)", "#visible")],
+                                "controls": [{"form@server_form.long_form": {}}],
+                            }}],
+                        }}],
                     }}],
                 }},
                 {"dialogo": {
@@ -373,6 +391,11 @@ def tela():
                     "bindings": [TITULO, ve(marcado_c, "#visible")],
                     "controls": [{"conteudo@server_form.fcmp_conteudo": {}}],
                 }},
+                *({f"escolha_{m}": {
+                    "type": "panel", "size": ["100%", "100%"],
+                    "bindings": [TITULO, ve(f"(not ((#title_text - '{m}:') = #title_text))", "#visible")],
+                    "controls": [{f"conteudo@server_form.{m}_conteudo": {}}],
+                }} for m in ("frac", "forg")),
             ],
         },
         # de baixo para cima: painel da fala e, sobre ele, as respostas alinhadas à direita
@@ -493,4 +516,6 @@ if __name__ == "__main__":
         assert (RP / f"{t}.png").exists(), t
     faltam = [f"ret_r{i}p{p}" for i in range(6) for p in range(6) if not (TEX / f"ret_r{i}p{p}.png").exists()]
     assert not faltam, f"rode gen_retratos.py: {faltam}"
+    faltam = [f for f in [*(f"fig_org{n}" for n in range(9)), *(f"fig_{k}" for k in re.findall(r'"(r\dp\d)"', (ADDON / "src/ui/menu.ts").read_text().split("FIGURA_POVO")[1].split(";")[0]))] if not (TEX / f"{f}.png").exists()]
+    assert not faltam, f"rode gen_figuras.py: {faltam}"
     print("tela de diálogo ok")

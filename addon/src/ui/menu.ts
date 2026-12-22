@@ -1,6 +1,7 @@
 import { ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
+import { Linha, escolhe } from "./escolha";
 import { ATTR_KEYS, ATTR_NAMES, AttrKey, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
@@ -161,8 +162,37 @@ export async function raceChangeMenu(p: Player): Promise<void> {
   return racePicker(p, { free: false });
 }
 
+/** quem representa cada povo na tela, na ordem de RACES (scripts/gen_figuras.py) */
+const FIGURA_POVO = ["r0p1", "r1p0", "r2p2", "r3p0", "r4p3", "r5p4"];
+const OURO = (s: string) => `§6${s}§r`;
+const custoDe = (a: { mp?: number; st?: number; cd: number }) => `§7${a.mp ? a.mp + " de mana" : a.st ? a.st + " de stamina" : "sem custo"}, recarga ${(a.cd / 20).toFixed(0)} s`;
+
 async function racePicker(p: Player, opts: RacePickOpts): Promise<void> {
   const d = getData(p);
+  if (!d.uiPadrao) {
+    const i = await escolhe(p, "povo", Math.max(0, RACES.findIndex((r) => r.id === d.race)), (n) => {
+      const r = RACES[n];
+      const a = ABILITIES.get(r.ability);
+      return {
+        figura: FIGURA_POVO[n],
+        nome: r.name,
+        corpo: [
+          `§o${r.tagline}§r`,
+          "",
+          Object.entries(r.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} ${v! >= 0 ? "§a+" : "§c"}${v}§r`).join("   "),
+          "",
+          ...r.traits.map(([t, desc]) => `${OURO(t + ":")} ${desc}`),
+        ].join("\n"),
+        linhas: RACES.map((q, k): Linha => [q.name.split(" ")[0], `textures/ui/fendas/ret_${FIGURA_POVO[k]}`]),
+        confirmar: opts.free ? "Confirmar" : r.id === d.race ? "Este já é o seu povo" : "Confirmar (1 Coração)",
+        voltar: opts.free ? "Decidir depois" : "Voltar",
+        dados: [[a ? `${OURO(a.name)}\n${a.desc}\n${custoDe(a)}` : "Sem habilidade racial", ICON.emblema], [`§7${r.lore}\n\nOnde vivem: §f${r.home}`]],
+      };
+    });
+    if (i < 0 || !p.isValid) return;
+    if (!opts.free && RACES[i].id === d.race) return msg(p, "§7Você continua como está.");
+    return confirmaPovo(p, RACES[i], opts);
+  }
   const cur = RACE_BY_ID.get(d.race);
   const f = new Janela()
     .title(opts.free ? "Escolha seu Povo" : "Oráculo Ventana")
@@ -190,6 +220,10 @@ async function raceDetail(p: Player, r: RaceDef, opts: RacePickOpts): Promise<vo
     .show(p);
   if (conf.canceled) return;
   if (conf.selection === 1) return racePicker(p, opts);
+  return confirmaPovo(p, r, opts);
+}
+
+async function confirmaPovo(p: Player, r: RaceDef, opts: RacePickOpts): Promise<void> {
   if (!opts.free && !takeItem(p, "fendas:coracao_tempestade", 1)) {
     msg(p, "§cVocê não tem mais o Coração da Tempestade.");
     return;
@@ -352,6 +386,13 @@ async function attrMenu(p: Player): Promise<void> {
   }
 }
 
+const KIT_ICONE: Record<string, string> = {
+  "minecraft:iron_sword": "textures/items/iron_sword",
+  "minecraft:shield": "textures/ui/empty_armor_slot_shield",
+  "minecraft:bow": "textures/items/bow_standby",
+  "minecraft:arrow": "textures/items/arrow",
+  "minecraft:leather_chestplate": "textures/items/leather_chestplate",
+};
 export async function classMenu(p: Player, free = false): Promise<void> {
   const d = getData(p);
   const changing = !!d.cls && !free;
@@ -361,6 +402,34 @@ export async function classMenu(p: Player, free = false): Promise<void> {
       msg(p, "§7Trocar de origem exige estar no §bSantuário dos Ventos§7 e pagar §b1 Cristal de Brisa§7.");
       return;
     }
+  }
+  if (!d.uiPadrao) {
+    const i = await escolhe(p, "origem", Math.max(0, CLASSES.findIndex((q) => q.id === d.cls)), (n) => {
+      const q = CLASSES[n];
+      const ab = ABILITIES.get(q.abilities[0]);
+      const kit = ORIGIN_KIT[q.id] ?? [];
+      return {
+        figura: `org${n}`,
+        nome: q.name,
+        corpo: [
+          Object.entries(q.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} §a+${v}§r`).join("   "),
+          "",
+          `${OURO(q.passive.split(":")[0] + ":")}${q.passive.slice(q.passive.indexOf(":") + 1)}`,
+          "",
+          "§7A origem só define o começo. Depois, qualquer um aprende qualquer habilidade.",
+        ].join("\n"),
+        linhas: CLASSES.map((c2, k): Linha => [c2.name, `textures/ui/fendas/fig_org${k}`]),
+        confirmar: changing ? "Trocar (1 Cristal)" : "Confirmar",
+        voltar: changing ? "Voltar" : "Decidir depois",
+        dados: [
+          [ab ? `${OURO(ab.name)}\n${ab.desc}\n${custoDe(ab)}` : "-", "textures/items/pergaminho"],
+          ...[0, 1, 2, 3].map((k): Linha => (kit[k] ? ["item", KIT_ICONE[kit[k]] ?? kit[k].replace("fendas:", "textures/items/")] : ["-"])),
+          [`§o${q.fantasy}§r\n§7${q.role}`],
+        ],
+      };
+    });
+    if (i < 0 || !p.isValid) return;
+    return confirmaOrigem(p, CLASSES[i], changing);
   }
   const f = new Janela()
     .title(changing ? "Trocar de Origem" : "Escolha sua Origem")
@@ -384,6 +453,11 @@ export async function classMenu(p: Player, free = false): Promise<void> {
     .button2("§7Voltar")
     .show(p);
   if (conf.canceled || conf.selection !== 0) return classMenu(p, free);
+  return confirmaOrigem(p, c, changing);
+}
+
+async function confirmaOrigem(p: Player, c: (typeof CLASSES)[number], changing: boolean): Promise<void> {
+  const d = getData(p);
   if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
   setClass(p, c.id);
   learn(p, ORIGIN_SKILL[c.id]);
