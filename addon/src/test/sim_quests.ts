@@ -125,6 +125,10 @@ export async function runSimQuests(): Promise<void> {
       check(`cadeia "${chainId}" registrada (${def?.steps.length ?? 0} passos)`, !!def);
       if (!def) continue;
       const repBefore = getData(p).rep[race] ?? 0;
+      // o passo reach_site leva o boneco para longe, e a caçada só acontece perto de onde a missão foi aceita
+      const top = p.dimension.id.endsWith("overworld") ? world.getDimension("overworld").getTopmostBlock({ x: baseX, z: baseZ }) : undefined;
+      p.teleport({ x: baseX + 0.5, y: (top?.y ?? 80) + 2, z: baseZ + 0.5 });
+      await wait(40);
       await driveChain(p, chainId, anchor);
       const st = chainState(p, chainId);
       check(`cadeia "${chainId}" concluída`, !!st?.done, JSON.stringify(st));

@@ -207,7 +207,8 @@ Os 23 anteriores aos dissidentes estão longe do concept. Padrão mínimo: Chifr
 - **Piloto:** tela de diálogo com NPC (retrato, nome, fala, respostas). O concept aprovado define o estilo de loja, diário, habilidades e HUD.
 - **Concepts aprovados pelo Luis (2026-12-22):** diálogo na base da tela para conversas; janela central para lojas e mestres; diário em constelação; tela de votação. São o alvo de todas as interfaces (imagens fora do repositório, por spoiler).
 - **Decisão (Luis, 2026-12-22): as interfaces entram no Mundo Vivo (0.11).** Prontas: diálogo dos nômades e HUD (aprovados em jogo). Em teste: janela central (menus, lojas e confirmações). Faltam: escolha de raça e origem (concept antes), moradores e missões das vilas no diálogo, Atributos e Opções.
-- Tela de raça: layout da proposta 2 (lista, figura inteira, texto), porque os modelos de jogador por raça vão aparecer ali. Tela de origem: concept aprovado. Ambas ainda por construir.
+- Tela de raça: layout da proposta 2 (lista, figura inteira, texto), porque os modelos de jogador por raça vão aparecer ali. Tela de origem: concept aprovado. Prontas na 0.11.39 e 0.11.40, em teste.
+- Moradores, guardas e postos de Missões na tela de diálogo desde a 0.11.41: a missão é oferecida e pode ser recusada, cada conversa tem fala própria, algumas respostas ficam gravadas e o fim é contado no posto. Em teste.
 - Ficam para o update da narrativa: diário em constelação e tela de votação.
 - **Wiki:** quando houver página de versões, a 0.11 ganha uma página longa e especial, porque mudou o mod inteiro.
 - Menus separados do visual: se o JSON UI quebrar numa atualização, a tela volta ao padrão do jogo e continua funcionando.
