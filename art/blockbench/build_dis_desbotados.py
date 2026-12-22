@@ -818,7 +818,242 @@ def lamina_anims(m):
         (1.2, end)], "hold", ground=G)
 
 
-BUILDERS = {"desbotado_lamina": lamina}
+# ================================================================ 2. LANCEIRO
+def lanceiro():
+    m = Model("desbotado_lanceiro")
+    skeleton(m, 13, 14.5, (0, 24.6, -1.0), (5.8, 23.0, -.4), (8.4, 18.2, -.6), (9.4, 14.8, -3.2),
+             (4.4, 8.2, -1.2), (5.2, 2.6, .4))
+    m.bone("skirtF", "body", (0, 15, -2.6))
+    m.bone("skirtB", "body", (0, 15, 2.6))
+    m.bone("skirtR", "body", (4.0, 15, 0))
+    m.bone("skirtL", "body", (-4.0, 15, 0))
+    m.bone("pend_tail", "body", (-4.3, 15.6, -2.6), tip=(-7.5, 10.5, -2.6))
+    hx, hy, hz = m.bones["rightForearm"]["tip"]
+    m.bone("spear", "rightForearm", (hx, hy, hz), tip=(hx, hy + 20, hz))
+    m.bone("banner", "spear", (hx, hy + 18.6, hz), tip=(hx, hy + 8, hz))
+
+    MAIL = mail("45444d", "8e8d97", 1)
+    CLOTH = "2b2a31"
+    m.box("body", "quadril", (-3.9, 12.6, -2.3), (3.9, 16.0, 2.4), mott(CLOTH, seed=1))
+    m.box("body", "ventre", (-3.8, 15.6, -2.4), (3.8, 19.6, 2.2), mail("403f48", "807f89", 2))
+    m.box("body", "peito", (-4.8, 18.8, -3.0), (4.8, 25.0, 2.6), MAIL)
+    # gola / manto curto escuro sobre os ombros
+    m.box("body", "gola", (-3.6, 23.4, -3.6), (3.6, 25.6, 3.0), folds("34323b", 2))
+    m.box("body", "gola_bico", (-2.6, 21.2, -3.5), (2.6, 23.8, -2.9), ragged(folds("34323b", 4), (0, 3, 1, 4, 2)))
+    m.box("body", "gola_costas", (-4.4, 21.0, 2.3), (4.4, 25.2, 3.1), ragged(folds("34323b", 1), (1, 4, 0, 3, 2, 5)))
+    for s, t in ((1, "r"), (-1, "l")):
+        m.cbox("body", f"ombreira_{t}", (5.1 * s, 23.9, -.2), (3.6, 2.8, 5.6),
+               ragged(folds("2f2e36", 2 + s), (0, 2, 1, 3)), rot=[0, 0, -16 * s])
+    m.cbox("body", "corrente_peito", (.1, 20.6, -3.55), (1.2, 11.4, .6), chain(0), rot=[0, 0, -42])
+    m.cbox("body", "corrente_costas", (0, 20.4, 3.35), (1.2, 11.2, .6), chain(2), rot=[0, 0, 44])
+    m.box("body", "cinto", (-4.4, 14.4, -3.0), (4.4, 16.6, 2.9), mott("56453c", seed=6))
+    m.cbox("body", "corrente_cinto_f", (0, 16.0, -3.25), (9.4, 1.1, .6), chain(1, True), rot=[0, 0, 6])
+    m.cbox("body", "corrente_cinto_b", (0, 15.6, 3.1), (9.2, 1.1, .6), chain(3, True), rot=[0, 0, -7])
+    m.seg("pend_tail", "pend_cauda", (-4.3, 15.6, -3.2), (-7.6, 10.6, -3.2), 1.1, .6, chain(0), .5)
+    # saiote: malha nos lados, tabardo de pano rasgado na frente
+    m.box("skirtF", "saia_tabardo", (-2.3, 6.4, -3.35), (2.3, 15.0, -2.55), ragged(folds("26252c", 1), (1, 5, 0, 7, 3, 2)))
+    for s, t in ((1, "r"), (-1, "l")):
+        x0, x1 = sorted((2.1 * s, 4.7 * s))
+        m.box("skirtF", f"saia_malha_{t}", (x0, 9.6, -3.0), (x1, 15.0, -2.0),
+              ragged(mail("3f3e47", "7f7e88", 3), (0, 2, 4, 1, 3)), rot=[4, 0, 5 * s], pivot=[3 * s, 15, -2.5])
+    m.box("skirtB", "saia_b", (-3.2, 6.2, 2.1), (3.2, 15.2, 3.1), ragged(folds("26252c", 3), (2, 7, 0, 5, 3, 6, 1)),
+          rot=[-6, 0, 0], pivot=[0, 15, 2.6])
+    for s, t, bone in ((1, "r", "skirtR"), (-1, "l", "skirtL")):
+        m.cbox(bone, f"saia_lado_{t}", (4.4 * s, 12.0, 0), (1.1, 6.8, 5.4), ragged(mail("3f3e47", "85848e", 4 + s), (0, 3, 1, 4, 2)),
+               rot=[0, 0, 9 * s])
+        m.cbox(bone, f"saia_pano_{t}", (4.3 * s, 10.6, 1.4), (.8, 8.6, 2.8), ragged(folds("2d2c34", 2 + s), (2, 6, 0, 4)),
+               rot=[0, 0, 8 * s])
+
+    # cabeça calva, cinzenta, orelhas pontudas
+    skin = mott("8f8c96", .7, 7)
+    face = pix(["..............",
+                "..............",
+                "..............",
+                "..............",
+                "..............",
+                "..bbbb..bbbb..",
+                "..............",
+                ".WEEE....EEEW.",
+                ".EEEE....EEEE.",
+                "......nn......",
+                "......nn......",
+                ".....dddd.....",
+                "..............",
+                "....mmmmmm....",
+                "..............",
+                ".............."], {**EYE, "b": "5c5966", "n": "a9a6b0", "d": "6d6a76", "m": "45424e"}, skin, glow="EW")
+    m.box("head", "cranio", (-3.7, 24.4, -5.2), (3.7, 32.6, 2.0), per(skin, north=face, up=mott("a4a2ac", .8, 9)))
+    m.box("head", "testa", (-3.2, 29.6, -5.5), (3.2, 30.6, -5.0), mott("7a7783", .6, 8))
+    ear = ["o.......",
+           "oo......",
+           ".ooo....",
+           ".oppoo..",
+           "..opppoo",
+           "..oppppo",
+           "...ooooo",
+           ".....oo."]
+    for s, t in ((1, "r"), (-1, "l")):
+        x0, x1 = sorted((3.6 * s, 7.4 * s))
+        m.box("head", f"orelha_{t}", (x0, 27.0, -1.6), (x1, 31.0, -.9),
+              cut(ear, {"o": "a3a1ab", "p": "706c79"}, mirror=s < 0), rot=[0, 24 * s, 0], pivot=[3.6 * s, 28, -1.2])
+    m.bone("dust_head", "head", (-3, 31, 1))
+    dust_cluster(m, "dust_head", "cabeca", ((-4.4, 31.8, .6, 1.2), (-4.6, 33.2, 1.6, .8), (-3.0, 33.4, 2.4, 1.0),
+                                            (-4.5, 29.8, 2.2, .7)), 3)
+
+    # braços: manga de malha, antebraço pálido, braçadeira preta, punho
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        sh = m.bones[f"{side}Arm"]["pivot"]
+        el = m.bones[f"{side}Forearm"]["pivot"]
+        ha = m.bones[f"{side}Forearm"]["tip"]
+        a, fa = f"{side}Arm", f"{side}Forearm"
+        mid = [p + (q - p) * .6 for p, q in zip(sh, el)]
+        m.seg(a, f"braco_{t}", sh, el, 3.0, 3.0, mott("8a8792", seed=20 + s), .7)
+        m.seg(a, f"manga_{t}", sh, mid, 3.9, 4.0, ragged(mail("46454e", "908f99", 5 + s), (0, 2, 3, 1)), .9)
+        m.seg(fa, f"antebraco_{t}", el, ha, 2.9, 2.9, fade(mott("93909a", seed=22 + s), DUST, .1, 3 + s, .08), .4)
+        m.seg(fa, f"bracadeira_{t}", [p + (q - p) * .5 for p, q in zip(el, ha)],
+              [p + (q - p) * .76 for p, q in zip(el, ha)], 3.7, 3.7, mott("2a2830", seed=24 + s), .3)
+        m.cbox(fa, f"punho_{t}", tuple(ha), (3.0, 2.8, 3.0), mott("77737f", seed=26 + s))
+        m.cbox(fa, f"dedos_{t}", (ha[0], ha[1] - .2, ha[2] - 1.6), (2.8, 2.2, 1.0), mott("96939d", seed=28 + s))
+        m.bone(f"dust_{t}a", a, sh)
+        dust_cluster(m, f"dust_{t}a", f"braco_{t}", (
+            (el[0] + 2.1 * s, el[1] + 1.2, el[2] + .6, 1.2), (el[0] + 2.6 * s, el[1] + 3.0, el[2] + .2, .9),
+            (el[0] + 2.0 * s, el[1] - .6, el[2] + 1.8, .8)), 1 + (s > 0))
+
+    # lança: haste, ponta, travessa e estandarte rasgado
+    wood = mott("5a4334", .8, 40, False)
+    m.box("spear", "haste", (hx - .5, hy - 11.0, hz - .5), (hx + .5, hy + 22.0, hz + .5),
+          fade(wood, "8a7e76", .82, 4, .0))
+    m.box("spear", "travessa", (hx - 4.2, hy + 18.2, hz - .55), (hx + 4.2, hy + 19.2, hz + .55), mott("4a3629", seed=41))
+    m.box("spear", "virola", (hx - .9, hy + 21.0, hz - .9), (hx + .9, hy + 22.6, hz + .9), mott("6d6b75", seed=42))
+    tip = ["...l...",
+           "...lm..",
+           "..llm..",
+           "..llmm.",
+           ".lllmm.",
+           ".lllmmm",
+           ".lllmmm",
+           "..llmm.",
+           "..llmm.",
+           "...lm..",
+           "..dlmd.",
+           "...md.."]
+    m.box("spear", "ponta_lanca", (hx - 1.75, hy + 22.2, hz - .3), (hx + 1.75, hy + 28.2, hz + .3),
+          cut(tip, {"l": "c8c6d0", "m": "8b8994", "d": "55535e"}))
+    m.box("spear", "ponta_lanca_lado", (hx - 1.25, hy + 22.2, hz - .25), (hx + 1.25, hy + 28.2, hz + .25),
+          cut(tip, {"l": "a9a7b2", "m": "74727e", "d": "4a4853"}), rot=[0, 90, 0])
+    flag = ["aaaaaaaaaaaaaa",
+            "abbaabbbaabbaa",
+            "abbaabbbaabbaa",
+            "abbcabbbaabbaa",
+            "abbcaabbaabbaa",
+            "abbaaabbcabbaa",
+            "abbaabbbcaabaa",
+            "aabaabbbcaabaa",
+            "aabaabbaaaabaa",
+            "aabaabbaaaabaa",
+            "aaba.abaaaaba.",
+            "aaaa.abaaaaaa.",
+            ".aaa.aaa.aaaa.",
+            ".aa..aaa..a.a.",
+            ".a....a.a.a...",
+            ".a....a...a...",
+            "......a......."]
+    m.box("banner", "estandarte", (hx - 4.1, hy + 8.8, hz - 1.0), (hx + 4.1, hy + 18.4, hz - .6),
+          cut(flag, {"a": "4a4038", "b": "5d5148", "c": "2e2824"}))
+
+    legs(m, mott("34313a", seed=31), mott("7c7883", seed=32), mott("79757a", seed=33), 50)
+    lanceiro_anims(m)
+    write(m, metals=("corrente", "pend", "ponta_lanca", "virola"))
+
+
+def lanceiro_anims(m):
+    G = ("dust", "saia", "cor", "pend", "gola", "haste", "travessa", "virola", "ponta", "estandarte")
+    UP = (0, 1, 0)
+
+    def arms(ru, rf, lu, lf, spear, roll=(1, 0, 0), flag=(0, -1, .05)):
+        return {"rightArm": A(*ru), "rightForearm": A(*rf), "leftArm": A(*lu), "leftForearm": A(*lf),
+                "spear": A2(spear, roll), "banner": A2(flag, roll)}
+
+    def held(k=0, tilt=0, fz=0):
+        """guarda: lança em pé ao lado, mão esquerda solta."""
+        return arms((.5 + .03 * k, -.85, .05), (.3, -.55, -.75), (-.5 - .03 * k, -.85, .05), (-.25, -.85, -.45),
+                    (.07, 1, tilt), flag=(.02, -1, fz))
+    pend = lambda sw=0: {"pend_tail": A(-.55 + .012 * sw, -.83, .006 * sw)}
+    rest = merge(held(), pend())
+    motes = lambda k: {"dust_head": P(-1.0 * k, 3.0 * k, 1.0 * k), "dust_ra": P(1.5 * k, 2.0 * k, .6 * k),
+                       "dust_la": P(-1.8 * k, 2.6 * k, .8 * k), "dust_r": P(2.0 * k, 1.5 * k, 0),
+                       "dust_l": P(-2.0 * k, 1.5 * k, 0)}
+    clip(m, "idle", 3.2, [
+        (0, rest),
+        (.8, merge({"body": R(-1.5), "head": R(1, -7, 0)}, held(1, -.02, .06), cloth(2, -2, 2), pend(7), motes(.15))),
+        (1.6, merge({"body": R(-3), "head": R(3)}, held(2, -.03, .03), cloth(3, -3, 2), pend(0), motes(.32))),
+        (2.4, merge({"body": R(-1), "head": R(1, 8, 0)}, held(1, -.01, -.05), cloth(1, -1, 1), pend(-7), motes(.15))),
+        (3.2, rest)], "loop")
+
+    def stride(a, s, c):
+        return merge({"body": R(-6 + 1.5 * math.cos(2 * a), 5 * s, 0), "head": R(4, -4 * s, 0)},
+                     arms((.5, -.83, .1 * s), (.3, -.55, -.75 + .1 * s), (-.45, -.85, -.35 * s),
+                          (-.25, -.75, -.5 - .3 * s), (.05, 1, -.1 - .04 * c), flag=(.02, -1, .22 + .12 * c)),
+                     cloth(10 * abs(s) + 3, -13 - 5 * abs(c), 3), pend(20 * s))
+    walk(m, 1.1, 28, stride, ground=G)
+
+    # windup: recua a lança na horizontal, gira o tronco, pé esquerdo à frente
+    brace = {"rightLeg": R(-22, 0, 7), "rightShin": R(-20), "leftLeg": R(36, 0, -7), "leftShin": R(-44)}
+    flat_roll = (1, 0, 0)
+    drawn = merge({"body": RP((2, -34, 0), (0, 0, 1.2)), "head": R(0, 28, 0)}, brace,
+                  arms((.55, -.5, .68), (.05, -.35, -.93), (-.25, -.35, -.9), (.6, -.05, -.8),
+                       (-.04, .06, -1), flat_roll, (.0, -1, .1)), cloth(8, -8, 6))
+    start = merge(drawn, pend(-6))
+    clip(m, "windup", .8, [
+        (0, rest),
+        (.2, merge({"body": R(-10, -8, 0), "rightLeg": R(-6, 0, 4), "leftLeg": R(14, 0, -4), "leftShin": R(-24),
+                    "rightShin": R(-16)},
+                   arms((.6, -.75, -.2), (.2, -.2, -.96), (-.5, -.7, -.5), (0, -.5, -.85), (.05, .65, -.75),
+                        flat_roll, (0, -1, .2)), pend(8))),
+        (.5, merge(start, {"body": RP((4, -30, 0), (0, 0, 1.0))})),
+        (.68, merge(start, {"body": RP((5, -38, 0), (0, 0, 1.6))}, pend(-12))),
+        (.8, start)], ground=G, lag={"skirtF": .05, "skirtB": .06, "pend_tail": .08})
+    lunge = {"rightLeg": R(-36, 0, 6), "rightShin": R(-6), "leftLeg": R(56, 0, -6), "leftShin": R(-58)}
+    thrust = merge({"body": RP((-22, 24, 0), (0, -.4, -3.4)), "head": R(16, -20, 0)}, lunge,
+                   arms((.28, -.22, -.94), (-.02, -.05, -1), (-.55, -.55, .45), (-.3, -.75, .1),
+                        (-.05, -.01, -1), flat_roll, (0, -.55, .85)), cloth(30, -36, 9), pend(30))
+    mid = merge({"body": RP((-12, -2, 0), (0, -.3, -1.4)), "head": R(8, 2, 0)},
+                {"rightLeg": R(-30, 0, 6), "rightShin": R(-12), "leftLeg": R(50, 0, -6), "leftShin": R(-54)},
+                arms((.45, -.5, -.45), (0, -.15, -1), (-.45, -.45, -.5), (.1, -.5, -.85),
+                     (-.05, .02, -1), flat_roll, (0, -.75, .65)), cloth(22, -22, 7), pend(14))
+    clip(m, "attack", .3, [(0, start), (.08, mid), (.17, merge(thrust, {"body": RP((-25, 28, 0), (0, -.5, -4.0))})),
+                           (.3, thrust)], ground=G, lag={"skirtB": .03, "pend_tail": .04})
+    clip(m, "recovery", .7, [
+        (0, thrust),
+        (.2, merge(thrust, {"body": RP((-21, 22, 0), (0, -.4, -3.0))}, cloth(14, -12, 4), pend(-22))),
+        (.45, merge({"body": R(-8, 6, 0), "head": R(5, -4, 0), "rightLeg": R(-10, 0, 3), "leftLeg": R(20, 0, -3),
+                     "leftShin": R(-24), "rightShin": R(-6)},
+                    arms((.45, -.75, -.25), (.15, -.3, -.94), (-.5, -.8, -.1), (-.2, -.8, -.5), (.06, .75, -.65),
+                         flat_roll, (0, -1, -.15)), cloth(-4, 5, 0), pend(-8))),
+        (.7, rest)], ground=G, lag={"skirtF": .05, "skirtB": .06, "pend_tail": .08, "banner": .05})
+    clip(m, "hit", .3, [
+        (0, rest),
+        (.08, merge({"body": RP((15, 8, -5), (0, 0, 1.4)), "head": R(-18, -10, -6), "rightLeg": R(10), "rightShin": R(-16)},
+                    arms((.75, -.65, .15), (.5, -.3, -.8), (-.85, -.4, .35), (-.7, -.6, -.3), (.2, .95, .24),
+                         flag=(0, -.9, .45)), cloth(-12, 10, 6), pend(-28), motes(.3))),
+        (.3, rest)], ground=G)
+    kneel = {"rightLeg": R(16, 0, 9), "rightShin": R(-102), "leftLeg": R(56, 0, -10), "leftShin": R(-108)}
+    end = merge({"body": RP((-60, -6, -12), (0, -3.0, -1.0)), "head": R(-12, -20, -18)}, kneel,
+                arms((.75, -.6, -.2), (.5, -.2, -.85), (-.55, -.75, -.3), (-.3, -.25, -.9),
+                     (.25, .03, -.97), (1, 0, 0), (.9, -.45, 0)), cloth(46, -6, 22), pend(0), motes(1))
+    clip(m, "death", 1.2, [
+        (0, rest),
+        (.2, merge({"body": RP((17, 0, 5), (0, 0, 1.2)), "head": R(-24)},
+                   arms((.85, -.3, .2), (.55, .25, -.7), (-.9, -.05, .3), (-.7, .4, -.4), (.25, .95, .15),
+                        flag=(.1, -1, .25)), pend(-24), motes(.15))),
+        (.6, merge({"body": R(-12, 0, -4), "head": R(-14)}, kneel,
+                   arms((.55, -.8, -.1), (.35, -.5, -.8), (-.5, -.85, -.1), (-.3, -.8, -.5), (.35, .8, -.5),
+                        flag=(.2, -1, -.2)), cloth(20, -10, 14), pend(10), motes(.45))),
+        (.95, merge(end, {"body": RP((-66, -6, -13), (0, -3.0, -1.0))}, motes(.85))),
+        (1.2, end)], "hold", ground=G)
+
+
+BUILDERS = {"desbotado_lamina": lamina, "desbotado_lanceiro": lanceiro}
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or BUILDERS):
