@@ -1,0 +1,105 @@
+{
+ "footprint": 24,
+ "landmark": "templo_selva_piramide",
+ "buildings": [
+  {
+   "id": "templo_selva_piramide",
+   "dx": 0,
+   "dz": 0,
+   "facing": 0,
+   "dy": -6
+  }
+ ],
+ "props": [
+  {
+   "id": "templo_selva_arvore",
+   "dx": -20,
+   "dz": -12,
+   "facing": 0
+  },
+  {
+   "id": "templo_selva_arvore",
+   "dx": 20,
+   "dz": -10,
+   "facing": 1
+  },
+  {
+   "id": "templo_selva_arvore_baixa",
+   "dx": -20,
+   "dz": 1,
+   "facing": 2
+  },
+  {
+   "id": "templo_selva_arvore_baixa",
+   "dx": 20,
+   "dz": 3,
+   "facing": 3
+  },
+  {
+   "id": "templo_selva_arvore",
+   "dx": -20,
+   "dz": 14,
+   "facing": 1
+  },
+  {
+   "id": "templo_selva_arvore",
+   "dx": 20,
+   "dz": 16,
+   "facing": 2
+  },
+  {
+   "id": "templo_selva_arvore",
+   "dx": -10,
+   "dz": 20,
+   "facing": 3
+  },
+  {
+   "id": "templo_selva_arvore",
+   "dx": 9,
+   "dz": 20,
+   "facing": 0
+  },
+  {
+   "id": "templo_selva_arvore_baixa",
+   "dx": 0,
+   "dz": 20,
+   "facing": 1
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:moss_block",
+   "weight": 10
+  },
+  {
+   "block": "minecraft:grass_block",
+   "weight": 8
+  },
+  {
+   "block": "minecraft:podzol",
+   "weight": 5
+  },
+  {
+   "block": "minecraft:mossy_cobblestone",
+   "weight": 2
+  },
+  {
+   "block": "minecraft:coarse_dirt",
+   "weight": 2
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    -1,
+    -23
+   ],
+   "to": [
+    -1,
+    -16
+   ],
+   "block": "minecraft:mossy_cobblestone"
+  }
+ ],
+ "notes": "Pirâmide com a boca da fera em -z; selva fechada em volta (árvores com cipós). Peça principal com dy -6 (poço no centro)."
+}

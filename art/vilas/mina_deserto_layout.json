@@ -1,0 +1,73 @@
+{
+ "footprint": 24,
+ "landmark": "mina_deserto_escavacao",
+ "buildings": [
+  {
+   "id": "mina_deserto_escavacao",
+   "dx": 0,
+   "dz": 0,
+   "facing": 0,
+   "dy": -6
+  }
+ ],
+ "props": [
+  {
+   "id": "mina_deserto_paredao",
+   "dx": 0,
+   "dz": 20,
+   "facing": 0
+  },
+  {
+   "id": "mina_deserto_encosta_o",
+   "dx": -20,
+   "dz": 0,
+   "facing": 0
+  },
+  {
+   "id": "mina_deserto_encosta_l",
+   "dx": 20,
+   "dz": 0,
+   "facing": 0
+  },
+  {
+   "id": "mina_deserto_colunas",
+   "dx": -12,
+   "dz": -20,
+   "facing": 0
+  },
+  {
+   "id": "mina_deserto_colunas",
+   "dx": 12,
+   "dz": -20,
+   "facing": 2
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:sand",
+   "weight": 6
+  },
+  {
+   "block": "minecraft:sandstone",
+   "weight": 3
+  },
+  {
+   "block": "minecraft:smooth_sandstone",
+   "weight": 1
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    -1,
+    -23
+   ],
+   "to": [
+    -1,
+    -16
+   ],
+   "block": "minecraft:cut_sandstone"
+  }
+ ],
+ "notes": "Escavação: portal em -z atrás de um fosso de 4 blocos com pontes; dunas em terraços nos lados e no fundo. Peça principal com dy -6."
+}
