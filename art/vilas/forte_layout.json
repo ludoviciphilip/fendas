@@ -1,0 +1,266 @@
+{
+ "footprint": 26,
+ "landmark": "forte_tenda_capitao",
+ "buildings": [
+  {
+   "id": "forte_tenda_capitao",
+   "dx": -9,
+   "dz": 8,
+   "facing": 0
+  },
+  {
+   "id": "forte_torre_vigia1",
+   "dx": 11,
+   "dz": 4,
+   "facing": 0
+  },
+  {
+   "id": "forte_torre_vigia2",
+   "dx": 1,
+   "dz": 11,
+   "facing": 0
+  },
+  {
+   "id": "forte_jaulas",
+   "dx": 8,
+   "dz": -5,
+   "facing": 0
+  }
+ ],
+ "props": [
+  {
+   "id": "forte_parede_d",
+   "dx": -8,
+   "dz": -17,
+   "facing": 0,
+   "dy": -4
+  },
+  {
+   "id": "forte_portao",
+   "dx": 4,
+   "dz": -17,
+   "facing": 0,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_e",
+   "dx": 13,
+   "dz": -17,
+   "facing": 0,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_a",
+   "dx": -10,
+   "dz": 17,
+   "facing": 2,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_b",
+   "dx": 0,
+   "dz": 17,
+   "facing": 2,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_c",
+   "dx": 11,
+   "dz": 17,
+   "facing": 2,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_c",
+   "dx": 17,
+   "dz": -10,
+   "facing": 3,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_b",
+   "dx": 17,
+   "dz": 0,
+   "facing": 3,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_a",
+   "dx": 17,
+   "dz": 11,
+   "facing": 3,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_a",
+   "dx": -17,
+   "dz": -10,
+   "facing": 1,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_b",
+   "dx": -17,
+   "dz": 0,
+   "facing": 1,
+   "dy": -4
+  },
+  {
+   "id": "forte_parede_c",
+   "dx": -17,
+   "dz": 11,
+   "facing": 1,
+   "dy": -4
+  },
+  {
+   "id": "forte_canto1",
+   "dx": -17,
+   "dz": -17,
+   "facing": 0,
+   "dy": -4
+  },
+  {
+   "id": "forte_canto2",
+   "dx": 17,
+   "dz": -17,
+   "facing": 0,
+   "dy": -4
+  },
+  {
+   "id": "forte_canto2",
+   "dx": -17,
+   "dz": 17,
+   "facing": 0,
+   "dy": -4
+  },
+  {
+   "id": "forte_canto1",
+   "dx": 17,
+   "dz": 17,
+   "facing": 0,
+   "dy": -4
+  },
+  {
+   "id": "forte_suprimentos",
+   "dx": 12,
+   "dz": -12,
+   "facing": 3
+  },
+  {
+   "id": "forte_pouso",
+   "dx": 3,
+   "dz": 2,
+   "facing": 0
+  },
+  {
+   "id": "forte_pouso",
+   "dx": 12,
+   "dz": 12,
+   "facing": 0
+  },
+  {
+   "id": "forte_braseiro",
+   "dx": -3,
+   "dz": -20,
+   "facing": 0
+  },
+  {
+   "id": "forte_braseiro",
+   "dx": 11,
+   "dz": -20,
+   "facing": 0
+  },
+  {
+   "id": "forte_braseiro",
+   "dx": -1,
+   "dz": -15,
+   "facing": 0
+  },
+  {
+   "id": "forte_braseiro",
+   "dx": 9,
+   "dz": -15,
+   "facing": 0
+  },
+  {
+   "id": "forte_braseiro",
+   "dx": -15,
+   "dz": 1,
+   "facing": 0
+  },
+  {
+   "id": "forte_braseiro",
+   "dx": 14,
+   "dz": -8,
+   "facing": 0
+  },
+  {
+   "id": "forte_braseiro",
+   "dx": -15,
+   "dz": 15,
+   "facing": 0
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:coarse_dirt",
+   "weight": 34
+  },
+  {
+   "block": "minecraft:grass_block",
+   "weight": 26
+  },
+  {
+   "block": "minecraft:dirt",
+   "weight": 16
+  },
+  {
+   "block": "minecraft:podzol",
+   "weight": 12
+  },
+  {
+   "block": "minecraft:cobblestone",
+   "weight": 6
+  },
+  {
+   "block": "minecraft:packed_mud",
+   "weight": 6
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    3,
+    -24
+   ],
+   "to": [
+    3,
+    -9
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    -7,
+    -8
+   ],
+   "to": [
+    3,
+    -9
+   ],
+   "block": "minecraft:packed_mud"
+  },
+  {
+   "from": [
+    2,
+    -9
+   ],
+   "to": [
+    2,
+    5
+   ],
+   "block": "minecraft:packed_mud"
+  }
+ ],
+ "notes": "Forte de bandidos; gerado por art/vilas/forte.py"
+}

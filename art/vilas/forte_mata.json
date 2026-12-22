@@ -1,0 +1,35 @@
+{
+ "footprint": 26,
+ "props": [
+  {
+   "id": "forte_arvore_seca1",
+   "dx": 22,
+   "dz": 3,
+   "facing": 1
+  },
+  {
+   "id": "forte_arvore_seca2",
+   "dx": 21,
+   "dz": -10,
+   "facing": 0
+  },
+  {
+   "id": "forte_arvore_seca1",
+   "dx": -22,
+   "dz": 6,
+   "facing": 0
+  },
+  {
+   "id": "forte_arvore_seca2",
+   "dx": -21,
+   "dz": -9,
+   "facing": 1
+  },
+  {
+   "id": "forte_arvore_seca2",
+   "dx": 7,
+   "dz": 22,
+   "facing": 0
+  }
+ ]
+}
