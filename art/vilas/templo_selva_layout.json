@@ -12,39 +12,27 @@
  ],
  "props": [
   {
-   "id": "templo_selva_arvore",
+   "id": "templo_selva_ala_o",
    "dx": -20,
-   "dz": -12,
+   "dz": 2,
+   "facing": 0
+  },
+  {
+   "id": "templo_selva_ala_l",
+   "dx": 20,
+   "dz": 2,
    "facing": 0
   },
   {
    "id": "templo_selva_arvore",
-   "dx": 20,
-   "dz": -10,
-   "facing": 1
-  },
-  {
-   "id": "templo_selva_arvore_baixa",
    "dx": -20,
-   "dz": 1,
-   "facing": 2
-  },
-  {
-   "id": "templo_selva_arvore_baixa",
-   "dx": 20,
-   "dz": 3,
-   "facing": 3
-  },
-  {
-   "id": "templo_selva_arvore",
-   "dx": -20,
-   "dz": 14,
+   "dz": 20,
    "facing": 1
   },
   {
    "id": "templo_selva_arvore",
    "dx": 20,
-   "dz": 16,
+   "dz": 20,
    "facing": 2
   },
   {
@@ -55,7 +43,7 @@
   },
   {
    "id": "templo_selva_arvore",
-   "dx": 9,
+   "dx": 10,
    "dz": 20,
    "facing": 0
   },
@@ -69,15 +57,15 @@
  "ground": [
   {
    "block": "minecraft:moss_block",
-   "weight": 10
+   "weight": 16
   },
   {
    "block": "minecraft:grass_block",
-   "weight": 8
+   "weight": 5
   },
   {
    "block": "minecraft:podzol",
-   "weight": 5
+   "weight": 2
   },
   {
    "block": "minecraft:mossy_cobblestone",
@@ -85,7 +73,7 @@
   },
   {
    "block": "minecraft:coarse_dirt",
-   "weight": 2
+   "weight": 1
   }
  ],
  "paths": [
