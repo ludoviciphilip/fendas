@@ -1,0 +1,19 @@
+{
+  "entity": "carcereiro_diretor",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.carcereiro_diretor",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "carcereiro_diretor",
+    "glow": "carcereiro_diretor_glow",
+    "mer": "carcereiro_diretor_mer"
+  }
+}
