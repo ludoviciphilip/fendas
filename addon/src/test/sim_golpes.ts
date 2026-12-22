@@ -50,7 +50,7 @@ async function run() {
         const h0 = health(e)?.currentValue ?? 0;
         const n0 = r.golpe;
         const ordem: string[] = [];
-        const o1 = world.beforeEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && ordem.push(`dano@${system.currentTick - t0}${r.doMod ? " do mod" : ""}`)));
+        const o1 = world.beforeEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && ordem.push(`dano@${system.currentTick - t0}${r.doMod ? " do mod" : ""} ${ev.damage.toFixed(2)} vida ${health(e)?.currentValue.toFixed(2)} fraco ${r.weakUntil - system.currentTick} fôlego ${r.st.toFixed(0)} efeitos ${q.getEffects().map((f) => f.typeId).join("+")}`)));
         const o2 = world.afterEvents.playerSwingStart.subscribe((ev) => void (ev.player.id === q.id && ordem.push(`clique@${system.currentTick - t0}`)));
         let bateu = -1;
         const o3 = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && bateu < 0 && (bateu = system.currentTick - t0)));
@@ -92,6 +92,7 @@ async function run() {
 
       check("cada clique conta uma vez", [leve, corre, contra, carga, curto].every((g) => g.vezes === 1), [leve, corre, contra, carga, curto].map((g) => g.vezes).join());
       const perto = await golpe(2.6, () => {});
+      for (const d of [2.6, 2.6, 3.2]) log("[simgolpes] repete", String(d), JSON.stringify(await golpe(d, () => {})));
       check("leve de perto: mesmo dano, sem golpe duplo", Math.abs(perto.dano - leve.dano) < 0.2 && perto.vezes === 1, JSON.stringify(perto));
 
       const todos = [leve, corre, contra, carga, curto, perto];
