@@ -1,7 +1,7 @@
 # Fendas — RPG cooperativo para Minecraft Bedrock
 
 Add-on de RPG souls-like para **Minecraft Bedrock 1.26.71** (só APIs estáveis, sem "Experimental"), feito para um mundo
-cooperativo de ~5 amigos (BDS agora, Realms depois). Versão atual: **0.10.0 — Polimento do Arquipélago**.
+cooperativo de ~5 amigos (BDS agora, Realms depois). Versão atual: **0.11.41 — O Mundo Vivo**.
 
 - Combate souls: stamina, mana, combos, esquiva, dash, trava de alvo, rastros de lâmina, luz dinâmica.
 - "Sem Classes" estilo Elden Ring: origens, escolas (técnica/feitiço/milagre/encantamento), escalonamento E–S+, Memória.

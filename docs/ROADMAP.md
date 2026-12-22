@@ -1,6 +1,6 @@
 # FENDAS — Roadmap
 
-> Documento vivo (atualizado em 21/12/2026). Cada versão tem um **tema**, o que entra e o que fica de fora.
+> Documento vivo (atualizado em 22/12/2026). Cada versão tem um **tema**, o que entra e o que fica de fora.
 > Regras que valem para tudo: só APIs estáveis no mundo real; nada que apague o mundo; conteúdo testado no
 > servidor de teste (`fendas-teste`, porta 19142) antes de ir para o mundo real.
 
@@ -15,6 +15,7 @@
 | 0.8 | Sem classes: origem, Memória, escolas, catalisadores, escalonamento E–S | ✅ no ar |
 | 0.9 | 12 habilidades novas, Cinzas de Guerra, 4 armas e 4 catalisadores, pixel art dos itens | ✅ no ar |
 | 0.9.1–0.9.3 | Habilidades acertam animais; NPCs no Santuário; **peças de raça no modelo (só teste)** | 🧪 teste |
+| 0.11 | **O Mundo Vivo**: vilas, estruturas, dungeons, dissidentes, inimigos refeitos, nômades, missões e interfaces próprias | ✅ concluída (0.11.41), no servidor de teste |
 
 ---
 
@@ -92,7 +93,7 @@ avalia os demais contra os concepts e monta a fila. Nomes e durações das anima
 
 ## Povos errantes e raças novas (pedido do grupo, 21/12)
 **Decidido com o Luis (21/12):**
-- Nômades prontos na 0.11.30 (12 histórias, resgates, até 3 encontros por pessoa). Falta só o teste do Luis no jogo para fechar a **0.11**.
+- Nômades prontos na 0.11.30 (12 histórias, resgates, até 3 encontros por pessoa). **0.11 concluída em 22/12/2026, na 0.11.41.** Telas de povo e origem revisadas (0.11.40) e conversas das vilas (0.11.41) ainda sem teste no jogo: o login da Microsoft estava fora do ar. Ajustes saem como correções 0.11.x.
 - Raças novas ganham uma versão própria **antes do Arquipélago Vivo** (renumerar as versões seguintes ao fechar a 0.11).
 - Primeiras três: **Círios, Uníssonos e Miríades**, jogáveis desde o início.
 - **Lunares** são a próxima candidata: o Luis quer uma raça aquática.
