@@ -82,6 +82,12 @@ def faz(t):
     busto(REPO / f"art/blockbench/npc/npc_{r}_r{p}.bbmodel", tmp)
     im = render(f"_ret_tmp/{tmp.name}")
     # quadrado com a largura do busto, alinhado ao topo; o que sobra embaixo sai
+    # centraliza pela cabeça: ombro, asa ou mochila de um lado só entortavam o busto na moldura
+    h = im.getchannel("A").crop((0, round(im.width * 0.1), im.width, round(im.width * 0.45))).point(lambda v: 255 if v > 20 else 0)
+    b = h.getbbox() or (0, 0, im.width, 0)
+    cx = (b[0] + b[2]) / 2
+    meia = max(min(cx, im.width - cx), im.width * 0.4)
+    im = im.crop((round(cx - meia), 0, round(cx + meia), im.height))
     lado = max(im.width, min(im.height, round(im.width * 1.05)))
     q = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
     q.paste(im.crop((0, 0, im.width, min(im.height, lado))), ((lado - im.width) // 2, max(0, lado - im.height)))

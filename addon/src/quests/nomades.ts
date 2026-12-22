@@ -11,7 +11,7 @@ import { RACES, RACE_BY_ID } from "../races/defs";
 import { BANDOS, bandosPara, nearAnyVillage, nearWorldSpawn, pickSpawnSpot, spawnBando } from "../world/enemies";
 import { conversa, retratoNpc } from "../ui/dialogo";
 import { groundSpot, rumo } from "./chains";
-import { ADEUS, BOATOS, HISTORIAS, Historia, MOTIVO } from "./nomades_historias";
+import { ADEUS, BOATOS, HISTORIAS, Historia, MOTIVO, boatoDe, historiaDe } from "./nomades_historias";
 
 type Estado = "estrada" | "cerco" | "busca" | "volta" | "partiu";
 export interface Nomade {
@@ -64,7 +64,7 @@ export const CENA: Record<string, [number, number, number, string, Record<string
 let cache: Nomade[] | undefined;
 export const nomades = (): Nomade[] => (cache ??= worldGet<Nomade[]>("nomades", []));
 export const salva = () => worldSet("nomades", nomades());
-const histDe = (n: Nomade): Historia => HISTORIAS.find((h) => h.id === n.hist) ?? HISTORIAS[0];
+const histDe = (n: Nomade): Historia => historiaDe(n.hist, n.raca);
 const tagAlvo = (n: Nomade) => `nomade_alvo:${n.id}`;
 const cor = (n: Nomade) => RACE_BY_ID.get(n.raca)!.color;
 const titulo = (n: Nomade) => `${n.nome}, ${n.prof.toLowerCase()}`;
@@ -125,7 +125,7 @@ function nasce(dim: Dimension, n: Nomade, pos: Vector3, papel: number, lider: bo
   e.triggerEvent(`fendas:set_papel_${papel}`);
   e.addTag("fendas_papel");
   e.triggerEvent("fendas:fixar"); // parou para descansar: quem recebeu a missão precisa achar a pessoa no mesmo lugar
-  e.nameTag = lider ? `${race.color}${n.nome}§r §7— ${n.prof}\n§8na estrada` : `${race.color}Viajante§r\n§8com ${n.nome}`;
+  e.nameTag = lider ? `${race.color}${n.nome}§r §7— ${n.prof}\n§7na estrada` : `${race.color}Viajante§r\n§7com ${n.nome}`;
 }
 /** mantém a pessoa (e a caravana) de pé enquanto a história está aberta */
 function garante(n: Nomade) {
@@ -265,8 +265,8 @@ function da(p: Player, id: string, q: number) {
 /** como a pessoa cumprimenta: motivo da viagem no primeiro encontro, a lembrança da escolha nos seguintes */
 export function saudacao(n: Nomade): string {
   if (!n.cap) return MOTIVO[n.raca][n.motivo];
-  const h = HISTORIAS.find((q) => q.id === n.vistas[n.vistas.length - 1]);
-  return `Você! Eu sabia que esta estrada ainda ia dar em você.\n\n${h?.escolhas[n.escolha ?? 0].depois ?? ""}`;
+  const h = historiaDe(n.vistas[n.vistas.length - 1], n.raca);
+  return `Você! Eu sabia que esta estrada ainda ia dar em você.\n\n${h.escolhas[n.escolha ?? 0].depois}`;
 }
 
 const falando = new Set<string>();
@@ -279,7 +279,7 @@ async function fala(p: Player, n: Nomade, junto: boolean, papel: number) {
     const h = histDe(n);
     const ret = retratoNpc(RACE_BY_ID.get(n.raca)!.idx, papel);
     if (junto) {
-      await conversa(p, `Viaja com ${n.nome}`, `${c}"${rand.pick([...RACE_BY_ID.get(n.raca)!.talk, rand.pick(BOATOS)])}"`, ["§7Boa viagem"], ret);
+      await conversa(p, `Viaja com ${n.nome}`, `${c}"${rand.pick([...RACE_BY_ID.get(n.raca)!.talk, boatoDe(rand.int(0, BOATOS.length - 1), n.raca)])}"`, ["§7Boa viagem"], ret);
     } else if (n.estado === "cerco") {
       msg(p, `${c}${n.nome}: §f"Depois a gente se apresenta! Atrás de você!"`);
     } else if (n.estado === "estrada") {
@@ -287,7 +287,7 @@ async function fala(p: Player, n: Nomade, junto: boolean, papel: number) {
       for (;;) {
         const r = await conversa(p, nome, c + corpo, [n.cap ? "E agora, o que houve?" : "Você parece ter perdido alguma coisa", "Que notícias você traz?", "§7Boa viagem"], ret);
         if (r === 1) {
-          corpo = `"${BOATOS[n.boato]}"`;
+          corpo = `"${boatoDe(n.boato, n.raca)}"`;
           continue;
         }
         if (r !== 0 || n.estado !== "estrada") return;
@@ -427,7 +427,7 @@ export function notasEstrada(p: Player): string {
     out.push(`${cor(n)}${titulo(n)}§r\n§7§o${texto(n, h.nota)}${n.estado === "volta" ? "\n" + texto(n, h.acha) : ""}§r\n§fO que eu sei: §e${sei}`);
   }
   const idos = meus.filter((n) => n.cap > 0 && n.estado !== "busca" && n.estado !== "volta").sort((a, b) => b.t - a.t).slice(0, 8);
-  if (idos.length) out.push("§6Quem já cruzou meu caminho§r\n" + idos.map((n) => `§7• ${cor(n)}${n.nome}§7: ${n.vistas.map((v) => HISTORIAS.find((h) => h.id === v)?.coisa).join(", ")}.${n.cap >= MAX_CAP ? " Nos despedimos." : " Acho que ainda nos vemos."}`).join("\n"));
+  if (idos.length) out.push("§6Quem já cruzou meu caminho§r\n" + idos.map((n) => `§7• ${cor(n)}${n.nome}§7: ${n.vistas.map((v) => historiaDe(v, n.raca).coisa).join(", ")}.${n.cap >= MAX_CAP ? " Nos despedimos." : " Acho que ainda nos vemos."}`).join("\n"));
   return out.length ? out.join("\n\n") : "§7§oPáginas em branco. Dizem que a estrada, longe das vilas, tem mais gente do que parece.";
 }
 

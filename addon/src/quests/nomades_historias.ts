@@ -236,3 +236,49 @@ export const ADEUS: Record<string, string> = {
   ventano: "Tenho uma pena reservada para cada pessoa que perdi. Esta aqui é para quem encontrei. Não sabia que dava.",
   forjado: "Registro permanente criado. Categoria: não havia. Criei uma. Chamei de \"gente minha\".",
 };
+
+/** Forjados não dormem, não comem e não têm filhos: duas histórias ganham versão própria e as outras trocam a frase que não cabe */
+const DE_FORJADO: Record<string, Partial<Historia>> = {
+  mascara: {
+    coisa: "uma placa de rosto",
+    abre: "Minha placa de rosto foi removida. {quem}, direção: {rumo}. Preciso dela antes de voltar à oficina. As unidades que montei só me reconhecem com ela.",
+    nota: "Um Forjado perdeu a placa que usa como rosto. As unidades que ele montou nunca viram o que há por baixo. Eu vi. É só outro rosto.",
+    acha: "A placa está partida ao meio. Por dentro há dezenas de números de série riscados, um embaixo do outro, em letras diferentes. O último ainda está fresco.",
+    volta: "Partida. Todos nós a usamos, um depois do outro, cada um fingindo ser o primeiro. O primeiro prometeu que voltaria da guerra. Alguém tinha que voltar.",
+    escolhas: [
+      { botao: "Volte com o seu próprio rosto", fala: "Risco: não ser reconhecido. ...Risco aceito.", depois: "Voltei sem a placa. A menor das unidades me analisou e disse: \"eu sabia que era você\". Não soube informar desde quando.", peso: "rep" },
+      { botao: "Conserte. Algumas mentiras cuidam", fala: "Mentira com função de cuidado. Vou registrar essa categoria. Isto é pelo trabalho.", depois: "Consertei com cobre. A emenda aparece. As unidades concluíram que é uma cicatriz de batalha, e eu não corrigi o registro.", peso: "bolsa" },
+    ],
+  },
+  lamparina: {
+    abre: "Nossa oficina mantinha uma lamparina que nunca apagou. Fazíamos turnos. {quem} a levou para o {rumo}, no meu turno. No meu, entre todos os turnos.",
+    nota: "Uma oficina inteira de Forjados vigiou a mesma chama por gerações, e ela foi levada por {quem}. Perguntei para que servia. \"Para não estar escuro quando perguntarem se tem alguém\".",
+    volta: "De costas para a luz? É assim que fazemos. É a primeira instrução que recebi. Quem a deu a eles?",
+    escolhas: [
+      { botao: "Continue o seu turno", fala: "Vou continuar. Se eles também vigiavam, talvez a noite precise de mais gente do que eu havia calculado.", depois: "A lamparina continua acesa. Outro dia vi, bem longe, uma segunda luz. Pisquei a minha. Ela piscou de volta.", peso: "rep" },
+      { botao: "Descanse. Apague por uma noite", fala: "Uma noite. Só uma. Tome, compre um óleo melhor do que o meu.", depois: "Apaguei uma noite, como você disse. Desliguei também. Quando religuei, ela estava acesa, e alguém tinha limpado a poeira dos meus ombros.", peso: "bolsa" },
+    ],
+  },
+};
+export const TROCA_FORJADO: [string, string][] = [
+  ["e eu dormi pela primeira vez em meses", "e o ruído no meu peito parou pela primeira vez em meses"],
+  ["Achei que era cansaço meu.", "Achei que era defeito meu."],
+  ["E vou dormir longe daqui.", "E vou me desligar longe daqui."],
+  ["Não sei qual das duas me deixa dormir.", "Não sei qual das duas devo registrar."],
+  ["Na minha idade.", "Com tantos anos de uso."],
+  ["Aí dormi numa estalagem, e a dona", "Aí passei a noite de pé numa estalagem, e a dona"],
+  ["Eles sempre me oferecem café.", "Eles sempre me oferecem café, e eu sempre aceito e seguro a caneca."],
+  ["eu almocei encostado nele", "eu lubrifiquei os joelhos encostado nele"],
+  ["Dormi ao relento e uma estrela", "Passei a noite parado ao relento e uma estrela"],
+];
+const troca = (t: string) => TROCA_FORJADO.reduce((q, [a, b]) => q.replace(a, b), t);
+/** boato na voz de quem conta */
+export const boatoDe = (i: number, raca: string) => (raca === "forjado" ? troca(BOATOS[i]) : BOATOS[i]);
+/** história na voz de quem conta */
+export function historiaDe(id: string, raca: string): Historia {
+  const h = HISTORIAS.find((q) => q.id === id) ?? HISTORIAS[0];
+  if (raca !== "forjado") return h;
+  const f = { ...h, ...DE_FORJADO[h.id] };
+  const e = (q: Escolha): Escolha => ({ ...q, fala: troca(q.fala), depois: troca(q.depois) });
+  return { ...f, abre: troca(f.abre), volta: troca(f.volta), escolhas: [e(f.escolhas[0]), e(f.escolhas[1])] };
+}

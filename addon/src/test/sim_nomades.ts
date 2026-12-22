@@ -8,7 +8,7 @@ import { getData } from "../core/data";
 import { distXZ, log } from "../core/util";
 import { groundSpot } from "../quests/chains";
 import { CENA, Nomade, aceita, conclui, criaNomade, encontro, nomades, notasEstrada, salva, saudacao } from "../quests/nomades";
-import { HISTORIAS } from "../quests/nomades_historias";
+import { HISTORIAS, historiaDe } from "../quests/nomades_historias";
 import { ensureNearest } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -102,7 +102,7 @@ export async function runSimNomades() {
     for (let k = 1; k < 3; k++) {
       const antes = a.vistas.length;
       criaNomade(p, chao() ?? base, { de: a });
-      const lembra = saudacao(a).includes(HISTORIAS.find((h) => h.id === a.vistas[antes - 1])!.escolhas[a.escolha!].depois);
+      const lembra = saudacao(a).includes(historiaDe(a.vistas[antes - 1], a.raca).escolhas[a.escolha!].depois);
       const nova = !a.vistas.includes(a.hist);
       const r = await joga(a, k % 2);
       check(`reencontro ${k}: lembra da escolha e traz história nova`, lembra && nova && r.fim && a.cap === k + 1, `${a.vistas.join(" > ")}`);

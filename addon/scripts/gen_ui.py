@@ -170,7 +170,8 @@ def tela():
             "type": "stack_panel", "orientation": "vertical", "size": ["96%", "100%"], "offset": [0, -8], **canto("bottom_middle"),
             "controls": [
                 {"alto": {"type": "panel", "size": ["100%", "fill"]}},
-                {"respostas@server_form.fdlg_respostas": {}},
+                # a pilha ignora a âncora horizontal dos filhos: o painel é que encosta as respostas à direita
+                {"lado": {"type": "panel", "size": ["100%", "100%c"], "controls": [{"respostas@server_form.fdlg_respostas": {}}]}},
                 {"vao": {"type": "panel", "size": ["100%", 5]}},
                 {"moldura": {
                     "type": "panel", "size": ["100%", "32%"], "min_size": ["100%", ALTURA_MIN],
