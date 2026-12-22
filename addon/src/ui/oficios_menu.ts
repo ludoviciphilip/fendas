@@ -1,5 +1,5 @@
 import { Player } from "@minecraft/server";
-import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
+import { Janela } from "./janela";
 import { getData, markDirty } from "../core/data";
 import { msg, showTitle } from "../core/util";
 import { CFG, OFICIOS, OficioDef, OficioId, hasPerk, ofCap, ofLvl } from "../oficios/oficios";
@@ -13,7 +13,7 @@ const bar = (v: number, max: number, n = 12) => {
 /** Diário → Ofícios */
 export async function oficiosMenu(p: Player, back?: () => Promise<void>): Promise<void> {
   const d = getData(p);
-  const f = new ActionFormData()
+  const f = new Janela()
     .title("Ofícios")
     .body(
       `§7Todo ofício evolui fazendo a atividade. Os comuns vão até o §fnível ${CFG.capNormal}§7;\n` +
@@ -43,7 +43,7 @@ async function oficioDetail(p: Player, o: OficioDef, back?: () => Promise<void>)
     const tag = unlocked ? (off ? "§c[desligada]" : "§a[ativa]") : mestreOnly && !isM ? "§8[só Mestre]" : `§8[nv ${k.lvl}]`;
     return `${unlocked ? "§f" : "§7"}Nv ${k.lvl} — ${k.name} ${tag}\n§7${k.desc}`;
   });
-  const f = new ActionFormData()
+  const f = new Janela()
     .title(`${o.color}${o.name}${isM ? " §6★ Mestre" : ""}`)
     .body(`§7Como evoluir: §f${o.how}\n§7Nível §f${l}/${ofCap(p, o.id)}§7 · XP §f${Math.floor(d.ofi[o.id]?.xp ?? 0)}/${CFG.xpTo(l)}\n\n${lines.join("\n\n")}`);
   const unlockedPerks = o.perks.filter((k) => hasPerkRaw(p, o.id, k.lvl));
@@ -81,7 +81,7 @@ async function chooseMestre(p: Player, o: OficioDef) {
     return;
   }
   const old = OFICIOS.find((x) => x.id === d.mestre);
-  const conf = await new MessageFormData()
+  const conf = await new Janela()
     .title("Ofício de Mestre")
     .body(
       `§7Tornar-se §6Mestre ${o.color}${o.name}§7?\n\n§7Ele poderá ir até o nível §f${CFG.capMestre}§7.` +

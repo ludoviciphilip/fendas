@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Tela de diálogo do Fendas (concept A): texturas + RP/ui/server_form.json.
+"""Tela de diálogo (concept A) e janela central (concept B) do Fendas: texturas + RP/ui/server_form.json.
 
 A tela só aparece quando o título do ActionForm começa com a marca `fdlg:` (ver src/ui/dialogo.ts):
     fdlg:<retrato, 4 letras><nome>       ex.: fdlg:r2p3Zora, mascate
@@ -16,6 +16,7 @@ TEX = RP / "textures/ui/fendas"
 T = "textures/ui/fendas/"
 
 MARCA = "fdlg:"
+MARCA_J = "fjan:"  # janela central (src/ui/janela.ts); mesmo tamanho de marca
 N = len(MARCA) + 4  # marca + chave do retrato
 ALTURA_MIN = 118    # px virtuais; em telas grandes o painel ocupa 32% da altura, como no concept
 
@@ -90,6 +91,33 @@ def texturas():
                 d.point((x + a, y + b), fill=(170, 184, 220, 60))
     d.arc((60, 6, 82, 18), 10, 170, fill=(140, 154, 196, 90))
     im.save(TEX / "dlg_ceu.png", optimize=True)
+    # janela central: céu em pé, arcos partidos no alto, rachaduras de baixo e barra de rolagem
+    im = Image.new("RGBA", (270, 300), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for _ in range(70):
+        d.point((r.randrange(270), r.randrange(300)), fill=(170, 184, 220, r.randrange(30, 95)))
+    for pts in ([(18, 96), (44, 62), (92, 78), (74, 108)], [(182, 74), (214, 54), (240, 66), (244, 96), (256, 118), (236, 132)], [(30, 236), (62, 214), (84, 246), (120, 238)], [(196, 262), (222, 220), (250, 232)]):
+        d.line(pts, fill=(120, 134, 176, 34))
+        for x, y in pts:
+            d.point((x, y), fill=(214, 222, 246, 130))
+    d.arc((206, 78, 226, 88), 10, 170, fill=(140, 154, 196, 70))
+    im.save(TEX / "jan_ceu.png", optimize=True)
+    im = Image.new("RGBA", (96, 30), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for cx, a0, a1 in ((36, 200, 350), (60, 190, 340)):
+        d.arc((cx - 26, 3, cx + 26, 55), a0, a1, fill=OURO, width=2)
+        d.arc((cx - 21, 8, cx + 21, 50), a0 + 14, a1 - 20, fill=OURO_ESC)
+    d.arc((22, -40, 74, 12), 20, 160, fill=OURO, width=2)
+    im.putpixel((48, 9), OURO_LUZ)
+    im.save(TEX / "jan_arcos.png", optimize=True)
+    for lado in "ed":
+        Image.open(TEX / f"dlg_racha_{lado}.png").transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(TEX / f"jan_racha_{lado}.png", optimize=True)
+    Image.new("RGBA", (4, 4), (40, 46, 70, 150)).save(TEX / "jan_trilho.png")
+    Image.new("RGBA", (4, 4), OURO).save(TEX / "jan_alca.png")
+    im = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
+    ImageDraw.Draw(im).line((1, 1, 7, 7), fill=OURO_LUZ)
+    ImageDraw.Draw(im).line((7, 1, 1, 7), fill=OURO_LUZ)
+    im.save(TEX / "jan_fecha.png")
     # traço sob o nome, some para a direita
     im = Image.new("RGBA", (128, 1))
     for x in range(128):
@@ -137,10 +165,144 @@ def estado(tex, estrela=False):
     return c
 
 
+def janela():
+    sem_rosto = f"(({CABECA} - '{MARCA_J}') = 'nada')"
+    col = {"binding_type": "collection", "binding_collection_name": "form_buttons"}
+    return {
+        "fjan_conteudo": {
+            "type": "panel", "size": ["100%", "100%"],
+            "controls": [
+                {"sombra": {"type": "image", "texture": "textures/ui/Black", "size": ["100%", "100%"], "alpha": 0.45, "layer": 0}},
+                {"janela": {
+                    **imagem("dlg_painel", [290, "94%"], layer=1), "max_size": [290, 400],
+                    "controls": [
+                        {"ceu": imagem("jan_ceu", ["100% - 8px", "100% - 8px"], layer=2, keep_ratio=False)},
+                        {"racha_1": imagem("dlg_racha_e", [56, 40], layer=3, offset=[1, 1], **canto("top_left"))},
+                        {"racha_2": imagem("dlg_racha_d", [56, 40], layer=3, offset=[-1, 1], **canto("top_right"))},
+                        {"racha_3": imagem("jan_racha_e", [56, 40], layer=3, offset=[1, -1], **canto("bottom_left"))},
+                        {"racha_4": imagem("jan_racha_d", [56, 40], layer=3, offset=[-1, -1], **canto("bottom_right"))},
+                        {"arcos": imagem("jan_arcos", [96, 30], layer=3, offset=[0, 1], **canto("top_middle"))},
+                        {"fecha@common.button": {
+                            "$pressed_button_name": "button.menu_exit", "$focus_enabled": False,
+                            "size": [17, 17], "offset": [-4, 4], "layer": 12, **canto("top_right"),
+                            "controls": [
+                                {"default": imagem("jan_fecha", [9, 9], alpha=0.6)},
+                                {"hover": imagem("jan_fecha", [9, 9])},
+                                {"pressed": imagem("jan_fecha", [9, 9], offset=[0, 1])},
+                            ],
+                        }},
+                        {"coluna": {
+                            "type": "stack_panel", "orientation": "vertical", "size": ["100% - 22px", "100% - 18px"], "layer": 5,
+                            "controls": [
+                                {"alto": {"type": "panel", "size": ["100%", 18]}},
+                                {"quadro": {
+                                    "type": "panel", "size": ["100%", "27%"],
+                                    "bindings": [TITULO, ve(f"(not {sem_rosto})", "#visible")],
+                                    "controls": [{"moldura": {
+                                        **imagem("dlg_retrato", ["100%", "100%"], layer=1),
+                                        "controls": [{"rosto": {
+                                            "type": "image", "texture": "#texture", "size": ["100%y", "100% - 3px"], "layer": 2, "offset": [0, -1], **canto("bottom_middle"),
+                                            "bindings": [TITULO, ve(f"('{T}ret_' + ({CABECA} - '{MARCA_J}'))", "#texture")],
+                                        }}],
+                                    }}],
+                                }},
+                                {"vao1": {"type": "panel", "size": ["100%", 4]}},
+                                {"placa": {
+                                    **imagem("dlg_botao", ["100%", 19], layer=1),
+                                    "controls": [{"nome": {
+                                        "type": "label", "text": "#nome", "size": ["default", "default"], "color": [0.86, 0.69, 0.36], "shadow": True, "layer": 2,
+                                        "bindings": [TITULO, ve(f"(#title_text - {CABECA})", "#nome")],
+                                    }}],
+                                }},
+                                {"vao2": {"type": "panel", "size": ["100%", 5]}},
+                                {"rolagem": {
+                                    "type": "panel", "size": ["100%", "fill"],
+                                    "controls": [{"painel@common.scrolling_panel": {
+                                        **canto("top_left"), "$show_background": False, "size": ["100%", "100%"],
+                                        "$scrolling_content": "server_form.fjan_lista",
+                                        "$scroll_size": [3, "100%"], "$scrolling_pane_size": ["100%", "100%"], "$scroll_bar_right_padding_size": [0, 0],
+                                        "$scroll_track_image_control": "server_form.fjan_trilho", "$scroll_box_mouse_image_control": "server_form.fjan_alca",
+                                    }}],
+                                }},
+                            ],
+                        }},
+                    ],
+                }},
+            ],
+        },
+        "fjan_trilho": imagem("jan_trilho", [3, "100%"], layer=3, keep_ratio=False),
+        "fjan_alca": imagem("jan_alca", [3, "100%"], layer=4, keep_ratio=False),
+        "fjan_lista": {
+            "type": "stack_panel", "orientation": "vertical", "size": ["100% - 4px", "100%c"], **canto("top_left"),
+            "controls": [
+                {"texto": {
+                    "type": "panel", "size": ["100%", "100%c"],
+                    "controls": [{"corpo": {
+                        "type": "label", "text": "#form_text", "size": ["100% - 6px", "default"], "offset": [3, 0], "color": [0.91, 0.88, 0.8], "layer": 2,
+                        "line_padding": 1, "text_alignment": "left", **canto("top_left"),
+                    }}],
+                }},
+                {"vao": {"type": "panel", "size": ["100%", 7]}},
+                {"botoes": {
+                    "type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"],
+                    "factory": {"name": "buttons", "control_ids": {
+                        "button": "server_form.fjan_botao",
+                        "label": "@server_form.dynamic_label",
+                        "header": "@server_form.dynamic_header",
+                        "divider": "@settings_common.option_group_section_divider",
+                    }},
+                    "collection_name": "form_buttons",
+                    "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length"}],
+                }},
+            ],
+        },
+        "fjan_botao": {
+            "type": "panel", "size": ["100%", 36],
+            "controls": [{"botao@common.button": {
+                "$pressed_button_name": "button.form_button_click",
+                "size": ["100%", 33],
+                "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
+                "controls": [
+                    {"default": estado("dlg_botao")},
+                    {"hover": estado("dlg_botao_foco")},
+                    {"pressed": estado("dlg_botao_aperta")},
+                    {"linha": {
+                        "type": "stack_panel", "orientation": "horizontal", "size": ["100% - 14px", "100%"], "layer": 4,
+                        "controls": [
+                            {"lugar": {
+                                "type": "panel", "size": [27, "100%"],
+                                "bindings": [{"binding_type": "view", "source_control_name": "icone", "resolve_sibling_scope": True, "source_property_name": "(not (#texture = ''))", "target_property_name": "#visible"}],
+                                "controls": [{"icone": {
+                                    "type": "image", "size": [20, 20], "layer": 2, **canto("left_middle"),
+                                    "bindings": [
+                                        {**col, "binding_name": "#form_button_texture", "binding_name_override": "#texture"},
+                                        {**col, "binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system"},
+                                        ve("(not ((#texture = '') or (#texture = 'loading')))", "#visible"),
+                                    ],
+                                }}],
+                            }},
+                            {"escrito": {
+                                "type": "panel", "size": ["fill", "100%"],
+                                "controls": [{"texto": {
+                                    "type": "label", "text": "#form_button_text", "size": ["100%", "default"], "layer": 2,
+                                    "color": [0.91, 0.88, 0.8], "shadow": True, "text_alignment": "left", **canto("left_middle"),
+                                    "bindings": [{**col, "binding_name": "#form_button_text"}],
+                                }}],
+                            }},
+                        ],
+                    }},
+                ],
+            }}],
+        },
+    }
+
+
 def tela():
     marcado = f"(not ((#title_text - '{MARCA}') = #title_text))"
+    marcado_j = f"(not ((#title_text - '{MARCA_J}') = #title_text))"
     return {
         "namespace": "server_form",
+        **janela(),
         # troca só quem o jogo chama para o ActionForm; o long_form original vai dentro, intacto
         "main_screen_content": {
             "size": ["100%", "100%"],
@@ -155,13 +317,18 @@ def tela():
             "controls": [
                 {"original": {
                     "type": "panel", "size": ["100%", "100%"],
-                    "bindings": [TITULO, ve(f"((#title_text - '{MARCA}') = #title_text)", "#visible")],
+                    "bindings": [TITULO, ve(f"((not {marcado}) and (not {marcado_j}))", "#visible")],
                     "controls": [{"form@server_form.long_form": {}}],
                 }},
                 {"dialogo": {
                     "type": "panel", "size": ["100%", "100%"],
                     "bindings": [TITULO, ve(marcado, "#visible")],
                     "controls": [{"conteudo@server_form.fdlg_conteudo": {}}],
+                }},
+                {"central": {
+                    "type": "panel", "size": ["100%", "100%"],
+                    "bindings": [TITULO, ve(marcado_j, "#visible")],
+                    "controls": [{"conteudo@server_form.fjan_conteudo": {}}],
                 }},
             ],
         },

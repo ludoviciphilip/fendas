@@ -1,5 +1,635 @@
 {
   "namespace": "server_form",
+  "fjan_conteudo": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "sombra": {
+          "type": "image",
+          "texture": "textures/ui/Black",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "alpha": 0.45,
+          "layer": 0
+        }
+      },
+      {
+        "janela": {
+          "type": "image",
+          "texture": "textures/ui/fendas/dlg_painel",
+          "size": [
+            290,
+            "94%"
+          ],
+          "layer": 1,
+          "max_size": [
+            290,
+            400
+          ],
+          "controls": [
+            {
+              "ceu": {
+                "type": "image",
+                "texture": "textures/ui/fendas/jan_ceu",
+                "size": [
+                  "100% - 8px",
+                  "100% - 8px"
+                ],
+                "layer": 2,
+                "keep_ratio": false
+              }
+            },
+            {
+              "racha_1": {
+                "type": "image",
+                "texture": "textures/ui/fendas/dlg_racha_e",
+                "size": [
+                  56,
+                  40
+                ],
+                "layer": 3,
+                "offset": [
+                  1,
+                  1
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left"
+              }
+            },
+            {
+              "racha_2": {
+                "type": "image",
+                "texture": "textures/ui/fendas/dlg_racha_d",
+                "size": [
+                  56,
+                  40
+                ],
+                "layer": 3,
+                "offset": [
+                  -1,
+                  1
+                ],
+                "anchor_from": "top_right",
+                "anchor_to": "top_right"
+              }
+            },
+            {
+              "racha_3": {
+                "type": "image",
+                "texture": "textures/ui/fendas/jan_racha_e",
+                "size": [
+                  56,
+                  40
+                ],
+                "layer": 3,
+                "offset": [
+                  1,
+                  -1
+                ],
+                "anchor_from": "bottom_left",
+                "anchor_to": "bottom_left"
+              }
+            },
+            {
+              "racha_4": {
+                "type": "image",
+                "texture": "textures/ui/fendas/jan_racha_d",
+                "size": [
+                  56,
+                  40
+                ],
+                "layer": 3,
+                "offset": [
+                  -1,
+                  -1
+                ],
+                "anchor_from": "bottom_right",
+                "anchor_to": "bottom_right"
+              }
+            },
+            {
+              "arcos": {
+                "type": "image",
+                "texture": "textures/ui/fendas/jan_arcos",
+                "size": [
+                  96,
+                  30
+                ],
+                "layer": 3,
+                "offset": [
+                  0,
+                  1
+                ],
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle"
+              }
+            },
+            {
+              "fecha@common.button": {
+                "$pressed_button_name": "button.menu_exit",
+                "$focus_enabled": false,
+                "size": [
+                  17,
+                  17
+                ],
+                "offset": [
+                  -4,
+                  4
+                ],
+                "layer": 12,
+                "anchor_from": "top_right",
+                "anchor_to": "top_right",
+                "controls": [
+                  {
+                    "default": {
+                      "type": "image",
+                      "texture": "textures/ui/fendas/jan_fecha",
+                      "size": [
+                        9,
+                        9
+                      ],
+                      "alpha": 0.6
+                    }
+                  },
+                  {
+                    "hover": {
+                      "type": "image",
+                      "texture": "textures/ui/fendas/jan_fecha",
+                      "size": [
+                        9,
+                        9
+                      ]
+                    }
+                  },
+                  {
+                    "pressed": {
+                      "type": "image",
+                      "texture": "textures/ui/fendas/jan_fecha",
+                      "size": [
+                        9,
+                        9
+                      ],
+                      "offset": [
+                        0,
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "coluna": {
+                "type": "stack_panel",
+                "orientation": "vertical",
+                "size": [
+                  "100% - 22px",
+                  "100% - 18px"
+                ],
+                "layer": 5,
+                "controls": [
+                  {
+                    "alto": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        18
+                      ]
+                    }
+                  },
+                  {
+                    "quadro": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "27%"
+                      ],
+                      "bindings": [
+                        {
+                          "binding_name": "#title_text"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(not ((('%.9s' * #title_text) - 'fjan:') = 'nada'))",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "moldura": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_retrato",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "controls": [
+                              {
+                                "rosto": {
+                                  "type": "image",
+                                  "texture": "#texture",
+                                  "size": [
+                                    "100%y",
+                                    "100% - 3px"
+                                  ],
+                                  "layer": 2,
+                                  "offset": [
+                                    0,
+                                    -1
+                                  ],
+                                  "anchor_from": "bottom_middle",
+                                  "anchor_to": "bottom_middle",
+                                  "bindings": [
+                                    {
+                                      "binding_name": "#title_text"
+                                    },
+                                    {
+                                      "binding_type": "view",
+                                      "source_property_name": "('textures/ui/fendas/ret_' + (('%.9s' * #title_text) - 'fjan:'))",
+                                      "target_property_name": "#texture"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "vao1": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        4
+                      ]
+                    }
+                  },
+                  {
+                    "placa": {
+                      "type": "image",
+                      "texture": "textures/ui/fendas/dlg_botao",
+                      "size": [
+                        "100%",
+                        19
+                      ],
+                      "layer": 1,
+                      "controls": [
+                        {
+                          "nome": {
+                            "type": "label",
+                            "text": "#nome",
+                            "size": [
+                              "default",
+                              "default"
+                            ],
+                            "color": [
+                              0.86,
+                              0.69,
+                              0.36
+                            ],
+                            "shadow": true,
+                            "layer": 2,
+                            "bindings": [
+                              {
+                                "binding_name": "#title_text"
+                              },
+                              {
+                                "binding_type": "view",
+                                "source_property_name": "(#title_text - ('%.9s' * #title_text))",
+                                "target_property_name": "#nome"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "vao2": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        5
+                      ]
+                    }
+                  },
+                  {
+                    "rolagem": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "fill"
+                      ],
+                      "controls": [
+                        {
+                          "painel@common.scrolling_panel": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "$show_background": false,
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "$scrolling_content": "server_form.fjan_lista",
+                            "$scroll_size": [
+                              3,
+                              "100%"
+                            ],
+                            "$scrolling_pane_size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "$scroll_bar_right_padding_size": [
+                              0,
+                              0
+                            ],
+                            "$scroll_track_image_control": "server_form.fjan_trilho",
+                            "$scroll_box_mouse_image_control": "server_form.fjan_alca"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "fjan_trilho": {
+    "type": "image",
+    "texture": "textures/ui/fendas/jan_trilho",
+    "size": [
+      3,
+      "100%"
+    ],
+    "layer": 3,
+    "keep_ratio": false
+  },
+  "fjan_alca": {
+    "type": "image",
+    "texture": "textures/ui/fendas/jan_alca",
+    "size": [
+      3,
+      "100%"
+    ],
+    "layer": 4,
+    "keep_ratio": false
+  },
+  "fjan_lista": {
+    "type": "stack_panel",
+    "orientation": "vertical",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "texto": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "corpo": {
+                "type": "label",
+                "text": "#form_text",
+                "size": [
+                  "100% - 6px",
+                  "default"
+                ],
+                "offset": [
+                  3,
+                  0
+                ],
+                "color": [
+                  0.91,
+                  0.88,
+                  0.8
+                ],
+                "layer": 2,
+                "line_padding": 1,
+                "text_alignment": "left",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "vao": {
+          "type": "panel",
+          "size": [
+            "100%",
+            7
+          ]
+        }
+      },
+      {
+        "botoes": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "factory": {
+            "name": "buttons",
+            "control_ids": {
+              "button": "server_form.fjan_botao",
+              "label": "@server_form.dynamic_label",
+              "header": "@server_form.dynamic_header",
+              "divider": "@settings_common.option_group_section_divider"
+            }
+          },
+          "collection_name": "form_buttons",
+          "bindings": [
+            {
+              "binding_name": "#form_button_contents",
+              "binding_name_override": "#collection_length"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "fjan_botao": {
+    "type": "panel",
+    "size": [
+      "100%",
+      36
+    ],
+    "controls": [
+      {
+        "botao@common.button": {
+          "$pressed_button_name": "button.form_button_click",
+          "size": [
+            "100%",
+            33
+          ],
+          "bindings": [
+            {
+              "binding_type": "collection_details",
+              "binding_collection_name": "form_buttons"
+            }
+          ],
+          "controls": [
+            {
+              "default": {
+                "type": "image",
+                "texture": "textures/ui/fendas/dlg_botao",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "layer": 1
+              }
+            },
+            {
+              "hover": {
+                "type": "image",
+                "texture": "textures/ui/fendas/dlg_botao_foco",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "layer": 1
+              }
+            },
+            {
+              "pressed": {
+                "type": "image",
+                "texture": "textures/ui/fendas/dlg_botao_aperta",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "layer": 1
+              }
+            },
+            {
+              "linha": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [
+                  "100% - 14px",
+                  "100%"
+                ],
+                "layer": 4,
+                "controls": [
+                  {
+                    "lugar": {
+                      "type": "panel",
+                      "size": [
+                        27,
+                        "100%"
+                      ],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "icone",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "(not (#texture = ''))",
+                          "target_property_name": "#visible"
+                        }
+                      ],
+                      "controls": [
+                        {
+                          "icone": {
+                            "type": "image",
+                            "size": [
+                              20,
+                              20
+                            ],
+                            "layer": 2,
+                            "anchor_from": "left_middle",
+                            "anchor_to": "left_middle",
+                            "bindings": [
+                              {
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons",
+                                "binding_name": "#form_button_texture",
+                                "binding_name_override": "#texture"
+                              },
+                              {
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons",
+                                "binding_name": "#form_button_texture_file_system",
+                                "binding_name_override": "#texture_file_system"
+                              },
+                              {
+                                "binding_type": "view",
+                                "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "escrito": {
+                      "type": "panel",
+                      "size": [
+                        "fill",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "texto": {
+                            "type": "label",
+                            "text": "#form_button_text",
+                            "size": [
+                              "100%",
+                              "default"
+                            ],
+                            "layer": 2,
+                            "color": [
+                              0.91,
+                              0.88,
+                              0.8
+                            ],
+                            "shadow": true,
+                            "text_alignment": "left",
+                            "anchor_from": "left_middle",
+                            "anchor_to": "left_middle",
+                            "bindings": [
+                              {
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons",
+                                "binding_name": "#form_button_text"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
   "main_screen_content": {
     "size": [
       "100%",
@@ -42,7 +672,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "((#title_text - 'fdlg:') = #title_text)",
+              "source_property_name": "((not (not ((#title_text - 'fdlg:') = #title_text))) and (not (not ((#title_text - 'fjan:') = #title_text))))",
               "target_property_name": "#visible"
             }
           ],
@@ -73,6 +703,30 @@
           "controls": [
             {
               "conteudo@server_form.fdlg_conteudo": {}
+            }
+          ]
+        }
+      },
+      {
+        "central": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "bindings": [
+            {
+              "binding_name": "#title_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#title_text - 'fjan:') = #title_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "conteudo@server_form.fjan_conteudo": {}
             }
           ]
         }

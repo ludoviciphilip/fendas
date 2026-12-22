@@ -1,0 +1,49 @@
+// Janela central do Fendas: mesmo uso do ActionFormData/MessageFormData, com o visual de scripts/gen_ui.py (RP/ui/server_form.json).
+// Aparece quando o título começa com MARCA + retrato de 4 letras. Com "janelas padrão" nas Opções, sai o formulário normal do jogo.
+import { Player } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
+import { getData } from "../core/data";
+
+const MARCA = "fjan:"; // só ASCII: o binding do cliente compara este texto
+/** cores escuras do Minecraft somem no azul-noite: cada uma vira a versão clara */
+const CLARA: Record<string, string> = { "0": "7", "1": "9", "2": "a", "3": "b", "4": "c", "5": "d", "8": "7" };
+export const clareia = (t: string) => t.replace(/§([0-58])/g, (_m, c: string) => "§" + CLARA[c]);
+const semCor = (t: string) => t.replace(/§./g, "");
+
+export class Janela {
+  private titulo = "";
+  private corpo = "";
+  private rosto = "nada";
+  private botoes: [string, string | undefined][] = [];
+  title(t: string) {
+    this.titulo = t;
+    return this;
+  }
+  body(t: string) {
+    this.corpo = t;
+    return this;
+  }
+  button(t: string, icone?: string) {
+    this.botoes.push([t, icone]);
+    return this;
+  }
+  button1(t: string) {
+    return this.button(t);
+  }
+  button2(t: string) {
+    return this.button(t);
+  }
+  /** chave de retratoNpc() */
+  retrato(chave: string) {
+    if (chave.length === 4) this.rosto = chave;
+    return this;
+  }
+  async show(p: Player): Promise<{ canceled: boolean; selection?: number }> {
+    const padrao = !!getData(p).uiPadrao;
+    const cor = padrao ? (t: string) => t : clareia;
+    const f = new ActionFormData().title(padrao ? this.titulo : MARCA + this.rosto + semCor(this.titulo)).body(cor(this.corpo));
+    for (const [t, i] of this.botoes) i ? f.button(cor(t), i) : f.button(cor(t));
+    const r = await f.show(p);
+    return { canceled: r.canceled, selection: r.selection };
+  }
+}

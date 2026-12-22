@@ -31,7 +31,7 @@
 //   Nenhum modelo/variante novo é necessário agora; quando houver modelos dedicados por
 //   papel (ex.: guarda com armadura), basta trocar o entity id/variant no spawn abaixo.
 import { BlockVolume, Dimension, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
-import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
+import { Janela } from "../ui/janela";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { COL, fx, hashStr, log, msg, rand, rng } from "../core/util";
 import { RACE_BY_ID, RACES } from "../races/defs";
@@ -1788,8 +1788,8 @@ export async function raceShopMenu(p: Player, raceId: string): Promise<void> {
   const rep = d.rep[raceId] ?? 0;
   const penas = countItem(p, "fendas:pena_celeste");
   const avail = race.shop.filter((s) => !s.rep || rep >= s.rep);
-  const locked = race.shop.filter((s) => s.rep && rep > s.rep);
-  const f = new ActionFormData().title(`Mercador — ${race.name}`).body(`§7Você tem §e${penas} Penas Celestes§7 · reputação §b${rep}/100§7.`);
+  const locked = race.shop.filter((s) => s.rep && rep < s.rep);
+  const f = new Janela().title(`Mercador — ${race.name}`).retrato(`r${race.idx}p0`).body(`§7Você tem §e${penas} Penas Celestes§7 · reputação §b${rep}/100§7.`);
   for (const s of avail) f.button(`${s.name}\n${penas >= s.price ? "§2" : "§4"}${s.price} penas`);
   for (const s of locked) f.button(`§8${s.name}\n§4requer reputação ${s.rep}`);
   f.button("§7Voltar");
@@ -1804,7 +1804,7 @@ export async function raceShopMenu(p: Player, raceId: string): Promise<void> {
     msg(p, "§cPenas insuficientes.");
     return raceShopMenu(p, raceId);
   }
-  const conf = await new MessageFormData().title("Confirmar compra").body(`Comprar §e${s.name}§r por ${s.price} Penas Celestes?`).button1("§aComprar").button2("§7Cancelar").show(p);
+  const conf = await new Janela().title("Confirmar compra").body(`Comprar §e${s.name}§r por ${s.price} Penas Celestes?`).button1("§aComprar").button2("§7Cancelar").show(p);
   if (conf.canceled || conf.selection !== 0) return raceShopMenu(p, raceId);
   const bought = tryBuyRaceShopItem(p, raceId, race.shop.indexOf(s));
   if (bought !== "ok") {
@@ -1830,7 +1830,7 @@ function sellableSkills(raceId: string) {
 export async function mestreMenu(p: Player, raceId: string): Promise<void> {
   const penas = countItem(p, "fendas:pena_celeste");
   const items = sellableSkills(raceId);
-  const f = new ActionFormData().title("Mestre da vila").body(`§7Pergaminhos de ${SCHOOL_NAME[RACE_SCHOOL[raceId]]}. Você tem §e${penas} Penas Celestes§7.`);
+  const f = new Janela().title("Mestre da vila").retrato(`r${RACE_BY_ID.get(raceId)!.idx}p1`).body(`§7Pergaminhos de ${SCHOOL_NAME[RACE_SCHOOL[raceId]]}. Você tem §e${penas} Penas Celestes§7.`);
   for (const it of items) f.button(`Pergaminho: ${it.name}\n${penas >= it.price ? "§2" : "§4"}${it.price} penas`);
   f.button("§7Voltar");
   const res = await f.show(p);

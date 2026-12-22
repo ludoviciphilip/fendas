@@ -1,5 +1,6 @@
 import { ItemStack, Player, system } from "@minecraft/server";
-import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
+import { ModalFormData } from "@minecraft/server-ui";
+import { Janela } from "./janela";
 import { ATTR_KEYS, ATTR_NAMES, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
@@ -163,8 +164,9 @@ export async function raceChangeMenu(p: Player): Promise<void> {
 async function racePicker(p: Player, opts: RacePickOpts): Promise<void> {
   const d = getData(p);
   const cur = RACE_BY_ID.get(d.race);
-  const f = new ActionFormData()
+  const f = new Janela()
     .title(opts.free ? "Escolha seu Povo" : "Oráculo Ventana")
+    .retrato(opts.free ? "" : "r4p1")
     .body(
       opts.free
         ? "§7Antes de escolher sua classe, escolha de onde você vem.\n§7Cada povo dá atributos, traços e §b1 habilidade racial§7.\n§7(dá para trocar depois com a Oráculo Ventana, custa 1 Coração da Tempestade)"
@@ -179,8 +181,9 @@ async function racePicker(p: Player, opts: RacePickOpts): Promise<void> {
 }
 
 async function raceDetail(p: Player, r: RaceDef, opts: RacePickOpts): Promise<void> {
-  const conf = await new MessageFormData()
+  const conf = await new Janela()
     .title(r.color + r.name)
+    .retrato(`r${r.idx}p3`)
     .body(raceBody(r))
     .button1("§aConfirmar")
     .button2("§7Voltar")
@@ -223,7 +226,7 @@ function ficha(p: Player) {
 
 export async function openDiario(p: Player): Promise<void> {
   const d = getData(p);
-  const f = new ActionFormData()
+  const f = new Janela()
     .title("Diário do Andarilho")
     .body(ficha(p))
     .button(d.pts > 0 ? `§eAtributos (${d.pts})` : "Atributos", ICON.atributos)
@@ -243,7 +246,7 @@ export async function openDiario(p: Player): Promise<void> {
     case 1:
       return d.cls ? memoryMenu(p) : classMenu(p);
     case 2: {
-      await new ActionFormData().title("Ato I — A Fenda").body(ato1Text(p)).button("§7Voltar").show(p);
+      await new Janela().title("Ato I — A Fenda").body(ato1Text(p)).button("§7Voltar").show(p);
       return openDiario(p);
     }
     case 3:
@@ -257,7 +260,7 @@ export async function openDiario(p: Player): Promise<void> {
     case 7:
       return helpMenu(p);
     case 8:
-      await new ActionFormData().title("Gente da estrada").body(notasEstrada(p)).button("§7Voltar").show(p);
+      await new Janela().title("Gente da estrada").body(notasEstrada(p)).button("§7Voltar").show(p);
       return openDiario(p);
   }
 }
@@ -285,7 +288,7 @@ function rumores(p: Player): string {
 async function povosMenu(p: Player): Promise<void> {
   const d = getData(p);
   const lines = RACES.map((r) => `${r.color}${r.name}§r\n${repBar(d.rep[r.id] ?? 0)}`);
-  await new ActionFormData()
+  await new Janela()
     .title("Povos — Reputação")
     .body(rumores(p) + lines.join("\n\n") + "\n\n§8Tiers: Desconhecido (0) · Conhecido (20) · Amigo (40) · Honrado (70) · Exaltado (100)\n§8Reputação sobe com cadeias de missões das vilas (fala com o Posto de Missões).")
     .button("§7Voltar")
@@ -297,7 +300,7 @@ async function attrMenu(p: Player, prev?: number[], warn = ""): Promise<void> {
   const d = getData(p);
   const info = "§7Vigor: +2 vida, -1% dano · Fôlego: +8 stamina · Mente: +10 mana · Força/Destreza: dano · Intelecto/Fé: magia";
   if (d.pts <= 0) {
-    await new ActionFormData()
+    await new Janela()
       .title("Atributos")
       .body(`§7Sem pontos livres agora. §8(cada nível dá 2)\n\n${ATTR_KEYS.map((k) => `§7${ATTR_NAMES[k]}: §f${total(d, k)}`).join("\n")}\n\n${info}`)
       .button("§7Voltar")
@@ -337,7 +340,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
       return;
     }
   }
-  const f = new ActionFormData()
+  const f = new Janela()
     .title(changing ? "Trocar de Origem" : "Escolha sua Origem")
     .body(
       (changing ? "§7Custo: 1 Cristal de Brisa. Nível, pontos distribuídos e habilidades aprendidas são mantidos.\n\n" : "") +
@@ -348,7 +351,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
   if (res.canceled || res.selection === undefined) return;
   const c = CLASSES[res.selection];
   const a = ABILITIES.get(c.abilities[0]);
-  const conf = await new MessageFormData()
+  const conf = await new Janela()
     .title(c.color + c.name)
     .body(
       `§o${c.fantasy}§r\n\n${T("Papel")} ${c.role}\n${T("Atributos iniciais")} ${Object.entries(c.attrs)
@@ -408,7 +411,7 @@ export async function ashMenu(p: Player, skill: string): Promise<void> {
     msg(p, `§7Nenhuma arma compatível (${WEAPON_NAMES[meta?.weapon ?? ""] ?? meta?.weapon}) na barra rápida.`);
     return;
   }
-  const f = new ActionFormData().title("Gravar Cinza de Guerra").body(`§7Em qual arma gravar §e${name}§7? Substitui a Cinza que já estiver nela.`);
+  const f = new Janela().title("Gravar Cinza de Guerra").body(`§7Em qual arma gravar §e${name}§7? Substitui a Cinza que já estiver nela.`);
   for (const i of opts) {
     const it = inv.getItem(i)!;
     const cur = weaponArt(it);
@@ -445,7 +448,7 @@ export async function memoryMenu(p: Player): Promise<void> {
   migrate(p);
   const n = slots(d);
   const rest = atRestPlace(p);
-  const f = new ActionFormData()
+  const f = new Janela()
     .title("Memória")
     .body(
       `§7Habilidades ativas: §f${d.equip!.length}/${n}§7 · aprendidas: §f${d.learned!.length}\n` +
@@ -477,7 +480,7 @@ async function slotMenu(p: Player, i: number): Promise<void> {
     return memoryMenu(p);
   }
   const opts = d.learned!.filter((id) => !d.equip!.includes(id) || d.equip![i] === id);
-  const f = new ActionFormData().title(`Vaga ${i + 1}`).body("§7Escolha a habilidade desta vaga. Em vermelho: faltam atributos (dá para equipar, mas só usa quando cumprir).");
+  const f = new Janela().title(`Vaga ${i + 1}`).body("§7Escolha a habilidade desta vaga. Em vermelho: faltam atributos (dá para equipar, mas só usa quando cumprir).");
   for (const id of opts) f.button(skillLine(p, id));
   f.button("§8(esvaziar vaga)");
   f.button("§7Voltar");
@@ -503,7 +506,7 @@ async function learnedMenu(p: Player): Promise<void> {
     const a = ABILITIES.get(id);
     return `${skillLine(p, id)}\n§7${a?.desc ?? ""}`;
   });
-  const res = await new ActionFormData()
+  const res = await new Janela()
     .title("Habilidades aprendidas")
     .body((lines.length ? lines.join("\n\n") : "§7Nenhuma ainda.") + "\n\n§8Novas habilidades: pergaminhos do Mercador do Santuário, missões e chefes.")
     .button("§7Voltar")
@@ -521,7 +524,7 @@ async function classInfo(p: Player): Promise<void> {
     if (a) return `${d.lvl >= lvl ? "§a" : "§8"}Nv${lvl} — ${a.name}§r\n§7${a.desc}`;
     return `§8Nv${lvl} — ${FUTURE_NAMES.get(id) ?? id} (em breve)`;
   });
-  const res = await new ActionFormData()
+  const res = await new Janela()
     .title(c.color + c.name)
     .body(`§o${c.fantasy}§r\n\n${T("Passiva")} ${c.passive}\n\n${lines.join("\n\n")}`)
     .button("Trocar de origem", ICON.cristal)
@@ -543,7 +546,7 @@ async function optionsMenu(p: Player) {
     .toggle("Tremor de câmera e impacto", { defaultValue: feelEnabled(p) })
     .toggle("Animações de combate próprias", { defaultValue: isAnimEnabled(p) })
     .toggle("Partículas ambiente de bioma (vagalumes, folhas, neve...)", { defaultValue: d.ambient !== false })
-    .toggle("Conversas na janela padrão do Minecraft", { defaultValue: !!d.uiPadrao })
+    .toggle("Usar as janelas padrão do Minecraft", { defaultValue: !!d.uiPadrao })
     .show(p);
   if (res.canceled || !res.formValues) return;
   const v = res.formValues;
@@ -560,7 +563,7 @@ async function optionsMenu(p: Player) {
 }
 
 async function helpMenu(p: Player): Promise<void> {
-  await new ActionFormData()
+  await new Janela()
     .title("Como jogar")
     .body(
       [
@@ -603,7 +606,7 @@ async function helpMenu(p: Player): Promise<void> {
 export async function questList(p: Player, atBoard: boolean): Promise<void> {
   ensureDaily(p);
   const d = getData(p);
-  const f = new ActionFormData()
+  const f = new Janela()
     .title(atBoard ? "Quadro de Missões" : "Missões")
     .body(atBoard ? "§7Missões renovam a cada dia. Você pode trocar 1 por dia." : "§7Para resgatar recompensas, vá ao Quadro (púlpito) no Santuário.");
   for (const q of d.quests) f.button(questProgressText(q), ICON.missoes);
@@ -612,7 +615,7 @@ export async function questList(p: Player, atBoard: boolean): Promise<void> {
   const q = d.quests[res.selection];
   if (!q) return;
   const lines = [`§7Pedido por: §f${q.giver}`, "", q.desc, "", `${T("Progresso")} ${q.have}/${q.need}`, `${T("Recompensa")} ${q.rewardXp} XP, ${q.rewardPenas} Penas${q.rewardKey ? `, Chave Nv ${q.rewardKey}` : ""}`];
-  const g = new ActionFormData().title(q.title).body(lines.join("\n"));
+  const g = new Janela().title(q.title).body(lines.join("\n"));
   const opts: string[] = [];
   if (atBoard && (q.done || q.type === "coleta")) {
     g.button(q.type === "coleta" && !q.done ? "§aEntregar itens" : "§aResgatar recompensa", ICON.dourada);
@@ -664,7 +667,7 @@ const SHOP: [string, number, string, () => ItemStack][] = [
 
 export async function shopMenu(p: Player): Promise<void> {
   const penas = countItem(p, "fendas:pena_celeste");
-  const f = new ActionFormData().title("Mercador do Santuário").body(`§7Você tem ${HL(penas + " Penas Celestes")}§7.`);
+  const f = new Janela().title("Mercador do Santuário").retrato("r0p0").body(`§7Você tem ${HL(penas + " Penas Celestes")}§7.`);
   for (const [name, cost, icon] of SHOP) f.button(`${name}\n${penas >= cost ? "§2" : "§4"}${cost} penas`, icon);
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
@@ -673,7 +676,7 @@ export async function shopMenu(p: Player): Promise<void> {
     msg(p, "§cPenas insuficientes.");
     return shopMenu(p);
   }
-  const conf = await new MessageFormData()
+  const conf = await new Janela()
     .title("Confirmar compra")
     .body(`Comprar ${HL(name)} §7por ${cost} Penas Celestes?`)
     .button1("§aComprar")
@@ -696,7 +699,7 @@ export async function altarMenu(p: Player) {
   const item = inv?.getItem(slot);
   const info: KeyInfo | undefined = readKey(item);
   if (!info) {
-    await new ActionFormData()
+    await new Janela()
       .title("Altar de Expedição")
       .body("§7Segure uma §bChave de Expedição§7 e use o Altar.\n\nTodos a até 8 blocos entram juntos.\nChaves vêm de missões, do Mercador e de expedições concluídas (a próxima chave é sempre um nível acima).")
       .button("Ok")
@@ -704,7 +707,7 @@ export async function altarMenu(p: Player) {
     return;
   }
   const party = playersNear(p.dimension, p.location, 8);
-  const res = await new MessageFormData()
+  const res = await new Janela()
     .title(`Expedição Nv ${info.lvl}`)
     .body(
       `${T("Modificadores")} ${info.mods.length ? info.mods.map((m) => `\n§c• ${MODIFIERS[m].name}§7 — ${MODIFIERS[m].desc} (+${Math.round(MODIFIERS[m].bonus * 100)}%)`).join("") : "nenhum"}\n\n${T("Grupo")} (${party.length}): ${party.map((x) => x.name).join(", ")}\n\n§7A chave será consumida.`
