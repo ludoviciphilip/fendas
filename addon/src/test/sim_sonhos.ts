@@ -3,7 +3,7 @@ import { BlockPermutation, GameMode, Player, system, world } from "@minecraft/se
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { getData } from "../core/data";
 import { log } from "../core/util";
-import { SONHOS, estaSonhando, idSonho, noite, sonha, sonhosDe } from "../quests/sonhos";
+import { SONHOS, estaSonhando, falhas, idSonho, noite, sonha, sonhosDe } from "../quests/sonhos";
 import { withArea } from "../realm/arquipelago";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -50,6 +50,8 @@ async function run() {
       sonha(ps[1], SONHOS[0]);
       await wait(260);
       check("sonho inteiro vai para o Diário", !estaSonhando(ps[1]) && getData(ps[1]).pistas!.includes(idSonho(SONHOS[0])));
+
+      check("tela escura aceita pelo jogo", falhas.tela === 0, String(falhas.tela));
 
       // noite de verdade
       zera();

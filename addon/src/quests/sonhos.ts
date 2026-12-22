@@ -41,7 +41,7 @@ export const idSonho = (s: Sonho) => "sonho:" + s.id;
 const CHANCE = 0.35;
 const CHANCE_JUNTO = 0.12;
 const MAX_SECAS = 3; // depois de tantas noites sem sonhar, o próximo sono traz um
-const PASSO = 76; // ticks por frase
+const PASSO = 62; // ticks por frase; o sonho inteiro cabe nos 10 s que o jogo aceita para a tela escura
 
 const povoDe = (d: PlayerData) => d.race || "herdeiro";
 export function sonhosDe(p: Player): Sonho[] {
@@ -51,6 +51,8 @@ export function sonhosDe(p: Player): Sonho[] {
 
 // ---------------- na tela ----------------
 const sonhando = new Map<string, { fim: number; timers: number[] }>();
+/** para o teste: quantas vezes a tela escura falhou */
+export const falhas = { tela: 0 };
 export const estaSonhando = (p: Player) => sonhando.has(p.id);
 function acorda(id: string, p?: Player) {
   const s = sonhando.get(id);
@@ -72,9 +74,10 @@ export function sonha(p: Player, s: Sonho) {
     p.camera.fade({ fadeColor: { red: 0.01, green: 0.01, blue: 0.04 }, fadeTime: { fadeInTime: 0.4, holdTime: total / 20 - 0.4, fadeOutTime: 1.6 } });
     p.playSound("beacon.ambient", { volume: 0.5, pitch: 0.5 });
   } catch (e) {
+    falhas.tela++;
     log("sonho: tela falhou", String(e));
   }
-  s.cenas.forEach((c, i) => timers.push(system.runTimeout(() => p.isValid && showTitle(p, " ", { subtitle: `§7§o${c}`, fadeInDuration: 14, stayDuration: 42, fadeOutDuration: 14 }), 14 + i * PASSO)));
+  s.cenas.forEach((c, i) => timers.push(system.runTimeout(() => p.isValid && showTitle(p, " ", { subtitle: `§7§o${c}`, fadeInDuration: 10, stayDuration: 40, fadeOutDuration: 10 }), 14 + i * PASSO)));
   timers.push(
     system.runTimeout(() => {
       sonhando.delete(p.id);
