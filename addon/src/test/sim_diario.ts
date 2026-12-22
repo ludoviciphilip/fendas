@@ -23,7 +23,7 @@ async function run() {
         for (const sei of [false, true]) {
           const t = monta(todas, i, k, sei, 6 + k);
           n++;
-          if (t.botoes.length !== 22 || /undefined|NaN|\[object/.test(JSON.stringify(t)) || !t.corpo || !/^fdia:[a-z0-9]{4}./.test(t.titulo) || e.nome.length > 26) maus.push(`${a.nome}/${e.nome}`);
+          if (t.botoes.length !== 23 || /undefined|NaN|\[object/.test(JSON.stringify(t)) || !t.corpo || !/^fdia:[a-z0-9]{4}./.test(t.titulo) || e.nome.length > 26) maus.push(`${a.nome}/${e.nome}`);
         }
       });
     });

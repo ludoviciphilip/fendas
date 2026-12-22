@@ -38,3 +38,11 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Agachar acorda.
 - [ ] `/fendas:sonhar junto` com um amigo perto.
 - [ ] Dormir numa cama de verdade: a noite passa normalmente.
+
+## 6. Votação (0.12.4)
+- [ ] `/fendas:votar`: é um ensaio, vale até com uma pessoa e não muda nada.
+- [ ] No controle: escolher uma carta, "Votar" e confirmar.
+- [ ] "Pensar mais" fecha a tela, e ela volta sozinha depois de uns 10 segundos. Dá tempo de conversar ou irrita?
+- [ ] O placar aparece no fim com as bolinhas certas, e o texto fica centralizado.
+- [ ] Com amigos: cada um vota no seu; ninguém vê o voto do outro; forçar um empate para ver a segunda rodada.
+- [ ] Diário: a sétima aba (balança, "O que decidimos") abre no controle.

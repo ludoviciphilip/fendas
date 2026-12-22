@@ -42,6 +42,7 @@ import { startAmbient } from "./world/ambient";
 import { startStructureSystems } from "./world/dungeons";
 import { startPistasMundo } from "./quests/pistas_mundo";
 import { sonhaJa, startSonhos } from "./quests/sonhos";
+import { ENSAIO, abreVotacao, startVotacao } from "./quests/votacao";
 import "./world/castles";
 import { structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
@@ -234,6 +235,20 @@ system.beforeEvents.startup.subscribe((ev) => {
       const p = origin.sourceEntity;
       if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
       system.run(() => void irParaLocal(p as Player, tipo));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:votar",
+      description: "Ensaio da votação com quem estiver perto; vale até com uma pessoa e não muda nada (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+    },
+    (origin) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system.run(() => void abreVotacao(p as Player, ENSAIO));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -548,6 +563,7 @@ function start() {
   startStructureSystems();
   startPistasMundo();
   startSonhos();
+  startVotacao();
 
   world.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);

@@ -9,6 +9,7 @@ import { rumo } from "../quests/chains";
 import { encontrosDe } from "../quests/nomades";
 import { NOME_PISTA, PISTA_DO_BOATO, leu, novidade, sabe } from "../quests/pistas";
 import { PISTAS_MUNDO, idDiario } from "../quests/pistas_mundo";
+import { decisoes } from "../quests/votacao";
 import { SONHOS, idSonho } from "../quests/sonhos";
 import { nearbySites } from "../world/placement";
 import { FOCO, clareia } from "./janela";
@@ -125,13 +126,29 @@ function lugares(p: Player): Aba {
   };
 }
 
-export const abas = (p: Player, eu: Aba): Aba[] => [eu, fenda(p), ceu(p), estrada(p), sonhos(p), lugares(p)];
+function decidimos(p: Player): Aba {
+  const L = decisoes().slice(-ESTRELAS);
+  return {
+    nome: "O que decidimos",
+    estrelas: L.length
+      ? L.map((d): Estrela => ({
+          nome: d.nome,
+          luz: "acesa",
+          figura: d.figura,
+          texto: `§7${d.pergunta}§r\n\n${d.depois}\n\n${d.placar.map(([n, v]) => `${n}: §6${v}§r`).join("\n")}\n\n§7${d.presentes.includes(p.name) ? "Eu estava lá." : "Eu não estava lá."} Estavam: ${d.presentes.join(", ")}.`,
+        }))
+      : [{ nome: "Páginas em branco", luz: "acesa", figura: "dcc1", texto: "Deixei estas páginas para o que decidirmos juntos. Não escrevo a lápis: o que entrar aqui não sai mais." }],
+  };
+}
 
-/** monta os 22 botões na ordem que a tela espera; exportada para o teste */
+export const abas = (p: Player, eu: Aba): Aba[] => [eu, fenda(p), ceu(p), estrada(p), sonhos(p), lugares(p), decidimos(p)];
+
+/** monta os 23 botões na ordem que a tela espera; exportada para o teste */
 export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: number): { titulo: string; corpo: string; botoes: [string, string?][] } {
   const { estrelas } = a[aba];
   const e = estrelas[sel];
-  const b: [string, string?][] = a.map((_, i) => ["", `${T}dia_aba${i}${i === aba ? "b" : "a"}`]);
+  const icone = (i: number): [string, string] => ["", `${T}dia_aba${i}${i === aba ? "b" : "a"}`];
+  const b: [string, string?][] = [0, 1, 2, 3, 4, 5].map(icone);
   for (let i = 0; i < ESTRELAS; i++) {
     const q = estrelas[i];
     b.push(q ? [(q.luz === "apagada" ? "§7" : "") + q.nome, `${T}dia_estrela_${i === sel && !q.abre ? "c" : q.luz === "apagada" ? "a" : q.luz === "nova" ? "d" : "b"}`] : [""]);
@@ -141,6 +158,7 @@ export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: nu
     const [x, y] = [estrelas[i], estrelas[i + 1]];
     b.push(x && y ? ["-", `${T}dia_fio${i}${x.luz !== "apagada" && y.luz !== "apagada" ? "b" : "a"}`] : ["-"]);
   }
+  b.push(icone(6));
   b[foco] = [FOCO + "§r" + b[foco][0], b[foco][1]];
   const texto = sei && e.sei ? e.sei() : e.texto;
   return { titulo: "fdia:" + e.figura + (e.abre ? a[aba].nome : e.luz === "apagada" ? "Uma estrela apagada" : e.nome), corpo: clareia(texto), botoes: b.map(([t, i]) => [clareia(t), i]) };
@@ -171,8 +189,8 @@ export async function diario(p: Player, eu: () => Aba): Promise<void> {
     if (id) leu(p, id);
     const s = r.canceled ? undefined : r.selection;
     if (s === undefined || s === 14) return;
-    if (s < 6) {
-      aba = s;
+    if (s < 6 || s === 22) {
+      aba = Math.min(s, 6);
       sel = 0;
       sei = false;
       foco = s;

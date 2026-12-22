@@ -10,6 +10,7 @@ import json, os, random, re, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 import ui_diario
+import ui_votacao
 import ui_escolha
 
 ADDON = Path(os.environ.get("FENDAS_ADDON_ROOT", Path(__file__).resolve().parents[1]))
@@ -376,7 +377,11 @@ def tela():
                                 "controls": [{"sem_diario": {
                                     "type": "panel", "size": ["100%", "100%"],
                                     "bindings": [TITULO, ve("((#title_text - 'fdia:') = #title_text)", "#visible")],
-                                    "controls": [{"form@server_form.long_form": {}}],
+                                    "controls": [{"sem_votacao": {
+                                        "type": "panel", "size": ["100%", "100%"],
+                                        "bindings": [TITULO, ve("((#title_text - 'fvot:') = #title_text)", "#visible")],
+                                        "controls": [{"form@server_form.long_form": {}}],
+                                    }}],
                                 }}],
                             }}],
                         }}],
@@ -401,7 +406,7 @@ def tela():
                     "type": "panel", "size": ["100%", "100%"],
                     "bindings": [TITULO, ve(f"(not ((#title_text - '{m}:') = #title_text))", "#visible")],
                     "controls": [{f"conteudo@server_form.{m}_conteudo": {}}],
-                }} for m in ("frac", "forg", "fdia")),
+                }} for m in ("frac", "forg", "fdia", "fvot")),
             ],
         },
         # de baixo para cima: painel da fala e, sobre ele, as respostas alinhadas à direita
@@ -527,6 +532,7 @@ def confere_regras(o):
 if __name__ == "__main__":
     texturas()
     ui_diario.texturas(TEX, moldura)
+    ui_votacao.texturas(TEX, moldura)
     confere_regras(tela())
     s = json.dumps(sem_traducao(tela()), indent=2, ensure_ascii=True)
     (RP / "ui").mkdir(exist_ok=True)
