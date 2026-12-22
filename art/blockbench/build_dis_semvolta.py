@@ -663,23 +663,23 @@ def charge_params(u):
         return (back + (front - back) * ease(q, "io"), high * w ** .8,
                 toe[1] + (toe[0] - toe[1]) * ease(q, "io") - toe[2] * w)
 
-    front, back = (-15.5, 60), (-1.0, 40)             # mao no chao: z absoluto do pulso, inclinacao
+    front, back = (-18.0, 60), (1.0, 40)             # mao no chao: z absoluto do pulso, inclinacao
 
-    def paw(start, dur=.32):
+    def paw(start, dur=.25):
         k = (u - start) % 1
         if k < dur:
             q = k / dur
             return (front[0] + (back[0] - front[0]) * q, 0.0, front[1] + (back[1] - front[1]) * q * q, 0.0, 0.0)
         return (front[0], 0.0, front[1], (k - dur) / (1 - dur), 1.0)
 
-    foot = (-5.0, 9.5, 4.0, (6, -30, 24))             # tornozelo: z relativo ao repouso
+    foot = (-8.0, 11.0, 1.8, (6, -30, 24))             # tornozelo: z relativo ao repouso
     return {
-        "by": -3.6 - 1.9 * math.cos(4 * math.pi * (u - .09)), "bz": 2.2 * s(.2), "bx": -9 + 4 * c(.55),
+        "by": -3.6 - 1.2 * math.cos(4 * math.pi * (u - .09)), "bz": 2.2 * s(.2), "bx": -9 + 4 * c(.55),
         "cx": -29 - 9 * c(.2), "cy": 4 * s(.05), "cz": 2.5 * s(.1),
         "head": -17 + 2.5 * c(.35), "hy": 4.2 + .5 * c(.25), "hz": -2.0, "jaw": -28 - 9 * c(.8),
         "rh": paw(0), "lh": paw(.10),
         "front": front, "back": back,
-        "rf": step(.47, .30, *foot), "lf": step(.57, .30, *foot),
+        "rf": step(.47, .25, *foot), "lf": step(.57, .25, *foot),
         "out": 11.0 + 3 * c(.2),
         "mane": 11 * s(.33), "neck": 14 * s(.36), "neckz": 7 * s(.2), "clf": 15 * s(.38), "clb": -16 * s(.42),
     }
@@ -718,9 +718,9 @@ def quad_pose(m, rig, q):
 
 
 def bake(length, fn, loop="once"):
-    """amostra a 40 fps (0.25 s cai num quadro)."""
-    n = int(round(length * 40))
-    return {"length": length, "loop": loop, "frames": [(round(length * i / n, 4), fn(length * i / n)) for i in range(n + 1)]}
+    """amostra nos quadros de 1/24 s do Blockbench: fora deles os tempos sao arredondados e o movimento trava."""
+    n = int(math.ceil(length * 24 - 1e-6))
+    return {"length": round(n / 24, 4), "loop": loop, "frames": [(round(i / 24, 4), fn(min(i / 24, length))) for i in range(n + 1)]}
 
 
 def charge_clips(m, rig, settle_pose):
@@ -809,7 +809,7 @@ def charge_clips(m, rig, settle_pose):
 
     return {
         "charge_start": bake(.7, start, "hold"),
-        "charge": bake(.6, lambda t: quad_pose(m, rig, charge_params((t / .6) % 1.0)), "loop"),
+        "charge": bake(.5, lambda t: quad_pose(m, rig, charge_params((t / .5) % 1.0)), "loop"),
         "charge_hit": bake(.6, hit, "hold"),
     }
 
