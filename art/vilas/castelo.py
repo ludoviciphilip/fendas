@@ -156,6 +156,8 @@ def alt_muro(lado, t):
             h = min(h, fundo + abs(t - centro) * 5 // larg + int(_h(t, l) * 2))
     if lado == 0 and 7 <= abs(t - 5) <= 12:  # ombreiras altas e desiguais que emolduram a brecha
         h += 4 - abs(abs(t - 5) - 9) + (1 if t < 5 else 0)
+    if lado == 0:
+        h += 3  # a fachada é a muralha que o jogador vê primeiro
     return h
 
 
@@ -221,7 +223,7 @@ def bandeira(c, x, y, z, eixo, larg, alt, seed):
         for j in range(comp):
             if 0 < j < comp - 1 and _h(i, j, seed, 22) < .1:
                 continue
-            cor = "brown_wool" if j == 0 else _peso({"red_wool": 2, "brown_wool": 3, "red_terracotta": 4, "brown_terracotta": 2}, _h(i, j // 2, seed, 23))
+            cor = "brown_wool" if j == 0 else _peso({"red_wool": 1, "brown_wool": 3, "red_terracotta": 2, "brown_terracotta": 4}, _h(i, j // 2, seed, 23))
             if i == larg // 2 and j in (2, 3):
                 cor = "light_gray_terracotta" if j == 2 else "brown_terracotta"  # o que restou do brasão
             c.set(x + (i if eixo == "x" else 0), y - j, z + (i if eixo == "z" else 0), cor)
@@ -249,14 +251,14 @@ def brecha(c):
     cx = 5
     for x in range(-6, 17):
         for y in range(1, 17):
-            meia = 3.2 + max(0, y - 2) * .8 + (_h(x, y, 41) - .5) * 2.4
+            meia = 3.4 + max(0, y - 2) * .75 + (_h(x, y, 41) - .5) * 2.4
             meia = max(meia, 3.2) if y <= 4 else meia
             if abs(x - cx) <= meia:
                 for z in range(-33, -26):
                     if c.get(x, y, z) is not None:
                         c.set(x, y, z, "air")
     fora = lambda x, z: abs(x - cx) <= 3
-    monte(c, 13, -34, 5, 4, 51, fora)
+    monte(c, 13, -34, 4, 3, 51, fora)
     monte(c, -3, -33, 4.5, 3, 52, fora)
     monte(c, 11, -26, 4, 3, 53, fora)
     monte(c, 0, -26, 4, 3, 54, fora)
@@ -314,6 +316,12 @@ def fuste(c, cx, cz, secoes, topo_fn, seed, pal=None, ameias=True):
                             c.pedra(x, y, z, pal(y) if pal else None, seed)
                     if c.livre(x, alto + 1, z):
                         c.esc(x, alto + 1, z, "stone_brick_stairs", lado)
+        # cordão escuro saliente no alto da seção: separa os andares e destaca a silhueta
+        for d in range(-meia - 1, meia + 2):
+            for x, z, lado in ((cx + d, cz - meia - 1, "s"), (cx + d, cz + meia + 1, "n"), (cx - meia - 1, cz + d, "e"), (cx + meia + 1, cz + d, "w")):
+                nx, nz = {"s": (0, 1), "n": (0, -1), "e": (1, 0), "w": (-1, 0)}[lado]
+                if ate < 42 and abs(d) <= meia and c.livre(x, ate, z) and not c.livre(x + nx, ate, z + nz):
+                    c.esc(x, ate, z, "deepslate_tile_stairs", lado, True)
         # anel de transição: liga a próxima seção (mais fina) a esta
         i = secoes.index((ate, meia))
         if i + 1 < len(secoes):
@@ -343,8 +351,8 @@ def torre_caida(c):
     cx, cz = 24, -7
 
     def topo(u, w):
-        d = max(0, (-u - w * .6) / 2)
-        return int(43 - 30 * min(1, d * 1.5) - _h(int(u * 6), int(w * 6), 61) * 5)
+        d = max(0, (-u - w * .6) / 2 - .15)
+        return int(43 - 30 * min(1, d * 1.7) - _h(int(u * 6), int(w * 6), 61) * 5)
     fuste(c, cx, cz, [(14, 6), (28, 5), (42, 4)], topo, 61, ameias=False)
     for ate, base, meia in ((14, 1, 5), (28, 15, 4)):  # parede dupla: a torre é maciça, não uma casca
         for dx in range(-meia, meia + 1):
