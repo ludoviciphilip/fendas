@@ -1256,7 +1256,7 @@ def pranteadora_anims(m):
     clip(m, "move", 1.6, keys, "loop")
     rest = merge({"body": R(2 * math.sin(1)), "head": R(3 * math.sin(-.8), 0, 4)}, UP(math.sin(-.5)))
     rest = merge(rest, shards(rest), hang_(7 * math.sin(-1)),
-                 flow(3 * math.sin(-1.2), -4 * math.sin(-1.2), 3 + 3 * math.sin(-1.6), -4 - 4 * math.sin(-1.6)))
+                 flow(3 * math.sin(-1.2), -4 * math.sin(-1.2), 3 + 3 * math.sin(-1.6), -4 - 4 * math.sin(-1.6)), {"dust": P(0, .6 * math.sin(-1.4), 0)})
 
     # windup: recolhe as mãos junto ao peito, sobe e arqueia; estilhaços giram alto
     pull = arms((.75, -.35, .55), (-.05, .55, -.83), (-.75, -.35, .55), (.05, .55, -.83))
