@@ -21,7 +21,8 @@
 // mudar os tempos de uma clip, ATUALIZAR AQUI TAMBÉM (comentado o par rise/hold/fall de
 // origem em cada entrada para facilitar).
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
-import { isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
+import { LAMINAS } from "./laminas";
+import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
 import { launch } from "../combat/projectiles";
 import { spawnMob } from "../realm/mobs";
 import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
@@ -98,8 +99,8 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     enrageAcao: 7,
     miniboss: true,
     moves: [
-      { acaoWindup: 1, acaoAttack: 2, windup: T(1.0), attack: T(0.3), recovery: T(0.3), kind: "melee", range: 3.4, dmg: 9, cd: T(0.6), color: COL.sangue },
-      { acaoWindup: 3, acaoAttack: 4, windup: T(0.8), attack: T(0.36), recovery: T(0.4), kind: "melee", range: 4.5, avanca: 0.9, dmg: 13, cd: T(0.9), minPhase: 1, color: COL.alerta },
+      { acaoWindup: 1, acaoAttack: 2, acaoRecovery: 8, windup: T(1.0), attack: T(0.3), recovery: T(0.5), kind: "melee", range: 3.4, dmg: 9, cd: T(0.6), color: COL.sangue },
+      { acaoWindup: 3, acaoAttack: 4, acaoRecovery: 9, windup: T(0.8), attack: T(0.36), recovery: T(0.7), kind: "melee", range: 4.5, avanca: 0.9, dmg: 13, cd: T(0.9), minPhase: 1, color: COL.alerta },
     ],
   },
   cultista_iniciado: {
@@ -392,11 +393,59 @@ function nearestTarget(dim: Dimension, loc: Vector3, r: number): Player | undefi
 
 function telegraph(e: Entity, color: RGBA, big = false) {
   try {
-    const c = { ...e.location, y: e.location.y + 1.2 };
-    fx(e.dimension, "fendas:alert", c, { color, radius: big ? 2.4 : 1.4, life: 0.3 });
-    particle(e.dimension, "minecraft:crit_particle", c);
+    // quem avisa é a pose; aqui só um lampejo pequeno na altura dos olhos (sem círculo no chão)
+    fx(e.dimension, "fendas:twinkle", e.getHeadLocation(), { color, count: 1, size: big ? 0.45 : 0.28, life: 0.35 });
     sound(e.dimension, big ? "mob.ravager.roar" : "mob.vindicator.ambient", e.location, 0.6, big ? 0.8 : 1.3);
   } catch {}
+}
+
+/** impacto em área: poeira baixa saindo dos pés, no lugar do círculo no chão */
+function poeira(e: Entity, r: number) {
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    fx(e.dimension, "fendas:burst", { x: e.location.x + Math.cos(a) * r * 0.55, y: e.location.y + 0.15, z: e.location.z + Math.sin(a) * r * 0.55 }, { color: [0.5, 0.46, 0.4, 0.7], count: 3, speed: 1.6, size: 0.09 });
+  }
+}
+/** atirador: vira para o alvo a cada tick até soltar o tiro (a IA do jogo o deixava de costas ao recuar) */
+function encara(e: Entity, ticks: number, alcance: number) {
+  e.addEffect("slowness", ticks, { amplifier: 9, showParticles: false }); // para de fugir enquanto mira
+  let n = 0;
+  const id = system.runInterval(() => {
+    if (n++ >= ticks || !living(e)) return system.clearRun(id);
+    try {
+      const t = nearestTarget(e.dimension, e.location, alcance);
+      if (!t) return;
+      const h = e.getHeadLocation();
+      const o = t.getHeadLocation();
+      const dx = o.x - h.x;
+      const dz = o.z - h.z;
+      e.setRotation({ x: (-Math.atan2(o.y - h.y, Math.hypot(dx, dz)) * 180) / Math.PI, y: (Math.atan2(-dx, dz) * 180) / Math.PI });
+    } catch (err) {
+      system.clearRun(id);
+      log("enemies: encara falhou", String(err));
+    }
+  }, 1);
+}
+/** fita de luz que acompanha a lâmina de verdade (laminas.ts sai do modelo) */
+function rastroLamina(e: Entity, pts: number[][]) {
+  for (let i = 1; i < pts.length; i++) {
+    const [q0, q] = [pts[i - 1], pts[i]];
+    system.runTimeout(() => {
+      if (!living(e)) return;
+      const { fwd, right } = basisFromYaw(e.getRotation().y);
+      const L = e.location;
+      const em = (p: number[], f: number) => {
+        const [x, y, z] = [0, 1, 2].map((k) => p[1 + k] + (p[4 + k] - p[1 + k]) * f);
+        return { x: L.x + right.x * x + fwd.x * z, y: L.y + y, z: L.z + right.z * x + fwd.z * z };
+      };
+      const [a, b] = [em(q0, 1), em(q, 1)];
+      const d = sub(b, a);
+      const len = Math.hypot(d.x, d.y, d.z);
+      if (len < 0.02) return;
+      const dir = { x: d.x / len, y: d.y / len, z: d.z / len };
+      for (const f of [0.1, 0.45, 0.75, 1]) fx(e.dimension, "fendas:streak", em(q, f), { color: f === 1 ? [1, 0.93, 0.85, 1] : [0.85, 0.3, 0.24, 0.75], dir, radius: Math.max(0.35, len * 1.6), size: f === 1 ? 0.09 : 0.14 + f * 0.1, life: 0.2 + f * 0.14 });
+    }, Math.max(1, q[0]));
+  }
 }
 
 function applyHit(e: Entity, move: Move) {
@@ -411,7 +460,7 @@ function applyHit(e: Entity, move: Move) {
       for (const p of playersNear(dim, e.location, move.radius ?? move.range)) {
         if (dealDamage(p, move.dmg, e, "entityAttack")) fx(dim, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: move.color, count: 16, speed: 4.5 });
       }
-      ring(dim, "fendas:circle", { ...e.location, y: e.location.y + 0.1 }, move.radius ?? move.range, 20);
+      poeira(e, move.radius ?? move.range);
     } else if (move.kind === "pull") {
       const t = nearestTarget(dim, e.location, move.range);
       if (t) {
@@ -563,6 +612,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     st.until = t + move.windup;
     setAcao(e, move.acaoWindup);
     telegraph(e, move.color, ai.miniboss || ai.boss);
+    if (move.kind === "ranged") encara(e, move.windup + move.attack, move.range + 4);
     return;
   }
   const move = moves[st.moveIdx] ?? moves[0];
@@ -617,6 +667,8 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     setAcao(e, move.acaoAttack);
     for (const i of move.impactos ?? [Math.round(move.attack * 0.4)]) golpeia(e, move, i);
     if (move.avanca) avanca(e, move.avanca, ai.aggro);
+    const lamina = LAMINAS[kind]?.[move.acaoAttack];
+    if (lamina) rastroLamina(e, lamina);
     specialOnAttack(kind, e, st.moveIdx);
     return;
   }

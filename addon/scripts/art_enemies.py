@@ -229,6 +229,7 @@ def write_controller(name, acao_map):
             "animations": [short],
             "transitions": [vai[q] for q in acao_map if q != v] + [{"default": "query.property('fendas:acao') == 0"}],
             "blend_transition": 0.08,
+            "blend_via_shortest_path": True,  # sem isso, sair de 360 graus desgira o corpo inteiro
         }
     w(RP / "animation_controllers" / f"{name}.ac.json", {
         "format_version": "1.10.0",
@@ -791,7 +792,7 @@ def build_capitao_bandido():
             "root": {"position": (0, -3, 0)}}, 1.2),
     }
     acao_map = {1: "windup_spin", 2: "attack_spin", 3: "windup_charge", 4: "attack_charge",
-                5: "hit", 6: "death", 7: "enrage"}
+                5: "hit", 6: "death", 7: "enrage", 8: "recovery_spin", 9: "recovery_charge"}
     write_entity_full("capitao_bandido", geo, atlas, idle_move, actions, acao_map,
                        spawn_egg=("#7a5c38", "#a82c2c"))
 
@@ -825,7 +826,7 @@ def build_capitao_bandido():
     }
     write_bp("capitao_bandido", comps, {
         "properties": {
-            "fendas:acao": {"type": "int", "range": [0, 7], "default": 0, "client_sync": True},
+            "fendas:acao": {"type": "int", "range": [0, 9], "default": 0, "client_sync": True},
             "fendas:fase": {"type": "int", "range": [0, 1], "default": 0, "client_sync": True},
         },
         "events": {"fendas:enrage": {"set_property": {"fendas:fase": 1}}},

@@ -1079,6 +1079,19 @@ def capitao():
     sunk = Bk(**{**slam, "body_r": [-35, 10, 0], "body_p": [0, -5.3, -5.4], "rh": [2.6, 16.6, -13.4], "wa": H(-.06, -.36, -.93), "cape": -4.0, "cape2": -5.0})
     attack_charge = lambda t: track(base, [(0, high2), (1 / 24, mid, "in"), (3 / 24, slam, "lin"), (.36, sunk, "out")], t)
 
+    # ---- voltas à guarda: começam na pose exata em que o golpe parou
+    solta = Bk(body_r=[-20, 6, 0], body_p=[0, -3.8, -3.0], head_r=[14, -6, 0], rh=[5.0, 19.0, -12.0], rp=[1, -.4, .1], wa=H(.18, .2, -.96),
+               we=H(1, -.1, 0), two=.8, lp=[-1, -.4, .1], rf=[1.8, 0, 1.0], lf=[-1.4, 0, -5.0], cape=-10.0, cape2=-8.0)
+    ergue = Bk(body_r=[-7, 2, 0], body_p=[0, -1.6, -.8], head_r=[4, -2, 0], rh=[9.0, 20.5, -9.0], rp=[1, -.3, .3], wa=H(.3, .75, -.55),
+               we=H(.9, -.3, -.2), two=.2, rf=[.8, 0, .4], lf=[-.6, 0, -1.6], cape=-4.0, cape2=-2.0)
+    recovery_charge = lambda t: track(base, [(0, sunk), (.125, sunk), (.3333, solta), (.5417, ergue), (.7, guard)], t, 1.8)
+    freia = Bk(**{**end_spin, "body_r": [-17, 36, -6], "body_p": [0, -4.0, -.8], "head_r": [12, -30, 2], "cape": -16.0, "cape2": -10.0})
+
+    def recovery_spin(t):
+        q = track(base, [(0, end_spin), (.125, freia, "out"), (.3333, ergue), (.5, guard)], t, 1.6)
+        q["root_r"] = [0, 360 - end_spin["body_r"][1] * (1 - K.ease(min(1, t / .3333), "io")), 0]
+        return q
+
     # ---- fúria
     crouch = Bk(body_r=[-20, 0, 0], body_p=[0, -4.2, 0], head_r=[-6, 0, 0], rh=[8.0, 21.0, -10.0], lh=[-7.0, 18.0, -9.0], lp=[-1, 0, .4],
                 rp=[1, 0, .4], wa=H(.5, .8, -.33), rf=[1.8, 0, 1.0], lf=[-1.8, 0, -1.0], cape=-6.0)
@@ -1122,11 +1135,27 @@ def capitao():
     humanoid_clips(m, params, {
         "windup_spin": (1.0, "hold", windup_spin), "attack_spin": (.3, "hold", attack_spin),
         "windup_charge": (.8, "hold", windup_charge), "attack_charge": (.36, "hold", attack_charge),
+        "recovery_spin": (.5, "hold", recovery_spin), "recovery_charge": (.7, "hold", recovery_charge),
         "enrage": (1.0, "once", enrage), "hit": (.25, "once", hit), "death": (1.2, "hold", death),
         "idle": (2.6, "loop", idle_q(base, 2.6, amp=.8, extra=idle_extra)),
         "move": (Ln, "loop", move_q(base, Ln, st, 3.0, du, 1.8, 7, move_over))})
-    K.write(m, ("windup_spin", "attack_spin", "windup_charge", "attack_charge", "enrage", "hit", "death", "idle", "move"), METALS)
+    K.write(m, ("windup_spin", "attack_spin", "windup_charge", "attack_charge", "enrage", "hit", "death", "idle", "move", "recovery_spin", "recovery_charge"), METALS)
+    exporta_lamina(m, wa, {2: "attack_spin", 4: "attack_charge"})
     return m, K.measure(m, lambda c: c["bone"] == "sword", solid_pick, st / (du * Ln))
+
+
+def exporta_lamina(m, wa, golpes):
+    """Caminho da lâmina (meio e ponta) para o rastro no jogo, em blocos: [direita, cima, frente] de cada ponto."""
+    piv = m.bones["sword"]["pivot"]
+    out = {}
+    for acao, clip in golpes.items():
+        out[acao] = []
+        for t, pose, q in m.clips[clip][2]:
+            w = m.world(pose)
+            pts = [K.xform(w["sword"], add(piv, wa, d)) for d in (12.0, 30.0)]
+            out[acao].append([round(t, 4)] + [round(v / 16, 3) for p in pts for v in (p[0], p[1], -p[2])])
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "capitao_bandido.lamina.json"), "w") as f:
+        json.dump(out, f)
 
 
 BUILDERS = {"bandido_raso": raso, "bandido_arqueiro": arqueiro, "capitao_bandido": capitao}

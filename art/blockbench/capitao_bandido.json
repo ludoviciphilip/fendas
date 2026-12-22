@@ -11,7 +11,9 @@
     "hit",
     "death",
     "idle",
-    "move"
+    "move",
+    "recovery_spin",
+    "recovery_charge"
   ],
   "textures": {
     "color": "capitao_bandido",

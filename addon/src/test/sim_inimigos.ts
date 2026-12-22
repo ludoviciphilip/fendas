@@ -136,13 +136,23 @@ export async function runSimInimigos(only?: string): Promise<void> {
       } catch {}
       let sawWindup = false;
       let sawAttack = false;
+      const vistas = new Set<number>();
+      let desvio = -1; // ângulo entre a frente do atirador e o alvo, no golpe
       for (let i = 0; i < 60 && living(e); i++) {
         const a = getAcao(e);
+        vistas.add(a);
+        if (kind === "bandido_arqueiro" && a === 2) {
+          const alvo = (Math.atan2(-(p.location.x - e.location.x), p.location.z - e.location.z) * 180) / Math.PI;
+          desvio = Math.max(desvio, Math.abs(((alvo - e.getRotation().y + 540) % 360) - 180));
+        }
         if (a > 0 && !sawWindup) sawWindup = true;
         if (sawWindup && a !== 0 && a !== getAcao(e)) sawAttack = true; // qualquer troca após windup conta
         await wait(2);
       }
       check(`${kind}: fendas:acao saiu de 0 (windup/ataque)`, sawWindup, `último acao=${getAcao(e)}`);
+
+      if (kind === "bandido_arqueiro") check(`${kind}: olha para o alvo ao atirar`, desvio >= 0 && desvio < 15, `desvio ${desvio.toFixed(1)} graus`);
+      if (kind === "capitao_bandido") check(`${kind}: volta à guarda depois do giro`, vistas.has(8), `ações ${[...vistas].join(",")}`);
 
       // dano real: aplica uma rajada e confirma queda de HP (combate manual, sem depender
       // só da IA acertar — cobre inimigos a distância cujo alcance pode não bater o sim parado)
