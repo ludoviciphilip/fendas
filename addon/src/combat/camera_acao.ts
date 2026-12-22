@@ -88,10 +88,10 @@ export const recuoDaTrava = (p: Player) => ativa.get(p.id)?.recuo ?? 0; // para 
 /** Vira o corpo para o alvo. Só com a câmera solta do personagem: nas outras, isso giraria a visão do jogador. */
 export function viraParaAlvo(p: Player) {
   const y = guinadaDaCamera(p);
-  if (y === undefined) return;
+  if (y === undefined || !p.isOnGround) return; // no ar, o teleporte mataria o salto
   const r = p.getRotation();
   if (Math.abs(((y - r.y + 540) % 360) - 180) < 25) return;
-  p.teleport(p.location, { rotation: { x: r.x, y }, keepVelocity: true });
+  p.teleport(p.location, { rotation: { x: r.x, y } }); // keepVelocity não existe para jogador
 }
 
 function soltaTrava(p: Player) {

@@ -628,7 +628,11 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   r.peloDano = peloDano;
   const heavy = p.isSneaking;
   system.run(() => {
-    if (p.isValid) viraParaAlvo(p);
+    try {
+      if (p.isValid) viraParaAlvo(p);
+    } catch (e) {
+      log("virar para o alvo falhou", String(e));
+    }
   });
   const tipo = weaponFamily(item);
   const esp = qualEspecial(r, tipo.id, heavy, t);
