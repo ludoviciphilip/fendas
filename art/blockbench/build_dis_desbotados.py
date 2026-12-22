@@ -190,16 +190,17 @@ def dust(seed=0):
 
 
 def crystal(seed=0):
-    """estilhaço de sombra: miolo preto-violeta, arestas acesas."""
+    """estilhaço de sombra: negro, fio violeta numa aresta e um coração aceso."""
     def p(f, u, v, W, H):
-        edge = u in (0, W - 1) or v in (0, H - 1)
-        if f in ("up", "down"):
-            return (hexc("9a52e0"), True)
-        if edge and rnd(u, v, seed, FACES.index(f)) < .45:
-            return (hexc("8a3fd6"), True)
-        if (u, v) == (W // 2, H // 2):
+        if f == "up":
+            return (hexc("a45cea"), True)
+        if f == "down":
+            return hexc("150e22")
+        if (u == 0 and v < H * .45) or (u == W - 1 and v > H * .7):
+            return (hexc("7a3cc0"), True)
+        if abs(v - H // 2) <= 1 and u == W // 2:
             return (hexc("d9a0ff"), True)
-        return hexc("1c1230" if (u + v) % 3 else "2c1a48")
+        return hexc("1a1128" if (u // 2 + v // 2 + seed) % 3 else "241838")
     return p
 
 
@@ -958,7 +959,7 @@ def lanceiro():
             ".a....a.a.a...",
             ".a....a...a...",
             "......a......."]
-    m.box("banner", "estandarte", (hx - 4.1, hy + 8.8, hz - 1.0), (hx + 4.1, hy + 18.4, hz - .6),
+    m.box("banner", "estandarte", (hx - 4.1, hy + 8.8, hz - .85), (hx + 4.1, hy + 18.4, hz - .45),
           cut(flag, {"a": "4a4038", "b": "5d5148", "c": "2e2824"}))
 
     legs(m, mott("34313a", seed=31), mott("7c7883", seed=32), mott("79757a", seed=33), 50)
@@ -1053,7 +1054,292 @@ def lanceiro_anims(m):
         (1.2, end)], "hold", ground=G)
 
 
-BUILDERS = {"desbotado_lamina": lamina, "desbotado_lanceiro": lanceiro}
+# ================================================================ 3. PRANTEADORA
+def pranteadora():
+    m = Model("desbotado_pranteadora")
+    m.bone("root", None, (0, 0, 0))
+    m.bone("body", "root", (0, 16, 0))
+    m.bone("head", "body", (0, 23.6, 0))
+    for side, s in (("right", 1), ("left", -1)):
+        el, ha = (7.4 * s, 19.6, -.6), (9.2 * s, 22.0, -4.4)
+        m.bone(f"{side}Arm", "body", (4.0 * s, 22.8, 0), tip=el)
+        m.bone(f"{side}Forearm", f"{side}Arm", el, tip=ha)
+    m.bone("hairB", "body", (0, 28, 3.4))
+    m.bone("skirtF", "body", (0, 17, -2.0))
+    m.bone("skirtB", "body", (0, 17, 2.0))
+    m.bone("skirtR", "body", (2.8, 17, 0))
+    m.bone("skirtL", "body", (-2.8, 17, 0))
+    m.bone("pend_tail", "body", (-3.4, 15.4, -2.8), tip=(-9, 8.5, -2.8))
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        ha = m.bones[f"{side}Forearm"]["tip"]
+        m.bone(f"pend_{t}", f"{side}Forearm", (ha[0], ha[1] - 1.0, ha[2] + .6), tip=(ha[0], ha[1] - 8, ha[2] + .6))
+        m.bone(f"shards_{t}", "body", (ha[0] + .4 * s, ha[1] + 7.4, ha[2]))
+    m.bone("dust", "root", (0, 3, 0))
+    m.bone("dust_head", "head", (3.5, 30, 1))
+
+    DRESS, DRESS_L = "34313c", "4a4653"
+    skin = mott("aba7b4", .5, 7)
+    # tronco fino: corpete, cintura, decote pálido
+    colo = pix(["............", ".ssssssssss.", "..ssssssss..", "...ssssss...", "....ssss....", ".....ss.....",
+                "............", "............", "............", "............"],
+               {"s": "7c7884"}, folds("3a3744", 2, .8))
+    m.box("body", "peito", (-3.6, 19.2, -2.4), (3.6, 24.0, 2.2), per(folds("3a3744", 2, .8), north=colo))
+    m.box("body", "cintura", (-2.9, 16.2, -2.0), (2.9, 19.6, 1.9), mott(DRESS, seed=2))
+    m.box("body", "faixa", (-3.2, 16.0, -2.3), (3.2, 17.4, 2.2), mott("4a4553", seed=3))
+    m.box("body", "quadril", (-3.6, 13.0, -2.2), (3.6, 16.6, 2.2), folds(DRESS, 1))
+    for s, t in ((1, "r"), (-1, "l")):
+        m.cbox("body", f"ombro_{t}", (4.0 * s, 22.9, 0), (2.6, 2.6, 4.2), mott("3d3448", seed=4 + s), rot=[0, 0, -14 * s])
+    m.cbox("body", "corrente_peito", (-.2, 19.6, -2.75), (1.1, 10.4, .6), chain(0), rot=[0, 0, -40])
+    m.cbox("body", "corrente_cinto", (0, 16.0, -2.6), (7.0, 1.0, .6), chain(1, True), rot=[0, 0, -7])
+    m.seg("pend_tail", "pend_cauda", (-3.2, 15.4, -3.9), (-9.6, 7.6, -3.9), 1.1, .6, chain(2), .5)
+    m.seg("body", "corrente_quadril", (-.6, 17.2, -2.7), (-3.4, 15.0, -3.9), 1.1, .6, chain(3), .4)
+
+    # corpo desfeito por baixo da saia: um toco pálido que vira pó
+    m.box("body", "nucleo", (-2.0, 8.0, -1.4), (2.0, 13.6, 1.4), fade(mott("6f6b78", seed=5), DUST, .3, 2, .1))
+    m.box("body", "nucleo_ponta", (-1.3, 4.6, -1.0), (1.3, 8.4, 1.0),
+          ragged(fade(mott("85818d", seed=6), DUST, .1, 4, .3), (0, 3, 1, 5, 2), hem=False))
+
+    # saia longa em camadas de tiras, abrindo em sino; frente fendida
+    def strips(shade_h, seed, depth=(3, 7, 1, 9, 5, 0, 6, 2, 8, 4)):
+        return ragged(folds(shade_h, seed, 1.1), depth, seed)
+    for s, t in ((1, "r"), (-1, "l")):
+        m.box("skirtF", f"saia_f_{t}", (min(.3 * s, 3.9 * s), 8.0, -2.7), (max(.3 * s, 3.9 * s), 16.6, -1.8),
+              strips("3b3845", 1 + s), rot=[13, 0, 7 * s], pivot=[2 * s, 16.6, -2.2])
+        m.cbox("skirtF", f"saia_f_barra_{t}", (4.0 * s, 8.6, -3.4), (3.6, 9.4, .8), strips(DRESS_L, 4 + s),
+               rot=[21, 0, 15 * s])
+        bone = "skirtR" if s > 0 else "skirtL"
+        m.cbox(bone, f"saia_lado_{t}", (4.1 * s, 11.0, 0), (1.1, 12.4, 4.6), strips(DRESS, 2 + s), rot=[0, 0, 13 * s])
+        m.cbox(bone, f"saia_aba_{t}", (5.6 * s, 8.4, .4), (.9, 9.0, 4.0), strips("433f4c", 5 + s), rot=[0, 0, 24 * s])
+    m.box("skirtF", "saia_tira_f", (-.9, 9.0, -2.55), (.9, 16.4, -2.0), strips(DRESS_L, 6, (1, 5, 3)),
+          rot=[7, 0, 0], pivot=[0, 16.4, -2.2])
+    m.box("skirtB", "saia_b", (-3.9, 8.0, 1.6), (3.9, 16.8, 2.6), strips("3b3845", 3), rot=[-15, 0, 0], pivot=[0, 16.8, 2])
+    m.box("skirtB", "saia_b2", (-5.0, 5.4, 3.0), (5.0, 13.2, 3.9), strips(DRESS, 7, (2, 8, 0, 11, 4, 6, 1, 9)),
+          rot=[-25, 0, 0], pivot=[0, 13.2, 3.4])
+    m.box("skirtB", "saia_b3", (-2.6, 9.0, 2.7), (2.6, 15.8, 3.5), strips(DRESS_L, 5), rot=[-12, 0, 0], pivot=[0, 15.8, 3])
+
+    # cabeça: rosto pálido, cabelo preto liso, diadema de corrente, orelhas
+    face = pix(["............",
+                "hhhhhhhhhhhh",
+                "hhhhhhhhhhhh",
+                "hhhh.hhhhhhh",
+                "hhh..h.hh.hh",
+                "h.bbb..bbb.h",
+                "h.WEE..EEW.h",
+                "..EEE..EEE..",
+                ".....nn.....",
+                "............",
+                "....mmmm....",
+                "............",
+                "............",
+                "............"], {**EYE, "h": "1b1922", "b": "57525f", "n": "b4b0bc", "m": "5d5668"}, skin, glow="EW")
+    hair = folds("2b2934", 9, 1.2)
+    m.box("head", "rosto", (-3.1, 23.8, -3.4), (3.1, 30.8, 2.0), per(skin, north=face, up=hair))
+    m.box("head", "pescoco", (-1.3, 22.8, -1.3), (1.3, 24.4, 1.3), mott("85818d", seed=8))
+    m.box("head", "cabelo_topo", (-3.8, 30.2, -3.9), (3.8, 32.4, 3.2), hair)
+    m.box("head", "cabelo_nuca", (-3.6, 23.2, 1.6), (3.6, 30.8, 3.6), hair)
+    for s, t in ((1, "r"), (-1, "l")):
+        x0, x1 = sorted((2.8 * s, 3.9 * s))
+        m.box("head", f"cabelo_lado_{t}", (x0, 21.0, -3.6), (x1, 30.8, 1.8), ragged(folds("2a2833", 2 + s), (3, 0, 5, 1, 4)))
+        x0, x1 = sorted((2.4 * s, 3.5 * s))
+        m.box("head", f"mecha_frente_{t}", (x0, 18.4, -3.85), (x1, 29.0, -3.25), ragged(folds("2d2b36", 4 + s), (0, 6, 2)))
+        ear = ["o.....", "ooo...", ".oppo.", "..oppo", "...ooo"]
+        x0, x1 = sorted((3.7 * s, 6.4 * s))
+        m.box("head", f"orelha_{t}", (x0, 26.0, -.6), (x1, 28.8, 0), cut(ear, {"o": "b0acb8", "p": "7a7582"}, mirror=s < 0),
+              rot=[0, 26 * s, 0], pivot=[3.7 * s, 27, -.3])
+    tiara = chain(1, True)
+    m.box("head", "corrente_diadema_f", (-4.0, 30.3, -4.2), (4.0, 31.4, -3.7), tiara)
+    m.box("head", "corrente_diadema_b", (-4.0, 30.3, 3.4), (4.0, 31.4, 3.9), tiara)
+    for s, t in ((1, "r"), (-1, "l")):
+        x0, x1 = sorted((3.6 * s, 4.1 * s))
+        m.box("head", f"corrente_diadema_{t}", (x0, 30.3, -4.0), (x1, 31.4, 3.7), tiara)
+    m.box("hairB", "cabelo_longo", (-3.8, 17.0, 3.0), (3.8, 29.6, 4.4),
+          ragged(fade(folds("33303d", 1, 1.3), "6a6673", .6, 3, .05), (2, 7, 0, 4, 9, 1, 5)), rot=[-6, 0, 0], pivot=[0, 28, 3.4])
+    m.box("hairB", "cabelo_ponta", (-2.6, 12.6, 3.9), (2.6, 22.0, 4.8),
+          ragged(fade(folds("302e3a", 5, 1.3), "77737f", .5, 5, .1), (1, 8, 3, 10, 0, 5)), rot=[-9, 0, 0], pivot=[0, 22, 4.3])
+    dust_cluster(m, "dust_head", "cabeca", ((4.6, 31.8, .6, 1.1), (5.2, 33.0, 1.6, .8), (4.4, 32.6, 2.8, .9),
+                                            (4.9, 30.0, 2.2, .7)), 2)
+
+    # braços: manga larga rasgada, punho de corrente, mãos abertas para cima
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        sh = m.bones[f"{side}Arm"]["pivot"]
+        el = m.bones[f"{side}Forearm"]["pivot"]
+        ha = m.bones[f"{side}Forearm"]["tip"]
+        a, fa = f"{side}Arm", f"{side}Forearm"
+        m.seg(a, f"braco_{t}", sh, el, 2.5, 2.6, folds("34303e", 3 + s), .7)
+        m.seg(fa, f"antebraco_{t}", el, ha, 2.0, 2.0, mott("8d8996", seed=22 + s), .3)
+        wr = [p + (q - p) * .66 for p, q in zip(el, ha)]
+        m.seg(fa, f"manga_{t}", el, wr, 3.3, 3.3, folds("2c2a35", 5 + s), .5)
+        m.cbox(fa, f"manga_queda_{t}", (el[0] + .9 * s, el[1] - 2.0, el[2] - .9), (1.2, 4.6, 2.8),
+               ragged(folds("34303e", 1 + s), (0, 4, 2)))
+        m.seg(fa, f"pulseira_{t}", [p + (q - p) * .68 for p, q in zip(el, ha)],
+              [p + (q - p) * .82 for p, q in zip(el, ha)], 2.8, 2.8, chain(1 + s, True), .2)
+        # palma virada para cima e dedos curvados
+        m.cbox(fa, f"palma_{t}", (ha[0], ha[1] + .1, ha[2] - .2), (3.2, 1.3, 2.8), mott("a09ca9", seed=24 + s))
+        for n, dx in enumerate((-1.1, 0, 1.1)):
+            m.cbox(fa, f"dedo{n}_{t}", (ha[0] + dx, ha[1] + 1.4, ha[2] - 1.7), (.8, 2.2, .8), mott("aeaab6", seed=26 + n),
+                   rot=[-18, 0, -dx * 9])
+        m.cbox(fa, f"polegar_{t}", (ha[0] - 1.9 * s, ha[1] + .9, ha[2] + .2), (.8, 1.8, .9), mott("aeaab6", seed=29),
+               rot=[0, 0, 28 * s])
+        px, py, pz = m.bones[f"pend_{t}"]["pivot"]
+        m.box(f"pend_{t}", f"pend_pulso_{t}", (px - .5, py - 7.0, pz - .3), (px + .5, py + .4, pz + .3), chain(2 + s))
+
+        # estilhaços de sombra: um grande e três lascas, flutuando sobre a mão
+        cx, cy, cz = m.bones[f"shards_{t}"]["pivot"]
+        for n, (dx, dy, dz, w, h, rz) in enumerate(((0, .6, 0, 1.8, 4.4, -6), (2.6, -2.2, .6, 1.0, 2.4, -24),
+                                                   (-2.4, -1.8, -.4, 1.0, 2.2, 26), (.6, -3.7, -.8, .9, 1.4, 10),
+                                                   (-1.6 if s > 0 else 2.0, 4.4, .2, .9, 1.6, 18))):
+            m.cbox(f"shards_{t}", f"shard_{t}{n}", (cx + dx * s, cy + dy, cz + dz), (w, h, w * .8), crystal(n + s),
+                   rot=[0, 20, rz * s])
+            if h > 2.5:
+                m.cbox(f"shards_{t}", f"shard_{t}{n}p", (cx + dx * s, cy + dy, cz + dz), (w * .5, h + 1.4, w * .5),
+                       crystal(n + 7), rot=[0, 20, rz * s])
+
+    # nuvem de pó sob a barra
+    dust_cluster(m, "dust", "chao", (
+        (-5.6, 4.2, -2.4, 1.6), (-2.8, 2.6, -3.2, 1.2), (.4, 3.0, -2.6, 2.0), (3.6, 2.2, -2.0, 1.4),
+        (6.4, 4.4, -1.0, 1.2), (-7.0, 6.2, .8, 1.0), (7.4, 6.8, 1.4, .9), (-4.0, 1.4, 1.6, 1.0),
+        (-.8, 1.0, .6, 1.3), (2.4, .8, 2.8, 1.0), (5.0, 2.8, 3.4, 1.5), (-5.6, 3.0, 4.0, 1.1),
+        (-1.6, 3.6, 4.6, 1.7), (1.6, 4.4, 1.0, .8), (-2.2, 5.6, -2.8, .7), (4.6, 6.0, -3.0, .7)), 1)
+    pranteadora_anims(m)
+    write(m, metals=("corrente", "pend", "pulseira"))
+
+
+def pranteadora_anims(m):
+    G = ("saia", "dust", "shard", "pend", "cabelo", "mecha")
+
+    def arms(ru, rf, lu, lf):
+        return {"rightArm": A(*ru), "rightForearm": A(*rf), "leftArm": A(*lu), "leftForearm": A(*lf)}
+
+    UP = lambda k=0: arms((.8, -.55 + .05 * k, -.12), (.36, .48 + .04 * k, -.8),
+                          (-.8, -.55 + .05 * k, -.12), (-.36, .48 + .04 * k, -.8))
+
+    def hands(spec):
+        """posição das mãos (mundo do corpo) numa pose, para os estilhaços seguirem."""
+        pose = solve(m, {k: v for k, v in spec.items() if "Arm" in k or "Forearm" in k}, None)
+        return {t: m.point(pose, f"{s}Forearm", m.bones[f"{s}Forearm"]["tip"]) for s, t in (("right", "r"), ("left", "l"))}
+
+    def shards(spec, spin=0, lift=0, spread=0, push=0):
+        h, out = hands(spec), {}
+        for s, t, side in ((1, "r", "right"), (-1, "l", "left")):
+            tip = m.bones[f"{side}Forearm"]["tip"]
+            d = [h[t][i] - tip[i] for i in range(3)]
+            out[f"shards_{t}"] = RP((0, spin * s, 0), (d[0] + spread * s, d[1] + lift, d[2] - push))
+        return out
+
+    def hang_(sw=0):
+        return {"pend_r": A(sw * .012, -1, sw * .006), "pend_l": A(sw * .012, -1, sw * .006),
+                "pend_tail": A(-.62 + sw * .012, -.78, sw * .006)}
+
+    def flow(f=0, b=0, s=0, hair=0):
+        return {"skirtF": R(f), "skirtB": R(b), "skirtR": R(0, 0, s), "skirtL": R(0, 0, -s), "hairB": R(hair)}
+
+    # idle: flutua, estilhaços orbitam (volta completa no loop)
+    keys = []
+    for i in range(9):
+        a = 2 * math.pi * i / 8
+        base = merge({"root": P(0, 1.0 * math.sin(a), 0), "body": R(2 * math.sin(a + 1)), "head": R(3 * math.sin(a - .8), 4 * math.sin(a), 4)},
+                     UP(math.sin(a - .5)))
+        keys.append((round(3.6 * i / 8, 3), merge(
+            base, shards(base, 45 * i, .7 * math.sin(2 * a)), hang_(7 * math.sin(a - 1)),
+            flow(3 * math.sin(a - 1.2), -4 * math.sin(a - 1.2), 3 + 3 * math.sin(a - 1.6), -4 - 4 * math.sin(a - 1.6)),
+            {"dust": RP((0, 6 * math.sin(a), 0), (0, .6 * math.sin(a - 1.4), 0)), "dust_head": P(.3, .7 * (1 - math.cos(a)) / 2, 0)})))
+    clip(m, "idle", 3.6, keys, "loop")
+    keys = []
+    for i in range(9):
+        a = 2 * math.pi * i / 8
+        base = merge({"root": P(0, .8 * math.sin(a), 0), "body": R(-13 + 2 * math.cos(a)), "head": R(10)},
+                     UP(.4 * math.sin(a)))
+        keys.append((round(1.6 * i / 8, 3), merge(
+            base, shards(base, 45 * i, .6 * math.sin(a + 1), push=-1.2), hang_(22 + 6 * math.sin(a)),
+            flow(-4 + 5 * math.sin(a), -22 - 6 * math.sin(a - .6), 8 + 3 * math.sin(a), -16 - 6 * math.sin(a - 1)),
+            {"dust": RP((0, 8 * math.sin(a), 0), (0, .5 * math.sin(a), 2.0)), "dust_head": P(.3, .4, .8)})))
+    clip(m, "move", 1.6, keys, "loop")
+    rest = merge({"body": R(2 * math.sin(1)), "head": R(3 * math.sin(-.8), 0, 4)}, UP(math.sin(-.5)))
+    rest = merge(rest, shards(rest), hang_(7 * math.sin(-1)),
+                 flow(3 * math.sin(-1.2), -4 * math.sin(-1.2), 3 + 3 * math.sin(-1.6), -4 - 4 * math.sin(-1.6)))
+
+    # windup: recolhe as mãos junto ao peito, sobe e arqueia; estilhaços giram alto
+    pull = arms((.75, -.35, .55), (-.05, .55, -.83), (-.75, -.35, .55), (.05, .55, -.83))
+    wind = merge({"root": P(0, 3.0, 0), "body": RP((13, 0, 0), (0, 0, 1.2)), "head": R(12)}, pull)
+    start = merge(wind, shards(wind, 540, 2.6, 1.6, -1.0), hang_(-12), flow(8, -4, 14, 12),
+                  {"dust": RP((0, 60, 0), (0, 2.2, 0)), "dust_head": P(.6, 1.6, .6)})
+    early = merge({"root": P(0, -.6, 0), "body": R(-6), "head": R(-10)}, UP(-2))
+    half = merge({"root": P(0, 2.0, 0), "body": RP((8, 0, 0), (0, 0, .6)), "head": R(8)},
+                 arms((.9, -.3, .1), (.2, .8, -.55), (-.9, -.3, .1), (-.2, .8, -.55)))
+    clip(m, "windup", 1.0, [
+        (0, rest),
+        (.2, merge(early, shards(early, 60, -.8, -.6), hang_(5), flow(-3, 3, 0, -3))),
+        (.55, merge(half, shards(half, 250, 2.0, 2.2), hang_(-6), flow(5, -3, 9, 7), {"dust": RP((0, 30, 0), (0, 1.2, 0))})),
+        (.85, start), (1.0, start)], ground=None, lag={"skirtF": .05, "skirtB": .06, "hairB": .07, "pend_tail": .07})
+    cast = arms((.42, -.28, -.86), (.02, .12, -1), (-.42, -.28, -.86), (-.02, .12, -1))
+    fwd = merge({"root": P(0, 1.2, 0), "body": RP((-18, 0, 0), (0, 0, -2.4)), "head": R(14)}, cast)
+    end = merge(fwd, shards(fwd, 810, -4.0, -3.6, 11.0), hang_(30), flow(-6, -34, 12, -26),
+                {"dust": RP((0, 90, 0), (0, .6, 1.6)), "dust_head": P(.4, .6, 1.4)})
+    clip(m, "attack", .3, [
+        (0, start),
+        (.1, merge(fwd, shards(fwd, 650, -1.0, 0, 3.0), hang_(18), flow(0, -20, 14, -12))),
+        (.2, merge(end, {"body": RP((-22, 0, 0), (0, 0, -3.0))})), (.3, end)], lag={"skirtB": .03, "hairB": .04})
+    back = merge({"root": P(0, .4, 0), "body": R(-4), "head": R(4)}, UP(-1))
+    clip(m, "recovery", .6, [
+        (0, end),
+        (.15, merge(end, shards(fwd, 860, -4.5, -3.0, 9.0), hang_(-18), flow(2, -12, 5, -6))),
+        (.4, merge(back, shards(back, 990, -.6), hang_(-8), flow(4, 4, 0, 5))),
+        (.6, merge(rest, shards(rest, 1080)))], lag={"skirtF": .05, "skirtB": .06, "hairB": .08, "pend_tail": .08})
+    flinch = merge({"root": P(0, -.6, 0), "body": RP((19, -10, 6), (0, 0, 1.6)), "head": R(-20, 12, 8)},
+                   arms((.95, -.2, .2), (.7, .2, -.6), (-.95, -.2, .2), (-.7, .2, -.6)))
+    clip(m, "hit", .3, [
+        (0, rest),
+        (.08, merge(flinch, shards(flinch, 35, 1.4, 2.0), hang_(-30), flow(-12, 10, 8, 12),
+                    {"dust": P(0, 1.0, 1.0), "dust_head": P(1.0, 1.2, 1.0)})),
+        (.3, rest)])
+    # morte: os estilhaços caem, o corpo desce e tomba de bruços, a saia se espalha
+    jolt = merge({"root": P(0, 2.4, 0), "body": R(17), "head": R(-26)},
+                 arms((.9, .2, .1), (.6, .7, -.3), (-.9, .2, .1), (-.6, .7, -.3)))
+    sink = merge({"root": P(0, -3.0, 0), "body": R(-14, 0, -5), "head": R(-24)},
+                 arms((.6, -.8, -.1), (.35, -.6, -.7), (-.6, -.8, -.1), (-.35, -.6, -.7)))
+    down = merge({"body": RP((-76, 8, -6), (0, 0, 0)), "head": R(34, 26, 10)},
+                 arms((.85, .1, -.5), (.4, .1, -.9), (-.85, .1, -.5), (-.4, .1, -.9)))
+
+    # o corpo está preso à raiz; como os estilhaços são filhos dele, resolve a posição no referencial do corpo
+    def on_floor(spec, k):
+        pose = solve(m, spec, None)
+        low = m.min_y(pose, G)
+        pose.setdefault("root", {})["p"] = [0, -low, 0]
+        M, t = m.world(pose)["body"]
+        out = {}
+        for s, tag in ((1, "r"), (-1, "l")):
+            piv = m.bones[f"shards_{tag}"]["pivot"]
+            want = [13.0 * s, 2.6, -7.0 - 2 * s]
+            local = mv(mt(M), [a - b for a, b in zip(want, t)])
+            flat = to_euler(mmul(mt(M), euler((0, 0, 84 * s))))
+            out[f"shards_{tag}"] = RP(tuple(v * k for v in flat), tuple((a - b) * k for a, b in zip(local, piv)))
+        return out
+
+    end_d = merge(down, on_floor(down, 1), hang_(0), flow(4, -6, 34, -10),
+                  {"dust": RP((0, 30, 0), (0, -.6, 0)), "dust_head": P(1.5, 3.0, 1.5)})
+    clip(m, "death", 1.2, [
+        (0, rest),
+        (.2, merge(jolt, shards(jolt, 120, 3.0, 2.5), hang_(-24), flow(-10, 8, 16, 14),
+                   {"dust": P(0, 1.6, 0), "dust_head": P(.8, 1.5, .8)})),
+        (.6, merge(sink, shards(sink, 200, -6.0, 3.0), hang_(14), flow(24, -14, 26, -8),
+                   {"dust": P(0, .8, 0), "dust_head": P(1.2, 2.4, 1.2)})),
+        (.95, merge(end_d, {"body": RP((-82, 8, -6), (0, 0, 0))})),
+        (1.2, end_d)], "hold")
+    # assenta o corpo no chão nas duas últimas chaves
+    length, loop, tracks = m.clips["death"]
+    ys = []
+    for i in (-2, -1):
+        pose = {b: {c: list(v[i][1]) for c, v in ch.items()} for b, ch in tracks.items()}
+        pose.pop("root", None)
+        ys.append(-m.min_y(pose, G))
+    root = tracks["root"]["p"]
+    for i, y in zip((-2, -1), ys):
+        root[i] = (root[i][0], [0, round(y, 2), 0])
+        t, v = tracks["dust"]["p"][i]  # o pó é filho da raiz: compensa a descida e fica no chão
+        tracks["dust"]["p"][i] = (t, [v[0], round(-y - .4, 2), v[2]])
+
+
+BUILDERS = {"desbotado_lamina": lamina, "desbotado_lanceiro": lanceiro, "desbotado_pranteadora": pranteadora}
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or BUILDERS):
