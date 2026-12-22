@@ -2,7 +2,15 @@
   "entity": "guardiao_gelo",
   "generator": "art_enemies",
   "geometry_identifier": "geometry.fendas.guardiao_gelo",
-  "animations": ["idle", "move", "windup_cone", "attack_cone", "hit", "death"],
+  "animations": [
+    "windup_cone",
+    "attack_cone",
+    "recovery_cone",
+    "hit",
+    "death",
+    "idle",
+    "move"
+  ],
   "textures": {
     "color": "guardiao_gelo",
     "glow": "guardiao_gelo_glow",
