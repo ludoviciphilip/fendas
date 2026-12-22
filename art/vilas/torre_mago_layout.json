@@ -18,14 +18,14 @@
   },
   {
    "id": "torre_mago_ruina",
-   "dx": 10,
-   "dz": 6,
+   "dx": 11,
+   "dz": -4,
    "facing": 1
   },
   {
    "id": "torre_mago_ruina",
-   "dx": -6,
-   "dz": 11,
+   "dx": 3,
+   "dz": 12,
    "facing": 2
   }
  ],

@@ -141,14 +141,17 @@ def biblioteca(b, r):
                     b.set(x, y, z, "air")
                     continue
                 corre = ax if az == 7 else az if ax == 7 else None
-                if corre is None or corre == 4:          # quinas chanfradas e cunhais
+                if corre is None:                          # chanfros: quartzo com fresta de vitral
+                    if ax == 5 and az == 5 and y in (TOPO + 2, TOPO + 3):
+                        b.set(x, y, z, vidro[(x + y) % 4])
+                    else:
+                        put(b, r, x, y, z, QUARTZO)
+                elif corre in (2, 4):                      # esteios
                     tora(b, x, y, z, "dark_oak_log")
-                elif y in (TOPO, TOPO + 4):
+                elif y == TOPO + 4:
                     tora(b, x, y, z, "stripped_dark_oak_log", "x" if az == 7 else "z")
-                elif corre <= 2 and not (corre == 2 and y == TOPO + 3):
+                elif corre <= 1 and y > TOPO:
                     b.set(x, y, z, vidro[(x * 3 + z * 5 + y) % 4])
-                elif corre == 3:
-                    tora(b, x, y, z, "dark_oak_log")
                 else:
                     put(b, r, x, y, z, QUARTZO)
     # interior
@@ -189,7 +192,7 @@ def telhado(b, r):
                 put(b, r, x, y0, z, {"dark_oak_planks": 1})
             elif octo(x, z, 8, 13):
                 b.stair(x, y0, z, "dark_oak_stairs", lado_de(x, z), top=True)
-    aneis = [(8, 13), (7, 11), (6, 10), (5, 8), (5, 8), (4, 6), (4, 6), (3, 5), (3, 5), (2, 3), (2, 3), (1, 2)]
+    aneis = [(8, 13), (6, 9), (5, 8), (4, 6), (3, 5), (2, 3), (2, 3), (1, 2), (1, 2)]
     for k, (hw, corte) in enumerate(aneis):
         y = y0 + 1 + k
         prox = aneis[k + 1] if k + 1 < len(aneis) else (0, 0)
@@ -202,6 +205,10 @@ def telhado(b, r):
                         b.set(x, y, z, "purpur_block", pillar_axis="y")  # apoio sob o anel de cima
                     continue
                 m = "purpur_stairs" if (x + z + k) % 7 else "crimson_stairs"
+                if k >= 8:
+                    m = "polished_blackstone_brick_stairs"
+                if abs(abs(x - C) - abs(z - C)) <= 0 and k < 8:  # espigões escuros
+                    m = "crimson_stairs"
                 if k == 0:
                     m = "dark_oak_stairs"
                 if hw == prox[0]:
@@ -210,11 +217,12 @@ def telhado(b, r):
                     b.stair(x, y, z, m, lado_de(x, z))
     yt = y0 + 1 + len(aneis)
     b.set(C, yt - 1, C, "purpur_block", pillar_axis="y")
-    for y in range(yt, 44):
-        b.set(C, y, C, "purpur_pillar" if y < 43 else "end_rod", **({"pillar_axis": "y"} if y < 43 else {"facing_direction": 1}))
+    for y in range(yt, 43):  # agulha
+        b.set(C, y, C, "polished_blackstone_wall" if y > yt else "purpur_pillar", **({} if y > yt else {"pillar_axis": "y"}))
+    b.set(C, 43, C, "end_rod", facing_direction=1)
     # rombo diagonal na frente/esquerda, com as bordas queimadas
     furo = set()
-    for k, x0, larg in ((3, 4, 2), (4, 2, 3), (5, 2, 3), (6, 1, 3), (7, 0, 3), (8, 0, 2), (9, -1, 2)):
+    for k, x0, larg in ((1, 4, 2), (2, 2, 3), (3, 1, 3), (4, 0, 3), (5, 0, 2), (6, -1, 2)):
         for dx in range(x0, x0 + larg):
             for z in range(0, C):
                 p = (C + dx, y0 + 1 + k, z)
@@ -227,7 +235,7 @@ def telhado(b, r):
     for (x, y, z), (n, _) in sorted(b.b.items()):
         if y > y0 and n != AIR and any(q in furo for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1))):
             put(b, r, x, y, z, {"blackstone": 2, "polished_blackstone": 1, "obsidian": 1, "purpur_block": 1})
-    for x, y, z in ((C + 6, 38, C - 1), (C + 2, 42, C)):  # farpas
+    for x, y, z in ((C + 4, 36, C - 1), (C + 2, 39, C)):  # farpas
         if b.get(x - 1, y, z) not in (None, AIR):
             b.set(x, y, z, "blackstone_wall")
 
@@ -378,7 +386,7 @@ def layout():
         "footprint": 16,
         "landmark": P + "torre",
         "buildings": [q("torre", 0, 0)],
-        "props": [q("ruina", -9, -8), q("ruina", 10, 6, 1), q("ruina", -6, 11, 2)],
+        "props": [q("ruina", -9, -8), q("ruina", 11, -4, 1), q("ruina", 3, 12, 2)],
         "ground": [{"block": "minecraft:grass_block", "weight": 36}, {"block": "minecraft:podzol", "weight": 24},
                    {"block": "minecraft:moss_block", "weight": 20}, {"block": "minecraft:coarse_dirt", "weight": 14},
                    {"block": "minecraft:mossy_cobblestone", "weight": 6}],
@@ -390,7 +398,7 @@ def layout():
 
 def mata():
     q = lambda i, dx, dz, f=0: {"id": P + i, "dx": dx, "dz": dz, "facing": f}
-    return {"footprint": 16, "props": [q("arvore1", -11, 3), q("arvore2", -11, -4), q("arvore1", 11, -4), q("arvore2", 8, -10), q("arvore2", 4, 11)]}
+    return {"footprint": 16, "props": [q("arvore1", -11, 4), q("arvore2", -12, -3), q("arvore1", 11, 2), q("arvore2", 8, 9), q("arvore2", -4, 11)]}
 
 
 ENTRADA = (0, -9)
