@@ -9,7 +9,12 @@
     "attack",
     "recovery",
     "hit",
-    "death"
+    "death",
+    "charge_start",
+    "charge",
+    "charge_hit",
+    "swipe_windup",
+    "swipe_attack"
   ],
   "textures": {
     "color": "sem_volta_chifrudo",
