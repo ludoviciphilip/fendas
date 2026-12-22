@@ -19,7 +19,7 @@ MARCA = "fdlg:"
 N = len(MARCA) + 4  # marca + chave do retrato
 ALTURA_MIN = 118    # px virtuais; em telas grandes o painel ocupa 32% da altura, como no concept
 
-FUNDO = (6, 10, 24, 238)
+FUNDO = (6, 10, 24, 251)
 OURO = (156, 124, 66, 255)
 OURO_ESC = (92, 72, 40, 255)
 OURO_LUZ = (255, 214, 110, 255)

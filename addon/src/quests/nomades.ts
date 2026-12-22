@@ -125,7 +125,7 @@ function nasce(dim: Dimension, n: Nomade, pos: Vector3, papel: number, lider: bo
   e.triggerEvent(`fendas:set_papel_${papel}`);
   e.addTag("fendas_papel");
   e.triggerEvent("fendas:fixar"); // parou para descansar: quem recebeu a missão precisa achar a pessoa no mesmo lugar
-  e.nameTag = lider ? `${race.color}${n.nome}§r §7— ${n.prof}\n§7na estrada` : `${race.color}Viajante§r\n§7com ${n.nome}`;
+  e.nameTag = lider ? `${race.color}${n.nome}§r §7— ${n.prof}\n§7viajante` : `${race.color}Viajante§r\n§7com ${n.nome}`;
 }
 /** mantém a pessoa (e a caravana) de pé enquanto a história está aberta */
 function garante(n: Nomade) {
