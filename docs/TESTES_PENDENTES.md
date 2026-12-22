@@ -23,7 +23,7 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 
 ## 3b. Feixe de luz da Torre do Mago
 - [x] Coluna reta, violeta e visível de longe: aprovada (Luis, 22/12).
-- [ ] 0.12.12: a base nasce fina na ponta do bastão e abre em 12 blocos até a largura cheia. A torre já visitada também troca.
+- [x] (Luis, 22/12) 0.12.12: a base nasce fina na ponta do bastão e abre em 12 blocos até a largura cheia. A torre já visitada também troca.
 
 ## 4. Pistas nas construções
 - [x] Tudo aprovado (Luis, 22/12): bilhetes, mão vazia e espada, Diário em Lugares, brilho e pedra marcada.
@@ -37,10 +37,8 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [x] Tela, "Pensar mais", contador e placar (Luis, 22/12).
 - [ ] Com amigos: cada um vota no seu; ninguém vê o voto do outro; forçar um empate para ver a segunda rodada.
 
-## 6b. Rolagem do Diário (0.12.12), em "A torre torta"
-- [ ] O analógico direito rola o texto?
-- [ ] Com a caixa do texto selecionada, cima e baixo rolam? Esquerda e direita saem dela?
-- Se nenhum dos dois funcionar: `PAGINAS = True` em `ui_diario.py` e `diario.ts` (páginas por botão, já prontas).
+## 6b. Rolagem do Diário
+- [x] O analógico direito rola o texto (Luis, 22/12). O direcional não rola; a caixa selecionável saiu na 0.12.13.
 
 ## 7. Primeira história (0.12.7): ADIADA
 **Decisão do Luis (2026-12-22):** jogar com o grupo quando o mod estiver pronto, ou com os primeiros reinos, para render gameplay.

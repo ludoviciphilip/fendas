@@ -146,7 +146,7 @@ function decidimos(p: Player): Aba {
 
 export const abas = (p: Player, eu: Aba): Aba[] => [eu, fenda(p), ceu(p), estrada(p), sonhos(p), lugares(p), decidimos(p)];
 
-/** false = o texto rola (analógico direito, ou cima e baixo com a caixa em foco); true = páginas. Igual ao de scripts/ui_diario.py */
+/** false = o texto rola com o analógico direito; true = páginas. Igual ao de scripts/ui_diario.py */
 const PAGINAS = false;
 // Páginas: o que não cabe na menor tela (427x240).
 const LARGURA = 150;
@@ -199,14 +199,14 @@ export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: nu
   const texto = sei && e.sei ? e.sei() : e.texto;
   const pags = paginas(texto);
   const cabeca = e.abre ? "" : `§7${a[aba].nome}§r\n`;
-  if ((foco > 5 && foco < 13 && !estrelas[foco - 6]) || (foco === 15 && pags.length < 2)) foco = 6 + sel;
+  if ((foco > 5 && foco < 13 && !estrelas[foco - 6]) || (foco === 15 && (!PAGINAS || pags.length < 2))) foco = 6 + sel;
   const icone = (i: number): [string, string] => ["", `${T}dia_aba${i}${i === aba ? "b" : "a"}`];
   const b: [string, string?][] = [0, 1, 2, 3, 4, 5].map(icone);
   for (let i = 0; i < ESTRELAS; i++) {
     const q = estrelas[i];
     b.push(q ? [(q.luz === "apagada" ? "§7" : "") + q.nome, `${T}dia_estrela_${i === sel && !q.abre ? "c" : q.luz === "apagada" ? "a" : q.luz === "nova" ? "d" : "b"}`] : ["-"]);
   }
-  b.push([e.sei ? (sei ? "Voltar à anotação" : "O que eu sei") : "-"], ["Fechar"], [pags.length > 1 ? (!PAGINAS ? "" : `Página ${(pag % pags.length) + 1} de ${pags.length}`) : "-"]);
+  b.push([e.sei ? (sei ? "Voltar à anotação" : "O que eu sei") : "-"], ["Fechar"], [PAGINAS && pags.length > 1 ? `Página ${(pag % pags.length) + 1} de ${pags.length}` : "-"]);
   for (let i = 0; i < ESTRELAS - 1; i++) {
     const [x, y] = [estrelas[i], estrelas[i + 1]];
     b.push(x && y ? ["-", `${T}dia_fio${i}${x.luz !== "apagada" && y.luz !== "apagada" ? "b" : "a"}`] : ["-"]);
