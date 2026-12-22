@@ -20,7 +20,8 @@ import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { startWeaponFx } from "./combat/weaponfx";
-import { MAX_STONES, ashSkill, learn, migrate, missingReq, scrollSkill } from "./build/memory";
+import { MAX_STONES, ashSkill, learn, migrate, missingReq } from "./build/memory";
+import { habilidadeDoPergaminho } from "./build/pergaminho";
 import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
 import { startSantuarioNpcs } from "./realm/santuario_npcs";
@@ -331,7 +332,7 @@ function tryTech(p: Player): boolean {
   return true;
 }
 
-function onItemUse(p: Player, typeId: string) {
+export function onItemUse(p: Player, typeId: string) {
   const d = getData(p);
   switch (typeId) {
     case "fendas:emblema":
@@ -346,8 +347,11 @@ function onItemUse(p: Player, typeId: string) {
     case "fendas:pergaminho": {
       const inv = p.getComponent("minecraft:inventory")?.container;
       const it = inv?.getItem(p.selectedSlotIndex);
-      const id = scrollSkill(it);
-      if (!id || !ABILITIES.get(id)) break;
+      const id = habilidadeDoPergaminho(p, it);
+      if (!id || !ABILITIES.get(id)) {
+        if (it?.typeId === "fendas:pergaminho") msg(p, "§7Você já conhece tudo o que este pergaminho poderia ensinar.");
+        break;
+      }
       if (learn(p, id)) {
         if (it!.amount > 1) {
           it!.amount--;

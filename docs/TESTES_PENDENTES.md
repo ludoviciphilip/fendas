@@ -58,3 +58,7 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] A votação de verdade precisa de pelo menos 3 pessoas. A decisão é definitiva.
 - [ ] O mundo mudou depois da votação? Conversem de novo com a vila.
 - [ ] O tom ficou certo: triste, sem ser dramático demais?
+
+## Pergaminhos (0.13.3)
+- [ ] Usar o pergaminho em branco que você já tem: ele agora ensina uma habilidade.
+- [ ] O pergaminho do baú do Mestre, numa vila nova, já vem com o nome da habilidade.

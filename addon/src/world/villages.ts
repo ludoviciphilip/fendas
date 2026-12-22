@@ -40,6 +40,7 @@ import { generoDe, nomePara, nomesPara } from "../races/nomes";
 import { RACE_BY_ID, RACES } from "../races/defs";
 import { School, SCHOOL_NAME } from "../build/scaling";
 import { SKILLS, makeScroll } from "../build/memory";
+import { pergaminhoSorteado } from "../build/pergaminho";
 import { ABILITIES } from "../classes/abilities";
 import { countItem, takeItem } from "../ui/menu";
 import { registerStructureType, StructureTypeDef } from "./placement";
@@ -128,7 +129,7 @@ function placeChest(dim: Dimension, pos: Vector3, items: [string, number][], r: 
     let slot = 0;
     for (const [id, amt] of slots) {
       try {
-        inv.setItem(slot++, new ItemStack(id, amt));
+        inv.setItem(slot++, id === "fendas:pergaminho" ? pergaminhoSorteado(() => r.next()) : new ItemStack(id, amt));
       } catch {}
     }
   } catch {}
@@ -1439,11 +1440,16 @@ function layoutPosts(L: VilaLayout, chainId: string): PostDef[] {
     .filter((p) => p.role)
     .map((p) => ({ role: p.role as NpcRole, ...localToVila(p, Math.floor(p.size[0] / 2) + 1, -1), ...(p.role === "missoes" ? { chainId } : {}) }));
 }
-function fillChest(dim: Dimension, pos: Vector3, items: [string, number][], r: ReturnType<typeof rng>) {
+function fillChest(dim: Dimension, pos: Vector3, items: [string, number][], r: ReturnType<typeof rng>, raceId: string) {
   try {
     const inv = dim.getBlock(pos)?.getComponent("minecraft:inventory")?.container;
     if (!inv) return log("vila: baú não encontrado", JSON.stringify(pos));
-    for (const [id, n] of items) inv.setItem(r.int(0, inv.size - 1), new ItemStack(id, Math.max(1, r.int(Math.ceil(n / 2), n))));
+    for (const [id, n] of items) {
+      let s = r.int(0, inv.size - 1);
+      while (inv.getItem(s)) s = (s + 1) % inv.size; // dois itens na mesma casa: um apagava o outro
+      // o pergaminho precisa da habilidade gravada: cru, ele vinha em branco e não servia para nada
+      inv.setItem(s, id === "fendas:pergaminho" ? pergaminhoSorteado(() => r.next(), RACE_SCHOOL[raceId]) : new ItemStack(id, Math.max(1, r.int(Math.ceil(n / 2), n))));
+    }
   } catch (e) {
     log("vila: baú falhou", String(e));
   }
@@ -1548,7 +1554,7 @@ export function registerVillage(plan: VillagePlan) {
     build: function* (dim, center, siteId) {
       if (plan.layout) {
         const lr = rng(hashStr(siteId + ":layout"));
-        yield* buildLayout(dim, center, plan.layout, { seed: hashStr(siteId), rnd: () => lr.next(), plants: VILA_PLANTS[plan.raceId] ?? VILA_PLANTS.padrao, loot: VILA_LOOT[plan.raceId] ?? {}, fillChest: (pos, items) => fillChest(dim, pos, items, lr) });
+        yield* buildLayout(dim, center, plan.layout, { seed: hashStr(siteId), rnd: () => lr.next(), plants: VILA_PLANTS[plan.raceId] ?? VILA_PLANTS.padrao, loot: VILA_LOOT[plan.raceId] ?? {}, fillChest: (pos, items) => fillChest(dim, pos, items, lr, plan.raceId) });
         const luzes = acenderVila(dim, center, plan.raceId);
         const reforco = yield* reforcarLuzes(dim, center, plan.layout);
         log(`luzes ${plan.raceId}: ${luzes} coloridas + ${reforco} reforços`);
@@ -1855,6 +1861,15 @@ export async function mestreMenu(p: Player, raceId: string, foco?: number): Prom
     const bought = tryBuyMestreSkill(p, raceId, it.id);
     msg(p, bought === "ok" ? `§aComprou: Pergaminho de ${it.name}` : bought);
   }
+}
+
+/** só para o sim: monta o baú do Mestre e devolve o que caiu nele */
+export function testaBauDoMestre(dim: Dimension, pos: Vector3, raceId: string, seed: number): ItemStack[] {
+  dim.setBlockType(pos, "minecraft:air");
+  dim.setBlockType(pos, "minecraft:chest");
+  fillChest(dim, pos, VILA_LOOT[raceId].mestre, rng(hashStr(raceId + seed)), raceId);
+  const inv = dim.getBlock(pos)!.getComponent("minecraft:inventory")!.container!;
+  return Array.from({ length: inv.size }, (_, k) => inv.getItem(k)).filter((x): x is ItemStack => !!x);
 }
 
 /** compra sem UI (usado pelo Mestre e por testes): confere preço e entrega o pergaminho */
