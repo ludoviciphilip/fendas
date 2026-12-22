@@ -36,3 +36,17 @@ Modelo aprovado (geometria e textura não mudam). O medo vem da massa: um touro-
 - Mesa: dorso horizontal e quatro apoios verticais em sincronia.
 - Cabeça balançando junto com o tronco, ou afundada de modo que só se vê a juba.
 - Mãos flutuando ou enterradas nos contatos; salto na emenda do loop.
+
+## Varrida de garras (`swipe_windup` 0,5 s + `swipe_attack` 0,5 s)
+Segundo golpe, para quebrar a memorização do `attack` (os dois braços para o alto). Aqui a leitura é o contrário: tudo baixo, assimétrico e horizontal.
+
+| Momento | Tronco (torção; + vira para a esquerda do bicho) | Braços |
+|---|---|---|
+| windup 0,30-0,50 (segura) | -46 a -52°, agachado, inclinado ~14° | direito longe atrás e aberto, baixo; esquerdo cruzado baixo na frente |
+| attack 0,15 impacto 1 | +16°, arremetendo | garra direita varre na horizontal e passa à frente |
+| attack 0,23-0,30 | +44° | direito termina do outro lado; esquerdo carrega cruzado |
+| attack 0,38 impacto 2 | -8° e seguindo | esquerdo dá o revés, de dentro para fora |
+| attack 0,50 | | igual ao início de `recovery` |
+
+- A cabeça compensa a torção: olhos e chifres ficam no jogador.
+- Cotovelos e garras abaixo do queixo; nada acima da cabeça no windup.

@@ -814,6 +814,163 @@ def charge_clips(m, rig, settle_pose):
     }
 
 
+# ---------------------------------------------------------------- varrida de garras (chifrudo)
+def aim(rest, goal, parent):
+    """rotacao minima (no espaco do pai) que leva o vetor de repouso `rest` a direcao de mundo `goal`."""
+    unit = lambda v: [x / math.sqrt(sum(y * y for y in v)) for x in v]
+    a = unit(rest)
+    b = unit([sum(parent[k][i] * goal[k] for k in range(3)) for i in range(3)])
+    v = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    c = sum(x * y for x, y in zip(a, b))
+    K = ((0, -v[2], v[1]), (v[2], 0, -v[0]), (-v[1], v[0], 0))
+    return [[(i == j) + K[i][j] + sum(K[i][k] * K[k][j] for k in range(3)) / (1 + c) for j in range(3)] for i in range(3)]
+
+
+def matmul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def direction(az, el):
+    """az: 0 = frente (-Z), +90 = direita do bicho (+X); el: -90 = para baixo."""
+    a, e = math.radians(az), math.radians(el)
+    return (math.sin(a) * math.cos(e), math.sin(e), -math.cos(a) * math.cos(e))
+
+
+def angles(v):
+    ln = math.sqrt(sum(x * x for x in v))
+    return (math.degrees(math.atan2(v[0], -v[2])), math.degrees(math.asin(v[1] / ln)))
+
+
+def near(r, ref):
+    """terna de Euler equivalente a `r` mais proxima de `ref`."""
+    best = None
+    for c in (r, (r[0] + 180, 180 - r[1], r[2] + 180)):
+        c = tuple(x + 360 * round((y - x) / 360) for x, y in zip(c, ref))
+        d = sum(abs(x - y) for x, y in zip(c, ref))
+        if best is None or d < best[0]:
+            best = (d, c)
+    return best[1]
+
+
+def slerp(ra, rb, k):
+    """rotacao pelo caminho mais curto entre duas ternas de Euler."""
+    A, B = mat_rot(*ra), mat_rot(*rb)
+    D = [[sum(A[n][i] * B[n][j] for n in range(3)) for j in range(3)] for i in range(3)]
+    th = math.acos(max(-1, min(1, (D[0][0] + D[1][1] + D[2][2] - 1) / 2)))
+    if th < 1e-4:
+        return tuple(rb)
+    x, y, z = ((D[2][1] - D[1][2]), (D[0][2] - D[2][0]), (D[1][0] - D[0][1]))
+    n = 2 * math.sin(th)
+    x, y, z = x / n, y / n, z / n
+    K = ((0, -z, y), (z, 0, -x), (-y, x, 0))
+    sn, cs = math.sin(th * k), 1 - math.cos(th * k)
+    E = [[(i == j) + sn * K[i][j] + cs * sum(K[i][m] * K[m][j] for m in range(3)) for j in range(3)] for i in range(3)]
+    return tuple(euler(matmul(A, E)))
+
+
+def unwrap(pose, ref):
+    for b, e in pose.items():
+        if "r" in e and ("Arm" in b or "Hand" in b):
+            e["r"] = near(e["r"], ref.get(b, {}).get("r", (0, 0, 0)))
+    return pose
+
+
+def swipe_clips(m, rig, settle_pose):
+    R = lambda x=0, y=0, z=0: {"r": (x, y, z)}
+    sides = (("right", "r"), ("left", "l"))
+    rest, vec = {}, {}
+    for side, k in sides:
+        a, f, h = (m.bones[side + n][1] for n in ("Arm", "Forearm", "Hand"))
+        vec[k] = ([f[i] - a[i] for i in range(3)], [h[i] - f[i] for i in range(3)])
+        rest[k] = angles(vec[k][0]) + angles(vec[k][1])
+    base = {"by": 0.0, "bz": 0.0, "cx": 0.0, "cy": 0.0, "cz": 0.0, "head": 0.0, "jaw": 0.0, "r": rest["r"],
+            "l": rest["l"], "rh": 0.0, "lh": 0.0, "rf": 0.0, "lf": 0.0, "mane": 0.0, "neck": 0.0}
+
+    def pose_of(q):
+        pose = {"body": {"p": (0, q["by"], q["bz"])}, "chest": {"r": (q["cx"], q["cy"], q["cz"])},
+                "head": R(q["head"] - q["cx"], -.85 * q["cy"], -q["cz"]), "jaw": R(q["jaw"]), "mane": R(q["mane"]),
+                "necklace": R(q["neck"] - q["cx"] * .7, 0, q["cy"] * -.2), "clothFront": R(-q["neck"] * .4),
+                "clothBack": R(q["neck"] * .4)}
+        chest = mat_rot(q["cx"], q["cy"], q["cz"])
+        for side, k in sides:
+            az, el, faz, fel = q[k]
+            up = aim(vec[k][0], direction(az, el), chest)
+            low = aim(vec[k][1], direction(faz, fel), matmul(chest, up))
+            pose[side + "Arm"] = {"r": tuple(euler(up))}
+            pose[side + "Forearm"] = {"r": tuple(euler(low))}
+            pose[side + "Hand"] = R(q[k + "h"])
+            plant_foot(m, pose, rig["legs"][side + "Foot"], q[k + "f"], 0.0, 0.0)
+        return pose
+
+    def track(keys, t):
+        if t <= keys[0][0]:
+            return keys[0][1]
+        for (t0, a, *_), (t1, b, *k) in zip(keys, keys[1:]):
+            if t <= t1:
+                return params_mix(a, b, ease((t - t0) / (t1 - t0), k[0] if k else "io"))
+        return keys[-1][1]
+
+    # armado: torce o tronco para a direita, braco direito longe atras, baixo e aberto
+    cocked = dict(base, by=-3.6, bz=1.2, cx=-14, cy=-46, cz=6, head=-6, jaw=-30, r=(112, -36, 142, -28), rh=10.0,
+                  l=(-18, -58, 30, -40), lh=8.0, rf=4.0, lf=-3.0, mane=-8, neck=-6)
+    deeper = dict(cocked, by=-4.2, cy=-52, r=(118, -30, 148, -22), jaw=-40, mane=-11)
+    windup = [(0, base), (.3, cocked, "out"), (.4, deeper, "io"), (.5, deeper)]
+
+    side1 = dict(deeper, by=-4.6, bz=-1.0, cx=-18, cy=-18, cz=2, r=(100, -26, 105, -20),
+                 l=(-30, -55, 10, -35), mane=8, neck=14)
+    hit1 = dict(side1, by=-5.0, bz=-3.0, cx=-22, cy=16, cz=-3, head=-10, jaw=-44, r=(16, -24, -6, -22), rh=-8.0,
+                l=(8, -48, 55, -28), rf=2.0, lf=-5.0, neck=20)
+    follow1 = dict(hit1, cy=40, cz=-6, r=(-38, -34, -72, -28), l=(34, -40, 84, -16), lh=14.0, mane=14, jaw=-24)
+    load2 = dict(follow1, by=-4.4, cy=44, r=(-30, -52, -55, -40), l=(36, -36, 90, -14), mane=4, jaw=-32)
+    hit2 = dict(load2, by=-5.4, bz=-4.0, cx=-22, cy=-8, cz=4, jaw=-46, l=(-18, -22, 4, -18), lh=-10.0,
+                r=(40, -62, 30, -40), rh=0.0, mane=-14, neck=-16, rf=0.0, lf=-4.0)
+    over2 = dict(hit2, cy=-30, cz=6, l=(-72, -26, -68, -22), r=(55, -60, 40, -35), mane=-8)
+    attack = [(0, deeper), (.08, side1, "in"), (.15, hit1, "out"), (.23, follow1, "out"), (.3, load2, "io"),
+              (.38, hit2, "in"), (.42, over2, "out")]
+    end_at = .42
+
+    def timed(length, fn, extra=()):
+        n = int(round(length * 40))
+        times = sorted({round(length * i / n, 4) for i in range(n + 1)} | set(extra))
+        frames, prev = [], {}
+        for t in times:
+            prev = unwrap(fn(t), prev) if fn is not None else prev
+            frames.append((t, prev))
+        return {"length": length, "loop": "hold", "frames": frames}
+
+    wind = timed(.5, lambda t: pose_of(track(windup, t)) if t else {})
+    hit = timed(.5, lambda t: pose_of(track(attack, min(t, end_at))), (.38,))
+    # emenda exata: comeca no ultimo quadro do windup e termina no primeiro do recovery
+    start = wind["frames"][-1][1]
+    frames, prev = [], start
+    for t, pose in hit["frames"]:
+        prev = unwrap(mix(pose, {}, 0), prev)
+        frames.append((t, prev))
+    target = mix(settle_pose, {}, 0)
+    last = mix(pose_of(track(attack, end_at)), {}, 0)
+    out, prev = [], start
+    for t, pose in frames:
+        if t > end_at:                       # fecha na pose do recovery pelo caminho curto
+            k = ease((t - end_at) / (.5 - end_at), "io")
+            pose = mix(last, target, k)
+            for bone in pose:
+                if ("Arm" in bone or "Hand" in bone) and t < .5:
+                    pose[bone]["r"] = slerp(last.get(bone, {}).get("r", (0, 0, 0)),
+                                            target.get(bone, {}).get("r", (0, 0, 0)), k)
+            for side in ("right", "left"):          # garras nao atravessam o chao no fechamento
+                cubes = [c for c in m.cubes if c["bone"] == side + "Hand"]
+                raw, d = pose[side + "Arm"]["r"], 0
+                while t < .5 and d < 60 and min(world(m, pose, side + "Hand", q)[1]
+                                                for c in cubes for q in corners(c)) < -.5:
+                    d += 2
+                    pose[side + "Arm"]["r"] = tuple(euler(matmul(mat_rot(d, 0, 0), mat_rot(*raw))))
+            pose = unwrap(pose, prev) if t < .5 else target
+        prev = pose
+        out.append((t, pose))
+    hit["frames"] = out
+    return {"swipe_windup": wind, "swipe_attack": hit}
+
+
 # ================================================================ saida
 def write(m, clips):
     stem = m.stem
@@ -1346,6 +1503,7 @@ def chifrudo():
                                                              (1.08, fall, "in"), (1.2, fall)]),
                                 "hold", ik=False, ground=True)
     clips.update(charge_clips(m, rig, clips["recovery"]["frames"][0][1]))
+    clips.update(swipe_clips(m, rig, clips["recovery"]["frames"][0][1]))
     write(m, clips)
 
 
