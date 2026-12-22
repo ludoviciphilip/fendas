@@ -2,7 +2,7 @@
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { lastAct } from "../combat/anim";
-import { CARGA, TIPOS, agendaImpacto, impactoDe, naFrente } from "../combat/golpes";
+import { CARGA, TIPOS, agendaImpacto, gastoDe, impactoDe, mao, naFrente } from "../combat/golpes";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { health, log } from "../core/util";
@@ -59,7 +59,7 @@ async function run() {
         await wait(espera);
         world.beforeEvents.entityHurt.unsubscribe(o1);
         world.afterEvents.entityHurt.unsubscribe(o3);
-        const gasto = q.getComponent("minecraft:equippable")!.getEquipment(EquipmentSlot.Mainhand)?.getComponent("minecraft:durability")?.damage;
+        const gasto = gastoDe(mao(q));
         world.afterEvents.playerSwingStart.unsubscribe(o2);
         const dano = h0 - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
         const act = lastAct.get(q.id) ?? "";

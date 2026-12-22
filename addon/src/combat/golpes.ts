@@ -104,7 +104,16 @@ export function naFrente(p: Player, alcance: number, abertura: number): Entity[]
     .sort((a, b) => a.d - b.d)
     .map((q) => q.e);
 }
-const gastoDe = (item: ItemStack | undefined) => item?.getComponent("minecraft:durability")?.damage ?? -1;
+/** desgaste do item; -1 se ele não gasta. Guarda o item numa variável: lido direto de getEquipment(), o jogo às vezes recusa */
+export function gastoDe(item: ItemStack | undefined): number {
+  try {
+    const dur = item?.getComponent("minecraft:durability");
+    return dur && item ? dur.damage : -1;
+  } catch (e) {
+    log("desgaste ilegível:", item?.typeId, String(e));
+    return -1;
+  }
+}
 /** O jogo quis dar o dano no clique. Devolve true se ele deve ser cancelado e esperar a lâmina. */
 export function seguraDano(p: Player, alvo: Entity, dano: number): boolean {
   const g = getRT(p).atual;
