@@ -250,6 +250,65 @@ function particulas(p: Player, center: Vector3, race: string) {
   }
 }
 
+// ---- feixes de luz (v0.12.9): só partículas, enviadas a quem está perto. Não mudam blocos, então valem nas construções já feitas ----
+interface Feixe {
+  /** começo e fim, relativos ao centro da construção (y acima do chão) */
+  de: [number, number, number];
+  ate: [number, number, number];
+  cor: RGBA;
+  /** meia largura do miolo; o halo em volta tem 3x isso */
+  larg: number;
+  /** força no começo e no fim: o feixe some aos poucos */
+  forca: [number, number];
+  quando: "sempre" | "noite" | "dia";
+  /** até que distância se vê */
+  longe: number;
+}
+export const FEIXES: Record<string, Feixe[]> = {
+  // da ponta do telhado para o céu
+  torre_mago: [{ de: [0, 53, 0], ate: [0, 149, 0], cor: [0.62, 0.32, 1], larg: 0.55, forca: [0.75, 0], quando: "sempre", longe: 160 }],
+  // o luar que entra pelo rombo da cúpula e cai na sala do chefe
+  castelo: [{ de: [-20, 1, -3], ate: [-16, 43, -21], cor: [0.62, 0.78, 1], larg: 1.5, forca: [0.3, 0], quando: "noite", longe: 90 }],
+  // sol entre as copas
+  templo_selva: [
+    { de: [-9, 2, -10], ate: [3, 34, -2], cor: [0.8, 1, 0.55], larg: 0.9, forca: [0.12, 0.22], quando: "dia", longe: 70 },
+    { de: [1, 2, -14], ate: [13, 34, -6], cor: [0.8, 1, 0.55], larg: 1.3, forca: [0.12, 0.22], quando: "dia", longe: 70 },
+    { de: [10, 2, -9], ate: [22, 34, -1], cor: [0.8, 1, 0.55], larg: 0.8, forca: [0.12, 0.22], quando: "dia", longe: 70 },
+  ],
+};
+const PEDACO = 8;
+const FEIXE_VIDA = 4;
+/** pedaços de um feixe já no mundo: centro, direção, meio comprimento e força de cada um */
+export function pedacosDe(f: Feixe, center: Vector3) {
+  const v = f.ate.map((q, i) => q - f.de[i]);
+  const comp = Math.hypot(v[0], v[1], v[2]);
+  const n = Math.max(1, Math.round(comp / PEDACO));
+  const dir = { x: v[0] / comp, y: v[1] / comp, z: v[2] / comp };
+  return Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.5) / n;
+    return { loc: { x: center.x + f.de[0] + v[0] * t, y: center.y - 1 + f.de[1] + v[1] * t, z: center.z + f.de[2] + v[2] * t }, dir, meio: comp / n / 2, forca: f.forca[0] + (f.forca[1] - f.forca[0]) * t };
+  });
+}
+const proxFeixe = new Map<string, number>(); // jogador -> tick da próxima emissão
+/** devolve quantas partículas mandou */
+export function feixes(p: Player, todas: { raceId: string; center: Vector3 }[]): number {
+  if (system.currentTick < (proxFeixe.get(p.id) ?? 0)) return 0;
+  proxFeixe.set(p.id, system.currentTick + (FEIXE_VIDA - 1) * 20);
+  const escuro = noite();
+  let n = 0;
+  for (const e of todas)
+    for (const f of FEIXES[e.raceId] ?? []) {
+      if ((f.quando === "noite" && !escuro) || (f.quando === "dia" && escuro) || distXZ(e.center, p.location) > f.longe) continue;
+      const luz = f.quando === "sempre" && !escuro ? 0.6 : 1;
+      for (const q of pedacosDe(f, e.center))
+        for (const [larg, k] of [[f.larg, 1], [f.larg * 3, 0.35]]) {
+          fxFor([p], "fendas:feixe", q.loc, { color: [f.cor[0], f.cor[1], f.cor[2], q.forca * k * luz], radius: q.meio, size: larg, life: FEIXE_VIDA, dir: q.dir });
+          n++;
+        }
+    }
+  return n;
+}
+
 const naVila = new Map<string, string>(); // jogador -> povo da vila em que está
 function neblina(p: Player, race: string | undefined) {
   const cur = naVila.get(p.id);
@@ -268,7 +327,7 @@ function neblina(p: Player, race: string | undefined) {
 export const neblinaDe = (p: Player) => naVila.get(p.id);
 
 export function startAtmosfera(vilas: () => { raceId: string; center: Vector3 }[]) {
-  world.afterEvents.playerLeave.subscribe((ev) => naVila.delete(ev.playerId));
+  world.afterEvents.playerLeave.subscribe((ev) => (naVila.delete(ev.playerId), proxFeixe.delete(ev.playerId)));
   system.runInterval(() => {
     const all = vilas();
     for (const p of world.getAllPlayers()) {
@@ -280,6 +339,7 @@ export function startAtmosfera(vilas: () => { raceId: string; center: Vector3 }[
           : undefined;
         neblina(p, v?.raceId);
         if (v) particulas(p, v.center, v.raceId);
+        if (isOverworld(p.dimension)) feixes(p, all);
       } catch (e) {
         log("atmosfera:", String(e));
       }
