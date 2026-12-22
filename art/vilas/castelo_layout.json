@@ -1,0 +1,168 @@
+{
+ "footprint": 44,
+ "landmark": "castelo_torre_mestra",
+ "buildings": [
+  {
+   "id": "castelo_muralha_oeste",
+   "dx": -25,
+   "dz": -30,
+   "dy": -5,
+   "facing": 0
+  },
+  {
+   "id": "castelo_brecha",
+   "dx": 1,
+   "dz": -30,
+   "dy": -5,
+   "facing": 0
+  },
+  {
+   "id": "castelo_muralha_leste",
+   "dx": 26,
+   "dz": -30,
+   "dy": -5,
+   "facing": 0
+  },
+  {
+   "id": "castelo_sala_trono",
+   "dx": -21,
+   "dz": -4,
+   "dy": -5,
+   "facing": 0
+  },
+  {
+   "id": "castelo_patio",
+   "dx": 5,
+   "dz": -12,
+   "dy": -5,
+   "facing": 0
+  },
+  {
+   "id": "castelo_torre_caida",
+   "dx": 26,
+   "dz": -4,
+   "dy": -5,
+   "facing": 0
+  },
+  {
+   "id": "castelo_fundo_oeste",
+   "dx": -21,
+   "dz": 26,
+   "dy": -5,
+   "facing": 0
+  },
+  {
+   "id": "castelo_salao",
+   "dx": 5,
+   "dz": 10,
+   "dy": -5,
+   "facing": 0
+  },
+  {
+   "id": "castelo_torre_mestra",
+   "dx": 5,
+   "dz": 32,
+   "dy": -5,
+   "facing": 0
+  },
+  {
+   "id": "castelo_fundo_leste",
+   "dx": 26,
+   "dz": 26,
+   "dy": -5,
+   "facing": 0
+  }
+ ],
+ "props": [],
+ "ground": [
+  {
+   "block": "minecraft:grass_block",
+   "weight": 34
+  },
+  {
+   "block": "minecraft:coarse_dirt",
+   "weight": 28
+  },
+  {
+   "block": "minecraft:podzol",
+   "weight": 22
+  },
+  {
+   "block": "minecraft:dirt_with_roots",
+   "weight": 10
+  },
+  {
+   "block": "minecraft:mossy_cobblestone",
+   "weight": 6
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    4,
+    -52
+   ],
+   "to": [
+    4,
+    -41
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    4,
+    -42
+   ],
+   "to": [
+    -14,
+    -45
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    -14,
+    -45
+   ],
+   "to": [
+    -34,
+    -43
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    4,
+    -46
+   ],
+   "to": [
+    20,
+    -43
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    20,
+    -43
+   ],
+   "to": [
+    42,
+    -36
+   ],
+   "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    42,
+    -36
+   ],
+   "to": [
+    43,
+    -10
+   ],
+   "block": "minecraft:coarse_dirt"
+  }
+ ],
+ "notes": "Castelo do Rei Sitiado: peças de caixas disjuntas que se emendam sem costura (todas facing 0, dy -5: 5 camadas de fundação). Pontos de baú, chefe, guardas e entrada em castelo_marcos.json (dx/dz relativos ao centro, dy relativo à camada do chão; 1 = em pé no piso). Floresta escura, névoa e luar ficam por conta do gerador."
+}

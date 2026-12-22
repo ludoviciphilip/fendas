@@ -441,6 +441,8 @@ def torre_mestra(c):
             if y <= 4:
                 for k in range(1, y):
                     c.set(x, k, z, "stone_bricks")
+            else:
+                c.set(x, y - 1, z, "stone_bricks")  # viga sob o degrau: nada fica só na diagonal
         passos.append((x, y, z))
         ante = (dx, dz)
     furo = {(x, z) for x, yy, z in passos if ANDAR - 3 <= yy < ANDAR}
@@ -460,7 +462,7 @@ def torre_mestra(c):
 # ------------------------------------------------------------------ salão
 SX0, SX1, SZ0, SZ1 = -5, 11, -2, 22
 BEIRA = 13
-VAO_Z = range(0, 5)  # passagem para o trono
+VAO_Z = range(0, 4)  # passagem para o trono
 
 
 def salao(c):
@@ -485,6 +487,8 @@ def salao(c):
             if x == SX1 and 11 <= z <= 21:  # trecho desabado do lado +x
                 h = 5 + int(abs(z - 17) * 1.2) if not col else 11
             for y in range(1, h + 1):
+                if x == SX0 and z in VAO_Z and y <= 5:  # passagem para o trono
+                    continue
                 if janela and 5 <= y <= 11 and not (y == 11 and z in (6, 8, 12, 14, 18, 20)):
                     continue
                 c.pedra(x, y, z)
@@ -688,7 +692,6 @@ def trono(c):
     c.set(tx, 6, cz, "gilded_blackstone")
     for z, high in ((cz - 1, "s"), (cz + 1, "n")):
         c.esc(tx, 5, z, "polished_blackstone_stairs", high)
-    c.esc(tx + 1, 1, cz, "polished_blackstone_stairs", "w")
     for z in (cz - 1, cz + 1):
         c.set(tx + 1, 1, z, "polished_blackstone_wall", wall_post_bit=True)
     for z in (cz - 3, cz + 3):
@@ -816,7 +819,7 @@ def vegetacao(c):
                     c.set(x, 1, z, r.choice(["short_grass", "short_grass", "fern"]))
     # hera pendurada nas faces
     cand = [(x, y, z) for x in range(X0 + 1, X1) for y in range(5, 20) for z in range(Z0 + 1, Z1)
-            if c.livre(x, y, z) and math.hypot(x - TC[0], z - TC[1]) > 15.5]
+            if c.livre(x, y, z) and math.hypot(x - TC[0], z - TC[1]) > 15.5 and max(abs(x - MESTRA[0]), abs(z - MESTRA[1])) > 4]
     r.shuffle(cand)
     feitos = 0
     for x, y, z in cand:
@@ -994,8 +997,12 @@ def checar():
             erros.append(f"bloco fora das peças {(x + X0, y - SUB, z + Z0)}")
             break
 
-    vazio = lambda x, y, z: c.get(x, y, z) is None or c.get(x, y, z)[10:] in MOLE
-    piso = lambda x, y, z: (y <= 0 and c.get(x, y, z) is None) or not vazio(x, y, z)
+    def vazio(x, y, z):  # sem definição acima do chão = ar; na camada do chão = terreno
+        n = c.get(x, y, z)
+        return y > 0 if n is None else n[10:] in MOLE
+
+    def piso(x, y, z):
+        return not vazio(x, y, z)
     # marcos
     for p in m["guards"] + [m["boss"], m["entrance"]]:
         x, y, z = p["dx"], p["dy"], p["dz"]
@@ -1032,7 +1039,7 @@ def checar():
             for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 for dy in (0,) if larg else (0, 1, -1):
                     q = (x + dx, y + dy, z + dz)
-                    if q not in visto and X0 < q[0] < X1 and Z0 < q[2] < Z1 and ok(*q):
+                    if q not in visto and X0 < q[0] < X1 and 1 <= q[1] <= TOPO and Z0 < q[2] < Z1 and ok(*q):
                         visto.add(q)
                         fila.append(q)
         return False
@@ -1097,8 +1104,14 @@ def montado(yaw, pitch, escala, mata=True, cut=None):
     return render(v, yaw, pitch, escala, ground=False, bg=(52, 66, 86))
 
 
+def estreita(path, maximo=1590):
+    im = Image.open(path)
+    if im.width > maximo:
+        im.resize((maximo, round(im.height * maximo / im.width)), Image.LANCZOS).save(path)
+
+
 def folha():
-    cena_ = montado(8, 27, 14)
+    cena_ = montado(8, 27, 11)
     conceito = Image.open(ROOT / "docs/concept/ref_raw/estr_castelo_ruinas_1.webp").convert("RGB")
     W = cena_.width
     conceito = conceito.resize((W, round(conceito.height * W / conceito.width)))
@@ -1106,6 +1119,7 @@ def folha():
     s.paste(conceito, (0, 0))
     s.paste(cena_, (0, conceito.height + 8))
     s.save(ROOT / "art/vilas/previews/castelo_folha.png")
+    estreita(ROOT / "art/vilas/previews/castelo_folha.png")
 
 
 if __name__ == "__main__":
@@ -1117,6 +1131,7 @@ if __name__ == "__main__":
         b.save(ROOT / f"addon/BP/structures/fendas/{b.name}.mcstructure")
         if "--sem-folhas" not in sys.argv:
             sheet(do_chao(b), prev / f"{b.name}.png", scale=12, cut=10 if "trono" in b.name or "salao" in b.name else b.size[1])
+            estreita(prev / f"{b.name}.png")
         print(b.name, b.size, sum(n != AIR for n, _ in b.b.values()), "blocos")
     (ROOT / "art/vilas/castelo_layout.json").write_text(json.dumps(LAYOUT, ensure_ascii=False, indent=1) + "\n")
     (ROOT / "art/vilas/castelo_marcos.json").write_text(json.dumps(marcos(), ensure_ascii=False, indent=1) + "\n")
