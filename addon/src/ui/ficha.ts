@@ -1,0 +1,156 @@
+// Ficha do que se compra: lore curta, o que faz e o que exige. Números e textos de efeito vêm do código, nunca repetidos aqui.
+import { ItemStack, Player } from "@minecraft/server";
+import { ATTR_NAMES, AttrKey, getData } from "../core/data";
+import { total } from "../combat/state";
+import { ABILITIES } from "../classes/abilities";
+import { SKILLS, WEAPON_NAMES } from "../build/memory";
+import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, fmtScaling, scaleBonus } from "../build/scaling";
+import { Janela } from "./janela";
+
+const LORE_SKILL: Record<string, string> = {
+  brado: "Antes da primeira espada, houve o primeiro grito.",
+  orbe: "O primeiro feitiço que se aprende, e o último que se esquece.",
+  luz: "Quem ensina este milagre sempre pergunta por quem você vai acendê-lo.",
+  saraivada: "Uma flecha é uma pergunta. Cinco são uma resposta.",
+  passo_sombrio: "A sua sombra chega primeiro. Você só a acompanha.",
+  bosque: "A floresta não toma partido. Mas, se pedirem com educação, ela se inclina.",
+  palma: "Os monges treinam batendo em sinos. O sino não quebra. O silêncio, sim.",
+  maldicao: "Não é ódio. É um nome dito devagar demais.",
+  lanca_raios: "O trovão vem depois, para contar aos outros.",
+  giro_lamina: "Cercado é só um nome para quem tem inimigos em todas as direções certas.",
+  investida: "A coragem e a pressa deixam as mesmas pegadas.",
+  pisotao: "O chão guarda memória de quem o fez tremer.",
+  chuva_flechas: "Atire no céu com cuidado: ele costuma devolver.",
+  lanca_gelo: "Gelo tirado de um inverno que ainda não aconteceu.",
+  teleporte: "Por um instante você não está em lugar nenhum. Não repare na vista.",
+  meteoro: "Uma estrela a menos. Ninguém conta, até alguém contar.",
+  julgamento: "A luz desce igual para todos. O peso é que muda.",
+  escudo_fe: "Feito de uma promessa, e resiste enquanto alguém acreditar nela.",
+  dreno: "Toda vida quer continuar. Esta só troca de dono.",
+  tempestade: "Dez raios, e nenhum pede licença.",
+  explosao_arcana: "Conter é a parte difícil. Soltar, qualquer um solta.",
+  fio_execucao: "O carrasco afiava a lâmina todas as noites, para que ninguém precisasse de dois golpes.",
+  fenda_terrestre: "A terra já estava rachada. A maça só mostra onde.",
+  lamina_vendaval: "Três cortes e um só som.",
+  investida_perfurante: "Aponte para onde quer estar. O resto está no caminho.",
+  lanca_gancho: "Pescadores do alto usavam isto para trazer de volta quem caía.",
+  flecha_perfurante: "Ela não para no primeiro. Nunca aprendeu.",
+  prisao_gelo: "Quem sai jura que ficou lá dentro por anos.",
+  fogo_juizo: "Fique parado. A chama precisa ver que você não hesita.",
+  marca_destino: "O golpe já aconteceu. Falta só alguém executá-lo.",
+  punho_fe: "Rezar com os punhos fechados também conta.",
+  combo_cem_maos: "Só seis se veem. As outras noventa e quatro são a lenda.",
+};
+/** [lore, para que serve] */
+const LORE_ITEM: Record<string, [string, string?]> = {
+  "fendas:cajado_aprendiz": ["As marcas no cabo são de dentes. Todo aprendiz fica nervoso."],
+  "fendas:selo_sagrado": ["Gasto no centro, onde gerações apoiaram o polegar para pedir a mesma coisa."],
+  "fendas:cajado_erudito": ["O dono anterior anotou tudo o que sabia. A última página diz apenas \"não é só isso\"."],
+  "fendas:cajado_tormenta": ["Vibra antes da chuva. Às vezes vibra sem chuva nenhuma."],
+  "fendas:selo_aurora": ["Cunhado na primeira manhã depois de uma noite que durou demais."],
+  "fendas:selo_eclipse": ["Duas faces. Quem o usa jura que já viu uma terceira."],
+  "fendas:celeste_sword": ["Forjada com metal que caiu do céu e ainda parece querer voltar."],
+  "fendas:runic_axe": ["As runas dizem o nome de uma árvore. Ele nunca a cortou."],
+  "fendas:gale_spear": ["Leve demais para o tamanho. O vento carrega metade."],
+  "fendas:dawn_mace": ["Pesa mais no escuro."],
+  "fendas:pergaminho": ["Papel que se desfaz depois de lido."],
+  "fendas:fragmento_fenda": ["Um caco de lugar nenhum. É morno, como algo que acabou de ser solto.", "Abre a passagem para o Arquipélago Celeste e de volta."],
+  "fendas:cristal_brisa": ["Encoste no ouvido: tem alguém assobiando lá dentro.", "Paga a troca de Origem no Santuário e a troca de ofício de Mestre."],
+  "fendas:selo_vento": ["Os Nomeados o carregam sem lembrar quem os nomeou.", "Reúna 3 para enfrentar quem espera na Ilha do Trono."],
+  chave: ["Cada chave abre uma ruína que não existia antes de você girá-la.", "Use no Altar de Expedição. Todos por perto entram juntos, e a chave é consumida."],
+  "minecraft:golden_apple": ["Presente de rei, comida de quem sobreviveu a um.", "Come-se para ganhar regeneração e vida extra por um tempo."],
+  "minecraft:ender_pearl": ["Olhe bem para ela. Agora pare.", "Arremesse para se teleportar até onde ela cair."],
+  "minecraft:bread": ["O que mais salva aventureiros, e o que menos rende canção.", "Comida."],
+  "minecraft:torch": ["Ninguém escreve histórias sobre quem levou tochas suficientes.", "Ilumina."],
+  "minecraft:iron_ingot": ["Honesto, pesado e sem segredos.", "Material para ferramentas e armaduras."],
+  "minecraft:saddle": ["O couro ainda guarda o jeito de outra pessoa sentar.", "Para montar cavalos e outros animais."],
+  "minecraft:leather_horse_armor": ["Costurada por quem prefere perder a carga a perder o cavalo.", "Armadura de couro para cavalo."],
+  "minecraft:amethyst_shard": ["Canta baixinho quando ninguém fala.", "Material de criação e decoração."],
+  "minecraft:polished_blackstone": ["Os Shadar a polem até se verem nela.", "Bloco de construção."],
+  "minecraft:soul_lantern": ["A chama é fria e nunca se inclina com o vento.", "Ilumina com luz azul."],
+  "minecraft:echo_shard": ["Repete, bem baixo, a última coisa que ouviu.", "Material raro, usado na Bússola de Recuperação."],
+  "minecraft:cooked_beef": ["Assado por quem já foi lobo. Sabe do que fala.", "Comida que sustenta bastante."],
+  "minecraft:leather": ["Curtido ao ar livre, na lua certa.", "Material para armaduras, livros e molduras."],
+  "minecraft:bone": ["O bando não joga nada fora.", "Vira farinha de osso e doma lobos."],
+  "minecraft:rabbit_foot": ["Não deu sorte ao coelho.", "Ingrediente da Poção de Salto."],
+  "minecraft:wolf_armor": ["Feita para família, não para bicho.", "Armadura para um lobo domado."],
+  "minecraft:bone_block": ["Lascado de algo que o bando ainda chama de Mãe.", "Bloco de osso para rituais e construção."],
+  "minecraft:glow_berries": ["Acendem mais quando alguém mente por perto. Dizem.", "Comida. Plantadas no teto, iluminam."],
+  "minecraft:honey_bottle": ["As abelhas foram pagas. Não pergunte com o quê.", "Comida que cura veneno."],
+  "minecraft:golden_carrot": ["Doce como um favor que ainda não foi cobrado.", "Uma das melhores comidas que existem."],
+  "minecraft:experience_bottle": ["Lembranças de outra pessoa, bem agitadas.", "Arremesse para ganhar experiência do Minecraft."],
+  "minecraft:totem_of_undying": ["Tem olhos abertos. Quem o segura pode fechar os seus.", "Na mão, salva você de um golpe fatal uma vez."],
+  "minecraft:string": ["Puxe devagar. Do outro lado, alguém também segura.", "Fio para arcos, lã e armadilhas."],
+  "minecraft:feather": ["Caiu de alguém que preferiu não voltar para buscar.", "Material para flechas."],
+  "minecraft:wind_charge": ["Um suspiro do Arquipélago, bem amarrado.", "Arremesse: a rajada empurra e lança para o alto."],
+  "minecraft:copper_ingot": ["Para um Forjado, isto é quase um parente.", "Material de criação e construção."],
+  "minecraft:coal_block": ["Prensado até desistir de ser vários.", "Combustível que dura muito."],
+  "minecraft:anvil": ["Já ouviu mais segredos que um padre, e todos aos gritos.", "Conserta e renomeia itens."],
+  "minecraft:netherite_scrap": ["Sobrou de algo que não queria sobrar.", "Quatro destes e quatro lingotes de ouro fazem um de Netherite."],
+  "minecraft:copper_block": ["Ponha a mão. Agora espere. Sentiu?", "Bloco de cobre para construção."],
+};
+
+const chaveLore = (o: string) => (o.startsWith("chave:") || o === "fendas:chave_expedicao" ? "chave" : o);
+const H = (t: string) => `§6${t}§r`;
+const recarga = (cd: number) => `${Math.round(cd / 2) / 10}`.replace(".", ",") + " s";
+
+function fichaSkill(p: Player, id: string): string {
+  const a = ABILITIES.get(id);
+  const m = SKILLS[id];
+  if (!a || !m) return "";
+  const d = getData(p);
+  const req = (Object.entries(m.req) as [AttrKey, number][]).map(([k, v]) => `${total(d, k) >= v ? "§a" : "§c"}${ATTR_NAMES[k]} ${v} §7(você: ${total(d, k)})`);
+  const usa = m.school === "tecnica" ? (WEAPON_NAMES[m.weapon ?? ""] ?? m.weapon ?? "qualquer arma") : m.school === "feitico" ? "cajado na mão" : m.school === "milagre" ? "selo na mão" : "cajado ou selo na mão";
+  return [
+    `§7§o${LORE_SKILL[id] ?? ""}§r`,
+    "",
+    a.desc,
+    "",
+    `${H("Tipo:")} ${SCHOOL_NAME[m.school]}§r, ${usa}`,
+    `${H("Custo:")} ${a.mp ? a.mp + " de mana" : (a.st ?? 0) + " de stamina"}   ${H("Recarga:")} ${recarga(a.cd)}`,
+    `${H("Exige:")} ${req.join("§r, ")}`,
+    ...(m.art ? ["", "§7Grave numa arma compatível. Não ocupa vaga de habilidade."] : []),
+    ...(!m.art && d.learned?.includes(id) ? ["", "§eVocê já conhece esta habilidade."] : []),
+  ].join("\n");
+}
+
+function fichaItem(p: Player, id: string): string {
+  const [lore, uso] = LORE_ITEM[chaveLore(id)] ?? [""];
+  const out = lore ? [`§7§o${lore}§r`, ""] : [];
+  if (uso) out.push(uso);
+  const arma = CUSTOM_WEAPONS[id];
+  const cat = CATALYSTS[id];
+  if (arma) {
+    const it = new ItemStack(id, 1);
+    const dano = DANO[id];
+    const bonus = scaleBonus(p, arma.sc);
+    const dur = it.getComponent("minecraft:durability")?.maxDurability;
+    out.push(`${H("Dano:")} ${dano}   ${H("Com seus atributos:")} ${(dano * (1 + bonus)).toFixed(1).replace(".", ",")}`, `${H("Escala com:")} ${fmtScaling(arma.sc)}`);
+    if (dur) out.push(`${H("Durabilidade:")} ${dur}`);
+  } else if (cat) {
+    out.push(
+      cat.kind === "cajado" ? "Lança feitiços e encantamentos." : "Lança milagres e encantamentos.",
+      `${H("Escala com:")} ${fmtScaling(cat.sc)}`,
+      `${H("Potência nas suas mãos:")} ${(1 + scaleBonus(p, cat.sc)).toFixed(2).replace(".", ",")}x`
+    );
+    if (cat.costMult) out.push(`Magias custam ${Math.round((1 - cat.costMult) * 100)}% menos.`);
+  }
+  if (arma || cat) out.push("", "§7Letras de E a S: quanto melhor, mais o atributo aumenta a força.");
+  return out.join("\n");
+}
+/** igual ao WEAPON() de scripts/gen_assets.py; o jogo não expõe este número ao script */
+export const DANO: Record<string, number> = { "fendas:celeste_sword": 8, "fendas:runic_axe": 9, "fendas:gale_spear": 7, "fendas:dawn_mace": 8 };
+
+/** `o` = id de item, "chave:<nível>" ou "skill:<id>" */
+export const ficha = (p: Player, o: string) => (o.startsWith("skill:") ? fichaSkill(p, o.slice(6)) : fichaItem(p, o));
+export const temLore = (o: string) => (o.startsWith("skill:") ? !!LORE_SKILL[o.slice(6)] : !!LORE_ITEM[chaveLore(o)]);
+
+/** mostra a ficha e pergunta; true = comprar. Sem penas ou bloqueado, a ficha abre do mesmo jeito, só para ler */
+export async function confirmaCompra(p: Player, nome: string, o: string, preco: number, penas: number, bloqueio = ""): Promise<boolean> {
+  const pode = !bloqueio && penas >= preco;
+  const j = new Janela().title(nome).body(ficha(p, o) + (pode ? "" : `\n\n§c${bloqueio || `Faltam ${preco - penas} Penas Celestes.`}`));
+  if (pode) j.button(`§aComprar por ${preco} penas\n§7Você tem ${penas}`);
+  j.button("§7Voltar à loja");
+  const r = await j.show(p);
+  return pode && !r.canceled && r.selection === 0;
+}

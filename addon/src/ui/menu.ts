@@ -1,5 +1,6 @@
 import { ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
+import { confirmaCompra } from "./ficha";
 import { ATTR_KEYS, ATTR_NAMES, AttrKey, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
@@ -687,31 +688,30 @@ const SHOP: [string, number, string, () => ItemStack][] = [
   ["Pérola do Fim", 5, ICON.perola, () => new ItemStack("minecraft:ender_pearl", 1)],
 ];
 
+/** o que a ficha mostra para cada linha da loja (mesma ordem de SHOP) */
+export const SHOP_FICHA: string[] = SHOP.map(([, , icon]) => (icon === "textures/items/apple_golden" ? "minecraft:golden_apple" : icon === ICON.perola ? "minecraft:ender_pearl" : icon.replace("textures/items/", "fendas:")));
+Object.keys(SKILLS).forEach((id, k) => (SHOP_FICHA[10 + k] = "skill:" + id));
+
 export async function shopMenu(p: Player, foco?: number): Promise<void> {
-  const penas = countItem(p, "fendas:pena_celeste");
-  const f = new Janela().title("Mercador do Santuário").retrato("r0p0").foco(foco).body(`§7Você tem ${HL(penas + " Penas Celestes")}§7.`);
-  for (const [name, cost, icon] of SHOP) f.button(`${name}\n${penas >= cost ? "§2" : "§4"}${cost} penas`, icon);
-  const res = await f.show(p);
-  if (res.canceled || res.selection === undefined) return;
-  const [name, cost, , make] = SHOP[res.selection];
-  if (penas < cost) {
-    msg(p, "§cPenas insuficientes.");
-    return shopMenu(p, res.selection);
+  for (;;) {
+    const penas = countItem(p, "fendas:pena_celeste");
+    const f = new Janela().title("Mercador do Santuário").retrato("r0p0").foco(foco).body(`§7Você tem ${HL(penas + " Penas Celestes")}§7. Escolha um item para ver o que ele faz.`);
+    for (const [name, cost, icon] of SHOP) f.button(`${name}\n${penas >= cost ? "§2" : "§4"}${cost} penas`, icon);
+    const res = await f.show(p);
+    if (res.canceled || res.selection === undefined) return;
+    foco = res.selection;
+    const [name, cost, , make] = SHOP[foco];
+    if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[foco], cost, penas))) {
+      if (!p.isValid) return;
+      continue;
+    }
+    if (!takeItem(p, "fendas:pena_celeste", cost)) {
+      msg(p, "§cPenas insuficientes.");
+      continue;
+    }
+    give(p, make());
+    msg(p, `§aComprou: ${name}`);
   }
-  const conf = await new Janela()
-    .title("Confirmar compra")
-    .body(`Comprar ${HL(name)} §7por ${cost} Penas Celestes?`)
-    .button1("§aComprar")
-    .button2("§7Cancelar")
-    .show(p);
-  if (conf.canceled || conf.selection !== 0) return shopMenu(p, res.selection);
-  if (!takeItem(p, "fendas:pena_celeste", cost)) {
-    msg(p, "§cPenas insuficientes.");
-    return shopMenu(p, res.selection);
-  }
-  give(p, make());
-  msg(p, `§aComprou: ${name}`);
-  return shopMenu(p, res.selection);
 }
 
 // ---------------- Altar ----------------

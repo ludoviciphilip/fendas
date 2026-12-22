@@ -10,7 +10,8 @@ const FOCO = "~f~"; // começo do texto do botão que já abre selecionado
 /** cores escuras do Minecraft somem no azul-noite: cada uma vira a versão clara */
 const CLARA: Record<string, string> = { "0": "7", "1": "9", "2": "a", "3": "b", "4": "c", "5": "d", "8": "7" };
 export const clareia = (t: string) => t.replace(/§([0-58])/g, (_m, c: string) => "§" + CLARA[c]);
-const semCor = (t: string) => t.replace(/§./g, "");
+/** sem cor, e nunca começando com número: o cliente some com o título ao cortar a marca */
+const semCor = (t: string) => t.replace(/§./g, "").replace(/^(?=\d)/, "§r");
 
 export class Janela {
   private titulo = "";
