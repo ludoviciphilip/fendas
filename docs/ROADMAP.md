@@ -203,3 +203,6 @@ Os 23 anteriores aos dissidentes estão longe do concept. Padrão mínimo: Chifr
 ## Interfaces e narrativa (pedido do Luis, 2026-12-22; próximo update, depois da 0.11)
 - **Interfaces:** visual próprio em todos os menus, com botões, molduras e ícones do Fendas em vez do padrão do Minecraft. Concept de tela aprovado antes de implementar; testar em PC, Switch 2 e com controle.
 - **Narrativa:** a história deixa de ser contada por uma lista de tarefas ("vá até lá e faça isso"). Definir como ela chega ao jogador: diálogos, cenas, ruínas, diário, sonhos.
+- **Direção visual aprovada (Luis, 2026-12-22):** celestial e cósmico (azul-noite, constelações, ouro rachado, algo de errado nas estrelas) com a sobriedade souls da wiki (preto, dourado gasto, muito espaço vazio).
+- **Piloto:** tela de diálogo com NPC (retrato, nome, fala, respostas). O concept aprovado define o estilo de loja, diário, habilidades e HUD.
+- Menus separados do visual: se o JSON UI quebrar numa atualização, a tela volta ao padrão do jogo e continua funcionando.
