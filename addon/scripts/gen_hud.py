@@ -139,7 +139,8 @@ def _(d):
 
 @register(0x0D, "ability_ready")
 def _(d):
-    d.ellipse([5, 5, 10, 10], fill=(255, 255, 255, 255))
+    d.polygon([(8, 3), (12, 8), (8, 13), (4, 8)], fill=(156, 124, 66, 255))
+    d.polygon([(8, 5), (10, 8), (8, 11), (6, 8)], fill=(255, 214, 110, 255))
 
 
 @register(0x0E, "beast_paw")

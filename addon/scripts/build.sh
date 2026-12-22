@@ -12,6 +12,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_blocks.py >/dev/null
 /usr/bin/python3 scripts/gen_hud.py >/dev/null
 /usr/bin/python3 scripts/gen_ui.py >/dev/null
+/usr/bin/python3 scripts/gen_ui_hud.py >/dev/null
 /usr/bin/python3 scripts/gen_particles.py >/dev/null
 /usr/bin/python3 scripts/gen_player_anims.py >/dev/null
 /usr/bin/python3 scripts/bb_player_anims.py >/dev/null  # v0.11.3: clipes do jogador autorados no Blockbench

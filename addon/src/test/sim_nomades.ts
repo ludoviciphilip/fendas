@@ -76,9 +76,10 @@ export async function runSimNomades() {
       }
       const achou = (n.estado as string) === "volta";
       const blocos = n.cena?.length ?? 0;
+      const burros = ow.getEntities({ type: "minecraft:donkey", tags: [`nomade:${n.id}`] }).length;
       p.teleport({ ...n.pos, y: n.pos.y + 1 });
       await wait(20);
-      return { ok, achou, blocos, golpes, fim: conclui(n, i), seg: Math.round((system.currentTick - t0) / 20) };
+      return { ok, achou, blocos, burros, golpes, fim: conclui(n, i), seg: Math.round((system.currentTick - t0) / 20) };
     };
     for (const h of HISTORIAS) {
       const n = criaNomade(p, chao() ?? base, { hist: h.id, junto: h.id === "flauta" ? 3 : 0 });
@@ -89,7 +90,7 @@ export async function runSimNomades() {
       const r = await joga(n, HISTORIAS.indexOf(h) % 2);
       check(`${h.id} (${h.tipo}): história inteira`, lider === 1 && r.ok && r.achou && r.fim && ((getData(p).rep[n.raca] ?? 0) > antes || antes >= 100), `${n.raca}, lugar a ${n.alvo ? Math.round(distXZ(n.alvo, n.pos)) : "?"} blocos, ${r.golpes} alvos, cena ${r.blocos} blocos, ${r.seg} s`);
       check(`${h.id}: cena completa`, r.blocos === (CENA[h.id]?.length ?? 0), `${r.blocos}/${CENA[h.id]?.length ?? 0}`);
-      if (h.id === "animal") check("burro no lugar", ow.getEntities({ type: "minecraft:donkey", tags: [`nomade:${n.id}`] }).length === 1);
+      if (h.id === "animal") check("burro no lugar", r.burros === 1);
       const sujos = (n.cena ?? []).slice();
       await wait(25);
       check(`${h.id}: cena desmontada, sem alvos sobrando`, !n.cena && sujos.every(([x, y, z, id]) => ow.getBlock({ x, y, z })?.typeId !== id) && !mata(n));
