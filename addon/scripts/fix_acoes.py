@@ -27,6 +27,19 @@ for f in sorted((RP / "entity").glob("*.json")):
                 k = q if isinstance(q, str) else next(iter(q))
                 if k not in an: erros.append(f"{f.name}: {c} usa {k}, não declarado")
                 elif c.endswith(".acao") and an[k] in clipes: segura.setdefault(clipes[an[k]], set()).add(an[k])
+def vet(k):
+    """ângulos de uma chave: [x,y,z] ou {"post": [...], "lerp_mode": ...}; None se for molang ou outra forma"""
+    v = k.get("post") if isinstance(k, dict) and "pre" not in k else k
+    try: return [float(q) for q in v] if isinstance(v, list) else None
+    except (TypeError, ValueError): return None
+
+
+def poe(rot, t, v):
+    v = [round(q, 3) for q in v]
+    if isinstance(rot[t], dict): rot[t]["post"] = v
+    else: rot[t] = v
+
+
 def encadeia(anims):
     """preparo -> golpe -> volta: reescreve os ângulos de cada clipe na forma mais próxima da última pose do anterior.
     O jogo mistura Euler número a número; duas formas da mesma pose nas pontas fazem o membro piscar na troca."""
@@ -41,29 +54,29 @@ def encadeia(anims):
                 rot = ch.get("rotation")
                 if not isinstance(rot, dict): continue
                 for t in sorted(rot, key=float):
-                    try: v = [float(q) for q in rot[t]]
-                    except (TypeError, ValueError): break  # molang ou chave pre/post: não mexe
+                    v = vet(rot[t])
+                    if v is None: break
                     if osso in ult:
                         a = ult[osso]
                         op = [[b + 360 * round((r - b) / 360) for b, r in zip(c, a)] for c in (v, [v[0] + 180, 180 - v[1], v[2] + 180])]
                         n = min(op, key=lambda c: (round(sum(abs(p - q) for p, q in zip(c, a)), 2), c is not op[0]))
                         if max(abs(p - q) for p, q in zip(n, v)) > .01:
-                            rot[t] = [round(q, 3) for q in n]; mud += 1
+                            poe(rot, t, n); mud += 1
                         v = n
                     ult[osso] = v
         # a volta tem de terminar perto de zero, a forma da pose parada: troca de forma num quadro só (pre/post), sem interpolar
         for osso, ch in (fila[2] or {}).get("bones", {}).items():
             rot = ch.get("rotation")
-            if not isinstance(rot, dict) or not all(isinstance(v, list) for v in rot.values()): continue
+            if not isinstance(rot, dict) or any(vet(v) is None for v in rot.values()): continue
             ts = sorted(rot, key=float); alvo, novo = [0, 0, 0], {}
             for t in reversed(ts):
-                v = [float(q) for q in rot[t]]
+                v = vet(rot[t])
                 op = [[b + 360 * round((r - b) / 360) for b, r in zip(c, alvo)] for c in (v, [v[0] + 180, 180 - v[1], v[2] + 180])]
                 alvo = novo[t] = min(op, key=lambda c: sum(abs(p - q) for p, q in zip(c, alvo)))
-            if max(abs(p - float(q)) for p, q in zip(novo[ts[-1]], rot[ts[-1]])) < 1: continue
+            if max(abs(p - float(q)) for p, q in zip(novo[ts[-1]], vet(rot[ts[-1]]))) < 1: continue
             corte = next((t for t in ts if float(t) >= .12), ts[-1])
             for t in ts:
-                if float(t) > float(corte): rot[t] = [round(q, 3) for q in novo[t]]
+                rot[t] = [round(q, 3) for q in (novo[t] if float(t) > float(corte) else vet(rot[t]))]  # linear: curva não pode cruzar a troca
             rot[corte] = {"pre": rot[corte], "post": [round(q, 3) for q in novo[corte]]}; mud += 1
     return mud
 
