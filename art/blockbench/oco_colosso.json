@@ -1,0 +1,19 @@
+{
+  "entity": "oco_colosso",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.oco_colosso",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "oco_colosso",
+    "glow": "oco_colosso_glow",
+    "mer": "oco_colosso_mer"
+  }
+}

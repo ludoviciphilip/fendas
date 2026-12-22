@@ -68,7 +68,7 @@ def drip(seed, f, u, W, H, amount):
     patch = rnd(seed, FACES.index(f), u // 5, 12)
     if patch > amount:
         return 0
-    deep = .1 + .25 * r + (.45 if rnd(seed, col, FACES.index(f), 13) > .8 else 0)
+    deep = .05 + .18 * r + (.42 if rnd(seed, col, FACES.index(f), 13) > .8 else 0)
     return max(1, round(H * deep))
 
 
@@ -89,7 +89,7 @@ def mossy(col, seed, f, u, v, W, H, moss):
     return col
 
 
-def cu(seed, base="4f8468", moss=0.0, rust=.22, crack=1, rivets=True, plate=True):
+def cu(seed, base="4f8468", moss=0.0, rust=.22, crack=1, rivets=True, plate=True, grid=False):
     """placa de cobre oxidado: verde com manchas de cobre, bisel claro em cima e escuro embaixo."""
     g = hexc(base)
     br = hexc("946444")
@@ -108,6 +108,11 @@ def cu(seed, base="4f8468", moss=0.0, rust=.22, crack=1, rivets=True, plate=True
                 col = tone(col, -.38)
             elif rivets and W > 8 and H > 8 and u in (2, W - 3) and v in (2, H - 3):
                 col = tone(br, .28)
+        if grid and W > 6 and H > 6 and f in ("north", "south", "east", "west"):
+            if u == W // 2 or v == H // 2:
+                col = tone(col, -.36)
+            elif u == W // 2 + 1 or v == H // 2 + 1:
+                col = tone(col, .16)
         if crack and W > 5 and H > 5 and (u, v) in crackset(seed, f, W, H, crack):
             col = tone(g, -.72)
         return mossy(col, seed, f, u, v, W, H, moss)
@@ -137,17 +142,17 @@ def stone(seed, base="443e38", moss=0.0, crack=3):
 
 
 def drape(seed, density=1.0):
-    """cortina de musgo recortada: fios de 1-2 px de comprimentos diferentes (só frente e costas)."""
+    """cortina de musgo recortada: fios de 1-2 px de comprimentos bem diferentes, com vãos entre eles."""
     def p(f, u, v, W, H):
         if f not in ("north", "south"):
             return None
-        col = u // 2 if W > 6 else u
+        col = (u + seed) // 2 if W > 9 and rnd(seed, u // 4, 20) > .45 else u
         r = rnd(seed, col, 21)
-        n = H * (.22 + .5 * r + (.5 if rnd(seed, col, 22) > .7 else 0))
-        if rnd(seed, col, 23) > density:
+        n = H * (.08 + .6 * r * r + (.45 if rnd(seed, col, 22) > .72 else 0))
+        if rnd(seed, col, 23) > density * .85:
             n = 0
-        if v < 2 and rnd(seed, u, v, 24) > .15:
-            n = max(n, 2)
+        if v < 1 + int(rnd(seed, u // 2, 24) * 3):
+            n = max(n, v + 1)
         if v >= n:
             return None
         k = 0 if v < 2 else 1 if v < n * .5 else 2 if v < n - 2 else 3
@@ -224,6 +229,15 @@ def chest(m, bone, x, y0, y1, z0, z1, hy, rx, ry, depth, mat, back, seed):
         ya, yb = sorted((hy + sy * ry, hy + sy * ry * (1 - ky)))
         box(m, bone, f"cu_dente{i}", xa, xb, ya, yb, z0 + .35, zc,
             rim(mat(seed + 5 + i), "west" if sx > 0 else "east", seed + i, .15 if sy < 0 else 0))
+    if rx > 3:
+        for i, (sx, sy) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
+            for j, (kx, ky) in enumerate(((.74, .13), (.14, .68))):
+                xa, xb = sorted((sx * rx, sx * rx * (1 - kx)))
+                ya, yb = sorted((hy + sy * ry, hy + sy * ry * (1 - ky)))
+                box(m, bone, f"cu_degrau{i}{j}", xa, xb, ya, yb, z0 + .7 + .1 * j, zc,
+                    rim(mat(seed + 20 + i), "west" if sx > 0 else "east", seed + i + j, .1))
+        for i, (ex, ey) in enumerate(((-1.6, 1.3), (.9, 1.9), (2.2, .9))):
+            m.cbox(bone, f"brasa_alta{i}", (ex, hy - ry + ey, zc - .15), (.6, .6, .5), ember(seed + 7 + i))
     s = max(.5, rx * .17)
     for i, (ex, w) in enumerate(((-rx * .42, 1.2), (.05 * rx, 1.7), (rx * .45, 1.0))):
         box(m, bone, f"brasa{i}", ex - s * w / 2, ex + s * w / 2, hy - ry, hy - ry + s * w * .7,
@@ -667,7 +681,216 @@ def sentinela():
     return m
 
 
-BUILDERS = {"oco_sentinela": sentinela}
+# ================================================================ 2. COLOSSO
+HEAD_L = 13.0
+
+
+def hammer_dir(phi, lat):
+    a = math.radians(phi)
+    return unit([lat, -math.cos(a), -math.sin(a)])
+
+
+def set_hammer(m, pose, phi, lat, slam, prev):
+    """mão -> martelo no ângulo phi (0 = para baixo, 90 = para a frente); a cabeça nunca entra no chão."""
+    def low(a):
+        xref = mv(m.world(pose)["body"][0], (1, 0, 0))
+        aim(m, pose, "hammer", hammer_dir(a, lat), xref, prev)
+        return cubes_min(m, pose, lambda c: c["bone"] == "hammer")
+
+    def touch():
+        lo, hi = 5.0, 125.0
+        for _ in range(22):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if low(mid) < 0 else (lo, mid)
+        return hi
+    if slam > 0:
+        phi = lerp(phi, touch(), slam)
+    if low(phi) < -.02 and phi < 125:
+        phi = touch()
+        low(phi)
+
+
+def colosso():
+    m = new("oco_colosso")
+    biped(m, (0, 40.6, -1.0), 24.0, (10.6, 37.6, 0), (12.3, 29.4, .7), (12.9, 21.0, -.6),
+          (3.9, 22.0, .5), (4.9, 13.2, -.9), (5.4, 3.8, .3))
+    C = lambda s, rust=.22, base="567e62", **kw: cu(s, base, rust=rust, **kw)
+    ST = lambda s, base="423d37", **kw: stone(s, base, **kw)
+    # ---------------- tronco
+    chest(m, "body", 7.8, 29.0, 41.2, -6.2, 4.2, 35.2, 4.0, 3.9, 4.6, lambda s: C(s, moss=.14), ST(3), 110)
+    box(m, "body", "cu_jugo", -6.0, 6.0, 40.4, 42.4, -5.0, 3.6, C(118, moss=.4))
+    for s, t in ((1, "r"), (-1, "l")):
+        box(m, "body", f"cu_gola_{t}", s * 4.0, s * 6.0, 41.6, 43.8, -4.4, 1.6, C(119 + s, moss=.35))
+        box(m, "body", f"cu_peitoral_{t}", s * 4.6, s * 7.4, 29.8, 33.4, -6.9, -6.0, C(122 + s, moss=.2))
+    box(m, "body", "cu_placa_costas", -5.8, 5.8, 32.2, 40.2, 4.0, 5.6, C(124, moss=.16, grid=True))
+    box(m, "body", "cu_placa_costas_b", -5.0, 5.0, 29.6, 32.4, 4.0, 5.0, C(125, moss=.3))
+    box(m, "body", "ventre", -5.6, 5.6, 24.4, 29.4, -3.8, 3.2, ST(126, crack=7))
+    box(m, "body", "ventre_bloco_r", .4, 5.0, 25.0, 28.4, -4.6, -3.6, ST(127, base="4b453e"))
+    box(m, "body", "ventre_bloco_l", -5.0, -.4, 25.4, 28.8, -4.4, -3.6, ST(128, base="38342f", crack=5))
+    box(m, "body", "cu_cinto", -6.4, 6.4, 22.0, 24.8, -4.8, 4.2, C(130, moss=.18))
+    box(m, "body", "cu_tanga", -2.6, 2.6, 17.6, 22.2, -4.9, -3.4, C(131, moss=.35))
+    box(m, "body", "cu_tanga_t", -2.6, 2.6, 18.6, 22.2, 3.0, 4.4, C(132, moss=.3))
+    box(m, "body", "quadril", -4.6, 4.6, 19.8, 22.2, -3.0, 2.8, ST(133))
+    # ---------------- cabeça pequena, afundada entre os ombros
+    box(m, "body", "pescoco", -2.2, 2.2, 40.8, 43.0, -3.0, 1.0, ST(134))
+    visor(m, 3.2, 41.6, 48.0, -6.6, -.6, lambda s: C(140 + s, crack=1, moss=.1), 140)
+    box(m, "head", "cu_cimo", -2.3, 2.3, 48.0, 49.0, -6.0, -1.6, C(150, moss=.3))
+    # ---------------- ombreiras enormes
+    for s, t in ((1, "r"), (-1, "l")):
+        side = "rightArm" if s > 0 else "leftArm"
+        box(m, side, f"cu_ombreira_{t}", s * 8.0, s * 16.0, 35.0, 43.0, -5.2, 5.2, C(160 + s, moss=.22, crack=2))
+        box(m, side, f"cu_ombreira_cimo_{t}", s * 9.0, s * 15.2, 42.8, 44.8, -4.2, 4.2, C(163 + s, moss=.5))
+        box(m, side, f"cu_ombreira_face_{t}", s * 9.4, s * 14.6, 36.2, 41.6, -6.1, -5.0, C(166 + s, base="5a8a6c", moss=.2))
+        box(m, side, f"cu_ombreira_lado_{t}", s * 15.8, s * 16.9, 36.0, 41.6, -3.2, 3.2, C(169 + s, base="5a8a6c"))
+        box(m, side, f"cu_ombreira_aba_{t}", s * 9.6, s * 15.4, 33.2, 35.2, -4.2, 4.2, C(172 + s, moss=.3))
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        a, f, h = (m.bones[side + n]["pivot"] for n in ("Arm", "Forearm", "Hand"))
+        m.seg(side + "Arm", f"braco_{t}", a, f, 4.6, 4.8, ST(180 + s, crack=6), .6)
+        m.cbox(side + "Forearm", f"cotovelo_{t}", (f[0], f[1], f[2]), (4.0, 3.2, 4.4), ST(183 + s, base="2f2b27"))
+        p = lambda k: [u + (v - u) * k for u, v in zip(f, h)]
+        m.seg(side + "Forearm", f"cu_bracal_{t}", p(.08), p(.94), 7.0, 7.2, C(186 + s, moss=.1, crack=2, grid=True), .2)
+        m.seg(side + "Forearm", f"cu_bracal_anel_{t}", p(.52), p(.62), 7.8, 8.0, C(189 + s, base="3e6450"), .1)
+        x, y, z = h
+        m.cbox(side + "Hand", f"cu_punho_{t}", (x, y - 1.9, z - .1), (5.0, 4.0, 5.0), C(192 + s, moss=.1))
+        for i, dz in enumerate((-1.7, .1, 1.9)):
+            m.cbox(side + "Hand", f"dedo{i}_{t}", (x - 2.8 * s, y - 2.9, z + dz - .2), (1.6, 2.8, 1.5), ST(195 + i + s, base="4a443b"))
+        m.cbox(side + "Hand", f"polegar_{t}", (x - .6 * s, y - 2.6, z - 3.0), (1.7, 3.0, 1.6), ST(199 + s, base="4a443b"))
+    # ---------------- martelo (preso à mão direita)
+    wx, wy, wz = m.bones["rightHand"]["pivot"]
+    g = [wx - .6, wy - 2.3, wz - .2]
+    rot = [44, 0, 17]
+    R = euler(rot)
+    tip = [g[i] + v for i, v in enumerate(mv(R, (0, -HEAD_L, 0)))]
+    m.bone("hammer", "rightHand", g, tip=tip)
+
+    def hb(name, x, y0, y1, z0, z1, paint):
+        box(m, "hammer", name, g[0] - x, g[0] + x, g[1] + y0, g[1] + y1, g[2] + z0, g[2] + z1, paint, rot, g)
+    wood = ST(200, base="4e3a2a", crack=2)
+    hb("cabo", .9, -HEAD_L, 8.6, -.9, .9, wood)
+    hb("cu_pomo", 1.5, 8.2, 10.6, -1.5, 1.5, C(201, base="426a52"))
+    hb("cu_cabo_anel", 1.3, -8.6, -7.2, -1.3, 1.3, C(202, base="426a52"))
+    hb("cu_cabeca", 3.9, -HEAD_L - 3.9, -HEAD_L + 3.9, -4.6, 4.6, C(203, moss=.14, crack=3))
+    hb("cu_cabeca_topo_f", 4.6, -HEAD_L - 4.6, -HEAD_L + 4.6, -7.4, -4.4, C(204, base="588a6a", moss=.1))
+    hb("cu_cabeca_topo_t", 4.6, -HEAD_L - 4.6, -HEAD_L + 4.6, 4.4, 7.4, C(205, base="588a6a", moss=.1))
+    hb("cu_cabeca_selo", 4.6, -HEAD_L - 1.8, -HEAD_L + 1.8, -1.8, 1.8, C(206, base="3e6450"))
+    # ---------------- musgo
+    moss(m, "mo1", "rightArm", 9.0, 15.2, 43.2, 11.0, -6.35, 31, .85)
+    moss(m, "mo2", "leftArm", -14.8, -8.6, 43.2, 13.5, -6.35, 32, .85)
+    moss(m, "mo3", "rightArm", 9.6, 15.6, 43.6, 14.0, 5.45, 33, .9)
+    moss(m, "mo4", "leftArm", -15.6, -9.6, 43.6, 12.0, 5.45, 34, .9)
+    moss(m, "mo5", "body", 4.6, 7.8, 41.4, 17.5, -7.2, 35)
+    moss(m, "mo6", "body", -7.4, -4.8, 41.4, 14.0, -7.2, 36)
+    moss(m, "mo7", "body", -5.6, 5.6, 40.4, 12.0, 5.85, 37, .65)
+    moss(m, "mo8", "body", -3.0, -.6, 42.4, 3.6, -5.3, 38)
+    # ---------------- pernas
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        h, k, a = (m.bones[side + n]["pivot"] for n in ("Leg", "Shin", "Foot"))
+        m.seg(side + "Leg", f"coxa_{t}", h, k, 5.4, 5.8, ST(210 + s, crack=7, moss=.12), .7)
+        m.cbox(side + "Shin", f"joelho_{t}", tuple(k), (4.4, 3.4, 4.8), ST(213 + s, base="2f2b27"))
+        m.seg(side + "Shin", f"canela_{t}", k, a, 4.2, 4.4, ST(216 + s), .4)
+        x = a[0]
+        box(m, side + "Shin", f"cu_greva_{t}", x - 3.2, x + 3.2, 4.2, 12.6, -3.0, 2.8, C(219 + s, moss=.4))
+        box(m, side + "Shin", f"cu_greva_placa_{t}", x - 2.3, x + 2.3, 8.6, 13.8, -4.0, -2.8, C(222 + s, base="588a6a", moss=.2))
+        box(m, side + "Foot", f"cu_pe_{t}", x - 3.5, x + 3.5, 1.4, 4.4, -3.8, 3.6, C(225 + s, moss=.45))
+        box(m, side + "Foot", f"cu_sola_{t}", x - 3.9, x + 3.9, 0, 1.6, -4.6, 4.0, C(228 + s, base="426a52", moss=.2))
+        box(m, side + "Foot", f"cu_bico_{t}", x - 3.0, x + 3.0, 0, 2.4, -6.0, -4.4, C(231 + s))
+
+    base = dict(body=(0, 0, 0), bp=(0, 0, 0), head=(-4, 0, 0), handR=(12.9, 21.6, -1.6), handL=(-12.6, 21.2, -1.4),
+                poleR=(.4, 0, 1), poleL=(-.4, 0, 1), phi=50.0, lat=.22, slam=0.0, legR=(3, -9, 3),
+                legL=(3, -9, -3), rootz=0.0, fall=0.0)
+
+    def fn(p, prev):
+        pose = {"body": {"r": list(p["body"]), "p": list(p["bp"])}, "head": {"r": list(p["head"])},
+                "root": {"p": [0, 0, p["rootz"]]}}
+        for side, key in (("right", "legR"), ("left", "legL")):
+            th, kn, sp = p[key]
+            pose[side + "Leg"] = {"r": [th, 0, sp]}
+            pose[side + "Shin"] = {"r": [kn, 0, 0]}
+            pose[side + "Foot"] = {"r": [-th - kn, 0, -sp]}
+        pose["root"]["p"][1] = -cubes_min(m, pose, lambda c: c["bone"].endswith("Foot"))
+        xr = mv(m.world(pose)["body"][0], (1, 0, 0))
+        for side, h, pl in (("right", "handR", "poleR"), ("left", "handL", "poleL")):
+            ik(m, pose, side, m.point(pose, "body", p[h]), mv(m.world(pose)["body"][0], p[pl]), prev)
+        set_hammer(m, pose, p["phi"], p["lat"], p["slam"], prev)
+        k = p["fall"]
+        if k:
+            end = {b: dict(v) for b, v in pose.items()}
+            lay(m, end, "body", (-82, -6, -5), (0, 1.0), prev, ("mo5", "mo6", "mo7", "mo8"))
+            lay(m, end, "head", (-20, 30, 84), (-7.0, -28.0), prev)
+            for side, s in (("right", 1), ("left", -1)):
+                lay(m, end, side + "Arm", (-88, 0, 70 * s), (13.5 * s, -12.0), prev,
+                    ("mo1", "mo3") if s > 0 else ("mo2", "mo4"))
+                lay(m, end, side + "Forearm", (-90, 0, 14 * s), (20.0 * s, -10.0), prev)
+                lay(m, end, side + "Hand", (-90, 0, 0), (21.5 * s, -19.0), prev)
+                lay(m, end, side + "Leg", (-84, 14 * s, 10 * s), (5.2 * s, 3.0), prev)
+                lay(m, end, side + "Shin", (-90, 26 * s, 0), (7.6 * s, 13.0 + s), prev)
+                lay(m, end, side + "Foot", (0, -22 * s, 0), (11.0 * s, 20.0 + 2 * s), prev)
+            set_hammer(m, end, 100, .55, 1.0, prev)
+            for b, v in end.items():
+                for ch in ("r", "p"):
+                    a = pose.get(b, {}).get(ch, (0, 0, 0))
+                    pose.setdefault(b, {})[ch] = list(lerp(a, v.get(ch, (0, 0, 0)), k))
+            if k < .999:  # durante a queda o martelo continua fora do chão
+                if cubes_min(m, pose, lambda c: c["bone"] == "hammer") < 0:
+                    set_hammer(m, pose, 90, .5, 1.0, prev)
+        return pose
+
+    def idle(a, i):
+        s = math.sin(a)
+        jolt = 1 if i == 10 else 0
+        return dict(body=(-2 * s, 1.5 * math.sin(a), 0), bp=(0, .4 * s, 0),
+                    head=(-4 + 2 * s, 8 * math.sin(a - .7) + 14 * jolt, 6 * jolt),
+                    handR=(12.9, 21.6 + .5 * s, -1.6), handL=(-12.6, 21.2 + .6 * math.sin(a - .6) + 1.2 * jolt, -1.4),
+                    phi=50 + 2 * s)
+
+    def move(a, i):
+        s, c = math.sin(a), math.cos(a)
+        hit = 1 if i in (0, 4) else 0
+        return dict(legR=(3 + 22 * s, -7 - 30 * max(0, c), 4), legL=(3 - 22 * s, -7 - 30 * max(0, -c), -4),
+                    body=(-6 - 4 * hit, 6 * s, 3.5 * c), bp=(0, -.9 * hit, 0), head=(-1 + 6 * hit, -5 * s, -3 * c),
+                    handR=(13.4, 22.2, -1.6 + 3.0 * s), handL=(-12.8, 21.8, -1.4 - 5.0 * s), phi=54 - 6 * s)
+
+    up = K(base, 0, body=(14, -10, 0), bp=(0, .5, 1.2), head=(-18, 8, 0), handR=(9.0, 47.0, 1.0),
+           handL=(-13.5, 31.0, -9.0), poleR=(1, 0, -.2), poleL=(-1, -.3, .6), phi=232.0, lat=-.05,
+           legR=(-10, -12, 6), legL=(22, -26, -6), rootz=1.0)[1]
+    slam = K(base, 0, body=(-34, 6, 0), bp=(0, -2.0, -1.5), head=(24, -4, 0), handR=(8.5, 22.0, -14.0),
+             handL=(-15.0, 27.0, 5.0), poleR=(1, .3, .5), poleL=(-1, 0, .7), phi=80.0, lat=-.05, slam=1.0,
+             legR=(-16, -18, 7), legL=(40, -52, -7), rootz=-2.0)[1]
+    flinch = dict(body=(9, -5, 4), bp=(0, -.5, 1.0), head=(14, 12, -8), handR=(14.0, 24.0, 2.0),
+                  handL=(-13.8, 25.0, 3.0), legR=(8, -18, 3), legL=(0, -12, -3), phi=58.0, rootz=.8)
+    buckle = dict(body=(-12, 4, -5), head=(-22, -14, 12), handR=(13.5, 17.0, -4.0), handL=(-12.0, 18.0, -5.0),
+                  legR=(40, -88, 6), legL=(14, -52, -6), phi=70.0, lat=.4)
+    down = dict(body=(-22, 4, -6), head=(-28, -18, 18), handR=(13.5, 16.0, -5.0), handL=(-12.0, 16.0, -6.0),
+                legR=(52, -104, 8), legL=(34, -88, -8), phi=80.0, lat=.45)
+    over = {**up, "handR": (8.5, 49.0, -4.0), "phi": 172.0, "body": (0, -4, 0), "bp": (0, 0, 0)}
+    fwd = {**slam, "handR": (8.5, 37.0, -15.0), "phi": 112.0, "slam": 0.0, "body": (-16, 2, 0), "bp": (0, -.6, -.8)}
+    clips = {
+        "idle": (3.6, "loop", cycle(base, 3.6, 12, idle, "snap")),
+        "move": (1.8, "loop", cycle(base, 1.8, 8, move, "snap")),
+        "windup": (1.2, "once", [K(base, 0), K(base, .22, "", body=(-9, 6, 0), handR=(14.0, 20.0, -5.0), phi=62.0,
+                                                  legR=(10, -26, 4), legL=(10, -26, -4)),
+                                 K(base, .55, "", body=(2, -6, 0), handR=(14.5, 34.0, -10.0), phi=115.0, lat=.12,
+                                   poleR=(1, -.2, .4), handL=(-13.0, 25.0, -7.0)),
+                                 (.86, up, ""), (.98, {**up, "body": (17, -12, 0), "phi": 244.0, "handR": (9.0, 47.5, 2.4)}, "out"),
+                                 (1.2, up, "")]),
+        "attack": (.4, "once", [(0, up, ""), (.1, over, "in"), (.18, fwd, "lin"), (.25, slam, "lin"),
+                                (.31, {**slam, "bp": (0, -2.9, -1.5), "body": (-37, 6, 0), "head": (32, -4, 0)}, "out"),
+                                (.4, slam, "")]),
+        "recovery": (1.0, "once", [(0, slam, ""), (.3, {**slam, "body": (-32, 5, 0), "head": (16, -8, 3)}, ""),
+                                   K(base, .66, "", body=(-14, -3, 0), handR=(13.8, 24.0, -10.0), phi=72.0,
+                                     legR=(2, -20, 4), legL=(14, -30, -4)),
+                                   K(base, .86, "snap", body=(2, 0, 0)), K(base, 1.0)]),
+        "hit": (.3, "once", [K(base, 0), K(base, .06, "out", **flinch), K(base, .13, "lin", **flinch), K(base, .3)]),
+        "death": (1.2, "hold", [K(base, 0), K(base, .15, "out", **flinch), K(base, .42, "", **buckle),
+                                K(base, .86, "in", fall=1.0, **down), K(base, .95, "out", fall=.955, **down),
+                                K(base, 1.04, "in", fall=1.0, **down), K(base, 1.2, fall=1.0, **down)]),
+    }
+    build_clips(m, fn, clips)
+    write(m)
+    return m
+
+
+BUILDERS = {"oco_sentinela": sentinela, "oco_colosso": colosso}
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or BUILDERS):
