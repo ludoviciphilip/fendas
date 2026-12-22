@@ -273,7 +273,7 @@ export const FEIXES: Record<string, Feixe[]> = {
   templo_selva: [
     { de: [-9, 2, -15], ate: [1, 34, -31], cor: [0.8, 1, 0.55], larg: 0.9, forca: [0.12, 0.22], quando: "dia", longe: 70 },
     { de: [0, 2, -18], ate: [10, 34, -34], cor: [0.8, 1, 0.55], larg: 1.3, forca: [0.12, 0.22], quando: "dia", longe: 70 },
-    { de: [8, 2, -15], ate: [18, 34, -31], cor: [0.8, 1, 0.55], larg: 0.8, forca: [0.12, 0.22], quando: "dia", longe: 70 },
+    { de: [9, 4, -16], ate: [18, 34, -31], cor: [0.8, 1, 0.55], larg: 0.8, forca: [0.12, 0.22], quando: "dia", longe: 70 },
   ],
 };
 const PEDACO = 8;
