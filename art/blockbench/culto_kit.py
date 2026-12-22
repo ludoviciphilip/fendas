@@ -6,7 +6,7 @@ sys.dont_write_bytecode = True
 import bandidos_kit as K
 import build_bandidos as B
 import build_dis_desbotados as D
-from bandidos_kit import add, arm_pose, bake, body_pose, ground, held, rot, sub, unit
+from bandidos_kit import add, arm_pose, body_pose, ground, held, rot, sub, unit
 from build_dis_desbotados import hexc, mv, rnd, tone
 
 CLOTH = ("cape", "skirt", "stole", "veil", "sleeve", "tail", "loin")
@@ -44,7 +44,7 @@ def robe(h, seed=0, trim=None, edge=True, k=1.0):
     return p
 
 
-def tatter(base, depth, seed=0, lip=None, holes=0.0):
+def tatter(base, depth, seed=0, lip=None, holes=0.0, rows=2):
     """barra em tiras rasgadas (recorte alphatest), com um fio de luz na ponta."""
     lc = hexc(lip) if lip else None
 
@@ -60,7 +60,7 @@ def tatter(base, depth, seed=0, lip=None, holes=0.0):
         if holes and W > 6 and H * .35 < v < H - d - 3 and rnd(u // 2, v // 3, seed + 31) < holes:
             return None
         col = base(f, u, v, W, H)
-        if lc and col is not None and v >= H - d - 2:
+        if lc and col is not None and v >= H - d - rows:
             return lc
         return col
     return p
@@ -157,9 +157,25 @@ def lift_cloth(m, pose):
             pose[bone]["p"] = [x + y for x, y in zip(p, d)]
 
 
-def make_clips(m, clips, *, arms=True, weapons=(), extra=None, chains=(), drops=(), after=None):
+# clipe que continua outro: parte da última pose dele, para os ângulos de Euler seguirem (o jogo mistura número a número)
+AFTER = {"attack": "windup", "recovery": "attack", "attack_spikes": "windup_spikes", "cast_summon": "windup_summon",
+         "attack_lance": "windup_lance"}
+
+
+def bake_chained(m, name, length, loop, qfn, posefn):
+    before = AFTER.get(name)
+    frames, prev = [], dict(m.clips[before][2][-1][1]) if before else {}
+    for t in K.times(length):
+        q = qfn(t)
+        pose = posefn(q, prev)
+        frames.append((t, pose, q))
+        prev = pose
+    m.clips[name] = (length, loop, frames)
+
+
+def make_clips(m, clips, *, arms=True, weapons=(), extra=None, chains=(), drops=(), after=None, floats=False):
     """clips: {nome: (duração, loop, fn(t)->q, morto)}; weapons: [(osso, lado, eixo, fio, chave_q)]."""
-    wbones = {w[0] for w in weapons} | {"staff"}
+    wbones = {w[0] for w in weapons} | {"staff", "crystal"}
     weapon_pick = lambda c: c["bone"] in wbones
 
     def posefn(dead):
@@ -174,14 +190,16 @@ def make_clips(m, clips, *, arms=True, weapons=(), extra=None, chains=(), drops=
                 extra(m, pose, prev, q)
             drape(m, pose, q, chains)
             if dead:
-                ground(m, pose, lambda c: not is_cloth(c) and not weapon_pick(c) and not c["name"].startswith("orb"))
+                pick = lambda c: not is_cloth(c) and not weapon_pick(c) and not c["name"].startswith("orb")
+                if not floats or K.low_of(m, pose, pick) < 0:  # quem flutua só é apoiado quando chega ao chão
+                    ground(m, pose, pick)
                 if q["drop"] > 0:
                     for fn in drops:
                         fn(m, pose, prev, q)
                 lift_cloth(m, pose)
             else:
                 lift_cloth(m, pose)
-                for bone, *_ in weapons:
+                for bone, *_ in (() if after else weapons):  # quem tem `after` cuida do chão sozinho
                     B.raise_weapon(m, pose, prev, bone, lambda c, b=bone: c["bone"] == b)
             if after:
                 after(m, pose, prev, q, dead)
@@ -189,7 +207,7 @@ def make_clips(m, clips, *, arms=True, weapons=(), extra=None, chains=(), drops=
         return build
 
     for name, (length, loop, fn, dead) in clips.items():
-        bake(m, name, length, loop, fn, posefn(dead))
+        bake_chained(m, name, length, loop, fn, posefn(dead))
 
 
 def measure(m, weapon, body, contact_speed, joins):

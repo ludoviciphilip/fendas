@@ -254,9 +254,9 @@ def cultista():
               "orb": [0, 18.0, -18.0], "os": .02, "cape": -20.0, "flare": 14.0, "beads": 6.0}
 
     def attack(t):
-        q = track(base, [(0, peak2), (1 / 24, mid, "in"), (3 / 24, thrust, "lin"), (.3, follow, "out")], t)
-        if t >= 5 / 24 - 1e-6:
-            q["os"] = .02
+        q = track(base, [(0, windup(1.0)), (1 / 24, mid, "in"), (3 / 24, thrust, "lin"), (.3, follow, "out")], t)
+        if t >= 5 / 24 - 1e-6:  # já sumiu no projétil
+            q["os"], q["orbspin"] = .02, 360.0 * max(0.0, (.3 - t) / (.3 - 4 / 24))  # volta o giro aos poucos
         return q
 
     sag = dict(body_r=[-19, 3, 0], body_p=[0, -2.2, -1.2], head_r=[4, -4, 0], rh=[6.0, 13.6, -6.0], lh=[-6.0, 13.6, -6.0],
@@ -264,12 +264,11 @@ def cultista():
                orb=[0, OY, 0])
 
     def recovery(t):
-        q = track(base, [(0, follow), (4 / 24, sag), (.5, g)], t, 1.0)
-        if t < .29:
-            q["os"], q["orb"] = .02, [0, OY, 0]
-        else:
-            q["os"], q["orb"] = 1.0, [0, OY, 0]
-        q["orbspin"] = 360.0 if t < .29 else 0.0
+        q = track(base, [(0, attack(.3)), (4 / 24, sag), (.5, g)], t, 1.0)
+        # o orbe (invisível) fica onde sumiu, volta para o tronco ainda minúsculo e só então recupera o tamanho
+        q["os"] = .02 if t < .42 else 1.0
+        q["orb"] = attack(.3)["orb"] if t < .25 else [0, OY, 0]
+        q["orbspin"] = 0.0
         return q
 
     flinch = dict(body_r=[12, 9, -4], body_p=[0, -.8, 1.2], head_r=[13, -11, -7], rh=[8.6, 14.6, -1.0], lh=[-8.6, 15.6, -2.0],
@@ -576,14 +575,14 @@ def fanatico():
     cross_["wa2"], cross_["we2"] = V(.62, -.08, -.78), V(0, -.99, .1)
     end = dict(cross_, rh=[-.4, 17.6, -11.0], lh=[.2, 16.8, -10.4], wa=V(-.45, .12, -.88), wa2=V(.45, .05, -.89),
                body_r=[-31, 0, 0], body_p=[0, -3.2, -3.8], tails=30.0, flare=18.0)
-    attack = lambda t: track(base, [(0, ready2), (1 / 24, mid, "in"), (2 / 24, cross_, "lin"), (.2, end, "out")], t, .8)
+    attack = lambda t: track(base, [(0, windup(.5)), (1 / 24, mid, "in"), (2 / 24, cross_, "lin"), (.2, end, "out")], t, .8)
 
     spent = both([8.0, 12.8, -8.2], [-8.2, 12.4, -7.6], V(.45, .2, -.87), V(0, -.97, -.22), body_r=[-34, -3, 2], body_p=[0, -3.0, -3.2],
                  head_r=[22, 4, 0], rp=[1, -.2, .4], lp=[-1, -.2, .4], rf=[1.9, 0, 2.8], lf=[-1.9, 0, -2.6], rfy=-20.0, lfy=14.0, tails=8.0, flare=4.0)
     pant = dict(spent, body_p=[0, -2.6, -2.8], body_r=[-30, 3, -2], head_r=[18, -5, 0])
     back = both([8.0, 11.4, -4.0], None, V(.6, -.55, -.55), V(0, -.7, .7), body_r=[-14, 0, 0], body_p=[0, -1.8, -1.2], head_r=[9, 0, 0],
                 rp=[1, -.2, .5], lp=[-1, -.2, .5], rf=[1.0, 0, 1.4], lf=[-.8, 0, -3.0], tails=6.0)
-    recovery = lambda t: track(base, [(0, end), (7 / 24, spent), (11 / 24, pant), (15 / 24, back), (.8, g)], t, 1.2)
+    recovery = lambda t: track(base, [(0, attack(.2)), (7 / 24, spent), (11 / 24, pant), (15 / 24, back), (.8, g)], t, 1.2)
 
     flinch = dict(body_r=[14, -10, 5], body_p=[0, -1.0, 1.3], head_r=[15, 14, 8], rh=[9.8, 14.0, -1.0], lh=[-10.0, 16.0, -3.0],
                   tails=-6.0, sway=10.0)
