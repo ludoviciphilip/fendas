@@ -7954,6 +7954,318 @@
       }
     ]
   },
+  "fesc_pagina": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "comum": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "controls": [
+            {
+              "botao@common.button": {
+                "$pressed_button_name": "button.form_button_click",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$button_focus_precedence": 0,
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons",
+                    "binding_name": "#form_button_text"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not (not ((#form_button_text - '~f~') = #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "controls": [
+                  {
+                    "default": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_botao",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "hover": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_botao_foco",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "pressed": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_botao_aperta",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "texto": {
+                      "type": "label",
+                      "text": "#form_button_text",
+                      "size": [
+                        "default",
+                        "default"
+                      ],
+                      "layer": 5,
+                      "color": [
+                        0.86,
+                        0.69,
+                        0.36
+                      ],
+                      "shadow": true,
+                      "text_alignment": "left",
+                      "bindings": [
+                        {
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons",
+                          "binding_name": "#form_button_text"
+                        }
+                      ],
+                      "localize": false
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "escolhido": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "controls": [
+            {
+              "botao@common.button": {
+                "$pressed_button_name": "button.form_button_click",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$button_focus_precedence": 20,
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons",
+                    "binding_name": "#form_button_text"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#form_button_text - '~f~') = #form_button_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "controls": [
+                  {
+                    "default": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/esc_marcado",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "hover": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_botao_foco",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "pressed": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        "100%"
+                      ],
+                      "controls": [
+                        {
+                          "q": {
+                            "type": "image",
+                            "texture": "textures/ui/fendas/dlg_botao_aperta",
+                            "size": [
+                              "100%",
+                              "100%"
+                            ],
+                            "layer": 1,
+                            "anchor_from": "center",
+                            "anchor_to": "center"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "texto": {
+                      "type": "label",
+                      "text": "#texto",
+                      "size": [
+                        "default",
+                        "default"
+                      ],
+                      "layer": 5,
+                      "color": [
+                        0.86,
+                        0.69,
+                        0.36
+                      ],
+                      "shadow": true,
+                      "text_alignment": "left",
+                      "bindings": [
+                        {
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons",
+                          "binding_name": "#form_button_text"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#form_button_text - '~f~')",
+                          "target_property_name": "#texto"
+                        }
+                      ],
+                      "localize": false
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "fesc_caixa_se": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%c"
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons",
+        "binding_name": "#form_button_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#form_button_text = '-'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "c@server_form.fesc_caixa": {}
+      }
+    ]
+  },
   "fesc_texto": {
     "type": "panel",
     "size": [
@@ -8871,7 +9183,7 @@
           "type": "panel",
           "size": [
             "100%",
-            5
+            1
           ]
         }
       },
@@ -8886,35 +9198,8 @@
           "collection_name": "form_buttons",
           "controls": [
             {
-              "i9@server_form.fesc_caixa": {
+              "i9@server_form.fesc_caixa_se": {
                 "collection_index": 9
-              }
-            }
-          ]
-        }
-      },
-      {
-        "v2": {
-          "type": "panel",
-          "size": [
-            "100%",
-            4
-          ]
-        }
-      },
-      {
-        "parada": {
-          "type": "stack_panel",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            9
-          ],
-          "collection_name": "form_buttons",
-          "controls": [
-            {
-              "i10@server_form.fesc_parada": {
-                "collection_index": 10
               }
             }
           ]
@@ -9406,7 +9691,7 @@
                       "texture": "#texture",
                       "size": [
                         "100% - 8px",
-                        "100% - 40px"
+                        "133.3%x"
                       ],
                       "layer": 6,
                       "bindings": [
@@ -9421,7 +9706,7 @@
                       ],
                       "offset": [
                         0,
-                        -12
+                        -11
                       ],
                       "keep_ratio": true,
                       "anchor_from": "bottom_middle",
@@ -9657,7 +9942,7 @@
                                   "collection_name": "form_buttons",
                                   "controls": [
                                     {
-                                      "i8@server_form.fesc_volta": {
+                                      "i8@server_form.fesc_pagina": {
                                         "collection_index": 8
                                       }
                                     }
@@ -10111,7 +10396,7 @@
           "type": "panel",
           "size": [
             "100%",
-            5
+            3
           ]
         }
       },
@@ -10286,7 +10571,7 @@
           "type": "panel",
           "size": [
             "100%",
-            5
+            1
           ]
         }
       },
@@ -10301,35 +10586,8 @@
           "collection_name": "form_buttons",
           "controls": [
             {
-              "i11@server_form.fesc_caixa": {
+              "i11@server_form.fesc_caixa_se": {
                 "collection_index": 11
-              }
-            }
-          ]
-        }
-      },
-      {
-        "v3": {
-          "type": "panel",
-          "size": [
-            "100%",
-            4
-          ]
-        }
-      },
-      {
-        "parada": {
-          "type": "stack_panel",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            9
-          ],
-          "collection_name": "form_buttons",
-          "controls": [
-            {
-              "i17@server_form.fesc_parada": {
-                "collection_index": 17
               }
             }
           ]
@@ -11074,27 +11332,54 @@
                           }
                         },
                         {
+                          "sim": {
+                            "type": "stack_panel",
+                            "orientation": "vertical",
+                            "size": [
+                              "100%",
+                              19
+                            ],
+                            "collection_name": "form_buttons",
+                            "controls": [
+                              {
+                                "i9@server_form.fesc_acao": {
+                                  "collection_index": 9
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "v3": {
+                            "type": "panel",
+                            "size": [
+                              "100%",
+                              3
+                            ]
+                          }
+                        },
+                        {
                           "botoes": {
                             "type": "stack_panel",
                             "orientation": "horizontal",
                             "size": [
                               "100%",
-                              20
+                              18
                             ],
                             "controls": [
                               {
-                                "sim": {
+                                "pagina": {
                                   "type": "stack_panel",
                                   "orientation": "vertical",
                                   "size": [
-                                    "55%",
+                                    "50% - 2px",
                                     "100%"
                                   ],
                                   "collection_name": "form_buttons",
                                   "controls": [
                                     {
-                                      "i9@server_form.fesc_acao": {
-                                        "collection_index": 9
+                                      "i17@server_form.fesc_pagina": {
+                                        "collection_index": 17
                                       }
                                     }
                                   ]
@@ -11114,7 +11399,7 @@
                                   "type": "stack_panel",
                                   "orientation": "vertical",
                                   "size": [
-                                    "fill",
+                                    "50% - 2px",
                                     "100%"
                                   ],
                                   "collection_name": "form_buttons",
@@ -11183,13 +11468,13 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "((not (not ((#title_text - 'fdlg:') = #title_text))) and (not (not ((#title_text - 'fjan:') = #title_text))))",
+              "source_property_name": "((#title_text - 'fdlg:') = #title_text)",
               "target_property_name": "#visible"
             }
           ],
           "controls": [
             {
-              "sem_compacta": {
+              "sem_fjan": {
                 "type": "panel",
                 "size": [
                   "100%",
@@ -11201,13 +11486,13 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(not (not ((#title_text - 'fcmp:') = #title_text)))",
+                    "source_property_name": "((#title_text - 'fjan:') = #title_text)",
                     "target_property_name": "#visible"
                   }
                 ],
                 "controls": [
                   {
-                    "sem_povo": {
+                    "sem_fcmp": {
                       "type": "panel",
                       "size": [
                         "100%",
@@ -11219,13 +11504,13 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "((#title_text - 'frac:') = #title_text)",
+                          "source_property_name": "((#title_text - 'fcmp:') = #title_text)",
                           "target_property_name": "#visible"
                         }
                       ],
                       "controls": [
                         {
-                          "sem_origem": {
+                          "sem_frac": {
                             "type": "panel",
                             "size": [
                               "100%",
@@ -11237,13 +11522,13 @@
                               },
                               {
                                 "binding_type": "view",
-                                "source_property_name": "((#title_text - 'forg:') = #title_text)",
+                                "source_property_name": "((#title_text - 'frac:') = #title_text)",
                                 "target_property_name": "#visible"
                               }
                             ],
                             "controls": [
                               {
-                                "sem_diario": {
+                                "sem_forg": {
                                   "type": "panel",
                                   "size": [
                                     "100%",
@@ -11255,13 +11540,13 @@
                                     },
                                     {
                                       "binding_type": "view",
-                                      "source_property_name": "((#title_text - 'fdia:') = #title_text)",
+                                      "source_property_name": "((#title_text - 'forg:') = #title_text)",
                                       "target_property_name": "#visible"
                                     }
                                   ],
                                   "controls": [
                                     {
-                                      "sem_votacao": {
+                                      "sem_fdia": {
                                         "type": "panel",
                                         "size": [
                                           "100%",
@@ -11273,13 +11558,34 @@
                                           },
                                           {
                                             "binding_type": "view",
-                                            "source_property_name": "((#title_text - 'fvot:') = #title_text)",
+                                            "source_property_name": "((#title_text - 'fdia:') = #title_text)",
                                             "target_property_name": "#visible"
                                           }
                                         ],
                                         "controls": [
                                           {
-                                            "form@server_form.long_form": {}
+                                            "sem_fvot": {
+                                              "type": "panel",
+                                              "size": [
+                                                "100%",
+                                                "100%"
+                                              ],
+                                              "bindings": [
+                                                {
+                                                  "binding_name": "#title_text"
+                                                },
+                                                {
+                                                  "binding_type": "view",
+                                                  "source_property_name": "((#title_text - 'fvot:') = #title_text)",
+                                                  "target_property_name": "#visible"
+                                                }
+                                              ],
+                                              "controls": [
+                                                {
+                                                  "form@server_form.long_form": {}
+                                                }
+                                              ]
+                                            }
                                           }
                                         ]
                                       }

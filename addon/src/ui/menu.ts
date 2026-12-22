@@ -177,20 +177,18 @@ async function racePicker(p: Player, opts: RacePickOpts): Promise<void> {
       return {
         figura: FIGURA_POVO[n],
         nome: r.name,
-        temPagina: true,
-        corpo: pagina ? `§o${r.tagline}§r\n\n${r.lore}` : [
-          `§o${r.tagline}§r`,
-          "",
+        pagina: 0,
+        paginas: 3,
+        corpo: pagina === 2 ? `${r.lore}\n${OURO("Onde vivem:")} ${r.home}` : pagina === 1 ? `§o${r.tagline}§r\n\n` + (a ? `${OURO(a.name)}\n${a.desc}\n\n${custoDe(a)}` : "Sem habilidade do povo.") : [
           Object.entries(r.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} ${v! >= 0 ? "§a+" : "§c"}${v}§r`).join("   "),
-          "",
           r.traits.map(([t, desc]) => `${OURO(t)}\n${desc}`).join("\n"),
         ].join("\n"),
         linhas: RACES.map((q, k): Linha => [q.name.split(" ")[0], `textures/ui/fendas/ret_${FIGURA_POVO[k]}`]),
         confirmar: opts.free ? "Confirmar" : r.id === d.race ? "Este já é o seu povo" : "Confirmar (1 Coração)",
         voltar: opts.free ? "Decidir depois" : "Voltar",
         dados: [
-          [pagina ? "Ver os traços" : "Ver a história"],
-          pagina ? [`${OURO("Onde vivem")}\n${r.home}`, ICON.emblema] : [a ? `§7Habilidade do povo§r\n${OURO(a.name)}\n${a.desc}\n${custoDe(a)}` : "Sem habilidade do povo", ICON.emblema],
+          [["Habilidade", "História", "Traços"][pagina]],
+          ["-"],
           ["-"],
         ],
       };
@@ -430,28 +428,27 @@ export async function classMenu(p: Player, free = false): Promise<void> {
     }
   }
   if (!d.uiPadrao) {
-    const i = await escolhe(p, "origem", Math.max(0, CLASSES.findIndex((q) => q.id === d.cls)), (n) => {
+    const i = await escolhe(p, "origem", Math.max(0, CLASSES.findIndex((q) => q.id === d.cls)), (n, pagina) => {
       const q = CLASSES[n];
       const ab = ABILITIES.get(q.abilities[0]);
       const kit = ORIGIN_KIT[q.id] ?? [];
       return {
         figura: `org${n}`,
         nome: q.name,
-        corpo: [
+        pagina: 6,
+        paginas: 2,
+        corpo: pagina && ab ? `§7Primeira habilidade§r\n${OURO(ab.name)}\n${ab.desc}\n${custoDe(ab)}` : [
           Object.entries(q.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} §a+${v}§r`).join("   "),
-          "",
           `${OURO(q.passive.split(": ")[0])}\n${q.passive.slice(q.passive.indexOf(":") + 2)}`,
-          "",
-          "§7A origem só define o começo. Depois, qualquer um aprende qualquer habilidade.",
         ].join("\n"),
         linhas: CLASSES.map((c2, k): Linha => [c2.name, `textures/ui/fendas/fig_org${k}`]),
         confirmar: changing ? "Trocar (1 Cristal)" : "Confirmar",
         voltar: changing ? "Voltar" : "Decidir depois",
         dados: [
-          [ab ? `§7Primeira habilidade§r\n${OURO(ab.name)}\n${ab.desc}\n${custoDe(ab)}` : "-", "textures/items/pergaminho"],
+          ["-"],
           ...[0, 1, 2, 3].map((k): Linha => (kit[k] ? ["item", KIT_ICONE[kit[k]] ?? kit[k].replace("fendas:", "textures/items/")] : ["-"])),
           [`§o${q.fantasy}§r\n§7${q.role}`],
-          ["-"],
+          [pagina ? "Traços" : "Habilidade"],
         ],
       };
     });

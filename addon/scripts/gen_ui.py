@@ -340,6 +340,16 @@ def janela():
     }
 
 
+def so_sem(marcas):
+    """a janela padrão do jogo, só quando o título não tem nenhuma das marcas. Uma condição por painel e sempre nesta forma:
+    com "and" ou com dupla negação o cliente ignorou a regra e abriu as duas janelas (0.11.37 e 0.12.7)"""
+    dentro = {"form@server_form.long_form": {}}
+    for m in reversed(marcas):
+        dentro = {"sem_" + m[:-1]: {"type": "panel", "size": ["100%", "100%"],
+                                    "bindings": [TITULO, ve(f"((#title_text - '{m}') = #title_text)", "#visible")], "controls": [dentro]}}
+    return next(iter(dentro.values()))
+
+
 def tela():
     marcado = f"(not ((#title_text - '{MARCA}') = #title_text))"
     marcado_c = f"(not ((#title_text - '{MARCA_C}') = #title_text))"
@@ -361,32 +371,7 @@ def tela():
         "fendas_long_form": {
             "type": "panel", "size": ["100%", "100%"], "layer": 2,
             "controls": [
-                {"original": {
-                    "type": "panel", "size": ["100%", "100%"],
-                    "bindings": [TITULO, ve(f"((not {marcado}) and (not {marcado_j}))", "#visible")],
-                    # uma condição por painel: com três termos num "and" só, o cliente ignorou a regra e abriu as duas janelas (0.11.37)
-                    "controls": [{"sem_compacta": {
-                        "type": "panel", "size": ["100%", "100%"],
-                        "bindings": [TITULO, ve(f"(not {marcado_c})", "#visible")],
-                        "controls": [{"sem_povo": {
-                            "type": "panel", "size": ["100%", "100%"],
-                            "bindings": [TITULO, ve("((#title_text - 'frac:') = #title_text)", "#visible")],
-                            "controls": [{"sem_origem": {
-                                "type": "panel", "size": ["100%", "100%"],
-                                "bindings": [TITULO, ve("((#title_text - 'forg:') = #title_text)", "#visible")],
-                                "controls": [{"sem_diario": {
-                                    "type": "panel", "size": ["100%", "100%"],
-                                    "bindings": [TITULO, ve("((#title_text - 'fdia:') = #title_text)", "#visible")],
-                                    "controls": [{"sem_votacao": {
-                                        "type": "panel", "size": ["100%", "100%"],
-                                        "bindings": [TITULO, ve("((#title_text - 'fvot:') = #title_text)", "#visible")],
-                                        "controls": [{"form@server_form.long_form": {}}],
-                                    }}],
-                                }}],
-                            }}],
-                        }}],
-                    }}],
-                }},
+                {"original": so_sem([MARCA, MARCA_J, MARCA_C, "frac:", "forg:", "fdia:", "fvot:"])},
                 {"dialogo": {
                     "type": "panel", "size": ["100%", "100%"],
                     "bindings": [TITULO, ve(marcado, "#visible")],
@@ -534,6 +519,8 @@ if __name__ == "__main__":
     ui_diario.texturas(TEX, moldura)
     ui_votacao.texturas(TEX, moldura)
     confere_regras(tela())
+    regras = re.findall(r'"source_property_name": "([^"]*)"', json.dumps(tela()["fendas_long_form"]["controls"][0]))
+    assert len(regras) == 7 and not any(" and " in q or "not" in q for q in regras), regras
     s = json.dumps(sem_traducao(tela()), indent=2, ensure_ascii=True)
     (RP / "ui").mkdir(exist_ok=True)
     (RP / "ui/server_form.json").write_text(s + "\n")

@@ -2,9 +2,10 @@
 
 Os botões do formulário têm lugar fixo pelo índice, e alguns "botões" só carregam texto ou ícone (nunca viram botão na tela).
 Índices iguais aos de src/ui/escolha.ts:
-  povo   frac:  0-5 linhas | 6 confirmar | 7 voltar | 8 troca de página | 9 caixa | 10 parada
-  origem forg:  0-8 grade  | 9 confirmar | 10 voltar | 11 habilidade | 12-15 kit | 16 frase | 17 parada
-"parada": o controle só rola até onde existe algo para focar, então o fim de cada texto tem uma marca focável.
+  povo   frac:  0-5 linhas | 6 confirmar | 7 voltar | 8 troca de página | 9 caixa
+  origem forg:  0-8 grade  | 9 confirmar | 10 voltar | 11 habilidade | 12-15 kit | 16 frase | 17 troca de página
+O controle só rola seguindo o foco dos botões, então cada página deve caber inteira, mesmo em 427x240 (ver_tela.py avisa "rola").
+"parada" (só no Diário): marca focável no fim do texto.
 """
 import ui_diario
 import ui_votacao
@@ -30,12 +31,12 @@ def telas(g):
             ve("(not ((#texture = '') or (#texture = 'loading')))", "#visible"),
         ], **k}
 
-    def clique(conteudo, sel, base="dlg_botao", quadro=("100%", "100%"), onde="center"):
+    def clique(conteudo, sel, base="dlg_botao", prec=10, quadro=("100%", "100%"), onde="center"):
         """botão em duas cópias: comum e escolhido (moldura de ouro acesa, foco inicial do controle)"""
         def q(tex):
             return {"type": "panel", "size": ["100%", "100%"], "controls": [{"q": imagem(tex, list(quadro), layer=1, **canto(onde))}]}
         return {"botao@common.button": {
-            "$pressed_button_name": "button.form_button_click", "size": ["100%", "100%"], "$button_focus_precedence": 10 if sel else 0,
+            "$pressed_button_name": "button.form_button_click", "size": ["100%", "100%"], "$button_focus_precedence": prec if sel else 0,
             "bindings": [
                 {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
                 {**col, "binding_name": "#form_button_text"},
@@ -101,6 +102,10 @@ def telas(g):
         # ---------- modelos ----------
         "fesc_acao": dupla(lambda sel: [{"texto": nome(sel, size=["default", "default"])}], base="esc_marcado"),
         "fesc_volta": dupla(lambda sel: [{"texto": nome(sel, size=["default", "default"], color=[0.66, 0.66, 0.7])}]),
+        # depois de trocar de página o foco fica no botão, e não volta para a lista
+        "fesc_pagina": dupla(lambda sel: [{"texto": nome(sel, size=["default", "default"], color=[.86, .69, .36])}], prec=20),
+        "fesc_caixa_se": {"type": "panel", "size": ["100%", "100%c"], "bindings": [{**col, "binding_name": "#form_button_text"}, ve("(not (#form_button_text = '-'))", "#visible")],
+                          "controls": [{"c@server_form.fesc_caixa": {}}]},
         "fesc_texto": {"type": "panel", "size": ["100%", "100%c"], "controls": [{"t": rotulo(line_padding=1, shadow=False)}]},
         "fesc_caixa": {**imagem("dlg_botao", ["100%", "100%c + 10px"], layer=1), "controls": [
             {"linha": {"type": "stack_panel", "orientation": "horizontal", "size": ["100% - 10px", "100%c"], "controls": [
@@ -121,9 +126,8 @@ def telas(g):
             ]}},
         ]),
         "frac_lista": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 6px", "100%c"], **canto("top_left"), "controls": [
-            {"corpo": corpo}, {"v1": vao(5)},
-            {"caixa": fixo(9, "fesc_caixa", ["100%", "100%c"])}, {"v2": vao(4)},
-            {"parada": fixo(10, "fesc_parada", ["100%", 9])},
+            {"corpo": corpo}, {"v1": vao(1)},
+            {"caixa": fixo(9, "fesc_caixa_se", ["100%", "100%c"])},
         ]},
         "frac_conteudo": tela([
             {"lista": painel(["27%", "100%"], [{"coluna": coluna([
@@ -136,7 +140,7 @@ def telas(g):
             {"meio": painel(["29%", "100%"], [
                 {"arcos": imagem("jan_arcos", [96, 30], layer=3, offset=[0, 1], **canto("top_middle"))},
                 {"chao": imagem("esc_chao", ["84%", 12], layer=4, offset=[0, -9], keep_ratio=False, **canto("bottom_middle"))},
-                {"figura": figura("frac:", ["100% - 8px", "100% - 40px"], offset=[0, -12], keep_ratio=True, **canto("bottom_middle"))},
+                {"figura": figura("frac:", ["100% - 8px", "133.3%x"], offset=[0, -11], keep_ratio=True, **canto("bottom_middle"))},
             ])},
             {"v2": vao(5, "h")},
             {"direita": painel(["fill", "100%"], [{"coluna": coluna([
@@ -144,7 +148,7 @@ def telas(g):
                 {"rola": rolagem("frac_lista")}, {"v3": vao(4)},
                 {"sim": fixo(6, "fesc_acao", ["100%", 20])}, {"v4": vao(3)},
                 {"baixo": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 18], "controls": [
-                    {"pagina": fixo(8, "fesc_volta", ["50% - 2px", "100%"])}, {"v": vao(4, "h")}, {"nao": fixo(7, "fesc_volta", ["50% - 2px", "100%"])},
+                    {"pagina": fixo(8, "fesc_pagina", ["50% - 2px", "100%"])}, {"v": vao(4, "h")}, {"nao": fixo(7, "fesc_volta", ["50% - 2px", "100%"])},
                 ]}},
             ])}], "24")},
         ], [640, 350]),
@@ -154,13 +158,12 @@ def telas(g):
             {"texto": nome(sel, size=["default", "default"], font_scale_factor=0.8, offset=[0, -1], **canto("bottom_middle"))},
         ], quadro=("100%y - 12px", "100% - 12px"), onde="top_middle"),
         "forg_lista": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 6px", "100%c"], **canto("top_left"), "controls": [
-            {"corpo": corpo}, {"v1": vao(5)},
+            {"corpo": corpo}, {"v1": vao(3)},
             {"kit": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 22], "controls": [
                 {"rotulo": {"type": "panel", "size": [24, "100%"], "controls": [{"t": {"type": "label", "text": "Kit", "size": ["default", "default"], "layer": 3, "color": [1.0, 0.67, 0.0], **canto("left_middle")}}]}},
                 *({f"k{i}": {"type": "panel", "size": [25, 22], "controls": [{"c": fixo(12 + i, "fesc_vaga", [22, 22], **canto("left_middle"))}]}} for i in range(4)),
-            ]}}, {"v2": vao(5)},
-            {"habilidade": fixo(11, "fesc_caixa", ["100%", "100%c"])}, {"v3": vao(4)},
-            {"parada": fixo(17, "fesc_parada", ["100%", 9])},
+            ]}}, {"v2": vao(1)},
+            {"habilidade": fixo(11, "fesc_caixa_se", ["100%", "100%c"])},
         ]},
         "forg_conteudo": tela([
             {"grade": painel(["45%", "100%"], [{"coluna": coluna([
@@ -183,8 +186,9 @@ def telas(g):
                         ]}},
                     ]}},
                     {"v1": vao(6)}, {"rola": rolagem("forg_lista")}, {"v2": vao(4)},
-                    {"botoes": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 20], "controls": [
-                        {"sim": fixo(9, "fesc_acao", ["55%", "100%"])}, {"v": vao(4, "h")}, {"nao": fixo(10, "fesc_volta", ["fill", "100%"])},
+                    {"sim": fixo(9, "fesc_acao", ["100%", 19])}, {"v3": vao(3)},
+                    {"botoes": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 18], "controls": [
+                        {"pagina": fixo(17, "fesc_pagina", ["50% - 2px", "100%"])}, {"v": vao(4, "h")}, {"nao": fixo(10, "fesc_volta", ["50% - 2px", "100%"])},
                     ]}},
                 ]),
                 }], "24")},
