@@ -189,3 +189,8 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - **Segundo ataque para os 4 dissidentes fortes:** Pranteadora Desbotada, Enredadeira Quebra-Juras, Diretor da Prisão e Colosso Oco. Preparo com silhueta bem diferente do primeiro golpe. Os comuns ficam com um golpe só: a dificuldade deles é o bando.
 - O Chifrudo Sem-Volta recebe investida e garras duplas ainda na 0.11.
 - **Escopo da 0.11 fechado:** faltam nômades, retoque dos 6 inimigos antigos com concept e wiki. Nada novo entra.
+
+## Inimigos a refazer (comparação modelo x concept, 2026-12-22)
+Os 23 anteriores aos dissidentes estão longe do concept. Padrão mínimo: Chifrudo Sem-Volta.
+- **Overworld (12):** verme_dunas, urso_musgo, alcateia_sombra, bandido_raso, bandido_arqueiro, capitao_bandido, cultista_iniciado, fanatico_adaga, cleriga_corrompida, devorador_selva, guardiao_gelo, rei_sitiado.
+- **Arquipélago (11):** espectro_vento, matriarca_ninho, rainha_mel_cristal, vagoneta_devoradora, atirador_quartzo, escavador_automato, gralha_tempestade, guardia_favo, harpia_penhasco, sentinela_marmore, zangao_celestial.
