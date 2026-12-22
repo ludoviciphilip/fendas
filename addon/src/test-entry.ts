@@ -23,6 +23,7 @@ import "./test/sim_diario";
 import "./test/sim_pistas";
 import "./test/sim_sonhos";
 import "./test/sim_votacao";
+import "./test/sim_historia";
 import "./test/sim_estruturas";
 import "./test/sim_raras";
 import "./test/sim_masmorras";

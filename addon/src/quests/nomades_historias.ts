@@ -66,6 +66,7 @@ export const BOATOS = [
   "Encontrei três viajantes que sonharam a mesma coisa na mesma noite. Nenhum quis me contar. Todos olhavam pra cima.",
   "O mapa que comprei tem uma cidade a mais. O cartógrafo diz que não desenhou aquilo. A letra é dele.",
   "Os pássaros não voam mais por cima do Trono. Dão a volta. Todos, na mesma distância.",
+  "Passei por uma vila que assa um pão a mais do que tem de casas. Perguntei para quem era. Riram. Mas ninguém encostou no pão que sobrou.",
 ];
 
 export const HISTORIAS: Historia[] = [

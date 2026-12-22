@@ -11,6 +11,7 @@ import { RACES, RACE_BY_ID } from "../races/defs";
 import { BANDOS, bandosPara, nearAnyVillage, nearWorldSpawn, pickSpawnSpot, spawnBando } from "../world/enemies";
 import { conversa, retratoNpc } from "../ui/dialogo";
 import { groundSpot, rumo } from "./chains";
+import { boatoPara, ouviuPao } from "./historia1";
 import { ouviuBoato } from "./pistas";
 import { ADEUS, BOATOS, HISTORIAS, Historia, MOTIVO, boatoDe, historiaDe } from "./nomades_historias";
 
@@ -281,7 +282,7 @@ async function fala(p: Player, n: Nomade, junto: boolean, papel: number) {
     const ret = retratoNpc(RACE_BY_ID.get(n.raca)!.idx, papel);
     if (junto) {
       const i = rand.chance(0.4) ? rand.int(0, BOATOS.length - 1) : -1;
-      if (i >= 0) ouviuBoato(p, i);
+      if (i >= 0) ouviuBoato(p, i), ouviuPao(p, i);
       await conversa(p, `Viaja com ${n.nome}`, `${c}"${i >= 0 ? boatoDe(i, n.raca) : rand.pick(RACE_BY_ID.get(n.raca)!.talk)}"`, ["§7Boa viagem"], ret);
     } else if (n.estado === "cerco") {
       msg(p, `${c}${n.nome}: §f"Depois a gente se apresenta! Atrás de você!"`);
@@ -290,8 +291,10 @@ async function fala(p: Player, n: Nomade, junto: boolean, papel: number) {
       for (;;) {
         const r = await conversa(p, nome, c + corpo, [n.cap ? "E agora, o que houve?" : "Você parece ter perdido alguma coisa", "Que notícias você traz?", "§7Boa viagem"], ret);
         if (r === 1) {
+          n.boato = boatoPara(p, n.boato);
           corpo = `"${boatoDe(n.boato, n.raca)}"`;
           ouviuBoato(p, n.boato);
+          ouviuPao(p, n.boato);
           continue;
         }
         if (r !== 0 || n.estado !== "estrada") return;

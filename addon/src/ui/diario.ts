@@ -10,6 +10,7 @@ import { encontrosDe } from "../quests/nomades";
 import { NOME_PISTA, PISTA_DO_BOATO, leu, novidade, sabe } from "../quests/pistas";
 import { PISTAS_MUNDO, idDiario } from "../quests/pistas_mundo";
 import { decisoes } from "../quests/votacao";
+import { paginaHistoria } from "../quests/historia1";
 import { SONHOS, idSonho } from "../quests/sonhos";
 import { nearbySites } from "../world/placement";
 import { FOCO, clareia } from "./janela";
@@ -86,16 +87,18 @@ function ceu(p: Player): Aba {
   };
 }
 function estrada(p: Player): Aba {
-  const e = encontrosDe(p).slice(0, ESTRELAS);
+  const h = paginaHistoria(p);
+  const e = encontrosDe(p).slice(0, ESTRELAS - (h ? 1 : 0));
+  const hist: Estrela[] = h ? [{ id: h.id, nome: h.nome, luz: h.id ? "nova" : "acesa", figura: "dob1", texto: h.texto, sei: h.sei }] : [];
   return {
     nome: "Gente da estrada",
-    estrelas: e.length
-      ? e.map((n): Estrela => ({ nome: n.nome, luz: n.sei ? "nova" : "acesa", figura: "doc2", texto: n.texto, sei: n.sei ? () => n.sei! : undefined }))
+    estrelas: e.length || h
+      ? hist.concat(e.map((n): Estrela => ({ nome: n.nome, luz: n.sei ? "nova" : "acesa", figura: "doc2", texto: n.texto, sei: n.sei ? () => n.sei! : undefined })))
       : [{ nome: "Páginas em branco", luz: "acesa", figura: "doc2", texto: "Dizem que a estrada, longe das vilas, tem mais gente do que parece. Gente com pressa, gente perdida e gente que perdeu alguma coisa." }],
   };
 }
 function sonhos(p: Player): Aba {
-  const L = SONHOS.filter((s) => sabe(p, idSonho(s))).slice(0, ESTRELAS);
+  const L = SONHOS.filter((s) => !s.fora && sabe(p, idSonho(s))).slice(0, ESTRELAS);
   const estrelas = L.map((s): Estrela => ({ id: idSonho(s), nome: s.nome, luz: novidade(p, idSonho(s)) ? "nova" : "acesa", figura: s.junto ? "dlc1" : "doc1", texto: s.nota }));
   if (estrelas.length < ESTRELAS)
     estrelas.push({ nome: "...", luz: "apagada", figura: L.length ? "nada" : "doc1", texto: L.length ? "Deixo a página seguinte em branco. Alguma noite ela se escreve." : "Acordo com a sensação de ter esquecido alguma coisa importante. Deixo esta página aberta ao lado da cama, para o caso de ela voltar." });

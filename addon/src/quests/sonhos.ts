@@ -16,6 +16,8 @@ export interface Sonho {
   /** só depois de conhecer esta pista */
   pista?: string;
   junto?: boolean;
+  /** a lembrança aparece na página de uma história, e não na aba Sonhos */
+  fora?: boolean;
 }
 export const SONHOS: Sonho[] = [
   { id: "h_mesa", povo: "herdeiro", nome: "O lugar a mais", cenas: ["Você está na casa onde cresceu.", "A mesa tem um lugar a mais.", "Ninguém pergunta para quem é."], nota: "A mesa de casa, com um lugar a mais. No sonho, achei normal. Foi acordar que me assustou." },
@@ -33,6 +35,7 @@ export const SONHOS: Sonho[] = [
   { id: "p_estrelas", pista: "ceu:estrela", nome: "A contagem", cenas: ["Você conta as estrelas.", "Perde a conta e recomeça.", "Alguma coisa está contando você."], nota: "Contei estrelas dormindo, também. Só que, desta vez, alguém contava de volta." },
   { id: "p_batidas", pista: "lugar:mina_batidas", nome: "Três batidas", cenas: ["Três batidas na parede.", "Você responde.", "Demora, mas alguém agradece."], nota: "Três batidas, e eu respondi. Não devia ter respondido. Foi tão educado." },
   { id: "p_ouvido", pista: "lugar:castelo_carta", nome: "O ouvido na pedra", cenas: ["Um rei pede silêncio.", "Você encosta o ouvido na pedra.", "Do outro lado, alguém prende a respiração."], nota: "Encostei o ouvido no chão, como o rei. Acordei no chão do quarto, com o rosto frio." },
+  { id: "p_seis", pista: "lugar:seis_portao", fora: true, nome: "Duas batidas", cenas: ["Você bate duas vezes numa porta.", "Lá dentro, alguém responde: \"já vai\".", "Você espera. Ninguém vem."], nota: "Bati na porta de uma casa que não existe, e alguém respondeu." },
   { id: "g_campo", junto: true, nome: "O campo escuro", cenas: ["Um campo escuro, sem vento.", "Há outras pessoas aqui. Todas olham para cima.", "O céu está fechado."], nota: "Um campo escuro, e eu não estava só. Reconheci alguém pelo jeito de ficar em pé. Queria perguntar, mas e se a resposta for sim?" },
   { id: "g_linha", junto: true, nome: "A linha de luz", cenas: ["Uma linha de luz atravessa o escuro.", "Ela fica um pouco mais larga.", "Você acorda antes de ver a cor."], nota: "Uma linha de luz, de um lado ao outro. Mais larga no fim do que no começo. Acordei com a certeza de que não fui a única pessoa a acordar." },
 ];

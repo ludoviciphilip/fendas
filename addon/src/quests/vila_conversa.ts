@@ -10,6 +10,7 @@ import { countItem } from "../ui/menu";
 import { nearbySites, structureSites } from "../world/placement";
 import { CHAINS, ChainDef, chainState, falaCom, rumo, startChain, tryCollectTurnIn, tryTalkAdvance } from "./chains";
 import { FALAS } from "./falas_vilas";
+import { temaDaVila } from "./historia1";
 import { RACE_CHAIN_ORDER } from "./side_quests";
 
 export interface QuemFala {
@@ -132,9 +133,16 @@ async function moradorOuGuarda(p: Player, q: QuemFala, mostra: Mostra) {
   let ultimo = "";
   for (;;) {
     const temas = falaCom(p, q.tag, q.raceId).slice(0, 2);
-    const r = await mostra(corpo, [...temas.map((id) => FALAS[id]?.passos[chainState(p, id)!.step]?.pergunta ?? `Sobre "${CHAINS.get(id)!.title}"`), "O que se conta por aqui?", "§7Até mais"]);
-    if (r < 0 || !p.isValid || r === temas.length + 1) return;
-    if (r === temas.length) {
+    const extra = temaDaVila(p, q);
+    const n = temas.length + (extra ? 1 : 0);
+    const r = await mostra(corpo, [...temas.map((id) => FALAS[id]?.passos[chainState(p, id)!.step]?.pergunta ?? `Sobre "${CHAINS.get(id)!.title}"`), ...(extra ? [extra.botao] : []), "O que se conta por aqui?", "§7Até mais"]);
+    if (r < 0 || !p.isValid || r === n + 1) return;
+    if (extra && r === temas.length) {
+      extra.ouviu();
+      corpo = `"${extra.fala}"`;
+      continue;
+    }
+    if (r === n) {
       ultimo = boato(p, q.raceId, ultimo);
       corpo = `"${ultimo}"`;
       continue;

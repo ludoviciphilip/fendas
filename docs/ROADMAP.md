@@ -238,6 +238,7 @@ Os 23 anteriores aos dissidentes estão longe do concept. Padrão mínimo: Chifr
 - Moradores, guardas e postos de Missões na tela de diálogo desde a 0.11.41: a missão é oferecida e pode ser recusada, cada conversa tem fala própria, algumas respostas ficam gravadas e o fim é contado no posto. Em teste.
 - Ficam para o update da narrativa: diário em constelação e tela de votação.
 - **Votação do grupo (decisão do Luis, 2026-12-22):** vota só quem estiver presente, com no mínimo 3 pessoas. O voto é secreto e no fim só o placar é revelado. Empate leva a uma segunda rodada; se empatar de novo, nada muda e a votação fica aberta para outro dia. As decisões são definitivas. Quem faltou lê no Diário o que foi decidido.
+- **Primeira história (Luis, 2026-12-22):** começa por descoberta, sem aviso, com um boato de nômade como segunda chance.
 - **Plano do update da narrativa (aprovado pelo Luis em 2026-12-22; começa pelos testes técnicos e pelo Diário):** diário em constelação, pistas no mundo, sonhos, votação e uma primeira história completa. A votação da Zéfira fica no Arquipélago Vivo.
 - **Wiki:** página especial da 0.11 publicada em 22/12/2026 (`site/versao_011.py`; imagens congeladas em `site/assets/historia/v011`).
 - Menus separados do visual: se o JSON UI quebrar numa atualização, a tela volta ao padrão do jogo e continua funcionando.

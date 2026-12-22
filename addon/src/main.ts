@@ -41,6 +41,7 @@ import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from ".
 import { startAmbient } from "./world/ambient";
 import { startStructureSystems } from "./world/dungeons";
 import { startPistasMundo } from "./quests/pistas_mundo";
+import { startHistoria1 } from "./quests/historia1";
 import { sonhaJa, startSonhos } from "./quests/sonhos";
 import { ENSAIO, abreVotacao, startVotacao } from "./quests/votacao";
 import "./world/castles";
@@ -564,6 +565,7 @@ function start() {
   startPistasMundo();
   startSonhos();
   startVotacao();
+  startHistoria1(allVillages);
 
   world.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);

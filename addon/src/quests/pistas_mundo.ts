@@ -76,7 +76,10 @@ const recusadas = new Set<string>();
 /** coloca a pista se faltar; devolve onde ela está */
 export function garante(dim: Dimension, q: PistaMundo, center: Vector3): Vector3 | undefined {
   const a = ancora(q, center);
-  if (!a) return undefined;
+  return a && garanteEm(dim, q, a);
+}
+/** o mesmo, em volta de um ponto dado (histórias) */
+export function garanteEm(dim: Dimension, q: PistaMundo, a: Vector3): Vector3 | undefined {
   const k = `${q.id}@${chave(a)}`;
   if (recusadas.has(k)) return undefined;
   const l = lugar(dim, q, a);
@@ -90,6 +93,8 @@ export function garante(dim: Dimension, q: PistaMundo, center: Vector3): Vector3
   postas.set(chave(l.b.location), q);
   return { ...l.b.location };
 }
+export const marcaPista = (pos: Vector3, q: PistaMundo) => void postas.set(chave(pos), q);
+export const soltaPista = (pos: Vector3) => void postas.delete(chave(pos));
 export const pistaEm = (pos: Vector3) => postas.get(chave(pos));
 
 export function le(p: Player, pos: Vector3): boolean {
