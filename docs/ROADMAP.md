@@ -193,4 +193,9 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 ## Inimigos a refazer (comparação modelo x concept, 2026-12-22)
 Os 23 anteriores aos dissidentes estão longe do concept. Padrão mínimo: Chifrudo Sem-Volta.
 - **Overworld (12):** verme_dunas, urso_musgo, alcateia_sombra, bandido_raso, bandido_arqueiro, capitao_bandido, cultista_iniciado, fanatico_adaga, cleriga_corrompida, devorador_selva, guardiao_gelo, rei_sitiado.
-- **Arquipélago (11):** espectro_vento, matriarca_ninho, rainha_mel_cristal, vagoneta_devoradora, atirador_quartzo, escavador_automato, gralha_tempestade, guardia_favo, harpia_penhasco, sentinela_marmore, zangao_celestial.
+- **Arquipélago (11), adiados para a versão Arquipélago Vivo (decisão do Luis, 2026-12-22):** espectro_vento, matriarca_ninho, rainha_mel_cristal, vagoneta_devoradora, atirador_quartzo, escavador_automato, gralha_tempestade, guardia_favo, harpia_penhasco, sentinela_marmore, zangao_celestial.
+
+## Raça celestial (ideia do Luis, 2026-12-22; versão Arquipélago Vivo)
+- Raça nova jogável, celestial, inspirada nos aasimar, com nome e lore próprios do Fendas. Combina com o reino celeste.
+- Fluxo de sempre: proposta de lore e nome -> concept (povo e vilarejo) -> aprovação do Luis -> modelagem.
+- Precisa se distinguir dos Ventanos (povo do vento) e dos Círios.
