@@ -327,9 +327,12 @@ def parse_dissidentes() -> tuple[dict, dict, dict]:
     for mid, corpo in re.findall(r"^  (\w+): \{ (name: .*?) \},$", t, re.M):
         d = {}
         inv = re.search(r"investida: (\{.*?\})", corpo)
+        seg = re.search(r"segundo: (\{.*?\})", corpo)
         if inv:
             d["investida"] = json.loads(inv.group(1))
-            corpo = corpo[: inv.start()]
+        if seg:
+            d["segundo"] = json.loads(seg.group(1))
+        corpo = corpo[: min([m.start() for m in (inv, seg) if m] or [len(corpo)])]
         for k, v in re.findall(r'(\w+): ("[^"]*"|-?[\d.]+)', corpo):
             d[k] = v.strip('"') if v.startswith('"') else float(v)
         dados[mid] = d
@@ -385,8 +388,12 @@ def page_dissidentes(c, dados, grupos, regras, crops) -> str:
             turn = f"turn_hostil_{gid}_{list(g['membros']).index(mid)}"
             faz, como = reacao(d)
             inv = d.get("investida")
-            extra = (f'<p><strong>Investida:</strong> entre {inv["min"]} e {inv["max"]} blocos ele corre até você e bate em área '
+            extra = (f'<p><strong>Investida:</strong> entre {inv["min"]} e {inv["max"]} blocos ele cai de quatro, corre até você e bate em área '
                      f'(dano {inv["dmg"]}). Saia da frente; se ele errar a corrida, fica aberto.</p>') if inv else ""
+            seg = d.get("segundo")
+            if seg:
+                extra += (f'<p><strong>Garras duplas:</strong> de perto (até {num(seg["range"])} blocos), um braço vai para trás e vêm '
+                          f'{len(seg["impactos"])} golpes seguidos (dano {num(seg["dmg"])} cada). Se esquivar cedo demais, você leva o segundo.</p>')
             forte = '<span class="badge">o forte do bando</span>' if mid == g["forte"] else ""
             cards.append(f'<article class="card foe"><h3 id="{mid}">{esc(d["name"])}{forte}</h3>'
                          f'{pair(c, turn, crops.get(mid), d["name"])}'
