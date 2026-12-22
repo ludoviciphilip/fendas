@@ -7,7 +7,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { getData } from "../core/data";
 import { distXZ, log } from "../core/util";
 import { groundSpot } from "../quests/chains";
-import { CENA, Nomade, aceita, conclui, criaNomade, encontro, nomades, notasEstrada, saudacao } from "../quests/nomades";
+import { CENA, Nomade, aceita, conclui, criaNomade, encontro, nomades, notasEstrada, salva, saudacao } from "../quests/nomades";
 import { HISTORIAS } from "../quests/nomades_historias";
 import { ensureNearest } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
@@ -22,6 +22,9 @@ export async function runSimNomades() {
   const p = spawnSimulatedPlayer({ dimension: ow, x: TEST_ZONE_X + 28000, y: 200, z: TEST_ZONE_Z }, "Andarilho" + (system.currentTick % 1000), GameMode.Creative) as unknown as Player;
   const tam = world.tickingAreaManager;
   const meus: Nomade[] = [];
+  const velhos = nomades().filter((n) => n.pos.x > TEST_ZONE_X); // sobras de um teste interrompido
+  for (const n of velhos) nomades().splice(nomades().indexOf(n), 1);
+  if (velhos.length) salva(), log("[simnomades] sobras de teste removidas:", velhos.length);
   try {
     await wait(40);
     const v = await ensureNearest("vila_herdeiro", p.location); // terreno firme garantido; os testes ficam fora da vila
@@ -119,7 +122,7 @@ export async function runSimNomades() {
     for (let i = 0; i < 60 && !nat; i++) await wait(5), (nat = encontro(p, 1.1));
     if (nat) meus.push(nat);
     await wait(25);
-    check("aparece sozinho na estrada", !!nat && ow.getEntities({ tags: [`nomade:${nat.id}`, "nomade_lider"] }).length === 1, nat ? `${nat.raca}, ${nat.estado}, a ${Math.round(distXZ(nat.pos, p.location))} blocos` : "");
+    check("aparece sozinho na estrada", !!nat && ow.getEntities({ tags: [`nomade:${nat.id}`, "nomade_lider"] }).length === 1, nat ? `${nat.raca}, ${nat.estado}, a ${Math.round(distXZ(nat.pos, p.location))} blocos` : JSON.stringify(nomades().filter((n) => n.estado !== "partiu").map((n) => [n.nome, n.estado, Math.round(distXZ(n.pos, p.location))])));
     check("não aparece outro em cima", !encontro(p, 1.1));
   } catch (e) {
     fails++;
@@ -132,6 +135,7 @@ export async function runSimNomades() {
       const i = L.indexOf(n);
       if (i >= 0) L.splice(i, 1);
     }
+    salva();
     try {
       if (tam.hasTickingArea("simnom")) tam.removeTickingArea("simnom");
       (p as unknown as { disconnect(): void }).disconnect();

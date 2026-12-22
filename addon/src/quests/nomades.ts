@@ -63,7 +63,7 @@ export const CENA: Record<string, [number, number, number, string, Record<string
 
 let cache: Nomade[] | undefined;
 export const nomades = (): Nomade[] => (cache ??= worldGet<Nomade[]>("nomades", []));
-const salva = () => worldSet("nomades", nomades());
+export const salva = () => worldSet("nomades", nomades());
 const histDe = (n: Nomade): Historia => HISTORIAS.find((h) => h.id === n.hist) ?? HISTORIAS[0];
 const tagAlvo = (n: Nomade) => `nomade_alvo:${n.id}`;
 const cor = (n: Nomade) => RACE_BY_ID.get(n.raca)!.color;
