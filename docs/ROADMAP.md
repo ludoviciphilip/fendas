@@ -184,3 +184,8 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - Clima próprio do Arquipélago no Vibrant Visuals (depende de biomas próprios estáveis).
 - Montarias do Arquipélago.
 - Concept arts do grupo para mobs e NPCs.
+
+## Logo depois da 0.11 (combinado com o Luis em 2026-12-21)
+- **Segundo ataque para os 4 dissidentes fortes:** Pranteadora Desbotada, Enredadeira Quebra-Juras, Diretor da Prisão e Colosso Oco. Preparo com silhueta bem diferente do primeiro golpe. Os comuns ficam com um golpe só: a dificuldade deles é o bando.
+- O Chifrudo Sem-Volta recebe investida e garras duplas ainda na 0.11.
+- **Escopo da 0.11 fechado:** faltam nômades, retoque dos 6 inimigos antigos com concept e wiki. Nada novo entra.
