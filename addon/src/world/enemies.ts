@@ -866,21 +866,21 @@ const WORLD_SPAWN_PROTECT = 64;
 const SPAWN_MIN_DIST = 24; // "fora de vista" preferencialmente — 24-40 blocos do jogador
 const SPAWN_MAX_DIST = 40;
 
-function nearAnyVillage(loc: Vector3): boolean {
+export function nearAnyVillage(loc: Vector3): boolean {
   try {
     return allVillages().some((v) => distXZ(loc, v.center) < WITHIN_VILLAGE_DIST);
   } catch {
     return false;
   }
 }
-function nearWorldSpawn(loc: Vector3): boolean {
+export function nearWorldSpawn(loc: Vector3): boolean {
   const sp = world.getDefaultSpawnLocation();
   return distXZ(loc, sp) < WORLD_SPAWN_PROTECT;
 }
 
 /** acha um ponto a SPAWN_MIN_DIST..SPAWN_MAX_DIST do jogador, em chão sólido de verdade
  *  (nunca água/folhagem), longe de vila/spawn do mundo — usado por todo spawn natural. */
-function pickSpawnSpot(dim: Dimension, loc: Vector3): Vector3 | undefined {
+export function pickSpawnSpot(dim: Dimension, loc: Vector3): Vector3 | undefined {
   for (let tries = 0; tries < 6; tries++) {
     const ang = Math.random() * Math.PI * 2;
     const d = SPAWN_MIN_DIST + Math.random() * (SPAWN_MAX_DIST - SPAWN_MIN_DIST);

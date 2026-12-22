@@ -33,6 +33,7 @@ import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
 import { startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
+import { NOMADE_TIPOS, invocaNomade, startNomades } from "./quests/nomades";
 import { startPlacement } from "./world/placement";
 import { startBossNames } from "./boss/bossnames";
 import { allVillages, rebuildVillage, startVillages } from "./world/villages";
@@ -476,8 +477,12 @@ async function irParaLocal(p: Player, tipo: string): Promise<void> {
 }
 
 function invocarInimigo(p: Player, inimigo: string): void {
+  if (NOMADE_TIPOS.includes(inimigo)) {
+    msg(p, invocaNomade(p, inimigo) ? `§aNa estrada: ${inimigo}` : "§cSó no mundo normal. Para o reencontro, termine antes a história de um nômade.");
+    return;
+  }
   if (!ENEMY_KINDS.includes(inimigo)) {
-    msg(p, `§cinimigo desconhecido "${inimigo}". Válidos: §7${ENEMY_KINDS.join(", ")}`);
+    msg(p, `§cinimigo desconhecido "${inimigo}". Válidos: §7${[...NOMADE_TIPOS, ...ENEMY_KINDS].join(", ")}`);
     return;
   }
   try {
@@ -516,6 +521,7 @@ function start() {
   startExpeditions();
   startQuests();
   startChains();
+  startNomades();
   startPlacement();
   startBossNames();
   startVillages();

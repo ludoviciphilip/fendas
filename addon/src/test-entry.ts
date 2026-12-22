@@ -15,6 +15,7 @@ import "./test/sim_terreno";
 import "./test/bench_realm";
 import "./test/sim_natural";
 import "./test/sim_cacadas";
+import "./test/sim_nomades";
 import "./test/sim_estruturas";
 import "./test/sim_raras";
 import "./test/sim_masmorras";

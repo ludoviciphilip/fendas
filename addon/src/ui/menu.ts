@@ -16,6 +16,7 @@ import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
 import { ato1Text } from "../quests/ato1";
 import { activeChainLines } from "../quests/chains";
+import { notasEstrada } from "../quests/nomades";
 import { repBar } from "../races/reputation";
 import { nearbySites } from "../world/placement";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
@@ -232,7 +233,8 @@ export async function openDiario(p: Player): Promise<void> {
     .button("Povos §8(reputação)", ICON.emblema)
     .button(d.mestre ? "Ofícios" : "§eOfícios §8(novo!)", "textures/items/iron_axe")
     .button("Opções", ICON.opcoes)
-    .button("Como jogar", ICON.ajuda);
+    .button("Como jogar", ICON.ajuda)
+    .button("Gente da estrada", "textures/items/book_writable");
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
   switch (res.selection) {
@@ -254,6 +256,9 @@ export async function openDiario(p: Player): Promise<void> {
       return optionsMenu(p);
     case 7:
       return helpMenu(p);
+    case 8:
+      await new ActionFormData().title("Gente da estrada").body(notasEstrada(p)).button("§7Voltar").show(p);
+      return openDiario(p);
   }
 }
 

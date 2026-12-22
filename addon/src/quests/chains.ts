@@ -339,7 +339,7 @@ function cleanupChainSpawn(p: Player, id: string) {
 }
 
 /** chão de verdade na coluna, atravessando copa, tronco e plantas (florestas densas só têm folha no topo) */
-function groundSpot(dim: Dimension, x: number, z: number): Vector3 | undefined {
+export function groundSpot(dim: Dimension, x: number, z: number): Vector3 | undefined {
   try {
     const top = dim.getTopmostBlock({ x, z });
     if (!top || top.y > 310) return undefined;
