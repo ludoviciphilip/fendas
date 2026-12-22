@@ -39,6 +39,17 @@ export interface RT {
   dashCdUntil: number;
   slideUntil: number;
   mantleCdUntil: number;
+  // ---- v0.13: golpes especiais (combat/golpes.ts) ----
+  /** número do golpe atual; quando e em quem o clique acertou por último */
+  golpe: number;
+  acertouEm: number;
+  /** o dano em curso é do impacto agendado, não do clique */
+  doMod?: boolean;
+  acertouQuem: string;
+  correuEm: number;
+  carga: number;
+  contraAtaque: number;
+  especial?: { mult: number; postura: number; ate: number };
 }
 const rts = new Map<string, RT>();
 
@@ -76,6 +87,12 @@ export function getRT(p: Player): RT {
       dashCdUntil: 0,
       slideUntil: 0,
       mantleCdUntil: 0,
+      golpe: 0,
+      acertouEm: -9999,
+      acertouQuem: "",
+      correuEm: -9999,
+      carga: 0,
+      contraAtaque: -1,
     };
     rts.set(p.id, r);
   }

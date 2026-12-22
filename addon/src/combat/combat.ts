@@ -29,6 +29,7 @@ import {
   up,
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
+import { agendaImpacto, qualEspecial, startGolpes } from "./golpes";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
@@ -310,7 +311,16 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       if (d.cls === "monge" && !mainhand) base = Math.max(base, 6) * (1 + 0.02 * (total(d, "des") - 1));
       ev.damage = base;
       mult *= weaponMult(ap, mainhand); // v0.8: escalonamento da arma (letras E..S)
-      const heavy = t < r.heavyUntil;
+      if (!r.doMod) {
+        r.acertouEm = t; // vale mesmo se o dano chegar um instante antes do evento do clique
+        r.acertouQuem = target.id;
+      }
+      const esp = r.especial && t <= r.especial.ate ? r.especial : undefined;
+      if (esp) {
+        mult *= esp.mult;
+        addPosture(target, esp.postura);
+      }
+      const heavy = !esp && t < r.heavyUntil;
       if (heavy) mult *= HEAVY_MULT;
       if (t < r.weakUntil || exhausted(ap)) mult *= WEAK_MULT;
       if (isBehind(ap, target)) {
@@ -330,7 +340,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       // v0.4: combo de golpes leves (janela de ritmo lida no playerSwingStart)
       let comboFam: WeaponFamily | undefined;
       let comboStepUsed = 0;
-      if (!heavy && t <= r.pendingExpiry && r.pendingFamily) {
+      if (!esp && !heavy && t <= r.pendingExpiry && r.pendingFamily) {
         comboFam = FAM[r.pendingFamily];
         comboStepUsed = r.pendingStep;
         if (comboFam) {
@@ -338,7 +348,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
           mult *= comboFam.dmgMult[idx];
           addPosture(target, comboFam.postureAdd[idx]);
         }
-      } else if (!heavy) {
+      } else if (!heavy && !esp) {
         addPosture(target, 8);
       }
       if (heavy) addPosture(target, 35 + 2 * total(d, "for"));
@@ -597,6 +607,7 @@ function tryMantle(p: Player) {
 
 // --------------- laço ---------------
 export function startCombat() {
+  startGolpes();
   world.beforeEvents.entityHurt.subscribe(onHurtBefore);
 
   world.afterEvents.entityDie.subscribe((ev) => {
@@ -611,12 +622,31 @@ export function startCombat() {
     const r = getRT(p);
     const t = now();
     const heavy = p.isSneaking;
+    const tipo = weaponFamily(ev.heldItemStack);
+    const esp = qualEspecial(r, tipo.id, heavy, t);
+    if (esp) {
+      const marca = () => (r.especial = { mult: esp.mult, postura: esp.postura, ate: now() + 2 });
+      marca();
+      Object.assign(r, { heavyUntil: 0, comboStep: 0, pendingExpiry: 0, lastSwingTick: t, carga: 0 });
+      agendaImpacto(p, tipo.id, esp, false, marca);
+      system.run(() => {
+        playAct(p, esp.act);
+        swingTrail(p, esp.act as never, tipo.color, esp.mult > 2);
+        hitFeel(p, esp.mult > 2 ? "heavy" : "combo");
+      });
+      if (exhausted(p) || !spendSt(p, esp.custo)) r.weakUntil = now() + 10;
+      return;
+    }
+    r.especial = undefined;
     let cost = heavy ? COST.heavy : COST.light;
     if (heavy && d.cls === "guerreiro") cost *= 0.8;
     if (!heavy && t < r.beastUntil) cost *= 0.5;
     if (heavy) {
       r.heavyUntil = t + 8;
       r.comboStep = 0; // golpe pesado quebra a sequência de golpes leves
+      r.lastSwingTick = t;
+      r.carga = 0;
+      agendaImpacto(p, tipo.id, undefined, true, () => (r.heavyUntil = now() + 1));
       const mainhandHeavy = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
       const heavyFam = weaponFamily(mainhandHeavy);
       system.run(() => {
@@ -650,6 +680,7 @@ export function startCombat() {
       r.pendingStep = step;
       r.pendingFamily = fam.id;
       r.pendingExpiry = t + 4;
+      if (!spam) agendaImpacto(p, tipo.id, undefined, false, () => (r.pendingExpiry = now() + 1));
       if (spam) cost *= 1.4; // custa mais e não progride: pune o botão-espeto
       const big = step === fam.steps;
       const actId = big ? finisherActId(fam.id) : comboActId(fam.id, step);

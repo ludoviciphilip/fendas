@@ -195,6 +195,7 @@ function wantedHold(p: Player, fam: string | undefined): string {
   const t = now();
   const fight = !!lockTarget(p) || t - r.lastCombat < 140 || t - r.lastSwingTick < 140;
   const pf = PFX[fam];
+  if (r.carga >= 4) return `${pf}_charge`; // só cresce em armas com golpe carregado
   if (fam === "fists") return fight ? "hold_f_guard" : "none";
   return fight ? `hold_${pf}_guard` : "none"; // "carry" (no ombro) volta depois da calibração
 }
