@@ -1,0 +1,19 @@
+{
+  "entity": "carcereiro_escudo",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.carcereiro_escudo",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "carcereiro_escudo",
+    "glow": "carcereiro_escudo_glow",
+    "mer": "carcereiro_escudo_mer"
+  }
+}
