@@ -1,0 +1,35 @@
+{
+ "footprint": 16,
+ "props": [
+  {
+   "id": "torre_mago_arvore1",
+   "dx": -11,
+   "dz": 3,
+   "facing": 0
+  },
+  {
+   "id": "torre_mago_arvore2",
+   "dx": -11,
+   "dz": -4,
+   "facing": 0
+  },
+  {
+   "id": "torre_mago_arvore1",
+   "dx": 11,
+   "dz": -4,
+   "facing": 0
+  },
+  {
+   "id": "torre_mago_arvore2",
+   "dx": 8,
+   "dz": -10,
+   "facing": 0
+  },
+  {
+   "id": "torre_mago_arvore2",
+   "dx": 4,
+   "dz": 11,
+   "facing": 0
+  }
+ ]
+}

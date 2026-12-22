@@ -1,0 +1,79 @@
+{
+ "footprint": 16,
+ "landmark": "torre_mago_torre",
+ "buildings": [
+  {
+   "id": "torre_mago_torre",
+   "dx": 0,
+   "dz": 0,
+   "facing": 0
+  }
+ ],
+ "props": [
+  {
+   "id": "torre_mago_ruina",
+   "dx": -9,
+   "dz": -8,
+   "facing": 0
+  },
+  {
+   "id": "torre_mago_ruina",
+   "dx": 10,
+   "dz": 6,
+   "facing": 1
+  },
+  {
+   "id": "torre_mago_ruina",
+   "dx": -6,
+   "dz": 11,
+   "facing": 2
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:grass_block",
+   "weight": 36
+  },
+  {
+   "block": "minecraft:podzol",
+   "weight": 24
+  },
+  {
+   "block": "minecraft:moss_block",
+   "weight": 20
+  },
+  {
+   "block": "minecraft:coarse_dirt",
+   "weight": 14
+  },
+  {
+   "block": "minecraft:mossy_cobblestone",
+   "weight": 6
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    0,
+    -15
+   ],
+   "to": [
+    0,
+    -7
+   ],
+   "block": "minecraft:mossy_cobblestone"
+  },
+  {
+   "from": [
+    -1,
+    -11
+   ],
+   "to": [
+    -1,
+    -8
+   ],
+   "block": "minecraft:cracked_stone_bricks"
+  }
+ ],
+ "notes": "Torre do mago; gerado por art/vilas/torre_mago.py"
+}
