@@ -32,6 +32,7 @@ ACTS = [
     "f_c1", "f_c2", "f_c3", "f_fin", "f_heavy",
     "dodge", "dash", "slide", "mantle", "parry",
     "cast_forward", "cast_raise", "roar", "slam", "palm", "volley",  # já existem em fendas_player.animation.json
+    "s_run", "s_dodge", "s_charge", "s_charged",
 ]
 # ids com clipe próprio gerado por este script (as 6 de conjuração ficam no outro arquivo)
 GEN_IDS = [a for a in ACTS if a not in ("none", "cast_forward", "cast_raise", "roar", "slam", "palm", "volley")]
@@ -350,6 +351,8 @@ from weapon_moves import MOVES as WEAPON, HOLDS  # golpes de arma escritos à m�
 
 anims = {}
 for act in GEN_IDS:
+    if act in HOLDS:  # postura em loop (s_charge): entra no laço de HOLDS
+        continue
     if act in WEAPON:
         L, bones = WEAPON[act]
         anims[f"animation.fendas.{act}"] = {"animation_length": L, "bones": bones}

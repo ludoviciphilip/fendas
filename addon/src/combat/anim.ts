@@ -52,6 +52,7 @@ export const ACTS = [
   "f_c1", "f_c2", "f_c3", "f_fin", "f_heavy",
   "dodge", "dash", "slide", "mantle", "parry",
   "cast_forward", "cast_raise", "roar", "slam", "palm", "volley",
+  "s_run", "s_dodge", "s_charge", "s_charged",
 ] as const;
 export type ActName = (typeof ACTS)[number];
 const ACT_INDEX: Record<string, number> = Object.fromEntries(ACTS.map((a, i) => [a, i]));

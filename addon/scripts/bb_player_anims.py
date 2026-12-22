@@ -80,6 +80,7 @@ def _unmirror_clip(clip):
 CALM = {"rightArm": 0.72, "leftArm": 0.55, "rightItem": 0.55, "leftItem": 0.55, "body": 0.75,
         "head": 0.45, "rightLeg": 0.6, "leftLeg": 0.6}
 CALM_DEFAULT = 0.7
+NO_CALM = {"s_run", "s_dodge", "s_charge", "s_charged"}
 
 
 def _calm_track(tr, k):
@@ -116,7 +117,9 @@ def _calm_track(tr, k):
 
 
 def _calm_clip(bones, short):
-    if short.startswith("hold_"):
+    # s_run/s_dodge/s_charge/s_charged começam fora da guarda e terminam nela: escalar em torno da 1ª pose
+    # estragaria o fim; a amplitude deles já foi autorada calma.
+    if short.startswith("hold_") or short in NO_CALM:
         return bones
     for b, ch in bones.items():
         k = CALM.get(b, CALM_DEFAULT)
