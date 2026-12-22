@@ -181,27 +181,25 @@ def torre_alta():
             if x in (1, 7) or z in (1, 7):
                 canto_ = x in (1, 7) and z in (1, 7)
                 if canto_:
-                    for y in range(D + 1, D + 4):
-                        tora(b, x, y, z, "stripped_oak_log")
+                    for y in range(D + 1, D + 3):
+                        b.set(x, y, z, "spruce_fence")
                 else:
-                    put(b, r, x, D + 1, z, TABUA) if (x + z) % 3 else b.set(x, D + 1, z, "spruce_fence")
+                    b.set(x, D + 1, z, "spruce_fence")
     for x in range(2, 7):  # saia sob o convés
         for z, h in ((1, "s"), (7, "n")):
             b.stair(x, D - 1, z, "dark_oak_stairs", h, top=True)
-    telhado_piramide(b, r, 4, 4, 4, D + 4, "dark_oak", "spruce")
-    # segundo andar de telhado
-    for x, z in ((3, 3), (5, 3), (3, 5), (5, 5)):
-        b.set(x, D + 7, z, "spruce_fence")
-    for x in range(2, 7):
-        for z in range(2, 7):
-            if x in (2, 6) or z in (2, 6):
-                b.slab(x, D + 8, z, "dark_oak_slab", top=True)
-            else:
-                put(b, r, x, D + 8, z, TABUA)
-    for x in range(3, 6):
-        for z in range(3, 6):
-            b.slab(x, D + 9, z, "spruce_slab")
-    lanterna(b, 2, D + 3, 1, True); lanterna(b, 6, D + 3, 1, True)
+    for x, z in ((2, 2), (6, 2), (2, 6), (6, 6)):  # postes finos até o telhado, deixando o convés aberto
+        for y in range(D + 1, D + 5):
+            tora(b, x, y, z, "stripped_spruce_log")
+    for x in (1, 7):
+        for z in (1, 7):
+            b.set(x, D + 3, z, "air")
+    for i in range(2, 7):
+        for x, z, ax in ((i, 2, "x"), (i, 6, "x"), (2, i, "z"), (6, i, "z")):
+            tora(b, x, D + 4, z, "stripped_oak_log", ax)
+    telhado_piramide(b, r, 4, 4, 3, D + 5, "dark_oak", "spruce")
+    b.set(4, D + 9, 4, "spruce_fence")
+    lanterna(b, 3, D + 3, 2, True); lanterna(b, 5, D + 3, 2, True)
     marco(b, "guard", 3, D + 1, 3)
     return finalizar(b)
 
@@ -232,7 +230,7 @@ def telhado_piramide(b, r, cx, cz, hw, y, escura, clara):
 def torre_fundo():
     """do fundo: base de pedra remendada, corpo de madeira, convés com telhado largo; baú no alto"""
     r = random.Random(52)
-    b = nova(P + "torre_vigia2", 9, 19, 9)
+    b = nova(P + "torre_vigia2", 9, 20, 9)
     D = 10
     chao(b, r, 1, 1, 7, 7)
     for x in range(2, 7):
@@ -262,18 +260,17 @@ def torre_fundo():
     for x in range(1, 8):
         for z in range(1, 8):
             if x in (1, 7) or z in (1, 7):
-                if x in (1, 7) and z in (1, 7):
-                    for y in range(D + 1, D + 4):
-                        tora(b, x, y, z, "oak_log")
-                else:
-                    b.set(x, D + 1, z, "spruce_fence")
+                b.set(x, D + 1, z, "spruce_fence")
     for x in (2, 3, 5, 6):
         b.stair(x, D - 1, 1, "spruce_stairs", "s", top=True)
-    telhado_piramide(b, r, 4, 4, 4, D + 4, "dark_oak", "spruce")
-    for x in (1, 7):
-        for z in (1, 7):
-            tora(b, x, D + 4, z, "oak_log")
-    b.set(4, D + 8, 4, "spruce_fence")
+    for x, z in ((2, 2), (6, 2), (2, 6), (6, 6)):
+        for y in range(D + 1, D + 4):
+            tora(b, x, y, z, "oak_log")
+    for i in range(2, 7):
+        for x, z, ax in ((i, 2, "x"), (i, 6, "x"), (2, i, "z"), (6, i, "z")):
+            tora(b, x, D + 4, z, "stripped_spruce_log", ax)
+    telhado_piramide(b, r, 4, 4, 3, D + 5, "dark_oak", "spruce")
+    b.set(4, D + 9, 4, "spruce_fence")
     bau(b, 2, D + 1, 5, "north")
     barril(b, 6, D + 1, 6); barril(b, 6, D + 1, 5)
     lanterna(b, 6, D + 2, 6)

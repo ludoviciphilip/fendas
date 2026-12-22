@@ -159,16 +159,16 @@ def vigia():
     for x in range(0, 6):
         for z in range(0, 7):
             if z in (0, 6):
-                b.slab(x, 10, z, "birch_slab" if x in (1, 4) else "pale_oak_slab")
+                b.slab(x, 10, z, "spruce_slab" if x in (1, 4) else "birch_slab")
             elif (x, z) in ((1, 2), (4, 4), (4, 1)):
-                b.set(x, 10, z, "light_gray_wool")
+                b.set(x, 10, z, "brown_wool")
             else:
-                b.slab(x, 10, z, "pale_oak_slab", top=True)
+                b.slab(x, 10, z, "birch_slab" if (x + 2 * z) % 5 else "spruce_slab", top=True)
         for z in (2, 3, 4):
-            b.slab(x, 11, z, "birch_slab" if (x, z) in ((2, 3), (5, 2)) else "pale_oak_slab")
+            b.slab(x, 11, z, "spruce_slab" if (x, z) in ((2, 3), (5, 2), (0, 4)) else "birch_slab")
     for x, z in ((0, 1), (0, 5), (5, 1), (5, 5)):
         b.set(x, 10, z, "spruce_fence")
-    for x, m in ((0, "pale_oak"), (2, "birch"), (3, "pale_oak"), (5, "pale_oak")):  # franja rasgada
+    for x, m in ((0, "birch"), (2, "spruce"), (3, "birch"), (5, "birch")):  # franja rasgada
         alcapao(b, x, 9, 0, m, 2)
     for x, z in ((1, 6), (4, 6)):
         alcapao(b, x, 9, z, "birch", 3)
@@ -310,8 +310,8 @@ def layout():
     return {
         "footprint": 18,
         "landmark": P + "fogueira",
-        "buildings": [q("tenda1", 11, -2, 1), q("tenda2", 8, 9, 0), q("tenda3", -11, 1, 3), q("vigia", -3, 12, 0)],
-        "props": [q("fogueira", 0, -1), q("carroca", -7, -10), q("estacas", -13, 8), q("estacas", 5, 15), q("estacas", -14, -7, 1),
+        "buildings": [q("tenda1", 11, -1, 0), q("tenda2", 8, 9, 0), q("tenda3", -11, 0, 0), q("vigia", -3, 12, 0)],
+        "props": [q("fogueira", 0, -1), q("carroca", -7, -10), q("estacas", -13, 9), q("estacas", 5, 15), q("estacas", -14, -8, 1),
                   q("cerca", 9, -11), q("cerca", -1, -15, 2), q("espantalho", 4, -11), q("espantalho", -6, -15),
                   q("caixotes", 14, 5, 1), q("caixotes", -11, 11), q("varal", 8, 4)],
         "ground": [{"block": "minecraft:grass_block", "weight": 36}, {"block": "minecraft:coarse_dirt", "weight": 28},

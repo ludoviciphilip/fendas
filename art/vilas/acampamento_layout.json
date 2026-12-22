@@ -5,8 +5,8 @@
   {
    "id": "acampamento_tenda1",
    "dx": 11,
-   "dz": -2,
-   "facing": 1
+   "dz": -1,
+   "facing": 0
   },
   {
    "id": "acampamento_tenda2",
@@ -17,8 +17,8 @@
   {
    "id": "acampamento_tenda3",
    "dx": -11,
-   "dz": 1,
-   "facing": 3
+   "dz": 0,
+   "facing": 0
   },
   {
    "id": "acampamento_vigia",
@@ -43,7 +43,7 @@
   {
    "id": "acampamento_estacas",
    "dx": -13,
-   "dz": 8,
+   "dz": 9,
    "facing": 0
   },
   {
@@ -55,7 +55,7 @@
   {
    "id": "acampamento_estacas",
    "dx": -14,
-   "dz": -7,
+   "dz": -8,
    "facing": 1
   },
   {
