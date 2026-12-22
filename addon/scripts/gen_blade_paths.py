@@ -5,6 +5,7 @@ encantamento usam isso para seguir a lâmina de verdade. Rodar depois de gen_pla
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anim_eval as ae
+from lamina import lamina_em
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = json.load(open(os.path.join(HERE, "..", "RP/animations/fendas_player_acts.animation.json")))["animations"]
@@ -17,7 +18,7 @@ for full, anim in A.items():
     n = 1 if anim.get("loop") else int(round(L * 20)) + 1
     samples = []
     for i in range(n):
-        b, t = ae.blade_at(anim, min(L, i / 20))
+        b, t = lamina_em(anim, min(L, i / 20), not anim.get("loop"))
         samples.append(b + t)
     out[name] = samples
 # v0.11.4: clipes do Blockbench (catmullrom) têm antecipação/overshoot/assentamento — amostrados a 20 Hz a fita
@@ -30,7 +31,7 @@ for full, anim in A.items():
         continue
     L = float(anim.get("animation_length", 0.5))
     n = int(round(L * 60)) + 1
-    pts = [sum(ae.blade_at(anim, min(L, i / 60)), []) if False else (lambda bt: bt[0] + bt[1])(ae.blade_at(anim, min(L, i / 60))) for i in range(n)]
+    pts = [sum(lamina_em(anim, min(L, i / 60)), []) for i in range(n)]
     tip = [q[3:6] for q in pts]
     vel = [[tip[i + 1][j] - tip[i][j] for j in range(3)] for i in range(n - 1)]
     sp = [math.sqrt(sum(c * c for c in v)) for v in vel]

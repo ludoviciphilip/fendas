@@ -44,7 +44,7 @@ export const TIPOS: Record<string, TipoArma> = {
 /** tick da animação em que a lâmina passa na frente do corpo (medido em blade_paths.ts); a animação começa 1 tick depois do clique.
  *  Lança, tridente e punhos ainda acertam no clique: entram aqui quando ganharem os golpes próprios. */
 export const IMPACTO: Record<string, number> = {
-  s_c1: 4, s_c2: 3, s_c3: 3, s_fin: 8, s_heavy: 9, s_run: 6, s_dodge: 4, s_charged: 6,
+  s_c1: 5, s_c2: 5, s_c3: 5, s_fin: 9, s_heavy: 9, s_run: 6, s_dodge: 4, s_charged: 6,
   a_c1: 4, a_c2: 4, a_fin: 14, a_heavy: 11,
   m_c1: 4, m_fin: 8, m_heavy: 10,
 };
