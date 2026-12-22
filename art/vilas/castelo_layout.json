@@ -77,19 +77,19 @@
  "ground": [
   {
    "block": "minecraft:grass_block",
-   "weight": 34
+   "weight": 14
   },
   {
    "block": "minecraft:coarse_dirt",
-   "weight": 28
+   "weight": 36
   },
   {
    "block": "minecraft:podzol",
-   "weight": 22
+   "weight": 32
   },
   {
    "block": "minecraft:dirt_with_roots",
-   "weight": 10
+   "weight": 12
   },
   {
    "block": "minecraft:mossy_cobblestone",
