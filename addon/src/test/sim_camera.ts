@@ -1,7 +1,7 @@
 /** Testes de câmera/game-feel com jogador simulado: scriptevent fendas:simcam */
 import { ControlScheme, Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { guinadaDaCamera, recuoDaTrava, setCameraTrava, viraParaAlvo } from "../combat/camera_acao";
-import { lockTarget, toggleLock } from "../combat/lockon";
+import { lockTarget, toggleLock, trocaAlvo } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
@@ -61,6 +61,37 @@ async function testaAcao(p: Player) {
   const quer = (Math.atan2(-(c.location.x - p.location.x), c.location.z - p.location.z) * 180) / Math.PI;
   check("câmera olha para o alvo", Math.abs(((g - quer + 540) % 360) - 180) < 8, `${g.toFixed(0)} x ${quer.toFixed(0)}`);
   check("com chefe, a câmera presa também abre", recuoDaTrava(p) > 6, recuoDaTrava(p).toFixed(1));
+  // três alvos: chefe a leste (x+), um de cada lado
+  const pl = p.location;
+  const dir = p.dimension.spawnEntity("minecraft:zombie", { x: pl.x + 6, y: pl.y, z: pl.z + 5 });
+  const esq = p.dimension.spawnEntity("minecraft:zombie", { x: pl.x + 6, y: pl.y, z: pl.z - 5 });
+  for (const z of [dir, esq]) z.addEffect("slowness", 400, { amplifier: 200 });
+  await wait(2);
+  check("troca para a direita", trocaAlvo(p, 1) && lockTarget(p)?.id === dir.id);
+  await wait(3);
+  const meio = guinadaDaCamera(p) ?? 0;
+  await wait(15);
+  const fim = guinadaDaCamera(p) ?? 0;
+  check("a câmera desliza até o novo alvo", Math.abs(meio - fim) > 3, `${meio.toFixed(0)} -> ${fim.toFixed(0)}`);
+  check("troca para a esquerda volta ao chefe", trocaAlvo(p, -1) && lockTarget(p)?.id === c.id);
+  check("de novo à esquerda", trocaAlvo(p, -1) && lockTarget(p)?.id === esq.id);
+  await wait(16);
+  check("parado e sem mouse, não troca sozinho", lockTarget(p)?.id === esq.id);
+  const y0 = p.getRotation().y;
+  for (let i = 1; i <= 6; i++) {
+    p.setRotation({ x: 0, y: y0 + i * 8 });
+    await wait(1);
+  }
+  check("puxão do mouse para a direita troca", lockTarget(p)?.id !== esq.id, lockTarget(p)?.typeId);
+  await wait(20);
+  if (lockTarget(p)?.id !== dir.id) trocaAlvo(p, 1);
+  dir.kill();
+  await wait(5);
+  check("alvo morto passa para o próximo", !!lockTarget(p) && lockTarget(p)!.id !== dir.id, lockTarget(p)?.typeId);
+  if (lockTarget(p)?.id !== c.id) trocaAlvo(p, 1);
+  esq.remove();
+  check("volta ao chefe", lockTarget(p)?.id === c.id);
+  await wait(16);
   p.teleport(p.location, { rotation: { x: 0, y: g + 120 } });
   await wait(2);
   viraParaAlvo(p);

@@ -101,6 +101,52 @@ export function toggleLock(p: Player) {
   } catch {}
 }
 
+function aVista(p: Player, e: Entity): boolean {
+  try {
+    const o = p.getHeadLocation(), a = aimPoint(e);
+    const d = { x: a.x - o.x, y: a.y - o.y, z: a.z - o.z };
+    return !p.dimension.getBlockFromRay(o, d, { maxDistance: Math.hypot(d.x, d.y, d.z), includePassableBlocks: false });
+  } catch {
+    return true;
+  }
+}
+function prende(p: Player, e: Entity) {
+  locks.set(p.id, { target: e, lostTicks: 0 });
+  try {
+    p.playSound("random.click", { pitch: 1.6, volume: 0.6 });
+  } catch {}
+}
+/** passa a trava para o inimigo mais próximo do lado pedido da tela (1 = direita, -1 = esquerda) */
+export function trocaAlvo(p: Player, lado: 1 | -1): boolean {
+  const atual = lockTarget(p);
+  if (!atual?.isValid) return false;
+  const ref = anglesTo(p, aimPoint(atual)).yaw;
+  let melhor: Entity | undefined;
+  let nota = 1e9;
+  for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
+    if (e.id === p.id || e.id === atual.id || !isEnemy(e) || !living(e)) continue;
+    const ang = wrap(anglesTo(p, aimPoint(e)).yaw - ref) * lado;
+    if (ang < 1 || ang > 150) continue;
+    const n = ang + Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z) * 1.5;
+    if (n < nota && aVista(p, e)) {
+      nota = n;
+      melhor = e;
+    }
+  }
+  if (melhor) prende(p, melhor);
+  return !!melhor;
+}
+/** o alvo morreu: passa para o inimigo mais perto que já está na luta */
+function proximoAlvo(p: Player): boolean {
+  const L = p.dimension
+    .getEntities({ location: p.location, maxDistance: 12 })
+    .filter((e) => isEnemy(e) && living(e))
+    .sort((a, b) => Math.hypot(a.location.x - p.location.x, a.location.z - p.location.z) - Math.hypot(b.location.x - p.location.x, b.location.z - p.location.z));
+  const e = L.find((q) => aVista(p, q));
+  if (e) prende(p, e);
+  return !!e;
+}
+
 // assistência de mira nativa (puxa a mira suavemente para monstros) enquanto travado
 let assistReady = false;
 function registerAssist() {
@@ -149,7 +195,10 @@ export function onSneakTap(p: Player) {
   arr.push(t);
   if (arr.length >= need) {
     taps.set(p.id, []);
-    toggleLock(p);
+    const x = locks.has(p.id) ? p.inputInfo.getMovementVector().x : 0; // + = esquerda
+    if (Math.abs(x) > 0.5) {
+      if (!trocaAlvo(p, x > 0 ? -1 : 1)) p.onScreenDisplay.setActionBar("§7Nenhum inimigo desse lado.");
+    } else toggleLock(p);
     return true;
   }
   taps.set(p.id, arr);
@@ -180,7 +229,7 @@ export function startLockOn() {
       }
       const e = L.target;
       if (!living(e) || e.dimension.id !== p.dimension.id) {
-        release(p, "§7Alvo perdido.");
+        if (!proximoAlvo(p)) release(p, "§7Alvo perdido.");
         continue;
       }
       const dist = Math.hypot(e.location.x - p.location.x, e.location.y - p.location.y, e.location.z - p.location.z);

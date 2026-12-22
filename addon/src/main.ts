@@ -16,7 +16,7 @@ import { runVitrine, startVitrine } from "./test/vitrine";
 import { startSoulbound } from "./core/soulbound";
 import { startOficios } from "./oficios/oficios";
 import { startCameraSystem } from "./core/camera";
-import { alternaCameraTrava, startCameraAcao } from "./combat/camera_acao";
+import { alternaCameraTrava, medeMouse, startCameraAcao } from "./combat/camera_acao";
 import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
@@ -150,6 +150,10 @@ system.beforeEvents.startup.subscribe((ev) => {
   cr.registerCommand(
     { name: "fendas:cameratrava", description: "Câmera presa no alvo travado (liga e desliga)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
     (origin) => asPlayer(origin, (p) => alternaCameraTrava(p))
+  );
+  cr.registerCommand(
+    { name: "fendas:testemouse", description: "Mede se o mouse chega ao servidor com a câmera presa (diagnóstico)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => medeMouse(p))
   );
   cr.registerCommand(
     { name: "fendas:animteste", description: "Testa as animações próprias (diagnóstico)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },

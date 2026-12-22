@@ -66,8 +66,11 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 ## Câmera (0.13.6)
 - [x] Câmera de ação aprovada (Luis, 22/12): "bem melhor do que a antiga"; abre bem com chefe.
 - [x] Câmera presa no alvo é fluida, sem tremor nem atraso (Luis, 22/12).
-- [ ] Com ela, W vai até o inimigo e A/D andam em volta?
-- [ ] Ela se afasta ao travar no Rei Sitiado?
+- [x] (Luis, 22/12: "ficou mto melhor, bem fluido") Com ela, W vai até o inimigo e A/D andam em volta?
+- [x] (Luis, 22/12) Ela se afasta ao travar no Rei Sitiado?
 - [ ] Ao atacar andando de lado, o personagem vira para o inimigo sem tranco? E no servidor com um amigo de fora?
 - [ ] A esquiva vai para o lado apertado na tela?
 - [ ] Decidir se vira padrão do mod.
+- [ ] 0.13.7: trocar de alvo com o mouse, parado. Se não funcionar, `/fendas:testemouse` mede o que chega ao servidor.
+- [ ] 0.13.7: segurando A ou D, agachar 2× troca para o inimigo daquele lado; sem direção, solta a mira.
+- [ ] 0.13.7: quando o alvo morre, a mira passa para o próximo inimigo perto.

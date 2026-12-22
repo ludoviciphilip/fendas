@@ -6,7 +6,7 @@
 import { ControlScheme, EasingType, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { camAtual, camOcupada, getCameraMode, reapplyCameraMode, vaiPara } from "../core/camera";
 import { isEnemy, living, log, msg } from "../core/util";
-import { lockTarget } from "./lockon";
+import { lockTarget, trocaAlvo } from "./lockon";
 import { getRT } from "./state";
 
 export type Plano = "explora" | "luta" | "chefe" | "carga";
@@ -58,6 +58,13 @@ interface Trava {
   /** do alvo para o jogador, no chão */
   dir: { x: number; z: number };
   avisou?: boolean;
+  alvo: string;
+  /** tick da última troca de alvo: a câmera desliza até o novo */
+  troca: number;
+  foco?: Vector3;
+  /** leitura do mouse */
+  parado: number;
+  yaw: number[];
 }
 const ativa = new Map<string, Trava>();
 
@@ -91,6 +98,7 @@ export function viraParaAlvo(p: Player) {
   if (y === undefined || !p.isOnGround) return; // no ar, o teleporte mataria o salto
   const r = p.getRotation();
   if (Math.abs(((y - r.y + 540) % 360) - 180) < 25) return;
+  viradoEm.set(p.id, system.currentTick);
   p.teleport(p.location, { rotation: { x: r.x, y } }); // keepVelocity não existe para jogador
 }
 
@@ -131,6 +139,42 @@ export function lugarDaTrava(p: Player, a: Pick<Trava, "recuo" | "altura" | "dir
   return { x: o.x + (v.x / m) * k, y: o.y + (v.y / m) * k, z: o.z + (v.z / m) * k };
 }
 
+const DESLIZA = 10; // ticks da câmera entre um alvo e outro
+const viradoEm = new Map<string, number>();
+/** Parado, só o mouse (ou o analógico direito) gira o corpo: um puxão para o lado troca de alvo.
+ *  Andando, o corpo segue o movimento e não dá para separar uma coisa da outra. */
+function leMouse(p: Player, a: Trava) {
+  const t = system.currentTick;
+  const m = p.inputInfo.getMovementVector();
+  a.parado = Math.hypot(m.x, m.y) < 0.05 && t - (viradoEm.get(p.id) ?? -99) > 6 ? a.parado + 1 : 0;
+  if (a.parado < 5) return void (a.yaw = []);
+  a.yaw.push(p.getRotation().y);
+  if (a.yaw.length > 5) a.yaw.shift();
+  const d = ((a.yaw[a.yaw.length - 1] - a.yaw[0] + 540) % 360) - 180;
+  if (Math.abs(d) < 14 || t - a.troca < 12) return;
+  a.yaw = [];
+  if (!trocaAlvo(p, d > 0 ? 1 : -1)) a.troca = t - DESLIZA; // ninguém desse lado: espera antes de tentar de novo
+}
+
+/** diagnóstico: o que o servidor enxerga quando o mouse mexe (10 s, vai para o log) */
+export function medeMouse(p: Player) {
+  if (!ativa.has(p.id)) return msg(p, "§7Ligue a câmera presa e trave em um inimigo antes.");
+  msg(p, "§e5 segundos parado§7: mexa só o mouse, para os dois lados. Depois, §e5 segundos segurando W§7 e mexendo o mouse.");
+  const t0 = system.currentTick;
+  const id = system.runInterval(() => {
+    const t = system.currentTick - t0;
+    if (!p.isValid || t > 220) {
+      system.clearRun(id);
+      if (p.isValid) msg(p, "§aPronto, medição salva.");
+      return;
+    }
+    if (t === 110) msg(p, "§eAgora segure W§7 e continue mexendo o mouse.");
+    if (t % 2) return;
+    const r = p.getRotation(), v = p.getViewDirection(), m = p.inputInfo.getMovementVector();
+    log("mouse", t, r.x.toFixed(1), r.y.toFixed(1), "|", v.x.toFixed(2), v.y.toFixed(2), v.z.toFixed(2), "|", m.x.toFixed(2), m.y.toFixed(2), "|", (guinadaDaCamera(p) ?? 0).toFixed(1));
+  }, 1);
+}
+
 export function quadroDaTrava(p: Player): boolean {
   const e = lockTarget(p);
   if (!e || !living(e)) return false;
@@ -139,17 +183,33 @@ export function quadroDaTrava(p: Player): boolean {
   if (!a) {
     const v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1;
     const pl = planoDe(p);
-    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], dir: { x: -v.x / n, z: -v.z / n } };
+    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
     ativa.set(p.id, a);
   }
-  if (l > 0.8) a.dir = { x: dx / l, z: dz / l }; // colado no alvo a direção enlouquece: mantém a última
+  const t = system.currentTick;
+  if (a.alvo !== e.id) {
+    a.alvo = e.id;
+    a.troca = t;
+  }
+  const k = Math.min(1, (t - a.troca + 1) / DESLIZA);
+  if (l > 0.8) {
+    // colado no alvo a direção enlouquece: mantém a última
+    const de = Math.atan2(a.dir.x, a.dir.z);
+    const falta = Math.atan2(dx, dz) - de;
+    const ang = de + Math.atan2(Math.sin(falta), Math.cos(falta)) * k;
+    a.dir = { x: Math.sin(ang), z: Math.cos(ang) };
+  }
+  leMouse(p, a);
   if (system.currentTick % 4 === 0) a.plano = planoDe(p);
   a.recuo += (RECUO[a.plano][0] - a.recuo) * 0.12;
   a.altura += (RECUO[a.plano][1] - a.altura) * 0.12;
   const h = e.getHeadLocation();
+  const f = { x: h.x, y: (h.y + e.location.y) / 2 + 0.2, z: h.z };
+  const g = a.foco ?? f;
+  a.foco = { x: g.x + (f.x - g.x) * k, y: g.y + (f.y - g.y) * k, z: g.z + (f.z - g.z) * k };
   p.camera.setCamera("fendas:trava", {
     location: lugarDaTrava(p, a),
-    facingLocation: { x: h.x, y: (h.y + e.location.y) / 2 + 0.2, z: h.z },
+    facingLocation: a.foco,
     easeOptions: { easeTime: 0.12, easeType: EasingType.Linear },
   });
   // o control_scheme do preset não pegou no cliente (vídeo do Luis, 22/12): o W seguia o corpo, não a câmera
@@ -180,6 +240,6 @@ export function startCameraAcao() {
     }
   }, 1);
   world.afterEvents.playerLeave.subscribe((ev) => {
-    for (const m of [abertaAte, ativa, camAtual, camOcupada]) m.delete(ev.playerId);
+    for (const m of [abertaAte, ativa, viradoEm, camAtual, camOcupada]) m.delete(ev.playerId);
   });
 }
