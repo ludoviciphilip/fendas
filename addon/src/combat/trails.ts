@@ -94,22 +94,15 @@ export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
         const tipPrev = relToWorld(p, s0, 3);
         const tan = norm(sub3(tip, tipPrev));
         const segLen = Math.hypot(tip.x - tipPrev.x, tip.y - tipPrev.y, tip.z - tipPrev.z);
-        // v0.6.2: faixa larga (crescente) — riscos do meio da lâmina até a ponta, mais grossos e duradouros nos golpes fortes
-        const life = big ? 0.42 : 0.3;
-        for (const f of [0.2, 0.35, 0.5, 0.64, 0.77, 0.89, 1]) {
-          const pt = add(base, mul(sub3(tip, base), f));
-          fx(dim, "fendas:streak", pt, { color: col, dir: tan, radius: Math.max(0.35, segLen * 1.7 * f), size: (big ? 0.24 : 0.16) * (0.45 + f * 0.7), life: life * (0.6 + 0.4 * f) });
-        }
-        // véu translúcido na cor (o "lençol" do arco) e núcleo branco na borda
-        fx(dim, "fendas:glow", add(base, mul(sub3(tip, base), 0.7)), { color: [col[0], col[1], col[2], big ? 0.35 : 0.22], size: big ? 1.3 : 0.9, life: 0.18 });
-        fx(dim, "fendas:streak", tip, { color: [1, 1, 1, 1], dir: tan, radius: Math.max(0.3, segLen * 1.8), size: big ? 0.09 : 0.06, life: 0.22 });
-        fx(dim, "fendas:trail", tip, { color: core, size: big ? 0.22 : 0.14, life: 0.22 });
+        // v0.13.1: um fio na ponta e uma sombra fina atrás dele. Véu, pontos e faíscas a cada passo cobriam o personagem
+        const len = Math.max(0.25, segLen * 1.5);
+        fx(dim, "fendas:streak", tip, { color: core, dir: tan, radius: len, size: big ? 0.07 : 0.045, life: big ? 0.24 : 0.17 });
+        fx(dim, "fendas:streak", add(base, mul(sub3(tip, base), 0.86)), { color: [col[0], col[1], col[2], big ? 0.45 : 0.3], dir: tan, radius: len * 0.9, size: big ? 0.15 : 0.1, life: big ? 0.18 : 0.12 });
         if (st) {
-          for (const f of [0.5, 0.8]) st.along(draw, add(base, mul(sub3(tip, base), f)), strength, true);
+          for (const f of [0.8]) st.along(draw, add(base, mul(sub3(tip, base), f)), strength, true);
           if (st.edge) st.edge(draw, add(tip, mul(sub3(tip, base), 0.12)), tan, big);
           if (sub === 1) flash(dim, tip, big ? 14 : 11, 3);
         }
-        if (Math.random() < (big ? 0.8 : 0.35)) fx(dim, "fendas:burst", tip, { color: col, count: big ? 4 : 2, speed: 3.5, size: 0.07 });
       }
     }, k);
   }

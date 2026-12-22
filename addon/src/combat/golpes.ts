@@ -1,7 +1,7 @@
 // Golpes especiais por tipo de arma (0.13): correndo, depois da esquiva e carregado; e o alcance de cada tipo.
 // O Minecraft só acerta no clique e até uns 3 blocos. Aqui, no momento do impacto da animação, o mod procura quem está
 // na frente dentro do alcance da arma, se o clique não acertou ninguém. Um tipo novo só precisa de uma linha em TIPOS.
-import { Entity, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
+import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { COL, dealDamage, enemiesNear, fx, log, now, sound } from "../core/util";
 import { weaponKind } from "../build/scaling";
 import { actNow } from "./anim";
@@ -15,8 +15,6 @@ export interface Especial {
   postura: number;
   custo: number;
   alcance: number;
-  /** ticks do clique até o impacto na animação */
-  impacto: number;
   /** passo à frente, só no chão */
   avanco: number;
   /** meio ângulo do golpe, em graus */
@@ -26,21 +24,37 @@ export interface Especial {
 }
 interface TipoArma {
   alcance: number;
-  /** ticks até o impacto do golpe leve e do pesado */
-  impacto: [leve: number, pesado: number];
+  /** procura alvo além do alcance do jogo; sem isto, o tipo só acerta quem o clique acertou */
+  procura: boolean;
   especiais: Partial<Record<Tipo, Especial>>;
 }
 export const TIPOS: Record<string, TipoArma> = {
   sword: {
     alcance: 3.6,
-    impacto: [3, 6],
+    procura: true,
     especiais: {
-      correndo: { act: "s_run", mult: 1.35, postura: 20, custo: 18, alcance: 4.4, impacto: 6, avanco: 0.5, abertura: 35 },
-      esquiva: { act: "s_dodge", mult: 1.25, postura: 14, custo: 10, alcance: 3.6, impacto: 4, avanco: 0.3, abertura: 50 },
-      carregado: { act: "s_charged", mult: 2.3, postura: 60, custo: 38, alcance: 4.4, impacto: 7, avanco: 0.35, abertura: 45, area: 0.5 },
+      correndo: { act: "s_run", mult: 1.35, postura: 20, custo: 18, alcance: 4.4, avanco: 0.5, abertura: 35 },
+      esquiva: { act: "s_dodge", mult: 1.25, postura: 14, custo: 10, alcance: 3.6, avanco: 0.3, abertura: 50 },
+      carregado: { act: "s_charged", mult: 2.3, postura: 60, custo: 38, alcance: 4.4, avanco: 0.35, abertura: 45, area: 0.5 },
     },
   },
+  axe: { alcance: 3.4, procura: false, especiais: {} },
+  mace: { alcance: 3.4, procura: false, especiais: {} },
 };
+/** tick da animação em que a lâmina passa na frente do corpo (medido em blade_paths.ts); a animação começa 1 tick depois do clique.
+ *  Lança, tridente e punhos ainda acertam no clique: entram aqui quando ganharem os golpes próprios. */
+export const IMPACTO: Record<string, number> = {
+  s_c1: 4, s_c2: 3, s_c3: 3, s_fin: 8, s_heavy: 9, s_run: 6, s_dodge: 4, s_charged: 6,
+  a_c1: 4, a_c2: 4, a_fin: 14, a_heavy: 11,
+  m_c1: 4, m_fin: 8, m_heavy: 10,
+};
+export const impactoDe = (act: string) => (IMPACTO[act] ?? 0) + 1;
+/** um golpe a caminho: o dano do jogo é segurado e sai quando a lâmina chega */
+export interface Golpe {
+  t0: number;
+  fim: number;
+  nativo?: { id: string; alvo: Entity; dano: number; gasto: number };
+}
 /** ticks agachado até a carga ficar pronta */
 export const CARGA = 14;
 const ESQUIVA: [number, number] = [5, 22]; // janela do contra-ataque, em ticks desde o começo da esquiva
@@ -90,14 +104,51 @@ export function naFrente(p: Player, alcance: number, abertura: number): Entity[]
     .sort((a, b) => a.d - b.d)
     .map((q) => q.e);
 }
-/** agenda o impacto; `prepara` reativa os multiplicadores do golpe, porque a janela do clique já passou */
-export function agendaImpacto(p: Player, fam: string, esp: Especial | undefined, pesado: boolean, prepara: () => void) {
+const gastoDe = (item: ItemStack | undefined) => item?.getComponent("minecraft:durability")?.damage ?? -1;
+/** O jogo quis dar o dano no clique. Devolve true se ele deve ser cancelado e esperar a lâmina. */
+export function seguraDano(p: Player, alvo: Entity, dano: number): boolean {
+  const g = getRT(p).atual;
+  if (!g || now() >= g.fim) return false;
+  g.nativo ??= { id: alvo.id, alvo, dano, gasto: gastoDe(mao(p)) };
+  return true;
+}
+/** o que o ataque do jogo faria além do dano: fogo, repulsão e desgaste da arma */
+function efeitosDoAtaque(p: Player, alvo: Entity, item: ItemStack | undefined, gastoAntes: number) {
+  const enc = item?.getComponent("minecraft:enchantable");
+  const nivel = (id: string) => {
+    try {
+      return enc?.getEnchantment(id)?.level ?? 0;
+    } catch {
+      return 0;
+    }
+  };
+  if (alvo.isValid) {
+    if (nivel("fire_aspect")) alvo.setOnFire(4 * nivel("fire_aspect"), true);
+    const k = nivel("knockback");
+    const dx = alvo.location.x - p.location.x, dz = alvo.location.z - p.location.z, l = Math.hypot(dx, dz) || 1;
+    if (k) alvo.applyKnockback({ x: (dx / l) * 0.6 * k, z: (dz / l) * 0.6 * k }, 0.25);
+  }
+  const agora = mao(p);
+  const dur = agora?.getComponent("minecraft:durability");
+  if (!agora || !dur || dur.damage !== gastoAntes || p.getGameMode() === GameMode.Creative) return; // já gastou, ou não gasta
+  if (Math.random() >= 1 / (1 + nivel("unbreaking"))) return;
+  const quebrou = dur.damage + 1 >= dur.maxDurability;
+  if (!quebrou) dur.damage += 1;
+  p.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, quebrou ? undefined : agora);
+  if (quebrou) sound(p.dimension, "random.break", p.location, 1, 1);
+}
+/** Agenda o impacto para quando a lâmina passa na frente. `prepara` liga os multiplicadores deste golpe só durante o dano:
+ *  outro clique pode ter mudado o estado enquanto a lâmina vinha. */
+export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial | undefined, prepara: (r: RT) => void) {
   const T = TIPOS[fam];
-  if (!T) return;
+  if (!T || !IMPACTO[act]) return;
   const r = getRT(p);
-  const golpe = ++r.golpe;
+  r.golpe++;
   const t0 = now();
+  const g: Golpe = { t0, fim: t0 + impactoDe(act) };
+  r.atual = g;
   const item = mao(p);
+  const gasto0 = gastoDe(item);
   if (esp && p.isOnGround) {
     const m = aimDir(p);
     const l = Math.hypot(m.x, m.z) || 1;
@@ -107,29 +158,38 @@ export function agendaImpacto(p: Player, fam: string, esp: Especial | undefined,
       } catch {}
     });
   }
+  const bate = (e: Entity, dano: number) => {
+    const { especial, heavyUntil, pendingExpiry, pendingStep, pendingFamily, weakUntil } = r;
+    prepara(r);
+    try {
+      dealDamage(e, dano, p, "entityAttack");
+    } finally {
+      Object.assign(r, { especial, heavyUntil, pendingExpiry, pendingStep, pendingFamily, weakUntil });
+    }
+  };
   system.runTimeout(() => {
     try {
-      if (!p.isValid || r.golpe !== golpe || mao(p)?.typeId !== item?.typeId) return;
-      const L = naFrente(p, esp?.alcance ?? T.alcance, esp?.abertura ?? 30);
-      const base = danoBase(item);
+      if (!p.isValid || mao(p)?.typeId !== item?.typeId) return;
+      const n = g.nativo;
+      const alcance = esp?.alcance ?? T.alcance;
+      const L = T.procura || esp?.area ? naFrente(p, alcance, esp?.abertura ?? 30) : [];
+      const base = n?.dano ?? danoBase(item);
       const jaAcertou = r.acertouEm >= t0 - 1;
       r.doMod = true;
-      const alvo = jaAcertou ? undefined : L[0];
+      // quem estava na mira do clique ainda conta se não fugiu para longe
+      const mirado = n?.alvo.isValid && Math.hypot(n.alvo.location.x - p.location.x, n.alvo.location.z - p.location.z) <= alcance + 1.2 ? n.alvo : undefined;
+      const alvo = jaAcertou ? undefined : (mirado ?? L[0]);
       if (alvo) {
-        prepara();
-        dealDamage(alvo, base, p, "entityAttack");
+        bate(alvo, base);
+        efeitosDoAtaque(p, alvo, item, n?.gasto ?? gasto0);
       }
-      if (esp?.area)
-        for (const e of L.filter((q) => q !== alvo && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) {
-          prepara();
-          dealDamage(e, base * esp.area, p, "entityAttack");
-        }
+      if (esp?.area) for (const e of L.filter((q) => q.id !== alvo?.id && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) bate(e, base * esp.area);
     } catch (e) {
       log("impacto do golpe falhou", String(e));
     } finally {
       r.doMod = false;
     }
-  }, esp?.impacto ?? T.impacto[pesado ? 1 : 0]);
+  }, g.fim - t0);
 }
 
 /** corrida recente e carga do golpe, a cada tick */

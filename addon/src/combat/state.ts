@@ -1,3 +1,4 @@
+import type { Golpe } from "./golpes";
 import { EntityDamageCause, Player, world , system } from "@minecraft/server";
 import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty, worldGet } from "../core/data";
 import { CLASS_BY_ID } from "../classes/defs";
@@ -42,6 +43,8 @@ export interface RT {
   // ---- v0.13: golpes especiais (combat/golpes.ts) ----
   /** número do golpe atual; quando e em quem o clique acertou por último */
   golpe: number;
+  /** golpe cuja lâmina ainda está a caminho */
+  atual?: Golpe;
   acertouEm: number;
   /** o dano em curso é do impacto agendado, não do clique */
   doMod?: boolean;

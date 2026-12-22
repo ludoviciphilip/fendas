@@ -29,7 +29,7 @@ import {
   up,
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
-import { agendaImpacto, qualEspecial, startGolpes } from "./golpes";
+import { agendaImpacto, impactoDe, seguraDano, qualEspecial, startGolpes } from "./golpes";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
@@ -312,6 +312,11 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       ev.damage = base;
       // de perto, o dano chega antes do evento do clique: sem isto, pesado, sequência e contra-ataque saíam sem bônus
       if (!danoDoMod.agora && t - r.cliqueEm > 1) clique(ap, mainhand, true);
+      // o golpe de queda da maça precisa do dano na hora, ou o jogador se machuca ao cair
+      if (!danoDoMod.agora && !(!ap.isOnGround && ap.getVelocity().y < -0.4 && weaponKind(mainhand) === "mace") && seguraDano(ap, target, ev.damage)) {
+        ev.cancel = true;
+        return;
+      }
       mult *= weaponMult(ap, mainhand); // v0.8: escalonamento da arma (letras E..S)
       if (!r.doMod) {
         r.acertouEm = t; // vale mesmo se o dano chegar um instante antes do evento do clique
@@ -406,7 +411,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
             }
           }
         });
-        r.comboStep = 0; // a sequência termina; o próximo golpe começa uma nova
+        if (r.comboStep === comboFam.steps) r.comboStep = 0; // a sequência termina; o próximo golpe começa uma nova
       }
     } else if (cause === EntityDamageCause.projectile) {
       const mh = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
@@ -608,6 +613,10 @@ function tryMantle(p: Player) {
 // continua chamando hud(p) a cada tick par, só que agora é a função importada.
 
 // --------------- clique ---------------
+/** som e tremor da câmera junto com o impacto, e não com o clique */
+function noImpacto(p: Player, act: string, kind: Parameters<typeof hitFeel>[1]) {
+  system.runTimeout(() => p.isValid && hitFeel(p, kind), Math.max(1, impactoDe(act) - 1));
+}
 /** Decide qual golpe saiu. Pode ser chamado de dentro do evento de dano, então o que mexe no mundo vai em system.run. */
 function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   const d = getData(p);
@@ -619,16 +628,17 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   const tipo = weaponFamily(item);
   const esp = qualEspecial(r, tipo.id, heavy, t);
   if (esp) {
-    const marca = () => (r.especial = { mult: esp.mult, postura: esp.postura, ate: now() + 2 });
-    marca();
+    const fraco = exhausted(p) || !spendSt(p, esp.custo);
     Object.assign(r, { heavyUntil: 0, comboStep: 0, pendingExpiry: 0, lastSwingTick: t, carga: 0 });
-    agendaImpacto(p, tipo.id, esp, false, marca);
+    agendaImpacto(p, tipo.id, esp.act, esp, (q) => {
+      q.especial = { mult: esp.mult, postura: esp.postura, ate: now() + 1 };
+      q.weakUntil = fraco ? now() + 1 : 0;
+    });
     system.run(() => {
       playAct(p, esp.act);
       swingTrail(p, esp.act as never, tipo.color, esp.mult > 2);
-      hitFeel(p, esp.mult > 2 ? "heavy" : "combo");
     });
-    if (exhausted(p) || !spendSt(p, esp.custo)) r.weakUntil = now() + 10;
+    noImpacto(p, esp.act, esp.mult > 2 ? "heavy" : "combo");
     return;
   }
   r.especial = undefined;
@@ -636,19 +646,23 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   if (heavy && d.cls === "guerreiro") cost *= 0.8;
   if (!heavy && t < r.beastUntil) cost *= 0.5;
   if (heavy) {
+    const fraco = exhausted(p) || !spendSt(p, cost);
+    if (fraco) r.weakUntil = now() + 8;
     r.heavyUntil = t + 8;
     r.comboStep = 0; // golpe pesado quebra a sequência de golpes leves
     r.lastSwingTick = t;
     r.carga = 0;
-    agendaImpacto(p, tipo.id, undefined, true, () => (r.heavyUntil = now() + 1));
+    agendaImpacto(p, tipo.id, heavyActId(tipo.id), undefined, (q) => {
+      Object.assign(q, { especial: undefined, pendingExpiry: 0, heavyUntil: now() + 1, weakUntil: fraco ? now() + 1 : 0 });
+    });
     const mainhandHeavy = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
     const heavyFam = weaponFamily(mainhandHeavy);
     system.run(() => {
       const act = heavyActId(heavyFam.id);
       playAct(p, act);
       swingTrail(p, act, heavyFam.color, true);
-      hitFeel(p, "heavy");
     });
+    noImpacto(p, heavyActId(heavyFam.id), "heavy");
   } else {
     r.heavyUntil = 0;
     // v0.4: combo — avança com ritmo, quebra se perder a janela, pune o spam
@@ -674,17 +688,22 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
     r.pendingStep = step;
     r.pendingFamily = fam.id;
     r.pendingExpiry = t + 4;
-    if (!spam) agendaImpacto(p, tipo.id, undefined, false, () => (r.pendingExpiry = now() + 1));
     if (spam) cost *= 1.4; // custa mais e não progride: pune o botão-espeto
+    const fraco = exhausted(p) || !spendSt(p, cost);
+    if (fraco) r.weakUntil = now() + 8;
     const big = step === fam.steps;
     const actId = big ? finisherActId(fam.id) : comboActId(fam.id, step);
+    // clique apressado com a lâmina ainda a caminho não gera outro dano
+    if (!spam || !r.atual || t >= r.atual.fim)
+      agendaImpacto(p, tipo.id, actId, undefined, (q) => {
+        Object.assign(q, { especial: undefined, heavyUntil: 0, pendingStep: step, pendingFamily: fam.id, pendingExpiry: now() + 1, weakUntil: fraco ? now() + 1 : 0 });
+      });
     system.run(() => {
       playAct(p, actId);
       swingTrail(p, actId, fam.color, big);
-      hitFeel(p, big ? "finisher" : step > 1 ? "combo" : "light");
     });
+    noImpacto(p, actId, big ? "finisher" : step > 1 ? "combo" : "light");
   }
-  if (exhausted(p) || !spendSt(p, cost)) r.weakUntil = now() + 8;
 }
 
 // --------------- laço ---------------
