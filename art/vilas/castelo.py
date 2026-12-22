@@ -31,12 +31,12 @@ PECAS = {
 }
 
 # ------------------------------------------------------------------ paletas
-MURO = {"stone_bricks": 10, "cracked_stone_bricks": 3, "cobblestone": 2, "andesite": 2, "tuff_bricks": 2}
-MUSGO = {"mossy_stone_bricks": 5, "mossy_cobblestone": 3, "stone_bricks": 3, "tuff": 1}
+MURO = {"stone_bricks": 6, "cracked_stone_bricks": 4, "cobblestone": 4, "andesite": 1, "tuff_bricks": 5, "tuff": 2, "cobbled_deepslate": 1}
+MUSGO = {"mossy_stone_bricks": 4, "mossy_cobblestone": 4, "tuff_bricks": 3, "tuff": 2}
 BASE = {"tuff_bricks": 3, "cobbled_deepslate": 3, "deepslate_bricks": 2, "mossy_cobblestone": 2, "tuff": 1}
 ENTULHO = {"cobblestone": 6, "stone_bricks": 3, "andesite": 3, "cracked_stone_bricks": 2, "mossy_cobblestone": 2, "tuff": 1}
 TRONO = {"deepslate_bricks": 7, "cracked_deepslate_bricks": 3, "deepslate_tiles": 3, "cobbled_deepslate": 2, "tuff_bricks": 1}
-DOMO = {"deepslate_tiles": 8, "cracked_deepslate_tiles": 2, "cobbled_deepslate": 1}
+DOMO = {"deepslate_tiles": 5, "cracked_deepslate_tiles": 3, "cobbled_deepslate": 3, "tuff_bricks": 1}
 NERVURA = {"polished_blackstone_bricks": 4, "cracked_polished_blackstone_bricks": 1}
 PATIO = {"cobblestone": 3, "mossy_cobblestone": 3, "coarse_dirt": 3, "moss_block": 2, "andesite": 2, "cracked_stone_bricks": 1, "podzol": 1}
 PEDRA_ESC = {"stone_bricks": "stone_brick_stairs", "cobblestone": "stone_stairs", "andesite": "andesite_stairs",
@@ -219,9 +219,9 @@ def bandeira(c, x, y, z, eixo, larg, alt, seed):
         for j in range(comp):
             if 0 < j < comp - 1 and _h(i, j, seed, 22) < .1:
                 continue
-            cor = "brown_wool" if j == 0 else _peso({"red_wool": 4, "brown_wool": 2, "red_terracotta": 3, "orange_terracotta": 1}, _h(i, j // 2, seed, 23))
+            cor = "brown_wool" if j == 0 else _peso({"red_wool": 2, "brown_wool": 3, "red_terracotta": 4, "brown_terracotta": 2}, _h(i, j // 2, seed, 23))
             if i == larg // 2 and j in (2, 3):
-                cor = "yellow_terracotta"  # o que restou do brasão
+                cor = "hardened_clay" if j == 2 else "brown_terracotta"  # o que restou do brasão
             c.set(x + (i if eixo == "x" else 0), y - j, z + (i if eixo == "z" else 0), cor)
 
 
@@ -341,8 +341,8 @@ def torre_caida(c):
     cx, cz = 24, -7
 
     def topo(u, w):
-        d = max(0, (-u - w) / 2 + .15)
-        return int(37 - 30 * min(1, d * 1.5) ** 1.1 - _h(int(u * 6), int(w * 6), 61) * 5)
+        d = max(0, (-u - w * .6) / 2)
+        return int(40 - 28 * min(1, d * 1.5) - _h(int(u * 6), int(w * 6), 61) * 6)
     fuste(c, cx, cz, [(12, 6), (24, 5), (42, 4)], topo, 61, ameias=False)
     janelas(c, cx, cz, 6, (6,), 3, "nes")
     janelas(c, cx, cz, 5, (16,), 4)
@@ -353,7 +353,7 @@ def torre_caida(c):
             for z in (cz, cz + 2):
                 if not (x < cx - 1 and _h(x, z, y) < .7):
                     c.set(x, y, z, "dark_oak_log", pillar_axis="x")
-    monte(c, 19, -11, 8, 14, 62)
+    monte(c, 18, -12, 8, 11, 62)
     monte(c, 17, -15, 6, 6, 63)
     monte(c, cx - 2, cz - 2, 4, 9, 64)
 
@@ -537,7 +537,7 @@ def salao(c):
                 furo = _h(x // 2, z // 2, 112) < .1 and i not in (0, meia + 1)
                 if rombo or furo:
                     continue
-                banda = "dark_oak" if (i % 4 == 0 or z in (SZ0 - 1, SZ1 + 1)) else "spruce"
+                banda = "dark_oak" if (i % 3 == 0 or _h(x, z // 3, 116) < .35 or z in (SZ0 - 1, SZ1 + 1)) else "spruce"
                 if i == meia + 1:
                     c.set(x, y, z, "dark_oak_log", pillar_axis="z")
                 else:
@@ -611,7 +611,10 @@ def trono(c):
             c.set(x, 0, z, "deepslate_bricks")
             if d < RO:
                 for y in range(1, 9):
-                    c.pedra(x, y, z, TRONO)
+                    if y >= 4 and y <= 7 and pil >= 1.7 and dz < 9:
+                        c.set(x, y, z, "air")
+                    else:
+                        c.pedra(x, y, z, TRONO)
             # nervuras externas e colunata do tambor
             if pil < 1.15 and d >= RO:
                 for y in range(-SUB, 16):
@@ -629,18 +632,18 @@ def trono(c):
                 c.pedra(x, 14, z, TRONO)
     # cúpula: casca de elipsoide com o rombo da lua virado para a frente
     def casca(dx, y, dz):
-        return (dx / 14.2) ** 2 + (dz / 14.2) ** 2 + ((y - 16) / 11.0) ** 2
+        return (dx / 14.2) ** 2 + (dz / 14.2) ** 2 + ((y - 16) / 9.6) ** 2
     for dx in range(-14, 15):
         for dz in range(-14, 15):
-            for y in range(17, 28):
+            for y in range(17, 26):
                 v = casca(dx, y, dz)
                 if v > 1.0:
                     continue
                 if all(casca(dx + a, y + b, dz + d) <= 1.0 for a, b, d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1))) and v < .76:
                     c.set(cx + dx, y, cz + dz, "air")
                     continue
-                rombo = math.dist((dx, y, dz), (2, 24, -8)) < 6.2 + (_h(dx // 2, y // 2, dz // 2, 123) - .5) * 3
-                furos = any(math.dist((dx, y, dz), p) < q for p, q in (((-8, 23, 3), 2.6), ((6, 25, 5), 2.2), ((-2, 27, -1), 1.8)))
+                rombo = math.dist((dx, y, dz), (2, 22, -9)) < 6.4 + (_h(dx // 2, y // 2, dz // 2, 123) - .5) * 3
+                furos = any(math.dist((dx, y, dz), p) < q for p, q in (((-8, 22, 3), 2.8), ((6, 23, 5), 2.4), ((-2, 25, -1), 2.0)))
                 if rombo or furos:
                     continue
                 ang = math.degrees(math.atan2(dz, dx)) % 30
@@ -648,9 +651,10 @@ def trono(c):
     for dx in range(-2, 3):  # lanterna no topo
         for dz in range(-2, 3):
             if abs(dx) + abs(dz) <= 3:
-                c.set(cx + dx, 27, cz + dz, "polished_blackstone_bricks")
+                c.set(cx + dx, 26, cz + dz, "polished_blackstone_bricks")
+                c.set(cx + dx, 25, cz + dz, "polished_blackstone_bricks")
             if abs(dx) + abs(dz) == 2 and _h(dx, dz, 124) < .7:
-                c.set(cx + dx, 28, cz + dz, "polished_blackstone_brick_wall", wall_post_bit=True)
+                c.set(cx + dx, 27, cz + dz, "polished_blackstone_brick_wall", wall_post_bit=True)
     # portal cego na frente (só a moldura) e passagem para o salão no lado +x
     for x in range(cx - 4, cx + 5):
         for z in range(cz - 16, cz - 12):
@@ -944,7 +948,7 @@ LAYOUT = {
     "buildings": [posicao(n) for n in PECAS],
     "props": [],
     "ground": [{"block": "minecraft:" + k, "weight": w} for k, w in
-               (("grass_block", 34), ("coarse_dirt", 28), ("podzol", 22), ("dirt_with_roots", 10), ("mossy_cobblestone", 6))],
+               (("grass_block", 14), ("coarse_dirt", 36), ("podzol", 32), ("dirt_with_roots", 12), ("mossy_cobblestone", 6))],
     "paths": [{"from": [a, b], "to": [d, e], "block": "minecraft:coarse_dirt"} for (a, b), (d, e) in
               (((4, -52), (4, -41)), ((4, -42), (-14, -45)), ((-14, -45), (-34, -43)), ((4, -46), (20, -43)), ((20, -43), (42, -36)), ((42, -36), (43, -10)))],
     "notes": ("Castelo do Rei Sitiado: peças de caixas disjuntas que se emendam sem costura (todas facing 0, dy -5: "
