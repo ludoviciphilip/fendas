@@ -1056,11 +1056,13 @@ def chifrudo():
     reel = dict(arms(-14, 24, 20, 10), chest=R(16), head=R(20, -10), jaw=R(-44), body={"p": (0, -.5, 1.5)})
     kneel = dict(knees, body={"p": (0, -6, 0)}, chest=R(-16), head=R(-12), jaw=R(-30),
                  **arms(20, 10, 14, 0))
-    fall = {"root": {"r": (-82, 0, 0), "p": (0, 0, 20)}, "body": R(0), "chest": R(-2), "head": R(34, 14, 10), "jaw": R(-18),
-            "rightArm": R(96, 0, 34), "leftArm": R(30, 0, -26), "rightForearm": R(10), "leftForearm": R(16),
-            "rightLeg": R(6, 0, 8), "leftLeg": R(-4, 0, -8), "rightShin": R(-10), "leftShin": R(-4),
-            "rightFoot": R(-30), "leftFoot": R(-30), "mane": R(8), "clothBack": R(-6), "necklace": R(40)}
-    jolt = dict(fall, root={"r": (-76, 0, 0), "p": (0, 0, 18)}, head=R(40, 10, 6))
+    # tomba de lado sobre o ombro, bracos soltos a frente do corpo
+    fall = {"root": {"r": (0, 0, 86), "p": (18, 0, 0)}, "body": R(-6), "chest": R(-6, 0, 3), "head": R(8, -8, -10),
+            "jaw": R(-20), "rightArm": R(52, 0, -14), "leftArm": R(84, -20, 18), "rightForearm": R(24),
+            "leftForearm": R(10), "leftHand": R(0, 0, 14), "rightLeg": R(34, 0, -4), "rightShin": R(-46), "rightFoot": R(12),
+            "leftLeg": R(8, 0, 4), "leftShin": R(-22), "leftFoot": R(8), "mane": R(6), "clothBack": R(-6),
+            "necklace": R(20)}
+    jolt = dict(fall, root={"r": (0, 0, 77), "p": (16, 0, 0)}, head=R(14, -8, 6))
     clips["death"] = build_clip(m, rig, "death", 1.2, keyed([(0, {}), (.2, reel, "out"), (.52, kneel, "io"),
                                                              (.88, fall, "in"), (.98, jolt, "out"),
                                                              (1.08, fall, "in"), (1.2, fall)]),
