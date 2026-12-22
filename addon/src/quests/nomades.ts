@@ -9,7 +9,7 @@ import { addXp } from "../combat/state";
 import { killHooks, spawnMob } from "../realm/mobs";
 import { RACES, RACE_BY_ID } from "../races/defs";
 import { BANDOS, bandosPara, nearAnyVillage, nearWorldSpawn, pickSpawnSpot, spawnBando } from "../world/enemies";
-import { conversa } from "../ui/dialogo";
+import { conversa, retratoNpc } from "../ui/dialogo";
 import { groundSpot, rumo } from "./chains";
 import { ADEUS, BOATOS, HISTORIAS, Historia, MOTIVO } from "./nomades_historias";
 
@@ -270,21 +270,22 @@ export function saudacao(n: Nomade): string {
 }
 
 const falando = new Set<string>();
-async function fala(p: Player, n: Nomade, junto: boolean) {
+async function fala(p: Player, n: Nomade, junto: boolean, papel: number) {
   if (falando.has(p.id)) return;
   falando.add(p.id);
   try {
     const c = cor(n);
     const nome = titulo(n);
     const h = histDe(n);
+    const ret = retratoNpc(RACE_BY_ID.get(n.raca)!.idx, papel);
     if (junto) {
-      await conversa(p, `Viaja com ${n.nome}`, `${c}"${rand.pick([...RACE_BY_ID.get(n.raca)!.talk, rand.pick(BOATOS)])}"`, ["§7Boa viagem"]);
+      await conversa(p, `Viaja com ${n.nome}`, `${c}"${rand.pick([...RACE_BY_ID.get(n.raca)!.talk, rand.pick(BOATOS)])}"`, ["§7Boa viagem"], ret);
     } else if (n.estado === "cerco") {
       msg(p, `${c}${n.nome}: §f"Depois a gente se apresenta! Atrás de você!"`);
     } else if (n.estado === "estrada") {
       let corpo = `"${saudacao(n)}"`;
       for (;;) {
-        const r = await conversa(p, nome, c + corpo, [n.cap ? "E agora, o que houve?" : "Você parece ter perdido alguma coisa", "Que notícias você traz?", "§7Boa viagem"]);
+        const r = await conversa(p, nome, c + corpo, [n.cap ? "E agora, o que houve?" : "Você parece ter perdido alguma coisa", "Que notícias você traz?", "§7Boa viagem"], ret);
         if (r === 1) {
           corpo = `"${BOATOS[n.boato]}"`;
           continue;
@@ -292,15 +293,15 @@ async function fala(p: Player, n: Nomade, junto: boolean) {
         if (r !== 0 || n.estado !== "estrada") return;
         break;
       }
-      if (!n.alvo && !marcaLugar(n)) return void (await conversa(p, nome, `${c}"Deixa pra lá. Por aqui não tem nem onde perder as coisas."`, ["§7Boa viagem"]));
-      const r = await conversa(p, nome, `${c}"${texto(n, h.abre)}"`, ["Vou ver o que encontro", "§7Hoje não posso"]);
+      if (!n.alvo && !marcaLugar(n)) return void (await conversa(p, nome, `${c}"Deixa pra lá. Por aqui não tem nem onde perder as coisas."`, ["§7Boa viagem"], ret));
+      const r = await conversa(p, nome, `${c}"${texto(n, h.abre)}"`, ["Vou ver o que encontro", "§7Hoje não posso"], ret);
       if (r === 0) aceita(n, p);
     } else if (n.estado === "busca") {
       if (!n.donos.includes(p.id)) n.donos.push(p.id), salva();
-      await conversa(p, nome, `${c}"Ainda não? Tudo bem. Daqui eu não saio.\n\n${texto(n, h.abre)}"`, ["§7Já volto"]);
+      await conversa(p, nome, `${c}"Ainda não? Tudo bem. Daqui eu não saio.\n\n${texto(n, h.abre)}"`, ["§7Já volto"], ret);
     } else if (n.estado === "volta") {
-      const r = await conversa(p, nome, `${c}"${texto(n, h.volta)}"`, [h.escolhas[0].botao, h.escolhas[1].botao, "§7Preciso pensar"]);
-      if ((r === 0 || r === 1) && conclui(n, r)) await conversa(p, nome, `${c}"${h.escolhas[r].fala}${n.cap >= MAX_CAP ? "\n\n" + ADEUS[n.raca] : ""}"`, ["§7Boa viagem"]);
+      const r = await conversa(p, nome, `${c}"${texto(n, h.volta)}"`, [h.escolhas[0].botao, h.escolhas[1].botao, "§7Preciso pensar"], ret);
+      if ((r === 0 || r === 1) && conclui(n, r)) await conversa(p, nome, `${c}"${h.escolhas[r].fala}${n.cap >= MAX_CAP ? "\n\n" + ADEUS[n.raca] : ""}"`, ["§7Boa viagem"], ret);
     } else msg(p, `${c}${n.nome}: §f"A estrada é comprida. A gente se vê."`);
   } finally {
     falando.delete(p.id);
@@ -459,7 +460,10 @@ export function startNomades() {
     ev.cancel = true;
     const p = ev.player;
     const n = nomades().find((q) => q.id === t.slice(7));
-    if (n) system.run(() => void fala(p, n, tags.includes("nomade_junto")));
+    if (n) {
+      const papel = Number(ev.target.getComponent("minecraft:mark_variant")?.value ?? n.papel);
+      system.run(() => void fala(p, n, tags.includes("nomade_junto"), papel));
+    }
   });
   const seguro = (nome: string, f: () => void) => () => {
     try {

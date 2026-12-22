@@ -543,12 +543,14 @@ async function optionsMenu(p: Player) {
     .toggle("Tremor de câmera e impacto", { defaultValue: feelEnabled(p) })
     .toggle("Animações de combate próprias", { defaultValue: isAnimEnabled(p) })
     .toggle("Partículas ambiente de bioma (vagalumes, folhas, neve...)", { defaultValue: d.ambient !== false })
+    .toggle("Conversas na janela padrão do Minecraft", { defaultValue: !!d.uiPadrao })
     .show(p);
   if (res.canceled || !res.formValues) return;
   const v = res.formValues;
   d.dodge = v[0] === 0 ? "sj" : "dd";
   d.hud = !!v[1];
   d.ambient = !!v[5];
+  d.uiPadrao = !!v[6];
   markDirty(p);
   const mode = CAM_MODES[Number(v[2]) || 0];
   if (mode !== cur) setCameraMode(p, mode);
