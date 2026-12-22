@@ -20,7 +20,7 @@ const abertaAte = new Map<string, number>();
 
 const chefe = (e: Entity) => {
   try {
-    return e.hasComponent("minecraft:boss") || e.matches({ families: ["boss"] }) || e.matches({ families: ["miniboss"] });
+    return ["fendas_boss", "fendas_miniboss", "boss"].some((f) => e.matches({ families: [f] }));
   } catch {
     return false;
   }

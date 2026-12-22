@@ -1,5 +1,5 @@
 /** Testes de câmera/game-feel com jogador simulado: scriptevent fendas:simcam */
-import { EasingType, GameMode, Player, system, world } from "@minecraft/server";
+import { EasingType, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { lugarDaTrava } from "../combat/camera_acao";
 import { getRT } from "../combat/state";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
@@ -39,6 +39,7 @@ async function testaAcao(p: Player) {
   r.lastCombat = r.lastSwingTick = -9999;
   await espera("explorando", "fendas:acao_explora");
   check("transição aceita pelo jogo", vaiPara(p, "fendas:acao_luta", 0.6));
+  await espera("sem luta, desfaz", "fendas:acao_explora");
   r.lastCombat = system.currentTick;
   await espera("lutando", "fendas:acao_luta");
   const l = p.location;
@@ -53,6 +54,13 @@ async function testaAcao(p: Player) {
   await wait(70);
   r.lastCombat = system.currentTick;
   await espera("sem chefe, volta ao plano de luta", "fendas:acao_luta");
+  p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
+  p.isSneaking = true;
+  r.lastCombat = system.currentTick;
+  await espera("golpe carregando fecha a câmera", "fendas:acao_carga");
+  p.isSneaking = false;
+  r.lastCombat = system.currentTick;
+  await espera("soltou, volta à luta", "fendas:acao_luta");
   r.lastCombat = r.lastSwingTick = -9999;
   await espera("fim da luta, volta a explorar", "fendas:acao_explora");
   setCameraMode(p, "vanilla");

@@ -30,8 +30,8 @@ export function startBossNames() {
   system.runTimeout(() => {
     for (const d of ["overworld", "nether", "the_end", DIM_ARQ]) {
       try {
-        for (const e of world.getDimension(d).getEntities({ families: ["miniboss"] })) nameBoss(e);
-        for (const e of world.getDimension(d).getEntities({ families: ["boss"] })) nameBoss(e);
+        for (const e of world.getDimension(d).getEntities({ families: ["fendas_miniboss"] })) nameBoss(e);
+        for (const e of world.getDimension(d).getEntities({ families: ["fendas_boss"] })) nameBoss(e);
       } catch {}
     }
   }, 40);
