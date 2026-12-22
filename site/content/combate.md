@@ -4,10 +4,10 @@ Combate de **stamina e mana**, estilo *soulslike*: cada ação custa um recurso,
 diferença entre vencer e tomar uma surra.
 
 <div class="inline-row">
-<div class="ic"><img src="assets/icons/celeste_sword.png" alt="Celeste Sword"><span>Celeste Sword</span></div>
-<div class="ic"><img src="assets/icons/dawn_mace.png" alt="Dawn Mace"><span>Dawn Mace</span></div>
-<div class="ic"><img src="assets/icons/gale_spear.png" alt="Gale Spear"><span>Gale Spear</span></div>
-<div class="ic"><img src="assets/icons/runic_axe.png" alt="Runic Axe"><span>Runic Axe</span></div>
+<div class="ic"><img src="assets/icons/celeste_sword.png" alt="Espada Celeste"><span>Espada Celeste</span></div>
+<div class="ic"><img src="assets/icons/dawn_mace.png" alt="Maça da Aurora"><span>Maça da Aurora</span></div>
+<div class="ic"><img src="assets/icons/gale_spear.png" alt="Lança dos Ventos"><span>Lança dos Ventos</span></div>
+<div class="ic"><img src="assets/icons/runic_axe.png" alt="Machado Rúnico"><span>Machado Rúnico</span></div>
 </div>
 
 ## Golpes
@@ -16,12 +16,7 @@ diferença entre vencer e tomar uma surra.
 - **Agachar + Atacar** = golpe pesado (28 stamina, dano ×1,6, quebra postura do alvo).
 - Golpes feitos no ritmo certo **encadeiam um combo**; o último golpe da cadeia é um finalizador em área.
 - **Golpes pelas costas são críticos.**
-
-<figure class="fig">
-<img src="assets/renders/boss_capitao_bandido.webp" alt="Capitão Bandido — referência de postura de combate">
-<figcaption>Referência visual: inimigos telegrafam o golpe antes de executar — leia a pose antes de decidir entre
-bloquear, esquivar ou contra-atacar (ver convenção de telegrafia em <code>docs/concept/inimigos.md</code>).</figcaption>
-</figure>
+- **Os inimigos avisam antes de bater:** leia a pose do preparo para decidir entre recuar, esquivar ou contra-atacar.
 
 ## Esquiva, dash e deslizar
 

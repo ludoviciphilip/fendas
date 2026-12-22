@@ -553,8 +553,30 @@ def md_inline(s: str) -> str:
     return s
 
 
+def juntar_linhas(md: str) -> list[str]:
+    """Quebra simples de linha continua o parágrafo, item, citação ou figcaption anterior (como no Markdown)."""
+    out: list[str] = []
+    cod = False
+    especial = re.compile(r"^\s*(#{1,4}\s|[-*]\s+|\d+\.\s+|\||```|:::|-{3,}\s*$|</?[a-zA-Z])")
+    for ln in md.replace("\r\n", "\n").split("\n"):
+        ant = out[-1] if out else ""
+        if ln.strip().startswith("```"):
+            cod = not cod
+        elif not cod and ln.strip() and ant.strip():
+            aberto = ant.lstrip().startswith("<figcaption") and "</figcaption>" not in ant
+            fechado = re.match(r"^\s*(#{1,4}\s|\||```|:::|-{3,}\s*$|</?[a-zA-Z])", ant)
+            if aberto or (ln.startswith(">") and ant.startswith(">") and ln.strip("> ")):
+                out[-1] = ant.rstrip() + " " + ln.lstrip("> ").strip()
+                continue
+            if not especial.match(ln) and not ln.startswith(">") and not fechado:
+                out[-1] = ant.rstrip() + " " + ln.strip()
+                continue
+        out.append(ln)
+    return out
+
+
 def md_to_html(md: str) -> str:
-    lines = md.replace("\r\n", "\n").split("\n")
+    lines = juntar_linhas(md)
     out = []
     in_ul = in_ol = in_code = in_quote = False
     in_table = False
@@ -614,8 +636,11 @@ def md_to_html(md: str) -> str:
             close_lists(); close_quote()
             lvl = len(h.group(1))
             text = h.group(2).strip()
+            selo_m = re.search(r'\s*<span class="status">[^<]*</span>$', text)  # selo "Em produção" no título
+            selo = selo_m.group(0) if selo_m else ""
+            text = text[: selo_m.start()] if selo_m else text
             slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-            out.append(f'<h{lvl} id="{slug}">{md_inline(text)}</h{lvl}>')
+            out.append(f'<h{lvl} id="{slug}">{md_inline(text)}{selo}</h{lvl}>')
             i += 1
             continue
         if line.startswith(">"):
@@ -962,7 +987,7 @@ main{padding:0 3rem 3rem;max-width:980px}
 .render-img{max-width:100%;width:260px;display:block;margin:.6rem auto .8rem;border:1px solid var(--border);
   border-radius:8px;background:radial-gradient(ellipse at 50% 30%,#1d1d20,#0e0e10);image-rendering:pixelated;padding:.5rem}
 figure.fig{margin:1.4rem 0}
-figure.fig img{width:100%;border:1px solid var(--border);border-radius:8px;display:block}
+figure.fig img{width:auto;max-width:min(100%,460px);max-height:420px;margin:0 auto;border:1px solid var(--border);border-radius:8px;display:block}
 figure.fig figcaption{font-family:var(--sans);font-size:.82rem;color:var(--ink-dim);margin-top:.45rem;text-align:center}
 .concept-img{max-width:100%;border:1px solid var(--border);border-radius:6px;margin:.6rem 0;transition:transform .2s}
 .gallery-item{position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--border)}
@@ -970,7 +995,7 @@ figure.fig figcaption{font-family:var(--sans);font-size:.82rem;color:var(--ink-d
 .gallery-item:hover img{transform:scale(1.06)}
 .gallery-item .cap{position:absolute;left:0;right:0;bottom:0;padding:.5rem .7rem;font-family:var(--sans);font-size:.78rem;
   color:var(--ink);background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
-.npc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+.npc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:.8rem;margin:1rem 0}
 .npc-grid .npc-item{text-align:center;font-family:var(--sans)}
 .npc-grid .npc-item img{width:100%;border-radius:6px;border:1px solid var(--border);
   background:radial-gradient(ellipse at 50% 30%,#1d1d20,#0e0e10);image-rendering:pixelated}
