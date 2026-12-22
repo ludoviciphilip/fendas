@@ -1,0 +1,369 @@
+{
+ "footprint": 44,
+ "props": [
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 57,
+   "dz": 0,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": 52,
+   "dz": 5,
+   "dy": -3,
+   "facing": 2
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 57,
+   "dz": 13,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_arvore_morta",
+   "dx": 54,
+   "dz": 17,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 51,
+   "dz": 22,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": 44,
+   "dz": 28,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 43,
+   "dz": 35,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_arvore_morta",
+   "dx": 39,
+   "dz": 39,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 39,
+   "dz": 45,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 26,
+   "dz": 42,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": 27,
+   "dz": 48,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": 16,
+   "dz": 46,
+   "dy": -3,
+   "facing": 1
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 13,
+   "dz": 54,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": 11,
+   "dz": 55,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 3,
+   "dz": 55,
+   "dy": -3,
+   "facing": 1
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -3,
+   "dz": 50,
+   "dy": -3,
+   "facing": 1
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": -12,
+   "dz": 58,
+   "dy": -3,
+   "facing": 2
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": -15,
+   "dz": 52,
+   "dy": -3,
+   "facing": 2
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": -22,
+   "dz": 53,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -25,
+   "dz": 44,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -35,
+   "dz": 49,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -33,
+   "dz": 37,
+   "dy": -3,
+   "facing": 2
+  },
+  {
+   "id": "castelo_arvore_morta",
+   "dx": -41,
+   "dz": 39,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": -43,
+   "dz": 33,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": -48,
+   "dz": 31,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -46,
+   "dz": 22,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -56,
+   "dz": 21,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -54,
+   "dz": 13,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_arvore_morta",
+   "dx": -55,
+   "dz": 6,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -57,
+   "dz": 0,
+   "dy": -3,
+   "facing": 1
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -55,
+   "dz": -7,
+   "dy": -3,
+   "facing": 2
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -56,
+   "dz": -10,
+   "dy": -3,
+   "facing": 2
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -57,
+   "dz": -21,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -49,
+   "dz": -20,
+   "dy": -3,
+   "facing": 2
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": -52,
+   "dz": -32,
+   "dy": -3,
+   "facing": 1
+  },
+  {
+   "id": "castelo_arvore_morta",
+   "dx": -41,
+   "dz": -31,
+   "dy": -3,
+   "facing": 2
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": -39,
+   "dz": -38,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": -36,
+   "dz": -42,
+   "dy": -3,
+   "facing": 2
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": 37,
+   "dz": -44,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_arvore_morta",
+   "dx": 40,
+   "dz": -36,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 48,
+   "dz": -35,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": 45,
+   "dz": -27,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 50,
+   "dz": -22,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": 52,
+   "dz": -19,
+   "dy": -3,
+   "facing": 3
+  },
+  {
+   "id": "castelo_pinheiro2",
+   "dx": 53,
+   "dz": -10,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pinheiro1",
+   "dx": 52,
+   "dz": -5,
+   "dy": -3,
+   "facing": 1
+  },
+  {
+   "id": "castelo_pedras",
+   "dx": -22,
+   "dz": -46,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pedras",
+   "dx": 26,
+   "dz": -47,
+   "dy": -3,
+   "facing": 1
+  },
+  {
+   "id": "castelo_pedras",
+   "dx": -46,
+   "dz": -6,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_pedras",
+   "dx": 45,
+   "dz": 14,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_arvore_morta",
+   "dx": -42,
+   "dz": -40,
+   "dy": -3,
+   "facing": 0
+  },
+  {
+   "id": "castelo_arvore_morta",
+   "dx": 43,
+   "dz": -38,
+   "dy": -3,
+   "facing": 2
+  }
+ ]
+}
