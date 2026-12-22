@@ -10,6 +10,10 @@ SLUG = "versao-0-11"
 TITULO = "0.11 — O Mundo Vivo"
 
 CSS = """
+.page-banner{height:auto;aspect-ratio:1584/672;max-height:560px}
+.page-banner img{object-position:center 60%}
+.page-banner .overlay{background:linear-gradient(180deg,transparent 55%,rgba(11,11,13,.55) 82%,var(--bg) 100%)}
+@media (max-width:900px){.page-banner{height:auto}}
 .v11-abre{font-size:1.2rem;line-height:1.75}
 .v11-abre::first-letter{font-family:var(--serif);font-size:3.4rem;float:left;line-height:.9;padding:.25rem .6rem 0 0;color:var(--gold)}
 .v11-num{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:2rem 0;font-family:var(--sans);padding:0;list-style:none}
