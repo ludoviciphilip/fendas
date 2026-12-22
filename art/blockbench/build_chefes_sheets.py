@@ -22,12 +22,12 @@ CONCEPT = {"devorador_selva": ("enemy_jungle_devourer_1", (150, 40, 1350, 900)),
 POSES = {
     "devorador_selva": [("idle", 0), ("windup", .875), ("attack", .1667), ("recovery", .125), ("recovery", .625),
                         ("move", .25), ("death", 1.1)],
-    "guardiao_gelo": [("idle", 0), ("windup_cone", .9583), ("attack_cone", .0833), ("move", .25), ("hit", .0833),
+    "guardiao_gelo": [("idle", 0), ("windup_cone", .9583), ("attack_cone", .0833), ("recovery_cone", .5), ("move", .25),
                       ("death", .5), ("death", 1.3)],
     "rei_sitiado": [("windup_slash", .5833), ("attack_slash", .125), ("windup_summon", .9583), ("cast_summon", .25),
                     ("windup_shout", .9583), ("attack_shout", .5833), ("windup_charge", .9583),
-                    ("attack_charge", .2083), ("move", .25), ("enrage_phase2", .5), ("enrage_phase3", .5),
-                    ("death", .75), ("death", 2.0), ("hit", .0833)],
+                    ("attack_charge", .2083), ("recovery_slash", .1667), ("recovery_shout", .1667), ("enrage_phase2", .5),
+                    ("enrage_phase3", .5), ("death", .75), ("death", 2.0)],
 }
 # caixa (largura, altura, profundidade) usada para todas as poses terem a mesma escala
 ANCH = {"devorador_selva": (-36, 62, -52, 36), "guardiao_gelo": (-30, 66, -34, 30), "rei_sitiado": (-30, 66, -32, 30)}

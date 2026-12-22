@@ -38,7 +38,7 @@ def rnd(*a):
     h = zlib.crc32(repr(a).encode())
     h = ((h ^ (h >> 16)) * 0x45d9f3b) & 0xffffffff
     h = ((h ^ (h >> 16)) * 0x45d9f3b) & 0xffffffff
-    return ((h >> 8) & 0xffff) / 0xffff
+    return ((h >> 8) & 0xffff) / 0x10000
 
 
 def bevel(col, f, u, v, W, H, hi=.22, lo=-.28):
@@ -159,7 +159,7 @@ def world_of(m, pose, bone, p):
     return add(mv(M, p), t)
 
 
-def chain(m, pose, prev, bones, dirs, rest_dir, floor=None, stretch=1.0):
+def chain(m, pose, prev, bones, dirs, rest_dir, floor=None, stretch=1.0, heading=1.0):
     """orienta cada osso da corrente para dirs[i] (mundo). rest_dir = direção das caixas sem rotação.
     floor = altura mínima de cada junta (ou None): direções que afundariam são levantadas.
     stretch alonga a corrente no eixo rest_dir (escala no primeiro osso; use só com a corrente reta)."""
@@ -180,11 +180,11 @@ def chain(m, pose, prev, bones, dirs, rest_dir, floor=None, stretch=1.0):
             need = (floor - start[1]) / ln
             if d[1] < need:
                 need = min(.98, max(-1.0, need))
-                h = math.hypot(d[0], d[2])
-                if h < 1e-6:
-                    d, h = [0, d[1], 1.0], 1.0
-                f = math.sqrt(max(0, 1 - need * need)) / h
-                d = [d[0] * f, need, d[2] * f]
+                hx, hz = d[0], d[2]
+                if math.hypot(hx, hz) < .35:  # quase a prumo: o rumo não pode virar de um quadro para o outro
+                    hz += heading * .35
+                f = math.sqrt(max(0, 1 - need * need)) / (math.hypot(hx, hz) or 1)
+                d = [hx * f, need, hz * f]
         Mw = rot_between(rest_dir, d)
         set_rot(m, pose, bone, mmul(mt(PM), Mw), prev)
         PM = Mw
@@ -234,8 +234,38 @@ def limb(m, pose, prev, upper, lower, S, target, pole, elbow, hand, reach=0.0):
     return two_bone(m, pose, prev, upper, lower, S, target, pole, elbow, hand, pole_rest)
 
 
-def bake(m, name, length, loop, qfn, posefn):
-    K.bake(m, name, length, loop, qfn, posefn)
+def bake(m, name, length, loop, qfn, posefn, after=None):
+    """after = clipe anterior: os ângulos de Euler continuam a partir da última pose dele (o jogo mistura
+    número por número, então a mesma orientação com outro trio pisca o membro)."""
+    frames, prev = [], m.clips[after][2][-1][1] if after else {}
+    for t in times(length):
+        q = qfn(t)
+        prev = posefn(q, prev)
+        frames.append((t, prev, q))
+    m.clips[name] = (length, loop, frames)
+
+
+def euler_report(m, chains, guard):
+    """maior diferença por componente entre última e primeira chave (r em graus, p em unidades, como
+    gravadas) e, no fim da recuperação, contra a guarda (primeiro quadro de `guard`)."""
+    def val(pose, bone, ch):
+        one = 1.0 if ch == "s" else 0.0
+        return [round(v, 2) for v in pose.get(bone, {}).get(ch, (one,) * 3)]
+
+    def diff(a, b, ch):
+        return max((abs(x - y), bone) for bone in m.bones for x, y in zip(val(a, bone, ch), val(b, bone, ch)))
+
+    base = m.clips[guard][2][0][1]
+    for seq in chains:
+        out = []
+        for a, b in zip(seq, seq[1:]):
+            x, y = m.clips[a][2][-1][1], m.clips[b][2][0][1]
+            r, p, s = diff(x, y, "r"), diff(x, y, "p"), diff(x, y, "s")
+            out.append(f"{a}>{b}: r={r[0]:.2f} p={p[0]:.2f} s={s[0]:.2f}")
+        end = m.clips[seq[-1]][2][-1][1]
+        r, p = diff(end, base, "r"), diff(end, base, "p")
+        out.append(f"fim {seq[-1]} vs guarda: r={r[0]:.2f} ({r[1]}) p={p[0]:.2f}")
+        print("  euler " + " | ".join(out))
 
 
 def wave(t, period, phase=0.0):
@@ -366,3 +396,20 @@ def rest_from(m, pose, bones):
         r = pose.get(b, {}).get("r")
         if r:
             m.bones[b]["rest"] = [round(a + v, 2) for a, v in zip(m.bones[b]["rest"], r)]
+
+
+def track4(base, keys, t, feet, step_lift=0.0):
+    """como bandidos_kit.track, para qualquer conjunto de pés: keys [(t, mudanças, easing)]."""
+    full = [(k[0], {**base, **k[1]}, k[2] if len(k) > 2 else "io") for k in keys]
+    if t <= full[0][0]:
+        return dict(full[0][1])
+    for (t0, a, _), (t1, b, e) in zip(full, full[1:]):
+        if t <= t1 + 1e-9:
+            x = min(1.0, (t - t0) / (t1 - t0))
+            q = {n: mixv(a[n], b[n], ease(x, e)) for n in a}
+            for n in feet:
+                if math.dist((a[n][0], a[n][2]), (b[n][0], b[n][2])) > .2:
+                    up = max(0.0, step_lift * min(1.0, math.sin(math.pi * x) * 2.2))
+                    q[n] = [q[n][0], q[n][1] + up, q[n][2]]
+            return q
+    return dict(full[-1][1])
