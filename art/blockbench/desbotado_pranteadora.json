@@ -1,0 +1,19 @@
+{
+  "entity": "desbotado_pranteadora",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.desbotado_pranteadora",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "desbotado_pranteadora",
+    "glow": "desbotado_pranteadora_glow",
+    "mer": "desbotado_pranteadora_mer"
+  }
+}

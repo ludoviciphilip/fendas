@@ -1,0 +1,19 @@
+{
+  "entity": "desbotado_lanceiro",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.desbotado_lanceiro",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "desbotado_lanceiro",
+    "glow": "desbotado_lanceiro_glow",
+    "mer": "desbotado_lanceiro_mer"
+  }
+}
