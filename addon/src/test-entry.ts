@@ -21,6 +21,7 @@ import "./test/sim_lojas";
 import "./test/sim_conversas";
 import "./test/sim_diario";
 import "./test/sim_pistas";
+import "./test/sim_sonhos";
 import "./test/sim_estruturas";
 import "./test/sim_raras";
 import "./test/sim_masmorras";

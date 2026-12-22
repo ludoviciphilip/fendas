@@ -41,6 +41,7 @@ import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from ".
 import { startAmbient } from "./world/ambient";
 import { startStructureSystems } from "./world/dungeons";
 import { startPistasMundo } from "./quests/pistas_mundo";
+import { sonhaJa, startSonhos } from "./quests/sonhos";
 import "./world/castles";
 import { structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
@@ -233,6 +234,21 @@ system.beforeEvents.startup.subscribe((ev) => {
       const p = origin.sourceEntity;
       if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
       system.run(() => void irParaLocal(p as Player, tipo));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:sonhar",
+      description: "Mostra um sonho agora; com \"junto\", o compartilhado para quem estiver perto (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      optionalParameters: [{ name: "tipo", type: CustomCommandParamType.String }],
+    },
+    (origin, tipo?: string) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system.run(() => sonhaJa(p as Player, tipo));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -531,6 +547,7 @@ function start() {
   startAmbient();
   startStructureSystems();
   startPistasMundo();
+  startSonhos();
 
   world.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);

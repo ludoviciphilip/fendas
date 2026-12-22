@@ -9,6 +9,7 @@ import { rumo } from "../quests/chains";
 import { encontrosDe } from "../quests/nomades";
 import { NOME_PISTA, PISTA_DO_BOATO, leu, novidade, sabe } from "../quests/pistas";
 import { PISTAS_MUNDO, idDiario } from "../quests/pistas_mundo";
+import { SONHOS, idSonho } from "../quests/sonhos";
 import { nearbySites } from "../world/placement";
 import { FOCO, clareia } from "./janela";
 
@@ -92,8 +93,12 @@ function estrada(p: Player): Aba {
       : [{ nome: "Páginas em branco", luz: "acesa", figura: "doc2", texto: "Dizem que a estrada, longe das vilas, tem mais gente do que parece. Gente com pressa, gente perdida e gente que perdeu alguma coisa." }],
   };
 }
-function sonhos(): Aba {
-  return { nome: "Sonhos", estrelas: [{ nome: "Nada", luz: "acesa", figura: "doc1", texto: "Acordo com a sensação de ter esquecido alguma coisa importante. Deixo esta página aberta ao lado da cama, para o caso de ela voltar." }] };
+function sonhos(p: Player): Aba {
+  const L = SONHOS.filter((s) => sabe(p, idSonho(s))).slice(0, ESTRELAS);
+  const estrelas = L.map((s): Estrela => ({ id: idSonho(s), nome: s.nome, luz: novidade(p, idSonho(s)) ? "nova" : "acesa", figura: s.junto ? "dlc1" : "doc1", texto: s.nota }));
+  if (estrelas.length < ESTRELAS)
+    estrelas.push({ nome: "...", luz: "apagada", figura: L.length ? "nada" : "doc1", texto: L.length ? "Deixo a página seguinte em branco. Alguma noite ela se escreve." : "Acordo com a sensação de ter esquecido alguma coisa importante. Deixo esta página aberta ao lado da cama, para o caso de ela voltar." });
+  return { nome: "Sonhos", estrelas };
 }
 function lugares(p: Player): Aba {
   const tipos = new Set((getData(p).discoveries ?? []).map((id) => id.split(":")[0]));
@@ -120,7 +125,7 @@ function lugares(p: Player): Aba {
   };
 }
 
-export const abas = (p: Player, eu: Aba): Aba[] => [eu, fenda(p), ceu(p), estrada(p), sonhos(), lugares(p)];
+export const abas = (p: Player, eu: Aba): Aba[] => [eu, fenda(p), ceu(p), estrada(p), sonhos(p), lugares(p)];
 
 /** monta os 22 botões na ordem que a tela espera; exportada para o teste */
 export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: number): { titulo: string; corpo: string; botoes: [string, string?][] } {

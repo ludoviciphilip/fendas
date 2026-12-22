@@ -75,6 +75,8 @@ export interface PlayerData {
   /** pistas descobertas e ainda não lidas (quests/pistas.ts) */
   pistas?: string[];
   pistasNovas?: string[];
+  /** noites dormidas desde o último sonho (quests/sonhos.ts) */
+  noitesSecas?: number;
 }
 
 export const DATA_VERSION = 1;
