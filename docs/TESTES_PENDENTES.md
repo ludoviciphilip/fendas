@@ -21,6 +21,11 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] 0.12.8: o nome da aba aparece no alto da página, e o aviso no chat diz em que aba a estrela acendeu.
 - [ ] "Três sonhadores" está aceso na aba do olho?
 
+## 3b. Feixes de luz (0.12.9)
+- [ ] `/fendas:irpara torre_mago`: feixe violeta saindo da ponta do telhado para o céu. Dá para ver de longe? A cor, a largura e a força estão boas? Pisca ou mostra emendas?
+- [ ] `/fendas:irpara castelo_ruinas`, à noite: luar entrando pela cúpula quebrada, na sala do chefe.
+- [ ] Templo da selva, de dia: três raios de sol na frente da fachada.
+
 ## 4. Pistas nas construções (0.12.1)
 - [ ] `/fendas:irpara torre_mago`: achar o bilhete do térreo e o do alto.
 - [ ] Tocar de mão vazia e com espada: o texto abre nos dois casos.

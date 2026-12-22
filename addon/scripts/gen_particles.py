@@ -538,6 +538,21 @@ effect("fendas:beam", "particles_add", {
     "minecraft:particle_appearance_tinting": COLOR,
 })
 
+# 32. feixe de construção: pedaço de luz parado, que acende e apaga devagar. Reemitido a cada (life - 1) s, a soma fica constante
+effect("fendas:feixe", "particles_add", {
+    **instant(1), **once,
+    "minecraft:emitter_shape_point": {},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life ?? 4"},
+    "minecraft:particle_appearance_billboard": {
+        "size": ["(variable.radius ?? 3)", "(variable.size ?? 0.5)"],
+        "facing_camera_mode": "lookat_direction",
+        "direction": {"mode": "custom_direction", "custom_direction": ["variable.dx ?? 0", "variable.dy ?? 1", "variable.dz ?? 0"]},
+        "uv": uv_cell(24),
+    },
+    "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1",
+        f"({C}.a ?? 0.3) * math.clamp(math.min(variable.particle_age, variable.particle_lifetime - variable.particle_age), 0, 1)"]},
+})
+
 # ------------------------------------------------------------------ animações do jogador (conjuração)
 def anim(length, bones):
     return {"animation_length": length, "bones": bones}
