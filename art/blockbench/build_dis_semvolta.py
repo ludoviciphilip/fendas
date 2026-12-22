@@ -660,6 +660,9 @@ def fera():
               (-2.6, 18.4, 8.0, 2.4, 2.6, 74, -20), (2.6, 18.4, 8.0, 2.4, 2.6, 74, 20))
     for i, (x, y, z, w, h, rx, rz) in enumerate(spikes):
         m.spike("mane" if z < 1 else "body", f"mecha{i}", (x, y, z), w, h, 1.6, rx, rz, sh=.03 * (i % 3 - 1))
+    for s, sx in SIDES:
+        m.spike("body", f"mecha_anca{s}", (2.8 * sx, 17.6, 9.8), 3.0, 4.2, 1.6, 112, 34 * sx)
+        m.spike("body", f"mecha_coxa{s}", (4.6 * sx, 15.0, 9.4), 2.6, 3.8, 1.4, 138, 18 * sx)
     # trapos de couro e corda cruzada sobre o lombo
     m.box("rags", "manta", (-5.1, 18.9, 2.2), (5.1, 19.9, 5.4), rag("4f3d2f", 0))
     for s, sx in SIDES:
@@ -722,8 +725,8 @@ def fera():
     m.seg("tail", "cauda1", (0, 16.8, 9.8), (0, 15, 14), 3.2, 3.2, fur())
     m.seg("tail2", "cauda2", (0, 15, 14), (0, 12.6, 17.5), 4.2, 4.0, fur())
     m.seg("tail2", "cauda2_franja", (0, 13.0, 14.4), (0, 10.6, 17.4), 2.6, 2.6, fur(FUR, "bottom", 5), ext=.2)
-    m.seg("tail3", "cauda3", (0, 12.6, 17.5), (0, 11.0, 21.0), 3.4, 3.2, fur(FUR_WORN))
-    m.seg("tail3", "cauda4", (0, 11.2, 20.6), (0, 10.6, 23.6), 2.0, 1.8, fur(FUR_WORN, tips=.8), up=True)
+    m.seg("tail3", "cauda3", (0, 12.6, 17.5), (0, 9.4, 20.4), 3.6, 3.4, fur(FUR_WORN))
+    m.seg("tail3", "cauda4", (0, 9.6, 20.2), (0, 7.4, 22.6), 2.4, 2.2, fur(FUR_WORN, tips=.8), up=True)
 
     rig = {"legs": legs, "drivers": ("body", "head"),
            "follow": {"tail": (.08, .7), "tail2": (.13, .9), "tail3": (.18, 1.1), "mane": (.08, .25),
@@ -828,7 +831,6 @@ def chifrudo():
     m.box("body", "cinto", (-6.5, 20.4, -3.4), (6.5, 22.2, 5.6), rope())
     m.box("body", "no", (-1.4, 19.2, -4.6), (1.4, 22.4, -3.2), rope("8d7a56"))
     for s, sx in SIDES:
-        m.xbox("body", f"ponta_no{s}", sx, .2, 1.2, 13.6 + (sx > 0) * 1.6, 20, -4.8, -4.0, rope("8d7a56"))
         m.xbox("body", f"tanga_lado{s}", sx, 4.6, 7.2, 11.4, 21, -2.8, 3.6, rag("46422f", 8),
                [0, 0, 6], [5.8, 21, 0])
     m.box("clothFront", "tanga_f", (-3.6, 9.6, -4.1), (3.6, 21, -3.1), rag("5a5039", 9))
@@ -842,6 +844,10 @@ def chifrudo():
     m.box("chest", "corcova", (-6.6, 32.6, -3), (6.6, 38.6, 8), fur())
     m.box("mane", "juba", (-7.6, 29.4, 3.6), (7.6, 37.4, 11.4), fur(FUR, "bottom", 7))
     m.box("mane", "juba_topo", (-4.8, 37.4, 1.6), (4.8, 40.4, 8.6), fur(FUR, "top", 3, sh=.03))
+    for s, sx in SIDES:
+        m.xbox("mane", f"juba_canto{s}", sx, 3.6, 9.2, 33.4, 39.0, 2.4, 10.0, fur(FUR, "bottom", 4, sh=.02),
+               [0, 0, -34], [6.4, 36.2, 6])
+        m.spike("mane", f"barra{s}", (3.6 * sx, 31.0, 10.6), 3.4, 4.6, 1.6, 162, 14 * sx)
     m.box("mane", "juba_bico", (-4.8, 25.4, 6.0), (4.8, 30.4, 10.4), fur(FUR, "bottom", 8))
     sp = ((0, 38.4, 1.0, 4.2, 3.2, 20, 0), (-4.4, 38.0, .6, 3.4, 3.0, 18, -20), (4.4, 38.0, .6, 3.4, 3.0, 18, 20),
           (-2.6, 38.6, 4.6, 3.8, 3.4, 46, -10), (2.6, 38.6, 4.6, 3.8, 3.4, 46, 10), (-6.6, 36.6, 4.0, 3.2, 3.2, 40, -40),
@@ -871,10 +877,8 @@ def chifrudo():
                [0, 0, 16], [1.0, 34.8, -11])
         m.xbox("head", f"zigoma{s}", sx, 2.2, 4.4, 30.0, 32.2, -11.6, -7.4, bone_mat("a99b7f"))
         m.xbox("head", f"presa{s}", sx, 1.4, 2.4, 24.6, 27.2, -15.4, -14.2, bone_mat("e4dabc", False))
-        m.xbox("head", f"orelha{s}", sx, 4.4, 8.6, 31.0, 33.6, -7.4, -6.0,
+        m.xbox("head", f"orelha{s}", sx, 4.4, 9.6, 31.0, 33.6, -7.4, -6.0,
                per(fur(FUR_BACK), north=hide("5c4546")), [0, 0, -18], [4.4, 32.4, -6.6])
-        m.xbox("head", f"orelha_p{s}", sx, 8.4, 10.0, 31.6, 33.0, -7.2, -6.2, solid("4a3638"),
-               [0, 0, -18], [4.4, 32.4, -6.6])
         # par grande: sai para o lado e sobe
         pts = [(3.4, 36.0, -8.2), (7.6, 36.6, -8.0), (10.8, 39.0, -7.8), (11.4, 42.8, -7.8), (10.0, 46.2, -7.8)]
         for i, (w, c0, c1) in enumerate(((3.8, "2e2924", "5a5245"), (3.2, "3c362e", "6c6353"),
@@ -934,8 +938,8 @@ def chifrudo():
             p0 = (x0 * sx, 12.6, z)
             p1 = ((x0 + 1.2 + .5 * i) * sx, 7.4, z - 2.6)
             p2 = ((x0 - .9 + .4 * i) * sx, 2.3 + drop, z - 2.4)
-            m.seg(h, f"garra{s}{i}a", p0, p1, 2.5, 2.5, horn_mat("40362a", "a89a7c", .12), ext=.5)
-            m.seg(h, f"garra{s}{i}b", p1, p2, 1.4, 1.5, horn_mat("8f8266", "d2c5a2", .08), ext=.5)
+            m.seg(h, f"garra{s}{i}a", p0, p1, 2.5, 2.5, horn_mat("2a231c", "8d8068", .1), ext=.5)
+            m.seg(h, f"garra{s}{i}b", p1, p2, 1.2, 1.4, horn_mat("786c54", "d6caa6", .06), ext=.5)
         m.seg(h, f"polegar{s}", (10.6 * sx, 13.6, -3.6), (9.4 * sx, 9.0, -5.4), 2.5, 2.5,
               horn_mat("6d6250", "c6ba9a"), ext=.4)
 
