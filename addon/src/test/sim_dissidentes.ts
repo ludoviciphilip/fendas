@@ -31,17 +31,6 @@ async function run() {
         check(`${id}: nasce`, false);
         continue;
       }
-      if (d.kind === "ranged")
-        for (const cause of ["projectile", "entityAttack", "magic"]) {
-          let r = "";
-          try {
-            r = String(p.applyDamage(1, { cause: cause as any, damagingEntity: e }));
-          } catch (err) {
-            r = String(err);
-          }
-          log(`[simdissidentes] applyDamage ${cause}: ${r}`);
-          await wait(12);
-        }
       const visto = new Set<number>();
       let dano = 0, perto = 99, antes = hp(), voo = 0;
       for (let t = 0; t < 240 && !(dano && visto.has(3)); t += 2) {
