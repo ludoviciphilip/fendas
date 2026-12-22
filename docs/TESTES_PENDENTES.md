@@ -62,3 +62,7 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 ## Pergaminhos (0.13.3)
 - [ ] Usar o pergaminho em branco que você já tem: ele agora ensina uma habilidade.
 - [ ] O pergaminho do baú do Mestre, numa vila nova, já vem com o nome da habilidade.
+
+## Câmera (0.13.4)
+- [ ] Diário → Opções → Câmera → "Ação (acompanha a luta)": abre na luta, abre mais com chefe, fecha no golpe carregado. As transições são suaves? A mira pula na troca?
+- [ ] `/fendas:cameratrava` e travar a mira (agachar 2×): protótipo da câmera presa no alvo. Enjoa? Treme? Andar em volta do inimigo é natural? Os golpes acertam?

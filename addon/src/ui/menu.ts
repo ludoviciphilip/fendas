@@ -654,7 +654,7 @@ async function classInfo(p: Player): Promise<void> {
   if (res.selection === 1) return openDiario(p);
 }
 
-const CAM_MODES: CameraMode[] = ["vanilla", "ombro", "ombro_esq", "batalha"];
+const CAM_MODES: CameraMode[] = ["vanilla", "acao", "ombro", "ombro_esq", "batalha"];
 /** cada clique muda a opção na hora e a janela continua aberta */
 async function optionsMenu(p: Player): Promise<void> {
   let foco = 0;

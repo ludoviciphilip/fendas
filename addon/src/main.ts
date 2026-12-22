@@ -16,6 +16,7 @@ import { runVitrine, startVitrine } from "./test/vitrine";
 import { startSoulbound } from "./core/soulbound";
 import { startOficios } from "./oficios/oficios";
 import { startCameraSystem } from "./core/camera";
+import { alternaCameraTrava, startCameraAcao } from "./combat/camera_acao";
 import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
@@ -145,6 +146,10 @@ system.beforeEvents.startup.subscribe((ev) => {
   cr.registerCommand(
     { name: "fendas:raca", description: "Troca de povo de graça (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
     (origin) => asPlayer(origin, (p) => void adminRaceMenu(p))
+  );
+  cr.registerCommand(
+    { name: "fendas:cameratrava", description: "Protótipo: câmera presa no alvo travado (liga e desliga)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => alternaCameraTrava(p))
   );
   cr.registerCommand(
     { name: "fendas:animteste", description: "Testa as animações próprias (diagnóstico)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
@@ -544,6 +549,7 @@ function start() {
   startSoulbound();
   startOficios();
   startCameraSystem();
+  startCameraAcao();
   startLockOn();
   startLights();
   startSantuarioNpcs();

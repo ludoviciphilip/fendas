@@ -30,7 +30,23 @@ def preset(identifier: str, **fields) -> dict:
     }
 
 
+def acao(plano, raio, lado, altura):
+    return preset(f"fendas:acao_{plano}", radius=raio, view_offset=[lado, 0.0], entity_offset=[0.0, altura, 0.0], player_effects=True)
+
+
 PRESETS = [
+    # v0.13.4: câmera de ação (combat/camera_acao.ts escolhe o plano)
+    acao("explora", 3.4, 0.9, 1.25),
+    acao("luta", 4.3, 0.7, 1.35),
+    acao("chefe", 6.2, 0.35, 1.75),
+    acao("carga", 2.9, 0.95, 1.2),
+    # Protótipo da câmera presa no alvo: livre, e o personagem anda em relação a ela.
+    {
+        "format_version": FORMAT_VERSION,
+        "minecraft:camera_preset": {
+            "identifier": "fendas:trava", "inherit_from": "minecraft:free", "player_effects": True, "control_scheme": "camera_relative",
+        },
+    },
     # Ombro direito: câmera um pouco à direita e um pouco acima da cabeça,
     # radius curto para não perder o personagem atrás de paredes/mobs.
     preset(

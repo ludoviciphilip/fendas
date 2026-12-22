@@ -17,20 +17,21 @@ import { Player, system, world, Vector3 } from "@minecraft/server";
 import { EasingType } from "@minecraft/server";
 import { log, norm, sub } from "./util";
 
-export type CameraMode = "vanilla" | "ombro" | "ombro_esq" | "batalha";
+export type CameraMode = "vanilla" | "acao" | "ombro" | "ombro_esq" | "batalha";
 const MODE_KEY = "fendas:camMode";
 const DEFAULT_MODE: CameraMode = "vanilla";
 
 /** presets custom registrados em BP/cameras/presets (null = câmera padrão do jogo, sem preset) */
 const PRESET_ID: Record<CameraMode, string | null> = {
   vanilla: null,
+  acao: "fendas:acao_explora",
   ombro: "fendas:ombro",
   ombro_esq: "fendas:ombro_esq",
   batalha: "fendas:batalha",
 };
 
 export function isCameraMode(v: unknown): v is CameraMode {
-  return v === "vanilla" || v === "ombro" || v === "ombro_esq" || v === "batalha";
+  return v === "vanilla" || v === "acao" || v === "ombro" || v === "ombro_esq" || v === "batalha";
 }
 
 export function getCameraMode(p: Player): CameraMode {
@@ -41,10 +42,33 @@ export function getCameraMode(p: Player): CameraMode {
   return DEFAULT_MODE;
 }
 
+/** preset em uso na câmera de ação (vazio = o jogo resetou, reaplicar) */
+export const camAtual = new Map<string, string>();
+/** tick até o qual uma cena controla a câmera */
+export const camOcupada = new Map<string, number>();
+
+/** troca de preset com transição suave; sem suporte, troca seca */
+export function vaiPara(p: Player, id: string, seg: number): boolean {
+  try {
+    if (seg > 0 && p.runCommand(`camera @s set ${id} ease ${seg} in_out_sine`).successCount < 1) p.camera.setCamera(id);
+    else if (seg <= 0) p.camera.setCamera(id);
+    camAtual.set(p.id, id);
+    return true;
+  } catch (e) {
+    log("câmera: transição falhou", id, String(e));
+    try {
+      p.camera.setCamera(id);
+      camAtual.set(p.id, id);
+    } catch {}
+    return false;
+  }
+}
+
 /** aplica o preset sem alterar a preferência salva (usado no reapply e pela câmera de batalha) */
 function applyPreset(p: Player, mode: CameraMode): boolean {
   try {
     const id = PRESET_ID[mode];
+    camAtual.delete(p.id);
     if (!id) p.camera.clear();
     else p.camera.setCamera(id);
     return true;
@@ -77,6 +101,7 @@ export function setCameraMode(p: Player, mode: CameraMode): boolean {
 /** nome pt-BR para menu (o agente pai decide onde mostrar) */
 export const CAMERA_LABEL: Record<CameraMode, string> = {
   vanilla: "Padrão",
+  acao: "Ação (acompanha a luta)",
   ombro: "Ombro (direita)",
   ombro_esq: "Ombro (esquerda)",
   batalha: "Batalha (larga)",
@@ -117,6 +142,7 @@ export function zefiraIntroCam(players: Player[], bossLoc: Vector3, opts: { seco
       const dir = norm(sub(bossLoc, p.location));
       const camPos: Vector3 = { x: bossLoc.x - dir.x * 9, y: bossLoc.y + 5.5, z: bossLoc.z - dir.z * 9 };
       wide.set(p.id, camPos);
+      camOcupada.set(p.id, system.currentTick + Math.round(totalSec * 20) + 2);
       p.camera.setCamera("minecraft:free", { location: camPos, facingLocation: bossLoc });
     } catch (e) {
       log("câmera zéfira: setCamera inicial falhou", String(e));
