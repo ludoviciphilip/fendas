@@ -5,20 +5,20 @@
   {
    "id": "acampamento_tenda1",
    "dx": 11,
-   "dz": -1,
-   "facing": 0
+   "dz": -3,
+   "facing": 1
   },
   {
    "id": "acampamento_tenda2",
-   "dx": 8,
-   "dz": 9,
-   "facing": 0
+   "dx": 10,
+   "dz": 7,
+   "facing": 1
   },
   {
    "id": "acampamento_tenda3",
    "dx": -11,
    "dz": 0,
-   "facing": 0
+   "facing": 3
   },
   {
    "id": "acampamento_vigia",
@@ -60,8 +60,8 @@
   },
   {
    "id": "acampamento_cerca",
-   "dx": 9,
-   "dz": -11,
+   "dx": 8,
+   "dz": -12,
    "facing": 0
   },
   {
@@ -84,8 +84,8 @@
   },
   {
    "id": "acampamento_caixotes",
-   "dx": 14,
-   "dz": 5,
+   "dx": 16,
+   "dz": 1,
    "facing": 1
   },
   {
@@ -96,8 +96,20 @@
   },
   {
    "id": "acampamento_varal",
-   "dx": 8,
-   "dz": 4,
+   "dx": 5,
+   "dz": 5,
+   "facing": 1
+  },
+  {
+   "id": "acampamento_tocha",
+   "dx": 5,
+   "dz": -7,
+   "facing": 0
+  },
+  {
+   "id": "acampamento_tocha",
+   "dx": -6,
+   "dz": 5,
    "facing": 0
   }
  ],
@@ -148,12 +160,12 @@
   },
   {
    "from": [
-    -5,
-    3
+    -4,
+    2
    ],
    "to": [
     3,
-    3
+    2
    ],
    "block": "minecraft:coarse_dirt"
   },
@@ -163,19 +175,30 @@
     -3
    ],
    "to": [
-    7,
+    5,
     -3
    ],
    "block": "minecraft:coarse_dirt"
+  },
+  {
+   "from": [
+    3,
+    2
+   ],
+   "to": [
+    5,
+    6
+   ],
+   "block": "minecraft:packed_mud"
   },
   {
    "from": [
     -7,
-    0
+    -1
    ],
    "to": [
     -4,
-    0
+    -1
    ],
    "block": "minecraft:coarse_dirt"
   },
@@ -186,7 +209,7 @@
    ],
    "to": [
     2,
-    12
+    9
    ],
    "block": "minecraft:packed_mud"
   }
