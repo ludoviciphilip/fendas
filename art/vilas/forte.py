@@ -40,7 +40,7 @@ def parede(name, seed, L, alturas=(5, 6, 5, 4)):
                 put(b, r, x, y, z, PEDRA if (z != 1 and y < G) or z == 0 else CHAO)
         grande = x % 4 == 1 and x < L - 1
         h = r.choice(alturas) + (1 if grande else 0)
-        kind = "stripped_oak_log" if r.random() < .08 else ("spruce_log" if r.random() < .25 else "oak_log")
+        kind = "stripped_spruce_log" if r.random() < .07 else ("oak_log" if r.random() < .3 else "spruce_log")
         for y in range(G, G + h + 1):
             tora(b, x, y, 1, kind)
         if grande:  # esporão saliente com ponta em pirâmide
@@ -269,7 +269,7 @@ def torre_fundo():
                     b.set(x, D + 1, z, "spruce_fence")
     for x in (2, 3, 5, 6):
         b.stair(x, D - 1, 1, "spruce_stairs", "s", top=True)
-    telhado_piramide(b, r, 4, 4, 4, D + 4, "spruce", "oak")
+    telhado_piramide(b, r, 4, 4, 4, D + 4, "dark_oak", "spruce")
     for x in (1, 7):
         for z in (1, 7):
             tora(b, x, D + 4, z, "oak_log")
