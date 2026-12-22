@@ -199,3 +199,7 @@ Os 23 anteriores aos dissidentes estão longe do concept. Padrão mínimo: Chifr
 - Raça nova jogável, celestial, inspirada nos aasimar, com nome e lore próprios do Fendas. Combina com o reino celeste.
 - Fluxo de sempre: proposta de lore e nome -> concept (povo e vilarejo) -> aprovação do Luis -> modelagem.
 - Precisa se distinguir dos Ventanos (povo do vento) e dos Círios.
+
+## Interfaces e narrativa (pedido do Luis, 2026-12-22; próximo update, depois da 0.11)
+- **Interfaces:** visual próprio em todos os menus, com botões, molduras e ícones do Fendas em vez do padrão do Minecraft. Concept de tela aprovado antes de implementar; testar em PC, Switch 2 e com controle.
+- **Narrativa:** a história deixa de ser contada por uma lista de tarefas ("vá até lá e faça isso"). Definir como ela chega ao jogador: diálogos, cenas, ruínas, diário, sonhos.
