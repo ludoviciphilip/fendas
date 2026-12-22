@@ -290,10 +290,8 @@ export function pedacosDe(f: Feixe, center: Vector3) {
   });
 }
 const proxFeixe = new Map<string, number>(); // jogador -> tick da próxima emissão
-/** devolve quantas partículas mandou */
+/** manda os feixes visíveis agora e devolve quantas partículas foram; o ritmo fica em startAtmosfera */
 export function feixes(p: Player, todas: { raceId: string; center: Vector3 }[]): number {
-  if (system.currentTick < (proxFeixe.get(p.id) ?? 0)) return 0;
-  proxFeixe.set(p.id, system.currentTick + (FEIXE_VIDA - 1) * 20);
   const escuro = noite();
   let n = 0;
   for (const e of todas)
@@ -339,7 +337,10 @@ export function startAtmosfera(vilas: () => { raceId: string; center: Vector3 }[
           : undefined;
         neblina(p, v?.raceId);
         if (v) particulas(p, v.center, v.raceId);
-        if (isOverworld(p.dimension)) feixes(p, all);
+        if (isOverworld(p.dimension) && system.currentTick >= (proxFeixe.get(p.id) ?? 0)) {
+          proxFeixe.set(p.id, system.currentTick + (FEIXE_VIDA - 1) * 20);
+          feixes(p, all);
+        }
       } catch (e) {
         log("atmosfera:", String(e));
       }

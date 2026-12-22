@@ -21,7 +21,7 @@ async function run() {
   try {
     await wait(20);
     for (const [arte, L] of Object.entries(FEIXES)) {
-      const tipo = Object.entries(ESTRUTURAS).find(([, E]) => E.arte === arte)?.[0];
+      const tipo = Object.entries(ESTRUTURAS).find(([, E]) => E.arte === arte)?.[0] ?? "dungeon_" + arte;
       const F = VILA_LAYOUTS[arte].footprint;
       let alvo: { x: number; z: number } | undefined;
       for (let t = 0; t < 14 && !alvo; t++) {
@@ -34,7 +34,7 @@ async function run() {
           })) alvo = q;
         });
       }
-      const c = alvo && tipo ? await forceGenerateStructure(tipo, { ...alvo, y: 80 }) : undefined;
+      const c = alvo ? await forceGenerateStructure(tipo, { ...alvo, y: 80 }) : undefined;
       check(`${arte}: gerou`, !!c);
       if (!c) continue;
       await withArea(dim, "simfei", { x: c.x - 66, y: c.y - 10, z: c.z - 66 }, { x: c.x + 66, y: c.y + 60, z: c.z + 66 }, async () => {
@@ -52,7 +52,7 @@ async function run() {
         const manda = async (t: number, d = 0) => {
           world.setTimeOfDay(t);
           p.teleport({ x: c.x + d, y: c.y + 60, z: c.z }, { dimension: dim });
-          await wait(65);
+          await wait(10);
           return feixes(p, [{ raceId: arte, center: c }]);
         };
         const dia = await manda(6000), noite = await manda(18000), longe = await manda(18000, L[0].longe + 30);
