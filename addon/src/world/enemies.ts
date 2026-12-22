@@ -521,7 +521,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     if (t < st.cooldownUntil) return;
     const target = nearestTarget(e.dimension, e.location, ai.aggro);
     if (!target) return;
-    const candidates = moves.filter((m) => distXZ(target.location, e.location) <= m.range + (ai.paciente ? 0.5 : 2));
+    const candidates = moves.filter((m) => distXZ(target.location, e.location) <= (ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range + 2)); // paciente: só começa de onde o golpe alcança
     if (ai.paciente && !candidates.length) {
       const d = distXZ(target.location, e.location);
       const I = ai.investida;
