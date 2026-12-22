@@ -92,7 +92,7 @@ export function buildHudString(p: Player): string | undefined {
   if (a) {
     const ready = r.cd.get(a.id) ?? 0;
     const mark = a.racial ? G.racial : G.ready;
-    line4 += t < ready ? `${mark}§c${Math.ceil((ready - t) / 20)}s ` : `${mark}§a${a.name.slice(0, 12)} `;
+    line4 += t < ready ? `${mark}§c${Math.ceil((ready - t) / 20)}s ` : `${mark}§a${a.name} `;
   }
   if (d.cls === "feiticeiro" && r.overcharge > 0) {
     const n = Math.max(0, Math.min(5, r.overcharge));

@@ -254,7 +254,8 @@ function* flatten(dim: Dimension, base: Vector3, r: number, desert = false): Gen
       }
       try {
         // limpa qualquer coisa acima do alvo (árvores, pilares, folhagem) até acima do topo natural
-        const clearTop = Math.max(topNat.y, targetY) + 6;
+        // v0.11.16: altura fixa. Só "topo + 6" deixava copas altas flutuando dentro das vilas
+        const clearTop = Math.max(topNat.y + 6, targetY + 34);
         if (clearTop > targetY) dim.fillBlocks(new BlockVolume({ x, y: targetY + 1, z }, { x, y: clearTop, z }), "minecraft:air");
         // preenche o vão abaixo quando está ERGUENDO o terreno (ex.: sobre água/vale) com
         // sub-camada até perto da superfície, pra nunca deixar bloco flutuando sobre ar/água

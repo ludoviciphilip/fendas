@@ -44,6 +44,15 @@ export async function runSimNatural() {
         const count = () => { try { return ow.getEntities({ type: "fendas:npc", tags: ["vila:" + v.id] }); } catch { return []; } };
         for (let i = 0; i < 20 && count().length < v.posts.length; i++) await wait(20);
         const npcs = count();
+        // folhas naturais (sem persistent_bit) sobrando no ar dentro da vila
+        let folhas = 0;
+        for (let dx = -26; dx <= 26; dx += 2)
+          for (let dz = -26; dz <= 26; dz += 2)
+            for (let y = 4; y < 32; y += 2) {
+              const b = ow.getBlock({ x: v.center.x + dx, y: v.center.y + y, z: v.center.z + dz });
+              if (b?.typeId.endsWith("leaves") && b.permutation.getState("persistent_bit") === false) folhas++;
+            }
+        check(`vila ${v.raceId}: sem copa natural flutuando`, folhas === 0, String(folhas));
         const roof = v.posts.filter((q) => {
           const y = Math.round(q.pos.y);
           for (let k = 2; k < 14; k++) if (!(ow.getBlock({ x: q.pos.x, y: y + k, z: q.pos.z })?.isAir ?? true)) return false; // tem teto em cima
