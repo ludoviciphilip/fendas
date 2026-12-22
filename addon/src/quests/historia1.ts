@@ -130,7 +130,7 @@ export function instala(dim: Dimension, vila: string, c: Vector3, l: Vector3): E
     const acima = ponto(e, u, v, 1);
     if (!dim.getBlock(acima)?.isAir) troca(dim, e, acima, "air");
   }
-  for (const v of [-4, -5, -6]) if (CHAO.test(dim.getBlock(ponto(e, 0, v, 0))?.typeId ?? "") && dim.getBlock(ponto(e, 0, v, 1))?.isAir) troca(dim, e, ponto(e, 0, v, 0), "dirt_path");
+  for (const v of [-4, -5, -6]) if (CHAO.test(dim.getBlock(ponto(e, 0, v, 0))?.typeId ?? "") && dim.getBlock(ponto(e, 0, v, 1))?.isAir) troca(dim, e, ponto(e, 0, v, 0), "grass_path");
   for (const [u, v] of [[-3, 3], [-3, 2], [3, 3], [2, 3]]) troca(dim, e, ponto(e, u, v, 1), "cobblestone_wall");
   troca(dim, e, ponto(e, 1, 2, 1), "campfire", { extinguished: true });
   salva(e);
