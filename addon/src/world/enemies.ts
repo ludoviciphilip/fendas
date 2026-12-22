@@ -44,6 +44,8 @@ interface Move {
   radius?: number; // aoe
   /** ticks de cada impacto depois do início do golpe (padrão: um só, a 40%) */
   impactos?: number[];
+  /** impulso na direção do alvo quando o golpe começa (investidas) */
+  avanca?: number;
   minPhase?: number; // só disponível a partir dessa fase (fendas:fase)
   cd: number; // cooldown pós-recovery até poder agir de novo
   color: RGBA;
@@ -93,10 +95,11 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     deathAcao: 6,
     maxPhase: 1, // 0 = normal, 1 = enrage a <=50% HP (script seta fendas:fase, ver phaseHpCut)
     phaseHpCut: [0.5],
+    enrageAcao: 7,
     miniboss: true,
     moves: [
       { acaoWindup: 1, acaoAttack: 2, windup: T(1.0), attack: T(0.3), recovery: T(0.3), kind: "melee", range: 3.4, dmg: 9, cd: T(0.6), color: COL.sangue },
-      { acaoWindup: 3, acaoAttack: 4, windup: T(0.8), attack: T(0.36), recovery: T(0.4), kind: "melee", range: 4.5, dmg: 13, cd: T(0.9), minPhase: 1, color: COL.alerta },
+      { acaoWindup: 3, acaoAttack: 4, windup: T(0.8), attack: T(0.36), recovery: T(0.4), kind: "melee", range: 4.5, avanca: 0.9, dmg: 13, cd: T(0.9), minPhase: 1, color: COL.alerta },
     ],
   },
   cultista_iniciado: {
@@ -133,7 +136,7 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     hitAcao: 4,
     deathAcao: 5,
     burrow: true,
-    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.8), attack: T(0.3), recovery: T(1.0), kind: "melee", range: 3.5, dmg: 7, cd: T(0.6), color: COL.fogo }],
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.8), attack: T(0.3), recovery: T(1.0), kind: "melee", range: 2.8, dmg: 7, cd: T(0.6), color: COL.fogo }],
   },
   urso_musgo: {
     aggro: 18,
@@ -331,6 +334,16 @@ function golpeia(e: Entity, move: Move, atraso: number) {
   system.runTimeout(() => {
     if (living(e)) applyHit(e, move);
   }, Math.max(1, atraso));
+}
+function avanca(e: Entity, forca: number, aggro: number) {
+  const alvo = nearestTarget(e.dimension, e.location, aggro);
+  const d = alvo ? distXZ(alvo.location, e.location) : 0;
+  if (!alvo || d < 1.5) return; // colado no alvo: não atravessa
+  try {
+    e.applyImpulse({ x: ((alvo.location.x - e.location.x) / d) * forca, y: 0.1, z: ((alvo.location.z - e.location.z) / d) * forca });
+  } catch (err) {
+    log("enemies: avanca falhou", String(err));
+  }
 }
 function getPhase(e: Entity): number {
   try {
@@ -603,6 +616,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     st.until = t + move.attack;
     setAcao(e, move.acaoAttack);
     for (const i of move.impactos ?? [Math.round(move.attack * 0.4)]) golpeia(e, move, i);
+    if (move.avanca) avanca(e, move.avanca, ai.aggro);
     specialOnAttack(kind, e, st.moveIdx);
     return;
   }
