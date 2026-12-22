@@ -98,3 +98,5 @@ entity.fendas:verme_dunas.name=Verme das Dunas
 item.spawn_egg.entity.fendas:verme_dunas.name=Invocar Verme das Dunas
 entity.fendas:zangao_celestial.name=Zangão Celestial
 item.spawn_egg.entity.fendas:zangao_celestial.name=Invocar Zangão Celestial
+tile.fendas:bilhete.name=Bilhete
+tile.fendas:marca.name=Pedra Marcada

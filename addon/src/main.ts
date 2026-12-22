@@ -40,6 +40,7 @@ import { allVillages, rebuildVillage, startVillages } from "./world/villages";
 import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from "./world/enemies";
 import { startAmbient } from "./world/ambient";
 import { startStructureSystems } from "./world/dungeons";
+import { startPistasMundo } from "./quests/pistas_mundo";
 import "./world/castles";
 import { structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
@@ -529,6 +530,7 @@ function start() {
   startEnemySpawning();
   startAmbient();
   startStructureSystems();
+  startPistasMundo();
 
   world.afterEvents.playerSpawn.subscribe((ev) => {
     if (ev.initialSpawn) onJoin(ev.player);
@@ -552,7 +554,7 @@ function start() {
   });
 
   // espadas/machados/maças não disparam itemUse no Bedrock: a técnica sai ao usar (clique direito) mirando um bloco ou criatura
-  const NO_TECH_BLOCK = /log|wood|stem|hyphae|copper|chest|door|gate|button|lever|barrel|crafting|furnace|smoker|bed|anvil|table|bell|shulker|hopper|dispenser|dropper|loom|grindstone|stonecutter|lectern|brewing|composter|cauldron|beacon|noteblock|repeater|comparator|jukebox|sign|campfire|anchor|lodestone|crafter|vault|spawner|frame|pot|shelf|bookshelf/;
+  const NO_TECH_BLOCK = /log|wood|stem|hyphae|copper|chest|door|gate|button|lever|barrel|crafting|furnace|smoker|bed|anvil|table|bell|shulker|hopper|dispenser|dropper|loom|grindstone|stonecutter|lectern|brewing|composter|cauldron|beacon|noteblock|repeater|comparator|jukebox|sign|campfire|anchor|lodestone|crafter|vault|spawner|frame|pot|shelf|bookshelf|bilhete|marca/;
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (!ev.isFirstEvent) return;
     if (NO_TECH_BLOCK.test(ev.block.typeId)) return;

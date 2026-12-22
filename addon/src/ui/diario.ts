@@ -8,6 +8,7 @@ import { STEPS, currentStep } from "../quests/ato1";
 import { rumo } from "../quests/chains";
 import { encontrosDe } from "../quests/nomades";
 import { NOME_PISTA, PISTA_DO_BOATO, leu, novidade, sabe } from "../quests/pistas";
+import { PISTAS_MUNDO, idDiario } from "../quests/pistas_mundo";
 import { nearbySites } from "../world/placement";
 import { FOCO, clareia } from "./janela";
 
@@ -99,12 +100,16 @@ function lugares(p: Player): Aba {
   return {
     nome: "Lugares",
     estrelas: LUGARES.map((l): Estrela => {
-      const vi = l.tipos.some((t) => tipos.has(t));
+      // o nome em art/vilas é o começo do tipo (castelo_ruinas) ou o fim (dungeon_mina_deserto)
+      const achei = PISTAS_MUNDO.filter((q) => l.tipos.some((t) => t.startsWith(q.arte) || t.endsWith(q.arte)) && sabe(p, idDiario(q)));
+      const nova = achei.find((q) => novidade(p, idDiario(q)));
+      const vi = achei.length > 0 || l.tipos.some((t) => tipos.has(t));
       return {
+        id: nova && idDiario(nova),
         nome: vi ? l.nome : "...",
-        luz: vi ? "acesa" : "apagada",
+        luz: nova ? "nova" : vi ? "acesa" : "apagada",
         figura: vi ? l.figura : "nada",
-        texto: vi ? l.texto : l.falta,
+        texto: vi ? [l.texto, ...achei.map((q) => `§6${q.nome}§r\n${q.texto}`)].join("\n\n") : l.falta,
         sei: () => {
           if (!p.dimension.id.endsWith("overworld")) return "Só consigo me orientar com os pés no mundo de baixo.";
           const s = l.tipos.flatMap((t) => nearbySites(p.location, { type: t, regions: 2 })).sort((a, b) => a.dist - b.dist)[0];

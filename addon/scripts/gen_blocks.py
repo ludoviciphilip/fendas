@@ -260,7 +260,7 @@ def write_block_json(bid):
     w(BP / "blocks" / f"{bid}.json", {
         "format_version": "1.26.0",
         "minecraft:block": {
-            "description": {"identifier": f"fendas:{bid}", "menu_category": {"category": "construction", "group": "minecraft:itemGroup.name.stone"}},
+            "description": {"identifier": f"fendas:{bid}", "menu_category": {"category": "none"} if data.get("oculto") else {"category": "construction", "group": "minecraft:itemGroup.name.stone"}},
             "components": comps,
         },
     })
@@ -476,10 +476,59 @@ def gen_gold_trim():
     shaped("gold_trim", ["GSG"], {"G": "minecraft:gold_ingot", "S": "fendas:sky_marble"}, "fendas:gold_trim", 2)
 
 
+def gen_pistas():
+    """bilhete no chão e pedra marcada (src/quests/pistas_mundo.ts): não quebram, não caem e só o script coloca"""
+    rng = random.Random(21)
+    papel, papel_d, tinta = (214, 200, 164, 255), (168, 150, 112, 255), (74, 60, 48, 255)
+
+    def folha(x, y, w_, h_):
+        if x in (0, 15) or y in (0, 15):
+            return papel_d
+        if y in (3, 5, 7, 9, 11) and 2 < x < (13 if y != 11 else 8) and rng.random() < 0.82:
+            return tinta
+        return shade(papel, 1 + rng.uniform(-0.05, 0.04))
+    wpng(RP / "textures/blocks/fendas_bilhete.png", paint(folha))
+    pedra, pedra_d, ouro = (92, 94, 104, 255), (62, 64, 74, 255), (226, 182, 92, 255)
+    glifo = {(7, 3), (8, 3), (5, 5), (10, 5), (5, 6), (10, 6), (7, 7), (8, 7), (7, 10), (8, 10), (6, 12), (9, 12)}
+
+    def face(x, y, w_, h_):
+        if (x, y) in glifo:
+            return ouro
+        if any((x + a, y + b) in glifo for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            return shade(pedra_d, 0.75)
+        return shade(pedra_d if x in (0, 15) or y in (0, 15) else pedra, 1 + rng.uniform(-0.09, 0.07))
+    img = paint(face)
+    wpng(RP / "textures/blocks/fendas_marca.png", img)
+    wpng(RP / "textures/blocks/fendas_marca_topo.png", paint(lambda x, y, a, b: shade(pedra, 1 + rng.uniform(-0.1, 0.06))))
+    mer_img = Image.new("RGB", (16, 16), (0, 0, 190))
+    for q in glifo:
+        mer_img.putpixel(q, (0, 200, 120))
+    w(BP / "loot_tables/blocks/pista.json", {"pools": []})
+
+    def geo(nome, origem, tam, uv):
+        w(RP / f"models/blocks/{nome}.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [{
+            "description": {"identifier": f"geometry.fendas.{nome}", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+            "bones": [{"name": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": origem, "size": tam, "uv": uv}]}]}]})
+    lado = {"uv": [0, 0], "uv_size": [16, 1]}
+    geo("bilhete", [-5, 0, -6], [10, 0.4, 12], {"up": {"uv": [0, 0], "uv_size": [16, 16]}, **{f: lado for f in ("north", "south", "east", "west")}})
+    inteiro = {"uv": [0, 0], "uv_size": [16, 16]}
+    geo("marca", [-5, 0, -5], [10, 15, 10], {**{f: inteiro for f in ("north", "south", "east", "west")}, "up": {**inteiro, "material_instance": "topo"}})
+    fixo = {"minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False, "minecraft:loot": "loot_tables/blocks/pista.json", "minecraft:light_dampening": 0, "fendas:ler": {}}
+    register("bilhete", "Bilhete", "cloth", {
+        "minecraft:geometry": "geometry.fendas.bilhete", "minecraft:material_instances": mat("fendas_bilhete"), "minecraft:map_color": "#d6c8a4",
+        "minecraft:collision_box": False, "minecraft:selection_box": {"origin": [-6, 0, -7], "size": [12, 3, 14]}, **fixo}, {"*": "fendas_bilhete"})
+    register("marca", "Pedra Marcada", "stone", {
+        "minecraft:geometry": "geometry.fendas.marca", "minecraft:material_instances": mat({"*": "fendas_marca", "topo": "fendas_marca_topo"}), "minecraft:map_color": "#5c5e68",
+        "minecraft:collision_box": {"origin": [-5, 0, -5], "size": [10, 15, 10]}, "minecraft:selection_box": {"origin": [-5, 0, -5], "size": [10, 15, 10]},
+        "minecraft:light_emission": 3, **fixo}, {"*": "fendas_marca", "topo": "fendas_marca_topo"}, mer_images={"fendas_marca": mer_img})
+    for b in ("bilhete", "marca"):
+        BLOCKS[b]["oculto"] = True
+
+
 def main():
     for fn in [gen_cloudstone, gen_cloudstone_bricks, gen_sky_marble, gen_sky_marble_bricks, gen_sky_marble_pillar,
                gen_storm_crystal, gen_rune_copper, gen_cloud_block, gen_celestial_turf, gen_feather_grass,
-               gen_starflower, gen_aether_glass, gen_gold_trim]:
+               gen_starflower, gen_aether_glass, gen_gold_trim, gen_pistas]:
         fn()
 
     for bid in BLOCKS:
