@@ -27,8 +27,37 @@ for f in sorted((RP / "entity").glob("*.json")):
                 k = q if isinstance(q, str) else next(iter(q))
                 if k not in an: erros.append(f"{f.name}: {c} usa {k}, não declarado")
                 elif c.endswith(".acao") and an[k] in clipes: segura.setdefault(clipes[an[k]], set()).add(an[k])
+def encadeia(anims):
+    """preparo -> golpe -> volta: reescreve os ângulos de cada clipe na forma mais próxima da última pose do anterior.
+    O jogo mistura Euler número a número; duas formas da mesma pose nas pontas fazem o membro piscar na troca."""
+    por = {k.rsplit(".", 1)[-1]: v for k, v in anims.items()}
+    mud = 0
+    for nome in [n for n in por if n.startswith(("attack", "cast"))]:
+        suf = nome.split("_", 1)[1] if "_" in nome else ""
+        fila = [por.get("windup" + ("_" + suf if suf else "")), por[nome], por.get("recovery" + ("_" + suf if suf else ""))]
+        ult = {}
+        for clip in filter(None, fila):
+            for osso, ch in clip.get("bones", {}).items():
+                rot = ch.get("rotation")
+                if not isinstance(rot, dict): continue
+                for t in sorted(rot, key=float):
+                    try: v = [float(q) for q in rot[t]]
+                    except (TypeError, ValueError): break  # molang ou chave pre/post: não mexe
+                    if osso in ult:
+                        a = ult[osso]
+                        op = [[b + 360 * round((r - b) / 360) for b, r in zip(c, a)] for c in (v, [v[0] + 180, 180 - v[1], v[2] + 180])]
+                        n = min(op, key=lambda c: (round(sum(abs(p - q) for p, q in zip(c, a)), 2), c is not op[0]))
+                        if max(abs(p - q) for p, q in zip(n, v)) > .01:
+                            rot[t] = [round(q, 3) for q in n]; mud += 1
+                        v = n
+                    ult[osso] = v
+    return mud
+
+
 for f, ids in segura.items():
     d = load(f)
+    n = encadeia(d["animations"])
+    if n: print("ângulos encadeados:", f.stem, n)
     for i in ids:
         # a corrida no jogo é mais rápida que a passada do clipe (~9,5 blocos/s): acelera o galope para as patas não deslizarem
         if i.endswith(".charge"): d["animations"][i]["anim_time_update"] = "query.anim_time + query.delta_time * 1.15"
