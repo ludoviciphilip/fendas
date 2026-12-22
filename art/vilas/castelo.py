@@ -221,11 +221,9 @@ def bandeira(c, x, y, z, eixo, larg, alt, seed):
     for i in range(larg):
         comp = alt - int(_h(i, seed, 21) * 3)
         for j in range(comp):
-            if 0 < j < comp - 1 and _h(i, j, seed, 22) < .1:
-                continue
             cor = "brown_wool" if j == 0 else _peso({"red_wool": 1, "brown_wool": 3, "red_terracotta": 2, "brown_terracotta": 4}, _h(i, j // 2, seed, 23))
-            if i == larg // 2 and j in (2, 3):
-                cor = "light_gray_terracotta" if j == 2 else "brown_terracotta"  # o que restou do brasão
+            if j == 2 and comp > 4:
+                cor = "light_gray_terracotta" if i != 0 else "brown_wool"  # faixa desbotada do brasão
             c.set(x + (i if eixo == "x" else 0), y - j, z + (i if eixo == "z" else 0), cor)
 
 
@@ -627,7 +625,7 @@ def trono(c):
             c.set(x, 0, z, "deepslate_bricks")
             if d < RO:
                 for y in range(1, 9):
-                    if y >= 4 and y <= 7 and pil >= 1.7 and dz < 9:
+                    if y >= 3 and y <= 7 and pil >= 1.5 and dz < 9:
                         c.set(x, y, z, "air")
                     else:
                         c.pedra(x, y, z, TRONO)
@@ -637,7 +635,7 @@ def trono(c):
                     c.set(x, y, z, _peso({"tuff_bricks": 3, "polished_tuff": 1, "deepslate_bricks": 1}, _h(x, y, z, 122)))
                 c.esc(x, 16, z, "polished_blackstone_brick_stairs", ("w" if dx > 0 else "e") if abs(dx) > abs(dz) else ("n" if dz > 0 else "s"))
             for y in range(9, 15):
-                if d < RO and pil < 1.35:
+                if d < RO and pil < 1.2:
                     c.pedra(x, y, z, TRONO)
                 elif d < RO:
                     c.set(x, y, z, "air")
@@ -658,7 +656,7 @@ def trono(c):
                 if all(casca(dx + a, y + b, dz + d) <= 1.0 for a, b, d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1))) and v < .76:
                     c.set(cx + dx, y, cz + dz, "air")
                     continue
-                rombo = math.dist((dx, y, dz), (2, 22, -9)) < 6.4 + (_h(dx // 2, y // 2, dz // 2, 123) - .5) * 3
+                rombo = math.dist((dx, y, dz), (2, 22, -9)) < 7.6 + (_h(dx // 2, y // 2, dz // 2, 123) - .5) * 3
                 furos = any(math.dist((dx, y, dz), p) < q for p, q in (((-8, 22, 3), 2.8), ((6, 23, 5), 2.4), ((-2, 25, -1), 2.0)))
                 if rombo or furos:
                     continue
