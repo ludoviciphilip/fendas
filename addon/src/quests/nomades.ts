@@ -12,6 +12,7 @@ import { BANDOS, bandosPara, nearAnyVillage, nearWorldSpawn, pickSpawnSpot, spaw
 import { conversa, retratoNpc } from "../ui/dialogo";
 import { groundSpot, rumo } from "./chains";
 import { boatoPara, ouviuPao } from "./historia1";
+import { nomesPara } from "../races/nomes";
 import { ouviuBoato } from "./pistas";
 import { ADEUS, BOATOS, HISTORIAS, Historia, MOTIVO, boatoDe, historiaDe } from "./nomades_historias";
 
@@ -99,9 +100,11 @@ export function criaNomade(p: Player, pos: Vector3, opts: { de?: Nomade; hist?: 
   } else {
     const race = rand.pick(RACES);
     const vivos = new Set(nomades().map((q) => q.nome));
-    const nomesLivres = race.names.filter((x) => !vivos.has(x));
+    const papel = rand.int(0, 5);
+    const nomes = nomesPara(race.id, papel);
+    const nomesLivres = nomes.filter((x) => !vivos.has(x));
     n = {
-      id: Date.now().toString(36) + rand.int(0, 1295).toString(36), raca: race.id, papel: rand.int(0, 5), nome: rand.pick(nomesLivres.length ? nomesLivres : race.names),
+      id: Date.now().toString(36) + rand.int(0, 1295).toString(36), raca: race.id, papel, nome: rand.pick(nomesLivres.length ? nomesLivres : nomes),
       prof: rand.pick(PROFS), motivo: rand.int(0, 2), boato: rand.int(0, BOATOS.length - 1), hist, vistas: [], cap: 0, estado: "estrada", pos, bando, need: 0, mortos: 0, donos: [],
       junto: Array.from({ length: opts.junto ?? (rand.chance(0.35) ? rand.int(1, 3) : 0) }, () => rand.int(0, 5)), t: Date.now(),
     };

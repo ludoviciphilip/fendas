@@ -163,7 +163,7 @@ export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: nu
   }
   b.push(icone(6));
   b[foco] = [FOCO + "§r" + b[foco][0], b[foco][1]];
-  const texto = sei && e.sei ? e.sei() : e.texto;
+  const texto = (e.abre ? "" : `§7${a[aba].nome}§r\n`) + (sei && e.sei ? e.sei() : e.texto);
   return { titulo: "fdia:" + e.figura + (e.abre ? a[aba].nome : e.luz === "apagada" ? "Uma estrela apagada" : e.nome), corpo: clareia(texto), botoes: b.map(([t, i]) => [clareia(t), i]) };
 }
 

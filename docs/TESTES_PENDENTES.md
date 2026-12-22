@@ -6,24 +6,20 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 ## 0. Antes de tudo
 - [ ] Entrar no servidor com a conta logada. Se a interface parecer velha, abrir o Diário uma vez.
 
-## 1. Povo e origem (0.11.40)
-- [ ] `/fendas:raca` no controle, em Shadar-kai: subir a partir do Confirmar até o texto da direita descer ao fim.
-- [ ] "Ver a história" abre e volta.
-- [ ] O modelo está centralizado.
-- [ ] `/fendas:classe`: ícones nítidos em 4K e caixa da habilidade com altura certa.
+## 1. Povo e origem (corrigido na 0.12.8)
+- [x] Ícones nítidos em 4K (Luis, 22/12).
+- [ ] O texto agora vem em páginas (Habilidade, História, Traços), sem rolagem. O botão troca no controle e o foco fica nele?
+- [ ] O modelo está com os pés no brilho dourado?
 
-## 2. Conversas das vilas (0.11.41)
-- [ ] `/fendas:irpara vila_herdeiro`: falar com um morador e com o posto de missões.
-- [ ] Recusar uma missão, voltar e aceitar.
-- [ ] Seguir uma missão até o fim; o final é contado no posto.
-- [ ] As falas combinam com cada povo?
+## 2. Conversas das vilas
+- [x] Missões aprovadas (Luis, 22/12): recusar, aceitar, seguir e ouvir o final no posto.
+- [ ] 0.12.8: a janela antiga não abre mais junto da conversa (vila e nômade).
+- [ ] 0.12.8: o nome combina com a pessoa (a padeira não é mais Bento).
 
-## 3. Diário em constelação (0.12.0)
-- [ ] Passar pelas seis abas no controle: dá para chegar às estrelas, às abas e ao "Fechar"?
-- [ ] O texto da direita rola até o fim.
-- [ ] Aba da Fenda: a anotação dá vontade de ir? "O que eu sei" é claro para quem travou?
-- [ ] `/fendas:invocar nomade` com um amigo perto: se vier um boato sobre o céu, a estrela acende para os dois.
-- [ ] Primeira aba: Atributos, Habilidades e Opções abrem.
+## 3. Diário
+- [x] Controle, anotação do Ato I, "O que eu sei" e menus da primeira aba (Luis, 22/12).
+- [ ] 0.12.8: o nome da aba aparece no alto da página, e o aviso no chat diz em que aba a estrela acendeu.
+- [ ] "Três sonhadores" está aceso na aba do olho?
 
 ## 4. Pistas nas construções (0.12.1)
 - [ ] `/fendas:irpara torre_mago`: achar o bilhete do térreo e o do alto.

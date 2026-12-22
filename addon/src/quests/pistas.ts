@@ -3,6 +3,8 @@ import { Player } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
 import { msg, sound } from "../core/util";
 
+/** em que aba do Diário a pista aparece */
+const abaDe = (id: string) => (id.includes("seis") ? "Gente da estrada" : id.startsWith("ceu:") ? "O que dizem do céu" : id.startsWith("lugar:") ? "Lugares" : id.startsWith("sonho:") ? "Sonhos" : "");
 /** true se era novidade */
 export function aprende(p: Player, id: string, nome?: string): boolean {
   const d = getData(p);
@@ -10,7 +12,7 @@ export function aprende(p: Player, id: string, nome?: string): boolean {
   d.pistas.push(id);
   (d.pistasNovas ??= []).push(id);
   markDirty(p);
-  msg(p, `§6✦ §7Uma estrela nova no Diário${nome ? `: §f${nome}` : "."}`);
+  msg(p, `§6✦ §7Uma estrela nova no Diário${nome ? `: §f${nome}` : ""}§7${abaDe(id) ? `, em §f${abaDe(id)}` : ""}§7.`);
   sound(p.dimension, "random.orb", p.location, 0.4, 0.7);
   return true;
 }

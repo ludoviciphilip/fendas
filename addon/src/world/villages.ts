@@ -36,6 +36,7 @@ import { confirmaCompra } from "../ui/ficha";
 import { makeKey } from "../core/items";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { COL, fx, hashStr, log, msg, rng } from "../core/util";
+import { generoDe, nomePara, nomesPara } from "../races/nomes";
 import { RACE_BY_ID, RACES } from "../races/defs";
 import { School, SCHOOL_NAME } from "../build/scaling";
 import { SKILLS, makeScroll } from "../build/memory";
@@ -1425,6 +1426,7 @@ function registerVillageRecord(plan: VillagePlan, center: Vector3, siteId: strin
     const at = floorAt(dim, x, z, Math.round(center.y) + (b?.dy ?? 0)) ?? { x, y: Math.round(center.y), z };
     return { tag: `vila_post:${siteId}:${i}`, role: p.role, pos: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, name: r.pick(race.names), chainId: p.chainId };
   });
+  acertaNomes(plan.raceId, posts);
   const list = villages();
   list.push({ id: siteId, raceId: plan.raceId, center, posts });
   saveVillages(list);
@@ -1708,6 +1710,7 @@ function playersNearSimple(dim: Dimension, loc: Vector3, r: number) {
 }
 
 
+const ROLE_FEM: Partial<Record<NpcRole, string>> = { mercador: "Mercadora", mestre: "Mestra", morador: "Moradora" };
 const ROLE_LABEL: Record<NpcRole, string> = {
   mercador: "Mercador",
   mestre: "Mestre",
@@ -1716,9 +1719,22 @@ const ROLE_LABEL: Record<NpcRole, string> = {
   guarda: "Guarda",
 };
 
+/** troca nomes que não combinam com o modelo (inclusive nas vilas já geradas) */
+function acertaNomes(raceId: string, posts: VillagePost[]): boolean {
+  let mudou = false;
+  for (const p of posts) {
+    const papel = papelDe(p.role, p.tag);
+    const outros = posts.filter((q) => q !== p).map((q) => q.name);
+    if (nomesPara(raceId, papel).includes(p.name) && !outros.includes(p.name)) continue;
+    const novo = nomePara(raceId, papel, p.tag, outros);
+    if (novo !== p.name) (p.name = novo), (mudou = true);
+  }
+  return mudou;
+}
 function npcLabel(raceId: string, post: VillagePost): string {
   const race = RACE_BY_ID.get(raceId)!;
-  return `${race.color}${post.name}§r §7— ${ROLE_LABEL[post.role]}\n§8${race.plural}`;
+  const fem = generoDe(raceId, papelDe(post.role, post.tag)) === "f";
+  return `${race.color}${post.name}§r §7— ${(fem && ROLE_FEM[post.role]) || ROLE_LABEL[post.role]}\n§8${race.plural}`;
 }
 
 function ensureNpcs() {
@@ -1860,6 +1876,11 @@ function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
 }
 
 export function startVillages() {
+  system.run(() => {
+    const L = villages();
+    const n = L.filter((v) => RACE_BY_ID.has(v.raceId) && acertaNomes(v.raceId, v.posts)).length;
+    if (n) saveVillages(L), log("vilas com nomes acertados:", n);
+  });
   system.runInterval(ensureNpcs, 20);
   system.runInterval(ambientTick, 30);
   startAtmosfera(() => [...villages(), ...estruturasProntas()]);
