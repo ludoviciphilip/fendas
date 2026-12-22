@@ -121,7 +121,9 @@ dos NPCs v3 (hoje são poucos cubos em `gen_race_parts.py`, sobre a skin). Propo
 Base pronta: geometria com os ossos do humanoide, visível por `fendas:race`. A provar num piloto (Mudapele): armaduras por cima
 sem atravessar, todas as animações de combate, primeira pessoa, itens na mão e Switch 2. Conflita com o Actions & Stuff.
 
-## 0.12 — Narrativa (em andamento, branch `narrativa`)
+## 0.12 — Narrativa (concluída em 2026-12-22, `v0.12.13`)
+
+A primeira história fica para jogar com o grupo; os testes que pedem mais pessoas estão em `docs/TESTES_PENDENTES.md`.
 Diário em constelação, pistas no mundo, sonhos, votação do grupo e uma primeira história completa. Detalhes em "Interfaces e narrativa".
 
 ## 0.13 — Combate e chefes, segunda passada (pedido do Luis, 2026-12-22)

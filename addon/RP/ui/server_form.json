@@ -5315,7 +5315,7 @@
       }
     ]
   },
-  "fdia_parada": {
+  "fdia_pagina": {
     "type": "panel",
     "size": [
       "100%",
@@ -5335,7 +5335,7 @@
     ],
     "controls": [
       {
-        "b@server_form.fesc_parada": {}
+        "b@server_form.fesc_pagina": {}
       }
     ]
   },
@@ -5706,33 +5706,6 @@
           "line_padding": 1,
           "text_alignment": "left",
           "localize": false
-        }
-      },
-      {
-        "v": {
-          "type": "panel",
-          "size": [
-            "100%",
-            3
-          ]
-        }
-      },
-      {
-        "parada": {
-          "type": "stack_panel",
-          "orientation": "vertical",
-          "size": [
-            "100%",
-            9
-          ],
-          "collection_name": "form_buttons",
-          "controls": [
-            {
-              "i15@server_form.fdia_parada": {
-                "collection_index": 15
-              }
-            }
-          ]
         }
       }
     ]
@@ -6409,7 +6382,7 @@
                                         "type": "panel",
                                         "size": [
                                           "100%",
-                                          "33%"
+                                          "28%"
                                         ],
                                         "controls": [
                                           {
@@ -6515,7 +6488,7 @@
                                       }
                                     },
                                     {
-                                      "rola": {
+                                      "texto": {
                                         "type": "panel",
                                         "size": [
                                           "100%",
@@ -6523,29 +6496,42 @@
                                         ],
                                         "controls": [
                                           {
-                                            "painel@common.scrolling_panel": {
-                                              "anchor_from": "top_left",
-                                              "anchor_to": "top_left",
-                                              "$show_background": false,
+                                            "rola": {
+                                              "type": "panel",
                                               "size": [
                                                 "100%",
                                                 "100%"
                                               ],
-                                              "$scrolling_content": "server_form.fdia_lista",
-                                              "$scroll_size": [
-                                                3,
-                                                "100%"
+                                              "controls": [
+                                                {
+                                                  "painel@common.scrolling_panel": {
+                                                    "anchor_from": "top_left",
+                                                    "anchor_to": "top_left",
+                                                    "$show_background": false,
+                                                    "size": [
+                                                      "100%",
+                                                      "100%"
+                                                    ],
+                                                    "$scrolling_content": "server_form.fdia_lista",
+                                                    "$always_handle_scrolling": true,
+                                                    "$scroll_size": [
+                                                      3,
+                                                      "100%"
+                                                    ],
+                                                    "$scrolling_pane_size": [
+                                                      "100%",
+                                                      "100%"
+                                                    ],
+                                                    "$scroll_bar_right_padding_size": [
+                                                      0,
+                                                      0
+                                                    ],
+                                                    "$scroll_track_image_control": "server_form.fjan_trilho",
+                                                    "$scroll_box_mouse_image_control": "server_form.fjan_alca"
+                                                  }
+                                                }
                                               ],
-                                              "$scrolling_pane_size": [
-                                                "100%",
-                                                "100%"
-                                              ],
-                                              "$scroll_bar_right_padding_size": [
-                                                0,
-                                                0
-                                              ],
-                                              "$scroll_track_image_control": "server_form.fjan_trilho",
-                                              "$scroll_box_mouse_image_control": "server_form.fjan_alca"
+                                              "layer": 4
                                             }
                                           }
                                         ]
@@ -6556,7 +6542,7 @@
                                         "type": "panel",
                                         "size": [
                                           "100%",
-                                          4
+                                          5
                                         ]
                                       }
                                     },
@@ -10059,6 +10045,7 @@
                                     "100%"
                                   ],
                                   "$scrolling_content": "server_form.frac_lista",
+                                  "$always_handle_scrolling": true,
                                   "$scroll_size": [
                                     3,
                                     "100%"
@@ -11495,6 +11482,7 @@
                                     "100%"
                                   ],
                                   "$scrolling_content": "server_form.forg_lista",
+                                  "$always_handle_scrolling": true,
                                   "$scroll_size": [
                                     3,
                                     "100%"

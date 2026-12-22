@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_torre_mago"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 18,
+    "fog_end": 140,
+    "fog_color": "#3A2658",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 18,
+    "fog_end": 140,
+    "fog_color": "#3A2658",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.06,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.32,
+      0.22,
+      0.52
+     ],
+     "absorption": [
+      0.13,
+      0.18,
+      0.06
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}

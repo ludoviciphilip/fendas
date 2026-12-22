@@ -14,6 +14,11 @@ FORCA = [1, .84, .68, .52, .37, .23, .1]
 CAMADAS = [("miolo", 12, 0, 0), ("meio", 20, 45, 14), ("fora", 28, 0, 36)]
 
 
+ABRE = 12  # blocos até a largura cheia; igual ao de src/world/atmosfera.ts
+PONTA = {"miolo": 2, "meio": 3, "fora": 4}  # a haste da ponta tem 2 px
+FATIAS = 4
+
+
 def w(p, o):
     p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n")
 
@@ -65,6 +70,22 @@ def main():
             cubos.append(c)
         geos.append({"description": {"identifier": f"geometry.fendas.feixe_{fase}", "texture_width": T, "texture_height": T, "visible_bounds_width": 3, "visible_bounds_height": 2, "visible_bounds_offset": [0, .5, 0]},
                      "bones": [{"name": "feixe", "pivot": [0, 0, 0], "cubes": cubos}]})
+    # base: cada bloco em 4 fatias, do tamanho da haste até a largura cheia, com começo e fim suaves
+    for b in range(ABRE):
+        for fase in range(4):
+            cubos = []
+            for nome, l, g, u in CAMADAS:
+                for f in range(FATIAS):
+                    t = (b * FATIAS + f) / (ABRE * FATIAS - 1)
+                    t = t * t * (3 - 2 * t)
+                    q = round(PONTA[nome] + (l - PONTA[nome]) * t, 2)
+                    h = 16 // FATIAS
+                    uv = {"uv": [u, (3 - fase) * 16 + 16 - (f + 1) * h], "uv_size": [l, h]}
+                    c = {"origin": [-q / 2, f * h, -q / 2], "size": [q, h, q], "uv": {k: uv for k in ("north", "south", "east", "west")}}
+                    if g: c |= {"pivot": [0, 0, 0], "rotation": [0, g, 0]}
+                    cubos.append(c)
+            geos.append({"description": {"identifier": f"geometry.fendas.feixe_base_{b}_{fase}", "texture_width": T, "texture_height": T, "visible_bounds_width": 3, "visible_bounds_height": 2, "visible_bounds_offset": [0, .5, 0]},
+                         "bones": [{"name": "feixe", "pivot": [0, 0, 0], "cubes": cubos}]})
     w(RP / "models/blocks/feixe.geo.json", {"format_version": "1.21.0", "minecraft:geometry": geos})
     mat = lambda i: {"*": {"texture": f"fendas_feixe_{i}", "render_method": "blend", "ambient_occlusion": False, "face_dimming": False}}
     w(BP / "blocks/feixe.json", {"format_version": "1.26.0", "minecraft:block": {
@@ -74,7 +95,13 @@ def main():
                        "minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False},
         "permutations": [{"condition": f"q.block_state('fendas:fase') == {k}", "components": {"minecraft:geometry": f"geometry.fendas.feixe_{k}"}} for k in range(1, 4)]
                         + [{"condition": f"q.block_state('fendas:fraco') == {i}", "components": {"minecraft:material_instances": mat(i)}} for i in range(1, 7)]}})
-    bj = json.loads((RP / "blocks.json").read_text()); bj["fendas:feixe"] = {"sound": "glass"}; w(RP / "blocks.json", bj)
+    base = json.loads((BP / "blocks/feixe.json").read_text())["minecraft:block"]
+    base["description"] |= {"identifier": "fendas:feixe_base", "states": {"fendas:fase": [0, 1, 2, 3], "fendas:abre": list(range(ABRE))}}
+    base["components"]["minecraft:geometry"] = "geometry.fendas.feixe_base_0_0"
+    base["permutations"] = [{"condition": f"q.block_state('fendas:abre') == {b} && q.block_state('fendas:fase') == {k}", "components": {"minecraft:geometry": f"geometry.fendas.feixe_base_{b}_{k}"}}
+                            for b in range(ABRE) for k in range(4) if b or k]
+    w(BP / "blocks/feixe_base.json", {"format_version": "1.26.0", "minecraft:block": base})
+    bj = json.loads((RP / "blocks.json").read_text()); bj["fendas:feixe"] = bj["fendas:feixe_base"] = {"sound": "glass"}; w(RP / "blocks.json", bj)
     print("feixe:", len(FORCA), "forças,", QUADROS, "quadros")
 
 

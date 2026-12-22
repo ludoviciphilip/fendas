@@ -257,6 +257,8 @@ export const FEIXES: Record<string, number> = { torre_mago: 54 };
 const FEIXE_TOPO = 319;
 /** blocos de cada degrau do esmaecer, no alto */
 const DEGRAU = 9;
+/** blocos em que o feixe abre, da haste até a largura cheia; igual ao de scripts/gen_feixe.py */
+export const ABRE = 12;
 const feitos = new Set<string>();
 /** ergue o feixe onde houver ar; devolve quantos blocos pôs, ou undefined se o lugar não está carregado */
 export function ergueFeixe(dim: Dimension, arte: string, center: Vector3): number | undefined {
@@ -265,7 +267,14 @@ export function ergueFeixe(dim: Dimension, arte: string, center: Vector3): numbe
   let n = 0;
   for (let y = y0; y <= FEIXE_TOPO; y++) {
     const b = dim.getBlock({ x, y, z });
-    if (!b || !(b.isAir || LUZES.includes(b.typeId))) continue; // o reforço de luz da ponta ocupa o primeiro bloco
+    const abre = y - y0;
+    // o reforço de luz da ponta ocupa o primeiro bloco; feixes antigos trocam a base reta pela que abre
+    if (!b || !(b.isAir || LUZES.includes(b.typeId) || (abre < ABRE && b.typeId === "fendas:feixe"))) continue;
+    if (abre < ABRE) {
+      b.setPermutation(BlockPermutation.resolve("fendas:feixe_base", { "fendas:fase": y & 3, "fendas:abre": abre }));
+      n++;
+      continue;
+    }
     b.setPermutation(BlockPermutation.resolve("fendas:feixe", { "fendas:fase": y & 3, "fendas:fraco": Math.max(0, 6 - Math.floor((FEIXE_TOPO - y) / DEGRAU)) }));
     n++;
   }

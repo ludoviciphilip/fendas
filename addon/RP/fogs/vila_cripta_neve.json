@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_cripta_neve"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 16,
+    "fog_end": 130,
+    "fog_color": "#7FA9C4",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 16,
+    "fog_end": 130,
+    "fog_color": "#7FA9C4",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.06,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.34,
+      0.46,
+      0.56
+     ],
+     "absorption": [
+      0.12,
+      0.05,
+      0.03
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}

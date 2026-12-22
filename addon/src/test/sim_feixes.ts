@@ -3,7 +3,7 @@ import { GameMode, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
-import { FEIXES, ergueFeixe } from "../world/atmosfera";
+import { ABRE, FEIXES, ergueFeixe } from "../world/atmosfera";
 import { ESTRUTURAS } from "../world/castles";
 import { forceGenerateStructure } from "../world/placement";
 import { VILA_LAYOUTS } from "../world/vila_layouts";
@@ -39,9 +39,12 @@ async function run() {
       await withArea(dim, "simfei", { x: c.x - 66, y: c.y - 10, z: c.z - 66 }, { x: c.x + 66, y: c.y + 60, z: c.z + 66 }, async () => {
         await wait(60);
         ergueFeixe(dim, arte, c);
+        // torre visitada antes da 0.12.12: a base reta tem de ser trocada
+        dim.getBlock({ x: Math.round(c.x - 0.5), y: Math.round(c.y) + 2 + alt, z: Math.round(c.z - 0.5) })?.setType("fendas:feixe");
+        check(`${arte}: base antiga é trocada`, ergueFeixe(dim, arte, c) === 1);
         const x = Math.round(c.x - 0.5), z = Math.round(c.z - 0.5), y0 = Math.round(c.y) - 1 + alt;
         const ids = Array.from({ length: 320 - y0 }, (_, i) => dim.getBlock({ x, y: y0 + i, z })?.typeId ?? "?");
-        check(`${arte}: coluna inteira`, ids.every((q) => q === "fendas:feixe"), `${ids.length} blocos de y ${y0} a 319; ${[...new Set(ids)].join(",")}`);
+        check(`${arte}: coluna inteira`, ids.every((q, i) => q === (i < ABRE ? "fendas:feixe_base" : "fendas:feixe")), `${ids.length} blocos de y ${y0} a 319; ${[...new Set(ids)].join(",")}`);
         check(`${arte}: sai da ponta`, dim.getBlock({ x, y: y0 - 1, z })?.typeId === "minecraft:end_rod", dim.getBlock({ x, y: y0 - 1, z })?.typeId);
         check(`${arte}: não repete`, ergueFeixe(dim, arte, c) === 0);
       });

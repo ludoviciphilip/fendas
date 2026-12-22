@@ -4,7 +4,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { getData } from "../core/data";
 import { log } from "../core/util";
 import { ouviuBoato } from "../quests/pistas";
-import { Aba, abas, monta } from "../ui/diario";
+import { Aba, abas, monta, paginas } from "../ui/diario";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 async function run() {
@@ -29,6 +29,8 @@ async function run() {
     });
     check(nome, !maus.length, `${n} páginas ${maus.join(", ")}`);
   };
+  const todo = abas(p, eu);
+  check("texto longo vira páginas e nada se perde", (() => { const t = "Uma frase de teste, nem curta nem longa. ".repeat(20).trim(); const q = paginas(t); return q.length > 1 && q.join(" ") === t; })(), `${todo.length} abas`);
   try {
     await new Promise<void>((r) => system.runTimeout(() => r(), 40));
     for (const q of [p, perto, longe]) Object.assign(getData(q), { pistas: [], pistasNovas: [], discoveries: [] });

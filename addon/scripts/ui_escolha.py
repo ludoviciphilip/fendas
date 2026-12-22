@@ -74,6 +74,7 @@ def telas(g):
     def rolagem(lista):
         return {"type": "panel", "size": ["100%", "fill"], "controls": [{"painel@common.scrolling_panel": {
             **canto("top_left"), "$show_background": False, "size": ["100%", "100%"], "$scrolling_content": f"server_form.{lista}",
+            "$always_handle_scrolling": True,  # o analógico direito rola mesmo sem foco na lista (como nas notas de atualização do jogo)
             "$scroll_size": [3, "100%"], "$scrolling_pane_size": ["100%", "100%"], "$scroll_bar_right_padding_size": [0, 0],
             "$scroll_track_image_control": "server_form.fjan_trilho", "$scroll_box_mouse_image_control": "server_form.fjan_alca",
         }}]}

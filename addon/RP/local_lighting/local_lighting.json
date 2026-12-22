@@ -180,6 +180,14 @@
   "fendas:luz_fria": {
    "light_color": "#A9D8FF",
    "light_type": "static_light"
+  },
+  "fendas:feixe": {
+   "light_color": "#7A2BFF",
+   "light_type": "static_light"
+  },
+  "fendas:feixe_base": {
+   "light_color": "#7A2BFF",
+   "light_type": "static_light"
   }
  }
 }

@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_cripta_afundada"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 10,
+    "fog_end": 105,
+    "fog_color": "#1E3B3A",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 10,
+    "fog_end": 105,
+    "fog_color": "#1E3B3A",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.075,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.18,
+      0.36,
+      0.34
+     ],
+     "absorption": [
+      0.17,
+      0.09,
+      0.1
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}
