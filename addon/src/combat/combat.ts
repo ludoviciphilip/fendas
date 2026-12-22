@@ -27,6 +27,7 @@ import {
   sound,
   sub,
   up,
+  log,
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
 import { agendaImpacto, impactoDe, seguraDano, qualEspecial, startGolpes } from "./golpes";
