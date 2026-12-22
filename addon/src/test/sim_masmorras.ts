@@ -116,7 +116,8 @@ async function run() {
       check(`${arte}: chefe aparece na arena`, boss === 1, String(boss));
       (bot as unknown as { disconnect(): void }).disconnect();
       const it = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: F });
-      check(`${arte}: sem itens caídos`, !it.length, it.slice(0, 6).map((e) => (e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId).join(","));
+      check(`${arte}: sem itens caídos`, !it.length, it.slice(0, 8).map((e) => `${(e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId}@${[e.location.x - c.x, e.location.y - c.y, e.location.z - c.z].map(Math.round).join("/")}`).join(", "));
+      for (const e of it) e.remove(); // o teste repete o lugar: item antigo congela com a área e acusaria de novo
     });
   }
   log(`===== SIM (masmorras) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
