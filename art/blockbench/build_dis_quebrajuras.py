@@ -25,7 +25,7 @@ SKIN, SKIN_L, SKIN_D = "7e7086", "96879c", "564a60"
 GREEN, GREEN_L, GREEN_D = "57613a", "737f50", "3a422a"
 THORN, ROOT, ROOT_L = "1d1a17", "26231b", "454030"
 PARCH = "b9a983"
-GLOW = "8dff86"
+GLOW = "a6ff9a"
 
 
 def flesh(h=SKIN, seed=0, cracks=.0):
@@ -99,7 +99,7 @@ def glow(h=GLOW):
     return lambda f, u, v, W, H: (tone(c, .3 if f == "up" else -.2 if f == "down" else 0), True)
 
 
-EYES = {"k": "120e16", "E": GLOW, "W": "e4ffd8", "p": "2f7a3a", "m": "140c14", "t": "d9d2b4", "d": SKIN_D,
+EYES = {"k": "120e16", "E": GLOW, "W": "f2ffea", "p": "2f7a3a", "m": "140c14", "t": "d9d2b4", "d": SKIN_D,
         "l": SKIN_L}
 
 
@@ -141,22 +141,22 @@ def wing(shape, holes, veins, seed=0, mirror=False):
         if vm.getpixel((u, v)):
             return hexc("4a4047")
         r = rnd(u // 2, v // 2, seed)
-        c = hexc("7a6e62" if (u / W + v / H) < .95 else "685c60")
+        c = hexc("746e5c" if (u / W + v / H) < .95 else "62575c")
         return tone(c, -.14 if r < .2 else .09 if r > .82 else 0)
     return p
 
 
-UPPER = [(0, 0), (.28, 0), (.4, .06), (.6, .08), (.76, .22), (.9, .44), (1, .7), (1, 1), (.72, 1),
-         (.58, .9), (.38, .92), (.3, .74), (.12, .7), (.1, .52), (0, .4), (.04, .2)]
-UPPER_H = [(.22, .22, .09, .075), (.3, .52, .045, .055), (.6, .34, .075, .055), (.72, .7, .055, .075)]
-UPPER_V = [[(1, .94), (.6, .6), (.16, .1)], [(.84, .82), (.72, .42)], [(.62, .64), (.3, .62)]]
-LOWER = [(1, .1), (1, .76), (.82, .78), (.68, 1), (.46, .9), (.24, 1), (.14, .8), (0, .72), (.06, .48), (0, .24),
-         (.2, .1), (.38, 0), (.56, .08), (.8, 0)]
-LOWER_H = [(.26, .52, .085, .12), (.56, .6, .075, .11)]
-LOWER_V = [[(1, .36), (.5, .32), (.08, .3)], [(.8, .42), (.42, .84)]]
+UPPER = [(0, 0), (.24, 0), (.36, .08), (.54, .14), (.7, .32), (.86, .46), (1, .7), (1, 1), (.8, .96), (.66, .82),
+         (.46, .78), (.36, .66), (.18, .6), (.16, .44), (.02, .34), (.06, .18)]
+UPPER_H = [(.19, .18, .085, .08), (.36, .44, .05, .06), (.56, .4, .08, .065), (.76, .72, .06, .07)]
+UPPER_V = [[(1, .9), (.6, .6), (.14, .1)], [(.82, .8), (.66, .42)], [(.66, .66), (.3, .54)]]
+LOWER = [(1, 0), (1, .62), (.8, .66), (.64, .88), (.44, .76), (.22, 1), (.14, .78), (0, .82), (.08, .56), (0, .36),
+         (.2, .28), (.36, .12), (.56, .2), (.78, .02)]
+LOWER_H = [(.25, .56, .085, .12), (.57, .48, .085, .11)]
+LOWER_V = [[(1, .3), (.5, .4), (.08, .66)], [(.8, .34), (.44, .74)]]
 
 
-def wings(m, root, w1, h1, w2, h2, lift=0, sweep=24, seed=0):
+def wings(m, root, w1, h1, w2, h2, lift=0, sweep=24, seed=0, spread=4):
     """par superior + par inferior; root = (x, y, z) da raiz da asa direita."""
     x, y, z = root
     for s, t, side in ((1, "r", "right"), (-1, "l", "left")):
@@ -164,11 +164,11 @@ def wings(m, root, w1, h1, w2, h2, lift=0, sweep=24, seed=0):
         m.bone(bone, "body", (x * s, y, z), rest=(0, -sweep * s, 0))
         px = (x * s, y, z)
         x0, x1 = sorted((x * s - .6 * s, x * s + (w1 - .6) * s))
-        m.box(bone, f"asa_sup_{t}", (x0, y - h1 * .2 + lift, z), (x1, y + h1 * .8 + lift, z + .4),
-              wing(UPPER, UPPER_H, UPPER_V, seed, s < 0), rot=[0, 0, 4 * s], pivot=px)
+        m.box(bone, f"asa_sup_{t}", (x0, y - h1 * .12 + lift, z), (x1, y + h1 * .88 + lift, z + .4),
+              wing(UPPER, UPPER_H, UPPER_V, seed, s < 0), rot=[0, 0, -spread * s], pivot=px)
         x0, x1 = sorted((x * s - .5 * s, x * s + (w2 - .5) * s))
-        m.box(bone, f"asa_inf_{t}", (x0, y - h2 * .85 + lift, z + .5), (x1, y + h2 * .15 + lift, z + .9),
-              wing(LOWER, LOWER_H, LOWER_V, seed + 3, s < 0), rot=[0, 0, -6 * s], pivot=px)
+        m.box(bone, f"asa_inf_{t}", (x0, y - h2 * 1.05 + lift, z + .5), (x1, y - h2 * .05 + lift, z + .9),
+              wing(LOWER, LOWER_H, LOWER_V, seed + 3, s < 0), rot=[0, 0, 4 * s], pivot=px)
         m.cbox(bone, f"asa_raiz_{t}", (x * s + .9 * s, y + .6, z - .1), (3.0, 1.2, 1.2), mott("4a3f4c", seed=seed + 5),
                rot=[0, 0, 32 * s])
 
@@ -220,7 +220,7 @@ def legs(m, thigh_w, shin_w, foot_len, seed=0):
         ft = m.bones[f"{side}Shin"]["tip"]
         m.seg(f"{side}Leg", f"coxa_{t}", hip, kn, thigh_w, thigh_w, flesh(SKIN, seed + 1 + (s > 0)), .5)
         m.cbox(f"{side}Shin", f"joelho_{t}", tuple(kn), (thigh_w + .2, thigh_w + .1, thigh_w + .4),
-               flesh(SKIN_D, seed + 3))
+               flesh(SKIN, seed + 3))
         ankle = (ft[0], ft[1], ft[2])
         m.seg(f"{side}Shin", f"canela_{t}", kn, ankle, shin_w, shin_w, flesh(SKIN_L, seed + 5 + (s > 0)), .35)
         x = ft[0]
@@ -332,7 +332,7 @@ def trapaceiro():
         ha = m.bones[f"{side}Forearm"]["tip"]
         a, fa = f"{side}Arm", f"{side}Forearm"
         m.seg(a, f"braco_{t}", sh, el, 1.9, 1.9, flesh(SKIN, 20 + s), .5)
-        m.cbox(fa, f"cotovelo_{t}", tuple(el), (2.3, 2.3, 2.3), flesh(SKIN_D, 22 + s))
+        m.cbox(fa, f"cotovelo_{t}", tuple(el), (2.3, 2.3, 2.3), flesh(SKIN, 22 + s))
         m.seg(fa, f"antebraco_{t}", el, ha, 1.8, 1.8, flesh(SKIN_L, 24 + s), .4)
         hand(m, fa, t, ha, s, flesh(SKIN, 26 + s), fingers=False, size=2.4)
         m.cbox(fa, f"dedos_{t}", (ha[0] + .1 * s, ha[1] - .3, ha[2] - 1.3), (2.2, 1.8, .8), flesh(SKIN_L, 27))
@@ -449,7 +449,254 @@ def trapaceiro_anims(m):
         (1.2, down)], "hold", ground=("asa", "saia", "manto", "perg", "prego", "adaga", "espinho"))
 
 
-BUILDERS = {"quebra_jura_trapaceiro": trapaceiro}
+# ================================================================ 2. ARQUEIRO
+BOW_HALF, BOW_DRAW = 10.5, 6.5
+
+
+def arqueiro():
+    m = B.Model("quebra_jura_arqueiro")
+    B.skeleton(m, 20.0, 22.0, (0, 31.4, -.6), (4.6, 30.2, 0), (6.1, 22.8, .4), (7.0, 15.4, -1.0),
+               (3.6, 10.8, -.8), (4.9, 1.2, .4))
+    m.bone("skirtF", "body", (0, 22.4, -1.8))
+    m.bone("skirtB", "body", (0, 22.4, 1.8))
+    m.bone("skirtR", "body", (2.6, 22.4, 0))
+    m.bone("skirtL", "body", (-2.6, 22.4, 0))
+
+    m.box("body", "bacia", (-2.6, 19.6, -1.4), (2.6, 22.4, 1.4), flesh(SKIN_D, 1))
+    ribs = pix(["........", ".dd..dd.", "...ll...", ".dd..dd.", "...ll...", "..d..d..", "...dd...", "........",
+                "...dd...", "........", "........"], EYES, flesh(SKIN, 2))
+    m.box("body", "ventre", (-1.9, 21.8, -1.3), (1.9, 27.0, 1.1), per(flesh(SKIN, 2), north=ribs))
+    m.box("body", "peito", (-3.2, 26.4, -2.0), (3.2, 31.4, 1.6), flesh(SKIN, 3))
+    for s, t in ((1, "r"), (-1, "l")):
+        m.cbox("body", f"manto_ombro_{t}", (3.6 * s, 30.9, -.1), (3.2, 2.2, 4.4), cloth(GREEN_L, 2 + s, (0, 2, 1, 3)),
+               rot=[0, 0, -14 * s])
+        m.cbox("body", f"manto_tira_{t}", (2.5 * s, 28.0, -2.35), (2.2, 6.4, .7), cloth(GREEN, 4 + s, (1, 4, 0, 6, 2)),
+               rot=[0, 0, -9 * s])
+    m.box("body", "gola", (-2.4, 30.4, -2.5), (2.4, 32.0, .4), mott(GREEN_D, seed=3))
+    m.box("body", "manto_costas", (-3.6, 24.6, 1.2), (3.6, 32.0, 2.4), cloth(GREEN_D, 6, (2, 7, 0, 4, 9, 1)),
+          rot=[-7, 0, 0], pivot=[0, 32, 1.6])
+    scrap(m, "body", "peito", (-2.0, 30.4, -3.1), 2.8, 3.8, 1, 5)
+    m.box("body", "cinto", (-2.9, 21.6, -1.9), (2.9, 23.2, 1.9), mott("2e2620", seed=5))
+    scrap(m, "body", "cinto", (2.0, 22.6, -3.1), 2.2, 3.6, 2, -7)
+    scrap(m, "body", "costas", (-2.4, 22.6, 3.0), 2.2, 3.4, 4, 8, pin=False)
+    m.box("skirtF", "saia_f_r", (.5, 12.4, -2.4), (3.1, 22.4, -1.7), cloth(GREEN, 1), rot=[6, 0, 6], pivot=[1.6, 22.4, -2])
+    m.box("skirtF", "saia_f_l", (-3.1, 13.6, -2.3), (-.5, 22.4, -1.6), cloth(GREEN_L, 3, (4, 1, 8, 0, 3, 6)),
+          rot=[6, 0, -6], pivot=[-1.6, 22.4, -2])
+    m.box("skirtF", "saia_tira", (-.9, 15.0, -2.1), (.9, 22.0, -1.6), cloth(GREEN_D, 5, (1, 6, 2)))
+    m.box("skirtB", "saia_b", (-3.1, 11.0, 1.4), (3.1, 22.6, 2.2), cloth(GREEN, 2, (2, 8, 0, 5, 11, 3, 1)),
+          rot=[-7, 0, 0], pivot=[0, 22.4, 1.8])
+    m.box("skirtB", "saia_b2", (-2.0, 14.0, 2.1), (2.0, 21.6, 2.8), cloth(GREEN_L, 7, (5, 1, 7, 0)),
+          rot=[-9, 0, 0], pivot=[0, 22, 2.2])
+    for s, t, bone in ((1, "r", "skirtR"), (-1, "l", "skirtL")):
+        m.cbox(bone, f"saia_lado_{t}", (3.2 * s, 17.4, 0), (.8, 10.0, 3.6), cloth(GREEN_D, 3 + s, (1, 7, 0, 4, 9)),
+               rot=[0, 0, 7 * s])
+
+    smile = pix(["...........",
+                 "....d......",
+                 ".dd.....dd.",
+                 "kkkk...kkkk",
+                 "kEWk...kWEk",
+                 "kEEk...kEEk",
+                 "kkkk.d.kkkk",
+                 ".....d.....",
+                 "m.........m",
+                 "mtmtmtmtmtm",
+                 "mmtmtmtmtmm",
+                 ".mmmmmmmmm."], EYES, flesh(SKIN_L, 6), glow="EW")
+    m.box("head", "rosto", (-2.75, 32.0, -3.6), (2.75, 38.0, 1.4), per(flesh(SKIN, 7), north=smile))
+    m.box("head", "queixo", (-1.6, 31.3, -3.4), (1.6, 32.2, -1.4), flesh(SKIN_D, 8))
+    m.box("head", "pescoco", (-.9, 30.8, -1.2), (.9, 32.6, .6), flesh(SKIN_D, 9))
+    for s, t in ((1, "r"), (-1, "l")):
+        ear = ["o....", "ooo..", ".oppo", "..ooo"]
+        x0, x1 = sorted((2.7 * s, 4.7 * s))
+        m.box("head", f"orelha_{t}", (x0, 34.6, -1.2), (x1, 36.6, -.7), cut(ear, {"o": SKIN_L, "p": SKIN_D}, mirror=s < 0),
+              rot=[0, -30 * s, 0], pivot=[2.7 * s, 35.6, -1])
+    crown(m, 0, 37.4, -1.1, 5.5, 5.0, 2)
+
+    wings(m, (1.4, 29.6, 2.4), 15.0, 12.5, 11.0, 6.0, lift=.3, sweep=28, seed=2, spread=2)
+
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        sh, el = m.bones[f"{side}Arm"]["pivot"], m.bones[f"{side}Forearm"]["pivot"]
+        ha = m.bones[f"{side}Forearm"]["tip"]
+        a, fa = f"{side}Arm", f"{side}Forearm"
+        m.seg(a, f"braco_{t}", sh, el, 1.6, 1.6, flesh(SKIN, 20 + s), .5)
+        m.cbox(fa, f"cotovelo_{t}", tuple(el), (2.0, 2.0, 2.0), flesh(SKIN, 22 + s))
+        m.seg(fa, f"antebraco_{t}", el, ha, 1.5, 1.5, flesh(SKIN_L, 24 + s), .4)
+        hand(m, fa, t, ha, s, flesh(SKIN, 26 + s), fingers=s > 0, size=1.9)
+        if s < 0:
+            m.cbox(fa, f"dedos_{t}", (ha[0], ha[1], ha[2] - 1.0), (2.4, 1.6, .9), flesh(SKIN_L, 27))
+
+    arc(m)
+    legs(m, 1.6, 1.4, 2.2, 50)
+    arqueiro_anims(m)
+    B.write(m)
+
+
+def arc(m):
+    """arco de sarça: eixo longo em +Y local, ventre para -Z, corda em +Z; duas meias cordas que se dobram."""
+    hx, hy, hz = m.bones["leftForearm"]["tip"]
+    # colunas desejadas: +Y local -> -Z do mundo (para a frente), +Z local -> +Y (corda em cima)
+    M = B.mt([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
+    rest = B.to_euler(M)
+    m.bone("bow", "leftForearm", (hx, hy, hz), rest=[round(v, 2) for v in rest], tip=(hx, hy, hz + 1))
+    br, br2 = bark("1c1613", "57473a", 8), bark("2b211b", "6a5640", 9)
+    m.box("bow", "arco_punho", (hx - .9, hy - 2.0, hz - 1.0), (hx + .9, hy + 2.0, hz + .8), br2)
+    for k, t in ((1, "a"), (-1, "b")):
+        pts = [(0, 1.6, -.2), (0, 5.0, -.4), (0, 8.2, 1.2), (0, BOW_HALF, 3.6)]
+        for i in range(3):
+            p0 = [hx, hy + k * pts[i][1], hz + pts[i][2]]
+            p1 = [hx, hy + k * pts[i + 1][1], hz + pts[i + 1][2]]
+            d = [b - a for a, b in zip(p0, p1)]
+            mid = [(a + b) / 2 for a, b in zip(p0, p1)]
+            w = (2.1, 1.7, 1.2)[i]
+            m.cbox("bow", f"arco_{t}{i}", mid, (w, math.hypot(d[1], d[2]) + .7, w), br,
+                   rot=[round(math.degrees(math.atan2(d[2], d[1])), 2), 0, 0])
+        for n, (y, z, rx) in enumerate(((3.0, -1.4, 58), (6.6, .3, -48), (8.8, .6, 74), (4.8, .6, -70), (2.4, .8, -40), (7.4, 2.4, 52))):
+            m.cbox("bow", f"arco_esp{n}{t}", (hx + (.35 if n % 2 else -.35), hy + k * y, hz + z), (.6, 2.8, .6), br,
+                   rot=[k * rx, 0, (28 if n % 2 else -28)])
+        m.cbox("bow", f"arco_voluta_{t}", (hx, hy + k * (BOW_HALF + .5), hz + 3.0), (.8, .8, 2.2), br2, rot=[k * 30, 0, 0])
+        # meia corda: nasce na ponta e passa um pouco do meio (sobrepostas em repouso)
+        tip = (hx, hy + k * BOW_HALF, hz + 3.6)
+        length = math.hypot(BOW_HALF, BOW_DRAW)
+        m.bone(f"string_{t}", "bow", tip)
+        y0, y1 = sorted((tip[1], tip[1] - k * length))
+        m.box(f"string_{t}", f"corda_{t}", (hx - .22, y0, tip[2] - .22), (hx + .22, y1, tip[2] + .22), mott("15110f", .5, 3))
+    # flecha de espinho, guardada dentro do antebraço direito
+    el, ha = m.bones["rightForearm"]["pivot"], m.bones["rightForearm"]["tip"]
+    c = [(a + b) / 2 for a, b in zip(el, ha)]
+    d = B.unit([b - a for a, b in zip(el, ha)])
+    arest = B.to_euler(B.rot_between((0, 0, -1), d))
+    m.bone("arrow", "rightForearm", c, rest=[round(v, 2) for v in arest])
+    m.box("arrow", "flecha_haste", (c[0] - .22, c[1] - .22, c[2] - 3.7), (c[0] + .22, c[1] + .22, c[2] + 3.7),
+          mott("2a231c", .5, 4))
+    m.box("arrow", "flecha_ponta", (c[0] - .45, c[1] - .45, c[2] - 4.1), (c[0] + .45, c[1] + .45, c[2] - 3.0),
+          bark(seed=3, hi="6a5c48"))
+    m.box("arrow", "flecha_pena", (c[0] - .1, c[1] - .6, c[2] + 2.2), (c[0] + .1, c[1] + .6, c[2] + 3.6),
+          mott(GREEN_D, seed=9))
+
+
+def string(k):
+    """k = 0 (solta) .. 1 (puxada até o fim)."""
+    a = math.degrees(math.atan2(BOW_DRAW * k, BOW_HALF))
+    return {"string_a": R(-a), "string_b": R(a)}
+
+
+def arqueiro_anims(m):
+    G = ("asa", "saia", "manto", "perg", "prego", "arco", "corda", "flecha", "espinho", "coroa")
+    S = {s: m.bones[f"{s}Arm"]["pivot"] for s in ("right", "left")}
+    L = {s: (math.dist(m.bones[f"{s}Arm"]["pivot"], m.bones[f"{s}Forearm"]["pivot"]),
+             math.dist(m.bones[f"{s}Forearm"]["pivot"], m.bones[f"{s}Forearm"]["tip"])) for s in ("right", "left")}
+
+    def arm(side, d1, d2):
+        return {f"{side}Arm": A(*d1), f"{side}Forearm": A(*d2)}
+
+    def bow(string_dir, up_dir):
+        return {"bow": B.A2(string_dir, up_dir)}
+
+    def carry(k=0, sw=0):
+        """arco atravessado na horizontal ao lado do corpo, corda em cima."""
+        return merge(arm("left", (-.3 - .02 * k, -.95, .04), (-.14, -.93, -.34 - .04 * k)),
+                     arm("right", (.22 + .02 * k, -.97, .06), (.1, -.96, -.26 + sw)),
+                     bow((.05, 1, 0), (.12, .06 + sw * .3, -1)))
+
+    def at(spec, side, target, pole):
+        """IK no mundo: põe a mão `side` em `target` com o tronco da pose."""
+        pose = B.solve(m, {k: v for k, v in spec.items() if k in ("root", "body")}, None)
+        sh = m.point(pose, "body", S[side])
+        return arm(side, *ik(sh, target, *L[side], pole))
+
+    def arrow(spec, nock=None):
+        """sem nock: flecha escondida no antebraço. Com nock: cauda no ponto, apontando para a frente."""
+        if nock is None:
+            return {"arrow": RP((0, 0, 0), (0, 0, 0))}
+        pose = B.solve(m, {k: v for k, v in spec.items() if k != "arrow"}, None)
+        M, t = m.world(pose)["rightForearm"]
+        piv = m.bones["arrow"]["pivot"]
+        want = [nock[0], nock[1], nock[2] - 3.6]
+        local = B.mv(B.mt(M), [a - b for a, b in zip(want, t)])
+        e = B.to_euler(B.mt(M), m.bones["arrow"]["rest"])
+        return {"arrow": RP(tuple(v - s for v, s in zip(e, m.bones["arrow"]["rest"])),
+                            tuple(a - b for a, b in zip(local, piv)))}
+
+    def idle(a):
+        s = math.sin(a)
+        sp = merge({"body": R(-2 - 1.8 * s), "head": R(3 * s, 12 * math.sin(a), 8 * math.sin(a + 1.6))},
+                   carry(.5 + .5 * s, .03 * math.sin(a - .8)), flap(5 * math.sin(a), 0, 3 * math.sin(a - .5)),
+                   skirt(1.5 * math.sin(a - .7), -2 * math.sin(a - .7), 1.5 + math.sin(a - 1)), string(0))
+        return merge(sp, arrow(sp))
+    B.clip(m, "idle", 3.2, loop(8, 3.2, idle), "loop", ground=G)
+    rest = idle(0)
+
+    def stride(a, s, c):
+        sp = merge({"body": R(-7 + 1.5 * math.cos(2 * a), 5 * s, 0), "head": R(5, -4 * s, 3 * c)}, carry(.5, .1 * s),
+                   flap(9 * math.cos(2 * a), 5), skirt(7 * abs(s) + 3, -10 - 5 * abs(c), 4), string(0))
+        return merge(sp, arrow(sp))
+    B.walk(m, 1.2, 26, stride, ground=G)
+
+    # tiro: corpo de lado, braço esquerdo estendido, arco em pé, mão direita puxa até o rosto
+    stance = {"rightLeg": R(-14, 0, 6), "rightShin": R(-10), "leftLeg": R(26, 0, -6), "leftShin": R(-24)}
+
+    def shot(draw, pitch=0, body=(2, -38, 0), hand_l=(-1.6, 29.6, -10.5), hand_r=None, loose=False, armed=True,
+             wing=(-10, 0, 6), sway=(5, -5, 4)):
+        sp = merge({"body": R(*body), "head": R(-2, -body[1] * .92, 6)}, stance, flap(*wing), skirt(*sway))
+        sp = merge(sp, at(sp, "left", hand_l, (-.5, -1, .2)))
+        up = (0, math.cos(math.radians(pitch)), math.sin(math.radians(pitch)))
+        sp = merge(sp, bow((0, -math.sin(math.radians(pitch)), math.cos(math.radians(pitch))), up), string(draw))
+        # ponto de encaixe: meio da corda no mundo (antes de assentar no chão)
+        pose = B.solve(m, sp, None)
+        nock = m.point(pose, "bow", [p + d for p, d in zip(m.bones["bow"]["pivot"], (0, 0, 3.6 + BOW_DRAW * draw))])
+        target = hand_r or [nock[0] + .5, nock[1] - .2, nock[2] + .5]
+        sp = merge(sp, at(sp, "right", target, (1, .1, .6)))
+        return merge(sp, arrow(sp, nock if armed else None))
+
+    full = shot(1.0, body=(4, -40, 0), wing=(-22, 0, 14), sway=(8, -7, 6))
+    nocked = shot(.12, body=(0, -30, 0), hand_l=(-2.0, 28.0, -10.0))
+    B.clip(m, "windup", .9, [
+        (0, rest),
+        (.18, merge(shot(0, body=(-4, -14, 0), hand_l=(-4.5, 22.0, -8.0), hand_r=(4.0, 24.0, -4.0), armed=False,
+                         wing=(4, 0, -2), sway=(2, -2, 2)))),
+        (.34, nocked),
+        (.62, shot(.8, body=(3, -38, 0), wing=(-18, 0, 10), sway=(7, -6, 5))),
+        (.78, full), (.9, full)], ground=G, lag={"skirtF": .04, "skirtB": .05})
+    loosed = shot(0, pitch=-20, body=(8, -36, 0), hand_l=(-1.8, 28.8, -11.0), hand_r=(4.4, 31.4, 5.0), armed=False,
+                  wing=(28, 6, -6), sway=(-8, 9, 8))
+    snap = shot(0, pitch=-6, body=(9, -38, 0), hand_r=(4.0, 32.0, 3.0), armed=False, wing=(16, 4, 0), sway=(0, 2, 7))
+    B.clip(m, "attack", .2, [(0, full), (.05, snap), (.13, loosed), (.2, loosed)], ground=G)
+    B.clip(m, "recovery", .6, [
+        (0, loosed),
+        (.18, shot(0, pitch=-30, body=(4, -30, 0), hand_l=(-2.6, 26.0, -10.0), hand_r=(5.5, 27.0, 3.0), armed=False,
+                   wing=(-6, 0, 4), sway=(3, -3, 4))),
+        (.42, merge({"body": R(-4, -10, 0), "head": R(4, 8, 4)}, carry(.6), flap(-4, 0, 2), skirt(-2, 3, 2), string(0),
+                    {"arrow": RP((0, 0, 0), (0, 0, 0))})),
+        (.6, rest)], ground=G, lag={"skirtF": .05, "skirtB": .06})
+    flinch = merge({"body": RP((15, -10, 7), (0, 0, 1.6)), "head": R(-18, 14, 14), "rightLeg": R(10),
+                    "rightShin": R(-16)},
+                   arm("left", (-.7, -.7, .2), (-.5, -.3, -.8)), arm("right", (.8, -.55, .2), (.6, .4, -.7)),
+                   bow((-.2, 1, .3), (.3, .3, -1)), flap(30, 8, -10), skirt(-10, 9, 7), string(0))
+    B.clip(m, "hit", .3, [(0, rest), (.08, merge(flinch, arrow(flinch))), (.3, rest)], ground=G)
+
+    kneel = {"rightLeg": R(20, 0, 7), "rightShin": R(-104), "leftLeg": R(54, 0, -7), "leftShin": R(-110)}
+    down = merge({"body": RP((-74, 6, -6), (0, -2.6, -.6)), "head": R(56, 24, 14),
+                  "rightLeg": R(58, 0, 12), "rightShin": R(-132), "leftLeg": R(72, 0, -12), "leftShin": R(-140)},
+                 arm("right", (.8, -.5, -.3), (.35, -.05, -.93)), arm("left", (-.8, -.5, -.3), (-.45, -.05, -.89)),
+                 bow((-.95, .25, -.1), (-.1, .03, -1)),
+                 {"rightWing": R(0, -26, -46), "leftWing": R(0, 26, 46)}, skirt(46, -4, 24), string(0))
+    keys = [
+        (0, rest),
+        (.2, merge({"body": RP((18, 0, 6), (0, 0, 1.0)), "head": R(-26, 0, 10)},
+                   arm("right", (.9, .1, .2), (.5, .8, -.3)), arm("left", (-.9, -.2, .1), (-.6, .3, -.6)),
+                   bow((0, .6, 1), (-.4, .8, -.5)), flap(-22, 0, 22), skirt(-6, 6, 12), string(0))),
+        (.6, merge({"body": R(-12, 0, -5), "head": R(-12, -10, -12)}, kneel,
+                   arm("right", (.5, -.85, -.1), (.3, -.7, -.65)), arm("left", (-.6, -.8, -.1), (-.45, -.6, -.66)),
+                   bow((-.4, 1, 0), (-.2, 0, -1)), flap(6, 0, -10), skirt(28, -8, 14), string(0))),
+        (.95, merge(down, {"body": RP((-80, 6, -7), (0, -2.6, -.6))}, {"rightWing": R(0, -30, -54),
+                                                                        "leftWing": R(0, 30, 54)})),
+        (1.2, down)]
+    B.clip(m, "death", 1.2, [(t, merge(s, arrow(s))) for t, s in keys], "hold",
+           ground=("asa", "saia", "manto", "perg", "prego", "arco", "corda", "flecha", "espinho"))
+
+
+BUILDERS = {"quebra_jura_trapaceiro": trapaceiro, "quebra_jura_arqueiro": arqueiro}
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or BUILDERS):
