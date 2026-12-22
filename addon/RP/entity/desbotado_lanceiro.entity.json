@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:desbotado_lanceiro",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/desbotado_lanceiro",
+        "glow": "textures/entity/desbotado_lanceiro_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.desbotado_lanceiro"
+      },
+      "animations": {
+        "idle": "animation.fendas.desbotado_lanceiro.idle",
+        "move": "animation.fendas.desbotado_lanceiro.move",
+        "windup": "animation.fendas.desbotado_lanceiro.windup",
+        "attack": "animation.fendas.desbotado_lanceiro.attack",
+        "recovery": "animation.fendas.desbotado_lanceiro.recovery",
+        "hit": "animation.fendas.desbotado_lanceiro.hit",
+        "death": "animation.fendas.desbotado_lanceiro.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "controller.animation.desbotado_lanceiro.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.desbotado_lanceiro_base",
+        "controller.render.desbotado_lanceiro_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#8d8c94",
+        "overlay_color": "#8a4dff"
+      }
+    }
+  }
+}

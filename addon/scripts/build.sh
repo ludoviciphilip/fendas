@@ -2,7 +2,7 @@
 # Compila o TypeScript, regenera assets e empacota .mcaddon em dist/
 set -euo pipefail
 cd "$(dirname "$0")/.."
-/usr/bin/python3 scripts/gen_vilas.py >/dev/null && /usr/bin/python3 scripts/gen_particles.py >/dev/null && /usr/bin/python3 scripts/gen_player_anims.py >/dev/null && /usr/bin/python3 scripts/bb_player_anims.py >/dev/null && /usr/bin/python3 scripts/gen_blade_paths.py >/dev/null
+/usr/bin/python3 scripts/gen_dissidentes.py >/dev/null && /usr/bin/python3 scripts/gen_vilas.py >/dev/null && /usr/bin/python3 scripts/gen_particles.py >/dev/null && /usr/bin/python3 scripts/gen_player_anims.py >/dev/null && /usr/bin/python3 scripts/bb_player_anims.py >/dev/null && /usr/bin/python3 scripts/gen_blade_paths.py >/dev/null
 npx tsc -p . 
 npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui \

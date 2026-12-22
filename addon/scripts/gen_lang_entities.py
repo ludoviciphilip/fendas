@@ -9,7 +9,7 @@ ROOT = Path(os.environ.get("FENDAS_ADDON_ROOT", Path(__file__).resolve().parent.
 SRC = Path(__file__).resolve().parent.parent / "src" / "realm" / "mobs.ts"
 
 names = {}
-src = SRC.read_text(encoding="utf-8")
+src = SRC.read_text(encoding="utf-8") + (SRC.parent.parent / "world" / "dissidentes_dados.ts").read_text(encoding="utf-8")
 for m in re.finditer(r'name:\s*"([^"]+)"\s*,\s*type:\s*"(fendas:[a-z_0-9]+)"', src):
     names.setdefault(m.group(2), m.group(1))
 EXTRA = {"fendas:npc": "Morador", "fendas:zefira": "Zéfira, a Rainha da Tempestade"}

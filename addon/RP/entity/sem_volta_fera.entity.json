@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:sem_volta_fera",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/sem_volta_fera",
+        "glow": "textures/entity/sem_volta_fera_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.sem_volta_fera"
+      },
+      "animations": {
+        "idle": "animation.fendas.sem_volta_fera.idle",
+        "move": "animation.fendas.sem_volta_fera.move",
+        "windup": "animation.fendas.sem_volta_fera.windup",
+        "attack": "animation.fendas.sem_volta_fera.attack",
+        "recovery": "animation.fendas.sem_volta_fera.recovery",
+        "hit": "animation.fendas.sem_volta_fera.hit",
+        "death": "animation.fendas.sem_volta_fera.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "controller.animation.sem_volta_fera.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.sem_volta_fera_base",
+        "controller.render.sem_volta_fera_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#1d1a1c",
+        "overlay_color": "#d9cdb4"
+      }
+    }
+  }
+}

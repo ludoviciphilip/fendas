@@ -3,6 +3,7 @@ import { getData, worldGet, worldSet } from "../core/data";
 import { COL, alive, broadcast, fx, dealDamage, distXZ, log, msg, now, particle, playersNear, rand, sound } from "../core/util";
 import { addXp } from "../combat/state";
 import { hurtHooks } from "../combat/combat";
+import { DISSIDENTES } from "../world/dissidentes_dados";
 
 export interface MobKind {
   name: string;
@@ -110,6 +111,10 @@ export const MOBS: Record<string, MobKind> = {
   rainha_mel_cristal: { name: "Rainha de Mel-Cristal", type: "fendas:rainha_mel_cristal", hpmul: 1, dmgmul: 1, postmax: 450, xp: 100, drops: [["fendas:pena_celeste", 1, 4, 6], ["fendas:cristal_brisa", 1, 2, 3], ["fendas:selo_vento", 1, 1, 1]] },
   espectro_vento: { name: "Espectro do Vento", type: "fendas:espectro_vento", hpmul: 1, dmgmul: 1, postmax: 120, xp: 18, drops: [["fendas:cristal_brisa", 0.35, 1, 1], ["fendas:pena_celeste", 0.25, 1, 1]] },
 };
+
+// v0.11.20: dissidentes hostis de cada povo (números em scripts/gen_dissidentes.py)
+for (const [id, d] of Object.entries(DISSIDENTES))
+  MOBS[id] = { name: d.name, type: d.type, hpmul: 1, dmgmul: 1, postmax: Math.round(30 + d.vida * 2), xp: d.xp, drops: [["fendas:pena_celeste", d.vida >= 50 ? 0.8 : 0.25, 1, d.vida >= 50 ? 3 : 1]] };
 
 export const XP_DEFAULT_MONSTER = 8;
 

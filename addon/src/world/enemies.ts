@@ -26,6 +26,7 @@ import { launch } from "../combat/projectiles";
 import { spawnMob } from "../realm/mobs";
 import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
 import { allVillages } from "./villages";
+import { DISSIDENTES } from "./dissidentes_dados";
 
 const T = (s: number) => Math.round(s * 20); // segundos -> ticks
 
@@ -59,6 +60,8 @@ interface EnemyAI {
   phaseHpCut?: number[];
   miniboss?: boolean;
   boss?: boolean;
+  /** só começa o golpe com o alvo ao alcance (os antigos golpeiam o ar de longe) */
+  paciente?: boolean;
   burrow?: boolean; // verme_dunas: fica "enterrado" (invisível) longe de jogadores
   pull?: boolean; // devorador_selva: puxa o alvo no attack
   // v0.11: mini-bosses do Arquipélago (matriarca_ninho, rainha_mel_cristal) — clip dedicada de
@@ -263,6 +266,16 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     moves: [{ acaoWindup: 1, acaoAttack: 2, windup: T(0.9), attack: T(0.3), recovery: T(0.8), kind: "melee", range: 4, dmg: 8, cd: T(0.7), color: COL.vento }],
   },
 };
+
+// v0.11.20: dissidentes (um golpe cada, mesmos valores de acao: 1 windup, 2 attack, 3 recovery, 4 hit, 5 death)
+for (const [id, d] of Object.entries(DISSIDENTES))
+  ENEMY_AI[id] = {
+    aggro: 20,
+    hitAcao: 4,
+    deathAcao: 5,
+    paciente: true,
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(d.windup), attack: T(d.attack), recovery: T(d.recovery), kind: d.kind, range: d.range, radius: d.radius || undefined, dmg: d.dmg, cd: T(d.vida >= 50 ? 0.9 : 0.5), color: COL[d.cor] }],
+  };
 
 // ---------------- estado por inimigo (em memória, como marks em combat.ts) ----------------
 interface AiState {
@@ -485,7 +498,8 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     if (t < st.cooldownUntil) return;
     const target = nearestTarget(e.dimension, e.location, ai.aggro);
     if (!target) return;
-    const candidates = moves.filter((m) => distXZ(target.location, e.location) <= m.range + 2);
+    const candidates = moves.filter((m) => distXZ(target.location, e.location) <= m.range + (ai.paciente ? 0.5 : 2));
+    if (ai.paciente && !candidates.length) return; // continua se aproximando
     const pool = candidates.length ? candidates : moves;
     const move = pool[rand.int(0, pool.length - 1)];
     st.moveIdx = moves.indexOf(move);
@@ -680,6 +694,52 @@ function spawnBanditPatrol(dim: Dimension, loc: Vector3) {
   if (spawned) log("patrulha de bandidos: spawnada", spawned, "@", Math.round(spot.x), Math.round(spot.z));
 }
 
+// ---------------- dissidentes (v0.11.20): bandos de um povo só, cada um na sua terra ----------------
+interface Bando {
+  /** pedaços do nome do bioma */
+  biomas: string[];
+  quando: "dia" | "noite" | "sempre";
+  comuns: string[];
+  /** no máximo um por bando */
+  forte: string;
+}
+export const BANDOS: Record<string, Bando> = {
+  desbotados: { biomas: ["dark_forest", "roofed", "swamp", "pale", "forest", "plains"], quando: "noite", comuns: ["desbotado_lamina", "desbotado_lanceiro"], forte: "desbotado_pranteadora" },
+  sem_volta: { biomas: ["taiga", "jungle", "savanna", "forest", "grove"], quando: "noite", comuns: ["sem_volta_fera", "sem_volta_espreitador"], forte: "sem_volta_chifrudo" },
+  quebra_juras: { biomas: ["flower", "birch", "cherry", "meadow", "lush", "forest"], quando: "sempre", comuns: ["quebra_jura_trapaceiro", "quebra_jura_arqueiro"], forte: "quebra_jura_enredadeira" },
+  carcereiros: { biomas: ["hills", "mountain", "peaks", "slopes", "windswept", "savanna", "plateau"], quando: "dia", comuns: ["carcereiro_corrente", "carcereiro_escudo"], forte: "carcereiro_diretor" },
+  ocos: { biomas: ["desert", "mesa", "badlands", "stony", "gravelly", "plains"], quando: "dia", comuns: ["oco_sentinela", "oco_rastejante"], forte: "oco_colosso" },
+};
+const BANDO_CHANCE = 0.025; // ~1 a cada 3-4 min em bioma com bando
+const BANDO_CAP = 3;
+
+/** bandos possíveis aqui e agora (só os que já têm modelo) */
+export function bandosPara(biome: string, night: boolean): string[] {
+  return Object.keys(BANDOS).filter((k) => {
+    const b = BANDOS[k];
+    return (b.quando === "sempre" || (b.quando === "noite") === night) && b.biomas.some((q) => biome.includes(q)) && b.comuns.every((q) => q in DISSIDENTES);
+  });
+}
+/** 2 a 3 inimigos; em 1 de cada 4 bandos, um deles é o forte */
+export function spawnBando(dim: Dimension, id: string, spot: Vector3, tag = "fendas_patrol"): Entity[] {
+  const b = BANDOS[id];
+  const n = rand.int(2, 3);
+  const forte = b.forte in DISSIDENTES && rand.chance(0.25);
+  const out: Entity[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 * i) / n;
+    const x = spot.x + Math.cos(a) * 2, z = spot.z + Math.sin(a) * 2;
+    let y = spot.y;
+    try {
+      const top = dim.getTopmostBlock({ x, z });
+      if (top && Math.abs(top.y + 1 - spot.y) <= 3) y = top.y + 1;
+    } catch {}
+    const e = spawnMob(dim, i === 0 && forte ? b.forte : b.comuns[rand.int(0, b.comuns.length - 1)], { x, y, z }, { tag });
+    if (e) out.push(e);
+  }
+  return out;
+}
+
 // ---------------- cultistas noturnos (qualquer bioma terrestre; mais em floresta escura) ----------------
 const CULTIST_CAP_PER_PLAYER = 3;
 const BEAST_CAP_PER_PLAYER = 4;
@@ -732,6 +792,16 @@ function spawnTick() {
     if (!night && BANDIT_PATROL_BIOMES.some((b) => biome.includes(b)) && Math.random() < BANDIT_PATROL_CHANCE) {
       if (countNearbyOfKinds(dim, loc, 56, ["bandido_raso", "bandido_arqueiro", "capitao_bandido"]) < BANDIT_PATROL_CAP_PER_PLAYER) {
         spawnBanditPatrol(dim, loc);
+      }
+    }
+
+    // -------- dissidentes: bando do povo da região --------
+    const bandos = bandosPara(biome, night);
+    if (bandos.length && Math.random() < BANDO_CHANCE && countNearbyOfKinds(dim, loc, 56, Object.keys(DISSIDENTES)) < BANDO_CAP) {
+      const spot = pickSpawnSpot(dim, loc);
+      if (spot) {
+        const id = bandos[rand.int(0, bandos.length - 1)];
+        log(`bando ${id}: ${spawnBando(dim, id, spot).length} @ ${Math.round(spot.x)} ${Math.round(spot.z)} (${biome})`);
       }
     }
 

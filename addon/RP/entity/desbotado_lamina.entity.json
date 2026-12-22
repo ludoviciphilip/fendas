@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:desbotado_lamina",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/desbotado_lamina",
+        "glow": "textures/entity/desbotado_lamina_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.desbotado_lamina"
+      },
+      "animations": {
+        "idle": "animation.fendas.desbotado_lamina.idle",
+        "move": "animation.fendas.desbotado_lamina.move",
+        "windup": "animation.fendas.desbotado_lamina.windup",
+        "attack": "animation.fendas.desbotado_lamina.attack",
+        "recovery": "animation.fendas.desbotado_lamina.recovery",
+        "hit": "animation.fendas.desbotado_lamina.hit",
+        "death": "animation.fendas.desbotado_lamina.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "controller.animation.desbotado_lamina.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.desbotado_lamina_base",
+        "controller.render.desbotado_lamina_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#2b2a33",
+        "overlay_color": "#8a4dff"
+      }
+    }
+  }
+}

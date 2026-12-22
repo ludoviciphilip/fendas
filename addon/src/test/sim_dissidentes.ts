@@ -1,0 +1,64 @@
+/** Cada dissidente: nasce, anda até o alvo, telegrafa, acerta, morre. scriptevent fendas:simdissidentes */
+import { BlockVolume, Entity, GameMode, Player, system, world } from "@minecraft/server";
+import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
+import { distXZ, living, log } from "../core/util";
+import { withArea } from "../realm/arquipelago";
+import { spawnMob } from "../realm/mobs";
+import { DISSIDENTES } from "../world/dissidentes_dados";
+import { BANDOS, bandosPara, spawnBando } from "../world/enemies";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
+
+const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
+async function run() {
+  let fails = 0;
+  const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simdissidentes]", n, x ? "— " + x : ""));
+  log("===== SIM (dissidentes) =====");
+  const dim = world.getDimension("overworld");
+  const o = { x: TEST_ZONE_X - 3000, y: 200, z: TEST_ZONE_Z + 2400 };
+  await withArea(dim, "simdis", { x: o.x - 16, y: 199, z: o.z - 16 }, { x: o.x + 16, y: 206, z: o.z + 16 }, async () => {
+    for (let dx = -14; dx <= 14; dx++) dim.fillBlocks(new BlockVolume({ x: o.x + dx, y: 199, z: o.z - 14 }, { x: o.x + dx, y: 199, z: o.z + 14 }), "minecraft:stone");
+    const p = spawnSimulatedPlayer({ dimension: dim, x: o.x + 0.5, y: 200, z: o.z + 0.5 }, "Cacador" + (system.currentTick % 1000), GameMode.Survival) as unknown as Player;
+    await wait(30);
+    const hp = () => p.getComponent("minecraft:health")?.currentValue ?? 0;
+    for (const [id, d] of Object.entries(DISSIDENTES)) {
+      for (const e of dim.getEntities({ tags: ["fendas_mob"], location: o, maxDistance: 40 })) e.remove();
+      p.getComponent("minecraft:health")?.resetToMaxValue();
+      p.teleport({ x: o.x + 0.5, y: 200, z: o.z + 0.5 });
+      await wait(5);
+      const e = spawnMob(dim, id, { x: o.x + 10.5, y: 200, z: o.z + 0.5 }, { tag: "fendas_teste" }) as Entity | undefined;
+      if (!e) {
+        check(`${id}: nasce`, false);
+        continue;
+      }
+      const visto = new Set<number>();
+      let dano = 0, perto = 99, antes = hp();
+      for (let t = 0; t < 240 && !(dano && visto.has(3)); t += 2) {
+        await wait(2);
+        if (!living(e)) break;
+        visto.add(Number(e.getProperty("fendas:acao")));
+        perto = Math.min(perto, distXZ(e.location, p.location));
+        const h = hp();
+        if (h < antes) dano += antes - h;
+        antes = h;
+        if (h < 10) p.getComponent("minecraft:health")?.resetToMaxValue(), (antes = hp());
+      }
+      check(`${id}: chega ao alcance`, perto <= d.range + 0.6, perto.toFixed(1));
+      check(`${id}: prepara, golpeia e se recupera`, [1, 2, 3].every((q) => visto.has(q)), [...visto].join(","));
+      check(`${id}: acerta o jogador`, dano > 0, `dano ${dano.toFixed(1)} de ${d.dmg}`);
+      if (living(e)) e.applyDamage(9999);
+      await wait(4);
+      check(`${id}: morre`, !living(e));
+    }
+    for (const id of Object.keys(BANDOS)) if (BANDOS[id].comuns.every((q) => q in DISSIDENTES)) {
+      const g = spawnBando(dim, id, { x: o.x + 5, y: 200, z: o.z + 5 }, "fendas_teste");
+      check(`bando ${id}`, g.length >= 2, g.map((e) => e.typeId.slice(7)).join(","));
+      for (const e of g) e.remove();
+    }
+    log("[simdissidentes] floresta à noite:", bandosPara("minecraft:forest", true).join(","), "| planície de dia:", bandosPara("minecraft:plains", false).join(","));
+    (p as unknown as { disconnect(): void }).disconnect();
+  });
+  log(`===== SIM (dissidentes) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+}
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simdissidentes") run().catch((e) => log("===== SIM (dissidentes) FALHOU", String(e)));
+});
