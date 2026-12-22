@@ -104,7 +104,7 @@ def canto(de, para=None):
 
 def cheio(cor, valor, camada, extra=None):
     return {
-        "type": "image", "texture": "#texture", "color": list(COR[cor]), "size": ["100% - 2px", "100% - 2px"], "layer": camada,
+        "type": "image", "texture": "#texture", "keep_ratio": False, "color": list(COR[cor]), "size": ["100% - 2px", "100% - 2px"], "layer": camada,
         "bindings": [TITULO, ve(f"('{T}hud_f_' + {campo(valor)})", "#texture")] + (extra or []),
     }
 
@@ -151,7 +151,7 @@ def tela():
             "type": "panel", "size": [260, 60], "offset": [5, 5], "layer": 5, **canto("top_left"),
             "bindings": [TITULO, ve(f"(not {marcado})", "#visible")],
             "controls": [
-                {"veu": {"type": "image", "texture": T + "hud_veu", "size": [260, 60], "layer": 1, "offset": [0, -2], **canto("top_left")}},
+                {"veu": {"type": "image", "texture": T + "hud_veu", "keep_ratio": False, "size": [260, 60], "layer": 1, "offset": [0, -2], **canto("top_left")}},
                 {"medalhao": {
                     "type": "image", "texture": T + "hud_medalhao", "size": [40, 40], "layer": 4, **canto("top_left"),
                     "controls": [{"nivel": {
