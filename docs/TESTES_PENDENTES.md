@@ -21,29 +21,26 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] 0.12.8: o nome da aba aparece no alto da página, e o aviso no chat diz em que aba a estrela acendeu.
 - [ ] "Três sonhadores" está aceso na aba do olho?
 
-## 3b. Feixe de luz da Torre do Mago (refeito na 0.12.10)
-- [x] Versão de partículas reprovada (Luis, 22/12): torta, fraca, esbranquiçada.
-- [ ] `/fendas:irpara torre_mago`: coluna reta e violeta forte da ponta ao céu, com energia subindo.
-- [ ] De longe (100 blocos ou mais) ainda aparece? A luz violeta no telhado ficou boa? Há emendas ou travadas?
+## 3b. Feixe de luz da Torre do Mago
+- [x] Coluna reta, violeta e visível de longe: aprovada (Luis, 22/12).
+- [ ] 0.12.12: a base nasce fina na ponta do bastão e abre em 12 blocos até a largura cheia. A torre já visitada também troca.
 
 ## 4. Pistas nas construções
 - [x] Tudo aprovado (Luis, 22/12): bilhetes, mão vazia e espada, Diário em Lugares, brilho e pedra marcada.
 
 ## 5. Sonhos
-- [x] Frases legíveis por cima da tela escura, e o Diário atualiza (Luis, 22/12).
-- [x] Dormir na cama passa a noite normalmente (Luis, 22/12).
-- [ ] 0.12.11: agachar acorda, com a tela clareando em cerca de 1 segundo.
-- [ ] 0.12.11: a tela fica preta sem piscar durante o sonho inteiro (agora ela é renovada aos poucos).
-- [ ] 0.12.11: dormindo várias noites, um sonho antigo volta em até cinco noites secas.
+- [x] Frases, cama, agachar para acordar e tela preta sem piscar (Luis, 22/12).
+- [ ] Dormindo várias noites, um sonho antigo volta em até cinco noites secas.
 - [ ] `/fendas:sonhar junto` com um amigo perto.
 
 ## 6. Votação
-- [x] Escolher, votar, "Pensar mais" e placar (Luis, 22/12).
-- [ ] 0.12.11: contador com bolinhas até a votação voltar.
+- [x] Tela, "Pensar mais", contador e placar (Luis, 22/12).
 - [ ] Com amigos: cada um vota no seu; ninguém vê o voto do outro; forçar um empate para ver a segunda rodada.
 
-## 6b. Diário (0.12.11)
-- [ ] Sumiram a barrinha dourada sob textos curtos e as linhas vazias selecionáveis. Texto longo ainda rola no controle?
+## 6b. Rolagem do Diário (0.12.12), em "A torre torta"
+- [ ] O analógico direito rola o texto?
+- [ ] Com a caixa do texto selecionada, cima e baixo rolam? Esquerda e direita saem dela?
+- Se nenhum dos dois funcionar: `PAGINAS = True` em `ui_diario.py` e `diario.ts` (páginas por botão, já prontas).
 
 ## 7. Primeira história (0.12.7): ADIADA
 **Decisão do Luis (2026-12-22):** jogar com o grupo quando o mod estiver pronto, ou com os primeiros reinos, para render gameplay.

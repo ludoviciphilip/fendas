@@ -1,0 +1,334 @@
+{
+ "format_version": "1.26.0",
+ "minecraft:block": {
+  "description": {
+   "identifier": "fendas:feixe_base",
+   "menu_category": {
+    "category": "none"
+   },
+   "states": {
+    "fendas:fase": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "fendas:abre": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  "components": {
+   "minecraft:geometry": "geometry.fendas.feixe_base_0_0",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "fendas_feixe_0",
+     "render_method": "blend",
+     "ambient_occlusion": false,
+     "face_dimming": false
+    }
+   },
+   "minecraft:collision_box": false,
+   "minecraft:selection_box": false,
+   "minecraft:light_emission": 15,
+   "minecraft:light_dampening": 0,
+   "minecraft:destructible_by_mining": false,
+   "minecraft:destructible_by_explosion": false
+  },
+  "permutations": [
+   {
+    "condition": "q.block_state('fendas:abre') == 0 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_0_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 0 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_0_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 0 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_0_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 1 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_1_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 1 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_1_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 1 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_1_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 1 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_1_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 2 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_2_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 2 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_2_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 2 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_2_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 2 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_2_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 3 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_3_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 3 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_3_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 3 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_3_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 3 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_3_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 4 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_4_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 4 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_4_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 4 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_4_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 4 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_4_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 5 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_5_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 5 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_5_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 5 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_5_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 5 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_5_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 6 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_6_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 6 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_6_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 6 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_6_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 6 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_6_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 7 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_7_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 7 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_7_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 7 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_7_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 7 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_7_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 8 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_8_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 8 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_8_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 8 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_8_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 8 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_8_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 9 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_9_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 9 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_9_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 9 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_9_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 9 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_9_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 10 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_10_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 10 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_10_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 10 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_10_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 10 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_10_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 11 && q.block_state('fendas:fase') == 0",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_11_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 11 && q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_11_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 11 && q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_11_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:abre') == 11 && q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_base_11_3"
+    }
+   }
+  ]
+ }
+}

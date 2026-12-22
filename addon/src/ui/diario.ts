@@ -146,28 +146,74 @@ function decidimos(p: Player): Aba {
 
 export const abas = (p: Player, eu: Aba): Aba[] => [eu, fenda(p), ceu(p), estrada(p), sonhos(p), lugares(p), decidimos(p)];
 
+/** false = o texto rola (analógico direito, ou cima e baixo com a caixa em foco); true = páginas. Igual ao de scripts/ui_diario.py */
+const PAGINAS = false;
+// Páginas: o que não cabe na menor tela (427x240).
+const LARGURA = 150;
+const LINHAS = 6;
+const LETRA: Record<string, number> = { i: 2, "!": 2, ".": 2, ",": 2, ":": 2, ";": 2, "'": 2, l: 3, í: 3, " ": 4, t: 4, I: 4, '"': 4, f: 5, k: 5, "(": 5, ")": 5 };
+const larg = (t: string) => [...t.replace(/§./g, "")].reduce((n, c) => n + (LETRA[c] ?? 6), 0);
+function linhas(t: string): number {
+  return t.split("\n").reduce((n, l) => {
+    let x = 0;
+    let k = 1;
+    for (const w of l.split(" ")) {
+      const q = larg(w);
+      if (x && x + 4 + q > LARGURA) k++, (x = q);
+      else x += (x ? 4 : 0) + q;
+    }
+    return n + k;
+  }, 0);
+}
+/** quebra entre parágrafos; só corta um parágrafo, entre frases, se ele não couber sozinho */
+export function paginas(texto: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  const poe = (t: string, sep: string) => {
+    if (cur && linhas(cur + sep + t) > LINHAS) out.push(cur), (cur = t);
+    else cur = cur ? cur + sep + t : t;
+  };
+  for (const par of texto.split("\n\n")) {
+    if (linhas(par) <= LINHAS) {
+      poe(par, "\n\n");
+      continue;
+    }
+    let sep = "\n\n";
+    let cor = "";
+    for (const l of par.split("\n"))
+      for (const [i, f] of l.split(/(?<=[.?!]"?) /).entries()) {
+        poe(cor + f, i ? " " : sep);
+        cor = f.match(/§./g)?.pop() ?? cor;
+        if (cor === "§r") cor = "";
+        sep = "\n";
+      }
+  }
+  if (cur || !out.length) out.push(cur);
+  return out;
+}
+
 /** monta os 23 botões na ordem que a tela espera; exportada para o teste */
-export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: number): { titulo: string; corpo: string; botoes: [string, string?][] } {
+export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: number, pag = 0): { titulo: string; corpo: string; botoes: [string, string?][] } {
   const { estrelas } = a[aba];
   const e = estrelas[sel];
-  const texto = (e.abre ? "" : `§7${a[aba].nome}§r\n`) + (sei && e.sei ? e.sei() : e.texto);
-  // a marca do fim do texto só existe para o controle rolar: em texto curto ela sobra
-  const rola = texto.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.replace(/§./g, "").length / 34)), 0) > 6;
-  if ((foco > 5 && foco < 13 && !estrelas[foco - 6]) || (foco === 15 && !rola)) foco = 6 + sel;
+  const texto = sei && e.sei ? e.sei() : e.texto;
+  const pags = paginas(texto);
+  const cabeca = e.abre ? "" : `§7${a[aba].nome}§r\n`;
+  if ((foco > 5 && foco < 13 && !estrelas[foco - 6]) || (foco === 15 && pags.length < 2)) foco = 6 + sel;
   const icone = (i: number): [string, string] => ["", `${T}dia_aba${i}${i === aba ? "b" : "a"}`];
   const b: [string, string?][] = [0, 1, 2, 3, 4, 5].map(icone);
   for (let i = 0; i < ESTRELAS; i++) {
     const q = estrelas[i];
     b.push(q ? [(q.luz === "apagada" ? "§7" : "") + q.nome, `${T}dia_estrela_${i === sel && !q.abre ? "c" : q.luz === "apagada" ? "a" : q.luz === "nova" ? "d" : "b"}`] : ["-"]);
   }
-  b.push([e.sei ? (sei ? "Voltar à anotação" : "O que eu sei") : "-"], ["Fechar"], [rola ? "" : "-"]);
+  b.push([e.sei ? (sei ? "Voltar à anotação" : "O que eu sei") : "-"], ["Fechar"], [pags.length > 1 ? (!PAGINAS ? "" : `Página ${(pag % pags.length) + 1} de ${pags.length}`) : "-"]);
   for (let i = 0; i < ESTRELAS - 1; i++) {
     const [x, y] = [estrelas[i], estrelas[i + 1]];
     b.push(x && y ? ["-", `${T}dia_fio${i}${x.luz !== "apagada" && y.luz !== "apagada" ? "b" : "a"}`] : ["-"]);
   }
   b.push(icone(6));
   b[foco] = [FOCO + "§r" + b[foco][0], b[foco][1]];
-  return { titulo: "fdia:" + e.figura + (e.abre ? a[aba].nome : e.luz === "apagada" ? "Uma estrela apagada" : e.nome), corpo: clareia(texto), botoes: b.map(([t, i]) => [clareia(t), i]) };
+  return { titulo: "fdia:" + e.figura + (e.abre ? a[aba].nome : e.luz === "apagada" ? "Uma estrela apagada" : e.nome), corpo: clareia(cabeca + (PAGINAS ? pags[pag % pags.length] : texto)), botoes: b.map(([t, i]) => [clareia(t), i]) };
 }
 
 const onde = new Map<string, [aba: number, sel: number]>();
@@ -177,11 +223,12 @@ export async function diario(p: Player, eu: () => Aba): Promise<void> {
   let [aba, sel] = onde.get(pid) ?? [0, 0];
   let foco = 6 + sel;
   let sei = false;
+  let pag = 0;
   for (;;) {
     const a = abas(p, eu());
     sel = Math.min(sel, a[aba].estrelas.length - 1);
     onde.set(pid, [aba, sel]);
-    const t = monta(a, aba, sel, sei, foco);
+    const t = monta(a, aba, sel, sei, foco, pag);
     const f = new ActionFormData().title(t.titulo).body(t.corpo);
     for (const [txt, ic] of t.botoes) ic ? f.button(txt, ic) : f.button(txt);
     const id = a[aba].estrelas[sel].id;
@@ -195,6 +242,12 @@ export async function diario(p: Player, eu: () => Aba): Promise<void> {
     if (id) leu(p, id);
     const s = r.canceled ? undefined : r.selection;
     if (s === undefined || s === 14) return;
+    if (s === 15) {
+      pag++;
+      foco = 15;
+      continue;
+    }
+    pag = 0;
     if (s < 6 || s === 22) {
       aba = Math.min(s, 6);
       sel = 0;
@@ -214,6 +267,6 @@ export async function diario(p: Player, eu: () => Aba): Promise<void> {
     } else if (s === 13) {
       sei = !sei;
       foco = 13;
-    } else foco = s === 15 ? 15 : 6 + sel;
+    } else foco = 6 + sel;
   }
 }

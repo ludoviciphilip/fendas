@@ -1,11 +1,13 @@
 """Diário em constelação (concept docs/privado/ui/diario_1). Usado por gen_ui.py; conteúdo em src/ui/diario.ts.
 
 Título: fdia:<figura, 4 letras><título da anotação>. Índices dos botões (iguais aos de src/ui/diario.ts):
-  0-5 abas (só ícone) | 6-12 estrelas (texto + ícone da estrela) | 13 ação | 14 fechar | 15 parada | 16-21 fios entre as estrelas | 22 sétima aba
+  0-5 abas (só ícone) | 6-12 estrelas (texto + ícone da estrela) | 13 ação | 14 fechar | 15 caixa do texto (ou troca de página) | 16-21 fios entre as estrelas | 22 sétima aba
 """
 from PIL import Image, ImageDraw
 
 # posição horizontal de cada estrela na zona do mapa (fração), como no concept
+# igual a PAGINAS em src/ui/diario.ts: False = o texto rola; True = páginas trocadas por botão (plano B)
+PAGINAS = False
 XS = [.16, .70, .52, .20, .08, .84, .44]
 OURO, LUZ, APAGADO = (214, 172, 88), (255, 226, 140), (92, 94, 108)
 ICONES = {  # 16x16, desenhados à mão
@@ -100,12 +102,19 @@ def telas(h):
         **{f"fdia_linha{i}": dupla(lambda sel, i=i: linha(sel, i), base="esc_vazio") for i in range(7)},
         # casa vazia não aparece nem recebe foco
         **{f"fdia_casa{i}": {"type": "panel", "size": ["100%", "100%"], "bindings": some, "controls": [{f"b@server_form.fdia_linha{i}": {}}]} for i in range(7)},
-        "fdia_parada": {"type": "panel", "size": ["100%", "100%"], "bindings": some, "controls": [{"b@server_form.fesc_parada": {}}]},
+        "fdia_pagina": {"type": "panel", "size": ["100%", "100%"], "bindings": some, "controls": [{"b@server_form.fesc_pagina": {}}]},
+        # caixa do texto: com ela em foco, cima e baixo rolam; esquerda e direita saem. Sem ação ao apertar
+        "fdia_caixa": {"type": "panel", "size": ["100%", "100%"], "bindings": some, "controls": [{"botao@common.button": {
+            "size": ["100%", "100%"], "$focus_wrap_enabled": False,
+            "button_mappings": [{"from_button_id": f"button.menu_{d}", "to_button_id": f"button.scroll_{d}", "mapping_type": "focused"} for d in ("up", "down")],
+            "controls": [{n: {"type": "panel", "size": ["100%", "100%"], "controls": [{"q": imagem(t, ["100% + 6px", "100% + 4px"], layer=1)}]}}
+                         for n, t in (("default", "esc_vazio"), ("hover", "dlg_botao_foco"), ("pressed", "dlg_botao_foco"))],
+        }}]},
         "fdia_fio": icone(["100%", "100%"], keep_ratio=False),
         "fdia_botao": dupla(lambda sel: [{"texto": nome(sel, size=["default", "default"], color=[.86, .69, .36])}]),
         "fdia_acao": {"type": "panel", "size": ["100%", "100%"], "bindings": some, "controls": [{"b@server_form.fdia_botao": {}}]},
         "fdia_lista": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 6px", "100%c"], **canto("top_left"), "controls": [
-            {"corpo": corpo}, {"v": vao(3)}, {"parada": fixo(15, "fdia_parada", ["100%", 9])},
+            {"corpo": corpo},
         ]},
         "fdia_conteudo": {"type": "panel", "size": ["100%", "100%"], "controls": [
             {"sombra": {"type": "image", "texture": "textures/ui/Black", "size": ["100%", "100%"], "alpha": .5, "layer": 0}},
@@ -126,11 +135,15 @@ def telas(h):
                         ]}},
                         {"v": vao(4, "h")},
                         {"direita": {**imagem("dia_pagina", ["50% - 4px", "100%"], layer=1), "controls": [{"coluna": coluna([
-                            {"arte": {"type": "panel", "size": ["100%", "33%"], "controls": [
+                            {"arte": {"type": "panel", "size": ["100%", "28%"], "controls": [
                                 {"noite": imagem("dia_noite", ["100%", "100%"], layer=1)}, {"figura": figura("fdia:", ["100%", "100% - 6px"])},
                             ]}},
                             {"v0": vao(4)}, {"nome": titulo}, {"v1": vao(3)}, {"traco": imagem("dlg_traco", ["100%", 1], layer=2, keep_ratio=False)}, {"v2": vao(4)},
-                            {"rola": rolagem("fdia_lista")}, {"v3": vao(4)},
+                            *([{"rola": rolagem("fdia_lista")}, {"v3": vao(3)},
+                               {"pagina": {"type": "panel", "size": ["100%", 18], "controls": [{"b": fixo(15, "fdia_pagina", ["100%", "100%"])}]}}, {"v4": vao(3)}] if PAGINAS else
+                              [{"texto": {"type": "panel", "size": ["100%", "fill"], "controls": [
+                                  {"caixa": fixo(15, "fdia_caixa", ["100%", "100%"], layer=1)}, {"rola": {**rolagem("fdia_lista"), "size": ["100%", "100%"], "layer": 4}},
+                              ]}}, {"v3": vao(5)}]),
                             {"botoes": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 19], "controls": [
                                 {"acao": fixo(13, "fdia_acao", ["62%", "100%"])}, {"v": vao(4, "h")}, {"fecha": fixo(14, "fesc_volta", ["38% - 4px", "100%"])},
                             ]}},

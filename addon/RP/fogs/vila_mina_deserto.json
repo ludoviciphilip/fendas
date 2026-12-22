@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_mina_deserto"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 34,
+    "fog_end": 210,
+    "fog_color": "#D08A4A",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 34,
+    "fog_end": 210,
+    "fog_color": "#D08A4A",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.035,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.48,
+      0.3,
+      0.15
+     ],
+     "absorption": [
+      0.03,
+      0.08,
+      0.14
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}

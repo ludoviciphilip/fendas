@@ -71,5 +71,8 @@
  },
  "fendas:feixe": {
   "sound": "glass"
+ },
+ "fendas:feixe_base": {
+  "sound": "glass"
  }
 }
