@@ -337,3 +337,19 @@ def gerar(mod, nome, predio, props, solo, trilha, notas, guardas, vista):
         caixas.append((p["id"], c))
     folha(mod, L, nome, b, *vista)
     return ok
+
+
+def podar(b):
+    """apaga o que não está ligado (6 vizinhos) à camada y = 0, como folhas soltas na diagonal"""
+    cheios = {p for p, (n, _) in b.b.items() if n != AIR}
+    visto = {p for p in cheios if p[1] == 0}
+    fila = list(visto)
+    while fila:
+        x, y, z = fila.pop()
+        for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
+            if q in cheios and q not in visto:
+                visto.add(q)
+                fila.append(q)
+    for p in cheios - visto:
+        del b.b[p]
+    return b

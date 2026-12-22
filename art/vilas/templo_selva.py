@@ -11,7 +11,7 @@ PEDRA = {"stone_bricks": 4, "mossy_stone_bricks": 3, "cobblestone": 2, "tuff_bri
 MUSGO = {"mossy_stone_bricks": 4, "mossy_cobblestone": 3, "moss_block": 2, "stone_bricks": 1}
 ESCURA = {"tuff_bricks": 3, "deepslate_bricks": 1, "cobbled_deepslate": 1, "mossy_cobblestone": 2}
 CLARA = {"stone_bricks": 4, "andesite": 2, "mossy_stone_bricks": 2, "polished_andesite": 1}
-RAIZ = {"jungle_wood": 5, "stripped_spruce_wood": 1, "spruce_wood": 2, "stripped_jungle_wood": 1}
+RAIZ = {"jungle_wood": 5, "spruce_wood": 2, "dark_oak_wood": 2}
 ZF, ZB, MEIA = 7, 29, 13
 
 
@@ -73,6 +73,10 @@ def estatua(b, r, cx, z, quebrada):
 
 def escombro(b, r, cx, z):
     """cabeça tombada e blocos espalhados"""
+    for dx in range(-2, 3):
+        for dz in (-1, 0, 1):
+            if vazio(b, cx + dx, G, z + dz):
+                put(b, cx + dx, G, z + dz, "moss_block")
     for dx, dy, dz in ((0, 1, 0), (1, 1, 0), (0, 1, 1), (1, 1, 1), (0, 2, 0), (1, 2, 1), (0, 2, 1), (-1, 1, 1), (2, 1, 0)):
         put(b, cx + dx, G + dy, z + dz, pick(r, MUSGO))
     put(b, cx + 1, G + 2, z, "chiseled_stone_bricks")
@@ -117,7 +121,7 @@ def piramide():
                 p = (x + ex, G + h, z + ez)
                 if viz < h and 0 <= p[0] < 31 and 0 <= p[2] < 31 and p not in b.b:
                     b.stair(*p, r.choice(["stone_brick_stairs", "mossy_stone_brick_stairs", "mossy_cobblestone_stairs"]), lado, top=True)
-            if r.random() < .16 and (x, G + h + 1, z) not in b.b:
+            if r.random() < .3 and (x, G + h + 1, z) not in b.b:
                 b.set(x, G + h + 1, z, "moss_carpet")
     # pilastras escavadas nas faces (nichos escuros)
     for dx in (-10, -7, 7, 10):
@@ -211,16 +215,16 @@ def piramide():
     # raízes gigantes
     raiz_gigante(b, r, [(10, 20), (8, 15), (10, 12), (8, 9), (8, 5), (10, 2), (10, 0)], 1.35)
     raiz_gigante(b, r, [(12, 18), (9, 13), (5, 10), (4, 6), (2, 4)], 1.0)
-    raiz_gigante(b, r, [(19, 17), (21, 13), (21, 9), (23, 7), (22, 3), (21, 1)], 1.25)
+    raiz_gigante(b, r, [(19, 17), (21, 13), (21, 9), (23, 7), (23, 4), (24, 2)], 1.25)
     raiz_gigante(b, r, [(22, 24), (25, 17), (26, 11), (28, 7)], 1.0)
     raiz_gigante(b, r, [(7, 26), (5, 19), (2, 15), (1, 11)], 1.0)
     # estátuas quebradas e escombros
     estatua(b, r, 3, 3, False)
     estatua(b, r, 27, 3, True)
-    escombro(b, r, 6, 0)
+    escombro(b, r, 6, 1)
     escombro(b, r, 24, 1)
     # escadaria: poço descendo para dentro da boca
-    poco(b, r, PEDRA, {"chiseled_stone_bricks": 1, "mossy_stone_bricks": 2, "stone_bricks": 2}, "mossy_stone_brick_stairs")
+    poco(b, r, PEDRA, {"deepslate_tiles": 2, "deepslate_bricks": 2, "mossy_cobblestone": 1}, "deepslate_brick_stairs")
     for z in range(3, zp + 1):                      # soleira da porta até a face do focinho
         limpa(b, cx - 2, G + 1, z, cx + 2, G + 4, z)
         caixa(b, r, cx - 2, G, z, cx + 2, G, z, {"stone_bricks": 2, "mossy_stone_bricks": 1, "sculk": 1})
@@ -247,13 +251,52 @@ def piramide():
             put(b, cx + s * dx, G, dz, "sculk")
             if (dx + dz) % 2 and vazio(b, cx + s * dx, G + 1, dz):
                 put(b, cx + s * dx, G + 1, dz, "sculk")
-    cipos(b, r, 110, (0, G + 2, 0, 30, G + 25, 30), 6, "s")
-    cipos(b, r, 50, (0, G + 2, 0, 30, G + 25, 30), 5, "ew")
-    # nada de cipó na frente da boca
-    for x in range(cx - 2, cx + 3):
-        for y in range(G + 1, G + 5):
-            for z in range(0, zp + 1):
-                b.set(x, y, z, "diorite_wall" if (abs(x - cx), z) == (2, 3) and y == G + 2 else "calcite" if (abs(x - cx), z) == (2, 3) and y == G + 1 else "air")
+    cipos(b, r, 55, (0, G + 2, 0, 30, G + 25, 30), 6, "s")
+    cipos(b, r, 22, (0, G + 2, 0, 30, G + 25, 30), 5, "ew")
+    # focinho avançado sobre a boca, com o dorso do nariz
+    for dx in range(-2, 3):
+        b.set(cx + dx, G + 7, 2, pick(r, CLARA))
+        b.stair(cx + dx, G + 8, 2, "stone_brick_stairs", "s")
+    for dx in (-1, 0, 1):
+        b.set(cx + dx, G + 8, 3, pick(r, CLARA))
+        b.stair(cx + dx, G + 9, 3, "mossy_stone_brick_stairs", "s")
+    b.set(cx - 1, G + 8, 2, "polished_blackstone_bricks"); b.set(cx + 1, G + 8, 2, "polished_blackstone_bricks")
+    # boca: nada na frente dela (nem cipó), presas claras em cima e embaixo
+    for x in range(cx - 6, cx + 7):
+        for y in range(G + 1, G + 12):
+            for z in range(0, 6):
+                if b.get(x, y, z) == "minecraft:vine":
+                    del b.b[x, y, z]
+    limpa(b, cx - 2, G + 1, 0, cx + 2, G + 5, zp)
+    for s_ in (-1, 1):
+        b.set(cx + s_ * 2, G + 1, 3, "calcite"); b.set(cx + s_ * 2, G + 2, 3, "diorite_wall")
+        b.set(cx + s_ * 2, G + 5, 3, "calcite"); b.set(cx + s_ * 2, G + 4, 3, "diorite_wall")
+        b.stair(cx + s_ * 1, G + 5, 3, "smooth_quartz_stairs", "w" if s_ > 0 else "e", top=True)
+        b.set(cx + s_ * 3, G + 3, 3, pick(r, CLARA))
+    b.stair(cx, G + 5, 3, "diorite_stairs", "s", top=True)
+    b.set(cx, G + 6, 3, pick(r, ESCURA))
+    for dx in (-2, -1, 1, 2):
+        b.set(cx + dx, G + 6, 3, pick(r, PEDRA))
+    # garganta escura: paredes internas acima do chão em pedra funda
+    for z in range(5, cz - 1):
+        for y in range(G + 1, G + 7):
+            for x in (cx - 3, cx + 3):
+                if (x, y, z) in b.b and b.get(x, y, z) != AIR:
+                    b.set(x, y, z, pick(r, ESCURA))
+    for dx in range(-2, 3):
+        for y in range(G + 1, G + 6):
+            if b.get(cx + dx, y, cz - 2) not in (None, AIR):
+                b.set(cx + dx, y, cz - 2, "black_concrete")
+    fundo = {"deepslate_bricks": 2, "blackstone": 2, "cobbled_deepslate": 1}
+    for x in range(cx - 3, cx + 4):
+        for y in range(G, G + 6):
+            for z in range(6, cz - 1):
+                n = b.get(x, y, z)
+                if cheio(n) and n not in ("minecraft:sculk", "minecraft:calcite", "minecraft:black_concrete") and (abs(x - cx) == 3 or y > G + 1):
+                    if any(b.get(*q) == AIR for q in ((x, y - 1, z), (x - 1, y, z), (x + 1, y, z))):
+                        b.set(x, y, z, pick(r, fundo))
+    for x, y, z in [(x, G + 10, 2) for x in (2, 4)]:          # olhos do ídolo inteiro
+        b.set(x, y, z, "polished_blackstone_bricks")
     return finalizar(b)
 
 
@@ -282,30 +325,25 @@ def arvore(nome="templo_selva_arvore", seed=52, h=24):
     for x, y, z in folhas:
         for a, (dx, dz) in (("s", (0, 1)), ("n", (0, -1)), ("e", (1, 0)), ("w", (-1, 0))):
             p = (x - dx, y, z - dz)
-            if feitos < 45 and 0 <= p[0] < 9 and 0 <= p[2] < 9 and p not in b.b and (x, y - 1, z) not in b.b:
+            if feitos < 18 and 0 <= p[0] < 9 and 0 <= p[2] < 9 and p not in b.b and (x, y - 1, z) not in b.b:
                 bit = {"s": 1, "w": 2, "n": 4, "e": 8}[a]
-                for k in range(r.randint(3, 12)):
+                for k in range(r.randint(3, 8)):
                     if (p[0], y - k, p[2]) in b.b or y - k < 4:
                         break
                     b.set(p[0], y - k, p[2], "vine", vine_direction_bits=bit)
                 feitos += 1
                 break
-    return b
+    return podar(b)
 
 
 def arvore_baixa():
     return arvore("templo_selva_arvore_baixa", 53, 16)
 
 
-def cipo_leaf_ok():
-    pass
-
-
 TUDO = [piramide, arvore, arvore_baixa]
 PROPS = [("templo_selva_arvore", -20, -12, 0, 0), ("templo_selva_arvore", 20, -10, 1, 0), ("templo_selva_arvore_baixa", -20, 1, 2, 0),
          ("templo_selva_arvore_baixa", 20, 3, 3, 0), ("templo_selva_arvore", -20, 14, 1, 0), ("templo_selva_arvore", 20, 16, 2, 0),
-         ("templo_selva_arvore", -10, 20, 3, 0), ("templo_selva_arvore", 9, 20, 0, 0), ("templo_selva_arvore_baixa", 0, 20, 1, 0),
-         ("templo_selva_arvore_baixa", -12, -20, 2, 0), ("templo_selva_arvore_baixa", 12, -20, 1, 0)]
+         ("templo_selva_arvore", -10, 20, 3, 0), ("templo_selva_arvore", 9, 20, 0, 0), ("templo_selva_arvore_baixa", 0, 20, 1, 0)]
 SOLO = {"moss_block": 10, "grass_block": 8, "podzol": 5, "mossy_cobblestone": 2, "coarse_dirt": 2}
 TRILHA = [((-1, -23), (-1, -16), "mossy_cobblestone")]
 NOTAS = "Pirâmide com a boca da fera em -z; selva fechada em volta (árvores com cipós). Peça principal com dy -6 (poço no centro)."
