@@ -25,10 +25,8 @@ export async function runSimNomades() {
   try {
     await wait(40);
     const v = await ensureNearest("vila_herdeiro", p.location); // terreno firme garantido; os testes ficam fora da vila
-    const c = v ? { x: v.x + 260, y: v.y, z: v.z } : p.location;
-    p.teleport({ x: c.x, y: 180, z: c.z });
-    if (tam.hasTickingArea("simnom")) tam.removeTickingArea("simnom");
-    await Promise.race([tam.createTickingArea("simnom", { dimension: ow, from: { x: c.x - 78, y: 0, z: c.z - 78 }, to: { x: c.x + 78, y: 100, z: c.z + 78 } }), wait(900)]);
+    const o = v ?? p.location;
+    let c = o;
     const chao = () => {
       for (let i = 0; i < 80; i++) {
         const g = groundSpot(ow, Math.floor(c.x) + Math.round(Math.random() * 40 - 20), Math.floor(c.z) + Math.round(Math.random() * 40 - 20));
@@ -36,7 +34,19 @@ export async function runSimNomades() {
       }
       return undefined;
     };
-    const base = chao();
+    let base: ReturnType<typeof chao>;
+    for (const [dx, dz] of [[260, 0], [-260, 0], [0, 260], [0, -260], [260, 260], [-260, -260], [420, 0], [0, 420]]) {
+      c = { x: o.x + dx, y: o.y, z: o.z + dz };
+      p.teleport({ x: c.x, y: 180, z: c.z });
+      if (tam.hasTickingArea("simnom")) tam.removeTickingArea("simnom");
+      await Promise.race([tam.createTickingArea("simnom", { dimension: ow, from: { x: c.x - 70, y: 0, z: c.z - 70 }, to: { x: c.x + 70, y: 100, z: c.z + 70 } }), wait(600)]);
+      await wait(20);
+      let secos = 0;
+      for (const [ax, az] of [[-60, -60], [0, -60], [60, -60], [-60, 0], [60, 0], [-60, 60], [0, 60], [60, 60]]) if (groundSpot(ow, Math.floor(c.x) + ax, Math.floor(c.z) + az)) secos++;
+      base = chao();
+      log("[simnomades] terreno", Math.round(c.x), Math.round(c.z), "carregado", ow.isChunkLoaded(c), "firme", secos, "/ 8");
+      if (base && secos >= 5) break;
+    }
     check("chão para o teste", !!base);
     if (!base) return;
     const mata = (n: Nomade) => {
