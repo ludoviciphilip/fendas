@@ -64,7 +64,7 @@ export interface PlayerData {
   ato1?: number;
   abilSel?: Record<string, string>; // v0.10.1: habilidade escolhida por conjunto (emblema/cajado/selo/arma) // passo da trilha principal (v0.10)
   // v0.11 — "O Mundo Vivo": cadeias de missões secundárias das vilas (quests/chains.ts)
-  chains?: Record<string, { step: number; have: number; done: boolean }>;
+  chains?: Record<string, { step: number; have: number; done: boolean; recado?: boolean; resp?: Record<number, number> }>;
   // v0.11 — dungeons/castelos (world/dungeons.ts, world/castles.ts): ids de sítios já
   // descobertos (showTitle "NOVA ÁREA DESCOBERTA" uma vez), para o Diário listar depois.
   discoveries?: string[];

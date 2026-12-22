@@ -18,11 +18,11 @@ reg({
   title: "A Carroça Tombada",
   raceId: "herdeiro",
   dialogue: {
-    start: 'Joaquim, o Postigo, no portão:\n"Ei, andarilho. Vi fumaça estranha na estrada do norte ontem à noite. Carroça de caravana, acho. Ninguém foi ver. Vai lá?"',
+    start: 'Joaquim, o Postigo: "Ei, andarilho. Vi fumaça estranha na estrada do norte ontem à noite. Carroça de caravana, acho. Ninguém foi ver. Vai lá?"',
     end: 'Joaquim: "Um mapa... Então não eram só uns perdidos. Tem um ninho maior. Isso é trabalho pra levar um grupo, não pra ir sozinho se exibir."',
   },
   steps: [
-    { type: "talk", text: "Fale com Joaquim sobre a fumaça na estrada do norte.", npcTag: "*" },
+    { type: "talk", text: "Pergunte na vila quem viu a fumaça na estrada do norte.", npcTag: "*" },
     { type: "kill", text: "Elimine 6 Bandidos Rasos perto da estrada do norte.", mobMatch: "bandido_raso", need: 6, spawn: { kind: "bandido_raso" } },
     { type: "reach_site", text: "Encontre o acampamento de bandidos (siga a direção na tela).", siteType: "acampamento_bandidos", siteRadius: 20 },
   ],
@@ -42,7 +42,7 @@ reg({
   steps: [
     { type: "collect", text: "Traga 10 Trigos para o conserto da engrenagem do moinho.", item: "minecraft:wheat", need: 10 },
     { type: "collect", text: "Traga 4 Lingotes de Ferro para a engrenagem nova.", item: "minecraft:iron_ingot", need: 4 },
-    { type: "talk", text: "Leve a Engrenagem Nova até o Bento e entregue no topo do Moinho.", npcTag: "*" },
+    { type: "talk", text: "Entregue a engrenagem nova a alguém da vila, para o moinho do Bento.", npcTag: "*" },
   ],
   rewardXp: 90,
   rewardItems: [["minecraft:golden_apple", 1]],
@@ -58,9 +58,9 @@ reg({
     end: 'Joaquim: "Tá certo. Talvez nem todo olhar estranho seja ameaça. Mas fico de olho mesmo assim."',
   },
   steps: [
-    { type: "talk", text: "Siga os rastros do Shadar-kai até onde ele parou.", npcTag: "*" },
+    { type: "talk", text: "Pergunte na vila para onde foi o Shadar-kai.", npcTag: "*" },
     { type: "kill", text: "Afaste os lobos-sombra que seguiram o rastro até a vila (3).", mobMatch: "alcateia_sombra", need: 3, spawn: { kind: "alcateia_sombra" } },
-    { type: "talk", text: "Volte e conte a Joaquim o que encontrou.", npcTag: "*" },
+    { type: "talk", text: "Volte à vila e conte o que o Shadar-kai estava fazendo.", npcTag: "*" },
   ],
   rewardXp: 110,
   rewardItems: [["fendas:pena_celeste", 30]],
@@ -100,7 +100,7 @@ reg({
   },
   steps: [
     { type: "collect", text: "Traga 8 Bagas Brilhantes para o chá de boas-vindas da Corte.", item: "minecraft:glow_berries", need: 8 },
-    { type: "talk", text: "Alguém andou roubando orvalho dos cogumelos à noite. Descubra quem.", npcTag: "*" },
+    { type: "talk", text: "Alguém rouba o orvalho dos cogumelos à noite. Pergunte na clareira quem viu.", npcTag: "*" },
     { type: "kill", text: "Afaste a fera da sombra que roubava o orvalho.", mobMatch: "alcateia_sombra", need: 1, spawn: { kind: "alcateia_sombra" } },
   ],
   rewardXp: 120,
@@ -120,9 +120,9 @@ reg({
     end: 'Fiandeira, tecendo o fio de volta ao tear: "Orvalhim. Eu disse seu nome. Você existe de novo, ainda que só na minha memória. É pouco. Mas é alguma coisa."',
   },
   steps: [
-    { type: "talk", text: "Procure runas antigas na borda da Clareira que guardam o nome perdido.", npcTag: "*" },
+    { type: "talk", text: "Pergunte na clareira onde estão as runas que guardam o nome perdido.", npcTag: "*" },
     { type: "collect", text: "Decifre os símbolos: traga 1 Pergaminho como prova do estudo.", item: "fendas:pergaminho", need: 1 },
-    { type: "talk", text: "Volte à Fiandeira com o nome decifrado: Orvalhim.", npcTag: "*" },
+    { type: "talk", text: "Diga a alguém da clareira o nome decifrado: Orvalhim.", npcTag: "*" },
   ],
   rewardXp: 130,
   rewardItems: [["minecraft:string", 1]],
@@ -139,7 +139,7 @@ reg({
   },
   steps: [
     { type: "kill", text: "Afaste os Bandidos Rasos acampados na borda da floresta (4).", mobMatch: "bandido_raso", need: 4, spawn: { kind: "bandido_raso" } },
-    { type: "talk", text: "Acompanhe Tremoço até o acampamento abandonado.", npcTag: "*" },
+    { type: "talk", text: "Chame alguém da clareira para ver o acampamento abandonado.", npcTag: "*" },
   ],
   rewardXp: 110,
   rewardItems: [["minecraft:moss_block", 4]],
@@ -151,7 +151,7 @@ reg({
   title: "A Dívida da Corte",
   raceId: "feerico",
   dialogue: {
-    start: 'Pervinca (requer reputação 50+): "Chegou a hora de uma verdade cara. A Corte deve um favor a um Ventano de muito tempo atrás — um Selo do Vento emprestado que nunca foi devolvido. Leve isso a ele. Diga que a dívida está paga."',
+    start: 'Pervinca: "Chegou a hora de uma verdade cara. A Corte deve um favor a um Ventano de muito tempo atrás — um Selo do Vento emprestado que nunca foi devolvido. Leve isso a ele. Diga que a dívida está paga."',
     end: '"Uma dívida da Corte do Orvalho, paga depois de gerações. Isso é... raro. Avise a Pervinca que o vento lembra dela com carinho."',
   },
   steps: [
@@ -178,9 +178,9 @@ reg({
     end: 'Ithrae: "Trouxe de volta o que era meu. A Sombra vai ter que esperar mais um pouco. Obrigado — sinceramente, o que é raro em nós."',
   },
   steps: [
-    { type: "talk", text: "Converse com Ithrae sobre o Véu roubado.", npcTag: "*" },
+    { type: "talk", text: "Pergunte no enclave quem levou o Véu de Ithrae.", npcTag: "*" },
     { type: "kill", text: "Encontre e elimine o Cultista que levou o Véu (e os que o acompanham).", mobMatch: "cultista_iniciado", need: 3, spawn: { kind: "cultista_iniciado" } },
-    { type: "talk", text: "Devolva o Véu a Ithrae.", npcTag: "*" },
+    { type: "talk", text: "Devolva o Véu a alguém do enclave.", npcTag: "*" },
   ],
   rewardXp: 130,
   rewardItems: [["minecraft:amethyst_shard", 4]],
@@ -210,7 +210,7 @@ reg({
     end: 'Moriel, ao ouvir a resposta: "Interessante. Eles lembram tecendo. Nós lembramos doendo. Nenhum dos dois é melhor. Só diferente."',
   },
   steps: [
-    { type: "talk", text: "Converse com Moriel sobre o costume Feérico de lembrar nomes.", npcTag: "*" },
+    { type: "talk", text: "Pergunte no enclave o que Moriel quer com os Feéricos.", npcTag: "*" },
     { type: "talk", text: "Leve a pergunta de Moriel a um Feérico (Diário → Povos mostra as vilas mais próximas).", npcTag: "*", npcRace: "feerico" },
   ],
   rewardXp: 100,
@@ -250,7 +250,7 @@ reg({
     end: 'Rauk: "Boa escolha, seja qual foi. O bando sente o cheiro da sua decisão — e gosta dele."',
   },
   steps: [
-    { type: "talk", text: "Escolha: caçar mais couro ou negociar com os Herdeiros (fale com Rauk).", npcTag: "*" },
+    { type: "talk", text: "O couro vai vir da caça ou da troca? Ouça alguém do bando e decida.", npcTag: "*" },
     { type: "collect", text: "Traga 8 Couros para o curtume do bando.", item: "minecraft:leather", need: 8 },
   ],
   rewardXp: 100,
@@ -270,9 +270,9 @@ reg({
     end: 'Garrafunda: "Ele lembrou. Devagar, mas lembrou. Obrigada por enxergar o que a gente, por dentro, não conseguia."',
   },
   steps: [
-    { type: "talk", text: "Converse com Garrafunda sobre o Mudapele preso na Forma Bestial.", npcTag: "*" },
+    { type: "talk", text: "Pergunte no acampamento sobre o Mudapele preso na Forma Bestial.", npcTag: "*" },
     { type: "kill", text: "Afaste os predadores que rondam o Mudapele perdido na floresta (2 Ursos-de-Musgo).", mobMatch: "urso_musgo", need: 2, spawn: { kind: "urso_musgo" } },
-    { type: "talk", text: "Ajude-o a lembrar como voltar a ser gente.", npcTag: "*" },
+    { type: "talk", text: "Volte ao acampamento e ajude o Mudapele a lembrar como ser gente.", npcTag: "*" },
   ],
   rewardXp: 150,
   rewardItems: [["minecraft:bone_block", 2]],
@@ -291,7 +291,7 @@ reg({
     end: 'Isaura, prendendo a pena nova no cabelo: "Décima segunda. O vento vai lembrar dele agora, nem que seja só através de mim."',
   },
   steps: [
-    { type: "talk", text: "Converse com Isaura sobre quem caiu no vazio recentemente.", npcTag: "*" },
+    { type: "talk", text: "Descubra nos postos o nome de quem caiu no vazio.", npcTag: "*" },
     { type: "collect", text: "Traga 4 Penas para a trança de luto de Isaura.", item: "minecraft:feather", need: 4 },
   ],
   rewardXp: 90,
@@ -325,9 +325,9 @@ reg({
     end: 'Ciro: "Você ouviu os dois lados e não escolheu fácil. Isso é mais do que a maioria de nós faz. Obrigado por não fugir da pergunta difícil."',
   },
   steps: [
-    { type: "talk", text: "Converse com Ciro sobre a culpa dos Ventanos em relação a Zéfira.", npcTag: "*" },
-    { type: "talk", text: "Confronte o guarda que defende manter Zéfira presa para sempre.", npcTag: "*" },
-    { type: "talk", text: "Volte a Ciro com o que decidiu pensar sobre o assunto.", npcTag: "*" },
+    { type: "talk", text: "Pergunte nos postos o que os Ventanos pensam de Zéfira.", npcTag: "*" },
+    { type: "talk", text: "Ouça quem defende manter Zéfira presa para sempre.", npcTag: "*" },
+    { type: "talk", text: "Diga a alguém dos postos o que você pensa.", npcTag: "*" },
   ],
   rewardXp: 160,
   rewardItems: [["fendas:cristal_brisa", 3]],
@@ -345,7 +345,7 @@ reg({
     start: 'Um Forjado jovem: "Pergunta: o que é \'vergonha\'? Observei um jogador corar e desviar o olhar depois de errar um golpe em público. Resposta pendente. Poderia... demonstrar a emoção de novo, de perto?"',
     end: 'O Forjado jovem: "Registro atualizado: vergonha é calor no rosto mais vontade de desaparecer. Obrigado pela demonstração. Isto expande meu vocabulário de sentir."',
   },
-  steps: [{ type: "talk", text: "Converse com o Forjado jovem sobre a emoção que ele está tentando entender.", npcTag: "*" }],
+  steps: [{ type: "talk", text: "Ajude alguém da oficina a entender a vergonha.", npcTag: "*" }],
   rewardXp: 70,
   rewardItems: [["minecraft:copper_ingot", 6]],
   rewardRep: { race: "forjado", amount: 10 },
@@ -374,9 +374,9 @@ reg({
     end: 'A arquivista: "O rastro aponta para cima — para o Santuário dos Ventos, não para baixo, como eu temia. Isso muda a pergunta que faço aos nossos criadores."',
   },
   steps: [
-    { type: "talk", text: "Converse com a arquivista de runas sobre o rastro do Construtor Original.", npcTag: "*" },
+    { type: "talk", text: "Pergunte na oficina o que as runas dizem sobre o Construtor.", npcTag: "*" },
     { type: "kill", text: "Afaste os autômatos corrompidos que guardam o rastro (3).", mobMatch: "escavador_automato", need: 3, spawn: { kind: "escavador_automato" } },
-    { type: "talk", text: "Volte com o que descobriu sobre os Ventanos.", npcTag: "*" },
+    { type: "talk", text: "Conte na oficina o que as runas diziam.", npcTag: "*" },
   ],
   rewardXp: 170,
   rewardItems: [["minecraft:netherite_scrap", 1]],

@@ -18,6 +18,7 @@ import "./test/sim_cacadas";
 import "./test/sim_nomades";
 import "./test/sim_hud";
 import "./test/sim_lojas";
+import "./test/sim_conversas";
 import "./test/sim_estruturas";
 import "./test/sim_raras";
 import "./test/sim_masmorras";

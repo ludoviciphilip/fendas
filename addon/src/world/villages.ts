@@ -35,21 +35,21 @@ import { Janela } from "../ui/janela";
 import { confirmaCompra } from "../ui/ficha";
 import { makeKey } from "../core/items";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
-import { COL, fx, hashStr, log, msg, rand, rng } from "../core/util";
+import { COL, fx, hashStr, log, msg, rng } from "../core/util";
 import { RACE_BY_ID, RACES } from "../races/defs";
 import { School, SCHOOL_NAME } from "../build/scaling";
 import { SKILLS, makeScroll } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
 import { countItem, takeItem } from "../ui/menu";
-import { registerStructureType, StructureTypeDef, structureSites } from "./placement";
+import { registerStructureType, StructureTypeDef } from "./placement";
 import { VilaLayout, buildLayout, localToVila } from "./estruturas";
 import { VILA_LAYOUTS } from "./vila_layouts";
 import { estruturasProntas } from "./castles";
 import { acenderVila, reforcarLuzes, startAtmosfera } from "./atmosfera";
 import { awaitJob, withArea } from "../realm/arquipelago";
-import { CHAINS, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
-import { RACE_CHAIN_ORDER } from "../quests/side_quests";
-import { repBar, repTierName } from "../races/reputation";
+import { CHAINS } from "../quests/chains";
+import "../quests/side_quests"; // registra as missões das vilas
+import { falaNaVila, papelDe, saudacao } from "../quests/vila_conversa";
 
 // ---------------- prédios pluggáveis ----------------
 export interface BuildingDef {
@@ -1746,7 +1746,7 @@ function ensureNpcs() {
         }
         // v0.11: papel visual (mark_variant): 0 mercador, 1 mestre, 2 missões, 3/4 moradores, 5 guarda
         if (!e.hasTag("fendas_papel")) {
-          const papel = post.role === "mercador" ? 0 : post.role === "mestre" ? 1 : post.role === "missoes" ? 2 : post.role === "guarda" ? 5 : 3 + (hashStr(post.tag) & 1);
+          const papel = papelDe(post.role, post.tag);
           e.triggerEvent(`fendas:set_papel_${papel}`);
           e.addTag("fendas_papel");
         }
@@ -1786,11 +1786,12 @@ export function tryBuyRaceShopItem(p: Player, raceId: string, itemIndex: number)
 
 export async function raceShopMenu(p: Player, raceId: string, foco?: number): Promise<void> {
   const race = RACE_BY_ID.get(raceId)!;
+  const oi = saudacao(p, raceId);
   for (;;) {
     const rep = getData(p).rep[raceId] ?? 0;
     const penas = countItem(p, "fendas:pena_celeste");
     const itens = [...race.shop].sort((a, b) => Number(!!a.rep && rep < a.rep) - Number(!!b.rep && rep < b.rep)); // liberados primeiro
-    const f = new Janela().foco(foco).title(`Mercador — ${race.name}`).retrato(`r${race.idx}p0`).body(`§7Você tem §e${penas} Penas Celestes§7 e reputação §b${rep}/100§7.`);
+    const f = new Janela().foco(foco).title(`Mercador — ${race.name}`).retrato(`r${race.idx}p0`).body(`§o"${oi}"§r\n\n§7Você tem §e${penas} Penas Celestes§7 e reputação §b${rep}/100§7.`);
     for (const s of itens) f.button(s.rep && rep < s.rep ? `§8${s.name}\n§4requer reputação ${s.rep}` : `${s.name}\n${penas >= s.price ? "§2" : "§4"}${s.price} penas`);
     f.button("§7Voltar");
     const res = await f.show(p);
@@ -1821,9 +1822,10 @@ function sellableSkills(raceId: string) {
 
 export async function mestreMenu(p: Player, raceId: string, foco?: number): Promise<void> {
   const items = sellableSkills(raceId);
+  const oi = saudacao(p, raceId);
   for (;;) {
     const penas = countItem(p, "fendas:pena_celeste");
-    const f = new Janela().foco(foco).title("Mestre da vila").retrato(`r${RACE_BY_ID.get(raceId)!.idx}p1`).body(`§7Pergaminhos de ${SCHOOL_NAME[RACE_SCHOOL[raceId]]}§7. Você tem §e${penas} Penas Celestes§7.`);
+    const f = new Janela().foco(foco).title("Mestre da vila").retrato(`r${RACE_BY_ID.get(raceId)!.idx}p1`).body(`§o"${oi}"§r\n\n§7Pergaminhos de ${SCHOOL_NAME[RACE_SCHOOL[raceId]]}§7. Você tem §e${penas} Penas Celestes§7.`);
     for (const it of items) f.button(`Pergaminho: ${it.name}\n${penas >= it.price ? "§2" : "§4"}${it.price} penas`, "textures/items/pergaminho");
     f.button("§7Voltar");
     const res = await f.show(p);
@@ -1850,78 +1852,11 @@ export function tryBuyMestreSkill(p: Player, raceId: string, skillId: string): s
 }
 
 // ---------------- interação ----------------
-function greetLine(p: Player, raceId: string): string {
-  const race = RACE_BY_ID.get(raceId)!;
-  const rep = getData(p).rep[raceId] ?? 0;
-  const tier = rep >= 67 ? 2 : rep >= 34 ? 1 : 0;
-  return `${race.color}${rand.pick(race.greet[tier])}§r §8(${repTierName(rep)}: ${rep}/100)`;
-}
-
-/** rumor de morador: às vezes aponta para o sítio raro mais próximo já gerado (placement.ts),
- *  em vez da fala padrão — só se houver um a uma distância "contável" (até 400 blocos). */
-function rumorLine(p: Player, race: ReturnType<typeof RACE_BY_ID.get>): string | undefined {
-  if (!race || !rand.chance(0.35)) return undefined;
-  const sites = structureSites().filter((s) => s.status === "done" && s.center && !s.type.startsWith("vila_"));
-  if (!sites.length) return undefined;
-  let best = sites[0];
-  let bestD = Infinity;
-  for (const s of sites) {
-    const d = Math.hypot(s.center!.x - p.location.x, s.center!.z - p.location.z);
-    if (d < bestD) {
-      bestD = d;
-      best = s;
-    }
-  }
-  if (bestD > 400) return undefined;
-  const dir = bestD < 1 ? "bem aqui perto" : `a uns ${Math.round(bestD / 10) * 10} blocos daqui`;
-  return `${race.color}§o"Ouvi dizer que tem algo estranho ${dir}..."§r §8(rumor: ${best.type.replace(/_/g, " ")})`;
-}
-
 function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
-  const race = RACE_BY_ID.get(rec.raceId);
-  if (!race) return;
-  msg(p, greetLine(p, rec.raceId));
-  switch (post.role) {
-    case "mercador":
-      raceShopMenu(p, rec.raceId).catch((e) => log("villages: form mercador falhou", String(e)));
-      return;
-    case "mestre":
-      mestreMenu(p, rec.raceId).catch((e) => log("villages: form mestre falhou", String(e)));
-      return;
-    case "missoes": {
-      tryTalkAdvance(p, post.tag, rec.raceId);
-      const order = RACE_CHAIN_ORDER[rec.raceId] ?? (post.chainId ? [post.chainId] : []);
-      let target: string | undefined;
-      for (const cid of order) {
-        const s = chainState(p, cid);
-        if (!s || !s.done) {
-          target = cid;
-          break;
-        }
-      }
-      if (!target) {
-        msg(p, "§7Obrigado por tudo que fez pela vila. Por enquanto, não tenho mais nada pra pedir.");
-        return;
-      }
-      if (!chainState(p, target)) {
-        if (CHAINS.has(target)) startChain(p, target, rec.center);
-        else msg(p, "§7Nada de novo por aqui, por enquanto.");
-        return;
-      }
-      const res = tryCollectTurnIn(p, target);
-      if (res) {
-        msg(p, res);
-        return;
-      }
-      const s = chainState(p, target)!;
-      const def = CHAINS.get(target)!;
-      msg(p, s.done ? "§7Obrigado por tudo que fez pela vila." : `§7${def.steps[s.step].text}`);
-      return;
-    }
-    default:
-      tryTalkAdvance(p, post.tag, rec.raceId);
-      msg(p, post.role === "morador" ? rumorLine(p, race) ?? `${race.color}${rand.pick(race.talk)}` : `${race.color}${rand.pick(race.talk)}`);
-  }
+  if (!RACE_BY_ID.has(rec.raceId)) return;
+  if (post.role === "mercador") raceShopMenu(p, rec.raceId).catch((e) => log("villages: form mercador falhou", String(e)));
+  else if (post.role === "mestre") mestreMenu(p, rec.raceId).catch((e) => log("villages: form mestre falhou", String(e)));
+  else void falaNaVila(p, { tag: post.tag, name: post.name, role: post.role, raceId: rec.raceId, center: rec.center });
 }
 
 export function startVillages() {

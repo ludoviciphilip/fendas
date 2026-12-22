@@ -5,7 +5,6 @@
 // startChain()/tryTalkAdvance()/tryCollectTurnIn() — os ganchos de "kill" e "reach" já
 // avançam sozinhos (startChains() liga no killHooks global e numa checagem periódica).
 import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
 import { getData, markDirty } from "../core/data";
 import { distXZ, isOverworld, log, msg, rand } from "../core/util";
 import { addXp } from "../combat/state";
@@ -56,7 +55,7 @@ export interface ChainDef {
   rewardRep?: { race: string; amount: number } | { race: string; amount: number }[];
   /** raça "dona" da cadeia, para listar/ofertar pelo posto de Missões daquela vila (ver villages.ts) */
   raceId?: string;
-  /** falas da NPC mostradas num diálogo (ActionFormData) ao iniciar/concluir a cadeia */
+  /** falas ao iniciar/concluir, contadas no posto de Missões (as demais ficam em falas_vilas.ts) */
   dialogue?: { start?: string; end?: string };
 }
 
@@ -67,6 +66,10 @@ export interface ChainState {
   /** âncora opcional gravada ao iniciar a cadeia (ex. centro da vila mais próxima);
    *  usada por passos "kill" com nearStart=true. */
   loc?: Vector3;
+  /** acabou, mas o jogador ainda não ouviu o fim */
+  recado?: boolean;
+  /** respostas dadas nas conversas, por passo */
+  resp?: Record<number, number>;
 }
 
 export const CHAINS = new Map<string, ChainDef>();
@@ -92,7 +95,6 @@ export function startChain(p: Player, chainId: string, anchor?: Vector3): boolea
   markDirty(p);
   msg(p, `§6Nova cadeia de missões: §f${def.title}`);
   msg(p, `§7${def.steps[0].text}`);
-  if (def.dialogue?.start) showDialogue(p, def.title, def.dialogue.start);
   return true;
 }
 
@@ -154,21 +156,9 @@ function completeChain(p: Player, id: string, def: ChainDef) {
   const reps = Array.isArray(def.rewardRep) ? def.rewardRep : def.rewardRep ? [def.rewardRep] : [];
   for (const r of reps) addChainRep(p, r.race, r.amount);
   msg(p, `§a✔ Cadeia concluída: §f${def.title}§7! §a+${def.rewardXp} XP`);
-  if (def.dialogue?.end) showDialogue(p, def.title, def.dialogue.end);
-}
-
-/** diálogo da NPC num form simples (usado ao iniciar/concluir cadeias com dialogue.start/end) */
-function showDialogue(p: Player, title: string, body: string) {
-  try {
-    new ActionFormData()
-      .title(title)
-      .body(body)
-      .button("§7Continuar")
-      .show(p)
-      .catch((e) => log("chains: diálogo falhou (jogador saiu?)", String(e)));
-  } catch (e) {
-    log("chains: diálogo falhou", String(e));
-  }
+  // o fim é ouvido numa conversa, nunca numa janela no meio da luta (quests/vila_conversa.ts)
+  st[id].recado = true;
+  msg(p, "§7Passe no posto de Missões da vila: há um recado para você.");
 }
 
 function nextStep(p: Player, id: string, def: ChainDef) {
@@ -193,16 +183,22 @@ function advanceCounted(p: Player, id: string, def: ChainDef, amount = 1) {
   else markDirty(p);
 }
 
-/** chamado pela interação com um NPC marcado com npcTag — avança passos do tipo "talk" */
-export function tryTalkAdvance(p: Player, npcTag: string, raceId?: string) {
-  const st = chainsOf(p);
-  for (const [id, s] of Object.entries(st)) {
-    if (s.done) continue;
-    const def = CHAINS.get(id);
-    if (!def) continue;
-    const step = def.steps[s.step];
-    if (step?.type === "talk" && (step.npcTag === npcTag || step.npcTag === "*") && (!step.npcRace || step.npcRace === raceId)) nextStep(p, id, def);
-  }
+/** missões ativas cujo passo atual é falar com este NPC. Sem npcRace, vale só o povo que pediu a missão */
+export function falaCom(p: Player, npcTag: string, raceId?: string): string[] {
+  return Object.entries(chainsOf(p))
+    .filter(([id, s]) => {
+      const def = CHAINS.get(id);
+      const step = def?.steps[s.step];
+      if (s.done || !def || step?.type !== "talk" || (step.npcTag !== npcTag && step.npcTag !== "*")) return false;
+      const povo = step.npcRace ?? def.raceId ?? /^vila_(\w+):/.exec(id)?.[1];
+      return !raceId || !povo || povo === raceId;
+    })
+    .map(([id]) => id);
+}
+
+/** avança os passos "talk" com este NPC (`so`: apenas esta missão) */
+export function tryTalkAdvance(p: Player, npcTag: string, raceId?: string, so?: string) {
+  for (const id of falaCom(p, npcTag, raceId)) if (!so || so === id) nextStep(p, id, CHAINS.get(id)!);
 }
 
 /** chamado pelo posto de Missões — entrega o item do passo "collect" se já tiver o suficiente.
