@@ -7,7 +7,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { getData } from "../core/data";
 import { distXZ, log } from "../core/util";
 import { groundSpot } from "../quests/chains";
-import { Nomade, aceita, conclui, criaNomade, encontro, nomades, notasEstrada, saudacao } from "../quests/nomades";
+import { CENA, Nomade, aceita, conclui, criaNomade, encontro, nomades, notasEstrada, saudacao } from "../quests/nomades";
 import { HISTORIAS } from "../quests/nomades_historias";
 import { ensureNearest } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
@@ -85,6 +85,8 @@ export async function runSimNomades() {
       const antes = getData(p).rep[n.raca] ?? 0;
       const r = await joga(n, HISTORIAS.indexOf(h) % 2);
       check(`${h.id} (${h.tipo}): história inteira`, lider === 1 && r.ok && r.achou && r.fim && ((getData(p).rep[n.raca] ?? 0) > antes || antes >= 100), `${n.raca}, lugar a ${n.alvo ? Math.round(distXZ(n.alvo, n.pos)) : "?"} blocos, ${r.golpes} alvos, cena ${r.blocos} blocos, ${r.seg} s`);
+      check(`${h.id}: cena completa`, r.blocos === (CENA[h.id]?.length ?? 0), `${r.blocos}/${CENA[h.id]?.length ?? 0}`);
+      if (h.id === "animal") check("burro no lugar", ow.getEntities({ type: "minecraft:donkey", tags: [`nomade:${n.id}`] }).length === 1);
       const sujos = (n.cena ?? []).slice();
       await wait(25);
       check(`${h.id}: cena desmontada, sem alvos sobrando`, !n.cena && sujos.every(([x, y, z, id]) => ow.getBlock({ x, y, z })?.typeId !== id) && !mata(n));

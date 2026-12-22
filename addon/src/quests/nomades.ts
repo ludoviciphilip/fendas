@@ -32,7 +32,7 @@ export interface Nomade {
   need: number;
   mortos: number;
   nasceu?: boolean;
-  cena?: [number, number, number, string][];
+  cena?: [number, number, number, string, string?][]; // x, y, z, posto, o que havia antes (mato/neve)
   donos: string[];
   escolha?: number;
   junto: number[]; // papéis de quem viaja junto
@@ -53,7 +53,7 @@ const QUEM: Record<string, string> = {
   bandidos: "um bando de salteadores",
 };
 /** o que o jogador encontra montado no lugar (some quando a história termina) */
-const CENA: Record<string, [number, number, number, string, Record<string, string | number | boolean>?][]> = {
+export const CENA: Record<string, [number, number, number, string, Record<string, string | number | boolean>?][]> = {
   companheiro: [[0, 0, 0, "campfire", { extinguished: true }], [2, 0, 0, "oak_log", { pillar_axis: "x" }]],
   nome: [[0, 0, 0, "coarse_dirt"], [1, 0, 0, "coarse_dirt"], [0, 1, 0, "poppy"], [-1, 0, 0, "mossy_cobblestone_wall"]],
   carta: [[0, 0, 0, "oak_log"], [0, 1, 0, "oak_log"], [1, 0, 0, "oak_leaves", { persistent_bit: true }]],
@@ -168,17 +168,26 @@ export function aceita(n: Nomade, p: Player): boolean {
   }
   return true;
 }
+/** mato rasteiro e neve fina dão lugar à cena e voltam depois */
+const RASTEIRO = /^minecraft:(short_grass|fern|snow_layer|leaf_litter|deadbush)$/;
+const cabe = (dim: Dimension, x: number, y: number, z: number, noChao: boolean) => {
+  const b = dim.getBlock({ x, y, z });
+  if (!b || !(b.isAir || RASTEIRO.test(b.typeId))) return false;
+  const sob = b.below(1);
+  return !noChao || (!!sob && !sob.isAir && !sob.isLiquid && !RASTEIRO.test(sob.typeId));
+};
+const cenaCabe = (dim: Dimension, hist: string, g: Vector3) => (CENA[hist] ?? []).every(([dx, dy, dz]) => cabe(dim, Math.floor(g.x) + dx, Math.floor(g.y) + dy, Math.floor(g.z) + dz, dy === 0));
 /** decide onde está o que se perdeu ANTES da fala, porque a fala diz o rumo */
 function marcaLugar(n: Nomade): boolean {
   const dim = world.getDimension("overworld");
   for (const [lo, hi] of [[60, 85], [45, 65], [28, 45]]) {
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 40; i++) {
       const a = rand.next() * Math.PI * 2;
       const r = lo + rand.next() * (hi - lo);
       const x = Math.floor(n.pos.x + Math.cos(a) * r);
       const z = Math.floor(n.pos.z + Math.sin(a) * r);
       const g = groundSpot(dim, x, z);
-      if (!g || Math.abs(g.y - n.pos.y) > 30 || nearAnyVillage(g)) continue;
+      if (!g || Math.abs(g.y - n.pos.y) > 30 || nearAnyVillage(g) || !cenaCabe(dim, n.hist, g)) continue;
       n.alvo = g;
       return true;
     }
@@ -191,7 +200,7 @@ function montaCena(n: Nomade) {
   const a = n.alvo!;
   n.cena = [];
   if (n.hist === "animal") {
-    const b = dim.spawnEntity("minecraft:donkey", { x: a.x + 3, y: a.y, z: a.z });
+    const b = dim.spawnEntity("minecraft:donkey", groundSpot(dim, Math.floor(a.x) + 3, Math.floor(a.z)) ?? a);
     b.addTag("fendas_nomade");
     b.addTag(`nomade:${n.id}`);
     b.nameTag = "§7Burro";
@@ -199,19 +208,20 @@ function montaCena(n: Nomade) {
   for (const [dx, dy, dz, id, st] of CENA[n.hist] ?? []) {
     const pos = { x: Math.floor(a.x) + dx, y: Math.floor(a.y) + dy, z: Math.floor(a.z) + dz };
     const b = dim.getBlock(pos);
-    if (!b?.isAir || (dy === 0 && b.below(1)?.isAir)) continue; // só ocupa ar, nunca troca um bloco do mundo
+    if (!b || !cabe(dim, pos.x, pos.y, pos.z, dy === 0)) continue; // nunca troca um bloco de verdade do mundo
+    const antes = b.isAir ? undefined : b.typeId;
     b.setPermutation(BlockPermutation.resolve("minecraft:" + id, st));
-    n.cena.push([pos.x, pos.y, pos.z, b.typeId]);
+    n.cena.push([pos.x, pos.y, pos.z, b.typeId, antes]);
   }
 }
 /** devolve true quando não sobrou nada para desmontar */
 function desmonta(n: Nomade): boolean {
-  if (!n.cena?.length) return true;
+  if (!n.cena?.length) return (n.cena = undefined), true;
   const dim = world.getDimension("overworld");
   if (!dim.isChunkLoaded({ x: n.cena[0][0], y: 64, z: n.cena[0][2] })) return false;
-  for (const [x, y, z, id] of [...n.cena].reverse()) {
+  for (const [x, y, z, id, antes] of [...n.cena].reverse()) {
     const b = dim.getBlock({ x, y, z });
-    if (b?.typeId === id) b.setType("minecraft:air");
+    if (b?.typeId === id) b.setType(antes ?? "minecraft:air");
   }
   n.cena = undefined;
   return true;
