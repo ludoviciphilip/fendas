@@ -30,6 +30,7 @@ Bem-vindo à **Wiki do Fendas** — um RPG cooperativo para Minecraft Bedrock, j
 - **[Primeiros Passos](primeiros-passos.html)** — Emblema, Diário, escolha de Povo/Origem, o Fragmento de Fenda.
 - **[Combate](combate.html)** — combos, esquiva, trava de mira, stamina e mana.
 - **[Builds](builds.html)** — escolas de magia, catalisadores, escalonamento E–S, Memória.
+- **[Especial: a versão 0.11](versao-0-11.html)** — como o Overworld ganhou vida, com o antes e depois de tudo.
 - **[Galeria](galeria.html)** — toda a arte conceitual: povos, inimigos, chefes, construções.
 - Use a barra de busca à esquerda para achar qualquer item, habilidade, povo ou inimigo pelo nome.
 

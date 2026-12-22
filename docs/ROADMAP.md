@@ -211,5 +211,5 @@ Os 23 anteriores aos dissidentes estão longe do concept. Padrão mínimo: Chifr
 - Tela de raça: layout da proposta 2 (lista, figura inteira, texto), porque os modelos de jogador por raça vão aparecer ali. Tela de origem: concept aprovado. Prontas na 0.11.39 e 0.11.40, em teste.
 - Moradores, guardas e postos de Missões na tela de diálogo desde a 0.11.41: a missão é oferecida e pode ser recusada, cada conversa tem fala própria, algumas respostas ficam gravadas e o fim é contado no posto. Em teste.
 - Ficam para o update da narrativa: diário em constelação e tela de votação.
-- **Wiki:** quando houver página de versões, a 0.11 ganha uma página longa e especial, porque mudou o mod inteiro.
+- **Wiki:** página especial da 0.11 publicada em 22/12/2026 (`site/versao_011.py`; imagens congeladas em `site/assets/historia/v011`).
 - Menus separados do visual: se o JSON UI quebrar numa atualização, a tela volta ao padrão do jogo e continua funcionando.

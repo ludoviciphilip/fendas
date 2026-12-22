@@ -20,6 +20,7 @@ except Exception:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wiki_arte as arte
+import versao_011
 
 # --------------------------------------------------------------------------------------
 # Caminhos
@@ -854,6 +855,7 @@ NAV = [
     ("dissidentes", "Dissidentes", "🎗"),
     ("arquipelago", "O Arquipélago", "☁️"),
     ("mundo-vivo", "O Mundo Vivo", "🌲"),
+    ("versao-0-11", "Especial: a versão 0.11", "🌟"),
     ("estruturas", "Estruturas", "🏛"),
     ("missoes", "Missões", "📯"),
     ("galeria", "Galeria", "🖼"),
@@ -864,12 +866,12 @@ NAV = [
 BANNER_SECTION = {
     "index": "inicio", "primeiros-passos": "primeiros-passos", "combate": "combate",
     "builds": "builds", "oficios": "oficios", "arquipelago": "arquipelago",
-    "mundo-vivo": "mundo-vivo", "inimigos": "bestiario",
+    "mundo-vivo": "mundo-vivo", "inimigos": "bestiario", "versao-0-11": "versao-0-11",
 }
 BANNER_FALLBACK_CONCEPT = {
     "inicio": "shadar_village_1", "primeiros-passos": "herdeiro_village_1", "combate": "enemy_bandit_captain_1",
     "builds": "enemy_sieged_king_1", "oficios": "forjado_village_1", "arquipelago": "arq_colmeias_lineup_1",
-    "mundo-vivo": "feerico_village_1", "bestiario": "arq_matriarca_ninho_1",
+    "mundo-vivo": "feerico_village_1", "versao-0-11": "feerico_village_1", "bestiario": "arq_matriarca_ninho_1",
 }
 BANNER_FALLBACK_SLUG = {
     "dissidentes": "estr_cripta_afundada_1", "galeria": "ventano_village_1", "racas": "herdeiro_village_1", "armas": "enemy_cult_cleric_1", "habilidades": "enemy_ice_guardian_1",
@@ -1159,7 +1161,7 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} — Wiki Fendas</title>
-<style>{CSS}{arte.CSS}</style>
+<style>{CSS}{arte.CSS}{versao_011.CSS if slug == versao_011.SLUG else ""}</style>
 <script>document.documentElement.className="js"</script>
 </head>
 <body>
@@ -1449,6 +1451,9 @@ têm página própria: <a href="dissidentes.html">Dissidentes</a>.</p>
 
     # ---- Galeria ----
     pages["galeria"] = ("Galeria", arte.page_galeria(c, by_id, boss_set, dados, grupos, ctx["races"], ctx["vilas"], ctx["sitios"]))
+
+    # ---- Especial da 0.11 ----
+    pages[versao_011.SLUG] = versao_011.pagina(c, ctx["built"], ctx["vilas"], ctx["races"], OUT, arte)
 
     return pages
 

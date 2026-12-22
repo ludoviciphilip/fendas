@@ -1,7 +1,8 @@
 # O Mundo Vivo (v0.11)
 
 Na versão 0.11, o **Overworld deixou de ser só a base** do grupo e passou a ter conteúdo próprio: vilarejos dos
-6 Povos, bandidos, cultistas, dissidentes, feras de bioma e construções que valem a visita.
+6 Povos, bandidos, cultistas, dissidentes, feras de bioma e construções que valem a visita. A história de como tudo foi
+feito está no [Especial da 0.11](versao-0-11.html).
 
 ## Vilarejos
 
@@ -12,6 +13,9 @@ Na versão 0.11, o **Overworld deixou de ser só a base** do grupo e passou a te
 - No Diário, a página dos Povos dá pistas com direção e distância.
 - Todo vilarejo tem NPCs com nome flutuante: **Mercador**, **Mestre de Habilidades**, **Doador de Missões**,
   moradores e um **Guarda**.
+- O posto de missões **oferece** cada missão, e você pode recusar. Durante a missão, os moradores daquele povo sabem do
+  assunto: pergunte a eles. O fim da história é contado no posto.
+- Moradores e guardas também contam boatos, às vezes sobre um lugar real por perto.
 - Arte conceitual e construção lado a lado em [Estruturas](estruturas.html#vilarejos).
 
 ## Reputação
