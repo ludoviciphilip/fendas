@@ -5,6 +5,8 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { getData } from "../core/data";
 
 const MARCA = "fjan:"; // só ASCII: o binding do cliente compara este texto
+const MARCA_COMPACTA = "fcmp:"; // linhas baixas: sete cabem sem rolar até na menor tela
+const FOCO = "~f~"; // começo do texto do botão que já abre selecionado
 /** cores escuras do Minecraft somem no azul-noite: cada uma vira a versão clara */
 const CLARA: Record<string, string> = { "0": "7", "1": "9", "2": "a", "3": "b", "4": "c", "5": "d", "8": "7" };
 export const clareia = (t: string) => t.replace(/§([0-58])/g, (_m, c: string) => "§" + CLARA[c]);
@@ -14,6 +16,8 @@ export class Janela {
   private titulo = "";
   private corpo = "";
   private rosto = "nada";
+  private marca = MARCA;
+  private focado = -1;
   private botoes: [string, string | undefined][] = [];
   title(t: string) {
     this.titulo = t;
@@ -33,6 +37,15 @@ export class Janela {
   button2(t: string) {
     return this.button(t);
   }
+  compacta() {
+    this.marca = MARCA_COMPACTA;
+    return this;
+  }
+  /** botão que abre selecionado: no controle, a janela reaberta continua onde estava */
+  foco(i: number | undefined) {
+    this.focado = i ?? -1;
+    return this;
+  }
   /** chave de retratoNpc() */
   retrato(chave: string) {
     if (chave.length === 4) this.rosto = chave;
@@ -41,8 +54,12 @@ export class Janela {
   async show(p: Player): Promise<{ canceled: boolean; selection?: number }> {
     const padrao = !!getData(p).uiPadrao;
     const cor = padrao ? (t: string) => t : clareia;
-    const f = new ActionFormData().title(padrao ? this.titulo : MARCA + this.rosto + semCor(this.titulo)).body(cor(this.corpo));
-    for (const [t, i] of this.botoes) i ? f.button(cor(t), i) : f.button(cor(t));
+    const f = new ActionFormData().title(padrao ? this.titulo : this.marca + this.rosto + semCor(this.titulo)).body(cor(this.corpo));
+    this.botoes.forEach(([t, i], n) => {
+      // o §r evita que o texto comece com número depois que o cliente tira a marca (ele sumiria da tela)
+      const txt = (!padrao && n === this.focado ? FOCO + "§r" : "") + cor(t);
+      i ? f.button(txt, i) : f.button(txt);
+    });
     const r = await f.show(p);
     return { canceled: r.canceled, selection: r.selection };
   }

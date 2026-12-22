@@ -1,7 +1,6 @@
 import { ItemStack, Player, system } from "@minecraft/server";
-import { ModalFormData } from "@minecraft/server-ui";
 import { Janela } from "./janela";
-import { ATTR_KEYS, ATTR_NAMES, getData, markDirty } from "../core/data";
+import { ATTR_KEYS, ATTR_NAMES, AttrKey, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
 import { ABILITIES, FUTURE_NAMES } from "../classes/abilities";
@@ -296,38 +295,60 @@ async function povosMenu(p: Player): Promise<void> {
   return openDiario(p);
 }
 
-async function attrMenu(p: Player, prev?: number[], warn = ""): Promise<void> {
+const ATTR_EFEITO: Record<AttrKey, string> = {
+  vig: "+2 de vida, -1% de dano",
+  fol: "+8 de stamina",
+  men: "+10 de mana",
+  for: "armas pesadas",
+  des: "armas leves e arcos",
+  int: "feitiços",
+  fe: "milagres",
+};
+/** gasta 1 ponto livre no atributo; false se não há ponto */
+export function gastaPonto(p: Player, k: AttrKey): boolean {
   const d = getData(p);
-  const info = "§7Vigor: +2 vida, -1% dano · Fôlego: +8 stamina · Mente: +10 mana · Força/Destreza: dano · Intelecto/Fé: magia";
-  if (d.pts <= 0) {
-    await new Janela()
-      .title("Atributos")
-      .body(`§7Sem pontos livres agora. §8(cada nível dá 2)\n\n${ATTR_KEYS.map((k) => `§7${ATTR_NAMES[k]}: §f${total(d, k)}`).join("\n")}\n\n${info}`)
-      .button("§7Voltar")
-      .show(p);
-    return openDiario(p);
-  }
-  // distribui vários pontos de uma vez: um slider por atributo, confirma tudo junto
-  const f = new ModalFormData().title(`Atributos — ${d.pts} ponto(s)`);
-  ATTR_KEYS.forEach((k, i) =>
-    f.slider(`${i === 0 ? (warn ? warn + "\n" : "") + info + "\n\n" : ""}§f${ATTR_NAMES[k]} §8(atual ${total(d, k)})§r  +`, 0, d.pts, {
-      valueStep: 1,
-      defaultValue: Math.min(d.pts, prev?.[i] ?? 0),
-    })
-  );
-  f.submitButton("Distribuir");
-  const res = await f.show(p);
-  if (res.canceled || !res.formValues) return openDiario(p);
-  const add = ATTR_KEYS.map((_, i) => Math.max(0, Math.floor(Number(res.formValues![i]) || 0)));
-  const sum = add.reduce((a, b) => a + b, 0);
-  if (sum === 0) return openDiario(p);
-  if (sum > d.pts) return attrMenu(p, add, `§cVocê escolheu ${sum} pontos, mas só tem ${d.pts}.`);
-  ATTR_KEYS.forEach((k, i) => (d.bonus[k] += add[i]));
-  d.pts -= sum;
+  if (d.pts <= 0) return false;
+  d.pts--;
+  d.bonus[k]++;
   markDirty(p);
-  if (add[ATTR_KEYS.indexOf("vig")]) applyVigor(p);
-  msg(p, `§aAtributos: ${ATTR_KEYS.filter((_, i) => add[i]).map((k) => `${ATTR_NAMES[k]} +${add[ATTR_KEYS.indexOf(k)]}`).join(", ")}${d.pts ? ` §7(sobram ${d.pts})` : ""}`);
-  return d.pts > 0 ? attrMenu(p) : openDiario(p);
+  if (k === "vig") applyVigor(p);
+  return true;
+}
+/** devolve 1 ponto do atributo; só é oferecido para o que foi gasto com a janela aberta */
+export function devolvePonto(p: Player, k: AttrKey): boolean {
+  const d = getData(p);
+  if (d.bonus[k] <= 0) return false;
+  d.pts++;
+  d.bonus[k]--;
+  markDirty(p);
+  if (k === "vig") applyVigor(p);
+  return true;
+}
+/** um clique = um ponto. O jogo fecha a janela a cada clique: ela reabre igual, com o mesmo botão selecionado, até o jogador fechar */
+async function attrMenu(p: Player): Promise<void> {
+  const feitos: AttrKey[] = [];
+  let foco = 0;
+  for (;;) {
+    const d = getData(p);
+    const f = new Janela().compacta().foco(foco).title(d.pts > 0 ? `Atributos: ${d.pts} ${d.pts === 1 ? "ponto" : "pontos"}` : "Atributos: sem pontos");
+    for (const k of ATTR_KEYS) {
+      const n = feitos.filter((q) => q === k).length;
+      f.button(`${ATTR_NAMES[k]} §e${total(d, k)}${n ? ` §a(+${n})` : ""}§7  ${ATTR_EFEITO[k]}`);
+    }
+    const ult = feitos[feitos.length - 1];
+    f.button(ult ? `Desfazer: ${ATTR_NAMES[ult]} -1` : "§7Desfazer").button("§7Voltar ao Diário");
+    const res = await f.show(p);
+    if (!p.isValid) return;
+    const s = res.canceled ? undefined : res.selection;
+    if (s === undefined || s > ATTR_KEYS.length) {
+      if (feitos.length) msg(p, `§aAtributos: ${ATTR_KEYS.filter((k) => feitos.includes(k)).map((k) => `${ATTR_NAMES[k]} +${feitos.filter((q) => q === k).length}`).join(", ")}`);
+      return s === undefined ? undefined : openDiario(p);
+    }
+    foco = s;
+    if (s === ATTR_KEYS.length) {
+      if (ult && devolvePonto(p, ult)) feitos.pop();
+    } else if (gastaPonto(p, ATTR_KEYS[s])) feitos.push(ATTR_KEYS[s]);
+  }
 }
 
 export async function classMenu(p: Player, free = false): Promise<void> {
@@ -535,31 +556,32 @@ async function classInfo(p: Player): Promise<void> {
 }
 
 const CAM_MODES: CameraMode[] = ["vanilla", "ombro", "ombro_esq", "batalha"];
-async function optionsMenu(p: Player) {
-  const d = getData(p);
-  const cur = getCameraMode(p);
-  const res = await new ModalFormData()
-    .title("Opções")
-    .dropdown("Esquiva", ["Agachar + Pular", "Agachar duas vezes rápido"], { defaultValueIndex: d.dodge === "sj" ? 0 : 1 })
-    .toggle("Mostrar barras (HUD)", { defaultValue: d.hud })
-    .dropdown("Câmera", CAM_MODES.map((m) => CAMERA_LABEL[m]), { defaultValueIndex: Math.max(0, CAM_MODES.indexOf(cur)) })
-    .toggle("Tremor de câmera e impacto", { defaultValue: feelEnabled(p) })
-    .toggle("Animações de combate próprias", { defaultValue: isAnimEnabled(p) })
-    .toggle("Partículas ambiente de bioma (vagalumes, folhas, neve...)", { defaultValue: d.ambient !== false })
-    .toggle("Usar as janelas padrão do Minecraft", { defaultValue: !!d.uiPadrao })
-    .show(p);
-  if (res.canceled || !res.formValues) return;
-  const v = res.formValues;
-  d.dodge = v[0] === 0 ? "sj" : "dd";
-  d.hud = !!v[1];
-  d.ambient = !!v[5];
-  d.uiPadrao = !!v[6];
-  markDirty(p);
-  const mode = CAM_MODES[Number(v[2]) || 0];
-  if (mode !== cur) setCameraMode(p, mode);
-  setFeelEnabled(p, !!v[3]);
-  setAnimEnabled(p, !!v[4]);
-  msg(p, "§aOpções salvas.");
+/** cada clique muda a opção na hora e a janela continua aberta */
+async function optionsMenu(p: Player): Promise<void> {
+  let foco = 0;
+  for (;;) {
+    const d = getData(p);
+    const cam = getCameraMode(p);
+    const lig = (v: boolean) => (v ? "§aligado" : "§cdesligado");
+    const linhas: [string, () => void][] = [
+      [`Esquiva: §e${d.dodge === "sj" ? "Agachar + Pular" : "Agachar 2x rápido"}`, () => (d.dodge = d.dodge === "sj" ? "dd" : "sj")],
+      [`Câmera: §e${CAMERA_LABEL[cam]}`, () => setCameraMode(p, CAM_MODES[(CAM_MODES.indexOf(cam) + 1) % CAM_MODES.length])],
+      [`HUD do Fendas: ${lig(d.hud)}`, () => (d.hud = !d.hud)],
+      [`Tremor e impacto: ${lig(feelEnabled(p))}`, () => setFeelEnabled(p, !feelEnabled(p))],
+      [`Animações de combate: ${lig(isAnimEnabled(p))}`, () => setAnimEnabled(p, !isAnimEnabled(p))],
+      [`Partículas de bioma: ${lig(d.ambient !== false)}`, () => (d.ambient = d.ambient === false)],
+      [`Janelas do Fendas: ${lig(!d.uiPadrao)}`, () => (d.uiPadrao = !d.uiPadrao)],
+    ];
+    const f = new Janela().compacta().foco(foco).title("Opções");
+    for (const [t] of linhas) f.button(t);
+    f.button("§7Voltar ao Diário");
+    const res = await f.show(p);
+    if (!p.isValid || res.canceled || res.selection === undefined) return;
+    if (res.selection >= linhas.length) return openDiario(p);
+    foco = res.selection;
+    linhas[foco][1]();
+    markDirty(p);
+  }
 }
 
 async function helpMenu(p: Player): Promise<void> {
@@ -665,16 +687,16 @@ const SHOP: [string, number, string, () => ItemStack][] = [
   ["Pérola do Fim", 5, ICON.perola, () => new ItemStack("minecraft:ender_pearl", 1)],
 ];
 
-export async function shopMenu(p: Player): Promise<void> {
+export async function shopMenu(p: Player, foco?: number): Promise<void> {
   const penas = countItem(p, "fendas:pena_celeste");
-  const f = new Janela().title("Mercador do Santuário").retrato("r0p0").body(`§7Você tem ${HL(penas + " Penas Celestes")}§7.`);
+  const f = new Janela().title("Mercador do Santuário").retrato("r0p0").foco(foco).body(`§7Você tem ${HL(penas + " Penas Celestes")}§7.`);
   for (const [name, cost, icon] of SHOP) f.button(`${name}\n${penas >= cost ? "§2" : "§4"}${cost} penas`, icon);
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
   const [name, cost, , make] = SHOP[res.selection];
   if (penas < cost) {
     msg(p, "§cPenas insuficientes.");
-    return shopMenu(p);
+    return shopMenu(p, res.selection);
   }
   const conf = await new Janela()
     .title("Confirmar compra")
@@ -682,14 +704,14 @@ export async function shopMenu(p: Player): Promise<void> {
     .button1("§aComprar")
     .button2("§7Cancelar")
     .show(p);
-  if (conf.canceled || conf.selection !== 0) return shopMenu(p);
+  if (conf.canceled || conf.selection !== 0) return shopMenu(p, res.selection);
   if (!takeItem(p, "fendas:pena_celeste", cost)) {
     msg(p, "§cPenas insuficientes.");
-    return shopMenu(p);
+    return shopMenu(p, res.selection);
   }
   give(p, make());
   msg(p, `§aComprou: ${name}`);
-  return shopMenu(p);
+  return shopMenu(p, res.selection);
 }
 
 // ---------------- Altar ----------------

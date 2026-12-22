@@ -3,6 +3,7 @@ import { GameMode, HudElement, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { getData } from "../core/data";
 import { log } from "../core/util";
+import { devolvePonto, gastaPonto } from "../ui/menu";
 import { HUD_CAMPOS, buildHudString } from "../ui/hud";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -19,6 +20,11 @@ async function run() {
     check("campos no formato", /^fhud:([a-d][a-z]){4}[a-d]{3}[nx]Vida [\d/ ]{11}Mana [\d/ ]{11}Stamina [\d/ ]{8} *Nv ?\d+ */.test(s) && s.length > HUD_CAMPOS && s.slice(65, 72).includes("Nv"), JSON.stringify(s));
     check("HUD ligada esconde corações e bonequinho", p.onScreenDisplay.isForcedHidden(HudElement.Health) && p.onScreenDisplay.isForcedHidden(HudElement.PaperDoll));
     check("fome continua", !p.onScreenDisplay.isForcedHidden(HudElement.Hunger));
+    d.pts = 2;
+    const antes = d.bonus.for;
+    const g = [gastaPonto(p, "for"), gastaPonto(p, "for"), gastaPonto(p, "for")];
+    check("gasta só os pontos que tem", g.join() === "true,true,false" && d.bonus.for === antes + 2 && d.pts === 0, g.join());
+    check("desfazer devolve", devolvePonto(p, "for") && d.bonus.for === antes + 1 && d.pts === 1);
     d.hud = false;
     await wait(20);
     check("HUD desligada devolve os dois", !p.onScreenDisplay.isForcedHidden(HudElement.Health) && !p.onScreenDisplay.isForcedHidden(HudElement.PaperDoll));

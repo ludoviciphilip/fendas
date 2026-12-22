@@ -16,6 +16,7 @@ TEX = RP / "textures/ui/fendas"
 T = "textures/ui/fendas/"
 
 MARCA = "fdlg:"
+MARCA_C = "fcmp:"  # a mesma janela com linhas baixas
 MARCA_J = "fjan:"  # janela central (src/ui/janela.ts); mesmo tamanho de marca
 N = len(MARCA) + 4  # marca + chave do retrato
 ALTURA_MIN = 118    # px virtuais; em telas grandes o painel ocupa 32% da altura, como no concept
@@ -165,9 +166,71 @@ def estado(tex, estrela=False):
     return c
 
 
+FOCO = "~f~"  # src/ui/janela.ts: botão que abre selecionado, para o controle não voltar ao primeiro
+
+
+def botao(foco):
+    col = {"binding_type": "collection", "binding_collection_name": "form_buttons"}
+    marcado = f"(not ((#form_button_text - '{FOCO}') = #form_button_text))"
+    return {
+        "type": "panel", "size": ["100%", "100%"],
+        "controls": [{"botao@common.button": {
+                "$pressed_button_name": "button.form_button_click",
+                "size": ["100%", 33],
+                "$button_focus_precedence": 10 if foco else 0,
+                "bindings": [
+                    {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
+                    {**col, "binding_name": "#form_button_text"},
+                    ve(marcado if foco else f"(not {marcado})", "#visible"),
+                ],
+                "controls": [
+                    {"default": estado("dlg_botao")},
+                    {"hover": estado("dlg_botao_foco")},
+                    {"pressed": estado("dlg_botao_aperta")},
+                    {"linha": {
+                        "type": "stack_panel", "orientation": "horizontal", "size": ["100% - 14px", "100%"], "layer": 4,
+                        "controls": [
+                            {"lugar": {
+                                "type": "panel", "size": [27, "100%"],
+                                "bindings": [{"binding_type": "view", "source_control_name": "icone", "resolve_sibling_scope": True, "source_property_name": "(not (#texture = ''))", "target_property_name": "#visible"}],
+                                "controls": [{"icone": {
+                                    "type": "image", "size": [20, 20], "layer": 2, **canto("left_middle"),
+                                    "bindings": [
+                                        {**col, "binding_name": "#form_button_texture", "binding_name_override": "#texture"},
+                                        {**col, "binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system"},
+                                        ve("(not ((#texture = '') or (#texture = 'loading')))", "#visible"),
+                                    ],
+                                }}],
+                            }},
+                            {"escrito": {
+                                "type": "panel", "size": ["fill", "100%"],
+                                "controls": [{"texto": {
+                                    "type": "label", "text": "#texto" if foco else "#form_button_text", "size": ["100%", "default"], "layer": 2,
+                                    "color": [0.91, 0.88, 0.8], "shadow": True, "text_alignment": "left", **canto("left_middle"),
+                                    "bindings": [{**col, "binding_name": "#form_button_text"}] + ([ve(f"(#form_button_text - '{FOCO}')", "#texto")] if foco else []),
+                                }}],
+                            }},
+                        ],
+                    }},
+                ],
+            }}],
+    }
+
+
+def compacta(j):
+    """mesma janela com linhas baixas e sem texto (Atributos, Opções)"""
+    c = json.loads(json.dumps(j).replace("fjan_", "fcmp_").replace(MARCA_J, MARCA_C))
+    c["fcmp_botao"]["size"][1] = 22
+    for n in ("fcmp_clique", "fcmp_clique_foco"):
+        c[n]["controls"][0]["botao@common.button"]["size"][1] = 20
+    some = {"bindings": [{"binding_name": "#form_text"}, ve("(not (#form_text = ''))", "#visible")]}
+    for item in c["fcmp_lista"]["controls"][:2]:
+        next(iter(item.values())).update(some)
+    return c
+
+
 def janela():
     sem_rosto = f"(({CABECA} - '{MARCA_J}') = 'nada')"
-    col = {"binding_type": "collection", "binding_collection_name": "form_buttons"}
     return {
         "fjan_conteudo": {
             "type": "panel", "size": ["100%", "100%"],
@@ -258,51 +321,21 @@ def janela():
         },
         "fjan_botao": {
             "type": "panel", "size": ["100%", 36],
-            "controls": [{"botao@common.button": {
-                "$pressed_button_name": "button.form_button_click",
-                "size": ["100%", 33],
-                "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
-                "controls": [
-                    {"default": estado("dlg_botao")},
-                    {"hover": estado("dlg_botao_foco")},
-                    {"pressed": estado("dlg_botao_aperta")},
-                    {"linha": {
-                        "type": "stack_panel", "orientation": "horizontal", "size": ["100% - 14px", "100%"], "layer": 4,
-                        "controls": [
-                            {"lugar": {
-                                "type": "panel", "size": [27, "100%"],
-                                "bindings": [{"binding_type": "view", "source_control_name": "icone", "resolve_sibling_scope": True, "source_property_name": "(not (#texture = ''))", "target_property_name": "#visible"}],
-                                "controls": [{"icone": {
-                                    "type": "image", "size": [20, 20], "layer": 2, **canto("left_middle"),
-                                    "bindings": [
-                                        {**col, "binding_name": "#form_button_texture", "binding_name_override": "#texture"},
-                                        {**col, "binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system"},
-                                        ve("(not ((#texture = '') or (#texture = 'loading')))", "#visible"),
-                                    ],
-                                }}],
-                            }},
-                            {"escrito": {
-                                "type": "panel", "size": ["fill", "100%"],
-                                "controls": [{"texto": {
-                                    "type": "label", "text": "#form_button_text", "size": ["100%", "default"], "layer": 2,
-                                    "color": [0.91, 0.88, 0.8], "shadow": True, "text_alignment": "left", **canto("left_middle"),
-                                    "bindings": [{**col, "binding_name": "#form_button_text"}],
-                                }}],
-                            }},
-                        ],
-                    }},
-                ],
-            }}],
+            "controls": [{"comum@server_form.fjan_clique": {}}, {"focado@server_form.fjan_clique_foco": {}}],
         },
+        "fjan_clique": botao(False),
+        "fjan_clique_foco": botao(True),
     }
 
 
 def tela():
     marcado = f"(not ((#title_text - '{MARCA}') = #title_text))"
+    marcado_c = f"(not ((#title_text - '{MARCA_C}') = #title_text))"
     marcado_j = f"(not ((#title_text - '{MARCA_J}') = #title_text))"
     return {
         "namespace": "server_form",
         **janela(),
+        **compacta(janela()),
         # troca só quem o jogo chama para o ActionForm; o long_form original vai dentro, intacto
         "main_screen_content": {
             "size": ["100%", "100%"],
@@ -317,7 +350,7 @@ def tela():
             "controls": [
                 {"original": {
                     "type": "panel", "size": ["100%", "100%"],
-                    "bindings": [TITULO, ve(f"((not {marcado}) and (not {marcado_j}))", "#visible")],
+                    "bindings": [TITULO, ve(f"((not {marcado}) and (not {marcado_j}) and (not {marcado_c}))", "#visible")],
                     "controls": [{"form@server_form.long_form": {}}],
                 }},
                 {"dialogo": {
@@ -329,6 +362,11 @@ def tela():
                     "type": "panel", "size": ["100%", "100%"],
                     "bindings": [TITULO, ve(marcado_j, "#visible")],
                     "controls": [{"conteudo@server_form.fjan_conteudo": {}}],
+                }},
+                {"compacta": {
+                    "type": "panel", "size": ["100%", "100%"],
+                    "bindings": [TITULO, ve(marcado_c, "#visible")],
+                    "controls": [{"conteudo@server_form.fcmp_conteudo": {}}],
                 }},
             ],
         },
