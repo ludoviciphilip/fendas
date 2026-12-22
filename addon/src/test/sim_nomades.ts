@@ -43,6 +43,13 @@ export async function runSimNomades() {
       await wait(20);
       let secos = 0;
       for (const [ax, az] of [[-60, -60], [0, -60], [60, -60], [-60, 0], [60, 0], [-60, 60], [0, 60], [60, 60]]) if (groundSpot(ow, Math.floor(c.x) + ax, Math.floor(c.z) + az)) secos++;
+      const topo: Record<string, number> = {};
+      for (let ax = -60; ax <= 60; ax += 20) for (let az = -60; az <= 60; az += 20) {
+        const b = ow.getTopmostBlock({ x: Math.floor(c.x) + ax, z: Math.floor(c.z) + az });
+        const k = `${b?.typeId.replace("minecraft:", "") ?? "nada"}${groundSpot(ow, Math.floor(c.x) + ax, Math.floor(c.z) + az) ? "+" : "-"}`;
+        topo[k] = (topo[k] ?? 0) + 1;
+      }
+      log("[simnomades] topo (+ aceito, - recusado)", JSON.stringify(topo));
       base = chao();
       log("[simnomades] terreno", Math.round(c.x), Math.round(c.z), "carregado", ow.isChunkLoaded(c), "firme", secos, "/ 8");
       if (base && secos >= 5) break;
