@@ -1,0 +1,797 @@
+{
+ "format_version": "1.21.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.feixe_0",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "feixe",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -6.0,
+        0,
+        -6.0
+       ],
+       "size": [
+        12,
+        16,
+        12
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          48
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          0,
+          48
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          0,
+          48
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          0,
+          48
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        }
+       }
+      },
+      {
+       "origin": [
+        -10.0,
+        0,
+        -10.0
+       ],
+       "size": [
+        20,
+        16,
+        20
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          14,
+          48
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          14,
+          48
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          14,
+          48
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          14,
+          48
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        }
+       },
+       "pivot": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        45,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -14.0,
+        0,
+        -14.0
+       ],
+       "size": [
+        28,
+        16,
+        28
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          36,
+          48
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          36,
+          48
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          36,
+          48
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          36,
+          48
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": {
+    "identifier": "geometry.fendas.feixe_1",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "feixe",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -6.0,
+        0,
+        -6.0
+       ],
+       "size": [
+        12,
+        16,
+        12
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          32
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          0,
+          32
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          0,
+          32
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          0,
+          32
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        }
+       }
+      },
+      {
+       "origin": [
+        -10.0,
+        0,
+        -10.0
+       ],
+       "size": [
+        20,
+        16,
+        20
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          14,
+          32
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          14,
+          32
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          14,
+          32
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          14,
+          32
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        }
+       },
+       "pivot": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        45,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -14.0,
+        0,
+        -14.0
+       ],
+       "size": [
+        28,
+        16,
+        28
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          36,
+          32
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          36,
+          32
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          36,
+          32
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          36,
+          32
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": {
+    "identifier": "geometry.fendas.feixe_2",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "feixe",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -6.0,
+        0,
+        -6.0
+       ],
+       "size": [
+        12,
+        16,
+        12
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          16
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          0,
+          16
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          0,
+          16
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          0,
+          16
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        }
+       }
+      },
+      {
+       "origin": [
+        -10.0,
+        0,
+        -10.0
+       ],
+       "size": [
+        20,
+        16,
+        20
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          14,
+          16
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          14,
+          16
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          14,
+          16
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          14,
+          16
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        }
+       },
+       "pivot": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        45,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -14.0,
+        0,
+        -14.0
+       ],
+       "size": [
+        28,
+        16,
+        28
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          36,
+          16
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          36,
+          16
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          36,
+          16
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          36,
+          16
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "description": {
+    "identifier": "geometry.fendas.feixe_3",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "feixe",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -6.0,
+        0,
+        -6.0
+       ],
+       "size": [
+        12,
+        16,
+        12
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          12,
+          16
+         ]
+        }
+       }
+      },
+      {
+       "origin": [
+        -10.0,
+        0,
+        -10.0
+       ],
+       "size": [
+        20,
+        16,
+        20
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          14,
+          0
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          14,
+          0
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          14,
+          0
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          14,
+          0
+         ],
+         "uv_size": [
+          20,
+          16
+         ]
+        }
+       },
+       "pivot": [
+        0,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        45,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -14.0,
+        0,
+        -14.0
+       ],
+       "size": [
+        28,
+        16,
+        28
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          36,
+          0
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          36,
+          0
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          36,
+          0
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          36,
+          0
+         ],
+         "uv_size": [
+          28,
+          16
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,9 +1,9 @@
-/** Feixes de luz: gera as três construções e confere se cada feixe passa pelo ar. scriptevent fendas:simfeixes */
+/** Feixes de luz: gera a construção e confere a coluna. scriptevent fendas:simfeixes */
 import { GameMode, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
-import { FEIXES, feixes, pedacosDe } from "../world/atmosfera";
+import { FEIXES, ergueFeixe } from "../world/atmosfera";
 import { ESTRUTURAS } from "../world/castles";
 import { forceGenerateStructure } from "../world/placement";
 import { VILA_LAYOUTS } from "../world/vila_layouts";
@@ -16,11 +16,10 @@ async function run() {
   const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simfeixes]", n, x));
   const dim = world.getDimension("overworld");
   const p = spawnSimulatedPlayer({ dimension: dim, x: TEST_ZONE_X, y: 200, z: TEST_ZONE_Z }, "Andarilho" + (system.currentTick % 1000), GameMode.Creative) as unknown as Player;
-  const hora = world.getTimeOfDay();
   let k = 0;
   try {
     await wait(20);
-    for (const [arte, L] of Object.entries(FEIXES)) {
+    for (const [arte, alt] of Object.entries(FEIXES)) {
       const tipo = Object.entries(ESTRUTURAS).find(([, E]) => E.arte === arte)?.[0] ?? "dungeon_" + arte;
       const F = VILA_LAYOUTS[arte].footprint;
       let alvo: { x: number; z: number } | undefined;
@@ -39,32 +38,18 @@ async function run() {
       if (!c) continue;
       await withArea(dim, "simfei", { x: c.x - 66, y: c.y - 10, z: c.z - 66 }, { x: c.x + 66, y: c.y + 60, z: c.z + 66 }, async () => {
         await wait(60);
-        L.forEach((f, i) => {
-          const bate: string[] = [];
-          for (const q of pedacosDe(f, c))
-            for (let s = -q.meio; s < q.meio; s++) {
-              const pos = { x: q.loc.x + q.dir.x * s, y: q.loc.y + q.dir.y * s, z: q.loc.z + q.dir.z * s };
-              const b = pos.y < 318 ? dim.getBlock(pos) : undefined;
-              if (b && !b.isAir && !/leaves|vine|luz_|light_block|end_rod/.test(b.typeId)) bate.push(`${b.typeId.replace("minecraft:", "")}@${Math.round(pos.x - c.x)},${Math.round(pos.y - c.y + 1)},${Math.round(pos.z - c.z)}`);
-            }
-          check(`${arte} ${i}: passa pelo ar`, bate.length === 0, bate.join(" "));
-        });
-        const manda = async (t: number, d = 0) => {
-          world.setTimeOfDay(t);
-          p.teleport({ x: c.x + d, y: c.y + 60, z: c.z }, { dimension: dim });
-          await wait(10);
-          return feixes(p, [{ raceId: arte, center: c }]);
-        };
-        const dia = await manda(6000), noite = await manda(18000), longe = await manda(18000, L[0].longe + 30);
-        const q = L[0].quando;
-        check(`${arte}: horário e distância`, dia > 0 === (q !== "noite") && noite > 0 === (q !== "dia") && longe === 0, `dia ${dia}, noite ${noite}, longe ${longe}`);
+        ergueFeixe(dim, arte, c);
+        const x = Math.round(c.x - 0.5), z = Math.round(c.z - 0.5), y0 = Math.round(c.y) - 1 + alt;
+        const ids = Array.from({ length: 320 - y0 }, (_, i) => dim.getBlock({ x, y: y0 + i, z })?.typeId ?? "?");
+        check(`${arte}: coluna inteira`, ids.every((q) => q === "fendas:feixe"), `${ids.length} blocos de y ${y0} a 319; ${[...new Set(ids)].join(",")}`);
+        check(`${arte}: sai da ponta`, dim.getBlock({ x, y: y0 - 1, z })?.typeId === "minecraft:end_rod", dim.getBlock({ x, y: y0 - 1, z })?.typeId);
+        check(`${arte}: não repete`, ergueFeixe(dim, arte, c) === 0);
       });
     }
   } catch (e) {
     fails++;
     log("ERRO [simfeixes]", String(e), (e as Error)?.stack ?? "");
   }
-  world.setTimeOfDay(hora);
   (p as unknown as { disconnect(): void }).disconnect();
   log(`===== SIM (feixes) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
