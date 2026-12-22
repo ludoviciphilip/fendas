@@ -121,7 +121,7 @@
          },
          {
           "binding_type": "view",
-          "source_property_name": "(('%.58s' * #hud_title_text_string) - ('%.52s' * #hud_title_text_string))",
+          "source_property_name": "(('%.72s' * #hud_title_text_string) - ('%.65s' * #hud_title_text_string))",
           "target_property_name": "#nivel"
          }
         ]
@@ -172,7 +172,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.22s' * #hud_title_text_string) - ('%.21s' * #hud_title_text_string)) = 'a')",
+             "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'a')",
              "target_property_name": "#visible"
             }
            ],
@@ -180,16 +180,17 @@
             {
              "rastro": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_lag",
+              "texture": "#texture",
+              "color": [
+               0.98,
+               0.86,
+               0.58
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 2,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -197,13 +198,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.9s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -211,16 +207,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_hp",
+              "texture": "#texture",
+              "color": [
+               0.8,
+               0.16,
+               0.2
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -228,13 +225,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.7s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -286,7 +278,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.25s' * #hud_title_text_string))",
+                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -313,7 +305,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.22s' * #hud_title_text_string) - ('%.21s' * #hud_title_text_string)) = 'b')",
+             "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'b')",
              "target_property_name": "#visible"
             }
            ],
@@ -321,16 +313,17 @@
             {
              "rastro": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_lag",
+              "texture": "#texture",
+              "color": [
+               0.98,
+               0.86,
+               0.58
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 2,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -338,13 +331,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.9s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -352,16 +340,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_hp",
+              "texture": "#texture",
+              "color": [
+               0.8,
+               0.16,
+               0.2
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -369,13 +358,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.7s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -427,7 +411,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.25s' * #hud_title_text_string))",
+                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -454,7 +438,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.22s' * #hud_title_text_string) - ('%.21s' * #hud_title_text_string)) = 'c')",
+             "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'c')",
              "target_property_name": "#visible"
             }
            ],
@@ -462,16 +446,17 @@
             {
              "rastro": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_lag",
+              "texture": "#texture",
+              "color": [
+               0.98,
+               0.86,
+               0.58
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 2,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -479,13 +464,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.9s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -493,16 +473,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_hp",
+              "texture": "#texture",
+              "color": [
+               0.8,
+               0.16,
+               0.2
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -510,13 +491,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.7s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -568,7 +544,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.25s' * #hud_title_text_string))",
+                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -595,7 +571,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.22s' * #hud_title_text_string) - ('%.21s' * #hud_title_text_string)) = 'd')",
+             "source_property_name": "((('%.14s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) = 'd')",
              "target_property_name": "#visible"
             }
            ],
@@ -603,16 +579,17 @@
             {
              "rastro": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_lag",
+              "texture": "#texture",
+              "color": [
+               0.98,
+               0.86,
+               0.58
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 2,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -620,13 +597,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.13s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.9s' * #hud_title_text_string) - ('%.7s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -634,16 +606,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_hp",
+              "texture": "#texture",
+              "color": [
+               0.8,
+               0.16,
+               0.2
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -651,13 +624,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.9s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.7s' * #hud_title_text_string) - ('%.5s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -709,7 +677,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.25s' * #hud_title_text_string))",
+                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -747,7 +715,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.23s' * #hud_title_text_string) - ('%.22s' * #hud_title_text_string)) = 'a')",
+             "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'a')",
              "target_property_name": "#visible"
             }
            ],
@@ -755,16 +723,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_mp",
+              "texture": "#texture",
+              "color": [
+               0.27,
+               0.49,
+               0.95
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -772,13 +741,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.11s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -830,7 +794,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.43s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
+                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -857,7 +821,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.23s' * #hud_title_text_string) - ('%.22s' * #hud_title_text_string)) = 'b')",
+             "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'b')",
              "target_property_name": "#visible"
             }
            ],
@@ -865,16 +829,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_mp",
+              "texture": "#texture",
+              "color": [
+               0.27,
+               0.49,
+               0.95
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -882,13 +847,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.11s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -940,7 +900,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.43s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
+                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -967,7 +927,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.23s' * #hud_title_text_string) - ('%.22s' * #hud_title_text_string)) = 'c')",
+             "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'c')",
              "target_property_name": "#visible"
             }
            ],
@@ -975,16 +935,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_mp",
+              "texture": "#texture",
+              "color": [
+               0.27,
+               0.49,
+               0.95
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -992,13 +953,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.11s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -1050,7 +1006,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.43s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
+                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1077,7 +1033,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.23s' * #hud_title_text_string) - ('%.22s' * #hud_title_text_string)) = 'd')",
+             "source_property_name": "((('%.15s' * #hud_title_text_string) - ('%.14s' * #hud_title_text_string)) = 'd')",
              "target_property_name": "#visible"
             }
            ],
@@ -1085,16 +1041,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_mp",
+              "texture": "#texture",
+              "color": [
+               0.27,
+               0.49,
+               0.95
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -1102,13 +1059,8 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.13s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.11s' * #hud_title_text_string) - ('%.9s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                }
               ]
              }
@@ -1160,7 +1112,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.43s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
+                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1198,7 +1150,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.24s' * #hud_title_text_string) - ('%.23s' * #hud_title_text_string)) = 'a')",
+             "source_property_name": "((('%.16s' * #hud_title_text_string) - ('%.15s' * #hud_title_text_string)) = 'a')",
              "target_property_name": "#visible"
             }
            ],
@@ -1206,16 +1158,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_st",
+              "texture": "#texture",
+              "color": [
+               0.42,
+               0.7,
+               0.38
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -1223,17 +1176,12 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.21s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.13s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "((('%.25s' * #hud_title_text_string) - ('%.24s' * #hud_title_text_string)) = 'n')",
+                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.16s' * #hud_title_text_string)) = 'n')",
                 "target_property_name": "#visible"
                }
               ]
@@ -1242,16 +1190,17 @@
             {
              "sem_folego": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_exh",
+              "texture": "#texture",
+              "color": [
+               0.94,
+               0.43,
+               0.18
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -1259,17 +1208,12 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.21s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.13s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "((('%.25s' * #hud_title_text_string) - ('%.24s' * #hud_title_text_string)) = 'x')",
+                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.16s' * #hud_title_text_string)) = 'x')",
                 "target_property_name": "#visible"
                }
               ]
@@ -1322,7 +1266,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.52s' * #hud_title_text_string) - ('%.43s' * #hud_title_text_string))",
+                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1349,7 +1293,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.24s' * #hud_title_text_string) - ('%.23s' * #hud_title_text_string)) = 'b')",
+             "source_property_name": "((('%.16s' * #hud_title_text_string) - ('%.15s' * #hud_title_text_string)) = 'b')",
              "target_property_name": "#visible"
             }
            ],
@@ -1357,16 +1301,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_st",
+              "texture": "#texture",
+              "color": [
+               0.42,
+               0.7,
+               0.38
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -1374,17 +1319,12 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.21s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.13s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "((('%.25s' * #hud_title_text_string) - ('%.24s' * #hud_title_text_string)) = 'n')",
+                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.16s' * #hud_title_text_string)) = 'n')",
                 "target_property_name": "#visible"
                }
               ]
@@ -1393,16 +1333,17 @@
             {
              "sem_folego": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_exh",
+              "texture": "#texture",
+              "color": [
+               0.94,
+               0.43,
+               0.18
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -1410,17 +1351,12 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.21s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.13s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "((('%.25s' * #hud_title_text_string) - ('%.24s' * #hud_title_text_string)) = 'x')",
+                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.16s' * #hud_title_text_string)) = 'x')",
                 "target_property_name": "#visible"
                }
               ]
@@ -1473,7 +1409,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.52s' * #hud_title_text_string) - ('%.43s' * #hud_title_text_string))",
+                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1500,7 +1436,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.24s' * #hud_title_text_string) - ('%.23s' * #hud_title_text_string)) = 'c')",
+             "source_property_name": "((('%.16s' * #hud_title_text_string) - ('%.15s' * #hud_title_text_string)) = 'c')",
              "target_property_name": "#visible"
             }
            ],
@@ -1508,16 +1444,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_st",
+              "texture": "#texture",
+              "color": [
+               0.42,
+               0.7,
+               0.38
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -1525,17 +1462,12 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.21s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.13s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "((('%.25s' * #hud_title_text_string) - ('%.24s' * #hud_title_text_string)) = 'n')",
+                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.16s' * #hud_title_text_string)) = 'n')",
                 "target_property_name": "#visible"
                }
               ]
@@ -1544,16 +1476,17 @@
             {
              "sem_folego": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_exh",
+              "texture": "#texture",
+              "color": [
+               0.94,
+               0.43,
+               0.18
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -1561,17 +1494,12 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.21s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.13s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "((('%.25s' * #hud_title_text_string) - ('%.24s' * #hud_title_text_string)) = 'x')",
+                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.16s' * #hud_title_text_string)) = 'x')",
                 "target_property_name": "#visible"
                }
               ]
@@ -1624,7 +1552,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.52s' * #hud_title_text_string) - ('%.43s' * #hud_title_text_string))",
+                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1651,7 +1579,7 @@
             },
             {
              "binding_type": "view",
-             "source_property_name": "((('%.24s' * #hud_title_text_string) - ('%.23s' * #hud_title_text_string)) = 'd')",
+             "source_property_name": "((('%.16s' * #hud_title_text_string) - ('%.15s' * #hud_title_text_string)) = 'd')",
              "target_property_name": "#visible"
             }
            ],
@@ -1659,16 +1587,17 @@
             {
              "cheio": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_st",
+              "texture": "#texture",
+              "color": [
+               0.42,
+               0.7,
+               0.38
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -1676,17 +1605,12 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.21s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.13s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "((('%.25s' * #hud_title_text_string) - ('%.24s' * #hud_title_text_string)) = 'n')",
+                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.16s' * #hud_title_text_string)) = 'n')",
                 "target_property_name": "#visible"
                }
               ]
@@ -1695,16 +1619,17 @@
             {
              "sem_folego": {
               "type": "image",
-              "texture": "textures/ui/fendas/hud_exh",
+              "texture": "#texture",
+              "color": [
+               0.94,
+               0.43,
+               0.18
+              ],
               "size": [
                "100% - 2px",
                "100% - 2px"
               ],
               "layer": 3,
-              "$cheio": 2000.0,
-              "$faixa": 1000.0,
-              "clip_direction": "left",
-              "clip_pixelperfect": false,
               "bindings": [
                {
                 "binding_name": "#hud_title_text_string",
@@ -1712,17 +1637,12 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "((('%.21s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) * 1)",
-                "target_property_name": "#valor"
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.13s' * #hud_title_text_string) - ('%.11s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(($cheio - #valor) / $faixa)",
-                "target_property_name": "#clip_ratio"
-               },
-               {
-                "binding_type": "view",
-                "source_property_name": "((('%.25s' * #hud_title_text_string) - ('%.24s' * #hud_title_text_string)) = 'x')",
+                "source_property_name": "((('%.17s' * #hud_title_text_string) - ('%.16s' * #hud_title_text_string)) = 'x')",
                 "target_property_name": "#visible"
                }
               ]
@@ -1775,7 +1695,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.52s' * #hud_title_text_string) - ('%.43s' * #hud_title_text_string))",
+                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1819,10 +1739,61 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.58s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.72s' * #hud_title_text_string))",
        "target_property_name": "#resto"
       }
      ]
+    }
+   }
+  ]
+ },
+ "root_panel/chat_stack": {
+  "modifications": [
+   {
+    "array_name": "controls",
+    "operation": "insert_front",
+    "value": [
+     {
+      "fendas_espaco": {
+       "type": "panel",
+       "size": [
+        "100%",
+        60
+       ],
+       "bindings": [
+        {
+         "binding_name": "#hud_title_text_string",
+         "binding_type": "global"
+        },
+        {
+         "binding_type": "view",
+         "source_property_name": "(not ((#hud_title_text_string - 'fhud:') = #hud_title_text_string))",
+         "target_property_name": "#visible"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "root_panel/chat_stack/paper_doll_padding": {
+  "modifications": [
+   {
+    "array_name": "bindings",
+    "operation": "insert_back",
+    "value": {
+     "binding_name": "#hud_title_text_string",
+     "binding_type": "global"
+    }
+   },
+   {
+    "array_name": "bindings",
+    "operation": "insert_back",
+    "value": {
+     "binding_type": "view",
+     "source_property_name": "((#paper_doll_visible and not #editor_chat_layout_active) and ((#hud_title_text_string - 'fhud:') = #hud_title_text_string))",
+     "target_property_name": "#visible"
     }
    }
   ]

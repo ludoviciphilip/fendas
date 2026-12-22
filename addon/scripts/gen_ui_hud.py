@@ -2,8 +2,10 @@
 """HUD do Fendas no estilo da tela de diálogo: texturas + RP/ui/hud_screen.json.
 
 src/ui/hud.ts manda um título com campos de largura fixa (só ASCII até o campo final). Os cortes aqui e lá precisam bater:
-    fhud: | vida 4 | rastro 4 | mana 4 | stamina 4 | tamanhos 3 (a-d) | fôlego 1 (n/x) | textos 9+9+9 | nível 6 | resto livre
-Barras vão de 1000 (vazia) a 2000 (cheia): sempre 4 dígitos, sem zero à esquerda.
+    fhud: | vida 2 | rastro 2 | mana 2 | stamina 2 | tamanhos 3 (a-d) | fôlego 1 (n/x) | textos 16+16+16 | nível 7 | resto livre
+Nenhum campo pode COMEÇAR com dígito: o cliente transforma o pedaço em número e ele some do texto e das contas (visto em jogo,
+barras vazias). Por isso o preenchimento é um código de duas letras (aa = 0 ... dw = 100) que escolhe a textura hud_f_<código>,
+e os números vêm depois do nome da barra.
 """
 import json, math, os
 from pathlib import Path
@@ -14,7 +16,9 @@ RP = ADDON / "RP"
 TEX = RP / "textures/ui/fendas"
 T = "textures/ui/fendas/"
 MARCA = "fhud:"
-CAMPOS = [("hp", 4), ("lag", 4), ("mp", 4), ("st", 4), ("thp", 1), ("tmp", 1), ("tst", 1), ("exh", 1), ("xhp", 9), ("xmp", 9), ("xst", 9), ("lvl", 6)]
+CAMPOS = [("hp", 2), ("lag", 2), ("mp", 2), ("st", 2), ("thp", 1), ("tmp", 1), ("tst", 1), ("exh", 1), ("xhp", 16), ("xmp", 16), ("xst", 16), ("lvl", 7)]
+COR = {"hp": (0.80, 0.16, 0.20), "mp": (0.27, 0.49, 0.95), "st": (0.42, 0.70, 0.38), "exh": (0.94, 0.43, 0.18), "lag": (0.98, 0.86, 0.58)}
+PASSOS = 100
 LARGURA = {"a": 84, "b": 104, "c": 126, "d": 150}
 OURO, OURO_ESC, LUZ = (156, 124, 66, 255), (92, 72, 40, 255), (255, 214, 110, 255)
 
@@ -23,6 +27,10 @@ for nome, w in CAMPOS:
     pos[nome] = (n, n + w)
     n += w
 FIM = n
+
+
+def codigo(n):
+    return chr(97 + n // 26) + chr(97 + n % 26)
 
 
 def texturas():
@@ -41,15 +49,17 @@ def texturas():
     im.putpixel((3, 3), LUZ)
     im.putpixel((3, 2), LUZ)
     im.save(TEX / "hud_ponta.png")
-    # preenchimentos: brilho em cima, corpo, sombra embaixo
-    for nome, c in {"hp": (176, 34, 44), "mp": (56, 104, 206), "st": (88, 148, 82), "exh": (204, 92, 40), "lag": (226, 196, 132)}.items():
-        im = Image.new("RGBA", (64, 7))
+    # preenchimento em tons de cinza, tingido por barra: brilho em cima, corpo, sombra embaixo
+    for f in TEX.glob("hud_f_*.png"):
+        f.unlink()
+    for n in range(PASSOS + 1):
+        im = Image.new("RGBA", (PASSOS, 7), (0, 0, 0, 0))
         for y in range(7):
-            k = (1.5, 1.22, 1.05, 1.0, 0.88, 0.74, 0.58)[y]
-            for x in range(64):
-                q = k * (0.82 + 0.26 * x / 63)
-                im.putpixel((x, y), tuple(min(255, int(v * q)) for v in c) + (255,))
-        im.save(TEX / f"hud_{nome}.png")
+            k = (1.0, 0.92, 0.84, 0.8, 0.7, 0.6, 0.48)[y]
+            for x in range(n):
+                v = int(255 * k * (0.8 + 0.2 * x / PASSOS))
+                im.putpixel((x, y), (v, v, v, 255))
+        im.save(TEX / f"hud_f_{codigo(n)}.png", optimize=True)
     # medalhão do nível: anel duplo com quatro raios de estrela
     L = 40
     G = 4
@@ -92,12 +102,10 @@ def canto(de, para=None):
     return {"anchor_from": de, "anchor_to": para or de}
 
 
-def cheio(tex, valor, camada, extra=None):
+def cheio(cor, valor, camada, extra=None):
     return {
-        "type": "image", "texture": T + tex, "size": ["100% - 2px", "100% - 2px"], "layer": camada,
-        "$cheio": 2000.0, "$faixa": 1000.0,
-        "clip_direction": "left", "clip_pixelperfect": False,
-        "bindings": [TITULO, ve(f"({campo(valor)} * 1)", "#valor"), ve("(($cheio - #valor) / $faixa)", "#clip_ratio")] + (extra or []),
+        "type": "image", "texture": "#texture", "color": list(COR[cor]), "size": ["100% - 2px", "100% - 2px"], "layer": camada,
+        "bindings": [TITULO, ve(f"('{T}hud_f_' + {campo(valor)})", "#texture")] + (extra or []),
     }
 
 
@@ -105,13 +113,13 @@ def barra(nome, alt):
     """uma cópia por tamanho; só aparece a que bate com a letra do campo"""
     copias = []
     for letra, larg in LARGURA.items():
-        dentro = [{"cheio": cheio(f"hud_{nome}", nome, 3)}]
+        dentro = [{"cheio": cheio(nome, nome, 3)}]
         if nome == "hp":
-            dentro.insert(0, {"rastro": cheio("hud_lag", "lag", 2)})
+            dentro.insert(0, {"rastro": cheio("lag", "lag", 2)})
         if nome == "st":
             dentro = [
-                {"cheio": cheio("hud_st", "st", 3, [ve(f"({campo('exh')} = 'n')", "#visible")])},
-                {"sem_folego": cheio("hud_exh", "st", 3, [ve(f"({campo('exh')} = 'x')", "#visible")])},
+                {"cheio": cheio("st", "st", 3, [ve(f"({campo('exh')} = 'n')", "#visible")])},
+                {"sem_folego": cheio("exh", "st", 3, [ve(f"({campo('exh')} = 'x')", "#visible")])},
             ]
         dentro += [
             {"ponta": {"type": "image", "texture": T + "hud_ponta", "size": [7, 7], "layer": 5, "offset": [3, 0], **canto("right_middle")}},
@@ -163,6 +171,14 @@ def tela():
                 }},
             ],
         },
+        # o jogo só reserva o espaço do bonequinho enquanto ele aparece; com a HUD ligada, coordenadas e chat descem por conta dela
+        "root_panel/chat_stack": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"fendas_espaco": {
+            "type": "panel", "size": ["100%", 60], "bindings": [TITULO, ve(f"(not {marcado})", "#visible")],
+        }}]}]},
+        "root_panel/chat_stack/paper_doll_padding": {"modifications": [
+            {"array_name": "bindings", "operation": "insert_back", "value": TITULO},
+            {"array_name": "bindings", "operation": "insert_back", "value": ve(f"((#paper_doll_visible and not #editor_chat_layout_active) and {marcado})", "#visible")},
+        ]},
         "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"fendas_hud_panel@hud.fendas_hud_panel": {}}]}]},
     }
 

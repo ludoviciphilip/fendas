@@ -16,12 +16,12 @@ async function run() {
     d.hud = true;
     await wait(60);
     const s = buildHudString(p) ?? "";
-    check("campos no formato", /^fhud:[12]\d{3}[12]\d{3}[12]\d{3}[12]\d{3}[a-d]{3}[nx][\d/ ]{27} *Nv\d+ */.test(s) && s.length > HUD_CAMPOS && s.slice(52, 58).includes("Nv"), JSON.stringify(s));
-    check("HUD ligada esconde os corações", p.onScreenDisplay.isForcedHidden(HudElement.Health));
+    check("campos no formato", /^fhud:([a-d][a-z]){4}[a-d]{3}[nx]Vida [\d/ ]{11}Mana [\d/ ]{11}Stamina [\d/ ]{8} *Nv ?\d+ */.test(s) && s.length > HUD_CAMPOS && s.slice(68, 75).includes("Nv"), JSON.stringify(s));
+    check("HUD ligada esconde corações e bonequinho", p.onScreenDisplay.isForcedHidden(HudElement.Health) && p.onScreenDisplay.isForcedHidden(HudElement.PaperDoll));
     check("fome continua", !p.onScreenDisplay.isForcedHidden(HudElement.Hunger));
     d.hud = false;
     await wait(20);
-    check("HUD desligada devolve os corações", !p.onScreenDisplay.isForcedHidden(HudElement.Health));
+    check("HUD desligada devolve os dois", !p.onScreenDisplay.isForcedHidden(HudElement.Health) && !p.onScreenDisplay.isForcedHidden(HudElement.PaperDoll));
   } catch (e) {
     fails++;
     log("ERRO [simhud]", String(e));

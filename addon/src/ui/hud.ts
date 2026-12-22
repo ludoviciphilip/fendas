@@ -15,7 +15,7 @@ import { lockTarget } from "../combat/lockon";
  */
 
 export const HUD_MARK = "fhud:";
-export const HUD_CAMPOS = 58; // onde começa o texto livre; gen_ui_hud.py confere este número
+export const HUD_CAMPOS = 75; // onde começa o texto livre; gen_ui_hud.py confere este número
 
 // glifos de scripts/gen_hud.py (RP/font/glyph_E1.png)
 const G = { ocFull: "\uE109", ocEmpty: "\uE10A", racial: "\uE10C", ready: "\uE10D", beast: "\uE10E" };
@@ -23,7 +23,12 @@ const G = { ocFull: "\uE109", ocEmpty: "\uE10A", racial: "\uE10C", ready: "\uE10
 /** valor máximo a partir do qual a barra passa para o tamanho seguinte (a, b, c, d) */
 const TAMANHO = { hp: [24, 32, 40], mp: [70, 110, 150], st: [116, 148, 180] };
 const letra = (max: number, cortes: number[]) => "abcd"[cortes.filter((c) => max >= c).length];
-const nivel = (v: number, max: number) => String(1000 + Math.round(1000 * Math.max(0, Math.min(1, max > 0 ? v / max : 0))));
+/** 0 a 100 em duas letras (aa, ab...). Campo que começa com dígito vira número no cliente e some da tela */
+const nivel = (v: number, max: number) => {
+  const f = max > 0 ? Math.max(0, Math.min(1, v / max)) : 0;
+  const n = f > 0 ? Math.max(1, Math.round(100 * f)) : 0;
+  return String.fromCharCode(97 + Math.floor(n / 26), 97 + (n % 26));
+};
 const campo = (t: string, n: number) => t.slice(0, n).padEnd(n);
 
 /** rastro da vida perdida: espera um instante e desce até a vida atual */
@@ -69,7 +74,7 @@ export function buildHudString(p: Player): string | undefined {
       resto += `§c◎ ${h ? Math.ceil(h.currentValue) + "♥" : ""} `;
     } catch {}
 
-  const nv = `Nv${d.lvl}`;
+  const nv = d.lvl > 9 && d.lvl < 100 ? `Nv ${d.lvl}` : `Nv${d.lvl}`; // comprimento ímpar centraliza no campo de 7
   return (
     HUD_MARK +
     nivel(hp, hpMax) +
@@ -80,18 +85,19 @@ export function buildHudString(p: Player): string | undefined {
     letra(mpMax, TAMANHO.mp) +
     letra(stMax, TAMANHO.st) +
     (exhausted(p) ? "x" : "n") +
-    campo(`${Math.ceil(hp)}/${Math.round(hpMax)}`, 9) +
-    campo(`${Math.round(r.mp)}/${Math.round(mpMax)}`, 9) +
-    campo(`${Math.round(r.st)}/${Math.round(stMax)}`, 9) +
-    campo(nv.padStart(nv.length + ((6 - nv.length) >> 1)), 6) +
+    campo(`Vida ${Math.ceil(hp)}/${Math.round(hpMax)}`, 16) +
+    campo(`Mana ${Math.round(r.mp)}/${Math.round(mpMax)}`, 16) +
+    campo(`Stamina ${Math.round(r.st)}/${Math.round(stMax)}`, 16) +
+    campo(nv.padStart(nv.length + ((7 - nv.length) >> 1)), 7) +
     (resto || " ")
   );
 }
 
-/** corações do jogo só aparecem com a HUD do Fendas desligada; confere o estado real, que pode mudar ao reentrar */
-function coracoes(p: Player, esconder: boolean) {
+/** corações e bonequinho do jogo só aparecem com a HUD do Fendas desligada; confere o estado real, que pode mudar ao reentrar */
+function telaDoJogo(p: Player, esconder: boolean) {
   const tela = p.onScreenDisplay;
-  if (tela.isForcedHidden(HudElement.Health) !== esconder) tela.setHudVisibility(esconder ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health]);
+  for (const el of [HudElement.Health, HudElement.PaperDoll])
+    if (tela.isForcedHidden(el) !== esconder) tela.setHudVisibility(esconder ? HudVisibility.Hide : HudVisibility.Reset, [el]);
 }
 
 /** chamado pelo laço de tick de combat.ts (a cada ~2-4 ticks); respeita a opção d.hud */
@@ -99,7 +105,7 @@ export function hud(p: Player) {
   if (hudTitleSuppressed(p)) return; // um título real (classe/raça/Zéfira/expedição...) está na tela
   const text = buildHudString(p);
   try {
-    coracoes(p, text !== undefined);
+    telaDoJogo(p, text !== undefined);
     // fadeIn/fadeOut 0 e stay longo: sem flicker entre atualizações seguidas, some rápido se d.hud for desligado e a HUD parar de ser chamada
     p.onScreenDisplay.setTitle(text ?? "", { fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 0 });
   } catch {}
