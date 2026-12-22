@@ -1,0 +1,825 @@
+#!/usr/bin/env python3
+"""Desbotados (Shadar desbotados): 3 inimigos hostis com textura e clipes de combate.
+
+Alvo: docs/concept/ref_raw/hostil_desbotados_1.webp e docs/concept/turnaround/hostil_desbotados_{0,1,2}.webp.
+Frente = -Z, direita do personagem = +X, 2 px por unidade, atlas 256 (empacotador por prateleiras).
+Autocontido e determinístico: regrava .bbmodel, manifesto e texturas.
+Rodar: /usr/bin/python3 art/blockbench/build_dis_desbotados.py [id ...]
+
+Convenção de rotação do .bbmodel (conferida com bbmodel_sample_pose): R = Rz*Ry*Rx, mão direita;
+membro pendurado com x+ vai para a frente, topo do tronco com x- inclina para a frente.
+"""
+import base64
+import io
+import json
+import math
+import sys
+import uuid
+from pathlib import Path
+
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+SIZE, PPU = 256, 2
+FACES = ("north", "south", "east", "west", "up", "down")
+CLIPS = ("idle", "move", "windup", "attack", "recovery", "hit", "death")
+
+
+# ================================================================ cor e materiais
+def hexc(h):
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def tone(c, f):
+    t = (232, 228, 240) if f >= 0 else (8, 6, 14)
+    f = abs(f)
+    return tuple(round(c[i] + (t[i] - c[i]) * f) for i in range(3))
+
+
+def rnd(*k):
+    n = 2166136261
+    for v in k:
+        n = ((n ^ (int(v) & 0xffff)) * 16777619) & 0xffffffff
+    n ^= n >> 13
+    n = (n * 1274126177) & 0xffffffff
+    return (n >> 7) % 1000 / 1000
+
+
+def shade(c, f, u, v, W, H, edge=True):
+    """luz por face + faixa de topo clara + borda inferior escura."""
+    if f == "up":
+        return tone(c, .14)
+    if f == "down":
+        return tone(c, -.3)
+    if H > 4 and v < 2:
+        c = tone(c, .08)
+    if edge and H > 4 and v >= H - 1:
+        c = tone(c, -.2)
+    if edge and W > 4 and u in (0, W - 1):
+        c = tone(c, -.1)
+    return c
+
+
+def mott(h, k=1.0, seed=0, edge=True):
+    """manchas de 2x2 px (o 'pixel' do concept)."""
+    c = hexc(h)
+
+    def p(f, u, v, W, H):
+        r = rnd(u // 2, v // 2, seed, FACES.index(f))
+        col = tone(c, k * (-.16 if r < .2 else -.07 if r < .4 else .09 if r > .83 else 0))
+        return shade(col, f, u, v, W, H, edge)
+    return p
+
+
+def folds(h, seed=0, k=1.0):
+    """pano: dobras verticais de 2 px."""
+    c = hexc(h)
+
+    def p(f, u, v, W, H):
+        a = (-.02, .1, 0, -.17, .04, -.09)[(u // 2 + seed + FACES.index(f)) % 6]
+        r = rnd(u // 2, v // 3, seed)
+        col = tone(c, k * (a + (-.08 if r < .18 else .05 if r > .86 else 0)))
+        return shade(col, f, u, v, W, H, False)
+    return p
+
+
+def ragged(base, depth=(2, 5, 1, 6, 0, 4, 3, 7, 1, 5), seed=0, hem=True):
+    """barra rasgada: dentes de 2 px recortados embaixo."""
+    def p(f, u, v, W, H):
+        if f == "up":
+            return base(f, u, v, W, H)
+        d = depth[(u // 2 + seed + FACES.index(f) * 3) % len(depth)]
+        d = min(d, max(0, H - 3))
+        if f == "down":
+            return None
+        if v >= H - d:
+            return None
+        col = base(f, u, v, W, H)
+        if hem and col is not None and v >= H - d - 2:
+            col = tone(col, -.18)
+        return col
+    return p
+
+
+def fade(base, dust, start=.45, seed=0, holes=.2):
+    """membro virando pó: clareia para baixo, com buracos na parte de baixo."""
+    d = hexc(dust)
+
+    def p(f, u, v, W, H):
+        col = base(f, u, v, W, H)
+        if col is None or f == "up":
+            return col
+        t = 1 if f == "down" else (v / max(1, H - 1) - start) / max(.01, 1 - start)
+        if t <= 0:
+            return col
+        r = rnd(u // 2, v // 2, seed, FACES.index(f), 7)
+        if r < holes * t and W > 2:
+            return None
+        if r < .25 + .65 * t:
+            return tone(d, (-.14, .04, -.05, .14)[int(rnd(u // 2, v // 2, seed) * 4)])
+        return col
+    return p
+
+
+def mail(dark="4a4952", light="8b8a94", seed=0):
+    """cota de malha: xadrez de 1 px."""
+    a, b = hexc(dark), hexc(light)
+
+    def p(f, u, v, W, H):
+        col = b if (u + v) % 2 == 0 else a
+        if rnd(u // 2, v // 2, seed) < .14:
+            col = tone(col, -.22)
+        return shade(col, f, u, v, W, H, True)
+    return p
+
+
+def chain(seed=0, horiz=False):
+    """elos alternados claros/escuros com furos (corrente)."""
+    lit, mid, dk = hexc("bdbcc6"), hexc("85848f"), hexc("3c3b45")
+
+    def p(f, u, v, W, H):
+        along, across, n = (u, v, H) if horiz else (v, u, W)
+        k = (along + seed) % 4
+        if f in ("up", "down"):
+            return mid
+        if k == 3:
+            return dk
+        if k == 1 and n >= 3 and 0 < across < n - 1:
+            return None
+        return lit if k == 0 else mid
+    return p
+
+
+def cut(rows, pal, glow="", mirror=False):
+    """placa recortada: só as faces north/south, desenhada por mapa de caracteres ('.' = vazio)."""
+    def p(f, u, v, W, H):
+        if f not in ("north", "south"):
+            return None
+        if f == "south":
+            u = W - 1 - u
+        if mirror:
+            u = W - 1 - u
+        row = rows[min(len(rows) - 1, v * len(rows) // H)]
+        ch = row[min(len(row) - 1, u * len(row) // W)]
+        if ch == ".":
+            return None
+        col = hexc(pal[ch])
+        return (col, True) if ch in glow else col
+    return p
+
+
+def pix(rows, pal, base, glow=""):
+    """mapa de caracteres sobre um material ('.' = material)."""
+    def p(f, u, v, W, H):
+        row = rows[min(len(rows) - 1, v * len(rows) // H)]
+        ch = row[min(len(row) - 1, u * len(row) // W)]
+        if ch == ".":
+            return base(f, u, v, W, H)
+        col = hexc(pal[ch])
+        return (col, True) if ch in glow else col
+    return p
+
+
+def per(default, **faces):
+    return lambda f, u, v, W, H: faces.get(f, default)(f, u, v, W, H)
+
+
+def dust(seed=0):
+    c = hexc(("b4b2bc", "97959f", "c9c7d0", "7f7d88")[seed % 4])
+    return lambda f, u, v, W, H: tone(c, .16 if f == "up" else -.26 if f == "down" else -.1 if f in ("east", "west") else 0)
+
+
+def crystal(seed=0):
+    """estilhaço de sombra: miolo preto-violeta, arestas acesas."""
+    def p(f, u, v, W, H):
+        edge = u in (0, W - 1) or v in (0, H - 1)
+        if f in ("up", "down"):
+            return (hexc("9a52e0"), True)
+        if edge and rnd(u, v, seed, FACES.index(f)) < .45:
+            return (hexc("8a3fd6"), True)
+        if (u, v) == (W // 2, H // 2):
+            return (hexc("d9a0ff"), True)
+        return hexc("1c1230" if (u + v) % 3 else "2c1a48")
+    return p
+
+
+# ================================================================ matemática
+def mmul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def mv(m, v):
+    return [sum(m[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+
+def mt(m):
+    return [list(r) for r in zip(*m)]
+
+
+I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+
+
+def euler(r):
+    x, y, z = (math.radians(a) for a in r)
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    return mmul(mmul([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]], [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]),
+                [[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+
+
+def to_euler(m, prev=(0, 0, 0)):
+    y = math.asin(max(-1, min(1, -m[2][0])))
+    if abs(m[2][0]) < .9999:
+        x, z = math.atan2(m[2][1], m[2][2]), math.atan2(m[1][0], m[0][0])
+    else:
+        x, z = math.atan2(-m[1][2], m[1][1]), 0
+    a = [math.degrees(v) for v in (x, y, z)]
+    b = [a[0] + 180, 180 - a[1], a[2] + 180]
+    near = lambda e: [v + 360 * round((p - v) / 360) for v, p in zip(e, prev)]
+    return min((near(a), near(b)), key=lambda e: sum(abs(v - p) for v, p in zip(e, prev)))
+
+
+def unit(v):
+    n = math.sqrt(sum(a * a for a in v)) or 1
+    return [a / n for a in v]
+
+
+def rot_between(a, b):
+    """menor rotação que leva o vetor a ao vetor b."""
+    a, b = unit(a), unit(b)
+    v = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    c = sum(x * y for x, y in zip(a, b))
+    if c < -.9999:
+        return euler((180, 0, 0))
+    k = [[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]
+    k2 = mmul(k, k)
+    return [[I3[i][j] + k[i][j] + k2[i][j] / (1 + c) for j in range(3)] for i in range(3)]
+
+
+def frame(a, b):
+    """base ortonormal (colunas) com 1º eixo em a e 2º no plano (a, b)."""
+    x = unit(a)
+    d = sum(p * q for p, q in zip(x, b))
+    y = [q - d * p for p, q in zip(x, b)]
+    if sum(v * v for v in y) < 1e-6:
+        y = [-x[2], 0, x[0]] if abs(x[1]) < .9 else [0, -x[2], x[1]]
+    y = unit(y)
+    z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]
+    return mt([x, y, z])
+
+
+# ================================================================ modelo
+class Model:
+    def __init__(self, stem):
+        self.stem, self.bones, self.cubes, self.clips = stem, {}, [], {}
+
+    def bone(self, name, parent, pivot, rest=(0, 0, 0), tip=None):
+        """tip = ponto para onde o osso 'aponta' em repouso (usado por aim)."""
+        self.bones[name] = dict(parent=parent, pivot=list(pivot), rest=list(rest), tip=tip)
+
+    def box(self, bone, name, frm, to, paint, rot=None, pivot=None):
+        assert bone in self.bones and all(b > a for a, b in zip(frm, to)), name
+        frm, to = [round(v, 3) for v in frm], [round(v, 3) for v in to]
+        if rot and pivot is None:
+            pivot = [(a + b) / 2 for a, b in zip(frm, to)]
+        self.cubes.append(dict(bone=bone, name=name, frm=frm, to=to, paint=paint, rot=rot,
+                               pivot=[round(v, 3) for v in pivot] if pivot else None))
+
+    def cbox(self, bone, name, c, s, paint, rot=None, pivot=None):
+        self.box(bone, name, [a - b / 2 for a, b in zip(c, s)], [a + b / 2 for a, b in zip(c, s)], paint, rot, pivot)
+
+    def seg(self, bone, name, p0, p1, w, d, paint, ext=.5):
+        """caixa 'pendurada' de p0 (em cima) até p1."""
+        dx, dy, dz = unit([b - a for a, b in zip(p0, p1)])
+        ln = math.dist(p0, p1) + 2 * ext
+        c = [(a + b) / 2 for a, b in zip(p0, p1)]
+        rot = [round(math.degrees(math.asin(-dz)), 2), 0, round(math.degrees(math.atan2(dx, -dy)), 2)]
+        self.cbox(bone, name, c, (w, ln, d), paint, rot, c)
+
+    # ---------------------------------------------------------- cinemática
+    def world(self, pose):
+        """pose: {osso: {'r':(x,y,z), 'p':(x,y,z)}} -> {osso: (M, t)} com ponto' = M*v + t."""
+        out = {}
+
+        def get(n):
+            if n in out:
+                return out[n]
+            b = self.bones[n]
+            M, t = get(b["parent"]) if b["parent"] else (I3, [0, 0, 0])
+            a = pose.get(n, {})
+            R = euler([r + s for r, s in zip(b["rest"], a.get("r", (0, 0, 0)))])
+            pos = a.get("p", (0, 0, 0))
+            piv = b["pivot"]
+            rp = mv(R, piv)
+            local = [piv[i] + pos[i] - rp[i] for i in range(3)]
+            out[n] = (mmul(M, R), [x + y for x, y in zip(mv(M, local), t)])
+            return out[n]
+        for n in self.bones:
+            get(n)
+        return out
+
+    def point(self, pose, bone, p):
+        M, t = self.world(pose)[bone]
+        return [a + b for a, b in zip(mv(M, p), t)]
+
+    def aim(self, pose, bone, direction, prev=None, up=None):
+        """gira o osso para que (pivot->tip) aponte para `direction` no mundo."""
+        b = self.bones[bone]
+        M, _ = self.world(pose)[b["parent"]]
+        rest = euler(b["rest"])
+        cur = mv(rest, [t - p for t, p in zip(b["tip"], b["pivot"])])
+        target = mv(mt(M), direction)
+        if up is None:
+            R = mmul(rot_between(cur, target), rest)
+        else:  # fixa também a torção: o +Y local do osso fica o mais perto possível de `up`
+            R = mmul(frame(target, mv(mt(M), up)), mmul(mt(frame(cur, mv(rest, (0, 1, 0)))), rest))
+        e = to_euler(R, prev or b["rest"])
+        pose.setdefault(bone, {})["r"] = [v - s for v, s in zip(e, b["rest"])]
+
+    def corners(self, c):
+        R = euler(c["rot"]) if c["rot"] else I3
+        o = c["pivot"] or [0, 0, 0]
+        for x in (c["frm"][0], c["to"][0]):
+            for y in (c["frm"][1], c["to"][1]):
+                for z in (c["frm"][2], c["to"][2]):
+                    q = mv(R, [x - o[0], y - o[1], z - o[2]])
+                    yield [q[i] + o[i] for i in range(3)]
+
+    def min_y(self, pose, skip):
+        w = self.world(pose)
+        best = 1e9
+        for c in self.cubes:
+            if c["name"].startswith(skip):
+                continue
+            M, t = w[c["bone"]]
+            for p in self.corners(c):
+                best = min(best, sum(M[1][k] * p[k] for k in range(3)) + t[1])
+        return best
+
+
+# ---------------------------------------------------------- poses e clipes
+def solve(m, spec, prev):
+    """spec: {osso: {'r'|'p'|'aim'}} -> pose só com r/p; aim resolvido na ordem dos ossos."""
+    pose = {n: {k: list(v) for k, v in d.items() if k not in ("aim", "up")} for n, d in spec.items() if n in m.bones}
+    for n in m.bones:  # pais sempre declarados antes dos filhos
+        d = spec.get(n, {})
+        if "aim" in d:
+            before = None
+            if prev and n in prev and "r" in prev[n]:
+                before = [a + b for a, b in zip(prev[n]["r"], m.bones[n]["rest"])]
+            m.aim(pose, n, d["aim"], before, d.get("up"))
+    return pose
+
+
+def clip(m, name, length, keys, loop="once", ground=None, lag=None):
+    """keys: [(t, spec)]. lag: {osso: atraso} para pano/corrente. ground: prefixos fora do apoio no chão."""
+    poses, prev = [], None
+    for t, spec in keys:
+        pose = solve(m, spec, prev)
+        if ground is not None:
+            low = m.min_y(pose, ground)
+            p = pose.setdefault("root", {}).get("p", [0, 0, 0])
+            pose["root"]["p"] = [p[0], p[1] - low, p[2]]
+        poses.append((t, pose))
+        prev = pose
+    tracks = {}
+    for bone in m.bones:
+        for ch in ("r", "p"):
+            vals = [(t, [round(v, 2) for v in ps.get(bone, {}).get(ch, (0, 0, 0))]) for t, ps in poses]
+            if all(v == [0, 0, 0] for _, v in vals):
+                continue
+            d = (lag or {}).get(bone, 0)
+            if d and len(vals) > 2:
+                vals = [vals[0]] + [(round(min(t + d, length - .02), 3), v) for t, v in vals[1:-1]] + [vals[-1]]
+            tracks.setdefault(bone, {})[ch] = vals
+    m.clips[name] = (length, loop, tracks)
+
+
+def merge(*specs):
+    out = {}
+    for s in specs:
+        for k, v in s.items():
+            out[k] = {**out.get(k, {}), **v}
+    return out
+
+
+def R(x=0, y=0, z=0):
+    return {"r": (x, y, z)}
+
+
+def P(x=0, y=0, z=0):
+    return {"p": (x, y, z)}
+
+
+def A(x, y, z):
+    return {"aim": (x, y, z)}
+
+
+def A2(d, up):
+    return {"aim": d, "up": up}
+
+
+def RP(r, p):
+    return {"r": r, "p": p}
+
+
+# ================================================================ gravação
+def face_px(c, f):
+    dx, dy, dz = (c["to"][i] - c["frm"][i] for i in range(3))
+    w, h = {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy),
+            "up": (dx, dz), "down": (dx, dz)}[f]
+    return max(1, round(w * PPU)), max(1, round(h * PPU))
+
+
+def pack(m):
+    """prateleiras (altura decrescente), 1 px de folga."""
+    rects = sorted(((face_px(c, f), i, f) for i, c in enumerate(m.cubes) for f in FACES),
+                   key=lambda r: (-r[0][1], -r[0][0], r[1], r[2]))
+    shelves, out, top = [], {}, 0
+    for (w, h), i, f in rects:
+        for s in shelves:
+            if s[1] >= h and s[2] + w <= SIZE:
+                break
+        else:
+            assert top + h <= SIZE, f"{m.stem}: atlas cheio em {m.cubes[i]['name']}"
+            s = [top, h, 0]
+            shelves.append(s)
+            top += h + 1
+        out[(i, f)] = (s[2], s[0], w, h)
+        s[2] += w + 1
+    return out, top
+
+
+def data_url(img):
+    b = io.BytesIO()
+    img.save(b, "PNG")
+    return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+
+
+def write(m, metals=()):
+    stem = m.stem
+    uid = lambda *a: str(uuid.uuid5(uuid.NAMESPACE_URL, "/".join((stem,) + a)))
+    rects, used = pack(m)
+    color, glow = (Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0)) for _ in range(2))
+    mer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 220, 255))
+    elements, names = [], set()
+    for i, c in enumerate(m.cubes):
+        assert c["name"] not in names, c["name"]
+        names.add(c["name"])
+        faces = {}
+        metal = c["name"].startswith(metals) if metals else False
+        for f in FACES:
+            x, y, w, h = rects[(i, f)]
+            for v in range(h):
+                for u in range(w):
+                    col = c["paint"](f, u, v, w, h)
+                    if col is None:
+                        continue
+                    lit = len(col) == 2
+                    if lit:
+                        col = col[0]
+                        glow.putpixel((x + u, y + v), col + (255,))
+                    color.putpixel((x + u, y + v), col + (255,))
+                    mer.putpixel((x + u, y + v), (150 if metal else 0, 255 if lit else 0,
+                                                  100 if metal else 225, 255))
+            faces[f] = {"uv": [x, y, x + w, y + h], "texture": 0}
+        e = {"uuid": uid("cube", c["name"]), "name": c["name"], "type": "cube", "color": 0,
+             "from": c["frm"], "to": c["to"], "origin": c["pivot"] or m.bones[c["bone"]]["pivot"],
+             "box_uv": False, "faces": faces}
+        if c["rot"]:
+            e["rotation"] = c["rot"]
+        elements.append(e)
+
+    groups = [{"uuid": uid("bone", n), "name": n, "origin": b["pivot"], "rotation": b["rest"], "color": 0,
+               "export": True, "visibility": True, "isOpen": False} for n, b in m.bones.items()]
+
+    def node(n):
+        kids = [node(k) for k, b in m.bones.items() if b["parent"] == n]
+        kids += [uid("cube", c["name"]) for c in m.cubes if c["bone"] == n]
+        return {"uuid": uid("bone", n), "isOpen": False, "children": kids}
+
+    anims = []
+    for name in CLIPS:
+        length, loop, tracks = m.clips[name]
+        animators = {}
+        for bone, chs in tracks.items():
+            kfs = []
+            for ch, vals in chs.items():
+                for k, (t, v) in enumerate(vals):
+                    kfs.append({"uuid": uid("kf", name, bone, ch, str(k)),
+                                "channel": "rotation" if ch == "r" else "position", "time": t, "color": -1,
+                                "interpolation": "catmullrom",
+                                "data_points": [dict(zip("xyz", (str(a) for a in v)))]})
+            animators[uid("bone", bone)] = {"name": bone, "type": "bone", "keyframes": kfs}
+        anims.append({"uuid": uid("anim", name), "name": name, "loop": loop, "length": length, "snapping": 24,
+                      "override": False, "selected": False, "anim_time_update": "", "blend_weight": "",
+                      "start_delay": "", "loop_delay": "", "animators": animators})
+
+    textures = []
+    (HERE / "textures").mkdir(exist_ok=True)
+    for k, (img, suffix) in enumerate(((color, ""), (glow, "_glow"), (mer, "_mer"))):
+        img.save(HERE / "textures" / f"{stem}{suffix}.png")
+        textures.append({"uuid": uid("tex", suffix), "name": stem + suffix, "id": str(k), "width": SIZE,
+                         "height": SIZE, "uv_width": SIZE, "uv_height": SIZE, "source": data_url(img),
+                         "render_mode": "emissive" if suffix == "_glow" else "default", "render_sides": "auto",
+                         "visible": True, "internal": True, "saved": False, "particle": False,
+                         "use_as_default": k == 0, "path": "", "relative_path": ""})
+    doc = {"meta": {"format_version": "5.0", "model_format": "bedrock", "box_uv": False}, "name": stem,
+           "model_identifier": f"geometry.fendas.{stem}", "visible_box": [4, 4, 1.5],
+           "resolution": {"width": SIZE, "height": SIZE}, "elements": elements, "groups": groups,
+           "outliner": [node("root")], "textures": textures, "animations": anims}
+    (HERE / f"{stem}.bbmodel").write_text(json.dumps(doc, indent=1))
+    (HERE / f"{stem}.json").write_text(json.dumps({
+        "entity": stem, "generator": "art_enemies", "geometry_identifier": f"geometry.fendas.{stem}",
+        "animations": list(CLIPS),
+        "textures": {"color": stem, "glow": f"{stem}_glow", "mer": f"{stem}_mer"}}, indent=2) + "\n")
+    top = max(p[1] for c in m.cubes for p in m.corners(c))
+    print(stem, "cubos:", len(elements), "topo:", round(top, 1), "atlas usado:", used)
+
+
+# ================================================================ paleta
+EYE = {"E": "d27cff", "W": "f6d8ff", "k": "0e0b14"}
+SKIN, SKIN_L, DUST = "7d7a86", "9c99a4", "b2b0ba"
+
+
+def dust_cluster(m, bone, name, pts, seed=0):
+    """grãos de pó: (x, y, z, lado)."""
+    for i, (x, y, z, s) in enumerate(pts):
+        m.cbox(bone, f"dust_{name}{i}", (x, y, z), (s, s, s), dust(seed + i), rot=[0, (i * 23 + seed * 11) % 45, 0])
+
+
+def skeleton(m, hip_y, waist_y, neck, shoulder, elbow, hand, knee, foot, lean=0):
+    """raiz, tronco, cabeça, braços (2 ossos) e pernas (2 ossos). x dado para o lado direito (+X)."""
+    m.bone("root", None, (0, 0, 0))
+    m.bone("body", "root", (0, waist_y, 0))
+    m.bone("head", "body", neck)
+    for side, s, Side in (("right", 1, "r"), ("left", -1, "l")):
+        sh, el, ha = ([p[0] * s, p[1], p[2]] for p in (shoulder, elbow, hand))
+        m.bone(f"{side}Arm", "body", sh, tip=el)
+        m.bone(f"{side}Forearm", f"{side}Arm", el, tip=ha)
+        hip = [2.4 * s, hip_y, .3]
+        kn, ft = ([p[0] * s, p[1], p[2]] for p in (knee, foot))
+        m.bone(f"{side}Leg", "root", hip, tip=kn)
+        m.bone(f"{side}Shin", f"{side}Leg", kn, tip=ft)
+
+
+def legs(m, thigh, shin, boot, seed=0, shin_w=3.0):
+    """coxa escura, canela pálida desfazendo, bota; grãos ao redor do tornozelo."""
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        hip, kn = m.bones[f"{side}Leg"]["pivot"], m.bones[f"{side}Shin"]["pivot"]
+        ft = m.bones[f"{side}Shin"]["tip"]
+        m.seg(f"{side}Leg", f"coxa_{t}", hip, kn, 3.6, 3.8, thigh, .6)
+        m.cbox(f"{side}Shin", f"joelho_{t}", (kn[0], kn[1], kn[2]), (3.3, 2.6, 3.5), mott("5f5a62", seed=seed + 3))
+        m.seg(f"{side}Shin", f"canela_{t}", kn, ft, shin_w, shin_w, fade(shin, DUST, .25, seed + (s > 0), .38), .4)
+        x = ft[0]
+        m.box(f"{side}Shin", f"bota_{t}", (x - 2.2, 0, ft[2] - 2.0), (x + 2.2, 3.0, ft[2] + 2.2), boot)
+        m.box(f"{side}Shin", f"bota_bico_{t}", (x - 1.8, 0, ft[2] - 3.5), (x + 1.8, 1.8, ft[2] - 1.6), boot)
+        m.box(f"{side}Shin", f"bota_cano_{t}", (x - 1.8, 2.8, ft[2] - 1.5), (x + 1.8, 4.2, ft[2] + 1.9),
+              ragged(mott("8a858c", seed=seed + 5), (1, 0, 2, 0, 1)))
+        m.bone(f"dust_{t}", f"{side}Shin", (x, 4, ft[2]))
+        dust_cluster(m, f"dust_{t}", f"pe_{t}", (
+            (x + 2.1 * s, 4.6, ft[2] - .6, 1.3), (x + 2.6 * s, 6.3, ft[2] + .4, .9), (x - 1.9 * s, 5.2, ft[2] + 1.0, 1.0),
+            (x + 3.1 * s, 3.4, ft[2] + 1.4, .7)), seed + (s > 0) * 2)
+
+
+def walk(m, length, swing, extra, arm=None, ground=("dust", "saia", "cor", "pend", "capa", "ponta")):
+    """ciclo de caminhada; extra(fase) devolve o spec adicional (braços, pano)."""
+    keys = []
+    for i in range(9):
+        t = length * i / 8
+        a = 2 * math.pi * i / 8
+        s, c = math.sin(a), math.cos(a)
+        spec = {"rightLeg": R(swing * s), "leftLeg": R(-swing * s),
+                "rightShin": R(-swing * 1.1 * max(0, c)), "leftShin": R(-swing * 1.1 * max(0, -c))}
+        keys.append((round(t, 3), merge(spec, extra(a, s, c))))
+    clip(m, "move", length, keys, "loop", ground=ground)
+
+
+# ================================================================ 1. LÂMINA
+def lamina():
+    m = Model("desbotado_lamina")
+    skeleton(m, 13, 14.5, (0, 24.2, -3.2), (5.4, 22.8, -1.8), (7.9, 18.4, -1.2), (9.2, 14.4, -3.4),
+             (4.2, 8.2, -1.6), (4.9, 2.6, .6))
+    m.bone("skirtF", "body", (0, 15, -2.6))
+    m.bone("skirtB", "body", (0, 15, 2.6))
+    m.bone("skirtR", "body", (3.8, 15, 0))
+    m.bone("skirtL", "body", (-3.8, 15, 0))
+    m.bone("pend_belt", "body", (4.2, 15.6, -3.3), tip=(4.2, 9, -3.3))
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        hx, hy, hz = m.bones[f"{side}Forearm"]["tip"]
+        m.bone(f"dagger_{t}", f"{side}Forearm", (hx, hy, hz), rest=(0, 34 * s, 8 * s), tip=(hx + 8 * s, hy, hz))
+        m.bone(f"pend_{t}", f"{side}Forearm", (hx - .1 * s, hy + 1.6, hz - 2.0),
+               tip=(hx - .1 * s, hy - 4, hz - 2.0))
+
+    CLOTH, HOOD, TUNIC = "4a4754", "403d49", "26252d"
+    # tronco inclinado para a frente
+    m.box("body", "quadril", (-3.8, 12.6, -2.2), (3.8, 16.0, 2.4), mott("2b2a31", seed=1))
+    m.box("body", "ventre", (-3.6, 15.6, -2.9), (3.6, 20.0, 1.8), mott(TUNIC, seed=2), rot=[-10, 0, 0], pivot=[0, 15.6, 0])
+    m.box("body", "peito", (-4.4, 18.8, -4.4), (4.4, 24.4, .9), mott(TUNIC, seed=3), rot=[-14, 0, 0], pivot=[0, 19, -1])
+    m.box("body", "dorso", (-4.0, 19.6, -.6), (4.0, 25.2, 2.0), mott(HOOD, seed=4), rot=[-22, 0, 0], pivot=[0, 20, 0])
+    # capelete: ombros e gola em camadas, barra rasgada
+    cape = folds(CLOTH, 1)
+    m.box("body", "capa_peito", (-4.9, 20.6, -5.3), (4.9, 25.2, -3.0), ragged(cape, (3, 6, 1, 4, 2, 7, 0, 5)))
+    m.box("body", "capa_costas", (-4.8, 18.8, -.4), (4.8, 25.8, 2.4), ragged(folds(CLOTH, 4), (2, 5, 0, 3, 6, 1)),
+          rot=[-20, 0, 0], pivot=[0, 25, 0])
+    for s, t in ((1, "r"), (-1, "l")):
+        m.cbox("body", f"capa_ombro_{t}", (5.0 * s, 23.4, -1.6), (3.8, 2.8, 5.8),
+               ragged(folds(CLOTH, 2 + s), (1, 3, 0, 2, 4)), rot=[0, 0, -18 * s])
+    m.box("body", "gola", (-3.4, 23.8, -5.0), (3.4, 26.2, .6), folds("34323e", 3))
+    # corrente diagonal no peito (ombro direito -> cintura esquerda) e nas costas
+    m.cbox("body", "corrente_peito", (.2, 20.2, -5.55), (1.2, 11.0, .6), chain(0), rot=[0, 0, -40])
+    m.cbox("body", "corrente_costas", (0, 20.0, 2.9), (1.2, 10.6, .6), chain(2), rot=[-10, 0, 46])
+    # cinto de pano + correntes
+    m.box("body", "cinto", (-4.3, 14.4, -3.1), (4.3, 16.4, 2.9), mott("4b4450", seed=6))
+    m.cbox("body", "corrente_cinto_f", (0, 15.9, -3.35), (9.4, 1.1, .6), chain(1, True), rot=[0, 0, 7])
+    m.cbox("body", "corrente_cinto_b", (0, 15.6, 3.15), (9.0, 1.1, .6), chain(3, True), rot=[0, 0, -6])
+    m.box("pend_belt", "pend_cinto", (3.6, 9.2, -3.65), (4.8, 15.9, -3.15), chain(0))
+    # saia rasgada
+    m.box("skirtF", "saia_f_r", (.5, 6.6, -3.1), (4.3, 15.0, -2.1), ragged(folds("37343f", 0), (1, 6, 3, 8, 0, 5)),
+          rot=[5, 0, 4], pivot=[2, 15, -2.6])
+    m.box("skirtF", "saia_f_l", (-4.3, 6.0, -3.0), (-.8, 15.0, -2.0), ragged(folds("37343f", 3), (5, 1, 7, 2, 8, 0), 2),
+          rot=[5, 0, -4], pivot=[-2, 15, -2.6])
+    m.box("skirtF", "saia_tira", (-1.1, 8.0, -3.45), (1.1, 14.8, -2.85), ragged(folds("4a4552", 5), (2, 6, 0)))
+    m.box("skirtB", "saia_b", (-4.4, 5.6, 2.0), (4.4, 15.2, 3.2), ragged(folds("37343f", 2), (2, 7, 0, 5, 9, 3, 6, 1)),
+          rot=[-7, 0, 0], pivot=[0, 15, 2.6])
+    m.box("skirtB", "saia_b2", (-3.0, 8.4, 2.8), (3.0, 14.8, 3.7), ragged(folds("45414e", 4), (4, 1, 6, 0, 3)),
+          rot=[-9, 0, 0], pivot=[0, 15, 3])
+    for s, t, bone in ((1, "r", "skirtR"), (-1, "l", "skirtL")):
+        m.cbox(bone, f"saia_lado_{t}", (4.3 * s, 11.2, 0), (1.0, 8.4, 5.0), ragged(folds("3e3b47", 3 + s), (2, 6, 0, 4, 7, 1)),
+               rot=[0, 0, 9 * s])
+
+    # cabeça: rosto na sombra, olhos acesos, capuz fundo e alto
+    face = pix(["kkkkkkkkkkkk",
+                "kkkkkkkkkkkk",
+                "kkkkkkkkkkkk",
+                "kkkkkkkkkkkk",
+                "kWEEkkkkEEWk",
+                "kEEEkkkkEEEk",
+                "............",
+                ".....dd.....",
+                "............",
+                "...dddddd...",
+                "............",
+                "............"], {**EYE, "k": "16121d", "d": "2e2a38"}, mott("4a4556", .7, 9), glow="EW")
+    m.box("head", "rosto", (-3.0, 24.2, -7.0), (3.0, 30.0, -2.0), per(mott("3a3644", seed=8), north=face))
+    hood = mott(HOOD, 1.0, 11)
+    m.box("head", "capuz_topo", (-4.4, 29.8, -7.6), (4.4, 32.0, .6), hood)
+    m.box("head", "capuz_pico", (-3.4, 31.6, -5.8), (3.4, 33.2, 1.4), mott("4a4753", seed=12))
+    m.box("head", "capuz_fundo", (-3.8, 23.6, -2.4), (3.8, 31.0, 1.2), mott("34323c", seed=13))
+    m.box("head", "capuz_coque", (-2.8, 25.4, .8), (2.8, 30.2, 2.6), mott(HOOD, seed=14))
+    for s, t in ((1, "r"), (-1, "l")):
+        x0, x1 = sorted((2.9 * s, 4.5 * s))
+        m.box("head", f"capuz_lado_{t}", (x0, 23.6, -7.4), (x1, 30.4, -.8),
+              ragged(mott(HOOD, seed=15 + s), (0, 2, 1, 3, 0)))
+        x0, x1 = sorted((2.5 * s, 3.3 * s))
+        m.box("head", f"capuz_aba_{t}", (x0, 24.6, -7.75), (x1, 30.0, -7.0), mott("625e6e", seed=17))
+    m.box("head", "capuz_testa", (-3.3, 29.2, -7.8), (3.3, 30.4, -7.0), mott("625e6e", seed=18))
+
+    # braços: manga rasgada, antebraço pálido esfarelando, pulseira de corrente, punho
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        sh = m.bones[f"{side}Arm"]["pivot"]
+        el = m.bones[f"{side}Forearm"]["pivot"]
+        ha = m.bones[f"{side}Forearm"]["tip"]
+        a = f"{side}Arm"
+        fa = f"{side}Forearm"
+        mid = [(p + q) / 2 for p, q in zip(sh, el)]
+        m.seg(a, f"braco_{t}", sh, el, 3.0, 3.0, mott(SKIN, seed=20 + s), .7)
+        m.seg(a, f"manga_{t}", sh, mid, 3.6, 3.8, ragged(folds(CLOTH, 5 + s), (2, 5, 0, 4, 1, 3)), .9)
+        m.seg(fa, f"antebraco_{t}", el, ha, 2.8, 2.8, fade(mott(SKIN_L, seed=22 + s), DUST, .1, 3 + s, .1), .4)
+        wr = [p + (q - p) * .68 for p, q in zip(el, ha)]
+        m.seg(fa, f"pulseira_{t}", [p + (q - p) * .55 for p, q in zip(el, ha)], wr, 3.5, 3.5, chain(1 + s, True), .2)
+        m.cbox(fa, f"punho_{t}", (ha[0], ha[1], ha[2]), (3.0, 2.8, 3.0), mott("6c6875", seed=24 + s))
+        m.cbox(fa, f"dedos_{t}", (ha[0], ha[1] - .6, ha[2] - 1.6), (2.6, 1.9, 1.0), mott("8b8793", seed=26 + s))
+        m.box(f"pend_{t}", f"pend_pulso_{t}", (ha[0] - .1 * s - .5, ha[1] - 4.2, ha[2] - 2.3),
+              (ha[0] - .1 * s + .5, ha[1] + 1.6, ha[2] - 1.8), chain(2 + s))
+        # adaga curva (placa recortada) saindo do punho para fora
+        blade = ["o.................",
+                 ".oo...............",
+                 ".obbo.............",
+                 "..obbboo..........",
+                 "..oBbbbbooo...g...",
+                 "...oBBbbbbbooogg..",
+                 "....ooBBBbbbbbggkkk",
+                 "......oooBBBBBggkkk",
+                 ".........oooooogg..",
+                 "..............gg..."]
+        pal = {"o": "8e7fb8", "b": "4d4368", "B": "332c48", "g": "7d7a86", "k": "241f33"}
+        x0, x1 = sorted((ha[0] - .6 * s, ha[0] + 8.8 * s))
+        d = f"dagger_{t}"
+        m.box(d, f"ponta_lamina_{t}", (x0, ha[1] - 1.6, ha[2] - .9), (x1, ha[1] + 3.4, ha[2] - .5),
+              cut(blade, pal, mirror=s < 0))
+        m.cbox(d, f"cabo_{t}", (ha[0] - 1.0 * s, ha[1] - .1, ha[2] - .2), (2.6, 1.0, 1.0), mott("2a2438", seed=30))
+        m.bone(f"dust_{t}a", fa, el)
+        dust_cluster(m, f"dust_{t}a", f"braco_{t}", (
+            (el[0] + 2.0 * s, el[1] + .9, el[2] + .4, 1.2), (el[0] + 2.4 * s, el[1] + 2.6, el[2], .8),
+            (el[0] + 1.9 * s, el[1] - 1.0, el[2] + 1.4, .9)), 1 + (s > 0))
+
+    legs(m, mott("332f38", seed=31), mott("77737d", seed=32), mott("77726f", seed=33), 40)
+    m.bone("dust_head", "head", (4, 30, -2))
+    dust_cluster(m, "dust_head", "cabeca", ((5.0, 30.6, -3.0, 1.1), (5.6, 32.0, -2.0, .8), (4.9, 33.0, -.6, .9),
+                                            (5.3, 28.6, -1.6, .7)), 5)
+    lamina_anims(m)
+    write(m, metals=("corrente", "pend", "pulseira"))
+
+
+def hang(m, names, sway=0):
+    """correntes penduradas apontam para baixo no mundo."""
+    return {n: A(sway * .012, -1, sway * .006) for n in names if n in m.bones}
+
+
+def cloth(f=0, b=0, s=0):
+    """saia: f = frente (x+ avança), b = trás (x- recua), s = abertura lateral."""
+    return {"skirtF": R(f), "skirtB": R(b), "skirtR": R(0, 0, s), "skirtL": R(0, 0, -s)}
+
+
+def lamina_anims(m):
+    ch = ("pend_belt", "pend_r", "pend_l")
+    G = ("dust", "saia", "cor", "pend", "capa", "ponta")
+
+    def arms(ru, rf, lu, lf, dr=None, dl=None):
+        d = {"rightArm": A(*ru), "rightForearm": A(*rf), "leftArm": A(*lu), "leftForearm": A(*lf)}
+        if dr:
+            d["dagger_r"] = A2(*dr)
+        if dl:
+            d["dagger_l"] = A2(*dl)
+        return d
+
+    rest = merge(hang(m, ch))
+    guard = lambda k: arms((.5 + .04 * k, -.86, .1), (.3, -.85, -.45 - .06 * k),
+                           (-.5 - .04 * k, -.86, .1), (-.3, -.85, -.45 - .06 * k))
+    # idle: respira baixo, cabeça vira como quem fareja
+    clip(m, "idle", 3.0, [
+        (0, rest),
+        (.75, merge({"body": R(-3), "head": R(3, 8, 0), "root": P(0, -.0, 0)}, guard(1), cloth(2, -2, 2), hang(m, ch, 8),
+                    {"dust_head": P(.3, .5, 0), "dust_ra": P(.3, .4, 0), "dust_la": P(-.3, .2, 0)})),
+        (1.5, merge({"body": R(-5), "head": R(5, 0, 3)}, guard(2), cloth(3, -3, 3), hang(m, ch, 0),
+                    {"dust_head": P(.5, 1.0, 0), "dust_ra": P(.5, .9, 0), "dust_la": P(-.5, .7, 0)})),
+        (2.25, merge({"body": R(-2), "head": R(2, -9, 0)}, guard(1), cloth(1, -1, 1), hang(m, ch, -8),
+                     {"dust_head": P(.2, .5, 0), "dust_ra": P(.2, .4, 0), "dust_la": P(-.2, .4, 0)})),
+        (3.0, rest)], "loop")
+
+    def stride(a, s, c):
+        return merge({"body": R(-12 + 2 * math.cos(2 * a), 5 * s, 0), "head": R(9, -4 * s, 0)},
+                     arms((.55, -.8, .25 * s), (.35, -.8, -.45 + .25 * s), (-.55, -.8, -.25 * s),
+                          (-.35, -.8, -.45 - .25 * s)),
+                     cloth(10 * abs(s) + 4, -14 - 6 * abs(c), 4), hang(m, ch, 18 * s))
+    walk(m, .9, 30, stride, ground=G)
+
+    # windup: agacha, abre os braços para cima e para trás (telegrafa o X)
+    low = {"rightLeg": R(34, 0, 6), "rightShin": R(-58), "leftLeg": R(12, 0, -6), "leftShin": R(-42)}
+    wind = merge({"body": R(-16, 0, 0), "head": R(16)}, low,
+                 arms((.85, .35, .4), (.45, .85, .25), (-.85, .35, .4), (-.45, .85, .25),
+                      ((.75, .6, -.3), (-.6, .8, 0)), ((-.75, .6, -.3), (.6, .8, 0))),
+                 cloth(12, -8, 8))
+    start = merge(wind, hang(m, ch, -10))
+    clip(m, "windup", .5, [
+        (0, rest),
+        (.12, merge({"body": R(-10), "head": R(8), "rightLeg": R(20, 0, 4), "rightShin": R(-34),
+                     "leftShin": R(-24), "leftLeg": R(8, 0, -4)},
+                    arms((.7, -.6, -.3), (.1, -.3, -.95), (-.7, -.6, -.3), (-.1, -.3, -.95)), hang(m, ch, 6))),
+        (.34, merge(start, {"body": R(-12), "head": R(12)})),
+        (.5, start)], ground=G, lag={"skirtF": .04, "skirtB": .05, "pend_belt": .05})
+    lunge = {"rightLeg": R(44, 0, 6), "rightShin": R(-52), "leftLeg": R(-24, 0, -6), "leftShin": R(-18)}
+    mid = merge({"body": RP((-20, 12, 0), (0, -.5, -2.4)), "head": R(16, -8)}, lunge,
+                arms((.15, -.05, -1), (-.55, -.1, -.85), (-.15, -.25, -1), (.55, -.3, -.8),
+                      ((.25, .15, -.95), (0, 1, 0)), ((-.25, .15, -.95), (0, 1, 0))),
+                cloth(30, -34, 10), hang(m, ch, 25))
+    cross = merge({"body": RP((-26, -8, 0), (0, -.8, -2.8)), "head": R(22, 6)}, lunge,
+                  arms((-.45, -.55, -.7), (-.85, -.45, -.25), (.45, -.65, -.6), (.85, -.5, -.15),
+                       ((-.92, .2, -.35), (.2, 1, 0)), ((.92, -.15, -.35), (-.2, 1, 0))),
+                  cloth(36, -40, 14), hang(m, ch, 32))
+    clip(m, "attack", .25, [(0, start), (.1, mid), (.18, cross), (.25, cross)], ground=G,
+         lag={"skirtB": .03, "pend_belt": .03})
+    clip(m, "recovery", .6, [
+        (0, cross),
+        (.18, merge(cross, {"body": RP((-23, -10, 0), (0, -.6, -2.4))}, cloth(20, -18, 6), hang(m, ch, -20))),
+        (.42, merge({"body": R(-6), "head": R(5), "rightShin": R(-12), "rightLeg": R(8), "leftShin": R(-8)},
+                    guard(1), cloth(-4, 5, 0), hang(m, ch, -8))),
+        (.6, rest)], ground=G, lag={"skirtF": .05, "skirtB": .06, "pend_belt": .08, "pend_r": .05, "pend_l": .05})
+    clip(m, "hit", .3, [
+        (0, rest),
+        (.08, merge({"body": RP((16, -8, 5), (0, 0, 1.4)), "head": R(-16, 10, 6), "rightLeg": R(10), "rightShin": R(-16)},
+                    arms((.8, -.5, .3), (.7, -.6, -.3), (-.8, -.5, .3), (-.7, -.6, -.3)), cloth(-12, 10, 6),
+                    hang(m, ch, -30), {"dust_head": P(1.0, 1.0, 1.0), "dust_ra": P(1.2, .6, .6), "dust_la": P(-1.2, .6, .6)})),
+        (.3, rest)], ground=G)
+    kneel = {"rightLeg": R(20, 0, 8), "rightShin": R(-105), "leftLeg": R(48, 0, -10), "leftShin": R(-112)}
+    motes = lambda k: {"dust_head": P(1.5 * k, 3.5 * k, 1.0 * k), "dust_ra": P(2.0 * k, 2.5 * k, 1.0 * k),
+                       "dust_la": P(-2.0 * k, 3.0 * k, 1.0 * k), "dust_r": P(2.0 * k, 1.5 * k, 0),
+                       "dust_l": P(-2.0 * k, 1.5 * k, 0)}
+    end = merge({"body": RP((-66, 0, 10), (0, -3.0, -1.0)), "head": R(-6, 22, 16)}, kneel,
+                arms((.75, -.55, -.35), (.55, -.15, -.85), (-.6, -.7, -.35), (-.35, -.2, -.9),
+                      ((.7, 0, -.7), (0, 0, 1)), ((-.6, 0, -.8), (0, 0, 1))),
+                cloth(46, -6, 22), hang(m, ch), motes(1))
+    clip(m, "death", 1.2, [
+        (0, rest),
+        (.18, merge({"body": RP((18, 0, -6), (0, 0, 1.2)), "head": R(-22)},
+                    arms((.9, -.1, .3), (.7, .4, -.4), (-.9, -.1, .3), (-.7, .4, -.4)), hang(m, ch, -25), motes(.15))),
+        (.55, merge({"body": R(-14), "head": R(-12)}, kneel, guard(0), cloth(20, -10, 14), hang(m, ch, 10), motes(.45))),
+        (.95, merge(end, {"body": RP((-72, 0, 11), (0, -3.0, -1.0))}, motes(.85))),
+        (1.2, end)], "hold", ground=G)
+
+
+BUILDERS = {"desbotado_lamina": lamina}
+
+if __name__ == "__main__":
+    for name in (sys.argv[1:] or BUILDERS):
+        BUILDERS[name]()
