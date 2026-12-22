@@ -174,8 +174,12 @@ def portal():
     for dx in (-1, 0, 1):
         for y in range(G + 1, G + 6):
             b.set(cx + dx, y, cz - 2, "black_concrete")
-    for dx in (-2, 2):
-        b.set(cx + dx, G + 2, cz - 3, "sea_lantern")
+    for dx in (-2, 2):                                         # clarão ciano subindo do fundo
+        for y in (G, G + 1, G + 2, G + 4):
+            b.set(cx + dx, y, cz - 3, "sea_lantern")
+    for dx in (-1, 0, 1):
+        b.set(cx + dx, G + 1, cz - 2, "dark_prismarine")
+        b.set(cx + dx, G + 2, cz - 2, "prismarine_bricks" if dx else "sea_lantern")
     # caminho em degraus de ardósia escura com neve nas bordas
     for z in range(0, zp):
         for dx in range(-3, 4):

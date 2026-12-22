@@ -1,0 +1,127 @@
+{
+ "footprint": 24,
+ "landmark": "cripta_afundada_mausoleu",
+ "buildings": [
+  {
+   "id": "cripta_afundada_mausoleu",
+   "dx": 0,
+   "dz": 0,
+   "facing": 0,
+   "dy": -6
+  }
+ ],
+ "props": [
+  {
+   "id": "cripta_afundada_arvore",
+   "dx": -20,
+   "dz": -8,
+   "facing": 0
+  },
+  {
+   "id": "cripta_afundada_arvore",
+   "dx": 20,
+   "dz": -6,
+   "facing": 1
+  },
+  {
+   "id": "cripta_afundada_arvore_baixa",
+   "dx": -20,
+   "dz": 4,
+   "facing": 2
+  },
+  {
+   "id": "cripta_afundada_arvore_baixa",
+   "dx": 20,
+   "dz": 6,
+   "facing": 3
+  },
+  {
+   "id": "cripta_afundada_arvore",
+   "dx": -20,
+   "dz": 16,
+   "facing": 2
+  },
+  {
+   "id": "cripta_afundada_arvore",
+   "dx": 20,
+   "dz": 17,
+   "facing": 0
+  },
+  {
+   "id": "cripta_afundada_arvore",
+   "dx": -8,
+   "dz": 20,
+   "facing": 3
+  },
+  {
+   "id": "cripta_afundada_arvore",
+   "dx": 8,
+   "dz": 20,
+   "facing": 1
+  },
+  {
+   "id": "cripta_afundada_tronco",
+   "dx": 0,
+   "dz": 19,
+   "facing": 0
+  },
+  {
+   "id": "cripta_afundada_lago",
+   "dx": -10,
+   "dz": -20,
+   "facing": 0,
+   "dy": -1
+  },
+  {
+   "id": "cripta_afundada_lago",
+   "dx": 10,
+   "dz": -20,
+   "facing": 2,
+   "dy": -1
+  },
+  {
+   "id": "cripta_afundada_tronco",
+   "dx": -19,
+   "dz": -18,
+   "facing": 1
+  },
+  {
+   "id": "cripta_afundada_tronco",
+   "dx": 19,
+   "dz": -18,
+   "facing": 0
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:mud",
+   "weight": 12
+  },
+  {
+   "block": "minecraft:moss_block",
+   "weight": 2
+  },
+  {
+   "block": "minecraft:grass_block",
+   "weight": 2
+  },
+  {
+   "block": "minecraft:muddy_mangrove_roots",
+   "weight": 2
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    -1,
+    -23
+   ],
+   "to": [
+    -1,
+    -16
+   ],
+   "block": "minecraft:tuff_bricks"
+  }
+ ],
+ "notes": "Mausoléu inclinado em -z, água parada rasa na frente, mangues em volta. Peça principal com dy -6 (poço no centro)."
+}
