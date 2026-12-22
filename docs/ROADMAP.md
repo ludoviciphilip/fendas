@@ -89,7 +89,7 @@ avalia os demais contra os concepts e monta a fila. Nomes e durações das anima
 **Decisões do grupo (21/12):** a 0.11 sai inteira de uma vez (sem fatias), com calma; vilarejos raros
 (~1 a cada 1500 blocos, cada um é uma descoberta); ordem de construção: Herdeiros e Feéricos primeiro.
 
-**Fora da 0.11:** segundo Reino (fica para 0.12), sistema de facções em guerra.
+**Fora da 0.11:** segundo Reino (fica para 0.14), sistema de facções em guerra.
 
 ## Povos errantes e raças novas (pedido do grupo, 21/12)
 **Decidido com o Luis (21/12):**
@@ -121,7 +121,24 @@ dos NPCs v3 (hoje são poucos cubos em `gen_race_parts.py`, sobre a skin). Propo
 Base pronta: geometria com os ossos do humanoide, visível por `fendas:race`. A provar num piloto (Mudapele): armaduras por cima
 sem atravessar, todas as animações de combate, primeira pessoa, itens na mão e Switch 2. Conflita com o Actions & Stuff.
 
-## 0.12 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
+## 0.12 — Narrativa (em andamento, branch `narrativa`)
+Diário em constelação, pistas no mundo, sonhos, votação do grupo e uma primeira história completa. Detalhes em "Interfaces e narrativa".
+
+## Combate e chefes, segunda passada (pedido do Luis, 2026-12-22; versão a definir)
+- Animações de combate do jogador melhores e mais variações de golpe por arma.
+- Animação própria para cada magia e habilidade.
+- Câmera melhor.
+- Lutas de chefe épicas, no espírito de Elden Ring: fases, partículas e espetáculo.
+
+## 0.13 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
+**Meta de direção de arte (Luis, 2026-12-22):** chegar a uma região nova tem de tirar o fôlego, como em Elden Ring. As referências
+dele ficam em `docs/privado/ref_arquipelago/` (fora do Git, imagens de terceiros). O que elas têm em comum:
+- Um marco gigante visível de quase todo lugar, que orienta e dá vontade de ir.
+- Camadas de profundidade: primeiro plano escuro, meio com ruínas e falésias, fundo apagado pela neblina.
+- Cada região com poucas cores e um contraste forte (azul frio e ouro, âmbar e preto, noite azul com janelas acesas).
+- Chegada composta: o caminho esconde a vista e a revela de um ponto alto.
+**Também pedido:** céu, luz, sombra e neblina próprios por reino; mais exploração; progressão melhor; remodelagens.
+
 **Visão (grupo, 21/12):** hoje o Arquipélago é um hub com ladrilhos. Ele vira um mundo próprio nos céus, no espírito do
 Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minérios, plantas e chefes espalhados.
 - **Motor de Reino (reutilizável por todos os Reinos):** geração procedural determinística por região, feita por script
@@ -138,7 +155,7 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - **Travessia:** correntes de vento que levam de ilha em ilha, planador/asas (impulso por script), montaria alada, e os
   ladrilhos viram uma rede de santuários descobertos (viagem rápida só para onde você já foi).
 - **O Santuário continua o hub seguro** (NPCs, Mercador, Oráculo, Quadro, volta ao Overworld).
-- **A testar no início da 0.12: subdimensões com céu próprio (ideia do grupo, 21/12).** A dimensão em JSON aceita um
+- **A testar no início da 0.13: subdimensões com céu próprio (ideia do grupo, 21/12).** A dimensão em JSON aceita um
   `minecraft:default_biome`, inclusive bioma customizado, que define cor de céu e neblina. Plano:
   - Regiões abertas ficam na mesma dimensão, para manter o voo e o horizonte contínuos. A neblina muda por jogador (`/fog push`).
   - Subdimensão só onde a passagem faz sentido: Picos de Tempestade, Mar de Nuvens, dungeons grandes e arenas de chefe.
@@ -155,12 +172,12 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - Migrar o bestiário inteiro para o Blockbench junto.
 - Mundo principal: como ainda é pré-1.0, o Arquipélago pode ser regenerado do zero nessa versão.
 
-## 0.13 — "Segundo Reino" (já nasce com o Motor de Reino)
+## 0.14 — "Segundo Reino" (já nasce com o Motor de Reino)
 - Nova Fenda e novo Reino (tema a decidir com o grupo: Abismo Submerso, Deserto de Vidro, Floresta Invertida...).
 - Boss do Reino com 3 fases, armas e catalisadores lendários próprios, Era III (nível máximo 50).
 - 6–8 habilidades novas temáticas do Reino.
 
-## 0.14 — "Mundo que reage" + RPG no Overworld
+## 0.15 — "Mundo que reage" + RPG no Overworld
 **Visão (grupo, 21/12):** o Overworld deixa de ser "só a casa" e vira um mundo de RPG de verdade, estilo Skyrim/Elden Ring.
 - Eventos do mundo: invasões a vilarejos, tempestades de Fenda, caravanas, chefes errantes.
 - Crônica do grupo (registro das conquistas) e integração opcional com Discord.
