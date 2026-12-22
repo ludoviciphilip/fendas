@@ -1,0 +1,19 @@
+{
+  "entity": "oco_sentinela",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.oco_sentinela",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "oco_sentinela",
+    "glow": "oco_sentinela_glow",
+    "mer": "oco_sentinela_mer"
+  }
+}

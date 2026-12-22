@@ -1,0 +1,19 @@
+{
+  "entity": "oco_rastejante",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.oco_rastejante",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "oco_rastejante",
+    "glow": "oco_rastejante_glow",
+    "mer": "oco_rastejante_mer"
+  }
+}
