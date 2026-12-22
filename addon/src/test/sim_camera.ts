@@ -29,6 +29,12 @@ const KINDS: HitKind[] = ["light", "combo", "finisher", "heavy", "crit", "parry"
 
 async function testaAcao(p: Player) {
   const r = getRT(p);
+  // plataforma plana no ar: em terreno irregular, um bloco no meio esconde os alvos
+  const b = { x: Math.floor(p.location.x), y: 200, z: Math.floor(p.location.z) };
+  const chao = (bl: string) => p.dimension.runCommand(`fill ${b.x - 14} ${b.y - 1} ${b.z - 14} ${b.x + 14} ${b.y - 1} ${b.z + 14} ${bl}`);
+  chao("stone");
+  p.teleport({ x: b.x + 0.5, y: b.y, z: b.z + 0.5 });
+  await wait(10);
   setCameraMode(p, "acao");
   const espera = async (nome: string, id: string, max = 30) => {
     let n = 0;
@@ -67,7 +73,8 @@ async function testaAcao(p: Player) {
   const esq = p.dimension.spawnEntity("minecraft:zombie", { x: pl.x + 6, y: pl.y, z: pl.z - 5 });
   for (const z of [dir, esq]) z.addEffect("slowness", 400, { amplifier: 200 });
   await wait(2);
-  check("troca para a direita", trocaAlvo(p, 1) && lockTarget(p)?.id === dir.id);
+  const onde = () => [p, c, dir, esq].map((e) => (e.isValid ? `${(e.location.x - pl.x).toFixed(1)},${(e.location.y - pl.y).toFixed(1)},${(e.location.z - pl.z).toFixed(1)}` : "sumiu")).join(" | ");
+  check("troca para a direita", trocaAlvo(p, 1) && lockTarget(p)?.id === dir.id, onde());
   await wait(3);
   const meio = guinadaDaCamera(p) ?? 0;
   await wait(15);
@@ -119,6 +126,7 @@ async function testaAcao(p: Player) {
   setCameraMode(p, "vanilla");
   await wait(8);
   check("no modo padrão a câmera de ação não mexe", !camAtual.has(p.id));
+  chao("air");
 }
 
 async function run() {
