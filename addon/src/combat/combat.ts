@@ -577,7 +577,7 @@ function tryMantle(p: Player) {
     const wallHead = p.dimension.getBlock({ x: ax, y: feetY + 1, z: az });
     const clearAbove = p.dimension.getBlock({ x: ax, y: feetY + 2, z: az });
     const headroom = p.dimension.getBlock({ x: Math.floor(loc.x), y: feetY + 2, z: Math.floor(loc.z) });
-    const solid = (b?: { isAir: boolean; isLiquid: boolean }) => !!b && !b.isAir && !b.isLiquid;
+    const solid = (b?: { isAir: boolean; isLiquid: boolean; typeId: string }) => !!b && !b.isAir && !b.isLiquid && !b.typeId.startsWith("fendas:luz_");
     if (solid(wallFeet) && solid(wallHead) && !solid(clearAbove) && !solid(headroom)) {
       if (!spendSt(p, MANTLE_COST)) return;
       r.mantleCdUntil = t + MANTLE_CD;

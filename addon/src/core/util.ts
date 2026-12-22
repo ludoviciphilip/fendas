@@ -323,9 +323,13 @@ export function todayKey() {
 export const scriptDamage = { active: 0 };
 export function dealDamage(target: Entity, amount: number, source?: Entity, cause: string = "magic") {
   if (!alive(target)) return false;
+  // "projectile" exige uma entidade-projétil; os nossos são só partículas e o motor recusava o dano
+  // (até a 0.11.19 nenhum tiro de inimigo machucava). Conta como golpe do atirador: esquiva e bloqueio valem.
+  if (cause === "projectile") cause = source ? "entityAttack" : "magic";
   try {
     return target.applyDamage(amount, { cause: cause as any, damagingEntity: source });
-  } catch {
+  } catch (e) {
+    log("dealDamage falhou", cause, String(e));
     return false;
   }
 }
