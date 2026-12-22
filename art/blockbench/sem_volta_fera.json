@@ -1,0 +1,19 @@
+{
+  "entity": "sem_volta_fera",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.sem_volta_fera",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "sem_volta_fera",
+    "glow": "sem_volta_fera_glow",
+    "mer": "sem_volta_fera_mer"
+  }
+}

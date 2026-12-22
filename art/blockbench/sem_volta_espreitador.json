@@ -1,0 +1,19 @@
+{
+  "entity": "sem_volta_espreitador",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.sem_volta_espreitador",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "sem_volta_espreitador",
+    "glow": "sem_volta_espreitador_glow",
+    "mer": "sem_volta_espreitador_mer"
+  }
+}
