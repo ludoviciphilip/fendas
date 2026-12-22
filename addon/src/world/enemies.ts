@@ -74,6 +74,7 @@ interface EnemyAI {
   // v0.11: mini-bosses do Arquipélago (matriarca_ninho, rainha_mel_cristal) — clip dedicada de
   // "enrage" (fendas:acao) tocada uma vez na troca de fase, além do bossFx padrão.
   enrageAcao?: number;
+  enragePorFase?: boolean; // clipe próprio por fase: enrageAcao, enrageAcao + 1...
   enrageSpawn?: { kind: string; n: number }; // convoca ajudantes na troca de fase (ver aiTick)
 }
 
@@ -150,7 +151,7 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     hitAcao: 3,
     deathAcao: 4,
     miniboss: true,
-    moves: [{ acaoWindup: 1, acaoAttack: 2, windup: T(1.0), attack: T(0.2), recovery: T(0.9), kind: "aoe", range: 4.5, radius: 3.5, dmg: 10, cd: T(0.8), color: COL.gelo }],
+    moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 5, windup: T(1.0), attack: T(0.2), recovery: T(0.9), kind: "aoe", range: 4.5, radius: 3.5, dmg: 10, cd: T(0.8), color: COL.gelo }],
   },
   devorador_selva: {
     aggro: 16,
@@ -163,14 +164,17 @@ const ENEMY_AI: Record<string, EnemyAI> = {
   rei_sitiado: {
     aggro: 26,
     hitAcao: 9,
+    deathAcao: 14,
     boss: true,
     maxPhase: 2,
     phaseHpCut: [0.66, 0.33],
+    enrageAcao: 15, // 15 na fase 2, 16 na fase 3
+    enragePorFase: true,
     moves: [
-      { acaoWindup: 1, acaoAttack: 2, windup: T(0.6), attack: T(0.3), recovery: T(0.4), kind: "melee", range: 3.8, dmg: 16, cd: T(0.5), color: COL.sangue },
-      { acaoWindup: 7, acaoAttack: 8, windup: T(1.0), attack: T(0.5), recovery: T(0.4), kind: "melee", range: 6, dmg: 18, cd: T(1.0), color: COL.alerta },
-      { acaoWindup: 5, acaoAttack: 6, windup: T(1.0), attack: T(1.4), recovery: T(0.4), kind: "aoe", range: 10, radius: 7, dmg: 14, cd: T(1.2), minPhase: 1, color: COL.sombra },
-      { acaoWindup: 3, acaoAttack: 4, windup: T(1.0), attack: T(0.6), recovery: T(0.5), kind: "melee" /* summon */, range: 20, dmg: 0, cd: T(2.5), minPhase: 2, color: COL.sombra },
+      { acaoWindup: 1, acaoAttack: 2, acaoRecovery: 10, windup: T(0.6), attack: T(0.3), recovery: T(0.4), kind: "melee", range: 3.8, dmg: 16, cd: T(0.5), color: COL.sangue },
+      { acaoWindup: 7, acaoAttack: 8, acaoRecovery: 11, windup: T(1.0), attack: T(0.5), recovery: T(0.4), kind: "melee", range: 6, dmg: 18, cd: T(1.0), color: COL.alerta },
+      { acaoWindup: 5, acaoAttack: 6, acaoRecovery: 12, windup: T(1.0), attack: T(1.4), recovery: T(0.4), kind: "aoe", range: 10, radius: 7, dmg: 14, cd: T(1.2), minPhase: 1, color: COL.sombra },
+      { acaoWindup: 3, acaoAttack: 4, acaoRecovery: 13, windup: T(1.0), attack: T(0.6), recovery: T(0.5), kind: "melee" /* summon */, range: 20, dmg: 0, cd: T(2.5), minPhase: 2, color: COL.sombra },
     ],
   },
   // ================= v0.11: Bestiário do Arquipélago Celeste (art_bestiario.py) =================
@@ -624,7 +628,7 @@ function bossFx(kind: string, e: Entity, phase: number) {
   bossAnnounced.add(e.id);
   try {
     e.addEffect("resistance", T(1.0), { amplifier: 3, showParticles: false }); // breve invulnerabilidade na troca de fase
-    fx(e.dimension, "fendas:ring", { ...e.location, y: e.location.y + 0.2 }, { color: COL.alerta, radius: 4, count: 40 });
+    poeira(e, 4);
     sound(e.dimension, "mob.ravager.roar", e.location, 1, 0.7);
   } catch {}
 }
@@ -648,7 +652,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     bossFx(kind, e, phase);
     // v0.11: mini-bosses do Arquipélago tocam a clip dedicada de "enrage" e podem convocar
     // ajudantes na troca de fase (Matriarca chama Gralhas; Rainha usa a move "convocar" normal).
-    if (ai.enrageAcao !== undefined) pulsaAcao(e, ai.enrageAcao, 24);
+    if (ai.enrageAcao !== undefined) pulsaAcao(e, ai.enrageAcao + (ai.enragePorFase ? phase - 1 : 0), 24);
     if (ai.enrageSpawn) {
       try {
         for (let i = 0; i < ai.enrageSpawn.n; i++) spawnMob(e.dimension, ai.enrageSpawn.kind, { x: e.location.x + rand.int(-3, 3), y: e.location.y, z: e.location.z + rand.int(-3, 3) }, { tag: "fendas_boss_add" });

@@ -302,7 +302,7 @@ def write_entity_full(name, geo, atlas, idle_move_anims, action_clips, acao_map,
                     },
                 },
             })
-        animate_list = [_gate(k) for k in idle_move_anims.keys() if k in anim_ids] + ["acao"]
+        animate_list = [_gate(k) if "move" in anim_ids else k for k in idle_move_anims.keys() if k in anim_ids] + ["acao"]  # sem "move" (flutua): idle sempre em peso 1
         w(RP / "entity" / f"{name}.entity.json", {
             "format_version": "1.10.0",
             "minecraft:client_entity": {
@@ -1346,7 +1346,7 @@ def build_guardiao_gelo():
         "hit": make_action_anim("guardiao_gelo", "hit", {"body": {"rotation": (-10, 0, 0)}}, 0.05, 0.05, 0.15),
         "death": make_death_anim({"body": {"rotation": (0, 0, 0), "position": (0, -14, 0)}}, 1.3),
     }
-    acao_map = {1: "windup_cone", 2: "attack_cone", 3: "hit", 4: "death"}
+    acao_map = {1: "windup_cone", 2: "attack_cone", 3: "hit", 4: "death", 5: "recovery_cone"}
     write_entity_full("guardiao_gelo", geo, atlas, idle_move, actions, acao_map,
                        spawn_egg=("#b8e0f0", "#2cc8ff"))
 
@@ -1356,7 +1356,7 @@ def build_guardiao_gelo():
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 0.9, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:knockback_resistance": {"value": 0.6},
-        "minecraft:collision_box": {"width": 1.1, "height": 2.4},
+        "minecraft:collision_box": {"width": 1.5, "height": 2.9},
         "minecraft:movement": {"value": 0.2},
         "minecraft:movement.basic": {},
         "minecraft:navigation.walk": {"can_path_over_water": True, "avoid_water": True},
@@ -1371,7 +1371,7 @@ def build_guardiao_gelo():
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "guardiao_gelo", "fendas_miniboss"]},
         "minecraft:boss": {"should_darken_sky": False, "hud_range": 55},
     }
-    write_bp("guardiao_gelo", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 4], "default": 0, "client_sync": True}}})
+    write_bp("guardiao_gelo", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 5], "default": 0, "client_sync": True}}})
     print(f"guardiao_gelo: {geo.cube_count} cubos")
     return geo.cube_count
 
@@ -1435,7 +1435,7 @@ def build_devorador_selva():
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.0, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:knockback_resistance": {"value": 0.5},
-        "minecraft:collision_box": {"width": 1.2, "height": 2.1},
+        "minecraft:collision_box": {"width": 1.8, "height": 2.6},
         "minecraft:movement": {"value": 0.18},
         "minecraft:movement.basic": {},
         "minecraft:navigation.walk": {"can_path_over_water": True, "avoid_water": True},
@@ -1550,8 +1550,8 @@ def build_rei_sitiado():
     }
     acao_map = {1: "windup_slash", 2: "attack_slash", 3: "windup_summon", 4: "cast_summon",
                 5: "windup_shout", 6: "attack_shout", 7: "windup_charge", 8: "attack_charge",
-                9: "hit"}
-    # death e enrage fora do range 0-9 do controller principal -> usamos acao=0..9 e fase para enrage
+                9: "hit", 10: "recovery_slash", 11: "recovery_charge", 12: "recovery_shout", 13: "recovery_summon",
+                14: "death", 15: "enrage_phase2", 16: "enrage_phase3"}
     write_entity_full("rei_sitiado", geo, atlas, idle_move, actions, acao_map,
                        spawn_egg=("#5c1c2c", "#d8d8e0"))
 
@@ -1561,7 +1561,7 @@ def build_rei_sitiado():
         "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.0, "track_target": True},
         "minecraft:behavior.hurt_by_target": {"priority": 1},
         "minecraft:knockback_resistance": {"value": 0.8},
-        "minecraft:collision_box": {"width": 1.3, "height": 2.9},
+        "minecraft:collision_box": {"width": 1.5, "height": 3.1},
         "minecraft:movement": {"value": 0.2},
         "minecraft:movement.basic": {},
         "minecraft:navigation.walk": {"can_path_over_water": True, "avoid_water": True},
@@ -1590,7 +1590,7 @@ def build_rei_sitiado():
     }
     write_bp("rei_sitiado", comps, {
         "properties": {
-            "fendas:acao": {"type": "int", "range": [0, 9], "default": 0, "client_sync": True},
+            "fendas:acao": {"type": "int", "range": [0, 16], "default": 0, "client_sync": True},
             "fendas:fase": {"type": "int", "range": [0, 2], "default": 0, "client_sync": True},
         },
         "events": {
