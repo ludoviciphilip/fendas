@@ -27,7 +27,11 @@ def barril(b, x, y, z, f=1):
 
 # ------------------------------------------------------------------ paliçada
 def ponta(b, x, y, z, alto):
-    b.stair(x, y, z, "oak_stairs", alto)
+    b.stair(x, y, z, "dark_oak_stairs", alto)
+
+
+def tocha(b, x, y, z):
+    b.set(x, y, z, "torch", torch_facing_direction="top")
 
 
 def parede(name, seed, L, alturas=(5, 6, 5, 4)):
@@ -39,18 +43,21 @@ def parede(name, seed, L, alturas=(5, 6, 5, 4)):
             for z in range(3):
                 put(b, r, x, y, z, PEDRA if (z != 1 and y < G) or z == 0 else CHAO)
         grande = x % 4 == 1 and x < L - 1
-        h = r.choice(alturas) + (1 if grande else 0)
-        kind = "stripped_spruce_log" if r.random() < .07 else ("oak_log" if r.random() < .3 else "spruce_log")
+        alta = x % 2 == 0
+        h = r.choice(alturas) + (1 if alta else -1)
+        h = max(4, h)
+        kind = "oak_log" if r.random() < .5 else "spruce_log"
         for y in range(G, G + h + 1):
             tora(b, x, y, 1, kind)
-        if grande:  # esporão saliente com ponta em pirâmide
-            for y in range(G, G + h + 1):
-                tora(b, x, y, 0, kind)
-            for z in (0, 1):
-                tora(b, x, G + h + 1, z, "stripped_oak_log")
-            ponta(b, x, G + h + 2, 0, "s"); ponta(b, x, G + h + 2, 1, "n")
-        else:
-            ponta(b, x, G + h + 1, 1, "e" if x % 4 in (0, 2) else "w")
+        if alta:  # estaca: toco escuro e agulha de cerca
+            tora(b, x, G + h + 1, 1, "stripped_dark_oak_log")
+            b.set(x, G + h + 2, 1, "dark_oak_fence")
+        else:     # cunha baixa entre duas estacas
+            ponta(b, x, G + h + 1, 1, "e" if x % 4 == 1 else "w")
+        if grande:  # esporão saliente em bisel
+            for y in range(G, G + max(3, h - 1) + 1):
+                tora(b, x, y, 0, "spruce_log")
+            ponta(b, x, G + max(3, h - 1) + 1, 0, "s")
     # remendos de pedra irregulares por fora
     x = r.randint(0, 2)
     while x < L:
@@ -65,32 +72,37 @@ def parede(name, seed, L, alturas=(5, 6, 5, 4)):
             if b.get(x + i, G + 1 + a, 0) is None and r.random() < .5:
                 b.stair(x + i, G + 1 + a, 0, r.choice(["stone_stairs", "mossy_cobblestone_stairs"]), "s")
         x += larg + r.randint(1, 3)
-    for x in range(2, L - 1, 5):  # escoras por dentro
+    for i, x in enumerate(range(2, L - 1, 5)):  # escoras por dentro, uma sim uma não com tocha
         tora(b, x, G + 1, 2, "stripped_spruce_log")
-        b.stair(x, G + 2, 2, "spruce_stairs", "n")
+        if i % 2 == 0:
+            b.set(x, G + 2, 2, "spruce_fence")
+            tocha(b, x, G + 3, 2)
+        else:
+            b.stair(x, G + 2, 2, "spruce_stairs", "n")
     ar(b, 0, G + 1, 0, L - 1, G + 3, 0)
     return finalizar(b)
 
 
 def canto(name, seed):
     r = random.Random(seed)
-    b = nova(P + name, 3, G + 12, 3)
+    b = nova(P + name, 3, G + 13, 3)
     for x in range(3):
         for z in range(3):
             for y in range(0, G + 1):
                 put(b, r, x, y, z, PEDRA)
             quina = x != 1 and z != 1
-            h = 8 if (x, z) == (1, 1) else (5 if quina else 7)
+            h = 9 if (x, z) == (1, 1) else (4 if quina else 6)
             for y in range(G + 1, G + h + 1):
                 if quina and y <= G + 2:
                     put(b, r, x, y, z, PEDRA)
                 else:
                     tora(b, x, y, z, "oak_log" if (x + z) % 2 else "spruce_log")
-            tora(b, x, G + h + 1, z, "stripped_oak_log")
             if (x, z) == (1, 1):
-                b.set(x, G + h + 2, z, "oak_fence")
+                tora(b, x, G + h + 1, z, "stripped_dark_oak_log")
+                b.set(x, G + h + 2, z, "dark_oak_fence")
+                b.set(x, G + h + 3, z, "dark_oak_fence")
             else:
-                ponta(b, x, G + h + 2, z, "e" if x == 0 else "w" if x == 2 else "s" if z == 0 else "n")
+                ponta(b, x, G + h + 1, z, "e" if x == 0 else "w" if x == 2 else "s" if z == 0 else "n")
     return finalizar(b)
 
 
@@ -110,10 +122,12 @@ def portao():
                 continue
             for y in range(G + 1, G + h + 1):
                 tora(b, x, y, z, "oak_log")
-            tora(b, x, G + h + 1, z, "stripped_oak_log")
-            ponta(b, x, G + h + 2, z, "s" if z == 0 else "n")
-        if x in (0, 10):
-            tora(b, x, G + h + 2, 1, "stripped_oak_log")
+            tora(b, x, G + h + 1, z, "stripped_dark_oak_log")
+            if z == 1:
+                b.set(x, G + h + 2, z, "dark_oak_fence")
+                b.set(x, G + h + 3, z, "dark_oak_fence")
+            else:
+                ponta(b, x, G + h + 2, z, "s")
     for x in (2, 8):  # ombreiras de pedra remendada
         for y in range(G + 1, G + 6):
             put(b, r, x, y, 1, PEDRA if y < G + 4 else {"spruce_planks": 1})
@@ -122,7 +136,7 @@ def portao():
         b.stair(x, G + 3, 0, "mossy_cobblestone_stairs", "s")
     for x in range(2, 9):
         tora(b, x, G + 5, 1, "spruce_log", "x")
-        tora(b, x, G + 5, 0, "stripped_oak_log", "x") if 2 < x < 8 else None
+        tora(b, x, G + 5, 0, "stripped_spruce_log", "x") if 2 < x < 8 else None
         put(b, r, x, G + 6, 1, TABUA)
         put(b, r, x, G + 7, 1, TABUA) if 2 < x < 8 and x != 6 else b.slab(x, G + 7, 1, "spruce_slab")
         if x % 2 == 0:
@@ -142,6 +156,8 @@ def portao():
         b.set(x, G + 2, 1, "spruce_fence")
         b.set(x, G + 1, 1, "spruce_fence")
     lanterna(b, 4, G + 4, 0, True); lanterna(b, 6, G + 4, 0, True)
+    for x in (4, 6):
+        tocha(b, x, G + 8, 0)
     ar(b, 4, G + 1, 0, 6, G + 4, 2)
     ar(b, 4, G + 1, 0, 6, G + 2, 1)
     return finalizar(b)
@@ -193,7 +209,7 @@ def torre_alta():
             tora(b, x, y, z, "stripped_spruce_log")
     for x in (1, 7):
         for z in (1, 7):
-            b.set(x, D + 3, z, "air")
+            tocha(b, x, D + 3, z)
     for i in range(2, 7):
         for x, z, ax in ((i, 2, "x"), (i, 6, "x"), (2, i, "z"), (6, i, "z")):
             tora(b, x, D + 4, z, "stripped_oak_log", ax)
@@ -261,6 +277,9 @@ def torre_fundo():
         for z in range(1, 8):
             if x in (1, 7) or z in (1, 7):
                 b.set(x, D + 1, z, "spruce_fence")
+    for x in (1, 7):
+        for z in (1, 7):
+            tocha(b, x, D + 2, z)
     for x in (2, 3, 5, 6):
         b.stair(x, D - 1, 1, "spruce_stairs", "s", top=True)
     for x, z in ((2, 2), (6, 2), (2, 6), (6, 6)):
@@ -310,7 +329,7 @@ def jaulas():
 
 def tenda_capitao():
     r = random.Random(71)
-    b = nova(P + "tenda_capitao", 11, 15, 11)
+    b = nova(P + "tenda_capitao", 11, 20, 11)
     chao(b, r, 0, 0, 10, 10)
     pano = ({"red_wool": 5, "red_nether_brick": 1, "red_terracotta": 1}, {"mangrove_planks": 4, "red_wool": 1, "brown_wool": 1})
     # paredes baixas
@@ -322,22 +341,30 @@ def tenda_capitao():
     for x, z in ((1, 1), (9, 1), (1, 9), (9, 9), (3, 1), (7, 1)):
         for y in (1, 2):
             tora(b, x, y, z, "stripped_dark_oak_log")
-    # pirâmide de pano em degraus
-    for k in range(5):
-        q, y = 5 - k, 3 + k
+    # cone de pano alto: (meia largura, altura da fiada); as fiadas de cima são em dobro para afinar
+    fiadas = [(5, 3), (4, 4), (4, 5), (3, 6), (3, 7), (2, 8), (2, 9), (1, 10), (1, 11)]
+    for i, (q, y) in enumerate(fiadas):
+        dobro = i + 1 < len(fiadas) and fiadas[i + 1][0] == q  # fiada de baixo do par: bloco cheio
         for x in range(5 - q, 5 + q + 1):
             for z in range(5 - q, 5 + q + 1):
                 ex, ez = abs(x - 5) == q, abs(z - 5) == q
                 if ex or ez:
                     if ex and ez:
-                        put(b, r, x, y, z, {"dark_oak_planks": 1})
+                        b.set(x, y, z, "dark_oak_planks")
+                    elif dobro:
+                        put(b, r, x, y, z, {"red_wool": 4, "red_terracotta": 1})
                     else:
                         alto = ("s" if z < 5 else "n") if ez else ("e" if x < 5 else "w")
-                        m = "mangrove" if k % 2 == 0 else ("red_nether_brick" if (x + z) % 5 else "dark_oak")
-                        b.stair(x, y, z, m + "_stairs", alto)
+                        b.stair(x, y, z, "mangrove_stairs", alto)
                 elif max(abs(x - 5), abs(z - 5)) == q - 1:
                     put(b, r, x, y, z, pano[0])
-        b.set(5, y, 5 - q, "stripped_dark_oak_log", pillar_axis="y") if k < 4 else None
+    b.set(5, 11, 5, "red_wool"); b.set(5, 12, 5, "red_wool")
+    # remendos: manchas de 2 ou 3 blocos em cada face
+    for c, y, q, m in ((-2, 4, 4, "brown_wool"), (-1, 4, 4, "brown_wool"), (-2, 5, 4, "brown_wool"), (2, 6, 3, "spruce_planks"),
+                       (1, 6, 3, "spruce_planks"), (0, 8, 2, "black_wool"), (1, 8, 2, "brown_wool"), (3, 3, 5, "brown_wool"), (-3, 3, 5, "spruce_planks"),
+                       (2, 4, 4, "packed_mud"), (2, 5, 4, "packed_mud"), (-1, 7, 3, "brown_terracotta"), (-2, 7, 3, "brown_terracotta")):
+        for x, z in ((5 + c, 5 - q), (5 - c, 5 + q), (5 - q, 5 - c), (5 + q, 5 + c)):
+            b.set(x, y, z, m)
     for x, z in ((0, 0), (10, 0), (0, 10), (10, 10)):
         b.set(x, 1, z, "spruce_fence")
         b.slab(x, 3, z, "mangrove_slab") if False else None
@@ -349,13 +376,16 @@ def tenda_capitao():
         b.stair(x, 3, 0, "mangrove_stairs", h, top=True)
     for x in (4, 5, 6):
         b.slab(x, 4, 0, "mangrove_slab")
+    for x in (2, 8):  # tochas na boca
+        b.set(x, 1, 0, "spruce_fence")
+        tocha(b, x, 2, 0)
     # mastro e bandeira rasgada
-    for y in range(8, 14):
+    for y in range(13, 19):
         tora(b, 5, y, 5, "stripped_dark_oak_log")
-    for x, y in ((6, 13), (7, 13), (8, 13), (6, 12), (7, 12), (8, 12), (6, 11), (7, 11), (6, 10), (8, 11), (4, 13)):
+    for x, y in ((6, 18), (7, 18), (8, 18), (6, 17), (7, 17), (8, 17), (6, 16), (7, 16), (6, 15), (8, 16), (4, 18)):
         b.set(x, y, 5, "red_wool")
-    alcapao(b, 8, 10, 5, "mangrove", 2); alcapao(b, 6, 9, 5, "mangrove", 2)
-    b.set(5, 14, 5, "oak_fence")
+    alcapao(b, 8, 15, 5, "mangrove", 2); alcapao(b, 6, 14, 5, "mangrove", 2)
+    b.set(5, 19, 5, "dark_oak_fence")
     # interior
     for x in (4, 5, 6):
         for z in (3, 4, 5, 6):
@@ -445,7 +475,8 @@ def layout():
         "buildings": [q("tenda_capitao", -9, 8), q("torre_vigia1", 11, 4), q("torre_vigia2", 1, 11), q("jaulas", 8, -5)],
         "props": muro + [q("suprimentos", 12, -12, 3), q("pouso", 3, 2), q("pouso", 12, 12), q("braseiro", -3, -20), q("braseiro", 11, -20),
                          q("braseiro", -1, -15), q("braseiro", 9, -15), q("braseiro", -15, 1), q("braseiro", 14, -8),
-                         q("braseiro", -15, 15)],
+                         q("braseiro", -15, 15), q("braseiro", -12, 1), q("braseiro", -6, 1), q("braseiro", -15, -13),
+                         q("braseiro", 0, -6), q("braseiro", 15, -2), q("braseiro", 15, 15), q("braseiro", 5, -13), q("braseiro", -2, 15)],
         "ground": [{"block": "minecraft:coarse_dirt", "weight": 34}, {"block": "minecraft:grass_block", "weight": 26},
                    {"block": "minecraft:dirt", "weight": 16}, {"block": "minecraft:podzol", "weight": 12},
                    {"block": "minecraft:cobblestone", "weight": 6}, {"block": "minecraft:packed_mud", "weight": 6}],
