@@ -323,6 +323,7 @@ def bake(m, cloth_bones, ground, weapon=None, chain_fn=None, chain_bones=()):
 
 # ================================================================ 1. CORRENTE
 SEG, NSEG = 4.6, 7
+DRAPE = 9.0  # três trechos da corrente entre as mãos
 
 
 def corrente():
@@ -421,12 +422,12 @@ def corrente():
 
     # corrente dianteira entre as mãos (barriga) e chicote longo na mão esquerda
     lx, ly, lz = m.bones["leftForearm"]["tip"]
-    m.bone("drape0", "rightForearm", (rx, ry, rz - 2.3), tip=(rx, ry - 7, rz - 2.3))
-    m.bone("drape1", "drape0", (rx, ry - 7, rz - 2.3), tip=(rx, ry - 14, rz - 2.3))
-    m.bone("drape2", "drape1", (rx, ry - 14, rz - 2.3), tip=(rx, ry - 21, rz - 2.3))
+    parent = "rightForearm"
     for i in range(3):
-        m.box(f"drape{i}", f"ch_barriga{i}", (rx - .7, ry - 7 * (i + 1) - .4, rz - 2.7),
-              (rx + .7, ry - 7 * i + .4, rz - 1.9), links(i))
+        y = ry - DRAPE * i
+        m.bone(f"drape{i}", parent, (rx, y, rz - 2.3), tip=(rx, y - DRAPE, rz - 2.3))
+        m.box(f"drape{i}", f"ch_barriga{i}", (rx - .7, y - DRAPE - .4, rz - 2.7), (rx + .7, y + .4, rz - 1.9), links(i))
+        parent = f"drape{i}"
     parent = "leftForearm"
     for i in range(NSEG):
         y = ly - SEG * i
@@ -491,6 +492,29 @@ def chain_dirs(start, dirs, lens):
 REST_W = [(.05, -1, -.1), (.12, -1, -.25), (.3, -.9, -.35), (.65, -.5, -.6), (1, -.15, -.45), (1, 0, -.05), (.95, 0, .3)]
 
 
+def hang_chain(a, b, L):
+    """três trechos de comprimento L pendurados entre a e b (FABRIK), sem atravessar o chão."""
+    pts = [list(a)] + [[a[0] + (b[0] - a[0]) * k, min(a[1], b[1]) - L * .8, a[2] + (b[2] - a[2]) * k - 1.0]
+                       for k in (1 / 3, 2 / 3)] + [list(b)]
+
+    def pull(i, j):
+        d = norm(vadd(pts[j], pts[i], -1))
+        pts[j] = vadd(pts[i], d, L)
+        if j in (1, 2) and pts[j][1] < .9:  # deita no chão sem encurtar o elo
+            dy = max(-L, min(L, .9 - pts[i][1]))
+            h = norm((d[0], 0, d[2] if abs(d[0]) + abs(d[2]) > 1e-3 else -1))
+            k = math.sqrt(L * L - dy * dy)
+            pts[j] = [pts[i][0] + h[0] * k, pts[i][1] + dy, pts[i][2] + h[2] * k]
+    for _ in range(40):
+        pts[3] = list(b)
+        for i, j in ((3, 2), (2, 1)):
+            pull(i, j)
+        pts[0] = list(a)
+        for i, j in ((0, 1), (1, 2), (2, 3)):
+            pull(i, j)
+    return pts
+
+
 def whip_pose(m, spec, dirs):
     """aplica ao corpo posado: chicote (mão esq.), barriga (entre as mãos), grilhão e pontas."""
     out = dict(spec)
@@ -501,21 +525,9 @@ def whip_pose(m, spec, dirs):
     pose = solve(m, spec, None)
     a = m.point(pose, "rightForearm", m.bones["drape0"]["pivot"])
     b = vadd(hl, (0, 0, -2.3))
-    L = 7.0
-    gap = math.hypot(b[0] - a[0], b[2] - a[2])
-    mid = min(L, gap)
-    side = max(0, min(L, (gap - mid) / 2))
-    sag = math.sqrt(max(0, L * L - side * side))
-    h = norm((b[0] - a[0], 0, b[2] - a[2]))
-    sag_a = min(sag, max(0, a[1] - .9))
-    ky = sag_a / L
-    kx = math.sqrt(max(0, 1 - ky * ky))
-    y_low = a[1] - sag_a
-    rise = b[1] - y_low
-    out["drape0"] = A(h[0] * kx, -ky, h[2] * kx)
-    start3 = (a[0] + h[0] * (kx * L + mid), y_low, a[2] + h[2] * (kx * L + mid))
-    out["drape1"] = A(h[0], 0, h[2])
-    out["drape2"] = A(b[0] - start3[0], rise, b[2] - start3[2])
+    pts = hang_chain(a, b, DRAPE)
+    for i in range(3):
+        out[f"drape{i}"] = A(*vadd(pts[i + 1], pts[i], -1))
     out["shackle"] = A(.0, -1, -.04) if "shackle" not in spec else spec["shackle"]
     for n in (0, 1):
         out.setdefault(f"tail{n}", A(0, -1, -.05))
@@ -825,20 +837,20 @@ def escudo_anims(m):
 
     brace = stance(-26, -20, 36, -44, 8)
     # windup: puxa o escudo para junto do corpo e baixa o ombro
-    wind = pose(merge({"body": RP((2, -26, 0), (0, -1.6, 2.4)), "head": R(-2, 22)}, brace, cloth(-4, 4, 8, -3)),
-                (-5.4, 16.6, -3.4), (-.28, .02, -1), (8.0, 19.0, 4.0), up=(0, 1, .08), pl=(-1, -.2, .3), pr=(1, -.2, .9))
+    wind = pose(merge({"body": RP((8, -34, 0), (0, -1.8, 3.0)), "head": R(-6, 30)}, brace, cloth(-4, 4, 8, -3)),
+                (-5.2, 20.6, -2.4), (-.36, .24, -1), (7.6, 20.0, 4.4), up=(0, 1, .28), pl=(-1, -.2, .3), pr=(1, -.2, .9))
     early = pose(merge({"body": R(-8, -8), "head": R(3, 6)}, stance(-10, -12, 16, -22, 7), cloth(0, 0, 2, 0)),
                  (-6.4, 16.0, -6.2), (0, 0, -1), (9.4, 16.0, -1.0))
-    top = pose(merge({"body": RP((5, -32, 0), (0, -2.0, 3.0)), "head": R(-4, 27)}, brace, cloth(-7, 7, 10, -5)),
-               (-5.2, 17.2, -2.6), (-.36, .03, -1), (7.8, 19.6, 4.8), up=(0, 1, .12), pl=(-1, -.2, .3), pr=(1, -.2, .9))
+    top = pose(merge({"body": RP((12, -40, 0), (0, -2.2, 3.6)), "head": R(-8, 34)}, brace, cloth(-7, 7, 10, -5)),
+               (-5.0, 22.0, -1.6), (-.44, .3, -1), (7.4, 20.6, 5.2), up=(0, 1, .36), pl=(-1, -.2, .3), pr=(1, -.2, .9))
     clip(m, "windup", .9, [(0, rest), (.25, early), (.55, wind), (.75, top), (.9, wind)], ground=SG,
          lag={"cape": .05, "capeLow": .1})
     lunge = stance(-34, -10, 50, -54, 8)
-    mid = pose(merge({"body": RP((-11, 0, 0), (0, -1.2, -1.6)), "head": R(7, 0)}, lunge, cloth(-16, -12, 20, 4)),
+    mid = pose(merge({"body": RP((-11, 0, 0), (0, -1.2, -1.6)), "head": R(7, 0)}, lunge, cloth(-8, -5, 20, 4)),
                (-4.0, 18.0, -9.6), (.04, -.03, -1), (9.6, 16.6, 1.0), up=(0, 1, -.08), pl=(-1, -.4, .3))
-    bash = pose(merge({"body": RP((-17, 22, 0), (0, -1.4, -5.0)), "head": R(13, -18)}, lunge, cloth(-30, -24, 30, 9)),
+    bash = pose(merge({"body": RP((-17, 22, 0), (0, -1.4, -5.0)), "head": R(13, -18)}, lunge, cloth(-12, -8, 30, 9)),
                 (-2.8, 18.4, -14.0), (.18, -.05, -1), (9.6, 18.0, 3.4), up=(0, 1, -.15), pl=(-1, -.5, .2))
-    end = pose(merge({"body": RP((-16, 24, 0), (0, -1.4, -5.0)), "head": R(12, -20)}, lunge, cloth(-20, -14, 22, 5)),
+    end = pose(merge({"body": RP((-16, 24, 0), (0, -1.4, -5.0)), "head": R(12, -20)}, lunge, cloth(-8, -5, 22, 5)),
                (-2.8, 17.6, -13.6), (.2, -.04, -1), (9.4, 17.0, 3.0), up=(0, 1, -.12), pl=(-1, -.5, .2))
     clip(m, "attack", .35, [(0, wind), (.1, mid), (.21, bash), (.35, end)], ground=SG, lag={"capeLow": .04})
     r1 = pose(merge({"body": RP((-20, 20, 0), (0, -1.6, -4.6)), "head": R(13, -16)}, lunge, cloth(-4, 6, 8, -3)),
@@ -1129,10 +1141,10 @@ def diretor_anims(m):
     lunge = stance(-34, -12, 46, -50, 7)
     mid = pose(merge({"body": RP((-4, 0, 0), (0, -.8, -1.0)), "head": R(3)}, lunge, cloth(-12, -8, 8, 18, -16), keys_(2, 8)),
                (3.6, 33.0, -10.0), (-.12, .72, -.68), two=5.5, roll=(0, .7, .7), pr=(1, -.3, .3), pl=(-1, -.3, .3))
-    slam = pose(merge({"body": RP((-33, 6, 0), (0, -2.2, -3.0)), "head": R(22, -5)}, lunge, cloth(-32, -28, 14, 29, -30),
+    slam = pose(merge({"body": RP((-33, 6, 0), (0, -2.2, -3.0)), "head": R(22, -5)}, lunge, cloth(-14, -11, 14, 29, -30),
                       keys_(6, 26)),
                 (4.0, 16.0, -13.0), (-.08, -.46, -.88), two=5.5, roll=(0, .88, -.46), pr=(1, -.2, .6), pl=(-1, -.2, .6))
-    settle = pose(merge({"body": RP((-30, 6, 0), (0, -2.2, -3.0)), "head": R(20, -5)}, lunge, cloth(-20, -16, 9, 26, -22),
+    settle = pose(merge({"body": RP((-30, 6, 0), (0, -2.2, -3.0)), "head": R(20, -5)}, lunge, cloth(-9, -7, 9, 26, -22),
                         keys_(2, 14)),
                   (4.0, 16.4, -13.0), (-.08, -.44, -.89), two=5.5, roll=(0, .89, -.44), pr=(1, -.2, .6), pl=(-1, -.2, .6))
     clip(m, "attack", .4, [(0, wind), (.13, mid), (.24, slam), (.4, settle)], ground=DG,

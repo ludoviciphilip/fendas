@@ -50218,7 +50218,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "1.76",
+         "x": "0.94",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50232,7 +50232,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-6.97",
+         "x": "-8.2",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50246,7 +50246,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-16.07",
+         "x": "-13.55",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50260,7 +50260,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-27.08",
+         "x": "-14.55",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50274,7 +50274,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-32.11",
+         "x": "-13.87",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50288,7 +50288,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-29.32",
+         "x": "-12.42",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50302,7 +50302,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-23.94",
+         "x": "-10.43",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50316,7 +50316,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-20",
+         "x": "-9",
          "y": "0",
          "z": "0"
         }
@@ -50350,7 +50350,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "4.83",
+         "x": "4.35",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50364,7 +50364,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "0.26",
+         "x": "-0.9",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50378,7 +50378,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-4.92",
+         "x": "-5.9",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50392,7 +50392,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-11.83",
+         "x": "-9.43",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50406,7 +50406,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-22.92",
+         "x": "-10.97",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50420,7 +50420,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-28.07",
+         "x": "-10.88",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50434,7 +50434,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-22.45",
+         "x": "-8.94",
          "y": "0.0",
          "z": "0.0"
         }
@@ -50448,7 +50448,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-16",
+         "x": "-7",
          "y": "0",
          "z": "0"
         }
@@ -54461,7 +54461,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-20",
+         "x": "-9",
          "y": "0",
          "z": "0"
         }
@@ -54475,7 +54475,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-17.59",
+         "x": "-8.35",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54489,7 +54489,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-14.11",
+         "x": "-7.47",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54503,7 +54503,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-10.19",
+         "x": "-6.39",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54517,7 +54517,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-6.45",
+         "x": "-5.12",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54531,7 +54531,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-3.61",
+         "x": "-3.77",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54545,7 +54545,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-1.67",
+         "x": "-2.35",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54559,7 +54559,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "0.19",
+         "x": "-0.62",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54573,7 +54573,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "1.87",
+         "x": "1.18",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54587,7 +54587,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "3.28",
+         "x": "2.86",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54601,7 +54601,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "4.34",
+         "x": "4.18",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54705,7 +54705,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-16",
+         "x": "-7",
          "y": "0",
          "z": "0"
         }
@@ -54719,7 +54719,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-13.51",
+         "x": "-5.64",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54733,7 +54733,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-9.88",
+         "x": "-3.67",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54747,7 +54747,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-5.7",
+         "x": "-1.39",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54761,7 +54761,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "-1.54",
+         "x": "0.89",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54775,7 +54775,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "2.0",
+         "x": "2.85",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54789,7 +54789,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "4.33",
+         "x": "4.2",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54803,7 +54803,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "5.57",
+         "x": "5.01",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54817,7 +54817,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "6.23",
+         "x": "5.57",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54831,7 +54831,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "6.47",
+         "x": "5.91",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54845,7 +54845,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "6.42",
+         "x": "6.07",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54859,7 +54859,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "6.22",
+         "x": "6.09",
          "y": "0.0",
          "z": "0.0"
         }
@@ -54873,7 +54873,7 @@
        "interpolation": "catmullrom",
        "data_points": [
         {
-         "x": "6.03",
+         "x": "6.02",
          "y": "0.0",
          "z": "0.0"
         }
