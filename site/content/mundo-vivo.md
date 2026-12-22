@@ -22,6 +22,20 @@ Na versão 0.11, o **Overworld deixou de ser só a base** do grupo e passou a te
 - Faixas usuais: 25+ reputação já libera descontos/itens intermediários; 50+ libera itens de maior valor;
   70+ libera os itens "Honrado" exclusivos.
 
+## Gente da estrada
+
+- Longe das vilas, você pode cruzar com **nômades** dos seis Povos, sozinhos ou em caravanas de até quatro pessoas.
+- Cada um tem nome, ofício e um motivo para viajar. Quase todos **perderam alguma coisa** e sabem mais ou menos
+  para que lado ela foi.
+- Às vezes o encontro começa com gritos: a pessoa está sendo atacada e só conversa depois que o bando cair.
+- Algumas buscas terminam em luta. Em outras, basta encontrar o lugar e olhar com atenção.
+- No fim há uma **escolha**. Ela muda a recompensa (mais reputação com aquele Povo ou um pagamento maior) e o que
+  a pessoa conta quando vocês se reencontrarem.
+- **Eles se lembram de você.** A mesma pessoa pode voltar outro dia com uma história nova, até três encontros.
+- Quem estiver por perto quando a busca é aceita participa junto.
+- As anotações ficam no Diário, em **Gente da estrada**, com um resumo direto em "O que eu sei".
+- Pergunte pelas notícias. Nem tudo o que se ouve na estrada é conversa fiada.
+
 ## Inimigos do Overworld
 
 - Você esbarra neles explorando: patrulhas de bandidos de dia, cultistas à noite, feras de bioma.

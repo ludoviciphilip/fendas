@@ -92,7 +92,7 @@ avalia os demais contra os concepts e monta a fila. Nomes e durações das anima
 
 ## Povos errantes e raças novas (pedido do grupo, 21/12)
 **Decidido com o Luis (21/12):**
-- Nômades e dissidentes hostis fecham a **0.11**. Depois disso, nada novo entra nela.
+- Nômades prontos na 0.11.30 (12 histórias, resgates, até 3 encontros por pessoa). Falta só o teste do Luis no jogo para fechar a **0.11**.
 - Raças novas ganham uma versão própria **antes do Arquipélago Vivo** (renumerar as versões seguintes ao fechar a 0.11).
 - Primeiras três: **Círios, Uníssonos e Miríades**, jogáveis desde o início.
 - **Lunares** são a próxima candidata: o Luis quer uma raça aquática.
@@ -188,7 +188,7 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 ## Logo depois da 0.11 (combinado com o Luis em 2026-12-21)
 - **Segundo ataque para os 4 dissidentes fortes:** Pranteadora Desbotada, Enredadeira Quebra-Juras, Diretor da Prisão e Colosso Oco. Preparo com silhueta bem diferente do primeiro golpe. Os comuns ficam com um golpe só: a dificuldade deles é o bando.
 - O Chifrudo Sem-Volta recebe investida e garras duplas ainda na 0.11.
-- **Escopo da 0.11 fechado:** faltam nômades, retoque dos 6 inimigos antigos com concept e wiki. Nada novo entra.
+- **Escopo da 0.11 fechado:** inimigos refeitos, wiki e nômades entregues na 0.11.30. Nada novo entra, só correções.
 
 ## Inimigos a refazer (comparação modelo x concept, 2026-12-22)
 Os 23 anteriores aos dissidentes estão longe do concept. Padrão mínimo: Chifrudo Sem-Volta.

@@ -30,7 +30,7 @@ Extraído de `addon/src/main.ts` (`registerCommand`). "Admin/GameDirectors" func
 | `/fendas:locais [tipo]` | Lista sítios de estruturas gerados e candidatos. |
 | `/fendas:irpara <tipo>` | Teleporta para o sítio mais próximo do tipo (gera um candidato se precisar). |
 | `/fendas:reconstruir` | Refaz o vilarejo em que você está com o visual atual. **Apaga** o que houver dentro dele. |
-| `/fendas:invocar <inimigo>` | Invoca um dos inimigos do Mundo Vivo na sua frente. |
+| `/fendas:invocar <inimigo>` | Invoca um dos inimigos do Mundo Vivo na sua frente. Também aceita `nomade`, `caravana`, `cerco` e `reencontro`. |
 
 ## Comandos de administrador (Admin)
 
