@@ -1,0 +1,19 @@
+{
+  "entity": "quebra_jura_trapaceiro",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.quebra_jura_trapaceiro",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "quebra_jura_trapaceiro",
+    "glow": "quebra_jura_trapaceiro_glow",
+    "mer": "quebra_jura_trapaceiro_mer"
+  }
+}
