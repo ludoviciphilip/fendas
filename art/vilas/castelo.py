@@ -31,7 +31,7 @@ PECAS = {
 }
 
 # ------------------------------------------------------------------ paletas
-MURO = {"stone_bricks": 6, "cracked_stone_bricks": 4, "cobblestone": 4, "andesite": 1, "tuff_bricks": 5, "tuff": 2, "cobbled_deepslate": 1}
+MURO = {"stone_bricks": 4, "cracked_stone_bricks": 4, "cobblestone": 3, "andesite": 1, "tuff_bricks": 6, "tuff": 3, "cobbled_deepslate": 4}
 MUSGO = {"mossy_stone_bricks": 4, "mossy_cobblestone": 4, "tuff_bricks": 3, "tuff": 2}
 BASE = {"tuff_bricks": 3, "cobbled_deepslate": 3, "deepslate_bricks": 2, "mossy_cobblestone": 2, "tuff": 1}
 ENTULHO = {"cobblestone": 6, "stone_bricks": 3, "andesite": 3, "cracked_stone_bricks": 2, "mossy_cobblestone": 2, "tuff": 1}
@@ -221,7 +221,7 @@ def bandeira(c, x, y, z, eixo, larg, alt, seed):
                 continue
             cor = "brown_wool" if j == 0 else _peso({"red_wool": 2, "brown_wool": 3, "red_terracotta": 4, "brown_terracotta": 2}, _h(i, j // 2, seed, 23))
             if i == larg // 2 and j in (2, 3):
-                cor = "hardened_clay" if j == 2 else "brown_terracotta"  # o que restou do brasão
+                cor = "light_gray_terracotta" if j == 2 else "brown_terracotta"  # o que restou do brasão
             c.set(x + (i if eixo == "x" else 0), y - j, z + (i if eixo == "z" else 0), cor)
 
 
@@ -233,7 +233,7 @@ def muralha(c):
     torreao(c, 34, 36, 3, 12, 33)
     torreao(c, -34, 36, 3, 10, 34)
     brecha(c)
-    for x, z, a, seed in ((17, -30, 6, 1), (-9, -30, 7, 2), (-25, -30, 6, 3)):  # panos entre contrafortes
+    for x, z, a, seed in ((17, -30, 9, 1), (-9, -30, 9, 2), (-25, -30, 8, 3)):  # panos entre contrafortes
         x = x - x % 7 + 3
         topo = min(alt_muro(0, x + i) for i in range(3)) - 1
         for i in range(-1, 4):
@@ -247,16 +247,16 @@ def brecha(c):
     cx = 5
     for x in range(-6, 17):
         for y in range(1, 17):
-            meia = 2.6 + max(0, y - 2) * .75 + (_h(x, y, 41) - .5) * 2.4
-            meia = max(meia, 2.6) if y <= 4 else meia
+            meia = 3.2 + max(0, y - 2) * .8 + (_h(x, y, 41) - .5) * 2.4
+            meia = max(meia, 3.2) if y <= 4 else meia
             if abs(x - cx) <= meia:
                 for z in range(-33, -26):
                     if c.get(x, y, z) is not None:
                         c.set(x, y, z, "air")
     fora = lambda x, z: abs(x - cx) <= 3
-    monte(c, 11, -32, 6, 6, 51, fora)
-    monte(c, -1, -31, 5.5, 5, 52, fora)
-    monte(c, 10, -27, 4.5, 4, 53, fora)
+    monte(c, 13, -34, 5, 4, 51, fora)
+    monte(c, -3, -33, 4.5, 3, 52, fora)
+    monte(c, 11, -26, 4, 3, 53, fora)
     monte(c, 0, -26, 4, 3, 54, fora)
     r = random.Random(55)
     for _ in range(34):  # blocos rolados para fora
@@ -342,8 +342,14 @@ def torre_caida(c):
 
     def topo(u, w):
         d = max(0, (-u - w * .6) / 2)
-        return int(40 - 28 * min(1, d * 1.5) - _h(int(u * 6), int(w * 6), 61) * 6)
-    fuste(c, cx, cz, [(12, 6), (24, 5), (42, 4)], topo, 61, ameias=False)
+        return int(43 - 30 * min(1, d * 1.5) - _h(int(u * 6), int(w * 6), 61) * 5)
+    fuste(c, cx, cz, [(14, 6), (28, 5), (42, 4)], topo, 61, ameias=False)
+    for ate, base, meia in ((14, 1, 5), (28, 15, 4)):  # parede dupla: a torre é maciça, não uma casca
+        for dx in range(-meia, meia + 1):
+            for dz in range(-meia, meia + 1):
+                if max(abs(dx), abs(dz)) == meia:
+                    for y in range(base, min(ate, topo(dx / meia, dz / meia) - 5) + 1):
+                        c.pedra(cx + dx, y, cz + dz)
     janelas(c, cx, cz, 6, (6,), 3, "nes")
     janelas(c, cx, cz, 5, (16,), 4)
     janelas(c, cx, cz, 4, (28,), 4)
