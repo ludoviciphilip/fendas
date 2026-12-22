@@ -63,6 +63,11 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Usar o pergaminho em branco que você já tem: ele agora ensina uma habilidade.
 - [ ] O pergaminho do baú do Mestre, numa vila nova, já vem com o nome da habilidade.
 
-## Câmera (0.13.5)
-- [ ] Diário → Opções → Câmera → "Ação (acompanha a luta)": abre na luta, abre mais com chefe, fecha no golpe carregado. As transições são suaves? A mira pula na troca?
-- [ ] `/fendas:cameratrava` e travar a mira (agachar 2×): protótipo da câmera presa no alvo. Enjoa? Treme? Andar em volta do inimigo é natural? Os golpes acertam?
+## Câmera (0.13.6)
+- [x] Câmera de ação aprovada (Luis, 22/12): "bem melhor do que a antiga"; abre bem com chefe.
+- [x] Câmera presa no alvo é fluida, sem tremor nem atraso (Luis, 22/12).
+- [ ] Com ela, W vai até o inimigo e A/D andam em volta?
+- [ ] Ela se afasta ao travar no Rei Sitiado?
+- [ ] Ao atacar andando de lado, o personagem vira para o inimigo sem tranco? E no servidor com um amigo de fora?
+- [ ] A esquiva vai para o lado apertado na tela?
+- [ ] Decidir se vira padrão do mod.

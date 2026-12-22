@@ -148,7 +148,7 @@ system.beforeEvents.startup.subscribe((ev) => {
     (origin) => asPlayer(origin, (p) => void adminRaceMenu(p))
   );
   cr.registerCommand(
-    { name: "fendas:cameratrava", description: "Protótipo: câmera presa no alvo travado (liga e desliga)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    { name: "fendas:cameratrava", description: "Câmera presa no alvo travado (liga e desliga)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
     (origin) => asPlayer(origin, (p) => alternaCameraTrava(p))
   );
   cr.registerCommand(

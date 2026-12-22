@@ -14,6 +14,7 @@ import { SANT } from "../realm/arquipelago";
 import { startExpedition } from "../dungeon/expedicao";
 import { RACES, RACE_BY_ID, RaceDef } from "../races/defs";
 import { oficiosMenu } from "./oficios_menu";
+import { cameraTrava, setCameraTrava } from "../combat/camera_acao";
 import { CAMERA_LABEL, CameraMode, getCameraMode, setCameraMode } from "../core/camera";
 import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
@@ -665,6 +666,7 @@ async function optionsMenu(p: Player): Promise<void> {
     const linhas: [string, () => void][] = [
       [`Esquiva: §e${d.dodge === "sj" ? "Agachar + Pular" : "Agachar 2x rápido"}`, () => (d.dodge = d.dodge === "sj" ? "dd" : "sj")],
       [`Câmera: §e${CAMERA_LABEL[cam]}`, () => setCameraMode(p, CAM_MODES[(CAM_MODES.indexOf(cam) + 1) % CAM_MODES.length])],
+      [`Câmera presa no alvo: ${lig(cameraTrava(p))}`, () => setCameraTrava(p, !cameraTrava(p))],
       [`HUD do Fendas: ${lig(d.hud)}`, () => (d.hud = !d.hud)],
       [`Tremor e impacto: ${lig(feelEnabled(p))}`, () => setFeelEnabled(p, !feelEnabled(p))],
       [`Animações de combate: ${lig(isAnimEnabled(p))}`, () => setAnimEnabled(p, !isAnimEnabled(p))],

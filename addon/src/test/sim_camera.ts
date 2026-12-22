@@ -1,6 +1,7 @@
 /** Testes de câmera/game-feel com jogador simulado: scriptevent fendas:simcam */
-import { EasingType, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
-import { lugarDaTrava } from "../combat/camera_acao";
+import { ControlScheme, Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { guinadaDaCamera, recuoDaTrava, setCameraTrava, viraParaAlvo } from "../combat/camera_acao";
+import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
@@ -46,9 +47,30 @@ async function testaAcao(p: Player) {
   const c = p.dimension.spawnEntity("fendas:rei_sitiado" as never, { x: l.x + 8, y: l.y, z: l.z });
   r.lastCombat = system.currentTick;
   await espera("chefe perto abre a câmera", "fendas:acao_chefe");
-  noThrow("câmera presa no alvo", () => p.camera.setCamera("fendas:trava", { location: lugarDaTrava(p, c.location), facingLocation: c.location, easeOptions: { easeTime: 0.12, easeType: EasingType.Linear } }));
-  const q = lugarDaTrava(p, c.location), hd = p.getHeadLocation();
-  check("fica atrás do jogador", q.x < hd.x - 2, `${(q.x - hd.x).toFixed(1)}`);
+  // --- câmera presa no alvo ---
+  c.addEffect("slowness", 400, { amplifier: 200 });
+  p.addEffect("resistance", 400, { amplifier: 250 });
+  (p as unknown as { lookAtEntity(e: Entity): void }).lookAtEntity(c);
+  await wait(3);
+  setCameraTrava(p, true);
+  toggleLock(p);
+  check("travou no chefe", lockTarget(p)?.id === c.id);
+  await wait(30);
+  check("controle relativo à câmera", p.getControlScheme() === ControlScheme.CameraRelative, String(p.getControlScheme()));
+  const g = guinadaDaCamera(p) ?? NaN;
+  const quer = (Math.atan2(-(c.location.x - p.location.x), c.location.z - p.location.z) * 180) / Math.PI;
+  check("câmera olha para o alvo", Math.abs(((g - quer + 540) % 360) - 180) < 8, `${g.toFixed(0)} x ${quer.toFixed(0)}`);
+  check("com chefe, a câmera presa também abre", recuoDaTrava(p) > 6, recuoDaTrava(p).toFixed(1));
+  p.teleport(p.location, { rotation: { x: 0, y: g + 120 } });
+  await wait(2);
+  viraParaAlvo(p);
+  await wait(2);
+  check("no golpe, o corpo vira para o alvo", Math.abs(((p.getRotation().y - g + 540) % 360) - 180) < 30, `${p.getRotation().y.toFixed(0)} x ${g.toFixed(0)}`);
+  toggleLock(p);
+  await wait(4);
+  check("soltou: controle volta ao normal", guinadaDaCamera(p) === undefined && p.getControlScheme() !== ControlScheme.CameraRelative, String(p.getControlScheme()));
+  check("soltou: volta à câmera de ação", (camAtual.get(p.id) ?? "").startsWith("fendas:acao_"), camAtual.get(p.id));
+  setCameraTrava(p, false);
   c.remove();
   some();
   await wait(70);

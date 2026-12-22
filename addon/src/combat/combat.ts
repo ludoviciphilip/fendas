@@ -35,6 +35,7 @@ import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
 import { WEAPON_SCALING, scaleBonus, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
 import { lockTarget, onSneakTap } from "./lockon";
+import { guinadaDaCamera, viraParaAlvo } from "./camera_acao";
 import {
   applyVigor,
   exhausted,
@@ -492,7 +493,7 @@ export function tryDodge(p: Player) {
   else if (!spendSt(p, cost)) return;
 
   const mv = p.inputInfo.getMovementVector();
-  const { fwd, right } = basisFromYaw(p.getRotation().y);
+  const { fwd, right } = basisFromYaw(guinadaDaCamera(p) ?? p.getRotation().y); // câmera presa: as direções são as da tela
   const sx = STRAFE_X_IS_LEFT ? -mv.x : mv.x;
   let dx = fwd.x * mv.y + right.x * sx;
   let dz = fwd.z * mv.y + right.z * sx;
@@ -626,6 +627,9 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   r.cliqueEm = t;
   r.peloDano = peloDano;
   const heavy = p.isSneaking;
+  system.run(() => {
+    if (p.isValid) viraParaAlvo(p);
+  });
   const tipo = weaponFamily(item);
   const esp = qualEspecial(r, tipo.id, heavy, t);
   if (esp) {

@@ -1,9 +1,9 @@
 /**
  * Câmera de ação (v0.13.4): por cima do ombro na exploração, abre na luta, abre mais contra chefes e grupos
  * e fecha enquanto o golpe carrega. Só troca entre presets, então a mira do jogador nunca é girada.
- * Protótipo à parte: câmera presa no alvo (/fendas:cameratrava), que usa a câmera livre com controle relativo a ela.
+ * Opcional: câmera presa no alvo travado, que usa a câmera livre com o controle relativo a ela.
  */
-import { EasingType, Entity, Player, Vector3, system, world } from "@minecraft/server";
+import { ControlScheme, EasingType, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { camAtual, camOcupada, getCameraMode, reapplyCameraMode, vaiPara } from "../core/camera";
 import { isEnemy, living, log, msg } from "../core/util";
 import { lockTarget } from "./lockon";
@@ -47,20 +47,66 @@ export function planoDe(p: Player): Plano {
   return t < (abertaAte.get(p.id) ?? 0) ? "chefe" : "luta";
 }
 
-// ---------------- protótipo: câmera presa no alvo ----------------
-const presa = new Set<string>();
-const ativa = new Set<string>();
-export function alternaCameraTrava(p: Player) {
-  if (presa.delete(p.id)) {
-    soltaTrava(p);
-    msg(p, "§7Câmera presa no alvo: §cdesligada§7.");
-  } else {
-    presa.add(p.id);
-    msg(p, "§7Câmera presa no alvo: §aligada§7. Trave a mira em um inimigo para ver.");
+// ---------------- câmera presa no alvo (opcional, em Opções ou /fendas:cameratrava) ----------------
+const TRAVA_KEY = "fendas:camTrava";
+/** recuo e altura da câmera em cada plano */
+const RECUO: Record<Plano, [number, number]> = { explora: [4.2, 0.9], luta: [4.2, 0.9], chefe: [6.8, 1.9], carga: [3.3, 0.75] };
+interface Trava {
+  recuo: number;
+  altura: number;
+  plano: Plano;
+  /** do alvo para o jogador, no chão */
+  dir: { x: number; z: number };
+  avisou?: boolean;
+}
+const ativa = new Map<string, Trava>();
+
+export function cameraTrava(p: Player): boolean {
+  try {
+    return p.getDynamicProperty(TRAVA_KEY) === true;
+  } catch {
+    return false;
   }
 }
+export function setCameraTrava(p: Player, v: boolean) {
+  p.setDynamicProperty(TRAVA_KEY, v);
+  if (!v) soltaTrava(p);
+}
+export function alternaCameraTrava(p: Player) {
+  const v = !cameraTrava(p);
+  setCameraTrava(p, v);
+  msg(p, v ? "§7Câmera presa no alvo: §aligada§7. Trave a mira em um inimigo para ver." : "§7Câmera presa no alvo: §cdesligada§7.");
+}
+
+const guinada = (x: number, z: number) => (Math.atan2(-x, z) * 180) / Math.PI;
+/** para onde a câmera olha enquanto está presa (graus), ou undefined: é a referência do W/A/S/D nesse modo */
+export function guinadaDaCamera(p: Player): number | undefined {
+  const a = ativa.get(p.id);
+  return a && guinada(-a.dir.x, -a.dir.z);
+}
+export const recuoDaTrava = (p: Player) => ativa.get(p.id)?.recuo ?? 0; // para o sim
+/** Vira o corpo para o alvo. Só com a câmera solta do personagem: nas outras, isso giraria a visão do jogador. */
+export function viraParaAlvo(p: Player) {
+  const y = guinadaDaCamera(p);
+  if (y === undefined) return;
+  const r = p.getRotation();
+  if (Math.abs(((y - r.y + 540) % 360) - 180) < 25) return;
+  p.teleport(p.location, { rotation: { x: r.x, y }, keepVelocity: true });
+}
+
 function soltaTrava(p: Player) {
-  if (!ativa.delete(p.id)) return;
+  if (!ativa.has(p.id)) return;
+  try {
+    viraParaAlvo(p); // a visão volta olhando para onde a câmera olhava
+  } catch {}
+  ativa.delete(p.id);
+  try {
+    p.setControlScheme();
+  } catch {}
+  if (getCameraMode(p) === "acao") {
+    vaiPara(p, `fendas:acao_${planoDe(p)}`, 0.5);
+    return;
+  }
   try {
     p.camera.clear();
   } catch {}
@@ -69,12 +115,10 @@ function soltaTrava(p: Player) {
 }
 
 /** atrás do jogador, na linha do alvo; encosta em paredes em vez de atravessar */
-export function lugarDaTrava(p: Player, alvo: Vector3): Vector3 {
+export function lugarDaTrava(p: Player, a: Pick<Trava, "recuo" | "altura" | "dir">): Vector3 {
   const o = p.getHeadLocation();
-  const dx = o.x - alvo.x, dz = o.z - alvo.z;
-  const l = Math.hypot(dx, dz) || 1;
-  const f = { x: dx / l, z: dz / l };
-  const v = { x: f.x * 4.2 + f.z * 0.9, y: 0.9, z: f.z * 4.2 - f.x * 0.9 };
+  const f = a.dir;
+  const v = { x: f.x * a.recuo + f.z * 0.9, y: a.altura, z: f.z * a.recuo - f.x * 0.9 };
   const m = Math.hypot(v.x, v.y, v.z);
   let k = m;
   try {
@@ -90,13 +134,31 @@ export function lugarDaTrava(p: Player, alvo: Vector3): Vector3 {
 export function quadroDaTrava(p: Player): boolean {
   const e = lockTarget(p);
   if (!e || !living(e)) return false;
+  let a = ativa.get(p.id);
+  const dx = p.location.x - e.location.x, dz = p.location.z - e.location.z, l = Math.hypot(dx, dz);
+  if (!a) {
+    const v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1;
+    const pl = planoDe(p);
+    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], dir: { x: -v.x / n, z: -v.z / n } };
+    ativa.set(p.id, a);
+  }
+  if (l > 0.8) a.dir = { x: dx / l, z: dz / l }; // colado no alvo a direção enlouquece: mantém a última
+  if (system.currentTick % 4 === 0) a.plano = planoDe(p);
+  a.recuo += (RECUO[a.plano][0] - a.recuo) * 0.12;
+  a.altura += (RECUO[a.plano][1] - a.altura) * 0.12;
   const h = e.getHeadLocation();
   p.camera.setCamera("fendas:trava", {
-    location: lugarDaTrava(p, e.location),
+    location: lugarDaTrava(p, a),
     facingLocation: { x: h.x, y: (h.y + e.location.y) / 2 + 0.2, z: h.z },
     easeOptions: { easeTime: 0.12, easeType: EasingType.Linear },
   });
-  ativa.add(p.id);
+  // o control_scheme do preset não pegou no cliente (vídeo do Luis, 22/12): o W seguia o corpo, não a câmera
+  try {
+    if (p.getControlScheme() !== ControlScheme.CameraRelative) p.setControlScheme(ControlScheme.CameraRelative);
+  } catch (err) {
+    if (!a.avisou) log("câmera presa: controle relativo recusado", String(err));
+    a.avisou = true;
+  }
   return true;
 }
 
@@ -106,7 +168,7 @@ export function startCameraAcao() {
     for (const p of world.getAllPlayers()) {
       try {
         if (t < (camOcupada.get(p.id) ?? 0)) continue;
-        if (presa.has(p.id) && quadroDaTrava(p)) continue;
+        if (cameraTrava(p) && quadroDaTrava(p)) continue;
         soltaTrava(p);
         if (t % 4 || getCameraMode(p) !== "acao") continue;
         const pl = planoDe(p);
@@ -118,6 +180,6 @@ export function startCameraAcao() {
     }
   }, 1);
   world.afterEvents.playerLeave.subscribe((ev) => {
-    for (const m of [abertaAte, presa, ativa, camAtual, camOcupada]) m.delete(ev.playerId);
+    for (const m of [abertaAte, ativa, camAtual, camOcupada]) m.delete(ev.playerId);
   });
 }
