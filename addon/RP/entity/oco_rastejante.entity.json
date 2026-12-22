@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:oco_rastejante",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/oco_rastejante",
+        "glow": "textures/entity/oco_rastejante_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.oco_rastejante"
+      },
+      "animations": {
+        "idle": "animation.fendas.oco_rastejante.idle",
+        "move": "animation.fendas.oco_rastejante.move",
+        "windup": "animation.fendas.oco_rastejante.windup",
+        "attack": "animation.fendas.oco_rastejante.attack",
+        "recovery": "animation.fendas.oco_rastejante.recovery",
+        "hit": "animation.fendas.oco_rastejante.hit",
+        "death": "animation.fendas.oco_rastejante.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "controller.animation.oco_rastejante.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.oco_rastejante_base",
+        "controller.render.oco_rastejante_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#3a3a38",
+        "overlay_color": "#e08a3c"
+      }
+    }
+  }
+}

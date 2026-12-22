@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:quebra_jura_trapaceiro",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/quebra_jura_trapaceiro",
+        "glow": "textures/entity/quebra_jura_trapaceiro_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.quebra_jura_trapaceiro"
+      },
+      "animations": {
+        "idle": "animation.fendas.quebra_jura_trapaceiro.idle",
+        "move": "animation.fendas.quebra_jura_trapaceiro.move",
+        "windup": "animation.fendas.quebra_jura_trapaceiro.windup",
+        "attack": "animation.fendas.quebra_jura_trapaceiro.attack",
+        "recovery": "animation.fendas.quebra_jura_trapaceiro.recovery",
+        "hit": "animation.fendas.quebra_jura_trapaceiro.hit",
+        "death": "animation.fendas.quebra_jura_trapaceiro.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "controller.animation.quebra_jura_trapaceiro.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.quebra_jura_trapaceiro_base",
+        "controller.render.quebra_jura_trapaceiro_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#8b8296",
+        "overlay_color": "#8dffb0"
+      }
+    }
+  }
+}

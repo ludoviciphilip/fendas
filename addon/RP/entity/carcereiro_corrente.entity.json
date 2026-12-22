@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:carcereiro_corrente",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/carcereiro_corrente",
+        "glow": "textures/entity/carcereiro_corrente_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.carcereiro_corrente"
+      },
+      "animations": {
+        "idle": "animation.fendas.carcereiro_corrente.idle",
+        "move": "animation.fendas.carcereiro_corrente.move",
+        "windup": "animation.fendas.carcereiro_corrente.windup",
+        "attack": "animation.fendas.carcereiro_corrente.attack",
+        "recovery": "animation.fendas.carcereiro_corrente.recovery",
+        "hit": "animation.fendas.carcereiro_corrente.hit",
+        "death": "animation.fendas.carcereiro_corrente.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "controller.animation.carcereiro_corrente.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.carcereiro_corrente_base",
+        "controller.render.carcereiro_corrente_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#2a3a5a",
+        "overlay_color": "#c07a48"
+      }
+    }
+  }
+}

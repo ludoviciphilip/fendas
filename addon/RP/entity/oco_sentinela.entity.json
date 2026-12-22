@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:oco_sentinela",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/oco_sentinela",
+        "glow": "textures/entity/oco_sentinela_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.oco_sentinela"
+      },
+      "animations": {
+        "idle": "animation.fendas.oco_sentinela.idle",
+        "move": "animation.fendas.oco_sentinela.move",
+        "windup": "animation.fendas.oco_sentinela.windup",
+        "attack": "animation.fendas.oco_sentinela.attack",
+        "recovery": "animation.fendas.oco_sentinela.recovery",
+        "hit": "animation.fendas.oco_sentinela.hit",
+        "death": "animation.fendas.oco_sentinela.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "controller.animation.oco_sentinela.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.oco_sentinela_base",
+        "controller.render.oco_sentinela_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#4f8f7c",
+        "overlay_color": "#e08a3c"
+      }
+    }
+  }
+}

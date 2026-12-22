@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:quebra_jura_arqueiro",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/quebra_jura_arqueiro",
+        "glow": "textures/entity/quebra_jura_arqueiro_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.quebra_jura_arqueiro"
+      },
+      "animations": {
+        "idle": "animation.fendas.quebra_jura_arqueiro.idle",
+        "move": "animation.fendas.quebra_jura_arqueiro.move",
+        "windup": "animation.fendas.quebra_jura_arqueiro.windup",
+        "attack": "animation.fendas.quebra_jura_arqueiro.attack",
+        "recovery": "animation.fendas.quebra_jura_arqueiro.recovery",
+        "hit": "animation.fendas.quebra_jura_arqueiro.hit",
+        "death": "animation.fendas.quebra_jura_arqueiro.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "controller.animation.quebra_jura_arqueiro.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.quebra_jura_arqueiro_base",
+        "controller.render.quebra_jura_arqueiro_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#6d6478",
+        "overlay_color": "#8dffb0"
+      }
+    }
+  }
+}

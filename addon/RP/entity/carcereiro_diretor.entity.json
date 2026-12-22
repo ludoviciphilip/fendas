@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:carcereiro_diretor",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/carcereiro_diretor",
+        "glow": "textures/entity/carcereiro_diretor_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.carcereiro_diretor"
+      },
+      "animations": {
+        "idle": "animation.fendas.carcereiro_diretor.idle",
+        "move": "animation.fendas.carcereiro_diretor.move",
+        "windup": "animation.fendas.carcereiro_diretor.windup",
+        "attack": "animation.fendas.carcereiro_diretor.attack",
+        "recovery": "animation.fendas.carcereiro_diretor.recovery",
+        "hit": "animation.fendas.carcereiro_diretor.hit",
+        "death": "animation.fendas.carcereiro_diretor.death"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          {
+            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
+          },
+          {
+            "controller.animation.carcereiro_diretor.acao": "query.is_alive"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.carcereiro_diretor_base",
+        "controller.render.carcereiro_diretor_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#c07a48",
+        "overlay_color": "#6fd0ff"
+      }
+    }
+  }
+}
