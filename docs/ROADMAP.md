@@ -128,6 +128,10 @@ Diário em constelação, pistas no mundo, sonhos, votação do grupo e uma prim
 **Tipos de arma (decisão do Luis):** cada tipo tem golpes e animações próprios; uma arma nova só escolhe o tipo e já herda tudo.
 Algumas armas especiais terão golpes exclusivos, mais adiante. Tipos citados: espada longa, espada curta, adaga, machado,
 machadinha, alabarda, lança, luvas "etc". Hoje existem seis famílias em `combat.ts`: espada, machado, maça, lança, tridente e punhos.
+Tipos aprovados (Luis, 2026-12-22): espada longa, espada curta, adaga, katana, machado, machadinha, alabarda, lança, maça, tridente, luvas.
+- **Katana:** tipo separado da espada longa, com golpes próprios, e escala mais com Destreza do que ela.
+- Golpes por tipo: sequência leve, pesado, ataque correndo, ataque depois da esquiva e golpe carregado.
+- Testar já no piloto: alcance diferente por tipo (a alabarda depende disso). Depois da espada longa: adaga e alabarda.
 Ordem: piloto com a espada (animações, variações e câmera), aprovação do Luis em jogo, outros tipos, magias e habilidades,
 e uma luta de chefe modelo (proposta: Rei Sitiado).
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
