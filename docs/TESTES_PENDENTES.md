@@ -42,9 +42,9 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 
 ## 8. Espada longa (0.13.2), em terceira pessoa
 - [x] Momento do dano, golpes de correr, esquiva e carregado aprovados (Luis, 22/12, com vídeos).
-- [ ] Os três golpes leves, o giro e o pesado foram refeitos com o corpo inteiro. Ainda parecem travados?
-- [ ] O giro fecha a volta sem salto no fim?
-- [ ] O rastro acompanha a lâmina? (encaixe medido no vídeo das 18h42)
+- [x] (Luis aprovou a espada em geral, 22/12) Os três golpes leves, o giro e o pesado foram refeitos com o corpo inteiro. Ainda parecem travados?
+- [x] (Luis aprovou a espada em geral, 22/12) O giro fecha a volta sem salto no fim?
+- [x] (Luis aprovou a espada em geral, 22/12) O rastro acompanha a lâmina? (encaixe medido no vídeo das 18h42)
 - [ ] Machado e maça: o rastro também mudou; os golpes ainda são os antigos.
 - [ ] O terreno em -768, 150 emenda bem com o resto?
 
