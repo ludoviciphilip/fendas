@@ -51,7 +51,7 @@ for i in LUZES:
             "minecraft:geometry": "minecraft:geometry.full_block",
             "minecraft:material_instances": {"*": {"texture": "fendas_vazio", "render_method": "alpha_test", "ambient_occlusion": False, "face_dimming": False}},
             "minecraft:collision_box": False, "minecraft:selection_box": False,
-            "minecraft:light_emission": 13, "minecraft:light_dampening": 0, "minecraft:replaceable": {},
+            "minecraft:light_emission": 15, "minecraft:light_dampening": 0, "minecraft:replaceable": {},
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 0}, "minecraft:destructible_by_explosion": {"explosion_resistance": 0}}}})
     bj["fendas:" + i] = {"textures": "fendas_vazio", "sound": "glass"}
 w(RP / "blocks.json", bj)

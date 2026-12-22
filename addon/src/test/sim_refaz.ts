@@ -68,7 +68,7 @@ async function run(raca: string) {
         (bot as unknown as { disconnect(): void }).disconnect();
         check("entradas livres", livres.length === L.places.filter((q) => q.role).length, L.places.filter((q) => q.role && !livres.includes(q)).map((q) => q.id).join(","));
       }
-      const it = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: 45 });
+      const it = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: VILA_LAYOUTS[raca]?.footprint ?? 36 });
       check("sem itens caídos", it.length === 0, it.slice(0, 6).map((e) => (e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId + "@" + Math.round(Math.hypot(e.location.x - c.x, e.location.z - c.z))).join(","));
     });
   }

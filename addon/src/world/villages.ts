@@ -42,7 +42,7 @@ import { countItem, takeItem } from "../ui/menu";
 import { registerStructureType, StructureTypeDef, structureSites } from "./placement";
 import { VilaLayout, buildLayout, localToVila } from "./estruturas";
 import { VILA_LAYOUTS } from "./vila_layouts";
-import { acenderVila, startAtmosfera } from "./atmosfera";
+import { acenderVila, reforcarLuzes, startAtmosfera } from "./atmosfera";
 import { awaitJob, withArea } from "../realm/arquipelago";
 import { CHAINS, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import { RACE_CHAIN_ORDER } from "../quests/side_quests";
@@ -1544,7 +1544,9 @@ export function registerVillage(plan: VillagePlan) {
       if (plan.layout) {
         const lr = rng(hashStr(siteId + ":layout"));
         yield* buildLayout(dim, center, plan.layout, { seed: hashStr(siteId), rnd: () => lr.next(), plants: VILA_PLANTS[plan.raceId] ?? VILA_PLANTS.padrao, loot: VILA_LOOT[plan.raceId] ?? {}, fillChest: (pos, items) => fillChest(dim, pos, items, lr) });
-        acenderVila(dim, center, plan.raceId);
+        const luzes = acenderVila(dim, center, plan.raceId);
+        const reforco = yield* reforcarLuzes(dim, center, plan.layout);
+        log(`luzes ${plan.raceId}: ${luzes} coloridas + ${reforco} reforços`);
         return;
       }
       const groundY = Math.round(center.y) - 1;

@@ -1,9 +1,9 @@
 // ======================= ATMOSFERA DAS VILAS (v0.11.14) =======================
 // Neblina por jogador (/fog push com RP/fogs/vila_*.json), luz colorida (blocos fendas:luz_*, cor no Vibrant
 // Visuals) e partículas enviadas só a quem está na vila. Dados gerados por scripts/gen_atmos.py.
-import { Dimension, Player, Vector3, system, world } from "@minecraft/server";
+import { Block, BlockVolume, Dimension, Player, Vector3, system, world } from "@minecraft/server";
 import { COL, RGBA, distXZ, fxFor, isOverworld, log, rand } from "../core/util";
-import type { VilaLayout } from "./estruturas";
+import { localToVila, type VilaLayout } from "./estruturas";
 import { VILA_LAYOUTS } from "./vila_layouts";
 
 interface Halo {
@@ -121,6 +121,67 @@ export function acenderVila(dim: Dimension, center: Vector3, race: string): numb
       }
       break;
     }
+  }
+  return n;
+}
+
+// ---- reforço (v0.11.17): o motor não deixa mudar a força das luzes vanilla, então cada luz fraca ganha
+// uma fendas:luz_* (força 15, invisível, mesma cor) no ar ao lado. A disposição das peças não muda. ----
+const VELAS = ["", "white_", "orange_", "magenta_", "light_blue_", "yellow_", "lime_", "pink_", "gray_", "light_gray_", "cyan_", "purple_", "blue_", "brown_", "green_", "red_", "black_"].map((c) => `minecraft:${c}candle`);
+const COBRE = ["", "exposed_", "weathered_", "oxidized_"].flatMap((c) => [c, "waxed_" + c]).flatMap((c) => [`minecraft:${c}copper_bulb`, `minecraft:${c}copper_lantern`]);
+const FRACAS: Record<string, string> = {};
+for (const [luz, ids] of [
+  ["fendas:luz_teal", ["soul_lantern", "soul_torch", "soul_campfire"]],
+  ["fendas:luz_violeta", ["amethyst_cluster", "large_amethyst_bud", "crying_obsidian"]],
+  ["fendas:luz_turquesa", ["glow_lichen", "sea_pickle"]],
+  ["fendas:luz_fria", ["end_rod"]],
+  ["fendas:luz_ambar", ["lantern", "torch", "campfire", "magma"]],
+] as [string, string[]][])
+  for (const i of ids) FRACAS["minecraft:" + i] = luz;
+for (const i of [...VELAS, ...COBRE]) FRACAS[i] = "fendas:luz_ambar";
+const LUZES = ["teal", "violeta", "turquesa", "fria", "ambar"].map((c) => "fendas:luz_" + c);
+/** distância mínima entre reforços: luz 15 alcança longe, então um por grupinho basta */
+const REFORCO_DIST = 4;
+
+/** a luz está acesa? (vela/lâmpada apagada, fogueira extinta e pepino morto não contam) */
+function acesa(b: Block): boolean {
+  const st = b.permutation.getAllStates();
+  return st.lit !== false && st.extinguished !== true && st.dead_bit !== true;
+}
+
+/** procura as luzes fracas de todas as peças da vila e reforça cada uma; devolve quantas acendeu */
+export function* reforcarLuzes(dim: Dimension, center: Vector3, L: VilaLayout): Generator<void, number, void> {
+  const cx = Math.round(center.x - 0.5), cz = Math.round(center.z - 0.5), gy = Math.round(center.y) - 1;
+  const postas: Vector3[] = [];
+  const longe = (q: Vector3) => postas.every((o) => Math.hypot(o.x - q.x, o.y - q.y, o.z - q.z) >= REFORCO_DIST);
+  const vols = L.places.map((p) => {
+    const a = localToVila(p, 0, 0), e = localToVila(p, p.size[0] - 1, p.size[2] - 1);
+    const y = gy + (p.dy ?? 0);
+    return new BlockVolume({ x: cx + Math.min(a.dx, e.dx), y, z: cz + Math.min(a.dz, e.dz) }, { x: cx + Math.max(a.dx, e.dx), y: y + p.size[1] - 1, z: cz + Math.max(a.dz, e.dz) });
+  });
+  const acha = (v: BlockVolume, ids: string[]) => [...dim.getBlocks(v, { includeTypes: ids }, true).getBlockLocationIterator()];
+  let n = 0;
+  for (const v of vols) {
+    try {
+      postas.push(...acha(v, LUZES)); // as de acenderVila e as de uma obra anterior
+    } catch {}
+    yield;
+  }
+  for (const v of vols) {
+    try {
+      for (const pos of acha(v, Object.keys(FRACAS))) {
+        const b = dim.getBlock(pos);
+        if (!b || !longe(pos) || !acesa(b)) continue;
+        const ar = [b.above(1), b.north(1), b.south(1), b.east(1), b.west(1), b.below(1)].find((q) => q?.isAir);
+        if (!ar) continue;
+        ar.setType(FRACAS[b.typeId]);
+        postas.push({ x: ar.x, y: ar.y, z: ar.z });
+        n++;
+      }
+    } catch (e) {
+      log("atmosfera: reforço falhou", String(e));
+    }
+    yield;
   }
   return n;
 }
