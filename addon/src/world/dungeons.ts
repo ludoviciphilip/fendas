@@ -324,7 +324,7 @@ export const THEMES: DungeonTheme[] = [
     displayName: "Mina do Deserto",
     biomePrefer: ["desert"],
     biomeAvoid: ["jungle", "snow", "frozen", "ice", "swamp"],
-    palette: { wall: "minecraft:sandstone", floor: "minecraft:smooth_sandstone", accent: "minecraft:chiseled_sandstone", light: "minecraft:lantern" },
+    palette: { wall: "minecraft:sandstone", floor: "minecraft:smooth_sandstone", accent: "minecraft:chiseled_sandstone", light: "minecraft:ochre_froglight" },
     miniboss: "verme_dunas",
     hpBoost: 2.2, // verme_dunas não é miniboss "oficial" em enemies.ts — reforçado para servir de guardião da sala final
     mobPool: ["esqueleto_ruina", "morto_ruina"],
@@ -335,7 +335,7 @@ export const THEMES: DungeonTheme[] = [
     id: "dungeon_cripta_afundada",
     displayName: "Cripta Afundada",
     biomePrefer: ["swamp", "dark_forest", "forest", "plains"], // última opção: tema genérico que aceita quase qualquer bioma seco
-    palette: { wall: "minecraft:mud_bricks", floor: "minecraft:packed_mud", accent: "minecraft:deepslate_bricks", light: "minecraft:soul_lantern" },
+    palette: { wall: "minecraft:mud_bricks", floor: "minecraft:packed_mud", accent: "minecraft:deepslate_bricks", light: "minecraft:verdant_froglight" },
     miniboss: "cleriga_corrompida",
     mobPool: ["cultista_iniciado", "fanatico_adaga"],
     trapBlock: "minecraft:magma",
