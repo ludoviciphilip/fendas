@@ -34,11 +34,11 @@ PECAS = {
 MURO = {"stone_bricks": 4, "cracked_stone_bricks": 4, "cobblestone": 3, "andesite": 1, "tuff_bricks": 6, "tuff": 3, "cobbled_deepslate": 4}
 MUSGO = {"mossy_stone_bricks": 4, "mossy_cobblestone": 4, "tuff_bricks": 3, "tuff": 2}
 BASE = {"tuff_bricks": 3, "cobbled_deepslate": 3, "deepslate_bricks": 2, "mossy_cobblestone": 2, "tuff": 1}
-ENTULHO = {"cobblestone": 6, "stone_bricks": 3, "andesite": 3, "cracked_stone_bricks": 2, "mossy_cobblestone": 2, "tuff": 1}
+ENTULHO = {"cobblestone": 4, "stone_bricks": 1, "andesite": 1, "cracked_stone_bricks": 2, "mossy_cobblestone": 2, "tuff": 3, "cobbled_deepslate": 4}
 TRONO = {"deepslate_bricks": 7, "cracked_deepslate_bricks": 3, "deepslate_tiles": 3, "cobbled_deepslate": 2, "tuff_bricks": 1}
 DOMO = {"deepslate_tiles": 5, "cracked_deepslate_tiles": 3, "cobbled_deepslate": 3, "tuff_bricks": 1}
 NERVURA = {"polished_blackstone_bricks": 4, "cracked_polished_blackstone_bricks": 1}
-PATIO = {"cobblestone": 3, "mossy_cobblestone": 3, "coarse_dirt": 3, "moss_block": 2, "andesite": 2, "cracked_stone_bricks": 1, "podzol": 1}
+PATIO = {"cobblestone": 1, "mossy_cobblestone": 2, "coarse_dirt": 5, "moss_block": 2, "tuff": 1, "podzol": 4}
 PEDRA_ESC = {"stone_bricks": "stone_brick_stairs", "cobblestone": "stone_stairs", "andesite": "andesite_stairs",
              "mossy_stone_bricks": "mossy_stone_brick_stairs", "mossy_cobblestone": "mossy_cobblestone_stairs"}
 LAJES = ("cobblestone_slab", "stone_brick_slab", "andesite_slab", "mossy_cobblestone_slab")
@@ -140,7 +140,7 @@ def chao(c):
     for z in range(-39, -1):
         for x in range(2, 9):
             if _h(x, z, 3) < (.85 if 3 <= x <= 7 else .4):
-                c.set(x, 0, z, _peso({"andesite": 3, "cracked_stone_bricks": 2, "cobblestone": 3, "coarse_dirt": 2}, _h(x, z, 4)))
+                c.set(x, 0, z, _peso({"tuff": 2, "cracked_stone_bricks": 2, "cobblestone": 2, "coarse_dirt": 5}, _h(x, z, 4)))
             elif z < -27:
                 c.set(x, 0, z, "coarse_dirt")
             for y in (-2, -1):
@@ -154,6 +154,8 @@ def alt_muro(lado, t):
     for (l, centro, larg, fundo) in ((1, 8, 7, 3), (2, -12, 6, 4), (3, -4, 9, 3), (0, -18, 2, 6), (0, 25, 2, 7)):
         if l == lado and abs(t - centro) < larg:
             h = min(h, fundo + abs(t - centro) * 5 // larg + int(_h(t, l) * 2))
+    if lado == 0 and 7 <= abs(t - 5) <= 12:  # ombreiras altas e desiguais que emolduram a brecha
+        h += 4 - abs(abs(t - 5) - 9) + (1 if t < 5 else 0)
     return h
 
 
@@ -624,7 +626,7 @@ def trono(c):
             # nervuras externas e colunata do tambor
             if pil < 1.15 and d >= RO:
                 for y in range(-SUB, 16):
-                    c.set(x, y, z, _peso(NERVURA, _h(x, y, z, 122)))
+                    c.set(x, y, z, _peso({"tuff_bricks": 3, "polished_tuff": 1, "deepslate_bricks": 1}, _h(x, y, z, 122)))
                 c.esc(x, 16, z, "polished_blackstone_brick_stairs", ("w" if dx > 0 else "e") if abs(dx) > abs(dz) else ("n" if dz > 0 else "s"))
             for y in range(9, 15):
                 if d < RO and pil < 1.35:
