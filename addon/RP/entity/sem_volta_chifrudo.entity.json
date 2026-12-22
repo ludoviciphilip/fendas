@@ -22,6 +22,11 @@
         "recovery": "animation.fendas.sem_volta_chifrudo.recovery",
         "hit": "animation.fendas.sem_volta_chifrudo.hit",
         "death": "animation.fendas.sem_volta_chifrudo.death",
+        "charge_start": "animation.fendas.sem_volta_chifrudo.charge_start",
+        "charge": "animation.fendas.sem_volta_chifrudo.charge",
+        "charge_hit": "animation.fendas.sem_volta_chifrudo.charge_hit",
+        "swipe_windup": "animation.fendas.sem_volta_chifrudo.swipe_windup",
+        "swipe_attack": "animation.fendas.sem_volta_chifrudo.swipe_attack",
         "acao": "controller.animation.sem_volta_chifrudo.acao"
       },
       "scripts": {

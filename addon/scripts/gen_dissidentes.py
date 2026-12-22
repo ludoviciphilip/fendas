@@ -33,14 +33,18 @@ ACOES = {1: "windup", 2: "attack", 3: "recovery", 4: "hit", 5: "death"}
 # corrida até o jogador (clipes charge_start, charge, charge_hit): de, até (blocos), dano, tempos em s, nível de velocidade
 INVESTIDA = {"sem_volta_chifrudo": dict(min=6, max=20, dmg=13, start=.7, hit=.6, impacto=.25, dura=3, cd=7, vel=4)}
 ACOES_INV = {6: "charge_start", 7: "charge", 8: "charge_hit"}
+# segundo golpe de perto (clipes swipe_windup, swipe_attack): dano por impacto, tempos em s
+SEGUNDO = {"sem_volta_chifrudo": dict(range=4, dmg=7, windup=.5, attack=.5, impactos=[.15, .38])}
+ACOES_SEG = {9: "swipe_windup", 10: "swipe_attack"}
 
-prontos, investe = [], {}
+prontos, investe, segundo = [], {}, {}
 for i, (nome, vida, vel, (lar, alt), tipo, alc, raio, dano, w, a, r, cor, xp, ovo) in D.items():
     if anim_lib.bb_manifest(i) is None:
         continue
     prontos.append(i)
     if i in INVESTIDA and set(ACOES_INV.values()) <= set(anim_lib.bb_manifest(i)["animations"]): investe[i] = INVESTIDA[i]
-    A.write_entity_full(i, SimpleNamespace(ident=f"geometry.fendas.{i}"), None, {"idle": None, "move": None}, {}, {**ACOES, **(ACOES_INV if i in investe else {})}, spawn_egg=ovo)
+    if i in SEGUNDO and set(ACOES_SEG.values()) <= set(anim_lib.bb_manifest(i)["animations"]): segundo[i] = SEGUNDO[i]
+    A.write_entity_full(i, SimpleNamespace(ident=f"geometry.fendas.{i}"), None, {"idle": None, "move": None}, {}, {**ACOES, **(ACOES_INV if i in investe else {}), **(ACOES_SEG if i in segundo else {})}, spawn_egg=ovo)
     comps = {
         **A.base_targeting(24, 24),
         "minecraft:attack": {"damage": 0},  # o dano sai do script, sincronizado com o golpe
@@ -62,13 +66,13 @@ for i, (nome, vida, vel, (lar, alt), tipo, alc, raio, dano, w, a, r, cor, xp, ov
         comps["minecraft:behavior.avoid_mob_type"] = {"priority": 1, "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 6, "sprint_speed_multiplier": 1.2}]}
     else:
         comps["minecraft:behavior.melee_attack"] = {"priority": 3, "speed_multiplier": 1.0, "track_target": True}
-    A.write_bp(i, comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 8], "default": 0, "client_sync": True}}})
+    A.write_bp(i, comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 10], "default": 0, "client_sync": True}}})
 
 L = ["// GERADO por scripts/gen_dissidentes.py: não editar à mão.",
-     'export interface Dissidente { name: string; type: string; kind: "melee" | "ranged" | "aoe" | "pull"; range: number; radius: number; dmg: number; windup: number; attack: number; recovery: number; cor: "sombra" | "sangue" | "feerico" | "natureza" | "vento" | "fogo"; xp: number; vida: number; investida?: { min: number; max: number; dmg: number; start: number; hit: number; impacto: number; dura: number; cd: number; vel: number } }',
+     'export interface Dissidente { name: string; type: string; kind: "melee" | "ranged" | "aoe" | "pull"; range: number; radius: number; dmg: number; windup: number; attack: number; recovery: number; cor: "sombra" | "sangue" | "feerico" | "natureza" | "vento" | "fogo"; xp: number; vida: number; investida?: { min: number; max: number; dmg: number; start: number; hit: number; impacto: number; dura: number; cd: number; vel: number }; segundo?: { range: number; dmg: number; windup: number; attack: number; impactos: number[] } }',
      "/** só os que já têm modelo; tempos em segundos */", "export const DISSIDENTES: Record<string, Dissidente> = {"]
 for i in prontos:
     nome, vida, _, _, tipo, alc, raio, dano, w, a, r, cor, xp, _ = D[i]
-    L.append(f'  {i}: {{ name: "{nome}", type: "fendas:{i}", kind: "{tipo}", range: {alc}, radius: {raio}, dmg: {dano}, windup: {w}, attack: {a}, recovery: {r}, cor: "{cor}", xp: {xp}, vida: {vida}{", investida: " + json.dumps(investe[i]) if i in investe else ""} }},')
+    L.append(f'  {i}: {{ name: "{nome}", type: "fendas:{i}", kind: "{tipo}", range: {alc}, radius: {raio}, dmg: {dano}, windup: {w}, attack: {a}, recovery: {r}, cor: "{cor}", xp: {xp}, vida: {vida}{", investida: " + json.dumps(investe[i]) if i in investe else ""}{", segundo: " + json.dumps(segundo[i]) if i in segundo else ""} }},')
 (Path(__file__).resolve().parent.parent / "src/world/dissidentes_dados.ts").write_text("\n".join(L + ["};", ""]))
 print("dissidentes prontos:", len(prontos), "/", len(D))

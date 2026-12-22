@@ -42,6 +42,8 @@ interface Move {
   range: number; // alcance de ativação/dano
   dmg: number;
   radius?: number; // aoe
+  /** ticks de cada impacto depois do início do golpe (padrão: um só, a 40%) */
+  impactos?: number[];
   minPhase?: number; // só disponível a partir dessa fase (fendas:fase)
   cd: number; // cooldown pós-recovery até poder agir de novo
   color: RGBA;
@@ -283,6 +285,11 @@ for (const [id, d] of Object.entries(DISSIDENTES))
       golpe: { acaoWindup: 7, acaoAttack: 8, windup: 0, attack: T(d.investida.hit), recovery: 0, kind: "aoe", range: d.range, radius: d.radius || d.range, dmg: d.investida.dmg, cd: 0, color: COL[d.cor] },
     },
   };
+for (const [id, d] of Object.entries(DISSIDENTES))
+  if (d.segundo) {
+    const q = d.segundo;
+    ENEMY_AI[id].moves.push({ acaoWindup: 9, acaoAttack: 10, acaoRecovery: 3, windup: T(q.windup), attack: T(q.attack), recovery: T(d.recovery * 0.7), impactos: q.impactos.map(T), kind: "melee", range: q.range, dmg: q.dmg, cd: T(0.6), color: COL[d.cor] });
+  }
 
 // ---------------- estado por inimigo (em memória, como marks em combat.ts) ----------------
 interface AiState {
@@ -595,7 +602,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     st.stage = "attack";
     st.until = t + move.attack;
     setAcao(e, move.acaoAttack);
-    golpeia(e, move, Math.round(move.attack * 0.4));
+    for (const i of move.impactos ?? [Math.round(move.attack * 0.4)]) golpeia(e, move, i);
     specialOnAttack(kind, e, st.moveIdx);
     return;
   }

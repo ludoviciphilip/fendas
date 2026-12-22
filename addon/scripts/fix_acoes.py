@@ -30,6 +30,8 @@ for f in sorted((RP / "entity").glob("*.json")):
 for f, ids in segura.items():
     d = load(f)
     for i in ids:
+        # a corrida no jogo é mais rápida que a passada do clipe (4,7 blocos/s): acelera o galope para as patas não deslizarem
+        if i.endswith(".charge"): d["animations"][i]["anim_time_update"] = "query.anim_time + query.delta_time * 1.5"
         if d["animations"][i].get("loop") is not True: d["animations"][i]["loop"] = "hold_on_last_frame"
     f.write_text(json.dumps(d, indent=1))
 if erros: sys.exit("ANIMAÇÕES QUEBRADAS:\n" + "\n".join(erros))

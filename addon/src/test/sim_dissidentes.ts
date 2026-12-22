@@ -51,6 +51,31 @@ async function run() {
       await wait(4);
       check(`${id}: morre`, !living(e));
     }
+    // investida e segundo golpe: o alvo começa longe e depois fica parado perto
+    for (const [id, d] of Object.entries(DISSIDENTES)) {
+      if (!d.investida) continue;
+      for (const e of dim.getEntities({ tags: ["fendas_mob"], location: o, maxDistance: 40 })) e.remove();
+      p.addEffect("resistance", 1200, { amplifier: 3, showParticles: false });
+      p.teleport({ x: o.x - 11.5, y: 200, z: o.z + 0.5 });
+      const e = spawnMob(dim, id, { x: o.x + 5.5, y: 200, z: o.z + 0.5 }, { tag: "fendas_teste" });
+      if (!e) continue;
+      const visto = new Set<number>();
+      let vmax = 0, ant = e.location, danoCorrida = 0, h0 = hp();
+      for (let k = 0; k < 400; k += 2) {
+        await wait(2);
+        if (!living(e)) break;
+        const a = Number(e.getProperty("fendas:acao"));
+        visto.add(a);
+        if (a === 7) vmax = Math.max(vmax, distXZ(e.location, ant) * 10);
+        ant = e.location;
+        if (a === 8) danoCorrida += Math.max(0, h0 - hp());
+        h0 = hp();
+        if (h0 < 12) p.getComponent("minecraft:health")?.resetToMaxValue(), (h0 = hp());
+      }
+      check(`${id}: investida completa`, [6, 7, 8].every((q) => visto.has(q)) && danoCorrida > 0, `ações ${[...visto].join(",")}, até ${vmax.toFixed(1)} blocos/s, dano ${danoCorrida.toFixed(1)}`);
+      if (d.segundo) check(`${id}: usa os dois golpes de perto`, [1, 2, 9, 10].every((q) => visto.has(q)));
+      e.remove();
+    }
     for (const id of Object.keys(BANDOS)) if (BANDOS[id].comuns.every((q) => q in DISSIDENTES)) {
       const g = spawnBando(dim, id, { x: o.x + 5, y: 200, z: o.z + 5 }, "fendas_teste");
       check(`bando ${id}`, g.length >= 2, g.map((e) => e.typeId.slice(7)).join(","));
