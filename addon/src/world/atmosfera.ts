@@ -265,7 +265,7 @@ export function ergueFeixe(dim: Dimension, arte: string, center: Vector3): numbe
   let n = 0;
   for (let y = y0; y <= FEIXE_TOPO; y++) {
     const b = dim.getBlock({ x, y, z });
-    if (!b?.isAir) continue;
+    if (!b || !(b.isAir || LUZES.includes(b.typeId))) continue; // o reforço de luz da ponta ocupa o primeiro bloco
     b.setPermutation(BlockPermutation.resolve("fendas:feixe", { "fendas:fase": y & 3, "fendas:fraco": Math.max(0, 6 - Math.floor((FEIXE_TOPO - y) / DEGRAU)) }));
     n++;
   }
