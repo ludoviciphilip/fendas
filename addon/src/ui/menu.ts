@@ -2,6 +2,7 @@ import { ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
 import { Linha, escolhe } from "./escolha";
+import { Estrela, diario } from "./diario";
 import { ATTR_KEYS, ATTR_NAMES, AttrKey, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
@@ -263,8 +264,28 @@ function ficha(p: Player) {
   return lines.join("\n");
 }
 
+/** primeira aba do Diário: a ficha na direita e um menu em cada estrela */
+function paginaEu(p: Player) {
+  const d = getData(p);
+  const texto = ficha(p);
+  const item = (nome: string, abre: () => Promise<void>, luz: Estrela["luz"] = "acesa"): Estrela => ({ nome, luz, figura: "dcc2", texto, abre });
+  return {
+    nome: "Diário do Andarilho",
+    estrelas: [
+      item(d.pts > 0 ? `Atributos (${d.pts})` : "Atributos", () => attrMenu(p), d.pts > 0 ? "nova" : "acesa"),
+      item(d.cls ? "Habilidades e Memória" : "Escolher Origem", () => (d.cls ? memoryMenu(p) : classMenu(p)), d.cls ? "acesa" : "nova"),
+      item("Missões do Quadro", () => questList(p, false)),
+      item("Povos e reputação", () => povosMenu(p)),
+      item("Ofícios", () => oficiosMenu(p, () => openDiario(p)), d.mestre ? "acesa" : "nova"),
+      item("Opções", () => optionsMenu(p)),
+      item("Como jogar", () => helpMenu(p)),
+    ],
+  };
+}
+
 export async function openDiario(p: Player): Promise<void> {
   const d = getData(p);
+  if (!d.uiPadrao) return diario(p, () => paginaEu(p));
   const f = new Janela()
     .title("Diário do Andarilho")
     .body(ficha(p))

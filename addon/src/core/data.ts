@@ -72,6 +72,9 @@ export interface PlayerData {
   ambient?: boolean;
   /** conversas na janela padrão do Minecraft em vez da tela do Fendas (Opções) */
   uiPadrao?: boolean;
+  /** pistas descobertas e ainda não lidas (quests/pistas.ts) */
+  pistas?: string[];
+  pistasNovas?: string[];
 }
 
 export const DATA_VERSION = 1;

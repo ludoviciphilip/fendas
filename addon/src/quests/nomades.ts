@@ -11,6 +11,7 @@ import { RACES, RACE_BY_ID } from "../races/defs";
 import { BANDOS, bandosPara, nearAnyVillage, nearWorldSpawn, pickSpawnSpot, spawnBando } from "../world/enemies";
 import { conversa, retratoNpc } from "../ui/dialogo";
 import { groundSpot, rumo } from "./chains";
+import { ouviuBoato } from "./pistas";
 import { ADEUS, BOATOS, HISTORIAS, Historia, MOTIVO, boatoDe, historiaDe } from "./nomades_historias";
 
 type Estado = "estrada" | "cerco" | "busca" | "volta" | "partiu";
@@ -279,7 +280,9 @@ async function fala(p: Player, n: Nomade, junto: boolean, papel: number) {
     const h = histDe(n);
     const ret = retratoNpc(RACE_BY_ID.get(n.raca)!.idx, papel);
     if (junto) {
-      await conversa(p, `Viaja com ${n.nome}`, `${c}"${rand.pick([...RACE_BY_ID.get(n.raca)!.talk, boatoDe(rand.int(0, BOATOS.length - 1), n.raca)])}"`, ["§7Boa viagem"], ret);
+      const i = rand.chance(0.4) ? rand.int(0, BOATOS.length - 1) : -1;
+      if (i >= 0) ouviuBoato(p, i);
+      await conversa(p, `Viaja com ${n.nome}`, `${c}"${i >= 0 ? boatoDe(i, n.raca) : rand.pick(RACE_BY_ID.get(n.raca)!.talk)}"`, ["§7Boa viagem"], ret);
     } else if (n.estado === "cerco") {
       msg(p, `${c}${n.nome}: §f"Depois a gente se apresenta! Atrás de você!"`);
     } else if (n.estado === "estrada") {
@@ -288,6 +291,7 @@ async function fala(p: Player, n: Nomade, junto: boolean, papel: number) {
         const r = await conversa(p, nome, c + corpo, [n.cap ? "E agora, o que houve?" : "Você parece ter perdido alguma coisa", "Que notícias você traz?", "§7Boa viagem"], ret);
         if (r === 1) {
           corpo = `"${boatoDe(n.boato, n.raca)}"`;
+          ouviuBoato(p, n.boato);
           continue;
         }
         if (r !== 0 || n.estado !== "estrada") return;
@@ -416,6 +420,20 @@ export function encontro(p: Player, chance = CHANCE): Nomade | undefined {
 }
 
 /** página "Gente da estrada" do Diário: anotação do personagem + resumo em linguagem direta */
+/** uma entrada por pessoa encontrada: primeiro as histórias em aberto (com `sei`), depois quem já seguiu viagem */
+export function encontrosDe(p: Player): { nome: string; texto: string; sei?: string }[] {
+  const meus = nomades().filter((n) => n.donos.includes(p.id)).sort((a, b) => b.t - a.t);
+  const aberta = (n: Nomade) => n.estado === "busca" || n.estado === "volta";
+  return [
+    ...meus.filter(aberta).map((n) => {
+      const h = histDe(n);
+      const q = n.estado === "busca" ? n.alvo! : n.pos;
+      const onde = `a uns ${Math.round(distXZ(p.location, q) / 10) * 10} blocos ao ${rumo(q.x - p.location.x, q.z - p.location.z)}, perto de X ${Math.round(q.x)} Z ${Math.round(q.z)}`;
+      return { nome: n.nome, texto: texto(n, h.nota) + (n.estado === "volta" ? "\n\n" + texto(n, h.acha) : ""), sei: n.estado === "volta" ? `Encontrei. ${n.nome} espera ${onde}.` : h.tipo === "caca" ? `Quem levou está ${onde}. Vai ter luta.` : `O lugar fica ${onde}.` };
+    }),
+    ...meus.filter((n) => n.cap > 0 && !aberta(n)).map((n) => ({ nome: n.nome, texto: `${titulo(n)}. Perdeu ${n.vistas.map((v) => historiaDe(v, n.raca).coisa).join(", ")}.\n\n${n.cap >= MAX_CAP ? "Nos despedimos." : "Acho que ainda nos vemos."}` })),
+  ];
+}
 export function notasEstrada(p: Player): string {
   const meus = nomades().filter((n) => n.donos.includes(p.id));
   const out: string[] = [];

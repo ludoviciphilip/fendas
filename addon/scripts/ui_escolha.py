@@ -6,6 +6,8 @@ Os botões do formulário têm lugar fixo pelo índice, e alguns "botões" só c
   origem forg:  0-8 grade  | 9 confirmar | 10 voltar | 11 habilidade | 12-15 kit | 16 frase | 17 parada
 "parada": o controle só rola até onde existe algo para focar, então o fim de cada texto tem uma marca focável.
 """
+import ui_diario
+
 TEXTO = [0.91, 0.88, 0.8]
 DOURADO = [0.86, 0.69, 0.36]
 
@@ -93,6 +95,7 @@ def telas(g):
         return {**imagem("dlg_botao", ["100%", 19], layer=1), "controls": [{"t": {"type": "label", "text": txt, "size": ["default", "default"], "layer": 2, "color": DOURADO, "shadow": True}}]}
 
     return {
+        **ui_diario.telas({**locals()}),
         # ---------- modelos ----------
         "fesc_acao": dupla(lambda sel: [{"texto": nome(sel, size=["default", "default"])}], base="esc_marcado"),
         "fesc_volta": dupla(lambda sel: [{"texto": nome(sel, size=["default", "default"], color=[0.66, 0.66, 0.7])}]),

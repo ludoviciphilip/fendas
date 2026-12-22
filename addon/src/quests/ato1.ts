@@ -71,8 +71,8 @@ export function startAto1() {
         if (cur > prev) {
           sound(p.dimension, "random.levelup", p.location, 0.5, 1.6);
           if (cur < STEPS.length) {
-            showTitle(p, "§a✔ " + STEPS[prev]?.title, { subtitle: `§7Próximo: §e${STEPS[cur].title}`, fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 15 });
-            msg(p, `§6[Ato I] §e${STEPS[cur].title}§7 — ${STEPS[cur].how}`);
+            showTitle(p, "§6✦", { subtitle: "§7Uma estrela acendeu no Diário", fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 15 });
+            msg(p, "§6✦ §7Escrevi uma coisa nova no §fDiário§7, na página da Fenda.");
           } else showTitle(p, "§6Ato I concluído", { subtitle: "§7A Era II começou", fadeInDuration: 5, stayDuration: 70, fadeOutDuration: 15 });
         }
       } catch {}
