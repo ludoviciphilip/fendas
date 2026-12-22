@@ -196,7 +196,7 @@ def crystal(seed=0):
             return (hexc("a45cea"), True)
         if f == "down":
             return hexc("150e22")
-        if (u == 0 and v < H * .45) or (u == W - 1 and v > H * .7):
+        if (u == 0 and v < H * .3) or (u == W - 1 and v > H * .8):
             return (hexc("7a3cc0"), True)
         if abs(v - H // 2) <= 1 and u == W // 2:
             return (hexc("d9a0ff"), True)
@@ -538,7 +538,7 @@ def write(m, metals=()):
 
 
 # ================================================================ paleta
-EYE = {"E": "d27cff", "W": "f6d8ff", "k": "0e0b14"}
+EYE = {"E": "de8cff", "W": "fbe6ff", "k": "0e0b14"}
 SKIN, SKIN_L, DUST = "7d7a86", "9c99a4", "b2b0ba"
 
 
@@ -599,7 +599,7 @@ def walk(m, length, swing, extra, arm=None, ground=("dust", "saia", "cor", "pend
 def lamina():
     m = Model("desbotado_lamina")
     skeleton(m, 13, 14.5, (0, 24.2, -3.2), (5.4, 22.8, -1.8), (7.9, 18.4, -1.2), (9.2, 14.4, -3.4),
-             (4.2, 8.2, -1.6), (4.9, 2.6, .6))
+             (5.0, 8.3, -1.6), (6.0, 2.6, .6))
     m.bone("skirtF", "body", (0, 15, -2.6))
     m.bone("skirtB", "body", (0, 15, 2.6))
     m.bone("skirtR", "body", (3.8, 15, 0))
@@ -611,7 +611,7 @@ def lamina():
         m.bone(f"pend_{t}", f"{side}Forearm", (hx - .1 * s, hy + 1.6, hz - 2.0),
                tip=(hx - .1 * s, hy - 4, hz - 2.0))
 
-    CLOTH, HOOD, TUNIC = "4a4754", "403d49", "26252d"
+    CLOTH, HOOD, TUNIC = "4a4754", "403d49", "2e2c36"
     # tronco inclinado para a frente
     m.box("body", "quadril", (-3.8, 12.6, -2.2), (3.8, 16.0, 2.4), mott("2b2a31", seed=1))
     m.box("body", "ventre", (-3.6, 15.6, -2.9), (3.6, 20.0, 1.8), mott(TUNIC, seed=2), rot=[-10, 0, 0], pivot=[0, 15.6, 0])
@@ -660,7 +660,7 @@ def lamina():
                 "............",
                 "...dddddd...",
                 "............",
-                "............"], {**EYE, "k": "16121d", "d": "2e2a38"}, mott("4a4556", .7, 9), glow="EW")
+                "............"], {**EYE, "k": "16121d", "d": "2e2a38"}, mott("575164", .7, 9), glow="EW")
     m.box("head", "rosto", (-3.0, 24.2, -7.0), (3.0, 30.0, -2.0), per(mott("3a3644", seed=8), north=face))
     hood = mott(HOOD, 1.0, 11)
     m.box("head", "capuz_topo", (-4.4, 29.8, -7.6), (4.4, 32.0, .6), hood)
@@ -782,11 +782,11 @@ def lamina_anims(m):
     lunge = {"rightLeg": R(44, 0, 6), "rightShin": R(-52), "leftLeg": R(-24, 0, -6), "leftShin": R(-18)}
     mid = merge({"body": RP((-20, 12, 0), (0, -.5, -2.4)), "head": R(16, -8)}, lunge,
                 arms((.15, -.05, -1), (-.55, -.1, -.85), (-.15, -.25, -1), (.55, -.3, -.8),
-                      ((.25, .15, -.95), (0, 1, 0)), ((-.25, .15, -.95), (0, 1, 0))),
+                      ((-.45, .6, -.65), (0, 1, 0)), ((.45, .25, -.85), (0, 1, 0))),
                 cloth(30, -34, 10), hang(m, ch, 25))
     cross = merge({"body": RP((-26, -8, 0), (0, -.8, -2.8)), "head": R(22, 6)}, lunge,
-                  arms((-.45, -.55, -.7), (-.85, -.45, -.25), (.45, -.65, -.6), (.85, -.5, -.15),
-                       ((-.92, .2, -.35), (.2, 1, 0)), ((.92, -.15, -.35), (-.2, 1, 0))),
+                  arms((-.4, -.5, -.75), (-.95, -.25, -.2), (.4, -.65, -.65), (.95, -.35, -.1),
+                       ((-.8, .5, -.3), (.4, 1, 0)), ((.8, .4, -.4), (-.4, 1, 0))),
                   cloth(36, -40, 14), hang(m, ch, 32))
     clip(m, "attack", .25, [(0, start), (.1, mid), (.18, cross), (.25, cross)], ground=G,
          lag={"skirtB": .03, "pend_belt": .03})
@@ -823,7 +823,7 @@ def lamina_anims(m):
 def lanceiro():
     m = Model("desbotado_lanceiro")
     skeleton(m, 13, 14.5, (0, 24.6, -1.0), (5.8, 23.0, -.4), (8.4, 18.2, -.6), (9.4, 14.8, -3.2),
-             (4.4, 8.2, -1.2), (5.2, 2.6, .4))
+             (5.1, 8.3, -1.2), (6.2, 2.6, .4))
     m.bone("skirtF", "body", (0, 15, -2.6))
     m.bone("skirtB", "body", (0, 15, 2.6))
     m.bone("skirtR", "body", (4.0, 15, 0))
@@ -1077,7 +1077,7 @@ def pranteadora():
     m.bone("dust", "root", (0, 3, 0))
     m.bone("dust_head", "head", (3.5, 30, 1))
 
-    DRESS, DRESS_L = "34313c", "4a4653"
+    DRESS, DRESS_L = "3c3945", "534f5d"
     skin = mott("aba7b4", .5, 7)
     # tronco fino: corpete, cintura, decote pálido
     colo = pix(["............", ".ssssssssss.", "..ssssssss..", "...ssssss...", "....ssss....", ".....ss.....",
@@ -1104,15 +1104,15 @@ def pranteadora():
         return ragged(folds(shade_h, seed, 1.1), depth, seed)
     for s, t in ((1, "r"), (-1, "l")):
         m.box("skirtF", f"saia_f_{t}", (min(.3 * s, 3.9 * s), 8.0, -2.7), (max(.3 * s, 3.9 * s), 16.6, -1.8),
-              strips("3b3845", 1 + s), rot=[13, 0, 7 * s], pivot=[2 * s, 16.6, -2.2])
+              strips("423f4c", 1 + s), rot=[13, 0, 7 * s], pivot=[2 * s, 16.6, -2.2])
         m.cbox("skirtF", f"saia_f_barra_{t}", (4.0 * s, 8.6, -3.4), (3.6, 9.4, .8), strips(DRESS_L, 4 + s),
-               rot=[21, 0, 15 * s])
+               rot=[21, 0, 22 * s])
         bone = "skirtR" if s > 0 else "skirtL"
-        m.cbox(bone, f"saia_lado_{t}", (4.1 * s, 11.0, 0), (1.1, 12.4, 4.6), strips(DRESS, 2 + s), rot=[0, 0, 13 * s])
-        m.cbox(bone, f"saia_aba_{t}", (5.6 * s, 8.4, .4), (.9, 9.0, 4.0), strips("433f4c", 5 + s), rot=[0, 0, 24 * s])
+        m.cbox(bone, f"saia_lado_{t}", (4.5 * s, 11.0, 0), (1.3, 12.4, 4.8), strips(DRESS, 2 + s), rot=[0, 0, 19 * s])
+        m.cbox(bone, f"saia_aba_{t}", (6.5 * s, 8.4, .4), (1.0, 9.4, 4.2), strips("433f4c", 5 + s), rot=[0, 0, 33 * s])
     m.box("skirtF", "saia_tira_f", (-.9, 9.0, -2.55), (.9, 16.4, -2.0), strips(DRESS_L, 6, (1, 5, 3)),
           rot=[7, 0, 0], pivot=[0, 16.4, -2.2])
-    m.box("skirtB", "saia_b", (-3.9, 8.0, 1.6), (3.9, 16.8, 2.6), strips("3b3845", 3), rot=[-15, 0, 0], pivot=[0, 16.8, 2])
+    m.box("skirtB", "saia_b", (-3.9, 8.0, 1.6), (3.9, 16.8, 2.6), strips("423f4c", 3), rot=[-15, 0, 0], pivot=[0, 16.8, 2])
     m.box("skirtB", "saia_b2", (-5.0, 5.4, 3.0), (5.0, 13.2, 3.9), strips(DRESS, 7, (2, 8, 0, 11, 4, 6, 1, 9)),
           rot=[-25, 0, 0], pivot=[0, 13.2, 3.4])
     m.box("skirtB", "saia_b3", (-2.6, 9.0, 2.7), (2.6, 15.8, 3.5), strips(DRESS_L, 5), rot=[-12, 0, 0], pivot=[0, 15.8, 3])
@@ -1132,7 +1132,7 @@ def pranteadora():
                 "............",
                 "............",
                 "............"], {**EYE, "h": "1b1922", "b": "57525f", "n": "b4b0bc", "m": "5d5668"}, skin, glow="EW")
-    hair = folds("2b2934", 9, 1.2)
+    hair = folds("24222c", 9, 1.2)
     m.box("head", "rosto", (-3.1, 23.8, -3.4), (3.1, 30.8, 2.0), per(skin, north=face, up=hair))
     m.box("head", "pescoco", (-1.3, 22.8, -1.3), (1.3, 24.4, 1.3), mott("85818d", seed=8))
     m.box("head", "cabelo_topo", (-3.8, 30.2, -3.9), (3.8, 32.4, 3.2), hair)
@@ -1143,7 +1143,7 @@ def pranteadora():
         x0, x1 = sorted((2.4 * s, 3.5 * s))
         m.box("head", f"mecha_frente_{t}", (x0, 18.4, -3.85), (x1, 29.0, -3.25), ragged(folds("2d2b36", 4 + s), (0, 6, 2)))
         ear = ["o.....", "ooo...", ".oppo.", "..oppo", "...ooo"]
-        x0, x1 = sorted((3.7 * s, 6.4 * s))
+        x0, x1 = sorted((3.7 * s, 5.5 * s))
         m.box("head", f"orelha_{t}", (x0, 26.0, -.6), (x1, 28.8, 0), cut(ear, {"o": "b0acb8", "p": "7a7582"}, mirror=s < 0),
               rot=[0, 26 * s, 0], pivot=[3.7 * s, 27, -.3])
     tiara = chain(1, True)
@@ -1315,7 +1315,8 @@ def pranteadora_anims(m):
             out[f"shards_{tag}"] = RP(tuple(v * k for v in flat), tuple((a - b) * k for a, b in zip(local, piv)))
         return out
 
-    end_d = merge(down, on_floor(down, 1), hang_(0), flow(4, -6, 34, -10),
+    end_d = merge(down, on_floor(down, 1), {"pend_r": A(.25, -.05, -1), "pend_l": A(-.25, -.05, -1), "pend_tail": A(-.7, 0, .7)},
+                  flow(-20, -6, 30, -10),
                   {"dust": RP((0, 30, 0), (0, -.6, 0)), "dust_head": P(1.5, 3.0, 1.5)})
     clip(m, "death", 1.2, [
         (0, rest),
