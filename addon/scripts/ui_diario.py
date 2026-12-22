@@ -98,11 +98,14 @@ def telas(h):
     return {
         "fdia_aba": dupla(lambda sel: [{"icone": icone([16, 16])}]),
         **{f"fdia_linha{i}": dupla(lambda sel, i=i: linha(sel, i), base="esc_vazio") for i in range(7)},
+        # casa vazia não aparece nem recebe foco
+        **{f"fdia_casa{i}": {"type": "panel", "size": ["100%", "100%"], "bindings": some, "controls": [{f"b@server_form.fdia_linha{i}": {}}]} for i in range(7)},
+        "fdia_parada": {"type": "panel", "size": ["100%", "100%"], "bindings": some, "controls": [{"b@server_form.fesc_parada": {}}]},
         "fdia_fio": icone(["100%", "100%"], keep_ratio=False),
         "fdia_botao": dupla(lambda sel: [{"texto": nome(sel, size=["default", "default"], color=[.86, .69, .36])}]),
         "fdia_acao": {"type": "panel", "size": ["100%", "100%"], "bindings": some, "controls": [{"b@server_form.fdia_botao": {}}]},
         "fdia_lista": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 6px", "100%c"], **canto("top_left"), "controls": [
-            {"corpo": corpo}, {"v": vao(3)}, {"parada": fixo(15, "fesc_parada", ["100%", 9])},
+            {"corpo": corpo}, {"v": vao(3)}, {"parada": fixo(15, "fdia_parada", ["100%", 9])},
         ]},
         "fdia_conteudo": {"type": "panel", "size": ["100%", "100%"], "controls": [
             {"sombra": {"type": "image", "texture": "textures/ui/Black", "size": ["100%", "100%"], "alpha": .5, "layer": 0}},
@@ -118,7 +121,7 @@ def telas(h):
                                 {f"f{i}": fixo(16 + i, "fdia_fio", ["100%", "100%"])} for i in range(6)
                             ]}},
                             {"linhas": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%"], "layer": 3, "controls": [
-                                {f"l{i}": {"type": "panel", "size": ["100%", "14.28%"], "controls": [{"b": fixo(6 + i, f"fdia_linha{i}", ["100%", "100% - 3px"])}]}} for i in range(7)
+                                {f"l{i}": {"type": "panel", "size": ["100%", "14.28%"], "controls": [{"b": fixo(6 + i, f"fdia_casa{i}", ["100%", "100% - 3px"])}]}} for i in range(7)
                             ]}},
                         ]}},
                         {"v": vao(4, "h")},

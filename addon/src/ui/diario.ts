@@ -150,20 +150,23 @@ export const abas = (p: Player, eu: Aba): Aba[] => [eu, fenda(p), ceu(p), estrad
 export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: number): { titulo: string; corpo: string; botoes: [string, string?][] } {
   const { estrelas } = a[aba];
   const e = estrelas[sel];
+  const texto = (e.abre ? "" : `§7${a[aba].nome}§r\n`) + (sei && e.sei ? e.sei() : e.texto);
+  // a marca do fim do texto só existe para o controle rolar: em texto curto ela sobra
+  const rola = texto.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.replace(/§./g, "").length / 34)), 0) > 6;
+  if ((foco > 5 && foco < 13 && !estrelas[foco - 6]) || (foco === 15 && !rola)) foco = 6 + sel;
   const icone = (i: number): [string, string] => ["", `${T}dia_aba${i}${i === aba ? "b" : "a"}`];
   const b: [string, string?][] = [0, 1, 2, 3, 4, 5].map(icone);
   for (let i = 0; i < ESTRELAS; i++) {
     const q = estrelas[i];
-    b.push(q ? [(q.luz === "apagada" ? "§7" : "") + q.nome, `${T}dia_estrela_${i === sel && !q.abre ? "c" : q.luz === "apagada" ? "a" : q.luz === "nova" ? "d" : "b"}`] : [""]);
+    b.push(q ? [(q.luz === "apagada" ? "§7" : "") + q.nome, `${T}dia_estrela_${i === sel && !q.abre ? "c" : q.luz === "apagada" ? "a" : q.luz === "nova" ? "d" : "b"}`] : ["-"]);
   }
-  b.push([e.sei ? (sei ? "Voltar à anotação" : "O que eu sei") : "-"], ["Fechar"], ["-"]);
+  b.push([e.sei ? (sei ? "Voltar à anotação" : "O que eu sei") : "-"], ["Fechar"], [rola ? "" : "-"]);
   for (let i = 0; i < ESTRELAS - 1; i++) {
     const [x, y] = [estrelas[i], estrelas[i + 1]];
     b.push(x && y ? ["-", `${T}dia_fio${i}${x.luz !== "apagada" && y.luz !== "apagada" ? "b" : "a"}`] : ["-"]);
   }
   b.push(icone(6));
   b[foco] = [FOCO + "§r" + b[foco][0], b[foco][1]];
-  const texto = (e.abre ? "" : `§7${a[aba].nome}§r\n`) + (sei && e.sei ? e.sei() : e.texto);
   return { titulo: "fdia:" + e.figura + (e.abre ? a[aba].nome : e.luz === "apagada" ? "Uma estrela apagada" : e.nome), corpo: clareia(texto), botoes: b.map(([t, i]) => [clareia(t), i]) };
 }
 

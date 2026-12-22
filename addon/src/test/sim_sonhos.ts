@@ -3,7 +3,7 @@ import { BlockPermutation, GameMode, Player, system, world } from "@minecraft/se
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { getData } from "../core/data";
 import { log } from "../core/util";
-import { SONHOS, estaSonhando, falhas, idSonho, noite, sonha, sonhosDe } from "../quests/sonhos";
+import { SONHOS, estaSonhando, falhas, idSonho, noite, repetidosDe, sonha, sonhosDe } from "../quests/sonhos";
 import { withArea } from "../realm/arquipelago";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -40,7 +40,22 @@ async function run() {
       getData(ps[0]).pistas!.push("lugar:mina_batidas");
       check("pista abre sonho novo", sonhosDe(ps[0]).some((s) => s.pista === "lugar:mina_batidas"));
 
+      // o caso do Luis: já viu todos os sonhos do povo
+      zera("ventano");
+      getData(ps[0]).pistas!.push("sonho:v_canto", "sonho:v_avos");
+      check("sem sonho novo, os antigos podem voltar", sonhosDe(ps[0]).length === 0 && repetidosDe(ps[0]).length === 2);
+      secas = 0;
+      while (!noite([ps[0]], () => 0.99).size && secas < 20) secas++;
+      check("e voltam em até cinco noites", secas === 5, String(secas));
+
       zera();
+      sonha(ps[0], SONHOS[0]);
+      await wait(20);
+      ps[0].isSneaking = true;
+      await wait(8);
+      check("agachar acorda", !estaSonhando(ps[0]) && !getData(ps[0]).pistas!.length);
+      ps[0].isSneaking = false;
+      await wait(10);
       sonha(ps[0], SONHOS[0]);
       await wait(20);
       check("sonho começou", estaSonhando(ps[0]));

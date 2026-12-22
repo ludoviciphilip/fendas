@@ -5147,6 +5147,198 @@
       }
     ]
   },
+  "fdia_casa0": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons",
+        "binding_name": "#form_button_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#form_button_text = '-'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "b@server_form.fdia_linha0": {}
+      }
+    ]
+  },
+  "fdia_casa1": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons",
+        "binding_name": "#form_button_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#form_button_text = '-'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "b@server_form.fdia_linha1": {}
+      }
+    ]
+  },
+  "fdia_casa2": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons",
+        "binding_name": "#form_button_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#form_button_text = '-'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "b@server_form.fdia_linha2": {}
+      }
+    ]
+  },
+  "fdia_casa3": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons",
+        "binding_name": "#form_button_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#form_button_text = '-'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "b@server_form.fdia_linha3": {}
+      }
+    ]
+  },
+  "fdia_casa4": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons",
+        "binding_name": "#form_button_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#form_button_text = '-'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "b@server_form.fdia_linha4": {}
+      }
+    ]
+  },
+  "fdia_casa5": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons",
+        "binding_name": "#form_button_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#form_button_text = '-'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "b@server_form.fdia_linha5": {}
+      }
+    ]
+  },
+  "fdia_casa6": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons",
+        "binding_name": "#form_button_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#form_button_text = '-'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "b@server_form.fdia_linha6": {}
+      }
+    ]
+  },
+  "fdia_parada": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bindings": [
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons",
+        "binding_name": "#form_button_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#form_button_text = '-'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "b@server_form.fesc_parada": {}
+      }
+    ]
+  },
   "fdia_fio": {
     "type": "image",
     "size": [
@@ -5536,7 +5728,7 @@
           "collection_name": "form_buttons",
           "controls": [
             {
-              "i15@server_form.fesc_parada": {
+              "i15@server_form.fdia_parada": {
                 "collection_index": 15
               }
             }
@@ -5993,7 +6185,7 @@
                                               "collection_name": "form_buttons",
                                               "controls": [
                                                 {
-                                                  "i6@server_form.fdia_linha0": {
+                                                  "i6@server_form.fdia_casa0": {
                                                     "collection_index": 6
                                                   }
                                                 }
@@ -6022,7 +6214,7 @@
                                               "collection_name": "form_buttons",
                                               "controls": [
                                                 {
-                                                  "i7@server_form.fdia_linha1": {
+                                                  "i7@server_form.fdia_casa1": {
                                                     "collection_index": 7
                                                   }
                                                 }
@@ -6051,7 +6243,7 @@
                                               "collection_name": "form_buttons",
                                               "controls": [
                                                 {
-                                                  "i8@server_form.fdia_linha2": {
+                                                  "i8@server_form.fdia_casa2": {
                                                     "collection_index": 8
                                                   }
                                                 }
@@ -6080,7 +6272,7 @@
                                               "collection_name": "form_buttons",
                                               "controls": [
                                                 {
-                                                  "i9@server_form.fdia_linha3": {
+                                                  "i9@server_form.fdia_casa3": {
                                                     "collection_index": 9
                                                   }
                                                 }
@@ -6109,7 +6301,7 @@
                                               "collection_name": "form_buttons",
                                               "controls": [
                                                 {
-                                                  "i10@server_form.fdia_linha4": {
+                                                  "i10@server_form.fdia_casa4": {
                                                     "collection_index": 10
                                                   }
                                                 }
@@ -6138,7 +6330,7 @@
                                               "collection_name": "form_buttons",
                                               "controls": [
                                                 {
-                                                  "i11@server_form.fdia_linha5": {
+                                                  "i11@server_form.fdia_casa5": {
                                                     "collection_index": 11
                                                   }
                                                 }
@@ -6167,7 +6359,7 @@
                                               "collection_name": "form_buttons",
                                               "controls": [
                                                 {
-                                                  "i12@server_form.fdia_linha6": {
+                                                  "i12@server_form.fdia_casa6": {
                                                     "collection_index": 12
                                                   }
                                                 }

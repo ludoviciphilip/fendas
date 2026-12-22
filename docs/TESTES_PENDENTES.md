@@ -26,27 +26,24 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] `/fendas:irpara torre_mago`: coluna reta e violeta forte da ponta ao céu, com energia subindo.
 - [ ] De longe (100 blocos ou mais) ainda aparece? A luz violeta no telhado ficou boa? Há emendas ou travadas?
 
-## 4. Pistas nas construções (0.12.1)
-- [ ] `/fendas:irpara torre_mago`: achar o bilhete do térreo e o do alto.
-- [ ] Tocar de mão vazia e com espada: o texto abre nos dois casos.
-- [ ] O texto aparece no Diário, em Lugares.
-- [ ] O brilho ajuda a achar ou entrega demais?
-- [ ] Ver uma pedra marcada (castelo, sala do chefe): tamanho e símbolo.
+## 4. Pistas nas construções
+- [x] Tudo aprovado (Luis, 22/12): bilhetes, mão vazia e espada, Diário em Lugares, brilho e pedra marcada.
 
-## 5. Sonhos (0.12.3)
-- [ ] `/fendas:sonhar`: as frases aparecem por cima da tela escura?
-- [ ] Dá tempo de ler? Os 10 segundos cansam?
-- [ ] Agachar acorda.
+## 5. Sonhos
+- [x] Frases legíveis por cima da tela escura, e o Diário atualiza (Luis, 22/12).
+- [x] Dormir na cama passa a noite normalmente (Luis, 22/12).
+- [ ] 0.12.11: agachar acorda, com a tela clareando em cerca de 1 segundo.
+- [ ] 0.12.11: a tela fica preta sem piscar durante o sonho inteiro (agora ela é renovada aos poucos).
+- [ ] 0.12.11: dormindo várias noites, um sonho antigo volta em até cinco noites secas.
 - [ ] `/fendas:sonhar junto` com um amigo perto.
-- [ ] Dormir numa cama de verdade: a noite passa normalmente.
 
-## 6. Votação (0.12.4)
-- [ ] `/fendas:votar`: é um ensaio, vale até com uma pessoa e não muda nada.
-- [ ] No controle: escolher uma carta, "Votar" e confirmar.
-- [ ] "Pensar mais" fecha a tela, e ela volta sozinha depois de uns 10 segundos. Dá tempo de conversar ou irrita?
-- [ ] O placar aparece no fim com as bolinhas certas, e o texto fica centralizado.
+## 6. Votação
+- [x] Escolher, votar, "Pensar mais" e placar (Luis, 22/12).
+- [ ] 0.12.11: contador com bolinhas até a votação voltar.
 - [ ] Com amigos: cada um vota no seu; ninguém vê o voto do outro; forçar um empate para ver a segunda rodada.
-- [ ] Diário: a sétima aba (balança, "O que decidimos") abre no controle.
+
+## 6b. Diário (0.12.11)
+- [ ] Sumiram a barrinha dourada sob textos curtos e as linhas vazias selecionáveis. Texto longo ainda rola no controle?
 
 ## 7. Primeira história (0.12.7): ADIADA
 **Decisão do Luis (2026-12-22):** jogar com o grupo quando o mod estiver pronto, ou com os primeiros reinos, para render gameplay.
