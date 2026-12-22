@@ -98,6 +98,25 @@ ATMOS.torre_mago = {
   halos: [{ em: "torre_mago_torre", y: 8, cor: VIOLETA, luz: "fendas:luz_violeta", raio: 9, n: 4, tam: 2.4 }],
 };
 ATMOS.forte = { motes: [{ id: "fendas:embers", cor: [1, 0.6, 0.25, 1], alto: 4, chance: 0.6, vida: 2, soNoite: true }], halos: [] };
+ATMOS.cripta_neve = {
+  nevoa: { cor: [0.75, 0.88, 1, 0.14], tam: 2.2, n: 2 },
+  motes: [{ id: "fendas:twinkle", cor: [0.6, 0.95, 1, 1], alto: 9, chance: 0.8, vida: 3 }],
+  halos: [{ em: "cripta_neve_portal", y: 4, cor: TEAL, luz: "fendas:luz_teal", raio: 11, n: 6, tam: 2.4 }],
+};
+ATMOS.templo_selva = {
+  nevoa: { cor: [0.5, 0.72, 0.52, 0.14], tam: 2.2, n: 2 },
+  motes: [
+    { id: "fendas:leaves", cor: COL.natureza, alto: 12, chance: 0.6, vida: 6 },
+    { id: "fendas:mote", cor: [0.2, 0.9, 0.85, 0.9], alto: 5, chance: 0.6, vida: 5 },
+  ],
+  halos: [{ em: "templo_selva_piramide", y: 3, cor: TURQUESA, luz: "fendas:luz_turquesa", raio: 12, n: 4, tam: 1.8 }],
+};
+ATMOS.mina_deserto = { motes: [{ id: "fendas:mote", cor: [1, 0.78, 0.45, 0.7], alto: 6, chance: 0.9, vida: 5 }], halos: [{ em: "mina_deserto_escavacao", y: 3, cor: AMBAR, luz: "fendas:luz_ambar", raio: 11, n: 4, tam: 2 }] };
+ATMOS.cripta_afundada = {
+  nevoa: { cor: [0.3, 0.62, 0.58, 0.2], tam: 2.4, n: 3 },
+  motes: [{ id: "fendas:mote", cor: [0.2, 0.95, 0.88, 0.9], alto: 4, chance: 0.8, vida: 6 }],
+  halos: [{ em: "cripta_afundada_mausoleu", y: 3, cor: TEAL, luz: "fendas:luz_teal", raio: 12, n: 5, tam: 2.2 }],
+};
 ATMOS.acampamento = { nevoa: { cor: [0.6, 0.58, 0.52, 0.1], tam: 1.8, n: 1, soNoite: true }, motes: [{ id: "fendas:embers", cor: [1, 0.6, 0.25, 1], alto: 3, chance: 0.6, vida: 2 }], halos: [] };
 
 /** pontos (relativos ao centro) de cada brilho de uma vila */

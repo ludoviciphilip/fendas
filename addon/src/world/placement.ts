@@ -30,6 +30,8 @@ export interface StructureTypeDef {
   minDistFromSpawn?: number;
   /** raio aproximado do que será nivelado antes de construir */
   footprint?: number;
+  /** raio de chunks carregados durante a obra, quando ela se espalha além do footprint (salas de dungeon) */
+  loadRadius?: number;
   /** substrings do id do bioma (dimension.getBiome(loc).id) preferidas — se nenhuma bater,
    *  ainda tenta (último recurso aceita qualquer terreno seco) */
   biomePrefer?: string[];
@@ -319,7 +321,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
         if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 2) return no(`desnível ${terrain.spread} ${biome}`); // última tentativa aceita, mas ainda assim nivelado com anel
         const groundY = terrain.medianY;
         const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
-        const R = footprint + 11; // árvores e rochedos da borda passam do terreno nivelado
+        const R = Math.max(footprint + 11, def.loadRadius ?? 0); // árvores e rochedos da borda passam do terreno nivelado
         const areaId = "fendas_struct_" + id.replace(/[^a-z0-9]/gi, "_");
         await withArea(dim, areaId, { x: ox - R, y: groundY - 10, z: oz - R }, { x: ox + R, y: groundY + 24, z: oz + R }, async () => {
           if (!dim.isChunkLoaded(center)) throw new Error("área de geração não carregou");
@@ -533,7 +535,7 @@ export async function forceGenerateStructure(typeId: string, loc: Vector3): Prom
   const ox = Math.floor(loc.x);
   const oz = Math.floor(loc.z);
   const footprint = def.footprint ?? 24;
-  const R = footprint + 8;
+  const R = Math.max(footprint + 8, def.loadRadius ?? 0);
   const id = `${typeId}:force:${Date.now().toString(36)}${Math.floor(Math.random() * 999)}`;
   const areaId = "fendas_struct_force_" + id.replace(/[^a-z0-9]/gi, "_");
   let center: Vector3 | undefined;

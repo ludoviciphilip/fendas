@@ -8,7 +8,7 @@
 //
 // Infra compartilhada com world/castles.ts: registerBossSite()/registerDiscoverySite() ficam
 // aqui porque dungeons.ts carrega antes (ver main.ts) e castles.ts importa deste módulo.
-import { BlockVolume, Dimension, Entity, ItemStack, Vector3, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, Dimension, Entity, ItemStack, Vector3, system, world } from "@minecraft/server";
 import { isOverworld, COL, broadcast, distXZ, fx, hashStr, living, log, msg, now, playersNear, rng, showTitle, sound } from "../core/util";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { registerStructureType, structureSites, forceGenerateStructure } from "./placement";
@@ -16,6 +16,9 @@ import { spawnMob, rewardItems } from "../realm/mobs";
 import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, SKILLS } from "../build/memory";
 import { CUSTOM_WEAPONS } from "../build/scaling";
+import { buildLayout } from "./estruturas";
+import { acenderVila, reforcarLuzes } from "./atmosfera";
+import { MARCOS, VILA_LAYOUTS, type Marco } from "./vila_layouts";
 
 function dim(): Dimension {
   return world.getDimension("overworld");
@@ -289,19 +292,8 @@ export interface DungeonTheme {
   hpBoost?: number;
   mobPool: string[]; // roster de inimigos.ts + vanilla (MOBS) para as salas de combate
   trapBlock: string; // bloco de perigo usado nas salas de armadilha
-  entrance: (dim: Dimension, base: Vector3, R: ReturnType<typeof rng>) => Generator<void, void, void>;
-}
-
-function* ring3x3(dim: Dimension, c: Vector3, id: string): Generator<void, void, void> {
-  for (let dx = -2; dx <= 2; dx++)
-    for (let dz = -2; dz <= 2; dz++) {
-      if (Math.abs(dx) < 2 && Math.abs(dz) < 2) continue;
-      try {
-        dim.setBlockType({ x: c.x + dx, y: c.y, z: c.z + dz }, id);
-        dim.setBlockType({ x: c.x + dx, y: c.y + 1, z: c.z + dz }, id);
-      } catch {}
-    }
-  yield;
+  /** vegetação rasteira em volta da entrada (a entrada em si é desenhada em art/vilas/<tema>.py) */
+  plants: [string, number][];
 }
 
 export const THEMES: DungeonTheme[] = [
@@ -314,20 +306,7 @@ export const THEMES: DungeonTheme[] = [
     miniboss: "guardiao_gelo",
     mobPool: ["arqueiro_partido", "esqueleto_ruina"],
     trapBlock: "minecraft:powder_snow",
-    entrance: function* (dim, base, R) {
-      yield* ring3x3(dim, base, "minecraft:snow_block");
-      for (let y = 0; y < 2; y++) {
-        try {
-          dim.setBlockType({ x: base.x - 1, y: base.y + y, z: base.z }, "minecraft:blue_ice");
-          dim.setBlockType({ x: base.x + 1, y: base.y + y, z: base.z }, "minecraft:blue_ice");
-        } catch {}
-      }
-      try {
-        dim.setBlockType({ x: base.x, y: base.y + 2, z: base.z }, "minecraft:packed_ice");
-      } catch {}
-      void R;
-      yield;
-    },
+    plants: [["minecraft:short_grass", 0.05]],
   },
   {
     id: "dungeon_templo_selva",
@@ -338,17 +317,7 @@ export const THEMES: DungeonTheme[] = [
     miniboss: "devorador_selva",
     mobPool: ["morto_ruina", "andarilho"],
     trapBlock: "minecraft:cobweb",
-    entrance: function* (dim, base, R) {
-      yield* ring3x3(dim, base, "minecraft:mossy_cobblestone");
-      for (const [dx, dz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]] as [number, number][]) {
-        try {
-          dim.setBlockType({ x: base.x + dx, y: base.y, z: base.z + dz }, "minecraft:vine");
-          dim.setBlockType({ x: base.x + dx, y: base.y + 1, z: base.z + dz }, "minecraft:vine");
-        } catch {}
-      }
-      void R;
-      yield;
-    },
+    plants: [["minecraft:fern", 6], ["minecraft:short_grass", 4]],
   },
   {
     id: "dungeon_mina_deserto",
@@ -360,15 +329,7 @@ export const THEMES: DungeonTheme[] = [
     hpBoost: 2.2, // verme_dunas não é miniboss "oficial" em enemies.ts — reforçado para servir de guardião da sala final
     mobPool: ["esqueleto_ruina", "morto_ruina"],
     trapBlock: "minecraft:suspicious_sand",
-    entrance: function* (dim, base, R) {
-      yield* ring3x3(dim, base, "minecraft:sandstone");
-      try {
-        dim.setBlockType({ x: base.x, y: base.y, z: base.z - 1 }, "minecraft:rail");
-        dim.setBlockType({ x: base.x, y: base.y, z: base.z + 1 }, "minecraft:rail");
-      } catch {}
-      void R;
-      yield;
-    },
+    plants: [["minecraft:deadbush", 1]],
   },
   {
     id: "dungeon_cripta_afundada",
@@ -378,14 +339,7 @@ export const THEMES: DungeonTheme[] = [
     miniboss: "cleriga_corrompida",
     mobPool: ["cultista_iniciado", "fanatico_adaga"],
     trapBlock: "minecraft:magma",
-    entrance: function* (dim, base, R) {
-      yield* ring3x3(dim, base, "minecraft:mud_bricks");
-      try {
-        dim.setBlockType({ x: base.x, y: base.y + 2, z: base.z }, "minecraft:cracked_deepslate_bricks");
-      } catch {}
-      void R;
-      yield;
-    },
+    plants: [["minecraft:fern", 4], ["minecraft:short_grass", 4], ["minecraft:brown_mushroom", 1], ["minecraft:blue_orchid", 1]],
   },
 ];
 
@@ -517,21 +471,28 @@ function link(a: DRoom, b: DRoom) {
     }
 }
 
-function* digShaft(dim: Dimension, at: Vector3, yTop: number, yBottom: number): Generator<void, void, void> {
+/** poço com escada de mão entre dois pisos. `yFloor` = bloco de piso de cima (o poço o atravessa), `yRoof` = teto da
+ *  sala de baixo, `yBottom` = piso da sala de baixo. A escada fica em x-1, sempre com um bloco atrás (x-2). */
+function* digShaft(dim: Dimension, at: Vector3, yFloor: number, yRoof: number, yBottom: number, P: Palette): Generator<void, void, void> {
   const x = Math.floor(at.x);
   const z = Math.floor(at.z);
-  box(dim, { x: x - 1, y: yBottom, z }, { x: x + 1, y: yTop, z }, "minecraft:air");
-  for (let y = yBottom; y <= yTop; y++) {
+  // camisa de pedra no trecho entre os dois andares: sem terra, água ou caverna aparecendo
+  if (yFloor - 1 >= yRoof) box(dim, { x: x - 2, y: yRoof, z: z - 1 }, { x: x + 2, y: yFloor - 1, z: z + 1 }, P.wall);
+  box(dim, { x: x - 2, y: yBottom + 1, z }, { x: x - 2, y: yRoof, z }, P.accent); // coluna que segura a escada na sala
+  box(dim, { x: x - 1, y: yBottom + 1, z }, { x: x + 1, y: yFloor, z }, "minecraft:air");
+  const ladder = BlockPermutation.resolve("minecraft:ladder", { facing_direction: 5 }); // apoiada no bloco a oeste
+  for (let y = yFloor; y > yBottom; y--) {
     try {
-      dim.getBlock({ x, y, z: z - 1 })?.setPermutation; // no-op guard to keep TS happy in strict builds
+      dim.setBlockPermutation({ x: x - 1, y, z }, ladder);
     } catch {}
-    try {
-      dim.setBlockType({ x: x - 1, y, z }, "minecraft:ladder");
-    } catch {}
-    if (y % 6 === 0) yield;
   }
   yield;
 }
+
+/** patamar da escadaria: bloco de piso 5 abaixo do chão (ver `landing` nos marcos das entradas) */
+const LANDING_FLOOR = 5;
+/** as entradas têm 6 camadas enterradas: o teto do 1º andar fica logo abaixo delas */
+const FIRST_FLOOR_DEPTH = 6 + 1 + H;
 
 function* buildDungeon(dim: Dimension, center: Vector3, siteId: string, theme: DungeonTheme): Generator<void, void, void> {
   const R = rng(hashStr(siteId));
@@ -539,13 +500,30 @@ function* buildDungeon(dim: Dimension, center: Vector3, siteId: string, theme: D
   resetChestCount(center);
   const surfY = Math.floor(center.y) - 1;
   const base = { x: Math.floor(center.x), y: surfY, z: Math.floor(center.z) };
-  yield* theme.entrance(dim, base, R);
+  const arte = theme.id.slice("dungeon_".length);
+  yield* buildLayout(dim, center, VILA_LAYOUTS[arte], { seed: hashStr(siteId), rnd: () => R.next(), plants: theme.plants, loot: {}, fillChest: () => {} });
+  const luzes = acenderVila(dim, center, arte) + (yield* reforcarLuzes(dim, center, VILA_LAYOUTS[arte]));
+  const noMundo = (m: Marco): Vector3 => ({ x: base.x + m.dx, y: surfY + m.dy, z: base.z + m.dz });
+  for (const m of MARCOS[arte].chests) {
+    const inv = dim.getBlock(noMundo(m))?.getComponent("minecraft:inventory")?.container;
+    if (!inv) {
+      log(`dungeon ${theme.id}: baú da entrada não encontrado`, JSON.stringify(noMundo(m)));
+      continue;
+    }
+    inv.setItem(R.int(0, 12), new ItemStack("minecraft:torch", R.int(4, 10)));
+    inv.setItem(R.int(13, 26), new ItemStack("minecraft:bread", R.int(2, 4)));
+    recordChest(center);
+  }
 
   const floors = R.int(2, 3);
   const rooms: RoomInfo[] = [];
-  let floorOriginWorld: Vector3 = { x: base.x, y: 0, z: base.z };
-  let floorY = surfY - 6;
-  let firstFloorY = floorY;
+  // cavados só no fim: a sala de baixo é construída depois e taparia o poço
+  const shafts: { at: Vector3; yFloor: number; yRoof: number; yBottom: number }[] = [];
+  // a 1ª sala fica centrada no poço (antes ele caía na quina da parede)
+  const half = Math.floor(CELL / 2);
+  let floorOriginWorld: Vector3 = { x: base.x - half, y: 0, z: base.z - half };
+  let floorY = surfY - FIRST_FLOOR_DEPTH;
+  const firstFloorY = floorY;
 
   for (let f = 0; f < floors; f++) {
     const isLast = f === floors - 1;
@@ -582,16 +560,23 @@ function* buildDungeon(dim: Dimension, center: Vector3, siteId: string, theme: D
     const lastCenter = { x: lastWorld.x + Math.floor(CELL / 2), y: floorY, z: lastWorld.z + Math.floor(CELL / 2) };
     if (!isLast) {
       const nextFloorY = floorY - (H + 2);
-      yield* digShaft(dim, lastCenter, floorY + H - 1, nextFloorY + 1);
+      shafts.push({ at: lastCenter, yFloor: floorY, yRoof: nextFloorY + H, yBottom: nextFloorY });
       floorOriginWorld = { x: lastWorld.x, y: 0, z: lastWorld.z };
       floorY = nextFloorY;
     } else {
       // sala de chefe: registra o sítio (spawn/respawn cuidados por startStructureSystems)
-      registerBossSite({ siteId, kind: theme.miniboss, label: theme.displayName, arena: { x: lastCenter.x + 0.5, y: floorY + 1, z: lastCenter.z + 0.5 }, radius: 6, hpBoost: theme.hpBoost });
+      const arena = { x: lastCenter.x + 0.5, y: floorY + 1, z: lastCenter.z + 0.5 };
+      registerBossSite({ siteId, kind: theme.miniboss, label: theme.displayName, arena, radius: 6, hpBoost: theme.hpBoost });
+      worldSet("dungeon_arena:" + siteId, arena); // para o chefe continuar existindo depois de reiniciar o servidor
     }
   }
   // conecta a entrada de superfície até a primeira sala
-  yield* digShaft(dim, base, surfY, firstFloorY + 1);
+  shafts.push({ at: base, yFloor: surfY - LANDING_FLOOR, yRoof: firstFloorY + H, yBottom: firstFloorY });
+  for (const q of shafts) yield* digShaft(dim, q.at, q.yFloor, q.yRoof, q.yBottom, theme.palette);
+  for (const m of MARCOS[arte].guards) {
+    const g = noMundo(m);
+    spawnMob(dim, R.pick(theme.mobPool), { x: g.x + 0.5, y: g.y, z: g.z + 0.5 }, { tag: "fendas_dungeon_mob:" + siteId });
+  }
 
   // povoa salas de combate/armadilha com o roster do tema (inimigos.ts + vanilla via MOBS)
   for (const ri of rooms) {
@@ -607,7 +592,7 @@ function* buildDungeon(dim: Dimension, center: Vector3, siteId: string, theme: D
     }
   }
   registerDiscoverySite(siteId, theme.displayName, { x: base.x + 0.5, y: base.y, z: base.z + 0.5 });
-  log(`dungeon ${theme.id} (${siteId}) montada: ${floors} andar(es), ${rooms.length} salas`);
+  log(`dungeon ${theme.id} (${siteId}) montada: ${floors} andar(es), ${rooms.length} salas, ${luzes} luzes`);
 }
 
 function restoreDungeon(center: Vector3, siteId: string, theme: DungeonTheme) {
@@ -615,10 +600,8 @@ function restoreDungeon(center: Vector3, siteId: string, theme: DungeonTheme) {
   // em memória; os offsets abaixo têm que bater com os usados em buildDungeon() acima.
   const base = { x: Math.floor(center.x), y: Math.floor(center.y) - 1, z: Math.floor(center.z) };
   registerDiscoverySite(siteId, theme.displayName, { x: base.x + 0.5, y: base.y, z: base.z + 0.5 });
-  // a posição exata da arena após um restart não é recalculada aqui (dependeria de refazer o
-  // layout determinístico inteiro) — limitação conhecida: dungeons geradas antes de um restart
-  // não restauram o boss-trigger sozinhas até serem forçadas de novo (forceGenerateStructure).
-  // Ver relatório final / README de testes.
+  const arena = worldGet<Vector3 | undefined>("dungeon_arena:" + siteId, undefined);
+  if (arena) registerBossSite({ siteId, kind: theme.miniboss, label: theme.displayName, arena, radius: 6, hpBoost: theme.hpBoost });
 }
 
 for (const theme of THEMES) {
@@ -627,7 +610,8 @@ for (const theme of THEMES) {
     group: "dungeon_overworld",
     regionSize: 900,
     triggerRadius: 140,
-    footprint: 60, // cobre o pior caso de deriva lateral acumulada entre andares (ver GRID_HALF)
+    footprint: VILA_LAYOUTS[theme.id.slice("dungeon_".length)].footprint, // só o que é nivelado
+    loadRadius: 66, // pior caso de deriva lateral das salas entre andares (ver GRID_HALF)
     biomePrefer: theme.biomePrefer,
     biomeAvoid: theme.biomeAvoid,
     build: (dim, center, siteId) => buildDungeon(dim, center, siteId, theme),
