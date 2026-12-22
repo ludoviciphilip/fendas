@@ -47,7 +47,10 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Com amigos: cada um vota no seu; ninguém vê o voto do outro; forçar um empate para ver a segunda rodada.
 - [ ] Diário: a sétima aba (balança, "O que decidimos") abre no controle.
 
-## 7. Primeira história (0.12.6)
+## 7. Primeira história (0.12.7): ADIADA
+**Decisão do Luis (2026-12-22):** jogar com o grupo quando o mod estiver pronto, ou com os primeiros reinos, para render gameplay.
+Não bloqueia o fechamento da 0.12.
+
 Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa vila dos Herdeiros.
 - [ ] Vocês perceberam sozinhos? Quanto tempo levou e o que chamou a atenção?
 - [ ] Em algum momento travaram? O "O que eu sei", no Diário (Gente da estrada), ajudou?
