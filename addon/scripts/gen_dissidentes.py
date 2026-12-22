@@ -31,7 +31,7 @@ D = {
 ACOES = {1: "windup", 2: "attack", 3: "recovery", 4: "hit", 5: "death"}
 
 # corrida até o jogador (clipes charge_start, charge, charge_hit): de, até (blocos), dano, tempos em s, nível de velocidade
-INVESTIDA = {"sem_volta_chifrudo": dict(min=6, max=20, dmg=13, start=.7, hit=.6, impacto=.25, dura=3, cd=7, vel=1)}
+INVESTIDA = {"sem_volta_chifrudo": dict(min=6, max=20, dmg=13, start=.7, hit=.6, impacto=.25, dura=3, cd=7, vel=2)}
 ACOES_INV = {6: "charge_start", 7: "charge", 8: "charge_hit"}
 # segundo golpe de perto (clipes swipe_windup, swipe_attack): dano por impacto, tempos em s
 SEGUNDO = {"sem_volta_chifrudo": dict(range=4, dmg=7, windup=.5, attack=.5, impactos=[.15, .38])}

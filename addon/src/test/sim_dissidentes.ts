@@ -18,6 +18,8 @@ async function run() {
   const o = { x: TEST_ZONE_X - 3000, y: 200, z: TEST_ZONE_Z + 2400 };
   await withArea(dim, "simdis", { x: o.x - 16, y: 199, z: o.z - 16 }, { x: o.x + 16, y: 206, z: o.z + 16 }, async () => {
     for (let dx = -14; dx <= 14; dx++) dim.fillBlocks(new BlockVolume({ x: o.x + dx, y: 199, z: o.z - 14 }, { x: o.x + dx, y: 199, z: o.z + 14 }), "minecraft:stone");
+    // muro invisível: a chifrada arremessa, e o alvo caía da plataforma
+    for (const [a, b, c, d] of [[-15, -15, 15, -15], [-15, 15, 15, 15], [-15, -14, -15, 14], [15, -14, 15, 14]]) dim.fillBlocks(new BlockVolume({ x: o.x + a, y: 199, z: o.z + b }, { x: o.x + c, y: 206, z: o.z + d }), "minecraft:barrier");
     const p = spawnSimulatedPlayer({ dimension: dim, x: o.x + 0.5, y: 200, z: o.z + 0.5 }, "Cacador" + (system.currentTick % 1000), GameMode.Survival) as unknown as Player;
     await wait(30);
     const hp = () => p.getComponent("minecraft:health")?.currentValue ?? 0;
@@ -26,7 +28,7 @@ async function run() {
       p.getComponent("minecraft:health")?.resetToMaxValue();
       p.teleport({ x: o.x + 0.5, y: 200, z: o.z + 0.5 });
       await wait(5);
-      const e = spawnMob(dim, id, { x: o.x + 10.5, y: 200, z: o.z + 0.5 }, { tag: "fendas_teste" }) as Entity | undefined;
+      const e = spawnMob(dim, id, { x: o.x + (d.investida ? 5 : 10.5), y: 200, z: o.z + 0.5 }, { tag: "fendas_teste" }) as Entity | undefined;
       if (!e) {
         check(`${id}: nasce`, false);
         continue;
@@ -61,12 +63,12 @@ async function run() {
       if (!e) continue;
       const visto = new Set<number>();
       let vmax = 0, ant = e.location, danoCorrida = 0, h0 = hp();
-      for (let k = 0; k < 400; k += 2) {
+      for (let k = 0; k < 700; k += 2) {
         await wait(2);
         if (!living(e)) break;
         const a = Number(e.getProperty("fendas:acao"));
         visto.add(a);
-        if (k % 40 === 0) log(`[simdissidentes] t=${k} acao=${a} inimigo ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} jogador ${p.location.x.toFixed(1)},${p.location.y.toFixed(1)},${p.location.z.toFixed(1)} vida ${hp().toFixed(0)}`);
+        if (k % 100 === 0) log(`[simdissidentes] t=${k} acao=${a} inimigo ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} jogador ${p.location.x.toFixed(1)},${p.location.y.toFixed(1)},${p.location.z.toFixed(1)} vida ${hp().toFixed(0)}`);
         if (a === 7) vmax = Math.max(vmax, distXZ(e.location, ant) * 10);
         ant = e.location;
         if (a === 8) danoCorrida += Math.max(0, h0 - hp());
