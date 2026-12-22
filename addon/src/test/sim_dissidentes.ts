@@ -66,6 +66,7 @@ async function run() {
         if (!living(e)) break;
         const a = Number(e.getProperty("fendas:acao"));
         visto.add(a);
+        if (k % 40 === 0) log(`[simdissidentes] t=${k} acao=${a} inimigo ${e.location.x.toFixed(1)},${e.location.y.toFixed(1)},${e.location.z.toFixed(1)} jogador ${p.location.x.toFixed(1)},${p.location.y.toFixed(1)},${p.location.z.toFixed(1)} vida ${hp().toFixed(0)}`);
         if (a === 7) vmax = Math.max(vmax, distXZ(e.location, ant) * 10);
         ant = e.location;
         if (a === 8) danoCorrida += Math.max(0, h0 - hp());
