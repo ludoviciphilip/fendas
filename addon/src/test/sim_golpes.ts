@@ -49,14 +49,20 @@ async function run() {
         await prepara();
         const h0 = health(e)?.currentValue ?? 0;
         const n0 = r.golpe;
+        const ordem: string[] = [];
+        const o1 = world.beforeEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === e.id && ordem.push(`dano@${system.currentTick - t0}${r.doMod ? " do mod" : ""}`)));
+        const o2 = world.afterEvents.playerSwingStart.subscribe((ev) => void (ev.player.id === q.id && ordem.push(`clique@${system.currentTick - t0}`)));
+        const t0 = system.currentTick;
         s.attack();
         await wait(espera);
+        world.beforeEvents.entityHurt.unsubscribe(o1);
+        world.afterEvents.playerSwingStart.unsubscribe(o2);
         const dano = h0 - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
         const act = lastAct.get(q.id) ?? "";
         s.isSneaking = false;
         if (e.isValid) e.remove();
         await wait(8);
-        return { dano, act, saiu: r.golpe > n0 };
+        return { dano, act, saiu: r.golpe > n0, ordem: ordem.join(", ") };
       };
       const leve = await golpe(3.7, () => {});
       check("clique no vazio gera golpe", leve.saiu, JSON.stringify(leve));
@@ -78,7 +84,7 @@ async function run() {
         s.isSneaking = true;
         await wait(4);
       });
-      check("agachar pouco dá o pesado comum", curto.act === "s_heavy", JSON.stringify(curto));
+      check("agachar pouco dá o pesado comum, com mais dano que o leve", curto.act === "s_heavy" && curto.dano > leve.dano, JSON.stringify(curto));
 
       const [a, b, c] = [await novo(3), await novo(3.4, 1.2), await novo(-2.5)];
       await wait(5);
