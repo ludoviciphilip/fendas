@@ -33654,7 +33654,7 @@
   {
    "uuid": "55af213d-e4b0-5d19-95c1-6f6c9f7e1c21",
    "name": "windup",
-   "loop": "once",
+   "loop": "hold",
    "length": 0.5,
    "snapping": 600,
    "animators": {
@@ -37501,7 +37501,7 @@
   {
    "uuid": "dbb90bb5-2d6a-5260-b799-4b0daf6a9027",
    "name": "attack",
-   "loop": "once",
+   "loop": "hold",
    "length": 0.25,
    "snapping": 600,
    "animators": {
@@ -46377,7 +46377,7 @@
   {
    "uuid": "6a6c27e5-020e-581c-99fe-66fbbb131632",
    "name": "death",
-   "loop": "once",
+   "loop": "hold",
    "length": 0.6,
    "snapping": 600,
    "animators": {

@@ -284,6 +284,8 @@ def clip(m, rig, name, length, fn, loop="once", follow=True, fix=None):
         if fix:
             fix(t, pose)
         frames.append((round(t, 4), pose))
+    if name in ("windup", "attack", "death"):
+        loop = "hold"  # segura o ultimo quadro ate o proximo estado; "once" piscaria a pose de repouso
     return {"length": length, "loop": loop, "frames": frames}
 
 
