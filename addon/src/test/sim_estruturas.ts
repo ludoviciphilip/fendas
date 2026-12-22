@@ -1,7 +1,7 @@
 /** Confere no motor real que as .mcstructure carregam, giram e mantêm os estados. scriptevent fendas:simestruturas */
 import { system, world } from "@minecraft/server";
 import { log } from "../core/util";
-import { placeBuilding } from "../world/estruturas";
+import { connectChains, placeBuilding } from "../world/estruturas";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -37,6 +37,16 @@ async function run() {
       const dir = [0, 3, 1, 2][f];
       check(`facing ${f}: escada virada para dentro`, st?.typeId === "minecraft:spruce_stairs" && st.permutation.getState("weirdo_direction") === dir, `${st?.typeId} ${st?.permutation.getState("weirdo_direction")} esperado ${dir}`);
       check(`facing ${f}: vazio não apaga`, get(0, 5, 0)?.isAir === true);
+      // varal de orvalho 9x6x3: 7 correntes deitadas, 5 com fio pendurado, 2 encostadas em postes
+      const w = { x: at.x, y: o.y + 12, z: at.z };
+      placeBuilding(dim, "feerico_orvalho", w, f);
+      await wait(5);
+      connectChains(dim, w, { x: w.x + (f % 2 ? 2 : 8), y: w.y + 5, z: w.z + (f % 2 ? 8 : 2) });
+      const states = [0, 1, 2, 3, 4, 5, 6].map((i) => dim.getBlock(f % 2 ? { x: w.x + 1, y: w.y + 4, z: w.z + 1 + i } : { x: w.x + 1 + i, y: w.y + 4, z: w.z + 1 })?.permutation);
+      const ours = states.filter((q) => q?.type.id === "fendas:corrente");
+      const st2 = (k: string, v: unknown) => ours.filter((q) => (q as any).getState(k) === v).length;
+      const res = [ours.length, st2("fendas:queda", true), st2("fendas:ponta", true), st2("fendas:eixo", f % 2 ? "z" : "x")].join("/");
+      check(`facing ${f}: correntes conectadas`, res === "5/5/2/5", res);
     }
   } catch (e) {
     fails++;

@@ -1,5 +1,5 @@
 // Construções desenhadas em art/vilas/*.py (addon/scripts/vila_kit.py) e exportadas como .mcstructure.
-import { Dimension, StructureRotation, Vector3, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, Dimension, StructureRotation, Vector3, world } from "@minecraft/server";
 import { log } from "../core/util";
 
 type Facing = 0 | 1 | 2 | 3;
@@ -39,6 +39,30 @@ export function localToVila(p: VilaPlace, lx: number, lz: number): { dx: number;
   const rw = f % 2 ? d : w;
   const rd = f % 2 ? w : d;
   return { dx: p.dx - Math.floor(rw / 2) + q[0], dz: p.dz - Math.floor(rd / 2) + q[1] };
+}
+
+const CHAIN = "minecraft:iron_chain";
+/** troca correntes deitadas por fendas:corrente onde há algo pendurado embaixo ou um poste ao lado.
+ *  Roda depois de colocar as peças (lê o eixo já girado), então vale em qualquer rotação. */
+export function connectChains(dim: Dimension, from: Vector3, to: Vector3): number {
+  let n = 0;
+  const found = dim.getBlocks(new BlockVolume(from, to), { includeTypes: [CHAIN] }, true);
+  for (const pos of [...found.getBlockLocationIterator()]) {
+    const b = dim.getBlock(pos);
+    const axis = b?.permutation.getState("pillar_axis");
+    if (!b || (axis !== "x" && axis !== "z")) continue;
+    const under = b.below(1);
+    const hangs =
+      (under?.typeId.endsWith("chain") && under.permutation.getState("pillar_axis") === "y") ||
+      (under?.typeId === "minecraft:end_rod") ||
+      (/lantern$/.test(under?.typeId ?? "") && under?.permutation.getState("hanging") === true);
+    const sides = axis === "x" ? [b.west(1), b.east(1)] : [b.north(1), b.south(1)];
+    const post = sides.some((q) => /(_fence|_wall)$/.test(q?.typeId ?? ""));
+    if (!hangs && !post) continue;
+    b.setPermutation(BlockPermutation.resolve("fendas:corrente", { "fendas:eixo": axis, "fendas:queda": !!hangs, "fendas:ponta": post } as any));
+    n++;
+  }
+  return n;
 }
 
 /** ruído 0..1 para o chão formar manchas de contorno irregular (nunca retângulos nem xadrez) */
@@ -115,6 +139,18 @@ export function* buildLayout(
     if (p.chest) {
       const q = localToVila(p, p.chest[0], p.chest[2]);
       opts.fillChest({ x: cx + q.dx, y: gy + p.chest[1], z: cz + q.dz }, opts.loot[p.role ?? ""] ?? opts.loot.morador ?? []);
+    }
+    yield;
+  }
+  // depois de TODAS as peças: a corrente de uma pode encostar no poste da outra
+  for (const p of L.places) {
+    const c = localToVila(p, 0, 0);
+    const e = localToVila(p, p.size[0] - 1, p.size[2] - 1);
+    const y = gy + (p.dy ?? 0);
+    try {
+      connectChains(dim, { x: cx + Math.min(c.dx, e.dx), y, z: cz + Math.min(c.dz, e.dz) }, { x: cx + Math.max(c.dx, e.dx), y: y + p.size[1] - 1, z: cz + Math.max(c.dz, e.dz) });
+    } catch (err) {
+      log("vila: correntes falharam", p.id, String(err));
     }
     yield;
   }

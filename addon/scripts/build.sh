@@ -22,6 +22,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/bb_import.py >/dev/null  # importa modelos Blockbench (art/blockbench/<id>.bbmodel) por cima dos geradores acima
 /usr/bin/python3 scripts/gen_lang_entities.py >/dev/null  # v0.11.2: nomes das entidades (barra de chefe)
 /usr/bin/python3 scripts/gen_atmos.py >/dev/null  # v0.11.14: luz colorida, neblina e névoa das vilas
+/usr/bin/python3 scripts/gen_corrente.py >/dev/null  # v0.11.16: corrente que conecta no que está pendurado e nos postes
 /usr/bin/python3 scripts/gen_race_parts.py RP >/dev/null  # v0.10: peças de raça no modelo (opção B)
 /usr/bin/python3 - <<'PY'
 import io, zipfile, pathlib
