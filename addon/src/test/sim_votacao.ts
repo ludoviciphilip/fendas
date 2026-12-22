@@ -3,7 +3,7 @@ import { GameMode, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { worldGet, worldSet } from "../core/data";
 import { log } from "../core/util";
-import { ENSAIO, Resultado, Votacao, abreVotacao, decidida, decisoes, emVotacao, impedimento, montaTela, vota } from "../quests/votacao";
+import { ENSAIO, Resultado, Votacao, abreVotacao, contagem, decidida, decisoes, emVotacao, impedimento, montaTela, vota } from "../quests/votacao";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -39,6 +39,7 @@ async function run() {
       await wait(10);
     }
     check("bonecos no chão e juntos", ps.every((p) => p.isOnGround), ps.map((p) => Math.round(p.location.y)).join());
+    check("contagem até a cédula voltar", contagem(200).includes("●●●●●●●●●●") && contagem(61).includes("§f4§7") && contagem(0).includes("○○○○○○○○○○"), contagem(61));
     check("mínimo de três", !!impedimento(V("a"), 2) && !impedimento(V("a"), 3) && !impedimento(ENSAIO, 1));
     for (const n of [2, 3]) {
       const t = montaTela("P", "c", ENSAIO.opcoes.slice(0, n), 0, "Votar", "Fechar");

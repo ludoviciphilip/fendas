@@ -1,7 +1,7 @@
 // Sonhos: poucas frases na tela escura, logo DEPOIS que o jogo pulou a noite, para nunca atrapalhar quem quer dormir.
 // A maioria é individual (povo e pistas que a pessoa conhece). Os compartilhados são raros e só saem se duas ou mais pessoas
 // dormiram juntas; o jogo não avisa que foi igual, só deixa a dúvida.
-import { Player, system, world } from "@minecraft/server";
+import { ButtonState, InputButton, Player, system, world } from "@minecraft/server";
 import { PlayerData, getData, markDirty } from "../core/data";
 import { enemiesNear, log, msg, rand, showTitle } from "../core/util";
 import { aprende, sabe } from "./pistas";
@@ -44,13 +44,21 @@ export const idSonho = (s: Sonho) => "sonho:" + s.id;
 const CHANCE = 0.35;
 const CHANCE_JUNTO = 0.12;
 const MAX_SECAS = 3; // depois de tantas noites sem sonhar, o próximo sono traz um
-const PASSO = 62; // ticks por frase; o sonho inteiro cabe nos 10 s que o jogo aceita para a tela escura
+const CHANCE_DE_NOVO = 0.2; // sem sonho novo, um antigo pode voltar
+const MAX_SECAS_DE_NOVO = 5;
+const PASSO = 62; // ticks por frase
+// O jogo soma telas escuras e fica com a que termina mais tarde: uma longa não pode ser encurtada.
+// Por isso a do sonho é curta e renovada; para acordar, basta parar de renovar.
+const RENOVA = 8;
 
 const povoDe = (d: PlayerData) => d.race || "herdeiro";
 export function sonhosDe(p: Player): Sonho[] {
   const d = getData(p);
   return SONHOS.filter((s) => !s.junto && !sabe(p, idSonho(s)) && (!s.povo || s.povo === povoDe(d)) && (!s.pista || sabe(p, s.pista)));
 }
+
+/** os que já teve e podem voltar */
+export const repetidosDe = (p: Player): Sonho[] => SONHOS.filter((s) => !s.junto && !s.fora && sabe(p, idSonho(s)) && (!s.povo || s.povo === povoDe(getData(p))));
 
 // ---------------- na tela ----------------
 const sonhando = new Map<string, { fim: number; timers: number[] }>();
@@ -64,7 +72,6 @@ function acorda(id: string, p?: Player) {
   for (const t of s.timers) system.clearRun(t);
   if (!p?.isValid) return;
   try {
-    p.camera.fade({ fadeColor: { red: 0, green: 0, blue: 0 }, fadeTime: { fadeInTime: 0, holdTime: 0, fadeOutTime: 0.3 } });
     showTitle(p, " ", { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 });
   } catch {}
 }
@@ -73,20 +80,27 @@ export function sonha(p: Player, s: Sonho) {
   const total = 14 + s.cenas.length * PASSO;
   const timers: number[] = [];
   sonhando.set(p.id, { fim: system.currentTick + total, timers });
+  const escurece = (fadeInTime: number) => {
+    if (!p.isValid) return;
+    try {
+      p.camera.fade({ fadeColor: { red: 0.01, green: 0.01, blue: 0.04 }, fadeTime: { fadeInTime, holdTime: 0.6, fadeOutTime: 0.5 } });
+    } catch (e) {
+      if (!falhas.tela++) log("sonho: tela falhou", String(e));
+    }
+  };
+  escurece(0.4);
+  timers.push(system.runInterval(() => escurece(0), RENOVA));
   try {
-    p.camera.fade({ fadeColor: { red: 0.01, green: 0.01, blue: 0.04 }, fadeTime: { fadeInTime: 0.4, holdTime: total / 20 - 0.4, fadeOutTime: 1.6 } });
     p.playSound("beacon.ambient", { volume: 0.5, pitch: 0.5 });
-  } catch (e) {
-    falhas.tela++;
-    log("sonho: tela falhou", String(e));
-  }
+  } catch {}
   s.cenas.forEach((c, i) => timers.push(system.runTimeout(() => p.isValid && showTitle(p, " ", { subtitle: `§7§o${c}`, fadeInDuration: 10, stayDuration: 40, fadeOutDuration: 10 }), 14 + i * PASSO)));
   timers.push(
     system.runTimeout(() => {
+      for (const q of timers) system.clearRun(q);
       sonhando.delete(p.id);
       if (!p.isValid) return;
       if (s.junto) msg(p, "§7§oVocê acorda com a impressão de que não estava só.");
-      aprende(p, idSonho(s), s.nome);
+      if (!aprende(p, idSonho(s), s.nome) && !s.junto) msg(p, "§7§oEste sonho você já teve.");
     }, total)
   );
 }
@@ -104,8 +118,10 @@ export function noite(ps: Player[], sorte: () => number = () => rand.next()): Ma
   for (const p of calmos) {
     const d = getData(p);
     if (!out.has(p.id)) {
-      const L = sonhosDe(p);
-      if (L.length && ((d.noitesSecas ?? 0) >= MAX_SECAS || sorte() < CHANCE)) out.set(p.id, L[Math.min(L.length - 1, Math.floor(sorte() * L.length))]);
+      const novos = sonhosDe(p);
+      const L = novos.length ? novos : repetidosDe(p);
+      const [max, chance] = novos.length ? [MAX_SECAS, CHANCE] : [MAX_SECAS_DE_NOVO, CHANCE_DE_NOVO];
+      if (L.length && ((d.noitesSecas ?? 0) >= max || sorte() < chance)) out.set(p.id, L[Math.min(L.length - 1, Math.floor(sorte() * L.length))]);
     }
     d.noitesSecas = out.has(p.id) ? 0 : (d.noitesSecas ?? 0) + 1;
     markDirty(p);
@@ -154,6 +170,10 @@ export function startSonhos() {
       log("sonhos falharam", String(e));
     }
   }, 4);
+  // o toque rápido cabe entre duas checagens do tick
+  world.afterEvents.playerButtonInput.subscribe((ev) => {
+    if (ev.button === InputButton.Sneak && ev.newButtonState === ButtonState.Pressed && sonhando.has(ev.player.id)) acorda(ev.player.id, ev.player);
+  });
   world.afterEvents.entityHurt.subscribe((ev) => {
     if (sonhando.has(ev.hurtEntity.id)) acorda(ev.hurtEntity.id, ev.hurtEntity as Player);
   });

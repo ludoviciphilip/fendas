@@ -65,6 +65,8 @@ interface Sessao {
   rodada: 1 | 2;
   fim: number;
   aberta: Set<string>;
+  /** tick em que a cédula de quem foi pensar volta */
+  volta: Map<string, number>;
   aoFim: (r: Resultado) => void;
 }
 export type Resultado = { tipo: "decidida"; opcao: number; placar: number[] } | { tipo: "empate" | "cancelada" };
@@ -86,7 +88,7 @@ export function abreVotacao(p: Player, v: Votacao): Promise<Resultado> | undefin
   const nao = impedimento(v, ps.length);
   if (nao) return void msg(p, "§7" + nao);
   return new Promise((aoFim) => {
-    S = { v, centro: { ...p.location }, dim: p.dimension.id, eleitores: new Map(ps.map((q) => [q.id, q.name])), votos: new Map(), jogo: v.opcoes.map((_, i) => i), rodada: 1, fim: system.currentTick + TEMPO, aberta: new Set(), aoFim };
+    S = { v, centro: { ...p.location }, dim: p.dimension.id, eleitores: new Map(ps.map((q) => [q.id, q.name])), votos: new Map(), jogo: v.opcoes.map((_, i) => i), rodada: 1, fim: system.currentTick + TEMPO, aberta: new Set(), volta: new Map(), aoFim };
     log(`votação ${v.id}: aberta com ${ps.length}`);
     for (const q of ps) sound(q.dimension, "block.bell.hit", q.location, 0.8, 0.6);
   });
@@ -110,6 +112,16 @@ async function mostra(p: Player, t: ReturnType<typeof montaTela>): Promise<numbe
   for (const [txt, ic] of t.botoes) ic ? f.button(txt, ic) : f.button(txt);
   const r = await f.show(p);
   return r.canceled ? undefined : r.selection;
+}
+const PAUSA = 20 * 10;
+function pausa(s: Sessao, id: string) {
+  s.aberta.add(id);
+  s.volta.set(id, system.currentTick + PAUSA);
+}
+/** contagem até a cédula voltar: dez bolinhas que se apagam, uma por segundo */
+export function contagem(ticks: number): string {
+  const n = Math.max(0, Math.min(10, Math.ceil(ticks / 20)));
+  return `§6${"●".repeat(n)}§8${"○".repeat(10 - n)} §7A votação volta em §f${n}§7 s`;
 }
 async function cedula(s: Sessao, p: Player) {
   if (s.aberta.has(p.id)) return;
@@ -136,7 +148,7 @@ async function cedula(s: Sessao, p: Player) {
     log("cédula interrompida", String(e));
   }
   // fechou para pensar: volta sozinha daqui a pouco, dando tempo de conversar
-  system.runTimeout(() => s.aberta.delete(p.id), 20 * 10);
+  if (vale()) pausa(s, p.id);
 }
 /** exportada para o teste */
 export function vota(id: string, opcao: number) {
@@ -167,10 +179,10 @@ function fecha(s: Sessao) {
       Object.assign(s, { rodada: 2, jogo: empate, fim: system.currentTick + TEMPO });
       s.votos.clear();
       s.aberta.clear();
+      s.volta.clear();
       for (const p of ps) {
         showTitle(p, "§6Empate", { subtitle: "§7Conversem. Haverá uma segunda rodada.", fadeInDuration: 8, stayDuration: 60, fadeOutDuration: 12 });
-        s.aberta.add(p.id);
-        system.runTimeout(() => s.aberta.delete(p.id), 20 * 10);
+        pausa(s, p.id);
       }
       return;
     }
@@ -212,6 +224,12 @@ function tick() {
   if (s.eleitores.size < minimo(s.v) || s.votos.size >= s.eleitores.size || system.currentTick >= s.fim) return fecha(s);
   const falta = Math.ceil((s.fim - system.currentTick) / 20);
   for (const p of ps) {
+    const volta = s.votos.has(p.id) ? undefined : s.volta.get(p.id);
+    if (volta !== undefined && system.currentTick >= volta) s.volta.delete(p.id), s.aberta.delete(p.id);
+    else if (volta !== undefined) {
+      p.onScreenDisplay.setActionBar(`${contagem(volta - system.currentTick)}\n§7Votaram §f${s.votos.size}§7 de §f${s.eleitores.size}§7. Restam ${falta} segundos.`);
+      continue;
+    }
     p.onScreenDisplay.setActionBar(`§7Votaram §f${s.votos.size}§7 de §f${s.eleitores.size}§7. Restam ${falta} segundos.`);
     if (!s.votos.has(p.id)) void cedula(s, p);
   }

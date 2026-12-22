@@ -1,0 +1,143 @@
+{
+ "format_version": "1.26.0",
+ "minecraft:block": {
+  "description": {
+   "identifier": "fendas:feixe",
+   "menu_category": {
+    "category": "none"
+   },
+   "states": {
+    "fendas:fase": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "fendas:fraco": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  },
+  "components": {
+   "minecraft:geometry": "geometry.fendas.feixe_0",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "fendas_feixe_0",
+     "render_method": "blend",
+     "ambient_occlusion": false,
+     "face_dimming": false
+    }
+   },
+   "minecraft:collision_box": false,
+   "minecraft:selection_box": false,
+   "minecraft:light_emission": 15,
+   "minecraft:light_dampening": 0,
+   "minecraft:destructible_by_mining": false,
+   "minecraft:destructible_by_explosion": false
+  },
+  "permutations": [
+   {
+    "condition": "q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.feixe_3"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fraco') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "fendas_feixe_1",
+       "render_method": "blend",
+       "ambient_occlusion": false,
+       "face_dimming": false
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fraco') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "fendas_feixe_2",
+       "render_method": "blend",
+       "ambient_occlusion": false,
+       "face_dimming": false
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fraco') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "fendas_feixe_3",
+       "render_method": "blend",
+       "ambient_occlusion": false,
+       "face_dimming": false
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fraco') == 4",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "fendas_feixe_4",
+       "render_method": "blend",
+       "ambient_occlusion": false,
+       "face_dimming": false
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fraco') == 5",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "fendas_feixe_5",
+       "render_method": "blend",
+       "ambient_occlusion": false,
+       "face_dimming": false
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fraco') == 6",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "fendas_feixe_6",
+       "render_method": "blend",
+       "ambient_occlusion": false,
+       "face_dimming": false
+      }
+     }
+    }
+   }
+  ]
+ }
+}
