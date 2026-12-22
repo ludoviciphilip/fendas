@@ -21,7 +21,8 @@
         "attack": "animation.fendas.carcereiro_escudo.attack",
         "recovery": "animation.fendas.carcereiro_escudo.recovery",
         "hit": "animation.fendas.carcereiro_escudo.hit",
-        "death": "animation.fendas.carcereiro_escudo.death"
+        "death": "animation.fendas.carcereiro_escudo.death",
+        "acao": "controller.animation.carcereiro_escudo.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.carcereiro_escudo.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

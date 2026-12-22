@@ -21,7 +21,8 @@
         "attack": "animation.fendas.carcereiro_diretor.attack",
         "recovery": "animation.fendas.carcereiro_diretor.recovery",
         "hit": "animation.fendas.carcereiro_diretor.hit",
-        "death": "animation.fendas.carcereiro_diretor.death"
+        "death": "animation.fendas.carcereiro_diretor.death",
+        "acao": "controller.animation.carcereiro_diretor.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.carcereiro_diretor.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

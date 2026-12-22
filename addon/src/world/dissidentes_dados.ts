@@ -1,5 +1,5 @@
 // GERADO por scripts/gen_dissidentes.py: não editar à mão.
-export interface Dissidente { name: string; type: string; kind: "melee" | "ranged" | "aoe" | "pull"; range: number; radius: number; dmg: number; windup: number; attack: number; recovery: number; cor: "sombra" | "sangue" | "feerico" | "natureza" | "vento" | "fogo"; xp: number; vida: number }
+export interface Dissidente { name: string; type: string; kind: "melee" | "ranged" | "aoe" | "pull"; range: number; radius: number; dmg: number; windup: number; attack: number; recovery: number; cor: "sombra" | "sangue" | "feerico" | "natureza" | "vento" | "fogo"; xp: number; vida: number; investida?: { min: number; max: number; dmg: number; start: number; hit: number; impacto: number; dura: number; cd: number; vel: number } }
 /** só os que já têm modelo; tempos em segundos */
 export const DISSIDENTES: Record<string, Dissidente> = {
   desbotado_lamina: { name: "Desbotado da Lâmina", type: "fendas:desbotado_lamina", kind: "melee", range: 3, radius: 0, dmg: 5, windup: 0.5, attack: 0.25, recovery: 0.6, cor: "sombra", xp: 12, vida: 20 },

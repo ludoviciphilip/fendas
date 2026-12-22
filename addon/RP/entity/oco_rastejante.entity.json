@@ -21,7 +21,8 @@
         "attack": "animation.fendas.oco_rastejante.attack",
         "recovery": "animation.fendas.oco_rastejante.recovery",
         "hit": "animation.fendas.oco_rastejante.hit",
-        "death": "animation.fendas.oco_rastejante.death"
+        "death": "animation.fendas.oco_rastejante.death",
+        "acao": "controller.animation.oco_rastejante.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.oco_rastejante.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

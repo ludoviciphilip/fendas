@@ -21,7 +21,8 @@
         "attack": "animation.fendas.quebra_jura_enredadeira.attack",
         "recovery": "animation.fendas.quebra_jura_enredadeira.recovery",
         "hit": "animation.fendas.quebra_jura_enredadeira.hit",
-        "death": "animation.fendas.quebra_jura_enredadeira.death"
+        "death": "animation.fendas.quebra_jura_enredadeira.death",
+        "acao": "controller.animation.quebra_jura_enredadeira.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.quebra_jura_enredadeira.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

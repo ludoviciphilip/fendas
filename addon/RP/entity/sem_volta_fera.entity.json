@@ -21,7 +21,8 @@
         "attack": "animation.fendas.sem_volta_fera.attack",
         "recovery": "animation.fendas.sem_volta_fera.recovery",
         "hit": "animation.fendas.sem_volta_fera.hit",
-        "death": "animation.fendas.sem_volta_fera.death"
+        "death": "animation.fendas.sem_volta_fera.death",
+        "acao": "controller.animation.sem_volta_fera.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.sem_volta_fera.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

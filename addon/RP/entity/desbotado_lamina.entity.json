@@ -21,7 +21,8 @@
         "attack": "animation.fendas.desbotado_lamina.attack",
         "recovery": "animation.fendas.desbotado_lamina.recovery",
         "hit": "animation.fendas.desbotado_lamina.hit",
-        "death": "animation.fendas.desbotado_lamina.death"
+        "death": "animation.fendas.desbotado_lamina.death",
+        "acao": "controller.animation.desbotado_lamina.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.desbotado_lamina.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

@@ -62,6 +62,8 @@ interface EnemyAI {
   boss?: boolean;
   /** só começa o golpe com o alvo ao alcance (os antigos golpeiam o ar de longe) */
   paciente?: boolean;
+  /** corre até o alvo e golpeia no fim (acao 6 preparo, 7 corrida, 8 golpe); tempos em ticks */
+  investida?: { min: number; max: number; start: number; dura: number; cd: number; vel: number; hit: number; impacto: number; golpe: Move };
   burrow?: boolean; // verme_dunas: fica "enterrado" (invisível) longe de jogadores
   pull?: boolean; // devorador_selva: puxa o alvo no attack
   // v0.11: mini-bosses do Arquipélago (matriarca_ninho, rainha_mel_cristal) — clip dedicada de
@@ -275,11 +277,17 @@ for (const [id, d] of Object.entries(DISSIDENTES))
     deathAcao: 5,
     paciente: true,
     moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(d.windup), attack: T(d.attack), recovery: T(d.recovery), kind: d.kind, range: d.range, radius: d.radius || undefined, dmg: d.dmg, cd: T(d.vida >= 50 ? 0.9 : 0.5), color: COL[d.cor] }],
+    investida: d.investida && {
+      min: d.investida.min, max: d.investida.max, vel: d.investida.vel,
+      start: T(d.investida.start), dura: T(d.investida.dura), cd: T(d.investida.cd), hit: T(d.investida.hit), impacto: T(d.investida.impacto),
+      golpe: { acaoWindup: 7, acaoAttack: 8, windup: 0, attack: T(d.investida.hit), recovery: 0, kind: "aoe", range: d.range, radius: d.radius || d.range, dmg: d.investida.dmg, cd: 0, color: COL[d.cor] },
+    },
   };
 
 // ---------------- estado por inimigo (em memória, como marks em combat.ts) ----------------
 interface AiState {
-  stage: "idle" | "windup" | "attack" | "recovery";
+  stage: "idle" | "windup" | "attack" | "recovery" | "preparo" | "corrida" | "golpe";
+  investeEm: number;
   until: number;
   cooldownUntil: number;
   moveIdx: number;
@@ -291,7 +299,7 @@ const states = new Map<string, AiState>();
 function stateOf(e: Entity): AiState {
   let s = states.get(e.id);
   if (!s) {
-    s = { stage: "idle", until: 0, cooldownUntil: 0, moveIdx: 0, lastPhase: 0, burrowed: false };
+    s = { stage: "idle", investeEm: 0, until: 0, cooldownUntil: 0, moveIdx: 0, lastPhase: 0, burrowed: false };
     states.set(e.id, s);
   }
   return s;
@@ -301,6 +309,21 @@ function setAcao(e: Entity, v: number) {
   try {
     e.setProperty("fendas:acao", v);
   } catch {}
+}
+/** reação curta (dor, fúria): toca e volta a 0 se nenhum golpe começou nesse meio-tempo */
+function pulsaAcao(e: Entity, v: number, ticks: number) {
+  setAcao(e, v);
+  system.runTimeout(() => {
+    try {
+      if (living(e) && e.getProperty("fendas:acao") === v) setAcao(e, 0);
+    } catch {}
+  }, ticks);
+}
+/** o dano sai no meio do golpe, quando a arma chega, e não no primeiro quadro */
+function golpeia(e: Entity, move: Move, atraso: number) {
+  system.runTimeout(() => {
+    if (living(e)) applyHit(e, move);
+  }, Math.max(1, atraso));
 }
 function getPhase(e: Entity): number {
   try {
@@ -466,7 +489,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     bossFx(kind, e, phase);
     // v0.11: mini-bosses do Arquipélago tocam a clip dedicada de "enrage" e podem convocar
     // ajudantes na troca de fase (Matriarca chama Gralhas; Rainha usa a move "convocar" normal).
-    if (ai.enrageAcao !== undefined) setAcao(e, ai.enrageAcao);
+    if (ai.enrageAcao !== undefined) pulsaAcao(e, ai.enrageAcao, 24);
     if (ai.enrageSpawn) {
       try {
         for (let i = 0; i < ai.enrageSpawn.n; i++) spawnMob(e.dimension, ai.enrageSpawn.kind, { x: e.location.x + rand.int(-3, 3), y: e.location.y, z: e.location.z + rand.int(-3, 3) }, { tag: "fendas_boss_add" });
@@ -499,7 +522,19 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     const target = nearestTarget(e.dimension, e.location, ai.aggro);
     if (!target) return;
     const candidates = moves.filter((m) => distXZ(target.location, e.location) <= m.range + (ai.paciente ? 0.5 : 2));
-    if (ai.paciente && !candidates.length) return; // continua se aproximando
+    if (ai.paciente && !candidates.length) {
+      const d = distXZ(target.location, e.location);
+      const I = ai.investida;
+      if (I && t >= st.investeEm && d >= I.min && d <= I.max && Math.abs(target.location.y - e.location.y) < 5) {
+        st.stage = "preparo";
+        st.until = t + I.start;
+        st.moveIdx = 0;
+        setAcao(e, 6);
+        telegraph(e, I.golpe.color, true);
+        e.addEffect("slowness", I.start, { amplifier: 9, showParticles: false }); // finca as mãos no chão
+      }
+      return; // senão, continua se aproximando
+    }
     const pool = candidates.length ? candidates : moves;
     const move = pool[rand.int(0, pool.length - 1)];
     st.moveIdx = moves.indexOf(move);
@@ -515,11 +550,52 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     st.stage = "idle";
     return;
   }
+  const I = ai.investida;
+  if (I && st.stage === "preparo") {
+    if (t < st.until) return;
+    st.stage = "corrida";
+    st.until = t + I.dura;
+    setAcao(e, 7);
+    e.addEffect("speed", I.dura, { amplifier: I.vel, showParticles: false });
+    return;
+  }
+  if (I && st.stage === "corrida") {
+    const alvo = nearestTarget(e.dimension, e.location, I.max + 6);
+    if (t % 8 === 0) {
+      fx(e.dimension, "fendas:burst", e.location, { color: [0.45, 0.4, 0.36, 0.8], count: 6, speed: 2 });
+      sound(e.dimension, "mob.ravager.step", e.location, 1, 0.7);
+    }
+    const chegou = !!alvo && distXZ(alvo.location, e.location) <= I.golpe.range;
+    if (!chegou && t < st.until) return;
+    e.removeEffect("speed");
+    st.investeEm = t + I.cd;
+    if (chegou) {
+      st.stage = "golpe";
+      st.until = t + I.hit;
+      setAcao(e, 8);
+      golpeia(e, I.golpe, I.impacto);
+    } else {
+      st.stage = "recovery"; // errou a corrida: fica aberto
+      st.until = t + move.recovery;
+      setAcao(e, 3);
+    }
+    return;
+  }
+  if (st.stage === "golpe") {
+    if (t < st.until) return;
+    st.stage = "recovery";
+    st.until = t + move.recovery;
+    setAcao(e, 3);
+    try {
+      e.setDynamicProperty("fendas:vulneravel", true);
+    } catch {}
+    return;
+  }
   if (st.stage === "windup" && t >= st.until) {
     st.stage = "attack";
     st.until = t + move.attack;
     setAcao(e, move.acaoAttack);
-    applyHit(e, move);
+    golpeia(e, move, Math.round(move.attack * 0.4));
     specialOnAttack(kind, e, st.moveIdx);
     return;
   }
@@ -533,6 +609,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
       } catch {}
     } else {
       st.stage = "idle";
+      setAcao(e, 0);
       st.cooldownUntil = t + move.cd;
     }
     return;
@@ -542,6 +619,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
       e.setDynamicProperty("fendas:vulneravel", false);
     } catch {}
     st.stage = "idle";
+    setAcao(e, 0);
     st.cooldownUntil = t + move.cd;
   }
 }
@@ -595,7 +673,7 @@ export function startEnemyAi() {
       const kind = kindOf(e);
       if (!kind || !living(e)) return;
       const st = stateOf(e);
-      if (st.stage === "idle") setAcao(e, ENEMY_AI[kind].hitAcao);
+      if (st.stage === "idle") pulsaAcao(e, ENEMY_AI[kind].hitAcao, 7);
     } catch (err) {
       log("enemies: hurt hook falhou", String(err));
     }

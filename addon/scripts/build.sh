@@ -20,6 +20,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/art_enemies.py >/dev/null  # v0.11: roster de inimigos do Mundo Vivo
 /usr/bin/python3 scripts/art_bestiario.py >/dev/null  # v0.11: bestiário próprio do Arquipélago (12 criaturas)
 /usr/bin/python3 scripts/bb_import.py >/dev/null  # importa modelos Blockbench (art/blockbench/<id>.bbmodel) por cima dos geradores acima
+/usr/bin/python3 scripts/fix_acoes.py  # v0.11.22: golpes tocam e seguram a pose; quebra o build se houver nome errado
 /usr/bin/python3 scripts/gen_lang_entities.py >/dev/null  # v0.11.2: nomes das entidades (barra de chefe)
 /usr/bin/python3 scripts/gen_atmos.py >/dev/null  # v0.11.14: luz colorida, neblina e névoa das vilas
 /usr/bin/python3 scripts/gen_corrente.py >/dev/null  # v0.11.16: corrente que conecta no que está pendurado e nos postes

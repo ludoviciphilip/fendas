@@ -21,7 +21,8 @@
         "attack": "animation.fendas.quebra_jura_arqueiro.attack",
         "recovery": "animation.fendas.quebra_jura_arqueiro.recovery",
         "hit": "animation.fendas.quebra_jura_arqueiro.hit",
-        "death": "animation.fendas.quebra_jura_arqueiro.death"
+        "death": "animation.fendas.quebra_jura_arqueiro.death",
+        "acao": "controller.animation.quebra_jura_arqueiro.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.quebra_jura_arqueiro.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

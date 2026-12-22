@@ -21,7 +21,8 @@
         "attack": "animation.fendas.desbotado_pranteadora.attack",
         "recovery": "animation.fendas.desbotado_pranteadora.recovery",
         "hit": "animation.fendas.desbotado_pranteadora.hit",
-        "death": "animation.fendas.desbotado_pranteadora.death"
+        "death": "animation.fendas.desbotado_pranteadora.death",
+        "acao": "controller.animation.desbotado_pranteadora.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.desbotado_pranteadora.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

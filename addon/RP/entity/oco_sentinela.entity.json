@@ -21,7 +21,8 @@
         "attack": "animation.fendas.oco_sentinela.attack",
         "recovery": "animation.fendas.oco_sentinela.recovery",
         "hit": "animation.fendas.oco_sentinela.hit",
-        "death": "animation.fendas.oco_sentinela.death"
+        "death": "animation.fendas.oco_sentinela.death",
+        "acao": "controller.animation.oco_sentinela.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.oco_sentinela.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

@@ -23,6 +23,16 @@ for f in sorted((ROOT / "BP" / "entities").glob("*.json")):
     if ident.startswith("fendas:"):
         ids.append(ident)
 
+# barra de chefe: sem "name" no componente o cliente mostra "Unknown" (o nameTag não basta)
+for f in sorted((ROOT / "BP" / "entities").glob("*.json")):
+    d = json.loads(f.read_text(encoding="utf-8")); e = d.get("minecraft:entity", {}); i = e.get("description", {}).get("identifier", "")
+    n = names.get(i) or EXTRA.get(i)
+    blocos = [e.get("components", {})] + list(e.get("component_groups", {}).values())
+    if n and any("minecraft:boss" in c for c in blocos):
+        for c in blocos:
+            if "minecraft:boss" in c: c["minecraft:boss"]["name"] = n
+        f.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+
 def nice(i):
     return i.split(":", 1)[1].replace("_", " ").title()
 

@@ -218,22 +218,17 @@ def make_idle_move(idle_bones, move_bones):
 
 
 def write_controller(name, acao_map):
-    """acao_map: {acao_int: short_anim_name}. Gera animation_controllers/<name>.ac.json
-    com um estado 'default' (idle/livre) e um estado por valor de acao, voltando a
-    'default' quando a clip termina (query.any_animation_finished) — mesmo padrao de
-    fendas_act usado no player (ver combat-visuals.md)."""
+    """acao_map: {acao_int: apelido da animação NA ENTIDADE}. O jogo ignora em silêncio o id completo
+    ("animation.fendas.x.windup"): até a 0.11.21 nenhum golpe tocava por causa disso. fix_acoes.py confere no build.
+    O estado segue fendas:acao (o script zera no fim do golpe) e segura a última pose até o valor mudar."""
     ctrl_id = f"controller.animation.{name}.acao"
-    states = {
-        "default": {
-            "transitions": [
-                {f"ac_{v}": f"query.property('fendas:acao') == {v}"} for v in acao_map
-            ],
-        }
-    }
+    vai = {v: {f"ac_{v}": f"query.property('fendas:acao') == {v}"} for v in acao_map}
+    states = {"default": {"transitions": list(vai.values()), "blend_transition": 0.12}}
     for v, short in acao_map.items():
         states[f"ac_{v}"] = {
             "animations": [short],
-            "transitions": [{"default": "query.any_animation_finished"}],
+            "transitions": [vai[q] for q in acao_map if q != v] + [{"default": "query.property('fendas:acao') == 0"}],
+            "blend_transition": 0.08,
         }
     w(RP / "animation_controllers" / f"{name}.ac.json", {
         "format_version": "1.10.0",
@@ -282,8 +277,8 @@ def write_entity_full(name, geo, atlas, idle_move_anims, action_clips, acao_map,
         geo_ident = geo.ident
         has_glow = glow_img is not None
 
-    ctrl_acao_map = {v: anim_ids[short] for v, short in acao_map.items() if short in anim_ids}
-    ctrl_id = write_controller(name, ctrl_acao_map)
+    ctrl_acao_map = {v: short for v, short in acao_map.items() if short in anim_ids}
+    anim_ids["acao"] = write_controller(name, ctrl_acao_map)  # o controlador também precisa de apelido
 
     textures = {"default": f"textures/entity/{name}"}
     render_controllers = ["controller.render.default"]
@@ -306,7 +301,7 @@ def write_entity_full(name, geo, atlas, idle_move_anims, action_clips, acao_map,
                     },
                 },
             })
-        animate_list = [_gate(k) for k in idle_move_anims.keys()] + [{ctrl_id: "query.is_alive"}]
+        animate_list = [_gate(k) for k in idle_move_anims.keys() if k in anim_ids] + ["acao"]
         w(RP / "entity" / f"{name}.entity.json", {
             "format_version": "1.10.0",
             "minecraft:client_entity": {
@@ -354,7 +349,7 @@ def write_entity_full(name, geo, atlas, idle_move_anims, action_clips, acao_map,
         materials = {"default": "entity_alphatest", "glow": "entity_emissive_alpha"}
         render_controllers = [f"controller.render.{name}_base", f"controller.render.{name}_glow"]
 
-    animate_list = [_gate(k) for k in idle_move_anims.keys()] + [{ctrl_id: "query.is_alive"}]
+    animate_list = [_gate(k) for k in idle_move_anims.keys() if k in anim_ids] + ["acao"]
     w(RP / "entity" / f"{name}.entity.json", {
         "format_version": "1.10.0",
         "minecraft:client_entity": {

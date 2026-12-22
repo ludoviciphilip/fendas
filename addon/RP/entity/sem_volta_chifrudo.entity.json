@@ -21,7 +21,8 @@
         "attack": "animation.fendas.sem_volta_chifrudo.attack",
         "recovery": "animation.fendas.sem_volta_chifrudo.recovery",
         "hit": "animation.fendas.sem_volta_chifrudo.hit",
-        "death": "animation.fendas.sem_volta_chifrudo.death"
+        "death": "animation.fendas.sem_volta_chifrudo.death",
+        "acao": "controller.animation.sem_volta_chifrudo.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.sem_volta_chifrudo.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [
