@@ -989,7 +989,7 @@ def chifrudo():
              "clothFront": R(2 * wave(t, 3.6, .3)), "clothBack": R(-2 * wave(t, 3.6, .35))}
         for s, sx in (("right", 1), ("left", -1)):
             p[s + "Arm"] = R(2 * wave(t, 3.6, .1), 0, sx * (2 + 2 * a))
-            p[s + "Forearm"] = R(3 * wave(t, 3.6, .2))
+            p[s + "Forearm"] = R(7 + 3 * wave(t, 3.6, .2))
             p[s + "Hand"] = R(5 * wave(t, 3.6, .3))
         return p
 
@@ -997,16 +997,16 @@ def chifrudo():
         T = 1.4
         u = t / T
         step = math.cos(4 * math.pi * u)
-        p = {"body": {"p": (.9 * wave(t, T), -1.3 - .9 * step, 0), "r": (0, 5 * wave(t, T), -3.5 * wave(t, T))},
+        p = {"body": {"p": (.9 * wave(t, T), -.5 - .6 * step, 0), "r": (0, 5 * wave(t, T), -3.5 * wave(t, T))},
              "chest": R(-7 + 3 * wave(t, T / 2, .3), -9 * wave(t, T), 2 * wave(t, T, .1)),
              "head": R(5 - 3 * wave(t, T / 2, .4), 5 * wave(t, T)), "jaw": R(-7 - 4 * step),
              "mane": R(4 * wave(t, T / 2, .45)), "necklace": R(10 * wave(t, T / 2, .45), 0, 5 * wave(t, T, .25)),
              "clothFront": R(12 * wave(t, T / 2, .4)), "clothBack": R(-9 * wave(t, T / 2, .45))}
         for s, sx, ph in (("right", 1, 0), ("left", -1, .5)):
             sw = math.cos(2 * math.pi * (u + ph))     # braco oposto a perna
-            p[s + "Arm"] = R(-22 * sw, 0, sx * 4)
-            p[s + "Forearm"] = R(8 - 10 * math.cos(2 * math.pi * (u + ph - .1)))
-            p[s + "Hand"] = R(-10 * math.cos(2 * math.pi * (u + ph - .2)))
+            p[s + "Arm"] = R(5 - 17 * sw, 0, sx * 7)
+            p[s + "Forearm"] = R(26 - 8 * math.cos(2 * math.pi * (u + ph - .1)))
+            p[s + "Hand"] = R(6 - 10 * math.cos(2 * math.pi * (u + ph - .2)))
             k = (u + ph) % 1
             if k < .6:
                 p[s + "Foot"] = F(0, -4.0 + 8.0 * k / .6)
@@ -1029,11 +1029,11 @@ def chifrudo():
                   mane=R(-8), necklace=R(-12), clothFront=R(-6), clothBack=R(6))
     peak = dict(arms(168, 24, 30, 24), body={"p": (0, 1.0, 2.0)}, chest=R(21), head=R(8), jaw=R(-48),
                 mane=R(-10), necklace=R(-14), clothFront=R(-8), clothBack=R(8))
-    slam = dict(arms(58, 6, 4, -6), body={"p": (0, -7.4, -2.4), "r": (-8, 0, 0)}, chest=R(-38), head=R(37),
-                jaw=R(-10), mane=R(12), necklace=R(34), clothFront=R(26), clothBack=R(-24),
+    slam = dict(arms(96, 6, 4, -6), body={"p": (0, -7.4, -2.4), "r": (-8, 0, 0)}, chest=R(-38), head=R(44),
+                jaw=R(-10), mane=R(12), necklace=R(70), clothFront=R(26), clothBack=R(-24),
                 rightFoot=F(0, -3.0), leftFoot=F(0, 1.0))
-    settle = dict(arms(54, 8, 10, -2), body={"p": (0, -8.0, -2.4), "r": (-8, 0, 0)}, chest=R(-42), head=R(42),
-                  jaw=R(-22), mane=R(-4), necklace=R(30), clothFront=R(30), clothBack=R(-16),
+    settle = dict(arms(94, 8, 10, -2), body={"p": (0, -8.0, -2.4), "r": (-8, 0, 0)}, chest=R(-42), head=R(50),
+                  jaw=R(-22), mane=R(-4), necklace=R(86), clothFront=R(30), clothBack=R(-16),
                   rightFoot=F(0, -3.0), leftFoot=F(0, 1.0))
     pull = dict(arms(22, 10, 24, 6), body={"p": (0, -4.0, -1.0), "r": (-4, 0, 0)}, chest=R(-20), head=R(14),
                 jaw=R(-8), rightFoot=F(1.4, -1.6))
