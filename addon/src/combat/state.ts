@@ -1,4 +1,4 @@
-import { EntityDamageCause, Player, world } from "@minecraft/server";
+import { EntityDamageCause, Player, world , system } from "@minecraft/server";
 import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty, worldGet } from "../core/data";
 import { CLASS_BY_ID } from "../classes/defs";
 import { COL, fx, msg, now, particle, sound, showTitle } from "../core/util";
@@ -48,6 +48,9 @@ export interface RT {
   acertouQuem: string;
   correuEm: number;
   carga: number;
+  /** último clique já decidido, e se foi o dano que o decidiu (ele pode chegar antes do evento do clique) */
+  cliqueEm: number;
+  peloDano: boolean;
   contraAtaque: number;
   especial?: { mult: number; postura: number; ate: number };
 }
@@ -92,6 +95,8 @@ export function getRT(p: Player): RT {
       acertouQuem: "",
       correuEm: -9999,
       carga: 0,
+      cliqueEm: -9999,
+      peloDano: false,
       contraAtaque: -1,
     };
     rts.set(p.id, r);
@@ -131,12 +136,15 @@ export function exhaust(p: Player) {
   const r = getRT(p);
   r.st = 0;
   r.exhaustedUntil = now() + 30;
-  try {
-    p.addEffect("slowness", 30, { amplifier: 0, showParticles: false });
-  } catch {}
-  try {
-    p.playSound("random.breath", { volume: 0.6, pitch: 0.7 });
-  } catch {}
+  // fora do evento de dano, onde o jogo não deixa mexer em efeitos
+  system.run(() => {
+    try {
+      p.addEffect("slowness", 30, { amplifier: 0, showParticles: false });
+    } catch {}
+    try {
+      p.playSound("random.breath", { volume: 0.6, pitch: 0.7 });
+    } catch {}
+  });
 }
 export const exhausted = (p: Player) => now() < getRT(p).exhaustedUntil;
 

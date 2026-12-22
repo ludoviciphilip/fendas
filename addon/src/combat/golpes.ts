@@ -101,9 +101,11 @@ export function agendaImpacto(p: Player, fam: string, esp: Especial | undefined,
   if (esp && p.isOnGround) {
     const m = aimDir(p);
     const l = Math.hypot(m.x, m.z) || 1;
-    try {
-      p.applyImpulse({ x: (m.x / l) * esp.avanco, y: 0.02, z: (m.z / l) * esp.avanco });
-    } catch {}
+    system.run(() => {
+      try {
+        p.applyImpulse({ x: (m.x / l) * esp.avanco, y: 0.02, z: (m.z / l) * esp.avanco });
+      } catch {}
+    });
   }
   system.runTimeout(() => {
     try {

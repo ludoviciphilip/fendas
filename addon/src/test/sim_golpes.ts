@@ -62,7 +62,7 @@ async function run() {
         s.isSneaking = false;
         if (e.isValid) e.remove();
         await wait(8);
-        return { dano, act, saiu: r.golpe > n0, ordem: ordem.join(", ") };
+        return { dano, act, saiu: r.golpe > n0, vezes: r.golpe - n0, ordem: ordem.join(", ") };
       };
       const leve = await golpe(3.7, () => {});
       check("clique no vazio gera golpe", leve.saiu, JSON.stringify(leve));
@@ -85,6 +85,10 @@ async function run() {
         await wait(4);
       });
       check("agachar pouco dá o pesado comum, com mais dano que o leve", curto.act === "s_heavy" && curto.dano > leve.dano, JSON.stringify(curto));
+
+      check("cada clique conta uma vez", [leve, corre, contra, carga, curto].every((g) => g.vezes === 1), [leve, corre, contra, carga, curto].map((g) => g.vezes).join());
+      const perto = await golpe(2.6, () => {});
+      check("leve de perto: mesmo dano, sem golpe duplo", Math.abs(perto.dano - leve.dano) < 0.2 && perto.vezes === 1, JSON.stringify(perto));
 
       const [a, b, c] = [await novo(3), await novo(3.4, 1.2), await novo(-2.5)];
       await wait(5);
