@@ -289,7 +289,7 @@ def trapaceiro():
     scrap(m, "body", "peito", (-2.7, 20.2, -5.2), 2.8, 3.6, 1, 7)
     # cinto e saia de retalhos
     m.box("body", "cinto", (-2.9, 12.2, -2.4), (2.9, 13.7, 2.1), mott("2e2620", seed=5))
-    scrap(m, "body", "cinto", (-1.3, 13.2, -3.9), 2.2, 3.2, 2, -9)
+    scrap(m, "body", "cinto", (-1.3, 13.2, -3.0), 2.2, 3.2, 2, -9)
     m.box("skirtF", "saia_f_r", (.2, 6.0, -2.9), (3.6, 12.8, -2.2), cloth(GREEN, 1), rot=[10, 0, 8], pivot=[1.6, 12.8, -2.4])
     m.box("skirtF", "saia_f_l", (-3.6, 6.6, -2.8), (-.6, 12.8, -2.1), cloth(GREEN_L, 3, (4, 1, 6, 0, 3, 8)),
           rot=[10, 0, -8], pivot=[-1.6, 12.8, -2.4])
@@ -435,15 +435,15 @@ def trapaceiro_anims(m):
                   "rightLeg": R(50, 0, 16), "rightShin": R(-118), "leftLeg": R(64, 0, -16), "leftShin": R(-126)},
                  arms((.85, -.45, -.2), (.5, -.1, -.86), (-.85, -.45, -.2), (-.5, -.1, -.86), (.55, 0, -.83),
                       (-.55, 0, -.83)),
-                 {"rightWing": R(0, -30, -36), "leftWing": R(0, 30, 36)}, skirt(40, -4, 24))
+                 {"rightWing": R(0, -30, -36), "leftWing": R(0, 30, 36)}, skirt(-24, -4, 24))
     clip(m, "death", 1.2, [
         (0, rest),
         (.2, merge({"body": RP((20, 0, 6), (0, 0, 1.0)), "head": R(-26, 0, 10)},
                    arms((.9, .2, .2), (.5, .8, -.3), (-.9, .2, .2), (-.5, .8, -.3), (.5, .5, -.7), (-.5, .5, -.7)),
                    flap(-20, 0, 24), skirt(-6, 6, 14))),
         (.6, merge({"body": R(-14, 0, -6), "head": R(-12, -10, -12)}, kneel,
-                   arms((.6, -.8, -.1), (.35, -.7, -.6), (-.6, -.8, -.1), (-.35, -.7, -.6), (.5, -.5, -.7),
-                        (-.5, -.5, -.7)), flap(6, 0, -8), skirt(24, -8, 14))),
+                   arms((.6, -.8, -.1), (.35, -.7, -.6), (-.6, -.8, -.1), (-.35, -.7, -.6), (.7, -.05, -.72),
+                        (-.7, -.05, -.72)), flap(6, 0, -8), skirt(-6, -8, 14))),
         (.95, merge(down, {"body": RP((-76, 6, -9), (0, -2.0, -.6))}, {"rightWing": R(0, -34, -44),
                                                                         "leftWing": R(0, 34, 44)})),
         (1.2, down)], "hold", ground=("asa", "saia", "manto", "perg", "prego", "adaga", "espinho"))
@@ -475,9 +475,9 @@ def arqueiro():
     m.box("body", "gola", (-2.4, 30.4, -2.5), (2.4, 32.0, .4), mott(GREEN_D, seed=3))
     m.box("body", "manto_costas", (-3.6, 24.6, 1.2), (3.6, 32.0, 2.4), cloth(GREEN_D, 6, (2, 7, 0, 4, 9, 1)),
           rot=[-7, 0, 0], pivot=[0, 32, 1.6])
-    scrap(m, "body", "peito", (-2.0, 30.4, -3.1), 2.8, 3.8, 1, 5)
+    scrap(m, "body", "peito", (-2.0, 30.4, -2.85), 2.8, 3.8, 1, 5)
     m.box("body", "cinto", (-2.9, 21.6, -1.9), (2.9, 23.2, 1.9), mott("2e2620", seed=5))
-    scrap(m, "body", "cinto", (2.0, 22.6, -3.1), 2.2, 3.6, 2, -7)
+    scrap(m, "body", "cinto", (2.0, 22.6, -2.45), 2.2, 3.6, 2, -7)
     scrap(m, "body", "costas", (-2.4, 22.6, 3.0), 2.2, 3.4, 4, 8, pin=False)
     m.box("skirtF", "saia_f_r", (.5, 12.4, -2.4), (3.1, 22.4, -1.7), cloth(GREEN, 1), rot=[6, 0, 6], pivot=[1.6, 22.4, -2])
     m.box("skirtF", "saia_f_l", (-3.1, 13.6, -2.3), (-.5, 22.4, -1.6), cloth(GREEN_L, 3, (4, 1, 8, 0, 3, 6)),
@@ -680,7 +680,7 @@ def arqueiro_anims(m):
                   "rightLeg": R(58, 0, 12), "rightShin": R(-132), "leftLeg": R(72, 0, -12), "leftShin": R(-140)},
                  arm("right", (.8, -.5, -.3), (.35, -.05, -.93)), arm("left", (-.8, -.5, -.3), (-.45, -.05, -.89)),
                  bow((-.95, .25, -.1), (-.1, .03, -1)),
-                 {"rightWing": R(0, -26, -46), "leftWing": R(0, 26, 46)}, skirt(46, -4, 24), string(0))
+                 {"rightWing": R(0, -26, -46), "leftWing": R(0, 26, 46)}, skirt(-30, -4, 24), string(0))
     keys = [
         (0, rest),
         (.2, merge({"body": RP((18, 0, 6), (0, 0, 1.0)), "head": R(-26, 0, 10)},
@@ -688,7 +688,7 @@ def arqueiro_anims(m):
                    bow((0, .6, 1), (-.4, .8, -.5)), flap(-22, 0, 22), skirt(-6, 6, 12), string(0))),
         (.6, merge({"body": R(-12, 0, -5), "head": R(-12, -10, -12)}, kneel,
                    arm("right", (.5, -.85, -.1), (.3, -.7, -.65)), arm("left", (-.6, -.8, -.1), (-.45, -.6, -.66)),
-                   bow((-.4, 1, 0), (-.2, 0, -1)), flap(6, 0, -10), skirt(28, -8, 14), string(0))),
+                   bow((-.4, 1, 0), (-.2, 0, -1)), flap(6, 0, -10), skirt(-10, -8, 14), string(0))),
         (.95, merge(down, {"body": RP((-80, 6, -7), (0, -2.6, -.6))}, {"rightWing": R(0, -30, -54),
                                                                         "leftWing": R(0, 30, 54)})),
         (1.2, down)]
@@ -696,7 +696,323 @@ def arqueiro_anims(m):
            ground=("asa", "saia", "manto", "perg", "prego", "arco", "corda", "flecha", "espinho"))
 
 
-BUILDERS = {"quebra_jura_trapaceiro": trapaceiro, "quebra_jura_arqueiro": arqueiro}
+# ================================================================ 3. ENREDADEIRA
+# raízes: (x, z) na saída da saia; (x, y, z) do meio; (x, y, z) da ponta (nós intermediários em zigue-zague)
+ROOTS = (
+    ((2.4, -1.4), (5.0, 8.4, -2.6), (9.2, 3.6, -3.4)),
+    ((-2.4, -1.4), (-5.2, 8.0, -2.4), (-9.0, 4.4, -2.0)),
+    ((.9, -2.0), (1.6, 7.2, -3.6), (4.4, 1.4, -4.2)),
+    ((-.9, -2.0), (-2.2, 6.8, -3.2), (-3.6, .8, -3.0)),
+    ((2.8, .2), (5.6, 9.6, .6), (8.6, 7.4, 1.0)),
+    ((-2.8, .2), (-5.4, 7.6, .4), (-7.6, 1.6, .8)),
+    ((1.6, 1.6), (3.6, 7.0, 3.0), (6.0, 1.8, 3.6)),
+    ((-1.6, 1.6), (-3.2, 7.8, 3.2), (-5.8, 4.6, 4.8)),
+    ((0, .2), (.6, 7.0, .2), (-.6, .7, .6)),
+    ((0, 1.8), (-.4, 7.4, 3.4), (1.8, 2.4, 5.2)),
+)
+ROOT_Y = 13.6
+
+
+def enredadeira():
+    m = B.Model("quebra_jura_enredadeira")
+    m.bone("root", None, (0, 0, 0))
+    m.bone("body", "root", (0, 17, 0))
+    m.bone("head", "body", (0, 28.4, 0))
+    for side, s in (("right", 1), ("left", -1)):
+        sh = (3.4 * s, 27.0, .2)
+        el, ha = ((6.0, 23.0, .4), (8.6, 19.6, -1.2)) if s > 0 else ((-5.6, 22.6, -.4), (-5.6, 23.6, -5.0))
+        m.bone(f"{side}Arm", "body", sh, tip=el)
+        m.bone(f"{side}Forearm", f"{side}Arm", el, tip=ha)
+    m.bone("hairB", "body", (0, 33, 2.6))
+    m.bone("skirtF", "body", (0, 19.6, -1.8))
+    m.bone("skirtB", "body", (0, 19.6, 1.8))
+    m.bone("skirtR", "body", (2.6, 19.6, 0))
+    m.bone("skirtL", "body", (-2.6, 19.6, 0))
+    m.bone("roots", "body", (0, ROOT_Y + 1, 0))
+
+    # tronco
+    m.box("body", "quadril", (-2.9, 17.6, -1.8), (2.9, 20.4, 1.8), flesh(SKIN_D, 1))
+    m.box("body", "cintura", (-2.0, 19.8, -1.3), (2.0, 24.2, 1.2), flesh(SKIN, 2))
+    m.box("body", "peito", (-2.8, 23.8, -1.8), (2.8, 28.0, 1.6), per(flesh(SKIN, 3), north=cloth(GREEN, 2, (0, 1, 0, 2))))
+    m.box("body", "corpete", (-2.95, 23.2, -2.0), (2.95, 25.8, 1.8), cloth(GREEN, 4, (0, 2, 1, 1, 0, 3)))
+    m.box("body", "gola", (-2.2, 27.0, -2.1), (2.2, 28.4, -.6), mott(GREEN_D, seed=3))
+    for s, t in ((1, "r"), (-1, "l")):
+        m.cbox("body", f"ombreira_{t}", (3.4 * s, 27.7, 0), (2.8, 1.8, 4.2), cloth(GREEN_L, 2 + s, (0, 1, 2)),
+               rot=[0, 0, -18 * s])
+        scrap(m, "body", f"ombro_{t}", (3.8 * s, 28.6, -2.6), 2.6, 3.6, 3 + s, 9 * s)
+    m.box("body", "cinto", (-3.2, 18.8, -2.1), (3.2, 20.4, 2.1), mott("2e2620", seed=5))
+    for i, (x, rz) in enumerate(((2.7, 12), (0, 0), (-2.7, -12))):
+        scrap(m, "skirtF", f"saia{i}", (x * 1.05, 18.9, -4.2 + abs(x) * .12), 2.6, 4.2, 5 + i, rz)
+    scrap(m, "skirtB", "costas", (1.6, 19.0, 3.2), 2.4, 3.2, 9, -6)
+    # saia curta de folhas/trapos sobre as raízes
+    m.box("skirtF", "saia_f", (-3.3, 11.8, -2.9), (3.3, 19.6, -2.1), cloth(GREEN, 1, (1, 5, 0, 7, 3, 4)),
+          rot=[10, 0, 0], pivot=[0, 19.4, -2.2])
+    m.box("skirtF", "saia_f2", (-2.0, 13.4, -3.3), (2.0, 19.2, -2.7), cloth(GREEN_L, 3, (2, 4, 0, 5)),
+          rot=[9, 0, 0], pivot=[0, 19.2, -2.6])
+    m.box("skirtB", "saia_b", (-3.3, 11.4, 2.0), (3.3, 19.8, 2.8), cloth(GREEN_D, 2, (2, 7, 0, 5, 3)),
+          rot=[-11, 0, 0], pivot=[0, 19.4, 2.2])
+    for s, t, bone in ((1, "r", "skirtR"), (-1, "l", "skirtL")):
+        m.cbox(bone, f"saia_lado_{t}", (3.8 * s, 16.0, 0), (.9, 8.0, 4.8), cloth(GREEN, 3 + s, (1, 5, 0, 3, 6)),
+               rot=[0, 0, 17 * s])
+    # raízes: cepa central + dez cadeias de dois ossos
+    m.box("roots", "cepa", (-2.8, 10.6, -1.8), (2.8, 18.0, 1.8), bark(ROOT, ROOT_L, 2))
+    for i, (start, mid, end) in enumerate(ROOTS):
+        p0 = (start[0], ROOT_Y - (i % 3) * .7, start[1])
+        jit = lambda a, b, k: tuple((x + y) / 2 + d for x, y, d in zip(a, b, k))
+        sg = 1 if i % 2 else -1
+        q1 = jit(p0, mid, (1.1 * sg, .2, -.6 * sg))
+        q2 = jit(mid, end, (-1.2 * sg, .3, .7 * sg))
+        a, b = f"root{i}a", f"root{i}b"
+        m.bone(a, "roots", p0, tip=mid)
+        m.bone(b, a, mid, tip=end)
+        br = bark(ROOT if i % 3 else THORN, ROOT_L, 10 + i)
+        w = 1.8 if i % 3 else 1.5
+        m.seg(a, f"raiz{i}_0", p0, q1, w, w, br, .45)
+        m.seg(a, f"raiz{i}_1", q1, mid, w * .85, w * .85, br, .4)
+        if i < 5:
+            m.seg(b, f"raiz{i}_2", mid, q2, w * .68, w * .68, br, .35)
+            m.seg(b, f"raiz{i}_3", q2, end, w * .48, w * .48, br, .25)
+        else:  # raízes de trás/fundo: um só trecho final, mais grosso
+            m.seg(b, f"raiz{i}_2", mid, end, w * .58, w * .58, br, .35)
+
+    # cabeça: rosto, cabelo escuro comprido, orelhas, coroa
+    smile = pix(["...........",
+                 "hhhh...hhhh",
+                 "h..d...d..h",
+                 "kkkk...kkkk",
+                 "kEWk...kWEk",
+                 "kEEk...kEEk",
+                 "kkkk.d.kkkk",
+                 ".....d.....",
+                 "m.........m",
+                 "mtmtmtmtmtm",
+                 ".mtmtmtmtm."], dict(EYES, h="181512"), flesh(SKIN_L, 6), glow="EW")
+    hair = folds("24201c", 9, 1.3)
+    hair_t = ragged(folds("2c2721", 5, 1.3), (3, 0, 6, 1, 4, 2))
+    m.box("head", "rosto", (-3.0, 29.2, -3.0), (3.0, 34.8, 1.6), per(flesh(SKIN, 7), north=smile, up=hair))
+    m.box("head", "pescoco", (-1.0, 27.6, -.9), (1.0, 29.6, .9), flesh(SKIN_D, 9))
+    m.box("head", "cabelo_topo", (-3.3, 34.4, -3.3), (3.3, 35.6, 2.6), hair)
+    m.box("head", "cabelo_nuca", (-3.2, 28.6, 1.4), (3.2, 35.0, 2.9), hair)
+    for s, t in ((1, "r"), (-1, "l")):
+        x0, x1 = sorted((2.9 * s, 3.8 * s))
+        m.box("head", f"cabelo_lado_{t}", (x0, 27.0, -.9), (x1, 35.0, 1.8), hair_t)
+        x0, x1 = sorted((2.95 * s, 3.85 * s))
+        m.box("head", f"mecha_{t}", (x0, 24.4, -3.3), (x1, 34.6, -2.55), hair_t)
+        ear = ["o....", "ooo..", ".oppo", "..ooo"]
+        x0, x1 = sorted((3.4 * s, 5.4 * s))
+        m.box("head", f"orelha_{t}", (x0, 31.4, -1.4), (x1, 33.4, -.9), cut(ear, {"o": SKIN_L, "p": SKIN_D}, mirror=s < 0),
+              rot=[0, -26 * s, 0], pivot=[3.4 * s, 32.4, -1.2])
+    m.box("hairB", "cabelo_longo", (-3.2, 22.6, 2.3), (3.2, 34.4, 3.4), ragged(folds("26221d", 1, 1.4), (2, 7, 0, 4, 9, 1, 5)),
+          rot=[-4, 0, 0], pivot=[0, 33, 2.6])
+    crown(m, 0, 34.9, -.4, 6.4, 5.8, 3)
+
+    wings(m, (1.2, 24.0, 2.2), 7.4, 6.6, 6.4, 4.0, lift=0, sweep=22, seed=3, spread=-16)
+
+    # braços: o direito aberto com garra; o esquerdo segura a flor
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        sh, el = m.bones[f"{side}Arm"]["pivot"], m.bones[f"{side}Forearm"]["pivot"]
+        ha = m.bones[f"{side}Forearm"]["tip"]
+        a, fa = f"{side}Arm", f"{side}Forearm"
+        m.seg(a, f"braco_{t}", sh, el, 1.6, 1.6, flesh(SKIN, 20 + s), .5)
+        m.cbox(fa, f"cotovelo_{t}", tuple(el), (1.9, 1.9, 1.9), flesh(SKIN, 22 + s))
+        m.seg(fa, f"antebraco_{t}", el, ha, 1.5, 1.5, flesh(SKIN_L, 24 + s), .4)
+        if s > 0:
+            hand(m, fa, t, ha, s, flesh(SKIN, 26 + s), size=1.8)
+        else:
+            m.cbox(fa, f"mao_{t}", tuple(ha), (2.2, 2.2, 2.0), flesh(SKIN, 25))
+            for n, dy in enumerate((-.7, .05, .8)):
+                m.cbox(fa, f"dedo{n}_{t}", (ha[0], ha[1] + dy, ha[2] - 1.15), (2.5, .55, .6), flesh(SKIN_L, 40 + n))
+
+    # flor podre + faíscas verdes
+    fx, fy, fz = m.bones["leftForearm"]["tip"]
+    m.bone("flower", "leftForearm", (fx, fy, fz))
+    stem = bark("26301b", "55663a", 12)
+    petal = mott("62405c", 1.3, 13)
+    m.box("flower", "flor_talo", (fx - .35, fy - 4.6, fz - .35), (fx + .35, fy + 3.4, fz + .35), stem)
+    m.cbox("flower", "flor_folha_a", (fx - 1.1, fy - 2.4, fz), (2.0, .5, 1.1), stem, rot=[0, 0, 32])
+    m.cbox("flower", "flor_folha_b", (fx + .9, fy + 1.7, fz), (1.6, .5, 1.0), stem, rot=[0, 0, -34])
+    m.box("flower", "flor_miolo", (fx - 1.3, fy + 3.0, fz - 1.3), (fx + 1.3, fy + 5.6, fz + 1.3), mott("3f2a3c", 1.2, 14))
+    for i, (dx, dy, dz, rx, rz) in enumerate(((1.45, 4.1, 0, 0, -22), (-1.45, 4.0, 0, 0, 24), (0, 4.0, -1.45, -24, 0),
+                                              (0, 4.1, 1.45, 22, 0), (.2, 5.9, -.1, 8, -10))):
+        size = (.8, 2.4, 2.0) if dx and abs(dx) > 1 else (2.0, 2.4, .8) if dz and abs(dz) > 1 else (1.8, .9, 1.8)
+        m.cbox("flower", f"flor_petala{i}", (fx + dx, fy + dy, fz + dz), size, petal, rot=[rx, 0, rz])
+    m.cbox("flower", "flor_brasa", (fx, fy + 5.0, fz - 1.4), (.9, .9, .5), glow("7ef06a"))
+    m.bone("sparks", "flower", (fx, fy + 4.6, fz))
+    for i, (dx, dy, dz, sz) in enumerate(((-3.0, 1.6, -.4, .8), (-1.8, 4.0, .6, .6), (2.4, 2.8, -1.0, .7),
+                                          (-3.6, -1.6, .8, .5), (1.0, 5.2, .2, .5), (-2.6, -3.8, -.6, .6),
+                                          (3.0, -.6, 1.0, .5))):
+        m.cbox("sparks", f"faisca{i}", (fx + dx, fy + 4.6 + dy, fz + dz), (sz, sz, sz), glow())
+    enredadeira_anims(m)
+    B.write(m)
+
+
+def enredadeira_anims(m):
+    n = len(ROOTS)
+
+    def arms(ru, rf, lu, lf):
+        return {"rightArm": A(*ru), "rightForearm": A(*rf), "leftArm": A(*lu), "leftForearm": A(*lf)}
+
+    def flower(up=(0, 1, 0)):
+        return {"flower": A(*up)}
+    m.bones["flower"]["tip"] = [p + d for p, d in zip(m.bones["flower"]["pivot"], (0, 1, 0))]
+
+    def roots(fn):
+        """fn(i, x, z) -> ((rx, ry, rz) do 1º osso, do 2º)."""
+        out = {}
+        for i, (start, mid, end) in enumerate(ROOTS):
+            ux, uz = B.unit([end[0], end[2] + .01])
+            a, b = fn(i, ux, uz)
+            out[f"root{i}a"], out[f"root{i}b"] = R(*a), R(*b)
+        return out
+
+    def spread(ux, uz, k):
+        """k > 0 abre a raiz para fora (graus)."""
+        return (-uz * k, 0, ux * k)
+
+    def add(u, v):
+        return tuple(a + b for a, b in zip(u, v))
+
+    def writhe(a, amp, out=0.0, back=0.0):
+        def fn(i, ux, uz):
+            f = a + i * 2.17
+            r0 = add(spread(ux, uz, out + amp * math.sin(f)), (-back, 6 * math.sin(f + 1), amp * .6 * math.cos(f)))
+            r1 = add(spread(ux, uz, amp * 1.5 * math.sin(f - 1.3)), (-back * .7, 0, amp * math.cos(f - 1.3)))
+            return r0, r1
+        return roots(fn)
+
+    hold = arms((.55, -.82, .08), (.52, -.7, -.34), (-.45, -.9, -.06), (.0, .22, -1))
+
+    def sparks(a, lift=0, k=1.0):
+        return {"sparks": RP((0, math.degrees(a) * k, 0), (0, lift + .5 * math.sin(2 * a), 0))}
+
+    def flow(f=0, b=0, s=0, hair=0):
+        return {"skirtF": R(f), "skirtB": R(b), "skirtR": R(0, 0, s), "skirtL": R(0, 0, -s), "hairB": R(hair)}
+
+    def idle(a):
+        s = math.sin(a)
+        return merge({"root": P(0, 1.1 + .8 * s, 0), "body": R(-1 - 2 * math.sin(a - .5)),
+                      "head": R(3 * math.sin(a - 1), 7 * s, 6 + 5 * math.sin(a + 1))},
+                     arms((.55 + .05 * s, -.82, .08), (.52, -.7 + .08 * math.sin(a - 1), -.34), (-.45, -.9, -.06),
+                          (.0, .22 + .06 * s, -1)),
+                     flower((.04 * s, 1, -.05)), sparks(a), writhe(a, 9), flap(7 * math.sin(2 * a), 0, 3 * s),
+                     flow(2 * math.sin(a - 1), -2 * math.sin(a - 1), 2 + 2 * math.sin(a - 1.5), -3 * math.sin(a - 1.2)))
+    B.clip(m, "idle", 3.2, loop(8, 3.2, idle), "loop")
+    rest = idle(0)
+
+    def move(a):
+        s = math.sin(a)
+        return merge({"root": P(0, 1.1 + .6 * math.sin(2 * a), 0), "body": R(-13 + 2 * math.cos(a)), "head": R(10, -3 * s, 6)},
+                     arms((.7, -.62, .34), (.62, -.6, .2 - .2 * s), (-.45, -.9, -.06), (.0, .22, -1)),
+                     flower((0, 1, -.15)), sparks(a, .2, 2), writhe(2 * a, 13, 0, 24), flap(14 * math.sin(2 * a), 8),
+                     flow(-4 + 4 * math.sin(a), -18 - 5 * math.sin(a - .6), 7 + 3 * s, -14 - 4 * math.sin(a - 1)))
+    B.clip(m, "move", 1.6, loop(8, 1.6, move), "loop")
+
+    def curl(k, k2, twist=0):
+        return roots(lambda i, ux, uz: (add(spread(ux, uz, k + 5 * math.sin(i * 2.2)), (0, twist * (-1) ** i, 0)),
+                                         spread(ux, uz, k2)))
+
+    # windup: ergue a flor bem alto, raízes recolhem e se enroscam, sobe
+    high = merge({"root": P(0, 3.4, 0), "body": RP((12, 0, 0), (0, 0, 1.0)), "head": R(14, 0, -10)},
+                 arms((.85, .1, .35), (.55, .8, -.2), (-.42, .85, -.1), (.22, .97, -.12)), flower((.08, 1, .05)))
+    start = merge(high, sparks(0, 1.8), curl(34, 52, 18), flap(-20, 0, 16), flow(8, -5, 14, 10),
+                  {"sparks": RP((0, 540, 0), (0, 1.8, 0))})
+    dip = merge({"root": P(0, .6, 0), "body": R(-10), "head": R(-6, 0, 10)},
+                arms((.6, -.75, -.2), (.35, -.7, -.6), (-.4, -.9, -.2), (.1, -.25, -.95)), flower((0, 1, -.2)),
+                sparks(1.0), curl(-6, -12), flap(8), flow(-3, 3, 0, -3))
+    B.clip(m, "windup", 1.0, [
+        (0, rest),
+        (.2, dip),
+        (.55, merge({"root": P(0, 2.4, 0), "body": R(7), "head": R(10, 0, -6)},
+                    arms((.9, -.3, .2), (.7, .5, -.5), (-.5, .35, -.75), (.1, .8, -.6)), flower((0, 1, 0)),
+                    {"sparks": RP((0, 300, 0), (0, 1.0, 0))}, curl(24, 30, 10), flap(-12, 0, 10), flow(5, -3, 9, 6))),
+        (.85, merge(start, {"root": P(0, 3.2, 0)})), (1.0, start)], lag={"hairB": .06, "skirtF": .04, "skirtB": .05})
+
+    # ataque: desce a flor à frente e as raízes chicoteiam no chão
+    def slam_roots(i, ux, uz):
+        front = -uz  # 1 = raiz da frente
+        a = add(spread(ux, uz, 40), (48 + 30 * front, 0, 0))
+        b = add(spread(ux, uz, 30), (26 + 20 * front, 0, 0))
+        return a, b
+    slam = merge({"root": P(0, -.4, -.5), "body": RP((-22, 0, 0), (0, 0, -2.2)), "head": R(18, 0, 4)},
+                 arms((.9, -.2, .4), (.8, -.1, .5), (-.3, -.35, -.9), (.05, -.45, -.9)), flower((0, .15, -1)),
+                 {"sparks": RP((0, 760, 0), (0, -1.0, -2.0))}, roots(slam_roots), flap(28, 12, -6),
+                 flow(-14, -30, 16, -24))
+    mid = merge({"root": P(0, 1.4, 0), "body": R(-8), "head": R(10, 0, -2)},
+                arms((.95, -.1, .25), (.8, .2, -.2), (-.4, .2, -.9), (.05, .25, -.97)), flower((0, .9, -.45)),
+                {"sparks": RP((0, 650, 0), (0, 0, -1))}, curl(36, 10), flap(6), flow(0, -14, 14, -6))
+    B.clip(m, "attack", .4, [(0, start), (.12, mid), (.24, slam), (.3, merge(slam, {"root": P(0, -.9, -.6)})),
+                             (.4, slam)], lag={"skirtB": .03, "hairB": .04})
+    back = merge({"root": P(0, 1.4, 0), "body": R(-6), "head": R(5, 0, 6)}, hold, flower((0, 1, -.2)))
+    B.clip(m, "recovery", .7, [
+        (0, slam),
+        (.2, merge(slam, {"body": RP((-19, 0, 0), (0, 0, -1.8)), "head": R(20, 0, -8)}, flap(6, 4, 0), flow(-6, -12, 8, -6),
+                   {"sparks": RP((0, 840, 0), (0, -.6, -1.4))})),
+        (.48, merge(back, {"sparks": RP((0, 990, 0), (0, 0, 0))}, writhe(-.9, 12), flap(-8, 0, 4), flow(4, 4, 0, 5))),
+        (.7, merge(rest, {"sparks": RP((0, 1080, 0), (0, 0, 0))}))], lag={"skirtF": .05, "skirtB": .06, "hairB": .08})
+    B.clip(m, "hit", .3, [
+        (0, rest),
+        (.08, merge({"root": P(0, .8, 1.2), "body": RP((18, -10, 6), (0, 0, 1.0)), "head": R(-20, 14, 16)},
+                    arms((.95, -.1, .2), (.7, .5, -.4), (-.85, -.4, .2), (-.3, .35, -.9)), flower((-.35, 1, .2)),
+                    sparks(.7, 1.2), curl(22, -26), flap(30, 8, -10), flow(-12, 10, 9, 12))),
+        (.3, rest)])
+    # morte: convulsiona, as raízes se abrem no chão, o tronco desaba sobre elas
+    jolt = merge({"root": P(0, 3.0, 0), "body": R(18), "head": R(-26, 0, 14)},
+                 arms((.9, .3, .1), (.5, .85, -.2), (-.9, .3, .1), (-.4, .85, -.3)), flower((-.5, .8, 0)),
+                 sparks(2.0, 2.0), curl(44, -30, 24), flap(-22, 0, 22), flow(-8, 8, 16, 14))
+
+    def flat(i, ux, uz):
+        a = spread(ux, uz, 66 + 6 * math.sin(i * 1.7))
+        return a, spread(ux, uz, 30)
+    sink = merge({"root": P(0, -5.0, 0), "body": R(-14, 0, -6), "head": R(-22, 0, 12)},
+                 arms((.6, -.8, -.1), (.4, -.75, -.5), (-.6, -.8, -.1), (-.3, -.75, -.6)), flower((-.8, .5, -.3)),
+                 {"sparks": RP((0, 200, 0), (0, -3.0, 0))}, curl(40, 20), flap(6, 0, -10), flow(-14, -12, 24, -8))
+    down = merge({"root": P(0, -9.5, 0), "body": RP((-62, 8, -10), (0, 0, 0)), "head": R(30, 20, 18)},
+                 arms((.9, -.2, -.4), (.5, -.15, -.85), (-.85, -.25, -.45), (-.45, -.15, -.88)), flower((-.95, .05, -.3)),
+                 {"sparks": RP((0, 240, 0), (0, -5.0, 0))}, roots(flat), {"rightWing": R(0, -30, -44),
+                                                                            "leftWing": R(0, 30, 44)},
+                 flow(-40, -8, 34, 14))
+    B.clip(m, "death", 1.2, [(0, rest), (.2, jolt), (.6, sink), (.95, merge(down, {"body": R(-68, 8, -11)})),
+                             (1.2, down)], "hold")
+    ground_death(m)
+
+
+def ground_death(m):
+    """assenta corpo e raízes no chão: nas duas últimas chaves cada raiz sobe o que estiver abaixo de 0."""
+    length, loop_, tracks = m.clips["death"]
+    rootp = tracks["root"]["p"]
+    for k in (-2, -1):
+        pose = {b: {c: list(v[k][1]) for c, v in ch.items()} for b, ch in tracks.items()}
+        low = m.min_y(pose, ("raiz", "asa", "saia", "perg", "prego", "flor", "faisca", "cepa", "cabelo", "mecha",
+                             "espinho", "coroa"))
+        t, v = rootp[k]
+        rootp[k] = (t, [v[0], round(v[1] - low, 2), v[2]])
+    # raízes: afasta do chão girando o 1º osso para cima até a ponta não atravessar
+    for k in (-2, -1):
+        for i, (start, mid, end) in enumerate(ROOTS):
+            pose = {b: {c: list(v[k][1]) for c, v in ch.items()} for b, ch in tracks.items()}
+            flatten_root(m, pose, i)
+            for bone in (f"root{i}a", f"root{i}b"):
+                t, _ = tracks[bone]["r"][k]
+                tracks[bone]["r"][k] = (t, [round(v, 2) for v in pose[bone]["r"]])
+
+
+def flatten_root(m, pose, i):
+    """raiz deitada no chão: cada osso aponta para fora, descendo só o que houver de altura."""
+    start, mid, end = ROOTS[i]
+    for bone, a_, b_ in ((f"root{i}a", start, mid), (f"root{i}b", mid, end)):
+        piv = m.point(pose, m.bones[bone]["parent"], m.bones[bone]["pivot"])
+        ln = math.dist(m.bones[bone]["pivot"], m.bones[bone]["tip"])
+        out = B.unit([end[0], end[2] - .5])
+        dy = max(-1.0, min(.25, (.8 - piv[1]) / ln))
+        h = math.sqrt(max(0, 1 - dy * dy))
+        wig = .35 * math.sin(i * 2.3 + (bone[-1] == "b") * 2)
+        d = [out[0] * h - out[1] * h * wig, dy, out[1] * h + out[0] * h * wig]
+        pose.pop(bone, None)
+        m.aim(pose, bone, d)
+
+
+BUILDERS = {"quebra_jura_trapaceiro": trapaceiro, "quebra_jura_arqueiro": arqueiro,
+            "quebra_jura_enredadeira": enredadeira}
 
 if __name__ == "__main__":
     for name in (sys.argv[1:] or BUILDERS):

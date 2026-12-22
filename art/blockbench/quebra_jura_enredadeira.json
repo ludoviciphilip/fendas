@@ -1,0 +1,19 @@
+{
+  "entity": "quebra_jura_enredadeira",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.quebra_jura_enredadeira",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "quebra_jura_enredadeira",
+    "glow": "quebra_jura_enredadeira_glow",
+    "mer": "quebra_jura_enredadeira_mer"
+  }
+}
