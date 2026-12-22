@@ -3,13 +3,13 @@
   "generator": "art_enemies",
   "geometry_identifier": "geometry.fendas.bandido_raso",
   "animations": [
-    "idle",
-    "move",
     "windup",
     "attack",
     "recovery",
     "hit",
-    "death"
+    "death",
+    "idle",
+    "move"
   ],
   "textures": {
     "color": "bandido_raso",
