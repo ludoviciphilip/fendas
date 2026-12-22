@@ -970,7 +970,7 @@ figure.fig figcaption{font-family:var(--sans);font-size:.82rem;color:var(--ink-d
 .gallery-item:hover img{transform:scale(1.06)}
 .gallery-item .cap{position:absolute;left:0;right:0;bottom:0;padding:.5rem .7rem;font-family:var(--sans);font-size:.78rem;
   color:var(--ink);background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
-.npc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:.8rem;margin:1rem 0}
+.npc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
 .npc-grid .npc-item{text-align:center;font-family:var(--sans)}
 .npc-grid .npc-item img{width:100%;border-radius:6px;border:1px solid var(--border);
   background:radial-gradient(ellipse at 50% 30%,#1d1d20,#0e0e10);image-rendering:pixelated}
@@ -1488,7 +1488,7 @@ def main():
             shutil.copy(f, banners_out / f.name)
 
     for slug, (title, body) in pages.items():
-        html_out = page_shell(slug, title, body, version, search_entries, concept_images)
+        html_out = re.sub(r"§[0-9a-v]", "", page_shell(slug, title, body, version, search_entries, concept_images))  # códigos de cor do jogo
         (OUT / f"{slug}.html").write_text(html_out, encoding="utf-8")
 
     # index.html = cópia de "Início" se existir, senão placeholder
