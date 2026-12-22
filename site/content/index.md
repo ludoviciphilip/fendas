@@ -23,13 +23,14 @@ Bem-vindo à **Wiki do Fendas** — um RPG cooperativo para Minecraft Bedrock, j
 - Um **Reino** próprio — o **Arquipélago Celeste** — acessível pelo Fragmento de Fenda, com um Santuário seguro,
   ilhas de recurso e a ilha do chefe **Zéfira, a Rainha da Tempestade**.
 - Desde a versão 0.11, o **Overworld também ganhou vida**: vilarejos dos 6 povos, bandidos, cultistas, feras de
-  bioma e estruturas espalhadas pelo mundo, para ser explorado como destino em si.
+  bioma, [dissidentes](dissidentes.html) de cada povo, masmorras e um castelo, para ser explorado como destino em si.
 
 ## Por onde começar
 
 - **[Primeiros Passos](primeiros-passos.html)** — Emblema, Diário, escolha de Povo/Origem, o Fragmento de Fenda.
 - **[Combate](combate.html)** — combos, esquiva, trava de mira, stamina e mana.
 - **[Builds](builds.html)** — escolas de magia, catalisadores, escalonamento E–S, Memória.
+- **[Galeria](galeria.html)** — toda a arte conceitual: povos, inimigos, chefes, construções.
 - Use a barra de busca à esquerda para achar qualquer item, habilidade, povo ou inimigo pelo nome.
 
 :::dica

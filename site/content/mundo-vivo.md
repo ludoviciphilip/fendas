@@ -1,28 +1,18 @@
 # O Mundo Vivo (v0.11)
 
 Na versão 0.11, o **Overworld deixou de ser só a base** do grupo e passou a ter conteúdo próprio: vilarejos dos
-6 Povos, bandidos e cultistas que patrulham por ali, feras de bioma, e estruturas que valem a pena visitar.
+6 Povos, bandidos, cultistas, dissidentes, feras de bioma e construções que valem a visita.
 
 ## Vilarejos
 
-- Cada um dos 6 Povos jogáveis tem seu próprio vilarejo, com arquitetura e NPCs temáticos — nunca um reskin
-  genérico. Ordem de construção planejada: **Herdeiros e Feéricos primeiro**, depois Shadar-kai, Mudapeles,
-  Ventanos e Forjados.
-- Vilarejos são **raros** (gerados por script perto de onde os jogadores exploram, ~1 a cada 1500 blocos),
-  então encontrar um é um evento, não rotina.
-- Todo vilarejo tem papéis de NPC fixos e visíveis: **Mercador**, **Mestre de Habilidades**, **Doador de
-  Missões**, moradores soltos e um **Guarda** patrulhando — cada um com nome flutuante, nunca escondido atrás de
-  um bloco sem graça.
-- Veja a lista detalhada de prédios e layout em [Estruturas](estruturas.html).
-
-<div class="structure-gallery">
-<figure><img src="assets/concept/herdeiro_village_1.jpg" alt="Vilarejo dos Herdeiros" loading="lazy"><figcaption>Herdeiros</figcaption></figure>
-<figure><img src="assets/concept/feerico_village_1.jpg" alt="Vilarejo dos Feéricos" loading="lazy"><figcaption>Feéricos</figcaption></figure>
-<figure><img src="assets/concept/shadar_village_1.jpg" alt="Vilarejo dos Shadar" loading="lazy"><figcaption>Shadar</figcaption></figure>
-<figure><img src="assets/concept/mudapele_village_1.jpg" alt="Acampamento dos Mudapeles" loading="lazy"><figcaption>Mudapeles</figcaption></figure>
-<figure><img src="assets/concept/ventano_village_1.jpg" alt="Posto dos Ventano" loading="lazy"><figcaption>Ventano</figcaption></figure>
-<figure><img src="assets/concept/forjado_village_1.jpg" alt="Oficina dos Forjados" loading="lazy"><figcaption>Forjados</figcaption></figure>
-</div>
+- Cada um dos 6 Povos tem o seu: **Vau de Pedra** (Herdeiros), **Clareira do Orvalho Eterno** (Feéricos),
+  **Enclave das Torres Baixas** (Shadar-kai), **Acampamento da Pele-Mãe** (Mudapeles), **Postos do Alto Vento**
+  (Ventanos) e **Oficina de Cobre Viva** (Forjados).
+- Vilarejos são **raros**. Eles são montados quando alguém chega perto, então encontrar um é um evento.
+- No Diário, a página dos Povos dá pistas com direção e distância.
+- Todo vilarejo tem NPCs com nome flutuante: **Mercador**, **Mestre de Habilidades**, **Doador de Missões**,
+  moradores e um **Guarda**.
+- Arte conceitual e construção lado a lado em [Estruturas](estruturas.html#vilarejos).
 
 ## Reputação
 
@@ -34,10 +24,10 @@ Na versão 0.11, o **Overworld deixou de ser só a base** do grupo e passou a te
 
 ## Inimigos do Overworld
 
-- Encontros são pensados para acontecer **naturalmente a cada 2–4 minutos** de exploração: patrulhas de
-  bandidos de dia, cultistas à noite, feras de bioma — com mini-chefes (ex.: Capitão Bandido, Clériga
-  Corrompida) sendo raros.
-- Veja o roster completo, com imagens, em [Inimigos & Criaturas](inimigos.html).
+- Você esbarra neles explorando: patrulhas de bandidos de dia, cultistas à noite, feras de bioma.
+- Cada povo tem um grupo hostil, com sua região e seu horário: ver [Dissidentes](dissidentes.html).
+- Mini-chefes (Capitão Bandido, Clériga Corrompida e outros) são raros.
+- Todas as criaturas, com imagens, em [Inimigos & Criaturas](inimigos.html).
 
 <div class="inline-row">
 <div class="ic"><img src="assets/renders/mob_bandido_raso.png" alt="Bandido Raso"><span>Bandido Raso</span></div>
@@ -46,20 +36,21 @@ Na versão 0.11, o **Overworld deixou de ser só a base** do grupo e passou a te
 <div class="ic"><img src="assets/renders/boss_cleriga_corrompida.webp" alt="Clériga Corrompida"><span>Clériga Corrompida</span></div>
 </div>
 
-## Dungeons e o castelo
+## Masmorras, castelo, forte, torre e acampamento
 
-- Dungeons do Mundo Vivo reaproveitam o montador de Expedições com um catálogo de salas temáticas por bioma —
-  a mesma tecnologia usada nas Expedições do Arquipélago, mas ambientada no Overworld.
-- Estruturas maiores (fortes de bandidos, castelos) funcionam como destino de missões de "gancho" — uma pista
-  encontrada numa missão menor aponta para o local maior no mapa.
+- Quatro masmorras, uma para cada tipo de terreno. A entrada fica à vista e desce para salas sorteadas, com um
+  chefe no fim.
+- Castelo em Ruínas, Forte de Bandidos, Torre do Mago Abandonada e Acampamento de Bandidos ficam na superfície.
+- Detalhes em [Estruturas](estruturas.html).
 
 <figure class="fig">
 <img src="assets/renders/boss_rei_sitiado.webp" alt="O Rei Sitiado, chefe do Castelo em Ruínas">
 <figcaption>O Rei Sitiado — chefe do Castelo em Ruínas, a maior estrutura do Mundo Vivo (ver <a href="estruturas.html">Estruturas</a>).</figcaption>
 </figure>
 
-## Como explorar
+## Comandos de teste
 
-- `/fendas:locais [tipo]` lista sítios já gerados e candidatos perto de você (comando de teste/admin).
-- `/fendas:irpara <tipo>` teleporta para o sítio mais próximo daquele tipo, gerando um candidato se só existir
-  um local possível.
+Só para operadores, usados para testar o mod:
+
+- `/fendas:locais [tipo]` lista os sítios já gerados e os candidatos perto de você.
+- `/fendas:irpara <tipo>` teleporta para o sítio mais próximo daquele tipo.
