@@ -536,6 +536,284 @@ def wave(t, period, phase=0.0):
     return math.sin(2 * math.pi * (t / period - phase))
 
 
+# ---------------------------------------------------------------- investida de quatro (chifrudo)
+def solve_arm(m, pose, side, wz, lift, pitch):
+    """IK do braco no plano YZ: pulso em z=wz, ponto mais baixo da mao em y=lift, mao com inclinacao `pitch` no mundo."""
+    arm, fore, hand = side + "Arm", side + "Forearm", side + "Hand"
+    az = pose.get(arm, {}).get("r", (0, 0, 0))[2]
+    wrist = m.bones[hand][1]
+    cubes = [c for c in m.cubes if c["bone"] == hand]
+    chain, k = 0.0, m.bones[arm][0]
+    while k:
+        chain += pose.get(k, {}).get("r", (0, 0, 0))[0]
+        k = m.bones[k][0]
+    a, b, wy = -chain + 20, 30.0, lift + 9.0
+
+    def res(a, b):
+        pose[arm] = {"r": (a, 0, az)}
+        pose[fore] = {"r": (b, 0, 0)}
+        q = world(m, pose, fore, wrist)
+        return q[1] - wy, q[2] - wz
+
+    for _ in range(5):
+        for _ in range(40):
+            ry, rz = res(a, b)
+            if ry * ry + rz * rz < 1e-4:
+                break
+            ay, az_ = res(a + 1, b)
+            by, bz = res(a, b + 1)
+            j11, j12, j21, j22 = ay - ry, by - ry, az_ - rz, bz - rz
+            lam = .002
+            n11, n12, n22 = j11 * j11 + j21 * j21 + lam, j11 * j12 + j21 * j22, j12 * j12 + j22 * j22 + lam
+            g1, g2 = j11 * ry + j21 * rz, j12 * ry + j22 * rz
+            det = n11 * n22 - n12 * n12
+            a -= max(-10, min(10, (n22 * g1 - n12 * g2) / det))
+            b = max(4, min(115, b - max(-10, min(10, (n11 * g2 - n12 * g1) / det))))
+        a = (a + chain + 180) % 360 - 180 - chain
+        res(a, b)
+        pose[hand] = {"r": ((pitch - chain - a - b + 180) % 360 - 180, 0, 0)}
+        low = min(world(m, pose, hand, p)[1] for c in cubes for p in corners(c))
+        if abs(low - lift) < .05:
+            break
+        wy += lift - low
+
+
+def solve_haunch(m, pose, chain, ty_off, z, pitch):
+    """IK da perna sem o limite de +-85 de solve_leg; joelho sempre para a frente, sem saltos de solucao."""
+    hip, knee, foot = chain
+    ankle = m.bones[foot][1]
+    ty, tz = ankle[1] + ty_off, ankle[2] + z
+    base, k = 0.0, m.bones[hip][0]
+    while k:
+        base += pose.get(k, {}).get("r", (0, 0, 0))[0]
+        k = m.bones[k][0]
+    a, b = -base + 30, -60.0
+
+    def res(a, b):
+        pose[hip] = {"r": (a, 0, 0)}
+        pose[knee] = {"r": (b, 0, 0)}
+        q = world(m, pose, knee, ankle)
+        return q[1] - ty, q[2] - tz
+
+    for _ in range(60):
+        ry, rz = res(a, b)
+        if ry * ry + rz * rz < 1e-4:
+            break
+        ay, az = res(a + 1, b)
+        by, bz = res(a, b + 1)
+        j11, j12, j21, j22 = ay - ry, by - ry, az - rz, bz - rz
+        lam = .002
+        n11, n12, n22 = j11 * j11 + j21 * j21 + lam, j11 * j12 + j21 * j22, j12 * j12 + j22 * j22 + lam
+        g1, g2 = j11 * ry + j21 * rz, j12 * ry + j22 * rz
+        det = n11 * n22 - n12 * n12
+        a -= max(-10, min(10, (n22 * g1 - n12 * g2) / det))
+        b = max(-105, min(42, b - max(-10, min(10, (n11 * g2 - n12 * g1) / det))))
+    a = (a + base + 180) % 360 - 180 - base
+    res(a, b)
+    pose[foot] = {"r": (pitch - base - a - b, 0, 0)}
+
+
+def plant_foot(m, pose, chain, z, lift, pitch):
+    """como solve_leg, mas corrige a altura para o ponto mais baixo do pe ficar em y=lift."""
+    cubes = [c for c in m.cubes if c["bone"] == chain[2]]
+    dy = lift
+    for _ in range(4):
+        solve_haunch(m, pose, chain, dy, z, pitch)
+        low = min(world(m, pose, chain[2], p)[1] for c in cubes for p in corners(c))
+        if abs(low - lift) < .05:
+            break
+        dy += lift - low
+
+
+def blend(a, b, k):
+    if isinstance(a, tuple):
+        return tuple(x + (y - x) * k for x, y in zip(a, b))
+    return a + (b - a) * k
+
+
+def swing_arm(m, pose, side, front, back, q):
+    """voo da mao: interpola os angulos da saida do chao ate o toque, dobrando o cotovelo no meio."""
+    bones = [side + "Arm", side + "Forearm", side + "Hand"]
+    ends = []
+    for z, pitch in (back, front):
+        solve_arm(m, pose, side, z, 0.0, pitch)
+        ends.append([pose[b]["r"] for b in bones])
+    k, w = ease(q, "io"), math.sin(math.pi * q)
+    for i, (b, extra) in enumerate(zip(bones, (-8.0, 34.0, -12.0))):
+        x = ends[0][i][0] + ((ends[1][i][0] - ends[0][i][0] + 180) % 360 - 180) * k + extra * w
+        pose[b] = {"r": (x, 0, ends[0][i][2])}
+
+
+def params_mix(a, b, k):
+    return {n: blend(a[n], b[n], k) for n in a}
+
+
+def charge_params(u):
+    """galope em u (0..1): 0 = a mao direita toca o chao."""
+    c = lambda ph: math.cos(2 * math.pi * (u - ph))
+    s = lambda ph: math.sin(2 * math.pi * (u - ph))
+
+    def step(start, dur, front, back, high, toe):
+        k = (u - start) % 1
+        if k < dur:                                   # apoio: preso ao chao, recua
+            q = k / dur
+            return (front + (back - front) * q, 0.0, toe[0] + (toe[1] - toe[0]) * q * q)
+        q = (k - dur) / (1 - dur)                     # voo
+        w = math.sin(math.pi * q)
+        return (back + (front - back) * ease(q, "io"), high * w ** .8,
+                toe[1] + (toe[0] - toe[1]) * ease(q, "io") - toe[2] * w)
+
+    front, back = (-15.5, 60), (-1.0, 40)             # mao no chao: z absoluto do pulso, inclinacao
+
+    def paw(start, dur=.32):
+        k = (u - start) % 1
+        if k < dur:
+            q = k / dur
+            return (front[0] + (back[0] - front[0]) * q, 0.0, front[1] + (back[1] - front[1]) * q * q, 0.0, 0.0)
+        return (front[0], 0.0, front[1], (k - dur) / (1 - dur), 1.0)
+
+    foot = (-5.0, 9.5, 4.0, (6, -30, 24))             # tornozelo: z relativo ao repouso
+    return {
+        "by": -3.6 - 1.9 * math.cos(4 * math.pi * (u - .09)), "bz": 2.2 * s(.2), "bx": -9 + 4 * c(.55),
+        "cx": -29 - 9 * c(.2), "cy": 4 * s(.05), "cz": 2.5 * s(.1),
+        "head": -17 + 2.5 * c(.35), "hy": 4.2 + .5 * c(.25), "hz": -2.0, "jaw": -28 - 9 * c(.8),
+        "rh": paw(0), "lh": paw(.10),
+        "front": front, "back": back,
+        "rf": step(.47, .30, *foot), "lf": step(.57, .30, *foot),
+        "out": 11.0 + 3 * c(.2),
+        "mane": 11 * s(.33), "neck": 14 * s(.36), "neckz": 7 * s(.2), "clf": 15 * s(.38), "clb": -16 * s(.42),
+    }
+
+
+def quad_pose(m, rig, q):
+    """parametros do galope -> pose (maos e pes resolvidos por IK)."""
+    tilt = q["bx"] + q["cx"]
+    pose = {
+        "body": {"p": (0, q["by"], q["bz"]), "r": (q["bx"], 0, 0)},
+        "chest": {"r": (q["cx"], q["cy"], q["cz"])},
+        "head": {"r": (q["head"] - tilt, -q["cy"], -q["cz"]), "p": (0, q["hy"], q["hz"])},
+        "jaw": {"r": (q["jaw"], 0, 0)},
+        "mane": {"r": (q["mane"], 0, 0)},
+        "necklace": {"r": (-tilt * .9 + q["neck"], 0, q["neckz"])},
+        "clothFront": {"r": (-q["bx"] - 8 + q["clf"], 0, 0)},
+        "clothBack": {"r": (-q["bx"] - 14 + q["clb"], 0, 0)},
+    }
+    for side, sx, k in (("right", 1, "r"), ("left", -1, "l")):
+        pose[side + "Arm"] = {"r": (0, 0, sx * q["out"])}
+        z, lift, pitch, sq, air = q[k + "h"]
+        arm_bones = [side + "Arm", side + "Forearm", side + "Hand"]
+        rz = pose[side + "Arm"]["r"]
+        if air < 1:
+            solve_arm(m, pose, side, z, lift, pitch)
+        if air > 0:
+            planted = {b: pose[b]["r"] for b in arm_bones if b in pose}
+            pose[side + "Arm"] = {"r": rz}
+            swing_arm(m, pose, side, q["front"], q["back"], sq)
+            if air < 1:
+                for b in arm_bones:
+                    pose[b] = {"r": tuple(planted[b][i] + (pose[b]["r"][i] - planted[b][i]) * air for i in range(3))}
+        z, lift, pitch = q[k + "f"]
+        plant_foot(m, pose, rig["legs"][side + "Foot"], z, lift, pitch)
+    return pose
+
+
+def bake(length, fn, loop="once"):
+    """amostra a 40 fps (0.25 s cai num quadro)."""
+    n = int(round(length * 40))
+    return {"length": length, "loop": loop, "frames": [(round(length * i / n, 4), fn(length * i / n)) for i in range(n + 1)]}
+
+
+def charge_clips(m, rig, settle_pose):
+    R = lambda x=0, y=0, z=0: {"r": (x, y, z)}
+
+    def standing(by, bz, chest, head, jaw, arm, fore, hand, mane=0, neck=0):
+        """pose em pe (FK nos bracos), pes plantados no lugar."""
+        pose = {"body": {"p": (0, by, bz)}, "chest": R(chest), "head": R(head - chest), "jaw": R(jaw),
+                "mane": R(mane), "necklace": R(neck), "clothFront": R(-neck * .4), "clothBack": R(neck * .4)}
+        for side, sx in (("right", 1), ("left", -1)):
+            pose[side + "Arm"] = R(arm[0], arm[1] * sx, arm[2] * sx)
+            pose[side + "Forearm"] = R(fore)
+            pose[side + "Hand"] = R(hand)
+            plant_foot(m, pose, rig["legs"][side + "Foot"], 0.0, 0.0, 0.0)
+        return pose
+
+    first = charge_params(0.0)
+    # charge_start: agacha, empina rugindo, despenca nas maos
+    crouch = standing(-3.4, .8, -15, -6, -14, (-12, 0, 20), 34, 8, -5, 8)
+    rear = standing(.2, 3.0, 22, 18, -46, (34, 0, 92), 46, 14, -9, -12)
+    roar = standing(.6, 3.4, 26, 21, -52, (40, 0, 100), 50, 20, -12, -15)
+    land = dict(first, by=-7.2, bz=-.6, bx=-9, cx=-36, head=-26, hy=5.0, hz=-1.5, jaw=-10, out=17.0,
+                rh=(-18.0, 0.0, 66, 0.0, 0.0), lh=(-18.0, 0.0, 66, 0.0, 0.0), rf=(-1.0, 0.0, 0.0), lf=(1.5, 0.0, 0.0),
+                mane=-14, neck=-18, clf=-10, clb=14)
+    squash = dict(land, by=-8.4, head=-30, mane=14, neck=18, clf=14, clb=-12)
+    fall = quad_pose(m, rig, land)
+
+    def start(t):
+        if t <= .14:
+            return mix({}, crouch, ease(t / .14, "io"))
+        if t <= .31:
+            return mix(crouch, rear, ease((t - .14) / .17, "out"))
+        if t <= .38:
+            return mix(rear, roar, ease((t - .31) / .07, "io"))
+        if t < .5:
+            k = (t - .38) / .12
+            pose = mix(roar, fall, k ** 1.7)
+            for side, sx in (("right", 1), ("left", -1)):   # pes firmes durante a queda
+                plant_foot(m, pose, rig["legs"][side + "Foot"], 0.0, 0.0, 0.0)
+            return pose
+        if t <= .55:
+            return quad_pose(m, rig, params_mix(land, squash, ease((t - .5) / .05, "out")))
+        k = ease((t - .55) / .15, "io")
+        q = params_mix(squash, first, k)
+        for n in ("rf", "lf"):                              # as patas traseiras saltam para a passada
+            z, lift, pitch = q[n]
+            q[n] = (z, lift + 2.5 * math.sin(math.pi * k), pitch)
+        return quad_pose(m, rig, q)
+
+    # charge_hit: crava as maos, baixa os chifres, chifrada para cima (0.25) e esmaga
+    coil = dict(first, by=-6.6, bz=2.0, bx=-10, cx=-42, cy=0, cz=0, head=-42, hy=5.5, hz=-1.5, jaw=-8, out=16.0,
+                rh=(-18.0, 0.0, 62, 0.0, 0.0), lh=(-17.0, 0.0, 62, 0.0, 0.0), rf=(-4.5, 0.0, 0.0), lf=(3.0, 0.0, -10.0),
+                mane=12, neck=10, neckz=0, clf=8, clb=-8)
+    coiled = quad_pose(m, rig, coil)
+    gore = standing(-3.0, -7.0, -16, 6, -40, (-26, 0, 50), 44, 6, -16, -34)
+    gore["body"]["r"] = (-8, 0, 0)
+    gore["chest"] = R(-6)
+    gore["head"] = {"r": (22, 0, 0), "p": (0, 1.5, -2.0)}
+    for side in ("right", "left"):
+        plant_foot(m, gore, rig["legs"][side + "Foot"], -4.5 if side == "right" else 3.0, 0.0, -8.0)
+    over = mix(gore, {"head": R(6), "chest": R(5), "mane": R(-4)}, 0)
+    over["head"] = {"r": (32, 0, 0), "p": (0, 2.0, -1.5)}
+    over["chest"] = R(0)
+
+    def hit(t):
+        if t <= .125:
+            return quad_pose(m, rig, params_mix(first, coil, ease(t / .125, "out")))
+        if t <= .25:
+            k = ((t - .125) / .125) ** 1.6
+            pose = mix(coiled, gore, k)
+            for side, z0, z1 in (("right", -4.5, -4.5), ("left", 3.0, 3.0)):   # pes firmes no impulso
+                plant_foot(m, pose, rig["legs"][side + "Foot"], blend(z0, z1, k), 0.0,
+                           blend(coil[side[0] + "f"][2], -8.0, k))
+            return pose
+        if t <= .3:
+            return mix(gore, over, ease((t - .25) / .05, "out"))
+        if t <= .425:
+            return mix(over, settle_pose, ((t - .3) / .125) ** 1.8)
+        pose = mix(settle_pose, {}, 0)
+        if t < .575:                                        # tranco do esmagamento
+            w = math.sin(math.pi * (t - .425) / .15) * (1 - (t - .425) / .15)
+            add(pose, "body", "p", (0, -.8 * w, 0))
+            add(pose, "head", "r", (-5 * w, 0, 0))
+            add(pose, "mane", "r", (16 * w, 0, 0))
+        return pose
+
+    return {
+        "charge_start": bake(.7, start, "hold"),
+        "charge": bake(.6, lambda t: quad_pose(m, rig, charge_params((t / .6) % 1.0)), "loop"),
+        "charge_hit": bake(.6, hit, "hold"),
+    }
+
+
 # ================================================================ saida
 def write(m, clips):
     stem = m.stem
@@ -1067,6 +1345,7 @@ def chifrudo():
                                                              (.88, fall, "in"), (.98, jolt, "out"),
                                                              (1.08, fall, "in"), (1.2, fall)]),
                                 "hold", ik=False, ground=True)
+    clips.update(charge_clips(m, rig, clips["recovery"]["frames"][0][1]))
     write(m, clips)
 
 
