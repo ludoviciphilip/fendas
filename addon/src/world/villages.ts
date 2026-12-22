@@ -42,6 +42,7 @@ import { countItem, takeItem } from "../ui/menu";
 import { registerStructureType, StructureTypeDef, structureSites } from "./placement";
 import { VilaLayout, buildLayout, localToVila } from "./estruturas";
 import { VILA_LAYOUTS } from "./vila_layouts";
+import { estruturasProntas } from "./castles";
 import { acenderVila, reforcarLuzes, startAtmosfera } from "./atmosfera";
 import { awaitJob, withArea } from "../realm/arquipelago";
 import { CHAINS, chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
@@ -1932,7 +1933,7 @@ function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
 export function startVillages() {
   system.runInterval(ensureNpcs, 20);
   system.runInterval(ambientTick, 30);
-  startAtmosfera(villages);
+  startAtmosfera(() => [...villages(), ...estruturasProntas()]);
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     const tags = ev.target.getTags();
     const roleTag = tags.find((t) => t.startsWith("vila_role:"));

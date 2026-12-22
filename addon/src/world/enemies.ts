@@ -20,11 +20,11 @@
 // chamadas `rise+hold+fall` do Python (ver trapezoid_len em art_enemies.py) — se o Python
 // mudar os tempos de uma clip, ATUALIZAR AQUI TAMBÉM (comentado o par rise/hold/fall de
 // origem em cada entrada para facilitar).
-import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
 import { launch } from "../combat/projectiles";
 import { spawnMob } from "../realm/mobs";
-import { registerStructureType, forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
+import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
 import { allVillages } from "./villages";
 
 const T = (s: number) => Math.round(s * 20); // segundos -> ticks
@@ -659,93 +659,6 @@ function pickSpawnSpot(dim: Dimension, loc: Vector3): Vector3 | undefined {
   }
   return undefined;
 }
-
-// ---------------- acampamento de bandidos (estrutura rara) ----------------
-function* buildBanditCamp(dim: Dimension, center: Vector3): Generator<void, void, void> {
-  const air = "minecraft:air";
-  const log_ = "minecraft:oak_log";
-  const planks = "minecraft:dark_oak_planks";
-  const wool = "minecraft:red_wool";
-  const c = center;
-  // fogueira central
-  try {
-    dim.setBlockType({ x: c.x, y: c.y - 1, z: c.z }, "minecraft:campfire");
-  } catch {}
-  yield;
-  // baú de loot a um lado
-  try {
-    dim.setBlockType({ x: c.x + 2, y: c.y, z: c.z }, "minecraft:chest");
-    const inv = dim.getBlock({ x: c.x + 2, y: c.y, z: c.z })?.getComponent("minecraft:inventory")?.container;
-    if (inv) {
-      inv.addItem(new ItemStack("minecraft:bread", 3 + Math.floor(Math.random() * 4)));
-      inv.addItem(new ItemStack("minecraft:arrow", 8));
-      inv.addItem(new ItemStack("minecraft:iron_ingot", 1 + Math.floor(Math.random() * 2)));
-    }
-  } catch {}
-  yield;
-  // 3 tendas simples ao redor (armação de toras + "lona" de lã)
-  const spots: [number, number][] = [
-    [-7, -6],
-    [7, -5],
-    [0, 8],
-  ];
-  for (const [dx, dz] of spots) {
-    const bx = Math.round(c.x + dx);
-    const bz = Math.round(c.z + dz);
-    for (let i = 0; i < 4; i++) {
-      const ang = (Math.PI / 2) * i;
-      const px = bx + Math.round(Math.cos(ang) * 1.5);
-      const pz = bz + Math.round(Math.sin(ang) * 1.5);
-      try {
-        dim.setBlockType({ x: px, y: c.y, z: pz }, log_);
-        dim.setBlockType({ x: px, y: c.y + 1, z: pz }, log_);
-      } catch {}
-    }
-    for (let dxx = -1; dxx <= 1; dxx++)
-      for (let dzz = -1; dzz <= 1; dzz++)
-        try {
-          dim.setBlockType({ x: bx + dxx, y: c.y + 2, z: bz + dzz }, wool);
-        } catch {}
-    yield;
-  }
-  // cerca improvisada
-  for (let i = 0; i < 16; i++) {
-    const ang = (Math.PI * 2 * i) / 16;
-    const px = Math.round(c.x + Math.cos(ang) * 12);
-    const pz = Math.round(c.z + Math.sin(ang) * 12);
-    try {
-      if (dim.getBlock({ x: px, y: c.y, z: pz })?.isAir) dim.setBlockType({ x: px, y: c.y, z: pz }, planks);
-    } catch {}
-    if (i % 4 === 0) yield;
-  }
-  void air;
-}
-
-function onBanditCampDone(center: Vector3) {
-  try {
-    const dim = world.getDimension("overworld");
-    const n = 3 + Math.floor(Math.random() * 3); // 3-5 bandidos
-    for (let i = 0; i < n; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const kind = Math.random() < 0.3 ? "bandido_arqueiro" : "bandido_raso";
-      spawnMob(dim, kind, { x: center.x + Math.cos(ang) * 6, y: center.y, z: center.z + Math.sin(ang) * 6 }, { tag: "fendas_camp" });
-    }
-    if (Math.random() < 0.5) spawnMob(dim, "capitao_bandido", { x: center.x, y: center.y, z: center.z + 3 }, { tag: "fendas_camp" });
-    log("acampamento de bandidos: spawnados", n, "bandidos @", Math.round(center.x), Math.round(center.z));
-  } catch (e) {
-    log("acampamento de bandidos: falha ao spawnar", String(e));
-  }
-}
-
-registerStructureType({
-  id: "acampamento_bandidos",
-  regionSize: 700, // ~1 a cada 700 blocos, conforme pedido
-  triggerRadius: 140,
-  footprint: 18,
-  biomeAvoid: ["ocean", "river", "beach", "swamp", "frozen", "jungle", "taiga", "snow", "ice"],
-  build: buildBanditCamp,
-  onDone: onBanditCampDone,
-});
 
 // ---------------- patrulhas de bandidos (dia, biomas abertos) ----------------
 const BANDIT_PATROL_BIOMES = ["plains", "savanna", "forest", "meadow", "taiga"];

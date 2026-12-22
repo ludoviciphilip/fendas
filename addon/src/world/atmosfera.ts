@@ -83,6 +83,23 @@ export const ATMOS: Record<string, Atmos> = {
   },
 };
 
+// estruturas (v0.11.18): mesma receita, com a chave = nome da arte
+ATMOS.castelo = {
+  nevoa: { cor: [0.5, 0.58, 0.72, 0.16], tam: 2.2, n: 2 },
+  motes: [{ id: "fendas:mote", cor: [0.6, 0.75, 1, 0.7], alto: 9, chance: 0.5, vida: 6, soNoite: true }],
+  halos: [],
+};
+ATMOS.torre_mago = {
+  nevoa: { cor: [0.5, 0.34, 0.75, 0.16], tam: 2, n: 2 },
+  motes: [
+    { id: "fendas:twinkle", cor: [0.75, 0.5, 1, 1], alto: 28, chance: 1, vida: 3 },
+    { id: "fendas:mote", cor: [0.6, 0.4, 1, 0.9], alto: 20, chance: 0.7, vida: 6 },
+  ],
+  halos: [{ em: "torre_mago_torre", y: 8, cor: VIOLETA, luz: "fendas:luz_violeta", raio: 9, n: 4, tam: 2.4 }],
+};
+ATMOS.forte = { motes: [{ id: "fendas:embers", cor: [1, 0.6, 0.25, 1], alto: 4, chance: 0.6, vida: 2, soNoite: true }], halos: [] };
+ATMOS.acampamento = { nevoa: { cor: [0.6, 0.58, 0.52, 0.1], tam: 1.8, n: 1, soNoite: true }, motes: [{ id: "fendas:embers", cor: [1, 0.6, 0.25, 1], alto: 3, chance: 0.6, vida: 2 }], halos: [] };
+
 /** pontos (relativos ao centro) de cada brilho de uma vila */
 function pontos(race: string, L: VilaLayout): { dx: number; y: number; dz: number; h: Halo }[] {
   const out: { dx: number; y: number; dz: number; h: Halo }[] = [];
@@ -238,9 +255,9 @@ export function startAtmosfera(vilas: () => { raceId: string; center: Vector3 }[
     for (const p of world.getAllPlayers()) {
       try {
         const dentro = naVila.get(p.id);
-        // entra a 46 blocos do centro e só sai a 58: sem piscar na borda
+        // entra a 6 blocos da borda e só sai a 18: sem piscar
         const v = isOverworld(p.dimension)
-          ? all.find((q) => q.raceId in ATMOS && distXZ(q.center, p.location) < (dentro === q.raceId ? 58 : 46) && Math.abs(q.center.y - p.location.y) < 70)
+          ? all.find((q) => q.raceId in ATMOS && distXZ(q.center, p.location) < (VILA_LAYOUTS[q.raceId]?.footprint ?? 40) + (dentro === q.raceId ? 18 : 6) && Math.abs(q.center.y - p.location.y) < 70)
           : undefined;
         neblina(p, v?.raceId);
         if (v) particulas(p, v.center, v.raceId);

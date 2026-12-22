@@ -32,7 +32,12 @@ for f in sorted((ROOT / "art/vilas").glob("*_layout.json")):
         pl.append(q)
     g = [[x["block"], x["weight"]] for x in L["ground"]]
     out[race] = {"footprint": M.get("footprint", L["footprint"]), "places": pl, "ground": g, "paths": [[*p["from"], *p["to"], p["block"]] for p in L["paths"]]}
+marcos = {f.name[:-12]: json.loads(f.read_text()) for f in sorted((ROOT / "art/vilas").glob("*_marcos.json"))}
 (ROOT / "addon/src/world/vila_layouts.ts").write_text("""// GERADO por scripts/gen_vilas.py a partir de art/vilas/*_layout.json: não editar à mão.
 import type { VilaLayout } from "./estruturas";
+/** ponto relativo ao centro da estrutura; dy 1 = em pé no chão */
+export interface Marco { dx: number; dy: number; dz: number; radius?: number }
+export interface Marcos { chests: Marco[]; boss: Marco | null; guards: Marco[]; entrance: Marco; landing?: Marco }
+export const MARCOS: Record<string, Marcos> = """ + json.dumps(marcos, ensure_ascii=False, separators=(", ", ": ")) + """;
 export const VILA_LAYOUTS: Record<string, VilaLayout> = """ + json.dumps(out, ensure_ascii=False, separators=(", ", ": ")) + ";\n")
 print({k: len(v["places"]) for k, v in out.items()})
