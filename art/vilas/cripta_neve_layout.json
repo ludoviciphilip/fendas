@@ -1,0 +1,120 @@
+{
+ "footprint": 24,
+ "landmark": "cripta_neve_portal",
+ "buildings": [
+  {
+   "id": "cripta_neve_portal",
+   "dx": 0,
+   "dz": 0,
+   "facing": 0,
+   "dy": -6
+  }
+ ],
+ "props": [
+  {
+   "id": "cripta_neve_rochedo",
+   "dx": 0,
+   "dz": 20,
+   "facing": 0
+  },
+  {
+   "id": "cripta_neve_pinaculos",
+   "dx": -19,
+   "dz": -3,
+   "facing": 0
+  },
+  {
+   "id": "cripta_neve_pinaculos",
+   "dx": 19,
+   "dz": -5,
+   "facing": 2
+  },
+  {
+   "id": "cripta_neve_pinaculos",
+   "dx": -19,
+   "dz": 7,
+   "facing": 1
+  },
+  {
+   "id": "cripta_neve_pinaculos",
+   "dx": 19,
+   "dz": 7,
+   "facing": 3
+  },
+  {
+   "id": "cripta_neve_pinaculos",
+   "dx": -12,
+   "dz": -20,
+   "facing": 2
+  },
+  {
+   "id": "cripta_neve_pinaculos_baixos",
+   "dx": 12,
+   "dz": -20,
+   "facing": 0
+  },
+  {
+   "id": "cripta_neve_pinaculos_baixos",
+   "dx": -20,
+   "dz": -14,
+   "facing": 1
+  },
+  {
+   "id": "cripta_neve_pinaculos_baixos",
+   "dx": 20,
+   "dz": -16,
+   "facing": 2
+  },
+  {
+   "id": "cripta_neve_abeto",
+   "dx": -20,
+   "dz": 16,
+   "facing": 2
+  },
+  {
+   "id": "cripta_neve_abeto",
+   "dx": 20,
+   "dz": 17,
+   "facing": 3
+  }
+ ],
+ "ground": [
+  {
+   "block": "minecraft:snow",
+   "weight": 12
+  },
+  {
+   "block": "minecraft:packed_ice",
+   "weight": 2
+  },
+  {
+   "block": "minecraft:stone",
+   "weight": 1
+  }
+ ],
+ "paths": [
+  {
+   "from": [
+    -1,
+    -23
+   ],
+   "to": [
+    -1,
+    -16
+   ],
+   "block": "minecraft:polished_deepslate"
+  },
+  {
+   "from": [
+    0,
+    -23
+   ],
+   "to": [
+    0,
+    -16
+   ],
+   "block": "minecraft:deepslate_tiles"
+  }
+ ],
+ "notes": "Entrada de cripta meio soterrada: portal em -z, paredão de montanha atrás (+z). Peça principal com dy -6 (poço no centro)."
+}
