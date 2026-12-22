@@ -30,7 +30,15 @@ async function run() {
     return r;
   };
   try {
+    // nascem no ar: caindo, passariam do limite de distância e sairiam da votação
     await wait(30);
+    for (let i = 0, y = 999; i < 60; i++) {
+      const agora = Math.min(...ps.map((p) => p.location.y));
+      if (Math.abs(agora - y) < 0.01 && ps.every((p) => p.isOnGround)) break;
+      y = agora;
+      await wait(10);
+    }
+    check("bonecos no chão e juntos", ps.every((p) => p.isOnGround), ps.map((p) => Math.round(p.location.y)).join());
     check("mínimo de três", !!impedimento(V("a"), 2) && !impedimento(V("a"), 3) && !impedimento(ENSAIO, 1));
     for (const n of [2, 3]) {
       const t = montaTela("P", "c", ENSAIO.opcoes.slice(0, n), 0, "Votar", "Fechar");
