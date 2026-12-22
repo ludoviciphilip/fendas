@@ -1,0 +1,19 @@
+{
+  "entity": "quebra_jura_arqueiro",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.quebra_jura_arqueiro",
+  "animations": [
+    "idle",
+    "move",
+    "windup",
+    "attack",
+    "recovery",
+    "hit",
+    "death"
+  ],
+  "textures": {
+    "color": "quebra_jura_arqueiro",
+    "glow": "quebra_jura_arqueiro_glow",
+    "mer": "quebra_jura_arqueiro_mer"
+  }
+}
