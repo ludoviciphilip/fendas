@@ -271,9 +271,9 @@ export const FEIXES: Record<string, Feixe[]> = {
   castelo: [{ de: [-20, 1, -3], ate: [-16, 43, -21], cor: [0.62, 0.78, 1], larg: 1.5, forca: [0.3, 0], quando: "noite", longe: 90 }],
   // sol entre as copas
   templo_selva: [
-    { de: [-9, 2, -10], ate: [3, 34, -2], cor: [0.8, 1, 0.55], larg: 0.9, forca: [0.12, 0.22], quando: "dia", longe: 70 },
-    { de: [1, 2, -14], ate: [13, 34, -6], cor: [0.8, 1, 0.55], larg: 1.3, forca: [0.12, 0.22], quando: "dia", longe: 70 },
-    { de: [10, 2, -9], ate: [22, 34, -1], cor: [0.8, 1, 0.55], larg: 0.8, forca: [0.12, 0.22], quando: "dia", longe: 70 },
+    { de: [-9, 2, -15], ate: [1, 34, -31], cor: [0.8, 1, 0.55], larg: 0.9, forca: [0.12, 0.22], quando: "dia", longe: 70 },
+    { de: [0, 2, -18], ate: [10, 34, -34], cor: [0.8, 1, 0.55], larg: 1.3, forca: [0.12, 0.22], quando: "dia", longe: 70 },
+    { de: [8, 2, -15], ate: [18, 34, -31], cor: [0.8, 1, 0.55], larg: 0.8, forca: [0.12, 0.22], quando: "dia", longe: 70 },
   ],
 };
 const PEDACO = 8;
