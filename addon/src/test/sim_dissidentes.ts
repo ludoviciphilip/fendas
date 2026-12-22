@@ -4,6 +4,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { distXZ, living, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
+import { activeProjectiles } from "../combat/projectiles";
 import { DISSIDENTES } from "../world/dissidentes_dados";
 import { BANDOS, bandosPara, spawnBando } from "../world/enemies";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
@@ -30,11 +31,23 @@ async function run() {
         check(`${id}: nasce`, false);
         continue;
       }
+      if (d.kind === "ranged")
+        for (const cause of ["projectile", "entityAttack", "magic"]) {
+          let r = "";
+          try {
+            r = String(p.applyDamage(1, { cause: cause as any, damagingEntity: e }));
+          } catch (err) {
+            r = String(err);
+          }
+          log(`[simdissidentes] applyDamage ${cause}: ${r}`);
+          await wait(12);
+        }
       const visto = new Set<number>();
-      let dano = 0, perto = 99, antes = hp();
+      let dano = 0, perto = 99, antes = hp(), voo = 0;
       for (let t = 0; t < 240 && !(dano && visto.has(3)); t += 2) {
         await wait(2);
         if (!living(e)) break;
+        voo = Math.max(voo, activeProjectiles());
         visto.add(Number(e.getProperty("fendas:acao")));
         perto = Math.min(perto, distXZ(e.location, p.location));
         const h = hp();
@@ -44,7 +57,7 @@ async function run() {
       }
       check(`${id}: chega ao alcance`, perto <= d.range + 0.6, perto.toFixed(1));
       check(`${id}: prepara, golpeia e se recupera`, [1, 2, 3].every((q) => visto.has(q)), [...visto].join(","));
-      check(`${id}: acerta o jogador`, dano > 0, `dano ${dano.toFixed(1)} de ${d.dmg}`);
+      check(`${id}: acerta o jogador`, dano > 0, `dano ${dano.toFixed(1)} de ${d.dmg}, projéteis ${voo}`);
       if (living(e)) e.applyDamage(9999);
       await wait(4);
       check(`${id}: morre`, !living(e));

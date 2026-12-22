@@ -118,7 +118,7 @@ export function startProjectiles() {
           break;
         }
         // (blocos de luz da luz dinâmica são ar para projéteis)
-        if (!block.isAir && !block.isLiquid && !block.typeId.startsWith("minecraft:light_block") && !block.typeId.includes("grass") && !block.typeId.includes("flower")) {
+        if (!block.isAir && !block.isLiquid && !block.typeId.startsWith("minecraft:light_block") && !block.typeId.startsWith("fendas:luz_") && !block.typeId.includes("grass") && !block.typeId.includes("flower")) {
           p.onHit(p.pos);
           dead = true;
           break;
