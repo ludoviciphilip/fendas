@@ -1,0 +1,674 @@
+#!/usr/bin/env python3
+"""Ocos (construtos Forjados vazios): 3 inimigos hostis com textura e clipes de combate.
+
+Alvo: docs/concept/ref_raw/hostil_ocos_1.webp e docs/concept/turnaround/hostil_ocos_{0,1,2}.webp.
+Frente = -Z, direita do personagem = +X. Atlas 256 próprio por modelo.
+Determinístico: regrava .bbmodel, manifesto e texturas. Empacotador e matemática vêm de
+build_dis_desbotados.py; corpos, pintura e animação são daqui.
+Rodar: /usr/bin/python3 art/blockbench/build_dis_ocos.py [id ...]
+
+Animação: cada clipe é uma lista de chaves de PARÂMETROS (posição das mãos, rotação do tronco...),
+amostrada a 24 quadros por segundo; cada amostra é resolvida por IK/cinemática e gravada linear.
+Cabos e musgo são simulados (mola amortecida) a partir do movimento da âncora.
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+import build_dis_desbotados as d  # noqa: E402
+from build_dis_desbotados import FACES, I3, Model, euler, frame, hexc, mmul, mt, mv, rnd, to_euler, unit  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+FPS = 24
+
+
+def tone(c, f):
+    t = (226, 236, 214) if f >= 0 else (6, 5, 8)
+    f = abs(f)
+    return tuple(round(c[i] + (t[i] - c[i]) * f) for i in range(3))
+
+
+MOSS = [hexc(h) for h in ("768c3a", "60762f", "4a5e26", "33421d")]
+EMBER = [hexc(h) for h in ("ff9a3c", "e0621e", "9c3a14")]
+VOID = hexc("0b0807")
+
+
+# ================================================================ materiais
+def lit(f):
+    return {"up": .13, "down": -.34, "north": .02, "south": -.04, "east": -.13, "west": -.13}[f]
+
+
+def crackset(seed, f, W, H, n):
+    """rachaduras: passeios curtos de 1 px a partir das bordas."""
+    out = set()
+    for k in range(n):
+        s = seed * 31 + FACES.index(f) * 7 + k
+        side = int(rnd(s, 1) * 4)
+        u = int(rnd(s, 2) * W) if side < 2 else (0 if side == 2 else W - 1)
+        v = (0 if side == 0 else H - 1) if side < 2 else int(rnd(s, 2) * H)
+        du, dv = (0, 1) if side == 0 else (0, -1) if side == 1 else (1, 0) if side == 2 else (-1, 0)
+        for i in range(2 + int(rnd(s, 3) * min(W, H) * .7)):
+            out.add((u, v))
+            r = rnd(s, i, 4)
+            if r < .3:
+                u += dv or 1
+            elif r > .7:
+                u -= dv or 1
+                v += du
+            u, v = u + du, v + dv
+    return out
+
+
+def drip(seed, f, u, W, H, amount):
+    """profundidade do musgo nesta coluna (contorno irregular que escorre)."""
+    col = u // 2
+    r = rnd(seed, FACES.index(f), col, 11)
+    patch = rnd(seed, FACES.index(f), u // 5, 12)
+    if patch > amount:
+        return 0
+    deep = .1 + .25 * r + (.45 if rnd(seed, col, FACES.index(f), 13) > .8 else 0)
+    return max(1, round(H * deep))
+
+
+def mossy(col, seed, f, u, v, W, H, moss):
+    if not moss:
+        return col
+    if f == "up":
+        if rnd(seed, u // 3, v // 3, 14) < moss * .75:
+            return MOSS[int(rnd(seed, u, v, 15) * 2.4)]
+        return col
+    if f == "down":
+        return col
+    n = drip(seed, f, u, W, H, moss)
+    if v < n:
+        return MOSS[0 if v == 0 else 1 if v < n * .55 else 2]
+    if v == n and n:
+        return tone(col, -.35)
+    return col
+
+
+def cu(seed, base="4f8468", moss=0.0, rust=.22, crack=1, rivets=True, plate=True):
+    """placa de cobre oxidado: verde com manchas de cobre, bisel claro em cima e escuro embaixo."""
+    g = hexc(base)
+    br = hexc("946444")
+
+    def p(f, u, v, W, H):
+        r = rnd(seed, u // 2, v // 2, FACES.index(f))
+        col = tone(g, -.2 if r < .14 else -.08 if r < .36 else .13 if r > .88 else 0)
+        q = rnd(seed, u // 4, v // 4, FACES.index(f), 5)
+        if q < rust and rnd(seed, u // 2, v // 2, 6) < .75:
+            col = tone(br, -.18 if r < .4 else .05)
+        col = tone(col, lit(f))
+        if plate and W > 3 and H > 3:
+            if v == 0 or (u == 0 and f != "down"):
+                col = tone(col, .2)
+            elif v == H - 1 or u == W - 1:
+                col = tone(col, -.38)
+            elif rivets and W > 8 and H > 8 and u in (2, W - 3) and v in (2, H - 3):
+                col = tone(br, .28)
+        if crack and W > 5 and H > 5 and (u, v) in crackset(seed, f, W, H, crack):
+            col = tone(g, -.72)
+        return mossy(col, seed, f, u, v, W, H, moss)
+    return p
+
+
+def stone(seed, base="443e38", moss=0.0, crack=3):
+    """pedra escura rachada."""
+    c = hexc(base)
+
+    def p(f, u, v, W, H):
+        r = rnd(seed, u // 2, v // 2, FACES.index(f), 2)
+        col = tone(c, -.22 if r < .18 else -.09 if r < .4 else .1 if r > .85 else 0)
+        col = tone(col, lit(f))
+        if W > 3 and H > 3:
+            if v == 0:
+                col = tone(col, .11)
+            elif v == H - 1 or u in (0, W - 1):
+                col = tone(col, -.25)
+        cs = crackset(seed, f, W, H, crack) if W > 3 and H > 3 else ()
+        if (u, v) in cs:
+            col = tone(c, -.75)
+        elif (u, v - 1) in cs:
+            col = tone(col, .14)
+        return mossy(col, seed, f, u, v, W, H, moss)
+    return p
+
+
+def drape(seed, density=1.0):
+    """cortina de musgo recortada: fios de 1-2 px de comprimentos diferentes (só frente e costas)."""
+    def p(f, u, v, W, H):
+        if f not in ("north", "south"):
+            return None
+        col = u // 2 if W > 6 else u
+        r = rnd(seed, col, 21)
+        n = H * (.22 + .5 * r + (.5 if rnd(seed, col, 22) > .7 else 0))
+        if rnd(seed, col, 23) > density:
+            n = 0
+        if v < 2 and rnd(seed, u, v, 24) > .15:
+            n = max(n, 2)
+        if v >= n:
+            return None
+        k = 0 if v < 2 else 1 if v < n * .5 else 2 if v < n - 2 else 3
+        if k and rnd(seed, u, v // 2, 25) < .25:
+            k -= 1
+        return MOSS[k]
+    return p
+
+
+def cable(seed, h="3a3a3c"):
+    c = hexc(h)
+
+    def p(f, u, v, W, H):
+        k = (v + seed * 3) % 5
+        return tone(c, (.24 if k == 0 else -.3 if k == 1 else 0) + lit(f) * .5)
+    return p
+
+
+def void(seed, embers=.0, rows=.45):
+    """interior escuro com brasas fracas no fundo."""
+    def p(f, u, v, W, H):
+        t = v / max(1, H - 1)
+        if t > 1 - rows and embers:
+            r = rnd(seed, u, v, 31)
+            if r < embers * (t - (1 - rows)) / rows:
+                return (EMBER[int(rnd(seed, u, v, 32) * 3)], True)
+            if r < embers * 2.2 * (t - (1 - rows)) / rows:
+                return hexc("3a160a")
+        return tone(VOID, .04 if rnd(seed, u // 2, v // 2) > .7 else 0)
+    return p
+
+
+def ember(seed):
+    def p(f, u, v, W, H):
+        if f == "down":
+            return hexc("2a0f08")
+        return (EMBER[int(rnd(seed, u, v, FACES.index(f)) * 2.6)], True)
+    return p
+
+
+def rim(mat, inner, seed, glow=0.0):
+    """peça da moldura do buraco: a face voltada para dentro é escura, com brasa na borda funda."""
+    def p(f, u, v, W, H):
+        if f == inner:
+            if glow and rnd(seed, u, v, 41) < glow:
+                return (EMBER[1 + int(rnd(seed, u, v, 42) * 2)], True)
+            return tone(VOID, .1 if rnd(seed, u, v, 43) > .6 else 0)
+        col = mat(f, u, v, W, H)
+        if f == "north":
+            edge = {"down": v >= H - 2, "up": v < 2, "west": u >= W - 2, "east": u < 2}[inner]
+            if edge and rnd(seed, u, v, 44) < .7:
+                return tone(VOID, .12)
+        return col
+    return p
+
+
+# ================================================================ peças comuns
+def box(m, bone, name, x0, x1, y0, y1, z0, z1, paint, rot=None, pivot=None):
+    m.box(bone, name, (min(x0, x1), y0, z0), (max(x0, x1), y1, z1), paint, rot, pivot)
+
+
+def chest(m, bone, x, y0, y1, z0, z1, hy, rx, ry, depth, mat, back, seed):
+    """peito com buraco de verdade: núcleo recuado, moldura em 4 peças, dentes e brasas."""
+    zc = z0 + depth
+    box(m, bone, "peito_fundo", -x + .2, x - .2, y0 + .2, y1 - .2, zc, z1,
+        lambda f, u, v, W, H: (void(seed, .5, .42) if f == "north" else back)(f, u, v, W, H))
+    box(m, bone, "cu_peito_cima", -x, x, hy + ry, y1, z0, zc, rim(mat(seed + 1), "down", seed))
+    box(m, bone, "cu_peito_baixo", -x, x, y0, hy - ry, z0, zc, rim(mat(seed + 2), "up", seed, .3))
+    box(m, bone, "cu_peito_r", rx, x, hy - ry, hy + ry, z0, zc, rim(mat(seed + 3), "west", seed, .08))
+    box(m, bone, "cu_peito_l", -x, -rx, hy - ry, hy + ry, z0, zc, rim(mat(seed + 4), "east", seed, .08))
+    # cantos quebrados: arredondam o buraco, cada um de um tamanho
+    for i, (sx, sy, kx, ky) in enumerate(((1, 1, .5, .34), (-1, 1, .34, .5), (1, -1, .3, .3), (-1, -1, .48, .26))):
+        xa, xb = sorted((sx * rx, sx * rx * (1 - kx)))
+        ya, yb = sorted((hy + sy * ry, hy + sy * ry * (1 - ky)))
+        box(m, bone, f"cu_dente{i}", xa, xb, ya, yb, z0 + .35, zc,
+            rim(mat(seed + 5 + i), "west" if sx > 0 else "east", seed + i, .15 if sy < 0 else 0))
+    s = max(.5, rx * .17)
+    for i, (ex, w) in enumerate(((-rx * .42, 1.2), (.05 * rx, 1.7), (rx * .45, 1.0))):
+        box(m, bone, f"brasa{i}", ex - s * w / 2, ex + s * w / 2, hy - ry, hy - ry + s * w * .7,
+            zc - .9 - i * .2, zc + .1, ember(seed + i))
+
+
+def visor(m, x, y0, y1, z0, z1, mat, seed):
+    """elmo: rosto recuado escuro; testa, faces e nasal salientes deixam a fenda em V aberta."""
+    h, zf = y1 - y0, z0 + .9
+    ya, yb = y0 + h * .40, y0 + h * .64
+
+    def face(f, u, v, W, H):
+        if f != "north":
+            return mat(seed)(f, u, v, W, H)
+        t = 1 - v / H  # 0 embaixo
+        uu = (u + .5) / W
+        if .38 < t < .66 and .1 < uu < .9:
+            if .47 < t < .57 and (.22 < uu < .34 or .66 < uu < .78):
+                return (EMBER[0 if .25 < uu < .31 or .69 < uu < .75 else 1], True)
+        return VOID
+    box(m, "head", "cu_elmo", -x, x, y0, y1, zf, z1, face)
+    box(m, "head", "cu_testa", -x - .25, x + .25, yb, y1 + .25, z0, zf + .6, mat(seed + 1))
+    for s, t in ((1, "r"), (-1, "l")):
+        box(m, "head", f"cu_face_{t}", s * x * .3, s * (x + .2), y0 - .2, ya, z0 + .1, zf + .3, mat(seed + 2 + s))
+        box(m, "head", f"cu_tempora_{t}", s * x * .74, s * (x + .25), ya, yb, z0 + .05, zf + .3, mat(seed + 4 + s))
+        box(m, "head", f"cu_cenho_{t}", s * .1, s * x * .55, yb - h * .09, yb + .1, z0 + .05, zf,
+            mat(seed + 6 + s), rot=[0, 0, 14 * s])
+    box(m, "head", "cu_nasal", -x * .17, x * .17, y0 - .1, yb, z0 - .15, zf + .2, mat(seed + 7))
+
+
+def dangle(m, name, parent, pts, w, seed, col="3a3a3c"):
+    """cabo de dois gomos (ossos próprios) com ponta quebrada."""
+    a, b, c = pts
+    m.bone(name, parent, a, tip=b)
+    m.bone(name + "b", name, b, tip=c)
+    m.seg(name, f"cabo_{name}", a, b, w, w, cable(seed, col), .2)
+    m.seg(name + "b", f"cabo_{name}b", b, c, w * .9, w * .9, cable(seed + 1, col), .2)
+    m.cbox(name + "b", f"cabo_{name}p", c, (w * 1.35, w * .9, w * 1.35), cable(seed + 2, "7a4a30"))
+    m.dangles.append(("cable", name, math.dist(a, b), math.dist(b, c)))
+
+
+def moss(m, name, parent, x0, x1, ytop, length, z, seed, density=1.0, rot=None):
+    m.bone(name, parent, ((x0 + x1) / 2, ytop, z))
+    box(m, name, f"musgo_{name}", x0, x1, ytop - length, ytop, z - .2, z + .2, drape(seed, density), rot,
+        [(x0 + x1) / 2, ytop, z] if rot else None)
+    m.dangles.append(("moss", name, length, 0))
+
+
+def biped(m, neck, waist, sh, el, ha, hip, knee, ankle, arms=(1, -1)):
+    m.bone("root", None, (0, 0, 0))
+    m.bone("body", "root", (0, waist, 0))
+    m.bone("head", "body", neck)
+    for s, side in ((1, "right"), (-1, "left")):
+        if s in arms:
+            a, b, c = ([p[0] * s, p[1], p[2]] for p in (sh, el, ha))
+            m.bone(f"{side}Arm", "body", a, tip=b)
+            m.bone(f"{side}Forearm", f"{side}Arm", b, tip=c)
+            m.bone(f"{side}Hand", f"{side}Forearm", c, tip=[c[0], c[1] - 3, c[2]])
+        h, k, f = ([p[0] * s, p[1], p[2]] for p in (hip, knee, ankle))
+        m.bone(f"{side}Leg", "root", h, tip=k)
+        m.bone(f"{side}Shin", f"{side}Leg", k, tip=f)
+        m.bone(f"{side}Foot", f"{side}Shin", f)
+
+
+def new(stem):
+    m = Model(stem)
+    m.dangles = []
+    return m
+
+
+# ================================================================ cinemática
+def aim(m, pose, bone, direction, xref, prev):
+    """osso aponta para `direction` (mundo); o eixo X local fica o mais perto possível de `xref`."""
+    b = m.bones[bone]
+    M, _ = m.world(pose)[b["parent"]]
+    rest = [t - p for t, p in zip(b["tip"], b["pivot"])]
+    R = mmul(frame(mv(mt(M), direction), mv(mt(M), xref)), mt(frame(rest, (1, 0, 0))))
+    pose.setdefault(bone, {})["r"] = to_euler(R, prev.get(bone, {}).get("r", (0, 0, 0)))
+
+
+def orient(m, pose, bone, Rw, prev):
+    """rotação do osso tal que a orientação final no mundo seja Rw."""
+    M, _ = m.world(pose)[m.bones[bone]["parent"]]
+    pose.setdefault(bone, {})["r"] = to_euler(mmul(mt(M), Rw), prev.get(bone, {}).get("r", (0, 0, 0)))
+
+
+def ik(m, pose, side, target, pole, prev):
+    up, fo = m.bones[f"{side}Arm"], m.bones[f"{side}Forearm"]
+    S = m.point(pose, "body", up["pivot"])
+    L1, L2 = math.dist(up["pivot"], fo["pivot"]), math.dist(fo["pivot"], fo["tip"])
+    v = [t - s for t, s in zip(target, S)]
+    dist = math.sqrt(sum(a * a for a in v))
+    n = unit(v)
+    dist = max(abs(L1 - L2) + .05, min(L1 + L2 - .05, dist))
+    a = (L1 * L1 - L2 * L2 + dist * dist) / (2 * dist)
+    h = math.sqrt(max(0, L1 * L1 - a * a))
+    k = sum(p * q for p, q in zip(pole, n))
+    p = unit([q - k * r for q, r in zip(pole, n)])
+    E = [S[i] + n[i] * a + p[i] * h for i in range(3)]
+    T = [S[i] + n[i] * dist for i in range(3)]
+    xref = mv(m.world(pose)["body"][0], (1, 0, 0))
+    aim(m, pose, f"{side}Arm", [E[i] - S[i] for i in range(3)], xref, prev)
+    aim(m, pose, f"{side}Forearm", [T[i] - E[i] for i in range(3)], xref, prev)
+
+
+def cubes_min(m, pose, pick):
+    w = m.world(pose)
+    best = 1e9
+    for c in m.cubes:
+        if pick(c):
+            M, t = w[c["bone"]]
+            for p in m.corners(c):
+                best = min(best, sum(M[1][k] * p[k] for k in range(3)) + t[1])
+    return best
+
+
+def lay(m, pose, bone, rot, xz, prev, carry=()):
+    """solta o osso no chão: orientação `rot` no mundo, pivô em xz, altura pelo que ele carrega."""
+    orient(m, pose, bone, euler(rot), prev)
+    b = m.bones[bone]
+    M, t = m.world(pose)[b["parent"]]
+    mine = {bone, *carry}
+
+    def place(y):
+        loc = mv(mt(M), [xz[0] - t[0], y - t[1], xz[1] - t[2]])
+        pose[bone]["p"] = [loc[i] - b["pivot"][i] for i in range(3)]
+    place(20)
+    low = cubes_min(m, pose, lambda c: c["bone"] in mine and not c["name"].startswith(("cabo", "musgo")))
+    place(20 - low)
+
+
+# ================================================================ clipes
+def ease(k, kind):
+    if kind == "in":
+        return k * k * k
+    if kind == "out":
+        return 1 - (1 - k) ** 3
+    if kind == "snap":  # mecânico: parado, depois corre e trava com um repique
+        if k < .3:
+            return 0
+        x = (k - .3) / .7
+        return min(1, x * 1.45) + (.09 * math.sin((x - .69) / .31 * math.pi) if x > .69 else 0)
+    if kind == "lin":
+        return k
+    return k * k * (3 - 2 * k)
+
+
+def lerp(a, b, k):
+    if isinstance(a, (tuple, list)):
+        return tuple(x + (y - x) * k for x, y in zip(a, b))
+    return a + (b - a) * k
+
+
+def sample(keys, t):
+    for i in range(len(keys) - 1):
+        (t0, a, _), (t1, b, kind) = keys[i], keys[i + 1]
+        if t <= t1 + 1e-9:
+            k = ease(max(0, (t - t0) / (t1 - t0)), kind)
+            return {n: lerp(a[n], b[n], k) for n in a}
+    return dict(keys[-1][1])
+
+
+def simulate(m, poses, times, state, loop):
+    """cabos penduram no mundo e balançam com a âncora; musgo só tremula."""
+    for kind, name, l1, l2 in m.dangles:
+        par = m.bones[name]["parent"]
+        piv = m.bones[name]["pivot"]
+        anchors = [m.point(ps, par, piv) for ps in poses]
+        x, v = state.get(name, ([0, 0], [0, 0]))
+        x, v = list(x), list(v)
+        out = []
+        w = 9.0 + (rnd(len(name), ord(name[-1]), ord(name[0])) * 5)
+        n = len(times)
+        for cycle in range(4 if loop else 1):
+            out = []
+            for i in range(n):
+                j = (i - 1) % (n - 1) if loop else max(0, i - 1)
+                dt = (times[i] - times[i - 1]) if i else (times[1] - times[0])
+                vel = [(anchors[i][a] - anchors[j][a]) / dt if (i or loop) else 0 for a in (0, 2)]
+                for _ in range(4):
+                    for a in range(2):
+                        tgt = max(-.8, min(.8, -vel[a] * .03))
+                        v[a] += (-w * w * (x[a] - tgt) - 2 * .28 * w * v[a]) * dt / 4
+                        x[a] = max(-.9, min(.9, x[a] + v[a] * dt / 4))
+                out.append(list(x))
+        if loop:
+            out[-1] = list(out[0])
+        state[name] = (x, v)
+        prev = {}
+        for i, ps in enumerate(poses):
+            sx, sz = out[i]
+            if kind == "moss":
+                ps[name] = {"r": [-sz * 28, 0, sx * 28]}
+                continue
+            for bone, ln in ((name, l1), (name + "b", l2)):
+                b = m.bones[bone]
+                rest = unit([t - p for t, p in zip(b["tip"], b["pivot"])])
+                dr = [rest[0] * .6 + sx, -1.0, rest[2] * .6 + sz]
+                if bone != name:
+                    dr = [rest[0] * .6 + sx * 1.7, -1.0, rest[2] * .6 + sz * 1.7]
+                dr = unit(dr)
+                y = m.point(ps, b["parent"], b["pivot"])[1]
+                if y + dr[1] * ln < .5:  # encosta no chão e se arrasta para trás
+                    dy = max(-1.0, min(0, (.5 - y) / ln))
+                    hx, hz = dr[0], dr[2] if abs(dr[2]) + abs(dr[0]) > .05 else 1
+                    if hz < .25:
+                        hz = .25 + abs(hz) * .3
+                    k = math.sqrt(max(0, 1 - dy * dy)) / math.hypot(hx, hz)
+                    dr = [hx * k, dy, hz * k]
+                aim(m, ps, bone, dr, (1, 0, 0), prev)
+            prev = {name: ps[name], name + "b": ps[name + "b"]}
+
+
+def build_clips(m, fn, clips):
+    """fn(params, prev_pose) -> pose. clips: {nome: (dur, loop, [(t, params, easing)])}."""
+    state = {}
+    for name in d.CLIPS:
+        length, loop, keys = clips[name]
+        n = round(length * FPS)
+        times = sorted({round(length * i / n, 4) for i in range(n + 1)})
+        poses, prev = [], {}
+        for t in times:
+            pose = fn(sample(keys, t), prev)
+            poses.append(pose)
+            prev = pose
+        if name in ("idle", "move", "hit", "death", "windup"):
+            state = {}
+        simulate(m, poses, times, state, loop == "loop")
+        if name == "recovery":  # recovery termina exatamente no repouso (início do idle)
+            idle0 = m.idle0
+            for i, t in enumerate(times):
+                k = max(0, (t / length - .6) / .4)
+                if k:
+                    for kind, dn, _, _ in m.dangles:
+                        for bn in (dn, dn + "b") if kind == "cable" else (dn,):
+                            a = poses[i][bn]["r"]
+                            b = [y + 360 * round((x - y) / 360) for x, y in zip(a, idle0[bn]["r"])]
+                            poses[i][bn]["r"] = list(lerp(a, b, ease(k, "")))
+        if name == "idle":
+            m.idle0 = poses[0]
+        if loop == "loop":
+            poses[-1] = poses[0]
+        tracks = {}
+        for bone in m.bones:
+            for ch in ("r", "p"):
+                vals = [(t, [round(v, 2) for v in ps.get(bone, {}).get(ch, (0, 0, 0))]) for t, ps in zip(times, poses)]
+                if any(v != [0, 0, 0] for _, v in vals):
+                    tracks.setdefault(bone, {})[ch] = vals
+        m.clips[name] = (length, loop, tracks)
+
+
+def K(base, t, kind="", **kw):
+    bad = set(kw) - set(base)
+    assert not bad, bad
+    return (t, {**base, **kw}, kind)
+
+
+def cycle(base, length, n, fn, kind="lin"):
+    return [K(base, round(length * i / n, 4), kind, **fn(2 * math.pi * i / n, i % n)) for i in range(n + 1)]
+
+
+# ================================================================ gravação
+def write(m):
+    for ppu in (2, 1.75, 1.5, 1.25):
+        d.PPU = ppu
+        try:
+            _, used = d.pack(m)
+            break
+        except AssertionError:
+            continue
+    print(m.stem, "ppu:", ppu)
+    d.write(m, metals=("cu_",))
+    path = HERE / f"{m.stem}.bbmodel"
+    doc = json.loads(path.read_text())
+    for a in doc["animations"]:
+        for an in a["animators"].values():
+            for k in an["keyframes"]:
+                k["interpolation"] = "linear"
+    doc["visible_box"] = [6, 5, 2]
+    # musgo não é metal
+    tex = HERE / "textures"
+    color = d.Image.open(tex / f"{m.stem}.png").convert("RGBA")
+    mer = d.Image.open(tex / f"{m.stem}_mer.png").convert("RGBA")
+    for y in range(color.height):
+        for x in range(color.width):
+            if color.getpixel((x, y))[:3] in MOSS:
+                mer.putpixel((x, y), (0, 0, 235, 255))
+    mer.save(tex / f"{m.stem}_mer.png")
+    doc["textures"][2]["source"] = d.data_url(mer)
+    path.write_text(json.dumps(doc, separators=(",", ":")))
+
+
+# ================================================================ 1. SENTINELA
+def sentinela():
+    m = new("oco_sentinela")
+    biped(m, (0, 22.2, -.3), 12.6, (5.1, 20.6, 0), (6.3, 15.8, .4), (7.0, 11.4, -.6),
+          (2.2, 11.0, .3), (2.8, 6.2, -.9), (3.0, 2.0, .2), arms=(1,))
+    C = lambda s, rust=.36, **kw: cu(s, "638661", rust=rust, **kw)
+    ST = lambda s, base="4a4038", **kw: stone(s, base, **kw)
+    # tronco
+    chest(m, "body", 4.1, 15.6, 22.0, -3.4, 2.9, 18.8, 2.2, 2.0, 2.6, lambda s: C(s, moss=.12), ST(3), 10)
+    box(m, "body", "cu_gola", -3.2, 3.2, 21.4, 22.6, -2.4, 2.2, C(18, moss=.3))
+    box(m, "body", "pescoco", -1.2, 1.2, 22.2, 23.2, -1.4, 1.0, ST(19))
+    for i, (x0, x1, y0, y1) in enumerate(((-3.4, -.2, 19.2, 21.6), (.2, 3.4, 19.2, 21.6), (-3.4, -.2, 16.4, 18.8),
+                                          (.2, 3.4, 16.4, 18.8))):
+        box(m, "body", f"cu_costas{i}", x0, x1, y0, y1, 2.8, 3.5, C(20 + i, moss=.55, crack=0))
+    box(m, "body", "ventre", -2.9, 2.9, 12.8, 15.9, -2.3, 2.2, ST(25, crack=5))
+    box(m, "body", "ventre_placa", -2.3, 2.3, 13.6, 15.4, -2.8, -2.2, ST(26, base="4c443c"))
+    box(m, "body", "cu_cinto", -3.5, 3.5, 11.4, 13.2, -2.9, 2.8, C(27))
+    box(m, "body", "cu_tanga", -1.4, 1.4, 8.6, 11.6, -2.85, -2.1, C(28, moss=.3))
+    box(m, "body", "quadril", -2.6, 2.6, 10.2, 11.6, -1.7, 1.8, ST(29))
+    # cabeça: alta, com canto quebrado no topo
+    visor(m, 2.2, 22.9, 28.0, -2.9, 1.7, lambda s: C(30 + s, crack=1, moss=.16), 30)
+    box(m, "head", "cu_cimo", -2.0, .7, 28.0, 28.9, -2.4, 1.4, C(40, moss=.45))
+    box(m, "head", "quebra_topo", .7, 1.9, 27.4, 28.35, -3.25, -1.6, void(2))
+    # braço direito inteiro
+    for side, s in (("right", 1),):
+        a, f, h = (m.bones[side + n]["pivot"] for n in ("Arm", "Forearm", "Hand"))
+        box(m, "rightArm", "cu_ombreira", 3.9, 7.4, 19.2, 22.6, -2.3, 2.3, C(50, moss=.35), rot=[0, 0, -10])
+        box(m, "rightArm", "cu_ombreira_t", 4.5, 7.8, 21.6, 23.0, -1.8, 1.8, C(51, moss=.3), rot=[0, 0, -10])
+        m.seg("rightArm", "braco", a, f, 2.2, 2.4, ST(52), .5)
+        m.seg("rightForearm", "antebraco", f, h, 2.0, 2.1, ST(53), .4)
+        m.seg("rightForearm", "cu_manopla", [p + (q - p) * .15 for p, q in zip(f, h)],
+              [p + (q - p) * .85 for p, q in zip(f, h)], 3.3, 3.5, C(54), .2)
+        x, y, z = h
+        m.cbox("rightHand", "cu_punho", (x, y - .9, z), (2.6, 2.4, 2.8), C(55))
+        for i, dz in enumerate((-.85, .35)):
+            m.cbox("rightHand", f"dedo{i}", (x - .45, y - 2.9, z + dz), (1.2, 2.2, 1.0), ST(56 + i, base="5a4a3c"))
+            m.cbox("rightHand", f"dedo_p{i}", (x - .9, y - 4.1, z + dz), (1.1, 1.0, 1.0), ST(58 + i, base="50443a"))
+        m.cbox("rightHand", "polegar", (x + .2, y - 2.3, z - 1.55), (1.0, 2.4, .9), ST(60, base="6a4a34"), rot=[18, 0, 0])
+    # ombro esquerdo arrancado: toco quebrado com cabos
+    box(m, "body", "cu_toco", -6.6, -3.9, 18.6, 21.9, -2.0, 1.9, C(61, rust=.55, crack=3), rot=[0, 0, 7])
+    box(m, "body", "toco_quebra", -7.2, -6.0, 18.9, 20.7, -1.2, 1.2, ST(62, base="2a2420", crack=5))
+    box(m, "body", "toco_lasca", -6.9, -5.9, 20.6, 22.5, -1.6, -.3, ST(63, crack=4), rot=[0, 0, 24])
+    box(m, "body", "toco_lasca2", -6.6, -5.6, 17.8, 19.2, .2, 1.4, ST(64), rot=[0, 0, -20])
+    dangle(m, "cabA", "body", [(-5.6, 19.0, -1.2), (-6.0, 15.8, -1.4), (-6.3, 12.8, -1.5)], .8, 1)
+    dangle(m, "cabB", "body", [(-6.7, 19.3, 0), (-7.3, 16.4, 0), (-7.5, 14.4, .1)], .8, 2, "7a4330")
+    dangle(m, "cabC", "body", [(-5.9, 18.9, 1.0), (-6.4, 15.3, 1.3), (-6.5, 11.6, 1.5)], .7, 3, "55565a")
+    dangle(m, "cabD", "body", [(-7.0, 19.5, -.9), (-8.0, 17.4, -1.0), (-8.3, 16.0, -1.0)], .6, 4)
+    # musgo
+    moss(m, "mo1", "body", 2.4, 3.7, 22.3, 10.6, -3.75, 3)
+    moss(m, "mo2", "body", -2.6, -1.4, 22.6, 3.0, -3.7, 5)
+    moss(m, "mo3", "body", .8, 3.0, 21.8, 8.0, 3.8, 8)
+    moss(m, "mo4", "body", -3.1, -1.4, 21.8, 6.6, 3.8, 9)
+    moss(m, "mo5", "rightArm", 4.3, 7.0, 20.0, 4.0, -2.55, 12, .8)
+    # pernas
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        h, k, a = (m.bones[side + n]["pivot"] for n in ("Leg", "Shin", "Foot"))
+        m.seg(side + "Leg", f"coxa_{t}", h, k, 2.8, 3.1, ST(70 + s, crack=5, moss=.2), .5)
+        m.cbox(side + "Shin", f"joelho_{t}", tuple(k), (2.3, 2.0, 2.5), ST(73 + s, base="302b27"))
+        m.seg(side + "Shin", f"canela_{t}", k, a, 2.0, 2.2, ST(75 + s), .3)
+        x = a[0]
+        box(m, side + "Shin", f"cu_greva_{t}", x - 1.8, x + 1.8, 2.6, 5.7, -2.2, 1.6, C(77 + s, moss=.25))
+        box(m, side + "Shin", f"cu_greva_b_{t}", x - 1.5 + .4 * s, x + .2 + .4 * s, 1.7, 2.8, -2.05, -.6, C(80 + s))
+        box(m, side + "Foot", f"tornozelo_{t}", x - 1.2, x + 1.2, 1.3, 2.6, -.9, 1.3, ST(82 + s))
+        box(m, side + "Foot", f"cu_pe_{t}", x - 1.6, x + 1.6, 0, 1.6, -2.6, 1.9, C(84 + s, moss=.2))
+        box(m, side + "Foot", f"cu_bico_{t}", x - 1.3, x + 1.3, 0, 1.0, -3.4, -2.4, C(86 + s))
+
+    base = dict(body=(0, 0, 0), bp=(0, 0, 0), head=(-8, 0, 4), hand=(7.2, 11.4, -.8), pole=(.5, 0, 1),
+                wrist=(0, 0, 0), legR=(6, -16, 3), legL=(6, -16, -3), rootz=0.0, fall=0.0)
+
+    def fn(p, prev):
+        pose = {"body": {"r": list(p["body"]), "p": list(p["bp"])}, "head": {"r": list(p["head"])},
+                "root": {"p": [0, 0, p["rootz"]]}, "rightHand": {"r": list(p["wrist"])}}
+        for side, key in (("right", "legR"), ("left", "legL")):
+            th, kn, sp = p[key]
+            pose[side + "Leg"] = {"r": [th, 0, sp]}
+            pose[side + "Shin"] = {"r": [kn, 0, 0]}
+            pose[side + "Foot"] = {"r": [-th - kn, 0, -sp]}
+        low = cubes_min(m, pose, lambda c: c["bone"].endswith(("Foot", "Shin")) and c["name"][:3] != "mus")
+        pose["root"]["p"][1] = -low
+        ik(m, pose, "right", m.point(pose, "body", p["hand"]), mv(m.world(pose)["body"][0], p["pole"]), prev)
+        k = p["fall"]
+        if k:  # desmonta: tronco tomba, cabeça rola, braço e pernas se soltam
+            end = {b: dict(v) for b, v in pose.items()}
+            lay(m, end, "body", (-84, 14, 6), (0, -2.0), prev,
+                ("mo1", "mo2", "mo3", "mo4", "cabA", "cabB", "cabC", "cabD"))
+            lay(m, end, "head", (8, 34, 96), (-7.5, -9.5), prev)
+            lay(m, end, "rightArm", (-86, 0, 62), (8.0, -5.0), prev, ("mo5",))
+            lay(m, end, "rightForearm", (-88, 0, 12), (11.5, -3.5), prev)
+            lay(m, end, "rightHand", (-90, 30, 0), (12.2, -8.0), prev)
+            for side, s in (("right", 1), ("left", -1)):
+                lay(m, end, side + "Leg", (84, -18 * s, 8 * s), (2.6 * s, 2.0), prev)
+                lay(m, end, side + "Shin", (-88, 30 * s, 0), (4.6 * s, 7.5 + s), prev)
+                lay(m, end, side + "Foot", (0, 24 * s, 0), (6.6 * s, 3.0 + 2 * s), prev)
+            for b, v in end.items():
+                for ch in ("r", "p"):
+                    a = pose.get(b, {}).get(ch, (0, 0, 0))
+                    z = v.get(ch, (0, 0, 0))
+                    pose.setdefault(b, {})[ch] = list(lerp(a, z, k))
+        return pose
+
+    def idle(a, i):
+        jolt = 1 if i == 9 else 0
+        return dict(body=(-1.5 * math.sin(a), 2 * math.sin(a), 0), bp=(0, .25 * math.sin(a), 0),
+                    head=(-8 + 2 * math.sin(a), 9 * math.sin(a) + 12 * jolt, 4 + 7 * jolt),
+                    hand=(7.2 + .2 * math.sin(a), 11.4 + .3 * math.sin(a) + .9 * jolt, -.8 - .5 * jolt))
+
+    def move(a, i):
+        s, c = math.sin(a), math.cos(a)
+        hit = 1 if i in (0, 4) else 0
+        return dict(legR=(6 + 26 * s, -14 - 34 * max(0, c), 3), legL=(6 - 26 * s, -14 - 34 * max(0, -c), -3),
+                    body=(-7 - 4 * hit, 7 * s, 3 * c), bp=(0, -.5 * hit, 0), head=(-6 + 7 * hit, -6 * s, 4 - 4 * c),
+                    hand=(7.4, 11.8 + abs(s) * .5, -.8 + 4.2 * s))
+
+    cocked = K(base, 0, body=(7, -38, -4), bp=(0, -.3, 1.0), head=(-4, 30, 2), hand=(9.0, 22.0, 5.0),
+               pole=(1, -.3, .5), legR=(-12, -16, 6), legL=(30, -36, -5), rootz=.8)[1]
+    punched = K(base, 0, body=(-18, 30, 5), bp=(0, -.6, -1.8), head=(6, -24, -3), hand=(1.0, 17.0, -10.5),
+                pole=(1, -.4, .2), legR=(-24, -10, 5), legL=(42, -46, -5), rootz=-2.0)[1]
+    flinch = dict(body=(15, -10, 7), bp=(0, -.3, .9), head=(16, 14, -10), hand=(9.0, 13.5, 2.0),
+                  legR=(10, -24, 4), legL=(2, -18, -4), rootz=.9)
+    clips = {
+        "idle": (3.0, "loop", cycle(base, 3.0, 12, idle, "snap")),
+        "move": (1.2, "loop", cycle(base, 1.2, 8, move, "snap")),
+        "windup": (.7, "once", [K(base, 0), K(base, .12, "out", body=(-6, 8, 0), hand=(7.0, 12.5, -3.5)),
+                                (.42, cocked, ""),
+                                (.55, {**cocked, "body": (9, -44, -5), "hand": (9.2, 23.0, 5.4)}, "out"),
+                                (.7, cocked, "")]),
+        "attack": (.3, "once", [(0, cocked, ""),
+                                (.08, {**cocked, "body": (-4, -6, 0), "hand": (8.5, 19.0, -5.0), "rootz": -.4}, "lin"),
+                                (.16, {**punched, "body": (-21, 36, 6), "hand": (.4, 16.8, -11.0)}, "out"),
+                                (.3, punched, "")]),
+        "recovery": (.7, "once", [(0, punched, ""), (.2, {**punched, "body": (-20, 28, 5), "hand": (1.2, 14.5, -9.5)}, ""),
+                                  K(base, .5, "snap", body=(-3, -4, 0), hand=(7.6, 12.2, -1.6)), K(base, .7)]),
+        "hit": (.3, "once", [K(base, 0), K(base, .06, "out", **flinch), K(base, .13, "lin", **flinch),
+                             K(base, .3)]),
+        "death": (1.2, "hold", [K(base, 0), K(base, .15, "out", **flinch),
+                                K(base, .34, "", body=(-4, 6, -5), head=(-20, -12, 14), hand=(8.0, 10.0, -1.0),
+                                  legR=(34, -74, 8), legL=(10, -40, -8)),
+                                K(base, .84, "in", body=(-16, 8, -7), head=(-30, -18, 20), hand=(8.5, 9.0, -2.0),
+                                  legR=(50, -100, 10), legL=(30, -80, -10), fall=1.0),
+                                K(base, .93, "out", body=(-16, 8, -7), head=(-30, -18, 20), hand=(8.5, 9.0, -2.0),
+                                  legR=(50, -100, 10), legL=(30, -80, -10), fall=.95),
+                                K(base, 1.02, "in", body=(-16, 8, -7), head=(-30, -18, 20), hand=(8.5, 9.0, -2.0),
+                                  legR=(50, -100, 10), legL=(30, -80, -10), fall=1.0),
+                                K(base, 1.2, body=(-16, 8, -7), head=(-30, -18, 20), hand=(8.5, 9.0, -2.0),
+                                  legR=(50, -100, 10), legL=(30, -80, -10), fall=1.0)]),
+    }
+    build_clips(m, fn, clips)
+    write(m)
+    return m
+
+
+BUILDERS = {"oco_sentinela": sentinela}
+
+if __name__ == "__main__":
+    for name in (sys.argv[1:] or BUILDERS):
+        BUILDERS[name]()
