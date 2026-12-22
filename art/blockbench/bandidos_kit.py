@@ -41,6 +41,18 @@ def rot(x=0, y=0, z=0):
     return euler((x, y, z))
 
 
+# ================================================================ densidade do atlas
+def face_px(c, f):
+    """como D.face_px, mas cada cubo pode pedir menos px por unidade (faces cobertas/pano)."""
+    ppu = c.get("ppu", D.PPU)
+    dx, dy, dz = (c["to"][i] - c["frm"][i] for i in range(3))
+    w, h = {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}[f]
+    return max(1, round(w * ppu)), max(1, round(h * ppu))
+
+
+D.face_px = face_px
+
+
 # ================================================================ esqueleto
 def rest_pole(a, j, c):
     """direção para onde a junta j sai da reta a-c."""
@@ -314,7 +326,7 @@ def write(m, order, metals=()):
                                 "data_points": [dict(zip("xyz", (str(a) for a in v)))]})
             if kfs:
                 animators[uid("bone", bone)] = {"name": bone, "type": "bone", "keyframes": kfs}
-        anims.append({"uuid": uid("anim", name), "name": name, "loop": loop, "length": length, "snapping": 24,
+        anims.append({"uuid": uid("anim", name), "name": name, "loop": loop, "length": length, "snapping": 120,  # o exportador limita a 120: 1/24, .8, .75 ficam exatos
                       "override": False, "selected": False, "anim_time_update": "", "blend_weight": "",
                       "start_delay": "", "loop_delay": "", "animators": animators})
     textures = []

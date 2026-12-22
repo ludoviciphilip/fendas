@@ -97,10 +97,10 @@ def steel(h="8f8e92", seed=0, rust=.14, rivets=True, rim=True):
         k = K.FACES.index(f)
         r = rnd(u // 2, v // 2, seed, k)
         col = tone(c, -.13 if r < .22 else .1 if r > .85 else 0)
-        if rnd(u // 3, v // 3, seed + 9, k) < rust * (.5 + v / max(1, H)):
-            col = tone(hexc("7c4c34"), -.14 if r < .5 else .06)
+        if rnd(u // 3, v // 4, seed + 9, k) < .6 * rust * (.3 + 1.4 * v / max(1, H)):
+            col = tone(hexc("70493a"), -.14 if r < .5 else .02)
         if rnd((u - v) // 2, (u + v) // 6, seed + 3, k) < .05:
-            col = tone(col, .35)
+            col = tone(col, .18)
         if rim and f not in ("down",) and W > 3 and H > 3:
             if v == 0 or (u == 0 and f != "up"):
                 col = tone(col, .3)
@@ -213,6 +213,9 @@ def humanoid_clips(m, p, qfns):
                 p["extra"](m, pose, prev, q, fore_r, lM)
             drape_cloth(m, pose, q)
             if dead:
+                if abs(q["root_r"][0]) > 60:  # deitado: as abas assentam no corpo em vez de espetar para cima
+                    for bone in ("skirtF", "skirtB"):
+                        pose[bone] = {"r": [0, 0, 0]}
                 ground(m, pose, lambda c: not is_cloth(c) and not wpick(c))
                 if q["drop"] > 0 and p.get("drop"):
                     p["drop"](m, pose, prev, q)
@@ -496,7 +499,7 @@ def raso():
                 rfy=-18.0, rh=[7.6, 26.0, -6.4], rp=[1, .1, .2], wa=[0, .8, -.6], we=[0, -.6, -.8], lh=[-8.0, 19.0, -4.0])
     impact = K_(body_r=[-24, 24, 3], body_p=[0, -2.4, -2.4], head_r=[16, -20, -2], rf=[1.0, 0, 3.4], lf=[-.6, 0, -4.6],
                 rfy=-14.0, rh=[2.4, 17.6, -9.6], rp=[1, -.3, .2], wa=[-.28, -.34, -.9], we=[0, -.93, .36],
-                lh=[-9.4, 17.0, 2.4], lp=[-1, -.2, .8], cape=-24.0)
+                lh=[-9.0, 18.0, -1.0], lp=[-1, -.3, .6], cape=-24.0)
     follow = K_(**{**impact, "body_r": [-28, 28, 4], "rh": [6.0, 15.2, -9.6], "wa": [-.02, -.45, -.89],
                    "we": [0, -.89, .45], "body_p": [0, -2.8, -2.4], "cape": -14.0})
     attack = lambda t: track(base, [(0, deeper), (1 / 24, strike, "in"), (2 / 24, impact, "lin"), (.25, follow, "out")], t)
@@ -768,11 +771,11 @@ def arqueiro():
     full = aimed(-80, BOW_W, ANCH, an=1.0, al=1.0, dr=1.0, cape=0)
     held_ = aimed(-82, BOW_W, (-4.8, 23.7, .1), pitch=2.0, an=1.0, al=1.0, dr=1.0)
 
-    reach = dict(body_r=[0, -14, 0], rh=[11.0, 21.0, 2.5], rp=[1, -.3, .5], an=0.0)
+    reach = dict(body_r=[0, -14, 0], rh=[12.6, 20.0, 1.0], rp=[.7, -.3, .8], an=0.0)
 
     def windup(t):
-        q = track(base, [(0, guard), (4 / 24, reach, "in"), (8 / 24, pull, "out"), (13 / 24, nocked), (17 / 24, full, "out"), (.8, held_)], t, 1.6)
-        if t < 13 / 24 - 1e-6:
+        q = track(base, [(0, guard), (4 / 24, reach, "in"), (9 / 24, pull), (14 / 24, nocked), (18 / 24, full, "out"), (.8, held_)], t, 1.6)
+        if t < 14 / 24 - 1e-6:
             q["dr"] = 0.0     # a corda só se move depois da flecha encaixada
         return q
 
@@ -832,7 +835,301 @@ def arqueiro():
     return m, K.measure(m, lambda c: c["name"].startswith("arco"), solid_pick, st / (du * Ln))
 
 
-BUILDERS = {"bandido_raso": raso, "bandido_arqueiro": arqueiro}
+# ================================================================ 3. CAPITÃO
+def capitao_model():
+    m = K.Rig("capitao_bandido")
+    m.skeleton((3.7, 16.0, 0), (4.4, 9.4, -1.3), (4.8, 2.4, .3), (0, 29.0, 0), (8.2, 26.4, 0), (11.7, 20.8, -.4), (11.0, 20.0, -6.8))
+    # braço esquerdo pendurado na guarda
+    el, ha = [-11.2, 20.4, .8], [-11.4, 14.4, -1.2]
+    m.bones["leftArm"]["tip"] = list(el)
+    m.bones["leftForearm"]["pivot"] = list(el)
+    m.bones["leftForearm"]["tip"] = list(ha)
+    L = m.limbs["left"]
+    L["el"], L["ha"], L["pa"] = el, ha, K.rest_pole(L["sh"], el, ha)
+    m.bone("pauldronRight", "body", (8.0, 26.8, 0))
+    m.bone("pauldronLeft", "body", (-8.0, 26.8, 0))
+    m.bone("skirtF", "body", (0, 17.6, -3.6))
+    m.bone("skirtB", "body", (0, 17.6, 3.4))
+    m.bone("cape1", "body", (0, 28.6, 4.2))
+    m.bone("cape2", "cape1", (0, 17.4, 5.2))
+    hand = m.limbs["right"]["ha"]
+    m.bone("sword", "rightForearm", hand)
+
+    lt, dk = "86848a", "55535c"
+    chain = mail("37353f", "5a5763", 3)
+    brown = "6a4128"
+
+    # ---- tronco
+    m.box("body", "quadril", (-5.4, 14.6, -3.0), (5.4, 18.6, 3.0), chain)
+    m.box("body", "ventre", (-5.6, 18.0, -3.3), (5.6, 21.8, 3.3), leather("4e3022", 1, "a8875c"))
+    m.box("body", "tronco", (-6.6, 21.2, -3.6), (6.6, 29.0, 3.8), leather("5a3826", 2))
+    m.box("body", "fe_peitoral", (-6.2, 22.6, -4.7), (6.2, 28.2, -3.4), steel(lt, 3, .14))
+    m.box("body", "fe_peitoral_quilha", (-1.1, 22.2, -5.3), (1.1, 27.4, -4.5), steel("9a989e", 4, .08, False))
+    for n, (y, w) in enumerate(((21.1, 5.7), (19.7, 5.4))):
+        m.box("body", f"fe_lamina_ventre{n}", (-w, y, -4.4 + n * .2), (w, y + 1.7, -3.1), steel(("6e6c74", "5f5d66")[n], 5 + n, .2, False))
+    m.box("body", "fe_costas", (-6.0, 21.8, 3.4), (6.0, 28.4, 4.3), steel(dk, 7, .2))
+    for s, t in ((1, "r"), (-1, "l")):
+        m.cbox("body", f"talabarte_{t}", (2.7 * s, 25.4, -5.0), (1.2, 8.0, .5), leather("4a2a1a", 8 + s, "b89a68"), rot=[0, 0, 30 * s])
+        m.box("body", f"flanco_{t}", (min(5.9 * s, 7.0 * s), 21.6, -3.2), (max(5.9 * s, 7.0 * s), 25.8, 3.4), chain)
+    m.box("body", "cinto", (-6.2, 17.4, -4.1), (6.2, 19.6, 3.9), leather(brown, 10, "caa870"))
+    m.box("body", "fe_cinto_fivela", (-1.9, 16.9, -4.8), (1.9, 20.1, -4.0), steel("c2a878", 11, .15, False))
+    m.box("body", "fe_fivela_miolo", (-.8, 17.9, -5.1), (.8, 19.1, -4.7), steel("5a5058", 12, .2, False))
+    m.cbox("body", "cinto_caido", (.4, 18.6, -4.3), (12.2, 1.2, .5), leather("4c2e1c", 13, "b89a68"), rot=[0, 0, -9])
+    m.box("body", "bolsa", (-6.9, 15.0, -3.4), (-4.6, 18.0, -1.2), leather("7a5230", 14, "d0b080"))
+    # saiote: malha, faldões de placa, couro pendente
+    m.box("skirtF", "malha_frente", (-2.3, 10.6, -3.9), (2.3, 17.8, -3.1), ragged(chain, (0, 2, 1, 3, 1, 0, 2), 1))
+    m.box("skirtF", "couro_frente", (-1.1, 9.4, -4.3), (1.1, 17.4, -3.9), leather("58341f", 15, "b89a68"))
+    m.box("skirtB", "saia_tras", (-5.6, 11.4, 2.7), (5.6, 17.8, 3.6), ragged(chain, (0, 2, 1, 3, 1, 0, 2), 4))
+    for s, t in ((1, "r"), (-1, "l")):
+        m.box("skirtF", f"fe_faldao_{t}", (min(2.2 * s, 6.4 * s), 14.0, -4.5), (max(2.2 * s, 6.4 * s), 17.8, -3.5), steel(lt, 16 + s, .18),
+              rot=[-7, 0, 5 * s], pivot=[4 * s, 17.8, -4])
+        m.box("skirtF", f"fe_faldao_baixo_{t}", (min(2.6 * s, 6.7 * s), 11.4, -4.9), (max(2.6 * s, 6.7 * s), 14.4, -4.0), steel(dk, 18 + s, .24),
+              rot=[-9, 0, 7 * s], pivot=[4 * s, 14.4, -4.4])
+        m.cbox("body", f"fe_faldao_lado_{t}", (6.2 * s, 15.6, .2), (1.2, 4.8, 5.6), steel("6c6a72", 20 + s, .22), rot=[0, 0, 13 * s])
+
+    # ---- cabeça: elmo fechado com fenda, chifres
+    face = pix(["..................",
+                "..................",
+                "..................",
+                "..................",
+                "..................",
+                "..................",
+                "kkkkkkkk..kkkkkkkk",
+                "kkrrkkkk..kkkkrrkk",
+                "kkkkkkkk..kkkkkkkk",
+                ".......k..k.......",
+                "......kk..kk......",
+                "......kk..kk......",
+                "..k..kkk..kkk..k..",
+                "..k..kk....kk..k..",
+                "..k..kk....kk..k..",
+                ".................."],
+               {"k": "0d0a10", "r": "c8481e"}, steel(lt, 21, .1), glow="r")
+    m.box("head", "fe_elmo_casco", (-4.3, 29.2, -4.2), (4.3, 37.0, 4.0), per(steel("7a7880", 22, .1), north=face))
+    m.box("head", "fe_elmo_cupula", (-3.5, 36.6, -3.4), (3.5, 38.0, 3.2), steel(lt, 23, .1))
+    m.box("head", "fe_elmo_testa", (-4.7, 34.0, -4.9), (4.7, 35.4, -4.0), steel("a09ea4", 24, .08))
+    m.box("head", "fe_elmo_crista", (-.8, 34.8, -4.8), (.8, 38.7, 4.4), steel("a4a2a8", 25, .08, False))
+    m.box("head", "fe_elmo_nasal", (-.75, 30.0, -4.95), (.75, 34.2, -4.1), steel("a8a6ac", 26, .08, False))
+    for s, t in ((1, "r"), (-1, "l")):
+        m.cbox("head", f"fe_elmo_face_{t}", (3.3 * s, 30.9, -4.4), (2.3, 3.6, .8), steel("6c6a74", 27 + s, .2), rot=[0, 0, -8 * s])
+        m.box("head", f"fe_elmo_lado_{t}", (min(4.1 * s, 4.9 * s), 29.6, -2.6), (max(4.1 * s, 4.9 * s), 35.6, 3.4), steel(dk, 29 + s, .2))
+        m.cbox("head", f"fe_chifre_base_{t}", (4.9 * s, 34.2, -.2), (1.6, 3.2, 3.2), steel("6a5640", 31 + s, .1))
+        horn = [(4.9 * s, 34.2, -.2), (7.6 * s, 35.0, -.4), (9.0 * s, 37.0, -.7), (9.2 * s, 39.4, -1.0), (8.4 * s, 41.4, -1.3)]
+        for i, (w, col) in enumerate(((2.5, "b8a074"), (2.1, "d0bc8c"), (1.6, "e2d2a4"), (1.0, "f0e6c4"))):
+            m.seg("head", f"chifre{i}_{t}", horn[i], horn[i + 1], w, w, mott(col, .5, 40 + i), .3)
+    m.box("head", "fe_elmo_nuca", (-3.9, 28.4, 3.2), (3.9, 31.6, 4.8), steel(dk, 33, .2))
+    m.box("body", "fe_gorjal", (-5.0, 27.8, -4.9), (5.0, 29.7, 4.4), steel("68666f", 34, .2))
+    m.box("body", "malha_pescoco", (-4.4, 26.8, -5.3), (4.4, 28.1, -4.4), ragged(chain, (0, 1, 0, 1), 2))
+    m.box("body", "gola_vermelha", (-5.6, 27.2, .6), (5.6, 29.9, 4.9), folds("9a2620", 3))
+
+    # ---- ombreiras
+    for s, t, Side in ((1, "r", "Right"), (-1, "l", "Left")):
+        b = f"pauldron{Side}"
+        m.cbox(b, f"fe_ombro_cupula_{t}", (9.4 * s, 29.0, 0), (6.4, 3.4, 8.0), steel(lt, 50 + s, .16), rot=[0, 0, -12 * s])
+        m.cbox(b, f"fe_ombro_topo_{t}", (9.0 * s, 31.0, 0), (4.2, 1.4, 5.6), steel("9896a0", 52 + s, .1), rot=[0, 0, -12 * s])
+        m.cbox(b, f"fe_ombro_lamina1_{t}", (10.9 * s, 26.6, 0), (4.6, 2.2, 8.6), steel("706e76", 54 + s, .22), rot=[0, 0, -18 * s])
+        m.cbox(b, f"fe_ombro_lamina2_{t}", (11.8 * s, 24.8, 0), (3.4, 1.8, 7.8), steel(dk, 56 + s, .28), rot=[0, 0, -22 * s])
+        m.cbox(b, f"ombro_forro_{t}", (11.9 * s, 23.6, 0), (2.8, 1.0, 7.0), leather("52301e", 58, "b89a68"), rot=[0, 0, -22 * s])
+        for i, (x, z, h) in enumerate(((8.2, -2.0, 2.2), (10.6, .2, 2.8), (8.6, 2.4, 2.0))):
+            m.cbox(b, f"fe_espigao{i}_{t}", (x * s, 31.6 - (x - 8) * .3, z), (1.6, h + .8, 1.6), steel("d0ced2", 60 + i, .05, False), rot=[0, 45, -16 * s])
+            m.cbox(b, f"fe_espigao_base{i}_{t}", (x * s, 30.9 - (x - 8) * .3, z), (2.0, 1.0, 2.0), steel(dk, 63 + i, .1, False), rot=[0, 0, -12 * s])
+
+    # ---- braços
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        L = m.limbs[side]
+        sh, el, ha = L["sh"], L["el"], L["ha"]
+        a, fa = f"{side}Arm", f"{side}Forearm"
+        m.seg(a, f"braco_{t}", sh, el, 4.2, 4.3, chain, .5)
+        m.seg(a, f"braco_couro_{t}", add(sh, sub(el, sh), .45), add(sh, sub(el, sh), .72), 4.8, 4.9, leather(brown, 70, "caa870"), .1)
+        m.cbox(a, f"fe_cotovelo_{t}", tuple(el), (4.4, 3.0, 4.6), steel("716f77", 71 + s, .2))
+        m.seg(fa, f"antebraco_{t}", el, ha, 3.9, 4.0, leather("4a2c1c", 72), .3)
+        m.seg(fa, f"fe_bracal_{t}", add(el, sub(ha, el), .18), add(el, sub(ha, el), .82), 5.0, 5.1, studs(steel("6c6a72", 73 + s, .2)), .1)
+        m.seg(fa, f"tira_{t}", add(el, sub(ha, el), .42), add(el, sub(ha, el), .56), 5.4, 5.5, leather("6a3e26", 75), .05)
+        m.cbox(fa, f"fe_manopla_{t}", (ha[0], ha[1], ha[2]), (4.4, 3.8, 4.4), steel("64626b", 76 + s, .18))
+        m.cbox(fa, f"fe_nos_{t}", (ha[0], ha[1] - .4, ha[2] - 2.35), (4.0, 2.2, .8), steel("8a888e", 78 + s, .1, False))
+        m.cbox(fa, f"punho_couro_{t}", (ha[0] + (el[0] - ha[0]) * .28, ha[1] + (el[1] - ha[1]) * .28, ha[2] + (el[2] - ha[2]) * .28),
+               (4.8, 1.6, 4.8), leather("7a4a2c", 80, "d0b080"), rot=[-70 if side == "right" else -20, 0, 0])
+
+    # ---- pernas
+    for side, s, t in (("right", 1, "r"), ("left", -1, "l")):
+        L = m.limbs[side]
+        hp, kn, an = L["hp"], L["kn"], L["an"]
+        th, sn = f"{side}Leg", f"{side}Shin"
+        m.seg(th, f"coxa_{t}", hp, kn, 4.9, 5.1, leather("40281c", 90 + s), .7)
+        m.seg(th, f"fe_coxote_{t}", add(hp, sub(kn, hp), .25), add(hp, sub(kn, hp), .8), 5.6, 5.7, steel("706e76", 91 + s, .22), .1)
+        m.seg(sn, f"canela_{t}", kn, an, 4.5, 4.7, leather("4a2c1c", 93), .4)
+        m.cbox(sn, f"fe_joelheira_{t}", (kn[0], kn[1] - .1, kn[2] - 1.6), (5.6, 3.6, 2.6), steel("807e86", 94 + s, .16))
+        m.cbox(sn, f"fe_joelho_bico_{t}", (kn[0], kn[1], kn[2] - 3.1), (1.7, 1.7, 1.4), steel("d0ced2", 96, .05, False), rot=[0, 0, 45])
+        x, z = an[0], an[2]
+        m.box(sn, f"greva_{t}", (x - 2.9, 3.2, z - 2.9), (x + 2.9, 7.4, z + 2.6), studs(leather("6e4228", 97 + s)))
+        m.box(sn, f"fe_greva_aro_{t}", (x - 3.15, 6.9, z - 3.15), (x + 3.15, 8.1, z + 2.85), steel("706e76", 99, .25, False))
+        m.box(f"{side}Foot", f"fe_pe_{t}", (x - 3.1, .6, z - 3.4), (x + 3.1, 3.2, z + 2.8), steel("68666f", 100 + s, .24))
+        m.box(f"{side}Foot", f"fe_bico_{t}", (x - 2.6, .4, z - 5.0), (x + 2.6, 2.3, z - 3.2), steel("7a787f", 102 + s, .16))
+        m.box(f"{side}Foot", f"sola_{t}", (x - 3.3, 0, z - 4.6), (x + 3.3, .8, z + 3.0), leather("24160f", 104))
+
+    # ---- capa rasgada
+    red, red_d = "96231e", "6a1418"
+    m.box("cape1", "capa_alta", (-7.4, 23.0, 4.3), (7.4, 28.8, 5.3), folds(red, 1))
+    m.box("cape1", "capa_meio", (-8.4, 16.4, 4.7), (8.4, 23.6, 5.6), folds(red, 4))
+    for s, t in ((1, "r"), (-1, "l")):
+        m.cbox("cape1", f"capa_dobra_{t}", (6.4 * s, 21.6, 5.7), (1.7, 11.0, .7), folds("ae2e26", 2 + s), rot=[0, 0, 7 * s])
+    m.box("cape2", "capa_baixa", (-8.8, 10.8, 5.0), (8.8, 17.6, 5.8), folds(red_d, 6))
+    depth = (0, 5, 2, 8, 1, 4, 10, 3, 6, 2, 9)
+    for s, t in ((1, "r"), (-1, "l")):
+        m.cbox("cape2", f"capa_aba_{t}", (9.6 * s, 11.4, 5.3), (4.2, 13.0, .7), cloth("801a1a", 20 + s, depth), rot=[0, 0, 13 * s])
+        m.cbox("cape2", f"capa_vinco_{t}", (3.4 * s, 11.0, 6.1), (1.5, 11.0, .6), folds("4e0e14", 3), rot=[0, 0, 4 * s])
+    for n, (x0, x1, y0, dz, h) in enumerate(((-9.6, -5.6, 3.6, .2, red), (-5.8, -2.0, 6.4, 0, red_d), (-2.2, 1.6, 2.4, .3, red),
+                                             (1.4, 5.4, 5.2, .1, red_d), (5.2, 9.4, 3.0, .25, red))):
+        m.box("cape2", f"capa_tira{n}", (x0, y0, 5.1 + dz), (x1, 12.6, 5.7 + dz), cloth(h, 7 + n, depth))
+
+    # ---- montante (eixo local +Y, fio ±X), girado para a guarda
+    wa = unit([.3, .94, .16])
+    we = unit(add([.8, 0, -.6], wa, -(.8 * wa[0] - .6 * wa[2])))
+    srot = [round(v, 3) for v in D.to_euler(K.orient((0, 1, 0), (1, 0, 0), wa, we))]
+    hx, hy, hz = hand
+
+    def sw(name, x0, x1, y0, y1, d, paint):
+        m.box("sword", name, (hx + x0, hy + y0, hz - d / 2), (hx + x1, hy + y1, hz + d / 2), paint, rot=srot, pivot=hand)
+
+    sw("fe_pomo", -1.2, 1.2, -7.0, -4.8, 2.0, steel("9a8a68", 110, .2, False))
+    sw("cabo", -.7, .7, -5.0, 2.4, 1.4, wraps("6a3c26", 2))
+    sw("fe_guarda", -4.8, 4.8, 2.2, 3.9, 1.8, steel("77757d", 111, .25, False))
+    sw("fe_guarda_miolo", -1.6, 1.6, 1.9, 4.8, 2.2, steel("9c8c66", 112, .2, False))
+    for s, t in ((1, "r"), (-1, "l")):
+        sw(f"fe_guarda_ponta_{t}", min(4.4 * s, 5.8 * s), max(4.4 * s, 5.8 * s), 1.6, 4.5, 1.6, steel("b0aeb4", 113, .1, False))
+    blade = ["......ll......", ".....llll.....", "....llmmll....", "...llmmmmll...", "..llmmmmmmll..", ".llmmmmmmmmll.",
+             "llmmmmmmmmmmll", "llmmmmmmmmmmll", "llmmmmmmmmmmll", "..lmmmmmmmmmll", "....mmmmmmmmll", "..lmmmmmmmmmll",
+             "llmmmmmmmmmmll", "llmmmmmmmmmmll", "llmmmmmmmmmmll", "llmmmmmmmmmm..", "llmmmmmmmmm...", "llmmmmmmmmmm..",
+             "llmmmmmmmmmmll", "llmmmmmmmmmmll", "llmmmmmmmmmmll", "...mmmmmmmmmll", ".llmmmmmmmmmll", "llmmmmmmmmmmll",
+             "llmmmmmmmmmmll", ".lmmmmmmmmmml.", "..mmmmmmmmmm.."]
+    sw("fe_lamina", -3.5, 3.5, 3.6, 30.6, .6, cut(blade, {"l": "e6e8ec", "m": "a4a6ae"}))
+    sw("fe_lamina_vinco", -1.0, 1.0, 3.8, 25.0, 1.2, steel("8a8c96", 114, .12, False, False))
+    sw("fe_lamina_fio", -.4, .4, 25.0, 28.6, .9, steel("b8bac2", 115, .05, False, False))
+    # panos grandes e peças cobertas usam menos pixels, para o atlas continuar 256
+    for c in m.cubes:
+        if c["name"].startswith(("capa_", "tronco", "ventre", "quadril", "saia_", "canela", "coxa", "antebraco_", "braco_l", "braco_r", "fe_costas")):
+            c["ppu"] = 1.25
+    return m, wa, we
+
+
+def capitao():
+    m, wa, we = capitao_model()
+    base = rest_q(m, wa, we)
+    base.update(cape2=0.0)
+    pick = lambda c: c["bone"] == "sword"
+    piv = m.bones["body"]["pivot"]
+
+    def extra(m, pose, prev, q, fore_r, fore_l):
+        for side, Side in (("right", "Right"), ("left", "Left")):
+            L = m.limbs[side]
+            d0 = unit(sub(L["el"], L["sh"]))
+            d1 = unit(mv(K.euler(pose[f"{side}Arm"]["r"]), d0))
+            bent = unit(K.lerp(d0, d1, .3)) if K.dot(d0, d1) > -.9 else d0
+            K.set_rot(m, pose, f"pauldron{Side}", D.rot_between(d0, bent), prev)
+        bx = q["body_r"][0]
+        pose["cape1"] = {"r": [q["cape"] - max(0.0, bx), 0, 0]}
+        pose["cape2"] = {"r": [q["cape2"], 0, 0]}
+
+    params = dict(weapon="sword", axis=wa, edge=we, pick=pick, grip=4.2, extra=extra,
+                  drop=drop_to("sword", (16.0, 1.0, -4.0), (.1, 0, -1), (1, 0, .1), wa, we, pick))
+
+    def Bk(**kw):
+        return kw
+
+    guard = {}
+    H = lambda *a: unit(list(a))
+    # ---- preparo do giro: silhueta LARGA, lâmina deitada atrás, base aberta e baixa
+    gather = Bk(body_r=[-6, -30, 0], body_p=[0, -1.8, 0], head_r=[4, 26, 0], rh=[6.0, 21.0, -9.0], rp=[1, -.5, 0], wa=H(.8, .5, -.3),
+                we=H(0, .4, .9), two=.7, lp=[-1, -.6, 0], rf=[1.6, 0, 2.4], lf=[-1.6, 0, -2.0], cape=-10.0)
+    coil = Bk(body_r=[-9, -74, 4], body_p=[0, -3.4, .4], head_r=[8, 68, -3], rh=[3.4, 19.6, -9.4], rp=[1, -.6, -.2], wa=H(.58, -.02, -.81),
+              we=H(0, 1, 0), two=1.0, lp=[-1, -.5, -.2], rf=[2.4, 0, 4.6], lf=[-2.4, 0, -3.4], rfy=-55.0, lfy=-12.0, cape=-22.0, cape2=-8.0)
+    coil2 = Bk(**{**coil, "body_r": [-11, -82, 5], "body_p": [0, -3.9, .5], "head_r": [10, 75, -3], "wa": H(.5, .03, -.87), "cape": -26.0})
+    windup_spin = lambda t: track(base, [(0, guard), (.25, gather), (.55, coil), (.82, coil2, "out"), (1.0, coil2)], t, 2.0)
+
+    # ---- giro
+    TOTAL = [-82, -30, 70, 165, 248, 312, 348, 360]
+    TT = [i / 24 for i in range(7)] + [.3]
+    ext = Bk(body_r=[-10, -30, 0], body_p=[0, -3.0, -1.0], head_r=[8, 26, 0], rh=[3.6, 21.6, -11.6], rp=[1, -.6, .1], wa=H(.93, -.05, -.36),
+             we=H(.36, 0, .93), two=1.0, lp=[-1, -.5, 0], rf=[2.4, 0, 3.0], lf=[-2.4, 0, -3.0], cape=-28.0, cape2=-12.0)
+    out_ = Bk(**{**ext, "body_r": [-14, 0, -4], "head_r": [10, 0, 2], "rh": [1.0, 21.0, -12.0], "wa": H(.2, -.08, -.98), "we": H(.98, 0, .2)})
+    end_spin = Bk(body_r=[-14, 28, -5], body_p=[0, -3.6, -1.0], head_r=[10, -24, 2], rh=[-1.6, 19.0, -10.4], rp=[1, -.5, .1],
+                  wa=H(-.86, -.18, -.48), we=H(.48, 0, -.87), two=1.0, lp=[-1, -.4, .3], rf=[2.4, 0, 3.0], lf=[-2.4, 0, -3.0], cape=-30.0, cape2=-18.0)
+
+    def attack_spin(t):
+        q = track(base, [(0, coil2), (2 / 24, ext, "lin"), (4 / 24, out_, "lin"), (.3, end_spin, "out")], t)
+        i = max(k for k in range(len(TT)) if TT[k] <= t + 1e-4)
+        total = TOTAL[i] if i == len(TT) - 1 else TOTAL[i] + (TOTAL[i + 1] - TOTAL[i]) * max(0, t - TT[i]) / (TT[i + 1] - TT[i])
+        q["root_r"] = [0, total - q["body_r"][1], 0]
+        hop = math.sin(math.pi * min(1, t / .3))
+        q["root_p"] = [0, 1.6 * hop, 0]
+        return q
+
+    # ---- preparo da investida: silhueta ALTA, montante erguido sobre os chifres
+    rise = Bk(body_r=[-10, 0, 0], body_p=[0, -2.6, .6], head_r=[8, 0, 0], rh=[5.0, 24.0, -10.0], rp=[1, -.5, 0], wa=H(.1, .98, -.15),
+              we=H(1, -.1, 0), two=1.0, lp=[-1, -.4, -.2], rf=[1.2, 0, 3.4], lf=[-1.2, 0, -2.4], cape=-6.0)
+    high = Bk(body_r=[9, -8, 0], body_p=[0, -1.4, 1.8], head_r=[-8, 8, 0], rh=[3.4, 39.0, -4.6], rp=[1, -.1, -.3], wa=H(.06, .93, .36),
+              we=H(1, -.06, 0), two=1.0, lp=[-1, -.1, -.4], rf=[1.6, 0, 6.0], lf=[-1.2, 0, -3.6], rfy=-28.0, cape=-14.0, cape2=-6.0)
+    high2 = Bk(**{**high, "body_r": [13, -10, 0], "body_p": [0, -1.0, 2.2], "rh": [3.4, 39.6, -3.4], "wa": H(.06, .84, .54), "head_r": [-12, 10, 0]})
+    windup_charge = lambda t: track(base, [(0, guard), (.2, rise), (.46, high), (.7, high2, "out"), (.8, high2)], t, 2.2)
+
+    mid = Bk(body_r=[-12, 0, 0], body_p=[0, -2.0, -3.0], head_r=[10, 0, 0], rh=[3.0, 33.0, -12.0], rp=[1, -.2, 0], wa=H(.03, .7, -.71),
+             we=H(1, 0, 0), two=1.0, lp=[-1, -.2, 0], rf=[1.6, 2.0, 1.0], lf=[-1.2, 2.6, -7.0], cape=-18.0, cape2=-12.0)
+    slam = Bk(body_r=[-31, 8, 0], body_p=[0, -4.6, -5.4], head_r=[24, -8, 0], rh=[2.6, 18.0, -13.6], rp=[1, -.3, .2], wa=H(-.05, -.34, -.94),
+              we=H(1, -.05, 0), two=1.0, lp=[-1, -.3, .1], rf=[2.0, 0, 1.6], lf=[-1.6, 0, -9.0], cape=-12.0, cape2=-12.0)
+    sunk = Bk(**{**slam, "body_r": [-35, 10, 0], "body_p": [0, -5.3, -5.4], "rh": [2.6, 16.6, -13.4], "wa": H(-.06, -.36, -.93), "cape": -4.0, "cape2": -5.0})
+    attack_charge = lambda t: track(base, [(0, high2), (1 / 24, mid, "in"), (3 / 24, slam, "lin"), (.36, sunk, "out")], t)
+
+    # ---- fúria
+    crouch = Bk(body_r=[-20, 0, 0], body_p=[0, -4.2, 0], head_r=[-6, 0, 0], rh=[8.0, 21.0, -10.0], lh=[-7.0, 18.0, -9.0], lp=[-1, 0, .4],
+                rp=[1, 0, .4], wa=H(.5, .8, -.33), rf=[1.8, 0, 1.0], lf=[-1.8, 0, -1.0], cape=-6.0)
+    roar = Bk(body_r=[14, 6, 0], body_p=[0, -1.0, 1.0], head_r=[24, -4, 0], rh=[12.6, 36.0, -2.0], rp=[1, -.2, .5], wa=H(.14, .98, -.1),
+              we=H(1, -.14, 0), lh=[-16.0, 25.0, -5.0], lp=[-.4, -1, .3], rf=[2.6, 0, 2.0], lf=[-2.6, 0, -2.0], cape=-34.0, cape2=-22.0)
+    shake = lambda k: {**roar, "body_r": [14 + 2 * k, 6 + 4 * k, 2 * k], "head_r": [24 - 3 * k, -4 - 5 * k, -3 * k],
+                       "cape": -34.0 - 14 * k, "cape2": -22.0 + 8 * k}
+    enrage = lambda t: track(base, [(0, guard), (.2083, crouch), (.5, roar), (.5417, shake(.5)), (.625, shake(-1)), (.7083, shake(1)),
+                                    (.7917, roar), (1.0, guard)], t, 2.6)
+
+    flinch = Bk(body_r=[10, 8, -4], body_p=[0, -.8, 1.4], head_r=[12, -10, -6], rh=[11.4, 20.6, -5.6], lh=[-12.8, 16.4, 1.0], cape=-10.0)
+    hit = lambda t: track(base, [(0, guard), (2 / 24, flinch, "out"), (.25, guard)], t)
+
+    stagger = Bk(body_r=[13, -6, 6], body_p=[0, -1.4, 1.6], head_r=[18, 10, 8], rh=[13.0, 22.0, -4.0], lh=[-14.0, 20.0, -2.0],
+                 lf=[-.6, 0, -2.2], cape=-14.0, wa=H(.6, .75, .2))
+    kneel = Bk(body_r=[-12, 4, -3], body_p=[0, -7.6, .6], head_r=[-16, -6, 4], rh=[9.0, 18.0, -10.0], rp=[1, -.2, .4], lh=[-11.6, 14.0, -5.0],
+               wa=H(.35, .9, -.25), we=H(.9, -.4, -.1), rf=[.6, 0, 7.4], lf=[-1.0, 0, -3.6], rfp=-55.0, cape=-6.0)
+    sag = Bk(**{**kneel, "body_r": [-19, 6, -5], "head_r": [-28, -8, 6], "body_p": [0, -8.2, .4], "rh": [10.0, 16.0, -11.0]})
+    down = Bk(root_r=[-86, 0, 0], body_r=[0, 4, 0], body_p=[0, -.6, 0], head_r=[18, 44, 0], rh=[12.6, 30.0, -1.0], rp=[1, 0, .5],
+              lh=[-13.4, 20.0, -.6], lp=[-1, 0, .5], rf=[1.8, .6, 2.4], lf=[-1.4, 2.0, 1.0], rfp=-40.0, lfp=-30.0, drop=1.0, cape=0.0)
+    bounce = Bk(**{**down, "root_r": [-81, 0, 0]})
+    death = lambda t: track(base, [(0, guard), (.2, stagger, "out"), (.46, kneel, "in"), (.7, sag), (.9583, down, "in"), (1.0417, bounce, "out"),
+                                   (1.125, down, "in"), (1.2, down)], t)
+
+    def idle_extra(q, a):
+        br = (1 - math.cos(a)) / 2
+        q["body_p"] = [0, -.55 * br, 0]
+        q["wa"] = unit(add(wa, [.02 * math.sin(a), 0, .05 * br]))
+        q["cape"] = -4.0 * br
+        q["cape2"] = -3.0 * br + 1.5 * math.sin(a)
+
+    def move_over(q, a):
+        s = math.cos(a)
+        q["rh"] = add(base["rh"], [0, .7 * abs(math.sin(a)), .5 * s])
+        q["lh"] = [-11.8, 15.6 + .6 * abs(s), -1.0 - 5.0 * s]
+        q["lp"] = [-.5, -.2, 1]
+        q["cape"] = -13 - 4 * math.sin(2 * a)
+        q["cape2"] = -5 - 5 * math.sin(2 * a - 1)
+
+    st, du, Ln = 11.0, .58, .75
+    humanoid_clips(m, params, {
+        "windup_spin": (1.0, "hold", windup_spin), "attack_spin": (.3, "hold", attack_spin),
+        "windup_charge": (.8, "hold", windup_charge), "attack_charge": (.36, "hold", attack_charge),
+        "enrage": (1.0, "once", enrage), "hit": (.25, "once", hit), "death": (1.2, "hold", death),
+        "idle": (2.6, "loop", idle_q(base, 2.6, amp=.8, extra=idle_extra)),
+        "move": (Ln, "loop", move_q(base, Ln, st, 3.0, du, 1.8, 7, move_over))})
+    K.write(m, ("windup_spin", "attack_spin", "windup_charge", "attack_charge", "enrage", "hit", "death", "idle", "move"), METALS)
+    return m, K.measure(m, lambda c: c["bone"] == "sword", solid_pick, st / (du * Ln))
+
+
+BUILDERS = {"bandido_raso": raso, "bandido_arqueiro": arqueiro, "capitao_bandido": capitao}
 
 
 def main():
