@@ -208,8 +208,10 @@ def times(length):
     return [round(t, 4) for t in out] + [length]
 
 
-def bake(m, name, length, loop, qfn, posefn):
-    frames, prev = [], {}
+def bake(m, name, length, loop, qfn, posefn, antes=None):
+    """antes: clipe que toca logo antes. Continuar os ângulos dele evita a piscada: dois trios de Euler da mesma pose
+    (120,216,-147 e -60,-37,33) são misturados número a número pelo jogo e jogam o membro longe por alguns quadros."""
+    frames, prev = [], dict(m.clips[antes][2][-1][1]) if antes in m.clips else {}
     for t in times(length):
         q = qfn(t)
         pose = posefn(q, prev)

@@ -227,8 +227,10 @@ def humanoid_clips(m, p, qfns):
             return pose
         return build
 
+    antes = {n: n.replace("attack", "windup", 1) if n.startswith("attack") else n.replace("recovery", "attack", 1) for n in qfns
+             if n.startswith(("attack", "recovery"))}
     for name, (length, loop, fn) in qfns.items():
-        bake(m, name, length, loop, fn, posefn(name == "death"))
+        bake(m, name, length, loop, fn, posefn(name == "death"), antes.get(name))
 
 
 def drop_to(bone, pivot_w, axis_w, edge_w, rest_axis, rest_edge, lowpick):

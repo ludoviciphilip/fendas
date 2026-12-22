@@ -223,7 +223,7 @@ def write_controller(name, acao_map):
     O estado segue fendas:acao (o script zera no fim do golpe) e segura a última pose até o valor mudar."""
     ctrl_id = f"controller.animation.{name}.acao"
     vai = {v: {f"ac_{v}": f"query.property('fendas:acao') == {v}"} for v in acao_map}
-    states = {"default": {"transitions": list(vai.values()), "blend_transition": 0.12}}
+    states = {"default": {"transitions": list(vai.values()), "blend_transition": 0.12, "blend_via_shortest_path": True}}
     for v, short in acao_map.items():
         states[f"ac_{v}"] = {
             "animations": [short],
