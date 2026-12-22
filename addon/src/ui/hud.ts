@@ -1,4 +1,4 @@
-import { Player, world } from "@minecraft/server";
+import { HudElement, HudVisibility, Player, world } from "@minecraft/server";
 import { getData } from "../core/data";
 import { getRT, maxMp, maxSt, exhausted } from "../combat/state";
 import { selectedFor } from "../classes/abilities";
@@ -88,11 +88,18 @@ export function buildHudString(p: Player): string | undefined {
   );
 }
 
+/** corações do jogo só aparecem com a HUD do Fendas desligada; confere o estado real, que pode mudar ao reentrar */
+function coracoes(p: Player, esconder: boolean) {
+  const tela = p.onScreenDisplay;
+  if (tela.isForcedHidden(HudElement.Health) !== esconder) tela.setHudVisibility(esconder ? HudVisibility.Hide : HudVisibility.Reset, [HudElement.Health]);
+}
+
 /** chamado pelo laço de tick de combat.ts (a cada ~2-4 ticks); respeita a opção d.hud */
 export function hud(p: Player) {
   if (hudTitleSuppressed(p)) return; // um título real (classe/raça/Zéfira/expedição...) está na tela
   const text = buildHudString(p);
   try {
+    coracoes(p, text !== undefined);
     // fadeIn/fadeOut 0 e stay longo: sem flicker entre atualizações seguidas, some rápido se d.hud for desligado e a HUD parar de ser chamada
     p.onScreenDisplay.setTitle(text ?? "", { fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 0 });
   } catch {}
