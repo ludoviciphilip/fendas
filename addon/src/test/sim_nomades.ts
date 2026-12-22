@@ -35,7 +35,7 @@ export async function runSimNomades() {
       return undefined;
     };
     let base: ReturnType<typeof chao>;
-    for (const [dx, dz] of [[260, 0], [-260, 0], [0, 260], [0, -260], [260, 260], [-260, -260], [420, 0], [0, 420]]) {
+    for (const [dx, dz] of [[-520, -520], [-520, -260], [-260, -520], [-780, -780], [-780, -400], [-400, -780], [-1100, -1100], [-1100, -500], [-500, -1100], [260, 0], [0, 420], [-260, -260]]) {
       c = { x: o.x + dx, y: o.y, z: o.z + dz };
       p.teleport({ x: c.x, y: 180, z: c.z });
       if (tam.hasTickingArea("simnom")) tam.removeTickingArea("simnom");
