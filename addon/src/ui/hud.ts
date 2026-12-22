@@ -15,7 +15,7 @@ import { lockTarget } from "../combat/lockon";
  */
 
 export const HUD_MARK = "fhud:";
-export const HUD_CAMPOS = 75; // onde começa o texto livre; gen_ui_hud.py confere este número
+export const HUD_CAMPOS = 72; // onde começa o texto livre; gen_ui_hud.py confere este número
 
 // glifos de scripts/gen_hud.py (RP/font/glyph_E1.png)
 const G = { ocFull: "\uE109", ocEmpty: "\uE10A", racial: "\uE10C", ready: "\uE10D", beast: "\uE10E" };
