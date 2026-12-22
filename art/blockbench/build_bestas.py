@@ -600,6 +600,30 @@ def verme():
         return keys([(0, rest), (.25, rear_d, "out"), (.625, fall, "in"), (.75, fall_b, "out"),
                      (.9, fall, "in")])(t)
 
+    # ---- mergulho: ergue, crava a cabeca, cava torcendo e o corpo inteiro some pelo monte
+    FUNDO = -50.0
+    crava = {k: dict(v) for k, v in bite.items()}
+    floor(0, crava)
+
+    def afunda(p, y, giro, monte):
+        q = {k: dict(v) for k, v in p.items()}
+        q["seg0"]["p"] = (0, y, 0)
+        r = q["seg0"].get("r", (0, 0, 0))
+        q["seg0"]["r"] = (r[0], r[1] + giro, r[2])
+        q["mound"] = {"p": (0, monte, 0)}
+        for i in range(3):
+            q[f"rubble{i}"] = {"p": (0, monte * (1.1 + .25 * i), 0)}
+        return q
+
+    reto = pose(tuple(-.55 * x for x in SEG_PITCH), head=30, gape=-30)   # corpo quase em pe, boca fechada: cabe no buraco
+    burrow = keys([(0, rest), (5 / 24, rear, "out"), (8 / 24, crava, "in"), (10 / 24, afunda(crava, -3, 16, 0)),
+                   (12 / 24, afunda(crava, -7, -16, 0)), (14 / 24, afunda(crava, -13, 10, 0)),
+                   (20 / 24, afunda(crava, FUNDO, 40, -3), "in"), (22 / 24, afunda(crava, FUNDO, 40, -12))])
+    # ---- saida: rompe para cima com a boca aberta, passa do ponto e assenta
+    alto = pose(tuple(-.35 * x for x in SEG_PITCH), head=16, gape=54)
+    emerge = keys([(0, afunda(reto, FUNDO, -50, -12)), (2 / 24, afunda(reto, FUNDO * .62, -36, -2), "lin"),
+                   (5 / 24, afunda(alto, 5, 0, 1.2), "out"), (8 / 24, afunda(rear, -1.5, 6, 0)), (14 / 24, rest)])
+
     rig = {"legs": {}, "bend": {}, "drivers": (), "follow": {}}
     hit = pose((5, 6, 5, 3, 2, 2, 3, 4), (0, 0, -3, -5, -6, -4, 0, 0), head=12, gape=30)
     clips = {
@@ -612,6 +636,8 @@ def verme():
                                                         (1.0, rest)]), fix=floor),
         "hit": clip(m, rig, "hit", .25, keys([(0, rest), (.0833, hit, "out"), (.25, rest)])),
         "death": clip(m, rig, "death", .9, death, fix=floor),
+        "burrow": clip(m, rig, "burrow", 22 / 24, burrow, "hold"),
+        "emerge": clip(m, rig, "emerge", 14 / 24, emerge, "hold"),
     }
     save(m, clips, [6, 5, 1.5])
 

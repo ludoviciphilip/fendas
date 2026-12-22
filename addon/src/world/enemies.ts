@@ -297,20 +297,23 @@ for (const [id, d] of Object.entries(DISSIDENTES))
 
 // ---------------- estado por inimigo (em memória, como marks em combat.ts) ----------------
 interface AiState {
-  stage: "idle" | "windup" | "attack" | "recovery" | "preparo" | "corrida" | "golpe";
+  stage: "idle" | "windup" | "attack" | "recovery" | "preparo" | "corrida" | "golpe" | "mergulho";
   investeEm: number;
   until: number;
   cooldownUntil: number;
   moveIdx: number;
   targetId?: string;
   lastPhase: number;
-  burrowed: boolean;
+  /** verme: fase do mergulho (undefined = na superfície) */
+  mergulho?: "entrando" | "fundo" | "aviso" | "saindo";
+  mergulhoEm: number;
+  saida?: Vector3;
 }
 const states = new Map<string, AiState>();
 function stateOf(e: Entity): AiState {
   let s = states.get(e.id);
   if (!s) {
-    s = { stage: "idle", investeEm: 0, until: 0, cooldownUntil: 0, moveIdx: 0, lastPhase: 0, burrowed: false };
+    s = { stage: "idle", investeEm: 0, until: 0, cooldownUntil: 0, moveIdx: 0, lastPhase: 0, mergulhoEm: 0 };
     states.set(e.id, s);
   }
   return s;
@@ -448,6 +451,93 @@ function rastroLamina(e: Entity, pts: number[][]) {
   }
 }
 
+// ---------------- mergulho na areia (verme_dunas) ----------------
+const FOFO = /sand$|red_sand|gravel|dirt|grass_block|mud$|podzol/;
+const chao = (dim: Dimension, x: number, y: number, z: number): Vector3 | undefined => {
+  for (let dy = 2; dy >= -4; dy--) {
+    const b = dim.getBlock({ x: Math.floor(x), y: Math.floor(y) + dy, z: Math.floor(z) });
+    if (b && !b.isAir && !b.isLiquid && FOFO.test(b.typeId) && b.above(1)?.isAir && b.above(2)?.isAir) return { x, y: b.y + 1, z };
+  }
+  return undefined;
+};
+/** areia jorrando do chão; força 0..1 */
+function areia(dim: Dimension, c: Vector3, forca: number) {
+  for (let i = 0; i < 3 + Math.round(forca * 4); i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.sqrt(Math.random()) * (0.5 + forca * 0.8);
+    fx(dim, "fendas:burst", { x: c.x + Math.cos(a) * r, y: c.y + 0.15, z: c.z + Math.sin(a) * r }, { color: [0.88 - Math.random() * 0.12, 0.74 - Math.random() * 0.1, 0.48, 1], count: 2 + Math.round(forca * 4), speed: 1.5 + forca * 3, size: 0.1 + forca * 0.06 });
+  }
+}
+/** true = o mergulho está no controle deste tick. Efeitos curtos e renovados: se o mundo recarregar no meio, ele não fica invisível para sempre */
+function mergulha(e: Entity, st: AiState, t: number, ai: EnemyAI): boolean {
+  const dim = e.dimension;
+  const alvo = nearestTarget(dim, e.location, ai.aggro + (st.mergulho ? 8 : 0));
+  if (!st.mergulho) {
+    const a = e.getProperty("fendas:acao");
+    if (st.stage === "idle" && (a === 6 || a === 7)) setAcao(e, 0); // recarregou no meio de um mergulho
+    if (st.stage !== "idle" || t < st.cooldownUntil || t < st.mergulhoEm) return false;
+    if (alvo && distXZ(alvo.location, e.location) < 5) return false; // perto: luta na superfície
+    if (!chao(dim, e.location.x, e.location.y - 1, e.location.z)) return false;
+    st.stage = "mergulho";
+    st.mergulho = "entrando";
+    st.until = t + 19;
+    setAcao(e, 6);
+    sound(dim, "dig.sand", e.location, 1, 0.6);
+    return true;
+  }
+  const some = st.mergulho === "fundo" || st.mergulho === "aviso";
+  if (st.mergulho !== "saindo") e.addEffect("slowness", 12, { amplifier: 9, showParticles: false });
+  if (some) {
+    e.addEffect("invisibility", 12, { showParticles: false });
+    e.addEffect("resistance", 12, { amplifier: 4, showParticles: false });
+  }
+  if (st.mergulho === "entrando") {
+    if (st.until - t <= 13) {
+      areia(dim, e.location, 0.7);
+      sound(dim, "dig.sand", e.location, 0.8, 0.7);
+    }
+    if (t >= st.until) {
+      st.mergulho = "fundo";
+      st.until = t + 16;
+    }
+  } else if (st.mergulho === "fundo") {
+    if (!alvo || t < st.until) return true;
+    // ponto de saída fixado agora, colado no alvo: quem sair dali durante o aviso escapa
+    const g = Math.random() * Math.PI * 2;
+    const L = alvo.location;
+    st.saida = chao(dim, L.x + Math.cos(g) * 1.2, L.y - 1, L.z + Math.sin(g) * 1.2) ?? chao(dim, L.x, L.y - 1, L.z);
+    if (!st.saida) {
+      st.until = t + 20; // alvo em pedra, água ou telhado: espera
+      return true;
+    }
+    st.mergulho = "aviso";
+    st.until = t + 28;
+  } else if (st.mergulho === "aviso" && st.saida) {
+    const falta = st.until - t;
+    areia(dim, st.saida, 1 - falta / 28);
+    if (falta % 8 < 4) sound(dim, "dig.sand", st.saida, 0.7 + (1 - falta / 28) * 0.5, 0.5);
+    if (falta <= 8 && distXZ(e.location, st.saida) > 0.3) e.teleport(st.saida, alvo ? { facingLocation: { ...alvo.location, y: st.saida.y } } : undefined);
+    if (falta > 0) return true;
+    st.mergulho = "saindo";
+    st.until = t + 12;
+    e.removeEffect("invisibility");
+    e.removeEffect("resistance");
+    setAcao(e, 7);
+    areia(dim, st.saida, 1);
+    areia(dim, st.saida, 1);
+    sound(dim, "mob.ravager.roar", st.saida, 0.7, 1.4);
+    golpeia(e, { ...ai.moves[0], kind: "aoe", radius: 1.9, dmg: 6 }, 3);
+  } else if (t >= st.until) {
+    e.removeEffect("slowness");
+    st.mergulho = st.saida = undefined;
+    st.stage = "idle";
+    st.cooldownUntil = t + 8;
+    st.mergulhoEm = t + 140;
+    setAcao(e, 0);
+  }
+  return true;
+}
+
 function applyHit(e: Entity, move: Move) {
   const dim = e.dimension;
   try {
@@ -565,23 +655,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
       } catch {}
     }
   }
-  if (ai.burrow) {
-    const near = nearestTarget(e.dimension, e.location, ai.aggro);
-    if (!near && !st.burrowed) {
-      st.burrowed = true;
-      try {
-        e.addEffect("invisibility", 1000000, { amplifier: 0, showParticles: false });
-      } catch {}
-    } else if (near && st.burrowed) {
-      st.burrowed = false;
-      try {
-        e.removeEffect("invisibility");
-      } catch {}
-      fx(e.dimension, "fendas:burst", e.location, { color: COL.fogo, count: 20, speed: 3 });
-      sound(e.dimension, "block.sand.break", e.location, 1, 0.8);
-    }
-    if (st.burrowed) return;
-  }
+  if (ai.burrow && mergulha(e, st, t, ai)) return;
   if ((ai.miniboss || ai.boss) && (st.stage === "windup" || st.stage === "attack" || st.stage === "recovery" || nearestTarget(e.dimension, e.location, ai.aggro))) {
     if (t % 40 === 0) miniBossHud(e);
   }

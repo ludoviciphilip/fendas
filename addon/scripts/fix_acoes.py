@@ -51,6 +51,20 @@ def encadeia(anims):
                             rot[t] = [round(q, 3) for q in n]; mud += 1
                         v = n
                     ult[osso] = v
+        # a volta tem de terminar perto de zero, a forma da pose parada: troca de forma num quadro só (pre/post), sem interpolar
+        for osso, ch in (fila[2] or {}).get("bones", {}).items():
+            rot = ch.get("rotation")
+            if not isinstance(rot, dict) or not all(isinstance(v, list) for v in rot.values()): continue
+            ts = sorted(rot, key=float); alvo, novo = [0, 0, 0], {}
+            for t in reversed(ts):
+                v = [float(q) for q in rot[t]]
+                op = [[b + 360 * round((r - b) / 360) for b, r in zip(c, alvo)] for c in (v, [v[0] + 180, 180 - v[1], v[2] + 180])]
+                alvo = novo[t] = min(op, key=lambda c: sum(abs(p - q) for p, q in zip(c, alvo)))
+            if max(abs(p - float(q)) for p, q in zip(novo[ts[-1]], rot[ts[-1]])) < 1: continue
+            corte = next((t for t in ts if float(t) >= .12), ts[-1])
+            for t in ts:
+                if float(t) > float(corte): rot[t] = [round(q, 3) for q in novo[t]]
+            rot[corte] = {"pre": rot[corte], "post": [round(q, 3) for q in novo[corte]]}; mud += 1
     return mud
 
 

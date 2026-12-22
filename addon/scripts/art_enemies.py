@@ -1199,7 +1199,7 @@ def build_verme_dunas():
         "hit": make_action_anim("verme_dunas", "hit", {"seg0": {"rotation": (-10, 0, 0)}}, 0.05, 0.05, 0.15),
         "death": make_death_anim({"root": {"position": (0, -14, 0)}, "seg0": {"rotation": (30, 0, 0)}}, 0.9),
     }
-    acao_map = {1: "windup", 2: "attack", 3: "recovery", 4: "hit", 5: "death"}
+    acao_map = {1: "windup", 2: "attack", 3: "recovery", 4: "hit", 5: "death", 6: "burrow", 7: "emerge"}
     write_entity_full("verme_dunas", geo, atlas, idle_move, actions, acao_map,
                        spawn_egg=("#c8a868", "#d83030"))
 
@@ -1223,7 +1223,7 @@ def build_verme_dunas():
         "minecraft:loot": {"table": LOOT_EMPTY_PATH},
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "verme_dunas"]},
     }
-    write_bp("verme_dunas", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 5], "default": 0, "client_sync": True}}})
+    write_bp("verme_dunas", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 7], "default": 0, "client_sync": True}}})
     print(f"verme_dunas: {geo.cube_count} cubos")
     return geo.cube_count
 

@@ -136,6 +136,23 @@ export async function runSimInimigos(only?: string): Promise<void> {
       } catch {}
       let sawWindup = false;
       let sawAttack = false;
+      if (kind === "verme_dunas") {
+        // alvo longe: cava, some, avisa e sai perto de onde ele está
+        p.teleport({ x: loc.x, y: loc.y, z: loc.z - 7 });
+        const fases = new Set<number>();
+        let sumiu = false;
+        let perto = 99;
+        for (let i = 0; i < 80 && living(e) && !fases.has(7); i++) {
+          await wait(2);
+          fases.add(getAcao(e));
+          if (e.getEffect("invisibility")) sumiu = true;
+          perto = Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
+        }
+        await wait(16);
+        check(`${kind}: cava, some e sai perto do alvo`, fases.has(6) && sumiu && fases.has(7) && perto < 3, `ações ${[...fases].join(",")}, saiu a ${perto.toFixed(1)} blocos`);
+        check(`${kind}: volta a aparecer`, !e.getEffect("invisibility") && getAcao(e) !== 7, `acao=${getAcao(e)}`);
+        p.teleport({ x: e.location.x, y: e.location.y, z: e.location.z - 2 });
+      }
       const vistas = new Set<number>();
       let desvio = -1; // ângulo entre a frente do atirador e o alvo, no golpe
       for (let i = 0; i < 60 && living(e); i++) {

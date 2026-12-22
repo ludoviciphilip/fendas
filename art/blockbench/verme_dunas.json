@@ -9,7 +9,9 @@
     "attack",
     "recovery",
     "hit",
-    "death"
+    "death",
+    "burrow",
+    "emerge"
   ],
   "textures": {
     "color": "verme_dunas",
