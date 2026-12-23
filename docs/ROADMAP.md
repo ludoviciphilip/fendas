@@ -224,6 +224,10 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   (figura de costas, com a asa de osso; frente tirada do centro), Caçadora esquerda, Pistoleira centro, Colosso centro. Rainha Sitiada em duas versões:
   esquerda como padrão e direita como segunda aparência do mesmo conjunto. Cabelo: fica o da skin (Luis, 2026-12-23); só a peça da cabeça é desenhada.
   Em aberto: frente do Dragão (padrão: caveira como meia máscara, tirada do centro).
+- **Cabelos 3D (ideia do Luis, 2026-12-23; desenho proposto, aguarda resposta sobre cortes e cor):** escolha na criação do personagem, só visual, para Herdeiro, Shadar-kai,
+  Feérico e Ventano. Mudapele (pelagem) e Forjado (pedra) ficam sem. Sempre há a opção "da minha skin". Desenho no jogador, como as peças de raça e as armaduras.
+  O cabelo 3D cobre o topo, os lados e a nuca da skin; franja e rosto continuam livres. Elmo fechado esconde o cabelo; coroa, tiara e véu deixam à vista.
+  Corte e cor separados. Fluxo: concept, escolha, modelagem. Entra depois dos vestidos, na mesma tela da escolha de corpo.
 - **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
