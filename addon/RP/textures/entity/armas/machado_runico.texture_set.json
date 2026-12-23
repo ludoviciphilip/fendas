@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "machado_runico",
+  "metalness_emissive_roughness": "machado_runico_mer"
+ }
+}

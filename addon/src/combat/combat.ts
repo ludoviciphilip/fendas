@@ -74,10 +74,13 @@ interface WeaponFamily {
   color: RGBA;
   lungeSpeed: number; // impulso do finalizador em direção ao alvo
   sweepRadius: number; // alcance do golpe em área do finalizador (0 = sem área)
+  /** dano e stamina em relação à espada: arma pesada bate mais e cansa mais */
+  forca?: number;
+  folego?: number;
 }
 const FAM: Record<string, WeaponFamily> = {
   sword: { id: "sword", steps: 4, window: 16, minGap: 4, dmgMult: [1, 1.1, 1.22, 1.5], postureAdd: [8, 9, 10, 22], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.branco, lungeSpeed: 0.55, sweepRadius: 2.2 },
-  axe: { id: "axe", steps: 3, window: 26, minGap: 5, dmgMult: [1.15, 1.3, 1.7], postureAdd: [12, 14, 30], animSteps: ["combo1", "combo2", "finisher"], color: COL.sangue, lungeSpeed: 0.4, sweepRadius: 1.8 },
+  axe: { id: "axe", forca: 1.25, folego: 1.3, steps: 3, window: 26, minGap: 5, dmgMult: [1.15, 1.3, 1.7], postureAdd: [12, 14, 30], animSteps: ["combo1", "combo2", "finisher"], color: COL.sangue, lungeSpeed: 0.4, sweepRadius: 1.8 },
   mace: { id: "mace", steps: 2, window: 20, minGap: 6, dmgMult: [1.2, 1.8], postureAdd: [16, 34], animSteps: ["combo1", "finisher"], color: COL.sagrado, lungeSpeed: 0.3, sweepRadius: 1.6 },
   spear: { id: "spear", steps: 4, window: 14, minGap: 3, dmgMult: [1, 1.05, 1.15, 1.35], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.vento, lungeSpeed: 0.7, sweepRadius: 0 },
   trident: { id: "trident", steps: 3, window: 16, minGap: 4, dmgMult: [1.05, 1.2, 1.5], postureAdd: [10, 12, 24], animSteps: ["combo1", "combo2", "finisher"], color: COL.raio, lungeSpeed: 0.5, sweepRadius: 1.5 },
@@ -326,6 +329,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
         ev.cancel = true;
         return;
       }
+      mult *= weaponFamily(mainhand).forca ?? 1;
       mult *= weaponMult(ap, mainhand); // v0.8: escalonamento da arma (letras E..S)
       if (!r.doMod) {
         r.acertouEm = t; // vale mesmo se o dano chegar um instante antes do evento do clique
@@ -672,7 +676,7 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
     return;
   }
   r.especial = undefined;
-  let cost = heavy ? COST.heavy : COST.light;
+  let cost = Math.round((heavy ? COST.heavy : COST.light) * (tipo.folego ?? 1));
   if (heavy && d.cls === "guerreiro") cost *= 0.8;
   if (!heavy && t < r.beastUntil) cost *= 0.5;
   if (heavy) {

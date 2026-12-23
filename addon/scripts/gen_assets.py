@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 13, 17]
+VERSION = [0, 13, 18]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -88,8 +88,8 @@ ITEMS = {
     "selo_aurora": ("Selo da Aurora", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "selo_eclipse": ("Selo do Eclipse", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "cinza_guerra": ("Cinza de Guerra", 1, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
-    "celeste_sword": ("Espada Celeste", 1, {**WEAPON(8, "sword", 1400), "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
-    "runic_axe": ("Machado Rúnico", 1, {**WEAPON(9, "axe", 1400), "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),
+    "celeste_sword": ("Espada Celeste", 1, {**WEAPON(8, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
+    "runic_axe": ("Machado Rúnico", 1, {**WEAPON(9, "axe", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),
     "gale_spear": ("Lança dos Ventos", 1, WEAPON(7, "sword", 1300)),
     "dawn_mace": ("Maça da Aurora", 1, WEAPON(8, "sword", 1500)),
 }

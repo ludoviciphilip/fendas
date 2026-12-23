@@ -153,6 +153,10 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Espada longa aprovada em 23/12 (modelo, descanso e guarda). Próximos: machado (modelo e animações), adaga, alabarda.
 - **Sistema de magia completo (Luis, 2026-12-23):** visão, viabilidade e propostas em `docs/MAGIA.md`. Fica na 0.14. Necromancia malvista
   por alguns povos e familiares conquistados no mundo: decididos.
+- **Divisão aprovada (Luis, 2026-12-23):** a 0.13 é o combate físico; a 0.14 é o mágico, com as animações de magias e os modelos de
+  cajados e selos. Machado aprovado em jogo. Machado Rúnico: concept R2; a R3 fica guardada para uma arma de chefe.
+- **Falta para fechar a 0.13:** efeitos por raridade (piloto na 0.13.18), os outros nove tipos de arma, ataque forte segurando o botão e a
+  luta modelo do Rei Sitiado.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.

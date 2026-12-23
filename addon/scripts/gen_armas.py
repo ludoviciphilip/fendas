@@ -80,6 +80,23 @@ for _k, _v in ARMAS.items():
     if _k.startswith("machado_"): _v.update(punho=58, fundo=machado, ponta=17.7, eixo=_mach.EIXO + .5, primeira="machado")
 
 
+import machado_runico as _run
+_MAPA_R = _run.forma()
+
+
+def runico(S, j, i):
+    k = _MAPA_R[j][i]
+    if k == "r": e = 1.0 if i < 26 else .9            # sulco: afunda no aço
+    elif k == "R": e = 3.5                            # luz no fundo da rachadura
+    elif k in "fF": e = .6 if (i == 0 or _MAPA_R[j][i - 1] == "." if k == "f" else i == _run.W - 1 or _MAPA_R[j][i + 1] == ".") else 1.0
+    else: e = {"b": 1.5, "B": 1.4, "o": 4.2, "z": 3.1, "c": 2.4, "l": 2.7, "p": 3.5}[k]
+    return e, e
+
+
+ARMAS["machado_runico"] = {"item": "fendas:runic_axe", "icone": "runic_axe", "metal": 120, "punho": 55, "fundo": runico, "ponta": 19.5, "eixo": _run.EIXO + .5,
+                           "primeira": "machado", "brilha": True}
+
+
 def caixas(S, fundo):
     """retângulos máximos de mesma espessura"""
     H, W = S.shape[:2]
@@ -140,12 +157,13 @@ def modelo(nome, A):
     F = np.asarray(Image.open(ARTE / f"{nome}_frente.png").convert("RGBA")).copy()
     C = np.asarray(Image.open(ARTE / f"{nome}_costas.png").convert("RGBA")).copy()  # vista por trás
     H, W = F.shape[:2]
-    assert C.shape == F.shape and W <= 32 and H <= 128, (nome, F.shape, C.shape)
+    assert C.shape == F.shape and W <= 64 and H <= 128, (nome, F.shape, C.shape)
+    Z = 32 if W <= 32 else 64  # largura de cada uma das quatro faixas do atlas
     u = A["ponta"] / (A["punho"] + .5)
-    atlas = np.zeros((128, 128, 4), np.uint8)
+    atlas = np.zeros((128, Z * 4, 4), np.uint8)
     tom = lambda M, k: np.dstack([np.clip(M[..., :3] * k, 0, 255), M[..., 3]]).astype(np.uint8)
     for n, M in enumerate((F, C, tom(F, .74), tom(F, 1.1))):
-        atlas[:H, n * 32:n * 32 + W] = M
+        atlas[:H, n * Z:n * Z + W] = M
     cubos = []
     for i, j, w, h, (df, dc) in caixas(F, A["fundo"]):
         # espessura em X (a face olha para o lado), largura em Z, comprimento em Y
@@ -153,22 +171,22 @@ def modelo(nome, A):
         r = lambda v: round(float(v), 4)
         cubos.append({"origin": [r(PUNHO[0] - df * u), r(PUNHO[1] + y1 - h * u), r(PUNHO[2] + z0)], "size": [r((df + dc) * u), r(h * u), r(w * u)], "uv": {
             "west": {"uv": [i, j], "uv_size": [w, h]},
-            "east": {"uv": [32 + W - i - w, j], "uv_size": [w, h]},
-            "north": {"uv": [64 + i, j], "uv_size": [1, h]},
-            "south": {"uv": [64 + i + w - 1, j], "uv_size": [1, h]},
-            "up": {"uv": [96 + i, j], "uv_size": [1, 1]},
-            "down": {"uv": [64 + i, j + h - 1], "uv_size": [1, 1]}}})
+            "east": {"uv": [Z + W - i - w, j], "uv_size": [w, h]},
+            "north": {"uv": [Z * 2 + i, j], "uv_size": [1, h]},
+            "south": {"uv": [Z * 2 + i + w - 1, j], "uv_size": [1, h]},
+            "up": {"uv": [Z * 3 + i, j], "uv_size": [1, 1]},
+            "down": {"uv": [Z * 2 + i, j + h - 1], "uv_size": [1, 1]}}})
     idg = f"fendas_arma_{nome}"
     grava(RP / f"models/entity/{idg}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{
-        "description": {"identifier": f"geometry.{idg}", "texture_width": 128, "texture_height": 128, "visible_bounds_width": 5, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]},
+        "description": {"identifier": f"geometry.{idg}", "texture_width": Z * 4, "texture_height": 128, "visible_bounds_width": 5, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]},
         "bones": OSSOS + [{"name": "mao", "parent": "rightItem", "pivot": list(PUNHO)}, {"name": "arma", "parent": "mao", "pivot": list(PUNHO), "rotation": [90 - INCLINA, 0, 0], "cubes": cubos}]}]})
     T = RP / "textures/entity/armas"
     T.mkdir(parents=True, exist_ok=True)
     Image.fromarray(atlas).save(T / f"{nome}.png")
-    mer = np.zeros((128, 128, 3), np.uint8)
+    mer = np.zeros((128, Z * 4, 3), np.uint8)
     glow = np.zeros_like(atlas)
     for y in range(128):
-        for x in range(128):
+        for x in range(Z * 4):
             p = atlas[y, x]
             if not p[3]: continue
             c, cinza = cor(p), int(max(p[:3])) - int(min(p[:3])) < 45

@@ -11,6 +11,7 @@ import { weaponKind } from "../build/scaling";
 import { BLADE, MEDIDA } from "./blade_paths";
 import { actNow, playHold } from "./anim";
 import { lockTarget } from "./lockon";
+import { ASSINATURA } from "./assinatura";
 import { getCameraMode } from "../core/camera";
 import { setWeaponLight } from "../core/light";
 
@@ -218,7 +219,7 @@ export function startWeaponFx() {
       const it = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
       if (!it || !familyOf(it) || familyOf(it) === "fists") return 0;
       const { st, lvl } = weaponStyle(it);
-      if (!st) return 0;
+      if (!st) return ASSINATURA[it.typeId]?.luz ?? 0;
       const base = LIGHT_BY_STYLE[st.id] ?? 0;
       const flick = st.id === "fogo" ? Math.round(Math.random() * 2) : st.id === "raio" && Math.random() < 0.15 ? 5 : 0;
       return base ? Math.min(15, base + Math.min(2, lvl >> 1) - flick + (st.id === "raio" ? flick : 0)) : 0;
@@ -260,7 +261,8 @@ export function startWeaponFx() {
       // aura do encantamento
       if (t % 2 !== 0 || !fam || fam === "fists") continue;
       const { st, lvl } = weaponStyle(main);
-      if (!st) continue;
+      const ass = ASSINATURA[main?.typeId ?? ""];
+      if (!st && !ass) continue;
       const hold = holdNow.get(p.id) ?? "";
       const cru = bladeNow(p, hold);
       if (!cru) continue;
@@ -274,6 +276,11 @@ export function startWeaponFx() {
       // o dono só vê a própria aura em 3ª pessoa (câmera do Fendas); em 1ª pessoa ela taparia a visão
       const ownerSees = getCameraMode(p) !== "vanilla";
       const draw: Draw = ownerSees ? drawIn(p.dimension) : drawFor(p.dimension.getPlayers({ location: p.location, maxDistance: 48 }).filter((v) => v.id !== p.id));
+      if (ass && t % 6 === 0) {
+        const f = 0.3 + Math.random() * 0.7;
+        ass.aura(draw, { x: base.x + (tip.x - base.x) * f, y: base.y + (tip.y - base.y) * f, z: base.z + (tip.z - base.z) * f });
+      }
+      if (!st) continue;
       const strength = 0.8 + 0.12 * Math.min(5, lvl);
       const n = 2 + Math.min(3, lvl);
       if (st.ambient && t % 4 === 0) {

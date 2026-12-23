@@ -143,6 +143,7 @@ async function run() {
       const M = [mL, mR, mE, mC];
       check("machado: golpes próprios", M.map((g) => g.act).join() === "a_c1,a_run,a_dodge,a_charged", M.map((g) => `${g.act} ${g.dano.toFixed(1)}`).join(" | "));
       check("machado: todos acertam, e o carregado é o mais forte", M.every((g) => g.dano > 0 && g.vezes === 1) && mC.dano > mR.dano && mR.dano > mL.dano);
+      check("machado: bate mais que a espada", mL.dano > leve.dano * 1.15, `${mL.dano.toFixed(1)} contra ${leve.dano.toFixed(1)}`);
       check("machado: o dano sai quando a lâmina passa", M.every((g) => g.bateu === impactoDe(g.act)), M.map((g) => `${g.bateu}/${impactoDe(g.act)}`).join(" "));
       {
         const e = await novo(2.4);
@@ -161,6 +162,18 @@ async function run() {
         check("machado: a sequência chega ao giro", seq.join().includes("a_c1,a_c2,a_fin"), seq.join(" > "));
         if (e.isValid) e.remove();
         await wait(30);
+      }
+      arma = "fendas:runic_axe";
+      const rL = await golpe(3.4, () => {}, 20);
+      check("rúnico: de longe, vale o dano dele", rL.dano > mL.dano * 1.1, `${rL.dano.toFixed(1)} contra ${mL.dano.toFixed(1)}`);
+      for (const w of ["fendas:runic_axe", "fendas:celeste_sword"]) {
+        arma = w;
+        const g = await golpe(3.2, async () => {
+          r.lastCombat = system.currentTick;
+          s.isSneaking = true;
+          await wait(CARGA + 4);
+        }, 24);
+        check(`carregado com ${w}`, g.act.endsWith("_charged") && g.dano > 0, g.dano.toFixed(1));
       }
       arma = "minecraft:iron_sword";
       // ---- fôlego (0.13.13) ----

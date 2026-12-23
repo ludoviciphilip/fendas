@@ -8,6 +8,7 @@ import { actNow } from "./anim";
 import { aimDir, lockTarget } from "./lockon";
 import { RT, exhausted, getRT } from "./state";
 import { RITMO, acertou } from "./peso";
+import { espetaculo } from "./assinatura";
 
 export type Tipo = "correndo" | "esquiva" | "carregado";
 export interface Especial {
@@ -67,7 +68,7 @@ export interface Golpe {
 /** ticks agachado até a carga ficar pronta */
 export const CARGA = 14;
 const ESQUIVA: [number, number] = [5, 22]; // janela do contra-ataque, em ticks desde o começo da esquiva
-const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 8], [/wooden|golden/, 5]];
+const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste|dawn/, 8], [/runic/, 9], [/gale/, 7], [/wooden|golden/, 5]];
 
 export const mao = (p: Player): ItemStack | undefined => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
 /** dano do item, para o golpe que o próprio jogo não registrou */
@@ -191,6 +192,7 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
   system.runTimeout(() => {
     try {
       if (!p.isValid || mao(p)?.typeId !== item?.typeId) return;
+      espetaculo(p, act, item?.typeId);
       const n = g.nativo;
       const alcance = esp?.alcance ?? T.alcance;
       const L = T.procura || esp?.area ? naFrente(p, alcance, esp?.abertura ?? 30) : [];

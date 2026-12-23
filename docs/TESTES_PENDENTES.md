@@ -123,15 +123,21 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Barra de chefe no alto, abaixo da HUD; coordenadas e chat descem para não cruzar com ela.
 
 ## 0.13.16
-- [ ] Barra de chefe no canto superior direito, na altura da HUD; com dois chefes, não cobre os ícones de efeito.
-- [ ] A stamina não pisca mais ao recarregar.
+- [x] (Luis, 23/12) Barra de chefe no canto superior direito, na altura da HUD; com dois chefes, não cobre os ícones de efeito.
+- [x] (Luis, 23/12) A stamina não pisca mais ao recarregar.
 - [ ] Espadas de madeira, pedra, cobre, ouro, diamante e netherite: na mão, no inventário e à noite.
 - [ ] Switch 2 ou tela pequena: a barra de chefe encosta no número da mana quando ela é grande? (na prévia de 427 px, encosta)
 
 ## 0.13.17: machado
 - [ ] Modelos dos sete materiais: na mão, no inventário e em primeira pessoa (o fio aponta para a frente).
 - [ ] Descanso e guarda próprios.
-- [ ] Sequência: diagonal, volta larga e giro completo, sem travar no meio.
+- [x] (Luis, 23/12) Sequência: diagonal, volta larga e giro completo, sem travar no meio.
 - [ ] Pesado (crava no chão), correndo (salto), depois da esquiva (gancho) e carregado (varredura que pega vários).
-- [ ] Mais pesado que a espada, sem ficar lento demais; o rastro acompanha a cabeça do machado.
+- [x] (Luis, 23/12) Mais pesado que a espada, sem ficar lento demais; o rastro acompanha a cabeça do machado.
 - [ ] Zumbis e outros mobs com machado seguram direito.
+
+## 0.13.18
+- [ ] Machado Rúnico (R2): na mão, no ícone, em primeira pessoa e com as runas brilhando à noite.
+- [ ] Efeito da Celeste e do Rúnico: cor no rastro, aura leve parada, espetáculo no giro, no pesado e no carregado.
+- [ ] A quantidade de efeito está boa, sem esconder o inimigo? Comparar com uma espada de ferro.
+- [ ] Machado mais forte e mais caro (leve 16 e pesado 36 de stamina): dá para lutar sem ficar sem fôlego toda hora?

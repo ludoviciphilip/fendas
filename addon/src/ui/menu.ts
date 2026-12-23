@@ -691,8 +691,8 @@ async function helpMenu(p: Player): Promise<void> {
     .body(
       [
         T("Combate"),
-        "§7• Atacar = golpe leve (12 stamina)",
-        "§7• Agachar + Atacar = golpe pesado (28 stamina, x1,6 de dano, quebra postura)",
+        "§7• Atacar = golpe leve (12 stamina; machado, 16)",
+        "§7• Agachar + Atacar = golpe pesado (28 stamina; machado, 36), mais forte e quebra postura",
         "§7• Agachar + Pular = esquiva com invencibilidade (25 stamina); no começo dela = esquiva perfeita",
         "§7• Golpes no ritmo encadeiam um combo; o último é um finalizador em área",
         "§7• Pular duas vezes = dash (no ar também) · Agachar correndo = deslizar",
