@@ -136,16 +136,21 @@ async function run() {
         engrave(it, "racha_couraca", "x");
         eq.setEquipment(EquipmentSlot.Mainhand, it);
         firme();
-        const l = c.location;
-        p.teleport({ x: l.x, y: Y, z: l.z - 2.6 });
+        c.teleport({ x: X + 0.5, y: Y, z: Z - 3.4 });
+        p.teleport({ x: X + 0.5, y: Y, z: Z - 6 });
         await wait(6);
-        s.lookAtLocation({ x: l.x, y: Y + 1.2, z: l.z });
+        s.lookAtLocation({ x: X + 0.5, y: Y + 1.2, z: Z - 3.4 });
         await wait(4);
         r.cd.clear();
         Object.assign(r, { st: maxSt(d), exhaustedUntil: 0, livreEm: 0 });
         d.abilSel = { ...(d.abilSel ?? {}), arma: "racha_couraca" };
+        const fica = { x: X + 0.5, y: Y, z: Z - 3.4 };
         castSelected(p);
-        await wait(16);
+        for (let i = 0; i < 12; i++) {
+          c.teleport(fica); // o Colosso anda sozinho
+          await wait(1);
+        }
+        await wait(4);
         log("[simcinzas] racha: saiu", r.cd.has("racha_couraca"), lastAct.get(p.id), "distância", distXZ(c.location, p.location).toFixed(1), "aberta por", (getMarks(c).rachadaAte ?? 0) - system.currentTick, "vida", mul(c), "couraça", couracaDe(c));
         const com = await tira();
         getMarks(c).rachadaAte = 0;
