@@ -151,6 +151,8 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   cajado de **necromancia**, com feitiços novos, e cajado de **familiares**, que ajudam o grupo com bônus. Ainda por planejar com ele:
   escola e atributos, lista de feitiços, limite de invocados, papel de cada familiar e onde os cajados são encontrados.
   Espada longa aprovada em 23/12 (modelo, descanso e guarda). Próximos: machado (modelo e animações), adaga, alabarda.
+- **Sistema de magia completo (Luis, 2026-12-23):** visão, viabilidade e propostas em `docs/MAGIA.md`. Falta decidir a versão. Necromancia malvista
+  por alguns povos e familiares conquistados no mundo: decididos.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
