@@ -60,6 +60,16 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:gale_spear": { kind: "spear", name: "Lança dos Ventos", sc: { des: "A" } },
   "fendas:dawn_mace": { kind: "mace", name: "Maça da Aurora", sc: { for: "B", fe: "B" } },
   "fendas:noctambula": { kind: "katana", name: "Noctâmbula", sc: { int: "B", des: "C" } },
+  // 0.13.34: arsenal
+  "fendas:rosa_negra": { kind: "sword", name: "Rosa Negra", sc: { for: "C", fe: "B" } },
+  "fendas:goela_fornalha": { kind: "axe", name: "Goela da Fornalha", sc: { for: "A", fe: "D" } },
+  "fendas:estilhaco": { kind: "dagger", name: "Estilhaço do Espelho", sc: { des: "B", int: "C" } },
+  "fendas:ceifa_inverno": { kind: "halberd", name: "Ceifadora do Inverno", sc: { for: "B", int: "C" } },
+  "fendas:punho_colosso": { kind: "mace", name: "Punho do Colosso", sc: { for: "S" } },
+  "fendas:espinha_dragao": { kind: "spear", name: "Espinha do Dragão", sc: { des: "B", for: "C" } },
+  "fendas:coral_abissal": { kind: "trident", name: "Coral Abissal", sc: { des: "C", fe: "B" } },
+  "fendas:asa_osso": { kind: "bow", name: "Asa e Osso", sc: { des: "A", fe: "D" } },
+  "fendas:orgao": { kind: "gun", name: "Órgão da Catedral", sc: { fe: "B", des: "D" } },
   // 0.13.30: números em combat/tiro_dados.ts
   "fendas:arco_curto": { kind: "bow", name: "Arco Curto", sc: { des: "A" } },
   "fendas:arco_longo": { kind: "bow", name: "Arco Longo", sc: { des: "B", for: "D" } },

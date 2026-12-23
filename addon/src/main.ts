@@ -22,7 +22,7 @@ import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { startWeaponFx } from "./combat/weaponfx";
-import { SKILLS, MAX_STONES, ashSkill, engrave, learn, migrate, missingReq, semRequisito } from "./build/memory";
+import { PROPRIAS, SKILLS, MAX_STONES, ashSkill, engrave, learn, migrate, missingReq, semRequisito } from "./build/memory";
 import { habilidadeDoPergaminho } from "./build/pergaminho";
 import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
@@ -34,6 +34,7 @@ import "./classes/cinzas2";
 import "./classes/cinzas3";
 import "./classes/cinzas4";
 import "./classes/cinzas5";
+import "./classes/arsenal";
 import { dispara, startDistancia } from "./combat/distancia";
 import { TIROS } from "./combat/tiro_dados";
 import "./classes/proprias";
@@ -206,6 +207,15 @@ system.beforeEvents.startup.subscribe((ev) => {
       optionalParameters: [{ name: "tipo", type: CustomCommandParamType.String }],
     },
     (origin, tipo?: string) => asPlayer(origin, (p) => kitCinzas(p, tipo))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:arsenal",
+      description: "Entrega todas as armas especiais e as katanas (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+    },
+    (origin) => asPlayer(origin, (p) => kitArsenal(p))
   );
   cr.registerCommand(
     {
@@ -425,6 +435,15 @@ export const KIT_CINZAS: [string, string][] = [
   ["chuva_chumbo", "fendas:repetidor"],
 ];
 export const CINZAS_ARCO = ["chuva_flechas", "flecha_estelar", "leque_flechas", "flecha_ancora", "salto_falcao", "olho_falcao", "cao_caca", "flecha_partida"];
+export function kitArsenal(p: Player) {
+  const inv = p.getComponent("minecraft:inventory")!.container;
+  semRequisito.add(p.id);
+  for (const [id, n] of [...Object.values(PROPRIAS).map((x) => [x.item, 1]), ["fendas:katana_ferro", 1], ["fendas:katana_diamante", 1], ["minecraft:arrow", 64], ["fendas:bala_chumbo", 64]] as [string, number][]) {
+    const resto = inv.addItem(new ItemStack(id, n));
+    if (resto) p.dimension.spawnItem(resto, p.location);
+  }
+  msg(p, "§eArsenal entregue. §7Botão direito mirando o chão ou o inimigo usa a técnica da arma; no arco e no Órgão, agachar + usar.");
+}
 export function kitTiro(p: Player) {
   const inv = p.getComponent("minecraft:inventory")!.container;
   const guarda = (it: ItemStack) => {

@@ -1,0 +1,98 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "fendas:vfx_broca_mar",
+   "is_spawnable": false,
+   "is_summonable": true,
+   "is_experimental": false,
+   "properties": {
+    "fendas:rola": {
+     "type": "float",
+     "range": [
+      -180.0,
+      180.0
+     ],
+     "default": 0.0,
+     "client_sync": true
+    },
+    "fendas:tam": {
+     "type": "float",
+     "range": [
+      0.1,
+      6.0
+     ],
+     "default": 1.0,
+     "client_sync": true
+    }
+   }
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": [
+     "fendas_vfx",
+     "inanimate"
+    ]
+   },
+   "minecraft:collision_box": {
+    "width": 0.01,
+    "height": 0.01
+   },
+   "minecraft:custom_hit_test": {
+    "hitboxes": [
+     {
+      "width": 0.0,
+      "height": 0.0,
+      "pivot": [
+       0,
+       -60,
+       0
+      ]
+     }
+    ]
+   },
+   "minecraft:health": {
+    "value": 1,
+    "max": 1
+   },
+   "minecraft:physics": {
+    "has_gravity": false,
+    "has_collision": false
+   },
+   "minecraft:pushable": {
+    "is_pushable": false,
+    "is_pushable_by_piston": false
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "cause": "all",
+      "deals_damage": "no"
+     }
+    ]
+   },
+   "minecraft:fire_immune": {},
+   "minecraft:timer": {
+    "looping": false,
+    "time": 3,
+    "time_down_event": {
+     "event": "fendas:some"
+    }
+   }
+  },
+  "component_groups": {
+   "fendas:some": {
+    "minecraft:instant_despawn": {}
+   }
+  },
+  "events": {
+   "fendas:some": {
+    "add": {
+     "component_groups": [
+      "fendas:some"
+     ]
+    }
+   }
+  }
+ }
+}

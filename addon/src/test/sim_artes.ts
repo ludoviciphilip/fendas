@@ -7,7 +7,8 @@ import { lastAct } from "../combat/anim";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { cinzasTeste } from "../classes/cinzas2";
-import { KIT_CINZAS, kitCinzas, tryTech } from "../main";
+import { KIT_CINZAS, kitCinzas, onItemUse, tryTech } from "../main";
+import { TIROS } from "../combat/tiro_dados";
 import { dealDamage, health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -31,7 +32,7 @@ async function run() {
       setClass(q, "paladino");
       const r = getRT(q);
       const eq = q.getComponent("minecraft:equippable")!;
-      const espera: Record<string, string> = { queda_estrela: "s_arte2", despertar_pedra: "a_arte", passo_vendaval: "sp_arte", primeira_luz: "m_arte", veu_noite: "k_arte" };
+      const espera: Record<string, string> = { queda_estrela: "s_arte2", despertar_pedra: "a_arte", passo_vendaval: "sp_arte", primeira_luz: "m_arte", veu_noite: "k_arte", jardim_suplicante: "s_rosa", bafo_fornalha: "a_bafo", mil_reflexos: "d_reflexo", ultima_nevasca: "h_nevasca", mao_gigante: "m_gigante", folego_dragao: "sp_dragao", abismo_sobe: "t_abismo", revoada: "arte_estelar", tocata: "g_tocata" };
       for (const [id, m] of Object.entries(PROPRIAS)) {
         q.teleport({ x: X + 0.5, y: Y, z: Z - 6.5 });
         eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack(m.item, 1));
@@ -55,7 +56,14 @@ async function run() {
         check(`${id}: já vem selecionada na arma`, selectedFor(q)?.id === id, abilitiesFor(q).map((a) => a.id).join());
         const de = { ...q.location };
         // pelo mesmo caminho do botão direito: chamar castSelected direto escondeu que a lança não disparava
-        const botao = tryTech(q);
+        // arco e arma de fogo: a técnica é agachar + usar
+        const distancia = !!TIROS[m.item];
+        if (distancia) {
+          s.isSneaking = true;
+          await wait(1);
+          onItemUse(q, m.item);
+        }
+        const botao = distancia ? r.cd.has(id) : tryTech(q);
         await wait(1);
         const gasto = st0 - r.st;
         let alto = 0;
@@ -80,6 +88,9 @@ async function run() {
         check(`${id}: fica no piso`, Math.abs(q.location.y - Y) < 0.2, `subiu ${alto.toFixed(1)}, andou ${andou.toFixed(1)}`);
         if (id === "queda_estrela") check("queda: salta alto e não se machuca", alto > 2 && hp.currentValue >= 10, `vida ${hp.currentValue}`);
         if (id === "primeira_luz") check("aurora: cura", hp.currentValue >= 14, `vida ${hp.currentValue}`);
+        if (id === "jardim_suplicante") check("rosa: devolve vida", hp.currentValue >= 15, `vida ${hp.currentValue}`);
+        log("[simartes] ARSENAL", id, "dano", dano.map((d) => d.toFixed(1)).join("/"), "vida extra", String(es[0].isValid ? es[0].getDynamicProperty("fendas:hpmul") : "-"));
+        s.isSneaking = false;
         for (const e of es) if (e.isValid) e.remove();
         hp.resetToMaxValue();
         await wait(10);

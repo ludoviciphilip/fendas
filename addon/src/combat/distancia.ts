@@ -20,6 +20,8 @@ import { TIROS, Tiro, danoFlecha, maoQuente, mirando } from "./tiro_dados";
 const FOGO: RGBA = [1, 0.72, 0.3, 1];
 const FUMO: RGBA = [0.72, 0.7, 0.66, 0.7];
 const RAIO: RGBA = [1, 0.92, 0.45, 1];
+const LUZ: RGBA = [1, 0.86, 0.5, 1];
+const corDe = (T: Tiro) => (T.tipo === "sagrado" ? LUZ : T.tipo ? RAIO : FOGO);
 const PENA: RGBA = [0.86, 0.95, 1, 1];
 
 const nivel = (it: ItemStack | undefined, id: string) => {
@@ -262,23 +264,27 @@ export function dispara(p: Player, id: string): boolean {
     if (!T.atravessa) alvos = alvos.slice(0, 1);
     for (const e of alvos) {
       acerta(p, e, d, T, dir, T.auto ? 0 : 0.5);
-      fx(dim, "fendas:burst", meio(e), { color: T.tipo ? RAIO : FOGO, count: T.auto ? 5 : 16, speed: 6, size: 0.08 });
+      fx(dim, "fendas:burst", meio(e), { color: corDe(T), count: T.auto ? 5 : 16, speed: 6, size: 0.08 });
     }
     if (alvos.length && !T.atravessa) fim = Math.min(L, dist(alvos[0]));
     const ponta = add(olho, mul(dir, fim));
     const reto = norm(sub(ponta, boca));
     if (T.tipo) {
-      line(dim, "fendas:streak", boca, ponta, 1.4, { color: RAIO, dir: reto, radius: 1.8, size: 0.16, life: 0.28 });
-      line(dim, "fendas:mote", boca, ponta, 2.2, { color: RAIO, size: 0.12, life: 0.5, speed: 0.6 });
+      line(dim, "fendas:streak", boca, ponta, 1.4, { color: corDe(T), dir: reto, radius: 1.8, size: 0.16, life: 0.28 });
+      line(dim, "fendas:mote", boca, ponta, 2.2, { color: corDe(T), size: 0.12, life: 0.5, speed: 0.6 });
       vfx(dim, "onda_ouro", boca, dir, { tam: 0.4 });
     } else line(dim, "fendas:streak", boca, ponta, T.auto ? 5 : 2.6, { color: FOGO, dir: reto, radius: 1.7, size: 0.05, life: 0.1 });
     if (!alvos.length && fim < T.alcance! - 0.5) fx(dim, "fendas:burst", ponta, { color: FUMO, count: 7, speed: 3, size: 0.07 });
   }
   // clarão, fumaça, estampido
-  fx(dim, "fendas:burst", boca, { color: T.tipo ? RAIO : FOGO, count: T.auto ? 4 : 14, speed: 5, size: 0.09 });
+  fx(dim, "fendas:burst", boca, { color: corDe(T), count: T.auto ? 4 : 14, speed: 5, size: 0.09 });
   if (!T.tipo && (!T.auto || n % 3 === 0)) fx(dim, "fendas:smoke", add(boca, mul(dir, 0.4)), { color: FUMO, count: T.auto ? 2 : 9, radius: 0.25, size: 0.4, speed: 0.6 });
   if (!T.auto || n % 3 === 0) flash(dim, boca, 13, 2);
-  if (T.tipo) sound(dim, "ambient.weather.lightning.impact", boca, 0.35, 1.9);
+  if (T.tipo === "sagrado") {
+    // cada tubo tem a sua nota: a carga inteira sobe a escala
+    const nota = [1, 1.26, 1.5, 1.68, 2][(T.pente! - n) % 5];
+    for (const [s, v] of [["note.flute", 1], ["note.harp", 0.8], ["note.didgeridoo", 0.8]] as [string, number][]) sound(dim, s, boca, v, nota);
+  } else if (T.tipo) sound(dim, "ambient.weather.lightning.impact", boca, 0.35, 1.9);
   sound(dim, T.auto ? "random.explode" : "firework.large_blast", boca, T.auto ? 0.22 : 1, T.auto ? 2 : T.cone ? 0.6 : T.pf === "p" ? 1.3 : 0.85);
   if (!T.auto) sound(dim, "random.explode", boca, 0.45, T.cone ? 1.1 : 1.6);
   if (!T.auto || n % 3 === 0) playAct(p, T.pf === "p" ? "p_tiro" : "g_tiro");

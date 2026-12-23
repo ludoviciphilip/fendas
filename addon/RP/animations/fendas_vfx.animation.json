@@ -1704,6 +1704,355 @@
      "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
     }
    }
+  },
+  "animation.fendas.vfx_espinhos": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_rosa": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 40",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_jato": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "deita": {
+     "rotation": [
+      0,
+      "query.life_time * 220",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_jato_gelo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "deita": {
+     "rotation": [
+      0,
+      "query.life_time * 220",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_caco": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "position": [
+      0,
+      "math.sin(query.life_time * 200) * 1.5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_cristal": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "position": [
+      0,
+      "math.lerp(-44.0, 0.0, math.min(1.0, query.life_time / 0.11))",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_tentaculo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "math.sin(query.life_time * 160) * 14",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_feixe": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_punho_cai": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "position": [
+      0,
+      "math.lerp(190.0, -3.0, math.pow(math.min(1.0, query.life_time / 0.2), 2.0))",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_punho_sobe": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "position": [
+      0,
+      "math.lerp(-58.0, 0.0, math.min(1.0, query.life_time / 0.13)) - math.max(0.0, query.life_time - 0.9) * 160.0",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_cranio": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      "math.sin(query.life_time * 700) * 5",
+      0,
+      0
+     ],
+     "scale": "math.lerp(0.5, 1.0, math.min(1.0, query.life_time / 0.15))"
+    }
+   }
+  },
+  "animation.fendas.vfx_passaro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "d": {
+     "rotation": [
+      0,
+      0,
+      "math.sin(query.life_time * 1500) * 42"
+     ]
+    },
+    "e": {
+     "rotation": [
+      0,
+      0,
+      "-math.sin(query.life_time * 1500) * 42"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_corte_gelo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_onda_gelo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 90",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_corte_brasa": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_corte_espelho": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_risco_espelho": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "eixo": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_gelo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_brasa": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_sangue": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_mar": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_espelho": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_broca_mar": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": [
+      "1.0",
+      "1.0",
+      "math.lerp(0.2, 1.0, math.min(1.0, query.life_time / 0.13))"
+     ]
+    },
+    "f0": {
+     "rotation": [
+      0,
+      "query.life_time * 1100",
+      0
+     ]
+    },
+    "f1": {
+     "rotation": [
+      0,
+      "query.life_time * 1260",
+      0
+     ]
+    },
+    "f2": {
+     "rotation": [
+      0,
+      "query.life_time * 1420",
+      0
+     ]
+    },
+    "f3": {
+     "rotation": [
+      0,
+      "query.life_time * 1580",
+      0
+     ]
+    },
+    "f4": {
+     "rotation": [
+      0,
+      "query.life_time * 1740",
+      0
+     ]
+    },
+    "f5": {
+     "rotation": [
+      0,
+      "query.life_time * 1900",
+      0
+     ]
+    }
+   }
   }
  }
 }

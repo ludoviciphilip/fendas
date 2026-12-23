@@ -22,6 +22,15 @@ export const PROPRIAS: Record<string, { item: string; base: number }> = {
   despertar_pedra: { item: "fendas:runic_axe", base: 28 },
   passo_vendaval: { item: "fendas:gale_spear", base: 17 },
   veu_noite: { item: "fendas:noctambula", base: 22 },
+  jardim_suplicante: { item: "fendas:rosa_negra", base: 27 },
+  bafo_fornalha: { item: "fendas:goela_fornalha", base: 26 },
+  mil_reflexos: { item: "fendas:estilhaco", base: 24 },
+  ultima_nevasca: { item: "fendas:ceifa_inverno", base: 28 },
+  mao_gigante: { item: "fendas:punho_colosso", base: 29 },
+  folego_dragao: { item: "fendas:espinha_dragao", base: 26 },
+  abismo_sobe: { item: "fendas:coral_abissal", base: 26 },
+  revoada: { item: "fendas:asa_osso", base: 27 },
+  tocata: { item: "fendas:orgao", base: 25 },
   primeira_luz: { item: "fendas:dawn_mace", base: 22 },
 };
 export const propriaDe = (item: string | undefined) => Object.keys(PROPRIAS).find((id) => PROPRIAS[id].item === item);

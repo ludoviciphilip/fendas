@@ -307,3 +307,6 @@ for _n, _L in {"k_c1": .52, "k_c2": .50, "k_c3": .56, "k_fin": .96, "k_heavy": .
                "arte_saque": 1.45, "arte_flores": 1.95, "arte_fluxo": 1.15, "arte_rubra": 1.25, "arte_embainha": 1.35, "arte_desvia": 2.15, "k_arte": 1.75}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
 HOLDS["k_charge"] = HOLDS["s_charge"]
+# técnicas do arsenal (0.13.34): art/blockbench/player_anims_arsenal.bbmodel
+for _n, _L in {"s_rosa": 2.30, "a_bafo": 2.45, "d_reflexo": 1.75, "h_nevasca": 2.00, "m_gigante": 2.05, "sp_dragao": 1.55, "t_abismo": 2.15, "g_tocata": 2.30}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])

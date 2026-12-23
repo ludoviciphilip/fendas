@@ -1,0 +1,44 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_caco",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/caco_0",
+    "q1": "textures/entity/vfx/caco_1",
+    "q2": "textures/entity/vfx/caco_2",
+    "q3": "textures/entity/vfx/caco_3",
+    "q4": "textures/entity/vfx/caco_4",
+    "q5": "textures/entity/vfx/caco_5",
+    "q6": "textures/entity/vfx/caco_6",
+    "q7": "textures/entity/vfx/caco_7",
+    "q8": "textures/entity/vfx/caco_8",
+    "q9": "textures/entity/vfx/caco_9",
+    "q10": "textures/entity/vfx/caco_10",
+    "q11": "textures/entity/vfx/caco_11",
+    "q12": "textures/entity/vfx/caco_12",
+    "q13": "textures/entity/vfx/caco_13",
+    "q14": "textures/entity/vfx/caco_14",
+    "q15": "textures/entity/vfx/caco_15"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_caco"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_caco"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_caco"
+   ]
+  }
+ }
+}

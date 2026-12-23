@@ -86,6 +86,16 @@ export const TIPOS: Record<string, TipoArma> = {
       carregado: { act: "sp_charged", mult: 2.4, postura: 50, custo: 36, alcance: 6, avanco: 0.75, abertura: 14, area: 0.8 },
     },
   },
+  // golpes da lança, com mais peso e um pouco menos de alcance (0.13.34)
+  trident: {
+    alcance: 4.2,
+    procura: true,
+    especiais: {
+      correndo: { act: "sp_run", mult: 1.45, postura: 28, custo: 19, alcance: 5.2, avanco: 0.65, abertura: 24 },
+      esquiva: { act: "sp_dodge", mult: 1.3, postura: 18, custo: 11, alcance: 4.3, avanco: 0.4, abertura: 32 },
+      carregado: { act: "sp_charged", mult: 2.35, postura: 60, custo: 38, alcance: 5.6, avanco: 0.7, abertura: 20, area: 0.8 },
+    },
+  },
   mace: {
     alcance: 3.2,
     procura: true,
@@ -117,7 +127,7 @@ export interface Golpe {
 /** ticks agachado até a carga ficar pronta */
 export const CARGA = 14;
 const ESQUIVA: [number, number] = [5, 22]; // janela do contra-ataque, em ticks desde o começo da esquiva
-const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 10], [/runic/, 9], [/gale/, 10], [/noctambula/, 9], [/:mace$/, 7], [/wooden|golden/, 5]];
+const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 10], [/runic/, 9], [/gale/, 10], [/noctambula|goela_forn|coral_abis/, 9], [/rosa_negra|ceifa_inv|punho_col|espinha_dra/, 10], [/estilhaco/, 7], [/:trident$/, 8], [/:mace$/, 7], [/wooden|golden/, 5]];
 
 /** dano da espada de cada material (gen_assets.py: MATERIAIS); adaga tira 2, alabarda e maça somam 1 */
 const MATERIAL: Record<string, number> = { madeira: 5, pedra: 6, cobre: 6, ferro: 7, ouro: 5, diamante: 8, netherite: 9 };

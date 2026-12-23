@@ -1,0 +1,42 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_punho_sobe",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/punho_sobe_0",
+    "q1": "textures/entity/vfx/punho_sobe_1",
+    "q2": "textures/entity/vfx/punho_sobe_2",
+    "q3": "textures/entity/vfx/punho_sobe_3",
+    "q4": "textures/entity/vfx/punho_sobe_4",
+    "q5": "textures/entity/vfx/punho_sobe_5",
+    "q6": "textures/entity/vfx/punho_sobe_6",
+    "q7": "textures/entity/vfx/punho_sobe_7",
+    "q8": "textures/entity/vfx/punho_sobe_8",
+    "q9": "textures/entity/vfx/punho_sobe_9",
+    "q10": "textures/entity/vfx/punho_sobe_10",
+    "q11": "textures/entity/vfx/punho_sobe_11",
+    "q12": "textures/entity/vfx/punho_sobe_12",
+    "q13": "textures/entity/vfx/punho_sobe_13"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_punho_sobe"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_punho_sobe"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_punho_sobe"
+   ]
+  }
+ }
+}

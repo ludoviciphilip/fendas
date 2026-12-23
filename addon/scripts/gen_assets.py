@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 13, 33]
+VERSION = [0, 13, 34]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -92,6 +92,13 @@ ITEMS = {
     "runic_axe": ("Machado Rúnico", 1, {**WEAPON(9, "axe", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),
     "gale_spear": ("Lança dos Ventos", 1, {**WEAPON(10, "sword", 1300), "minecraft:rarity": "epic"}),
     "noctambula": ("Noctâmbula", 1, {**WEAPON(9, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
+    "rosa_negra": ("Rosa Negra", 1, {**WEAPON(10, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
+    "goela_fornalha": ("Goela da Fornalha", 1, {**WEAPON(9, "axe", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),
+    "estilhaco": ("Estilhaço do Espelho", 1, {**WEAPON(7, "sword", 1300), "minecraft:rarity": "epic"}),
+    "ceifa_inverno": ("Ceifadora do Inverno", 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"}),
+    "punho_colosso": ("Punho do Colosso", 1, {**WEAPON(10, "sword", 1600), "minecraft:rarity": "epic"}),
+    "espinha_dragao": ("Espinha do Dragão", 1, {**WEAPON(10, "sword", 1400), "minecraft:rarity": "epic"}),
+    "coral_abissal": ("Coral Abissal", 1, {**WEAPON(9, "sword", 1400), "minecraft:rarity": "epic"}),
     "dawn_mace": ("Maça da Aurora", 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"}),
 }
 # adaga e alabarda (0.13.19): material -> (nome, dano da espada, durabilidade, ingrediente)
@@ -119,6 +126,8 @@ ITEMS.update({
     "pistola": ("Pistola de Pederneira", 1, DISPARA("bow", 300, None, "uncommon")),
     "rifle_bobina": ("Rifle de Bobina", 1, DISPARA("bow", 640, None, "rare")),
     "repetidor": ("Repetidor a Vapor", 1, DISPARA("bow", 900, 3600.0, "rare")),
+    "asa_osso": ("Asa e Osso", 1, DISPARA("bow", 900, 3600.0, "epic")),
+    "orgao": ("Órgão da Catedral", 1, DISPARA("bow", 900, None, "epic")),
     "bala_chumbo": ("Bala de Chumbo", 64, {}),
     "celula_raio": ("Célula de Raio", 64, {}),
 })

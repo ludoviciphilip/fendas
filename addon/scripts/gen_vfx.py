@@ -26,6 +26,9 @@ RAIO = h("ffffff fdfbd0 ffe66b 7fd0ff 3f7fe0 27358f")
 VENENO = h("faffe0 d6f58a 8fd63f 4b9a35 28602f 143323")
 BRASA = h("ffffff fff0b0 ffc04a f2702a a8301c 3a1a1c")
 NOITE = h("ffffff dff3ff 9ccfff 4f7cf0 2f3cb4 1a1d5a")   # luar sobre azul fundo
+GELO = h("ffffff e9fbff b9ecf8 6fc6e0 2f87aa 174a66")
+ESPELHO = h("ffffff f6ecff d9c4ff a996ee 6d55c8 2e2168")
+CREPUSCULO = h("fff6cf ffd277 f58a35 b8473f 6b2f86 2b1a4d")
 FLOR = h("ffffff ffe9f1 ffc2d8 f489b4 b8487c 5c2145")
 ACO = h("f4f7f8 cfd8dc a3b0b6 76858c 536068 3b454c")
 
@@ -527,6 +530,141 @@ def petalas(N=16, T=52, pal=FLOR, seed=82, n=30):
     return quadros + [Image.new("RGBA", (T, T))]
 
 
+def espinhos(N=16, W=64, H=80, seed=101):
+    """roseira que brota torcida, cheia de espinhos, abre botões vermelhos e seca"""
+    rng = np.random.default_rng(seed)
+    caule, claro, sangue = h("1d2a1c 2b3d26")[0], h("4c6a3a")[0], h("ff5a5a c4182c 6e0d1e")
+    ramos = [(rng.uniform(.14, .86), rng.uniform(4, 10), rng.uniform(0, 6.28), rng.uniform(.6, 1), rng.uniform(1.4, 2.6)) for _ in range(7)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2); im = np.zeros((H, W, 4), np.uint8)
+        sobe, seca = suave(0, .3, t), suave(.78, 1, t)
+        for i, (x0, amp, f, alto, gira) in enumerate(ramos):
+            topo = int(H * alto * sobe)
+            for y in range(topo):
+                if rng.random() < seca * .9 and (y + i) % 2: continue
+                x = int(x0 * W + math.sin(f + y / H * 6.28 * gira) * amp * (.4 + y / H))
+                g = 2 if y < topo * .6 else 1
+                for d in range(-g, g + 1):
+                    if 0 <= x + d < W: im[H - 1 - y, x + d] = [*(claro if d <= -g + 1 and y % 9 else caule), 255]
+                if y % 6 == i % 6:
+                    s = 1 if (y // 6) % 2 else -1
+                    for q in range(2, 7):
+                        if 0 <= x + s * q < W and y + q // 2 < H: im[H - 1 - y - q // 2, x + s * q] = [*(sangue[2] if q < 4 else sangue[0]), 255]
+            if t > .3 and topo > 10:                                       # botão na ponta
+                x = int(x0 * W + math.sin(f + topo / H * 6.28 * gira) * amp * (.4 + topo / H)); r = 1 + 3.4 * suave(.3, .6, t) * (1 - seca * .5)
+                for yy in range(-5, 6):
+                    for xx in range(-5, 6):
+                        q = math.hypot(xx, yy); Y, X = H - topo + yy, x + xx
+                        if q <= r and 0 <= Y < H and 0 <= X < W and not (rng.random() < seca * .7): im[Y, X] = [*sangue[0 if q < 1.3 else 1 if int(q + math.atan2(yy, xx) * 1.2) % 2 else 2], 255]
+        quadros.append(Image.fromarray(im))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def rosa(N=15, T=88, pal=SANGUE, seed=102):
+    """rosa vista de cima: abre em camadas de pétalas e se solta em pedaços"""
+    rng = np.random.default_rng(seed); y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = (x - T / 2) / (T / 2), (y - T / 2) / (T / 2); raio, ang = np.hypot(dx, dy), np.arctan2(dy, dx); ru = rng.random((T, T))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2); g = suave(0, .5, t); c = np.zeros((T, T))
+        for i in range(5):
+            R = (.96 - i * .19) * (.12 + .88 * g); a = ang + i * .63 + t * .7 * (1 if i % 2 else -1)
+            borda = R * (.78 + .22 * np.abs(np.cos(a * 2.5)))
+            d = raio < borda
+            c = np.where(d, np.clip(.18 + i * .14 + .4 * (raio / np.maximum(borda, .01)) ** 4, .05, .98), c)
+        c = np.where(raio < .1 * g, 1, c)
+        quadros.append(pinta(np.where(ru < suave(.62, 1, t), 0, c), pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def jato(N=9, W=72, H=128, pal=BRASA, seed=103):
+    """língua de fogo que sai de baixo (a boca) e se abre para cima (à frente)"""
+    rng = np.random.default_rng(seed); y, x = np.mgrid[0:H, 0:W] + .5; ru = rng.random((H + 40, W))
+    ru = (ru + np.roll(ru, 1, 0) + np.roll(ru, 2, 0) + np.roll(ru, 1, 1)) / 4
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2); f = (H - y) / H; frente = .15 + 1.0 * suave(0, .5, t); cauda = suave(.4, 1, t) * 1.05
+        larg = (.05 + .42 * f ** .8) * (1 + .12 * np.sin(f * 14 - k * 2.1)); u = np.abs(x / W - .5)
+        r = ru[(y.astype(int) + k * 7) % (H + 40), x.astype(int)]
+        c = (1 - u / larg) * .75 + (1 - f) * .3 - r * .55 + .25
+        dentro = (u < larg) & (f < frente) & (f > cauda) & (r < .78 - .3 * suave(.6, 1, t))
+        quadros.append(pinta(np.where(dentro, np.clip(c, .03, 1), 0), pal))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def caco(N=16, W=40, H=88, seed=104):
+    """caco de espelho em pé: um reflexo branco corre por ele, e no fim ele estilhaça"""
+    rng = np.random.default_rng(seed); y, x = np.mgrid[0:H, 0:W] + .5; u, f = x / W, y / H
+    P = [(.5, .0), (.92, .2), (.78, .72), (.46, 1.0), (.1, .66), (.22, .16)]
+    dentro = np.ones((H, W), bool); borda = np.full((H, W), 9.)
+    for (x0, y0), (x1, y1) in zip(P, P[1:] + P[:1]):
+        s = ((x1 - x0) * (f - y0) - (y1 - y0) * (u - x0)) / math.hypot(x1 - x0, y1 - y0); dentro &= s > 0; borda = np.minimum(borda, s)
+    cel = rng.random((12, 6)); quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2); luz = np.abs((u * .5 + f) - (t * 2.4 - .5))
+        c = np.where(borda < .05, .55, np.where(luz < .07, 1, np.where(luz < .12, .85, .38 + .22 * (((u * 1.4 + f * 1.0) * 6).astype(int) % 2))))
+        some = cel[(f * 11.9).astype(int), (u * 5.9).astype(int)] < suave(.72, 1, t)
+        nasce = f > 1 - suave(0, .16, t)
+        quadros.append(pinta(np.where(dentro & nasce & ~some, c, 0), ESPELHO))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def tentaculo(N=18, W=84, H=104, seed=105):
+    """braço do fundo do mar: sobe, enrola a ponta e afunda"""
+    rng = np.random.default_rng(seed); esc, med, cla, roxo, luz = h("0f2b35 1b5560 3f9d97 4a2b66 8ffcf0"); quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2); im = np.zeros((H, W, 4), np.uint8); alto = suave(0, .22, t) * (1 - suave(.82, 1, t))
+        n = int(170 * alto); X, Y, a = W * .56, H + 1., -90.
+        for i in range(n):
+            s = i / 170; a += (-.5 if s < .3 else 5.6 * (s - .3) ** 1.05) + .28 * math.sin(k * .75 + s * 6)
+            X += math.cos(math.radians(a)) * .86; Y += math.sin(math.radians(a)) * .86; r = 9.5 * (1 - s) ** .7 + .9
+            nx, ny = -math.sin(math.radians(a)), math.cos(math.radians(a))
+            for q in np.arange(-r, r + .1, .6):
+                xx, yy = int(X + nx * q), int(Y + ny * q)
+                if 0 <= xx < W and 0 <= yy < H: im[yy, xx] = [*(roxo if q > r * .45 else esc if q < -r * .7 else cla if q < -r * .2 else med), 255]
+            if i % 9 == 4:
+                xx, yy = int(X + nx * r * .7), int(Y + ny * r * .7)
+                if 0 <= xx < W and 0 <= yy < H: im[yy, xx] = [*luz, 255]
+        quadros.append(Image.fromarray(im))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def feixe(N=10, W=40, H=128, seed=106):
+    """acorde de luz: coluna branca com vitral nas bordas, que afina e se parte"""
+    rng = np.random.default_rng(seed); y, x = np.mgrid[0:H, 0:W] + .5; u = np.abs(x / W - .5) * 2; ru = rng.random((H, W)); cor2 = [(214, 62, 72), (74, 128, 232), (250, 196, 84), (122, 78, 200)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2); f = (H - y) / H; larg = (.3 + .7 * suave(0, .2, t)) * (1 - .75 * suave(.35, 1, t)) * (1 + .1 * np.sin(f * 40 + k * 2))
+        c = np.where((u < larg) & (f < .1 + 1.2 * suave(0, .22, t)) & (ru > suave(.6, 1, t) * .9), np.clip(1.05 - u / larg * .7, .05, 1), 0)
+        im = np.asarray(pinta(c, OURO)).copy(); b = (c > 0) & (u > larg * .62)
+        idx = ((f * 16 + k * .5).astype(int) + (x > W / 2)) % 4; im[b, :3] = np.array(cor2, np.uint8)[idx[b]]
+        quadros.append(Image.fromarray(im))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def do_concept(nome, y0, y1, x0=0, x1=None, gira=0, tinge=None, N=14):
+    """pedaço de uma arma do arsenal (art/armas), em tamanho de gigante; no fim, racha e some"""
+    im = Image.open(ADDON.parent / f"art/armas/{nome}_frente.png" if (ADDON.parent / "art/armas").exists() else Path(__file__).resolve().parents[2] / f"art/armas/{nome}_frente.png").convert("RGBA")
+    im = im.crop((x0, y0, x1 or im.width, y1)).rotate(gira, expand=True); a = np.asarray(im).copy()
+    a[..., :3] = np.clip(255 * (a[..., :3] / 255.) ** .72, 0, 255)   # o material brilha, mas a pedra é escura
+    if tinge:
+        l = a[..., :3].max(2) / 255.; a = np.asarray(pinta(np.where(a[..., 3] > 0, np.clip(l * 1.15, .04, 1), 0), tinge)).copy()
+    H, W = a.shape[:2]; ru = np.random.default_rng(107).random((H // 3 + 1, W // 3 + 1)).repeat(3, 0).repeat(3, 1)[:H, :W]
+    quadros = []
+    for k in range(N - 1):
+        q = a.copy(); q[ru < suave(.6, 1, k / (N - 2))] = 0; quadros.append(Image.fromarray(q))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def asa(T=24):
+    """meia asa do pássaro do crepúsculo (a outra é espelhada)"""
+    a = np.zeros((T, T))
+    for i in range(T):
+        for j in range(int(T * (.62 - .5 * (i / T) ** 1.5)) + (i % 4 < 2) * 2): a[min(T - 1, int(T * .22 + j + i * .12)), i] = .92 - .8 * (1 - i / T) - .1 * (j % 3 == 0)
+    return [pinta(np.clip(a, 0, 1), CREPUSCULO)] * 2
+
+
 def plano(nome, lado, tex, inclina=(0, 0, 0), y=0, pai=None):
     """folha deitada, vista dos dois lados; o alto da textura aponta para a frente da entidade"""
     uv = {"uv": [0, 0], "uv_size": [tex, tex]}
@@ -666,6 +804,44 @@ EFEITOS["corte_flor"] = {**EFEITOS["corte"], "quadros": lua(pal=FLOR, seed=87)}
 EFEITOS["fio_noite"] = {**EFEITOS["fio_ceu"], "quadros": lua(N=9, arco=190, seed=88, pal=NOITE, grosso=.26)}
 EFEITOS["onda_noite"] = {**EFEITOS["onda"], "quadros": onda(pal=NOITE, seed=89)}
 for _s, _p, _k in (("noite", NOITE, 90), ("sangue", SANGUE, 91)): EFEITOS[f"lamina_{_s}"] = {**EFEITOS["lamina_lua"], "quadros": crescente(pal=_p, seed=_k)}
+
+# Arsenal (0.13.34)
+EFEITOS["espinhos"] = dict(quadros=espinhos(), tam=(64, 80), dura=30, bones=[RAIZ] + [pe(f"p{i}", 34, 42, 64, 80, i * 60 + 10) for i in range(3)], anim={"raiz": {"scale": 1.0}})
+EFEITOS["rosa"] = dict(quadros=rosa(), tam=(88, 88), dura=22, bones=[RAIZ, plano("a", 96, 88, y=1, pai="raiz"), plano("b", 66, 88, (0, 30, 0), 6, "raiz"), plano("c", 38, 88, (0, 60, 0), 11, "raiz")], anim={"raiz": giro(40)})
+EFEITOS["jato"] = dict(quadros=jato(), tam=(72, 128), dura=9, bones=[RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}] + [pe(f"p{i}", 62, 112, 72, 128, i * 60, pai="deita") for i in range(3)],
+                       anim={"deita": {"rotation": [0, "query.life_time * 220", 0]}})
+EFEITOS["jato_gelo"] = {**EFEITOS["jato"], "quadros": jato(pal=GELO, seed=108)}
+EFEITOS["caco"] = dict(quadros=caco(), tam=(40, 88), dura=26, bones=[RAIZ, pe("a", 17, 38, 40, 88)], anim={"raiz": {"position": [0, "math.sin(query.life_time * 200) * 1.5", 0]}})
+EFEITOS["cristal"] = {**EFEITOS["picos"], "quadros": pico(seed=109, pal=GELO, pedra="dff7ff b4e4f2 7cc4dc 4896b8 2b6487"), "dura": 24}
+EFEITOS["tentaculo"] = dict(quadros=tentaculo(), tam=(84, 104), dura=30, bones=[RAIZ, pe("a", 57, 70, 84, 104, 0), pe("b", 57, 70, 84, 104, 35), pe("c", 57, 70, 84, 104, -35)], anim={"raiz": {"rotation": [0, "math.sin(query.life_time * 160) * 14", 0]}})
+EFEITOS["feixe"] = dict(quadros=feixe(), tam=(40, 128), dura=11, bones=[RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}] + [pe(f"p{i}", 15, 288, 40, 128, i * 60, pai="deita") for i in range(3)], anim={"raiz": {"scale": 1.0}})
+_q = do_concept("punho_colosso", 0, 27, gira=90)
+EFEITOS["punho_cai"] = dict(quadros=_q, tam=_q[0].size, dura=26, bones=[RAIZ] + [pe(f"p{i}", 62 * _q[0].width / _q[0].height, 62, *_q[0].size, i * 45) for i in range(4)],
+                            anim={"raiz": {"position": [0, "math.lerp(190.0, -3.0, math.pow(math.min(1.0, query.life_time / 0.2), 2.0))", 0]}})
+_q = do_concept("punho_colosso", 0, 27, gira=-90)
+EFEITOS["punho_sobe"] = dict(quadros=_q, tam=_q[0].size, dura=24, bones=[RAIZ] + [pe(f"p{i}", 56 * _q[0].width / _q[0].height, 56, *_q[0].size, i * 45) for i in range(4)],
+                             anim={"raiz": {"position": [0, "math.lerp(-58.0, 0.0, math.min(1.0, query.life_time / 0.13)) - math.max(0.0, query.life_time - 0.9) * 160.0", 0]}})
+# crânio do dragão: de frente e de perfil, para ter corpo de qualquer lado
+_f, _l = do_concept("espinha_dragao", 24, 56, tinge=SANGUE), do_concept("goela_fornalha", 0, 34, tinge=SANGUE)
+_T = (_f[0].width + _l[0].width, max(_f[0].height, _l[0].height))
+_q = []
+for _a, _b in zip(_f, _l):
+    _im = Image.new("RGBA", _T); _im.paste(_a, (0, 0)); _im.paste(_b, (_f[0].width, 0)); _q.append(_im)
+EFEITOS["cranio"] = dict(quadros=_q, tam=_T, dura=26, bones=[RAIZ,
+    {"name": "frente", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-26, -22, z], "size": [52, 46, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [_f[0].width, _f[0].height]}}} for z in (-8, 0)]},
+    {"name": "perfil", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [x, -20, -30], "size": [0, 44, 56], "uv": {"west": {"uv": [_f[0].width, 0], "uv_size": [_l[0].width, _l[0].height]}}} for x in (-6, 6)]}],
+    anim={"raiz": {"rotation": ["math.sin(query.life_time * 700) * 5", 0, 0], "scale": "math.lerp(0.5, 1.0, math.min(1.0, query.life_time / 0.15))"}})
+EFEITOS["passaro"] = dict(quadros=asa(), tam=(24, 24), dura=60, bones=[RAIZ] + [
+    {"name": n, "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [0 if s > 0 else -13, 0, -6], "size": [13, 0, 13], "uv": {"up": {"uv": [0 if s > 0 else 24, 0], "uv_size": [24 * s, 24]}}}]} for n, s in (("d", 1), ("e", -1))],
+    anim={"d": {"rotation": [0, 0, "math.sin(query.life_time * 1500) * 42"]}, "e": {"rotation": [0, 0, "-math.sin(query.life_time * 1500) * 42"]}})
+EFEITOS["corte_gelo"] = {**EFEITOS["corte"], "quadros": lua(pal=GELO, seed=110)}
+EFEITOS["onda_gelo"] = {**EFEITOS["onda"], "quadros": onda(pal=GELO, seed=111)}
+EFEITOS["corte_brasa"] = {**EFEITOS["corte"], "quadros": lua(pal=BRASA, seed=112)}
+EFEITOS["corte_espelho"] = {**EFEITOS["corte"], "quadros": lua(pal=ESPELHO, seed=113)}
+EFEITOS["risco_espelho"] = {**EFEITOS["risco_aco"], "quadros": risco(pal=ESPELHO, seed=114)}
+for _s, _p, _k in (("gelo", GELO, 115), ("brasa", BRASA, 116), ("sangue", SANGUE, 117), ("mar", MAR, 118), ("espelho", ESPELHO, 119)):
+    EFEITOS[f"fio_{_s}"] = {**EFEITOS["fio_ceu"], "quadros": lua(N=9, arco=190, seed=_k, pal=_p, grosso=.26)}
+EFEITOS["broca_mar"] = {**EFEITOS["broca"], "quadros": faixa(seed=120, pal=MAR)}
 
 
 def grava(p, d):

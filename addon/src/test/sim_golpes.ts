@@ -194,6 +194,14 @@ async function run() {
         ["fendas:dawn_mace", "m", 3, 4.1],
         ["fendas:katana_ferro", "k", 3.5, 4.7],
         ["fendas:noctambula", "k", 3.5, 4.7],
+        ["minecraft:trident", "sp", 3.9, 5.1],
+        ["fendas:rosa_negra", "s", 3.3, 4.7],
+        ["fendas:goela_fornalha", "a", 3.1, 4.5],
+        ["fendas:estilhaco", "d", 2.6, 3.6],
+        ["fendas:ceifa_inverno", "h", 4.6, 5.8],
+        ["fendas:punho_colosso", "m", 3, 4.1],
+        ["fendas:espinha_dragao", "sp", 4.2, 5.4],
+        ["fendas:coral_abissal", "sp", 3.9, 5.1],
       ];
       const dl: number[] = [];
       for (const [w, pf, perto, fora] of tipos) {
@@ -220,7 +228,7 @@ async function run() {
       check("lança perto da espada, maça acima do machado", Math.abs(dl[2] - leve.dano) < 1 && dl[3] > leve.dano * 1.15, `${dl[2].toFixed(1)} e ${dl[3].toFixed(1)}`);
       check("adaga < espada < alabarda no leve", dl[0] < leve.dano && dl[1] > leve.dano, `${dl[0].toFixed(1)} / ${leve.dano.toFixed(1)} / ${dl[1].toFixed(1)}`);
       const cortes: string[] = [];
-      for (const w of ["minecraft:iron_sword", "fendas:celeste_sword", "fendas:runic_axe", "fendas:gale_spear", "fendas:dawn_mace", "fendas:noctambula"]) {
+      for (const w of ["minecraft:iron_sword", "fendas:celeste_sword", "fendas:runic_axe", "fendas:gale_spear", "fendas:dawn_mace", "fendas:noctambula", "fendas:rosa_negra", "fendas:goela_fornalha", "fendas:estilhaco", "fendas:ceifa_inverno", "fendas:punho_colosso", "fendas:espinha_dragao", "fendas:coral_abissal"]) {
         const visto = new Set<string>();
         const olho = world.afterEvents.entitySpawn.subscribe((ev) => {
           try {

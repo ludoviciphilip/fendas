@@ -4,8 +4,8 @@
   {
    "description": {
     "identifier": "geometry.fendas.vfx_petalas",
-    "texture_width": 96,
-    "texture_height": 96,
+    "texture_width": 52,
+    "texture_height": 52,
     "visible_bounds_width": 14,
     "visible_bounds_height": 12,
     "visible_bounds_offset": [
@@ -55,8 +55,8 @@
           0
          ],
          "uv_size": [
-          96,
-          96
+          52,
+          52
          ]
         }
        }
@@ -95,8 +95,8 @@
           0
          ],
          "uv_size": [
-          96,
-          96
+          52,
+          52
          ]
         }
        }
@@ -135,8 +135,8 @@
           0
          ],
          "uv_size": [
-          96,
-          96
+          52,
+          52
          ]
         }
        }

@@ -1,0 +1,37 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_jato",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/jato_0",
+    "q1": "textures/entity/vfx/jato_1",
+    "q2": "textures/entity/vfx/jato_2",
+    "q3": "textures/entity/vfx/jato_3",
+    "q4": "textures/entity/vfx/jato_4",
+    "q5": "textures/entity/vfx/jato_5",
+    "q6": "textures/entity/vfx/jato_6",
+    "q7": "textures/entity/vfx/jato_7",
+    "q8": "textures/entity/vfx/jato_8"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_jato"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_jato"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_jato"
+   ]
+  }
+ }
+}

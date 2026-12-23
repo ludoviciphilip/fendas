@@ -16,13 +16,19 @@ interface Assinatura {
   estocada?: Vfx;
   cor: RGBA;
   luz: number;
-  aura: (draw: Draw, pos: Vector3) => void;
+  aura: (draw: Draw, pos: Vector3) => unknown;
   /** golpes grandes, quando a lâmina chega na frente; `chao` é o ponto à frente, na altura dos pés */
   grande: (p: Player, act: string, chao: Vector3) => void;
 }
 const CEU: RGBA = [0.62, 0.86, 1, 1];
 const OURO: RGBA = [1, 0.86, 0.5, 1];
 const NOITE: RGBA = [0.5, 0.68, 1, 1];
+const SANGUE: RGBA = [1, 0.26, 0.24, 1];
+const BRASA: RGBA = [1, 0.62, 0.22, 1];
+const ESPELHO: RGBA = [0.86, 0.76, 1, 1];
+const GELO: RGBA = [0.72, 0.94, 1, 1];
+const PEDRA: RGBA = [0.5, 0.52, 0.46, 1];
+const MAR: RGBA = [0.4, 0.92, 0.88, 1];
 const RUNA: RGBA = [0.2, 0.85, 1, 1];
 const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
 
@@ -92,6 +98,90 @@ export const ASSINATURA: Record<string, Assinatura> = {
       if (fim) vfx(d, "funil", chao, f, { tam: 0.7 });
       fx(d, "fendas:burst", em(chao, 0, 1.1, 0), { color: [0.85, 1, 0.96, 1], count: 14, speed: 5, size: 0.07 });
       sound(d, "mob.breeze.wind_burst", chao, 0.6, 1.4);
+    },
+  },
+  // ---- arsenal (0.13.34) ----
+  "fendas:rosa_negra": {
+    fio: "fio_sangue", corte: "corte_sangue", cor: SANGUE, luz: 3,
+    aura: (draw, pos) => draw("fendas:embers", pos, { color: SANGUE, count: 1, size: 0.05, radius: 0.1 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      for (const s of forte ? [-1, 0, 1] : [0]) vfx(d, "espinhos", em(chao, f.z * s * 1.4, 0, -f.x * s * 1.4), f, { tam: s ? 0.5 : 0.7 });
+      vfx(d, "rosa", em(chao, 0, 0.1, 0), f, { tam: forte ? 0.8 : 0.5 });
+      sound(d, "block.sweet_berry_bush.hurt", chao, 0.9, 0.7);
+    },
+  },
+  "fendas:goela_fornalha": {
+    fio: "fio_brasa", corte: "corte_brasa", cor: BRASA, luz: 9,
+    aura: (draw, pos) => draw("fendas:embers", pos, { color: BRASA, count: 1, size: 0.07, radius: 0.12 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "explosao", em(chao, 0, 0.7, 0), f, { tam: forte ? 0.8 : 0.5 });
+      vfx(d, "onda_brasa", em(chao, 0, 0.06, 0), f, { tam: forte ? 0.95 : 0.65 });
+      fx(d, "fendas:embers", em(chao, 0, 0.8, 0), { color: BRASA, count: 14, radius: 1, size: 0.1 });
+      sound(d, "mob.blaze.shoot", chao, 0.7, 0.6);
+    },
+  },
+  "fendas:estilhaco": {
+    fio: "fio_espelho", corte: "corte_espelho", estocada: "broca_aco", cor: ESPELHO, luz: 4,
+    aura: (draw, pos) => draw("fendas:twinkle", pos, { color: ESPELHO, count: 1, size: 0.07, life: 0.4, radius: 0.12 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      // o reflexo repete o golpe do outro lado
+      vfx(d, "caco", em(chao, f.x * 1.2, 0, f.z * 1.2), { x: -f.x, y: 0, z: -f.z }, { tam: act.endsWith("_charged") ? 0.95 : 0.7 });
+      system.runTimeout(() => p.isValid && void vfx(d, "risco_espelho", em(chao, 0, 1.1, 0), f, { rola: -40, tam: 0.8 }), 3);
+      fx(d, "fendas:shards", em(chao, 0, 1, 0), { color: ESPELHO, count: 9, speed: 5, size: 0.1 });
+      sound(d, "random.glass", chao, 0.6, 1.4);
+    },
+  },
+  "fendas:ceifa_inverno": {
+    fio: "fio_gelo", corte: "corte_gelo", cor: GELO, luz: 4,
+    aura: (draw, pos) => draw("fendas:mote", pos, { color: GELO, count: 1, size: 0.05, speed: 0.2, life: 0.8 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "onda_gelo", em(forte ? p.location : chao, 0, 0.06, 0), f, { tam: forte ? 1.1 : 0.65 });
+      for (const s of forte ? [-1, 0, 1] : [0]) vfx(d, "cristal", em(chao, f.z * s * 1.7, 0, -f.x * s * 1.7), f, { tam: s ? 0.45 : 0.6 });
+      fx(d, "fendas:mist", em(chao, 0, 0.5, 0), { color: [0.85, 0.96, 1, 0.4], count: 5, radius: 1.4 });
+      sound(d, "random.glass", chao, 0.7, 0.7);
+    },
+  },
+  "fendas:punho_colosso": {
+    fio: "fio_aco", corte: "corte_aco", cor: PEDRA, luz: 3,
+    aura: (draw, pos) => Math.random() < 0.4 && draw("fendas:mote", pos, { color: BRASA, count: 1, size: 0.05, speed: 0.3, life: 0.6 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "onda_terra", em(chao, 0, 0.06, 0), f, { tam: forte ? 1.2 : 0.8 });
+      vfx(d, "picos_terra", chao, f, { tam: forte ? 0.75 : 0.5 });
+      if (forte) vfx(d, "punho_sobe", em(chao, f.x * 1.2, 0, f.z * 1.2), f, { tam: 0.6 });
+      fx(d, "fendas:shards", em(chao, 0, 0.3, 0), { color: PEDRA, count: 20, speed: 6, size: 0.17 });
+      sound(d, "mace.heavy_smash_ground", chao, 0.7, 0.6);
+    },
+  },
+  "fendas:espinha_dragao": {
+    fio: "fio_sangue", corte: "corte_sangue", estocada: "broca_sangue", cor: SANGUE, luz: 5,
+    aura: (draw, pos) => draw("fendas:embers", pos, { color: SANGUE, count: 1, size: 0.05, radius: 0.1 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "jato", em(p.location, f.x * 1.6, 1.15, f.z * 1.6), f, { tam: forte ? 0.7 : 0.5 });
+      vfx(d, "onda_sangue", em(chao, 0, 0.06, 0), f, { tam: forte ? 0.9 : 0.6 });
+      sound(d, "mob.enderdragon.growl", chao, 0.35, 1.8);
+    },
+  },
+  "fendas:coral_abissal": {
+    fio: "fio_mar", corte: "corte_mar", estocada: "broca_mar", cor: MAR, luz: 6,
+    aura: (draw, pos) => draw("fendas:mote", pos, { color: MAR, count: 1, size: 0.06, speed: 0.3, life: 0.7 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "onda_mar", em(chao, 0, 0.06, 0), f, { tam: forte ? 1 : 0.65 });
+      for (const s of forte ? [-1, 1] : [1]) vfx(d, "tentaculo", em(chao, f.z * s * 1.2, 0, -f.x * s * 1.2), { x: f.z * s, y: 0, z: -f.x * s }, { tam: 0.6 });
+      fx(d, "fendas:burst", em(chao, 0, 0.8, 0), { color: MAR, count: 16, speed: 5, size: 0.08 });
+      sound(d, "random.splash", chao, 0.7, 0.9);
     },
   },
   "fendas:noctambula": {
