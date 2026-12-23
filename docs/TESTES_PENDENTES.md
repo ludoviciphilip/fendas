@@ -86,4 +86,4 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Clicar rápido não corta mais o golpe no meio: o clique espera a vez. Ficou pesado ou travado?
 - [ ] Som do acerto diferente do som no vazio.
 - [ ] Machado e maça parecem mais pesados que a espada?
-- [ ] Com menos faíscas, ficou mais limpo?
+- [ ] Efeitos do acerto (reduzidos na 0.13.11): faltou brilho em terceira pessoa? E em primeira, atrapalham? Perguntar ao Felipe qual câmera ele usou.

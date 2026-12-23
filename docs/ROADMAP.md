@@ -136,6 +136,12 @@ Tipos aprovados (Luis, 2026-12-22): espada longa, espada curta, adaga, katana, m
 - Testar já no piloto: alcance diferente por tipo (a alabarda depende disso). Depois da espada longa: adaga e alabarda.
 Ordem: piloto com a espada (animações, variações e câmera), aprovação do Luis em jogo, outros tipos, magias e habilidades,
 e uma luta de chefe modelo (proposta: Rei Sitiado).
+- **Efeitos por raridade da arma (ideia do Luis, 2026-12-22):** arma comum tem efeito limpo; quanto mais rara, mais efeito,
+  até as lendárias, no nível das armas de Elden Ring que ele mostrou. Usar as raridades do DESIGN (Comum, Raro, Épico, Lendário).
+  Hoje o visual vem só do encantamento (`weaponStyle`); as quatro armas próprias não têm efeito delas.
+- **Quantidade de efeitos no acerto: em avaliação.** O Felipe achou demais; o Luis não acha, e suspeita que ele jogou em primeira
+  pessoa. A 0.13.11 reduziu clarão e faíscas. Decidir depois do teste, comparando as duas câmeras.
+- **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
 - Câmera melhor.
