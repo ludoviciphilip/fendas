@@ -155,7 +155,6 @@ def monta(A):
     c("peito", "body", (-2.8, 16, -3.75), (2.8, 23.4, -3.3), vitral(VITRAL))
     c("peito", "body", (-2.6, 16, -3.3), (2.6, 21, -2.5), por(mar2, north=oiro))
     c("peito", "body", (-4.9, 12.5, -3), (4.9, 13.9, 3), oiro)                     # cinto
-    p("peito", "body", (-4.9, 14, -3.15), (-3.3, 16.2, 3), mar2)
     # costas (turnaround): vitral alto ao centro, janelas cegas dos lados, traceria em V
     c("peito", "body", (-2.3, 17, 3.1), (2.3, 23.6, 3.6), por(vazio, south=desenho(VITRAL, CORES, "rRy")))
     c("peito", "body", (-2.4, 16.8, 2.55), (2.4, 21.5, 3.1), por(mar2, south=oiro))
