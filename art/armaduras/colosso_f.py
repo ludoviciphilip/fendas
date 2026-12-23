@@ -55,47 +55,24 @@ def brasa(f, u, v, W, H):
     return (hexc(OURO if q > .72 else AMBAR), True)
 
 
-def fundo_saia(y1):
-    """forro da saia: pedra escura com poucos veios de brasa deitados entre as lajes"""
-    escura = pedra("3b3f31", 9, .1)
+def calor(y):
+    """luz das juntas pela altura: forte junto do núcleo, quase apagada na barra"""
+    if y >= 9: return (hexc(AMBAR), True)
+    if y >= 6: return (hexc("ee8410"), True)
+    if y >= 3: return (hexc("b04c0c"), True)
+    return hexc("73340f")
+
+
+def lajes(base, x0, x1, y1, deitadas=(), empe=()):
+    """pedra com juntas acesas de 1 texel, em coordenadas do modelo: `deitadas` = alturas; `empe` = |x| das juntas em pé"""
     def t(f, u, v, W, H):
-        if f in ("up", "down"): return hexc(FUMO)
+        if f in ("up", "down"): return base(f, u, v, W, H)
         y = y1 - (v + .5) / 2
-        if 9.6 <= y < 10.6 and acaso("veio", u // 3, f) > .55: return (hexc(BRASA), True)
-        return escura(f, u, v, W, H)
-    return t
-
-
-# a rachadura, em coordenadas do modelo (x, y): o tronco desce do núcleo e solta ramos; cada linha é (meia-largura, pontos)
-RACHA = ((.55, ((0, 18.0), (-.7, 16.2), (.2, 14.6), (.9, 13.0), (-.4, 11.2), (-.2, 9.8), (1.2, 8.2), (.3, 6.2), (-1.3, 4.6), (-.7, 2.6), (-1.5, .3))),
-         (.3, ((.9, 13.0), (2.6, 11.9), (2.9, 10.4), (4.4, 9.2))),
-         (.3, ((1.2, 8.2), (3.0, 7.4), (3.8, 5.6), (5.4, 4.4), (5.6, 2.4))),
-         (.25, ((-.4, 11.2), (-2.4, 10.2), (-3.1, 8.6), (-4.6, 7.9))),
-         (.25, ((.3, 6.2), (-.1, 4.4), (1.5, 3.0), (1.9, 1.0))),
-         (.22, ((-1.3, 4.6), (-3.4, 3.8), (-4.0, 1.8))))
-
-
-def distancia(x, y):
-    """quanto o ponto está dentro (<=0) ou fora da rachadura"""
-    melhor = 9
-    for w, pts in RACHA:
-        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-            dx, dy = bx - ax, by - ay
-            t = min(1, max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
-            melhor = min(melhor, math.hypot(x - ax - t * dx, y - ay - t * dy) - w)
-    return melhor
-
-
-def rachado(base, x1, y1):
-    """pinta na frente da caixa (cujo canto de cima é x1, y1) o trecho da rachadura que passa por ela"""
-    def t(f, u, v, W, H):
-        if f == "north":
-            x, y = x1 - (u + .5) / 2, y1 - (v + .5) / 2
-            d = distancia(x, y)
-            if d <= 0: return (hexc(OURO if d < -.3 else AMBAR), True)
-            if d < .3: return (hexc(BRASA), True)
-            if d < .75: return hexc(FUMO)
-        return base(f, u, v, W, H)
+        junta = any(j - .26 < y <= j + .24 for j in deitadas)
+        if f in ("north", "south"):
+            x = abs(x1 - (u + .5) / 2 if f == "north" else x0 + (u + .5) / 2)
+            junta = junta or any(j - .26 < x <= j + .24 for j in (empe if f == "north" else empe[1:]))   # atrás, só a desencontrada
+        return calor(y) if junta else base(f, u, v, W, H)
     return t
 
 
@@ -143,11 +120,11 @@ def monta(A):
 
     # ---- peito: cintura de cobre rachada, busto de duas lajes, núcleo aceso
     c("peito", "body", (-4.35, 12.8, -2.35), (4.35, 24.2, 2.35), vao)
-    c("peito", "body", (-3.9, 16.9, -2.8), (3.9, 17.7, 2.8), rachado(pedra(SE, 15, .1), 3.9, 17.7))
-    c("peito", "body", (-4.1, 15.2, -2.95), (4.1, 17.0, 2.95), rachado(pedra(S, 13), 4.1, 17.0))
-    c("peito", "body", (-4.45, 14.4, -2.75), (4.45, 15.3, 2.75), rachado(pedra(SE, 16, .1), 4.45, 15.3))
-    c("peito", "body", (-4.45, 13.0, -3.05), (4.45, 14.6, 3.05), rachado(cobre(2), 4.45, 14.6))
-    c("peito", "body", (-1.5, 15.6, -3.5), (1.5, 17.3, -2.8), rachado(cobre(3), 1.5, 17.3))
+    c("peito", "body", (-3.9, 16.9, -2.8), (3.9, 17.7, 2.8), pedra(SE, 15, .1))
+    c("peito", "body", (-4.1, 15.2, -2.95), (4.1, 17.0, 2.95), lajes(pedra(S, 13), -4.1, 4.1, 17.0, (16.5,), (1.8,)))
+    c("peito", "body", (-4.45, 14.4, -2.75), (4.45, 15.3, 2.75), lajes(pedra(SE, 16, .1), -4.45, 4.45, 15.3, (14.8,)))
+    c("peito", "body", (-4.45, 13.0, -3.05), (4.45, 14.6, 3.05), cobre(2))
+    c("peito", "body", (-1.5, 15.6, -3.5), (1.5, 17.3, -2.8), cobre(3))
     nucleo = desenho([" kkaakk ", " kayyak ", "kayyyyak", "kayyyyak", "kayyyyak", "kayyyyak", " kayyak ", " kkaakk ", "  kaak  "],
                      {"k": FUMO, "a": AMBAR, "y": OURO}, "ay")
     c("peito", "body", (-1.9, 17.8, -3.2), (1.9, 23.0, -2.6), por(vao, north=nucleo))
@@ -188,33 +165,32 @@ def monta(A):
     # ---- calça: pernas forradas e a saia de lajes (quatro degraus que abrem até a barra)
     p("calca", "rightLeg", (-4.2, .5, -2.3), (.12, 12.2, 2.3), vao)
     for osso, s in (("saia_r", -1), ("saia_l", 1)):
-        def bl(a, b, y0, y1, z0, z1, tinta, osso=osso, s=s, racha=False):
+        def bl(a, b, y0, y1, z0, z1, tinta, osso=osso, s=s):
             x0, x1 = sorted((a * s, b * s))
-            if racha: tinta = rachado(tinta, x1, y1)
             c("calca", osso, (x0, y0, z0), (x1, y1, z1), tinta)
-        sem = 40 if s < 0 else 60
-        for y0, y1, m, fr, co in ((6.2, 12.5, 4.7, 2.9, 3.2), (.4, 6.25, 5.7, 3.4, 3.7)):
-            x0, x1 = sorted((0, m * s))
-            c("calca", osso, (x0, y0, -fr), (x1, y1, co), rachado(fundo_saia(y1), x1, y1))
-        # (y0, y1, meia-largura, frente, costas, musgo): a laje atravessa (frente e costas numa caixa só) e a do lado a cobre
-        for i, (y0, y1, m, fr, co, mu) in enumerate(((10.7, 12.7, 5.5, 3.6, 3.9, .3), (6.9, 10.0, 6.2, 4.0, 4.2, .4),
-                                                    (3.3, 6.8, 6.7, 4.3, 4.6, .5), (.25, 3.4, 7.4, 4.7, 5.1, .8))):
-            g = .03 if s > 0 else 0
-            topo = y1 - .1
-            bl(2.8, m - .7, y0, topo, -fr - g, co + g, pedra(SC if i % 2 else S, sem + i, mu), racha=True)
-            bl(m - 1.1, m, y0 + .06, y1 - .25, -fr + .5, co - .5, pedra(S if i % 2 else SC, sem + 8 + i, mu))
-        # cintas de cobre nas duas fileiras de baixo, dando a volta
-        for k, (y, m, fr, co) in enumerate(((5.3, 6.7, 4.3, 4.6), (2.3, 7.4, 4.7, 5.1))):
-            bl(2.9, m - .45, y, y + 1.35, -fr - .4, co + .4, cobre(sem + k))
-            bl(m - .9, m + .3, y + .04, y + 1.31, -fr - .15, co + .15, cobre(sem + k + 4))
-        # lajes do meio: grandes e de alturas desiguais, para a junta não formar degraus
-        meio = ((7.9, 12.3, 3.95), (4.2, 8.1, 4.45), (.2, 4.4, 5.0)) if s < 0 else ((9.0, 12.27, 3.93), (5.4, 9.2, 4.43), (.23, 5.6, 4.98))
-        for i, (y0, y1, z) in enumerate(meio):
-            bl(.02, 2.9, y0, y1, -z, z + .15, lisa(pedra(SC if i != 1 else S, sem + 12 + i, .25 + .2 * i), s), racha=True)
 
-    p("calca", "body", (-5.3, 11.7, -3.95), (-2.4, 13.25, -3.0), pedra(SC, 80, .3))       # lajes do quadril
-    c("calca", "body", (-5.0, 11.4, -2.85), (5.0, 13.1, 3.0), cobre(9))
-    c("calca", "body", (-1.6, 11.0, -4.45), (1.6, 13.4, -3.0), rachado(pedra(S, 81, .25), 1.6, 13.4))
+        def junta(a, b, y1, tinta, deitadas=(), empe=()):
+            x0, x1 = sorted((a * s, b * s))
+            return lajes(tinta, x0, x1, y1, deitadas, empe)
+        sem, g = (40, 0) if s < 0 else (60, .03)
+        # a coluna: quatro fileiras quase retas (y0, y1, meia-largura, frente, costas, junta em pé da fileira, junta do meio)
+        fileiras = ((9.6, 12.9, 5.0, 3.2, 3.4, 3.9, 10.65), (6.4, 9.65, 5.5, 3.45, 3.75, 4.4, 7.65),
+                    (3.2, 6.45, 6.0, 3.7, 4.1, 4.9, 4.65), (.25, 3.25, 6.5, 3.95, 4.45, 4.3, -9))
+        for i, (y0, y1, m, fr, co, vx, meio) in enumerate(fileiras):
+            tinta = lisa(pedra(SC if i % 2 else S, sem + i, .2 + .2 * i), s)
+            bl(0, m, y0, y1, -fr - g, co + g, junta(0, m, y1, tinta, (y0 + .25, meio), (2.6, vx)))
+        # lajes em relevo, deixando a junta acesa à volta: no meio, desencontradas das dos lados
+        for i, (y0, y1, z) in enumerate(((10.9, 12.5, 3.55), (7.9, 10.4, 3.85), (4.9, 7.4, 4.1), (.3, 4.4, 4.4))):
+            bl(.02, 2.1, y0 + g, y1 - g, -z - g, -z + .6, lisa(pedra(SC, sem + 12 + i, .15 + .2 * i), s))
+        for i, (y0, y1, m, fr) in enumerate(((10.15, 12.4, 5.0, 3.2), (7.75, 9.15, 5.5, 3.45), (4.0, 5.5, 6.0, 3.7), (.3, 2.3, 6.5, 3.95))):
+            bl(3.1, m - .2 - .25 * (i % 2), y0, y1, -fr - .4 - g, -fr + .4, pedra(S if i % 2 else SC, sem + 8 + i, .2 + .2 * i))
+        # cintas de cobre rebitadas entre as fileiras: dos lados e atrás, sem cortar a coluna do meio
+        for k, (y, m, fr, co) in enumerate(((5.75, 6.0, 3.7, 4.1), (2.55, 6.5, 3.95, 4.45))):
+            bl(2.85, m + .3, y + g, y + 1.5 + g, -fr - .5, co + .3, cobre(sem + k, 4))
+
+    p("calca", "body", (-5.15, 11.8, -3.65), (-2.6, 13.2, -3.0), pedra(SC, 80, .3))       # lajes do quadril
+    c("calca", "body", (-5.0, 12.0, -2.85), (5.0, 13.1, 3.0), cobre(9))
+    c("calca", "body", (-1.4, 11.6, -4.0), (1.4, 13.4, -3.0), pedra(S, 81, .25))
 
     # ---- botas: pés de pedra sob a saia
     p("bota", "rightLeg", (-4.45, 1.2, -2.6), (-.15, 5.6, 2.6), pedra(S, 90, .5))
