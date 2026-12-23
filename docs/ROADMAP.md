@@ -224,6 +224,19 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   (figura de costas, com a asa de osso; frente tirada do centro), Caçadora esquerda, Pistoleira centro, Colosso centro. Rainha Sitiada em duas versões:
   esquerda como padrão e direita como segunda aparência do mesmo conjunto. Cabelo: fica o da skin (Luis, 2026-12-23); só a peça da cabeça é desenhada.
   Em aberto: frente do Dragão (padrão: caveira como meia máscara, tirada do centro).
+- **Cabelos 3D (ideia do Luis, 2026-12-23; aprovado):** escolha na criação do personagem, só visual, para Herdeiro, Shadar-kai,
+  Feérico e Ventano. Mudapele (pelagem) e Forjado (pedra) ficam sem. Sempre há a opção "da minha skin". Desenho no jogador, como as peças de raça e as armaduras.
+  O cabelo 3D cobre o topo, os lados e a nuca da skin; franja e rosto continuam livres. Elmo fechado esconde o cabelo; coroa, tiara e véu deixam à vista.
+  Oito cortes: longo solto, trança no ombro, rabo de cavalo alto, coque com mechas, curto bagunçado, chanel com franja, raspado dos lados, ondulado no ombro.
+  Todas as cores, inclusive as de fantasia, livres para todos os povos. Concepts aprovados pelo Luis (2026-12-23): `docs/concept/folha_cabelos.jpg`. Mais cortes e mais personalização ficam para uma atualização futura (decisão do Luis: por ora, só o básico).
+  Corte e cor separados. Fluxo: concept, escolha, modelagem. Entra depois dos vestidos, na mesma tela da escolha de corpo.
+- **Criador de personagem (ideia do Luis, 2026-12-23):** junto com o modelo do jogador por raça. Ao escolher o povo, ajustar cor, rosto,
+  cabelo, tamanho e detalhes. Proposta, a confirmar: "usar a minha skin" (com cabelo e peças do povo por cima) ou "criar no Fendas" (corpo,
+  pele, olhos, rosto e roupa de baixo nossos, no lugar da skin). Rosto por opções prontas, sem controles deslizantes. Tamanho só visual, faixa
+  estreita: o `scale` do cliente pode ler uma propriedade; caixa de acerto, alcance e câmera não mudam (a escala é só leitura na API estável).
+  Prévia: o próprio personagem, com a câmera de frente. Troca depois no Ferreiro. Decisões do Luis (2026-12-23): manter os dois caminhos,
+  com "criar no Fendas" marcado como recomendado (mais controle de design, consistência e animações); tamanho só visual; piloto com o
+  Shadar-kai e, em seguida, o Herdeiro, que é basicamente humano e reaproveita o mesmo corpo e rosto.
 - **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.

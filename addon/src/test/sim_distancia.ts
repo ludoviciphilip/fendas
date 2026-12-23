@@ -5,7 +5,7 @@ import { castSelected } from "../classes/abilities";
 import { engrave } from "../build/memory";
 import { lastAct } from "../combat/anim";
 import { dispara, olhoFalcao, soltaFlecha, tiroTeste } from "../combat/distancia";
-import { lockTarget, toggleLock } from "../combat/lockon";
+import { aimDir, lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { TIROS } from "../combat/tiro_dados";
 import { getData } from "../core/data";
@@ -220,7 +220,17 @@ async function run() {
         const e = await novo(2.5);
         olha(e);
         await wait(6);
-        const foi = await mede(e, () => castSelected(p), 95);
+        // no instante do tiro (tick 21 da Flecha Estelar): para onde a mira ia e onde cada um estava
+        let cena = "";
+        const xyz = (v: { x: number; y: number; z: number }) => [v.x - X, v.y - Y, v.z - Z].map((n) => n.toFixed(2)).join(",");
+        const foi = await mede(e, () => {
+          castSelected(p);
+          system.runTimeout(() => {
+            const a = aimDir(p);
+            cena = `eu ${xyz(p.location)} mira ${[a.x, a.y, a.z].map((n) => n.toFixed(2)).join(",")} alvo ${e.isValid ? xyz(e.location) : "sumiu"} preso ${lockTarget(p)?.typeId ?? "não"}`;
+          }, 21);
+        }, 95);
+        if (foi <= 3) log("[simdistancia] CENA", id, cena);
         out.push(`${id} ${foi.toFixed(1)}`);
         check(`cinza ${id}`, foi > 3 && r.cd.has(id), `${foi.toFixed(1)} de dano, ${lastAct.get(p.id)} (esperado ${clipe})`);
         if (e.isValid) e.remove();
