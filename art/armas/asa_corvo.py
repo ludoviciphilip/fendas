@@ -22,23 +22,37 @@ COURO = h("231b19 362b27 4c3d35 655245")
 
 W, H = FORMATO["W"], FORMATO["H"]
 
-# penas do leque, de baixo para cima na pintura (a de cima cobre a de baixo): raiz, ponta, meia largura
-PENAS = [((21, 13), (12.5, 30.5), 2.2),
-         ((20, 12), (5.8, 28), 2.2),
-         ((20, 11), (1.5, 22.8), 2.2),
-         ((19, 11), (.2, 16), 2.2),
-         ((19, 10), (.4, 9), 2.2),
-         ((19, 9), (2.2, 3), 2.2),
-         ((20, 8), (8.5, .2), 2.0)]
+# seis penas retas, de baixo para cima na pintura (a de cima cobre a de baixo): raiz, ponta, meia largura
+PENAS = [((21, 15), (13.5, 30), 2.2),
+         ((21, 14), (6, 28), 2.3),
+         ((21, 13), (1.5, 22), 2.3),
+         ((21, 13), (.5, 13), 2.3),
+         ((21, 11), (2, 6), 2.3),
+         ((21, 9), (9, 1), 2.2)]
 
 
 def _dist(x, y, a, b):
-    """t ao longo do eixo (0..1) e distância com sinal (negativa = lado de cima)"""
-    ax, ay = a; dx, dy = b[0] - ax, b[1] - ay
-    n = (dx * dx + dy * dy) ** .5
-    t = ((x - ax) * dx + (y - ay) * dy) / (n * n)
-    s = ((x - ax) * dy - (y - ay) * dx) / n               # eixo aponta para a esquerda: s > 0 é o lado de cima
-    return t, -s
+    """px ao longo do eixo, px que faltam para o fim e distância com sinal (positiva = lado de baixo)"""
+    d = np.subtract(b, a)
+    L = np.hypot(*d)
+    u = d / L
+    baixo = np.array((u[1], -u[0]))
+    p = np.subtract((x, y), a)
+    t = p @ u
+    return t, L - t, p @ baixo
+
+
+def _reta(p, q):
+    """linha de 1 px sem falhas (Bresenham)"""
+    (x, y), (x1, y1) = p, q
+    dx, dy = abs(x1 - x), -abs(y1 - y)
+    sx, sy, e = 1 if x < x1 else -1, 1 if y < y1 else -1, dx + dy
+    while True:
+        yield x, y
+        if (x, y) == (x1, y1): return
+        e2 = 2 * e
+        if e2 >= dy: e += dy; x += sx
+        if e2 <= dx: e += dx; y += sy
 
 
 def forma():
@@ -53,46 +67,34 @@ def forma():
         for y, a, b in linhas:
             for x in range(a, b + 1): poe(x, y, k, c)
 
-    # ---- penas: cada uma com quina acesa em cima, corpo, sombra embaixo; ponta afilada
+    # ---- penas: barras retas de ponta quadrada (o lado de cima 2 px mais longo), contorno escuro e duas faces
     dono = np.full((H, W), -1)
-    T, S = np.zeros((H, W)), np.zeros((H, W))
+    S = np.zeros((H, W))
     for n, (a, b, meia) in enumerate(PENAS):
         for y in range(H):
             for x in range(W):
-                t, s = _dist(x, y, a, b)
-                if not 0 <= t <= 1.0: continue
-                larg = meia if t < .76 else meia * (.68 if t < .9 else .4)     # ponta em degraus, como blocos
-                if abs(s) <= larg: dono[y, x], T[y, x], S[y, x] = n, t, s / larg
+                t, falta, s = _dist(x, y, a, b)
+                if t >= 0 and abs(s) <= meia and falta >= (2 if s > .3 else 0): dono[y, x], S[y, x] = n, s
+    viz = lambda x, y: dono[y, x] if 0 <= y < H and 0 <= x < W else -1
     for y in range(H):
         for x in range(W):
             n = dono[y, x]
             if n < 0: continue
-            s, t = S[y, x], T[y, x]
-            tom = 4 if s < -.3 else 3 if s < .35 else 2
-            viz = lambda dx, dy: dono[y + dy, x + dx] if 0 <= y + dy < H and 0 <= x + dx < W else -1
-            if viz(0, 1) > n or viz(1, 0) > n or viz(0, -1) > n: tom = 0 if t > .35 else 1     # fresta sob a pena de cima
-            elif viz(0, 1) == -1 and t > .3: tom = 1
-            elif viz(0, -1) == -1 and t > .3: tom = 4
-            if t > .86 and tom >= 3: tom = min(5, tom + 1)
-            if t < .3: tom = max(1, tom - 1)
+            if any(viz(x + i, y + j) > n for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))): tom = 0   # junta com a de cima
+            elif viz(x, y + 1) == -1 or viz(x + 1, y) == -1 and x < 19: tom = 1
+            elif viz(x, y - 1) == -1 or viz(x - 1, y) == -1: tom = 5
+            else: tom = 4 if S[y, x] < 0 else 2
             poe(x, y, "f", ACO[tom])
-    # rêmiges curtas sobrepostas na raiz (a "ombreira" da asa)
-    faixa([(6, 17, 19), (7, 15, 19), (8, 14, 19), (9, 16, 19), (10, 13, 19), (11, 15, 19), (12, 14, 19), (13, 17, 19), (14, 18, 19)], "f", ACO[2])
-    for x, y, q in ((15, 7, 5), (13, 10, 5), (14, 12, 4)):                                       # três penas pequenas
-        for i in range(q):
-            poe(x + i, y + i // 3, "f", ACO[4]); poe(x + i, y + 1 + i // 3, "f", ACO[1])
-    # ---- luz violeta: um fio reto de 1 px em cada pena, rente à fresta de baixo, do meio até antes da ponta
-    for n, (a, b, meia) in enumerate(PENAS[:6]):
+    # coberteiras: três penas curtas por cima da raiz, a segunda camada da asa
+    for x0, x1, y in ((16, 19, 7), (14, 19, 11), (16, 19, 15)):
+        faixa([(y - 1, x0 + 2, x1)], "f", ACO[5]); faixa([(y, x0, x1), (y + 1, x0, x1)], "f", ACO[3])
+        faixa([(y + 2, x0, x1)], "f", ACO[0]); poe(x0, y - 1, "f", ACO[0]); poe(x0 + 1, y - 1, "f", ACO[0])
+    # ---- luz violeta: um fio contínuo de 1 px no meio de cada pena, da borda das coberteiras até antes da ponta
+    for n, (a, b, _) in enumerate(PENAS):
         d = np.subtract(b, a)
-        baixo = np.array((d[1], -d[0])) / np.hypot(*d)          # normal que aponta para o lado de baixo da pena
-        ini = np.add(a, d * .42) + baixo * .7
-        d = d * (.80 - .42)
-        passos = int(np.ceil(np.abs(d).max()))
-        for q in range(passos + 1):
-            f = q / passos
-            x, y = (int(v) for v in np.floor(ini + d * f + .5))
-            if 0 <= x < W and 0 <= y < H and G[y, x] == "f":
-                poe(x, y, "v", LUZ[3] if q == passos // 2 else LUZ[2] if .25 < f < .75 else LUZ[1] if f < .9 else LUZ[0])
+        p, q = (tuple(int(v) for v in np.floor(np.add(a, d * f) + .5)) for f in (.25, .78))
+        for x, y in _reta(p, q):
+            if dono[y, x] == n and x < 17 and C[y, x].tolist() != list(ACO[0]): poe(x, y, "v", LUZ[2])
 
     # ---- cabo: madeira com curva que foge para o lado do fio embaixo
     def eixo_em(y):
@@ -104,14 +106,15 @@ def forma():
         for dx, a, b, t in ((-1, 2, 6, 1), (0, 24, 29, 3), (-2, 27, 31, 1), (1, 26, 28, 0), (-1, 56, 59, 1)):
             if a <= y <= b: poe(e + dx, y, "c", MADEIRA[t])
     for x in (16, 17): poe(x, H - 1, ".", (0, 0, 0))
-    # couro: cinco voltas inclinadas e desencontradas
-    for n, y0 in enumerate((32, 36, 40, 44, 48)):
-        e = eixo_em(y0 + 2)
+    # couro: tiras inclinadas e paralelas, 1 px além do cabo, 3 tons; arremate reto nas duas pontas
+    for y in range(32, 53):
+        e = eixo_em(y)
         for x in range(e - 4, e + 4):
-            d = x - (e - 4)
-            y = y0 + (d // 4 if n % 2 == 0 else (7 - d) // 4)
-            for k, t in enumerate((3, 2, 1) if x % 5 else (2, 1, 0)):       # sobra uma linha de madeira entre as voltas
-                poe(x, y + k, "l", COURO[max(0, t - (d >= 6))])
+            fase = (y - 32 + (x - e + 4) // 2) % 5
+            tom = 3 if fase == 0 else 0 if fase == 4 else 2
+            if y in (32, 51): tom = 3
+            if y == 52: tom = 0
+            poe(x, y, "l", COURO[tom])
 
     # ---- cabeça do corvo: bloco no olho do machado, crista, bico em gancho e gola de penas em ponta
     cab = [(3, 19, 28), (4, 19, 28), (5, 19, 29), (6, 19, 29), (7, 19, 29), (8, 19, 29), (9, 19, 29), (10, 19, 29),
