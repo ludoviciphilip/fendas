@@ -248,10 +248,40 @@
     "animate": [
      "root",
      {
-      "fendas_arm_passada": "!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && (query.property('fendas:arm_calca') == 17 || query.property('fendas:arm_calca') == 18 || query.property('fendas:arm_calca') == 19 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 21 || query.property('fendas:arm_calca') == 22 || query.property('fendas:arm_calca') == 24 || query.property('fendas:arm_calca') == 25 || query.property('fendas:arm_calca') == 26 || query.property('fendas:arm_calca') == 27)"
+      "fendas_arm_braco_capa": "!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && variable.attack_time <= 0.0 && (query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26)"
      },
      {
-      "fendas_arm_saia_inteira": "!variable.is_first_person && (query.property('fendas:arm_calca') == 17 || query.property('fendas:arm_calca') == 18 || query.property('fendas:arm_calca') == 19 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 21 || query.property('fendas:arm_calca') == 22 || query.property('fendas:arm_calca') == 24 || query.property('fendas:arm_calca') == 25 || query.property('fendas:arm_calca') == 26 || query.property('fendas:arm_calca') == 27)"
+      "fendas_saia_rosa_negra_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 17"
+     },
+     {
+      "fendas_saia_samurai_lua_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 18"
+     },
+     {
+      "fendas_saia_sol_morto_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 19"
+     },
+     {
+      "fendas_saia_catedral_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 20"
+     },
+     {
+      "fendas_saia_inverno_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 21"
+     },
+     {
+      "fendas_saia_dragao_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 22"
+     },
+     {
+      "fendas_saia_pistoleiro_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 24"
+     },
+     {
+      "fendas_saia_colosso_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 25"
+     },
+     {
+      "fendas_saia_rei_sitiado_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 26"
+     },
+     {
+      "fendas_saia_rei_sitiado_2_f": "!variable.is_first_person && query.property('fendas:arm_calca') == 27"
+     },
+     {
+      "fendas_arm_passada": "!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && (query.property('fendas:arm_calca') == 17 || query.property('fendas:arm_calca') == 18 || query.property('fendas:arm_calca') == 19 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 21 || query.property('fendas:arm_calca') == 22 || query.property('fendas:arm_calca') == 24 || query.property('fendas:arm_calca') == 25 || query.property('fendas:arm_calca') == 26 || query.property('fendas:arm_calca') == 27)"
      },
      {
       "fendas_arm_saia_solta": "!variable.is_first_person && !(query.property('fendas:arm_calca') == 17 || query.property('fendas:arm_calca') == 18 || query.property('fendas:arm_calca') == 19 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 21 || query.property('fendas:arm_calca') == 22 || query.property('fendas:arm_calca') == 24 || query.property('fendas:arm_calca') == 25 || query.property('fendas:arm_calca') == 26 || query.property('fendas:arm_calca') == 27)"
@@ -344,8 +374,18 @@
     "third_person_melee_spear_attack": "animation.player.melee_spear_attack",
     "third_person_melee_spear_controller": "controller.animation.player.melee_spear",
     "fendas_arm_pano": "animation.fendas.arm_pano",
+    "fendas_arm_braco_capa": "animation.fendas.arm_braco_capa",
+    "fendas_saia_rosa_negra_f": "animation.fendas.arm_saia_rosa_negra_f",
+    "fendas_saia_samurai_lua_f": "animation.fendas.arm_saia_samurai_lua_f",
+    "fendas_saia_sol_morto_f": "animation.fendas.arm_saia_sol_morto_f",
+    "fendas_saia_catedral_f": "animation.fendas.arm_saia_catedral_f",
+    "fendas_saia_inverno_f": "animation.fendas.arm_saia_inverno_f",
+    "fendas_saia_dragao_f": "animation.fendas.arm_saia_dragao_f",
+    "fendas_saia_pistoleiro_f": "animation.fendas.arm_saia_pistoleiro_f",
+    "fendas_saia_colosso_f": "animation.fendas.arm_saia_colosso_f",
+    "fendas_saia_rei_sitiado_f": "animation.fendas.arm_saia_rei_sitiado_f",
+    "fendas_saia_rei_sitiado_2_f": "animation.fendas.arm_saia_rei_sitiado_2_f",
     "fendas_arm_passada": "animation.fendas.arm_passada",
-    "fendas_arm_saia_inteira": "animation.fendas.arm_saia_inteira",
     "fendas_arm_saia_solta": "animation.fendas.arm_saia_solta"
    },
    "render_controllers": [

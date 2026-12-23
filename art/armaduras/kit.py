@@ -21,6 +21,7 @@ OSSOS = {"root": (None, [0, 0, 0]), "waist": ("root", [0, 12, 0]), "body": ("wai
          "cauda": ("body", [0, 12.5, 2.6])}  # cauda: pano longo atrás, da cintura ao chão (cortes femininos)
 
 
+PE = 3.2   # do eixo da perna à ponta da bota, com folga
 SAIA_CURTA = {"cacador_f"}   # cortes femininos em que cada lado da saia acompanha a perna
 
 
@@ -209,13 +210,52 @@ class Armadura:
         """vestido longo: as duas metades da saia ficam no quadril e se movem juntas. Presas às pernas, o vestido se partia ao andar"""
         return self.nome.endswith("_f") and self.nome not in SAIA_CURTA
 
+    def faixas(self):
+        """vestido longo: cada pedaço da saia vai para um osso que abre com a perna. Anéis curtos esticam em z, mais na barra e nada na
+        cintura; panos compridos da frente e de trás giram no quadril. Devolve ({índice da caixa: osso}, {osso: dados})."""
+        if hasattr(self, "_faixas"): return self._faixas
+        dono, F = {}, {}
+        for i, c in enumerate(self.cubos):
+            if c["osso"] not in ("saia_r", "saia_l") or not self.saia_inteira: continue
+            a, b = np.array(c["de"]), np.array(c["ate"]); R, pv = np.eye(3), np.zeros(3)
+            if c["giro"]: g = c["giro"]; R, pv = _rot(-g[0], -g[1], g[2]), np.array(c["pivo"] or (a + b) / 2, float)
+            P = np.array([R @ (np.array([x, y, z]) - pv) + pv for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]); lo, hi = P.min(0), P.max(0)
+            l = c["osso"][-1]; longo = hi[1] - lo[1] > 6
+            if longo and (hi[2] < 0 or lo[2] > 0): n, tipo = f"pano_{'f' if hi[2] < 0 else 't'}_{l}", "gira"
+            else: n, tipo = f"anel_{min(4, max(0, int((13 - (lo[1] + hi[1]) / 2) / 2.6)))}_{l}", "estica"
+            d = F.setdefault(n, dict(tipo=tipo, lado=l, pai=c["osso"], h=0, zs=[]))
+            d["h"] = max(d["h"], 12 - lo[1]); d["zs"] += [float(abs(v)) for v in (lo[2], hi[2]) if abs(v) > 1.5]; dono[i] = n
+        for d in F.values(): d["z"] = float(np.percentile(d.pop("zs") or [4], 50))
+        # os dois lados do mesmo anel abrem igual, ou a emenda aparece
+        for n, d in F.items():
+            o = F.get(n[:-1] + ("l" if n[-1] == "r" else "r"))
+            if o: d["z"] = o["z"] = min(d["z"], o["z"]); d["h"] = o["h"] = max(d["h"], o["h"])
+        # do quadril à barra, cada anel abre um pouco mais que o de cima: sem isso, um anel fino embaixo vira um degrau
+        for l in "rl":
+            an = sorted((n for n in F if n.startswith("anel") and n.endswith(l)), key=lambda n: F[n]["h"])
+            for cima, baixo in zip(an, an[1:]):
+                F[baixo]["z"] = max(F[baixo]["z"], .7 * F[cima]["z"] * F[baixo]["h"] / max(F[cima]["h"], 6))
+        self._faixas = dono, F
+        return self._faixas
+
+    def abre(self, perna, desvira=0.0):
+        """pose da saia para a prévia; `perna` = giro da perna direita. Mesma conta de gen_armaduras.saia_molang"""
+        s = math.sin(math.radians(abs(perna))); pose = {o: (desvira, 0, 0) for o in ("saia_r", "saia_l")}
+        for n, d in self.faixas()[1].items():
+            meu = perna if d["lado"] == "r" else -perna
+            if d["tipo"] == "gira":
+                frente = "_f_" in n; k = 1 if (meu < 0) == frente else .7
+                g = max(0, abs(perna) * k - math.degrees((d["z"] - PE) / 12)); pose[n] = (-g if frente else g, 0, 0)
+            else: pose[n] = (0, 0, 0, 1, 1, 1 + max(0, (d["h"] * s + PE) / d["z"] - 1))
+        return pose
+
     def geometria(self, peca, uv, lado):
-        ossos = []
-        for n, (pai, piv) in OSSOS.items():
+        ossos = []; dono, F = self.faixas(); indice = {id(c): i for i, c in enumerate(self.cubos)}
+        for n, (pai, piv) in [*OSSOS.items(), *((n, (d["pai"], [0, 12, 0])) for n, d in F.items())]:
             if n in ("saia_r", "saia_l") and self.saia_inteira: pai, piv = "root", [0, 12, 0]
             cs = []
             for c, q in zip(self.cubos, uv):
-                if c["osso"] != n or (peca and c["peca"] != peca): continue
+                if dono.get(indice[id(c)], c["osso"]) != n or (peca and c["peca"] != peca): continue
                 o = {"origin": [round(v, 3) for v in c["de"]], "size": [round(b - a, 3) for a, b in zip(c["de"], c["ate"])], "uv": _para_o_jogo(q)}
                 if c["giro"]:
                     o["rotation"] = [c["giro"][0], -c["giro"][1], -c["giro"][2]]; o["pivot"] = c["pivo"] or [round((a + b) / 2, 3) for a, b in zip(c["de"], c["ate"])]

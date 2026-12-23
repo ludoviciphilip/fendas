@@ -6,8 +6,8 @@
    "bones": {
     "capa": {
      "rotation": [
-      "(query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 26) ? (3.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 13.0 + math.sin(query.life_time * 70.0) * 0.8 + (query.is_sneaking ? -8.0 : 0.0)) : (5.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 34.0 + math.sin(query.life_time * 70.0) * 1.6 + math.sin(query.modified_distance_moved * 60.0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + (query.is_sneaking ? 14.0 : 0.0))",
-      0,
+      "(query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 26) ? (3.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 15.0 + math.sin(query.life_time * 70.0) * 0.8 + (query.is_sneaking ? -8.0 : 0.0)) : (5.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 34.0 + math.sin(query.life_time * 70.0) * 1.6 + math.sin(query.modified_distance_moved * 60.0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + (query.is_sneaking ? 14.0 : 0.0))",
+      "variable.tcos0 * -0.08",
       "math.sin(query.life_time * 47.0) * 1.2"
      ]
     },
@@ -39,31 +39,876 @@
     }
    }
   },
-  "animation.fendas.arm_saia_inteira": {
+  "animation.fendas.arm_braco_capa": {
+   "loop": true,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      "-math.max(0.0, -variable.tcos0 - (((query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 26) ? 3.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 15.0 : 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 30.0)))",
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-math.max(0.0, variable.tcos0 - (((query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 26) ? 3.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 15.0 : 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 30.0)))",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_rosa_negra_f": {
    "loop": true,
    "bones": {
     "saia_r": {
      "rotation": [
-      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.5 + math.sin(query.life_time * 60.0) * 0.6)",
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
       0,
       "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
-     ],
-     "scale": [
-      "1.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 0.06",
-      1.0,
-      "1.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * (0.05 + 0.2 * math.min(1.0, math.abs(math.cos(query.modified_distance_moved * 38.17)) * 1.6))"
      ]
     },
     "saia_l": {
      "rotation": [
-      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.5 + math.sin(query.life_time * 60.0) * 0.6)",
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
       0,
       "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
-     ],
+     ]
+    },
+    "anel_0_r": {
      "scale": [
-      "1.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 0.06",
       1.0,
-      "1.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * (0.05 + 0.2 * math.min(1.0, math.abs(math.cos(query.modified_distance_moved * 38.17)) * 1.6))"
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (1.60 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.10)"
+     ]
+    },
+    "anel_0_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (1.60 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.10)"
+     ]
+    },
+    "anel_1_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (3.80 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.27)"
+     ]
+    },
+    "anel_1_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (3.80 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.27)"
+     ]
+    },
+    "anel_2_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (7.60 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.26)"
+     ]
+    },
+    "anel_2_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (7.60 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.26)"
+     ]
+    },
+    "anel_3_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (9.00 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.70)"
+     ]
+    },
+    "anel_3_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (9.00 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.70)"
+     ]
+    },
+    "anel_4_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.75 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.82)"
+     ]
+    },
+    "anel_4_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.75 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.82)"
+     ]
+    },
+    "pano_f_r": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : -math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0)) * (math.clamp(variable.tcos0 * 0.49, -15.0, 15.0) < 0.0 ? 1.0 : 0.7) - -0.48)",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_samurai_lua_f": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "anel_0_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (1.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.55)"
+     ]
+    },
+    "anel_0_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (1.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.55)"
+     ]
+    },
+    "pano_f_l": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : -math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0)) * (math.clamp(variable.tcos0 * 0.49, -15.0, 15.0) > 0.0 ? 1.0 : 0.7) - 2.40)",
+      0,
+      0
+     ]
+    },
+    "pano_t_r": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0)) * (math.clamp(variable.tcos0 * 0.49, -15.0, 15.0) > 0.0 ? 1.0 : 0.7) - 2.92)",
+      0,
+      0
+     ]
+    },
+    "pano_t_l": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0)) * (math.clamp(variable.tcos0 * 0.49, -15.0, 15.0) < 0.0 ? 1.0 : 0.7) - 2.92)",
+      0,
+      0
+     ]
+    },
+    "anel_2_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.77 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.87)"
+     ]
+    },
+    "anel_2_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.77 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.87)"
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_sol_morto_f": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "anel_0_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (2.00 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 2.65)"
+     ]
+    },
+    "anel_0_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (2.00 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 2.65)"
+     ]
+    },
+    "anel_1_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (4.66 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 2.47)"
+     ]
+    },
+    "anel_1_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (4.66 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 2.47)"
+     ]
+    },
+    "anel_2_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (7.10 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 2.35)"
+     ]
+    },
+    "anel_2_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (7.10 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 2.35)"
+     ]
+    },
+    "anel_3_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (8.86 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 2.40)"
+     ]
+    },
+    "anel_3_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (8.86 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 2.40)"
+     ]
+    },
+    "anel_4_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.86 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 3.20)"
+     ]
+    },
+    "anel_4_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.86 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -12.0, 12.0))) + 3.2) / 3.20)"
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_catedral_f": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "anel_0_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (2.05 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -16.0, 16.0))) + 3.2) / 3.77)"
+     ]
+    },
+    "anel_0_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (2.05 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -16.0, 16.0))) + 3.2) / 3.77)"
+     ]
+    },
+    "anel_1_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (4.82 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -16.0, 16.0))) + 3.2) / 4.59)"
+     ]
+    },
+    "anel_1_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (4.82 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -16.0, 16.0))) + 3.2) / 4.59)"
+     ]
+    },
+    "anel_2_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (8.19 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -16.0, 16.0))) + 3.2) / 5.67)"
+     ]
+    },
+    "anel_2_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (8.19 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -16.0, 16.0))) + 3.2) / 5.67)"
+     ]
+    },
+    "anel_4_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.88 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -16.0, 16.0))) + 3.2) / 5.76)"
+     ]
+    },
+    "anel_4_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.88 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -16.0, 16.0))) + 3.2) / 5.76)"
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_inverno_f": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "anel_1_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (6.00 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 2.92)"
+     ]
+    },
+    "anel_1_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (6.00 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 2.92)"
+     ]
+    },
+    "anel_3_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.75 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.98)"
+     ]
+    },
+    "anel_3_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.75 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.98)"
+     ]
+    },
+    "pano_f_r": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : -math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0)) * (math.clamp(variable.tcos0 * 0.49, -15.0, 15.0) < 0.0 ? 1.0 : 0.7) - 2.85)",
+      0,
+      0
+     ]
+    },
+    "pano_t_r": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0)) * (math.clamp(variable.tcos0 * 0.49, -15.0, 15.0) > 0.0 ? 1.0 : 0.7) - 3.26)",
+      0,
+      0
+     ]
+    },
+    "pano_f_l": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : -math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0)) * (math.clamp(variable.tcos0 * 0.49, -15.0, 15.0) > 0.0 ? 1.0 : 0.7) - 2.85)",
+      0,
+      0
+     ]
+    },
+    "pano_t_l": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0)) * (math.clamp(variable.tcos0 * 0.49, -15.0, 15.0) < 0.0 ? 1.0 : 0.7) - 3.26)",
+      0,
+      0
+     ]
+    },
+    "anel_2_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.78 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.70)"
+     ]
+    },
+    "anel_2_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.78 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.70)"
+     ]
+    },
+    "anel_4_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.78)"
+     ]
+    },
+    "anel_4_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.78)"
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_dragao_f": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "anel_0_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (3.01 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 2.45)"
+     ]
+    },
+    "anel_0_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (3.01 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 2.45)"
+     ]
+    },
+    "anel_1_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (6.06 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 2.65)"
+     ]
+    },
+    "anel_1_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (6.06 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 2.65)"
+     ]
+    },
+    "anel_3_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (9.01 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 2.93)"
+     ]
+    },
+    "anel_3_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (9.01 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 2.93)"
+     ]
+    },
+    "anel_4_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.71 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 3.32)"
+     ]
+    },
+    "anel_4_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.71 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 3.32)"
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_pistoleiro_f": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "anel_0_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (4.41 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 2.88)"
+     ]
+    },
+    "anel_0_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (4.41 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 2.88)"
+     ]
+    },
+    "anel_1_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (7.37 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 2.90)"
+     ]
+    },
+    "anel_1_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (7.37 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 2.90)"
+     ]
+    },
+    "anel_2_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (9.32 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.13)"
+     ]
+    },
+    "anel_2_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (9.32 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.13)"
+     ]
+    },
+    "anel_3_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (10.87 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.70)"
+     ]
+    },
+    "anel_3_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (10.87 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.70)"
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_colosso_f": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "anel_0_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (2.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.30)"
+     ]
+    },
+    "anel_1_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (5.60 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.60)"
+     ]
+    },
+    "anel_3_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (9.45 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.10)"
+     ]
+    },
+    "anel_4_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.75 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.15)"
+     ]
+    },
+    "anel_2_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (7.10 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.15)"
+     ]
+    },
+    "anel_0_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (2.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.30)"
+     ]
+    },
+    "anel_1_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (5.60 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 3.60)"
+     ]
+    },
+    "anel_3_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (9.45 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.10)"
+     ]
+    },
+    "anel_4_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.75 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.15)"
+     ]
+    },
+    "anel_2_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (7.10 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -15.0, 15.0))) + 3.2) / 4.15)"
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_rei_sitiado_f": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "anel_0_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (3.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 2.83)"
+     ]
+    },
+    "anel_0_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (3.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 2.83)"
+     ]
+    },
+    "anel_2_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (6.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 3.10)"
+     ]
+    },
+    "anel_2_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (6.40 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 3.10)"
+     ]
+    },
+    "anel_3_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (10.20 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 3.46)"
+     ]
+    },
+    "anel_3_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (10.20 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 3.46)"
+     ]
+    },
+    "anel_4_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.65 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 3.33)"
+     ]
+    },
+    "anel_4_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.65 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 3.33)"
+     ]
+    },
+    "pano_f_r": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : -math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0)) * (math.clamp(variable.tcos0 * 0.49, -13.0, 13.0) < 0.0 ? 1.0 : 0.7) - 1.43)",
+      0,
+      0
+     ]
+    },
+    "pano_f_l": {
+     "rotation": [
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 0.0 : -math.max(0.0, math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0)) * (math.clamp(variable.tcos0 * 0.49, -13.0, 13.0) > 0.0 ? 1.0 : 0.7) - 1.43)",
+      0,
+      0
+     ]
+    },
+    "anel_1_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (5.44 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 4.15)"
+     ]
+    },
+    "anel_1_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (5.44 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -13.0, 13.0))) + 3.2) / 4.15)"
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_rei_sitiado_2_f": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ]
+    },
+    "anel_0_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (3.19 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 2.88)"
+     ]
+    },
+    "anel_1_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (4.00 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 2.84)"
+     ]
+    },
+    "anel_2_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (6.80 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 3.07)"
+     ]
+    },
+    "anel_3_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (10.30 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 3.63)"
+     ]
+    },
+    "anel_0_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (3.19 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 2.88)"
+     ]
+    },
+    "anel_2_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (6.80 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 3.07)"
+     ]
+    },
+    "anel_3_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (10.30 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 3.63)"
+     ]
+    },
+    "anel_4_r": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.57 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 4.68)"
+     ]
+    },
+    "anel_4_l": {
+     "scale": [
+      1.0,
+      1.0,
+      "(query.is_riding || query.is_swimming || query.is_gliding) ? 1.0 : math.max(1.0, (11.57 * math.sin(math.abs(math.clamp(variable.tcos0 * 0.49, -14.0, 14.0))) + 3.2) / 4.68)"
      ]
     }
    }
@@ -73,14 +918,14 @@
    "bones": {
     "rightLeg": {
      "rotation": [
-      "math.clamp((this + (query.is_sneaking ? 28.0 : 0.0)) * 0.35, -((query.property('fendas:arm_calca') == 17) * 10.0 + (query.property('fendas:arm_calca') == 18) * 10.0 + (query.property('fendas:arm_calca') == 19) * 7.0 + (query.property('fendas:arm_calca') == 20) * 14.0 + (query.property('fendas:arm_calca') == 21) * 12.0 + (query.property('fendas:arm_calca') == 22) * 10.0 + (query.property('fendas:arm_calca') == 24) * 12.0 + (query.property('fendas:arm_calca') == 25) * 14.0 + (query.property('fendas:arm_calca') == 26) * 8.0 + (query.property('fendas:arm_calca') == 27) * 9.0), ((query.property('fendas:arm_calca') == 17) * 10.0 + (query.property('fendas:arm_calca') == 18) * 10.0 + (query.property('fendas:arm_calca') == 19) * 7.0 + (query.property('fendas:arm_calca') == 20) * 14.0 + (query.property('fendas:arm_calca') == 21) * 12.0 + (query.property('fendas:arm_calca') == 22) * 10.0 + (query.property('fendas:arm_calca') == 24) * 12.0 + (query.property('fendas:arm_calca') == 25) * 14.0 + (query.property('fendas:arm_calca') == 26) * 8.0 + (query.property('fendas:arm_calca') == 27) * 9.0)) - (query.is_sneaking ? 28.0 : 0.0) - this",
+      "math.clamp((this + (query.is_sneaking ? 28.0 : 0.0)) * 0.35, -((query.property('fendas:arm_calca') == 17) * 15.0 + (query.property('fendas:arm_calca') == 18) * 15.0 + (query.property('fendas:arm_calca') == 19) * 12.0 + (query.property('fendas:arm_calca') == 20) * 16.0 + (query.property('fendas:arm_calca') == 21) * 15.0 + (query.property('fendas:arm_calca') == 22) * 14.0 + (query.property('fendas:arm_calca') == 24) * 15.0 + (query.property('fendas:arm_calca') == 25) * 15.0 + (query.property('fendas:arm_calca') == 26) * 13.0 + (query.property('fendas:arm_calca') == 27) * 14.0), ((query.property('fendas:arm_calca') == 17) * 15.0 + (query.property('fendas:arm_calca') == 18) * 15.0 + (query.property('fendas:arm_calca') == 19) * 12.0 + (query.property('fendas:arm_calca') == 20) * 16.0 + (query.property('fendas:arm_calca') == 21) * 15.0 + (query.property('fendas:arm_calca') == 22) * 14.0 + (query.property('fendas:arm_calca') == 24) * 15.0 + (query.property('fendas:arm_calca') == 25) * 15.0 + (query.property('fendas:arm_calca') == 26) * 13.0 + (query.property('fendas:arm_calca') == 27) * 14.0)) - (query.is_sneaking ? 28.0 : 0.0) - this",
       0,
       0
      ]
     },
     "leftLeg": {
      "rotation": [
-      "math.clamp((this + (query.is_sneaking ? 28.0 : 0.0)) * 0.35, -((query.property('fendas:arm_calca') == 17) * 10.0 + (query.property('fendas:arm_calca') == 18) * 10.0 + (query.property('fendas:arm_calca') == 19) * 7.0 + (query.property('fendas:arm_calca') == 20) * 14.0 + (query.property('fendas:arm_calca') == 21) * 12.0 + (query.property('fendas:arm_calca') == 22) * 10.0 + (query.property('fendas:arm_calca') == 24) * 12.0 + (query.property('fendas:arm_calca') == 25) * 14.0 + (query.property('fendas:arm_calca') == 26) * 8.0 + (query.property('fendas:arm_calca') == 27) * 9.0), ((query.property('fendas:arm_calca') == 17) * 10.0 + (query.property('fendas:arm_calca') == 18) * 10.0 + (query.property('fendas:arm_calca') == 19) * 7.0 + (query.property('fendas:arm_calca') == 20) * 14.0 + (query.property('fendas:arm_calca') == 21) * 12.0 + (query.property('fendas:arm_calca') == 22) * 10.0 + (query.property('fendas:arm_calca') == 24) * 12.0 + (query.property('fendas:arm_calca') == 25) * 14.0 + (query.property('fendas:arm_calca') == 26) * 8.0 + (query.property('fendas:arm_calca') == 27) * 9.0)) - (query.is_sneaking ? 28.0 : 0.0) - this",
+      "math.clamp((this + (query.is_sneaking ? 28.0 : 0.0)) * 0.35, -((query.property('fendas:arm_calca') == 17) * 15.0 + (query.property('fendas:arm_calca') == 18) * 15.0 + (query.property('fendas:arm_calca') == 19) * 12.0 + (query.property('fendas:arm_calca') == 20) * 16.0 + (query.property('fendas:arm_calca') == 21) * 15.0 + (query.property('fendas:arm_calca') == 22) * 14.0 + (query.property('fendas:arm_calca') == 24) * 15.0 + (query.property('fendas:arm_calca') == 25) * 15.0 + (query.property('fendas:arm_calca') == 26) * 13.0 + (query.property('fendas:arm_calca') == 27) * 14.0), ((query.property('fendas:arm_calca') == 17) * 15.0 + (query.property('fendas:arm_calca') == 18) * 15.0 + (query.property('fendas:arm_calca') == 19) * 12.0 + (query.property('fendas:arm_calca') == 20) * 16.0 + (query.property('fendas:arm_calca') == 21) * 15.0 + (query.property('fendas:arm_calca') == 22) * 14.0 + (query.property('fendas:arm_calca') == 24) * 15.0 + (query.property('fendas:arm_calca') == 25) * 15.0 + (query.property('fendas:arm_calca') == 26) * 13.0 + (query.property('fendas:arm_calca') == 27) * 14.0)) - (query.is_sneaking ? 28.0 : 0.0) - this",
       0,
       0
      ]

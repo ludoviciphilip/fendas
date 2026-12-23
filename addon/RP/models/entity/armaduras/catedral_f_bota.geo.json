@@ -569,6 +569,78 @@
       2.6
      ],
      "parent": "body"
+    },
+    {
+     "name": "anel_0_r",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "saia_r"
+    },
+    {
+     "name": "anel_0_l",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "saia_l"
+    },
+    {
+     "name": "anel_1_r",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "saia_r"
+    },
+    {
+     "name": "anel_1_l",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "saia_l"
+    },
+    {
+     "name": "anel_2_r",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "saia_r"
+    },
+    {
+     "name": "anel_2_l",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "saia_l"
+    },
+    {
+     "name": "anel_4_r",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "saia_r"
+    },
+    {
+     "name": "anel_4_l",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "saia_l"
     }
    ]
   }
