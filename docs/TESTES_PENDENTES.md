@@ -221,3 +221,13 @@ Pegar tudo pronto, sem exigir atributos: `/fendas:cinzas`.
 - [ ] Alabarda: Lua Cheia, Salto do Dragão. Espada: Corte Lunar (voa liso?). Maça: Sino Quebrado. Lança: Mil Estocadas. Tridente: Maré Alta (agachar + botão direito).
 - [ ] Gravar uma Cinza numa arma que já tem outra: a antiga volta para o inventário.
 - [ ] Dança das Sombras e Passo Fantasma: a câmera fica confortável?
+
+## 0.13.30: arcos, armas de fogo e Cinzas do arco
+Pegar tudo pronto: `/fendas:tiro`. Clique atira; segurar puxa a corda ou mantém o Repetidor atirando; agachar + usar solta a Cinza.
+- [ ] Prender a mira e atirar com o arco comum, o curto e o longo: a flecha vai no alvo?
+- [ ] Em terceira pessoa: a corda estica, a flecha aparece encaixada e o arco fica de pé na mão?
+- [ ] Em primeira pessoa: arcos e armas de fogo aparecem inteiros, apontando para a frente?
+- [ ] Mosquete, Bacamarte e Pistola: clarão, coice e animação de recarga. Trocar de arma ou esquivar interrompe a recarga.
+- [ ] Rifle de Bobina (atravessa inimigos) e Repetidor a Vapor (segurar o botão).
+- [ ] Sete Cinzas do arco: Flecha Estelar, Leque de Flechas, Flecha-Âncora, Salto do Falcão, Olho do Falcão, Cão de Caça e Flecha Partida.
+- [ ] Forjados das vilas vendem as armas de fogo e a munição.
