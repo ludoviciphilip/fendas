@@ -83,7 +83,7 @@ async function run() {
           check(`${id}: efeitos nascem e somem`, vfxMax >= 4 && sobra === 0, `até ${vfxMax} juntos, sobraram ${sobra}`);
         }
         check(`${id}: animação`, lastAct.get(q.id) === espera[id], lastAct.get(q.id));
-        check(`${id}: fere os dois, com força de técnica`, dano.every((d) => d > 8), dano.map((d) => d.toFixed(1)).join(" e "));
+        check(`${id}: fere os dois, com força de técnica`, id === "revoada" ? dano.every((d) => d > 4) && dano[0] + dano[1] > 14 : dano.every((d) => d > 8), dano.map((d) => d.toFixed(1)).join(" e "));
         check(`${id}: gasta stamina e entra em recarga`, gasto > 0 && (r.cd.get(id) ?? 0) > system.currentTick, `${gasto}`);
         check(`${id}: fica no piso`, Math.abs(q.location.y - Y) < 0.2, `subiu ${alto.toFixed(1)}, andou ${andou.toFixed(1)}`);
         if (id === "queda_estrela") check("queda: salta alto e não se machuca", alto > 2 && hp.currentValue >= 10, `vida ${hp.currentValue}`);

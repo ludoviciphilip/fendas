@@ -58,7 +58,14 @@ function serie(p: Player, tipo: string) {
     let q = m.get(e.id);
     if (!q || now() - q.t0 >= 10) m.set(e.id, (q = { t0: now(), soma: 0 }));
     q.soma += d;
-    return tipado(p, e, q.soma, tipo, postura);
+    if (!tipado(p, e, q.soma, tipo, postura)) return false;
+    // o empurrão de cada acerto tiraria o alvo do resto da técnica; os que jogam longe empurram depois disto
+    system.run(() => {
+      try {
+        if (living(e)) e.clearVelocity();
+      } catch {}
+    });
+    return true;
   };
 }
 /** onde a técnica cai: no alvo, se estiver a até `max` blocos; senão, à frente */
@@ -146,7 +153,7 @@ def("bafo_fornalha", "Bafo da Fornalha", "O machado abre a boca e sopra fogo por
     fx(dim, "fendas:burst", up(c, 1), { color: BRASA, count: 40, speed: 9, size: 0.12 });
     flash(dim, up(c, 1), 15, 6);
     sound(dim, "random.explode", c, 0.9, 0.9);
-    for (const e of enemiesNear(dim, c, 3.2)) if (bate(e, d * 0.6, 30)) empurra(e, norm(sub(e.location, p.location)), 0.8, 0.4);
+    for (const e of enemiesNear(dim, c, 3.2)) if (bate(e, d * 0.6, 30)) system.run(() => living(e) && empurra(e, norm(sub(e.location, p.location)), 0.8, 0.4));
   });
 });
 
@@ -188,9 +195,14 @@ def("mil_reflexos", "Mil Reflexos", "Seis cacos cercam o alvo e atacam um a um, 
     speedTrail(p, ESPELHO, 7);
     sound(dim, "item.trident.riptide_1", de, 0.8, 1.6);
     const ja = new Set<string>();
-    for (let k = 1; k <= 5; k++)
+    let ant = de;
+    for (let k = 1; k <= 6; k++)
       depois(p, k, () => {
-        for (const e of enemiesNear(dim, p.location, 2.1)) {
+        const w = sub(p.location, ant);
+        const perto = [0, 0.5, 1].flatMap((f) => enemiesNear(dim, em(ant, w.x * f, 0, w.z * f), 2.3));
+        ant = { ...p.location };
+        if (k < 4 && distXZ(ant, de) < 5) salta(p, dir, 1.3, 0.02);
+        for (const e of perto) {
           if (ja.has(e.id)) continue;
           ja.add(e.id);
           if (!bate(e, d * 0.6, 24)) continue;
