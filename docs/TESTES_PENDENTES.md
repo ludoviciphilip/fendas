@@ -281,3 +281,17 @@ Katanas: `/fendas:arsenal` (entrega também todas as especiais). Cinzas da katan
 
 ## Próxima versão: feixe da Cripta de Neve
 - [ ] O feixe verde-azulado sai do alto do portal e dá para ver de longe, de dia e à noite? Combina com o gelo?
+
+## 0.13.36: armaduras
+`/fendas:armaduras` libera todas as aparências, entrega materiais e abre o ferreiro. `/fendas:armaduras <conjunto>` veste um conjunto
+(`couro malha ferro ouro diamante netherite rei_sitiado samurai_lua rosa_negra sol_morto cacador catedral inverno colosso dragao pistoleiro`).
+- [ ] **Primeiro de tudo:** a armadura aparece no corpo, de todos os lados, para você e para um amigo? Alguma peça gira ou fica fora do lugar?
+- [ ] Andar, correr, agachar, nadar e atacar: capa e abas acompanham? Pernas atravessam a saia? A espadona no ombro bate no elmo?
+- [ ] A asa do Caçador fica no ombro direito, e atravessa o corpo em algum golpe?
+- [ ] Em primeira pessoa a armadura não aparece no braço: incomoda?
+- [ ] Brilho: brasas do Netherite, halo do Sol Morto, vitrais da Catedral, núcleo do Colosso.
+- [ ] Zumbi e esqueleto com armadura continuam iguais ao Minecraft.
+- [ ] Aparência livre: vestir ferro e mostrar outro conjunto; esconder o elmo; sair e voltar ao mundo mantém a escolha.
+- [ ] Ferreiro do Santuário: posição, janela e forja. Seis materiais (duas vitórias) por conjunto está justo?
+- [ ] Habilidades com as quatro peças: Cerco, Maré de Lua, Espinhos, Calor Guardado, Revoar, Coro (com amigo), Geada Viva, Raiz de Pedra, Última Brasa, Dedo Leve.
+- [ ] Desempenho com vários jogadores de armadura e no Switch 2.

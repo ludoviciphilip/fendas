@@ -4,6 +4,7 @@
  * (Castelo em Ruínas, Forte de Bandidos, Torre do Mago). Disparo: scriptevent fendas:simdungeon
  * SÓ no mundo de teste (usa SimulatedPlayer, como test/sim.ts / sim_mundo_vivo.ts).
  */
+import { materialDoChefe } from "../realm/armaduras";
 import { BlockVolume, Dimension, Entity, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { living, log } from "../core/util";
@@ -221,6 +222,10 @@ export async function runSimDungeon(): Promise<void> {
             log(`[dungeon] ${type} inventário antes=[${before.join(",")}] depois=[${after.join(",")}]`);
             check(`${type}: recompensa entregue ao matar o chefe`, itemsAfter > itemsBefore, `${itemsBefore} -> ${itemsAfter}`);
             const lar = LAR_ESPECIAIS[bossSiteOf(siteId)?.kind ?? ""] ?? [];
+            const matC = materialDoChefe(bossSiteOf(siteId)?.kind ?? "");
+            const invM = p.getComponent("minecraft:inventory")!.container!;
+            const qtd = matC ? Array.from({ length: invM.size }, (_, i) => invM.getItem(i)).reduce((n, it) => n + (it?.typeId === matC ? it.amount : 0), 0) : -1;
+            check(`${siteId}: chefe entrega o material da armadura`, qtd >= 3, `${matC} x${qtd}`);
             check(`${type}: primeira vitória entrega uma arma especial do lugar`, after.some((s) => lar.some((id) => s.includes(id))), lar.join(" "));
             await wait(5);
             check(`${type}: estado "conquistado" marcado para a área`, isBossConquered(siteId), siteId);

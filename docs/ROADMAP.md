@@ -214,7 +214,9 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
 - **Armaduras, aprovado pelo Luis (2026-12-23):** 16 conjuntos, alvos em `docs/concept/armaduras/escolhidas/`. Caçador do Crepúsculo = máscara da esquerda
   no corpo do centro. Habilidade só com as quatro peças; aparência livre (veste um conjunto, mostra outro). Chefe de área entrega um material próprio
   e o ferreiro faz as peças; as armas continuam caindo direto.
-- **Falta na 0.13:** armaduras, espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
+- **Armaduras, feitas na 0.13.36, falta o Luis testar:** 16 conjuntos (`art/armaduras/`, `scripts/gen_armaduras.py`), dez habilidades, aparência livre
+  e ferreiro (`src/realm/armaduras.ts`). O desenho fica no jogador, não no item; por isso o brilho de encantamento não aparece nelas.
+- **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
