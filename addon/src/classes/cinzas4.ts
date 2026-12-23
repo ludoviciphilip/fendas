@@ -48,6 +48,38 @@ export function tipado(p: Player, e: Entity, d: number, tipo: string, postura: n
   if (living(e)) addPostureExt(e, postura);
   return true;
 }
+/**
+ * Golpes em sequência com dano garantido. O jogo descarta acertos com menos de meio segundo entre si, então o dano
+ * dos golpes rápidos fica guardado e sai a cada 10 ticks. `fim` = ticks até o golpe final, que sai na hora com o que sobrou.
+ */
+export function sequencia(p: Player, tipo: string, fim = 0) {
+  const m = new Map<string, { e: Entity; ult: number; d: number; post: number }>();
+  const tf = fim ? now() + fim : 0;
+  const entrega = (q: { e: Entity; ult: number; d: number; post: number }) => {
+    if (!q.d || !p.isValid || !living(q.e)) return;
+    if (!tipado(p, q.e, q.d, tipo, q.post)) return;
+    q.ult = now();
+    q.d = q.post = 0;
+    // o empurrão de cada acerto tiraria o alvo do resto da técnica
+    system.run(() => seguraPulo(q.e));
+  };
+  if (tf) system.runTimeout(() => m.forEach(entrega), fim + 8); // quem escapou do final ainda recebe o que já tinha levado
+  return (e: Entity, d: number, postura: number, ja = false): boolean => {
+    if (!living(e)) return false;
+    const t = now();
+    let q = m.get(e.id);
+    if (!q) m.set(e.id, (q = { e, ult: -99, d: 0, post: 0 }));
+    q.d += d;
+    q.post += postura;
+    const final = ja || (tf && t >= tf);
+    if (final || (t - q.ult >= 10 && (!tf || t + 10 <= tf))) entrega(q);
+    else if (!tf) {
+      const g = q;
+      system.runTimeout(() => now() - g.ult >= 10 && entrega(g), q.ult + 10 - t);
+    }
+    return true;
+  };
+}
 /** efeito que anda junto com alguma coisa */
 const leva = (v: Entity | undefined, q: Vector3) => {
   try {

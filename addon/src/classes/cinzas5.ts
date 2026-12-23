@@ -6,7 +6,7 @@ import { Entity, EntityDamageCause, Player, Vector3, system, world } from "@mine
 import { ABILITIES, Ability, potencia } from "./abilities";
 import { chao, depois, em, fere, ocupa, rumo } from "./golpe_util";
 import { salta } from "./cinzas2";
-import { jorro, tipado } from "./cinzas4";
+import { jorro, sequencia, tipado } from "./cinzas4";
 import { PROPRIAS, SKILLS } from "../build/memory";
 import { bonusArma, weaponKind } from "../build/scaling";
 import { hurtHooks } from "../combat/combat";
@@ -164,19 +164,12 @@ def({
     depois(p, 8, () => {
       const perto = alvo && living(alvo) && distXZ(alvo.location, p.location) <= 9;
       const c = chao(dim, perto ? { ...alvo.location } : em(p.location, dir.x * 5, 0, dir.z * 5));
-      const soma = new Map<string, number>();
-      const bate = (e: Entity, v: number, post: number) => {
-        // meio segundo de proteção do jogo: cada corte manda a soma até ali
-        const n = (soma.get(e.id) ?? 0) + v;
-        soma.set(e.id, n);
-        return tipado(p, e, n, "arcano", post);
-      };
+      const bate = sequencia(p, "arcano", 27);
       vfx(dim, "corte_flor", em(p.location, dir.x * 0.5, 1.2, dir.z * 0.5), dir, { rola: 60, tam: 1.1 });
       fx(dim, "fendas:circle", up(c, 0.06), { color: FLOR, radius: 3, life: 1.1 });
       sound(dim, "item.trident.throw", p.location, 1, 1.4);
       for (let i = 0; i < 10; i++)
         depois(p, 2 + i * 2, () => {
-          if (i === 5) soma.clear();
           const a = i * 2.4, r = 0.4 + (i % 3) * 0.7;
           vfx(dim, i % 3 ? "risco_flor" : "risco_aco", em(c, Math.cos(a) * r, 0.7 + (i % 4) * 0.35, Math.sin(a) * r), lado(), { rola: acaso(), tam: 1.2 + (i % 2) * 0.35 });
           sound(dim, "item.trident.hit", c, 0.45, 1.4 + (i % 5) * 0.12);
@@ -196,7 +189,6 @@ def({
         vfx(dim, "petalas", up(c, 1.4), dir, { tam: 1.35 });
         vfx(dim, "petalas", up(c, 1), { x: dir.z, y: 0, z: -dir.x }, { tam: 0.9 });
         flash(dim, up(c, 1), 13, 4);
-        soma.clear();
         depois(p, 5, () => {
           for (const e of enemiesNear(dim, c, 3.3)) if (bate(e, d * 4, 20)) jorro(e, FLOR, 24);
           sound(dim, "block.amethyst_block.chime", c, 1, 1.2);

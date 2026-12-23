@@ -6,7 +6,7 @@ import { Entity, Player, Vector3, system } from "@minecraft/server";
 import { ABILITIES, enemiesAlong, potencia, rayReach } from "./abilities";
 import { TAU, chao, depois, em, empurra, ocupa, roda, rumo } from "./golpe_util";
 import { leque, salta } from "./cinzas2";
-import { jorro, tipado } from "./cinzas4";
+import { jorro, sequencia } from "./cinzas4";
 import { PROPRIAS } from "../build/memory";
 import { hurtHooks } from "../combat/combat";
 import { playAct } from "../combat/anim";
@@ -51,23 +51,6 @@ const def = (id: string, name: string, desc: string, st: number, cd: number, cas
       return true;
     },
   });
-/** golpes seguidos com tipo próprio: por meio segundo o jogo só deixa passar o que exceder o último dano */
-function serie(p: Player, tipo: string) {
-  const m = new Map<string, { t0: number; soma: number }>();
-  return (e: Entity, d: number, postura: number) => {
-    let q = m.get(e.id);
-    if (!q || now() - q.t0 >= 10) m.set(e.id, (q = { t0: now(), soma: 0 }));
-    q.soma += d;
-    if (!tipado(p, e, q.soma, tipo, postura)) return false;
-    // o empurrão de cada acerto tiraria o alvo do resto da técnica; os que jogam longe empurram depois disto
-    system.run(() => {
-      try {
-        if (living(e)) e.clearVelocity();
-      } catch {}
-    });
-    return true;
-  };
-}
 /** onde a técnica cai: no alvo, se estiver a até `max` blocos; senão, à frente */
 function lugar(p: Player, max: number, frente: number) {
   const { dir, alvo } = rumo(p);
@@ -78,7 +61,7 @@ function lugar(p: Player, max: number, frente: number) {
 // ======================= Rosa Negra =======================
 def("jardim_suplicante", "Jardim Suplicante", "Crava a espada, e um roseiral prende quem estiver a até 4 blocos do alvo. Ao arrancar a lâmina, a rosa se abre e devolve vida a você.", 42, 420, (p, d) => {
   const dim = p.dimension;
-  const bate = serie(p, "trevas");
+  const bate = sequencia(p, "trevas", 34);
   playAct(p, "s_rosa");
   ocupa(p, 40);
   sound(dim, "block.sweet_berry_bush.place", p.location, 1, 0.6);
@@ -123,7 +106,7 @@ def("jardim_suplicante", "Jardim Suplicante", "Crava a espada, e um roseiral pre
 // ======================= Goela da Fornalha =======================
 def("bafo_fornalha", "Bafo da Fornalha", "O machado abre a boca e sopra fogo por um segundo e meio, até 7 blocos. Você pode virar o sopro. No fim, ele cospe uma explosão.", 45, 420, (p, d) => {
   const dim = p.dimension;
-  const bate = serie(p, "fogo");
+  const bate = sequencia(p, "fogo", 41);
   playAct(p, "a_bafo");
   ocupa(p, 46);
   sound(dim, "mob.enderdragon.growl", p.location, 0.6, 1.5);
@@ -164,7 +147,7 @@ hurtHooks.push((ev) => {
 });
 def("mil_reflexos", "Mil Reflexos", "Seis cacos cercam o alvo e atacam um a um, enquanto você não pode ser ferido. Depois, você atravessa o último reflexo com uma estocada.", 40, 420, (p, d) => {
   const dim = p.dimension;
-  const bate = serie(p, "arcano");
+  const bate = sequencia(p, "arcano", 26);
   playAct(p, "d_reflexo");
   ocupa(p, 32);
   sound(dim, "block.amethyst_block.resonate", p.location, 1, 1.4);
@@ -219,7 +202,7 @@ def("mil_reflexos", "Mil Reflexos", "Seis cacos cercam o alvo e atacam um a um, 
 // ======================= Ceifadora do Inverno =======================
 def("ultima_nevasca", "Última Nevasca", "Dois giros espalham o inverno até 7 blocos e congelam quem for tocado. Quando a foice crava no chão, todo o gelo se parte de uma vez.", 46, 460, (p, d) => {
   const dim = p.dimension;
-  const bate = serie(p, "gelo");
+  const bate = sequencia(p, "gelo", 28);
   playAct(p, "h_nevasca");
   ocupa(p, 34);
   sound(dim, "mob.breeze.inhale", p.location, 1, 0.7);
@@ -265,7 +248,7 @@ def("ultima_nevasca", "Última Nevasca", "Dois giros espalham o inverno até 7 b
 // ======================= Punho do Colosso =======================
 def("mao_gigante", "Mão do Gigante", "Bate no chão e chama o dono do punho: a mão despenca sobre o alvo, até 10 blocos longe, e depois sobe da terra e joga todos para o alto.", 48, 480, (p, d) => {
   const dim = p.dimension;
-  const bate = serie(p, "fisico");
+  const bate = sequencia(p, "fisico");
   playAct(p, "m_gigante");
   ocupa(p, 34);
   depois(p, 8, () => {
@@ -303,7 +286,7 @@ def("mao_gigante", "Mão do Gigante", "Bate no chão e chama o dono do punho: a 
 // ======================= Espinha do Dragão =======================
 def("folego_dragao", "Fôlego do Último Dragão", "O crânio se solta da lança e voa 15 blocos. Quem ele morde é arrastado até o fim, onde tudo explode.", 42, 400, (p, d) => {
   const dim = p.dimension;
-  const bate = serie(p, "fogo");
+  const bate = sequencia(p, "fogo", 25);
   playAct(p, "sp_dragao");
   ocupa(p, 27);
   fx(dim, "fendas:converge", up(p.location, 1.3), { color: SANGUE, radius: 2.4, life: 0.4, count: 40 });
@@ -347,7 +330,7 @@ def("folego_dragao", "Fôlego do Último Dragão", "O crânio se solta da lança
       fx(dim, "fendas:shards", c, { color: [0.93, 0.87, 0.74, 1], count: 30, speed: 8, size: 0.18 });
       flash(dim, c, 15, 6);
       sound(dim, "random.explode", c, 1, 0.8);
-      for (const e of enemiesNear(dim, em(pos, 0, -1, 0), 3.6)) if (bate(e, d * 0.75, 32)) system.run(() => living(e) && empurra(e, dir, 0.2, 0.6));
+      for (const e of enemiesNear(dim, em(pos, 0, -1, 0), 3.6)) if (bate(e, d * 0.75, 32, true)) system.run(() => living(e) && empurra(e, dir, 0.2, 0.6));
     };
     voa(1);
   });
@@ -356,7 +339,7 @@ def("folego_dragao", "Fôlego do Último Dragão", "O crânio se solta da lança
 // ======================= Coral Abissal =======================
 def("abismo_sobe", "O Abismo Sobe", "Bate a haste no chão, e tentáculos agarram quem estiver a até 4 blocos do alvo. Um gêiser ergue todos no fim.", 44, 440, (p, d) => {
   const dim = p.dimension;
-  const bate = serie(p, "tempestade");
+  const bate = sequencia(p, "tempestade", 34);
   playAct(p, "t_abismo");
   ocupa(p, 38);
   sound(dim, "ambient.underwater.enter", p.location, 1, 0.7);
@@ -404,7 +387,7 @@ def("abismo_sobe", "O Abismo Sobe", "Bate a haste no chão, e tentáculos agarra
 // ======================= Asa e Osso =======================
 def("revoada", "Revoada do Crepúsculo", "Atira para o céu, e a asa se desfaz em nove pássaros de luz que caçam os inimigos próximos. Não gasta flechas.", 38, 400, (p, d) => {
   const dim = p.dimension;
-  const bate = serie(p, "fogo");
+  const bate = sequencia(p, "fogo");
   playAct(p, "arte_estelar");
   mirando.set(p.id, now() + 34);
   ocupa(p, 32);
@@ -452,7 +435,7 @@ def("revoada", "Revoada do Crepúsculo", "Atira para o céu, e a asa se desfaz e
 const NOTAS = [1, 1.26, 1.5, 1.68, 1];
 def("tocata", "Tocata", "Cinco acordes de luz, cada um atravessando tudo à frente por 16 blocos. O último é o mais largo e o mais forte. Não gasta munição.", 44, 440, (p, d) => {
   const dim = p.dimension;
-  const bate = serie(p, "sagrado");
+  const bate = sequencia(p, "sagrado", 34);
   playAct(p, "g_tocata");
   mirando.set(p.id, now() + 46);
   ocupa(p, 42);
