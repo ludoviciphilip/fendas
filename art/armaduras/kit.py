@@ -21,6 +21,9 @@ OSSOS = {"root": (None, [0, 0, 0]), "waist": ("root", [0, 12, 0]), "body": ("wai
          "cauda": ("body", [0, 12.5, 2.6])}  # cauda: pano longo atrás, da cintura ao chão (cortes femininos)
 
 
+SAIA_CURTA = {"cacador_f"}   # cortes femininos em que cada lado da saia acompanha a perna
+
+
 # ---------------------------------------------------------------- cor e materiais
 # material: f(face, u, v, W, H) -> (r,g,b) | ((r,g,b), True = brilha) | None = furo
 def hexc(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -201,9 +204,15 @@ class Armadura:
         for i, f, ch in faces: uv[i][f] = {"uv": list(lugar[ch]), "uv_size": [ch[0], ch[1]]}
         return cor, luz, uv, lado
 
+    @property
+    def saia_inteira(self):
+        """vestido longo: as duas metades da saia ficam no quadril e se movem juntas. Presas às pernas, o vestido se partia ao andar"""
+        return self.nome.endswith("_f") and self.nome not in SAIA_CURTA
+
     def geometria(self, peca, uv, lado):
         ossos = []
         for n, (pai, piv) in OSSOS.items():
+            if n in ("saia_r", "saia_l") and self.saia_inteira: pai, piv = "root", [0, 12, 0]
             cs = []
             for c, q in zip(self.cubos, uv):
                 if c["osso"] != n or (peca and c["peca"] != peca): continue
@@ -227,7 +236,7 @@ def _rot(rx, ry, rz):
 
 
 def previa(pares, vistas=(28, 0, 90, 180, 208), alto=560, inclina=10, fundo=(140, 140, 140), pose=None, centro=19.5, vao=47.0):
-    """pares = [(geometria, textura)], todos com os ossos do jogador; pose = {osso: (rx, ry, rz)}"""
+    """pares = [(geometria, textura)], todos com os ossos do jogador; pose = {osso: (rx, ry, rz[, ex, ey, ez])}"""
     pose, esc, larg = pose or {}, alto / vao, int(alto * .86)
     tela = np.zeros((alto, larg * len(vistas), 3)); tela[:] = fundo
     for n, yaw in enumerate(vistas):
@@ -237,7 +246,7 @@ def previa(pares, vistas=(28, 0, 90, 180, 208), alto=560, inclina=10, fundo=(140
             fx = T.shape[1] / G["description"].get("texture_width", 64)
             def mundo(nome):
                 if nome not in mem:
-                    b = por_nome[nome]; pv = np.array(b["pivot"], float); r = pose.get(nome, (0, 0, 0)); M = _rot(-r[0], r[1], -r[2]); t = pv - M @ pv
+                    b = por_nome[nome]; pv = np.array(b["pivot"], float); r = pose.get(nome, (0, 0, 0)); M = _rot(-r[0], r[1], -r[2]) @ np.diag(r[3:6] if len(r) > 3 else (1, 1, 1)); t = pv - M @ pv
                     if b.get("parent") in por_nome: P, q = mundo(b["parent"]); M, t = P @ M, P @ t + q
                     mem[nome] = (M, t)
                 return mem[nome]

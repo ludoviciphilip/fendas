@@ -251,6 +251,12 @@
       "fendas_arm_passada": "!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && (query.property('fendas:arm_calca') == 17 || query.property('fendas:arm_calca') == 18 || query.property('fendas:arm_calca') == 19 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 21 || query.property('fendas:arm_calca') == 22 || query.property('fendas:arm_calca') == 24 || query.property('fendas:arm_calca') == 25 || query.property('fendas:arm_calca') == 26 || query.property('fendas:arm_calca') == 27)"
      },
      {
+      "fendas_arm_saia_inteira": "!variable.is_first_person && (query.property('fendas:arm_calca') == 17 || query.property('fendas:arm_calca') == 18 || query.property('fendas:arm_calca') == 19 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 21 || query.property('fendas:arm_calca') == 22 || query.property('fendas:arm_calca') == 24 || query.property('fendas:arm_calca') == 25 || query.property('fendas:arm_calca') == 26 || query.property('fendas:arm_calca') == 27)"
+     },
+     {
+      "fendas_arm_saia_solta": "!variable.is_first_person && !(query.property('fendas:arm_calca') == 17 || query.property('fendas:arm_calca') == 18 || query.property('fendas:arm_calca') == 19 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 21 || query.property('fendas:arm_calca') == 22 || query.property('fendas:arm_calca') == 24 || query.property('fendas:arm_calca') == 25 || query.property('fendas:arm_calca') == 26 || query.property('fendas:arm_calca') == 27)"
+     },
+     {
       "fendas_arm_pano": "!variable.is_first_person"
      }
     ],
@@ -338,7 +344,9 @@
     "third_person_melee_spear_attack": "animation.player.melee_spear_attack",
     "third_person_melee_spear_controller": "controller.animation.player.melee_spear",
     "fendas_arm_pano": "animation.fendas.arm_pano",
-    "fendas_arm_passada": "animation.fendas.arm_passada"
+    "fendas_arm_passada": "animation.fendas.arm_passada",
+    "fendas_arm_saia_inteira": "animation.fendas.arm_saia_inteira",
+    "fendas_arm_saia_solta": "animation.fendas.arm_saia_solta"
    },
    "render_controllers": [
     {

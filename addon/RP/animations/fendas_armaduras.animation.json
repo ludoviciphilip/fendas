@@ -11,6 +11,18 @@
       "math.sin(query.life_time * 47.0) * 1.2"
      ]
     },
+    "cauda": {
+     "rotation": [
+      "(query.is_sneaking ? -28.0 : 0.0) + math.clamp(query.modified_move_speed, 0.0, 1.0) * 9.0 + math.sin(query.life_time * 65.0) * 1.2",
+      "math.sin(query.life_time * 45.0) * 1.5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_saia_solta": {
+   "loop": true,
+   "bones": {
     "saia_r": {
      "rotation": [
       "math.sin(query.life_time * 60.0) * 0.8",
@@ -24,12 +36,34 @@
       0,
       "math.clamp(query.modified_move_speed, 0.0, 1.0) * -3.0"
      ]
-    },
-    "cauda": {
+    }
+   }
+  },
+  "animation.fendas.arm_saia_inteira": {
+   "loop": true,
+   "bones": {
+    "saia_r": {
      "rotation": [
-      "math.clamp(query.modified_move_speed, 0.0, 1.0) * 9.0 + math.sin(query.life_time * 65.0) * 1.2",
-      "math.sin(query.life_time * 45.0) * 1.5",
-      0
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.5 + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ],
+     "scale": [
+      "1.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 0.06",
+      1.0,
+      "1.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * (0.05 + 0.2 * math.min(1.0, math.abs(math.cos(query.modified_distance_moved * 38.17)) * 1.6))"
+     ]
+    },
+    "saia_l": {
+     "rotation": [
+      "(query.is_riding ? -68.0 : (query.is_sneaking ? -28.0 : 0.0) + math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.5 + math.sin(query.life_time * 60.0) * 0.6)",
+      0,
+      "math.cos(query.modified_distance_moved * 38.17) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.6"
+     ],
+     "scale": [
+      "1.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 0.06",
+      1.0,
+      "1.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * (0.05 + 0.2 * math.min(1.0, math.abs(math.cos(query.modified_distance_moved * 38.17)) * 1.6))"
      ]
     }
    }
@@ -39,14 +73,14 @@
    "bones": {
     "rightLeg": {
      "rotation": [
-      "this * -0.65",
+      "math.clamp((this + (query.is_sneaking ? 28.0 : 0.0)) * 0.35, -((query.property('fendas:arm_calca') == 17) * 10.0 + (query.property('fendas:arm_calca') == 18) * 10.0 + (query.property('fendas:arm_calca') == 19) * 7.0 + (query.property('fendas:arm_calca') == 20) * 14.0 + (query.property('fendas:arm_calca') == 21) * 12.0 + (query.property('fendas:arm_calca') == 22) * 10.0 + (query.property('fendas:arm_calca') == 24) * 12.0 + (query.property('fendas:arm_calca') == 25) * 14.0 + (query.property('fendas:arm_calca') == 26) * 8.0 + (query.property('fendas:arm_calca') == 27) * 9.0), ((query.property('fendas:arm_calca') == 17) * 10.0 + (query.property('fendas:arm_calca') == 18) * 10.0 + (query.property('fendas:arm_calca') == 19) * 7.0 + (query.property('fendas:arm_calca') == 20) * 14.0 + (query.property('fendas:arm_calca') == 21) * 12.0 + (query.property('fendas:arm_calca') == 22) * 10.0 + (query.property('fendas:arm_calca') == 24) * 12.0 + (query.property('fendas:arm_calca') == 25) * 14.0 + (query.property('fendas:arm_calca') == 26) * 8.0 + (query.property('fendas:arm_calca') == 27) * 9.0)) - (query.is_sneaking ? 28.0 : 0.0) - this",
       0,
       0
      ]
     },
     "leftLeg": {
      "rotation": [
-      "this * -0.65",
+      "math.clamp((this + (query.is_sneaking ? 28.0 : 0.0)) * 0.35, -((query.property('fendas:arm_calca') == 17) * 10.0 + (query.property('fendas:arm_calca') == 18) * 10.0 + (query.property('fendas:arm_calca') == 19) * 7.0 + (query.property('fendas:arm_calca') == 20) * 14.0 + (query.property('fendas:arm_calca') == 21) * 12.0 + (query.property('fendas:arm_calca') == 22) * 10.0 + (query.property('fendas:arm_calca') == 24) * 12.0 + (query.property('fendas:arm_calca') == 25) * 14.0 + (query.property('fendas:arm_calca') == 26) * 8.0 + (query.property('fendas:arm_calca') == 27) * 9.0), ((query.property('fendas:arm_calca') == 17) * 10.0 + (query.property('fendas:arm_calca') == 18) * 10.0 + (query.property('fendas:arm_calca') == 19) * 7.0 + (query.property('fendas:arm_calca') == 20) * 14.0 + (query.property('fendas:arm_calca') == 21) * 12.0 + (query.property('fendas:arm_calca') == 22) * 10.0 + (query.property('fendas:arm_calca') == 24) * 12.0 + (query.property('fendas:arm_calca') == 25) * 14.0 + (query.property('fendas:arm_calca') == 26) * 8.0 + (query.property('fendas:arm_calca') == 27) * 9.0)) - (query.is_sneaking ? 28.0 : 0.0) - this",
       0,
       0
      ]

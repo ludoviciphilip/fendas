@@ -38,7 +38,9 @@ ESPECIAIS = {
 # cortes femininos (art/armaduras/<id>_f.py): só desenho; item, proteção e habilidade são os do conjunto. Número também nunca muda
 FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedral_f": 20, "inverno_f": 21, "dragao_f": 22, "cacador_f": 23,
              "pistoleiro_f": 24, "colosso_f": 25, "rei_sitiado_f": 26, "rei_sitiado_2_f": 27}
-CURTOS = {"cacador_f"}   # saia curta: anda com a passada inteira
+# graus: o máximo que a perna abre dentro de cada vestido longo sem furar o pano (medido na prévia, com o pano 25% mais fundo no auge do passo)
+PASSO = {"rosa_negra_f": 10, "samurai_lua_f": 10, "sol_morto_f": 7, "catedral_f": 14, "inverno_f": 12, "dragao_f": 10, "pistoleiro_f": 12, "colosso_f": 14, "rei_sitiado_f": 8, "rei_sitiado_2_f": 9}
+CURTOS = kit.SAIA_CURTA   # anda com a passada inteira
 # material: (nome, chefe que entrega, cores do ícone: escura, média, clara, brilho)
 MATERIAIS = {
     "coracao_geada": ("Coração de Geada", "guardiao_gelo", ("1d3a5c", "5b9cc9", "bfe6f7", "ffffff")),
@@ -156,16 +158,26 @@ def main():
         "saia_r": {"rotation": ["math.sin(query.life_time * 60.0) * 0.8", 0, "math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0"]},
         "saia_l": {"rotation": ["math.sin(query.life_time * 60.0 + 90.0) * 0.8", 0, "math.clamp(query.modified_move_speed, 0.0, 1.0) * -3.0"]}}}}})
     D["animations"]["fendas_arm_pano"] = "animation.fendas.arm_pano"
-    # vestido longo: as pernas dão só 35% da passada, ou atravessam o pano. A velocidade não muda
+    # vestido longo: a saia é uma peça só, presa ao quadril (kit.saia_inteira), e as pernas andam por dentro dela, com passo curto
     longos = [v for i, v in fem.items() if i not in CURTOS]
+    q = "query.property('fendas:arm_calca')"
+    longo = "(" + " || ".join(f"{q} == {v}" for v in longos) + ")"
     if longos:
-        f = RP / "animations/fendas_armaduras.animation.json"; an = json.loads(f.read_text())
-        an["animations"]["animation.fendas.arm_pano"]["bones"]["cauda"] = {"rotation": ["math.clamp(query.modified_move_speed, 0.0, 1.0) * 9.0 + math.sin(query.life_time * 65.0) * 1.2", "math.sin(query.life_time * 45.0) * 1.5", 0]}
-        an["animations"]["animation.fendas.arm_passada"] = {"loop": True, "bones": {o: {"rotation": ["this * -0.65", 0, 0]} for o in ("rightLeg", "leftLeg")}}
+        f = RP / "animations/fendas_armaduras.animation.json"; an = json.loads(f.read_text()); AN = an["animations"]; B = AN["animation.fendas.arm_pano"]["bones"]
+        AN["animation.fendas.arm_saia_solta"] = {"loop": True, "bones": {o: B.pop(o) for o in ("saia_r", "saia_l")}}
+        # agachado, o jogo inclina o corpo todo 28 graus e desvira as pernas; o pano desvira junto. Montado, ele acompanha as pernas
+        desvira, anda = "(query.is_sneaking ? -28.0 : 0.0)", "math.clamp(query.modified_move_speed, 0.0, 1.0)"
+        B["cauda"] = {"rotation": [f"{desvira} + {anda} * 9.0 + math.sin(query.life_time * 65.0) * 1.2", "math.sin(query.life_time * 45.0) * 1.5", 0]}
+        pano = {"rotation": [f"(query.is_riding ? -68.0 : {desvira} + {anda} * 2.5 + math.sin(query.life_time * 60.0) * 0.6)", 0, f"math.cos(query.modified_distance_moved * 38.17) * {anda} * 1.6"],
+                "scale": [f"1.0 + {anda} * 0.06", 1.0, f"1.0 + {anda} * (0.05 + 0.2 * math.min(1.0, math.abs(math.cos(query.modified_distance_moved * 38.17)) * 1.6))"]}
+        AN["animation.fendas.arm_saia_inteira"] = {"loop": True, "bones": {"saia_r": pano, "saia_l": pano}}
+        base = "(query.is_sneaking ? 28.0 : 0.0)"
+        lim = "(" + " + ".join(f"({q} == {v}) * {PASSO[i]}.0" for i, v in fem.items() if i not in CURTOS) + ")"
+        AN["animation.fendas.arm_passada"] = {"loop": True, "bones": {o: {"rotation": [f"math.clamp((this + {base}) * 0.35, -{lim}, {lim}) - {base} - this", 0, 0]} for o in ("rightLeg", "leftLeg")}}
         w(f, an)
-        D["animations"]["fendas_arm_passada"] = "animation.fendas.arm_passada"
-        q = "query.property('fendas:arm_calca')"
-        D["scripts"]["animate"].append({"fendas_arm_passada": f"!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && ({' || '.join(f'{q} == {v}' for v in longos)})"})
+        for n in ("passada", "saia_inteira", "saia_solta"): D["animations"][f"fendas_arm_{n}"] = f"animation.fendas.arm_{n}"
+        D["scripts"]["animate"] += [{"fendas_arm_passada": f"!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && {longo}"},
+                                    {"fendas_arm_saia_inteira": f"!variable.is_first_person && {longo}"}, {"fendas_arm_saia_solta": f"!variable.is_first_person && !{longo}"}]
     D["scripts"]["animate"].append({"fendas_arm_pano": "!variable.is_first_person"})
     ent_p.write_text(json.dumps(ent, indent=1))
     # ---- tabela do jogo
