@@ -59,6 +59,21 @@ def costas(f, u, v, W, H):
     return aco3(f, u, v, W, H)
 
 
+def _desencontra(A):
+    """empurra .05 para fora toda face que caia no mesmo plano de outra (mesmo osso, caixas sem giro), para não piscar"""
+    C = [c for c in A.cubos if not c["giro"]]
+    for _ in range(12):
+        mexeu = False
+        for i, a in enumerate(C):
+            for b in C[i + 1:]:
+                if a["osso"] != b["osso"]: continue
+                for k in range(3):
+                    if not all(min(a["ate"][j], b["ate"][j]) - max(a["de"][j], b["de"][j]) > .05 for j in range(3) if j != k): continue
+                    for lado, s in (("de", -1), ("ate", 1)):
+                        if abs(a[lado][k] - b[lado][k]) < .045: b[lado][k] = a[lado][k] + s * .05; mexeu = True
+        if not mexeu: return
+
+
 def monta(A):
     c, p = A.caixa, A.par
 
@@ -172,3 +187,4 @@ def monta(A):
     p("bota", "rightLeg", (-4.6, 5.4, -3.25), (-.14, 6.4, 2.8), liso(OURO))
     p("bota", "rightLeg", (-4.55, 1.7, -3.3), (-.16, 2.6, 2.75), liso(OURO2))
     p("bota", "rightLeg", (-4.55, 0, -4.3), (-.18, 1.65, 2.7), aco)
+    _desencontra(A)

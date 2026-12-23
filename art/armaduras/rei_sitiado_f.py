@@ -61,6 +61,21 @@ def filete(base, cor=OURO2):
     return lambda f, u, v, W, H: c if f not in ("up", "down") and v in (0, H - 1) else base(f, u, v, W, H)
 
 
+def _desencontra(A):
+    """empurra .05 para fora toda face que caia no mesmo plano de outra (mesmo osso, caixas sem giro), para não piscar"""
+    C = [c for c in A.cubos if not c["giro"]]
+    for _ in range(12):
+        mexeu = False
+        for i, a in enumerate(C):
+            for b in C[i + 1:]:
+                if a["osso"] != b["osso"]: continue
+                for k in range(3):
+                    if not all(min(a["ate"][j], b["ate"][j]) - max(a["de"][j], b["de"][j]) > .05 for j in range(3) if j != k): continue
+                    for lado, s in (("de", -1), ("ate", 1)):
+                        if abs(a[lado][k] - b[lado][k]) < .045: b[lado][k] = a[lado][k] + s * .05; mexeu = True
+        if not mexeu: return
+
+
 def monta(A):
     c, p = A.caixa, A.par
 
@@ -173,3 +188,4 @@ def monta(A):
     p("bota", "rightLeg", (-4.6, 5.6, -2.75), (-.12, 6.8, 2.75), aco2)
     p("bota", "rightLeg", (-3.95, 0, -5.5), (-.5, 2.0, -2.5), couro("30231d"))
     p("bota", "rightLeg", (-3.7, 2.0, -3.4), (-.75, 3.2, -2.55), aco)
+    _desencontra(A)
