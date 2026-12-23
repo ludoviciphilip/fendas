@@ -4,6 +4,7 @@ import { COL, alive, broadcast, fx, dealDamage, distXZ, log, msg, now, particle,
 import { addXp } from "../combat/state";
 import { hurtHooks } from "../combat/combat";
 import { DISSIDENTES } from "../world/dissidentes_dados";
+import { FAIXAS, faixaDoTipo, vesteFaixa } from "./faixas";
 
 export interface MobKind {
   name: string;
@@ -200,7 +201,7 @@ export function nemesisVictory(killer: Entity, victim: Player) {
 }
 
 // --------------- spawn ---------------
-export function spawnMob(dim: Dimension, kind: string, loc: Vector3, extra?: { hpmul?: number; dmgmul?: number; tag?: string; name?: string }): Entity | undefined {
+export function spawnMob(dim: Dimension, kind: string, loc: Vector3, extra?: { hpmul?: number; dmgmul?: number; tag?: string; name?: string; couraca?: number }): Entity | undefined {
   const k = MOBS[kind];
   if (!k) return undefined;
   let e: Entity;
@@ -213,11 +214,10 @@ export function spawnMob(dim: Dimension, kind: string, loc: Vector3, extra?: { h
   e.addTag("fendas_mob");
   if (extra?.tag) e.addTag(extra.tag);
   e.setDynamicProperty("fendas:kind", kind);
-  e.setDynamicProperty("fendas:hpmul", k.hpmul * (extra?.hpmul ?? 1));
-  e.setDynamicProperty("fendas:dmgmul", k.dmgmul * (extra?.dmgmul ?? 1));
+  vesteFaixa(e, kind, k.hpmul * (extra?.hpmul ?? 1), k.dmgmul * (extra?.dmgmul ?? 1), extra?.couraca);
   e.setDynamicProperty("fendas:postmax", k.postmax);
   try {
-    e.nameTag = extra?.name ?? "§f" + k.name;
+    e.nameTag = extra?.name ?? FAIXAS[faixaDoTipo(kind)].cor + k.name;
   } catch {}
   for (const [eff, amp] of k.effects ?? []) {
     try {
@@ -228,7 +228,7 @@ export function spawnMob(dim: Dimension, kind: string, loc: Vector3, extra?: { h
 }
 
 export function spawnNemesis(dim: Dimension, n: Nemesis, loc: Vector3): Entity | undefined {
-  const e = spawnMob(dim, n.kind, loc, { hpmul: 4 + n.rank, dmgmul: 1.4 + 0.15 * n.rank, tag: "fendas_nomeado", name: nemesisLabel(n) });
+  const e = spawnMob(dim, n.kind, loc, { hpmul: 4 + n.rank, dmgmul: 1.4 + 0.15 * n.rank, tag: "fendas_nomeado", name: nemesisLabel(n), couraca: 3 });
   if (!e) return undefined;
   e.setDynamicProperty("fendas:nemesis", n.id);
   e.setDynamicProperty("fendas:postmax", 300);
@@ -287,7 +287,7 @@ export function startMobs() {
     }
     // XP
     let xp = 0;
-    if (custom) xp = custom.xp;
+    if (custom) xp = Math.round(custom.xp * FAIXAS[faixaDoTipo(kind)].xp);
     else if (isMonster) xp = XP_DEFAULT_MONSTER;
     if (isNemesis) xp = 150;
     if (dead.typeId === "fendas:zefira") xp = 0; // o boss distribui XP próprio

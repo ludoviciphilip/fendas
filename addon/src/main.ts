@@ -33,6 +33,7 @@ import "./classes/cinzas";
 import "./classes/proprias";
 import { ABILITIES, castSelected, cycleAbility, handSet, nativeUse, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
+import { startFaixas } from "./realm/faixas";
 import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startLairs, startRealm } from "./realm/arquipelago";
 import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
 import { startExpeditions } from "./dungeon/expedicao";
@@ -620,6 +621,7 @@ function start() {
   startReactions();
   startAbilities();
   startMobs();
+  startFaixas();
   startRealm();
   startLairs();
   startBoss();

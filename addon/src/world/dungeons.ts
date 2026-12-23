@@ -161,7 +161,8 @@ function bossTick() {
     } catch {}
     if (already) continue;
     if (!playersNear(d, site.arena, site.radius).length) continue;
-    const e = spawnMob(d, site.kind, site.arena, { tag: bossTag(site.siteId), hpmul: site.hpBoost ?? 1 });
+    const grupo = Math.max(1, playersNear(d, site.arena, 32).length);
+    const e = spawnMob(d, site.kind, site.arena, { tag: bossTag(site.siteId), hpmul: (site.hpBoost ?? 1) * (1 + 0.5 * (grupo - 1)), couraca: site.hpBoost ? 3 : undefined });
     if (e) {
       e.addTag("fendas_boss_arena");
       log("sala de chefe: spawn", site.siteId, site.kind, "@", Math.round(site.arena.x), Math.round(site.arena.z));
@@ -326,7 +327,7 @@ export const THEMES: DungeonTheme[] = [
     biomeAvoid: ["jungle", "snow", "frozen", "ice", "swamp"],
     palette: { wall: "minecraft:sandstone", floor: "minecraft:smooth_sandstone", accent: "minecraft:chiseled_sandstone", light: "minecraft:ochre_froglight" },
     miniboss: "verme_dunas",
-    hpBoost: 2.2, // verme_dunas não é miniboss "oficial" em enemies.ts — reforçado para servir de guardião da sala final
+    hpBoost: 6, // verme_dunas não é miniboss "oficial" em enemies.ts — reforçado para servir de guardião da sala final
     mobPool: ["esqueleto_ruina", "morto_ruina"],
     trapBlock: "minecraft:suspicious_sand",
     plants: [["minecraft:deadbush", 1]],

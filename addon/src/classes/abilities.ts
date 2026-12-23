@@ -25,6 +25,7 @@ import {
 } from "../core/util";
 import { getRT, maxMp, maxSt, spendMp, spendSt, total } from "../combat/state";
 import { addPostureExt, getMarks, hurtHooks } from "../combat/combat";
+import { ehForte } from "../realm/faixas";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { speedTrail } from "../combat/trails";
@@ -1009,7 +1010,7 @@ def({
     }
     anim(p, "cast_forward");
     const dim = p.dimension;
-    const elite = typeof t.getDynamicProperty("fendas:hpmul") === "number";
+    const elite = ehForte(t);
     const m = getMarks(t);
     m.markedUntil = now() + 50;
     if (elite) t.addEffect("slowness", 50, { amplifier: 2 });

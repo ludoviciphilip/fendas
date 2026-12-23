@@ -35,6 +35,7 @@ import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
 import { somDoCorte } from "./peso";
+import { avisaCouraca, couracaDe, passa } from "../realm/faixas";
 import { WEAPON_SCALING, bonusArma, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
 import { lockTarget, onSneakTap, toqueCancela, toqueComeca, toqueSolta } from "./lockon";
 import { guinadaDaCamera, viraParaAlvo } from "./camera_acao";
@@ -454,6 +455,14 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     if (t < m.markedUntil) mult *= 1.15;
     if (t < m.stunUntil) mult *= 1.3;
     ev.damage *= mult;
+    // couraça dos fortes (realm/faixas.ts): some com a postura quebrada; técnicas, magias e efeitos furam metade
+    const K = t < m.stunUntil ? 0 : couracaDe(target);
+    if (K > 0 && cause !== EntityDamageCause.override && cause !== EntityDamageCause.void) {
+      const antes = ev.damage;
+      const corpo = cause === EntityDamageCause.entityAttack || cause === EntityDamageCause.projectile;
+      ev.damage = passa(antes, corpo ? K : K / 2);
+      if (corpo && ev.damage < antes * 0.55) avisaCouraca(ap, target);
+    }
   } else if (target.typeId !== "minecraft:player") {
     // dano de outras fontes em inimigos marcados
     const m = marks.get(target.id);

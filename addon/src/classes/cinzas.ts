@@ -15,6 +15,7 @@ import { speedTrail } from "../combat/trails";
 import { flash } from "../core/light";
 import { COL, RGBA, add, alive, dealDamage, distXZ, enemiesNear, fx, line, living, msg, mul, norm, sound, sub, up } from "../core/util";
 import { vfx } from "../core/vfx";
+import { ehForte } from "../realm/faixas";
 
 const ACO: RGBA = [0.85, 0.92, 0.95, 1];
 const SANGUE: RGBA = [1, 0.3, 0.22, 1];
@@ -195,7 +196,7 @@ def({
       let d = abalado ? base * 2 : base;
       const h = t.getComponent("minecraft:health");
       const frac = h ? h.currentValue / h.effectiveMax : 1;
-      const elite = typeof t.getDynamicProperty("fendas:hpmul") === "number";
+      const elite = ehForte(t);
       let executou = false;
       if (frac <= 0.25) {
         if (elite) d = base * 2.5;

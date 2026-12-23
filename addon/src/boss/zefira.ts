@@ -31,6 +31,7 @@ import {
 } from "../core/util";
 import { BELL_POS, PILLARS, TRONO, arqDim } from "../realm/arquipelago";
 import { hurtHooks } from "../combat/combat";
+import { vesteFaixa } from "../realm/faixas";
 import { launch } from "../combat/projectiles";
 import { spawnMob, rewardItems } from "../realm/mobs";
 import { addXp } from "../combat/state";
@@ -105,7 +106,7 @@ export function summonZefira(p?: Player): boolean {
     log("falha ao invocar Zéfira", String(err));
     return false;
   }
-  e.setDynamicProperty("fendas:hpmul", 1 + 0.6 * (n - 1));
+  vesteFaixa(e, "zefira", 1 + 0.6 * (n - 1), 1);
   e.setDynamicProperty("fendas:postmax", 400);
   e.addTag("fendas_inimigo");
   try {

@@ -980,9 +980,15 @@ const BEAST_CHANCE: Record<string, number> = {
   urso_musgo: 0.022, // selva / lush
   verme_dunas: 0.05, // deserto
 };
-/** mini-chefe: fica raro mesmo — guardiao_gelo em bioma nevado, ~1x a cada ~20min */
-const MINIBOSS_CHANCE_SNOWY = 1 / 240;
-const MINIBOSS_CAP_PER_PLAYER = 1;
+/** elites soltos desde o primeiro dia (0.13.28), ~1 a cada 10 min no bioma deles; o Colosso Oco já vem com o bando dos Ocos */
+const ELITES: { kind: string; biomas: string[]; quando: "dia" | "noite" | "sempre" }[] = [
+  { kind: "guardiao_gelo", biomas: ["snowy", "frozen", "ice", "grove"], quando: "sempre" },
+  { kind: "devorador_selva", biomas: ["jungle", "lush", "bamboo", "swamp"], quando: "sempre" },
+  { kind: "capitao_bandido", biomas: ["plains", "savanna", "meadow"], quando: "dia" },
+  { kind: "cleriga_corrompida", biomas: ["dark_forest", "roofed", "pale", "forest", "taiga"], quando: "noite" },
+];
+const ELITE_CHANCE = 1 / 120;
+export const elitesPara = (biome: string, night: boolean) => ELITES.filter((q) => (q.quando === "sempre" || (q.quando === "noite") === night) && q.biomas.some((b) => biome.includes(b))).map((q) => q.kind);
 
 function countNearbyOfKinds(dim: Dimension, loc: Vector3, r: number, kinds: string[]): number {
   try {
@@ -1056,12 +1062,12 @@ function spawnTick() {
       if (spot) spawnMob(dim, beast, spot, { tag: "fendas_beast" });
     }
 
-    // -------- mini-chefe raro: guardiao_gelo em bioma nevado --------
-    if ((biome.includes("snowy") || biome.includes("frozen") || biome.includes("ice")) && Math.random() < MINIBOSS_CHANCE_SNOWY) {
-      if (countNearbyOfKinds(dim, loc, 64, ["guardiao_gelo"]) < MINIBOSS_CAP_PER_PLAYER) {
-        const spot = pickSpawnSpot(dim, loc);
-        if (spot) spawnMob(dim, "guardiao_gelo", spot, { tag: "fendas_miniboss" });
-      }
+    // -------- elite solto: um por região, para fugir agora e voltar depois --------
+    const elites = elitesPara(biome, night);
+    if (elites.length && Math.random() < ELITE_CHANCE && countNearbyOfKinds(dim, loc, 96, ELITES.map((q) => q.kind)) < 1) {
+      const spot = pickSpawnSpot(dim, loc);
+      const kind = elites[rand.int(0, elites.length - 1)];
+      if (spot && spawnMob(dim, kind, spot, { tag: "fendas_miniboss" })) log(`elite solto: ${kind} @ ${Math.round(spot.x)} ${Math.round(spot.z)} (${biome})`);
     }
   }
 }
