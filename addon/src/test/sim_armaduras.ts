@@ -176,10 +176,19 @@ async function run() {
     }
     if (await veste("inverno")) {
       const e = await alvo(1.8);
-      e.addEffect("weakness", 200, { amplifier: 5 });
-      await wait(70);
-      const f = e.getEffect("slowness");
-      check("Geada Viva: deixa lento aos poucos", !!f && f.amplifier >= 1 && f.amplifier <= 2, f?.amplifier);
+      const nivel: string[] = [];
+      let max = -1, perto = 0;
+      for (let k = 0; k < 7; k++) {
+        await wait(10);
+        const dist = Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
+        const a = e.getEffect("slowness")?.amplifier ?? -1;
+        max = Math.max(max, a);
+        if (dist < 3.5) perto++;
+        nivel.push(`${dist.toFixed(1)}:${a}`);
+        // os golpes dele empurram o boneco: volta para perto
+        if (dist > 2.5) e.teleport({ x: p.location.x, y: p.location.y, z: p.location.z + 1.8 });
+      }
+      check("Geada Viva: deixa lento aos poucos", max >= 1 && max <= 2, `conjunto "${conjuntoDe(p)}", perto ${perto}/7, distância:nível ${nivel.join(" ")}`);
     }
     if (await veste("colosso")) {
       const e = await alvo();
