@@ -1,7 +1,7 @@
 /** Descanso e comida: a vida toda volta, também acima de 20. scriptevent fendas:simsustento */
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { GameMode, ItemStack, Player, system, world } from "@minecraft/server";
-import { getRT } from "../combat/state";
+import { applyVigor, getData, getRT } from "../combat/state";
 import { comeu, sustentoTeste } from "../core/sustento";
 import { health, log } from "../core/util";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
@@ -58,6 +58,22 @@ async function run() {
     (p as unknown as { useItemInSlot(n: number): boolean }).useItemInSlot(0);
     await wait(190);
     check("comer de verdade dispara a cura", h().currentValue > 28, `${h().currentValue.toFixed(1)}, fome ${fome.currentValue}`);
+    const d = getData(p);
+    d.bonus.vig = 18;
+    getRT(p).vigorApplied = -1;
+    applyVigor(p);
+    await wait(10);
+    const max = h().effectiveMax;
+    h().setCurrentValue(max);
+    getRT(p).vigorApplied = -1;
+    applyVigor(p);
+    await wait(10);
+    check("reaplicar o Vigor não custa vida", max > 40 && h().currentValue === max, `${h().currentValue} de ${max}`);
+    p.kill();
+    await wait(40);
+    (p as unknown as { respawn(): boolean }).respawn();
+    await wait(40);
+    check("renascer com a vida cheia", h().effectiveMax === max && h().currentValue === max, `${h().currentValue} de ${h().effectiveMax}`);
   } catch (e) {
     fails++;
     log("ERRO [simsustento]", String(e), (e as Error)?.stack ?? "");

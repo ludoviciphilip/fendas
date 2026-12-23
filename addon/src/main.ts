@@ -799,7 +799,7 @@ function start() {
     if (ev.initialSpawn) onJoin(ev.player);
     else {
       getRT(ev.player).vigorApplied = -1;
-      applyVigor(ev.player);
+      applyVigor(ev.player, true);
     }
   });
   world.beforeEvents.playerLeave.subscribe((ev) => {

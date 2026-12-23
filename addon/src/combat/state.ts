@@ -220,7 +220,8 @@ export function spendMp(p: Player, amount: number): boolean {
   return false;
 }
 
-export function applyVigor(p: Player) {
+/** `cheia`: ao renascer, a vida volta completa. Fora disso, tirar e pôr o bônus não pode custar vida (o jogo corta em 20) */
+export function applyVigor(p: Player, cheia = false) {
   const d = getData(p);
   const r = getRT(p);
   const extraHp = 2 * (total(d, "vig") - 1);
@@ -228,6 +229,15 @@ export function applyVigor(p: Player) {
   const has = p.getEffect("health_boost");
   if (r.vigorApplied === levels && (levels === 0 || (has && has.amplifier === levels - 1))) return;
   r.vigorApplied = levels;
+  const antes = p.getComponent("minecraft:health")?.currentValue ?? 0;
+  system.runTimeout(() => {
+    try {
+      const h = p.getComponent("minecraft:health");
+      if (!h || h.currentValue <= 0) return;
+      const quer = Math.min(h.effectiveMax, cheia ? h.effectiveMax : antes);
+      if (quer > h.currentValue) h.setCurrentValue(quer);
+    } catch {}
+  }, 2);
   try {
     p.removeEffect("health_boost");
     if (levels > 0) p.addEffect("health_boost", 20000000, { amplifier: levels - 1, showParticles: false });
