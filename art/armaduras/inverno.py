@@ -36,7 +36,7 @@ def pelo(cor, semente=0, corte=0):
 
 
 def capa(cor, semente, fundo):
-    base = pano(cor, 6, semente)
+    base = placa(cor, semente=semente)
     def p(f, u, v, W, H):
         col = base(f, u, v, W, H)
         if v > H * .7 and acaso("k", semente, u // 2, v // 2) < .22: col = tom(col, .1)
@@ -112,11 +112,16 @@ def monta(A):
     p("peito", "rightArm", (-9.6, 17, -3.1), (-7.4, 18.4, 3.1), gelo(GC, 28))
     p("peito", "rightArm", (-10.2, 16.4, -1.8), (-9, 19, -.7), gelo(GC, 29), [0, 0, -30], [-9.4, 16.6, -1.2])
     p("peito", "rightArm", (-8.7, 11.6, -2.5), (-3.9, 13.8, 2.5), aco)
-    # ---- capa marinho rasgada
-    c("peito", "capa", (-6.6, 9, 2.9), (6.6, 23.2, 3.45), capa(N, 1, 0))
-    c("peito", "capa", (-8.6, 2, 3.5), (.4, 15, 4.05), capa(N, 2, 9))
-    c("peito", "capa", (-.4, 2.6, 3.65), (8.6, 14.8, 4.2), capa(NC, 3, 9))
-    p("peito", "capa", (-9.4, 5, 2.6), (-6.4, 20, 3.2), capa(NE, 4, 7), [0, 0, -8], [-5.8, 20, 2.9])
+    # ---- capa marinho: um pano só dos ombros ao tornozelo, barra rasgada com dois furos
+    def furada(semente, fundo, furos=False):
+        base = capa(N, semente, fundo)
+        def f(face, u, v, W, H):
+            if furos and face in ("north", "south") and H * .7 < v < H * .84 and (u // 2, v // 2) in ((2, int(H * .76) // 2), (W // 2 - 3, int(H * .72) // 2)): return None
+            return base(face, u, v, W, H)
+        return f
+    c("peito", "capa", (-6.6, 12, 2.9), (6.6, 23.2, 3.45), capa(N, 1, 0))
+    c("peito", "capa", (-7.9, 2, 3.55), (7.9, 16, 4.1), furada(2, 9, True))
+    p("peito", "capa", (-9, 4, 2.7), (-6.3, 19, 3.25), furada(4, 9), [0, 0, -7], [-6.4, 19, 3])
     # ---- cintura, abas de aço e pano marinho
     c("calca", "body", (-4.3, 11.6, -2.45), (4.3, 13.2, 2.45), pn2)
     c("calca", "rightLeg", (-4.2, .4, -2.35), (.15, 12.1, 2.35), pano("333c4c", 4))

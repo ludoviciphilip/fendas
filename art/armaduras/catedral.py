@@ -99,6 +99,7 @@ EMBLEMA = ["OOOOOOOOOOOO",
            "  koOOOOok  ",
            "   koOOok   ",
            "    koOk    "]
+JANELA = ["  OO  ", " OooO ", "OoccoO", "OcssmO", "OcssmO", "OcssmO", "OcssmO", "OcssmO", "OOOOOO"]
 # metade direita do tabardo dourado (a esquerda é o espelho)
 TABARDO = ["eoomO", "eoomO", "eoOmO", "eomoO", "eomoO", "eomoO", "eomoO", "eomoO", "eomoO", "eomoO", "eomoO", "eomoO", "eomoO",
            "eomoO", "eomoO", "eoOoO", "eooOm", "eoooO", " eooo", "  eoo", "   eo"]
@@ -148,17 +149,17 @@ def monta(A):
     c("elmo", "head", (-1.1, 41.5, -.25), (1.1, 42.1, .25), oiro2)
     c("elmo", "head", (-9.5, 23.5, 4.9), (9.5, 42.5, 5.4), por(vazio, north=halo, south=halo))
     # ---- peito: corpo, três vitrais, traceria e gola
-    c("peito", "body", (-4.5, 13.3, -2.6), (4.5, 24.1, 2.6), por(mar, north=desenho(PEITO, CORES, base=mar)))
+    c("peito", "body", (-4.5, 13.3, -2.6), (4.5, 24.1, 2.6), por(mar, north=desenho(PEITO, CORES, base=mar), south=desenho(PEITO, CORES, base=mar)))
     c("peito", "body", (-4.8, 22.6, -3.2), (4.8, 23.9, -2.4), mar3)                # gola
     p("peito", "body", (-4.6, 22.4, -3.4), (-1.8, 22.9, -2.7), oiro)
     c("peito", "body", (-2.8, 16, -3.75), (2.8, 23.4, -3.3), vitral(VITRAL))
     c("peito", "body", (-2.6, 16, -3.3), (2.6, 21, -2.5), por(mar2, north=oiro))
     c("peito", "body", (-4.9, 12.5, -3), (4.9, 13.9, 3), oiro)                     # cinto
     p("peito", "body", (-4.9, 14, -3.15), (-3.3, 16.2, 3), mar2)
-    # costas: rosácea e pilastras
-    ROSA = ["  oOOo  ", " OkrrkO ", "OkarrakO", "OrryyrrO", "OrryyrrO", "OkarrakO", " OkrrkO ", "  oOOo  "]
-    c("peito", "body", (-2.6, 17.5, 2.55), (2.6, 22.7, 3.1), por(mar2, south=desenho(ROSA, CORES, "ry", vazio)))
-    p("peito", "body", (-4.3, 13.6, 2.5), (-3.2, 23.6, 3.3), oiro)
+    # costas (turnaround): vitral alto ao centro, janelas cegas dos lados, traceria em V
+    c("peito", "body", (-2.3, 17, 3.1), (2.3, 23.6, 3.6), por(vazio, south=desenho(VITRAL, CORES, "rRy")))
+    c("peito", "body", (-2.4, 16.8, 2.55), (2.4, 21.5, 3.1), por(mar2, south=oiro))
+    p("peito", "body", (-4.4, 17.2, 2.5), (-2.6, 23, 3.25), por(mar, south=desenho(JANELA, CORES)))
     # ---- ombros: telhado em degraus com arcos de ouro
     p("peito", "rightArm", (-10, 20.6, -3.3), (-3.9, 24.4, 3.3), por(mar, north=arcado(mar), west=arcado(mar), south=arcado(mar)))
     p("peito", "rightArm", (-9.5, 24.4, -2.9), (-4.9, 25.3, 2.9), mar3)
@@ -170,7 +171,8 @@ def monta(A):
     p("peito", "rightArm", (-9, 18.2, -2.7), (-4, 19.9, 2.7), mar2)
     p("peito", "rightArm", (-8.5, 16.6, -2.4), (-3.7, 18.3, 2.4), junta)
     p("peito", "rightArm", (-9.7, 16.3, -2.9), (-7.8, 18.4, 2.9), oiro)            # cotoveleira
-    p("peito", "rightArm", (-9, 12.6, -2.7), (-3.7, 16.8, 2.7), mar)
+    TRI = ["OOOOOOOO", "mOooooOm", "mmOmmOmm", "mmmOOmmm", "mmmmmmmm"]
+    p("peito", "rightArm", (-9, 12.6, -2.7), (-3.7, 16.8, 2.7), por(mar, west=desenho(TRI, CORES)))
     p("peito", "rightArm", (-9.4, 15.6, -3.05), (-3.75, 16.5, 3.05), oiro)
     p("peito", "rightArm", (-9.5, 12.9, -3.1), (-3.75, 14, 3.1), oiro2)
     p("peito", "rightArm", (-8.5, 11.5, -2.4), (-4, 12.7, 2.4), mar2)
@@ -183,6 +185,7 @@ def monta(A):
     p("calca", "saia_r", (-1.6, 1.6, -4), (-.03, 11.8, -3.45), por(oiro, north=desenho(tab, CORES), south=pano(ME, 4)))
     p("calca", "saia_r", (-5.2, 1.2, -3.25), (-2.15, 12.4, -2.65), veste(M, 2), [0, 0, -4], [-2, 12.4, 0])
     p("calca", "saia_r", (-5.8, 1.6, -2.7), (-4.4, 12.3, 2.7), veste(ME, 5), [0, 0, -9], [-4.4, 12.3, 0])
+    c("calca", "body", (-3, 9.6, 3.3), (3, 13, 3.8), por(vazio, south=desenho(EMBLEMA, CORES)))
     p("calca", "saia_r", (-4.8, 1, 2.6), (-.03, 12.4, 3.2), veste(M, 8))
     p("calca", "saia_r", (-6.3, 7.2, -3.6), (-4.5, 12.8, 3.4), rasgado(mar3, 3, 4), [0, 0, -9], [-4.5, 12.8, 0])   # aba lateral
     p("calca", "saia_r", (-5, 8.3, -3.65), (-3, 12.6, -3.15), rasgado(mar, 3, 1))
