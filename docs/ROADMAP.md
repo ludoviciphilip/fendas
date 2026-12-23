@@ -211,6 +211,9 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
 - **Decisões do Luis (2026-12-23):** especiais garantidas na primeira vitória e 35% depois: fica. A explosão final do Rei pode matar de uma vez.
   Próxima etapa: armaduras. Feixe verde-azulado no portal da Cripta de Neve: feito (`FEIXES`). Sem backup diário nem início automático do servidor de
   teste, porque o mundo é descartável. `docs/CHEFES.md` ainda em leitura.
+- **Armaduras, aprovado pelo Luis (2026-12-23):** 16 conjuntos, alvos em `docs/concept/armaduras/escolhidas/`. Caçador do Crepúsculo = máscara da esquerda
+  no corpo do centro. Habilidade só com as quatro peças; aparência livre (veste um conjunto, mostra outro). Chefe de área entrega um material próprio
+  e o ferreiro faz as peças; as armas continuam caindo direto.
 - **Falta na 0.13:** armaduras, espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
