@@ -1,5 +1,6 @@
 """Samurai da Lua, corte feminino: quimono de guerra azul-noite de ombros à mostra com fenda, obi de placas prateadas com
 laço grande na frente e atrás, UMA ombreira (ombro direito), coroa com as fases da lua e grevas de prata."""
+import math
 from kit import *
 
 NOITE, NOITE2, NOITE3, BRILHO = "1b234a", "121833", "0b0f24", "2b3870"
@@ -21,7 +22,7 @@ def renda(cor, semente=0, aberta=False):
 
 
 def seda(sem=0, topo=None, base=NOITE):
-    """seda pesada: dobras diagonais largas, contínuas entre os anéis (topo = y de cima da caixa)"""
+    """seda pesada: dobras diagonais largas"""
     c, l, e, p = map(hexc, (base, BRILHO, NOITE2, NOITE3))
     def t(f, u, v, W, H):
         if f == "up": return tom(c, .05)
@@ -33,45 +34,91 @@ def seda(sem=0, topo=None, base=NOITE):
     return t
 
 
-def pregas(sem, topo, debrum=False):
-    """pregas em pé da cauda e das costas, com um vinco escuro entre os degraus"""
+# a saia: panos inclinados e lisos, com o contorno recortado na própria pintura
+TOPO = 12.6
+
+
+def queda(y): return (TOPO - y) / (TOPO - .25)
+
+
+def dobra(q):
+    """dobras largas: q é a coordenada atravessada ao caimento"""
     c, l, e, p = map(hexc, (NOITE, BRILHO, NOITE2, NOITE3))
+    k = int(q * PPU + 200) % 13
+    return l if k in (0, 1) else c if k in (2, 3, 4, 5) else e if k in (6, 7, 11, 12) else p if k in (8, 9) else c
+
+
+def pano_frente(x0, x1):
+    """aba da esquerda: cai lisa até o chão; a borda da fenda tem debrum e um segundo debrum cruza em diagonal"""
+    d = hexc(DEBRUM)
     def t(f, u, v, W, H):
-        if f == "up": return tom(c, .12)
-        if f == "down": return p
-        k = (u + sem) % 6
-        col = l if k == 1 else c if k in (0, 2, 3) else e if k == 4 else p
-        if v == 0: col = tom(col, .12)
-        if v == H - 1: col = tom(hexc(DEBRUM), -.3) if debrum else p
-        return col
+        if f not in ("north", "south"): return None
+        x = x1 - (u + .5) / PPU if f == "north" else x0 + (u + .5) / PPU
+        y = TOPO - (v + .5) / PPU
+        k = queda(y)
+        abre, fora = -1.3 + 2.6 * k, 4.9 + 2.5 * k
+        if not abre <= x <= fora or y < .25: return None
+        if f == "south": return hexc(NOITE3)
+        if x < abre + .55: return tom(d, .3)
+        if x < abre + 1.0: return d
+        cruz = x - (abre + .6 + 5.0 * k)                 # a volta do quimono, do alto à barra
+        if 0 <= cruz < .5: return d
+        if -.5 <= cruz < 0: return hexc(NOITE3)
+        if y < .9: return tom(d, -.25)
+        return dobra(x - 3.4 * k)
     return t
 
 
-def painel(x0, x1, sem=0):
-    """frente da saia: desenhada pela posição no mundo. A aba da esquerda cruza em diagonal e a fenda abre no lado direito."""
-    c, l, e, p, d = map(hexc, (NOITE, BRILHO, NOITE2, NOITE3, DEBRUM))
-    def t_de(y0, y1):
-        def t(f, u, v, W, H):
-            if f in ("up", "down"): return None
-            x = x1 - (u + .5) / PPU if f == "north" else x0 + (u + .5) / PPU
-            if f in ("east", "west"): return c
-            y = y1 - (v + .5) / PPU
-            # borda da aba cruzada: de (x -2.6, y 12.5) até (x 5.6, y 2)
-            borda = -1.4 + (12.5 - y) * .7
-            direita = -3.6 - (12.5 - y) * .2            # o pano do lado direito, atrás da fenda
-            if x >= borda:
-                q = x - borda
-                if q < .8: return tom(d, .28) if int(y * 2) % 3 == 0 else tom(d, .1)
-                if q < 1.4: return d
-                k = int((x - y * .78) * 2 + sem) % 9
-                return l if k == 1 else c if k in (0, 2, 3, 4) else e if k in (5, 6, 8) else p
-            if x < direita:
-                if x > direita - .55: return d
-                k = int((x + y * .2) * 2) % 6
-                return l if k == 1 else p if k == 5 else c
-            return None
-        return t
-    return t_de
+def pano_costas(x0, x1):
+    def t(f, u, v, W, H):
+        if f not in ("north", "south"): return None
+        x = x1 - (u + .5) / PPU if f == "north" else x0 + (u + .5) / PPU
+        y = TOPO - (v + .5) / PPU
+        h = 5.0 + 2.2 * queda(y)
+        if abs(x) > h or y < .25: return None
+        if y < .9: return tom(hexc(DEBRUM), -.25)
+        return dobra(x * 5.0 / h + 1)
+    return t
+
+
+def pano_lado(z0, z1, zfrente):
+    """flanco: `zfrente` = até onde vai para a frente no alto e embaixo"""
+    def t(f, u, v, W, H):
+        if f not in ("east", "west"): return None
+        z = z0 + (u + .5) / PPU if f == "east" else z1 - (u + .5) / PPU
+        y = TOPO - (v + .5) / H * (TOPO - .25)
+        k = queda(y)
+        fr = zfrente[0] + (zfrente[1] - zfrente[0]) * k
+        if not fr <= z <= 3.1 + 1.6 * k: return None
+        if z < fr + .5: return hexc(DEBRUM)
+        if y < .9: return tom(hexc(DEBRUM), -.25)
+        return dobra(z * 6 / (6 + 3 * k))
+    return t
+
+
+def parede(comp):
+    """lado da cauda: cai em diagonal até o chão (chamar com c, não com par)"""
+    def t(f, u, v, W, H):
+        if f not in ("east", "west"): return None
+        s = (W - u - .5 if f == "east" else u + .5) / PPU
+        y = 9.6 - (v + .5) / PPU
+        topo = 9.6 - 8.4 * ((s / comp) ** .85)
+        if y > topo: return None
+        if y > topo - .5 or y < .8: return hexc(DEBRUM)
+        return dobra(s + y * .45)
+    return t
+
+
+def cauda_topo(m):
+    """o pano de cima da cauda (v=0 é a ponta de trás)"""
+    def t(f, u, v, W, H):
+        if f not in ("up", "down"): return None
+        x = -m + (u + .5) / PPU
+        h = m - 2.4 * v / H
+        if abs(x) > h: return None
+        if v < 1: return hexc(DEBRUM)
+        return dobra(x * 5.0 / h + 1)
+    return t
 
 
 def prata(h=PRATA, sem=9):
@@ -93,14 +140,14 @@ def lamina(cor=PRATA):
 
 def cordoes(f, u, v, W, H):
     """placa do obi: grade de cordão prateado sobre aço escuro"""
-    c = hexc(PRATA)
+    c = hexc(PRATA2)
     if f in ("up", "down"): return tom(c, .15 if f == "up" else -.4)
     if v in (0, H - 1): return tom(hexc(LUA), 0)
     if v in (1, H - 2): return tom(c, -.42)
     m = abs(u - (W - 1) / 2)
     if f in ("north", "south") and m < 4.5:
         if m < 1: return hexc(LUA) if v % 2 else tom(c, -.2)
-        return hexc(LUA) if (v + int(m)) % 3 == 0 else hexc(PRATA2)
+        return hexc(PRATA) if (v + int(m)) % 3 == 0 else hexc("3f4452")
     return tom(c, -.3) if u % 5 == 0 else tom(c, .12) if u % 5 == 1 else c
 
 
@@ -113,7 +160,7 @@ def disco(fase, x0=0):
         if f == "south": x = -x
         r = x * x + y * y
         if r > 1.08: return None
-        if r > .55: return hexc(PRATA2) if y > 0 else hexc(PRATA)
+        if r > .62: return hexc("141a30")
         aceso = fase == "cheia" or (fase == "esq" and x < .05) or (fase == "dir" and x > -.05)
         return (hexc("eef1f6") if y < 0 else hexc(LUA)) if aceso else hexc("141a30")
     return t
@@ -150,21 +197,15 @@ def descola(A):
 def monta(A):
     c, p = A.caixa, A.par
 
-    # ---- elmo: diadema fino por fora do cabelo, hastes, três discos, duas foices e os grampos
-    aro = prata(PRATA2, 3)
-    c("elmo", "head", (-4.9, 31.7, -5.05), (4.9, 32.15, -4.75), prata(PRATA2))
-    p("elmo", "head", (-5.05, 31.72, -4.8), (-4.75, 32.12, 2.0), aro)
-    c("elmo", "head", (-3.6, 32.75, -3.2), (3.6, 33.3, -2.4), liso(PRATA2))
-    p("elmo", "head", (-4.95, 32.0, -3.1), (-3.5, 32.9, -2.5), liso(PRATA2))
-    for x, h, fase in ((0, 36.5, "cheia"), (-3.3, 35.7, "dir"), (3.3, 35.7, "esq")):
-        c("elmo", "head", (x - .25, 33.2, -2.95), (x + .25, h - 1.1, -2.6), liso(PRATA))
-        c("elmo", "head", (x - 1.6, h - 1.6, -3.15), (x + 1.6, h + 1.6, -2.75), disco(fase))
-    c("elmo", "head", (-7.6, 32.2, -3.45), (-4.6, 35.2, -3.05), crescente(-1))
-    c("elmo", "head", (4.6, 32.2, -3.45), (7.6, 35.2, -3.05), crescente(1))
-    # grampos compridos atravessados
-    p("elmo", "head", (-8.3, 32.2, -2.2), (-3.6, 32.7, -1.7), prata(LUA, 2), [0, 0, -12], [-4.5, 32.4, -2])
-    # coque preso: pente de prata na nuca (o cabelo é o da skin)
-    c("elmo", "head", (-3.0, 29.6, 4.8), (3.0, 30.6, 5.3), prata(PRATA, 6))
+    # ---- elmo: diadema rente à testa, a lua cheia no meio e as fases menores dos lados
+    c("elmo", "head", (-4.9, 31.3, -5.0), (4.9, 32.0, -4.75), prata(PRATA2, 3))
+    p("elmo", "head", (-5.0, 31.33, -4.8), (-4.75, 31.97, .5), prata(PRATA2, 3))
+    c("elmo", "head", (-1.5, 31.8, -5.3), (1.5, 34.8, -5.05), disco("cheia"))
+    c("elmo", "head", (-3.45, 31.75, -5.2), (-1.45, 33.75, -4.95), disco("dir"))
+    c("elmo", "head", (1.45, 31.75, -5.2), (3.45, 33.75, -4.95), disco("esq"))
+    c("elmo", "head", (-4.95, 31.6, -5.15), (-3.45, 33.1, -4.9), crescente(-1))
+    c("elmo", "head", (3.45, 31.6, -5.15), (4.95, 33.1, -4.9), crescente(1))
+    c("elmo", "head", (-2.0, 30.2, 4.8), (2.0, 31.0, 5.2), prata(PRATA, 6))       # pente na nuca
 
     # ---- peito: ombros de tule, quimono cruzado abaixo dos ombros e gola dobrada
     c("peito", "body", (-4.32, 21.4, -2.32), (4.32, 24.3, 2.32), por(renda("2a3566", 2, True), up=renda("2a3566", 1, True)))
@@ -192,25 +233,36 @@ def monta(A):
     c("peito", "body", (-4.75, 17.75, -3.2), (4.75, 18.55, 3.15), lamina(PRATA))
     c("peito", "body", (-4.8, 15.45, -3.3), (4.8, 16.05, 3.25), prata(PRATA2, 1))
     c("peito", "body", (-4.85, 12.6, -3.35), (4.85, 13.6, 3.3), lamina(PRATA))
-    # laço grande: nó, duas voltas redondas, duas pontas (frente e costas)
-    voltas = ["   aaaaaa   ", "  abbbbbba  ", " abbccccbba ", "abcccccccdda", "abddcccccbda", "abccddddcbda", "abcccccccdda", " adccccccda ", "  addddddа  ".replace("а", "a"), "   aaaaaa   "]
-    volta = por(prata(PRATA2), north=desenho(voltas, {"a": "262b3b", "b": "e8ebf0", "c": "a9b0bc", "d": "737b8a"}),
-                south=desenho(voltas, {"a": "262b3b", "b": "e8ebf0", "c": "a9b0bc", "d": "737b8a"}))
-    for s, za in ((-1, -4.6), (1, 3.55)):
-        c("peito", "body", (-1.05, 12.5, za - .3 * (s < 0)), (1.05, 16.0, za + 1.05 + .3 * (s > 0)), por(lamina(LUA), north=cordoes, south=cordoes))
-        p("peito", "body", (-4.9, 11.8, za + .1), (-.85, 16.6, za + .95), volta)
-        zc = -4.35 if s < 0 else 3.8
-        ponta = ["abba", "abba", "abba", "abba", "abba", "abba", "cccc", "c  c"]
-        p("peito", "body", (-2.3, 8.6, zc), (-.45, 12.6, zc + .5), por(prata(PRATA2, 7), north=desenho(ponta, {"a": "3f4452", "b": LUA, "c": "e8ebf0"}), south=desenho(ponta, {"a": "3f4452", "b": PRATA, "c": LUA})), [0, 0, -8], [-1.3, 12.6, zc])
+    # laço: duas alças inclinadas, nó pequeno e duas pontas caindo
+    alca = ["    aaaaa ", "  aabbbbba", "aabbdddbba", "abbdddddba", "aabbdddbba", "  aabbbbba", "    aaaaa "]
+    def volta(lado):
+        def t(f, u, v, W, H):
+            if f in ("up", "down", "east", "west"): return None
+            d = u if (lado < 0) == (f == "north") else W - 1 - u          # distância do nó
+            ch = alca[min(v * len(alca) // H, 6)][min(d * 10 // W, 9)]
+            return None if ch == " " else hexc({"a": "1d2233", "b": "eef1f6", "d": "596172"}[ch])
+        return t
+    ponta = desenho(["abba", "abba", "abba", "abba", "abba", "abba", "abba", "acca", "aaaa", "a  a"], {"a": "1d2233", "b": "d5dae2", "c": "9aa1ad"})
+    for zf, zn, s in ((-4.35, -4.8, -1), (3.55, 3.5, 1)):
+        for lado in (-1, 1):
+            a, b = sorted((lado * .7, lado * 5.0))
+            c("peito", "body", (a, 13.0, zf), (b, 16.4, zf + .4 + .05 * (lado > 0)), volta(lado), [0, 0, 16 * lado], [lado * .8, 14.7, zf])
+            a, b = sorted((lado * .15, lado * 1.95))
+            zc = zf - .05 if s < 0 else zf + .1
+            c("peito", "body", (a, 8.8, zc + .04 * (lado > 0)), (b, 14.0, zc + .35 + .04 * (lado > 0)), ponta, [0, 0, 13 * lado], [lado * .5, 14.0, zc])
+        c("peito", "body", (-1.0, 13.6, zn), (1.0, 15.7, zn + 1.25), por(lamina(LUA), north=desenho(["aaaa", "abba", "abba", "aaaa"], {"a": "1d2233", "b": "e8ebf0"})))
 
-    # ---- mangas de quimono: ombro de tule, manga caída do braço, boca larga e a aba comprida atrás
-    manga = por(seda(1), up=liso(DEBRUM))
-    p("peito", "rightArm", (-8.3, 21.6, -2.3), (-3.7, 24.3, 2.3), renda("2a3566", 4, True))
-    p("peito", "rightArm", (-8.62, 20.9, -2.55), (-3.55, 22.2, 2.55), por(seda(2), up=liso(DEBRUM), north=franja(seda(2), DEBRUM), south=franja(seda(2), DEBRUM)))
-    p("peito", "rightArm", (-8.4, 16.4, -2.42), (-3.78, 21.1, 2.42), manga)
-    p("peito", "rightArm", (-8.8, 14.1, -2.7), (-3.62, 16.7, 2.7), seda(3))
-    p("peito", "rightArm", (-9.2, 12.4, -3.0), (-3.68, 14.4, 3.0), por(franja(seda(5), DEBRUM), down=liso(NOITE3)))
-    p("peito", "rightArm", (-9.1, 7.6, 1.6), (-5.2, 13.0, 3.2), rasgado(pregas(1, 13), 4, 8, 3))
+    # ---- mangas justas: ombro de tule e a seda colada ao braço
+    def manga(f, u, v, W, H):
+        if f == "up": return tom(hexc(DEBRUM), .1)
+        if f == "down": return hexc(NOITE3)
+        if v == 0: return tom(hexc(DEBRUM), .2)
+        if v >= H - 2: return hexc(DEBRUM) if v == H - 2 else hexc(NOITE3)
+        if u in (0, W - 1): return hexc(NOITE2)
+        k = (u + v // 4) % 7
+        return hexc(BRILHO) if k == 1 else hexc(NOITE2) if k in (4, 5) else hexc(NOITE)
+    p("peito", "rightArm", (-8.35, 21.6, -2.33), (-3.7, 24.3, 2.33), renda("2a3566", 4, True))
+    p("peito", "rightArm", (-8.35, 12.8, -2.35), (-3.7, 21.6, 2.35), manga)
 
     # ---- a ombreira, só no ombro direito: capelo e lâminas que descem abrindo
     c("peito", "rightArm", (-9.3, 24.5, -2.7), (-5.0, 25.7, 2.7), lamina(PRATA), [0, 0, 8], [-5, 24.5, 0])
@@ -220,37 +272,33 @@ def monta(A):
           lamina((PRATA, "9aa1ad")[i % 2]), [0, 0, 16], [-7.5, y + 1.7, 0])
     c("peito", "rightArm", (-8.6, 22.6, -3.55), (-6.0, 25.0, -3.2), disco("cheia"))
 
-    # ---- calça: meia de tule, cintura, abas de prata no quadril
+    # ---- calça: meia de tule, coxote de prata na perna da fenda, cintura e abas
     p("calca", "rightLeg", (-4.22, .4, -2.3), (.16, 12.3, 2.3), renda("3a3848", 3, True))
+    c("calca", "rightLeg", (-4.4, 8.2, -2.6), (-.5, 10.6, 2.5), lamina(PRATA))
+    c("calca", "rightLeg", (-4.5, 9.9, -2.7), (-.4, 10.8, 2.6), prata(LUA, 4))
+    c("calca", "rightLeg", (-3.4, 7.4, -2.95), (-1.3, 10.0, -2.55), lamina("9aa1ad"))
     c("calca", "body", (-4.7, 11.2, -2.8), (4.7, 12.9, 2.8), seda(2, 12.9))
-    plissado = lambda s: (lambda f, u, v, W, H: None if f == "down" else tom(hexc(PRATA), .2) if f == "up" else
-                          hexc(LUA) if v == H - 1 else tom(hexc(PRATA), (-.34, .16, 0, -.12)[(u + s) % 4]))
-    for osso, s in (("saia_r", -1), ("saia_l", 1)):
-        for i, (y0, y1, x, z) in enumerate(((11.2, 12.8, 5.5, 3.55), (10.1, 11.45, 5.9, 3.9))):
-            a, b = sorted((s * x, s * (x - .7)))
-            c("calca", osso, (a, y0, -z + .1 * i), (b, y1, z + .25), plissado(i + s))           # lados
-            if i: continue
-            a, b = sorted((s * (x - .65), s * 2.5))
-            c("calca", osso, (a, y0 + .05, -z - .02), (b, y1 - .11, -z + .5), plissado(i))     # frente, deixa o laço
-            a, b = sorted((s * .03, s * (x - .6)))
-            c("calca", osso, (a, y0 + .1, z - .3), (b, y1 + .09, z + .32), plissado(i + 2))     # costas
-
-    # ---- saia: cinco anéis; frente cortada em diagonal, costas em degraus
-    aneis = [(12.4, 9.6, 5.15, 3.1, 3.3), (9.8, 7.0, 5.45, 3.25, 3.7), (7.2, 4.7, 5.9, 3.45, 4.3), (4.9, 2.4, 6.5, 3.7, 5.0), (2.6, .2, 7.3, 4.0, 5.6)]
-    for i, (y1, y0, m, fr, co) in enumerate(aneis):
-        g = .04 * (i % 2)
-        for osso, x0, x1 in (("saia_r", -m, -.02), ("saia_l", .02, m)):
-            c("calca", osso, (x0, y0 + g, -fr - g), (x1, y1 + g, -fr + .5), painel(x0, x1)(y0 + g, y1 + g))   # frente
-        th = .65 if i == 0 else round(m - aneis[i - 1][2] + .5, 2)
-        for osso, s in (("saia_r", -1), ("saia_l", 1)):
-            a, b = sorted((s * (m - .05), s * (m - th - .05)))
-            c("calca", osso, (a, y0 + .03, -fr + .5), (b, y1 - .03, co), seda(i * 3 + (s > 0), y1))       # lados
-            a, b = sorted((s * .02, s * (m - .12)))
-            c("calca", osso, (a, y0 + .06, co - max(.6, th)), (b, y1 - .06, co + .08 + g), pregas(i + 2 * (s > 0), y1))
-    # ---- cauda: degraus atrás, do quadril ao chão, cada um mais largo
-    for i, (m, y0, y1, z0, z1) in enumerate(((3.9, 8.0, 11.4, 3.2, 4.3), (4.9, 5.6, 8.4, 3.6, 5.2), (6.0, 3.6, 6.0, 4.2, 6.3),
-                                             (7.2, 1.9, 4.0, 4.9, 7.4), (8.4, .25, 2.3, 5.5, 8.6))):
-        c("calca", "cauda", (-m, y0, z0), (m, y1, z1), por(pregas(i * 2, y1, i == 4), up=pregas(i * 2 + 1, y1)))
+    plissado = lambda f, u, v, W, H: (None if f == "down" else tom(hexc(PRATA), .2) if f == "up" else
+                                      hexc(LUA) if v == H - 1 else tom(hexc(PRATA), (-.34, .16, 0, -.12)[u % 4]))
+    for s in (-1, 1):
+        a, b = sorted((s * 4.3, s * 5.6))
+        c("calca", "saia_r" if s < 0 else "saia_l", (a, 10.6, -3.5), (b, 12.8, 3.6), plissado)
+    # a aba lisa da esquerda, o flanco e as costas
+    comp = (TOPO - .2) / math.cos(math.radians(6))
+    c("calca", "saia_l", (-2.0, TOPO - comp, -3.2), (7.8, TOPO, -2.9), pano_frente(-2.0, 7.8), [-6, 0, 0], [0, TOPO, -3.2])
+    for osso, x0, x1 in (("saia_r", -7.4, -.02), ("saia_l", .02, 7.4)):
+        c("calca", osso, (x0, TOPO - comp, 2.9), (x1, TOPO, 3.2), pano_costas(x0, x1), [7, 0, 0], [0, TOPO, 3.2])
+    ang = math.degrees(math.atan(2.4 / (TOPO - .25)))
+    lc = (TOPO - .25) / math.cos(math.radians(ang)) - .05
+    c("calca", "saia_l", (4.65, TOPO - lc, -4.5), (5.0, TOPO, 4.8), pano_lado(-4.5, 4.8, (-3.15, -4.4)), [0, 0, ang], [5.0, TOPO, 0])
+    c("calca", "saia_r", (-5.0, TOPO - lc, -1.0), (-4.65, TOPO, 4.8), pano_lado(-1.0, 4.8, (.9, -.8)), [0, 0, -ang], [-5.0, TOPO, 0])
+    # ---- cauda curta: um pano em diagonal e os lados
+    y1, z0, y0, z1 = 9.4, 3.3, .9, 8.7
+    lt = math.hypot(y1 - y0, z1 - z0)
+    c("calca", "cauda", (-6.8, y1 - .3, z0), (6.8, y1, z0 + lt), cauda_topo(6.8), [-math.degrees(math.atan2(y1 - y0, z1 - z0)), 0, 0], [0, y1, z0])
+    lp, g = math.hypot(2.2, 5.6), math.degrees(math.atan2(2.2, 5.6))
+    c("calca", "cauda", (-4.9, .25, 3.0), (-4.55, 9.6, 3.0 + lp), parede(lp), [0, g, 0], [-4.7, .25, 3.0])
+    c("calca", "cauda", (4.55, .25, 3.0), (4.9, 9.6, 3.0 + lp), parede(lp), [0, -g, 0], [4.7, .25, 3.0])
 
     # ---- grevas de prata: sapato em degraus, canela em tubo, duas faixas e a joelheira alta
     greva = por(prata(PRATA, 4), north=desenho(["abccbbda", "abccbbda", "abccbbda", "abccbbda", "abcbbdda"], {"a": "3f4452", "b": PRATA, "c": LUA, "d": PRATA2}))
