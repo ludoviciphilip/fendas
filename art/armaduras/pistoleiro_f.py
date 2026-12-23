@@ -36,25 +36,28 @@ def latao(f, u, v, W, H):
     return tom(c, -.14) if acaso("l", W, H, u // 2, v // 2) > .76 else c
 
 
-def babado(cor, sem=0, dente=2):
-    """babado franzido: gomos verticais, sombra de quem está por cima e barra clara ondulada"""
+def babado(cor, sem=0, dente=3):
+    """babado franzido: pregas em pé de larguras desiguais, barra em ondas e um fio claro na beirada"""
     c = hexc(cor)
+    pregas = []
+    while len(pregas) < 80:
+        n = 2 + int(acaso("w", sem, len(pregas)) * 4)
+        pregas += [(i, n) for i in range(n)]
     def t(f, u, v, W, H):
         if f == "down": return None
         if f == "up": return tom(c, -.05)
-        k = (u + sem) % 6
-        onda = 0 if k in (1, 2, 3) else 1
-        fim = H - onda * dente // 2 - (1 if acaso("b", sem, (u + sem) // 6) > .7 else 0)
+        i, n = pregas[(u + sem) % 80]
+        fim = H - (1 if i == 0 and dente > 1 else 0) - int(acaso("h", sem, (u + sem) // 5) * dente)
         if v >= fim: return None
-        col = tom(c, .10) if k in (1, 2) else tom(c, -.30) if k == 5 else tom(c, -.10) if k == 4 else c
-        if v < 2: col = tom(col, -.38)
-        elif v >= fim - 2: col = tom(col, .09)
+        col = tom(c, .14) if i == n // 2 else tom(c, -.36) if i == 0 else c
+        if v < 2: col = tom(col, -.25)
+        elif v == fim - 1: col = tom(c, .07)
         return col
     return t
 
 
 def calca_(f, u, v, W, H):
-    c = hexc("4e3122")
+    c = hexc("7a4a2c")
     if f in ("up", "down"): return tom(c, -.2)
     col = tom(c, .09) if 1 <= u % 9 <= 2 else tom(c, -.22) if u % 9 == 0 else c
     if v % 11 == 10: col = tom(col, -.2)
@@ -73,16 +76,37 @@ def renda(cor):
 
 
 def corpete(f, u, v, W, H):
+    """barbatanas, ilhós e a cintura desenhada: os lados escurecem em curva até o cinto"""
     c = hexc(C)
     if f == "up": return tom(c, .14)
     if f == "down": return tom(c, -.4)
-    m = abs(u - (W - 1) / 2)
+    m, y = abs(u - (W - 1) / 2), 20.4 - (v + .5) / 2
+    aperto = max(0, 1 - abs(y - 14.8) / 4.2)
     if f == "south" and m < 1.6: return hexc(LE) if (v + int(m)) % 3 == 0 else tom(c, -.42)
-    k = int(m + .5) % 4
-    col = tom(c, .14) if k == 3 else tom(c, -.34) if k == 0 and m > 1 else c
-    if f == "north" and m < 2: col = hexc(CE) if m > 1 else tom(c, .06)
-    if v >= H - 2: col = tom(col, -.2)
-    return col
+    if f in ("north", "south"):
+        meia = (W - 1) / 2 - aperto * 4.4
+        if m > meia: return hexc("120c0a")
+        if m > meia - 1.2: return hexc("8a5c3c")
+        k = int(m + .5) % 4
+        col = tom(c, .16) if k == 3 else tom(c, -.3) if k == 0 and m > 1 else c
+        if f == "north" and m < 2: col = hexc(CE) if m > 1 else tom(c, .06)
+        return col
+    return hexc("160f0c") if aperto > .4 else tom(c, -.15)
+
+
+def bala(f, u, v, W, H):
+    """cartucho: ponta de cobre em bico, virola e estojo de latão"""
+    if f == "down": return hexc(LE)
+    if f == "up": return hexc("d27a48")
+    lado = f != "north"
+    if v < H * .36:
+        if v == 0 and u == W - 1: return None
+        col = hexc("c4683a") if u == 0 else hexc("9a4a28")
+        if v == 0: col = hexc("e8956a")
+    elif v < H * .36 + 1: return hexc("120c08")
+    elif v >= H - 1: col = hexc(LE)
+    else: col = hexc("e8c877") if u == 0 else hexc(L)
+    return tom(col, -.25) if lado else col
 
 
 ENGRENAGEM = ["   O O   ", " OOOOOOO ", " OOeeeOO ", "OOOekeOOO", " OOeeeOO ", " OOOOOOO ", "   O O   "]
@@ -122,16 +146,14 @@ def monta(A):
     p("peito", "body", (-2.55, 21.0, -3.0), (-1.55, 24.0, -2.4), couro_(CC, 10), [0, 0, -14], [-2, 21, -2.7])   # lapelas
     c("peito", "body", (-3.1, 23.2, -2.95), (3.1, 24.55, 2.95), couro_(NE, 11))                 # gola
     c("peito", "body", (-.55, 13.6, -3.0), (.55, 18.6, -2.5), por(couro_(CE), north=desenho(["cc", "Oo", "cc", "cc", "Oo", "cc", "cc", "Oo"], CORES)))
-    c("peito", "body", (-4.75, 13.0, -2.95), (4.75, 14.5, 2.95), couro_(NE, 12))                # cinto
-    c("peito", "body", (-1.3, 12.6, -3.55), (1.3, 14.9, -2.9), por(latao, north=desenho(["OOOOO", "OeeeO", "Oekeo", "Oeeeo", "Ooooo"], CORES)))
-    c("peito", "body", (-4.3, 13.0, -3.75), (-1.5, 15.8, -3.0), arte(ENGRENAGEM))
-    # cartucheira: do ombro esquerdo (x+) ao quadril direito, na frente; alça lisa nas costas
-    c("peito", "body", (-6.3, 18.3, -3.9), (6.3, 19.7, -3.45), couro_(CE, 13), [0, 0, 43], [0, 19.0, -3.7])
-    bala = desenho(["OOOO", "OOeO", "oooe", "kkkk", "oooe", "eeee"], CORES)
+    c("peito", "body", (-4.55, 13.1, -2.85), (4.55, 14.5, 2.85), couro_("b8895a", 12))         # cinto claro
+    c("peito", "body", (-1.3, 12.7, -3.45), (1.3, 14.9, -2.8), por(latao, north=desenho(["OOOOO", "OeeeO", "Oekeo", "Oeeeo", "Ooooo"], CORES)))
+    # cartucheira: alça quase preta e balas separadas, com vão entre uma e outra
+    c("peito", "body", (-6.3, 18.45, -3.85), (6.3, 19.55, -3.45), liso("17100c"), [0, 0, 43], [0, 19.0, -3.7])
     cs, sn = math.cos(math.radians(43)), math.sin(math.radians(43))
-    for i, d in enumerate((-4.5, -3.0, -1.5, 0, 1.5, 3.0, 4.5)):
+    for i, d in enumerate((-4.2, -2.1, 0, 2.1, 4.2)):
         x, y = d * cs, 19.0 + d * sn
-        c("peito", "body", (x - .55, y - 1.05, -4.55 - .02 * i), (x + .55, y + 1.05, -3.85), por(latao, north=bala), [0, 0, 43], [x, y, -4.2])
+        c("peito", "body", (x - .55, y - 1.5, -4.55 - .02 * i), (x + .55, y + 1.7, -3.8), bala, [0, 0, 43], [x, y, -4.2])
     c("peito", "body", (-6.0, 18.3, 3.0), (6.0, 19.7, 3.45), couro_(CE, 14), [0, 0, -43], [0, 19.0, 3.2])
     c("peito", "body", (-4.6, 21.9, -4.05), (-2.5, 24.0, -3.2), arte(MOSTRADOR, latao, "T"))        # broche
 
@@ -144,38 +166,45 @@ def monta(A):
     c("peito", "leftArm", (4.6, 25.0, -2.4), (7.8, 25.7, 2.4), couro_(LE, 19))
     # mangas compridas, punho de latão alto com tiras
     p("peito", "rightArm", (-8.35, 16.4, -2.35), (-3.7, 24.1, 2.35), couro_(CE, 20))
-    p("peito", "rightArm", (-8.65, 13.0, -2.6), (-3.68, 16.6, 2.6), latao)
-    p("peito", "rightArm", (-8.8, 16.1, -2.75), (-3.66, 17.0, 2.75), couro_(NE, 21))
-    p("peito", "rightArm", (-8.6, 12.4, -2.5), (-3.72, 13.3, 2.5), couro_(CC, 22))
-    c("peito", "rightArm", (-9.35, 13.6, -1.6), (-8.7, 16.2, 1.6), por(vazio, east=desenho(ENGRENAGEM, CORES), west=desenho(ENGRENAGEM, CORES)))
+    p("peito", "rightArm", (-8.35, 13.0, -2.4), (-3.7, 16.4, 2.4), latao)
+    p("peito", "rightArm", (-8.35, 16.3, -2.43), (-3.7, 17.0, 2.43), couro_(NE, 21))
+    p("peito", "rightArm", (-8.33, 12.3, -2.42), (-3.71, 13.2, 2.42), couro_(CC, 22))
 
-    # ---- calça: justa e marrom, correia de coxa, e a saia de babados aberta na frente
+    # ---- calça marrom, correia de coxa e a saia: quatro babados de barras desiguais, curtos na frente e longos atrás
     c("calca", "body", (-4.4, 11.4, -2.45), (4.4, 13.3, 2.45), calca_)
-    p("calca", "rightLeg", (-4.25, .4, -2.32), (.14, 12.2, 2.32), calca_)
-    c("calca", "rightLeg", (-4.5, 8.2, -2.62), (.2, 9.4, 2.6), couro_(NE, 23))
-    c("calca", "rightLeg", (-3.3, 8.0, -3.0), (-1.3, 9.7, -2.55), por(latao, north=desenho(["OOOO", "OkkO", "OkkO", "oooo"], CORES)))
-    # cada anel: (topo, barra, meia-largura, fundo, onde a frente começa, cor)
-    aneis = ((12.9, 9.9, 6.0, 3.7, 2.7, N), (10.7, 7.7, 6.9, 4.5, 3.1, "3a2b22"), (8.5, 5.5, 7.7, 5.4, 3.9, N),
-             (6.3, 3.5, 8.5, 6.4, 4.6, "3a2b22"), (4.3, 1.9, 9.3, 7.3, 5.3, NC))
-    for i, (y1, y0, m, z, x0, cor) in enumerate(aneis):
-        zi = aneis[i - 1][3] - .7 if i else 2.55
-        # costas (tronco): pano do anel e a faixa de dentro que liga ao anel de cima
-        c("calca", "cauda", (-m + .05, y0, z - .65), (m - .05, y1, z), babado(cor, 2 * i))
-        c("calca", "cauda", (-m + .5, y1 - .55, 2.5 if i < 2 else zi - .3), (m - .5, y1 - .1, z - .4), liso(NE, False))
-        # lados, um em cada perna, um pouco inclinados para fora
-        p("calca", "saia_r", (-m, y0 + .05, -2.7 - .12 * i), (-m + .7, y1 - .06, z - .4), babado(cor, 3 * i + 1))
-        p("calca", "saia_r", (-m + .5, y1 - .65, -2.6 - .1 * i), (-(4.3 + .1 * i), y1 - .15, 2.6), liso(NE, False))
-        # retorno da frente: a abertura alarga para baixo
-        p("calca", "saia_r", (-m - .08, y0 + .1, -3.3 - .14 * i), (-x0, y1 - .12, -2.65 - .14 * i), babado(cor, 3 * i + 4), [0, 0, -4], [-m, y1, -3])
-    # debrum marrom das bordas da abertura
-    p("calca", "saia_r", (-3.45, 7.8, -3.85), (-2.6, 12.8, -3.4), couro_(CC, 24), [0, 0, -9], [-2.9, 12.8, -3.5])
-    p("calca", "saia_r", (-6.0, 10.9, -3.95), (-3.0, 13.25, -3.45), rasgado(couro_(CE, 31), 2, 3, 3), [0, 0, -9], [-4.5, 13.2, -3.7])   # aba do casaco no quadril
+    p("calca", "rightLeg", (-4.22, .4, -2.32), (.14, 12.2, 2.32), calca_)
+    c("calca", "rightLeg", (-4.4, 9.0, -2.5), (.18, 9.9, 2.5), couro_(NE, 23))
+    c("calca", "rightLeg", (-3.0, 8.8, -2.85), (-1.2, 10.1, -2.45), por(latao, north=desenho(["OOOO", "OkkO", "OkkO", "oooo"], CORES)))
+    # de cima para baixo: (topo, barra da direita, barra da esquerda, meia-largura, fundo, inclinação, cor)
+    saias = ((12.9, 8.0, 9.2, 7.0, 4.0, 14, "34302d"), (11.0, 5.6, 4.6, 8.2, 5.2, 12, "4a2e1f"),
+             (8.6, 2.6, 3.6, 9.2, 6.6, 9, N), (6.0, .9, 1.6, 10.0, 8.1, 5, "34302d"))
+    for i, (y1, yr, yl, m, z, incl, cor) in enumerate(saias):
+        for osso, s, y0, sem in (("saia_r", -1, yr, 5 * i + 1), ("saia_l", 1, yl, 5 * i + 3)):
+            def bl(a, b, b0, b1, z0, z1, tinta, giro=None, pivo=None):
+                x0, x1 = sorted((a * s, b * s))
+                c("calca", osso, (x0, b0, z0), (x1, b1, z1), tinta, giro, pivo)
+            zf = -(2.7 + .22 * i)
+            # o lado: barra inclinada, alta na frente e baixa atrás
+            bl(m - .6, m, y0 + .5, y1, zf, z - .7, babado(cor, sem, 2), [incl, 0, s * -3], [s * m, y1, 0])
+            bl(4.3 + .12 * i, m - .5, y1 - .7 - .02 * i, y1 - .2, zf + .2, 2.6, liso(NE, False))
+            # virada da frente, só por fora das pernas: a abertura fica com a largura do quadril
+            bl(4.3 + .25 * i, m + .05, y0 + .9, y1 - .1, zf - .45, zf + .1, babado(cor, sem + 2, 2), [-4, 0, s * -6], [s * m, y1, zf])
+            # a parte de trás, mais comprida, meio pano para cada lado para a barra não sair reta
+            x0, x1 = sorted((s * .02, s * (m - .1 - .03 * i)))
+            baixo = y0 - (1.6 if i < 3 else .55) + (.04 if s > 0 else 0)
+            c("calca", "cauda", (x0, baixo, z - .55), (x1, y1 - .3, z), babado(cor, sem + 4, 3))
+            c("calca", "cauda", (min(x0, x1) + (.0 if s > 0 else .4), y1 - .9, 2.5 if i == 0 else saias[i - 1][4] - .7),
+              (max(x0, x1) - (.4 if s > 0 else .0), y1 - .5 - .03 * i, z - .4), liso(NE, False))
+    # debrum marrom claro na borda da abertura
+    p("calca", "saia_r", (-5.0, 9.4, -3.6), (-4.25, 12.9, -3.15), couro_("8a5c3c", 24), [0, 0, -9], [-4.6, 12.9, -3.4])
 
-    # ---- botas altas com tiras, fivelas e solado em degraus
-    p("bota", "rightLeg", (-4.45, 1.2, -2.6), (-.1, 7.2, 2.6), couro_(N, 25))
-    p("bota", "rightLeg", (-4.65, 6.4, -2.8), (-.08, 7.7, 2.8), couro_(NC, 26))
-    p("bota", "rightLeg", (-4.6, 4.5, -2.75), (-.07, 5.2, 2.75), couro_(C, 27))
-    p("bota", "rightLeg", (-4.62, 2.5, -2.77), (-.06, 3.2, 2.77), couro_(C, 28))
-    p("bota", "rightLeg", (-4.85, 4.2, -1.2), (-4.55, 5.5, .2), latao)
-    p("bota", "rightLeg", (-4.5, .7, -3.6), (-.12, 2.1, -2.4), couro_(N, 29))
-    p("bota", "rightLeg", (-4.55, .05, -4.3), (-.1, 1.0, 2.7), couro_(NE, 30))
+    # ---- botas pretas de cano alto, com punho claro, fivelas de latão e solado
+    preto = couro_("1c1a1d", 25)
+    p("bota", "rightLeg", (-4.4, 1.2, -2.55), (-.1, 8.0, 2.55), preto)
+    p("bota", "rightLeg", (-4.6, 7.4, -2.75), (-.08, 8.7, 2.75), couro_("b8895a", 26))
+    p("bota", "rightLeg", (-4.55, 5.0, -2.7), (-.07, 5.7, 2.7), couro_(CC, 27))
+    p("bota", "rightLeg", (-4.57, 2.7, -2.72), (-.06, 3.4, 2.72), couro_(CC, 28))
+    p("bota", "rightLeg", (-3.0, 4.8, -3.0), (-1.5, 5.9, -2.65), latao)
+    p("bota", "rightLeg", (-3.0, 2.5, -3.02), (-1.5, 3.6, -2.67), latao)
+    p("bota", "rightLeg", (-4.45, .7, -3.6), (-.12, 2.1, -2.4), preto)
+    p("bota", "rightLeg", (-4.5, .05, -4.3), (-.1, 1.0, 2.65), couro_(NE, 30))
