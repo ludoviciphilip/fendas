@@ -103,6 +103,7 @@ async function run() {
         for (const [k, dmg] of [["bandido_raso", 4], ["urso_musgo", 10], ["oco_colosso", 14], ["rei_sitiado", 16]] as [string, number][]) {
           const e = spawnMob(dim, k, { x: X - 7, y: Y, z: Z - 7 }, { tag: "fendas_teste" })!;
           e.addEffect("slowness", 2000, { amplifier: 10, showParticles: false });
+          p.teleport({ x: X + 4.5, y: Y, z: Z + 4.5 }); // cada golpe empurra: sem isto, ele cai da plataforma
           await wait(14);
           health(p)!.resetToMaxValue();
           const h0 = health(p)!.currentValue;
