@@ -171,6 +171,15 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   fortes; comuns, só um fio de aço nos fortes.
 - **Feitos na 0.13.23:** lança e maça, comuns e especiais. Tipos que faltam: espada curta, katana, machadinha, tridente e luvas.
 - **Arco (pedido do Luis, 2026-12-23):** rework com modelos 3D novos, tipos novos de arco e flecha que vai no alvo quando a mira estiver presa.
+- **Mais Cinzas de Guerra (pedido do Luis, 2026-12-23):** variedade para montar o próprio estilo, mantendo as que só servem em certos tipos de arma.
+  Hoje: 3 servem em qualquer arma corpo a corpo, 1 só em espada, 1 só em maça, 1 só em lança e 1 só em arco. Machado, adaga, alabarda e
+  tridente não têm nenhuma exclusiva. Proposta, ainda sem aprovação:
+  - Qualquer arma: Passo Fantasma (atravessa o inimigo e corta pelas costas), Grito de Guerra (fortalece o grupo), Contra-Golpe (postura que devolve o ataque).
+  - Machado: Machado Giratório (arremessa e volta), Fúria do Lenhador (mais dano a cada acerto seguido).
+  - Adaga: Dança das Sombras (cortes de vários lados), Marca do Carrasco (marca que explode ao ser acertada pelas costas).
+  - Alabarda: Lua Cheia (varredura enorme), Salto do Dragão (sobe e crava).
+  - Espada: Corte Lunar (lâmina que voa). Maça: Sino Quebrado (onda que atordoa). Lança: Mil Estocadas. Tridente: Maré Alta.
+  - Arco: Flecha Estelar (carregada, atravessa tudo), Leque de Flechas, Flecha-Âncora (prende no chão).
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
