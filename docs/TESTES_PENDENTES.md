@@ -321,7 +321,12 @@ atravessando a capa e corpo sem diferença visível.
 - [ ] Sol Morto e os outros nove longos: ponta do pé ao andar, correr e golpear.
 - [ ] Capas (Sol Morto, Rainha de gala e as masculinas): a mão ainda atravessa? O braço parece duro ao correr?
 
+Retorno do Luis na 0.13.42 (vídeo das 18h21): "bem melhor, mas ainda vaza": Sol Morto sempre (bico da bota maior que a barra), os outros ao
+atacar (o clipe do golpe abre a perna até 52 graus, por cima do limite do vestido).
+
 ## 0.13.43: cabelos 3D (em teste na cópia)
+- [ ] Sol Morto parado, andando e golpeando; os outros nove longos golpeando e esquivando com espada, machado e espadona.
+- [ ] O golpe com vestido parece travado, agora que a perna quase não abre?
 - [ ] `/fendas:cabelo` abre a janela; os ícones aparecem? A troca é na hora?
 - [ ] O cabelo da skin aparece por baixo (rabo de cavalo, coque e raspado são os mais abertos)?
 - [ ] Longo solto, ondulado e rabo de cavalo: caem bem ao olhar para baixo, correr e com capa?
