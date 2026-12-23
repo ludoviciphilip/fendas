@@ -10,6 +10,7 @@ import { getRT, maxSt, setClass } from "../combat/state";
 import { TIROS } from "../combat/tiro_dados";
 import { getData } from "../core/data";
 import { health, log } from "../core/util";
+import { vfx } from "../core/vfx";
 import { onItemUse } from "../main";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -87,6 +88,20 @@ async function run() {
         log("[simdistancia] DANO", at, "pontos:", out.join(", "));
       }
 
+      // ---- efeitos no caminho não engolem a flecha ----
+      {
+        inv.clearAll();
+        inv.addItem(new ItemStack("minecraft:arrow", 4));
+        const e = await novo(-2);
+        await poe("fendas:arco_curto");
+        olha(e);
+        await wait(4);
+        for (let z = -8; z < -3; z++) for (const y of [1.2, 1.5, 1.8]) vfx(dim, "lua_cheia", { x: X + 0.5, y: Y + y, z: Z + z }, { x: 0, y: 0, z: 1 });
+        const foi = await mede(e, () => soltaFlecha(p, "fendas:arco_curto", 1), 14);
+        check("flecha atravessa os efeitos da luta", foi > 3, foi.toFixed(1));
+        e.remove();
+        await wait(20);
+      }
       // ---- recarga gasta munição; sem munição não atira ----
       {
         const id = "fendas:mosquete";
@@ -159,7 +174,8 @@ async function run() {
       for (const [id, clipe] of [["flecha_estelar", "arte_estelar"], ["leque_flechas", "ar_solta"], ["flecha_ancora", "ar_solta"], ["salto_falcao", "arte_recuo"], ["cao_caca", "ar_solta"], ["flecha_partida", "arte_estelar"]]) {
         await poe("minecraft:bow", id);
         d.abilSel = { ...(d.abilSel ?? {}), arma: id };
-        const e = await novo(-4);
+        p.teleport({ x: X + 0.5, y: Y, z: Z - 3 }); // o salto para trás não pode sair da plataforma
+        const e = await novo(2.5);
         olha(e);
         await wait(6);
         const foi = await mede(e, () => castSelected(p), 95);

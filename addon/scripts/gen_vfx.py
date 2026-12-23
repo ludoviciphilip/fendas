@@ -488,7 +488,7 @@ def main():
             "identifier": f"fendas:vfx_{n}", "is_spawnable": False, "is_summonable": True, "is_experimental": False, "properties": {
                 "fendas:rola": {"type": "float", "range": [-180.0, 180.0], "default": 0.0, "client_sync": True},
                 "fendas:tam": {"type": "float", "range": [0.1, 6.0], "default": 1.0, "client_sync": True}}},
-            "components": {"minecraft:type_family": {"family": ["fendas_vfx", "inanimate"]}, "minecraft:collision_box": {"width": 0.01, "height": 0.01}, "minecraft:health": {"value": 1, "max": 1},
+            "components": {"minecraft:type_family": {"family": ["fendas_vfx", "inanimate"]}, "minecraft:collision_box": {"width": 0.01, "height": 0.01}, "minecraft:custom_hit_test": {"hitboxes": [{"width": 0.0, "height": 0.0, "pivot": [0, -60, 0]}]}, "minecraft:health": {"value": 1, "max": 1},
                            "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
                            "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:fire_immune": {},
                            "minecraft:timer": {"looping": False, "time": 3, "time_down_event": {"event": "fendas:some"}}},
