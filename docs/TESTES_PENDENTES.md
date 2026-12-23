@@ -317,6 +317,6 @@ Retorno do Luis na 0.13.40: saias longas se partiam ao andar; capa do Sol Morto 
 Retorno do Luis na 0.13.41: capas e saias não quebram mais; Flecha Estelar "Perfeito!". Faltou: pé vazando (Sol Morto, em todos os casos), mão
 atravessando a capa e corpo sem diferença visível.
 
-## 0.13.42: saia que segue a perna, mão e capa (em teste na cópia)
+## 0.13.42: saia que segue a perna, mão e capa (no servidor de teste desde 23/12, 18h16)
 - [ ] Sol Morto e os outros nove longos: ponta do pé ao andar, correr e golpear.
 - [ ] Capas (Sol Morto, Rainha de gala e as masculinas): a mão ainda atravessa? O braço parece duro ao correr?
