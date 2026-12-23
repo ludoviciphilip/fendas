@@ -75,7 +75,8 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [x] (Luis, 22/12) 0.13.8: atravessar o alvo não vira mais a câmera de repente?
 - [ ] 0.13.7: segurando A ou D, agachar 2× troca para o inimigo daquele lado; sem direção, solta a mira.
 - [ ] 0.13.7: quando o alvo morre, a mira passa para o próximo inimigo perto.
-- [ ] 0.13.9: mouse mais sensível, e trava em quem estiver na mira.
-- [ ] 0.13.9: mouse troca de alvo andando com W ou S (de lado continua sendo A/D + agachar 2×).
-- [ ] 0.13.9: ao parar, a virada para o inimigo é suave?
-- [ ] 0.13.9: câmera solta e presa perto de árvores: aproxima em vez de entrar nas folhas? Fica abrindo e fechando?
+- [x] (Luis, 22/12) Sensibilidade do mouse melhorou; virada ao parar ficou suave.
+- [x] 0.13.9: mouse andando com W/S foi reprovado (andava torto, câmera enlouquecia) e retirado na 0.13.10.
+- [ ] 0.13.10: andar com W voltou ao normal, sem entortar?
+- [ ] 0.13.10: parado, o puxão troca sempre para o lado da tela?
+- [ ] 0.13.10: perto de árvores, a câmera presa e a solta ficam fora das folhas? O giro em volta do personagem incomoda?
