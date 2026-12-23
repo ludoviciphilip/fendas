@@ -348,3 +348,6 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 - [ ] Auréolas e partes acesas das armaduras, de noite: brilham o bastante? A luz em volta incomoda?
 - [ ] Rabo de cavalo e longo solto com `sol_morto f` e `catedral f`: ainda furam o disco?
 - [ ] Longo solto correndo, sem armadura: as mechas ainda se separam?
+
+## 0.13.46: respec (no servidor de teste desde 23/12, 19h40)
+- [ ] `/fendas:respec` devolve os pontos; Rei Sitiado no nível 20, no castelo (`/fendas:irpara castelo_ruinas`): ritmo, dificuldade, explosão, duração.
