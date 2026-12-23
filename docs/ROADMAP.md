@@ -170,6 +170,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
 - **Efeitos nos ataques normais (Luis, 2026-12-23), feito na 0.13.23:** especiais usam cortes desenhados em todos os golpes, com o espetáculo nos
   fortes; comuns, só um fio de aço nos fortes.
 - **Feitos na 0.13.23:** lança e maça, comuns e especiais. Tipos que faltam: espada curta, katana, machadinha, tridente e luvas.
+- **Arco (pedido do Luis, 2026-12-23):** rework com modelos 3D novos, tipos novos de arco e flecha que vai no alvo quando a mira estiver presa.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
