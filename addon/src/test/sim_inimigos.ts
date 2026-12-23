@@ -180,7 +180,7 @@ export async function runSimInimigos(only?: string): Promise<void> {
       if (MINIBOSS.has(kind)) {
         // leva a vida a <=50% para checar troca de fase (quando a entidade tiver fendas:fase)
         const maxHp = e.getComponent("minecraft:health")?.effectiveMax ?? 100;
-        dealDamage(e, maxHp * 0.55, undefined, "entityAttack");
+        dealDamage(e, maxHp * 0.55 * Number(e.getDynamicProperty("fendas:hpmul") ?? 1), undefined, "entityAttack"); // a vida de verdade vem das faixas
         // a fase agora e calculada por script a cada aiTick (a cada 4 ticks) a partir do
         // HP real -- não depende mais do environment_sensor do BP (ver enemies.ts syncPhase).
         await wait(10);

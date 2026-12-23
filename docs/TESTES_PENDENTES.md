@@ -186,18 +186,18 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 
 ## 0.13.24: Cinzas de Guerra
 Pegar tudo pronto, sem exigir atributos: `/fendas:cinzas` (`/fendas:livre` liga e desliga).
-- [ ] Cada uma das sete Cinzas e as duas técnicas (Lâmina do Vendaval, Investida Perfurante): animação, efeito e som.
-- [ ] Giro, Investida e Pisotão com armas diferentes (adaga, alabarda, maça): a emenda com a guarda fica natural?
-- [ ] Fio da Execução: a lâmina vermelha cai em cima do alvo; execução abaixo de 25% de vida.
-- [ ] Fenda Terrestre e Pisotão em terreno desigual.
-- [ ] Lança-Gancho: puxa o inimigo e puxa você até um ponto sólido; a corrente aparece.
-- [ ] Chuva de Flechas: a pose com arco e as flechas desenhadas caindo na área.
-- [ ] Vendaval mais forte: os três cortes agora ferem (antes, só o primeiro).
+- [x] (Luis, 23/12) Cada uma das sete Cinzas e as duas técnicas (Lâmina do Vendaval, Investida Perfurante): animação, efeito e som.
+- [x] (Luis, 23/12) Giro, Investida e Pisotão com armas diferentes (adaga, alabarda, maça): a emenda com a guarda fica natural?
+- [x] (Luis, 23/12) Fio da Execução: a lâmina vermelha cai em cima do alvo; execução abaixo de 25% de vida.
+- [x] (Luis, 23/12) Fenda Terrestre e Pisotão em terreno desigual.
+- [x] (Luis, 23/12) Lança-Gancho: puxa o inimigo e puxa você até um ponto sólido; a corrente aparece.
+- [x] (Luis, 23/12) Chuva de Flechas: a pose com arco e as flechas desenhadas caindo na área.
+- [x] (Luis, 23/12) Vendaval mais forte: os três cortes agora ferem (antes, só o primeiro).
 
 ## 0.13.27: atributos e XP
 - [ ] Janela de atributos com uma arma na mão: mostra o dano de agora e o do próximo ponto; o texto cabe na linha.
 - [ ] Subir Força ou Destreza agora dá para sentir no golpe?
-- [ ] Barra dourada de XP sob a stamina: legível, sem encostar no nome da habilidade nem nas coordenadas.
+- [x] (Luis, 23/12) Barra dourada de XP sob a stamina: legível, sem encostar no nome da habilidade nem nas coordenadas.
 - [ ] Ao matar um inimigo, o +XP aparece por alguns segundos ao lado da barra.
 - [ ] Diário: "Faltam N XP para o nível X".
 
