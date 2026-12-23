@@ -197,6 +197,7 @@ async function run() {
         ["minecraft:trident", "sp", 3.9, 5.1],
         ["fendas:rosa_negra", "s", 3.3, 4.7],
         ["fendas:goela_fornalha", "a", 3.1, 4.5],
+        ["fendas:runic_axe", "a", 3.1, 4.5],
         ["fendas:estilhaco", "d", 2.6, 3.6],
         ["fendas:ceifa_inverno", "h", 4.6, 5.8],
         ["fendas:punho_colosso", "m", 3, 4.1],
