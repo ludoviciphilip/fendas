@@ -17,6 +17,7 @@ VENTO = h("ffffff e4fff6 a8f7dc 5fdcc0 2fa3a0 1d6478")
 CEU = h("ffffff fff3c4 cfeaff 86c4ff 4a7fe0 2c3f96")      # luz com um fio de ouro
 RUNA = h("f2ffff a6f6fb 35cfe6 1f8fae 1a5673 15303f")
 OURO = h("ffffff fff6cf ffdf7a ffb52e e07a18 8f3f12")
+ACO = h("f4f7f8 cfd8dc a3b0b6 76858c 536068 3b454c")
 
 
 def pinta(calor, pal):
@@ -41,7 +42,7 @@ def fios(rng, n):
     return rng.random(n) * .22, .45 + r * .75, .45 + .55 * rng.random(n)
 
 
-def lua(N=11, T=112, arco=215, seed=3, pal=VENTO):
+def lua(N=11, T=112, arco=215, seed=3, pal=VENTO, grosso=.56):
     """corte em lua: a frente varre o arco e o rastro se rasga em fiapos; a borda de fora é a mais quente"""
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:T, 0:T] + .5
@@ -61,7 +62,7 @@ def lua(N=11, T=112, arco=215, seed=3, pal=VENTO):
         a = ang + atraso[faixa] * .35
         atras = (frente - a) / (comp[faixa] * (1.15 - .3 * solta))       # 0 na frente, 1 na ponta do rastro
         larg = .5 + .5 * np.sin(np.clip(ang, 0, 1) * np.pi) ** .6         # afina nas pontas
-        dentro = 1 - .56 * larg * (1 - .35 * solta)
+        dentro = 1 - grosso * larg * (1 - .35 * solta)
         vivo = (ang <= 1) & (atras >= 0) & (atras <= 1) & (raio <= .985) & (raio >= dentro)
         fundo = np.clip((raio - dentro) / np.maximum(.985 - dentro, .01), 0, 1)          # 0 dentro, 1 na borda
         calor = (1 - atras) * .55 + fundo ** 1.5 * .6 - .55 * solta * (1 - fundo * .5)
@@ -72,7 +73,7 @@ def lua(N=11, T=112, arco=215, seed=3, pal=VENTO):
     return quadros + [Image.new("RGBA", (T, T))]
 
 
-def faixa(N=12, W=128, H=20, seed=5, voltas=1):
+def faixa(N=12, W=128, H=20, seed=5, voltas=1, pal=VENTO):
     """cinta que envolve um cilindro (emenda nas pontas): riscos de vento correndo, para o funil e a broca"""
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:H, 0:W]
@@ -87,7 +88,7 @@ def faixa(N=12, W=128, H=20, seed=5, voltas=1):
             u = (x / W * voltas + f[y] + y * .035 - t * 1.7 * m) % 1      # inclinados: sobem enrolando
             p = 1 - u / np.maximum(c[y] * vida, .001)
             calor = np.maximum(calor, np.where((p > 0) & (forca[y] > .22 + .6 * (1 - vida)), .15 + .85 * p, 0))
-        quadros.append(pinta(np.clip(calor, 0, 1), VENTO))
+        quadros.append(pinta(np.clip(calor, 0, 1), pal))
     return quadros + [Image.new("RGBA", (W, H))]
 
 
@@ -289,6 +290,11 @@ for _s, _p in (("ceu", CEU), ("ouro", OURO), ("runa", RUNA)):
                                   anim={"raiz": {"scale": ["math.lerp(1.25, 0.8, math.min(1.0, query.life_time * 1.6))", "1.0", "math.lerp(1.25, 0.8, math.min(1.0, query.life_time * 1.6))"]}, "a": giro(150), "b": giro(-260)})
 EFEITOS["corte_ceu"] = {**EFEITOS["corte"], "quadros": lua(pal=CEU, seed=11)}
 EFEITOS["corte_ouro"] = {**EFEITOS["corte"], "quadros": lua(pal=OURO, seed=14)}
+EFEITOS["corte_runa"] = {**EFEITOS["corte"], "quadros": lua(pal=RUNA, seed=12)}
+# fios: cortes finos dos golpes comuns, uma folha só
+for _s, _p in (("vento", VENTO), ("ceu", CEU), ("runa", RUNA), ("ouro", OURO), ("aco", ACO)):
+    EFEITOS[f"fio_{_s}"] = dict(quadros=lua(N=9, arco=190, seed=20 + len(_s), pal=_p, grosso=.26), tam=(112, 112), dura=8, bones=[RAIZ, plano("a", 92, 112, pai="raiz")], anim=EFEITOS["corte"]["anim"])
+EFEITOS["broca_aco"] = {**EFEITOS["broca"], "quadros": faixa(seed=18, pal=ACO), "dura": 9}
 # cai do céu em 0,3 s e apaga no chão
 EFEITOS["estrela"] = dict(quadros=cometa(), tam=(32, 96), dura=11, bones=[RAIZ, pe("a", 34, 102, 32, 96, 45), pe("b", 34, 102, 32, 96, -45)],
                           anim={"raiz": {"position": [0, "math.lerp(150.0, -10.0, math.min(1.0, query.life_time / 0.3))", 0]}})

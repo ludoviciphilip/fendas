@@ -3,6 +3,7 @@ s_arte sobe girando e mergulha (segura a pose até tocar o chão); s_arte2 é a 
 São disparadas pelo botão direito: não há golpe do Minecraft somado por cima, por isso `denso` fica desligado.
 Rodar: /usr/bin/python3 art/blockbench/build_player_artes.py  e depois o build."""
 import json
+import build_player_hastes as has
 import build_player_machado as mac
 from build_player_machado import bp
 
@@ -11,8 +12,8 @@ ZERO = {"head": [0, 0, 0], "rightLeg": [0, 0, 0], "leftLeg": [0, 0, 0]}
 GUARDA = {
     "s": {"rightArm": [-16.8, 3.0, .1], "rightItem": [11.7, -15.3, 0], "leftArm": [-18.4, -24.1, -7.8], "body": [0, 10, 0]},
     "a": {k: mac.bp.GUARD[k] for k in ("rightArm", "rightItem", "leftArm", "body")},
-    "sp": {"rightArm": [-70, 10, 0], "rightItem": [20, 1.5, 0], "leftArm": [-45, -20, 0], "body": [0, 15, 0]},
-    "m": {"rightArm": [-45, 20, 0], "rightItem": [45, 3, 0], "leftArm": [-25, -15, 0], "body": [0, 10, 0]},
+    "sp": mac.pose(has.POSTURAS["sp"]["guarda"]),
+    "m": mac.pose(has.POSTURAS["m"]["guarda"]),
 }
 MERGULHO = ([24, 0, 0], 0, (.05, .8, .6), ((0, .55, -.84), (0, .84, .55)), (-.05, .78, .62), [-24, 0, 8], [46, 0, -8], 0, 1.0)
 CHAO = ([44, -6, 0], -4, (0, -.62, .78), ((0, -.8, .6), (0, -.6, -.8)), (-.12, -.62, .77), [56, 0, 13], [-58, 0, -12], -3.6, 0)

@@ -83,6 +83,8 @@ for _k, _v in ARMAS.items():
 # adaga e alabarda (art/armas/hastes.py), itens do mod nos sete materiais
 import hastes as _has
 
+VANILLA = {"madeira": "wooden", "pedra": "stone", "cobre": "copper", "ferro": "iron", "ouro": "golden", "diamante": "diamond", "netherite": "netherite"}
+
 
 def _haste(arma):
     G, esp = _has.forma(arma), _has.FORMATO[arma]["esp"]
@@ -92,7 +94,8 @@ def _haste(arma):
 for _arma, _f in _has.FORMATO.items():
     _fundo = _haste(_arma)
     for _n, _m, _a in (("madeira", 0, 225), ("pedra", 0, 205), ("cobre", 150, 115), ("ferro", 150, 110), ("ouro", 200, 80), ("diamante", 60, 50), ("netherite", 130, 110)):
-        ARMAS[f"{_arma}_{_n}"] = {"item": f"fendas:{_arma}_{_n}", "icone": f"{_arma}_{_n}", "metal": _m, "aspereza": _a, "punho": _f["punho"], "fundo": _fundo,
+        _v = VANILLA[_n]
+        ARMAS[f"{_arma}_{_n}"] = {"item": f"minecraft:{_v}_spear" if _arma == "lanca" else f"fendas:{_arma}_{_n}", "icone": f"spear/{dict(wooden='wood', golden='gold').get(_v, _v)}_spear" if _arma == "lanca" else f"{_arma}_{_n}", "metal": _m, "aspereza": _a, "punho": _f["punho"], "fundo": _fundo,
                                   "ponta": _f["ponta"], "eixo": _f["eixo"] + .5, "primeira": "machado" if _arma == "alabarda" else "primeira"}
 
 
@@ -111,6 +114,14 @@ def runico(S, j, i):
 
 ARMAS["machado_runico"] = {"item": "fendas:runic_axe", "icone": "runic_axe", "metal": 120, "punho": 55, "fundo": runico, "ponta": 19.5, "eixo": _run.EIXO + .5,
                            "primeira": "machado", "brilha": True}
+
+# redondas: caixas 3D (art/armas/redondas.py), sem desenho plano
+import redondas as _red
+ARMAS["lanca_ventos"] = {"item": "fendas:gale_spear", "icone": "gale_spear", "metal": 120, "caixas": _red.lanca_ventos, "topo": 84, "ponta": 26.5}
+ARMAS["maca_aurora"] = {"item": "fendas:dawn_mace", "icone": "dawn_mace", "metal": 140, "caixas": _red.maca_aurora, "topo": 60.5, "ponta": 18.6}
+for _n, _m, _a in (("madeira", 0, 225), ("pedra", 0, 205), ("cobre", 150, 115), ("ferro", 150, 110), ("ouro", 200, 80), ("diamante", 60, 50), ("netherite", 130, 110), ("nucleo", 130, 120)):
+    ARMAS[f"maca_{_n}"] = {"item": "minecraft:mace" if _n == "nucleo" else f"fendas:maca_{_n}", "icone": "mace" if _n == "nucleo" else f"maca_{_n}", "metal": _m, "aspereza": _a,
+                           "caixas": _red.maca, "topo": 46.6, "ponta": 15.4, "material": _n}
 
 
 def caixas(S, fundo):
@@ -169,6 +180,13 @@ def grava(p, d):
     p.write_text(json.dumps(d, indent=1) + "\n")
 
 
+def grava_geo(nome, cubos, tw, th):
+    idg = f"fendas_arma_{nome}"
+    grava(RP / f"models/entity/{idg}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{
+        "description": {"identifier": f"geometry.{idg}", "texture_width": tw, "texture_height": th, "visible_bounds_width": 5, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]},
+        "bones": OSSOS + [{"name": "mao", "parent": "rightItem", "pivot": list(PUNHO)}, {"name": "arma", "parent": "mao", "pivot": list(PUNHO), "rotation": [90 - INCLINA, 0, 0], "cubes": cubos}]}]})
+
+
 def modelo(nome, A):
     F = np.asarray(Image.open(ARTE / f"{nome}_frente.png").convert("RGBA")).copy()
     C = np.asarray(Image.open(ARTE / f"{nome}_costas.png").convert("RGBA")).copy()  # vista por trás
@@ -192,10 +210,7 @@ def modelo(nome, A):
             "south": {"uv": [Z * 2 + i + w - 1, j], "uv_size": [1, h]},
             "up": {"uv": [Z * 3 + i, j], "uv_size": [1, 1]},
             "down": {"uv": [Z * 2 + i, j + h - 1], "uv_size": [1, 1]}}})
-    idg = f"fendas_arma_{nome}"
-    grava(RP / f"models/entity/{idg}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{
-        "description": {"identifier": f"geometry.{idg}", "texture_width": Z * 4, "texture_height": 128, "visible_bounds_width": 5, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]},
-        "bones": OSSOS + [{"name": "mao", "parent": "rightItem", "pivot": list(PUNHO)}, {"name": "arma", "parent": "mao", "pivot": list(PUNHO), "rotation": [90 - INCLINA, 0, 0], "cubes": cubos}]}]})
+    grava_geo(nome, cubos, Z * 4, 128)
     T = RP / "textures/entity/armas"
     T.mkdir(parents=True, exist_ok=True)
     Image.fromarray(atlas).save(T / f"{nome}.png")
@@ -211,8 +226,72 @@ def modelo(nome, A):
             if luz: glow[y, x] = [*p[:3], 255 if c == "ciano" else 90]
     Image.fromarray(mer).save(T / f"{nome}_mer.png")
     grava(T / f"{nome}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": nome, "metalness_emissive_roughness": f"{nome}_mer"}})
+    fim(nome, A, glow if A.get("brilha") else None, F)
+    print(nome, len(cubos), "caixas")
+
+
+def modelo3d(nome, A):
+    """caixas soltas em volta do eixo; cada matéria tem um retalho de 16x64 em três tons no atlas"""
+    C, pint = A["caixas"](), _red.do_material(A.get("material", "ferro"))
+    mats = sorted({m for c in C for m in [c["mat"], *c["faces"].values()]})
+    assert len(mats) <= 16, mats
+    TW, TH, u, rng = 256, 192, A["ponta"] / A["topo"], np.random.default_rng(len(nome))
+    atlas = np.zeros((TH, TW, 4), np.uint8); mer = np.zeros((TH, TW, 3), np.uint8); glow = np.zeros_like(atlas)
+    for i, m in enumerate(mats):
+        base = np.array([[pint[m](y, x, rng) for x in range(16)] for y in range(64)], float)
+        luz = m in _red.LUZ
+        for t, k in enumerate((1, .78, 1.12)):
+            r = np.s_[t * 64:t * 64 + 64, i * 16:i * 16 + 16]
+            atlas[r][..., :3] = np.clip(base * (1 if luz else k), 0, 255); atlas[r][..., 3] = 255
+            fosco = m in ("madeira", "clara", "couro", "pano", "marfim")
+            mer[r] = (0 if fosco or luz else A["metal"], 235 if luz else 0, 215 if fosco else A.get("aspereza", 105))
+            if luz: glow[r] = atlas[r]
+    r4 = lambda v: round(float(v), 4)
+    cubos = []
+
+    def uv(m, tom, w, h):
+        w, h = min(16, max(.9, w)), min(64, max(.9, h))
+        return {"uv": [r4(mats.index(m) * 16 + rng.integers(0, int(16 - w) + 1)), r4(tom * 64 + rng.integers(0, int(64 - h) + 1))], "uv_size": [r4(w), r4(h)]}
+    for c in C:
+        f, m = c["faces"], c["mat"]
+        lado = f.get("lados", m)
+        o = {"origin": [r4(PUNHO[0] + c["x"] * u), r4(PUNHO[1] + c["y"] * u), r4(PUNHO[2] + c["z"] * u)], "size": [r4(c["e"] * u), r4(c["h"] * u), r4(c["w"] * u)], "uv": {
+            "west": uv(f.get("dentro", m), 0, c["w"], c["h"]), "east": uv(m, 0, c["w"], c["h"]), "north": uv(lado, 1, c["e"], c["h"]), "south": uv(lado, 1, c["e"], c["h"]),
+            "up": uv(m, 2, c["e"], c["w"]), "down": uv(m, 1, c["e"], c["w"])}}
+        if c["gira"]: o.update(pivot=list(PUNHO), rotation=[0, r4((c["gira"] + 180) % 360 - 180), 0])
+        cubos.append(o)
+    grava_geo(nome, cubos, TW, TH)
+    T = RP / "textures/entity/armas"
+    T.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(atlas).save(T / f"{nome}.png"); Image.fromarray(mer).save(T / f"{nome}_mer.png")
+    grava(T / f"{nome}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": nome, "metalness_emissive_roughness": f"{nome}_mer"}})
+    fim(nome, A, glow if glow.any() else None, retrato(C, pint, rng))
+    print(nome, len(cubos), "caixas")
+
+
+def retrato(C, pint, rng):
+    """vista de frente das caixas, em pixels, para o ícone"""
+    topo, base = max(c["y"] + c["h"] for c in C), min(c["y"] for c in C)
+    H, W = int(math.ceil(topo - base)), 34
+    F = np.zeros((H, W, 4), np.uint8)
+    faces = []
+    for c in C:
+        a = math.radians(c["gira"]); co, se = math.cos(a), math.sin(a)
+        q = [(x * co + z * se, z * co - x * se) for x in (c["x"], c["x"] + c["e"]) for z in (c["z"], c["z"] + c["w"])]
+        faces.append((max(p[0] for p in q), min(p[1] for p in q), max(p[1] for p in q), c, abs(co)))
+    for _, z0, z1, c, luz in sorted(faces, key=lambda v: v[0]):
+        for y in range(max(0, round(topo - c["y"] - c["h"])), min(H, max(round(topo - c["y"]), round(topo - c["y"] - c["h"]) + 1))):
+            for x in range(max(0, round(z0 + W / 2)), min(W, max(round(z1 + W / 2), round(z0 + W / 2) + 1))):
+                F[y, x] = [*(min(255, int(v * (.72 + .33 * luz))) for v in pint[c["mat"]](y, x % 16, rng)), 255]
+    return F
+
+
+def fim(nome, A, glow, F):
+    """attachable e ícone"""
+    idg, T = f"fendas_arma_{nome}", RP / "textures/entity/armas"
+    H, W = F.shape[:2]
     mats, tex, rcs = {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"}, {"default": f"textures/entity/armas/{nome}", "enchanted": "textures/misc/enchanted_item_glint"}, ["controller.render.item_default"]
-    if A.get("brilha"):
+    if glow is not None:
         Image.fromarray(glow).save(T / f"{nome}_glow.png")
         mats["glow"], tex["glow"] = "entity_emissive_alpha", f"textures/entity/armas/{nome}_glow"
         rcs.append("controller.render.fendas_arma_glow")
@@ -229,8 +308,8 @@ def modelo(nome, A):
         for x in range(32):
             b = P[int(y * k):int((y + 1) * k), int(x * k):int((x + 1) * k)].reshape(-1, 4); v = b[b[:, 3] > 0]
             if len(v) > .42 * len(b): ic[y, x] = [*np.median(v[:, :3], 0), 255]
-    Image.fromarray(ic).save(RP / f"textures/items/{A['icone']}.png")
-    print(nome, len(cubos), "caixas")
+    d = RP / f"textures/items/{A['icone']}.png"; d.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(ic).save(d)
 
 
 def main():
@@ -240,7 +319,7 @@ def main():
         "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira())), "scale": 0.8}}}, "animation.fendas_arma.machado": {  # virado: o fio vai para a frente
         "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(-1))), "scale": 0.8}}}}})
     for n, A in ARMAS.items():
-        modelo(n, A)
+        (modelo3d if "caixas" in A else modelo)(n, A)
 
 
 if __name__ == "__main__":

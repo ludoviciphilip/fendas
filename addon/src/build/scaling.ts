@@ -55,6 +55,7 @@ export function weaponKind(item: ItemStack | undefined): string {
   if (!item) return "fists";
   if (CUSTOM_WEAPONS[id]) return CUSTOM_WEAPONS[id].kind;
   if (id.startsWith("fendas:adaga_")) return "dagger";
+  if (id.startsWith("fendas:maca_")) return "mace";
   if (id.startsWith("fendas:alabarda_")) return "halberd";
   if (id.includes("_sword") || id.includes("fendas:lamina")) return "sword";
   if (id.endsWith("_axe")) return "axe";

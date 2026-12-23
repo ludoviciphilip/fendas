@@ -167,6 +167,10 @@ async function run() {
       const tipos: [string, string, number, number][] = [
         ["fendas:adaga_ferro", "d", 2.6, 3.6],
         ["fendas:alabarda_ferro", "h", 4.6, 5.8],
+        ["minecraft:iron_spear", "sp", 4.2, 5.4],
+        ["fendas:maca_ferro", "m", 3, 4.1],
+        ["fendas:gale_spear", "sp", 4.2, 5.4],
+        ["fendas:dawn_mace", "m", 3, 4.1],
       ];
       const dl: number[] = [];
       for (const [w, pf, perto, fora] of tipos) {
@@ -179,7 +183,7 @@ async function run() {
             r.lastCombat = system.currentTick;
             s.isSneaking = true;
             await wait(CARGA + 4);
-          }, 26),
+          }, 30),
         ];
         dl.push(T[0].dano);
         check(`${w}: golpes próprios`, T.map((g) => g.act).join() === ["c1", "run", "dodge", "charged"].map((x) => `${pf}_${x}`).join(), T.map((g) => `${g.act} ${g.dano.toFixed(1)}`).join(" | "));
@@ -188,7 +192,30 @@ async function run() {
         const nada = await golpe(fora, () => {}, 20);
         check(`${w}: não alcança ${fora}`, nada.dano === 0, nada.dano.toFixed(1));
       }
+      log("[simgolpes] leves: adaga, alabarda, lança, maça, ventos, aurora", dl.map((x) => x.toFixed(1)).join(" "));
+      check("lança perto da espada, maça acima do machado", Math.abs(dl[2] - leve.dano) < 1 && dl[3] > leve.dano * 1.15, `${dl[2].toFixed(1)} e ${dl[3].toFixed(1)}`);
       check("adaga < espada < alabarda no leve", dl[0] < leve.dano && dl[1] > leve.dano, `${dl[0].toFixed(1)} / ${leve.dano.toFixed(1)} / ${dl[1].toFixed(1)}`);
+      const cortes: string[] = [];
+      for (const w of ["minecraft:iron_sword", "fendas:celeste_sword", "fendas:runic_axe", "fendas:gale_spear", "fendas:dawn_mace"]) {
+        const visto = new Set<string>();
+        const olho = world.afterEvents.entitySpawn.subscribe((ev) => {
+          try {
+            if (ev.entity.typeId.startsWith("fendas:vfx_")) visto.add(ev.entity.typeId.slice(11));
+          } catch {}
+        });
+        arma = w;
+        await golpe(3, () => {}, 20);
+        const leves = [...visto].join("+");
+        visto.clear();
+        await golpe(3, async () => {
+          r.lastCombat = system.currentTick;
+          s.isSneaking = true;
+          await wait(CARGA + 4);
+        }, 30);
+        world.afterEvents.entitySpawn.unsubscribe(olho);
+        cortes.push(`${w.split(":")[1]}: ${leves || "-"} / ${[...visto].join("+") || "-"}`);
+        check(`cortes de ${w}`, w.startsWith("fendas:") ? !!leves && visto.size > 1 : !leves, cortes[cortes.length - 1]);
+      }
       arma = "fendas:runic_axe";
       const rL = await golpe(3.4, () => {}, 20);
       check("rúnico: de longe, vale o dano dele", rL.dano > mL.dano * 1.1, `${rL.dano.toFixed(1)} contra ${mL.dano.toFixed(1)}`);

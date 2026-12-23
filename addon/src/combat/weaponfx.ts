@@ -205,7 +205,7 @@ function wantedHold(p: Player, fam: string | undefined): string {
   const pf = PFX[fam];
   if (r.carga >= 4) return `${pf}_charge`; // só cresce em armas com golpe carregado
   if (fam === "fists") return fight ? "hold_f_guard" : "none";
-  return fight ? `hold_${pf}_guard` : ["sword", "axe", "dagger", "halberd"].includes(fam) ? `hold_${pf}_descanso` : "none"; // os outros tipos ganham a sua junto com o moveset
+  return fight ? `hold_${pf}_guard` : ["sword", "axe", "dagger", "halberd", "spear", "mace"].includes(fam) ? `hold_${pf}_descanso` : "none"; // os outros tipos ganham a sua junto com o moveset
 }
 function familyOf(item: ItemStack | undefined): string | undefined {
   const k = weaponKind(item);

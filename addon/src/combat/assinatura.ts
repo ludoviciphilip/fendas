@@ -4,10 +4,16 @@
  * O encantamento continua somando por cima. É só visual: não muda dano nem alcance.
  */
 import { Player, Vector3, system } from "@minecraft/server";
-import { RGBA, basisFromYaw, fx, log, sound } from "../core/util";
+import { RGBA, basisFromYaw, fx, log, norm, sound } from "../core/util";
+import { Vfx, vfx } from "../core/vfx";
+import { BLADE } from "./blade_paths";
 import type { Draw } from "./weaponfx";
 
 interface Assinatura {
+  /** cortes desenhados: fino nos golpes leves, largo nos grandes; estocada = efeito de ponta */
+  fio: Vfx;
+  corte: Vfx;
+  estocada?: Vfx;
   cor: RGBA;
   luz: number;
   aura: (draw: Draw, pos: Vector3) => void;
@@ -19,8 +25,11 @@ const OURO: RGBA = [1, 0.86, 0.5, 1];
 const RUNA: RGBA = [0.2, 0.85, 1, 1];
 const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
 
+const frente = (p: Player) => basisFromYaw(p.getRotation().y).fwd;
 export const ASSINATURA: Record<string, Assinatura> = {
   "fendas:celeste_sword": {
+    fio: "fio_ceu",
+    corte: "corte_ceu",
     cor: CEU,
     luz: 5,
     aura: (draw, pos) => draw("fendas:twinkle", pos, { color: Math.random() < 0.25 ? OURO : CEU, count: 1, size: 0.11, life: 0.5, radius: 0.08 }),
@@ -29,44 +38,111 @@ export const ASSINATURA: Record<string, Assinatura> = {
       const giro = act.endsWith("_fin");
       const forte = act.endsWith("_charged");
       const c = giro ? p.location : chao;
-      // estrelas abrem em roda (giro) ou caem onde a lâmina bateu
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
+      const f = frente(p);
+      vfx(d, "onda_ceu", em(c, 0, 0.06, 0), f, { tam: giro ? 0.8 : forte ? 0.9 : 0.6 });
+      if (!giro) vfx(d, "pilar_ceu", c, f, { tam: forte ? 0.75 : 0.5 });
+      if (forte) for (const s of [-1, 1]) vfx(d, "estrela", em(c, f.z * s * 1.6, 0, -f.x * s * 1.6), f, { tam: 0.7 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
         const r = giro ? 2.1 : 0.9;
-        fx(d, "fendas:twinkle", em(c, Math.cos(a) * r, giro ? 1 : 0.5 + (i % 3) * 0.4, Math.sin(a) * r), { color: i % 3 ? CEU : OURO, count: 1, size: 0.24, life: 0.6, radius: 0.1 });
+        fx(d, "fendas:twinkle", em(c, Math.cos(a) * r, giro ? 1 : 0.5 + (i % 3) * 0.4, Math.sin(a) * r), { color: i % 3 ? CEU : OURO, count: 1, size: 0.2, life: 0.6, radius: 0.1 });
       }
-      fx(d, "fendas:ring", em(c, 0, 0.15, 0), { color: CEU, radius: giro ? 2.4 : 1.5, count: 22 });
-      fx(d, "fendas:feathers", em(c, 0, 1.2, 0), { color: [0.95, 0.98, 1, 1], count: forte ? 7 : 4, size: 0.16, speed: 0.9 });
-      if (!giro) fx(d, "fendas:column", c, { color: CEU, radius: 0.35, count: forte ? 34 : 20, speed: 4 });
+      fx(d, "fendas:feathers", em(c, 0, 1.2, 0), { color: [0.95, 0.98, 1, 1], count: forte ? 6 : 3, size: 0.16, speed: 0.9 });
       sound(d, "block.amethyst_block.chime", c, 0.9, 1.3);
     },
   },
   "fendas:runic_axe": {
+    fio: "fio_runa",
+    corte: "corte_runa",
     cor: RUNA,
     luz: 5,
     aura: (draw, pos) => draw("fendas:mote", pos, { color: RUNA, count: 1, size: 0.05, speed: 0.25, life: 0.6 }),
     grande: (p, act, chao) => {
       const d = p.dimension;
-      const giro = act.endsWith("_fin") || act.endsWith("_charged");
-      const { fwd, right } = basisFromYaw(p.getRotation().y);
-      // a pedra racha: em linha à frente, ou em leque quando o golpe varre
-      const n = giro ? 5 : 3;
-      for (let i = 0; i < n; i++) {
-        const lado = giro ? (i - 2) * 0.9 : 0;
-        const longe = giro ? 0.5 - Math.abs(i - 2) * 0.35 : i * 0.9;
-        const q = em(chao, right.x * lado + fwd.x * longe, 0.06, right.z * lado + fwd.z * longe);
-        system.runTimeout(() => {
-          if (!p.isValid) return;
-          fx(d, "fendas:crack", q, { color: RUNA, radius: giro ? 0.8 : 1.1 - i * 0.2, life: 0.9 });
-          fx(d, "fendas:shards", em(q, 0, 0.2, 0), { color: [0.5, 0.52, 0.52, 1], count: 4, speed: 3.2, size: 0.1 });
-        }, i);
+      const varre = act.endsWith("_fin") || act.endsWith("_charged");
+      const f = frente(p);
+      if (varre) {
+        // o golpe varre: a pedra se levanta em leque
+        vfx(d, "onda_runa", em(p.location, 0, 0.06, 0), f, { tam: 0.8 });
+        for (const s of [-1, 0, 1]) vfx(d, "picos", em(p.location, f.x * 2 + f.z * s * 1.7, 0, f.z * 2 - f.x * s * 1.7), f, { tam: s ? 0.4 : 0.55 });
+      } else {
+        // crava: a fenda corre um pouco à frente
+        vfx(d, "onda_runa", em(chao, 0, 0.06, 0), f, { tam: 0.55 });
+        vfx(d, "picos", chao, f, { tam: 0.65 });
+        for (const k of [1, 2]) system.runTimeout(() => p.isValid && void vfx(d, "fenda", em(chao, f.x * k * 1.1, 0.05, f.z * k * 1.1), f, { tam: 0.8 }), k);
       }
-      fx(d, "fendas:runes", em(chao, 0, 0.6, 0), { color: RUNA, count: 6, radius: 0.9, size: 0.18, speed: 0.6 });
+      fx(d, "fendas:shards", em(chao, 0, 0.2, 0), { color: [0.5, 0.52, 0.52, 1], count: 10, speed: 4, size: 0.11 });
       sound(d, "dig.deepslate", chao, 1, 0.6);
       sound(d, "block.amethyst_block.resonate", chao, 0.8, 0.6);
     },
   },
+  "fendas:gale_spear": {
+    fio: "fio_vento",
+    corte: "corte",
+    estocada: "broca",
+    cor: [0.7, 1, 0.92, 1],
+    luz: 5,
+    aura: (draw, pos) => draw("fendas:mote", pos, { color: [0.7, 1, 0.92, 1], count: 1, size: 0.05, speed: 0.4, life: 0.5 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension;
+      const f = frente(p);
+      const fim = act.endsWith("_fin");
+      vfx(d, "onda", em(act.endsWith("_charged") ? p.location : chao, 0, 0.06, 0), f, { tam: 0.6 });
+      if (fim) vfx(d, "funil", chao, f, { tam: 0.7 });
+      fx(d, "fendas:burst", em(chao, 0, 1.1, 0), { color: [0.85, 1, 0.96, 1], count: 14, speed: 5, size: 0.07 });
+      sound(d, "mob.breeze.wind_burst", chao, 0.6, 1.4);
+    },
+  },
+  "fendas:dawn_mace": {
+    fio: "fio_ouro",
+    corte: "corte_ouro",
+    cor: OURO,
+    luz: 6,
+    aura: (draw, pos) => draw("fendas:mote", pos, { color: OURO, count: 1, size: 0.05, speed: 0.3, life: 0.6 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension;
+      const f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "raios", em(chao, 0, 0.05, 0), f, { tam: forte ? 0.95 : 0.7 });
+      vfx(d, "onda_ouro", em(chao, 0, 0.08, 0), f, { tam: forte ? 1 : 0.7 });
+      if (!act.endsWith("_fin")) vfx(d, "pilar_ouro", chao, f, { tam: forte ? 0.75 : 0.5 });
+      fx(d, "fendas:shards", em(chao, 0, 0.2, 0), { color: [0.5, 0.5, 0.48, 1], count: 8, speed: 4, size: 0.1 });
+      sound(d, "block.bell.hit", chao, 0.7, 1.1);
+    },
+  },
 };
+
+/**
+ * O corte desenhado de cada golpe, na inclinação em que a lâmina passa (BLADE, por tick).
+ * Especiais: fio nos leves e corte largo nos grandes. Comuns: só um fio de aço nos grandes, para não poluir.
+ */
+export function cortaOAr(p: Player, act: string, item: string | undefined, impacto: number) {
+  const a = ASSINATURA[item ?? ""];
+  const g = act.slice(act.indexOf("_") + 1);
+  const grande = /^(fin|heavy|charged)$/.test(g);
+  if (act.startsWith("f_") || (!a && !grande)) return;
+  const c = BLADE[act];
+  const k = impacto - 1;
+  if (!c || k < 2 || k >= c.length) return;
+  try {
+    // no impacto: para onde a ponta vai (v) e para onde a lâmina aponta (l), em direita, cima, frente
+    const [i, j, q] = [c[k - 2], c[k], c[k - 1]];
+    const v = norm({ x: j[3] - i[3], y: j[4] - i[4], z: j[5] - i[5] });
+    const l = norm({ x: q[3] - q[0], y: q[4] - q[1], z: q[5] - q[2] });
+    const f = frente(p);
+    if (v.x * l.x + v.y * l.y + v.z * l.z > 0.72) {
+      // estocada: o ar gira em volta da ponta
+      const e = a ? a.estocada : ("broca_aco" as const);
+      if (e) vfx(p.dimension, e, em(p.location, f.x * 1.3, 1.15, f.z * 1.3), f, { tam: grande ? 0.62 : 0.36 });
+      return;
+    }
+    // o plano do corte contém as duas: a normal dele dá a inclinação (0 = deitado da direita para a esquerda, 90 = de cima para baixo)
+    const rola = (Math.atan2(v.z * l.y - v.y * l.z, v.z * l.x - v.x * l.z) * 180) / Math.PI;
+    vfx(p.dimension, a ? (grande ? a.corte : a.fio) : "fio_aco", em(p.location, f.x * 0.3, 1.1, f.z * 0.3), f, { rola, tam: a ? (grande ? 1.05 : 0.85) : 0.85 });
+  } catch (e) {
+    log("corte desenhado falhou", act, String(e));
+  }
+}
 
 /** chamado no instante em que a lâmina chega, acertando ou não */
 export function espetaculo(p: Player, act: string, item: string | undefined) {

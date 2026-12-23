@@ -285,3 +285,8 @@ HOLDS["d_charge"] = HOLDS["h_charge"] = HOLDS["s_charge"]
 # técnicas próprias (v0.13.20): reservas; os clipes vêm de art/blockbench/player_anims_artes.bbmodel
 for _n, _L in {"s_arte": 1.60, "s_arte2": 1.05, "a_arte": 1.55, "sp_arte": 1.30, "m_arte": 1.75}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
+# lança e maça (v0.13.23): reservas; os clipes vêm de art/blockbench/player_anims_{lanca,maca}.bbmodel
+for _n, _L in {"sp_c1": .50, "sp_c2": .50, "sp_c3": .66, "sp_fin": .86, "sp_heavy": .96, "sp_run": .76, "sp_dodge": .54, "sp_charged": 1.0,
+               "m_c1": .74, "m_c2": .74, "m_fin": 1.06, "m_heavy": 1.20, "m_run": .88, "m_dodge": .64, "m_charged": 1.26}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])
+HOLDS["sp_charge"] = HOLDS["m_charge"] = HOLDS["s_charge"]

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Adaga e alabarda (concept arma_armas_ferro_a) em pixels, nos sete materiais, na mesma escala da espada e do machado.
+"""Adaga, alabarda e lança (concept arma_armas_ferro_a) em pixels, nos sete materiais, na mesma escala da espada e do machado.
 O fio da alabarda fica à ESQUERDA. Escreve <arma>_<material>_{frente,costas}.png; rodar de novo desfaz retoques à mão."""
 import numpy as np
 from pathlib import Path
@@ -14,7 +14,10 @@ FORMATO = {
     "adaga": dict(W=15, H=45, eixo=7, punho=35, ponta=10.8, esp={"f": .7, "b": 1.4, "s": 1.0, "g": 2.2, "l": 1.8, "p": 2.6}),
     "alabarda": dict(W=29, H=118, eixo=16, punho=82, ponta=25.5,
                      esp={"f": .7, "b": 1.4, "s": 1.0, "o": 3.0, "n": 1.7, "c": 1.9, "l": 2.1, "g": 2.7, "p": 2.8, "r": 2.7, "R": 2.7}),
+    "lanca": dict(W=9, H=118, eixo=4, punho=84, ponta=26.1, esp={"f": .7, "b": 1.4, "s": 1.0, "g": 2.4, "c": 1.7, "l": 2.0, "p": 2.5, "r": 2.7, "R": 2.7}),
 }
+
+F_DIR = {"alabarda": 18, "lanca": 5, "adaga": -1}  # coluna do cabo que fica na sombra
 
 
 def forma(arma):
@@ -33,6 +36,14 @@ def forma(arma):
         G[13][10] = G[19][4] = "."                        # falhas do fio
         cx(28, 30, 2, 12, "g"); cx(27, 29, 0, 2, "g"); cx(27, 29, 12, 14, "g")
         cx(31, 40, 5, 9, "l"); cx(41, 44, 4, 10, "p")
+    elif arma == "lanca":
+        for y, m in enumerate([0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2]):   # folha
+            for x in range(4 - m, 5 + m): G[y][x] = "f" if abs(x - 4) == m and m else "b"
+            if y > 6: G[y][4] = "s"
+        G[15][7] = G[18][1] = "."                         # falhas do fio
+        cx(24, 38, 2, 6, "g"); cx(26, 28, 0, 8, "g"); cx(25, 25, 0, 0, "g"); cx(25, 25, 8, 8, "g")
+        cx(39, 113, 3, 5, "c"); cx(76, 92, 3, 5, "l"); cx(74, 75, 2, 6, "g"); cx(93, 94, 2, 6, "g"); cx(112, 117, 2, 6, "p")
+        for y in (32, 36): G[y][4], G[y + 1][4] = "r", "R"
     else:
         for y, m in enumerate([0, 0, 0, 1, 1, 1, 1] + [2] * 8 + [3] * 7):
             for x in range(16 - m, 17 + m): G[y][x] = "f" if abs(x - 16) == m and m else "b"
@@ -59,7 +70,7 @@ def pinta(arma, nome, lam, fio, gua):
             if k == ".": continue
             mesmo = lambda dx, dy: 0 <= y + dy < H and 0 <= x + dx < W and G[y + dy][x + dx] == k
             luz = .5 + .22 * (not mesmo(0, -1)) - .25 * (not mesmo(0, 1)) + rng.choice([-.15, 0, 0, .14])
-            if k == "c": c = rampa(MADEIRA, .5 + .35 * np.sin(x * 2.4 + y * .11) + rng.choice([-.1, 0, .1]) - .3 * (x == 18))
+            if k == "c": c = rampa(MADEIRA, .5 + .35 * np.sin(x * 2.4 + y * .11) + rng.choice([-.1, 0, .1]) - .3 * (x == F_DIR[arma]))
             elif k == "l": c = rampa(COURO, .15 + .7 * (((y * 2 + x) // 3) % 3) / 2)
             elif k in "rR": c = REBITE[k == "R"]
             elif k == "f": c = rampa(fio, .6 + rng.choice([-.4, 0, 0, .4]))

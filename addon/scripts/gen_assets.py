@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 13, 22]
+VERSION = [0, 13, 23]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -90,8 +90,8 @@ ITEMS = {
     "cinza_guerra": ("Cinza de Guerra", 1, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
     "celeste_sword": ("Espada Celeste", 1, {**WEAPON(10, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "runic_axe": ("Machado Rúnico", 1, {**WEAPON(9, "axe", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),
-    "gale_spear": ("Lança dos Ventos", 1, WEAPON(7, "sword", 1300)),
-    "dawn_mace": ("Maça da Aurora", 1, WEAPON(8, "sword", 1500)),
+    "gale_spear": ("Lança dos Ventos", 1, {**WEAPON(8, "sword", 1300), "minecraft:rarity": "epic"}),
+    "dawn_mace": ("Maça da Aurora", 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"}),
 }
 # adaga e alabarda (0.13.19): material -> (nome, dano da espada, durabilidade, ingrediente)
 MATERIAIS = {
@@ -101,7 +101,7 @@ MATERIAIS = {
     "netherite": ("Netherite", 9, 2032, {"item": "minecraft:netherite_ingot"}),
 }
 for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
-    for _arma, _n, _d in (("adaga", "Adaga", -2), ("alabarda", "Alabarda", 1)):
+    for _arma, _n, _d in (("adaga", "Adaga", -2), ("alabarda", "Alabarda", 1), ("maca", "Maça", 1)):
         _tags = ["minecraft:is_sword"] + (["minecraft:transformable_items"] if _m == "diamante" else [])
         _rep = {"items": [_ing["item"] if "item" in _ing else {"tags": f"q.any_tag('{_ing['tag']}')"}], "repair_amount": round(_dur / 4)}
         ITEMS[f"{_arma}_{_m}"] = (f"{_n} de {_nome}", 1, {**WEAPON(_dano + _d, "sword", _dur), "minecraft:rarity": "common", "minecraft:repairable": {"repair_items": [_rep]},
@@ -128,7 +128,7 @@ def receita_arma(rid, padrao, ing):
         "key": {"M": ing, "S": {"item": "minecraft:stick"}}, "unlock": [{"item": "minecraft:stick"}], "result": {"item": f"fendas:{rid}", "count": 1}}})
 
 for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
-    for _arma, _padrao in (("adaga", [" M", "S "]), ("alabarda", ["MM ", "MSM", " S "])):
+    for _arma, _padrao in (("adaga", [" M", "S "]), ("alabarda", ["MM ", "MSM", " S "]), ("maca", ["MMM", "MSM", " S "])):
         if _m != "netherite":
             receita_arma(f"{_arma}_{_m}", _padrao, _ing)
             continue

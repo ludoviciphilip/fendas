@@ -8,7 +8,7 @@ import { actNow } from "./anim";
 import { aimDir, lockTarget } from "./lockon";
 import { RT, exhausted, getRT } from "./state";
 import { RITMO, acertou } from "./peso";
-import { espetaculo } from "./assinatura";
+import { cortaOAr, espetaculo } from "./assinatura";
 
 export type Tipo = "correndo" | "esquiva" | "carregado";
 export interface Especial {
@@ -67,16 +67,34 @@ export const TIPOS: Record<string, TipoArma> = {
       carregado: { act: "h_charged", mult: 2.2, postura: 70, custo: 46, alcance: 5, avanco: 0.2, abertura: 180, area: 0.8 },
     },
   },
-  mace: { alcance: 3.4, procura: false, especiais: {} },
+  spear: {
+    alcance: 4.5,
+    procura: true,
+    especiais: {
+      correndo: { act: "sp_run", mult: 1.5, postura: 24, custo: 18, alcance: 5.6, avanco: 0.7, abertura: 18 },
+      esquiva: { act: "sp_dodge", mult: 1.35, postura: 14, custo: 10, alcance: 4.6, avanco: 0.4, abertura: 25 },
+      carregado: { act: "sp_charged", mult: 2.4, postura: 50, custo: 36, alcance: 6, avanco: 0.75, abertura: 14, area: 0.8 },
+    },
+  },
+  mace: {
+    alcance: 3.2,
+    procura: true,
+    especiais: {
+      correndo: { act: "m_run", mult: 1.5, postura: 44, custo: 26, alcance: 3.9, avanco: 0.55, abertura: 30 },
+      esquiva: { act: "m_dodge", mult: 1.2, postura: 32, custo: 15, alcance: 3.2, avanco: 0.3, abertura: 45 },
+      carregado: { act: "m_charged", mult: 2.4, postura: 100, custo: 48, alcance: 3.9, avanco: 0.35, abertura: 60, area: 0.7 },
+    },
+  },
 };
 /** tick da animação em que a lâmina passa na frente do corpo (medido em blade_paths.ts); a animação começa 1 tick depois do clique.
- *  Lança, tridente e punhos ainda acertam no clique: entram aqui quando ganharem os golpes próprios. */
+ *  Tridente e punhos ainda acertam no clique: entram aqui quando ganharem os golpes próprios. */
 export const IMPACTO: Record<string, number> = {
   s_c1: 5, s_c2: 5, s_c3: 5, s_fin: 9, s_heavy: 9, s_run: 6, s_dodge: 4, s_charged: 6,
   a_c1: 6, a_c2: 6, a_fin: 10, a_heavy: 10, a_run: 6, a_dodge: 4, a_charged: 6,
   d_c1: 3, d_c2: 3, d_c3: 3, d_fin: 6, d_heavy: 6, d_run: 4, d_dodge: 3, d_charged: 4,
   h_c1: 7, h_c2: 7, h_fin: 9, h_heavy: 8, h_run: 6, h_dodge: 4, h_charged: 10,
-  m_c1: 4, m_fin: 8, m_heavy: 10,
+  sp_c1: 4, sp_c2: 4, sp_c3: 6, sp_fin: 8, sp_heavy: 8, sp_run: 5, sp_dodge: 4, sp_charged: 4,
+  m_c1: 6, m_c2: 6, m_fin: 9, m_heavy: 10, m_run: 7, m_dodge: 4, m_charged: 10,
 };
 export const impactoDe = (act: string) => (IMPACTO[act] ?? 0) + 1;
 /** um golpe a caminho: o dano do jogo é segurado e sai quando a lâmina chega */
@@ -88,15 +106,15 @@ export interface Golpe {
 /** ticks agachado até a carga ficar pronta */
 export const CARGA = 14;
 const ESQUIVA: [number, number] = [5, 22]; // janela do contra-ataque, em ticks desde o começo da esquiva
-const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 8], [/runic/, 9], [/gale/, 7], [/wooden|golden/, 5]];
+const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 10], [/runic/, 9], [/gale/, 8], [/:mace$/, 7], [/wooden|golden/, 5]];
 
-/** dano da espada de cada material (gen_assets.py: MATERIAIS); adaga tira 2, alabarda soma 1 */
+/** dano da espada de cada material (gen_assets.py: MATERIAIS); adaga tira 2, alabarda e maça somam 1 */
 const MATERIAL: Record<string, number> = { madeira: 5, pedra: 6, cobre: 6, ferro: 7, ouro: 5, diamante: 8, netherite: 9 };
 export const mao = (p: Player): ItemStack | undefined => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
 /** dano do item, para o golpe que o próprio jogo não registrou */
 export function danoBase(item: ItemStack | undefined): number {
   const id = item?.typeId ?? "";
-  const m = /^fendas:(adaga|alabarda)_(\w+)$/.exec(id);
+  const m = /^fendas:(adaga|alabarda|maca)_(\w+)$/.exec(id);
   let d = m ? (MATERIAL[m[2]] ?? 5) + (m[1] === "adaga" ? -2 : 1) : (DANO.find(([r]) => r.test(id))?.[1] ?? 4);
   try {
     d += 1.25 * (item?.getComponent("minecraft:enchantable")?.getEnchantment("sharpness")?.level ?? 0);
@@ -212,6 +230,8 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
       Object.assign(r, { especial, heavyUntil, pendingExpiry, pendingStep, pendingFamily, weakUntil });
     }
   };
+  // o corte desenhado nasce um pouco antes: a frente dele chega junto com a lâmina
+  system.runTimeout(() => p.isValid && cortaOAr(p, act, item?.typeId, impactoDe(act)), Math.max(0, impactoDe(act) - 3));
   system.runTimeout(() => {
     try {
       if (!p.isValid || mao(p)?.typeId !== item?.typeId) return;

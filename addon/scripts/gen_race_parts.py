@@ -171,5 +171,10 @@ desc["textures"]["fendas_race"] = "textures/entity/fendas_race_parts"
 desc["geometry"]["fendas_race"] = "geometry.fendas.race_parts"
 desc["render_controllers"].append({"controller.render.fendas_race": "!variable.is_first_person && !query.is_spectator && !query.is_invisible"})
 (DST / "entity").mkdir(parents=True, exist_ok=True)
-(DST / "entity" / "player.entity.json").write_text(json.dumps(ent, indent=1))
+_t = json.dumps(ent, indent=1)
+_v = "v.melee_spear_equipped = query.equipped_item_any_tag('slot.weapon.mainhand', 'minecraft:is_spear');"
+assert _t.count(_v) == 1
+# v0.13.23: a pose de lança do Minecraft só entra ao segurar o botão direito; no resto valem as nossas
+_t = _t.replace(_v, _v[:-1] + " && query.main_hand_item_use_duration > 0.0;")
+(DST / "entity" / "player.entity.json").write_text(_t)
 print("peças de raça:", {k: len(v) for k, v in PARTS.items()})

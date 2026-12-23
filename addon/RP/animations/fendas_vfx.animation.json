@@ -310,6 +310,145 @@
     }
    }
   },
+  "animation.fendas.vfx_corte_runa": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_vento": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_ceu": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_runa": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_ouro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_aco": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_broca_aco": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": [
+      "1.0",
+      "1.0",
+      "math.lerp(0.2, 1.0, math.min(1.0, query.life_time / 0.13))"
+     ]
+    },
+    "f0": {
+     "rotation": [
+      0,
+      "query.life_time * 1100",
+      0
+     ]
+    },
+    "f1": {
+     "rotation": [
+      0,
+      "query.life_time * 1260",
+      0
+     ]
+    },
+    "f2": {
+     "rotation": [
+      0,
+      "query.life_time * 1420",
+      0
+     ]
+    },
+    "f3": {
+     "rotation": [
+      0,
+      "query.life_time * 1580",
+      0
+     ]
+    },
+    "f4": {
+     "rotation": [
+      0,
+      "query.life_time * 1740",
+      0
+     ]
+    },
+    "f5": {
+     "rotation": [
+      0,
+      "query.life_time * 1900",
+      0
+     ]
+    }
+   }
+  },
   "animation.fendas.vfx_estrela": {
    "loop": true,
    "animation_length": 10,

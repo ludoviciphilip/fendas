@@ -19,10 +19,11 @@ export const RITMO: Record<string, number> = {
   a_c1: 12, a_c2: 12, a_fin: 20, a_heavy: 21, a_run: 15, a_dodge: 12, a_charged: 21,
   d_c1: 6, d_c2: 6, d_c3: 7, d_fin: 11, d_heavy: 12, d_run: 9, d_dodge: 7, d_charged: 13,
   h_c1: 14, h_c2: 14, h_fin: 19, h_heavy: 18, h_run: 15, h_dodge: 12, h_charged: 22,
-  m_c1: 13, m_fin: 18, m_heavy: 20,
+  sp_c1: 9, sp_c2: 9, sp_c3: 12, sp_fin: 16, sp_heavy: 17, sp_run: 14, sp_dodge: 10, sp_charged: 18,
+  m_c1: 14, m_c2: 14, m_fin: 20, m_heavy: 23, m_run: 17, m_dodge: 12, m_charged: 24,
 };
 const EMPURRA: Record<string, number> = { c1: 0.25, c2: 0.28, c3: 0.42, dodge: 0.35, run: 0.6, fin: 0.75, heavy: 0.95, charged: 1.15 };
-const DA_ARMA: Record<string, number> = { s: 1, d: 0.7, h: 1.3, a: 1.2, m: 1.45 };
+const DA_ARMA: Record<string, number> = { s: 1, sp: 0.95, d: 0.7, h: 1.3, a: 1.2, m: 1.45 };
 const TIPO: Record<string, HitKind> = { c1: "light", c2: "light", c3: "combo", dodge: "combo", run: "combo", fin: "finisher", heavy: "heavy", charged: "heavy" };
 const partes = (act: string) => act.split("_") as [string, string];
 

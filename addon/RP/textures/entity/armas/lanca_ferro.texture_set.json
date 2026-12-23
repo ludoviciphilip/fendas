@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "lanca_ferro",
+  "metalness_emissive_roughness": "lanca_ferro_mer"
+ }
+}

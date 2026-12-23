@@ -7,7 +7,7 @@ import { log } from "./util";
 import { VFX_DURA } from "./vfx_dados";
 
 export type Vfx = keyof typeof VFX_DURA;
-const LIMITE = 60; // ao mesmo tempo, no servidor todo
+const LIMITE = 80; // ao mesmo tempo, no servidor todo
 let vivos = 0;
 let avisou = false;
 
