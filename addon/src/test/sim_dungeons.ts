@@ -193,7 +193,7 @@ export async function runSimDungeon(): Promise<void> {
             p.addEffect("slow_falling", 600, { showParticles: false });
             p.teleport({ x: site.arena.x + 70, y: site.arena.y + 60, z: site.arena.z }, { dimension: dim });
             await wait(300);
-            check("sem ninguém de pé, o chefe some", daSala().length === 0, daSala().length);
+            check("sem ninguém de pé, o chefe some", daSala().length === 0, String(daSala().length));
             for (let k = 0; k < 6 && !daSala().length; k++) {
               p.teleport(site.arena, { dimension: dim });
               await wait(45);
