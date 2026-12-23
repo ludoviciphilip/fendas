@@ -1,7 +1,8 @@
 /** Descanso e comida: a vida toda volta, também acima de 20. scriptevent fendas:simsustento */
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { GameMode, ItemStack, Player, system, world } from "@minecraft/server";
-import { applyVigor, getData, getRT } from "../combat/state";
+import { applyVigor, getRT } from "../combat/state";
+import { getData } from "../core/data";
 import { comeu, sustentoTeste } from "../core/sustento";
 import { health, log } from "../core/util";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
