@@ -8,12 +8,13 @@ CARMIM, CARMIM2, CARMIM3, CARMIMC = "4a0f17", "350a10", "230609", "651a24"
 OURO, OURO2, BRASA, BRASA2, CLARO = "96703a", "c49a52", "f2b430", "b87716", "ffe27a"
 COURO, COBRE, COBRE2 = "301d13", "92592f", "bf8350"
 
-# ---- rachaduras: quatro linhas longas do quadril à barra, traçadas no mundo para atravessarem os anéis
-FRENTE = [  # (x, y); x negativo = direita da personagem
-    [(-4.4, 14.6), (-2.8, 11.0), (-4.2, 8.0), (-3.4, 5.0), (-4.6, 2.6), (-5.6, .3)],
-    [(-1.1, 12.8), (-2.0, 9.6), (-.9, 6.8), (-1.7, 3.4), (-1.0, .3)],
-    [(1.4, 12.8), (.9, 10.0), (2.2, 7.0), (1.6, 4.2), (2.9, .3)],
-    [(4.4, 14.6), (3.0, 11.4), (4.4, 8.6), (3.6, 6.0), (5.2, 2.0)]]
+# ---- rachaduras da saia, traçadas no mundo: (x, y); x negativo = direita da personagem
+FRENTE = [
+    [(-3.7, 12.9), (-2.8, 9.2), (-1.0, 8.2), (-.3, 4.6), (1.5, 3.6), (2.0, 1.0)],     # a principal: do quadril em diagonal
+    [(-2.8, 9.2), (-3.5, 7.0)],                                                       # ramos curtos
+    [(-1.0, 8.2), (.6, 7.6), (1.1, 6.6)],
+    [(-.3, 4.6), (-1.6, 2.8)],
+    [(3.6, 10.6), (3.0, 7.6)]]                                                        # a pequena, do outro lado
 
 
 def _dist(px, py, linhas):
@@ -38,7 +39,7 @@ def tecido(sem=0, dobra=7):
     return t
 
 
-def rachado(de, ate, base, linhas=FRENTE, faces=("north",), meio=None):
+def rachado(de, ate, base, linhas=FRENTE, faces=("north",), meio=None, fina=False):
     """pinta as rachaduras pela posição no mundo sobre a caixa de..ate; `meio` = centro do braço (rachadura da manga)"""
     def t(f, u, v, W, H):
         if f in faces:
@@ -49,6 +50,15 @@ def rachado(de, ate, base, linhas=FRENTE, faces=("north",), meio=None):
                 if f == "south" and meio is None: x = -x
             else: x = de[2] + (u + .5) / PPU if f == "west" else ate[2] - (u + .5) / PPU
             d = _dist(x, y, linhas)
+            if fina:                                                  # 1 px: o texel mais próximo do traço, linha a linha
+                d = 99.
+                for l in linhas:
+                    for (ax, ay), (bx, by) in zip(l, l[1:]):
+                        if min(ay, by) - .01 <= y < max(ay, by) - .01 and ay != by:
+                            cx = ax + (bx - ax) * (y - ay) / (by - ay)
+                            if -.25 <= x - cx < .25: return (hexc(CLARO if v % 9 == 4 else BRASA), True)
+                            d = min(d, abs(x - cx))
+                return hexc("070506") if d < .7 else base(f, u, v, W, H)
             if d < .27: return (hexc(CLARO if (u * 3 + v) % 11 == 0 else BRASA2 if (u + v) % 4 == 0 else BRASA), True)
             if d < .66: return hexc("070506")
         return base(f, u, v, W, H)
@@ -234,15 +244,15 @@ def monta(A):
     c("peito", "cauda", (8.0, .25, 3.2), (8.3, 11.2, 3.2 + lt), capa_lado(lt, 11.0), [0, -g, 0], [8.15, .25, 3.2])
     # ---- calça: forro e vestido sereia em anéis (justo até o joelho, abre no chão)
     p("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), tecido(1))
-    c("calca", "body", (-4.75, 11.2, -2.85), (4.75, 12.9, 2.85), rachado((-4.75, 11.2, 0), (4.75, 12.9, 0), tecido(2)))
-    aneis = [(12.7, 10.0, 5.3, 3.15), (10.2, 7.4, 4.95, 2.95), (7.6, 4.9, 4.7, 2.85), (5.1, 2.9, 4.95, 3.1), (3.1, 1.5, 5.45, 3.55), (1.7, .2, 6.1, 4.05)]
+    c("calca", "body", (-4.75, 11.2, -2.85), (4.75, 12.9, 2.85), rachado((-4.75, 11.2, 0), (4.75, 12.9, 0), tecido(2), fina=True))
+    aneis = [(12.7, 10.0, 5.2, 3.1), (10.2, 7.4, 4.8, 2.92), (7.6, 4.9, 4.5, 2.8), (5.1, 3.2, 4.45, 2.78), (3.4, 1.7, 5.6, 3.4), (1.9, .2, 7.6, 4.3)]
     for i, (y1, y0, m, fr) in enumerate(aneis):
-        th = .6 if i < 3 else round(m - aneis[i - 1][2] + .5, 2)
+        th = .6 if i < 4 else round(m - aneis[i - 1][2] + .5, 2)
         g = .04 * (i % 2)
         for osso, s in (("saia_r", -1), ("saia_l", 1)):
             a, b = sorted((s * .02, s * m))
             de, ate = (a, y0 + g, -fr - g), (b, y1 + g, -fr + max(.6, th * .8))
-            c("calca", osso, de, ate, rachado(de, ate, tecido(i + s)))                                        # frente
+            c("calca", osso, de, ate, rachado(de, ate, tecido(i + s), fina=True))                             # frente
             a, b = sorted((s * m, s * (m - th)))
             de, ate = (a - g, y0 + .05, -fr + .5), (b + g, y1 - .05, fr - .4)
             c("calca", osso, de, ate, tecido(i * 2 + s))                                                      # lado
