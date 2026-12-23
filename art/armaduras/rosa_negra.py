@@ -3,7 +3,7 @@ trepadeiras espinhentas pesam no lado direito e a saia cor de vinho vai em farra
 from kit import *
 
 F, FE, FC, MUSGO = "31362c", "22261f", "41463a", "3a4422"
-CIPO, CIPO2, FOLHA = "41421d", "2d3016", "34401f"
+CIPO, CIPO2, FOLHA = "383918", "272a13", "2f3a1c"
 ROSA, ROSA2, ROSA3, VINHO, VINHO2 = "651a2c", "45111f", "7a243a", "522229", "3a171e"
 aco, aco2, aco3 = placa(F, MUSGO, .2), placa(FE, MUSGO, .18, 3), placa(FC, MUSGO, .14, 5)
 forro = pano("22211b", 4)
@@ -66,7 +66,7 @@ def monta(A):
     trepa("elmo", "head", (-5.5, 25.0, 1.4), (-4.5, 31.8, 2.4), [22, 0, 0], 2, CIPO2)
     trepa("elmo", "head", (-4.6, 30.6, 4.5), (4.6, 31.7, 5.3), [0, 0, -14], 3)
     c("elmo", "head", (-4.6, 32.6, -1.6), (-1.8, 34.2, .2), folha, [0, 30, 14])
-    for x, y, z, a in ((-4.8, 33.4, -3.0, 35), (-5.3, 29.5, -3.0, 75), (-2.4, 32.8, -4.4, -20), (-5.4, 27.5, 2.0, 100)):
+    for x, y, z, a in ((-4.8, 33.4, -3.0, 35), (-5.3, 29.5, -3.0, 75), (-5.4, 27.5, 2.0, 100)):
         espinho("elmo", "head", x, y, z, a)
     # ---- a rosa: anéis empilhados para a frente, tudo girado junto
     piv = [3.9, 32.9, -3.4]
@@ -84,7 +84,6 @@ def monta(A):
     p("peito", "body", (-4.2, 18.9, -3.5), (-.1, 23.3, -2.55), aco3)
     c("peito", "body", (-3.6, 16.8, -3.3), (3.6, 19.2, -2.55), aco)
     c("peito", "body", (-3.2, 14.4, -3.15), (3.2, 17.0, -2.5), aco3)
-    c("peito", "body", (-3.6, 14.6, 2.55), (3.6, 23.4, 3.25), aco)
     trepa("peito", "body", (-6.2, 19.4, -4.25), (5.6, 20.7, -3.45), [0, 0, 33])
     trepa("peito", "body", (-5.4, 18.4, -4.65), (5.0, 19.4, -4.0), [0, 0, -31], 2, CIPO2)
     trepa("peito", "body", (-4.4, 14.8, -3.95), (-3.3, 24.2, -3.2), [0, 0, -9], 4)
@@ -94,7 +93,7 @@ def monta(A):
     for x0, x1, y0, y1, z, a, s in ((-.7, .7, 8.0, 25.0, 4.1, 34, 0), (-.65, .65, 8.6, 25.0, 4.45, -33, 2), (-.55, .55, 7.0, 20.0, 4.75, 8, 4)):
         c("peito", "capa", (x0, y0, z), (x1, y1, z + .55), cipo(CIPO if s != 2 else CIPO2, s), [0, 0, a])
     c("peito", "capa", (-5.8, 20.6, 3.9), (5.8, 21.7, 5.0), cipo(CIPO, 1), [0, 0, -7])
-    for x, y, a in ((-2.6, 21.8, 60), (2.6, 17.4, -130)):
+    for x, y, a in ((-2.6, 21.8, 60),):
         espinho("peito", "body", x, y, -4.3, a, 1.4)
     c("peito", "body", (-4.9, 12.5, -3.3), (4.9, 14.5, 3.3), couro("3b2e20"))
     c("peito", "body", (-1.3, 12.6, -3.8), (1.3, 15.0, -3.2), placa("6a5a34", MUSGO, .15))
@@ -108,9 +107,9 @@ def monta(A):
     c("peito", "rightArm", (-10.2, 25.0, -1.8), (-6.4, 27.2, 1.6), folha, [0, 25, 22])
     c("peito", "rightArm", (-11.2, 21.6, -.6), (-8.6, 24.0, 3.2), folha, [18, -20, 12])
     trepa("peito", "leftArm", (3.95, 22.2, -3.55), (10.1, 23.3, 3.55), [0, 0, -13], 3)
-    for x, y, z, a in ((-9.4, 25.6, -2.0, 30), (-7.0, 26.2, 1.4, -10), (-10.4, 23.4, 1.0, 80), (-10.0, 21.0, -2.4, 115)):
+    for x, y, z, a in ((-9.4, 25.6, -2.0, 30), (-7.0, 26.2, 1.4, -10), (-10.4, 23.4, 1.0, 80)):
         espinho("peito", "rightArm", x, y, z, a, 2.0)
-    for x, y, z, a in ((9.0, 25.4, -1.0, -38), (9.6, 23.0, 1.6, -85)):
+    for x, y, z, a in ((9.0, 25.4, -1.0, -38),):
         espinho("peito", "leftArm", x, y, z, a, 1.6)
     p("peito", "rightArm", (-8.3, 15.6, -2.35), (-3.7, 24.4, 2.35), forro)
     p("peito", "rightArm", (-9.1, 12.8, -2.8), (-3.75, 17.2, 2.8), aco)
@@ -119,7 +118,6 @@ def monta(A):
         trepa("peito", "rightArm", (-9.4, y, -3.25), (-3.6, y + 1.0, 3.25), [0, 0, a], s, CIPO if s != 2 else CIPO2)
     trepa("peito", "rightArm", (-10.1, 13.0, -.6), (-9.0, 22.0, .6), [9, 0, -4], 1, CIPO2)
     trepa("peito", "leftArm", (3.65, 15.4, -3.15), (9.35, 16.4, 3.15), [0, 0, 18], 1)
-    espinho("peito", "rightArm", -8.8, 17.0, -2.8, 80, 1.7)
     # o laço de trepadeira que pende do cotovelo direito
     trepa("peito", "rightArm", (-10.9, 14.0, 1.4), (-10.0, 23.0, 2.3), [0, 0, 6], 3)
     trepa("peito", "rightArm", (-10.8, 13.6, -2.4), (-9.9, 21.0, -1.5), [14, 0, -5], 1)
