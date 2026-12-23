@@ -3,7 +3,7 @@
  * e fecha enquanto o golpe carrega. Só troca entre presets, então a mira do jogador nunca é girada.
  * Opcional: câmera presa no alvo travado, que usa a câmera livre com o controle relativo a ela.
  */
-import { ControlScheme, EasingType, Entity, Player, Vector3, system, world } from "@minecraft/server";
+import { ControlScheme, Dimension, EasingType, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { camAtual, camOcupada, getCameraMode, reapplyCameraMode, vaiPara } from "../core/camera";
 import { isEnemy, living, log, msg } from "../core/util";
 import { lockTarget, trocaAlvo } from "./lockon";
@@ -70,6 +70,9 @@ interface Trava {
   ombro: number;
   lado: number;
   solto: number;
+  /** desvio lateral em volta do jogador (radianos) quando não cabe atrás */
+  angulo: number;
+  anguloQuer: number;
   x?: number;
   yaw: number[];
 }
@@ -96,7 +99,7 @@ const guinada = (x: number, z: number) => (Math.atan2(-x, z) * 180) / Math.PI;
 /** para onde a câmera olha enquanto está presa (graus), ou undefined: é a referência do W/A/S/D nesse modo */
 export function guinadaDaCamera(p: Player): number | undefined {
   const a = ativa.get(p.id);
-  return a && guinada(-a.dir.x, -a.dir.z);
+  return a && guinada(-a.dir.x * Math.cos(a.angulo) - a.dir.z * Math.sin(a.angulo), -a.dir.z * Math.cos(a.angulo) + a.dir.x * Math.sin(a.angulo));
 }
 export const posDaTrava = (p: Player) => ativa.get(p.id)?.x ?? NaN; // para o sim
 export const recuoDaTrava = (p: Player) => ativa.get(p.id)?.recuo ?? 0; // para o sim
@@ -147,47 +150,67 @@ function soltaTrava(p: Player) {
   reapplyCameraMode(p);
 }
 
-/** distância até a linha entrar no cubo do bloco (o faceLocation do jogo erra a face: dava 1 bloco a mais) */
-function entrada(o: Vector3, v: Vector3, c: Vector3): number {
-  let t = 0;
-  for (const e of ["x", "y", "z"] as const) {
-    if (Math.abs(v[e]) < 1e-6) continue;
-    t = Math.max(t, Math.min((c[e] - o[e]) / v[e], (c[e] + 1 - o[e]) / v[e]));
+/** blocos que não tapam a visão */
+const VAZADO = /light_block|fendas:luz_|short_grass|tall_grass|fern|flower|dandelion|poppy|tulip|orchid|allium|bluet|daisy|lily|sapling|snow_layer|carpet|torch|rail|button|pressure_plate|wire|mushroom$|firefly|cluster|_bud$|structure_void/;
+export function tapa(dim: Dimension, x: number, y: number, z: number): boolean {
+  try {
+    const b = dim.getBlock({ x, y, z });
+    return !!b && !b.isAir && !b.isLiquid && !VAZADO.test(b.typeId);
+  } catch {
+    return false; // fora do mundo ou não carregado
   }
-  return t;
+}
+/** Distância livre na linha, bloco a bloco. O getBlockFromRay do jogo atravessava folhas (45 de 584 casos no simfolhas). */
+function linha(dim: Dimension, o: Vector3, v: Vector3, max: number): number {
+  let x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z);
+  const eixo = (p: number, d: number, c: number) => (Math.abs(d) < 1e-6 ? [0, Infinity, Infinity] : d > 0 ? [1, (c + 1 - p) / d, 1 / d] : [-1, (c - p) / d, -1 / d]);
+  let [px, tx, dx] = eixo(o.x, v.x, x), [py, ty, dy] = eixo(o.y, v.y, y), [pz, tz, dz] = eixo(o.z, v.z, z);
+  for (;;) {
+    const t = Math.min(tx, ty, tz);
+    if (t > max) return max;
+    if (t === tx) (x += px), (tx += dx);
+    else if (t === ty) (y += py), (ty += dy);
+    else (z += pz), (tz += dz);
+    if (tapa(dim, x, y, z)) return t;
+  }
 }
 /** blocos livres de `o` na direção `v` (unitário), com folga em volta: uma linha só deixaria a câmera raspar nas folhas */
 export function livre(p: Player, o: Vector3, v: Vector3, max: number): number {
   const l = Math.hypot(v.x, v.z) || 1;
   const r = { x: v.z / l, z: -v.x / l };
-  let k = max;
-  for (const [s, h] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) {
-    try {
-      const q = { x: o.x + r.x * s, y: o.y + h, z: o.z + r.z * s };
-      const b = p.dimension.getBlockFromRay(q, v, { maxDistance: max + 0.4, includePassableBlocks: false, includeLiquidBlocks: false });
-      if (!b) continue;
-      k = Math.min(k, entrada(q, v, b.block.location) - 0.35);
-    } catch {}
-  }
-  return Math.max(0.6, k);
+  let k = max + 0.3;
+  for (const [s, h] of [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]]) k = Math.min(k, linha(p.dimension, { x: o.x + r.x * s, y: o.y + h, z: o.z + r.z * s }, v, max + 0.3));
+  return Math.max(0.3, k - 0.3);
 }
 
-/** atrás do jogador, na linha do alvo; encosta em paredes e folhas em vez de atravessar, e troca de ombro se ajudar */
-export function lugarDaTrava(p: Player, a: Pick<Trava, "recuo" | "altura" | "dir" | "lado" | "ombro" | "solto">): Vector3 {
+type Lugar = Pick<Trava, "recuo" | "altura" | "dir" | "lado" | "ombro" | "solto" | "angulo" | "anguloQuer">;
+const ANGULOS = [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4];
+/** Atrás do jogador, na linha do alvo. Sem espaço: aproxima, troca de ombro e, no aperto, gira em volta do jogador. */
+export function lugarDaTrava(p: Player, a: Lugar, jaChegou = false): Vector3 {
   const o = p.getHeadLocation();
-  const f = a.dir;
-  const para = (lado: number) => {
+  const para = (lado: number, ang: number) => {
+    const c = Math.cos(ang), n = Math.sin(ang);
+    const f = { x: a.dir.x * c + a.dir.z * n, z: a.dir.z * c - a.dir.x * n };
     const v = { x: f.x * a.recuo + f.z * lado, y: a.altura, z: f.z * a.recuo - f.x * lado };
     const m = Math.hypot(v.x, v.y, v.z);
     const u = { x: v.x / m, y: v.y / m, z: v.z / m };
     return { u, m, k: livre(p, o, u, m) };
   };
-  if (system.currentTick % 5 === 0) {
-    const c = para(a.ombro);
-    if (c.k < c.m * 0.6 && para(-a.ombro).k > c.k * 1.4) a.ombro = -a.ombro;
+  if (jaChegou || system.currentTick % 5 === 0) {
+    if (para(a.ombro, 0).k < 2.6) {
+      let melhor = -1e9, lado = a.ombro;
+      for (const ang of ANGULOS)
+        for (const s of [1, -1]) {
+          const nota = Math.min(para(a.ombro * s, ang).k, 4) - Math.abs(ang) * 1.3 - (s < 0 ? 0.3 : 0) + (ang === a.anguloQuer ? 0.5 : 0);
+          if (nota > melhor) [melhor, a.anguloQuer, lado] = [nota, ang, a.ombro * s];
+        }
+      a.ombro = lado;
+    } else a.anguloQuer = 0;
   }
-  a.lado += (a.ombro - a.lado) * 0.2;
-  const { u, m, k } = para(a.lado);
+  if (jaChegou) a.angulo = a.anguloQuer;
+  a.angulo += (a.anguloQuer - a.angulo) * 0.2;
+  a.lado = jaChegou ? a.ombro : a.lado + (a.ombro - a.lado) * 0.2;
+  const { u, m, k } = para(a.lado, a.angulo);
   const quer = k / m;
   a.solto = quer < a.solto ? quer : a.solto + (quer - a.solto) * 0.1; // aproxima na hora, afasta devagar
   const d = m * a.solto;
@@ -263,7 +286,7 @@ export function quadroDaTrava(p: Player): boolean {
   if (!a) {
     const v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1;
     const pl = planoDe(p);
-    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, encara: 0, virando: 0, ombro: 0.9, lado: 0.9, solto: 1, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
+    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, encara: 0, virando: 0, ombro: 0.9, lado: 0.9, solto: 1, angulo: 0, anguloQuer: 0, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
     ativa.set(p.id, a);
   }
   const t = system.currentTick;

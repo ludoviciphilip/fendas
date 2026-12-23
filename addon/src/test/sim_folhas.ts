@@ -2,7 +2,7 @@
  *  scriptevent fendas:simfolhas x y z */
 import { GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { lugarDaTrava, pontoDoPreset, presetQueCabe } from "../combat/camera_acao";
+import { lugarDaTrava, pontoDoPreset, presetQueCabe, tapa } from "../combat/camera_acao";
 import { log } from "../core/util";
 
 async function run(c: Vector3) {
@@ -12,12 +12,12 @@ async function run(c: Vector3) {
   await wait(80);
   const p = spawnSimulatedPlayer({ dimension: dim, x: c.x, y: c.y + 1, z: c.z }, "Andarilho" + (system.currentTick % 1000), GameMode.Creative) as unknown as Player;
   await wait(20);
-  let n = 0, presa = 0, solta = 0;
+  let n = 0, perto = 0, presa = 0, solta = 0;
   const tipos = new Map<string, number>();
   const exemplos: string[] = [];
   const dentro = (q: Vector3) => {
     const b = dim.getBlock(q);
-    return b && !b.isAir && !b.isLiquid ? b.typeId : undefined;
+    return b && tapa(dim, q.x, q.y, q.z) ? b.typeId : undefined;
   };
   const escolha = new Map<string, number>();
   for (let x = -12; x <= 12; x += 3)
@@ -31,7 +31,8 @@ async function run(c: Vector3) {
         await wait(1);
         n++;
         const rad = (a * Math.PI) / 180;
-        const q = lugarDaTrava(p, { recuo: 6.8, altura: 1.9, dir: { x: Math.sin(rad), z: -Math.cos(rad) }, lado: 0.9, ombro: 0.9, solto: 1 });
+        const q = lugarDaTrava(p, { recuo: 6.8, altura: 1.9, dir: { x: Math.sin(rad), z: -Math.cos(rad) }, lado: 0.9, ombro: 0.9, solto: 1, angulo: 0, anguloQuer: 0 }, true);
+        perto += Math.hypot(q.x - p.location.x, q.z - p.location.z) < 1.2 ? 1 : 0;
         const t = dentro(q);
         if (t) {
           presa++;
@@ -44,7 +45,7 @@ async function run(c: Vector3) {
         if (dentro(pontoDoPreset(p, id))) solta++;
       }
     }
-  log("[simfolhas]", n, "casos | presa dentro de bloco:", presa, JSON.stringify([...tipos]), "| solta:", solta, JSON.stringify([...escolha]));
+  log("[simfolhas]", n, "casos | presa dentro de bloco:", presa, JSON.stringify([...tipos]), "coladas:", perto, "| solta:", solta, JSON.stringify([...escolha]));
   for (const e of exemplos) log("[simfolhas]", e);
   (p as unknown as { disconnect(): void }).disconnect();
   dim.runCommand("tickingarea remove simfolhas");
