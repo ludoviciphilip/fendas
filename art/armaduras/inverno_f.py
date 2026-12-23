@@ -116,6 +116,16 @@ def gelo_barra(x, y, sem=0):
     return tom(col, .3) if k % 7 == 2 else tom(col, -.15) if k % 5 == 0 else col
 
 
+def dobras(x):
+    """marinho liso das costas: só dobras verticais largas"""
+    k = int(x * PPU + 204) % 9
+    return hexc(NVC) if k in (0, 1) else hexc(NV2) if k in (5, 6) else hexc(NV)
+
+
+# veios de gelo que sobem da borda do último pano: (x, quanto sobem de 0 a 1 do caminho até o quadril, desvio)
+VEIOS = ((-6.0, .55, 1.4), (-2.2, .9, -.8), (1.8, .65, .9), (6.2, .45, -1.5))
+
+
 def pano_a(x0, x1, frente):
     """frente (aberta) e costas da saia; as faixas abrem junto com o A"""
     def t(f, u, v, W, H):
@@ -130,7 +140,8 @@ def pano_a(x0, x1, frente):
             if abs(x) < abre + .55: return hexc(GB)
             if abs(x) < abre + 1.15: return hexc(G) if int(y * 2) % 5 else hexc(GC)
             if abs(x) < abre + 1.6: return hexc(GE) if int(y * 2) % 4 else hexc(G)
-        return gelo_barra(x, y, 0 if frente else 4) or marinho(x * L0 / h, 0 if frente else 5)
+        if not frente: return dobras(x * L0 / h)
+        return gelo_barra(x, y) or marinho(x * L0 / h)
     return t
 
 
@@ -142,7 +153,7 @@ def pano_lado(z0, z1):
         y = TOPO - (v + .5) / H * (TOPO - .25)
         d = (TOPO - y) / (TOPO - .25)
         if not -3.2 - 1.35 * d <= z <= 3.2 + 1.5 * d: return None
-        return gelo_barra(z, y, 2) or marinho(z * 6 / (6 + 3 * d), 2)
+        return dobras(z * 6 / (6 + 3 * d))
     return t
 
 
@@ -155,24 +166,30 @@ def anagua(sem):
     return t
 
 
-def cauda_pano(i, m):
-    """um dos panos da cauda (na face de cima, v=0 é a ponta de trás): faixas marinho e borda de gelo em pontas largas"""
+def cauda_pano(i, m, zz):
+    """um dos panos da cauda (na face de cima, v=0 é a ponta de trás). Marinho com dobras; o gelo fica só na borda do
+    último e nos veios que sobem dela. `zz` = (z do começo, z do fim), para os veios casarem de um pano ao outro."""
+    z0, z1 = zz
     def t(f, u, v, W, H):
         if f not in ("up", "down"): return None
         x = -m + (u + .5) / PPU
-        k = int(x * PPU + 200)
-        dente = (0, 1, 3, 5, 3, 1, 0, 2, 3, 2)[(k + i * 3) % 10]
-        d = v - dente                                     # distância até a borda rasgada
-        if d < 0 or abs(x) > m - (v / H) * 1.4: return None
-        if d < 1: return hexc(GB)
-        if d < (3 if i == 3 else 2): return hexc(G)
-        if d < (5 if i == 3 else 3): return hexc(GE)
-        return marinho(x * 6 / (6 + (H - v) * .25), 3)
+        z = z1 - (v + .5) / H * (z1 - z0)
+        if i < 3:
+            if abs(x) > m - (v / H) * 1.4: return None
+        else:
+            k = int(x * PPU + 200)
+            d = v - (0, 0, 1, 1, 2, 2, 3, 3, 2, 2, 1, 1)[k % 12]   # distância até a borda, em pontas largas
+            if d < 0 or abs(x) > m - (v / H) * 1.4: return None
+            if d < 5: return hexc(G)
+        for xv, sobe, desvio in VEIOS:
+            q = (11.0 - z) / (sobe * 7.8)                     # 0 na borda, 1 onde o veio some
+            if 0 <= q <= 1 and -.25 <= x - (xv + desvio * q) * (1 - .3 * q) < .25: return hexc(GC if q < .35 else G if q < .7 else GE)
+        return dobras(x * 6 / (6 + (z1 - z) * .25))
     return t
 
 
 def parede(comp, sem=0):
-    """lado da cauda: triângulo cheio que cai do quadril até o chão; marinho em faixas, geada só na beira e na barra"""
+    """lado da cauda: triângulo cheio que cai do quadril até o chão; marinho liso com dobras"""
     def t(f, u, v, W, H):
         if f not in ("east", "west"): return None
         s = (W - u - .5 if f == "east" else u + .5) / PPU      # 0 = junto da saia (chame com c, não com par)
@@ -180,10 +197,7 @@ def parede(comp, sem=0):
         k = int(s * PPU)
         topo = 11.4 - 10.0 * ((s / comp) ** .92) + (0, .9, .2, 1.4, .5, 0, 1.1)[(k // 2 + sem) % 7] * .7 - .3
         if y > topo: return None
-        if y > topo - .5: return hexc(GB)
-        if y > topo - 1.0: return hexc(G)
-        if y < .8 + (k % 4) * .35: return hexc(G)
-        return marinho(s + y * .35, 4)
+        return dobras(s + y * .35)
     return t
 
 
@@ -274,7 +288,7 @@ def monta(A):
     for i, ((y1, z0), (y0, z1), m) in enumerate((((11.6, 3.2), (6.4, 5.9), 6.2), ((7.6, 4.9), (3.4, 7.9), 7.6),
                                                  ((4.6, 6.8), (1.5, 9.6), 8.8), ((2.3, 8.6), (.45, 11.0), 9.5))):
         comp = math.hypot(y1 - y0, z1 - z0); r = -math.degrees(math.atan2(y1 - y0, z1 - z0))
-        c("calca", "cauda", (-m, y1 - .3, z0), (m, y1, z0 + comp), cauda_pano(i, m), [r, 0, 0], [0, y1, z0])
+        c("calca", "cauda", (-m, y1 - .3, z0), (m, y1, z0 + comp), cauda_pano(i, m, (z0, z1)), [r, 0, 0], [0, y1, z0])
     comp = math.hypot(3.6, 7.6); g = math.degrees(math.atan2(3.6, 7.6))
     c("calca", "cauda", (-5.3, .25, 3.0), (-4.95, 11.4, 3.0 + comp), parede(comp, 1), [0, g, 0], [-5.1, .25, 3.0])
     c("calca", "cauda", (4.95, .25, 3.0), (5.3, 11.4, 3.0 + comp), parede(comp, 1), [0, -g, 0], [5.1, .25, 3.0])
