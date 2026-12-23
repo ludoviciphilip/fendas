@@ -25,32 +25,37 @@ def rampa(cs, t):
     return cs[int(round(x))]
 
 
-for nome, (lam, gua) in M.items():
-    rng = np.random.default_rng(sum(map(ord, nome)))
-    O = np.zeros_like(F)
-    for j in range(H):
-        for i in range(W):
-            p = F[j, i]
-            if not p[3]: continue
-            d, lum = abs(i - 13), float(p[:3].mean())
-            azul = p[2] > p[0] * 1.15 and j >= 60
-            if j < 55 and d <= 3:
-                t = (lum - 92) / 112
-                if d == 0 and j >= 9: t = .05 + .06 * np.sin(j * .8)          # sulco
-                elif nome == "madeira": t = .3 + .45 * t + .22 * np.sin(j * .33 + i * 2.6)     # veios ao comprido
-                elif nome == "pedra": t = .5 * t + .25 + rng.choice([-.22, 0, 0, .2])
-                elif nome in ("diamante", "ouro"): t = t * .7 + .3 * ((j + i * 2) % 17 < 5) + .05   # reflexo em diagonal
-                if nome == "netherite" and d == 3: t = max(t, .85)  # fio claro: some menos no escuro
-                c = rampa(lam, t)
-            elif j < 60 or j >= 77:  # guarda (as pontas sobem acima da linha 55) e pomo
-                c = rampa(gua, (lum - 45) / 85)
-            elif azul:                                              # o pano azul é só da de ferro
-                if d > 3: continue
-                c = [(58, 36, 24), (74, 46, 30), (92, 58, 38)][(j + i) % 3]
-            else:
-                c = tuple(p[:3])
-            if nome == "cobre" and d and (j < 60 or j >= 77) and np.sin(j * .47 + i * 1.3) + np.sin(j * .21 - i * .9) > 1.62:
-                c = [(74, 140, 116), (98, 166, 138)][(i + j) % 2]   # azinhavre
-            O[j, i] = [*c, 255]
-    Image.fromarray(O).save(P / f"espada_{nome}_frente.png")
-    Image.fromarray(O[:, ::-1]).save(P / f"espada_{nome}_costas.png")
+def main():
+    for nome, (lam, gua) in M.items():
+        rng = np.random.default_rng(sum(map(ord, nome)))
+        O = np.zeros_like(F)
+        for j in range(H):
+            for i in range(W):
+                p = F[j, i]
+                if not p[3]: continue
+                d, lum = abs(i - 13), float(p[:3].mean())
+                azul = p[2] > p[0] * 1.15 and j >= 60
+                if j < 55 and d <= 3:
+                    t = (lum - 92) / 112
+                    if d == 0 and j >= 9: t = .05 + .06 * np.sin(j * .8)          # sulco
+                    elif nome == "madeira": t = .3 + .45 * t + .22 * np.sin(j * .33 + i * 2.6)     # veios ao comprido
+                    elif nome == "pedra": t = .5 * t + .25 + rng.choice([-.22, 0, 0, .2])
+                    elif nome in ("diamante", "ouro"): t = t * .7 + .3 * ((j + i * 2) % 17 < 5) + .05   # reflexo em diagonal
+                    if nome == "netherite" and d == 3: t = max(t, .85)  # fio claro: some menos no escuro
+                    c = rampa(lam, t)
+                elif j < 60 or j >= 77:  # guarda (as pontas sobem acima da linha 55) e pomo
+                    c = rampa(gua, (lum - 45) / 85)
+                elif azul:                                              # o pano azul é só da de ferro
+                    if d > 3: continue
+                    c = [(58, 36, 24), (74, 46, 30), (92, 58, 38)][(j + i) % 3]
+                else:
+                    c = tuple(p[:3])
+                if nome == "cobre" and d and (j < 60 or j >= 77) and np.sin(j * .47 + i * 1.3) + np.sin(j * .21 - i * .9) > 1.62:
+                    c = [(74, 140, 116), (98, 166, 138)][(i + j) % 2]   # azinhavre
+                O[j, i] = [*c, 255]
+        Image.fromarray(O).save(P / f"espada_{nome}_frente.png")
+        Image.fromarray(O[:, ::-1]).save(P / f"espada_{nome}_costas.png")
+
+
+if __name__ == "__main__":
+    main()

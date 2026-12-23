@@ -32,6 +32,7 @@ async function run() {
       setClass(q, "paladino");
       const r = getRT(q);
       let armadura = "";
+      let arma = "minecraft:iron_sword";
       const novo = async (dist: number, dx = 0) => {
         const e = spawnMob(dim, "sentinela", { x: X + 0.5 + dx, y: Y, z: Z - 3.5 + dist }, { tag: "fendas_teste" })!;
         e.addEffect("slowness", 2000, { amplifier: 10 });
@@ -44,7 +45,7 @@ async function run() {
       const golpe = async (dist: number, prepara: () => Promise<void> | void, espera = 14) => {
         const e = await novo(dist);
         q.teleport({ x: X + 0.5, y: Y, z: Z - 3.5 });
-        q.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
+        q.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack(arma, 1));
         await wait(14);
         s.lookAtLocation({ x: X + 0.5, y: Y + 1.2, z: Z + 6 });
         r.st = maxSt(getData(q));
@@ -129,6 +130,39 @@ async function run() {
       });
       check("agachar pouco dá o pesado comum, com mais dano que o leve", curto.act === "s_heavy" && curto.dano > leve.dano, JSON.stringify(curto));
 
+      // ---- machado (0.13.17) ----
+      arma = "minecraft:iron_axe";
+      const mL = await golpe(3.4, () => {}, 20);
+      const mR = await golpe(4, () => void (r.correuEm = system.currentTick), 20);
+      const mE = await golpe(3.2, () => void (r.dodgeStartTick = system.currentTick - 9), 20);
+      const mC = await golpe(3.8, async () => {
+        r.lastCombat = system.currentTick;
+        s.isSneaking = true;
+        await wait(CARGA + 4);
+      }, 24);
+      const M = [mL, mR, mE, mC];
+      check("machado: golpes próprios", M.map((g) => g.act).join() === "a_c1,a_run,a_dodge,a_charged", M.map((g) => `${g.act} ${g.dano.toFixed(1)}`).join(" | "));
+      check("machado: todos acertam, e o carregado é o mais forte", M.every((g) => g.dano > 0 && g.vezes === 1) && mC.dano > mR.dano && mR.dano > mL.dano);
+      check("machado: o dano sai quando a lâmina passa", M.every((g) => g.bateu === impactoDe(g.act)), M.map((g) => `${g.bateu}/${impactoDe(g.act)}`).join(" "));
+      {
+        const e = await novo(2.4);
+        q.teleport({ x: X + 0.5, y: Y, z: Z - 3.5 });
+        await wait(14);
+        s.lookAtLocation({ x: X + 0.5, y: Y + 1.2, z: Z + 6 });
+        r.st = maxSt(getData(q));
+        Object.assign(r, { comboStep: 0, livreEm: 0, fila: undefined, carga: 0 });
+        const seq: string[] = [];
+        for (let i = 0; i < 60; i++) {
+          if (i % 4 === 0 && i < 44) s.attack();
+          await wait(1);
+          const a = (actNow.get(q.id)?.name ?? "").replace("_hit", "");
+          if (a && seq[seq.length - 1] !== a) seq.push(a);
+        }
+        check("machado: a sequência chega ao giro", seq.join().includes("a_c1,a_c2,a_fin"), seq.join(" > "));
+        if (e.isValid) e.remove();
+        await wait(30);
+      }
+      arma = "minecraft:iron_sword";
       // ---- fôlego (0.13.13) ----
       const ultimo = await golpe(3.7, () => void (r.st = 5));
       check("o último golpe sai com força, mesmo sem stamina para ele", Math.abs(ultimo.dano - leve.dano) < 0.2 && exhausted(q), JSON.stringify(ultimo));

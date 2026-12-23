@@ -16,7 +16,7 @@ import { getRT } from "./state";
 /** ticks do clique até o próximo golpe poder sair: o peso da arma na mão */
 export const RITMO: Record<string, number> = {
   s_c1: 9, s_c2: 9, s_c3: 10, s_fin: 15, s_heavy: 16, s_run: 12, s_dodge: 10, s_charged: 16,
-  a_c1: 11, a_c2: 11, a_fin: 20, a_heavy: 19,
+  a_c1: 12, a_c2: 12, a_fin: 20, a_heavy: 21, a_run: 15, a_dodge: 12, a_charged: 21,
   m_c1: 13, m_fin: 18, m_heavy: 20,
 };
 const EMPURRA: Record<string, number> = { c1: 0.25, c2: 0.28, c3: 0.42, dodge: 0.35, run: 0.6, fin: 0.75, heavy: 0.95, charged: 1.15 };

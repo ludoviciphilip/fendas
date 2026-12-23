@@ -39,14 +39,22 @@ export const TIPOS: Record<string, TipoArma> = {
       carregado: { act: "s_charged", mult: 2.3, postura: 60, custo: 38, alcance: 4.4, avanco: 0.35, abertura: 45, area: 0.5 },
     },
   },
-  axe: { alcance: 3.4, procura: false, especiais: {} },
+  axe: {
+    alcance: 3.4,
+    procura: true,
+    especiais: {
+      correndo: { act: "a_run", mult: 1.5, postura: 32, custo: 24, alcance: 4, avanco: 0.55, abertura: 30 },
+      esquiva: { act: "a_dodge", mult: 1.3, postura: 20, custo: 13, alcance: 3.4, avanco: 0.3, abertura: 40 },
+      carregado: { act: "a_charged", mult: 2.5, postura: 75, custo: 44, alcance: 4, avanco: 0.4, abertura: 75, area: 0.7 },
+    },
+  },
   mace: { alcance: 3.4, procura: false, especiais: {} },
 };
 /** tick da animação em que a lâmina passa na frente do corpo (medido em blade_paths.ts); a animação começa 1 tick depois do clique.
  *  Lança, tridente e punhos ainda acertam no clique: entram aqui quando ganharem os golpes próprios. */
 export const IMPACTO: Record<string, number> = {
   s_c1: 5, s_c2: 5, s_c3: 5, s_fin: 9, s_heavy: 9, s_run: 6, s_dodge: 4, s_charged: 6,
-  a_c1: 4, a_c2: 4, a_fin: 14, a_heavy: 11,
+  a_c1: 6, a_c2: 6, a_fin: 10, a_heavy: 10, a_run: 6, a_dodge: 4, a_charged: 6,
   m_c1: 4, m_fin: 8, m_heavy: 10,
 };
 export const impactoDe = (act: string) => (IMPACTO[act] ?? 0) + 1;

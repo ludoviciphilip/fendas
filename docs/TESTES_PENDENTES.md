@@ -127,3 +127,11 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] A stamina não pisca mais ao recarregar.
 - [ ] Espadas de madeira, pedra, cobre, ouro, diamante e netherite: na mão, no inventário e à noite.
 - [ ] Switch 2 ou tela pequena: a barra de chefe encosta no número da mana quando ela é grande? (na prévia de 427 px, encosta)
+
+## 0.13.17: machado
+- [ ] Modelos dos sete materiais: na mão, no inventário e em primeira pessoa (o fio aponta para a frente).
+- [ ] Descanso e guarda próprios.
+- [ ] Sequência: diagonal, volta larga e giro completo, sem travar no meio.
+- [ ] Pesado (crava no chão), correndo (salto), depois da esquiva (gancho) e carregado (varredura que pega vários).
+- [ ] Mais pesado que a espada, sem ficar lento demais; o rastro acompanha a cabeça do machado.
+- [ ] Zumbis e outros mobs com machado seguram direito.

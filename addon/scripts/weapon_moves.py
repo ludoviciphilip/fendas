@@ -273,3 +273,7 @@ HOLDS["s_charge"] = {
     "rightLeg": {"rotation": [22.0, 0.0, 8.0]},
     "leftLeg": {"rotation": [-26.0, 0.0, -6.0]},
 }
+# machado (v0.13.17): reservas com a duração certa; os clipes de verdade vêm de art/blockbench/player_anims_machado.bbmodel
+for _n, _de, _L in (("a_run", "s_run", 0.75), ("a_dodge", "s_dodge", 0.55), ("a_charged", "s_charged", 1.05)):
+    MOVES[_n] = (_L, MOVES[_de][1])
+HOLDS["a_charge"] = HOLDS["s_charge"]

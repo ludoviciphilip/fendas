@@ -18,6 +18,24 @@
      "scale": 0.8
     }
    }
+  },
+  "animation.fendas_arma.machado": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -0.18,
+      1.96,
+      -0.28
+     ],
+     "rotation": [
+      13.33,
+      54.36,
+      -108.12
+     ],
+     "scale": 0.8
+    }
+   }
   }
  }
 }

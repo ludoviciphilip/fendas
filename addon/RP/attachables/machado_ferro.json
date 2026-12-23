@@ -1,0 +1,32 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "minecraft:iron_axe",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint"
+   },
+   "textures": {
+    "default": "textures/entity/armas/machado_ferro",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.fendas_arma_machado_ferro"
+   },
+   "animations": {
+    "primeira": "animation.fendas_arma.machado"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "primeira": "context.is_first_person == 1.0"
+     }
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}

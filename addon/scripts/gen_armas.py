@@ -61,6 +61,23 @@ for _n, (_i, _t, _m, _a) in {
 }.items():
     ARMAS[f"espada_{_n}"] = {"item": f"minecraft:{_i}_sword", "punho": 69, "fundo": lambda S, j, i: ferro(_F, j, i), "ponta": 21.0,
                              "icone": f"{_t}_sword", "metal": _m, "aspereza": _a}
+    ARMAS[f"machado_{_n}"] = {"item": f"minecraft:{_i}_axe", "icone": f"{_t}_axe", "metal": _m, "aspereza": _a}
+ARMAS["machado_ferro"] = {"item": "minecraft:iron_axe", "icone": "iron_axe", "metal": 150, "aspereza": 110}
+
+
+def machado(S, j, i):
+    """fio fino, lâmina que engrossa até o bloco do olho; `machado.py` desenha as partes"""
+    k = _MAPA[j][i]
+    e = {"f": .6 if i < 2 else .9, "b": 1.3, "g": 1.9, "o": 3.4, "n": 2.3, "c": 2.1, "l": 2.3, "a": 2.6, "p": 3, "r": 3.2, "R": 3.2}[k]
+    if j > 50 and k in "rR": e = 2.9 if j < 69 else 3.5
+    return e, e
+
+
+sys.path.insert(0, str(ARTE))
+import machado as _mach
+_MAPA = _mach.forma()
+for _k, _v in ARMAS.items():
+    if _k.startswith("machado_"): _v.update(punho=58, fundo=machado, ponta=17.7, eixo=_mach.EIXO + .5, primeira="machado")
 
 
 def caixas(S, fundo):
@@ -93,7 +110,7 @@ OSSOS = [  # esqueleto do jogador (humanoid.custom), só até a mão
 ]
 
 
-def primeira():
+def primeira(vira=1):
     """Encaixe em 1ª pessoa. Na pose do jogo (animation.player.first_person.empty_hand) a câmera olha para +z e a direita é +x.
     Resolve a rotação e a posição do osso `mao` para a arma ficar como se quer na tela."""
     from render_geo import rot_matrix as rm
@@ -102,7 +119,7 @@ def primeira():
     T = piv - M @ piv + np.array([13.5, -10, 12]) + M @ np.array([0, 0, -1.])
     alvo = np.array([10., 17., 15.5])        # onde fica o punho
     cima = np.array([-.2, .74, .64]); cima /= np.linalg.norm(cima)   # para onde a lâmina aponta
-    face = np.array([.8, 0, .6]); face -= cima * (face @ cima); face /= np.linalg.norm(face)   # a frente (com o cristal) fica virada para a câmera
+    face = np.array([.8, 0, .6]) * vira; face -= cima * (face @ cima); face /= np.linalg.norm(face)   # a frente (com o cristal) fica virada para a câmera
     local = R((90 - INCLINA, 0, 0))           # rotação fixa do osso arma
     X, Y = local @ [1, 0, 0], local @ [0, 1, 0]
     A = np.column_stack([X, Y, np.cross(X, Y)]); B = np.column_stack([face, cima, np.cross(face, cima)])
@@ -132,7 +149,7 @@ def modelo(nome, A):
     cubos = []
     for i, j, w, h, (df, dc) in caixas(F, A["fundo"]):
         # espessura em X (a face olha para o lado), largura em Z, comprimento em Y
-        z0, y1 = (i - W / 2) * u, (A["punho"] + .5 - j) * u
+        z0, y1 = (i - A.get("eixo", W / 2)) * u, (A["punho"] + .5 - j) * u
         r = lambda v: round(float(v), 4)
         cubos.append({"origin": [r(PUNHO[0] - df * u), r(PUNHO[1] + y1 - h * u), r(PUNHO[2] + z0)], "size": [r((df + dc) * u), r(h * u), r(w * u)], "uv": {
             "west": {"uv": [i, j], "uv_size": [w, h]},
@@ -167,7 +184,7 @@ def modelo(nome, A):
         rcs.append("controller.render.fendas_arma_glow")
     grava(RP / f"attachables/{nome}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
         "identifier": A["item"], "materials": mats, "textures": tex, "geometry": {"default": f"geometry.{idg}"},
-        "animations": {"primeira": "animation.fendas_arma.primeira"}, "scripts": {"animate": [{"primeira": "context.is_first_person == 1.0"}]}, "render_controllers": rcs}}})
+        "animations": {"primeira": f"animation.fendas_arma.{A.get('primeira', 'primeira')}"}, "scripts": {"animate": [{"primeira": "context.is_first_person == 1.0"}]}, "render_controllers": rcs}}})
     # ícone do inventário: a mesma arma na diagonal
     g = Image.fromarray(F).resize((W * 8, H * 8), 0)
     q = Image.new("RGBA", (H * 8, H * 8)); q.paste(g, ((H - W) * 4, 0))
@@ -186,7 +203,8 @@ def main():
     grava(RP / "render_controllers/fendas_arma.rc.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_arma_glow": {
         "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.glow"]}}})
     grava(RP / "animations/fendas_arma.animation.json", {"format_version": "1.8.0", "animations": {"animation.fendas_arma.primeira": {
-        "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira())), "scale": 0.8}}}}})
+        "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira())), "scale": 0.8}}}, "animation.fendas_arma.machado": {  # virado: o fio vai para a frente
+        "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(-1))), "scale": 0.8}}}}})
     for n, A in ARMAS.items():
         modelo(n, A)
 

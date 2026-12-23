@@ -8,9 +8,11 @@ import numpy as np
 AQUI = Path(__file__).resolve().parent
 sys.path[:0] = [str(AQUI), str(AQUI.parents[1] / "art/blockbench")]
 import build_player_espada as bp
+_solve, _GUARD = bp.solve, dict(bp.GUARD)
+import build_player_machado as mac  # troca solve e GUARD do módulo da espada; aqui ficam guardados os dois
 
 ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else AQUI.parent
-VELHA = {k: bp.GUARD[k] for k in ("rightArm", "rightItem", "leftArm", "body")}
+VELHA = {k: _GUARD[k] for k in ("rightArm", "rightItem", "leftArm", "body")}
 # direções (direita, cima, frente): tronco, braço direito, lâmina, braço esquerdo
 GUARDA = ([0, 10, 0], (.22, -.82, .52), (-.12, .74, .66), (-.3, -.9, .3))
 DESCANSO = ([0, 0, 0], (.2, -.97, .08), (.2, -.42, .88), (-.12, -.99, .02))
@@ -18,7 +20,7 @@ DESCANSO = ([0, 0, 0], (.2, -.97, .08), (.2, -.42, .88), (-.12, -.99, .02))
 
 def pose(d):
     body, arm, blade, left = d
-    ra, ri, la = bp.solve(body, arm, blade, left, bp.GUARD)
+    ra, ri, la = _solve(body, arm, blade, left, _GUARD)
     return {"rightArm": ra, "rightItem": ri, "leftArm": la, "body": body}
 
 
@@ -60,6 +62,8 @@ def main():
         desloca(A[f"animation.fendas.{n}"], delta, n in ("s_c1", "s_heavy"))
     A["animation.fendas.hold_s_guard"] = postura(g, 0)
     A["animation.fendas.hold_s_descanso"] = postura(r, 0.85)
+    A["animation.fendas.hold_a_guard"] = postura({k: mac.bp.GUARD[k] for k in VELHA}, 0)
+    A["animation.fendas.hold_a_descanso"] = postura(mac.pose(mac.DESCANSO), 0.85)
     f.write_text(json.dumps(d, indent=1))
     print("gen_posturas:", g, r)
 

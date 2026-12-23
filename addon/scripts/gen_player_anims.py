@@ -33,6 +33,7 @@ ACTS = [
     "dodge", "dash", "slide", "mantle", "parry",
     "cast_forward", "cast_raise", "roar", "slam", "palm", "volley",  # já existem em fendas_player.animation.json
     "s_run", "s_dodge", "s_charge", "s_charged",
+    "a_run", "a_dodge", "a_charge", "a_charged",
 ]
 # ids com clipe próprio gerado por este script (as 6 de conjuração ficam no outro arquivo)
 GEN_IDS = [a for a in ACTS if a not in ("none", "cast_forward", "cast_raise", "roar", "slam", "palm", "volley")]

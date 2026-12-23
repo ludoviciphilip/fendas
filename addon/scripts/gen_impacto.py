@@ -13,7 +13,7 @@ ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_RO
 # ticks parado no impacto: é o peso da arma e do golpe
 PARADA = {  # 0.13.13: +1 a +2 ticks; o Luis achou a primeira versão um pouco curta
     "s_c1": 3, "s_c2": 3, "s_c3": 4, "s_fin": 5, "s_heavy": 6, "s_run": 4, "s_dodge": 3, "s_charged": 7,
-    "a_c1": 4, "a_c2": 4, "a_fin": 6, "a_heavy": 7,
+    "a_c1": 4, "a_c2": 4, "a_fin": 6, "a_heavy": 8, "a_run": 6, "a_dodge": 4, "a_charged": 9,
     "m_c1": 5, "m_fin": 7, "m_heavy": 8,
 }
 IMPACTO = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", re.search(r"IMPACTO: Record<string, number> = \{(.*?)\};", (HERE.parent / "src/combat/golpes.ts").read_text(), re.S)[1])}
