@@ -1,3 +1,4 @@
+import { comandoCabelo } from "./realm/cabelos";
 import {
   ItemStack,
   CommandPermissionLevel,
@@ -231,6 +232,19 @@ system.beforeEvents.startup.subscribe((ev) => {
       ],
     },
     (origin, id?: string, corte?: string) => asPlayer(origin, (p) => kitArmaduras(p, id, corte))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:cabelo",
+      description: "Troca o cabelo 3D: corte e cor (sem nada, abre a janela)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      optionalParameters: [
+        { name: "corte", type: CustomCommandParamType.String },
+        { name: "cor", type: CustomCommandParamType.String },
+      ],
+    },
+    (origin, corte?: string, cor?: string) => asPlayer(origin, (p) => comandoCabelo(p, corte, cor))
   );
   cr.registerCommand(
     {

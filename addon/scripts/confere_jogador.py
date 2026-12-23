@@ -13,6 +13,7 @@ for f in (RP / "animations").glob("*.json"): anims.update(json.loads(f.read_text
 usados = {next(iter(r)) if isinstance(r, dict) else r for r in D["render_controllers"]}
 for p in ("elmo", "peito", "calca", "bota"):
     if f"controller.render.fendas_arm_{p}" not in usados: erros.append(f"jogador não desenha a peça {p}")
+if "controller.render.fendas_cabelo" not in usados: erros.append("jogador não desenha o cabelo")
 for r in sorted(u for u in usados if "fendas" in u):
     if r not in rcs: erros.append(f"falta {r}"); continue
     t = json.dumps(rcs[r])
@@ -22,7 +23,7 @@ for r in sorted(u for u in usados if "fendas" in u):
 for n, g in D["geometry"].items():
     if "fendas" in g and g not in geos: erros.append(f"geometria {g} ({n})")
 for n, t in D["textures"].items():
-    if (n.startswith("arm_") or "fendas" in n) and not (RP / (t + ".png")).exists(): erros.append(f"textura {t}")
+    if (n.startswith(("arm_", "cab_")) or "fendas" in n) and not (RP / (t + ".png")).exists(): erros.append(f"textura {t}")
 for n, a in D["animations"].items():
     if a.startswith("animation.fendas") and a not in anims: erros.append(f"animação {a}")
 P = json.loads((BP / "entities/player.json").read_text())["minecraft:entity"]["description"]["properties"]

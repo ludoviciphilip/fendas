@@ -16,7 +16,7 @@ T = [hexc(t) for t in TONS]
 CORES = {  # seis tons, do brilho ao fundo
     "preto": "5a5a6a 3a3a48 2a2a35 1f1f28 16161d 0d0d12", "castanho": "b07a4a 8a5a34 6e4527 55341d 3e2514 28170c", "loiro": "fff0b0 f0d27a d9b25a b98f42 8f6a2e 62461d",
     "ruivo": "ffb070 e8823e c8612a a0481f 763216 4c1f0e", "prata": "ffffff e6eaf0 c9cfda a7aebd 7f879a 565d70", "vinho": "d0506a a02a46 7f1c35 611327 450c1b 2c0711",
-    "noite": "7fa0e8 4a68b8 344c92 263972 1a2853 101a38", "rosa": "ffd0e4 f7a0c4 e07aa6 bf5a88 96426a 672b48", "lilas": "ecd8ff cbaaf0 a984d8 8864b8 684a92 453064",
+    "noite": "5470b4 32488a 24356a 1a2750 121b3a 0a1024", "rosa": "ffd0e4 f7a0c4 e07aa6 bf5a88 96426a 672b48", "lilas": "ecd8ff cbaaf0 a984d8 8864b8 684a92 453064",
     "verde": "b8f0c0 78cc8c 52a86c 3a8554 28623e 184028"}
 
 

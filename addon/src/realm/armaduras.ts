@@ -3,6 +3,7 @@
  * O visual é desenhado no jogador pelas propriedades fendas:arm_<peça> (scripts/gen_armaduras.py); a proteção vem do item vestido.
  * Habilidade: só com as quatro peças do mesmo conjunto VESTIDAS; a aparência escolhida não muda nada nela.
  */
+import { aplicaCabelo, cabeloMenu, temCabelo } from "./cabelos";
 import { Entity, EntityDamageCause, EntityHurtBeforeEvent, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
 import { COL, alive, dealDamage, enemiesNear, fx, health, living, log, msg, now, playersNear, sound } from "../core/util";
@@ -62,6 +63,7 @@ export function atualiza(p: Player) {
   const eq = p.getComponent("minecraft:equippable");
   if (!eq) return;
   const d = getData(p);
+  aplicaCabelo(p);
   const v: Veste = { peca: {}, completo: "" };
   for (const q of PECAS) {
     const it = eq.getEquipment(SLOT[q]);
@@ -415,10 +417,16 @@ export async function aparenciaMenu(p: Player): Promise<void> {
     f.button("Conjunto inteiro\n§7Muda as quatro de uma vez").button("Mostrar o que visto\n§7Desfaz as escolhas");
     f.button(`Corpo\n§7${d.corpo === "f" ? "feminino" : "masculino"}`);
     f.button(`Corte das armaduras\n§7${d.corte ? (d.corte === "f" ? "feminino" : "masculino") : "o do corpo"}`);
-    f.button(`Vestido da Rainha Sitiada\n§7${d.vestido2 ? "de batalha, com fenda" : "de gala, com capa"}`).button("§7Voltar");
+    f.button(`Vestido da Rainha Sitiada\n§7${d.vestido2 ? "de batalha, com fenda" : "de gala, com capa"}`);
+    f.button(`Cabelo\n§7${temCabelo(p) ? "corte e cor" : "seu povo não tem"}`).button("§7Voltar");
     const r = await f.show(p);
-    if (r.canceled || r.selection === undefined || r.selection > 8) return;
+    if (r.canceled || r.selection === undefined || r.selection > 9) return;
     foco = r.selection;
+    if (foco === 9) {
+      await cabeloMenu(p);
+      if (!p.isValid) return;
+      continue;
+    }
     if (foco > 5) {
       if (foco === 6) d.corpo = d.corpo === "f" ? "m" : "f";
       else if (foco === 7) d.corte = d.corte === undefined ? "f" : d.corte === "f" ? "m" : undefined;

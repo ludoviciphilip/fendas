@@ -33,6 +33,36 @@
       "Geometry.arm_colosso_f_elmo",
       "Geometry.arm_rei_sitiado_f_elmo",
       "Geometry.arm_rei_sitiado_2_f_elmo"
+     ],
+     "Array.c": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_couro_elmo",
+      "Geometry.arm_malha_elmo",
+      "Geometry.arm_ferro_elmo",
+      "Geometry.arm_ouro_elmo",
+      "Geometry.arm_diamante_elmo",
+      "Geometry.arm_netherite_elmo",
+      "Geometry.arm_rei_sitiado_elmo",
+      "Geometry.arm_samurai_lua_elmo",
+      "Geometry.arm_rosa_negra_elmo",
+      "Geometry.arm_sol_morto_elmo",
+      "Geometry.arm_cacador_elmo",
+      "Geometry.arm_catedral_elmo",
+      "Geometry.arm_inverno_elmo",
+      "Geometry.arm_colosso_elmo",
+      "Geometry.arm_dragao_elmo",
+      "Geometry.arm_pistoleiro_elmo",
+      "Geometry.arm_rosa_negra_f_elmo_cab",
+      "Geometry.arm_samurai_lua_f_elmo_cab",
+      "Geometry.arm_sol_morto_f_elmo_cab",
+      "Geometry.arm_catedral_f_elmo_cab",
+      "Geometry.arm_inverno_f_elmo_cab",
+      "Geometry.arm_dragao_f_elmo_cab",
+      "Geometry.arm_cacador_f_elmo",
+      "Geometry.arm_pistoleiro_f_elmo_cab",
+      "Geometry.arm_colosso_f_elmo",
+      "Geometry.arm_rei_sitiado_f_elmo_cab",
+      "Geometry.arm_rei_sitiado_2_f_elmo_cab"
      ]
     },
     "textures": {
@@ -68,7 +98,7 @@
      ]
     }
    },
-   "geometry": "Array.g[query.property('fendas:arm_elmo')]",
+   "geometry": "query.property('fendas:cabelo') > 0 ? Array.c[query.property('fendas:arm_elmo')] : Array.g[query.property('fendas:arm_elmo')]",
    "materials": [
     {
      "*": "Material.default"
@@ -110,6 +140,36 @@
       "Geometry.arm_colosso_f_elmo",
       "Geometry.arm_rei_sitiado_f_elmo",
       "Geometry.arm_rei_sitiado_2_f_elmo"
+     ],
+     "Array.c": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_couro_elmo",
+      "Geometry.arm_malha_elmo",
+      "Geometry.arm_ferro_elmo",
+      "Geometry.arm_ouro_elmo",
+      "Geometry.arm_diamante_elmo",
+      "Geometry.arm_netherite_elmo",
+      "Geometry.arm_rei_sitiado_elmo",
+      "Geometry.arm_samurai_lua_elmo",
+      "Geometry.arm_rosa_negra_elmo",
+      "Geometry.arm_sol_morto_elmo",
+      "Geometry.arm_cacador_elmo",
+      "Geometry.arm_catedral_elmo",
+      "Geometry.arm_inverno_elmo",
+      "Geometry.arm_colosso_elmo",
+      "Geometry.arm_dragao_elmo",
+      "Geometry.arm_pistoleiro_elmo",
+      "Geometry.arm_rosa_negra_f_elmo_cab",
+      "Geometry.arm_samurai_lua_f_elmo_cab",
+      "Geometry.arm_sol_morto_f_elmo_cab",
+      "Geometry.arm_catedral_f_elmo_cab",
+      "Geometry.arm_inverno_f_elmo_cab",
+      "Geometry.arm_dragao_f_elmo_cab",
+      "Geometry.arm_cacador_f_elmo",
+      "Geometry.arm_pistoleiro_f_elmo_cab",
+      "Geometry.arm_colosso_f_elmo",
+      "Geometry.arm_rei_sitiado_f_elmo_cab",
+      "Geometry.arm_rei_sitiado_2_f_elmo_cab"
      ]
     },
     "textures": {
@@ -145,7 +205,7 @@
      ]
     }
    },
-   "geometry": "Array.g[query.property('fendas:arm_elmo')]",
+   "geometry": "query.property('fendas:cabelo') > 0 ? Array.c[query.property('fendas:arm_elmo')] : Array.g[query.property('fendas:arm_elmo')]",
    "materials": [
     {
      "*": "Material.arm_luz"

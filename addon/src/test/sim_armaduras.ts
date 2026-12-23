@@ -1,4 +1,5 @@
 /** Armaduras: aparência, forja e habilidades. scriptevent fendas:simarmaduras. Conjunto ainda sem modelo é pulado e contado. */
+import { simCabelos } from "./sim_cabelos";
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { getData } from "../core/data";
@@ -87,6 +88,9 @@ async function run() {
     await wait(6);
     check("sem corte próprio, mostra o comum", prop("peito") === CONJUNTOS.ferro.n, prop("peito"));
     Object.assign(d, { corpo: undefined, corte: undefined, vestido2: undefined });
+
+    // ---- cabelos
+    fails += await simCabelos(p);
 
     // ---- forja
     const esp = ids.find((id) => CONJUNTOS[id].material);

@@ -1,0 +1,115 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.fendas_cabelo": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.arm_vazio",
+      "Geometry.cab_longo_solto",
+      "Geometry.cab_tranca",
+      "Geometry.cab_rabo_alto",
+      "Geometry.cab_coque",
+      "Geometry.cab_curto_baguncado",
+      "Geometry.cab_chanel",
+      "Geometry.cab_raspado",
+      "Geometry.cab_ondulado"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.cab_longo_solto_preto",
+      "Texture.cab_longo_solto_castanho",
+      "Texture.cab_longo_solto_loiro",
+      "Texture.cab_longo_solto_ruivo",
+      "Texture.cab_longo_solto_prata",
+      "Texture.cab_longo_solto_vinho",
+      "Texture.cab_longo_solto_noite",
+      "Texture.cab_longo_solto_rosa",
+      "Texture.cab_longo_solto_lilas",
+      "Texture.cab_longo_solto_verde",
+      "Texture.cab_tranca_preto",
+      "Texture.cab_tranca_castanho",
+      "Texture.cab_tranca_loiro",
+      "Texture.cab_tranca_ruivo",
+      "Texture.cab_tranca_prata",
+      "Texture.cab_tranca_vinho",
+      "Texture.cab_tranca_noite",
+      "Texture.cab_tranca_rosa",
+      "Texture.cab_tranca_lilas",
+      "Texture.cab_tranca_verde",
+      "Texture.cab_rabo_alto_preto",
+      "Texture.cab_rabo_alto_castanho",
+      "Texture.cab_rabo_alto_loiro",
+      "Texture.cab_rabo_alto_ruivo",
+      "Texture.cab_rabo_alto_prata",
+      "Texture.cab_rabo_alto_vinho",
+      "Texture.cab_rabo_alto_noite",
+      "Texture.cab_rabo_alto_rosa",
+      "Texture.cab_rabo_alto_lilas",
+      "Texture.cab_rabo_alto_verde",
+      "Texture.cab_coque_preto",
+      "Texture.cab_coque_castanho",
+      "Texture.cab_coque_loiro",
+      "Texture.cab_coque_ruivo",
+      "Texture.cab_coque_prata",
+      "Texture.cab_coque_vinho",
+      "Texture.cab_coque_noite",
+      "Texture.cab_coque_rosa",
+      "Texture.cab_coque_lilas",
+      "Texture.cab_coque_verde",
+      "Texture.cab_curto_baguncado_preto",
+      "Texture.cab_curto_baguncado_castanho",
+      "Texture.cab_curto_baguncado_loiro",
+      "Texture.cab_curto_baguncado_ruivo",
+      "Texture.cab_curto_baguncado_prata",
+      "Texture.cab_curto_baguncado_vinho",
+      "Texture.cab_curto_baguncado_noite",
+      "Texture.cab_curto_baguncado_rosa",
+      "Texture.cab_curto_baguncado_lilas",
+      "Texture.cab_curto_baguncado_verde",
+      "Texture.cab_chanel_preto",
+      "Texture.cab_chanel_castanho",
+      "Texture.cab_chanel_loiro",
+      "Texture.cab_chanel_ruivo",
+      "Texture.cab_chanel_prata",
+      "Texture.cab_chanel_vinho",
+      "Texture.cab_chanel_noite",
+      "Texture.cab_chanel_rosa",
+      "Texture.cab_chanel_lilas",
+      "Texture.cab_chanel_verde",
+      "Texture.cab_raspado_preto",
+      "Texture.cab_raspado_castanho",
+      "Texture.cab_raspado_loiro",
+      "Texture.cab_raspado_ruivo",
+      "Texture.cab_raspado_prata",
+      "Texture.cab_raspado_vinho",
+      "Texture.cab_raspado_noite",
+      "Texture.cab_raspado_rosa",
+      "Texture.cab_raspado_lilas",
+      "Texture.cab_raspado_verde",
+      "Texture.cab_ondulado_preto",
+      "Texture.cab_ondulado_castanho",
+      "Texture.cab_ondulado_loiro",
+      "Texture.cab_ondulado_ruivo",
+      "Texture.cab_ondulado_prata",
+      "Texture.cab_ondulado_vinho",
+      "Texture.cab_ondulado_noite",
+      "Texture.cab_ondulado_rosa",
+      "Texture.cab_ondulado_lilas",
+      "Texture.cab_ondulado_verde"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:cabelo')]",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.t[math.max(0, query.property('fendas:cabelo') - 1) * 10 + query.property('fendas:cabelo_cor')]"
+   ]
+  }
+ }
+}

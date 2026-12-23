@@ -1,0 +1,17 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas.cabelo": {
+   "loop": true,
+   "bones": {
+    "cabelo": {
+     "rotation": [
+      "math.clamp(-query.target_x_rotation, -60.0, 40.0) * 0.85 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 14.0 + math.sin(query.life_time * 65.0) * 1.2",
+      0,
+      "variable.tcos0 * 0.05 + math.sin(query.life_time * 47.0) * 0.8"
+     ]
+    }
+   }
+  }
+ }
+}

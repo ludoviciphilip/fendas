@@ -1,4 +1,5 @@
 import { corpoMenu } from "../realm/armaduras";
+import { cabeloMenu, temCabelo } from "../realm/cabelos";
 import { ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
@@ -146,7 +147,8 @@ export async function firstRaceMenu(p: Player): Promise<void> {
     free: true,
     afterPick: async () => {
       const d = getData(p);
-      if (!d.cls) await classMenu(p);
+      if (temCabelo(p)) await cabeloMenu(p, "Continuar");
+      if (p.isValid && !d.cls) await classMenu(p);
     },
   });
 }

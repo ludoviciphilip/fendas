@@ -75,6 +75,9 @@ export interface PlayerData {
   aparencia?: Partial<Record<"elmo" | "peito" | "calca" | "bota", string>>;
   /** corpo escolhido na criação: define o corte padrão das armaduras, e mais nada */
   corpo?: "m" | "f";
+  /** cabelo 3D (realm/cabelos.ts): corte e cor; sem corte, vale o da skin */
+  cabelo?: string;
+  cabeloCor?: string;
   /** corte das armaduras quando não é o do corpo */
   corte?: "m" | "f";
   /** Rainha Sitiada: usa o segundo vestido */

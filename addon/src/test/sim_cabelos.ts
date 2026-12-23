@@ -1,0 +1,40 @@
+/** Cabelos: propriedades, povos sem cabelo e saída da armadura sem mexer nela. Roda dentro de fendas:simarmaduras */
+import { Player, system } from "@minecraft/server";
+import { getData } from "../core/data";
+import { log } from "../core/util";
+import { atualiza, kitArmaduras } from "../realm/armaduras";
+import { comandoCabelo } from "../realm/cabelos";
+import { CORES, CORTES } from "../realm/cabelos_dados";
+
+const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
+export async function simCabelos(p: Player): Promise<number> {
+  let fails = 0;
+  const check = (n: string, ok: boolean, x: unknown = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simcabelos]", n, String(x)));
+  const d = getData(p), antes = { race: d.race, cabelo: d.cabelo, cor: d.cabeloCor };
+  const le = () => `${p.getProperty("fendas:cabelo")}/${p.getProperty("fendas:cabelo_cor")}`;
+  d.race = "shadar" as typeof d.race;
+  let ruins = "";
+  for (const c of CORTES) for (const k of CORES) {
+    comandoCabelo(p, c.id, k.id);
+    await wait(1);
+    if (le() !== `${c.n}/${k.n}`) ruins += ` ${c.id}+${k.id}=${le()}`;
+  }
+  check(`${CORTES.length} cortes em ${CORES.length} cores`, !ruins, ruins);
+  comandoCabelo(p, "nao_existe");
+  check("corte desconhecido não muda nada", d.cabelo === CORTES[CORTES.length - 1].id, d.cabelo);
+  comandoCabelo(p, "tranca", "ruivo");
+  for (const [povo, n] of [["mudapele", 0], ["forjado", 0], ["ventano", 2], ["feerico", 2], ["herdeiro", 2]] as [string, number][]) {
+    d.race = povo as typeof d.race;
+    atualiza(p);
+    await wait(2);
+    check(`${povo}: ${n ? "mostra" : "não mostra"} o cabelo, e a escolha fica guardada`, p.getProperty("fendas:cabelo") === n && d.cabelo === "tranca", le());
+  }
+  kitArmaduras(p, "rei_sitiado", "f");
+  await wait(6);
+  check("armadura e cabelo convivem", p.getProperty("fendas:arm_elmo") === 26 && p.getProperty("fendas:cabelo") === 2, `${p.getProperty("fendas:arm_elmo")} ${le()}`);
+  comandoCabelo(p, "skin");
+  check("volta para o da skin", p.getProperty("fendas:cabelo") === 0, le());
+  Object.assign(d, { race: antes.race, cabelo: antes.cabelo, cabeloCor: antes.cor, corpo: undefined, corte: undefined });
+  atualiza(p);
+  return fails;
+}

@@ -69,6 +69,24 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "fendas:cabelo": {
+          "type": "int",
+          "range": [
+            0,
+            31
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "fendas:cabelo_cor": {
+          "type": "int",
+          "range": [
+            0,
+            31
+          ],
+          "default": 0,
+          "client_sync": true
         }
       }
     },
