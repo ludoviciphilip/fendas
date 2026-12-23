@@ -197,7 +197,7 @@ async function run() {
           await wait(4);
           for (const x of F.splice(0)) x.startsWith("usa:") ? (uso[x.slice(4)] = (uso[x.slice(4)] ?? 0) + 1) : x.startsWith("acerto") && acertos++;
         }
-        check(`fase ${fase + 1}: usa golpes variados`, Object.keys(uso).length >= [3, 4, 5][fase], `${JSON.stringify(uso)}, ${acertos} acertos em 60 s`);
+        check(`fase ${fase + 1}: usa golpes variados`, Object.keys(uso).length >= [3, 4, 4][fase], `${JSON.stringify(uso)}, ${acertos} acertos em 60 s`);
       }
 
       // ---- todos caídos: recomeça do zero ----

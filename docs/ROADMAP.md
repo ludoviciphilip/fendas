@@ -198,6 +198,10 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   avançados, ligados aos Forjados.
 - **Lutas de chefe (pedido do Luis, 2026-12-23):** efeitos grandiosos no estilo das armas; cada fase muda algo na jogabilidade; luta dinâmica, com
   investidas rápidas em alguns momentos; desafiadora e grandiosa, à moda souls. A primeira refeita (Rei Sitiado) fecha a 0.13.
+- **Feito em 2026-12-23, falta o Luis testar:** forças e fraquezas (0.13.28); treze Cinzas corpo a corpo e troca que devolve a antiga (0.13.29);
+  arcos curto e longo, flecha que vai no alvo preso, mosquete, bacamarte, pistola, Rifle de Bobina, Repetidor a Vapor e sete Cinzas do arco (0.13.30);
+  luta modelo do Rei Sitiado (0.13.31, plano dos outros em `docs/CHEFES.md`).
+- **Falta na 0.13:** katana e suas Cinzas, armaduras, espada curta, machadinha, tridente e luvas, Cinzas para armas de fogo (ideia) e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.

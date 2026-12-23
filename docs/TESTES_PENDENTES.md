@@ -231,3 +231,12 @@ Pegar tudo pronto: `/fendas:tiro`. Clique atira; segurar puxa a corda ou mantém
 - [ ] Rifle de Bobina (atravessa inimigos) e Repetidor a Vapor (segurar o botão).
 - [ ] Sete Cinzas do arco: Flecha Estelar, Leque de Flechas, Flecha-Âncora, Salto do Falcão, Olho do Falcão, Cão de Caça e Flecha Partida.
 - [ ] Forjados das vilas vendem as armas de fogo e a munição.
+
+## 0.13.31: Rei Sitiado
+Chamar com `/fendas:invocar rei_sitiado` num lugar aberto e plano, ou ir ao Castelo em Ruínas.
+- [ ] Investida e salto: o movimento dele é liso ou dá trancos?
+- [ ] A corrente aparece e puxa. Dá tempo de esquivar?
+- [ ] Fase 2: dá para ver e ouvir a pedra chegando? A onda no chão se pula com facilidade?
+- [ ] Fase 3: fica claro que os guardas protegem o Rei?
+- [ ] Explosão final: dá tempo de se afastar?
+- [ ] Dificuldade sozinho e em grupo; tudo com som e partículas pesa?
