@@ -64,7 +64,7 @@ def monta(A):
     p("peito", "rightArm", (-9.3, 22, -3.1), (-4.4, 25, 3.1), pele)
     p("peito", "rightArm", (-8.6, 25, -2.5), (-4.9, 26, 2.5), cc)
     p("peito", "rightArm", (-10, 20.3, -3.4), (-4.1, 22.4, 3.4), trapo(cc, ME, 1, 5, 2, 1))
-    p("peito", "rightArm", (-8.5, 16.8, -2.45), (-3.7, 24, 2.45), roupa)
+    p("peito", "rightArm", (-8.5, 16.8, -2.45), (-3.7, 24.3, 2.45), roupa)
     p("peito", "rightArm", (-9.2, 16.6, -3), (-3.75, 18.5, 3), trapo(pele, None, 2, 4, 2))
     p("peito", "rightArm", (-8.8, 13.6, -2.75), (-3.8, 16.9, 2.75), cm)
     p("peito", "rightArm", (-9, 15.9, -2.95), (-3.72, 16.8, 2.95), tira(1))
