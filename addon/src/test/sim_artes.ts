@@ -33,7 +33,8 @@ async function run() {
       const r = getRT(q);
       const eq = q.getComponent("minecraft:equippable")!;
       const espera: Record<string, string> = { queda_estrela: "s_arte2", despertar_pedra: "a_arte", passo_vendaval: "sp_arte", primeira_luz: "m_arte", veu_noite: "k_arte", jardim_suplicante: "s_rosa", bafo_fornalha: "a_bafo", mil_reflexos: "d_reflexo", ultima_nevasca: "h_nevasca", mao_gigante: "m_gigante", folego_dragao: "sp_dragao", abismo_sobe: "t_abismo", revoada: "arte_estelar", tocata: "g_tocata" };
-      for (const [id, m] of Object.entries(PROPRIAS)) {
+      world.afterEvents.entityHurt.subscribe((ev) => { try { if (ev.hurtEntity.hasTag("fendas_teste")) log("[espia]", system.currentTick, lastAct.get(q.id), ev.damage.toFixed(2), ev.damageSource.cause, ev.hurtEntity.location.z.toFixed(1), "p", q.location.z.toFixed(1)); } catch {} });
+      for (const [id, m] of Object.entries(PROPRIAS).filter(([k]) => k === "mil_reflexos")) {
         q.teleport({ x: X + 0.5, y: Y, z: Z - 6.5 });
         eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack(m.item, 1));
         await wait(12);
