@@ -324,7 +324,7 @@ atravessando a capa e corpo sem diferença visível.
 Retorno do Luis na 0.13.42 (vídeo das 18h21): "bem melhor, mas ainda vaza": Sol Morto sempre (bico da bota maior que a barra), os outros ao
 atacar (o clipe do golpe abre a perna até 52 graus, por cima do limite do vestido).
 
-## 0.13.43: cabelos 3D (em teste na cópia)
+## 0.13.43: cabelos 3D (no servidor de teste desde 23/12, 18h44)
 - [ ] Sol Morto parado, andando e golpeando; os outros nove longos golpeando e esquivando com espada, machado e espadona.
 - [ ] O golpe com vestido parece travado, agora que a perna quase não abre?
 - [ ] `/fendas:cabelo` abre a janela; os ícones aparecem? A troca é na hora?
