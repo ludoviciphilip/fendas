@@ -77,9 +77,20 @@ async function run() {
         const h0 = L.map((e) => health(e)!.currentValue), m = L.map(mul), p0 = L.map((e) => distXZ(e.location, p.location));
         let alto = 0, vfxs = 0, perto = 99, junto = 99;
         const alvo0 = L[0] ? { ...L[0].location } : undefined;
+        const furos = () => {
+          let n = 0;
+          let onde = "";
+          for (let x = -14; x <= 14; x++) for (let z = -14; z <= 14; z++) {
+            const b = dim.getBlock({ x: X + x, y: Y - 1, z: Z + z });
+            if (b?.typeId !== "minecraft:stone") n++, (onde = `${x},${z} ${b?.typeId}`);
+          }
+          return `${n} furos ${onde}`;
+        };
+        log("[chao] antes", id, furos(), "p", p.location.y.toFixed(1), L.map((e) => e.location.y.toFixed(1)).join());
         castSelected(p);
         for (let i = 0; i < ticks; i++) {
           await wait(1);
+          if (i % 6 === 0) log("[chao]", i, furos().slice(0, 40), "p", p.location.x.toFixed(1), p.location.y.toFixed(1), p.location.z.toFixed(1), L.map((e) => (e.isValid ? `${e.location.x.toFixed(1)}/${e.location.y.toFixed(1)}/${e.location.z.toFixed(1)}` : "x")).join(" "));
           for (const e of L) if (e.isValid) alto = Math.max(alto, e.location.y - Y);
           if (L[0]?.isValid) junto = Math.min(junto, distXZ(L[0].location, p.location));
           if (alvo0) perto = Math.min(perto, distXZ(p.location, alvo0));
