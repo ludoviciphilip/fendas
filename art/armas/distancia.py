@@ -34,12 +34,16 @@ def arco(H, B, recurva, mad, grosso=3.0, metal="guarda"):
         y += 2
     zt = tras(H) + .6
     for s in (1, -1): C.append(caixa(H if s > 0 else -H - 2, 2, zt - 1.2, 2, -.7, 1.4, metal))
-    # corda em duas metades, cada uma presa na sua ponta
-    C += osso("corda_s", caixa(0, H, zt - .3, .6, -.3, .6, "corda")) + osso("corda_i", caixa(-H, H, zt - .3, .6, -.3, .6, "corda"))
+    return C + cordas(H, zt), H, zt
+
+
+def cordas(H, zt):
+    """corda em duas metades e a flecha, em ossos próprios"""
+    C = osso("corda_s", caixa(0, H, zt - .3, .6, -.3, .6, "corda")) + osso("corda_i", caixa(-H, H, zt - .3, .6, -.3, .6, "corda"))
     L = 27
     C += osso("flecha", caixa(-.45, .9, zt - L, L, 1.6, .9, "teixo"), caixa(-1, 2, zt - L - 2.4, 2.6, 1.05, 2, "aco"), caixa(-.5, 1, zt - L - 4, 1.8, 1.55, 1, "aco"),
               caixa(-1.4, 2.8, zt - 5, 4.4, 1.9, .3, "pluma"), caixa(-.15, .3, zt - 5, 4.4, .7, 2.8, "pluma"))
-    return C, H, zt
+    return C
 
 
 def arco_curto(): return arco(22, 7, 3.4, "noz", 3.0, "ourov")[0]
@@ -47,7 +51,7 @@ def arco_longo(): return arco(41, 10, 0, "teixo", 3.4, "couro")[0]
 def arco_comum(): return arco(30, 9.5, 5, "madeira", 3.2, "guarda")[0]
 
 
-CORDA = {"arco_curto": arco(22, 7, 3.4, "noz")[1:], "arco_longo": arco(41, 10, 0, "teixo")[1:], "arco_comum": arco(30, 9.5, 5, "madeira")[1:]}
+CORDA = {"arco_curto": arco(22, 7, 3.4, "noz")[1:], "arco_longo": arco(41, 10, 0, "teixo")[1:], "arco_comum": arco(30, 9.5, 5, "madeira")[1:], "asa_osso": (42, 17)}
 
 
 def coronha(mad, tras=26, cai=7):

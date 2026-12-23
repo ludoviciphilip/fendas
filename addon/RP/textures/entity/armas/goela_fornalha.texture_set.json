@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "goela_fornalha",
+  "metalness_emissive_roughness": "goela_fornalha_mer"
+ }
+}

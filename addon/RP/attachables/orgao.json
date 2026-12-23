@@ -1,0 +1,35 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:orgao",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint",
+    "glow": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/armas/orgao",
+    "enchanted": "textures/misc/enchanted_item_glint",
+    "glow": "textures/entity/armas/orgao_glow"
+   },
+   "geometry": {
+    "default": "geometry.fendas_arma_orgao"
+   },
+   "animations": {
+    "primeira": "animation.fendas_arma.fogo"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "primeira": "context.is_first_person == 1.0"
+     }
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default",
+    "controller.render.fendas_arma_glow"
+   ]
+  }
+ }
+}

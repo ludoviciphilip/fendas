@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "rosa_negra",
+  "metalness_emissive_roughness": "rosa_negra_mer"
+ }
+}

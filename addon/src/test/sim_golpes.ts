@@ -85,7 +85,7 @@ async function run() {
           for (const n of [3, 10, 20, 40]) {
             da.attr[k] = n;
             tela.push(danoReal(q, new ItemStack(w, 1)) ?? 0);
-            v.push((await golpe(2.6, () => {}, 20)).dano);
+            v.push((await golpe(2.6, () => void (r.comboStep = 0), 20)).dano);
           }
           Object.assign(da.attr, antes);
           const [gt, gv] = [tela[2] / tela[0], v[2] / v[0]];

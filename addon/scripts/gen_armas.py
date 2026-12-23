@@ -145,6 +145,52 @@ def puxa(nome):
 
 SINAL = 1
 
+# arsenal (0.13.33/34): tiradas do concept (art/armas/arsenal.py). `teto` = meia espessura máxima por linha; `luz` = quanto cada cor brilha
+def volume(alfa, teto, passo=.8, fio=.7):
+    """fina na borda, cheia no miolo, em poucos níveis para juntar caixas"""
+    m = np.pad(alfa > 0, 1); d = np.zeros(m.shape); r = m.copy()
+    while r.any():  # distância até a borda, sem depender do scipy
+        d += r
+        r = r & np.roll(r, 1, 0) & np.roll(r, -1, 0) & np.roll(r, 1, 1) & np.roll(r, -1, 1)
+    T = np.array([teto(j) if callable(teto) else teto for j in range(len(alfa))])[:, None]
+    d = d[1:-1, 1:-1]
+    # degraus largos e em blocos de 2x2: menos caixas, mesmo desenho
+    H, W = d.shape
+    q = np.zeros((H + H % 2, W + W % 2)); q[:H, :W] = d
+    q = q.reshape(q.shape[0] // 2, 2, q.shape[1] // 2, 2).max((1, 3)).repeat(2, 0).repeat(2, 1)[:H, :W]
+    e = np.minimum(T, fio + (q - 1) * passo)
+    alto = np.maximum(T, 1.3)
+    return np.where(e < alto * .45, np.maximum(.7, T * .32), np.where(e < alto * .8, T * .66, T)).round(2)
+
+
+def _brasa(r, g, b): return 255 if r > 200 and g > 90 and b < 110 else 120 if r > 150 and g < 90 and b < 60 else 0
+def _rosa(r, g, b): return 255 if r > 175 and g < 90 else 110 if r > 105 and g < 45 else 0
+def _gelo(r, g, b): return 130 if b > 225 and g > 215 else 60 if g > r * 1.7 and b > 95 else 0
+def _coral(r, g, b): return 255 if g > 205 and b > 185 and r < 200 else 80 if g > 140 and g > r * 1.35 else 0
+def _espelho(r, g, b): return 120 if min(r, g, b) > 205 else 90 if b > 90 and b > g * 2.2 else 0
+def _noite(r, g, b): return 200 if b > 215 and r > 130 else 70 if b > 60 and b > r * 1.7 and b > g * 1.3 else 0
+def _medula(r, g, b): return 200 if r > 160 and g < 110 and r > b * 1.5 and r > g * 1.7 else 0
+def _ambar(r, g, b): return 255 if r > 200 and 90 < g < 190 and b < 90 else 0
+def _asa(r, g, b): return 90 if r > 215 and g > 150 and b < 150 else 0
+
+
+for _n, _item, _punho, _ponta, _eixo, _teto, _luz, _metal, _pri in (
+    ("noctambula", "noctambula", 83, 25.5, 9.8, lambda j: 1.2 if j < 72 else 2.4, _noite, 170, "primeira"),
+    ("rosa_negra", "rosa_negra", 77, 23.4, 12.3, lambda j: 1.8 if j < 48 else 4.0, _rosa, 90, "primeira"),
+    ("goela_fornalha", "goela_fornalha", 62, 20.5, 28.0, lambda j: 6.0 if j < 34 else 3.2, _brasa, 60, "machado"),
+    ("estilhaco", "estilhaco", 52, 13.8, 10.3, lambda j: 1.2 if j < 42 else 2.4, _espelho, 200, "primeira"),
+    ("ceifa_inverno", "ceifa_inverno", 74, 23.4, 41.5, lambda j: 1.8 if j < 27 else 3.0, _gelo, 90, "machado"),
+    ("punho_colosso", "punho_colosso", 56, 18.6, 20.0, lambda j: 9.0 if j < 27 else 3.6, _ambar, 20, "primeira"),
+    ("espinha_dragao", "espinha_dragao", 84, 26.1, 17.6, lambda j: 1.8 if j < 24 else 4.2, _medula, 10, "primeira"),
+    ("coral_abissal", "coral_abissal", 80, 24.8, 23.2, lambda j: 2.4 if j < 50 else 3.0, _coral, 40, "primeira"),
+    ("asa_osso", "asa_osso", 47, 21.0, 7.5, lambda j: 1.8, _asa, 10, "arco"),
+    ("orgao", "orgao", 72, 22.5, 11.0, lambda j: 6.0 if j < 60 else 2.4, _ambar, 200, "fogo"),
+):
+    _F2 = np.asarray(Image.open(ARTE / f"{_n}_frente.png").convert("RGBA"))
+    _V = volume(_F2[..., 3], _teto)
+    ARMAS[_n] = {"item": f"fendas:{_item}", "icone": _item, "punho": _punho, "ponta": _ponta, "eixo": _eixo, "fundo": (lambda V: lambda S, j, i: (V[j, i],) * 2)(_V),
+                 "luz": _luz, "brilha": True, "metal": _metal, "aspereza": 120, "primeira": _pri, "topo": _punho + .5}
+
 
 def caixas(S, fundo):
     """retângulos máximos de mesma espessura"""
@@ -232,7 +278,17 @@ def modelo(nome, A):
             "south": {"uv": [Z * 2 + i + w - 1, j], "uv_size": [1, h]},
             "up": {"uv": [Z * 3 + i, j], "uv_size": [1, 1]},
             "down": {"uv": [Z * 2 + i, j + h - 1], "uv_size": [1, 1]}}})
-    grava_geo(nome, cubos, Z * 4, 128)
+    soltos = []
+    if nome in _dis.CORDA:  # corda e flecha do arco desenhado
+        for k, (o, cor3) in enumerate({"corda": (255, 226, 150), "teixo": (122, 78, 46), "aco": (238, 226, 196), "pluma": (222, 130, 52)}.items()):
+            atlas[118:126, k * 8:k * 8 + 8] = [*cor3, 255]
+        chapa = {"corda": 0, "teixo": 1, "aco": 2, "pluma": 3}
+        H2, zt = _dis.CORDA[nome]
+        for o, y, z in (("corda_s", H2, zt), ("corda_i", -H2, zt), ("flecha", 0, 0)):
+            soltos.append({"name": o, "parent": "arma", "pivot": [PUNHO[0], r(PUNHO[1] + y * u), r(PUNHO[2] + z * u)], "cubes": [
+                {"origin": [r(PUNHO[0] + c["x"] * u), r(PUNHO[1] + c["y"] * u), r(PUNHO[2] + c["z"] * u)], "size": [r(c["e"] * u), r(c["h"] * u), r(c["w"] * u)],
+                 "uv": {f: {"uv": [chapa[c["mat"]] * 8 + 1, 119], "uv_size": [6, 6]} for f in ("north", "south", "east", "west", "up", "down")}} for c in _dis.cordas(H2, zt) if c["osso"] == o]})
+    grava_geo(nome, cubos, Z * 4, 128, soltos)
     T = RP / "textures/entity/armas"
     T.mkdir(parents=True, exist_ok=True)
     Image.fromarray(atlas).save(T / f"{nome}.png")
@@ -246,6 +302,9 @@ def modelo(nome, A):
             luz = A.get("brilha") and c in ("ciano", "noite")
             mer[y, x] = (A["metal"] if cinza or c == "ouro" else 0, (230 if c == "ciano" else 60) if luz else 0, A.get("aspereza", 105) if cinza or c == "ouro" or "aspereza" in A and (y < 60) else 215)
             if luz: glow[y, x] = [*p[:3], 255 if c == "ciano" else 90]
+            if "luz" in A:
+                k = A["luz"](*(int(v) for v in p[:3]))
+                mer[y, x, 1], glow[y, x] = k * 9 // 10, ([*p[:3], k] if k else 0)
     Image.fromarray(mer).save(T / f"{nome}_mer.png")
     grava(T / f"{nome}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": nome, "metalness_emissive_roughness": f"{nome}_mer"}})
     fim(nome, A, glow if A.get("brilha") else None, F)
@@ -324,7 +383,7 @@ def fim(nome, A, glow, F):
         rcs.append("controller.render.fendas_arma_glow")
     grava(RP / f"attachables/{nome}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
         "identifier": A["item"], "materials": mats, "textures": tex, "geometry": {"default": f"geometry.{idg}"},
-        "animations": {"primeira": f"animation.fendas_arma.{A.get('primeira', 'primeira')}", **({"puxa": f"animation.fendas_arma.puxa_{nome}"} if "caixas" in A and nome in _dis.CORDA else {})},
+        "animations": {"primeira": f"animation.fendas_arma.{A.get('primeira', 'primeira')}", **({"puxa": f"animation.fendas_arma.puxa_{nome}"} if nome in _dis.CORDA else {})},
         "scripts": {**({"pre_animation": [PUXA]} if nome in _dis.CORDA else {}), "animate": [{"primeira": "context.is_first_person == 1.0"}, *(["puxa"] if nome in _dis.CORDA else [])]}, "render_controllers": rcs}}})
     # ícone do inventário: a mesma arma na diagonal
     g = Image.fromarray(F).resize((W * 8, H * 8), 0)

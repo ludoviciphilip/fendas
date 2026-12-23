@@ -201,6 +201,43 @@
      "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
     }
    }
+  },
+  "animation.fendas_arma.puxa_asa_osso": {
+   "loop": true,
+   "bones": {
+    "corda_s": {
+     "rotation": [
+      "v.puxa * 22.04",
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      "1.0 + v.puxa * 0.079",
+      1
+     ]
+    },
+    "corda_i": {
+     "rotation": [
+      "v.puxa * -22.04",
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      "1.0 + v.puxa * 0.079",
+      1
+     ]
+    },
+    "flecha": {
+     "position": [
+      0,
+      0,
+      "v.puxa * 7.52"
+     ],
+     "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
+    }
+   }
   }
  }
 }
