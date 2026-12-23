@@ -126,3 +126,4 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Barra de chefe no canto superior direito, na altura da HUD; com dois chefes, não cobre os ícones de efeito.
 - [ ] A stamina não pisca mais ao recarregar.
 - [ ] Espadas de madeira, pedra, cobre, ouro, diamante e netherite: na mão, no inventário e à noite.
+- [ ] Switch 2 ou tela pequena: a barra de chefe encosta no número da mana quando ela é grande? (na prévia de 427 px, encosta)
