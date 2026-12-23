@@ -547,8 +547,8 @@ def({
       sound(dim, "item.trident.riptide_1", pos, 0.8, 1.5);
       const voa = (k: number) => {
         const q = em(pos, dir.x * 1.15, 0, dir.z * 1.15);
-        const parede = parede(p, pos, dir, 1.4);
-        pos = parede ? pos : q;
+        const bateu = parede(p, pos, dir, 1.4);
+        pos = bateu ? pos : q;
         try {
           lam?.teleport(pos);
         } catch {}
@@ -561,7 +561,7 @@ def({
           vfx(dim, "onda_lua", up(e.location, 1), dir, { tam: 0.4 });
           sound(dim, "item.trident.hit", e.location, 0.8, 1.4);
         }
-        if (k < 12 && !parede) return depois(p, 1, () => voa(k + 1));
+        if (k < 12 && !bateu) return depois(p, 1, () => voa(k + 1));
         vfx(dim, "onda_lua", pos, dir, { tam: 0.7 });
         fx(dim, "fendas:burst", pos, { color: LUAR, count: 20, speed: 5, size: 0.08 });
         flash(dim, pos, 11, 3);
