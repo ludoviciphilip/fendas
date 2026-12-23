@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ./scripts/build.sh >/dev/null
 rm -rf build/BPT build/RPT && mkdir -p build && cp -r BP build/BPT && cp -r RP build/RPT
-/usr/bin/python3 scripts/gen_race_parts.py build/RPT >/dev/null
+# o RP já traz as peças de raça e as armaduras; recriar o jogador aqui apagava as armaduras (0.13.36 saiu sem elas no corpo)
+/usr/bin/python3 scripts/confere_jogador.py build/RPT build/BPT
 npx esbuild src/test-entry.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-gametest \
   --outfile=build/BPT/scripts/main.js --log-level=warning

@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+"""Trava do build: o que o jogador usa tem de existir no pacote FINAL. O servidor não valida nada do pacote de recursos.
+Uso: confere_jogador.py <RP> <BP>"""
+import json, re, sys
+from pathlib import Path
+RP, BP = Path(sys.argv[1]), Path(sys.argv[2])
+D = json.loads((RP / "entity/player.entity.json").read_text())["minecraft:client_entity"]["description"]
+erros = []
+rcs, geos, anims = {}, set(), set()
+for f in (RP / "render_controllers").glob("*.json"): rcs.update(json.loads(f.read_text())["render_controllers"])
+for f in (RP / "models").rglob("*.json"): geos.update(re.findall(r'"identifier": *"(geometry[^"]+)"', f.read_text()))
+for f in (RP / "animations").glob("*.json"): anims.update(json.loads(f.read_text()).get("animations", {}))
+usados = {next(iter(r)) if isinstance(r, dict) else r for r in D["render_controllers"]}
+for p in ("elmo", "peito", "calca", "bota"):
+    if f"controller.render.fendas_arm_{p}" not in usados: erros.append(f"jogador não desenha a peça {p}")
+for r in sorted(u for u in usados if "fendas" in u):
+    if r not in rcs: erros.append(f"falta {r}"); continue
+    t = json.dumps(rcs[r])
+    for tipo, chave in (("Geometry", "geometry"), ("Texture", "textures"), ("Material", "materials")):
+        for n in set(re.findall(tipo + r"\.(\w+)", t)):
+            if n not in D[chave]: erros.append(f"{r}: {tipo}.{n} não existe no jogador")
+for n, g in D["geometry"].items():
+    if "fendas" in g and g not in geos: erros.append(f"geometria {g} ({n})")
+for n, t in D["textures"].items():
+    if (n.startswith("arm_") or "fendas" in n) and not (RP / (t + ".png")).exists(): erros.append(f"textura {t}")
+for n, a in D["animations"].items():
+    if a.startswith("animation.fendas") and a not in anims: erros.append(f"animação {a}")
+P = json.loads((BP / "entities/player.json").read_text())["minecraft:entity"]["description"]["properties"]
+for q in set(re.findall(r"query\.property\('([^']+)'\)", json.dumps(D) + "".join(json.dumps(rcs[r]) for r in usados if r in rcs))):
+    if not P.get(q, {}).get("client_sync"): erros.append(f"propriedade {q} não chega ao cliente")
+if erros: sys.exit("JOGADOR QUEBRADO:\n  " + "\n  ".join(erros))
+print("jogador ok:", len(usados), "desenhos,", len(D["geometry"]), "geometrias")
