@@ -175,11 +175,20 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [x] (Luis, 23/12) Alguma tapa demais a tela? O estouro do tornado ficou com menos branco.
 
 ## 0.13.23: lança, maça e cortes nos ataques normais
-- [ ] Lança dos Ventos e Maça da Aurora: na mão, ícone, primeira pessoa e brilho à noite.
-- [ ] Lanças do Minecraft com o modelo novo (`/give @s iron_spear`), em terceira e primeira pessoa; segurar o botão direito ainda faz a carga do jogo.
-- [ ] Maças novas nos sete materiais (`/give @s fendas:maca_ferro`) e a do Minecraft (`/give @s mace`), que mantém o golpe de queda.
-- [ ] Descanso, guarda e golpes das duas; a haste atravessa o corpo?
-- [ ] O corte desenhado acompanha a inclinação do golpe, em todas as armas (se estiver espelhado, avisar qual).
-- [ ] Golpes leves das especiais: o fio colorido está na medida depois de muito tempo lutando?
-- [ ] Cortes em primeira pessoa: tapam a visão?
-- [ ] Maça lenta e forte, boa para quebrar postura; lança de alcance longo e dano perto da espada.
+- [x] (Luis, 23/12) Lança dos Ventos e Maça da Aurora: na mão, ícone, primeira pessoa e brilho à noite.
+- [x] (Luis, 23/12) Lanças do Minecraft com o modelo novo (`/give @s iron_spear`), em terceira e primeira pessoa; segurar o botão direito ainda faz a carga do jogo.
+- [x] (Luis, 23/12) Maças novas nos sete materiais (`/give @s fendas:maca_ferro`) e a do Minecraft (`/give @s mace`), que mantém o golpe de queda.
+- [x] (Luis, 23/12) Descanso, guarda e golpes das duas; a haste atravessa o corpo?
+- [x] (Luis, 23/12) O corte desenhado acompanha a inclinação do golpe, em todas as armas (se estiver espelhado, avisar qual).
+- [x] (Luis, 23/12) Golpes leves das especiais: o fio colorido está na medida depois de muito tempo lutando?
+- [x] (Luis, 23/12) Cortes em primeira pessoa: tapam a visão?
+- [x] (Luis, 23/12) Maça lenta e forte, boa para quebrar postura; lança de alcance longo e dano perto da espada.
+
+## 0.13.24: Cinzas de Guerra
+- [ ] Cada uma das sete Cinzas e as duas técnicas (Lâmina do Vendaval, Investida Perfurante): animação, efeito e som.
+- [ ] Giro, Investida e Pisotão com armas diferentes (adaga, alabarda, maça): a emenda com a guarda fica natural?
+- [ ] Fio da Execução: a lâmina vermelha cai em cima do alvo; execução abaixo de 25% de vida.
+- [ ] Fenda Terrestre e Pisotão em terreno desigual.
+- [ ] Lança-Gancho: puxa o inimigo e puxa você até um ponto sólido; a corrente aparece.
+- [ ] Chuva de Flechas: a pose com arco e as flechas desenhadas caindo na área.
+- [ ] Vendaval mais forte: os três cortes agora ferem (antes, só o primeiro).

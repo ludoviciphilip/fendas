@@ -589,7 +589,7 @@ export function trySlide(p: Player) {
 function tryMantle(p: Player) {
   const r = getRT(p);
   const t = now();
-  if (t < r.mantleCdUntil || !canAct(p)) return;
+  if (t < r.mantleCdUntil || t < r.livreEm || !canAct(p)) return; // no meio de um golpe ou técnica, não escala
   if (p.isOnGround || p.isSwimming) return;
   let v: { x: number; y: number; z: number };
   try {
@@ -608,7 +608,7 @@ function tryMantle(p: Player) {
     const wallHead = p.dimension.getBlock({ x: ax, y: feetY + 1, z: az });
     const clearAbove = p.dimension.getBlock({ x: ax, y: feetY + 2, z: az });
     const headroom = p.dimension.getBlock({ x: Math.floor(loc.x), y: feetY + 2, z: Math.floor(loc.z) });
-    const solid = (b?: { isAir: boolean; isLiquid: boolean; typeId: string }) => !!b && !b.isAir && !b.isLiquid && !b.typeId.startsWith("fendas:luz_");
+    const solid = (b?: { isAir: boolean; isLiquid: boolean; typeId: string }) => !!b && !b.isAir && !b.isLiquid && !/^(fendas:luz_|minecraft:light_block)/.test(b.typeId); // clarões das técnicas são blocos de luz
     if (solid(wallFeet) && solid(wallHead) && !solid(clearAbove) && !solid(headroom)) {
       if (!spendSt(p, MANTLE_COST)) return;
       r.mantleCdUntil = t + MANTLE_CD;

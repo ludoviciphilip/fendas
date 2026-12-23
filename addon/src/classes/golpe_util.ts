@@ -1,5 +1,5 @@
 /** Ajudantes das técnicas de arma (proprias.ts e cinzas.ts) */
-import { Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
+import { Block, Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
 import { addPostureExt } from "../combat/combat";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { getRT } from "../combat/state";
@@ -22,12 +22,14 @@ export const depois = (p: Player, t: number, f: () => void) =>
     }
   }, t);
 
+/** vazio para os efeitos: ar ou bloco de luz (os clarões põem blocos de luz no caminho) */
+const vago = (b?: Block) => !!b && (b.isAir || /^(fendas:luz_|minecraft:light_block)/.test(b.typeId));
 /** altura do chão perto de `q`: sobe degraus e desce encostas */
 export function chao(dim: Dimension, q: Vector3): Vector3 {
   for (let y = 2; y >= -4; y--) {
     try {
       const b = dim.getBlock({ x: Math.floor(q.x), y: Math.floor(q.y) + y, z: Math.floor(q.z) });
-      if (b && !b.isAir && !b.isLiquid && b.above()?.isAir) return { x: q.x, y: b.location.y + 1.05, z: q.z };
+      if (b && !vago(b) && !b.isLiquid && vago(b.above())) return { x: q.x, y: b.location.y + 1.05, z: q.z };
     } catch {
       break;
     }
