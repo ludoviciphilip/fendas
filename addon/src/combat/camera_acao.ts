@@ -147,6 +147,7 @@ export function lugarDaTrava(p: Player, a: Pick<Trava, "recuo" | "altura" | "dir
 const GIRO = (11 * Math.PI) / 180; // por tick
 const DESLIZA = 10; // ticks da câmera entre um alvo e outro
 const viradoEm = new Map<string, number>();
+export const direcaoTeste = new Map<string, { x: number; y: number }>(); // o boneco dos sims não informa a direção
 const PARADO = 6; // ticks sem andar até o mouse valer
 const PUXAO = 14; // graus em 5 ticks
 /**
@@ -156,7 +157,7 @@ const PUXAO = 14; // graus em 5 ticks
  */
 function leMouse(p: Player, a: Trava): ControlScheme {
   const t = system.currentTick;
-  const m = p.inputInfo.getMovementVector();
+  const m = direcaoTeste.get(p.id) ?? p.inputInfo.getMovementVector();
   a.parado = Math.hypot(m.x, m.y) < 0.05 && p.isOnGround ? a.parado + 1 : 0;
   if (a.parado < PARADO) {
     a.yaw = [];
@@ -171,7 +172,7 @@ function leMouse(p: Player, a: Trava): ControlScheme {
     a.yaw = [];
     if (!trocaAlvo(p, d > 0 ? 1 : -1)) a.troca = t - DESLIZA; // ninguém desse lado: espera antes de tentar de novo
     a.encara = t + 8;
-  } else if (Math.abs(d) < 1 && t >= a.encara) viraParaAlvo(p, 10); // mouse quieto: volta a encarar o alvo
+  } else if (a.yaw.length === 5 && Math.abs(d) < 1 && t >= a.encara) viraParaAlvo(p, 10); // mouse quieto: volta a encarar o alvo
   return ControlScheme.LockedPlayerRelativeStrafe;
 }
 

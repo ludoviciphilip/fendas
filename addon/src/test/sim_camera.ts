@@ -1,6 +1,6 @@
 /** Testes de câmera/game-feel com jogador simulado: scriptevent fendas:simcam */
 import { ControlScheme, Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
-import { guinadaDaCamera, recuoDaTrava, setCameraTrava, viraParaAlvo } from "../combat/camera_acao";
+import { direcaoTeste, guinadaDaCamera, recuoDaTrava, setCameraTrava, viraParaAlvo } from "../combat/camera_acao";
 import { lockTarget, toggleLock, trocaAlvo } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
@@ -63,11 +63,10 @@ async function testaAcao(p: Player) {
   check("travou no chefe", lockTarget(p)?.id === c.id);
   await wait(30);
   check("parado: controle normal, para o mouse valer", p.getControlScheme() === ControlScheme.LockedPlayerRelativeStrafe, String(p.getControlScheme()));
-  const sp = p as unknown as { moveRelative(l: number, f: number, v?: number): void; stopMoving(): void };
-  sp.moveRelative(0, -1, 0.3);
+  direcaoTeste.set(p.id, { x: 0, y: -1 });
   await wait(5);
-  check("andando: controle relativo à câmera", p.getControlScheme() === ControlScheme.CameraRelative, `${p.getControlScheme()} ${JSON.stringify(p.inputInfo.getMovementVector())}`);
-  sp.stopMoving();
+  check("andando: controle relativo à câmera", p.getControlScheme() === ControlScheme.CameraRelative, `${p.getControlScheme()}`);
+  direcaoTeste.delete(p.id);
   await wait(10);
   const g = guinadaDaCamera(p) ?? NaN;
   const quer = (Math.atan2(-(c.location.x - p.location.x), c.location.z - p.location.z) * 180) / Math.PI;
