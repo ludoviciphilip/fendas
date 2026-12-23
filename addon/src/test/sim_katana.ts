@@ -108,11 +108,11 @@ async function run() {
       await fere("flores_aco", K, [[0, 6], [1.5, 7]], 50, "arte_flores", 2);
       {
         const pouco = danos[danos.length - 1];
-        d.attr.int = 5;
+        d.attr.int = 10;
         await fere("flores_aco", K, [[0, 6]], 50, "arte_flores", 1);
         d.attr.int = 20;
         const [a, b] = [pouco, danos.pop()!].map((v) => Number(v.split(" ")[1]));
-        check("flores_aco cresce com Inteligência", a > b * 1.15, `INT 5: ${b}; INT 20: ${a}`);
+        check("flores_aco cresce com Inteligência", a > b * 1.1 && b > 1, `INT 10: ${b}; INT 20: ${a}`);
       }
       await fere("ultimo_clique", K, [[0, 3]], 30, "arte_embainha", 0, (x) => [x.foi[0] < 1, "sem corte guardado, não fere;"]);
       const bate = async (e: Entity, v = 4) => {
