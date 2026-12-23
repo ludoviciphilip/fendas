@@ -106,3 +106,6 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] O toque não atrapalha pesado, esquiva nem soltar a mira. Correndo, agachar continua sendo deslize.
 - [ ] Parada no acerto mais longa: no ponto?
 - [ ] Stamina zerada: termina o golpe, curva-se para respirar (1,6 s), não ataca nem esquiva e leva 30% a mais de dano.
+
+## A corrigir (visto nos prints de 22/12)
+- [ ] Os textos de vida, mana e stamina da HUD encostam ou passam por baixo da barra de chefe.
