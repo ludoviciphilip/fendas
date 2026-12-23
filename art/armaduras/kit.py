@@ -145,6 +145,13 @@ def franja(base, cor, larg=1):
 
 
 # ---------------------------------------------------------------- modelo
+def _para_o_jogo(faces):
+    """quem modela pensa em `east` = x positivo e na face lida da esquerda do personagem para a direita; no jogo o x do arquivo é
+    espelhado: `east` fica em x negativo e a face corre ao contrário. Topo e fundo já batem."""
+    troca = {"east": "west", "west": "east"}
+    return {troca.get(f, f): q if f in ("up", "down") else {"uv": [q["uv"][0] + q["uv_size"][0], q["uv"][1]], "uv_size": [-q["uv_size"][0], q["uv_size"][1]]} for f, q in faces.items()}
+
+
 class Armadura:
     def __init__(self, nome): self.nome, self.cubos = nome, []
 
@@ -199,9 +206,9 @@ class Armadura:
             cs = []
             for c, q in zip(self.cubos, uv):
                 if c["osso"] != n or (peca and c["peca"] != peca): continue
-                o = {"origin": [round(v, 3) for v in c["de"]], "size": [round(b - a, 3) for a, b in zip(c["de"], c["ate"])], "uv": q}
+                o = {"origin": [round(v, 3) for v in c["de"]], "size": [round(b - a, 3) for a, b in zip(c["de"], c["ate"])], "uv": _para_o_jogo(q)}
                 if c["giro"]:
-                    o["rotation"] = c["giro"]; o["pivot"] = c["pivo"] or [round((a + b) / 2, 3) for a, b in zip(c["de"], c["ate"])]
+                    o["rotation"] = [c["giro"][0], -c["giro"][1], -c["giro"][2]]; o["pivot"] = c["pivo"] or [round((a + b) / 2, 3) for a, b in zip(c["de"], c["ate"])]
                 cs.append(o)
             ossos.append({"name": n, "pivot": piv, **({"parent": pai} if pai else {}), **({"cubes": cs} if cs else {})})
         return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
@@ -218,7 +225,7 @@ def _rot(rx, ry, rz):
     return Z @ Y @ X
 
 
-def previa(pares, vistas=(-28, 0, 90, 180, 152), alto=560, inclina=10, fundo=(140, 140, 140), pose=None, centro=17.5, vao=40.0):
+def previa(pares, vistas=(28, 0, 90, 180, 208), alto=560, inclina=10, fundo=(140, 140, 140), pose=None, centro=19.5, vao=47.0):
     """pares = [(geometria, textura)], todos com os ossos do jogador; pose = {osso: (rx, ry, rz)}"""
     pose, esc, larg = pose or {}, alto / vao, int(alto * .86)
     tela = np.zeros((alto, larg * len(vistas), 3)); tela[:] = fundo
@@ -229,7 +236,7 @@ def previa(pares, vistas=(-28, 0, 90, 180, 152), alto=560, inclina=10, fundo=(14
             fx = T.shape[1] / G["description"].get("texture_width", 64)
             def mundo(nome):
                 if nome not in mem:
-                    b = por_nome[nome]; pv = np.array(b["pivot"], float); r = pose.get(nome, (0, 0, 0)); M = _rot(-r[0], -r[1], r[2]); t = pv - M @ pv
+                    b = por_nome[nome]; pv = np.array(b["pivot"], float); r = pose.get(nome, (0, 0, 0)); M = _rot(-r[0], r[1], -r[2]); t = pv - M @ pv
                     if b.get("parent") in por_nome: P, q = mundo(b["parent"]); M, t = P @ M, P @ t + q
                     mem[nome] = (M, t)
                 return mem[nome]
@@ -237,12 +244,12 @@ def previa(pares, vistas=(-28, 0, 90, 180, 152), alto=560, inclina=10, fundo=(14
                 for c in b.get("cubes", []):
                     M, t = mundo(b["name"]); inf = c.get("inflate", 0)
                     lo = np.array(c["origin"], float) - inf; hi = np.array(c["origin"], float) + np.array(c["size"], float) + inf
-                    R, pv = (_rot(-c["rotation"][0], -c["rotation"][1], c["rotation"][2]), np.array(c["pivot"], float)) if c.get("rotation") else (np.eye(3), np.zeros(3))
+                    R, pv = (_rot(-c["rotation"][0], c["rotation"][1], -c["rotation"][2]), np.array(c["pivot"], float)) if c.get("rotation") else (np.eye(3), np.zeros(3))
                     def P(x, y, z):
                         q = M @ (R @ (np.array([(lo, hi)[x][0], (lo, hi)[y][1], (lo, hi)[z][2]]) - pv) + pv) + t
-                        return V @ (np.array([-q[0], q[1], q[2]]) - [0, centro, 0])
-                    cantos = {"north": ((1, 1, 0), (0, 1, 0), (1, 0, 0)), "south": ((0, 1, 1), (1, 1, 1), (0, 0, 1)), "east": ((1, 1, 1), (1, 1, 0), (1, 0, 1)),
-                              "west": ((0, 1, 0), (0, 1, 1), (0, 0, 0)), "up": ((0, 1, 1), (1, 1, 1), (0, 1, 0)), "down": ((0, 0, 0), (1, 0, 0), (0, 0, 1))}
+                        return V @ (q - [0, centro, 0])
+                    cantos = {"north": ((0, 1, 0), (1, 1, 0), (0, 0, 0)), "south": ((1, 1, 1), (0, 1, 1), (1, 0, 1)), "east": ((0, 1, 1), (0, 1, 0), (0, 0, 1)),
+                              "west": ((1, 1, 0), (1, 1, 1), (1, 0, 0)), "up": ((0, 1, 1), (1, 1, 1), (0, 1, 0)), "down": ((0, 0, 0), (1, 0, 0), (0, 0, 1))}
                     uv = c["uv"]
                     if isinstance(uv, list):
                         u, v = uv; w, h, d = c["size"]

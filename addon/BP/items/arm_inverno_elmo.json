@@ -1,0 +1,47 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "fendas:arm_inverno_elmo",
+   "menu_category": {
+    "category": "equipment",
+    "group": "minecraft:itemGroup.name.helmet"
+   }
+  },
+  "components": {
+   "minecraft:icon": "fendas_arm_inverno_elmo",
+   "minecraft:display_name": {
+    "value": "Elmo do Guardião do Inverno"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:rarity": "epic",
+   "minecraft:wearable": {
+    "slot": "slot.armor.head",
+    "protection": 3
+   },
+   "minecraft:durability": {
+    "max_durability": 363
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_head",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "fendas:coracao_geada"
+      ],
+      "repair_amount": 363
+     },
+     {
+      "items": [
+       "minecraft:diamond"
+      ],
+      "repair_amount": 90
+     }
+    ]
+   }
+  }
+ }
+}

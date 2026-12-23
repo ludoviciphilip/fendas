@@ -1,0 +1,47 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "fendas:arm_rosa_negra_peito",
+   "menu_category": {
+    "category": "equipment",
+    "group": "minecraft:itemGroup.name.chestplate"
+   }
+  },
+  "components": {
+   "minecraft:icon": "fendas_arm_rosa_negra_peito",
+   "minecraft:display_name": {
+    "value": "Peitoral da Rosa Negra"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:rarity": "epic",
+   "minecraft:wearable": {
+    "slot": "slot.armor.chest",
+    "protection": 8
+   },
+   "minecraft:durability": {
+    "max_durability": 480
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_torso",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "fendas:espinho_ancestral"
+      ],
+      "repair_amount": 480
+     },
+     {
+      "items": [
+       "minecraft:diamond"
+      ],
+      "repair_amount": 120
+     }
+    ]
+   }
+  }
+ }
+}

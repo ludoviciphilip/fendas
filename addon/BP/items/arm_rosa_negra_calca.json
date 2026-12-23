@@ -1,0 +1,47 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "fendas:arm_rosa_negra_calca",
+   "menu_category": {
+    "category": "equipment",
+    "group": "minecraft:itemGroup.name.leggings"
+   }
+  },
+  "components": {
+   "minecraft:icon": "fendas_arm_rosa_negra_calca",
+   "minecraft:display_name": {
+    "value": "Calças da Rosa Negra"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:rarity": "epic",
+   "minecraft:wearable": {
+    "slot": "slot.armor.legs",
+    "protection": 6
+   },
+   "minecraft:durability": {
+    "max_durability": 450
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_legs",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "fendas:espinho_ancestral"
+      ],
+      "repair_amount": 450
+     },
+     {
+      "items": [
+       "minecraft:diamond"
+      ],
+      "repair_amount": 112
+     }
+    ]
+   }
+  }
+ }
+}

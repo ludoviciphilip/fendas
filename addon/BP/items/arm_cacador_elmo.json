@@ -1,0 +1,47 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "fendas:arm_cacador_elmo",
+   "menu_category": {
+    "category": "equipment",
+    "group": "minecraft:itemGroup.name.helmet"
+   }
+  },
+  "components": {
+   "minecraft:icon": "fendas_arm_cacador_elmo",
+   "minecraft:display_name": {
+    "value": "Elmo do Caçador do Crepúsculo"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:rarity": "epic",
+   "minecraft:wearable": {
+    "slot": "slot.armor.head",
+    "protection": 3
+   },
+   "minecraft:durability": {
+    "max_durability": 308
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_head",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "fendas:espinho_ancestral"
+      ],
+      "repair_amount": 308
+     },
+     {
+      "items": [
+       "minecraft:diamond"
+      ],
+      "repair_amount": 77
+     }
+    ]
+   }
+  }
+ }
+}

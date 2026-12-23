@@ -1,0 +1,47 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "fendas:arm_samurai_lua_calca",
+   "menu_category": {
+    "category": "equipment",
+    "group": "minecraft:itemGroup.name.leggings"
+   }
+  },
+  "components": {
+   "minecraft:icon": "fendas_arm_samurai_lua_calca",
+   "minecraft:display_name": {
+    "value": "Calças do Samurai da Lua"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:rarity": "epic",
+   "minecraft:wearable": {
+    "slot": "slot.armor.legs",
+    "protection": 6
+   },
+   "minecraft:durability": {
+    "max_durability": 450
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_legs",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "fendas:coracao_geada"
+      ],
+      "repair_amount": 450
+     },
+     {
+      "items": [
+       "minecraft:diamond"
+      ],
+      "repair_amount": 112
+     }
+    ]
+   }
+  }
+ }
+}

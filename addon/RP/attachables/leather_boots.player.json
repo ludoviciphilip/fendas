@@ -1,0 +1,25 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "minecraft:leather_boots.player",
+   "item": {
+    "minecraft:leather_boots": "query.owner_identifier == 'minecraft:player'"
+   },
+   "materials": {
+    "default": "armor",
+    "enchanted": "armor_enchanted"
+   },
+   "textures": {
+    "default": "textures/entity/armaduras/couro",
+    "enchanted": "textures/misc/enchanted_actor_glint"
+   },
+   "geometry": {
+    "default": "geometry.fendas.arm_vazio"
+   },
+   "render_controllers": [
+    "controller.render.armor"
+   ]
+  }
+ }
+}

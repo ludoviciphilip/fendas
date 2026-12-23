@@ -1,0 +1,47 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "fendas:arm_cacador_calca",
+   "menu_category": {
+    "category": "equipment",
+    "group": "minecraft:itemGroup.name.leggings"
+   }
+  },
+  "components": {
+   "minecraft:icon": "fendas_arm_cacador_calca",
+   "minecraft:display_name": {
+    "value": "Calças do Caçador do Crepúsculo"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:rarity": "epic",
+   "minecraft:wearable": {
+    "slot": "slot.armor.legs",
+    "protection": 5
+   },
+   "minecraft:durability": {
+    "max_durability": 420
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_legs",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "fendas:espinho_ancestral"
+      ],
+      "repair_amount": 420
+     },
+     {
+      "items": [
+       "minecraft:diamond"
+      ],
+      "repair_amount": 105
+     }
+    ]
+   }
+  }
+ }
+}

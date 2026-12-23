@@ -20,3 +20,5 @@ Amostre a paleta nas imagens. A silhueta e os três traços mais marcantes têm 
 - Três rodadas no mínimo: gere a folha, OLHE, liste as diferenças para o concept, corrija. Teste também andando:
   `kit.py <id> <saida> '{"rightLeg":[35,0,0],"leftLeg":[-35,0,0],"rightArm":[-35,0,0],"leftArm":[35,0,0]}'`.
 - Não edite `kit.py` nem arquivos de outros conjuntos; ajudante novo fica no seu arquivo.
+- **Prévia (corrigida):** agora mostra o que o jogo mostra. x negativo = direita do personagem = à esquerda de quem olha de frente, igual ao concept.
+  A exportação converte giro e faces para a convenção do jogo; continue escrevendo como antes.

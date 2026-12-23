@@ -6,17 +6,43 @@
     "geometries": {
      "Array.g": [
       "Geometry.arm_vazio",
-      "Geometry.arm_vazio",
-      "Geometry.arm_vazio",
-      "Geometry.arm_ferro_elmo"
+      "Geometry.arm_couro_elmo",
+      "Geometry.arm_malha_elmo",
+      "Geometry.arm_ferro_elmo",
+      "Geometry.arm_ouro_elmo",
+      "Geometry.arm_diamante_elmo",
+      "Geometry.arm_netherite_elmo",
+      "Geometry.arm_rei_sitiado_elmo",
+      "Geometry.arm_samurai_lua_elmo",
+      "Geometry.arm_rosa_negra_elmo",
+      "Geometry.arm_sol_morto_elmo",
+      "Geometry.arm_cacador_elmo",
+      "Geometry.arm_catedral_elmo",
+      "Geometry.arm_inverno_elmo",
+      "Geometry.arm_colosso_elmo",
+      "Geometry.arm_dragao_elmo",
+      "Geometry.arm_pistoleiro_elmo"
      ]
     },
     "textures": {
      "Array.t": [
       "Texture.default",
-      "Texture.default",
-      "Texture.default",
-      "Texture.arm_ferro"
+      "Texture.arm_couro",
+      "Texture.arm_malha",
+      "Texture.arm_ferro",
+      "Texture.arm_ouro",
+      "Texture.arm_diamante",
+      "Texture.arm_netherite",
+      "Texture.arm_rei_sitiado",
+      "Texture.arm_samurai_lua",
+      "Texture.arm_rosa_negra",
+      "Texture.arm_sol_morto",
+      "Texture.arm_cacador",
+      "Texture.arm_catedral",
+      "Texture.arm_inverno",
+      "Texture.arm_colosso",
+      "Texture.arm_dragao",
+      "Texture.arm_pistoleiro"
      ]
     }
    },
@@ -30,14 +56,27 @@
     "Array.t[query.property('fendas:arm_elmo')]"
    ]
   },
-  "controller.render.fendas_arm_peito": {
+  "controller.render.fendas_arm_elmo_luz": {
    "arrays": {
     "geometries": {
      "Array.g": [
       "Geometry.arm_vazio",
-      "Geometry.arm_vazio",
-      "Geometry.arm_vazio",
-      "Geometry.arm_ferro_peito"
+      "Geometry.arm_couro_elmo",
+      "Geometry.arm_malha_elmo",
+      "Geometry.arm_ferro_elmo",
+      "Geometry.arm_ouro_elmo",
+      "Geometry.arm_diamante_elmo",
+      "Geometry.arm_netherite_elmo",
+      "Geometry.arm_rei_sitiado_elmo",
+      "Geometry.arm_samurai_lua_elmo",
+      "Geometry.arm_rosa_negra_elmo",
+      "Geometry.arm_sol_morto_elmo",
+      "Geometry.arm_cacador_elmo",
+      "Geometry.arm_catedral_elmo",
+      "Geometry.arm_inverno_elmo",
+      "Geometry.arm_colosso_elmo",
+      "Geometry.arm_dragao_elmo",
+      "Geometry.arm_pistoleiro_elmo"
      ]
     },
     "textures": {
@@ -45,7 +84,75 @@
       "Texture.default",
       "Texture.default",
       "Texture.default",
-      "Texture.arm_ferro"
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_netherite_glow",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_sol_morto_glow",
+      "Texture.default",
+      "Texture.arm_catedral_glow",
+      "Texture.default",
+      "Texture.arm_colosso_glow",
+      "Texture.default",
+      "Texture.default"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:arm_elmo')]",
+   "materials": [
+    {
+     "*": "Material.arm_luz"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('fendas:arm_elmo')]"
+   ]
+  },
+  "controller.render.fendas_arm_peito": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_couro_peito",
+      "Geometry.arm_malha_peito",
+      "Geometry.arm_ferro_peito",
+      "Geometry.arm_ouro_peito",
+      "Geometry.arm_diamante_peito",
+      "Geometry.arm_netherite_peito",
+      "Geometry.arm_rei_sitiado_peito",
+      "Geometry.arm_samurai_lua_peito",
+      "Geometry.arm_rosa_negra_peito",
+      "Geometry.arm_sol_morto_peito",
+      "Geometry.arm_cacador_peito",
+      "Geometry.arm_catedral_peito",
+      "Geometry.arm_inverno_peito",
+      "Geometry.arm_colosso_peito",
+      "Geometry.arm_dragao_peito",
+      "Geometry.arm_pistoleiro_peito"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.default",
+      "Texture.arm_couro",
+      "Texture.arm_malha",
+      "Texture.arm_ferro",
+      "Texture.arm_ouro",
+      "Texture.arm_diamante",
+      "Texture.arm_netherite",
+      "Texture.arm_rei_sitiado",
+      "Texture.arm_samurai_lua",
+      "Texture.arm_rosa_negra",
+      "Texture.arm_sol_morto",
+      "Texture.arm_cacador",
+      "Texture.arm_catedral",
+      "Texture.arm_inverno",
+      "Texture.arm_colosso",
+      "Texture.arm_dragao",
+      "Texture.arm_pistoleiro"
      ]
     }
    },
@@ -59,14 +166,27 @@
     "Array.t[query.property('fendas:arm_peito')]"
    ]
   },
-  "controller.render.fendas_arm_calca": {
+  "controller.render.fendas_arm_peito_luz": {
    "arrays": {
     "geometries": {
      "Array.g": [
       "Geometry.arm_vazio",
-      "Geometry.arm_vazio",
-      "Geometry.arm_vazio",
-      "Geometry.arm_ferro_calca"
+      "Geometry.arm_couro_peito",
+      "Geometry.arm_malha_peito",
+      "Geometry.arm_ferro_peito",
+      "Geometry.arm_ouro_peito",
+      "Geometry.arm_diamante_peito",
+      "Geometry.arm_netherite_peito",
+      "Geometry.arm_rei_sitiado_peito",
+      "Geometry.arm_samurai_lua_peito",
+      "Geometry.arm_rosa_negra_peito",
+      "Geometry.arm_sol_morto_peito",
+      "Geometry.arm_cacador_peito",
+      "Geometry.arm_catedral_peito",
+      "Geometry.arm_inverno_peito",
+      "Geometry.arm_colosso_peito",
+      "Geometry.arm_dragao_peito",
+      "Geometry.arm_pistoleiro_peito"
      ]
     },
     "textures": {
@@ -74,7 +194,75 @@
       "Texture.default",
       "Texture.default",
       "Texture.default",
-      "Texture.arm_ferro"
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_netherite_glow",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_sol_morto_glow",
+      "Texture.default",
+      "Texture.arm_catedral_glow",
+      "Texture.default",
+      "Texture.arm_colosso_glow",
+      "Texture.default",
+      "Texture.default"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:arm_peito')]",
+   "materials": [
+    {
+     "*": "Material.arm_luz"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('fendas:arm_peito')]"
+   ]
+  },
+  "controller.render.fendas_arm_calca": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_couro_calca",
+      "Geometry.arm_malha_calca",
+      "Geometry.arm_ferro_calca",
+      "Geometry.arm_ouro_calca",
+      "Geometry.arm_diamante_calca",
+      "Geometry.arm_netherite_calca",
+      "Geometry.arm_rei_sitiado_calca",
+      "Geometry.arm_samurai_lua_calca",
+      "Geometry.arm_rosa_negra_calca",
+      "Geometry.arm_sol_morto_calca",
+      "Geometry.arm_cacador_calca",
+      "Geometry.arm_catedral_calca",
+      "Geometry.arm_inverno_calca",
+      "Geometry.arm_colosso_calca",
+      "Geometry.arm_dragao_calca",
+      "Geometry.arm_pistoleiro_calca"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.default",
+      "Texture.arm_couro",
+      "Texture.arm_malha",
+      "Texture.arm_ferro",
+      "Texture.arm_ouro",
+      "Texture.arm_diamante",
+      "Texture.arm_netherite",
+      "Texture.arm_rei_sitiado",
+      "Texture.arm_samurai_lua",
+      "Texture.arm_rosa_negra",
+      "Texture.arm_sol_morto",
+      "Texture.arm_cacador",
+      "Texture.arm_catedral",
+      "Texture.arm_inverno",
+      "Texture.arm_colosso",
+      "Texture.arm_dragao",
+      "Texture.arm_pistoleiro"
      ]
     }
    },
@@ -88,14 +276,27 @@
     "Array.t[query.property('fendas:arm_calca')]"
    ]
   },
-  "controller.render.fendas_arm_bota": {
+  "controller.render.fendas_arm_calca_luz": {
    "arrays": {
     "geometries": {
      "Array.g": [
       "Geometry.arm_vazio",
-      "Geometry.arm_vazio",
-      "Geometry.arm_vazio",
-      "Geometry.arm_ferro_bota"
+      "Geometry.arm_couro_calca",
+      "Geometry.arm_malha_calca",
+      "Geometry.arm_ferro_calca",
+      "Geometry.arm_ouro_calca",
+      "Geometry.arm_diamante_calca",
+      "Geometry.arm_netherite_calca",
+      "Geometry.arm_rei_sitiado_calca",
+      "Geometry.arm_samurai_lua_calca",
+      "Geometry.arm_rosa_negra_calca",
+      "Geometry.arm_sol_morto_calca",
+      "Geometry.arm_cacador_calca",
+      "Geometry.arm_catedral_calca",
+      "Geometry.arm_inverno_calca",
+      "Geometry.arm_colosso_calca",
+      "Geometry.arm_dragao_calca",
+      "Geometry.arm_pistoleiro_calca"
      ]
     },
     "textures": {
@@ -103,7 +304,75 @@
       "Texture.default",
       "Texture.default",
       "Texture.default",
-      "Texture.arm_ferro"
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_netherite_glow",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_sol_morto_glow",
+      "Texture.default",
+      "Texture.arm_catedral_glow",
+      "Texture.default",
+      "Texture.arm_colosso_glow",
+      "Texture.default",
+      "Texture.default"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:arm_calca')]",
+   "materials": [
+    {
+     "*": "Material.arm_luz"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('fendas:arm_calca')]"
+   ]
+  },
+  "controller.render.fendas_arm_bota": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_couro_bota",
+      "Geometry.arm_malha_bota",
+      "Geometry.arm_ferro_bota",
+      "Geometry.arm_ouro_bota",
+      "Geometry.arm_diamante_bota",
+      "Geometry.arm_netherite_bota",
+      "Geometry.arm_rei_sitiado_bota",
+      "Geometry.arm_samurai_lua_bota",
+      "Geometry.arm_rosa_negra_bota",
+      "Geometry.arm_sol_morto_bota",
+      "Geometry.arm_cacador_bota",
+      "Geometry.arm_catedral_bota",
+      "Geometry.arm_inverno_bota",
+      "Geometry.arm_colosso_bota",
+      "Geometry.arm_dragao_bota",
+      "Geometry.arm_pistoleiro_bota"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.default",
+      "Texture.arm_couro",
+      "Texture.arm_malha",
+      "Texture.arm_ferro",
+      "Texture.arm_ouro",
+      "Texture.arm_diamante",
+      "Texture.arm_netherite",
+      "Texture.arm_rei_sitiado",
+      "Texture.arm_samurai_lua",
+      "Texture.arm_rosa_negra",
+      "Texture.arm_sol_morto",
+      "Texture.arm_cacador",
+      "Texture.arm_catedral",
+      "Texture.arm_inverno",
+      "Texture.arm_colosso",
+      "Texture.arm_dragao",
+      "Texture.arm_pistoleiro"
      ]
     }
    },
@@ -111,6 +380,61 @@
    "materials": [
     {
      "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('fendas:arm_bota')]"
+   ]
+  },
+  "controller.render.fendas_arm_bota_luz": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_couro_bota",
+      "Geometry.arm_malha_bota",
+      "Geometry.arm_ferro_bota",
+      "Geometry.arm_ouro_bota",
+      "Geometry.arm_diamante_bota",
+      "Geometry.arm_netherite_bota",
+      "Geometry.arm_rei_sitiado_bota",
+      "Geometry.arm_samurai_lua_bota",
+      "Geometry.arm_rosa_negra_bota",
+      "Geometry.arm_sol_morto_bota",
+      "Geometry.arm_cacador_bota",
+      "Geometry.arm_catedral_bota",
+      "Geometry.arm_inverno_bota",
+      "Geometry.arm_colosso_bota",
+      "Geometry.arm_dragao_bota",
+      "Geometry.arm_pistoleiro_bota"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_netherite_glow",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_sol_morto_glow",
+      "Texture.default",
+      "Texture.arm_catedral_glow",
+      "Texture.default",
+      "Texture.arm_colosso_glow",
+      "Texture.default",
+      "Texture.default"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:arm_bota')]",
+   "materials": [
+    {
+     "*": "Material.arm_luz"
     }
    ],
    "textures": [

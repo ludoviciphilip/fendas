@@ -63,7 +63,7 @@ def w(p, o):
 def icone(geo, cor, peca):
     """a própria peça vista de frente, em 3/4, reduzida a 32x32 com contorno"""
     fundo = (255, 0, 255)
-    im = kit.previa([(geo, cor)], vistas=(-28,), alto=640, inclina=12, fundo=fundo).convert("RGBA")
+    im = kit.previa([(geo, cor)], vistas=(28,), alto=640, inclina=12, fundo=fundo).convert("RGBA")
     im.putdata([(0, 0, 0, 0) if q[:3] == fundo else q for q in im.getdata()])
     im = im.crop(im.getbbox()); k = 30 / max(im.size)
     im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX)
@@ -94,7 +94,7 @@ def main():
         for p, (nome, slot, mc) in PECAS.items():
             g = A.geometria(p, uv, lado); w(RP / f"models/entity/armaduras/{i}_{p}.geo.json", g)
             D["geometry"][f"arm_{i}_{p}"] = f"geometry.fendas.arm_{i}_{p}"; geos[p][k] = f"Geometry.arm_{i}_{p}"
-            if any(br.crop((q["uv"][0], q["uv"][1], q["uv"][0] + q["uv_size"][0], q["uv"][1] + q["uv_size"][1])).getbbox() for b in g["minecraft:geometry"][0]["bones"] for c in b.get("cubes", []) for q in c["uv"].values()): brilham[p].append(k)
+            if any(br.crop((min(q["uv"][0], q["uv"][0] + q["uv_size"][0]), q["uv"][1], max(q["uv"][0], q["uv"][0] + q["uv_size"][0]), q["uv"][1] + q["uv_size"][1])).getbbox() for b in g["minecraft:geometry"][0]["bones"] for c in b.get("cubes", []) for q in c["uv"].values()): brilham[p].append(k)
             ic = icone(g, cor, p)
             if i in COMUNS:
                 if i != "couro": ic.save(RP / f"textures/items/{COMUNS[i][2].replace('golden', 'gold')}_{mc}.png")  # couro tem camada de tinta própria

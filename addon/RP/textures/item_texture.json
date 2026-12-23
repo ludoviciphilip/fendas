@@ -175,6 +175,126 @@
   },
   "fendas_engrenagem_roubada": {
    "textures": "textures/items/engrenagem_roubada"
+  },
+  "fendas_arm_rei_sitiado_elmo": {
+   "textures": "textures/items/arm_rei_sitiado_elmo"
+  },
+  "fendas_arm_rei_sitiado_peito": {
+   "textures": "textures/items/arm_rei_sitiado_peito"
+  },
+  "fendas_arm_rei_sitiado_calca": {
+   "textures": "textures/items/arm_rei_sitiado_calca"
+  },
+  "fendas_arm_rei_sitiado_bota": {
+   "textures": "textures/items/arm_rei_sitiado_bota"
+  },
+  "fendas_arm_samurai_lua_elmo": {
+   "textures": "textures/items/arm_samurai_lua_elmo"
+  },
+  "fendas_arm_samurai_lua_peito": {
+   "textures": "textures/items/arm_samurai_lua_peito"
+  },
+  "fendas_arm_samurai_lua_calca": {
+   "textures": "textures/items/arm_samurai_lua_calca"
+  },
+  "fendas_arm_samurai_lua_bota": {
+   "textures": "textures/items/arm_samurai_lua_bota"
+  },
+  "fendas_arm_rosa_negra_elmo": {
+   "textures": "textures/items/arm_rosa_negra_elmo"
+  },
+  "fendas_arm_rosa_negra_peito": {
+   "textures": "textures/items/arm_rosa_negra_peito"
+  },
+  "fendas_arm_rosa_negra_calca": {
+   "textures": "textures/items/arm_rosa_negra_calca"
+  },
+  "fendas_arm_rosa_negra_bota": {
+   "textures": "textures/items/arm_rosa_negra_bota"
+  },
+  "fendas_arm_sol_morto_elmo": {
+   "textures": "textures/items/arm_sol_morto_elmo"
+  },
+  "fendas_arm_sol_morto_peito": {
+   "textures": "textures/items/arm_sol_morto_peito"
+  },
+  "fendas_arm_sol_morto_calca": {
+   "textures": "textures/items/arm_sol_morto_calca"
+  },
+  "fendas_arm_sol_morto_bota": {
+   "textures": "textures/items/arm_sol_morto_bota"
+  },
+  "fendas_arm_cacador_elmo": {
+   "textures": "textures/items/arm_cacador_elmo"
+  },
+  "fendas_arm_cacador_peito": {
+   "textures": "textures/items/arm_cacador_peito"
+  },
+  "fendas_arm_cacador_calca": {
+   "textures": "textures/items/arm_cacador_calca"
+  },
+  "fendas_arm_cacador_bota": {
+   "textures": "textures/items/arm_cacador_bota"
+  },
+  "fendas_arm_catedral_elmo": {
+   "textures": "textures/items/arm_catedral_elmo"
+  },
+  "fendas_arm_catedral_peito": {
+   "textures": "textures/items/arm_catedral_peito"
+  },
+  "fendas_arm_catedral_calca": {
+   "textures": "textures/items/arm_catedral_calca"
+  },
+  "fendas_arm_catedral_bota": {
+   "textures": "textures/items/arm_catedral_bota"
+  },
+  "fendas_arm_inverno_elmo": {
+   "textures": "textures/items/arm_inverno_elmo"
+  },
+  "fendas_arm_inverno_peito": {
+   "textures": "textures/items/arm_inverno_peito"
+  },
+  "fendas_arm_inverno_calca": {
+   "textures": "textures/items/arm_inverno_calca"
+  },
+  "fendas_arm_inverno_bota": {
+   "textures": "textures/items/arm_inverno_bota"
+  },
+  "fendas_arm_colosso_elmo": {
+   "textures": "textures/items/arm_colosso_elmo"
+  },
+  "fendas_arm_colosso_peito": {
+   "textures": "textures/items/arm_colosso_peito"
+  },
+  "fendas_arm_colosso_calca": {
+   "textures": "textures/items/arm_colosso_calca"
+  },
+  "fendas_arm_colosso_bota": {
+   "textures": "textures/items/arm_colosso_bota"
+  },
+  "fendas_arm_dragao_elmo": {
+   "textures": "textures/items/arm_dragao_elmo"
+  },
+  "fendas_arm_dragao_peito": {
+   "textures": "textures/items/arm_dragao_peito"
+  },
+  "fendas_arm_dragao_calca": {
+   "textures": "textures/items/arm_dragao_calca"
+  },
+  "fendas_arm_dragao_bota": {
+   "textures": "textures/items/arm_dragao_bota"
+  },
+  "fendas_arm_pistoleiro_elmo": {
+   "textures": "textures/items/arm_pistoleiro_elmo"
+  },
+  "fendas_arm_pistoleiro_peito": {
+   "textures": "textures/items/arm_pistoleiro_peito"
+  },
+  "fendas_arm_pistoleiro_calca": {
+   "textures": "textures/items/arm_pistoleiro_calca"
+  },
+  "fendas_arm_pistoleiro_bota": {
+   "textures": "textures/items/arm_pistoleiro_bota"
   }
  }
 }
