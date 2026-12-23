@@ -122,7 +122,7 @@
          },
          {
           "binding_type": "view",
-          "source_property_name": "(('%.72s' * #hud_title_text_string) - ('%.65s' * #hud_title_text_string))",
+          "source_property_name": "(('%.73s' * #hud_title_text_string) - ('%.66s' * #hud_title_text_string))",
           "target_property_name": "#nivel"
          }
         ]
@@ -281,7 +281,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
+                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.18s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -416,7 +416,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
+                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.18s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -551,7 +551,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
+                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.18s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -686,7 +686,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
+                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.18s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -804,7 +804,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
+                "source_property_name": "(('%.50s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -911,7 +911,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
+                "source_property_name": "(('%.50s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1018,7 +1018,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
+                "source_property_name": "(('%.50s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1125,7 +1125,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
+                "source_property_name": "(('%.50s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1281,7 +1281,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
+                "source_property_name": "(('%.66s' * #hud_title_text_string) - ('%.50s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1426,7 +1426,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
+                "source_property_name": "(('%.66s' * #hud_title_text_string) - ('%.50s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1571,7 +1571,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
+                "source_property_name": "(('%.66s' * #hud_title_text_string) - ('%.50s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1716,7 +1716,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
+                "source_property_name": "(('%.66s' * #hud_title_text_string) - ('%.50s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1760,13 +1760,286 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.72s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.73s' * #hud_title_text_string))",
        "target_property_name": "#resto"
       }
      ]
     }
    }
   ]
+ },
+ "fendas_chefe": {
+  "type": "panel",
+  "size": [
+   240,
+   24
+  ],
+  "anchor_from": "top_middle",
+  "anchor_to": "top_middle",
+  "bindings": [
+   {
+    "binding_name": "#bar_visible",
+    "binding_type": "collection",
+    "binding_collection_name": "boss_bars",
+    "binding_name_override": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "veu": {
+     "type": "image",
+     "texture": "textures/ui/fendas/hud_chefe_veu",
+     "keep_ratio": false,
+     "size": [
+      280,
+      28
+     ],
+     "offset": [
+      0,
+      -3
+     ],
+     "layer": 1,
+     "anchor_from": "top_middle",
+     "anchor_to": "top_middle"
+    }
+   },
+   {
+    "nome": {
+     "type": "label",
+     "text": "#bossName",
+     "color": [
+      0.93,
+      0.84,
+      0.62
+     ],
+     "shadow": true,
+     "layer": 4,
+     "offset": [
+      10,
+      0
+     ],
+     "enable_profanity_filter": true,
+     "size": [
+      "default",
+      "default"
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "bindings": [
+      {
+       "binding_name": "#bossName",
+       "binding_type": "collection",
+       "binding_collection_name": "boss_bars"
+      }
+     ]
+    }
+   },
+   {
+    "moldura": {
+     "type": "image",
+     "texture": "textures/ui/fendas/hud_chefe",
+     "keep_ratio": false,
+     "size": [
+      240,
+      9
+     ],
+     "offset": [
+      0,
+      11
+     ],
+     "layer": 2,
+     "anchor_from": "top_middle",
+     "anchor_to": "top_middle"
+    }
+   },
+   {
+    "vida": {
+     "type": "image",
+     "texture": "textures/ui/fendas/hud_chefe_vida",
+     "keep_ratio": false,
+     "size": [
+      222,
+      5
+     ],
+     "offset": [
+      0,
+      13
+     ],
+     "layer": 3,
+     "anchor_from": "top_middle",
+     "anchor_to": "top_middle",
+     "clip_direction": "left",
+     "clip_pixelperfect": false,
+     "bindings": [
+      {
+       "binding_name": "#progress_percentage",
+       "binding_type": "collection",
+       "binding_collection_name": "boss_bars",
+       "binding_name_override": "#clip_ratio"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "fendas_chefes": {
+  "type": "panel",
+  "size": [
+   "100%",
+   "100%"
+  ],
+  "controls": [
+   {
+    "chefes_a": {
+     "type": "panel",
+     "size": [
+      240,
+      144
+     ],
+     "offset": [
+      0,
+      44
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((not ((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'b')) and (not ((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'c')))",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "grade": {
+        "type": "grid",
+        "grid_dimension_binding": "#boss_grid_dimension",
+        "grid_item_template": "hud.fendas_chefe",
+        "grid_fill_direction": "vertical",
+        "collection_name": "boss_bars",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "anchor_from": "top_middle",
+        "anchor_to": "top_middle",
+        "bindings": [
+         {
+          "binding_name": "(not #on_new_death_screen)",
+          "binding_name_override": "#visible"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "chefes_b": {
+     "type": "panel",
+     "size": [
+      240,
+      144
+     ],
+     "offset": [
+      0,
+      20
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'b')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "grade": {
+        "type": "grid",
+        "grid_dimension_binding": "#boss_grid_dimension",
+        "grid_item_template": "hud.fendas_chefe",
+        "grid_fill_direction": "vertical",
+        "collection_name": "boss_bars",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "anchor_from": "top_middle",
+        "anchor_to": "top_middle",
+        "bindings": [
+         {
+          "binding_name": "(not #on_new_death_screen)",
+          "binding_name_override": "#visible"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "chefes_c": {
+     "type": "panel",
+     "size": [
+      240,
+      144
+     ],
+     "offset": [
+      0,
+      -4
+     ],
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle",
+     "bindings": [
+      {
+       "binding_name": "#hud_title_text_string",
+       "binding_type": "global"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'c')",
+       "target_property_name": "#visible"
+      }
+     ],
+     "controls": [
+      {
+       "grade": {
+        "type": "grid",
+        "grid_dimension_binding": "#boss_grid_dimension",
+        "grid_item_template": "hud.fendas_chefe",
+        "grid_fill_direction": "vertical",
+        "collection_name": "boss_bars",
+        "size": [
+         "100%",
+         "100%"
+        ],
+        "anchor_from": "top_middle",
+        "anchor_to": "top_middle",
+        "bindings": [
+         {
+          "binding_name": "(not #on_new_death_screen)",
+          "binding_name_override": "#visible"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "root_panel/boss_health_panel": {
+  "visible": false
  },
  "root_panel/chat_stack": {
   "modifications": [
@@ -1827,6 +2100,9 @@
     "value": [
      {
       "fendas_hud_panel@hud.fendas_hud_panel": {}
+     },
+     {
+      "fendas_chefes@hud.fendas_chefes": {}
      }
     ]
    }

@@ -32,7 +32,13 @@ def pose_jogo(anim, t, golpe=True):
 
 def lamina_em(anim, t, golpe=True):
     """(cabo, ponta) em (direita, cima, frente), blocos"""
+    return lamina_e_braco(anim, t, golpe)[:2]
+
+
+def lamina_e_braco(anim, t, golpe=True):
+    """cabo, ponta e quanto anda 1 px subindo pelo braço"""
     M, T = ae.world_tf("rightItem", pose_jogo(anim, t, golpe), {})
     f = M @ ae.FIST + T
     v = M @ LAMINA
-    return ae.to_rel(f + v * CABO), ae.to_rel(f + v * PONTA)
+    a, b = ae.to_rel(f), ae.to_rel(f + M @ np.array([0, 1.0, 0]))
+    return ae.to_rel(f + v * CABO), ae.to_rel(f + v * PONTA), [float(y - x) for x, y in zip(a, b)]

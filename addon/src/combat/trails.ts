@@ -3,10 +3,10 @@
 // e rastro de velocidade no dash/esquiva. Tudo por partículas próprias:
 //   fendas:trail  — ponto de brilho parado que some (forma a fita)
 //   fendas:streak — risco alinhado à direção (tangente do arco / sentido do dash)
-import { EquipmentSlot, Player, Vector3, system } from "@minecraft/server";
+import { EquipmentSlot, ItemStack, Player, Vector3, system } from "@minecraft/server";
 import { COL, RGBA, add, basisFromYaw, fx, mul, norm, sub } from "../core/util";
 import { BLADE, CUT } from "./blade_paths";
-import { drawIn, relToWorld, weaponStyle } from "./weaponfx";
+import { drawIn, naMedida, relToWorld, weaponStyle } from "./weaponfx";
 import { flash } from "../core/light";
 import { parado } from "./peso";
 import { getRT } from "./state";
@@ -62,7 +62,7 @@ const light = (c: RGBA): RGBA => [c[0] + (1 - c[0]) * 0.55, c[1] + (1 - c[1]) * 
 export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
   const path = BLADE[act];
   if (!path || act.startsWith("f_")) return legacyTrail(p, act, color, big);
-  let main;
+  let main: ItemStack | undefined;
   try {
     main = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
   } catch {}
@@ -92,8 +92,8 @@ export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
       const dim = p.dimension;
       const draw = drawIn(dim);
       for (const sub of c ? [1] : [1 / 3, 2 / 3, 1]) {
-        const s0 = lerp6(A0, B0, sub - 1 / 3);
-        const s1 = lerp6(A0, B0, sub);
+        const s0 = naMedida(lerp6(A0, B0, sub - 1 / 3), main?.typeId);
+        const s1 = naMedida(lerp6(A0, B0, sub), main?.typeId);
         const base = relToWorld(p, s1, 0);
         const tip = relToWorld(p, s1, 3);
         const tipPrev = relToWorld(p, s0, 3);

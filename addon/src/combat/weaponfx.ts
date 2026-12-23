@@ -8,7 +8,7 @@ import { getRT } from "./state";
 import { getData } from "../core/data";
 import { RACE_BY_ID } from "../races/defs";
 import { weaponKind } from "../build/scaling";
-import { BLADE } from "./blade_paths";
+import { BLADE, MEDIDA } from "./blade_paths";
 import { actNow, playHold } from "./anim";
 import { lockTarget } from "./lockon";
 import { getCameraMode } from "../core/camera";
@@ -171,6 +171,13 @@ export function relToWorld(p: Player, r: number[], o: number) {
     z: l.z + right.z * r[o] + fwd.z * r[o + 2],
   };
 }
+/** ajusta cabo e ponta ao modelo da arma na mão (gen_armas.py); as outras usam a medida padrão */
+export function naMedida(s: number[], item: string | undefined): number[] {
+  const m = MEDIDA[item ?? ""];
+  if (!m) return s;
+  const o = [0, 1, 2].map((i) => s[i] + s[6 + i] * m.sobe);
+  return [...o, ...[0, 1, 2].map((i) => o[i] + (s[3 + i] - s[i]) * m.k)];
+}
 /** cabo/ponta atuais da lâmina, conforme o golpe em curso ou a postura */
 function bladeNow(p: Player, hold: string): number[] | undefined {
   const a = actNow.get(p.id);
@@ -254,8 +261,9 @@ export function startWeaponFx() {
       const { st, lvl } = weaponStyle(main);
       if (!st) continue;
       const hold = holdNow.get(p.id) ?? "";
-      const bl = bladeNow(p, hold);
-      if (!bl) continue;
+      const cru = bladeNow(p, hold);
+      if (!cru) continue;
+      const bl = naMedida(cru, main?.typeId);
       const a = actNow.get(p.id);
       const moving = !!a && t < a.until;
       if (moving) continue; // durante o golpe quem desenha é o rastro (trails.ts)

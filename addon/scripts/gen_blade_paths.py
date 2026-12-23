@@ -5,7 +5,8 @@ encantamento usam isso para seguir a lâmina de verdade. Rodar depois de gen_pla
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anim_eval as ae
-from lamina import lamina_em
+from lamina import CABO, PONTA, lamina_e_braco
+from gen_armas import ARMAS, SOBE
 from gen_impacto import PARADA
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -19,8 +20,7 @@ for full, anim in A.items():
     n = 1 if anim.get("loop") else int(round(L * 20)) + 1
     samples = []
     for i in range(n):
-        b, t = lamina_em(anim, min(L, i / 20), not anim.get("loop"))
-        samples.append(b + t)
+        samples.append([round(float(x), 3) for x in sum(map(list, lamina_e_braco(anim, min(L, i / 20), not anim.get("loop"))), [])])
     out[name] = samples
 # v0.11.4: clipes do Blockbench (catmullrom) têm antecipação/overshoot/assentamento — amostrados a 20 Hz a fita
 # virava zigue-zague (desenhava o recuo e a volta pra guarda). Para eles: só o corte principal, a 60 Hz.
@@ -32,7 +32,7 @@ for full, anim in A.items():
         continue
     L = float(anim.get("animation_length", 0.5))
     n = int(round(L * 60)) + 1
-    pts = [sum(lamina_em(anim, min(L, i / 60)), []) for i in range(n)]
+    pts = [sum(map(list, lamina_e_braco(anim, min(L, i / 60))), []) for i in range(n)]
     tip = [q[3:6] for q in pts]
     vel = [[tip[i + 1][j] - tip[i][j] for j in range(3)] for i in range(n - 1)]
     sp = [math.sqrt(sum(c * c for c in v)) for v in vel]
@@ -58,10 +58,11 @@ for f in ("fendas_player_acts.animation.json", "fendas_player.animation.json"):
         if not anim.get("loop"):
             lens[full.split(".")[-1]] = int(round(float(anim.get("animation_length", 0.5)) * 20))
 src = "// GERADO por scripts/gen_blade_paths.py — não editar à mão\n"
-src += "// [cabo(direita,cima,frente), ponta(direita,cima,frente)] por tick\n"
+src += "// [cabo(direita,cima,frente), ponta(direita,cima,frente), 1 px subindo pelo braço] por tick\n"
 src += "export const BLADE: Record<string, number[][]> = " + json.dumps(out, separators=(",", ":")) + ";\n"
 src += "export const ANIM_TICKS: Record<string, number> = " + json.dumps(lens, separators=(",", ":")) + ";\n"
 src += "// ticks parado no impacto (gen_impacto.py)\nexport const PARADA: Record<string, number> = " + json.dumps(PARADA, separators=(",", ":")) + ";\n"
+src += "// armas com modelo próprio: k = comprimento da lâmina em relação à padrão, sobe = px do fim do braço ao meio da mão\nexport const MEDIDA: Record<string, { k: number; sobe: number }> = " + json.dumps({a["item"]: {"k": round((a["ponta"] - CABO) / (PONTA - CABO), 3), "sobe": SOBE} for a in ARMAS.values()}) + ";\n"
 src += "// corte principal dos clipes do Blockbench: t0 em 1/60 s, pts a 60 Hz\n"
 src += "export const CUT: Record<string, { t0: number; pts: number[][] }> = " + json.dumps(cut, separators=(",", ":")) + ";\n"
 open(os.path.join(HERE, "..", "src/combat/blade_paths.ts"), "w").write(src)

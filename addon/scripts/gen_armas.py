@@ -12,8 +12,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 RAIZ = Path(__file__).resolve().parents[2]
 ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else RAIZ / "addon"
 RP, ARTE = ADDON / "RP", RAIZ / "art/armas"
-PUNHO, INCLINA = (-6.0, 12.0, 0.0), 26  # iguais a FIST e _EL (anim_eval.py, lamina.py)
-PONTA = 17.0  # px do punho à ponta: o mesmo PONTA de lamina.py, para o rastro sair da ponta de verdade
+SOBE = 2.0  # px do fim do braço (FIST de anim_eval.py) até o meio da mão: em 0, o cabo ficava na frente dela
+PUNHO, INCLINA = (-6.0, 12.0 + SOBE, 0.0), 26  # inclinação igual a _EL (lamina.py)
+# "ponta" em ARMAS: px do punho à ponta. gen_blade_paths.py leva a medida para o rastro (MEDIDA)
 
 
 def cor(p):
@@ -48,8 +49,8 @@ def celeste(S, j, i):
 
 
 ARMAS = {
-    "espada_ferro": {"item": "minecraft:iron_sword", "punho": 69, "fundo": ferro, "icone": "iron_sword", "metal": 150},
-    "espada_celeste": {"item": "fendas:celeste_sword", "punho": 69, "fundo": celeste, "icone": "celeste_sword", "metal": 170, "brilha": True},
+    "espada_ferro": {"item": "minecraft:iron_sword", "punho": 69, "fundo": ferro, "ponta": 21.0, "icone": "iron_sword", "metal": 150},
+    "espada_celeste": {"item": "fendas:celeste_sword", "punho": 69, "fundo": celeste, "ponta": 23.0, "icone": "celeste_sword", "metal": 170, "brilha": True},
 }
 
 
@@ -87,10 +88,10 @@ def primeira():
     """Encaixe em 1ª pessoa. Na pose do jogo (animation.player.first_person.empty_hand) a câmera olha para +z e a direita é +x.
     Resolve a rotação e a posição do osso `mao` para a arma ficar como se quer na tela."""
     from render_geo import rot_matrix as rm
-    R = lambda r: rm(-r[0], -r[1], r[2])
+    R = lambda r: rm(-r[0], r[1], -r[2])  # sentido dos giros conferido com um print do Luis (0.13.13)
     M, piv = R((95, -45, 115)), np.array([-5., 22, 0])
     T = piv - M @ piv + np.array([13.5, -10, 12]) + M @ np.array([0, 0, -1.])
-    alvo = np.array([10., 15.5, 15.5])        # onde fica o punho
+    alvo = np.array([10., 17., 15.5])        # onde fica o punho
     cima = np.array([-.2, .74, .64]); cima /= np.linalg.norm(cima)   # para onde a lâmina aponta
     face = np.array([.8, 0, .6]); face -= cima * (face @ cima); face /= np.linalg.norm(face)   # a frente (com o cristal) fica virada para a câmera
     local = R((90 - INCLINA, 0, 0))           # rotação fixa do osso arma
@@ -98,7 +99,7 @@ def primeira():
     A = np.column_stack([X, Y, np.cross(X, Y)]); B = np.column_stack([face, cima, np.cross(face, cima)])
     Q = M.T @ B @ A.T
     ry = math.asin(max(-1, min(1, -Q[2, 0]))); rx = math.atan2(Q[2, 1], Q[2, 2]); rz = math.atan2(Q[1, 0], Q[0, 0])
-    rot = [-math.degrees(rx), -math.degrees(ry), math.degrees(rz)]
+    rot = [-math.degrees(rx), math.degrees(ry), -math.degrees(rz)]
     assert np.allclose(R(rot), Q, atol=1e-6)
     pos = M.T @ (alvo - T) - np.array(PUNHO)
     return [round(float(v), 2) for v in pos], [round(float(v), 2) for v in rot]
@@ -114,7 +115,7 @@ def modelo(nome, A):
     C = np.asarray(Image.open(ARTE / f"{nome}_costas.png").convert("RGBA")).copy()  # vista por trás
     H, W = F.shape[:2]
     assert C.shape == F.shape and W <= 32 and H <= 128, (nome, F.shape, C.shape)
-    u = PONTA / (A["punho"] + .5)
+    u = A["ponta"] / (A["punho"] + .5)
     atlas = np.zeros((128, 128, 4), np.uint8)
     tom = lambda M, k: np.dstack([np.clip(M[..., :3] * k, 0, 255), M[..., 3]]).astype(np.uint8)
     for n, M in enumerate((F, C, tom(F, .74), tom(F, 1.1))):
@@ -172,9 +173,14 @@ def modelo(nome, A):
     print(nome, len(cubos), "caixas")
 
 
-grava(RP / "render_controllers/fendas_arma.rc.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_arma_glow": {
-    "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.glow"]}}})
-grava(RP / "animations/fendas_arma.animation.json", {"format_version": "1.8.0", "animations": {"animation.fendas_arma.primeira": {
-    "loop": True, "bones": {"mao": dict(zip(("position", "rotation"), primeira()))}}}})
-for n, A in ARMAS.items():
-    modelo(n, A)
+def main():
+    grava(RP / "render_controllers/fendas_arma.rc.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_arma_glow": {
+        "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.glow"]}}})
+    grava(RP / "animations/fendas_arma.animation.json", {"format_version": "1.8.0", "animations": {"animation.fendas_arma.primeira": {
+        "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira())), "scale": 0.8}}}}})
+    for n, A in ARMAS.items():
+        modelo(n, A)
+
+
+if __name__ == "__main__":
+    main()

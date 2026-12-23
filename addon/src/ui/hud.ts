@@ -15,7 +15,7 @@ import { lockTarget } from "../combat/lockon";
  */
 
 export const HUD_MARK = "fhud:";
-export const HUD_CAMPOS = 72; // onde começa o texto livre; gen_ui_hud.py confere este número
+export const HUD_CAMPOS = 73; // onde começa o texto livre; gen_ui_hud.py confere este número
 
 // glifos de scripts/gen_hud.py (RP/font/glyph_E1.png)
 const G = { ocFull: "\uE109", ocEmpty: "\uE10A", racial: "\uE10C", ready: "\uE10D", beast: "\uE10E" };
@@ -43,6 +43,18 @@ function rastroDe(id: string, frac: number, t: number): number {
   return r.v;
 }
 world.afterEvents.playerLeave.subscribe((ev) => rastro.delete(ev.playerId));
+
+/** chefes com barra na tela: a posição das barras depende de quantas são (gen_ui_hud.py) */
+const chefes = new Map<string, { n: number; em: number }>();
+function chefesPerto(p: Player, t: number): number {
+  const c = chefes.get(p.id);
+  if (c && t - c.em < 20 && t >= c.em) return c.n;
+  let n = 0;
+  for (const f of ["fendas_boss", "fendas_miniboss"]) n += p.dimension.getEntities({ location: p.location, maxDistance: 55, families: [f] }).length;
+  chefes.set(p.id, { n, em: t });
+  return n;
+}
+world.afterEvents.playerLeave.subscribe((ev) => chefes.delete(ev.playerId));
 
 /** monta a string da HUD para um jogador */
 export function buildHudString(p: Player): string | undefined {
@@ -85,6 +97,7 @@ export function buildHudString(p: Player): string | undefined {
     letra(mpMax, TAMANHO.mp) +
     letra(stMax, TAMANHO.st) +
     (exhausted(p) ? "x" : "n") +
+    "abc"[Math.max(0, Math.min(2, chefesPerto(p, t) - 1))] +
     campo(`Vida ${Math.ceil(hp)}/${Math.round(hpMax)}`, 16) +
     campo(`Mana ${Math.round(r.mp)}/${Math.round(mpMax)}`, 16) +
     campo(`Stamina ${Math.round(r.st)}/${Math.round(stMax)}`, 16) +

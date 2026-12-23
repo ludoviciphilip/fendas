@@ -102,10 +102,15 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [x] Efeitos e ritmo da espada aprovados; parada no acerto quase no ponto, um pouco curta.
 
 ## 0.13.13
-- [ ] Mira travada e andando: um toque rápido em agachar troca de alvo (lado de A/D; com W/S, o próximo).
+- [x] (Luis, 22/12) Mira travada e andando: um toque rápido em agachar troca de alvo (lado de A/D; com W/S, o próximo).
 - [ ] O toque não atrapalha pesado, esquiva nem soltar a mira. Correndo, agachar continua sendo deslize.
-- [ ] Parada no acerto mais longa: no ponto?
-- [ ] Stamina zerada: termina o golpe, curva-se para respirar (1,6 s), não ataca nem esquiva e leva 30% a mais de dano.
+- [x] Parada no acerto no ponto; peso dos golpes aprovado (Luis, 22/12).
+- [ ] Animação aprovada (Luis, 22/12); falta sentir o tempo em luta no sobrevivência. Stamina zerada: termina o golpe, curva-se para respirar (1,6 s), não ataca nem esquiva e leva 30% a mais de dano.
 
-## A corrigir (visto nos prints de 22/12)
-- [ ] Os textos de vida, mana e stamina da HUD encostam ou passam por baixo da barra de chefe.
+
+## 0.13.14
+- [ ] O cabo fica dentro da mão, parado e golpeando (espada de ferro e Celeste).
+- [ ] Tamanho novo das duas (ferro 21 px, Celeste 23 px; antes 17). O rastro sai da ponta.
+- [ ] Primeira pessoa: a lâmina aparece de frente, não de perfil.
+- [ ] Barra de chefe nova embaixo: nome, vida descendo, dois chefes juntos, e a antiga sumiu.
+- [ ] A barra não atrapalha a visão nem os avisos, também no Switch 2.

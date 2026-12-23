@@ -2,7 +2,7 @@
 """HUD do Fendas no estilo da tela de diálogo: texturas + RP/ui/hud_screen.json.
 
 src/ui/hud.ts manda um título com campos de largura fixa (só ASCII até o campo final). Os cortes aqui e lá precisam bater:
-    fhud: | vida 2 | rastro 2 | mana 2 | stamina 2 | tamanhos 3 (a-d) | fôlego 1 (n/x) | textos 16+16+16 | nível 7 | resto livre
+    fhud: | vida 2 | rastro 2 | mana 2 | stamina 2 | tamanhos 3 (a-d) | fôlego 1 (n/x) | chefes perto 1 (a = até um, b, c) | textos 16+16+16 | nível 7 | resto livre
 Nenhum campo pode COMEÇAR com dígito: o cliente transforma o pedaço em número e ele some do texto e das contas (visto em jogo,
 barras vazias). Por isso o preenchimento é um código de duas letras (aa = 0 ... dw = 100) que escolhe a textura hud_f_<código>,
 e os números vêm depois do nome da barra.
@@ -16,9 +16,10 @@ RP = ADDON / "RP"
 TEX = RP / "textures/ui/fendas"
 T = "textures/ui/fendas/"
 MARCA = "fhud:"
-CAMPOS = [("hp", 2), ("lag", 2), ("mp", 2), ("st", 2), ("thp", 1), ("tmp", 1), ("tst", 1), ("exh", 1), ("xhp", 16), ("xmp", 16), ("xst", 16), ("lvl", 7)]
+CAMPOS = [("hp", 2), ("lag", 2), ("mp", 2), ("st", 2), ("thp", 1), ("tmp", 1), ("tst", 1), ("exh", 1), ("chefes", 1), ("xhp", 16), ("xmp", 16), ("xst", 16), ("lvl", 7)]
 COR = {"hp": (0.80, 0.16, 0.20), "mp": (0.27, 0.49, 0.95), "st": (0.42, 0.70, 0.38), "exh": (0.94, 0.43, 0.18), "lag": (0.98, 0.86, 0.58)}
 PASSOS = 100
+BW, LINHA, CHEFE_Y = 240, 24, 100  # barra de chefe: largura, altura de cada uma, distância do topo da última até o fim da tela
 LARGURA = {"a": 84, "b": 104, "c": 126, "d": 150}
 OURO, OURO_ESC, LUZ = (156, 124, 66, 255), (92, 72, 40, 255), (255, 214, 110, 255)
 
@@ -86,6 +87,34 @@ def texturas():
     im.save(TEX / "hud_veu.png")
 
 
+def texturas_chefe():
+    # moldura longa com pontas de lança, trilho escuro e preenchimento carmesim (o jogo corta pela vida)
+    im = Image.new("RGBA", (BW, 9), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((4, 1, BW - 5, 7), fill=(6, 10, 24, 230), outline=OURO)
+    for lado in (0, 1):
+        X = (lambda x: BW - 1 - x) if lado else (lambda x: x)
+        for x in range(8):
+            r = min(x, 7 - x, 4)
+            for y in range(4 - r, 5 + r):
+                im.putpixel((X(x), y), OURO_ESC if y in (4 - r, 4 + r) else OURO)
+        for x, y in ((3, 4), (4, 4), (3, 3)):
+            im.putpixel((X(x), y), LUZ)
+    im.save(TEX / "hud_chefe.png")
+    im = Image.new("RGBA", (BW - 18, 5))
+    for x in range(im.width):
+        for y in range(5):
+            k = (1.0, 0.86, 0.74, 0.62, 0.48)[y] * (0.78 + 0.22 * x / im.width)
+            im.putpixel((x, y), (int(214 * k), int(38 * k), int(48 * k), 255))
+    im.save(TEX / "hud_chefe_vida.png")
+    im = Image.new("RGBA", (BW + 40, 28))
+    for x in range(im.width):
+        for y in range(28):
+            a = min(1, x / 45, (im.width - 1 - x) / 45) * min(1, y / 8, (27 - y) / 8)
+            im.putpixel((x, y), (6, 10, 24, int(150 * a)))
+    im.save(TEX / "hud_chefe_veu.png")
+
+
 TITULO = {"binding_name": "#hud_title_text_string", "binding_type": "global"}
 
 
@@ -137,6 +166,49 @@ def barra(nome, alt):
     return {"type": "panel", "size": [210, alt + 2], "controls": copias}
 
 
+def da_barra(nome, alvo=None):
+    b = {"binding_name": nome, "binding_type": "collection", "binding_collection_name": "boss_bars"}
+    return {**b, "binding_name_override": alvo} if alvo else b
+
+
+def chefe():
+    """uma linha: nome e vida vêm do próprio jogo, por chefe"""
+    return {
+        "type": "panel", "size": [BW, LINHA], **canto("top_middle"), "bindings": [da_barra("#bar_visible", "#visible")],
+        "controls": [
+            {"veu": {"type": "image", "texture": T + "hud_chefe_veu", "keep_ratio": False, "size": [BW + 40, 28], "offset": [0, -3], "layer": 1, **canto("top_middle")}},
+            {"nome": {
+                "type": "label", "text": "#bossName", "color": [0.93, 0.84, 0.62], "shadow": True, "layer": 4, "offset": [10, 0], "enable_profanity_filter": True,
+                "size": ["default", "default"], **canto("top_left"), "bindings": [da_barra("#bossName")],
+            }},
+            {"moldura": {"type": "image", "texture": T + "hud_chefe", "keep_ratio": False, "size": [BW, 9], "offset": [0, 11], "layer": 2, **canto("top_middle")}},
+            {"vida": {
+                "type": "image", "texture": T + "hud_chefe_vida", "keep_ratio": False, "size": [BW - 18, 5], "offset": [0, 13], "layer": 3, **canto("top_middle"),
+                "clip_direction": "left", "clip_pixelperfect": False, "bindings": [da_barra("#progress_percentage", "#clip_ratio")],
+            }},
+        ],
+    }
+
+
+def chefes():
+    """a grade do jogo cresce para baixo; uma cópia por quantidade de chefes sobe o começo, e a última fica sempre no mesmo lugar"""
+    copias = []
+    for i, letra in enumerate("abc"):
+        cond = f"({campo('chefes')} = '{letra}')"
+        if letra == "a":  # também vale sem a HUD (desligada, ou com um título de verdade na tela)
+            cond = f"((not ({campo('chefes')} = 'b')) and (not ({campo('chefes')} = 'c')))"
+        copias.append({f"chefes_{letra}": {
+            "type": "panel", "size": [BW, LINHA * 6], "offset": [0, LINHA * 6 - CHEFE_Y - LINHA * i], **canto("bottom_middle"),
+            "bindings": [TITULO, ve(cond, "#visible")],
+            "controls": [{"grade": {
+                "type": "grid", "grid_dimension_binding": "#boss_grid_dimension", "grid_item_template": "hud.fendas_chefe", "grid_fill_direction": "vertical",
+                "collection_name": "boss_bars", "size": ["100%", "100%"], **canto("top_middle"),
+                "bindings": [{"binding_name": "(not #on_new_death_screen)", "binding_name_override": "#visible"}],
+            }}],
+        }})
+    return {"type": "panel", "size": ["100%", "100%"], "controls": copias}
+
+
 def tela():
     marcado = f"((#hud_title_text_string - '{MARCA}') = #hud_title_text_string)"
     esconde = {"modifications": [
@@ -171,6 +243,9 @@ def tela():
                 }},
             ],
         },
+        "fendas_chefe": chefe(),
+        "fendas_chefes": chefes(),
+        "root_panel/boss_health_panel": {"visible": False},
         # o jogo só reserva o espaço do bonequinho enquanto ele aparece; com a HUD ligada, coordenadas e chat descem por conta dela
         "root_panel/chat_stack": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"fendas_espaco": {
             "type": "panel", "size": ["100%", 60], "bindings": [TITULO, ve(f"(not {marcado})", "#visible")],
@@ -179,12 +254,13 @@ def tela():
             {"array_name": "bindings", "operation": "insert_back", "value": TITULO},
             {"array_name": "bindings", "operation": "insert_back", "value": ve(f"((#paper_doll_visible and not #editor_chat_layout_active) and {marcado})", "#visible")},
         ]},
-        "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"fendas_hud_panel@hud.fendas_hud_panel": {}}]}]},
+        "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"fendas_hud_panel@hud.fendas_hud_panel": {}}, {"fendas_chefes@hud.fendas_chefes": {}}]}]},
     }
 
 
 if __name__ == "__main__":
     texturas()
+    texturas_chefe()
     s = json.dumps(tela(), indent=1, ensure_ascii=True)
     (RP / "ui/hud_screen.json").write_text(s + "\n")
     # o TypeScript precisa usar os mesmos cortes
