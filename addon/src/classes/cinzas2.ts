@@ -54,6 +54,13 @@ function rajada(p: Player) {
     return fere(p, e, q.soma, postura);
   };
 }
+/** cada acerto empurra: numa rajada, isso tiraria o alvo do próprio alcance do golpe */
+const segura = (e: Entity) =>
+  void system.run(() => {
+    try {
+      if (living(e)) e.clearVelocity();
+    } catch {}
+  });
 /** inimigos num leque à frente */
 const leque = (p: Player, dir: Vector3, raio: number, cos: number) =>
   enemiesNear(p.dimension, p.location, raio).filter((e) => {
@@ -271,6 +278,7 @@ def({
       const o = em(p.location, dir.x * 0.8, 1.1, dir.z * 0.8);
       const disco = vfx(dim, "disco", o, dir, { tam: 1 });
       const ida = new Set<string>(), volta = new Set<string>();
+      const corta = rajada(p); // a volta chega antes de o alvo poder levar outro golpe inteiro
       let pos = o;
       let chegou = 0;
       sound(dim, "item.trident.throw", o, 1, 0.7);
@@ -294,7 +302,8 @@ def({
         for (const e of enemiesNear(dim, em(pos, 0, -0.9, 0), 1.8)) {
           if (ja.has(e.id)) continue;
           ja.add(e.id);
-          if (!fere(p, e, d, 14)) continue;
+          if (!corta(e, d, 14)) continue;
+          segura(e);
           vfx(dim, "fio_aco", up(e.location, 1), dir, { rola: ja === ida ? 15 : -165, tam: 0.8 });
           fx(dim, "fendas:burst", up(e.location, 1), { color: ACO, count: 12, speed: 5, size: 0.08 });
           sound(dim, "item.trident.hit", e.location, 0.8, 0.8);
@@ -639,7 +648,7 @@ def({
         if (i % 2 === 0) vfx(dim, "broca_aco", o, vira(dir, a * 10), { tam: 0.42 });
         line(dim, "fendas:streak", o, em(o, dir.x * 3, 0, dir.z * 3), 0.9, { color: ACO, dir, radius: 1.2, size: 0.12, life: 0.18 });
         sound(dim, "item.trident.throw", o, 0.5, 1.5 + i * 0.05);
-        for (const e of leque(p, dir, 4.4, 0.8)) if (fura(e, d, 4)) fx(dim, "fendas:burst", up(e.location, h), { color: ACO, count: 6, speed: 5, size: 0.07 });
+        for (const e of leque(p, dir, 4.4, 0.8)) if (fura(e, d, 4)) segura(e), fx(dim, "fendas:burst", up(e.location, h), { color: ACO, count: 6, speed: 5, size: 0.07 });
       });
     depois(p, 20, () => {
       const o = em(p.location, dir.x * 1.4, 1.1, dir.z * 1.4);

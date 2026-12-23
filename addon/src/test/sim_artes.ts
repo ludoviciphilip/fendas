@@ -166,13 +166,20 @@ async function run() {
         e.addEffect("slowness", 2000, { amplifier: 10 });
         await wait(10);
         s.lookAtEntity(e);
-        const tira = async (d: number) => {
+        const poe = () => {
+          q.teleport({ x: X + 0.5, y: Y, z: Z - 6.5 });
+          e.teleport({ x: X + 0.5, y: Y, z: Z - 4 });
+          health(e)?.resetToMaxValue();
+        };
+        const tira = async (d: number, fica = false) => {
+          if (!fica) poe();
           await wait(14);
           const h0 = health(e)!.currentValue;
           dealDamage(e, d, q, "entityAttack");
           await wait(1);
           return h0 - health(e)!.currentValue;
         };
+        eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
         const seco = await tira(4);
         await usa("grito_guerra", "minecraft:iron_sword");
         await wait(12);
@@ -181,6 +188,7 @@ async function run() {
         cinzasTeste.grito.delete(q.id);
         await wait(20);
         await usa("contra_golpe", "minecraft:iron_sword");
+        poe();
         health(q)?.resetToMaxValue();
         const v0 = health(q)!.currentValue, h0 = health(e)!.currentValue;
         dealDamage(q, 6, e, "entityAttack");
@@ -196,10 +204,12 @@ async function run() {
         cinzasTeste.furia.delete(q.id);
         health(e)?.resetToMaxValue();
         cinzasTeste.marcas.set(e.id, { dono: q.id, ate: system.currentTick + 100, dano: 12 });
+        poe();
+        cinzasTeste.marcas.set(e.id, { dono: q.id, ate: system.currentTick + 100, dano: 12 });
         const v = e.getViewDirection();
         q.teleport({ x: e.location.x - v.x * 1.6, y: Y, z: e.location.z - v.z * 1.6 });
-        const costas = await tira(3);
-        check("marca: estoura pelas costas", costas > seco && !cinzasTeste.marcas.has(e.id), costas.toFixed(2));
+        const costas = await tira(3, true);
+        check("marca: estoura pelas costas", costas > 6 && !cinzasTeste.marcas.has(e.id), costas.toFixed(2));
         if (e.isValid) e.remove();
         await wait(20);
       }
