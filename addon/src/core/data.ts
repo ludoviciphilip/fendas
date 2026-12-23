@@ -75,6 +75,8 @@ export interface PlayerData {
   /** pistas descobertas e ainda não lidas (quests/pistas.ts) */
   pistas?: string[];
   pistasNovas?: string[];
+  /** forças e fraquezas já descobertas: tipo de inimigo -> "+fogo", "-gelo" (realm/afinidades.ts) */
+  afin?: Record<string, string[]>;
   /** noites dormidas desde o último sonho (quests/sonhos.ts) */
   noitesSecas?: number;
 }

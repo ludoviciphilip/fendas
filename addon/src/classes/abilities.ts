@@ -219,7 +219,7 @@ def({
         sound(dim, "random.explode", pos, 0.35, 1.7);
         sound(dim, "mob.allay.item_given", pos, 1, 0.6);
         let n = 0;
-        for (const e of enemiesNear(dim, pos, 3)) if (dealDamage(e, dmg, p)) n++;
+        for (const e of enemiesNear(dim, pos, 3)) if (dealDamage(e, dmg, p, "magic", "arcano")) n++;
         if (n >= 3 && d.cls === "mago") getRT(p).mp += 2;
       },
     });
@@ -290,7 +290,7 @@ def({
         hits: "inimigos",
         onHit: (pos, t) => {
           fx(dim, "fendas:burst", pos, { color: COL.vento, count: 10, speed: 3, size: 0.1 });
-          if (t) dealDamage(t, dmg, p);
+          if (t) dealDamage(t, dmg, p, "magic", "distancia");
         },
       });
     }
@@ -423,7 +423,7 @@ def({
     const dir = aimDir(p);
     const reach = rayReach(p, head, dir, 16);
     for (const e of enemiesAlong(dim, head, dir, reach, 1.2)) {
-      dealDamage(e, dmg, p);
+      dealDamage(e, dmg, p, "magic", "tempestade");
       fx(dim, "fendas:burst", up(e.location, 1), { color, count: 18, speed: 4 });
     }
     // v0.6: raio em camadas — núcleo branco, halo saturado, zigue-zague elétrico e galhos
@@ -507,7 +507,7 @@ def({
       const along = rel.x * flat.x + rel.z * flat.z;
       const perp = Math.abs(rel.x * flat.z - rel.z * flat.x);
       if (along > 0 && along < dist + 1 && perp < 1.5) {
-        dealDamage(e, dmg, p);
+        dealDamage(e, dmg, p, "magic", "trevas");
         fx(dim, "fendas:burst", up(e.location, 1), { color: COL.sombra, count: 14, speed: 3 });
       }
     }
@@ -611,7 +611,7 @@ def({
     p.addEffect("resistance", 120, { amplifier: 1 });
     const dmg = 4 + 0.3 * total(getData(p), "for");
     for (const e of enemiesNear(dim, p.location, 4)) {
-      dealDamage(e, dmg, p);
+      dealDamage(e, dmg, p, "magic", "tempestade");
       const dd = norm(sub(e.location, p.location));
       try {
         e.applyKnockback({ x: dd.x * 1.8, z: dd.z * 1.8 }, 0.45);
@@ -680,7 +680,7 @@ def({
         fx(dim, "fendas:shards", pos, { color: COL.gelo, count: 14, speed: 4, radius: 0.3 });
         fx(dim, "fendas:mist", pos, { color: [0.75, 0.92, 1, 0.5], size: 0.7, speed: 0.5, life: 1 });
         if (t) {
-          dealDamage(t, dmg, p);
+          dealDamage(t, dmg, p, "magic", "gelo");
           t.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
         }
         sound(dim, "random.glass", pos, 0.5, 1.6);
@@ -758,7 +758,7 @@ def({
       for (let k = 0; k < 4; k++) system.runTimeout(() => flash(dim, up(c, 1.5), k % 2 ? 8 : 15, 3), k * 3);
       for (const e of enemiesNear(dim, c, 4.5)) {
         const f = 1 - Math.min(0.6, Math.hypot(e.location.x - c.x, e.location.z - c.z) / 8);
-        dealDamage(e, dmg * f, p);
+        dealDamage(e, dmg * f, p, "magic", "fogo");
         try {
           e.setOnFire(4, true);
           const dd = norm(sub(e.location, c));
@@ -804,7 +804,7 @@ def({
         try {
           if (e.matches({ families: ["undead"] })) dm *= 1.5;
         } catch {}
-        dealDamage(e, dm, p);
+        dealDamage(e, dm, p, "magic", "sagrado");
       }
       sound(dim, "ambient.weather.thunder", c, 0.4, 1.8);
       sound(dim, "random.orb", c, 1, 0.6);
@@ -869,7 +869,7 @@ def({
         }
         fx(dim, "fendas:wisp", from, { color: [0.85, 0.2, 0.35, 1], count: 2, size: 0.2, radius: 0.3 });
         fx(dim, "fendas:glow", to, { color: [0.9, 0.2, 0.35, 0.6], size: 0.8, life: 0.15 });
-        if (dealDamage(t, dmg, p)) heal(p, dmg * 0.5);
+        if (dealDamage(t, dmg, p, "magic", "trevas")) heal(p, dmg * 0.5);
         sound(dim, "mob.vex.hurt", t.location, 0.3, 0.6);
       }, k * 4);
     afterSpell(p);
@@ -908,7 +908,7 @@ def({
         fx(dim, "fendas:burst", up(at, 0.3), { color: COL.raio, count: 16, speed: 5, size: 0.08 });
         fx(dim, "fendas:ring", up(at, 0.1), { color: COL.raio, radius: 1.5, count: 16 });
         flash(dim, up(at, 1), 15, 3);
-        for (const e of enemiesNear(dim, at, 1.6)) dealDamage(e, dmg, p);
+        for (const e of enemiesNear(dim, at, 1.6)) dealDamage(e, dmg, p, "magic", "tempestade");
         sound(dim, "ambient.weather.lightning.impact", at, 0.4, 1.3);
       }, 6 + k * 6);
     afterSpell(p);
@@ -939,7 +939,7 @@ def({
       fx(dim, "fendas:runes", up(c, 0.2), { color: COL.arcano, radius: 3, count: 14 });
       flash(dim, up(c, 1), 15, 5);
       for (const e of enemiesNear(dim, c, 5)) {
-        dealDamage(e, dmg, p);
+        dealDamage(e, dmg, p, "magic", "arcano");
         const dd = norm(sub(e.location, c));
         try {
           e.applyKnockback({ x: dd.x * 2, z: dd.z * 2 }, 0.55);
@@ -985,7 +985,7 @@ def({
       onHit: (pos, t) => {
         fx(dim, "fendas:burst", pos, { color: COL.sagrado, count: 10, speed: 3, size: 0.07 });
         if (t) {
-          dealDamage(t, dmg * (1 + 0.2 * n), p);
+          dealDamage(t, dmg * (1 + 0.2 * n), p, "magic", "distancia");
           fx(dim, "fendas:twinkle", up(t.location, 1.2), { color: COL.sagrado, size: 0.25, life: 0.5 });
           n++;
         }
@@ -1057,7 +1057,7 @@ def({
       lightAt(dim, end, 12, 2);
       if (k % 10 === 0)
         for (const e of enemiesAlong(dim, head, dir, reach, 0.9)) {
-          dealDamage(e, dmg, p);
+          dealDamage(e, dmg, p, "magic", "fogo");
           fx(dim, "fendas:burst", up(e.location, 1), { color: COL.sagrado, count: 14, speed: 3 });
         }
       sound(dim, "ambient.weather.thunder", p.location, 0.15, 1.9);
@@ -1104,7 +1104,7 @@ def({
     anim(p, "palm");
     const dim = p.dimension;
     const dmg = SKILLS.punho_fe.base * P();
-    dealDamage(t, dmg, p);
+    dealDamage(t, dmg, p, "magic", "sagrado");
     heal(p, dmg * 0.3);
     const hit = up(t.location, 1);
     fx(dim, "fendas:orb", hit, { color: COL.sagrado, size: 1.3, life: 0.1 });

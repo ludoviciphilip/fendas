@@ -1,3 +1,4 @@
+import { sabido } from "../realm/afinidades";
 import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
 import { COL, isEnemy, isTarget, living, msg } from "../core/util";
@@ -95,7 +96,8 @@ export function toggleLock(p: Player) {
   try {
     if (t.nameTag) name = t.nameTag;
   } catch {}
-  p.onScreenDisplay.setActionBar(`§c◎ §fAlvo: §e${name} §7(habilidades e investidas miram nele)`);
+  const sei = sabido(p, t);
+  p.onScreenDisplay.setActionBar(`§c◎ §fAlvo: §e${name} ${sei || "§7(habilidades e investidas miram nele)"}`);
   try {
     p.playSound("random.click", { pitch: 1.6, volume: 0.6 });
   } catch {}

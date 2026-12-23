@@ -492,7 +492,7 @@ def({
             particle: "",
             hits: "inimigos",
             onHit: (pos, alvo) => {
-              if (alvo) dealDamage(alvo, d, p);
+              if (alvo) dealDamage(alvo, d, p, "magic", "distancia");
               fx(dim, "fendas:burst", pos, { color: VENTO, count: 5, speed: 3, size: 0.07 });
               if (j === 0) sound(dim, "random.bowhit", pos, 0.5, 1.3);
             },

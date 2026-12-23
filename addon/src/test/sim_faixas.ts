@@ -7,7 +7,8 @@ import { getData } from "../core/data";
 import { dealDamage, health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { ALVOS, couracaDe, ehForte, faixaDe } from "../realm/faixas";
-import { spawnMob } from "../realm/mobs";
+import { MOBS, spawnMob } from "../realm/mobs";
+import { AFINIDADES, sabido } from "../realm/afinidades";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -84,9 +85,20 @@ async function run() {
         await wait(1);
         return (h0 - health(c)!.currentValue) * mul;
       };
-      const [inteira, quebrada, tecnica] = [await tira("entityAttack", false), await tira("entityAttack", true), await tira("magic", false)];
-      check("postura quebrada abre a couraça", quebrada > inteira + 3.5, `${inteira.toFixed(1)} > ${quebrada.toFixed(1)}`);
-      check("técnica fura metade da couraça", Math.abs(tecnica - 6) < 0.6, tecnica.toFixed(1));
+      for (const [tipo, quer] of [["tempestade", 8 * 1.4 - 1], ["distancia", 8 * 0.65 - 2], ["gelo", 6]] as [string, number][]) {
+        await wait(14);
+        getMarks(c).stunUntil = 0;
+        const h0 = health(c)!.currentValue;
+        dealDamage(c, 8, p, "magic", tipo);
+        await wait(1);
+        const foi = (h0 - health(c)!.currentValue) * mul;
+        check(`Colosso contra ${tipo}`, Math.abs(foi - quer) < 0.6, `${foi.toFixed(1)}, esperado ${quer.toFixed(1)}`);
+      }
+      check("o jogador guarda o que descobriu", ["+tempestade", "-distancia"].every((x) => getData(p).afin?.oco_colosso?.includes(x)) && sabido(p, c).includes("Tempestade"), sabido(p, c));
+      check("toda afinidade é de inimigo que existe, e os fortes têm fraqueza", Object.keys(AFINIDADES).every((k) => k === "zefira" || k in MOBS) && Object.keys(ALVOS).every((k) => AFINIDADES[k]?.fraco.length));
+      const [inteira, quebrada, tecnica] = [await tira("entityAttack", false), await tira("entityAttack", true), await tira("magic", false)]; // físico no Colosso: 8 x 0,8
+      check("postura quebrada abre a couraça", quebrada > inteira + 3, `${inteira.toFixed(1)} > ${quebrada.toFixed(1)}`);
+      check("técnica fura metade da couraça", Math.abs(tecnica - 4.4) < 0.6, tecnica.toFixed(1));
       check("faixas e couraça do Colosso", faixaDe(c) === "elite" && couracaDe(c) === 4 && ehForte(c) && c.hasTag("fendas_perigo"));
       c.remove();
       const bd = spawnMob(dim, "bandido_raso", { x: X + 0.5, y: Y, z: Z + 4.5 }, { tag: "fendas_teste" })!;

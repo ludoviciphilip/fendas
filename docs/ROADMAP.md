@@ -192,6 +192,12 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   da região ou do nível. Regra: inimigo não acompanha o nível do jogador. Aprovado e feito na 0.13.28
   (`addon/src/realm/faixas.ts`): comum, perigoso, elite e lendário, com couraça que desconta um valor fixo de cada golpe e some com a postura
   quebrada. Elites soltos no mundo desde o começo. Toda magia, Cinza, arma e inimigo novo é medido contra as quatro faixas (`fendas:simfaixas`).
+- **Forças e fraquezas (pedido do Luis, 2026-12-23), feito na 0.13.28** (`addon/src/realm/afinidades.ts`): oito tipos de dano. Fraqueza soma 40% e
+  fura metade da couraça; resistência tira 35% (física, 20%). O jogador descobre acertando, e a mira presa passa a mostrar.
+- **Armas à distância (pedido do Luis, 2026-12-23):** além do arco, estilos diferentes, como mosquetes que combinem com o tema, até modelos mais
+  avançados, ligados aos Forjados.
+- **Lutas de chefe (pedido do Luis, 2026-12-23):** efeitos grandiosos no estilo das armas; cada fase muda algo na jogabilidade; luta dinâmica, com
+  investidas rápidas em alguns momentos; desafiadora e grandiosa, à moda souls. A primeira refeita (Rei Sitiado) fecha a 0.13.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.

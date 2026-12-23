@@ -30,12 +30,13 @@ import {
   log,
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
-import { TIPOS, agendaImpacto, danoBase, gastoDe, impactoDe, mao, seguraDano, qualEspecial, startGolpes } from "./golpes";
+import { TIPOS, agendaImpacto, danoBase, gastoDe, impactoDe, mao as maoDe, seguraDano, qualEspecial, startGolpes } from "./golpes";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
 import { somDoCorte } from "./peso";
 import { avisaCouraca, couracaDe, passa } from "../realm/faixas";
+import { Tipo, efeitoEm, sente, tiposDoGolpe } from "../realm/afinidades";
 import { WEAPON_SCALING, bonusArma, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
 import { lockTarget, onSneakTap, toqueCancela, toqueComeca, toqueSolta } from "./lockon";
 import { guinadaDaCamera, viraParaAlvo } from "./camera_acao";
@@ -455,12 +456,16 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     if (t < m.markedUntil) mult *= 1.15;
     if (t < m.stunUntil) mult *= 1.3;
     ev.damage *= mult;
+    // forças e fraquezas (realm/afinidades.ts)
+    const ef = efeitoEm(target, tiposDoGolpe(maoDe(ap), cause, danoDoMod.agora ? (danoDoMod.tipo as Tipo | undefined) : undefined));
+    ev.damage *= ef.mult;
+    sente(ap, target, ef);
     // couraça dos fortes (realm/faixas.ts): some com a postura quebrada; técnicas, magias e efeitos furam metade
     const K = t < m.stunUntil ? 0 : couracaDe(target);
     if (K > 0 && cause !== EntityDamageCause.override && cause !== EntityDamageCause.void) {
       const antes = ev.damage;
       const corpo = cause === EntityDamageCause.entityAttack || cause === EntityDamageCause.projectile;
-      ev.damage = passa(antes, corpo ? K : K / 2);
+      ev.damage = passa(antes, (corpo ? K : K / 2) * (ef.mult > 1 ? 0.5 : 1));
       if (corpo && ev.damage < antes * 0.55) avisaCouraca(ap, target);
     }
   } else if (target.typeId !== "minecraft:player") {
@@ -651,7 +656,7 @@ function tryMantle(p: Player) {
 /** som e tremor da câmera junto com o impacto, e não com o clique */
 /** o som da arma cortando o ar; o do acerto sai em peso.ts, só se acertar */
 function noImpacto(p: Player, act: string) {
-  if (TIPOS[weaponKind(mao(p))]) system.runTimeout(() => p.isValid && somDoCorte(p, act), Math.max(1, impactoDe(act) - 2));
+  if (TIPOS[weaponKind(maoDe(p))]) system.runTimeout(() => p.isValid && somDoCorte(p, act), Math.max(1, impactoDe(act) - 2));
 }
 /** Decide qual golpe saiu. Pode ser chamado de dentro do evento de dano, então o que mexe no mundo vai em system.run. */
 function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
@@ -774,7 +779,7 @@ export function startCombat() {
       const f = r.fila;
       if (!f || t < r.livreEm) continue;
       r.fila = undefined;
-      const item = mao(p);
+      const item = maoDe(p);
       if (t > f.ate + 6 || (item?.typeId ?? "") !== f.arma) continue;
       try {
         r.engoliu = -9;
