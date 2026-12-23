@@ -224,7 +224,7 @@ def write(c):
         track("body", "position", lambda p: p["_bp"])
         track("root", "position", lambda p: p["_rp"])
         track("root", "rotation", lambda p: p["_rr"])
-        if name in ("s_fin", "a_fin", "h_charged", "m_charged", "s_arte", "sp_arte", "arte_giro"):  # depois da volta, -374 vira -14 no mesmo instante: nada muda na tela e o fim não desenrola o giro
+        if name in ("s_fin", "a_fin", "h_charged", "m_charged", "s_arte", "sp_arte", "arte_giro", "arte_lua"):  # depois da volta, -374 vira -14 no mesmo instante: nada muda na tela e o fim não desenrola o giro
             q = [k for k in an[groups["root"]]["keyframes"] if k["channel"] == "rotation"]
             q[-2]["data_points"] = [{"x": "0.0", "y": str(float(keys[-2][1]["_rr"][1])), "z": "0.0"}, {"x": "0.0", "y": str(float(keys[-2][1]["_rr"][1] + 360 * round(-keys[-2][1]["_rr"][1] / 360))), "z": "0.0"}]
             for k in q:

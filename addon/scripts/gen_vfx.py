@@ -19,6 +19,9 @@ RUNA = h("f2ffff a6f6fb 35cfe6 1f8fae 1a5673 15303f")
 OURO = h("ffffff fff6cf ffdf7a ffb52e e07a18 8f3f12")
 SANGUE = h("fff4ea ffb79c f2503f b3202a 6e1220 330a14")
 TERRA = h("fff3d8 f2cf96 c9935a 8f6138 5a3d28 33241b")
+TREVAS = h("f7e9ff d3a2ff 9450e8 5a24a8 34125f 170a2b")
+MAR = h("ffffff dcfbff 8fe3f2 3aa9d6 1f6aa8 14395f")
+LUAR = h("ffffff eef4ff c8d8f5 90a8dc 5a6cae 2f3a6e")
 ACO = h("f4f7f8 cfd8dc a3b0b6 76858c 536068 3b454c")
 
 
@@ -260,6 +263,92 @@ def cutelo(N=12, W=48, H=112, seed=31):
     return quadros + [Image.new("RGBA", (W, H))]
 
 
+def cheia(N=16, T=96, seed=51):
+    """lua cheia: surge, mostra as crateras e se desfaz em pó de cima para baixo"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = (x - T / 2) / (T / 2), (y - T / 2) / (T / 2)
+    raio = np.hypot(dx, dy)
+    cr = np.zeros((T, T))
+    for cx, cy, r in ((-.25, -.2, .17), (.22, .12, .22), (-.12, .36, .12), (.32, -.34, .1), (-.42, .14, .09)):
+        q = np.hypot(dx - cx, dy - cy) / r
+        cr = np.where(q < 1, .22, np.where(q < 1.25, -.12, cr))
+    corta = np.kron(rng.random((T // 2, T // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        R = .74 * suave(-.1, .22, t)
+        some = suave(.5, 1, t)
+        disco = raio < R
+        halo = (raio >= R) & (raio < R + .16) & (corta > .55 + (raio - R) * 2.4)
+        c = np.where(disco, np.clip(.86 - cr - .28 * (raio / max(R, .01)) ** 3 + dx * -.12, .1, 1), np.where(halo, .42, 0))
+        c = np.where((corta * .7 + (dy + 1) * .25) < some * 1.25, 0, c)
+        quadros.append(pinta(c, LUAR))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def crescente(N=12, T=80, pal=LUAR, seed=52):
+    """lâmina de luz que voa: crescente fechado, com fiapos soltando atrás"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = (x - T / 2) / (T / 2), (T / 2 - y) / (T / 2)
+    fora, dentro = np.hypot(dx, dy + .15), np.hypot(dx, dy + .52)
+    corpo = (fora < .97) & (dentro > .92)
+    fio = np.clip((fora - .97) / -.35, 0, 1)
+    col = rng.random(T)
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        rab = (~corpo) & (fora < .97) & (dentro > .92 - .5 * (col[x.astype(int)] * (.6 + .4 * np.sin(k * 1.9 + x / 5))) * (1 - np.abs(dx)))
+        c = np.where(corpo, 1 - fio * .62, np.where(rab & ((x.astype(int) + k) % 3 > 0), .3, 0))
+        fim = suave(.75, 1, t)
+        c = np.where(col[(x.astype(int) * 7 + y.astype(int) * 3) % T] < fim, 0, c)
+        quadros.append(pinta(c, pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def vaga(N=14, W=112, H=64, seed=53):
+    """parede de água: sobe, dobra a crista e quebra em espuma"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    alt = H - y
+    lado = 1 - np.abs(x / W - .5) * 2
+    gota = np.kron(rng.random((H // 2, W // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        cr = H * .88 * suave(-.05, .3, t) * (1 - .7 * suave(.6, 1, t)) * (.45 + .55 * np.clip(lado * 1.7, 0, 1)) + 2.4 * np.sin(x / 7 + k * 1.3) + 1.5 * np.sin(x / 3.1 - k)
+        d = cr - alt
+        veia = np.sin(x / 4.2 + alt / 6 + k * .9 + 2 * np.sin(alt / 9)) > .55
+        c = np.where(d > 0, np.where(d < 5, 1, np.where(d < 9, .8, np.where(veia, .62, .4 - .2 * (d / H)))), 0)
+        c = np.where((d <= 0) & (d > -9) & (gota > .84), .92, c)
+        c = np.where(gota < suave(.62, 1, t) * 1.05, 0, c)
+        quadros.append(pinta(np.where(c > 0, np.clip(c, .03, 1), 0), MAR))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def sino(N=14, T=80, seed=54):
+    """sino de ouro que balança, racha e estoura"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    X, Y = x - T / 2, y
+    boca = 13 + 15 * np.clip((Y - 16) / 46, 0, 1) ** 2.2
+    corpo = (Y > 14) & (Y < 62) & (np.abs(X) < boca)
+    aba = (Y >= 62) & (Y < 67) & (np.abs(X) < 31)
+    alca = (np.hypot(X, Y - 11) < 7) & (np.hypot(X, Y - 11) > 3.6)
+    bad = np.hypot(X, Y - 70) < 5
+    racha = np.abs(X - (4 * np.sin(Y / 4.3) + 3 * np.sign(np.sin(Y / 2.7)))) < 1.4
+    corta = np.kron(rng.random((T // 2, T // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        c = np.where(corpo, np.clip(.78 - (X + boca * .45) ** 2 / 900 - np.where((Y % 16) < 2, .25, 0), .2, 1), np.where(aba, .85, np.where(alca, .5, np.where(bad, .3, 0))))
+        c = np.where(corpo & racha & (Y > 62 - 60 * suave(.3, .55, t)), 1.0 if k % 2 else .97, c)
+        some = suave(.6, 1, t)
+        quadros.append(pinta(np.where(corta < some, 0, np.where(c > 0, np.clip(c * (1.25 if k < 2 else 1), .03, 1), 0)), OURO))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
 def plano(nome, lado, tex, inclina=(0, 0, 0), y=0, pai=None):
     """folha deitada, vista dos dois lados; o alto da textura aponta para a frente da entidade"""
     uv = {"uv": [0, 0], "uv_size": [tex, tex]}
@@ -335,6 +424,24 @@ EFEITOS["chuva"] = dict(quadros=[cometa(pal=VENTO, seed=37)[1]] * 11 + [Image.ne
                         bones=[RAIZ] + [pe(f"f{i}{l}", 15, 66, 32, 96, g, (x, 0, z)) for i, (x, z, _) in enumerate(_fl) for l, g in (("a", 45), ("b", -45))],
                         anim={f"f{i}{l}": {"position": [0, f"math.lerp(190.0, -6.0, math.clamp((query.life_time - {t}) / 0.28, 0.0, 1.0))", 0], "scale": f"query.life_time > {round(t + .34, 3)} || query.life_time < {t} ? 0.0 : 1.0"}
                               for i, (_, _, t) in enumerate(_fl) for l in "ab"})
+# Cinzas da 0.13.29
+for _s, _p, _k in (("trevas", TREVAS, 41), ("mar", MAR, 42), ("lua", LUAR, 43)):
+    EFEITOS[f"corte_{_s}"] = {**EFEITOS["corte"], "quadros": lua(pal=_p, seed=_k)}
+    EFEITOS[f"onda_{_s}"] = {**EFEITOS["onda"], "quadros": onda(pal=_p, seed=_k + 3)}
+EFEITOS["broca_trevas"] = {**EFEITOS["broca"], "quadros": faixa(seed=46, pal=TREVAS)}
+EFEITOS["funil_mar"] = {**EFEITOS["funil"], "quadros": faixa(seed=47, pal=MAR)}
+EFEITOS["pilar_trevas"] = {**EFEITOS["pilar_ceu"], "quadros": coluna(pal=TREVAS, seed=48)}
+# voam: o script leva a entidade; o corpo só gira ou se desfaz no fim
+EFEITOS["disco"] = dict(quadros=[lua(pal=ACO, seed=49, arco=300, grosso=.7)[3]] * 11 + [Image.new("RGBA", (112, 112))], tam=(112, 112), dura=36, bones=[RAIZ, plano("a", 44, 112, pai="raiz"), plano("b", 36, 112, (0, 180, 0), 1.2, "raiz")],
+                        anim={"raiz": {"rotation": [0, "query.life_time * -1500", 12]}})
+EFEITOS["lamina_lua"] = dict(quadros=crescente(), tam=(80, 80), dura=24, bones=[RAIZ, plano("a", 72, 80, pai="raiz"), plano("b", 60, 80, (0, 0, 0), 3, "raiz")], anim=EFEITOS["corte"]["anim"])
+EFEITOS["lua_cheia"] = dict(quadros=cheia(), tam=(96, 96), dura=26, bones=[RAIZ, pe("a", 84, 84, 96, 96, 0, (0, 0, 0))], anim={"raiz": {"position": [0, "math.lerp(-14.0, 0.0, math.min(1.0, query.life_time * 3.0))", 0]}})
+EFEITOS["vaga"] = dict(quadros=vaga(), tam=(112, 64), dura=22, bones=[RAIZ, pe("a", 92, 50, 112, 64, 0, (0, 0, 0), (-14, 0, 0)), pe("b", 74, 38, 112, 64, 0, (0, 0, 9), (-26, 0, 0)), pe("c", 60, 28, 112, 64, 0, (0, 0, -8), (4, 0, 0))],
+                       anim={"b": {"position": ["math.sin(query.life_time * 500) * 2", 0, 0]}})
+EFEITOS["sino"] = dict(quadros=sino(), tam=(80, 80), dura=22, bones=[RAIZ, {"name": "eixo", "parent": "raiz", "pivot": [0, 60, 0]}, pe("a", 60, 60, 80, 80, 0, (0, 0, 0), pai="eixo"), pe("b", 60, 60, 80, 80, 90, (0, 0, 0), pai="eixo")],
+                       anim={"eixo": {"rotation": [0, 0, "math.sin(query.life_time * 900) * 20 * math.max(0.0, 1.0 - query.life_time * 1.2)"]}})
+EFEITOS["estrela_sangue"] = dict(quadros=cometa(pal=SANGUE, seed=50), tam=(32, 96), dura=11, bones=[RAIZ, pe("a", 34, 102, 32, 96, 45), pe("b", 34, 102, 32, 96, -45)],
+                                 anim={"raiz": {"position": [0, "math.lerp(90.0, -10.0, math.min(1.0, query.life_time / 0.2))", 0]}})
 # cai do céu em 0,3 s e apaga no chão
 EFEITOS["estrela"] = dict(quadros=cometa(), tam=(32, 96), dura=11, bones=[RAIZ, pe("a", 34, 102, 32, 96, 45), pe("b", 34, 102, 32, 96, -45)],
                           anim={"raiz": {"position": [0, "math.lerp(150.0, -10.0, math.min(1.0, query.life_time / 0.3))", 0]}})

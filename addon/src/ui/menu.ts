@@ -536,13 +536,13 @@ export async function ashMenu(p: Player, skill: string): Promise<void> {
   const opts: number[] = [];
   for (let i = 0; i < 9; i++) {
     const it = inv.getItem(i);
-    if (it && weaponOk(meta?.weapon, weaponKind(it))) opts.push(i);
+    if (it && weaponOk(meta?.weapon, weaponKind(it)) && weaponArt(it) !== skill) opts.push(i);
   }
   if (!opts.length) {
     msg(p, `§7Nenhuma arma compatível (${WEAPON_NAMES[meta?.weapon ?? ""] ?? meta?.weapon}) na barra rápida.`);
     return;
   }
-  const f = new Janela().title("Gravar Cinza de Guerra").body(`§7Em qual arma gravar §e${name}§7? Substitui a Cinza que já estiver nela.`);
+  const f = new Janela().title("Gravar Cinza de Guerra").body(`§7Em qual arma gravar §e${name}§7? Cada arma leva uma por vez. Se já houver outra, ela volta para você.`);
   for (const i of opts) {
     const it = inv.getItem(i)!;
     const cur = weaponArt(it);
@@ -566,8 +566,10 @@ export async function ashMenu(p: Player, skill: string): Promise<void> {
     }
   }
   if (!used) return;
+  const antiga = weaponArt(weapon);
   engrave(weapon, skill, name);
   inv.setItem(slot, weapon);
+  if (antiga && SKILLS[antiga]?.art) give(p, makeAsh(antiga, ABILITIES.get(antiga)?.name ?? antiga));
   showTitle(p, "§6Cinza gravada", { subtitle: `§e${name}`, fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
   const miss = missingReq(p, skill);
   if (miss.length) msg(p, `§7Para usar: §c${miss.join(", ")}`);

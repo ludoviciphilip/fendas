@@ -30,6 +30,7 @@ import { startSantuarioNpcs } from "./realm/santuario_npcs";
 import { startAto1 } from "./quests/ato1";
 import { startReactions } from "./combat/reactions";
 import "./classes/cinzas";
+import "./classes/cinzas2";
 import "./classes/proprias";
 import { ABILITIES, castSelected, cycleAbility, handSet, nativeUse, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -364,6 +365,19 @@ export const KIT_CINZAS: [string, string][] = [
   ["fenda_terrestre", "fendas:maca_ferro"],
   ["lanca_gancho", "fendas:gale_spear"],
   ["chuva_flechas", "minecraft:bow"],
+  ["passo_fantasma", "minecraft:iron_sword"],
+  ["grito_guerra", "fendas:maca_ferro"],
+  ["contra_golpe", "minecraft:iron_sword"],
+  ["machado_giratorio", "minecraft:iron_axe"],
+  ["furia_lenhador", "minecraft:iron_axe"],
+  ["danca_sombras", "fendas:adaga_ferro"],
+  ["marca_carrasco", "fendas:adaga_ferro"],
+  ["lua_cheia", "fendas:alabarda_ferro"],
+  ["salto_dragao", "fendas:alabarda_ferro"],
+  ["corte_lunar", "minecraft:iron_sword"],
+  ["sino_quebrado", "fendas:maca_ferro"],
+  ["mil_estocadas", "fendas:gale_spear"],
+  ["mare_alta", "minecraft:trident"],
 ];
 export function kitCinzas(p: Player) {
   const inv = p.getComponent("minecraft:inventory")!.container;

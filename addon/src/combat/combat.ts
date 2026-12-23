@@ -252,7 +252,7 @@ function attackerPlayer(ev: EntityHurtBeforeEvent): Player | undefined {
   return undefined;
 }
 
-function isBehind(attacker: Entity, target: Entity) {
+export function isBehind(attacker: Entity, target: Entity) {
   try {
     const tv = target.getViewDirection();
     const toA = norm(sub(attacker.location, target.location));

@@ -1,0 +1,40 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_disco",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/disco_0",
+    "q1": "textures/entity/vfx/disco_1",
+    "q2": "textures/entity/vfx/disco_2",
+    "q3": "textures/entity/vfx/disco_3",
+    "q4": "textures/entity/vfx/disco_4",
+    "q5": "textures/entity/vfx/disco_5",
+    "q6": "textures/entity/vfx/disco_6",
+    "q7": "textures/entity/vfx/disco_7",
+    "q8": "textures/entity/vfx/disco_8",
+    "q9": "textures/entity/vfx/disco_9",
+    "q10": "textures/entity/vfx/disco_10",
+    "q11": "textures/entity/vfx/disco_11"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_disco"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_disco"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_disco"
+   ]
+  }
+ }
+}

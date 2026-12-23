@@ -336,7 +336,7 @@ def parse_weapons_catalysts():
 # --------------------------------------------------------------------------------------
 
 def parse_abilities_names():
-    t = "\n".join(read(ADDON / "src" / "classes" / f) or "" for f in ("abilities.ts", "cinzas.ts"))
+    t = "\n".join(read(ADDON / "src" / "classes" / f) or "" for f in ("abilities.ts", "cinzas.ts", "cinzas2.ts"))
     out = {}
     for m in re.finditer(r"def\(\{(.*?)\n\}\);?", t, re.S):
         sub = m.group(1)

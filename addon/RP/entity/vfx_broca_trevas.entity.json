@@ -1,0 +1,40 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_broca_trevas",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/broca_trevas_0",
+    "q1": "textures/entity/vfx/broca_trevas_1",
+    "q2": "textures/entity/vfx/broca_trevas_2",
+    "q3": "textures/entity/vfx/broca_trevas_3",
+    "q4": "textures/entity/vfx/broca_trevas_4",
+    "q5": "textures/entity/vfx/broca_trevas_5",
+    "q6": "textures/entity/vfx/broca_trevas_6",
+    "q7": "textures/entity/vfx/broca_trevas_7",
+    "q8": "textures/entity/vfx/broca_trevas_8",
+    "q9": "textures/entity/vfx/broca_trevas_9",
+    "q10": "textures/entity/vfx/broca_trevas_10",
+    "q11": "textures/entity/vfx/broca_trevas_11"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_broca_trevas"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_broca_trevas"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_broca_trevas"
+   ]
+  }
+ }
+}

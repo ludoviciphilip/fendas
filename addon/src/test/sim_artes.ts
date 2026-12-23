@@ -1,13 +1,14 @@
 /** Técnicas próprias das armas especiais: animação, dano, cura, queda e convivência com a Cinza. scriptevent fendas:simartes */
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { PROPRIAS, engrave, canUse, semRequisito } from "../build/memory";
+import { weaponArt, PROPRIAS, engrave, canUse, semRequisito } from "../build/memory";
 import { abilitiesFor, castSelected, cycleAbility, selectedFor } from "../classes/abilities";
 import { lastAct } from "../combat/anim";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
+import { cinzasTeste } from "../classes/cinzas2";
 import { KIT_CINZAS, kitCinzas, tryTech } from "../main";
-import { health, log } from "../core/util";
+import { dealDamage, health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
@@ -94,6 +95,16 @@ async function run() {
         ["investida_perfurante", "fendas:gale_spear", "arte_perfura", 4],
         ["lanca_gancho", "fendas:gale_spear", "arte_gancho", 6],
         ["chuva_flechas", "minecraft:bow", "arte_chuva", 7],
+        ["passo_fantasma", "minecraft:iron_sword", "arte_passo", 3.5],
+        ["machado_giratorio", "minecraft:iron_axe", "arte_disco", 5],
+        ["danca_sombras", "fendas:adaga_ferro", "arte_sombras", 2.5],
+        ["marca_carrasco", "fendas:adaga_ferro", "arte_marca", 2.4],
+        ["lua_cheia", "fendas:alabarda_ferro", "arte_lua", 4],
+        ["salto_dragao", "fendas:alabarda_ferro", "arte_dragao", 5],
+        ["corte_lunar", "minecraft:iron_sword", "arte_lunar", 7],
+        ["sino_quebrado", "fendas:maca_ferro", "arte_sino", 4],
+        ["mil_estocadas", "fendas:gale_spear", "arte_mil", 3],
+        ["mare_alta", "minecraft:trident", "arte_mare", 4],
       ];
       const dd = getData(q);
       for (const k of Object.keys(dd.attr)) (dd.attr as any)[k] = 30;
@@ -119,7 +130,7 @@ async function run() {
         const de = { ...q.location };
         const d0 = Math.hypot(e.location.x - de.x, e.location.z - de.z);
         dd.abilSel = { ...(dd.abilSel ?? {}), arma: id };
-        if (arma === "minecraft:bow") castSelected(q); // o arco usa o evento do próprio item
+        if (arma === "minecraft:bow" || arma === "minecraft:trident") castSelected(q); // o arco usa o evento do próprio item
         else tryTech(q);
         await wait(2);
         const gastou = st0 - r.st;
@@ -136,6 +147,61 @@ async function run() {
         if (id === "lanca_gancho") check("gancho: puxa o alvo", d1 < d0 - 1.5, `${d0.toFixed(1)} > ${d1.toFixed(1)}`);
         if (e.isValid) e.remove();
         await wait(25);
+      }
+      // ---- as que não ferem na hora: grito, contra-golpe, fúria e o estouro da marca ----
+      {
+        const usa = async (id: string, arma: string) => {
+          const w = new ItemStack(arma, 1);
+          engrave(w, id, id);
+          eq.setEquipment(EquipmentSlot.Mainhand, w);
+          await wait(8);
+          r.cd.clear();
+          Object.assign(r, { exhaustedUntil: 0, livreEm: 0, st: maxSt(dd) });
+          dd.abilSel = { ...(dd.abilSel ?? {}), arma: id };
+          tryTech(q);
+          await wait(2);
+        };
+        q.teleport({ x: X + 0.5, y: Y, z: Z - 6.5 });
+        const e = spawnMob(dim, "sentinela", { x: X + 0.5, y: Y, z: Z - 4 }, { tag: "fendas_teste" })!;
+        e.addEffect("slowness", 2000, { amplifier: 10 });
+        await wait(10);
+        s.lookAtEntity(e);
+        const tira = async (d: number) => {
+          await wait(14);
+          const h0 = health(e)!.currentValue;
+          dealDamage(e, d, q, "entityAttack");
+          await wait(1);
+          return h0 - health(e)!.currentValue;
+        };
+        const seco = await tira(4);
+        await usa("grito_guerra", "minecraft:iron_sword");
+        await wait(12);
+        const comGrito = await tira(4);
+        check("grito: +20% de dano", Math.abs(comGrito / seco - 1.2) < 0.08, `${seco.toFixed(2)} > ${comGrito.toFixed(2)}`);
+        cinzasTeste.grito.delete(q.id);
+        await wait(20);
+        await usa("contra_golpe", "minecraft:iron_sword");
+        health(q)?.resetToMaxValue();
+        const v0 = health(q)!.currentValue, h0 = health(e)!.currentValue;
+        dealDamage(q, 6, e, "entityAttack");
+        await wait(12);
+        check("contra-golpe: não fere e devolve", (health(q)?.currentValue ?? 0) >= v0 && health(e)!.currentValue < h0 - 1 && lastAct.get(q.id) === "arte_revide", `vida ${v0} > ${health(q)?.currentValue}, alvo -${(h0 - health(e)!.currentValue).toFixed(1)}, ${lastAct.get(q.id)}`);
+        await wait(20);
+        health(e)?.resetToMaxValue();
+        await usa("furia_lenhador", "minecraft:iron_axe");
+        await wait(12);
+        const f: number[] = [];
+        for (let i = 0; i < 4; i++) f.push(await tira(3));
+        check("fúria: cada acerto bate mais", f[1] > f[0] && f[2] > f[1] && f[3] > f[2], f.map((x) => x.toFixed(2)).join(" "));
+        cinzasTeste.furia.delete(q.id);
+        health(e)?.resetToMaxValue();
+        cinzasTeste.marcas.set(e.id, { dono: q.id, ate: system.currentTick + 100, dano: 12 });
+        const v = e.getViewDirection();
+        q.teleport({ x: e.location.x - v.x * 1.6, y: Y, z: e.location.z - v.z * 1.6 });
+        const costas = await tira(3);
+        check("marca: estoura pelas costas", costas > seco && !cinzasTeste.marcas.has(e.id), costas.toFixed(2));
+        if (e.isValid) e.remove();
+        await wait(20);
       }
       check("cinzas: nenhum efeito sobra", dim.getEntities({ families: ["fendas_vfx"] }).length === 0);
       {
@@ -155,7 +221,7 @@ async function run() {
         const ruins: string[] = [];
         for (const [id, arma] of KIT_CINZAS) {
           let slot = -1;
-          for (let i = 0; i < inv.size; i++) if (inv.getItem(i)?.typeId === arma) slot = i;
+          for (let i = 0; i < inv.size; i++) if (inv.getItem(i)?.typeId === arma && weaponArt(inv.getItem(i)) === id) slot = i;
           if (slot < 0) {
             ruins.push(`${id}: sem arma`);
             continue;
@@ -163,7 +229,7 @@ async function run() {
           eq.setEquipment(EquipmentSlot.Mainhand, inv.getItem(slot)!);
           if (!abilitiesFor(q).some((x) => x.id === id)) ruins.push(id);
         }
-        check("kit de Cinzas: as sete armas trazem a técnica", ruins.length === 0, ruins.join(", "));
+        check("kit de Cinzas: todas as armas trazem a técnica", ruins.length === 0, ruins.join(", "));
         check("kit de Cinzas: ensina as duas técnicas", ["lamina_vendaval", "investida_perfurante"].every((x) => getData(q).learned!.includes(x)));
         inv.clearAll();
       }

@@ -293,3 +293,6 @@ HOLDS["sp_charge"] = HOLDS["m_charge"] = HOLDS["s_charge"]
 # Cinzas de Guerra (v0.13.24): reservas; os clipes vêm de art/blockbench/player_anims_cinzas.bbmodel
 for _n, _L in {'arte_giro': 1.1, 'arte_investida': 0.95, 'arte_pisao': 1.15, 'arte_execucao': 1.3, 'arte_vendaval': 1.05, 'arte_fenda': 1.4, 'arte_gancho': 1.05, 'arte_perfura': 1.0, 'arte_chuva': 1.1}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
+# Cinzas da 0.13.29: art/blockbench/player_anims_cinzas2.bbmodel
+for _n, _L in {'arte_passo': 0.9, 'arte_grito': 1.2, 'arte_contra': 1.4, 'arte_revide': 0.75, 'arte_lunar': 1.0, 'arte_disco': 1.45, 'arte_furia': 1.1, 'arte_sombras': 1.15, 'arte_marca': 0.8, 'arte_lua': 1.35, 'arte_dragao': 1.75, 'arte_sino': 1.3, 'arte_mil': 1.45, 'arte_mare': 1.2}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])

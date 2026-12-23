@@ -87,6 +87,7 @@ NO_CALM = {"s_c1", "s_c2", "s_c3", "s_fin", "s_heavy", "s_run", "s_dodge", "s_ch
            "s_arte", "s_arte2", "a_arte", "sp_arte", "m_arte",
            "sp_run", "sp_dodge", "sp_charge", "sp_charged", "m_c2", "m_run", "m_dodge", "m_charge", "m_charged",
            "arte_giro", "arte_investida", "arte_pisao", "arte_execucao", "arte_vendaval", "arte_fenda", "arte_gancho", "arte_perfura", "arte_chuva",
+           "arte_passo", "arte_grito", "arte_contra", "arte_revide", "arte_lunar", "arte_disco", "arte_furia", "arte_sombras", "arte_marca", "arte_lua", "arte_dragao", "arte_sino", "arte_mil", "arte_mare",
            "sp_c1", "sp_c2", "sp_c3", "sp_fin", "sp_heavy", "m_c1", "m_fin", "m_heavy"}
 
 

@@ -1,0 +1,44 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_lua_cheia",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/lua_cheia_0",
+    "q1": "textures/entity/vfx/lua_cheia_1",
+    "q2": "textures/entity/vfx/lua_cheia_2",
+    "q3": "textures/entity/vfx/lua_cheia_3",
+    "q4": "textures/entity/vfx/lua_cheia_4",
+    "q5": "textures/entity/vfx/lua_cheia_5",
+    "q6": "textures/entity/vfx/lua_cheia_6",
+    "q7": "textures/entity/vfx/lua_cheia_7",
+    "q8": "textures/entity/vfx/lua_cheia_8",
+    "q9": "textures/entity/vfx/lua_cheia_9",
+    "q10": "textures/entity/vfx/lua_cheia_10",
+    "q11": "textures/entity/vfx/lua_cheia_11",
+    "q12": "textures/entity/vfx/lua_cheia_12",
+    "q13": "textures/entity/vfx/lua_cheia_13",
+    "q14": "textures/entity/vfx/lua_cheia_14",
+    "q15": "textures/entity/vfx/lua_cheia_15"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_lua_cheia"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_lua_cheia"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_lua_cheia"
+   ]
+  }
+ }
+}
