@@ -78,7 +78,7 @@ def monta(A):
     c("elmo", "head", (-4.55, 23.9, -4.45), (4.55, 32.4, 4.55), por(cr2, north=desenho(VISOR, {"k": "05090a"}, base=cr2)))
     p("elmo", "head", (-5, 24, -5.15), (-1.9, 27.8, -3.9), cr)                     # faces
     p("elmo", "head", (-5.15, 24.6, -3.2), (-4.5, 29.4, 2.6), cr)                 # placa lateral
-    p("elmo", "head", (-2.3, 24, -5.35), (-1.45, 28.6, -4.6), ferro)              # borda da fenda
+    p("elmo", "head", (-2.3, 24.12, -5.35), (-1.45, 28.6, -4.6), ferro)              # borda da fenda
     p("elmo", "head", (-4.9, 28.5, -5.15), (-.6, 29.5, -4.4), ferro)              # sobrancelha
     c("elmo", "head", (-4.95, 30.2, -4.95), (4.95, 31.5, 4.95), ferro)            # aro da coroa
     c("elmo", "head", (-1.25, 29.2, -5.45), (1.25, 32.2, -4.8), gema)
@@ -110,11 +110,11 @@ def monta(A):
     p("peito", "rightArm", (-10.3, 20.2, -3.65), (-4.25, 21.4, 3.65), ferro)
     p("peito", "rightArm", (-5.5, 23.4, -3.2), (-4.85, 26.3, 3.2), ferro2)
     p("peito", "rightArm", (-6.6, 20.4, -4.3), (-4.1, 22.9, -3.45), gema)
-    p("peito", "rightArm", (-9.4, 18.1, -3.05), (-3.75, 20.4, 3.05), manto(AZ, 3, 5))
-    p("peito", "rightArm", (-8.5, 15, -2.4), (-3.7, 24.3, 2.4), roupa)
-    p("peito", "rightArm", (-9.2, 13.2, -2.85), (-3.75, 17, 2.85), cr)
+    p("peito", "rightArm", (-9.4, 18.1, -3.05), (-3.7, 20.4, 3.05), manto(AZ, 3, 5))
+    p("peito", "rightArm", (-8.5, 15, -2.4), (-3.58, 24.3, 2.4), roupa)
+    p("peito", "rightArm", (-9.2, 13.2, -2.85), (-3.46, 17, 2.85), cr)
     p("peito", "rightArm", (-9.55, 16.3, -3.2), (-3.7, 17.5, 3.2), ferro)
-    p("peito", "rightArm", (-9.45, 13, -3.1), (-3.72, 14.1, 3.1), ferro)
+    p("peito", "rightArm", (-9.45, 13, -3.1), (-3.58, 14.1, 3.1), ferro)
     p("peito", "rightArm", (-9.85, 14.2, -1.2), (-9.1, 16.4, 1.2), gema)
     p("peito", "rightArm", (-8.8, 11.4, -2.6), (-3.85, 13.1, 2.6), aco(ACO, 11))
     # ---- calça: tabardo azul na frente, escarcelas de cristal nos quadris

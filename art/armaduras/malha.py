@@ -61,7 +61,7 @@ def monta(A):
     c("elmo", "head", (-.75, 30.3, 4.6), (.75, 34.8, 5.15), ferro3)
     # ---- coifa de malha: rosto no escuro
     c("elmo", "head", (-4.4, 23.9, -4.35), (4.4, 29, 4.4), por(anel(), north=sombra))
-    p("elmo", "head", (-4.9, 23.8, -4.9), (-3.3, 29, -3.6), anel("5c5952"))
+    p("elmo", "head", (-4.9, 23.8, -4.9), (-3.3, 29.12, -3.6), anel("5c5952"))
     p("elmo", "head", (-4.95, 23.6, -5.1), (-3.2, 25.3, -3.7), ferro3)             # queixeiras
     c("elmo", "head", (-4.8, 23.7, -3.5), (4.8, 27.6, 4.9), anel("5c5952"))
     # ---- gibão acolchoado, correias em X (frente e costas), ombros e cintos
@@ -80,8 +80,8 @@ def monta(A):
     c("peito", "body", (-.7, 14.1, -3.9), (1.3, 16.2, -3.35), desenho(["aaaa", "a...", "aaa.", "a...", "aaaa"], {"a": "96948e"}, base=couro_t))
     c("peito", "body", (1.6, 10.9, -3.85), (2.9, 15.4, -3.4), couro_t)             # ponta do cinto pendurada
     p("peito", "rightArm", (-5.6, 20.2, -3.05), (-3.95, 24.6, 3.05), couro_t)    # alças dos ombros
-    p("peito", "rightArm", (-8.6, 15.7, -2.55), (-3.75, 24.35, 2.55), gomo)
-    p("peito", "rightArm", (-9.2, 15, -3.15), (-3.72, 16.4, 3.15), ferro)
+    p("peito", "rightArm", (-8.6, 15.7, -2.55), (-3.7, 24.35, 2.55), gomo)
+    p("peito", "rightArm", (-9.2, 15, -3.15), (-3.58, 16.4, 3.15), ferro)
     p("peito", "rightArm", (-8.95, 11.9, -2.9), (-3.78, 15.1, 2.9), placa(FE, "4a3c30", .2, 9))
     p("peito", "rightArm", (-8.6, 11.3, -2.55), (-4, 12, 2.55), couro(BARRA))
     p("peito", "rightArm", (-9.25, 12.1, -1.3), (-8.9, 14.4, 1.3), ferro3)
