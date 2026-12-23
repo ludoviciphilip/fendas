@@ -209,3 +209,15 @@ Pegar tudo pronto, sem exigir atributos: `/fendas:cinzas` (`/fendas:livre` liga 
 - [ ] Encontrar um Elite solto explorando (uns 10 minutos no bioma certo) e conseguir fugir dele.
 - [ ] Fio da Execução executa inimigos comuns e perigosos com pouca vida (antes, nunca executava os do Fendas).
 - [ ] Rei Sitiado em grupo: a vida sobe com mais gente na sala.
+
+## 0.13.28: forças e fraquezas
+- [ ] Acertar um inimigo com o tipo certo mostra "Fraqueza descoberta", com lampejo da cor do tipo e dano maior.
+- [ ] Depois de descobrir, travar a mira naquele tipo de inimigo mostra a que ele é fraco e a que resiste.
+
+## 0.13.29: treze Cinzas novas
+Pegar tudo pronto, sem exigir atributos: `/fendas:cinzas`.
+- [ ] Qualquer arma: Passo Fantasma, Grito de Guerra, Contra-Golpe.
+- [ ] Machado: Machado Giratório (o machado voa liso?), Fúria do Lenhador. Adaga: Dança das Sombras, Marca do Carrasco.
+- [ ] Alabarda: Lua Cheia, Salto do Dragão. Espada: Corte Lunar (voa liso?). Maça: Sino Quebrado. Lança: Mil Estocadas. Tridente: Maré Alta (agachar + botão direito).
+- [ ] Gravar uma Cinza numa arma que já tem outra: a antiga volta para o inventário.
+- [ ] Dança das Sombras e Passo Fantasma: a câmera fica confortável?
