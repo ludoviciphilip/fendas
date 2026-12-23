@@ -243,6 +243,9 @@ async function run() {
       // ---- todo golpe comum varre a frente ----
       {
         const L = await limpo("horizonte", [[0, 3], [1.6, 3], [-1.6, 3]]);
+        // nascem virados para qualquer lado, e golpe pelas costas dá 50% a mais: todos de frente para o jogador
+        for (const e of L) e.teleport(e.location, { facingLocation: p.location });
+        await wait(1);
         const h0 = L.map((e) => health(e)!.currentValue);
         Object.assign(r, { comboStep: 0, correuEm: -9999, dodgeStartTick: -9999, carga: 0, fila: undefined });
         s.attack();

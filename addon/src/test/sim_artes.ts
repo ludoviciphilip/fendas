@@ -230,9 +230,15 @@ async function run() {
         cinzasTeste.marcas.set(e.id, { dono: q.id, ate: system.currentTick + 100, dano: 12 });
         poe();
         cinzasTeste.marcas.set(e.id, { dono: q.id, ate: system.currentTick + 100, dano: 12 });
+        // espera ANTES de ir para as costas: nos 14 ticks do intervalo de dano o inimigo se virava, e a marca não estourava
+        await wait(14);
         const v = e.getViewDirection();
-        q.teleport({ x: e.location.x - v.x * 1.6, y: Y, z: e.location.z - v.z * 1.6 });
-        const costas = await tira(3, true);
+        const l = Math.hypot(v.x, v.z) || 1;
+        q.teleport({ x: e.location.x - (v.x / l) * 1.6, y: Y, z: e.location.z - (v.z / l) * 1.6 });
+        const hm = health(e)!.currentValue;
+        dealDamage(e, 3, q, "entityAttack");
+        await wait(1);
+        const costas = hm - (e.isValid ? health(e)!.currentValue : 0);
         check("marca: estoura pelas costas", costas > 6 && !cinzasTeste.marcas.has(e.id), costas.toFixed(2));
         if (e.isValid) e.remove();
         await wait(20);

@@ -82,15 +82,18 @@ async function run() {
           arma = w;
           const v: number[] = [];
           const tela: number[] = [];
+          const via: string[] = [];
           for (const n of [3, 10, 20, 40]) {
             da.attr[k] = n;
             tela.push(danoReal(q, new ItemStack(w, 1)) ?? 0);
-            v.push((await golpe(2.6, () => void (r.comboStep = 0), 20)).dano);
+            const g = await golpe(2.6, () => void (r.comboStep = 0), 20);
+            v.push(g.dano);
+            via.push(g.ordem);
           }
           Object.assign(da.attr, antes);
           const [gt, gv] = [tela[2] / tela[0], v[2] / v[0]];
           check(`a tela cresce como o golpe: ${w}`, Math.abs(gt - gv) < 0.06, `tela ${tela.map((x) => x.toFixed(1)).join(" ")}; de 3 a 20: tela x${gt.toFixed(2)}, golpe x${gv.toFixed(2)}`);
-          log("[simgolpes] ATRIBUTO", w, k, "3/10/20/40:", v.map((x) => x.toFixed(2)).join(" "));
+          log("[simgolpes] ATRIBUTO", w, k, "3/10/20/40:", v.map((x) => x.toFixed(2)).join(" "), "|", via.join(" / "));
           check(`atributo aumenta o dano: ${w}`, v[0] > 0 && v[1] > v[0] && v[2] > v[1] && v[3] > v[2], v.map((x) => x.toFixed(2)).join(" "));
         }
         arma = "minecraft:iron_sword";
