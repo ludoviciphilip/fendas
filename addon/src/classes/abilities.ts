@@ -1,3 +1,4 @@
+import { TIROS } from "../combat/tiro_dados";
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
 import {
@@ -1222,7 +1223,7 @@ export const FUTURE_NAMES = new Map(FUTURE);
 // v0.10.1: cada coisa na mão tem o seu conjunto — cajado: feitiços (+encantamentos), selo: milagres (+encantamentos),
 // arma: técnicas daquela arma (Cinza de Guerra primeiro), Emblema: só a habilidade da raça (+ técnicas de punho).
 export type HandSet = "emblema" | "cajado" | "selo" | "arma";
-const NATIVE_USE = new Set(["bow", "spear", "trident"]);
+const NATIVE_USE = new Set(["bow", "gun", "spear", "trident"]);
 export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
   const it = mainhand(p);
   const id = it?.typeId ?? "";
@@ -1241,7 +1242,7 @@ export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
   return undefined;
 }
 /** armas cujo clique direito já faz algo (arco, lança, tridente): a técnica sai com agachar + usar */
-export const nativeUse = (p: Player, kind: string) => NATIVE_USE.has(kind) && !mainhand(p)?.typeId.startsWith("fendas:");
+export const nativeUse = (p: Player, kind: string) => NATIVE_USE.has(kind) && (!!TIROS[mainhand(p)?.typeId ?? ""] || !mainhand(p)?.typeId.startsWith("fendas:"));
 export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   if (!hs) return [];
   const d = getData(p);

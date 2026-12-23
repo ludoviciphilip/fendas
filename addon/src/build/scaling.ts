@@ -46,6 +46,7 @@ export const WEAPON_SCALING: Record<string, { name: string; sc: Scaling }> = {
   trident: { name: "Tridente", sc: { des: "C", fe: "D" } },
   fists: { name: "Punhos", sc: { des: "B", for: "D" } },
   bow: { name: "Arco", sc: { des: "B" } },
+  gun: { name: "Arma de fogo", sc: { des: "C" } },
 };
 const LORE_SCALING: [string, string, Scaling][] = [
   ["fendas:lamina", "Lâmina Tempestuosa", { des: "B", fe: "S+" }],
@@ -57,6 +58,14 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:runic_axe": { kind: "axe", name: "Machado Rúnico", sc: { for: "A", int: "D" } },
   "fendas:gale_spear": { kind: "spear", name: "Lança dos Ventos", sc: { des: "A" } },
   "fendas:dawn_mace": { kind: "mace", name: "Maça da Aurora", sc: { for: "B", fe: "B" } },
+  // 0.13.30: números em combat/tiro_dados.ts
+  "fendas:arco_curto": { kind: "bow", name: "Arco Curto", sc: { des: "A" } },
+  "fendas:arco_longo": { kind: "bow", name: "Arco Longo", sc: { des: "B", for: "D" } },
+  "fendas:mosquete": { kind: "gun", name: "Mosquete", sc: { des: "C" } },
+  "fendas:bacamarte": { kind: "gun", name: "Bacamarte", sc: { for: "D", des: "D" } },
+  "fendas:pistola": { kind: "gun", name: "Pistola de Pederneira", sc: { des: "C" } },
+  "fendas:rifle_bobina": { kind: "gun", name: "Rifle de Bobina", sc: { int: "B", des: "D" } },
+  "fendas:repetidor": { kind: "gun", name: "Repetidor a Vapor", sc: { int: "D", des: "C" } },
 };
 export function weaponKind(item: ItemStack | undefined): string {
   const id = item?.typeId ?? "";

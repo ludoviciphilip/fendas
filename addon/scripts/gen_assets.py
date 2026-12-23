@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 13, 29]
+VERSION = [0, 13, 30]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -117,7 +117,7 @@ ITEMS.update({
     "bacamarte": ("Bacamarte", 1, DISPARA("bow", 320, None, "uncommon")),
     "pistola": ("Pistola de Pederneira", 1, DISPARA("bow", 300, None, "uncommon")),
     "rifle_bobina": ("Rifle de Bobina", 1, DISPARA("bow", 640, None, "rare")),
-    "repetidor": ("Repetidor a Vapor", 1, DISPARA("bow", 900, None, "rare")),
+    "repetidor": ("Repetidor a Vapor", 1, DISPARA("bow", 900, 3600.0, "rare")),
     "bala_chumbo": ("Bala de Chumbo", 64, {}),
     "celula_raio": ("Célula de Raio", 64, {}),
 })

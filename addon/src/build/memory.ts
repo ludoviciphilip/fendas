@@ -68,6 +68,14 @@ export const SKILLS: Record<string, SkillMeta> = {
   sino_quebrado: { school: "tecnica", req: { for: 16 }, weapon: "mace", base: 9, art: true },
   mil_estocadas: { school: "tecnica", req: { des: 16 }, weapon: "spear", base: 1.3, art: true },
   mare_alta: { school: "tecnica", req: { des: 14 }, weapon: "trident", base: 9, art: true },
+  // v0.13.30 — Cinzas do arco (classes/cinzas3.ts)
+  flecha_estelar: { school: "tecnica", req: { des: 18 }, weapon: "bow", base: 16, art: true },
+  leque_flechas: { school: "tecnica", req: { des: 12 }, weapon: "bow", base: 3.5, art: true },
+  flecha_ancora: { school: "tecnica", req: { des: 14 }, weapon: "bow", base: 7, art: true },
+  salto_falcao: { school: "tecnica", req: { des: 12 }, weapon: "bow", base: 3.5, art: true },
+  olho_falcao: { school: "tecnica", req: { des: 14 }, weapon: "bow", base: 0, art: true },
+  cao_caca: { school: "tecnica", req: { des: 16 }, weapon: "bow", base: 3.5, art: true },
+  flecha_partida: { school: "tecnica", req: { des: 20 }, weapon: "bow", base: 15, art: true },
   flecha_perfurante: { school: "tecnica", req: { des: 14 }, weapon: "bow", base: 5 },
   prisao_gelo: { school: "feitico", req: { int: 20 }, base: 0 },
   // [v0.11] Fogo do Juízo: doc pede Cinza de Guerra, mas art/engrave só sabe prender
@@ -104,7 +112,7 @@ export const ORIGIN_KIT: Record<string, string[]> = {
   bruxo: ["fendas:selo_sagrado"],
   feiticeiro: ["fendas:cajado_aprendiz"],
 };
-export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", spear: "lança", trident: "tridente" };
+export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", gun: "arma de fogo", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", spear: "lança", trident: "tridente" };
 const MELEE = ["sword", "axe", "dagger", "halberd", "mace", "spear", "trident"];
 export const weaponOk = (need: string | undefined, kind: string) => !need || (need === "melee" ? MELEE.includes(kind) : need === kind);
 

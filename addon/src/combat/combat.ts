@@ -30,6 +30,7 @@ import {
   log,
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
+import { TIROS, danoFlecha } from "./tiro_dados";
 import { TIPOS, agendaImpacto, danoBase, gastoDe, impactoDe, mao as maoDe, seguraDano, qualEspecial, startGolpes } from "./golpes";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
@@ -93,11 +94,12 @@ const FAM: Record<string, WeaponFamily> = {
 /** dano do golpe leve com os atributos do jogador, antes da armadura do alvo; `mais` = como ficaria com 1 ponto a mais ali */
 export function danoReal(p: Player, item: ItemStack | undefined, mais?: AttrKey): number | undefined {
   const k = weaponKind(item);
-  if (!item || !k || k === "bow") return undefined; // no arco, o dano depende de quanto a corda foi puxada
+  const tiro = item && TIROS[item.typeId];
+  if (!item || !k || (k === "bow" && !tiro)) return undefined; // no arco comum, o dano depende de quanto a corda foi puxada
   const d = getData(p);
   if (mais) d.bonus[mais]++;
   try {
-    return danoBase(item) * (weaponFamily(item).forca ?? 1) * weaponMult(p, item);
+    return (tiro ? tiro.dano : danoBase(item) * (weaponFamily(item).forca ?? 1)) * weaponMult(p, item);
   } finally {
     if (mais) d.bonus[mais]--;
   }
@@ -441,6 +443,14 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       }
     } else if (cause === EntityDamageCause.projectile) {
       const mh = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      const flecha = ev.damageSource.damagingProjectile;
+      const meu = flecha && danoFlecha.get(flecha.id);
+      if (meu) {
+        ev.damage = meu;
+        danoFlecha.delete(flecha.id);
+        const post = TIROS[mh?.typeId ?? ""]?.postura ?? 6;
+        system.run(() => alive(target) && addPostureExt(target, post));
+      }
       const ws = weaponKind(mh) === "bow" ? weaponScaling(mh) : WEAPON_SCALING.bow;
       mult *= 1 + bonusArma(ap, ws?.sc ?? {}); // v0.8: escalonamento do arco
       if (d.cls === "arqueiro") {

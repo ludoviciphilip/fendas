@@ -1,0 +1,206 @@
+/** Arcos, armas de fogo e Cinzas do arco. scriptevent fendas:simdistancia */
+import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
+import { castSelected } from "../classes/abilities";
+import { engrave } from "../build/memory";
+import { lastAct } from "../combat/anim";
+import { dispara, olhoFalcao, soltaFlecha, tiroTeste } from "../combat/distancia";
+import { lockTarget, toggleLock } from "../combat/lockon";
+import { getRT, maxSt, setClass } from "../combat/state";
+import { TIROS } from "../combat/tiro_dados";
+import { getData } from "../core/data";
+import { health, log } from "../core/util";
+import { onItemUse } from "../main";
+import { withArea } from "../realm/arquipelago";
+import { spawnMob } from "../realm/mobs";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
+
+const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
+async function run() {
+  let fails = 0;
+  const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simdistancia]", n, x));
+  const dim = world.getDimension("overworld");
+  const [X, Y, Z] = [TEST_ZONE_X + 900, 220, TEST_ZONE_Z + 500];
+  let q: Player | undefined;
+  try {
+    await withArea(dim, "simdist", { x: X - 14, y: Y - 2, z: Z - 14 }, { x: X + 14, y: Y + 8, z: Z + 14 }, async () => {
+      await wait(20);
+      for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) dim.getBlock({ x: X + x, y: Y - 1, z: Z + z })?.setType("minecraft:stone");
+      const s = spawnSimulatedPlayer({ dimension: dim, x: X + 0.5, y: Y, z: Z - 9.5 }, "Cacador" + (system.currentTick % 1000), GameMode.Survival);
+      const p = (q = s as unknown as Player);
+      await wait(20);
+      setClass(p, "guerreiro");
+      const d = getData(p);
+      const r = getRT(p);
+      const eq = p.getComponent("minecraft:equippable")!;
+      const inv = p.getComponent("minecraft:inventory")!.container;
+      inv.clearAll();
+      p.addEffect("resistance", 20000, { amplifier: 4, showParticles: false });
+      const novo = async (z = 0, x = 0): Promise<Entity> => {
+        const e = spawnMob(dim, "sentinela", { x: X + 0.5 + x, y: Y, z: Z + z }, { tag: "fendas_teste" })!;
+        e.addEffect("slowness", 20000, { amplifier: 10, showParticles: false });
+        await wait(8);
+        return e;
+      };
+      const poe = async (item: string, cinza?: string) => {
+        const it = new ItemStack(item, 1);
+        if (cinza) engrave(it, cinza, cinza);
+        eq.setEquipment(EquipmentSlot.Mainhand, it);
+        p.teleport({ x: X + 0.5, y: Y, z: Z - 9.5 });
+        Object.assign(r, { st: maxSt(d), exhaustedUntil: 0, livreEm: 0, dodgeUntil: 0 });
+        r.cd.clear();
+        await wait(4);
+      };
+      const mul = (e: Entity) => Number(e.getDynamicProperty("fendas:hpmul") ?? 1);
+      const olha = (e: Entity) => s.lookAtLocation({ x: e.location.x, y: e.location.y + 1.2, z: e.location.z });
+      const mede = async (e: Entity, f: () => void, t: number) => {
+        health(e)!.resetToMaxValue();
+        const h0 = health(e)!.currentValue;
+        f();
+        await wait(t);
+        return (h0 - (e.isValid ? health(e)!.currentValue : 0)) * mul(e);
+      };
+
+      // ---- dano por atributo e chegada das flechas ----
+      for (const at of [3, 20]) {
+        d.attr.for = d.attr.des = d.attr.int = at;
+        const out: string[] = [];
+        for (const id of Object.keys(TIROS)) {
+          const T = TIROS[id];
+          const e = await novo(T.cone ? -6.5 : -2);
+          await poe(id);
+          olha(e);
+          await wait(4);
+          let dano = 0;
+          if (T.puxa) {
+            inv.addItem(new ItemStack("minecraft:arrow", 4));
+            dano = await mede(e, () => soltaFlecha(p, id, 1), 14);
+          } else {
+            tiroTeste.carga.set(tiroTeste.k(p, id), T.pente!);
+            dano = await mede(e, () => dispara(p, id), 3);
+          }
+          out.push(`${T.nome} ${dano.toFixed(1)}`);
+          if (at === 3) check(`${T.nome}: acerta`, dano > T.dano * 0.4, dano.toFixed(1));
+          e.remove();
+          await wait(6);
+        }
+        log("[simdistancia] DANO", at, "pontos:", out.join(", "));
+      }
+
+      // ---- recarga gasta munição; sem munição não atira ----
+      {
+        const id = "fendas:mosquete";
+        inv.clearAll();
+        await poe(id);
+        tiroTeste.carga.clear();
+        check("sem bala não atira", !dispara(p, id) && !tiroTeste.recarga.has(p.id));
+        inv.addItem(new ItemStack("fendas:bala_chumbo", 5));
+        dispara(p, id);
+        check("clique sem carga começa a recarregar", tiroTeste.recarga.has(p.id) && lastAct.get(p.id) === "g_recarga");
+        await wait(50);
+        const balas = () => { let n = 0; for (let i = 0; i < inv.size; i++) if (inv.getItem(i)?.typeId === "fendas:bala_chumbo") n += inv.getItem(i)!.amount; return n; };
+        check("recarga gasta uma bala", tiroTeste.carga.get(tiroTeste.k(p, id)) === 1 && balas() === 4, `carga ${tiroTeste.carga.get(tiroTeste.k(p, id))}, balas ${balas()}`);
+        onItemUse(p, id); // clique de verdade
+        check("o clique dispara", lastAct.get(p.id) === "g_tiro" && tiroTeste.carga.get(tiroTeste.k(p, id)) === 0);
+        await wait(16);
+        check("recarrega sozinho depois do tiro", tiroTeste.recarga.has(p.id));
+        await poe("fendas:pistola");
+        check("trocar de arma interrompe", !tiroTeste.recarga.has(p.id));
+      }
+
+      // ---- segurar o botão: o jogo avisa o começo e o fim ----
+      for (const id of ["fendas:arco_curto", "fendas:repetidor"]) {
+        inv.clearAll();
+        await poe(id);
+        inv.addItem(new ItemStack("minecraft:arrow", 8));
+        inv.addItem(new ItemStack("fendas:bala_chumbo", 20));
+        await poe(id);
+        const e = await novo(-2);
+        olha(e);
+        await wait(4);
+        if (TIROS[id].auto) tiroTeste.carga.set(tiroTeste.k(p, id), 24);
+        const foi = await mede(e, () => void s.useItemInSlot(p.selectedSlotIndex), 20);
+        s.stopUsingItem();
+        const depoisDe = await mede(e, () => {}, 14);
+        check(`${TIROS[id].nome}: segurar e soltar funciona`, TIROS[id].auto ? foi > 6 : lastAct.get(p.id) === "ar_solta", `segurando ${foi.toFixed(1)}, ao soltar ${depoisDe.toFixed(1)}, ${lastAct.get(p.id)}`);
+        e.remove();
+        await wait(6);
+      }
+
+      // ---- mira presa: a flecha vai no alvo mesmo com o olhar em outro lugar ----
+      for (const id of ["fendas:arco_longo", "minecraft:bow"]) {
+        inv.clearAll();
+        await poe(id);
+        inv.addItem(new ItemStack("minecraft:arrow", 8));
+        const e = await novo(-1, 3);
+        olha(e);
+        await wait(6);
+        if (!lockTarget(p)) toggleLock(p);
+        await wait(2);
+        const preso = lockTarget(p)?.id === e.id;
+        s.lookAtLocation({ x: X - 8, y: Y + 3, z: Z });
+        await wait(3);
+        let foi: number;
+        if (id === "minecraft:bow") {
+          s.useItemInSlot(p.selectedSlotIndex);
+          await wait(26);
+          s.lookAtLocation({ x: X - 8, y: Y + 3, z: Z });
+          foi = await mede(e, () => void s.stopUsingItem(), 16);
+        } else foi = await mede(e, () => soltaFlecha(p, id, 1), 16);
+        check(`${id}: com a mira presa a flecha acha o alvo`, preso && foi > 2, `preso ${preso}, dano ${foi.toFixed(1)}`);
+        if (lockTarget(p)) toggleLock(p);
+        e.remove();
+        await wait(6);
+      }
+
+      // ---- Cinzas do arco ----
+      d.attr.des = 30;
+      const out: string[] = [];
+      for (const [id, clipe] of [["flecha_estelar", "arte_estelar"], ["leque_flechas", "ar_solta"], ["flecha_ancora", "ar_solta"], ["salto_falcao", "arte_recuo"], ["cao_caca", "ar_solta"], ["flecha_partida", "arte_estelar"]]) {
+        await poe("minecraft:bow", id);
+        d.abilSel = { ...(d.abilSel ?? {}), arma: id };
+        const e = await novo(-4);
+        olha(e);
+        await wait(6);
+        const foi = await mede(e, () => castSelected(p), 95);
+        out.push(`${id} ${foi.toFixed(1)}`);
+        check(`cinza ${id}`, foi > 3 && r.cd.has(id), `${foi.toFixed(1)} de dano, ${lastAct.get(p.id)} (esperado ${clipe})`);
+        if (e.isValid) e.remove();
+        await wait(6);
+      }
+      log("[simdistancia] CINZAS", out.join(", "));
+      {
+        const id = "fendas:arco_longo";
+        inv.clearAll();
+        inv.addItem(new ItemStack("minecraft:arrow", 8));
+        const e = await novo(-4);
+        await poe(id);
+        olha(e);
+        await wait(4);
+        const seco = await mede(e, () => soltaFlecha(p, id, 1), 16);
+        await poe(id, "olho_falcao");
+        inv.addItem(new ItemStack("minecraft:arrow", 8));
+        d.abilSel = { ...(d.abilSel ?? {}), arma: "olho_falcao" };
+        castSelected(p);
+        await wait(20);
+        e.teleport({ x: X + 0.5, y: Y, z: Z - 4 });
+        olha(e);
+        await wait(4);
+        const com = await mede(e, () => soltaFlecha(p, id, 1), 16);
+        check("olho do falcão: +50% e gasta uma carga", Math.abs(com / seco - 1.5) < 0.15 && olhoFalcao.get(p.id)?.n === 3, `${seco.toFixed(1)} > ${com.toFixed(1)}, restam ${olhoFalcao.get(p.id)?.n}`);
+        e.remove();
+      }
+    });
+  } catch (e) {
+    fails++;
+    log("ERRO [simdistancia]", String(e), (e as Error).stack ?? "");
+  }
+  try {
+    for (const e of dim.getEntities({ tags: ["fendas_teste"], location: { x: X, y: Y, z: Z }, maxDistance: 40 })) e.remove();
+    (q as unknown as { disconnect(): void })?.disconnect();
+  } catch {}
+  log(`===== SIM (distancia) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+}
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simdistancia") void run();
+});

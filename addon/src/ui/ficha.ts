@@ -1,4 +1,5 @@
 // Ficha do que se compra: lore curta, o que faz e o que exige. Números e textos de efeito vêm do código, nunca repetidos aqui.
+import { TIROS } from "../combat/tiro_dados";
 import { ItemStack, Player } from "@minecraft/server";
 import { ATTR_NAMES, AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
@@ -44,6 +45,13 @@ const LORE_SKILL: Record<string, string> = {
   sino_quebrado: "Rachou no dia em que tocou para ninguém. Desde então, toca melhor.",
   mil_estocadas: "Ninguém contou até mil. Ninguém ficou para contar.",
   mare_alta: "O mar esqueceu alguma coisa aqui, e às vezes volta para procurar.",
+  flecha_estelar: "Miraram numa estrela uma vez. Ela atirou de volta, e ensinou.",
+  leque_flechas: "Quem não sabe de onde vem o perigo responde a todos os lados.",
+  flecha_ancora: "O chão também sabe segurar a mão de alguém.",
+  salto_falcao: "Recuar é só mirar com os pés.",
+  olho_falcao: "Fecha-se um olho para ver melhor. Poucos perguntam quem abre o outro.",
+  cao_caca: "Provou sangue uma vez e nunca mais aceitou errar.",
+  flecha_partida: "Uma espada que concordou em ser flecha, só desta vez.",
   lamina_vendaval: "Três cortes e um só som.",
   investida_perfurante: "Aponte para onde quer estar. O resto está no caminho.",
   lanca_gancho: "Pescadores do alto usavam isto para trazer de volta quem caía.",
@@ -66,6 +74,15 @@ const LORE_ITEM: Record<string, [string, string?]> = {
   "fendas:runic_axe": ["As runas dizem o nome de uma árvore. Ele nunca a cortou."],
   "fendas:gale_spear": ["Leve demais para o tamanho. O vento carrega metade."],
   "fendas:dawn_mace": ["Pesa mais no escuro."],
+  "fendas:arco_curto": ["Feito para quem atira correndo, e corre de quem errou.", "Puxa rápido e fere pouco. Com a mira presa, a flecha vai no alvo."],
+  "fendas:arco_longo": ["Mais alto que o arqueiro. Já sobreviveu a vários.", "Puxa devagar e fere muito. Com a mira presa, a flecha vai no alvo."],
+  "fendas:mosquete": ["Um trovão que cabe no ombro e pede paciência.", "Um tiro forte e longo, depois a recarga. Usa Balas de Chumbo."],
+  "fendas:bacamarte": ["Não mira. Sugere.", "Acerta todos à frente, muito mais forte de perto. Usa Balas de Chumbo."],
+  "fendas:pistola": ["A última palavra de muita conversa.", "Tiro médio com recarga curta. Usa Balas de Chumbo."],
+  "fendas:rifle_bobina": ["Os Forjados o chamam de 'argumento contínuo'.", "Três disparos de raio que atravessam os inimigos. Usa Células de Raio."],
+  "fendas:repetidor": ["Conta até vinte e quatro mais rápido que qualquer professor.", "Segure para atirar sem parar. Usa Balas de Chumbo."],
+  "fendas:bala_chumbo": ["Pequena, cinza e muito decidida.", "Munição do mosquete, do bacamarte, da pistola e do repetidor."],
+  "fendas:celula_raio": ["Se zumbir, está cheia. Se não zumbir, não chegue perto para conferir.", "Munição do Rifle de Bobina."],
   "fendas:pergaminho": ["Papel que se desfaz depois de lido."],
   "fendas:fragmento_fenda": ["Um caco de lugar nenhum. É morno, como algo que acabou de ser solto.", "Abre a passagem para o Arquipélago Celeste e de volta."],
   "fendas:cristal_brisa": ["Encoste no ouvido: tem alguém assobiando lá dentro.", "Paga a troca de Origem no Santuário e a troca de ofício de Mestre."],
@@ -154,7 +171,7 @@ function fichaItem(p: Player, id: string): string {
   return out.join("\n");
 }
 /** igual ao WEAPON() de scripts/gen_assets.py; o jogo não expõe este número ao script */
-export const DANO: Record<string, number> = { "fendas:celeste_sword": 10, "fendas:runic_axe": 9, "fendas:gale_spear": 10, "fendas:dawn_mace": 10 };
+export const DANO: Record<string, number> = { "fendas:celeste_sword": 10, "fendas:runic_axe": 9, "fendas:gale_spear": 10, "fendas:dawn_mace": 10, ...Object.fromEntries(Object.entries(TIROS).map(([k, t]) => [k, t.dano])) };
 
 /** `o` = id de item, "chave:<nível>" ou "skill:<id>" */
 export const ficha = (p: Player, o: string) => (o.startsWith("skill:") ? fichaSkill(p, o.slice(6)) : fichaItem(p, o));

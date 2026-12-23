@@ -31,6 +31,9 @@ import { startAto1 } from "./quests/ato1";
 import { startReactions } from "./combat/reactions";
 import "./classes/cinzas";
 import "./classes/cinzas2";
+import "./classes/cinzas3";
+import { dispara, startDistancia } from "./combat/distancia";
+import { TIROS } from "./combat/tiro_dados";
 import "./classes/proprias";
 import { ABILITIES, castSelected, cycleAbility, handSet, nativeUse, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
@@ -200,6 +203,15 @@ system.beforeEvents.startup.subscribe((ev) => {
       cheatsRequired: false,
     },
     (origin) => asPlayer(origin, (p) => kitCinzas(p))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:tiro",
+      description: "Entrega os arcos com as Cinzas novas, as armas de fogo e a munição (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+    },
+    (origin) => asPlayer(origin, (p) => kitTiro(p))
   );
   cr.registerCommand(
     {
@@ -379,6 +391,23 @@ export const KIT_CINZAS: [string, string][] = [
   ["mil_estocadas", "fendas:gale_spear"],
   ["mare_alta", "minecraft:trident"],
 ];
+export const CINZAS_ARCO = ["flecha_estelar", "leque_flechas", "flecha_ancora", "salto_falcao", "olho_falcao", "cao_caca", "flecha_partida"];
+export function kitTiro(p: Player) {
+  const inv = p.getComponent("minecraft:inventory")!.container;
+  const guarda = (it: ItemStack) => {
+    const resto = inv.addItem(it);
+    if (resto) p.dimension.spawnItem(resto, p.location);
+  };
+  semRequisito.add(p.id);
+  for (const id of Object.keys(TIROS).filter((k) => TIROS[k].municao)) guarda(new ItemStack(id, 1));
+  CINZAS_ARCO.forEach((id, i) => {
+    const it = new ItemStack(["fendas:arco_longo", "fendas:arco_curto", "minecraft:bow"][i % 3], 1);
+    engrave(it, id, ABILITIES.get(id)?.name ?? id);
+    guarda(it);
+  });
+  for (const [id, n] of [["minecraft:arrow", 64], ["fendas:bala_chumbo", 64], ["fendas:celula_raio", 32]] as [string, number][]) guarda(new ItemStack(id, n));
+  msg(p, "§eArcos, armas de fogo e munição entregues. Agachar + usar solta a Cinza do arco.");
+}
 export function kitCinzas(p: Player) {
   const inv = p.getComponent("minecraft:inventory")!.container;
   const guarda = (it: ItemStack) => {
@@ -466,6 +495,7 @@ export function onItemUse(p: Player, typeId: string) {
       if (hs?.set !== "arma" || !d.cls) break;
       if (nativeUse(p, hs.kind)) {
         if (p.isSneaking) castSelected(p);
+        else if (TIROS[typeId]?.municao) dispara(p, typeId);
       } else tryTech(p);
       break;
     }
@@ -621,6 +651,7 @@ function start() {
   started = true;
   startCombat();
   startProjectiles();
+  startDistancia();
   startVfx();
   startVitrine();
   startSoulbound();

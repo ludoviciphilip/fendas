@@ -10,12 +10,13 @@ import { RACE_BY_ID } from "../races/defs";
 import { weaponKind } from "../build/scaling";
 import { BLADE, MEDIDA } from "./blade_paths";
 import { actNow, playHold } from "./anim";
+import { TIROS, mirando } from "./tiro_dados";
 import { lockTarget } from "./lockon";
 import { ASSINATURA } from "./assinatura";
 import { getCameraMode } from "../core/camera";
 import { setWeaponLight } from "../core/light";
 
-export const PFX: Record<string, string> = { sword: "s", dagger: "d", halberd: "h", axe: "a", mace: "m", spear: "sp", trident: "t", fists: "f" };
+export const PFX: Record<string, string> = { sword: "s", dagger: "d", halberd: "h", axe: "a", mace: "m", spear: "sp", trident: "t", fists: "f", bow: "ar", gun: "g" };
 
 // ---------------- estilos de encantamento ----------------
 export type Draw = (id: string, pos: Vector3, o: FxOpts) => void;
@@ -193,6 +194,7 @@ function bladeNow(p: Player, hold: string): number[] | undefined {
 
 // ---------------- postura ----------------
 const holdNow = new Map<string, string>();
+const usando = new Set<string>(); // arco comum com a corda puxada
 function wantedHold(p: Player, fam: string | undefined): string {
   if (!fam) return "none";
   if (p.isSleeping || p.isSwimming || p.isGliding || p.isFlying) return "none";
@@ -202,6 +204,12 @@ function wantedHold(p: Player, fam: string | undefined): string {
   const r = getRT(p);
   const t = now();
   const fight = !!lockTarget(p) || t - r.lastCombat < 140 || t - r.lastSwingTick < 140;
+  if (fam === "bow" || fam === "gun") {
+    const id = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId ?? "";
+    const q = TIROS[id]?.pf ?? "ar";
+    if (id === "minecraft:crossbow" || usando.has(p.id)) return "none"; // a pose do próprio jogo
+    return t < (mirando.get(p.id) ?? 0) ? `hold_${q}_mira` : fight ? `hold_${q}_guard` : `hold_${q}_descanso`;
+  }
   const pf = PFX[fam];
   if (r.carga >= 4) return `${pf}_charge`; // só cresce em armas com golpe carregado
   if (fam === "fists") return fight ? "hold_f_guard" : "none";
@@ -209,11 +217,14 @@ function wantedHold(p: Player, fam: string | undefined): string {
 }
 function familyOf(item: ItemStack | undefined): string | undefined {
   const k = weaponKind(item);
-  return k && k !== "bow" ? k : undefined; // blocos, ferramentas, arcos: postura vanilla
+  return k || undefined; // blocos e ferramentas: postura vanilla
 }
 
 const LIGHT_BY_STYLE: Record<string, number> = { fogo: 12, sagrado: 11, raio: 9, arcano: 8, gelo: 7, agua: 6, veneno: 6, sorte: 5 };
 export function startWeaponFx() {
+  world.afterEvents.itemStartUse.subscribe((ev) => void (ev.itemStack?.typeId === "minecraft:bow" && usando.add(ev.source.id)));
+  world.afterEvents.itemStopUse.subscribe((ev) => void usando.delete(ev.source.id));
+  world.afterEvents.playerLeave.subscribe((ev) => void usando.delete(ev.playerId));
   setWeaponLight((p) => {
     try {
       const it = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
