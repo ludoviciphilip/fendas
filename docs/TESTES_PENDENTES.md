@@ -340,3 +340,11 @@ animadas, cabelo sem entrar no corpo e VFX nas auréolas. Corpo sem armadura con
 - [ ] Longo solto, trança, rabo de cavalo e ondulado: correr, pular, olhar para baixo, para cima e para os lados. Ainda entra no corpo ou na capa?
 - [ ] O balanço está leve demais ou exagerado?
 - [ ] Auréolas do Penitente e do Sol Morto, nos dois cortes: brilho, giro, de dia e de noite, e com cabelo.
+
+Retorno do Luis na 0.13.44 (vídeo das 19h18): VFX "bem bonitos, mas brilham pouco no escuro"; balanço bom; rabo de cavalo e longo solto com
+defeito na auréola e no movimento das mechas; o restante "muito bom".
+
+## 0.13.45: brilho no escuro e cabelo com auréola (em teste na cópia)
+- [ ] Auréolas e partes acesas das armaduras, de noite: brilham o bastante? A luz em volta incomoda?
+- [ ] Rabo de cavalo e longo solto com `sol_morto f` e `catedral f`: ainda furam o disco?
+- [ ] Longo solto correndo, sem armadura: as mechas ainda se separam?
