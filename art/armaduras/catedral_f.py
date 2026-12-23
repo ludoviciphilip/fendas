@@ -1,9 +1,10 @@
 """Catedral, corte feminino: baile gótico. Saia em cúpula de vitral vermelho com traçado de ouro, corpete de arcos, mangas de
 marfim, venda dourada e a rosácea redonda presa à nuca por uma haste."""
 import math
+import numpy as np
 from kit import *
 
-O, OE, OC = "ab8a38", "6b5320", "d8b95c"                  # ouro velho
+O, OE, OC = "8f7238", "57431f", "b39450"                  # ouro velho
 CHUMBO, ESCURO, PEDRA = "240a10", "2e2620", "4a4035"
 R1, R2, R3, R4 = "c4203e", "96102c", "e8424c", "6d0b22"  # vidro
 oiro, oiro2 = placa(O, OE, .10, 7), placa(OC, O, .08, 9)
@@ -17,44 +18,118 @@ def vidro(x, y, sem):
     return (cor, True) if k > .82 and k < .9 else cor
 
 
-def janelas(n, sem=0, rosa=True, rodape=1):
-    """face de um pano da saia: `n` janelas ogivais altas; fio de ouro na moldura e vidro vermelho no resto"""
-    def p(f, u, v, W, H):
-        if f == "up": return tom(hexc(O), .1 if (u + v) % 3 else -.25)
-        if f == "down": return hexc(ESCURO)
-        if f in ("east", "west"): return hexc(O) if v in (0, H - 1) else hexc(OE)
-        if v == 0: return hexc(OC)
-        if v >= H - rodape: return hexc(O)
-        lw = W / n
-        i = min(n - 1, int(u / lw))
-        a, b = round(i * lw), round((i + 1) * lw)
-        x, w = u - a, b - a
-        d = min(x, w - 1 - x)
-        if d == 0: return hexc(OC) if x == 0 else hexc(OE)
-        arco = max(0, 3 - d)                                # ogiva: os cantos de cima são de ouro
-        if v <= arco: return hexc(O)
-        meio = (w - 1) / 2
-        if abs(x - meio) < .6:                              # mainel: fio de ouro embaixo do losango
-            return hexc(O) if rosa and v < 6 else hexc(CHUMBO)
-        if rosa:
-            if abs(x - meio) + abs(v - 3) <= 1.6: return hexc(O)
-            if v == 7: return hexc(O)
-            if v == 8 or (v == 6 and d == 1): return hexc(CHUMBO)
-        return vidro(int(x > meio), (v + 1) // 4, sem + i)
-    return p
+# ---- o vitral da saia, desenhado à mão (um gomo de largura; as linhas seguem a altura no mundo)
+CORES = {"o": O, "O": OC, "d": OE, "k": "12090b", "R": "bc1a34", "V": "761026", "r": "dc5a76", "p": "2b221c", "P": "453a2e"}
+CUPULA = (                      # (y de cima, y de baixo, desenho)
+    (12.9, 10.5, ["OOOOOOOOOOO",                       # cinta: pedra escura com nervuras de ouro
+                  "opPpokopPpo",
+                  "opPpokopPpo",
+                  "oppoOrOoppo",
+                  "OOOOOOOOOOO"]),
+    (10.5, 7.5,  ["dddoooooddd",                       # fileira pequena de arcos
+                  "ddokkkkkodd",
+                  "dokRRkRRkod",
+                  "okRRRkRRRko",
+                  "okRRRkRRRko",
+                  "okVVVkVVVko",
+                  "OOOOOOOOOOO"]),
+    (7.5, 1.2,   ["dddddOddddd",                       # fileira grande: ogiva, rosa e duas lancetas
+                  "ddddOkOdddd",
+                  "ddOOkRkOOdd",
+                  "dOkkRRRkkOd",
+                  "OkRRRkRRRkO",
+                  "okRRkrkRRko",
+                  "okRRRkRRRko",
+                  "okRRRkRRRko",
+                  "okkkkkkkkko",
+                  "okRRRkRRRko",
+                  "okRRRkRRRko",
+                  "okRRRkRRRko",
+                  "okVRRkRRVko",
+                  "okVVVkVVVko",
+                  "okkkkkkkkko"]),
+    (1.2, .25,   ["OOOOOOOOOOO",                       # soco de pedra
+                  "opPPpOpPPpo"]),
+)
+PERFIL = ((12.9, 4.8), (10.5, 7.0), (7.5, 8.6), (4.0, 9.6), (.25, 10.0))     # (altura, meia-largura): a curva da cúpula
+GOMOS = 12
 
 
-def telhado(sem=0):
-    """faixa de cima da cúpula: pedra escura com nervuras de ouro em pé"""
-    def p(f, u, v, W, H):
-        if f == "up": return tom(hexc(O), -.1)
-        if f == "down": return hexc(ESCURO)
-        if v in (0, H - 1): return hexc(OC) if v == 0 else hexc(O)
-        k = (u + sem) % 4
-        if k == 0: return hexc(O)
-        if k == 1: return hexc(OE)
-        return hexc(CHUMBO) if H > 4 and v == H // 2 else hexc(ESCURO if v > H // 2 else PEDRA)
-    return p
+def cor_cupula(t, y, gomo):
+    """t = -1..1 através do gomo, y = altura no mundo"""
+    for y1, y0, arte in CUPULA:
+        if y >= y0 or y0 == .25: break
+    l = arte[min(len(arte) - 1, max(0, int((y1 - y) / (y1 - y0) * len(arte))))]
+    ch = l[min(10, max(0, int((t + 1) / 2 * 11)))]
+    if abs(t) > .84: ch = "O" if t < 0 else "d"                    # a nervura entre dois gomos
+    cor = hexc(CORES[ch])
+    if ch in "RrV" and gomo % 2: cor = tom(cor, -.14)
+    return (cor, True) if ch == "r" else cor
+
+
+def cupula(A):
+    """doze gomos planos por andar, cada um inclinado na curva; o furo da textura recorta o trapézio"""
+    def anel(y, r, ang):                                   # vértice do dodecágono (achatado em z) no ângulo `ang`
+        R = r / math.cos(math.pi / GOMOS); kz = .72 if y < 10 else .66
+        return np.array([R * math.sin(ang), y, -R * kz * math.cos(ang)])
+    faixas = [(a, b, cor_cupula, 0) for a, b in zip(PERFIL, PERFIL[1:])]
+    faixas += [((7.9, 8.5), (7.1, 8.9), moldura, .3), ((1.2, 9.99), (.25, 10.15), moldura, .3)]    # duas cornijas em relevo
+    for (y1, r1), (y0, r0), arte, saliencia in faixas:
+        for g in range(GOMOS):
+            a0, a1 = (g - .5) * 2 * math.pi / GOMOS, (g + .5) * 2 * math.pi / GOMOS
+            Q = [anel(y1, r1 + saliencia, a0), anel(y1, r1 + saliencia, a1), anel(y0, r0 + saliencia, a1), anel(y0, r0 + saliencia, a0)]
+            cx = sum(q[0] for q in Q) / 4
+            lados = [("saia_r", None)] if cx < -.5 else [("saia_l", None)] if cx > .5 else [("saia_r", 1), ("saia_l", -1)]
+            for osso, meio in lados:
+                facho(A, osso, Q, g, meio, .07 if meio == -1 else 0, arte)
+
+
+def moldura(t, y, gomo):
+    """cornija saliente: fio claro, fio escuro"""
+    return hexc(OE) if int((t + 1) * 4) % 4 == 0 else hexc(OC if (y % 1) > .5 else O)
+
+
+def facho(A, osso, Q, gomo, meio, folga, arte=cor_cupula):
+    """caixa fina no plano do gomo Q. `meio` = 1 ou -1: o gomo do meio dividido em dois, com 1,5 px de sobreposição"""
+    ex = Q[2] - Q[3]; ex /= np.linalg.norm(ex)
+    fora = np.cross(Q[3] - Q[0], ex); fora /= np.linalg.norm(fora)
+    centro = sum(Q) / 4
+    if np.dot(fora, centro - [0, centro[1], 0]) < 0: fora = -fora
+    ez = -fora; ey = np.cross(ez, ex)
+    if ey[1] < 0: ex, ey = -ex, -ey
+    pts = [(float(np.dot(q - centro, ex)), float(np.dot(q - centro, ey))) for q in Q]
+    amin, amax = min(p[0] for p in pts) - .12, max(p[0] for p in pts) + .12
+    bmin, bmax = min(p[1] for p in pts) - .12, max(p[1] for p in pts) + .12
+    cima, baixo = (pts[0], pts[1]), (pts[3], pts[2])
+    htop, hbot = sum(p[1] for p in cima) / 2, sum(p[1] for p in baixo) / 2
+    bordas = [sorted((cima[0][0], cima[1][0])), sorted((baixo[0][0], baixo[1][0]))]
+    if meio:                                               # corta pela coordenada x do mundo, para cobrir o outro lado
+        xs = [float((centro + a * ex)[0]) for a in (amin, amax)]
+        lim = [(-.75 * meio - centro[0]) / ex[0], 0]
+        if meio == 1: keep = lambda x: x <= .75
+        else: keep = lambda x: x >= -.75
+    def pintar(f, u, v, W, H):
+        if f not in ("north", "south"): return None
+        a = amax - (u + .5) * (amax - amin) / W if f == "north" else amin + (u + .5) * (amax - amin) / W
+        b = bmax - (v + .5) * (bmax - bmin) / H
+        k = min(1., max(0., (htop - b) / (htop - hbot)))
+        e = bordas[0][0] + (bordas[1][0] - bordas[0][0]) * k
+        d = bordas[0][1] + (bordas[1][1] - bordas[0][1]) * k
+        if a < e - .24 or a > d + .24: return None
+        P = centro + a * ex + b * ey
+        if meio and not keep(P[0]): return None
+        if f == "south": return hexc("2a1116")
+        t = 2 * (a - e) / max(.01, d - e) - 1              # ex aponta para +x na frente: t cresce com o x
+        return arte(t, float(P[1]), gomo)
+    if meio:
+        lim = sorted(((-9 * meio - centro[0]) / ex[0], (.75 * meio - centro[0]) / ex[0]))
+        amin, amax = max(amin, lim[0]), min(amax, lim[1])
+    o = centro + fora * folga
+    R = np.column_stack([ex, ey, ez])
+    rx = math.atan2(R[2, 1], R[2, 2]); ry = math.asin(max(-1, min(1, -R[2, 0]))); rz = math.atan2(R[1, 0], R[0, 0])
+    giro = [round(-math.degrees(rx), 2), round(-math.degrees(ry), 2), round(math.degrees(rz), 2)]
+    A.caixa("calca", osso, (o[0] + amin, o[1] + bmin, o[2] - .1), (o[0] + amax, o[1] + bmax, o[2] + .1), pintar,
+            giro, [float(o[0]), float(o[1]), float(o[2])])
 
 
 def rosacea(f, u, v, W, H):
@@ -110,7 +185,7 @@ def monta(A):
     # ---- elmo: venda de ouro, rosácea e haste na nuca
     def venda(f, u, v, W, H):
         if f in ("up", "down"): return hexc(O)
-        if v == 0: return hexc("f0d57c")
+        if v == 0: return hexc("d2b368")
         if v == H - 1: return hexc(OE)
         return hexc(OC) if v < H * .55 else hexc(O)
     c("elmo", "head", (-5.05, 26.8, -5.2), (5.05, 29.3, -4.8), venda)
@@ -129,74 +204,37 @@ def monta(A):
     c("peito", "body", (-4.35, 20.4, -2.35), (4.35, 24.3, 2.35), colo)
     c("peito", "body", (-2.6, 23.0, -2.95), (2.6, 24.45, -2.4), desenho(["OOOOOOOO", "o.OOOO.o", "  oOOo  "], {"O": OC, "o": O}, base=oiro))
 
-    def corpo(f, u, v, W, H):
+    def justo(f, u, v, W, H):
+        """corpete de ouro velho: barbatanas, flanco na sombra (afina a cintura) e arco sob o busto"""
         if f in ("up", "down"): return hexc(OE)
-        m = abs(u - (W - 1) / 2)
         if v == 0: return hexc(OC)
-        if m < 1: return hexc(O)
-        if int(m) % 4 == 3 or u in (0, W - 1): return hexc(O) if v > 2 else hexc(OC)
-        return hexc(CHUMBO) if (int(m) % 4 == 1 and v % 5 != 4) else hexc(PEDRA if v < H * .5 else ESCURO)
-    c("peito", "body", (-4.45, 12.9, -2.6), (4.45, 20.9, 2.6), corpo)
-    ARCO = ["  OOOO  ", " OOkkOO ", "OOkrrkOO", "OkkrrkkO", "OkkkkkkO", "OOooooOO", "oooooooo"]
-    p("peito", "body", (-4.5, 18.0, -3.55), (-.35, 22.2, -2.65), por(oiro, north=desenho(ARCO, {"O": OC, "o": O, "k": CHUMBO, "r": R2})))
-    c("peito", "body", (-.6, 17.0, -3.7), (.6, 21.0, -2.75), oiro2)
-    c("peito", "body", (-2.3, 13.2, -3.2), (2.3, 17.6, -2.7), por(oiro, north=desenho(
-        ["OOOOOOOOO", "OkkkOkkkO", " OkkOkkO ", " OkkOkkO ", " OkOrOkO ", "  OrrrO  ", "  OOrOO  ", "   OOO   "], {"O": O, "k": CHUMBO, "r": R1}, base=corpo)))
-    c("peito", "body", (-.7, 13.5, -3.55), (.7, 15.3, -3.15), desenho([" OO ", "OrrO", "OrrO", " OO "], {"O": OC, "r": R3}, "r"))
-    p("peito", "body", (-4.3, 14.0, -3.0), (-3.2, 20.0, -2.55), oiro)                # nervuras do flanco
-    c("peito", "body", (-3.4, 15.0, 2.55), (3.4, 23.0, 3.05), por(oiro, south=desenho(
-        ["OOOOOOOOOOOO", "O.....O....O", "OkkO..O..OkO", "  OkO.O.OkO ", "   OkOOOkO  ", "    OkOkO   ", "     OOO    ", "     OOO    ", "    OOOOO   "],
-        {"O": O, "k": CHUMBO}, base=corpo)))
-    c("peito", "body", (-5.0, 12.4, -3.05), (5.0, 13.6, 3.05), oiro2)                # cinto
+        if f in ("east", "west"): return hexc("3a2c18") if u % 3 else hexc(OE)
+        m = abs(u - (W - 1) / 2)
+        cintura = 3.6 + abs(v / max(1, H - 1) - .68) * 6.5          # meia-largura clara em texels: ampulheta
+        if m > cintura: return hexc("3a2c18") if int(m) % 2 else hexc("2a1c14")
+        if m > cintura - 1: return hexc(OC)
+        if f == "south" and m < 1.2: return hexc("4a1018") if v % 2 else hexc(OE)
+        if int(m) % 3 == 2: return hexc(OE)
+        return hexc(O) if v < H * .75 else tom(hexc(O), -.15)
+    c("peito", "body", (-4.4, 12.9, -2.55), (4.4, 21.2, 2.55), justo)
+    p("peito", "body", (-4.3, 18.6, -3.3), (-.3, 21.6, -2.6), desenho(
+        ["OOOOOOOO", "OooooooO", "oodooodo", "doodddoo", " ddddddd"], {"O": OC, "o": O, "d": OE}))
+    c("peito", "body", (-1.7, 15.6, -3.0), (1.7, 19.0, -2.62), por(oiro, north=desenho(
+        ["  OOO  ", " OkRkO ", "OkRrRkO", "ORrOrRO", "OkRrRkO", " OkRkO ", "  OOO  "], {"O": OC, "k": "12090b", "R": R2, "r": R3}, "r", base=justo)))
+    c("peito", "body", (-4.75, 12.5, -3.2), (4.75, 13.5, 3.2), oiro)                  # cinto
 
-    # ---- braços: ombreira de marfim com friso, gola alta de ouro, manga de marfim e punhos
-    p("peito", "rightArm", (-8.4, 22.6, -2.6), (-4.4, 24.7, 2.6), por(marfim, down=oiro))
-    p("peito", "rightArm", (-8.8, 21.8, -2.9), (-4.3, 22.7, 2.9), oiro)
-    p("peito", "rightArm", (-8.55, 24.6, -2.75), (-5.6, 25.3, 2.75), oiro2)
-    p("peito", "rightArm", (-8.35, 20.4, -2.45), (-4.0, 21.9, 2.45), por(liso(ESCURO), north=telhado(0), south=telhado(0), west=telhado(2), east=telhado(2)))
-    p("peito", "rightArm", (-8.2, 12.9, -2.3), (-3.7, 20.5, 2.3), marfim)
-    p("peito", "rightArm", (-8.32, 16.7, -2.42), (-3.64, 17.4, 2.42), oiro)
-    p("peito", "rightArm", (-8.36, 12.4, -2.46), (-3.6, 13.6, 2.46), oiro2)
-    ASA = desenho(["  O", " OO", " Ok", "OOk", "Okk", "Okk", "OOO", "OOO"], {"O": OC, "k": OE})
-    p("peito", "body", (-5.75, 23.0, -2.2), (-4.9, 27.6, -1.0), por(oiro, north=ASA, west=ASA, east=ASA), [0, 0, 7], [-5.3, 23, -1.6])
+    # ---- braços: manga de marfim lisa e colada, punho e um fio de ouro no alto
+    def manga(f, u, v, W, H):
+        if f == "up": return hexc(OC)
+        if f == "down": return hexc(OE)
+        if v in (1, H - 4): return hexc(O)
+        if v >= H - 3: return hexc(OE if v == H - 1 else O)
+        return tom(hexc("d3c7a6"), -.16 if u in (0, W - 1) else .06 if u == 2 else 0)
+    p("peito", "rightArm", (-8.35, 12.9, -2.35), (-3.7, 24.35, 2.35), manga)
 
-    # ---- calça: cúpula de oito lados; metade em cada perna
+    # ---- calça: forro escuro e a cúpula de vitral, da cintura ao chão
     p("calca", "rightLeg", (-4.25, .4, -2.32), (.16, 12.3, 2.32), liso("2a1116", False))
-    c("calca", "body", (-4.75, 11.4, -2.9), (4.75, 12.6, 2.9), oiro)
-
-    def andar(y1, y0, hw, d, th, tinta_frente, tinta_canto, tinta_lado, g):
-        a, b = round(hw * .56, 2), round(d * .5, 2)              # onde a face reta vira o chanfro
-        ang = math.degrees(math.atan2(d - b, hw - a)); L = math.hypot(hw - a, d - b)
-        for osso, s, sem in (("saia_r", -1, 0), ("saia_l", 1, 1)):
-            x0, x1 = sorted((s * .03, s * (a + .15)))
-            c("calca", osso, (x0, y0, -d - g), (x1, y1, -d + th), tinta_frente(sem))
-            c("calca", osso, (x0, y0 + .02, d - th), (x1, y1 - .02, d + g), tinta_frente(sem + 2))
-            x0, x1 = sorted((s * hw, s * (hw - th)))
-            c("calca", osso, (x0 - g, y0 + .04, -b - .15), (x1 + g, y1 - .04, b + .15), por(tinta_lado(sem), east=_de_lado(tinta_lado(sem)), west=_de_lado(tinta_lado(sem))))
-            for z, giro, face in ((-(d + b) / 2, s * ang, "n"), ((d + b) / 2, -s * ang, "s")):
-                mx = s * (a + hw) / 2
-                # caixa fina deitada ao longo do chanfro, com a face de fora na linha do octógono
-                zi = z + (th / 2) * (1 if face == "n" else -1) * math.cos(math.radians(ang))
-                xi = mx - s * (th / 2) * math.sin(math.radians(ang))
-                c("calca", osso, (xi - L / 2 - .1, y0 + .06, zi - th / 2), (xi + L / 2 + .1, y1 - .06, zi + th / 2),
-                  tinta_canto(sem + (face == "s") * 2), [0, round(giro, 2), 0], [xi, (y0 + y1) / 2, zi])
-
-    andar(12.35, 10.6, 5.35, 3.6, 1.2, lambda s: telhado(s), lambda s: telhado(s + 1), lambda s: telhado(s + 2), 0)
-    andar(10.8, 7.2, 7.5, 5.1, 2.4, lambda s: janelas(1, 10 + s, False, 0), lambda s: janelas(1, 20 + s, False, 0), lambda s: janelas(2, 30 + s, False, 0), .03)
-    andar(7.4, 1.2, 9.9, 6.8, 2.8, lambda s: janelas(1, 40 + s), lambda s: janelas(1, 50 + s), lambda s: janelas(2, 60 + s), 0)
-
-    def rodape(s):
-        def p_(f, u, v, W, H):
-            if f == "up": return hexc(O)
-            if v == 0 or u % 7 == 0: return hexc(OC)
-            if v == 1: return hexc(O)
-            return hexc(PEDRA) if (u // 3 + v) % 2 else hexc(ESCURO)
-        return p_
-    andar(1.35, .2, 10.0, 7.0, 1.1, rodape, rodape, rodape, .05)
-    # contrafortes nos vértices do andar de baixo e pináculos curtos no de cima
-    for x, z in ((-9.8, -3.4), (-5.5, -6.85), (-9.8, 3.4), (-5.5, 6.85)):
-        for osso, s in (("saia_r", 1), ("saia_l", -1)):
-            c("calca", osso, (s * x - .45, .25, z - .45), (s * x + .45, 7.9, z + .45), oiro)
+    cupula(A)
 
     # ---- botas: sapato de marfim e ouro, quase todo sob a saia
     p("bota", "rightLeg", (-4.45, .1, -2.6), (-.16, 5.0, 2.6), marfim)
