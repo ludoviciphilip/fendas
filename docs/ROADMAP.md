@@ -164,6 +164,9 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   As quatro saíram do Mercador na 0.13.20: agora só vêm de recompensa de dungeon.
 - **Técnicas próprias feitas na 0.13.20:** Queda da Estrela, Despertar da Pedra, Passo do Vendaval e Primeira Luz. Falta dar animação própria
   às Cinzas de Guerra que já existiam e modelo 3D à Lança dos Ventos e à Maça da Aurora.
+- **Lança e maça (Luis, 2026-12-23):** Lança dos Ventos L2; Maça da Aurora M1 com um sol pequeno no topo. As comuns seguem a família aprovada.
+- **Efeitos em entidade (0.13.21):** malhas com textura desenhada quadro a quadro (`gen_vfx.py`, `core/vfx.ts`), pedido do Luis a partir de um
+  vídeo de referência. Piloto no Passo do Vendaval; se aprovado, vai para as outras técnicas, as Cinzas de Guerra e a magia da 0.14.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.

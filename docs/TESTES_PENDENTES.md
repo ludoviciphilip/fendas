@@ -160,3 +160,10 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Excesso de partículas: dá para ver o inimigo? O jogo engasga, principalmente com mais gente?
 - [ ] Cinza de Guerra gravada numa arma especial: agachar + botão direito alterna entre as duas.
 - [ ] As armas especiais saíram do Mercador.
+
+## 0.13.21: efeitos em entidade (piloto na Lança dos Ventos)
+- [ ] O botão direito dispara o Passo do Vendaval, mirando num bloco ou inimigo.
+- [ ] Os cortes aparecem virados para a frente, brilham no escuro e trocam de quadro sem piscar.
+- [ ] Tornado, cone de vento e onda no chão: tamanho, duração e velocidade.
+- [ ] Desempenho com os efeitos novos, também com amigos por perto.
+- [ ] Os clarões em bola da Celeste, do Rúnico e da Maça ficaram menores e não tapam o personagem.
