@@ -2,7 +2,7 @@
 """HUD do Fendas no estilo da tela de diálogo: texturas + RP/ui/hud_screen.json.
 
 src/ui/hud.ts manda um título com campos de largura fixa (só ASCII até o campo final). Os cortes aqui e lá precisam bater:
-    fhud: | vida 2 | rastro 2 | mana 2 | stamina 2 | tamanhos 3 (a-d) | fôlego 1 (n/x) | chefes perto 1 (a = nenhum, b, c, d) | textos 16+16+16 | nível 7 | resto livre
+    fhud: | vida 2 | rastro 2 | mana 2 | stamina 2 | tamanhos 3 (a-d) | fôlego 1 (n/x) | textos 16+16+16 | nível 7 | resto livre
 Nenhum campo pode COMEÇAR com dígito: o cliente transforma o pedaço em número e ele some do texto e das contas (visto em jogo,
 barras vazias). Por isso o preenchimento é um código de duas letras (aa = 0 ... dw = 100) que escolhe a textura hud_f_<código>,
 e os números vêm depois do nome da barra.
@@ -16,10 +16,10 @@ RP = ADDON / "RP"
 TEX = RP / "textures/ui/fendas"
 T = "textures/ui/fendas/"
 MARCA = "fhud:"
-CAMPOS = [("hp", 2), ("lag", 2), ("mp", 2), ("st", 2), ("thp", 1), ("tmp", 1), ("tst", 1), ("exh", 1), ("chefes", 1), ("xhp", 16), ("xmp", 16), ("xst", 16), ("lvl", 7)]
+CAMPOS = [("hp", 2), ("lag", 2), ("mp", 2), ("st", 2), ("thp", 1), ("tmp", 1), ("tst", 1), ("exh", 1), ("xhp", 16), ("xmp", 16), ("xst", 16), ("lvl", 7)]
 COR = {"hp": (0.80, 0.16, 0.20), "mp": (0.27, 0.49, 0.95), "st": (0.42, 0.70, 0.38), "exh": (0.94, 0.43, 0.18), "lag": (0.98, 0.86, 0.58)}
 PASSOS = 100
-BW, LINHA, CHEFE_Y = 240, 24, 64  # barra de chefe: largura, altura de cada uma, distância do alto da tela
+BW, LINHA, CHEFE_Y = 170, 24, 12  # barra de chefe: largura (cabe ao lado da HUD em 427 px), altura de cada uma, distância do alto da tela
 LARGURA = {"a": 84, "b": 104, "c": 126, "d": 150}
 OURO, OURO_ESC, LUZ = (156, 124, 66, 255), (92, 72, 40, 255), (255, 214, 110, 255)
 
@@ -107,7 +107,7 @@ def texturas_chefe():
             k = (1.0, 0.86, 0.74, 0.62, 0.48)[y] * (0.78 + 0.22 * x / im.width)
             im.putpixel((x, y), (int(214 * k), int(38 * k), int(48 * k), 255))
     im.save(TEX / "hud_chefe_vida.png")
-    im = Image.new("RGBA", (BW + 40, 28))
+    im = Image.new("RGBA", (BW + 20, 28))
     for x in range(im.width):
         for y in range(28):
             a = min(1, x / 45, (im.width - 1 - x) / 45) * min(1, y / 8, (27 - y) / 8)
@@ -176,7 +176,7 @@ def chefe():
     return {
         "type": "panel", "size": [BW, LINHA], **canto("top_middle"), "bindings": [da_barra("#bar_visible", "#visible")],
         "controls": [
-            {"veu": {"type": "image", "texture": T + "hud_chefe_veu", "keep_ratio": False, "size": [BW + 40, 28], "offset": [0, -3], "layer": 1, **canto("top_middle")}},
+            {"veu": {"type": "image", "texture": T + "hud_chefe_veu", "keep_ratio": False, "size": [BW + 20, 28], "offset": [0, -3], "layer": 1, **canto("top_middle")}},
             {"nome": {
                 "type": "label", "text": "#bossName", "color": [0.93, 0.84, 0.62], "shadow": True, "layer": 4, "offset": [10, 0], "enable_profanity_filter": True,
                 "size": ["default", "default"], **canto("top_left"), "bindings": [da_barra("#bossName")],
@@ -191,9 +191,9 @@ def chefe():
 
 
 def chefes():
-    """logo abaixo da HUD, no centro; a grade do jogo cresce para baixo"""
+    """canto superior direito, na altura da HUD; duas cabem acima dos ícones de efeito"""
     return {
-        "type": "panel", "size": [BW, LINHA * 6], "offset": [0, CHEFE_Y], **canto("top_middle"),
+        "type": "panel", "size": [BW, LINHA * 6], "offset": [-9, CHEFE_Y], **canto("top_right"),
         "controls": [{"grade": {
             "type": "grid", "grid_dimension_binding": "#boss_grid_dimension", "grid_item_template": "hud.fendas_chefe", "grid_fill_direction": "vertical",
             "collection_name": "boss_bars", "size": ["100%", "100%"], **canto("top_middle"),
@@ -202,14 +202,11 @@ def chefes():
     }
 
 
-def espaco():
-    """empurra coordenadas e chat para baixo da HUD e das barras de chefe"""
-    c = campo("chefes")
-    linha = lambda n, cond: {f"chefe_{n}": {"type": "panel", "size": ["100%", LINHA], "bindings": [TITULO, ve(cond, "#visible")]}}
-    return {
-        "type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"],
-        "controls": [{"hud": {"type": "panel", "size": ["100%", 60]}}, linha(1, f"(not ({c} = 'a'))"), linha(2, f"(({c} = 'c') or ({c} = 'd'))"), linha(3, f"({c} = 'd')")],
-    }
+def reserva():
+    """Mantém carregados todos os níveis das barras. Sem isto, cada nível novo podia aparecer vazio até a textura carregar,
+    e a stamina, que muda muito rápido, piscava. Ficam escondidos atrás do medalhão."""
+    return {"type": "panel", "size": [1, 1], "offset": [20, 20], "layer": 1, **canto("top_left"), "controls": [
+        {f"nivel_{codigo(n)}": {"type": "image", "texture": f"{T}hud_f_{codigo(n)}", "keep_ratio": False, "size": [1, 1], "layer": 1}} for n in range(PASSOS + 1)]}
 
 
 def tela():
@@ -227,6 +224,7 @@ def tela():
             "bindings": [TITULO, ve(f"(not {marcado})", "#visible")],
             "controls": [
                 {"veu": {"type": "image", "texture": T + "hud_veu", "keep_ratio": False, "size": [260, 60], "layer": 1, "offset": [0, -2], **canto("top_left")}},
+                {"reserva": reserva()},
                 {"medalhao": {
                     "type": "image", "texture": T + "hud_medalhao", "size": [40, 40], "layer": 4, **canto("top_left"),
                     "controls": [{"nivel": {
@@ -251,7 +249,7 @@ def tela():
         "root_panel/boss_health_panel": {"visible": False},
         # o jogo só reserva o espaço do bonequinho enquanto ele aparece; com a HUD ligada, coordenadas e chat descem por conta dela
         "root_panel/chat_stack": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"fendas_espaco": {
-            **espaco(), "bindings": [TITULO, ve(f"(not {marcado})", "#visible")],
+            "type": "panel", "size": ["100%", 60], "bindings": [TITULO, ve(f"(not {marcado})", "#visible")],
         }}]}]},
         "root_panel/chat_stack/paper_doll_padding": {"modifications": [
             {"array_name": "bindings", "operation": "insert_back", "value": TITULO},

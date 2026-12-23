@@ -116,8 +116,13 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] A barra não atrapalha a visão nem os avisos, também no Switch 2.
 
 ## 0.13.15
-- [ ] Descanso da espada fora de luta: braço solto, lâmina baixa. Parado, andando, correndo e pulando; a ponta não entra no chão.
-- [ ] Guarda em luta mais fechada; os golpes voltam para ela sem salto.
+- [x] (Luis, 23/12) Descanso da espada fora de luta: braço solto, lâmina baixa. Parado, andando, correndo e pulando; a ponta não entra no chão.
+- [x] (Luis, 23/12) Guarda em luta mais fechada; os golpes voltam para ela sem salto.
 - [ ] Primeira pessoa: a espada não muda de lugar ao entrar e sair de luta.
 - [ ] O descanso volta depois de morrer, e os amigos também o veem.
 - [ ] Barra de chefe no alto, abaixo da HUD; coordenadas e chat descem para não cruzar com ela.
+
+## 0.13.16
+- [ ] Barra de chefe no canto superior direito, na altura da HUD; com dois chefes, não cobre os ícones de efeito.
+- [ ] A stamina não pisca mais ao recarregar.
+- [ ] Espadas de madeira, pedra, cobre, ouro, diamante e netherite: na mão, no inventário e à noite.

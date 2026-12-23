@@ -86,6 +86,1236 @@
     }
    },
    {
+    "reserva": {
+     "type": "panel",
+     "size": [
+      1,
+      1
+     ],
+     "offset": [
+      20,
+      20
+     ],
+     "layer": 1,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "controls": [
+      {
+       "nivel_aa": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_aa",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ab": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ab",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ac": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ac",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ad": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ad",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ae": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ae",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_af": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_af",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ag": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ag",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ah": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ah",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ai": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ai",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_aj": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_aj",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ak": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ak",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_al": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_al",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_am": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_am",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_an": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_an",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ao": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ao",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ap": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ap",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_aq": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_aq",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ar": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ar",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_as": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_as",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_at": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_at",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_au": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_au",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_av": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_av",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_aw": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_aw",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ax": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ax",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ay": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ay",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_az": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_az",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ba": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ba",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bb": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bb",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bc": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bc",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bd": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bd",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_be": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_be",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bf": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bf",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bg": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bg",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bh": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bh",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bi": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bi",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bj": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bj",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bk": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bk",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bl": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bl",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bm": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bm",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bn": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bn",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bo": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bo",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bp": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bp",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bq": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bq",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_br": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_br",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bs": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bs",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bt": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bt",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bu": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bu",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bv": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bv",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bw": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bw",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bx": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bx",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_by": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_by",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_bz": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_bz",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ca": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ca",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cb": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cb",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cc": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cc",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cd": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cd",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ce": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ce",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cf": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cf",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cg": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cg",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ch": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ch",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ci": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ci",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cj": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cj",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ck": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ck",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cl": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cl",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cm": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cm",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cn": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cn",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_co": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_co",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cp": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cp",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cq": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cq",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cr": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cr",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cs": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cs",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ct": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ct",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cu": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cu",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cv": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cv",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cw": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cw",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cx": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cx",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cy": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cy",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_cz": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_cz",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_da": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_da",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_db": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_db",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dc": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dc",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dd": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dd",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_de": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_de",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_df": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_df",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dg": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dg",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dh": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dh",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_di": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_di",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dj": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dj",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dk": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dk",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dl": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dl",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dm": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dm",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dn": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dn",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_do": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_do",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dp": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dp",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dq": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dq",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dr": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dr",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_ds": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_ds",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dt": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dt",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_du": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_du",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dv": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dv",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "nivel_dw": {
+        "type": "image",
+        "texture": "textures/ui/fendas/hud_f_dw",
+        "keep_ratio": false,
+        "size": [
+         1,
+         1
+        ],
+        "layer": 1
+       }
+      }
+     ]
+    }
+   },
+   {
     "medalhao": {
      "type": "image",
      "texture": "textures/ui/fendas/hud_medalhao",
@@ -122,7 +1352,7 @@
          },
          {
           "binding_type": "view",
-          "source_property_name": "(('%.73s' * #hud_title_text_string) - ('%.66s' * #hud_title_text_string))",
+          "source_property_name": "(('%.72s' * #hud_title_text_string) - ('%.65s' * #hud_title_text_string))",
           "target_property_name": "#nivel"
          }
         ]
@@ -281,7 +1511,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.18s' * #hud_title_text_string))",
+                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -416,7 +1646,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.18s' * #hud_title_text_string))",
+                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -551,7 +1781,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.18s' * #hud_title_text_string))",
+                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -686,7 +1916,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.34s' * #hud_title_text_string) - ('%.18s' * #hud_title_text_string))",
+                "source_property_name": "(('%.33s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -804,7 +2034,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.50s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
+                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -911,7 +2141,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.50s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
+                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1018,7 +2248,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.50s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
+                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1125,7 +2355,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.50s' * #hud_title_text_string) - ('%.34s' * #hud_title_text_string))",
+                "source_property_name": "(('%.49s' * #hud_title_text_string) - ('%.33s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1281,7 +2511,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.66s' * #hud_title_text_string) - ('%.50s' * #hud_title_text_string))",
+                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1426,7 +2656,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.66s' * #hud_title_text_string) - ('%.50s' * #hud_title_text_string))",
+                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1571,7 +2801,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.66s' * #hud_title_text_string) - ('%.50s' * #hud_title_text_string))",
+                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1716,7 +2946,7 @@
                },
                {
                 "binding_type": "view",
-                "source_property_name": "(('%.66s' * #hud_title_text_string) - ('%.50s' * #hud_title_text_string))",
+                "source_property_name": "(('%.65s' * #hud_title_text_string) - ('%.49s' * #hud_title_text_string))",
                 "target_property_name": "#numero"
                }
               ]
@@ -1760,7 +2990,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.73s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.72s' * #hud_title_text_string))",
        "target_property_name": "#resto"
       }
      ]
@@ -1771,7 +3001,7 @@
  "fendas_chefe": {
   "type": "panel",
   "size": [
-   240,
+   170,
    24
   ],
   "anchor_from": "top_middle",
@@ -1791,7 +3021,7 @@
      "texture": "textures/ui/fendas/hud_chefe_veu",
      "keep_ratio": false,
      "size": [
-      280,
+      190,
       28
      ],
      "offset": [
@@ -1840,7 +3070,7 @@
      "texture": "textures/ui/fendas/hud_chefe",
      "keep_ratio": false,
      "size": [
-      240,
+      170,
       9
      ],
      "offset": [
@@ -1858,7 +3088,7 @@
      "texture": "textures/ui/fendas/hud_chefe_vida",
      "keep_ratio": false,
      "size": [
-      222,
+      152,
       5
      ],
      "offset": [
@@ -1885,15 +3115,15 @@
  "fendas_chefes": {
   "type": "panel",
   "size": [
-   240,
+   170,
    144
   ],
   "offset": [
-   0,
-   64
+   -9,
+   12
   ],
-  "anchor_from": "top_middle",
-  "anchor_to": "top_middle",
+  "anchor_from": "top_right",
+  "anchor_to": "top_right",
   "controls": [
    {
     "grade": {
@@ -1929,82 +3159,10 @@
     "value": [
      {
       "fendas_espaco": {
-       "type": "stack_panel",
-       "orientation": "vertical",
+       "type": "panel",
        "size": [
         "100%",
-        "100%c"
-       ],
-       "controls": [
-        {
-         "hud": {
-          "type": "panel",
-          "size": [
-           "100%",
-           60
-          ]
-         }
-        },
-        {
-         "chefe_1": {
-          "type": "panel",
-          "size": [
-           "100%",
-           24
-          ],
-          "bindings": [
-           {
-            "binding_name": "#hud_title_text_string",
-            "binding_type": "global"
-           },
-           {
-            "binding_type": "view",
-            "source_property_name": "(not ((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'a'))",
-            "target_property_name": "#visible"
-           }
-          ]
-         }
-        },
-        {
-         "chefe_2": {
-          "type": "panel",
-          "size": [
-           "100%",
-           24
-          ],
-          "bindings": [
-           {
-            "binding_name": "#hud_title_text_string",
-            "binding_type": "global"
-           },
-           {
-            "binding_type": "view",
-            "source_property_name": "(((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'c') or ((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'd'))",
-            "target_property_name": "#visible"
-           }
-          ]
-         }
-        },
-        {
-         "chefe_3": {
-          "type": "panel",
-          "size": [
-           "100%",
-           24
-          ],
-          "bindings": [
-           {
-            "binding_name": "#hud_title_text_string",
-            "binding_type": "global"
-           },
-           {
-            "binding_type": "view",
-            "source_property_name": "((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'd')",
-            "target_property_name": "#visible"
-           }
-          ]
-         }
-        }
+        60
        ],
        "bindings": [
         {

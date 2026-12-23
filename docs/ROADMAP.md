@@ -147,6 +147,10 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   animações usam a medida real. Conferir: primeira pessoa, brilho de encantamento, Switch 2, inimigos que seguram armas e o ícone
   do inventário (muda à parte). O Luis decidiu focar só no Fendas (22/12): o Actions & Stuff deixa de ser restrição. Fluxo: concept, aprovação, modelo.
   Piloto: espada de ferro e Espada Celeste, antes da adaga e da alabarda.
+- **Cajados e selos com modelo próprio (Luis, 2026-12-23):** os quatro cajados e os quatro selos entram nos modelos novos. Ideias dele:
+  cajado de **necromancia**, com feitiços novos, e cajado de **familiares**, que ajudam o grupo com bônus. Ainda por planejar com ele:
+  escola e atributos, lista de feitiços, limite de invocados, papel de cada familiar e onde os cajados são encontrados.
+  Espada longa aprovada em 23/12 (modelo, descanso e guarda). Próximos: machado (modelo e animações), adaga, alabarda.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.

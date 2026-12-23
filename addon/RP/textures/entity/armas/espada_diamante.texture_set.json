@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "espada_diamante",
+  "metalness_emissive_roughness": "espada_diamante_mer"
+ }
+}

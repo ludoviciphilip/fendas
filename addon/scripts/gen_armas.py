@@ -53,6 +53,15 @@ ARMAS = {
     "espada_celeste": {"item": "fendas:celeste_sword", "punho": 69, "fundo": celeste, "ponta": 23.0, "icone": "celeste_sword", "metal": 170, "brilha": True},
 }
 
+# mesma forma da de ferro (art/armas/materiais.py): item, ícone, brilho metálico, aspereza
+_F = np.asarray(Image.open(ARTE / "espada_ferro_frente.png").convert("RGBA"))
+for _n, (_i, _t, _m, _a) in {
+    "madeira": ("wooden", "wood", 0, 225), "pedra": ("stone", "stone", 0, 205), "cobre": ("copper", "copper", 150, 115),
+    "ouro": ("golden", "gold", 200, 80), "diamante": ("diamond", "diamond", 60, 50), "netherite": ("netherite", "netherite", 130, 110),
+}.items():
+    ARMAS[f"espada_{_n}"] = {"item": f"minecraft:{_i}_sword", "punho": 69, "fundo": lambda S, j, i: ferro(_F, j, i), "ponta": 21.0,
+                             "icone": f"{_t}_sword", "metal": _m, "aspereza": _a}
+
 
 def caixas(S, fundo):
     """retângulos máximos de mesma espessura"""
@@ -147,7 +156,7 @@ def modelo(nome, A):
             if not p[3]: continue
             c, cinza = cor(p), int(max(p[:3])) - int(min(p[:3])) < 45
             luz = A.get("brilha") and c in ("ciano", "noite")
-            mer[y, x] = (A["metal"] if cinza or c == "ouro" else 0, (230 if c == "ciano" else 60) if luz else 0, 105 if cinza or c == "ouro" else 215)
+            mer[y, x] = (A["metal"] if cinza or c == "ouro" else 0, (230 if c == "ciano" else 60) if luz else 0, A.get("aspereza", 105) if cinza or c == "ouro" or "aspereza" in A and (y < 60) else 215)
             if luz: glow[y, x] = [*p[:3], 255 if c == "ciano" else 90]
     Image.fromarray(mer).save(T / f"{nome}_mer.png")
     grava(T / f"{nome}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": nome, "metalness_emissive_roughness": f"{nome}_mer"}})
