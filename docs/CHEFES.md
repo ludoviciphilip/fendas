@@ -28,4 +28,4 @@ Modelo: Rei Sitiado (`addon/src/boss/rei_sitiado.ts`, teste `fendas:simrei`).
 | Clériga Corrompida | Ritual que precisa ser interrompido | O altar cura; quebrar os selos em volta para voltar a feri-la |
 | Guardião de Gelo | Lento e imenso, terreno escorregadio | O chão congela em anéis e só sobra um caminho seguro por vez |
 | Devorador da Selva | Puxa e prende | Engole um jogador, e o grupo precisa quebrar a postura para soltá-lo |
-| Zéfira | Refazer junto com o Arquipélago (0.15) | A definir com a história |
+| Zéfira | Refazer junto com o Arquipélago (0.16) | A definir com a história |

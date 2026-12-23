@@ -89,7 +89,7 @@ avalia os demais contra os concepts e monta a fila. Nomes e durações das anima
 **Decisões do grupo (21/12):** a 0.11 sai inteira de uma vez (sem fatias), com calma; vilarejos raros
 (~1 a cada 1500 blocos, cada um é uma descoberta); ordem de construção: Herdeiros e Feéricos primeiro.
 
-**Fora da 0.11:** segundo Reino (fica para 0.16), sistema de facções em guerra.
+**Fora da 0.11:** segundo Reino (fica para 0.17), sistema de facções em guerra.
 
 ## Povos errantes e raças novas (pedido do grupo, 21/12)
 **Decidido com o Luis (21/12):**
@@ -151,22 +151,22 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   cajado de **necromancia**, com feitiços novos, e cajado de **familiares**, que ajudam o grupo com bônus. Ainda por planejar com ele:
   escola e atributos, lista de feitiços, limite de invocados, papel de cada familiar e onde os cajados são encontrados.
   Espada longa aprovada em 23/12 (modelo, descanso e guarda). Próximos: machado (modelo e animações), adaga, alabarda.
-- **Sistema de magia completo (Luis, 2026-12-23):** visão, viabilidade e propostas em `docs/MAGIA.md`. Fica na 0.14. Necromancia malvista
+- **Sistema de magia completo (Luis, 2026-12-23):** visão, viabilidade e propostas em `docs/MAGIA.md`. Fica na 0.15. Necromancia malvista
   por alguns povos e familiares conquistados no mundo: decididos.
-- **Divisão aprovada (Luis, 2026-12-23):** a 0.13 é o combate físico; a 0.14 é o mágico, com as animações de magias e os modelos de
+- **Divisão aprovada (Luis, 2026-12-23):** a 0.13 é o combate físico; a 0.15 é o mágico, com as animações de magias e os modelos de
   cajados e selos. Machado aprovado em jogo. Machado Rúnico: concept R2; a R3 fica guardada para uma arma de chefe.
 - **Falta para fechar a 0.13:** efeitos por raridade (piloto na 0.13.18), os outros nove tipos de arma, ataque forte segurando o botão e a
   luta modelo do Rei Sitiado.
 - **Técnica própria das armas especiais (Luis, 2026-12-23):** cada arma especial (Celeste, Rúnico, Lança dos Ventos, Maça da Aurora e as
   próximas) tem uma técnica só dela, que já vem na arma. A Cinza de Guerra continua podendo ser gravada, além dela.
-- **Cinzas de Guerra e técnicas de arma ficam na 0.13**, com animação própria: são combate físico. Só as magias vão para a 0.14.
+- **Cinzas de Guerra e técnicas de arma ficam na 0.13**, com animação própria: são combate físico. Só as magias vão para a 0.15.
 - **Dano das especiais (Luis, 2026-12-23):** o Rúnico bater bem mais forte está certo, por ser raro e de fim de aventura; a Celeste deve subir.
   As quatro saíram do Mercador na 0.13.20: agora só vêm de recompensa de dungeon.
 - **Técnicas próprias feitas na 0.13.20:** Queda da Estrela, Despertar da Pedra, Passo do Vendaval e Primeira Luz. Falta dar animação própria
   às Cinzas de Guerra que já existiam e modelo 3D à Lança dos Ventos e à Maça da Aurora.
 - **Lança e maça (Luis, 2026-12-23):** Lança dos Ventos L2; Maça da Aurora M1 com um sol pequeno no topo. As comuns seguem a família aprovada.
 - **Efeitos em entidade (0.13.21):** malhas com textura desenhada quadro a quadro (`gen_vfx.py`, `core/vfx.ts`), pedido do Luis a partir de um
-  vídeo de referência. Aprovado no Passo do Vendaval (Luis, 2026-12-23) e levado às outras três técnicas na 0.13.22. Cinzas de Guerra feitas na 0.13.24. Depois, magia da 0.14. Próximo tipo de arma: katana.
+  vídeo de referência. Aprovado no Passo do Vendaval (Luis, 2026-12-23) e levado às outras três técnicas na 0.13.22. Cinzas de Guerra feitas na 0.13.24. Depois, magia da 0.15. Próximo tipo de arma: katana.
 - **Efeitos nos ataques normais (Luis, 2026-12-23), feito na 0.13.23:** especiais usam cortes desenhados em todos os golpes, com o espetáculo nos
   fortes; comuns, só um fio de aço nos fortes.
 - **Feitos na 0.13.23:** lança e maça, comuns e especiais. Tipos que faltam: espada curta, katana, machadinha, tridente e luvas.
@@ -202,7 +202,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   arcos curto e longo, flecha que vai no alvo preso, mosquete, bacamarte, pistola, Rifle de Bobina, Repetidor a Vapor e sete Cinzas do arco (0.13.30);
   luta modelo do Rei Sitiado (0.13.31, plano dos outros em `docs/CHEFES.md`).
 - **Cinzas por arma (pedido do Luis, 2026-12-23), feito na 0.13.32:** 25 novas. Toda arma tem pelo menos cinco técnicas só dela, para equilibrar com
-  a quantidade de magias da 0.14. Meta para os tipos que faltam (katana, espada curta, machadinha, luvas): nascer já com cinco, sem repetir papel.
+  a quantidade de magias da 0.15. Meta para os tipos que faltam (katana, espada curta, machadinha, luvas): nascer já com cinco, sem repetir papel.
 - **Katana e arsenal (pedido do Luis, 2026-12-23), feito na 0.13.33 e 0.13.34, falta o Luis testar:** katana nos sete materiais, seis Cinzas e a
   Noctâmbula (Inteligência); nove armas marcantes, uma por tipo, cada uma com efeito e técnica próprios (`addon/src/classes/arsenal.ts`). As 14
   especiais têm lugar próprio (`LAR_ESPECIAIS` em `world/dungeons.ts`): a primeira vitória garante uma, depois 35% de chance.
@@ -230,7 +230,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Oito cortes: longo solto, trança no ombro, rabo de cavalo alto, coque com mechas, curto bagunçado, chanel com franja, raspado dos lados, ondulado no ombro.
   Todas as cores, inclusive as de fantasia, livres para todos os povos. Concepts aprovados pelo Luis (2026-12-23): `docs/concept/folha_cabelos.jpg`. Mais cortes e mais personalização ficam para uma atualização futura (decisão do Luis: por ora, só o básico).
   Corte e cor separados. Fluxo: concept, escolha, modelagem. Entra depois dos vestidos, na mesma tela da escolha de corpo.
-- **Criador de personagem (ideia do Luis, 2026-12-23; fora da 0.13, vai para a próxima versão, por decisão dele):** junto com o modelo do jogador por raça. Ao escolher o povo, ajustar cor, rosto,
+- **Criador de personagem (ideia do Luis, 2026-12-23; fica na 0.14, por decisão dele):** junto com o modelo do jogador por raça. Ao escolher o povo, ajustar cor, rosto,
   cabelo, tamanho e detalhes. Proposta, a confirmar: "usar a minha skin" (com cabelo e peças do povo por cima) ou "criar no Fendas" (corpo,
   pele, olhos, rosto e roupa de baixo nossos, no lugar da skin). Rosto por opções prontas, sem controles deslizantes. Tamanho só visual, faixa
   estreita: o `scale` do cliente pode ler uma propriedade; caixa de acerto, alcance e câmera não mudam (a escala é só leitura na API estável).
@@ -241,7 +241,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   próprios, pode brincar bastante nessa customização": no corpo do Fendas, diferença clara e visível também sem armadura (ombros, busto,
   cintura, quadril, braços e pernas), com variações de porte. As armaduras comuns precisam de corte para cada corpo.
 - **Escopo final da 0.13 (Luis, 2026-12-23):** só combate. O criador de personagem inteiro (todos os povos, corpo, rosto, tamanho) e o corte das
-  armaduras comuns por corpo saem para a próxima versão. Cabelos, vestidos e escolha de corpo que já existem ficam. Falta na 0.13:
+  armaduras comuns por corpo saem para a 0.14. Cabelos, vestidos e escolha de corpo que já existem ficam. Falta na 0.13:
   1. Armas: espada curta, machadinha, luvas e golpes só do tridente (hoje usa os da lança), cada tipo com modelos, golpes e cinco técnicas.
   2. Ataque forte segurando o botão de ataque: investigar se a API permite.
   3. Chefes (`docs/CHEFES.md`): teste do Rei Sitiado pelo Luis; depois Capitão Bandido, Clériga, Guardião de Gelo e Devorador.
@@ -252,10 +252,14 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
 - Câmera melhor.
 - Lutas de chefe épicas, no espírito de Elden Ring: fases, partículas e espetáculo.
 
-## 0.14 — "Magia" (decidido com o Luis em 2026-12-23)
+## 0.14 — "Personagem" (decidido com o Luis em 2026-12-23)
+Versão só do criador de personagem, entre o combate e a magia: os seis povos com corpo, rosto e tamanho próprios, e o corte das armaduras comuns
+para cada corpo. Vem antes da Magia para as animações dela já nascerem no corpo novo. Detalhes no item "Criador de personagem", na 0.13.
+
+## 0.15 — "Magia" (decidido com o Luis em 2026-12-23)
 Versão só de magia, depois do combate e antes do Arquipélago, que já nasce pensado para pontes e voo. Plano em `docs/MAGIA.md`.
 
-## 0.15 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
+## 0.16 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Meta de direção de arte (Luis, 2026-12-22):** chegar a uma região nova tem de tirar o fôlego, como em Elden Ring. As referências
 dele ficam em `docs/privado/ref_arquipelago/` (fora do Git, imagens de terceiros). O que elas têm em comum:
 - Um marco gigante visível de quase todo lugar, que orienta e dá vontade de ir.
@@ -280,7 +284,7 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - **Travessia:** correntes de vento que levam de ilha em ilha, planador/asas (impulso por script), montaria alada, e os
   ladrilhos viram uma rede de santuários descobertos (viagem rápida só para onde você já foi).
 - **O Santuário continua o hub seguro** (NPCs, Mercador, Oráculo, Quadro, volta ao Overworld).
-- **A testar no início da 0.15: subdimensões com céu próprio (ideia do grupo, 21/12).** A dimensão em JSON aceita um
+- **A testar no início da 0.16: subdimensões com céu próprio (ideia do grupo, 21/12).** A dimensão em JSON aceita um
   `minecraft:default_biome`, inclusive bioma customizado, que define cor de céu e neblina. Plano:
   - Regiões abertas ficam na mesma dimensão, para manter o voo e o horizonte contínuos. A neblina muda por jogador (`/fog push`).
   - Subdimensão só onde a passagem faz sentido: Picos de Tempestade, Mar de Nuvens, dungeons grandes e arenas de chefe.
@@ -297,12 +301,12 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - Migrar o bestiário inteiro para o Blockbench junto.
 - Mundo principal: como ainda é pré-1.0, o Arquipélago pode ser regenerado do zero nessa versão.
 
-## 0.16 — "Segundo Reino" (já nasce com o Motor de Reino)
+## 0.17 — "Segundo Reino" (já nasce com o Motor de Reino)
 - Nova Fenda e novo Reino (tema a decidir com o grupo: Abismo Submerso, Deserto de Vidro, Floresta Invertida...).
 - Boss do Reino com 3 fases, armas e catalisadores lendários próprios, Era III (nível máximo 50).
 - 6–8 habilidades novas temáticas do Reino.
 
-## 0.17 — "Mundo que reage" + RPG no Overworld
+## 0.18 — "Mundo que reage" + RPG no Overworld
 **Visão (grupo, 21/12):** o Overworld deixa de ser "só a casa" e vira um mundo de RPG de verdade, estilo Skyrim/Elden Ring.
 - Eventos do mundo: invasões a vilarejos, tempestades de Fenda, caravanas, chefes errantes.
 - Crônica do grupo (registro das conquistas) e integração opcional com Discord.
