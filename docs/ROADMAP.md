@@ -161,7 +161,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   próximas) tem uma técnica só dela, que já vem na arma. A Cinza de Guerra continua podendo ser gravada, além dela.
 - **Cinzas de Guerra e técnicas de arma ficam na 0.13**, com animação própria: são combate físico. Só as magias vão para a 0.14.
 - **Dano das especiais (Luis, 2026-12-23):** o Rúnico bater bem mais forte está certo, por ser raro e de fim de aventura; a Celeste deve subir.
-  As quatro saíram do Mercador na 0.13.20: agora só vêm de recompensa de dungeon e chefes.
+  As quatro saíram do Mercador na 0.13.20: agora só vêm de recompensa de dungeon.
 - **Técnicas próprias feitas na 0.13.20:** Queda da Estrela, Despertar da Pedra, Passo do Vendaval e Primeira Luz. Falta dar animação própria
   às Cinzas de Guerra que já existiam e modelo 3D à Lança dos Ventos e à Maça da Aurora.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.

@@ -49,7 +49,7 @@ function chao(dim: Dimension, q: Vector3): Vector3 {
   }
   return { ...q };
 }
-/** direção no plano: alvo travado primeiro, depois a mira */
+/** direção no plano: alvo travado primeiro; sem ele, o inimigo mais perto à frente da mira; por fim, a própria mira */
 function rumo(p: Player): { dir: Vector3; alvo?: Entity } {
   const t = lockTarget(p);
   if (t && living(t)) {
@@ -57,7 +57,19 @@ function rumo(p: Player): { dir: Vector3; alvo?: Entity } {
     if (Math.hypot(d.x, d.z) > 0.1) return { dir: norm({ x: d.x, y: 0, z: d.z }), alvo: t };
   }
   const a = aimDir(p);
-  return { dir: norm({ x: a.x, y: 0, z: a.z }) };
+  const mira = norm({ x: a.x, y: 0, z: a.z });
+  let melhor: Entity | undefined;
+  let perto = 10;
+  for (const e of enemiesNear(p.dimension, p.location, 10)) {
+    const d = sub(e.location, p.location);
+    const L = Math.hypot(d.x, d.z);
+    if (!living(e) || L < 0.1 || L >= perto || Math.abs(d.y) > 4 || (d.x * mira.x + d.z * mira.z) / L < 0.8) continue;
+    melhor = e;
+    perto = L;
+  }
+  if (!melhor) return { dir: mira };
+  const d = sub(melhor.location, p.location);
+  return { dir: norm({ x: d.x, y: 0, z: d.z }), alvo: melhor };
 }
 function empurra(e: Entity, dir: Vector3, forca: number, alto: number) {
   try {
