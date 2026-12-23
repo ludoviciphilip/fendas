@@ -80,3 +80,10 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] 0.13.10: andar com W voltou ao normal, sem entortar?
 - [ ] 0.13.10: parado, o puxão troca sempre para o lado da tela?
 - [ ] 0.13.10: perto de árvores, a câmera presa e a solta ficam fora das folhas? O giro em volta do personagem incomoda?
+
+## Peso dos golpes (0.13.11, retorno do Felipe)
+- [ ] Dá para sentir quando a espada acerta? A parada está curta, boa ou longa demais?
+- [ ] Clicar rápido não corta mais o golpe no meio: o clique espera a vez. Ficou pesado ou travado?
+- [ ] Som do acerto diferente do som no vazio.
+- [ ] Machado e maça parecem mais pesados que a espada?
+- [ ] Com menos faíscas, ficou mais limpo?
