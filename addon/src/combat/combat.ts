@@ -256,6 +256,11 @@ function attackerPlayer(ev: EntityHurtBeforeEvent): Player | undefined {
   return undefined;
 }
 
+/** os ganchos de dano rodam depois da vida extra: dano somado ali precisa ser dividido por ela, ou sai multiplicado nos fortes */
+export function vidaExtra(e: Entity): number {
+  const v = e.getDynamicProperty("fendas:hpmul");
+  return typeof v === "number" && v > 0 ? v : 1;
+}
 export function isBehind(attacker: Entity, target: Entity) {
   try {
     const tv = target.getViewDirection();

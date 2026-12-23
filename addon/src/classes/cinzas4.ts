@@ -7,7 +7,7 @@ import { ABILITIES, Ability, enemiesAlong, potencia, rayReach, rotateY } from ".
 import { TAU, chao, depois, em, empurra, fere, ocupa, roda, rumo } from "./golpe_util";
 import { leque, rajada, salta } from "./cinzas2";
 import { SKILLS } from "../build/memory";
-import { addPostureExt, getMarks, hurtHooks } from "../combat/combat";
+import { addPostureExt, getMarks, hurtHooks, vidaExtra } from "../combat/combat";
 import { playAct } from "../combat/anim";
 import { tiroTeste } from "../combat/distancia";
 import { mao } from "../combat/golpes";
@@ -123,7 +123,7 @@ hurtHooks.push((ev) => {
     if (n < 5) doses.set(alvo.id, { n, ate: t + 120 });
     else {
       doses.delete(alvo.id);
-      ev.damage += v.dano;
+      ev.damage += v.dano / vidaExtra(alvo);
     }
     system.run(() => {
       if (!alvo.isValid) return;
@@ -1056,12 +1056,13 @@ def({
         const e = enemiesNear(dim, p.location, 18)
           .filter((x) => {
             const v = sub(peito(x), olho), l = Math.hypot(v.x, v.z) || 1;
-            return (v.x * dir.x + v.z * dir.z) / l > 0.985 - Math.min(0.08, 0.12 / l) && rayReach(p, olho, mul(v, 1 / Math.hypot(v.x, v.y, v.z)), l) > l - 1;
+            return (v.x * dir.x + v.z * dir.z) / l > 0.972 - Math.min(0.08, 0.12 / l) && rayReach(p, olho, mul(v, 1 / Math.hypot(v.x, v.y, v.z)), l) > l - 1;
           })
           .sort((a, b) => distXZ(a.location, olho) - distXZ(b.location, olho))[0];
         const fim = e ? peito(e) : add(olho, mul(dir, rayReach(p, olho, dir, 18)));
         line(dim, "fendas:streak", o, fim, 2.6, { color: BRASA, dir: norm(sub(fim, o)), radius: 1.7, size: 0.07, life: 0.14 });
         clarao(p, o, dir, 0.7);
+        if (i % 2 === 0) vfx(dim, "onda_brasa", o, dir, { tam: 0.3 });
         sound(dim, "firework.large_blast", o, 0.8, 1.2 + (i % 3) * 0.1);
         if (!e) return;
         let q = soma.get(e.id);

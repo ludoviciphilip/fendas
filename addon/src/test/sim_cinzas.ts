@@ -11,6 +11,7 @@ import { getRT, maxSt, setClass } from "../combat/state";
 import { TIROS, maoQuente } from "../combat/tiro_dados";
 import { getData } from "../core/data";
 import { dealDamage, distXZ, health, log } from "../core/util";
+import { couracaDe } from "../realm/faixas";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
@@ -63,16 +64,17 @@ async function run() {
         d.abilSel = { ...(d.abilSel ?? {}), arma: id };
         antes?.(L);
         const h0 = L.map((e) => health(e)!.currentValue), m = L.map(mul), p0 = L.map((e) => distXZ(e.location, p.location));
-        let alto = 0, vfxs = 0, perto = 99;
+        let alto = 0, vfxs = 0, perto = 99, junto = 99;
         const alvo0 = L[0] ? { ...L[0].location } : undefined;
         castSelected(p);
         for (let i = 0; i < ticks; i++) {
           await wait(1);
           for (const e of L) if (e.isValid) alto = Math.max(alto, e.location.y - Y);
+          if (L[0]?.isValid) junto = Math.min(junto, distXZ(L[0].location, p.location));
           if (alvo0) perto = Math.min(perto, distXZ(p.location, alvo0));
           if (i % 3 === 0) vfxs = Math.max(vfxs, dim.getEntities({ families: ["fendas_vfx"] }).length);
         }
-        return { L, foi: L.map((e, i) => (h0[i] - (e.isValid ? (health(e)?.currentValue ?? 0) : 0)) * m[i]), p0, p1: L.map((e) => (e.isValid ? distXZ(e.location, p.location) : 0)), alto, vfxs, perto, z: p.location.z - (Z - 6), usou: r.cd.has(id) };
+        return { L, foi: L.map((e, i) => (h0[i] - (e.isValid ? (health(e)?.currentValue ?? 0) : 0)) * m[i]), p0, p1: L.map((e) => (e.isValid ? distXZ(e.location, p.location) : 0)), alto, vfxs, perto, junto, z: p.location.z - (Z - 6), usou: r.cd.has(id) };
       };
       const S = "minecraft:iron_sword", A = "minecraft:iron_axe", G = "fendas:adaga_ferro", H = "fendas:alabarda_ferro", M = "fendas:maca_ferro", LA = "fendas:gale_spear", TR = "minecraft:trident", MO = "fendas:mosquete";
       const danos: string[] = [];
@@ -89,7 +91,7 @@ async function run() {
       await fere("valsa_aco", S, [[0, 2.4]], 40, "arte_valsa", 1, (x) => [x.alto > 0.8, `subiu ${x.alto.toFixed(1)};`]);
       await fere("ciclone_rubro", A, [[0, 2], [2, 0], [0, -2]], 50, "arte_ciclone", 3);
       await fere("leque_punhais", G, [[0, 4]], 26, "arte_punhais", 1);
-      await fere("ceifa_reunida", H, [[0, 6], [1.8, 5]], 32, "arte_ceifa", 2, (x) => [x.p0[0] > 5 && x.p1[0] < 5, `de ${x.p0[0].toFixed(1)} a ${x.p1[0].toFixed(1)};`]);
+      await fere("ceifa_reunida", H, [[0, 6], [1.8, 5]], 32, "arte_ceifa", 2, (x) => [x.p0[0] > 5 && x.junto < 3.6, `de ${x.p0[0].toFixed(1)} a ${x.junto.toFixed(1)};`]);
       await fere("martelo_juizo", M, [[0, 8]], 34, "arte_juizo", 1);
       await fere("abalo", M, [[0, 2.6]], 44, "arte_abalo", 1);
       await fere("lanca_relampago", LA, [[0, 7], [2.5, 9], [-2.5, 10]], 40, "arte_relampago", 3);
@@ -144,6 +146,7 @@ async function run() {
         d.abilSel = { ...(d.abilSel ?? {}), arma: "racha_couraca" };
         castSelected(p);
         await wait(16);
+        log("[simcinzas] racha: saiu", r.cd.has("racha_couraca"), lastAct.get(p.id), "distância", distXZ(c.location, p.location).toFixed(1), "aberta por", (getMarks(c).rachadaAte ?? 0) - system.currentTick, "vida", mul(c), "couraça", couracaDe(c));
         const com = await tira();
         getMarks(c).rachadaAte = 0;
         const depois = await tira();
@@ -239,7 +242,9 @@ async function run() {
           s.lookAtLocation({ x: e.location.x, y: Y + 1.2, z: e.location.z });
           await wait(14);
           const h0 = health(e)!.currentValue;
-          dispara(p, MO);
+          const saiu = dispara(p, MO);
+          if (!saiu) log("[simcinzas] não atirou: carga", tiroTeste.carga.get(tiroTeste.k(p, MO)), "recarga", tiroTeste.recarga.has(p.id), "livre em", r.livreEm - system.currentTick, "mão", eq.getEquipment(EquipmentSlot.Mainhand)?.typeId);
+          else log("[simcinzas] atirou; alvo em", JSON.stringify(e.location), "eu", JSON.stringify(p.location), JSON.stringify(p.getViewDirection()));
           await wait(2);
           return (h0 - health(e)!.currentValue) * mul(e);
         };

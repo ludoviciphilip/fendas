@@ -6,7 +6,7 @@ import { Entity, EntityDamageCause, Player, Vector3, system, world } from "@mine
 import { ABILITIES, Ability, eyeRay, potencia } from "./abilities";
 import { TAU, chao, depois, em, empurra, fere, ocupa, roda, rumo } from "./golpe_util";
 import { SKILLS } from "../build/memory";
-import { addPostureExt, hurtHooks, isBehind } from "../combat/combat";
+import { addPostureExt, hurtHooks, isBehind, vidaExtra } from "../combat/combat";
 import { playAct } from "../combat/anim";
 import { getRT, maxSt } from "../combat/state";
 import { speedTrail } from "../combat/trails";
@@ -109,7 +109,7 @@ hurtHooks.push((ev) => {
   const m = marcas.get(alvo.id);
   if (m && t < m.ate && m.dono === quem.id && isBehind(quem, alvo)) {
     marcas.delete(alvo.id);
-    ev.damage += m.dano;
+    ev.damage += m.dano / vidaExtra(alvo);
     system.run(() => {
       if (!alvo.isValid) return;
       const q = up(alvo.location, 1);
