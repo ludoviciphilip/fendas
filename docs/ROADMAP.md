@@ -216,6 +216,9 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   e o ferreiro faz as peças; as armas continuam caindo direto.
 - **Armaduras, feitas na 0.13.36, falta o Luis testar:** 16 conjuntos (`art/armaduras/`, `scripts/gen_armaduras.py`), dez habilidades, aparência livre
   e ferreiro (`src/realm/armaduras.ts`). O desenho fica no jogador, não no item; por isso o brilho de encantamento não aparece nelas.
+- **Corpo masculino e feminino (ideia do Luis e da namorada, 2026-12-23; proposta, aguarda resposta):** escolha na criação do personagem, só visual.
+  Muda a forma do corpo e o corte das armaduras. Pedido dela: vestidos, versões femininas marcantes; a Rosa Negra é a favorita.
+  Piloto antes: a skin do próprio jogador no corpo novo, inclusive skins do Criador de Personagens. Só depois de o Luis validar a 0.13.36 no jogo.
 - **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
