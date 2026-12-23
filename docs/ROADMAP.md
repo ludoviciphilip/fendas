@@ -245,6 +245,8 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   1. Armas: espada curta, machadinha, luvas e golpes só do tridente (hoje usa os da lança), cada tipo com modelos, golpes e cinco técnicas.
   2. Ataque forte segurando o botão de ataque: investigar se a API permite.
   3. Chefes (`docs/CHEFES.md`): teste do Rei Sitiado pelo Luis; depois Capitão Bandido, Clériga, Guardião de Gelo e Devorador.
+  5. Efeitos dos encantamentos (pedido do Luis, 2026-12-23): refazer os dez estilos de `weaponfx.ts` (hoje só partículas soltas da primeira versão)
+     com as malhas desenhadas de `gen_vfx.py`. A pensar com ele: manter o encantamento do Minecraft ou exigir Inteligência para encantar.
   4. Retoques do Último Dragão (boca) e da Malha (trama); teste em grupo de dificuldade, desempenho e quantidade de efeitos.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
