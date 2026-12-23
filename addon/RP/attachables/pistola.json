@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_pistola"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.pistola_140"
+    "primeira": "animation.fendas_arma.pistola_190"
    },
    "scripts": {
     "animate": [

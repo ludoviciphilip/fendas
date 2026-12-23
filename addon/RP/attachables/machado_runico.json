@@ -17,7 +17,7 @@
     "default": "geometry.fendas_arma_machado_runico"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.machado_85"
+    "primeira": "animation.fendas_arma.machado_95"
    },
    "scripts": {
     "animate": [

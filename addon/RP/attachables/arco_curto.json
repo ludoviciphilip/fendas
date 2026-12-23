@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_arco_curto"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.arco_140",
+    "primeira": "animation.fendas_arma.arco_116",
     "puxa": "animation.fendas_arma.puxa_arco_curto"
    },
    "scripts": {

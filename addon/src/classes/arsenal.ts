@@ -11,6 +11,7 @@ import { PROPRIAS } from "../build/memory";
 import { hurtHooks } from "../combat/combat";
 import { playAct } from "../combat/anim";
 import { mirando } from "../combat/tiro_dados";
+import { pontoDaArma } from "../combat/weaponfx";
 import { speedTrail } from "../combat/trails";
 import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, health, living, mul, norm, now, sound, sub, up } from "../core/util";
@@ -114,8 +115,16 @@ def("bafo_fornalha", "Bafo da Fornalha", "O machado abre a boca e sopra fogo por
   for (let k = 10; k <= 38; k += 4)
     depois(p, k, () => {
       const { dir } = rumo(p);
-      const boca = em(p.location, dir.x * 1.5, 1.35, dir.z * 1.5);
-      vfx(dim, "jato", boca, dir, { tam: 0.98 });
+      const naBoca = () => pontoDaArma(p, 0.88, "fendas:goela_fornalha") ?? em(p.location, dir.x * 1.5, 1.35, dir.z * 1.5);
+      const boca = naBoca();
+      const j = vfx(dim, "jato", boca, dir, { tam: 0.98 });
+      // a chama fica presa à boca do machado enquanto dura, mesmo andando ou virando
+      for (let t = 1; t < 8; t++)
+        depois(p, t, () => {
+          if (!j?.isValid) return;
+          const a = rumo(p).dir;
+          j.teleport(naBoca(), { rotation: { x: 0, y: (Math.atan2(-a.x, a.z) * 180) / Math.PI } });
+        });
       fx(dim, "fendas:embers", em(boca, dir.x * 3, 0, dir.z * 3), { color: BRASA, count: 9, radius: 1.5, size: 0.1 });
       fx(dim, "fendas:smoke", em(boca, dir.x * 5.4, 0.8, dir.z * 5.4), { color: [0.2, 0.17, 0.16, 0.6], count: 2, radius: 0.7, size: 0.5, speed: 0.7 });
       flash(dim, em(boca, dir.x * 2, 0.4, dir.z * 2), 13, 4);

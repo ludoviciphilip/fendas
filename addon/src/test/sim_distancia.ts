@@ -148,6 +148,23 @@ async function run() {
         await wait(6);
       }
 
+      // ---- todo tiro tem projétil visível, que sai da arma e some ao chegar ----
+      for (const [id, tipo] of [["fendas:orgao", "virote"], ["fendas:mosquete", "bala"], ["fendas:pistola", "bala"], ["fendas:rifle_bobina", "raio"], ["fendas:repetidor", "bala"], ["fendas:bacamarte", "estilha"]]) {
+        inv.clearAll();
+        await poe(id);
+        s.lookAtLocation({ x: X + 0.5, y: Y + 1.4, z: Z + 6 });
+        await wait(6);
+        Object.assign(r, { st: maxSt(d), exhaustedUntil: 0, livreEm: 0 });
+        tiroTeste.recarga.delete(p.id);
+        tiroTeste.carga.set(tiroTeste.k(p, id), 1);
+        const saiu = dispara(p, id);
+        const L = dim.getEntities({ type: `fendas:vfx_tiro_${tipo}`, location: p.location, maxDistance: 5 });
+        const longe = L.map((e) => Number(e.getProperty("fendas:longe")));
+        check(`${TIROS[id].nome}: projétil visível`, saiu && L.length === (tipo === "estilha" ? 9 : 1) && longe.every((x) => x > 1), `${L.length} ${tipo}, vai até ${longe.map((x) => x.toFixed(0)).join(" ")}`);
+        await wait(24);
+        check(`${TIROS[id].nome}: o projétil some`, dim.getEntities({ type: `fendas:vfx_tiro_${tipo}` }).length === 0);
+      }
+
       // ---- segurar o botão: o jogo avisa o começo e o fim ----
       for (const id of ["fendas:arco_curto", "fendas:repetidor"]) {
         inv.clearAll();

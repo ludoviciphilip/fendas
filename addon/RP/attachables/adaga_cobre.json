@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_adaga_cobre"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.primeira_140"
+    "primeira": "animation.fendas_arma.curta_175"
    },
    "scripts": {
     "animate": [

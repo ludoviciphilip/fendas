@@ -17,7 +17,7 @@
     "default": "geometry.fendas_arma_sol_morto"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.primeira_80"
+    "primeira": "animation.fendas_arma.primeira_95"
    },
    "scripts": {
     "animate": [

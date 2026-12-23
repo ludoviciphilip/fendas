@@ -9,7 +9,7 @@ import { weaponMult } from "../build/scaling";
 import { getData } from "../core/data";
 import { flash } from "../core/light";
 import { RGBA, add, dealDamage, enemiesNear, fx, line, living, log, mul, norm, now, sound, sub, up } from "../core/util";
-import { vfx } from "../core/vfx";
+import { vfx, voa } from "../core/vfx";
 import { playAct } from "./anim";
 import { addPostureExt, hurtHooks } from "./combat";
 import { mao } from "./golpes";
@@ -230,6 +230,7 @@ function acerta(p: Player, e: Entity, d: number, T: Tiro, dir: Vector3, empurrao
     else e.clearVelocity();
   } catch {}
 }
+const quando = (t: number, f: () => void) => void (t > 0 ? system.runTimeout(f, t) : f());
 /** puxa o gatilho; devolve true se saiu tiro */
 export function dispara(p: Player, id: string): boolean {
   const T = TIROS[id];
@@ -271,26 +272,31 @@ export function dispara(p: Player, id: string): boolean {
     for (let i = 0; i < 9; i++) {
       const r = () => (Math.random() - 0.5) * 0.75;
       const q = norm({ x: dir.x + r(), y: dir.y + r() * 0.6, z: dir.z + r() });
-      fx(dim, "fendas:streak", add(boca, mul(q, 1.5)), { color: FOGO, dir: q, radius: 2.4, size: 0.07, life: 0.14 });
+      voa(dim, "estilha", boca, add(boca, mul(q, rayReach(p, olho, q, T.alcance!))));
     }
     vfx(dim, "onda_aco", boca, dir, { tam: 0.55 });
   } else {
     const dist = (e: Entity) => Math.hypot(e.location.x - olho.x, e.location.z - olho.z);
     let alvos = enemiesAlong(dim, olho, dir, L, 0.55).sort((a, b) => dist(a) - dist(b));
     if (!T.atravessa) alvos = alvos.slice(0, 1);
-    for (const e of alvos) {
-      acerta(p, e, d, T, dir, T.auto ? 0 : 0.5);
-      fx(dim, "fendas:burst", meio(e), { color: corDe(T), count: T.auto ? 5 : 16, speed: 6, size: 0.08 });
-    }
     if (alvos.length && !T.atravessa) fim = Math.min(L, dist(alvos[0]));
     const ponta = add(olho, mul(dir, fim));
-    const reto = norm(sub(ponta, boca));
-    if (T.tipo) {
-      line(dim, "fendas:streak", boca, ponta, 1.4, { color: corDe(T), dir: reto, radius: 1.8, size: 0.16, life: 0.28 });
-      line(dim, "fendas:mote", boca, ponta, 2.2, { color: corDe(T), size: 0.12, life: 0.5, speed: 0.6 });
+    const tipo = T.tipo === "sagrado" ? "virote" : T.tipo ? "raio" : "bala";
+    const chega = voa(dim, tipo, boca, ponta, T.auto ? 0.8 : 1);
+    // o dano sai quando o projétil passa pelo inimigo; o virote do Órgão é o único lento o bastante para se notar
+    for (const e of alvos)
+      quando(Math.round(chega * Math.min(1, dist(e) / Math.max(1, fim))), () => {
+        if (!p.isValid || !living(e)) return;
+        acerta(p, e, d, T, dir, T.auto ? 0 : 0.5);
+        fx(dim, "fendas:burst", meio(e), { color: corDe(T), count: T.auto ? 5 : 16, speed: 6, size: 0.08 });
+        if (T.tipo === "sagrado") vfx(dim, "onda_ouro", meio(e), dir, { tam: 0.45 });
+      });
+    if (tipo === "virote") {
+      // rastro que acende conforme ele passa
+      for (let t = 1; t <= chega; t++) quando(t, () => fx(dim, "fendas:mote", add(boca, mul(sub(ponta, boca), t / chega)), { color: LUZ, count: 3, size: 0.1, life: 0.6, speed: 0.4 }));
       vfx(dim, "onda_ouro", boca, dir, { tam: 0.4 });
-    } else line(dim, "fendas:streak", boca, ponta, T.auto ? 5 : 2.6, { color: FOGO, dir: reto, radius: 1.7, size: 0.05, life: 0.1 });
-    if (!alvos.length && fim < T.alcance! - 0.5) fx(dim, "fendas:burst", ponta, { color: FUMO, count: 7, speed: 3, size: 0.07 });
+    }
+    if (!alvos.length && fim < T.alcance! - 0.5) quando(chega, () => fx(dim, "fendas:burst", ponta, { color: T.tipo ? corDe(T) : FUMO, count: T.tipo ? 14 : 7, speed: 3, size: 0.07 }));
   }
   // clarão, fumaça, estampido
   fx(dim, "fendas:burst", boca, { color: corDe(T), count: T.auto ? 4 : 14, speed: 5, size: 0.09 });

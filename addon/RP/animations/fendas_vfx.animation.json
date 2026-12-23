@@ -2224,6 +2224,90 @@
      ]
     }
    }
+  },
+  "animation.fendas.vfx_tiro_bala": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "deita": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "voa": {
+     "position": [
+      0,
+      "query.life_time * 2400",
+      0
+     ],
+     "scale": "query.life_time * 2400 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas.vfx_tiro_estilha": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "deita": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "voa": {
+     "position": [
+      0,
+      "query.life_time * 1440",
+      0
+     ],
+     "scale": "query.life_time * 1440 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas.vfx_tiro_raio": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "deita": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "voa": {
+     "position": [
+      0,
+      "query.life_time * 2720",
+      0
+     ],
+     "scale": "query.life_time * 2720 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas.vfx_tiro_virote": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "deita": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "voa": {
+     "position": [
+      0,
+      "query.life_time * 992",
+      0
+     ],
+     "scale": "query.life_time * 992 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
+    }
+   }
   }
  }
 }

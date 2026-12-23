@@ -906,6 +906,36 @@ for _s, _p, _k in (("espectro", ESPECTRO, 134), ("coroa", COROA, 138)):
     EFEITOS[f"pilar_{_s}"] = {**EFEITOS["pilar_ceu"], "quadros": coluna(pal=_p, seed=_k + 3)}
 
 
+# Projéteis das armas de fogo (0.13.39): nascem na boca do cano e o próprio cliente os leva, a `voo` blocos por segundo, até `fendas:longe`
+def projetil(nome, N=7, W=24, H=64, seed=150):
+    """de baixo (cauda) para cima (ponta)"""
+    rng = np.random.default_rng(seed); y, x = np.mgrid[0:H, 0:W] + .5; u, f = np.abs(x / W - .5) * 2, (H - y) / H; quadros = []
+    for k in range(N):
+        if nome == "bala":      # chumbo em brasa com a cauda que se desfaz
+            larg = np.where(f > .86, np.sqrt(np.clip(1 - ((f - .86) / .14) ** 2, 0, 1)) * .85, .85 * (f / .86) ** 1.3)
+            c = np.where((u < larg) & (rng.random((H, W)) < .25 + f * 1.1), np.clip(.12 + f * .95 - u * .3, .03, 1), 0); im = pinta(c, BRASA)
+        elif nome == "raio":    # ziguezague que muda a cada quadro
+            z = np.interp(f, np.linspace(0, 1, 9), np.r_[0, rng.uniform(-.55, .55, 7), 0]); d = np.abs((x / W - .5) * 2 - z)
+            im = pinta(np.where(d < .34, np.clip(1.05 - d * 2.4, .05, 1), 0), RAIO)
+        else:                   # virote de luz do Órgão: ponta de lança, haste e vitral na borda
+            larg = np.where(f > .6, (1 - f) / .4 * .95, np.where(f > .52, .95, .2 + .2 * np.sin(f * 26 - k * 1.8) ** 2)); d = u / np.maximum(larg, .02)
+            im = np.asarray(pinta(np.where((d < 1) & (f > .04), np.clip(1.08 - d * .6, .05, 1), 0), OURO)).copy()
+            b = (d < 1) & (d > .7) & (f > .5); vidro = np.array([(214, 62, 72), (74, 128, 232), (122, 70, 200)], np.uint8)
+            im[b, :3] = vidro[((f * 14 + k * .5).astype(int) % 3)[b]]; im = Image.fromarray(im)
+        quadros.append(im)
+    return quadros
+
+
+VOO = {"bala": (150, 3.4, 26), "estilha": (90, 2.4, 14), "raio": (170, 7, 48), "virote": (62, 13, 40)}   # blocos/s, largura e comprimento em px
+for _n, (_v, _l, _c) in VOO.items():
+    _anda = f"query.life_time * {_v * 16}"
+    EFEITOS[f"tiro_{_n}"] = dict(quadros=projetil({"estilha": "bala"}.get(_n, _n)), laco=18, tam=(24, 64), dura=int(46 / _v * 20) + 3, longo=True, bones=[
+        RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}, {"name": "voa", "parent": "deita", "pivot": [0, 0, 0]}]
+        + [pe(f"p{i}", _l, _c, 24, 64, i * 60, pai="voa") for i in range(3)],
+        anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
+              "voa": {"position": [0, _anda, 0], "scale": f"{_anda} < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}})
+
+
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(d, indent=1) + "\n")
@@ -923,7 +953,7 @@ def main():
         dura[n] = E["dura"]
         grava(RP / f"models/entity/fendas_vfx_{n}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
             "identifier": f"geometry.fendas.vfx_{n}", "texture_width": E["tam"][0], "texture_height": E["tam"][1],
-            "visible_bounds_width": 14, "visible_bounds_height": 12, "visible_bounds_offset": [0, 2, 0]}, "bones": E["bones"]}]})
+            "visible_bounds_width": 100 if E.get("longo") else 14, "visible_bounds_height": 100 if E.get("longo") else 12, "visible_bounds_offset": [0, 2, 0]}, "bones": E["bones"]}]})
         rcs[f"controller.render.fendas_vfx_{n}"] = {
             "arrays": {"textures": {"Array.q": [f"Texture.q{k}" for k in range(N)]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
             "textures": [f"Array.q[math.mod(math.floor(query.life_time * {E['laco']}), {N})]" if "laco" in E else f"Array.q[math.min({N - 1}, math.floor(query.life_time * {round((N - 1) / (seg - .05), 2)}))]"]}
@@ -935,7 +965,9 @@ def main():
         grava(BP / f"entities/vfx_{n}.json", {"format_version": "1.21.60", "minecraft:entity": {"description": {
             "identifier": f"fendas:vfx_{n}", "is_spawnable": False, "is_summonable": True, "is_experimental": False, "properties": {
                 "fendas:rola": {"type": "float", "range": [-180.0, 180.0], "default": 0.0, "client_sync": True},
-                "fendas:tam": {"type": "float", "range": [0.1, 6.0], "default": 1.0, "client_sync": True}}},
+                "fendas:tam": {"type": "float", "range": [0.1, 6.0], "default": 1.0, "client_sync": True},
+                **({"fendas:inclina": {"type": "float", "range": [-90.0, 90.0], "default": 0.0, "client_sync": True},
+                    "fendas:longe": {"type": "float", "range": [0.0, 64.0], "default": 40.0, "client_sync": True}} if E.get("longo") else {})}},
             "components": {"minecraft:type_family": {"family": ["fendas_vfx", "inanimate"]}, "minecraft:collision_box": {"width": 0.01, "height": 0.01}, "minecraft:custom_hit_test": {"hitboxes": [{"width": 0.0, "height": 0.0, "pivot": [0, -60, 0]}]}, "minecraft:health": {"value": 1, "max": 1},
                            "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
                            "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:fire_immune": {},
@@ -944,6 +976,7 @@ def main():
     grava(RP / "render_controllers/fendas_vfx.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
     grava(RP / "animations/fendas_vfx.animation.json", {"format_version": "1.8.0", "animations": anims})
     (ADDON / "src/core/vfx_dados.ts").write_text("// gerado por scripts/gen_vfx.py: duração de cada efeito, em ticks\nexport const VFX_DURA = " + json.dumps(dura) + " as const;\n")
+    with open(ADDON / "src/core/vfx_dados.ts", "a") as f: f.write("/** velocidade dos projéteis, em blocos por segundo */\nexport const VFX_VOO = " + json.dumps({n: v[0] for n, v in VOO.items()}) + " as const;\n")
     print("gen_vfx:", ", ".join(f"{n} {len(E['quadros'])} quadros" for n, E in EFEITOS.items()))
 
 

@@ -1,0 +1,35 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_tiro_virote",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/tiro_virote_0",
+    "q1": "textures/entity/vfx/tiro_virote_1",
+    "q2": "textures/entity/vfx/tiro_virote_2",
+    "q3": "textures/entity/vfx/tiro_virote_3",
+    "q4": "textures/entity/vfx/tiro_virote_4",
+    "q5": "textures/entity/vfx/tiro_virote_5",
+    "q6": "textures/entity/vfx/tiro_virote_6"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_tiro_virote"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_tiro_virote"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_tiro_virote"
+   ]
+  }
+ }
+}

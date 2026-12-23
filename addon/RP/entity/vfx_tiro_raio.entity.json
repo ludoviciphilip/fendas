@@ -1,0 +1,35 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_tiro_raio",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/tiro_raio_0",
+    "q1": "textures/entity/vfx/tiro_raio_1",
+    "q2": "textures/entity/vfx/tiro_raio_2",
+    "q3": "textures/entity/vfx/tiro_raio_3",
+    "q4": "textures/entity/vfx/tiro_raio_4",
+    "q5": "textures/entity/vfx/tiro_raio_5",
+    "q6": "textures/entity/vfx/tiro_raio_6"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_tiro_raio"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_tiro_raio"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_tiro_raio"
+   ]
+  }
+ }
+}

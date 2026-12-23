@@ -17,7 +17,7 @@
     "default": "geometry.fendas_arma_estilhaco"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.primeira_120"
+    "primeira": "animation.fendas_arma.curta_175"
    },
    "scripts": {
     "animate": [

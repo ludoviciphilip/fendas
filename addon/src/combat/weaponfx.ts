@@ -203,6 +203,15 @@ function bladeNow(p: Player, hold: string): number[] | undefined {
   return undefined;
 }
 
+/** ponto da arma no mundo, no golpe em curso: 0 = punho, 1 = ponta */
+export function pontoDaArma(p: Player, f: number, item: string | undefined): Vector3 | undefined {
+  const c = bladeNow(p, holdNow.get(p.id) ?? "");
+  if (!c) return undefined;
+  const b = naMedida(c, item), y = corpo.get(p.id);
+  const o = relToWorld(p, b, 0, y), t = relToWorld(p, b, 3, y);
+  return { x: o.x + (t.x - o.x) * f, y: o.y + (t.y - o.y) * f, z: o.z + (t.z - o.z) * f };
+}
+
 // ---------------- postura ----------------
 const holdNow = new Map<string, string>();
 const usando = new Set<string>(); // arco comum com a corda puxada

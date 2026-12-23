@@ -1,0 +1,35 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_tiro_estilha",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/tiro_estilha_0",
+    "q1": "textures/entity/vfx/tiro_estilha_1",
+    "q2": "textures/entity/vfx/tiro_estilha_2",
+    "q3": "textures/entity/vfx/tiro_estilha_3",
+    "q4": "textures/entity/vfx/tiro_estilha_4",
+    "q5": "textures/entity/vfx/tiro_estilha_5",
+    "q6": "textures/entity/vfx/tiro_estilha_6"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_tiro_estilha"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_tiro_estilha"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_tiro_estilha"
+   ]
+  }
+ }
+}

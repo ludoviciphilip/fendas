@@ -96,7 +96,7 @@ for _arma, _f in _has.FORMATO.items():
     for _n, _m, _a in (("madeira", 0, 225), ("pedra", 0, 205), ("cobre", 150, 115), ("ferro", 150, 110), ("ouro", 200, 80), ("diamante", 60, 50), ("netherite", 130, 110)):
         _v = VANILLA[_n]
         ARMAS[f"{_arma}_{_n}"] = {"item": f"minecraft:{_v}_spear" if _arma == "lanca" else f"fendas:{_arma}_{_n}", "icone": f"spear/{dict(wooden='wood', golden='gold').get(_v, _v)}_spear" if _arma == "lanca" else f"{_arma}_{_n}", "metal": _m, "aspereza": _a, "punho": _f["punho"], "fundo": _fundo,
-                                  "ponta": _f["ponta"], "eixo": _f["eixo"] + .5, "primeira": "machado" if _arma == "alabarda" else "primeira"}
+                                  "ponta": _f["ponta"], "eixo": _f["eixo"] + .5, "primeira": {"alabarda": "machado", "adaga": "curta"}.get(_arma, "primeira")}
 
 
 import machado_runico as _run
@@ -180,7 +180,7 @@ for _n, _item, _punho, _ponta, _eixo, _teto, _luz, _metal, _pri in (
     ("noctambula", "noctambula", 83, 25.5, 9.8, lambda j: 1.2 if j < 72 else 2.4, _noite, 170, "primeira"),
     ("rosa_negra", "rosa_negra", 77, 23.4, 12.3, lambda j: 1.8 if j < 48 else 4.0, _rosa, 90, "primeira"),
     ("goela_fornalha", "goela_fornalha", 62, 20.5, 28.0, lambda j: 6.0 if j < 34 else 3.2, _brasa, 60, "machado"),
-    ("estilhaco", "estilhaco", 52, 13.8, 10.3, lambda j: 1.2 if j < 42 else 2.4, _espelho, 200, "primeira"),
+    ("estilhaco", "estilhaco", 52, 13.8, 10.3, lambda j: 1.2 if j < 42 else 2.4, _espelho, 200, "curta"),
     ("ceifa_inverno", "ceifa_inverno", 74, 23.4, 41.5, lambda j: 1.8 if j < 27 else 3.0, _gelo, 90, "machado"),
     ("punho_colosso", "punho_colosso", 56, 18.6, 20.0, lambda j: 9.0 if j < 27 else 3.6, _ambar, 20, "primeira"),
     ("espinha_dragao", "espinha_dragao", 84, 26.1, 17.6, lambda j: 1.8 if j < 24 else 4.2, _medula, 10, "primeira"),
@@ -376,9 +376,28 @@ def retrato(C, pint, rng):
     return F
 
 
+# 1ª pessoa, por jeito de segurar: punho (x direita, y cima, z frente), para onde a ponta vai, para onde a face olha, lado e escala.
+# O cabo tem de sair pela borda de baixo: não há mão desenhada, e com o cabo inteiro à vista a arma parece flutuar. Conferir com ver_primeira.py
+POSE1 = {
+    "primeira": ((9.6, 14.6, 14.5), (-.22, .76, .6), (.8, 0, .6), 1, .95),
+    "machado": ((9.6, 14.6, 14.5), (-.22, .76, .6), (.8, 0, .6), -1, .95),   # virado: o fio vai para a frente
+    "curta": ((9.2, 13.2, 14.5), (-.3, .8, .5), (.8, 0, .6), 1, 1.75),
+    "arco": ((9, 15.5, 17), (.12, .98, .1), (-1, .1, .1), 1, .8),
+    "fogo": ((8, 13.2, 11.5), (-.14, .1, 1), (-1, 0, -.14), 1, 1.15),
+    "pistola": ((8.2, 14.2, 13.5), (-.16, .2, 1), (-1, 0, -.16), 1, 1.9),
+}
+
+
+def pose1(A): return POSE1[A.get("primeira", "primeira")][:4]
+
+
 def escala1(A):
-    """tamanho em 1ª pessoa: as curtas (adaga, pistola, arco curto) sumiam no canto da tela com a escala das espadas"""
-    return round(min(1.4, max(.8, 16.5 / A["ponta"])), 2)
+    """tamanho em 1ª pessoa; as curtas de cada tipo crescem um pouco, para não sumirem no canto"""
+    k, e = A.get("primeira", "primeira"), 0
+    e = POSE1[k][4]
+    if k in ("fogo", "arco"): e *= min(1.45, max(1, 21 / A["ponta"]))
+    elif k in ("primeira", "machado"): e *= min(1.4, max(1, 17.5 / A["ponta"]))
+    return round(e, 2)
 
 
 def nome1(A): return f"{A.get('primeira', 'primeira')}_{round(escala1(A) * 100)}"
@@ -429,9 +448,7 @@ def municao():
 def main():
     grava(RP / "render_controllers/fendas_arma.rc.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_arma_glow": {
         "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.glow"]}}})
-    encaixe = {"primeira": primeira(), "machado": primeira(-1),  # machado virado: o fio vai para a frente
-               "arco": primeira(1, (9, 15.5, 17), (.12, .98, .1), (-1, .1, .1)), "fogo": primeira(1, (8, 13.5, 13), (-.1, .06, 1), (-1, 0, -.1)),
-               "pistola": primeira(1, (9, 14.5, 17), (-.1, .08, 1), (-1, 0, -.1))}
+    encaixe = {k: primeira(v, a, c, f) for k, (a, c, f, v, _) in POSE1.items()}
     grava(RP / "animations/fendas_arma.animation.json", {"format_version": "1.8.0", "animations": {
         **{f"animation.fendas_arma.{nome1(A)}": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), encaixe[A.get("primeira", "primeira")])), "scale": escala1(A)}}} for A in ARMAS.values()},
         **{f"animation.fendas_arma.puxa_{n}": puxa(n) for n in _dis.CORDA}}})

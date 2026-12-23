@@ -17,7 +17,7 @@
     "default": "geometry.fendas_arma_orgao"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.fogo_80"
+    "primeira": "animation.fendas_arma.fogo_115"
    },
    "scripts": {
     "animate": [

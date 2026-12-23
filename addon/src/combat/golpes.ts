@@ -152,7 +152,10 @@ export const mao = (p: Player): ItemStack | undefined => p.getComponent("minecra
 export function danoBase(item: ItemStack | undefined): number {
   const id = item?.typeId ?? "";
   const m = /^fendas:(adaga|alabarda|maca|katana|espadona)_(\w+)$/.exec(id);
-  let d = m ? (MATERIAL[m[2]] ?? 5) + (m[1] === "adaga" ? -2 : m[1] === "katana" ? 0 : m[1] === "espadona" ? 2 : 1) : (DANO.find(([r]) => r.test(id))?.[1] ?? 4);
+  // medido no simgolpes: o golpe do próprio jogo soma 1 ao dano de item de add-on, e o machado comum bate 1 a menos que a espada.
+  // Sem este acerto, o mesmo golpe mudava de força conforme quem registrava o acerto, o jogo ou o mod
+  const ajuste = id.startsWith("fendas:") ? 1 : /^minecraft:\w+_axe$/.test(id) ? -1 : 0;
+  let d = ajuste + (m ? (MATERIAL[m[2]] ?? 5) + (m[1] === "adaga" ? -2 : m[1] === "katana" ? 0 : m[1] === "espadona" ? 2 : 1) : (DANO.find(([r]) => r.test(id))?.[1] ?? 4));
   try {
     d += 1.25 * (item?.getComponent("minecraft:enchantable")?.getEnchantment("sharpness")?.level ?? 0);
   } catch {}

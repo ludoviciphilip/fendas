@@ -1,0 +1,35 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_tiro_bala",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/tiro_bala_0",
+    "q1": "textures/entity/vfx/tiro_bala_1",
+    "q2": "textures/entity/vfx/tiro_bala_2",
+    "q3": "textures/entity/vfx/tiro_bala_3",
+    "q4": "textures/entity/vfx/tiro_bala_4",
+    "q5": "textures/entity/vfx/tiro_bala_5",
+    "q6": "textures/entity/vfx/tiro_bala_6"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_tiro_bala"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_tiro_bala"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_tiro_bala"
+   ]
+  }
+ }
+}

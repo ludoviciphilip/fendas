@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_machado_cobre"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.machado_93"
+    "primeira": "animation.fendas_arma.machado_95"
    },
    "scripts": {
     "animate": [

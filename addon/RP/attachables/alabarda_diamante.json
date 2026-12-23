@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_alabarda_diamante"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.machado_80"
+    "primeira": "animation.fendas_arma.machado_95"
    },
    "scripts": {
     "animate": [

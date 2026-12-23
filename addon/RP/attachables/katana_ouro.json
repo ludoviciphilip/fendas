@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_katana_ouro"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.primeira_80"
+    "primeira": "animation.fendas_arma.primeira_95"
    },
    "scripts": {
     "animate": [

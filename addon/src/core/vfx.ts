@@ -4,7 +4,7 @@
  */
 import { Dimension, Entity, Vector3, system } from "@minecraft/server";
 import { log } from "./util";
-import { VFX_DURA } from "./vfx_dados";
+import { VFX_DURA, VFX_VOO } from "./vfx_dados";
 
 export type Vfx = keyof typeof VFX_DURA;
 const LIMITE = 80; // ao mesmo tempo, no servidor todo
@@ -32,4 +32,16 @@ export function vfx(dim: Dimension, qual: Vfx, pos: Vector3, dir: Vector3, o: { 
     avisou = true;
     return undefined;
   }
+}
+
+/** projétil visível de `de` até `ate`; devolve em quantos ticks ele chega */
+export function voa(dim: Dimension, qual: keyof typeof VFX_VOO, de: Vector3, ate: Vector3, tam = 1): number {
+  const d = { x: ate.x - de.x, y: ate.y - de.y, z: ate.z - de.z };
+  const l = Math.hypot(d.x, d.y, d.z);
+  const e = vfx(dim, `tiro_${qual}`, de, d, { tam });
+  try {
+    e?.setProperty("fendas:inclina", (-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180) / Math.PI);
+    e?.setProperty("fendas:longe", Math.min(64, l / tam));
+  } catch {}
+  return Math.round((l / VFX_VOO[qual] / tam) * 20);
 }

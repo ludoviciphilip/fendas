@@ -17,7 +17,7 @@
     "default": "geometry.fendas_arma_ceifa_inverno"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.machado_80"
+    "primeira": "animation.fendas_arma.machado_95"
    },
    "scripts": {
     "animate": [
