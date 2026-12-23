@@ -53,6 +53,7 @@ const TRAVA_KEY = "fendas:camTrava";
 const RECUO: Record<Plano, [number, number]> = { explora: [4.2, 0.9], luta: [4.2, 0.9], chefe: [6.8, 1.9], carga: [3.3, 0.75] };
 interface Trava {
   recuo: number;
+  soco: number;
   altura: number;
   plano: Plano;
   /** do alvo para o jogador, no chão */
@@ -102,6 +103,11 @@ export function guinadaDaCamera(p: Player): number | undefined {
   return a && guinada(-a.dir.x * Math.cos(a.angulo) - a.dir.z * Math.sin(a.angulo), -a.dir.z * Math.cos(a.angulo) + a.dir.x * Math.sin(a.angulo));
 }
 export const posDaTrava = (p: Player) => ativa.get(p.id)?.x ?? NaN; // para o sim
+/** a câmera presa avança um pouco no acerto e volta */
+export function socoNaCamera(p: Player, f: number) {
+  const a = ativa.get(p.id);
+  if (a) a.soco = Math.min(0.18, f);
+}
 export const recuoDaTrava = (p: Player) => ativa.get(p.id)?.recuo ?? 0; // para o sim
 const falta = (de: number, para: number) => ((((para - de) % 360) + 540) % 360) - 180;
 function guinadaDoAlvo(p: Player, a: Trava): number {
@@ -286,7 +292,7 @@ export function quadroDaTrava(p: Player): boolean {
   if (!a) {
     const v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1;
     const pl = planoDe(p);
-    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, encara: 0, virando: 0, ombro: 0.9, lado: 0.9, solto: 1, angulo: 0, anguloQuer: 0, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
+    a = { plano: pl, recuo: RECUO[pl][0], soco: 0, altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, encara: 0, virando: 0, ombro: 0.9, lado: 0.9, solto: 1, angulo: 0, anguloQuer: 0, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
     ativa.set(p.id, a);
   }
   const t = system.currentTick;
@@ -312,7 +318,12 @@ export function quadroDaTrava(p: Player): boolean {
   const f = { x: h.x, y: (h.y + e.location.y) / 2 + 0.2, z: h.z };
   const g = a.foco ?? f;
   a.foco = { x: g.x + (f.x - g.x) * k, y: g.y + (f.y - g.y) * k, z: g.z + (f.z - g.z) * k };
+  // o avanço do golpe é aplicado só neste quadro: lugarDaTrava guarda o estado em `a`
+  const recuo = a.recuo;
+  a.recuo *= 1 - a.soco;
   const lugar = lugarDaTrava(p, a);
+  a.recuo = recuo;
+  a.soco = a.soco > 0.005 ? a.soco * 0.7 : 0;
   a.x = lugar.x;
   p.camera.setCamera("fendas:trava", {
     location: lugar,

@@ -4,6 +4,9 @@
 import { Entity, EntityDamageCause, EquipmentSlot, Player, system, world } from "@minecraft/server";
 import { COL, RGBA, fx, now } from "../core/util";
 import { getRT } from "./state";
+import { hitFeel } from "./feel";
+import { TIPOS, mao } from "./golpes";
+import { weaponKind } from "../build/scaling";
 import { weaponStyle } from "./weaponfx";
 import { flash } from "../core/light";
 
@@ -28,11 +31,10 @@ export function impactFx(attacker: Player, target: Entity, color: RGBA, big: boo
     const l = Math.hypot(dx, dz) || 1;
     const at = { x: c.x + (dx / l) * 0.45, y: c.y, z: c.z + (dz / l) * 0.45 };
     const dim = target.dimension;
-    fx(dim, "fendas:glow", at, { color: [1, 1, 1, 0.9], size: big ? 1.3 : 0.8, life: 0.08 });
-    fx(dim, "fendas:glow", at, { color: [color[0], color[1], color[2], 0.6], size: big ? 2 : 1.3, life: 0.14 });
-    fx(dim, "fendas:burst", at, { color, count: big ? 22 : 10, speed: big ? 6 : 4.5, size: big ? 0.11 : 0.08 });
+    // v0.13.11: um clarão curto e poucas faíscas; o peso vem da parada, não do brilho
+    fx(dim, "fendas:glow", at, { color: [1, 1, 1, 0.85], size: big ? 1.1 : 0.6, life: 0.07 });
+    fx(dim, "fendas:burst", at, { color, count: big ? 11 : 5, speed: big ? 5.5 : 4, size: big ? 0.09 : 0.07 });
     flash(dim, at, big ? 13 : 9, big ? 4 : 2);
-    if (big) fx(dim, "fendas:ring", { ...target.location, y: target.location.y + 0.15 }, { color, radius: 1.6, count: 24 });
   } catch {}
 }
 
@@ -46,6 +48,8 @@ export function startReactions() {
     const big = (melee && now() < r.heavyUntil) || ev.damage >= 9;
     react(tgt, big ? "heavy" : "flinch");
     if (!melee) return;
+    // lança, tridente e punhos ainda acertam no clique: sem parada, mas com o som e o tremor do acerto
+    if (!r.doMod && !TIPOS[weaponKind(mao(src))]) hitFeel(src, big ? "heavy" : "light");
     let col: RGBA = COL.branco;
     try {
       const { st } = weaponStyle(src.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand));

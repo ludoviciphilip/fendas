@@ -77,11 +77,11 @@ interface FeelCfg {
   sounds: [string, number, number][]; // id, volume, pitch
 }
 const CFG: Record<HitKind, FeelCfg> = {
-  // ⚖ v0.5.7: bem mais sutil (o tremor escondia as animações)
-  light: { positional: 0, rotational: 0, dur: 0, sounds: [] },
-  combo: { positional: 0, rotational: 0, dur: 0, sounds: [["hit", 0.25, 1.15]] },
-  finisher: { positional: 0.05, rotational: 0.03, dur: 0.1, sounds: [["mace.smash_ground", 0.45, 1.05]] },
-  heavy: { positional: 0.08, rotational: 0.04, dur: 0.12, sounds: [["mace.heavy_smash_ground", 0.5, 0.95]] },
+  // v0.13.11: só no acerto (peso.ts); o tremor continua curto para não esconder as animações
+  light: { positional: 0.03, rotational: 0.02, dur: 0.08, sounds: [["game.player.attack.strong", 0.75, 0.85], ["item.trident.hit", 0.3, 0.8]] },
+  combo: { positional: 0.05, rotational: 0.03, dur: 0.1, sounds: [["game.player.attack.strong", 0.9, 0.75], ["item.trident.hit", 0.45, 0.7]] },
+  finisher: { positional: 0.09, rotational: 0.05, dur: 0.14, sounds: [["game.player.attack.strong", 1, 0.62], ["item.trident.hit", 0.6, 0.6], ["mace.smash_ground", 0.5, 0.95]] },
+  heavy: { positional: 0.11, rotational: 0.06, dur: 0.16, sounds: [["game.player.attack.strong", 1, 0.55], ["item.trident.hit", 0.6, 0.5], ["mace.heavy_smash_ground", 0.55, 0.85]] },
   crit: { positional: 0.04, rotational: 0.04, dur: 0.08, sounds: [["item.trident.hit", 0.5, 1.2]] },
   parry: { positional: 0.03, rotational: 0.06, dur: 0.1, sounds: [["item.shield.block", 0.6, 1.1]] },
   perfectDodge: { positional: 0, rotational: 0, dur: 0, sounds: [] },
@@ -94,11 +94,11 @@ const CFG: Record<HitKind, FeelCfg> = {
  * hurtBig/perfectDodge). `selfAsTarget` (opcional) só é usado para o
  * micro hit-stop de hurtBig.
  */
-export function hitFeel(p: Player, kind: HitKind) {
+export function hitFeel(p: Player, kind: HitKind, peso = 1) {
   const cfg = CFG[kind];
   if (!cfg) return;
-  shake(p, cfg.positional, cfg.rotational, cfg.dur);
-  for (const [id, vol, pitch] of cfg.sounds) sound(p.dimension, id, p.location, vol, pitch);
+  shake(p, cfg.positional * peso, cfg.rotational * peso, cfg.dur);
+  for (const [id, vol, pitch] of cfg.sounds) sound(p.dimension, id, p.location, vol, pitch / Math.sqrt(peso));
   if (kind === "perfectDodge") flash(p);
   if (kind === "hurtBig") system.run(() => microHitStop(p));
 }

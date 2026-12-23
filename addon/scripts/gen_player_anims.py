@@ -376,15 +376,19 @@ def _r(L, keys):
         for b, v in pose.items():
             bones.setdefault(b, {}).setdefault("rotation", {})[f"{t:.2f}"] = v
     return {"animation_length": L, "bones": bones}
-anims["animation.fendas.react_flinch"] = _r(0.32, [
+# v0.13.11: o corpo trava no golpe (junto com a parada da lâmina) e só depois volta
+anims["animation.fendas.react_flinch"] = _r(0.46, [
     (0, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]}),
-    (0.05, {"root": [-7, 0, 0], "body": [-10, 0, 3], "head": [-16, 0, 0]}),
-    (0.32, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]})])
-anims["animation.fendas.react_heavy"] = _r(0.55, [
+    (0.04, {"root": [-8, 0, 2], "body": [-13, 0, 5], "head": [-20, 0, 3]}),
+    (0.14, {"root": [-9, 0, 2], "body": [-15, 0, 6], "head": [-22, 0, 4]}),
+    (0.28, {"root": [-3, 0, 0], "body": [-4, 0, 1], "head": [6, 0, 0]}),
+    (0.46, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]})])
+anims["animation.fendas.react_heavy"] = _r(0.75, [
     (0, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]}),
-    (0.06, {"root": [-14, 0, 4], "body": [-16, 0, 6], "head": [-24, 0, 0]}),
-    (0.22, {"root": [-9, 0, 2], "body": [-8, 0, 3], "head": [-12, 0, 0]}),
-    (0.55, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]})])
+    (0.04, {"root": [-15, 0, 5], "body": [-20, 0, 8], "head": [-30, 0, 5]}),
+    (0.24, {"root": [-18, 0, 6], "body": [-23, 0, 9], "head": [-34, 0, 6]}),
+    (0.45, {"root": [-9, 0, 2], "body": [4, 0, 2], "head": [14, 0, 0]}),
+    (0.75, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]})])
 anims["animation.fendas.react_stagger"] = _r(1.4, [
     (0, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]}),
     (0.1, {"root": [-12, 0, 8], "body": [18, 0, -6], "head": [25, 0, 0]}),

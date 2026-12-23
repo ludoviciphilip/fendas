@@ -43,6 +43,10 @@ export interface RT {
   // ---- v0.13: golpes especiais (combat/golpes.ts) ----
   /** número do golpe atual; quando e em quem o clique acertou por último */
   golpe: number;
+  /** tick em que o próximo golpe pode sair (peso da arma), e o clique que ficou esperando */
+  livreEm: number;
+  fila?: { ate: number; arma: string; nativo?: Golpe["nativo"] };
+  engoliu: number;
   /** golpe cuja lâmina ainda está a caminho */
   atual?: Golpe;
   /** dano que o jogo já tinha calculado, com a armadura descontada: vale no lugar do novo cálculo */
@@ -96,6 +100,8 @@ export function getRT(p: Player): RT {
       slideUntil: 0,
       mantleCdUntil: 0,
       golpe: 0,
+      livreEm: 0,
+      engoliu: -9,
       acertouEm: -9999,
       acertouQuem: "",
       correuEm: -9999,

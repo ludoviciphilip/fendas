@@ -6,6 +6,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anim_eval as ae
 from lamina import lamina_em
+from gen_impacto import PARADA
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = json.load(open(os.path.join(HERE, "..", "RP/animations/fendas_player_acts.animation.json")))["animations"]
@@ -60,6 +61,7 @@ src = "// GERADO por scripts/gen_blade_paths.py — não editar à mão\n"
 src += "// [cabo(direita,cima,frente), ponta(direita,cima,frente)] por tick\n"
 src += "export const BLADE: Record<string, number[][]> = " + json.dumps(out, separators=(",", ":")) + ";\n"
 src += "export const ANIM_TICKS: Record<string, number> = " + json.dumps(lens, separators=(",", ":")) + ";\n"
+src += "// ticks parado no impacto (gen_impacto.py)\nexport const PARADA: Record<string, number> = " + json.dumps(PARADA, separators=(",", ":")) + ";\n"
 src += "// corte principal dos clipes do Blockbench: t0 em 1/60 s, pts a 60 Hz\n"
 src += "export const CUT: Record<string, { t0: number; pts: number[][] }> = " + json.dumps(cut, separators=(",", ":")) + ";\n"
 open(os.path.join(HERE, "..", "src/combat/blade_paths.ts"), "w").write(src)

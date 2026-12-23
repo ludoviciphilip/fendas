@@ -8,6 +8,8 @@ import { COL, RGBA, add, basisFromYaw, fx, mul, norm, sub } from "../core/util";
 import { BLADE, CUT } from "./blade_paths";
 import { drawIn, relToWorld, weaponStyle } from "./weaponfx";
 import { flash } from "../core/light";
+import { parado } from "./peso";
+import { getRT } from "./state";
 
 type Arc = {
   kind: "arc";
@@ -81,9 +83,12 @@ export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
       if (Math.hypot(B0[3] - A0[3], B0[4] - A0[4], B0[5] - A0[5]) >= 0.16) segs.push([k, A0, B0]); // só enquanto corta
     }
   }
+  const golpe = getRT(p).golpe;
   for (const [k, A0, B0] of segs) {
-    system.runTimeout(() => {
+    const passo = (esperou = false) => {
       if (!p.isValid) return;
+      const pa = parado.get(p.id);
+      if (!esperou && pa?.golpe === golpe) return void system.runTimeout(() => passo(true), pa.ticks); // a lâmina está presa no inimigo
       const dim = p.dimension;
       const draw = drawIn(dim);
       for (const sub of c ? [1] : [1 / 3, 2 / 3, 1]) {
@@ -104,7 +109,8 @@ export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
           if (sub === 1) flash(dim, tip, big ? 14 : 11, 3);
         }
       }
-    }, k);
+    };
+    system.runTimeout(() => passo(), k);
   }
 }
 

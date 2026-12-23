@@ -109,7 +109,7 @@ export function playAct(e: Entity, name: ActName | string) {
     return;
   }
   if (!isAnimEnabled(e)) return;
-  lastAct.set(e.id, name);
+  if (!name.endsWith("_hit")) lastAct.set(e.id, name);
   const t = system.currentTick;
   actNow.set(e.id, { name, start: t, until: t + (ANIM_TICKS[name] ?? 14) });
   try {

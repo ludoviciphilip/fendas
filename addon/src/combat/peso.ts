@@ -1,0 +1,79 @@
+/**
+ * Peso dos golpes (v0.13.11). Retorno do Felipe: "não sente o impacto de quando bate".
+ * Antes, som e tremor tocavam igual acertando ou errando. Agora, quando a lâmina chega no inimigo:
+ *   1. o golpe e o inimigo param por alguns ticks (PARADA, por arma e golpe);
+ *   2. som de corte e tremor saem só no acerto; no vazio, só o ar;
+ *   3. solto da parada, o inimigo é empurrado conforme o peso.
+ */
+import { Entity, Player, system } from "@minecraft/server";
+import { alive, log, norm, sound, sub } from "../core/util";
+import { playAct } from "./anim";
+import { PARADA } from "./blade_paths";
+import { socoNaCamera } from "./camera_acao";
+import { HitKind, hitFeel } from "./feel";
+import { getRT } from "./state";
+
+/** ticks do clique até o próximo golpe poder sair: o peso da arma na mão */
+export const RITMO: Record<string, number> = {
+  s_c1: 9, s_c2: 9, s_c3: 10, s_fin: 15, s_heavy: 16, s_run: 12, s_dodge: 10, s_charged: 16,
+  a_c1: 11, a_c2: 11, a_fin: 20, a_heavy: 19,
+  m_c1: 13, m_fin: 18, m_heavy: 20,
+};
+const EMPURRA: Record<string, number> = { c1: 0.25, c2: 0.28, c3: 0.42, dodge: 0.35, run: 0.6, fin: 0.75, heavy: 0.95, charged: 1.15 };
+const DA_ARMA: Record<string, number> = { s: 1, a: 1.2, m: 1.45 };
+const TIPO: Record<string, HitKind> = { c1: "light", c2: "light", c3: "combo", dodge: "combo", run: "combo", fin: "finisher", heavy: "heavy", charged: "heavy" };
+const partes = (act: string) => act.split("_") as [string, string];
+
+/** golpe parado no corpo do inimigo: o rastro espera junto */
+export const parado = new Map<string, { golpe: number; ticks: number }>();
+
+/** o ar que a arma corta, acertando ou não */
+export function somDoCorte(p: Player, act: string) {
+  const [arma, g] = partes(act);
+  const forte = TIPO[g] === "heavy" || TIPO[g] === "finisher";
+  sound(p.dimension, "game.player.attack.nodamage", p.location, forte ? 0.8 : 0.55, (forte ? 0.7 : 0.95) / (DA_ARMA[arma] ?? 1));
+}
+
+/** resistência ao empurrão: chefes não saem do lugar */
+function leveza(e: Entity): number {
+  try {
+    if (e.matches({ families: ["fendas_boss"] }) || e.matches({ families: ["boss"] })) return 0;
+    if (e.matches({ families: ["fendas_miniboss"] })) return 0.3;
+  } catch {}
+  return 1;
+}
+
+/** a lâmina acertou `alvo` com o golpe `act` */
+export function acertou(p: Player, alvo: Entity, act: string) {
+  const ticks = PARADA[act];
+  if (!ticks) return;
+  const [arma, g] = partes(act);
+  const r = getRT(p);
+  const golpe = r.golpe;
+  parado.set(p.id, { golpe, ticks });
+  system.runTimeout(() => {
+    if (parado.get(p.id)?.golpe === golpe) parado.delete(p.id);
+  }, 12);
+  r.livreEm = Math.max(r.livreEm, system.currentTick + 1) + ticks;
+  playAct(p, `${act}_hit`);
+  hitFeel(p, TIPO[g] ?? "light", DA_ARMA[arma] ?? 1);
+  socoNaCamera(p, 0.03 * ticks);
+  if (!alive(alvo)) return;
+  const k = leveza(alvo);
+  if (!k) return;
+  const dir = norm(sub(alvo.location, p.location));
+  try {
+    alvo.addEffect("slowness", ticks + 1, { amplifier: 9, showParticles: false });
+    alvo.clearVelocity();
+    system.run(() => alive(alvo) && alvo.clearVelocity()); // o empurrão do jogo chega um tick depois
+  } catch {}
+  system.runTimeout(() => {
+    if (!alive(alvo)) return;
+    const f = (EMPURRA[g] ?? 0.25) * (DA_ARMA[arma] ?? 1) * k;
+    try {
+      alvo.applyKnockback({ x: dir.x * f, z: dir.z * f }, f > 0.7 ? 0.22 : 0.08);
+    } catch (e) {
+      log("empurrão falhou", alvo.typeId, String(e));
+    }
+  }, ticks);
+}

@@ -30,10 +30,11 @@ import {
   log,
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
-import { agendaImpacto, impactoDe, seguraDano, qualEspecial, startGolpes } from "./golpes";
+import { TIPOS, agendaImpacto, gastoDe, impactoDe, mao, seguraDano, qualEspecial, startGolpes } from "./golpes";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
+import { somDoCorte } from "./peso";
 import { WEAPON_SCALING, scaleBonus, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
 import { lockTarget, onSneakTap } from "./lockon";
 import { guinadaDaCamera, viraParaAlvo } from "./camera_acao";
@@ -315,6 +316,11 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       ev.damage = base;
       // de perto, o dano chega antes do evento do clique: sem isto, pesado, sequência e contra-ataque saíam sem bônus
       if (!danoDoMod.agora && t - r.cliqueEm > 1) clique(ap, mainhand, true);
+      if (!danoDoMod.agora && t - r.engoliu <= 1) {
+        if (r.fila) r.fila.nativo = { id: target.id, alvo: target, dano: ev.damage, gasto: gastoDe(mainhand) };
+        ev.cancel = true;
+        return;
+      }
       // o golpe de queda da maça precisa do dano na hora, ou o jogador se machuca ao cair
       if (!danoDoMod.agora && !(!ap.isOnGround && ap.getVelocity().y < -0.4 && weaponKind(mainhand) === "mace") && seguraDano(ap, target, ev.damage)) {
         ev.cancel = true;
@@ -367,6 +373,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
         mult *= PERFECT_DMG_MULT;
         r.perfectBonusUntil = 0; // consome o bônus
       }
+      const comPeso = !!r.doMod; // empurrão, som e faíscas saem em peso.ts, depois da parada
       const L = lore(mainhand);
       if (heavy && L.includes("fendas:lamina") && Math.random() < 0.3) {
         system.run(() => {
@@ -380,10 +387,8 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
           if (!alive(target) || !alive(ap)) return;
           const dir = norm(sub(target.location, ap.location));
           try {
-            target.applyKnockback({ x: dir.x * 0.9, z: dir.z * 0.9 }, 0.25);
+            if (!comPeso) target.applyKnockback({ x: dir.x * 0.9, z: dir.z * 0.9 }, 0.25);
           } catch {}
-          sound(target.dimension, "random.anvil_land", target.location, 0.25, 1.8);
-          fx(target.dimension, "fendas:burst", { ...target.location, y: target.location.y + 1 }, { color: COL.branco, count: 12, speed: 4, size: 0.09 });
           // brasas de Aspecto Flamejante
           try {
             const ench = mainhand?.getComponent("minecraft:enchantable");
@@ -403,10 +408,8 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
             ap.applyImpulse({ x: dir.x * comboFam!.lungeSpeed, y: 0.05, z: dir.z * comboFam!.lungeSpeed });
           } catch {}
           try {
-            target.applyKnockback({ x: dir.x * 0.5, z: dir.z * 0.5 }, 0.15);
+            if (!comPeso) target.applyKnockback({ x: dir.x * 0.5, z: dir.z * 0.5 }, 0.15);
           } catch {}
-          fx(target.dimension, "fendas:burst", up(target.location, 1), { color: comboFam!.color, count: 22, speed: 5, size: 0.13 });
-          sound(target.dimension, "random.anvil_land", target.location, 0.3, 1.5);
           if (comboFam!.sweepRadius > 0) {
             for (const e of enemiesNear(target.dimension, target.location, comboFam!.sweepRadius)) {
               if (e.id === target.id) continue;
@@ -489,6 +492,8 @@ export function tryDodge(p: Player) {
   }
   let cost = Math.max(15, COST.dodge * (1 - 0.02 * (total(d, "des") - 1)));
   if (d.cls === "arqueiro") cost *= 0.8;
+  r.livreEm = 0; // esquivar solta a arma
+  r.fila = undefined;
   const free = d.cls === "monge" && t >= r.freeDodgeAt;
   if (free) r.freeDodgeAt = t + 80;
   else if (!spendSt(p, cost)) return;
@@ -617,8 +622,9 @@ function tryMantle(p: Player) {
 
 // --------------- clique ---------------
 /** som e tremor da câmera junto com o impacto, e não com o clique */
-function noImpacto(p: Player, act: string, kind: Parameters<typeof hitFeel>[1]) {
-  system.runTimeout(() => p.isValid && hitFeel(p, kind), Math.max(1, impactoDe(act) - 1));
+/** o som da arma cortando o ar; o do acerto sai em peso.ts, só se acertar */
+function noImpacto(p: Player, act: string) {
+  if (TIPOS[weaponKind(mao(p))]) system.runTimeout(() => p.isValid && somDoCorte(p, act), Math.max(1, impactoDe(act) - 2));
 }
 /** Decide qual golpe saiu. Pode ser chamado de dentro do evento de dano, então o que mexe no mundo vai em system.run. */
 function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
@@ -627,6 +633,13 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   const t = now();
   r.cliqueEm = t;
   r.peloDano = peloDano;
+  // peso: a arma ainda está no golpe anterior. O clique espera a vez, em vez de cortar o golpe no meio
+  if (t < r.livreEm && TIPOS[weaponKind(item)]) {
+    r.fila = { ate: r.livreEm + 6, arma: item?.typeId ?? "", nativo: r.fila?.nativo };
+    r.engoliu = t;
+    return;
+  }
+  r.fila = undefined;
   const heavy = p.isSneaking;
   system.run(() => {
     try {
@@ -648,7 +661,7 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
       playAct(p, esp.act);
       swingTrail(p, esp.act as never, tipo.color, esp.mult > 2);
     });
-    noImpacto(p, esp.act, esp.mult > 2 ? "heavy" : "combo");
+    noImpacto(p, esp.act);
     return;
   }
   r.especial = undefined;
@@ -672,7 +685,7 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
       playAct(p, act);
       swingTrail(p, act, heavyFam.color, true);
     });
-    noImpacto(p, heavyActId(heavyFam.id), "heavy");
+    noImpacto(p, heavyActId(heavyFam.id));
   } else {
     r.heavyUntil = 0;
     // v0.4: combo — avança com ritmo, quebra se perder a janela, pune o spam
@@ -712,13 +725,32 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
       playAct(p, actId);
       swingTrail(p, actId, fam.color, big);
     });
-    noImpacto(p, actId, big ? "finisher" : step > 1 ? "combo" : "light");
+    noImpacto(p, actId);
   }
 }
 
 // --------------- laço ---------------
 export function startCombat() {
   startGolpes();
+  // cliques que esperavam a arma ficar livre
+  system.runInterval(() => {
+    const t = now();
+    for (const p of world.getAllPlayers()) {
+      const r = getRT(p);
+      const f = r.fila;
+      if (!f || t < r.livreEm) continue;
+      r.fila = undefined;
+      const item = mao(p);
+      if (t > f.ate + 6 || (item?.typeId ?? "") !== f.arma) continue;
+      try {
+        r.engoliu = -9;
+        clique(p, item, false);
+        if (r.atual && r.atual.t0 === t) r.atual.nativo ??= f.nativo;
+      } catch (e) {
+        log("golpe da fila falhou", String(e));
+      }
+    }
+  }, 1);
   world.beforeEvents.entityHurt.subscribe(onHurtBefore);
 
   world.afterEvents.entityDie.subscribe((ev) => {

@@ -1,0 +1,73 @@
+#!/usr/bin/python3
+"""v0.13.11: versão "acertou" de cada golpe corpo a corpo (<golpe>_hit), criada a partir do próprio clipe.
+A lâmina para no corpo do inimigo, treme um pouco e só então termina o corte. O jogo troca para ela quando o dano sai.
+Chamado no fim de bb_player_anims.py. PARADA também vai para blade_paths.ts (gen_blade_paths.py)."""
+import json, math, os, re, sys
+from pathlib import Path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import anim_eval as ae
+from lamina import ADIANTA, padrao
+
+HERE = Path(__file__).resolve().parent
+ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else HERE.parent
+# ticks parado no impacto: é o peso da arma e do golpe
+PARADA = {
+    "s_c1": 2, "s_c2": 2, "s_c3": 3, "s_fin": 4, "s_heavy": 4, "s_run": 3, "s_dodge": 2, "s_charged": 5,
+    "a_c1": 3, "a_c2": 3, "a_fin": 5, "a_heavy": 5,
+    "m_c1": 4, "m_fin": 6, "m_heavy": 6,
+}
+IMPACTO = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", re.search(r"IMPACTO: Record<string, number> = \{(.*?)\};", (HERE.parent / "src/combat/golpes.ts").read_text(), re.S)[1])}
+
+
+def soma(pose, t, sinal):
+    """o Minecraft soma o golpe padrão nos primeiros 0,3 s: + mostra a pose vista, - desconta para gravar"""
+    ax, ay, by = padrao((t + ADIANTA) / .3)
+    for osso, d in (("rightArm", (ax, ay, 0)), ("leftArm", (ax / 3, 0, 0)), ("body", (0, by, 0))):
+        if osso in pose and pose[osso][0]:
+            pose[osso] = ([v + sinal * x for v, x in zip(pose[osso][0], d)], pose[osso][1])
+    return pose
+
+
+def cria(anim, ti, parada):
+    L = float(anim["animation_length"])
+    H = parada / 20
+    fim = H + (L - ti) / .92
+    ts, s = [], 0.0
+    while s < fim - 1e-6:
+        ts.append(round(s, 3))
+        s += .02 if s < H + .06 else .035
+    ts.append(round(fim, 3))
+    bones = {}
+    for s in ts:
+        t = ti if s <= H else min(L, ti + (s - H) * (.92 if s > H + .1 else .75 + 1.7 * (s - H)))
+        p = soma({k: v for k, v in ae.pose_at(anim, t).items()}, t, 1)
+        if s < H:  # a lâmina morde e treme; o corpo empurra por cima dela
+            k = 1 - s / H
+            tremor = math.sin(s * 2 * math.pi * 12) * k * (1 + parada * .5)
+            for osso, d in (("rightArm", (tremor, tremor * .6, 0)), ("body", (1.2 * parada * math.sin(math.pi * s / H), 0, 0))):
+                if osso in p and p[osso][0]:
+                    p[osso] = ([a + b for a, b in zip(p[osso][0], d)], p[osso][1])
+        p = soma(p, ti + s, -1)
+        for osso, (r, q) in p.items():
+            for canal, v in (("rotation", r), ("position", q)):
+                if v is None:
+                    continue
+                v = [float(x) for x in v]
+                if canal == "rotation":  # quem deu a volta continua de onde está, sem desenrolar o giro
+                    v[1] = v[1] + 360 if v[1] < -180 else v[1] - 360 if v[1] > 180 else v[1]
+                bones.setdefault(osso, {}).setdefault(canal, {})[f"{s:.3f}"] = [round(x, 2) for x in v]
+    return {"animation_length": round(fim, 3), "bones": bones}
+
+
+def main():
+    f = ADDON / "RP/animations/fendas_player_acts.animation.json"
+    d = json.loads(f.read_text())
+    A = d["animations"]
+    for act, par in PARADA.items():
+        A[f"animation.fendas.{act}_hit"] = cria(A[f"animation.fendas.{act}"], IMPACTO[act] / 20, par)
+    f.write_text(json.dumps(d, indent=1))
+    print("gen_impacto:", len(PARADA), "clipes")
+
+
+if __name__ == "__main__":
+    main()

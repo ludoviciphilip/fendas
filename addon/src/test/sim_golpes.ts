@@ -1,7 +1,7 @@
 /** Espada longa: golpe correndo, depois da esquiva, carregado, alcance e parede. scriptevent fendas:simgolpes */
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { lastAct } from "../combat/anim";
+import { actNow, lastAct } from "../combat/anim";
 import { CARGA, TIPOS, agendaImpacto, gastoDe, impactoDe, mao, naFrente } from "../combat/golpes";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
@@ -47,7 +47,7 @@ async function run() {
         await wait(14);
         s.lookAtLocation({ x: X + 0.5, y: Y + 1.2, z: Z + 6 });
         r.st = maxSt(getData(q));
-        Object.assign(r, { dodgeStartTick: -9999, correuEm: -9999, carga: 0, comboStep: 0, exhaustedUntil: 0, weakUntil: 0 });
+        Object.assign(r, { dodgeStartTick: -9999, correuEm: -9999, carga: 0, comboStep: 0, exhaustedUntil: 0, weakUntil: 0, livreEm: 0, fila: undefined });
         await wait(3);
         await prepara();
         const h0 = health(e)?.currentValue ?? 0;
@@ -72,6 +72,41 @@ async function run() {
         return { dano, act, saiu: r.golpe > n0, vezes: r.golpe - n0, bateu, gasto, ordem: ordem.join(", ") };
       };
       const leve = await golpe(3.7, () => {});
+      // ---- peso (0.13.11) ----
+      {
+        const e = await novo(2.4);
+        q.teleport({ x: X + 0.5, y: Y, z: Z - 3.5 });
+        q.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
+        await wait(20);
+        s.lookAtLocation({ x: X + 0.5, y: Y + 1.2, z: Z + 6 });
+        r.st = maxSt(getData(q));
+        Object.assign(r, { dodgeStartTick: -9999, correuEm: -9999, carga: 0, comboStep: 0, livreEm: 0, fila: undefined });
+        await wait(3);
+        const z0 = e.location.z, n0 = r.golpe, t0 = system.currentTick;
+        const hist: string[] = [], anda: number[] = [];
+        const golpes: number[] = [];
+        let visto = n0;
+        for (let i = 0; i < 40; i++) {
+          if (i < 30 && i % 3 === 0) s.attack(); // clica bem mais rápido que a arma
+          await wait(1);
+          if (r.golpe !== visto) golpes.push(system.currentTick - t0), (visto = r.golpe);
+          const a = actNow.get(q.id)?.name ?? "";
+          if (hist[hist.length - 1] !== a) hist.push(a);
+          if (e.isValid) anda.push(+(e.location.z - z0).toFixed(2));
+        }
+        const gaps = golpes.slice(1).map((x, i) => x - golpes[i]);
+        check("clicar rápido não corta o golpe no meio", golpes.length >= 3 && Math.min(...gaps) >= 9, `golpes em ${golpes.join(",")}`);
+        check("ao acertar, troca para o golpe parado no corpo", hist.includes("s_c1_hit") && hist.includes("s_c2_hit"), hist.join(" > "));
+        const h1 = golpes[0] + 6;
+        check("o inimigo trava no acerto e depois é empurrado", Math.abs(anda[h1] ?? 9) < 0.12 && Math.max(...anda) > 0.25, anda.filter((_, i) => i % 2 === 0).join(" "));
+        if (e.isValid) e.remove();
+        await wait(20);
+      }
+      const vazio = r.golpe;
+      s.attack();
+      await wait(14);
+      check("no vazio, não há parada", r.golpe > vazio && !(actNow.get(q.id)?.name ?? "").endsWith("_hit"), actNow.get(q.id)?.name);
+      await wait(10);
       check("clique no vazio gera golpe", leve.saiu, JSON.stringify(leve));
       check("leve alcança 3,7", leve.act === "s_c1" && leve.dano > 0, JSON.stringify(leve));
       const longe = await golpe(5.6, () => {});

@@ -7,6 +7,7 @@ import { weaponKind } from "../build/scaling";
 import { actNow } from "./anim";
 import { aimDir, lockTarget } from "./lockon";
 import { RT, exhausted, getRT } from "./state";
+import { RITMO, acertou } from "./peso";
 
 export type Tipo = "correndo" | "esquiva" | "carregado";
 export interface Especial {
@@ -152,8 +153,9 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
   const T = TIPOS[fam];
   if (!T || !IMPACTO[act]) return;
   const r = getRT(p);
-  r.golpe++;
+  const meu = ++r.golpe;
   const t0 = now();
+  r.livreEm = t0 + (RITMO[act] ?? 0);
   const g: Golpe = { t0, fim: t0 + impactoDe(act) };
   r.atual = g;
   const item = mao(p);
@@ -193,6 +195,7 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
       if (alvo) {
         bate(alvo, base, alvo.id === n?.id ? n.dano : undefined);
         efeitosDoAtaque(p, alvo, item, n?.gasto ?? gasto0);
+        if (r.golpe === meu) acertou(p, alvo, act);
       }
       if (esp?.area) for (const e of L.filter((q) => q.id !== alvo?.id && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) bate(e, base * esp.area);
     } catch (e) {
