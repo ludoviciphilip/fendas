@@ -230,7 +230,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Oito cortes: longo solto, trança no ombro, rabo de cavalo alto, coque com mechas, curto bagunçado, chanel com franja, raspado dos lados, ondulado no ombro.
   Todas as cores, inclusive as de fantasia, livres para todos os povos. Concepts aprovados pelo Luis (2026-12-23): `docs/concept/folha_cabelos.jpg`. Mais cortes e mais personalização ficam para uma atualização futura (decisão do Luis: por ora, só o básico).
   Corte e cor separados. Fluxo: concept, escolha, modelagem. Entra depois dos vestidos, na mesma tela da escolha de corpo.
-- **Criador de personagem (ideia do Luis, 2026-12-23):** junto com o modelo do jogador por raça. Ao escolher o povo, ajustar cor, rosto,
+- **Criador de personagem (ideia do Luis, 2026-12-23; fora da 0.13, vai para a próxima versão, por decisão dele):** junto com o modelo do jogador por raça. Ao escolher o povo, ajustar cor, rosto,
   cabelo, tamanho e detalhes. Proposta, a confirmar: "usar a minha skin" (com cabelo e peças do povo por cima) ou "criar no Fendas" (corpo,
   pele, olhos, rosto e roupa de baixo nossos, no lugar da skin). Rosto por opções prontas, sem controles deslizantes. Tamanho só visual, faixa
   estreita: o `scale` do cliente pode ler uma propriedade; caixa de acerto, alcance e câmera não mudam (a escala é só leitura na API estável).
@@ -240,7 +240,12 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Corpo (retorno do Luis na 0.13.41): hoje a escolha só muda o corte dos conjuntos especiais e parece não funcionar. "como os modelos vão ser
   próprios, pode brincar bastante nessa customização": no corpo do Fendas, diferença clara e visível também sem armadura (ombros, busto,
   cintura, quadril, braços e pernas), com variações de porte. As armaduras comuns precisam de corte para cada corpo.
-- **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
+- **Escopo final da 0.13 (Luis, 2026-12-23):** só combate. O criador de personagem inteiro (todos os povos, corpo, rosto, tamanho) e o corte das
+  armaduras comuns por corpo saem para a próxima versão. Cabelos, vestidos e escolha de corpo que já existem ficam. Falta na 0.13:
+  1. Armas: espada curta, machadinha, luvas e golpes só do tridente (hoje usa os da lança), cada tipo com modelos, golpes e cinco técnicas.
+  2. Ataque forte segurando o botão de ataque: investigar se a API permite.
+  3. Chefes (`docs/CHEFES.md`): teste do Rei Sitiado pelo Luis; depois Capitão Bandido, Clériga, Guardião de Gelo e Devorador.
+  4. Retoques do Último Dragão (boca) e da Malha (trama); teste em grupo de dificuldade, desempenho e quantidade de efeitos.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
