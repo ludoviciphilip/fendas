@@ -237,6 +237,9 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Prévia: o próprio personagem, com a câmera de frente. Troca depois no Ferreiro. Decisões do Luis (2026-12-23): manter os dois caminhos,
   com "criar no Fendas" marcado como recomendado (mais controle de design, consistência e animações); tamanho só visual; piloto com o
   Shadar-kai e, em seguida, o Herdeiro, que é basicamente humano e reaproveita o mesmo corpo e rosto.
+  Corpo (retorno do Luis na 0.13.41): hoje a escolha só muda o corte dos conjuntos especiais e parece não funcionar. "como os modelos vão ser
+  próprios, pode brincar bastante nessa customização": no corpo do Fendas, diferença clara e visível também sem armadura (ombros, busto,
+  cintura, quadril, braços e pernas), com variações de porte. As armaduras comuns precisam de corte para cada corpo.
 - **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.

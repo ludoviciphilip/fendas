@@ -313,3 +313,10 @@ Retorno do Luis na 0.13.40: saias longas se partiam ao andar; capa do Sol Morto 
 - [ ] Saias longas inteiras andando, correndo, agachando, montado e voando. O pé fura o pano em golpes?
 - [ ] Capa do Sol Morto (`sol_morto f`) e da Rainha de gala (`rei_sitiado f`) inteiras andando e voando.
 - [ ] Flecha Estelar: a estrela voa pela mira; em quem acerta, outra cai até o chão.
+
+Retorno do Luis na 0.13.41: capas e saias não quebram mais; Flecha Estelar "Perfeito!". Faltou: pé vazando (Sol Morto, em todos os casos), mão
+atravessando a capa e corpo sem diferença visível.
+
+## 0.13.42: saia que segue a perna, mão e capa (em teste na cópia)
+- [ ] Sol Morto e os outros nove longos: ponta do pé ao andar, correr e golpear.
+- [ ] Capas (Sol Morto, Rainha de gala e as masculinas): a mão ainda atravessa? O braço parece duro ao correr?
