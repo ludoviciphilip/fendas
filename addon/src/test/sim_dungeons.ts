@@ -188,6 +188,7 @@ export async function runSimDungeon(): Promise<void> {
             const daSala = () => dim.getEntities({ location: site.arena, maxDistance: 40 }).filter((e) => living(e) && e.getTags().some((t) => t.startsWith("bossof_")));
             const velho = bossNow.id, vida = bossNow.getComponent("minecraft:health")!;
             vida.setCurrentValue(vida.effectiveMax * 0.5);
+            p.addEffect("resistance", 1200, { amplifier: 5, showParticles: false }); // o Rei mata o boneco, e morto não traz ninguém de volta
             await wait(80);
             check("com gente por perto, o chefe ferido continua na luta", daSala().some((e) => e.id === velho));
             p.addEffect("slow_falling", 600, { showParticles: false });
@@ -200,7 +201,7 @@ export async function runSimDungeon(): Promise<void> {
             }
             bossNow = daSala()[0];
             const v2 = bossNow?.getComponent("minecraft:health");
-            check("ao voltar, um chefe novo com a vida cheia", !!bossNow && bossNow.id !== velho && v2!.currentValue === v2!.effectiveMax, `${v2?.currentValue} de ${v2?.effectiveMax}`);
+            check("ao voltar, um chefe novo com a vida cheia", !!bossNow && bossNow.id !== velho && v2!.currentValue === v2!.effectiveMax, `${v2?.currentValue} de ${v2?.effectiveMax}, boneco vivo: ${living(p)}, a ${Math.round(Math.hypot(p.location.x - site.arena.x, p.location.z - site.arena.z))} da arena, y ${Math.round(p.location.y)}`);
           }
           if (bossNow) {
             const bossTag = bossNow.getTags().find((t) => t.startsWith("bossof_"))!;
