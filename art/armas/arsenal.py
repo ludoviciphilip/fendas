@@ -28,7 +28,7 @@ FONTE = {
 
 CLAREIA = {"sol_morto": .74, "rosa_negra": .68, "goela_fornalha": .8, "orgao": .8, "coral_abissal": .88, "estilhaco": .92}   # gama: as escuras precisam ler à noite
 
-FECHA = {"punho_colosso": 11}
+FECHA = {"punho_colosso": 11, "epitafio": 1, "sol_morto": 1}
 
 
 def tira(nome):
