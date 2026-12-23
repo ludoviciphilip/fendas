@@ -1,0 +1,121 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.fendas_arm_elmo": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_ferro_elmo"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_ferro"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:arm_elmo')]",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('fendas:arm_elmo')]"
+   ]
+  },
+  "controller.render.fendas_arm_peito": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_ferro_peito"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_ferro"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:arm_peito')]",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('fendas:arm_peito')]"
+   ]
+  },
+  "controller.render.fendas_arm_calca": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_ferro_calca"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_ferro"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:arm_calca')]",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('fendas:arm_calca')]"
+   ]
+  },
+  "controller.render.fendas_arm_bota": {
+   "arrays": {
+    "geometries": {
+     "Array.g": [
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_ferro_bota"
+     ]
+    },
+    "textures": {
+     "Array.t": [
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_ferro"
+     ]
+    }
+   },
+   "geometry": "Array.g[query.property('fendas:arm_bota')]",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('fendas:arm_bota')]"
+   ]
+  }
+ }
+}

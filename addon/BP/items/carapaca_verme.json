@@ -1,0 +1,19 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "fendas:carapaca_verme",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": "fendas_carapaca_verme",
+   "minecraft:display_name": {
+    "value": "Carapaça do Verme"
+   },
+   "minecraft:max_stack_size": 64,
+   "minecraft:rarity": "rare"
+  }
+ }
+}

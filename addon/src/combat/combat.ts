@@ -251,6 +251,11 @@ export function setFallHandler(f: (p: Player, killer?: Entity) => void) {
 }
 const falling = new Set<string>();
 
+/** esquiva: multiplicadores do custo, ao esquivar, e ao esquivar na hora certa (este roda dentro do evento de dano) */
+export const custoDaEsquiva: ((p: Player) => number)[] = [];
+export const aoEsquivar: ((p: Player) => void)[] = [];
+export const aoEsquivarBem: ((p: Player) => void)[] = [];
+
 // --------------- helpers ---------------
 function attackerPlayer(ev: EntityHurtBeforeEvent): Player | undefined {
   const d = ev.damageSource.damagingEntity;
@@ -306,6 +311,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
         const dmax = maxSt(getData(p));
         r.st = Math.min(dmax, r.st + PERFECT_REFUND);
         r.perfectBonusUntil = t + 60;
+        for (const f of aoEsquivarBem) f(p);
       }
       system.run(() => {
         // esquiva perfeita: lampejo prateado (mais intenso se "perfeita", nos primeiros frames)
@@ -543,6 +549,7 @@ export function tryDodge(p: Player) {
   }
   let cost = Math.max(15, COST.dodge * (1 - 0.02 * (total(d, "des") - 1)));
   if (d.cls === "arqueiro") cost *= 0.8;
+  for (const f of custoDaEsquiva) cost *= f(p);
   r.livreEm = 0; // esquivar solta a arma
   r.fila = undefined;
   const free = d.cls === "monge" && t >= r.freeDodgeAt;
@@ -569,6 +576,7 @@ export function tryDodge(p: Player) {
   r.dodgeStartTick = t;
   r.dodgeUntil = t + (d.cls === "assassino" ? Math.round(IFRAMES * 1.5) : IFRAMES);
   playAct(p, "dodge");
+  for (const f of aoEsquivar) f(p);
   dodgeFeel(p);
   speedTrail(p, COL.branco, 5, false);
   fx(p.dimension, "fendas:smoke", { ...p.location, y: p.location.y + 0.4 }, { color: [0.85, 0.88, 0.95, 0.6], count: 6, radius: 0.3, size: 0.35, speed: 0.4 });

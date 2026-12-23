@@ -1,0 +1,167 @@
+#!/usr/bin/python3
+"""Armaduras (0.13.36): modelos de art/armaduras/<id>.py viram geometria, textura, ícone, item e a tabela do jogo.
+Roda no build.sh depois de gen_race_parts.py (que recria RP/entity/player.entity.json).
+
+O visual fica na entidade do jogador, escolhido pelas propriedades fendas:arm_<peça>, e não no item: é isso que deixa vestir um
+conjunto e mostrar outro (src/realm/armaduras.ts). As armaduras do Minecraft somem só no jogador; zumbis e esqueletos ficam iguais.
+Conjunto sem arquivo de modelo ainda não entra no jogo.
+"""
+import json, sys, warnings
+from pathlib import Path
+from PIL import Image
+
+ADDON = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ADDON.parent / "art" / "armaduras"))
+import kit
+
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+
+BP, RP = ADDON / "BP", ADDON / "RP"
+PECAS = {"elmo": ("Elmo", "head", "helmet"), "peito": ("Peitoral", "chest", "chestplate"), "calca": ("Calças", "legs", "leggings"), "bota": ("Botas", "feet", "boots")}
+# id: (número da propriedade, nome, item do Minecraft) -- o número nunca muda: ele fica salvo no mundo
+COMUNS = {"couro": (1, "Couro", "leather"), "malha": (2, "Malha", "chainmail"), "ferro": (3, "Ferro", "iron"),
+          "ouro": (4, "Ouro", "golden"), "diamante": (5, "Diamante", "diamond"), "netherite": (6, "Netherite", "netherite")}
+LEVE, MEDIA, PESADA = (3, 7, 5, 2), (3, 8, 6, 2), (3, 8, 6, 3)
+# id: (número, nome do conjunto, complemento das peças, proteção, durabilidade base, material do chefe)
+ESPECIAIS = {
+    "rei_sitiado": (7, "Rei Sitiado", "do Rei Sitiado", PESADA, 33, "ferro_coroado"),
+    "samurai_lua": (8, "Samurai da Lua", "do Samurai da Lua", MEDIA, 30, "coracao_geada"),
+    "rosa_negra": (9, "Rosa Negra", "da Rosa Negra", MEDIA, 30, "espinho_ancestral"),
+    "sol_morto": (10, "Sol Morto", "do Sol Morto", PESADA, 33, "relicario_profanado"),
+    "cacador": (11, "Caçador do Crepúsculo", "do Caçador do Crepúsculo", LEVE, 28, "espinho_ancestral"),
+    "catedral": (12, "Penitente da Catedral", "do Penitente", MEDIA, 30, "relicario_profanado"),
+    "inverno": (13, "Guardião do Inverno", "do Guardião do Inverno", PESADA, 33, "coracao_geada"),
+    "colosso": (14, "Colosso", "do Colosso", PESADA, 40, "carapaca_verme"),
+    "dragao": (15, "Último Dragão", "do Último Dragão", MEDIA, 33, "carapaca_verme"),
+    "pistoleiro": (16, "Pistoleiro Mecânico", "do Pistoleiro", LEVE, 28, "engrenagem_roubada"),
+}
+# material: (nome, chefe que entrega, cores do ícone: escura, média, clara, brilho)
+MATERIAIS = {
+    "coracao_geada": ("Coração de Geada", "guardiao_gelo", ("1d3a5c", "5b9cc9", "bfe6f7", "ffffff")),
+    "espinho_ancestral": ("Espinho Ancestral", "devorador_selva", ("23301c", "4f6a34", "8fa04e", "c4375a")),
+    "carapaca_verme": ("Carapaça do Verme", "verme_dunas", ("4a3524", "96703f", "d0ab6a", "f3dfa8")),
+    "relicario_profanado": ("Relicário Profanado", "cleriga_corrompida", ("3a2416", "a8792e", "e6c264", "c22f3c")),
+    "ferro_coroado": ("Ferro Coroado", "rei_sitiado", ("26262c", "5e5c60", "c49a44", "f0d58a")),
+    "engrenagem_roubada": ("Engrenagem Roubada", "capitao_bandido", ("3b2414", "9a6230", "d99a4e", "63d8c8")),
+}
+DUR = {"elmo": 11, "peito": 16, "calca": 15, "bota": 13}
+# desenho 16x16 dos materiais: d m c b = escura, média, clara, brilho
+ICONE = {
+    "coracao_geada": ["................", "................", "...ddd...ddd....", "..dmmcd.dmmmd...", ".dmccbmdmmmmmd..", ".dmcbbcmmmmmmd..", ".dmcbccbmmcmmd..", ".dmmccbmmccmmd..", "..dmmcmmccmmd...", "..dmmmmccmmmd...", "...dmmcccmmd....", "....dmccmmd.....", ".....dmmmd......", "......dmd.......", ".......d........", "................"],
+    "espinho_ancestral": ["................", ".............dd.", "............dcd.", "...........dcmd.", "..........dcmd..", ".........dcmmd..", "....d...dcmmd...", "...dcd.dcmmd....", "...dmmdcmmdd....", "....dmcmmdcd....", ".....dmmmmmd....", "....dcmmdddd....", "...dbbmd........", "..dbbbd.........", "..dbbd..........", "...dd..........."],
+    "carapaca_verme": ["................", "................", ".....dddddd.....", "...ddccccccdd...", "..dccbbcccmmcd..", "..dcbbccmmmmmd..", ".dddddddddddddd.", ".dccccccmmmmmmd.", ".dcbcccmmmmmmmd.", ".dddddddddddddd.", "..dcccmmmmmmmd..", "..dccmmmmmmmdd..", "...dddddddddd...", "....dmmmmmmd....", ".....dddddd.....", "................"],
+    "relicario_profanado": [".......dd.......", "......dccd......", ".....ddccdd.....", ".......cc.......", "....dddccddd....", "...dccccccccd...", "...dcmddddmcd...", "...dcdbbbbdcd...", "...dcdbbcbdcd...", "...dcdbbbbdcd...", "...dcddbbddcd...", "...dcmdbbdmcd...", "...dcmmddmmcd...", "..ddccccccccdd..", "..dmmmmmmmmmmd..", "..dddddddddddd.."],
+    "ferro_coroado": ["................", "................", ".d.....d.....d..", "dcd...dcd...dcd.", "dcd..dcbcd..dcd.", "dccd.dcbcd.dccd.", "dmccddcccddccmd.", "dmcccccccccccmd.", "dmmcccbbbcccmmd.", "dmmmccbbbccmmmd.", "dddddddddddddd..", "dccccmmmmmccccd.", "ddmmmmdmmmmmmd..", "..ddddd.ddddd...", "................", "................"],
+    "engrenagem_roubada": ["......dddd......", "......dccd......", "..dd.ddccdd.dd..", ".dccdccccccdccd.", ".dcccccmmccccmd.", "..dccmdddddccd..", ".ddcmddbbddmcdd.", "dcccmdbbbbdmcccd", "dcmcmdbbbbdmcmmd", ".ddcmddbbddmcdd.", "..dccmdddddcmd..", ".dcccmmmmmmccmd.", ".dmmdmmmmmmdmmd.", "..dd.ddmmdd.dd..", "......dmmd......", "......dddd......"],
+}
+
+
+def w(p, o):
+    p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n")
+
+
+def icone(geo, cor, peca):
+    """a própria peça vista de frente, em 3/4, reduzida a 32x32 com contorno"""
+    fundo = (255, 0, 255)
+    im = kit.previa([(geo, cor)], vistas=(-28,), alto=640, inclina=12, fundo=fundo).convert("RGBA")
+    im.putdata([(0, 0, 0, 0) if q[:3] == fundo else q for q in im.getdata()])
+    im = im.crop(im.getbbox()); k = 30 / max(im.size)
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX)
+    im.putdata([q[:3] + (255 if q[3] > 120 else 0,) for q in im.getdata()])
+    o = Image.new("RGBA", (32, 32)); o.paste(im, ((32 - im.width) // 2, (32 - im.height) // 2)); s = o.copy()
+    for y in range(32):
+        for x in range(32):
+            if o.getpixel((x, y))[3] == 0 and any(0 <= x + a < 32 and 0 <= y + b < 32 and o.getpixel((x + a, y + b))[3] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): s.putpixel((x, y), (20, 17, 24, 255))
+    return s
+
+
+def main():
+    pronto = lambda i: (Path(kit.__file__).with_name(i + ".py")).exists()
+    todos = {i: v[0] for i, v in {**COMUNS, **ESPECIAIS}.items() if pronto(i)}
+    ent_p = RP / "entity/player.entity.json"; ent = json.loads(ent_p.read_text()); D = ent["minecraft:client_entity"]["description"]
+    itex_p = RP / "textures/item_texture.json"; itex = json.loads(itex_p.read_text())
+    n = max([*todos.values(), 0]) + 1
+    vazio = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.fendas.arm_vazio", "texture_width": 16, "texture_height": 16}, "bones": [{"name": "root", "pivot": [0, 0, 0]}]}]}
+    w(RP / "models/entity/armaduras/vazio.geo.json", vazio)
+    D["geometry"]["arm_vazio"] = "geometry.fendas.arm_vazio"
+    geos = {p: ["Geometry.arm_vazio"] * n for p in PECAS}; tex = ["Texture.default"] * n; luz = ["Texture.default"] * n; brilham = {p: [] for p in PECAS}
+    for i, k in todos.items():
+        A = kit.carrega(i); cor, br, uv, lado = A.atlas()
+        d = RP / "textures/entity/armaduras"; d.mkdir(parents=True, exist_ok=True); cor.save(d / f"{i}.png")
+        D["textures"][f"arm_{i}"] = f"textures/entity/armaduras/{i}"; tex[k] = f"Texture.arm_{i}"
+        if br.getbbox():
+            br.save(d / f"{i}_glow.png"); D["textures"][f"arm_{i}_glow"] = f"textures/entity/armaduras/{i}_glow"; luz[k] = f"Texture.arm_{i}_glow"
+        for p, (nome, slot, mc) in PECAS.items():
+            g = A.geometria(p, uv, lado); w(RP / f"models/entity/armaduras/{i}_{p}.geo.json", g)
+            D["geometry"][f"arm_{i}_{p}"] = f"geometry.fendas.arm_{i}_{p}"; geos[p][k] = f"Geometry.arm_{i}_{p}"
+            if any(br.crop((q["uv"][0], q["uv"][1], q["uv"][0] + q["uv_size"][0], q["uv"][1] + q["uv_size"][1])).getbbox() for b in g["minecraft:geometry"][0]["bones"] for c in b.get("cubes", []) for q in c["uv"].values()): brilham[p].append(k)
+            ic = icone(g, cor, p)
+            if i in COMUNS:
+                if i != "couro": ic.save(RP / f"textures/items/{COMUNS[i][2].replace('golden', 'gold')}_{mc}.png")  # couro tem camada de tinta própria
+                continue
+            ic.save(RP / f"textures/items/arm_{i}_{p}.png"); itex["texture_data"][f"fendas_arm_{i}_{p}"] = {"textures": f"textures/items/arm_{i}_{p}"}
+            _, _, compl, prot, dur, mat = ESPECIAIS[i]
+            w(BP / f"items/arm_{i}_{p}.json", {"format_version": "1.21.60", "minecraft:item": {
+                "description": {"identifier": f"fendas:arm_{i}_{p}", "menu_category": {"category": "equipment", "group": f"minecraft:itemGroup.name.{mc}"}},
+                "components": {"minecraft:icon": f"fendas_arm_{i}_{p}", "minecraft:display_name": {"value": f"{nome} {compl}"}, "minecraft:max_stack_size": 1, "minecraft:rarity": "epic",
+                               "minecraft:wearable": {"slot": f"slot.armor.{slot}", "protection": prot[list(PECAS).index(p)]}, "minecraft:durability": {"max_durability": DUR[p] * dur},
+                               "minecraft:enchantable": {"slot": f"armor_{ {'chest': 'torso'}.get(slot, slot)}", "value": 12},
+                               "minecraft:repairable": {"repair_items": [{"items": [f"fendas:{mat}"], "repair_amount": DUR[p] * dur}, {"items": ["minecraft:diamond"], "repair_amount": DUR[p] * dur // 4}]}}}})
+    # as do Minecraft: somem só no jogador, porque quem desenha é o render controller abaixo
+    for i, (_, _, mc) in COMUNS.items():
+        for p, (_, _, sufixo) in PECAS.items():
+            if i in todos:
+                w(RP / f"attachables/{mc}_{sufixo}.player.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+                    "identifier": f"minecraft:{mc}_{sufixo}.player", "item": {f"minecraft:{mc}_{sufixo}": "query.owner_identifier == 'minecraft:player'"},
+                    "materials": {"default": "armor", "enchanted": "armor_enchanted"}, "textures": {"default": f"textures/entity/armaduras/{i}", "enchanted": "textures/misc/enchanted_actor_glint"},
+                    "geometry": {"default": "geometry.fendas.arm_vazio"}, "render_controllers": ["controller.render.armor"]}}})
+    for m, (nome, _, cores) in MATERIAIS.items():
+        im = Image.new("RGBA", (16, 16)); c = dict(zip("dmcb", map(kit.hexc, cores)))
+        for y, l in enumerate(ICONE[m]):
+            for x, ch in enumerate(l[:16]):
+                if ch != ".": im.putpixel((x, y), c[ch] + (255,))
+        im.save(RP / f"textures/items/{m}.png"); itex["texture_data"][f"fendas_{m}"] = {"textures": f"textures/items/{m}"}
+        w(BP / f"items/{m}.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": f"fendas:{m}", "menu_category": {"category": "items"}}, "components": {
+            "minecraft:icon": f"fendas_{m}", "minecraft:display_name": {"value": nome}, "minecraft:max_stack_size": 64, "minecraft:rarity": "rare"}}})
+    w(itex_p, itex)
+    # ---- desenho no jogador
+    rcs = {}
+    D["materials"]["arm_luz"] = "entity_emissive_alpha"
+    for p in PECAS:
+        q = f"query.property('fendas:arm_{p}')"
+        base = {"arrays": {"geometries": {"Array.g": geos[p]}, "textures": {"Array.t": tex}}, "geometry": f"Array.g[{q}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.t[{q}]"]}
+        rcs[f"controller.render.fendas_arm_{p}"] = base
+        D["render_controllers"].append({f"controller.render.fendas_arm_{p}": f"!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && {q} > 0"})
+        if brilham[p]:
+            rcs[f"controller.render.fendas_arm_{p}_luz"] = {**base, "arrays": {"geometries": {"Array.g": geos[p]}, "textures": {"Array.t": luz}}, "materials": [{"*": "Material.arm_luz"}]}
+            D["render_controllers"].append({f"controller.render.fendas_arm_{p}_luz": f"!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && ({' || '.join(f'{q} == {k}' for k in brilham[p])})"})
+    w(RP / "render_controllers/fendas_armaduras.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
+    # chifres, crista e placas da raça saem de cena sob o elmo e o peitoral
+    rp = RP / "render_controllers/fendas_race.rc.json"; rc = json.loads(rp.read_text()); C = rc["render_controllers"]["controller.render.fendas_race"]
+    pai = {b["name"]: b.get("parent") for b in json.loads((RP / "models/entity/fendas_race_parts.geo.json").read_text())["minecraft:geometry"][0]["bones"]}
+    for v in C["part_visibility"]:
+        (b, cond), = v.items()
+        if isinstance(cond, str) and "tail" not in b and "wing" not in b and "fendas:arm_" not in cond:
+            v[b] = f"{cond} && query.property('fendas:arm_{'elmo' if pai.get(b) == 'head' else 'peito'}') == 0"
+    w(rp, rc)
+    # capa e abas balançam com o passo
+    w(RP / "animations/fendas_armaduras.animation.json", {"format_version": "1.8.0", "animations": {"animation.fendas.arm_pano": {"loop": True, "bones": {
+        "capa": {"rotation": ["5.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 34.0 + math.sin(query.life_time * 70.0) * 1.6 + math.sin(query.modified_distance_moved * 60.0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + (query.is_sneaking ? 14.0 : 0.0)", 0, "math.sin(query.life_time * 47.0) * 1.2"]},
+        "saia_r": {"rotation": ["math.sin(query.life_time * 60.0) * 0.8", 0, "math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0"]},
+        "saia_l": {"rotation": ["math.sin(query.life_time * 60.0 + 90.0) * 0.8", 0, "math.clamp(query.modified_move_speed, 0.0, 1.0) * -3.0"]}}}}})
+    D["animations"]["fendas_arm_pano"] = "animation.fendas.arm_pano"
+    D["scripts"]["animate"].append({"fendas_arm_pano": "!variable.is_first_person"})
+    ent_p.write_text(json.dumps(ent, indent=1))
+    # ---- tabela do jogo
+    T = {i: {"n": v[0], "nome": v[1], "mc": v[2]} for i, v in COMUNS.items() if i in todos}
+    T.update({i: {"n": v[0], "nome": v[1], "material": f"fendas:{v[5]}"} for i, v in ESPECIAIS.items() if i in todos})
+    M = {f"fendas:{m}": {"nome": v[0], "chefe": v[1]} for m, v in MATERIAIS.items()}
+    (ADDON / "src/realm/armaduras_dados.ts").write_text(
+        "// Gerado por scripts/gen_armaduras.py. Não editar.\nexport type Peca = \"elmo\" | \"peito\" | \"calca\" | \"bota\";\n"
+        f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
+        f"export const MATERIAIS_CHEFE: Record<string, {{ nome: string; chefe: string }}> = {json.dumps(M, ensure_ascii=False, indent=2)};\n")
+    print("armaduras:", ", ".join(todos), "| brilho:", brilham)
+
+
+if __name__ == "__main__":
+    main()

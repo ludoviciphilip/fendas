@@ -49,6 +49,7 @@ import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
 import { NOMADE_TIPOS, invocaNomade, startNomades } from "./quests/nomades";
 import { startPlacement } from "./world/placement";
+import { kitArmaduras, startArmaduras } from "./realm/armaduras";
 import { startBossNames } from "./boss/bossnames";
 import { allVillages, rebuildVillage, startVillages } from "./world/villages";
 import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from "./world/enemies";
@@ -217,6 +218,16 @@ system.beforeEvents.startup.subscribe((ev) => {
       cheatsRequired: false,
     },
     (origin) => asPlayer(origin, (p) => kitArsenal(p))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:armaduras",
+      description: "Veste um conjunto, ou libera as aparências e entrega materiais (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      optionalParameters: [{ name: "conjunto", type: CustomCommandParamType.String }],
+    },
+    (origin, id?: string) => asPlayer(origin, (p) => kitArmaduras(p, id))
   );
   cr.registerCommand(
     {
@@ -728,6 +739,7 @@ function start() {
   startCameraAcao();
   startLockOn();
   startLights();
+  startArmaduras();
   startSantuarioNpcs();
   startAto1();
   startWeaponFx();

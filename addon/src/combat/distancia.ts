@@ -174,12 +174,26 @@ function pontos(p: Player, id: string, T: Tiro) {
   const n = carga.get(k(p, id)) ?? 0;
   aviso(p, T.pente! > 6 ? `§e${n}§7/${T.pente}` : "§e" + "●".repeat(n) + "§8" + "○".repeat(T.pente! - n));
 }
+/** multiplicadores do tempo de recarga (armaduras) */
+export const ritmoDaRecarga: ((p: Player) => number)[] = [];
+/** chamado a cada tiro das armas de fogo */
+export const aoAtirar: ((p: Player) => void)[] = [];
+/** põe uma bala na arma que está na mão, sem gastar munição */
+export function ganhaBala(p: Player) {
+  const id = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId ?? "";
+  const T = TIROS[id];
+  if (!T?.pente) return;
+  const n = carga.get(k(p, id)) ?? 0;
+  if (n >= T.pente) return;
+  carga.set(k(p, id), n + 1);
+  pontos(p, id, T);
+}
 function recarrega(p: Player, id: string) {
   const T = TIROS[id];
   if (recarga.has(p.id) || (carga.get(k(p, id)) ?? 0) >= T.pente!) return;
   if (!criativo(p) && !tem(p, T.municao!)) return aviso(p, T.municao!.includes("celula") ? "§cSem Células de Raio." : "§cSem Balas de Chumbo.");
   // os Forjados conhecem o mecanismo por dentro
-  const t = Math.round(T.recarga! * (getData(p).race === "forjado" ? 0.75 : 1));
+  const t = Math.round(T.recarga! * (getData(p).race === "forjado" ? 0.75 : 1) * ritmoDaRecarga.reduce((a, f) => a * f(p), 1));
   recarga.set(p.id, { id, fim: now() + t });
   playAct(p, T.pf === "p" ? "p_recarga" : "g_recarga");
   sound(p.dimension, "crossbow.loading.start", p.location, 0.8, 0.8);
@@ -230,6 +244,7 @@ export function dispara(p: Player, id: string): boolean {
     return false;
   }
   carga.set(k(p, id), n - 1);
+  for (const f of aoAtirar) f(p);
   proximo.set(p.id, now() + T.ritmo!);
   mirando.set(p.id, now() + 50);
   getRT(p).lastCombat = now();

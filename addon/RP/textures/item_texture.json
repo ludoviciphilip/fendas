@@ -1,162 +1,180 @@
 {
-  "resource_pack_name": "fendas",
-  "texture_name": "atlas.items",
-  "texture_data": {
-    "fendas_emblema": {
-      "textures": "textures/items/emblema"
-    },
-    "fendas_diario": {
-      "textures": "textures/items/diario"
-    },
-    "fendas_fragmento_fenda": {
-      "textures": "textures/items/fragmento_fenda"
-    },
-    "fendas_chave_expedicao": {
-      "textures": "textures/items/chave_expedicao"
-    },
-    "fendas_pena_celeste": {
-      "textures": "textures/items/pena_celeste"
-    },
-    "fendas_cristal_brisa": {
-      "textures": "textures/items/cristal_brisa"
-    },
-    "fendas_selo_vento": {
-      "textures": "textures/items/selo_vento"
-    },
-    "fendas_coracao_tempestade": {
-      "textures": "textures/items/coracao_tempestade"
-    },
-    "fendas_cajado_ventania": {
-      "textures": "textures/items/cajado_ventania"
-    },
-    "fendas_cajado_aprendiz": {
-      "textures": "textures/items/cajado_aprendiz"
-    },
-    "fendas_selo_sagrado": {
-      "textures": "textures/items/selo_sagrado"
-    },
-    "fendas_pergaminho": {
-      "textures": "textures/items/pergaminho"
-    },
-    "fendas_pedra_memoria": {
-      "textures": "textures/items/pedra_memoria"
-    },
-    "fendas_cajado_erudito": {
-      "textures": "textures/items/cajado_erudito"
-    },
-    "fendas_cajado_tormenta": {
-      "textures": "textures/items/cajado_tormenta"
-    },
-    "fendas_selo_aurora": {
-      "textures": "textures/items/selo_aurora"
-    },
-    "fendas_selo_eclipse": {
-      "textures": "textures/items/selo_eclipse"
-    },
-    "fendas_cinza_guerra": {
-      "textures": "textures/items/cinza_guerra"
-    },
-    "fendas_celeste_sword": {
-      "textures": "textures/items/celeste_sword"
-    },
-    "fendas_runic_axe": {
-      "textures": "textures/items/runic_axe"
-    },
-    "fendas_gale_spear": {
-      "textures": "textures/items/gale_spear"
-    },
-    "fendas_dawn_mace": {
-      "textures": "textures/items/dawn_mace"
-    },
-    "fendas_adaga_madeira": {
-      "textures": "textures/items/adaga_madeira"
-    },
-    "fendas_alabarda_madeira": {
-      "textures": "textures/items/alabarda_madeira"
-    },
-    "fendas_maca_madeira": {
-      "textures": "textures/items/maca_madeira"
-    },
-    "fendas_adaga_pedra": {
-      "textures": "textures/items/adaga_pedra"
-    },
-    "fendas_alabarda_pedra": {
-      "textures": "textures/items/alabarda_pedra"
-    },
-    "fendas_maca_pedra": {
-      "textures": "textures/items/maca_pedra"
-    },
-    "fendas_adaga_cobre": {
-      "textures": "textures/items/adaga_cobre"
-    },
-    "fendas_alabarda_cobre": {
-      "textures": "textures/items/alabarda_cobre"
-    },
-    "fendas_maca_cobre": {
-      "textures": "textures/items/maca_cobre"
-    },
-    "fendas_adaga_ferro": {
-      "textures": "textures/items/adaga_ferro"
-    },
-    "fendas_alabarda_ferro": {
-      "textures": "textures/items/alabarda_ferro"
-    },
-    "fendas_maca_ferro": {
-      "textures": "textures/items/maca_ferro"
-    },
-    "fendas_adaga_ouro": {
-      "textures": "textures/items/adaga_ouro"
-    },
-    "fendas_alabarda_ouro": {
-      "textures": "textures/items/alabarda_ouro"
-    },
-    "fendas_maca_ouro": {
-      "textures": "textures/items/maca_ouro"
-    },
-    "fendas_adaga_diamante": {
-      "textures": "textures/items/adaga_diamante"
-    },
-    "fendas_alabarda_diamante": {
-      "textures": "textures/items/alabarda_diamante"
-    },
-    "fendas_maca_diamante": {
-      "textures": "textures/items/maca_diamante"
-    },
-    "fendas_adaga_netherite": {
-      "textures": "textures/items/adaga_netherite"
-    },
-    "fendas_alabarda_netherite": {
-      "textures": "textures/items/alabarda_netherite"
-    },
-    "fendas_maca_netherite": {
-      "textures": "textures/items/maca_netherite"
-    },
-    "fendas_arco_curto": {
-      "textures": "textures/items/arco_curto"
-    },
-    "fendas_arco_longo": {
-      "textures": "textures/items/arco_longo"
-    },
-    "fendas_mosquete": {
-      "textures": "textures/items/mosquete"
-    },
-    "fendas_bacamarte": {
-      "textures": "textures/items/bacamarte"
-    },
-    "fendas_pistola": {
-      "textures": "textures/items/pistola"
-    },
-    "fendas_rifle_bobina": {
-      "textures": "textures/items/rifle_bobina"
-    },
-    "fendas_repetidor": {
-      "textures": "textures/items/repetidor"
-    },
-    "fendas_bala_chumbo": {
-      "textures": "textures/items/bala_chumbo"
-    },
-    "fendas_celula_raio": {
-      "textures": "textures/items/celula_raio"
-    }
+ "resource_pack_name": "fendas",
+ "texture_name": "atlas.items",
+ "texture_data": {
+  "fendas_emblema": {
+   "textures": "textures/items/emblema"
+  },
+  "fendas_diario": {
+   "textures": "textures/items/diario"
+  },
+  "fendas_fragmento_fenda": {
+   "textures": "textures/items/fragmento_fenda"
+  },
+  "fendas_chave_expedicao": {
+   "textures": "textures/items/chave_expedicao"
+  },
+  "fendas_pena_celeste": {
+   "textures": "textures/items/pena_celeste"
+  },
+  "fendas_cristal_brisa": {
+   "textures": "textures/items/cristal_brisa"
+  },
+  "fendas_selo_vento": {
+   "textures": "textures/items/selo_vento"
+  },
+  "fendas_coracao_tempestade": {
+   "textures": "textures/items/coracao_tempestade"
+  },
+  "fendas_cajado_ventania": {
+   "textures": "textures/items/cajado_ventania"
+  },
+  "fendas_cajado_aprendiz": {
+   "textures": "textures/items/cajado_aprendiz"
+  },
+  "fendas_selo_sagrado": {
+   "textures": "textures/items/selo_sagrado"
+  },
+  "fendas_pergaminho": {
+   "textures": "textures/items/pergaminho"
+  },
+  "fendas_pedra_memoria": {
+   "textures": "textures/items/pedra_memoria"
+  },
+  "fendas_cajado_erudito": {
+   "textures": "textures/items/cajado_erudito"
+  },
+  "fendas_cajado_tormenta": {
+   "textures": "textures/items/cajado_tormenta"
+  },
+  "fendas_selo_aurora": {
+   "textures": "textures/items/selo_aurora"
+  },
+  "fendas_selo_eclipse": {
+   "textures": "textures/items/selo_eclipse"
+  },
+  "fendas_cinza_guerra": {
+   "textures": "textures/items/cinza_guerra"
+  },
+  "fendas_celeste_sword": {
+   "textures": "textures/items/celeste_sword"
+  },
+  "fendas_runic_axe": {
+   "textures": "textures/items/runic_axe"
+  },
+  "fendas_gale_spear": {
+   "textures": "textures/items/gale_spear"
+  },
+  "fendas_dawn_mace": {
+   "textures": "textures/items/dawn_mace"
+  },
+  "fendas_adaga_madeira": {
+   "textures": "textures/items/adaga_madeira"
+  },
+  "fendas_alabarda_madeira": {
+   "textures": "textures/items/alabarda_madeira"
+  },
+  "fendas_maca_madeira": {
+   "textures": "textures/items/maca_madeira"
+  },
+  "fendas_adaga_pedra": {
+   "textures": "textures/items/adaga_pedra"
+  },
+  "fendas_alabarda_pedra": {
+   "textures": "textures/items/alabarda_pedra"
+  },
+  "fendas_maca_pedra": {
+   "textures": "textures/items/maca_pedra"
+  },
+  "fendas_adaga_cobre": {
+   "textures": "textures/items/adaga_cobre"
+  },
+  "fendas_alabarda_cobre": {
+   "textures": "textures/items/alabarda_cobre"
+  },
+  "fendas_maca_cobre": {
+   "textures": "textures/items/maca_cobre"
+  },
+  "fendas_adaga_ferro": {
+   "textures": "textures/items/adaga_ferro"
+  },
+  "fendas_alabarda_ferro": {
+   "textures": "textures/items/alabarda_ferro"
+  },
+  "fendas_maca_ferro": {
+   "textures": "textures/items/maca_ferro"
+  },
+  "fendas_adaga_ouro": {
+   "textures": "textures/items/adaga_ouro"
+  },
+  "fendas_alabarda_ouro": {
+   "textures": "textures/items/alabarda_ouro"
+  },
+  "fendas_maca_ouro": {
+   "textures": "textures/items/maca_ouro"
+  },
+  "fendas_adaga_diamante": {
+   "textures": "textures/items/adaga_diamante"
+  },
+  "fendas_alabarda_diamante": {
+   "textures": "textures/items/alabarda_diamante"
+  },
+  "fendas_maca_diamante": {
+   "textures": "textures/items/maca_diamante"
+  },
+  "fendas_adaga_netherite": {
+   "textures": "textures/items/adaga_netherite"
+  },
+  "fendas_alabarda_netherite": {
+   "textures": "textures/items/alabarda_netherite"
+  },
+  "fendas_maca_netherite": {
+   "textures": "textures/items/maca_netherite"
+  },
+  "fendas_arco_curto": {
+   "textures": "textures/items/arco_curto"
+  },
+  "fendas_arco_longo": {
+   "textures": "textures/items/arco_longo"
+  },
+  "fendas_mosquete": {
+   "textures": "textures/items/mosquete"
+  },
+  "fendas_bacamarte": {
+   "textures": "textures/items/bacamarte"
+  },
+  "fendas_pistola": {
+   "textures": "textures/items/pistola"
+  },
+  "fendas_rifle_bobina": {
+   "textures": "textures/items/rifle_bobina"
+  },
+  "fendas_repetidor": {
+   "textures": "textures/items/repetidor"
+  },
+  "fendas_bala_chumbo": {
+   "textures": "textures/items/bala_chumbo"
+  },
+  "fendas_celula_raio": {
+   "textures": "textures/items/celula_raio"
+  },
+  "fendas_coracao_geada": {
+   "textures": "textures/items/coracao_geada"
+  },
+  "fendas_espinho_ancestral": {
+   "textures": "textures/items/espinho_ancestral"
+  },
+  "fendas_carapaca_verme": {
+   "textures": "textures/items/carapaca_verme"
+  },
+  "fendas_relicario_profanado": {
+   "textures": "textures/items/relicario_profanado"
+  },
+  "fendas_ferro_coroado": {
+   "textures": "textures/items/ferro_coroado"
+  },
+  "fendas_engrenagem_roubada": {
+   "textures": "textures/items/engrenagem_roubada"
   }
+ }
 }

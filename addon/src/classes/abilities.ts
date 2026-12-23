@@ -1,3 +1,4 @@
+import { cura } from "../core/cura";
 import { TIROS } from "../combat/tiro_dados";
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
@@ -87,10 +88,7 @@ export function enemiesAlong(dim: Dimension, from: Vector3, dir: Vector3, len: n
     return Math.hypot(perp.x, perp.y, perp.z) <= w;
   });
 }
-function heal(e: Entity, amt: number) {
-  const h = e.getComponent("minecraft:health");
-  if (h) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amt));
-}
+const heal = cura;
 /** gira um vetor no plano XZ (graus) — usado pra espalhar as 3 fissuras de Fenda Terrestre */
 export function rotateY(v: Vector3, deg: number): Vector3 {
   const r = (deg * Math.PI) / 180;

@@ -70,6 +70,9 @@ export interface PlayerData {
   discoveries?: string[];
   /** armas especiais já ganhas de chefes de área */
   especiais?: string[];
+  /** armaduras: aparências liberadas ("ferro:elmo") e a escolhida por peça ("nada" = escondida) */
+  visuais?: string[];
+  aparencia?: Partial<Record<"elmo" | "peito" | "calca" | "bota", string>>;
   /** v0.11: partículas ambiente de bioma (world/ambient.ts) ligadas/desligadas em Opções */
   ambient?: boolean;
   /** conversas na janela padrão do Minecraft em vez da tela do Fendas (Opções) */

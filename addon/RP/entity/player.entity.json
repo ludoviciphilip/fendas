@@ -8,17 +8,24 @@
     "cape": "entity_alphatest",
     "animated": "player_animated",
     "spectator": "player_spectator",
-    "fendas_blend": "entity_alphablend"
+    "fendas_blend": "entity_alphablend",
+    "arm_luz": "entity_emissive_alpha"
    },
    "textures": {
     "default": "textures/entity/steve",
     "cape": "textures/entity/cape_invisible",
-    "fendas_race": "textures/entity/fendas_race_parts"
+    "fendas_race": "textures/entity/fendas_race_parts",
+    "arm_ferro": "textures/entity/armaduras/ferro"
    },
    "geometry": {
     "default": "geometry.humanoid.custom",
     "cape": "geometry.cape",
-    "fendas_race": "geometry.fendas.race_parts"
+    "fendas_race": "geometry.fendas.race_parts",
+    "arm_vazio": "geometry.fendas.arm_vazio",
+    "arm_ferro_elmo": "geometry.fendas.arm_ferro_elmo",
+    "arm_ferro_peito": "geometry.fendas.arm_ferro_peito",
+    "arm_ferro_calca": "geometry.fendas.arm_ferro_calca",
+    "arm_ferro_bota": "geometry.fendas.arm_ferro_bota"
    },
    "scripts": {
     "scale": "0.9375",
@@ -99,7 +106,10 @@
      "};"
     ],
     "animate": [
-     "root"
+     "root",
+     {
+      "fendas_arm_pano": "!variable.is_first_person"
+     }
     ],
     "variables": {
      "variable.fp_melee_spear_use_attachable_rotation_z": "public",
@@ -183,7 +193,8 @@
     "third_person_melee_spear_use": "animation.humanoid.melee_spear_use",
     "third_person_melee_spear_hold": "animation.humanoid.melee_spear_hold",
     "third_person_melee_spear_attack": "animation.player.melee_spear_attack",
-    "third_person_melee_spear_controller": "controller.animation.player.melee_spear"
+    "third_person_melee_spear_controller": "controller.animation.player.melee_spear",
+    "fendas_arm_pano": "animation.fendas.arm_pano"
    },
    "render_controllers": [
     {
@@ -203,6 +214,18 @@
     },
     {
      "controller.render.fendas_race": "!variable.is_first_person && !query.is_spectator && !query.is_invisible"
+    },
+    {
+     "controller.render.fendas_arm_elmo": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') > 0"
+    },
+    {
+     "controller.render.fendas_arm_peito": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_peito') > 0"
+    },
+    {
+     "controller.render.fendas_arm_calca": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_calca') > 0"
+    },
+    {
+     "controller.render.fendas_arm_bota": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_bota') > 0"
     }
    ],
    "enable_attachables": true
