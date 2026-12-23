@@ -1,7 +1,7 @@
 /** Técnicas próprias das armas especiais: animação, dano, cura, queda e convivência com a Cinza. scriptevent fendas:simartes */
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { PROPRIAS, engrave } from "../build/memory";
+import { PROPRIAS, engrave, canUse, semRequisito } from "../build/memory";
 import { abilitiesFor, castSelected, cycleAbility, selectedFor } from "../classes/abilities";
 import { lastAct } from "../combat/anim";
 import { getRT, maxSt, setClass } from "../combat/state";
@@ -141,7 +141,17 @@ async function run() {
       {
         const inv = q.getComponent("minecraft:inventory")!.container;
         inv.clearAll();
+        const da = getData(q);
+        const antes = { ...da.attr };
+        for (const k of Object.keys(da.attr)) (da.attr as any)[k] = 1;
+        eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:alabarda_ferro", 1));
+        const barra = canUse(q, "pisotao").why;
         kitCinzas(q);
+        eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:alabarda_ferro", 1));
+        const solta = canUse(q, "pisotao").why;
+        check("requisito barra sem o kit e libera com ele", !!barra && !solta, `${barra} | ${solta}`);
+        semRequisito.delete(q.id);
+        Object.assign(da.attr, antes);
         const ruins: string[] = [];
         for (const [id, arma] of KIT_CINZAS) {
           let slot = -1;

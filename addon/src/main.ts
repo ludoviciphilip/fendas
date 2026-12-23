@@ -22,7 +22,7 @@ import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { startWeaponFx } from "./combat/weaponfx";
-import { MAX_STONES, ashSkill, engrave, learn, migrate, missingReq } from "./build/memory";
+import { MAX_STONES, ashSkill, engrave, learn, migrate, missingReq, semRequisito } from "./build/memory";
 import { habilidadeDoPergaminho } from "./build/pergaminho";
 import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
@@ -201,6 +201,20 @@ system.beforeEvents.startup.subscribe((ev) => {
   );
   cr.registerCommand(
     {
+      name: "fendas:livre",
+      description: "Liga ou desliga o uso de técnicas e magias sem os atributos (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+    },
+    (origin) =>
+      asPlayer(origin, (p) => {
+        const liga = !semRequisito.delete(p.id);
+        if (liga) semRequisito.add(p.id);
+        msg(p, liga ? "§aRequisitos de atributo liberados até o servidor reiniciar." : "§eRequisitos de atributo valendo de novo.");
+      })
+  );
+  cr.registerCommand(
+    {
       name: "fendas:xp",
       description: "Dá XP do Fendas (admin)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
@@ -356,22 +370,20 @@ export function kitCinzas(p: Player) {
     const resto = inv.addItem(it);
     if (resto) p.dimension.spawnItem(resto, p.location);
   };
-  const falta = new Set<string>();
+  semRequisito.add(p.id);
   for (const [id, arma] of KIT_CINZAS) {
     const it = new ItemStack(arma, 1);
     engrave(it, id, ABILITIES.get(id)?.name ?? id);
     guarda(it);
-    if (missingReq(p, id).length) falta.add(ABILITIES.get(id)?.name ?? id);
   }
   guarda(new ItemStack("minecraft:arrow", 32));
   for (const id of ["lamina_vendaval", "investida_perfurante"]) {
     learn(p, id);
     const nome = ABILITIES.get(id)?.name ?? id;
     if (!getData(p).equip!.includes(id)) msg(p, `§7${nome}: equipe em §fDiário → Habilidades e Memória§7.`);
-    if (missingReq(p, id).length) falta.add(nome);
   }
   msg(p, "§eCinzas entregues, já gravadas nas armas.");
-  if (falta.size) msg(p, `§7Faltam atributos para: §c${[...falta].join(", ")}`);
+  msg(p, "§7Requisitos de atributo liberados até o servidor reiniciar. §f/fendas:livre§7 liga e desliga.");
 }
 
 const techAt = new Map<string, number>();

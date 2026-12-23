@@ -185,7 +185,7 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [x] (Luis, 23/12) Maça lenta e forte, boa para quebrar postura; lança de alcance longo e dano perto da espada.
 
 ## 0.13.24: Cinzas de Guerra
-Pegar tudo pronto: `/fendas:cinzas`.
+Pegar tudo pronto, sem exigir atributos: `/fendas:cinzas` (`/fendas:livre` liga e desliga).
 - [ ] Cada uma das sete Cinzas e as duas técnicas (Lâmina do Vendaval, Investida Perfurante): animação, efeito e som.
 - [ ] Giro, Investida e Pisotão com armas diferentes (adaga, alabarda, maça): a emenda com a guarda fica natural?
 - [ ] Fio da Execução: a lâmina vermelha cai em cima do alvo; execução abaixo de 25% de vida.

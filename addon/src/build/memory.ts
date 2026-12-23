@@ -148,11 +148,13 @@ export function missingReq(p: Player, id: string): string[] {
   for (const [k, v] of Object.entries(m.req) as [AttrKey, number][]) if (total(d, k) < v) out.push(`${ATTR_NAMES[k]} ${total(d, k)}/${v}`);
   return out;
 }
+/** modo de teste (/fendas:livre): quem está aqui usa técnicas e magias sem os atributos; some ao reiniciar */
+export const semRequisito = new Set<string>();
 /** motivo para não poder usar agora (ou "" se pode) e a potência do catalisador */
 export function canUse(p: Player, id: string): { why: string; power: number } {
   const m = SKILLS[id];
   if (!m) return { why: "", power: 1 };
-  const miss = missingReq(p, id);
+  const miss = semRequisito.has(p.id) ? [] : missingReq(p, id);
   if (miss.length) return { why: `§cRequisitos: ${miss.join(", ")}`, power: 1 };
   if (m.school === "tecnica") {
     const wk = mainhand(p)?.typeId === "fendas:emblema" ? "fists" : weaponKind(mainhand(p));
