@@ -1,6 +1,6 @@
 // Gerado por scripts/gen_armaduras.py. Não editar.
 export type Peca = "elmo" | "peito" | "calca" | "bota";
-export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; material?: string }> = {
+export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number }> = {
   "couro": {
     "n": 1,
     "nome": "Couro",
@@ -34,52 +34,122 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
   "rei_sitiado": {
     "n": 7,
     "nome": "Rei Sitiado",
-    "material": "fendas:ferro_coroado"
+    "material": "fendas:ferro_coroado",
+    "prot": [
+      3,
+      8,
+      6,
+      3
+    ],
+    "dureza": 3
   },
   "samurai_lua": {
     "n": 8,
     "nome": "Samurai da Lua",
-    "material": "fendas:coracao_geada"
+    "material": "fendas:coracao_geada",
+    "prot": [
+      3,
+      8,
+      6,
+      2
+    ],
+    "dureza": 2
   },
   "rosa_negra": {
     "n": 9,
     "nome": "Rosa Negra",
-    "material": "fendas:espinho_ancestral"
+    "material": "fendas:espinho_ancestral",
+    "prot": [
+      3,
+      8,
+      6,
+      2
+    ],
+    "dureza": 2
   },
   "sol_morto": {
     "n": 10,
     "nome": "Sol Morto",
-    "material": "fendas:relicario_profanado"
+    "material": "fendas:relicario_profanado",
+    "prot": [
+      3,
+      8,
+      6,
+      3
+    ],
+    "dureza": 3
   },
   "cacador": {
     "n": 11,
     "nome": "Caçador do Crepúsculo",
-    "material": "fendas:espinho_ancestral"
+    "material": "fendas:espinho_ancestral",
+    "prot": [
+      3,
+      7,
+      5,
+      2
+    ],
+    "dureza": 2
   },
   "catedral": {
     "n": 12,
     "nome": "Penitente da Catedral",
-    "material": "fendas:relicario_profanado"
+    "material": "fendas:relicario_profanado",
+    "prot": [
+      3,
+      8,
+      6,
+      2
+    ],
+    "dureza": 2
   },
   "inverno": {
     "n": 13,
     "nome": "Guardião do Inverno",
-    "material": "fendas:coracao_geada"
+    "material": "fendas:coracao_geada",
+    "prot": [
+      3,
+      8,
+      6,
+      3
+    ],
+    "dureza": 3
   },
   "colosso": {
     "n": 14,
     "nome": "Colosso",
-    "material": "fendas:carapaca_verme"
+    "material": "fendas:carapaca_verme",
+    "prot": [
+      3,
+      8,
+      6,
+      3
+    ],
+    "dureza": 3
   },
   "dragao": {
     "n": 15,
     "nome": "Último Dragão",
-    "material": "fendas:carapaca_verme"
+    "material": "fendas:carapaca_verme",
+    "prot": [
+      3,
+      8,
+      6,
+      2
+    ],
+    "dureza": 2
   },
   "pistoleiro": {
     "n": 16,
     "nome": "Pistoleiro Mecânico",
-    "material": "fendas:engrenagem_roubada"
+    "material": "fendas:engrenagem_roubada",
+    "prot": [
+      3,
+      7,
+      5,
+      2
+    ],
+    "dureza": 2
   }
 };
 export const MATERIAIS_CHEFE: Record<string, { nome: string; chefe: string }> = {

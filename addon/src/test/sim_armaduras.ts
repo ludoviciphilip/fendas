@@ -98,6 +98,15 @@ async function run() {
       await wait(12);
       return (h0 - h1) * 20;
     };
+    const flechada = async (e: import("@minecraft/server").Entity) => {
+      const f = dim.spawnEntity("minecraft:arrow", { x: X + 8, y: Y + 3, z: Z + 8 });
+      const h0 = health(e)!.currentValue;
+      e.applyDamage(10, { damagingProjectile: f, damagingEntity: p });
+      const h1 = health(e)!.currentValue;
+      if (f.isValid) f.remove();
+      await wait(12);
+      return (h0 - h1) * 20;
+    };
     const veste = async (id: string) => {
       const tem = !!CONJUNTOS[id];
       if (tem) kitArmaduras(p, id), await wait(6);
@@ -148,12 +157,12 @@ async function run() {
     }
     if (await veste("cacador")) {
       const e = await alvo(4);
-      const antes = await tira(e, "projectile");
+      const antes = await flechada(e);
       getRT(p).st = 100;
       tryDodge(p);
       await wait(14);
-      const depois = await tira(e, "projectile");
-      const terceiro = await tira(e, "projectile");
+      const depois = await flechada(e);
+      const terceiro = await flechada(e);
       check("Revoar: um tiro forte depois da esquiva, e só um", depois > antes * 1.3 && terceiro < antes * 1.1, `${antes.toFixed(1)} > ${depois.toFixed(1)} > ${terceiro.toFixed(1)}`);
     }
     if (await veste("catedral")) {
@@ -174,27 +183,30 @@ async function run() {
     }
     if (await veste("colosso")) {
       const e = await alvo();
-      getRT(p).st = 100;
-      const s0 = getRT(p).st;
-      p.addEffect("resistance", 1, { amplifier: 1 });
-      const l0 = { ...p.location };
-      const h0 = health(p)!.currentValue;
-      dealDamage(p, 8, e, "entityAttack");
-      const pedra = h0 - health(p)!.currentValue;
-      await wait(14);
-      const andou = Math.hypot(p.location.x - l0.x, p.location.z - l0.z);
+      // mesmo golpe, com e sem o conjunto completo, e empurrão de verdade
+      const leva = async (dano: number) => {
+        p.teleport({ x: X + 0.5, y: Y, z: Z + 0.5 });
+        health(p)!.resetToMaxValue();
+        await wait(14);
+        const l0 = { ...p.location }, h0 = health(p)!.currentValue;
+        dealDamage(p, dano, e, "entityAttack");
+        const foi = h0 - health(p)!.currentValue;
+        await wait(12);
+        return { foi, andou: Math.hypot(p.location.x - l0.x, p.location.z - l0.z) };
+      };
+      const pedra = await leva(12);
+      getRT(p).st = 60;
       tryDodge(p);
-      const gasto = s0 - getRT(p).st;
-      kitArmaduras(p, "diamante" in CONJUNTOS ? "diamante" : "ferro");
-      await wait(20);
-      p.teleport({ x: X + 0.5, y: Y, z: Z + 0.5 });
-      health(p)!.resetToMaxValue();
-      getRT(p).st = 100;
-      await wait(12);
-      const h2 = health(p)!.currentValue;
-      dealDamage(p, 8, e, "entityAttack");
-      const outro = h2 - health(p)!.currentValue;
-      check("Raiz de Pedra: sofre menos, não sai do lugar, esquiva cara", pedra < outro && andou < 0.4 && gasto > 25, `dano ${pedra.toFixed(1)} contra ${outro.toFixed(1)}, andou ${andou.toFixed(2)}, esquiva ${gasto.toFixed(0)}`);
+      const gasto = 60 - getRT(p).st;
+      await wait(30);
+      eq.setEquipment(EquipmentSlot.Feet, new ItemStack("minecraft:netherite_boots", 1));
+      await wait(6);
+      const solto = await leva(12);
+      check("Raiz de Pedra: sofre menos, quase não é empurrado, esquiva cara", pedra.foi < solto.foi * 0.88 && pedra.andou < solto.andou * 0.6 && gasto > 28, `dano ${pedra.foi.toFixed(2)} contra ${solto.foi.toFixed(2)}, andou ${pedra.andou.toFixed(2)} contra ${solto.andou.toFixed(2)}, esquiva ${gasto.toFixed(0)}`);
+      const medida: Record<string, number> = {};
+      for (const k of ["ferro", "diamante", "netherite", "cacador", "samurai_lua", "inverno"]) kitArmaduras(p, k), await wait(6), (medida[k] = (await leva(20)).foi);
+      log("[simarmaduras] GOLPE DE 20:", Object.entries(medida).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", "));
+      check("especiais protegem entre o ferro e o netherite", medida.cacador < medida.ferro && medida.samurai_lua < medida.ferro && medida.inverno <= medida.diamante * 1.03 && medida.inverno >= medida.netherite * 0.95);
     }
     if (await veste("dragao")) {
       const e = await alvo();

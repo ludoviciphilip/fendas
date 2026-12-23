@@ -188,6 +188,9 @@
      "root",
      {
       "fendas_arm_pano": "!variable.is_first_person"
+     },
+     {
+      "fendas_arm_pano": "!variable.is_first_person"
      }
     ],
     "variables": {
@@ -293,6 +296,30 @@
     },
     {
      "controller.render.fendas_race": "!variable.is_first_person && !query.is_spectator && !query.is_invisible"
+    },
+    {
+     "controller.render.fendas_arm_elmo": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') > 0"
+    },
+    {
+     "controller.render.fendas_arm_elmo_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_elmo') == 6 || query.property('fendas:arm_elmo') == 10)"
+    },
+    {
+     "controller.render.fendas_arm_peito": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_peito') > 0"
+    },
+    {
+     "controller.render.fendas_arm_peito_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 12 || query.property('fendas:arm_peito') == 14)"
+    },
+    {
+     "controller.render.fendas_arm_calca": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_calca') > 0"
+    },
+    {
+     "controller.render.fendas_arm_calca_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_calca') == 6 || query.property('fendas:arm_calca') == 10)"
+    },
+    {
+     "controller.render.fendas_arm_bota": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_bota') > 0"
+    },
+    {
+     "controller.render.fendas_arm_bota_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_bota') == 6 || query.property('fendas:arm_bota') == 10)"
     },
     {
      "controller.render.fendas_arm_elmo": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') > 0"

@@ -91,6 +91,38 @@ const sangrou = new Map<string, number>();
 const MAX_CALOR = 24;
 export const armTeste = { calor, maisForte };
 
+// ---- dureza: diamante e netherite resistem melhor a golpes fortes, e o Bedrock não deixa um add-on dar isso às próprias armaduras
+const PROT: Record<string, number[]> = { leather: [1, 3, 2, 1], copper: [2, 4, 3, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], golden: [2, 5, 3, 1], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3], turtle: [2, 0, 0, 0] };
+const DUREZA: Record<string, number> = { diamond: 2, netherite: 3 };
+const depois = (d: number, a: number, t: number) => d * (1 - Math.min(20, Math.max(a / 5, a - d / (2 + t / 4))) / 25);
+/** quanto do dano sobra por causa da dureza das peças especiais (1 = nada muda) */
+export function fatorDureza(p: Player, dano: number): number {
+  const eq = p.getComponent("minecraft:equippable");
+  if (!eq || dano <= 0) return 1;
+  let a = 0, t = 0, extra = 0;
+  PECAS.forEach((q, i) => {
+    const id = eq.getEquipment(SLOT[q])?.typeId;
+    if (!id) return;
+    const c = CONJUNTOS[DE_ITEM.get(id) ?? ""];
+    if (c?.prot) (a += c.prot[i]), (extra += c.dureza ?? 0);
+    else {
+      const mat = id.replace("minecraft:", "").split("_")[0];
+      a += PROT[mat]?.[i] ?? 0;
+      t += DUREZA[mat] ?? 0;
+    }
+  });
+  if (!extra) return 1;
+  // o evento traz o dano já descontado da armadura: acha o original e refaz a conta
+  let lo = dano, hi = dano * 6;
+  for (let i = 0; i < 18; i++) {
+    const x = (lo + hi) / 2;
+    if (depois(x, a, t) < dano) lo = x;
+    else hi = x;
+  }
+  return depois(lo, a, t + extra) / dano;
+}
+const COM_ARMADURA = new Set<string>([EntityDamageCause.entityAttack, EntityDamageCause.projectile, EntityDamageCause.entityExplosion, EntityDamageCause.blockExplosion]);
+
 const doCorpo = (c: string) => c === EntityDamageCause.entityAttack;
 
 function aoFerir(ev: EntityHurtBeforeEvent) {
@@ -100,16 +132,20 @@ function aoFerir(ev: EntityHurtBeforeEvent) {
 }
 
 function sofre(ev: EntityHurtBeforeEvent, p: Player, src: Entity | undefined, causa: string) {
+  if (COM_ARMADURA.has(causa)) ev.damage *= fatorDureza(p, ev.damage);
   const c = conjuntoDe(p);
   if (!c || !src || src.id === p.id) return;
   if (c === "colosso") {
     const v = p.getVelocity();
     if (Math.hypot(v.x, v.z) < 0.06) ev.damage *= 0.8;
-    system.run(() => {
+    // o empurrão chega no tick seguinte ao dano; quem está esquivando não é freado
+    const segura = () => {
       try {
-        if (alive(p)) p.clearVelocity();
+        if (alive(p) && now() > getRT(p).dodgeStartTick + 8) p.clearVelocity();
       } catch {}
-    });
+    };
+    system.run(segura);
+    system.runTimeout(segura, 2);
   } else if (c === "sol_morto") {
     const antes = calor.get(p.id) ?? 0;
     const agora = Math.min(MAX_CALOR, antes + ev.damage * 1.5);

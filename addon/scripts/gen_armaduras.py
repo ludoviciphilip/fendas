@@ -154,11 +154,11 @@ def main():
     ent_p.write_text(json.dumps(ent, indent=1))
     # ---- tabela do jogo
     T = {i: {"n": v[0], "nome": v[1], "mc": v[2]} for i, v in COMUNS.items() if i in todos}
-    T.update({i: {"n": v[0], "nome": v[1], "material": f"fendas:{v[5]}"} for i, v in ESPECIAIS.items() if i in todos})
+    T.update({i: {"n": v[0], "nome": v[1], "material": f"fendas:{v[5]}", "prot": list(v[3]), "dureza": 3 if v[3] is PESADA else 2} for i, v in ESPECIAIS.items() if i in todos})
     M = {f"fendas:{m}": {"nome": v[0], "chefe": v[1]} for m, v in MATERIAIS.items()}
     (ADDON / "src/realm/armaduras_dados.ts").write_text(
         "// Gerado por scripts/gen_armaduras.py. Não editar.\nexport type Peca = \"elmo\" | \"peito\" | \"calca\" | \"bota\";\n"
-        f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
+        f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
         f"export const MATERIAIS_CHEFE: Record<string, {{ nome: string; chefe: string }}> = {json.dumps(M, ensure_ascii=False, indent=2)};\n")
     print("armaduras:", ", ".join(todos), "| brilho:", brilham)
 
