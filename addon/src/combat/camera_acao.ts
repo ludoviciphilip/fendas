@@ -150,6 +150,15 @@ function soltaTrava(p: Player) {
   reapplyCameraMode(p);
 }
 
+/** distância até a linha entrar no cubo do bloco (o faceLocation do jogo erra a face: dava 1 bloco a mais) */
+function entrada(o: Vector3, v: Vector3, c: Vector3): number {
+  let t = 0;
+  for (const e of ["x", "y", "z"] as const) {
+    if (Math.abs(v[e]) < 1e-6) continue;
+    t = Math.max(t, Math.min((c[e] - o[e]) / v[e], (c[e] + 1 - o[e]) / v[e]));
+  }
+  return t;
+}
 /** blocos livres de `o` na direção `v` (unitário), com folga em volta: uma linha só deixaria a câmera raspar nas folhas */
 export function livre(p: Player, o: Vector3, v: Vector3, max: number): number {
   const l = Math.hypot(v.x, v.z) || 1;
@@ -160,8 +169,7 @@ export function livre(p: Player, o: Vector3, v: Vector3, max: number): number {
       const q = { x: o.x + r.x * s, y: o.y + h, z: o.z + r.z * s };
       const b = p.dimension.getBlockFromRay(q, v, { maxDistance: max + 0.4, includePassableBlocks: false, includeLiquidBlocks: false });
       if (!b) continue;
-      const c = b.block.location, f = b.faceLocation;
-      k = Math.min(k, Math.hypot(c.x + f.x - q.x, c.y + f.y - q.y, c.z + f.z - q.z) - 0.35);
+      k = Math.min(k, entrada(q, v, b.block.location) - 0.35);
     } catch {}
   }
   return Math.max(0.6, k);
@@ -284,6 +292,7 @@ export function quadroDaTrava(p: Player): boolean {
   if (a.alvo !== e.id) {
     a.alvo = e.id;
     a.troca = t;
+    if (a.parado >= PARADO && t >= a.encara) a.virando = 7; // trocou sem o mouse: já vira para o novo
   }
   const k = Math.min(1, (t - a.troca + 1) / DESLIZA);
   if (l > 1.1) {

@@ -110,7 +110,7 @@ async function testaAcao(p: Player) {
   check("a câmera desliza até o novo alvo", Math.abs(meio - fim) > 3, `${meio.toFixed(0)} -> ${fim.toFixed(0)}`);
   check("troca para a esquerda volta ao chefe", trocaAlvo(p, -1) && lockTarget(p)?.id === c.id);
   check("de novo à esquerda", trocaAlvo(p, -1) && lockTarget(p)?.id === esq.id);
-  await wait(16);
+  await wait(30);
   check("parado e sem mouse, não troca sozinho", lockTarget(p)?.id === esq.id);
   const y0 = p.getRotation().y;
   for (let i = 1; i <= 6; i++) {
