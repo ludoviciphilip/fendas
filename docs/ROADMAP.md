@@ -141,6 +141,12 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Hoje o visual vem só do encantamento (`weaponStyle`); as quatro armas próprias não têm efeito delas.
 - **Quantidade de efeitos no acerto: em avaliação.** O Felipe achou demais; o Luis não acha, e suspeita que ele jogou em primeira
   pessoa. A 0.13.11 reduziu clarão e faíscas. Decidir depois do teste, comparando as duas câmeras.
+- **Modelos novos para todas as armas (pedido do Luis, 2026-12-22):** as do Minecraft e as do mod, num estilo só. Hoje todas são
+  ícones 16x16 "esticados" pelo jogo. Caminho: `attachables` no pacote de recursos, com o id da própria arma (documentado e estável;
+  é como o jogo faz o tridente e o arco). Sem protótipo ainda. O cabo e o tamanho passam a ser nossos, então `lamina.py`, rastro e
+  animações usam a medida real. Conferir: primeira pessoa, brilho de encantamento, Switch 2, inimigos que seguram armas e o ícone
+  do inventário (muda à parte). Conflita com o Actions & Stuff se os dois mudarem a mesma arma. Fluxo: concept, aprovação, modelo.
+  Piloto: espada de ferro e Espada Celeste, antes da adaga e da alabarda.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
