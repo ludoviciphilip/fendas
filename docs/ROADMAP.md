@@ -246,7 +246,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   2. Ataque forte segurando o botão de ataque: investigar se a API permite.
   3. Chefes (`docs/CHEFES.md`): teste do Rei Sitiado pelo Luis; depois Capitão Bandido, Clériga, Guardião de Gelo e Devorador.
   5. Efeitos dos encantamentos (pedido do Luis, 2026-12-23): refazer os dez estilos de `weaponfx.ts` (hoje só partículas soltas da primeira versão)
-     com as malhas desenhadas de `gen_vfx.py`. A pensar com ele: manter o encantamento do Minecraft ou exigir Inteligência para encantar.
+     com as malhas desenhadas de `gen_vfx.py`. Efeito próprio na lâmina, no corte e no impacto, mais forte por nível; nas especiais, só colore o efeito delas.
   4. Retoques do Último Dragão (boca) e da Malha (trama); teste em grupo de dificuldade, desempenho e quantidade de efeitos.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
@@ -260,6 +260,8 @@ para cada corpo. Vem antes da Magia para as animações dela já nascerem no cor
 
 ## 0.15 — "Magia" (decidido com o Luis em 2026-12-23)
 Versão só de magia, depois do combate e antes do Arquipélago, que já nasce pensado para pontes e voo. Plano em `docs/MAGIA.md`.
+- **Sistema de encantamentos (decidido com o Luis em 2026-12-23):** a mesa do Minecraft continua para os níveis baixos; os altos vêm de um
+  Encantador, com material de chefe e requisito de Inteligência, e quem tem Inteligência pode encantar para o grupo. Os efeitos saem antes, na 0.13.
 
 ## 0.16 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Meta de direção de arte (Luis, 2026-12-22):** chegar a uma região nova tem de tirar o fôlego, como em Elden Ring. As referências
