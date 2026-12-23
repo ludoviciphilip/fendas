@@ -183,6 +183,25 @@ export async function runSimDungeon(): Promise<void> {
             }
           }
           check(`${type}: chefe/mini-chefe apareceu ao entrar na arena`, !!bossNow, bossNow ? bossNow.typeId : "nenhum");
+          if (bossNow && site && type === "castelo_ruinas") {
+            // como nos Souls: ninguém de pé -> o chefe some; voltar à arena -> outro, inteiro
+            const daSala = () => dim.getEntities({ location: site.arena, maxDistance: 40 }).filter((e) => living(e) && e.getTags().some((t) => t.startsWith("bossof_")));
+            const velho = bossNow.id, vida = bossNow.getComponent("minecraft:health")!;
+            vida.setCurrentValue(vida.effectiveMax * 0.5);
+            await wait(80);
+            check("com gente por perto, o chefe ferido continua na luta", daSala().some((e) => e.id === velho));
+            p.addEffect("slow_falling", 600, { showParticles: false });
+            p.teleport({ x: site.arena.x + 70, y: site.arena.y + 60, z: site.arena.z }, { dimension: dim });
+            await wait(300);
+            check("sem ninguém de pé, o chefe some", daSala().length === 0, daSala().length);
+            for (let k = 0; k < 6 && !daSala().length; k++) {
+              p.teleport(site.arena, { dimension: dim });
+              await wait(45);
+            }
+            bossNow = daSala()[0];
+            const v2 = bossNow?.getComponent("minecraft:health");
+            check("ao voltar, um chefe novo com a vida cheia", !!bossNow && bossNow.id !== velho && v2!.currentValue === v2!.effectiveMax, `${v2?.currentValue} de ${v2?.effectiveMax}`);
+          }
           if (bossNow) {
             const bossTag = bossNow.getTags().find((t) => t.startsWith("bossof_"))!;
             const siteId = bossSiteIdForTag(bossTag) ?? bossTag;

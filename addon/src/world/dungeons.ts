@@ -15,6 +15,7 @@ import { isOverworld, COL, broadcast, distXZ, fx, hashStr, living, log, msg, now
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { registerStructureType, structureSites, forceGenerateStructure } from "./placement";
 import { spawnMob, rewardItems } from "../realm/mobs";
+import { morreRei } from "../boss/rei_sitiado";
 import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
 import { CUSTOM_WEAPONS } from "../build/scaling";
@@ -143,6 +144,21 @@ function bossTag(siteId: string) {
   return "bossof_" + siteId.replace(/[^a-z0-9]/gi, "_");
 }
 
+/** Como nos Souls: sem ninguém de pé na luta, o chefe some e volta inteiro para quem entrar de novo na arena. */
+const LUTA_RAIO = 40;
+const LUTA_ESPERA = 200; // 10 s
+/** último tick com alguém de pé por perto; ausente = o mundo acabou de abrir, a luta antiga não vale mais */
+const comGente = new Map<string, number>();
+function recolhe(site: BossSite, chefes: Entity[]) {
+  for (const e of chefes) {
+    fx(e.dimension, "fendas:smoke", { ...e.location, y: e.location.y + 1.2 }, { color: [0.12, 0.1, 0.14, 0.9], count: 26, radius: 1.2, size: 1, speed: 0.7 });
+    morreRei(e);
+    e.remove();
+  }
+  for (const g of dim().getEntities({ tags: ["fendas_boss_add"], location: site.arena, maxDistance: LUTA_RAIO })) g.remove();
+  log("sala de chefe: ninguém de pé, luta desfeita", site.siteId);
+}
+
 function bossTick() {
   const d = dim();
   const states = bossStates();
@@ -157,12 +173,19 @@ function bossTick() {
     }
     if (st.conquered) continue;
     if (!d.isChunkLoaded(site.arena)) continue;
-    let already = false;
+    const visto = comGente.get(site.siteId);
+    const abandonada = visto === undefined || now() - visto > LUTA_ESPERA;
+    if (playersNear(d, site.arena, LUTA_RAIO).some(living)) comGente.set(site.siteId, now());
+    let chefes: Entity[] = [];
     try {
-      already = d.getEntities({ tags: [bossTag(site.siteId)] }).some(living);
+      chefes = d.getEntities({ tags: [bossTag(site.siteId)] }).filter(living);
     } catch {}
-    if (already) continue;
-    if (!playersNear(d, site.arena, site.radius).length) continue;
+    if (chefes.length && !abandonada) continue;
+    if (chefes.length) {
+      recolhe(site, chefes);
+      continue; // quem já está na arena o encontra na próxima passada
+    }
+    if (!playersNear(d, site.arena, site.radius).some(living)) continue;
     const grupo = Math.max(1, playersNear(d, site.arena, 32).length);
     const e = spawnMob(d, site.kind, site.arena, { tag: bossTag(site.siteId), hpmul: (site.hpBoost ?? 1) * (1 + 0.5 * (grupo - 1)), couraca: site.hpBoost ? 3 : undefined });
     if (e) {

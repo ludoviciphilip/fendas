@@ -356,3 +356,4 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 - [ ] Morrer e renascer com a vida cheia; sair e voltar ao mundo sem perder vida.
 - [ ] Descanso e comida no survival: velocidade e gasto de fome; comida durante o Rei Sitiado.
 - [ ] Rei Sitiado de novo com a vida cheia: quantos golpes aguenta com ferro e com diamante.
+- [ ] Morrer para o Rei Sitiado no castelo: ele some e reaparece com a vida cheia quando alguém volta à arena.

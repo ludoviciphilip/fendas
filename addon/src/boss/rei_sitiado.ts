@@ -491,8 +491,9 @@ export function lutaRei(e: Entity, fase: number) {
     } catch {}
   }
   const t = now();
+  const sozinho = t - L.vistoEm > 200; // antes de atualizar: quem volta depois de o castelo descarregar também pega o Rei inteiro
   if (alvo) L.vistoEm = t;
-  else if (t - L.vistoEm > 200) {
+  if (sozinho) {
     // ninguém de pé por 10 s: o Rei volta inteiro e a luta recomeça do início
     dispensa(L);
     health(e)?.resetToMaxValue();
