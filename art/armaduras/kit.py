@@ -290,7 +290,9 @@ RAIZ = Path(__file__).resolve().parents[2]
 def carrega(nome):
     import importlib.util
     s = importlib.util.spec_from_file_location("arm_" + nome, Path(__file__).with_name(nome + ".py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
-    A = Armadura(nome); m.monta(A); return A
+    A = Armadura(nome); m.monta(A)
+    assert {"capa", "cauda"} - {c["osso"] for c in A.cubos if c["peca"] == "peito"}, f"{nome}: capa dividida entre `capa` e `cauda` se parte ao andar"
+    return A
 
 
 def folha(nome, destino, pose=None):

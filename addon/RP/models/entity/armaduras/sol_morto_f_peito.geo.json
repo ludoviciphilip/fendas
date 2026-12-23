@@ -1106,36 +1106,7 @@
         23.9,
         3.0
        ]
-      }
-     ]
-    },
-    {
-     "name": "saia_r",
-     "pivot": [
-      0,
-      12,
-      0
-     ],
-     "parent": "root"
-    },
-    {
-     "name": "saia_l",
-     "pivot": [
-      0,
-      12,
-      0
-     ],
-     "parent": "root"
-    },
-    {
-     "name": "cauda",
-     "pivot": [
-      0,
-      12.5,
-      2.6
-     ],
-     "parent": "body",
-     "cubes": [
+      },
       {
        "origin": [
         -10.0,
@@ -1269,6 +1240,33 @@
        ]
       }
      ]
+    },
+    {
+     "name": "saia_r",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "root"
+    },
+    {
+     "name": "saia_l",
+     "pivot": [
+      0,
+      12,
+      0
+     ],
+     "parent": "root"
+    },
+    {
+     "name": "cauda",
+     "pivot": [
+      0,
+      12.5,
+      2.6
+     ],
+     "parent": "body"
     }
    ]
   }

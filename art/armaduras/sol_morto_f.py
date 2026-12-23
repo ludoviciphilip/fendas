@@ -238,10 +238,10 @@ def monta(A):
         c("peito", osso, (-m0, y1 - comp, z1), (m0, y1, z1 + .4), capa_pano(y1, y0, m1, m0),
           [math.degrees(math.atan2(z0 - z1, y1 - y0)), 0, 0], [0, y1, z1])
     inclinado("capa", 23.9, 9.6, 3.0, 4.9, 5.4, 8.9)
-    inclinado("cauda", 11.4, .3, 4.3, 8.4, 8.5, 10.0)
+    inclinado("capa", 11.4, .3, 4.3, 8.4, 8.5, 10.0)
     lt, g = math.hypot(1.4, 5.4), math.degrees(math.atan2(1.4, 5.4))
-    c("peito", "cauda", (-8.3, .25, 3.2), (-8.0, 11.2, 3.2 + lt), capa_lado(lt, 11.0), [0, g, 0], [-8.15, .25, 3.2])
-    c("peito", "cauda", (8.0, .25, 3.2), (8.3, 11.2, 3.2 + lt), capa_lado(lt, 11.0), [0, -g, 0], [8.15, .25, 3.2])
+    c("peito", "capa", (-8.3, .25, 3.2), (-8.0, 11.2, 3.2 + lt), capa_lado(lt, 11.0), [0, g, 0], [-8.15, .25, 3.2])
+    c("peito", "capa", (8.0, .25, 3.2), (8.3, 11.2, 3.2 + lt), capa_lado(lt, 11.0), [0, -g, 0], [8.15, .25, 3.2])
     # ---- calça: forro e vestido sereia em anéis (justo até o joelho, abre no chão)
     p("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), tecido(1))
     c("calca", "body", (-4.75, 11.2, -2.85), (4.75, 12.9, 2.85), rachado((-4.75, 11.2, 0), (4.75, 12.9, 0), tecido(2), fina=True))

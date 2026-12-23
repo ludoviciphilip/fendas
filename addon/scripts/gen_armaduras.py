@@ -40,6 +40,7 @@ FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedr
              "pistoleiro_f": 24, "colosso_f": 25, "rei_sitiado_f": 26, "rei_sitiado_2_f": 27}
 # graus: o máximo que a perna abre dentro de cada vestido longo sem furar o pano (medido na prévia, com o pano 25% mais fundo no auge do passo)
 PASSO = {"rosa_negra_f": 10, "samurai_lua_f": 10, "sol_morto_f": 7, "catedral_f": 14, "inverno_f": 12, "dragao_f": 10, "pistoleiro_f": 12, "colosso_f": 14, "rei_sitiado_f": 8, "rei_sitiado_2_f": 9}
+CAPA_LONGA = ("sol_morto_f", "rei_sitiado_f")
 CURTOS = kit.SAIA_CURTA   # anda com a passada inteira
 # material: (nome, chefe que entrega, cores do ícone: escura, média, clara, brilho)
 MATERIAIS = {
@@ -167,6 +168,10 @@ def main():
         AN["animation.fendas.arm_saia_solta"] = {"loop": True, "bones": {o: B.pop(o) for o in ("saia_r", "saia_l")}}
         # agachado, o jogo inclina o corpo todo 28 graus e desvira as pernas; o pano desvira junto. Montado, ele acompanha as pernas
         desvira, anda = "(query.is_sneaking ? -28.0 : 0.0)", "math.clamp(query.modified_move_speed, 0.0, 1.0)"
+        # capa até o chão: uma peça só, com balanço curto (até uns 20 graus, contra 46 das comuns)
+        arrasta = "(" + " || ".join(f"query.property('fendas:arm_peito') == {fem[i]}" for i in CAPA_LONGA if i in fem) + ")"
+        curta = B["capa"]["rotation"]
+        B["capa"] = {"rotation": [f"{arrasta} ? (3.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 13.0 + math.sin(query.life_time * 70.0) * 0.8 + (query.is_sneaking ? -8.0 : 0.0)) : ({curta[0]})", *curta[1:]]}
         B["cauda"] = {"rotation": [f"{desvira} + {anda} * 9.0 + math.sin(query.life_time * 65.0) * 1.2", "math.sin(query.life_time * 45.0) * 1.5", 0]}
         pano = {"rotation": [f"(query.is_riding ? -68.0 : {desvira} + {anda} * 2.5 + math.sin(query.life_time * 60.0) * 0.6)", 0, f"math.cos(query.modified_distance_moved * 38.17) * {anda} * 1.6"],
                 "scale": [f"1.0 + {anda} * 0.06", 1.0, f"1.0 + {anda} * (0.05 + 0.2 * math.min(1.0, math.abs(math.cos(query.modified_distance_moved * 38.17)) * 1.6))"]}

@@ -6,7 +6,7 @@
    "bones": {
     "capa": {
      "rotation": [
-      "5.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 34.0 + math.sin(query.life_time * 70.0) * 1.6 + math.sin(query.modified_distance_moved * 60.0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + (query.is_sneaking ? 14.0 : 0.0)",
+      "(query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 26) ? (3.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 13.0 + math.sin(query.life_time * 70.0) * 0.8 + (query.is_sneaking ? -8.0 : 0.0)) : (5.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 34.0 + math.sin(query.life_time * 70.0) * 1.6 + math.sin(query.modified_distance_moved * 60.0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + (query.is_sneaking ? 14.0 : 0.0))",
       0,
       "math.sin(query.life_time * 47.0) * 1.2"
      ]

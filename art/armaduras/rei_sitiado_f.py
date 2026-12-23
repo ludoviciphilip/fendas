@@ -206,10 +206,10 @@ def monta(A):
     p("peito", "body", (-6.1, 22.6, 2.6), (-4.9, 27.4, 5.2), capa_fora(27.4, 22), [0, 0, 6], [-5.5, 22.6, 4])
 
     # ---- manto: preto por fora, três degraus que abrem até o chão; as abas descem dos ombros por fora dos braços
-    c("peito", "capa", (-7.6, 15.0, 2.95), (7.6, 24.35, 4.1), capa_fora(24.35, 31))
+    c("peito", "capa", (-8.9, 15.0, 2.95), (8.9, 24.35, 4.1), capa_fora(24.35, 31))
     c("peito", "capa", (-9.1, 7.4, 3.6), (9.1, 15.85, 5.0), capa_fora(15.85, 33))
     c("peito", "capa", (-10.9, .25, 4.4), (10.9, 8.6, 6.2), capa_fora(8.6, 35, 4))
-    c("peito", "cauda", (-9.4, .2, 5.9), (9.4, 3.4, 8.4), capa_fora(3.4, 37, 2))
+    c("peito", "capa", (-9.4, .2, 5.9), (9.4, 3.4, 8.4), capa_fora(3.4, 37, 2))
     p("peito", "capa", (-9.6, 15.0, .2), (-8.75, 24.7, 3.9), capa_lado(24.7, 41))
     p("peito", "capa", (-10.8, 7.6, -.5), (-8.85, 16.0, 4.6), capa_lado(16.0, 43))
     p("peito", "capa", (-12.2, .3, -1.1), (-9.4, 9.0, 5.6), capa_lado(9.0, 45, 5))
