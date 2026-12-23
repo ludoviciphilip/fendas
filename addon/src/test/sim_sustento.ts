@@ -82,6 +82,7 @@ async function run() {
     const ouve2 = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === p.id && eventos.push(`dano ${ev.damage.toFixed(1)} ${ev.damageSource.cause}`)));
     p.kill();
     await wait(40);
+    check("o /kill mata mesmo com Vigor alto", (health(p)?.currentValue ?? 0) <= 0, eventos.join(", "));
     eventos.push("| renasce");
     (p as unknown as { respawn(): boolean }).respawn();
     for (let k = 0; k < 10; k++) {

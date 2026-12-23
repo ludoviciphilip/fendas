@@ -302,6 +302,8 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
 
   // jogador recebendo dano
   if (target.typeId === "minecraft:player") {
+    // /kill e vazio matam: Vigor e armadura não podem reduzir (o /kill deixava 20% da vida)
+    if (cause === EntityDamageCause.selfDestruct || cause === EntityDamageCause.void || cause === EntityDamageCause.override) return;
     const p = target as Player;
     const r = getRT(p);
     if (t < r.dodgeUntil && DODGEABLE.has(cause)) {
