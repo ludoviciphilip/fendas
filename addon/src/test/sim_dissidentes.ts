@@ -25,6 +25,7 @@ async function run() {
     const hp = () => p.getComponent("minecraft:health")?.currentValue ?? 0;
     for (const [id, d] of Object.entries(DISSIDENTES)) {
       for (const e of dim.getEntities({ tags: ["fendas_mob"], location: o, maxDistance: 40 })) e.remove();
+      p.addEffect("resistance", 1200, { amplifier: 2, showParticles: false }); // os fortes matam em 1 ou 2 golpes quem está sem armadura
       p.getComponent("minecraft:health")?.resetToMaxValue();
       p.teleport({ x: o.x + 0.5, y: 200, z: o.z + 0.5 });
       await wait(5);
