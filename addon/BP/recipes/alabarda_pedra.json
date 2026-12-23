@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:alabarda_pedra"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MM ",
+      "MSM",
+      " S "
+    ],
+    "key": {
+      "M": {
+        "tag": "minecraft:stone_tool_materials"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:stick"
+      }
+    ],
+    "result": {
+      "item": "fendas:alabarda_pedra",
+      "count": 1
+    }
+  }
+}

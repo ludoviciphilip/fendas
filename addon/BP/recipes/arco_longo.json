@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:arco_longo"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "SF ",
+      "L F",
+      "SF "
+    ],
+    "key": {
+      "S": {
+        "item": "minecraft:stick"
+      },
+      "F": {
+        "item": "minecraft:string"
+      },
+      "L": {
+        "item": "minecraft:leather"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:stick"
+      }
+    ],
+    "result": {
+      "item": "fendas:arco_longo",
+      "count": 1
+    }
+  }
+}

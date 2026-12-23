@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:bacamarte"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " CC",
+      "FC ",
+      "L  "
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:copper_ingot"
+      },
+      "F": {
+        "item": "minecraft:flint_and_steel"
+      },
+      "L": {
+        "item": "minecraft:spruce_log"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:copper_ingot"
+      }
+    ],
+    "result": {
+      "item": "fendas:bacamarte",
+      "count": 1
+    }
+  }
+}

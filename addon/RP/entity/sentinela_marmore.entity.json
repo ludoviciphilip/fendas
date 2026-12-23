@@ -21,7 +21,8 @@
         "attack": "animation.fendas.sentinela_marmore.attack",
         "recovery": "animation.fendas.sentinela_marmore.recovery",
         "hit": "animation.fendas.sentinela_marmore.hit",
-        "death": "animation.fendas.sentinela_marmore.death"
+        "death": "animation.fendas.sentinela_marmore.death",
+        "acao": "controller.animation.sentinela_marmore.acao"
       },
       "scripts": {
         "scale": "1.15",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.sentinela_marmore.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

@@ -56,7 +56,8 @@
       },
       "minecraft:boss": {
         "should_darken_sky": false,
-        "hud_range": 48
+        "hud_range": 48,
+        "name": "Zéfira, a Rainha da Tempestade"
       },
       "minecraft:nameable": {
         "always_show": true,

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:celula_raio",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_celula_raio",
+      "minecraft:display_name": {
+        "value": "Célula de Raio"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

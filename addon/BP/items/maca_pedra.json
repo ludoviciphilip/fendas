@@ -1,0 +1,47 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:maca_pedra",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_maca_pedra",
+      "minecraft:display_name": {
+        "value": "Maça de Pedra"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:damage": {
+        "value": 7
+      },
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 132
+      },
+      "minecraft:enchantable": {
+        "slot": "sword",
+        "value": 14
+      },
+      "minecraft:rarity": "common",
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              {
+                "tags": "q.any_tag('minecraft:stone_tool_materials')"
+              }
+            ],
+            "repair_amount": 33
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_sword"
+        ]
+      }
+    }
+  }
+}

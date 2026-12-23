@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:arco_curto"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " SF",
+      "SGF",
+      " SF"
+    ],
+    "key": {
+      "S": {
+        "item": "minecraft:stick"
+      },
+      "F": {
+        "item": "minecraft:string"
+      },
+      "G": {
+        "item": "minecraft:gold_nugget"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:stick"
+      }
+    ],
+    "result": {
+      "item": "fendas:arco_curto",
+      "count": 1
+    }
+  }
+}

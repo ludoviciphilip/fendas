@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "arco_curto",
+  "metalness_emissive_roughness": "arco_curto_mer"
+ }
+}

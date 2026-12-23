@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:rifle_bobina",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_rifle_bobina",
+      "minecraft:display_name": {
+        "value": "Rifle de Bobina"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:durability": {
+        "max_durability": 640
+      },
+      "minecraft:enchantable": {
+        "slot": "bow",
+        "value": 10
+      },
+      "minecraft:rarity": "rare"
+    }
+  }
+}

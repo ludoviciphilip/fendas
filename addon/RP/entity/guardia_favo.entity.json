@@ -23,7 +23,8 @@
         "windup_charge": "animation.fendas.guardia_favo.windup_charge",
         "attack_charge": "animation.fendas.guardia_favo.attack_charge",
         "hit": "animation.fendas.guardia_favo.hit",
-        "death": "animation.fendas.guardia_favo.death"
+        "death": "animation.fendas.guardia_favo.death",
+        "acao": "controller.animation.guardia_favo.acao"
       },
       "scripts": {
         "scale": "1.1",
@@ -34,9 +35,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.guardia_favo.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

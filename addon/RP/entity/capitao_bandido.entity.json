@@ -15,15 +15,18 @@
         "default": "geometry.fendas.capitao_bandido"
       },
       "animations": {
-        "idle": "animation.fendas.capitao_bandido.idle",
-        "move": "animation.fendas.capitao_bandido.move",
         "windup_spin": "animation.fendas.capitao_bandido.windup_spin",
         "attack_spin": "animation.fendas.capitao_bandido.attack_spin",
         "windup_charge": "animation.fendas.capitao_bandido.windup_charge",
         "attack_charge": "animation.fendas.capitao_bandido.attack_charge",
         "enrage": "animation.fendas.capitao_bandido.enrage",
         "hit": "animation.fendas.capitao_bandido.hit",
-        "death": "animation.fendas.capitao_bandido.death"
+        "death": "animation.fendas.capitao_bandido.death",
+        "idle": "animation.fendas.capitao_bandido.idle",
+        "move": "animation.fendas.capitao_bandido.move",
+        "recovery_spin": "animation.fendas.capitao_bandido.recovery_spin",
+        "recovery_charge": "animation.fendas.capitao_bandido.recovery_charge",
+        "acao": "controller.animation.capitao_bandido.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -34,9 +37,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.capitao_bandido.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

@@ -11,7 +11,7 @@
           "type": "int",
           "range": [
             0,
-            4
+            5
           ],
           "default": 0,
           "client_sync": true
@@ -50,8 +50,8 @@
         "value": 0.6
       },
       "minecraft:collision_box": {
-        "width": 1.1,
-        "height": 2.4
+        "width": 1.5,
+        "height": 2.9
       },
       "minecraft:movement": {
         "value": 0.2
@@ -90,7 +90,8 @@
       },
       "minecraft:boss": {
         "should_darken_sky": false,
-        "hud_range": 55
+        "hud_range": 55,
+        "name": "Guardião de Gelo"
       }
     }
   }

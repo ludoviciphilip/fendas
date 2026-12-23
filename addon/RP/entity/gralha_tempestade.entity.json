@@ -21,7 +21,8 @@
         "attack": "animation.fendas.gralha_tempestade.attack",
         "recovery": "animation.fendas.gralha_tempestade.recovery",
         "hit": "animation.fendas.gralha_tempestade.hit",
-        "death": "animation.fendas.gralha_tempestade.death"
+        "death": "animation.fendas.gralha_tempestade.death",
+        "acao": "controller.animation.gralha_tempestade.acao"
       },
       "scripts": {
         "scale": "0.9",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.gralha_tempestade.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

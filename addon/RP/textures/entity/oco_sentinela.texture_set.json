@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "oco_sentinela",
+    "metalness_emissive_roughness": "oco_sentinela_mer"
+  }
+}

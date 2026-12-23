@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "arco_comum",
+  "metalness_emissive_roughness": "arco_comum_mer"
+ }
+}

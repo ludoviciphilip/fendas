@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:bala_chumbo"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "IP",
+      "PI"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_nugget"
+      },
+      "P": {
+        "item": "minecraft:gunpowder"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_nugget"
+      }
+    ],
+    "result": {
+      "item": "fendas:bala_chumbo",
+      "count": 8
+    }
+  }
+}

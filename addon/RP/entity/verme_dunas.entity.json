@@ -21,7 +21,10 @@
         "attack": "animation.fendas.verme_dunas.attack",
         "recovery": "animation.fendas.verme_dunas.recovery",
         "hit": "animation.fendas.verme_dunas.hit",
-        "death": "animation.fendas.verme_dunas.death"
+        "death": "animation.fendas.verme_dunas.death",
+        "burrow": "animation.fendas.verme_dunas.burrow",
+        "emerge": "animation.fendas.verme_dunas.emerge",
+        "acao": "controller.animation.verme_dunas.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +35,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.verme_dunas.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

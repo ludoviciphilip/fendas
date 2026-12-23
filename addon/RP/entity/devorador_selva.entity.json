@@ -15,13 +15,14 @@
         "default": "geometry.fendas.devorador_selva"
       },
       "animations": {
-        "idle": "animation.fendas.devorador_selva.idle",
-        "move": "animation.fendas.devorador_selva.move",
         "windup": "animation.fendas.devorador_selva.windup",
         "attack": "animation.fendas.devorador_selva.attack",
         "recovery": "animation.fendas.devorador_selva.recovery",
         "hit": "animation.fendas.devorador_selva.hit",
-        "death": "animation.fendas.devorador_selva.death"
+        "death": "animation.fendas.devorador_selva.death",
+        "idle": "animation.fendas.devorador_selva.idle",
+        "move": "animation.fendas.devorador_selva.move",
+        "acao": "controller.animation.devorador_selva.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.devorador_selva.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

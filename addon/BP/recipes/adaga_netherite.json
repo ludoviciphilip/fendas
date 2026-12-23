@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_smithing_transform": {
+    "description": {
+      "identifier": "fendas:adaga_netherite"
+    },
+    "tags": [
+      "smithing_table"
+    ],
+    "template": "minecraft:netherite_upgrade_smithing_template",
+    "base": "fendas:adaga_diamante",
+    "addition": "minecraft:netherite_ingot",
+    "result": "fendas:adaga_netherite"
+  }
+}

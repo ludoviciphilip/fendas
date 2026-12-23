@@ -67,6 +67,96 @@
     },
     "fendas_dawn_mace": {
       "textures": "textures/items/dawn_mace"
+    },
+    "fendas_adaga_madeira": {
+      "textures": "textures/items/adaga_madeira"
+    },
+    "fendas_alabarda_madeira": {
+      "textures": "textures/items/alabarda_madeira"
+    },
+    "fendas_maca_madeira": {
+      "textures": "textures/items/maca_madeira"
+    },
+    "fendas_adaga_pedra": {
+      "textures": "textures/items/adaga_pedra"
+    },
+    "fendas_alabarda_pedra": {
+      "textures": "textures/items/alabarda_pedra"
+    },
+    "fendas_maca_pedra": {
+      "textures": "textures/items/maca_pedra"
+    },
+    "fendas_adaga_cobre": {
+      "textures": "textures/items/adaga_cobre"
+    },
+    "fendas_alabarda_cobre": {
+      "textures": "textures/items/alabarda_cobre"
+    },
+    "fendas_maca_cobre": {
+      "textures": "textures/items/maca_cobre"
+    },
+    "fendas_adaga_ferro": {
+      "textures": "textures/items/adaga_ferro"
+    },
+    "fendas_alabarda_ferro": {
+      "textures": "textures/items/alabarda_ferro"
+    },
+    "fendas_maca_ferro": {
+      "textures": "textures/items/maca_ferro"
+    },
+    "fendas_adaga_ouro": {
+      "textures": "textures/items/adaga_ouro"
+    },
+    "fendas_alabarda_ouro": {
+      "textures": "textures/items/alabarda_ouro"
+    },
+    "fendas_maca_ouro": {
+      "textures": "textures/items/maca_ouro"
+    },
+    "fendas_adaga_diamante": {
+      "textures": "textures/items/adaga_diamante"
+    },
+    "fendas_alabarda_diamante": {
+      "textures": "textures/items/alabarda_diamante"
+    },
+    "fendas_maca_diamante": {
+      "textures": "textures/items/maca_diamante"
+    },
+    "fendas_adaga_netherite": {
+      "textures": "textures/items/adaga_netherite"
+    },
+    "fendas_alabarda_netherite": {
+      "textures": "textures/items/alabarda_netherite"
+    },
+    "fendas_maca_netherite": {
+      "textures": "textures/items/maca_netherite"
+    },
+    "fendas_arco_curto": {
+      "textures": "textures/items/arco_curto"
+    },
+    "fendas_arco_longo": {
+      "textures": "textures/items/arco_longo"
+    },
+    "fendas_mosquete": {
+      "textures": "textures/items/mosquete"
+    },
+    "fendas_bacamarte": {
+      "textures": "textures/items/bacamarte"
+    },
+    "fendas_pistola": {
+      "textures": "textures/items/pistola"
+    },
+    "fendas_rifle_bobina": {
+      "textures": "textures/items/rifle_bobina"
+    },
+    "fendas_repetidor": {
+      "textures": "textures/items/repetidor"
+    },
+    "fendas_bala_chumbo": {
+      "textures": "textures/items/bala_chumbo"
+    },
+    "fendas_celula_raio": {
+      "textures": "textures/items/celula_raio"
     }
   }
 }

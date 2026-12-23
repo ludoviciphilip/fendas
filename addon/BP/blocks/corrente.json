@@ -1,0 +1,100 @@
+{
+ "format_version": "1.26.0",
+ "minecraft:block": {
+  "description": {
+   "identifier": "fendas:corrente",
+   "menu_category": {
+    "category": "none"
+   },
+   "states": {
+    "fendas:eixo": [
+     "x",
+     "z"
+    ],
+    "fendas:queda": [
+     false,
+     true
+    ],
+    "fendas:ponta": [
+     false,
+     true
+    ]
+   }
+  },
+  "components": {
+   "minecraft:geometry": {
+    "identifier": "geometry.fendas.corrente",
+    "bone_visibility": {
+     "queda": "q.block_state('fendas:queda')",
+     "ponta": "q.block_state('fendas:ponta')"
+    }
+   },
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "fendas_corrente_a",
+     "render_method": "alpha_test",
+     "ambient_occlusion": false,
+     "face_dimming": false
+    },
+    "a": {
+     "texture": "fendas_corrente_a",
+     "render_method": "alpha_test",
+     "ambient_occlusion": false,
+     "face_dimming": false
+    },
+    "b": {
+     "texture": "fendas_corrente_b",
+     "render_method": "alpha_test",
+     "ambient_occlusion": false,
+     "face_dimming": false
+    }
+   },
+   "minecraft:collision_box": {
+    "origin": [
+     -8,
+     6.5,
+     -1.5
+    ],
+    "size": [
+     16,
+     3,
+     3
+    ]
+   },
+   "minecraft:selection_box": {
+    "origin": [
+     -8,
+     6.5,
+     -1.5
+    ],
+    "size": [
+     16,
+     3,
+     3
+    ]
+   },
+   "minecraft:light_dampening": 0,
+   "minecraft:loot": "loot_tables/blocks/corrente.json",
+   "minecraft:destructible_by_mining": {
+    "seconds_to_destroy": 1.5
+   },
+   "minecraft:destructible_by_explosion": {
+    "explosion_resistance": 6
+   }
+  },
+  "permutations": [
+   {
+    "condition": "q.block_state('fendas:eixo') == 'z'",
+    "components": {
+     "minecraft:transformation": {
+      "rotation": [
+       0,
+       90,
+       0
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

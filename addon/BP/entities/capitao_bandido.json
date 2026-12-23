@@ -11,7 +11,7 @@
           "type": "int",
           "range": [
             0,
-            7
+            9
           ],
           "default": 0,
           "client_sync": true
@@ -69,8 +69,8 @@
         "value": 0.4
       },
       "minecraft:collision_box": {
-        "width": 0.7,
-        "height": 2.1
+        "width": 1.0,
+        "height": 2.5
       },
       "minecraft:movement": {
         "value": 0.25
@@ -108,7 +108,8 @@
       },
       "minecraft:boss": {
         "should_darken_sky": false,
-        "hud_range": 55
+        "hud_range": 55,
+        "name": "Capitão Bandido"
       },
       "minecraft:environment_sensor": {
         "triggers": [

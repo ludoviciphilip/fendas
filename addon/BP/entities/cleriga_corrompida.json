@@ -84,7 +84,8 @@
       },
       "minecraft:boss": {
         "should_darken_sky": false,
-        "hud_range": 55
+        "hud_range": 55,
+        "name": "Clériga Corrompida"
       }
     }
   }

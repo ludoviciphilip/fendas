@@ -15,12 +15,14 @@
         "default": "geometry.fendas.guardiao_gelo"
       },
       "animations": {
-        "idle": "animation.fendas.guardiao_gelo.idle",
-        "move": "animation.fendas.guardiao_gelo.move",
         "windup_cone": "animation.fendas.guardiao_gelo.windup_cone",
         "attack_cone": "animation.fendas.guardiao_gelo.attack_cone",
+        "recovery_cone": "animation.fendas.guardiao_gelo.recovery_cone",
         "hit": "animation.fendas.guardiao_gelo.hit",
-        "death": "animation.fendas.guardiao_gelo.death"
+        "death": "animation.fendas.guardiao_gelo.death",
+        "idle": "animation.fendas.guardiao_gelo.idle",
+        "move": "animation.fendas.guardiao_gelo.move",
+        "acao": "controller.animation.guardiao_gelo.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -31,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.guardiao_gelo.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

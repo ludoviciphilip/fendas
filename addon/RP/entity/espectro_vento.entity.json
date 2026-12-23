@@ -22,7 +22,8 @@
         "dissolve": "animation.fendas.espectro_vento.dissolve",
         "reform": "animation.fendas.espectro_vento.reform",
         "hit": "animation.fendas.espectro_vento.hit",
-        "death": "animation.fendas.espectro_vento.death"
+        "death": "animation.fendas.espectro_vento.death",
+        "acao": "controller.animation.espectro_vento.acao"
       },
       "scripts": {
         "scale": "1.1",
@@ -33,9 +34,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.espectro_vento.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

@@ -21,7 +21,8 @@
         "attack": "animation.fendas.alcateia_sombra.attack",
         "recovery": "animation.fendas.alcateia_sombra.recovery",
         "hit": "animation.fendas.alcateia_sombra.hit",
-        "death": "animation.fendas.alcateia_sombra.death"
+        "death": "animation.fendas.alcateia_sombra.death",
+        "acao": "controller.animation.alcateia_sombra.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.alcateia_sombra.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

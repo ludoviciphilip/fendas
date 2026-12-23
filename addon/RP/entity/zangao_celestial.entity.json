@@ -20,7 +20,8 @@
         "windup_sting": "animation.fendas.zangao_celestial.windup_sting",
         "attack_sting": "animation.fendas.zangao_celestial.attack_sting",
         "hit": "animation.fendas.zangao_celestial.hit",
-        "death": "animation.fendas.zangao_celestial.death"
+        "death": "animation.fendas.zangao_celestial.death",
+        "acao": "controller.animation.zangao_celestial.acao"
       },
       "scripts": {
         "scale": "0.6",
@@ -31,9 +32,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.zangao_celestial.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

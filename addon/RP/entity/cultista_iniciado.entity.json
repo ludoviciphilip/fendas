@@ -21,7 +21,8 @@
         "attack": "animation.fendas.cultista_iniciado.attack",
         "recovery": "animation.fendas.cultista_iniciado.recovery",
         "hit": "animation.fendas.cultista_iniciado.hit",
-        "death": "animation.fendas.cultista_iniciado.death"
+        "death": "animation.fendas.cultista_iniciado.death",
+        "acao": "controller.animation.cultista_iniciado.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.cultista_iniciado.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

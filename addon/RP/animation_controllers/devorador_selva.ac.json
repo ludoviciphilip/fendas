@@ -21,57 +21,129 @@
             {
               "ac_5": "query.property('fendas:acao') == 5"
             }
-          ]
+          ],
+          "blend_transition": 0.12,
+          "blend_via_shortest_path": true
         },
         "ac_1": {
           "animations": [
-            "animation.fendas.devorador_selva.windup"
+            "windup"
           ],
           "transitions": [
             {
-              "default": "query.any_animation_finished"
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
             }
-          ]
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
         },
         "ac_2": {
           "animations": [
-            "animation.fendas.devorador_selva.attack"
+            "attack"
           ],
           "transitions": [
             {
-              "default": "query.any_animation_finished"
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
             }
-          ]
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
         },
         "ac_3": {
           "animations": [
-            "animation.fendas.devorador_selva.recovery"
+            "recovery"
           ],
           "transitions": [
             {
-              "default": "query.any_animation_finished"
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
             }
-          ]
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
         },
         "ac_4": {
           "animations": [
-            "animation.fendas.devorador_selva.hit"
+            "hit"
           ],
           "transitions": [
             {
-              "default": "query.any_animation_finished"
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
             }
-          ]
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
         },
         "ac_5": {
           "animations": [
-            "animation.fendas.devorador_selva.death"
+            "death"
           ],
           "transitions": [
             {
-              "default": "query.any_animation_finished"
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
             }
-          ]
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
         }
       }
     }

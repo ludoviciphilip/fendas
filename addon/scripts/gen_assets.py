@@ -106,6 +106,21 @@ for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
         _rep = {"items": [_ing["item"] if "item" in _ing else {"tags": f"q.any_tag('{_ing['tag']}')"}], "repair_amount": round(_dur / 4)}
         ITEMS[f"{_arma}_{_m}"] = (f"{_n} de {_nome}", 1, {**WEAPON(_dano + _d, "sword", _dur), "minecraft:rarity": "common", "minecraft:repairable": {"repair_items": [_rep]},
                                                           "minecraft:tags": {"tags": _tags}})
+# arcos e armas de fogo (0.13.30): quem dispara é o script (src/combat/distancia.ts)
+def DISPARA(slot, dur, usa=None, raro="common"):
+    return {"minecraft:durability": {"max_durability": dur}, "minecraft:enchantable": {"slot": slot, "value": 10}, "minecraft:rarity": raro,
+            **({"minecraft:use_modifiers": {"use_duration": usa, "movement_modifier": 0.55}} if usa else {})}
+ITEMS.update({
+    "arco_curto": ("Arco Curto", 1, DISPARA("bow", 420, 3600.0)),
+    "arco_longo": ("Arco Longo", 1, DISPARA("bow", 520, 3600.0)),
+    "mosquete": ("Mosquete", 1, DISPARA("bow", 360, None, "uncommon")),
+    "bacamarte": ("Bacamarte", 1, DISPARA("bow", 320, None, "uncommon")),
+    "pistola": ("Pistola de Pederneira", 1, DISPARA("bow", 300, None, "uncommon")),
+    "rifle_bobina": ("Rifle de Bobina", 1, DISPARA("bow", 640, None, "rare")),
+    "repetidor": ("Repetidor a Vapor", 1, DISPARA("bow", 900, None, "rare")),
+    "bala_chumbo": ("Bala de Chumbo", 64, {}),
+    "celula_raio": ("Célula de Raio", 64, {}),
+})
 for iid, (name, stack, extra) in ITEMS.items():
     comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}
     comps.update(extra)
@@ -121,6 +136,17 @@ def shaped(rid, pattern, key, result, count=1):
 shaped("fragmento_fenda", ["FLF", "LPL", "FLF"], {"F": "minecraft:feather", "L": "minecraft:lapis_lazuli", "P": "minecraft:ender_pearl"}, "fendas:fragmento_fenda")
 shaped("emblema", [" G ", "GBG", " G "], {"G": "minecraft:gold_ingot", "B": "minecraft:book"}, "fendas:emblema")
 shaped("diario", ["FB"], {"F": "minecraft:feather", "B": "minecraft:book"}, "fendas:diario")
+
+_V = lambda **k: {a: f"minecraft:{b}" for a, b in k.items()}
+shaped("arco_curto", [" SF", "SGF", " SF"], _V(S="stick", F="string", G="gold_nugget"), "fendas:arco_curto")
+shaped("arco_longo", ["SF ", "L F", "SF "], _V(S="stick", F="string", L="leather"), "fendas:arco_longo")
+shaped("bala_chumbo", ["IP", "PI"], _V(I="iron_nugget", P="gunpowder"), "fendas:bala_chumbo", 8)
+shaped("celula_raio", [" C ", "RAR", " C "], _V(C="copper_ingot", R="redstone", A="amethyst_shard"), "fendas:celula_raio", 8)
+shaped("mosquete", ["  I", "FI ", "LG "], _V(I="iron_ingot", F="flint_and_steel", L="dark_oak_log", G="gold_ingot"), "fendas:mosquete")
+shaped("bacamarte", [" CC", "FC ", "L  "], _V(C="copper_ingot", F="flint_and_steel", L="spruce_log"), "fendas:bacamarte")
+shaped("pistola", ["FI", "LG"], _V(I="iron_ingot", F="flint_and_steel", L="dark_oak_log", G="gold_ingot"), "fendas:pistola")
+shaped("rifle_bobina", [" BC", "RDB", "IR "], _V(B="copper_block", C="lightning_rod", R="redstone_block", D="diamond", I="iron_block"), "fendas:rifle_bobina")
+shaped("repetidor", ["III", "BFD", "LP "], _V(I="iron_block", B="copper_block", F="blast_furnace", D="diamond", L="dark_oak_log", P="piston"), "fendas:repetidor")
 
 def receita_arma(rid, padrao, ing):
     w(BP / "recipes" / f"{rid}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {

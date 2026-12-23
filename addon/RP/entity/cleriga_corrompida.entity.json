@@ -24,20 +24,14 @@
         "windup_lance": "animation.fendas.cleriga_corrompida.windup_lance",
         "attack_lance": "animation.fendas.cleriga_corrompida.attack_lance",
         "hit": "animation.fendas.cleriga_corrompida.hit",
-        "death": "animation.fendas.cleriga_corrompida.death"
+        "death": "animation.fendas.cleriga_corrompida.death",
+        "acao": "controller.animation.cleriga_corrompida.acao"
       },
       "scripts": {
         "scale": "1.0",
         "animate": [
-          {
-            "idle": "1 - math.clamp(query.modified_move_speed * 6, 0, 1)"
-          },
-          {
-            "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
-          },
-          {
-            "controller.animation.cleriga_corrompida.acao": "query.is_alive"
-          }
+          "idle",
+          "acao"
         ]
       },
       "render_controllers": [

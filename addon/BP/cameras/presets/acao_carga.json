@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:camera_preset": {
+    "identifier": "fendas:acao_carga",
+    "inherit_from": "minecraft:follow_orbit",
+    "radius": 2.9,
+    "view_offset": [
+      0.95,
+      0.0
+    ],
+    "entity_offset": [
+      0.0,
+      1.2,
+      0.0
+    ],
+    "player_effects": true
+  }
+}

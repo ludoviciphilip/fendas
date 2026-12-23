@@ -84,6 +84,12 @@
   },
   "fendas_feixe_6": {
    "textures": "textures/blocks/fendas_feixe_6"
+  },
+  "fendas_corrente_a": {
+   "textures": "textures/blocks/chain1"
+  },
+  "fendas_corrente_b": {
+   "textures": "textures/blocks/chain2"
   }
  }
 }

@@ -15,13 +15,14 @@
         "default": "geometry.fendas.bandido_arqueiro"
       },
       "animations": {
-        "idle": "animation.fendas.bandido_arqueiro.idle",
-        "move": "animation.fendas.bandido_arqueiro.move",
         "windup": "animation.fendas.bandido_arqueiro.windup",
         "attack": "animation.fendas.bandido_arqueiro.attack",
         "recovery": "animation.fendas.bandido_arqueiro.recovery",
         "hit": "animation.fendas.bandido_arqueiro.hit",
-        "death": "animation.fendas.bandido_arqueiro.death"
+        "death": "animation.fendas.bandido_arqueiro.death",
+        "idle": "animation.fendas.bandido_arqueiro.idle",
+        "move": "animation.fendas.bandido_arqueiro.move",
+        "acao": "controller.animation.bandido_arqueiro.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.bandido_arqueiro.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

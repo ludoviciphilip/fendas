@@ -10,6 +10,7 @@ sys.path[:0] = [str(AQUI), str(AQUI.parents[1] / "art/blockbench")]
 import build_player_espada as bp
 _solve, _GUARD = bp.solve, dict(bp.GUARD)
 import build_player_hastes as has
+import build_player_distancia as dst
 import build_player_machado as mac  # troca solve e GUARD do módulo da espada; aqui ficam guardados os dois
 
 ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else AQUI.parent
@@ -67,6 +68,9 @@ def main():
     for pf, P in has.POSTURAS.items():
         A[f"animation.fendas.hold_{pf}_guard"] = postura(mac.pose(P["guarda"]), 0)
         A[f"animation.fendas.hold_{pf}_descanso"] = postura(mac.pose(P["descanso"]), 0.85)
+    for pf, P in dst.POSTURAS.items():  # arcos e armas de fogo
+        for q, nome in (("guarda", "guard"), ("descanso", "descanso"), ("mira", "mira")):
+            A[f"animation.fendas.hold_{pf}_{nome}"] = postura(mac.pose(P[q]), 0.85 if q == "descanso" else 0)
     A["animation.fendas.hold_a_descanso"] = postura(mac.pose(mac.DESCANSO), 0.85)
     f.write_text(json.dumps(d, indent=1))
     print("gen_posturas:", g, r)

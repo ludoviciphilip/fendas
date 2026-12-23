@@ -36,6 +36,171 @@
      "scale": 0.8
     }
    }
+  },
+  "animation.fendas_arma.arco": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      2.14,
+      2.18,
+      -0.54
+     ],
+     "rotation": [
+      36.57,
+      67.82,
+      -38.53
+     ],
+     "scale": 0.8
+    }
+   }
+  },
+  "animation.fendas_arma.fogo": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      0.9,
+      6.58,
+      -0.22
+     ],
+     "rotation": [
+      95.28,
+      60.03,
+      -62.97
+     ],
+     "scale": 0.8
+    }
+   }
+  },
+  "animation.fendas_arma.pistola": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      2.78,
+      2.79,
+      -0.06
+     ],
+     "rotation": [
+      94.14,
+      60.03,
+      -62.97
+     ],
+     "scale": 0.8
+    }
+   }
+  },
+  "animation.fendas_arma.puxa_arco_curto": {
+   "loop": true,
+   "bones": {
+    "corda_s": {
+     "rotation": [
+      "v.puxa * 28.81",
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      "1.0 + v.puxa * 0.141",
+      1
+     ]
+    },
+    "corda_i": {
+     "rotation": [
+      "v.puxa * -28.81",
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      "1.0 + v.puxa * 0.141",
+      1
+     ]
+    },
+    "flecha": {
+     "position": [
+      0,
+      0,
+      "v.puxa * 6.33"
+     ],
+     "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas_arma.puxa_arco_longo": {
+   "loop": true,
+   "bones": {
+    "corda_s": {
+     "rotation": [
+      "v.puxa * 22.52",
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      "1.0 + v.puxa * 0.083",
+      1
+     ]
+    },
+    "corda_i": {
+     "rotation": [
+      "v.puxa * -22.52",
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      "1.0 + v.puxa * 0.083",
+      1
+     ]
+    },
+    "flecha": {
+     "position": [
+      0,
+      0,
+      "v.puxa * 8.71"
+     ],
+     "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
+    }
+   }
+  },
+  "animation.fendas_arma.puxa_arco_comum": {
+   "loop": true,
+   "bones": {
+    "corda_s": {
+     "rotation": [
+      "v.puxa * 28.81",
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      "1.0 + v.puxa * 0.141",
+      1
+     ]
+    },
+    "corda_i": {
+     "rotation": [
+      "v.puxa * -28.81",
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      "1.0 + v.puxa * 0.141",
+      1
+     ]
+    },
+    "flecha": {
+     "position": [
+      0,
+      0,
+      "v.puxa * 8.53"
+     ],
+     "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
+    }
+   }
   }
  }
 }

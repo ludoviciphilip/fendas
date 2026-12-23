@@ -4,10 +4,12 @@
     "description": {
       "identifier": "fendas:urso_musgo",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/entity/urso_musgo"
+        "default": "textures/entity/urso_musgo",
+        "glow": "textures/entity/urso_musgo_glow"
       },
       "geometry": {
         "default": "geometry.fendas.urso_musgo"
@@ -19,7 +21,8 @@
         "attack": "animation.fendas.urso_musgo.attack",
         "recovery": "animation.fendas.urso_musgo.recovery",
         "hit": "animation.fendas.urso_musgo.hit",
-        "death": "animation.fendas.urso_musgo.death"
+        "death": "animation.fendas.urso_musgo.death",
+        "acao": "controller.animation.urso_musgo.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -30,13 +33,12 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.urso_musgo.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.urso_musgo_base",
+        "controller.render.urso_musgo_glow"
       ],
       "spawn_egg": {
         "base_color": "#4c4034",

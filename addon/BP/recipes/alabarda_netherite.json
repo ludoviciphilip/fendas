@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_smithing_transform": {
+    "description": {
+      "identifier": "fendas:alabarda_netherite"
+    },
+    "tags": [
+      "smithing_table"
+    ],
+    "template": "minecraft:netherite_upgrade_smithing_template",
+    "base": "fendas:alabarda_diamante",
+    "addition": "minecraft:netherite_ingot",
+    "result": "fendas:alabarda_netherite"
+  }
+}

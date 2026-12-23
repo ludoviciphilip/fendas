@@ -21,7 +21,8 @@
         "attack": "animation.fendas.fanatico_adaga.attack",
         "recovery": "animation.fendas.fanatico_adaga.recovery",
         "hit": "animation.fendas.fanatico_adaga.hit",
-        "death": "animation.fendas.fanatico_adaga.death"
+        "death": "animation.fendas.fanatico_adaga.death",
+        "acao": "controller.animation.fanatico_adaga.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -32,9 +33,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.fanatico_adaga.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

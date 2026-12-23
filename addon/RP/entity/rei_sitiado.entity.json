@@ -19,16 +19,21 @@
         "move": "animation.fendas.rei_sitiado.move",
         "windup_slash": "animation.fendas.rei_sitiado.windup_slash",
         "attack_slash": "animation.fendas.rei_sitiado.attack_slash",
+        "recovery_slash": "animation.fendas.rei_sitiado.recovery_slash",
         "windup_summon": "animation.fendas.rei_sitiado.windup_summon",
         "cast_summon": "animation.fendas.rei_sitiado.cast_summon",
+        "recovery_summon": "animation.fendas.rei_sitiado.recovery_summon",
         "windup_shout": "animation.fendas.rei_sitiado.windup_shout",
         "attack_shout": "animation.fendas.rei_sitiado.attack_shout",
+        "recovery_shout": "animation.fendas.rei_sitiado.recovery_shout",
         "windup_charge": "animation.fendas.rei_sitiado.windup_charge",
         "attack_charge": "animation.fendas.rei_sitiado.attack_charge",
+        "recovery_charge": "animation.fendas.rei_sitiado.recovery_charge",
         "enrage_phase2": "animation.fendas.rei_sitiado.enrage_phase2",
         "enrage_phase3": "animation.fendas.rei_sitiado.enrage_phase3",
         "hit": "animation.fendas.rei_sitiado.hit",
-        "death": "animation.fendas.rei_sitiado.death"
+        "death": "animation.fendas.rei_sitiado.death",
+        "acao": "controller.animation.rei_sitiado.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -39,9 +44,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.rei_sitiado.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

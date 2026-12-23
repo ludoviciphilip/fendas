@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:camera_preset": {
+    "identifier": "fendas:acao_chefe",
+    "inherit_from": "minecraft:follow_orbit",
+    "radius": 6.2,
+    "view_offset": [
+      0.35,
+      0.0
+    ],
+    "entity_offset": [
+      0.0,
+      1.75,
+      0.0
+    ],
+    "player_effects": true
+  }
+}

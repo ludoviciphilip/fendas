@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "repetidor",
+  "metalness_emissive_roughness": "repetidor_mer"
+ }
+}

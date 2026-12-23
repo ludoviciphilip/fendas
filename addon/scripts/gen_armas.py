@@ -124,6 +124,28 @@ for _n, _m, _a in (("madeira", 0, 225), ("pedra", 0, 205), ("cobre", 150, 115), 
                            "caixas": _red.maca, "topo": 46.6, "ponta": 15.4, "material": _n}
 
 
+# arcos e armas de fogo (0.13.30)
+import distancia as _dis
+for _n, _t, _p in (("arco_curto", 22, 11.5), ("arco_longo", 41, 21.0), ("arco_comum", 30, 15.5)):
+    ARMAS[_n] = {"item": "minecraft:bow" if _n == "arco_comum" else f"fendas:{_n}", "icone": "bow_standby" if _n == "arco_comum" else _n, "metal": 120, "caixas": getattr(_dis, _n), "topo": _t, "ponta": _p, "primeira": "arco"}
+for _n, _t, _p in (("mosquete", 68, 23.0), ("bacamarte", 42, 14.5), ("pistola", 28, 10.0), ("rifle_bobina", 65, 22.0), ("repetidor", 47, 16.0)):
+    ARMAS[_n] = {"item": f"fendas:{_n}", "icone": _n, "metal": 150, "caixas": getattr(_dis, _n), "topo": _t, "ponta": _p, "primeira": "pistola" if _n == "pistola" else "fogo"}
+# 0 solto, 1 puxado: o arco comum chega ao fim em 1 s; os do mod, no tempo de cada um (src/combat/distancia.ts)
+PUXA = "v.puxa = query.main_hand_item_use_duration > 0.0 ? math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration + query.frame_alpha) / 18.0, 0.0, 1.0) : 0.0;"
+
+
+def puxa(nome):
+    """a corda dobra no meio e leva a flecha; cada metade gira na sua ponta e estica"""
+    A = ARMAS[nome]; H, zt = _dis.CORDA[nome]; u = A["ponta"] / A["topo"]
+    recuo = min(17, H * .55)
+    ang = math.degrees(math.atan(recuo / H)); est = 1 / math.cos(math.radians(ang)) - 1
+    g = lambda s: {"rotation": [f"v.puxa * {round(s * ang, 2)}", 0, 0], "scale": [1, f"1.0 + v.puxa * {round(est, 3)}", 1]}
+    return {"loop": True, "bones": {"corda_s": g(SINAL), "corda_i": g(-SINAL), "flecha": {"position": [0, 0, f"v.puxa * {round(recuo * u, 2)}"], "scale": "v.puxa > 0.02 ? 1.0 : 0.0"}}}
+
+
+SINAL = 1
+
+
 def caixas(S, fundo):
     """retângulos máximos de mesma espessura"""
     H, W = S.shape[:2]
@@ -154,16 +176,16 @@ OSSOS = [  # esqueleto do jogador (humanoid.custom), só até a mão
 ]
 
 
-def primeira(vira=1):
+def primeira(vira=1, alvo=(10., 17., 15.5), cima=(-.2, .74, .64), face=(.8, 0, .6)):
     """Encaixe em 1ª pessoa. Na pose do jogo (animation.player.first_person.empty_hand) a câmera olha para +z e a direita é +x.
     Resolve a rotação e a posição do osso `mao` para a arma ficar como se quer na tela."""
     from render_geo import rot_matrix as rm
     R = lambda r: rm(-r[0], r[1], -r[2])  # sentido dos giros conferido com um print do Luis (0.13.13)
     M, piv = R((95, -45, 115)), np.array([-5., 22, 0])
     T = piv - M @ piv + np.array([13.5, -10, 12]) + M @ np.array([0, 0, -1.])
-    alvo = np.array([10., 17., 15.5])        # onde fica o punho
-    cima = np.array([-.2, .74, .64]); cima /= np.linalg.norm(cima)   # para onde a lâmina aponta
-    face = np.array([.8, 0, .6]) * vira; face -= cima * (face @ cima); face /= np.linalg.norm(face)   # a frente (com o cristal) fica virada para a câmera
+    alvo = np.array(alvo, float)             # onde fica o punho
+    cima = np.array(cima, float); cima /= np.linalg.norm(cima)   # para onde a lâmina aponta
+    face = np.array(face, float) * vira; face -= cima * (face @ cima); face /= np.linalg.norm(face)   # a frente (com o cristal) fica virada para a câmera
     local = R((90 - INCLINA, 0, 0))           # rotação fixa do osso arma
     X, Y = local @ [1, 0, 0], local @ [0, 1, 0]
     A = np.column_stack([X, Y, np.cross(X, Y)]); B = np.column_stack([face, cima, np.cross(face, cima)])
@@ -180,11 +202,11 @@ def grava(p, d):
     p.write_text(json.dumps(d, indent=1) + "\n")
 
 
-def grava_geo(nome, cubos, tw, th):
+def grava_geo(nome, cubos, tw, th, ossos=()):
     idg = f"fendas_arma_{nome}"
     grava(RP / f"models/entity/{idg}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{
         "description": {"identifier": f"geometry.{idg}", "texture_width": tw, "texture_height": th, "visible_bounds_width": 5, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]},
-        "bones": OSSOS + [{"name": "mao", "parent": "rightItem", "pivot": list(PUNHO)}, {"name": "arma", "parent": "mao", "pivot": list(PUNHO), "rotation": [90 - INCLINA, 0, 0], "cubes": cubos}]}]})
+        "bones": OSSOS + [{"name": "mao", "parent": "rightItem", "pivot": list(PUNHO)}, {"name": "arma", "parent": "mao", "pivot": list(PUNHO), "rotation": [90 - INCLINA, 0, 0], "cubes": cubos}, *ossos]}]})
 
 
 def modelo(nome, A):
@@ -260,12 +282,17 @@ def modelo3d(nome, A):
             "up": uv(m, 2, c["e"], c["w"]), "down": uv(m, 1, c["e"], c["w"])}}
         if c["gira"]: o.update(pivot=list(PUNHO), rotation=[0, r4((c["gira"] + 180) % 360 - 180), 0])
         cubos.append(o)
-    grava_geo(nome, cubos, TW, TH)
+    soltos = []
+    for o in dict.fromkeys(c["osso"] for c in C if c.get("osso")):  # corda e flecha: ossos que se mexem ao puxar
+        H, zt = _dis.CORDA[nome]
+        y, z = {"corda_s": (H, zt), "corda_i": (-H, zt)}.get(o, (0, 0))
+        soltos.append({"name": o, "parent": "arma", "pivot": [PUNHO[0], r4(PUNHO[1] + y * u), r4(PUNHO[2] + z * u)], "cubes": [q for q, c in zip(cubos, C) if c.get("osso") == o]})
+    grava_geo(nome, [q for q, c in zip(cubos, C) if not c.get("osso")], TW, TH, soltos)
     T = RP / "textures/entity/armas"
     T.mkdir(parents=True, exist_ok=True)
     Image.fromarray(atlas).save(T / f"{nome}.png"); Image.fromarray(mer).save(T / f"{nome}_mer.png")
     grava(T / f"{nome}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": nome, "metalness_emissive_roughness": f"{nome}_mer"}})
-    fim(nome, A, glow if glow.any() else None, retrato(C, pint, rng))
+    fim(nome, A, glow if glow.any() else None, retrato([c for c in C if c.get("osso") != "flecha"], pint, rng))
     print(nome, len(cubos), "caixas")
 
 
@@ -297,7 +324,8 @@ def fim(nome, A, glow, F):
         rcs.append("controller.render.fendas_arma_glow")
     grava(RP / f"attachables/{nome}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
         "identifier": A["item"], "materials": mats, "textures": tex, "geometry": {"default": f"geometry.{idg}"},
-        "animations": {"primeira": f"animation.fendas_arma.{A.get('primeira', 'primeira')}"}, "scripts": {"animate": [{"primeira": "context.is_first_person == 1.0"}]}, "render_controllers": rcs}}})
+        "animations": {"primeira": f"animation.fendas_arma.{A.get('primeira', 'primeira')}", **({"puxa": f"animation.fendas_arma.puxa_{nome}"} if "caixas" in A and nome in _dis.CORDA else {})},
+        "scripts": {**({"pre_animation": [PUXA]} if nome in _dis.CORDA else {}), "animate": [{"primeira": "context.is_first_person == 1.0"}, *(["puxa"] if nome in _dis.CORDA else [])]}, "render_controllers": rcs}}})
     # ícone do inventário: a mesma arma na diagonal
     g = Image.fromarray(F).resize((W * 8, H * 8), 0)
     q = Image.new("RGBA", (H * 8, H * 8)); q.paste(g, ((H - W) * 4, 0))
@@ -312,12 +340,32 @@ def fim(nome, A, glow, F):
     Image.fromarray(ic).save(d)
 
 
+def municao():
+    """ícones da munição, desenhados pixel a pixel (16x16)"""
+    P = {"k": "1c1e22", "s": "4c545b", "m": "7c868d", "l": "b4bec4", "w": "e8eef0", "c": "954a2c", "o": "df9561", "y": "ffd84a", "z": "fffbd8"}
+    D = {"bala_chumbo": ["......kkkk......", ".....kmmmmk.....", "....kmllmmsk....", "....kmlwmmsk....", "....kmmmmssk.kk.", ".kk.ksmmssskkmmk", "kmmkkksssskkmllk", "kmlmk.kkkkkmmwmk",
+                         "mlwmsk...ksmmmsk", "mmmmsk....kssskk", "ksmssk.kkk.kkk..", ".ksskkkmmmk.....", "..kkkkmlwmsk....", ".....kmmmmsk....", "......kssskk....", ".......kkk......"],
+         "celula_raio": ["......kkkk......", ".....koooock....", ".....kccccck....", "....kkkkkkkkk...", "....klmmmmmsk...", "....kmyyyyysk...", "....kmyzzyysk...", "....kmyyzzysk...",
+                         "....kmyzzyysk...", "....kmyyzyysk...", "....kmyyyyysk...", "....klmmmmmsk...", "....kkkkkkkkk...", ".....koooock....", ".....kccccck....", "......kkkkk....."]}
+    for n, linhas in D.items():
+        im = np.zeros((16, 16, 4), np.uint8)
+        for y, l in enumerate(linhas):
+            for x, q in enumerate(l[:16]):
+                if q in P: im[y, x] = [*(int(P[q][i:i + 2], 16) for i in (0, 2, 4)), 255]
+        Image.fromarray(im).save(RP / f"textures/items/{n}.png")
+
+
 def main():
     grava(RP / "render_controllers/fendas_arma.rc.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_arma_glow": {
         "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.glow"]}}})
     grava(RP / "animations/fendas_arma.animation.json", {"format_version": "1.8.0", "animations": {"animation.fendas_arma.primeira": {
         "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira())), "scale": 0.8}}}, "animation.fendas_arma.machado": {  # virado: o fio vai para a frente
-        "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(-1))), "scale": 0.8}}}}})
+        "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(-1))), "scale": 0.8}}},
+        "animation.fendas_arma.arco": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(1, (9, 15.5, 17), (.12, .98, .1), (-1, .1, .1)))), "scale": 0.8}}},
+        "animation.fendas_arma.fogo": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(1, (8, 13.5, 13), (-.1, .06, 1), (-1, 0, -.1)))), "scale": 0.8}}},
+        "animation.fendas_arma.pistola": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(1, (9, 14.5, 17), (-.1, .08, 1), (-1, 0, -.1)))), "scale": 0.8}}},
+        **{f"animation.fendas_arma.puxa_{n}": puxa(n) for n in _dis.CORDA}}})
+    municao()
     for n, A in ARMAS.items():
         (modelo3d if "caixas" in A else modelo)(n, A)
 

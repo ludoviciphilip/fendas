@@ -24,7 +24,8 @@
         "attack_wingstorm": "animation.fendas.matriarca_ninho.attack_wingstorm",
         "enrage": "animation.fendas.matriarca_ninho.enrage",
         "hit": "animation.fendas.matriarca_ninho.hit",
-        "death": "animation.fendas.matriarca_ninho.death"
+        "death": "animation.fendas.matriarca_ninho.death",
+        "acao": "controller.animation.matriarca_ninho.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -35,9 +36,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.matriarca_ninho.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

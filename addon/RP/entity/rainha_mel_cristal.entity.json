@@ -25,7 +25,8 @@
         "attack_bite": "animation.fendas.rainha_mel_cristal.attack_bite",
         "enrage": "animation.fendas.rainha_mel_cristal.enrage",
         "hit": "animation.fendas.rainha_mel_cristal.hit",
-        "death": "animation.fendas.rainha_mel_cristal.death"
+        "death": "animation.fendas.rainha_mel_cristal.death",
+        "acao": "controller.animation.rainha_mel_cristal.acao"
       },
       "scripts": {
         "scale": "1.0",
@@ -36,9 +37,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.rainha_mel_cristal.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

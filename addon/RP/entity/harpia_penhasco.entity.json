@@ -23,7 +23,8 @@
         "windup_dive": "animation.fendas.harpia_penhasco.windup_dive",
         "attack_dive": "animation.fendas.harpia_penhasco.attack_dive",
         "hit": "animation.fendas.harpia_penhasco.hit",
-        "death": "animation.fendas.harpia_penhasco.death"
+        "death": "animation.fendas.harpia_penhasco.death",
+        "acao": "controller.animation.harpia_penhasco.acao"
       },
       "scripts": {
         "scale": "1.1",
@@ -34,9 +35,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.harpia_penhasco.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

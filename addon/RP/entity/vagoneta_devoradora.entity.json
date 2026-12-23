@@ -22,7 +22,8 @@
         "windup_rail": "animation.fendas.vagoneta_devoradora.windup_rail",
         "attack_rail": "animation.fendas.vagoneta_devoradora.attack_rail",
         "hit": "animation.fendas.vagoneta_devoradora.hit",
-        "death": "animation.fendas.vagoneta_devoradora.death"
+        "death": "animation.fendas.vagoneta_devoradora.death",
+        "acao": "controller.animation.vagoneta_devoradora.acao"
       },
       "scripts": {
         "scale": "1.4",
@@ -33,9 +34,7 @@
           {
             "move": "math.clamp(query.modified_move_speed * 6, 0, 1)"
           },
-          {
-            "controller.animation.vagoneta_devoradora.acao": "query.is_alive"
-          }
+          "acao"
         ]
       },
       "render_controllers": [

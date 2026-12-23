@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "sem_volta_chifrudo",
+    "metalness_emissive_roughness": "sem_volta_chifrudo_mer"
+  }
+}

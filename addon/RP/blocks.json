@@ -74,5 +74,9 @@
  },
  "fendas:feixe_base": {
   "sound": "glass"
+ },
+ "fendas:corrente": {
+  "textures": "fendas_corrente_a",
+  "sound": "chain"
  }
 }

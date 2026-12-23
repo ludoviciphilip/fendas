@@ -50,8 +50,8 @@
         "value": 0.5
       },
       "minecraft:collision_box": {
-        "width": 1.2,
-        "height": 2.1
+        "width": 1.8,
+        "height": 2.6
       },
       "minecraft:movement": {
         "value": 0.18
@@ -90,7 +90,8 @@
       },
       "minecraft:boss": {
         "should_darken_sky": false,
-        "hud_range": 55
+        "hud_range": 55,
+        "name": "Devorador da Selva"
       }
     }
   }

@@ -1,0 +1,38 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:pistola"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FI",
+      "LG"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "F": {
+        "item": "minecraft:flint_and_steel"
+      },
+      "L": {
+        "item": "minecraft:dark_oak_log"
+      },
+      "G": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      }
+    ],
+    "result": {
+      "item": "fendas:pistola",
+      "count": 1
+    }
+  }
+}

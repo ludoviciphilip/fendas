@@ -1,0 +1,42 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fendas:rifle_bobina"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " BC",
+      "RDB",
+      "IR "
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:copper_block"
+      },
+      "C": {
+        "item": "minecraft:lightning_rod"
+      },
+      "R": {
+        "item": "minecraft:redstone_block"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "I": {
+        "item": "minecraft:iron_block"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:copper_block"
+      }
+    ],
+    "result": {
+      "item": "fendas:rifle_bobina",
+      "count": 1
+    }
+  }
+}

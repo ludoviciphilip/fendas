@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_smithing_transform": {
+    "description": {
+      "identifier": "fendas:maca_netherite"
+    },
+    "tags": [
+      "smithing_table"
+    ],
+    "template": "minecraft:netherite_upgrade_smithing_template",
+    "base": "fendas:maca_diamante",
+    "addition": "minecraft:netherite_ingot",
+    "result": "fendas:maca_netherite"
+  }
+}

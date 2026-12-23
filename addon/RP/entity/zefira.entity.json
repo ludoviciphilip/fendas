@@ -17,6 +17,13 @@
       "animations": {
         "idle": "animation.fendas.zefira.idle",
         "move": "animation.fendas.zefira.move",
+        "windup_attack": "animation.fendas.zefira.windup_attack",
+        "attack_impact": "animation.fendas.zefira.attack_impact",
+        "recovery": "animation.fendas.zefira.recovery",
+        "cast_summon": "animation.fendas.zefira.cast_summon",
+        "enrage_phase2": "animation.fendas.zefira.enrage_phase2",
+        "enrage_phase3": "animation.fendas.zefira.enrage_phase3",
+        "hover_idle": "animation.fendas.zefira.hover_idle",
         "look": "animation.fendas.zefira.look",
         "attack": "animation.fendas.zefira.attack"
       },
