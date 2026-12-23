@@ -169,7 +169,17 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Os clarões em bola da Celeste, do Rúnico e da Maça ficaram menores e não tapam o personagem.
 
 ## 0.13.22: o mesmo estilo nas outras três
-- [ ] Celeste: cortes em espiral na subida, pilar de luz e onda no impacto, estrelas cadentes desenhadas.
-- [ ] Rúnico: a fenda se emenda até o alvo, os picos de pedra saem do chão (não flutuam em terreno desigual).
-- [ ] Maça: o sol nasce na altura da cabeça da maça; raios e ondas no chão.
-- [ ] Alguma tapa demais a tela? O estouro do tornado ficou com menos branco.
+- [x] (Luis, 23/12) Celeste: cortes em espiral na subida, pilar de luz e onda no impacto, estrelas cadentes desenhadas.
+- [x] (Luis, 23/12) Rúnico: a fenda se emenda até o alvo, os picos de pedra saem do chão (não flutuam em terreno desigual).
+- [x] (Luis, 23/12) Maça: o sol nasce na altura da cabeça da maça; raios e ondas no chão.
+- [x] (Luis, 23/12) Alguma tapa demais a tela? O estouro do tornado ficou com menos branco.
+
+## 0.13.23: lança, maça e cortes nos ataques normais
+- [ ] Lança dos Ventos e Maça da Aurora: na mão, ícone, primeira pessoa e brilho à noite.
+- [ ] Lanças do Minecraft com o modelo novo (`/give @s iron_spear`), em terceira e primeira pessoa; segurar o botão direito ainda faz a carga do jogo.
+- [ ] Maças novas nos sete materiais (`/give @s fendas:maca_ferro`) e a do Minecraft (`/give @s mace`), que mantém o golpe de queda.
+- [ ] Descanso, guarda e golpes das duas; a haste atravessa o corpo?
+- [ ] O corte desenhado acompanha a inclinação do golpe, em todas as armas (se estiver espelhado, avisar qual).
+- [ ] Golpes leves das especiais: o fio colorido está na medida depois de muito tempo lutando?
+- [ ] Cortes em primeira pessoa: tapam a visão?
+- [ ] Maça lenta e forte, boa para quebrar postura; lança de alcance longo e dano perto da espada.
