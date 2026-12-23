@@ -157,6 +157,11 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   cajados e selos. Machado aprovado em jogo. Machado Rúnico: concept R2; a R3 fica guardada para uma arma de chefe.
 - **Falta para fechar a 0.13:** efeitos por raridade (piloto na 0.13.18), os outros nove tipos de arma, ataque forte segurando o botão e a
   luta modelo do Rei Sitiado.
+- **Técnica própria das armas especiais (Luis, 2026-12-23):** cada arma especial (Celeste, Rúnico, Lança dos Ventos, Maça da Aurora e as
+  próximas) tem uma técnica só dela, que já vem na arma. A Cinza de Guerra continua podendo ser gravada, além dela.
+- **Cinzas de Guerra e técnicas de arma ficam na 0.13**, com animação própria: são combate físico. Só as magias vão para a 0.14.
+- **Dano das especiais (Luis, 2026-12-23):** o Rúnico bater bem mais forte está certo, por ser raro e de fim de aventura; a Celeste deve subir.
+  Hoje as quatro vêm de recompensa de dungeon e também do Mercador do Santuário, por 55 Penas: decidir se continuam à venda.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
