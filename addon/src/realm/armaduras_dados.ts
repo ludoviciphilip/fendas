@@ -1,6 +1,6 @@
 // Gerado por scripts/gen_armaduras.py. Não editar.
 export type Peca = "elmo" | "peito" | "calca" | "bota";
-export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number }> = {
+export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number; fem?: number[] }> = {
   "couro": {
     "n": 1,
     "nome": "Couro",
@@ -41,7 +41,11 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       6,
       3
     ],
-    "dureza": 3
+    "dureza": 3,
+    "fem": [
+      26,
+      27
+    ]
   },
   "samurai_lua": {
     "n": 8,
@@ -65,7 +69,10 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       6,
       2
     ],
-    "dureza": 2
+    "dureza": 2,
+    "fem": [
+      17
+    ]
   },
   "sol_morto": {
     "n": 10,
@@ -89,7 +96,10 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       5,
       2
     ],
-    "dureza": 2
+    "dureza": 2,
+    "fem": [
+      23
+    ]
   },
   "catedral": {
     "n": 12,
@@ -101,7 +111,10 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       6,
       2
     ],
-    "dureza": 2
+    "dureza": 2,
+    "fem": [
+      20
+    ]
   },
   "inverno": {
     "n": 13,
@@ -125,7 +138,10 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       6,
       3
     ],
-    "dureza": 3
+    "dureza": 3,
+    "fem": [
+      25
+    ]
   },
   "dragao": {
     "n": 15,
@@ -137,7 +153,10 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       6,
       2
     ],
-    "dureza": 2
+    "dureza": 2,
+    "fem": [
+      22
+    ]
   },
   "pistoleiro": {
     "n": 16,
@@ -149,7 +168,10 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       5,
       2
     ],
-    "dureza": 2
+    "dureza": 2,
+    "fem": [
+      24
+    ]
   }
 };
 export const MATERIAIS_CHEFE: Record<string, { nome: string; chefe: string }> = {

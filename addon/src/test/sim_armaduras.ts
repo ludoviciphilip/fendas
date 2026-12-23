@@ -68,6 +68,26 @@ async function run() {
     }
     check("todo material tem chefe com arma especial e conjunto", Object.values(MATERIAIS_CHEFE).every((m) => LAR_ESPECIAIS[m.chefe] && materialDoChefe(m.chefe)));
 
+    // ---- corpo e cortes femininos: muda só o desenho
+    const comF = ids.filter((id) => CONJUNTOS[id].fem?.length);
+    check("os dez especiais têm corte feminino, e a Rainha tem dois", comF.length === 10 && CONJUNTOS.rei_sitiado.fem?.length === 2, comF.join(","));
+    for (const id of comF) {
+      kitArmaduras(p, id, "f");
+      await wait(6);
+      const um = PECAS.every((k) => prop(k) === CONJUNTOS[id].fem![0]);
+      check(`${id}: corte feminino aparece e a habilidade é a mesma`, um && conjuntoDe(p) === id && PECAS.every((k) => !!eq.getEquipment({ elmo: EquipmentSlot.Head, peito: EquipmentSlot.Chest, calca: EquipmentSlot.Legs, bota: EquipmentSlot.Feet }[k])), PECAS.map(prop).join("/"));
+    }
+    kitArmaduras(p, "rei_sitiado", "f2");
+    await wait(6);
+    check("segundo vestido da Rainha", prop("peito") === CONJUNTOS.rei_sitiado.fem![1], prop("peito"));
+    d.corte = "m";
+    await wait(8);
+    check("corpo feminino pode usar o corte comum", prop("peito") === CONJUNTOS.rei_sitiado.n, prop("peito"));
+    kitArmaduras(p, "ferro", "f");
+    await wait(6);
+    check("sem corte próprio, mostra o comum", prop("peito") === CONJUNTOS.ferro.n, prop("peito"));
+    Object.assign(d, { corpo: undefined, corte: undefined, vestido2: undefined });
+
     // ---- forja
     const esp = ids.find((id) => CONJUNTOS[id].material);
     if (esp) {

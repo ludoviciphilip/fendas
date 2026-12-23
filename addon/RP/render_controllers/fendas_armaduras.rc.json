@@ -21,7 +21,18 @@
       "Geometry.arm_inverno_elmo",
       "Geometry.arm_colosso_elmo",
       "Geometry.arm_dragao_elmo",
-      "Geometry.arm_pistoleiro_elmo"
+      "Geometry.arm_pistoleiro_elmo",
+      "Geometry.arm_rosa_negra_f_elmo",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_catedral_f_elmo",
+      "Geometry.arm_vazio",
+      "Geometry.arm_dragao_f_elmo",
+      "Geometry.arm_cacador_f_elmo",
+      "Geometry.arm_pistoleiro_f_elmo",
+      "Geometry.arm_colosso_f_elmo",
+      "Geometry.arm_rei_sitiado_f_elmo",
+      "Geometry.arm_rei_sitiado_2_f_elmo"
      ]
     },
     "textures": {
@@ -42,7 +53,18 @@
       "Texture.arm_inverno",
       "Texture.arm_colosso",
       "Texture.arm_dragao",
-      "Texture.arm_pistoleiro"
+      "Texture.arm_pistoleiro",
+      "Texture.arm_rosa_negra_f",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_catedral_f",
+      "Texture.default",
+      "Texture.arm_dragao_f",
+      "Texture.arm_cacador_f",
+      "Texture.arm_pistoleiro_f",
+      "Texture.arm_colosso_f",
+      "Texture.arm_rei_sitiado_f",
+      "Texture.arm_rei_sitiado_2_f"
      ]
     }
    },
@@ -76,7 +98,18 @@
       "Geometry.arm_inverno_elmo",
       "Geometry.arm_colosso_elmo",
       "Geometry.arm_dragao_elmo",
-      "Geometry.arm_pistoleiro_elmo"
+      "Geometry.arm_pistoleiro_elmo",
+      "Geometry.arm_rosa_negra_f_elmo",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_catedral_f_elmo",
+      "Geometry.arm_vazio",
+      "Geometry.arm_dragao_f_elmo",
+      "Geometry.arm_cacador_f_elmo",
+      "Geometry.arm_pistoleiro_f_elmo",
+      "Geometry.arm_colosso_f_elmo",
+      "Geometry.arm_rei_sitiado_f_elmo",
+      "Geometry.arm_rei_sitiado_2_f_elmo"
      ]
     },
     "textures": {
@@ -96,6 +129,17 @@
       "Texture.arm_catedral_glow",
       "Texture.default",
       "Texture.arm_colosso_glow",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_catedral_f_glow",
+      "Texture.default",
+      "Texture.arm_dragao_f_glow",
+      "Texture.default",
+      "Texture.arm_pistoleiro_f_glow",
+      "Texture.arm_colosso_f_glow",
       "Texture.default",
       "Texture.default"
      ]
@@ -131,7 +175,18 @@
       "Geometry.arm_inverno_peito",
       "Geometry.arm_colosso_peito",
       "Geometry.arm_dragao_peito",
-      "Geometry.arm_pistoleiro_peito"
+      "Geometry.arm_pistoleiro_peito",
+      "Geometry.arm_rosa_negra_f_peito",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_catedral_f_peito",
+      "Geometry.arm_vazio",
+      "Geometry.arm_dragao_f_peito",
+      "Geometry.arm_cacador_f_peito",
+      "Geometry.arm_pistoleiro_f_peito",
+      "Geometry.arm_colosso_f_peito",
+      "Geometry.arm_rei_sitiado_f_peito",
+      "Geometry.arm_rei_sitiado_2_f_peito"
      ]
     },
     "textures": {
@@ -152,7 +207,18 @@
       "Texture.arm_inverno",
       "Texture.arm_colosso",
       "Texture.arm_dragao",
-      "Texture.arm_pistoleiro"
+      "Texture.arm_pistoleiro",
+      "Texture.arm_rosa_negra_f",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_catedral_f",
+      "Texture.default",
+      "Texture.arm_dragao_f",
+      "Texture.arm_cacador_f",
+      "Texture.arm_pistoleiro_f",
+      "Texture.arm_colosso_f",
+      "Texture.arm_rei_sitiado_f",
+      "Texture.arm_rei_sitiado_2_f"
      ]
     }
    },
@@ -186,7 +252,18 @@
       "Geometry.arm_inverno_peito",
       "Geometry.arm_colosso_peito",
       "Geometry.arm_dragao_peito",
-      "Geometry.arm_pistoleiro_peito"
+      "Geometry.arm_pistoleiro_peito",
+      "Geometry.arm_rosa_negra_f_peito",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_catedral_f_peito",
+      "Geometry.arm_vazio",
+      "Geometry.arm_dragao_f_peito",
+      "Geometry.arm_cacador_f_peito",
+      "Geometry.arm_pistoleiro_f_peito",
+      "Geometry.arm_colosso_f_peito",
+      "Geometry.arm_rei_sitiado_f_peito",
+      "Geometry.arm_rei_sitiado_2_f_peito"
      ]
     },
     "textures": {
@@ -206,6 +283,17 @@
       "Texture.arm_catedral_glow",
       "Texture.default",
       "Texture.arm_colosso_glow",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_catedral_f_glow",
+      "Texture.default",
+      "Texture.arm_dragao_f_glow",
+      "Texture.default",
+      "Texture.arm_pistoleiro_f_glow",
+      "Texture.arm_colosso_f_glow",
       "Texture.default",
       "Texture.default"
      ]
@@ -241,7 +329,18 @@
       "Geometry.arm_inverno_calca",
       "Geometry.arm_colosso_calca",
       "Geometry.arm_dragao_calca",
-      "Geometry.arm_pistoleiro_calca"
+      "Geometry.arm_pistoleiro_calca",
+      "Geometry.arm_rosa_negra_f_calca",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_catedral_f_calca",
+      "Geometry.arm_vazio",
+      "Geometry.arm_dragao_f_calca",
+      "Geometry.arm_cacador_f_calca",
+      "Geometry.arm_pistoleiro_f_calca",
+      "Geometry.arm_colosso_f_calca",
+      "Geometry.arm_rei_sitiado_f_calca",
+      "Geometry.arm_rei_sitiado_2_f_calca"
      ]
     },
     "textures": {
@@ -262,7 +361,18 @@
       "Texture.arm_inverno",
       "Texture.arm_colosso",
       "Texture.arm_dragao",
-      "Texture.arm_pistoleiro"
+      "Texture.arm_pistoleiro",
+      "Texture.arm_rosa_negra_f",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_catedral_f",
+      "Texture.default",
+      "Texture.arm_dragao_f",
+      "Texture.arm_cacador_f",
+      "Texture.arm_pistoleiro_f",
+      "Texture.arm_colosso_f",
+      "Texture.arm_rei_sitiado_f",
+      "Texture.arm_rei_sitiado_2_f"
      ]
     }
    },
@@ -296,7 +406,18 @@
       "Geometry.arm_inverno_calca",
       "Geometry.arm_colosso_calca",
       "Geometry.arm_dragao_calca",
-      "Geometry.arm_pistoleiro_calca"
+      "Geometry.arm_pistoleiro_calca",
+      "Geometry.arm_rosa_negra_f_calca",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_catedral_f_calca",
+      "Geometry.arm_vazio",
+      "Geometry.arm_dragao_f_calca",
+      "Geometry.arm_cacador_f_calca",
+      "Geometry.arm_pistoleiro_f_calca",
+      "Geometry.arm_colosso_f_calca",
+      "Geometry.arm_rei_sitiado_f_calca",
+      "Geometry.arm_rei_sitiado_2_f_calca"
      ]
     },
     "textures": {
@@ -316,6 +437,17 @@
       "Texture.arm_catedral_glow",
       "Texture.default",
       "Texture.arm_colosso_glow",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_catedral_f_glow",
+      "Texture.default",
+      "Texture.arm_dragao_f_glow",
+      "Texture.default",
+      "Texture.arm_pistoleiro_f_glow",
+      "Texture.arm_colosso_f_glow",
       "Texture.default",
       "Texture.default"
      ]
@@ -351,7 +483,18 @@
       "Geometry.arm_inverno_bota",
       "Geometry.arm_colosso_bota",
       "Geometry.arm_dragao_bota",
-      "Geometry.arm_pistoleiro_bota"
+      "Geometry.arm_pistoleiro_bota",
+      "Geometry.arm_rosa_negra_f_bota",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_catedral_f_bota",
+      "Geometry.arm_vazio",
+      "Geometry.arm_dragao_f_bota",
+      "Geometry.arm_cacador_f_bota",
+      "Geometry.arm_pistoleiro_f_bota",
+      "Geometry.arm_colosso_f_bota",
+      "Geometry.arm_rei_sitiado_f_bota",
+      "Geometry.arm_rei_sitiado_2_f_bota"
      ]
     },
     "textures": {
@@ -372,7 +515,18 @@
       "Texture.arm_inverno",
       "Texture.arm_colosso",
       "Texture.arm_dragao",
-      "Texture.arm_pistoleiro"
+      "Texture.arm_pistoleiro",
+      "Texture.arm_rosa_negra_f",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_catedral_f",
+      "Texture.default",
+      "Texture.arm_dragao_f",
+      "Texture.arm_cacador_f",
+      "Texture.arm_pistoleiro_f",
+      "Texture.arm_colosso_f",
+      "Texture.arm_rei_sitiado_f",
+      "Texture.arm_rei_sitiado_2_f"
      ]
     }
    },
@@ -406,7 +560,18 @@
       "Geometry.arm_inverno_bota",
       "Geometry.arm_colosso_bota",
       "Geometry.arm_dragao_bota",
-      "Geometry.arm_pistoleiro_bota"
+      "Geometry.arm_pistoleiro_bota",
+      "Geometry.arm_rosa_negra_f_bota",
+      "Geometry.arm_vazio",
+      "Geometry.arm_vazio",
+      "Geometry.arm_catedral_f_bota",
+      "Geometry.arm_vazio",
+      "Geometry.arm_dragao_f_bota",
+      "Geometry.arm_cacador_f_bota",
+      "Geometry.arm_pistoleiro_f_bota",
+      "Geometry.arm_colosso_f_bota",
+      "Geometry.arm_rei_sitiado_f_bota",
+      "Geometry.arm_rei_sitiado_2_f_bota"
      ]
     },
     "textures": {
@@ -426,6 +591,17 @@
       "Texture.arm_catedral_glow",
       "Texture.default",
       "Texture.arm_colosso_glow",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.default",
+      "Texture.arm_catedral_f_glow",
+      "Texture.default",
+      "Texture.arm_dragao_f_glow",
+      "Texture.default",
+      "Texture.arm_pistoleiro_f_glow",
+      "Texture.arm_colosso_f_glow",
       "Texture.default",
       "Texture.default"
      ]

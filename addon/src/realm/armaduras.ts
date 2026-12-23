@@ -48,6 +48,14 @@ const vestes = new Map<string, Veste>();
 /** conjunto completo que o jogador veste ("" = nenhum) */
 export const conjuntoDe = (p: Player): string => vestes.get(p.id)?.completo ?? "";
 let temProp = true;
+/** corte que aparece: o escolhido no ferreiro ou, sem escolha, o do corpo */
+export const corteDe = (d: ReturnType<typeof getData>): "m" | "f" => d.corte ?? d.corpo ?? "m";
+/** número do desenho de um conjunto no corte do jogador; quem não tem corte feminino mostra o comum */
+export function desenho(d: ReturnType<typeof getData>, id: string | undefined): number {
+  const c = CONJUNTOS[id ?? ""];
+  if (!c) return 0;
+  return corteDe(d) === "f" && c.fem?.length ? (c.fem[d.vestido2 ? 1 : 0] ?? c.fem[0]) : c.n;
+}
 
 /** lê as quatro vagas, libera a aparência do que foi vestido e atualiza o desenho */
 export function atualiza(p: Player) {
@@ -66,7 +74,7 @@ export function atualiza(p: Player) {
     // élitro, casco e abóbora têm desenho próprio: a aparência não entra por cima
     const outro = !!it && !id;
     const quer = d.aparencia?.[q];
-    const mostra = outro || quer === "nada" ? 0 : CONJUNTOS[quer ?? ""]?.n ?? CONJUNTOS[id ?? ""]?.n ?? 0;
+    const mostra = outro || quer === "nada" ? 0 : desenho(d, quer) || desenho(d, id);
     if (temProp)
       try {
         if (p.getProperty(`fendas:arm_${q}`) !== mostra) p.setProperty(`fendas:arm_${q}`, mostra);
@@ -381,6 +389,21 @@ async function conjuntoMenu(p: Player, id: string): Promise<void> {
   }
 }
 
+/** escolha de corpo, antes do povo; dá para trocar de graça no ferreiro. Devolve false se a pessoa fechou */
+export async function corpoMenu(p: Player): Promise<boolean> {
+  const r = await new Janela()
+    .title("Quem é você?")
+    .body("O corpo define o corte das armaduras que você veste. Força, vida e alcance são iguais.\n\n§7Dá para trocar quando quiser, de graça, com o Ferreiro do Santuário. E qualquer corpo pode usar qualquer corte.")
+    .button("Corpo feminino\n§7Vestidos e cortes justos", "textures/items/arm_rosa_negra_peito")
+    .button("Corpo masculino\n§7Armaduras largas", "textures/items/arm_rei_sitiado_peito")
+    .show(p);
+  if (!p.isValid || r.canceled || r.selection === undefined) return false;
+  getData(p).corpo = r.selection === 0 ? "f" : "m";
+  markDirty(p);
+  atualiza(p);
+  return true;
+}
+
 /** aparência por peça: a do item vestido, qualquer uma já vestida antes, ou nenhuma */
 export async function aparenciaMenu(p: Player): Promise<void> {
   let foco: number | undefined;
@@ -389,10 +412,21 @@ export async function aparenciaMenu(p: Player): Promise<void> {
     const nome = (q: Peca) => (d.aparencia?.[q] === "nada" ? "escondido" : CONJUNTOS[d.aparencia?.[q] ?? ""]?.nome ?? "igual ao que visto");
     const f = new Janela().title("Aparência").foco(foco).body("§7A proteção e a habilidade continuam sendo as do que você veste. Aqui muda só o que os outros veem.\n\nCada peça que você veste uma vez fica liberada para sempre.");
     for (const q of PECAS) f.button(`${NOME_PECA[q]}\n§7${nome(q)}`, icone(CONJUNTOS[d.aparencia?.[q] ?? ""] ? d.aparencia![q]! : "ferro", q));
-    f.button("Conjunto inteiro\n§7Muda as quatro de uma vez").button("Mostrar o que visto\n§7Desfaz as escolhas").button("§7Voltar");
+    f.button("Conjunto inteiro\n§7Muda as quatro de uma vez").button("Mostrar o que visto\n§7Desfaz as escolhas");
+    f.button(`Corpo\n§7${d.corpo === "f" ? "feminino" : "masculino"}`);
+    f.button(`Corte das armaduras\n§7${d.corte ? (d.corte === "f" ? "feminino" : "masculino") : "o do corpo"}`);
+    f.button(`Vestido da Rainha Sitiada\n§7${d.vestido2 ? "de batalha, com fenda" : "de gala, com capa"}`).button("§7Voltar");
     const r = await f.show(p);
-    if (r.canceled || r.selection === undefined || r.selection > 5) return;
+    if (r.canceled || r.selection === undefined || r.selection > 8) return;
     foco = r.selection;
+    if (foco > 5) {
+      if (foco === 6) d.corpo = d.corpo === "f" ? "m" : "f";
+      else if (foco === 7) d.corte = d.corte === undefined ? "f" : d.corte === "f" ? "m" : undefined;
+      else d.vestido2 = !d.vestido2;
+      markDirty(p);
+      atualiza(p);
+      continue;
+    }
     if (foco === 5) {
       d.aparencia = {};
       markDirty(p);
@@ -424,8 +458,10 @@ export async function aparenciaMenu(p: Player): Promise<void> {
 }
 
 /** /fendas:armaduras: veste o conjunto pedido, libera todas as aparências e entrega materiais (admin, teste) */
-export function kitArmaduras(p: Player, id = "") {
+export function kitArmaduras(p: Player, id = "", corte = "") {
   const d = getData(p);
+  // "f" e "f2" (segundo vestido da Rainha) ou "m": já troca o corpo, para testar rápido
+  if (/^[fm]/.test(corte)) (d.corpo = corte[0] as "f" | "m"), (d.corte = undefined), (d.vestido2 = corte === "f2");
   d.visuais = Object.keys(CONJUNTOS).flatMap((c) => PECAS.map((q) => `${c}:${q}`));
   markDirty(p);
   if (CONJUNTOS[id]) {

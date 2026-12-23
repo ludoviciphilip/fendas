@@ -35,6 +35,10 @@ ESPECIAIS = {
     "dragao": (15, "Último Dragão", "do Último Dragão", MEDIA, 33, "carapaca_verme"),
     "pistoleiro": (16, "Pistoleiro Mecânico", "do Pistoleiro", LEVE, 28, "engrenagem_roubada"),
 }
+# cortes femininos (art/armaduras/<id>_f.py): só desenho; item, proteção e habilidade são os do conjunto. Número também nunca muda
+FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedral_f": 20, "inverno_f": 21, "dragao_f": 22, "cacador_f": 23,
+             "pistoleiro_f": 24, "colosso_f": 25, "rei_sitiado_f": 26, "rei_sitiado_2_f": 27}
+CURTOS = {"cacador_f"}   # saia curta: anda com a passada inteira
 # material: (nome, chefe que entrega, cores do ícone: escura, média, clara, brilho)
 MATERIAIS = {
     "coracao_geada": ("Coração de Geada", "guardiao_gelo", ("1d3a5c", "5b9cc9", "bfe6f7", "ffffff")),
@@ -78,14 +82,15 @@ def icone(geo, cor, peca):
 def main():
     pronto = lambda i: (Path(kit.__file__).with_name(i + ".py")).exists()
     todos = {i: v[0] for i, v in {**COMUNS, **ESPECIAIS}.items() if pronto(i)}
+    fem = {i: v for i, v in FEMININOS.items() if pronto(i)}
     ent_p = RP / "entity/player.entity.json"; ent = json.loads(ent_p.read_text()); D = ent["minecraft:client_entity"]["description"]
     itex_p = RP / "textures/item_texture.json"; itex = json.loads(itex_p.read_text())
-    n = max([*todos.values(), 0]) + 1
+    n = max([*todos.values(), *fem.values(), 0]) + 1
     vazio = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.fendas.arm_vazio", "texture_width": 16, "texture_height": 16}, "bones": [{"name": "root", "pivot": [0, 0, 0]}]}]}
     w(RP / "models/entity/armaduras/vazio.geo.json", vazio)
     D["geometry"]["arm_vazio"] = "geometry.fendas.arm_vazio"
     geos = {p: ["Geometry.arm_vazio"] * n for p in PECAS}; tex = ["Texture.default"] * n; luz = ["Texture.default"] * n; brilham = {p: [] for p in PECAS}
-    for i, k in todos.items():
+    for i, k in {**todos, **fem}.items():
         A = kit.carrega(i); cor, br, uv, lado = A.atlas()
         d = RP / "textures/entity/armaduras"; d.mkdir(parents=True, exist_ok=True); cor.save(d / f"{i}.png")
         D["textures"][f"arm_{i}"] = f"textures/entity/armaduras/{i}"; tex[k] = f"Texture.arm_{i}"
@@ -95,6 +100,7 @@ def main():
             g = A.geometria(p, uv, lado); w(RP / f"models/entity/armaduras/{i}_{p}.geo.json", g)
             D["geometry"][f"arm_{i}_{p}"] = f"geometry.fendas.arm_{i}_{p}"; geos[p][k] = f"Geometry.arm_{i}_{p}"
             if any(br.crop((min(q["uv"][0], q["uv"][0] + q["uv_size"][0]), q["uv"][1], max(q["uv"][0], q["uv"][0] + q["uv_size"][0]), q["uv"][1] + q["uv_size"][1])).getbbox() for b in g["minecraft:geometry"][0]["bones"] for c in b.get("cubes", []) for q in c["uv"].values()): brilham[p].append(k)
+            if i in fem: continue
             ic = icone(g, cor, p)
             if i in COMUNS:
                 if i != "couro": ic.save(RP / f"textures/items/{COMUNS[i][2].replace('golden', 'gold')}_{mc}.png")  # couro tem camada de tinta própria
@@ -150,17 +156,28 @@ def main():
         "saia_r": {"rotation": ["math.sin(query.life_time * 60.0) * 0.8", 0, "math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0"]},
         "saia_l": {"rotation": ["math.sin(query.life_time * 60.0 + 90.0) * 0.8", 0, "math.clamp(query.modified_move_speed, 0.0, 1.0) * -3.0"]}}}}})
     D["animations"]["fendas_arm_pano"] = "animation.fendas.arm_pano"
+    # vestido longo: as pernas dão só 35% da passada, ou atravessam o pano. A velocidade não muda
+    longos = [v for i, v in fem.items() if i not in CURTOS]
+    if longos:
+        f = RP / "animations/fendas_armaduras.animation.json"; an = json.loads(f.read_text())
+        an["animations"]["animation.fendas.arm_pano"]["bones"]["cauda"] = {"rotation": ["math.clamp(query.modified_move_speed, 0.0, 1.0) * 9.0 + math.sin(query.life_time * 65.0) * 1.2", "math.sin(query.life_time * 45.0) * 1.5", 0]}
+        an["animations"]["animation.fendas.arm_passada"] = {"loop": True, "bones": {o: {"rotation": ["this * -0.65", 0, 0]} for o in ("rightLeg", "leftLeg")}}
+        w(f, an)
+        D["animations"]["fendas_arm_passada"] = "animation.fendas.arm_passada"
+        q = "query.property('fendas:arm_calca')"
+        D["scripts"]["animate"].append({"fendas_arm_passada": f"!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && ({' || '.join(f'{q} == {v}' for v in longos)})"})
     D["scripts"]["animate"].append({"fendas_arm_pano": "!variable.is_first_person"})
     ent_p.write_text(json.dumps(ent, indent=1))
     # ---- tabela do jogo
     T = {i: {"n": v[0], "nome": v[1], "mc": v[2]} for i, v in COMUNS.items() if i in todos}
     T.update({i: {"n": v[0], "nome": v[1], "material": f"fendas:{v[5]}", "prot": list(v[3]), "dureza": 3 if v[3] is PESADA else 2} for i, v in ESPECIAIS.items() if i in todos})
+    for i, v in fem.items(): T[i[:-2].replace("_2", "")].setdefault("fem", []).append(v)
     M = {f"fendas:{m}": {"nome": v[0], "chefe": v[1]} for m, v in MATERIAIS.items()}
     (ADDON / "src/realm/armaduras_dados.ts").write_text(
         "// Gerado por scripts/gen_armaduras.py. Não editar.\nexport type Peca = \"elmo\" | \"peito\" | \"calca\" | \"bota\";\n"
-        f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
+        f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number; fem?: number[] }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
         f"export const MATERIAIS_CHEFE: Record<string, {{ nome: string; chefe: string }}> = {json.dumps(M, ensure_ascii=False, indent=2)};\n")
-    print("armaduras:", ", ".join(todos), "| brilho:", brilham)
+    print("armaduras:", ", ".join(todos), "| femininas:", ", ".join(fem), "| brilho:", brilham)
 
 
 if __name__ == "__main__":

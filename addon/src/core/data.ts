@@ -73,6 +73,12 @@ export interface PlayerData {
   /** armaduras: aparências liberadas ("ferro:elmo") e a escolhida por peça ("nada" = escondida) */
   visuais?: string[];
   aparencia?: Partial<Record<"elmo" | "peito" | "calca" | "bota", string>>;
+  /** corpo escolhido na criação: define o corte padrão das armaduras, e mais nada */
+  corpo?: "m" | "f";
+  /** corte das armaduras quando não é o do corpo */
+  corte?: "m" | "f";
+  /** Rainha Sitiada: usa o segundo vestido */
+  vestido2?: boolean;
   /** v0.11: partículas ambiente de bioma (world/ambient.ts) ligadas/desligadas em Opções */
   ambient?: boolean;
   /** conversas na janela padrão do Minecraft em vez da tela do Fendas (Opções) */
