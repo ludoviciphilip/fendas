@@ -1,4 +1,5 @@
 import {
+  ItemStack,
   CommandPermissionLevel,
   CustomCommandParamType,
   CustomCommandStatus,
@@ -21,7 +22,7 @@ import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { startWeaponFx } from "./combat/weaponfx";
-import { MAX_STONES, ashSkill, learn, migrate, missingReq } from "./build/memory";
+import { MAX_STONES, ashSkill, engrave, learn, migrate, missingReq } from "./build/memory";
 import { habilidadeDoPergaminho } from "./build/pergaminho";
 import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
@@ -191,6 +192,15 @@ system.beforeEvents.startup.subscribe((ev) => {
   );
   cr.registerCommand(
     {
+      name: "fendas:cinzas",
+      description: "Entrega todas as Cinzas de Guerra gravadas em armas (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+    },
+    (origin) => asPlayer(origin, (p) => kitCinzas(p))
+  );
+  cr.registerCommand(
+    {
       name: "fendas:xp",
       description: "Dá XP do Fendas (admin)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
@@ -328,6 +338,40 @@ function onJoin(p: Player) {
   starterKit(p);
   migrate(p); // v0.8: classes → origem + memória
   if (d.rest > 0) msg(p, `§dXP de descanso: +${Math.floor(d.rest)} §7(dobra o XP ganho até acabar)`);
+}
+
+/** kit de teste: as sete Cinzas já gravadas em armas e as duas técnicas aprendidas */
+export const KIT_CINZAS: [string, string][] = [
+  ["giro_lamina", "minecraft:iron_axe"],
+  ["investida", "fendas:adaga_ferro"],
+  ["pisotao", "fendas:alabarda_ferro"],
+  ["fio_execucao", "minecraft:iron_sword"],
+  ["fenda_terrestre", "fendas:maca_ferro"],
+  ["lanca_gancho", "fendas:gale_spear"],
+  ["chuva_flechas", "minecraft:bow"],
+];
+export function kitCinzas(p: Player) {
+  const inv = p.getComponent("minecraft:inventory")!.container;
+  const guarda = (it: ItemStack) => {
+    const resto = inv.addItem(it);
+    if (resto) p.dimension.spawnItem(resto, p.location);
+  };
+  const falta = new Set<string>();
+  for (const [id, arma] of KIT_CINZAS) {
+    const it = new ItemStack(arma, 1);
+    engrave(it, id, ABILITIES.get(id)?.name ?? id);
+    guarda(it);
+    if (missingReq(p, id).length) falta.add(ABILITIES.get(id)?.name ?? id);
+  }
+  guarda(new ItemStack("minecraft:arrow", 32));
+  for (const id of ["lamina_vendaval", "investida_perfurante"]) {
+    learn(p, id);
+    const nome = ABILITIES.get(id)?.name ?? id;
+    if (!getData(p).equip!.includes(id)) msg(p, `§7${nome}: equipe em §fDiário → Habilidades e Memória§7.`);
+    if (missingReq(p, id).length) falta.add(nome);
+  }
+  msg(p, "§eCinzas entregues, já gravadas nas armas.");
+  if (falta.size) msg(p, `§7Faltam atributos para: §c${[...falta].join(", ")}`);
 }
 
 const techAt = new Map<string, number>();

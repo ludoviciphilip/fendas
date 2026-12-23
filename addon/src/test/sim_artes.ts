@@ -6,7 +6,7 @@ import { abilitiesFor, castSelected, cycleAbility, selectedFor } from "../classe
 import { lastAct } from "../combat/anim";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
-import { tryTech } from "../main";
+import { KIT_CINZAS, kitCinzas, tryTech } from "../main";
 import { health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -138,6 +138,25 @@ async function run() {
         await wait(25);
       }
       check("cinzas: nenhum efeito sobra", dim.getEntities({ families: ["fendas_vfx"] }).length === 0);
+      {
+        const inv = q.getComponent("minecraft:inventory")!.container;
+        inv.clearAll();
+        kitCinzas(q);
+        const ruins: string[] = [];
+        for (const [id, arma] of KIT_CINZAS) {
+          let slot = -1;
+          for (let i = 0; i < inv.size; i++) if (inv.getItem(i)?.typeId === arma) slot = i;
+          if (slot < 0) {
+            ruins.push(`${id}: sem arma`);
+            continue;
+          }
+          eq.setEquipment(EquipmentSlot.Mainhand, inv.getItem(slot)!);
+          if (!abilitiesFor(q).some((x) => x.id === id)) ruins.push(id);
+        }
+        check("kit de Cinzas: as sete armas trazem a técnica", ruins.length === 0, ruins.join(", "));
+        check("kit de Cinzas: ensina as duas técnicas", ["lamina_vendaval", "investida_perfurante"].every((x) => getData(q).learned!.includes(x)));
+        inv.clearAll();
+      }
       const it = new ItemStack("fendas:celeste_sword", 1);
       engrave(it, "giro_lamina", "Giro da Lâmina");
       eq.setEquipment(EquipmentSlot.Mainhand, it);
