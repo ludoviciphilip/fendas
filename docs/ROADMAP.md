@@ -89,7 +89,7 @@ avalia os demais contra os concepts e monta a fila. Nomes e durações das anima
 **Decisões do grupo (21/12):** a 0.11 sai inteira de uma vez (sem fatias), com calma; vilarejos raros
 (~1 a cada 1500 blocos, cada um é uma descoberta); ordem de construção: Herdeiros e Feéricos primeiro.
 
-**Fora da 0.11:** segundo Reino (fica para 0.15), sistema de facções em guerra.
+**Fora da 0.11:** segundo Reino (fica para 0.16), sistema de facções em guerra.
 
 ## Povos errantes e raças novas (pedido do grupo, 21/12)
 **Decidido com o Luis (21/12):**
@@ -151,7 +151,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   cajado de **necromancia**, com feitiços novos, e cajado de **familiares**, que ajudam o grupo com bônus. Ainda por planejar com ele:
   escola e atributos, lista de feitiços, limite de invocados, papel de cada familiar e onde os cajados são encontrados.
   Espada longa aprovada em 23/12 (modelo, descanso e guarda). Próximos: machado (modelo e animações), adaga, alabarda.
-- **Sistema de magia completo (Luis, 2026-12-23):** visão, viabilidade e propostas em `docs/MAGIA.md`. Falta decidir a versão. Necromancia malvista
+- **Sistema de magia completo (Luis, 2026-12-23):** visão, viabilidade e propostas em `docs/MAGIA.md`. Fica na 0.14. Necromancia malvista
   por alguns povos e familiares conquistados no mundo: decididos.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
@@ -159,7 +159,10 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
 - Câmera melhor.
 - Lutas de chefe épicas, no espírito de Elden Ring: fases, partículas e espetáculo.
 
-## 0.14 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
+## 0.14 — "Magia" (decidido com o Luis em 2026-12-23)
+Versão só de magia, depois do combate e antes do Arquipélago, que já nasce pensado para pontes e voo. Plano em `docs/MAGIA.md`.
+
+## 0.15 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Meta de direção de arte (Luis, 2026-12-22):** chegar a uma região nova tem de tirar o fôlego, como em Elden Ring. As referências
 dele ficam em `docs/privado/ref_arquipelago/` (fora do Git, imagens de terceiros). O que elas têm em comum:
 - Um marco gigante visível de quase todo lugar, que orienta e dá vontade de ir.
@@ -184,7 +187,7 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - **Travessia:** correntes de vento que levam de ilha em ilha, planador/asas (impulso por script), montaria alada, e os
   ladrilhos viram uma rede de santuários descobertos (viagem rápida só para onde você já foi).
 - **O Santuário continua o hub seguro** (NPCs, Mercador, Oráculo, Quadro, volta ao Overworld).
-- **A testar no início da 0.14: subdimensões com céu próprio (ideia do grupo, 21/12).** A dimensão em JSON aceita um
+- **A testar no início da 0.15: subdimensões com céu próprio (ideia do grupo, 21/12).** A dimensão em JSON aceita um
   `minecraft:default_biome`, inclusive bioma customizado, que define cor de céu e neblina. Plano:
   - Regiões abertas ficam na mesma dimensão, para manter o voo e o horizonte contínuos. A neblina muda por jogador (`/fog push`).
   - Subdimensão só onde a passagem faz sentido: Picos de Tempestade, Mar de Nuvens, dungeons grandes e arenas de chefe.
@@ -201,12 +204,12 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 - Migrar o bestiário inteiro para o Blockbench junto.
 - Mundo principal: como ainda é pré-1.0, o Arquipélago pode ser regenerado do zero nessa versão.
 
-## 0.15 — "Segundo Reino" (já nasce com o Motor de Reino)
+## 0.16 — "Segundo Reino" (já nasce com o Motor de Reino)
 - Nova Fenda e novo Reino (tema a decidir com o grupo: Abismo Submerso, Deserto de Vidro, Floresta Invertida...).
 - Boss do Reino com 3 fases, armas e catalisadores lendários próprios, Era III (nível máximo 50).
 - 6–8 habilidades novas temáticas do Reino.
 
-## 0.16 — "Mundo que reage" + RPG no Overworld
+## 0.17 — "Mundo que reage" + RPG no Overworld
 **Visão (grupo, 21/12):** o Overworld deixa de ser "só a casa" e vira um mundo de RPG de verdade, estilo Skyrim/Elden Ring.
 - Eventos do mundo: invasões a vilarejos, tempestades de Fenda, caravanas, chefes errantes.
 - Crônica do grupo (registro das conquistas) e integração opcional com Discord.

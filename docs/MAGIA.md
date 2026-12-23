@@ -15,6 +15,9 @@ Aberto em 2026-12-23. Nada daqui está no jogo. **Pedido** = palavra do Luis; **
 - **Flutuação e voo**, muito estiloso e com animações.
 - **Tecnologia:** combina com a raça dos Forjados e leva qualidade de vida, como o voo, às outras classes.
 - **Povos com personalidade:** uns amigáveis, outros orgulhosos ou preconceituosos com certas raças. Isso muda a facilidade de se aproximar.
+- **Ponte de mana:** o mago sustenta a ponte, e ela gasta mana por segundo conforme o tamanho. Quanto maior, mais cara.
+- **Aprovado (23/12):** estados que reagem, elemento + forma, domínios, tecnologia com carga, preconceito que atrapalha mas não fecha a porta.
+- **Magias prontas primeiro; criar a própria depois**, para magos e feiticeiros já muito poderosos.
 - Habilidades das raças jogáveis: melhorar em outra atualização.
 
 ## Viabilidade (declarações da API estável conferidas; nada prototipado)
