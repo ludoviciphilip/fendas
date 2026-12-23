@@ -84,6 +84,14 @@ async function run() {
         for (const e of dim.getEntities({ families: ["monster"], location: { x: X, y: Y, z: Z }, maxDistance: 50 })) if (!e.hasTag("fendas_teste")) e.remove();
       }, 4);
       parar = () => system.clearRun(varre);
+      const espia = world.afterEvents.entityHurt.subscribe((ev) => {
+        try {
+          if (ev.hurtEntity.hasTag("fendas_teste") || ev.hurtEntity.id === p.id) log("[espia]", system.currentTick, ev.hurtEntity.typeId, ev.damage.toFixed(2), ev.damageSource.cause, ev.damageSource.damagingEntity?.typeId ?? "-", ev.damageSource.damagingProjectile?.typeId ?? "", "vida", (health(ev.hurtEntity)?.currentValue ?? 0).toFixed(1), lastAct.get(p.id));
+        } catch {}
+      });
+      const some = world.beforeEvents.entityRemove.subscribe((ev) => ev.removedEntity.hasTag("fendas_teste") && log("[espia] some", system.currentTick, ev.removedEntity.typeId));
+      const para0 = parar;
+      parar = () => (para0(), world.afterEvents.entityHurt.unsubscribe(espia), world.beforeEvents.entityRemove.unsubscribe(some));
       const danos: string[] = [];
       const fere = async (id: string, arma: string, onde: [number, number][], ticks: number, clipe: string, quantos: number, extra?: (x: Awaited<ReturnType<typeof usa>>) => [boolean, string]) => {
         const x = await usa(id, arma, onde, ticks);
