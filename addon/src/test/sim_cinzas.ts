@@ -154,6 +154,7 @@ async function run() {
         castSelected(p);
         for (let i = 0; i < 12; i++) {
           c.teleport(fica); // o Colosso anda sozinho
+          if (distXZ(p.location, fica) > 3) p.teleport({ x: X + 0.5, y: Y, z: Z - 6 }, { facingLocation: fica }); // e empurra o boneco
           await wait(1);
         }
         await wait(4);
