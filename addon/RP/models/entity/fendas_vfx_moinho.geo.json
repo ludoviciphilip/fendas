@@ -1,0 +1,118 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.vfx_moinho",
+    "texture_width": 112,
+    "texture_height": 112,
+    "visible_bounds_width": 14,
+    "visible_bounds_height": 12,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "eixo",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "a",
+     "parent": "eixo",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -29.0,
+        0,
+        -29.0
+       ],
+       "size": [
+        58,
+        0,
+        58
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          112,
+          112
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "b",
+     "parent": "eixo",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -23.0,
+        0,
+        -23.0
+       ],
+       "size": [
+        46,
+        0,
+        46
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          112,
+          112
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

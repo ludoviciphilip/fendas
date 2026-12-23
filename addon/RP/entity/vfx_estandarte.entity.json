@@ -1,0 +1,36 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_estandarte",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/estandarte_0",
+    "q1": "textures/entity/vfx/estandarte_1",
+    "q2": "textures/entity/vfx/estandarte_2",
+    "q3": "textures/entity/vfx/estandarte_3",
+    "q4": "textures/entity/vfx/estandarte_4",
+    "q5": "textures/entity/vfx/estandarte_5",
+    "q6": "textures/entity/vfx/estandarte_6",
+    "q7": "textures/entity/vfx/estandarte_7"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_estandarte"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_estandarte"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_estandarte"
+   ]
+  }
+ }
+}

@@ -40,6 +40,7 @@ ACTS = [
     "sp_run", "sp_dodge", "sp_charge", "sp_charged", "m_c2", "m_run", "m_dodge", "m_charge", "m_charged",
     "arte_giro", "arte_investida", "arte_pisao", "arte_execucao", "arte_vendaval", "arte_fenda", "arte_gancho", "arte_perfura", "arte_chuva",
     "arte_passo", "arte_grito", "arte_contra", "arte_revide", "arte_lunar", "arte_disco", "arte_furia", "arte_sombras", "arte_marca", "arte_lua", "arte_dragao", "arte_sino", "arte_mil", "arte_mare",
+    "arte_jardim", "arte_valsa", "arte_racha", "arte_ciclone", "arte_colheita", "arte_punhais", "arte_veu", "arte_veneno", "arte_moinho", "arte_estande", "arte_ceifa", "arte_juizo", "arte_pele", "arte_abalo", "arte_relampago", "arte_andorinha", "arte_olhomar", "arte_arpao", "arte_tormenta", "arte_abraco", "arte_certeiro", "arte_ligeira", "arte_coronha", "arte_chumbo",
     "ar_solta", "arte_estelar", "arte_recuo", "arte_olho", "g_tiro", "g_recarga", "p_tiro", "p_recarga",
 ]
 # ids com clipe próprio gerado por este script (as 6 de conjuração ficam no outro arquivo)

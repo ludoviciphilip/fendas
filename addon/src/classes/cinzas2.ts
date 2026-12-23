@@ -29,7 +29,7 @@ const vira = (d: Vector3, g: number): Vector3 => {
   const a = (g * Math.PI) / 180;
   return { x: d.x * Math.cos(a) - d.z * Math.sin(a), y: 0, z: d.x * Math.sin(a) + d.z * Math.cos(a) };
 };
-function salta(p: Player, dir: Vector3, forca: number, alto: number) {
+export function salta(p: Player, dir: Vector3, forca: number, alto: number) {
   try {
     p.clearVelocity();
     p.applyImpulse({ x: dir.x * forca, y: alto, z: dir.z * forca });
@@ -44,7 +44,7 @@ function parede(p: Player, de: Vector3, dir: Vector3, d: number): boolean {
   }
 }
 /** golpes seguidos: por meio segundo o jogo só deixa passar o que exceder o último dano, então cada um manda a soma até ali */
-function rajada(p: Player) {
+export function rajada(p: Player) {
   const m = new Map<string, { t0: number; soma: number }>();
   return (e: Entity, d: number, postura: number) => {
     const t = now();
@@ -62,7 +62,7 @@ const segura = (e: Entity) =>
     } catch {}
   });
 /** inimigos num leque à frente */
-const leque = (p: Player, dir: Vector3, raio: number, cos: number) =>
+export const leque = (p: Player, dir: Vector3, raio: number, cos: number) =>
   enemiesNear(p.dimension, p.location, raio).filter((e) => {
     const v = sub(e.location, p.location), l = Math.hypot(v.x, v.z);
     return l < 1 || (v.x * dir.x + v.z * dir.z) / l > cos;

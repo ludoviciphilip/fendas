@@ -39,3 +39,5 @@ export const TIROS: Record<string, Tiro> = {
 export const danoFlecha = new Map<string, number>();
 /** quem está com a corda puxada ou mirando: weaponfx.ts escolhe a postura por aqui */
 export const mirando = new Map<string, number>();
+/** Mão Ligeira: tiros mais fortes até este tick */
+export const maoQuente = new Map<string, number>();

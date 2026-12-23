@@ -299,3 +299,6 @@ for _n, _L in {'arte_passo': 0.9, 'arte_grito': 1.2, 'arte_contra': 1.4, 'arte_r
 # arcos e armas de fogo (0.13.30): art/blockbench/player_anims_distancia.bbmodel
 for _n, _L in {'ar_solta': 0.45, 'arte_estelar': 1.7, 'arte_recuo': 0.95, 'arte_olho': 0.95, 'g_tiro': 0.6, 'g_recarga': 2.2, 'p_tiro': 0.5, 'p_recarga': 1.2}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
+# Cinzas da 0.13.32: art/blockbench/player_anims_cinzas3.bbmodel
+for _n, _L in {'arte_jardim': 1.45, 'arte_valsa': 1.65, 'arte_racha': 1.3, 'arte_ciclone': 2.45, 'arte_colheita': 1.25, 'arte_punhais': 0.85, 'arte_veu': 0.9, 'arte_veneno': 1.05, 'arte_moinho': 2.25, 'arte_estande': 1.3, 'arte_ceifa': 1.35, 'arte_juizo': 1.65, 'arte_pele': 1.0, 'arte_abalo': 2.1, 'arte_relampago': 1.1, 'arte_andorinha': 1.25, 'arte_olhomar': 1.2, 'arte_arpao': 1.05, 'arte_tormenta': 1.5, 'arte_abraco': 1.35, 'arte_certeiro': 1.55, 'arte_ligeira': 0.75, 'arte_coronha': 0.8, 'arte_chumbo': 1.4}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])

@@ -1,7 +1,7 @@
 /** Técnicas próprias das armas especiais: animação, dano, cura, queda e convivência com a Cinza. scriptevent fendas:simartes */
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { weaponArt, PROPRIAS, engrave, canUse, semRequisito } from "../build/memory";
+import { SKILLS, weaponArt, PROPRIAS, engrave, canUse, semRequisito } from "../build/memory";
 import { abilitiesFor, castSelected, cycleAbility, selectedFor } from "../classes/abilities";
 import { lastAct } from "../combat/anim";
 import { getRT, maxSt, setClass } from "../combat/state";
@@ -229,7 +229,14 @@ async function run() {
         semRequisito.delete(q.id);
         Object.assign(da.attr, antes);
         const ruins: string[] = [];
-        for (const [id, arma] of KIT_CINZAS) {
+        let tipo = "";
+        const nomes: Record<string, string> = { melee: "qualquer", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", spear: "lança", trident: "tridente", gun: "fogo" };
+        for (const [id, arma] of [...KIT_CINZAS].sort((a, b) => SKILLS[a[0]].weapon!.localeCompare(SKILLS[b[0]].weapon!))) {
+          if (SKILLS[id].weapon !== tipo) {
+            tipo = SKILLS[id].weapon!;
+            inv.clearAll();
+            kitCinzas(q, nomes[tipo]);
+          }
           let slot = -1;
           for (let i = 0; i < inv.size; i++) if (inv.getItem(i)?.typeId === arma && weaponArt(inv.getItem(i)) === id) slot = i;
           if (slot < 0) {

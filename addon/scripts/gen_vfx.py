@@ -22,6 +22,9 @@ TERRA = h("fff3d8 f2cf96 c9935a 8f6138 5a3d28 33241b")
 TREVAS = h("f7e9ff d3a2ff 9450e8 5a24a8 34125f 170a2b")
 MAR = h("ffffff dcfbff 8fe3f2 3aa9d6 1f6aa8 14395f")
 LUAR = h("ffffff eef4ff c8d8f5 90a8dc 5a6cae 2f3a6e")
+RAIO = h("ffffff fdfbd0 ffe66b 7fd0ff 3f7fe0 27358f")
+VENENO = h("faffe0 d6f58a 8fd63f 4b9a35 28602f 143323")
+BRASA = h("ffffff fff0b0 ffc04a f2702a a8301c 3a1a1c")
 ACO = h("f4f7f8 cfd8dc a3b0b6 76858c 536068 3b454c")
 
 
@@ -349,6 +352,140 @@ def sino(N=14, T=80, seed=54):
     return quadros + [Image.new("RGBA", (T, T))]
 
 
+def relampago(N=9, W=48, H=128, seed=61, pal=RAIO):
+    """raio que muda de caminho a cada dois quadros, com galhos, e se apaga aos pedaços"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        if k % 2 == 0:
+            nos = np.arange(0, H + 9, 8)
+            cx = W / 2 + np.cumsum(rng.normal(0, 4.2, len(nos))); cx = np.clip(cx - (cx[-1] - W / 2) * nos / nos[-1], 7, W - 7)
+            galhos = [(int(rng.integers(1, len(nos) - 5)), rng.choice([-1, 1]) * rng.uniform(.5, 1.1)) for _ in range(4)]
+        d = np.abs(x - np.interp(y, nos, cx))
+        g = (1.9 if k < 2 else 1.3) * (1 - .4 * t)
+        c = np.where(d < g, 1, np.where(d < g + 1.6, .7, np.where((d < g + 3.4) & ((x + y + k) % 3 < 1.2), .38, 0)))
+        for i, s in galhos:
+            y0 = nos[i]; a = y - y0
+            q = np.abs(x - (cx[i] + s * a + 2.2 * np.sign(np.sin(a / 2.6))))
+            c = np.where((a > 0) & (a < 26) & (q < 1.1), np.maximum(c, .62 - a / 70), c)
+        some = np.kron(rng.random((H // 4, W // 4)), np.ones((4, 4))) < suave(.45, 1, t) * 1.05
+        quadros.append(pinta(np.where(some, 0, c), pal))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def martelo(N=14, W=80, H=112, seed=62, pal=OURO):
+    """martelo de luz com a cabeça para baixo; bate, trinca e se desfaz de cima para baixo"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    X, alt = x - W / 2, H - y
+    d = np.abs(X)
+    cab = (alt > 6) & (alt < 42) & (d < 34 - 3 * (np.abs(alt - 24) < 8))
+    faces = (alt > 3) & (alt < 45) & (d >= 30) & (d < 37)
+    cabo = (alt >= 42) & (alt < 104) & (d < 3.6)
+    anel = ((np.abs(alt - 47) < 2.5) | (np.abs(alt - 76) < 1.6)) & (d < 6.5)
+    pomo = np.hypot(X, alt - 104) < 6
+    runa = (np.hypot(X, alt - 24) < 10) & (np.hypot(X, alt - 24) > 7.4) | ((d < 1.3) & (np.abs(alt - 24) < 7)) | ((np.abs(alt - 24) < 1.3) & (d < 7))
+    corta = np.kron(rng.random((H // 2, W // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        c = np.where(cab, .5 + .22 * (alt - 6) / 36 - .1 * (X > 0) + .08 * corta, 0)
+        c = np.where(cab & ((alt > 39) | (alt < 9)), .82, np.where(faces, .74, np.where(cabo, .34 + .2 * (X < -1), np.where(anel | pomo, .8, c))))
+        c = np.where(runa, 1 if t > .25 else .9, c)
+        some = suave(.5, 1, t)
+        quadros.append(pinta(np.where(corta < some * (.45 + alt / H * .9), 0, np.where(c > 0, np.clip(c - some * .15, .03, 1), 0)), pal))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def brota(N=13, W=32, H=88, seed=63, pal=CEU):
+    """espada de luz que nasce do chão, de ponta para cima"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    X, alt = x - W / 2, H - y
+    d = np.abs(X)
+    larg = np.where(alt > 70, np.maximum(0, (88 - alt) / 18 * 6), 6.0)
+    lam = (alt > 14) & (d < larg)
+    guarda = (alt > 9) & (alt <= 15) & (d < 14 - np.abs(alt - 12) * 1.2)
+    corta = np.kron(rng.random((H // 2, W // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        c = np.where(lam, np.where(d > larg - 1.6, 1.0, np.where(d < 1, .3, .7 - .22 * (X > 0))), 0)
+        c = np.where(guarda, .88, c)
+        brilho = np.abs(alt - (H + 10) * suave(0, .5, t)) < 4            # um reflexo sobe pela lâmina
+        c = np.where(lam & brilho, 1, c)
+        some = suave(.6, 1, t)
+        quadros.append(pinta(np.where(corta < some * (.3 + alt / H), 0, np.where(c > 0, np.clip(c, .03, 1), 0)), pal))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def bandeira(N=8, W=64, H=112, seed=64):
+    """estandarte: haste e pano rasgado que tremula; os quadros se repetem"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    rasgo = 8 * rng.random(W) ** 2 + 5 * (np.sin(np.arange(W) / 3.4) > .2)
+    quadros = []
+    for k in range(N):
+        f = k / N * 2 * np.pi
+        p = (x - 13) / 46                                                 # 0 na haste, 1 na ponta
+        o = np.sin(p * 5.2 - f) * 4.2 * np.clip(p, 0, 1) ** .7
+        Y = y - o
+        pano = (p > 0) & (p < 1) & (Y > 12) & (Y < 66 - rasgo[np.clip(x.astype(int), 0, W - 1)] * .9)
+        dobra = np.cos(p * 5.2 - f)
+        c = np.where(pano, .5 + .16 * dobra, 0)
+        borda = pano & ((Y < 15.5) | (p > .93) | (p < .05))
+        c = np.where(borda, .86, c)
+        cx, cy = (p - .48) * 46, Y - 37
+        r = np.hypot(cx, cy)
+        emblema = pano & (((r < 13) & (r > 10.4)) | ((np.abs(cx) < 1.6) & (np.abs(cy) < 17)) | ((np.abs(cx) * np.abs(cy) < 7) & (r < 9)))
+        c = np.where(emblema, 1, c)
+        haste = (np.abs(x - 11.5) < 1.9) & (y > 6)
+        ponta = (y <= 9) & (np.abs(x - 11.5) < np.maximum(0, y * .5 + .3))
+        c = np.where(haste, .36 + .2 * (x < 11.5), np.where(ponta, .95, c))
+        quadros.append(pinta(np.where(c > 0, np.clip(c, .03, 1), 0), OURO))
+    return quadros
+
+
+def explosao(N=13, T=96, seed=65):
+    """bola de fogo em bolhas: estoura branca, vira brasa e sobra fuligem se abrindo"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = (x - T / 2) / (T / 2), (y - T / 2) / (T / 2)
+    B = [(rng.uniform(0, 6.28), rng.uniform(.12, .62), rng.uniform(.2, .36), rng.uniform(0, .3)) for _ in range(22)]
+    corta = np.kron(rng.random((T // 2, T // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        c = np.zeros((T, T))
+        for a, r, tam, at in B:
+            g = suave(-.12, .3, t - at * .35)
+            q = np.hypot(dx - np.cos(a) * r * (.35 + .75 * g), dy - np.sin(a) * r * (.35 + .75 * g) + .12 * t) / (tam * (.5 + .7 * g) + 1e-6)
+            v = (1.12 - q * .42) * (1 - .92 * suave(.05, .85, t - at * .2)) + .05
+            furo = suave(.45, 1, t) * 1.05
+            c = np.maximum(c, np.where((q < 1) & (q > furo * .9), np.clip(v, .03, 1), 0))
+        quadros.append(pinta(np.where(corta < suave(.6, 1, t), 0, c), BRASA))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def punhal(N=10, T=48, seed=66, pal=TREVAS):
+    """punhal de sombra visto de cima, ponta para a frente, com o rastro se soltando atrás"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    d = np.abs(x - T / 2)
+    lam = (y < 24) & (d < np.minimum(y * .42, 4.2))
+    guarda = (np.abs(y - 25) < 1.6) & (d < 7.5)
+    cabo = (y >= 26) & (y < 33) & (d < 1.7)
+    col = rng.random((T, T))
+    quadros = []
+    for k in range(N - 1):
+        c = np.where(lam, np.where(d > np.minimum(y * .42, 4.2) - 1.4, 1, .5), np.where(guarda, .75, np.where(cabo, .3, 0)))
+        rab = (y >= 30) & (d < 5 - (y - 30) * .2) & (col[(y.astype(int) - k * 5) % T, x.astype(int)] > .5 + (y - 30) / 45)
+        quadros.append(pinta(np.where((c == 0) & rab, .42, c), pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
 def plano(nome, lado, tex, inclina=(0, 0, 0), y=0, pai=None):
     """folha deitada, vista dos dois lados; o alto da textura aponta para a frente da entidade"""
     uv = {"uv": [0, 0], "uv_size": [tex, tex]}
@@ -457,6 +594,27 @@ EFEITOS["sol"] = dict(quadros=sol(), tam=(96, 96), dura=13, bones=[RAIZ, pe("a",
                       anim={"a": {"rotation": [0, 0, "query.life_time * 60"]}})
 EFEITOS["raios"] = dict(quadros=sol(seed=17, raios=20, nasce=False), tam=(96, 96), dura=14, bones=[RAIZ, plano("a", 128, 96, y=1.4, pai="raiz")], anim={"raiz": {"scale": "math.lerp(0.6, 1.0, math.min(1.0, query.life_time * 4.0))"}})
 
+# Cinzas da 0.13.32
+for _s, _p, _k in (("raio", RAIO, 71), ("veneno", VENENO, 72)):
+    EFEITOS[f"corte_{_s}"] = {**EFEITOS["corte"], "quadros": lua(pal=_p, seed=_k)}
+    EFEITOS[f"onda_{_s}"] = {**EFEITOS["onda"], "quadros": onda(pal=_p, seed=_k + 3)}
+EFEITOS["onda_brasa"] = {**EFEITOS["onda"], "quadros": onda(pal=BRASA, seed=77)}
+EFEITOS["pilar_mar"] = {**EFEITOS["pilar_ceu"], "quadros": coluna(pal=MAR, seed=78)}
+EFEITOS["relampago"] = dict(quadros=relampago(), tam=(48, 128), dura=9, bones=[RAIZ, pe("a", 60, 176, 48, 128, 45), pe("b", 60, 176, 48, 128, -45)], anim={"raiz": {"scale": 1.0}})
+EFEITOS["martelo"] = dict(quadros=martelo(), tam=(80, 112), dura=22, bones=[RAIZ, pe("a", 80, 112, 80, 112, 0), pe("b", 46, 112, 80, 112, 90)],
+                          anim={"raiz": {"position": [0, "math.lerp(170.0, -2.0, math.pow(math.min(1.0, query.life_time / 0.2), 2.0))", 0]}})
+EFEITOS["brota"] = dict(quadros=brota(), tam=(32, 88), dura=20, bones=[RAIZ, pe("a", 18, 50, 32, 88, 20), pe("b", 18, 50, 32, 88, 110)],
+                        anim={"raiz": {"position": [0, "math.lerp(-50.0, 0.0, math.min(1.0, query.life_time / 0.12))", 0]}})
+EFEITOS["estandarte"] = dict(quadros=bandeira(), tam=(64, 112), dura=200, laco=10, bones=[RAIZ, pe("a", 40, 70, 64, 112, 0, (13, 0, 0))],
+                             anim={"raiz": {"scale": "math.lerp(0.3, 1.0, math.min(1.0, query.life_time / 0.2))"}})
+EFEITOS["explosao"] = dict(quadros=explosao(), tam=(96, 96), dura=14, bones=[RAIZ] + [pe(f"p{i}", 72, 72, 96, 96, i * 60, (0, -26, 0)) for i in range(3)],
+                           anim={"raiz": {"scale": "math.lerp(0.55, 1.15, math.min(1.0, query.life_time * 3.0))"}})
+EFEITOS["punhal"] = dict(quadros=punhal(), tam=(48, 48), dura=14, bones=[RAIZ, plano("a", 26, 48, pai="raiz"), plano("b", 26, 48, (0, 0, 90), 0, "raiz")], anim={"raiz": {"rotation": [0, 0, "query.life_time * 500"]}})
+# a roda da alabarda, em pé diante de quem gira
+EFEITOS["moinho"] = dict(quadros=[lua(pal=ACO, seed=79, arco=320, grosso=.6)[3]] * 13 + [Image.new("RGBA", (112, 112))], tam=(112, 112), dura=36,
+                         bones=[RAIZ, {"name": "eixo", "parent": "raiz", "pivot": [0, 0, 0]}, plano("a", 58, 112, (90, 0, 0), 0, "eixo"), plano("b", 46, 112, (90, 0, 0), 0, "eixo")],
+                         anim={"eixo": {"rotation": [0, 0, "query.life_time * 1150"]}})
+
 
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -478,7 +636,7 @@ def main():
             "visible_bounds_width": 14, "visible_bounds_height": 12, "visible_bounds_offset": [0, 2, 0]}, "bones": E["bones"]}]})
         rcs[f"controller.render.fendas_vfx_{n}"] = {
             "arrays": {"textures": {"Array.q": [f"Texture.q{k}" for k in range(N)]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
-            "textures": [f"Array.q[math.min({N - 1}, math.floor(query.life_time * {round((N - 1) / (seg - .05), 2)}))]"]}
+            "textures": [f"Array.q[math.mod(math.floor(query.life_time * {E['laco']}), {N})]" if "laco" in E else f"Array.q[math.min({N - 1}, math.floor(query.life_time * {round((N - 1) / (seg - .05), 2)}))]"]}
         anims[f"animation.fendas.vfx_{n}"] = {"loop": True, "animation_length": 10, "bones": E["anim"]}
         grava(RP / f"entity/vfx_{n}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
             "identifier": f"fendas:vfx_{n}", "materials": {"default": "entity_emissive_alpha"}, "textures": {f"q{k}": f"textures/entity/vfx/{n}_{k}" for k in range(N)},
@@ -491,7 +649,7 @@ def main():
             "components": {"minecraft:type_family": {"family": ["fendas_vfx", "inanimate"]}, "minecraft:collision_box": {"width": 0.01, "height": 0.01}, "minecraft:custom_hit_test": {"hitboxes": [{"width": 0.0, "height": 0.0, "pivot": [0, -60, 0]}]}, "minecraft:health": {"value": 1, "max": 1},
                            "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
                            "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:fire_immune": {},
-                           "minecraft:timer": {"looping": False, "time": 3, "time_down_event": {"event": "fendas:some"}}},
+                           "minecraft:timer": {"looping": False, "time": max(3, seg + 1), "time_down_event": {"event": "fendas:some"}}},
             "component_groups": {"fendas:some": {"minecraft:instant_despawn": {}}}, "events": {"fendas:some": {"add": {"component_groups": ["fendas:some"]}}}}})
     grava(RP / "render_controllers/fendas_vfx.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
     grava(RP / "animations/fendas_vfx.animation.json", {"format_version": "1.8.0", "animations": anims})
@@ -500,7 +658,7 @@ def main():
 
 
 def folha(p):
-    linhas = [[q.resize((round(q.width * 110 / max(q.size)), round(q.height * 110 / max(q.size))), 0) for q in E["quadros"][:-1][:12]] for E in EFEITOS.values()]
+    linhas = [[q.resize((round(q.width * 110 / max(q.size)), round(q.height * 110 / max(q.size))), 0) for q in E["quadros"][:-1][:12]] for n, E in EFEITOS.items() if not SO or n in SO]
     S = Image.new("RGB", (115 * 12, 115 * len(linhas)), (38, 44, 66)); y = 4
     for L in linhas:
         for i, q in enumerate(L): S.paste(q, (i * 115 + 2, y), q)
@@ -510,5 +668,6 @@ def folha(p):
 
 if __name__ == "__main__":
     import sys
+    SO = sys.argv[2:]
     if len(sys.argv) > 1: folha(sys.argv[1])
     else: main()

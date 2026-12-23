@@ -15,7 +15,7 @@ import { addPostureExt, hurtHooks } from "./combat";
 import { mao } from "./golpes";
 import { aimDir, lockTarget } from "./lockon";
 import { exhausted, getRT, spendSt } from "./state";
-import { TIROS, Tiro, danoFlecha, mirando } from "./tiro_dados";
+import { TIROS, Tiro, danoFlecha, maoQuente, mirando } from "./tiro_dados";
 
 const FOGO: RGBA = [1, 0.72, 0.3, 1];
 const FUMO: RGBA = [0.72, 0.7, 0.66, 0.7];
@@ -236,7 +236,7 @@ export function dispara(p: Player, id: string): boolean {
   const dim = p.dimension;
   const dir = aimDir(p);
   const olho = p.getHeadLocation();
-  const d = T.dano * weaponMult(p, it) * (1 + 0.1 * nivel(it, "power"));
+  const d = T.dano * weaponMult(p, it) * (1 + 0.1 * nivel(it, "power")) * (now() < (maoQuente.get(p.id) ?? 0) ? 1.3 : 1);
   const L = rayReach(p, olho, dir, T.alcance!);
   // a boca do cano fica à direita e abaixo do olho
   const boca = add(olho, { x: dir.x * 1.3 - dir.z * 0.25, y: dir.y * 1.3 - 0.22, z: dir.z * 1.3 + dir.x * 0.25 });
@@ -333,7 +333,7 @@ export function startDistancia() {
     } catch {}
   });
   world.afterEvents.playerLeave.subscribe((ev) => {
-    for (const m of [puxando, recarga, proximo, gatilho, mirando, olhoFalcao]) m.delete(ev.playerId);
+    for (const m of [puxando, recarga, proximo, gatilho, mirando, maoQuente, olhoFalcao]) m.delete(ev.playerId);
     for (const c of [...carga.keys()]) if (c.startsWith(ev.playerId + "|")) carga.delete(c);
   });
   system.runInterval(() => {

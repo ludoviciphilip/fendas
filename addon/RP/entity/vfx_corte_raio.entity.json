@@ -1,0 +1,39 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_corte_raio",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/corte_raio_0",
+    "q1": "textures/entity/vfx/corte_raio_1",
+    "q2": "textures/entity/vfx/corte_raio_2",
+    "q3": "textures/entity/vfx/corte_raio_3",
+    "q4": "textures/entity/vfx/corte_raio_4",
+    "q5": "textures/entity/vfx/corte_raio_5",
+    "q6": "textures/entity/vfx/corte_raio_6",
+    "q7": "textures/entity/vfx/corte_raio_7",
+    "q8": "textures/entity/vfx/corte_raio_8",
+    "q9": "textures/entity/vfx/corte_raio_9",
+    "q10": "textures/entity/vfx/corte_raio_10"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_corte_raio"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_corte_raio"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_corte_raio"
+   ]
+  }
+ }
+}

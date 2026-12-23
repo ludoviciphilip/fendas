@@ -1,0 +1,41 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_explosao",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/explosao_0",
+    "q1": "textures/entity/vfx/explosao_1",
+    "q2": "textures/entity/vfx/explosao_2",
+    "q3": "textures/entity/vfx/explosao_3",
+    "q4": "textures/entity/vfx/explosao_4",
+    "q5": "textures/entity/vfx/explosao_5",
+    "q6": "textures/entity/vfx/explosao_6",
+    "q7": "textures/entity/vfx/explosao_7",
+    "q8": "textures/entity/vfx/explosao_8",
+    "q9": "textures/entity/vfx/explosao_9",
+    "q10": "textures/entity/vfx/explosao_10",
+    "q11": "textures/entity/vfx/explosao_11",
+    "q12": "textures/entity/vfx/explosao_12"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_explosao"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_explosao"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_explosao"
+   ]
+  }
+ }
+}

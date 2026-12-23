@@ -22,7 +22,7 @@ import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
 import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
 import { startWeaponFx } from "./combat/weaponfx";
-import { MAX_STONES, ashSkill, engrave, learn, migrate, missingReq, semRequisito } from "./build/memory";
+import { SKILLS, MAX_STONES, ashSkill, engrave, learn, migrate, missingReq, semRequisito } from "./build/memory";
 import { habilidadeDoPergaminho } from "./build/pergaminho";
 import { actNow } from "./combat/anim";
 import { startLights } from "./core/light";
@@ -32,6 +32,7 @@ import { startReactions } from "./combat/reactions";
 import "./classes/cinzas";
 import "./classes/cinzas2";
 import "./classes/cinzas3";
+import "./classes/cinzas4";
 import { dispara, startDistancia } from "./combat/distancia";
 import { TIROS } from "./combat/tiro_dados";
 import "./classes/proprias";
@@ -198,11 +199,12 @@ system.beforeEvents.startup.subscribe((ev) => {
   cr.registerCommand(
     {
       name: "fendas:cinzas",
-      description: "Entrega todas as Cinzas de Guerra gravadas em armas (admin, teste)",
+      description: "Entrega as Cinzas de um tipo de arma, já gravadas (admin, teste)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
+      optionalParameters: [{ name: "tipo", type: CustomCommandParamType.String }],
     },
-    (origin) => asPlayer(origin, (p) => kitCinzas(p))
+    (origin, tipo?: string) => asPlayer(origin, (p) => kitCinzas(p, tipo))
   );
   cr.registerCommand(
     {
@@ -376,7 +378,6 @@ export const KIT_CINZAS: [string, string][] = [
   ["fio_execucao", "minecraft:iron_sword"],
   ["fenda_terrestre", "fendas:maca_ferro"],
   ["lanca_gancho", "fendas:gale_spear"],
-  ["chuva_flechas", "minecraft:bow"],
   ["passo_fantasma", "minecraft:iron_sword"],
   ["grito_guerra", "fendas:maca_ferro"],
   ["contra_golpe", "minecraft:iron_sword"],
@@ -390,8 +391,33 @@ export const KIT_CINZAS: [string, string][] = [
   ["sino_quebrado", "fendas:maca_ferro"],
   ["mil_estocadas", "fendas:gale_spear"],
   ["mare_alta", "minecraft:trident"],
+  ["jardim_laminas", "minecraft:iron_sword"],
+  ["valsa_aco", "minecraft:iron_sword"],
+  ["racha_couraca", "minecraft:iron_axe"],
+  ["ciclone_rubro", "minecraft:iron_axe"],
+  ["colheita_vermelha", "minecraft:iron_axe"],
+  ["leque_punhais", "fendas:adaga_ferro"],
+  ["veu_fumaca", "fendas:adaga_ferro"],
+  ["veneno_antigo", "fendas:adaga_ferro"],
+  ["moinho_aco", "fendas:alabarda_ferro"],
+  ["estandarte", "fendas:alabarda_ferro"],
+  ["ceifa_reunida", "fendas:alabarda_ferro"],
+  ["martelo_juizo", "fendas:maca_ferro"],
+  ["pele_ferro", "fendas:maca_ferro"],
+  ["abalo", "fendas:maca_ferro"],
+  ["lanca_relampago", "fendas:gale_spear"],
+  ["voo_andorinha", "fendas:gale_spear"],
+  ["olho_mar", "minecraft:trident"],
+  ["arpao", "minecraft:trident"],
+  ["chamado_tormenta", "minecraft:trident"],
+  ["abraco_mare", "minecraft:trident"],
+  ["tiro_certeiro", "fendas:mosquete"],
+  ["bala_explosiva", "fendas:bacamarte"],
+  ["mao_ligeira", "fendas:pistola"],
+  ["coronhada", "fendas:rifle_bobina"],
+  ["chuva_chumbo", "fendas:repetidor"],
 ];
-export const CINZAS_ARCO = ["flecha_estelar", "leque_flechas", "flecha_ancora", "salto_falcao", "olho_falcao", "cao_caca", "flecha_partida"];
+export const CINZAS_ARCO = ["chuva_flechas", "flecha_estelar", "leque_flechas", "flecha_ancora", "salto_falcao", "olho_falcao", "cao_caca", "flecha_partida"];
 export function kitTiro(p: Player) {
   const inv = p.getComponent("minecraft:inventory")!.container;
   const guarda = (it: ItemStack) => {
@@ -408,7 +434,14 @@ export function kitTiro(p: Player) {
   for (const [id, n] of [["minecraft:arrow", 64], ["fendas:bala_chumbo", 64], ["fendas:celula_raio", 32]] as [string, number][]) guarda(new ItemStack(id, n));
   msg(p, "§eArcos, armas de fogo e munição entregues. Agachar + usar solta a Cinza do arco.");
 }
-export function kitCinzas(p: Player) {
+const KIT_TIPOS: Record<string, string> = { espada: "sword", machado: "axe", adaga: "dagger", alabarda: "halberd", maca: "mace", lanca: "spear", tridente: "trident", fogo: "gun", qualquer: "melee" };
+/** um tipo de arma por vez: todas juntas não cabem no inventário */
+export function kitCinzas(p: Player, tipo = "") {
+  const t = tipo.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+  if (t === "arco") return kitTiro(p);
+  const nomes = Object.keys(KIT_TIPOS).concat("arco").join(", ");
+  if (t && !KIT_TIPOS[t]) return msg(p, `§cTipo desconhecido. §7Use: §f${nomes}`);
+  const quer = KIT_TIPOS[t] ?? "melee";
   const inv = p.getComponent("minecraft:inventory")!.container;
   const guarda = (it: ItemStack) => {
     const resto = inv.addItem(it);
@@ -416,17 +449,19 @@ export function kitCinzas(p: Player) {
   };
   semRequisito.add(p.id);
   for (const [id, arma] of KIT_CINZAS) {
+    if (SKILLS[id].weapon !== quer) continue;
     const it = new ItemStack(arma, 1);
     engrave(it, id, ABILITIES.get(id)?.name ?? id);
     guarda(it);
   }
-  guarda(new ItemStack("minecraft:arrow", 32));
+  if (quer === "gun") for (const [id, n] of [["fendas:bala_chumbo", 64], ["fendas:celula_raio", 32]] as [string, number][]) guarda(new ItemStack(id, n));
   for (const id of ["lamina_vendaval", "investida_perfurante"]) {
+    if (SKILLS[id].weapon !== quer) continue;
     learn(p, id);
     const nome = ABILITIES.get(id)?.name ?? id;
     if (!getData(p).equip!.includes(id)) msg(p, `§7${nome}: equipe em §fDiário → Habilidades e Memória§7.`);
   }
-  msg(p, "§eCinzas entregues, já gravadas nas armas.");
+  msg(p, t ? "§eCinzas entregues, já gravadas nas armas." : `§eCinzas de qualquer arma entregues. §7Para as outras, §f/fendas:cinzas <tipo>§7: ${nomes}`);
   msg(p, "§7Requisitos de atributo liberados até o servidor reiniciar. §f/fendas:livre§7 liga e desliga.");
 }
 

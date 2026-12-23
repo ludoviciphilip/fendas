@@ -187,6 +187,8 @@ interface Marks {
   post: number;
   postT: number;
   stunUntil: number;
+  /** couraça aberta pelo Racha-Couraça */
+  rachadaAte?: number;
 }
 const marks = new Map<string, Marks>();
 export function getMarks(e: Entity): Marks {
@@ -471,7 +473,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     ev.damage *= ef.mult;
     sente(ap, target, ef);
     // couraça dos fortes (realm/faixas.ts): some com a postura quebrada; técnicas, magias e efeitos furam metade
-    const K = t < m.stunUntil ? 0 : couracaDe(target);
+    const K = t < m.stunUntil || t < (m.rachadaAte ?? 0) ? 0 : couracaDe(target);
     if (K > 0 && cause !== EntityDamageCause.override && cause !== EntityDamageCause.void) {
       const antes = ev.damage;
       const corpo = cause === EntityDamageCause.entityAttack || cause === EntityDamageCause.projectile;
