@@ -89,7 +89,7 @@ def monta(A):
     p("peito", "rightArm", (-9.1, 16.8, -3.05), (-3.7, 20.5, 3.05), trapo(PANO, 4, 5, 4))
     p("peito", "rightArm", (-8.5, 15, -2.4), (-3.58, 24.3, 2.4), roupa)
     p("peito", "rightArm", (-9.2, 13, -2.85), (-3.46, 17, 2.85), ouro)
-    p("peito", "rightArm", (-9.55, 16.2, -3.2), (-3.7, 17.1, 3.2), fio)
+    p("peito", "rightArm", (-9.55, 16.2, -3.2), (-3.52, 17.1, 3.2), fio)
     p("peito", "rightArm", (-9.45, 13.2, -3.1), (-3.58, 14.1, 3.1), fio)
     p("peito", "rightArm", (-8.8, 11.4, -2.6), (-3.85, 13.1, 2.6), ouro2)
     # ---- pano branco rasgado em quatro lados, preso às pernas
