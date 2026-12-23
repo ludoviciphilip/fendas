@@ -41,6 +41,7 @@ export const WEAPON_SCALING: Record<string, { name: string; sc: Scaling }> = {
   axe: { name: "Machado", sc: { for: "B", des: "E" } },
   dagger: { name: "Adaga", sc: { des: "A" } },
   katana: { name: "Katana", sc: { des: "A", for: "E" } },
+  greatsword: { name: "Espadona", sc: { for: "A" } },
   halberd: { name: "Alabarda", sc: { for: "B", des: "D" } },
   mace: { name: "Maça", sc: { for: "A" } },
   spear: { name: "Lança", sc: { des: "B", for: "D" } },
@@ -60,6 +61,8 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:gale_spear": { kind: "spear", name: "Lança dos Ventos", sc: { des: "A" } },
   "fendas:dawn_mace": { kind: "mace", name: "Maça da Aurora", sc: { for: "B", fe: "B" } },
   "fendas:noctambula": { kind: "katana", name: "Noctâmbula", sc: { int: "B", des: "C" } },
+  "fendas:epitafio": { kind: "greatsword", name: "Epitáfio", sc: { for: "S" } },
+  "fendas:sol_morto": { kind: "greatsword", name: "Sol Morto", sc: { for: "A", fe: "E" } },
   // 0.13.34: arsenal
   "fendas:rosa_negra": { kind: "sword", name: "Rosa Negra", sc: { for: "C", fe: "B" } },
   "fendas:goela_fornalha": { kind: "axe", name: "Goela da Fornalha", sc: { for: "A", fe: "D" } },
@@ -85,6 +88,7 @@ export function weaponKind(item: ItemStack | undefined): string {
   if (CUSTOM_WEAPONS[id]) return CUSTOM_WEAPONS[id].kind;
   if (id.startsWith("fendas:adaga_")) return "dagger";
   if (id.startsWith("fendas:katana_")) return "katana";
+  if (id.startsWith("fendas:espadona_")) return "greatsword";
   if (id.startsWith("fendas:maca_")) return "mace";
   if (id.startsWith("fendas:alabarda_")) return "halberd";
   if (id.includes("_sword") || id.includes("fendas:lamina")) return "sword";

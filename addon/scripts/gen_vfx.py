@@ -29,6 +29,8 @@ NOITE = h("ffffff dff3ff 9ccfff 4f7cf0 2f3cb4 1a1d5a")   # luar sobre azul fundo
 GELO = h("ffffff e9fbff b9ecf8 6fc6e0 2f87aa 174a66")
 ESPELHO = h("ffffff f6ecff d9c4ff a996ee 6d55c8 2e2168")
 CREPUSCULO = h("fff6cf ffd277 f58a35 b8473f 6b2f86 2b1a4d")
+ESPECTRO = h("f2fffb b9fff0 5ff0dc 24b3ad 1a6d76 123c48")
+COROA = h("ffffff fff2c0 ffc65a e07a1c 6b2a12 120a0c")
 FLOR = h("ffffff ffe9f1 ffc2d8 f489b4 b8487c 5c2145")
 ACO = h("f4f7f8 cfd8dc a3b0b6 76858c 536068 3b454c")
 
@@ -842,6 +844,66 @@ EFEITOS["risco_espelho"] = {**EFEITOS["risco_aco"], "quadros": risco(pal=ESPELHO
 for _s, _p, _k in (("gelo", GELO, 115), ("brasa", BRASA, 116), ("sangue", SANGUE, 117), ("mar", MAR, 118), ("espelho", ESPELHO, 119)):
     EFEITOS[f"fio_{_s}"] = {**EFEITOS["fio_ceu"], "quadros": lua(N=9, arco=190, seed=_k, pal=_p, grosso=.26)}
 EFEITOS["broca_mar"] = {**EFEITOS["broca"], "quadros": faixa(seed=120, pal=MAR)}
+
+
+def lapide(N=16, W=40, H=60, seed=131):
+    """lápide de arco quebrado, com rachaduras que brilham; no fim, se desfaz em blocos"""
+    rng = np.random.default_rng(seed)
+    pedra = h("dbe8ea a9bfc4 7f979e 5b7079 3e4f58")
+    a = np.zeros((H, W, 4), np.uint8); d = np.zeros((H, W), int)
+    for y in range(H):
+        for x in range(W):
+            u = abs(x + .5 - W / 2)
+            borda = min(W / 2 - 2 - u, (y - 1) - max(0, u - 3) * 1.05 if y < 20 else 99)
+            if borda < 0 or ((x * 7 + y // 3 * 5) % 23 == 0 and borda < 2): continue
+            d[y, x] = 1 + int(borda)
+            c = pedra[0 if borda < 2 and x < W / 2 else 1 if borda < 3 else 3 if borda < 5 else 2]
+            if x > W * .66 and borda >= 1: c = pedra[min(4, [tuple(q) for q in pedra].index(tuple(c)) + 1)]
+            a[y, x] = [*c[:3], 255]
+    for y0, larg in ((24, 9), (29, 7), (34, 9)): a[y0:y0 + 2, W // 2 - larg:W // 2 + larg] = [*pedra[4][:3], 255]   # inscrição gasta
+    a[24:26, W // 2 + 2:W // 2 + 5] = [*pedra[2][:3], 255]
+    for x0, y0, dx in ((9, 58, 1), (30, 56, -1), (22, 44, 1)):     # rachaduras
+        x, y = x0, y0
+        for q in range(26):
+            if 0 <= y < H and 0 < x < W - 1 and d[y, x]: a[y, x] = [*ESPECTRO[1 if q % 5 else 0][:3], 255]; a[y, x + 1] = [*ESPECTRO[3][:3], 255] if d[y, x + 1] else a[y, x + 1]
+            y -= 1; x += int(rng.choice([0, dx, dx, -dx]))
+    ru = rng.random((H // 4 + 1, W // 4 + 1)).repeat(4, 0).repeat(4, 1)[:H, :W]
+    quadros = []
+    for k in range(N - 1):
+        q = a.copy(); q[ru < suave(.72, 1, k / (N - 2)) * 1.05 - .02] = 0; quadros.append(Image.fromarray(q))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def sol_negro(N=16, T=96, seed=132):
+    """disco sem luz com a coroa viva em volta; nasce de um ponto e termina implodindo"""
+    rng = np.random.default_rng(seed); y, x = np.mgrid[0:T, 0:T] + .5; X, Y = x - T / 2, y - T / 2
+    r, th = np.hypot(X, Y), np.arctan2(Y, X)
+    ondas = [(int(k), rng.random() * 6.28, rng.choice([-1, 1])) for k in (5, 7, 11, 16, 23)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2); R = T * .2 * (suave(0, .16, t + .05)) * (1 - .55 * suave(.88, 1, t))
+        lingua = sum(np.sin(n * th + f + s * k * 1.15) / (1 + i * .5) for i, (n, f, s) in enumerate(ondas)) / 2.6
+        L = T * (.075 + .075 * np.clip(lingua, -.4, 1.4)) * (1 + .9 * suave(.88, 1, t))
+        fora = (r - R) / np.maximum(L, 1)
+        c = np.where((r >= R) & (fora < 1), np.clip(1.02 - fora * .95, .05, 1), 0)
+        im = np.asarray(pinta(c, COROA)).copy()
+        im[r < R] = [10, 7, 12, 255]; im[(r < R) & (r > R - 1.6)] = [70, 26, 14, 255]
+        quadros.append(Image.fromarray(im))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+# Espadona (0.13.35)
+_SOBE = {"raiz": {"position": [0, "math.lerp(-34.0, 0.0, math.min(1.0, query.life_time * 6.0))", 0]}}
+EFEITOS["lapide"] = dict(quadros=lapide(), tam=(40, 60), dura=32, bones=[RAIZ] + [pe(f"p{i}", 24, 36, 40, 60, 0, (0, 0, z)) for i, z in enumerate((-2.4, 0, 2.4))], anim=_SOBE)
+EFEITOS["sol_negro"] = dict(quadros=sol_negro(), tam=(96, 96), dura=48, bones=[RAIZ, pe("a", 92, 92, 96, 96, 0, (0, -46, 0)), pe("b", 78, 78, 96, 96, 90, (0, -39, 0))], anim={"raiz": {"scale": 1.0}})
+_q = do_concept("espadona_ferro", 0, 74, gira=180, tinge=ACO); _T = _q[0].size
+EFEITOS["muralha"] = dict(quadros=_q, tam=_T, dura=46, bones=[RAIZ] + [pe(f"p{i}", 38 * _T[0] / _T[1], 38 - abs(x) * .3, *_T, 0, (x, -3, abs(x) * .22)) for i, x in enumerate((-26, -13, 0, 13, 26))],
+                          anim={"raiz": {"position": [0, "math.lerp(-30.0, 0.0, math.min(1.0, query.life_time * 7.0))", 0]}})
+for _s, _p, _k in (("espectro", ESPECTRO, 134), ("coroa", COROA, 138)):
+    EFEITOS[f"corte_{_s}"] = {**EFEITOS["corte"], "quadros": lua(pal=_p, seed=_k)}
+    EFEITOS[f"onda_{_s}"] = {**EFEITOS["onda"], "quadros": onda(pal=_p, seed=_k + 1)}
+    EFEITOS[f"fio_{_s}"] = {**EFEITOS["fio_ceu"], "quadros": lua(N=9, arco=190, seed=_k + 2, pal=_p, grosso=.26)}
+    EFEITOS[f"pilar_{_s}"] = {**EFEITOS["pilar_ceu"], "quadros": coluna(pal=_p, seed=_k + 3)}
 
 
 def grava(p, d):

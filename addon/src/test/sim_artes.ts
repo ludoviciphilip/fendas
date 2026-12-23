@@ -33,7 +33,7 @@ async function run() {
       setClass(q, "paladino");
       const r = getRT(q);
       const eq = q.getComponent("minecraft:equippable")!;
-      const espera: Record<string, string> = { queda_estrela: "s_arte2", despertar_pedra: "a_arte", passo_vendaval: "sp_arte", primeira_luz: "m_arte", veu_noite: "k_arte", jardim_suplicante: "s_rosa", bafo_fornalha: "a_bafo", mil_reflexos: "d_reflexo", ultima_nevasca: "h_nevasca", mao_gigante: "m_gigante", folego_dragao: "sp_dragao", abismo_sobe: "t_abismo", revoada: "arte_estelar", tocata: "g_tocata" };
+      const espera: Record<string, string> = { queda_estrela: "s_arte2", despertar_pedra: "a_arte", passo_vendaval: "sp_arte", primeira_luz: "m_arte", veu_noite: "k_arte", sete_palmos: "gs_tumulo", eclipse_total: "gs_eclipse", jardim_suplicante: "s_rosa", bafo_fornalha: "a_bafo", mil_reflexos: "d_reflexo", ultima_nevasca: "h_nevasca", mao_gigante: "m_gigante", folego_dragao: "sp_dragao", abismo_sobe: "t_abismo", revoada: "arte_estelar", tocata: "g_tocata" };
       // onde se acham: cada especial em um só lugar, primeira garantida, sem repetir enquanto faltar
       const lares = Object.values(LAR_ESPECIAIS).flat();
       check("lar: toda arma especial em um só lugar", Object.values(PROPRIAS).every((x) => lares.filter((l) => l === x.item).length === 1) && lares.length === Object.keys(PROPRIAS).length, String(lares.length));
@@ -254,7 +254,7 @@ async function run() {
         Object.assign(da.attr, antes);
         const ruins: string[] = [];
         let tipo = "";
-        const nomes: Record<string, string> = { melee: "qualquer", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", spear: "lança", trident: "tridente", gun: "fogo" };
+        const nomes: Record<string, string> = { melee: "qualquer", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", greatsword: "espadona", spear: "lança", trident: "tridente", gun: "fogo" };
         for (const [id, arma] of [...KIT_CINZAS].sort((a, b) => SKILLS[a[0]].weapon!.localeCompare(SKILLS[b[0]].weapon!))) {
           if (SKILLS[id].weapon !== tipo) {
             tipo = SKILLS[id].weapon!;

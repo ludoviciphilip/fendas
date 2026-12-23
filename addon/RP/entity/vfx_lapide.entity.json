@@ -1,0 +1,44 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_lapide",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/lapide_0",
+    "q1": "textures/entity/vfx/lapide_1",
+    "q2": "textures/entity/vfx/lapide_2",
+    "q3": "textures/entity/vfx/lapide_3",
+    "q4": "textures/entity/vfx/lapide_4",
+    "q5": "textures/entity/vfx/lapide_5",
+    "q6": "textures/entity/vfx/lapide_6",
+    "q7": "textures/entity/vfx/lapide_7",
+    "q8": "textures/entity/vfx/lapide_8",
+    "q9": "textures/entity/vfx/lapide_9",
+    "q10": "textures/entity/vfx/lapide_10",
+    "q11": "textures/entity/vfx/lapide_11",
+    "q12": "textures/entity/vfx/lapide_12",
+    "q13": "textures/entity/vfx/lapide_13",
+    "q14": "textures/entity/vfx/lapide_14",
+    "q15": "textures/entity/vfx/lapide_15"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_lapide"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_lapide"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_lapide"
+   ]
+  }
+ }
+}

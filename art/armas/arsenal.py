@@ -20,11 +20,13 @@ FONTE = {
     "espinha_dragao": ("lanca_dragao", (.40, .60), 118, 22, False),
     "coral_abissal": ("tridente_abissal", (.09, .335), 116, 24, False),
     "asa_osso": ("arco_asas", (.70, .91), 92, 26, False),
+    "epitafio": ("espadona_lapide", (.375, .625), 118, 26, False),
+    "sol_morto": ("espadona_eclipse", (.40, .60), 118, 26, False),
     "orgao": ("fogo_orgao", (.44, .57), 100, 26, False),
 }
 
 
-CLAREIA = {"rosa_negra": .68, "goela_fornalha": .8, "orgao": .8, "coral_abissal": .88, "estilhaco": .92}   # gama: as escuras precisam ler à noite
+CLAREIA = {"sol_morto": .74, "rosa_negra": .68, "goela_fornalha": .8, "orgao": .8, "coral_abissal": .88, "estilhaco": .92}   # gama: as escuras precisam ler à noite
 
 FECHA = {"punho_colosso": 11}
 

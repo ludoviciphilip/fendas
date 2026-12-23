@@ -163,6 +163,8 @@ def volume(alfa, teto, passo=.8, fio=.7):
     return np.where(e < alto * .45, np.maximum(.7, T * .32), np.where(e < alto * .8, T * .66, T)).round(2)
 
 
+def _espectro(r, g, b): return 220 if g > 150 and b > 140 and r < 110 else 90 if g > r * 1.6 and b > r * 1.6 and g > 95 else 0
+def _coroa(r, g, b): return 255 if r > 190 and g > 80 else 110 if r > 140 and g < 90 and b < 70 else 0
 def _brasa(r, g, b): return 255 if r > 200 and g > 90 and b < 110 else 120 if r > 150 and g < 90 and b < 60 else 0
 def _rosa(r, g, b): return 255 if r > 175 and g < 90 else 110 if r > 105 and g < 45 else 0
 def _gelo(r, g, b): return 130 if b > 225 and g > 215 else 60 if g > r * 1.7 and b > 95 else 0
@@ -184,6 +186,8 @@ for _n, _item, _punho, _ponta, _eixo, _teto, _luz, _metal, _pri in (
     ("espinha_dragao", "espinha_dragao", 84, 26.1, 17.6, lambda j: 1.8 if j < 24 else 4.2, _medula, 10, "primeira"),
     ("coral_abissal", "coral_abissal", 80, 24.8, 23.2, lambda j: 2.4 if j < 50 else 3.0, _coral, 40, "primeira"),
     ("asa_osso", "asa_osso", 47, 21.0, 7.5, lambda j: 1.8, _asa, 10, "arco"),
+    ("epitafio", "epitafio", 92, 29.0, 25.7, lambda j: 3.0 if j < 60 else 4.0 if j < 84 else 2.8, _espectro, 10, "primeira"),
+    ("sol_morto", "sol_morto", 99, 30.8, 18.5, lambda j: 2.0 if j < 56 else 3.6, _coroa, 150, "primeira"),
     ("orgao", "orgao", 72, 22.5, 11.0, lambda j: 6.0 if j < 60 else 2.4, _ambar, 200, "fogo"),
 ):
     _F2 = np.asarray(Image.open(ARTE / f"{_n}_frente.png").convert("RGBA"))

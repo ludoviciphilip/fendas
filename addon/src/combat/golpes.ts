@@ -28,6 +28,9 @@ interface TipoArma {
   alcance: number;
   /** procura alvo além do alcance do jogo; sem isto, o tipo só acerta quem o clique acertou */
   procura: boolean;
+  /** golpes comuns que também varrem: quanto do dano os outros recebem, e o meio ângulo do arco */
+  area?: number;
+  abertura?: number;
   especiais: Partial<Record<Tipo, Especial>>;
 }
 export const TIPOS: Record<string, TipoArma> = {
@@ -66,6 +69,18 @@ export const TIPOS: Record<string, TipoArma> = {
       correndo: { act: "k_run", mult: 1.45, postura: 16, custo: 16, alcance: 4.8, avanco: 0.75, abertura: 40 },
       esquiva: { act: "k_dodge", mult: 1.5, postura: 14, custo: 9, alcance: 3.8, avanco: 0.4, abertura: 55 },
       carregado: { act: "k_charged", mult: 2.6, postura: 42, custo: 36, alcance: 5.2, avanco: 0.95, abertura: 50, area: 0.7 },
+    },
+  },
+  // a mais pesada: todo golpe varre a frente, e cada um custa caro (0.13.35)
+  greatsword: {
+    alcance: 4.4,
+    procura: true,
+    area: 0.6,
+    abertura: 55,
+    especiais: {
+      correndo: { act: "gs_run", mult: 1.35, postura: 44, custo: 32, alcance: 5, avanco: 0.7, abertura: 60, area: 0.8 },
+      esquiva: { act: "gs_dodge", mult: 1.1, postura: 28, custo: 20, alcance: 4.2, avanco: 0.3, abertura: 65, area: 0.7 },
+      carregado: { act: "gs_charged", mult: 2.5, postura: 110, custo: 58, alcance: 5, avanco: 0.9, abertura: 45, area: 0.8 },
     },
   },
   halberd: {
@@ -115,6 +130,7 @@ export const IMPACTO: Record<string, number> = {
   h_c1: 7, h_c2: 7, h_fin: 9, h_heavy: 8, h_run: 6, h_dodge: 4, h_charged: 10,
   sp_c1: 4, sp_c2: 4, sp_c3: 6, sp_fin: 8, sp_heavy: 8, sp_run: 5, sp_dodge: 4, sp_charged: 4,
   k_c1: 4, k_c2: 4, k_c3: 5, k_fin: 9, k_heavy: 9, k_run: 5, k_dodge: 3, k_charged: 4,
+  gs_c1: 8, gs_c2: 8, gs_fin: 12, gs_heavy: 13, gs_run: 8, gs_dodge: 5, gs_charged: 12,
   m_c1: 6, m_c2: 6, m_fin: 9, m_heavy: 10, m_run: 7, m_dodge: 4, m_charged: 10,
 };
 export const impactoDe = (act: string) => (IMPACTO[act] ?? 0) + 1;
@@ -127,7 +143,7 @@ export interface Golpe {
 /** ticks agachado até a carga ficar pronta */
 export const CARGA = 14;
 const ESQUIVA: [number, number] = [5, 22]; // janela do contra-ataque, em ticks desde o começo da esquiva
-const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 10], [/runic/, 9], [/gale/, 10], [/noctambula|goela_forn|coral_abis/, 9], [/rosa_negra|ceifa_inv|punho_col|espinha_dra/, 10], [/estilhaco/, 7], [/:trident$/, 8], [/:mace$/, 7], [/wooden|golden/, 5]];
+const DANO: [RegExp, number][] = [[/epitafio/, 13], [/sol_morto/, 12], [/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 10], [/runic/, 9], [/gale/, 10], [/noctambula|goela_forn|coral_abis/, 9], [/rosa_negra|ceifa_inv|punho_col|espinha_dra/, 10], [/estilhaco/, 7], [/:trident$/, 8], [/:mace$/, 7], [/wooden|golden/, 5]];
 
 /** dano da espada de cada material (gen_assets.py: MATERIAIS); adaga tira 2, alabarda e maça somam 1 */
 const MATERIAL: Record<string, number> = { madeira: 5, pedra: 6, cobre: 6, ferro: 7, ouro: 5, diamante: 8, netherite: 9 };
@@ -135,8 +151,8 @@ export const mao = (p: Player): ItemStack | undefined => p.getComponent("minecra
 /** dano do item, para o golpe que o próprio jogo não registrou */
 export function danoBase(item: ItemStack | undefined): number {
   const id = item?.typeId ?? "";
-  const m = /^fendas:(adaga|alabarda|maca|katana)_(\w+)$/.exec(id);
-  let d = m ? (MATERIAL[m[2]] ?? 5) + (m[1] === "adaga" ? -2 : m[1] === "katana" ? 0 : 1) : (DANO.find(([r]) => r.test(id))?.[1] ?? 4);
+  const m = /^fendas:(adaga|alabarda|maca|katana|espadona)_(\w+)$/.exec(id);
+  let d = m ? (MATERIAL[m[2]] ?? 5) + (m[1] === "adaga" ? -2 : m[1] === "katana" ? 0 : m[1] === "espadona" ? 2 : 1) : (DANO.find(([r]) => r.test(id))?.[1] ?? 4);
   try {
     d += 1.25 * (item?.getComponent("minecraft:enchantable")?.getEnchantment("sharpness")?.level ?? 0);
   } catch {}
@@ -259,7 +275,8 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
       espetaculo(p, act, item?.typeId);
       const n = g.nativo;
       const alcance = esp?.alcance ?? T.alcance;
-      const L = T.procura || esp?.area ? naFrente(p, alcance, esp?.abertura ?? 30) : [];
+      const area = esp ? esp.area : T.area;
+      const L = T.procura || area ? naFrente(p, alcance, esp?.abertura ?? T.abertura ?? 30) : [];
       const base = danoBase(item);
       const jaAcertou = r.acertouEm >= t0 - 1;
       r.doMod = true;
@@ -271,7 +288,7 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
         efeitosDoAtaque(p, alvo, item, n?.gasto ?? gasto0);
         if (r.golpe === meu) acertou(p, alvo, act);
       }
-      if (esp?.area) for (const e of L.filter((q) => q.id !== alvo?.id && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) bate(e, base * esp.area);
+      if (area) for (const e of L.filter((q) => q.id !== alvo?.id && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) bate(e, base * area);
     } catch (e) {
       log("impacto do golpe falhou", String(e));
     } finally {

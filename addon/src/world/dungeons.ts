@@ -175,9 +175,9 @@ function bossTick() {
 export const LAR_ESPECIAIS: Record<string, string[]> = {
   guardiao_gelo: ["fendas:ceifa_inverno", "fendas:gale_spear", "fendas:noctambula"],
   devorador_selva: ["fendas:rosa_negra", "fendas:asa_osso", "fendas:runic_axe"],
-  verme_dunas: ["fendas:espinha_dragao", "fendas:punho_colosso"],
+  verme_dunas: ["fendas:espinha_dragao", "fendas:punho_colosso", "fendas:sol_morto"],
   cleriga_corrompida: ["fendas:orgao", "fendas:coral_abissal", "fendas:dawn_mace"],
-  rei_sitiado: ["fendas:celeste_sword", "fendas:estilhaco"],
+  rei_sitiado: ["fendas:celeste_sword", "fendas:estilhaco", "fendas:epitafio"],
   capitao_bandido: ["fendas:goela_fornalha"],
 };
 const CHANCE_ESPECIAL = 0.35;

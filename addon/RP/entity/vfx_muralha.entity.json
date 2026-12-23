@@ -1,0 +1,42 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_muralha",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/muralha_0",
+    "q1": "textures/entity/vfx/muralha_1",
+    "q2": "textures/entity/vfx/muralha_2",
+    "q3": "textures/entity/vfx/muralha_3",
+    "q4": "textures/entity/vfx/muralha_4",
+    "q5": "textures/entity/vfx/muralha_5",
+    "q6": "textures/entity/vfx/muralha_6",
+    "q7": "textures/entity/vfx/muralha_7",
+    "q8": "textures/entity/vfx/muralha_8",
+    "q9": "textures/entity/vfx/muralha_9",
+    "q10": "textures/entity/vfx/muralha_10",
+    "q11": "textures/entity/vfx/muralha_11",
+    "q12": "textures/entity/vfx/muralha_12",
+    "q13": "textures/entity/vfx/muralha_13"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_muralha"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_muralha"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_muralha"
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "espadona_ouro",
+  "metalness_emissive_roughness": "espadona_ouro_mer"
+ }
+}

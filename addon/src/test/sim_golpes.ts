@@ -78,7 +78,7 @@ async function run() {
       {
         const da = getData(q);
         const antes = { ...da.attr };
-        for (const [w, k] of [["minecraft:iron_sword", "for"], ["minecraft:iron_axe", "for"], ["fendas:adaga_ferro", "des"], ["fendas:maca_ferro", "for"], ["fendas:celeste_sword", "des"], ["fendas:katana_ferro", "des"]] as [string, "for" | "des"][]) {
+        for (const [w, k] of [["minecraft:iron_sword", "for"], ["minecraft:iron_axe", "for"], ["fendas:adaga_ferro", "des"], ["fendas:maca_ferro", "for"], ["fendas:celeste_sword", "des"], ["fendas:katana_ferro", "des"], ["fendas:espadona_ferro", "for"]] as [string, "for" | "des"][]) {
           arma = w;
           const v: number[] = [];
           const tela: number[] = [];
@@ -195,6 +195,9 @@ async function run() {
         ["fendas:katana_ferro", "k", 3.5, 4.7],
         ["fendas:noctambula", "k", 3.5, 4.7],
         ["minecraft:trident", "sp", 3.9, 5.1],
+        ["fendas:espadona_ferro", "gs", 4.1, 5.4],
+        ["fendas:epitafio", "gs", 4.1, 5.4],
+        ["fendas:sol_morto", "gs", 4.1, 5.4],
         ["fendas:rosa_negra", "s", 3.3, 4.7],
         ["fendas:goela_fornalha", "a", 3.1, 4.5],
         ["fendas:runic_axe", "a", 3.1, 4.5],
@@ -226,10 +229,11 @@ async function run() {
       }
       log("[simgolpes] leves: adaga, alabarda, lança, maça, ventos, aurora", dl.map((x) => x.toFixed(1)).join(" "));
       check("katana: leve perto da espada, e a Noctâmbula acima da comum", Math.abs(dl[6] - leve.dano) < 1.2 && dl[7] > dl[6], `${dl[6].toFixed(1)} e ${dl[7].toFixed(1)}, espada ${leve.dano.toFixed(1)}`);
+      check("espadona: a que mais bate, e as especiais acima da comum", dl[9] > dl[3] * 1.3 && dl[9] > leve.dano * 1.7 && dl[10] > dl[9] && dl[11] > dl[9], `${dl[9].toFixed(1)}, ${dl[10].toFixed(1)}, ${dl[11].toFixed(1)}; maça ${dl[3].toFixed(1)}`);
       check("lança perto da espada, maça acima do machado", Math.abs(dl[2] - leve.dano) < 1 && dl[3] > leve.dano * 1.15, `${dl[2].toFixed(1)} e ${dl[3].toFixed(1)}`);
       check("adaga < espada < alabarda no leve", dl[0] < leve.dano && dl[1] > leve.dano, `${dl[0].toFixed(1)} / ${leve.dano.toFixed(1)} / ${dl[1].toFixed(1)}`);
       const cortes: string[] = [];
-      for (const w of ["minecraft:iron_sword", "fendas:celeste_sword", "fendas:runic_axe", "fendas:gale_spear", "fendas:dawn_mace", "fendas:noctambula", "fendas:rosa_negra", "fendas:goela_fornalha", "fendas:estilhaco", "fendas:ceifa_inverno", "fendas:punho_colosso", "fendas:espinha_dragao", "fendas:coral_abissal"]) {
+      for (const w of ["minecraft:iron_sword", "fendas:celeste_sword", "fendas:runic_axe", "fendas:gale_spear", "fendas:dawn_mace", "fendas:noctambula", "fendas:epitafio", "fendas:sol_morto", "fendas:rosa_negra", "fendas:goela_fornalha", "fendas:estilhaco", "fendas:ceifa_inverno", "fendas:punho_colosso", "fendas:espinha_dragao", "fendas:coral_abissal"]) {
         const visto = new Set<string>();
         const olho = world.afterEvents.entitySpawn.subscribe((ev) => {
           try {

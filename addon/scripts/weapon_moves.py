@@ -310,3 +310,7 @@ HOLDS["k_charge"] = HOLDS["s_charge"]
 # técnicas do arsenal (0.13.34): art/blockbench/player_anims_arsenal.bbmodel
 for _n, _L in {"s_rosa": 2.30, "a_bafo": 2.45, "d_reflexo": 1.75, "h_nevasca": 2.00, "m_gigante": 2.05, "sp_dragao": 1.55, "t_abismo": 2.15, "g_tocata": 2.30}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
+# espadona (0.13.35): art/blockbench/player_anims_{espadona,cinzas5}.bbmodel
+for _n, _L in {'gs_c1': 1.04, 'gs_c2': 1.06, 'gs_fin': 1.5, 'gs_heavy': 1.52, 'gs_run': 1.14, 'gs_dodge': 0.84, 'gs_charged': 1.66, 'arte_muralha': 2.95, 'arte_rebatida': 1.42, 'arte_enterro': 1.6, 'arte_teimosia': 1.35, 'arte_horizonte': 2.35, 'arte_ariete': 1.6, 'gs_tumulo': 2.4, 'gs_eclipse': 2.95}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])
+HOLDS["gs_charge"] = HOLDS["s_charge"]

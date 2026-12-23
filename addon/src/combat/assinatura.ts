@@ -29,6 +29,8 @@ const ESPELHO: RGBA = [0.86, 0.76, 1, 1];
 const GELO: RGBA = [0.72, 0.94, 1, 1];
 const PEDRA: RGBA = [0.5, 0.52, 0.46, 1];
 const MAR: RGBA = [0.4, 0.92, 0.88, 1];
+const ESPECTRO: RGBA = [0.45, 0.95, 0.9, 1];
+const COROA: RGBA = [1, 0.78, 0.36, 1];
 const RUNA: RGBA = [0.2, 0.85, 1, 1];
 const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
 
@@ -98,6 +100,33 @@ export const ASSINATURA: Record<string, Assinatura> = {
       if (fim) vfx(d, "funil", chao, f, { tam: 0.7 });
       fx(d, "fendas:burst", em(chao, 0, 1.1, 0), { color: [0.85, 1, 0.96, 1], count: 14, speed: 5, size: 0.07 });
       sound(d, "mob.breeze.wind_burst", chao, 0.6, 1.4);
+    },
+  },
+  // ---- espadonas (0.13.35) ----
+  "fendas:epitafio": {
+    fio: "fio_espectro", corte: "corte_espectro", cor: ESPECTRO, luz: 4,
+    aura: (draw, pos) => draw("fendas:mote", pos, { color: ESPECTRO, count: 1, size: 0.05, speed: 0.25, life: 0.9 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "onda_espectro", em(chao, 0, 0.06, 0), f, { tam: forte ? 1.2 : 0.8 });
+      for (const s of forte ? [-1, 0, 1] : [0]) vfx(d, "lapide", em(chao, f.x * (s ? 1 : 1.8) + f.z * s * 1.9, 0, f.z * (s ? 1 : 1.8) - f.x * s * 1.9), f, { tam: s ? 0.6 : 0.8 });
+      fx(d, "fendas:shards", em(chao, 0, 0.3, 0), { color: PEDRA, count: 18, speed: 6, size: 0.16 });
+      sound(d, "mace.heavy_smash_ground", chao, 0.7, 0.7);
+      sound(d, "block.bell.hit", chao, 0.5, 0.5);
+    },
+  },
+  "fendas:sol_morto": {
+    fio: "fio_coroa", corte: "corte_coroa", cor: COROA, luz: 8,
+    aura: (draw, pos) => draw("fendas:embers", pos, { color: COROA, count: 1, size: 0.06, radius: 0.14 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "onda_coroa", em(chao, 0, 0.06, 0), f, { tam: forte ? 1.2 : 0.8 });
+      vfx(d, "sol_negro", em(chao, 0, 1.4, 0), f, { tam: forte ? 0.55 : 0.35 });
+      vfx(d, "pilar_coroa", chao, f, { tam: forte ? 0.8 : 0.5 });
+      fx(d, "fendas:embers", em(chao, 0, 0.8, 0), { color: COROA, count: 14, radius: 1.1, size: 0.1 });
+      sound(d, "mob.blaze.shoot", chao, 0.7, 0.45);
     },
   },
   // ---- arsenal (0.13.34) ----

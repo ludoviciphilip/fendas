@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 13, 34]
+VERSION = [0, 13, 35]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -99,6 +99,8 @@ ITEMS = {
     "punho_colosso": ("Punho do Colosso", 1, {**WEAPON(10, "sword", 1600), "minecraft:rarity": "epic"}),
     "espinha_dragao": ("Espinha do Dragão", 1, {**WEAPON(10, "sword", 1400), "minecraft:rarity": "epic"}),
     "coral_abissal": ("Coral Abissal", 1, {**WEAPON(9, "sword", 1400), "minecraft:rarity": "epic"}),
+    "epitafio": ("Epitáfio", 1, {**WEAPON(13, "sword", 1700), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
+    "sol_morto": ("Sol Morto", 1, {**WEAPON(12, "sword", 1700), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "dawn_mace": ("Maça da Aurora", 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"}),
 }
 # adaga e alabarda (0.13.19): material -> (nome, dano da espada, durabilidade, ingrediente)
@@ -109,7 +111,7 @@ MATERIAIS = {
     "netherite": ("Netherite", 9, 2032, {"item": "minecraft:netherite_ingot"}),
 }
 for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
-    for _arma, _n, _d in (("adaga", "Adaga", -2), ("alabarda", "Alabarda", 1), ("maca", "Maça", 1), ("katana", "Katana", 0)):
+    for _arma, _n, _d in (("adaga", "Adaga", -2), ("alabarda", "Alabarda", 1), ("maca", "Maça", 1), ("katana", "Katana", 0), ("espadona", "Espadona", 2)):
         _tags = ["minecraft:is_sword"] + (["minecraft:transformable_items"] if _m == "diamante" else [])
         _rep = {"items": [_ing["item"] if "item" in _ing else {"tags": f"q.any_tag('{_ing['tag']}')"}], "repair_amount": round(_dur / 4)}
         ITEMS[f"{_arma}_{_m}"] = (f"{_n} de {_nome}", 1, {**WEAPON(_dano + _d, "sword", _dur), "minecraft:rarity": "common", "minecraft:repairable": {"repair_items": [_rep]},
@@ -164,7 +166,7 @@ def receita_arma(rid, padrao, ing):
         "key": {"M": ing, "S": {"item": "minecraft:stick"}}, "unlock": [{"item": "minecraft:stick"}], "result": {"item": f"fendas:{rid}", "count": 1}}})
 
 for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
-    for _arma, _padrao in (("adaga", [" M", "S "]), ("alabarda", ["MM ", "MSM", " S "]), ("maca", ["MMM", "MSM", " S "]), ("katana", ["  M", " M ", "S  "])):
+    for _arma, _padrao in (("adaga", [" M", "S "]), ("alabarda", ["MM ", "MSM", " S "]), ("maca", ["MMM", "MSM", " S "]), ("katana", ["  M", " M ", "S  "]), ("espadona", ["MMM", "MMM", " S "])):
         if _m != "netherite":
             receita_arma(f"{_arma}_{_m}", _padrao, _ing)
             continue
