@@ -29,5 +29,7 @@ for n, a in D["animations"].items():
 P = json.loads((BP / "entities/player.json").read_text())["minecraft:entity"]["description"]["properties"]
 for q in set(re.findall(r"query\.property\('([^']+)'\)", json.dumps(D) + "".join(json.dumps(rcs[r]) for r in usados if r in rcs))):
     if not P.get(q, {}).get("client_sync"): erros.append(f"propriedade {q} não chega ao cliente")
+saia = {a[:-5] for a in anims if a.startswith("animation.fendas.") and a.endswith("_saia")}
+if len(saia) < 100 or saia - anims: erros.append(f"clipes de saia: {len(saia)}, órfãos {sorted(saia - anims)[:3]}")
 if erros: sys.exit("JOGADOR QUEBRADO:\n  " + "\n  ".join(erros))
 print("jogador ok:", len(usados), "desenhos,", len(D["geometry"]), "geometrias")

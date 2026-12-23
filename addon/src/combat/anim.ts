@@ -39,6 +39,7 @@
 import { Entity, Player, system } from "@minecraft/server";
 import { ANIM_TICKS } from "./blade_paths";
 import { anim as rawAnim } from "../core/util";
+import { CLIPES_SAIA, SAIAS_LONGAS } from "../realm/armaduras_dados";
 
 // Mantido em sincronia com ACTS em scripts/gen_player_anims.py — a ordem
 // É o índice usado na entity property `fendas:act` (int). "none" = 0.
@@ -118,6 +119,13 @@ export function isAnimEnabled(p: Player): boolean {
 export const lastAct = new Map<string, string>(); // para testes
 /** ação em curso por jogador (para a postura não atropelar o golpe e a aura seguir a lâmina) */
 export const actNow = new Map<string, { name: string; start: number; until: number }>();
+/** com vestido longo, o golpe usa a versão de passo curto: as pernas ficam dentro do pano */
+export function clipeDe(p: Player, name: string): string {
+  try {
+    if (CLIPES_SAIA.has(name) && SAIAS_LONGAS.has(p.getProperty("fendas:arm_calca") as number)) return `${name}_saia`;
+  } catch {}
+  return name;
+}
 export function playAct(e: Entity, name: ActName | string) {
   if (!(e instanceof Player)) {
     rawAnim(e, name);
@@ -128,7 +136,7 @@ export function playAct(e: Entity, name: ActName | string) {
   const t = system.currentTick;
   actNow.set(e.id, { name, start: t, until: t + (ANIM_TICKS[name] ?? 14) });
   try {
-    e.runCommand(`playanimation @s animation.fendas.${name} none 0.12 "query.any_animation_finished" fendas_act`);
+    e.runCommand(`playanimation @s animation.fendas.${clipeDe(e, name)} none 0.12 "query.any_animation_finished" fendas_act`);
   } catch {}
 }
 /** postura em loop no mesmo canal (substituída por qualquer golpe; volta depois dele) */
@@ -136,6 +144,6 @@ export function playHold(p: Player, name: string) {
   if (!isAnimEnabled(p)) return;
   try {
     if (name === "none") p.runCommand(`playanimation @s animation.fendas.clear none 0.3 "query.any_animation_finished" fendas_act`);
-    else p.runCommand(`playanimation @s animation.fendas.${name} none 0.25 "query.is_sleeping || query.is_riding || query.is_swimming || query.is_gliding" fendas_act`);
+    else p.runCommand(`playanimation @s animation.fendas.${clipeDe(p, name)} none 0.25 "query.is_sleeping || query.is_riding || query.is_swimming || query.is_gliding" fendas_act`);
   } catch {}
 }

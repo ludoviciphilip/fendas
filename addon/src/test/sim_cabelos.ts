@@ -1,5 +1,6 @@
 /** Cabelos: propriedades, povos sem cabelo e saída da armadura sem mexer nela. Roda dentro de fendas:simarmaduras */
 import { Player, system } from "@minecraft/server";
+import { clipeDe } from "../combat/anim";
 import { getData } from "../core/data";
 import { log } from "../core/util";
 import { atualiza, kitArmaduras } from "../realm/armaduras";
@@ -32,7 +33,12 @@ export async function simCabelos(p: Player): Promise<number> {
   kitArmaduras(p, "rei_sitiado", "f");
   await wait(6);
   check("armadura e cabelo convivem", p.getProperty("fendas:arm_elmo") === 26 && p.getProperty("fendas:cabelo") === 2, `${p.getProperty("fendas:arm_elmo")} ${le()}`);
+  check("vestido longo troca o golpe pela versão de passo curto", clipeDe(p, "s_c1") === "s_c1_saia" && clipeDe(p, "hold_s_guard") === "hold_s_guard", clipeDe(p, "s_c1"));
+  kitArmaduras(p, "cacador", "f");
+  await wait(6);
+  check("saia curta usa o golpe normal", clipeDe(p, "s_c1") === "s_c1", clipeDe(p, "s_c1"));
   comandoCabelo(p, "skin");
+  await wait(2); // a propriedade só muda no tick seguinte
   check("volta para o da skin", p.getProperty("fendas:cabelo") === 0, le());
   Object.assign(d, { race: antes.race, cabelo: antes.cabelo, cabeloCor: antes.cor, corpo: undefined, corte: undefined });
   atualiza(p);

@@ -82,6 +82,30 @@ def icone(geo, cor, peca):
     return s
 
 
+def clipes_de_saia():
+    """golpes e esquivas para quem usa vestido longo: braço, tronco e tempo iguais, perna dentro do pano. O /playanimation passa por cima de
+    arm_passada, então o limite precisa estar no próprio clipe; combat/anim.ts troca o nome"""
+    def nums(v, i=0):
+        if isinstance(v, dict): return [x for c, q in v.items() if c != "lerp_mode" for x in nums(q)]
+        return [abs(float(x)) for x in v if isinstance(x, (int, float)) or str(x).lstrip("-").replace(".", "", 1).isdigit()] if isinstance(v, list) else []
+    def vezes(v, k):
+        if isinstance(v, dict): return {c: q if c == "lerp_mode" else vezes(q, k) for c, q in v.items()}
+        if isinstance(v, list): return [round(x * k, 2) if isinstance(x, (int, float)) else (f"{float(x) * k:.2f}" if x.lstrip("-").replace(".", "", 1).isdigit() else f"({x}) * {k:.3f}") for x in v]
+        return v
+    R = {}
+    for f in ("fendas_player_acts", "fendas_player"):
+        for n, a in json.loads((RP / f"animations/{f}.animation.json").read_text())["animations"].items():
+            m = max([x for b in ("rightLeg", "leftLeg") for x in nums(a.get("bones", {}).get(b, {}).get("rotation", []))] or [0])
+            if m <= kit.GOLPE or n in R: continue
+            a = json.loads(json.dumps(a)); k = kit.GOLPE / m
+            for b in ("rightLeg", "leftLeg"):
+                for canal in ("rotation", "position"):
+                    if canal in a["bones"].get(b, {}): a["bones"][b][canal] = vezes(a["bones"][b][canal], k)
+            R[n] = a
+    (RP / "animations/fendas_player_saia.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": {n + "_saia": a for n, a in R.items()}}, separators=(",", ":")) + "\n")
+    return [n.split("animation.fendas.")[1] for n in R]
+
+
 def saia_molang(A, passo):
     """a saia abre com o giro real da perna direita (o mesmo de arm_passada), e não com a velocidade: a perna chega ao máximo já andando devagar"""
     L = f"math.clamp(variable.tcos0 * 0.49, -{passo}.0, {passo}.0)"; r = {}
@@ -89,10 +113,10 @@ def saia_molang(A, passo):
     for n, d in A.faixas()[1].items():
         if d["tipo"] == "gira":
             frente = "_f_" in n; meu = "<" if (d["lado"] == "r") == frente else ">"
-            v = f"math.max(0.0, math.abs({L}) * ({L} {meu} 0.0 ? 1.0 : 0.7) - {math.degrees((d['z'] - kit.PE) / 12):.2f})"
+            v = f"math.max(0.0, math.abs({L}) * ({L} {meu} 0.0 ? 1.0 : 0.7) - {math.degrees((d['z'] - A.pe) / 12) - kit.GOLPE:.2f})"
             r[n] = {"rotation": [f"{parado} ? 0.0 : {'-' if frente else ''}{v}", 0, 0]}
         else:
-            r[n] = {"scale": [1.0, 1.0, f"{parado} ? 1.0 : math.max(1.0, ({d['h']:.2f} * math.sin(math.abs({L})) + {kit.PE}) / {d['z']:.2f})"]}
+            r[n] = {"scale": [1.0, 1.0, f"{parado} ? 1.0 : math.max(1.0, ({d['h']:.2f} * math.sin(math.abs({L}) + {kit.GOLPE}) + {A.pe:.2f}) / {d['z']:.2f})"]}
     return r
 
 
@@ -217,6 +241,8 @@ def main():
     (ADDON / "src/realm/armaduras_dados.ts").write_text(
         "// Gerado por scripts/gen_armaduras.py. Não editar.\nexport type Peca = \"elmo\" | \"peito\" | \"calca\" | \"bota\";\n"
         f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number; fem?: number[] }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
+        f"/** números de fendas:arm_calca com saia até o chão, e os clipes que têm versão de passo curto (<nome>_saia) */\nexport const SAIAS_LONGAS = new Set<number>({json.dumps(longos)});\n"
+        f"export const CLIPES_SAIA = new Set<string>({json.dumps(clipes_de_saia())});\n"
         f"export const MATERIAIS_CHEFE: Record<string, {{ nome: string; chefe: string }}> = {json.dumps(M, ensure_ascii=False, indent=2)};\n")
     print("armaduras:", ", ".join(todos), "| femininas:", ", ".join(fem), "| brilho:", brilham)
 

@@ -21,7 +21,7 @@ OSSOS = {"root": (None, [0, 0, 0]), "waist": ("root", [0, 12, 0]), "body": ("wai
          "cauda": ("body", [0, 12.5, 2.6])}  # cauda: pano longo atrás, da cintura ao chão (cortes femininos)
 
 
-PE = 3.2   # do eixo da perna à ponta da bota, com folga
+FOLGA, GOLPE = .45, 5   # da bota ao pano; graus que a perna ainda abre nos golpes e esquivas com vestido longo (gen_armaduras.clipes_de_saia)
 SAIA_CURTA = {"cacador_f"}   # cortes femininos em que cada lado da saia acompanha a perna
 
 
@@ -224,8 +224,18 @@ class Armadura:
             if longo and (hi[2] < 0 or lo[2] > 0): n, tipo = f"pano_{'f' if hi[2] < 0 else 't'}_{l}", "gira"
             else: n, tipo = f"anel_{min(4, max(0, int((13 - (lo[1] + hi[1]) / 2) / 2.6)))}_{l}", "estica"
             d = F.setdefault(n, dict(tipo=tipo, lado=l, pai=c["osso"], h=0, zs=[]))
-            d["h"] = max(d["h"], 12 - lo[1]); d["zs"] += [float(abs(v)) for v in (lo[2], hi[2]) if abs(v) > 1.5]; dono[i] = n
-        for d in F.values(): d["z"] = float(np.percentile(d.pop("zs") or [4], 50))
+            d["h"] = max(d["h"], 12 - lo[1]); dono[i] = n
+            larg = min(hi[0], 4.2) - max(lo[0], -4.2)                                   # só o pano que passa na frente ou atrás das pernas
+            if larg > .3: d["zs"] += [(float(abs(v)), larg, v < 0) for v in (lo[2], hi[2]) if abs(v) > 1.5]
+        def fora(zs):   # face de fora do pano: a profundidade que cobre 60% da largura, sem contar enfeite saliente
+            s = 0
+            for z, l, _ in sorted(zs, reverse=True):
+                s += l
+                if s >= .4 * sum(q[1] for q in zs) / 2: return z
+            return 9.0
+        for d in F.values():
+            zs = d.pop("zs"); lados = [q for q in ([a for a in zs if a[2]], [a for a in zs if not a[2]]) if q]
+            d["z"] = min(map(fora, lados), default=9.0)
         # os dois lados do mesmo anel abrem igual, ou a emenda aparece
         for n, d in F.items():
             o = F.get(n[:-1] + ("l" if n[-1] == "r" else "r"))
@@ -238,14 +248,19 @@ class Armadura:
         self._faixas = dono, F
         return self._faixas
 
+    @property
+    def pe(self):
+        """do eixo da perna à ponta da bota deste conjunto, com folga"""
+        return max(2.6, max((-c["de"][2] for c in self.cubos if c["osso"] in ("rightLeg", "leftLeg") and c["de"][1] < 4), default=0)) + FOLGA
+
     def abre(self, perna, desvira=0.0):
         """pose da saia para a prévia; `perna` = giro da perna direita. Mesma conta de gen_armaduras.saia_molang"""
-        s = math.sin(math.radians(abs(perna))); pose = {o: (desvira, 0, 0) for o in ("saia_r", "saia_l")}
+        PE = self.pe; s = math.sin(math.radians(abs(perna) + GOLPE)); pose = {o: (desvira, 0, 0) for o in ("saia_r", "saia_l")}
         for n, d in self.faixas()[1].items():
             meu = perna if d["lado"] == "r" else -perna
             if d["tipo"] == "gira":
                 frente = "_f_" in n; k = 1 if (meu < 0) == frente else .7
-                g = max(0, abs(perna) * k - math.degrees((d["z"] - PE) / 12)); pose[n] = (-g if frente else g, 0, 0)
+                g = max(0, abs(perna) * k + GOLPE - math.degrees((d["z"] - PE) / 12)); pose[n] = (-g if frente else g, 0, 0)
             else: pose[n] = (0, 0, 0, 1, 1, 1 + max(0, (d["h"] * s + PE) / d["z"] - 1))
         return pose
 
@@ -331,6 +346,10 @@ def carrega(nome):
     import importlib.util
     s = importlib.util.spec_from_file_location("arm_" + nome, Path(__file__).with_name(nome + ".py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
     A = Armadura(nome); m.monta(A)
+    if A.saia_inteira:   # bico comprido fura a barra: o que passa de 2.6 à frente fica com 35%
+        curto = lambda z: z if z > -2.6 else -2.6 + (z + 2.6) * .35
+        for c in A.cubos:
+            if c["osso"] in ("rightLeg", "leftLeg") and c["de"][1] < 4 and c["de"][2] < -2.6: c["de"][2], c["ate"][2] = curto(c["de"][2]), max(curto(c["ate"][2]), curto(c["de"][2]) + .1)
     assert {"capa", "cauda"} - {c["osso"] for c in A.cubos if c["peca"] == "peito"}, f"{nome}: capa dividida entre `capa` e `cauda` se parte ao andar"
     return A
 
