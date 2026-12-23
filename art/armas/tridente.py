@@ -1,10 +1,10 @@
 #!/usr/bin/python3
-"""Tridente comum (concept armas2 tipo_tridente) em pixels, na escala da lança: ferro com leve tom de mar.
+"""Tridente comum (concept armas2 tipo_tridente) em pixels, na escala da lança: ferro cinza com um leve tom de mar.
 Escreve tridente_{frente,costas}.png; rodar de novo desfaz retoques à mão."""
 import numpy as np
 from pathlib import Path
 from PIL import Image
-from materiais import h, rampa
+from materiais import h
 from machado import COURO, MADEIRA
 
 P = Path(__file__).parent
@@ -13,20 +13,19 @@ P = Path(__file__).parent
 FORMATO = {"tridente": dict(W=31, H=117, eixo=15, punho=90, ponta=27.9,
                             esp={"f": .7, "b": 1.4, "s": 1.0, "h": 1.3, "a": 2.0, "g": 2.4, "t": 1.7, "o": 2.8, "c": 1.7, "l": 2.1, "p": 2.6, "r": 2.8, "R": 2.8})}
 
-LAMINA = (h("45544f 61726c 7f928b 9db0a8 bccdc5"), h("d3e0da eaf4ef"))   # aço esverdeado; fio
-FERRAGEM = h("34413e 4f5e59 6b7c76 8d9f98")
-CONTORNO = (38, 48, 46)
-REBITE = [(196, 214, 206), (74, 88, 84)]
+LAMINA = (h("494f52 666d70 858d8f a8afb0 c6cccc"), h("d9dedf f0f4f3"))   # ferro cinza, um fio de verde-azulado; fio
+FERRAGEM = h("454a4d 62696c 858c8e adb4b5")
+CONTORNO = (40, 43, 46)
+REBITE = [(205, 211, 211), (78, 84, 86)]
 
-# chifre da esquerda, linha a linha: (x0, x1); o bico vira para fora e os degraus vêm do concept
-CHIFRE = {
-    10: (0, 2), 11: (0, 4), 12: (1, 5), 13: (2, 5), 14: (2, 5), 15: (2, 6), 16: (2, 6), 17: (3, 7), 18: (3, 7), 19: (4, 8), 20: (3, 8),
-    21: (3, 8), 22: (4, 8), 23: (4, 8), 24: (4, 8), 25: (4, 8), 26: (4, 8), 27: (3, 7), 28: (3, 7), 29: (2, 6), 30: (1, 6), 31: (0, 5),
-    32: (0, 5), 33: (0, 5), 34: (0, 6), 35: (1, 7), 36: (2, 8), 37: (3, 9), 38: (4, 10), 39: (5, 10),
-}
+# chifre da esquerda: blocos empilhados (y0, y1, x0, x1), de cima para baixo; cada um tem luz própria, como os degraus do concept
+CHIFRE = [(10, 11, 0, 2), (12, 14, 1, 4), (15, 18, 2, 6), (19, 22, 3, 8), (23, 26, 4, 8), (27, 29, 2, 7), (30, 33, 0, 5), (34, 36, 1, 7), (37, 39, 4, 10)]
+
+# couro (10 linhas x 5): voltas que descem ora para um lado, ora para o outro; 3 luz, 2 couro, 1 sombra, 0 vinco
+CRUZ = ["00111", "33001", "22300", "12223", "11122", "11100", "10033", "00322", "32221", "22111"]
 
 
-def forma(arma="tridente"):
+def forma(arma="tridente", blocos=None):
     F = FORMATO[arma]
     W, H, E = F["W"], F["H"], F["eixo"]
     G = [["."] * W for _ in range(H)]
@@ -43,8 +42,11 @@ def forma(arma="tridente"):
         m = 0 if y < 2 else 1 if y < 5 else 2 if y < 9 else 3
         for x in range(E - m, E + m + 1): G[y][x] = "f" if m and abs(x - E) == m else "b"
         if y > 8: G[y][E] = "s"
-    for y, (a, b) in CHIFRE.items():
-        par(y, y, a, b, "h")
+    for n, (y0, y1, x0, x1) in enumerate(CHIFRE):
+        par(y0, y1, x0, x1, "h")
+        if blocos is not None:
+            for y in range(y0, y1 + 1):
+                for x in range(x0, x1 + 1): blocos[y, x], blocos[y, 2 * E - x] = n, n
     par(34, 37, 9, 10, "t")                                   # travessa
     for y in range(32, 40):                                   # anel inclinado abraçando a raiz do chifre
         x = 5 + (y - 31) // 3
@@ -56,9 +58,7 @@ def forma(arma="tridente"):
     cx(47, 50, 12, 18, "g")
     cx(51, 109, 14, 16, "c")
     cx(77, 82, 12, 18, "g")                                   # braçadeira
-    cx(85, 105, 13, 17, "l")
-    for y in (88, 94, 100):                                   # voltas salientes do couro
-        cx(y, y + 1, 12, 17, "l"); cx(y + 2, y + 2, 13, 18, "l")
+    cx(85, 105, 13, 17, "l")                                  # couro: largura igual de cima a baixo
     cx(108, 109, 13, 17, "p"); cx(110, 116, 11, 19, "p"); cx(115, 116, 12, 18, "p"); G[116][12] = G[116][18] = "."
     for y, x in ((35, E - 1), (79, E - 1), (112, E - 1)):
         G[y][x], G[y][x + 1], G[y + 1][x], G[y + 1][x + 1] = "r", "r", "r", "R"
@@ -66,23 +66,20 @@ def forma(arma="tridente"):
 
 
 def pinta(arma="tridente"):
-    G = forma(arma)
+    blocos = {}
+    G = forma(arma, blocos)
     H, W, E = len(G), len(G[0]), FORMATO[arma]["eixo"]
     O = np.zeros((H, W, 4), np.uint8)
+    em = lambda x, y: G[y][x] if 0 <= y < H and 0 <= x < W else "."
     for y in range(H):
         for x in range(W):
             k = G[y][x]
             if k == ".": continue
-            em = lambda dx, dy: G[y + dy][x + dx] if 0 <= y + dy < H and 0 <= x + dx < W else "."
-            sobe, desce, esq, dir_ = (em(0, -1) != k, em(0, 1) != k, em(-1, 0) != k, em(1, 0) != k)
+            sobe, desce, esq, dir_ = (em(x, y - 1) != k, em(x, y + 1) != k, em(x - 1, y) != k, em(x + 1, y) != k)
             if k == "c":
                 c = MADEIRA[3 if x == 14 else 1 if x == 16 else 2]
-                if (y * 3 + x * 7) % 23 == 0 or y in (50, 76 + 7, 106): c = MADEIRA[0]
-            elif k == "l":                                    # tiras cruzadas: cada volta desce para um lado, com vinco escuro
-                volta, v = divmod(y - 85, 6)
-                q = (v - ((x - 13) if volta % 2 else (17 - x)) // 2) % 6
-                c = COURO[0] if q == 0 else COURO[3] if q == 1 else COURO[2] if q < 4 else COURO[1]
-                if dir_: c = COURO[0]
+                if (y * 3 + x * 7) % 23 == 0 or y in (50, 83, 106): c = MADEIRA[0]
+            elif k == "l": c = COURO[int(CRUZ[(y - 85) % 10][x - 13])]
             elif k in "rR": c = REBITE[k == "R"]
             elif k == "f": c = LAMINA[1][0] if x < E else LAMINA[0][2]
             elif k == "s": c = LAMINA[0][1]
@@ -90,19 +87,27 @@ def pinta(arma="tridente"):
                 c = LAMINA[0][3 if x < E else 2]
                 if sobe: c = LAMINA[1][0]
                 if desce: c = LAMINA[0][0]
+            elif k == "h":                                    # três tons em faixas verticais; só o degrau exposto pega luz
+                a = x
+                while em(a - 1, y) == "h": a -= 1
+                z = x
+                while em(z + 1, y) == "h": z += 1
+                c = LAMINA[0][3 if x - a < 2 else 1 if z - x < 2 else 2]
+                if em(x, y - 1) == ".": c = LAMINA[0][4]
+                elif em(x, y + 1) == ".": c = LAMINA[0][0]
+                elif blocos.get((y - 1, x), blocos[y, x]) != blocos[y, x] and x - a < 3: c = LAMINA[0][4]   # quina do bloco de baixo
+                elif blocos.get((y + 1, x), blocos[y, x]) != blocos[y, x] and z - x < 3: c = LAMINA[0][0]   # sombra sob o degrau
             else:                                             # ferro: luz em cima e à esquerda, contorno escuro embaixo e à direita
-                cor = LAMINA[0] if k == "h" else FERRAGEM
-                t = len(cor) - 3                              # tom médio
-                if sobe or esq: t += 1
-                if desce or dir_: t = 0 if k != "h" else 1
-                if k == "h" and (em(1, 0) == "." and x > E or em(-1, 0) == "." and x > E): t = 1
-                c = cor[t]
+                t = 1
+                if sobe or esq: t = 2
+                if desce or dir_: t = 0
+                c = FERRAGEM[t]
                 if desce and dir_: c = CONTORNO
                 if k == "a" and (sobe or desce): c = CONTORNO if desce else FERRAGEM[3]
                 if k == "a" and (esq or dir_): c = CONTORNO
                 if k == "o": c = CONTORNO if desce or dir_ else FERRAGEM[3] if sobe or esq else FERRAGEM[2]
                 if k == "g" and (desce or dir_): c = CONTORNO
-                if k == "t": c = FERRAGEM[0] if desce or dir_ or em(0, -1) in "go" else FERRAGEM[2 if sobe or esq else 1]
+                if k == "t": c = FERRAGEM[0] if desce or dir_ or em(x, y - 1) in "go" else FERRAGEM[2 if sobe or esq else 1]
             O[y, x] = [*c, 255]
     Image.fromarray(O).save(P / f"{arma}_frente.png")
     Image.fromarray(O[:, ::-1]).save(P / f"{arma}_costas.png")
