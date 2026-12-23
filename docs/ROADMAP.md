@@ -210,7 +210,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Todo golpe comum varre a frente. Seis Cinzas (`addon/src/classes/espadona.ts`) e duas especiais: Epitáfio (Castelo em Ruínas) e Sol Morto (Mina do Deserto).
 - **Decisões do Luis (2026-12-23):** especiais garantidas na primeira vitória e 35% depois: fica. A explosão final do Rei pode matar de uma vez.
   Próxima etapa: armaduras. Feixe verde-azulado no portal da Cripta de Neve: feito (`FEIXES`). Sem backup diário nem início automático do servidor de
-  teste, porque o mundo é descartável. `docs/CHEFES.md` ainda em leitura.
+  teste, porque o mundo é descartável. `docs/CHEFES.md` lido e aprovado inteiro (2026-12-23); falta ele testar o Rei Sitiado.
 - **Armaduras, aprovado pelo Luis (2026-12-23):** 16 conjuntos, alvos em `docs/concept/armaduras/escolhidas/`. Caçador do Crepúsculo = máscara da esquerda
   no corpo do centro. Habilidade só com as quatro peças; aparência livre (veste um conjunto, mostra outro). Chefe de área entrega um material próprio
   e o ferreiro faz as peças; as armas continuam caindo direto.
@@ -222,7 +222,8 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Tom: glamour sombrio. Dez especiais primeiro, comuns depois. Escolhas dela (folhas `docs/concept/folha_armaduras_f_{1,2,3}.jpg`, alvos em
   `docs/concept/armaduras_f/escolhidas/`): Rosa Negra centro, Samurai direita, Sol Morto esquerda, Penitente centro, Inverno esquerda, Dragão direita
   (figura de costas, com a asa de osso; frente tirada do centro), Caçadora esquerda, Pistoleira centro, Colosso centro. Rainha Sitiada em duas versões:
-  esquerda como padrão e direita como segunda aparência do mesmo conjunto. Em aberto: cabelo da armadura ou da skin.
+  esquerda como padrão e direita como segunda aparência do mesmo conjunto. Cabelo: fica o da skin (Luis, 2026-12-23); só a peça da cabeça é desenhada.
+  Em aberto: frente do Dragão (padrão: caveira como meia máscara, tirada do centro).
 - **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.

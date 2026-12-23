@@ -21,7 +21,7 @@ Modelo: Rei Sitiado (`addon/src/boss/rei_sitiado.ts`, teste `fendas:simrei`).
 | 2, até 33% | Você luta sem parar no lugar? | Pedras do cerco, onda que se pula, salto, investida dupla |
 | 3 | Quem você ataca primeiro? | Guardas que cortam o dano pela metade, investida tripla, três cortes, explosão final |
 
-## Próximos (proposta, ainda sem aprovação)
+## Próximos (aprovados pelo Luis em 2026-12-23: "Li e adorei TUDO!!!")
 | Chefe | Ideia central | Fase que muda tudo |
 |---|---|---|
 | Capitão Bandido | Duelo sujo, rápido, com fintas | Joga areia e luta em dupla com um arqueiro que muda de telhado |
