@@ -308,7 +308,7 @@ Ele não comentou item por item. A falha única da Flecha Estelar no teste autom
 - [ ] Ferreiro, "Mudar aparência": trocar corpo, corte e vestido; sair e entrar de novo.
 - [ ] Personagem novo: "Quem é você?" aparece antes do povo.
 
-## 0.13.41: saias e capas inteiras, Flecha Estelar (em teste na cópia)
+## 0.13.41: saias e capas inteiras, Flecha Estelar (no servidor de teste desde 23/12, 17h58)
 Retorno do Luis na 0.13.40: saias longas se partiam ao andar; capa do Sol Morto se partia ao andar e voar.
 - [ ] Saias longas inteiras andando, correndo, agachando, montado e voando. O pé fura o pano em golpes?
 - [ ] Capa do Sol Morto (`sol_morto f`) e da Rainha de gala (`rei_sitiado f`) inteiras andando e voando.
