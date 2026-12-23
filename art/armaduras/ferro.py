@@ -44,6 +44,7 @@ def monta(A):
     # ---- saia: malha, abas de placa e o resto do tabardo, preso às pernas
     c("calca", "body", (-4.4, 11.6, -2.5), (4.4, 13.2, 2.5), forro)
     p("calca", "rightLeg", (-4.3, 4.6, -2.4), (-.02, 12.1, 2.4), malha("56565a"))
+    p("calca", "rightLeg", (-4.2, .4, -2.3), (-.05, 4.6, 2.3), forro)
     p("calca", "saia_r", (-5.1, 7.6, -2.6), (-4.4, 12.6, 2.6), aco, [0, 0, -7], [-4.4, 12.6, 0])
     saia = rasgado(desenho([l[:7] for l in TABARDO[4:]], T), 6, 9)
     for z in ((-3.3, -2.8), (2.8, 3.3)):

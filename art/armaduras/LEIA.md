@@ -8,6 +8,7 @@ Amostre a paleta nas imagens. A silhueta e os três traços mais marcantes têm 
 
 - **Quatro peças que funcionam sozinhas:** elmo, peito (tronco, ombros, braços, capa), calca (cintura, abas, coxas), bota (joelho para baixo). O jogador pode
   misturar conjuntos, então nenhuma peça pode depender de outra para tapar um buraco. Cinto alto é do peito; saia e abas são da calca.
+- **Calça cobre a perna até y .4** (forro liso a .3 do corpo), senão a roupa da skin aparece entre as botas.
 - **Volume:** camadas sobrepostas com degraus de .4 a 1.5 px. 45 a 90 caixas por conjunto (Switch 2). Textura de até 256.
 - **Nada na mesma altura:** duas faces no mesmo plano piscam. Deixe pelo menos .1 entre elas, e .3 entre a peça e o corpo.
 - **Movimento:** saia e abas em `saia_r`/`saia_l`, capa em `capa` (o jogo balança). Nada longo e rígido preso ao `body` abaixo de y 11, ou as pernas atravessam.
