@@ -131,6 +131,7 @@ async function run() {
         const dano = antes - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
         const d1 = e.isValid ? Math.hypot(e.location.x - q.location.x, e.location.z - q.location.z) : 0;
         caras.push(`${id} ${dano.toFixed(1)}`);
+        if (id === "lamina_vendaval") check("vendaval: os três cortes somam, sem exagero", dano > 7 && dano < 12, dano.toFixed(1));
         check(`cinza ${id}`, dano > 0 && gastou > 0 && max >= 2 && lastAct.get(q.id) === clipe, `dano ${dano.toFixed(1)}, stamina ${gastou}, até ${max} efeitos, ${lastAct.get(q.id)}`);
         if (id === "lanca_gancho") check("gancho: puxa o alvo", d1 < d0 - 1.5, `${d0.toFixed(1)} > ${d1.toFixed(1)}`);
         if (e.isValid) e.remove();

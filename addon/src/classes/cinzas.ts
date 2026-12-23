@@ -239,7 +239,9 @@ def({
     ocupa(p, 20);
     const { dir } = rumo(p);
     vfx(dim, "onda", up(p.location, 0.06), dir, { tam: 0.45 });
-    [4, 8, 13].forEach((t, i) => {
+    // o jogo protege o alvo por meio segundo e só deixa passar o que exceder o último dano: cada corte manda a soma até ali
+    const cortes = new Map<string, number>();
+    [4, 8, 12].forEach((t, i) => {
       const fim = i === 2;
       depois(p, t - 2, () => {
         arranca(p, dir, 0.45, 0);
@@ -251,7 +253,9 @@ def({
       depois(p, t, () => {
         const c = em(p.location, dir.x * 0.6, 0, dir.z * 0.6);
         for (const e of enemiesNear(dim, c, 2.6)) {
-          if (!fere(p, e, d, fim ? 10 : 0)) continue;
+          const n = (cortes.get(e.id) ?? 0) + 1;
+          cortes.set(e.id, n);
+          if (!fere(p, e, d * n, fim ? 10 : 0)) continue;
           fx(dim, "fendas:burst", up(e.location, 1), { color: VENTO, count: fim ? 20 : 10, speed: 5, size: 0.08 });
           sound(dim, "item.trident.hit", e.location, 0.7, 1.3);
         }
@@ -419,8 +423,10 @@ def({
       if (!q) return;
       if (t) {
         const v = norm({ x: p.location.x - t.location.x, y: 0, z: p.location.z - t.location.z });
-        empurra(t, v, 2.2, 0.3);
         fere(p, t, d, 8);
+        // depois do dano: o empurrão dele jogava o alvo para longe e anulava o puxão
+        const falta = Math.max(0, distXZ(p.location, t.location) - 1.8);
+        for (const k of [1, 4]) depois(p, k, () => living(t) && distXZ(p.location, t.location) > 2 && empurra(t, v, Math.min(2.6, 0.32 * falta), 0.28));
         vfx(dim, "corte_aco", q, v, { rola: 15, tam: 0.8 });
         vfx(dim, "broca_aco", q, v, { tam: 0.7 });
         sound(dim, "item.trident.return", q, 1, 1);
