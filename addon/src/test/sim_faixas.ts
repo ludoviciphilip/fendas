@@ -106,7 +106,8 @@ async function run() {
           await wait(14);
           health(p)!.resetToMaxValue();
           const h0 = health(p)!.currentValue;
-          dealDamage(p, dmg / 4, e, "entityAttack");
+          const deu = dealDamage(p, dmg / 4, e, "entityAttack");
+          if (!deu) log("[simfaixas] recusado:", mat, k, "vida", h0, "inimigo vivo", e.isValid && (health(e)?.currentValue ?? 0) > 0, "jogador em", JSON.stringify(p.location), "efeitos", p.getEffects().map((q) => q.typeId + q.amplifier).join());
           const foi = (h0 - (health(p)?.currentValue ?? 0)) * 4;
           (levou[mat || "sem"] ??= []).push(foi);
           e.remove();
