@@ -91,9 +91,9 @@ async function run() {
       // ---- efeitos no caminho não engolem a flecha ----
       {
         inv.clearAll();
-        inv.addItem(new ItemStack("minecraft:arrow", 4));
         const e = await novo(-2);
         await poe("fendas:arco_curto");
+        inv.addItem(new ItemStack("minecraft:arrow", 4));
         olha(e);
         await wait(4);
         for (let z = -8; z < -3; z++) for (const y of [1.2, 1.5, 1.8]) vfx(dim, "lua_cheia", { x: X + 0.5, y: Y + y, z: Z + z }, { x: 0, y: 0, z: 1 });
@@ -188,9 +188,9 @@ async function run() {
       {
         const id = "fendas:arco_longo";
         inv.clearAll();
-        inv.addItem(new ItemStack("minecraft:arrow", 8));
         const e = await novo(-4);
         await poe(id);
+        inv.addItem(new ItemStack("minecraft:arrow", 8));
         olha(e);
         await wait(4);
         const seco = await mede(e, () => soltaFlecha(p, id, 1), 16);
