@@ -106,6 +106,11 @@ def clipes_de_saia():
     return [n.split("animation.fendas.")[1] for n in R]
 
 
+def acende(png):
+    """textura toda emissiva no Vibrant Visuals: sem este arquivo, a parte acesa fica apagada no escuro"""
+    w(png.with_suffix(".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {"color": png.stem, "metalness_emissive_roughness": [0, 255, 255]}})
+
+
 def saia_molang(A, passo):
     """a saia abre com o giro real da perna direita (o mesmo de arm_passada), e não com a velocidade: a perna chega ao máximo já andando devagar"""
     L = f"math.clamp(variable.tcos0 * 0.49, -{passo}.0, {passo}.0)"; r = {}
@@ -136,7 +141,7 @@ def main():
         d = RP / "textures/entity/armaduras"; d.mkdir(parents=True, exist_ok=True); cor.save(d / f"{i}.png")
         D["textures"][f"arm_{i}"] = f"textures/entity/armaduras/{i}"; tex[k] = f"Texture.arm_{i}"
         if br.getbbox():
-            br.save(d / f"{i}_glow.png"); D["textures"][f"arm_{i}_glow"] = f"textures/entity/armaduras/{i}_glow"; luz[k] = f"Texture.arm_{i}_glow"
+            br.save(d / f"{i}_glow.png"); acende(d / f"{i}_glow.png"); D["textures"][f"arm_{i}_glow"] = f"textures/entity/armaduras/{i}_glow"; luz[k] = f"Texture.arm_{i}_glow"
         for p, (nome, slot, mc) in PECAS.items():
             g = A.geometria(p, uv, lado); w(RP / f"models/entity/armaduras/{i}_{p}.geo.json", g)
             D["geometry"][f"arm_{i}_{p}"] = f"geometry.fendas.arm_{i}_{p}"; geos[p][k] = f"Geometry.arm_{i}_{p}"

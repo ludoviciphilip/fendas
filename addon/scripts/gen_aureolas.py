@@ -8,7 +8,7 @@ from PIL import Image
 ADDON = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ADDON.parent / "art/armaduras"), str(ADDON.parent / "art/cabelos"), str(ADDON / "scripts")]
 import kit
-from gen_armaduras import ESPECIAIS, FEMININOS, w
+from gen_armaduras import ESPECIAIS, FEMININOS, acende, w
 from gen_cabelos import ABERTOS, DISCO
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -47,7 +47,7 @@ def main():
         tam = [raio * 1.55, raio * 1.75]; at = Image.new("RGBA", (LADO * 2, LADO + 8))
         at.paste(roda(raio, tam[0], 24, 0, cores), (0, 0)); at.paste(roda(raio, tam[1], 16, 8, cores), (LADO, 0))
         for k, c in enumerate(cores): at.paste(kit.hexc(c) + (255,), (k * 8, LADO, k * 8 + 8, LADO + 8))
-        at.save(RP / f"textures/entity/aureolas/{i}.png")
+        at.save(RP / f"textures/entity/aureolas/{i}.png"); acende(RP / f"textures/entity/aureolas/{i}.png")
         def plano(k, dz):
             a = tam[k]; q = {"uv": [LADO * k, 0], "uv_size": [LADO, LADO]}
             return {"origin": [-a, cy - a, z + dz], "size": [2 * a, 2 * a, 0], "uv": {"north": q, "south": q}}
@@ -71,6 +71,7 @@ def main():
         D["animations"][f"fendas_aur_{i}"] = f"animation.fendas.aur_{i}"; D["scripts"]["animate"].append({f"fendas_aur_{i}": f"!variable.is_first_person && {aqui}"})
     w(RP / "render_controllers/fendas_aureolas.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
     w(RP / "animations/fendas_aureolas.animation.json", {"format_version": "1.8.0", "animations": an})
+    (ADDON / "src/realm/aureolas_dados.ts").write_text(f"// Gerado por scripts/gen_aureolas.py. Não editar.\n/** números de fendas:arm_elmo com auréola: quem usa ilumina em volta */\nexport const AUREOLAS = new Set<number>({json.dumps(sorted(num[i] for i in AUREOLAS))});\n")
     ep.write_text(json.dumps(ent, indent=1)); print("auréolas:", ", ".join(AUREOLAS))
 
 

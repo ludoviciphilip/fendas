@@ -20,6 +20,7 @@ CORTES = {"longo_solto": (1, "Longo solto"), "tranca": (2, "Trança no ombro"), 
 CORES = {"preto": (0, "Preto"), "castanho": (1, "Castanho"), "loiro": (2, "Loiro"), "ruivo": (3, "Ruivo"), "prata": (4, "Prata"),
          "vinho": (5, "Vinho"), "noite": (6, "Azul-noite"), "rosa": (7, "Rosa"), "lilas": (8, "Lilás"), "verde": (9, "Verde")}
 ABERTOS = ("rosa_negra_f", "samurai_lua_f", "sol_morto_f", "catedral_f", "inverno_f", "dragao_f", "pistoleiro_f", "rei_sitiado_f", "rei_sitiado_2_f")
+COM_DISCO = ("sol_morto_f", "catedral_f")
 LARGO, DISCO = 1.12, 2.0   # quanto o elmo aberto alarga; quanto o disco da nuca recua
 
 
@@ -47,11 +48,15 @@ def balanco(A):
     capa = "(" + " || ".join(f"query.property('fendas:arm_peito') == {k}" for k in com_capa) + ")"
     v, olha = "math.clamp(query.modified_move_speed, 0.0, 1.0)", "math.clamp(query.target_x_rotation, -60.0, 60.0)"
     cai = "math.clamp(query.vertical_speed * -2.2, 0.0, 26.0)"
-    B = {"cab_gira": {"rotation": [0, "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65", 0]}}
+    # auréola presa à nuca: o cabelo fica entre a cabeça e o disco, quase sem balançar, e o rabo de cavalo se achata para caber
+    disco = "(" + " || ".join(f"query.property('fendas:arm_elmo') == {FEMININOS[i]}" for i in COM_DISCO) + ")"
+    B = {"cab_gira": {"rotation": [0, f"math.clamp(query.target_y_rotation, -60.0, 60.0) * ({disco} ? -0.15 : -0.65)", 0]}}
+    fundo = max((c["ate"][2] for c in A.cubos if c["osso"] == "cabelo"), default=0)
+    if fundo > 7: B["cab_gira"].update(scale=[1.0, 1.0, f"{disco} ? {6.3 / fundo:.2f} : 1.0"])
     F = A.faixas()[1]
     def cede(n):   # quanto a mecha volta à vertical ao olhar para baixo: só da nuca para baixo, ou ela atravessa a cabeça
         y = F[n]["pivo"][1]; return .9 if y < 26.5 else .4 if y < 31 else 0.0
-    for g, fase in (("mt_l", 0), ("mt_c", 55), ("mt_r", 110), ("mf_l", 30), ("mf_r", 200)):
+    for g, fase in (("mt_l", 0), ("mt_c", 12), ("mt_r", 24), ("mf_l", 30), ("mf_r", 200)):
         for n in (1, 2, 3):
             if f"{g}_{n}" not in F: continue
             pai = F[f"{g}_{n}"]["pai"]; primeiro = pai == "cab_gira"; desce = cede(f"{g}_{n}") - (0 if primeiro else cede(pai))
@@ -59,7 +64,7 @@ def balanco(A):
             passo = f"math.sin(query.modified_distance_moved * 76.34 + {f}) * {v} * {amp}"; lado = f"math.sin(query.modified_distance_moved * 38.17 + {f}) * {v} * {amp * .7:.1f} + math.sin(query.life_time * {53 + fase // 13} + {f}) * {(.8, 1.2, 1.8)[n - 1]}"
             if g[1] == "t":   # nunca para dentro das costas: o balanço soma a partir de zero
                 raiz = f"math.min(0.0, {olha}) * -0.9 - math.max(0.0, {olha}) * {desce:.1f} + {v} * 12.0 + {cai} + ({capa} ? 5.0 + {v} * 8.0 : 0.0) + " if primeiro else f"math.max(0.0, {olha}) * {-desce:.1f} + {v} * 4.0 + "
-                B[f"{g}_{n}"] = {"rotation": [f"{raiz}{amp} * {v} + {passo} + {vento} + 1.0", 0, lado]}
+                B[f"{g}_{n}"] = {"rotation": [f"({raiz}{amp} * {v} + {passo} + {vento} + 1.0) * ({disco} ? 0.12 : 1.0)", 0, f"({lado}) * ({disco} ? 0.2 : {'0.45' if primeiro else '1.0'})"]}
             else:             # frente: para fora do peito é negativo
                 raiz = f"math.max(0.0, {olha}) * -0.9 - " if primeiro else "-"
                 B[f"{g}_{n}"] = {"rotation": [f"{raiz}({amp * .6:.1f} * {v} + {passo.replace(str(amp), f'{amp * .6:.1f}')} + {vento} + 1.0)", 0, lado]}

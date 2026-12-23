@@ -3,6 +3,7 @@
 // Ilumina o cenário de verdade: arma encantada, tocha na mão, magias, impactos.
 // Segurança: só ocupa blocos de ar; só remove se ainda for bloco de luz; lista persistida no mundo
 // para limpar luzes órfãs se o servidor cair.
+import { AUREOLAS } from "../realm/aureolas_dados";
 import { BlockPermutation, BlockTypes, Dimension, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 
 const MAX_LIGHTS = 220;
@@ -132,6 +133,9 @@ function heldLevel(p: Player): number {
       const it = eq?.getEquipment(slot);
       if (it) lvl = Math.max(lvl, HELD[it.typeId] ?? 0);
     }
+  } catch {}
+  try {
+    if (AUREOLAS.has(p.getProperty("fendas:arm_elmo") as number)) lvl = Math.max(lvl, 10);
   } catch {}
   return Math.max(lvl, weaponLight(p));
 }

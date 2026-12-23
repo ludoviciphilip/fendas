@@ -2,6 +2,7 @@
 import { Player, system } from "@minecraft/server";
 import { clipeDe } from "../combat/anim";
 import { getData } from "../core/data";
+import { activeLights } from "../core/light";
 import { log } from "../core/util";
 import { atualiza, kitArmaduras } from "../realm/armaduras";
 import { comandoCabelo } from "../realm/cabelos";
@@ -37,6 +38,9 @@ export async function simCabelos(p: Player): Promise<number> {
   kitArmaduras(p, "cacador", "f");
   await wait(6);
   check("saia curta usa o golpe normal", clipeDe(p, "s_c1") === "s_c1", clipeDe(p, "s_c1"));
+  kitArmaduras(p, "sol_morto", "f");
+  await wait(30);
+  check("a auréola ilumina em volta", activeLights() > 0, activeLights());
   comandoCabelo(p, "skin");
   await wait(2); // a propriedade só muda no tick seguinte
   check("volta para o da skin", p.getProperty("fendas:cabelo") === 0, le());
