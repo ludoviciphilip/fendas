@@ -320,3 +320,10 @@ atravessando a capa e corpo sem diferença visível.
 ## 0.13.42: saia que segue a perna, mão e capa (no servidor de teste desde 23/12, 18h16)
 - [ ] Sol Morto e os outros nove longos: ponta do pé ao andar, correr e golpear.
 - [ ] Capas (Sol Morto, Rainha de gala e as masculinas): a mão ainda atravessa? O braço parece duro ao correr?
+
+## 0.13.43: cabelos 3D (em teste na cópia)
+- [ ] `/fendas:cabelo` abre a janela; os ícones aparecem? A troca é na hora?
+- [ ] O cabelo da skin aparece por baixo (rabo de cavalo, coque e raspado são os mais abertos)?
+- [ ] Longo solto, ondulado e rabo de cavalo: caem bem ao olhar para baixo, correr e com capa?
+- [ ] Com coroa ou tiara (`rei_sitiado f`, `samurai_lua f`) o cabelo aparece; com elmo fechado, some.
+- [ ] Personagem novo: corpo, povo, cabelo e origem, nessa ordem. Mudapele e Forjado pulam o cabelo.
