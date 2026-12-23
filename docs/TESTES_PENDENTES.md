@@ -162,8 +162,14 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] As armas especiais saíram do Mercador.
 
 ## 0.13.21: efeitos em entidade (piloto na Lança dos Ventos)
-- [ ] O botão direito dispara o Passo do Vendaval, mirando num bloco ou inimigo.
-- [ ] Os cortes aparecem virados para a frente, brilham no escuro e trocam de quadro sem piscar.
-- [ ] Tornado, cone de vento e onda no chão: tamanho, duração e velocidade.
-- [ ] Desempenho com os efeitos novos, também com amigos por perto.
+- [x] (Luis, 23/12) O botão direito dispara o Passo do Vendaval, mirando num bloco ou inimigo.
+- [x] (Luis, 23/12) Os cortes aparecem virados para a frente, brilham no escuro e trocam de quadro sem piscar.
+- [x] (Luis, 23/12) Tornado, cone de vento e onda no chão: tamanho, duração e velocidade.
+- [ ] Desempenho com os efeitos novos com amigos por perto e no Switch 2 (sozinho no PC: liso, Luis, 23/12).
 - [ ] Os clarões em bola da Celeste, do Rúnico e da Maça ficaram menores e não tapam o personagem.
+
+## 0.13.22: o mesmo estilo nas outras três
+- [ ] Celeste: cortes em espiral na subida, pilar de luz e onda no impacto, estrelas cadentes desenhadas.
+- [ ] Rúnico: a fenda se emenda até o alvo, os picos de pedra saem do chão (não flutuam em terreno desigual).
+- [ ] Maça: o sol nasce na altura da cabeça da maça; raios e ondas no chão.
+- [ ] Alguma tapa demais a tela? O estouro do tornado ficou com menos branco.
