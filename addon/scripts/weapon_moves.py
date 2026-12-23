@@ -290,3 +290,6 @@ for _n, _L in {"sp_c1": .50, "sp_c2": .50, "sp_c3": .66, "sp_fin": .86, "sp_heav
                "m_c1": .74, "m_c2": .74, "m_fin": 1.06, "m_heavy": 1.20, "m_run": .88, "m_dodge": .64, "m_charged": 1.26}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
 HOLDS["sp_charge"] = HOLDS["m_charge"] = HOLDS["s_charge"]
+# Cinzas de Guerra (v0.13.24): reservas; os clipes vêm de art/blockbench/player_anims_cinzas.bbmodel
+for _n, _L in {'arte_giro': 1.1, 'arte_investida': 0.95, 'arte_pisao': 1.15, 'arte_execucao': 1.3, 'arte_vendaval': 1.05, 'arte_fenda': 1.4, 'arte_gancho': 1.05, 'arte_perfura': 1.0, 'arte_chuva': 1.1}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])

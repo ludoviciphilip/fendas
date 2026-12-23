@@ -2,7 +2,7 @@
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { PROPRIAS, engrave } from "../build/memory";
-import { abilitiesFor, cycleAbility, selectedFor } from "../classes/abilities";
+import { abilitiesFor, castSelected, cycleAbility, selectedFor } from "../classes/abilities";
 import { lastAct } from "../combat/anim";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
@@ -83,6 +83,60 @@ async function run() {
         hp.resetToMaxValue();
         await wait(10);
       }
+      // ---- Cinzas de Guerra e técnicas de lâmina e lança ----
+      const cinzas: [string, string, string, number][] = [
+        ["giro_lamina", "minecraft:iron_axe", "arte_giro", 2.5],
+        ["investida", "minecraft:iron_sword", "arte_investida", 3.5],
+        ["pisotao", "fendas:alabarda_ferro", "arte_pisao", 3],
+        ["fio_execucao", "minecraft:iron_sword", "arte_execucao", 2.4],
+        ["fenda_terrestre", "fendas:maca_ferro", "arte_fenda", 4],
+        ["lamina_vendaval", "minecraft:iron_sword", "arte_vendaval", 2.5],
+        ["investida_perfurante", "fendas:gale_spear", "arte_perfura", 4],
+        ["lanca_gancho", "fendas:gale_spear", "arte_gancho", 6],
+        ["chuva_flechas", "minecraft:bow", "arte_chuva", 7],
+      ];
+      const dd = getData(q);
+      for (const k of Object.keys(dd.attr)) (dd.attr as any)[k] = 30;
+      const caras: string[] = [];
+      for (const [id, arma, clipe, d] of cinzas) {
+        q.teleport({ x: X + 0.5, y: Y, z: Z - 6.5 });
+        const w = new ItemStack(arma, 1);
+        engrave(w, id, id);
+        eq.setEquipment(EquipmentSlot.Mainhand, w);
+        await wait(12);
+        const e = spawnMob(dim, "sentinela", { x: X + 0.5, y: Y, z: Z - 6.5 + d }, { tag: "fendas_teste" })!;
+        e.addEffect("weakness", 2000, { amplifier: 10 });
+        e.addEffect("slowness", 2000, { amplifier: 10 });
+        await wait(4);
+        s.lookAtEntity(e);
+        await wait(6);
+        const antes = health(e)?.currentValue ?? 0;
+        r.cd.clear();
+        r.exhaustedUntil = 0;
+        r.livreEm = 0;
+        r.st = maxSt(dd);
+        const st0 = r.st;
+        const de = { ...q.location };
+        const d0 = Math.hypot(e.location.x - de.x, e.location.z - de.z);
+        dd.abilSel = { ...(dd.abilSel ?? {}), arma: id };
+        if (arma === "minecraft:bow") castSelected(q); // o arco usa o evento do próprio item
+        else tryTech(q);
+        await wait(2);
+        const gastou = st0 - r.st;
+        let max = 0;
+        for (let i = 0; i < 60; i++) {
+          await wait(1);
+          max = Math.max(max, dim.getEntities({ families: ["fendas_vfx"] }).length);
+        }
+        const dano = antes - (e.isValid ? (health(e)?.currentValue ?? 0) : 0);
+        const d1 = e.isValid ? Math.hypot(e.location.x - q.location.x, e.location.z - q.location.z) : 0;
+        caras.push(`${id} ${dano.toFixed(1)}`);
+        check(`cinza ${id}`, dano > 0 && gastou > 0 && max >= 2 && lastAct.get(q.id) === clipe, `dano ${dano.toFixed(1)}, stamina ${gastou}, até ${max} efeitos, ${lastAct.get(q.id)}`);
+        if (id === "lanca_gancho") check("gancho: puxa o alvo", d1 < d0 - 1.5, `${d0.toFixed(1)} > ${d1.toFixed(1)}`);
+        if (e.isValid) e.remove();
+        await wait(25);
+      }
+      check("cinzas: nenhum efeito sobra", dim.getEntities({ families: ["fendas_vfx"] }).length === 0);
       const it = new ItemStack("fendas:celeste_sword", 1);
       engrave(it, "giro_lamina", "Giro da Lâmina");
       eq.setEquipment(EquipmentSlot.Mainhand, it);

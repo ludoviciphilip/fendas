@@ -38,6 +38,7 @@ ACTS = [
     "h_c1", "h_c2", "h_fin", "h_heavy", "h_run", "h_dodge", "h_charge", "h_charged",
     "s_arte", "s_arte2", "a_arte", "sp_arte", "m_arte",
     "sp_run", "sp_dodge", "sp_charge", "sp_charged", "m_c2", "m_run", "m_dodge", "m_charge", "m_charged",
+    "arte_giro", "arte_investida", "arte_pisao", "arte_execucao", "arte_vendaval", "arte_fenda", "arte_gancho", "arte_perfura", "arte_chuva",
 ]
 # ids com clipe próprio gerado por este script (as 6 de conjuração ficam no outro arquivo)
 GEN_IDS = [a for a in ACTS if a not in ("none", "cast_forward", "cast_raise", "roar", "slam", "palm", "volley")]

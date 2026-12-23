@@ -1,0 +1,41 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fenda_terra",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fenda_terra_0",
+    "q1": "textures/entity/vfx/fenda_terra_1",
+    "q2": "textures/entity/vfx/fenda_terra_2",
+    "q3": "textures/entity/vfx/fenda_terra_3",
+    "q4": "textures/entity/vfx/fenda_terra_4",
+    "q5": "textures/entity/vfx/fenda_terra_5",
+    "q6": "textures/entity/vfx/fenda_terra_6",
+    "q7": "textures/entity/vfx/fenda_terra_7",
+    "q8": "textures/entity/vfx/fenda_terra_8",
+    "q9": "textures/entity/vfx/fenda_terra_9",
+    "q10": "textures/entity/vfx/fenda_terra_10",
+    "q11": "textures/entity/vfx/fenda_terra_11",
+    "q12": "textures/entity/vfx/fenda_terra_12"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fenda_terra"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fenda_terra"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fenda_terra"
+   ]
+  }
+ }
+}

@@ -5,6 +5,7 @@
  */
 import { Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
 import { ABILITIES, potencia } from "./abilities";
+import { TAU, chao, clara, depois, em, empurra, fere, ocupa, roda, rumo } from "./golpe_util";
 import { PROPRIAS } from "../build/memory";
 import { addPostureExt, hurtHooks } from "../combat/combat";
 import { playAct } from "../combat/anim";
@@ -21,70 +22,6 @@ const BRANCO: RGBA = [1, 1, 1, 0.9];
 const RUNA: RGBA = [0.2, 0.85, 1, 1];
 const PEDRA: RGBA = [0.42, 0.45, 0.48, 1];
 const VENTO: RGBA = [0.7, 1, 0.92, 1];
-const TAU = Math.PI * 2;
-
-const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
-const roda = (o: Vector3, a: number, r: number, y = 0) => em(o, Math.cos(a) * r, y, Math.sin(a) * r);
-const clara = (c: RGBA, a: number): RGBA => [c[0], c[1], c[2], a];
-
-/** agenda um passo; um erro num efeito não derruba o resto da técnica */
-const em_ = (p: Player, t: number, f: () => void) =>
-  void system.runTimeout(() => {
-    if (!p.isValid) return;
-    try {
-      f();
-    } catch (e) {
-      log("técnica própria falhou", String(e));
-    }
-  }, t);
-
-/** altura do chão perto de `q`: sobe degraus e desce encostas */
-function chao(dim: Dimension, q: Vector3): Vector3 {
-  for (let y = 2; y >= -4; y--) {
-    try {
-      const b = dim.getBlock({ x: Math.floor(q.x), y: Math.floor(q.y) + y, z: Math.floor(q.z) });
-      if (b && !b.isAir && !b.isLiquid && b.above()?.isAir) return { x: q.x, y: b.location.y + 1.05, z: q.z };
-    } catch {
-      break;
-    }
-  }
-  return { ...q };
-}
-/** direção no plano: alvo travado primeiro; sem ele, o inimigo mais perto à frente da mira; por fim, a própria mira */
-function rumo(p: Player): { dir: Vector3; alvo?: Entity } {
-  const t = lockTarget(p);
-  if (t && living(t)) {
-    const d = sub(t.location, p.location);
-    if (Math.hypot(d.x, d.z) > 0.1) return { dir: norm({ x: d.x, y: 0, z: d.z }), alvo: t };
-  }
-  const a = aimDir(p);
-  const mira = norm({ x: a.x, y: 0, z: a.z });
-  let melhor: Entity | undefined;
-  let perto = 10;
-  for (const e of enemiesNear(p.dimension, p.location, 10)) {
-    const d = sub(e.location, p.location);
-    const L = Math.hypot(d.x, d.z);
-    if (!living(e) || L < 0.1 || L >= perto || Math.abs(d.y) > 4 || (d.x * mira.x + d.z * mira.z) / L < 0.8) continue;
-    melhor = e;
-    perto = L;
-  }
-  if (!melhor) return { dir: mira };
-  const d = sub(melhor.location, p.location);
-  return { dir: norm({ x: d.x, y: 0, z: d.z }), alvo: melhor };
-}
-function empurra(e: Entity, dir: Vector3, forca: number, alto: number) {
-  try {
-    e.applyKnockback({ x: dir.x * forca, z: dir.z * forca }, alto);
-  } catch {}
-}
-function fere(p: Player, e: Entity, dano: number, postura: number) {
-  if (!dealDamage(e, dano, p)) return false;
-  addPostureExt(e, postura);
-  return true;
-}
-/** segura outros golpes até a técnica acabar */
-const ocupa = (p: Player, ticks: number) => void (getRT(p).livreEm = now() + ticks);
-
 const semQueda = new Map<string, number>();
 hurtHooks.push((ev) => {
   if (ev.damageSource.cause === "fall" && now() < (semQueda.get(ev.hurtEntity.id) ?? 0)) ev.cancel = true;
@@ -112,7 +49,7 @@ function estrelaCai(p: Player, dim: Dimension, alvo: Vector3, dano: number) {
   vfx(dim, "estrela", alvo, { x: Math.random() - 0.5, y: 0, z: Math.random() - 0.5 });
   fx(dim, "fendas:circle", up(alvo, 0.05), { color: clara(CEU, 0.7), radius: 1.6, life: 0.4 });
   for (let k = 0; k <= N; k++)
-    em_(p, k, () => {
+    depois(p, k, () => {
       const q = em(de, (v.x * k) / N, (v.y * k) / N, (v.z * k) / N);
       fx(dim, "fendas:twinkle", q, { color: OURO, count: 2, size: 0.16, life: 0.6, radius: 0.25 });
       if (k < N) return;
@@ -135,7 +72,7 @@ def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espa
   fx(dim, "fendas:circle", up(base, 0.06), { color: CEU, radius: 3.4, life: 0.8 });
   fx(dim, "fendas:converge", up(base, 0.8), { color: CEU, radius: 2.4, life: 0.25, count: 60 });
   sound(dim, "block.amethyst_block.resonate", base, 1, 1.5);
-  em_(p, 5, () => {
+  depois(p, 5, () => {
     const longe = alvo ? Math.min(7, Math.max(0, distXZ(alvo.location, p.location) - 1.2)) : 3.5;
     empurra(p, dir, longe * 0.13, 0.85);
     vfx(dim, "onda_ceu", up(base, 0.06), dir, { tam: 0.75 });
@@ -145,19 +82,19 @@ def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espa
     sound(dim, "mob.breeze.wind_burst", base, 0.8, 1.3);
   });
   for (let k = 6; k < 16; k++)
-    em_(p, k, () => {
+    depois(p, k, () => {
       const a = k * 0.95;
       for (const s of [0, Math.PI]) fx(dim, "fendas:twinkle", roda(p.location, a + s, 1.1, 0.9), { color: s ? OURO : CEU, count: 2, size: 0.2, life: 0.7, radius: 0.1 });
       if (k % 3 === 0) fx(dim, "fendas:feathers", up(p.location, 1.2), { color: [0.95, 0.98, 1, 1], count: 3, size: 0.16, speed: 0.8 });
     });
   // cortes em espiral enquanto sobe
   for (let i = 0; i < 4; i++)
-    em_(p, 5 + i * 2, () => {
+    depois(p, 5 + i * 2, () => {
       const a = Math.atan2(dir.z, dir.x) - i * 1.9;
       vfx(dim, "corte_ceu", up(p.location, 1), { x: Math.cos(a), y: 0, z: Math.sin(a) }, { rola: i % 2 ? 16 : -16, tam: 0.85 });
     });
   // no alto: a estrela acende na ponta da espada, e ele mergulha
-  em_(p, 14, () => {
+  depois(p, 14, () => {
     const c = up(p.location, 2.6);
     fx(dim, "fendas:converge", c, { color: OURO, radius: 2.2, life: 0.18, count: 50 });
     fx(dim, "fendas:glow", c, { color: BRANCO, size: 1.4, life: 0.2 });
@@ -165,7 +102,7 @@ def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espa
     flash(dim, c, 15, 4);
     sound(dim, "block.bell.hit", c, 0.8, 1.7);
   });
-  em_(p, 17, () => empurra(p, dir, 0.15, -1.5));
+  depois(p, 17, () => empurra(p, dir, 0.15, -1.5));
   let fim = false;
   const cai = system.runInterval(() => {
     if (!p.isValid) return system.clearRun(cai);
@@ -176,7 +113,7 @@ def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espa
     system.clearRun(cai);
     playAct(p, "s_arte2");
     ocupa(p, 18);
-    em_(p, 1, () => impacto());
+    depois(p, 1, () => impacto());
   }, 1);
   const t0 = now();
   const impacto = () => {
@@ -196,7 +133,7 @@ def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espa
     // as estrelas procuram inimigos; sobrando, caem em roda
     const vivos = enemiesNear(dim, c, 7).filter(living);
     for (let i = 0; i < 6; i++)
-      em_(p, 5 + i * 3, () => {
+      depois(p, 5 + i * 3, () => {
         const e = vivos.length && i % 2 === 0 ? vivos[(i / 2) % vivos.length] : undefined;
         estrelaCai(p, dim, chao(dim, e && living(e) ? e.location : roda(c, (i / 6) * TAU + 0.4, 3.2)), dano * 0.3);
       });
@@ -215,9 +152,9 @@ def("despertar_pedra", "Despertar da Pedra", "Crava o machado no chão. Uma rach
   // as runas acordam em volta dele e sobem para o machado
   fx(dim, "fendas:circle", pe, { color: RUNA, radius: 3, life: 0.7 });
   fx(dim, "fendas:runes", up(pe, 0.3), { color: RUNA, count: 12, radius: 1.5, size: 0.24 });
-  for (let k = 0; k < 9; k++) em_(p, k, () => fx(dim, "fendas:mote", roda(p.location, k * 1.4, 1.2 - k * 0.1, 0.3 + k * 0.25), { color: RUNA, count: 3, size: 0.09, speed: 1, life: 0.6 }));
+  for (let k = 0; k < 9; k++) depois(p, k, () => fx(dim, "fendas:mote", roda(p.location, k * 1.4, 1.2 - k * 0.1, 0.3 + k * 0.25), { color: RUNA, count: 3, size: 0.09, speed: 1, life: 0.6 }));
   sound(dim, "block.amethyst_block.resonate", pe, 1, 0.5);
-  em_(p, 10, () => {
+  depois(p, 10, () => {
     const o = chao(dim, em(p.location, dir.x * 1.6, 0, dir.z * 1.6));
     vfx(dim, "onda_runa", up(o, 0.06), dir, { tam: 0.8 });
     vfx(dim, "picos", o, dir, { tam: 0.6 });
@@ -230,7 +167,7 @@ def("despertar_pedra", "Despertar da Pedra", "Crava o machado no chão. Uma rach
     const feridos = new Set<string>();
     let q = o;
     for (let i = 1; i <= passos; i++)
-      em_(p, i, () => {
+      depois(p, i, () => {
         const torto = Math.sin(i * 1.9) * 0.45 * (i < passos ? 1 : 0);
         const reto = (max * i) / passos;
         const ant = q;
@@ -247,10 +184,10 @@ def("despertar_pedra", "Despertar da Pedra", "Crava o machado no chão. Uma rach
           feridos.add(e.id);
           fere(p, e, dano * 0.45, 16);
         }
-        if (i === passos) em_(p, 4, () => explode(q));
+        if (i === passos) depois(p, 4, () => explode(q));
       });
     // o que ficou cravado continua respirando
-    for (let k = 4; k < 14; k += 3) em_(p, k, () => fx(dim, "fendas:converge", up(o, 0.4), { color: RUNA, radius: 1.3, life: 0.15, count: 14 }));
+    for (let k = 4; k < 14; k += 3) depois(p, k, () => fx(dim, "fendas:converge", up(o, 0.4), { color: RUNA, radius: 1.3, life: 0.15, count: 14 }));
   });
   const explode = (c: Vector3) => {
     fx(dim, "fendas:sigil", up(c, 0.2), { color: RUNA, dir: { x: 0, y: 1, z: 0 }, radius: 3, life: 0.8 });
@@ -283,13 +220,13 @@ def("passo_vendaval", "Passo do Vendaval", "Vira vento e atravessa os inimigos n
   const pe = { ...p.location };
   vfx(dim, "onda", up(pe, 0.05), dir, { tam: 0.55 });
   vfx(dim, "funil", pe, dir, { tam: 0.55 });
-  for (let k = 0; k < 6; k += 2) em_(p, k, () => fx(dim, "fendas:converge", up(p.location, 1.1), { color: VENTO, radius: 2.4, life: 0.15, count: 34 }));
-  em_(p, 3, () => vfx(dim, "corte", up(p.location, 0.7), tras, { rola: 12, tam: 0.7 }));
+  for (let k = 0; k < 6; k += 2) depois(p, k, () => fx(dim, "fendas:converge", up(p.location, 1.1), { color: VENTO, radius: 2.4, life: 0.15, count: 34 }));
+  depois(p, 3, () => vfx(dim, "corte", up(p.location, 0.7), tras, { rola: 12, tam: 0.7 }));
   sound(dim, "mob.breeze.charge", p.location, 1, 1.3);
   const feridos = new Map<string, Entity>();
   let antes = pe;
   // 2. dispara: broca de vento na frente e o estouro que ele deixa
-  em_(p, 7, () => {
+  depois(p, 7, () => {
     antes = { ...p.location };
     empurra(p, dir, 3.1, 0.12);
     semQueda.set(p.id, now() + 30);
@@ -303,7 +240,7 @@ def("passo_vendaval", "Passo do Vendaval", "Vira vento e atravessa os inimigos n
   });
   // cortes cruzados ao longo do caminho, cada um numa inclinação
   [-38, 34, -72, 8].forEach((rola, i) =>
-    em_(p, 9 + i * 2, () => {
+    depois(p, 9 + i * 2, () => {
       const c = up(p.location, 1.05);
       vfx(dim, "corte", c, dir, { rola, tam: 1 + i * 0.12 });
       fx(dim, "fendas:burst", c, { color: BRANCO, count: 10, speed: 6, size: 0.07 });
@@ -311,7 +248,7 @@ def("passo_vendaval", "Passo do Vendaval", "Vira vento e atravessa os inimigos n
     })
   );
   for (let k = 8; k <= 15; k++)
-    em_(p, k, () => {
+    depois(p, k, () => {
       const c = up(p.location, 1);
       const meio = up({ x: (antes.x + p.location.x) / 2, y: antes.y, z: (antes.z + p.location.z) / 2 }, 1);
       for (const e of [...enemiesNear(dim, c, 2.5), ...enemiesNear(dim, meio, 1.8)]) {
@@ -327,13 +264,13 @@ def("passo_vendaval", "Passo do Vendaval", "Vira vento e atravessa os inimigos n
       antes = { ...p.location };
     });
   // 3. o tornado puxa e ergue quem foi cortado, e estoura
-  em_(p, 16, () => {
+  depois(p, 16, () => {
     const c = chao(dim, em(p.location, -dir.x * 2, 0, -dir.z * 2));
     vfx(dim, "funil", c, dir, { tam: 1.35 });
     vfx(dim, "onda", up(c, 0.06), dir, { tam: 1 });
     sound(dim, "mob.breeze.inhale", c, 1, 0.8);
     for (let k = 0; k <= 14; k++)
-      em_(p, k, () => {
+      depois(p, k, () => {
         if (k % 2 === 0) {
           const a = k * 0.9;
           for (const s of [0, TAU / 3, (2 * TAU) / 3]) fx(dim, "fendas:shards", roda(c, a + s, 1.6, 0.2 + k * 0.2), { color: PEDRA, count: 2, speed: 2.5, size: 0.09, radius: 0.2 });
@@ -370,9 +307,9 @@ def("primeira_luz", "Primeira Luz", "Ergue a maça até ela amanhecer e bate no 
   fx(dim, "fendas:circle", up(p.location, 0.06), { color: OURO, radius: 4, life: 1 });
   sound(dim, "beacon.activate", p.location, 0.9, 1.4);
   // o sol nasce na cabeça da maça
-  em_(p, 4, () => vfx(dim, "sol", up(p.location, 3), dir, { tam: 1.2 }));
+  depois(p, 4, () => vfx(dim, "sol", up(p.location, 3), dir, { tam: 1.2 }));
   for (let k = 5; k < 15; k++)
-    em_(p, k, () => {
+    depois(p, k, () => {
       const sol = up(p.location, 3);
       const f = (k - 4) / 10;
       if (k % 2) fx(dim, "fendas:converge", sol, { color: OURO, radius: 2.6, life: 0.2, count: 26 });
@@ -382,11 +319,11 @@ def("primeira_luz", "Primeira Luz", "Ergue a maça até ela amanhecer e bate no 
       }
       flash(dim, sol, 8 + Math.floor(f * 7), 3);
     });
-  em_(p, 16, () => {
+  depois(p, 16, () => {
     const c = chao(dim, em(p.location, dir.x * 1.5, 0, dir.z * 1.5));
     vfx(dim, "raios", up(c, 0.04), dir, { tam: 1.7 });
     vfx(dim, "onda_ouro", up(c, 0.08), dir, { tam: 1.75 });
-    em_(p, 4, () => vfx(dim, "onda_ouro", up(c, 0.1), dir, { tam: 1.2 }));
+    depois(p, 4, () => vfx(dim, "onda_ouro", up(c, 0.1), dir, { tam: 1.2 }));
     vfx(dim, "pilar_ouro", c, dir, { tam: 1.2 });
     vfx(dim, "corte_ouro", up(p.location, 1.1), dir, { rola: 85, tam: 1.25 });
     fx(dim, "fendas:sigil", up(c, 0.1), { color: OURO, dir: { x: 0, y: 1, z: 0 }, radius: 4, life: 1 });
@@ -397,7 +334,7 @@ def("primeira_luz", "Primeira Luz", "Ergue a maça até ela amanhecer e bate no 
     sound(dim, "block.bell.hit", c, 1, 0.8);
     const tocados = new Set<string>();
     for (let k = 0; k < 10; k++)
-      em_(p, k, () => {
+      depois(p, k, () => {
         const r = 0.9 + k * 0.68;
         const n = 10 + k * 3;
         for (let i = 0; i < n; i += 2) {
