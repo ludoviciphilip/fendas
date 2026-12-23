@@ -1,0 +1,40 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_raios",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/raios_0",
+    "q1": "textures/entity/vfx/raios_1",
+    "q2": "textures/entity/vfx/raios_2",
+    "q3": "textures/entity/vfx/raios_3",
+    "q4": "textures/entity/vfx/raios_4",
+    "q5": "textures/entity/vfx/raios_5",
+    "q6": "textures/entity/vfx/raios_6",
+    "q7": "textures/entity/vfx/raios_7",
+    "q8": "textures/entity/vfx/raios_8",
+    "q9": "textures/entity/vfx/raios_9",
+    "q10": "textures/entity/vfx/raios_10",
+    "q11": "textures/entity/vfx/raios_11"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_raios"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_raios"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_raios"
+   ]
+  }
+ }
+}

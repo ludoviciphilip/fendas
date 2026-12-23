@@ -1,0 +1,37 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_estrela",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/estrela_0",
+    "q1": "textures/entity/vfx/estrela_1",
+    "q2": "textures/entity/vfx/estrela_2",
+    "q3": "textures/entity/vfx/estrela_3",
+    "q4": "textures/entity/vfx/estrela_4",
+    "q5": "textures/entity/vfx/estrela_5",
+    "q6": "textures/entity/vfx/estrela_6",
+    "q7": "textures/entity/vfx/estrela_7",
+    "q8": "textures/entity/vfx/estrela_8"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_estrela"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_estrela"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_estrela"
+   ]
+  }
+ }
+}

@@ -109,17 +109,14 @@ function estrelaCai(p: Player, dim: Dimension, alvo: Vector3, dano: number) {
   const v = sub(alvo, de);
   const dir = norm(v);
   const N = 6;
+  vfx(dim, "estrela", alvo, { x: Math.random() - 0.5, y: 0, z: Math.random() - 0.5 });
   fx(dim, "fendas:circle", up(alvo, 0.05), { color: clara(CEU, 0.7), radius: 1.6, life: 0.4 });
   for (let k = 0; k <= N; k++)
     em_(p, k, () => {
       const q = em(de, (v.x * k) / N, (v.y * k) / N, (v.z * k) / N);
-      fx(dim, "fendas:streak", q, { color: CEU, dir, radius: 1.7, size: 0.34, life: 0.35 });
-      fx(dim, "fendas:streak", q, { color: BRANCO, dir, radius: 1.1, size: 0.13, life: 0.3 });
-      fx(dim, "fendas:glow", q, { color: BRANCO, size: 0.5, life: 0.1 });
       fx(dim, "fendas:twinkle", q, { color: OURO, count: 2, size: 0.16, life: 0.6, radius: 0.25 });
       if (k < N) return;
-      fx(dim, "fendas:glow", up(alvo, 0.4), { color: clara(CEU, 0.8), size: 1.4, life: 0.18 });
-      fx(dim, "fendas:ring", up(alvo, 0.12), { color: CEU, radius: 1.5, count: 20 });
+      vfx(dim, "onda_ceu", up(alvo, 0.06), dir, { tam: 0.45 });
       fx(dim, "fendas:burst", up(alvo, 0.3), { color: OURO, count: 12, speed: 4, size: 0.08 });
       flash(dim, up(alvo, 1), 12, 3);
       sound(dim, "block.amethyst_block.chime", alvo, 1, 1.2 + Math.random() * 0.5);
@@ -141,7 +138,7 @@ def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espa
   em_(p, 5, () => {
     const longe = alvo ? Math.min(7, Math.max(0, distXZ(alvo.location, p.location) - 1.2)) : 3.5;
     empurra(p, dir, longe * 0.13, 0.85);
-    fx(dim, "fendas:ring", up(base, 0.12), { color: BRANCO, radius: 2, count: 30 });
+    vfx(dim, "onda_ceu", up(base, 0.06), dir, { tam: 0.75 });
     fx(dim, "fendas:spiral", base, { color: CEU, radius: 1, count: 40, speed: 5 });
     fx(dim, "fendas:column", base, { color: CEU, radius: 0.6, count: 34, speed: 7 });
     speedTrail(p, CEU, 12);
@@ -152,6 +149,12 @@ def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espa
       const a = k * 0.95;
       for (const s of [0, Math.PI]) fx(dim, "fendas:twinkle", roda(p.location, a + s, 1.1, 0.9), { color: s ? OURO : CEU, count: 2, size: 0.2, life: 0.7, radius: 0.1 });
       if (k % 3 === 0) fx(dim, "fendas:feathers", up(p.location, 1.2), { color: [0.95, 0.98, 1, 1], count: 3, size: 0.16, speed: 0.8 });
+    });
+  // cortes em espiral enquanto sobe
+  for (let i = 0; i < 4; i++)
+    em_(p, 5 + i * 2, () => {
+      const a = Math.atan2(dir.z, dir.x) - i * 1.9;
+      vfx(dim, "corte_ceu", up(p.location, 1), { x: Math.cos(a), y: 0, z: Math.sin(a) }, { rola: i % 2 ? 16 : -16, tam: 0.85 });
     });
   // no alto: a estrela acende na ponta da espada, e ele mergulha
   em_(p, 14, () => {
@@ -178,14 +181,14 @@ def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espa
   const t0 = now();
   const impacto = () => {
     const c = chao(dim, em(p.location, dir.x * 1.3, 0, dir.z * 1.3));
-    fx(dim, "fendas:glow", up(c, 0.7), { color: BRANCO, size: 1.4, life: 0.12 });
-    fx(dim, "fendas:glow", up(c, 0.7), { color: clara(CEU, 0.7), size: 1.4, life: 0.28 });
-    fx(dim, "fendas:column", c, { color: CEU, radius: 0.9, count: 70, speed: 8 });
+    vfx(dim, "pilar_ceu", c, dir, { tam: 1.1 });
+    vfx(dim, "onda_ceu", up(c, 0.06), dir, { tam: 1.35 });
+    vfx(dim, "corte_ceu", up(p.location, 1.1), dir, { rola: 80, tam: 1.3 });
+    vfx(dim, "corte_ceu", up(p.location, 1.1), dir, { rola: -80, tam: 1.1 });
     fx(dim, "fendas:column", c, { color: OURO, radius: 0.35, count: 30, speed: 10 });
     fx(dim, "fendas:burst", up(c, 0.4), { color: CEU, count: 40, speed: 8, size: 0.1 });
     fx(dim, "fendas:crack", up(c, 0.02), { color: CEU, radius: 2.2, life: 1.3 });
     fx(dim, "fendas:feathers", up(c, 1.4), { color: [0.95, 0.98, 1, 1], count: 14, size: 0.2, speed: 1.6 });
-    [1.6, 2.8, 4].forEach((r, i) => em_(p, i * 2, () => fx(dim, "fendas:ring", up(c, 0.14), { color: i === 1 ? OURO : CEU, radius: r, count: 26 + i * 10 })));
     flash(dim, up(c, 1), 15, 6);
     sound(dim, "mace.heavy_smash_ground", c, 1, 1.1);
     sound(dim, "ambient.weather.thunder", c, 0.5, 1.8);
@@ -216,8 +219,8 @@ def("despertar_pedra", "Despertar da Pedra", "Crava o machado no chão. Uma rach
   sound(dim, "block.amethyst_block.resonate", pe, 1, 0.5);
   em_(p, 10, () => {
     const o = chao(dim, em(p.location, dir.x * 1.6, 0, dir.z * 1.6));
-    fx(dim, "fendas:glow", up(o, 0.4), { color: BRANCO, size: 1.4, life: 0.1 });
-    fx(dim, "fendas:crack", o, { color: RUNA, radius: 2, life: 1.6 });
+    vfx(dim, "onda_runa", up(o, 0.06), dir, { tam: 0.8 });
+    vfx(dim, "picos", o, dir, { tam: 0.6 });
     fx(dim, "fendas:shards", up(o, 0.2), { color: PEDRA, count: 26, speed: 6, size: 0.16, radius: 0.5 });
     fx(dim, "fendas:ring", up(o, 0.12), { color: RUNA, radius: 2, count: 34 });
     flash(dim, up(o, 1), 14, 4);
@@ -230,11 +233,12 @@ def("despertar_pedra", "Despertar da Pedra", "Crava o machado no chão. Uma rach
       em_(p, i, () => {
         const torto = Math.sin(i * 1.9) * 0.45 * (i < passos ? 1 : 0);
         const reto = (max * i) / passos;
+        const ant = q;
         q = chao(dim, { x: o.x + dir.x * reto + lado.x * torto, y: q.y, z: o.z + dir.z * reto + lado.z * torto });
-        fx(dim, "fendas:crack", q, { color: RUNA, radius: 1.15, life: 1.8 - i * 0.05 });
+        vfx(dim, "fenda", up(q, 0.02), norm({ x: q.x - ant.x, y: 0, z: q.z - ant.z }), { tam: 0.85 });
+        if (i % 3 === 0 && i < passos) vfx(dim, "picos", q, lado, { tam: 0.45 + i * 0.02 });
         fx(dim, "fendas:shards", up(q, 0.15), { color: PEDRA, count: 7, speed: 4.5, size: 0.13, radius: 0.35 });
         fx(dim, "fendas:column", q, { color: RUNA, radius: 0.25, count: 9, speed: 3.5 });
-        fx(dim, "fendas:glow", up(q, 0.3), { color: clara(RUNA, 0.75), size: 0.9, life: 0.2 });
         if (i % 2 === 0) fx(dim, "fendas:runes", up(q, 0.5), { color: RUNA, count: 2, radius: 0.5, size: 0.2 });
         flash(dim, up(q, 1), 10, 3);
         sound(dim, "dig.deepslate", q, 1, 0.6 + i * 0.04);
@@ -250,9 +254,9 @@ def("despertar_pedra", "Despertar da Pedra", "Crava o machado no chão. Uma rach
   });
   const explode = (c: Vector3) => {
     fx(dim, "fendas:sigil", up(c, 0.2), { color: RUNA, dir: { x: 0, y: 1, z: 0 }, radius: 3, life: 0.8 });
-    fx(dim, "fendas:glow", up(c, 1), { color: BRANCO, size: 1.4, life: 0.12 });
-    fx(dim, "fendas:glow", up(c, 1), { color: clara(RUNA, 0.7), size: 1.4, life: 0.3 });
-    fx(dim, "fendas:column", c, { color: RUNA, radius: 1.1, count: 80, speed: 9 });
+    vfx(dim, "picos", c, dir, { tam: 1.35 });
+    vfx(dim, "pilar_runa", c, dir, { tam: 1 });
+    vfx(dim, "onda_runa", up(c, 0.06), dir, { tam: 1.3 });
     fx(dim, "fendas:shards", up(c, 0.3), { color: PEDRA, count: 40, speed: 8, size: 0.22, radius: 0.9 });
     fx(dim, "fendas:runes", up(c, 0.8), { color: RUNA, count: 18, radius: 2, size: 0.32 });
     // lanças de pedra e luz em volta
@@ -261,7 +265,6 @@ def("despertar_pedra", "Despertar da Pedra", "Crava o machado no chão. Uma rach
       line(dim, "fendas:streak", b, up(roda(c, (i / 7) * TAU, 2.3), 2.4), 0.6, { color: i % 2 ? RUNA : BRANCO, dir: { x: 0, y: 1, z: 0 }, radius: 0.8, size: 0.24, life: 0.45 });
       fx(dim, "fendas:crack", b, { color: RUNA, radius: 0.9, life: 1.4 });
     }
-    [1.8, 3.2].forEach((r, i) => em_(p, i * 2, () => fx(dim, "fendas:ring", up(c, 0.14), { color: RUNA, radius: r, count: 36 })));
     flash(dim, up(c, 1), 15, 6);
     sound(dim, "random.explode", c, 0.7, 0.8);
     sound(dim, "block.amethyst_block.chime", c, 1, 0.5);
@@ -345,7 +348,7 @@ def("passo_vendaval", "Passo do Vendaval", "Vira vento e atravessa os inimigos n
           }
         if (k < 14) return;
         vfx(dim, "onda", up(c, 0.1), dir, { tam: 1.5 });
-        [0, 60, -60].forEach((r, i) => vfx(dim, "corte", up(c, 1.5), i % 2 ? tras : dir, { rola: r, tam: 1.5 }));
+        [35, -50].forEach((r, i) => vfx(dim, "corte", up(c, 1.5), i % 2 ? tras : dir, { rola: r, tam: 1.35 }));
         fx(dim, "fendas:burst", up(c, 1.2), { color: BRANCO, count: 44, speed: 10, size: 0.1 });
         fx(dim, "fendas:column", c, { color: VENTO, radius: 1, count: 50, speed: 9 });
         flash(dim, up(c, 1), 14, 5);
@@ -367,12 +370,11 @@ def("primeira_luz", "Primeira Luz", "Ergue a maça até ela amanhecer e bate no 
   fx(dim, "fendas:circle", up(p.location, 0.06), { color: OURO, radius: 4, life: 1 });
   sound(dim, "beacon.activate", p.location, 0.9, 1.4);
   // o sol nasce na cabeça da maça
+  em_(p, 4, () => vfx(dim, "sol", up(p.location, 3), dir, { tam: 1.2 }));
   for (let k = 5; k < 15; k++)
     em_(p, k, () => {
       const sol = up(p.location, 3);
       const f = (k - 4) / 10;
-      fx(dim, "fendas:glow", sol, { color: BRANCO, size: 0.5 + f * 0.6, life: 0.12 });
-      fx(dim, "fendas:glow", sol, { color: clara(OURO, 0.6), size: 0.5 + f * 0.6, life: 0.15 });
       if (k % 2) fx(dim, "fendas:converge", sol, { color: OURO, radius: 2.6, life: 0.2, count: 26 });
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * TAU + k * 0.25;
@@ -382,18 +384,14 @@ def("primeira_luz", "Primeira Luz", "Ergue a maça até ela amanhecer e bate no 
     });
   em_(p, 16, () => {
     const c = chao(dim, em(p.location, dir.x * 1.5, 0, dir.z * 1.5));
-    fx(dim, "fendas:glow", up(c, 0.8), { color: BRANCO, size: 1.4, life: 0.12 });
-    fx(dim, "fendas:glow", up(c, 0.8), { color: clara(OURO, 0.7), size: 1.4, life: 0.35 });
+    vfx(dim, "raios", up(c, 0.04), dir, { tam: 1.7 });
+    vfx(dim, "onda_ouro", up(c, 0.08), dir, { tam: 1.75 });
+    em_(p, 4, () => vfx(dim, "onda_ouro", up(c, 0.1), dir, { tam: 1.2 }));
+    vfx(dim, "pilar_ouro", c, dir, { tam: 1.2 });
+    vfx(dim, "corte_ouro", up(p.location, 1.1), dir, { rola: 85, tam: 1.25 });
     fx(dim, "fendas:sigil", up(c, 0.1), { color: OURO, dir: { x: 0, y: 1, z: 0 }, radius: 4, life: 1 });
-    fx(dim, "fendas:column", c, { color: OURO, radius: 0.8, count: 80, speed: 10 });
     fx(dim, "fendas:crack", up(c, 0.02), { color: OURO, radius: 2.4, life: 1.5 });
     fx(dim, "fendas:shards", up(c, 0.2), { color: PEDRA, count: 22, speed: 6, size: 0.15, radius: 0.6 });
-    // doze raios de sol saem do chão
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * TAU;
-      const d = { x: Math.cos(a), y: 0.35, z: Math.sin(a) };
-      for (const r of [1, 2.4, 3.8]) fx(dim, "fendas:streak", roda(c, a, r, 0.3 + r * 0.3), { color: i % 2 ? OURO : BRANCO, dir: d, radius: 1.4, size: 0.2, life: 0.4 });
-    }
     flash(dim, up(c, 1), 15, 10);
     sound(dim, "mace.heavy_smash_ground", c, 1, 0.9);
     sound(dim, "block.bell.hit", c, 1, 0.8);
@@ -402,7 +400,6 @@ def("primeira_luz", "Primeira Luz", "Ergue a maça até ela amanhecer e bate no 
       em_(p, k, () => {
         const r = 0.9 + k * 0.68;
         const n = 10 + k * 3;
-        fx(dim, "fendas:ring", up(c, 0.14), { color: OURO, radius: r, count: 20 + k * 4 });
         for (let i = 0; i < n; i += 2) {
           const q = chao(dim, roda(c, (i / n) * TAU + k * 0.2, r));
           fx(dim, "fendas:column", q, { color: i % 4 ? OURO : BRANCO, radius: 0.15, count: 3, speed: 2.4 });

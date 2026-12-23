@@ -68,10 +68,10 @@ async function run() {
         const dano = es.map((e, i) => antes[i] - (e.isValid ? (health(e)?.currentValue ?? 0) : 0));
         const andou = Math.hypot(q.location.x - de.x, q.location.z - de.z);
         check(`${id}: o botão direito dispara`, botao);
-        if (id === "passo_vendaval") {
-          await wait(20);
+        {
+          await wait(35);
           const sobra = dim.getEntities({ families: ["fendas_vfx"] }).length;
-          check("vendaval: efeitos nascem e somem", vfxMax >= 4 && sobra === 0, `até ${vfxMax} juntos, sobraram ${sobra}`);
+          check(`${id}: efeitos nascem e somem`, vfxMax >= 4 && sobra === 0, `até ${vfxMax} juntos, sobraram ${sobra}`);
         }
         check(`${id}: animação`, lastAct.get(q.id) === espera[id], lastAct.get(q.id));
         check(`${id}: fere os dois, com força de técnica`, dano.every((d) => d > 8), dano.map((d) => d.toFixed(1)).join(" e "));

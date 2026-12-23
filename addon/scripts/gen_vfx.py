@@ -14,6 +14,9 @@ FPS = 24
 h = lambda s: [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in s.split()]
 # do mais quente (frente do corte) ao mais frio (fiapos)
 VENTO = h("ffffff e4fff6 a8f7dc 5fdcc0 2fa3a0 1d6478")
+CEU = h("ffffff fff3c4 cfeaff 86c4ff 4a7fe0 2c3f96")      # luz com um fio de ouro
+RUNA = h("f2ffff a6f6fb 35cfe6 1f8fae 1a5673 15303f")
+OURO = h("ffffff fff6cf ffdf7a ffb52e e07a18 8f3f12")
 
 
 def pinta(calor, pal):
@@ -38,7 +41,7 @@ def fios(rng, n):
     return rng.random(n) * .22, .45 + r * .75, .45 + .55 * rng.random(n)
 
 
-def lua(N=11, T=112, arco=215, seed=3):
+def lua(N=11, T=112, arco=215, seed=3, pal=VENTO):
     """corte em lua: a frente varre o arco e o rastro se rasga em fiapos; a borda de fora é a mais quente"""
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:T, 0:T] + .5
@@ -65,7 +68,7 @@ def lua(N=11, T=112, arco=215, seed=3):
         n = ruido[faixa, np.clip((ang * 47).astype(int), 0, 47)]
         some = n * forca[faixa] < (atras * .45 + solta * .72 - fundo * .3)  # rasga primeiro por dentro e atrás
         calor = np.where(vivo & ~some, np.clip(calor, .03, 1), 0)
-        quadros.append(pinta(calor, VENTO))
+        quadros.append(pinta(calor, pal))
     return quadros + [Image.new("RGBA", (T, T))]
 
 
@@ -88,7 +91,7 @@ def faixa(N=12, W=128, H=20, seed=5, voltas=1):
     return quadros + [Image.new("RGBA", (W, H))]
 
 
-def onda(N=11, T=128, seed=9):
+def onda(N=11, T=128, seed=9, pal=VENTO):
     """anel que abre no chão e se quebra em labaredas"""
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:T, 0:T] + .5
@@ -107,7 +110,128 @@ def onda(N=11, T=128, seed=9):
         p = (borda - raio) / cauda
         vivo = (p >= 0) & (p <= 1)
         some = corta[setor, np.clip((raio * 23).astype(int), 0, 23)] < p * .55 + solta * .8
-        quadros.append(pinta(np.where(vivo & ~some, np.clip(1.05 - p * .9 - solta * .5, .03, 1), 0), VENTO))
+        quadros.append(pinta(np.where(vivo & ~some, np.clip(1.05 - p * .9 - solta * .5, .03, 1), 0), pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def coluna(N=12, W=96, H=64, seed=4, pal=CEU):
+    """cinta do pilar de luz: fios verticais que sobem e se soltam por baixo"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W]
+    alt = 1 - (y + .5) / H                                              # 0 no chão, 1 no alto
+    topo, forca, atraso = .45 + .55 * rng.random(W), rng.random(W), rng.random(W) * .2
+    corta = rng.random((16, W))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        sobe = topo[x] * suave(0, .28, t + .08 - atraso[x] * .3)
+        solta = suave(.4, 1, t)
+        vivo = (alt <= sobe) & (forca[x] > .2 + .55 * solta) & (alt >= solta * topo[x] * .85)
+        some = corta[np.clip((alt * 15).astype(int), 0, 15), x] < alt * .45 + solta * .4
+        quadros.append(pinta(np.where(vivo & ~some, np.clip(.5 + forca[x] ** 2 * .5 - alt * .45 - solta * .3, .03, 1), 0), pal))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def cometa(N=9, W=32, H=96, seed=6):
+    """estrela cadente: cabeça em cruz e cauda em fios; no fim só sobra a cauda se desfazendo"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    dx, alt = np.abs(x - W / 2), H - 12 - y                              # 0 na cabeça, cresce para cima
+    forca, cauda = rng.random(W), .5 + .5 * rng.random(W)
+    corta = rng.random((24, W))
+    xi = (x - .5).astype(int)
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        fim = suave(.55, 1, t)
+        larg = 7 * (1 - np.clip(alt / 84, 0, 1)) ** .7
+        p = np.clip(alt / (84 * cauda[xi]), 0, 1)
+        rabo = (alt >= 0) & (dx <= larg) & (p < 1) & (corta[np.clip((alt / 4).astype(int), 0, 23), xi] >= p * .6 + fim * .75)
+        calor = np.where(rabo, np.clip(1 - p * .7 - dx / 14 - fim * .4, .03, 1), 0)
+        r = 11 * (1 - fim)
+        ay = np.abs(alt)
+        cruz = (dx * ay < 5) & (dx < r) & (ay < r)
+        quadros.append(pinta(np.where(cruz, np.maximum(calor, 1 - (dx + ay) / 26), calor), CEU))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def fenda(N=13, T=48, seed=12):
+    """rachadura no chão: abre de trás para a frente, acesa por dentro, e apaga pelas bordas"""
+    rng = np.random.default_rng(seed)
+    traco = []
+    def risca(x, y, a, n, g):
+        for i in range(n):
+            traco.append((x, y, g * (1 - i / n * .6), 1 - y / T))
+            a += rng.normal(0, .3); x += np.sin(a); y -= np.cos(a)
+            if g > 1.6 and rng.random() < .13: risca(x, y, a + rng.choice([-1, 1]) * rng.uniform(.6, 1.1), int(rng.integers(6, 14)), g * .55)
+            a = a * .82 - ((x - T / 2) * .035 if g > 1.6 else 0)       # volta ao eixo: os trechos se emendam
+    risca(T / 2, T - 1, 0, T - 2, 3.0)
+    yy, xx = np.mgrid[0:T, 0:T] + .5
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        abre, apaga = suave(0, .2, t + .05) * 1.1, suave(.5, 1, t)
+        c = np.zeros((T, T))
+        for x, y, g, s in traco:
+            if s > abre: continue
+            r = g * (1 - .75 * apaga)
+            c = np.maximum(c, np.where(np.hypot(xx - x, yy - y) < r, 1 - np.hypot(xx - x, yy - y) / r * .8 - apaga * .45, 0))
+        quadros.append(pinta(np.where(c > .02, np.clip(c, .03, 1), 0), RUNA))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def pico(N=11, W=24, H=56, seed=21):
+    """lasca de pedra escura com veios de runa; no fim racha e some em pedaços"""
+    rng = np.random.default_rng(seed)
+    PEDRA = np.array(h("6d7479 565d63 434a50 32383e 23282d"), np.uint8)
+    y, x = np.mgrid[0:H, 0:W]
+    alt = 1 - y / H
+    meio = W / 2 + np.sin(alt * 5) * 1.6
+    larg = (W / 2 - 1) * (1 - alt) ** .75 + .6
+    dentro = np.abs(x + .5 - meio) <= larg
+    lado = (x + .5 - meio) / np.maximum(larg, 1)
+    tom = np.clip((1.6 + lado * 1.6 + rng.normal(0, .45, (H, W))).astype(int), 0, 4)
+    veio = np.abs(x + .5 - meio - np.sin(alt * 21) * larg * .45) < .9
+    bloco = np.kron(rng.random((H // 4, W // 4)), np.ones((4, 4)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        some = bloco < suave(.55, 1, t) * 1.05
+        im = np.zeros((H, W, 4), np.uint8)
+        im[..., :3] = PEDRA[tom]
+        im[veio, :3] = RUNA[0 if t < .3 else 1 if t < .55 else 2]
+        im[..., 3] = np.where(dentro & ~some, 255, 0)
+        im[im[..., 3] == 0] = 0
+        quadros.append(Image.fromarray(im))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def sol(N=12, T=96, seed=15, raios=16, nasce=True):
+    """disco com raios em degraus. nasce=True: cresce até brilhar; False: estoura para fora e se rasga"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = x - T / 2, y - T / 2
+    raio, ang = np.hypot(dx, dy) / (T / 2), (np.arctan2(dy, dx) / (2 * np.pi)) % 1
+    s = ang * raios
+    i = s.astype(int) % raios
+    abre = np.abs(s % 1 - .5) * 2                                        # 0 no meio do raio
+    comp = np.where(np.arange(raios) % 2, .66, .98) * (.9 + .1 * rng.random(raios))
+    corta = rng.random((raios * 6, 20))
+    fatia = (ang * raios * 6).astype(int) % (raios * 6)
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        if nasce:
+            g, miolo, solta = suave(0, .75, t + .05), .1 + .24 * suave(0, .8, t), suave(.88, 1, t) * .6
+        else:
+            g, miolo, solta = suave(-.1, .3, t), .3 * (1 - suave(.1, .5, t)), suave(.35, 1, t)
+        disco = raio < miolo
+        alcance = comp[i] * g
+        ponta = (raio - miolo) / np.maximum(alcance - miolo, .02)
+        raia = (ponta >= .06) & (ponta <= 1) & (abre < .74 * (1 - ponta) + .1) & (raio > (0 if nasce else solta * .8))
+        some = corta[fatia, np.clip((raio * 19).astype(int), 0, 19)] < solta * .85
+        c = np.where(disco, np.clip(1.08 - (raio / np.maximum(miolo, .01)) ** 2 * .5, 0, 1), np.where(raia & ~some, np.clip(.95 - ponta * .6 - solta * .4, .03, 1), 0))
+        quadros.append(pinta(c, OURO))
     return quadros + [Image.new("RGBA", (T, T))]
 
 
@@ -125,6 +249,13 @@ def aro(nome, raio, alto, y, W, H, lados=16, pai=None):
     return {"name": nome, **({"parent": pai} if pai else {}), "pivot": [0, y, 0], "cubes": [
         {"origin": [round(-w / 2, 3), y, round(-raio, 3)], "size": [round(w, 3), alto, 0], "pivot": [0, y, 0], "rotation": [0, i * 360 / lados, 0],
          "uv": {"north": {"uv": [i * s, 0], "uv_size": [s, H]}}} for i in range(lados)]}
+
+
+def pe(nome, larg, alt, W, H, giro_y=0, pos=(0, 0, 0), inclina=(0, 0, 0), pai="raiz"):
+    """placa em pé, com a base em `pos`"""
+    x, y, z = pos
+    return {"name": nome, "parent": pai, "pivot": list(pos), "rotation": [inclina[0], giro_y, inclina[2]],
+            "cubes": [{"origin": [x - larg / 2, y, z], "size": [larg, alt, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [W, H]}}}]}
 
 
 def giro(v): return {"rotation": [0, f"query.life_time * {v}", 0]}
@@ -151,6 +282,25 @@ EFEITOS = {
     "onda": dict(quadros=onda(), tam=(128, 128), dura=11, bones=[{"name": "raiz", "pivot": [0, 0, 0]}, plano("a", 128, 128, y=1, pai="raiz"), plano("b", 104, 128, (0, 40, 0), 5, "raiz")],
                  anim={"raiz": giro(90)}),
 }
+RAIZ = {"name": "raiz", "pivot": [0, 0, 0]}
+for _s, _p in (("ceu", CEU), ("ouro", OURO), ("runa", RUNA)):
+    EFEITOS[f"onda_{_s}"] = {**EFEITOS["onda"], "quadros": onda(pal=_p, seed=9 + len(_s))}
+    EFEITOS[f"pilar_{_s}"] = dict(quadros=coluna(pal=_p, seed=len(_s) + 2), tam=(96, 64), dura=16, bones=[RAIZ, aro("a", 17, 120, 0, 96, 64, 12, "raiz"), aro("b", 10, 150, 0, 96, 64, 12, "raiz")],
+                                  anim={"raiz": {"scale": ["math.lerp(1.25, 0.8, math.min(1.0, query.life_time * 1.6))", "1.0", "math.lerp(1.25, 0.8, math.min(1.0, query.life_time * 1.6))"]}, "a": giro(150), "b": giro(-260)})
+EFEITOS["corte_ceu"] = {**EFEITOS["corte"], "quadros": lua(pal=CEU, seed=11)}
+EFEITOS["corte_ouro"] = {**EFEITOS["corte"], "quadros": lua(pal=OURO, seed=14)}
+# cai do céu em 0,3 s e apaga no chão
+EFEITOS["estrela"] = dict(quadros=cometa(), tam=(32, 96), dura=11, bones=[RAIZ, pe("a", 34, 102, 32, 96, 45), pe("b", 34, 102, 32, 96, -45)],
+                          anim={"raiz": {"position": [0, "math.lerp(150.0, -10.0, math.min(1.0, query.life_time / 0.3))", 0]}})
+EFEITOS["fenda"] = dict(quadros=fenda(), tam=(48, 48), dura=30, bones=[RAIZ, plano("a", 34, 48, y=.6, pai="raiz")], anim={"raiz": {"scale": 1.0}})
+EFEITOS["picos"] = dict(quadros=pico(), tam=(24, 56), dura=18, bones=[RAIZ, pe("c1", 17, 46, 24, 56, 20), pe("c2", 17, 46, 24, 56, 110)] + [
+    b for i in range(6) for b in [{"name": f"g{i}", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [0, i * 60 + 15, 0]},
+                                  pe(f"p{i}", 12, 30 + i % 3 * 6, 24, 56, 0, (0, 0, -13), (28, 0, 0), f"g{i}"), pe(f"q{i}", 12, 30 + i % 3 * 6, 24, 56, 90, (0, 0, -13), (0, 0, 28), f"g{i}")]],
+    anim={"raiz": {"position": [0, "math.lerp(-44.0, 0.0, math.min(1.0, query.life_time / 0.11))", 0]}})
+# o sol nasce em pé, atrás da cabeça da maça; os raios correm pelo chão
+EFEITOS["sol"] = dict(quadros=sol(), tam=(96, 96), dura=13, bones=[RAIZ, pe("a", 52, 52, 96, 96, 0, (0, -26, 0)), pe("b", 40, 40, 96, 96, 90, (0, -20, 0))],
+                      anim={"a": {"rotation": [0, 0, "query.life_time * 60"]}})
+EFEITOS["raios"] = dict(quadros=sol(seed=17, raios=20, nasce=False), tam=(96, 96), dura=14, bones=[RAIZ, plano("a", 128, 96, y=1.4, pai="raiz")], anim={"raiz": {"scale": "math.lerp(0.6, 1.0, math.min(1.0, query.life_time * 4.0))"}})
 
 
 def grava(p, d):
@@ -195,11 +345,11 @@ def main():
 
 
 def folha(p):
-    linhas = [[q.resize((q.width * 150 // q.width, q.height * 150 // q.width), 0) for q in E["quadros"][:-1]] for E in EFEITOS.values()]
-    S = Image.new("RGB", (155 * 11, 640), (38, 44, 66)); y = 4
+    linhas = [[q.resize((round(q.width * 110 / max(q.size)), round(q.height * 110 / max(q.size))), 0) for q in E["quadros"][:-1][:12]] for E in EFEITOS.values()]
+    S = Image.new("RGB", (115 * 12, 115 * len(linhas)), (38, 44, 66)); y = 4
     for L in linhas:
-        for i, q in enumerate(L): S.paste(q, (i * 155 + 2, y), q)
-        y += L[0].height + 8
+        for i, q in enumerate(L): S.paste(q, (i * 115 + 2, y), q)
+        y += L[0].height + 5
     S.crop((0, 0, S.width, y)).save(p)
 
 
