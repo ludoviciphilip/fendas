@@ -26,6 +26,8 @@ FONTE = {
 
 CLAREIA = {"rosa_negra": .68, "goela_fornalha": .8, "orgao": .8, "coral_abissal": .88, "estilhaco": .92}   # gama: as escuras precisam ler à noite
 
+FECHA = {"punho_colosso": 11}
+
 
 def tira(nome):
     f, (a, b), alto, cores, vira = FONTE[nome]
@@ -45,6 +47,12 @@ def tira(nome):
     ys, xs = np.where(m)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     p = (y1 - y0) / alto
+    # pedra cinza sobre fundo cinza: fecha o que a máscara comeu; vão grande é desenho (meia-lua, moldura)
+    if nome in FECHA: m = nd.binary_fill_holes(nd.binary_closing(np.pad(m, 40), iterations=FECHA[nome])[40:-40, 40:-40])
+    if nome != "asa_osso":
+        furo, k = nd.label(nd.binary_fill_holes(m) & ~m)
+        area = nd.sum(furo > 0, furo, range(1, k + 1))
+        m |= np.isin(furo, 1 + np.where(area < 4 * p * p)[0])
     W = int(np.ceil((x1 - x0) / p))
     O = np.zeros((alto, W, 4), np.uint8)
     for j in range(alto):
