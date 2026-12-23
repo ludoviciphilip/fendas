@@ -232,9 +232,33 @@ async function run() {
       await wait(6);
       const solto = await leva(12);
       check("Raiz de Pedra: sofre menos, quase não é empurrado, esquiva cara", pedra.foi < solto.foi * 0.88 && pedra.andou < solto.andou * 0.6 && gasto > 28, `dano ${pedra.foi.toFixed(2)} contra ${solto.foi.toFixed(2)}, andou ${pedra.andou.toFixed(2)} contra ${solto.andou.toFixed(2)}, esquiva ${gasto.toFixed(0)}`);
+      // o bandido perto acerta o boneco por conta própria, e o jogo desconta esse golpe do seguinte: vale a medida com ele longe
       const medida: Record<string, number> = {};
-      for (const k of ["ferro", "diamante", "netherite", "cacador", "samurai_lua", "inverno"]) kitArmaduras(p, k), await wait(6), (medida[k] = (await leva(20)).foi);
-      log("[simarmaduras] GOLPE DE 20:", Object.entries(medida).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", "));
+      let meu = false, intrusos: string[] = [];
+      const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
+        if (ev.hurtEntity.id === p.id && !meu) intrusos.push(`${system.currentTick}:${ev.damage.toFixed(1)}`);
+      });
+      for (const longe of [false, true]) {
+        const linha: string[] = [];
+        for (const k of ["ferro", "diamante", "netherite", "cacador", "samurai_lua", "inverno"]) {
+          kitArmaduras(p, k);
+          if (longe) e.addEffect("slowness", 9999, { amplifier: 250, showParticles: false }), e.teleport({ x: X + 0.5, y: Y, z: Z + 10.5 });
+          p.teleport({ x: X + 0.5, y: Y, z: Z + 0.5 });
+          await wait(20);
+          health(p)!.resetToMaxValue();
+          const h0 = health(p)!.currentValue, t = system.currentTick, antes = intrusos.filter((q) => t - Number(q.split(":")[0]) <= 12);
+          meu = true;
+          dealDamage(p, 20, e, "entityAttack");
+          const foi = h0 - health(p)!.currentValue;
+          await wait(2);
+          meu = false;
+          if (longe) medida[k] = foi;
+          linha.push(`${k} ${foi.toFixed(2)}${antes.length ? ` (intruso ${antes.map((q) => `${t - Number(q.split(":")[0])}t ${q.split(":")[1]}`).join(" ")})` : ""}`);
+          await wait(12);
+        }
+        log(`[simarmaduras] GOLPE DE 20, bandido ${longe ? "longe" : "perto"}:`, linha.join(", "));
+      }
+      world.afterEvents.entityHurt.unsubscribe(ouve);
       check("especiais protegem entre o ferro e o netherite", medida.cacador < medida.ferro && medida.samurai_lua < medida.ferro && medida.inverno <= medida.diamante * 1.03 && medida.inverno >= medida.netherite * 0.95);
     }
     if (await veste("dragao")) {

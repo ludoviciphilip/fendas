@@ -295,3 +295,15 @@ Katanas: `/fendas:arsenal` (entrega também todas as especiais). Cinzas da katan
 - [ ] Ferreiro do Santuário: posição, janela e forja. Seis materiais (duas vitórias) por conjunto está justo?
 - [ ] Habilidades com as quatro peças: Cerco, Maré de Lua, Espinhos, Calor Guardado, Revoar, Coro (com amigo), Geada Viva, Raiz de Pedra, Última Brasa, Dedo Leve.
 - [ ] Desempenho com vários jogadores de armadura e no Switch 2.
+
+## 0.13.39: retorno do Luis (23/12, depois das 17h13)
+"ficou tudo EXCELENTE!!!" Aprovação geral da lista que recebeu: cortes à frente, chama da Goela, projéteis, Órgão, primeira pessoa e Flecha Estelar.
+Ele não comentou item por item. A falha única da Flecha Estelar no teste automático (1 de 3) segue sem causa conhecida.
+
+## 0.13.40: vestidos e escolha de corpo (no servidor de teste desde 23/12, 17h30)
+- [ ] Penitente (`/fendas:armaduras catedral f`) andando, correndo e agachando: a saia abre fresta, treme ou parece torta?
+- [ ] Samurai, Sol Morto e Guardiã do Inverno: o mesmo, porque também usam panos finos inclinados.
+- [ ] Vestidos longos: a passada curta parece natural? A perna atravessa o pano?
+- [ ] Rainha: os dois vestidos (`rei_sitiado f` e `rei_sitiado f2`).
+- [ ] Ferreiro, "Mudar aparência": trocar corpo, corte e vestido; sair e entrar de novo.
+- [ ] Personagem novo: "Quem é você?" aparece antes do povo.
