@@ -17,7 +17,7 @@
     "default": "geometry.fendas_arma_asa_osso"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.arco",
+    "primeira": "animation.fendas_arma.arco_80",
     "puxa": "animation.fendas_arma.puxa_asa_osso"
    },
    "scripts": {

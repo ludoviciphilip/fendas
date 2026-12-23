@@ -810,8 +810,8 @@ for _s, _p, _k in (("noite", NOITE, 90), ("sangue", SANGUE, 91)): EFEITOS[f"lami
 # Arsenal (0.13.34)
 EFEITOS["espinhos"] = dict(quadros=espinhos(), tam=(64, 80), dura=30, bones=[RAIZ] + [pe(f"p{i}", 34, 42, 64, 80, i * 60 + 10) for i in range(3)], anim={"raiz": {"scale": 1.0}})
 EFEITOS["rosa"] = dict(quadros=rosa(), tam=(88, 88), dura=22, bones=[RAIZ, plano("a", 96, 88, y=1, pai="raiz"), plano("b", 66, 88, (0, 30, 0), 6, "raiz"), plano("c", 38, 88, (0, 60, 0), 11, "raiz")], anim={"raiz": giro(40)})
-EFEITOS["jato"] = dict(quadros=jato(), tam=(72, 128), dura=9, bones=[RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}] + [pe(f"p{i}", 62, 112, 72, 128, i * 60, pai="deita") for i in range(3)],
-                       anim={"deita": {"rotation": [0, "query.life_time * 220", 0]}})
+EFEITOS["jato"] = dict(quadros=jato(), tam=(72, 128), dura=9, bones=[RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}, {"name": "gira", "parent": "deita", "pivot": [0, 0, 0]}] + [pe(f"p{i}", 62, 112, 72, 128, i * 60, pai="gira") for i in range(3)],
+                       anim={"gira": giro(220)})  # o giro vai num osso filho: somado ao osso deitado, ele varria o jato para a direita
 EFEITOS["jato_gelo"] = {**EFEITOS["jato"], "quadros": jato(pal=GELO, seed=108)}
 EFEITOS["caco"] = dict(quadros=caco(), tam=(40, 88), dura=26, bones=[RAIZ, pe("a", 17, 38, 40, 88)], anim={"raiz": {"position": [0, "math.sin(query.life_time * 200) * 1.5", 0]}})
 EFEITOS["cristal"] = {**EFEITOS["picos"], "quadros": pico(seed=109, pal=GELO, pedra="dff7ff b4e4f2 7cc4dc 4896b8 2b6487"), "dura": 24}

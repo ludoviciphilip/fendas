@@ -17,7 +17,7 @@
     "default": "geometry.fendas_arma_punho_colosso"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.primeira"
+    "primeira": "animation.fendas_arma.primeira_89"
    },
    "scripts": {
     "animate": [

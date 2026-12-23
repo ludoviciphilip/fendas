@@ -1,7 +1,7 @@
 {
  "format_version": "1.8.0",
  "animations": {
-  "animation.fendas_arma.primeira": {
+  "animation.fendas_arma.primeira_80": {
    "loop": true,
    "bones": {
     "mao": {
@@ -19,7 +19,43 @@
     }
    }
   },
-  "animation.fendas_arma.machado": {
+  "animation.fendas_arma.machado_93": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -0.18,
+      1.96,
+      -0.28
+     ],
+     "rotation": [
+      13.33,
+      54.36,
+      -108.12
+     ],
+     "scale": 0.93
+    }
+   }
+  },
+  "animation.fendas_arma.primeira_140": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -0.18,
+      1.96,
+      -0.28
+     ],
+     "rotation": [
+      38.67,
+      -54.36,
+      71.88
+     ],
+     "scale": 1.4
+    }
+   }
+  },
+  "animation.fendas_arma.machado_80": {
    "loop": true,
    "bones": {
     "mao": {
@@ -37,7 +73,79 @@
     }
    }
   },
-  "animation.fendas_arma.arco": {
+  "animation.fendas_arma.machado_85": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -0.18,
+      1.96,
+      -0.28
+     ],
+     "rotation": [
+      13.33,
+      54.36,
+      -108.12
+     ],
+     "scale": 0.85
+    }
+   }
+  },
+  "animation.fendas_arma.primeira_89": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -0.18,
+      1.96,
+      -0.28
+     ],
+     "rotation": [
+      38.67,
+      -54.36,
+      71.88
+     ],
+     "scale": 0.89
+    }
+   }
+  },
+  "animation.fendas_arma.primeira_107": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -0.18,
+      1.96,
+      -0.28
+     ],
+     "rotation": [
+      38.67,
+      -54.36,
+      71.88
+     ],
+     "scale": 1.07
+    }
+   }
+  },
+  "animation.fendas_arma.arco_140": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      2.14,
+      2.18,
+      -0.54
+     ],
+     "rotation": [
+      36.57,
+      67.82,
+      -38.53
+     ],
+     "scale": 1.4
+    }
+   }
+  },
+  "animation.fendas_arma.arco_80": {
    "loop": true,
    "bones": {
     "mao": {
@@ -55,7 +163,25 @@
     }
    }
   },
-  "animation.fendas_arma.fogo": {
+  "animation.fendas_arma.arco_106": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      2.14,
+      2.18,
+      -0.54
+     ],
+     "rotation": [
+      36.57,
+      67.82,
+      -38.53
+     ],
+     "scale": 1.06
+    }
+   }
+  },
+  "animation.fendas_arma.fogo_80": {
    "loop": true,
    "bones": {
     "mao": {
@@ -73,7 +199,25 @@
     }
    }
   },
-  "animation.fendas_arma.pistola": {
+  "animation.fendas_arma.fogo_114": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      0.9,
+      6.58,
+      -0.22
+     ],
+     "rotation": [
+      95.28,
+      60.03,
+      -62.97
+     ],
+     "scale": 1.14
+    }
+   }
+  },
+  "animation.fendas_arma.pistola_140": {
    "loop": true,
    "bones": {
     "mao": {
@@ -87,7 +231,43 @@
       60.03,
       -62.97
      ],
-     "scale": 0.8
+     "scale": 1.4
+    }
+   }
+  },
+  "animation.fendas_arma.fogo_103": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      0.9,
+      6.58,
+      -0.22
+     ],
+     "rotation": [
+      95.28,
+      60.03,
+      -62.97
+     ],
+     "scale": 1.03
+    }
+   }
+  },
+  "animation.fendas_arma.primeira_120": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -0.18,
+      1.96,
+      -0.28
+     ],
+     "rotation": [
+      38.67,
+      -54.36,
+      71.88
+     ],
+     "scale": 1.2
     }
    }
   },

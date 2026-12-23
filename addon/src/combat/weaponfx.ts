@@ -162,9 +162,20 @@ export function weaponStyle(item: ItemStack | undefined): { st?: Style; lvl: num
 }
 
 // ---------------- geometria ----------------
+/** para onde o CORPO aponta: parado, ele só acompanha o olhar depois de uns 50 graus. A API só dá o olhar */
+const corpo = new Map<string, number>();
+function giraCorpo(p: Player) {
+  const y = p.getRotation().y;
+  const v = p.getVelocity();
+  const c = corpo.get(p.id) ?? y;
+  const d = ((y - c + 540) % 360) - 180;
+  const a = actNow.get(p.id);
+  if (Math.hypot(v.x, v.z) > 0.03 || (a && system.currentTick < a.until)) corpo.set(p.id, c + d * 0.5);
+  else corpo.set(p.id, Math.abs(d) > 50 ? y - Math.sign(d) * 50 : c);
+}
 /** ponto (direita, cima, frente) relativo aos pés → mundo */
-export function relToWorld(p: Player, r: number[], o: number) {
-  const { fwd, right } = basisFromYaw(p.getRotation().y);
+export function relToWorld(p: Player, r: number[], o: number, yaw = p.getRotation().y) {
+  const { fwd, right } = basisFromYaw(yaw);
   const l = p.location;
   const sneak = p.isSneaking ? -0.28 : 0;
   return {
@@ -248,6 +259,7 @@ export function startWeaponFx() {
         continue;
       }
       const fam = familyOf(main);
+      giraCorpo(p);
       // postura (a cada 4 ticks, nunca por cima de um golpe; depois do golpe, retoma)
       if (t % 4 === 0) {
         const want = wantedHold(p, fam);
@@ -281,8 +293,8 @@ export function startWeaponFx() {
       const a = actNow.get(p.id);
       const moving = !!a && t < a.until;
       if (moving) continue; // durante o golpe quem desenha é o rastro (trails.ts)
-      const base = relToWorld(p, bl, 0);
-      const tip = relToWorld(p, bl, 3);
+      const base = relToWorld(p, bl, 0, corpo.get(p.id));
+      const tip = relToWorld(p, bl, 3, corpo.get(p.id));
       // o dono só vê a própria aura em 3ª pessoa (câmera do Fendas); em 1ª pessoa ela taparia a visão
       // o dono só vê a própria aura em 3ª pessoa (câmera do Fendas); em 1ª pessoa ela taparia a visão
       const ownerSees = getCameraMode(p) !== "vanilla";
@@ -306,6 +318,7 @@ export function startWeaponFx() {
   }, 1);
   world.afterEvents.playerLeave.subscribe((ev) => {
     holdNow.delete(ev.playerId);
+    corpo.delete(ev.playerId);
     actNow.delete(ev.playerId);
   });
 }

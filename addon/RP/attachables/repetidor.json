@@ -17,7 +17,7 @@
     "default": "geometry.fendas_arma_repetidor"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.fogo"
+    "primeira": "animation.fendas_arma.fogo_103"
    },
    "scripts": {
     "animate": [

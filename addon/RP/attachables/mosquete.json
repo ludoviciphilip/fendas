@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_mosquete"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.fogo"
+    "primeira": "animation.fendas_arma.fogo_80"
    },
    "scripts": {
     "animate": [

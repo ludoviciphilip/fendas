@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_espada_madeira"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.primeira"
+    "primeira": "animation.fendas_arma.primeira_80"
    },
    "scripts": {
     "animate": [

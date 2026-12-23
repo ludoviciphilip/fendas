@@ -15,7 +15,7 @@
     "default": "geometry.fendas_arma_alabarda_madeira"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.machado"
+    "primeira": "animation.fendas_arma.machado_80"
    },
    "scripts": {
     "animate": [

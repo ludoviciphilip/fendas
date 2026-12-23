@@ -17,7 +17,7 @@
     "default": "geometry.fendas_arma_rifle_bobina"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.fogo"
+    "primeira": "animation.fendas_arma.fogo_80"
    },
    "scripts": {
     "animate": [

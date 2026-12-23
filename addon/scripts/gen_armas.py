@@ -376,6 +376,14 @@ def retrato(C, pint, rng):
     return F
 
 
+def escala1(A):
+    """tamanho em 1ª pessoa: as curtas (adaga, pistola, arco curto) sumiam no canto da tela com a escala das espadas"""
+    return round(min(1.4, max(.8, 16.5 / A["ponta"])), 2)
+
+
+def nome1(A): return f"{A.get('primeira', 'primeira')}_{round(escala1(A) * 100)}"
+
+
 def fim(nome, A, glow, F):
     """attachable e ícone"""
     idg, T = f"fendas_arma_{nome}", RP / "textures/entity/armas"
@@ -387,7 +395,7 @@ def fim(nome, A, glow, F):
         rcs.append("controller.render.fendas_arma_glow")
     grava(RP / f"attachables/{nome}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
         "identifier": A["item"], "materials": mats, "textures": tex, "geometry": {"default": f"geometry.{idg}"},
-        "animations": {"primeira": f"animation.fendas_arma.{A.get('primeira', 'primeira')}", **({"puxa": f"animation.fendas_arma.puxa_{nome}"} if nome in _dis.CORDA else {})},
+        "animations": {"primeira": f"animation.fendas_arma.{nome1(A)}", **({"puxa": f"animation.fendas_arma.puxa_{nome}"} if nome in _dis.CORDA else {})},
         "scripts": {**({"pre_animation": [PUXA]} if nome in _dis.CORDA else {}), "animate": [{"primeira": "context.is_first_person == 1.0"}, *(["puxa"] if nome in _dis.CORDA else [])]}, "render_controllers": rcs}}})
     # ícone do inventário: a mesma arma na diagonal
     g = Image.fromarray(F).resize((W * 8, H * 8), 0)
@@ -421,12 +429,11 @@ def municao():
 def main():
     grava(RP / "render_controllers/fendas_arma.rc.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_arma_glow": {
         "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.glow"]}}})
-    grava(RP / "animations/fendas_arma.animation.json", {"format_version": "1.8.0", "animations": {"animation.fendas_arma.primeira": {
-        "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira())), "scale": 0.8}}}, "animation.fendas_arma.machado": {  # virado: o fio vai para a frente
-        "loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(-1))), "scale": 0.8}}},
-        "animation.fendas_arma.arco": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(1, (9, 15.5, 17), (.12, .98, .1), (-1, .1, .1)))), "scale": 0.8}}},
-        "animation.fendas_arma.fogo": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(1, (8, 13.5, 13), (-.1, .06, 1), (-1, 0, -.1)))), "scale": 0.8}}},
-        "animation.fendas_arma.pistola": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), primeira(1, (9, 14.5, 17), (-.1, .08, 1), (-1, 0, -.1)))), "scale": 0.8}}},
+    encaixe = {"primeira": primeira(), "machado": primeira(-1),  # machado virado: o fio vai para a frente
+               "arco": primeira(1, (9, 15.5, 17), (.12, .98, .1), (-1, .1, .1)), "fogo": primeira(1, (8, 13.5, 13), (-.1, .06, 1), (-1, 0, -.1)),
+               "pistola": primeira(1, (9, 14.5, 17), (-.1, .08, 1), (-1, 0, -.1))}
+    grava(RP / "animations/fendas_arma.animation.json", {"format_version": "1.8.0", "animations": {
+        **{f"animation.fendas_arma.{nome1(A)}": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), encaixe[A.get("primeira", "primeira")])), "scale": escala1(A)}}} for A in ARMAS.values()},
         **{f"animation.fendas_arma.puxa_{n}": puxa(n) for n in _dis.CORDA}}})
     municao()
     for n, A in ARMAS.items():
