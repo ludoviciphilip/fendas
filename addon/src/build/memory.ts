@@ -82,8 +82,8 @@ export const ORIGIN_KIT: Record<string, string[]> = {
   bruxo: ["fendas:selo_sagrado"],
   feiticeiro: ["fendas:cajado_aprendiz"],
 };
-export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", mace: "maça", spear: "lança", trident: "tridente" };
-const MELEE = ["sword", "axe", "mace", "spear", "trident"];
+export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", spear: "lança", trident: "tridente" };
+const MELEE = ["sword", "axe", "dagger", "halberd", "mace", "spear", "trident"];
 export const weaponOk = (need: string | undefined, kind: string) => !need || (need === "melee" ? MELEE.includes(kind) : need === kind);
 
 export const MEM_LEVELS = [10, 20, 30, 40];

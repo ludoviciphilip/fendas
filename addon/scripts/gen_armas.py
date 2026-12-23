@@ -80,6 +80,22 @@ for _k, _v in ARMAS.items():
     if _k.startswith("machado_"): _v.update(punho=58, fundo=machado, ponta=17.7, eixo=_mach.EIXO + .5, primeira="machado")
 
 
+# adaga e alabarda (art/armas/hastes.py), itens do mod nos sete materiais
+import hastes as _has
+
+
+def _haste(arma):
+    G, esp = _has.forma(arma), _has.FORMATO[arma]["esp"]
+    return lambda S, j, i: (esp[G[j][i]],) * 2
+
+
+for _arma, _f in _has.FORMATO.items():
+    _fundo = _haste(_arma)
+    for _n, _m, _a in (("madeira", 0, 225), ("pedra", 0, 205), ("cobre", 150, 115), ("ferro", 150, 110), ("ouro", 200, 80), ("diamante", 60, 50), ("netherite", 130, 110)):
+        ARMAS[f"{_arma}_{_n}"] = {"item": f"fendas:{_arma}_{_n}", "icone": f"{_arma}_{_n}", "metal": _m, "aspereza": _a, "punho": _f["punho"], "fundo": _fundo,
+                                  "ponta": _f["ponta"], "eixo": _f["eixo"] + .5, "primeira": "machado" if _arma == "alabarda" else "primeira"}
+
+
 import machado_runico as _run
 _MAPA_R = _run.forma()
 

@@ -49,6 +49,24 @@ export const TIPOS: Record<string, TipoArma> = {
       carregado: { act: "a_charged", mult: 2.5, postura: 75, custo: 44, alcance: 4, avanco: 0.4, abertura: 75, area: 0.7 },
     },
   },
+  dagger: {
+    alcance: 2.9,
+    procura: true,
+    especiais: {
+      correndo: { act: "d_run", mult: 1.5, postura: 14, custo: 12, alcance: 3.8, avanco: 0.75, abertura: 28 },
+      esquiva: { act: "d_dodge", mult: 1.6, postura: 12, custo: 6, alcance: 3, avanco: 0.45, abertura: 50 },
+      carregado: { act: "d_charged", mult: 2.9, postura: 45, custo: 28, alcance: 3.9, avanco: 0.8, abertura: 25 },
+    },
+  },
+  halberd: {
+    alcance: 5,
+    procura: true,
+    especiais: {
+      correndo: { act: "h_run", mult: 1.45, postura: 34, custo: 26, alcance: 6, avanco: 0.6, abertura: 22 },
+      esquiva: { act: "h_dodge", mult: 1.15, postura: 26, custo: 15, alcance: 5, avanco: 0.2, abertura: 60, area: 0.8 },
+      carregado: { act: "h_charged", mult: 2.2, postura: 70, custo: 46, alcance: 5, avanco: 0.2, abertura: 180, area: 0.8 },
+    },
+  },
   mace: { alcance: 3.4, procura: false, especiais: {} },
 };
 /** tick da animação em que a lâmina passa na frente do corpo (medido em blade_paths.ts); a animação começa 1 tick depois do clique.
@@ -56,6 +74,8 @@ export const TIPOS: Record<string, TipoArma> = {
 export const IMPACTO: Record<string, number> = {
   s_c1: 5, s_c2: 5, s_c3: 5, s_fin: 9, s_heavy: 9, s_run: 6, s_dodge: 4, s_charged: 6,
   a_c1: 6, a_c2: 6, a_fin: 10, a_heavy: 10, a_run: 6, a_dodge: 4, a_charged: 6,
+  d_c1: 3, d_c2: 3, d_c3: 3, d_fin: 6, d_heavy: 6, d_run: 4, d_dodge: 3, d_charged: 4,
+  h_c1: 7, h_c2: 7, h_fin: 9, h_heavy: 8, h_run: 6, h_dodge: 4, h_charged: 10,
   m_c1: 4, m_fin: 8, m_heavy: 10,
 };
 export const impactoDe = (act: string) => (IMPACTO[act] ?? 0) + 1;
@@ -68,13 +88,16 @@ export interface Golpe {
 /** ticks agachado até a carga ficar pronta */
 export const CARGA = 14;
 const ESQUIVA: [number, number] = [5, 22]; // janela do contra-ataque, em ticks desde o começo da esquiva
-const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste|dawn/, 8], [/runic/, 9], [/gale/, 7], [/wooden|golden/, 5]];
+const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 8], [/runic/, 9], [/gale/, 7], [/wooden|golden/, 5]];
 
+/** dano da espada de cada material (gen_assets.py: MATERIAIS); adaga tira 2, alabarda soma 1 */
+const MATERIAL: Record<string, number> = { madeira: 5, pedra: 6, cobre: 6, ferro: 7, ouro: 5, diamante: 8, netherite: 9 };
 export const mao = (p: Player): ItemStack | undefined => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
 /** dano do item, para o golpe que o próprio jogo não registrou */
 export function danoBase(item: ItemStack | undefined): number {
   const id = item?.typeId ?? "";
-  let d = DANO.find(([r]) => r.test(id))?.[1] ?? 4;
+  const m = /^fendas:(adaga|alabarda)_(\w+)$/.exec(id);
+  let d = m ? (MATERIAL[m[2]] ?? 5) + (m[1] === "adaga" ? -2 : 1) : (DANO.find(([r]) => r.test(id))?.[1] ?? 4);
   try {
     d += 1.25 * (item?.getComponent("minecraft:enchantable")?.getEnchantment("sharpness")?.level ?? 0);
   } catch {}

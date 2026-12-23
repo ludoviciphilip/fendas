@@ -277,3 +277,8 @@ HOLDS["s_charge"] = {
 for _n, _de, _L in (("a_run", "s_run", 0.75), ("a_dodge", "s_dodge", 0.55), ("a_charged", "s_charged", 1.05)):
     MOVES[_n] = (_L, MOVES[_de][1])
 HOLDS["a_charge"] = HOLDS["s_charge"]
+# adaga e alabarda (v0.13.19): reservas; os clipes vêm de art/blockbench/player_anims_{adaga,alabarda}.bbmodel
+for _n, _L in {"d_c1": .42, "d_c2": .40, "d_c3": .42, "d_fin": .62, "d_heavy": .70, "d_run": .55, "d_dodge": .42, "d_charged": .80,
+               "h_c1": .78, "h_c2": .78, "h_fin": 1.0, "h_heavy": .98, "h_run": .80, "h_dodge": .64, "h_charged": 1.12}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])
+HOLDS["d_charge"] = HOLDS["h_charge"] = HOLDS["s_charge"]

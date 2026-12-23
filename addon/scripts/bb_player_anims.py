@@ -81,7 +81,9 @@ CALM = {"rightArm": 0.72, "leftArm": 0.55, "rightItem": 0.55, "leftItem": 0.55, 
         "head": 0.45, "rightLeg": 0.6, "leftLeg": 0.6}
 CALM_DEFAULT = 0.7
 NO_CALM = {"s_c1", "s_c2", "s_c3", "s_fin", "s_heavy", "s_run", "s_dodge", "s_charge", "s_charged",
-           "a_c1", "a_c2", "a_fin", "a_heavy", "a_run", "a_dodge", "a_charge", "a_charged"}
+           "a_c1", "a_c2", "a_fin", "a_heavy", "a_run", "a_dodge", "a_charge", "a_charged",
+           "d_c1", "d_c2", "d_c3", "d_fin", "d_heavy", "d_run", "d_dodge", "d_charge", "d_charged",
+           "h_c1", "h_c2", "h_fin", "h_heavy", "h_run", "h_dodge", "h_charge", "h_charged"}
 
 
 def _calm_track(tr, k):

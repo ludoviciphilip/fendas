@@ -31,6 +31,8 @@ export function fmtScaling(sc: Scaling): string {
 export const WEAPON_SCALING: Record<string, { name: string; sc: Scaling }> = {
   sword: { name: "Espada", sc: { for: "C", des: "C" } },
   axe: { name: "Machado", sc: { for: "B", des: "E" } },
+  dagger: { name: "Adaga", sc: { des: "A" } },
+  halberd: { name: "Alabarda", sc: { for: "B", des: "D" } },
   mace: { name: "Maça", sc: { for: "A" } },
   spear: { name: "Lança", sc: { des: "B", for: "D" } },
   trident: { name: "Tridente", sc: { des: "C", fe: "D" } },
@@ -52,6 +54,8 @@ export function weaponKind(item: ItemStack | undefined): string {
   const id = item?.typeId ?? "";
   if (!item) return "fists";
   if (CUSTOM_WEAPONS[id]) return CUSTOM_WEAPONS[id].kind;
+  if (id.startsWith("fendas:adaga_")) return "dagger";
+  if (id.startsWith("fendas:alabarda_")) return "halberd";
   if (id.includes("_sword") || id.includes("fendas:lamina")) return "sword";
   if (id.endsWith("_axe")) return "axe";
   if (id === "minecraft:mace") return "mace";

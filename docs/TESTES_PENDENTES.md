@@ -137,7 +137,15 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Zumbis e outros mobs com machado seguram direito.
 
 ## 0.13.18
-- [ ] Machado Rúnico (R2): na mão, no ícone, em primeira pessoa e com as runas brilhando à noite.
-- [ ] Efeito da Celeste e do Rúnico: cor no rastro, aura leve parada, espetáculo no giro, no pesado e no carregado.
-- [ ] A quantidade de efeito está boa, sem esconder o inimigo? Comparar com uma espada de ferro.
-- [ ] Machado mais forte e mais caro (leve 16 e pesado 36 de stamina): dá para lutar sem ficar sem fôlego toda hora?
+- [x] (Luis, 23/12) Machado Rúnico (R2): na mão, no ícone, em primeira pessoa e com as runas brilhando à noite.
+- [x] (Luis, 23/12) Efeito da Celeste e do Rúnico: cor no rastro, aura leve parada, espetáculo no giro, no pesado e no carregado.
+- [x] (Luis, 23/12) A quantidade de efeito está boa, sem esconder o inimigo? Comparar com uma espada de ferro.
+- [x] (Luis, 23/12) Machado mais forte e mais caro (leve 16 e pesado 36 de stamina): dá para lutar sem ficar sem fôlego toda hora?
+
+## 0.13.19: adaga e alabarda
+- [ ] Na mão, no ícone e em primeira pessoa, nos sete materiais (`/give @s fendas:adaga_ferro`, `/give @s fendas:alabarda_ferro`).
+- [ ] Descanso e guarda das duas.
+- [ ] Adaga: rápida e barata de stamina, compensa bater menos? A sequência tem quatro golpes.
+- [ ] Alabarda: o alcance maior e a lentidão se equilibram? A haste atravessa o corpo em algum golpe?
+- [ ] Receitas na bancada, netherite na mesa de ferraria, encantar e consertar.
+- [ ] Celeste com mais dano (10, era 8).

@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 13, 18]
+VERSION = [0, 13, 19]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -88,11 +88,24 @@ ITEMS = {
     "selo_aurora": ("Selo da Aurora", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "selo_eclipse": ("Selo do Eclipse", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "cinza_guerra": ("Cinza de Guerra", 1, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
-    "celeste_sword": ("Espada Celeste", 1, {**WEAPON(8, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
+    "celeste_sword": ("Espada Celeste", 1, {**WEAPON(10, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "runic_axe": ("Machado Rúnico", 1, {**WEAPON(9, "axe", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),
     "gale_spear": ("Lança dos Ventos", 1, WEAPON(7, "sword", 1300)),
     "dawn_mace": ("Maça da Aurora", 1, WEAPON(8, "sword", 1500)),
 }
+# adaga e alabarda (0.13.19): material -> (nome, dano da espada, durabilidade, ingrediente)
+MATERIAIS = {
+    "madeira": ("Madeira", 5, 60, {"tag": "minecraft:planks"}), "pedra": ("Pedra", 6, 132, {"tag": "minecraft:stone_tool_materials"}),
+    "cobre": ("Cobre", 6, 191, {"item": "minecraft:copper_ingot"}), "ferro": ("Ferro", 7, 251, {"item": "minecraft:iron_ingot"}),
+    "ouro": ("Ouro", 5, 33, {"item": "minecraft:gold_ingot"}), "diamante": ("Diamante", 8, 1562, {"item": "minecraft:diamond"}),
+    "netherite": ("Netherite", 9, 2032, {"item": "minecraft:netherite_ingot"}),
+}
+for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
+    for _arma, _n, _d in (("adaga", "Adaga", -2), ("alabarda", "Alabarda", 1)):
+        _tags = ["minecraft:is_sword"] + (["minecraft:transformable_items"] if _m == "diamante" else [])
+        _rep = {"items": [_ing["item"] if "item" in _ing else {"tags": f"q.any_tag('{_ing['tag']}')"}], "repair_amount": round(_dur / 4)}
+        ITEMS[f"{_arma}_{_m}"] = (f"{_n} de {_nome}", 1, {**WEAPON(_dano + _d, "sword", _dur), "minecraft:rarity": "common", "minecraft:repairable": {"repair_items": [_rep]},
+                                                          "minecraft:tags": {"tags": _tags}})
 for iid, (name, stack, extra) in ITEMS.items():
     comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}
     comps.update(extra)
@@ -108,6 +121,20 @@ def shaped(rid, pattern, key, result, count=1):
 shaped("fragmento_fenda", ["FLF", "LPL", "FLF"], {"F": "minecraft:feather", "L": "minecraft:lapis_lazuli", "P": "minecraft:ender_pearl"}, "fendas:fragmento_fenda")
 shaped("emblema", [" G ", "GBG", " G "], {"G": "minecraft:gold_ingot", "B": "minecraft:book"}, "fendas:emblema")
 shaped("diario", ["FB"], {"F": "minecraft:feather", "B": "minecraft:book"}, "fendas:diario")
+
+def receita_arma(rid, padrao, ing):
+    w(BP / "recipes" / f"{rid}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {
+        "description": {"identifier": f"fendas:{rid}"}, "tags": ["crafting_table"], "pattern": padrao,
+        "key": {"M": ing, "S": {"item": "minecraft:stick"}}, "unlock": [{"item": "minecraft:stick"}], "result": {"item": f"fendas:{rid}", "count": 1}}})
+
+for _m, (_nome, _dano, _dur, _ing) in MATERIAIS.items():
+    for _arma, _padrao in (("adaga", [" M", "S "]), ("alabarda", ["MM ", "MSM", " S "])):
+        if _m != "netherite":
+            receita_arma(f"{_arma}_{_m}", _padrao, _ing)
+            continue
+        w(BP / "recipes" / f"{_arma}_netherite.json", {"format_version": "1.21.60", "minecraft:recipe_smithing_transform": {
+            "description": {"identifier": f"fendas:{_arma}_netherite"}, "tags": ["smithing_table"], "template": "minecraft:netherite_upgrade_smithing_template",
+            "base": f"fendas:{_arma}_diamante", "addition": "minecraft:netherite_ingot", "result": f"fendas:{_arma}_netherite"}})
 
 # ---------------- entidade: Zéfira ----------------
 w(BP / "entities" / "zefira.json", {

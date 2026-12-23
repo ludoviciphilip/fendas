@@ -163,6 +163,32 @@ async function run() {
         if (e.isValid) e.remove();
         await wait(30);
       }
+      // ---- adaga e alabarda (0.13.19) ----
+      const tipos: [string, string, number, number][] = [
+        ["fendas:adaga_ferro", "d", 2.6, 3.6],
+        ["fendas:alabarda_ferro", "h", 4.6, 5.8],
+      ];
+      const dl: number[] = [];
+      for (const [w, pf, perto, fora] of tipos) {
+        arma = w;
+        const T = [
+          await golpe(perto, () => {}, 20),
+          await golpe(perto, () => void (r.correuEm = system.currentTick), 20),
+          await golpe(perto, () => void (r.dodgeStartTick = system.currentTick - 9), 20),
+          await golpe(perto, async () => {
+            r.lastCombat = system.currentTick;
+            s.isSneaking = true;
+            await wait(CARGA + 4);
+          }, 26),
+        ];
+        dl.push(T[0].dano);
+        check(`${w}: golpes próprios`, T.map((g) => g.act).join() === ["c1", "run", "dodge", "charged"].map((x) => `${pf}_${x}`).join(), T.map((g) => `${g.act} ${g.dano.toFixed(1)}`).join(" | "));
+        check(`${w}: todos acertam uma vez`, T.every((g) => g.dano > 0 && g.vezes === 1));
+        check(`${w}: o dano sai com a lâmina`, T.every((g) => g.bateu === impactoDe(g.act)), T.map((g) => `${g.bateu}/${impactoDe(g.act)}`).join(" "));
+        const nada = await golpe(fora, () => {}, 20);
+        check(`${w}: não alcança ${fora}`, nada.dano === 0, nada.dano.toFixed(1));
+      }
+      check("adaga < espada < alabarda no leve", dl[0] < leve.dano && dl[1] > leve.dano, `${dl[0].toFixed(1)} / ${leve.dano.toFixed(1)} / ${dl[1].toFixed(1)}`);
       arma = "fendas:runic_axe";
       const rL = await golpe(3.4, () => {}, 20);
       check("rúnico: de longe, vale o dano dele", rL.dano > mL.dano * 1.1, `${rL.dano.toFixed(1)} contra ${mL.dano.toFixed(1)}`);
