@@ -131,7 +131,11 @@
     "cab_ondulado_noite": "textures/entity/cabelos/ondulado_noite",
     "cab_ondulado_rosa": "textures/entity/cabelos/ondulado_rosa",
     "cab_ondulado_lilas": "textures/entity/cabelos/ondulado_lilas",
-    "cab_ondulado_verde": "textures/entity/cabelos/ondulado_verde"
+    "cab_ondulado_verde": "textures/entity/cabelos/ondulado_verde",
+    "aur_catedral": "textures/entity/aureolas/catedral",
+    "aur_catedral_f": "textures/entity/aureolas/catedral_f",
+    "aur_sol_morto": "textures/entity/aureolas/sol_morto",
+    "aur_sol_morto_f": "textures/entity/aureolas/sol_morto_f"
    },
    "geometry": {
     "default": "geometry.humanoid.custom",
@@ -262,7 +266,11 @@
     "arm_dragao_f_elmo_cab": "geometry.fendas.arm_dragao_f_elmo_cab",
     "arm_pistoleiro_f_elmo_cab": "geometry.fendas.arm_pistoleiro_f_elmo_cab",
     "arm_rei_sitiado_f_elmo_cab": "geometry.fendas.arm_rei_sitiado_f_elmo_cab",
-    "arm_rei_sitiado_2_f_elmo_cab": "geometry.fendas.arm_rei_sitiado_2_f_elmo_cab"
+    "arm_rei_sitiado_2_f_elmo_cab": "geometry.fendas.arm_rei_sitiado_2_f_elmo_cab",
+    "aur_catedral": "geometry.fendas.aur_catedral",
+    "aur_catedral_f": "geometry.fendas.aur_catedral_f",
+    "aur_sol_morto": "geometry.fendas.aur_sol_morto",
+    "aur_sol_morto_f": "geometry.fendas.aur_sol_morto_f"
    },
    "scripts": {
     "scale": "0.9375",
@@ -387,7 +395,40 @@
       "fendas_arm_pano": "!variable.is_first_person"
      },
      {
-      "fendas_cabelo": "!variable.is_first_person && query.property('fendas:cabelo') > 0"
+      "fendas_cabelo_longo_solto": "!variable.is_first_person && query.property('fendas:cabelo') == 1"
+     },
+     {
+      "fendas_cabelo_tranca": "!variable.is_first_person && query.property('fendas:cabelo') == 2"
+     },
+     {
+      "fendas_cabelo_rabo_alto": "!variable.is_first_person && query.property('fendas:cabelo') == 3"
+     },
+     {
+      "fendas_cabelo_coque": "!variable.is_first_person && query.property('fendas:cabelo') == 4"
+     },
+     {
+      "fendas_cabelo_curto_baguncado": "!variable.is_first_person && query.property('fendas:cabelo') == 5"
+     },
+     {
+      "fendas_cabelo_chanel": "!variable.is_first_person && query.property('fendas:cabelo') == 6"
+     },
+     {
+      "fendas_cabelo_raspado": "!variable.is_first_person && query.property('fendas:cabelo') == 7"
+     },
+     {
+      "fendas_cabelo_ondulado": "!variable.is_first_person && query.property('fendas:cabelo') == 8"
+     },
+     {
+      "fendas_aur_catedral": "!variable.is_first_person && query.property('fendas:arm_elmo') == 12"
+     },
+     {
+      "fendas_aur_catedral_f": "!variable.is_first_person && query.property('fendas:arm_elmo') == 20"
+     },
+     {
+      "fendas_aur_sol_morto": "!variable.is_first_person && query.property('fendas:arm_elmo') == 10"
+     },
+     {
+      "fendas_aur_sol_morto_f": "!variable.is_first_person && query.property('fendas:arm_elmo') == 19"
      }
     ],
     "variables": {
@@ -487,7 +528,18 @@
     "fendas_saia_rei_sitiado_2_f": "animation.fendas.arm_saia_rei_sitiado_2_f",
     "fendas_arm_passada": "animation.fendas.arm_passada",
     "fendas_arm_saia_solta": "animation.fendas.arm_saia_solta",
-    "fendas_cabelo": "animation.fendas.cabelo"
+    "fendas_cabelo_longo_solto": "animation.fendas.cabelo_longo_solto",
+    "fendas_cabelo_tranca": "animation.fendas.cabelo_tranca",
+    "fendas_cabelo_rabo_alto": "animation.fendas.cabelo_rabo_alto",
+    "fendas_cabelo_coque": "animation.fendas.cabelo_coque",
+    "fendas_cabelo_curto_baguncado": "animation.fendas.cabelo_curto_baguncado",
+    "fendas_cabelo_chanel": "animation.fendas.cabelo_chanel",
+    "fendas_cabelo_raspado": "animation.fendas.cabelo_raspado",
+    "fendas_cabelo_ondulado": "animation.fendas.cabelo_ondulado",
+    "fendas_aur_catedral": "animation.fendas.aur_catedral",
+    "fendas_aur_catedral_f": "animation.fendas.aur_catedral_f",
+    "fendas_aur_sol_morto": "animation.fendas.aur_sol_morto",
+    "fendas_aur_sol_morto_f": "animation.fendas.aur_sol_morto_f"
    },
    "render_controllers": [
     {
@@ -534,6 +586,18 @@
     },
     {
      "controller.render.fendas_cabelo": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:cabelo') > 0 && (query.property('fendas:arm_elmo') == 0 || query.property('fendas:arm_elmo') == 17 || query.property('fendas:arm_elmo') == 18 || query.property('fendas:arm_elmo') == 19 || query.property('fendas:arm_elmo') == 20 || query.property('fendas:arm_elmo') == 21 || query.property('fendas:arm_elmo') == 22 || query.property('fendas:arm_elmo') == 24 || query.property('fendas:arm_elmo') == 26 || query.property('fendas:arm_elmo') == 27)"
+    },
+    {
+     "controller.render.fendas_aur_catedral": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') == 12"
+    },
+    {
+     "controller.render.fendas_aur_catedral_f": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') == 20"
+    },
+    {
+     "controller.render.fendas_aur_sol_morto": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') == 10"
+    },
+    {
+     "controller.render.fendas_aur_sol_morto_f": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') == 19"
     }
    ],
    "enable_attachables": true

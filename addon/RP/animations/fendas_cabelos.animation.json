@@ -1,14 +1,322 @@
 {
  "format_version": "1.8.0",
  "animations": {
-  "animation.fendas.cabelo": {
+  "animation.fendas.cabelo_longo_solto": {
    "loop": true,
    "bones": {
-    "cabelo": {
+    "cab_gira": {
      "rotation": [
-      "math.clamp(-query.target_x_rotation, -60.0, 40.0) * 0.85 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 14.0 + math.sin(query.life_time * 65.0) * 1.2",
       0,
-      "variable.tcos0 * 0.05 + math.sin(query.life_time * 47.0) * 0.8"
+      "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65",
+      0
+     ]
+    },
+    "mt_l_1": {
+     "rotation": [
+      "math.min(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * 0.9 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 12.0 + math.clamp(query.vertical_speed * -2.2, 0.0, 26.0) + ((query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26) ? 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 8.0 : 0.0) + 3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 70 + 0) * 1.0 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 53 + 0) * 0.8"
+     ]
+    },
+    "mt_c_1": {
+     "rotation": [
+      "math.min(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * 0.9 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 12.0 + math.clamp(query.vertical_speed * -2.2, 0.0, 26.0) + ((query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26) ? 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 8.0 : 0.0) + 3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 55) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 75 + 55) * 1.0 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 55) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 57 + 55) * 0.8"
+     ]
+    },
+    "mt_r_1": {
+     "rotation": [
+      "math.min(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * 0.9 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 12.0 + math.clamp(query.vertical_speed * -2.2, 0.0, 26.0) + ((query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26) ? 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 8.0 : 0.0) + 3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 110) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 80 + 110) * 1.0 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 110) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 61 + 110) * 0.8"
+     ]
+    },
+    "mf_l_1": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - (1.8 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 30) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.8 + math.sin(query.life_time * 72 + 30) * 1.0 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 30) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 55 + 30) * 0.8"
+     ]
+    },
+    "mf_l_2": {
+     "rotation": [
+      "-(3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -35) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 72 + -35) * 1.6 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -35) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.5 + math.sin(query.life_time * 55 + -35) * 1.2"
+     ]
+    },
+    "mf_l_3": {
+     "rotation": [
+      "-(4.2 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -100) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.2 + math.sin(query.life_time * 72 + -100) * 2.4 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -100) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.9 + math.sin(query.life_time * 55 + -100) * 1.8"
+     ]
+    },
+    "mf_r_1": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - (1.8 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 200) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.8 + math.sin(query.life_time * 88 + 200) * 1.0 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 200) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 68 + 200) * 0.8"
+     ]
+    },
+    "mf_r_2": {
+     "rotation": [
+      "-(3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 135) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 88 + 135) * 1.6 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 135) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.5 + math.sin(query.life_time * 68 + 135) * 1.2"
+     ]
+    },
+    "mf_r_3": {
+     "rotation": [
+      "-(4.2 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 70) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.2 + math.sin(query.life_time * 88 + 70) * 2.4 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 70) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.9 + math.sin(query.life_time * 68 + 70) * 1.8"
+     ]
+    }
+   }
+  },
+  "animation.fendas.cabelo_tranca": {
+   "loop": true,
+   "bones": {
+    "cab_gira": {
+     "rotation": [
+      0,
+      "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65",
+      0
+     ]
+    },
+    "mf_l_1": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - (1.8 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 30) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.8 + math.sin(query.life_time * 72 + 30) * 1.0 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 30) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 55 + 30) * 0.8"
+     ]
+    },
+    "mf_l_2": {
+     "rotation": [
+      "-(3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -35) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 72 + -35) * 1.6 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -35) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.5 + math.sin(query.life_time * 55 + -35) * 1.2"
+     ]
+    },
+    "mf_l_3": {
+     "rotation": [
+      "-(4.2 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -100) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.2 + math.sin(query.life_time * 72 + -100) * 2.4 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -100) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.9 + math.sin(query.life_time * 55 + -100) * 1.8"
+     ]
+    }
+   }
+  },
+  "animation.fendas.cabelo_rabo_alto": {
+   "loop": true,
+   "bones": {
+    "cab_gira": {
+     "rotation": [
+      0,
+      "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65",
+      0
+     ]
+    },
+    "mt_l_1": {
+     "rotation": [
+      "math.min(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * 0.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 12.0 + math.clamp(query.vertical_speed * -2.2, 0.0, 26.0) + ((query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26) ? 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 8.0 : 0.0) + 3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 70 + 0) * 1.0 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 53 + 0) * 0.8"
+     ]
+    },
+    "mt_c_1": {
+     "rotation": [
+      "math.min(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * 0.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 12.0 + math.clamp(query.vertical_speed * -2.2, 0.0, 26.0) + ((query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26) ? 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 8.0 : 0.0) + 3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 55) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 75 + 55) * 1.0 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 55) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 57 + 55) * 0.8"
+     ]
+    },
+    "mt_c_2": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.4 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + 5.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -10) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 5.0 + math.sin(query.life_time * 75 + -10) * 1.6 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -10) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.5 + math.sin(query.life_time * 57 + -10) * 1.2"
+     ]
+    },
+    "mt_c_3": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.5 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + 7.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -75) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 7.0 + math.sin(query.life_time * 75 + -75) * 2.4 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -75) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.9 + math.sin(query.life_time * 57 + -75) * 1.8"
+     ]
+    },
+    "mt_r_1": {
+     "rotation": [
+      "math.min(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * 0.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 12.0 + math.clamp(query.vertical_speed * -2.2, 0.0, 26.0) + ((query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26) ? 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 8.0 : 0.0) + 3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 110) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 80 + 110) * 1.0 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 110) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 61 + 110) * 0.8"
+     ]
+    }
+   }
+  },
+  "animation.fendas.cabelo_coque": {
+   "loop": true,
+   "bones": {
+    "cab_gira": {
+     "rotation": [
+      0,
+      "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.cabelo_curto_baguncado": {
+   "loop": true,
+   "bones": {
+    "cab_gira": {
+     "rotation": [
+      0,
+      "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.cabelo_chanel": {
+   "loop": true,
+   "bones": {
+    "cab_gira": {
+     "rotation": [
+      0,
+      "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.cabelo_raspado": {
+   "loop": true,
+   "bones": {
+    "cab_gira": {
+     "rotation": [
+      0,
+      "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.cabelo_ondulado": {
+   "loop": true,
+   "bones": {
+    "cab_gira": {
+     "rotation": [
+      0,
+      "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65",
+      0
+     ]
+    },
+    "mt_l_1": {
+     "rotation": [
+      "math.min(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * 0.4 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 12.0 + math.clamp(query.vertical_speed * -2.2, 0.0, 26.0) + ((query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26) ? 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 8.0 : 0.0) + 3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 70 + 0) * 1.0 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 0) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 53 + 0) * 0.8"
+     ]
+    },
+    "mt_l_2": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.5 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + 5.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -65) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 5.0 + math.sin(query.life_time * 70 + -65) * 1.6 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -65) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.5 + math.sin(query.life_time * 53 + -65) * 1.2"
+     ]
+    },
+    "mt_l_3": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + 7.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -130) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 7.0 + math.sin(query.life_time * 70 + -130) * 2.4 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -130) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.9 + math.sin(query.life_time * 53 + -130) * 1.8"
+     ]
+    },
+    "mt_c_1": {
+     "rotation": [
+      "math.min(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * 0.4 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 12.0 + math.clamp(query.vertical_speed * -2.2, 0.0, 26.0) + ((query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26) ? 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 8.0 : 0.0) + 3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 55) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 75 + 55) * 1.0 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 55) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 57 + 55) * 0.8"
+     ]
+    },
+    "mt_c_2": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.5 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + 5.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -10) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 5.0 + math.sin(query.life_time * 75 + -10) * 1.6 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -10) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.5 + math.sin(query.life_time * 57 + -10) * 1.2"
+     ]
+    },
+    "mt_c_3": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + 7.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -75) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 7.0 + math.sin(query.life_time * 75 + -75) * 2.4 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -75) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.9 + math.sin(query.life_time * 57 + -75) * 1.8"
+     ]
+    },
+    "mt_r_1": {
+     "rotation": [
+      "math.min(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * 0.4 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 12.0 + math.clamp(query.vertical_speed * -2.2, 0.0, 26.0) + ((query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26) ? 5.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 8.0 : 0.0) + 3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 110) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 80 + 110) * 1.0 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 110) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 61 + 110) * 0.8"
+     ]
+    },
+    "mt_r_2": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.5 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + 5.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 45) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 5.0 + math.sin(query.life_time * 80 + 45) * 1.6 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 45) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.5 + math.sin(query.life_time * 61 + 45) * 1.2"
+     ]
+    },
+    "mt_r_3": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.0 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.0 + 7.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -20) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 7.0 + math.sin(query.life_time * 80 + -20) * 2.4 + 1.0",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -20) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.9 + math.sin(query.life_time * 61 + -20) * 1.8"
+     ]
+    },
+    "mf_l_1": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - (1.8 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 30) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.8 + math.sin(query.life_time * 72 + 30) * 1.0 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 30) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 55 + 30) * 0.8"
+     ]
+    },
+    "mf_l_2": {
+     "rotation": [
+      "-(3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -35) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 72 + -35) * 1.6 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -35) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.5 + math.sin(query.life_time * 55 + -35) * 1.2"
+     ]
+    },
+    "mf_l_3": {
+     "rotation": [
+      "-(4.2 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + -100) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.2 + math.sin(query.life_time * 72 + -100) * 2.4 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + -100) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.9 + math.sin(query.life_time * 55 + -100) * 1.8"
+     ]
+    },
+    "mf_r_1": {
+     "rotation": [
+      "math.max(0.0, math.clamp(query.target_x_rotation, -60.0, 60.0)) * -0.9 - (1.8 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 200) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 1.8 + math.sin(query.life_time * 88 + 200) * 1.0 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 200) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.1 + math.sin(query.life_time * 68 + 200) * 0.8"
+     ]
+    },
+    "mf_r_2": {
+     "rotation": [
+      "-(3.0 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 135) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0 + math.sin(query.life_time * 88 + 135) * 1.6 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 135) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.5 + math.sin(query.life_time * 68 + 135) * 1.2"
+     ]
+    },
+    "mf_r_3": {
+     "rotation": [
+      "-(4.2 * math.clamp(query.modified_move_speed, 0.0, 1.0) + math.sin(query.modified_distance_moved * 76.34 + 70) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.2 + math.sin(query.life_time * 88 + 70) * 2.4 + 1.0)",
+      0,
+      "math.sin(query.modified_distance_moved * 38.17 + 70) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 4.9 + math.sin(query.life_time * 68 + 70) * 1.8"
      ]
     }
    }

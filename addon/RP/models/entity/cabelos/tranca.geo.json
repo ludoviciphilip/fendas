@@ -2127,7 +2127,108 @@
         24.1,
         -0.6
        ]
-      },
+      }
+     ]
+    },
+    {
+     "name": "rightArm",
+     "pivot": [
+      -5,
+      22,
+      0
+     ],
+     "parent": "body"
+    },
+    {
+     "name": "leftArm",
+     "pivot": [
+      5,
+      22,
+      0
+     ],
+     "parent": "body"
+    },
+    {
+     "name": "rightLeg",
+     "pivot": [
+      -1.9,
+      12,
+      0
+     ],
+     "parent": "root"
+    },
+    {
+     "name": "leftLeg",
+     "pivot": [
+      1.9,
+      12,
+      0
+     ],
+     "parent": "root"
+    },
+    {
+     "name": "capa",
+     "pivot": [
+      0,
+      23.5,
+      2.6
+     ],
+     "parent": "body"
+    },
+    {
+     "name": "saia_r",
+     "pivot": [
+      -1.9,
+      12,
+      0
+     ],
+     "parent": "rightLeg"
+    },
+    {
+     "name": "saia_l",
+     "pivot": [
+      1.9,
+      12,
+      0
+     ],
+     "parent": "leftLeg"
+    },
+    {
+     "name": "cauda",
+     "pivot": [
+      0,
+      12.5,
+      2.6
+     ],
+     "parent": "body"
+    },
+    {
+     "name": "cabelo",
+     "pivot": [
+      0,
+      30,
+      4
+     ],
+     "parent": "head"
+    },
+    {
+     "name": "cab_gira",
+     "pivot": [
+      0,
+      24,
+      0
+     ],
+     "parent": "head"
+    },
+    {
+     "name": "mf_l_1",
+     "pivot": [
+      4.0,
+      24.6,
+      -3.26
+     ],
+     "parent": "cab_gira",
+     "cubes": [
       {
        "origin": [
         2.6,
@@ -2453,7 +2554,18 @@
         21.44,
         -5.09
        ]
-      },
+      }
+     ]
+    },
+    {
+     "name": "mf_l_2",
+     "pivot": [
+      3.14,
+      20.9,
+      -3.89
+     ],
+     "parent": "mf_l_1",
+     "cubes": [
       {
        "origin": [
         0.779,
@@ -2789,7 +2901,18 @@
         17.72,
         -4.71
        ]
-      },
+      }
+     ]
+    },
+    {
+     "name": "mf_l_3",
+     "pivot": [
+      2.74,
+      16.98,
+      -3.8
+     ],
+     "parent": "mf_l_2",
+     "cubes": [
       {
        "origin": [
         0.89,
@@ -3191,87 +3314,6 @@
        }
       }
      ]
-    },
-    {
-     "name": "rightArm",
-     "pivot": [
-      -5,
-      22,
-      0
-     ],
-     "parent": "body"
-    },
-    {
-     "name": "leftArm",
-     "pivot": [
-      5,
-      22,
-      0
-     ],
-     "parent": "body"
-    },
-    {
-     "name": "rightLeg",
-     "pivot": [
-      -1.9,
-      12,
-      0
-     ],
-     "parent": "root"
-    },
-    {
-     "name": "leftLeg",
-     "pivot": [
-      1.9,
-      12,
-      0
-     ],
-     "parent": "root"
-    },
-    {
-     "name": "capa",
-     "pivot": [
-      0,
-      23.5,
-      2.6
-     ],
-     "parent": "body"
-    },
-    {
-     "name": "saia_r",
-     "pivot": [
-      -1.9,
-      12,
-      0
-     ],
-     "parent": "rightLeg"
-    },
-    {
-     "name": "saia_l",
-     "pivot": [
-      1.9,
-      12,
-      0
-     ],
-     "parent": "leftLeg"
-    },
-    {
-     "name": "cauda",
-     "pivot": [
-      0,
-      12.5,
-      2.6
-     ],
-     "parent": "body"
-    },
-    {
-     "name": "cabelo",
-     "pivot": [
-      0,
-      30,
-      4
-     ],
-     "parent": "head"
     }
    ]
   }

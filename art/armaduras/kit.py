@@ -266,7 +266,7 @@ class Armadura:
 
     def geometria(self, peca, uv, lado):
         ossos = []; dono, F = self.faixas(); indice = {id(c): i for i, c in enumerate(self.cubos)}
-        for n, (pai, piv) in [*OSSOS.items(), *((n, (d["pai"], [0, 12, 0])) for n, d in F.items())]:
+        for n, (pai, piv) in [*OSSOS.items(), *((n, (d["pai"], d.get("pivo", [0, 12, 0]))) for n, d in F.items())]:
             if n in ("saia_r", "saia_l") and self.saia_inteira: pai, piv = "root", [0, 12, 0]
             cs = []
             for c, q in zip(self.cubos, uv):

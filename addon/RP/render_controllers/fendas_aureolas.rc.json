@@ -1,0 +1,49 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.fendas_aur_catedral": {
+   "geometry": "Geometry.aur_catedral",
+   "materials": [
+    {
+     "*": "Material.arm_luz"
+    }
+   ],
+   "textures": [
+    "Texture.aur_catedral"
+   ]
+  },
+  "controller.render.fendas_aur_catedral_f": {
+   "geometry": "Geometry.aur_catedral_f",
+   "materials": [
+    {
+     "*": "Material.arm_luz"
+    }
+   ],
+   "textures": [
+    "Texture.aur_catedral_f"
+   ]
+  },
+  "controller.render.fendas_aur_sol_morto": {
+   "geometry": "Geometry.aur_sol_morto",
+   "materials": [
+    {
+     "*": "Material.arm_luz"
+    }
+   ],
+   "textures": [
+    "Texture.aur_sol_morto"
+   ]
+  },
+  "controller.render.fendas_aur_sol_morto_f": {
+   "geometry": "Geometry.aur_sol_morto_f",
+   "materials": [
+    {
+     "*": "Material.arm_luz"
+    }
+   ],
+   "textures": [
+    "Texture.aur_sol_morto_f"
+   ]
+  }
+ }
+}

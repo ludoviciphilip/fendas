@@ -44,6 +44,50 @@ def mecha(sem=0, larg=4, claro=0, deitado=False):
 
 class Cabelo(kit.Armadura):
     def cabeca(self, de, ate, tinta, giro=None, pivo=None): self.caixa("elmo", "head", de, ate, tinta, giro, pivo)
+    def dobra_na_nuca(self):
+        """mecha inteira do alto até as costas vira duas na altura da nuca: girando desde o topo, ela atravessava a cabeça ao olhar para baixo.
+        O desenho continua de uma para a outra, sem linha na emenda"""
+        novas = []
+        for i, c in enumerate(self.cubos):
+            de, ate = c["de"], c["ate"]
+            if not (c["osso"] == "cabelo" and de[2] > 0 and de[1] < 22 and 28 < ate[1] < 33.5): novas.append(c); continue
+            corte = round(24.6 + acaso("nuca", i) * 1.2, 2); H = ate[1] - de[1]; pv = c["pivo"] or [(a + b) / 2 for a, b in zip(de, ate)]
+            def parte(desce, tinta=c["tinta"], H=H):
+                def t(f, u, v, W, h):
+                    if f in ("up", "down"): return tinta(f, u, v, W, h)
+                    T_ = round(H * kit.PPU); return tinta(f, u, min(T_ - 1, v + round(desce * kit.PPU)), W, T_)
+                return t
+            novas.append({**c, "de": [de[0], corte, de[2]], "ate": list(ate), "pivo": pv, "tinta": parte(0), "fixo": True})
+            novas.append({**c, "de": list(de), "ate": [ate[0], corte + .3, ate[2] - .04], "pivo": pv, "tinta": parte(ate[1] - corte - .3)})
+        self.cubos = novas
+
+    def atlas(self, *a, **k):
+        self.faixas(); return super().atlas(*a, **k)
+
+    def faixas(self):
+        """toda mecha que passa do queixo vira uma corrente de até três ossos (`mt_c_1` > `mt_c_2` > `mt_c_3`: trás, centro, partes), presa em
+        `cab_gira`, que desfaz parte do giro da cabeça: o cabelo comprido acompanha o corpo, e não o rosto. Balanço em gen_cabelos.balanco"""
+        if hasattr(self, "_faixas"): return self._faixas
+        self.dobra_na_nuca()
+        G, dono, F = {}, {}, {"cab_gira": dict(pai="head", pivo=[0, 24, 0])}
+        for i, c in enumerate(self.cubos):
+            if c.get("fixo") or (c["osso"] != "cabelo" and c["de"][1] >= 22.6): continue
+            x, z = (c["de"][0] + c["ate"][0]) / 2, (c["de"][2] + c["ate"][2]) / 2
+            onde = "f" if z < -1 else "t"; col = ("r" if x < 0 else "l") if onde == "f" else "c" if abs(x) < 1.8 or c["ate"][0] - c["de"][0] > 6 else "r" if x < 0 else "l"
+            G.setdefault(f"m{onde}_{col}", []).append((i, c))
+        for g, L in G.items():
+            topo, base = max(c["ate"][1] for _, c in L), min(c["de"][1] for _, c in L); alt = topo - base; partes = {}
+            for i, c in L:
+                h = c["ate"][1] - c["de"][1]
+                partes.setdefault(1 if h > .42 * alt else min(3, 1 + int((topo - (c["de"][1] + c["ate"][1]) / 2) / alt * 3)), []).append((i, c))
+            pai = "cab_gira"
+            for n in sorted(partes):
+                P = partes[n]; alto = max(c["ate"][1] for _, c in P); z = [c["de"][2] if g[1] == "t" else c["ate"][2] for _, c in P if c["ate"][1] > alto - 2]
+                nome = f"{g}_{n}"; F[nome] = dict(pai=pai, pivo=[round(sum((c["de"][0] + c["ate"][0]) / 2 for _, c in P) / len(P), 2), round(alto - .4, 2), round(sum(z) / len(z), 2)]); pai = nome
+                for i, _ in P: dono[i] = nome
+        self._faixas = dono, F
+        return self._faixas
+
     def solto(self, de, ate, tinta, giro=None, pivo=None): self.caixa("elmo", "cabelo", de, ate, tinta, giro, pivo)
 
 

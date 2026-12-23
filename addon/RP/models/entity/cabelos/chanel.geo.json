@@ -946,6 +946,15 @@
       4
      ],
      "parent": "head"
+    },
+    {
+     "name": "cab_gira",
+     "pivot": [
+      0,
+      24,
+      0
+     ],
+     "parent": "head"
     }
    ]
   }

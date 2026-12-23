@@ -9,6 +9,7 @@ from PIL import Image
 ADDON = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ADDON.parent / "art/armaduras"), str(ADDON.parent / "art/cabelos"), str(ADDON / "scripts")]
 import kit, pelo
+import gen_armaduras as G
 from gen_armaduras import FEMININOS, w
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -36,6 +37,33 @@ def alarga(A):
         else:
             for v in (de, ate): v[0] *= LARGO; v[2] *= LARGO; v[1] += .8 if de[1] > 31 else 0
     return A
+
+
+def balanco(A):
+    """cada mecha no seu tempo, e a ponta atrasada em relação à raiz. Olhar para baixo ou para cima não levanta o cabelo; correr e cair, sim.
+    Com capa, as de trás abrem mais, para ficar por cima do pano"""
+    com_capa = sorted({**{i: v[0] for i, v in {**G.COMUNS, **G.ESPECIAIS}.items()}, **FEMININOS}[f.stem] for f in Path(kit.__file__).parent.glob("*.py")
+                      if f.stem in {**G.COMUNS, **G.ESPECIAIS, **FEMININOS} and any(c["osso"] == "capa" for c in kit.carrega(f.stem).cubos))
+    capa = "(" + " || ".join(f"query.property('fendas:arm_peito') == {k}" for k in com_capa) + ")"
+    v, olha = "math.clamp(query.modified_move_speed, 0.0, 1.0)", "math.clamp(query.target_x_rotation, -60.0, 60.0)"
+    cai = "math.clamp(query.vertical_speed * -2.2, 0.0, 26.0)"
+    B = {"cab_gira": {"rotation": [0, "math.clamp(query.target_y_rotation, -60.0, 60.0) * -0.65", 0]}}
+    F = A.faixas()[1]
+    def cede(n):   # quanto a mecha volta à vertical ao olhar para baixo: só da nuca para baixo, ou ela atravessa a cabeça
+        y = F[n]["pivo"][1]; return .9 if y < 26.5 else .4 if y < 31 else 0.0
+    for g, fase in (("mt_l", 0), ("mt_c", 55), ("mt_r", 110), ("mf_l", 30), ("mf_r", 200)):
+        for n in (1, 2, 3):
+            if f"{g}_{n}" not in F: continue
+            pai = F[f"{g}_{n}"]["pai"]; primeiro = pai == "cab_gira"; desce = cede(f"{g}_{n}") - (0 if primeiro else cede(pai))
+            f = fase - 65 * (n - 1); amp = (3.0, 5.0, 7.0)[n - 1]; vento = f"math.sin(query.life_time * {70 + fase // 11} + {f}) * {(1.0, 1.6, 2.4)[n - 1]}"
+            passo = f"math.sin(query.modified_distance_moved * 76.34 + {f}) * {v} * {amp}"; lado = f"math.sin(query.modified_distance_moved * 38.17 + {f}) * {v} * {amp * .7:.1f} + math.sin(query.life_time * {53 + fase // 13} + {f}) * {(.8, 1.2, 1.8)[n - 1]}"
+            if g[1] == "t":   # nunca para dentro das costas: o balanço soma a partir de zero
+                raiz = f"math.min(0.0, {olha}) * -0.9 - math.max(0.0, {olha}) * {desce:.1f} + {v} * 12.0 + {cai} + ({capa} ? 5.0 + {v} * 8.0 : 0.0) + " if primeiro else f"math.max(0.0, {olha}) * {-desce:.1f} + {v} * 4.0 + "
+                B[f"{g}_{n}"] = {"rotation": [f"{raiz}{amp} * {v} + {passo} + {vento} + 1.0", 0, lado]}
+            else:             # frente: para fora do peito é negativo
+                raiz = f"math.max(0.0, {olha}) * -0.9 - " if primeiro else "-"
+                B[f"{g}_{n}"] = {"rotation": [f"{raiz}({amp * .6:.1f} * {v} + {passo.replace(str(amp), f'{amp * .6:.1f}')} + {vento} + 1.0)", 0, lado]}
+    return B
 
 
 def main():
@@ -74,11 +102,9 @@ def main():
         C = rc["render_controllers"].get(n)
         if C: C["arrays"]["geometries"] = {**C["arrays"]["geometries"], "Array.c": largo}; C["geometry"] = f"{cab} > 0 ? Array.c[{elmo}] : Array.g[{elmo}]"
     w(rp, rc)
-    # o cabelo solto cai na vertical quando a cabeça inclina, e levanta um pouco ao correr
-    w(RP / "animations/fendas_cabelos.animation.json", {"format_version": "1.8.0", "animations": {"animation.fendas.cabelo": {"loop": True, "bones": {"cabelo": {"rotation": [
-        "math.clamp(-query.target_x_rotation, -60.0, 40.0) * 0.85 + math.clamp(query.modified_move_speed, 0.0, 1.0) * 14.0 + math.sin(query.life_time * 65.0) * 1.2", 0,
-        "variable.tcos0 * 0.05 + math.sin(query.life_time * 47.0) * 0.8"]}}}}})
-    D["animations"]["fendas_cabelo"] = "animation.fendas.cabelo"; D["scripts"]["animate"].append({"fendas_cabelo": f"!variable.is_first_person && {cab} > 0"})
+    w(RP / "animations/fendas_cabelos.animation.json", {"format_version": "1.8.0", "animations": {f"animation.fendas.cabelo_{i}": {"loop": True, "bones": balanco(pelo.carrega(i))} for i in CORTES}})
+    for i, (k, _) in CORTES.items():
+        D["animations"][f"fendas_cabelo_{i}"] = f"animation.fendas.cabelo_{i}"; D["scripts"]["animate"].append({f"fendas_cabelo_{i}": f"!variable.is_first_person && {cab} == {k}"})
     ep.write_text(json.dumps(ent, indent=1))
     j = lambda T: json.dumps([{"id": i, "n": n, "nome": nome} for i, (n, nome) in T.items()], ensure_ascii=False, indent=2)
     (ADDON / "src/realm/cabelos_dados.ts").write_text(f"// Gerado por scripts/gen_cabelos.py. Não editar.\nexport interface Opcao {{ id: string; n: number; nome: string }}\nexport const CORTES: Opcao[] = {j(CORTES)};\nexport const CORES: Opcao[] = {j(CORES)};\n")

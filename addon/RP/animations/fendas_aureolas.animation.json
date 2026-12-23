@@ -1,0 +1,197 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas.aur_catedral": {
+   "loop": true,
+   "bones": {
+    "aur": {
+     "position": [
+      0,
+      0,
+      0
+     ]
+    },
+    "aur_a": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * 12.0"
+     ],
+     "scale": [
+      "1.0 + math.sin(query.life_time * 110.0) * 0.05",
+      "1.0 + math.sin(query.life_time * 110.0) * 0.05",
+      1.0
+     ]
+    },
+    "aur_b": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * -8.0"
+     ],
+     "scale": [
+      "0.97 + math.sin(query.life_time * 80.0 + 120.0) * 0.07",
+      "0.97 + math.sin(query.life_time * 80.0 + 120.0) * 0.07",
+      1.0
+     ]
+    },
+    "aur_c": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * 34.0"
+     ],
+     "scale": [
+      "1.0 + math.sin(query.life_time * 150.0) * 0.08",
+      "1.0 + math.sin(query.life_time * 150.0) * 0.08",
+      1.0
+     ]
+    }
+   }
+  },
+  "animation.fendas.aur_catedral_f": {
+   "loop": true,
+   "bones": {
+    "aur": {
+     "position": [
+      0,
+      0,
+      "(query.property('fendas:cabelo') > 0 ? 2.0 : 0.0)"
+     ]
+    },
+    "aur_a": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * 12.0"
+     ],
+     "scale": [
+      "1.0 + math.sin(query.life_time * 110.0) * 0.05",
+      "1.0 + math.sin(query.life_time * 110.0) * 0.05",
+      1.0
+     ]
+    },
+    "aur_b": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * -8.0"
+     ],
+     "scale": [
+      "0.97 + math.sin(query.life_time * 80.0 + 120.0) * 0.07",
+      "0.97 + math.sin(query.life_time * 80.0 + 120.0) * 0.07",
+      1.0
+     ]
+    },
+    "aur_c": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * 34.0"
+     ],
+     "scale": [
+      "1.0 + math.sin(query.life_time * 150.0) * 0.08",
+      "1.0 + math.sin(query.life_time * 150.0) * 0.08",
+      1.0
+     ]
+    }
+   }
+  },
+  "animation.fendas.aur_sol_morto": {
+   "loop": true,
+   "bones": {
+    "aur": {
+     "position": [
+      0,
+      0,
+      0
+     ]
+    },
+    "aur_a": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * 12.0"
+     ],
+     "scale": [
+      "1.0 + math.sin(query.life_time * 110.0) * 0.05",
+      "1.0 + math.sin(query.life_time * 110.0) * 0.05",
+      1.0
+     ]
+    },
+    "aur_b": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * -8.0"
+     ],
+     "scale": [
+      "0.97 + math.sin(query.life_time * 80.0 + 120.0) * 0.07",
+      "0.97 + math.sin(query.life_time * 80.0 + 120.0) * 0.07",
+      1.0
+     ]
+    },
+    "aur_c": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * 34.0"
+     ],
+     "scale": [
+      "1.0 + math.sin(query.life_time * 150.0) * 0.08",
+      "1.0 + math.sin(query.life_time * 150.0) * 0.08",
+      1.0
+     ]
+    }
+   }
+  },
+  "animation.fendas.aur_sol_morto_f": {
+   "loop": true,
+   "bones": {
+    "aur": {
+     "position": [
+      0,
+      0,
+      "(query.property('fendas:cabelo') > 0 ? 2.0 : 0.0)"
+     ]
+    },
+    "aur_a": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * 12.0"
+     ],
+     "scale": [
+      "1.0 + math.sin(query.life_time * 110.0) * 0.05",
+      "1.0 + math.sin(query.life_time * 110.0) * 0.05",
+      1.0
+     ]
+    },
+    "aur_b": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * -8.0"
+     ],
+     "scale": [
+      "0.97 + math.sin(query.life_time * 80.0 + 120.0) * 0.07",
+      "0.97 + math.sin(query.life_time * 80.0 + 120.0) * 0.07",
+      1.0
+     ]
+    },
+    "aur_c": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * 34.0"
+     ],
+     "scale": [
+      "1.0 + math.sin(query.life_time * 150.0) * 0.08",
+      "1.0 + math.sin(query.life_time * 150.0) * 0.08",
+      1.0
+     ]
+    }
+   }
+  }
+ }
+}
