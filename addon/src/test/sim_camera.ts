@@ -163,6 +163,8 @@ async function testaAcao(p: Player) {
   check("no golpe, o corpo vira para o alvo", Math.abs(((p.getRotation().y - g + 540) % 360) - 180) < 30, `${p.getRotation().y.toFixed(0)} x ${g.toFixed(0)}`);
   toggleLock(p);
   await wait(4);
+  await wait(14);
+  check("soltou: o mouse volta a virar o corpo", p.getControlScheme() === ControlScheme.LockedPlayerRelativeStrafe, String(p.getControlScheme()));
   check("soltou: controle volta ao normal", guinadaDaCamera(p) === undefined && p.getControlScheme() !== ControlScheme.CameraRelative, String(p.getControlScheme()));
   check("soltou: volta à câmera de ação", (camAtual.get(p.id) ?? "").startsWith("fendas:acao_"), camAtual.get(p.id));
   setCameraTrava(p, false);

@@ -669,7 +669,7 @@ def asa(T=24):
 
 def plano(nome, lado, tex, inclina=(0, 0, 0), y=0, pai=None):
     """folha deitada, vista dos dois lados; o alto da textura aponta para a frente da entidade"""
-    uv = {"uv": [0, 0], "uv_size": [tex, tex]}
+    uv = {"uv": [tex, tex], "uv_size": [-tex, -tex]}  # o Bedrock lê a face de cima girada 180°: sem isto o corte saía nas costas
     return {"name": nome, **({"parent": pai} if pai else {}), "pivot": [0, y, 0], "rotation": list(inclina),
             "cubes": [{"origin": [-lado / 2, y, -lado / 2], "size": [lado, 0, lado], "uv": {"up": uv}}]}  # uma face só: o material já mostra os dois lados
 

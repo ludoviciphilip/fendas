@@ -142,18 +142,24 @@ function soltaTrava(p: Player) {
     viraParaAlvo(p); // a visão volta olhando para onde a câmera olhava
   } catch {}
   ativa.delete(p.id);
-  try {
-    p.setControlScheme();
-  } catch {}
-  if (getCameraMode(p) === "acao") {
-    vaiPara(p, `fendas:acao_${planoDe(p)}`, 0.5);
-    return;
+  if (getCameraMode(p) === "acao") vaiPara(p, `fendas:acao_${planoDe(p)}`, 0.5);
+  else {
+    try {
+      p.camera.clear();
+    } catch {}
+    camAtual.delete(p.id);
+    reapplyCameraMode(p);
   }
+  // só depois de trocar a câmera: o padrão da câmera presa é justamente o controle em que o mouse não chega ao servidor,
+  // e ele sobrava aqui: tiros e efeitos saíam para onde o corpo olhava antes, não para a mira
+  for (const t of [0, 3, 12]) system.runTimeout(() => controleNormal(p), t);
+}
+/** o mouse volta a virar o corpo */
+function controleNormal(p: Player) {
+  if (!p.isValid || ativa.has(p.id)) return;
   try {
-    p.camera.clear();
+    p.setControlScheme(CORPO);
   } catch {}
-  camAtual.delete(p.id);
-  reapplyCameraMode(p);
 }
 
 /** blocos que não tapam a visão */
@@ -387,6 +393,7 @@ export function startCameraAcao() {
         if (t < (camOcupada.get(p.id) ?? 0)) continue;
         if (cameraTrava(p) && quadroDaTrava(p)) continue;
         soltaTrava(p);
+        if (t % 20 === 0 && p.getControlScheme() !== CORPO) controleNormal(p);
         if (t % 2 || getCameraMode(p) !== "acao") continue;
         const pl = planoDe(p);
         const id = presetQueCabe(p, pl);

@@ -123,6 +123,7 @@ function comecaPuxar(p: Player, id: string) {
   if (!criativo(p) && !nivel(mao(p), "infinity") && !tem(p, "minecraft:arrow")) return aviso(p, "§cSem flechas.");
   if (exhausted(p) || now() < getRT(p).livreEm) return;
   puxando.set(p.id, { t0: now(), id });
+  playAct(p, "ar_puxa");
   sound(p.dimension, "crossbow.loading.start", p.location, 0.5, 1.3);
 }
 /** `forca` de 0 a 1: quanto a corda foi puxada */
@@ -302,7 +303,7 @@ export function dispara(p: Player, id: string): boolean {
   } else if (T.tipo) sound(dim, "ambient.weather.lightning.impact", boca, 0.35, 1.9);
   sound(dim, T.auto ? "random.explode" : "firework.large_blast", boca, T.auto ? 0.22 : 1, T.auto ? 2 : T.cone ? 0.6 : T.pf === "p" ? 1.3 : 0.85);
   if (!T.auto) sound(dim, "random.explode", boca, 0.45, T.cone ? 1.1 : 1.6);
-  if (!T.auto || n % 3 === 0) playAct(p, T.pf === "p" ? "p_tiro" : "g_tiro");
+  if (!T.auto || n % 3 === 0) playAct(p, T.pf === "p" ? "p_tiro" : T.cone ? "b_tiro" : T.tipo === "sagrado" ? "o_tiro" : "g_tiro");
   if (T.cone)
     try {
       p.applyKnockback({ x: -dir.x * 0.6, z: -dir.z * 0.6 }, 0.1); // coice

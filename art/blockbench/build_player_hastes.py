@@ -20,9 +20,9 @@ POSTURAS = {
     # katana: duas mãos no centro, ponta nos olhos do inimigo; fora de luta, a lâmina descansa para trás
     "k": {"guarda": ([4, 14, 0], (-.02, -.66, .75), ((-.14, .5, .85), DESCE), (.3, -.62, .72)),
           "descanso": ([0, 0, 0], (.2, -.97, .06), ((.16, -.5, -.85), DESCE), (-.12, -.99, .02))},
-    # espadona (0.13.35, golpes em build_player_espadona.py): erguida atrás do ombro; fora de luta, deitada nele
+    # espadona (0.13.35, golpes em build_player_espadona.py): erguida atrás do ombro; fora de luta, arrastada baixa com a ponta atrás (sem cotovelo, apoiar no ombro enfiava a lâmina no braço)
     "gs": {"guarda": ([2, 20, 0], (.1, -.36, .93), ((.2, .9, -.38), (-.1, .38, .92)), (.3, -.5, .8)),
-           "descanso": ([0, 0, 0], (.2, -.42, .88), ((.12, .56, -.82), (1, 0, .12)), (-.12, -.99, .02))},
+           "descanso": ([3, 8, 0], (.3, -.94, -.12), ((.2, -.3, -.93), (.1, -.95, .3)), (-.14, -.98, .1))},
 }
 # katana embainhada no quadril esquerdo, fio para cima
 BAINHA = ((-.5, -.52, .69), ((-.42, -.22, -.88), SOBE), (-.12, -.82, .5))

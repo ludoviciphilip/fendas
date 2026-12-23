@@ -79,13 +79,21 @@ export function rayReach(p: Player, from: Vector3, dir: Vector3, max: number) {
 /** inimigos a até `w` blocos da linha from→from+dir*len */
 export function enemiesAlong(dim: Dimension, from: Vector3, dir: Vector3, len: number, w: number): Entity[] {
   const mid = add(from, mul(dir, len / 2));
-  return enemiesNear(dim, mid, len / 2 + w + 1).filter((e) => {
-    const c = up(e.location, 0.9);
-    const rel = sub(c, from);
-    const along = rel.x * dir.x + rel.y * dir.y + rel.z * dir.z;
-    if (along < 0 || along > len + w) return false;
-    const perp = sub(rel, mul(dir, along));
-    return Math.hypot(perp.x, perp.y, perp.z) <= w;
+  return enemiesNear(dim, mid, len / 2 + w + 3).filter((e) => {
+    // a linha passa pelo corpo, e não por um ponto fixo: os altos e largos eram errados mesmo com a mira presa neles
+    let meia = 0.3, alto = 1.8;
+    try {
+      const { extent } = e.getAABB();
+      meia = Math.min(1.6, (extent.x + extent.z) / 2);
+      alto = extent.y * 2;
+    } catch {}
+    const rx = e.location.x - from.x, rz = e.location.z - from.z;
+    const plano = Math.hypot(dir.x, dir.z);
+    const along = plano > 0.05 ? (rx * dir.x + rz * dir.z) / (plano * plano) : (e.location.y + alto / 2 - from.y) * Math.sign(dir.y);
+    if (along < 0 || along > len + w + meia) return false;
+    const y = from.y + dir.y * along;
+    const fora = Math.max(e.location.y - y, y - (e.location.y + alto), 0);
+    return Math.hypot(Math.max(0, Math.hypot(rx - dir.x * along, rz - dir.z * along) - Math.max(0, meia - 0.3)), fora) <= w;
   });
 }
 const heal = cura;

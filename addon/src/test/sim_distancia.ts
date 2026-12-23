@@ -123,6 +123,31 @@ async function run() {
         check("trocar de arma interrompe", !tiroTeste.recarga.has(p.id));
       }
 
+      // ---- inimigo alto e largo: o tiro acerta mirando no peito, na cabeça ou nas pernas, e passa ao lado se mirar fora ----
+      for (const id of ["fendas:orgao", "fendas:mosquete"]) {
+        inv.clearAll();
+        await poe(id);
+        const e = dim.spawnEntity("fendas:oco_colosso" as never, { x: X + 0.5, y: Y, z: Z }) as Entity;
+        e.addTag("fendas_teste");
+        e.addEffect("slowness", 20000, { amplifier: 250, showParticles: false });
+        await wait(8);
+        const { extent } = e.getAABB();
+        for (const [onde, alt, lado, acerta] of [["pernas", 0.15, 0, true], ["peito", 0.55, 0, true], ["cabeça", 0.92, 0, true], ["ao lado", 0.5, extent.x + 2.5, false]] as [string, number, number, boolean][]) {
+          e.teleport({ x: X + 0.5, y: Y, z: Z });
+          p.teleport({ x: X + 0.5, y: Y, z: Z - 9.5 });
+          p.addEffect("resistance", 60, { amplifier: 250, showParticles: false });
+          s.lookAtLocation({ x: X + 0.5 + lado, y: Y + extent.y * 2 * alt, z: Z });
+          await wait(6);
+          Object.assign(r, { st: maxSt(d), exhaustedUntil: 0, livreEm: 0 });
+          tiroTeste.recarga.delete(p.id);
+          tiroTeste.carga.set(tiroTeste.k(p, id), 1);
+          const foi = await mede(e, () => void dispara(p, id), 14);
+          check(`${TIROS[id].nome} em inimigo grande, mira ${onde}`, foi > 1 === acerta, `${foi.toFixed(1)} de dano, altura ${(extent.y * 2).toFixed(1)}`);
+        }
+        e.remove();
+        await wait(6);
+      }
+
       // ---- segurar o botão: o jogo avisa o começo e o fim ----
       for (const id of ["fendas:arco_curto", "fendas:repetidor"]) {
         inv.clearAll();
