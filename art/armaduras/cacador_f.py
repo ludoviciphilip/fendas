@@ -66,25 +66,57 @@ def renda(cor, semente=0):
     return t
 
 
-def capuz(sem=0):
-    """pano roxo com vincos deitados"""
-    c = hexc(ROXO)
+def arrastao(cor):
+    """meia arrastão: quase toda furo, para a coxa aparecer entre a saia e a bota"""
+    c = hexc(cor)
     def t(f, u, v, W, H):
-        if f == "down": return tom(c, -.55)
-        col = tom(c, .15) if f == "up" else c if v < H * .65 else tom(c, -.18)
-        if f != "up" and (v + u // 5 + sem) % 6 == 0: col = tom(col, -.22)
-        if f == "up" and (u // 3 + v // 4 + sem) % 4 == 0: col = tom(c, .22)
-        if W > 2 and u in (0, W - 1): col = tom(col, -.35)
+        if f in ("up", "down"): return None
+        return c if (u + v) % 6 == 0 or (u - v) % 6 == 0 else None
+    return t
+
+
+def capuz(sem=0):
+    """pano roxo em três tons: pregas em pé e uma costura pespontada"""
+    c, l, e = hexc(ROXO), hexc(ROXO3), hexc(ROXO2)
+    def t(f, u, v, W, H):
+        if f == "down": return tom(e, -.45)
+        k = (u + sem + v // 5) % 7
+        col = l if k == 1 else e if k in (4, 5) else c
+        if f == "up": col = l if k in (0, 1) else c
+        elif v > H * .72: col = e if col != l else c
+        if H > 5 and v == H - 2 and u % 2: col = tom(l, .2)                  # pesponto
+        if W > 2 and u in (0, W - 1): col = tom(e, -.3)
         return col
     return t
 
 
 def beira(f, u, v, W, H):
-    """debrum da boca do capuz"""
+    """debrum da boca do capuz, pespontado"""
     c = hexc(ROXO3)
-    if f in ("up", "down"): return tom(c, -.1)
-    if f == "north": return tom(c, -.45) if u == 0 or u == W - 1 else tom(c, .06 if v % 5 else -.2)
-    return tom(hexc(ROXO), -.12)
+    if f == "down": return tom(c, -.3)
+    if (u + v) % 4 == 0: return tom(c, .25)
+    return c if f in ("north", "up") else hexc(ROXO)
+
+
+def pluma(cor, ponta=False, raiz=.3):
+    """uma pena larga: preta na raiz, roxa no meio e, só nas primárias, laranja na ponta em bico"""
+    c, preto = hexc(cor), hexc("17111f")
+    def t(f, u, v, W, H):
+        if f == "down": return None
+        if f == "up": return preto
+        meio = abs(u - (W - 1) / 2)
+        if f in ("north", "south") and H - 1 - v < meio * 1.6 - .8: return None
+        col = preto if v < H * raiz + (u % 2) else c
+        if ponta and v >= H * .8 + meio * .8:
+            col = tom(hexc(LARANJA), .2 if v > H - 4 else 0)
+        elif ponta and v >= H * .8 - 2 + meio * .8: col = tom(c, -.45)
+        if f not in ("north", "south"): return tom(col, -.35)
+        if u == 0: col = tom(col, -.45)
+        elif u == W - 1: col = tom(col, -.2)
+        elif meio < 1: col = tom(col, .22)                                  # raque
+        elif (v + u) % 5 == 0: col = tom(col, .09)
+        return col
+    return t
 
 
 def osso(f, u, v, W, H):
@@ -97,28 +129,32 @@ def osso(f, u, v, W, H):
 
 
 def bico(f, u, v, W, H):
-    c = hexc(OSSO)
-    if f == "up": return hexc(OSSO3) if 0 < u < W - 1 else hexc(OSSO2)
-    if f == "down": return tom(c, -.55)
-    if f == "north": return tom(c, -.5) if u == 0 or u == W - 1 or v == H - 1 else hexc(OSSO3)
-    return tom(c, -.5) if v >= H - 1 else hexc(OSSO3) if v == 0 else c
+    c = hexc("efe2bf")
+    if f == "up": return hexc("fff4d6")
+    if f == "down": return tom(c, -.5)
+    if f == "north": return tom(c, -.22) if (u == 0 and W > 2) or v == H - 1 else c
+    return tom(c, -.45) if v >= H - 1 else tom(c, -.08)
 
 
 def corpete(f, u, v, W, H):
+    """ampulheta pintada: decote em V no alto e a cintura recortada em renda escura dos dois lados"""
     c = hexc(COURO)
     if f == "up": return tom(c, .12)
     if f == "down": return tom(c, -.4)
-    m = abs(u - (W - 1) / 2)
-    if f == "south" and m < 2.2: return hexc(TIRA) if (v + int(m)) % 4 == 0 else tom(c, -.45)
-    k = int(m) % 4 if f in ("north", "south") else u % 4
-    col = tom(c, .2) if k == 3 else tom(c, -.3) if k == 0 and m > 1 else c
-    if f == "north" and m < 1: col = tom(c, .14)
-    if v >= H - 2: col = tom(col, -.25)
-    return col
+    m, y = abs(u - (W - 1) / 2), 20.4 - (v + .5) / 2
+    aperto = max(0, 1 - abs(y - 15.3) / 3.6)
+    if f in ("north", "south"):
+        meia = (W - 1) / 2 - aperto * 4.6                                   # meia-largura do couro
+        if m > meia: return hexc("120c16") if (u + v) % 2 else hexc("241a2b")
+        if m > meia - 1.2: return hexc(TIRA)                                # debrum que desenha a cintura
+        if f == "north" and y > 18.6 and m < (y - 18.6) * 2.1: return hexc("1a1220")    # decote
+        if f == "north" and m < 1: return hexc(TIRA) if v % 3 == 0 else tom(c, -.35)
+        return tom(c, .18) if int(m) % 4 == 2 else c
+    return hexc("1a1220") if aperto > .35 else tom(c, -.1)
 
 
 def fivela(f, u, v, W, H):
-    if f == "north" and abs(u - (W - 1) / 2) < 1.4: return hexc("b59a6a") if v == 0 else hexc("7c633f")
+    if f == "north" and abs(u - (W - 1) / 2) < 1.4: return hexc("d0b47e") if v == 0 else hexc("8d7047")
     return tom(hexc(TIRA), .12 if f == "up" else -.3 if v == H - 1 or u in (0, W - 1) else 0)
 
 
@@ -126,94 +162,89 @@ def monta(A):
     c, p = A.caixa, A.par
     cp, escuro = capuz(), liso("100a16", False)
 
-    # ---- capuz: boca funda, debrum claro e o cocuruto em dois degraus
-    c("elmo", "head", (-5.55, 32.8, -5.5), (5.55, 33.6, 5.3), cp)
-    c("elmo", "head", (-4.7, 33.4, -3.6), (4.7, 34.3, 5.6), capuz(2))
-    p("elmo", "head", (-5.75, 24.2, -5.4), (-4.8, 32.9, 5.1), cp)
-    c("elmo", "head", (-5.3, 23.9, 4.8), (5.3, 32.85, 5.85), capuz(3))
-    c("elmo", "head", (-5.6, 32.45, -6.35), (5.6, 33.5, -5.35), beira)
-    p("elmo", "head", (-5.85, 24.5, -6.2), (-4.55, 32.6, -5.3), beira)
-    # sombra atrás da máscara e lenço roxo cobrindo o queixo
-    c("elmo", "head", (-4.75, 26.0, -4.93), (4.75, 32.75, -4.76), escuro)
-    c("elmo", "head", (-4.6, 23.7, -5.15), (4.6, 26.6, -4.77), capuz(1))
+    # ---- capuz rente à cabeça: paredes finas, boca em V, sombra funda e a ponta que cai na nuca
+    c("elmo", "head", (-5.0, 32.45, -4.9), (5.0, 33.05, 4.9), cp)
+    c("elmo", "head", (-3.2, 33.0, -3.6), (3.2, 33.8, 4.4), capuz(2))
+    p("elmo", "head", (-5.15, 31.9, -4.6), (-2.7, 33.0, 4.7), capuz(7), [0, 0, 32], [-3.9, 32.5, 0])
+    p("elmo", "head", (-5.05, 24.3, -4.7), (-4.6, 32.55, 4.85), cp)
+    c("elmo", "head", (-4.65, 24.1, 4.6), (4.65, 32.5, 5.05), capuz(3))
+    # abertura em V: duas abas inclinadas que se encontram no alto da testa
+    p("elmo", "head", (-5.7, 32.3, -5.6), (.3, 33.4, -4.85), beira, [0, 0, 25], [0, 33.2, -5.2])
+    p("elmo", "head", (-5.3, 24.4, -5.5), (-4.45, 30.8, -4.8), beira, [0, 0, -3], [-4.9, 31.6, -5])
+    p("elmo", "head", (-4.95, 24.2, -5.15), (-3.55, 27.0, -4.75), capuz(1), [0, 0, 22], [-4.6, 25, -5])
+    # ponta do capuz: três degraus que afinam e descem pelas costas
+    c("elmo", "head", (-3.4, 27.0, 5.0), (3.4, 31.6, 5.8), capuz(4))
+    c("elmo", "head", (-2.2, 23.8, 5.55), (2.2, 28.2, 6.35), capuz(5))
+    c("elmo", "head", (-1.0, 20.9, 6.05), (1.0, 24.6, 6.7), capuz(6))
+    # sombra funda em volta da máscara
+    c("elmo", "head", (-4.62, 24.6, -4.9), (4.62, 32.6, -4.76), liso("0a060e", False))
+
     # ---- crânio de corvo: testa arredondada, órbitas fundas e o bico que desce em degraus
     cranio = desenho(["    llllllll    ", "  llllbllbllll  ", " llbbbbllbbbbll ", "lbkkkkbbbbkkkkbl", "bkkkkkkbbkkkkkkb", "kkkkkkkbbkkkkkkk",
                       "bkkkkkkbbkkkkkkb", "dbkkkkbbbbkkkkbd", " ddbbbbkkbbbbdd ", "     dbbbbd     "],
-                     {"k": "0c080c", "l": OSSO3, "b": OSSO, "d": OSSO2})
-    c("elmo", "head", (-3.8, 26.6, -5.55), (3.8, 31.9, -4.95), por(osso, north=cranio))
-    c("elmo", "head", (-2.6, 31.6, -5.45), (2.6, 32.4, -4.9), osso)
-    c("elmo", "head", (-1.3, 26.8, -7.0), (1.3, 29.2, -5.4), bico)
-    c("elmo", "head", (-1.0, 25.6, -8.3), (1.0, 28.2, -6.8), bico)
-    c("elmo", "head", (-.72, 24.3, -9.1), (.72, 27.0, -8.0), bico)
-    c("elmo", "head", (-.45, 23.0, -9.0), (.45, 24.6, -8.2), liso("7a684c"))
-    c("elmo", "head", (-2.2, 25.7, -5.7), (2.2, 26.8, -5.1), por(liso(OSSO2), north=desenho(["bbbbbbbb", "kbkbbkbk"], {"b": OSSO2, "k": "2a2018"})))
+                     {"k": "0c080c", "l": "bfa983", "b": "a38d68", "d": "7d6a4c"})
+    c("elmo", "head", (-3.4, 26.7, -5.5), (3.4, 31.6, -4.95), por(liso("8a7555"), north=cranio))
+    c("elmo", "head", (-1.0, 27.2, -7.0), (1.0, 29.5, -5.4), bico)
+    c("elmo", "head", (-.85, 25.9, -8.1), (.85, 28.5, -6.8), bico)
+    c("elmo", "head", (-.65, 24.6, -8.85), (.65, 27.2, -7.9), bico)
+    c("elmo", "head", (-.4, 23.3, -8.75), (.4, 24.9, -8.05), liso("c9b892"))
 
-    # ---- peito: colo de tule, corpete, busto e fivelas
+    # ---- peito: colo de renda, corpete com cintura, busto e fivelas; só o lado da asa tem ombro vestido
     c("peito", "body", (-4.34, 19.8, -2.34), (4.34, 24.25, 2.34), renda("241a2b", 2))
-    c("peito", "body", (-4.45, 12.7, -2.55), (4.45, 20.6, 2.55), corpete)
-    p("peito", "body", (-4.2, 18.5, -3.5), (-.2, 21.6, -2.5), por(liso(COURO), north=desenho(
-        ["  aaaa  ", " abbbbc ", "abbbbbbc", "bbbbbbbc", "cbbbbbcc", " cccccc "], {"a": "6a4840", "b": "49312b", "c": "241513"}),
-        up=liso("6a4840", False)))
-    p("peito", "body", (-4.4, 20.6, -2.75), (-1.5, 22.6, -2.4), por(renda("241a2b", 1), north=couro(COURO2)), [0, 0, -24], [-3, 21, -2.6])
-    for y, m in ((17.0, 1.9), (15.3, 1.7), (13.6, 1.9)):
-        c("peito", "body", (-m, y, -3.05), (m, y + .85, -2.5), fivela)
-    c("peito", "body", (-4.7, 12.0, -2.9), (4.7, 13.15, 2.9), couro("241716"))
-    # capelo roxo nos ombros, em duas voltas
-    c("peito", "body", (-5.2, 22.5, -3.3), (5.2, 24.45, 3.5), capuz(5))
-    c("peito", "body", (-4.9, 19.8, 2.7), (3.9, 22.8, 3.3), rasgado(capuz(7), 3, 4, 3))
-    # braços: tule em cima, braçadeira de couro com duas tiras
-    p("peito", "rightArm", (-8.3, 17.6, -2.3), (-3.7, 24.2, 2.3), renda("241a2b", 5))
-    p("peito", "rightArm", (-8.4, 13.0, -2.4), (-3.66, 17.8, 2.4), couro(COURO, COURO2))
-    p("peito", "rightArm", (-8.6, 16.8, -2.6), (-3.72, 17.9, 2.6), couro("2b2130"))
+    c("peito", "body", (-4.42, 12.7, -2.52), (4.42, 20.4, 2.52), corpete)
+    p("peito", "body", (-4.3, 18.3, -3.4), (-.9, 20.9, -2.5), por(liso(COURO), north=desenho(
+        ["aaaaac ", "abbbbbc", "bbbbbbc", "cbbbbcc", " ccccc "], {"a": "8a604c", "b": "573428", "c": "2a1714"}), up=liso("8a604c", False)))
+    for y, m in ((16.9, 1.5), (15.1, 1.3)):
+        c("peito", "body", (-m, y, -3.0), (m, y + .8, -2.45), fivela)
+    c("peito", "body", (-4.55, 12.4, -2.85), (4.55, 13.5, 2.85), couro("9a6b45", "d0b47e"))     # cinto claro
+    c("peito", "body", (-1.0, 12.1, -3.3), (1.0, 13.8, -2.8), fivela)
+    c("peito", "body", (-4.9, 22.9, -2.9), (-1.6, 24.5, 3.1), capuz(5))                        # gola só do lado da asa
+    p("peito", "body", (-2.6, 20.4, -2.75), (-1.9, 24.4, -2.4), couro(TIRA), [0, 0, -28], [-2.2, 22.4, -2.6])   # alças em V
+    # braço da asa: couro colado; o outro: renda nua com um bracelete
+    c("peito", "rightArm", (-8.3, 17.6, -2.3), (-3.7, 24.2, 2.3), renda("241a2b", 5))
+    c("peito", "leftArm", (3.7, 13.2, -2.28), (8.28, 24.15, 2.28), renda("33243f", 3))
+    c("peito", "rightArm", (-8.35, 12.9, -2.4), (-3.68, 18.0, 2.4), couro(COURO, COURO2))
+    c("peito", "rightArm", (-8.38, 16.9, -2.43), (-3.69, 17.7, 2.43), couro(TIRA))
+    c("peito", "leftArm", (3.7, 12.9, -2.36), (8.34, 15.4, 2.36), couro(COURO, COURO2))
 
-    # ---- a asa (só no ombro direito): raiz sobre o ombro, telhas de penas por fora e um leque visto de frente
-    def telha(osso_, x, topo, baixo, z0, z1, tinta, rz, rx=0):
-        """fileira vista de lado; o pé abre para fora (rz<0) e a fileira de cima cobre a de baixo"""
-        c("peito", osso_, (x - .45, baixo, z0), (x + .45, topo, z1), tinta, [rx, 0, rz], [x, topo, (z0 + z1) / 2])
-    c("peito", "body", (-10.2, 24.5, -3.0), (-4.85, 26.8, 3.8), barrado(ROXO, None, 3, 3, dente=2))
-    c("peito", "body", (-9.0, 26.5, -2.2), (-5.7, 27.7, 3.0), barrado(ROXO3, None, 3, 5, dente=1))
-    # coberteiras roxas de ponta laranja, depois ardósia, depois laranja, e as primárias até a canela
-    telha("body", -10.5, 26.9, 21.0, -3.3, 4.2, barrado(ROXO3, LARANJA, 4, 11, .45, 6), -28)
-    telha("body", -10.0, 25.6, 17.4, -3.5, 1.2, barrado(NOITE, None, 4, 13, dente=6), -22)
-    telha("body", -10.2, 24.8, 16.0, .9, 5.8, barrado(NOITE, None, 4, 2, dente=6), -20)
-    telha("capa", -10.2, 20.6, 10.4, -3.2, 1.8, barrado(ROXO, LARANJA, 4, 17, .5, 6), -12)
-    telha("capa", -10.8, 19.8, 8.6, 1.5, 6.6, barrado("3d1c58", LARANJA, 4, 19, .45, 6), -13, 7)
-    telha("capa", -9.9, 15.6, 5.0, -2.8, 2.4, barrado(NOITE, None, 4, 23, dente=9), -6)
-    telha("capa", -10.05, 14.8, 3.0, 1.9, 6.6, barrado(ROXO2, None, 4, 29, dente=10), -7, 9)
-    # leque da frente e de trás: placas largas em diagonal saindo do ombro
-    def leque(osso_, z, ang, longo, larg, tinta, x=-8.6, y=26.6):
-        c("peito", osso_, (x - larg / 2, y - longo, z), (x + larg / 2, y, z + .7), tinta, [0, 0, -ang], [x, y, z])
-    leque("body", -3.95, 58, 8.6, 3.8, barrado(ROXO, LARANJA, 2, 31, .45), -7.8, 27.4)
-    leque("body", -3.7, 38, 11.8, 4.0, barrado(NOITE, None, 2, 37, dente=5), -8.6, 26.4)
-    leque("capa", -3.45, 22, 16.6, 4.0, barrado("3d1c58", LARANJA, 2, 41, .36, 5), -9.3, 24.8)
-    leque("capa", -3.2, 11, 20.6, 3.4, barrado(NOITE, None, 2, 43, dente=8), -10.6, 23.2)
-    leque("body", 4.55, 56, 9.4, 4.2, barrado(ROXO3, LARANJA, 2, 47, .45), -7.8, 27.3)
-    leque("body", 4.85, 34, 13.0, 4.4, barrado(NOITE, None, 2, 53, dente=5), -8.4, 26.2)
-    leque("capa", 5.15, 19, 17.6, 4.4, barrado("3d1c58", LARANJA, 2, 59, .34, 5), -9.4, 24.6)
-    leque("capa", 5.45, 7, 21.0, 4.0, barrado(NOITE, None, 2, 61, dente=8), -10.4, 23.4)
-    # forro por dentro, roxo quase preto, entre o braço e o corpo (atrás)
-    c("peito", "capa", (-9.6, 8.5, 2.9), (-3.4, 23.6, 3.5), barrado(ROXO2, None, 3, 11, dente=6), [6, 0, -3], [-6.5, 23.6, 3.2])
+    # ---- a asa em leque: pena a pena a partir do ombro direito, de quase deitada a quase em pé
+    ombro = (-6.6, 25.2)
+    def leque(osso_, ang, longo, larg, z, tinta, rx=0):
+        x, y = ombro
+        c("peito", osso_, (x - larg / 2, y - longo, z), (x + larg / 2, y, z + .55), tinta, [rx, 0, -ang], [x, y, z])
+    # primárias (atrás, longas, ponta laranja)
+    for i, (ang, longo) in enumerate(((98, 10.4), (86, 10.4), (74, 12.8), (62, 11.8), (50, 14.8), (39, 14.2), (29, 18.0), (19, 17.4), (10, 20.4), (2, 17.8))):
+        leque("body" if i < 4 else "capa", ang, longo, 3.0, 3.3 + .09 * i, pluma(ROXO if i % 2 else "35303f", i % 3 != 1, .2 if i % 2 else .45), 0 if i < 6 else -3)
+    # secundárias (meio, roxas)
+    for i, (ang, longo) in enumerate(((92, 7.2), (76, 8.2), (60, 9.0), (45, 10.0), (31, 11.4), (18, 12.4), (6, 12.8))):
+        leque("body" if i < 4 else "capa", ang, longo, 3.0, 2.65 + .08 * i, pluma(ROXO3 if i % 2 else ROXO, False, .34))
+    # coberteiras (na frente, curtas, quase pretas)
+    for i, (ang, longo) in enumerate(((86, 4.8), (63, 5.6), (40, 6.4), (17, 7.0))):
+        leque("body", ang, longo, 3.0, 2.0 + .1 * i, pluma("2c1b42", False, .65))
+    # a raiz passa por cima do ombro e desce um pouco na frente
+    c("peito", "rightArm", (-8.8, 24.0, -2.9), (-4.4, 25.4, 3.0), barrado("2c1b42", None, 3, 3, dente=1))
+    for i, (ang, longo) in enumerate(((70, 4.6), (44, 5.4), (18, 6.0))):
+        x, y = -6.4, 24.9
+        c("peito", "body", (x - 1.3, y - longo, -3.6 + .14 * i), (x + 1.3, y, -3.05 + .14 * i), pluma(ROXO, i == 1, .4), [0, 0, -ang], [x, y, -3.3])
 
-    # ---- calça: meia de tule, saia curta de penas (mais comprida dos lados) e placas de osso
-    p("calca", "rightLeg", (-4.22, .4, -2.3), (.14, 12.25, 2.3), renda("21161c", 3))
-    c("calca", "body", (-4.6, 10.9, -2.75), (4.6, 12.4, 2.75), barrado(ROXO2, None, 3, 2, dente=1))
-    # saia de cima (roxa) e de baixo (ponta laranja); a de baixo entra sob a de cima
-    p("calca", "saia_r", (-5.0, 8.4, -3.55), (-.1, 12.45, -3.0), barrado(ROXO, LARANJA, 3, 1, .22), [-10, 0, 0], [-2.5, 12.45, -3])
-    p("calca", "saia_r", (-4.85, 7.1, -3.3), (-.16, 10.4, -2.8), barrado(ROXO2, LARANJA, 4, 2, .6, 3), [-9, 0, 0], [-2.5, 10.4, -2.9])
-    p("calca", "saia_r", (-5.0, 8.0, 2.95), (-.1, 12.45, 3.5), barrado(ROXO, None, 3, 4), [11, 0, 0], [-2.5, 12.45, 3])
-    p("calca", "saia_r", (-4.8, 5.6, 2.75), (-.16, 10.0, 3.25), barrado(ROXO2, LARANJA, 4, 5, .5), [13, 0, 0], [-2.5, 10, 3])
-    p("calca", "saia_r", (-5.55, 7.6, -3.2), (-5.0, 12.4, 3.2), barrado(ROXO, None, 3, 7), [0, 0, -17], [-5.1, 12.4, 0])
-    p("calca", "saia_r", (-5.35, 4.3, -3.0), (-4.75, 10.6, 3.0), barrado(ROXO, LARANJA, 4, 8, .55, 5), [0, 0, -20], [-5, 10.6, 0])
-    # placas de osso: travessa no quadril e três dedos pendurados
-    p("calca", "saia_r", (-5.75, 11.4, -4.15), (-2.3, 12.75, -3.4), osso, [0, 0, 8], [-4, 12, -3.8])
-    p("calca", "saia_r", (-5.6, 8.2, -4.25), (-4.55, 11.6, -3.65), osso, [-5, 0, -16], [-5, 11.6, -4])
-    p("calca", "saia_r", (-4.35, 8.8, -4.2), (-3.35, 11.5, -3.6), osso, [-5, 0, -8], [-3.8, 11.5, -4])
-    p("calca", "saia_r", (-3.15, 9.5, -4.15), (-2.3, 11.7, -3.55), osso, [-5, 0, 0], [-2.7, 11.7, -4])
+    # ---- calça: meia de renda com a coxa à vista, correia, saia curta de penas e placas de osso
+    p("calca", "rightLeg", (-4.2, .4, -2.28), (.12, 12.25, 2.28), arrastao("2a1c28"))
+    c("calca", "leftLeg", (-.16, 7.9, -2.45), (4.36, 8.7, 2.45), couro(TIRA))
+    c("calca", "body", (-4.6, 10.9, -2.75), (4.6, 12.5, 2.75), barrado(ROXO2, None, 3, 2, dente=1))
+    p("calca", "saia_r", (-5.0, 8.1, -3.45), (-.1, 12.45, -2.9), barrado(ROXO, LARANJA, 3, 1, .34, 2), [-9, 0, 0], [-2.5, 12.45, -3])
+    p("calca", "saia_r", (-5.0, 8.2, 2.95), (-.1, 12.45, 3.5), barrado(ROXO, None, 3, 4), [11, 0, 0], [-2.5, 12.45, 3])
+    p("calca", "saia_r", (-4.8, 6.4, 2.75), (-.16, 10.2, 3.25), barrado(ROXO2, LARANJA, 4, 5, .5), [13, 0, 0], [-2.5, 10.2, 3])
+    p("calca", "saia_r", (-5.55, 8.4, -3.1), (-5.0, 12.4, 3.1), barrado(ROXO, None, 3, 7), [0, 0, -18], [-5.1, 12.4, 0])
+    p("calca", "saia_r", (-5.35, 6.4, -2.8), (-4.75, 11.0, 2.8), barrado(ROXO, LARANJA, 4, 8, .55, 3), [0, 0, -22], [-5, 11, 0])
+    # placas de osso: travessa no quadril e dois dedos
+    p("calca", "saia_r", (-5.9, 11.3, -4.0), (-2.6, 12.6, -3.3), osso, [0, 0, 9], [-4, 12, -3.6])
+    p("calca", "saia_r", (-5.75, 8.8, -4.05), (-4.8, 11.5, -3.45), osso, [-5, 0, -18], [-5.2, 11.5, -3.8])
+    p("calca", "saia_r", (-4.55, 9.7, -4.0), (-3.6, 11.6, -3.4), osso, [-5, 0, -8], [-4, 11.6, -3.8])
 
-    # ---- botas de cano alto: punho, fivela com penas roxas, salto
-    p("bota", "rightLeg", (-4.42, 1.2, -2.5), (-.12, 8.1, 2.5), couro("2a1c1b"))
-    p("bota", "rightLeg", (-4.6, 7.5, -2.68), (-.1, 8.7, 2.68), couro(COURO))
-    p("bota", "rightLeg", (-4.65, 5.5, -2.78), (-.08, 6.5, 2.78), couro(TIRA))
-    p("bota", "rightLeg", (-4.85, 2.6, -2.98), (-.06, 5.7, -2.5), barrado(ROXO, None, 3, 1, dente=3), [-7, 0, 0], [-2.4, 5.7, -2.6])
-    p("bota", "rightLeg", (-4.85, 2.6, 2.5), (-.06, 5.7, 2.98), barrado(ROXO, None, 3, 3, dente=3), [7, 0, 0], [-2.4, 5.7, 2.6])
-    p("bota", "rightLeg", (-4.55, .05, -4.3), (-.1, 1.1, 2.55), couro("1d1213"))
+    # ---- botas altas e justas: punho claro, barrado curto de penas, salto
+    p("bota", "rightLeg", (-4.32, 1.1, -2.42), (-.14, 6.6, 2.42), couro("2a1c1b"))
+    p("bota", "rightLeg", (-4.5, 6.2, -2.6), (-.1, 7.3, 2.6), couro(TIRA))
+    p("bota", "rightLeg", (-4.45, 3.9, -2.55), (-.11, 4.7, 2.55), couro(COURO2))
+    p("bota", "rightLeg", (-4.62, 2.6, -2.75), (-.08, 4.6, -2.3), barrado(ROXO, None, 3, 1, dente=2), [-9, 0, 0], [-2.4, 4.6, -2.5])
+    p("bota", "rightLeg", (-4.7, 2.6, -2.4), (-4.3, 4.7, 2.4), barrado(ROXO, None, 3, 6, dente=2), [0, 0, -9], [-4.4, 4.7, 0])
+    p("bota", "rightLeg", (-4.45, .05, -4.0), (-.16, 1.6, 2.5), couro("1d1213"))
