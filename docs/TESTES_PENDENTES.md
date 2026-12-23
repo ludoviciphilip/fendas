@@ -144,8 +144,19 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 
 ## 0.13.19: adaga e alabarda
 - [ ] Na mão, no ícone e em primeira pessoa, nos sete materiais (`/give @s fendas:adaga_ferro`, `/give @s fendas:alabarda_ferro`).
-- [ ] Descanso e guarda das duas.
-- [ ] Adaga: rápida e barata de stamina, compensa bater menos? A sequência tem quatro golpes.
-- [ ] Alabarda: o alcance maior e a lentidão se equilibram? A haste atravessa o corpo em algum golpe?
+- [x] (Luis, 23/12) Descanso e guarda das duas.
+- [x] (Luis, 23/12) Adaga: rápida e barata de stamina, compensa bater menos? A sequência tem quatro golpes.
+- [x] (Luis, 23/12) Alabarda: o alcance maior e a lentidão se equilibram? A haste atravessa o corpo em algum golpe?
 - [ ] Receitas na bancada, netherite na mesa de ferraria, encantar e consertar.
 - [ ] Celeste com mais dano (10, era 8).
+
+## 0.13.20: técnicas próprias
+- [ ] Adaga em primeira pessoa: continua inteira na tela ao entrar em guarda. Espada, machado e alabarda não pioraram.
+- [ ] Alabarda com dano entre a espada e o machado.
+- [ ] Queda da Estrela (Celeste): salto, mergulho, pancada junto com o chão, também em terreno desigual e debaixo de teto.
+- [ ] Despertar da Pedra (Rúnico): a rachadura segue até o alvo, inclusive em subida e descida.
+- [ ] Passo do Vendaval (Lança): atravessa e puxa. Distância boa? Não joga em buraco?
+- [ ] Primeira Luz (Maça): a onda, a cura em amigos.
+- [ ] Excesso de partículas: dá para ver o inimigo? O jogo engasga, principalmente com mais gente?
+- [ ] Cinza de Guerra gravada numa arma especial: agachar + botão direito alterna entre as duas.
+- [ ] As armas especiais saíram do Mercador.
