@@ -230,6 +230,11 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Oito cortes: longo solto, trança no ombro, rabo de cavalo alto, coque com mechas, curto bagunçado, chanel com franja, raspado dos lados, ondulado no ombro.
   Todas as cores, inclusive as de fantasia, livres para todos os povos. Concepts aprovados pelo Luis (2026-12-23): `docs/concept/folha_cabelos.jpg`. Mais cortes e mais personalização ficam para uma atualização futura (decisão do Luis: por ora, só o básico).
   Corte e cor separados. Fluxo: concept, escolha, modelagem. Entra depois dos vestidos, na mesma tela da escolha de corpo.
+- **Criador de personagem (ideia do Luis, 2026-12-23):** junto com o modelo do jogador por raça. Ao escolher o povo, ajustar cor, rosto,
+  cabelo, tamanho e detalhes. Proposta, a confirmar: "usar a minha skin" (com cabelo e peças do povo por cima) ou "criar no Fendas" (corpo,
+  pele, olhos, rosto e roupa de baixo nossos, no lugar da skin). Rosto por opções prontas, sem controles deslizantes. Tamanho só visual, faixa
+  estreita: o `scale` do cliente pode ler uma propriedade; caixa de acerto, alcance e câmera não mudam (a escala é só leitura na API estável).
+  Prévia: o próprio personagem, com a câmera de frente. Troca depois no Ferreiro. Fazer piloto com um povo antes dos outros.
 - **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
