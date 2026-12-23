@@ -38,11 +38,24 @@ def prega(cor, larg=4, sem=0):
 
 
 def luar(f, u, v, W, H):
-    """crescente liso: sem borda por caixa, para os degraus lerem como uma lâmina só"""
+    """crescente desenhado pixel a pixel: um círculo menos outro, mais alto; o resto da placa é furo"""
+    if f in ("east", "west"):                                   # o fio visto de lado, só na altura das pontas
+        y = (H - v - .5) / PPU
+        return tom(hexc(LUA), -.22) if 6 <= y <= (11.5 if f == "west" else 9.5) else None
+    if f not in ("north", "south"): return None
+
+    def dentro(i, j):
+        if not (0 <= i < W and 0 <= j < H): return False
+        x = (i + .5) / PPU - W / PPU / 2
+        if f == "south": x = -x
+        y = (H - j - .5) / PPU                                  # 0 = barriga da lua
+        topo = 12 if x > 0 else 9.8                              # a ponta esquerda (x positivo) sobe mais
+        return x * x + (y - 7.6) ** 2 <= 7.6 ** 2 and x * x + (y - 9.9) ** 2 > 6.6 ** 2 and y <= topo
+    if not dentro(u, v): return None
     base = hexc(LUA)
-    if f == "up": return tom(base, .3)
-    if f in ("down", "east", "west"): return tom(base, -.34)
-    return tom(base, .2) if v == 0 else tom(base, -.18) if v == H - 1 else tom(base, .06) if (u + v) % 7 == 0 else base
+    if not dentro(u, v - 1): return tom(base, .25)
+    if not (dentro(u, v + 1) and dentro(u - 1, v) and dentro(u + 1, v)): return tom(base, -.3)
+    return tom(base, .07) if (u + v) % 7 == 0 else base
 
 
 def prata(h=LUA):
@@ -70,13 +83,7 @@ def monta(A):
     p("elmo", "head", (-3.4, 27.5, -5.45), (-1.1, 28.15, -4.9), prata(PRATA2), [0, 0, -10], [-2.2, 27.8, -5])
     c("elmo", "head", (-2.4, 23.5, -5.35), (2.4, 24.8, -4.3), lamela(NOITE3, crava=False))
     # ---- o crescente: ponta direita baixa, ponta esquerda alta
-    lua = luar
-    for i, (x0, y0, x1, y1) in enumerate((
-            (-3.4, 30.2, 3.4, 32.9), (2.0, 30.8, 5.5, 34.2), (3.4, 32.7, 6.8, 36.4), (4.5, 35.3, 6.9, 38.5),
-            (4.8, 37.9, 6.4, 40.0), (4.4, 39.5, 5.5, 41.0),
-            (-5.3, 30.9, -2.2, 33.9), (-6.3, 32.6, -3.9, 35.4), (-6.3, 34.8, -5.0, 36.7))):
-        z = -6.5 + (i % 2) * .12
-        c("elmo", "head", (x0, y0, z), (x1, y1, z + .8), lua)
+    c("elmo", "head", (-7.6, 29.9, -6.55), (7.6, 41.9, -5.95), luar)
     c("elmo", "head", (-1.0, 29.7, -6.75), (1.0, 31.2, -6.0), prata(PRATA))       # engaste
     # ---- couraça: lâminas sobrepostas de baixo para cima
     c("peito", "body", (-4.45, 13.0, -2.65), (4.45, 24.35, 2.65), por(lamela(NOITE2, fio=False), up=forro))
