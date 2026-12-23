@@ -145,7 +145,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   ícones 16x16 "esticados" pelo jogo. Caminho: `attachables` no pacote de recursos, com o id da própria arma (documentado e estável;
   é como o jogo faz o tridente e o arco). Sem protótipo ainda. O cabo e o tamanho passam a ser nossos, então `lamina.py`, rastro e
   animações usam a medida real. Conferir: primeira pessoa, brilho de encantamento, Switch 2, inimigos que seguram armas e o ícone
-  do inventário (muda à parte). Conflita com o Actions & Stuff se os dois mudarem a mesma arma. Fluxo: concept, aprovação, modelo.
+  do inventário (muda à parte). O Luis decidiu focar só no Fendas (22/12): o Actions & Stuff deixa de ser restrição. Fluxo: concept, aprovação, modelo.
   Piloto: espada de ferro e Espada Celeste, antes da adaga e da alabarda.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
