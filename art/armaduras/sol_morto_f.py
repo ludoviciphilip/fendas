@@ -8,15 +8,12 @@ CARMIM, CARMIM2, CARMIM3, CARMIMC = "4a0f17", "350a10", "230609", "651a24"
 OURO, OURO2, BRASA, BRASA2, CLARO = "96703a", "c49a52", "f2b430", "b87716", "ffe27a"
 COURO, COBRE, COBRE2 = "301d13", "92592f", "bf8350"
 
-# ---- rachaduras: traços no mundo, para continuarem de uma caixa à outra
+# ---- rachaduras: quatro linhas longas do quadril à barra, traçadas no mundo para atravessarem os anéis
 FRENTE = [  # (x, y); x negativo = direita da personagem
-    [(-4.3, 22.6), (-3.2, 21.4), (-3.4, 20.0), (-2.2, 18.9)], [(-3.3, 21.4), (-4.3, 20.3)],
-    [(4.2, 23.6), (3.5, 22.0), (3.9, 20.8), (2.6, 19.3)],
-    [(-1.0, 12.8), (-1.9, 10.8), (-1.4, 9.2), (-3.0, 6.9), (-2.7, 5.4), (-3.8, 3.6)], [(-1.4, 9.2), (-.5, 7.6), (-.8, 5.8)],
-    [(1.6, 12.8), (1.4, 11.2), (2.8, 9.4), (2.4, 7.8), (3.3, 6.0)], [(2.8, 9.4), (4.4, 8.4)],
-    [(-5.0, 11.4), (-4.0, 10.4), (-4.4, 9.0)]]
-MANGA = [(-1.6, 23.8), (.2, 22.0), (-.4, 20.8), (1.1, 19.4)], [(.2, 22.0), (1.5, 22.6)], [(1.4, 16.6), (-.5, 15.4), (.2, 14.2), (-1.0, 12.8)]   # (desvio do meio do braço, y)
-LADO = [(-1.2, 12.6), (.6, 10.2), (-.2, 8.4), (1.4, 5.6), (.8, 4.0)]                                 # (z, y)
+    [(-4.4, 14.6), (-2.8, 11.0), (-4.2, 8.0), (-3.4, 5.0), (-4.6, 2.6), (-5.6, .3)],
+    [(-1.1, 12.8), (-2.0, 9.6), (-.9, 6.8), (-1.7, 3.4), (-1.0, .3)],
+    [(1.4, 12.8), (.9, 10.0), (2.2, 7.0), (1.6, 4.2), (2.9, .3)],
+    [(4.4, 14.6), (3.0, 11.4), (4.4, 8.6), (3.6, 6.0), (5.2, 2.0)]]
 
 
 def _dist(px, py, linhas):
@@ -52,25 +49,53 @@ def rachado(de, ate, base, linhas=FRENTE, faces=("north",), meio=None):
                 if f == "south" and meio is None: x = -x
             else: x = de[2] + (u + .5) / PPU if f == "west" else ate[2] - (u + .5) / PPU
             d = _dist(x, y, linhas)
-            if d < .21: return (hexc(CLARO if (u * 3 + v) % 11 == 0 else BRASA2 if (u + v) % 4 == 0 else BRASA), True)
-            if d < .58: return hexc("070506")
+            if d < .27: return (hexc(CLARO if (u * 3 + v) % 11 == 0 else BRASA2 if (u + v) % 4 == 0 else BRASA), True)
+            if d < .66: return hexc("070506")
         return base(f, u, v, W, H)
     return t
 
 
-def capa(sem=0):
-    """veludo vinho em degraus: pregas largas, barra de cada degrau com um fio mais claro"""
+def veludo(q, escuro=0.):
+    """capa: dobras verticais largas, com a sombra ocupando um bom pedaço de cada uma"""
     c, e, p, l = map(hexc, (CARMIM, CARMIM2, CARMIM3, CARMIMC))
+    k = int(q * PPU + 205) % 14
+    col = l if k in (0, 1) else c if k in (2, 3, 4, 13) else e if k in (5, 6, 11, 12) else p
+    return tom(col, -escuro)
+
+
+def capa_pano(y1, y0, m1, m0, gola=False):
+    """pano inclinado da capa, de (y1, meia-largura m1) até (y0, m0); o contorno é recortado na pintura"""
     def t(f, u, v, W, H):
-        if f == "down": return p
-        if f == "up": return tom(c, .06)
-        k = int(u - W // 2 + 66 + (sem % 2) * .5) % 11                # pregas que descem de um degrau ao outro
-        col = l if k == 2 else e if k in (1, 6, 7) else c
-        if f == "north": col = tom(col, -.3)
-        if v == H - 1: return p
-        if v == H - 2 and f != "north": return tom(l, -.12)
-        return col
+        if f not in ("north", "south"): return None
+        x = (u + .5) / PPU - W / PPU / 2
+        if f == "north": x = -x
+        k = (v + .5) / H
+        h = m1 + (m0 - m1) * k
+        if abs(x) > h: return None
+        y = y1 + (y0 - y1) * k
+        if y < .8: return hexc(CARMIMC)
+        return veludo(x * 6.5 / h, .3 if f == "north" else 0)
     return t
+
+
+def capa_lado(comp, alto):
+    """lado da cauda: triângulo que cai em diagonal até o chão"""
+    def t(f, u, v, W, H):
+        if f not in ("east", "west"): return None
+        d = (W - u - .5 if f == "east" else u + .5) / PPU
+        y = alto - (v + .5) / PPU
+        topo = alto * (1 - .9 * (d / comp) ** .9)
+        if y > topo: return None
+        if y > topo - .5 or y < .8: return hexc(CARMIMC)
+        return veludo(d + y * .2)
+    return t
+
+
+def raio(f, u, v, W, H):
+    """raio do segundo anel: afina para a ponta de cima"""
+    if f in ("north", "south") and abs(u - (W - 1) / 2) > .4 + v * (W / 2) / max(2, H * .8): return None
+    if f == "down" or (f in ("east", "west") and v < H * .3): return None
+    return (hexc("ffd23e" if v > H * .5 else BRASA), True)
 
 
 def ouro(sem=0):
@@ -158,8 +183,19 @@ def monta(A):
     p("elmo", "head", (-5.3, 29.0, -5.15), (-4.4, 30.5, -4.8), ouro(2))
     c("elmo", "head", (-.6, 29.6, -5.35), (.6, 30.9, -4.8), brilha(BRASA, CLARO))
     c("elmo", "head", (-13.0, 16.0, 4.75), (13.0, 42.0, 5.15), eclipse)
-    p("elmo", "head", (-7.9, 26.2, 4.8), (-7.45, 31.8, 5.1), brilha(BRASA2))   # espessura do disco, vista de lado
-    c("elmo", "head", (-2.8, 36.4, 4.8), (2.8, 36.85, 5.1), brilha(BRASA2))
+    CY, R = 29.0, 7.85
+    def fundo(f, u, v, W, H):
+        if f not in ("north", "south"): return None
+        r2 = math.hypot((u + .5) / PPU - W / PPU / 2, H / PPU / 2 - (v + .5) / PPU)
+        if r2 > 8.35: return None
+        return (hexc(BRASA), True) if r2 > 7.3 else hexc("070506")
+    c("elmo", "head", (-8.5, CY - 8.5, 5.75), (8.5, CY + 8.5, 5.95), fundo)
+    for k in range(8):                                             # aro octogonal: dá 1.2 de espessura ao disco
+        a = k * 45
+        c("elmo", "head", (-3.3, CY + R - .35, 4.85 + .02 * (k % 2)), (3.3, CY + R + .25, 5.9 + .02 * (k % 2)), brilha(BRASA2, BRASA), [0, 0, a], [0, CY, 5.3])
+    for k in range(10):                                            # segundo anel de raios, girado 9 graus e mais grosso
+        longo = 3.6 if k % 2 == 0 else 2.6
+        c("elmo", "head", (-.55, CY + R + .1, 4.95), (.55, CY + R + .1 + longo, 6.15), raio, [0, 0, k * 36 + 9], [0, CY, 5.3])
     c("elmo", "head", (-2.0, 27.0, 4.2), (2.0, 31.0, 4.8), liso(PRETO2))       # encaixe na nuca
     # ---- peito: corpo do vestido, busto com decote, espartilho
     def tronco(f, u, v, W, H):
@@ -173,26 +209,29 @@ def monta(A):
     c("peito", "body", (-1.0, 15.6, -3.3), (1.0, 17.8, -2.7), por(liso(COBRE), north=desenho([" aa ", "abba", "abba", " aa "], {"a": COBRE2, "b": "5a3520"})))
     c("peito", "body", (-4.7, 12.6, -2.95), (4.7, 14.9, 2.95), espartilho)
     c("peito", "body", (-4.8, 12.35, -3.1), (4.8, 13.1, 3.05), liso(PRETO2))
-    # mangas justas até o punho, rachadas na frente, atrás e por fora
-    for osso, s in (("rightArm", -1), ("leftArm", 1)):
-        def caixa(x0, x1, y0, y1, d, base):
-            a, b = sorted((s * x0, s * x1))
-            c("peito", osso, (a, y0, -d), (b, y1, d), rachado((a, y0, -d), (b, y1, d), base, list(MANGA), ("north", "south", "east", "west"), s * 6))
-        caixa(3.7, 8.35, 19.6, 24.35, 2.35, tecido(s + 2))
-        caixa(3.72, 8.3, 14.6, 19.9, 2.28, tecido(s + 4))
-        caixa(3.68, 8.45, 12.6, 15.0, 2.45, tecido(s + 3))
-        a, b = sorted((s * 3.66, s * 8.55))
-        c("peito", osso, (a, 12.3, -2.55), (b, 12.95, 2.55), liso(PRETO2))
-        a, b = sorted((s * 8.3, s * 8.6))
-        c("peito", osso, (a, 23.6, -2.0), (b, 24.6, 2.0), liso(OURO))
-    # ---- capa: gola nos ombros e degraus que se abrem (em cima balança; embaixo é a cauda)
-    p("peito", "body", (-5.0, 21.6, 1.6), (-2.6, 24.55, 3.3), capa(3))
-    for i, (m, y0, y1, z0, z1) in enumerate(((5.2, 19.6, 23.8, 3.0, 4.35), (6.8, 16.4, 20.0, 3.05, 4.3), (7.9, 13.2, 16.8, 3.1, 4.45), (8.7, 10.0, 13.6, 3.2, 4.7))):
-        c("peito", "capa", (-m, y0, z0), (m, y1, z1), capa(i * 2))
-    p("peito", "capa", (-6.7, 11.0, 2.7), (-4.9, 19.0, 3.6), capa(5))
-    p("peito", "capa", (-9.4, 10.2, 2.9), (-7.7, 15.0, 3.9), capa(1))
-    for i, (m, y0, y1, z0, z1) in enumerate(((9.0, 7.8, 11.0, 3.3, 5.0), (9.3, 5.7, 8.3, 3.7, 5.7), (9.6, 3.8, 6.1, 4.2, 6.5), (9.9, 2.0, 4.2, 4.8, 7.4), (10.0, .25, 2.4, 5.4, 8.8))):
-        c("peito", "cauda", (-m, y0, z0), (m, y1, z1), capa(i * 2 + 1))
+    # mangas justas até o punho, com um fio de ouro apagado
+    def manga(sem, meio):
+        fio = [[(-1.0, 22.6), (.4, 20.4), (-.4, 18.0), (.6, 15.4)]]
+        def t(f, u, v, W, H):
+            if f == "down" or v >= H - 1: return hexc(PRETO2)
+            if f in ("north", "south"):
+                x = meio + 2.325 - (u + .5) / PPU if f == "north" else meio - 2.325 + (u + .5) / PPU
+                if _dist((x - meio) * (1 if meio < 0 else -1), 24.35 - (v + .5) / PPU, fio) < .26: return hexc(OURO)
+            return tecido(sem)(f, u, v, W, H)
+        return t
+    c("peito", "rightArm", (-8.35, 12.8, -2.33), (-3.7, 24.35, 2.33), manga(1, -6.02))
+    c("peito", "leftArm", (3.7, 12.8, -2.33), (8.35, 24.35, 2.33), manga(3, 6.02))
+    # ---- capa: gola nos ombros, um pano liso nas costas (balança) e a cauda que se abre até o chão
+    p("peito", "body", (-5.0, 21.6, 1.6), (-2.6, 24.55, 3.3), liso(CARMIM))
+    def inclinado(osso, y1, y0, z1, z0, m1, m0):
+        comp = math.hypot(y1 - y0, z0 - z1)
+        c("peito", osso, (-m0, y1 - comp, z1), (m0, y1, z1 + .4), capa_pano(y1, y0, m1, m0),
+          [math.degrees(math.atan2(z0 - z1, y1 - y0)), 0, 0], [0, y1, z1])
+    inclinado("capa", 23.9, 9.6, 3.0, 4.9, 5.4, 8.9)
+    inclinado("cauda", 11.4, .3, 4.3, 8.4, 8.5, 10.0)
+    lt, g = math.hypot(1.4, 5.4), math.degrees(math.atan2(1.4, 5.4))
+    c("peito", "cauda", (-8.3, .25, 3.2), (-8.0, 11.2, 3.2 + lt), capa_lado(lt, 11.0), [0, g, 0], [-8.15, .25, 3.2])
+    c("peito", "cauda", (8.0, .25, 3.2), (8.3, 11.2, 3.2 + lt), capa_lado(lt, 11.0), [0, -g, 0], [8.15, .25, 3.2])
     # ---- calça: forro e vestido sereia em anéis (justo até o joelho, abre no chão)
     p("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), tecido(1))
     c("calca", "body", (-4.75, 11.2, -2.85), (4.75, 12.9, 2.85), rachado((-4.75, 11.2, 0), (4.75, 12.9, 0), tecido(2)))
@@ -206,7 +245,7 @@ def monta(A):
             c("calca", osso, de, ate, rachado(de, ate, tecido(i + s)))                                        # frente
             a, b = sorted((s * m, s * (m - th)))
             de, ate = (a - g, y0 + .05, -fr + .5), (b + g, y1 - .05, fr - .4)
-            c("calca", osso, de, ate, rachado(de, ate, tecido(i * 2 + s), [LADO], ("east", "west")))          # lado
+            c("calca", osso, de, ate, tecido(i * 2 + s))                                                      # lado
             a, b = sorted((s * .02, s * (m - .1)))
             c("calca", osso, (a, y0 + .03, fr - max(.6, th * .8)), (b, y1 - .03, fr + g), tecido(i + 3))     # costas
     # ---- botas pretas com o mesmo ouro
