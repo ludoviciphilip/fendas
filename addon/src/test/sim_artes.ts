@@ -2,10 +2,11 @@
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { PROPRIAS, engrave } from "../build/memory";
-import { abilitiesFor, castSelected, cycleAbility, selectedFor } from "../classes/abilities";
+import { abilitiesFor, cycleAbility, selectedFor } from "../classes/abilities";
 import { lastAct } from "../combat/anim";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
+import { tryTech } from "../main";
 import { health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -52,16 +53,26 @@ async function run() {
         hp.setCurrentValue(10);
         check(`${id}: já vem selecionada na arma`, selectedFor(q)?.id === id, abilitiesFor(q).map((a) => a.id).join());
         const de = { ...q.location };
-        castSelected(q);
+        // pelo mesmo caminho do botão direito: chamar castSelected direto escondeu que a lança não disparava
+        const botao = tryTech(q);
+        await wait(1);
         const gasto = st0 - r.st;
         let alto = 0;
+        let vfxMax = 0;
         for (let i = 0; i < 75; i++) {
           await wait(1);
           alto = Math.max(alto, q.location.y - Y);
+          vfxMax = Math.max(vfxMax, dim.getEntities({ location: q.location, maxDistance: 20, families: ["fendas_vfx"] }).length);
           if (hp.currentValue <= 0) break;
         }
         const dano = es.map((e, i) => antes[i] - (e.isValid ? (health(e)?.currentValue ?? 0) : 0));
         const andou = Math.hypot(q.location.x - de.x, q.location.z - de.z);
+        check(`${id}: o botão direito dispara`, botao);
+        if (id === "passo_vendaval") {
+          await wait(20);
+          const sobra = dim.getEntities({ families: ["fendas_vfx"] }).length;
+          check("vendaval: efeitos nascem e somem", vfxMax >= 4 && sobra === 0, `até ${vfxMax} juntos, sobraram ${sobra}`);
+        }
         check(`${id}: animação`, lastAct.get(q.id) === espera[id], lastAct.get(q.id));
         check(`${id}: fere os dois, com força de técnica`, dano.every((d) => d > 8), dano.map((d) => d.toFixed(1)).join(" e "));
         check(`${id}: gasta stamina e entra em recarga`, gasto > 0 && (r.cd.get(id) ?? 0) > system.currentTick, `${gasto}`);

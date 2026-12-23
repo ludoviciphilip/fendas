@@ -1,0 +1,39 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_corte",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/corte_0",
+    "q1": "textures/entity/vfx/corte_1",
+    "q2": "textures/entity/vfx/corte_2",
+    "q3": "textures/entity/vfx/corte_3",
+    "q4": "textures/entity/vfx/corte_4",
+    "q5": "textures/entity/vfx/corte_5",
+    "q6": "textures/entity/vfx/corte_6",
+    "q7": "textures/entity/vfx/corte_7",
+    "q8": "textures/entity/vfx/corte_8",
+    "q9": "textures/entity/vfx/corte_9",
+    "q10": "textures/entity/vfx/corte_10"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_corte"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_corte"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_corte"
+   ]
+  }
+ }
+}

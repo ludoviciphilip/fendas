@@ -330,12 +330,12 @@ function onJoin(p: Player) {
 }
 
 const techAt = new Map<string, number>();
-function tryTech(p: Player): boolean {
+export function tryTech(p: Player): boolean {
   const hs = handSet(p);
   if (!hs || !getData(p).cls) return false;
   // arma (sem arco/lança/tridente) ou mão vazia com catalisador na secundária: nenhum dos dois dispara itemUse
   const empty = !p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
-  if (!(hs.set === "arma" && !nativeUse(hs.kind)) && !(empty && (hs.set === "cajado" || hs.set === "selo"))) return false;
+  if (!(hs.set === "arma" && !nativeUse(p, hs.kind)) && !(empty && (hs.set === "cajado" || hs.set === "selo"))) return false;
   if ((techAt.get(p.id) ?? 0) > system.currentTick) return true;
   techAt.set(p.id, system.currentTick + 6);
   system.run(() => (p.isSneaking ? cycleAbility(p) : castSelected(p)));
@@ -392,7 +392,7 @@ export function onItemUse(p: Player, typeId: string) {
       // Arco, lança e tridente já usam o clique: a técnica sai com agachar + usar (troca no Diário).
       const hs = handSet(p);
       if (hs?.set !== "arma" || !d.cls) break;
-      if (nativeUse(hs.kind)) {
+      if (nativeUse(p, hs.kind)) {
         if (p.isSneaking) castSelected(p);
       } else tryTech(p);
       break;

@@ -1621,7 +1621,7 @@ export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
   return undefined;
 }
 /** armas cujo clique direito já faz algo (arco, lança, tridente): a técnica sai com agachar + usar */
-export const nativeUse = (kind: string) => NATIVE_USE.has(kind);
+export const nativeUse = (p: Player, kind: string) => NATIVE_USE.has(kind) && !mainhand(p)?.typeId.startsWith("fendas:");
 export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   if (!hs) return [];
   const d = getData(p);
