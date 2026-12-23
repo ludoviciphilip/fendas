@@ -6,7 +6,7 @@
 import { ControlScheme, EasingType, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { camAtual, camOcupada, getCameraMode, reapplyCameraMode, vaiPara } from "../core/camera";
 import { isEnemy, living, log, msg } from "../core/util";
-import { lockTarget, trocaAlvo } from "./lockon";
+import { apontaPara, lockTarget, trocaAlvo } from "./lockon";
 import { getRT } from "./state";
 
 export type Plano = "explora" | "luta" | "chefe" | "carga";
@@ -64,7 +64,16 @@ interface Trava {
   foco?: Vector3;
   /** leitura do mouse */
   parado: number;
+  reto: number;
   encara: number;
+  alinha: number;
+  virando: number;
+  controle: ControlScheme;
+  /** ombro escolhido, posição lateral atual e fração livre do recuo */
+  ombro: number;
+  lado: number;
+  solto: number;
+  x?: number;
   yaw: number[];
 }
 const ativa = new Map<string, Trava>();
@@ -92,19 +101,33 @@ export function guinadaDaCamera(p: Player): number | undefined {
   const a = ativa.get(p.id);
   return a && guinada(-a.dir.x, -a.dir.z);
 }
+export const posDaTrava = (p: Player) => ativa.get(p.id)?.x ?? NaN; // para o sim
 export const recuoDaTrava = (p: Player) => ativa.get(p.id)?.recuo ?? 0; // para o sim
 const falta = (de: number, para: number) => ((((para - de) % 360) + 540) % 360) - 180;
-/** Vira o corpo para o alvo. Só com a câmera solta do personagem: nas outras, isso giraria a visão do jogador. */
+function guinadaDoAlvo(p: Player, a: Trava): number {
+  const e = lockTarget(p);
+  return e?.isValid ? guinada(e.location.x - p.location.x, e.location.z - p.location.z) : guinada(-a.dir.x, -a.dir.z);
+}
+function gira(p: Player, a: Trava, y: number) {
+  a.yaw = [];
+  viradoEm.set(p.id, system.currentTick);
+  p.teleport(p.location, { rotation: { x: p.getRotation().x, y } }); // keepVelocity não existe para jogador
+}
+/** Vira o corpo para o alvo de uma vez (golpes). Só com a câmera solta do personagem: nas outras, isso giraria a visão do jogador. */
 export function viraParaAlvo(p: Player, folga = 25) {
   const a = ativa.get(p.id);
   if (!a || !p.isOnGround) return; // no ar, o teleporte mataria o salto
-  const e = lockTarget(p);
-  const y = e?.isValid ? guinada(e.location.x - p.location.x, e.location.z - p.location.z) : guinada(-a.dir.x, -a.dir.z);
-  const r = p.getRotation();
-  if (Math.abs(falta(r.y, y)) < folga) return;
-  a.yaw = [];
-  viradoEm.set(p.id, system.currentTick);
-  p.teleport(p.location, { rotation: { x: r.x, y } }); // keepVelocity não existe para jogador
+  a.virando = 0;
+  const y = guinadaDoAlvo(p, a);
+  if (Math.abs(falta(p.getRotation().y, y)) >= folga) gira(p, a, y);
+}
+/** um passo da virada suave de quem parou de andar */
+function passoDaVirada(p: Player, a: Trava) {
+  const de = p.getRotation().y;
+  const f = falta(de, guinadaDoAlvo(p, a));
+  if (Math.abs(f) < 3) return void (a.virando = 0);
+  gira(p, a, de + f * (a.virando > 1 ? 0.38 : 1));
+  a.virando--;
 }
 
 function soltaTrava(p: Player) {
@@ -127,53 +150,104 @@ function soltaTrava(p: Player) {
   reapplyCameraMode(p);
 }
 
-/** atrás do jogador, na linha do alvo; encosta em paredes em vez de atravessar */
-export function lugarDaTrava(p: Player, a: Pick<Trava, "recuo" | "altura" | "dir">): Vector3 {
+/** blocos livres de `o` na direção `v` (unitário), com folga em volta: uma linha só deixaria a câmera raspar nas folhas */
+export function livre(p: Player, o: Vector3, v: Vector3, max: number): number {
+  const l = Math.hypot(v.x, v.z) || 1;
+  const r = { x: v.z / l, z: -v.x / l };
+  let k = max;
+  for (const [s, h] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) {
+    try {
+      const q = { x: o.x + r.x * s, y: o.y + h, z: o.z + r.z * s };
+      const b = p.dimension.getBlockFromRay(q, v, { maxDistance: max + 0.4, includePassableBlocks: false, includeLiquidBlocks: false });
+      if (!b) continue;
+      const c = b.block.location, f = b.faceLocation;
+      k = Math.min(k, Math.hypot(c.x + f.x - q.x, c.y + f.y - q.y, c.z + f.z - q.z) - 0.35);
+    } catch {}
+  }
+  return Math.max(0.6, k);
+}
+
+/** atrás do jogador, na linha do alvo; encosta em paredes e folhas em vez de atravessar, e troca de ombro se ajudar */
+export function lugarDaTrava(p: Player, a: Pick<Trava, "recuo" | "altura" | "dir" | "lado" | "ombro" | "solto">): Vector3 {
   const o = p.getHeadLocation();
   const f = a.dir;
-  const v = { x: f.x * a.recuo + f.z * 0.9, y: a.altura, z: f.z * a.recuo - f.x * 0.9 };
-  const m = Math.hypot(v.x, v.y, v.z);
-  let k = m;
-  try {
-    const h = p.dimension.getBlockFromRay(o, { x: v.x / m, y: v.y / m, z: v.z / m }, { maxDistance: m + 0.3, includePassableBlocks: false, includeLiquidBlocks: false });
-    if (h) {
-      const b = h.block.location, c = h.faceLocation;
-      k = Math.max(0.6, Math.min(m, Math.hypot(b.x + c.x - o.x, b.y + c.y - o.y, b.z + c.z - o.z) - 0.35));
-    }
-  } catch {}
-  return { x: o.x + (v.x / m) * k, y: o.y + (v.y / m) * k, z: o.z + (v.z / m) * k };
+  const para = (lado: number) => {
+    const v = { x: f.x * a.recuo + f.z * lado, y: a.altura, z: f.z * a.recuo - f.x * lado };
+    const m = Math.hypot(v.x, v.y, v.z);
+    const u = { x: v.x / m, y: v.y / m, z: v.z / m };
+    return { u, m, k: livre(p, o, u, m) };
+  };
+  if (system.currentTick % 5 === 0) {
+    const c = para(a.ombro);
+    if (c.k < c.m * 0.6 && para(-a.ombro).k > c.k * 1.4) a.ombro = -a.ombro;
+  }
+  a.lado += (a.ombro - a.lado) * 0.2;
+  const { u, m, k } = para(a.lado);
+  const quer = k / m;
+  a.solto = quer < a.solto ? quer : a.solto + (quer - a.solto) * 0.1; // aproxima na hora, afasta devagar
+  const d = m * a.solto;
+  return { x: o.x + u.x * d, y: o.y + u.y * d, z: o.z + u.z * d };
 }
 
 const GIRO = (11 * Math.PI) / 180; // por tick
 const DESLIZA = 10; // ticks da câmera entre um alvo e outro
 const viradoEm = new Map<string, number>();
 export const direcaoTeste = new Map<string, { x: number; y: number }>(); // o boneco dos sims não informa a direção
-const PARADO = 6; // ticks sem andar até o mouse valer
-const PUXAO = 14; // graus em 5 ticks
+const PARADO = 4; // ticks sem andar até encarar o alvo
+const PUXAO = 8; // graus em 5 ticks
+const { CameraRelative: TELA, LockedPlayerRelativeStrafe: CORPO } = ControlScheme;
 /**
- * Com o controle relativo à câmera o mouse não chega ao servidor (medido em 22/12: o ângulo nem se mexe).
- * Então, parado, o jogador encara o alvo e volta ao controle normal, em que o mouse gira o corpo: um puxão troca de alvo.
- * Como o corpo já está de frente, W/A/S/D apontam para o mesmo lado nos dois controles e a troca não se nota.
+ * Com o controle relativo à câmera (TELA) o mouse não chega ao servidor (medido em 22/12: o ângulo nem se mexe).
+ * No controle normal (CORPO) ele gira o corpo e dá para ler. Os dois andam igual quando o corpo está de frente para o alvo:
+ * parado e em W/S usa CORPO, e o puxão troca de alvo; de lado usa TELA, que mantém a volta em torno do inimigo.
  */
 function leMouse(p: Player, a: Trava): ControlScheme {
   const t = system.currentTick;
   const m = direcaoTeste.get(p.id) ?? p.inputInfo.getMovementVector();
-  a.parado = Math.hypot(m.x, m.y) < 0.05 && p.isOnGround ? a.parado + 1 : 0;
-  if (a.parado < PARADO) {
+  const antes = a.controle;
+  if (!p.isOnGround) return antes; // pulo: não mexe no meio
+  const usaTela = () => {
     a.yaw = [];
-    return ControlScheme.CameraRelative;
+    return (a.controle = TELA);
+  };
+  const desvio = Math.abs(falta(p.getRotation().y, guinadaDoAlvo(p, a)));
+  const parado = Math.hypot(m.x, m.y) < 0.05;
+  a.parado = parado ? a.parado + 1 : 0;
+  a.reto = !parado && Math.abs(m.x) < 0.2 ? a.reto + 1 : 0;
+  if (parado) {
+    if (a.parado < PARADO) return antes;
+    if (a.parado === PARADO && desvio > 4) a.virando = 7;
+    if (a.virando) {
+      passoDaVirada(p, a);
+      return antes;
+    }
+    a.controle = CORPO;
+  } else {
+    a.virando = 0;
+    if (!a.reto || t < a.alinha) return usaTela();
+    if (antes === TELA) {
+      if (a.reto < 3 || m.y < 0 || desvio > 10) return TELA; // o próprio W alinha o corpo
+      a.controle = CORPO;
+    } else if (desvio > (m.y > 0 ? 28 : 45)) return usaTela();
   }
-  if (a.parado === PARADO) viraParaAlvo(p, 4);
-  if (t - (viradoEm.get(p.id) ?? -99) <= 5 || t - a.troca < 12) return ControlScheme.LockedPlayerRelativeStrafe;
+  if (t - (viradoEm.get(p.id) ?? -99) <= 3 || t - a.troca < 10) return a.controle;
   a.yaw.push(p.getRotation().y);
   if (a.yaw.length > 5) a.yaw.shift();
   const d = falta(a.yaw[0], a.yaw[a.yaw.length - 1]);
-  if (Math.abs(d) >= PUXAO) {
+  const mexeu = Math.abs(d) >= 1.5;
+  if (mexeu) a.encara = t + 8;
+  if ((mexeu && desvio > 4 && apontaPara(p, p.getRotation().y)) || (Math.abs(d) >= PUXAO && trocaAlvo(p, d > 0 ? 1 : -1))) {
     a.yaw = [];
-    if (!trocaAlvo(p, d > 0 ? 1 : -1)) a.troca = t - DESLIZA; // ninguém desse lado: espera antes de tentar de novo
-    a.encara = t + 8;
-  } else if (a.yaw.length === 5 && Math.abs(d) < 1 && t >= a.encara) viraParaAlvo(p, 10); // mouse quieto: volta a encarar o alvo
-  return ControlScheme.LockedPlayerRelativeStrafe;
+    return a.controle;
+  }
+  if (a.yaw.length < 5 || mexeu || t < a.encara) return a.controle;
+  // mouse quieto: volta a encarar o alvo
+  if (parado && desvio > 6) a.virando = 6;
+  else if (!parado && m.y > 0 && desvio > 8) {
+    a.alinha = t + 6;
+    return usaTela();
+  }
+  return a.controle;
 }
 
 /** diagnóstico: o que o servidor enxerga quando o mouse mexe (10 s, vai para o log) */
@@ -203,7 +277,7 @@ export function quadroDaTrava(p: Player): boolean {
   if (!a) {
     const v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1;
     const pl = planoDe(p);
-    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, encara: 0, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
+    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, reto: 0, encara: 0, alinha: 0, virando: 0, controle: ControlScheme.CameraRelative, ombro: 0.9, lado: 0.9, solto: 1, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
     ativa.set(p.id, a);
   }
   const t = system.currentTick;
@@ -228,8 +302,10 @@ export function quadroDaTrava(p: Player): boolean {
   const f = { x: h.x, y: (h.y + e.location.y) / 2 + 0.2, z: h.z };
   const g = a.foco ?? f;
   a.foco = { x: g.x + (f.x - g.x) * k, y: g.y + (f.y - g.y) * k, z: g.z + (f.z - g.z) * k };
+  const lugar = lugarDaTrava(p, a);
+  a.x = lugar.x;
   p.camera.setCamera("fendas:trava", {
-    location: lugarDaTrava(p, a),
+    location: lugar,
     facingLocation: a.foco,
     easeOptions: { easeTime: 0.12, easeType: EasingType.Linear },
   });
@@ -243,6 +319,25 @@ export function quadroDaTrava(p: Player): boolean {
   return true;
 }
 
+// ---------------- câmera de ação perto de folhas e paredes ----------------
+const RAIO: Record<Plano, number> = { explora: 3.4, luta: 4.3, chefe: 6.2, carga: 2.9 };
+/** presets mais próximos, do mais longe ao mais perto */
+const PERTO: [string, number][] = [["fendas:acao_perto3", 3], ["fendas:acao_perto2", 2], ["fendas:acao_perto1", 1.2]];
+const apertadoAte = new Map<string, number>();
+/** O jogo desvia a câmera de blocos sólidos, mas entra nas folhas (vídeo de 22/12). Escolhe o preset que cabe atrás do jogador. */
+export function presetQueCabe(p: Player, pl: Plano): string {
+  const cheio = `fendas:acao_${pl}`;
+  const v = p.getViewDirection(), l = p.location;
+  const u = { x: -v.x, y: -v.y, z: -v.z };
+  const n = Math.hypot(v.x, v.z) || 1;
+  let k = RAIO[pl];
+  for (const [y, lado] of [[1.5, 0], [2, 0.8]]) k = Math.min(k, livre(p, { x: l.x - (v.z / n) * lado, y: l.y + y, z: l.z + (v.x / n) * lado }, u, RAIO[pl]));
+  if (k >= RAIO[pl] - 0.1) return cheio;
+  const c = PERTO.find(([, r]) => r <= k && r < RAIO[pl]) ?? PERTO[PERTO.length - 1];
+  return c[0];
+}
+const raioDe = (id: string | undefined, pl: Plano) => PERTO.find(([q]) => q === id)?.[1] ?? RAIO[pl];
+
 export function startCameraAcao() {
   system.runInterval(() => {
     const t = system.currentTick;
@@ -251,16 +346,21 @@ export function startCameraAcao() {
         if (t < (camOcupada.get(p.id) ?? 0)) continue;
         if (cameraTrava(p) && quadroDaTrava(p)) continue;
         soltaTrava(p);
-        if (t % 4 || getCameraMode(p) !== "acao") continue;
+        if (t % 2 || getCameraMode(p) !== "acao") continue;
         const pl = planoDe(p);
-        const id = `fendas:acao_${pl}`;
-        if (camAtual.get(p.id) !== id) vaiPara(p, id, camAtual.has(p.id) ? ENTRA[pl] : 0);
+        const id = presetQueCabe(p, pl);
+        const atual = camAtual.get(p.id);
+        if (atual === id) continue;
+        const fecha = raioDe(id, pl) < raioDe(atual, pl) && id.includes("perto");
+        if (fecha) apertadoAte.set(p.id, t + 12);
+        else if (atual?.includes("perto") && t < (apertadoAte.get(p.id) ?? 0)) continue; // não fica abrindo e fechando entre galhos
+        vaiPara(p, id, !atual ? 0 : fecha ? 0.12 : atual.includes("perto") ? 0.5 : ENTRA[pl]);
       } catch (e) {
         if (t % 200 === 0) log("câmera de ação falhou", String(e));
       }
     }
   }, 1);
   world.afterEvents.playerLeave.subscribe((ev) => {
-    for (const m of [abertaAte, ativa, viradoEm, camAtual, camOcupada]) m.delete(ev.playerId);
+    for (const m of [abertaAte, apertadoAte, ativa, viradoEm, camAtual, camOcupada]) m.delete(ev.playerId);
   });
 }

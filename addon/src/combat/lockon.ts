@@ -136,6 +136,23 @@ export function trocaAlvo(p: Player, lado: 1 | -1): boolean {
   if (melhor) prende(p, melhor);
   return !!melhor;
 }
+/** trava em quem está exatamente para onde o jogador aponta (graus), se não for o alvo atual */
+export function apontaPara(p: Player, yaw: number): boolean {
+  const atual = lockTarget(p);
+  let melhor: Entity | undefined;
+  let nota = 6;
+  for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
+    if (e.id === p.id || !isEnemy(e) || !living(e)) continue;
+    const n = Math.abs(wrap(anglesTo(p, aimPoint(e)).yaw - yaw));
+    if (n < nota && aVista(p, e)) {
+      nota = n;
+      melhor = e;
+    }
+  }
+  if (!melhor || melhor.id === atual?.id) return false;
+  prende(p, melhor);
+  return true;
+}
 /** o alvo morreu: passa para o inimigo mais perto que já está na luta */
 function proximoAlvo(p: Player): boolean {
   const L = p.dimension

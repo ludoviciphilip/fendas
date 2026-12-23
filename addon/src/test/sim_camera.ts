@@ -1,6 +1,6 @@
 /** Testes de câmera/game-feel com jogador simulado: scriptevent fendas:simcam */
 import { ControlScheme, Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
-import { direcaoTeste, guinadaDaCamera, recuoDaTrava, setCameraTrava, viraParaAlvo } from "../combat/camera_acao";
+import { direcaoTeste, posDaTrava, presetQueCabe, guinadaDaCamera, recuoDaTrava, setCameraTrava, viraParaAlvo } from "../combat/camera_acao";
 import { lockTarget, toggleLock, trocaAlvo } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
@@ -63,15 +63,38 @@ async function testaAcao(p: Player) {
   check("travou no chefe", lockTarget(p)?.id === c.id);
   await wait(30);
   check("parado: controle normal, para o mouse valer", p.getControlScheme() === ControlScheme.LockedPlayerRelativeStrafe, String(p.getControlScheme()));
-  direcaoTeste.set(p.id, { x: 0, y: -1 });
+  direcaoTeste.set(p.id, { x: 0, y: 1 });
+  await wait(6);
+  check("andando para o alvo: controle normal, o mouse vale", p.getControlScheme() === ControlScheme.LockedPlayerRelativeStrafe, String(p.getControlScheme()));
+  direcaoTeste.set(p.id, { x: 1, y: 0 });
   await wait(5);
-  check("andando: controle relativo à câmera", p.getControlScheme() === ControlScheme.CameraRelative, `${p.getControlScheme()}`);
+  check("andando de lado: controle relativo à câmera", p.getControlScheme() === ControlScheme.CameraRelative, `${p.getControlScheme()}`);
   direcaoTeste.delete(p.id);
   await wait(10);
   const g = guinadaDaCamera(p) ?? NaN;
   const quer = (Math.atan2(-(c.location.x - p.location.x), c.location.z - p.location.z) * 180) / Math.PI;
   check("câmera olha para o alvo", Math.abs(((g - quer + 540) % 360) - 180) < 8, `${g.toFixed(0)} x ${quer.toFixed(0)}`);
   check("com chefe, a câmera presa também abre", recuoDaTrava(p) > 6, recuoDaTrava(p).toFixed(1));
+  p.teleport(p.location, { rotation: { x: 0, y: g + 100 } });
+  direcaoTeste.set(p.id, { x: 1, y: 0 });
+  await wait(3);
+  direcaoTeste.delete(p.id);
+  const giros: number[] = [];
+  for (let i = 0; i < 16; i++) {
+    giros.push(p.getRotation().y);
+    await wait(1);
+  }
+  const passos = giros.slice(1).map((y, i) => Math.abs(((y - giros[i] + 540) % 360) - 180));
+  check("parou: vira para o alvo aos poucos", Math.max(...passos) < 60 && Math.abs(((p.getRotation().y - g + 540) % 360) - 180) < 8, passos.map((x) => x.toFixed(0)).join(" "));
+  // folhas atrás do jogador
+  const folhas = (bl: string) => p.dimension.runCommand(`fill ${b.x - 4} ${b.y} ${b.z - 3} ${b.x - 3} ${b.y + 5} ${b.z + 3} ${bl}`);
+  folhas("oak_leaves");
+  await wait(6);
+  check("câmera presa não entra nas folhas", posDaTrava(p) > b.x - 2, (posDaTrava(p) - b.x).toFixed(1));
+  check("câmera de ação aproxima com folhas atrás", presetQueCabe(p, "luta").includes("perto"), presetQueCabe(p, "luta"));
+  folhas("air");
+  await wait(2);
+  check("sem folhas, volta à distância normal", presetQueCabe(p, "luta") === "fendas:acao_luta");
   // três alvos: chefe a leste (x+), um de cada lado
   const pl = p.location;
   const dir = p.dimension.spawnEntity("minecraft:zombie", { x: pl.x + 6, y: pl.y, z: pl.z + 5 });

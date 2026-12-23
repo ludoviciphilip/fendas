@@ -71,7 +71,11 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Ao atacar andando de lado, o personagem vira para o inimigo sem tranco? E no servidor com um amigo de fora?
 - [ ] A esquiva vai para o lado apertado na tela?
 - [ ] Decidir se vira padrão do mod.
-- [ ] 0.13.8: parado, puxar o mouse troca de alvo? (na 0.13.7 o mouse não chegava ao servidor; medido) Começar a andar sai para o lado certo?
-- [ ] 0.13.8: atravessar o alvo não vira mais a câmera de repente?
+- [x] (Luis, 22/12; pediu mais sensível) 0.13.8: parado, puxar o mouse troca de alvo? (na 0.13.7 o mouse não chegava ao servidor; medido) Começar a andar sai para o lado certo?
+- [x] (Luis, 22/12) 0.13.8: atravessar o alvo não vira mais a câmera de repente?
 - [ ] 0.13.7: segurando A ou D, agachar 2× troca para o inimigo daquele lado; sem direção, solta a mira.
 - [ ] 0.13.7: quando o alvo morre, a mira passa para o próximo inimigo perto.
+- [ ] 0.13.9: mouse mais sensível, e trava em quem estiver na mira.
+- [ ] 0.13.9: mouse troca de alvo andando com W ou S (de lado continua sendo A/D + agachar 2×).
+- [ ] 0.13.9: ao parar, a virada para o inimigo é suave?
+- [ ] 0.13.9: câmera solta e presa perto de árvores: aproxima em vez de entrar nas folhas? Fica abrindo e fechando?
