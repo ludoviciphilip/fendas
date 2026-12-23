@@ -225,9 +225,12 @@ system.beforeEvents.startup.subscribe((ev) => {
       description: "Veste um conjunto, ou libera as aparências e entrega materiais (admin, teste)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
-      optionalParameters: [{ name: "conjunto", type: CustomCommandParamType.String }],
+      optionalParameters: [
+        { name: "conjunto", type: CustomCommandParamType.String },
+        { name: "corte", type: CustomCommandParamType.String },
+      ],
     },
-    (origin, id?: string) => asPlayer(origin, (p) => kitArmaduras(p, id))
+    (origin, id?: string, corte?: string) => asPlayer(origin, (p) => kitArmaduras(p, id, corte))
   );
   cr.registerCommand(
     {

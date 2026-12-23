@@ -24,6 +24,32 @@
       0,
       "math.clamp(query.modified_move_speed, 0.0, 1.0) * -3.0"
      ]
+    },
+    "cauda": {
+     "rotation": [
+      "math.clamp(query.modified_move_speed, 0.0, 1.0) * 9.0 + math.sin(query.life_time * 65.0) * 1.2",
+      "math.sin(query.life_time * 45.0) * 1.5",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.arm_passada": {
+   "loop": true,
+   "bones": {
+    "rightLeg": {
+     "rotation": [
+      "this * -0.65",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "this * -0.65",
+      0,
+      0
+     ]
     }
    }
   }

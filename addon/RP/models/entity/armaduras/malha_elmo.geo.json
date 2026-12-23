@@ -1150,6 +1150,15 @@
       0
      ],
      "parent": "leftLeg"
+    },
+    {
+     "name": "cauda",
+     "pivot": [
+      0,
+      12.5,
+      2.6
+     ],
+     "parent": "body"
     }
    ]
   }

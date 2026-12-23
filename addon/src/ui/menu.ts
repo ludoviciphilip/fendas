@@ -1,3 +1,4 @@
+import { corpoMenu } from "../realm/armaduras";
 import { ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
@@ -140,6 +141,7 @@ interface RacePickOpts {
 
 /** Escolha de povo no primeiro uso do Emblema (grátis, obrigatória antes da classe). */
 export async function firstRaceMenu(p: Player): Promise<void> {
+  if (!getData(p).corpo && !(await corpoMenu(p))) return;
   return racePicker(p, {
     free: true,
     afterPick: async () => {

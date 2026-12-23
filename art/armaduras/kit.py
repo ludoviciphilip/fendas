@@ -17,7 +17,8 @@ PECAS = ("elmo", "peito", "calca", "bota")
 FACES = ("north", "south", "east", "west", "up", "down")
 OSSOS = {"root": (None, [0, 0, 0]), "waist": ("root", [0, 12, 0]), "body": ("waist", [0, 24, 0]), "head": ("body", [0, 24, 0]),
          "rightArm": ("body", [-5, 22, 0]), "leftArm": ("body", [5, 22, 0]), "rightLeg": ("root", [-1.9, 12, 0]), "leftLeg": ("root", [1.9, 12, 0]),
-         "capa": ("body", [0, 23.5, 2.6]), "saia_r": ("rightLeg", [-1.9, 12, 0]), "saia_l": ("leftLeg", [1.9, 12, 0])}
+         "capa": ("body", [0, 23.5, 2.6]), "saia_r": ("rightLeg", [-1.9, 12, 0]), "saia_l": ("leftLeg", [1.9, 12, 0]),
+         "cauda": ("body", [0, 12.5, 2.6])}  # cauda: pano longo atrás, da cintura ao chão (cortes femininos)
 
 
 # ---------------------------------------------------------------- cor e materiais
@@ -289,7 +290,10 @@ def folha(nome, destino, pose=None):
     corpo = json.loads((RAIZ / "ref/vanilla_rp/models/entity/humanoid.custom.geo.json").read_text())
     g = corpo["minecraft:geometry"][0]; g["bones"] = [b for b in g["bones"] if b["name"] not in ("hat", "jacket", "leftSleeve", "rightSleeve", "leftPants", "rightPants")]
     P = previa([(corpo, Image.open(RAIZ / "ref/vanilla_rp/steve.png")), (geo, cor)], pose=pose)
-    alvo = Image.open(RAIZ / f"docs/concept/armaduras/escolhidas/{nome}.png").convert("RGB").crop((340, 0, 940, 720)).resize((467, 560))
+    if nome.endswith("_f"):  # corte feminino
+        a = Image.open(RAIZ / f"docs/concept/armaduras_f/escolhidas/{nome[:-2]}.png").convert("RGB"); m = a.width // 2
+        alvo = a.crop((m - 320, 0, m + 320, 768)).resize((467, 560))
+    else: alvo = Image.open(RAIZ / f"docs/concept/armaduras/escolhidas/{nome}.png").convert("RGB").crop((340, 0, 940, 720)).resize((467, 560))
     S = Image.new("RGB", (467 + P.width, 560)); S.paste(alvo, (0, 0)); S.paste(P, (467, 0)); S.save(destino)
     print(nome, "caixas:", len(A.cubos), {p: sum(c["peca"] == p for c in A.cubos) for p in PECAS}, "atlas", lado)
 
