@@ -31,7 +31,7 @@ async function run() {
       setClass(q, "paladino");
       const r = getRT(q);
       const eq = q.getComponent("minecraft:equippable")!;
-      const espera: Record<string, string> = { queda_estrela: "s_arte2", despertar_pedra: "a_arte", passo_vendaval: "sp_arte", primeira_luz: "m_arte" };
+      const espera: Record<string, string> = { queda_estrela: "s_arte2", despertar_pedra: "a_arte", passo_vendaval: "sp_arte", primeira_luz: "m_arte", veu_noite: "k_arte" };
       for (const [id, m] of Object.entries(PROPRIAS)) {
         q.teleport({ x: X + 0.5, y: Y, z: Z - 6.5 });
         eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack(m.item, 1));

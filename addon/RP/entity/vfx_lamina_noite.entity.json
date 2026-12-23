@@ -1,0 +1,40 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_lamina_noite",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/lamina_noite_0",
+    "q1": "textures/entity/vfx/lamina_noite_1",
+    "q2": "textures/entity/vfx/lamina_noite_2",
+    "q3": "textures/entity/vfx/lamina_noite_3",
+    "q4": "textures/entity/vfx/lamina_noite_4",
+    "q5": "textures/entity/vfx/lamina_noite_5",
+    "q6": "textures/entity/vfx/lamina_noite_6",
+    "q7": "textures/entity/vfx/lamina_noite_7",
+    "q8": "textures/entity/vfx/lamina_noite_8",
+    "q9": "textures/entity/vfx/lamina_noite_9",
+    "q10": "textures/entity/vfx/lamina_noite_10",
+    "q11": "textures/entity/vfx/lamina_noite_11"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_lamina_noite"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_lamina_noite"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_lamina_noite"
+   ]
+  }
+ }
+}

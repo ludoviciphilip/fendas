@@ -78,7 +78,7 @@ async function run() {
       {
         const da = getData(q);
         const antes = { ...da.attr };
-        for (const [w, k] of [["minecraft:iron_sword", "for"], ["minecraft:iron_axe", "for"], ["fendas:adaga_ferro", "des"], ["fendas:maca_ferro", "for"], ["fendas:celeste_sword", "des"]] as [string, "for" | "des"][]) {
+        for (const [w, k] of [["minecraft:iron_sword", "for"], ["minecraft:iron_axe", "for"], ["fendas:adaga_ferro", "des"], ["fendas:maca_ferro", "for"], ["fendas:celeste_sword", "des"], ["fendas:katana_ferro", "des"]] as [string, "for" | "des"][]) {
           arma = w;
           const v: number[] = [];
           const tela: number[] = [];
@@ -192,6 +192,8 @@ async function run() {
         ["fendas:maca_ferro", "m", 3, 4.1],
         ["fendas:gale_spear", "sp", 4.2, 5.4],
         ["fendas:dawn_mace", "m", 3, 4.1],
+        ["fendas:katana_ferro", "k", 3.5, 4.7],
+        ["fendas:noctambula", "k", 3.5, 4.7],
       ];
       const dl: number[] = [];
       for (const [w, pf, perto, fora] of tipos) {
@@ -214,10 +216,11 @@ async function run() {
         check(`${w}: não alcança ${fora}`, nada.dano === 0, nada.dano.toFixed(1));
       }
       log("[simgolpes] leves: adaga, alabarda, lança, maça, ventos, aurora", dl.map((x) => x.toFixed(1)).join(" "));
+      check("katana: leve perto da espada, e a Noctâmbula acima da comum", Math.abs(dl[6] - leve.dano) < 1.2 && dl[7] > dl[6], `${dl[6].toFixed(1)} e ${dl[7].toFixed(1)}, espada ${leve.dano.toFixed(1)}`);
       check("lança perto da espada, maça acima do machado", Math.abs(dl[2] - leve.dano) < 1 && dl[3] > leve.dano * 1.15, `${dl[2].toFixed(1)} e ${dl[3].toFixed(1)}`);
       check("adaga < espada < alabarda no leve", dl[0] < leve.dano && dl[1] > leve.dano, `${dl[0].toFixed(1)} / ${leve.dano.toFixed(1)} / ${dl[1].toFixed(1)}`);
       const cortes: string[] = [];
-      for (const w of ["minecraft:iron_sword", "fendas:celeste_sword", "fendas:runic_axe", "fendas:gale_spear", "fendas:dawn_mace"]) {
+      for (const w of ["minecraft:iron_sword", "fendas:celeste_sword", "fendas:runic_axe", "fendas:gale_spear", "fendas:dawn_mace", "fendas:noctambula"]) {
         const visto = new Set<string>();
         const olho = world.afterEvents.entitySpawn.subscribe((ev) => {
           try {

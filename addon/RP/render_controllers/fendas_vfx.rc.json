@@ -1816,6 +1816,311 @@
    "textures": [
     "Array.q[math.min(13, math.floor(query.life_time * 7.43))]"
    ]
+  },
+  "controller.render.fendas_vfx_risco_aco": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_risco_noite": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_risco_sangue": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_risco_flor": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_petalas": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10",
+      "Texture.q11",
+      "Texture.q12",
+      "Texture.q13",
+      "Texture.q14",
+      "Texture.q15"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(15, math.floor(query.life_time * 12.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_corte_noite": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(10, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_corte_flor": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(10, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_fio_noite": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 22.86))]"
+   ]
+  },
+  "controller.render.fendas_vfx_onda_noite": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(10, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_lamina_noite": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10",
+      "Texture.q11"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(11, math.floor(query.life_time * 9.57))]"
+   ]
+  },
+  "controller.render.fendas_vfx_lamina_sangue": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10",
+      "Texture.q11"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(11, math.floor(query.life_time * 9.57))]"
+   ]
   }
  }
 }

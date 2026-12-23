@@ -36,14 +36,14 @@ const Z: Vector3 = { x: 0, y: 0, z: 1 };
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const dano = (id: string) => SKILLS[id].base * potencia();
 const peito = (e: Entity) => up(e.location, 1);
-const jorro = (e: Entity, color: RGBA, count = 14) => fx(e.dimension, "fendas:burst", peito(e), { color, count, speed: 6, size: 0.09 });
+export const jorro = (e: Entity, color: RGBA, count = 14) => fx(e.dimension, "fendas:burst", peito(e), { color, count, speed: 6, size: 0.09 });
 const seguraPulo = (e: Entity) => {
   try {
     if (living(e)) e.clearVelocity();
   } catch {}
 };
 /** golpe com tipo de dano próprio */
-function tipado(p: Player, e: Entity, d: number, tipo: string, postura: number): boolean {
+export function tipado(p: Player, e: Entity, d: number, tipo: string, postura: number): boolean {
   if (!dealDamage(e, d, p, "magic", tipo)) return false;
   if (living(e)) addPostureExt(e, postura);
   return true;

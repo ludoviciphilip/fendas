@@ -25,6 +25,8 @@ LUAR = h("ffffff eef4ff c8d8f5 90a8dc 5a6cae 2f3a6e")
 RAIO = h("ffffff fdfbd0 ffe66b 7fd0ff 3f7fe0 27358f")
 VENENO = h("faffe0 d6f58a 8fd63f 4b9a35 28602f 143323")
 BRASA = h("ffffff fff0b0 ffc04a f2702a a8301c 3a1a1c")
+NOITE = h("ffffff dff3ff 9ccfff 4f7cf0 2f3cb4 1a1d5a")   # luar sobre azul fundo
+FLOR = h("ffffff ffe9f1 ffc2d8 f489b4 b8487c 5c2145")
 ACO = h("f4f7f8 cfd8dc a3b0b6 76858c 536068 3b454c")
 
 
@@ -486,6 +488,45 @@ def punhal(N=10, T=48, seed=66, pal=TREVAS):
     return quadros + [Image.new("RGBA", (T, T))]
 
 
+def risco(N=9, W=128, H=20, pal=ACO, seed=81):
+    """o corte que só aparece depois: um traço reto que nasce branco, abre no meio e se parte"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    u, v = (x - W / 2) / (W / 2), np.abs(y - H / 2)
+    falha = np.convolve(rng.random(W + 6), np.ones(7) / 7, "same")[3:-3]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        frente = suave(0, .22, t + .1) * 2 - 1                       # o traço corre da esquerda para a direita
+        larg = (H * .42) * np.clip(1 - u ** 2, 0, 1) * (.35 + .65 * suave(0, .3, t)) * (1 - .8 * suave(.35, 1, t))
+        dentro = (v < np.maximum(larg, .6)) & (u < frente) & (np.abs(u) < .98)
+        calor = np.clip(1 - v / np.maximum(larg, .6) * (.35 + .6 * t) - .45 * suave(.4, 1, t), .03, 1)
+        some = falha[x.astype(int)] < suave(.5, 1, t) * .75 + .02
+        quadros.append(pinta(np.where(dentro & ~some, calor, 0), pal))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def petalas(N=16, T=52, pal=FLOR, seed=82, n=30):
+    """pétalas que estouram do centro, giram e caem devagar"""
+    rng = np.random.default_rng(seed)
+    a, r, fase, tom = rng.random(n) * 6.283, .3 + rng.random(n) * .68, rng.random(n) * 6.283, rng.random(n) * .5
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        c = np.zeros((T, T))
+        for i in range(n):
+            if t > .55 + .45 * ((i * 7) % n) / n: continue
+            d = r[i] * (1 - (1 - t) ** 2.6)
+            px, py = T / 2 + math.cos(a[i]) * d * T * .46, T / 2 - math.sin(a[i]) * d * T * .4 + t * t * T * .16
+            g = fase[i] + t * 9
+            for q in range(-2, 3):                                     # folha fina que mostra ora a face, ora o lado
+                for w in range(2 if abs(math.sin(g * .7)) > .35 and abs(q) < 2 else 1):
+                    X, Y = int(px + math.cos(g) * q - math.sin(g) * w), int(py + math.sin(g) * q + math.cos(g) * w)
+                    if 0 <= X < T and 0 <= Y < T: c[Y, X] = max(c[Y, X], .97 - tom[i] - .12 * abs(q) - .25 * t)
+        quadros.append(pinta(c, pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
 def plano(nome, lado, tex, inclina=(0, 0, 0), y=0, pai=None):
     """folha deitada, vista dos dois lados; o alto da textura aponta para a frente da entidade"""
     uv = {"uv": [0, 0], "uv_size": [tex, tex]}
@@ -614,6 +655,17 @@ EFEITOS["punhal"] = dict(quadros=punhal(), tam=(48, 48), dura=14, bones=[RAIZ, p
 EFEITOS["moinho"] = dict(quadros=[lua(pal=ACO, seed=79, arco=320, grosso=.6)[3]] * 13 + [Image.new("RGBA", (112, 112))], tam=(112, 112), dura=36,
                          bones=[RAIZ, {"name": "eixo", "parent": "raiz", "pivot": [0, 0, 0]}, plano("a", 58, 112, (90, 0, 0), 0, "eixo"), plano("b", 46, 112, (90, 0, 0), 0, "eixo")],
                          anim={"eixo": {"rotation": [0, 0, "query.life_time * 1150"]}})
+
+# Katana (0.13.33)
+for _s, _p, _k in (("aco", ACO, 81), ("noite", NOITE, 83), ("sangue", SANGUE, 84), ("flor", FLOR, 85)):
+    EFEITOS[f"risco_{_s}"] = dict(quadros=risco(pal=_p, seed=_k), tam=(128, 20), dura=9, bones=[RAIZ, {"name": "eixo", "parent": "raiz", "pivot": [0, 0, 0]}, pe("a", 96, 9, 128, 20, 0, (0, -4.5, 0), pai="eixo"), pe("b", 96, 9, 128, 20, 0, (0, -4.5, 0), (90, 0, 0), "eixo")],
+                                  anim={"eixo": {"rotation": [0, 0, "query.property('fendas:rola')"]}})
+EFEITOS["petalas"] = dict(quadros=petalas(), tam=(52, 52), dura=26, bones=[RAIZ] + [pe(f"p{i}", 76, 76, 52, 52, i * 60, (0, -34, 0)) for i in range(3)], anim={"raiz": giro(26)})
+EFEITOS["corte_noite"] = {**EFEITOS["corte"], "quadros": lua(pal=NOITE, seed=86)}
+EFEITOS["corte_flor"] = {**EFEITOS["corte"], "quadros": lua(pal=FLOR, seed=87)}
+EFEITOS["fio_noite"] = {**EFEITOS["fio_ceu"], "quadros": lua(N=9, arco=190, seed=88, pal=NOITE, grosso=.26)}
+EFEITOS["onda_noite"] = {**EFEITOS["onda"], "quadros": onda(pal=NOITE, seed=89)}
+for _s, _p, _k in (("noite", NOITE, 90), ("sangue", SANGUE, 91)): EFEITOS[f"lamina_{_s}"] = {**EFEITOS["lamina_lua"], "quadros": crescente(pal=_p, seed=_k)}
 
 
 def grava(p, d):

@@ -70,6 +70,12 @@ const LORE_SKILL: Record<string, string> = {
   mao_ligeira: "Os dedos sabem o caminho. A cabeça só atrapalha.",
   coronhada: "A outra ponta também funciona.",
   chuva_chumbo: "Mirou em todos. Acertou a maioria.",
+  saque_relampago: "Quem viu a lâmina sair jura que ela nunca saiu.",
+  flores_aco: "Dez cortes, uma primavera.",
+  agua_corrente: "A água não tem pressa. Por isso ninguém a alcança.",
+  pacto_rubro: "A lâmina cobra adiantado. Em compensação, nunca esquece quem pagou.",
+  ultimo_clique: "A luta acabou faz tempo. Só faltava avisar.",
+  corta_flechas: "O arqueiro errou nove vezes. Na décima, entendeu que não estava errando.",
   flecha_estelar: "Miraram numa estrela uma vez. Ela atirou de volta, e ensinou.",
   leque_flechas: "Quem não sabe de onde vem o perigo responde a todos os lados.",
   flecha_ancora: "O chão também sabe segurar a mão de alguém.",
@@ -98,6 +104,7 @@ const LORE_ITEM: Record<string, [string, string?]> = {
   "fendas:celeste_sword": ["Forjada com metal que caiu do céu e ainda parece querer voltar."],
   "fendas:runic_axe": ["As runas dizem o nome de uma árvore. Ele nunca a cortou."],
   "fendas:gale_spear": ["Leve demais para o tamanho. O vento carrega metade."],
+  "fendas:noctambula": ["Só acorda de noite, e sempre diz que é a última vez."],
   "fendas:dawn_mace": ["Pesa mais no escuro."],
   "fendas:arco_curto": ["Feito para quem atira correndo, e corre de quem errou.", "Puxa rápido e fere pouco. Com a mira presa, a flecha vai no alvo."],
   "fendas:arco_longo": ["Mais alto que o arqueiro. Já sobreviveu a vários.", "Puxa devagar e fere muito. Com a mira presa, a flecha vai no alvo."],
@@ -196,7 +203,7 @@ function fichaItem(p: Player, id: string): string {
   return out.join("\n");
 }
 /** igual ao WEAPON() de scripts/gen_assets.py; o jogo não expõe este número ao script */
-export const DANO: Record<string, number> = { "fendas:celeste_sword": 10, "fendas:runic_axe": 9, "fendas:gale_spear": 10, "fendas:dawn_mace": 10, ...Object.fromEntries(Object.entries(TIROS).map(([k, t]) => [k, t.dano])) };
+export const DANO: Record<string, number> = { "fendas:celeste_sword": 10, "fendas:runic_axe": 9, "fendas:gale_spear": 10, "fendas:dawn_mace": 10, "fendas:noctambula": 9, ...Object.fromEntries(Object.entries(TIROS).map(([k, t]) => [k, t.dano])) };
 
 /** `o` = id de item, "chave:<nível>" ou "skill:<id>" */
 export const ficha = (p: Player, o: string) => (o.startsWith("skill:") ? fichaSkill(p, o.slice(6)) : fichaItem(p, o));

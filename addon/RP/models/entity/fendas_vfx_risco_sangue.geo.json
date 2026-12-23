@@ -1,0 +1,118 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.vfx_risco_sangue",
+    "texture_width": 128,
+    "texture_height": 20,
+    "visible_bounds_width": 14,
+    "visible_bounds_height": 12,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "eixo",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "a",
+     "parent": "eixo",
+     "pivot": [
+      0,
+      -4.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -48.0,
+        -4.5,
+        0
+       ],
+       "size": [
+        96,
+        9,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          128,
+          20
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "b",
+     "parent": "eixo",
+     "pivot": [
+      0,
+      -4.5,
+      0
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -48.0,
+        -4.5,
+        0
+       ],
+       "size": [
+        96,
+        9,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          128,
+          20
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

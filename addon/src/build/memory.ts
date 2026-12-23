@@ -21,6 +21,7 @@ export const PROPRIAS: Record<string, { item: string; base: number }> = {
   queda_estrela: { item: "fendas:celeste_sword", base: 25 },
   despertar_pedra: { item: "fendas:runic_axe", base: 28 },
   passo_vendaval: { item: "fendas:gale_spear", base: 17 },
+  veu_noite: { item: "fendas:noctambula", base: 22 },
   primeira_luz: { item: "fendas:dawn_mace", base: 22 },
 };
 export const propriaDe = (item: string | undefined) => Object.keys(PROPRIAS).find((id) => PROPRIAS[id].item === item);
@@ -94,6 +95,13 @@ export const SKILLS: Record<string, SkillMeta> = {
   mao_ligeira: { school: "tecnica", req: { des: 12 }, weapon: "gun", base: 0, art: true },
   coronhada: { school: "tecnica", req: { for: 10 }, weapon: "gun", base: 8, art: true },
   chuva_chumbo: { school: "tecnica", req: { des: 16 }, weapon: "gun", base: 3.2, art: true },
+  // v0.13.33 — katana (classes/cinzas5.ts)
+  saque_relampago: { school: "tecnica", req: { des: 14 }, weapon: "katana", base: 14, art: true },
+  flores_aco: { school: "tecnica", req: { des: 12, int: 10 }, weapon: "katana", base: 1.5, art: true },
+  agua_corrente: { school: "tecnica", req: { des: 12 }, weapon: "katana", base: 0, art: true },
+  pacto_rubro: { school: "tecnica", req: { des: 12, for: 10 }, weapon: "katana", base: 3.5, art: true },
+  ultimo_clique: { school: "tecnica", req: { des: 16 }, weapon: "katana", base: 3, art: true },
+  corta_flechas: { school: "tecnica", req: { des: 12 }, weapon: "katana", base: 7, art: true },
   // v0.13.30 — Cinzas do arco (classes/cinzas3.ts)
   flecha_estelar: { school: "tecnica", req: { des: 18 }, weapon: "bow", base: 16, art: true },
   leque_flechas: { school: "tecnica", req: { des: 12 }, weapon: "bow", base: 3.5, art: true },
@@ -138,8 +146,8 @@ export const ORIGIN_KIT: Record<string, string[]> = {
   bruxo: ["fendas:selo_sagrado"],
   feiticeiro: ["fendas:cajado_aprendiz"],
 };
-export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", gun: "arma de fogo", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", spear: "lança", trident: "tridente" };
-const MELEE = ["sword", "axe", "dagger", "halberd", "mace", "spear", "trident"];
+export const WEAPON_NAMES: Record<string, string> = { bow: "arco ou besta", gun: "arma de fogo", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", spear: "lança", trident: "tridente" };
+const MELEE = ["sword", "axe", "dagger", "halberd", "mace", "katana", "spear", "trident"];
 export const weaponOk = (need: string | undefined, kind: string) => !need || (need === "melee" ? MELEE.includes(kind) : need === kind);
 
 export const MEM_LEVELS = [10, 20, 30, 40];

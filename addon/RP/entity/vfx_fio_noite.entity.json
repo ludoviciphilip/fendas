@@ -1,0 +1,37 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_fio_noite",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/fio_noite_0",
+    "q1": "textures/entity/vfx/fio_noite_1",
+    "q2": "textures/entity/vfx/fio_noite_2",
+    "q3": "textures/entity/vfx/fio_noite_3",
+    "q4": "textures/entity/vfx/fio_noite_4",
+    "q5": "textures/entity/vfx/fio_noite_5",
+    "q6": "textures/entity/vfx/fio_noite_6",
+    "q7": "textures/entity/vfx/fio_noite_7",
+    "q8": "textures/entity/vfx/fio_noite_8"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_fio_noite"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_fio_noite"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_fio_noite"
+   ]
+  }
+ }
+}

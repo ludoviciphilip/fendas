@@ -22,6 +22,7 @@ interface Assinatura {
 }
 const CEU: RGBA = [0.62, 0.86, 1, 1];
 const OURO: RGBA = [1, 0.86, 0.5, 1];
+const NOITE: RGBA = [0.5, 0.68, 1, 1];
 const RUNA: RGBA = [0.2, 0.85, 1, 1];
 const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
 
@@ -91,6 +92,24 @@ export const ASSINATURA: Record<string, Assinatura> = {
       if (fim) vfx(d, "funil", chao, f, { tam: 0.7 });
       fx(d, "fendas:burst", em(chao, 0, 1.1, 0), { color: [0.85, 1, 0.96, 1], count: 14, speed: 5, size: 0.07 });
       sound(d, "mob.breeze.wind_burst", chao, 0.6, 1.4);
+    },
+  },
+  "fendas:noctambula": {
+    fio: "fio_noite",
+    corte: "corte_noite",
+    cor: NOITE,
+    luz: 4,
+    aura: (draw, pos) => draw("fendas:twinkle", pos, { color: Math.random() < 0.3 ? [1, 1, 1, 1] : NOITE, count: 1, size: 0.08, life: 0.6, radius: 0.1 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension;
+      const f = frente(p);
+      const forte = act.endsWith("_charged");
+      // o ar demora a perceber que foi cortado
+      for (const [k, r] of [[0, 14], [2, -22], [4, 38]] as [number, number][])
+        system.runTimeout(() => p.isValid && void vfx(d, "risco_noite", em(chao, f.x * 0.6, 1.1, f.z * 0.6), f, { rola: r, tam: forte ? 0.95 : 0.7 }), k);
+      vfx(d, "onda_noite", em(chao, 0, 0.06, 0), f, { tam: forte ? 0.75 : 0.5 });
+      fx(d, "fendas:twinkle", em(chao, 0, 1, 0), { color: NOITE, count: 10, size: 0.14, life: 0.8, radius: 1.1 });
+      sound(d, "block.amethyst_block.chime", chao, 0.8, 1.7);
     },
   },
   "fendas:dawn_mace": {

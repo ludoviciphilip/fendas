@@ -302,3 +302,8 @@ for _n, _L in {'ar_solta': 0.45, 'arte_estelar': 1.7, 'arte_recuo': 0.95, 'arte_
 # Cinzas da 0.13.32: art/blockbench/player_anims_cinzas3.bbmodel
 for _n, _L in {'arte_jardim': 1.45, 'arte_valsa': 1.65, 'arte_racha': 1.3, 'arte_ciclone': 2.45, 'arte_colheita': 1.25, 'arte_punhais': 0.85, 'arte_veu': 0.9, 'arte_veneno': 1.05, 'arte_moinho': 2.25, 'arte_estande': 1.3, 'arte_ceifa': 1.35, 'arte_juizo': 1.65, 'arte_pele': 1.0, 'arte_abalo': 2.1, 'arte_relampago': 1.1, 'arte_andorinha': 1.25, 'arte_olhomar': 1.2, 'arte_arpao': 1.05, 'arte_tormenta': 1.5, 'arte_abraco': 1.35, 'arte_certeiro': 1.55, 'arte_ligeira': 0.75, 'arte_coronha': 0.8, 'arte_chumbo': 1.4}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
+# katana (0.13.33): art/blockbench/player_anims_{katana,cinzas4}.bbmodel
+for _n, _L in {"k_c1": .52, "k_c2": .50, "k_c3": .56, "k_fin": .96, "k_heavy": .92, "k_run": .70, "k_dodge": .50, "k_charged": 1.02,
+               "arte_saque": 1.45, "arte_flores": 1.95, "arte_fluxo": 1.15, "arte_rubra": 1.25, "arte_embainha": 1.35, "arte_desvia": 2.15, "k_arte": 1.75}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])
+HOLDS["k_charge"] = HOLDS["s_charge"]

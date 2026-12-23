@@ -74,7 +74,7 @@ function afinDe(e: Entity): Afin {
 
 /** segundo tipo das armas especiais */
 export const TIPO_ARMA: Record<string, Tipo> = {
-  "fendas:celeste_sword": "sagrado", "fendas:dawn_mace": "sagrado", "fendas:runic_axe": "arcano", "fendas:gale_spear": "tempestade",
+  "fendas:celeste_sword": "sagrado", "fendas:dawn_mace": "sagrado", "fendas:runic_axe": "arcano", "fendas:gale_spear": "tempestade", "fendas:noctambula": "arcano",
 };
 export function tiposDaArma(item: ItemStack | undefined, base: Tipo = "fisico"): Tipo[] {
   const out: Tipo[] = [base];

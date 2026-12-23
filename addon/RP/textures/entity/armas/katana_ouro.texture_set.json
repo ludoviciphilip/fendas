@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "katana_ouro",
+  "metalness_emissive_roughness": "katana_ouro_mer"
+ }
+}

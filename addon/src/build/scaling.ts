@@ -40,6 +40,7 @@ export const WEAPON_SCALING: Record<string, { name: string; sc: Scaling }> = {
   sword: { name: "Espada", sc: { for: "C", des: "C" } },
   axe: { name: "Machado", sc: { for: "B", des: "E" } },
   dagger: { name: "Adaga", sc: { des: "A" } },
+  katana: { name: "Katana", sc: { des: "A", for: "E" } },
   halberd: { name: "Alabarda", sc: { for: "B", des: "D" } },
   mace: { name: "Maça", sc: { for: "A" } },
   spear: { name: "Lança", sc: { des: "B", for: "D" } },
@@ -58,6 +59,7 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:runic_axe": { kind: "axe", name: "Machado Rúnico", sc: { for: "A", int: "D" } },
   "fendas:gale_spear": { kind: "spear", name: "Lança dos Ventos", sc: { des: "A" } },
   "fendas:dawn_mace": { kind: "mace", name: "Maça da Aurora", sc: { for: "B", fe: "B" } },
+  "fendas:noctambula": { kind: "katana", name: "Noctâmbula", sc: { int: "B", des: "C" } },
   // 0.13.30: números em combat/tiro_dados.ts
   "fendas:arco_curto": { kind: "bow", name: "Arco Curto", sc: { des: "A" } },
   "fendas:arco_longo": { kind: "bow", name: "Arco Longo", sc: { des: "B", for: "D" } },
@@ -72,6 +74,7 @@ export function weaponKind(item: ItemStack | undefined): string {
   if (!item) return "fists";
   if (CUSTOM_WEAPONS[id]) return CUSTOM_WEAPONS[id].kind;
   if (id.startsWith("fendas:adaga_")) return "dagger";
+  if (id.startsWith("fendas:katana_")) return "katana";
   if (id.startsWith("fendas:maca_")) return "mace";
   if (id.startsWith("fendas:alabarda_")) return "halberd";
   if (id.includes("_sword") || id.includes("fendas:lamina")) return "sword";

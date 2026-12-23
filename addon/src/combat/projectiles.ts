@@ -145,4 +145,18 @@ export function startProjectiles() {
   }, 1);
 }
 
+/** devolve os tiros de inimigo que chegam a `raio` do jogador; `dono` recebe cada um de volta */
+export function rebate(p: Player, raio: number, devolve: (pos: Vector3, dono?: Entity) => void): number {
+  let n = 0;
+  const peito = add(p.location, { x: 0, y: 1, z: 0 });
+  for (let i = list.length - 1; i >= 0; i--) {
+    const q = list[i];
+    if (q.hits !== "jogadores" || q.dim.id !== p.dimension.id || dist(q.pos, peito) > raio + Math.hypot(q.vel.x, q.vel.y, q.vel.z)) continue;
+    list.splice(i, 1);
+    devolve(q.pos, q.owner);
+    n++;
+  }
+  return n;
+}
+
 export const activeProjectiles = () => list.length;

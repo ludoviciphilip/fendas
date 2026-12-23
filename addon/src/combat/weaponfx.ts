@@ -16,7 +16,7 @@ import { ASSINATURA } from "./assinatura";
 import { getCameraMode } from "../core/camera";
 import { setWeaponLight } from "../core/light";
 
-export const PFX: Record<string, string> = { sword: "s", dagger: "d", halberd: "h", axe: "a", mace: "m", spear: "sp", trident: "t", fists: "f", bow: "ar", gun: "g" };
+export const PFX: Record<string, string> = { sword: "s", dagger: "d", halberd: "h", axe: "a", mace: "m", katana: "k", spear: "sp", trident: "t", fists: "f", bow: "ar", gun: "g" };
 
 // ---------------- estilos de encantamento ----------------
 export type Draw = (id: string, pos: Vector3, o: FxOpts) => void;
@@ -213,7 +213,7 @@ function wantedHold(p: Player, fam: string | undefined): string {
   const pf = PFX[fam];
   if (r.carga >= 4) return `${pf}_charge`; // só cresce em armas com golpe carregado
   if (fam === "fists") return fight ? "hold_f_guard" : "none";
-  return fight ? `hold_${pf}_guard` : ["sword", "axe", "dagger", "halberd", "spear", "mace"].includes(fam) ? `hold_${pf}_descanso` : "none"; // os outros tipos ganham a sua junto com o moveset
+  return fight ? `hold_${pf}_guard` : ["sword", "axe", "dagger", "halberd", "spear", "mace", "katana"].includes(fam) ? `hold_${pf}_descanso` : "none"; // os outros tipos ganham a sua junto com o moveset
 }
 function familyOf(item: ItemStack | undefined): string | undefined {
   const k = weaponKind(item);

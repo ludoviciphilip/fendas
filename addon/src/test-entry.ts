@@ -32,6 +32,7 @@ import "./test/sim_faixas";
 import "./test/sim_distancia";
 import "./test/sim_rei";
 import "./test/sim_cinzas";
+import "./test/sim_katana";
 import "./test/sim_artes";
 import "./test/sim_estruturas";
 import "./test/sim_raras";

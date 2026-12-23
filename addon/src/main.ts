@@ -33,6 +33,7 @@ import "./classes/cinzas";
 import "./classes/cinzas2";
 import "./classes/cinzas3";
 import "./classes/cinzas4";
+import "./classes/cinzas5";
 import { dispara, startDistancia } from "./combat/distancia";
 import { TIROS } from "./combat/tiro_dados";
 import "./classes/proprias";
@@ -407,6 +408,12 @@ export const KIT_CINZAS: [string, string][] = [
   ["abalo", "fendas:maca_ferro"],
   ["lanca_relampago", "fendas:gale_spear"],
   ["voo_andorinha", "fendas:gale_spear"],
+  ["saque_relampago", "fendas:katana_ferro"],
+  ["flores_aco", "fendas:noctambula"],
+  ["agua_corrente", "fendas:katana_ferro"],
+  ["pacto_rubro", "fendas:katana_ferro"],
+  ["ultimo_clique", "fendas:katana_ferro"],
+  ["corta_flechas", "fendas:katana_ferro"],
   ["olho_mar", "minecraft:trident"],
   ["arpao", "minecraft:trident"],
   ["chamado_tormenta", "minecraft:trident"],
@@ -434,7 +441,7 @@ export function kitTiro(p: Player) {
   for (const [id, n] of [["minecraft:arrow", 64], ["fendas:bala_chumbo", 64], ["fendas:celula_raio", 32]] as [string, number][]) guarda(new ItemStack(id, n));
   msg(p, "§eArcos, armas de fogo e munição entregues. Agachar + usar solta a Cinza do arco.");
 }
-const KIT_TIPOS: Record<string, string> = { espada: "sword", machado: "axe", adaga: "dagger", alabarda: "halberd", maca: "mace", lanca: "spear", tridente: "trident", fogo: "gun", qualquer: "melee" };
+const KIT_TIPOS: Record<string, string> = { espada: "sword", machado: "axe", adaga: "dagger", alabarda: "halberd", maca: "mace", lanca: "spear", katana: "katana", tridente: "trident", fogo: "gun", qualquer: "melee" };
 /** um tipo de arma por vez: todas juntas não cabem no inventário */
 export function kitCinzas(p: Player, tipo = "") {
   const t = tipo.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");

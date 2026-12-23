@@ -1556,6 +1556,154 @@
      ]
     }
    }
+  },
+  "animation.fendas.vfx_risco_aco": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "eixo": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_risco_noite": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "eixo": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_risco_sangue": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "eixo": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_risco_flor": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "eixo": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_petalas": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 26",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_corte_noite": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_corte_flor": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_fio_noite": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_onda_noite": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      "query.life_time * 90",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_lamina_noite": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_lamina_sangue": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.72, 1.06, math.min(1.0, query.life_time * 4.0))"
+    }
+   }
   }
  }
 }

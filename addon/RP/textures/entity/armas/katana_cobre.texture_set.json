@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "katana_cobre",
+  "metalness_emissive_roughness": "katana_cobre_mer"
+ }
+}

@@ -87,6 +87,7 @@ const FAM: Record<string, WeaponFamily> = {
   dagger: { id: "dagger", folego: 0.6, steps: 4, window: 16, minGap: 3, dmgMult: [1, 1.05, 1.2, 1.5], postureAdd: [5, 5, 7, 14], animSteps: [], color: COL.branco, lungeSpeed: 0.5, sweepRadius: 0 },
   halberd: { id: "halberd", forca: 0.95, folego: 1.25, steps: 3, window: 30, minGap: 6, dmgMult: [1.05, 1.15, 1.6], postureAdd: [13, 14, 32], animSteps: [], color: COL.branco, lungeSpeed: 0.3, sweepRadius: 2 },
   mace: { id: "mace", forca: 1, folego: 1.4, steps: 3, window: 32, minGap: 6, dmgMult: [1.1, 1.25, 1.75], postureAdd: [20, 22, 46], animSteps: [], color: COL.branco, lungeSpeed: 0.3, sweepRadius: 1.8 },
+  katana: { id: "katana", forca: 0.95, folego: 0.95, steps: 4, window: 22, minGap: 3, dmgMult: [1, 1.08, 1.2, 1.65], postureAdd: [6, 6, 8, 18], animSteps: [], color: COL.branco, lungeSpeed: 0.6, sweepRadius: 1.8 },
   spear: { id: "spear", forca: 0.95, folego: 0.95, steps: 4, window: 22, minGap: 3, dmgMult: [1, 1.05, 1.15, 1.5], postureAdd: [7, 8, 9, 20], animSteps: [], color: COL.branco, lungeSpeed: 0.55, sweepRadius: 0 },
   trident: { id: "trident", steps: 3, window: 16, minGap: 4, dmgMult: [1.05, 1.2, 1.5], postureAdd: [10, 12, 24], animSteps: ["combo1", "combo2", "finisher"], color: COL.raio, lungeSpeed: 0.5, sweepRadius: 1.5 },
   fists: { id: "fists", steps: 4, window: 12, minGap: 3, dmgMult: [1, 1.1, 1.2, 1.4], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.esmeralda, lungeSpeed: 0.45, sweepRadius: 1.4 },
