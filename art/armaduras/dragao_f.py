@@ -102,27 +102,28 @@ def monta(A):
         giro = [round(-math.degrees(math.asin(d[2] / L)), 2), 0, round(math.degrees(math.atan2(-d[0], d[1])), 2)]
         c(peca, osso_, (m[0] - e / 2, m[1] - L / 2, m[2] - e / 2), (m[0] + e / 2, m[1] + L / 2, m[2] + e / 2), tinta, giro, m)
 
-    # ---- elmo: meia máscara de crânio (testa, um lado do rosto e focinho), chifres e tira de couro
+    # ---- elmo: meia máscara de crânio só na metade de cima do rosto, puxada para o lado esquerdo do personagem
     CORES = {"o": O, "c": OC, "e": OE, "t": OT, "k": PRETO, "y": "b3261c"}
-    testa = desenho(["    cccccccc    ",
-                     "  cccccccccccc  ",
-                     " cccccccccccccc ",
-                     "ccttccccccccttcc",
-                     "ckkkttccccttkkkc",
-                     "okkykkocockkykko",
-                     "ookkkkoocokkkkoo",
-                     " ooooooocoooooo "], CORES)
-    c("elmo", "head", (-3.4, 28.0, -5.35), (4.2, 32.6, -4.8), por(o1, north=testa, south=testa))
-    p_sob = ((-3.6, 30.6, -5.75), (-.3, 31.5, -5.0))
-    c("elmo", "head", *p_sob, o3, [0, 0, -18], [-1.9, 31, -5.3])                   # sobrancelha direita
-    c("elmo", "head", (1.1, 30.6, -5.8), (4.4, 31.5, -5.05), o3, [0, 0, 18], [2.7, 31, -5.3])
-    c("elmo", "head", (-1.0, 27.3, -6.9), (1.9, 30.2, -5.3), por(o1, up=o3))       # focinho que desce em dois trechos
-    c("elmo", "head", (-.65, 26.2, -7.6), (1.55, 28.4, -6.4), por(o3, north=desenho(["cccc", "kcck", "oooo", "o oo"], CORES)))
-    c("elmo", "head", (-.05, 30.0, -6.0), (.95, 33.2, -5.25), o3)                  # crista
-    c("elmo", "head", (3.4, 26.6, -5.25), (4.45, 28.4, -4.87), o2)                  # maçã do rosto, um lado só
-    for x, z, h in ((-2.4, -5.0, 1), (3.3, -5.0, -1)):
-        a = (x, 32.2, z); b = (x - h * 1.1, 34.8, z + .6); d = (x - h * 1.5, 36.4, z + 2.0)
-        vara("elmo", "head", a, b, 1.3, o1); vara("elmo", "head", b, d, .85, o3)
+    testa = desenho(["    cccccc      ",                       # coluna 0 = x maior (lado esquerdo do personagem)
+                     "  cccccccccc    ",
+                     " cccccccccccc   ",
+                     "cttccccccccttcc ",
+                     "kkkttccccttkkkcc",
+                     "kykkocccokkykooc",
+                     "okkkoocoookkkooo",
+                     " oooooocoooooo  "], CORES)
+    c("elmo", "head", (-2.0, 28.4, -5.35), (5.1, 32.7, -4.8), por(o1, north=testa, south=testa))
+    c("elmo", "head", (2.0, 30.9, -5.8), (5.3, 31.8, -5.05), o3, [0, 0, 16], [3.6, 31.3, -5.3])   # sobrancelhas
+    c("elmo", "head", (-1.9, 30.9, -5.75), (1.1, 31.8, -5.0), o3, [0, 0, -16], [-.4, 31.3, -5.3])
+    c("elmo", "head", (.4, 28.7, -6.7), (3.0, 30.6, -5.3), por(o1, up=o3))         # focinho curto
+    c("elmo", "head", (.75, 28.0, -7.5), (2.65, 29.6, -6.4), por(o3, north=desenho(["cccc", "kcck", "oooo", "c oc"], CORES)))
+    c("elmo", "head", (1.2, 30.4, -6.0), (2.2, 33.6, -5.25), o3)                   # crista
+    c("elmo", "head", (4.5, 27.9, -5.2), (5.35, 30.0, -3.6), o2)                   # aba da máscara na têmpora
+    # um chifre grande do lado da máscara e um toco do outro
+    pts = ((3.8, 32.4, -4.9), (5.8, 35.6, -4.2), (6.8, 37.8, -2.2), (6.6, 39.0, .4))
+    for a, b, e, t in zip(pts, pts[1:], (1.7, 1.2, .7), (o1, o1, o3)):
+        vara("elmo", "head", a, b, e, t)
+    vara("elmo", "head", (-1.0, 32.4, -4.9), (-2.3, 34.4, -4.4), 1.0, o2)
     tira = liso("3a1a17")
     p("elmo", "head", (-5.1, 29.5, -4.85), (-4.8, 30.5, 4.9), tira)
     c("elmo", "head", (-5.05, 29.55, 4.8), (5.05, 30.45, 5.1), tira)
@@ -156,9 +157,11 @@ def monta(A):
     p("peito", "rightArm", (-9.6, 22.2, -3.1), (-4.0, 24.9, 3.1), o1)
     p("peito", "rightArm", (-8.9, 24.8, -2.5), (-4.6, 25.9, 2.5), o3)
     p("peito", "rightArm", (-10.1, 20.6, -2.7), (-7.4, 22.4, 2.7), o2)
-    # manga justa de escama até o pulso, com punho
-    p("peito", "rightArm", (-8.3, 13.4, -2.3), (-3.7, 22.5, 2.3), escama(22.5, 11))
-    p("peito", "rightArm", (-8.45, 13.1, -2.45), (-3.65, 14.0, 2.45), liso("2a0b10"))
+    # manga justa de escama até o pulso, com o punho pintado
+    def manga(f, u, v, W, H):
+        if f not in ("up", "down") and v >= H - 2: return hexc("2a0b10" if v == H - 1 else O)
+        return escama(24.35, 11)(f, u, v, W, H)
+    p("peito", "rightArm", (-8.35, 13.0, -2.35), (-3.7, 24.35, 2.35), manga)
 
     # ---- a asa: um lado só (direito). Ombro, braço, antebraço e quatro dedos abertos
     raiz, cot, pulso = (-1.6, 20.6, 4.1), (-9.6, 25.4, 4.9), (-13.6, 33.4, 5.4)
@@ -172,9 +175,20 @@ def monta(A):
         vara("peito", "body", meio, fim, .5, o3)
 
     # ---- calça: meia de renda, saia de escama em anéis com fenda do lado esquerdo
-    p("calca", "rightLeg", (-4.25, .4, -2.32), (.16, 12.3, 2.32), renda("24090e", 3))
+    c("calca", "rightLeg", (-4.25, .4, -2.32), (.16, 12.3, 2.32), renda("24090e", 3))
+    def perna(f, u, v, W, H):
+        """perna clara de osso, com tiras de couro vermelho-escuro"""
+        if f == "up": return hexc("3a0f12")
+        if v % 6 == 5: return hexc("6d1c1e")
+        col = hexc("b4a88c" if u in (0, W - 1) else "d3c8a8")
+        return tom(col, -.14) if v % 6 == 4 else col
+    c("calca", "leftLeg", (-.16, .4, -2.34), (4.3, 12.3, 2.34), perna)
+    osso_perna = lambda f, u, v, W, H: tom(hexc(OC), -.36) if v == H - 1 or u in (0, W - 1) else hexc(OC) if u in (1, 2) or v == 0 else hexc(O)
+    c("calca", "leftLeg", (.4, 8.9, -2.95), (4.1, 11.0, -2.3), osso_perna)         # placa da coxa
+    c("calca", "leftLeg", (.8, 6.3, -3.3), (3.7, 8.3, -2.3), osso_perna)           # joelheira
+    c("calca", "leftLeg", (1.1, 2.6, -3.0), (3.4, 6.0, -2.3), osso_perna)          # canela
     c("calca", "body", (-4.7, 11.3, -2.8), (4.7, 12.8, 2.8), escama(12.8, 1))
-    aneis = [(12.6, 9.0, 5.3, 3.25, 3.2, 1.2, 0), (9.8, 6.0, 5.4, 3.4, 3.4, 1.9, 0), (6.8, 3.0, 5.6, 3.55, 3.7, 2.5, 1), (3.8, .3, 6.1, 3.8, 4.1, 3.0, 2)]
+    aneis = [(12.6, 9.0, 5.3, 3.25, 3.2, 2.6, 0), (9.8, 6.0, 5.6, 3.4, 3.4, 4.0, 0), (6.8, 3.0, 6.1, 3.55, 3.7, 4.6, 1), (3.8, .3, 6.8, 3.8, 4.1, 5.2, 2)]
     for i, (y1, y0, m, fr, co, fenda, dente) in enumerate(aneis):
         g = .05 * (i % 2)
         tinta = escama(y1, 20 + i)
@@ -201,6 +215,6 @@ def monta(A):
     p("calca", "cauda", (-10.0, .4, 4.6), (-7.6, 7.6, 5.1), farrapo(7.6, 73, 8, .16), [0, 0, -10], [-8.0, 7.6, 4.8])
     # ---- sapatos escuros
     p("bota", "rightLeg", (-4.45, .1, -2.6), (-.14, 4.2, 2.6), couro("1d1013"))
-    p("bota", "rightLeg", (-4.55, 3.7, -2.7), (-.12, 4.6, 2.7), o2)
+    c("bota", "rightLeg", (-4.55, 3.7, -2.7), (-.12, 4.6, 2.7), o2)
     p("bota", "rightLeg", (-4.3, 0, -4.4), (-.3, 1.6, -2.5), couro("261216"))
     _desencontra(A)
