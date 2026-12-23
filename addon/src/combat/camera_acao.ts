@@ -6,7 +6,7 @@
 import { ControlScheme, EasingType, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { camAtual, camOcupada, getCameraMode, reapplyCameraMode, vaiPara } from "../core/camera";
 import { isEnemy, living, log, msg } from "../core/util";
-import { apontaPara, lockTarget, trocaAlvo } from "./lockon";
+import { lockTarget, trocaAlvo } from "./lockon";
 import { getRT } from "./state";
 
 export type Plano = "explora" | "luta" | "chefe" | "carga";
@@ -64,11 +64,8 @@ interface Trava {
   foco?: Vector3;
   /** leitura do mouse */
   parado: number;
-  reto: number;
   encara: number;
-  alinha: number;
   virando: number;
-  controle: ControlScheme;
   /** ombro escolhido, posição lateral atual e fração livre do recuo */
   ombro: number;
   lado: number;
@@ -202,60 +199,41 @@ const DESLIZA = 10; // ticks da câmera entre um alvo e outro
 const viradoEm = new Map<string, number>();
 export const direcaoTeste = new Map<string, { x: number; y: number }>(); // o boneco dos sims não informa a direção
 const PARADO = 4; // ticks sem andar até encarar o alvo
-const PUXAO = 8; // graus em 5 ticks
+const PUXAO = 7; // graus para o lado
 const { CameraRelative: TELA, LockedPlayerRelativeStrafe: CORPO } = ControlScheme;
 /**
  * Com o controle relativo à câmera (TELA) o mouse não chega ao servidor (medido em 22/12: o ângulo nem se mexe).
- * No controle normal (CORPO) ele gira o corpo e dá para ler. Os dois andam igual quando o corpo está de frente para o alvo:
- * parado e em W/S usa CORPO, e o puxão troca de alvo; de lado usa TELA, que mantém a volta em torno do inimigo.
+ * No controle normal (CORPO) ele gira o corpo e dá para ler, mas aí o corpo também desvia quem está andando: na 0.13.9 o
+ * jogador andava torto e a câmera enlouquecia. Por isso CORPO só vale parado, já de frente para o alvo.
+ * O lado do puxão é sempre o da tela, não importa para onde a cabeça aponta.
  */
 function leMouse(p: Player, a: Trava): ControlScheme {
   const t = system.currentTick;
   const m = direcaoTeste.get(p.id) ?? p.inputInfo.getMovementVector();
-  const antes = a.controle;
-  if (!p.isOnGround) return antes; // pulo: não mexe no meio
-  const usaTela = () => {
-    a.yaw = [];
-    return (a.controle = TELA);
-  };
-  const desvio = Math.abs(falta(p.getRotation().y, guinadaDoAlvo(p, a)));
-  const parado = Math.hypot(m.x, m.y) < 0.05;
-  a.parado = parado ? a.parado + 1 : 0;
-  a.reto = !parado && Math.abs(m.x) < 0.2 ? a.reto + 1 : 0;
-  if (parado) {
-    if (a.parado < PARADO) return antes;
-    if (a.parado === PARADO && desvio > 4) a.virando = 7;
-    if (a.virando) {
-      passoDaVirada(p, a);
-      return antes;
-    }
-    a.controle = CORPO;
-  } else {
+  a.parado = Math.hypot(m.x, m.y) < 0.05 && p.isOnGround ? a.parado + 1 : 0;
+  if (a.parado < PARADO) {
     a.virando = 0;
-    if (!a.reto || t < a.alinha) return usaTela();
-    if (antes === TELA) {
-      if (a.reto < 3 || m.y < 0 || desvio > 10) return TELA; // o próprio W alinha o corpo
-      a.controle = CORPO;
-    } else if (desvio > (m.y > 0 ? 28 : 45)) return usaTela();
-  }
-  if (t - (viradoEm.get(p.id) ?? -99) <= 3 || t - a.troca < 10) return a.controle;
-  a.yaw.push(p.getRotation().y);
-  if (a.yaw.length > 5) a.yaw.shift();
-  const d = falta(a.yaw[0], a.yaw[a.yaw.length - 1]);
-  const mexeu = Math.abs(d) >= 1.5;
-  if (mexeu) a.encara = t + 8;
-  if ((mexeu && desvio > 4 && apontaPara(p, p.getRotation().y)) || (Math.abs(d) >= PUXAO && trocaAlvo(p, d > 0 ? 1 : -1))) {
     a.yaw = [];
-    return a.controle;
+    return TELA;
   }
-  if (a.yaw.length < 5 || mexeu || t < a.encara) return a.controle;
-  // mouse quieto: volta a encarar o alvo
-  if (parado && desvio > 6) a.virando = 6;
-  else if (!parado && m.y > 0 && desvio > 8) {
-    a.alinha = t + 6;
-    return usaTela();
+  const y = p.getRotation().y;
+  const desvio = falta(guinadaDoAlvo(p, a), y); // + = direita
+  if (a.parado === PARADO && Math.abs(desvio) > 4) a.virando = 7;
+  if (a.virando) {
+    passoDaVirada(p, a);
+    return a.parado > PARADO + 8 ? CORPO : TELA;
   }
-  return a.controle;
+  if (t - (viradoEm.get(p.id) ?? -99) <= 3) return CORPO;
+  a.yaw.push(y);
+  if (a.yaw.length > 5) a.yaw.shift();
+  const mexeu = Math.abs(falta(a.yaw[0], y));
+  if (mexeu >= 1.5) a.encara = t + 8;
+  if (mexeu >= 1.5 && Math.abs(desvio) >= PUXAO && t - a.troca >= 10) {
+    if (trocaAlvo(p, desvio > 0 ? 1 : -1)) a.virando = 7;
+    else a.troca = t; // ninguém desse lado: espera antes de tentar de novo
+    a.yaw = [];
+  } else if (a.yaw.length === 5 && mexeu < 1 && t >= a.encara && Math.abs(desvio) > 5) a.virando = 6; // mouse quieto: volta a encarar
+  return CORPO;
 }
 
 /** diagnóstico: o que o servidor enxerga quando o mouse mexe (10 s, vai para o log) */
@@ -285,7 +263,7 @@ export function quadroDaTrava(p: Player): boolean {
   if (!a) {
     const v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1;
     const pl = planoDe(p);
-    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, reto: 0, encara: 0, alinha: 0, virando: 0, controle: ControlScheme.CameraRelative, ombro: 0.9, lado: 0.9, solto: 1, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
+    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, encara: 0, virando: 0, ombro: 0.9, lado: 0.9, solto: 1, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
     ativa.set(p.id, a);
   }
   const t = system.currentTick;
@@ -330,20 +308,40 @@ export function quadroDaTrava(p: Player): boolean {
 
 // ---------------- câmera de ação perto de folhas e paredes ----------------
 const RAIO: Record<Plano, number> = { explora: 3.4, luta: 4.3, chefe: 6.2, carga: 2.9 };
-/** presets mais próximos, do mais longe ao mais perto */
-const PERTO: [string, number][] = [["fendas:acao_perto3", 3], ["fendas:acao_perto2", 2], ["fendas:acao_perto1", 1.2]];
+/** raio, lado e altura de cada preset: iguais aos de scripts/gen_cameras.py. A altura conta a partir dos OLHOS. */
+const MEDIDAS: Record<string, [number, number, number]> = {
+  "fendas:acao_explora": [3.4, 0.9, 1.25],
+  "fendas:acao_luta": [4.3, 0.7, 1.35],
+  "fendas:acao_chefe": [6.2, 0.35, 1.75],
+  "fendas:acao_carga": [2.9, 0.95, 1.2],
+  "fendas:acao_perto3": [3, 0.7, 0.75],
+  "fendas:acao_perto2": [2, 0.6, 0.4],
+  "fendas:acao_perto1": [1.2, 0.45, 0.15],
+};
+const PERTO: [string, number][] = ["fendas:acao_perto3", "fendas:acao_perto2", "fendas:acao_perto1"].map((q) => [q, MEDIDAS[q][0]]);
 const apertadoAte = new Map<string, number>();
-/** O jogo desvia a câmera de blocos sólidos, mas entra nas folhas (vídeo de 22/12). Escolhe o preset que cabe atrás do jogador. */
+const OLHOS = 1.62;
+function eixo(p: Player, id: string): { o: Vector3; u: Vector3 } {
+  const [, lado, alt] = MEDIDAS[id];
+  const v = p.getViewDirection(), l = p.location, n = Math.hypot(v.x, v.z) || 1;
+  return { o: { x: l.x - (v.z / n) * lado, y: l.y + OLHOS + alt, z: l.z + (v.x / n) * lado }, u: { x: -v.x, y: -v.y, z: -v.z } };
+}
+export function pontoDoPreset(p: Player, id: string): Vector3 {
+  const { o, u } = eixo(p, id), r = MEDIDAS[id][0];
+  return { x: o.x + u.x * r, y: o.y + u.y * r, z: o.z + u.z * r };
+}
+function cabe(p: Player, id: string): boolean {
+  const { o, u } = eixo(p, id), r = MEDIDAS[id][0];
+  const h = { ...p.location, y: p.location.y + OLHOS };
+  const s = { x: o.x - h.x, y: o.y - h.y, z: o.z - h.z }, m = Math.hypot(s.x, s.y, s.z);
+  // dos olhos até o eixo (galho em cima da cabeça) e do eixo até a câmera
+  return livre(p, h, { x: s.x / m, y: s.y / m, z: s.z / m }, m) >= m - 0.05 && livre(p, o, u, r) >= r - 0.05;
+}
+/** O jogo desvia a câmera de blocos sólidos, mas entra nas folhas (vídeos de 22/12). Escolhe o maior preset que cabe. */
 export function presetQueCabe(p: Player, pl: Plano): string {
   const cheio = `fendas:acao_${pl}`;
-  const v = p.getViewDirection(), l = p.location;
-  const u = { x: -v.x, y: -v.y, z: -v.z };
-  const n = Math.hypot(v.x, v.z) || 1;
-  let k = RAIO[pl];
-  for (const [y, lado] of [[1.5, 0], [2, 0.8]]) k = Math.min(k, livre(p, { x: l.x - (v.z / n) * lado, y: l.y + y, z: l.z + (v.x / n) * lado }, u, RAIO[pl]));
-  if (k >= RAIO[pl] - 0.1) return cheio;
-  const c = PERTO.find(([, r]) => r <= k && r < RAIO[pl]) ?? PERTO[PERTO.length - 1];
-  return c[0];
+  if (cabe(p, cheio)) return cheio;
+  return (PERTO.find(([q, r]) => r < RAIO[pl] && cabe(p, q)) ?? PERTO[PERTO.length - 1])[0];
 }
 const raioDe = (id: string | undefined, pl: Plano) => PERTO.find(([q]) => q === id)?.[1] ?? RAIO[pl];
 

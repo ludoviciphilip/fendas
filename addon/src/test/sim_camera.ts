@@ -65,7 +65,7 @@ async function testaAcao(p: Player) {
   check("parado: controle normal, para o mouse valer", p.getControlScheme() === ControlScheme.LockedPlayerRelativeStrafe, String(p.getControlScheme()));
   direcaoTeste.set(p.id, { x: 0, y: 1 });
   await wait(6);
-  check("andando para o alvo: controle normal, o mouse vale", p.getControlScheme() === ControlScheme.LockedPlayerRelativeStrafe, String(p.getControlScheme()));
+  check("andando para o alvo: controle relativo à câmera", p.getControlScheme() === ControlScheme.CameraRelative, String(p.getControlScheme()));
   direcaoTeste.set(p.id, { x: 1, y: 0 });
   await wait(5);
   check("andando de lado: controle relativo à câmera", p.getControlScheme() === ControlScheme.CameraRelative, `${p.getControlScheme()}`);

@@ -30,7 +30,7 @@ def preset(identifier: str, **fields) -> dict:
     }
 
 
-def acao(plano, raio, lado, altura):
+def acao(plano, raio, lado, altura):  # medidas repetidas em MEDIDAS (camera_acao.ts); altura a partir dos olhos
     return preset(f"fendas:acao_{plano}", radius=raio, view_offset=[lado, 0.0], entity_offset=[0.0, altura, 0.0], player_effects=True)
 
 
@@ -41,9 +41,9 @@ PRESETS = [
     acao("chefe", 6.2, 0.35, 1.75),
     acao("carga", 2.9, 0.95, 1.2),
     # folhas e paredes atrás do jogador: mais perto e menos para o lado
-    acao("perto3", 3.0, 0.8, 1.25),
-    acao("perto2", 2.0, 0.65, 1.3),
-    acao("perto1", 1.2, 0.5, 1.4),
+    acao("perto3", 3.0, 0.7, 0.75),
+    acao("perto2", 2.0, 0.6, 0.4),
+    acao("perto1", 1.2, 0.45, 0.15),
     # Protótipo da câmera presa no alvo: livre, e o personagem anda em relação a ela.
     {
         "format_version": FORMAT_VERSION,
