@@ -41,7 +41,7 @@ def luar(f, u, v, W, H):
     """crescente desenhado pixel a pixel: um círculo menos outro, mais alto; o resto da placa é furo"""
     if f in ("east", "west"):                                   # o fio visto de lado, só na altura das pontas
         y = (H - v - .5) / PPU
-        return tom(hexc(LUA), -.22) if 6 <= y <= (11.5 if f == "west" else 9.5) else None
+        return tom(hexc(LUA), -.22) if 6 <= y <= (11.5 if f == "east" else 9.5) else None
     if f not in ("north", "south"): return None
 
     def dentro(i, j):
@@ -49,7 +49,7 @@ def luar(f, u, v, W, H):
         x = (i + .5) / PPU - W / PPU / 2
         if f == "south": x = -x
         y = (H - j - .5) / PPU                                  # 0 = barriga da lua
-        topo = 12 if x > 0 else 9.8                              # a ponta esquerda (x positivo) sobe mais
+        topo = 12 if x < 0 else 9.8                              # x aqui é o do arquivo invertido: a ponta em +X do arquivo sobe mais
         return x * x + (y - 7.6) ** 2 <= 7.6 ** 2 and x * x + (y - 9.9) ** 2 > 6.6 ** 2 and y <= topo
     if not dentro(u, v): return None
     base = hexc(LUA)
