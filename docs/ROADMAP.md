@@ -234,7 +234,9 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   cabelo, tamanho e detalhes. Proposta, a confirmar: "usar a minha skin" (com cabelo e peças do povo por cima) ou "criar no Fendas" (corpo,
   pele, olhos, rosto e roupa de baixo nossos, no lugar da skin). Rosto por opções prontas, sem controles deslizantes. Tamanho só visual, faixa
   estreita: o `scale` do cliente pode ler uma propriedade; caixa de acerto, alcance e câmera não mudam (a escala é só leitura na API estável).
-  Prévia: o próprio personagem, com a câmera de frente. Troca depois no Ferreiro. Fazer piloto com um povo antes dos outros.
+  Prévia: o próprio personagem, com a câmera de frente. Troca depois no Ferreiro. Decisões do Luis (2026-12-23): manter os dois caminhos,
+  com "criar no Fendas" marcado como recomendado (mais controle de design, consistência e animações); tamanho só visual; piloto com o
+  Shadar-kai e, em seguida, o Herdeiro, que é basicamente humano e reaproveita o mesmo corpo e rosto.
 - **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
