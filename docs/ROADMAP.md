@@ -228,7 +228,7 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   Feérico e Ventano. Mudapele (pelagem) e Forjado (pedra) ficam sem. Sempre há a opção "da minha skin". Desenho no jogador, como as peças de raça e as armaduras.
   O cabelo 3D cobre o topo, os lados e a nuca da skin; franja e rosto continuam livres. Elmo fechado esconde o cabelo; coroa, tiara e véu deixam à vista.
   Oito cortes: longo solto, trança no ombro, rabo de cavalo alto, coque com mechas, curto bagunçado, chanel com franja, raspado dos lados, ondulado no ombro.
-  Todas as cores, inclusive as de fantasia, livres para todos os povos. Mais cortes e mais personalização ficam para uma atualização futura (decisão do Luis: por ora, só o básico).
+  Todas as cores, inclusive as de fantasia, livres para todos os povos. Concepts aprovados pelo Luis (2026-12-23): `docs/concept/folha_cabelos.jpg`. Mais cortes e mais personalização ficam para uma atualização futura (decisão do Luis: por ora, só o básico).
   Corte e cor separados. Fluxo: concept, escolha, modelagem. Entra depois dos vestidos, na mesma tela da escolha de corpo.
 - **Falta na 0.13:** espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
