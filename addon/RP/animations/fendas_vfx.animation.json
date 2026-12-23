@@ -2308,6 +2308,27 @@
      "scale": "query.life_time * 992 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
     }
    }
+  },
+  "animation.fendas.vfx_tiro_estrela": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "deita": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "voa": {
+     "position": [
+      0,
+      "query.life_time * 1120",
+      0
+     ],
+     "scale": "query.life_time * 1120 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
+    }
+   }
   }
  }
 }

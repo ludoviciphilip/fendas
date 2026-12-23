@@ -935,6 +935,14 @@ for _n, (_v, _l, _c) in VOO.items():
         anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
               "voa": {"position": [0, _anda, 0], "scale": f"{_anda} < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}})
 
+# Flecha Estelar: a estrela voa pela mira, cabeça na frente e cauda atrás (a "estrela" comum cai do céu e só serve com a posição no chão)
+VOO["estrela"] = (70, 22, 66)
+EFEITOS["tiro_estrela"] = dict(quadros=[cometa(seed=160 + i)[0].transpose(Image.FLIP_TOP_BOTTOM) for i in range(5)], laco=18, tam=(32, 96), dura=17, longo=True, bones=[
+    RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}, {"name": "voa", "parent": "deita", "pivot": [0, 0, 0]}]
+    + [pe(f"p{i}", 22, 66, 32, 96, i * 60, pai="voa") for i in range(3)],
+    anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
+          "voa": {"position": [0, "query.life_time * 1120", 0], "scale": "query.life_time * 1120 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}})
+
 
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)

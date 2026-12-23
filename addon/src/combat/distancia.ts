@@ -330,7 +330,7 @@ hurtHooks.push((ev) => {
   const alvo = ev.hurtEntity;
   system.run(() => {
     if (!alvo.isValid) return;
-    vfx(alvo.dimension, "estrela", meio(alvo), { x: 0, y: 0, z: 1 }, { tam: 0.8 });
+    vfx(alvo.dimension, "estrela", alvo.location, { x: 0, y: 0, z: 1 }, { tam: 0.8 });
     sound(alvo.dimension, "block.amethyst_block.chime", alvo.location, 1, 1.5);
   });
 });

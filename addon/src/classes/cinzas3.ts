@@ -11,7 +11,7 @@ import { launch } from "../combat/projectiles";
 import { getRT } from "../combat/state";
 import { flash } from "../core/light";
 import { RGBA, add, dealDamage, enemiesNear, fx, line, living, mul, norm, now, sound, sub, up } from "../core/util";
-import { vfx } from "../core/vfx";
+import { vfx, voa } from "../core/vfx";
 import { ehForte } from "../realm/faixas";
 
 const VENTO: RGBA = [0.62, 0.95, 0.86, 1];
@@ -63,7 +63,8 @@ def({
       const dir = aimDir(p);
       const o = olho(p, dir);
       const L = rayReach(p, o, dir, 32);
-      vfx(dim, "estrela", o, dir, { tam: 1.2 });
+      // a estrela voa pela linha do tiro, e cada um leva o dano quando ela passa por ele
+      const fim = voa(dim, "estrela", o, add(o, mul(dir, L)), 1.2);
       vfx(dim, "onda_ceu", o, dir, { tam: 0.8 });
       for (let k = 2; k < L; k += 7) vfx(dim, "broca_aco", add(o, mul(dir, k)), dir, { tam: 0.8 });
       line(dim, "fendas:streak", o, add(o, mul(dir, L)), 1, { color: ASTRO, dir, radius: 2, size: 0.24, life: 0.4 });
@@ -72,11 +73,18 @@ def({
       sound(dim, "random.bow", o, 1, 0.5);
       sound(dim, "item.trident.riptide_3", o, 0.7, 1.4);
       for (const e of enemiesAlong(dim, o, dir, L, 1.1)) {
-        if (!dealDamage(e, d, p, "magic", "distancia")) continue;
-        if (living(e)) addPostureExt(e, 45);
-        empurra(e, dir, 1, 0.25);
-        vfx(dim, "estrela", peito(e), dir, { tam: 0.9 });
-        fx(dim, "fendas:burst", peito(e), { color: ASTRO, count: 24, speed: 7, size: 0.1 });
+        const v = sub(peito(e), o);
+        depois(p, Math.max(1, Math.round(fim * Math.min(1, Math.hypot(v.x, v.y, v.z) / Math.max(1, L)))), () => {
+          if (!living(e)) return;
+          const q = peito(e), c = chao(dim, e.location);
+          if (!dealDamage(e, d, p, "magic", "distancia")) return;
+          vfx(dim, "estrela", c, dir, { tam: 0.9 });
+          vfx(dim, "onda_ceu", up(c, 0.06), CEU, { tam: 0.9 });
+          fx(dim, "fendas:burst", q, { color: ASTRO, count: 24, speed: 7, size: 0.1 });
+          if (!living(e)) return;
+          addPostureExt(e, 45);
+          empurra(e, dir, 1, 0.25);
+        });
       }
       try {
         p.applyKnockback({ x: -dir.x * 0.5, z: -dir.z * 0.5 }, 0.05);
@@ -256,7 +264,7 @@ def({
         }
       }
       if (mordidas < 5 && n < 90) return depois(p, 1, () => passo(n + 1));
-      vfx(dim, "estrela_sangue", q, dir, { tam: 0.8 });
+      vfx(dim, "estrela_sangue", chao(dim, q), dir, { tam: 0.8 });
     };
     depois(p, 1, () => passo(1));
     return true;
@@ -295,7 +303,7 @@ def({
           const c = chao(dim, q);
           vfx(dim, "pilar_sangue", c, CEU, { tam: 1.1 });
           vfx(dim, "onda_sangue", up(c, 0.08), CEU, { tam: 1.6 });
-          vfx(dim, "estrela_sangue", q, dir, { tam: 1.4 });
+          vfx(dim, "estrela_sangue", c, dir, { tam: 1.4 });
           fx(dim, "fendas:burst", q, { color: SANGUE, count: 46, speed: 10, size: 0.13 });
           fx(dim, "fendas:shards", q, { color: OURO, count: 24, speed: 9, size: 0.12 });
           flash(dim, q, 15, 6);

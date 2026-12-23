@@ -3185,6 +3185,28 @@
    "textures": [
     "Array.q[math.mod(math.floor(query.life_time * 18), 7)]"
    ]
+  },
+  "controller.render.fendas_vfx_tiro_estrela": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.mod(math.floor(query.life_time * 18), 5)]"
+   ]
   }
  }
 }
