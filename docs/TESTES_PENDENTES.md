@@ -300,7 +300,7 @@ Katanas: `/fendas:arsenal` (entrega também todas as especiais). Cinzas da katan
 "ficou tudo EXCELENTE!!!" Aprovação geral da lista que recebeu: cortes à frente, chama da Goela, projéteis, Órgão, primeira pessoa e Flecha Estelar.
 Ele não comentou item por item. A falha única da Flecha Estelar no teste automático (1 de 3) segue sem causa conhecida.
 
-## 0.13.40: vestidos e escolha de corpo (ainda não publicada)
+## 0.13.40: vestidos e escolha de corpo (no servidor de teste desde 23/12, 17h30)
 - [ ] Penitente (`/fendas:armaduras catedral f`) andando, correndo e agachando: a saia abre fresta, treme ou parece torta?
 - [ ] Samurai, Sol Morto e Guardiã do Inverno: o mesmo, porque também usam panos finos inclinados.
 - [ ] Vestidos longos: a passada curta parece natural? A perna atravessa o pano?
