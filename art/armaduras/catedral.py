@@ -135,7 +135,7 @@ def monta(A):
     p("elmo", "head", (-5, 23.8, -5), (-3.9, 29, -3.9), mar3)                      # colunas da frente
     p("elmo", "head", (-4.8, 31.9, -4.8), (-3.3, 34.6, -3.3), mar)                 # pináculos da frente
     p("elmo", "head", (-4.35, 34.6, -4.35), (-3.75, 36.8, -3.75), mar3)
-    p("elmo", "head", (-4.7, 31.9, 3.2), (-3.2, 34, 4.7), mar2)                    # pináculos de trás
+    p("elmo", "head", (-4.55, 31.9, 3.2), (-3.2, 34, 4.55), mar2)                    # pináculos de trás
     c("elmo", "head", (-4.7, 31.7, -4.7), (4.7, 32.5, 4.7), oiro)                  # cornija
     # frontão: triângulo em degraus com rosácea
     GABLE = ["    OO    ", "   OoOo   ", "  OomsoO  ", " OomjjmoO ", "OomsjjsmoO", "OmmsjjsmmO"]
@@ -165,11 +165,11 @@ def monta(A):
     p("peito", "rightArm", (-9.5, 24.4, -2.9), (-4.9, 25.3, 2.9), mar3)
     p("peito", "rightArm", (-8.9, 25.3, -2.2), (-5, 26.1, 2.2), mar)
     p("peito", "rightArm", (-5.6, 22, -3.6), (-4.85, 26.5, 3.6), oiro)             # borda alta junto do elmo
-    p("peito", "rightArm", (-10.4, 19.8, -3.6), (-4.4, 20.7, 3.6), oiro)
+    p("peito", "rightArm", (-10.4, 19.8, -3.75), (-4.4, 20.7, 3.75), oiro)
     p("peito", "rightArm", (-8.3, 18, -4.05), (-4, 24.2, -3.55), vitral(VITRALP))
     p("peito", "rightArm", (-7.7, 18.4, -3.6), (-4.1, 22, -2.9), mar2)             # caixilho atrás do vitral
     p("peito", "rightArm", (-9, 18.2, -2.7), (-4, 19.9, 2.7), mar2)
-    p("peito", "rightArm", (-8.5, 16.6, -2.4), (-3.7, 18.3, 2.4), junta)
+    p("peito", "rightArm", (-8.5, 16.6, -2.4), (-3.82, 18.3, 2.4), junta)
     p("peito", "rightArm", (-9.7, 16.3, -2.9), (-7.8, 18.4, 2.9), oiro)            # cotoveleira
     TRI = ["OOOOOOOO", "mOooooOm", "mmOmmOmm", "mmmOOmmm", "mmmmmmmm"]
     p("peito", "rightArm", (-9, 12.6, -2.7), (-3.7, 16.8, 2.7), por(mar, west=desenho(TRI, CORES)))

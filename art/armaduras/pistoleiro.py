@@ -60,7 +60,7 @@ def monta(A):
         c("elmo", "head", (-x, y, z0), (x, y + .8, z1), aba)
     c("elmo", "head", (-3.8, 31.3, -3.6), (3.8, 34.6, 3.8), c1)                   # copa
     c("elmo", "head", (-3, 34.6, -2.8), (3, 35.4, 3), c3)
-    c("elmo", "head", (-4, 31.3, -3.8), (4, 32.3, 4), couro(CP, LE))              # fita
+    c("elmo", "head", (-4, 31.45, -3.8), (4, 32.45, 4), couro(CP, LE))              # fita
     fio = desenho(["OOOOOOOO"] + ["cccccccc"] * 4 + ["dddddddd"] * 2, CORES)
     borda = por(c2, north=fio, south=fio, east=fio, west=fio, up=liso(LE, False))
     # abas dos lados: abrem atrás e fecham no bico da frente
@@ -77,6 +77,7 @@ def monta(A):
     p("peito", "body", (-6, 23.2, -3.2), (-4.75, 26.2, 1.5), c1, [0, 0, 14], [-4.9, 23.4, -.8])        # gola erguida
     c("peito", "body", (-5.2, 22.6, 2.55), (5.2, 25.4, 4.7), c3)
     c("peito", "body", (-4.6, 17, 2.45), (4.6, 23, 3.2), c1)                      # pelerine das costas
+    c("peito", "body", (-5.6, 18.3, 3.35), (5.6, 19.6, 3.9), couro(CE, LE), [0, 0, -40], [0, 18.9, 3.6])   # alça nas costas
     # cinturão, fivela e corrente
     c("peito", "body", (-4.9, 13.3, -3.7), (4.9, 15, 3.3), couro(CP, LE))
     fivela = desenho(["OOOOOO", "Oeeeeo", "OekOoo", "Oekkeo", "Oooooo", "oooooo"], CORES)
@@ -101,9 +102,9 @@ def monta(A):
     p("peito", "rightArm", (-9.9, 23.7, -3.5), (-7.9, 25, 3.5), chapa(5))
     p("peito", "rightArm", (-7.6, 23.9, -3.4), (-5.7, 25.2, 3.4), chapa(6))
     # ---- mangas: cotovelo de latão, punho largo e luva
-    p("peito", "rightArm", (-8.6, 15.8, -2.5), (-3.7, 19.4, 2.5), c2)
+    p("peito", "rightArm", (-8.6, 15.8, -2.5), (-3.85, 19.4, 2.5), c2)
     p("peito", "rightArm", (-9.1, 16.6, -2), (-8, 19, 2), chapa(7))
-    p("peito", "rightArm", (-9, 12.8, -2.9), (-3.72, 16.4, 2.9), c1)
+    p("peito", "rightArm", (-9, 12.8, -2.9), (-3.95, 16.4, 2.9), c1)
     p("peito", "rightArm", (-9.3, 15, -3.1), (-3.75, 15.9, 3.1), couro(CP, LC))
     p("peito", "rightArm", (-8.5, 11.5, -2.35), (-3.9, 13, 2.35), couro(CE))
     # ---- calça escura, coldre e aba longa do sobretudo (aberta na frente)
@@ -111,10 +112,10 @@ def monta(A):
     c("calca", "rightLeg", (-4.2, .4, -2.35), (.15, 12.1, 2.35), pn)
     c("calca", "leftLeg", (-.15, .4, -2.3), (4.2, 12.05, 2.3), pn)
     p("calca", "saia_r", (-4.9, 6.6, -3.2), (-1.7, 13, -2.6), c1)                 # frentes
-    p("calca", "saia_r", (-5.3, 3.4, -3.5), (-1.9, 7, -2.6), c3)                  # barra dobrada
+    p("calca", "saia_r", (-5.3, 3.4, -3.5), (-1.9, 7, -2.45), c3)                  # barra dobrada
     p("calca", "saia_r", (-2.2, 6.8, -3.5), (-1.45, 13, -3), c3)                  # debrum
     p("calca", "saia_r", (-5.6, 4.6, -2.7), (-4.5, 13.1, 2.7), c2, [0, 0, -7], [-4.6, 13.1, 0])
-    p("calca", "saia_r", (-5, 3.6, 2.55), (-.15, 13, 3.4), rasgado(c1, 2, 4, 3))  # costas
+    p("calca", "saia_r", (-5, 3, 2.55), (-.15, 13, 3.4), rasgado(c1, 2, 4, 3))  # costas
     p("calca", "saia_r", (-5.9, 9, -2), (-5.2, 12.4, 1.6), chapa(8), [0, 0, -7], [-4.6, 13.1, 0])
     c("calca", "saia_r", (-6.1, 7.6, -1.4), (-5.4, 9, .6), lat, [0, 0, -7], [-4.6, 13.1, 0])     # cabo da pistola
     # ---- botas altas com tiras e solado

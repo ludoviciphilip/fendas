@@ -66,11 +66,11 @@ FOCINHO = ["cccccccccc",
            "eoooooooee"]
 
 
-COSTAS = ["vvvvvvvvv", "ooooooooo", "vvvvvvvvv", "vvvvvvvvv", "ooooooooo", "vvvvvvvvv", "vvvvvvvvv", "vooooooov", "vvvvvvvvv", "vvvvvvvvv", "vvvvvvvvv"]
+NUCA = ["vvvvvvvvvvvv", "kvvvvvvvvvvk", "vkvvvvvvvvkv", "vvkvvvvvvkvv", "kvvkvvvvkvvk", "vkvvkvvkvvkv", "vvkvvkkvvkvv", "vvvkvvvvkvvv", "vvvvkvvkvvvv", "vvvvvkkvvvvv"]
 
 
 def capa(cor, semente, fundo):
-    base = pano(cor, 6, semente)
+    base = placa(cor, semente=semente)
     def p(f, u, v, W, H):
         col = base(f, u, v, W, H)
         if v > H * .55 and acaso("k", semente, u // 2, v // 2) < .25: col = tom(col, -.3)
@@ -81,7 +81,7 @@ def capa(cor, semente, fundo):
 def monta(A):
     c, p = A.caixa, A.par
     # ---- capuz de escamas com o rosto no escuro
-    c("elmo", "head", (-4.4, 23.9, -4.35), (4.4, 32.3, 4.4), por(e2, north=negro, up=e1, south=e1))
+    c("elmo", "head", (-4.4, 23.9, -4.35), (4.4, 32.3, 4.4), por(e2, north=negro, up=e1, south=desenho(NUCA, {"v": V, "k": VE})))
     # crânio: calota, arco das órbitas e focinho em degraus
     c("elmo", "head", (-4.9, 29.6, -5), (4.9, 33.4, 2), por(o1, north=desenho(TESTA, CORES), east=desenho(ORBITA, CORES), west=desenho([l[::-1] for l in ORBITA], CORES)))
     c("elmo", "head", (-3.4, 33.4, -3.6), (3.4, 34.3, 2.6), o3)
@@ -93,28 +93,26 @@ def monta(A):
     c("elmo", "head", (-2.55, 27.4, -10.05), (2.55, 28.6, -9.6), por(vazio, north=cima, south=cima))
     p("elmo", "head", (-3.15, 27.5, -9.4), (-2.7, 28.8, -5), por(vazio, east=cima_l, west=cima_l))
     # mandíbula: ramos laterais, queixo à frente e dentes para cima
-    p("elmo", "head", (-5.1, 23.9, -5.6), (-3.7, 26.2, .8), o1)
+    p("elmo", "head", (-5.1, 23.75, -5.6), (-3.7, 26.2, .8), o1)
     p("elmo", "head", (-3.9, 23.3, -8.4), (-2.5, 25.1, -5), o2)
     c("elmo", "head", (-2.8, 23.1, -9.2), (2.8, 24.7, -8.1), o3)
     c("elmo", "head", (-2.6, 24.6, -9.05), (2.6, 25.8, -8.6), por(vazio, north=baixo, south=baixo))
     p("elmo", "head", (-3.5, 24.9, -8.3), (-3.05, 26, -5.4), por(vazio, east=baixo_l, west=baixo_l))
-    c("elmo", "head", (-3.8, 30.4, 2.1), (3.8, 33, 4.9), o2)                     # nuca do crânio
-    # ---- chifres grossos em degraus, para cima e para trás; um par menor de lado
-    p("elmo", "head", (-5.4, 31.8, -1.6), (-3.2, 34.6, .8), o2)
-    p("elmo", "head", (-6.6, 33.8, -.4), (-4.6, 36.6, 1.6), o1)
-    p("elmo", "head", (-7.4, 35.8, .8), (-5.9, 38.6, 2.4), o1)
-    p("elmo", "head", (-7.8, 38.1, 2), (-6.8, 40.6, 3.1), o3)
+    c("elmo", "head", (-3.8, 31.8, 2.1), (3.8, 33, 4.9), o2)                     # nuca do crânio
+    # ---- chifres grossos em degraus, varridos para trás; um par menor de lado
+    p("elmo", "head", (-5.4, 31.8, -1.6), (-3.2, 34.6, 1.2), o2)
+    p("elmo", "head", (-6.4, 33.6, .4), (-4.5, 36.2, 3.2), o1)
+    p("elmo", "head", (-7.1, 35.4, 2.4), (-5.6, 37.8, 5.2), o1)
+    p("elmo", "head", (-7.6, 37.2, 4.4), (-6.5, 39.2, 7.2), o3)
+    p("elmo", "head", (-7.8, 38.8, 6.4), (-6.9, 40.2, 8.8), o3)
     p("elmo", "head", (-8.6, 29.6, .8), (-4.6, 31.1, 2.4), o2, [0, 18, -14], [-4.8, 30.4, 1.4])
     # ---- tronco: escamas, esterno e costelas
-    c("peito", "body", (-4.4, 13.2, -2.5), (4.4, 24.1, 2.5), por(e1, north=e2, south=desenho(COSTAS, CORES, base=e1)))
+    c("peito", "body", (-4.4, 13.2, -2.5), (4.4, 24.1, 2.5), por(e1, north=e2))
     c("peito", "body", (-.9, 16.6, -3.8), (.9, 23.4, -2.9), o3)
     for y, x, g in ((22.1, 4.8, 8), (20.3, 4.7, 5), (18.5, 4.3, 2), (16.9, 3.5, -2)):
         p("peito", "body", (-x, y, -3.35), (-.7, y + 1.05, -2.45), o1, [0, 0, -g], [-.7, y + .5, -2.9])
     c("peito", "body", (-1.9, 14, -3), (1.9, 16.4, -2.45), e3)
     c("peito", "body", (-3.6, 23.1, -3.1), (3.6, 24.3, -2.4), e2)
-    # costas: coluna de vértebras à mostra entre as duas metades da capa
-    for y, z, t in ((21.4, 4.4, o3), (18.4, 4.1, o1), (15.4, 3.8, o3)):
-        c("peito", "body", (-1.1, y, 2.45), (1.1, y + 2.2, z), t)
     # cinto de osso
     c("peito", "body", (-4.9, 12.5, -3.2), (4.9, 14, 3.2), por(o2, north=o1))
     c("peito", "body", (-1.4, 11.2, -4), (1.4, 13.8, -3.1), o3)
@@ -124,17 +122,16 @@ def monta(A):
     p("peito", "rightArm", (-10.8, 19.6, -2.9), (-8.6, 22.2, 2.9), rasgado(o1, 4, 3, 2))
     p("peito", "rightArm", (-8.6, 24.8, -1.1), (-6.6, 28.6, .9), o2, [0, 0, -24], [-7.3, 25, -.2])
     # ---- braços
-    p("peito", "rightArm", (-8.5, 17.6, -2.45), (-3.7, 21.2, 2.45), e1)
-    p("peito", "rightArm", (-8.3, 16, -2.35), (-3.72, 17.8, 2.35), liso("1c1216"))
+    p("peito", "rightArm", (-8.5, 17.6, -2.45), (-3.85, 21.2, 2.45), e1)
+    p("peito", "rightArm", (-8.3, 16, -2.35), (-3.95, 17.8, 2.35), liso("1c1216"))
     p("peito", "rightArm", (-9, 12, -2.8), (-3.7, 16.4, 2.8), e3)
     p("peito", "rightArm", (-9.5, 15.3, -3.15), (-3.75, 16.7, 3.15), o1)
     p("peito", "rightArm", (-9.3, 13.3, -3.05), (-3.75, 14.3, 3.05), o1)
     p("peito", "rightArm", (-8.8, 11.4, -2.6), (-4, 12.6, 2.6), o2)
     # ---- capa rasgada, vermelho quase preto
-    p("peito", "capa", (-6.6, 8.6, 3.3), (-1.3, 23.6, 3.9), capa("2c0c10", 1, 0))
-    c("peito", "capa", (-8.6, 2.4, 4.7), (.4, 15, 5.2), capa("33100f", 2, 11))
-    c("peito", "capa", (-.4, 3, 4.85), (8.6, 14.8, 5.35), capa("280b0e", 3, 11))
-    p("peito", "capa", (-9.6, 6, 2.8), (-6, 20, 3.45), capa("22090c", 4, 9), [0, 0, -8], [-6, 20, 3])
+    c("peito", "capa", (-6.4, 11, 2.9), (6.4, 23.6, 3.5), capa("240a0d", 1, 0))
+    c("peito", "capa", (-8.6, 2.4, 3.6), (8.6, 16, 4.15), capa("381316", 2, 11))
+    p("peito", "capa", (-9.6, 4, 2.7), (-6.2, 19, 3.25), capa("22090c", 4, 9), [0, 0, -8], [-6.2, 19, 3])
     # ---- calca: escamas, placas de osso nas ancas
     c("calca", "body", (-4.3, 11.5, -2.45), (4.3, 13, 2.45), e2)
     c("calca", "rightLeg", (-4.2, .4, -2.35), (.15, 12.1, 2.35), e1)
@@ -142,7 +139,7 @@ def monta(A):
     p("calca", "saia_r", (-5.1, 8, -3.4), (-2.2, 12.8, -2.6), rasgado(o1, 4, 5, 2))
     p("calca", "saia_r", (-5.6, 9, -2.7), (-4.3, 13, 2.7), rasgado(o2, 3, 7, 2), [0, 0, -9], [-4.4, 13, 0])
     # ---- botas: joelheira, anéis de osso e garra
-    p("bota", "rightLeg", (-4.4, 0, -2.55), (-.4, 6.6, 2.55), e3)
+    p("bota", "rightLeg", (-4.4, .15, -2.55), (-.4, 6.6, 2.55), e3)
     p("bota", "rightLeg", (-4.1, 5.6, -3.9), (-.8, 8.4, -2.45), o3)
     p("bota", "rightLeg", (-4.7, 4.9, -3), (-.3, 6, 2.8), o1)
     p("bota", "rightLeg", (-4.6, 3.1, -2.9), (-.35, 4.2, 2.75), o2)

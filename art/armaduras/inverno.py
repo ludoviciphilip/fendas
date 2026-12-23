@@ -96,7 +96,7 @@ def monta(A):
     c("peito", "body", (-4.4, 13.2, -2.5), (4.4, 23, 2.5), pn)
     c("peito", "body", (-3.7, 17.8, -3.5), (3.7, 22.4, -2.4), aco)
     c("peito", "body", (-2.2, 14.6, -3.15), (2.2, 18, -2.45), aco3)
-    c("peito", "body", (-4, 17.3, -3.2), (4, 18.3, -2.4), aco2)
+    c("peito", "body", (-4, 17.3, -3.2), (4, 18.3, -2.25), aco2)
     c("peito", "body", (-4.8, 13, -3.1), (4.8, 14.9, 3.1), escuro)                # cinturão
     c("peito", "body", (-1.3, 12.7, -3.7), (1.3, 15.1, -3), aco3)
     # ---- ombros de gelo: bloco em degraus e cristais
@@ -107,7 +107,7 @@ def monta(A):
     p("peito", "rightArm", (-10.3, 22.6, .2), (-9, 27, 1.6), gelo(GC, 24), [0, 0, 45], [-9.6, 23, .9])
     p("peito", "rightArm", (-12.3, 20.8, -1), (-9.6, 22.1, .3), gelo(GC, 25), [0, 0, -14], [-9.7, 21.5, -.4])
     # ---- manga marinho, braçadeira de gelo e manopla de aço
-    p("peito", "rightArm", (-8.4, 16.5, -2.4), (-3.7, 20.4, 2.4), pn)
+    p("peito", "rightArm", (-8.4, 16.5, -2.4), (-3.85, 20.4, 2.4), pn)
     p("peito", "rightArm", (-9.1, 13.6, -2.9), (-3.7, 17.4, 2.9), por(gelo(G, 27), north=desenho(["llllllll", "lggggggl", "lgeeeegl", "lgellggl", "lgeggggl", "lggggggl", "gggggggg"], {"l": GC, "g": G, "e": GE})))
     p("peito", "rightArm", (-9.6, 17, -3.1), (-7.4, 18.4, 3.1), gelo(GC, 28))
     p("peito", "rightArm", (-10.2, 16.4, -1.8), (-9, 19, -.7), gelo(GC, 29), [0, 0, -30], [-9.4, 16.6, -1.2])

@@ -96,26 +96,27 @@ def monta(A):
     fenda = por(s3, north=desenho(FENDA, AMBAR, "yao"), up=forro, down=forro, east=forro, west=forro)
     c("peito", "body", (-3.2, 14, -3.7), (3.2, 23.2, -3.05), fenda)
     for x, de_y, ate_y, z, t in ((-1.6, 21.4, 23.9, -4.7, s2), (-1.8, 19.6, 21.6, -5.3, s1), (-2.6, 17.2, 19.8, -5.0, s2), (-1.5, 15.8, 17.4, -4.4, s4)):
-        c("peito", "body", (-6.4 if de_y > 17 else -5, de_y, z), (x, ate_y, -2.8), t)
+        c("peito", "body", (-(6.5 - (de_y % 3) * .12) if de_y > 17 else -5, de_y, z), (x, ate_y, -2.8 + (z % 1) * .2), t)
     for x, de_y, ate_y, z, t in ((1.7, 21.2, 23.8, -4.75, s1), (2.3, 19.2, 21.4, -5.25, s2), (1.7, 17, 19.4, -5.05, s1), (1, 15.6, 17.2, -4.45, s3)):
-        c("peito", "body", (x, de_y, z), (6.4 if de_y > 16.5 else 5, ate_y, -2.85), t)
+        c("peito", "body", (x, de_y, z), (6.5 - (de_y % 3) * .12 if de_y > 16.5 else 5, ate_y, -2.85 + (z % 1) * .2), t)
     # costas em três fiadas
     c("peito", "body", (-6.5, 19.8, 2.6), (6.5, 24.1, 4.6), s1)
     c("peito", "body", (-5.8, 17, 2.65), (5.8, 19.9, 5), s2)
     c("peito", "body", (-4.9, 14.2, 2.55), (4.9, 17.1, 4.2), s3)
+    c("peito", "body", (-6.9, 22.6, 4.4), (6.9, 24.6, 5.4), bronze(10))               # cinta das costas
     # cinturão de bronze
     c("peito", "body", (-5.4, 12.2, -4), (5.4, 14.6, 3.8), br)
     c("peito", "body", (-2.3, 11.6, -4.7), (2.3, 14.9, -3.9), bronze(5, 4))
     # ---- ombros: três fiadas de blocos e uma cinta de bronze
     p("peito", "rightArm", (-11.6, 20.2, -4.2), (-3.9, 23.4, 4.2), pedra(S, 10))
-    p("peito", "rightArm", (-12, 23.2, -3.9), (-7.2, 26.2, 3.9), pedra(SC, 11))
+    p("peito", "rightArm", (-12, 23.2, -3.9), (-7.05, 26.2, 3.9), pedra(SC, 11))
     p("peito", "rightArm", (-7.6, 23.3, -3.6), (-4.9, 26.8, 3.6), pedra(SE, 12))
     p("peito", "rightArm", (-11.1, 26, -3.1), (-6.2, 28.2, 3.1), pedra(S, 13))
     p("peito", "rightArm", (-12.4, 21.8, -4.6), (-7.2, 23.6, 4.6), bronze(6))
     p("peito", "rightArm", (-10.6, 18.9, -3.4), (-4.2, 20.4, 3.4), pedra(SE, 14))
     # braço fino de couro e antebraço enorme
     p("peito", "rightArm", (-8.2, 15.5, -2.4), (-3.7, 19.2, 2.4), forro)
-    p("peito", "rightArm", (-11.3, 11.6, -3.5), (-3.75, 16, 3.5), pedra(S, 15))
+    p("peito", "rightArm", (-11.3, 11.6, -3.5), (-3.9, 16, 3.5), pedra(S, 15))
     p("peito", "rightArm", (-10.4, 15.9, -3.2), (-4.4, 17, 3.2), pedra(SC, 16))
     p("peito", "rightArm", (-11.8, 14.1, -4), (-3.72, 15.5, 4), bronze(7))
     p("peito", "rightArm", (-11.6, 11.2, -3.85), (-3.74, 12.5, 3.85), bronze(8))
