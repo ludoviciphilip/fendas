@@ -1,6 +1,6 @@
 /** Vida que volta (0.13.47). A regeneração do Minecraft cura pontos fixos, feita para 20 de vida, e fica lenta demais com Vigor alto.
  *  Aqui tudo é porcentagem da vida total: descanso fora de combate, com a barra de comida cheia o bastante, e comida que cura em poucos segundos. */
-import { Player, system, world } from "@minecraft/server";
+import { ItemStack, Player, system, world } from "@minecraft/server";
 import { getRT } from "../combat/state";
 import { health, living, log } from "./util";
 
@@ -8,6 +8,23 @@ import { health, living, log } from "./util";
 export const DESCANSO = { calma: 160, fome: 14, porSegundo: 0.04, custo: 0.2 };
 /** porNutricao: fração da vida por ponto de comida (pão 5, carne 8); emLuta: quanto rende em combate; segundos: duração da cura */
 export const COMIDA = { porNutricao: 0.05, emLuta: 0.5, segundos: 6 };
+
+/** o jogo se recusa a informar a nutrição de várias comidas dele: valores do Minecraft */
+const NUTRE: Record<string, number> = {
+  apple: 4, golden_apple: 4, enchanted_golden_apple: 4, bread: 5, porkchop: 3, cooked_porkchop: 8, beef: 3, cooked_beef: 8, chicken: 2, cooked_chicken: 6,
+  mutton: 2, muttonraw: 2, cooked_mutton: 6, muttoncooked: 6, rabbit: 3, cooked_rabbit: 5, rabbit_stew: 10, cod: 2, cooked_cod: 5, salmon: 2, cooked_salmon: 6,
+  tropical_fish: 1, pufferfish: 1, carrot: 3, golden_carrot: 6, potato: 1, baked_potato: 5, poisonous_potato: 2, beetroot: 1, beetroot_soup: 6, mushroom_stew: 6,
+  suspicious_stew: 6, melon_slice: 2, sweet_berries: 2, glow_berries: 2, cookie: 2, pumpkin_pie: 8, honey_bottle: 6, dried_kelp: 1, chorus_fruit: 4, rotten_flesh: 4, spider_eye: 2,
+};
+export function nutricao(i: ItemStack): number {
+  const v = NUTRE[i.typeId.replace("minecraft:", "")];
+  if (v !== undefined && i.typeId.startsWith("minecraft:")) return v;
+  try {
+    return i.getComponent("minecraft:food")?.nutrition ?? 0;
+  } catch {
+    return 0;
+  }
+}
 
 const cura = new Map<string, { resta: number; passo: number }>();
 const gasto = new Map<string, number>();
@@ -45,8 +62,9 @@ function pulsa(p: Player) {
 }
 
 export function startSustento() {
+  world.gameRules.naturalRegeneration = false; // a daqui substitui a do jogo, que gasta fome à parte
   world.afterEvents.itemCompleteUse.subscribe((ev) => {
-    const n = ev.itemStack.getComponent("minecraft:food")?.nutrition ?? 0;
+    const n = nutricao(ev.itemStack);
     if (n > 0) comeu(ev.source, n);
   });
   world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity instanceof Player && ferido.set(ev.hurtEntity.id, system.currentTick)));

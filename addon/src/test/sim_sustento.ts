@@ -3,7 +3,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { applyVigor, getRT } from "../combat/state";
 import { getData } from "../core/data";
-import { comeu, sustentoTeste } from "../core/sustento";
+import { comeu, nutricao, sustentoTeste } from "../core/sustento";
 import { health, log } from "../core/util";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -18,10 +18,16 @@ async function run() {
   const p = spawnSimulatedPlayer({ dimension: dim, x: X, y: Y, z: Z }, "Cacador77", GameMode.Survival) as unknown as Player;
   try {
     await wait(40);
-    p.addEffect("health_boost", 200000, { amplifier: 8, showParticles: false });
-    await wait(10);
+    // pelo Vigor, e não por efeito solto: o mod recalcula o bônus e tiraria o efeito
+    getData(p).bonus.vig = 18;
+    getRT(p).vigorApplied = -1;
+    applyVigor(p);
+    await wait(20);
     const h = () => health(p)!, fome = p.getComponent("minecraft:player.hunger")!, sat = p.getComponent("minecraft:player.saturation")!;
-    check("boneco com 56 de vida", h().effectiveMax === 56, h().effectiveMax);
+    const M = h().effectiveMax;
+    const pct = (v: number) => (100 * v) / M;
+    check("boneco com mais de 50 de vida", M > 50, M);
+    check("regeneração do jogo desligada", !world.gameRules.naturalRegeneration);
     const mede = async (vida: number, f: number, luta: boolean, t: number, come = 0) => {
       sustentoTeste.zera(p);
       h().setCurrentValue(vida);
@@ -36,19 +42,19 @@ async function run() {
       return h().currentValue - vida;
     };
     const so = await mede(24, 13, false, 200);
-    log("[simsustento] só o Minecraft, 10 s, fome 13:", so.toFixed(1));
+    check("com pouca comida na barra, nada volta sozinho", Math.abs(so) < 1, so.toFixed(1));
     const desc = await mede(24, 20, false, 200);
-    check("descanso cura uns 40% em 10 s, acima de 20 de vida", desc > 19 && desc < 30, `${desc.toFixed(1)} de 56, fome ${fome.currentValue}`);
+    check("descanso cura uns 40% em 10 s, acima de 20 de vida", pct(desc) > 34 && pct(desc) < 45, `${desc.toFixed(1)} de ${M}, fome ${fome.currentValue}`);
     const tudo = await mede(2, 20, false, 700);
-    check("descanso enche a vida toda", h().currentValue === 56, `${tudo.toFixed(1)}, fome ${fome.currentValue}`);
-    const luta = await mede(24, 13, true, 200);
+    check("descanso enche a vida toda", h().currentValue === M, `${tudo.toFixed(1)}, fome ${fome.currentValue}`);
+    const luta = await mede(24, 20, true, 200);
     check("em combate não há descanso", luta < 3, luta.toFixed(1));
     const carne = await mede(24, 13, false, 140, 8);
-    check("carne cura uns 40% da vida", carne > 21 && carne < 26, carne.toFixed(1));
+    check("carne cura uns 40% da vida", pct(carne) > 37 && pct(carne) < 43, carne.toFixed(1));
     const carneLuta = await mede(24, 13, true, 140, 8);
-    check("carne em combate rende a metade", carneLuta > 10 && carneLuta < 14, carneLuta.toFixed(1));
-    const n = ["bread", "cooked_beef", "golden_carrot", "apple"].map((i) => new ItemStack(`minecraft:${i}`, 1).getComponent("minecraft:food")?.nutrition ?? 0);
-    check("o jogo informa quanto cada comida alimenta", n.every((v) => v > 0), n.join("/"));
+    check("carne em combate rende a metade", pct(carneLuta) > 17 && pct(carneLuta) < 23, carneLuta.toFixed(1));
+    const n = ["bread", "cooked_beef", "golden_carrot", "apple"].map((i) => nutricao(new ItemStack(`minecraft:${i}`, 1)));
+    check("cada comida tem seu valor", n.every((v) => v > 0), n.join("/"));
     sustentoTeste.zera(p);
     h().setCurrentValue(10);
     fome.setCurrentValue(10);
