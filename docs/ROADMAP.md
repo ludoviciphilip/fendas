@@ -173,13 +173,19 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
 - **Arco (pedido do Luis, 2026-12-23):** rework com modelos 3D novos, tipos novos de arco e flecha que vai no alvo quando a mira estiver presa.
 - **Mais Cinzas de Guerra (pedido do Luis, 2026-12-23):** variedade para montar o próprio estilo, mantendo as que só servem em certos tipos de arma.
   Hoje: 3 servem em qualquer arma corpo a corpo, 1 só em espada, 1 só em maça, 1 só em lança e 1 só em arco. Machado, adaga, alabarda e
-  tridente não têm nenhuma exclusiva. Proposta, ainda sem aprovação:
+  tridente não têm nenhuma exclusiva. Lista aprovada pelo Luis em 2026-12-23. Uma Cinza gravada por vez; trocar devolve a antiga:
   - Qualquer arma: Passo Fantasma (atravessa o inimigo e corta pelas costas), Grito de Guerra (fortalece o grupo), Contra-Golpe (postura que devolve o ataque).
   - Machado: Machado Giratório (arremessa e volta), Fúria do Lenhador (mais dano a cada acerto seguido).
   - Adaga: Dança das Sombras (cortes de vários lados), Marca do Carrasco (marca que explode ao ser acertada pelas costas).
   - Alabarda: Lua Cheia (varredura enorme), Salto do Dragão (sobe e crava).
   - Espada: Corte Lunar (lâmina que voa). Maça: Sino Quebrado (onda que atordoa). Lança: Mil Estocadas. Tridente: Maré Alta.
-  - Arco: Flecha Estelar (carregada, atravessa tudo), Leque de Flechas, Flecha-Âncora (prende no chão).
+  - Arco: Flecha Estelar (carregada, atravessa tudo), Leque de Flechas, Flecha-Âncora (prende no chão). O Luis quer mais opções que as outras
+    armas, com a variedade dos arqueiros de Fate, para dar uma build de Arqueiro (não é origem nova). Definir as extras no rework do arco.
+  - Katana: Cinzas próprias; incluir um caminho que escala com Inteligência, para o samurai mago (referência do Luis: Moonveil, de Elden Ring).
+  - Ordem: Cinzas corpo a corpo, katana com as dela, arco com as dele.
+- **Armaduras (pedido do Luis, 2026-12-23):** rework das atuais e várias novas, detalhadas e bonitas (fashion souls), algumas com habilidade única.
+- **Atributos e dano (dúvida do Luis, 2026-12-23):** medido, o atributo aumenta o dano, mas pouco: espada de ferro 4,3 com Força 3, 4,9 com 10,
+  5,7 com 20 e 6,5 com 40. O número na descrição do item é do Minecraft e não muda. A decidir: curva mais forte só para armas e dano real na tela.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
