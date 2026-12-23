@@ -14,7 +14,7 @@ import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { registerStructureType, structureSites, forceGenerateStructure } from "./placement";
 import { spawnMob, rewardItems } from "../realm/mobs";
 import { ABILITIES } from "../classes/abilities";
-import { makeAsh, makeScroll, SKILLS } from "../build/memory";
+import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
 import { CUSTOM_WEAPONS } from "../build/scaling";
 import { buildLayout } from "./estruturas";
 import { acenderVila, reforcarLuzes } from "./atmosfera";
@@ -171,10 +171,30 @@ function bossTick() {
   if (dirty) worldSet("dungeon_boss_state", states);
 }
 
+/** Onde se acha cada arma especial: chefe da área -> armas que ele guarda (0.13.34). Toda arma de PROPRIAS mora em um só lugar. */
+export const LAR_ESPECIAIS: Record<string, string[]> = {
+  guardiao_gelo: ["fendas:ceifa_inverno", "fendas:gale_spear", "fendas:noctambula"],
+  devorador_selva: ["fendas:rosa_negra", "fendas:asa_osso", "fendas:runic_axe"],
+  verme_dunas: ["fendas:espinha_dragao", "fendas:punho_colosso"],
+  cleriga_corrompida: ["fendas:orgao", "fendas:coral_abissal", "fendas:dawn_mace"],
+  rei_sitiado: ["fendas:celeste_sword", "fendas:estilhaco"],
+  capitao_bandido: ["fendas:goela_fornalha"],
+};
+const CHANCE_ESPECIAL = 0.35;
+/** primeira vitória no lugar: garantida; depois, por sorte. Não repete enquanto faltar alguma. */
+export function especialDe(kind: string, ganhas: string[], R: { next(): number }): string | undefined {
+  const lar = LAR_ESPECIAIS[kind];
+  if (!lar) return undefined;
+  if (lar.some((id) => ganhas.includes(id)) && R.next() >= CHANCE_ESPECIAL) return undefined;
+  const faltam = lar.filter((id) => !ganhas.includes(id));
+  const de = faltam.length ? faltam : lar;
+  return de[Math.min(de.length - 1, Math.floor(R.next() * de.length))];
+}
+
 function randomRareReward(R: ReturnType<typeof rng>): ItemStack {
   const roll = R.next();
   if (roll < 0.35) {
-    const ids = Object.keys(CUSTOM_WEAPONS);
+    const ids = Object.keys(CUSTOM_WEAPONS).filter((id) => !propriaDe(id)); // as especiais têm lugar próprio
     return new ItemStack(R.pick(ids), 1);
   } else if (roll < 0.7) {
     const artIds = Object.keys(SKILLS).filter((id) => SKILLS[id].art);
@@ -205,7 +225,17 @@ function startBossDeathHook() {
       const players = playersNear(theDim, loc, 28);
       const R = rng((hashStr(id) ^ now()) >>> 0);
       for (const p of players) {
-        rewardItems(p, [randomRareReward(rng((hashStr(id + p.id) ^ now()) >>> 0))]);
+        const Rp = rng((hashStr(id + p.id) ^ now()) >>> 0);
+        const premio = [randomRareReward(Rp)];
+        const dados = getData(p);
+        const arma = especialDe(site.kind, dados.especiais ?? [], Rp);
+        if (arma) {
+          premio.push(new ItemStack(arma, 1));
+          if (!dados.especiais?.includes(arma)) (dados.especiais ??= []).push(arma);
+          markDirty(p);
+          msg(p, `§6Arma especial: §f${CUSTOM_WEAPONS[arma].name}`);
+        }
+        rewardItems(p, premio);
         try {
           showTitle(p, "§6Área conquistada", { subtitle: `§7${site.label} derrotado — a área poderá ser refeita em alguns dias`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
         } catch {}

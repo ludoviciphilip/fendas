@@ -68,6 +68,8 @@ export interface PlayerData {
   // v0.11 — dungeons/castelos (world/dungeons.ts, world/castles.ts): ids de sítios já
   // descobertos (showTitle "NOVA ÁREA DESCOBERTA" uma vez), para o Diário listar depois.
   discoveries?: string[];
+  /** armas especiais já ganhas de chefes de área */
+  especiais?: string[];
   /** v0.11: partículas ambiente de bioma (world/ambient.ts) ligadas/desligadas em Opções */
   ambient?: boolean;
   /** conversas na janela padrão do Minecraft em vez da tela do Fendas (Opções) */

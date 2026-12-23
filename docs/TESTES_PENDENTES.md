@@ -250,3 +250,20 @@ Chamar com `/fendas:invocar rei_sitiado` num lugar aberto e plano, ou ir ao Cast
 - [ ] Voo da Andorinha e Arpão: o deslocamento é liso? A câmera incomoda?
 - [ ] Ciclone Rubro e Moinho de Aço em primeira pessoa: dá para enxergar?
 - [ ] Em grupo: Estandarte, Abraço da Maré e Racha-Couraça ajudam os amigos.
+
+## 0.13.33: katana
+Katanas: `/fendas:arsenal` (entrega também todas as especiais). Cinzas da katana: `/fendas:cinzas katana`.
+- [ ] Postura, três cortes, finalizador, corrida e carregado (saque longo): o peso está bom? O rastro acompanha a lâmina?
+- [ ] Em primeira pessoa: a katana aparece inteira e não tapa a tela?
+- [ ] As seis Cinzas, uma a uma. A que apara devolve flechas de verdade?
+- [ ] Noctâmbula com um personagem de Inteligência: a técnica parece de mago com katana?
+
+## 0.13.34: arsenal
+`/fendas:arsenal` entrega tudo e libera requisitos até sair. Técnica: botão direito mirando o chão ou o inimigo; no arco e no Órgão, agachar + usar.
+- [ ] Silhueta de cada arma na mão, em primeira e em terceira pessoa. Alguma grande demais, escura demais ou torta?
+- [ ] Técnicas: Rosa Negra, Goela da Fornalha (dá para virar o sopro?), Estilhaço do Espelho, Ceifadora do Inverno, Punho do Colosso.
+- [ ] Técnicas: Espinha do Dragão, Coral Abissal, Asa e Osso, Órgão da Catedral.
+- [ ] Órgão: as notas ficam agradáveis ou cansam?
+- [ ] Tridente comum: agora usa os golpes da lança. Arremessar continua funcionando?
+- [ ] Vencer o chefe de uma dungeon, forte ou castelo: vem uma arma especial na primeira vez?
+- [ ] Peso no Switch 2 e com amigos, com várias técnicas ao mesmo tempo.

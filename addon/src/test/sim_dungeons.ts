@@ -8,7 +8,7 @@ import { BlockVolume, Dimension, Entity, GameMode, Player, Vector3, system, worl
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { living, log } from "../core/util";
 import { forceGenerateStructure, clearForceSites } from "../world/placement";
-import { bossSiteIdForTag, bossSiteNearXZ, chestCountNear, isBossConquered } from "../world/dungeons";
+import { LAR_ESPECIAIS, bossSiteIdForTag, bossSiteOf, bossSiteNearXZ, chestCountNear, isBossConquered } from "../world/dungeons";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -220,6 +220,8 @@ export async function runSimDungeon(): Promise<void> {
             const itemsAfter = after.length;
             log(`[dungeon] ${type} inventário antes=[${before.join(",")}] depois=[${after.join(",")}]`);
             check(`${type}: recompensa entregue ao matar o chefe`, itemsAfter > itemsBefore, `${itemsBefore} -> ${itemsAfter}`);
+            const lar = LAR_ESPECIAIS[bossSiteOf(siteId)?.kind ?? ""] ?? [];
+            check(`${type}: primeira vitória entrega uma arma especial do lugar`, after.some((s) => lar.some((id) => s.includes(id))), lar.join(" "));
             await wait(5);
             check(`${type}: estado "conquistado" marcado para a área`, isBossConquered(siteId), siteId);
           }
