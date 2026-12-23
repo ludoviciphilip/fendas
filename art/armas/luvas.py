@@ -154,32 +154,32 @@ def monta(A, material="ferro"):
             ini = anda(anda(fim, antes, vao / 2), ang, vao / 2)
             meio = tuple((a + b) / 2 for a, b in zip(antes, ang))
             peca(anda(fim, meio, -.25), meio, vao + .5, larg - .4, esp - .45, junta)
-            fim, antes = peca(ini, ang, comp, larg, esp, falange(material, i == 2)), ang
+            fim, antes = peca(ini, ang, comp, larg - (.2 if i == 1 else 0), esp, falange(material, i == 2)), ang
 
-    # punho do antebraço: três degraus que abrem para cima, por fora da manga das armaduras
-    cx(-6, 2.75, 13.9, 15.5, -2.8, 2.8, degrau(material, 4))
-    cx(-6, 3.05, 15.4, 17.1, -3.1, 3.1, degrau(material, 5))
-    cx(-6, 3.35, 17.0, 19.0, -3.4, 3.4, boca(material))
+    # punho do antebraço: três degraus que abrem para cima e para fora; do lado do corpo quase não crescem
+    def aro(x0, x1, y0, y1, meia_z, tinta): p((x0, y0, -meia_z), (x1, y1, meia_z), tinta)
+    aro(-8.6, -3.65, 15.0, 16.4, 2.75, degrau(material, 4))
+    aro(-8.95, -3.53, 16.3, 17.8, 3.05, degrau(material, 5))
+    aro(-9.3, -3.4, 17.7, 19.3, 3.35, boca(material))
     # pulso de couro
-    cx(-6, 2.45, 12.7, 14.1, -2.45, 2.45, couro)
+    cx(-6, 2.35, 14.1, 15.2, -2.45, 2.45, couro)
 
     # mão: miolo (esconde a mão do jogador), placa das costas, barra dos nós
-    cx(CENTRO, 2.86, 8.7, 11.5, -2.7, 2.7, palma(material))
-    cx(CENTRO, 2.68, 11.4, 13.0, -2.57, 2.57, palma(material))
-    cx(CENTRO, 2.3, 8.55, 9.9, 2.45, 3.05, metal(material, 7, True))   # reforço da palma na base dos dedos
-    cx(CENTRO, 2.05, 10.6, 12.5, -3.3, -2.5, metal(material, 1, True))
-    cx(CENTRO, 3.22, 8.5, 10.8, -3.5, -2.4, barra(material))
+    cx(CENTRO, 2.74, 10.3, 12.8, -2.7, 2.7, palma(material))
+    cx(CENTRO, 2.56, 12.7, 14.3, -2.57, 2.57, palma(material))
+    cx(CENTRO, 1.95, 12.2, 14.0, -3.3, -2.5, metal(material, 1, True))
+    cx(CENTRO, 2.3, 10.15, 11.3, 2.45, 3.05, metal(material, 7, True))   # reforço da palma na base dos dedos
+    cx(CENTRO, 2.8, 10.1, 12.3, -3.5, -2.4, barra(material))
 
-    # dedos, do mínimo (fora) ao indicador (dentro): largura, falanges, altura da base
-    x = CENTRO - 3.19
+    # dedos, do mínimo (fora) ao indicador (dentro): largura e falanges; o punho fecha na direção da palma
+    x = CENTRO - 2.8
     nos = []
-    for larg, comps, y in ((1.28, (1.55, 1.2, 1.1), 8.75), (1.32, (1.95, 1.5, 1.3), 8.7),
-                           (1.40, (2.2, 1.65, 1.4), 8.65), (1.36, (1.95, 1.5, 1.3), 8.72)):
+    for larg, comps in ((1.12, (1.3, 1.1, .95)), (1.19, (1.55, 1.3, 1.05)), (1.26, (1.7, 1.4, 1.1)), (1.16, (1.55, 1.3, 1.05))):
         nos.append(round(x + larg / 2, 3))
-        dedo((x + larg / 2, y, -2.0), ((2, 0), (48, 0), (100, 0)), comps, larg, (1.65, 1.55, 1.4), (.4, .65, .7))
-        x += larg + .34
+        dedo((x + larg / 2, 10.35, -2.05), ((0, 0), (58, 0), (138, 0)), comps, larg, (1.65, 1.55, 1.4), (.25, .55, .6))
+        x += larg + .29
     for x in nos:   # um losango em cima de cada dedo
-        cx(x, .55, 9.1, 10.2, -3.95, -3.4, cravo(material), [0, 0, 45], [x, 9.65, -3.6])
+        cx(x, .47, 10.75, 11.69, -3.95, -3.4, cravo(material), [0, 0, 45], [x, 11.22, -3.6])
 
-    # polegar: sai do lado de dentro, em diagonal, e fecha na direção da palma
-    dedo((-3.45, 11.9, -1.75), ((0, 30), (16, 10), (38, -10)), (1.85, 1.5, 1.35), 1.55, (1.65, 1.55, 1.4), (.45, .55, .6))
+    # polegar: todo à frente do corpo (z < -2.1), desce pelo lado de dentro e fecha sobre o indicador
+    dedo((-4.0, 13.1, -3.2), ((0, 20), (0, -6), (4, -40)), (1.45, 1.3, 1.15), 1.2, (1.4, 1.25, 1.1), (.2, .45, .5))
