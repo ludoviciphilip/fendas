@@ -97,7 +97,7 @@ export const SKILLS: Record<string, SkillMeta> = {
   chuva_chumbo: { school: "tecnica", req: { des: 16 }, weapon: "gun", base: 3.2, art: true },
   // v0.13.33 — katana (classes/cinzas5.ts)
   saque_relampago: { school: "tecnica", req: { des: 14 }, weapon: "katana", base: 14, art: true },
-  flores_aco: { school: "tecnica", req: { des: 12, int: 10 }, weapon: "katana", base: 1.5, art: true },
+  flores_aco: { school: "tecnica", req: { des: 12, int: 10 }, weapon: "katana", base: 0.9, art: true },
   agua_corrente: { school: "tecnica", req: { des: 12 }, weapon: "katana", base: 0, art: true },
   pacto_rubro: { school: "tecnica", req: { des: 12, for: 10 }, weapon: "katana", base: 3.5, art: true },
   ultimo_clique: { school: "tecnica", req: { des: 16 }, weapon: "katana", base: 3, art: true },

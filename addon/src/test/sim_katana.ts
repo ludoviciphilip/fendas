@@ -28,6 +28,15 @@ async function run() {
   try {
     await withArea(dim, "simkatana", { x: X - 16, y: Y - 2, z: Z - 16 }, { x: X + 16, y: Y + 12, z: Z + 16 }, async () => {
       await wait(20);
+      const pronto = () => [[-14, -14], [-14, 14], [14, -14], [14, 14], [0, 0]].every(([x, z]) => {
+        try {
+          return !!dim.getBlock({ x: X + x, y: Y - 1, z: Z + z });
+        } catch {
+          return false;
+        }
+      });
+      for (let i = 0; i < 60 && !pronto(); i++) await wait(10);
+      check("terreno carregado", pronto());
       for (let x = -14; x <= 14; x++) for (let z = -14; z <= 14; z++) dim.getBlock({ x: X + x, y: Y - 1, z: Z + z })?.setType("minecraft:stone");
       const s = spawnSimulatedPlayer({ dimension: dim, x: X + 0.5, y: Y, z: Z - 6 }, "Cacador" + (system.currentTick % 1000), GameMode.Survival);
       const p = (q = s as unknown as Player);
@@ -84,14 +93,6 @@ async function run() {
         for (const e of dim.getEntities({ families: ["monster"], location: { x: X, y: Y, z: Z }, maxDistance: 50 })) if (!e.hasTag("fendas_teste")) e.remove();
       }, 4);
       parar = () => system.clearRun(varre);
-      const espia = world.afterEvents.entityHurt.subscribe((ev) => {
-        try {
-          if (ev.hurtEntity.hasTag("fendas_teste") || ev.hurtEntity.id === p.id) log("[espia]", system.currentTick, ev.hurtEntity.typeId, ev.damage.toFixed(2), ev.damageSource.cause, ev.damageSource.damagingEntity?.typeId ?? "-", ev.damageSource.damagingProjectile?.typeId ?? "", "vida", (health(ev.hurtEntity)?.currentValue ?? 0).toFixed(1), lastAct.get(p.id));
-        } catch {}
-      });
-      const some = world.beforeEvents.entityRemove.subscribe((ev) => ev.removedEntity.hasTag("fendas_teste") && log("[espia] some", system.currentTick, ev.removedEntity.typeId));
-      const para0 = parar;
-      parar = () => (para0(), world.afterEvents.entityHurt.unsubscribe(espia), world.beforeEvents.entityRemove.unsubscribe(some));
       const danos: string[] = [];
       const fere = async (id: string, arma: string, onde: [number, number][], ticks: number, clipe: string, quantos: number, extra?: (x: Awaited<ReturnType<typeof usa>>) => [boolean, string]) => {
         const x = await usa(id, arma, onde, ticks);
