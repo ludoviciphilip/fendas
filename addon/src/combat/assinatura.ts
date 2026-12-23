@@ -130,7 +130,7 @@ export function cortaOAr(p: Player, act: string, item: string | undefined, impac
     const v = norm({ x: j[3] - i[3], y: j[4] - i[4], z: j[5] - i[5] });
     const l = norm({ x: q[3] - q[0], y: q[4] - q[1], z: q[5] - q[2] });
     const f = frente(p);
-    if (v.x * l.x + v.y * l.y + v.z * l.z > 0.72) {
+    if (v.x * l.x + v.y * l.y + v.z * l.z > 0.68) {
       // estocada: o ar gira em volta da ponta
       const e = a ? a.estocada : ("broca_aco" as const);
       if (e) vfx(p.dimension, e, em(p.location, f.x * 1.3, 1.15, f.z * 1.3), f, { tam: grande ? 0.62 : 0.36 });

@@ -106,7 +106,7 @@ export interface Golpe {
 /** ticks agachado até a carga ficar pronta */
 export const CARGA = 14;
 const ESQUIVA: [number, number] = [5, 22]; // janela do contra-ataque, em ticks desde o começo da esquiva
-const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 10], [/runic/, 9], [/gale/, 8], [/:mace$/, 7], [/wooden|golden/, 5]];
+const DANO: [RegExp, number][] = [[/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 10], [/runic/, 9], [/gale/, 10], [/:mace$/, 7], [/wooden|golden/, 5]];
 
 /** dano da espada de cada material (gen_assets.py: MATERIAIS); adaga tira 2, alabarda e maça somam 1 */
 const MATERIAL: Record<string, number> = { madeira: 5, pedra: 6, cobre: 6, ferro: 7, ouro: 5, diamante: 8, netherite: 9 };

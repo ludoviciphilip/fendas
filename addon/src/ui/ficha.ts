@@ -141,7 +141,7 @@ function fichaItem(p: Player, id: string): string {
   return out.join("\n");
 }
 /** igual ao WEAPON() de scripts/gen_assets.py; o jogo não expõe este número ao script */
-export const DANO: Record<string, number> = { "fendas:celeste_sword": 10, "fendas:runic_axe": 9, "fendas:gale_spear": 8, "fendas:dawn_mace": 10 };
+export const DANO: Record<string, number> = { "fendas:celeste_sword": 10, "fendas:runic_axe": 9, "fendas:gale_spear": 10, "fendas:dawn_mace": 10 };
 
 /** `o` = id de item, "chave:<nível>" ou "skill:<id>" */
 export const ficha = (p: Player, o: string) => (o.startsWith("skill:") ? fichaSkill(p, o.slice(6)) : fichaItem(p, o));

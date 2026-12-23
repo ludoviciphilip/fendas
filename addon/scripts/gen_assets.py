@@ -90,7 +90,7 @@ ITEMS = {
     "cinza_guerra": ("Cinza de Guerra", 1, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
     "celeste_sword": ("Espada Celeste", 1, {**WEAPON(10, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "runic_axe": ("Machado Rúnico", 1, {**WEAPON(9, "axe", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),
-    "gale_spear": ("Lança dos Ventos", 1, {**WEAPON(8, "sword", 1300), "minecraft:rarity": "epic"}),
+    "gale_spear": ("Lança dos Ventos", 1, {**WEAPON(10, "sword", 1300), "minecraft:rarity": "epic"}),
     "dawn_mace": ("Maça da Aurora", 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"}),
 }
 # adaga e alabarda (0.13.19): material -> (nome, dano da espada, durabilidade, ingrediente)
