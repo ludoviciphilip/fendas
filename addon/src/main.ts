@@ -1,3 +1,4 @@
+import { startSustento } from "./core/sustento";
 import { devolveTudo } from "./combat/state";
 import { comandoCabelo } from "./realm/cabelos";
 import {
@@ -767,6 +768,7 @@ function start() {
   startLockOn();
   startLights();
   startArmaduras();
+  startSustento();
   startSantuarioNpcs();
   startAto1();
   startWeaponFx();

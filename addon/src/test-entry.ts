@@ -35,6 +35,7 @@ import "./test/sim_cinzas";
 import "./test/sim_katana";
 import "./test/sim_espadona";
 import "./test/sim_armaduras";
+import "./test/sim_sustento";
 import "./test/sim_artes";
 import "./test/sim_estruturas";
 import "./test/sim_raras";

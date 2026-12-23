@@ -1,0 +1,74 @@
+/** Descanso e comida: a vida toda volta, também acima de 20. scriptevent fendas:simsustento */
+import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
+import { GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { getRT } from "../combat/state";
+import { comeu, sustentoTeste } from "../core/sustento";
+import { health, log } from "../core/util";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
+
+const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
+async function run() {
+  let fails = 0;
+  const check = (n: string, ok: boolean, x: unknown = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simsustento]", n, String(x)));
+  const dim = world.getDimension("overworld"), X = TEST_ZONE_X + 1700, Y = 200, Z = TEST_ZONE_Z;
+  dim.runCommand(`tickingarea add circle ${X} ${Y} ${Z} 2 simsust true`);
+  await wait(60);
+  dim.runCommand(`fill ${X - 4} ${Y - 1} ${Z - 4} ${X + 4} ${Y - 1} ${Z + 4} stone`);
+  const p = spawnSimulatedPlayer({ dimension: dim, x: X, y: Y, z: Z }, "Cacador77", GameMode.Survival) as unknown as Player;
+  try {
+    await wait(40);
+    p.addEffect("health_boost", 200000, { amplifier: 8, showParticles: false });
+    await wait(10);
+    const h = () => health(p)!, fome = p.getComponent("minecraft:player.hunger")!, sat = p.getComponent("minecraft:player.saturation")!;
+    check("boneco com 56 de vida", h().effectiveMax === 56, h().effectiveMax);
+    const mede = async (vida: number, f: number, luta: boolean, t: number, come = 0) => {
+      sustentoTeste.zera(p);
+      h().setCurrentValue(vida);
+      fome.setCurrentValue(f);
+      sat.setCurrentValue(0);
+      getRT(p).lastCombat = luta ? system.currentTick : -9999;
+      if (come) comeu(p, come);
+      for (let i = 0; i < t; i += 10) {
+        if (luta) getRT(p).lastCombat = system.currentTick;
+        await wait(10);
+      }
+      return h().currentValue - vida;
+    };
+    const so = await mede(24, 13, false, 200);
+    log("[simsustento] só o Minecraft, 10 s, fome 13:", so.toFixed(1));
+    const desc = await mede(24, 20, false, 200);
+    check("descanso cura uns 40% em 10 s, acima de 20 de vida", desc > 19 && desc < 30, `${desc.toFixed(1)} de 56, fome ${fome.currentValue}`);
+    const tudo = await mede(2, 20, false, 700);
+    check("descanso enche a vida toda", h().currentValue === 56, `${tudo.toFixed(1)}, fome ${fome.currentValue}`);
+    const luta = await mede(24, 13, true, 200);
+    check("em combate não há descanso", luta < 3, luta.toFixed(1));
+    const carne = await mede(24, 13, false, 140, 8);
+    check("carne cura uns 40% da vida", carne > 21 && carne < 26, carne.toFixed(1));
+    const carneLuta = await mede(24, 13, true, 140, 8);
+    check("carne em combate rende a metade", carneLuta > 10 && carneLuta < 14, carneLuta.toFixed(1));
+    const n = ["bread", "cooked_beef", "golden_carrot", "apple"].map((i) => new ItemStack(`minecraft:${i}`, 1).getComponent("minecraft:food")?.nutrition ?? 0);
+    check("o jogo informa quanto cada comida alimenta", n.every((v) => v > 0), n.join("/"));
+    sustentoTeste.zera(p);
+    h().setCurrentValue(10);
+    fome.setCurrentValue(10);
+    const pao = new ItemStack("minecraft:cooked_beef", 2);
+    p.getComponent("minecraft:inventory")!.container!.setItem(0, pao);
+    p.selectedSlotIndex = 0;
+    await wait(5);
+    (p as unknown as { useItemInSlot(n: number): boolean }).useItemInSlot(0);
+    await wait(190);
+    check("comer de verdade dispara a cura", h().currentValue > 28, `${h().currentValue.toFixed(1)}, fome ${fome.currentValue}`);
+  } catch (e) {
+    fails++;
+    log("ERRO [simsustento]", String(e), (e as Error)?.stack ?? "");
+  }
+  try {
+    dim.runCommand("tickingarea remove simsust");
+  } catch {}
+  (p as unknown as { disconnect(): void }).disconnect();
+  log(`===== SIM (sustento) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+}
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simsustento") void run();
+});
+
