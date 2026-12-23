@@ -40,15 +40,14 @@ def forma():
         T[y, a], T[y, b], T[y, b - 1] = 3, 0, 1
     cx(51, 51, 13, 15, "p", 1); T[51, 16] = 0
 
-    # couro: cinco voltas justas e inclinadas, pontas sobrando ora de um lado ora do outro (tons 0..3)
+    # couro: faixas largas em diagonal, cada uma para um lado, a de baixo passando por cima (cruzam); bordas retas
     cx(25, 44, 14, 20, "l", 0)
-    for n, y0 in enumerate((25, 29, 33, 37, 41)):
+    for n, y0 in enumerate((24, 28, 32, 36, 40)):
         for x in range(14, 21):
-            y = y0 + ((x - 14) // 3 if n % 2 == 0 else (20 - x) // 3) - 1 + (n == 0)   # voltas inclinadas, uma para cada lado
-            for k, t in enumerate((3, 2, 1)):
-                if y + k <= 44: G[y + k][x], T[y + k, x] = "l", max(0, t - (x >= 19))
-        fora = 13 if n % 2 else 21                                # ponta da tira
-        for k, t in enumerate((2, 1)): G[y0 + 1 + k][fora], T[y0 + 1 + k, fora] = "l", t
+            y = y0 + ((x - 14) if n % 2 == 0 else (20 - x)) // 3
+            for k, t in enumerate((3, 2, 2, 0)):
+                if 25 <= y + k <= 44: G[y + k][x], T[y + k, x] = "l", t
+    cx(44, 44, 14, 20, "l", 0)
 
     # lâmina barbada: (linha, primeira coluna, última)
     lam = [(2, 1, 8), (3, 0, 8), (4, 0, 11), (5, 0, 11), (6, 0, 11), (7, 0, 11), (8, 0, 11), (9, 0, 11), (10, 0, 11),
@@ -73,12 +72,18 @@ def forma():
         x = max(x for x in range(W) if G[y][x] in "fb")
         T[y, x] = 1
     T[23, 6] = 3; T[11, 11] = T[12, 10] = T[13, 9] = 1
+    # desgaste: poucas covas em grupo, sombra em cima e a beirada de baixo pegando luz
+    for y, x, n in ((6, 4, 2), (9, 6, 3), (14, 4, 2), (4, 7, 2), (18, 3, 2)):
+        for i in range(n): T[y, x + i], T[y + 1, x + i] = 1, 3
+        T[y - 1, x] = 1
 
     # bloco do olho e nuca
     cx(1, 10, 12, 22, "o", 2)
     cx(1, 1, 12, 22, "o", 4); cx(2, 9, 12, 12, "o", 3); cx(10, 10, 12, 22, "o", 0); cx(2, 9, 22, 22, "o", 1)
     cx(2, 4, 13, 16, "o", 3); cx(5, 7, 17, 19, "o", 1); cx(7, 9, 13, 14, "o", 1); cx(2, 3, 19, 21, "o", 3)
     cx(3, 8, 23, 25, "n", 2); cx(3, 3, 23, 25, "n", 4); cx(8, 8, 23, 25, "n", 0); cx(4, 7, 25, 25, "n", 1); cx(4, 5, 23, 24, "n", 3)
+    for y, x in ((4, 20), (8, 15), (7, 21)):                # desgaste no bloco
+        T[y, x] = T[y, x + 1] = 1; T[y + 1, x] = 3
     cx(2, 9, 11, 11, "g", 0)                               # junta entre a lâmina e o olho
     G[2][11] = G[9][11] = "g"
     return G, T
