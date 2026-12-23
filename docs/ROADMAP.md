@@ -201,7 +201,9 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
 - **Feito em 2026-12-23, falta o Luis testar:** forças e fraquezas (0.13.28); treze Cinzas corpo a corpo e troca que devolve a antiga (0.13.29);
   arcos curto e longo, flecha que vai no alvo preso, mosquete, bacamarte, pistola, Rifle de Bobina, Repetidor a Vapor e sete Cinzas do arco (0.13.30);
   luta modelo do Rei Sitiado (0.13.31, plano dos outros em `docs/CHEFES.md`).
-- **Falta na 0.13:** katana e suas Cinzas, armaduras, espada curta, machadinha, tridente e luvas, Cinzas para armas de fogo (ideia) e o ataque forte.
+- **Cinzas por arma (pedido do Luis, 2026-12-23), feito na 0.13.32:** 25 novas. Toda arma tem pelo menos cinco técnicas só dela, para equilibrar com
+  a quantidade de magias da 0.14. Meta para os tipos que faltam (katana, espada curta, machadinha, luvas): nascer já com cinco, sem repetir papel.
+- **Falta na 0.13:** katana e suas Cinzas, armaduras, espada curta, machadinha, moveset do tridente, luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.

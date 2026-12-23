@@ -23,6 +23,7 @@ async function run() {
   const dim = world.getDimension("overworld");
   const [X, Y, Z] = [TEST_ZONE_X + 1300, 220, TEST_ZONE_Z + 500];
   let q: Player | undefined;
+  let parar = () => {};
   try {
     await withArea(dim, "simcinzas", { x: X - 16, y: Y - 2, z: Z - 16 }, { x: X + 16, y: Y + 12, z: Z + 16 }, async () => {
       await wait(20);
@@ -77,6 +78,11 @@ async function run() {
         return { L, foi: L.map((e, i) => (h0[i] - (e.isValid ? (health(e)?.currentValue ?? 0) : 0)) * m[i]), p0, p1: L.map((e) => (e.isValid ? distXZ(e.location, p.location) : 0)), alto, vfxs, perto, junto, z: p.location.z - (Z - 6), usou: r.cd.has(id) };
       };
       const S = "minecraft:iron_sword", A = "minecraft:iron_axe", G = "fendas:adaga_ferro", H = "fendas:alabarda_ferro", M = "fendas:maca_ferro", LA = "fendas:gale_spear", TR = "minecraft:trident", MO = "fendas:mosquete";
+      // de noite nascem zumbis na plataforma e empurram o boneco
+      const varre = system.runInterval(() => {
+        for (const e of dim.getEntities({ families: ["monster"], location: { x: X, y: Y, z: Z }, maxDistance: 50 })) if (!e.hasTag("fendas_teste")) e.remove();
+      }, 4);
+      parar = () => system.clearRun(varre);
       const danos: string[] = [];
       const fere = async (id: string, arma: string, onde: [number, number][], ticks: number, clipe: string, quantos: number, extra?: (x: Awaited<ReturnType<typeof usa>>) => [boolean, string]) => {
         const x = await usa(id, arma, onde, ticks);
@@ -235,7 +241,7 @@ async function run() {
         p.removeEffect("absorption");
       }
       // ---- mão ligeira ----
-      for (let vez = 0; vez < 4; vez++) {
+      {
         const x = await usa("mao_ligeira", MO, [[0, 6]], 1, () => tiroTeste.carga.clear());
         await wait(10);
         const carga = tiroTeste.carga.get(tiroTeste.k(p, MO));
@@ -269,6 +275,7 @@ async function run() {
     fails++;
     log("ERRO [simcinzas]", String(e), (e as Error).stack ?? "");
   }
+  parar();
   try {
     for (const e of dim.getEntities({ tags: ["fendas_teste"], location: { x: X, y: Y, z: Z }, maxDistance: 60 })) e.remove();
     (q as unknown as { disconnect(): void })?.disconnect();

@@ -240,3 +240,13 @@ Chamar com `/fendas:invocar rei_sitiado` num lugar aberto e plano, ou ir ao Cast
 - [ ] Fase 3: fica claro que os guardas protegem o Rei?
 - [ ] Explosão final: dá tempo de se afastar?
 - [ ] Dificuldade sozinho e em grupo; tudo com som e partículas pesa?
+
+## 0.13.32: 25 Cinzas novas
+`/fendas:cinzas <tipo>`: espada, machado, adaga, alabarda, maca, lanca, tridente, fogo, arco ou qualquer. Sem tipo, vêm as que servem em qualquer arma.
+- [ ] Espada: Jardim de Lâminas, Valsa de Aço. Machado: Racha-Couraça (testar num forte), Ciclone Rubro, Colheita Vermelha.
+- [ ] Adaga: Leque de Punhais, Véu de Fumaça, Veneno Antigo. Alabarda: Moinho de Aço, Estandarte, Ceifa Reunida.
+- [ ] Maça: Martelo do Juízo, Pele de Ferro, Abalo. Lança: Lança-Relâmpago, Voo da Andorinha.
+- [ ] Tridente: Olho do Mar, Arpão, Chamado da Tormenta, Abraço da Maré. Fogo: Tiro Certeiro, Bala Explosiva, Mão Ligeira, Coronhada, Chuva de Chumbo.
+- [ ] Voo da Andorinha e Arpão: o deslocamento é liso? A câmera incomoda?
+- [ ] Ciclone Rubro e Moinho de Aço em primeira pessoa: dá para enxergar?
+- [ ] Em grupo: Estandarte, Abraço da Maré e Racha-Couraça ajudam os amigos.
