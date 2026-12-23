@@ -206,6 +206,8 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
 - **Katana e arsenal (pedido do Luis, 2026-12-23), feito na 0.13.33 e 0.13.34, falta o Luis testar:** katana nos sete materiais, seis Cinzas e a
   Noctâmbula (Inteligência); nove armas marcantes, uma por tipo, cada uma com efeito e técnica próprios (`addon/src/classes/arsenal.ts`). As 14
   especiais têm lugar próprio (`LAR_ESPECIAIS` em `world/dungeons.ts`): a primeira vitória garante uma, depois 35% de chance.
+- **Espadona (pedido do Luis, 2026-12-23), feita na 0.13.35, falta o Luis testar:** a que mais bate, a mais lenta e a que mais gasta stamina; só Força.
+  Todo golpe comum varre a frente. Seis Cinzas (`addon/src/classes/espadona.ts`) e duas especiais: Epitáfio (Castelo em Ruínas) e Sol Morto (Mina do Deserto).
 - **Falta na 0.13:** armaduras, espada curta, machadinha, golpes só do tridente (hoje usa os da lança), luvas e o ataque forte.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.

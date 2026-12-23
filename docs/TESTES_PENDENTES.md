@@ -267,3 +267,14 @@ Katanas: `/fendas:arsenal` (entrega também todas as especiais). Cinzas da katan
 - [ ] Tridente comum: agora usa os golpes da lança. Arremessar continua funcionando?
 - [ ] Vencer o chefe de uma dungeon, forte ou castelo: vem uma arma especial na primeira vez?
 - [ ] Peso no Switch 2 e com amigos, com várias técnicas ao mesmo tempo.
+
+## 0.13.35: espadona
+`/fendas:arsenal` entrega duas espadonas e as especiais; `/fendas:cinzas espadona`, as seis Cinzas.
+- [ ] Peso: dá para sentir que é lenta e cara? Lenta demais em luta de verdade?
+- [ ] Fora de luta, a lâmina descansa no ombro: anda e corre bem com ela, sem atravessar a cabeça ou a armadura?
+- [ ] Primeira pessoa: a lâmina é larga; tapa a tela?
+- [ ] Todo golpe comum varre a frente e pega vários inimigos.
+- [ ] Muralha: segura a frente; um amigo atrás de você sofre menos?
+- [ ] Rebatida: o inimigo voa liso? Jogar um contra o outro e contra a parede.
+- [ ] Enterro (não anda por 4 s), Teimosia (brasas contam os golpes levados), Horizonte (três luas até 8 blocos), Aríete (contra a parede).
+- [ ] Epitáfio (Sete Palmos) e Sol Morto (Eclipse Total): o sol negro aparece redondo de qualquer lado?
