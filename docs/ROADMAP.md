@@ -185,7 +185,11 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   - Ordem: Cinzas corpo a corpo, katana com as dela, arco com as dele.
 - **Armaduras (pedido do Luis, 2026-12-23):** rework das atuais e várias novas, detalhadas e bonitas (fashion souls), algumas com habilidade única.
 - **Atributos e dano (dúvida do Luis, 2026-12-23):** medido, o atributo aumenta o dano, mas pouco: espada de ferro 4,3 com Força 3, 4,9 com 10,
-  5,7 com 20 e 6,5 com 40. O número na descrição do item é do Minecraft e não muda. A decidir: curva mais forte só para armas e dano real na tela.
+  5,7 com 20 e 6,5 com 40. O número na descrição do item é do Minecraft e não muda. Feito na 0.13.27: cada ponto até 20 vale 60% mais nas armas
+  (espada 4,4 com Força 3 e 6,65 com 20) e a janela de atributos mostra o dano antes e depois do ponto. XP na HUD e no Diário.
+- **Faixas de dificuldade dos inimigos (Luis, 2026-12-23):** alguns devem ficar banais, para o jogador se sentir mais forte; outros começam quase
+  impossíveis e cedem conforme ele evolui. Hoje os comuns têm de 14 a 50 de vida, os minichefes de 80 a 150, e fora das Expedições nada depende
+  da região ou do nível. Regra: inimigo não acompanha o nível do jogador. Faixas e números a aprovar.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.

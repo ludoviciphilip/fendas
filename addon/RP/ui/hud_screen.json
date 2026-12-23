@@ -46,7 +46,7 @@
   "type": "panel",
   "size": [
    260,
-   60
+   67
   ],
   "offset": [
    5,
@@ -74,7 +74,7 @@
      "keep_ratio": false,
      "size": [
       260,
-      60
+      67
      ],
      "layer": 1,
      "offset": [
@@ -2957,6 +2957,96 @@
          }
         ]
        }
+      },
+      {
+       "xp": {
+        "type": "panel",
+        "size": [
+         210,
+         8
+        ],
+        "controls": [
+         {
+          "xp_fio": {
+           "type": "image",
+           "texture": "textures/ui/fendas/hud_barra",
+           "size": [
+            84,
+            5
+           ],
+           "layer": 1,
+           "anchor_from": "left_middle",
+           "anchor_to": "left_middle",
+           "controls": [
+            {
+             "cheio": {
+              "type": "image",
+              "texture": "#texture",
+              "keep_ratio": false,
+              "color": [
+               0.96,
+               0.78,
+               0.34
+              ],
+              "size": [
+               "100% - 2px",
+               "100% - 2px"
+              ],
+              "layer": 3,
+              "bindings": [
+               {
+                "binding_name": "#hud_title_text_string",
+                "binding_type": "global"
+               },
+               {
+                "binding_type": "view",
+                "source_property_name": "('textures/ui/fendas/hud_f_' + (('%.74s' * #hud_title_text_string) - ('%.72s' * #hud_title_text_string)))",
+                "target_property_name": "#texture"
+               }
+              ]
+             }
+            },
+            {
+             "numero": {
+              "type": "label",
+              "text": "#numero",
+              "size": [
+               "default",
+               "default"
+              ],
+              "offset": [
+               7,
+               0
+              ],
+              "layer": 5,
+              "font_scale_factor": 0.7,
+              "color": [
+               0.93,
+               0.76,
+               0.4
+              ],
+              "shadow": true,
+              "localize": false,
+              "anchor_from": "right_middle",
+              "anchor_to": "left_middle",
+              "bindings": [
+               {
+                "binding_name": "#hud_title_text_string",
+                "binding_type": "global"
+               },
+               {
+                "binding_type": "view",
+                "source_property_name": "(('%.94s' * #hud_title_text_string) - ('%.74s' * #hud_title_text_string))",
+                "target_property_name": "#numero"
+               }
+              ]
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
       }
      ]
     }
@@ -2971,7 +3061,7 @@
      ],
      "offset": [
       42,
-      40
+      47
      ],
      "layer": 5,
      "localize": false,
@@ -2990,7 +3080,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "(#hud_title_text_string - ('%.72s' * #hud_title_text_string))",
+       "source_property_name": "(#hud_title_text_string - ('%.94s' * #hud_title_text_string))",
        "target_property_name": "#resto"
       }
      ]
@@ -3162,7 +3252,7 @@
        "type": "panel",
        "size": [
         "100%",
-        60
+        67
        ],
        "bindings": [
         {

@@ -240,6 +240,8 @@ export function levelCap(): number {
   return worldGet<boolean>("zefira_derrotada", false) ? 35 : 20;
 }
 
+/** XP que entrou há pouco, para a HUD mostrar; ganhos seguidos somam */
+export const ganhoXp = new Map<string, { soma: number; ate: number }>();
 export function addXp(p: Player, amount: number, reason = "") {
   const d = getData(p);
   let amt = Math.round(amount);
@@ -255,6 +257,8 @@ export function addXp(p: Player, amount: number, reason = "") {
     return;
   }
   d.xp += amt;
+  const g = ganhoXp.get(p.id);
+  ganhoXp.set(p.id, { soma: amt + (g && now() < g.ate ? g.soma : 0), ate: now() + 60 });
   let up = 0;
   while (d.lvl < cap && d.xp >= xpToNext(d.lvl)) {
     d.xp -= xpToNext(d.lvl);

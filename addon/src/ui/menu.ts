@@ -252,7 +252,7 @@ function ficha(p: Player) {
     `${T("Povo")} ${race ? race.color + race.name : "§7nenhum (use o Emblema)"}`,
     `${T("Origem")} ${c ? c.color + c.name : "§7nenhuma (use o Emblema)"}   ${T("Memória")} ${(d.equip ?? []).length}/${slots(d)}`,
     weaponLine(p),
-    `${T("Nível")} ${d.lvl}/${levelCap()}   §lXP:§r ${Math.floor(d.xp)}/${xpToNext(d.lvl)}${d.rest > 0 ? `   §d(descanso: +${Math.floor(d.rest)})` : ""}`,
+    `${T("Nível")} ${d.lvl}/${levelCap()}   ${d.lvl >= levelCap() ? "§7limite atual" : `§eFaltam ${Math.max(1, Math.ceil(xpToNext(d.lvl) - d.xp))} XP§r para o nível ${d.lvl + 1} §7(${Math.floor(d.xp)}/${xpToNext(d.lvl)})`}${d.rest > 0 ? `   §d(descanso: +${Math.floor(d.rest)})` : ""}`,
     `${T("Recursos")} §cVida §7— §lST§r ${Math.floor(r.st)}/${maxSt(d)}   §lMP§r ${Math.floor(r.mp)}/${maxMp(d)}`,
     "",
     ATTR_KEYS.map((k) => `§7${ATTR_NAMES[k]}: §f${total(d, k)}`).join("  "),

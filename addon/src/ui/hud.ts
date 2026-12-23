@@ -1,6 +1,6 @@
 import { HudElement, HudVisibility, Player, world } from "@minecraft/server";
 import { getData } from "../core/data";
-import { getRT, maxMp, maxSt, exhausted } from "../combat/state";
+import { ganhoXp, getRT, levelCap, maxMp, maxSt, exhausted, xpToNext } from "../combat/state";
 import { selectedFor } from "../classes/abilities";
 import { now, hudTitleSuppressed } from "../core/util";
 import { lockTarget } from "../combat/lockon";
@@ -15,7 +15,7 @@ import { lockTarget } from "../combat/lockon";
  */
 
 export const HUD_MARK = "fhud:";
-export const HUD_CAMPOS = 72; // onde começa o texto livre; gen_ui_hud.py confere este número
+export const HUD_CAMPOS = 94; // onde começa o texto livre; gen_ui_hud.py confere este número
 
 // glifos de scripts/gen_hud.py (RP/font/glyph_E1.png)
 const G = { ocFull: "\uE109", ocEmpty: "\uE10A", racial: "\uE10C", ready: "\uE10D", beast: "\uE10E" };
@@ -74,6 +74,10 @@ export function buildHudString(p: Player): string | undefined {
       resto += `§c◎ ${h ? Math.ceil(h.currentValue) + "♥" : ""} `;
     } catch {}
 
+  // XP: o quanto falta e, por alguns segundos, o que acabou de entrar
+  const teto = d.lvl >= levelCap();
+  const g = ganhoXp.get(p.id);
+  const xp = teto ? "XP no limite" : `XP ${Math.floor(d.xp)}/${xpToNext(d.lvl)}${g && t < g.ate ? ` +${g.soma}` : ""}`;
   const nv = d.lvl > 9 && d.lvl < 100 ? `Nv ${d.lvl}` : `Nv${d.lvl}`; // comprimento ímpar centraliza no campo de 7
   return (
     HUD_MARK +
@@ -89,6 +93,8 @@ export function buildHudString(p: Player): string | undefined {
     campo(`Mana ${Math.round(r.mp)}/${Math.round(mpMax)}`, 16) +
     campo(`Stamina ${Math.round(r.st)}/${Math.round(stMax)}`, 16) +
     campo(nv.padStart(nv.length + ((7 - nv.length) >> 1)), 7) +
+    (teto ? nivel(1, 1) : nivel(d.xp, xpToNext(d.lvl))) +
+    campo(xp, 20) +
     (resto || " ")
   );
 }

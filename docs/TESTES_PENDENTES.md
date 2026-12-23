@@ -193,3 +193,10 @@ Pegar tudo pronto, sem exigir atributos: `/fendas:cinzas` (`/fendas:livre` liga 
 - [ ] Lança-Gancho: puxa o inimigo e puxa você até um ponto sólido; a corrente aparece.
 - [ ] Chuva de Flechas: a pose com arco e as flechas desenhadas caindo na área.
 - [ ] Vendaval mais forte: os três cortes agora ferem (antes, só o primeiro).
+
+## 0.13.27: atributos e XP
+- [ ] Janela de atributos com uma arma na mão: mostra o dano de agora e o do próximo ponto; o texto cabe na linha.
+- [ ] Subir Força ou Destreza agora dá para sentir no golpe?
+- [ ] Barra dourada de XP sob a stamina: legível, sem encostar no nome da habilidade nem nas coordenadas.
+- [ ] Ao matar um inimigo, o +XP aparece por alguns segundos ao lado da barra.
+- [ ] Diário: "Faltam N XP para o nível X".
