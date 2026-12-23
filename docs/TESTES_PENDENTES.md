@@ -332,3 +332,11 @@ atacar (o clipe do golpe abre a perna até 52 graus, por cima do limite do vesti
 - [ ] Longo solto, ondulado e rabo de cavalo: caem bem ao olhar para baixo, correr e com capa?
 - [ ] Com coroa ou tiara (`rei_sitiado f`, `samurai_lua f`) o cabelo aparece; com elmo fechado, some.
 - [ ] Personagem novo: corpo, povo, cabelo e origem, nessa ordem. Mudapele e Forjado pulam o cabelo.
+
+Retorno do Luis na 0.13.43: vestidos "100% corrigidos", golpe não ficou duro, cabelos funcionam e respeitam coroa e elmo fechado. Pediu mechas
+animadas, cabelo sem entrar no corpo e VFX nas auréolas. Corpo sem armadura continua igual: depende do modelo do Fendas.
+
+## 0.13.44: mechas animadas e auréolas (em teste na cópia)
+- [ ] Longo solto, trança, rabo de cavalo e ondulado: correr, pular, olhar para baixo, para cima e para os lados. Ainda entra no corpo ou na capa?
+- [ ] O balanço está leve demais ou exagerado?
+- [ ] Auréolas do Penitente e do Sol Morto, nos dois cortes: brilho, giro, de dia e de noite, e com cabelo.
