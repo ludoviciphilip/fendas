@@ -36,8 +36,13 @@
     "arm_dragao": "textures/entity/armaduras/dragao",
     "arm_pistoleiro": "textures/entity/armaduras/pistoleiro",
     "arm_rosa_negra_f": "textures/entity/armaduras/rosa_negra_f",
+    "arm_samurai_lua_f": "textures/entity/armaduras/samurai_lua_f",
+    "arm_sol_morto_f": "textures/entity/armaduras/sol_morto_f",
+    "arm_sol_morto_f_glow": "textures/entity/armaduras/sol_morto_f_glow",
     "arm_catedral_f": "textures/entity/armaduras/catedral_f",
     "arm_catedral_f_glow": "textures/entity/armaduras/catedral_f_glow",
+    "arm_inverno_f": "textures/entity/armaduras/inverno_f",
+    "arm_inverno_f_glow": "textures/entity/armaduras/inverno_f_glow",
     "arm_dragao_f": "textures/entity/armaduras/dragao_f",
     "arm_dragao_f_glow": "textures/entity/armaduras/dragao_f_glow",
     "arm_cacador_f": "textures/entity/armaduras/cacador_f",
@@ -121,10 +126,22 @@
     "arm_rosa_negra_f_peito": "geometry.fendas.arm_rosa_negra_f_peito",
     "arm_rosa_negra_f_calca": "geometry.fendas.arm_rosa_negra_f_calca",
     "arm_rosa_negra_f_bota": "geometry.fendas.arm_rosa_negra_f_bota",
+    "arm_samurai_lua_f_elmo": "geometry.fendas.arm_samurai_lua_f_elmo",
+    "arm_samurai_lua_f_peito": "geometry.fendas.arm_samurai_lua_f_peito",
+    "arm_samurai_lua_f_calca": "geometry.fendas.arm_samurai_lua_f_calca",
+    "arm_samurai_lua_f_bota": "geometry.fendas.arm_samurai_lua_f_bota",
+    "arm_sol_morto_f_elmo": "geometry.fendas.arm_sol_morto_f_elmo",
+    "arm_sol_morto_f_peito": "geometry.fendas.arm_sol_morto_f_peito",
+    "arm_sol_morto_f_calca": "geometry.fendas.arm_sol_morto_f_calca",
+    "arm_sol_morto_f_bota": "geometry.fendas.arm_sol_morto_f_bota",
     "arm_catedral_f_elmo": "geometry.fendas.arm_catedral_f_elmo",
     "arm_catedral_f_peito": "geometry.fendas.arm_catedral_f_peito",
     "arm_catedral_f_calca": "geometry.fendas.arm_catedral_f_calca",
     "arm_catedral_f_bota": "geometry.fendas.arm_catedral_f_bota",
+    "arm_inverno_f_elmo": "geometry.fendas.arm_inverno_f_elmo",
+    "arm_inverno_f_peito": "geometry.fendas.arm_inverno_f_peito",
+    "arm_inverno_f_calca": "geometry.fendas.arm_inverno_f_calca",
+    "arm_inverno_f_bota": "geometry.fendas.arm_inverno_f_bota",
     "arm_dragao_f_elmo": "geometry.fendas.arm_dragao_f_elmo",
     "arm_dragao_f_peito": "geometry.fendas.arm_dragao_f_peito",
     "arm_dragao_f_calca": "geometry.fendas.arm_dragao_f_calca",
@@ -231,7 +248,7 @@
     "animate": [
      "root",
      {
-      "fendas_arm_passada": "!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && (query.property('fendas:arm_calca') == 17 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 22 || query.property('fendas:arm_calca') == 24 || query.property('fendas:arm_calca') == 25 || query.property('fendas:arm_calca') == 26 || query.property('fendas:arm_calca') == 27)"
+      "fendas_arm_passada": "!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && (query.property('fendas:arm_calca') == 17 || query.property('fendas:arm_calca') == 18 || query.property('fendas:arm_calca') == 19 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 21 || query.property('fendas:arm_calca') == 22 || query.property('fendas:arm_calca') == 24 || query.property('fendas:arm_calca') == 25 || query.property('fendas:arm_calca') == 26 || query.property('fendas:arm_calca') == 27)"
      },
      {
       "fendas_arm_pano": "!variable.is_first_person"
@@ -346,25 +363,25 @@
      "controller.render.fendas_arm_elmo": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') > 0"
     },
     {
-     "controller.render.fendas_arm_elmo_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_elmo') == 6 || query.property('fendas:arm_elmo') == 10 || query.property('fendas:arm_elmo') == 20 || query.property('fendas:arm_elmo') == 24 || query.property('fendas:arm_elmo') == 25)"
+     "controller.render.fendas_arm_elmo_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_elmo') == 6 || query.property('fendas:arm_elmo') == 10 || query.property('fendas:arm_elmo') == 19 || query.property('fendas:arm_elmo') == 20 || query.property('fendas:arm_elmo') == 21 || query.property('fendas:arm_elmo') == 24 || query.property('fendas:arm_elmo') == 25)"
     },
     {
      "controller.render.fendas_arm_peito": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_peito') > 0"
     },
     {
-     "controller.render.fendas_arm_peito_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 12 || query.property('fendas:arm_peito') == 14 || query.property('fendas:arm_peito') == 20 || query.property('fendas:arm_peito') == 22 || query.property('fendas:arm_peito') == 24 || query.property('fendas:arm_peito') == 25)"
+     "controller.render.fendas_arm_peito_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 12 || query.property('fendas:arm_peito') == 14 || query.property('fendas:arm_peito') == 20 || query.property('fendas:arm_peito') == 21 || query.property('fendas:arm_peito') == 22 || query.property('fendas:arm_peito') == 24 || query.property('fendas:arm_peito') == 25)"
     },
     {
      "controller.render.fendas_arm_calca": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_calca') > 0"
     },
     {
-     "controller.render.fendas_arm_calca_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_calca') == 6 || query.property('fendas:arm_calca') == 10 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 25)"
+     "controller.render.fendas_arm_calca_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_calca') == 6 || query.property('fendas:arm_calca') == 10 || query.property('fendas:arm_calca') == 19 || query.property('fendas:arm_calca') == 20 || query.property('fendas:arm_calca') == 21 || query.property('fendas:arm_calca') == 25)"
     },
     {
      "controller.render.fendas_arm_bota": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_bota') > 0"
     },
     {
-     "controller.render.fendas_arm_bota_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_bota') == 6 || query.property('fendas:arm_bota') == 10)"
+     "controller.render.fendas_arm_bota_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_bota') == 6 || query.property('fendas:arm_bota') == 10 || query.property('fendas:arm_bota') == 19 || query.property('fendas:arm_bota') == 21)"
     }
    ],
    "enable_attachables": true

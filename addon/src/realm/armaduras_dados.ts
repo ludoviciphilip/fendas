@@ -57,7 +57,10 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       6,
       2
     ],
-    "dureza": 2
+    "dureza": 2,
+    "fem": [
+      18
+    ]
   },
   "rosa_negra": {
     "n": 9,
@@ -84,7 +87,10 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       6,
       3
     ],
-    "dureza": 3
+    "dureza": 3,
+    "fem": [
+      19
+    ]
   },
   "cacador": {
     "n": 11,
@@ -126,7 +132,10 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
       6,
       3
     ],
-    "dureza": 3
+    "dureza": 3,
+    "fem": [
+      21
+    ]
   },
   "colosso": {
     "n": 14,
