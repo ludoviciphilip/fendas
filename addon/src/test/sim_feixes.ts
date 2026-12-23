@@ -3,7 +3,7 @@ import { GameMode, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
-import { ABRE, FEIXES, ergueFeixe } from "../world/atmosfera";
+import { ABRE, FEIXES, ergueFeixe, feixeEm } from "../world/atmosfera";
 import { ESTRUTURAS } from "../world/castles";
 import { forceGenerateStructure } from "../world/placement";
 import { VILA_LAYOUTS } from "../world/vila_layouts";
@@ -19,7 +19,8 @@ async function run() {
   let k = 0;
   try {
     await wait(20);
-    for (const [arte, alt] of Object.entries(FEIXES)) {
+    for (const [arte, F0] of Object.entries(FEIXES)) {
+      const bloco = `fendas:feixe${F0.cor ?? ""}`;
       const tipo = Object.entries(ESTRUTURAS).find(([, E]) => E.arte === arte)?.[0] ?? "dungeon_" + arte;
       const F = VILA_LAYOUTS[arte].footprint;
       let alvo: { x: number; z: number } | undefined;
@@ -40,12 +41,13 @@ async function run() {
         await wait(60);
         ergueFeixe(dim, arte, c);
         // torre visitada antes da 0.12.12: a base reta tem de ser trocada
-        dim.getBlock({ x: Math.round(c.x - 0.5), y: Math.round(c.y) + 2 + alt, z: Math.round(c.z - 0.5) })?.setType("fendas:feixe");
+        const b0 = feixeEm(arte, c);
+        dim.getBlock({ ...b0, y: b0.y + 3 })?.setType(bloco);
         check(`${arte}: base antiga é trocada`, ergueFeixe(dim, arte, c) === 1);
-        const x = Math.round(c.x - 0.5), z = Math.round(c.z - 0.5), y0 = Math.round(c.y) - 1 + alt;
+        const { x, y: y0, z } = b0;
         const ids = Array.from({ length: 320 - y0 }, (_, i) => dim.getBlock({ x, y: y0 + i, z })?.typeId ?? "?");
-        check(`${arte}: coluna inteira`, ids.every((q, i) => q === (i < ABRE ? "fendas:feixe_base" : "fendas:feixe")), `${ids.length} blocos de y ${y0} a 319; ${[...new Set(ids)].join(",")}`);
-        check(`${arte}: sai da ponta`, dim.getBlock({ x, y: y0 - 1, z })?.typeId === "minecraft:end_rod", dim.getBlock({ x, y: y0 - 1, z })?.typeId);
+        check(`${arte}: coluna inteira`, ids.every((q, i) => q === (i < ABRE ? `${bloco}_base` : bloco)), `${ids.length} blocos de y ${y0} a 319; ${[...new Set(ids)].join(",")}`);
+        check(`${arte}: sai da ponta`, F0.cor ? /snow|prismarine|ice/.test(dim.getBlock({ x, y: y0 - 1, z })?.typeId ?? "") : dim.getBlock({ x, y: y0 - 1, z })?.typeId === "minecraft:end_rod", dim.getBlock({ x, y: y0 - 1, z })?.typeId);
         check(`${arte}: não repete`, ergueFeixe(dim, arte, c) === 0);
       });
     }

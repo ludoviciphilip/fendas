@@ -33,5 +33,40 @@
   "flipbook_texture": "textures/blocks/fendas_feixe_6",
   "atlas_tile": "fendas_feixe_6",
   "ticks_per_frame": 1
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_mar_0",
+  "atlas_tile": "fendas_feixe_mar_0",
+  "ticks_per_frame": 1
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_mar_1",
+  "atlas_tile": "fendas_feixe_mar_1",
+  "ticks_per_frame": 1
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_mar_2",
+  "atlas_tile": "fendas_feixe_mar_2",
+  "ticks_per_frame": 1
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_mar_3",
+  "atlas_tile": "fendas_feixe_mar_3",
+  "ticks_per_frame": 1
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_mar_4",
+  "atlas_tile": "fendas_feixe_mar_4",
+  "ticks_per_frame": 1
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_mar_5",
+  "atlas_tile": "fendas_feixe_mar_5",
+  "ticks_per_frame": 1
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_feixe_mar_6",
+  "atlas_tile": "fendas_feixe_mar_6",
+  "ticks_per_frame": 1
  }
 ]

@@ -252,8 +252,9 @@ function particulas(p: Player, center: Vector3, race: string) {
 
 // ---- feixe de luz (v0.12.10): coluna de blocos fendas:feixe (scripts/gen_feixe.py) da ponta da construção ao limite do céu.
 // Partícula não serve: cada pedaço girava para um lado e a cor somava até ficar branca. ----
-/** altura do primeiro bloco, acima do chão, no centro da construção */
-export const FEIXES: Record<string, number> = { torre_mago: 54 };
+/** primeiro bloco: altura acima do chão e desvio em relação ao centro da construção; `cor` = sufixo do bloco em gen_feixe.py */
+export const FEIXES: Record<string, { alt: number; dz?: number; cor?: string }> = { torre_mago: { alt: 54 }, cripta_neve: { alt: 22, dz: -8, cor: "_mar" } };
+export const feixeEm = (arte: string, c: Vector3): Vector3 => ({ x: Math.round(c.x - 0.5), y: Math.round(c.y) - 1 + FEIXES[arte].alt, z: Math.round(c.z - 0.5) + (FEIXES[arte].dz ?? 0) });
 const FEIXE_TOPO = 319;
 /** blocos de cada degrau do esmaecer, no alto */
 const DEGRAU = 9;
@@ -262,20 +263,21 @@ export const ABRE = 12;
 const feitos = new Set<string>();
 /** ergue o feixe onde houver ar; devolve quantos blocos pôs, ou undefined se o lugar não está carregado */
 export function ergueFeixe(dim: Dimension, arte: string, center: Vector3): number | undefined {
-  const x = Math.round(center.x - 0.5), z = Math.round(center.z - 0.5), y0 = Math.round(center.y) - 1 + FEIXES[arte];
+  const { x, y: y0, z } = feixeEm(arte, center);
+  const bloco = `fendas:feixe${FEIXES[arte].cor ?? ""}`;
   if (!dim.isChunkLoaded({ x, y: y0, z })) return undefined;
   let n = 0;
   for (let y = y0; y <= FEIXE_TOPO; y++) {
     const b = dim.getBlock({ x, y, z });
     const abre = y - y0;
     // o reforço de luz da ponta ocupa o primeiro bloco; feixes antigos trocam a base reta pela que abre
-    if (!b || !(b.isAir || LUZES.includes(b.typeId) || (abre < ABRE && b.typeId === "fendas:feixe"))) continue;
+    if (!b || !(b.isAir || LUZES.includes(b.typeId) || (abre < ABRE && b.typeId === bloco))) continue;
     if (abre < ABRE) {
-      b.setPermutation(BlockPermutation.resolve("fendas:feixe_base", { "fendas:fase": y & 3, "fendas:abre": abre }));
+      b.setPermutation(BlockPermutation.resolve(`${bloco}_base`, { "fendas:fase": y & 3, "fendas:abre": abre }));
       n++;
       continue;
     }
-    b.setPermutation(BlockPermutation.resolve("fendas:feixe", { "fendas:fase": y & 3, "fendas:fraco": Math.max(0, 6 - Math.floor((FEIXE_TOPO - y) / DEGRAU)) }));
+    b.setPermutation(BlockPermutation.resolve(bloco, { "fendas:fase": y & 3, "fendas:fraco": Math.max(0, 6 - Math.floor((FEIXE_TOPO - y) / DEGRAU)) }));
     n++;
   }
   return n;

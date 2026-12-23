@@ -278,3 +278,6 @@ Katanas: `/fendas:arsenal` (entrega também todas as especiais). Cinzas da katan
 - [ ] Rebatida: o inimigo voa liso? Jogar um contra o outro e contra a parede.
 - [ ] Enterro (não anda por 4 s), Teimosia (brasas contam os golpes levados), Horizonte (três luas até 8 blocos), Aríete (contra a parede).
 - [ ] Epitáfio (Sete Palmos) e Sol Morto (Eclipse Total): o sol negro aparece redondo de qualquer lado?
+
+## Próxima versão: feixe da Cripta de Neve
+- [ ] O feixe verde-azulado sai do alto do portal e dá para ver de longe, de dia e à noite? Combina com o gelo?

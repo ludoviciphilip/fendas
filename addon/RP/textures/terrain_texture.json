@@ -90,6 +90,27 @@
   },
   "fendas_corrente_b": {
    "textures": "textures/blocks/chain2"
+  },
+  "fendas_feixe_mar_0": {
+   "textures": "textures/blocks/fendas_feixe_mar_0"
+  },
+  "fendas_feixe_mar_1": {
+   "textures": "textures/blocks/fendas_feixe_mar_1"
+  },
+  "fendas_feixe_mar_2": {
+   "textures": "textures/blocks/fendas_feixe_mar_2"
+  },
+  "fendas_feixe_mar_3": {
+   "textures": "textures/blocks/fendas_feixe_mar_3"
+  },
+  "fendas_feixe_mar_4": {
+   "textures": "textures/blocks/fendas_feixe_mar_4"
+  },
+  "fendas_feixe_mar_5": {
+   "textures": "textures/blocks/fendas_feixe_mar_5"
+  },
+  "fendas_feixe_mar_6": {
+   "textures": "textures/blocks/fendas_feixe_mar_6"
   }
  }
 }

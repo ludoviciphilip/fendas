@@ -29,34 +29,43 @@ def onda(x, y, s):
     return .5 + .25 * math.sin(a + x * 1.9 + s) + .25 * math.sin(3 * a - x * 2.7 + s * 2)
 
 
-def quadro(k, f):
+# sufixo do bloco -> (base, ganho) de RGB por camada: violeta da Torre do Mago, verde-azulado da Cripta de Neve
+CORES = {
+    "": (((112, 24, 255), (88, 92, 0)), ((96, 14, 255), (40, 26, 0)), ((84, 8, 246), (26, 16, 0))),
+    "_mar": (((40, 206, 196), (120, 49, 56)), ((14, 158, 158), (30, 46, 44)), ((6, 120, 132), (18, 34, 32))),
+}
+
+
+def quadro(k, f, cor):
+    tom = lambda c, q: tuple(int(b + g * q) for b, g in zip(*cor[c]))
     im = Image.new("RGBA", (T, T))
     for y in range(T):
         v = (y + k * T // QUADROS) % T
         for x in range(12):
             c = 1 - abs(x - 5.5) / 6
             q = min(1, .25 * c + .75 * onda(x, v, 0) ** 1.5)
-            im.putpixel((x, y), (int(112 + 88 * q), int(24 + 92 * q), 255, int(242 * f)))
+            im.putpixel((x, y), (*tom(0, q), int(242 * f)))
         for x in range(20):
             q = onda(x, v, 2)
-            im.putpixel((14 + x, y), (int(96 + 40 * q), int(14 + 26 * q), 255, int((78 + 60 * q) * f)))
+            im.putpixel((14 + x, y), (*tom(1, q), int((78 + 60 * q) * f)))
         for x in range(28):
             q = onda(x * .6, v, 4)
-            im.putpixel((36 + x, y), (int(84 + 26 * q), int(8 + 16 * q), 246, int((34 + 34 * q) * f)))
+            im.putpixel((36 + x, y), (*tom(2, q), int((34 + 34 * q) * f)))
     return im
 
 
 def main():
     tt = json.loads((RP / "textures/terrain_texture.json").read_text())
     fb = []
-    for i, f in enumerate(FORCA):
-        n = f"fendas_feixe_{i}"
-        tira = Image.new("RGBA", (T, T * QUADROS))
-        for k in range(QUADROS): tira.paste(quadro(k, f), (0, k * T))
-        tira.save(RP / f"textures/blocks/{n}.png")
-        w(RP / f"textures/blocks/{n}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": n, "metalness_emissive_roughness": [0, 150, 255]}})
-        tt["texture_data"][n] = {"textures": f"textures/blocks/{n}"}
-        fb.append({"flipbook_texture": f"textures/blocks/{n}", "atlas_tile": n, "ticks_per_frame": 1})
+    for suf, cor in CORES.items():
+        for i, f in enumerate(FORCA):
+            n = f"fendas_feixe{suf}_{i}"
+            tira = Image.new("RGBA", (T, T * QUADROS))
+            for k in range(QUADROS): tira.paste(quadro(k, f, cor), (0, k * T))
+            tira.save(RP / f"textures/blocks/{n}.png")
+            w(RP / f"textures/blocks/{n}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": n, "metalness_emissive_roughness": [0, 150, 255]}})
+            tt["texture_data"][n] = {"textures": f"textures/blocks/{n}"}
+            fb.append({"flipbook_texture": f"textures/blocks/{n}", "atlas_tile": n, "ticks_per_frame": 1})
     w(RP / "textures/terrain_texture.json", tt)
     w(RP / "textures/flipbook_textures.json", fb)
     geos = []
@@ -87,21 +96,22 @@ def main():
             geos.append({"description": {"identifier": f"geometry.fendas.feixe_base_{b}_{fase}", "texture_width": T, "texture_height": T, "visible_bounds_width": 3, "visible_bounds_height": 2, "visible_bounds_offset": [0, .5, 0]},
                          "bones": [{"name": "feixe", "pivot": [0, 0, 0], "cubes": cubos}]})
     w(RP / "models/blocks/feixe.geo.json", {"format_version": "1.21.0", "minecraft:geometry": geos})
-    mat = lambda i: {"*": {"texture": f"fendas_feixe_{i}", "render_method": "blend", "ambient_occlusion": False, "face_dimming": False}}
-    w(BP / "blocks/feixe.json", {"format_version": "1.26.0", "minecraft:block": {
-        "description": {"identifier": "fendas:feixe", "menu_category": {"category": "none"}, "states": {"fendas:fase": [0, 1, 2, 3], "fendas:fraco": list(range(7))}},
-        "components": {"minecraft:geometry": "geometry.fendas.feixe_0", "minecraft:material_instances": mat(0),
-                       "minecraft:collision_box": False, "minecraft:selection_box": False, "minecraft:light_emission": 15, "minecraft:light_dampening": 0,
-                       "minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False},
-        "permutations": [{"condition": f"q.block_state('fendas:fase') == {k}", "components": {"minecraft:geometry": f"geometry.fendas.feixe_{k}"}} for k in range(1, 4)]
-                        + [{"condition": f"q.block_state('fendas:fraco') == {i}", "components": {"minecraft:material_instances": mat(i)}} for i in range(1, 7)]}})
-    base = json.loads((BP / "blocks/feixe.json").read_text())["minecraft:block"]
-    base["description"] |= {"identifier": "fendas:feixe_base", "states": {"fendas:fase": [0, 1, 2, 3], "fendas:abre": list(range(ABRE))}}
-    base["components"]["minecraft:geometry"] = "geometry.fendas.feixe_base_0_0"
-    base["permutations"] = [{"condition": f"q.block_state('fendas:abre') == {b} && q.block_state('fendas:fase') == {k}", "components": {"minecraft:geometry": f"geometry.fendas.feixe_base_{b}_{k}"}}
-                            for b in range(ABRE) for k in range(4) if b or k]
-    w(BP / "blocks/feixe_base.json", {"format_version": "1.26.0", "minecraft:block": base})
-    bj = json.loads((RP / "blocks.json").read_text()); bj["fendas:feixe"] = bj["fendas:feixe_base"] = {"sound": "glass"}; w(RP / "blocks.json", bj)
+    for suf in CORES:
+        mat = lambda i: {"*": {"texture": f"fendas_feixe{suf}_{i}", "render_method": "blend", "ambient_occlusion": False, "face_dimming": False}}
+        w(BP / f"blocks/feixe{suf}.json", {"format_version": "1.26.0", "minecraft:block": {
+            "description": {"identifier": f"fendas:feixe{suf}", "menu_category": {"category": "none"}, "states": {"fendas:fase": [0, 1, 2, 3], "fendas:fraco": list(range(7))}},
+            "components": {"minecraft:geometry": "geometry.fendas.feixe_0", "minecraft:material_instances": mat(0),
+                           "minecraft:collision_box": False, "minecraft:selection_box": False, "minecraft:light_emission": 15, "minecraft:light_dampening": 0,
+                           "minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False},
+            "permutations": [{"condition": f"q.block_state('fendas:fase') == {k}", "components": {"minecraft:geometry": f"geometry.fendas.feixe_{k}"}} for k in range(1, 4)]
+                            + [{"condition": f"q.block_state('fendas:fraco') == {i}", "components": {"minecraft:material_instances": mat(i)}} for i in range(1, 7)]}})
+        base = json.loads((BP / f"blocks/feixe{suf}.json").read_text())["minecraft:block"]
+        base["description"] |= {"identifier": f"fendas:feixe{suf}_base", "states": {"fendas:fase": [0, 1, 2, 3], "fendas:abre": list(range(ABRE))}}
+        base["components"]["minecraft:geometry"] = "geometry.fendas.feixe_base_0_0"
+        base["permutations"] = [{"condition": f"q.block_state('fendas:abre') == {b} && q.block_state('fendas:fase') == {k}", "components": {"minecraft:geometry": f"geometry.fendas.feixe_base_{b}_{k}"}}
+                                for b in range(ABRE) for k in range(4) if b or k]
+        w(BP / f"blocks/feixe{suf}_base.json", {"format_version": "1.26.0", "minecraft:block": base})
+        bj = json.loads((RP / "blocks.json").read_text()); bj[f"fendas:feixe{suf}"] = bj[f"fendas:feixe{suf}_base"] = {"sound": "glass"}; w(RP / "blocks.json", bj)
     print("feixe:", len(FORCA), "forças,", QUADROS, "quadros")
 
 
