@@ -13,7 +13,7 @@ A = json.load(open(os.path.join(HERE, "..", "RP/animations/fendas_player_acts.an
 out = {}
 for full, anim in A.items():
     name = full.split(".")[-1]
-    if name.startswith("react_") or name == "clear":
+    if name.startswith("react_") or name in ("clear", "folego"):
         continue
     L = float(anim.get("animation_length", 0.5))
     n = 1 if anim.get("loop") else int(round(L * 20)) + 1
@@ -28,7 +28,7 @@ import math
 cut = {}
 for full, anim in A.items():
     name = full.split(".")[-1]
-    if anim.get("loop") or '"lerp_mode"' not in json.dumps(anim.get("bones", {})):
+    if name == "folego" or anim.get("loop") or '"lerp_mode"' not in json.dumps(anim.get("bones", {})):
         continue
     L = float(anim.get("animation_length", 0.5))
     n = int(round(L * 60)) + 1

@@ -506,7 +506,7 @@ async function testCombat(p: SimulatedPlayer) {
   p.lookAtEntity(t);
   r.st = 5;
   spendSt(p, 12); // mesmo caminho do golpe sem fôlego
-  await wait(3);
+  await wait(30); // termina o golpe em curso antes de parar para respirar
   check("stamina zerada → exaustão", system.currentTick < r.exhaustedUntil && !!p.getEffect("slowness"));
   // regeneração
   await wait(60);

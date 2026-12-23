@@ -11,10 +11,10 @@ from lamina import ADIANTA, padrao
 HERE = Path(__file__).resolve().parent
 ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else HERE.parent
 # ticks parado no impacto: é o peso da arma e do golpe
-PARADA = {
-    "s_c1": 2, "s_c2": 2, "s_c3": 3, "s_fin": 4, "s_heavy": 4, "s_run": 3, "s_dodge": 2, "s_charged": 5,
-    "a_c1": 3, "a_c2": 3, "a_fin": 5, "a_heavy": 5,
-    "m_c1": 4, "m_fin": 6, "m_heavy": 6,
+PARADA = {  # 0.13.13: +1 a +2 ticks; o Luis achou a primeira versão um pouco curta
+    "s_c1": 3, "s_c2": 3, "s_c3": 4, "s_fin": 5, "s_heavy": 6, "s_run": 4, "s_dodge": 3, "s_charged": 7,
+    "a_c1": 4, "a_c2": 4, "a_fin": 6, "a_heavy": 7,
+    "m_c1": 5, "m_fin": 7, "m_heavy": 8,
 }
 IMPACTO = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", re.search(r"IMPACTO: Record<string, number> = \{(.*?)\};", (HERE.parent / "src/combat/golpes.ts").read_text(), re.S)[1])}
 

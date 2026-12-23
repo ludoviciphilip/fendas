@@ -697,6 +697,8 @@ async function helpMenu(p: Player): Promise<void> {
         "§7• Golpes no ritmo encadeiam um combo; o último é um finalizador em área",
         "§7• Pular duas vezes = dash (no ar também) · Agachar correndo = deslizar",
         "§7• Agachar 2× rápido = trava a mira no inimigo (3× se a esquiva for \"agachar duas vezes\")",
+        "§7• Mira travada: andando, um toque em Agachar troca de alvo; parado, puxe a câmera para o lado",
+        "§7• Zerar a stamina faz você parar para recuperar o fôlego: sem atacar nem esquivar, e levando mais dano",
         "§7• Stamina zerada = 1,5 s sem fôlego: golpes fracos, sem esquiva",
         "§7• Golpes pelas costas são críticos",
         "",

@@ -53,7 +53,7 @@ export function acertou(p: Player, alvo: Entity, act: string) {
   parado.set(p.id, { golpe, ticks });
   system.runTimeout(() => {
     if (parado.get(p.id)?.golpe === golpe) parado.delete(p.id);
-  }, 12);
+  }, 14);
   r.livreEm = Math.max(r.livreEm, system.currentTick + 1) + ticks;
   playAct(p, `${act}_hit`);
   hitFeel(p, TIPO[g] ?? "light", DA_ARMA[arma] ?? 1);

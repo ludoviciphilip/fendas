@@ -1,7 +1,7 @@
 /** Testes de câmera/game-feel com jogador simulado: scriptevent fendas:simcam */
 import { ControlScheme, Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { direcaoTeste, posDaTrava, presetQueCabe, guinadaDaCamera, recuoDaTrava, setCameraTrava, viraParaAlvo } from "../combat/camera_acao";
-import { lockTarget, toggleLock, trocaAlvo } from "../combat/lockon";
+import { lockTarget, toggleLock, toqueCancela, toqueComeca, toqueSolta, trocaAlvo } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
@@ -110,6 +110,30 @@ async function testaAcao(p: Player) {
   check("a câmera desliza até o novo alvo", Math.abs(meio - fim) > 3, `${meio.toFixed(0)} -> ${fim.toFixed(0)}`);
   check("troca para a esquerda volta ao chefe", trocaAlvo(p, -1) && lockTarget(p)?.id === c.id);
   check("de novo à esquerda", trocaAlvo(p, -1) && lockTarget(p)?.id === esq.id);
+  const roda = new Set<string>();
+  for (let i = 0; i < 3; i++) if (trocaAlvo(p, 0)) roda.add(lockTarget(p)!.id);
+  check("a roda passa por todos e volta", roda.size === 3 && lockTarget(p)?.id === esq.id, `${roda.size} alvos`);
+  toqueComeca(p);
+  await wait(2);
+  check("parado, o toque no agachar não troca", !toqueSolta(p) && lockTarget(p)?.id === esq.id);
+  const sp = p as unknown as { moveRelative(x: number, y: number, v?: number): void; stopMoving(): void };
+  sp.moveRelative(0, 1, 0.3);
+  await wait(2);
+  const mv = p.inputInfo.getMovementVector();
+  if (Math.hypot(mv.x, mv.y) > 0.2) {
+    toqueComeca(p);
+    await wait(2);
+    check("andando, um toque troca", toqueSolta(p) && lockTarget(p)?.id !== esq.id);
+    const antes = lockTarget(p)?.id;
+    toqueComeca(p);
+    await wait(9);
+    check("segurar não troca", !toqueSolta(p) && lockTarget(p)?.id === antes);
+    toqueComeca(p);
+    toqueCancela(p);
+    check("com pulo ou ataque no meio, não troca", !toqueSolta(p) && lockTarget(p)?.id === antes);
+    for (let i = 0; i < 3 && lockTarget(p)?.id !== esq.id; i++) trocaAlvo(p, 0);
+  } else log("INFO [câmera] jogador simulado não informa o movimento; toque andando só no cliente");
+  sp.stopMoving();
   await wait(30);
   check("parado e sem mouse, não troca sozinho", lockTarget(p)?.id === esq.id);
   const y0 = p.getRotation().y;

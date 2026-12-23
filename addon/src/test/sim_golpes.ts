@@ -3,7 +3,8 @@ import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@mine
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { actNow, lastAct } from "../combat/anim";
 import { CARGA, TIPOS, agendaImpacto, gastoDe, impactoDe, mao, naFrente } from "../combat/golpes";
-import { getRT, maxSt, setClass } from "../combat/state";
+import { FOLEGO, exhausted, getRT, maxSt, semFolego, setClass } from "../combat/state";
+import { tryDodge } from "../combat/combat";
 import { getData } from "../core/data";
 import { health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
@@ -127,6 +128,35 @@ async function run() {
         await wait(4);
       });
       check("agachar pouco dá o pesado comum, com mais dano que o leve", curto.act === "s_heavy" && curto.dano > leve.dano, JSON.stringify(curto));
+
+      // ---- fôlego (0.13.13) ----
+      const ultimo = await golpe(3.7, () => void (r.st = 5));
+      check("o último golpe sai com força, mesmo sem stamina para ele", Math.abs(ultimo.dano - leve.dano) < 0.2 && exhausted(q), JSON.stringify(ultimo));
+      for (let i = 0; i < 40 && !semFolego(q); i++) await wait(1);
+      check("depois do golpe, para para respirar", semFolego(q) && actNow.get(q.id)?.name === "folego" && !!q.getEffect("slowness"), actNow.get(q.id)?.name);
+      const ofega = await novo(2.4);
+      const vidaO = health(ofega)?.currentValue ?? 0, golpesO = r.golpe, esquivaO = r.dodgeStartTick;
+      s.attack();
+      tryDodge(q);
+      await wait(10);
+      check("sem fôlego não ataca nem esquiva", r.golpe === golpesO && r.dodgeStartTick === esquivaO && (health(ofega)?.currentValue ?? 0) === vidaO, `${r.golpe - golpesO} golpes`);
+      const vq = () => health(q)?.currentValue ?? 0;
+      const apanha = async () => {
+        health(q)!.resetToMaxValue();
+        await wait(1);
+        const v = vq();
+        q.applyDamage(4);
+        await wait(1);
+        return v - vq();
+      };
+      const dor = semFolego(q) ? await apanha() : -1;
+      if (ofega.isValid) ofega.remove();
+      await wait(FOLEGO);
+      const stv = r.st;
+      check("volta a agir com parte da stamina", !exhausted(q) && !semFolego(q) && stv >= maxSt(getData(q)) * 0.3, stv.toFixed(0));
+      const normal = await apanha();
+      check("sem fôlego, apanha mais", dor > normal * 1.2, `${dor.toFixed(2)} contra ${normal.toFixed(2)}`);
+      health(q)!.resetToMaxValue();
 
       check("cada clique conta uma vez", [leve, corre, contra, carga, curto].every((g) => g.vezes === 1), [leve, corre, contra, carga, curto].map((g) => g.vezes).join());
       const perto = await golpe(2.6, () => {});

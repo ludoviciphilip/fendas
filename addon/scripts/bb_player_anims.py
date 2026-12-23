@@ -171,3 +171,5 @@ if __name__ == "__main__":
     main()
     import gen_impacto
     gen_impacto.main()  # v0.13.11: clipes de acerto, feitos a partir dos finais
+    import gen_folego
+    gen_folego.main()  # v0.13.13: recuperar o fôlego

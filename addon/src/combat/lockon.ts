@@ -116,8 +116,8 @@ function prende(p: Player, e: Entity) {
     p.playSound("random.click", { pitch: 1.6, volume: 0.6 });
   } catch {}
 }
-/** passa a trava para o inimigo mais próximo do lado pedido da tela (1 = direita, -1 = esquerda) */
-export function trocaAlvo(p: Player, lado: 1 | -1): boolean {
+/** passa a trava para o inimigo mais próximo do lado pedido da tela (1 = direita, -1 = esquerda, 0 = o próximo da roda) */
+export function trocaAlvo(p: Player, lado: 1 | -1 | 0): boolean {
   const atual = lockTarget(p);
   if (!atual?.isValid) return false;
   const ref = anglesTo(p, aimPoint(atual)).yaw;
@@ -125,9 +125,10 @@ export function trocaAlvo(p: Player, lado: 1 | -1): boolean {
   let nota = 1e9;
   for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
     if (e.id === p.id || e.id === atual.id || !isEnemy(e) || !living(e)) continue;
-    const ang = wrap(anglesTo(p, aimPoint(e)).yaw - ref) * lado;
-    if (ang < 1 || ang > 150) continue;
-    const n = ang + Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z) * 1.5;
+    const dif = wrap(anglesTo(p, aimPoint(e)).yaw - ref);
+    const ang = lado ? dif * lado : (dif + 360) % 360;
+    if (lado && (ang < 1 || ang > 150)) continue;
+    const n = !lado ? ang : ang + Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z) * 1.5;
     if (n < nota && aVista(p, e)) {
       nota = n;
       melhor = e;
@@ -187,6 +188,26 @@ function release(p: Player, why?: string) {
     } catch {}
 }
 
+// Troca de alvo andando (0.13.13): um toque rápido no agachar. Segurar é golpe pesado, com Pular é esquiva; nenhum dos dois troca.
+const TOQUE = 6; // ticks: mais que isso é agachar de verdade
+const toque = new Map<string, number>();
+export const toqueCancela = (p: Player) => void toque.delete(p.id);
+export function toqueComeca(p: Player) {
+  if (locks.has(p.id) && getData(p).dodge !== "dd") toque.set(p.id, system.currentTick);
+}
+export function toqueSolta(p: Player): boolean {
+  const t0 = toque.get(p.id);
+  toque.delete(p.id);
+  if (t0 === undefined || system.currentTick - t0 > TOQUE || !locks.has(p.id)) return false;
+  const v = p.inputInfo.getMovementVector();
+  return Math.hypot(v.x, v.y) > 0.2 && trocaPeloToque(p); // parado, quem troca é o mouse
+}
+/** para o lado em que o jogador anda; sem ninguém lá, o próximo da roda */
+export function trocaPeloToque(p: Player): boolean {
+  const x = p.inputInfo.getMovementVector().x; // + = esquerda
+  return (Math.abs(x) > 0.5 && trocaAlvo(p, x > 0 ? -1 : 1)) || trocaAlvo(p, 0);
+}
+
 /** chamado pelo combate a cada toque de agachar */
 export function onSneakTap(p: Player) {
   const t = system.currentTick;
@@ -196,9 +217,12 @@ export function onSneakTap(p: Player) {
   if (arr.length >= need) {
     taps.set(p.id, []);
     const x = locks.has(p.id) ? p.inputInfo.getMovementVector().x : 0; // + = esquerda
-    if (Math.abs(x) > 0.5) {
-      if (!trocaAlvo(p, x > 0 ? -1 : 1)) p.onScreenDisplay.setActionBar("§7Nenhum inimigo desse lado.");
-    } else toggleLock(p);
+    // andando para o lado, cada toque já troca de alvo (toqueSolta): dois seguidos são duas trocas, não soltar a mira
+    if (getData(p).dodge === "dd" && Math.abs(x) > 0.5) trocaPeloToque(p);
+    else if (Math.abs(x) <= 0.5) {
+      toqueCancela(p);
+      toggleLock(p);
+    }
     return true;
   }
   taps.set(p.id, arr);

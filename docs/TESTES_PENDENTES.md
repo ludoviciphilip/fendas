@@ -73,7 +73,7 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Decidir se vira padrão do mod.
 - [x] (Luis, 22/12; pediu mais sensível) 0.13.8: parado, puxar o mouse troca de alvo? (na 0.13.7 o mouse não chegava ao servidor; medido) Começar a andar sai para o lado certo?
 - [x] (Luis, 22/12) 0.13.8: atravessar o alvo não vira mais a câmera de repente?
-- [ ] 0.13.7: segurando A ou D, agachar 2× troca para o inimigo daquele lado; sem direção, solta a mira.
+- [x] 0.13.7: A ou D + agachar 2×: funciona, mas pouco prático (Luis, 22/12). Trocado na 0.13.13.
 - [ ] 0.13.7: quando o alvo morre, a mira passa para o próximo inimigo perto.
 - [x] (Luis, 22/12) Sensibilidade do mouse melhorou; virada ao parar ficou suave.
 - [x] 0.13.9: mouse andando com W/S foi reprovado (andava torto, câmera enlouquecia) e retirado na 0.13.10.
@@ -96,3 +96,13 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Espada encantada continua com o brilho roxo.
 - [ ] Ícones no inventário.
 - [ ] Zumbi ou outro mob com espada de ferro segura direito.
+
+## Retorno da 0.13.11 (Luis, 22/12)
+- [x] Andar reto, troca pelo mouse parado e câmera nas folhas: aprovados.
+- [x] Efeitos e ritmo da espada aprovados; parada no acerto quase no ponto, um pouco curta.
+
+## 0.13.13
+- [ ] Mira travada e andando: um toque rápido em agachar troca de alvo (lado de A/D; com W/S, o próximo).
+- [ ] O toque não atrapalha pesado, esquiva nem soltar a mira. Correndo, agachar continua sendo deslize.
+- [ ] Parada no acerto mais longa: no ponto?
+- [ ] Stamina zerada: termina o golpe, curva-se para respirar (1,6 s), não ataca nem esquiva e leva 30% a mais de dano.

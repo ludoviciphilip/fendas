@@ -2,6 +2,7 @@ import type { Golpe } from "./golpes";
 import { EntityDamageCause, Player, world , system } from "@minecraft/server";
 import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty, worldGet } from "../core/data";
 import { CLASS_BY_ID } from "../classes/defs";
+import { actNow, playAct, playHold } from "./anim";
 import { COL, fx, msg, now, particle, sound, showTitle } from "../core/util";
 import { RACE_BY_ID } from "../races/defs";
 
@@ -13,6 +14,8 @@ export interface RT {
   lastCombat: number;
   dodgeUntil: number;
   exhaustedUntil: number;
+  /** tick em que começou a recuperar o fôlego (0 = não está): parado, sem defesa e levando mais dano */
+  folegoEm: number;
   heavyUntil: number;
   weakUntil: number;
   lastSneak: number;
@@ -75,6 +78,7 @@ export function getRT(p: Player): RT {
       lastCombat: -9999,
       dodgeUntil: 0,
       exhaustedUntil: 0,
+      folegoEm: 0,
       heavyUntil: 0,
       weakUntil: 0,
       lastSneak: -100,
@@ -130,32 +134,66 @@ export function mpRegenPerSec(d: PlayerData, inCombat: boolean) {
   return r;
 }
 
-/** gasta stamina; retorna false (e esgota) se não havia o suficiente */
+/** Gasta stamina. Quem ainda tem um resto consegue a última ação, mesmo cara; se zerar, perde o fôlego logo depois.
+ *  Retorna false só para quem já estava sem nada. */
 export function spendSt(p: Player, amount: number): boolean {
   const r = getRT(p);
   r.lastSpend = now();
-  if (r.st >= amount) {
-    r.st -= amount;
-    if (r.st <= 0.01) exhaust(p);
-    return true;
-  }
-  r.st = 0;
-  exhaust(p);
-  return false;
+  const tinha = r.st > 0.01;
+  r.st = Math.max(0, r.st - amount);
+  if (r.st <= 0.01) exhaust(p);
+  return tinha;
 }
+/** ticks recuperando o fôlego: a duração do clipe `folego` (scripts/gen_folego.py) */
+export const FOLEGO = 32;
+/** quanto a mais dói apanhar sem fôlego, e com quanta stamina ele volta */
+export const FOLEGO_DANO = 1.3;
+const FOLEGO_VOLTA = 0.35;
+export const semFolego = (p: Player) => getRT(p).folegoEm > 0;
+/** Zerou a stamina: termina o que está fazendo e então para, curvado, para respirar. */
 export function exhaust(p: Player) {
   const r = getRT(p);
+  if (exhausted(p)) return;
   r.st = 0;
-  r.exhaustedUntil = now() + 30;
-  // fora do evento de dano, onde o jogo não deixa mexer em efeitos
-  system.run(() => {
-    try {
-      p.addEffect("slowness", 30, { amplifier: 0, showParticles: false });
-    } catch {}
-    try {
-      p.playSound("random.breath", { volume: 0.6, pitch: 0.7 });
-    } catch {}
-  });
+  r.fila = undefined;
+  r.exhaustedUntil = now() + 80; // teto; o fim certo é marcado quando o clipe começa
+  const limite = now() + 40;
+  const passo = () => {
+    if (!p.isValid) return;
+    const t = now();
+    if (!exhausted(p)) return fim(false); // curado por Segundo Fôlego ou comando
+    if (!r.folegoEm) {
+      // o golpe ou a esquiva acaba primeiro
+      if (t < limite && (t < (actNow.get(p.id)?.until ?? 0) || !p.isOnGround)) return void system.runTimeout(passo, 1);
+      r.folegoEm = t;
+      r.exhaustedUntil = t + FOLEGO;
+      try {
+        p.addEffect("slowness", FOLEGO, { amplifier: 4, showParticles: false });
+        p.playSound("random.breath", { volume: 0.8, pitch: 0.7 });
+      } catch {}
+      playAct(p, "folego");
+    }
+    if (t >= r.folegoEm + FOLEGO - 1) return fim(true);
+    if (t === r.folegoEm + 16)
+      try {
+        p.playSound("random.breath", { volume: 0.6, pitch: 0.8 });
+      } catch {}
+    system.runTimeout(passo, 1);
+  };
+  const fim = (inteiro: boolean) => {
+    const parou = r.folegoEm > 0;
+    r.folegoEm = 0;
+    if (inteiro) {
+      r.exhaustedUntil = 0;
+      r.st = Math.max(r.st, maxSt(getData(p)) * FOLEGO_VOLTA);
+    } else if (parou) {
+      playHold(p, "none");
+      try {
+        p.removeEffect("slowness");
+      } catch {}
+    }
+  };
+  system.runTimeout(passo, 2); // a ação que zerou começa a tocar depois deste ponto
 }
 export const exhausted = (p: Player) => now() < getRT(p).exhaustedUntil;
 

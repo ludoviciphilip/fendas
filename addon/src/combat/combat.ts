@@ -36,7 +36,7 @@ import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
 import { somDoCorte } from "./peso";
 import { WEAPON_SCALING, scaleBonus, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
-import { lockTarget, onSneakTap } from "./lockon";
+import { lockTarget, onSneakTap, toqueCancela, toqueComeca, toqueSolta } from "./lockon";
 import { guinadaDaCamera, viraParaAlvo } from "./camera_acao";
 import {
   applyVigor,
@@ -47,8 +47,7 @@ import {
   mpRegenPerSec,
   spendSt,
   stRegenPerSec,
-  total,
-} from "./state";
+  total, FOLEGO_DANO, semFolego } from "./state";
 import { predatorMult } from "../oficios/oficios";
 import { hud } from "../ui/hud";
 
@@ -292,6 +291,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     if (d.cls === "guerreiro") red += 0.1;
     if (paladinNear(p)) red += 0.08;
     let dmg = ev.damage * (1 - Math.min(0.5, red));
+    if (semFolego(p)) dmg *= FOLEGO_DANO;
     const src = ev.damageSource.damagingEntity;
     if (src) {
       const dm = src.getDynamicProperty("fendas:dmgmul");
@@ -338,7 +338,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       }
       const heavy = !esp && t < r.heavyUntil;
       if (heavy) mult *= HEAVY_MULT;
-      if (t < r.weakUntil || exhausted(ap)) mult *= WEAK_MULT;
+      if (t < r.weakUntil) mult *= WEAK_MULT;
       if (isBehind(ap, target)) {
         mult *= d.cls === "assassino" ? 2.2 : 1.5;
         system.run(() => {
@@ -633,6 +633,12 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   const t = now();
   r.cliqueEm = t;
   r.peloDano = peloDano;
+  // sem fôlego: o clique não vira golpe, e o dano que o jogo daria é cancelado (r.engoliu)
+  if (exhausted(p)) {
+    r.fila = undefined;
+    r.engoliu = t;
+    return;
+  }
   // peso: a arma ainda está no golpe anterior. O clique espera a vez, em vez de cortar o golpe no meio
   if (t < r.livreEm && TIPOS[weaponKind(item)]) {
     r.fila = { ate: r.livreEm + 6, arma: item?.typeId ?? "", nativo: r.fila?.nativo };
@@ -641,6 +647,7 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   }
   r.fila = undefined;
   const heavy = p.isSneaking;
+  toqueCancela(p);
   system.run(() => {
     try {
       if (p.isValid) viraParaAlvo(p);
@@ -768,11 +775,15 @@ export function startCombat() {
 
   world.afterEvents.playerButtonInput.subscribe((ev) => {
     const p = ev.player;
-    if (ev.newButtonState !== ButtonState.Pressed) return;
+    if (ev.newButtonState !== ButtonState.Pressed) {
+      if (ev.button === InputButton.Sneak) toqueSolta(p);
+      return;
+    }
     const d = getData(p);
     const r = getRT(p);
     const t = now();
     if (ev.button === InputButton.Jump) {
+      toqueCancela(p);
       if (d.dodge === "sj" && p.isSneaking) {
         tryDodge(p);
         return;
@@ -791,6 +802,7 @@ export function startCombat() {
         trySlide(p);
         return;
       }
+      toqueComeca(p);
       if (onSneakTap(p)) return; // trava de mira (2 toques; 3 no modo "agachar duas vezes")
       if (d.dodge === "dd") {
         if (now() - r.lastSneak <= 7) {
