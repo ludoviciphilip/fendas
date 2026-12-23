@@ -22,6 +22,7 @@
 // origem em cada entrada para facilitar).
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { LAMINAS } from "./laminas";
+import { lutaRei, morreRei } from "../boss/rei_sitiado";
 import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
 import { launch } from "../combat/projectiles";
 import { spawnMob } from "../realm/mobs";
@@ -75,6 +76,8 @@ interface EnemyAI {
   // "enrage" (fendas:acao) tocada uma vez na troca de fase, além do bossFx padrão.
   enrageAcao?: number;
   enragePorFase?: boolean; // clipe próprio por fase: enrageAcao, enrageAcao + 1...
+  /** luta própria: substitui os golpes desta tabela (boss/) */
+  luta?: (e: Entity, fase: number) => void;
   enrageSpawn?: { kind: string; n: number }; // convoca ajudantes na troca de fase (ver aiTick)
 }
 
@@ -162,6 +165,7 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.9), attack: T(0.37), recovery: T(1.4), kind: "pull", range: 7, dmg: 11, cd: T(0.9), color: COL.natureza }],
   },
   rei_sitiado: {
+    luta: lutaRei,
     aggro: 26,
     hitAcao: 9,
     deathAcao: 14,
@@ -647,6 +651,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   const st = stateOf(e);
   const t = now();
   const phase = ai.maxPhase ? syncPhase(e, ai) : 0;
+  if (ai.luta) return ai.luta(e, phase);
   if (phase > st.lastPhase) {
     st.lastPhase = phase;
     bossFx(kind, e, phase);
@@ -822,7 +827,7 @@ export function startEnemyAi() {
     try {
       const e = ev.hurtEntity;
       const kind = kindOf(e);
-      if (!kind || !living(e)) return;
+      if (!kind || !living(e) || ENEMY_AI[kind].luta) return; // chefe com luta própria não se encolhe
       const st = stateOf(e);
       if (st.stage === "idle") pulsaAcao(e, ENEMY_AI[kind].hitAcao, 7);
     } catch (err) {
@@ -837,6 +842,7 @@ export function startEnemyAi() {
       states.delete(e.id);
       bossAnnounced.delete(e.id);
       if (!kind) return;
+      if (kind === "rei_sitiado") morreRei(e);
       const deathAcao = ENEMY_AI[kind].deathAcao;
       if (deathAcao !== undefined) {
         try {
