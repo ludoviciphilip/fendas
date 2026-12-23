@@ -92,27 +92,29 @@ async function run() {
       const bd = spawnMob(dim, "bandido_raso", { x: X + 0.5, y: Y, z: Z + 4.5 }, { tag: "fendas_teste" })!;
       check("bandido é comum e pode ser executado", !ehForte(bd) && couracaDe(bd) === 0);
       bd.remove();
-      // o quanto eles machucam, com armadura
+      // o quanto eles machucam: um quarto do golpe por vez, para ninguém morrer no meio da medida
       p.removeEffect("resistance");
-      for (const [mat, vig] of [["iron", 6], ["diamond", 14]] as [string, number][]) {
-        for (const [slot, peca] of [[EquipmentSlot.Head, "helmet"], [EquipmentSlot.Chest, "chestplate"], [EquipmentSlot.Legs, "leggings"], [EquipmentSlot.Feet, "boots"]] as [EquipmentSlot, string][]) eq.setEquipment(slot, new ItemStack(`minecraft:${mat}_${peca}`, 1));
-        d.attr.vig = vig;
+      p.teleport({ x: X + 7.5, y: Y, z: Z + 7.5 });
+      const levou: Record<string, number[]> = {};
+      d.attr.vig = 6;
+      for (const mat of ["", "iron", "diamond", "netherite"]) {
+        for (const [slot, peca] of [[EquipmentSlot.Head, "helmet"], [EquipmentSlot.Chest, "chestplate"], [EquipmentSlot.Legs, "leggings"], [EquipmentSlot.Feet, "boots"]] as [EquipmentSlot, string][]) eq.setEquipment(slot, mat ? new ItemStack(`minecraft:${mat}_${peca}`, 1) : undefined);
+        await wait(10);
         for (const [k, dmg] of [["bandido_raso", 4], ["urso_musgo", 10], ["oco_colosso", 14], ["rei_sitiado", 16]] as [string, number][]) {
-          const e = spawnMob(dim, k, { x: X + 6.5, y: Y, z: Z + 6.5 }, { tag: "fendas_teste" })!;
+          const e = spawnMob(dim, k, { x: X - 7, y: Y, z: Z - 7 }, { tag: "fendas_teste" })!;
           e.addEffect("slowness", 2000, { amplifier: 10, showParticles: false });
-          await wait(22);
-          const h = health(p)!;
-          h.resetToMaxValue();
-          const h0 = h.currentValue;
-          dealDamage(p, dmg, e, "entityAttack");
-          await wait(1);
-          const foi = h0 - (health(p)?.currentValue ?? 0);
-          log("[simfaixas] DANO RECEBIDO", mat, k, foi.toFixed(1), "de", h0.toFixed(0));
-          check(`${k} fere quem usa ${mat}`, foi > 0);
+          await wait(14);
+          health(p)!.resetToMaxValue();
+          const h0 = health(p)!.currentValue;
+          dealDamage(p, dmg / 4, e, "entityAttack");
+          const foi = (h0 - (health(p)?.currentValue ?? 0)) * 4;
+          (levou[mat || "sem"] ??= []).push(foi);
           e.remove();
-          if (!health(p)?.currentValue) break;
+          await wait(12);
         }
+        log("[simfaixas] DANO RECEBIDO", mat || "sem armadura", "bandido/urso/colosso/rei:", levou[mat || "sem"].map((x) => x.toFixed(1)).join(" "), "de", (health(p)?.effectiveMax ?? 0).toFixed(0));
       }
+      check("armadura protege dos inimigos do Fendas", levou.iron[2] < levou.sem[2] * 0.6 && levou.diamond[2] < levou.iron[2] * 0.8, `Colosso: sem ${levou.sem[2].toFixed(1)}, ferro ${levou.iron[2].toFixed(1)}, diamante ${levou.diamond[2].toFixed(1)}`);
       check("todo alvo da tabela nasce com a vida certa", Object.entries(ALVOS).every(([k, [, v]]) => {
         if (k === "zefira") return true;
         const e = spawnMob(dim, k, { x: X + 0.5, y: Y + 1, z: Z + 0.5 }, { tag: "fendas_teste" });
