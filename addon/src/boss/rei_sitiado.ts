@@ -6,6 +6,8 @@
 import { Entity, Player, Vector3, system } from "@minecraft/server";
 import { chao, empurra } from "../classes/golpe_util";
 import { getMarks, hurtHooks } from "../combat/combat";
+import { cinzasTeste } from "../classes/cinzas2";
+import { getRT } from "../combat/state";
 import { flash } from "../core/light";
 import { RGBA, add, dealDamage, distXZ, fx, health, line, living, log, mul, norm, now, playersNear, rand, showTitle, sound, sub, up } from "../core/util";
 import { vfx } from "../core/vfx";
@@ -22,6 +24,7 @@ const CEU: Vector3 = { x: 0, y: 0, z: 1 };
 export type Golpe = "cortes" | "investida" | "gancho" | "onda" | "salto" | "guarda" | "coroa";
 interface Luta {
   fase: number;
+  dir: Vector3; // para onde o golpe vai: a IA do jogo gira o corpo no meio, então não dá para ler da entidade
   vez: number; // muda a cada golpe: passos antigos deixam de valer
   livreEm: number;
   ultimo?: Golpe;
@@ -47,7 +50,10 @@ const setAcao = (e: Entity, n: number) => {
 const alvos = (e: Entity, r: number): Player[] => playersNear(e.dimension, e.location, r).filter((p) => living(p));
 const perto = (e: Entity, r: number): Player | undefined => alvos(e, r).sort((a, b) => distXZ(a.location, e.location) - distXZ(b.location, e.location))[0];
 const rumoA = (e: Entity, q: Vector3): Vector3 => norm({ x: q.x - e.location.x, y: 0, z: q.z - e.location.z });
-const vira = (e: Entity, d: Vector3) => e.setRotation({ x: 0, y: (Math.atan2(-d.x, d.z) * 180) / Math.PI });
+const guinada = (d: Vector3) => ({ x: 0, y: (Math.atan2(-d.x, d.z) * 180) / Math.PI });
+const vira = (e: Entity, L: Luta, d: Vector3) => e.setRotation(guinada((L.dir = d)));
+/** direção travada no preparo, com o corpo virado para ela */
+const trava = (e: Entity, L: Luta) => (e.setRotation(guinada(L.dir)), L.dir);
 function frente(e: Entity): Vector3 {
   const y = (e.getRotation().y * Math.PI) / 180;
   return { x: -Math.sin(y), y: 0, z: Math.cos(y) };
@@ -81,10 +87,10 @@ function cancela(e: Entity, L: Luta) {
   L.livreEm = Math.max(now() + 10, getMarks(e).stunUntil);
   setAcao(e, 0);
 }
-/** preparo: planta os pés e acompanha o alvo até `trava` ticks antes do golpe */
-function mira(e: Entity, L: Luta, alvo: Player, dura: number, trava: number) {
+/** preparo: planta os pés e acompanha o alvo até `antes` ticks antes do golpe */
+function mira(e: Entity, L: Luta, alvo: Player, dura: number, antes: number) {
   e.addEffect("slowness", dura + 2, { amplifier: 9, showParticles: false });
-  for (let k = 1; k < dura - trava; k += 2) em(e, L, k, () => living(alvo) && vira(e, rumoA(e, alvo.location)));
+  for (let k = 1; k < dura - antes; k += 2) em(e, L, k, () => living(alvo) && vira(e, L, rumoA(e, alvo.location)));
 }
 /** fim do golpe: a brecha do jogador */
 function fecha(e: Entity, L: Luta, t: number, acao: number, brecha: number) {
@@ -100,7 +106,9 @@ function fecha(e: Entity, L: Luta, t: number, acao: number, brecha: number) {
   L.livreEm = now() + t + brecha + (L.fase >= 2 ? 6 : 12);
 }
 function acerta(e: Entity, p: Player, d: number, dir: Vector3, forca: number, alto: number, oque: string): boolean {
-  if (!dealDamage(p, d, e, "entityAttack")) return false;
+  // o jogo responde "acertou" mesmo quando a esquiva ou o Contra-Golpe cancelam o dano: quem se safou não é empurrado
+  const safou = now() < getRT(p).dodgeUntil || now() < (cinzasTeste.espera.get(p.id)?.ate ?? 0);
+  if (!dealDamage(p, d, e, "entityAttack") || safou) return false;
   conta("acerto:" + oque);
   empurra(p, dir, forca, alto);
   fx(e.dimension, "fendas:burst", up(p.location, 1), { color: SANGUE, count: 16, speed: 5, size: 0.09 });
@@ -122,15 +130,15 @@ const G: Record<Golpe, (e: Entity, L: Luta, alvo: Player) => void> = {
         e.addEffect("slowness", prep, { amplifier: 3, showParticles: false });
       });
       em(e, L, t + 1, () => setAcao(e, 1));
-      for (let k = 1; k < prep - 3; k += 2) em(e, L, t + k, () => living(alvo) && vira(e, rumoA(e, alvo.location)));
+      for (let k = 1; k < prep - 3; k += 2) em(e, L, t + k, () => living(alvo) && vira(e, L, rumoA(e, alvo.location)));
       t += prep;
       em(e, L, t, () => {
         setAcao(e, 2);
-        const d = frente(e);
+        const d = trava(e, L);
         e.applyImpulse({ x: d.x * 0.55, y: 0.02, z: d.z * 0.55 });
       });
       em(e, L, t + 2, () => {
-        const d = frente(e);
+        const d = trava(e, L);
         const c = add(e.location, mul(d, 1.8));
         vfx(dim, "corte_sangue", up(c, 1.5), d, { rola: [24, -150, 62][fim ? 2 : i], tam: fim ? 2 : 1.6 });
         sound(dim, "item.trident.throw", c, 1, fim ? 0.5 : 0.7);
@@ -167,7 +175,7 @@ const G: Record<Golpe, (e: Entity, L: Luta, alvo: Player) => void> = {
       let d = CEU;
       let parou = false;
       em(e, L, t, () => {
-        d = frente(e);
+        d = trava(e, L);
         setAcao(e, 8);
         e.removeEffect("slowness");
         vfx(dim, "onda_sangue", up(e.location, 0.08), d, { tam: 1.1 });
@@ -184,7 +192,7 @@ const G: Record<Golpe, (e: Entity, L: Luta, alvo: Player) => void> = {
             vfx(dim, "onda_terra", up(e.location, 0.08), d, { tam: 0.8 });
             return e.clearVelocity();
           }
-          e.teleport(chao(dim, q), { rotation: e.getRotation() });
+          e.teleport(chao(dim, q), { rotation: guinada(L.dir) });
           fx(dim, "fendas:burst", up(e.location, 0.2), { color: PO, count: 6, speed: 3, size: 0.12 });
           fx(dim, "fendas:streak", up(e.location, 1.6), { color: SANGUE, dir: d, radius: 2.6, size: 0.3, life: 0.25 });
           for (const p of alvos(e, 2.5)) {
@@ -205,7 +213,7 @@ const G: Record<Golpe, (e: Entity, L: Luta, alvo: Player) => void> = {
     for (const k of [3, 9, 15]) em(e, L, k, () => sound(dim, "random.anvil_land", e.location, 0.25, 1.7 + k * 0.02));
     em(e, L, 20, () => {
       setAcao(e, 4);
-      const d = frente(e);
+      const d = trava(e, L);
       const o = up(add(e.location, mul(d, 1)), 1.5);
       sound(dim, "item.trident.throw", o, 1, 0.6);
       let presa: Player | undefined;
@@ -283,7 +291,7 @@ const G: Record<Golpe, (e: Entity, L: Luta, alvo: Player) => void> = {
       for (let k = 1; k <= 14; k++)
         em(e, L, k, () => {
           const f = k / 14;
-          e.teleport({ x: o.x + (fim.x - o.x) * f, y: o.y + (fim.y - o.y) * f + Math.sin(f * Math.PI) * 5.5, z: o.z + (fim.z - o.z) * f }, { rotation: e.getRotation() });
+          e.teleport({ x: o.x + (fim.x - o.x) * f, y: o.y + (fim.y - o.y) * f + Math.sin(f * Math.PI) * 5.5, z: o.z + (fim.z - o.z) * f }, { rotation: guinada(L.dir) });
           fx(dim, "fendas:embers", up(e.location, 1), { color: SANGUE, count: 5, radius: 0.8 });
           if (k === 10) setAcao(e, 8);
         });
@@ -471,9 +479,11 @@ function escolhe(e: Entity, L: Luta, alvo: Player): Golpe | undefined {
 /** chamado por enemies.ts no lugar da IA comum */
 export function lutaRei(e: Entity, fase: number) {
   let L = lutas.get(e.id);
+  const alvo = perto(e, 28);
   if (!L) {
+    if (!alvo) return;
     for (const [id, x] of lutas) if (now() - x.vistoEm > 2400) lutas.delete(id);
-    lutas.set(e.id, (L = { fase: 0, vez: 0, livreEm: 0, recarga: {}, pedraEm: 0, guardas: [], juraAte: 0, coroa: false, vistoEm: now() }));
+    lutas.set(e.id, (L = { fase: 0, vez: 0, livreEm: 0, recarga: {}, pedraEm: 0, guardas: [], juraAte: 0, dir: frente(e), coroa: false, vistoEm: now() }));
     setAcao(e, 0); // o mundo pode ter recarregado no meio de um golpe
     try {
       // guardas que sobraram de antes de o mundo recarregar
@@ -481,7 +491,6 @@ export function lutaRei(e: Entity, fase: number) {
     } catch {}
   }
   const t = now();
-  const alvo = perto(e, 28);
   if (alvo) L.vistoEm = t;
   else if (t - L.vistoEm > 200) {
     // ninguém de pé por 10 s: o Rei volta inteiro e a luta recomeça do início

@@ -180,6 +180,8 @@ async function run() {
       // ---- luta solta, um minuto por fase: variedade e pressão ----
       reiTeste.pausa = reiTeste.semPedras = false;
       for (const [fase, f] of [[0, 0.95], [1, 0.55], [2, 0.28]] as [number, number][]) {
+        vida(f);
+        await wait(8);
         L.fase = fase;
         L.coroa = true;
         L.recarga = {};
