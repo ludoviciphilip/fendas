@@ -200,3 +200,12 @@ Pegar tudo pronto, sem exigir atributos: `/fendas:cinzas` (`/fendas:livre` liga 
 - [ ] Barra dourada de XP sob a stamina: legível, sem encostar no nome da habilidade nem nas coordenadas.
 - [ ] Ao matar um inimigo, o +XP aparece por alguns segundos ao lado da barra.
 - [ ] Diário: "Faltam N XP para o nível X".
+
+## 0.13.28: faixas de dificuldade
+- [ ] Bandido, Urso-Musgo, Colosso Oco e Rei Sitiado (`/fendas:invocar oco_colosso`): a diferença entre as faixas dá para sentir?
+- [ ] Couraça: faísca, som de metal e frase quando o golpe quase não entra. Aparece demais?
+- [ ] Quebrar a postura de um Elite abre a couraça e o dano sobe bastante.
+- [ ] Brasas vermelhas em volta dos Elites e roxas nos lendários: dá para reconhecer de longe, de dia e à noite?
+- [ ] Encontrar um Elite solto explorando (uns 10 minutos no bioma certo) e conseguir fugir dele.
+- [ ] Fio da Execução executa inimigos comuns e perigosos com pouca vida (antes, nunca executava os do Fendas).
+- [ ] Rei Sitiado em grupo: a vida sobe com mais gente na sala.

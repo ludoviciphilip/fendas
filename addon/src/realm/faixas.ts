@@ -50,7 +50,9 @@ export const ehForte = (e: Entity) => e.hasTag("fendas_nomeado") || ["elite", "l
 export function vesteFaixa(e: Entity, kind: string, hpmul: number, dmgmul: number, couraca?: number) {
   const [faixa, vida] = ALVOS[kind] ?? ["comum", 0];
   const base = e.getComponent("minecraft:health")?.effectiveMax ?? 0;
-  e.setDynamicProperty("fendas:hpmul", hpmul * (vida && base ? vida / base : 1));
+  // comuns do Fendas: 40% a mais que no arquivo, para o personagem novo precisar de uns 3 golpes
+  const comum = !vida && e.typeId.startsWith("fendas:") ? 1.4 : 1;
+  e.setDynamicProperty("fendas:hpmul", hpmul * (vida && base ? vida / base : comum));
   e.setDynamicProperty("fendas:dmgmul", dmgmul * FAIXAS[faixa].dano);
   e.setDynamicProperty("fendas:couraca", couraca ?? FAIXAS[faixa].couraca);
   if (faixa === "elite" || faixa === "lendario") e.addTag("fendas_perigo");
