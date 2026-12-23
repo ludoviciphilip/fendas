@@ -9,6 +9,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
   --outfile=BP/scripts/main.js --log-level=warning
 /usr/bin/python3 scripts/gen_assets.py >/dev/null
 /usr/bin/python3 scripts/art_items.py >/dev/null  # depois do gen_assets: substitui texturas placeholder dos itens
+/usr/bin/python3 scripts/gen_armas.py >/dev/null  # v0.13.12: modelos das armas na mão e ícones (depois do art_items)
 /usr/bin/python3 scripts/gen_blocks.py >/dev/null
 /usr/bin/python3 scripts/gen_hud.py >/dev/null
 /usr/bin/python3 scripts/gen_ui.py >/dev/null

@@ -87,3 +87,12 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Som do acerto diferente do som no vazio.
 - [ ] Machado e maça parecem mais pesados que a espada?
 - [ ] Efeitos do acerto (reduzidos na 0.13.11): faltou brilho em terceira pessoa? E em primeira, atrapalham? Perguntar ao Felipe qual câmera ele usou.
+
+## Modelos das armas (0.13.12, piloto: espada de ferro e Espada Celeste)
+- [ ] Terceira pessoa: a mão segura o cabo, tamanho e direção certos, parado e golpeando.
+- [ ] O rastro sai da ponta da lâmina.
+- [ ] Primeira pessoa: posição, tamanho e golpe (só conferida em simulação).
+- [ ] O cristal e o miolo da Celeste brilham no escuro.
+- [ ] Espada encantada continua com o brilho roxo.
+- [ ] Ícones no inventário.
+- [ ] Zumbi ou outro mob com espada de ferro segura direito.
