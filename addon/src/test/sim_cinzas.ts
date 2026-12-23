@@ -1,7 +1,7 @@
 /** Cinzas da 0.13.32: cada uma faz o que a descrição promete. scriptevent fendas:simcinzas */
 import { Entity, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { castSelected } from "../classes/abilities";
+import { castSelected, enemiesAlong, rayReach } from "../classes/abilities";
 import { cinzas4Teste } from "../classes/cinzas4";
 import { SKILLS, engrave } from "../build/memory";
 import { lastAct } from "../combat/anim";
@@ -235,7 +235,7 @@ async function run() {
         p.removeEffect("absorption");
       }
       // ---- mão ligeira ----
-      {
+      for (let vez = 0; vez < 4; vez++) {
         const x = await usa("mao_ligeira", MO, [[0, 6]], 1, () => tiroTeste.carga.clear());
         await wait(10);
         const carga = tiroTeste.carga.get(tiroTeste.k(p, MO));
@@ -249,7 +249,7 @@ async function run() {
           const h0 = health(e)!.currentValue;
           const saiu = dispara(p, MO);
           if (!saiu) log("[simcinzas] não atirou: carga", tiroTeste.carga.get(tiroTeste.k(p, MO)), "recarga", tiroTeste.recarga.has(p.id), "livre em", r.livreEm - system.currentTick, "mão", eq.getEquipment(EquipmentSlot.Mainhand)?.typeId);
-          else log("[simcinzas] atirou; alvo em", JSON.stringify(e.location), "eu", JSON.stringify(p.location), JSON.stringify(p.getViewDirection()));
+          else log("[simcinzas] atirou; alvo em", JSON.stringify(e.location), "eu", JSON.stringify(p.location), JSON.stringify(p.getViewDirection()), "raio livre", rayReach(p, p.getHeadLocation(), p.getViewDirection(), 40).toFixed(1), "na linha", enemiesAlong(dim, p.getHeadLocation(), p.getViewDirection(), 40, 0.55).map((x) => x.typeId + (x.id === e.id ? "*" : "") + distXZ(x.location, p.location).toFixed(1)).join(","), "perto", dim.getEntities({ location: p.location, maxDistance: 12 }).map((x) => x.typeId).join(","));
           await wait(2);
           return (h0 - health(e)!.currentValue) * mul(e);
         };
