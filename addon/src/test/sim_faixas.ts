@@ -76,6 +76,11 @@ async function run() {
       const c = spawnMob(dim, "oco_colosso", { x: X + 0.5, y: Y, z: Z + 4.5 }, { tag: "fendas_teste" })!;
       c.addEffect("slowness", 2000, { amplifier: 10, showParticles: false });
       await wait(12);
+      p.addEffect("resistance", 2000, { amplifier: 4, showParticles: false }); // o Colosso fica solto ao lado dele por vários segundos
+      let morreu = "";
+      const obs = world.afterEvents.entityDie.subscribe((ev) => {
+        if (ev.deadEntity.id === p.id) morreu = `${ev.damageSource.cause} de ${ev.damageSource.damagingEntity?.typeId ?? "ninguém"}`;
+      });
       const mul = Number(c.getDynamicProperty("fendas:hpmul"));
       const tira = async (causa: string, atordoado: boolean) => {
         await wait(14);
@@ -104,6 +109,8 @@ async function run() {
       const bd = spawnMob(dim, "bandido_raso", { x: X + 0.5, y: Y, z: Z + 4.5 }, { tag: "fendas_teste" })!;
       check("bandido é comum e pode ser executado", !ehForte(bd) && couracaDe(bd) === 0);
       bd.remove();
+      world.afterEvents.entityDie.unsubscribe(obs);
+      check("o boneco chega vivo à medida de dano recebido", !morreu && (health(p)?.currentValue ?? 0) > 0, morreu);
       // o quanto eles machucam: um quarto do golpe por vez, para ninguém morrer no meio da medida
       p.removeEffect("resistance");
       p.teleport({ x: X + 7.5, y: Y, z: Z + 7.5 });
