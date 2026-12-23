@@ -515,7 +515,7 @@ def({
       sound(dim, "item.trident.riptide_1", p.location, 0.8, 0.7);
       for (const e of leque(p, dir, 7, 0.3)) {
         const v = sub(p.location, e.location), l = Math.hypot(v.x, v.z);
-        if (l > 2) empurra(e, norm({ x: v.x, y: 0, z: v.z }), Math.min(2.4, (l - 1.6) * 0.42), 0.2);
+        if (l > 2) empurra(e, norm({ x: v.x, y: 0, z: v.z }), Math.min(3.2, (l - 1.6) * 0.6), 0.22);
         line(dim, "fendas:streak", peito(e), up(p.location, 1), 1.1, { color: CEU, dir: norm(v), radius: 1.2, size: 0.09, life: 0.25 });
       }
     });
