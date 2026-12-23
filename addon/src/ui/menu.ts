@@ -15,6 +15,7 @@ import { startExpedition } from "../dungeon/expedicao";
 import { RACES, RACE_BY_ID, RaceDef } from "../races/defs";
 import { oficiosMenu } from "./oficios_menu";
 import { cameraTrava, setCameraTrava } from "../combat/camera_acao";
+import { danoReal } from "../combat/combat";
 import { CAMERA_LABEL, CameraMode, getCameraMode, setCameraMode } from "../core/camera";
 import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
@@ -24,7 +25,7 @@ import { notasEstrada } from "../quests/nomades";
 import { repBar } from "../races/reputation";
 import { nearbySites } from "../world/placement";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
-import { SCHOOL_NAME, catalystFor, fmtScaling, mainhand, scaleBonus, weaponKind, weaponScaling } from "../build/scaling";
+import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -364,6 +365,14 @@ const ATTR_EFEITO: Record<AttrKey, string> = {
   int: "feitiços",
   fe: "milagres",
 };
+const num = (x: number) => x.toFixed(1).replace(".", ",");
+/** o que o atributo faz; se a arma na mão escala com ele, o dano de agora e o do próximo ponto */
+function efeitoAttr(p: Player, k: AttrKey): string {
+  const mh = mainhand(p);
+  const a = weaponScaling(mh)?.sc[k] ? danoReal(p, mh) : undefined;
+  const b = a && danoReal(p, mh, k);
+  return a && b ? `dano §f${a.toFixed(2).replace(".", ",")} §7> §a${b.toFixed(2).replace(".", ",")}` : ATTR_EFEITO[k];
+}
 /** gasta 1 ponto livre no atributo; false se não há ponto */
 export function gastaPonto(p: Player, k: AttrKey): boolean {
   const d = getData(p);
@@ -393,7 +402,7 @@ async function attrMenu(p: Player): Promise<void> {
     const f = new Janela().compacta().foco(foco).title(d.pts > 0 ? `Atributos: ${d.pts} ${d.pts === 1 ? "ponto" : "pontos"}` : "Atributos: sem pontos");
     for (const k of ATTR_KEYS) {
       const n = feitos.filter((q) => q === k).length;
-      f.button(`${ATTR_NAMES[k]} §e${total(d, k)}${n ? ` §a(+${n})` : ""}§7  ${ATTR_EFEITO[k]}`);
+      f.button(`${ATTR_NAMES[k]} §e${total(d, k)}${n ? ` §a(+${n})` : ""}§7  ${efeitoAttr(p, k)}`);
     }
     const ult = feitos[feitos.length - 1];
     f.button(ult ? `Desfazer: ${ATTR_NAMES[ult]} -1` : "§7Desfazer").button("§7Voltar ao Diário");
@@ -499,8 +508,9 @@ async function confirmaOrigem(p: Player, c: (typeof CLASSES)[number], changing: 
 function weaponLine(p: Player): string {
   const mh = mainhand(p);
   const ws = weaponScaling(mh);
+  const dano = danoReal(p, mh);
   const parts: string[] = [];
-  if (ws) parts.push(`${T("Arma")} ${ws.name} ${fmtScaling(ws.sc)} §7(+${Math.round(scaleBonus(p, ws.sc) * 100)}%)`);
+  if (ws) parts.push(`${T("Arma")} ${ws.name} ${fmtScaling(ws.sc)} §7(+${Math.round(bonusArma(p, ws.sc) * 100)}%)${dano ? `, dano §f${num(dano)}` : ""}`);
   for (const sch of ["feitico", "milagre"] as const) {
     const c = catalystFor(p, sch);
     if (c && !parts.some((x) => x.includes(c.cat.name))) parts.push(`${T("Catalisador")} ${c.cat.name} ${fmtScaling(c.cat.sc)} §7(potência ×${c.mult.toFixed(2)})`);

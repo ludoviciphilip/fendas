@@ -4,7 +4,7 @@ import { ATTR_NAMES, AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
 import { ABILITIES } from "../classes/abilities";
 import { SKILLS, WEAPON_NAMES, propriaDe } from "../build/memory";
-import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, fmtScaling, scaleBonus } from "../build/scaling";
+import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, bonusArma, fmtScaling, scaleBonus } from "../build/scaling";
 import { Janela } from "./janela";
 
 const LORE_SKILL: Record<string, string> = {
@@ -123,7 +123,7 @@ function fichaItem(p: Player, id: string): string {
   if (arma) {
     const it = new ItemStack(id, 1);
     const dano = DANO[id];
-    const bonus = scaleBonus(p, arma.sc);
+    const bonus = bonusArma(p, arma.sc);
     const dur = it.getComponent("minecraft:durability")?.maxDurability;
     out.push(`${H("Dano:")} ${dano}   ${H("Com seus atributos:")} ${(dano * (1 + bonus)).toFixed(1).replace(".", ",")}`, `${H("Escala com:")} ${fmtScaling(arma.sc)}`);
     if (dur) out.push(`${H("Durabilidade:")} ${dur}`);

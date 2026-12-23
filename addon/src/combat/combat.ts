@@ -10,7 +10,7 @@ import {
   system,
   world,
 } from "@minecraft/server";
-import { getData } from "../core/data";
+import { AttrKey, getData } from "../core/data";
 import {
   COL,
   RGBA,
@@ -30,12 +30,12 @@ import {
   log,
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
-import { TIPOS, agendaImpacto, gastoDe, impactoDe, mao, seguraDano, qualEspecial, startGolpes } from "./golpes";
+import { TIPOS, agendaImpacto, danoBase, gastoDe, impactoDe, mao, seguraDano, qualEspecial, startGolpes } from "./golpes";
 import { dashFeel, dodgeFeel, hitFeel } from "./feel";
 import { speedTrail, swingTrail } from "./trails";
 import { react } from "./reactions";
 import { somDoCorte } from "./peso";
-import { WEAPON_SCALING, scaleBonus, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
+import { WEAPON_SCALING, bonusArma, weaponKind, weaponMult, weaponScaling } from "../build/scaling";
 import { lockTarget, onSneakTap, toqueCancela, toqueComeca, toqueSolta } from "./lockon";
 import { guinadaDaCamera, viraParaAlvo } from "./camera_acao";
 import {
@@ -88,6 +88,18 @@ const FAM: Record<string, WeaponFamily> = {
   trident: { id: "trident", steps: 3, window: 16, minGap: 4, dmgMult: [1.05, 1.2, 1.5], postureAdd: [10, 12, 24], animSteps: ["combo1", "combo2", "finisher"], color: COL.raio, lungeSpeed: 0.5, sweepRadius: 1.5 },
   fists: { id: "fists", steps: 4, window: 12, minGap: 3, dmgMult: [1, 1.1, 1.2, 1.4], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.esmeralda, lungeSpeed: 0.45, sweepRadius: 1.4 },
 };
+/** dano do golpe leve com os atributos do jogador, antes da armadura do alvo; `mais` = como ficaria com 1 ponto a mais ali */
+export function danoReal(p: Player, item: ItemStack | undefined, mais?: AttrKey): number | undefined {
+  const k = weaponKind(item);
+  if (!item || !k || k === "bow") return undefined; // no arco, o dano depende de quanto a corda foi puxada
+  const d = getData(p);
+  if (mais) d.bonus[mais]++;
+  try {
+    return danoBase(item) * (weaponFamily(item).forca ?? 1) * weaponMult(p, item);
+  } finally {
+    if (mais) d.bonus[mais]--;
+  }
+}
 export function weaponFamily(item: ItemStack | undefined): WeaponFamily {
   const k = weaponKind(item);
   return FAM[k] ?? FAM.fists; // arco, ferramentas etc.: punhos
@@ -428,7 +440,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     } else if (cause === EntityDamageCause.projectile) {
       const mh = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
       const ws = weaponKind(mh) === "bow" ? weaponScaling(mh) : WEAPON_SCALING.bow;
-      mult *= 1 + scaleBonus(ap, ws?.sc ?? {}); // v0.8: escalonamento do arco
+      mult *= 1 + bonusArma(ap, ws?.sc ?? {}); // v0.8: escalonamento do arco
       if (d.cls === "arqueiro") {
         try {
           const dx = ap.location.x - target.location.x;

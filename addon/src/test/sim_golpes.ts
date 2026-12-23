@@ -4,7 +4,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { actNow, lastAct } from "../combat/anim";
 import { CARGA, TIPOS, agendaImpacto, gastoDe, impactoDe, mao, naFrente } from "../combat/golpes";
 import { FOLEGO, exhausted, getRT, maxSt, semFolego, setClass } from "../combat/state";
-import { tryDodge } from "../combat/combat";
+import { danoReal, tryDodge } from "../combat/combat";
 import { getData } from "../core/data";
 import { health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
@@ -81,11 +81,15 @@ async function run() {
         for (const [w, k] of [["minecraft:iron_sword", "for"], ["minecraft:iron_axe", "for"], ["fendas:adaga_ferro", "des"], ["fendas:maca_ferro", "for"], ["fendas:celeste_sword", "des"]] as [string, "for" | "des"][]) {
           arma = w;
           const v: number[] = [];
+          const tela: number[] = [];
           for (const n of [3, 10, 20, 40]) {
             da.attr[k] = n;
+            tela.push(danoReal(q, new ItemStack(w, 1)) ?? 0);
             v.push((await golpe(2.6, () => {}, 20)).dano);
           }
           Object.assign(da.attr, antes);
+          const [gt, gv] = [tela[2] / tela[0], v[2] / v[0]];
+          check(`a tela cresce como o golpe: ${w}`, Math.abs(gt - gv) < 0.06, `tela ${tela.map((x) => x.toFixed(1)).join(" ")}; de 3 a 20: tela x${gt.toFixed(2)}, golpe x${gv.toFixed(2)}`);
           log("[simgolpes] ATRIBUTO", w, k, "3/10/20/40:", v.map((x) => x.toFixed(2)).join(" "));
           check(`atributo aumenta o dano: ${w}`, v[0] > 0 && v[1] > v[0] && v[2] > v[1] && v[3] > v[2], v.map((x) => x.toFixed(2)).join(" "));
         }

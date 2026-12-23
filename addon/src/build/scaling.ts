@@ -21,6 +21,14 @@ export function scaleBonus(p: Player, sc: Scaling): number {
   for (const [k, L] of Object.entries(sc) as [AttrKey, Letter][]) b += COEF[L] * curve(total(d, k));
   return b;
 }
+/** armas: cada ponto até 20 vale 60% mais que nas magias; dali em diante, o mesmo de antes (0.13.27) */
+export const curvaArma = (attr: number) => curve(attr) + Math.min(Math.max(0, attr - 1), 19) * 0.015;
+export function bonusArma(p: Player, sc: Scaling): number {
+  const d = getData(p);
+  let b = 0;
+  for (const [k, L] of Object.entries(sc) as [AttrKey, Letter][]) b += COEF[L] * curvaArma(total(d, k));
+  return b;
+}
 export function fmtScaling(sc: Scaling): string {
   const NAMES: Record<string, string> = { vig: "VIG", fol: "FOL", men: "MEN", for: "FOR", des: "DES", int: "INT", fe: "FÉ" };
   const parts = (Object.entries(sc) as [AttrKey, Letter][]).map(([k, L]) => `${NAMES[k]} ${LETTER_COLOR[L]}${L}§r`);
@@ -79,7 +87,7 @@ export function weaponScaling(item: ItemStack | undefined): { name: string; sc: 
 export function weaponMult(p: Player, item?: ItemStack): number {
   const it = item ?? mainhand(p);
   const ws = weaponScaling(it);
-  return 1 + (ws ? scaleBonus(p, ws.sc) : 0);
+  return 1 + (ws ? bonusArma(p, ws.sc) : 0);
 }
 export function mainhand(p: Player) {
   try {
