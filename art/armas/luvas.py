@@ -1,103 +1,185 @@
-"""Luvas comuns (concept armas2 tipo_luvas): punho enrolado em tiras de couro cruzadas, placa de metal no pulso e três lâminas
-curtas nos nós dos dedos. A mão do modelo aponta para baixo, então as lâminas descem e avançam um pouco.
+"""Luva de combate comum (concept docs/concept/luvas/P4_luva_comum.png): manopla com quatro dedos de três falanges e polegar,
+meio fechados; placa e quatro cravos em losango na linha dos nós; pulso de couro e punho do antebraço em três degraus.
+A mão do modelo aponta para baixo, com as costas para a frente (-Z), a palma para +Z e o polegar do lado do corpo.
 `monta(A, material)` veste as duas mãos com o kit das armaduras (peça "peito", ossos dos braços)."""
-from kit import acaso, hexc, liso, por, tom
+from math import cos, radians, sin
 
-# couro (não muda com o material)
-C, CE, CC, CF = "684229", "4b2e1d", "875a3a", "26160d"
-# placa e lâminas, do escuro ao claro (as mesmas matérias de art/armas/materiais.py, um tom abaixo na placa)
+from kit import acaso, hexc, tom
+
+# couro (não muda com o material): claro, médio, escuro, vinco
+CC, C, CE, CF = "8a5a38", "6b4229", "49291a", "2a170e"
+# metal: contorno, médio, claro, fio de luz
 MATERIAL = {
-    "madeira": ("503619", "7a5a33", "9c7a4a", "bd9a66"),
-    "pedra": ("434546", "666868", "868888", "a7a9a8"),
-    "cobre": ("6e3323", "a5533c", "cc735a", "eaa283"),
-    "ferro": ("4a4e52", "73777b", "999da1", "c6cbce"),
-    "ouro": ("7a5a1e", "b08a30", "dcb955", "f4e19a"),
-    "diamante": ("1f6670", "3fa0a9", "76d0d2", "c4f2f0"),
-    "netherite": ("1d181c", "3d343b", "5b5058", "8c7d86"),
+    "madeira": ("503619", "7a5a33", "9c7a4a", "c4a26c"),
+    "pedra": ("3b3d3e", "656767", "858787", "adafae"),
+    "cobre": ("6e3323", "a5533c", "cc735a", "eea98a"),
+    "ferro": ("454a50", "737980", "979da3", "c9ced2"),
+    "ouro": ("7a5a1e", "b58c2c", "e0bc50", "f9e79c"),
+    "diamante": ("1f6670", "3a9ca6", "6bcccd", "c4f4f0"),
+    "netherite": ("1b161a", "3b3239", "564a53", "887781"),
 }
+CENTRO = -6.1   # meio da mão em x (o braço vai de -8 a -4)
 
 
-def tiras(semente, inclina=.5, passo=5):
-    """couro enrolado: tiras inclinadas, fio claro em cima de cada uma, vinco escuro embaixo; a frente e os lados alternam"""
+def _meio(a, b): return tuple((x + y) // 2 for x, y in zip(a, b))
+
+
+def metal(m, semente=0, cravos=False):
+    """chapa: fio claro em cima e à esquerda, contorno embaixo e à direita, uma ou outra mancha; `cravos` = dois rebites"""
+    e, b, c, l = map(hexc, MATERIAL[m]); meio = _meio(e, b)
     def p(f, u, v, W, H):
-        if f in ("up", "down"): return tom(hexc(CE), .08 if f == "up" else -.2)
-        sinal = -1 if f in ("south", "east") else 1
-        q = int(v + sinal * inclina * u + semente) % passo
-        col = hexc(CC if q == 0 else CF if q == passo - 1 else CE if q == passo - 2 else C)
-        return tom(col, -.14) if u in (0, W - 1) else col
+        if f == "down": return e
+        if f == "up": return (l if v == H - 1 else c) if 0 < u < W - 1 else b
+        if cravos and W >= 8 and u in (1, W - 2):
+            if v == H // 2: return e
+            if v == H // 2 - 1: return l
+        if v == H - 1 and H > 2: return meio if 0 < u < W - 1 else e
+        if v == 0: return l if u < W - 1 else c
+        if u == 0: return c
+        if u == W - 1: return meio
+        if acaso(semente, f, u // 2, v // 2) > .84: return meio
+        return c if H > 3 and v == 1 else b
     return p
 
 
-def tira(semente=0):
-    """uma volta solta por cima: clara em cima, escura embaixo"""
+def degrau(m, semente=0):
+    """punho: chapa larga e calma, um fio claro em cima, contorno embaixo, manchas de desgaste e rebites escuros"""
+    e, b, c, l = map(hexc, MATERIAL[m]); meio = _meio(e, b)
+    def p(f, u, v, W, H):
+        if f == "down": return e
+        if f == "up": return c if 0 < u < W - 1 and 0 < v < H - 1 else l
+        if v == H - 1: return e
+        if v == 0: return c
+        if u in (0, W - 1): return meio
+        if v == 1 and W >= 8 and u in (2, W - 3): return e
+        if acaso(semente, f, u // 3, v // 2) > .8: return meio
+        return b
+    return p
+
+
+def falange(m, ponta=False):
+    """pedaço de dedo, 3 px de largura: coluna clara, coluna média, coluna escura, para cada dedo se ler sozinho"""
+    e, b, c, l = map(hexc, MATERIAL[m]); meio = _meio(e, b)
+    def p(f, u, v, W, H):
+        if f == "up": return c
+        if f == "down": return b if ponta else e
+        if f in ("east", "west"): return e if v == H - 1 else c if v == 0 else b if u < W - 1 else meio
+        if v == 0: return l if u < W - 1 else c
+        if v == H - 1 and H > 2: return meio if u < W - 1 else e
+        return c if u == 0 else meio if u == W - 1 else b
+    return p
+
+
+def junta(f, u, v, W, H):
+    """couro escuro entre as chapas"""
+    if f in ("up", "down"): return hexc(CF)
+    return hexc(C if u == 0 else CF if u == W - 1 and W > 2 else CE)
+
+
+def couro(f, u, v, W, H):
+    """pulso: couro com duas voltas, claro em cima"""
+    if f == "down": return hexc(CF)
+    if f == "up": return hexc(CE)
+    col = hexc(CC if v == 0 else CF if v == H - 1 else C)
+    return tom(col, -.18) if u in (0, W - 1) else col
+
+
+def palma(m):
+    """+Z de couro emoldurado pela chapa; o resto da mão é chapa"""
+    chapa = metal(m, 3)
     def p(f, u, v, W, H):
         if f == "down": return hexc(CF)
-        if f == "up": return hexc(CC)
-        col = hexc(CC if v == 0 else CE if v == H - 1 else C)
-        if acaso(semente, f, u // 3) > .72: col = tom(col, -.12)
-        return col
+        if f != "south": return chapa(f, u, v, W, H)
+        if u in (0, W - 1): return chapa(f, u, v, W, H)
+        if u in (1, W - 2) or v == H - 1: return hexc(CF)
+        if v == H - 4: return hexc(CE)
+        return hexc(CC if v == 0 else C)
     return p
 
 
-def metal(m, rebites=(), semente=0):
-    """placa batida: fio claro em cima, sombra embaixo, poucas manchas e rebites nas colunas pedidas (frações da largura)"""
-    e, b, c, l = map(hexc, MATERIAL[m])
+def boca(m):
+    """degrau de cima do punho: por cima, aro de metal e o escuro de dentro"""
+    chapa = degrau(m, 6); e, b, c, l = map(hexc, MATERIAL[m])
+    def p(f, u, v, W, H):
+        if f != "up": return chapa(f, u, v, W, H)
+        borda = min(u, v, W - 1 - u, H - 1 - v)
+        return (l if v == H - 1 else c) if borda == 0 else b if borda == 1 else hexc(CF)
+    return p
+
+
+def barra(m):
+    """barra dos nós: mais escura que os cravos que ficam sobre ela"""
+    e, b, c, l = map(hexc, MATERIAL[m]); meio = _meio(e, b)
     def p(f, u, v, W, H):
         if f == "up": return c
         if f == "down": return e
-        col = c if v == 0 else e if v == H - 1 and H > 2 else b
-        if 0 < v < H - 1 and acaso(semente, f, u // 3, v // 2) > .78: col = tom(b, -.14)
-        if f == "north":
-            for r in rebites:
-                x = int(r * (W - 1))
-                if H >= 3 and u in (x, x + 1) and v in (1, 2): col = l if (u, v) == (x, 1) else e if (u, v) == (x + 1, 2) else c
-        return col
+        if v == 0: return c
+        if v == H - 1 or u in (0, W - 1): return e
+        return meio
     return p
 
 
-def lamina(m, escuro=False):
-    """aço: metade clara do lado de fora, metade média, base escura"""
+def cravo(m):
+    """losango: caixa girada 45 graus, com um canto claro e o oposto escuro"""
     e, b, c, l = map(hexc, MATERIAL[m])
     def p(f, u, v, W, H):
-        if f == "up": return b
-        if f == "down": return c
-        if f in ("east", "west"): return b if u == 0 else e
-        col = l if u == 0 else c if u < W - 1 or W < 3 else b
-        return tom(col, -.12) if escuro or v == 0 else col
+        if f in ("up", "west"): return b
+        if f in ("down", "east"): return e
+        a, s = u >= W / 2, v >= H / 2
+        return l if not a and not s else b if a and s else c
     return p
-
-
-def dedos(f, u, v, W, H):
-    """por baixo do punho fechado (o que aparece no soco): quatro dedos separados por vincos, claros na dobra"""
-    q = u % 3
-    if v in (0, H - 1) or q == 2: return hexc(CF)
-    return hexc(CC if v < H // 2 and q == 0 else C if v < H // 2 else CE)
 
 
 def monta(A, material="ferro"):
     def p(de, ate, tinta, giro=None, pivo=None): A.par("peito", "rightArm", de, ate, tinta, giro, pivo)
-    e, b = MATERIAL[material][:2]
-    # enrolado: miolo, punho um pouco mais largo e três voltas cruzadas
-    p((-8.75, 12.3, -2.75), (-3.25, 18.0, 2.75), tiras(1))
-    p((-8.85, 16.4, -2.87), (-3.15, 17.2, 2.87), tira(1), [0, 0, 9])
-    p((-8.82, 15.75, -2.97), (-3.18, 16.45, 2.97), tira(2), [0, 0, -12])
-    p((-8.88, 13.55, -2.97), (-3.12, 14.3, 2.97), tira(3), [0, 0, -11])
-    p((-8.8, 13.05, -2.86), (-3.2, 13.75, 2.86), tira(4), [0, 0, 13])
-    p((-9.02, 15.55, -2.82), (-3.02, 16.25, 2.82), tira(6), [15, 0, 0])
-    # boca do antebraço: aro de metal com o couro aparecendo por dentro
-    p((-9.05, 17.15, -3.02), (-2.95, 18.65, 3.02), por(metal(material, (.1, .82), 1), up=liso(CF)))
-    # placa do pulso, com a saliência da frente
-    p((-9.0, 14.45, -3.05), (-3.0, 15.6, 3.05), metal(material, (.08, .84), 2))
-    p((-7.6, 14.2, -3.4), (-4.4, 15.9, -2.95), metal(material, (.06, .8), 3))
-    # mão: dedos fechados embaixo e o polegar atravessado por dentro
-    p((-8.95, 11.6, -2.98), (-3.05, 12.95, 2.98), por(tiras(3, 0, 3), down=dedos))
-    p((-4.3, 13.0, -3.38), (-3.1, 15.1, -2.6), tira(5), [0, 0, -18])
-    # barra dos nós dos dedos e, nela, as três lâminas: base, corpo e bico em degrau
-    p((-9.1, 11.75, -3.5), (-2.9, 13.05, -2.3), por(liso(e), up=liso(b), north=liso(e)))
-    dentro = [-20, 0, 0]
-    for x in (-8.85, -6.65, -4.45):
-        eixo = [x + .65, 12.4, -3.9]
-        # base saliente e separada das vizinhas; lâmina com o bico em degrau para o lado de fora
-        p((x, 11.35, -4.5), (x + 1.3, 13.45, -3.25), por(liso(b, False), north=metal(material, (), 5), up=liso(MATERIAL[material][3]), down=liso(e)))
-        p((x + .15, 9.35, -4.32), (x + 1.15, 11.8, -3.62), lamina(material), dentro, eixo)
-        p((x + .26, 8.1, -4.2), (x + .72, 9.4, -3.73), lamina(material, True), dentro, eixo)
+
+    def cx(x, meia, y0, y1, z0, z1, tinta, giro=None, pivo=None):
+        p((round(x - meia, 3), y0, z0), (round(x + meia, 3), y1, z1), tinta, giro, pivo)
+
+    def anda(ini, ang, d):
+        """ang = (dobra para a palma, abertura para o lado do corpo), em graus; 0, 0 = para baixo"""
+        a, g = map(radians, ang)
+        return ini[0] + d * cos(a) * sin(g), ini[1] - d * cos(a) * cos(g), ini[2] + d * sin(a)
+
+    def peca(ini, ang, comp, larg, esp, tinta):
+        """caixa que sai de `ini` na direção `ang`; devolve a outra ponta"""
+        x, y, z = (round(v, 3) for v in ini)
+        cx(x, larg / 2, round(y - comp, 3), y, round(z - esp / 2, 3), round(z + esp / 2, 3), tinta, [ang[0], 0, ang[1]], [x, y, z])
+        return anda(ini, ang, comp)
+
+    def dedo(base, angulos, comps, larg, esps, vaos):
+        """três falanges; antes de cada uma sobra um vão onde aparece o couro, mais estreito e fino"""
+        fim, antes = base, angulos[0]
+        for i, (ang, comp, esp, vao) in enumerate(zip(angulos, comps, esps, vaos)):
+            ini = anda(anda(fim, antes, vao / 2), ang, vao / 2)
+            meio = tuple((a + b) / 2 for a, b in zip(antes, ang))
+            peca(anda(fim, meio, -.25), meio, vao + .5, larg - .4, esp - .45, junta)
+            fim, antes = peca(ini, ang, comp, larg, esp, falange(material, i == 2)), ang
+
+    # punho do antebraço: três degraus que abrem para cima, por fora da manga das armaduras
+    cx(-6, 2.75, 13.9, 15.5, -2.8, 2.8, degrau(material, 4))
+    cx(-6, 3.05, 15.4, 17.1, -3.1, 3.1, degrau(material, 5))
+    cx(-6, 3.35, 17.0, 19.0, -3.4, 3.4, boca(material))
+    # pulso de couro
+    cx(-6, 2.45, 12.7, 14.1, -2.45, 2.45, couro)
+
+    # mão: miolo (esconde a mão do jogador), placa das costas, barra dos nós
+    cx(CENTRO, 2.86, 8.7, 11.5, -2.7, 2.7, palma(material))
+    cx(CENTRO, 2.68, 11.4, 13.0, -2.57, 2.57, palma(material))
+    cx(CENTRO, 2.3, 8.55, 9.9, 2.45, 3.05, metal(material, 7, True))   # reforço da palma na base dos dedos
+    cx(CENTRO, 2.05, 10.6, 12.5, -3.3, -2.5, metal(material, 1, True))
+    cx(CENTRO, 3.22, 8.5, 10.8, -3.5, -2.4, barra(material))
+
+    # dedos, do mínimo (fora) ao indicador (dentro): largura, falanges, altura da base
+    x = CENTRO - 3.19
+    nos = []
+    for larg, comps, y in ((1.28, (1.55, 1.2, 1.1), 8.75), (1.32, (1.95, 1.5, 1.3), 8.7),
+                           (1.40, (2.2, 1.65, 1.4), 8.65), (1.36, (1.95, 1.5, 1.3), 8.72)):
+        nos.append(round(x + larg / 2, 3))
+        dedo((x + larg / 2, y, -2.0), ((2, 0), (48, 0), (100, 0)), comps, larg, (1.65, 1.55, 1.4), (.4, .65, .7))
+        x += larg + .34
+    for x in nos:   # um losango em cima de cada dedo
+        cx(x, .55, 9.1, 10.2, -3.95, -3.4, cravo(material), [0, 0, 45], [x, 9.65, -3.6])
+
+    # polegar: sai do lado de dentro, em diagonal, e fecha na direção da palma
+    dedo((-3.45, 11.9, -1.75), ((0, 30), (16, 10), (38, -10)), (1.85, 1.5, 1.35), 1.55, (1.65, 1.55, 1.4), (.45, .55, .6))
