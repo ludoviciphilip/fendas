@@ -28,6 +28,7 @@ import { startLights } from "./core/light";
 import { startSantuarioNpcs } from "./realm/santuario_npcs";
 import { startAto1 } from "./quests/ato1";
 import { startReactions } from "./combat/reactions";
+import "./classes/proprias";
 import { ABILITIES, castSelected, cycleAbility, handSet, nativeUse, startAbilities } from "./classes/abilities";
 import { startMobs } from "./realm/mobs";
 import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startLairs, startRealm } from "./realm/arquipelago";

@@ -16,6 +16,14 @@ export interface SkillMeta {
   base: number; // potência base (dano/cura) antes do escalonamento
   art?: boolean; // v0.9: Cinza de Guerra (presa à arma)
 }
+/** técnica que já vem na arma especial: não se aprende, não se grava e não ocupa vaga (classes/proprias.ts) */
+export const PROPRIAS: Record<string, { item: string; base: number }> = {
+  queda_estrela: { item: "fendas:celeste_sword", base: 12 },
+  despertar_pedra: { item: "fendas:runic_axe", base: 13 },
+  passo_vendaval: { item: "fendas:gale_spear", base: 9 },
+  primeira_luz: { item: "fendas:dawn_mace", base: 12 },
+};
+export const propriaDe = (item: string | undefined) => Object.keys(PROPRIAS).find((id) => PROPRIAS[id].item === item);
 // ⚖ req = atributo inicial da origem que começa com ela (cada origem consegue usar a sua)
 export const SKILLS: Record<string, SkillMeta> = {
   brado: { school: "tecnica", req: { for: 8 }, base: 0 },

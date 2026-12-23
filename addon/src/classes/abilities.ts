@@ -32,7 +32,7 @@ import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
 import { RACE_BY_ID } from "../races/defs";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt, lightNear } from "../core/light";
-import { SKILLS, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
+import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
 
 export interface Ability {
@@ -1633,6 +1633,8 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   };
   if (hs.set === "arma") {
     try {
+      const propria = propriaDe(mainhand(p)?.typeId);
+      if (propria) push(propria);
       const art = weaponArt(mainhand(p));
       if (art) push(art);
     } catch {}
@@ -1708,6 +1710,7 @@ export function unlockedAbilities(p: Player): Ability[] {
 let curPower = 1;
 /** potência da habilidade em curso (escalonamento) */
 const P = () => curPower;
+export const potencia = P;
 const CHANNEL = 9; // ticks de ritual antes da magia sair
 const channeling = new Set<string>();
 const RITUAL_COL: Record<string, RGBA> = {
@@ -1795,7 +1798,7 @@ export function castSelected(p: Player) {
       return;
     }
     const meta = SKILLS[a.id];
-    if (meta?.school === "tecnica") power = weaponMult(p);
+    if (PROPRIAS[a.id] || meta?.school === "tecnica") power = weaponMult(p);
     else if (meta) {
       power = u.power;
       costMult = catalystFor(p, meta.school)?.cat.costMult ?? 1;

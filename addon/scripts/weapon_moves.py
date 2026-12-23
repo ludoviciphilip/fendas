@@ -282,3 +282,6 @@ for _n, _L in {"d_c1": .42, "d_c2": .40, "d_c3": .42, "d_fin": .62, "d_heavy": .
                "h_c1": .78, "h_c2": .78, "h_fin": 1.0, "h_heavy": .98, "h_run": .80, "h_dodge": .64, "h_charged": 1.12}.items():
     MOVES[_n] = (_L, MOVES["s_c1"][1])
 HOLDS["d_charge"] = HOLDS["h_charge"] = HOLDS["s_charge"]
+# técnicas próprias (v0.13.20): reservas; os clipes vêm de art/blockbench/player_anims_artes.bbmodel
+for _n, _L in {"s_arte": 1.60, "s_arte2": 1.05, "a_arte": 1.55, "sp_arte": 1.30, "m_arte": 1.75}.items():
+    MOVES[_n] = (_L, MOVES["s_c1"][1])

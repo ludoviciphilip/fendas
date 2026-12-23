@@ -34,7 +34,7 @@ def postura(p, freio):
         folego = {"rightArm": 1.5, "leftArm": 1.0}.get(osso, 0)
         ex = f"{x} + math.sin(query.anim_time * 180.0) * {folego}"
         if osso == "rightArm" and freio: ex += f" + (this + 18.0) * -{freio}"
-        o[osso] = {"rotation": [fora(ex), fora(f"{y} + 0.0"), fora(f"{z} + 0.0")] if osso.startswith("right") else [ex, y, z]}
+        o[osso] = {"rotation": [fora(ex), fora(f"{y} + 0.0"), fora(f"{z} + 0.0")]}  # todos os ossos: o giro do tronco tirava a adaga da tela
     return {"loop": True, "animation_length": 2.0, "bones": o}
 
 

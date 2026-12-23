@@ -768,10 +768,6 @@ const SHOP: [string, number, string, () => ItemStack][] = [
   ["Cajado da Tormenta §8(INT B, FÉ B)", 45, "textures/items/cajado_tormenta", () => new ItemStack("fendas:cajado_tormenta", 1)],
   ["Selo da Aurora §8(FÉ A)", 45, "textures/items/selo_aurora", () => new ItemStack("fendas:selo_aurora", 1)],
   ["Selo do Eclipse §8(FÉ B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack("fendas:selo_eclipse", 1)],
-  ["Espada Celeste §8(FOR D, DES B)", 55, "textures/items/celeste_sword", () => new ItemStack("fendas:celeste_sword", 1)],
-  ["Machado Rúnico §8(FOR A, INT D)", 55, "textures/items/runic_axe", () => new ItemStack("fendas:runic_axe", 1)],
-  ["Lança dos Ventos §8(DES A)", 55, "textures/items/gale_spear", () => new ItemStack("fendas:gale_spear", 1)],
-  ["Maça da Aurora §8(FOR B, FÉ B)", 55, "textures/items/dawn_mace", () => new ItemStack("fendas:dawn_mace", 1)],
   ...Object.keys(SKILLS).map((id) => {
     const meta = SKILLS[id];
     const name = ABILITIES.get(id)?.name ?? id;
@@ -792,7 +788,7 @@ const SHOP: [string, number, string, () => ItemStack][] = [
 
 /** o que a ficha mostra para cada linha da loja (mesma ordem de SHOP) */
 export const SHOP_FICHA: string[] = SHOP.map(([, , icon]) => (icon === "textures/items/apple_golden" ? "minecraft:golden_apple" : icon === ICON.perola ? "minecraft:ender_pearl" : icon.replace("textures/items/", "fendas:")));
-Object.keys(SKILLS).forEach((id, k) => (SHOP_FICHA[10 + k] = "skill:" + id));
+Object.keys(SKILLS).forEach((id, k) => (SHOP_FICHA[6 + k] = "skill:" + id));
 
 export async function shopMenu(p: Player, foco?: number): Promise<void> {
   for (;;) {

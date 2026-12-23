@@ -3,7 +3,7 @@ import { ItemStack, Player } from "@minecraft/server";
 import { ATTR_NAMES, AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
 import { ABILITIES } from "../classes/abilities";
-import { SKILLS, WEAPON_NAMES } from "../build/memory";
+import { SKILLS, WEAPON_NAMES, propriaDe } from "../build/memory";
 import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, fmtScaling, scaleBonus } from "../build/scaling";
 import { Janela } from "./janela";
 
@@ -127,6 +127,8 @@ function fichaItem(p: Player, id: string): string {
     const dur = it.getComponent("minecraft:durability")?.maxDurability;
     out.push(`${H("Dano:")} ${dano}   ${H("Com seus atributos:")} ${(dano * (1 + bonus)).toFixed(1).replace(".", ",")}`, `${H("Escala com:")} ${fmtScaling(arma.sc)}`);
     if (dur) out.push(`${H("Durabilidade:")} ${dur}`);
+    const tec = ABILITIES.get(propriaDe(id) ?? "");
+    if (tec) out.push("", `${H("Técnica própria:")} §e${tec.name}§r`, tec.desc, `${H("Custo:")} ${tec.st} de stamina   ${H("Recarga:")} ${recarga(tec.cd)}`);
   } else if (cat) {
     out.push(
       cat.kind === "cajado" ? "Lança feitiços e encantamentos." : "Lança milagres e encantamentos.",
