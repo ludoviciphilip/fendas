@@ -344,7 +344,7 @@ animadas, cabelo sem entrar no corpo e VFX nas auréolas. Corpo sem armadura con
 Retorno do Luis na 0.13.44 (vídeo das 19h18): VFX "bem bonitos, mas brilham pouco no escuro"; balanço bom; rabo de cavalo e longo solto com
 defeito na auréola e no movimento das mechas; o restante "muito bom".
 
-## 0.13.45: brilho no escuro e cabelo com auréola (em teste na cópia)
+## 0.13.45: brilho no escuro e cabelo com auréola (no servidor de teste desde 23/12, 19h32)
 - [ ] Auréolas e partes acesas das armaduras, de noite: brilham o bastante? A luz em volta incomoda?
 - [ ] Rabo de cavalo e longo solto com `sol_morto f` e `catedral f`: ainda furam o disco?
 - [ ] Longo solto correndo, sem armadura: as mechas ainda se separam?
