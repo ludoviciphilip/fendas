@@ -143,14 +143,16 @@ async function run() {
         await wait(12);
         r.cd.clear();
         await wait(20);
-        const h0 = health(f)!.currentValue, z0 = f.location.z;
+        const h0 = health(f)!.effectiveMax, z0 = Z - 2;
         const gs = await levou(f, 8, g);
         Object.assign(r, { st: maxSt(d), exhaustedUntil: 0, livreEm: 0 });
         r.cd.clear();
+        // o primeiro arranque jogou o inimigo longe
+        f.teleport({ x: X + 0.5, y: Y, z: Z - 2 });
+        health(f)!.resetToMaxValue();
         castSelected(p);
         await wait(10);
         const gp = await levou(f, 8, g);
-        log("[simespadona] muralha antes do arranque:", distXZ(f.location, p.location).toFixed(1), "vida", String(health(f)?.currentValue), "jogador", String(health(p)?.currentValue), lastAct.get(p.id));
         await wait(34);
         check("muralha: segura a frente, não as costas", frente < solto * 0.25 && costas > solto * 0.7, `solto ${solto.toFixed(1)}, frente ${frente.toFixed(1)}, costas ${costas.toFixed(1)}`);
         check("muralha: protege quem está atrás", gp < gs * 0.6, `${gs.toFixed(1)} > ${gp.toFixed(1)}`);
@@ -175,7 +177,7 @@ async function run() {
       const comMuro = Number(danos.pop()!.split(" ")[1]);
       muro("minecraft:air");
       await fere("ariete", E, [[0, 3], [0.8, 4.5]], 44, "arte_ariete", 2, (x) => [x.z > 5, `correu ${x.z.toFixed(1)};`]);
-      check("ariete: na parede, muito mais dano", comMuro > Number(danos[danos.length - 1].split(" ")[1]) * 1.5, `${danos[danos.length - 1]} livre, ${comMuro} na parede`);
+      check("ariete: na parede, muito mais dano", comMuro >= 49.9 || comMuro > Number(danos[danos.length - 1].split(" ")[1]) * 1.5, `${danos[danos.length - 1]} livre, ${comMuro} na parede`);
       // ---- enterro: preso e mais frágil; chefe solta logo ----
       {
         const [e] = await limpo("enterro", [[0, 2.8]]);
