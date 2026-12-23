@@ -1,4 +1,5 @@
 """Dragão: crânio com chifres por elmo (rosto na sombra da mandíbula), costelas e vértebras sobre escamas vermelho-escuras."""
+import math
 from kit import *
 
 O, OE, OC, OT = "c7bb9d", "998f7b", "ddd4b9", "5a5045"      # osso, sombra, luz, cova
@@ -40,74 +41,104 @@ o1, o2, o3 = osso(O, 1), osso(OE, 2), osso(OC, 3)
 e1, e2, e3 = escama(V, 1), escama(VE, 2), escama(VC, 3)
 negro = liso(PRETO, False)
 CORES = {"o": O, "c": OC, "e": OE, "t": OT, "k": PRETO, "v": V}
-# lado do crânio: órbita funda e fendas (a face "east" é lida de trás para frente)
+# lado do crânio: órbita inclinada (desce para o focinho) e fendas; coluna 0 = frente
 ORBITA = ["cccccccccccc",
-          "occcttttcccc",
-          "oootkkkktooo",
-          "ootkkkkkktoo",
-          "oootkkkktooo",
-          "eoooottoooee",
-          "eeoooooooeee",
-          "eteeteeteete"]
-TESTA = ["ccccccccccccccccccc",
-         "cctttcccccccccttcc",
-         "ctkkktooeootkkktcc",
-         "otkkkktoeotkkkkto",
-         "otkkkktoeotkkkkto",
-         "oottttooeoottttoo",
-         "oooooooooooooooo",
-         "oooooooooooooooo"]
-DENTES = ["ooooooooooo", "co occ occ co", "c  oc  co  c ", "c  c    c  c "]
-DENTES_LADO = ["oooooooo", "cco cco ", " c   c  ", " c      "]
-FOCINHO = ["cccccccccc",
-           "ckkccccckkc",
-           "okkoooookko",
-           "oooooooooo",
-           "eoooooooee"]
-
+          "occccccccccc",
+          "octttcccccco",
+          "otkkkttcccoo",
+          "otkkkkktoooo",
+          "ootkkkktoooe",
+          "oooottooooee",
+          "eteeteeteeee"]
+# testa: duas órbitas em cunha, altas por fora e baixas junto do focinho, com aro de osso por fora
+TESTA = ["cccccccccccccccccccc",
+         "cttccccccccccccccttc",
+         "ckkkttccccccccttkkkc",
+         "ckkkkkttccccttkkkkkc",
+         "ookkkkkkooookkkkkkoo",
+         "oootkkkkooookkkktooo",
+         "ooooottooooooottoooo",
+         "oooooooooooooooooooo",
+         "eooooooooooooooooooe"]
+DENTES = ["ooooooooooo", "cc c c c cc", "cc c   c cc", "c         c"]
+DENTES_LADO = ["oooooooooooooo", "c  c cc  c cc", "c  c  c  c  c", "c     c     c "]
+FOCINHO = ["cccccccc",
+           "okcccckc",
+           "ookooook",
+           "oooooooo",
+           "eooeeooe"]
+NARINA = ["cccc", "ckcc", "cckc", "cooo"]        # vista de cima, junto da ponta
 
 NUCA = ["vvvvvvvvvvvv", "kvvvvvvvvvvk", "vkvvvvvvvvkv", "vvkvvvvvvkvv", "kvvkvvvvkvvk", "vkvvkvvkvvkv", "vvkvvkkvvkvv", "vvvkvvvvkvvv", "vvvvkvvkvvvv", "vvvvvkkvvvvv"]
 
 
-def capa(cor, semente, fundo):
-    base = placa(cor, semente=semente)
+def segmento(A, peca, p0, p1, larg, tinta, sobra=.45):
+    """caixa girada que vai de p0 a p1, com sobra nas pontas para os segmentos se encaixarem"""
+    d = [b - a for a, b in zip(p0, p1)]; n = math.sqrt(sum(x * x for x in d))
+    m = [(a + b) / 2 for a, b in zip(p0, p1)]; h = n / 2 + sobra
+    giro = [math.degrees(math.asin(-d[2] / n)), 0, math.degrees(math.atan2(-d[0], d[1]))]
+    A.caixa(peca, "head", (m[0] - larg / 2, m[1] - h, m[2] - larg / 2), (m[0] + larg / 2, m[1] + h, m[2] + larg / 2), tinta, giro, m)
+
+
+def chifre(A, pontos, largos, sobra=.4):
+    for lado in (1, -1):
+        for i, (l, t) in enumerate(zip(largos, (o2, o1, o1, o3, o3, o3))):
+            a, b = ((lado * q[0], q[1], q[2]) for q in (pontos[i], pontos[i + 1]))
+            segmento(A, "elmo", a, b, l, t, sobra if i < len(largos) - 1 else .15)
+
+
+# altura em que a barra da capa rasga, a cada meia unidade de x (de -9.5 a 9.5): pontas e rasgos sem repetir
+BARRA = (6, 5, 3.5, 2.5, 4.5, 5, 3, 3.5, 5.5, 4, 2.5, 3.5, 5, 6.5, 4.5, 3, 4, 2, 3, 5, 6, 4.5, 3.5, 2.5, 4, 7.5, 5.5, 3, 3.5, 5, 4.5, 2.5, 3.5, 5.5,
+         4, 3, 4.5, 5, 6)
+
+
+def capa(x_de, y_topo, tom_fio):
+    """um pano só: a cor desce do quase preto ao vinho pela altura no mundo, e a barra segue o x no mundo, então as tiras casam"""
+    alto, baixo = hexc("1f080b"), hexc("43191d")
     def p(f, u, v, W, H):
-        col = base(f, u, v, W, H)
-        if v > H * .55 and acaso("k", semente, u // 2, v // 2) < .25: col = tom(col, -.3)
-        return col
-    return rasgado(p, fundo, semente, 2)
+        if f == "down": return None
+        y = y_topo - (v + .5) / 2
+        x = x_de + ((u + .5) / 2 if f == "south" else (W - u - .5) / 2 if f == "north" else 0)
+        if f != "up" and y < BARRA[min(len(BARRA) - 1, max(0, int((x + 9.5) * 2)))]: return None
+        t = min(1, max(0, (19 - y) / 13)); col = tuple(round(a + (b - a) * t) for a, b in zip(alto, baixo))
+        if acaso("k", u // 2, int(y // 2), int(x_de)) < .14: col = tom(col, -.18)
+        return tom(col, tom_fio * .7 + (-.07 if f != "up" and u >= W - 1 else 0))
+    return p
 
 
 def monta(A):
     c, p = A.caixa, A.par
     # ---- capuz de escamas com o rosto no escuro
     c("elmo", "head", (-4.4, 23.9, -4.35), (4.4, 32.3, 4.4), por(e2, north=negro, up=e1, south=desenho(NUCA, {"v": V, "k": VE})))
-    # crânio: calota, arco das órbitas e focinho em degraus
-    c("elmo", "head", (-4.9, 29.6, -5), (4.9, 33.4, 2), por(o1, north=desenho(TESTA, CORES), east=desenho(ORBITA, CORES), west=desenho([l[::-1] for l in ORBITA], CORES)))
-    c("elmo", "head", (-3.4, 33.4, -3.6), (3.4, 34.3, 2.6), o3)
-    c("elmo", "head", (-3.3, 28.6, -8), (3.3, 31.1, -4.9), por(o1, up=o3))
-    c("elmo", "head", (-2.6, 28.4, -10.2), (2.6, 30.2, -8), por(o3, north=desenho(FOCINHO, CORES)))
     vazio = lambda f, u, v, W, H: None
+    # caixa do crânio larga, com as órbitas na frente e dos lados; sobrancelhas inclinadas por cima delas
+    c("elmo", "head", (-5.15, 29.2, -5), (5.15, 33.6, 1.6), por(o1, north=desenho(TESTA, CORES), east=desenho(ORBITA, CORES), west=desenho([l[::-1] for l in ORBITA], CORES)))
+    p("elmo", "head", (-5.55, 32.75, -5.65), (-1.6, 33.95, -3.4), o3, [0, 0, -20], [-3.6, 33.35, -4.5])
+    # maçãs do rosto: moldura de osso dos lados da boca, entre a órbita e a mandíbula
+    p("elmo", "head", (-5, 26.3, -5.25), (-3.25, 29.35, -3.6), o2)
+    # focinho comprido que desce e afina em dois trechos, crista no meio e narinas saltadas na ponta
+    c("elmo", "head", (-2.2, 28.7, -9), (2.2, 31, -4.8), por(o1, up=o3))
+    c("elmo", "head", (-1.6, 28.45, -13), (1.6, 30.2, -8.8), por(o3, north=desenho(FOCINHO, CORES)))
+    c("elmo", "head", (-.7, 30.1, -10.6), (.7, 31.55, -4.6), o1)
+    p("elmo", "head", (-1.85, 29.9, -12.75), (-.35, 31, -11), por(o3, up=desenho(NARINA, CORES), north=desenho(["cccc", "okoo", "ooko"], CORES)))
+    # dentes: plaquinhas recortadas e um par de presas
     cima, cima_l = desenho(DENTES, CORES), desenho(DENTES_LADO, CORES)
     baixo, baixo_l = desenho(DENTES[::-1], CORES), desenho(DENTES_LADO[::-1], CORES)
-    c("elmo", "head", (-2.55, 27.4, -10.05), (2.55, 28.6, -9.6), por(vazio, north=cima, south=cima))
-    p("elmo", "head", (-3.15, 27.5, -9.4), (-2.7, 28.8, -5), por(vazio, east=cima_l, west=cima_l))
-    # mandíbula: ramos laterais, queixo à frente e dentes para cima
-    p("elmo", "head", (-5.1, 23.75, -5.6), (-3.7, 26.2, .8), o1)
-    p("elmo", "head", (-3.9, 23.3, -8.4), (-2.5, 25.1, -5), o2)
-    c("elmo", "head", (-2.8, 23.1, -9.2), (2.8, 24.7, -8.1), o3)
-    c("elmo", "head", (-2.6, 24.6, -9.05), (2.6, 25.8, -8.6), por(vazio, north=baixo, south=baixo))
-    p("elmo", "head", (-3.5, 24.9, -8.3), (-3.05, 26, -5.4), por(vazio, east=baixo_l, west=baixo_l))
-    c("elmo", "head", (-3.8, 31.8, 2.1), (3.8, 33, 4.9), o2)                     # nuca do crânio
-    # ---- chifres grossos em degraus, varridos para trás; um par menor de lado
-    p("elmo", "head", (-5.4, 31.8, -1.6), (-3.2, 34.6, 1.2), o2)
-    p("elmo", "head", (-6.4, 33.6, .4), (-4.5, 36.2, 3.2), o1)
-    p("elmo", "head", (-7.1, 35.4, 2.4), (-5.6, 37.8, 5.2), o1)
-    p("elmo", "head", (-7.6, 37.2, 4.4), (-6.5, 39.2, 7.2), o3)
-    p("elmo", "head", (-7.8, 38.8, 6.4), (-6.9, 40.2, 8.8), o3)
-    p("elmo", "head", (-8.6, 29.6, .8), (-4.6, 31.1, 2.4), o2, [0, 18, -14], [-4.8, 30.4, 1.4])
+    c("elmo", "head", (-1.75, 27, -12.8), (1.75, 28.55, -12.4), por(vazio, north=cima, south=cima))
+    p("elmo", "head", (-2.45, 27.35, -12.2), (-2.05, 28.95, -5), por(vazio, east=cima_l, west=cima_l))
+    p("elmo", "head", (-1.9, 26.7, -12.95), (-1.15, 28.8, -12.15), o3)
+    # mandíbula aberta: ramos que abrem para trás, queixo estreito e dentes para cima
+    p("elmo", "head", (-4.9, 23.7, -5.4), (-3.6, 26.6, 1), o1)
+    p("elmo", "head", (-3.75, 23.2, -9), (-2.1, 24.9, -4.9), o2, [0, -8, 0], [-3, 24, -5])
+    c("elmo", "head", (-2.1, 23, -11.9), (2.1, 24.5, -8.4), o3)
+    c("elmo", "head", (-1.95, 24.4, -11.75), (1.95, 25.9, -11.35), por(vazio, north=baixo, south=baixo))
+    p("elmo", "head", (-2.35, 24.6, -11.2), (-1.95, 26.1, -5.6), por(vazio, east=baixo_l, west=baixo_l))
+    c("elmo", "head", (-3.8, 31.8, 1.7), (3.8, 33, 4.9), o2)                     # nuca do crânio
+    # ---- chifres em segmentos encaixados, afinando; dois pares menores de lado
+    chifre(A, ((-3.3, 32.4, -1.2), (-5.2, 35, 1.2), (-6.5, 36.9, 4.2), (-7, 38.2, 7.5), (-6.8, 40.4, 10.4)), (2.5, 1.9, 1.3, .7))
+    chifre(A, ((-4.3, 29.6, 1.4), (-6.9, 30.2, 2.9), (-9, 31.4, 4.6)), (1.5, .8), .3)
     # ---- tronco: escamas, esterno e costelas
-    c("peito", "body", (-4.4, 13.2, -2.5), (4.4, 24.1, 2.5), por(e1, north=e2))
+    c("peito", "body", (-4.32, 13.2, -2.5), (4.32, 24.1, 2.5), por(e1, north=e2))
     c("peito", "body", (-.9, 16.6, -3.8), (.9, 23.4, -2.9), o3)
     for y, x, g in ((22.1, 4.8, 8), (20.3, 4.7, 5), (18.5, 4.3, 2), (16.9, 3.5, -2)):
         p("peito", "body", (-x, y, -3.35), (-.7, y + 1.05, -2.45), o1, [0, 0, -g], [-.7, y + .5, -2.9])
@@ -128,14 +159,15 @@ def monta(A):
     p("peito", "rightArm", (-9.5, 15.3, -3.15), (-3.75, 16.7, 3.15), o1)
     p("peito", "rightArm", (-9.3, 13.3, -3.05), (-3.75, 14.3, 3.05), o1)
     p("peito", "rightArm", (-8.8, 11.4, -2.6), (-4, 12.6, 2.6), o2)
-    # ---- capa rasgada, vermelho quase preto
-    c("peito", "capa", (-6.4, 11, 2.9), (6.4, 23.6, 3.5), capa("240a0d", 1, 0))
-    c("peito", "capa", (-8.6, 2.4, 3.6), (8.6, 16, 4.15), capa("381316", 2, 11))
-    p("peito", "capa", (-9.6, 4, 2.7), (-6.2, 19, 3.25), capa("22090c", 4, 9), [0, 0, -8], [-6.2, 19, 3])
+    # ---- capa: um pano só dos ombros à canela, em dobras verticais que abrem para baixo
+    for x0, x1, topo, z, g, f in ((-6.9, -1.9, 23.2, 2.9, 8, -.05), (-4.3, -1.4, 23.5, 3.3, 0, .09), (-1.7, 1.5, 23.3, 3.0, 0, -.1),
+                                  (1.2, 4.3, 23.6, 3.35, 0, .09), (1.9, 6.9, 23.1, 2.78, -8, -.05)):
+        pivo = [(x0 + x1) / 2, topo, z] if g else None
+        c("peito", "capa", (x0, 2, z), (x1, topo, z + .55), capa(x0 - 19 * math.sin(math.radians(g)) * .6, topo, f), [0, 0, -g] if g else None, pivo)
     # ---- calca: escamas, placas de osso nas ancas
     c("calca", "body", (-4.3, 11.5, -2.45), (4.3, 13, 2.45), e2)
     c("calca", "rightLeg", (-4.2, .4, -2.35), (.15, 12.1, 2.35), e1)
-    c("calca", "leftLeg", (-.15, .4, -2.3), (4.2, 12.05, 2.3), e1)
+    c("calca", "leftLeg", (-.15, .52, -2.3), (4.2, 12.05, 2.3), e1)
     p("calca", "saia_r", (-5.1, 8, -3.4), (-2.2, 12.8, -2.6), rasgado(o1, 4, 5, 2))
     p("calca", "saia_r", (-5.6, 9, -2.7), (-4.3, 13, 2.7), rasgado(o2, 3, 7, 2), [0, 0, -9], [-4.4, 13, 0])
     # ---- botas: joelheira, anéis de osso e garra
