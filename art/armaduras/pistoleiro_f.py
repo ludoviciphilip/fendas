@@ -175,8 +175,13 @@ def monta(A):
     p("calca", "rightLeg", (-4.22, .4, -2.32), (.14, 12.2, 2.32), calca_)
     c("calca", "rightLeg", (-4.4, 9.0, -2.5), (.18, 9.9, 2.5), couro_(NE, 23))
     c("calca", "rightLeg", (-3.0, 8.8, -2.85), (-1.2, 10.1, -2.45), por(latao, north=desenho(["OOOO", "OkkO", "OkkO", "oooo"], CORES)))
+    # o primeiro babado nasce logo abaixo do cinto, colado no quadril, dos lados e atrás
+    for osso, s, barra, sem in (("saia_r", -1, 9.5, 41), ("saia_l", 1, 9.9, 47)):
+        x0, x1 = sorted((s * 4.3, s * 6.9))
+        c("calca", osso, (x0, barra, -3.05), (x1, 12.75, 3.3), babado("514741", sem, 2), [0, 0, s * 9], [s * 4.5, 12.75, 0])
+    c("calca", "cauda", (-6.5, 9.3, 2.6), (6.5, 12.7, 4.15), babado("514741", 53, 2))
     # de cima para baixo: (topo, barra da direita, barra da esquerda, meia-largura, fundo, inclinação, cor)
-    saias = ((12.9, 8.0, 9.2, 7.0, 4.0, 14, "34302d"), (11.0, 5.6, 4.6, 8.2, 5.2, 12, "4a2e1f"),
+    saias = ((12.6, 7.6, 8.8, 6.7, 4.3, 14, "34302d"), (11.0, 5.6, 4.6, 8.2, 5.2, 12, "4a2e1f"),
              (8.6, 2.6, 3.6, 9.2, 6.6, 9, N), (6.0, .9, 1.6, 10.0, 8.1, 5, "34302d"))
     for i, (y1, yr, yl, m, z, incl, cor) in enumerate(saias):
         for osso, s, y0, sem in (("saia_r", -1, yr, 5 * i + 1), ("saia_l", 1, yl, 5 * i + 3)):
