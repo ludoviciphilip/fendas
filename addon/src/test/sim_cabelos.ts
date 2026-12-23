@@ -1,4 +1,5 @@
 /** Cabelos: propriedades, povos sem cabelo e saída da armadura sem mexer nela. Roda dentro de fendas:simarmaduras */
+import { devolveTudo } from "../combat/state";
 import { Player, system } from "@minecraft/server";
 import { clipeDe } from "../combat/anim";
 import { getData } from "../core/data";
@@ -44,6 +45,12 @@ export async function simCabelos(p: Player): Promise<number> {
   comandoCabelo(p, "skin");
   await wait(2); // a propriedade só muda no tick seguinte
   check("volta para o da skin", p.getProperty("fendas:cabelo") === 0, le());
+  const g = { lvl: d.lvl, pts: d.pts, bonus: { ...d.bonus } };
+  Object.assign(d, { lvl: 10, pts: 3 });
+  Object.assign(d.bonus, { int: 9, for: 6 });
+  const livres = devolveTudo(p);
+  check("respec devolve todos os pontos do nível", livres === 18 && d.pts === 18 && d.bonus.int === 0 && d.bonus.for === 0, livres);
+  Object.assign(d, g);
   Object.assign(d, { race: antes.race, cabelo: antes.cabelo, cabeloCor: antes.cor, corpo: undefined, corte: undefined });
   atualiza(p);
   return fails;

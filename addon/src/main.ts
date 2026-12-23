@@ -1,3 +1,4 @@
+import { devolveTudo } from "./combat/state";
 import { comandoCabelo } from "./realm/cabelos";
 import {
   ItemStack,
@@ -245,6 +246,15 @@ system.beforeEvents.startup.subscribe((ev) => {
       ],
     },
     (origin, corte?: string, cor?: string) => asPlayer(origin, (p) => comandoCabelo(p, corte, cor))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:respec",
+      description: "Devolve todos os pontos de atributo gastos (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+    },
+    (origin) => asPlayer(origin, (p) => msg(p, `§e${devolveTudo(p)} pontos livres. §7Distribua no Diário, em Atributos. Para trocar de origem: /fendas:classe`))
   );
   cr.registerCommand(
     {

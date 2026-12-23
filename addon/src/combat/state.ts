@@ -310,6 +310,19 @@ export function xpPenalty(p: Player) {
   return loss;
 }
 
+/** zera os pontos distribuídos e devolve todos os do nível atual */
+export function devolveTudo(p: Player): number {
+  const d = getData(p);
+  for (const k of ATTR_KEYS) d.bonus[k] = 0;
+  d.pts = 2 * (d.lvl - 1);
+  markDirty(p);
+  const r = getRT(p);
+  r.vigorApplied = -1;
+  applyVigor(p);
+  r.st = Math.min(r.st, maxSt(d));
+  r.mp = Math.min(r.mp, maxMp(d));
+  return d.pts;
+}
 export function setClass(p: Player, id: string) {
   const d = getData(p);
   const c = CLASS_BY_ID.get(id);
