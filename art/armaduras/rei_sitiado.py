@@ -118,8 +118,8 @@ def monta(A):
     p("peito", "capa", (-6.4, 22.6, 2.7), (-3.4, 24.6, 4.3), manto(SANGUE, 1))
     # ---- cintura, abas de placa com ouro e o pano rubro do meio
     c("calca", "body", (-4.4, 11.5, -2.5), (4.4, 13.0, 2.5), forro)
-    c("calca", "rightLeg", (-4.3, 4.8, -2.35), (.22, 12.1, 2.35), placa(FORRO, R, .05, 2))  # a perna vai até x .1
-    c("calca", "leftLeg", (-.22, 4.75, -2.3), (4.3, 12.05, 2.3), placa(FORRO, R, .05, 2))
+    c("calca", "rightLeg", (-4.3, 4.8, -2.35), (.22, 12.4, 2.35), placa(FORRO, R, .05, 2))  # a perna vai até x .1
+    c("calca", "leftLeg", (-.22, 4.75, -2.3), (4.3, 12.35, 2.3), placa(FORRO, R, .05, 2))
     c("calca", "rightLeg", (-4.2, .4, -2.28), (.2, 4.9, 2.28), forro)
     c("calca", "leftLeg", (-.2, .45, -2.22), (4.2, 4.85, 2.22), forro)
     aba = franja(aco, OURO)
