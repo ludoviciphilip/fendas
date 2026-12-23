@@ -74,6 +74,23 @@ async function run() {
         return { dano, act, saiu: r.golpe > n0, vezes: r.golpe - n0, bateu, gasto, ordem: ordem.join(", ") };
       };
       const leve = await golpe(3.7, () => {});
+      // ---- os atributos mudam o dano de verdade? ----
+      {
+        const da = getData(q);
+        const antes = { ...da.attr };
+        for (const [w, k] of [["minecraft:iron_sword", "for"], ["minecraft:iron_axe", "for"], ["fendas:adaga_ferro", "des"], ["fendas:maca_ferro", "for"], ["fendas:celeste_sword", "des"]] as [string, "for" | "des"][]) {
+          arma = w;
+          const v: number[] = [];
+          for (const n of [3, 10, 20, 40]) {
+            da.attr[k] = n;
+            v.push((await golpe(2.6, () => {}, 20)).dano);
+          }
+          Object.assign(da.attr, antes);
+          log("[simgolpes] ATRIBUTO", w, k, "3/10/20/40:", v.map((x) => x.toFixed(2)).join(" "));
+          check(`atributo aumenta o dano: ${w}`, v[0] > 0 && v[1] > v[0] && v[2] > v[1] && v[3] > v[2], v.map((x) => x.toFixed(2)).join(" "));
+        }
+        arma = "minecraft:iron_sword";
+      }
       // ---- peso (0.13.11) ----
       {
         const e = await novo(2.4);
