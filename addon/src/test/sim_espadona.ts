@@ -248,7 +248,6 @@ async function run() {
         check("golpe leve varre a frente", v.every((x) => x > 1) && v[1] < v[0], v.map((x) => x.toFixed(1)).join("/"));
       }
       log("[simespadona] DANO com 20 em tudo:", danos.join(", "));
-      void N;
       limpa();
     });
   } catch (e) {
