@@ -55,10 +55,10 @@ async function run() {
       const olha = (e: Entity) => s.lookAtLocation({ x: e.location.x, y: e.location.y + 1.2, z: e.location.z });
       const mede = async (e: Entity, f: () => void, t: number) => {
         health(e)!.resetToMaxValue();
-        const h0 = health(e)!.currentValue;
+        const h0 = health(e)!.currentValue, m = mul(e);
         f();
         await wait(t);
-        return (h0 - (e.isValid ? health(e)!.currentValue : 0)) * mul(e);
+        return (h0 - (e.isValid ? (health(e)?.currentValue ?? 0) : 0)) * m;
       };
 
       // ---- dano por atributo e chegada das flechas ----
