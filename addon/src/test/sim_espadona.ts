@@ -150,6 +150,7 @@ async function run() {
         castSelected(p);
         await wait(10);
         const gp = await levou(f, 8, g);
+        log("[simespadona] muralha antes do arranque:", distXZ(f.location, p.location).toFixed(1), "vida", String(health(f)?.currentValue), "jogador", String(health(p)?.currentValue), lastAct.get(p.id));
         await wait(34);
         check("muralha: segura a frente, não as costas", frente < solto * 0.25 && costas > solto * 0.7, `solto ${solto.toFixed(1)}, frente ${frente.toFixed(1)}, costas ${costas.toFixed(1)}`);
         check("muralha: protege quem está atrás", gp < gs * 0.6, `${gs.toFixed(1)} > ${gp.toFixed(1)}`);

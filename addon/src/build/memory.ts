@@ -31,8 +31,8 @@ export const PROPRIAS: Record<string, { item: string; base: number }> = {
   abismo_sobe: { item: "fendas:coral_abissal", base: 26 },
   revoada: { item: "fendas:asa_osso", base: 27 },
   tocata: { item: "fendas:orgao", base: 25 },
-  sete_palmos: { item: "fendas:epitafio", base: 30 },
-  eclipse_total: { item: "fendas:sol_morto", base: 30 },
+  sete_palmos: { item: "fendas:epitafio", base: 34 },
+  eclipse_total: { item: "fendas:sol_morto", base: 34 },
   primeira_luz: { item: "fendas:dawn_mace", base: 22 },
 };
 export const propriaDe = (item: string | undefined) => Object.keys(PROPRIAS).find((id) => PROPRIAS[id].item === item);
@@ -107,12 +107,12 @@ export const SKILLS: Record<string, SkillMeta> = {
   coronhada: { school: "tecnica", req: { for: 10 }, weapon: "gun", base: 8, art: true },
   chuva_chumbo: { school: "tecnica", req: { des: 16 }, weapon: "gun", base: 3.2, art: true },
   // v0.13.35 — espadona (classes/espadona.ts)
-  muralha: { school: "tecnica", req: { for: 12 }, weapon: "greatsword", base: 7, art: true },
-  rebatida: { school: "tecnica", req: { for: 14 }, weapon: "greatsword", base: 8, art: true },
-  enterro: { school: "tecnica", req: { for: 14 }, weapon: "greatsword", base: 11, art: true },
+  muralha: { school: "tecnica", req: { for: 12 }, weapon: "greatsword", base: 12, art: true },
+  rebatida: { school: "tecnica", req: { for: 14 }, weapon: "greatsword", base: 16, art: true },
+  enterro: { school: "tecnica", req: { for: 14 }, weapon: "greatsword", base: 17, art: true },
   teimosia: { school: "tecnica", req: { for: 12 }, weapon: "greatsword", base: 0, art: true },
-  horizonte: { school: "tecnica", req: { for: 18 }, weapon: "greatsword", base: 17, art: true },
-  ariete: { school: "tecnica", req: { for: 16 }, weapon: "greatsword", base: 10, art: true },
+  horizonte: { school: "tecnica", req: { for: 18 }, weapon: "greatsword", base: 30, art: true },
+  ariete: { school: "tecnica", req: { for: 16 }, weapon: "greatsword", base: 16, art: true },
   // v0.13.33 — katana (classes/cinzas5.ts)
   saque_relampago: { school: "tecnica", req: { des: 14 }, weapon: "katana", base: 14, art: true },
   flores_aco: { school: "tecnica", req: { des: 12, int: 10 }, weapon: "katana", base: 0.9, art: true },

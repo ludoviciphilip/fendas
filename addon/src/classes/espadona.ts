@@ -170,8 +170,13 @@ def({
 function voa(p: Player, e: Entity, dir: Vector3, d: number) {
   const dim = p.dimension;
   const bateu = new Set<string>([e.id]);
+  let ant = { ...e.location };
   const passo = (k: number) => {
     if (!living(e)) return;
+    // ele anda mais de um bloco por tick e voa alto: confere o trecho, só pela distância no chão
+    const w = sub(e.location, ant), de = ant;
+    const perto = [0, 0.5, 1].flatMap((f) => enemiesNear(dim, em(de, w.x * f, 0, w.z * f), 3.4).filter((o) => distXZ(o.location, em(de, w.x * f, 0, w.z * f)) < 1.9 && o.location.y - e.location.y < 1.6));
+    ant = { ...e.location };
     const vel = 1.5 - k * 0.07;
     try {
       e.clearVelocity();
@@ -179,7 +184,7 @@ function voa(p: Player, e: Entity, dir: Vector3, d: number) {
     empurra(e, dir, vel, k < 3 ? 0.32 : k < 7 ? 0.12 : 0);
     if (k % 2 === 0) vfx(dim, "fio_aco", peito(e), dir, { rola: k * 50, tam: 0.6 });
     fx(dim, "fendas:smoke", peito(e), { color: [0.8, 0.82, 0.84, 0.5], count: 3, radius: 0.3, size: 0.35, speed: 0.2 });
-    for (const o of enemiesNear(dim, e.location, 2)) {
+    for (const o of perto) {
       if (bateu.has(o.id)) continue;
       bateu.add(o.id);
       if (!fere(p, o, d * 0.8, 26)) continue;
@@ -381,7 +386,7 @@ def({
     depois(p, 11, () => {
       const { dir } = rumo(p);
       const presos = new Map<string, Entity>();
-      const bate = sequencia(p, "fisico", 12);
+      const bate = sequencia(p, "fisico", 9); // o primeiro contato fica guardado: o jogo engoliria o choque final
       let acabou = false;
       speedTrail(p, ACO, 12);
       vfx(dim, "broca_aco", em(p.location, dir.x * 1.4, 1.1, dir.z * 1.4), dir, { tam: 1.5 });
