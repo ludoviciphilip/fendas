@@ -62,7 +62,13 @@ async function testaAcao(p: Player) {
   toggleLock(p);
   check("travou no chefe", lockTarget(p)?.id === c.id);
   await wait(30);
-  check("controle relativo à câmera", p.getControlScheme() === ControlScheme.CameraRelative, String(p.getControlScheme()));
+  check("parado: controle normal, para o mouse valer", p.getControlScheme() === ControlScheme.LockedPlayerRelativeStrafe, String(p.getControlScheme()));
+  const sp = p as unknown as { moveRelative(l: number, f: number, v?: number): void; stopMoving(): void };
+  sp.moveRelative(0, -1, 0.3);
+  await wait(5);
+  check("andando: controle relativo à câmera", p.getControlScheme() === ControlScheme.CameraRelative, `${p.getControlScheme()} ${JSON.stringify(p.inputInfo.getMovementVector())}`);
+  sp.stopMoving();
+  await wait(10);
   const g = guinadaDaCamera(p) ?? NaN;
   const quer = (Math.atan2(-(c.location.x - p.location.x), c.location.z - p.location.z) * 180) / Math.PI;
   check("câmera olha para o alvo", Math.abs(((g - quer + 540) % 360) - 180) < 8, `${g.toFixed(0)} x ${quer.toFixed(0)}`);
@@ -90,6 +96,11 @@ async function testaAcao(p: Player) {
     await wait(1);
   }
   check("puxão do mouse para a direita troca", lockTarget(p)?.id !== esq.id, lockTarget(p)?.typeId);
+  const tq = lockTarget(p);
+  await wait(30);
+  const e2 = lockTarget(p);
+  const yq = e2 ? (Math.atan2(-(e2.location.x - p.location.x), e2.location.z - p.location.z) * 180) / Math.PI : NaN;
+  check("depois do puxão, fica no alvo e volta a encarar", e2?.id === tq?.id && Math.abs(((p.getRotation().y - yq + 540) % 360) - 180) < 15, `${p.getRotation().y.toFixed(0)} x ${yq.toFixed(0)}`);
   await wait(20);
   if (lockTarget(p)?.id !== dir.id) trocaAlvo(p, 1);
   dir.kill();

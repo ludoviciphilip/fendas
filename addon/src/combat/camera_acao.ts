@@ -64,6 +64,7 @@ interface Trava {
   foco?: Vector3;
   /** leitura do mouse */
   parado: number;
+  encara: number;
   yaw: number[];
 }
 const ativa = new Map<string, Trava>();
@@ -92,12 +93,16 @@ export function guinadaDaCamera(p: Player): number | undefined {
   return a && guinada(-a.dir.x, -a.dir.z);
 }
 export const recuoDaTrava = (p: Player) => ativa.get(p.id)?.recuo ?? 0; // para o sim
+const falta = (de: number, para: number) => ((((para - de) % 360) + 540) % 360) - 180;
 /** Vira o corpo para o alvo. Só com a câmera solta do personagem: nas outras, isso giraria a visão do jogador. */
-export function viraParaAlvo(p: Player) {
-  const y = guinadaDaCamera(p);
-  if (y === undefined || !p.isOnGround) return; // no ar, o teleporte mataria o salto
+export function viraParaAlvo(p: Player, folga = 25) {
+  const a = ativa.get(p.id);
+  if (!a || !p.isOnGround) return; // no ar, o teleporte mataria o salto
+  const e = lockTarget(p);
+  const y = e?.isValid ? guinada(e.location.x - p.location.x, e.location.z - p.location.z) : guinada(-a.dir.x, -a.dir.z);
   const r = p.getRotation();
-  if (Math.abs(((y - r.y + 540) % 360) - 180) < 25) return;
+  if (Math.abs(falta(r.y, y)) < folga) return;
+  a.yaw = [];
   viradoEm.set(p.id, system.currentTick);
   p.teleport(p.location, { rotation: { x: r.x, y } }); // keepVelocity não existe para jogador
 }
@@ -139,21 +144,35 @@ export function lugarDaTrava(p: Player, a: Pick<Trava, "recuo" | "altura" | "dir
   return { x: o.x + (v.x / m) * k, y: o.y + (v.y / m) * k, z: o.z + (v.z / m) * k };
 }
 
+const GIRO = (11 * Math.PI) / 180; // por tick
 const DESLIZA = 10; // ticks da câmera entre um alvo e outro
 const viradoEm = new Map<string, number>();
-/** Parado, só o mouse (ou o analógico direito) gira o corpo: um puxão para o lado troca de alvo.
- *  Andando, o corpo segue o movimento e não dá para separar uma coisa da outra. */
-function leMouse(p: Player, a: Trava) {
+const PARADO = 6; // ticks sem andar até o mouse valer
+const PUXAO = 14; // graus em 5 ticks
+/**
+ * Com o controle relativo à câmera o mouse não chega ao servidor (medido em 22/12: o ângulo nem se mexe).
+ * Então, parado, o jogador encara o alvo e volta ao controle normal, em que o mouse gira o corpo: um puxão troca de alvo.
+ * Como o corpo já está de frente, W/A/S/D apontam para o mesmo lado nos dois controles e a troca não se nota.
+ */
+function leMouse(p: Player, a: Trava): ControlScheme {
   const t = system.currentTick;
   const m = p.inputInfo.getMovementVector();
-  a.parado = Math.hypot(m.x, m.y) < 0.05 && t - (viradoEm.get(p.id) ?? -99) > 6 ? a.parado + 1 : 0;
-  if (a.parado < 5) return void (a.yaw = []);
+  a.parado = Math.hypot(m.x, m.y) < 0.05 && p.isOnGround ? a.parado + 1 : 0;
+  if (a.parado < PARADO) {
+    a.yaw = [];
+    return ControlScheme.CameraRelative;
+  }
+  if (a.parado === PARADO) viraParaAlvo(p, 4);
+  if (t - (viradoEm.get(p.id) ?? -99) <= 5 || t - a.troca < 12) return ControlScheme.LockedPlayerRelativeStrafe;
   a.yaw.push(p.getRotation().y);
   if (a.yaw.length > 5) a.yaw.shift();
-  const d = ((a.yaw[a.yaw.length - 1] - a.yaw[0] + 540) % 360) - 180;
-  if (Math.abs(d) < 14 || t - a.troca < 12) return;
-  a.yaw = [];
-  if (!trocaAlvo(p, d > 0 ? 1 : -1)) a.troca = t - DESLIZA; // ninguém desse lado: espera antes de tentar de novo
+  const d = falta(a.yaw[0], a.yaw[a.yaw.length - 1]);
+  if (Math.abs(d) >= PUXAO) {
+    a.yaw = [];
+    if (!trocaAlvo(p, d > 0 ? 1 : -1)) a.troca = t - DESLIZA; // ninguém desse lado: espera antes de tentar de novo
+    a.encara = t + 8;
+  } else if (Math.abs(d) < 1 && t >= a.encara) viraParaAlvo(p, 10); // mouse quieto: volta a encarar o alvo
+  return ControlScheme.LockedPlayerRelativeStrafe;
 }
 
 /** diagnóstico: o que o servidor enxerga quando o mouse mexe (10 s, vai para o log) */
@@ -183,7 +202,7 @@ export function quadroDaTrava(p: Player): boolean {
   if (!a) {
     const v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1;
     const pl = planoDe(p);
-    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
+    a = { plano: pl, recuo: RECUO[pl][0], altura: RECUO[pl][1], alvo: e.id, troca: -99, parado: 0, encara: 0, yaw: [], dir: { x: -v.x / n, z: -v.z / n } };
     ativa.set(p.id, a);
   }
   const t = system.currentTick;
@@ -192,14 +211,15 @@ export function quadroDaTrava(p: Player): boolean {
     a.troca = t;
   }
   const k = Math.min(1, (t - a.troca + 1) / DESLIZA);
-  if (l > 0.8) {
+  if (l > 1.1) {
     // colado no alvo a direção enlouquece: mantém a última
     const de = Math.atan2(a.dir.x, a.dir.z);
-    const falta = Math.atan2(dx, dz) - de;
-    const ang = de + Math.atan2(Math.sin(falta), Math.cos(falta)) * k;
+    const gira = Math.atan2(dx, dz) - de;
+    const passo = Math.atan2(Math.sin(gira), Math.cos(gira)) * k;
+    const ang = de + Math.max(-GIRO, Math.min(GIRO, passo)); // quem atravessa o alvo não leva um giro seco de 180°
     a.dir = { x: Math.sin(ang), z: Math.cos(ang) };
   }
-  leMouse(p, a);
+  const controle = leMouse(p, a);
   if (system.currentTick % 4 === 0) a.plano = planoDe(p);
   a.recuo += (RECUO[a.plano][0] - a.recuo) * 0.12;
   a.altura += (RECUO[a.plano][1] - a.altura) * 0.12;
@@ -214,7 +234,7 @@ export function quadroDaTrava(p: Player): boolean {
   });
   // o control_scheme do preset não pegou no cliente (vídeo do Luis, 22/12): o W seguia o corpo, não a câmera
   try {
-    if (p.getControlScheme() !== ControlScheme.CameraRelative) p.setControlScheme(ControlScheme.CameraRelative);
+    if (p.getControlScheme() !== controle) p.setControlScheme(controle);
   } catch (err) {
     if (!a.avisou) log("câmera presa: controle relativo recusado", String(err));
     a.avisou = true;

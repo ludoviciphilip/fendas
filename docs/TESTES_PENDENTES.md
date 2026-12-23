@@ -71,6 +71,7 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 - [ ] Ao atacar andando de lado, o personagem vira para o inimigo sem tranco? E no servidor com um amigo de fora?
 - [ ] A esquiva vai para o lado apertado na tela?
 - [ ] Decidir se vira padrão do mod.
-- [ ] 0.13.7: trocar de alvo com o mouse, parado. Se não funcionar, `/fendas:testemouse` mede o que chega ao servidor.
+- [ ] 0.13.8: parado, puxar o mouse troca de alvo? (na 0.13.7 o mouse não chegava ao servidor; medido) Começar a andar sai para o lado certo?
+- [ ] 0.13.8: atravessar o alvo não vira mais a câmera de repente?
 - [ ] 0.13.7: segurando A ou D, agachar 2× troca para o inimigo daquele lado; sem direção, solta a mira.
 - [ ] 0.13.7: quando o alvo morre, a mira passa para o próximo inimigo perto.
