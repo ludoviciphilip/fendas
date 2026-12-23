@@ -109,8 +109,15 @@ Sem spoilers: joguem sem procurar no código. Começa sozinha, sem aviso, numa v
 
 
 ## 0.13.14
-- [ ] O cabo fica dentro da mão, parado e golpeando (espada de ferro e Celeste).
-- [ ] Tamanho novo das duas (ferro 21 px, Celeste 23 px; antes 17). O rastro sai da ponta.
+- [x] (Luis, 22/12) O cabo fica dentro da mão, parado e golpeando (espada de ferro e Celeste).
+- [x] (Luis, 22/12) Tamanho novo das duas (ferro 21 px, Celeste 23 px; antes 17). O rastro sai da ponta.
 - [ ] Primeira pessoa: a lâmina aparece de frente, não de perfil.
-- [ ] Barra de chefe nova embaixo: nome, vida descendo, dois chefes juntos, e a antiga sumiu.
+- [x] (Luis, 22/12; pediu para levar ao alto) Barra de chefe nova embaixo: nome, vida descendo, dois chefes juntos, e a antiga sumiu.
 - [ ] A barra não atrapalha a visão nem os avisos, também no Switch 2.
+
+## 0.13.15
+- [ ] Descanso da espada fora de luta: braço solto, lâmina baixa. Parado, andando, correndo e pulando; a ponta não entra no chão.
+- [ ] Guarda em luta mais fechada; os golpes voltam para ela sem salto.
+- [ ] Primeira pessoa: a espada não muda de lugar ao entrar e sair de luta.
+- [ ] O descanso volta depois de morrer, e os amigos também o veem.
+- [ ] Barra de chefe no alto, abaixo da HUD; coordenadas e chat descem para não cruzar com ela.

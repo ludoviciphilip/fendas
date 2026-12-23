@@ -2,7 +2,7 @@
 """HUD do Fendas no estilo da tela de diálogo: texturas + RP/ui/hud_screen.json.
 
 src/ui/hud.ts manda um título com campos de largura fixa (só ASCII até o campo final). Os cortes aqui e lá precisam bater:
-    fhud: | vida 2 | rastro 2 | mana 2 | stamina 2 | tamanhos 3 (a-d) | fôlego 1 (n/x) | chefes perto 1 (a = até um, b, c) | textos 16+16+16 | nível 7 | resto livre
+    fhud: | vida 2 | rastro 2 | mana 2 | stamina 2 | tamanhos 3 (a-d) | fôlego 1 (n/x) | chefes perto 1 (a = nenhum, b, c, d) | textos 16+16+16 | nível 7 | resto livre
 Nenhum campo pode COMEÇAR com dígito: o cliente transforma o pedaço em número e ele some do texto e das contas (visto em jogo,
 barras vazias). Por isso o preenchimento é um código de duas letras (aa = 0 ... dw = 100) que escolhe a textura hud_f_<código>,
 e os números vêm depois do nome da barra.
@@ -19,7 +19,7 @@ MARCA = "fhud:"
 CAMPOS = [("hp", 2), ("lag", 2), ("mp", 2), ("st", 2), ("thp", 1), ("tmp", 1), ("tst", 1), ("exh", 1), ("chefes", 1), ("xhp", 16), ("xmp", 16), ("xst", 16), ("lvl", 7)]
 COR = {"hp": (0.80, 0.16, 0.20), "mp": (0.27, 0.49, 0.95), "st": (0.42, 0.70, 0.38), "exh": (0.94, 0.43, 0.18), "lag": (0.98, 0.86, 0.58)}
 PASSOS = 100
-BW, LINHA, CHEFE_Y = 240, 24, 100  # barra de chefe: largura, altura de cada uma, distância do topo da última até o fim da tela
+BW, LINHA, CHEFE_Y = 240, 24, 64  # barra de chefe: largura, altura de cada uma, distância do alto da tela
 LARGURA = {"a": 84, "b": 104, "c": 126, "d": 150}
 OURO, OURO_ESC, LUZ = (156, 124, 66, 255), (92, 72, 40, 255), (255, 214, 110, 255)
 
@@ -191,22 +191,25 @@ def chefe():
 
 
 def chefes():
-    """a grade do jogo cresce para baixo; uma cópia por quantidade de chefes sobe o começo, e a última fica sempre no mesmo lugar"""
-    copias = []
-    for i, letra in enumerate("abc"):
-        cond = f"({campo('chefes')} = '{letra}')"
-        if letra == "a":  # também vale sem a HUD (desligada, ou com um título de verdade na tela)
-            cond = f"((not ({campo('chefes')} = 'b')) and (not ({campo('chefes')} = 'c')))"
-        copias.append({f"chefes_{letra}": {
-            "type": "panel", "size": [BW, LINHA * 6], "offset": [0, LINHA * 6 - CHEFE_Y - LINHA * i], **canto("bottom_middle"),
-            "bindings": [TITULO, ve(cond, "#visible")],
-            "controls": [{"grade": {
-                "type": "grid", "grid_dimension_binding": "#boss_grid_dimension", "grid_item_template": "hud.fendas_chefe", "grid_fill_direction": "vertical",
-                "collection_name": "boss_bars", "size": ["100%", "100%"], **canto("top_middle"),
-                "bindings": [{"binding_name": "(not #on_new_death_screen)", "binding_name_override": "#visible"}],
-            }}],
-        }})
-    return {"type": "panel", "size": ["100%", "100%"], "controls": copias}
+    """logo abaixo da HUD, no centro; a grade do jogo cresce para baixo"""
+    return {
+        "type": "panel", "size": [BW, LINHA * 6], "offset": [0, CHEFE_Y], **canto("top_middle"),
+        "controls": [{"grade": {
+            "type": "grid", "grid_dimension_binding": "#boss_grid_dimension", "grid_item_template": "hud.fendas_chefe", "grid_fill_direction": "vertical",
+            "collection_name": "boss_bars", "size": ["100%", "100%"], **canto("top_middle"),
+            "bindings": [{"binding_name": "(not #on_new_death_screen)", "binding_name_override": "#visible"}],
+        }}],
+    }
+
+
+def espaco():
+    """empurra coordenadas e chat para baixo da HUD e das barras de chefe"""
+    c = campo("chefes")
+    linha = lambda n, cond: {f"chefe_{n}": {"type": "panel", "size": ["100%", LINHA], "bindings": [TITULO, ve(cond, "#visible")]}}
+    return {
+        "type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"],
+        "controls": [{"hud": {"type": "panel", "size": ["100%", 60]}}, linha(1, f"(not ({c} = 'a'))"), linha(2, f"(({c} = 'c') or ({c} = 'd'))"), linha(3, f"({c} = 'd')")],
+    }
 
 
 def tela():
@@ -248,7 +251,7 @@ def tela():
         "root_panel/boss_health_panel": {"visible": False},
         # o jogo só reserva o espaço do bonequinho enquanto ele aparece; com a HUD ligada, coordenadas e chat descem por conta dela
         "root_panel/chat_stack": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"fendas_espaco": {
-            "type": "panel", "size": ["100%", 60], "bindings": [TITULO, ve(f"(not {marcado})", "#visible")],
+            **espaco(), "bindings": [TITULO, ve(f"(not {marcado})", "#visible")],
         }}]}]},
         "root_panel/chat_stack/paper_doll_padding": {"modifications": [
             {"array_name": "bindings", "operation": "insert_back", "value": TITULO},

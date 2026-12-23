@@ -192,6 +192,7 @@ function bladeNow(p: Player, hold: string): number[] | undefined {
 
 // ---------------- postura ----------------
 const holdNow = new Map<string, string>();
+const DESCANSO = "hold_s_descanso";
 function wantedHold(p: Player, fam: string | undefined): string {
   if (!fam) return "none";
   if (p.isSleeping || p.isSwimming || p.isGliding || p.isFlying) return "none";
@@ -204,7 +205,7 @@ function wantedHold(p: Player, fam: string | undefined): string {
   const pf = PFX[fam];
   if (r.carga >= 4) return `${pf}_charge`; // só cresce em armas com golpe carregado
   if (fam === "fists") return fight ? "hold_f_guard" : "none";
-  return fight ? `hold_${pf}_guard` : "none"; // "carry" (no ombro) volta depois da calibração
+  return fight ? `hold_${pf}_guard` : fam === "sword" ? DESCANSO : "none"; // os outros tipos ganham a sua junto com o moveset
 }
 function familyOf(item: ItemStack | undefined): string | undefined {
   const k = weaponKind(item);
@@ -247,7 +248,8 @@ export function startWeaponFx() {
           actNow.delete(p.id);
           if (want !== "none" || cur !== "none") playHold(p, want);
           holdNow.set(p.id, want);
-        } else if (want !== cur) {
+        } else if (want !== cur || (want === DESCANSO && t % 60 === 0)) {
+          // o descanso dura muito: repetir faz ele voltar depois de renascer e aparecer para quem chegou agora
           playHold(p, want);
           holdNow.set(p.id, want);
         }

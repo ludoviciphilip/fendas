@@ -20,7 +20,7 @@ FIST = np.array([-6.0, 12.0, 0.0])
 def molang(v, t):
     if isinstance(v, (int, float)):
         return float(v)
-    s = str(v).replace("-this", "-0").replace("this", "0").replace("query.anim_time", str(t)).replace("q.anim_time", str(t))
+    s = str(v).replace("v.is_first_person ? 0.0 : ", "").replace("(this + 18.0)", "0").replace("-this", "-0").replace("this", "0").replace("query.anim_time", str(t)).replace("q.anim_time", str(t))
     s = s.replace("Math.", "math.")
     env = {"math": type("M", (), {"sin": staticmethod(lambda x: math.sin(math.radians(x))), "cos": staticmethod(lambda x: math.cos(math.radians(x))), "abs": abs})}
     try:

@@ -1885,153 +1885,33 @@
  "fendas_chefes": {
   "type": "panel",
   "size": [
-   "100%",
-   "100%"
+   240,
+   144
   ],
+  "offset": [
+   0,
+   64
+  ],
+  "anchor_from": "top_middle",
+  "anchor_to": "top_middle",
   "controls": [
    {
-    "chefes_a": {
-     "type": "panel",
+    "grade": {
+     "type": "grid",
+     "grid_dimension_binding": "#boss_grid_dimension",
+     "grid_item_template": "hud.fendas_chefe",
+     "grid_fill_direction": "vertical",
+     "collection_name": "boss_bars",
      "size": [
-      240,
-      144
+      "100%",
+      "100%"
      ],
-     "offset": [
-      0,
-      44
-     ],
-     "anchor_from": "bottom_middle",
-     "anchor_to": "bottom_middle",
+     "anchor_from": "top_middle",
+     "anchor_to": "top_middle",
      "bindings": [
       {
-       "binding_name": "#hud_title_text_string",
-       "binding_type": "global"
-      },
-      {
-       "binding_type": "view",
-       "source_property_name": "((not ((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'b')) and (not ((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'c')))",
-       "target_property_name": "#visible"
-      }
-     ],
-     "controls": [
-      {
-       "grade": {
-        "type": "grid",
-        "grid_dimension_binding": "#boss_grid_dimension",
-        "grid_item_template": "hud.fendas_chefe",
-        "grid_fill_direction": "vertical",
-        "collection_name": "boss_bars",
-        "size": [
-         "100%",
-         "100%"
-        ],
-        "anchor_from": "top_middle",
-        "anchor_to": "top_middle",
-        "bindings": [
-         {
-          "binding_name": "(not #on_new_death_screen)",
-          "binding_name_override": "#visible"
-         }
-        ]
-       }
-      }
-     ]
-    }
-   },
-   {
-    "chefes_b": {
-     "type": "panel",
-     "size": [
-      240,
-      144
-     ],
-     "offset": [
-      0,
-      20
-     ],
-     "anchor_from": "bottom_middle",
-     "anchor_to": "bottom_middle",
-     "bindings": [
-      {
-       "binding_name": "#hud_title_text_string",
-       "binding_type": "global"
-      },
-      {
-       "binding_type": "view",
-       "source_property_name": "((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'b')",
-       "target_property_name": "#visible"
-      }
-     ],
-     "controls": [
-      {
-       "grade": {
-        "type": "grid",
-        "grid_dimension_binding": "#boss_grid_dimension",
-        "grid_item_template": "hud.fendas_chefe",
-        "grid_fill_direction": "vertical",
-        "collection_name": "boss_bars",
-        "size": [
-         "100%",
-         "100%"
-        ],
-        "anchor_from": "top_middle",
-        "anchor_to": "top_middle",
-        "bindings": [
-         {
-          "binding_name": "(not #on_new_death_screen)",
-          "binding_name_override": "#visible"
-         }
-        ]
-       }
-      }
-     ]
-    }
-   },
-   {
-    "chefes_c": {
-     "type": "panel",
-     "size": [
-      240,
-      144
-     ],
-     "offset": [
-      0,
-      -4
-     ],
-     "anchor_from": "bottom_middle",
-     "anchor_to": "bottom_middle",
-     "bindings": [
-      {
-       "binding_name": "#hud_title_text_string",
-       "binding_type": "global"
-      },
-      {
-       "binding_type": "view",
-       "source_property_name": "((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'c')",
-       "target_property_name": "#visible"
-      }
-     ],
-     "controls": [
-      {
-       "grade": {
-        "type": "grid",
-        "grid_dimension_binding": "#boss_grid_dimension",
-        "grid_item_template": "hud.fendas_chefe",
-        "grid_fill_direction": "vertical",
-        "collection_name": "boss_bars",
-        "size": [
-         "100%",
-         "100%"
-        ],
-        "anchor_from": "top_middle",
-        "anchor_to": "top_middle",
-        "bindings": [
-         {
-          "binding_name": "(not #on_new_death_screen)",
-          "binding_name_override": "#visible"
-         }
-        ]
-       }
+       "binding_name": "(not #on_new_death_screen)",
+       "binding_name_override": "#visible"
       }
      ]
     }
@@ -2049,10 +1929,82 @@
     "value": [
      {
       "fendas_espaco": {
-       "type": "panel",
+       "type": "stack_panel",
+       "orientation": "vertical",
        "size": [
         "100%",
-        60
+        "100%c"
+       ],
+       "controls": [
+        {
+         "hud": {
+          "type": "panel",
+          "size": [
+           "100%",
+           60
+          ]
+         }
+        },
+        {
+         "chefe_1": {
+          "type": "panel",
+          "size": [
+           "100%",
+           24
+          ],
+          "bindings": [
+           {
+            "binding_name": "#hud_title_text_string",
+            "binding_type": "global"
+           },
+           {
+            "binding_type": "view",
+            "source_property_name": "(not ((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'a'))",
+            "target_property_name": "#visible"
+           }
+          ]
+         }
+        },
+        {
+         "chefe_2": {
+          "type": "panel",
+          "size": [
+           "100%",
+           24
+          ],
+          "bindings": [
+           {
+            "binding_name": "#hud_title_text_string",
+            "binding_type": "global"
+           },
+           {
+            "binding_type": "view",
+            "source_property_name": "(((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'c') or ((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'd'))",
+            "target_property_name": "#visible"
+           }
+          ]
+         }
+        },
+        {
+         "chefe_3": {
+          "type": "panel",
+          "size": [
+           "100%",
+           24
+          ],
+          "bindings": [
+           {
+            "binding_name": "#hud_title_text_string",
+            "binding_type": "global"
+           },
+           {
+            "binding_type": "view",
+            "source_property_name": "((('%.18s' * #hud_title_text_string) - ('%.17s' * #hud_title_text_string)) = 'd')",
+            "target_property_name": "#visible"
+           }
+          ]
+         }
+        }
        ],
        "bindings": [
         {

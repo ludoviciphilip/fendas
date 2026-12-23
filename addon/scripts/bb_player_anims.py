@@ -169,6 +169,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import gen_posturas
+    gen_posturas.main()  # v0.13.15: descanso e guarda da espada
     import gen_impacto
     gen_impacto.main()  # v0.13.11: clipes de acerto, feitos a partir dos finais
     import gen_folego
