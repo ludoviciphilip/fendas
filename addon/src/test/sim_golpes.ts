@@ -39,6 +39,10 @@ async function run() {
         // alguns nascem com armadura sorteada, e aí o dano não dá para comparar
         for (const [k, v] of [["head", "helmet"], ["chest", "chestplate"], ["legs", "leggings"], ["feet", "boots"]]) e.runCommand(`replaceitem entity @s slot.armor.${k} 0 ${armadura ? `${armadura}_${v}` : "air"}`);
         e.addEffect("weakness", 2000, { amplifier: 10 });
+        // o jogo às vezes os faz nascer com armadura, e a medida sai menor
+        for (const nome of ["head", "chest", "legs", "feet"]) {
+          e.runCommand(`replaceitem entity @s slot.armor.${nome} 0 air`);
+        }
         return e;
       };
       /** posiciona os dois, prepara e clica no vazio; devolve o dano do alvo */

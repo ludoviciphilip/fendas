@@ -230,7 +230,7 @@ async function run() {
         Object.assign(da.attr, antes);
         const ruins: string[] = [];
         let tipo = "";
-        const nomes: Record<string, string> = { melee: "qualquer", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", spear: "lança", trident: "tridente", gun: "fogo" };
+        const nomes: Record<string, string> = { melee: "qualquer", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", spear: "lança", trident: "tridente", gun: "fogo" };
         for (const [id, arma] of [...KIT_CINZAS].sort((a, b) => SKILLS[a[0]].weapon!.localeCompare(SKILLS[b[0]].weapon!))) {
           if (SKILLS[id].weapon !== tipo) {
             tipo = SKILLS[id].weapon!;
