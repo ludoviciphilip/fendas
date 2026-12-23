@@ -122,7 +122,10 @@ def({
           const v = sub(p.location, ant);
           for (const f of [0.33, 0.66, 1]) for (const e of enemiesNear(dim, em(ant, v.x * f, 0, v.z * f), 1.9)) pegos.add(e);
           ant = { ...p.location };
-          if (distXZ(ant, de) > 8 || k === 7)
+          // o chão freia: o impulso se renova até completar os 8 blocos
+          const falta = 8 - distXZ(ant, de);
+          if (falta > 0.8 && k < 7) salta(p, dir, Math.min(1.7, falta * 0.5), 0.02);
+          else
             try {
               p.clearVelocity();
             } catch {}
