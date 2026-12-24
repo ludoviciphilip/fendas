@@ -6,6 +6,7 @@ import { getData } from "../core/data";
 
 const MARCA = "fjan:"; // só ASCII: o binding do cliente compara este texto
 const MARCA_COMPACTA = "fcmp:"; // linhas baixas: sete cabem sem rolar até na menor tela
+const MARCA_LATERAL = "fcri:"; // encostada à direita, sem escurecer a tela: o personagem aparece ao lado
 export const FOCO = "~f~"; // começo do texto do botão que já abre selecionado
 /** cores escuras do Minecraft somem no azul-noite: cada uma vira a versão clara */
 const CLARA: Record<string, string> = { "0": "7", "1": "9", "2": "a", "3": "b", "4": "c", "5": "d", "8": "7" };
@@ -44,6 +45,10 @@ export class Janela {
     this.marca = MARCA_COMPACTA;
     return this;
   }
+  lateral() {
+    this.marca = MARCA_LATERAL;
+    return this;
+  }
   /** botão que abre selecionado: no controle, a janela reaberta continua onde estava */
   foco(i: number | undefined) {
     this.focado = i ?? -1;
@@ -54,7 +59,7 @@ export class Janela {
     if (chave.length === 4) this.rosto = chave;
     return this;
   }
-  async show(p: Player): Promise<{ canceled: boolean; selection?: number }> {
+  async show(p: Player): Promise<{ canceled: boolean; selection?: number; ocupado?: boolean }> {
     const padrao = !!getData(p).uiPadrao;
     const cor = padrao ? semPct : clareia;
     const f = new ActionFormData().title(padrao ? this.titulo : this.marca + this.rosto + semCor(this.titulo)).body(cor(this.corpo));
@@ -64,6 +69,6 @@ export class Janela {
       i ? f.button(txt, i) : f.button(txt);
     });
     const r = await f.show(p);
-    return { canceled: r.canceled, selection: r.selection };
+    return { canceled: r.canceled, selection: r.selection, ocupado: r.cancelationReason === "UserBusy" };
   }
 }

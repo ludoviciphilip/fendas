@@ -3,6 +3,7 @@ import { mostraEncantos } from "./combat/encantos";
 import { startSustento } from "./core/sustento";
 import { devolveTudo } from "./combat/state";
 import { comandoCabelo } from "./realm/cabelos";
+import { aplicaCorpo } from "./realm/corpos";
 import {
   ItemStack,
   CommandPermissionLevel,
@@ -56,7 +57,7 @@ import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
 import { NOMADE_TIPOS, invocaNomade, startNomades } from "./quests/nomades";
 import { startPlacement } from "./world/placement";
-import { kitArmaduras, startArmaduras } from "./realm/armaduras";
+import { ferreiro, kitArmaduras, startArmaduras } from "./realm/armaduras";
 import { startBossNames } from "./boss/bossnames";
 import { allVillages, rebuildVillage, startVillages } from "./world/villages";
 import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from "./world/enemies";
@@ -68,7 +69,7 @@ import { sonhaJa, startSonhos } from "./quests/sonhos";
 import { ENSAIO, abreVotacao, startVotacao } from "./quests/votacao";
 import "./world/castles";
 import { structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
-import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
+import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, aposPovo, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 import "./races/poderes_mudapele"; // um arquivo por povo (races/poderes.ts)
 import "./races/poderes_shadar";
@@ -76,6 +77,8 @@ import "./races/poderes_feerico";
 import "./races/poderes_ventano";
 import "./races/poderes_forjado";
 import "./races/poderes_herdeiro";
+import { arena, avisaCorpo, criador } from "./ui/criador";
+import { contem, nevoaTeste } from "./boss/nevoa";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -446,6 +449,8 @@ function onJoin(p: Player) {
   ensureDaily(p);
   starterKit(p);
   migrate(p); // v0.8: classes → origem + memória
+  aplicaCorpo(p);
+  system.runTimeout(() => p.isValid && avisaCorpo(p), 100);
   if (d.rest > 0) msg(p, `§dXP de descanso: +${Math.floor(d.rest)} §7(dobra o XP ganho até acabar)`);
 }
 
@@ -598,7 +603,7 @@ export function onItemUse(p: Player, typeId: string) {
   switch (typeId) {
     case "fendas:emblema":
       if (!d.race) void firstRaceMenu(p);
-      else if (!d.cls) void classMenu(p);
+      else if (!d.cls) void aposPovo(p);
       else if (p.isSneaking) cycleAbility(p); // só troca se tiver técnica de punho além da racial
       else castSelected(p);
       break;
@@ -833,6 +838,8 @@ function start() {
   startEnemySpawning();
   startAmbient();
   startStructureSystems();
+  ferreiro.aparencia = (p) => criador(p, false);
+  arena.trancada = (p) => isOverworld(p.dimension) && [...nevoaTeste.arenas.values()].some((a) => a.fechada && (a.dentro.has(p.id) || contem(a.forma, p.location)));
   startPistasMundo();
   startSonhos();
   startVotacao();
@@ -843,6 +850,7 @@ function start() {
     else {
       getRT(ev.player).vigorApplied = -1;
       applyVigor(ev.player, true);
+      aplicaCorpo(ev.player);
     }
   });
   world.beforeEvents.playerLeave.subscribe((ev) => {

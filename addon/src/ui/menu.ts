@@ -1,5 +1,3 @@
-import { corpoMenu } from "../realm/armaduras";
-import { cabeloMenu, temCabelo } from "../realm/cabelos";
 import { ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
@@ -29,6 +27,7 @@ import { falta, poderesDe, trocaDeRaca } from "../races/poderes";
 import { nearbySites } from "../world/placement";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
+import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -104,9 +103,11 @@ function give(p: Player, it: ItemStack) {
 }
 
 // ---------------- raça: aplicar escolha ----------------
-function applyRace(p: Player, id: string) {
+export function applyRace(p: Player, id: string) {
   const d = getData(p);
+  const antes = d.race;
   trocaDeRaca(p, id);
+  if (antes && antes !== id) aoTrocarPovo(p);
   const r = getRT(p);
   const ms = maxSt(d);
   const mm = maxMp(d);
@@ -142,15 +143,18 @@ interface RacePickOpts {
 
 /** Escolha de povo no primeiro uso do Emblema (grátis, obrigatória antes da classe). */
 export async function firstRaceMenu(p: Player): Promise<void> {
-  if (!getData(p).corpo && !(await corpoMenu(p))) return;
-  return racePicker(p, {
-    free: true,
-    afterPick: async () => {
-      const d = getData(p);
-      if (temCabelo(p)) await cabeloMenu(p, "Continuar");
-      if (p.isValid && !d.cls) await classMenu(p);
-    },
-  });
+  return racePicker(p, { free: true, afterPick: () => aposPovo(p) });
+}
+
+/** depois do povo: a aparência (se ainda não foi feita) e a origem. Também retoma quem parou no meio */
+export async function aposPovo(p: Player): Promise<void> {
+  const d = getData(p);
+  if (!aparenciaFeita(p)) {
+    const r = await criador(p, !d.cls);
+    if (r === "povo") return firstRaceMenu(p);
+    if (r !== "ok") return;
+  }
+  if (p.isValid && !d.cls) await classMenu(p);
 }
 
 /** Troca de povo grátis (comando de admin para testes). */
@@ -235,7 +239,8 @@ async function raceDetail(p: Player, r: RaceDef, opts: RacePickOpts): Promise<vo
 
 async function confirmaPovo(p: Player, r: RaceDef, opts: RacePickOpts): Promise<void> {
   const antes = RACE_BY_ID.get(getData(p).race);
-  if (antes && antes.id !== r.id) {
+  // na primeira criação ainda não há o que perder
+  if (antes && antes.id !== r.id && (!opts.free || getData(p).cls)) {
     const res = await new Janela()
       .title("Deixar o povo")
       .body(`§cVocê vai deixar os ${antes.plural}.\n\n§7Os poderes liberados e as provações cumpridas com eles §cse perdem§7. Se voltar, começa do primeiro poder.\n§7Seu nível e sua reputação com os povos ficam.`)
@@ -254,6 +259,8 @@ async function confirmaPovo(p: Player, r: RaceDef, opts: RacePickOpts): Promise<
     showTitle(p, `${r.color}${r.name}`, { subtitle: "§7Novo povo, novos traços", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
   } catch {}
   if (opts.afterPick) await opts.afterPick();
+  // trocou na Oráculo: o povo novo tem pele e rosto próprios
+  else if (!opts.free && antes && antes.id !== r.id && p.isValid) await criador(p, false);
 }
 
 // ---------------- Diário ----------------
