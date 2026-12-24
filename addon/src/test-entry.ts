@@ -36,6 +36,8 @@ import "./test/sim_capitao";
 import "./test/sim_cleriga";
 import "./test/sim_arenas";
 import "./test/sim_nevoa";
+import "./test/sim_guardiao";
+import "./test/sim_devorador";
 import "./test/sim_cinzas";
 import "./test/sim_katana";
 import "./test/sim_espadona";
