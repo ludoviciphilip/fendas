@@ -1,7 +1,7 @@
 import { sabido } from "../realm/afinidades";
 import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
-import { COL, isEnemy, isTarget, living, msg } from "../core/util";
+import { COL, isEnemy, isTarget, living, log, msg } from "../core/util";
 
 // ======================= TRAVA DE MIRA (lock-on) =======================
 // Gatilho: agachar 2× rápido (ou 3× se a esquiva estiver em "agachar duas vezes").

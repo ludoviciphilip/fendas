@@ -185,6 +185,7 @@ async function run() {
       {
         const L = await arma("agarrao", LUVA, [[0, 2.4], [-2.1, -8.5]], 3);
         let preso = 0, pior = 0;
+        luvasTeste.fala = true;
         const x = await usa("agarrao", L, 50, (k) => {
           if (k >= 9 && k <= 12 && luvasTeste.agarrados.has(L[0].id)) {
             preso++;

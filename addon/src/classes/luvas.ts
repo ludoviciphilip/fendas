@@ -69,7 +69,7 @@ const erguidos = new Map<string, { por: string; desde: number; ate: number }>();
 const semQueda = new Map<string, number>(); // quem subiu junto não se machuca ao cair
 const ossos = new Map<string, { ate: number; n: number; ultimo: number }>(); // Ossos de Ferro
 const agarrados = new Map<string, string>(); // inimigo -> jogador que o segura
-export const luvasTeste = { erguidos, ossos, agarrados };
+export const luvasTeste = { erguidos, ossos, agarrados, fala: false };
 world.afterEvents.playerLeave.subscribe((ev) => {
   ossos.delete(ev.playerId);
   semQueda.delete(ev.playerId);
@@ -313,7 +313,10 @@ function arremessa(p: Player, e: Entity, dir: Vector3, d: number) {
   let ant = { ...e.location };
   const atinge = (o: Entity) => {
     bateu.add(o.id);
-    if (!fere(p, o, d * 0.8, 30)) return;
+    const v0 = o.getComponent("minecraft:health")?.currentValue;
+    const foi = fere(p, o, d * 0.8, 30);
+    if (luvasTeste.fala) log("queda: atingiu outro", foi, "vida", v0, ">", o.getComponent("minecraft:health")?.currentValue);
+    if (!foi) return;
     estouro(p, peito(o), dir, 0.9);
     system.run(() => living(o) && !pesado(o) && empurra(o, dir, 0.8, 0.35));
   };
@@ -328,6 +331,10 @@ function arremessa(p: Player, e: Entity, dir: Vector3, d: number) {
     fx(dim, "fendas:shards", up(c, 0.3), { color: TERRA, count: 30, speed: 7, size: 0.18 });
     poeira(p, c, 14);
     sound(dim, "mace.heavy_smash_ground", c, 1, 0.8);
+    if (luvasTeste.fala) {
+      const f = (q: Vector3) => `${q.x.toFixed(1)},${q.y.toFixed(1)},${q.z.toFixed(1)}`;
+      log("queda: corpo", f(e.location), "chão", f(c), "já batidos", bateu.size, "| perto:", enemiesNear(dim, c, 6).map((o) => `${o.id === e.id ? "ELE" : bateu.has(o.id) ? "batido" : "outro"} ${f(o.location)} vida ${o.getComponent("minecraft:health")?.currentValue.toFixed(1)}`).join(" ; "));
+    }
     for (const o of enemiesNear(dim, c, 2.8)) if (!bateu.has(o.id)) atinge(o);
     if (fere(p, e, d, 40)) jorro(e, ACO, 20);
   };
