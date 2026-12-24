@@ -46,13 +46,59 @@ swatch("horn_tip", (150, 90, 210))
 swatch("antler", (150, 115, 80))
 swatch("fur", (120, 85, 55))
 swatch("skin_ear", (235, 200, 185))
-swatch("wing", (0, 0, 0), 8, 8, lambda x, y, w, h: (255, 170, 230, int(150 * (1 - y / h) + 60)) if (x + y) % 5 else (255, 230, 250, 220))
 swatch("feather", (240, 245, 255))
 swatch("feather_tip", (90, 150, 220))
 swatch("plate", (110, 115, 125))
 swatch("plate_edge", (170, 150, 90))
 swatch("core", (0, 0, 0), 8, 8, lambda x, y, w, h: (120, 240, 255, 255) if 2 <= x <= 5 and 2 <= y <= 5 else (60, 120, 150, 255))
 swatch("shadow_cloth", (35, 20, 50))
+
+
+# ---- asas de libélula: desenhadas com a raiz à esquerda (u = 0) e a ponta à direita, em ciano e ouro pálido
+CIANO, CIANO_C, OURO, VEIO, BRILHO = (112, 214, 232), (184, 240, 246), (244, 222, 150), (52, 128, 160), (255, 252, 232)
+
+
+def asa(nome, W, H, semente):
+    """pá comprida e arredondada na ponta, com nervura na borda, três veios e a marca dourada perto da ponta"""
+    def dentro(x, y):
+        t = (x + .5) / W
+        meia = (H / 2 - .1) * min(1.0, .2 + 1.45 * t ** .8) * (1.0 if t < .72 else max(0.0, 1 - ((t - .72) / .285) ** 2) ** .5)
+        return abs(y + .5 - H / 2 - (t - .5) * 1.2) <= meia
+
+    def fn(x, y, w, h):
+        if not dentro(x, y): return (0, 0, 0, 0)
+        t = x / (W - 1)
+        if not dentro(x, y - 1): return (*VEIO, 245)                       # a borda de ataque, firme
+        if not (dentro(x, y + 1) and dentro(x + 1, y)): return (*CIANO_C, 225)
+        meio = H / 2 + (t - .5) * 1.2
+        if abs(y - meio) < .6 and t < .8: return (*VEIO, 215)
+        if t > .12 and abs(y - (meio - (t - .12) * H * .42)) < .55 and t < .7: return (*VEIO, 200)
+        if t > .25 and abs(y - (meio + (t - .25) * H * .5)) < .55 and t < .78: return (*VEIO, 200)
+        if .74 < t < .86 and y < meio - 1: return (*OURO, 240)             # a marca da ponta
+        if (x * 7 + y * 3 + semente) % 29 == 0: return (*BRILHO, 235)      # orvalho
+        cor = CIANO_C if t < .34 else CIANO if t < .6 else OURO if y > meio else CIANO_C
+        return (*cor, 150 if cor == OURO else 162)
+    for y in range(H):
+        for x in range(W):
+            tex.putpixel((asa.x + x, asa.y + y), fn(x, y, W, H))
+    SW[nome] = (asa.x, asa.y, W, H); asa.x += W
+    if asa.x >= 32: asa.x, asa.y = 0, asa.y + H
+
+
+asa.x, asa.y = 0, 20
+asa("asa_alta", 32, 12, 0)
+asa("asa_baixa", 26, 10, 11)
+ELITRO = "!query.is_item_name_any('slot.armor.chest', 'minecraft:elytra')"   # o élitro ocupa as costas
+
+
+def folha_asa(x0, y0, z, comp, alt, sw, s, angulo, recuo, pivo):
+    """uma lâmina sem espessura, visível dos dois lados; `angulo` sobe a ponta, `recuo` leva a ponta para trás"""
+    u, v, w, h = SW[sw]
+    direto, espelhado = {"uv": [u, v], "uv_size": [w, h]}, {"uv": [u + w, v], "uv_size": [-w, h]}
+    # a face norte vai de +x para -x e a sul ao contrário: a raiz da asa fica sempre junto ao corpo
+    uv = {"south": direto, "north": espelhado} if s > 0 else {"north": direto, "south": espelhado}
+    return {"origin": [x0 if s > 0 else -x0 - comp, y0, z], "size": [comp, alt, 0], "uv": uv,
+            "rotation": [0, -recuo * s, -angulo * s], "pivot": pivo}
 
 
 def cube(origin, size, sw, rotation=None, pivot=None, inflate=0):
@@ -113,9 +159,10 @@ for s in (-1, 1):
     part("feerico", f"ear{'L' if s > 0 else 'R'}", "head", [4 * s, 28, 0], [
         cube([4 * s - (0 if s > 0 else 3.5), 27.5, -0.5], [3.5, 1.5, 1], "skin_ear", [0, -20 * s, 18 * s], [4 * s, 28, 0]),
     ])
-    part("feerico", f"wing{'L' if s > 0 else 'R'}", "body", [1.5 * s, 21, 2], [
-        cube([1.5 * s - (0 if s > 0 else 7), 14, 2.2], [7, 9, 0], "wing", [0, 25 * s, 8 * s], [1.5 * s, 21, 2.2]),
-    ])
+    # quatro asas: o par de cima sobe, o de baixo abre quase na horizontal e cai um pouco; cada uma num osso, para bater
+    alto, baixo = [1.0 * s, 21.5, 2.9], [1.0 * s, 20.0, 3.1]
+    part("feerico", f"wing{'L' if s > 0 else 'R'}", "body", alto, [folha_asa(1.0, 18.0, 2.9, 19, 7, "asa_alta", s, 34, 22, alto)])
+    part("feerico", f"wing{'L' if s > 0 else 'R'}2", "body", baixo, [folha_asa(1.0, 17.0, 3.1, 15.5, 6, "asa_baixa", s, -23, 28, baixo)])
 
 # --- Ventano: crista de penas + penas nos ombros
 for i, (ang, h) in enumerate([(-30, 4), (-45, 5), (-60, 4)]):
@@ -154,7 +201,7 @@ tex.save(DST / "textures" / "entity" / "fendas_race_parts.png")
 vis = [{"*": False}]
 for race, bns in PARTS.items():
     for bn in bns:
-        vis.append({bn: f"query.property('fendas:race') == {RACE_IDX[race]}"})
+        vis.append({bn: f"query.property('fendas:race') == {RACE_IDX[race]}" + (f" && {ELITRO}" if "wing" in bn else "")})
 rc = {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_race": {
     "geometry": "Geometry.fendas_race",
     "materials": [{"*": "Material.default"}, {"feerico_wing*": "Material.fendas_blend"}],
@@ -170,6 +217,25 @@ desc["materials"]["fendas_blend"] = "entity_alphablend"
 desc["textures"]["fendas_race"] = "textures/entity/fendas_race_parts"
 desc["geometry"]["fendas_race"] = "geometry.fendas.race_parts"
 desc["render_controllers"].append({"controller.render.fendas_race": "!variable.is_first_person && !query.is_spectator && !query.is_invisible"})
+
+# ---- a batida das asas: leve no chão, rápida no ar. Com capa nas costas elas recuam junto com o pano, para não cruzar
+import gen_armaduras as G   # noqa: E402  (só as tabelas: quais peitorais têm capa)
+import kit                  # noqa: E402
+_nums = {**{i: v[0] for i, v in {**G.COMUNS, **G.ESPECIAIS}.items()}, **G.FEMININOS}
+_capas = [n for i, n in _nums.items() if (pathlib.Path(kit.__file__).parent / f"{i}.py").exists() and any(c["osso"] == "capa" for c in kit.carrega(i).cubos)]
+capa = "(" + " || ".join(f"query.property('fendas:arm_peito') == {n}" for n in sorted(_capas)) + ")"
+ritmo = "query.life_time * (query.is_on_ground ? 210.0 : 620.0)"
+recua = f"{capa} ? 1.4 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 4.5 + (query.is_sneaking ? 1.5 : 0.0) : 0.0"
+ossos = {}
+for lado, s in (("L", 1), ("R", -1)):
+    for par, amp, fase in (("", 9.0, 0.0), ("2", 7.0, 70.0)):
+        ossos[f"feerico_wing{lado}{par}"] = {"rotation": [0, f"{-s * amp} * math.sin({ritmo} + {fase})", f"{-s * 2.5} * math.sin({ritmo} + {fase} - 40.0)"],
+                                            "position": [0, 0, recua]}
+(DST / "animations").mkdir(parents=True, exist_ok=True)
+(DST / "animations" / "fendas_race.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": {
+    "animation.fendas.feerico_asas": {"loop": True, "bones": ossos}}}, indent=1))
+desc["animations"]["fendas_asas"] = "animation.fendas.feerico_asas"
+desc["scripts"].setdefault("animate", []).append({"fendas_asas": "!variable.is_first_person && query.property('fendas:race') == 4"})
 (DST / "entity").mkdir(parents=True, exist_ok=True)
 _t = json.dumps(ent, indent=1)
 _v = "v.melee_spear_equipped = query.equipped_item_any_tag('slot.weapon.mainhand', 'minecraft:is_spear');"
