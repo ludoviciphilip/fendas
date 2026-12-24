@@ -49,6 +49,10 @@ A 5ª é a mais difícil. Escrita depois das habilidades prontas.
 7. Corpo Shadar-kai: criador já sugere cabelo prata? Corrente no peito e faixas ficam?
 8. Trocar de raça mantém nível e reputação. Confirma?
 9. Guardião e Devorador: seis golpes para sair de dentro, digestão não mata, cuspe pode matar. Está justo?
+10. Remontar do Forjado é automático ao cair. Está bom, ou prefere preparar antes?
+11. A Zéfira ainda não responde a quem voa: entra agora ou com o Arquipélago?
+12. Fera marrom, como no concept, ou mais escura? Chifres da couraça de touro ou de carneiro?
+13. Ventano: manto curto de penas nos ombros ou roupa leve como está?
 
 ## Limites conhecidos
 - Prova da vila ainda não existe: poderes 2 a 5 só com `/fendas:poderes tudo`.
