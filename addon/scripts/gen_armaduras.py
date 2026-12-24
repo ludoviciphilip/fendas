@@ -149,7 +149,8 @@ def main():
             if i in fem: continue
             ic = icone(g, cor, p)
             if i in COMUNS:
-                if i != "couro": ic.save(RP / f"textures/items/{COMUNS[i][2].replace('golden', 'gold')}_{mc}.png")  # couro tem camada de tinta própria
+                # o do couro é .tga no jogo: a tinta só pega onde o alfa é 3 (medido no original), e o nosso é todo opaco
+                ic.save(RP / f"textures/items/{COMUNS[i][2].replace('golden', 'gold')}_{mc}.{'tga' if i == 'couro' else 'png'}")
                 continue
             ic.save(RP / f"textures/items/arm_{i}_{p}.png"); itex["texture_data"][f"fendas_arm_{i}_{p}"] = {"textures": f"textures/items/arm_{i}_{p}"}
             _, _, compl, prot, dur, mat = ESPECIAIS[i]
