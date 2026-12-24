@@ -1,0 +1,15 @@
+{
+  "entity": "selo_ritual",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.selo_ritual",
+  "animations": [
+    "idle",
+    "hit",
+    "quebra"
+  ],
+  "textures": {
+    "color": "selo_ritual",
+    "glow": "selo_ritual_glow",
+    "mer": "selo_ritual_mer"
+  }
+}
