@@ -1,5 +1,6 @@
 """4. Pele de couraça: casco em placas sobrepostas, como de tatu, por cima do corpo do jogador: larga nos ombros e afinando até a
-cintura, com chifres curtos de carneiro. Fica por fora da armadura (que vai até ~1,3 px do corpo nas peças grandes)."""
+cintura, com chifres de touro (saem dos lados da testa, abrem para fora e curvam para cima e para a frente, base escura e grossa,
+ponta clara). Fica por fora da armadura (que vai até ~1,3 px do corpo nas peças grandes)."""
 from base import *
 
 CASCO = ("5f4d38", "46372a", "7a6447", "2a2019")
@@ -30,7 +31,10 @@ def casco(semente=0, curva=.42, quina=False):
     return p
 
 
-corno = chifre("3a2b1f", "d8c99f")
+corno = chifre("3a2b1f", "d8c99f")   # a quilha das costas
+# chifre de touro em quatro trechos da raiz à ponta: (cor de perto, cor de longe, grossura, sobra na emenda)
+TOURO = [(chifre("2e2016", "58422d"), 3.0, .4), (chifre("58422d", "9c8661"), 2.4, .35), (chifre("9c8661", "dccda4"), 1.8, .3),
+         (chifre("dccda4", "f6edd4"), 1.15, .2)]
 osso_ = osso("cbbb94", semente=5)
 musgo = pelo("2c3a1e 3d5028 546b34 7f9a4c", barra=3, semente=31, ponta=.35)
 couro = pelo("3b2a1d 4d3723 62462c 7d5d3a", barra=3, semente=17, ponta=.15)
@@ -72,15 +76,15 @@ def monta(A):
     A.par("rightLeg", (-5.6, 7.6, -2.4), (-3.8, 13, 2.4), casco(16, .55), [0, 0, -12])
     A.par("rightLeg", (-4.4, 2.8, -3.6), (-1, 8.6, -2.7), casco(17, .5, quina=True))
 
-    # ---- cabeça: casquete em escamas, testeira de osso e chifres curtos de carneiro (30% menores)
+    # ---- cabeça: casquete em escamas, testeira de osso e chifres de touro
     A.box("head", (-3, 32.2, -5), (3, 34.2, 1.2), casco(18, .4), [6, 0, 0])
     A.box("head", (-2.6, 31.6, .6), (2.6, 33.6, 5), casco(19, .5), [18, 0, 0])
     A.par("head", (-5, 31.2, -4.4), (-2.2, 33.2, 3.4), casco(20, .4), [0, 0, 24])
     A.par("head", (-4.8, 30.4, -5.4), (-.2, 32.2, -4.4), osso_, [0, 0, -12])
     A.box("head", (-.9, 29.6, -5.8), (.9, 34, -4.8), pontudo(face(osso_, north=osso("cbbb94", semente=9))))
-    A.par_seg("head", (-3.6, 32, -2), (-6.6, 32.3, -1.5), 2.6, 2.6, corno, .4)     # para fora, sobem e apontam à frente
-    A.par_seg("head", (-6.6, 32.3, -1.5), (-8.3, 34.4, -2.6), 1.9, 1.9, corno, .3)
-    A.par_seg("head", (-8.3, 34.4, -2.6), (-8, 36.6, -4.8), 1.1, 1.1, corno, .2)
+    curva = [(-3.6, 31.4, -2.3), (-6.5, 31.6, -2.5), (-8.4, 33.0, -3.1), (-9.0, 35.2, -4.1), (-8.6, 36.9, -5.2)]
+    for (tinta, g, sobra), perto, longe in zip(TOURO, curva, curva[1:]):
+        A.par_seg("head", longe, perto, g, g, tinta, sobra)   # o primeiro ponto é o topo da textura: a cor clara fica na ponta
 
 
 def clipes():
