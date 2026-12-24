@@ -65,7 +65,7 @@ async function run() {
       };
       // monstro que nasce na arena fere o boneco e parece defeito do pouso
       const vigia = system.runInterval(() => {
-        for (const e of dim.getEntities({ families: ["monster"], location: C, maxDistance: 45 })) if (!bichos.some((b) => b.id === e.id) && !e.hasTag("fendas_teste") && e.typeId.startsWith("minecraft:")) e.remove();
+        for (const e of dim.getEntities({ families: ["monster"], location: C, maxDistance: 45 })) if (!bichos.some((b) => b.id === e.id)) e.remove();
       }, 10);
       const dor = world.afterEvents.entityHurt.subscribe((ev) => {
         if (bonecos.some((b) => b.id === ev.hurtEntity.id)) log("[simrealidade] dor", (ev.hurtEntity as Player).name, ev.damageSource.cause, ev.damageSource.damagingEntity?.typeId ?? "-", ev.damage.toFixed(1), `y ${(ev.hurtEntity.location.y - Y).toFixed(1)}`);
