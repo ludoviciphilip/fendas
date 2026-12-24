@@ -188,6 +188,7 @@ async function run() {
 
     // ---- aviso a quem já jogava ----
     d.corpoFendas = undefined;
+    d.cls = "guerreiro"; // a troca de povo acima zerou a origem, e o aviso é só para quem já jogava
     p.setDynamicProperty("fendas:aviso_corpo", undefined);
     check("aviso de corpo: uma vez só", avisaCorpo(p) && !avisaCorpo(p) && !d.corpoFendas);
   });
