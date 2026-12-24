@@ -1,7 +1,7 @@
 /** Testes de câmera/game-feel com jogador simulado: scriptevent fendas:simcam */
 import { ControlScheme, Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { direcaoTeste, posDaTrava, presetQueCabe, guinadaDaCamera, recuoDaTrava, setCameraTrava, viraParaAlvo } from "../combat/camera_acao";
-import { lockTarget, toggleLock, toqueCancela, toqueComeca, toqueSolta, trocaAlvo } from "../combat/lockon";
+import { botaoMira, lockTarget, toggleLock, toqueCancela, toqueComeca, toqueSolta, trocaAlvo } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
@@ -151,7 +151,32 @@ async function testaAcao(p: Player) {
   if (lockTarget(p)?.id !== dir.id) trocaAlvo(p, 1);
   dir.kill();
   await wait(5);
-  check("alvo morto passa para o próximo", !!lockTarget(p) && lockTarget(p)!.id !== dir.id, lockTarget(p)?.typeId);
+  check("guarda morto: a mira volta ao chefe, não ao outro guarda", lockTarget(p)?.id === c.id, lockTarget(p)?.typeId);
+  // soltar a mira só com dois toques limpos
+  const toca = async (golpe: boolean, dura = 2) => {
+    toqueComeca(p);
+    await wait(dura);
+    if (golpe) toqueCancela(p);
+    toqueSolta(p);
+    await wait(2);
+  };
+  await toca(true);
+  await toca(true);
+  check("dois golpes pesados seguidos não soltam a mira", lockTarget(p)?.id === c.id);
+  await toca(false, 9);
+  await toca(false, 9);
+  check("segurar duas vezes não solta a mira", lockTarget(p)?.id === c.id);
+  botaoMira(p);
+  await wait(14);
+  check("botão da mira: um toque troca", lockTarget(p)?.id === esq.id, lockTarget(p)?.typeId);
+  botaoMira(p);
+  await wait(3);
+  botaoMira(p);
+  check("botão da mira: dois toques soltam", !lockTarget(p));
+  await wait(12);
+  botaoMira(p);
+  check("botão da mira: um toque prende", !!lockTarget(p), lockTarget(p)?.typeId);
+  await wait(12);
   if (lockTarget(p)?.id !== c.id) trocaAlvo(p, 1);
   esq.remove();
   check("volta ao chefe", lockTarget(p)?.id === c.id);

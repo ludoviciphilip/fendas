@@ -139,12 +139,19 @@ export function trocaAlvo(p: Player, lado: 1 | -1 | 0): boolean {
   if (melhor) prende(p, melhor);
   return !!melhor;
 }
-/** o alvo morreu: passa para o inimigo mais perto que já está na luta */
+const chefe = (e: Entity): boolean => {
+  try {
+    return ["fendas_boss", "fendas_miniboss", "boss"].some((f) => e.matches({ families: [f] }));
+  } catch {
+    return false;
+  }
+};
+/** o alvo morreu: volta para o chefe da luta, se houver; senão, o inimigo mais perto */
 function proximoAlvo(p: Player): boolean {
   const L = p.dimension
-    .getEntities({ location: p.location, maxDistance: 12 })
-    .filter((e) => isEnemy(e) && living(e))
-    .sort((a, b) => Math.hypot(a.location.x - p.location.x, a.location.z - p.location.z) - Math.hypot(b.location.x - p.location.x, b.location.z - p.location.z));
+    .getEntities({ location: p.location, maxDistance: LOCK_CFG.breakRange - 2 })
+    .filter((e) => isEnemy(e) && living(e) && (chefe(e) || Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z) <= 12))
+    .sort((a, b) => Number(chefe(b)) - Number(chefe(a)) || Math.hypot(a.location.x - p.location.x, a.location.z - p.location.z) - Math.hypot(b.location.x - p.location.x, b.location.z - p.location.z));
   const e = L.find((q) => aVista(p, q));
   if (e) prende(p, e);
   return !!e;
@@ -193,14 +200,31 @@ function release(p: Player, why?: string) {
 // Troca de alvo andando (0.13.13): um toque rápido no agachar. Segurar é golpe pesado, com Pular é esquiva; nenhum dos dois troca.
 const TOQUE = 6; // ticks: mais que isso é agachar de verdade
 const toque = new Map<string, number>();
-export const toqueCancela = (p: Player) => void toque.delete(p.id);
+const limpos = new Map<string, number[]>(); // toques curtos, sem golpe, pulo nem carga no meio: só eles soltam a mira
+/** golpe ou pulo no meio: o agachar era para outra coisa, não para a mira */
+export function toqueCancela(p: Player) {
+  toque.delete(p.id);
+  limpos.delete(p.id);
+  taps.delete(p.id);
+}
 export function toqueComeca(p: Player) {
-  if (locks.has(p.id) && getData(p).dodge !== "dd") toque.set(p.id, system.currentTick);
+  if (locks.has(p.id)) toque.set(p.id, system.currentTick);
 }
 export function toqueSolta(p: Player): boolean {
   const t0 = toque.get(p.id);
   toque.delete(p.id);
-  if (t0 === undefined || system.currentTick - t0 > TOQUE || !locks.has(p.id)) return false;
+  const t = system.currentTick;
+  if (t0 === undefined || t - t0 > TOQUE || !locks.has(p.id)) return limpos.delete(p.id), false;
+  const dd = getData(p).dodge === "dd", need = dd ? 3 : 2;
+  const L = (limpos.get(p.id) ?? []).filter((x) => t - x <= 10 * (need - 1));
+  L.push(t);
+  limpos.set(p.id, L);
+  if (L.length >= need && Math.abs(p.inputInfo.getMovementVector().x) <= 0.5) {
+    limpos.delete(p.id);
+    release(p, "§7Mira solta.");
+    return false;
+  }
+  if (dd) return false;
   const v = p.inputInfo.getMovementVector();
   return Math.hypot(v.x, v.y) > 0.2 && trocaPeloToque(p); // parado, quem troca é o mouse
 }
@@ -221,14 +245,53 @@ export function onSneakTap(p: Player) {
     const x = locks.has(p.id) ? p.inputInfo.getMovementVector().x : 0; // + = esquerda
     // andando para o lado, cada toque já troca de alvo (toqueSolta): dois seguidos são duas trocas, não soltar a mira
     if (getData(p).dodge === "dd" && Math.abs(x) > 0.5) trocaPeloToque(p);
-    else if (Math.abs(x) <= 0.5) {
+    else if (!locks.has(p.id)) {
       toqueCancela(p);
       toggleLock(p);
-    }
+    } // já presa: quem solta é toqueSolta, no fim do segundo toque limpo
     return true;
   }
   taps.set(p.id, arr);
   return false;
+}
+
+// ---------------- botão próprio da mira ----------------
+// O jogo só informa pular e agachar. Mas quem ligar um botão livre (o clique do scroll, por exemplo) a um espaço da barra nos controles do
+// Minecraft pode reservar esse espaço para a mira: ao ser escolhido, a arma volta para a mão e a mira prende. Duas vezes seguidas, solta.
+const SLOT_KEY = "fendas:slotMira";
+const apertou = new Map<string, number>();
+export function defineBotaoMira(p: Player, slot: number) {
+  const n = Math.floor(slot);
+  p.setDynamicProperty(SLOT_KEY, n >= 1 && n <= 9 ? n : undefined);
+  msg(p, n >= 1 && n <= 9 ? `§aEspaço ${n} da barra agora é o botão da mira.§7 Um toque prende ou troca de alvo; dois seguidos soltam. §8/fendas:botaomira 0 desliga.` : "§7Botão da mira desligado.");
+}
+/** um toque prende (ou passa ao próximo); dois em meio segundo soltam */
+export function botaoMira(p: Player) {
+  const t = system.currentTick, ha = t - (apertou.get(p.id) ?? -99);
+  if (!locks.has(p.id)) {
+    if (ha > 10) toggleLock(p);
+    apertou.delete(p.id);
+    return;
+  }
+  if (ha <= 10) {
+    apertou.delete(p.id);
+    return release(p, "§7Mira solta.");
+  }
+  apertou.set(p.id, t);
+  // espera para saber se vem o segundo toque; sem ele, é troca de alvo
+  system.runTimeout(() => p.isValid && apertou.get(p.id) === t && trocaAlvo(p, 0), 11);
+}
+function ouveBotao() {
+  world.afterEvents.playerHotbarSelectedSlotChange.subscribe((ev) => {
+    const p = ev.player, n = p.getDynamicProperty(SLOT_KEY);
+    if (typeof n !== "number" || ev.newSlotSelected !== n - 1 || ev.previousSlotSelected === n - 1) return;
+    const volta = ev.previousSlotSelected;
+    system.run(() => {
+      if (!p.isValid) return;
+      p.selectedSlotIndex = volta;
+      botaoMira(p);
+    });
+  });
 }
 
 function marker(p: Player, e: Entity) {
@@ -246,6 +309,7 @@ function marker(p: Player, e: Entity) {
 export function startLockOn() {
   // aim assist nativo DESLIGADO: registrar categoria/preset fez clientes caírem ao entrar (erro "Block", 0.5.3)
   void registerAssist;
+  ouveBotao();
   system.runInterval(() => {
     for (const [id, L] of locks) {
       const p = world.getEntity(id) as Player | undefined;

@@ -230,7 +230,7 @@ export function lugarDaTrava(p: Player, a: Lugar, jaChegou = false): Vector3 {
 }
 
 const GIRO = (11 * Math.PI) / 180; // por tick
-const DESLIZA = 10; // ticks da câmera entre um alvo e outro
+const DESLIZA = 5; // ticks da câmera entre um alvo e outro
 const viradoEm = new Map<string, number>();
 export const direcaoTeste = new Map<string, { x: number; y: number }>(); // o boneco dos sims não informa a direção
 const PARADO = 4; // ticks sem andar até encarar o alvo
@@ -313,7 +313,8 @@ export function quadroDaTrava(p: Player): boolean {
     const de = Math.atan2(a.dir.x, a.dir.z);
     const gira = Math.atan2(dx, dz) - de;
     const passo = Math.atan2(Math.sin(gira), Math.cos(gira)) * k;
-    const ang = de + Math.max(-GIRO, Math.min(GIRO, passo)); // quem atravessa o alvo não leva um giro seco de 180°
+    const lim = t - a.troca <= 9 ? GIRO * 2.6 : GIRO; // trocou de alvo: chega em menos de meio segundo, mesmo atrás do jogador
+    const ang = de + Math.max(-lim, Math.min(lim, passo)); // quem atravessa o alvo não leva um giro seco de 180°
     a.dir = { x: Math.sin(ang), z: Math.cos(ang) };
   }
   const controle = leMouse(p, a);

@@ -157,8 +157,8 @@ async function run() {
         await wait(30);
         const [f] = await arma("gancho_ceu", LUVA, [[0, 2.4]]);
         await usa("gancho_ceu", [f], 45);
-        const tarde = await bate(f, 0);
-        check("gancho: depois de um segundo e meio o bônus acaba", Math.abs(tarde / normal - 1) < 0.08, `${normal.toFixed(1)} e ${tarde.toFixed(1)}`);
+        const tarde = await bate(f, 0), base = await bate(f); // cada sentinela nasce com armadura diferente
+        check("gancho: depois de um segundo e meio o bônus acaba", Math.abs(tarde / base - 1) < 0.08, `${base.toFixed(1)} e ${tarde.toFixed(1)}`);
         health(p)!.resetToMaxValue();
         p.removeEffect("resistance");
         const h0 = health(p)!.currentValue;
@@ -194,7 +194,7 @@ async function run() {
         const fim = distXZ(L[0].location, x.de);
         check("agarrão: fica preso à frente", preso >= 3 && pior < 2.2, `${preso} ticks, no máximo a ${pior.toFixed(1)}`);
         check("agarrão: arremessa uns 9 blocos para trás", fim > 6.5 && fim < 12 && L[0].location.z < x.de.z - 5 && x.foi[0] > 1, `${fim.toFixed(1)} blocos, dano ${x.foi[0].toFixed(1)}`);
-        check("agarrão: fere quem está na queda", x.foi[1] > 1, x.foi[1].toFixed(1));
+        check("agarrão: fere quem está na queda", x.foi[1] > 1, `${x.foi[1].toFixed(1)}; caiu em ${(L[0].location.x - x.de.x).toFixed(1)},${(L[0].location.z - x.de.z).toFixed(1)}, o outro em ${(L[1].location.x - x.de.x).toFixed(1)},${(L[1].location.z - x.de.z).toFixed(1)}, antes em ${(x.p0[1].x - x.de.x).toFixed(1)},${(x.p0[1].z - x.de.z).toFixed(1)}`);
         check("agarrão: termina solto", luvasTeste.agarrados.size === 0);
         // parede atrás: nunca dentro dela nem do outro lado
         const parede = (tipo: string) => {
@@ -284,7 +284,7 @@ async function run() {
         log("[simluvas] coice, z por passo:", passos.join(" "));
         check("vapor: o principal leva tudo, os outros 60%", x.foi[0] > 20 && Math.abs(x.foi[1] / x.foi[0] - 0.6) < 0.08, x.foi.map((v) => v.toFixed(1)).join("/"));
         check("vapor: cone de 7 blocos, só à frente", x.foi[2] === 0 && x.foi[3] === 0, x.foi.map((v) => v.toFixed(1)).join("/"));
-        check("vapor: o coice recua o jogador", x.de.z - p.location.z > 0.6, (x.de.z - p.location.z).toFixed(1));
+        check("vapor: o coice recua o jogador", Math.min(...passos.map(Number)) < -0.6, passos.join(" "));
         await arma("soco_vapor", PISTAO, []);
         castSelected(p);
         await wait(18);

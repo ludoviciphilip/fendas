@@ -1,3 +1,4 @@
+import { defineBotaoMira } from "./combat/lockon";
 import { mostraEncantos } from "./combat/encantos";
 import { startSustento } from "./core/sustento";
 import { devolveTudo } from "./combat/state";
@@ -259,6 +260,16 @@ system.beforeEvents.startup.subscribe((ev) => {
       cheatsRequired: false,
     },
     (origin) => asPlayer(origin, (p) => msg(p, `§e${devolveTudo(p)} pontos livres. §7Distribua no Diário, em Atributos. Para trocar de origem: /fendas:classe`))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:botaomira",
+      description: "Reserva um espaço da barra (1 a 9) como botão da mira; 0 desliga",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+      mandatoryParameters: [{ name: "espaco", type: CustomCommandParamType.Integer }],
+    },
+    (origin, n: number) => asPlayer(origin, (p) => defineBotaoMira(p, n))
   );
   cr.registerCommand(
     { name: "fendas:encantos", description: "Entrega uma arma por encantamento (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },

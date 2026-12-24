@@ -160,10 +160,12 @@ const G: Record<Golpe, (e: Entity, L: Luta, alvo: Player) => void> = {
   /** corre em linha reta e atravessa: esquive para o lado. Na última fase vem em série */
   investida: (e, L, alvo) => {
     const dim = e.dimension;
-    const n = L.fase >= 2 ? 3 : L.fase === 1 ? 2 : 1;
+    // com guardas de pé a atenção está dividida: uma investida só, e com mais aviso
+    const escolta = guardasVivos(L).length > 0;
+    const n = escolta ? 1 : L.fase >= 2 ? 3 : L.fase === 1 ? 2 : 1;
     let t = 0;
     for (let i = 0; i < n; i++) {
-      const prep = i === 0 ? 20 : 11;
+      const prep = i === 0 ? (escolta ? 32 : 20) : 11;
       em(e, L, t, () => {
         setAcao(e, 7);
         mira(e, L, alvo, prep, 4);
@@ -468,7 +470,7 @@ function escolhe(e: Entity, L: Luta, alvo: Player): Golpe | undefined {
   const op: [Golpe, number][] = [];
   if (d <= 4.6) op.push(["cortes", 5]);
   if (d >= 4 && d <= 13 && pode("investida")) op.push(["investida", 5]);
-  if (d >= 6 && d <= 14 && pode("gancho")) op.push(["gancho", 4]);
+  if (d >= 6 && d <= 14 && pode("gancho") && !guardasVivos(L).length) op.push(["gancho", 4]);
   if (L.fase >= 1 && d <= 9 && pode("onda")) op.push(["onda", 3]);
   if (L.fase >= 1 && d >= 3 && d <= 13 && pode("salto")) op.push(["salto", 4]);
   const pesos = op.map(([g, w]) => [g, g === L.ultimo ? w * 0.4 : w] as [Golpe, number]);
