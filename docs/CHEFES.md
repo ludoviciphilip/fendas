@@ -14,6 +14,14 @@ Modelo: Rei Sitiado (`addon/src/boss/rei_sitiado.ts`, teste `fendas:simrei`).
 8. Postura quebrada cancela o golpe em andamento.
 9. Efeito grande só em golpe grande. Quem esquiva não é empurrado.
 
+## Porta de névoa (ideia do Luis, 2026-12-24)
+Como nos Souls: isolar a arena para inimigos de fora não entrarem no meio da luta.
+- Começa quando a luta começa e some quando ela termina ou se desfaz. Vale para masmorras, castelo e forte.
+- Inimigo de fora não atravessa; o que já estava dentro e não é da luta se desfaz em névoa. Nada nasce ali dentro durante a luta.
+- Ajudantes do próprio chefe (`fendas_boss_add`), bichos domados e familiares passam.
+- Masmorra: cortina na entrada do salão. Castelo e forte, abertos: faixa de névoa na borda, visível só de perto.
+- Amigos podem entrar a qualquer momento. Proposta, a confirmar com ele: quem está dentro pode sair, e sair conta como abandonar.
+
 ## Rei Sitiado (feito na 0.13.31)
 | Fase | Pergunta | Golpes |
 |---|---|---|
