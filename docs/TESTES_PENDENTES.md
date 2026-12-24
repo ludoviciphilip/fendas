@@ -7,7 +7,7 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Entrar no servidor com a conta logada. Se a interface parecer velha, abrir o Diário uma vez.
 
 ## 0b. 0.13.48: Rei, mira e armas novas
-- [ ] Rei, fase 3: ao matar um guarda a mira volta para o Rei; a troca de alvo ficou rápida o bastante? Uma investida só com guardas de pé.
+- [ ] Rei, fase 3: ao matar um guarda a mira volta para o Rei; a troca de alvo ficou rápida o bastante? (Os golpes dele não mudaram: Luis venceu em 23/12 na 0.13.47 e pediu para não facilitar.)
 - [ ] Atacar forte várias vezes seguidas não solta mais a mira; dois toques limpos no agachar soltam.
 - [ ] Botão da mira: ligar o clique do scroll (ou uma tecla) a um espaço da barra e usar `/fendas:botaomira <espaço>`. O Minecraft aceita o scroll ali?
 - [ ] HUD sem a barra de armadura.

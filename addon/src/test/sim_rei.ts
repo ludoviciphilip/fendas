@@ -149,16 +149,6 @@ async function run() {
       await wait(26);
       const guardas = L.guardas.length;
       await wait(24);
-      const antesInv = F.filter((x) => x === "investida").length;
-      comeca(e, L, "investida", p);
-      await wait(26);
-      const cedo = F.filter((x) => x === "investida").length - antesInv;
-      await wait(40);
-      const total = F.filter((x) => x === "investida").length - antesInv;
-      check("com guardas: uma investida só, com mais aviso", cedo === 0 && total === 1, `${cedo} cedo, ${total} no total`);
-      await poe(10);
-      vida(0.3);
-      L.juraAte = system.currentTick + 400;
       const comJura = await tira();
       vida(0.3);
       check("guardas: metade do dano enquanto vivem", guardas >= 2 && Math.abs(comJura / normal - 0.5) < 0.08, `${guardas} guardas, ${normal.toFixed(2)} > ${comJura.toFixed(2)}`);
