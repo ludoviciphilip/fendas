@@ -7,6 +7,7 @@ import { ATTR_KEYS, ATTR_NAMES, AttrKey, getData, markDirty } from "../core/data
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
 import { ABILITIES, FUTURE_NAMES } from "../classes/abilities";
+import "../magia/elementos"; // a loja lê os nomes ao carregar
 import { applyVigor, getRT, maxMp, maxSt, setClass, total, xpToNext, levelCap } from "../combat/state";
 import { claimQuest, ensureDaily, questProgressText, rerollQuest } from "../quests/quests";
 import { KeyInfo, MODIFIERS, makeKey, readKey } from "../core/items";

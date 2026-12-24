@@ -148,6 +148,15 @@ export const SKILLS: Record<string, SkillMeta> = {
   flecha_partida: { school: "tecnica", req: { des: 20 }, weapon: "bow", base: 15, art: true },
   flecha_perfurante: { school: "tecnica", req: { des: 14 }, weapon: "bow", base: 5 },
   prisao_gelo: { school: "feitico", req: { int: 20 }, base: 0 },
+  // 0.15 — domínios Fogo, Água, Gelo e Raio (magia/elementos.ts)
+  brasa: { school: "feitico", req: { int: 9 }, base: 3 },
+  jato_dagua: { school: "feitico", req: { int: 11 }, base: 6 },
+  labareda: { school: "feitico", req: { int: 12 }, base: 9 },
+  trilha_gelo: { school: "feitico", req: { int: 12 }, base: 0 },
+  bolha: { school: "feitico", req: { int: 14 }, base: 0 },
+  raio_saltador: { school: "feitico", req: { int: 16 }, base: 8 },
+  muralha_chamas: { school: "feitico", req: { int: 18 }, base: 5 },
+  chuva_mansa: { school: "feitico", req: { int: 18 }, base: 0 },
   // [v0.11] Fogo do Juízo: doc pede Cinza de Guerra, mas art/engrave só sabe prender
   // técnicas a ARMAS (weaponArt); um milagre não tem arma própria pra gravar — vira
   // Pergaminho (vendido pelo Mestre Feérico, escola milagre) em vez de drop de chefe.

@@ -113,6 +113,14 @@ const LORE_SKILL: Record<string, string> = {
   marca_destino: "O golpe já aconteceu. Falta só alguém executá-lo.",
   punho_fe: "Rezar com os punhos fechados também conta.",
   combo_cem_maos: "Só seis se veem. As outras noventa e quatro são a lenda.",
+  brasa: "Os pastores do norte carregavam uma no bolso. Nunca disseram como.",
+  jato_dagua: "A primeira coisa que o aprendiz molha é o próprio mestre.",
+  labareda: "Um fôlego só. O difícil é não tossir depois.",
+  trilha_gelo: "Atravesse sem olhar para baixo. O lago também não gosta de ser lembrado.",
+  bolha: "Frágil por fora, teimosa por dentro.",
+  raio_saltador: "Ele sempre pergunta quem é o próximo.",
+  muralha_chamas: "Do lado de cá, um abrigo. Do lado de lá, uma opinião.",
+  chuva_mansa: "Os antigos pediam com educação. Ainda funciona.",
 };
 /** [lore, para que serve] */
 const LORE_ITEM: Record<string, [string, string?]> = {
