@@ -20,7 +20,7 @@ export const VIOLETA: RGBA = [0.62, 0.5, 0.82, 1];
 /** chefes resistem a prender, erguer, arrastar e trocar de lugar */
 export const chefe = (e: Entity) => {
   try {
-    return ["fendas_boss", "fendas_miniboss", "boss"].some((f) => e.matches({ families: [f] }));
+    return ["fendas_boss", "fendas_miniboss", "boss", "miniboss"].some((f) => e.matches({ families: [f] }));
   } catch (x) {
     log("poderes: não li a família; tratando como chefe", String(x));
     return true;
@@ -50,7 +50,7 @@ world.afterEvents.playerLeave.subscribe((ev) => perdeu(ev.playerId));
 world.afterEvents.playerDimensionChange.subscribe((ev) => perdeu(ev.player.id, ev.player));
 
 /** efeito que dura mais que a malha: renasce até `ate`; devolve como desligar */
-export function mantem(dim: Dimension, qual: Vfx, onde: () => Vector3, ticks: number, cada: number, tam = 1): () => void {
+export function mantem(dim: Dimension, qual: Vfx, onde: () => Vector3, ticks: number, cada: number, tam = 1, segue = false): () => void {
   let e: Entity | undefined;
   let k = 0;
   const poe = () => {
@@ -64,8 +64,11 @@ export function mantem(dim: Dimension, qual: Vfx, onde: () => Vector3, ticks: nu
     if (k >= ticks) return fim();
     poe();
   }, cada);
+  // quem acompanha alguém é movido, não recriado: recriar reinicia a animação
+  const anda = segue ? system.runInterval(() => tentar("mover efeito", () => e?.isValid && e.tryTeleport(onde())), 1) : undefined;
   const fim = () => {
     system.clearRun(id);
+    if (anda !== undefined) system.clearRun(anda);
     tentar("apagar efeito", () => e?.isValid && e.remove());
   };
   poe();

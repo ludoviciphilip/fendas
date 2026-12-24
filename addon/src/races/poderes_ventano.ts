@@ -1,7 +1,6 @@
 /** Poderes dos Ventanos (docs/PODERES.md): azul-claro, penas e linhas de vento. Teste: scriptevent fendas:simventano */
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, eyeRay } from "../classes/abilities";
-import { empurra } from "../classes/golpe_util";
 import { playAct } from "../combat/anim";
 import { addPostureExt, getMarks, hurtHooks } from "../combat/combat";
 import { launch, rebate } from "../combat/projectiles";
@@ -33,6 +32,13 @@ export function folga(dim: Dimension, q: Vector3, max: number): number {
     }
   });
   return Math.max(0, h);
+}
+/** impulso em vez de empurrão: a resistência a empurrão (quase total em vários bichos) anularia o vento */
+function sopra(e: Entity, v: Vector3) {
+  tentar("soprar", () => {
+    e.clearVelocity();
+    e.applyImpulse(v);
+  });
 }
 const penas = (dim: Dimension, q: Vector3, n = 10) => fx(dim, "fendas:feathers", up(q, 1), { color: PENA, count: n, speed: 2 });
 
@@ -90,7 +96,7 @@ poder({
     colunas.set(p.id, { dim, c, ate: now() + 100, ergueu: new Set(), apaga: mantem(dim, "ven_coluna", () => c, 100, 20) });
     for (const e of enemiesNear(dim, c, 3)) {
       if (chefe(e)) e.addEffect("slowness", 30, { amplifier: 1, showParticles: false });
-      else if (!cruzaNevoa(dim, c, e.location)) empurra(e, { x: 0, y: 0, z: 0 }, 0, ehForte(e) ? 0.4 : 0.8);
+      else if (!cruzaNevoa(dim, c, e.location)) sopra(e, { x: 0, y: ehForte(e) ? 0.4 : 0.8, z: 0 });
     }
     fx(dim, "fendas:ring", up(c, 0.2), { color: CEU, radius: 3, count: 36 });
     return true;
@@ -268,7 +274,7 @@ function gira(p: Player, o: { ate: number; desde: number }) {
     const d = Math.hypot(rx, rz) || 0.1;
     const puxa = Math.max(-0.45, Math.min(0.25, (3 - d) * 0.15));
     const giro = 0.45;
-    empurra(e, { x: (-rz / d) * giro + (rx / d) * puxa, y: 0, z: (rx / d) * giro + (rz / d) * puxa }, 1, e.location.y - c.y < 0.8 ? 0.12 : 0);
+    sopra(e, { x: (-rz / d) * giro + (rx / d) * puxa, y: e.isOnGround ? 0.12 : e.getVelocity().y - 0.1, z: (rx / d) * giro + (rz / d) * puxa });
     if (bate) dealDamage(e, dano, p, "magic", "tempestade");
   }
   const k = (now() - o.desde) * 0.35;
@@ -286,7 +292,8 @@ function estouraOlho(p: Player) {
   for (const e of enemiesNear(dim, c, 6)) {
     if (cruzaNevoa(dim, c, e.location)) continue;
     dealDamage(e, chefe(e) ? 4 : 8, p, "magic", "tempestade");
-    if (!chefe(e)) empurra(e, norm({ x: e.location.x - c.x, y: 0, z: e.location.z - c.z }), 1.6, 0.5);
+    const fora = norm({ x: e.location.x - c.x, y: 0, z: e.location.z - c.z });
+    if (!chefe(e)) sopra(e, { x: fora.x * 1.2, y: 0.5, z: fora.z * 1.2 });
   }
 }
 
@@ -301,7 +308,7 @@ poder({
   cast: (p) => {
     fechaOlho(p.id);
     const dim = p.dimension;
-    olhos.set(p.id, { ate: now() + 160, desde: now(), apaga: mantem(dim, "ven_coluna", () => p.location, 160, 4, 2) });
+    olhos.set(p.id, { ate: now() + 160, desde: now(), apaga: mantem(dim, "ven_coluna", () => p.location, 160, 20, 1.4, true) });
     playAct(p, "roar");
     vfx(dim, "ven_onda", up(p.location, 0.3), Z, { tam: 1.4 });
     sound(dim, "mob.breeze.wind_burst", p.location, 1.2, 0.7);
