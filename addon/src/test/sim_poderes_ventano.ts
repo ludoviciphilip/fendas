@@ -30,12 +30,13 @@ async function run() {
     T.cura(); // a vida máxima cresceu com o Vigor do preparo: sem isto o amigo começa ferido
     let c = await T.usa("corrente_ascendente");
     T.cobrou("corrente", c, 30, 0, 800);
+    const vidaAntes = health(q)!.currentValue; // compara com ela mesma: a vida máxima muda com o Vigor durante o preparo
     const h = await sobe([p, q], 35);
     check("corrente: ergue você e o amigo", h[0] > 1.5 && h[1] > 2.5, h.map((x) => x.toFixed(1)).join(" / "));
     check("corrente: deixa planar", !!p.getEffect("slow_falling") && !!q.getEffect("slow_falling"));
     check("corrente: chefe não voa, só se desequilibra", chefe.location.y - T.C.y < 0.6 && !!chefe.getEffect("slowness"));
     await wait(200);
-    check("corrente: a coluna some e todos pousam inteiros", !ventanoTeste.colunas.size && living(p) && living(q) && health(q)!.currentValue >= health(q)!.effectiveMax - 0.5, `colunas ${ventanoTeste.colunas.size}, vivos ${living(p)} ${living(q)}, vida ${health(q)?.currentValue} de ${health(q)?.effectiveMax}; ${dores.join(" | ")}`);
+    check("corrente: a coluna some e todos pousam inteiros", !ventanoTeste.colunas.size && living(p) && living(q) && !dores.length && health(q)!.currentValue >= vidaAntes - 0.5, `colunas ${ventanoTeste.colunas.size}, vivos ${living(p)} ${living(q)}, vida ${health(q)?.currentValue} de ${health(q)?.effectiveMax}, antes ${vidaAntes}; ${dores.join(" | ")}`);
     world.afterEvents.entityHurt.unsubscribe(olho);
 
     // ---- Muralha de Vento ----
