@@ -23,6 +23,7 @@
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { LAMINAS } from "./laminas";
 import { lutaRei, morreRei } from "../boss/rei_sitiado";
+import { lutaCapitao, morreCapitao, orfaoDoCapitao } from "../boss/capitao";
 import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
 import { launch } from "../combat/projectiles";
 import { spawnMob } from "../realm/mobs";
@@ -95,11 +96,12 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.8), attack: T(0.2), recovery: T(0.6), kind: "ranged", range: 16, dmg: 4, cd: T(0.5), color: COL.sangue }],
   },
   capitao_bandido: {
+    luta: lutaCapitao,
     aggro: 22,
     hitAcao: 5,
     deathAcao: 6,
-    maxPhase: 1, // 0 = normal, 1 = enrage a <=50% HP (script seta fendas:fase, ver phaseHpCut)
-    phaseHpCut: [0.5],
+    maxPhase: 1, // 0 = duelo, 1 = areia e arqueiro a <=55% HP (boss/capitao.ts)
+    phaseHpCut: [0.55],
     enrageAcao: 7,
     miniboss: true,
     moves: [
@@ -650,6 +652,7 @@ function miniBossHud(e: Entity) {
 function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   const st = stateOf(e);
   const t = now();
+  if (e.getDynamicProperty("fendas:comandado")) return orfaoDoCapitao(e); // o arqueiro do Capitão é conduzido pela luta dele
   const phase = ai.maxPhase ? syncPhase(e, ai) : 0;
   if (ai.luta) return ai.luta(e, phase);
   if (phase > st.lastPhase) {
@@ -843,6 +846,7 @@ export function startEnemyAi() {
       bossAnnounced.delete(e.id);
       if (!kind) return;
       if (kind === "rei_sitiado") morreRei(e);
+      if (kind === "capitao_bandido") morreCapitao(e);
       const deathAcao = ENEMY_AI[kind].deathAcao;
       if (deathAcao !== undefined) {
         try {
