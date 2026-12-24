@@ -252,6 +252,13 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
   5. Efeitos dos encantamentos (pedido do Luis, 2026-12-23): refazer os dez estilos de `weaponfx.ts` (hoje só partículas soltas da primeira versão)
      com as malhas desenhadas de `gen_vfx.py`. Efeito próprio na lâmina, no corte e no impacto, mais forte por nível; nas especiais, só colore o efeito delas.
   4. Retoques do Último Dragão (boca) e da Malha (trama); teste em grupo de dificuldade, desempenho e quantidade de efeitos.
+- **Ordem para fechar a 0.13 (Luis, 2026-12-23, depois de vencer o Rei):** 0.13.49 com coop dos chefes, retoques de armadura (boca do Último
+  Dragão e trama da Malha) e Capitão Bandido; depois Clériga, Guardião de Gelo e Devorador, uma versão para cada. O teste em grupo não acontece
+  por agora (ele testa sozinho) e não segura o fechamento; fica pendente para quando os amigos puderem.
+- **Medida de dificuldade (Luis, 2026-12-23):** fases 1 e 2 do Rei "no ponto"; venceu com espadona e armadura de ferro. Pediu para não facilitar
+  a fase 3: quando a luta é justa, consertar controle e câmera, não o chefe.
+- **Coop dos chefes (aprovado pelo Luis, 2026-12-23):** por pessoa extra, +85% de vida e +60% de postura; golpes de longe também buscam quem não
+  está perto; dano igual. Sozinho não muda nada. Números a conferir em grupo.
 - **Ataque forte em outro botão:** investigar depois do teste da 0.13.11 (segurar o ataque). O botão direito fica para skills e magias.
 - Animações de combate do jogador melhores e mais variações de golpe por arma.
 - Animação própria para cada magia e habilidade.
