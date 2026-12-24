@@ -197,7 +197,7 @@ async function run() {
         ["fendas:dawn_mace", "m", 3, 4.1],
         ["fendas:katana_ferro", "k", 3.5, 4.7],
         ["fendas:noctambula", "k", 3.5, 4.7],
-        ["minecraft:trident", "sp", 3.9, 5.1],
+        ["minecraft:trident", "tr", 3.9, 5.1],
         ["fendas:espadona_ferro", "gs", 4.1, 5.4],
         ["fendas:epitafio", "gs", 4.1, 5.4],
         ["fendas:sol_morto", "gs", 4.1, 5.4],
@@ -208,7 +208,13 @@ async function run() {
         ["fendas:ceifa_inverno", "h", 4.6, 5.8],
         ["fendas:punho_colosso", "m", 3, 4.1],
         ["fendas:espinha_dragao", "sp", 4.2, 5.4],
-        ["fendas:coral_abissal", "sp", 3.9, 5.1],
+        ["fendas:coral_abissal", "tr", 3.9, 5.1],
+        ["fendas:espada_curta_ferro", "ss", 2.9, 3.9],
+        ["fendas:machadinha_ferro", "hx", 2.8, 3.8],
+        ["fendas:luvas_ferro", "gl", 2.4, 3.4],
+        ["fendas:rei_partido", "ss", 2.9, 3.9],
+        ["fendas:asa_corvo", "hx", 2.8, 3.8],
+        ["fendas:luvas_pistao", "gl", 2.4, 3.4],
       ];
       const dl: number[] = [];
       for (const [w, pf, perto, fora] of tipos) {
@@ -235,6 +241,9 @@ async function run() {
       check("espadona: a que mais bate, e as especiais acima da comum", dl[9] > dl[3] * 1.3 && dl[9] > leve.dano * 1.7 && dl[10] > dl[9] && dl[11] > dl[9], `${dl[9].toFixed(1)}, ${dl[10].toFixed(1)}, ${dl[11].toFixed(1)}; maça ${dl[3].toFixed(1)}`);
       check("lança perto da espada, maça acima do machado", Math.abs(dl[2] - leve.dano) < 1 && dl[3] > leve.dano * 1.15, `${dl[2].toFixed(1)} e ${dl[3].toFixed(1)}`);
       check("adaga < espada < alabarda no leve", dl[0] < leve.dano && dl[1] > leve.dano, `${dl[0].toFixed(1)} / ${leve.dano.toFixed(1)} / ${dl[1].toFixed(1)}`);
+      const de = (w: string) => dl[tipos.findIndex((x) => x[0] === w)];
+      const novas = ["espada_curta_ferro", "machadinha_ferro", "luvas_ferro", "rei_partido", "asa_corvo", "luvas_pistao"].map((w) => de("fendas:" + w));
+      check("armas leves novas: abaixo da espada, e as especiais acima das comuns", novas.slice(0, 3).every((v) => v < leve.dano) && [0, 1, 2].every((i) => novas[i + 3] > novas[i]), `${novas.map((v) => v.toFixed(1)).join(" ")}; espada ${leve.dano.toFixed(1)}`);
       const cortes: string[] = [];
       for (const w of ["minecraft:iron_sword", "fendas:celeste_sword", "fendas:runic_axe", "fendas:gale_spear", "fendas:dawn_mace", "fendas:noctambula", "fendas:epitafio", "fendas:sol_morto", "fendas:rosa_negra", "fendas:goela_fornalha", "fendas:estilhaco", "fendas:ceifa_inverno", "fendas:punho_colosso", "fendas:espinha_dragao", "fendas:coral_abissal"]) {
         const visto = new Set<string>();
