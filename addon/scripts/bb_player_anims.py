@@ -7,6 +7,7 @@ calibrada no jogo: rightItem x=+90, braço erguido = X negativo). O exportador d
 rotação X/Y e posição X; aqui desfazemos esse espelho para manter a convenção que já funciona no cliente.
 Rodar DEPOIS de gen_player_anims.py e ANTES de gen_blade_paths.py (o rastro da lâmina lê este arquivo)."""
 import json, os, re, subprocess, sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -23,7 +24,10 @@ BB = Path.home() / "Projects" / "tools" / "blockbench-mcp-plugin"
 def export(rel):
     cmd = [str(BB / "node_modules/.bin/bun"), "run", "headless/call.ts", "--root", str(REPO / "art"),
            "bbmodel_export_bedrock_animation", json.dumps({"file": rel})]
-    r = subprocess.run(cmd, cwd=str(BB), capture_output=True, text=True, timeout=120)
+    # em arquivo, não em pipe: o bun sai antes de esvaziar o pipe e corta a resposta em 64 KB
+    with tempfile.TemporaryFile("w+", encoding="utf-8") as saida:
+        r = subprocess.run(cmd, cwd=str(BB), stdout=saida, stderr=subprocess.PIPE, text=True, timeout=120)
+        saida.seek(0); r.stdout = saida.read()
     if r.returncode:
         raise RuntimeError(r.stdout + r.stderr)
     d = json.loads(r.stdout)

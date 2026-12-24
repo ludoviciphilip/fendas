@@ -34,6 +34,7 @@ import io
 import json
 import os
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -54,7 +55,10 @@ def _call_headless(tool, args):
     a ele (ex.: file: "blockbench/rei_sitiado.bbmodel")."""
     cmd = [str(BB_CALL), "run", "headless/call.ts", "--root", str(REPO_ROOT / "art"),
            tool, json.dumps(args)]
-    r = subprocess.run(cmd, cwd=str(BB_TOOL_DIR), capture_output=True, text=True, timeout=120)
+    # em arquivo, não em pipe: o bun sai antes de esvaziar o pipe e corta a resposta em 64 KB
+    with tempfile.TemporaryFile("w+", encoding="utf-8") as saida:
+        r = subprocess.run(cmd, cwd=str(BB_TOOL_DIR), stdout=saida, stderr=subprocess.PIPE, text=True, timeout=120)
+        saida.seek(0); r.stdout = saida.read()
     if r.returncode != 0:
         raise RuntimeError(f"{tool} failed: {r.stdout}\n{r.stderr}")
     return json.loads(r.stdout)
