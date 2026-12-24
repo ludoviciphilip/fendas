@@ -319,6 +319,10 @@ async function testNewSkills(p: SimulatedPlayer) {
   // v0.11: Laço de Espinhos (2ª racial do Feérico) — Emblema na mão, root + dano ao longo do tempo
   {
     d.race = "feerico";
+    // a 2ª racial agora pede nível, reputação e provação (races/poderes.ts)
+    d.lvl = Math.max(d.lvl, 5);
+    d.rep.feerico = 20;
+    d.provas = ["laco_espinhos"];
     const r = getRT(p);
     r.cd.clear();
     r.mp = maxMp(d);

@@ -32,7 +32,7 @@ import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { speedTrail } from "../combat/trails";
 import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
-import { RACE_BY_ID } from "../races/defs";
+import { liberado, poderesDe } from "../races/poderes";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt, lightNear } from "../core/light";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
@@ -1269,11 +1269,7 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   // [v0.11] Emblema lista a(s) racial(is) primeiro, técnicas de punho depois (doc: "a
   // habilidade da raça (+ técnicas de punho)" — a raça é a identidade principal do set).
   if (hs.set === "emblema") {
-    const race = RACE_BY_ID.get(d.race);
-    if (race) {
-      push(race.ability);
-      if (race.ability2) push(race.ability2);
-    }
+    for (const q of poderesDe(d.race)) if (liberado(p, q.id)) push(q.id);
   }
   for (const id of d.equip ?? []) {
     const m = SKILLS[id];

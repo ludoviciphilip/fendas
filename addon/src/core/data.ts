@@ -93,6 +93,10 @@ export interface PlayerData {
   afin?: Record<string, string[]>;
   /** noites dormidas desde o último sonho (quests/sonhos.ts) */
   noitesSecas?: number;
+  /** poderes de povo cuja provação foi concluída, do povo atual (races/poderes.ts) */
+  provas?: string[];
+  /** /fendas:poderes tudo: libera sem nível, reputação nem provação (teste) */
+  poderesLivres?: boolean;
 }
 
 export const DATA_VERSION = 1;
