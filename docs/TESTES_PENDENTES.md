@@ -31,6 +31,24 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Porta de névoa: fecha na hora certa, bonita de perto, ninguém fica preso (castelo, forte e masmorra)?
 - [ ] Salões de 25 x 25 nas quatro masmorras: clima, luz e espaço.
 
+## 0e. 0.13.51
+- [ ] Guardião de Gelo: dá para achar o anel seguro a tempo? O deslize que bate na parede é claro? A última fase cansa ou empolga?
+- [ ] Devorador da Selva: a boca aberta avisa bem? Preso lá dentro, os seis golpes soltam? A câmera fica boa enquanto está preso?
+
+## 0f. 0.14: personagem
+Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/fendas:provacao <id|conclui|zera>`.
+- [ ] Criador: o personagem aparece inteiro na prévia? A janela não o cobre? A câmera volta ao normal ao fechar?
+- [ ] Os seis corpos, nos três portes: diferença clara? Rostos, olhos e marcas. Algo pisca?
+- [ ] Primeira pessoa com o corpo novo: braço na cor da pele, arma na mão.
+- [ ] Usar a minha skin continua igual, com cabelo e peças do povo.
+- [ ] Armaduras comuns no corpo feminino, parado e correndo.
+- [ ] Mudapele: as cinco formas. O voo é gostoso de controlar? Pousa sem dano? A arma e a armadura somem na fera?
+- [ ] Shadar-kai, Feérico, Ventano, Forjado e Herdeiro: os cinco poderes de cada um. Qual está fraco, forte demais ou confuso?
+- [ ] Trocar entre cinco poderes no Emblema no meio da luta é rápido o bastante?
+- [ ] Voar contra cada chefe: a resposta dele avisa antes? É justa?
+- [ ] Uma provação do seu povo, do começo ao fim, falando com o mestre da vila.
+- [ ] Trocar de povo na Oráculo: o aviso é claro?
+
 ## 1. Povo e origem (corrigido na 0.12.8)
 - [x] Ícones nítidos em 4K (Luis, 22/12).
 - [ ] O texto agora vem em páginas (Habilidade, História, Traços), sem rolagem. O botão troca no controle e o foco fica nele?

@@ -71,7 +71,7 @@ async function run() {
 
     // ---- corpo e cortes femininos: muda só o desenho
     const comF = ids.filter((id) => CONJUNTOS[id].fem?.length);
-    check("os dez especiais têm corte feminino, e a Rainha tem dois", comF.length === 10 && CONJUNTOS.rei_sitiado.fem?.length === 2, comF.join(","));
+    check("os dez especiais e as sete comuns têm corte feminino, e a Rainha tem dois", comF.length === 17 && CONJUNTOS.rei_sitiado.fem?.length === 2, comF.join(","));
     for (const id of comF) {
       kitArmaduras(p, id, "f");
       await wait(6);
@@ -86,7 +86,7 @@ async function run() {
     check("corpo feminino pode usar o corte comum", prop("peito") === CONJUNTOS.rei_sitiado.n, prop("peito"));
     kitArmaduras(p, "ferro", "f");
     await wait(6);
-    check("sem corte próprio, mostra o comum", prop("peito") === CONJUNTOS.ferro.n, prop("peito"));
+    check("armadura comum também muda de corte", prop("peito") === CONJUNTOS.ferro.fem![0], prop("peito"));
     Object.assign(d, { corpo: undefined, corte: undefined, vestido2: undefined });
 
     // ---- cabelos
