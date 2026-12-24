@@ -1,0 +1,80 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.fendas.bloco_mana_miolo": {
+      "arrays": {
+        "textures": {
+          "Array.tex": [
+            "Texture.m0",
+            "Texture.m1",
+            "Texture.m2",
+            "Texture.m3",
+            "Texture.m4",
+            "Texture.m5",
+            "Texture.m6",
+            "Texture.m7",
+            "Texture.m8",
+            "Texture.m9",
+            "Texture.m10",
+            "Texture.m11",
+            "Texture.m12",
+            "Texture.m13",
+            "Texture.m14",
+            "Texture.m15",
+            "Texture.m16",
+            "Texture.m17",
+            "Texture.m18",
+            "Texture.m19",
+            "Texture.m20",
+            "Texture.m21",
+            "Texture.m22",
+            "Texture.m23",
+            "Texture.m24",
+            "Texture.m25",
+            "Texture.m26",
+            "Texture.m27",
+            "Texture.m28",
+            "Texture.m29"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tex[q.property('fendas:tex')]"
+      ],
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "miolo": true
+        }
+      ]
+    },
+    "controller.render.fendas.bloco_mana_casca": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.casca"
+        }
+      ],
+      "textures": [
+        "Texture.casca"
+      ],
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "casca": true
+        }
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

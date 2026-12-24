@@ -1,0 +1,60 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:bloco_mana",
+      "materials": {
+        "default": "entity_alphatest",
+        "casca": "entity_alphablend"
+      },
+      "textures": {
+        "casca": "textures/entity/bloco_mana_casca",
+        "m0": "textures/entity/bloco_mana_puro",
+        "m1": "textures/blocks/stone",
+        "m2": "textures/blocks/cobblestone",
+        "m3": "textures/blocks/grass_side_carried",
+        "m4": "textures/blocks/dirt",
+        "m5": "textures/blocks/sand",
+        "m6": "textures/blocks/planks_oak",
+        "m7": "textures/blocks/planks_spruce",
+        "m8": "textures/blocks/planks_birch",
+        "m9": "textures/blocks/log_oak",
+        "m10": "textures/blocks/log_spruce",
+        "m11": "textures/blocks/log_birch",
+        "m12": "textures/blocks/gravel",
+        "m13": "textures/blocks/wool_colored_white",
+        "m14": "textures/blocks/hardened_clay",
+        "m15": "textures/blocks/brick",
+        "m16": "textures/blocks/deepslate/deepslate",
+        "m17": "textures/blocks/sandstone_normal",
+        "m18": "textures/blocks/glass",
+        "m19": "textures/blocks/obsidian",
+        "m20": "textures/blocks/netherrack",
+        "m21": "textures/blocks/end_stone",
+        "m22": "textures/blocks/ice",
+        "m23": "textures/blocks/blackstone",
+        "m24": "textures/blocks/basalt_side",
+        "m25": "textures/blocks/snow",
+        "m26": "textures/blocks/stone_andesite",
+        "m27": "textures/blocks/stone_granite",
+        "m28": "textures/blocks/stone_diorite",
+        "m29": "textures/blocks/copper_block"
+      },
+      "geometry": {
+        "default": "geometry.fendas.bloco_mana"
+      },
+      "animations": {
+        "gira": "animation.fendas.bloco_mana.gira"
+      },
+      "scripts": {
+        "animate": [
+          "gira"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.fendas.bloco_mana_miolo",
+        "controller.render.fendas.bloco_mana_casca"
+      ]
+    }
+  }
+}

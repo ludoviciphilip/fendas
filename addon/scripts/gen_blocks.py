@@ -257,13 +257,13 @@ def write_block_json(bid):
     if "minecraft:loot" not in comps:
         w(BP / "loot_tables" / "blocks" / f"{bid}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": f"fendas:{bid}"}]}]})
         comps["minecraft:loot"] = f"loot_tables/blocks/{bid}.json"
-    w(BP / "blocks" / f"{bid}.json", {
-        "format_version": "1.26.0",
-        "minecraft:block": {
-            "description": {"identifier": f"fendas:{bid}", "menu_category": {"category": "none"} if data.get("oculto") else {"category": "construction", "group": "minecraft:itemGroup.name.stone"}},
-            "components": comps,
-        },
-    })
+    desc = {"identifier": f"fendas:{bid}", "menu_category": {"category": "none"} if data.get("oculto") else {"category": "construction", "group": "minecraft:itemGroup.name.stone"}}
+    if "states" in data:
+        desc["states"] = data["states"]
+    corpo = {"description": desc, "components": comps}
+    if "permutations" in data:
+        corpo["permutations"] = data["permutations"]
+    w(BP / "blocks" / f"{bid}.json", {"format_version": "1.26.0", "minecraft:block": corpo})
 
 
 def shaped(rid, pattern, key, result, count=1):
@@ -525,10 +525,92 @@ def gen_pistas():
         BLOCKS[b]["oculto"] = True
 
 
+# -------------------------------------------- magia da Realidade (src/magia/realidade.ts) ----
+# texturas do jogo usadas pelo bloco carregado; a posição é o valor de fendas:tex (VISUAIS em realidade.ts)
+BLOCOS_MAO = [None, "stone", "cobblestone", "grass_side_carried", "dirt", "sand", "planks_oak", "planks_spruce", "planks_birch",
+              "log_oak", "log_spruce", "log_birch", "gravel", "wool_colored_white", "hardened_clay", "brick", "deepslate/deepslate",
+              "sandstone_normal", "glass", "obsidian", "netherrack", "end_stone", "ice", "blackstone", "basalt_side", "snow",
+              "stone_andesite", "stone_granite", "stone_diorite", "copper_block"]
+
+
+def gen_ponte():
+    """placa translúcida: meia altura (fendas:alto 0) ou rente ao topo (1); fendas:fraco = está para sumir"""
+    for nome, alfa, borda in (("fendas_ponte_mana", 105, 215), ("fendas_ponte_mana_fraca", 45, 120)):
+        def placa(x, y, w_, h_, alfa=alfa, borda=borda):
+            if x in (0, 15) or y in (0, 15):
+                return (190, 244, 255, borda)
+            if (x + y) % 7 == 0 or (x - y) % 11 == 0:
+                return (150, 228, 255, min(255, alfa + 50))
+            return (80, 170, 255, alfa)
+        wpng(RP / f"textures/blocks/{nome}.png", paint(placa))
+        wpng(RP / f"textures/blocks/{nome}_mer.png", mer(0, 190, 60))
+        w(RP / f"textures/blocks/{nome}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": nome, "metalness_emissive_roughness": f"{nome}_mer"}})
+    borda = {"uv": [0, 0], "uv_size": [16, 3]}
+    cheia = {"uv": [0, 0], "uv_size": [16, 16]}
+    for nome, y in (("ponte_baixa", 5), ("ponte_alta", 13)):
+        w(RP / f"models/blocks/{nome}.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [{
+            "description": {"identifier": f"geometry.fendas.{nome}", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+            "bones": [{"name": "placa", "pivot": [0, 0, 0], "cubes": [{"origin": [-8, y, -8], "size": [16, 3, 16], "uv": {"up": cheia, "down": cheia, **{f: borda for f in ("north", "south", "east", "west")}}}]}]}]})
+    w(BP / "loot_tables/blocks/ponte_mana.json", {"pools": []})
+
+    def forma(y):
+        return {"origin": [-8, y, -8], "size": [16, 4, 16]}
+    material = lambda t: mat(t, render_method="blend", face_dimming=False)
+    register("ponte_mana", "Ponte de Mana", "amethyst_block", {
+        "minecraft:geometry": "geometry.fendas.ponte_baixa", "minecraft:material_instances": material("fendas_ponte_mana"),
+        "minecraft:collision_box": forma(4), "minecraft:selection_box": forma(4), "minecraft:map_color": "#50aaff",
+        "minecraft:light_emission": 7, "minecraft:light_dampening": 0, "minecraft:destructible_by_mining": False,
+        "minecraft:destructible_by_explosion": False, "minecraft:loot": "loot_tables/blocks/ponte_mana.json",
+        "minecraft:tick": {"interval_range": [100, 100], "looping": True}, "fendas:ponte": {}},
+        {"*": "fendas_ponte_mana", "fraca": "fendas_ponte_mana_fraca"})
+    BLOCKS["ponte_mana"]["oculto"] = True
+    BLOCKS["ponte_mana"]["states"] = {"fendas:alto": [0, 1], "fendas:fraco": [False, True]}
+    BLOCKS["ponte_mana"]["permutations"] = [
+        {"condition": "q.block_state('fendas:alto') == 1", "components": {"minecraft:geometry": "geometry.fendas.ponte_alta", "minecraft:collision_box": forma(12), "minecraft:selection_box": forma(12)}},
+        {"condition": "q.block_state('fendas:fraco')", "components": {"minecraft:material_instances": material("fendas_ponte_mana_fraca")}},
+    ]
+
+
+def gen_bloco_mana():
+    """o bloco carregado pela mão de mana: miolo com a textura do material dentro de uma casca de mana"""
+    n = len(BLOCOS_MAO)
+    casca = paint(lambda x, y, a, b: (200, 246, 255, 190) if x in (0, 15) or y in (0, 15) else (90, 180, 255, 60))
+    wpng(RP / "textures/entity/bloco_mana_casca.png", casca)
+    wpng(RP / "textures/entity/bloco_mana_puro.png", paint(lambda x, y, a, b: (170, 235, 255, 255) if (x + y) % 5 == 0 else (90, 160, 235, 255)))
+    w(BP / "entities/bloco_mana.json", {"format_version": "1.21.0", "minecraft:entity": {
+        "description": {"identifier": "fendas:bloco_mana", "is_spawnable": False, "is_summonable": True,
+                        "properties": {"fendas:tex": {"type": "int", "range": [0, n - 1], "default": 0, "client_sync": True}}},
+        "components": {"minecraft:type_family": {"family": ["fendas_bloco"]}, "minecraft:collision_box": {"width": 0.8, "height": 0.8},
+                       "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+                       "minecraft:damage_sensor": {"triggers": [{"deals_damage": "no"}]}, "minecraft:health": {"value": 1, "max": 1},
+                       "minecraft:fire_immune": True}}})
+    faces = lambda s: {f: {"uv": [0, 0], "uv_size": [16, 16]} for f in ("north", "south", "east", "west", "up", "down")}
+    w(RP / "models/entity/bloco_mana.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.fendas.bloco_mana", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
+        "bones": [{"name": "miolo", "pivot": [0, 8, 0], "cubes": [{"origin": [-6, 2, -6], "size": [12, 12, 12], "uv": faces(12)}]},
+                  {"name": "casca", "pivot": [0, 8, 0], "cubes": [{"origin": [-7.5, 0.5, -7.5], "size": [15, 15, 15], "uv": faces(15)}]}]}]})
+    tex = {"casca": "textures/entity/bloco_mana_casca"}
+    for i, t in enumerate(BLOCOS_MAO):
+        tex[f"m{i}"] = f"textures/blocks/{t}" if t else "textures/entity/bloco_mana_puro"
+    w(RP / "render_controllers/bloco_mana.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {
+        "controller.render.fendas.bloco_mana_miolo": {"arrays": {"textures": {"Array.tex": [f"Texture.m{i}" for i in range(n)]}},
+            "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.tex[q.property('fendas:tex')]"],
+            "part_visibility": [{"*": False}, {"miolo": True}]},
+        "controller.render.fendas.bloco_mana_casca": {"geometry": "Geometry.default", "materials": [{"*": "Material.casca"}], "textures": ["Texture.casca"],
+            "part_visibility": [{"*": False}, {"casca": True}], "ignore_lighting": True}}})
+    w(RP / "entity/bloco_mana.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": "fendas:bloco_mana", "materials": {"default": "entity_alphatest", "casca": "entity_alphablend"}, "textures": tex,
+        "geometry": {"default": "geometry.fendas.bloco_mana"},
+        "animations": {"gira": "animation.fendas.bloco_mana.gira"}, "scripts": {"animate": ["gira"]},
+        "render_controllers": ["controller.render.fendas.bloco_mana_miolo", "controller.render.fendas.bloco_mana_casca"]}}})
+    w(RP / "animations/bloco_mana.animation.json", {"format_version": "1.8.0", "animations": {"animation.fendas.bloco_mana.gira": {
+        "loop": True, "bones": {"casca": {"rotation": [0, "q.life_time * 40", 0], "scale": "1 + math.sin(q.life_time * 180) * 0.04"}}}}})
+
+
 def main():
     for fn in [gen_cloudstone, gen_cloudstone_bricks, gen_sky_marble, gen_sky_marble_bricks, gen_sky_marble_pillar,
                gen_storm_crystal, gen_rune_copper, gen_cloud_block, gen_celestial_turf, gen_feather_grass,
-               gen_starflower, gen_aether_glass, gen_gold_trim, gen_pistas]:
+               gen_starflower, gen_aether_glass, gen_gold_trim, gen_pistas, gen_ponte, gen_bloco_mana]:
         fn()
 
     for bid in BLOCKS:

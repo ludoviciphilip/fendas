@@ -1,0 +1,113 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "fendas:ponte_mana",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "fendas:alto": [
+          0,
+          1
+        ],
+        "fendas:fraco": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.fendas.ponte_baixa",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "fendas_ponte_mana",
+          "render_method": "blend",
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          4,
+          -8
+        ],
+        "size": [
+          16,
+          4,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          4,
+          -8
+        ],
+        "size": [
+          16,
+          4,
+          16
+        ]
+      },
+      "minecraft:map_color": "#50aaff",
+      "minecraft:light_emission": 7,
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:loot": "loot_tables/blocks/ponte_mana.json",
+      "minecraft:tick": {
+        "interval_range": [
+          100,
+          100
+        ],
+        "looping": true
+      },
+      "fendas:ponte": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('fendas:alto') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.fendas.ponte_alta",
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              12,
+              -8
+            ],
+            "size": [
+              16,
+              4,
+              16
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              12,
+              -8
+            ],
+            "size": [
+              16,
+              4,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('fendas:fraco')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "fendas_ponte_mana_fraca",
+              "render_method": "blend",
+              "face_dimming": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}
