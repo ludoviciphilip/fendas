@@ -74,6 +74,8 @@ import "./races/poderes_mudapele"; // um arquivo por povo (races/poderes.ts)
 import "./races/poderes_shadar";
 import "./races/poderes_feerico";
 import "./races/poderes_ventano";
+import "./races/poderes_forjado";
+import "./races/poderes_herdeiro";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
