@@ -32,6 +32,8 @@ const MAR: RGBA = [0.4, 0.92, 0.88, 1];
 const ESPECTRO: RGBA = [0.45, 0.95, 0.9, 1];
 const COROA: RGBA = [1, 0.78, 0.36, 1];
 const RUNA: RGBA = [0.2, 0.85, 1, 1];
+const CIANO: RGBA = [0.45, 0.95, 1, 1];
+const VIOLETA: RGBA = [0.65, 0.35, 1, 1];
 const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
 
 const frente = (p: Player) => basisFromYaw(p.getRotation().y).fwd;
@@ -127,6 +129,33 @@ export const ASSINATURA: Record<string, Assinatura> = {
       vfx(d, "pilar_coroa", chao, f, { tam: forte ? 0.8 : 0.5 });
       fx(d, "fendas:embers", em(chao, 0, 0.8, 0), { color: COROA, count: 14, radius: 1.1, size: 0.1 });
       sound(d, "mob.blaze.shoot", chao, 0.7, 0.45);
+    },
+  },
+  // ---- espada curta e machadinha especiais (0.13.48) ----
+  "fendas:rei_partido": {
+    fio: "fio_runa", corte: "corte_runa", cor: CIANO, luz: 6,
+    aura: (draw, pos) => draw("fendas:twinkle", pos, { color: Math.random() < 0.3 ? OURO : CIANO, count: 1, size: 0.08, life: 0.5, radius: 0.1 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "onda_runa", em(chao, 0, 0.06, 0), f, { tam: forte ? 0.9 : 0.6 });
+      // a metade que falta risca o ar logo atrás
+      system.runTimeout(() => p.isValid && void vfx(d, "risco_espelho", em(chao, 0, 1.1, 0), f, { rola: 34, tam: forte ? 0.8 : 0.55 }), 3);
+      fx(d, "fendas:shards", em(chao, 0, 1, 0), { color: CIANO, count: 12, speed: 5, size: 0.1 });
+      sound(d, "random.glass", chao, 0.6, 1.6);
+    },
+  },
+  "fendas:asa_corvo": {
+    fio: "cur_fio_corvo", corte: "corte_trevas", cor: VIOLETA, luz: 3,
+    aura: (draw, pos) => draw("fendas:mote", pos, { color: VIOLETA, count: 1, size: 0.06, speed: 0.3, life: 0.8 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      vfx(d, "onda_trevas", em(chao, 0, 0.06, 0), f, { tam: forte ? 0.9 : 0.6 });
+      vfx(d, "cur_fio_corvo", em(chao, 0, 1.2, 0), f, { rola: -50, tam: forte ? 1 : 0.7 });
+      // penas de sombra
+      fx(d, "fendas:feathers", em(chao, 0, 1.1, 0), { color: VIOLETA, count: forte ? 8 : 4, size: 0.16, speed: 1 });
+      sound(d, "mob.phantom.bite", chao, 0.5, 1.5);
     },
   },
   // ---- arsenal (0.13.34) ----
