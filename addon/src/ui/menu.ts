@@ -8,6 +8,8 @@ import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
 import { ABILITIES, FUTURE_NAMES } from "../classes/abilities";
 import "../magia/elementos"; // a loja lê os nomes ao carregar
+import "../magia/necromancia";
+import { paginaFamiliares } from "./gancho_familiares";
 import { applyVigor, getRT, maxMp, maxSt, setClass, total, xpToNext, levelCap } from "../combat/state";
 import { claimQuest, ensureDaily, questProgressText, rerollQuest } from "../quests/quests";
 import { KeyInfo, MODIFIERS, makeKey, readKey } from "../core/items";
@@ -646,6 +648,8 @@ export async function memoryMenu(p: Player): Promise<void> {
   btns.push(() => learnedMenu(p));
   f.button("Origem", CLASS_ICON[d.cls] ?? ICON.emblema);
   btns.push(() => classInfo(p));
+  f.button("Familiares", "textures/items/lead");
+  btns.push(async () => paginaFamiliares.abre?.(p));
   f.button("§7Voltar");
   btns.push(() => openDiario(p));
   const res = await f.show(p);

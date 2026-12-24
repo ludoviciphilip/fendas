@@ -2,6 +2,7 @@
 // As regras das missões continuam em chains.ts; aqui se decide o que cada NPC diz e o que o jogador pode responder.
 import { Player, Vector3 } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
+import { falaSobreMortos } from "../magia/reacao_mortos";
 import { distXZ, hashStr, log, rand } from "../core/util";
 import { RACE_BY_ID } from "../races/defs";
 import { repTierName } from "../races/reputation";
@@ -129,7 +130,7 @@ async function assunto(p: Player, id: string, q: QuemFala, mostra: Mostra): Prom
 const donoDe = (def: ChainDef) => def.raceId ?? /^vila_(\w+):/.exec(def.id)?.[1];
 
 async function moradorOuGuarda(p: Player, q: QuemFala, mostra: Mostra) {
-  let corpo = `"${saudacao(p, q.raceId)}"\n\n${reputacao(p, q.raceId)}`;
+  let corpo = `"${falaSobreMortos(p, q.raceId) ?? saudacao(p, q.raceId)}"\n\n${reputacao(p, q.raceId)}`;
   let ultimo = "";
   for (;;) {
     const temas = falaCom(p, q.tag, q.raceId).slice(0, 2);

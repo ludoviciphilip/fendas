@@ -128,7 +128,8 @@ export const total = (d: PlayerData, k: AttrKey) => d.attr[k] + d.bonus[k] + (RA
 export const isMagic = (d: PlayerData) => !!CLASS_BY_ID.get(d.cls)?.magic;
 
 export const maxSt = (d: PlayerData) => 100 + 8 * (total(d, "fol") - 1) - (d.race === "forjado" ? 10 : 0);
-export const maxMp = (d: PlayerData) => 50 + 10 * (total(d, "men") - 1) + (isMagic(d) ? 50 : 0);
+/** quem chamou de volta um familiar caído fica com parte da mana presa até descansar */
+export const maxMp = (d: PlayerData) => Math.round((50 + 10 * (total(d, "men") - 1) + (isMagic(d) ? 50 : 0)) * (1 - (d.familiares?.presa ?? 0)));
 export const stRegenPerSec = (d: PlayerData) => 22 * (1 + 0.03 * (total(d, "fol") - 1));
 export function mpRegenPerSec(d: PlayerData, inCombat: boolean) {
   let r = (inCombat ? 1.5 : 3) * (1 + 0.04 * (total(d, "men") - 1));
