@@ -247,7 +247,8 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
      Punho que cerra (pergunta dele, 2026-12-23): dedos em ossos próprios (três fileiras de falanges + polegar por mão), relaxados parado e
      fechados no golpe, na defesa e na corrida. Conferir na 0.13.48 se os ossos extras animam no attachable e o custo.
   2. Ataque forte segurando o botão de ataque: investigar se a API permite. A API estável só informa pular e agachar; o evento de golpe avisa o
-     começo do balanço, não o botão solto. Falta medir no cliente do Luis se segurar o ataque repete o evento.
+     começo do balanço, não o botão solto. MEDIDO no cliente do Luis (24/12, 0.13.48): segurar
+     manda um evento só, igual a um clique, no vazio ou em inimigo, e nada ao soltar. Ataque forte segurando NÃO é possível; fica no agachar.
   3. Chefes (`docs/CHEFES.md`): teste do Rei Sitiado pelo Luis; depois Capitão Bandido, Clériga, Guardião de Gelo e Devorador.
   5. Efeitos dos encantamentos (pedido do Luis, 2026-12-23): refazer os dez estilos de `weaponfx.ts` (hoje só partículas soltas da primeira versão)
      com as malhas desenhadas de `gen_vfx.py`. Efeito próprio na lâmina, no corte e no impacto, mais forte por nível; nas especiais, só colore o efeito delas.

@@ -11,11 +11,17 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Atacar forte várias vezes seguidas não solta mais a mira; dois toques limpos no agachar soltam.
 - [ ] Botão da mira: ligar o clique do scroll (ou uma tecla) a um espaço da barra e usar `/fendas:botaomira <espaço>`. O Minecraft aceita o scroll ali?
 - [ ] HUD sem a barra de armadura.
-- [ ] Espada curta, machadinha, luvas e tridente: ritmo, peso e tamanho na mão. `/fendas:cinzas curta`, `machadinha`, `luvas`.
+- [x] (Luis, 24/12: "FICOU INSANAMENTE BOM") Espada curta, machadinha, luvas e tridente: ritmo, peso e tamanho na mão. `/fendas:cinzas curta`, `machadinha`, `luvas`.
 - [ ] Luvas: o punho cerra no soco? Em 1ª pessoa, as duas mãos aparecem nos cantos.
-- [ ] Rei Partido, Asa do Corvo e Pistão: técnica própria e efeito.
+- [x] (Luis, 24/12: "FICOU INSANAMENTE BOM") Rei Partido, Asa do Corvo e Pistão: técnica própria e efeito.
 - [ ] Agarrão arremessa para trás, por cima do ombro: é o que você espera?
-- [ ] Encantamentos: `/fendas:encantos` entrega uma arma de cada. Aura só na câmera de 3ª pessoa; corte e impacto nas duas.
+- [x] (Luis, 24/12: "FICOU INSANAMENTE BOM") Encantamentos: `/fendas:encantos` entrega uma arma de cada. Aura só na câmera de 3ª pessoa; corte e impacto nas duas.
+
+## 0c. 0.13.49
+- [ ] Luvas em guarda, com armadura: os braços parecem inteiros de costas? (corrigido depois do print de 24/12)
+- [ ] Asa e Osso: ao puxar, a corda não atravessa mais o peito.
+- [ ] Capitão Bandido: a finta engana sem ser injusta? Dá para ler o brilho? O arqueiro incomoda na medida?
+- [ ] Último Dragão (boca) e Malha (a saia ainda lembra tijolinho?).
 
 ## 1. Povo e origem (corrigido na 0.12.8)
 - [x] Ícones nítidos em 4K (Luis, 22/12).
