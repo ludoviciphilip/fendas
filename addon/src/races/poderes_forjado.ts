@@ -70,7 +70,7 @@ function bateMartelo(p: Player) {
       for (const e of naFrente(p, 4, 70).slice(0, 5)) {
         if (cruzaNevoa(dim, p.location, e.location)) continue;
         if (!dealDamage(e, 9 + 0.6 * forca(p), p, "magic", "fisico")) continue;
-        addPostureExt(e, 70);
+        addPostureExt(e, 85); // três golpes seguidos passam dos 220 dos comuns mais firmes, já contando o que recuperam no meio
         empurraForte(e, p.location, 0.9, 0.2);
       }
     });

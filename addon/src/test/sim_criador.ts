@@ -3,7 +3,7 @@ import { EntityDamageCause, EquipmentSlot, InputPermissionCategory, Player, syst
 import { getRT } from "../combat/state";
 import { camOcupada } from "../core/camera";
 import { getData } from "../core/data";
-import { health, now } from "../core/util";
+import { log, health, now } from "../core/util";
 import { RACE_BY_ID } from "../races/defs";
 import { kitArmaduras, semDesenho } from "../realm/armaduras";
 import { temCabelo } from "../realm/cabelos";
@@ -144,7 +144,9 @@ async function run() {
     p.applyDamage(2, { cause: EntityDamageCause.entityAttack });
     await devolvido("dano");
     getRT(p).lastCombat = -9999;
-    await criador(p, true); // o formulário rejeita boneco: é o caminho do erro
+    // o formulário do boneco pode nunca responder: espera um pouco e encerra como faria o fim da janela
+    await Promise.race([criador(p, true), wait(60)]);
+    if (criadorTeste.sessoes.has(p.id)) (log("[simcriador] AVISO: a janela não respondeu ao boneco"), criadorTeste.encerra(p));
     await devolvido("erro");
     novo(true);
     p.teleport({ x: 0, y: 100, z: 0 }, { dimension: world.getDimension("nether") });

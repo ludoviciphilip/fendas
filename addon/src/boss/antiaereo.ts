@@ -46,7 +46,7 @@ const conta = (s: string) => void (arTeste.feitos.length < 400 && arTeste.feitos
 /** no ar de verdade: alto do chão e por asas, planagem ou efeito. Um pulo ou um empurrão não contam. */
 export function voando(p: Player): boolean {
   try {
-    if (!living(p) || p.isOnGround || p.isInWater) return false;
+    if (!living(p) || p.isInWater) return false; // o chão é medido abaixo, em blocos: isOnGround falha em quem é levado por script
     const asas = p.getProperty("fendas:forma") === 2;
     if (!asas && !p.isGliding && !p.getEffect("slow_falling") && !p.getEffect("levitation")) return false;
     return !p.dimension.getBlockFromRay(p.location, { x: 0, y: -1, z: 0 }, { maxDistance: AR.altura, includePassableBlocks: false, includeLiquidBlocks: true });

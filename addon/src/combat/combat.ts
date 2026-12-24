@@ -300,10 +300,9 @@ function lore(item: { getLore(): string[] } | undefined): string {
 }
 
 // --------------- dano ---------------
-const SEM_TRANCO = new Set(["fendas:capitao_bandido", "fendas:rei_sitiado", "fendas:guardiao_gelo", "fendas:devorador_selva"]);
 function onHurtBefore(ev: EntityHurtBeforeEvent) {
-  // o ataque nativo destes chefes só serve para eles andarem até a pessoa: dá zero de dano, mas ainda empurrava
-  if (ev.damage <= 0 && ev.damageSource.cause === "entityAttack" && SEM_TRANCO.has(ev.damageSource.damagingEntity?.typeId ?? "")) {
+  // o ataque nativo dos inimigos das Fendas só serve para eles andarem até a pessoa: dá zero de dano, mas ainda empurrava
+  if (ev.damage <= 0 && ev.damageSource.cause === "entityAttack" && (ev.damageSource.damagingEntity?.typeId ?? "").startsWith("fendas:")) {
     ev.cancel = true;
     return;
   }

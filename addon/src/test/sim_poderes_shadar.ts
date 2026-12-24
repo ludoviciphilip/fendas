@@ -228,7 +228,7 @@ async function run() {
     const amigoFerido = await T.ferido(async () => void (c = await T.usa("mil_anos")));
     T.cobrou("mil anos", c, 40, 0, 4800);
     const comum = (h1 - T.vida(e)) * mul(e), grande = (h2 - T.vida(chefe)) * mul(chefe);
-    check("mil anos: cobra dos inimigos à volta", sofreu > 0 && comum > 0, `sofreu ${sofreu.toFixed(1)}, comum ${comum.toFixed(1)}`);
+    check("mil anos: cobra dos inimigos à volta", sofreu > 0 && comum > 0, `sofreu ${sofreu.toFixed(1)}, comum ${comum.toFixed(1)}, vida ${h1} > ${T.vida(e)}, vivo ${living(e)}, a ${Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z).toFixed(1)}, y ${(e.location.y - p.location.y).toFixed(1)}`);
     check("mil anos: chefe paga menos, mas paga", grande > 0 && grande < comum, `chefe ${grande.toFixed(1)}`);
     check("mil anos: amigo fica de fora e a conta zera", amigoFerido === 0 && !shadarTeste.feridas.has(p.id));
 

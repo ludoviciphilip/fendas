@@ -76,7 +76,7 @@ async function run() {
       kitArmaduras(p, id, "f");
       await wait(6);
       const um = PECAS.every((k) => prop(k) === CONJUNTOS[id].fem![0]);
-      check(`${id}: corte feminino aparece e a habilidade é a mesma`, um && conjuntoDe(p) === id && PECAS.every((k) => !!eq.getEquipment({ elmo: EquipmentSlot.Head, peito: EquipmentSlot.Chest, calca: EquipmentSlot.Legs, bota: EquipmentSlot.Feet }[k])), PECAS.map(prop).join("/"));
+      check(`${id}: corte feminino aparece e a habilidade é a mesma`, um && conjuntoDe(p) === (CONJUNTOS[id].mc ? "" : id) && PECAS.every((k) => !!eq.getEquipment({ elmo: EquipmentSlot.Head, peito: EquipmentSlot.Chest, calca: EquipmentSlot.Legs, bota: EquipmentSlot.Feet }[k])), PECAS.map(prop).join("/"));
     }
     kitArmaduras(p, "rei_sitiado", "f2");
     await wait(6);

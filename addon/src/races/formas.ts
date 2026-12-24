@@ -5,6 +5,7 @@
  *
  * Importado cedo, por um ciclo com combat/combat.ts: nada daqui pode usar os imports no topo do módulo.
  */
+import { nutricao } from "../core/sustento";
 import { InputPermissionCategory, ItemStack, Player, system, world } from "@minecraft/server";
 import { hurtHooks } from "../combat/combat";
 import { health, inFendas, living, log, msg, now } from "../core/util";
@@ -43,6 +44,8 @@ export interface Forma {
   sai?: (p: Player, motivo: Motivo) => void;
 }
 export interface Transformado {
+  /** onde entrou: trocar de dimensão desfaz */
+  dim: string;
   def: Forma;
   t0: number;
   ate: number;
@@ -88,7 +91,7 @@ export function transforma(p: Player, def: Forma): boolean {
       if (e) a.antes.push([tipo, e.amplifier, e.duration]);
     }
     p.setDynamicProperty(CHAVE, JSON.stringify(a)); // antes de mexer
-    ativas.set(p.id, { def, t0: now(), ate: now() + def.dura });
+    ativas.set(p.id, { def, t0: now(), ate: now() + def.dura, dim: p.dimension.id });
     for (const [tipo, amp] of nossos) {
       // efeito mais forte que o nosso fica como está
       if ((p.getEffect(tipo)?.amplifier ?? -1) <= amp) p.addEffect(tipo, def.dura, { amplifier: amp, showParticles: false });
@@ -185,7 +188,7 @@ export function golpeDeForma(p: Player, pesado: boolean): boolean {
 
 const USAVEIS = new Set(["fendas:emblema", "fendas:diario", "fendas:fragmento_fenda"]);
 export function podeUsar(p: Player, item: ItemStack): boolean {
-  return !ativas.get(p.id)?.def.semArmas || USAVEIS.has(item.typeId) || !!item.getComponent("minecraft:food");
+  return !ativas.get(p.id)?.def.semArmas || USAVEIS.has(item.typeId) || nutricao(item) > 0; // o jogo não informa a comida dele mesmo: core/sustento tem a tabela
 }
 
 // ------------------------------------------------------------------ manutenção
@@ -197,6 +200,7 @@ system.runInterval(() => {
     if (!F) continue;
     try {
       if (!living(p)) encerraForma(p, "morte");
+      else if (p.dimension.id !== F.dim) encerraForma(p, "dimensao"); // o evento do jogo pode não chegar
       else if (preso(p)) encerraForma(p, "chefe");
       else if (t >= F.ate) encerraForma(p, "tempo");
       else {

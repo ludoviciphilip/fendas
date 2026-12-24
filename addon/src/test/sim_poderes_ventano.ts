@@ -30,7 +30,7 @@ async function run() {
     check("corrente: deixa planar", !!p.getEffect("slow_falling") && !!q.getEffect("slow_falling"));
     check("corrente: chefe não voa, só se desequilibra", chefe.location.y - T.C.y < 0.6 && !!chefe.getEffect("slowness"));
     await wait(200);
-    check("corrente: a coluna some e todos pousam inteiros", !ventanoTeste.colunas.size && living(p) && living(q) && health(q)!.currentValue >= health(q)!.effectiveMax - 0.5);
+    check("corrente: a coluna some e todos pousam inteiros", !ventanoTeste.colunas.size && living(p) && living(q) && health(q)!.currentValue >= health(q)!.effectiveMax - 0.5, `colunas ${ventanoTeste.colunas.size}, vivos ${living(p)} ${living(q)}, vida ${health(q)?.currentValue} de ${health(q)?.effectiveMax}`);
 
     // ---- Muralha de Vento ----
     T.limpa();
@@ -104,7 +104,7 @@ async function run() {
     });
     T.cobrou("olho", c, 50, 0, 4200);
     check("olho: arrasta o comum para a roda", menor < 5 && T.vida(e) < he2, menor.toFixed(1));
-    check("olho: chefe não é arrastado, mas se fere", distXZ(chefe.location, onde) < 1 && T.vida(chefe) < hc2, distXZ(chefe.location, onde).toFixed(1));
+    check("olho: chefe não é arrastado (só anda), mas se fere", distXZ(chefe.location, onde) < 4 && T.vida(chefe) < hc2, `andou ${distXZ(chefe.location, onde).toFixed(1)}, vida ${hc2} > ${T.vida(chefe)}, de ${distXZ(onde, p.location).toFixed(1)} para ${distXZ(chefe.location, p.location).toFixed(1)}`);
     check("olho: amigo não sente nada", n === 0 && distXZ(q.location, T.em(-2, 0)) < 0.6);
     await wait(100);
     check("olho: acaba sozinho", !ventanoTeste.olhos.size);

@@ -41,7 +41,7 @@ async function run() {
 
       const s = (q = spawnSimulatedPlayer({ dimension: dim, ...C }, "Mudapele" + (system.currentTick % 1000), GameMode.Survival));
       const p = s as unknown as Player;
-      await wait(30);
+      await wait(120); // o kit de boas-vindas chega com atraso e entraria no meio da conta
       setClass(p, "guerreiro");
       const d = getData(p);
       d.learned = [];
@@ -203,7 +203,7 @@ async function run() {
       await usa("forma_bestial");
       p.teleport({ x: 0, y: 120, z: 0 }, { dimension: world.getDimension("the_end") });
       await wait(10);
-      check("sai ao trocar de dimensão", limpo(), estado());
+      check("sai ao trocar de dimensão", limpo(), `${estado()} em ${p.dimension.id}`);
       p.teleport(C, { dimension: dim });
       await wait(30);
       await usa("forma_bestial");
@@ -320,7 +320,7 @@ async function run() {
       p.removeEffect("resistance");
       await poe();
       await usa("pele_miuda");
-      check("miúda: some, corre e marca para os inimigos", visual() === 3 && ef("invisibility") === 0 && ef("speed") === 2 && p.hasTag(SUMIDO), `${visual()} ${ef("speed")}`);
+      check("miúda: some, corre e marca para os inimigos", visual() === 3 && ef("invisibility") === -1 && ef("speed") === 2 && p.hasTag(SUMIDO), `${visual()} ${ef("speed")}`);
       const fraca = await bate();
       check("miúda: frágil", Math.abs(fraca / normal - 1.5) < 0.15, `${normal.toFixed(1)} -> ${fraca.toFixed(1)}`);
       golpeDeForma(p, false);

@@ -52,7 +52,7 @@ const PRESO = "fendas:criador_preso";
 const FEITO = "fendas:aparencia_ok";
 const AVISO = "fendas:aviso_corpo";
 const sessoes = new Map<string, Sessao>();
-export const criadorTeste = { sessoes, esquece: (p: Player) => void (sessoes.delete(p.id), semDesenho.delete(p.id), camOcupada.delete(p.id)) };
+export const criadorTeste = { sessoes, encerra: (p: Player) => encerra(p, "fechou"), esquece: (p: Player) => void (sessoes.delete(p.id), semDesenho.delete(p.id), camOcupada.delete(p.id)) };
 
 export const aparenciaFeita = (p: Player) => p.getDynamicProperty(FEITO) === true;
 
