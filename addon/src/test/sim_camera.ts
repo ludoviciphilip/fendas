@@ -1,7 +1,7 @@
 /** Testes de câmera/game-feel com jogador simulado: scriptevent fendas:simcam */
 import { ControlScheme, Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { direcaoTeste, posDaTrava, presetQueCabe, guinadaDaCamera, recuoDaTrava, setCameraTrava, viraParaAlvo } from "../combat/camera_acao";
-import { botaoMira, lockTarget, toggleLock, toqueCancela, toqueComeca, toqueSolta, trocaAlvo } from "../combat/lockon";
+import { botaoMira, lockTarget, toggleLock, toqueCancela, toqueComeca, toqueSolta, trocaAlvo, trocaPeloToque } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
@@ -113,6 +113,16 @@ async function testaAcao(p: Player) {
   const roda = new Set<string>();
   for (let i = 0; i < 3; i++) if (trocaAlvo(p, 0)) roda.add(lockTarget(p)!.id);
   check("a roda passa por todos e volta", roda.size === 3 && lockTarget(p)?.id === esq.id, `${roda.size} alvos`);
+  // troca pelo toque: do mais perto ao mais longe, sem repetir até fechar a volta
+  {
+    const dist = (e: Entity) => Math.hypot(e.location.x - p.location.x, e.location.y - p.location.y, e.location.z - p.location.z);
+    const outros = [c, dir].sort((a, b) => dist(a) - dist(b)).map((e) => e.id);
+    const um = trocaPeloToque(p) && lockTarget(p)?.id;
+    const dois = trocaPeloToque(p) && lockTarget(p)?.id;
+    check("toque: vai para o mais perto, depois para o outro", um === outros[0] && dois === outros[1], [c, dir, esq].map((e) => dist(e).toFixed(1)).join(" "));
+    trocaPeloToque(p);
+    for (let i = 0; i < 3 && lockTarget(p)?.id !== esq.id; i++) trocaAlvo(p, 0);
+  }
   toqueComeca(p);
   await wait(2);
   check("parado, o toque no agachar não troca", !toqueSolta(p) && lockTarget(p)?.id === esq.id);

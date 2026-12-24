@@ -236,10 +236,34 @@ export function toqueSolta(p: Player): boolean {
   }, ESPERA);
   return true;
 }
-/** para o lado em que o jogador anda; sem ninguém lá, o próximo da roda */
+/**
+ * O inimigo mais perto, sem olhar para que lado o jogador anda (pedido do Luis, 23/12). Toques seguidos passam do mais perto ao mais
+ * longe: quem já foi alvo nos últimos 3 s fica para o fim, senão a mira pularia sempre entre os mesmos dois.
+ */
+const passados = new Map<string, Map<string, number>>();
+const LEMBRA = 60;
 export function trocaPeloToque(p: Player): boolean {
-  const x = p.inputInfo.getMovementVector().x; // + = esquerda
-  return (Math.abs(x) > 0.5 && trocaAlvo(p, x > 0 ? -1 : 1)) || trocaAlvo(p, 0);
+  const atual = lockTarget(p);
+  if (!atual?.isValid) return false;
+  const t = system.currentTick;
+  const idos = passados.get(p.id) ?? new Map<string, number>();
+  for (const [id, em] of idos) if (t - em > LEMBRA) idos.delete(id);
+  idos.set(atual.id, t);
+  passados.set(p.id, idos);
+  const longe = (e: Entity) => Math.hypot(e.location.x - p.location.x, e.location.y - p.location.y, e.location.z - p.location.z);
+  const L = p.dimension
+    .getEntities({ location: p.location, maxDistance: LOCK_CFG.range })
+    .filter((e) => e.id !== p.id && e.id !== atual.id && isEnemy(e) && living(e) && aVista(p, e))
+    .sort((a, b) => longe(a) - longe(b));
+  let e = L.find((q) => !idos.has(q.id));
+  if (!e) {
+    // a volta fechou: recomeça do mais perto
+    idos.clear();
+    idos.set(atual.id, t);
+    e = L[0];
+  }
+  if (e) prende(p, e);
+  return !!e;
 }
 
 /** chamado pelo combate a cada toque de agachar */
@@ -287,7 +311,7 @@ export function botaoMira(p: Player) {
   }
   apertou.set(p.id, t);
   // espera para saber se vem o segundo toque; sem ele, é troca de alvo
-  system.runTimeout(() => p.isValid && apertou.get(p.id) === t && trocaAlvo(p, 0), 11);
+  system.runTimeout(() => p.isValid && apertou.get(p.id) === t && trocaPeloToque(p), 11);
 }
 function ouveBotao() {
   world.afterEvents.playerHotbarSelectedSlotChange.subscribe((ev) => {
@@ -366,5 +390,7 @@ export function startLockOn() {
       if (system.currentTick % 2 === 0) marker(p, e);
     }
   }, 1);
-  world.afterEvents.playerLeave.subscribe((ev) => locks.delete(ev.playerId));
+  world.afterEvents.playerLeave.subscribe((ev) => {
+    for (const m of [locks, taps, toque, limpos, cancelou, apertou, passados] as Map<string, unknown>[]) m.delete(ev.playerId);
+  });
 }
