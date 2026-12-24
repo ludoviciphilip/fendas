@@ -178,8 +178,11 @@ async function contencao() {
       await wait(30);
       check("não torna a fechar sozinha", !fechada());
       chefe.applyDamage(1, { damagingEntity: p2, cause: "entityAttack" as never });
-      await wait(10);
-      check("voltou a ter dano: fecha", fechada());
+      let demora = 0; // alguém no vão segura o fechamento por até 5 s
+      const quadro = () => `${demora} ticks, p2 ${em(p2.location)} vivo ${living(p2)} livre ${A()?.livres.has(p2.id)}, p ${em(p.location)}, chefe ${em(chefe.location)}, espera ${A()?.esperaDano}, vão ${A()?.vaoDesde}`;
+      const logo = await (async () => (await wait(10), fechada() ? "" : quadro()))();
+      for (demora = 10; demora < 120 && !fechada(); demora += 5) await wait(5);
+      check("voltou a ter dano: fecha", fechada(), `${logo} | ${quadro()}`);
 
       // ---- chefe preso fora ----
       chefe.teleport(no(25, 0));

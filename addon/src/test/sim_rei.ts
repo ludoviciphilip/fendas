@@ -210,7 +210,11 @@ async function run() {
           cura();
           const a = i / 18;
           const raio = i % 100 < 50 ? 3 : 9;
-          if (i % 25 === 0) p.teleport({ x: X + 0.5 + Math.cos(a) * raio, y: Y, z: Z + 0.5 + Math.sin(a) * raio });
+          // em volta DELE, que anda pela arena: medido do centro, às vezes o boneco nunca ficava perto
+          if (i % 25 === 0) {
+            const cabeEm = (v: number, c: number) => Math.max(c - 13, Math.min(c + 13, v));
+            p.teleport({ x: cabeEm(e.location.x + Math.cos(a) * raio, X), y: Y, z: cabeEm(e.location.z + Math.sin(a) * raio, Z) });
+          }
           await wait(4);
           for (const x of F.splice(0)) x.startsWith("usa:") ? (uso[x.slice(4)] = (uso[x.slice(4)] ?? 0) + 1) : x.startsWith("acerto") && acertos++;
         }
