@@ -224,7 +224,8 @@ async function run() {
     const sofreu = await T.fere(p, e, 9);
     await wait(12);
     const mul = (x: Entity) => Number(x.getDynamicProperty("fendas:hpmul") ?? 1);
-    e.teleport(T.em(0, 4)); // o golpe que ele deu o deixou a mais de 8 blocos
+    await T.poe(T.eu, 0, 0); // o golpe empurrou você para mais de 8 blocos dele
+    e.teleport(T.em(0, 4));
     chefe.teleport(T.em(4, 0));
     await wait(2);
     const h1 = T.vida(e), h2 = T.vida(chefe);

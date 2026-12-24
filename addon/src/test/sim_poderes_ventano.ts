@@ -27,6 +27,7 @@ async function run() {
     await T.poe(T.eu, 0, 0);
     await T.poe(amigo, 1.5, 0);
     let chefe = await T.alvo(0, 2, true);
+    T.cura(); // a vida máxima cresceu com o Vigor do preparo: sem isto o amigo começa ferido
     let c = await T.usa("corrente_ascendente");
     T.cobrou("corrente", c, 30, 0, 800);
     const h = await sobe([p, q], 35);

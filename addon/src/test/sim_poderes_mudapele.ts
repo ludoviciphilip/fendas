@@ -203,7 +203,11 @@ async function run() {
       await usa("forma_bestial");
       p.teleport({ x: 0, y: 120, z: 0 }, { dimension: world.getDimension("the_end") });
       await wait(45);
-      check("sai ao trocar de dimensão", limpo(), `${estado()} em ${p.dimension.id}`);
+      check("sai ao trocar de dimensão", !forma() && ef("absorption") === -1 && ef("jump_boost") === -1, `${estado()} em ${p.dimension.id}`);
+      // o boneco não carrega o mundo do outro lado, e o jogo só aplica o visual em quem está ativo: mede na volta
+      p.teleport(C, { dimension: dim });
+      await wait(45);
+      check("depois da viagem, sem cara de fera", limpo(), estado());
       p.teleport(C, { dimension: dim });
       await wait(30);
       await usa("forma_bestial");
