@@ -1,0 +1,145 @@
+/**
+ * Base comum das habilidades de raça (docs/PODERES.md): tabela por povo, liberação por nível, reputação e provação.
+ *
+ * Cada povo em races/poderes_<raca>.ts chama `poder({...})` no topo do módulo, e o main.ts importa o arquivo.
+ * Este módulo e classes/abilities.ts se importam um ao outro: nenhum dos dois pode usar o outro no topo do módulo.
+ */
+import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player, system } from "@minecraft/server";
+import { ABILITIES, type Ability } from "../classes/abilities";
+import { applyVigor } from "../combat/state";
+import { getData, markDirty } from "../core/data";
+import { log, msg } from "../core/util";
+import { RACE_BY_ID } from "./defs";
+import { encerraForma } from "./formas";
+
+export interface Poder extends Ability {
+  raca: string;
+  ordem: 1 | 2 | 3 | 4 | 5;
+  provacao?: string;
+}
+
+/** nível e reputação com o próprio povo que cada posição pede (a 1ª vem com a raça) */
+export const EXIGE: Record<Poder["ordem"], { nivel: number; rep: number }> = {
+  1: { nivel: 1, rep: 0 },
+  2: { nivel: 5, rep: 20 },
+  3: { nivel: 12, rep: 40 },
+  4: { nivel: 20, rep: 70 },
+  5: { nivel: 30, rep: 100 },
+};
+
+type Meta = Pick<Poder, "raca" | "ordem" | "provacao">;
+/** as raciais que já existiam entram na tabela sem mudar de id; um `poder()` com o mesmo id substitui */
+const tabela = new Map<string, Meta>([
+  ["segundo_folego", { raca: "herdeiro", ordem: 1 }],
+  ["passo_veu", { raca: "shadar", ordem: 1 }],
+  ["forma_bestial", { raca: "mudapele", ordem: 1 }],
+  ["encanto_feerico", { raca: "feerico", ordem: 1 }],
+  ["laco_espinhos", { raca: "feerico", ordem: 2 }],
+  ["lufada", { raca: "ventano", ordem: 1 }],
+  ["nucleo", { raca: "forjado", ordem: 1 }],
+]);
+
+/** registra em ABILITIES e na tabela da raça */
+export function poder(d: Poder): void {
+  const p: Poder = { ...d, racial: true };
+  ABILITIES.set(p.id, p);
+  tabela.set(p.id, { raca: p.raca, ordem: p.ordem, provacao: p.provacao });
+}
+
+/** os poderes já programados de um povo, em ordem */
+export function poderesDe(raca: string): Poder[] {
+  const out: Poder[] = [];
+  for (const [id, m] of tabela) {
+    const a = m.raca === raca ? ABILITIES.get(id) : undefined;
+    if (a) out.push({ ...a, ...m });
+  }
+  return out.sort((a, b) => a.ordem - b.ordem);
+}
+
+export function liberado(p: Player, id: string): boolean {
+  const m = tabela.get(id);
+  const d = getData(p);
+  if (!m || d.race !== m.raca) return false;
+  if (m.ordem === 1 || d.poderesLivres) return true;
+  const e = EXIGE[m.ordem];
+  return !!d.provas?.includes(id) && d.lvl >= e.nivel && (d.rep[m.raca] ?? 0) >= e.rep;
+}
+
+/** concluiu a provação (nível e reputação continuam valendo) */
+export function libera(p: Player, id: string): void {
+  const d = getData(p);
+  const m = tabela.get(id);
+  if (!m || d.race !== m.raca) return log("provação de outro povo ignorada", p.name, id);
+  if (d.provas?.includes(id)) return;
+  d.provas = [...(d.provas ?? []), id];
+  markDirty(p);
+}
+
+/** o que falta para usar, em texto de jogador; undefined = já pode */
+export function falta(p: Player, id: string): string | undefined {
+  if (liberado(p, id)) return undefined;
+  const m = tabela.get(id);
+  if (!m) return "Este poder não existe.";
+  const d = getData(p);
+  const povo = RACE_BY_ID.get(m.raca);
+  if (d.race !== m.raca) return `Só para ${povo?.plural ?? m.raca}.`;
+  const e = EXIGE[m.ordem];
+  const rep = d.rep[m.raca] ?? 0;
+  const out: string[] = [];
+  if (d.lvl < e.nivel) out.push(`chegar ao nível ${e.nivel} (você está no ${d.lvl})`);
+  if (rep < e.rep) out.push(`ter ${e.rep} de reputação com os ${povo?.plural ?? m.raca} (você tem ${rep})`);
+  if (!d.provas?.includes(id)) out.push("cumprir a provação na vila do seu povo");
+  return `Falta ${out.join("; ")}.`;
+}
+
+/** trocar de povo apaga provações e encerra transformações; nível e reputação ficam */
+export function trocaDeRaca(p: Player, raca: string): void {
+  const d = getData(p);
+  if (d.race && d.race !== raca) {
+    encerraForma(p, "troca");
+    delete d.provas;
+    delete d.poderesLivres;
+    if (d.abilSel) delete d.abilSel.emblema;
+  }
+  d.race = raca;
+  markDirty(p);
+}
+
+/** /fendas:poderes [povo|tudo|nada] */
+export function comandoPoderes(p: Player, arg = ""): void {
+  const d = getData(p);
+  const a = arg.toLowerCase().trim();
+  if (a === "tudo") {
+    d.poderesLivres = true;
+    markDirty(p);
+  } else if (a === "nada") {
+    encerraForma(p, "troca");
+    delete d.provas;
+    delete d.poderesLivres;
+    markDirty(p);
+  } else if (RACE_BY_ID.has(a)) {
+    trocaDeRaca(p, a);
+    applyVigor(p);
+  } else if (a) return msg(p, `§cNão conheço "${arg}". §7Use tudo, nada ou um povo: ${[...RACE_BY_ID.keys()].join(", ")}.`);
+  if (!d.race) return msg(p, "§7Escolha um povo primeiro (Emblema).");
+  msg(p, `§6Poderes de ${RACE_BY_ID.get(d.race)?.name}`);
+  for (const q of poderesDe(d.race)) msg(p, liberado(p, q.id) ? `§a${q.ordem}. ${q.name}` : `§8${q.ordem}. ${q.name}: §7${falta(p, q.id)}`);
+}
+
+system.beforeEvents.startup.subscribe((ev) => {
+  ev.customCommandRegistry.registerCommand(
+    {
+      name: "fendas:poderes",
+      description: "Mostra, libera (tudo) ou zera (nada) os poderes do povo, ou troca de povo (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      optionalParameters: [{ name: "opcao", type: CustomCommandParamType.String }],
+    },
+    (origin, arg?: string) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system.run(() => comandoPoderes(p as Player, arg));
+      return { status: CustomCommandStatus.Success };
+    }
+  );
+});

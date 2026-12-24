@@ -52,6 +52,7 @@ import {
   stRegenPerSec,
   total, FOLEGO_DANO, semFolego } from "./state";
 import { predatorMult } from "../oficios/oficios";
+import { formaDe, golpeDeForma } from "../races/formas";
 import { hud } from "../ui/hud";
 
 
@@ -156,6 +157,7 @@ const MANTLE_COST = 10;
 const MANTLE_CD = 16;
 /** golpes/movimentos extras não devem brigar com montaria, elytra ou voo criativo */
 function canAct(p: Player): boolean {
+  if (formaDe(p)?.def.semAcrobacia) return false;
   try {
     if (p.isGliding) return false;
     if (p.isFlying) return false;
@@ -710,6 +712,12 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
     r.engoliu = t;
     return;
   }
+  // transformado (races/formas.ts): garras e afins no lugar da arma; o dano que o jogo daria com ela é engolido
+  if (golpeDeForma(p, p.isSneaking)) {
+    r.fila = undefined;
+    r.engoliu = t;
+    return;
+  }
   // peso: a arma ainda está no golpe anterior. O clique espera a vez, em vez de cortar o golpe no meio
   if (t < r.livreEm && TIPOS[weaponKind(item)]) {
     r.fila = { ate: r.livreEm + 6, arma: item?.typeId ?? "", nativo: r.fila?.nativo };
@@ -744,7 +752,6 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   r.especial = undefined;
   let cost = Math.round((heavy ? COST.heavy : COST.light) * (tipo.folego ?? 1));
   if (heavy && d.cls === "guerreiro") cost *= 0.8;
-  if (!heavy && t < r.beastUntil) cost *= 0.5;
   if (heavy) {
     const fraco = exhausted(p) || !spendSt(p, cost);
     if (fraco) r.weakUntil = now() + 8;

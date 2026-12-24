@@ -32,7 +32,8 @@ import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { speedTrail } from "../combat/trails";
 import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
-import { RACE_BY_ID } from "../races/defs";
+import { liberado, poderesDe } from "../races/poderes";
+import { encerraForma, formaDe } from "../races/formas";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt, lightNear } from "../core/light";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
@@ -528,28 +529,7 @@ def({
   },
 });
 
-def({
-  id: "forma_bestial",
-  name: "Forma Bestial",
-  desc: "Por 12 segundos, você bate mais forte, corre e salta mais, e golpes leves gastam metade da stamina. As outras habilidades ficam bloqueadas.",
-  cd: 1200,
-  racial: true,
-  cast: (p) => {
-    const r = getRT(p);
-    r.beastUntil = now() + 240;
-    p.addEffect("strength", 240, { amplifier: 0 });
-    p.addEffect("speed", 240, { amplifier: 1 });
-    p.addEffect("jump_boost", 240, { amplifier: 1 });
-    anim(p, "roar");
-    fx(p.dimension, "fendas:spiral", p.location, { color: COL.natureza, radius: 1.2, count: 50, speed: 2.5 });
-    fx(p.dimension, "fendas:burst", up(p.location, 1), { color: COL.fogo, count: 30, speed: 3 });
-    fx(p.dimension, "fendas:leaves", up(p.location, 1), { color: COL.natureza, count: 16, speed: 2 });
-    sound(p.dimension, "mob.wolf.growl", p.location, 1, 0.6);
-    sound(p.dimension, "mob.ravager.roar", p.location, 0.4, 1.6);
-    return true;
-  },
-});
-
+// a Forma Bestial e os outros poderes do Mudapele ficam em races/poderes_mudapele.ts
 def({
   id: "encanto_feerico",
   name: "Encanto Feérico",
@@ -1269,11 +1249,7 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   // [v0.11] Emblema lista a(s) racial(is) primeiro, técnicas de punho depois (doc: "a
   // habilidade da raça (+ técnicas de punho)" — a raça é a identidade principal do set).
   if (hs.set === "emblema") {
-    const race = RACE_BY_ID.get(d.race);
-    if (race) {
-      push(race.ability);
-      if (race.ability2) push(race.ability2);
-    }
+    for (const q of poderesDe(d.race)) if (liberado(p, q.id)) push(q.id);
   }
   for (const id of d.equip ?? []) {
     const m = SKILLS[id];
@@ -1398,6 +1374,18 @@ function ritualRelease(p: Player, col: RGBA) {
 export function castSelected(p: Player) {
   const hs = handSet(p);
   if (!hs) return;
+  // transformado, o Emblema volta à forma de gente (o intervalo evita que o mesmo clique entre e saia)
+  const forma = formaDe(p);
+  if (forma) {
+    if (hs.set === "emblema") {
+      if (now() - forma.t0 >= 10) encerraForma(p, "vontade");
+      return;
+    }
+    if (forma.def.semTecnicas) {
+      p.onScreenDisplay.setActionBar(`§2Na forma ${forma.def.nome}: sem técnicas nem magias.`);
+      return;
+    }
+  }
   const a = selectedFor(p, hs);
   if (!a) {
     p.onScreenDisplay.setActionBar(SET_EMPTY[hs.set]);
@@ -1406,10 +1394,6 @@ export function castSelected(p: Player) {
   const d = getData(p);
   const r = getRT(p);
   const t = now();
-  if (!a.racial && t < r.beastUntil) {
-    p.onScreenDisplay.setActionBar("§2Em Forma Bestial: só instinto, sem técnicas.");
-    return;
-  }
   const ready = r.cd.get(a.id) ?? 0;
   if (t < ready) {
     p.onScreenDisplay.setActionBar(`§7${a.name}: §c${((ready - t) / 20).toFixed(1)} s`);
@@ -1451,6 +1435,7 @@ export function castSelected(p: Player) {
       channeling.delete(p.id);
       if (!p.isValid) return;
       r.cd.delete(a.id);
+      if (formaDe(p)?.def.semTecnicas) return; // mudou de pele durante o ritual
       if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
         p.onScreenDisplay.setActionBar("§bMana insuficiente");
         return;

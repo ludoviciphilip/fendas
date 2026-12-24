@@ -79,6 +79,15 @@
           "default": 0,
           "client_sync": true
         },
+        "fendas:forma": {
+          "type": "int",
+          "range": [
+            0,
+            15
+          ],
+          "default": 0,
+          "client_sync": true
+        },
         "fendas:cabelo_cor": {
           "type": "int",
           "range": [

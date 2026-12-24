@@ -403,7 +403,7 @@ function syncPhase(e: Entity, ai: EnemyAI): number {
 }
 
 function nearestTarget(dim: Dimension, loc: Vector3, r: number): Player | undefined {
-  const ps = playersNear(dim, loc, r).filter((p) => living(p as unknown as Entity));
+  const ps = playersNear(dim, loc, r).filter((p) => living(p as unknown as Entity) && !p.hasTag("fendas_sumido")); // Pele Miúda (races/poderes_mudapele.ts)
   let best: Player | undefined;
   let bd = 1e9;
   for (const p of ps) {
