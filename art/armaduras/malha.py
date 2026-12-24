@@ -6,8 +6,12 @@ PANO, TIRA, BARRA = "a2957b", "382820", "4a3b2c"  # acolchoado, correia, orla de
 ESC = "241d18"                                  # roupa de baixo
 
 
+ARGOLA = ("LLLd", "MddS", "kkkk")                    # meia argola: arco aceso, pernas (a da direita na sombra), vinco entre fileiras
+LUZ = {"L": .26, "M": .06, "S": -.16, "k": -.30, "d": -.40}
+
+
 def anel(base="66625b", orla=None, fundo=0, semente=0, lados=True):
-    """malha em xadrez de 1 pixel; `orla` = debrum de couro nas bordas e na barra"""
+    """cota de malha: fileiras de meias argolas, cada fileira deslocada de meia argola; `orla` = debrum de couro nas bordas e na barra"""
     c, o = hexc(base), hexc(orla) if orla else None
     def p(f, u, v, W, H):
         if f == "down" and fundo: return None
@@ -15,8 +19,13 @@ def anel(base="66625b", orla=None, fundo=0, semente=0, lados=True):
         if fundo and f not in ("up", "down"):
             corte = round(acaso("a", semente, u // 3) * fundo)
             if v >= H - corte: return None
-        col = tom(c, .16 if acaso("m", semente, u, v) > .7 else 0) if (u + v) % 2 else tom(c, -.52)
-        if v > H * .7: col = tom(col, -.14)
+        fila, j = divmod(v, 3); x = u + fila * 2
+        ponto = ARGOLA[j][x % 4]
+        r = acaso("m", semente, W, fila, x // 4)          # a argola inteira muda de tom, nunca um pixel solto
+        col = tom(tom(c, .07 if r > .8 else -.09 if r < .18 else 0), LUZ[ponto])
+        if r < .05 and ponto in "LMS": col = tom(hexc("5c4636"), LUZ[ponto] * .5)   # uma ou outra argola enferrujada
+        if f == "up": col = tom(col, .08)
+        if v > H * .7: col = tom(col, -.10)
         if o and f not in ("up", "down") and (v >= H - corte - 2 or (lados and f in ("north", "south") and (u < 1 or u >= W - 1))):
             col = tom(o, -.35 if v == H - corte - 1 else -.1)
         return col
@@ -63,7 +72,7 @@ def monta(A):
     c("elmo", "head", (-4.4, 23.9, -4.35), (4.4, 29, 4.4), por(anel(), north=sombra))
     p("elmo", "head", (-4.9, 23.8, -4.9), (-3.3, 29.12, -3.6), anel("5c5952"))
     p("elmo", "head", (-4.95, 23.6, -5.1), (-3.2, 25.3, -3.7), ferro3)             # queixeiras
-    c("elmo", "head", (-4.8, 23.7, -3.5), (4.8, 27.6, 4.9), anel("5c5952"))
+    c("elmo", "head", (-4.8, 23.7, -3.5), (4.8, 27.6, 4.9), anel("5c5952", BARRA, lados=False))   # aba da coifa, rematada em couro
     # ---- gibão acolchoado, correias em X (frente e costas), ombros e cintos
     c("peito", "body", (-4.5, 14.2, -2.6), (4.5, 24.2, 2.6), gomo)
     c("peito", "body", (-.55, 15.5, -3.0), (.55, 23.6, -2.55), desenho(["aa", "bb", "aa", "aa", "bb", "aa"], {"a": "57493a", "b": "2c2019"}))
