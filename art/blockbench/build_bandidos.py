@@ -1011,6 +1011,11 @@ def capitao_model():
     for c in m.cubes:
         if c["name"].startswith(("capa_", "tronco", "ventre", "quadril", "saia_", "canela", "coxa", "antebraco_", "braco_l", "braco_r", "fe_costas")):
             c["ppu"] = 1.25
+    # punhal de arremesso: fica escondido dentro do tronco; só o clipe "punhal" o leva à mão esquerda
+    m.bone("punhal", "body", (0, 23.0, 0))
+    m.box("punhal", "punhal_cabo", (-.45, 21.6, -.45), (.45, 24.0, .45), wraps("6a3c26", 5))
+    m.box("punhal", "fe_punhal_guarda", (-1.4, 24.0, -.5), (1.4, 24.7, .5), steel("9c8c66", 120, .1, False, False))
+    m.box("punhal", "fe_punhal_lamina", (-1.0, 24.7, -.3), (1.0, 29.4, .3), steel("d8dade", 121, .03, False, False))
     return m, wa, we
 
 
@@ -1141,9 +1146,245 @@ def capitao():
         "enrage": (1.0, "once", enrage), "hit": (.25, "once", hit), "death": (1.2, "hold", death),
         "idle": (2.6, "loop", idle_q(base, 2.6, amp=.8, extra=idle_extra)),
         "move": (Ln, "loop", move_q(base, Ln, st, 3.0, du, 1.8, 7, move_over))})
-    K.write(m, ("windup_spin", "attack_spin", "windup_charge", "attack_charge", "enrage", "hit", "death", "idle", "move", "recovery_spin", "recovery_charge"), METALS)
+    capitao_duelo(m, base, params)
+    K.write(m, ("windup_spin", "attack_spin", "windup_charge", "attack_charge", "enrage", "hit", "death", "idle", "move", "recovery_spin", "recovery_charge") + NOVOS, METALS)
     exporta_lamina(m, wa, {2: "attack_spin", 4: "attack_charge"})
     return m, K.measure(m, lambda c: c["bone"] == "sword", solid_pick, st / (du * Ln))
+
+
+# ---------------------------------------------------------------- golpes de duelista (fendas:acao 10..20)
+NOVOS = ("windup_combo", "attack_combo", "windup_finta", "attack_finta", "recuo", "windup_areia", "attack_areia",
+         "assobio", "punhal", "ofegante", "aparar")
+CONTRATO = (.1, .3, .35, .45, .95)  # instantes que precisam de chave exata (além da grade de 24 q/s)
+
+
+def capitao_duelo(m, base, params):
+    """Sabre numa mão só; alvos e direções dados no MUNDO e convertidos para o espaço do tronco."""
+    piv = m.bones["body"]["pivot"]
+    H = lambda *a: unit(list(a))
+
+    def P(br=(0, 0, 0), bp=(0, 0, 0), rh=None, lh=None, wa=None, we=None, head=None, **kw):
+        inv = K.mt(rot(*br))
+        q = dict(body_r=list(br), body_p=list(bp), head_r=list(head) if head else [-br[0] * .7, -br[1] * .85, -br[2] * .7])
+        for name, w in (("rh", rh), ("lh", lh)):
+            if w is not None:
+                q[name] = add(piv, mv(inv, sub(sub(w, piv), bp)))
+        for name, v in (("wa", wa), ("we", we)):
+            if v is not None:
+                q[name] = mv(inv, unit(list(v)))
+        q.update(kw)
+        return q
+
+    ini = dict(base, c1y=0.0, c2y=0.0, pk=0.0, pa=[0.0, 1.0, 0.0], manto=0.0, rp=list(base["rp"]), lp=list(base["lp"]))
+
+    def seq(keys, lift=2.2):
+        """as chaves herdam a anterior: cada uma só diz o que muda."""
+        full, cur = [], {}
+        for k in keys:
+            cur = {**cur, **k[1]}
+            full.append((k[0], dict(cur), *k[2:]))
+        return lambda t: track(ini, full, t, lift)
+
+    def arrasto(fn, length, loop=False):
+        """capa atrasada: olha o corpo 0,1 s antes (torção, avanço, queda)."""
+        def q_(t):
+            q = dict(fn(t))
+            old = fn((t - .1) % length if loop else max(0.0, t - .1))
+            yaw = old["body_r"][1] - q["body_r"][1]
+            adv = (old["body_p"][2] + old["root_p"][2]) - (q["body_p"][2] + q["root_p"][2])
+            fall = (old["body_p"][1] + old["root_p"][1]) - (q["body_p"][1] + q["root_p"][1])
+            c1y = max(-18.0, min(18.0, yaw * .3))
+            flare = max(0.0, min(16.0, adv * 2.5)) + max(0.0, min(12.0, fall * 3.0)) + abs(c1y) * .4
+            q["cape"] = q["cape"] - flare
+            q["cape2"] = q["cape2"] - flare * .5
+            q["c1y"], q["c2y"] = c1y, c1y * .55
+            return q
+        return q_
+
+    # ---------- preparo do combo (e a mentira da finta)
+    dip = P((-12, 6, 0), (0, -2.4, -.6), rh=(10, 21, -10), lh=(-9, 20, -8), wa=(.2, .75, -.6), we=(1, 0, 0),
+            rf=[1.0, 0, 1.6], lf=[-1.0, 0, -1.8], cape=-4.0)
+    meio = P((-9, -26, 2), (0, -3.0, .5), rh=(13.5, 23, -3), lh=(-7, 23, -10), wa=(.85, .5, .1), we=(0, 0, -1),
+             rf=[1.6, 0, 3.6], lf=[-1.4, 0, -3.2], rfy=-30.0, cape=-12.0)
+    armado = P((-10, -42, 4), (0, -3.6, 1.2), rh=(12.5, 25, 4.5), lh=(-4, 24, -12), rp=[1, -.6, .4], wa=(.56, .38, .74),
+               we=(.8, 0, -.6), rf=[2.0, 0, 4.6], lf=[-1.6, 0, -4.0], rfy=-45.0, lfy=-8.0, cape=-16.0, cape2=-6.0)
+    fundo = P((-13, -50, 5), (0, -4.4, 1.5), rh=(12.0, 24.5, 6.0), lh=(-3, 23, -12), wa=(.46, .34, .82))
+    comum = [(0, {}), (.125, dip, "out"), (.25, meio), (.35, armado, "out")]
+    w_combo = seq(comum + [(.5, fundo, "out")])
+    tranco = P((-9, -30, 1), (0, -3.0, .6), rh=(13.0, 27.5, 2.0), head=(8, 31, 0))
+    volta = P((-11, -44, 4), (0, -3.8, 1.3), rh=(12.5, 24.8, 4.8), head=(7, 38, -3))
+    w_finta = seq(comum + [(.4167, tranco, "out"), (.4583, volta, "in"), (.5, volta)])
+
+    # ---------- três cortes
+    c1a = P((-13, -20, 2), (0, -4.2, -1.0), rh=(14, 24, -6), lh=(-11, 23, -8), rp=[1, -.6, .1], wa=(.9, .12, -.42), we=(-.4, 0, -.9),
+            cape=-20.0)
+    c1 = P((-16, 8, 0), (0, -4.4, -2.4), rh=(5.5, 23, -13.5), lh=(-12, 22, -2), wa=(-.06, -.04, -1), we=(-1, 0, 0),
+           rfy=-20.0, lf=[-1.8, 0, -6.0])
+    c1f = P((-14, 34, -4), (0, -4.2, -2.6), rh=(-3.5, 22.5, -12.5), lh=(-13, 21, 4), rp=[1, -.8, 0], wa=(-.93, -.06, -.36),
+            we=(-.36, 0, .93), cape=-14.0, cape2=-8.0)
+    c2arm = P((-11, 44, -5), (0, -3.8, -1.8), rh=(-5.0, 25.5, -9.5), lh=(-13.5, 22, 6), wa=(-.8, .3, .52), we=(0, 0, -1), cape=-18.0)
+    c2a = P((-13, 20, -2), (0, -4.2, -2.6), rh=(-1.0, 24, -13.5), lh=(-13, 23, 2), rp=[1, -.7, .2], wa=(-.8, .06, -.6), we=(.6, 0, -.8))
+    c2 = P((-15, -6, 1), (0, -4.4, -3.2), rh=(7.0, 24, -14), lh=(-13, 22, 0), rp=[1, -.6, .1], wa=(.08, .02, -1), we=(1, 0, 0),
+           rf=[1.8, 0, -1.0])
+    c2f = P((-9, -32, 4), (0, -3.6, -2.6), rh=(14.5, 27, -7), lh=(-9, 22, -10), wa=(.93, .24, -.27), we=(.27, 0, .96), cape=-22.0)
+    sobe = P((2, -24, 3), (0, -2.4, -1.0), rh=(12.5, 34, -1), lh=(-9, 24, -11), rp=[1, -.2, .3], wa=(.42, .82, .38), we=(0, .4, -.9),
+             cape=-10.0, cape2=-4.0)
+    topo = P((11, -20, 2), (0, -1.0, .8), rh=(10.5, 38.5, 0), lh=(-9, 29, -12), rp=[1, -.1, -.1], wa=(.16, .6, .79), we=(0, .8, -.6),
+             head=(-2, 17, 0), cape=-8.0)
+    topo2 = P((13, -22, 2), (0, -.8, 1.0), rh=(10.5, 39, .8), wa=(.16, .48, .86), lf=[-1.8, 0, -8.5])
+    desce = P((-6, -4, 0), (0, -2.8, -2.4), rh=(8.0, 35, -10), lh=(-12, 25, -5), wa=(.04, .8, -.6), we=(0, -.6, -.8))
+    c3 = P((-22, 8, -1), (0, -4.6, -4.4), rh=(5.0, 26, -15), lh=(-13.5, 21, 3), rp=[1, -.5, 0], wa=(-.03, .02, -1), we=(0, -1, 0),
+           head=(20, -7, 0), cape=-10.0, cape2=-8.0)
+    fim = P((-25, 14, -3), (0, -6.0, -4.0), rh=(5.0, 17.5, -17), lh=(-14, 20, 6), wa=(-.08, -.46, -.88), we=(0, -.88, .46),
+            head=(22, -12, 2), cape=-30.0, cape2=-20.0)
+    assenta = P((-27, 15, -3), (0, -6.4, -4.0), rh=(5.0, 16.6, -17), wa=(-.09, -.48, -.87), cape=-6.0, cape2=-4.0)
+    a_combo = seq([(0, fundo), (1 / 24, c1a, "in"), (.1, c1, "lin"), (4 / 24, c1f, "lin"), (.25, c2arm, "out"), (.3333, c2arm),
+                   (9 / 24, c2a, "in"), (.45, c2, "lin"), (13 / 24, c2f, "lin"), (.6667, sobe, "io"), (.7917, topo, "out"),
+                   (.875, topo2), (.9167, desce, "in"), (.95, c3, "lin"), (1.0417, fim, "out"), (1.2, assenta, "out")])
+
+    # ---------- estocada da finta
+    puxa = P((-12, -30, 3), (0, -4.0, -1.0), rh=(12.5, 24, .5), lh=(-6, 24, -11), wa=(.55, .12, -.82), we=(.8, 0, .55),
+             rf=[1.8, 1.4, -3.0], lf=[-1.6, 1.6, -1.5], cape=-20.0)
+    estoca = P((-24, 30, -5), (0, -5.6, -6.6), rh=(4.5, 24.5, -18), lh=(-14, 25, 8), rp=[1, -.7, 0], wa=(-.03, 0, -1), we=(0, -1, 0),
+               head=(22, -26, 3), rf=[.4, 0, -11.5], lf=[-1.6, 0, 1.0], rfy=0.0, lfy=-35.0, cape=-14.0, cape2=-12.0)
+    estica = P((-26, 34, -5), (0, -5.9, -7.2), rh=(4.0, 24.2, -19.5))
+    crava = P((-25, 33, -5), (0, -5.8, -7.0), rh=(4.0, 24.0, -19.0), cape=-10.0, cape2=-6.0)
+    a_finta = seq([(0, volta), (1 / 24, puxa, "in"), (.1, estoca, "lin"), (.1667, estica, "out"), (.3333, crava), (.45, crava)], 3.0)
+
+    # ---------- salto para trás
+    carga = P((-20, 0, 0), (0, -5.2, -.6), rh=(10.5, 19, -10), lh=(-11, 19, -8), wa=(.25, .2, -.95), we=(1, 0, 0),
+              cape=-4.0)
+    voo = P((-30, -8, 0), (0, -4.0, 2.4), rh=(11.5, 20, -11), lh=(-14, 24, -6), wa=(.35, .28, -.9), head=(30, 6, 0),
+            rf=[2.0, 5.0, -4.5], lf=[-2.0, 3.6, -.5], rfp=-10.0, lfp=-30.0, root_p=[0, 4.0, 1.0], cape=-20.0, cape2=-8.0, manto=.85)
+    queda = P((-34, -10, 0), (0, -6.6, 2.0), rh=(11.5, 17, -12), lh=(-13.5, 16, -6), wa=(.3, .18, -.94), head=(34, 8, 0),
+              rf=[3.0, 0, -4.6], lf=[-3.0, 0, 4.6], rfp=0.0, lfp=0.0, root_p=[0, 0, 0], cape=-20.0, cape2=-10.0, manto=1.0)
+    fica = P((-30, -10, 0), (0, -6.0, 1.6), rh=(11.5, 18, -12), cape=-18.0, cape2=-10.0, manto=.75)
+    recuo = seq([(0, {}), (2 / 24, carga, "out"), (5 / 24, voo, "out"), (8 / 24, queda, "in"), (.45, fica, "out")], 0.0)
+
+    # ---------- areia
+    atras = dict(rh=(12.5, 18, 8), wa=(.3, .22, .93), we=(0, 1, -.2), rp=[1, -.2, .6])
+    abaixa = P((-24, -8, 0), (0, -4.4, -1.0), lh=(-10, 13, -10), lp=[-1, 0, .3], rf=[2.0, 0, 3.6], lf=[-1.8, 0, -4.4], cape=-18.0,
+               head=(24, 7, 0), **atras)
+    pega = P((-42, -26, 9), (0, -7.4, -2.0), lh=(-14, 2.4, -11.5), head=(42, 12, -4), cape=-8.0,
+             **{**atras, "rh": (12.5, 17, 7)})
+    raspa = P((-43, -20, 10), (0, -7.6, -1.8), lh=(-15, 2.2, -7.0), head=(42, 6, -5), **{**atras, "rh": (12.5, 17, 7)})
+    junta = P((-36, 14, 2), (0, -6.8, -.8), lh=(-16, 9, -2.0), head=(34, -12, 0), cape=-16.0, **atras)
+    w_areia = seq([(0, {}), (.1667, abaixa, "out"), (.3333, pega, "in"), (.4167, raspa), (.5417, junta, "out"), (.6, junta)])
+    lanca_b = P((-30, 2, 0), (0, -5.6, -2.0), lh=(-17, 13, -7), lp=[-1, -.3, .3], head=(28, -2, 0), **atras)
+    lanca = P((-16, -26, -2), (0, -4.0, -4.6), lh=(-12, 23.5, -17), lp=[-1, -.5, 0], head=(14, 22, 2), lf=[-1.8, 0, -7.0],
+              cape=-12.0, cape2=-6.0, **{**atras, "rh": (14, 20, 7)})
+    leque = P((-12, -38, -3), (0, -3.6, -4.6), lh=(0.0, 30, -15), lp=[-.6, -1, 0], head=(10, 32, 3), **{**atras, "rh": (14.5, 21, 6)})
+    fimleque = P((-12, -40, -3), (0, -3.8, -4.4), lh=(2.0, 27.5, -12), cape=-6.0, cape2=-4.0)
+    a_areia = seq([(0, junta), (1 / 24, lanca_b, "in"), (.1, lanca, "lin"), (4 / 24, leque, "lin"), (.3, fimleque, "out"), (.4, fimleque)])
+
+    # ---------- assobio
+    def boca(br, bp, hr):
+        """dedos na boca, na pose dada."""
+        neck = m.bones["head"]["pivot"]
+        local = add(neck, mv(rot(*hr), [-1.3, .3, -7.0]))
+        return add(add(piv, mv(rot(*br), sub(local, piv))), bp)
+
+    solto = dict(rh=(13, 18.5, -4), wa=(.55, -.3, -.78), we=(.8, .2, .55), rp=[1, -.2, .5])
+    sobe_mao = P((-6, 8, 0), (0, -1.6, 0), lh=(-6, 28, -12), lp=[-1, -.8, 0], head=(4, -6, 0), rf=[1.4, 0, 1.2], lf=[-1.4, 0, -1.4],
+                 cape=-6.0, **solto)
+    nos_dedos = P((4, 12, -2), (0, -1.0, .6), lh=boca((4, 12, -2), (0, -1.0, .6), (24, -6, -4)), head=(24, -6, -4), **solto)
+    sopra = P((13, 16, -3), (0, .2, 1.2), lh=boca((13, 16, -3), (0, .2, 1.2), (37, -10, -6)), head=(37, -10, -6), cape=-14.0,
+              **{**solto, "rh": (14, 20, -1)})
+    trina = P((11, 15, -3), (0, -.3, 1.1), lh=boca((11, 15, -3), (0, -.3, 1.1), (33, 4, -2)), head=(33, 4, -2), **{**solto, "rh": (14, 20, -1)})
+    assobio = seq([(0, {}), (.125, sobe_mao), (.25, nos_dedos, "out"), (.375, sopra, "out"), (.5, trina), (.625, sopra),
+                   (.75, trina), (.9, sopra)])
+
+    # ---------- punhal
+    cinto = P((-12, 4, 0), (0, -2.6, 0), lh=(-10, 19, -8), lp=[-1, 0, .6], rh=(12.5, 19, -6), wa=(.6, .15, -.78), we=(.8, 0, .6),
+              head=(8, -3, 0), rf=[1.6, 0, 3.0], lf=[-1.4, 0, -3.0], cape=-6.0, pk=1.0, pa=(0, .2, -1))
+    arma = P((6, 34, -4), (0, -2.0, 1.2), lh=(-13, 35, 3), lp=[-1, -.2, -.2], rh=(13, 18.5, -8), wa=(.6, -.2, -.77),
+             head=(-4, -30, 3), rf=[1.8, 0, 3.6], lf=[-1.6, 0, -5.0], cape=-10.0, pa=(0, .75, .66))
+    solta = P((-18, -30, 3), (0, -4.0, -3.6), lh=(-5.5, 28, -18.5), lp=[-1, -.6, 0], rh=(14, 21, 4), wa=(.5, .1, .86), we=(0, 1, 0),
+              head=(17, 26, -2), lf=[-1.8, 0, -7.0], cape=-28.0, cape2=-16.0, pa=(0, -.05, -1))
+    corta = P((-24, -38, 4), (0, -4.8, -4.0), lh=(1.0, 20, -15), lp=[-1, 0, -.2], head=(22, 32, -3), pk=0.0)
+    para = P((-24, -38, 4), (0, -4.9, -4.0), lh=(1.0, 18.5, -13), head=(22, 32, -3), cape=-6.0, cape2=-4.0)
+    punhal_fn = seq([(0, {}), (.125, cinto, "out"), (.2083, arma, "out"), (.25, arma), (.3, solta, "in"), (.375, corta, "out"),
+                     (.55, para, "out")])
+
+    def punhal_q(t):
+        q = punhal_fn(t)
+        q["pk"] = 1.0 if .07 <= t <= .3 + 1e-6 else 0.0  # aparece na mão e some ao soltar (o projétil é do script)
+        return q
+
+    # ---------- ofegante: sabre fincado, peito subindo (laço)
+    ponta = [15.0, .4, -28.0]
+
+    def ofegante(t):
+        a = 2 * math.pi * t / .8  # duas respirações por ciclo
+        br = (1 - math.cos(a)) / 2
+        s = math.sin(2 * math.pi * t / 1.6)
+        mao = [9.0 + .15 * s, 22.0 + .25 * br, -11.0]
+        eixo = unit(sub(ponta, mao))
+        q = P((-31 + 11 * br, 8 + 3 * s, -3), (0, -6.0 + 1.9 * br, -2.0 + .5 * br), rh=mao, lh=(-7.0, 13.0 + .8 * br, -8.5), wa=eixo,
+              we=(1, 0, 0), head=(-6 + 22 * br, -7 - 6 * s, 3 * s), rp=[1, -.3, .3], lp=[-1, .1, .5], rf=[2.6, 0, 2.6], lf=[-2.6, 0, -3.0],
+              rfy=-16.0, lfy=12.0, cape=-8.0 - 5 * br, cape2=-4.0 - 4 * br)
+        return {**ini, **q}
+
+    # ---------- aparar e empurrar
+    def guarda_alta(rh, wa, **kw):
+        meio_lamina = add(rh, unit(list(wa)), 13.0)
+        return dict(rh=rh, wa=wa, lh=add(meio_lamina, [0, -.6, 2.2]), **kw)
+
+    atravessa = P((-8, -10, 3), (0, -3.6, .6), **guarda_alta((9.5, 24, -12), (-.93, .36, -.08), we=(0, 0, -1), rp=[1, -.7, .2],
+                  lp=[-1, -.7, 0]), head=(8, 9, -2), rf=[1.8, 0, 3.4], lf=[-1.6, 0, -3.6], cape=-14.0)
+    cede = P((-2, -16, 4), (0, -4.6, 2.0), **guarda_alta((10, 23.5, -9.5), (-.92, .39, -.04)), head=(5, 14, -3), cape=-4.0)
+    empurra = P((-22, 6, -2), (0, -4.0, -4.6), **guarda_alta((9.5, 25, -17.5), (-.95, .3, -.1)), head=(20, -5, 2),
+                lf=[-1.8, 0, -8.0], cape=-12.0, cape2=-8.0)
+    firma = P((-20, 5, -2), (0, -4.2, -4.2), **guarda_alta((9.5, 24.6, -16.5), (-.94, .32, -.1)), head=(18, -4, 2), cape=-8.0, cape2=-4.0)
+    aparar = seq([(0, {}), (2 / 24, atravessa, "out"), (5 / 24, cede, "out"), (.25, cede), (.3, empurra, "in"), (.375, firma, "out"),
+                  (.5, firma)])
+
+    clipes = {"windup_combo": (.5, "hold", w_combo), "attack_combo": (1.2, "hold", a_combo), "windup_finta": (.5, "hold", w_finta),
+              "attack_finta": (.45, "hold", a_finta), "recuo": (.45, "hold", recuo), "windup_areia": (.6, "hold", w_areia),
+              "attack_areia": (.4, "hold", a_areia), "assobio": (.9, "hold", assobio), "punhal": (.55, "hold", punhal_q),
+              "ofegante": (1.6, "loop", ofegante), "aparar": (.5, "hold", aparar)}
+    assert tuple(clipes) == NOVOS
+
+    antigo = params["extra"]
+
+    def extra(m, pose, prev, q, fore_r, fore_l):
+        if "sword" in prev:  # a lâmina tem dois fios: usa o lado que gira menos entre um quadro e outro
+            rest = m.bones["sword"]["rest"]
+            antes = K.euler(add(rest, prev["sword"]["r"]))
+            a_, b_ = pose["sword"], {}
+            held(m, b_, prev, "sword", fore_r, params["axis"], params["edge"], q["wa"], [-v for v in q["we"]])
+            if K.angle(antes, K.euler(add(rest, b_["sword"]["r"]))) < K.angle(antes, K.euler(add(rest, a_["r"]))):
+                pose["sword"] = b_["sword"]
+        antigo(m, pose, prev, q, fore_r, fore_l)
+        for bone, k in (("cape1", "c1y"), ("cape2", "c2y")):
+            pose[bone]["r"] = [pose[bone]["r"][0], q.get(k, 0.0), 0]
+        k = q.get("manto", 0.0)
+        if k > 0:  # capa jogada para a frente pelo ombro esquerdo, como um biombo
+            BM = rot(*q["body_r"])
+            M1 = K.euler(pose["cape1"]["r"])
+            desce = unit(K.lerp(mv(M1, [0, -1, 0]), mv(K.mt(BM), unit([-.62, -.3, -.72])), k))
+            largo = unit(K.lerp(mv(M1, [1, 0, 0]), mv(K.mt(BM), [.2, 1, -.1]), k))
+            K.set_rot(m, pose, "cape1", K.orient([0, -1, 0], [1, 0, 0], desce, largo), prev)
+            pose["cape1"]["p"] = [-7.0 * k, -3.0 * k, -2.5 * k]
+        for bone in ("cape2", "cape1") if k > 0 else ("cape1", "cape2"):
+            settle(m, pose, bone)
+        if q.get("pk", 0) > .5:
+            M, t = m.world(pose)["leftForearm"]
+            mao = K.xform((M, t), m.limbs["left"]["ha"])
+            eixo = unit(q["pa"])
+            K.place(m, pose, prev, "punhal", D.rot_between([0, 1, 0], eixo), add(mao, eixo, 2.2))
+
+    grade = K.times
+    K.times = lambda length: sorted(set(grade(length)) | {t for t in CONTRATO if t < length})
+    try:
+        for nome, (length, loop, fn) in clipes.items():
+            # a volta de um laço e o sabre fincado não passam pelo "erguer a arma do chão"
+            pick = (lambda c: False) if nome == "ofegante" else params["pick"]
+            par = dict(params, extra=extra, pick=pick)
+            lote = {nome: (length, loop, arrasto(fn, length, loop == "loop"))}
+            humanoid_clips(m, par, lote)  # attack_x continua os ângulos de windup_x
+    finally:
+        K.times = grade
 
 
 def exporta_lamina(m, wa, golpes):
