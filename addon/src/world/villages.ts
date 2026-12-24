@@ -51,7 +51,7 @@ import { acenderVila, reforcarLuzes, startAtmosfera } from "./atmosfera";
 import { awaitJob, withArea } from "../realm/arquipelago";
 import { CHAINS } from "../quests/chains";
 import "../quests/side_quests"; // registra as missões das vilas
-import { falaNaVila, papelDe, saudacao } from "../quests/vila_conversa";
+import { falaNaVila, mestreDaVila, papelDe, saudacao } from "../quests/vila_conversa";
 
 // ---------------- prédios pluggáveis ----------------
 export interface BuildingDef {
@@ -1886,8 +1886,11 @@ export function tryBuyMestreSkill(p: Player, raceId: string, skillId: string): s
 function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
   if (!RACE_BY_ID.has(rec.raceId)) return;
   if (post.role === "mercador") raceShopMenu(p, rec.raceId).catch((e) => log("villages: form mercador falhou", String(e)));
-  else if (post.role === "mestre") mestreMenu(p, rec.raceId).catch((e) => log("villages: form mestre falhou", String(e)));
-  else void falaNaVila(p, { tag: post.tag, name: post.name, role: post.role, raceId: rec.raceId, center: rec.center });
+  else {
+    const q = { tag: post.tag, name: post.name, role: post.role, raceId: rec.raceId, center: rec.center };
+    if (post.role !== "mestre") void falaNaVila(p, q);
+    else mestreDaVila(p, q).then((loja) => (loja ? mestreMenu(p, rec.raceId) : undefined)).catch((e) => log("villages: form mestre falhou", String(e)));
+  }
 }
 
 export function startVillages() {

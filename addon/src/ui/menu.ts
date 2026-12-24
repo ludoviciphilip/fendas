@@ -346,11 +346,15 @@ export async function openDiario(p: Player): Promise<void> {
   }
 }
 
+/** races/provacoes.ts escreve aqui; importá-lo deste arquivo fecharia um ciclo */
+export const paginaPoderes: { provacao?: (p: Player) => string } = {};
+
 /** os cinco poderes do povo: os liberados e, nos outros, o que falta */
 export function textoPoderes(p: Player): string {
   const lista = poderesDe(getData(p).race);
   if (!lista.length) return "§7Escolha seu povo primeiro (use o Emblema).";
-  return lista
+  const prova = paginaPoderes.provacao?.(p);
+  return (prova ? prova + "\n\n" : "") + lista
     .map((q) => {
       const resta = falta(p, q.id);
       return resta ? `§8${q.ordem}. ${q.name}§r\n§7${q.desc}\n§c${resta}` : `§a${q.ordem}. ${q.name}§r\n§7${q.desc}\n§aNo Emblema.`;

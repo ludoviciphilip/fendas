@@ -79,6 +79,7 @@ import "./races/poderes_forjado";
 import "./races/poderes_herdeiro";
 import { arena, avisaCorpo, criador } from "./ui/criador";
 import { contem, nevoaTeste } from "./boss/nevoa";
+import "./races/provacoes"; // as provações das vilas; depois dos povos
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {

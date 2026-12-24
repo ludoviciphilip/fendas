@@ -181,6 +181,28 @@ async function postoDeMissoes(p: Player, q: QuemFala, mostra: Mostra) {
 }
 
 const falando = new Set<string>();
+/** as provações (races/provacoes.ts) entram aqui; este arquivo não as importa, para não fechar um ciclo */
+export const ganchos: {
+  vila?: (p: Player, q: QuemFala, mostra: Mostra) => Promise<boolean>;
+  /** true = seguir para os pergaminhos */
+  mestre?: (p: Player, q: QuemFala) => Promise<boolean>;
+} = {};
+
+/** quem é Mestre: a provação vem antes da loja. true = abrir a loja */
+export async function mestreDaVila(p: Player, q: QuemFala): Promise<boolean> {
+  if (falando.has(p.id)) return false;
+  const pid = p.id;
+  falando.add(pid);
+  try {
+    return (await ganchos.mestre?.(p, q)) ?? true;
+  } catch (e) {
+    log("vila: conversa do mestre interrompida", String(e));
+    return false;
+  } finally {
+    falando.delete(pid);
+  }
+}
+
 /** `mostra` só é trocada nos testes: jogador simulado não responde formulário */
 export async function falaNaVila(p: Player, q: QuemFala, mostra?: Mostra): Promise<void> {
   if (falando.has(p.id)) return;
@@ -188,6 +210,7 @@ export async function falaNaVila(p: Player, q: QuemFala, mostra?: Mostra): Promi
   falando.add(pid);
   try {
     const m: Mostra = mostra ?? ((fala, resp) => conversa(p, `${q.name}, ${PAPEL[q.role] ?? "gente da vila"}`, fala, resp, retratoNpc(RACE_BY_ID.get(q.raceId)!.idx, papelDe(q.role, q.tag))));
+    if (await ganchos.vila?.(p, q, m)) return;
     await (q.role === "missoes" ? postoDeMissoes(p, q, m) : moradorOuGuarda(p, q, m));
   } catch (e) {
     log("vila: conversa interrompida", String(e));

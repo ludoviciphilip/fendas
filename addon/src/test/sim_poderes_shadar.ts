@@ -7,7 +7,6 @@ import { getMarks } from "../combat/combat";
 import { getRT, maxMp, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { dealDamage, distXZ, health, living, log } from "../core/util";
-import { RACE_BY_ID } from "../races/defs";
 import { shadarTeste } from "../races/poderes_shadar";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -27,7 +26,6 @@ export async function palco(nome: string, raca: string, dx: number, corpo: (T: A
   const dim = world.getDimension("overworld");
   const C = { x: TEST_ZONE_X + dx + 0.5, y: 220, z: TEST_ZONE_Z + 500.5 };
   const X = Math.floor(C.x), Y = C.y, Z = Math.floor(C.z);
-  const antes = RACE_BY_ID.get(raca)!.ability2;
   const pausaAntes = capTeste.pausa;
   let parar = () => {};
   capTeste.pausa = true; // o Capitão aqui é só um chefe parado
@@ -48,7 +46,6 @@ export async function palco(nome: string, raca: string, dx: number, corpo: (T: A
     log(`ERRO [sim${nome}]`, String(x), (x as Error).stack ?? "");
   }
   capTeste.pausa = pausaAntes;
-  RACE_BY_ID.get(raca)!.ability2 = antes;
   parar();
   try {
     for (const e of dim.getEntities({ tags: ["fendas_teste"], location: C, maxDistance: 80 })) e.remove();
@@ -69,6 +66,7 @@ async function monta(nome: string, raca: string, C: Vector3, check: (n: string, 
     setClass(p, "guerreiro");
     const d = getData(p);
     d.race = raca;
+    d.poderesLivres = true; // abilitiesFor só oferece o que liberado() aceita
     for (const k of Object.keys(d.attr)) (d.attr as Record<string, number>)[k] = 20;
     return { p, s };
   };
@@ -105,7 +103,6 @@ async function monta(nome: string, raca: string, C: Vector3, check: (n: string, 
   const usa = async (id: string, guardaRecarga = false) => {
     const d = getData(p), r = getRT(p);
     mao();
-    RACE_BY_ID.get(raca)!.ability2 = id;
     d.abilSel = { ...(d.abilSel ?? {}), emblema: id };
     if (!guardaRecarga) r.cd.delete(id);
     Object.assign(r, { st: maxSt(d), mp: maxMp(d), exhaustedUntil: 0, livreEm: 0, dodgeUntil: 0 });
