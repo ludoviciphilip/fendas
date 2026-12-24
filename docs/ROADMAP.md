@@ -343,6 +343,9 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 ---
 
 ### Backlog sem versão
+- **Dungeons e estruturas maiores** (ideia do Luis, 2026-12-24, antes da 1.0): mais complexas, com mais puzzle e exploração.
+  Até a 1.0.0 não há construções do grupo a preservar: dá para refazer as atuais do zero. Ideias a discutir com ele: atalhos que
+  abrem de volta para a entrada, salas secretas, enigma próprio de cada tema, chave ou mecanismo que muda a dungeon.
 - Migrar todos os mobs (inimigos comuns, bestiário, NPCs) para o fluxo do Blockbench, depois dos chefes.
 - Mais armas por família (adagas, katanas, arcos longos), escudos com aparo.
 - Clima próprio do Arquipélago no Vibrant Visuals (depende de biomas próprios estáveis).
