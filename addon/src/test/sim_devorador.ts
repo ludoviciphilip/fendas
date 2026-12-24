@@ -90,7 +90,7 @@ async function run() {
         comeca(L, g, p);
         if (sai) await sai();
         await espera();
-        const n = conta("acerto:" + g);
+        const n = conta("acerto:" + (g === "botes" ? "bote" : g)); // os três botes contam cada salto
         check(`${g}: ${nome}`, sai ? n === 0 : n > 0, F.slice(0, 12).join(","));
       };
 
