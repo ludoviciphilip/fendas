@@ -583,7 +583,7 @@ def gen_bloco_mana():
         "components": {"minecraft:type_family": {"family": ["fendas_bloco"]}, "minecraft:collision_box": {"width": 0.8, "height": 0.8},
                        "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
                        "minecraft:damage_sensor": {"triggers": [{"deals_damage": "no"}]}, "minecraft:health": {"value": 1, "max": 1},
-                       "minecraft:fire_immune": True}}})
+                       "minecraft:fire_immune": {}}}})
     faces = lambda s: {f: {"uv": [0, 0], "uv_size": [16, 16]} for f in ("north", "south", "east", "west", "up", "down")}
     w(RP / "models/entity/bloco_mana.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
         "description": {"identifier": "geometry.fendas.bloco_mana", "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},

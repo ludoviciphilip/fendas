@@ -31,7 +31,7 @@ for nome, (vida, larg, alt) in SERES.items():
             "minecraft:movement": {"value": 0.0},
             "minecraft:knockback_resistance": {"value": 1.0},
             "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
-            "minecraft:fire_immune": True,
+            "minecraft:fire_immune": {},
             "minecraft:nameable": {"allow_name_tag_renaming": False, "always_show": False},
             "minecraft:loot": {"table": "loot_tables/empty.json"},
             "minecraft:type_family": {"family": ["fendas_companheiro"]},
