@@ -328,8 +328,16 @@ function arremessa(p: Player, e: Entity, dir: Vector3, d: number) {
     fx(dim, "fendas:shards", up(c, 0.3), { color: TERRA, count: 30, speed: 7, size: 0.18 });
     poeira(p, c, 14);
     sound(dim, "mace.heavy_smash_ground", c, 1, 0.8);
-    for (const o of enemiesNear(dim, e.location, 2.6)) if (!bateu.has(o.id)) atinge(o);
+    for (const o of enemiesNear(dim, c, 2.8)) if (!bateu.has(o.id)) atinge(o);
     if (fere(p, e, d, 40)) jorro(e, ACO, 20);
+  };
+  /** fim do voo: despenca, e o impacto só conta no chão */
+  const desce = (j: number) => {
+    if (!living(e)) return;
+    if (e.isOnGround || j >= 8) return cai();
+    para(e);
+    empurra(e, dir, 0, -0.9);
+    depois(p, 1, () => desce(j + 1));
   };
   const passo = (k: number) => {
     if (!living(e)) return;
@@ -340,7 +348,7 @@ function arremessa(p: Player, e: Entity, dir: Vector3, d: number) {
     }
     ant = { ...e.location };
     const parede = k > 1 && tapado(e, up(e.location, 0.6), em(e.location, dir.x * 1.4, 0.6, dir.z * 1.4));
-    if (parede || distXZ(e.location, de) > 8.2 || k >= 14) return cai();
+    if (parede || distXZ(e.location, de) > 8.2 || k >= 14) return desce(0);
     para(e);
     empurra(e, dir, Math.max(0.35, 1.3 - k * 0.06), k < 3 ? 0.28 : k < 6 ? 0.08 : -0.12);
     if (k % 2 === 0) vfx(dim, "fio_aco", peito(e), dir, { rola: k * 50, tam: 0.6 });
