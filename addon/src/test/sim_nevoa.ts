@@ -31,7 +31,10 @@ async function contencao() {
   await withArea(d, "simnevoa", { x: X - 32, y: Y - 2, z: Z - 32 }, { x: X + 32, y: Y + 12, z: Z + 32 }, async () => {
     try {
       await wait(20);
-      const caixa = (h0: number, h1: number, b: string) => d.fillBlocks(new BlockVolume({ x: X - 30, y: Y + h0, z: Z - 30 }, { x: X + 30, y: Y + h1, z: Z + 30 }), b);
+      // o jogo recusa mais de 32768 blocos de uma vez: uma camada por chamada
+      const caixa = (h0: number, h1: number, b: string) => {
+        for (let h = h0; h <= h1; h++) d.fillBlocks(new BlockVolume({ x: X - 30, y: Y + h, z: Z - 30 }, { x: X + 30, y: Y + h, z: Z + 30 }), b);
+      };
       caixa(0, 8, "minecraft:air");
       caixa(-1, -1, "minecraft:stone");
       capTeste.pausa = true;

@@ -192,8 +192,11 @@ export async function runSimDungeon(): Promise<void> {
             await wait(80);
             check("com gente por perto, o chefe ferido continua na luta", daSala().some((e) => e.id === velho));
             p.addEffect("slow_falling", 600, { showParticles: false });
+            p.setGameMode(GameMode.Creative); // a porta de névoa devolve quem sai; o criativo passa
+            await wait(12);
             p.teleport({ x: site.arena.x + 70, y: site.arena.y + 60, z: site.arena.z }, { dimension: dim });
             await wait(300);
+            p.setGameMode(GameMode.Survival);
             check("sem ninguém de pé, o chefe some", daSala().length === 0, String(daSala().length));
             for (let k = 0; k < 6 && !daSala().length; k++) {
               p.teleport(site.arena, { dimension: dim });

@@ -18,6 +18,7 @@ async function run() {
   let rei: Entity | undefined;
   const F = reiTeste.feitos;
   const conta = (s: string) => F.filter((x) => x === s).length;
+  let parar = () => {};
   try {
     await withArea(dim, "simrei", { x: X - 20, y: Y - 2, z: Z - 20 }, { x: X + 20, y: Y + 10, z: Z + 20 }, async () => {
       await wait(20);
@@ -29,6 +30,21 @@ async function run() {
       const r = getRT(p);
       p.addEffect("resistance", 20000, { amplifier: 3, showParticles: false });
       const cura = () => health(p)?.resetToMaxValue();
+      // de noite nascem monstros na plataforma: um golpe deles logo antes faz o jogo ignorar o do Rei
+      const fora = new Map<string, number>();
+      const varre = system.runInterval(() => {
+        for (const m of dim.getEntities({ families: ["monster"], location: { x: X, y: Y, z: Z }, maxDistance: 45 }))
+          if (!m.hasTag("fendas_teste") && !m.hasTag("fendas_boss_add")) (fora.set(m.typeId, (fora.get(m.typeId) ?? 0) + 1), m.remove());
+      }, 2);
+      const feriram: string[] = [];
+      const olho = world.afterEvents.entityHurt.subscribe((ev) => {
+        if (ev.hurtEntity.id === p.id) feriram.push(`${system.currentTick}:${ev.damageSource.damagingEntity?.typeId ?? "?"}/${ev.damageSource.cause} ${ev.damage.toFixed(1)}`);
+      });
+      parar = () => {
+        system.clearRun(varre);
+        world.afterEvents.entityHurt.unsubscribe(olho);
+        log("[simrei] intrusos:", [...fora].map(([k, n]) => `${k} x${n}`).join(", ") || "nenhum");
+      };
       reiTeste.pausa = reiTeste.semPedras = true;
       F.length = 0;
       const e = (rei = spawnMob(dim, "rei_sitiado", { x: X + 0.5, y: Y, z: Z + 0.5 }, { tag: "fendas_teste" })!);
@@ -169,7 +185,7 @@ async function run() {
       await poe(6);
       comeca(e, L, "coroa", p);
       await wait(56);
-      check("coroa: fere quem ficou perto", conta("acerto:coroa") === 1, F.join(","));
+      check("coroa: fere quem ficou perto", conta("acerto:coroa") === 1, `${F.join(",")}; a ${distXZ(p.location, e.location).toFixed(1)}, agora ${system.currentTick}, feriram ${feriram.slice(-4).join(" ")}`);
       await espera();
       await poe(12);
       comeca(e, L, "coroa", p);
@@ -221,6 +237,7 @@ async function run() {
     for (const t of ["fendas_teste", "fendas_boss_add"]) for (const e of dim.getEntities({ tags: [t], location: { x: X, y: Y, z: Z }, maxDistance: 80 })) e.remove();
     (q as unknown as { disconnect(): void })?.disconnect();
   } catch {}
+  parar();
   log(`===== SIM (rei) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
