@@ -48,6 +48,8 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Voar contra cada chefe: a resposta dele avisa antes? É justa?
 - [ ] Uma provação do seu povo, do começo ao fim, falando com o mestre da vila.
 - [ ] Trocar de povo na Oráculo: o aviso é claro?
+- [ ] Virar Fera e atravessar um portal: a aparência volta ao normal?
+- [ ] Inimigos comuns não empurram mais sem ferir.
 
 ## 1. Povo e origem (corrigido na 0.12.8)
 - [x] Ícones nítidos em 4K (Luis, 22/12).
