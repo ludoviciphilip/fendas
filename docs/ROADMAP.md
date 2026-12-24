@@ -275,6 +275,19 @@ para cada corpo. Vem antes da Magia para as animações dela já nascerem no cor
   com muito mais vida e dano).
 - Não vêm todas de início: uma no começo, as outras conforme o jogador sobe de nível e progride na própria raça.
 - Sugestão dele: ligar essa evolução às vilas das raças.
+- **Decisões do Luis (2026-12-24, madrugada):**
+  1. Evolução por nível E reputação com o próprio povo; a vila dá uma provação para cada habilidade, a última é a mais difícil.
+  2. TODAS as habilidades liberadas ficam disponíveis no Emblema (não disputam espaço com técnicas nem magias). Sem limite de duas.
+  3. Na forma de fera larga as armas: garras e golpes próprios, sem Cinzas.
+  4. Voo de uns 15 s, recarga de média para longa, LIBERADO nas arenas de chefe. É ajuda inicial: fica obsoleto quando vierem magia e
+     tecnologia de voo. Consequência: todo chefe precisa de resposta a quem voa, e a névoa tem de conter por cima.
+  5. Trocar de raça = começar do início, para a escolha ter peso. A confirmar: zera habilidades e provações da raça; nível do personagem e
+     reputação com os povos ficam.
+  6. Quem usa a própria skin também se transforma.
+- Esboço apresentado a ele (cinco por raça, uma no início): Mudapele fera, asas, forma pequena, couraça com chifres, pele-mãe; Shadar-kai Passo
+  do Véu, virar sombra, duplo, costurar a sombra do inimigo; Feérico encanto, trocar de lugar, promessa que protege aliado, cogumelos de
+  passagem; Ventano Lufada, planar, muralha contra flechas, prender no ar; Forjado sobrecarga, braço canhão ou martelo, fortaleza imóvel,
+  remontar ao cair; Herdeiro Segundo Fôlego, armadilhas, estandarte, repetir golpe visto.
 - Autorizado a fechar a 0.13 e seguir direto para a 0.14; dúvidas anotadas durante a produção e entregues no fim com a lista de testes.
 
 ## 0.15 — "Magia" (decidido com o Luis em 2026-12-23)
