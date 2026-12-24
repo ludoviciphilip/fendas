@@ -106,7 +106,7 @@ import espada_curta as _cur, machadinha as _mcd, tridente as _tri
 def _molde(G, esp): return lambda S, j, i: (esp[G[j][i]],) * 2
 
 
-for _mod, _arma, _pri in ((_cur, "espada_curta", "curta"), (_mcd, "machadinha", "curta")):
+for _mod, _arma, _pri in ((_cur, "espada_curta", "media"), (_mcd, "machadinha", "machadinha")):
     _f = _mod.FORMATO.get(_arma, _mod.FORMATO)
     _g = _mod.forma(); _g = _g[0] if isinstance(_g, tuple) else _g   # machadinha.py devolve (partes, tons)
     for _n, _m, _a in (("madeira", 0, 225), ("pedra", 0, 205), ("cobre", 150, 115), ("ferro", 150, 110), ("ouro", 200, 80), ("diamante", 60, 50), ("netherite", 130, 110)):
@@ -205,8 +205,8 @@ for _n, _item, _punho, _ponta, _eixo, _teto, _luz, _metal, _pri in (
     ("asa_osso", "asa_osso", 47, 21.0, 7.5, lambda j: 1.8, _asa, 10, "arco"),
     ("epitafio", "epitafio", 92, 29.0, 25.7, lambda j: 3.0 if j < 60 else 4.0 if j < 84 else 2.8, _espectro, 10, "primeira"),
     ("sol_morto", "sol_morto", 99, 30.8, 18.5, lambda j: 2.0 if j < 56 else 3.6, _coroa, 150, "primeira"),
-    ("rei_partido", "rei_partido", 60, 18.0, 14.5, lambda j: 1.8 if j < 44 else 3.6, _espectro, 90, "curta"),
-    ("asa_corvo", "asa_corvo", 45, 13.8, 22.5, lambda j: 2.4 if j < 28 else 2.6, _noite, 90, "curta"),
+    ("rei_partido", "rei_partido", 60, 18.0, 14.5, lambda j: 1.8 if j < 44 else 3.6, _espectro, 90, "media"),
+    ("asa_corvo", "asa_corvo", 45, 13.8, 22.5, lambda j: 2.4 if j < 28 else 2.6, _noite, 90, "machadinha"),
     ("orgao", "orgao", 72, 22.5, 11.0, lambda j: 6.0 if j < 60 else 2.4, _ambar, 200, "fogo"),
 ):
     _F2 = np.asarray(Image.open(ARTE / f"{_n}_frente.png").convert("RGBA"))
@@ -401,6 +401,8 @@ POSE1 = {
     "primeira": ((9.6, 14.6, 14.5), (-.22, .76, .6), (.8, 0, .6), 1, .95),
     "machado": ((9.6, 14.6, 14.5), (-.22, .76, .6), (.8, 0, .6), -1, .95),   # virado: o fio vai para a frente
     "curta": ((9.2, 13.2, 14.5), (-.3, .8, .5), (.8, 0, .6), 1, 1.75),
+    "media": ((9.4, 13.9, 14.5), (-.26, .78, .55), (.8, 0, .6), 1, 1.3),         # espada curta
+    "machadinha": ((9.4, 13.6, 14.5), (-.26, .78, .55), (.8, 0, .6), -1, 1.3),   # fio para a frente
     "arco": ((9, 15.5, 17), (.12, .98, .1), (-1, .1, .1), 1, .8),
     "fogo": ((8, 13.2, 11.5), (-.14, .1, 1), (-1, 0, -.14), 1, 1.15),
     "pistola": ((8.2, 14.2, 13.5), (-.16, .2, 1), (-1, 0, -.16), 1, 1.9),
