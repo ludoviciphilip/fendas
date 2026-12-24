@@ -3,6 +3,7 @@
  * Cada fase muda o que o jogador precisa fazer: ler e esquivar; não parar no lugar; escolher o alvo.
  * Usa os clipes que o modelo já tem (acao, ver enemies.ts). Cada golpe é uma linha do tempo que morre se ele cair, mudar de fase ou quebrar a postura.
  */
+import { alvoDaVez, esqueceChefe } from "./coop";
 import { Entity, Player, Vector3, system } from "@minecraft/server";
 import { chao, empurra } from "../classes/golpe_util";
 import { getMarks, hurtHooks } from "../combat/combat";
@@ -28,6 +29,7 @@ interface Luta {
   vez: number; // muda a cada golpe: passos antigos deixam de valer
   livreEm: number;
   ultimo?: Golpe;
+  alvo?: string; // de quem foi a última vez, em grupo
   recarga: Partial<Record<Golpe, number>>;
   pedraEm: number;
   guardas: string[];
@@ -520,10 +522,17 @@ export function lutaRei(e: Entity, fase: number) {
     for (const p of alvos(e, 26)) pedra(e, p);
   }
   if (t < L.livreEm || t < getMarks(e).stunUntil || reiTeste.pausa) return;
-  const g = escolhe(e, L, alvo);
-  if (g) comeca(e, L, g, alvo);
+  // em grupo, a vez muda de pessoa; se nenhum golpe alcança a sorteada, vai em quem está mais perto
+  const vez = alvoDaVez(e, alvos(e, 28).sort((a, b) => distXZ(a.location, e.location) - distXZ(b.location, e.location)), L.alvo) ?? alvo;
+  let quem = vez;
+  let g = escolhe(e, L, vez);
+  if (!g && vez.id !== alvo.id) g = escolhe(e, L, (quem = alvo));
+  if (!g) return;
+  L.alvo = quem.id;
+  comeca(e, L, g, quem);
 }
 export function morreRei(e: Entity) {
+  esqueceChefe(e.id);
   const L = lutas.get(e.id);
   if (!L) return;
   L.vez++;

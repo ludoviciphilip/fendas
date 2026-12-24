@@ -16,6 +16,7 @@ import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { registerStructureType, structureSites, forceGenerateStructure } from "./placement";
 import { spawnMob, rewardItems } from "../realm/mobs";
 import { morreRei } from "../boss/rei_sitiado";
+import { ajustaGrupo } from "../boss/coop";
 import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
 import { CUSTOM_WEAPONS } from "../build/scaling";
@@ -180,15 +181,22 @@ function bossTick() {
     try {
       chefes = d.getEntities({ tags: [bossTag(site.siteId)] }).filter(living);
     } catch {}
-    if (chefes.length && !abandonada) continue;
+    if (chefes.length && !abandonada) {
+      // amigo que chega depois também conta
+      const n = playersNear(d, site.arena, 32).filter(living).length;
+      for (const c of chefes) ajustaGrupo(c, n);
+      continue;
+    }
     if (chefes.length) {
       recolhe(site, chefes);
       continue; // quem já está na arena o encontra na próxima passada
     }
     if (!playersNear(d, site.arena, site.radius).some(living)) continue;
     const grupo = Math.max(1, playersNear(d, site.arena, 32).length);
-    const e = spawnMob(d, site.kind, site.arena, { tag: bossTag(site.siteId), hpmul: (site.hpBoost ?? 1) * (1 + 0.5 * (grupo - 1)), couraca: site.hpBoost ? 3 : undefined });
+    const e = spawnMob(d, site.kind, site.arena, { tag: bossTag(site.siteId), hpmul: site.hpBoost ?? 1, couraca: site.hpBoost ? 3 : undefined });
     if (e) {
+      e.setDynamicProperty("fendas:grupo", 1);
+      ajustaGrupo(e, grupo);
       e.addTag("fendas_boss_arena");
       log("sala de chefe: spawn", site.siteId, site.kind, "@", Math.round(site.arena.x), Math.round(site.arena.z));
     }

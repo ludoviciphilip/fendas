@@ -31,6 +31,7 @@ import "./test/sim_golpes";
 import "./test/sim_faixas";
 import "./test/sim_distancia";
 import "./test/sim_rei";
+import "./test/sim_coop";
 import "./test/sim_cinzas";
 import "./test/sim_katana";
 import "./test/sim_espadona";
