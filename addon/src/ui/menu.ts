@@ -25,6 +25,7 @@ import { ato1Text } from "../quests/ato1";
 import { activeChainLines } from "../quests/chains";
 import { notasEstrada } from "../quests/nomades";
 import { repBar } from "../races/reputation";
+import { falta, poderesDe, trocaDeRaca } from "../races/poderes";
 import { nearbySites } from "../world/placement";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
@@ -105,8 +106,7 @@ function give(p: Player, it: ItemStack) {
 // ---------------- raça: aplicar escolha ----------------
 function applyRace(p: Player, id: string) {
   const d = getData(p);
-  d.race = id;
-  markDirty(p);
+  trocaDeRaca(p, id);
   const r = getRT(p);
   const ms = maxSt(d);
   const mm = maxMp(d);
@@ -234,6 +234,16 @@ async function raceDetail(p: Player, r: RaceDef, opts: RacePickOpts): Promise<vo
 }
 
 async function confirmaPovo(p: Player, r: RaceDef, opts: RacePickOpts): Promise<void> {
+  const antes = RACE_BY_ID.get(getData(p).race);
+  if (antes && antes.id !== r.id) {
+    const res = await new Janela()
+      .title("Deixar o povo")
+      .body(`§cVocê vai deixar os ${antes.plural}.\n\n§7Os poderes liberados e as provações cumpridas com eles §cse perdem§7. Se voltar, começa do primeiro poder.\n§7Seu nível e sua reputação com os povos ficam.`)
+      .button1(`§cVirar ${r.name}`)
+      .button2("§aFicar como estou")
+      .show(p);
+    if (res.canceled || res.selection !== 0 || !p.isValid) return msg(p, "§7Você continua como está.");
+  }
   if (!opts.free && !takeItem(p, "fendas:coracao_tempestade", 1)) {
     msg(p, "§cVocê não tem mais o Coração da Tempestade.");
     return;
@@ -329,6 +339,22 @@ export async function openDiario(p: Player): Promise<void> {
   }
 }
 
+/** os cinco poderes do povo: os liberados e, nos outros, o que falta */
+export function textoPoderes(p: Player): string {
+  const lista = poderesDe(getData(p).race);
+  if (!lista.length) return "§7Escolha seu povo primeiro (use o Emblema).";
+  return lista
+    .map((q) => {
+      const resta = falta(p, q.id);
+      return resta ? `§8${q.ordem}. ${q.name}§r\n§7${q.desc}\n§c${resta}` : `§a${q.ordem}. ${q.name}§r\n§7${q.desc}\n§aNo Emblema.`;
+    })
+    .join("\n\n");
+}
+async function poderesMenu(p: Player): Promise<void> {
+  const res = await new Janela().title("Poderes do povo").body(textoPoderes(p)).button("§7Voltar").show(p);
+  if (!res.canceled) return povosMenu(p);
+}
+
 /** v0.11.8: rumores de viajantes — direção e distância aproximada dos vilarejos mais próximos. */
 function rumores(p: Player): string {
   if (p.dimension.id !== "minecraft:overworld") return "§8(Rumores de vilarejos só chegam no mundo normal.)\n\n";
@@ -352,11 +378,13 @@ function rumores(p: Player): string {
 async function povosMenu(p: Player): Promise<void> {
   const d = getData(p);
   const lines = RACES.map((r) => `${r.color}${r.name}§r\n${repBar(d.rep[r.id] ?? 0)}`);
-  await new Janela()
+  const res = await new Janela()
     .title("Povos — Reputação")
     .body(rumores(p) + lines.join("\n\n") + "\n\n§8Tiers: Desconhecido (0) · Conhecido (20) · Amigo (40) · Honrado (70) · Exaltado (100)\n§8Reputação sobe com cadeias de missões das vilas (fala com o Posto de Missões).")
     .button("§7Voltar")
+    .button("Poderes do meu povo", ICON.emblema)
     .show(p);
+  if (!res.canceled && res.selection === 1) return poderesMenu(p);
   return openDiario(p);
 }
 

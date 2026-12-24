@@ -10,6 +10,7 @@ import { applyVigor } from "../combat/state";
 import { getData, markDirty } from "../core/data";
 import { log, msg } from "../core/util";
 import { RACE_BY_ID } from "./defs";
+import { encerraForma } from "./formas";
 
 export interface Poder extends Ability {
   raca: string;
@@ -95,6 +96,7 @@ export function falta(p: Player, id: string): string | undefined {
 export function trocaDeRaca(p: Player, raca: string): void {
   const d = getData(p);
   if (d.race && d.race !== raca) {
+    encerraForma(p, "troca");
     delete d.provas;
     delete d.poderesLivres;
     if (d.abilSel) delete d.abilSel.emblema;
@@ -111,6 +113,7 @@ export function comandoPoderes(p: Player, arg = ""): void {
     d.poderesLivres = true;
     markDirty(p);
   } else if (a === "nada") {
+    encerraForma(p, "troca");
     delete d.provas;
     delete d.poderesLivres;
     markDirty(p);
