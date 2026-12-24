@@ -2329,6 +2329,153 @@
      "scale": "query.life_time * 1120 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"
     }
    }
+  },
+  "animation.fendas.vfx_luv_impacto": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.6, 1.05, math.min(1.0, query.life_time * 7.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_luv_impacto_vapor": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "rotation": [
+      0,
+      0,
+      "query.property('fendas:rola')"
+     ],
+     "scale": "math.lerp(0.6, 1.05, math.min(1.0, query.life_time * 7.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_luv_argola": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": "math.lerp(0.5, 1.1, math.min(1.0, query.life_time * 3.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_luv_argola_vapor": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": "math.lerp(0.5, 1.1, math.min(1.0, query.life_time * 3.0))"
+    }
+   }
+  },
+  "animation.fendas.vfx_luv_vapor": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "position": [
+      0,
+      "query.life_time * 12",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_luv_jato_vapor": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "gira": {
+     "rotation": [
+      0,
+      "query.life_time * 220",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_luv_engrenagem": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": "math.lerp(0.55, 1.1, math.min(1.0, query.life_time))"
+    },
+    "gira": {
+     "rotation": [
+      0,
+      0,
+      "query.life_time * query.life_time * 620"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_luv_crista": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_luv_ascende": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": [
+      "math.lerp(1.25, 0.8, math.min(1.0, query.life_time * 1.6))",
+      "1.0",
+      "math.lerp(1.25, 0.8, math.min(1.0, query.life_time * 1.6))"
+     ]
+    },
+    "a": {
+     "rotation": [
+      0,
+      "query.life_time * 150",
+      0
+     ]
+    },
+    "b": {
+     "rotation": [
+      0,
+      "query.life_time * -260",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_luv_couraca": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": "math.lerp(1.5, 1.0, math.min(1.0, query.life_time * 6.0))"
+    },
+    "a": {
+     "rotation": [
+      0,
+      "query.life_time * 140",
+      0
+     ]
+    },
+    "b": {
+     "rotation": [
+      0,
+      "query.life_time * -140",
+      0
+     ]
+    }
+   }
   }
  }
 }
