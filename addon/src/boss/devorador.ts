@@ -12,6 +12,7 @@ import { getMarks, hurtHooks } from "../combat/combat";
 import { camAtual, camOcupada, reapplyCameraMode } from "../core/camera";
 import { RGBA, add, dealDamage, distXZ, fx, health, living, log, mul, now, playersNear, showTitle, sound, sub, up } from "../core/util";
 import { alvoDaVez, esqueceChefe } from "./coop";
+import { antiaereo } from "./antiaereo";
 import { Base, CEU, abre, acerta, alvos, aviso, cancela, conta, ef, em, fecha, guinada, livre, lugar, mira, naLinha, noChao, noLeque, parado, porDistancia, rumo, safou, setAcao, sorteia, trava, umaVez, vira } from "./guardiao";
 
 const FOLHA: RGBA = [0.45, 0.85, 0.25, 1];
@@ -543,6 +544,8 @@ export function lutaDevorador(e: Entity, fase: number) {
     if (L.fase >= 2 || d > 8) e.addEffect("speed", 10, { amplifier: L.fase >= 2 ? 2 : 1, showParticles: false });
   }
   if (t < L.livreEm || devTeste.pausa) return;
+  const ar = antiaereo(e, "devorador", L); // o cipó alcança o ar
+  if (ar) return void ((L.aberto = false), (L.golpe = undefined), (L.ocupadoAte = L.livreEm = t + ar));
   const vez = alvoDaVez(e, porDistancia(e, alvos(e, 28)), L.alvo) ?? alvo;
   const g = escolhe(L, vez);
   if (!g) return;

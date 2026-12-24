@@ -14,6 +14,7 @@ import { RGBA, add, dealDamage, distXZ, fx, health, living, log, mul, norm, now,
 import { vfx } from "../core/vfx";
 import { spawnMob } from "../realm/mobs";
 import { alvoDaVez, esqueceChefe } from "./coop";
+import { antiaereo, voadores } from "./antiaereo";
 
 const ACO: RGBA = [0.78, 0.8, 0.84, 1];
 const PO: RGBA = [0.62, 0.52, 0.36, 0.85];
@@ -665,7 +666,8 @@ function cuidaArqueiro(e: Entity, L: Luta) {
     A.tiros = 0;
   }
   if (capTeste.semTiro || A.mirando || t < A.tiroEm || t < L.areiaAte) return;
-  const alvo = alvos(e, 30).find((p) => distXZ(p.location, g.location) < 28 && livre(e, up(g.location, 1.5), up(p.location, 1.2)));
+  // quem voa é o primeiro da lista do arqueiro
+  const alvo = [...voadores(e, 30), ...alvos(e, 30)].find((p) => distXZ(p.location, g.location) < 28 && livre(e, up(g.location, 1.5), up(p.location, 1.2)));
   if (alvo) atira(e, L, A, alvo);
 }
 function dispensa(L: Luta) {
@@ -789,6 +791,11 @@ export function lutaCapitao(e: Entity, fase: number) {
     if (t >= (L.recarga.aparar ?? 0) && (capTeste.semSorte || rand.next() < 0.6)) return comeca(e, L, "aparar", alvo);
   }
   if (t < L.livreEm || capTeste.pausa) return;
+  // em quem voa: o punhal; sem arqueiro e sem punhal, a areia arremessada
+  const noAr = voadores(e, 14)[0];
+  if (noAr && t >= (L.recarga.punhal ?? 0)) return comeca(e, L, "punhal", noAr);
+  const ar = noAr && !L.arq ? antiaereo(e, "capitao", L) : 0;
+  if (ar) return void ((L.aberto = false), (L.golpe = undefined), (L.ocupadoAte = L.livreEm = t + ar));
   // em grupo, a vez muda de pessoa; se nenhum golpe alcança a sorteada, vai em quem está mais perto
   const vez = alvoDaVez(e, porDistancia(e, alvos(e, 28)), L.alvo) ?? alvo;
   let quem = vez;

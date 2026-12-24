@@ -14,6 +14,7 @@ import { RGBA, add, dealDamage, distXZ, fx, health, living, log, mul, norm, now,
 import { Vfx, vfx } from "../core/vfx";
 import { VFX_DURA } from "../core/vfx_dados";
 import { alvoDaVez, esqueceChefe } from "./coop";
+import { antiaereo } from "./antiaereo";
 
 // ================================ base das lutas ================================
 export const CEU: Vector3 = { x: 0, y: 0, z: 1 };
@@ -719,6 +720,8 @@ export function lutaGuardiao(e: Entity, fase: number) {
     if (L.fase >= 2 || d > 8) e.addEffect("speed", 10, { amplifier: L.fase >= 2 ? 2 : 1, showParticles: false });
   }
   if (t < L.livreEm || guaTeste.pausa) return;
+  const ar = antiaereo(e, "guardiao", L); // gelo que pesa nas asas
+  if (ar) return void ((L.aberto = false), (L.golpe = undefined), (L.ocupadoAte = L.livreEm = t + ar));
   const vez = alvoDaVez(e, porDistancia(e, alvos(e, 28)), L.alvo) ?? alvo;
   const g = escolhe(L, vez);
   if (!g) return;
