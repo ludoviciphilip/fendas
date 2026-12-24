@@ -491,7 +491,7 @@ ABILITIES.set("soco_vapor", {
         try {
           if (engrenagem?.isValid) engrenagem.teleport(q);
         } catch {}
-        if (k % 6 === 2) vfx(dim, "luv_vapor", em(q, -dir.x * 0.5, 0.1, -dir.z * 0.5), dir, { tam: 0.5 + k * 0.02 });
+        if (k % 6 === 2 && k < 18) vfx(dim, "luv_vapor", em(q, -dir.x * 0.5, 0.1, -dir.z * 0.5), dir, { tam: 0.5 + k * 0.02 });
         fx(dim, "fendas:smoke", q, { color: VAPOR, count: 2 + (k >> 2), radius: 0.25, size: 0.3, speed: 0.8 });
         fx(dim, "fendas:mote", q, { color: CIANO, count: 1 + (k >> 2), radius: 0.3, size: 0.06 + k * 0.004, speed: 0.3 });
         if (k % 4 === 0) sound(dim, "random.fizz", q, 0.4, 0.8 + k * 0.04);
@@ -501,6 +501,9 @@ ABILITIES.set("soco_vapor", {
       const { dir, alvo } = rumo(p);
       const boca = em(p.location, dir.x * 1.2, 1.2, dir.z * 1.2);
       const L = frente(p, dir, 7.2, 0.78, alvo);
+      try {
+        if (engrenagem?.isValid) engrenagem.remove();
+      } catch {}
       vfx(dim, "luv_jato_vapor", boca, dir, { tam: 1 });
       vfx(dim, "luv_impacto_vapor", boca, dir, { tam: 1.7 });
       [1.2, 3.2, 5.4].forEach((r, i) => depois(p, 1 + i * 2, () => vfx(dim, "luv_argola_vapor", em(boca, dir.x * r, 0, dir.z * r), dir, { tam: 0.8 + i * 0.45 })));
@@ -514,7 +517,7 @@ ABILITIES.set("soco_vapor", {
       sound(dim, "random.fizz", p.location, 1, 0.5);
       L.forEach((e, i) => {
         if (!fere(p, e, i ? d * 0.6 : d, i ? 25 : 55)) return;
-        if (i < 2) vfx(dim, "luv_impacto_vapor", em(e.location, -dir.x * 0.45, 1.1, -dir.z * 0.45), dir, { tam: i ? 0.7 : 1.3 });
+        if (!i) vfx(dim, "luv_impacto_vapor", em(e.location, -dir.x * 0.45, 1.1, -dir.z * 0.45), dir, { tam: 1.3 });
         jorro(e, i ? ACO : CIANO, i ? 10 : 24);
         if (!pesado(e)) system.run(() => living(e) && empurra(e, norm(sub(e.location, p.location)), i ? 0.7 : 1.3, 0.35));
       });
