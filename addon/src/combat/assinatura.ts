@@ -304,6 +304,13 @@ export function cortaOAr(p: Player, act: string, item: string | undefined, impac
   const g = act.slice(act.indexOf("_") + 1);
   const grande = /^(fin|heavy|charged)$/.test(g);
   const enc = a ? undefined : corteDe(p);
+  if (act.startsWith("gl_")) {
+    // soco: sempre para a frente do punho, nunca um corte
+    const f = frente(p), d = enc ? 0.6 : 0.95;
+    const qual = a ? (a.estocada ?? "broca_aco") : enc ? enc.estocada : grande ? "broca_aco" : "luv_impacto";
+    vfx(p.dimension, qual, em(p.location, f.x * d, 1.2, f.z * d), f, { tam: enc ? enc.tam(grande) * 1.8 : grande ? 0.62 : 0.42 });
+    return;
+  }
   if (act.startsWith("f_") || (!a && !grande && !enc)) return;
   const c = BLADE[act];
   const k = impacto - 1;

@@ -2,7 +2,7 @@
 """v0.6 — gera src/combat/blade_paths.ts: posição do cabo e da ponta da arma a cada tick (20/s) de cada golpe
 e de cada postura, em (direita, cima, frente) blocos relativos aos pés do jogador. O rastro e a aura de
 encantamento usam isso para seguir a lâmina de verdade. Rodar depois de gen_player_anims.py."""
-import json, os, sys
+import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anim_eval as ae
 from lamina import CABO, PONTA, lamina_e_braco
@@ -11,6 +11,19 @@ from gen_impacto import PARADA
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = json.load(open(os.path.join(HERE, "..", "RP/animations/fendas_player_acts.animation.json")))["animations"]
+
+
+def terceira(o):
+    """canais que mudam em 1ª pessoa vêm como 'v.is_first_person ? 0.0 : (x)': o caminho da arma é o da 3ª"""
+    if isinstance(o, dict):
+        return {k: terceira(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [terceira(v) for v in o]
+    m = re.fullmatch(r"v\.is_first_person \? [-\d.]+ : \(?(-?[\d.]+)\)?", o) if isinstance(o, str) else None
+    return float(m[1]) if m else o
+
+
+A = {k: terceira(v) for k, v in A.items()}
 out = {}
 for full, anim in A.items():
     name = full.split(".")[-1]

@@ -61,6 +61,7 @@ const light = (c: RGBA): RGBA => [c[0] + (1 - c[0]) * 0.55, c[1] + (1 - c[1]) * 
 
 /** v0.6: fita que segue a lâmina de verdade (blade_paths.ts) + partículas do encantamento */
 export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
+  if (act.startsWith("gl_")) return; // o soco não tem lâmina: quem desenha é cortaOAr
   const path = BLADE[act];
   if (!path || act.startsWith("f_")) return legacyTrail(p, act, color, big);
   let main: ItemStack | undefined;
