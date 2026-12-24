@@ -66,6 +66,37 @@ export const POVOS_CORPO: Record<string, PovoCorpo> = {
       "Lua partida"
     ]
   },
+  "mudapele": {
+    "n": 3,
+    "nome": "Mudapele",
+    "peles": [
+      "Pardo",
+      "Castanho",
+      "Ruivo",
+      "Cinza",
+      "Breu"
+    ],
+    "rostos": [
+      "Cervo",
+      "Lobo",
+      "Carneiro",
+      "Raposa"
+    ],
+    "olhos": [
+      "Âmbar",
+      "Brasa",
+      "Folha",
+      "Geada",
+      "Lua"
+    ],
+    "tatuagens": [
+      "Nenhuma",
+      "Pintura do rio",
+      "Garra vermelha",
+      "Sol de ocre",
+      "Noite sem lua"
+    ]
+  },
   "feerico": {
     "n": 4,
     "nome": "Feérico",
@@ -127,6 +158,37 @@ export const POVOS_CORPO: Record<string, PovoCorpo> = {
       "Corrente de ar",
       "Testa do vento",
       "Plumas"
+    ]
+  },
+  "forjado": {
+    "n": 6,
+    "nome": "Forjado",
+    "peles": [
+      "Pedra",
+      "Ardósia",
+      "Cobre novo",
+      "Cobre oxidado",
+      "Arenito"
+    ],
+    "rostos": [
+      "Sentinela",
+      "Grade",
+      "Cristal",
+      "Musgoso"
+    ],
+    "olhos": [
+      "Brisa",
+      "Âmbar",
+      "Jade",
+      "Violeta",
+      "Brasa"
+    ],
+    "tatuagens": [
+      "Nenhuma",
+      "Vigília",
+      "Elos",
+      "Ventos",
+      "Sementes"
     ]
   }
 };
