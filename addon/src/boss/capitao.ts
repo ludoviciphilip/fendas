@@ -220,11 +220,10 @@ function voo(L: Luta, fonte: Entity, de: Vector3, dir: Vector3, vel: number, dan
     try {
       const q = add(pos, mul(dir, vel));
       const parede = dim.getBlockFromRay(pos, dir, { maxDistance: Math.max(1, vel), includePassableBlocks: false, includeLiquidBlocks: false });
-      if (++k > 30 || (parede && !vago(parede.block))) {
-        if (capTeste.fala) log("[voo]", oque, "parou no passo", k, parede?.block.typeId ?? "longe demais", "em", f3(pos), "de", f3(de), "rumo", f3(dir), "| jogadores", playersNear(dim, pos, 30).map((x) => f3(x.location)).join(" ; "));
-        return fim();
-      }
+      // quem está antes da parede é atingido primeiro: a flecha que chega aos pés já encostaria no chão
+      const ate = parede && !vago(parede.block) ? Math.hypot(parede.faceLocation.x + parede.block.location.x - pos.x, parede.faceLocation.y + parede.block.location.y - pos.y, parede.faceLocation.z + parede.block.location.z - pos.z) / vel : 9;
       for (const f of [0.34, 0.67, 1]) {
+        if (f > ate + 0.2) break;
         const m = add(pos, mul(dir, vel * f));
         const p = playersNear(dim, up(m, -1), 2.2).find((x) => living(x) && distXZ(x.location, m) < 0.7 && m.y > x.location.y - 0.2 && m.y < x.location.y + 2.1);
         if (p) {
@@ -232,6 +231,10 @@ function voo(L: Luta, fonte: Entity, de: Vector3, dir: Vector3, vel: number, dan
           if (capTeste.fala) log("[voo]", oque, "chegou", foi, "espera", (L.bruto.get(p.id) ?? 0) - now(), "esquiva", getRT(p).dodgeUntil - now());
           return fim();
         }
+      }
+      if (++k > 30 || ate < 1) {
+        if (capTeste.fala) log("[voo]", oque, "parou no passo", k, parede?.block.typeId ?? "longe demais", "em", f3(pos), "de", f3(de), "rumo", f3(dir), "| jogadores", playersNear(dim, pos, 30).map((x) => f3(x.location)).join(" ; "));
+        return fim();
       }
       pos = q;
       if (bola?.isValid) bola.teleport(q);

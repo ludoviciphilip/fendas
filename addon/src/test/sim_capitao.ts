@@ -182,8 +182,13 @@ async function run() {
         e.teleport(C);
       }
       comeca(e, L, "investida", p);
+      let fundo = 99;
+      for (let i = 0; i < 28; i++) {
+        await wait(1);
+        if (Math.abs(e.location.x - X) < 3.4) fundo = Math.min(fundo, e.location.z - Z); // depois ele pode dar a volta andando
+      }
+      check("investida: para na parede", fundo > -1.1 && e.location.y < Y + 1.5, `z ${fundo.toFixed(2)}`);
       await espera();
-      check("investida: para na parede", e.location.z > Z - 1.4 && e.location.y < Y + 1.5, `z ${(e.location.z - Z).toFixed(1)}`);
       caixa(-3, 0, -2, 3, 3, -2, "minecraft:air");
       await poe(3);
       e.teleport({ x: X + 0.5, y: Y, z: Z - 16.5 }, { facingLocation: { x: X + 0.5, y: Y, z: Z - 20 } });
@@ -255,9 +260,15 @@ async function run() {
       F.length = 0;
       const de = { ...A!.posto };
       capTeste.fala = true;
+      const trilha: string[] = [];
+      const doeu = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === p.id && trilha.push(`FERIDO por ${ev.damageSource.damagingEntity?.typeId ?? "?"}/${ev.damageSource.cause} ${ev.damage.toFixed(1)}`)));
+      const passos = system.runInterval(() => trilha.push(`${(p.location.x - X).toFixed(1)},${(p.location.y - Y).toFixed(1)},${(p.location.z - Z).toFixed(1)} cap ${distXZ(p.location, e.location).toFixed(1)}`), 6);
       for (let i = 0; i < 60 && !conta("arqueiro mudou"); i++) (await wait(4), cura());
       await wait(16);
       capTeste.fala = false;
+      system.clearRun(passos);
+      world.afterEvents.entityHurt.unsubscribe(doeu);
+      log("[voo] parado?", trilha.join(" | "));
       check("flecha: fere quem fica parado", conta("acerto:flecha") > 0, F.join(","));
       check("muda de telhado depois de dois tiros", conta("flecha") === 2 && conta("arqueiro mudou") === 1 && distXZ(A!.e.location, de) > 3 && A!.e.location.y >= Y + 3, F.join(","));
       F.length = 0;
