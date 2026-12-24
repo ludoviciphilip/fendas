@@ -1,8 +1,8 @@
 """Cobre, 'o Artesão': elmo de balde rebitado com duas grades, peitoral de meias placas parafusadas, ombro remendado e couro escuro."""
 from kit import *
 
-COBRE, CLARO, FUNDO = "bd673e", "cc764a", "a65532"      # cobre avermelhado: nunca puxar para o amarelo (ouro)
-VERDE, VERDE_E = "649886", "487467"                     # azinhavre, só em bordas e juntas
+COBRE, CLARO, FUNDO = "cf7544", "de8852", "b8623a"      # cobre avermelhado: nunca puxar para o amarelo (ouro)
+VERDE, VERDE_E = "62a893", "46806f"                     # azinhavre, só em bordas e juntas
 COURO, COURO_E, TIRA = "46291d", "341f17", "5e3a28"
 ESCURO = "1c100b"
 
@@ -70,9 +70,9 @@ def tira(h=COURO, rebite=False):
 def grade(f, u, v, W, H):
     """grade quadrada preta: 3 x 4 furos entre barras finas e escuras, moldura de cobre"""
     if f != "north": return hexc("4a2316")
-    if u in (0, W - 1) or v in (0, H - 1): return hexc("7a3c24")
+    if u in (0, W - 1) or v in (0, H - 1): return hexc("9a5230")
     if u % 2 == 1 and v % 2 == 1: return hexc("050202")
-    return hexc("4c2618" if v < H // 2 else "3f1e13")
+    return hexc("95502f" if v < H // 2 else "804326")
 
 
 def com_desenho(base, faces, pontos, cor, luz=None):
