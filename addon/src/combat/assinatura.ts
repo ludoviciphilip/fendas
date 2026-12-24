@@ -7,6 +7,7 @@ import { Player, Vector3, system } from "@minecraft/server";
 import { RGBA, basisFromYaw, fx, log, norm, sound } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
 import { BLADE } from "./blade_paths";
+import { corteDe } from "./encantos";
 import type { Draw } from "./weaponfx";
 
 interface Assinatura {
@@ -253,12 +254,14 @@ export const ASSINATURA: Record<string, Assinatura> = {
 /**
  * O corte desenhado de cada golpe, na inclinação em que a lâmina passa (BLADE, por tick).
  * Especiais: fio nos leves e corte largo nos grandes. Comuns: só um fio de aço nos grandes, para não poluir.
+ * Comum encantada: o corte do encantamento (encantos.ts) em todo golpe.
  */
 export function cortaOAr(p: Player, act: string, item: string | undefined, impacto: number) {
   const a = ASSINATURA[item ?? ""];
   const g = act.slice(act.indexOf("_") + 1);
   const grande = /^(fin|heavy|charged)$/.test(g);
-  if (act.startsWith("f_") || (!a && !grande)) return;
+  const enc = a ? undefined : corteDe(p);
+  if (act.startsWith("f_") || (!a && !grande && !enc)) return;
   const c = BLADE[act];
   const k = impacto - 1;
   if (!c || k < 2 || k >= c.length) return;
@@ -270,13 +273,15 @@ export function cortaOAr(p: Player, act: string, item: string | undefined, impac
     const f = frente(p);
     if (v.x * l.x + v.y * l.y + v.z * l.z > 0.68) {
       // estocada: o ar gira em volta da ponta
-      const e = a ? a.estocada : ("broca_aco" as const);
-      if (e) vfx(p.dimension, e, em(p.location, f.x * 1.3, 1.15, f.z * 1.3), f, { tam: grande ? 0.62 : 0.36 });
+      const e = a ? a.estocada : (enc?.estocada ?? ("broca_aco" as const));
+      // a do encantamento é a própria aura deitada para a frente, saindo da mão
+      const d = enc ? 0.6 : 1.3;
+      if (e) vfx(p.dimension, e, em(p.location, f.x * d, 1.15, f.z * d), f, { tam: enc ? enc.tam(grande) * 1.8 : grande ? 0.62 : 0.36 });
       return;
     }
     // o plano do corte contém as duas: a normal dele dá a inclinação (0 = deitado da direita para a esquerda, 90 = de cima para baixo)
     const rola = (Math.atan2(v.z * l.y - v.y * l.z, v.z * l.x - v.x * l.z) * 180) / Math.PI;
-    vfx(p.dimension, a ? (grande ? a.corte : a.fio) : "fio_aco", em(p.location, f.x * 0.3, 1.1, f.z * 0.3), f, { rola, tam: a ? (grande ? 1.05 : 0.85) : 0.85 });
+    vfx(p.dimension, a ? (grande ? a.corte : a.fio) : (enc?.qual ?? "fio_aco"), em(p.location, f.x * 0.3, 1.1, f.z * 0.3), f, { rola, tam: a ? (grande ? 1.05 : 0.85) : (enc?.tam(grande) ?? 0.85) });
   } catch (e) {
     log("corte desenhado falhou", act, String(e));
   }

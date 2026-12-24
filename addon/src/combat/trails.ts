@@ -67,11 +67,10 @@ export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
   try {
     main = p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
   } catch {}
-  const { st, lvl } = weaponStyle(main);
+  const { st } = weaponStyle(main);
   const ass = ASSINATURA[main?.typeId ?? ""];
-  const col: RGBA = st?.color ?? ass?.cor ?? color;
+  const col: RGBA = ass?.cor ?? st?.color ?? color; // a arma especial mantém a própria cor
   const core = light(col);
-  const strength = 1 + 0.12 * Math.min(5, lvl) + (big ? 0.25 : 0);
   const lerp6 = (a: number[], b: number[], f: number) => a.map((v, i) => v + (b[i] - v) * f);
   // v0.11.4: clipes do Blockbench usam só o corte principal (60 Hz); os demais, a trajetória por tick
   const segs: [number, number[], number[]][] = [];
@@ -106,11 +105,8 @@ export function swingTrail(p: Player, act: string, color: RGBA, big: boolean) {
         fx(dim, "fendas:streak", tip, { color: core, dir: tan, radius: len, size: big ? 0.07 : 0.045, life: big ? 0.24 : 0.17 });
         fx(dim, "fendas:streak", add(base, mul(sub3(tip, base), 0.86)), { color: [col[0], col[1], col[2], big ? 0.45 : 0.3], dir: tan, radius: len * 0.9, size: big ? 0.15 : 0.1, life: big ? 0.18 : 0.12 });
         if (ass && big && Math.random() < 0.5) ass.aura(draw, tip);
-        if (st) {
-          for (const f of [0.8]) st.along(draw, add(base, mul(sub3(tip, base), f)), strength, true);
-          if (st.edge) st.edge(draw, add(tip, mul(sub3(tip, base), 0.12)), tan, big);
-          if (sub === 1) flash(dim, tip, big ? 14 : 11, 3);
-        }
+        // o material do encantamento vem na malha do corte (encantos.ts); aqui só o clarão
+        if (st && sub === 1) flash(dim, tip, big ? 14 : 11, 3);
       }
     };
     system.runTimeout(() => passo(), k);
