@@ -11,6 +11,7 @@ import { ABILITIES } from "../classes/abilities";
 import { makeScroll, SKILLS } from "../build/memory";
 import { registerBossSite, registerDiscoverySite, registerRestoreHandler, recordChest, clearStaleSitesNear, resetChestCount } from "./dungeons";
 import { buildLayout } from "./estruturas";
+import { registraForma, type Forma } from "../boss/nevoa";
 import { acenderVila, reforcarLuzes } from "./atmosfera";
 import { MARCOS, VILA_LAYOUTS, type Marco } from "./vila_layouts";
 
@@ -22,7 +23,8 @@ interface Estrutura {
   /** marcação dos inimigos comuns */
   tag: string;
   plantas: [string, number][];
-  boss?: { kind: string; label: string; radius: number };
+  /** nevoa = o espaço que a porta de névoa tranca (medido nas peças; ver docs/CHEFES.md) */
+  boss?: { kind: string; label: string; radius: number; nevoa: (center: Vector3, arena: Vector3) => Forma };
   /** itens do baú i (0 = o melhor, primeiro da lista de marcos) */
   saque: (r: R, i: number) => ItemStack[];
   /** inimigo do posto i; alto = está em cima de torre ou muralha */
@@ -48,7 +50,13 @@ export const ESTRUTURAS: Record<string, Estrutura> = {
     label: "Castelo em Ruínas",
     tag: "fendas_castle_mob",
     plantas: [["minecraft:short_grass", 5], ["minecraft:fern", 3], ["minecraft:deadbush", 1]],
-    boss: { kind: "rei_sitiado", label: "O Rei Sitiado (Castelo em Ruínas)", radius: 11 },
+    boss: {
+      kind: "rei_sitiado",
+      label: "O Rei Sitiado (Castelo em Ruínas)",
+      radius: 11,
+      // salão redondo em volta do posto do Rei: parede a 12~13,5 blocos, saída a leste logo depois
+      nevoa: (_c, a) => ({ t: "circulo", x: a.x, z: a.z, r: 13, y0: a.y - 4, y1: a.y + 20, chao: a.y }),
+    },
     saque: (r, i) =>
       i === 0
         ? [item("fendas:pena_celeste", 12 + r.int(0, 10)), item("minecraft:diamond", r.int(1, 3)), item("minecraft:gold_ingot", r.int(3, 7))]
@@ -63,7 +71,16 @@ export const ESTRUTURAS: Record<string, Estrutura> = {
     label: "Forte de Bandidos",
     tag: "fendas_fort_mob",
     plantas: [["minecraft:short_grass", 6], ["minecraft:deadbush", 1]],
-    boss: { kind: "capitao_bandido", label: "Capitão Bandido (Forte de Bandidos)", radius: 7 },
+    boss: {
+      kind: "capitao_bandido",
+      label: "Capitão Bandido (Forte de Bandidos)",
+      radius: 7,
+      // o pátio murado inteiro: blocos livres de -16 a +16 do centro; o portão (z = -17) fica de fora. As peças não giram por sítio.
+      nevoa: (c, a) => {
+        const x = Math.round(c.x - 0.5), z = Math.round(c.z - 0.5);
+        return { t: "caixa", x0: x - 16, x1: x + 17, z0: z - 16, z1: z + 17, y0: a.y - 4, y1: a.y + 30, chao: a.y };
+      },
+    },
     saque: (r) => [item("fendas:pena_celeste", 3 + r.int(0, 4)), item("minecraft:arrow", 8 + r.int(0, 8)), item("minecraft:iron_ingot", r.int(1, 3))],
     guarda: bandido,
     regionSize: 1200,
@@ -102,7 +119,11 @@ const meio = (p: Vector3): Vector3 => ({ x: p.x + 0.5, y: p.y, z: p.z + 0.5 });
 
 function registrar(E: Estrutura, center: Vector3, siteId: string) {
   const boss = MARCOS[E.arte].boss;
-  if (E.boss && boss) registerBossSite({ siteId, kind: E.boss.kind, label: E.boss.label, arena: meio(marcoPos(center, boss)), radius: E.boss.radius });
+  if (E.boss && boss) {
+    const arena = meio(marcoPos(center, boss));
+    registerBossSite({ siteId, kind: E.boss.kind, label: E.boss.label, arena, radius: E.boss.radius });
+    registraForma(siteId, E.boss.nevoa(center, arena));
+  }
   registerDiscoverySite(siteId, E.label, { ...center });
 }
 

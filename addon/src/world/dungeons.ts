@@ -19,6 +19,7 @@ import { morreRei } from "../boss/rei_sitiado";
 import { morreCapitao } from "../boss/capitao";
 import { morreCleriga } from "../boss/cleriga";
 import { ajustaGrupo } from "../boss/coop";
+import { abreNevoa, esqueceArena, vigiaArena } from "../boss/nevoa";
 import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
 import { CUSTOM_WEAPONS } from "../build/scaling";
@@ -111,7 +112,10 @@ export function registerDiscoverySite(id: string, label: string, center: Vector3
 export function clearStaleSitesNear(center: Vector3, radius: number): void {
   const d = dim();
   for (const [id, site] of [...bossSites]) {
-    if (Math.hypot(site.arena.x - center.x, site.arena.z - center.z) <= radius) bossSites.delete(id);
+    if (Math.hypot(site.arena.x - center.x, site.arena.z - center.z) <= radius) {
+      bossSites.delete(id);
+      esqueceArena(id);
+    }
   }
   for (const [id, site] of [...discoverySites]) {
     if (Math.hypot(site.center.x - center.x, site.center.z - center.z) <= radius) discoverySites.delete(id);
@@ -155,6 +159,7 @@ const LUTA_ESPERA = 200; // 10 s
 /** último tick com alguém de pé por perto; ausente = o mundo acabou de abrir, a luta antiga não vale mais */
 const comGente = new Map<string, number>();
 function recolhe(site: BossSite, chefes: Entity[]) {
+  abreNevoa(site.siteId, "luta desfeita");
   for (const e of chefes) {
     fx(e.dimension, "fendas:smoke", { ...e.location, y: e.location.y + 1.2 }, { color: [0.12, 0.1, 0.14, 0.9], count: 26, radius: 1.2, size: 1, speed: 0.7 });
     morreRei(e);
@@ -164,6 +169,11 @@ function recolhe(site: BossSite, chefes: Entity[]) {
   }
   for (const g of dim().getEntities({ tags: ["fendas_boss_add"], location: site.arena, maxDistance: LUTA_RAIO })) g.remove();
   log("sala de chefe: ninguém de pé, luta desfeita", site.siteId);
+}
+
+/** a porta de névoa (boss/nevoa.ts) acompanha o chefe deste lugar */
+function nevoa(site: BossSite, chefe: Entity) {
+  vigiaArena({ siteId: site.siteId, centro: site.arena, raio: site.radius, chefe, limites: limitesDaArena(site.siteId), porta: portaDaArena(site.siteId) });
 }
 
 function bossTick() {
@@ -191,6 +201,7 @@ function bossTick() {
       // amigo que chega depois também conta
       const n = playersNear(d, site.arena, 32).filter(living).length;
       for (const c of chefes) ajustaGrupo(c, n);
+      nevoa(site, chefes[0]);
       continue;
     }
     if (chefes.length) {
@@ -204,6 +215,7 @@ function bossTick() {
       e.setDynamicProperty("fendas:grupo", 1);
       ajustaGrupo(e, grupo);
       e.addTag("fendas_boss_arena");
+      nevoa(site, e);
       log("sala de chefe: spawn", site.siteId, site.kind, "@", Math.round(site.arena.x), Math.round(site.arena.z));
     }
   }
