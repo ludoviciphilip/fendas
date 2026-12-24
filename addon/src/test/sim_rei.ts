@@ -117,6 +117,7 @@ async function run() {
       // ---- brecha: dano maior na recuperação ----
       await poe(10);
       const tira = async () => {
+        L.aberto = false; // na brecha ele sofre 25% a mais, e a conta sairia errada
         const h0 = health(e)!.currentValue;
         dealDamage(e, 10, p, "magic", "arcano");
         await wait(1);
