@@ -4,32 +4,58 @@ export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; m
   "couro": {
     "n": 1,
     "nome": "Couro",
-    "mc": "leather"
+    "mc": "leather",
+    "fem": [
+      29
+    ]
   },
   "malha": {
     "n": 2,
     "nome": "Malha",
-    "mc": "chainmail"
+    "mc": "chainmail",
+    "fem": [
+      30
+    ]
   },
   "ferro": {
     "n": 3,
     "nome": "Ferro",
-    "mc": "iron"
+    "mc": "iron",
+    "fem": [
+      31
+    ]
   },
   "ouro": {
     "n": 4,
     "nome": "Ouro",
-    "mc": "golden"
+    "mc": "golden",
+    "fem": [
+      32
+    ]
   },
   "diamante": {
     "n": 5,
     "nome": "Diamante",
-    "mc": "diamond"
+    "mc": "diamond",
+    "fem": [
+      33
+    ]
   },
   "netherite": {
     "n": 6,
     "nome": "Netherite",
-    "mc": "netherite"
+    "mc": "netherite",
+    "fem": [
+      34
+    ]
+  },
+  "cobre": {
+    "n": 28,
+    "nome": "Cobre",
+    "mc": "copper",
+    "fem": [
+      35
+    ]
   },
   "rei_sitiado": {
     "n": 7,

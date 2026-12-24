@@ -38,7 +38,11 @@ ESPECIAIS = {
 }
 # cortes femininos (art/armaduras/<id>_f.py): só desenho; item, proteção e habilidade são os do conjunto. Número também nunca muda
 FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedral_f": 20, "inverno_f": 21, "dragao_f": 22, "cacador_f": 23,
-             "pistoleiro_f": 24, "colosso_f": 25, "rei_sitiado_f": 26, "rei_sitiado_2_f": 27}
+             "pistoleiro_f": 24, "colosso_f": 25, "rei_sitiado_f": 26, "rei_sitiado_2_f": 27,
+             # as comuns (28 é o cobre, em COMUNS)
+             "couro_f": 29, "malha_f": 30, "ferro_f": 31, "ouro_f": 32, "diamante_f": 33, "netherite_f": 34, "cobre_f": 35}
+# os cortes comuns são de calça e abas curtas: cada lado acompanha a perna, com a passada inteira
+kit.SAIA_CURTA |= {f"{i}_f" for i in COMUNS}
 # graus: o máximo que a perna abre dentro de cada vestido longo ; o pano abre junto (kit.faixas)
 PASSO = {"rosa_negra_f": 15, "samurai_lua_f": 15, "sol_morto_f": 12, "catedral_f": 16, "inverno_f": 15, "dragao_f": 14, "pistoleiro_f": 15, "colosso_f": 15, "rei_sitiado_f": 13, "rei_sitiado_2_f": 14}
 CAPA_LONGA = ("sol_morto_f", "rei_sitiado_f")
