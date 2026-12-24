@@ -37,6 +37,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_corrente.py >/dev/null  # v0.11.16: corrente que conecta no que está pendurado e nos postes
 /usr/bin/python3 scripts/gen_race_parts.py RP >/dev/null  # v0.10: peças de raça no modelo (opção B)
 /usr/bin/python3 scripts/gen_armaduras.py >/dev/null  # v0.13.36: armaduras (depois do gen_race_parts)
+/usr/bin/python3 scripts/gen_corpos.py >/dev/null  # v0.14: corpo do Fendas (depois do gen_armaduras)
 /usr/bin/python3 scripts/gen_cabelos.py >/dev/null  # v0.13.43: cabelos 3D (depois do gen_armaduras)
 /usr/bin/python3 scripts/gen_luvas.py >/dev/null  # v0.13.48: luvas no corpo e punho que cerra (depois do gen_cabelos)
 /usr/bin/python3 scripts/gen_aureolas.py >/dev/null  # v0.13.44: luz das auréolas (depois do gen_cabelos)
