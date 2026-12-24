@@ -404,7 +404,9 @@ world.afterEvents.entityHurt.subscribe((ev) => {
     try {
       const daLuta = (e: Entity) => e.id === A.v.chefe.id || (e.isValid && e.hasTag("fendas_boss_add") && contem(A.forma, e.location, 4));
       const jogadorDaqui = (e: Entity) => e.typeId === "minecraft:player" && (A.dentro.has(e.id) || contem(A.forma, e.location, 1));
-      if ((daLuta(ferido) && jogadorDaqui(autor)) || (daLuta(autor) && jogadorDaqui(ferido))) {
+      // o ataque nativo dos ajudantes dá zero: encostar em alguém não é luta, e manteria a névoa fechada à toa
+      if ((daLuta(ferido) && jogadorDaqui(autor)) || (ev.damage > 0 && daLuta(autor) && jogadorDaqui(ferido))) {
+        if (A.esperaDano) log("névoa: a luta voltou", autor.typeId, ev.damageSource.cause, ev.damage.toFixed(2), "em", ferido.typeId);
         A.ultimoDano = now();
         A.esperaDano = false;
       }
