@@ -40,4 +40,16 @@ Uma por habilidade da 2ª à 5ª, dada pelo mestre da vila daquele povo, com a v
 A 5ª é a mais difícil. Escrita depois das habilidades prontas.
 
 ## Dúvidas para o Luis
-(anotar aqui durante a produção)
+1. A 5ª habilidade pede nível 30, e o limite é 20 até derrotar a Zéfira. Fica como prêmio de fim de jogo?
+2. O Laço de Espinhos, que o Feérico tinha desde o começo, agora precisa ser conquistado. Confirma?
+3. Voando, armas e arco continuam liberados. Mantém?
+4. A vida extra da Fera e da pele-mãe é um escudo que não se cura. Serve?
+5. Virar Sombra protege até de golpe grande de chefe, porque não se pode atacar. Mantém?
+6. As rodas de cogumelos somem se quem plantou morrer. Mantém?
+7. Corpo Shadar-kai: criador já sugere cabelo prata? Corrente no peito e faixas ficam?
+8. Trocar de raça mantém nível e reputação. Confirma?
+9. Guardião e Devorador: seis golpes para sair de dentro, digestão não mata, cuspe pode matar. Está justo?
+
+## Limites conhecidos
+- Prova da vila ainda não existe: poderes 2 a 5 só com `/fendas:poderes tudo`.
+- Pele miúda e porte do corpo não mudam a caixa de acerto. Virar Sombra não desliga a colisão. O duplo é só efeito.
