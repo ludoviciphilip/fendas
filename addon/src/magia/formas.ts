@@ -11,13 +11,16 @@ import { COL, RGBA, add, alive, dealDamage, enemiesNear, fx, living, log, mul, n
 import type { Tipo } from "../realm/afinidades";
 import { Elemento, atinge } from "./estados";
 
-export type Dominio = "fogo" | "agua" | "gelo" | "raio";
-export const DOMINIOS: Record<Dominio, { elemento: Elemento; tipo: Tipo; cor: RGBA }> = {
+export type Dominio = "fogo" | "agua" | "gelo" | "raio" | "luz" | "sombra";
+export const DOMINIOS: Record<Dominio, { elemento?: Elemento; tipo: Tipo; cor: RGBA }> = {
   fogo: { elemento: "fogo", tipo: "fogo", cor: COL.fogo },
   // as afinidades não têm água: ela fere como magia neutra
   agua: { elemento: "agua", tipo: "arcano", cor: [0.3, 0.6, 1, 0.9] },
   gelo: { elemento: "gelo", tipo: "gelo", cor: COL.gelo },
   raio: { elemento: "raio", tipo: "tempestade", cor: COL.raio },
+  // luz e sombra não deixam estado nem reagem
+  luz: { tipo: "sagrado", cor: COL.sagrado },
+  sombra: { tipo: "trevas", cor: COL.sombra },
 };
 
 export interface Golpe {
@@ -34,7 +37,7 @@ export function toca(p: Player, alvo: Entity, g: Golpe, de: Vector3 = p.location
   if (!alive(alvo) || !living(alvo)) return;
   const d = DOMINIOS[g.dominio];
   if (g.dano > 0 && dealDamage(alvo, g.dano, p, "magic", d.tipo) && g.postura) addPostureExt(alvo, g.postura);
-  atinge(alvo, d.elemento, p, g.dano, { semReacao: g.semReacao });
+  if (d.elemento) atinge(alvo, d.elemento, p, g.dano, { semReacao: g.semReacao });
   if (g.empurra && alive(alvo)) {
     const q = sub(alvo.location, de);
     const dir = norm({ x: q.x, y: 0, z: q.z });

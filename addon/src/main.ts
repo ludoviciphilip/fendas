@@ -50,6 +50,8 @@ import "./classes/espadona";
 import "./classes/curtas";
 import "./classes/luvas";
 import "./magia/elementos"; // antes de ui/menu: a loja lê os nomes ao carregar
+import "./magia/luz_sombra";
+import "./magia/bencaos";
 import { dispara, startDistancia } from "./combat/distancia";
 import { TIROS } from "./combat/tiro_dados";
 import "./classes/proprias";

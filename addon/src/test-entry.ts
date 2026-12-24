@@ -65,3 +65,4 @@ import "./test/sim_dissidentes";
 import "./test/sim_refaz";
 import "./test/sim_magia";
 import "./test/sim_realidade";
+import "./test/sim_luzsombra";
