@@ -65,18 +65,20 @@ def monta(A):
     A.box("b_torso", (-9, 32, -6.5), (9, 40, 5.5), face(franja, up=musgo_liso), [16, 0, 0])
     A.box("b_torso", (-9.6, 37.4, -5), (9.6, 41.4, 4.6), musgo, [12, 0, 0])
     A.box("b_torso", (-6.5, 29, 2.5), (6.5, 37, 8.5), musgo, [30, 0, 0])
-    for p0, p1, w in (((0, 39.5, -1), (0, 45, 2), 3), ((0, 36.5, 4.5), (0, 41, 10), 2.8), ((0, 31.5, 7), (0, 33.6, 13), 2.4), ((0, 26, 8.6), (0, 26, 13.6), 2)):
+    for p0, p1, w in (((0, 39.5, -1), (0, 45, 2), 3), ((0, 36.5, 4.5), (0, 41, 10), 2.8), ((0, 31, 5.5), (0, 34, 12), 2.6), ((0, 25, 6.5), (0, 27, 12), 2.2)):
         A.seg("b_torso", p0, p1, w, w, galho, .4)
+    A.box("b_torso", (-7.6, 22.5, 6.6), (7.6, 31, 8.4), musgo, [24, 0, 0])
     A.par("b_torso", (-10.8, 24, -7), (-8.6, 31, -1), osso_, [20, 0, 6])                           # costelas expostas
 
     # ---- cabeça: baixa e à frente do peito, máscara de crânio e galhada
     A.box("b_head", (-5.5, 24.5, -15), (5.5, 34, -7), pele)
+    A.box("b_head", (-5, 23, -11.5), (5, 33, -3.5), franja)                                        # o pescoço grosso
     A.box("b_head", (-5.4, 27.6, -17), (5.4, 36, -14.6), face(osso_liso, north=CARA))
     A.box("b_head", (-4, 34.6, -16.4), (4, 38, -13), face(osso_, north=TESTA))
     A.box("b_head", (-3, 25.6, -22), (3, 29.6, -16), face(osso_liso, south=boca, down=boca), [8, 0, 0])
     A.box("b_head", (-1.8, 27.6, -22.6), (1.8, 29.6, -21), liso("10130c"))
     A.box("b_head", (-2.8, 23.2, -21.6), (2.8, 25.6, -16.5), face(presas, down=boca, south=boca))
-    A.box("b_jaw", (-3, 21.4, -20.6), (3, 23.4, -12), face(escuro, up=boca, north=osso_liso), [14, 0, 0], (0, 25, -12))
+    A.box("b_jaw", (-3.4, 20.4, -20.6), (3.4, 24, -11), face(escuro, up=boca, north=osso_liso), [14, 0, 0], (0, 25, -12))
     A.box("b_jaw", (-3, 16.5, -17.5), (3, 23, -15.5), barba, [8, 0, 0])                        # barba de líquen
     A.par("b_head", (-7.4, 25, -13), (-4.6, 32, -8), barba, [0, 0, -12])
     # galhada: uma haste grossa que abre para fora e sobe, com três pontas
