@@ -18,6 +18,8 @@ import { spawnMob, rewardItems } from "../realm/mobs";
 import { morreRei } from "../boss/rei_sitiado";
 import { morreCapitao } from "../boss/capitao";
 import { morreCleriga } from "../boss/cleriga";
+import { morreGuardiao } from "../boss/guardiao";
+import { morreDevorador } from "../boss/devorador";
 import { ajustaGrupo } from "../boss/coop";
 import { abreNevoa, esqueceArena, vigiaArena } from "../boss/nevoa";
 import { ABILITIES } from "../classes/abilities";
@@ -165,6 +167,8 @@ function recolhe(site: BossSite, chefes: Entity[]) {
     morreRei(e);
     morreCapitao(e);
     morreCleriga(e);
+    morreGuardiao(e);
+    morreDevorador(e);
     e.remove();
   }
   for (const g of dim().getEntities({ tags: ["fendas_boss_add"], location: site.arena, maxDistance: LUTA_RAIO })) g.remove();
