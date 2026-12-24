@@ -162,9 +162,10 @@ def monta(A):
     c("calca", "body", (-4.45, 11.55, -2.55), (4.45, 14.2, 2.55), couro_e)
     c("calca", "rightLeg", (-4.25, .4, -2.3), (.32, 12.15, 2.3), couro_b)
     c("calca", "leftLeg", (-.32, .45, -2.37), (4.25, 12.2, 2.37), couro_b)
+    p("calca", "rightLeg", (-4.45, 6.5, -2.6), (-.2, 7.55, 2.6), tira(TIRA, True))              # correia da coxa (some sob a da joelheira)
     aba = chapa(COBRE, "bl", ((2, 1),), 31, False)
     for z0, z1, s in ((-3.25, -2.6, 0), (2.6, 3.2, 1)):
-        p("calca", "saia_r", (-4.85, 10.6, z0), (-2.6, 14.0, z1), aba)
+        p("calca", "saia_r", (-4.85, 10.6, z0), (-2.3, 14.0, z1), aba)
         p("calca", "saia_r", (-4.9, 9.5, z0 - .1), (-3.5, 10.75, z1 + .1), chapa(CLARO, "blr", semente=32 + s, risco=False))
     p("calca", "saia_r", (-5.1, 10.0, -2.65), (-4.35, 13.85, 2.7), chapa(FUNDO, "blr", ((2, 2), (-4, 2)), 34))
 
