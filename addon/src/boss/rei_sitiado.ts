@@ -4,6 +4,7 @@
  * Usa os clipes que o modelo já tem (acao, ver enemies.ts). Cada golpe é uma linha do tempo que morre se ele cair, mudar de fase ou quebrar a postura.
  */
 import { alvoDaVez, esqueceChefe } from "./coop";
+import { antiaereo } from "./antiaereo";
 import { Entity, Player, Vector3, system } from "@minecraft/server";
 import { chao, empurra } from "../classes/golpe_util";
 import { getMarks, hurtHooks } from "../combat/combat";
@@ -522,6 +523,8 @@ export function lutaRei(e: Entity, fase: number) {
     for (const p of alvos(e, 26)) pedra(e, p);
   }
   if (t < L.livreEm || t < getMarks(e).stunUntil || reiTeste.pausa) return;
+  const ar = antiaereo(e, "rei", L); // quem voa é puxado do ar
+  if (ar) return void ((L.aberto = false), (L.livreEm = t + ar));
   // em grupo, a vez muda de pessoa; se nenhum golpe alcança a sorteada, vai em quem está mais perto
   const vez = alvoDaVez(e, alvos(e, 28).sort((a, b) => distXZ(a.location, e.location) - distXZ(b.location, e.location)), L.alvo) ?? alvo;
   let quem = vez;

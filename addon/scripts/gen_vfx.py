@@ -2044,6 +2044,38 @@ EFEITOS["ven_muralha"] = dict(quadros=faixa(seed=907, pal=VEN), tam=FAIXA, dura=
                               anim={"a": giro(220), "b": giro(-260)})
 EFEITOS["ven_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=VEN, seed=908), "dura": 13}
 
+# Forjado (for_): pedra, cobre e a luz do Coração de Brisa. Herdeiro (her_): ferro, lona e poeira, nada de magia.
+FOR = h("ffffff dffaff 8fe8ff c98a52 8a5a3a 4a4a46")
+HER = h("fff3d6 e6c98a c49a5c 8f6f48 6a5138 453426")
+EFEITOS["for_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=FOR, seed=951), "dura": 13}
+EFEITOS["for_jato"] = {**EFEITOS["jato"], "quadros": jato(pal=FOR, seed=952)}
+EFEITOS["her_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=HER, seed=953), "dura": 13}
+
+
+def her_mandibulas(N=4, T=64):
+    """armadilha de estrada vista de cima: dois arcos de ferro dentado abertos, o prato no meio e a corrente"""
+    quadros = []
+    for k in range(N):
+        im = Image.new("L", (T, T), 0)
+        d = ImageDraw.Draw(im)
+        d.arc((10, 10, 54, 54), 200, 340, fill=150, width=4)
+        d.arc((10, 10, 54, 54), 20, 160, fill=150, width=4)
+        for i in range(12):
+            a = math.radians((210 + (i % 6) * 24) if i < 6 else (30 + (i % 6) * 24))
+            x, y = 32 + 20 * math.cos(a), 32 + 20 * math.sin(a)
+            d.line((x, y, 32 + 12 * math.cos(a), 32 + 12 * math.sin(a)), fill=255 if (i + k) % 6 == 0 else 190, width=2)
+        d.ellipse((25, 25, 39, 39), fill=90)
+        d.rectangle((30, 30, 33, 33), fill=130)
+        for i in range(5):
+            d.ellipse((52 + i * 2, 30 + (i % 2) * 2, 55 + i * 2, 33 + (i % 2) * 2), outline=110)
+        quadros.append(pinta(np.array(im) / 255, ACO))
+    return quadros
+
+
+EFEITOS["her_armadilha"] = dict(quadros=her_mandibulas(), laco=3, tam=(64, 64), dura=42, bones=[RAIZ, plano("a", 34, 64, y=.5, pai="raiz")], anim={"raiz": {"scale": 1.0}})
+EFEITOS["her_estandarte"] = dict(quadros=[pinta(np.array(q.convert("L")) / 255 * (np.array(q)[..., 3] > 0), HER) for q in bandeira(seed=954)], laco=10, tam=(64, 112), dura=202,
+                                 bones=[RAIZ, pe("a", 40, 70, 64, 112, 0)], anim={"raiz": {"scale": "math.lerp(0.3, 1.0, math.min(1.0, query.life_time / 0.2))"}})
+
 
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)

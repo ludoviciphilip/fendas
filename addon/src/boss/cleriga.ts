@@ -14,6 +14,7 @@ import { RGBA, add, dealDamage, distXZ, fx, health, living, log, mul, norm, now,
 import { Vfx, vfx } from "../core/vfx";
 import { VFX_DURA } from "../core/vfx_dados";
 import { alvoDaVez, esqueceChefe } from "./coop";
+import { antiaereo } from "./antiaereo";
 
 const VIOLETA: RGBA = [0.6, 0.25, 0.92, 1];
 const TREVA: RGBA = [0.14, 0.07, 0.22, 0.9];
@@ -852,6 +853,8 @@ export function lutaCleriga(e: Entity, fase: number) {
     if (e.hasTag("fendas_boss_arena") && distXZ(e.location, L.casa) > ARENA + 2) e.teleport(L.casa);
   }
   if (t < L.livreEm || cleTeste.pausa) return;
+  const ar = antiaereo(e, "cleriga", L); // a corrente traz quem voa ao chão
+  if (ar) return void ((L.aberto = false), (L.golpe = undefined), (L.ocupadoAte = L.livreEm = t + ar));
   const vez = alvoDaVez(e, porDistancia(e, alvos(e, 28)), L.alvo) ?? alvo;
   const g = escolhe(e, L, vez);
   if (!g) return;
