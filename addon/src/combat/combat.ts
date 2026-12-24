@@ -299,6 +299,11 @@ function lore(item: { getLore(): string[] } | undefined): string {
 
 // --------------- dano ---------------
 function onHurtBefore(ev: EntityHurtBeforeEvent) {
+  // o ataque nativo do Capitão só serve para ele andar até a pessoa: dá zero de dano, mas ainda empurrava
+  if (ev.damage <= 0 && ev.damageSource.cause === "entityAttack" && ev.damageSource.damagingEntity?.typeId === "fendas:capitao_bandido") {
+    ev.cancel = true;
+    return;
+  }
   const target = ev.hurtEntity;
   const cause = ev.damageSource.cause;
   const t = now();

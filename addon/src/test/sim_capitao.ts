@@ -269,6 +269,7 @@ async function run() {
       system.clearRun(passos);
       world.afterEvents.entityHurt.unsubscribe(doeu);
       log("[voo] parado?", trilha.join(" | "));
+      check("o ataque nativo dele não empurra", !trilha.some((x) => x.includes("capitao_bandido") && x.endsWith(" 0.0")), trilha.filter((x) => x.startsWith("FERIDO")).join(" | "));
       check("flecha: fere quem fica parado", conta("acerto:flecha") > 0, F.join(","));
       check("muda de telhado depois de dois tiros", conta("flecha") === 2 && conta("arqueiro mudou") === 1 && distXZ(A!.e.location, de) > 3 && A!.e.location.y >= Y + 3, F.join(","));
       F.length = 0;
