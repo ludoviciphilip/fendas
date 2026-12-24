@@ -7,6 +7,7 @@ O que passa da caixa do jogador comum (onde a armadura encosta) sai em ossos à 
 peça, e `k_<peça>_<osso>` é o mesmo volume aparado na caixa comum, visível com ela. Assim nada atravessa a armadura e não sobra buraco."""
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "armaduras"))
 import kit
 from kit import FACES, acaso, hexc, tom
@@ -23,9 +24,10 @@ M = {
     "m0": dict(peito=(3.25, 1.5), cintura=(2.5, 1.25), quadril=(2.75, 1.5), braco=(3.25, 2.5, 2.5), ante=(5.0, 2.25), coxa=(3.0, -.4, 2.75), canela=(2.75, -.65, 2.25), busto=0),
     "m1": dict(peito=(4.0, 2.0), cintura=(3.25, 1.75), quadril=(3.5, 1.75), braco=(4.0, 3.5, 3.5), ante=(5.75, 3.5), coxa=(3.75, -.1, 3.5), canela=(3.5, -.25, 3.5), busto=0),
     "m2": dict(peito=(5.0, 2.5), cintura=(4.0, 2.25), quadril=(4.0, 2.25), braco=(5.0, 4.5, 4.5), ante=(6.75, 4.0), coxa=(4.5, .1, 4.5), canela=(4.25, 0, 4.0), busto=0),
-    "f0": dict(peito=(3.0, 1.25), cintura=(2.0, 1.0), quadril=(3.5, 1.5), braco=(3.0, 2.5, 2.5), ante=(4.75, 2.25), coxa=(3.5, -.1, 3.0), canela=(2.75, -.6, 2.25), busto=0.75),
-    "f1": dict(peito=(3.25, 1.5), cintura=(2.25, 1.25), quadril=(4.25, 2.0), braco=(3.25, 3.0, 3.0), ante=(5.0, 2.75), coxa=(4.25, .1, 3.75), canela=(3.25, -.5, 3.0), busto=1.25),
-    "f2": dict(peito=(4.0, 2.0), cintura=(3.0, 1.75), quadril=(5.0, 2.5), braco=(4.0, 3.75, 3.75), ante=(5.9, 3.25), coxa=(5.0, .1, 4.5), canela=(4.0, -.25, 3.75), busto=1.75),
+    # femininos: `mao` = centro da mão, com folga do quadril, para o vão do braço abrir até a ponta dos dedos (vão fechado lê como buraco)
+    "f0": dict(peito=(2.75, 1.25), cintura=(2.25, 1.0), quadril=(3.0, 1.25), braco=(2.75, 2.0, 2.0), ante=(4.25, 1.75), mao=4.75, coxa=(3.0, -.3, 2.5), canela=(2.5, -.7, 2.0), busto=.5),
+    "f1": dict(peito=(3.5, 1.75), cintura=(2.5, 1.5), quadril=(4.25, 2.0), braco=(3.5, 2.75, 2.75), ante=(5.25, 2.5), mao=6.3, coxa=(4.25, .1, 3.75), canela=(3.25, -.5, 3.0), busto=1.25),
+    "f2": dict(peito=(4.5, 2.25), cintura=(3.75, 2.25), quadril=(5.25, 2.75), braco=(4.5, 4.0, 4.0), ante=(6.6, 3.5), mao=7.85, coxa=(5.25, .1, 5.0), canela=(4.25, -.1, 4.0), busto=2.25),
 }
 CORPOS = tuple(f"{t}{p}" for t in TIPOS for p in range(3))   # índice 0..5: fendas:corpo = 1 + índice + 6 * altura
 
@@ -36,7 +38,10 @@ def pecas(k):
     def tronco(parte, hw, hd, y0, y1, frente=None, tras=None):
         L.append(("body", parte, [-hw, y0, -hd if frente is None else frente], [hw, y1, hd if tras is None else tras]))
     tronco("peito", *c["peito"], 18.5, 24)
-    tronco("cintura", *c["cintura"], 15, 18.5)
+    if c["busto"]:   # cintura em dois degraus: a curva, e não um vão reto
+        tronco("cintura", (c["peito"][0] + c["cintura"][0]) / 2, (c["peito"][1] + c["cintura"][1]) / 2, 17.25, 18.5)
+        tronco("cintura", *c["cintura"], 15, 17.25)
+    else: tronco("cintura", *c["cintura"], 15, 18.5)
     tronco("quadril", *c["quadril"], 12, 15)
     pw, pd = c["peito"]
     if c["busto"]:
@@ -48,7 +53,8 @@ def pecas(k):
     lado = []
     lado.append(("rightArm", "braco", [-(ix + w), 18, -d / 2], [-ix, 24, d / 2]))
     lado.append(("rightArm", "ante", [-(cx + aw / 2), 15, -ad / 2], [-(cx - aw / 2), 18, ad / 2]))
-    lado.append(("rightArm", "mao", [-(cx + aw / 2 - .1), 12, -ad / 2 + .1], [-(cx - aw / 2 + .1), 15, ad / 2 - .1]))
+    mx = c.get("mao", cx)
+    lado.append(("rightArm", "mao", [-(mx + aw / 2 - .1), 12, -ad / 2 + .1], [-(mx - aw / 2 + .1), 15, ad / 2 - .1]))
     if k == "m2": lado.append(("rightArm", "ombro", [-(ix + w + .5), 20.5, -d / 2 - .25], [-ix - .5, 24.25, d / 2 + .25]))
     fora, dentro, fd = c["coxa"]; lado.append(("rightLeg", "coxa", [-fora, 6, -fd / 2], [dentro, 12, fd / 2]))
     fora2, dentro2, cd = c["canela"]; lado.append(("rightLeg", "canela", [-fora2, 1, -cd / 2], [dentro2, 6, cd / 2]))
@@ -147,7 +153,18 @@ def plano(c, f, u, v, W, H):
 
 
 def pele(k, parte, osso, f, u, v, W, H, de, ate, cor, roupa):
-    """um pixel do corpo: pele com anatomia discreta e a roupa de baixo, sempre presente"""
+    """um pixel do corpo; `roupa["extra"](q)` deixa o povo repintar por cima (roupa própria, tatuagem, pintas)"""
+    atual = _pele(k, parte, osso, f, u, v, W, H, de, ate, cor, roupa)
+    if "extra" not in roupa: return atual
+    x, y, z = mundo(f, u, v, W, H, de, ate)
+    q = SimpleNamespace(x=x, y=y, z=z, ax=abs(x), k=k, fem=k[0] == "f", parte=parte, osso=osso, f=f, u=u, v=v, W=W, H=H, cor=cor, atual=atual,
+                        medida=M[k], plano=lambda base: plano(base, f, u, v, W, H))
+    novo = roupa["extra"](q)
+    return atual if novo is None else novo
+
+
+def _pele(k, parte, osso, f, u, v, W, H, de, ate, cor, roupa):
+    """pele com anatomia discreta e a roupa de baixo, sempre presente"""
     x, y, z = mundo(f, u, v, W, H, de, ate); ax = abs(x); c = M[k]; fem = k[0] == "f"; porte = int(k[1])
     s = plano(cor, f, u, v, W, H); frente, tras = f == "north", f == "south"
     pano, barra, faixa = (hexc(roupa[n]) for n in ("pano", "barra", "faixa"))
@@ -165,7 +182,6 @@ def pele(k, parte, osso, f, u, v, W, H, de, ate, cor, roupa):
         # calção: cós com fio e costura no meio
         if y < 14.5:
             if y > 14.0: return veste(barra)
-            if roupa.get("faixas") and frente and .0 < x < 1.5 and y < 14.0: return veste(tom(faixa, -.22 if x > 1.0 else .08))   # ponta solta do cinto
             if ax < .3 and y < 13.6 and f in ("north", "south"): return veste(tom(pano, -.3))
             return veste(pano)
         if fem:
@@ -209,8 +225,6 @@ def pele(k, parte, osso, f, u, v, W, H, de, ate, cor, roupa):
             if perto(y, 13.75) and f in ("north", "south"): s = tom(s, .1)
         return s
     if parte == "coxa":
-        if roupa.get("faixas") and osso == "rightLeg" and frente and x > -1.5 and 8.0 < y <= 10.0:
-            return veste(barra if y < 8.5 else tom(faixa, .08 if x > -1.0 else -.22))       # a ponta continua sobre a coxa
         if y > 10.0:
             if y < 10.5: return veste(barra)
             return veste(pano)
@@ -296,7 +310,7 @@ def cabeca(raca, extras):
     ossos = [{"name": "root", "pivot": [0, 0, 0]}, {"name": "waist", "parent": "root", "pivot": [0, 12, 0]},
              {"name": "body", "parent": "waist", "pivot": [0, 24, 0]},
              {"name": "head", "parent": "body", "pivot": [0, 24, 0], "cubes": [cubo([-4, 24, -4], [4, 32, 4], UV_CABECA)]},
-             {"name": "orelhas", "parent": "head", "pivot": [0, 24, 0], "cubes": [cubo(e[0], e[1], uv[i], e[3], e[4]) for i, e in enumerate(extras)]}]
+             {"name": "orelhas", "parent": "head", "pivot": [0, 24, 0], **({"cubes": [cubo(e[0], e[1], uv[i], e[3], e[4]) for i, e in enumerate(extras)]} if extras else {})}]
 
     def pinta(cor):
         c = hexc(cor); im = Image.new("RGBA", LADO_CABECA)
@@ -317,6 +331,45 @@ def cabeca(raca, extras):
                         if q is not None: im.putpixel((X + u, Y + v), tuple(q) + (255,))
         return im
     return geometria(f"geometry.fendas.cabeca_{raca}", ossos, LADO_CABECA), pinta
+
+
+# ---------------------------------------------------------------- rostos e olhos: ajudas comuns aos povos
+def metade(linhas, x=()):
+    """rosto escrito pela metade esquerda (8 colunas) e espelhado; `x` = [(coluna, linha, letra)] para o que é de um lado só"""
+    assert len(linhas) == 16 and all(len(l) == 8 for l in linhas), linhas
+    g = [list(l + l[::-1]) for l in linhas]
+    for u, v, ch in x: g[v][u] = ch
+    return ["".join(l) for l in g]
+
+
+def mistura(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def cores_rosto(pele_, labio=(150, 80, 90), barba=(62, 40, 28), sobrancelha=None):
+    """s/S sombra, l luz, b sobrancelha e cílio, m linha da boca, p lábio, r corado, h/H/g barba, c cicatriz, f sarda, t dente"""
+    c = hexc(pele_)
+    return dict(s=tom(c, -.13), S=tom(c, -.27), l=tom(c, .14), b=sobrancelha or mistura(c, (28, 18, 20), .7), m=tom(c, -.46),
+                p=mistura(tom(c, -.1), labio, .45), r=mistura(c, (214, 92, 96), .3), h=mistura(c, barba, .84), H=mistura(c, tom(barba, -.35), .9),
+                g=mistura(c, tom(barba, .35), .8), c=mistura(tom(c, .3), (232, 150, 140), .35), f=mistura(c, (130, 62, 30), .42), t=(232, 228, 220))
+
+
+def rosto(linhas, cores, lado=2):
+    """desenha a frente e a sombra do queixo vista de lado (`lado` = colunas)"""
+    def d(im, pele_):
+        c = cores(pele_); cola(im, "north", linhas, c)
+        for i in range(lado):
+            y = 11 + i // 2 + i % 2
+            cola(im, "west", ["s"], c, i, y); cola(im, "east", ["s"], c, 15 - i, y)
+    return d
+
+
+def olho(linhas, cores):
+    """desenho do olho da esquerda de quem olha (linhas 7 e 8, colunas 2-5); o outro é espelho. Só v e V acendem."""
+    def d(im, so_brilho=False):
+        for x, l in ((2, linhas), (10, [q[::-1] for q in linhas])):
+            cola(im, "north", ["".join(ch if ch in "vV" else "." for ch in q) for q in l] if so_brilho else l, cores, x, 7)
+    return d
 
 
 def carrega(nome):

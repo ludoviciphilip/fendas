@@ -59,6 +59,7 @@ def main():
                 im = Image.new("RGBA", base.LADO_CABECA); desenha(im, cor); t_rosto[p * 8 + r] = tex(f"{povo}_rosto{r}_{t}", im)
         for o, (_, desenha) in enumerate(m.OLHOS):
             im = Image.new("RGBA", base.LADO_CABECA); desenha(im); t_olho[i * 8 + o] = tex(f"{povo}_olho{o}", im)
+            if not m.BRILHA: continue
             br = Image.new("RGBA", base.LADO_CABECA); desenha(br, True); t_luz[i * 8 + o] = tex(f"{povo}_olho{o}_glow", br); acende(T / f"{povo}_olho{o}_glow.png")
         for a, (_, desenha) in enumerate(m.TATUAGENS, 1):
             im = Image.new("RGBA", base.LADO_CABECA); desenha(im); t_tatu[i * 8 + a] = tex(f"{povo}_tatu{a}", im)
@@ -110,16 +111,19 @@ def main():
     for n, mais in (("corpo", ""), ("cabeca", ""), ("rosto", ""), ("tatuagem", f" && {FACE} >= 64"), ("olhos", ""), ("olhos_luz", "")):
         lista.append({f"controller.render.fendas_{n}": ver + mais})
     D["materials"]["arm_luz"] = "entity_emissive_alpha"
-    alt = [a for _, a in base.ALTURAS]
     escala = f"math.floor(({CORPO} - 1) / 6)"
-    D["scripts"]["scale"] = f"{CORPO} > 0 ? 0.9375 * ({escala} == 0 ? {alt[0]} : ({escala} == 1 ? {alt[1]} : {alt[2]})) : 0.9375"
+    faixa = lambda a: f"({escala} == 0 ? {a[0]} : ({escala} == 1 ? {a[1]} : {a[2]}))"
+    alt = faixa([a for _, a in base.ALTURAS])
+    for _, m in povos:   # povo com faixa própria de altura (mesmos nomes Baixa/Média/Alta)
+        if hasattr(m, "ALTURAS"): alt = f"({povo_i} == {m.ID - 1} ? {faixa(m.ALTURAS)} : {alt})"
+    D["scripts"]["scale"] = f"{CORPO} > 0 ? 0.9375 * {alt} : 0.9375"
     ep.write_text(json.dumps(ent, indent=1))
 
     # ---- chifres, gola etc. de "usar a minha skin" não entram no corpo do Fendas
     rp = RP / "render_controllers/fendas_race.rc.json"; race = json.loads(rp.read_text())
     for v in race["render_controllers"]["controller.render.fendas_race"]["part_visibility"]:
         (b, q), = v.items()
-        if isinstance(q, str) and any(m.ESCONDE_PECAS and b.startswith(povo + "_") for povo, m in povos):
+        if isinstance(q, str) and any(b.startswith(f"{povo}_{peca_}") for povo, m in povos for peca_ in m.ESCONDE_PECAS):
             v[b] = q.replace(SKIN, "") + SKIN
     w(rp, race)
 
