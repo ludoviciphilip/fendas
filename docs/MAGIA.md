@@ -103,3 +103,16 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 8. Encantar para outra pessoa: quem recebe paga; só no Santuário. Bom?
 9. Livros de nível alto achados no mundo continuam valendo na bigorna?
 10. Encantador: Inteligência 14 (nível IV) e 20 (V) para si; 18 e 24 para outra pessoa.
+11. Elo: o segundo alvo leva uma parte A MAIS (como está), ou o dano é dividido entre os dois?
+12. Terceira bênção: troca a mais antiga (como está) ou é recusada?
+13. Manto de Sombra não engana chefes com luta própria. Bom?
+14. Povos: Feéricos, Ventanos e Herdeiros detestam necromancia; Mudapeles e Forjados toleram; Shadar-kai respeitam. Concorda?
+15. Perder respeito com o PRÓPRIO povo pode travar por um tempo um poder de raça já ganho. Pode?
+16. Familiar caído volta prendendo 15% da mana máxima (até 45%) até a pessoa dormir ou descansar. É o custo que você imaginou?
+17. Chamar o familiar pela página do Diário, ou por uma habilidade?
+18. Os quatro familiares e o servo de ossos têm modelo simples, feito sem concept: aprova ou quer concept próprio?
+19. Voo: inclinação de uns 42 graus para a frente e quase deitado no rápido. O cajado fica para trás; prefere em pé?
+
+## Limites conhecidos
+- Mão esquerda em primeira pessoa (cajado e selo): posição estimada, precisa de print.
+- Silêncio só atrasa mini-chefes; o Espelho devolve tiros das Fendas, não a flecha comum do jogo.

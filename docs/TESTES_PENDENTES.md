@@ -61,6 +61,17 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Ventano: manto de penas (comprimento, largura no porte forte, vão sob a faixa no corpo feminino). Couraça com chifres de touro.
 - [ ] Trocar de povo na Oráculo começa do zero; o mestre recusa quem ainda não pode.
 
+## 0h. 0.15: base da magia (ainda não publicada)
+- [ ] Elementos: cone, muralha, brasa, jato, bolha, chuva, trilha de gelo, raio saltador. Reações: molhado + raio, molhado + gelo. O efeito esconde o inimigo?
+- [ ] Ponte de Mana: dá para andar sem cair? Some com aviso? Amigo anda junto?
+- [ ] Mão de Mana: criatura, bloco e amigo; arremesso.
+- [ ] Flutuar e Voo: controle, trancos, corpo inclinado, cabeça no rumo. Asas do Mudapele com a inclinação nova.
+- [ ] Luz, sombra, bênçãos e maldições: qual está fraca, forte ou confusa?
+- [ ] Necromancia: servos; aviso e perda de respeito perto da vila.
+- [ ] Familiares: `/fendas:familiarteste lobo|lume|vigia|gralha`; seguem sem atrapalhar?
+- [ ] Poções: beber no teclado e no controle; receitas. Encantador no Santuário; limite da mesa.
+- [ ] Cajado do Aprendiz e Selo Sagrado: nas duas mãos, em primeira e terceira pessoa.
+
 ## 1. Povo e origem (corrigido na 0.12.8)
 - [x] Ícones nítidos em 4K (Luis, 22/12).
 - [ ] O texto agora vem em páginas (Habilidade, História, Traços), sem rolagem. O botão troca no controle e o foco fica nele?

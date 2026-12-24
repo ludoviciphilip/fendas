@@ -1,6 +1,6 @@
 /** Necromancia: servos, limites, limpeza, osso guardião, último suspiro e a reação dos povos.
  *  scriptevent fendas:simnecromancia (SÓ no mundo de teste) */
-import { Entity, EquipmentSlot, ItemStack, system } from "@minecraft/server";
+import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
@@ -39,11 +39,18 @@ async function run() {
       ovelha.addTag("fendas_teste");
       const inimigo = await T.alvo(0, 6);
       const v0 = vida(inimigo), vo = vida(ovelha), va = vida(q);
+      // só conta o que os servos fizeram: a vida sobe sozinha e um bicho de fora também fere
+      const dores: string[] = [];
+      const olho = world.afterEvents.entityHurt.subscribe((ev) => {
+        const de = ev.damageSource.damagingEntity;
+        if ((ev.hurtEntity.id === ovelha.id || ev.hurtEntity.id === q.id) && (de?.id === p.id || de?.typeId === "fendas:servo_ossos")) dores.push(`${ev.hurtEntity.typeId} ${ev.damageSource.cause} ${ev.damage.toFixed(1)}`);
+      });
       const gasto = await lanca("erguer_ossos");
       check("erguer: cobra mana e ergue dois", gasto > 40 && meus().length === 2, `${gasto.toFixed(0)} de mana, ${meus().length} servos`);
       await wait(100);
       check("servos ferem o monstro", vida(inimigo) < v0, `${v0} -> ${vida(inimigo)}`);
-      check("servos não ferem animal nem amigo", vida(ovelha) === vo && vida(q) === va);
+      check("servos não ferem animal nem amigo", !dores.length && vida(ovelha) >= vo, `ovelha ${vo} -> ${vida(ovelha)}, amigo ${va} -> ${vida(q)}; ${dores.join(" | ")}`);
+      world.afterEvents.entityHurt.unsubscribe(olho);
       const um = meus()[0].e;
       const vs = vida(um);
       dealDamage(um, 8, p, "entityAttack");
