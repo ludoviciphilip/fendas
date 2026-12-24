@@ -1,0 +1,52 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.servo_ossos.estado": {
+      "initial_state": "parado",
+      "states": {
+        "parado": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "andando": "query.property('fendas:estado') == 1"
+            },
+            {
+              "agindo": "query.property('fendas:estado') == 2"
+            }
+          ]
+        },
+        "andando": {
+          "animations": [
+            "move"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "parado": "query.property('fendas:estado') == 0"
+            },
+            {
+              "agindo": "query.property('fendas:estado') == 2"
+            }
+          ]
+        },
+        "agindo": {
+          "animations": [
+            "act"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "parado": "query.property('fendas:estado') == 0"
+            },
+            {
+              "andando": "query.property('fendas:estado') == 1"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

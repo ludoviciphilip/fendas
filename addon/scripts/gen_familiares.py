@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Entidades dos familiares e do servo de ossos (magia/seguidores.ts move todos por script).
+
+Modelos, texturas e clipes: art/blockbench/build_familiares.py, exportados depois pelo bb_import.py.
+"""
+import json
+import os
+from pathlib import Path
+
+ROOT = Path(os.environ.get("FENDAS_ADDON_ROOT", Path(__file__).resolve().parent.parent))
+BP, RP = ROOT / "BP", ROOT / "RP"
+# id -> (vida, largura, altura da caixa). Caixa pequena: não rouba a mira nem o golpe
+SERES = {"fam_lobo": (30, .5, .6), "fam_lume": (20, .35, .35), "fam_vigia": (40, .5, .7), "fam_gralha": (20, .4, .4), "servo_ossos": (24, .5, 1.3)}
+CLIPES = ("idle", "move", "act")
+
+
+def w(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n")
+
+
+for nome, (vida, larg, alt) in SERES.items():
+    ident = f"fendas:{nome}"
+    w(BP / "entities" / f"{nome}.json", {"format_version": "1.26.0", "minecraft:entity": {
+        "description": {"identifier": ident, "is_spawnable": False, "is_summonable": True, "is_experimental": False,
+                        "properties": {"fendas:estado": {"type": "int", "range": [0, 2], "default": 0, "client_sync": True}}},
+        "components": {
+            "minecraft:health": {"value": vida, "max": vida},
+            "minecraft:collision_box": {"width": larg, "height": alt},
+            "minecraft:physics": {"has_gravity": False, "has_collision": False},
+            "minecraft:movement": {"value": 0.0},
+            "minecraft:knockback_resistance": {"value": 1.0},
+            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+            "minecraft:fire_immune": True,
+            "minecraft:nameable": {"allow_name_tag_renaming": False, "always_show": False},
+            "minecraft:loot": {"table": "loot_tables/empty.json"},
+            "minecraft:type_family": {"family": ["fendas_companheiro"]},
+        }}})
+    ac = f"controller.animation.{nome}.estado"
+    w(RP / "animation_controllers" / f"{nome}.ac.json", {"format_version": "1.10.0", "animation_controllers": {ac: {
+        "initial_state": "parado",
+        "states": {
+            estado: {"animations": [clip], "blend_transition": .15, "transitions": [
+                {outro: f"query.property('fendas:estado') == {i}"} for i, outro in enumerate(("parado", "andando", "agindo")) if outro != estado]}
+            for estado, clip in (("parado", "idle"), ("andando", "move"), ("agindo", "act"))}}}})
+    w(RP / "render_controllers" / f"{nome}.rc.json", {"format_version": "1.8.0", "render_controllers": {
+        f"controller.render.{nome}_{camada}": {"geometry": "Geometry.default", "materials": [{"*": f"Material.{mat}"}], "textures": [f"Texture.{mat}"]}
+        for camada, mat in (("base", "default"), ("glow", "glow"))}})
+    w(RP / "entity" / f"{nome}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": ident,
+        "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"},
+        "textures": {"default": f"textures/entity/{nome}", "glow": f"textures/entity/{nome}_glow"},
+        "geometry": {"default": f"geometry.fendas.{nome}"},
+        "animations": {**{c: f"animation.fendas.{nome}.{c}" for c in CLIPES}, "estado": ac},
+        "scripts": {"animate": ["estado"]},
+        "render_controllers": [f"controller.render.{nome}_base", f"controller.render.{nome}_glow"]}}})
+print(f"familiares: {len(SERES)} entidades")

@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "fam_gralha",
+    "metalness_emissive_roughness": "fam_gralha_mer"
+  }
+}

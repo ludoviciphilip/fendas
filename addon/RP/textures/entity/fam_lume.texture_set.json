@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "fam_lume",
+    "metalness_emissive_roughness": "fam_lume_mer"
+  }
+}
