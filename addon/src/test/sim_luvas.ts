@@ -71,6 +71,7 @@ async function run() {
         await wait(3);
         const L = onde.map(([x, z]) => {
           const e = spawnMob(dim, chefe ? "capitao_bandido" : "sentinela", { x: X + 0.5 + x, y: Y, z: Z + pz + z }, { tag: "fendas_teste", hpmul: 10 })!;
+          for (const k of ["head", "chest", "legs", "feet"]) e.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`); // nascem com armadura sorteada
           e.addEffect("slowness", 4000, { amplifier: 10, showParticles: false });
           e.addEffect("weakness", 4000, { amplifier: 10, showParticles: false });
           return e;
