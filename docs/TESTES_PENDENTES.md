@@ -67,6 +67,8 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Mão de Mana: criatura, bloco e amigo; arremesso.
 - [ ] Flutuar e Voo: controle, trancos, corpo inclinado, cabeça no rumo. Asas do Mudapele com a inclinação nova.
 - [ ] Luz, sombra, bênçãos e maldições: qual está fraca, forte ou confusa?
+- [ ] Tempo, vida e ilusão: Retroceder no susto, Miragens enganam?, Raízes, Florescer.
+- [ ] Transmutar (pilha ao lado do cajado), Arma Mudada, Fio do Destino, Olho Distante (câmera volta?), Ler o Inimigo.
 - [ ] Necromancia: servos; aviso e perda de respeito perto da vila.
 - [ ] Familiares: `/fendas:familiarteste lobo|lume|vigia|gralha`; seguem sem atrapalhar?
 - [ ] Poções: beber no teclado e no controle; receitas. Encantador no Santuário; limite da mesa.

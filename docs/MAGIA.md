@@ -112,7 +112,16 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 17. Chamar o familiar pela página do Diário, ou por uma habilidade?
 18. Os quatro familiares e o servo de ossos têm modelo simples, feito sem concept: aprova ou quer concept próprio?
 19. Voo: inclinação de uns 42 graus para a frente e quase deitado no rápido. O cajado fica para trás; prefere em pé?
+20. Véu do Esquecido é invisibilidade. Serve, ou você imagina um disfarce visível?
+21. Retroceder volta 5 segundos e devolve 60% da vida perdida. Boa medida?
+22. Florescer (plantações): 70 de mana e 3 minutos de recarga; funciona em vila. Bom?
+23. Apressar também acelera os poderes de raça, inclusive os longos. Pode?
+24. Transmutar usa a pilha ao lado do cajado na barra e o bloco olhado. Prático?
+25. Fio do Destino recusa segredos e a trilha principal; sem missão, leva a um lugar já conhecido. É isso?
+26. Ler o Inimigo revela e registra todas as fraquezas. Pode, ou só as já sentidas em luta?
+27. Miragem é um vulto lilás com o seu nome (a pele não dá para copiar). Quer modelo com concept?
 
 ## Limites conhecidos
+- Criaturas do Minecraft obedecem menos: medo, véu e lentidão valem por inteiro só nos inimigos das Fendas.
 - Mão esquerda em primeira pessoa (cajado e selo): posição estimada, precisa de print.
 - Silêncio só atrasa mini-chefes; o Espelho devolve tiros das Fendas, não a flecha comum do jogo.

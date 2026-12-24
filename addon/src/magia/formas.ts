@@ -105,6 +105,34 @@ function mantem(p: Player, dim: Dimension, dura: number, cada: number, passo: (t
   return true;
 }
 
+/** como um efeito que dura, mas devolve quem o desfaz antes da hora (e libera o lugar); `passo` false = acabou */
+export function pulso(p: Player, dura: number, cada: number, passo: (t: number) => boolean | void, fim?: () => void): (() => void) | undefined {
+  const lugar = reserva(p, dura);
+  if (!lugar) return undefined;
+  const dim = p.dimension.id;
+  let t = 0;
+  let vivo = true;
+  const solta = () => {
+    if (!vivo) return;
+    vivo = false;
+    system.clearRun(id);
+    lugar.solta();
+  };
+  const id = system.runInterval(() => {
+    let segue = false;
+    try {
+      segue = t < dura && !lugar.parado() && p.isValid && p.dimension.id === dim && passo(t) !== false;
+    } catch (e) {
+      log("efeito de magia falhou", String(e));
+    }
+    t += cada;
+    if (segue) return;
+    solta();
+    fim?.();
+  }, cada);
+  return solta;
+}
+
 /** sem parede entre `de` e o meio do alvo */
 export function alcanca(dim: Dimension, de: Vector3, alvo: Entity): boolean {
   const q = sub(up(alvo.location, 0.9), de);
