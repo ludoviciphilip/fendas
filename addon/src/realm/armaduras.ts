@@ -51,7 +51,8 @@ const vestes = new Map<string, Veste>();
 export const conjuntoDe = (p: Player): string => vestes.get(p.id)?.completo ?? "";
 let temProp = true;
 /** corte que aparece: o escolhido no ferreiro ou, sem escolha, o do corpo */
-export const corteDe = (d: ReturnType<typeof getData>): "m" | "f" => d.corte ?? d.corpo ?? "m";
+export const corteDe = (d: ReturnType<typeof getData>): "m" | "f" =>
+  d.corte ?? (d.race === "forjado" ? "m" : d.corpo) ?? "m"; // Forjado não tem sexo: vestido, só se escolher no ferreiro
 /** número do desenho de um conjunto no corte do jogador; quem não tem corte feminino mostra o comum */
 export function desenho(d: ReturnType<typeof getData>, id: string | undefined): number {
   const c = CONJUNTOS[id ?? ""];

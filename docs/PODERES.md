@@ -53,7 +53,11 @@ A 5ª é a mais difícil. Escrita depois das habilidades prontas.
 11. A Zéfira ainda não responde a quem voa: entra agora ou com o Arquipélago?
 12. Fera marrom, como no concept, ou mais escura? Chifres da couraça de touro ou de carneiro?
 13. Ventano: manto curto de penas nos ombros ou roupa leve como está?
+14. A provação pode começar sem o nível e a reputação, e o jogo diz o que falta no fim. Ou o mestre deve recusar?
+15. Botão B do controle fecha o criador em vez de voltar uma etapa (há "Voltar" na janela). Serve?
+16. Cauda do Mudapele: some quando há capa?
+17. "Sortear" também na origem?
 
 ## Limites conhecidos
-- Prova da vila ainda não existe: poderes 2 a 5 só com `/fendas:poderes tudo`.
+- Atalho de teste: `/fendas:poderes tudo` e `/fendas:provacao <id|conclui|zera>`.
 - Pele miúda e porte do corpo não mudam a caixa de acerto. Virar Sombra não desliga a colisão. O duplo é só efeito.

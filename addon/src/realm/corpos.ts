@@ -8,7 +8,7 @@ import { POVOS_CORPO, PORTES, ALTURAS } from "./corpos_dados";
 /** povo tem corpo próprio? (hoje os seis). No Forjado, o tipo "m"/"f" é só a silhueta: robusto ou esbelto */
 export const temCorpo = (povo: string): boolean => povo in POVOS_CORPO;
 
-export const CORPO_PADRAO: CorpoFendas = { porte: 1, altura: 1, pele: 1, rosto: 0, olhos: 0, tatuagem: 1 };
+export const CORPO_PADRAO: CorpoFendas = { porte: 1, altura: 1, pele: 1, rosto: 0, olhos: 0, tatuagem: 0 };
 
 const dentro = (v: number, n: number) => (Number.isInteger(v) && v >= 0 && v < n ? v : 0);
 
