@@ -87,6 +87,33 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "fendas:corpo": {
+          "type": "int",
+          "range": [
+            0,
+            18
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "fendas:pele": {
+          "type": "int",
+          "range": [
+            0,
+            63
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "fendas:face": {
+          "type": "int",
+          "range": [
+            0,
+            511
+          ],
+          "default": 0,
+          "client_sync": true
         }
       }
     },

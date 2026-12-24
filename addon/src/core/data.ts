@@ -29,6 +29,16 @@ export interface Quest {
   done: boolean;
 }
 
+/** índices das opções do corpo (listas em realm/corpos_dados.ts): porte e altura 0..2 */
+export interface CorpoFendas {
+  porte: number;
+  altura: number;
+  pele: number;
+  rosto: number;
+  olhos: number;
+  tatuagem: number; // 0 = nenhuma
+}
+
 export interface PlayerData {
   v: number;
   cls: string; // "" = sem classe
@@ -75,6 +85,8 @@ export interface PlayerData {
   aparencia?: Partial<Record<"elmo" | "peito" | "calca" | "bota", string>>;
   /** corpo escolhido na criação: define o corte padrão das armaduras, e mais nada */
   corpo?: "m" | "f";
+  /** corpo do Fendas (realm/corpos.ts); sem isto, vale a skin da pessoa. O tipo (m/f) é `corpo` */
+  corpoFendas?: CorpoFendas;
   /** cabelo 3D (realm/cabelos.ts): corte e cor; sem corte, vale o da skin */
   cabelo?: string;
   cabeloCor?: string;
