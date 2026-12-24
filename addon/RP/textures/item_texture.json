@@ -295,6 +295,21 @@
   },
   "fendas_arm_pistoleiro_bota": {
    "textures": "textures/items/arm_pistoleiro_bota"
+  },
+  "fendas_pocao_cura_1": {
+   "textures": "textures/items/pocao_cura_1"
+  },
+  "fendas_pocao_cura_2": {
+   "textures": "textures/items/pocao_cura_2"
+  },
+  "fendas_pocao_cura_3": {
+   "textures": "textures/items/pocao_cura_3"
+  },
+  "fendas_pocao_mana": {
+   "textures": "textures/items/pocao_mana"
+  },
+  "fendas_pocao_folego": {
+   "textures": "textures/items/pocao_folego"
   }
  }
 }

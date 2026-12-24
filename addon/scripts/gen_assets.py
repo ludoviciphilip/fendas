@@ -136,6 +136,16 @@ ITEMS.update({
     "bala_chumbo": ("Bala de Chumbo", 64, {}),
     "celula_raio": ("Célula de Raio", 64, {}),
 })
+# 0.15: poções. Comida sem nutrição para o "segurar e beber" existir em toda plataforma; o efeito é de src/magia/pocoes.ts
+for _id, _nome, _tipo in (("pocao_cura_1", "Poção de Cura Menor", "cura"), ("pocao_cura_2", "Poção de Cura", "cura"), ("pocao_cura_3", "Poção de Cura Maior", "cura"),
+                          ("pocao_mana", "Poção de Mana", "mana"), ("pocao_folego", "Poção de Fôlego", "folego")):
+    ITEMS[_id] = (_nome, 8, {
+        "minecraft:food": {"nutrition": 0, "saturation_modifier": 0.0, "can_always_eat": True},
+        "minecraft:use_animation": "drink",
+        "minecraft:use_modifiers": {"use_duration": 1.2, "movement_modifier": 0.5},
+        "minecraft:cooldown": {"category": f"fendas_pocao_{_tipo}", "duration": 0.05},
+    })
+
 for iid, (name, stack, extra) in ITEMS.items():
     comps = {"minecraft:icon": f"fendas_{iid}", "minecraft:display_name": {"value": name}, "minecraft:max_stack_size": stack}
     comps.update(extra)
@@ -147,6 +157,17 @@ def shaped(rid, pattern, key, result, count=1):
         "description": {"identifier": f"fendas:{rid}"}, "tags": ["crafting_table"], "pattern": pattern,
         "key": {k: {"item": v} for k, v in key.items()}, "unlock": [{"item": v} for v in list(key.values())[:1]],
         "result": {"item": result, "count": count}}})
+
+def sem_forma(rid, ingredientes, result):
+    w(BP / "recipes" / f"{rid}.json", {"format_version": "1.21.60", "minecraft:recipe_shapeless": {
+        "description": {"identifier": f"fendas:{rid}"}, "tags": ["crafting_table"],
+        "ingredients": [{"item": f"minecraft:{i}"} for i in ingredientes], "unlock": [{"item": "minecraft:glass_bottle"}],
+        "result": {"item": result, "count": 1}}})
+
+# espelhadas em POCOES (src/magia/pocoes.ts); a sim fabrica cada uma
+for _id, _ing in (("pocao_cura_1", ["apple"]), ("pocao_cura_2", ["apple", "red_mushroom"]), ("pocao_cura_3", ["apple", "red_mushroom", "gold_nugget"]),
+                  ("pocao_mana", ["lapis_lazuli"]), ("pocao_folego", ["sugar"])):
+    sem_forma(_id, ["glass_bottle", *_ing], f"fendas:{_id}")
 
 shaped("fragmento_fenda", ["FLF", "LPL", "FLF"], {"F": "minecraft:feather", "L": "minecraft:lapis_lazuli", "P": "minecraft:ender_pearl"}, "fendas:fragmento_fenda")
 shaped("emblema", [" G ", "GBG", " G "], {"G": "minecraft:gold_ingot", "B": "minecraft:book"}, "fendas:emblema")
