@@ -165,6 +165,7 @@ async function run() {
       await limpa();
       a = await T.alvo(0, 5);
       await reacao("apaga", () => void atinge(a, "fogo", p), () => void atinge(a, "agua", p));
+      await wait(3); // o jogo só tira a chama no passo seguinte
       check("apaga: sem fogo", !a.getComponent("minecraft:onfire"));
 
       // ---- chefe ----

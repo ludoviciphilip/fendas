@@ -120,6 +120,10 @@ const LORE_SKILL: Record<string, string> = {
   bolha: "Frágil por fora, teimosa por dentro.",
   raio_saltador: "Ele sempre pergunta quem é o próximo.",
   muralha_chamas: "Do lado de cá, um abrigo. Do lado de lá, uma opinião.",
+  flutuar: "O chão continua lá. Só parou de insistir.",
+  ponte_mana: "Ela existe enquanto você acredita nela. Acredite até o outro lado.",
+  mao_mana: "Pegue com cuidado. O que não pesa também quebra.",
+  voar: "O céu nunca proibiu ninguém. Só não avisava da volta.",
   chuva_mansa: "Os antigos pediam com educação. Ainda funciona.",
 };
 /** [lore, para que serve] */

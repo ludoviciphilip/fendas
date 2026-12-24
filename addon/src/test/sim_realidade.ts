@@ -251,8 +251,8 @@ async function run() {
       enche();
       voo(1);
       const z0 = p.location.z;
-      await wait(25);
-      check("voo: anda para onde olha", p.location.z - z0 > 4, `${(p.location.z - z0).toFixed(1)}`);
+      await wait(45);
+      check("voo: anda para onde olha", p.location.z - z0 > 9, `${(p.location.z - z0).toFixed(1)}`);
       check("voo: o antiaéreo enxerga", voando(p));
       voo(0);
       r.mp = CUSTO.voar.base / 4;

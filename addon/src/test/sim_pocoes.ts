@@ -73,8 +73,8 @@ async function run() {
       dim.setBlockType({ ...c, x: c.x + 1 }, "minecraft:air");
       dim.setBlockType(c, "minecraft:crafter");
       await wait(2);
-      const caixa = dim.getBlock(c)!.getComponent("minecraft:inventory")!.container!;
-      q.receita.forEach((i, k) => caixa.setItem(k, new ItemStack(i, 1)));
+      // o script não enxerga a caixa do fabricador: vai por comando
+      q.receita.forEach((i, k) => dim.runCommand(`replaceitem block ${c.x} ${c.y} ${c.z} slot.container ${k} ${i} 1`));
       await wait(2);
       dim.setBlockType({ ...c, x: c.x + 1 }, "minecraft:redstone_block");
       await wait(20);

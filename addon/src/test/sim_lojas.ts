@@ -6,7 +6,7 @@ import { getData } from "../core/data";
 import { log } from "../core/util";
 import { RACES } from "../races/defs";
 import { ficha, temLore } from "../ui/ficha";
-import { SHOP_FICHA, countItem } from "../ui/menu";
+import { SHOP_FICHA, countItem, nomesDaLoja } from "../ui/menu";
 import { tryBuyRaceShopItem } from "../world/villages";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -18,6 +18,8 @@ async function run() {
     await new Promise<void>((r) => system.runTimeout(() => r(), 40));
     const todos = [...SHOP_FICHA, ...Object.keys(SKILLS).map((s) => "skill:" + s), ...RACES.flatMap((r) => r.shop.map((s) => s.item))];
     const ruins = todos.filter((o) => !temLore(o) || /undefined|NaN/.test(ficha(p, o)) || ficha(p, o).length < 40);
+    const semNome = nomesDaLoja().filter((n) => /: [a-z0-9_]+$/.test(n));
+    check("loja mostra nomes, não ids", !semNome.length, semNome.join(", "));
     check("todas as fichas completas", !ruins.length, `${new Set(todos).size} fichas ${ruins.join(", ")}`);
     log("[simlojas] exemplo", JSON.stringify(ficha(p, "fendas:celeste_sword")), JSON.stringify(ficha(p, "skill:maldicao")));
     const inv = p.getComponent("minecraft:inventory")!.container!;
