@@ -52,11 +52,12 @@ export function ancora(q: PistaMundo, center: Vector3): Vector3 | undefined {
 }
 /** acha a pista que já está ali ou o melhor canto livre; undefined = área ainda não carregada, null = não coube */
 function lugar(dim: Dimension, q: PistaMundo, a: Vector3): { b: Block; pronta: boolean } | null | undefined {
-  const [min, max] = q.junto === "chefe" ? [3, 7] : [1, 4];
+  // no salão das masmorras a pista fica junto da parede: o meio é da luta
+  const [min, max] = q.junto !== "chefe" ? [1, 4] : MARCOS[q.arte]?.boss ? [3, 7] : [9, 12];
   let melhor: { b: Block; nota: number } | undefined;
   for (let dx = -max; dx <= max; dx++)
     for (let dz = -max; dz <= max; dz++)
-      for (const dy of [0, -1, 1]) {
+      for (const dy of Math.max(Math.abs(dx), Math.abs(dz)) < min ? [] : [0, -1, 1]) {
         const b = dim.getBlock({ x: a.x + dx, y: a.y + dy, z: a.z + dz });
         if (!b) return undefined;
         if (b.typeId === "fendas:" + q.forma && (postas.get(chave(b.location)) ?? q) === q) return { b, pronta: true };

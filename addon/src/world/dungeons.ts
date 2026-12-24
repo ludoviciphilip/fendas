@@ -822,7 +822,7 @@ for (const theme of THEMES) {
     regionSize: 900,
     triggerRadius: 140,
     footprint: VILA_LAYOUTS[theme.id.slice("dungeon_".length)].footprint, // só o que é nivelado
-    loadRadius: 90, // salas derivam entre andares e o salão do chefe fica ao lado do último (até ~80)
+    loadRadius: 96, // salas derivam entre andares e o salão do chefe fica ao lado do último (até ~85)
     biomePrefer: theme.biomePrefer,
     biomeAvoid: theme.biomeAvoid,
     build: (dim, center, siteId) => buildDungeon(dim, center, siteId, theme),

@@ -63,7 +63,7 @@ function checaSalao(d: Dimension, nome: string, siteId: string, S: Salao, altura
       const x = S.cx + u, z = S.cz + v;
       if (passa(d, x, S.y, z) || /water|lava|powder/.test(id(d, x, S.y, z))) buraco++;
       if (PASSA.test(id(d, x, S.y + altura + 1, z))) teto++;
-      if (Math.hypot(u, v) <= 9) for (let h = 1; h <= altura; h++) if (id(d, x, S.y + h, z) !== "minecraft:air") obst++;
+      if (Math.hypot(u, v) <= MEIO - 1) for (let h = 1; h <= altura; h++) if (id(d, x, S.y + h, z) !== "minecraft:air") obst++;
     }
   for (let k = -CAPA; k <= CAPA; k++)
     for (let h = 1; h <= altura; h++)
@@ -71,8 +71,8 @@ function checaSalao(d: Dimension, nome: string, siteId: string, S: Salao, altura
         const corredor = Math.abs((x - S.cx) * S.dz) + Math.abs((z - S.cz) * S.dx) <= 1 && (x - S.cx) * S.dx + (z - S.cz) * S.dz < 0 && h <= 4;
         if (!corredor && (passa(d, x, S.y + h, z) || /water|lava/.test(id(d, x, S.y + h, z)))) parede++;
       }
-  check(`${nome}: 21×21, teto a ${altura}, casca fechada`, !teto && !parede, `furos no teto ${teto}, na casca ${parede}`);
-  check(`${nome}: miolo livre num raio de 9`, obst === 0, String(obst));
+  check(`${nome}: ${2 * MEIO + 1}×${2 * MEIO + 1}, teto a ${altura}, casca fechada`, !teto && !parede, `furos no teto ${teto}, na casca ${parede}`);
+  check(`${nome}: miolo livre num raio de ${MEIO - 1}`, obst === 0, String(obst));
   check(`${nome}: chão contínuo`, buraco === 0, String(buraco));
 
   const porta = portaDaArena(siteId), abertas = entradas(d, S, altura);
