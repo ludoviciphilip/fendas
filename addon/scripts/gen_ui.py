@@ -21,6 +21,7 @@ T = "textures/ui/fendas/"
 MARCA = "fdlg:"
 MARCA_C = "fcmp:"  # a mesma janela com linhas baixas
 MARCA_J = "fjan:"  # janela central (src/ui/janela.ts); mesmo tamanho de marca
+MARCA_L = "fcri:"  # a de linhas baixas encostada à direita: criador de personagem, que aparece ao lado
 N = len(MARCA) + 4  # marca + chave do retrato
 ALTURA_MIN = 118    # px virtuais; em telas grandes o painel ocupa 32% da altura, como no concept
 
@@ -340,6 +341,15 @@ def janela():
     }
 
 
+def lateral(j):
+    """a janela de linhas baixas, estreita, à direita e sem escurecer a tela"""
+    c = json.loads(json.dumps(j).replace("fcmp_", "fcri_").replace(MARCA_C, MARCA_L))
+    sombra, painel = c["fcri_conteudo"]["controls"]
+    sombra["sombra"]["alpha"] = 0
+    painel["janela"].update(size=[200, "96%"], max_size=[200, 400], offset=[-6, 0], **canto("right_middle"))
+    return c
+
+
 def so_sem(marcas):
     """a janela padrão do jogo, só quando o título não tem nenhuma das marcas. Uma condição por painel e sempre nesta forma:
     com "and" ou com dupla negação o cliente ignorou a regra e abriu as duas janelas (0.11.37 e 0.12.7)"""
@@ -354,10 +364,12 @@ def tela():
     marcado = f"(not ((#title_text - '{MARCA}') = #title_text))"
     marcado_c = f"(not ((#title_text - '{MARCA_C}') = #title_text))"
     marcado_j = f"(not ((#title_text - '{MARCA_J}') = #title_text))"
+    marcado_l = f"(not ((#title_text - '{MARCA_L}') = #title_text))"
     return {
         "namespace": "server_form",
         **janela(),
         **compacta(janela()),
+        **lateral(compacta(janela())),
         **ui_escolha.telas(sys.modules[__name__]),
         # troca só quem o jogo chama para o ActionForm; o long_form original vai dentro, intacto
         "main_screen_content": {
@@ -371,7 +383,7 @@ def tela():
         "fendas_long_form": {
             "type": "panel", "size": ["100%", "100%"], "layer": 2,
             "controls": [
-                {"original": so_sem([MARCA, MARCA_J, MARCA_C, "frac:", "forg:", "fdia:", "fvot:"])},
+                {"original": so_sem([MARCA, MARCA_J, MARCA_C, MARCA_L, "frac:", "forg:", "fdia:", "fvot:"])},
                 {"dialogo": {
                     "type": "panel", "size": ["100%", "100%"],
                     "bindings": [TITULO, ve(marcado, "#visible")],
@@ -386,6 +398,11 @@ def tela():
                     "type": "panel", "size": ["100%", "100%"],
                     "bindings": [TITULO, ve(marcado_c, "#visible")],
                     "controls": [{"conteudo@server_form.fcmp_conteudo": {}}],
+                }},
+                {"lateral": {
+                    "type": "panel", "size": ["100%", "100%"],
+                    "bindings": [TITULO, ve(marcado_l, "#visible")],
+                    "controls": [{"conteudo@server_form.fcri_conteudo": {}}],
                 }},
                 *({f"escolha_{m}": {
                     "type": "panel", "size": ["100%", "100%"],
@@ -520,7 +537,7 @@ if __name__ == "__main__":
     ui_votacao.texturas(TEX, moldura)
     confere_regras(tela())
     regras = re.findall(r'"source_property_name": "([^"]*)"', json.dumps(tela()["fendas_long_form"]["controls"][0]))
-    assert len(regras) == 7 and not any(" and " in q or "not" in q for q in regras), regras
+    assert len(regras) == 8 and not any(" and " in q or "not" in q for q in regras), regras
     s = json.dumps(sem_traducao(tela()), indent=2, ensure_ascii=True)
     (RP / "ui").mkdir(exist_ok=True)
     (RP / "ui/server_form.json").write_text(s + "\n")
