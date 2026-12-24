@@ -254,8 +254,10 @@ async function run() {
       cura();
       F.length = 0;
       const de = { ...A!.posto };
+      capTeste.fala = true;
       for (let i = 0; i < 60 && !conta("arqueiro mudou"); i++) (await wait(4), cura());
       await wait(16);
+      capTeste.fala = false;
       check("flecha: fere quem fica parado", conta("acerto:flecha") > 0, F.join(","));
       check("muda de telhado depois de dois tiros", conta("flecha") === 2 && conta("arqueiro mudou") === 1 && distXZ(A!.e.location, de) > 3 && A!.e.location.y >= Y + 3, F.join(","));
       F.length = 0;

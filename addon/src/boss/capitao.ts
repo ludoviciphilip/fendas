@@ -70,7 +70,7 @@ interface Luta {
 }
 const lutas = new Map<string, Luta>();
 /** o que aconteceu, para o teste */
-export const capTeste = { lutas, feitos: [] as string[], tempos: [] as [string, number][], pausa: false, semTiro: false, semSorte: false };
+export const capTeste = { lutas, feitos: [] as string[], tempos: [] as [string, number][], pausa: false, semTiro: false, semSorte: false, fala: false };
 const conta = (s: string) => void (capTeste.feitos.length < 400 && capTeste.feitos.push(s));
 const marca = (s: string, t = now()) => void (capTeste.tempos.length < 400 && capTeste.tempos.push([s, t]));
 
@@ -209,6 +209,7 @@ function noLeque(e: Entity, d: Vector3, alcance: number, abre: number, colado = 
     return livre(e, up(e.location, 1.5), up(p.location, 1));
   });
 }
+const f3 = (q: Vector3) => `${q.x.toFixed(1)},${q.y.toFixed(1)},${q.z.toFixed(1)}`;
 /** flecha ou punhal: voa em linha, para na parede */
 function voo(L: Luta, fonte: Entity, de: Vector3, dir: Vector3, vel: number, dano: number, oque: "punhal" | "flecha") {
   const dim = fonte.dimension;
@@ -219,12 +220,16 @@ function voo(L: Luta, fonte: Entity, de: Vector3, dir: Vector3, vel: number, dan
     try {
       const q = add(pos, mul(dir, vel));
       const parede = dim.getBlockFromRay(pos, dir, { maxDistance: Math.max(1, vel), includePassableBlocks: false, includeLiquidBlocks: false });
-      if (++k > 30 || (parede && !vago(parede.block))) return fim();
+      if (++k > 30 || (parede && !vago(parede.block))) {
+        if (capTeste.fala) log("[voo]", oque, "parou no passo", k, parede?.block.typeId ?? "longe demais", "em", f3(pos), "de", f3(de), "rumo", f3(dir), "| jogadores", playersNear(dim, pos, 30).map((x) => f3(x.location)).join(" ; "));
+        return fim();
+      }
       for (const f of [0.34, 0.67, 1]) {
         const m = add(pos, mul(dir, vel * f));
         const p = playersNear(dim, up(m, -1), 2.2).find((x) => living(x) && distXZ(x.location, m) < 0.7 && m.y > x.location.y - 0.2 && m.y < x.location.y + 2.1);
         if (p) {
-          acerta(L, fonte, p, dano, dir, 0.25, 0.1, oque);
+          const foi = acerta(L, fonte, p, dano, dir, 0.25, 0.1, oque);
+          if (capTeste.fala) log("[voo]", oque, "chegou", foi, "espera", (L.bruto.get(p.id) ?? 0) - now(), "esquiva", getRT(p).dodgeUntil - now());
           return fim();
         }
       }
