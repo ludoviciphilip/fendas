@@ -1,6 +1,6 @@
-"""Golpes do tridente -> art/blockbench/player_anims_tridente.bbmodel.
+"""Golpes do tridente -> art/blockbench/player_anims_tridente.bbmodel; técnicas do Rei Partido e da Asa do Corvo -> player_anims_unicas48.bbmodel.
 O tridente gira, prende e joga para o lado, em onda (a lança é a estocada reta).
-Ticks: tr_c1 5, tr_c2 5, tr_c3 6, tr_fin 9, tr_heavy 10, tr_run 6, tr_dodge 4, tr_charged 6.
+Ticks: tr_c1 5, tr_c2 5, tr_c3 6, tr_fin 9, tr_heavy 10, tr_run 6, tr_dodge 4, tr_charged 6; ss_partido 8/16/28; hx_revoada solta 8 e pega 30.
 Cada chave diz braço, haste, plano das pontas e mão esquerda (H = presa na haste). Os quadros saem a cada 0,02 s: o rightItem é calculado
 (não procurado) e a mão esquerda segue a haste em todos eles.
 Rodar: /usr/bin/python3 art/blockbench/build_player_tridente.py"""
@@ -406,6 +406,52 @@ def golpes():
     return c
 
 
+# ---------------------------------------------------------------- técnicas (botão direito: sem golpe padrão por cima)
+def tecnicas():
+    c = {}
+    peito = (-.48, -.2, .86)
+    G = guarda("ss", *GUARDA_1M)
+    # Rei Partido: dois cortes com a lâmina quebrada; no terceiro a lâmina fantasma completa o golpe
+    c["ss_partido"] = (1.90, "once", monta(1.90, [
+        (0.00, "guard"),
+        (0.22, [-8, 40, 0], 18, (.68, .5, .1), (.4, .72, -.57), (.2, .6, .76), (-.3, -.1, .95), L_(18, 6), L_(-16, -5), 1.6, .2),
+        (0.33, [2, 24, 0], 10, (.6, .35, .72), (.45, .65, .6), (-.4, -.55, .73), (-.45, -.2, .87), L_(24, 7), L_(-28, -6), -.6, .2),
+        (0.40, [18, -16, 0], -9, (.0, -.2, .98), (-.15, -.08, .98), (-.7, -.7, -.15), (-.2, -.5, .84), L_(36, 8), L_(-40, -7), -3.0, 0),
+        (0.47, [22, -36, 0], -17, (-.3, -.6, .74), (-.8, -.4, .45), (-.4, -.4, -.82), (.3, -.6, .74), L_(38, 9), L_(-42, -8), -3.4, 0),
+        # 2: volta de revés, sem parar o quadril
+        (0.62, [14, -46, 0], -22, (-.35, -.5, .79), (-.8, -.45, -.4), (.0, -.66, .75), (.1, -.5, .86), L_(24, 7), L_(-28, -6), -2.4, 0),
+        (0.73, [8, -18, 0], -9, (-.05, -.25, .97), (-.6, -.15, .79), (.75, .35, .55), (-.15, -.35, .92), L_(-18, 7), L_(20, -7), -3.2, 0),
+        (0.80, [4, 14, 0], 6, (.35, .0, .94), (.1, .16, .98), (.95, .25, -.14), (-.4, -.3, .87), L_(-32, 8), L_(32, -8), -4.0, .2),
+        (0.88, [-4, 40, 0], 18, (.75, .3, .6), (.85, .48, .2), (.3, -.1, -.95), (-.55, -.2, .8), L_(-36, 8), L_(34, -9), -4.2, .4),
+        # 3: ergue com o corpo todo e sustenta enquanto a fantasma completa a lâmina
+        (1.08, [-16, 18, 0], 8, (.3, .93, .15), (.06, .95, -.3), (0, .3, .95), (-.3, .1, .95), L_(14, 7), L_(-18, -7), -.6, .6),
+        (1.27, [-24, 12, 0], 6, (.25, .95, -.15), (.04, .7, -.71), (0, .71, .7), (-.3, .45, .84), L_(20, 8), L_(-28, -8), .6, 1.4),
+        (1.34, [-4, 4, 0], 2, (.15, .8, .58), (0, .9, .43), (0, .43, -.9), (-.45, .0, .9), L_(30, 9), L_(-36, -9), -1.8, 1.2),
+        (1.40, [34, -10, 0], -7, (.02, -.05, 1), (-.02, -.28, .96), (0, -1, .28), (.2, -.75, .63), L_(50, 11), L_(-54, -10), -5.0, 0),
+        (1.47, [44, -12, 0], -8, (.02, -.55, .83), (-.04, -.42, .9), (0, -.9, -.42), (.35, -.85, .4), L_(52, 12), L_(-56, -11), -5.4, 0),
+        (1.62, [42, -11, 0], -8, (.02, -.56, .83), (-.04, -.42, .9), (0, -.9, -.42), (.35, -.85, .4), L_(50, 12), L_(-54, -11), -5.2, 0),
+        (1.90, "guard"),
+    ], G, "ss"))
+    # Asa do Corvo: arremesso com o corpo inteiro (solta no 8), mão que comanda o voo, recebida no alto (pega no 30)
+    G = guarda("hx", *GUARDA_1M)
+    c["hx_revoada"] = (1.80, "once", monta(1.80, [
+        (0.00, "guard"),
+        (0.14, [-6, 44, 0], 20, (.75, -.1, -.3), (.3, .5, -.8), (.2, .8, .55), (-.3, -.1, .95), L_(20, 7), L_(-16, -6), 1.8, 0),
+        (0.26, [-16, 56, 0], 28, (.62, .72, -.3), (.2, .35, -.92), (.1, .93, .35), (-.2, .1, .97), L_(28, 8), L_(-30, -7), 2.6, -.4),
+        (0.34, [2, 20, 0], 8, (.5, .8, .35), (.15, .98, -.1), (0, .1, 1), (-.3, -.1, .95), L_(30, 9), L_(-36, -8), -1.0, .4),
+        (0.40, [22, -22, 0], -13, (.12, .2, .97), (-.02, .55, .83), (0, -.83, .55), (.25, -.6, .76), L_(44, 10), L_(-48, -9), -4.4, 0),
+        (0.52, [32, -42, 0], -22, (-.35, -.5, .79), (-.4, -.2, .9), (.2, -.95, -.2), (.45, -.55, .7), L_(48, 11), L_(-50, -10), -4.8, 0),
+        (0.72, [10, -20, 0], -11, (.0, .02, 1), (-.05, .5, .86), (0, -.86, .5), (-.1, -.7, .7), L_(32, 10), L_(-36, -10), -3.4, 0),
+        (0.94, [4, 14, 0], 8, (.55, .12, .83), (.3, .65, .7), (.2, -.75, .65), (-.45, -.45, .77), L_(22, 10), L_(-26, -10), -2.4, 0),
+        (1.16, [2, -16, 0], -7, (-.1, .25, .96), (-.2, .7, .68), (0, -.7, .7), (-.2, -.55, .8), L_(22, 10), L_(-26, -10), -2.2, 0),
+        (1.36, [-12, 6, 0], 2, (.25, .92, .3), (.0, .95, .3), (0, -.3, .95), (-.55, -.2, .8), L_(10, 8), L_(-12, -8), -.8, .5),
+        (1.50, [-18, 10, 0], 4, (.25, .96, -.1), (.0, .8, -.6), (0, .6, .8), (-.7, -.15, .7), L_(8, 9), L_(-10, -9), -.2, .9),
+        (1.58, [14, 16, 0], 6, (.4, .45, .8), (.05, .95, -.3), (0, .3, .95), (-.5, -.35, .79), L_(26, 12), L_(-28, -12), -.8, -1.0),
+        (1.80, "guard"),
+    ], G, "hx"))
+    return c
+
+
 def fecha_voltas(arq):
     """o punho vai em linha reta de quadro em quadro (curva suave nos ângulos estoura perto do travamento dos eixos);
     se deu a volta, o último quadro salta para o valor equivalente sem desenrolar"""
@@ -438,9 +484,11 @@ def grava(nome, clipes, golpe_padrao):
 
 def main():
     import sys
-    quais = sys.argv[1:] or ["tridente"]
+    quais = sys.argv[1:] or ["tridente", "unicas48"]
     if "tridente" in quais:
         grava("tridente", golpes(), True)
+    if "unicas48" in quais:
+        grava("unicas48", tecnicas(), False)
 
 
 if __name__ == "__main__":
