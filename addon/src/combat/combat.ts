@@ -92,7 +92,7 @@ const FAM: Record<string, WeaponFamily> = {
   spear: { id: "spear", forca: 0.95, folego: 0.95, steps: 4, window: 22, minGap: 3, dmgMult: [1, 1.05, 1.15, 1.5], postureAdd: [7, 8, 9, 20], animSteps: [], color: COL.branco, lungeSpeed: 0.55, sweepRadius: 0 },
   trident: { id: "trident", forca: 0.98, folego: 1.1, steps: 4, window: 26, minGap: 4, dmgMult: [1, 1.08, 1.18, 1.55], postureAdd: [10, 12, 13, 30], animSteps: [], color: COL.raio, lungeSpeed: 0.4, sweepRadius: 1.8 },
   shortsword: { id: "shortsword", forca: 1, folego: 0.75, steps: 4, window: 18, minGap: 3, dmgMult: [1, 1.06, 1.2, 1.5], postureAdd: [6, 6, 8, 17], animSteps: [], color: COL.branco, lungeSpeed: 0.5, sweepRadius: 0 },
-  hatchet: { id: "hatchet", forca: 1.1, folego: 0.95, steps: 4, window: 20, minGap: 4, dmgMult: [1, 1.08, 1.18, 1.55], postureAdd: [9, 9, 11, 24], animSteps: [], color: COL.branco, lungeSpeed: 0.45, sweepRadius: 0 },
+  hatchet: { id: "hatchet", forca: 0.95, folego: 0.95, steps: 4, window: 20, minGap: 4, dmgMult: [1, 1.08, 1.18, 1.55], postureAdd: [9, 9, 11, 24], animSteps: [], color: COL.branco, lungeSpeed: 0.45, sweepRadius: 0 },
   gauntlet: { id: "gauntlet", forca: 1, folego: 0.7, steps: 4, window: 18, minGap: 3, dmgMult: [0.9, 1.05, 1.15, 1.6], postureAdd: [10, 12, 15, 36], animSteps: [], color: COL.branco, lungeSpeed: 0.5, sweepRadius: 0 },
   fists: { id: "fists", steps: 4, window: 12, minGap: 3, dmgMult: [1, 1.1, 1.2, 1.4], postureAdd: [6, 7, 8, 16], animSteps: ["combo1", "combo2", "combo3", "finisher"], color: COL.esmeralda, lungeSpeed: 0.45, sweepRadius: 1.4 },
 };

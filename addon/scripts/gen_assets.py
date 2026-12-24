@@ -103,7 +103,7 @@ ITEMS = {
     "sol_morto": ("Sol Morto", 1, {**WEAPON(12, "sword", 1700), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "rei_partido": ("Rei Partido", 1, {**WEAPON(8, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "asa_corvo": ("Asa do Corvo", 1, {**WEAPON(8, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
-    "luvas_pistao": ("Pistão", 1, {**WEAPON(8, "sword", 1500), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
+    "luvas_pistao": ("Pistão", 1, {**WEAPON(7, "sword", 1500), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "dawn_mace": ("Maça da Aurora", 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"}),
 }
 # adaga e alabarda (0.13.19): material -> (nome, dano da espada, durabilidade, ingrediente)

@@ -211,10 +211,10 @@ async function run() {
         ["fendas:coral_abissal", "tr", 3.9, 5.1],
         ["fendas:espada_curta_ferro", "ss", 2.9, 3.9],
         ["fendas:machadinha_ferro", "hx", 2.8, 3.8],
-        ["fendas:luvas_ferro", "gl", 2.4, 3.4],
+        ["fendas:luvas_ferro", "gl", 2.4, 3.7],
         ["fendas:rei_partido", "ss", 2.9, 3.9],
         ["fendas:asa_corvo", "hx", 2.8, 3.8],
-        ["fendas:luvas_pistao", "gl", 2.4, 3.4],
+        ["fendas:luvas_pistao", "gl", 2.4, 3.7],
       ];
       const dl: number[] = [];
       for (const [w, pf, perto, fora] of tipos) {
