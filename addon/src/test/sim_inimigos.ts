@@ -173,8 +173,14 @@ export async function runSimInimigos(only?: string): Promise<void> {
 
       // dano real: aplica uma rajada e confirma queda de HP (combate manual, sem depender
       // só da IA acertar — cobre inimigos a distância cujo alcance pode não bater o sim parado)
-      const before = hp(e);
+      let before = hp(e);
       dealDamage(e, 1, undefined, "entityAttack");
+      // logo depois de outro golpe o jogo ignora um dano fraco: espera passar e tenta de novo
+      for (let i = 0; i < 3 && living(e) && hp(e) >= before; i++) {
+        await wait(12);
+        before = hp(e);
+        dealDamage(e, 1, undefined, "entityAttack");
+      }
       check(`${kind}: dano aplicado via caminho de combate`, hp(e) < before || before <= 1, `${before} -> ${hp(e)}`);
 
       if (MINIBOSS.has(kind)) {

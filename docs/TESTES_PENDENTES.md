@@ -58,6 +58,7 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Fera: anda, corre e golpeia com animação? As outras formas inteiras (raposa, pele-mãe, fortaleza) também?
 - [ ] Névoa em SOBREVIVÊNCIA: fecha no Capitão, na Clériga e no Rei? No criativo ela só aparece, sem trancar.
 - [ ] `/fendas:novo` recomeça o personagem desde a escolha do povo.
+- [ ] Ventano: manto de penas (comprimento, largura no porte forte, vão sob a faixa no corpo feminino). Couraça com chifres de touro.
 - [ ] Trocar de povo na Oráculo começa do zero; o mestre recusa quem ainda não pode.
 
 ## 1. Povo e origem (corrigido na 0.12.8)
