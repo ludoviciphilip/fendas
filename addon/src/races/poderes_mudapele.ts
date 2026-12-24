@@ -3,7 +3,7 @@
  */
 import { Entity, InputButton, ButtonState, Player, system, world } from "@minecraft/server";
 import { nevoaTeste } from "../boss/nevoa";
-import { playAct } from "../combat/anim";
+import { isAnimEnabled, playAct } from "../combat/anim";
 import { addPostureExt, hurtHooks } from "../combat/combat";
 import { naFrente } from "../combat/golpes";
 import { aimDir } from "../combat/lockon";
@@ -16,6 +16,18 @@ import { Forma, Motivo, VISUAL, encerraForma, formaDe, registraForma, transforma
 import { poder } from "./poderes";
 
 const PELE: RGBA = [0.45, 0.8, 0.35, 1];
+
+/** clipes de art/formas (scripts/gen_formas.py): canal próprio, para a postura da arma guardada não os cortar */
+function clipe(p: Player, nome: string) {
+  if (!isAnimEnabled(p)) return;
+  try {
+    p.runCommand(`playanimation @s animation.fendas.forma_${nome} none 0.06 "query.any_animation_finished" fendas_forma`);
+  } catch (e) {
+    log("forma: clipe não tocou", nome, String(e));
+  }
+}
+/** prefixo dos clipes de garra da forma em uso */
+const fera_ou_mae = (p: Player) => (formaDe(p)?.def.visual === VISUAL.peleMae ? "mae" : "fera");
 
 function muda(p: Player, tom: number) {
   fx(p.dimension, "fendas:spiral", p.location, { color: PELE, radius: 1.2, count: 40, speed: 2.5 });
@@ -87,7 +99,7 @@ function golpeDeGarra(p: Player, g: Garras, pesado: boolean) {
   const passo = r.passo;
   system.run(() => {
     if (!p.isValid) return;
-    playAct(p, fim ? "f_fin" : passo === 1 ? "f_c1" : "f_c2");
+    clipe(p, `${fera_ou_mae(p)}_golpe${passo}`);
     sound(p.dimension, "mob.wolf.growl", p.location, 0.4, 1.2 + passo * 0.1);
   });
   system.runTimeout(() => {
@@ -109,7 +121,7 @@ function bote(p: Player, g: Garras, r: Ritmo) {
     if (!p.isValid) return;
     const a = aimDir(p);
     const l = Math.hypot(a.x, a.z) || 1;
-    playAct(p, "f_heavy");
+    clipe(p, `${fera_ou_mae(p)}_bote`);
     sound(p.dimension, "mob.ravager.roar", p.location, 0.5, 1.5);
     p.clearVelocity();
     p.applyImpulse({ x: (a.x / l) * 1.3, y: 0.3, z: (a.z / l) * 1.3 });
@@ -145,7 +157,7 @@ export const fera: Forma = registraForma({
   golpe: garras(FERA),
   entra: (p) => {
     muda(p, 0.6);
-    playAct(p, "roar");
+    clipe(p, "fera_rugido");
     p.onScreenDisplay.setActionBar("§2Fera: ataque para rasgar, agache e ataque para o bote. §7Emblema volta ao normal.");
   },
   sai: volta,
@@ -287,8 +299,8 @@ export const miuda: Forma = registraForma({
   nome: "miúda",
   visual: VISUAL.miuda,
   dura: 240,
-  // a invisibilidade esconde o corpo de gente até o modelo da raposa chegar
-  efeitos: [["invisibility", 0], ["speed", 2], ["jump_boost", 1]],
+  // sem invisibilidade: ela esconderia a raposa também (gen_formas.py é quem tira o corpo de gente de cena)
+  efeitos: [["speed", 2], ["jump_boost", 1]],
   danoRecebido: 1.5,
   semArmas: true,
   semTecnicas: true,
@@ -320,6 +332,7 @@ export function investida(p: Player) {
   const pegos = new Set<string>();
   let k = 0;
   playAct(p, "dash");
+  clipe(p, "couraca_investida");
   sound(p.dimension, "mob.ravager.roar", p.location, 0.7, 1);
   const iv = system.runInterval(() => {
     if (++k > 10 || !p.isValid || !formaDe(p)) return system.clearRun(iv);
@@ -390,7 +403,7 @@ export const peleMae: Forma = registraForma({
   golpe: garras(MAE),
   entra: (p) => {
     muda(p, 0.35);
-    playAct(p, "roar");
+    clipe(p, "mae_rugido");
     for (const e of enemiesNear(p.dimension, p.location, 7)) {
       const d = norm(sub(e.location, p.location));
       try {
