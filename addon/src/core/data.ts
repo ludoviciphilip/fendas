@@ -109,6 +109,19 @@ export interface PlayerData {
   provas?: string[];
   /** /fendas:poderes tudo: libera sem nível, reputação nem provação (teste) */
   poderesLivres?: boolean;
+  /** familiares conquistados (magia/familiares.ts). Fora da lista FICA: trocar de povo é começar do zero */
+  familiares?: {
+    meus: string[];
+    ativo?: string;
+    /** caídos que ainda não voltaram: id -> relógio (ms) a partir de quando atendem */
+    caidos: Record<string, number>;
+    /** fração da mana máxima presa até descansar */
+    presa: number;
+    /** andamento das conquistas (material já entregue) */
+    feito?: Record<string, number>;
+  };
+  /** respeito perdido com os povos por necromancia (magia/reacao_mortos.ts) */
+  necro?: { dia: string; hoje: Record<string, number>; devido: Record<string, number>; avisado?: boolean };
 }
 
 export const DATA_VERSION = 1;

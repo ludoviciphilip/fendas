@@ -1,0 +1,15 @@
+{
+  "entity": "fam_lobo",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.fam_lobo",
+  "animations": [
+    "idle",
+    "move",
+    "act"
+  ],
+  "textures": {
+    "color": "fam_lobo",
+    "glow": "fam_lobo_glow",
+    "mer": "fam_lobo_mer"
+  }
+}

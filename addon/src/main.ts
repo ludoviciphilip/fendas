@@ -52,6 +52,7 @@ import "./classes/luvas";
 import "./magia/elementos"; // antes de ui/menu: a loja lê os nomes ao carregar
 import "./magia/luz_sombra";
 import "./magia/bencaos";
+import { startNecromancia } from "./magia/necromancia";
 import { dispara, startDistancia } from "./combat/distancia";
 import { TIROS } from "./combat/tiro_dados";
 import "./classes/proprias";
@@ -88,6 +89,7 @@ import "./races/poderes_herdeiro";
 import { arena, avisaCorpo, criador } from "./ui/criador";
 import { contem, nevoaTeste } from "./boss/nevoa";
 import "./magia/realidade"; // depois dos povos (usa poderes_shadar)
+import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 
 // ---------------- registro (startup) ----------------
@@ -283,6 +285,20 @@ system.beforeEvents.startup.subscribe((ev) => {
       cheatsRequired: false,
     },
     (origin) => asPlayer(origin, (p) => msg(p, `§e${devolveTudo(p)} pontos livres. §7Distribua no Diário, em Atributos. Para trocar de origem: /fendas:classe`))
+  );
+  cr.registerCommand(
+    { name: "fendas:familiar", description: "Abre a página dos seus familiares", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => void paginaDeFamiliares(p))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:familiarteste",
+      description: "Põe um familiar selvagem na sua frente: lobo, lume, vigia ou gralha (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [{ name: "nome", type: CustomCommandParamType.String }],
+    },
+    (origin, nome: string) => asPlayer(origin, (p) => familiarDeTeste(p, nome))
   );
   cr.registerCommand(
     {
@@ -844,6 +860,11 @@ function start() {
   startSustento();
   startPocoes();
   startEncantador();
+  startNecromancia((p, n) => {
+    const r = getRT(p);
+    r.mp = Math.min(maxMp(getData(p)), r.mp + n);
+  });
+  startFamiliares();
   startSantuarioNpcs();
   startAto1();
   startWeaponFx();
@@ -902,7 +923,7 @@ function start() {
     tryTech(ev.player);
   });
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
-    if (ev.target.typeId.startsWith("fendas:npc") || ev.target.typeId === "minecraft:villager_v2" || ev.target.typeId === "minecraft:wandering_trader") return;
+    if (ev.target.typeId.startsWith("fendas:npc") || ev.target.typeId.startsWith("fendas:fam_") || ev.target.typeId === "minecraft:villager_v2" || ev.target.typeId === "minecraft:wandering_trader") return;
     if (tryTech(ev.player)) ev.cancel = true;
   });
 

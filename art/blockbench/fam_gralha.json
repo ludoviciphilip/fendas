@@ -1,0 +1,15 @@
+{
+  "entity": "fam_gralha",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.fam_gralha",
+  "animations": [
+    "idle",
+    "move",
+    "act"
+  ],
+  "textures": {
+    "color": "fam_gralha",
+    "glow": "fam_gralha_glow",
+    "mer": "fam_gralha_mer"
+  }
+}

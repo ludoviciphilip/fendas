@@ -185,6 +185,10 @@ export const SKILLS: Record<string, SkillMeta> = {
   ponte_mana: { school: "feitico", req: { int: 14 }, base: 0 },
   mao_mana: { school: "feitico", req: { int: 16 }, base: 8 },
   voar: { school: "feitico", req: { int: 30 }, base: 0 },
+  // v0.15 — Necromancia (magia/necromancia.ts)
+  osso_guardiao: { school: "encantamento", req: { int: 9, fe: 10 }, base: 0 },
+  erguer_ossos: { school: "encantamento", req: { int: 12, fe: 12 }, base: 3 },
+  ultimo_suspiro: { school: "encantamento", req: { int: 14, fe: 14 }, base: 0 },
 };
 export const ORIGIN_SKILL: Record<string, string> = {
   guerreiro: "brado",

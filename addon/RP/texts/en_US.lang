@@ -270,3 +270,14 @@ item.fendas:pocao_cura_2.name=Poção de Cura
 item.fendas:pocao_cura_3.name=Poção de Cura Maior
 item.fendas:pocao_mana.name=Poção de Mana
 item.fendas:pocao_folego.name=Poção de Fôlego
+## entidades (gen_lang_entities.py)
+entity.fendas:fam_gralha.name=Gralha do Vento
+item.spawn_egg.entity.fendas:fam_gralha.name=Invocar Gralha do Vento
+entity.fendas:fam_lobo.name=Cria da Penumbra
+item.spawn_egg.entity.fendas:fam_lobo.name=Invocar Cria da Penumbra
+entity.fendas:fam_lume.name=Lume do Orvalho
+item.spawn_egg.entity.fendas:fam_lume.name=Invocar Lume do Orvalho
+entity.fendas:fam_vigia.name=Pequeno Vigia
+item.spawn_egg.entity.fendas:fam_vigia.name=Invocar Pequeno Vigia
+entity.fendas:servo_ossos.name=Servo de Ossos
+item.spawn_egg.entity.fendas:servo_ossos.name=Invocar Servo de Ossos

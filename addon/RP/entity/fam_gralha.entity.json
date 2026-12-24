@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:fam_gralha",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/fam_gralha",
+        "glow": "textures/entity/fam_gralha_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.fam_gralha"
+      },
+      "animations": {
+        "idle": "animation.fendas.fam_gralha.idle",
+        "move": "animation.fendas.fam_gralha.move",
+        "act": "animation.fendas.fam_gralha.act",
+        "estado": "controller.animation.fam_gralha.estado"
+      },
+      "scripts": {
+        "animate": [
+          "estado"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.fam_gralha_base",
+        "controller.render.fam_gralha_glow"
+      ]
+    }
+  }
+}

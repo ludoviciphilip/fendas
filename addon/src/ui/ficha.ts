@@ -137,6 +137,9 @@ const LORE_SKILL: Record<string, string> = {
   mao_mana: "Pegue com cuidado. O que não pesa também quebra.",
   voar: "O céu nunca proibiu ninguém. Só não avisava da volta.",
   chuva_mansa: "Os antigos pediam com educação. Ainda funciona.",
+  osso_guardiao: "Quem caiu protegendo alguém às vezes não sabe parar.",
+  erguer_ossos: "Eles não perguntam quem chama. É isso que entristece quem chama.",
+  ultimo_suspiro: "Todo fôlego que acaba vai para algum lugar. Este fica por perto.",
 };
 /** [lore, para que serve] */
 const LORE_ITEM: Record<string, [string, string?]> = {
