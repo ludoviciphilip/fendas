@@ -9,7 +9,7 @@ import { getData } from "../core/data";
 import { RACE_BY_ID } from "../races/defs";
 import { weaponKind } from "../build/scaling";
 import { BLADE, MEDIDA } from "./blade_paths";
-import { actNow, playHold } from "./anim";
+import { actNow, noAr, playHold } from "./anim";
 import { TIROS, mirando } from "./tiro_dados";
 import { lockTarget } from "./lockon";
 import { ASSINATURA } from "./assinatura";
@@ -147,7 +147,9 @@ export function startWeaponFx() {
         const want = wantedHold(p, fam);
         const a = actNow.get(p.id);
         const cur = holdNow.get(p.id) ?? "none";
-        if (a && t < a.until) {
+        if (noAr.has(p.id)) {
+          holdNow.delete(p.id); // voando: o canal é da postura de voo; ao pousar a da arma volta
+        } else if (a && t < a.until) {
           // golpe tocando: nada
         } else if (a) {
           actNow.delete(p.id);

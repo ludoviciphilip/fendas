@@ -113,7 +113,30 @@ def clipes():
         (.84, (0, 16, 26), (0, 4, -24), (0, 0, -16)),
         (1.0, (0, 6, 46), (0, 0, 8), (0, 0, 10)),
     ]), loop=True)
-    mergulha = clipe(.5, asa((0, 52, 26), (0, 16, -64), (0, 8, -18)), loop=True)
-    troca(mergulha, "as3_r", onda(.5, (0, 0, 3), 0, (0, 8, -18)))
-    troca(mergulha, "as3_l", onda(.5, (0, 0, -3), 0, (0, -8, 18)))
+    mergulha = clipe(.5, asa((0, -4, -44), (0, 2, -36), (0, 0, -16)), loop=True)   # recolhidas para os pés, rente ao corpo deitado
+    troca(mergulha, "as3_r", onda(.5, (0, 0, 3), 0, (0, 0, -16)))
+    troca(mergulha, "as3_l", onda(.5, (0, 0, -3), 0, (0, 0, 16)))
+    # o corpo deita no ar. A passagem entre os estados é a mistura do controlador; no chão nada disto existe
+    deita(sobe, "(18.0 + math.clamp(query.ground_speed * 2.5, 0.0, 18.0))", (16, 24), (-20, 8), sobe_y=f"math.sin(query.life_time * 500.0) * 0.8")
+    deita(plana, "(8.0 + math.clamp(query.ground_speed * 6.5, 0.0, 58.0))", (22, 20), (-13, 9), sobe_y="math.sin(query.life_time * 150.0) * 0.7")
+    deita(mergulha, "(88.0 + math.clamp(query.ground_speed * 1.5, 0.0, 14.0))", (8, 10), (-3, 3), sobe_y="0.0")
     return {"laco": {}, "estado": {"chao": chao, "sobe": sobe, "plana": plana, "mergulha": mergulha}, "golpe": {}}
+
+
+PIVO = 14.0   # o corpo gira em torno do quadril, não dos pés
+
+
+def deita(c, t, bracos, pernas, sobe_y):
+    """inclina o corpo `t` graus (root), endireita a cabeça e solta braços (para trás, abertos) e pernas (desencontradas).
+    "-this" tira a passada e o braço de item que o jogo somaria no ar; durante o golpe (attack_time) os braços são dele."""
+    g = lambda v: f"v.is_first_person ? 0.0 : ({v})"
+    s = f"math.sin({t})"
+    atras, abre = bracos
+    B = c["bones"]
+    B["root"] = {"rotation": [g(t), 0, 0], "position": [0, g(f"{PIVO} * (1.0 - math.cos({t})) + {sobe_y}"), g(f"{PIVO} * {s}")]}
+    B["head"] = {"rotation": [g(f"-{t}"), 0, 0], "position": [0, g(f"{s} * 1.6"), g(f"{s} * -0.4")]}
+    for osso, lado, fase in (("rightArm", 1, 0), ("leftArm", -1, 70)):
+        v = (f"{atras} + math.sin(query.life_time * 130.0 + {fase}) * 4.0", "0.0", f"{lado * abre} + math.sin(query.life_time * 130.0 + {fase}) * {lado * 3}")
+        B[osso] = {"rotation": [g(f"variable.attack_time > 0.0 ? 0.0 : (-this + {q})") for q in v]}
+    for osso, x, z, fase in (("rightLeg", pernas[0], 2.5, 0), ("leftLeg", pernas[1], -2.5, 140)):
+        B[osso] = {"rotation": [g(f"-this + {x} + math.sin(query.life_time * 120.0 + {fase}) * 4.0"), g("-this"), g(f"-this + {z}")]}

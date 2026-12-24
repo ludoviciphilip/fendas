@@ -58,7 +58,7 @@ def controlador_de_asas(a):
          "sobe": [{"chao": f"!({NO_AR})"}, {"mergulha": cai}, {"plana": f"{VS} < 0.2"}],
          "plana": [{"chao": f"!({NO_AR})"}, {"sobe": sobe}, {"mergulha": cai}],
          "mergulha": [{"chao": f"!({NO_AR})"}, {"sobe": sobe}, {"plana": f"{VS} > -5.5"}]}
-    return {"initial_state": "chao", "states": {e: {"animations": [a[e]], "transitions": t, "blend_transition": .25, "blend_via_shortest_path": True} for e, t in E.items()}}
+    return {"initial_state": "chao", "states": {e: {"animations": [a[e]], "transitions": t, "blend_transition": .4, "blend_via_shortest_path": True} for e, t in E.items()}}
 
 
 def main():
