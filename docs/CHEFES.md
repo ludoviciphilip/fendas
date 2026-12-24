@@ -20,7 +20,10 @@ Como nos Souls: isolar a arena para inimigos de fora não entrarem no meio da lu
 - Inimigo de fora não atravessa; o que já estava dentro e não é da luta se desfaz em névoa. Nada nasce ali dentro durante a luta.
 - Ajudantes do próprio chefe (`fendas_boss_add`), bichos domados e familiares passam.
 - Masmorra: cortina na entrada do salão. Castelo e forte, abertos: faixa de névoa na borda, visível só de perto.
-- Amigos podem entrar a qualquer momento. Proposta, a confirmar com ele: quem está dentro pode sair, e sair conta como abandonar.
+- **Trancada, como nos Souls (decisão do Luis, 2026-12-24):** quem entrou só sai vencendo ou morrendo. Amigos podem entrar a qualquer momento.
+- Condição dele: arena grande o bastante para a batalha toda, especialmente no coop. Medir castelo e forte antes de trancar.
+- Válvulas de segurança: a névoa abre se o chefe sumir, ficar preso ou passar tempo demais sem poder ser alcançado, e quem ficar do lado de
+  dentro sem luta nunca fica preso. Golpe ou empurrão que jogue alguém para fora devolve a pessoa para dentro, sem dano.
 
 ## Rei Sitiado (feito na 0.13.31)
 | Fase | Pergunta | Golpes |
