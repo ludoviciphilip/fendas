@@ -3208,6 +3208,322 @@
     "Array.q[math.mod(math.floor(query.life_time * 18), 5)]"
    ]
   },
+  "controller.render.fendas_vfx_cur_machado_madeira": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(1, math.floor(query.life_time * 0.47))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_machado_pedra": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(1, math.floor(query.life_time * 0.47))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_machado_cobre": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(1, math.floor(query.life_time * 0.47))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_machado_ferro": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(1, math.floor(query.life_time * 0.47))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_machado_ouro": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(1, math.floor(query.life_time * 0.47))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_machado_diamante": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(1, math.floor(query.life_time * 0.47))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_machado_netherite": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(1, math.floor(query.life_time * 0.47))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_machado_corvo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(1, math.floor(query.life_time * 0.47))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_xis": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10",
+      "Texture.q11",
+      "Texture.q12",
+      "Texture.q13",
+      "Texture.q14",
+      "Texture.q15",
+      "Texture.q16",
+      "Texture.q17",
+      "Texture.q18",
+      "Texture.q19"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(19, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_impacto": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(7, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_marca": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.mod(math.floor(query.life_time * 9), 6)]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_fantasma": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10",
+      "Texture.q11",
+      "Texture.q12",
+      "Texture.q13",
+      "Texture.q14",
+      "Texture.q15"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(15, math.floor(query.life_time * 15.79))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_corvo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(2, math.floor(query.life_time * 0.93))]"
+   ]
+  },
+  "controller.render.fendas_vfx_cur_fio_corvo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 22.86))]"
+   ]
+  },
   "controller.render.fendas_vfx_luv_impacto": {
    "arrays": {
     "textures": {
@@ -3475,6 +3791,1407 @@
    ],
    "textures": [
     "Array.q[math.min(9, math.floor(query.life_time * 13.85))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_fogo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_fogo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_fogo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_fogo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_fogo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_sagrado": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_sagrado": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_sagrado": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_sagrado": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_sagrado": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_arcano": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_arcano": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_arcano": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_arcano": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_arcano": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_veneno": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_veneno": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_veneno": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_veneno": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_veneno": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_gelo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_gelo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_gelo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_gelo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_gelo": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_raio": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_raio": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_raio": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_raio": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_raio": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_agua": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_agua": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_agua": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_agua": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_agua": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_sombra": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_sombra": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_sombra": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_sombra": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_sombra": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_vento": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_vento": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_vento": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_vento": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_vento": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_aura_sorte": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_auram_sorte": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 14.55))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_corte_sorte": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(8, math.floor(query.life_time * 17.78))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hit_sorte": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_hitm_sorte": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(9, math.floor(query.life_time * 18.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_brilho": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(7, math.floor(query.life_time * 20.0))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_patas": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(10, math.floor(query.life_time * 18.18))]"
+   ]
+  },
+  "controller.render.fendas_vfx_enc_morte": {
+   "arrays": {
+    "textures": {
+     "Array.q": [
+      "Texture.q0",
+      "Texture.q1",
+      "Texture.q2",
+      "Texture.q3",
+      "Texture.q4",
+      "Texture.q5",
+      "Texture.q6",
+      "Texture.q7",
+      "Texture.q8",
+      "Texture.q9",
+      "Texture.q10"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.q[math.min(10, math.floor(query.life_time * 18.18))]"
    ]
   }
  }

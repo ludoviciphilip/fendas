@@ -1,0 +1,30 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_cur_machado_diamante",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/cur_machado_diamante_0",
+    "q1": "textures/entity/vfx/cur_machado_diamante_1"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_cur_machado_diamante"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_cur_machado_diamante"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_cur_machado_diamante"
+   ]
+  }
+ }
+}

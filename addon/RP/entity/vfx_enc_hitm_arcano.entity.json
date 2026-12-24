@@ -1,0 +1,38 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_enc_hitm_arcano",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/enc_hitm_arcano_0",
+    "q1": "textures/entity/vfx/enc_hitm_arcano_1",
+    "q2": "textures/entity/vfx/enc_hitm_arcano_2",
+    "q3": "textures/entity/vfx/enc_hitm_arcano_3",
+    "q4": "textures/entity/vfx/enc_hitm_arcano_4",
+    "q5": "textures/entity/vfx/enc_hitm_arcano_5",
+    "q6": "textures/entity/vfx/enc_hitm_arcano_6",
+    "q7": "textures/entity/vfx/enc_hitm_arcano_7",
+    "q8": "textures/entity/vfx/enc_hitm_arcano_8",
+    "q9": "textures/entity/vfx/enc_hitm_arcano_9"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_enc_hitm_arcano"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_enc_hitm_arcano"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_enc_hitm_arcano"
+   ]
+  }
+ }
+}

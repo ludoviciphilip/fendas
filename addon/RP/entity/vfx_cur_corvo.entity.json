@@ -1,0 +1,31 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_cur_corvo",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/cur_corvo_0",
+    "q1": "textures/entity/vfx/cur_corvo_1",
+    "q2": "textures/entity/vfx/cur_corvo_2"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_cur_corvo"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_cur_corvo"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_cur_corvo"
+   ]
+  }
+ }
+}

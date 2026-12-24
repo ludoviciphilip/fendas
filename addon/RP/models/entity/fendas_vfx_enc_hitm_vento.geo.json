@@ -1,0 +1,167 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.vfx_enc_hitm_vento",
+    "texture_width": 128,
+    "texture_height": 64,
+    "visible_bounds_width": 14,
+    "visible_bounds_height": 12,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "deita",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "anda",
+     "parent": "deita",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "anel",
+     "parent": "anda",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -13,
+        0,
+        -13
+       ],
+       "size": [
+        26,
+        0,
+        26
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          64,
+          64
+         ],
+         "uv_size": [
+          -64,
+          -64
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "p0",
+     "parent": "anda",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        -4,
+        0
+       ],
+       "size": [
+        24,
+        24,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          64,
+          0
+         ],
+         "uv_size": [
+          64,
+          64
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "p1",
+     "parent": "anda",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      90,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        -4,
+        0
+       ],
+       "size": [
+        24,
+        24,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          64,
+          0
+         ],
+         "uv_size": [
+          64,
+          64
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

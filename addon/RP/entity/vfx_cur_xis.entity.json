@@ -1,0 +1,48 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_cur_xis",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/cur_xis_0",
+    "q1": "textures/entity/vfx/cur_xis_1",
+    "q2": "textures/entity/vfx/cur_xis_2",
+    "q3": "textures/entity/vfx/cur_xis_3",
+    "q4": "textures/entity/vfx/cur_xis_4",
+    "q5": "textures/entity/vfx/cur_xis_5",
+    "q6": "textures/entity/vfx/cur_xis_6",
+    "q7": "textures/entity/vfx/cur_xis_7",
+    "q8": "textures/entity/vfx/cur_xis_8",
+    "q9": "textures/entity/vfx/cur_xis_9",
+    "q10": "textures/entity/vfx/cur_xis_10",
+    "q11": "textures/entity/vfx/cur_xis_11",
+    "q12": "textures/entity/vfx/cur_xis_12",
+    "q13": "textures/entity/vfx/cur_xis_13",
+    "q14": "textures/entity/vfx/cur_xis_14",
+    "q15": "textures/entity/vfx/cur_xis_15",
+    "q16": "textures/entity/vfx/cur_xis_16",
+    "q17": "textures/entity/vfx/cur_xis_17",
+    "q18": "textures/entity/vfx/cur_xis_18",
+    "q19": "textures/entity/vfx/cur_xis_19"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_cur_xis"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_cur_xis"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_cur_xis"
+   ]
+  }
+ }
+}

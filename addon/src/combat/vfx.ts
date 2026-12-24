@@ -3,20 +3,10 @@ import { COL, FxOpts, RGBA, basisFromYaw, fx, particle } from "../core/util";
 
 /** aura por encantamento: [id, nível mínimo, efeito próprio, cor, partícula vanilla extra (ou ""), chance por pulso] */
 type Aura = [string, number, string, RGBA, string, number];
+// 0.13.48: os encantamentos de arma corpo a corpo têm malhas próprias (encantos.ts); aqui só arco e botas
 const AURAS: Aura[] = [
-  ["fire_aspect", 1, "fendas:embers", COL.fogo, "minecraft:basic_flame_particle", 0.9],
-  ["flame", 1, "fendas:embers", COL.fogo, "minecraft:basic_flame_particle", 0.8],
-  ["smite", 1, "fendas:mote", COL.alma, "minecraft:blue_flame_particle", 0.8],
-  ["bane_of_arthropods", 1, "fendas:mote", COL.maldicao, "", 0.6],
-  ["sharpness", 4, "fendas:mote", COL.branco, "", 0.6],
   ["power", 4, "fendas:mote", COL.branco, "", 0.6],
-  ["knockback", 1, "fendas:mote", COL.vento, "", 0.4],
-  ["punch", 1, "fendas:mote", COL.vento, "", 0.4],
-  ["looting", 1, "fendas:mote", COL.esmeralda, "", 0.35],
   ["frost_walker", 1, "fendas:flakes", COL.gelo, "", 0.5],
-  ["density", 1, "fendas:mote", COL.cobre, "", 0.4],
-  ["wind_burst", 1, "fendas:mote", COL.vento, "", 0.6],
-  ["mending", 1, "fendas:mote", COL.sagrado, "", 0.25],
 ];
 
 const LORE_AURAS: [string, string, RGBA][] = [

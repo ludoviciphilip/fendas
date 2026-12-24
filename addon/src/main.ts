@@ -1,3 +1,4 @@
+import { mostraEncantos } from "./combat/encantos";
 import { startSustento } from "./core/sustento";
 import { devolveTudo } from "./combat/state";
 import { comandoCabelo } from "./realm/cabelos";
@@ -258,6 +259,10 @@ system.beforeEvents.startup.subscribe((ev) => {
       cheatsRequired: false,
     },
     (origin) => asPlayer(origin, (p) => msg(p, `§e${devolveTudo(p)} pontos livres. §7Distribua no Diário, em Atributos. Para trocar de origem: /fendas:classe`))
+  );
+  cr.registerCommand(
+    { name: "fendas:encantos", description: "Entrega uma arma por encantamento (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => mostraEncantos(p))
   );
   cr.registerCommand(
     {

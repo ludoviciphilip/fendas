@@ -1,0 +1,38 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_enc_hit_sagrado",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/enc_hit_sagrado_0",
+    "q1": "textures/entity/vfx/enc_hit_sagrado_1",
+    "q2": "textures/entity/vfx/enc_hit_sagrado_2",
+    "q3": "textures/entity/vfx/enc_hit_sagrado_3",
+    "q4": "textures/entity/vfx/enc_hit_sagrado_4",
+    "q5": "textures/entity/vfx/enc_hit_sagrado_5",
+    "q6": "textures/entity/vfx/enc_hit_sagrado_6",
+    "q7": "textures/entity/vfx/enc_hit_sagrado_7",
+    "q8": "textures/entity/vfx/enc_hit_sagrado_8",
+    "q9": "textures/entity/vfx/enc_hit_sagrado_9"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_enc_hit_sagrado"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_enc_hit_sagrado"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_enc_hit_sagrado"
+   ]
+  }
+ }
+}

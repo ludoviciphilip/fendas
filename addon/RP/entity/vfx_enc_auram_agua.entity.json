@@ -1,0 +1,37 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_enc_auram_agua",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/enc_auram_agua_0",
+    "q1": "textures/entity/vfx/enc_auram_agua_1",
+    "q2": "textures/entity/vfx/enc_auram_agua_2",
+    "q3": "textures/entity/vfx/enc_auram_agua_3",
+    "q4": "textures/entity/vfx/enc_auram_agua_4",
+    "q5": "textures/entity/vfx/enc_auram_agua_5",
+    "q6": "textures/entity/vfx/enc_auram_agua_6",
+    "q7": "textures/entity/vfx/enc_auram_agua_7",
+    "q8": "textures/entity/vfx/enc_auram_agua_8"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_enc_auram_agua"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_enc_auram_agua"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_enc_auram_agua"
+   ]
+  }
+ }
+}

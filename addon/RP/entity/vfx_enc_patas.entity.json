@@ -1,0 +1,39 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_enc_patas",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/enc_patas_0",
+    "q1": "textures/entity/vfx/enc_patas_1",
+    "q2": "textures/entity/vfx/enc_patas_2",
+    "q3": "textures/entity/vfx/enc_patas_3",
+    "q4": "textures/entity/vfx/enc_patas_4",
+    "q5": "textures/entity/vfx/enc_patas_5",
+    "q6": "textures/entity/vfx/enc_patas_6",
+    "q7": "textures/entity/vfx/enc_patas_7",
+    "q8": "textures/entity/vfx/enc_patas_8",
+    "q9": "textures/entity/vfx/enc_patas_9",
+    "q10": "textures/entity/vfx/enc_patas_10"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_enc_patas"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_enc_patas"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_enc_patas"
+   ]
+  }
+ }
+}

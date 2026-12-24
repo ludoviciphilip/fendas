@@ -1,0 +1,30 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_cur_machado_ouro",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/cur_machado_ouro_0",
+    "q1": "textures/entity/vfx/cur_machado_ouro_1"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_cur_machado_ouro"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_cur_machado_ouro"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_cur_machado_ouro"
+   ]
+  }
+ }
+}

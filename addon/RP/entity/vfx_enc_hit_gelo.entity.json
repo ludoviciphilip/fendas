@@ -1,0 +1,38 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_enc_hit_gelo",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/enc_hit_gelo_0",
+    "q1": "textures/entity/vfx/enc_hit_gelo_1",
+    "q2": "textures/entity/vfx/enc_hit_gelo_2",
+    "q3": "textures/entity/vfx/enc_hit_gelo_3",
+    "q4": "textures/entity/vfx/enc_hit_gelo_4",
+    "q5": "textures/entity/vfx/enc_hit_gelo_5",
+    "q6": "textures/entity/vfx/enc_hit_gelo_6",
+    "q7": "textures/entity/vfx/enc_hit_gelo_7",
+    "q8": "textures/entity/vfx/enc_hit_gelo_8",
+    "q9": "textures/entity/vfx/enc_hit_gelo_9"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_enc_hit_gelo"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_enc_hit_gelo"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_enc_hit_gelo"
+   ]
+  }
+ }
+}

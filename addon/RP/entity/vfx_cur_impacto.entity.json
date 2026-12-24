@@ -1,0 +1,36 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_cur_impacto",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/cur_impacto_0",
+    "q1": "textures/entity/vfx/cur_impacto_1",
+    "q2": "textures/entity/vfx/cur_impacto_2",
+    "q3": "textures/entity/vfx/cur_impacto_3",
+    "q4": "textures/entity/vfx/cur_impacto_4",
+    "q5": "textures/entity/vfx/cur_impacto_5",
+    "q6": "textures/entity/vfx/cur_impacto_6",
+    "q7": "textures/entity/vfx/cur_impacto_7"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_cur_impacto"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_cur_impacto"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_cur_impacto"
+   ]
+  }
+ }
+}
