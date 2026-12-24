@@ -60,8 +60,11 @@ TESTA = ["cccccccccccccccccccc",
          "ooooottooooooottoooo",
          "oooooooooooooooooooo",
          "eooooooooooooooooooe"]
-DENTES = ["ooooooooooo", "cc c c c cc", "cc c   c cc", "c         c"]
-DENTES_LADO = ["oooooooooooooo", "c  c cc  c cc", "c  c  c  c  c", "c     c     c "]
+# dentes de lado (coluna 0 = frente): grossos, de tamanhos desiguais, com vãos largos
+DENTES_CIMA = ["cccccccccccccc", " cc    cc   cc", " cc    c      ", " c            "]
+DENTES_BAIXO = ["    c         ", "    cc    c   ", " c  cc   cc   ", "cccccccccccccc"]
+# fundo da boca: preto, com uma brasa baixa e fraca na garganta (só os pontos `m` e `b` acendem)
+GOELA = ["k" * 18] * 12 + ["kkkkkkrkkkkrkkkkkk", "kkkkkrmmbbmmrkkkkk", "kkkkrrmbbbbmrrkkkk", "kkkkkkrmmmmrkkkkkk"] + ["k" * 18] * 2
 FOCINHO = ["cccccccc",
            "okcccckc",
            "ookooook",
@@ -109,7 +112,7 @@ def capa(x_de, y_topo, tom_fio):
 def monta(A):
     c, p = A.caixa, A.par
     # ---- capuz de escamas com o rosto no escuro
-    c("elmo", "head", (-4.4, 23.9, -4.35), (4.4, 32.3, 4.4), por(e2, north=negro, up=e1, south=desenho(NUCA, {"v": V, "k": VE})))
+    c("elmo", "head", (-4.4, 23.9, -4.35), (4.4, 32.3, 4.4), por(e2, north=desenho(GOELA, {"k": PRETO, "r": "1c0705", "m": "3d0f07", "b": "7c250c"}, "mb"), up=e1, south=desenho(NUCA, {"v": V, "k": VE})))
     vazio = lambda f, u, v, W, H: None
     # caixa do crânio larga, com as órbitas na frente e dos lados; sobrancelhas inclinadas por cima delas
     c("elmo", "head", (-5.15, 29.2, -5), (5.15, 33.6, 1.6), por(o1, north=desenho(TESTA, CORES), east=desenho(ORBITA, CORES), west=desenho([l[::-1] for l in ORBITA], CORES)))
@@ -121,18 +124,28 @@ def monta(A):
     c("elmo", "head", (-1.6, 28.45, -13), (1.6, 30.2, -8.8), por(o3, north=desenho(FOCINHO, CORES)))
     c("elmo", "head", (-.7, 30.1, -10.6), (.7, 31.55, -4.6), o1)
     p("elmo", "head", (-1.85, 29.9, -12.75), (-.35, 31, -11), por(o3, up=desenho(NARINA, CORES), north=desenho(["cccc", "okoo", "ooko"], CORES)))
-    # dentes: plaquinhas recortadas e um par de presas
-    cima, cima_l = desenho(DENTES, CORES), desenho(DENTES_LADO, CORES)
-    baixo, baixo_l = desenho(DENTES[::-1], CORES), desenho(DENTES_LADO[::-1], CORES)
-    c("elmo", "head", (-1.75, 27, -12.8), (1.75, 28.55, -12.4), por(vazio, north=cima, south=cima))
-    p("elmo", "head", (-2.45, 27.35, -12.2), (-2.05, 28.95, -5), por(vazio, east=cima_l, west=cima_l))
-    p("elmo", "head", (-1.9, 26.7, -12.95), (-1.15, 28.8, -12.15), o3)
-    # mandíbula aberta: ramos que abrem para trás, queixo estreito e dentes para cima
+    # ---- boca: maxilar de cima saliente, presas em caixa e dentes miúdos recortados, todos presos ao osso
+    c("elmo", "head", (-2.5, 28.35, -12.45), (2.5, 29.15, -4.9), por(o1, down=liso(OT, False)))     # beiço ósseo do maxilar
+    cima = desenho(["cccccc", " cc  c", " c    "], CORES)
+    c("elmo", "head", (-1.45, 27.0, -12.25), (1.45, 28.5, -11.85), por(vazio, north=cima, south=cima))
+    # presas de cima: raiz larga e ponta fina; a direita desce um pouco mais
+    for x0, x1, t0, t1, y in ((-2.55, -1.55, -2.45, -1.9, 25.9), (1.55, 2.55, 1.9, 2.45, 26.3)):
+        c("elmo", "head", (x0, 27.2, -12.6), (x1, 28.55, -11.75), o3)
+        c("elmo", "head", (t0, y, -12.5), (t1, 27.3, -11.9), o3)
+    for nome, lado in (("east", DENTES_CIMA), ("west", [l[::-1] for l in DENTES_CIMA])):
+        x = 2.05 if nome == "east" else -2.45
+        c("elmo", "head", (x, 26.55, -11.8), (x + .4, 28.5, -4.95), por(vazio, east=desenho(lado, CORES), west=desenho(lado, CORES)))
+    # mandíbula aberta: ramos que abrem para trás, queixo recuado e dentes para cima
     p("elmo", "head", (-4.9, 23.7, -5.4), (-3.6, 26.6, 1), o1)
     p("elmo", "head", (-3.75, 23.2, -9), (-2.1, 24.9, -4.9), o2, [0, -8, 0], [-3, 24, -5])
-    c("elmo", "head", (-2.1, 23, -11.9), (2.1, 24.5, -8.4), o3)
-    c("elmo", "head", (-1.95, 24.4, -11.75), (1.95, 25.9, -11.35), por(vazio, north=baixo, south=baixo))
-    p("elmo", "head", (-2.35, 24.6, -11.2), (-1.95, 26.1, -5.6), por(vazio, east=baixo_l, west=baixo_l))
+    c("elmo", "head", (-2.1, 22.6, -11.5), (2.1, 24.1, -8.4), o3)
+    baixo = desenho([" c   c ", "ccccccc"], CORES)
+    c("elmo", "head", (-1.25, 23.95, -11.3), (1.25, 25.0, -10.9), por(vazio, north=baixo, south=baixo))
+    c("elmo", "head", (-1.95, 23.9, -11.4), (-1.15, 26.1, -10.65), o3)
+    c("elmo", "head", (1.15, 23.9, -11.4), (1.95, 25.7, -10.65), o3)
+    for nome, lado in (("east", DENTES_BAIXO), ("west", [l[::-1] for l in DENTES_BAIXO])):
+        x = 1.95 if nome == "east" else -2.35
+        c("elmo", "head", (x, 23.95, -10.7), (x + .4, 26.0, -5.5), por(vazio, east=desenho(lado, CORES), west=desenho(lado, CORES)))
     c("elmo", "head", (-3.8, 31.8, 1.7), (3.8, 33, 4.9), o2)                     # nuca do crânio
     # ---- chifres em segmentos encaixados, afinando; dois pares menores de lado
     chifre(A, ((-3.3, 32.4, -1.2), (-5.2, 35, 1.2), (-6.5, 36.9, 4.2), (-7, 38.2, 7.5), (-6.8, 40.4, 10.4)), (2.5, 1.9, 1.3, .7))
