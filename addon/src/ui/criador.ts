@@ -35,6 +35,8 @@ export interface Botao {
 }
 export interface Sessao {
   p: Player;
+  /** onde abriu: trocar de dimensão encerra */
+  dim?: string;
   /** primeira criação: a pessoa fica parada e protegida */
   primeira: boolean;
   etapa: Etapa;
@@ -295,6 +297,7 @@ export function abre(p: Player, primeira: boolean): Sessao | string {
   if (nao) return nao;
   encerraForma(p, "vontade");
   const s: Sessao = { p, primeira, etapa: "caminho", yaw: p.getRotation().y, giro: 0, quer: 0 };
+  s.dim = p.dimension.id;
   sessoes.set(p.id, s);
   try {
     camOcupada.set(p.id, Number.MAX_SAFE_INTEGER);
@@ -333,6 +336,8 @@ export function encerra(p: Player, motivo: Motivo) {
   });
   tenta("movimento", () => solta(p));
   tenta("armadura", () => atualiza(p));
+  // no meio da troca de dimensão o jogo pode perder o que foi mandado: repete depois de chegar
+  if (motivo === "dimensao") system.runTimeout(() => p.isValid && !sessoes.has(p.id) && tenta("movimento", () => (solta(p), atualiza(p))), 20);
   if (motivo !== "fechou" && motivo !== "outra") tenta("fechar janela", () => uiManager.closeAllForms(p));
 }
 
@@ -436,6 +441,10 @@ system.runInterval(() => {
   for (const s of sessoes.values()) {
     if (!s.p.isValid || !living(s.p)) {
       encerra(s.p, "morte");
+      continue;
+    }
+    if (s.p.dimension.id !== s.dim) {
+      encerra(s.p, "dimensao"); // o evento do jogo pode demorar
       continue;
     }
     if (s.etapa === "revisao") s.quer += 3;

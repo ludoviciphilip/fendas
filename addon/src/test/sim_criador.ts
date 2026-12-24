@@ -150,8 +150,8 @@ async function run() {
     await devolvido("erro");
     novo(true);
     p.teleport({ x: 0, y: 100, z: 0 }, { dimension: world.getDimension("nether") });
-    await wait(5);
-    check("dimensão: sessão encerrada", !criadorTeste.sessoes.has(p.id) && anda());
+    await wait(40);
+    check("dimensão: sessão encerrada", !criadorTeste.sessoes.has(p.id) && anda(), `sessão ${criadorTeste.sessoes.has(p.id)}, anda ${anda()}, em ${p.dimension.id}`);
     p.teleport(T.em(0, 0), { dimension: dim });
     await devolvido("dimensão");
     novo(true);

@@ -224,6 +224,9 @@ async function run() {
     const sofreu = await T.fere(p, e, 9);
     await wait(12);
     const mul = (x: Entity) => Number(x.getDynamicProperty("fendas:hpmul") ?? 1);
+    e.teleport(T.em(0, 4)); // o golpe que ele deu o deixou a mais de 8 blocos
+    chefe.teleport(T.em(4, 0));
+    await wait(2);
     const h1 = T.vida(e), h2 = T.vida(chefe);
     const amigoFerido = await T.ferido(async () => void (c = await T.usa("mil_anos")));
     T.cobrou("mil anos", c, 40, 0, 4800);

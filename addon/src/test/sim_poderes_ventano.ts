@@ -1,5 +1,5 @@
 /** Poderes dos Ventanos: coluna, muralha, suspensão e olho. scriptevent fendas:simventano */
-import { Entity, system } from "@minecraft/server";
+import { world, Entity, system } from "@minecraft/server";
 import { launch } from "../combat/projectiles";
 import { distXZ, health, living, log } from "../core/util";
 import { ventanoTeste } from "../races/poderes_ventano";
@@ -20,6 +20,10 @@ async function run() {
     };
 
     // ---- Corrente Ascendente ----
+    const dores: string[] = [];
+    const olho = world.afterEvents.entityHurt.subscribe((ev) => {
+      if (ev.hurtEntity.id === q.id || ev.hurtEntity.id === p.id) dores.push(`${ev.hurtEntity.id === q.id ? "amigo" : "eu"} ${ev.damageSource.cause} ${ev.damageSource.damagingEntity?.typeId ?? "-"} ${ev.damage.toFixed(1)} a ${(ev.hurtEntity.location.y - T.C.y).toFixed(1)}`);
+    });
     await T.poe(T.eu, 0, 0);
     await T.poe(amigo, 1.5, 0);
     let chefe = await T.alvo(0, 2, true);
@@ -30,7 +34,8 @@ async function run() {
     check("corrente: deixa planar", !!p.getEffect("slow_falling") && !!q.getEffect("slow_falling"));
     check("corrente: chefe não voa, só se desequilibra", chefe.location.y - T.C.y < 0.6 && !!chefe.getEffect("slowness"));
     await wait(200);
-    check("corrente: a coluna some e todos pousam inteiros", !ventanoTeste.colunas.size && living(p) && living(q) && health(q)!.currentValue >= health(q)!.effectiveMax - 0.5, `colunas ${ventanoTeste.colunas.size}, vivos ${living(p)} ${living(q)}, vida ${health(q)?.currentValue} de ${health(q)?.effectiveMax}`);
+    check("corrente: a coluna some e todos pousam inteiros", !ventanoTeste.colunas.size && living(p) && living(q) && health(q)!.currentValue >= health(q)!.effectiveMax - 0.5, `colunas ${ventanoTeste.colunas.size}, vivos ${living(p)} ${living(q)}, vida ${health(q)?.currentValue} de ${health(q)?.effectiveMax}; ${dores.join(" | ")}`);
+    world.afterEvents.entityHurt.unsubscribe(olho);
 
     // ---- Muralha de Vento ----
     T.limpa();

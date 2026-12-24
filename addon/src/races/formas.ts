@@ -215,7 +215,15 @@ system.runInterval(() => {
   }
 }, 1);
 system.runInterval(() => {
-  for (const p of world.getAllPlayers()) limpaSobra(p);
+  for (const p of world.getAllPlayers()) {
+    limpaSobra(p);
+    // no meio da troca de dimensão o jogo perde a mudança, e a pessoa ficaria com cara de fera sem ser
+    try {
+      if (!ativas.has(p.id) && p.getProperty("fendas:forma") !== VISUAL.nenhuma) p.setProperty("fendas:forma", VISUAL.nenhuma);
+    } catch (e) {
+      log("forma: não limpei o visual", p.name, String(e));
+    }
+  }
 }, 20);
 
 world.afterEvents.entityDie.subscribe((ev) => {

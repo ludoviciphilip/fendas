@@ -202,7 +202,7 @@ async function run() {
       check("sai no fim do tempo", limpo(), estado());
       await usa("forma_bestial");
       p.teleport({ x: 0, y: 120, z: 0 }, { dimension: world.getDimension("the_end") });
-      await wait(10);
+      await wait(45);
       check("sai ao trocar de dimensão", limpo(), `${estado()} em ${p.dimension.id}`);
       p.teleport(C, { dimension: dim });
       await wait(30);
