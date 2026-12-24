@@ -66,7 +66,7 @@ interface Luta {
   procurando?: boolean;
   tiroAte: number; // até quando pode haver flecha no ar
   areiaAte: number; // até quando a areia está saindo ou cegando
-  bruto: Map<string, [number, number]>; // jogador -> [dano cru somado, quando]
+  bruto: Map<string, number>; // jogador -> quando levou o último golpe
 }
 const lutas = new Map<string, Luta>();
 /** o que aconteceu, para o teste */
@@ -181,16 +181,23 @@ function encerra(e: Entity, L: Luta, t: number) {
 }
 const safou = (p: Player) => now() < getRT(p).dodgeUntil || now() < (cinzasTeste.espera.get(p.id)?.ate ?? 0);
 function acerta(L: Luta, fonte: Entity | undefined, p: Player, d: number, dir: Vector3, forca: number, alto: number, oque: string): boolean {
-  // o jogo responde "acertou" mesmo quando a esquiva cancela: quem se safou não é empurrado
-  const saiu = safou(p);
-  // golpes a menos de meio segundo um do outro só tiram o que passar do anterior: manda o total
-  const antes = L.bruto.get(p.id);
-  const soma = antes && now() - antes[1] < 10 ? antes[0] + d : d;
-  if (!dealDamage(p, soma, fonte && living(fonte) ? fonte : undefined, "entityAttack") || saiu) return false;
-  L.bruto.set(p.id, [soma, now()]);
-  conta("acerto:" + oque);
-  if (forca || alto) empurra(p, dir, forca, alto);
-  fx(p.dimension, "fendas:burst", up(p.location, 1), { color: LARANJA, count: 8, speed: 4, size: 0.08 });
+  // o jogo descarta o dano que chega menos de meio segundo depois do anterior: o golpe espera a vez dele (3 ticks no combo).
+  // Mandar a soma, como antes, só passava às vezes (medido em 24/12)
+  const t = now();
+  const vez = Math.max(t, (L.bruto.get(p.id) ?? -99) + 10);
+  if (vez - t > 9 || safou(p)) return false;
+  L.bruto.set(p.id, vez);
+  const bate = () => {
+    if (!living(p)) return;
+    // o jogo responde "acertou" mesmo quando a esquiva cancela: quem se safou não é empurrado
+    const saiu = safou(p);
+    if (!dealDamage(p, d, fonte && living(fonte) ? fonte : undefined, "entityAttack") || saiu) return;
+    conta("acerto:" + oque);
+    if (forca || alto) empurra(p, dir, forca, alto);
+    fx(p.dimension, "fendas:burst", up(p.location, 1), { color: LARANJA, count: 8, speed: 4, size: 0.08 });
+  };
+  if (vez === t) bate();
+  else system.runTimeout(bate, vez - t);
   return true;
 }
 /** quem está no leque à frente, sem parede no meio; `abre` é o cosseno mínimo, `colado` conta de qualquer lado */
@@ -553,6 +560,7 @@ function pula(L: Luta, A: Arqueiro, para: Vector3, alto: boolean) {
   const g = A.e;
   const o = { ...g.location };
   A.pulando = true;
+  g.addEffect("slow_falling", 40, { amplifier: 0, showParticles: false }); // o próprio salto do telhado o matava
   A.mirando = false;
   A.tiros = 0;
   A.movidoEm = now();

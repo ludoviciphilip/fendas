@@ -1,4 +1,5 @@
 /** Técnicas das luvas e o Soco a Vapor: cada uma faz o que a descrição promete. scriptevent fendas:simluvas */
+import { capTeste } from "../boss/capitao";
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { castSelected } from "../classes/abilities";
@@ -16,6 +17,7 @@ import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 const LUVA = "fendas:luvas_ferro", PISTAO = "fendas:luvas_pistao";
 async function run() {
+  capTeste.pausa = true; // o Capitão aqui é só um alvo pesado: parado
   let fails = 0;
   const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simluvas]", n, x));
   const dim = world.getDimension("overworld");
@@ -306,6 +308,7 @@ async function run() {
     (g as unknown as { disconnect(): void } | undefined)?.disconnect();
     (q as unknown as { disconnect(): void } | undefined)?.disconnect();
   } catch {}
+  capTeste.pausa = false;
   log(`===== SIM (luvas) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {

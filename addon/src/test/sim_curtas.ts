@@ -1,4 +1,5 @@
 /** Espada curta, machadinha, Rei Partido e Asa do Corvo: cada técnica faz o que a descrição promete. scriptevent fendas:simcurtas */
+import { capTeste } from "../boss/capitao";
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { castSelected } from "../classes/abilities";
@@ -14,6 +15,7 @@ import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 async function run() {
+  capTeste.pausa = true; // o Capitão aqui é só um alvo pesado: parado
   let fails = 0;
   const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simcurtas]", n, x));
   const dim = world.getDimension("overworld");
@@ -308,6 +310,7 @@ async function run() {
     for (const e of dim.getEntities({ tags: ["fendas_teste"], location: { x: X, y: Y, z: Z }, maxDistance: 60 })) e.remove();
     (q as unknown as { disconnect(): void })?.disconnect();
   } catch {}
+  capTeste.pausa = false;
   log(`===== SIM (curtas) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
