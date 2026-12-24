@@ -442,7 +442,7 @@ def main():
         return bp.build(rows)
     denso = bp.denso
     dura = {}
-    for nome, familias, golpe in (("curtas", (("ss", ss),), True), ("cinzas6", (("ss", tec_ss),), False)):
+    for nome, familias, golpe in (("curtas", (("ss", ss), ("hx", hx)), True), ("cinzas6", (("ss", tec_ss), ("hx", tec_hx)), False)):
         bp.BB = f"{bp.W}/art/blockbench/player_anims_{nome}.bbmodel"
         open(bp.BB, "w").write(json.dumps({**base, "name": f"player_anims_{nome}", "animations": []}))
         bp.denso = denso if golpe else (lambda quadros, osso, L: quadros)
