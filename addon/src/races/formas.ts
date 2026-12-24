@@ -167,6 +167,9 @@ export function limpaSobra(p: Player) {
   }
 }
 
+/** teste: esquece a forma sem desfazer nada, como um reinício do servidor */
+export const formasTeste = { esquece: (p: Player) => void ativas.delete(p.id) };
+
 /** o clique de atacar de quem está transformado (combat/combat.ts) */
 export function golpeDeForma(p: Player, pesado: boolean): boolean {
   const F = ativas.get(p.id);
