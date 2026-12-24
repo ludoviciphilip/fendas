@@ -23,6 +23,8 @@ import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
 import { CUSTOM_WEAPONS } from "../build/scaling";
 import { buildLayout } from "./estruturas";
+import { CELL, H, DIRS, QUEDA_SALAO, SALAO_RAIO, TEMAS_SALAO, arenaDe, distMinima, examina, limitesDe, montaAndar, obraSalao, planejaSalao, portaDe, volumes, type Dir, type DRoom, type Porta, type RoomType, type Salao } from "./arenas";
+import { awaitJob, withArea } from "../realm/arquipelago";
 import { acenderVila, reforcarLuzes } from "./atmosfera";
 import { MARCOS, VILA_LAYOUTS, type Marco } from "./vila_layouts";
 
@@ -327,6 +329,174 @@ function rebuildFromPersistedSites() {
   }
 }
 
+// ================================================================================
+// SALÃO DO CHEFE (desenhos em arenas.ts)
+// ================================================================================
+/** o que foi feito com a sala do chefe de cada masmorra; sem registro = sala antiga, ainda por ampliar */
+export interface MarcaSalao {
+  estado: "obra" | "feito" | "recusado";
+  salao?: Salao;
+  motivo?: string;
+}
+export const marcaSalao = (siteId: string) => worldGet<MarcaSalao | undefined>("dungeon_salao:" + siteId, undefined);
+function marca(siteId: string, m: MarcaSalao) {
+  worldSet("dungeon_salao:" + siteId, m);
+  if (m.estado === "feito") worldSet("dungeon_porta:" + siteId, portaDe(m.salao!));
+}
+/** entrada do salão (3 × 4), para a porta de névoa; undefined = sala sem salão */
+export const portaDaArena = (siteId: string) => worldGet<Porta | undefined>("dungeon_porta:" + siteId, undefined);
+/** cantos mínimo e máximo do espaço livre do salão; undefined = sala sem salão */
+export function limitesDaArena(siteId: string): { min: Vector3; max: Vector3 } | undefined {
+  const m = marcaSalao(siteId);
+  if (m?.estado !== "feito") return undefined;
+  const tema = THEMES.find((t) => siteId.startsWith(t.id + ":"));
+  return tema && limitesDe(m.salao!, TEMAS_SALAO[tema.id].altura);
+}
+
+/** espera (sem travar) a área da obra carregar, criando uma área própria se a de quem chamou não alcançou */
+function* comArea(dim: Dimension, id: string, vols: [Vector3, Vector3][], obra: () => Generator<void, void, void>): Generator<void, boolean, void> {
+  const xs = vols.flatMap(([a, b]) => [a.x, b.x]), zs = vols.flatMap(([a, b]) => [a.z, b.z]);
+  const de = { x: Math.min(...xs), y: vols[0][0].y, z: Math.min(...zs) };
+  const ate = { x: Math.max(...xs), y: vols[0][1].y, z: Math.max(...zs) };
+  const carregada = () => {
+    for (let x = de.x; x < ate.x + 16; x += 16)
+      for (let z = de.z; z < ate.z + 16; z += 16) if (!dim.isChunkLoaded({ x: Math.min(x, ate.x), y: de.y, z: Math.min(z, ate.z) })) return false;
+    return true;
+  };
+  const area = "fendas_salao_" + id.replace(/[^a-z0-9]/gi, "_");
+  let criada = false;
+  if (!carregada()) {
+    try {
+      world.tickingAreaManager.createTickingArea(area, { dimension: dim, from: de, to: ate }).catch((e) => log("salão: área não criada", id, String(e)));
+      criada = true;
+    } catch (e) {
+      log("salão: área não criada", id, String(e));
+    }
+    const limite = system.currentTick + 400;
+    while (!carregada() && system.currentTick < limite) yield;
+  }
+  const ok = carregada();
+  if (ok) yield* obra();
+  else log("salão: FALHA, área não carregou; nada foi construído", id, JSON.stringify(de), JSON.stringify(ate));
+  if (criada) {
+    try {
+      world.tickingAreaManager.removeTickingArea(area);
+    } catch {}
+  }
+  return ok;
+}
+
+function registraChefe(siteId: string, theme: DungeonTheme, arena: Vector3, radius: number) {
+  registerBossSite({ siteId, kind: theme.miniboss, label: theme.displayName, arena, radius, hpBoost: theme.hpBoost });
+  worldSet("dungeon_arena:" + siteId, arena); // para o chefe continuar existindo depois de reiniciar o servidor
+}
+
+/** masmorras com a sala antiga (8 × 8), esperando alguém chegar perto para ganhar o salão */
+const antigas = new Map<string, DungeonTheme>();
+const ampliando = new Set<string>();
+/** tick a partir do qual vale tentar de novo uma ampliação adiada */
+const adiado = new Map<string, number>();
+const PERTO_PARA_AMPLIAR = 28;
+
+/** a sala antiga vira antecâmara: o salão vai para o lado em que o terreno é todo natural.
+ *  Faz uma vez só; se nenhum lado for seguro, fica como está. */
+export async function ampliaSala(siteId: string, theme: DungeonTheme): Promise<MarcaSalao | undefined> {
+  const d = dim();
+  const site = bossSites.get(siteId);
+  if (!site || ampliando.has(siteId)) return undefined;
+  ampliando.add(siteId);
+  bossSites.delete(siteId); // durante a obra o chefe não nasce
+  const T = TEMAS_SALAO[theme.id];
+  let m = marcaSalao(siteId);
+  let arena = site.arena;
+  let raio = site.radius;
+  try {
+    if (m?.estado !== "obra") {
+      const ax = Math.floor(arena.x), az = Math.floor(arena.z), y = Math.floor(arena.y) - 1;
+      const o = { x: ax - Math.floor(CELL / 2), z: az - Math.floor(CELL / 2) };
+      const propria = (p: Vector3) => p.x >= o.x && p.x <= o.x + CELL && p.z >= o.z && p.z <= o.z + CELL && p.y >= y && p.y <= y + H;
+      const R = rng(hashStr(siteId + ":salao"));
+      const lados = DIRS.map(([dx, dz]) => ({ dx, dz, k: R.next() })).sort((a, b) => a.k - b.k);
+      let motivo = "";
+      let adiar = "";
+      m = undefined;
+      busca: for (let passo = 0; passo <= 30; passo += 3)
+        for (const { dx, dz } of lados) {
+          const dist = distMinima(dx, dz) + passo;
+          const S: Salao = { cx: ax + dx * dist, cz: az + dz * dist, y, dx, dz, dist };
+          const xs = volumes(S, T).flatMap(([a, b]) => [a.x, b.x]), zs = volumes(S, T).flatMap(([a, b]) => [a.z, b.z]);
+          let achou: string | undefined;
+          await withArea(d, "fendas_exame_salao", { x: Math.min(...xs), y: y - 1, z: Math.min(...zs) }, { x: Math.max(...xs), y: y + T.altura + 2, z: Math.max(...zs) }, async () => {
+            await awaitJob(
+              (function* () {
+                achou = yield* examina(d, T, S, propria);
+              })()
+            );
+          });
+          const gente = world.getAllPlayers().some((p) => isOverworld(p.dimension) && Math.abs(p.location.x - S.cx) <= 13 && Math.abs(p.location.z - S.cz) <= 13 && Math.abs(p.location.y - y - 5) <= 8);
+          if (achou === "" && !gente) {
+            m = { estado: "obra", salao: S };
+            break busca;
+          }
+          // lugar bom com gente dentro, ou área sem carregar: não é recusa, tenta outra vez depois
+          if (achou === "") adiar = "jogador dentro do lugar da obra";
+          else if (achou === undefined || achou.startsWith("área não carregada")) adiar = achou ?? "exame não terminou";
+          else motivo = achou;
+        }
+      if (!m && adiar) {
+        adiado.set(siteId, system.currentTick + 600);
+        log("salão: ampliação adiada", siteId, adiar);
+        return undefined;
+      }
+      if (!m) {
+        m = { estado: "recusado", motivo };
+        marca(siteId, m);
+        antigas.delete(siteId);
+        log("salão: sala antiga mantida como está (sem lugar seguro)", siteId, motivo);
+        return m;
+      }
+      marca(siteId, m); // obra interrompida continua no mesmo lugar depois de reiniciar
+    }
+    const S = m.salao!;
+    let ok = false;
+    await awaitJob(
+      (function* () {
+        ok = yield* comArea(d, siteId, volumes(S, T), () => obraSalao(d, T, S, (a, e) => log(a, siteId, e)));
+      })()
+    );
+    if (!ok) return undefined;
+    arena = arenaDe(S);
+    raio = SALAO_RAIO;
+    m = { estado: "feito", salao: S };
+    marca(siteId, m);
+    antigas.delete(siteId);
+    log("salão: sala antiga ampliada", siteId, "@", S.cx, S.y, S.cz);
+    return m;
+  } finally {
+    registraChefe(siteId, theme, arena, raio);
+    ampliando.delete(siteId);
+  }
+}
+
+/** para os testes: põe uma sala antiga na fila de ampliação, como o boot faz */
+export function registraSalaAntiga(siteId: string, theme: DungeonTheme, arena: Vector3) {
+  registraChefe(siteId, theme, arena, 6);
+  antigas.set(siteId, theme);
+}
+
+function ampliaTick() {
+  const d = dim();
+  for (const [id, theme] of antigas) {
+    const site = bossSites.get(id);
+    if (!site || ampliando.has(id) || isBossConquered(id) || system.currentTick < (adiado.get(id) ?? 0)) continue;
+    if (!d.isChunkLoaded(site.arena)) continue;
+    if (!playersNear(d, site.arena, PERTO_PARA_AMPLIAR).some(living)) continue;
+    if (d.getEntities({ tags: [bossTag(id)] }).some(living)) continue; // luta em andamento
+    void ampliaSala(id, theme).catch((e) => log("salão: ampliação falhou", id, String(e)));
+    return; // uma obra por vez
+  }
+}
+
 export function startStructureSystems() {
   rebuildFromPersistedSites();
   startBossDeathHook();
@@ -344,6 +514,13 @@ export function startStructureSystems() {
       log("discovery tick falhou", String(e));
     }
   }, 30);
+  system.runInterval(() => {
+    try {
+      ampliaTick();
+    } catch (e) {
+      log("salão: tick falhou", String(e));
+    }
+  }, 40);
 }
 
 // ================================================================================
@@ -419,45 +596,6 @@ export const THEMES: DungeonTheme[] = [
 // ================================================================================
 // CONSTRUÇÃO DO GRAFO SUBTERRÂNEO (versão compacta do montador de expedicao.ts)
 // ================================================================================
-type Dir = "N" | "S" | "E" | "W";
-const DIRS: [number, number, Dir, Dir][] = [
-  [0, -1, "N", "S"],
-  [0, 1, "S", "N"],
-  [1, 0, "E", "W"],
-  [-1, 0, "W", "E"],
-];
-type RoomType = "entrada" | "combate" | "armadilha" | "tesouro" | "descida" | "arena";
-interface DRoom {
-  i: number;
-  j: number;
-  type: RoomType;
-  doors: Set<Dir>;
-}
-const CELL = 9;
-const H = 5;
-
-const GRID_HALF = 2; // caminho fica dentro de um grid 5×5 (±2 células) por andar, como em expedicao.ts
-
-function genPath(R: ReturnType<typeof rng>, L: number): [number, number][] {
-  let best: [number, number][] = [[0, 0]];
-  for (let attempt = 0; attempt < 150 && best.length < L; attempt++) {
-    const p: [number, number][] = [[0, 0]];
-    const seen = new Set(["0,0"]);
-    while (p.length < L) {
-      const [ci, cj] = p[p.length - 1];
-      const opts = DIRS.map(([di, dj]) => [ci + di, cj + dj] as [number, number]).filter(
-        ([a, b]) => a >= -GRID_HALF && a <= GRID_HALF && b >= -GRID_HALF && b <= GRID_HALF && !seen.has(`${a},${b}`)
-      );
-      if (!opts.length) break;
-      const n = R.pick(opts);
-      p.push(n);
-      seen.add(`${n[0]},${n[1]}`);
-    }
-    if (p.length > best.length) best = p;
-  }
-  return best;
-}
-
 function cellOrigin(floorOrigin: Vector3, r: { i: number; j: number }, y: number): Vector3 {
   return { x: floorOrigin.x + r.i * CELL, y, z: floorOrigin.z + r.j * CELL };
 }
@@ -477,7 +615,9 @@ function doorBox(o: Vector3, d: Dir): [Vector3, Vector3] {
 function box(dim: Dimension, a: Vector3, b: Vector3, id: string) {
   try {
     dim.fillBlocks(new BlockVolume(a, b), id);
-  } catch {}
+  } catch (e) {
+    log("masmorra: bloco não posto", id, `${a.x},${a.y},${a.z}`, String(e));
+  }
 }
 
 interface RoomInfo {
@@ -486,7 +626,7 @@ interface RoomInfo {
   floor: number;
 }
 
-function* buildDRoom(dim: Dimension, floorOrigin: Vector3, y: number, r: DRoom, theme: DungeonTheme, R: ReturnType<typeof rng>, out: RoomInfo[], floorIdx: number, structCenter: Vector3): Generator<void, void, void> {
+export function* buildDRoom(dim: Dimension, floorOrigin: Vector3, y: number, r: DRoom, theme: DungeonTheme, R: ReturnType<typeof rng>, out: RoomInfo[], floorIdx: number, structCenter: Vector3): Generator<void, void, void> {
   const o = cellOrigin(floorOrigin, r, y);
   const P = theme.palette;
   box(dim, o, { x: o.x + CELL, y: o.y + H, z: o.z + CELL }, P.wall);
@@ -535,15 +675,6 @@ function* buildDRoom(dim: Dimension, floorOrigin: Vector3, y: number, r: DRoom, 
   yield;
 }
 
-/** liga duas salas adjacentes por um buraco na parede comum (já feito em buildDRoom via r.doors) */
-function link(a: DRoom, b: DRoom) {
-  for (const [di, dj, d, od] of DIRS)
-    if (a.i + di === b.i && a.j + dj === b.j) {
-      a.doors.add(d);
-      b.doors.add(od);
-    }
-}
-
 /** poço com escada de mão entre dois pisos. `yFloor` = bloco de piso de cima (o poço o atravessa), `yRoof` = teto da
  *  sala de baixo, `yBottom` = piso da sala de baixo. A escada fica em x-1, sempre com um bloco atrás (x-2). */
 function* digShaft(dim: Dimension, at: Vector3, yFloor: number, yRoof: number, yBottom: number, P: Palette): Generator<void, void, void> {
@@ -567,7 +698,16 @@ const LANDING_FLOOR = 5;
 /** as entradas têm 6 camadas enterradas: o teto do 1º andar fica logo abaixo delas */
 const FIRST_FLOOR_DEPTH = 6 + 1 + H;
 
-function* buildDungeon(dim: Dimension, center: Vector3, siteId: string, theme: DungeonTheme): Generator<void, void, void> {
+/** planta da última construção de cada sítio (nesta sessão), para os testes */
+export interface Planta {
+  salas: { x: number; z: number; y: number }[];
+  salao: Salao;
+  /** onde se chega ao andar do chefe (pé da escada) */
+  chegada: Vector3;
+}
+export const plantas = new Map<string, Planta>();
+
+export function* buildDungeon(dim: Dimension, center: Vector3, siteId: string, theme: DungeonTheme): Generator<void, void, void> {
   const R = rng(hashStr(siteId));
   clearStaleSitesNear(center, 90);
   resetChestCount(center);
@@ -598,51 +738,45 @@ function* buildDungeon(dim: Dimension, center: Vector3, siteId: string, theme: D
   let floorY = surfY - FIRST_FLOOR_DEPTH;
   const firstFloorY = floorY;
 
+  const salas: Planta["salas"] = [];
+  let salao: Salao | undefined;
+  let chegada: Vector3 = base;
   for (let f = 0; f < floors; f++) {
     const isLast = f === floors - 1;
-    const L = R.int(4, 6);
-    const path = genPath(R, L);
-    const drooms: DRoom[] = path.map(([i, j], idx) => ({
-      i,
-      j,
-      type: idx === 0 ? "entrada" : idx === path.length - 1 ? (isLast ? "arena" : "descida") : R.weighted<RoomType>([
-        ["combate", 5],
-        ["armadilha", 2],
-        ["tesouro", 2],
-      ]),
-      doors: new Set<Dir>(),
-    }));
-    for (let idx = 1; idx < drooms.length; idx++) link(drooms[idx - 1], drooms[idx]);
-    // ramo opcional de tesouro
-    for (let tries = 0; tries < 12; tries++) {
-      const host = drooms[R.int(0, drooms.length - 1)];
-      const [di, dj] = R.pick(DIRS);
-      const ni = host.i + di;
-      const nj = host.j + dj;
-      if (drooms.some((r) => r.i === ni && r.j === nj)) continue;
-      const branch: DRoom = { i: ni, j: nj, type: "tesouro", doors: new Set() };
-      link(host, branch);
-      drooms.push(branch);
-      break;
-    }
+    const { salas: drooms, fim } = montaAndar(R, isLast);
     for (const r of drooms) {
       yield* buildDRoom(dim, floorOriginWorld, floorY, r, theme, R, rooms, f, center);
+      const o = cellOrigin(floorOriginWorld, r, floorY);
+      salas.push({ x: o.x, z: o.z, y: floorY });
     }
-    const last = drooms[path.length - 1]; // sempre o fim do caminho principal (nunca o ramo)
+    const last = drooms[fim]; // sempre o fim do caminho principal (nunca o ramo)
     const lastWorld = cellOrigin(floorOriginWorld, last, floorY);
     const lastCenter = { x: lastWorld.x + Math.floor(CELL / 2), y: floorY, z: lastWorld.z + Math.floor(CELL / 2) };
     if (!isLast) {
-      const nextFloorY = floorY - (H + 2);
+      // o andar do chefe fica mais fundo: o salão é alto e não pode entrar nas salas de cima
+      const nextFloorY = floorY - (f === floors - 2 ? QUEDA_SALAO : H + 2);
       shafts.push({ at: lastCenter, yFloor: floorY, yRoof: nextFloorY + H, yBottom: nextFloorY });
       floorOriginWorld = { x: lastWorld.x, y: 0, z: lastWorld.z };
       floorY = nextFloorY;
     } else {
-      // sala de chefe: registra o sítio (spawn/respawn cuidados por startStructureSystems)
-      const arena = { x: lastCenter.x + 0.5, y: floorY + 1, z: lastCenter.z + 0.5 };
-      registerBossSite({ siteId, kind: theme.miniboss, label: theme.displayName, arena, radius: 6, hpBoost: theme.hpBoost });
-      worldSet("dungeon_arena:" + siteId, arena); // para o chefe continuar existindo depois de reiniciar o servidor
+      // salão do chefe ao lado do andar; registra o sítio (spawn/respawn cuidados por startStructureSystems)
+      const T = TEMAS_SALAO[theme.id];
+      const S = planejaSalao(drooms, fim, floorOriginWorld, floorY, base, R);
+      salao = { cx: S.cx, cz: S.cz, y: S.y, dx: S.dx, dz: S.dz, dist: S.dist };
+      chegada = { x: floorOriginWorld.x + Math.floor(CELL / 2), y: floorY + 1, z: floorOriginWorld.z + Math.floor(CELL / 2) };
+      const feito = yield* comArea(dim, siteId, volumes(salao, T), () => obraSalao(dim, T, salao!, (a, e) => log(a, siteId, e)));
+      if (feito) {
+        marca(siteId, { estado: "feito", salao });
+        antigas.delete(siteId);
+        registraChefe(siteId, theme, arenaDe(salao), SALAO_RAIO);
+      } else {
+        // fica a antecâmara como sala de chefe e a ampliação tenta de novo quando alguém chegar
+        marca(siteId, { estado: "obra", salao });
+        registraSalaAntiga(siteId, theme, { x: lastCenter.x + 0.5, y: floorY + 1, z: lastCenter.z + 0.5 });
+      }
     }
   }
+  plantas.set(siteId, { salas, salao: salao!, chegada });
   // conecta a entrada de superfície até a primeira sala
   shafts.push({ at: base, yFloor: surfY - LANDING_FLOOR, yRoof: firstFloorY + H, yBottom: firstFloorY });
   for (const q of shafts) yield* digShaft(dim, q.at, q.yFloor, q.yRoof, q.yBottom, theme.palette);
@@ -674,7 +808,11 @@ function restoreDungeon(center: Vector3, siteId: string, theme: DungeonTheme) {
   const base = { x: Math.floor(center.x), y: Math.floor(center.y) - 1, z: Math.floor(center.z) };
   registerDiscoverySite(siteId, theme.displayName, { x: base.x + 0.5, y: base.y, z: base.z + 0.5 });
   const arena = worldGet<Vector3 | undefined>("dungeon_arena:" + siteId, undefined);
-  if (arena) registerBossSite({ siteId, kind: theme.miniboss, label: theme.displayName, arena, radius: 6, hpBoost: theme.hpBoost });
+  if (!arena) return;
+  const m = marcaSalao(siteId);
+  if (m?.estado === "feito") registraChefe(siteId, theme, arena, SALAO_RAIO);
+  else if (m?.estado === "recusado") registraChefe(siteId, theme, arena, 6);
+  else registraSalaAntiga(siteId, theme, arena);
 }
 
 for (const theme of THEMES) {
@@ -684,7 +822,7 @@ for (const theme of THEMES) {
     regionSize: 900,
     triggerRadius: 140,
     footprint: VILA_LAYOUTS[theme.id.slice("dungeon_".length)].footprint, // só o que é nivelado
-    loadRadius: 66, // pior caso de deriva lateral das salas entre andares (ver GRID_HALF)
+    loadRadius: 90, // salas derivam entre andares e o salão do chefe fica ao lado do último (até ~80)
     biomePrefer: theme.biomePrefer,
     biomeAvoid: theme.biomeAvoid,
     build: (dim, center, siteId) => buildDungeon(dim, center, siteId, theme),
