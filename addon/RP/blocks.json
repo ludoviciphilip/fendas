@@ -84,5 +84,8 @@
  },
  "fendas:feixe_mar_base": {
   "sound": "glass"
+ },
+ "fendas:ponte_mana": {
+  "sound": "amethyst_block"
  }
 }

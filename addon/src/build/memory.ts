@@ -158,6 +158,11 @@ export const SKILLS: Record<string, SkillMeta> = {
   // pra gravar a Cinza (Emblema não conta como "arma" pra weaponKind/weaponArt); vira
   // Pergaminho normal (escola técnica, peso punhos).
   combo_cem_maos: { school: "tecnica", req: { des: 16 }, weapon: "fists", base: 0.8 },
+  // v0.15 — domínio Realidade (magia/realidade.ts)
+  flutuar: { school: "feitico", req: { int: 12 }, base: 0 },
+  ponte_mana: { school: "feitico", req: { int: 14 }, base: 0 },
+  mao_mana: { school: "feitico", req: { int: 16 }, base: 8 },
+  voar: { school: "feitico", req: { int: 30 }, base: 0 },
 };
 export const ORIGIN_SKILL: Record<string, string> = {
   guerreiro: "brado",

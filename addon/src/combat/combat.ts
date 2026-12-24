@@ -249,6 +249,8 @@ export function addPostureExt(e: Entity, amount: number) {
 // --------------- ganchos para outros módulos ---------------
 /** chamados dentro do beforeEvent de dano (só ler/alterar o evento, nada de mexer no mundo) */
 export const hurtHooks: ((ev: EntityHurtBeforeEvent) => void)[] = [];
+/** quem devolve true fica com o clique de ataque (magia/realidade.ts: arremessar o que a mão segura) */
+export const cliqueHooks: ((p: Player) => boolean)[] = [];
 /** "queda" nas Fendas: dano letal é cancelado e o jogador é resgatado */
 export let fallHandler: (p: Player, killer?: Entity) => void = () => {};
 export function setFallHandler(f: (p: Player, killer?: Entity) => void) {
@@ -713,6 +715,11 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   }
   // transformado (races/formas.ts): garras e afins no lugar da arma; o dano que o jogo daria com ela é engolido
   if (golpeDeForma(p, p.isSneaking)) {
+    r.fila = undefined;
+    r.engoliu = t;
+    return;
+  }
+  if (cliqueHooks.some((h) => h(p))) {
     r.fila = undefined;
     r.engoliu = t;
     return;
