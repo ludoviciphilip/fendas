@@ -9,7 +9,20 @@
     "hit",
     "death",
     "idle",
-    "move"
+    "move",
+    "windup_morde",
+    "morde",
+    "windup_chicote",
+    "chicote",
+    "windup_bote",
+    "bote",
+    "windup_engole",
+    "engole",
+    "digere",
+    "cospe",
+    "raizes",
+    "grito",
+    "ofegante"
   ],
   "textures": {
     "color": "devorador_selva",

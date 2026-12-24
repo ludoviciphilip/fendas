@@ -409,7 +409,9 @@ V_L = vine_keys(((-112, 40), (-132, 24), (-146, 4), (-160, 6), (-170, 30), (-182
 BASE = dict(root_r=[0, 0, 0], root_p=[0, 0, 0], body_r=[0, 0, 0], body_p=[0, 0, 0], chest_r=[0, 0, 0],
             head_r=[-2, 0, 0], head_p=[0, 0, 0], jaw=0.0, pet=0.0, petl=0.0, petz=0.0, core=1.0,
             fr=[0, 0, 0], fl=[0, 0, 0], br=[0, 0, 0], bl=[0, 0, 0], frp=0.0, flp=0.0, brp=0.0, blp=0.0,
-            vb=V_BACK, vr=V_R, vl=V_L, st=1.0, lift_v=0.0)
+            vb=V_BACK, vr=V_R, vl=V_L, st=1.0, lift_v=0.0,
+            # só dos golpes novos (neutros nos clipes antigos)
+            sb=1.0, sc=1.0, sh=1.0, xr=1.0, xl=1.0, vfl=2.6, gnd=0.0, hgnd=0.0, frr=0.0, flr=0.0, brr=0.0, blr=0.0, pu=0.0, piso=0.0)
 
 
 def Q(**k):
@@ -432,6 +434,54 @@ def lift_head(m, pose):
         pose["mouth"]["p"] = add(p, mv(mt(PM), [0, -low, 0]))
 
 
+def swell(pose, q):
+    """incha/encolhe: sb = barriga (tronco), sc = peito, sh = cabeça (totais; os filhos compensam o pai)."""
+    b, c, h = q["sb"], q["sc"], q["sh"]
+    if abs(b - 1) < 1e-4 and abs(c - 1) < 1e-4 and abs(h - 1) < 1e-4:
+        return
+    v = lambda k: [k, k, 1 + (k - 1) * .65]
+    B, K_, H = v(b), v(c), v(h)
+    pose["body"]["s"] = B
+    pose["chest"]["s"] = [a / x for a, x in zip(K_, B)]
+    pose["mouth"]["s"] = [a / x for a, x in zip(H, K_)]
+    for base, par in (("vineBack", B), ("vineR", K_), ("vineL", K_)):
+        old = pose[base].get("s", [1.0, 1.0, 1.0])
+        pose[base]["s"] = [a / x for a, x in zip(old, par)]
+
+
+def world_s(m, pose):
+    """como Model.world, mas com a escala (herdada pelos filhos, como no jogo)."""
+    out = {}
+
+    def get(n):
+        if n in out:
+            return out[n]
+        b = m.bones[n]
+        M, t = get(b["parent"]) if b["parent"] else (C.I3, [0, 0, 0])
+        a = pose.get(n, {})
+        R = euler([r + s for r, s in zip(b["rest"], a.get("r", (0, 0, 0)))])
+        sc = a.get("s", (1, 1, 1))
+        R = [[R[i][j] * sc[j] for j in range(3)] for i in range(3)]
+        piv, pos = b["pivot"], a.get("p", (0, 0, 0))
+        rp = mv(R, piv)
+        out[n] = (mmul(M, R), add(mv(M, [piv[i] + pos[i] - rp[i] for i in range(3)]), t))
+        return out[n]
+    for n in m.bones:
+        get(n)
+    return out
+
+
+def low_s(m, pose, bones):
+    w = world_s(m, pose)
+    return min(add(mv(w[c["bone"]][0], p), w[c["bone"]][1])[1] for c in m.cubes if c["bone"] in bones for p in m.corners(c))
+
+
+def rest_head(m, pose, k):
+    low = low_s(m, pose, HEADS)
+    PM = m.world(pose)["chest"][0]
+    pose["mouth"]["p"] = add(pose["mouth"].get("p", [0, 0, 0]), mv(mt(PM), [0, -low * k, 0]))
+
+
 def posefn(m):
     def f(q, prev):
         pose = {"root": {"r": list(q["root_r"]), "p": list(q["root_p"])},
@@ -442,6 +492,13 @@ def posefn(m):
             pose[f"petal{i}"] = {"r": [q["pet"] + q["petl"] * low, 0, q["petz"] * (1 if i % 2 else -1)]}
         pose["mouth_core"] = {}
         pose.pop("mouth_core")
+        if q["gnd"]:  # deitado: o tronco assenta no chão antes de as pernas serem resolvidas
+            tmp = {k: dict(v) for k, v in pose.items()}
+            for base in VINES:
+                tmp.setdefault(base, {})
+            swell(tmp, q)  # o tronco inchado também assenta
+            low = low_s(m, tmp, ("body", "chest"))
+            pose["body"]["p"] = add(pose["body"]["p"], [0, -low * q["gnd"], 0])
         # pernas: ombro/anca acompanham o tronco, patas no alvo
         for side, s, k, hk in (("right", 1, "fr", "br"), ("left", -1, "fl", "bl")):
             mir = lambda p: [p[0] * s, p[1], p[2]]
@@ -454,12 +511,20 @@ def posefn(m):
                 M, t = w[parent]
                 S = add(mv(M, m.bones[up]["pivot"]), t)
                 target = add(end, off)
+                if q["pu"]:  # deitado: cotovelos e joelhos dobram para cima, não para dentro do chão
+                    pole = lerp(pole, [0, 1, .5 if bone.endswith("Arm") else -.5], q["pu"])
                 Ml, _ = C.limb(m, pose, prev, up, lo, S, target, pole, mid, end, reach=2.5)
-                set_rot(m, pose, paw, mmul(mt(Ml), rot(pitch, 0, 0)), prev)
+                set_rot(m, pose, paw, mmul(mt(Ml), rot(pitch, 0, q[(k if bone.endswith("Arm") else hk) + "r"])), prev)
         for base, key in (("vineBack", "vb"), ("vineR", "vr"), ("vineL", "vl")):
             st = q["st"] if base != "vineBack" else 1.0 + (q["st"] - 1.0) * .35
-            C.chain(m, pose, prev, chain_names(base), pairs(q[key]), [0, 1, 0], floor=2.6, stretch=st)
+            st *= q["xr"] if base == "vineR" else q["xl"] if base == "vineL" else 1.0
+            C.chain(m, pose, prev, chain_names(base), pairs(q[key]), [0, 1, 0], floor=q["vfl"], stretch=st)
+        swell(pose, q)
+        if q["hgnd"]:  # cabeça pousada no chão
+            rest_head(m, pose, q["hgnd"])
         lift_head(m, pose)
+        if q["piso"] and low_s(m, pose, HEADS) < 0:  # golpes novos: a conta considera a escala
+            rest_head(m, pose, 1.0)
         return pose
     return f
 
@@ -570,6 +635,7 @@ def clips(m):
                 vr=sway(V_R, .2, 1.0, 40, 0), vl=sway(V_L, .2, 1.0, 40, .5), vb=sway(V_BACK, .2, 1.0, 34, .2))
     bake(m, "hit", .25, "once", keys([(0, GUARD), (2 / 24, HURT, "out"), (.25, GUARD, "io")]), pf)
     death(m, pf)
+    golpes_novos(m, pf)
 
 
 def death(m, pf):
@@ -600,7 +666,287 @@ def death(m, pf):
     m.clips["death"] = (1.1, "once", frames)
 
 
-ORDER = ("windup", "attack", "recovery", "hit", "death", "idle", "move")
+# ================================================================ golpes da luta grande (ações 6 a 18)
+# instantes do contrato (s): chave própria em cada um, mesmo fora da grade de 1/24
+CONTATO = {"morde": 14 / 120, "chicote": .15, "bote": .55, "engole": .2, "cospe": .35, "raizes": .4}
+
+
+def V(*p):
+    """cipó: 6 pares (rumo, altura)."""
+    return vine_keys(p)
+
+
+def seq(ks, lift=2.6):
+    """chaves [(t, mudanças, easing)]; cada uma herda a anterior."""
+    full, cur = [], {}
+    for k in ks:
+        cur = {**cur, **k[1]}
+        full.append((k[0], dict(cur), *k[2:]))
+    return lambda t: C.track4(BASE, full, t, ("fr", "fl", "br", "bl"), lift)
+
+
+def wob(t, T, ph=0.0):
+    return math.sin(C.TAU * (t / T + ph))
+
+
+def golpes_novos(m, pf):
+    def clip(name, length, fn, loop="once", after=None):
+        ts = sorted(set(C.K.times(length)) | ({round(CONTATO[name], 4)} if name in CONTATO else set()))
+        prev = m.clips[after][2][-1][1] if after else {}
+        frames = []
+        for t in ts:
+            q = {**fn(t), "piso": 1.0}
+            prev = pf(q, prev)
+            frames.append((t, prev, q))
+        m.clips[name] = (length, loop, frames)
+
+    g = {}
+    # ---------- 6/7. mordida curta: arma a cabeça de lado e dá o bote de boca (fecha em 0,12)
+    cocked = dict(body_p=[0, -3.2, 5.0], body_r=[6, -9, 4], chest_r=[10, -13, 0], head_r=[13, -22, -20], head_p=[0, 2.5, 3.0],
+                  jaw=-32, pet=6, petl=0, fl=[-1.0, 6.0, -2.0], flp=30.0, fr=[.6, 0, .6],
+                  vr=sway(V_R, .65, 2.6, 16, .1), vl=V((-118, 46), (-138, 36), (-152, 22), (-164, 24), (-172, 46), (-184, 76)))
+    wm = seq([(0, g), (5 / 24, dict(cocked, jaw=-18, pet=4), "io"), (10 / 24, cocked, "out"),
+              (.5, dict(body_p=[0, -3.6, 5.8], head_r=[14, -24, -23], jaw=-42, pet=8), "out")])
+    clip("windup_morde", .5, wm)
+    snap = dict(body_p=[0, -3.4, -5.5], body_r=[-5, 3, -2], chest_r=[-9, 6, 0], head_r=[-6, 8, 12], head_p=[0, -1.0, -6.5],
+                jaw=18, pet=-46, petl=0, fr=[0, 0, -3.5], fl=[-.6, 0, -6.0], flp=0.0,
+                vr=V((124, 24), (134, 16), (146, 8), (158, 8), (168, 20), (176, 42)),
+                vl=V((-124, 30), (-138, 20), (-150, 10), (-162, 10), (-172, 24), (-184, 50)))
+    morde = seq([(0, wm(.5)), (CONTATO["morde"], snap, "in"), (5 / 24, dict(head_r=[-8, -9, -13], head_p=[0, -1.6, -5.0]), "out"),
+                 (7 / 24, dict(head_r=[-10, 6, 9], body_p=[0, -5.0, -3.0]), "io"),
+                 (.5, dict(body_p=[0, -3.6, -1.0], body_r=[-2, 0, 0], chest_r=[-4, 0, 0], head_r=[-8, 0, 3], head_p=[0, -1, -1],
+                           jaw=2, pet=-12, fr=[0, 0, -2.0], fl=[0, 0, -3.0],
+                           vr=sway(V_R, .2, 2.6, 8, 0), vl=sway(V_L, .2, 2.6, 8, .5)), "io")])
+    clip("morde", .5, morde, after="windup_morde")
+
+    # ---------- 8/9. chicote: o cipó direito e o das costas armam à direita e varrem a frente (0,15)
+    R_ARM = V((118, 30), (132, 34), (148, 34), (164, 30), (178, 34), (196, 46))
+    B_ARM = V((150, 62), (140, 66), (130, 58), (126, 44), (136, 32), (156, 30))
+    L_COUNTER = V((-100, 34), (-96, 24), (-92, 12), (-86, 8), (-78, 16), (-66, 36))
+    armed = dict(body_p=[0, -2.4, 1.6], body_r=[2, -10, 4], chest_r=[4, -26, 5], head_r=[2, 12, -9], head_p=[0, 0, 1.0],
+                 jaw=-24, pet=12, vr=R_ARM, vb=B_ARM, vl=L_COUNTER, xr=1.12, fr=[1.6, 0, 2.6], fl=[-.6, 0, -1.6])
+    wc = seq([(0, g), (7 / 24, dict(armed, chest_r=[2, -14, 3], vr=V((106, 24), (110, 26), (116, 26), (124, 22), (134, 28), (150, 42))), "io"),
+              (13 / 24, armed, "out"),
+              (.6, dict(chest_r=[5, -30, 6], head_r=[3, 15, -11], xr=1.18,
+                        vr=V((122, 34), (140, 38), (158, 40), (176, 36), (192, 38), (210, 50))), "out")])
+    clip("windup_chicote", .6, wc)
+    # no golpe o cipó fica quase reto (só assim o esticamento alcança) e a flor fecha e se abaixa para o lado
+    def rod(yaw, pitch, bend=0.0, drop=0.0):
+        return V(*[(yaw - bend * i, pitch - drop * i) for i in range(VINE_N)])
+    duck = dict(head_p=[-4.0, -5.0, 0], pet=-46, petl=0, jaw=8, sh=.92)
+    lash_f = dict(duck, body_p=[0, -3.4, -3.2], body_r=[-3, 8, -3], chest_r=[-7, 14, -4], head_r=[-14, 30, 14],
+                  vr=rod(1, 4, 3.0, 2.0), xr=2.2, fr=[1.0, 0, -2.0], fl=[-1.0, 0, -2.0],
+                  vb=V((110, 66), (80, 50), (52, 30), (30, 14), (8, 6), (-12, 10)),
+                  vl=V((-112, 30), (-130, 18), (-146, 8), (-160, 6), (-174, 14), (-190, 30)))
+    lash = seq([(0, wc(.6)), (2 / 24, dict(duck, vr=rod(78, 18, 2.0, 1.0), xr=1.9, chest_r=[0, -6, 0], head_r=[-8, 24, 4],
+                                           vb=V((130, 70), (114, 62), (96, 50), (82, 36), (72, 26), (66, 24))), "in"),
+                (.15, lash_f, "lin"),
+                (6 / 24, dict(vr=rod(-42, 2, 4.0, 1.0), xr=2.1, chest_r=[-7, 30, -6], body_r=[-3, 14, -5], head_r=[-14, 26, 16],
+                              vb=V((70, 58), (30, 30), (-4, 10), (-36, 2), (-64, 6), (-88, 18))), "lin"),
+                (9 / 24, dict(vr=rod(-86, 2, 6.0, 1.0), xr=1.5, chest_r=[-6, 34, -6], jaw=-4,
+                              vb=V((20, 36), (-30, 16), (-66, 4), (-96, 4), (-120, 12), (-140, 28))), "out"),
+                (.6, dict(body_p=[0, -4.6, -1.4], body_r=[-2, 8, -3], chest_r=[-7, 18, -4], head_r=[-12, -4, 6], head_p=[0, -1, 0],
+                          jaw=-10, pet=-12, petl=6, sh=1.0, xr=1.0,
+                          vr=V((44, -6), (10, -14), (-26, -16), (-58, -10), (-84, -2), (-108, 12)),
+                          vb=V((40, 40), (60, 24), (100, 14), (140, 8), (168, 6), (190, 14))), "io")])
+    clip("chicote", .6, lash, after="windup_chicote")
+
+    # ---------- 10/11. bote: encolhe como mola e salta; patas tocam em 0,55
+    def feet(y, fz, bz, fx=0.0, bx=0.0, fp=0.0, bp=0.0, fy=0.0, by=0.0):
+        return dict(fr=[fx, y + fy, fz], fl=[-fx, y + fy * .6, fz + 1.0], br=[bx, y + by, bz], bl=[-bx, y + by * .8, bz - .8],
+                    frp=fp, flp=fp, brp=bp, blp=bp)
+    coil = dict(body_p=[0, -9.0, 4.5], body_r=[-5, 0, 2], chest_r=[-7, 0, 0], head_r=[9, -5, -6], head_p=[0, -1, 3.0], jaw=-10,
+                pet=-18, petl=0, sc=.94, fr=[2.4, 0, -2.0], fl=[-2.0, 0, -.6], br=[1.6, 0, 1.4], bl=[-1.6, 0, 2.6],
+                vb=V((180, 34), (180, 30), (180, 20), (180, 12), (180, 30), (180, 70)),
+                vr=V((112, 20), (130, 14), (148, 8), (164, 14), (174, 34), (184, 66)),
+                vl=V((-112, 20), (-130, 14), (-148, 8), (-164, 14), (-174, 34), (-184, 66)))
+    wb = seq([(0, g), (10 / 24, dict(coil, body_p=[0, -6.5, 3.0], jaw=-4), "io"), (17 / 24, coil, "io"),
+              (.8, dict(body_p=[0, -10.0, 5.2], head_r=[12, -5, -7], jaw=-18, pet=-10), "out")])
+
+    def windup_bote(t):
+        q = wb(t)
+        if t > .5:  # o rabo do bote: treme antes de soltar
+            k = min(1.0, (t - .5) / .2) * (1.0 if t < .76 else 0.0)
+            q["body_r"] = add(q["body_r"], [0, 3.0 * k * wob(t, .13), 0])
+            q["petz"] = 4.0 * k * wob(t, 2 / 24, .25)
+        return q
+    clip("windup_bote", .8, windup_bote)
+    TRAIL = dict(vb=V((180, 30), (180, 18), (180, 10), (180, 6), (180, 12), (180, 26)),
+                 vr=V((128, 30), (146, 26), (160, 22), (170, 22), (176, 30), (182, 44)),
+                 vl=V((-128, 30), (-146, 26), (-160, 22), (-170, 22), (-176, 30), (-182, 44)))
+    ks = [(0, wb(.8)),
+          (3 / 24, dict(root_p=[0, 4, 0], body_p=[0, 0, -3], body_r=[13, 0, 0], chest_r=[9, 0, 0], head_r=[-4, 0, -4],
+                        head_p=[0, 0, -2], jaw=-24, pet=10, sc=1.0, **feet(4, -4.0, 3.0, 1.0, 1.0, 20, -28, fy=3.0, by=-2.0)), "in"),
+          (7 / 24, dict(root_p=[0, 22, 0], body_p=[0, 0, -3], body_r=[4, 0, 2], chest_r=[5, 0, 0], head_r=[2, 4, 5], jaw=-40, pet=22,
+                        **TRAIL, **feet(22, -8.0, 7.0, 2.6, 1.0, 26, -36, fy=6.0, by=3.0)), "out"),
+          (10 / 24, dict(root_p=[0, 20, 0], body_r=[-5, 0, 1], chest_r=[-2, 0, 0], jaw=-44, pet=28,
+                         **feet(20, -10.0, 1.0, 3.0, 1.6, 6, -10, fy=1.0, by=5.0)), "io"),
+          (.55, dict(root_p=[0, 0, 0], body_p=[0, -5.0, -3.0], body_r=[-9, 0, -2], chest_r=[-8, 0, 0], head_r=[-4, -3, -5], jaw=-30,
+                     pet=12, **feet(0, -7.0, -1.0, 2.6, 1.6)), "in"),
+          (15 / 24, dict(body_p=[0, -11.0, -3.6], body_r=[-6, 0, -4], chest_r=[-11, 0, 0], head_r=[-10, -5, -9], head_p=[0, -3, -2],
+                         jaw=4, pet=-20, petl=18, sc=1.04,
+                         vb=V((180, 60), (0, 80), (0, 46), (0, 20), (0, 4), (0, -6)),
+                         vr=V((100, 8), (82, -8), (58, -14), (34, -8), (14, 4), (-4, 24)),
+                         vl=V((-100, 8), (-82, -8), (-58, -14), (-34, -8), (-14, 4), (4, 24))), "out"),
+          (.7, dict(body_p=[0, -8.0, -3.0], body_r=[-4, 0, -2], chest_r=[-7, 0, 0], head_r=[-8, -2, -4], jaw=-10, pet=6, petl=14, sc=1.0,
+                    vb=V((180, 40), (180, 34), (180, 16), (180, -6), (180, -16), (180, 4))), "io")]
+    clip("bote", .7, seq(ks, 0.0), after="windup_bote")
+
+    # ---------- 12/13. engole: empina, a flor incha e abre inteira (inconfundível); fecha em 0,20
+    CROWN_R = V((100, 34), (104, 50), (108, 66), (112, 70), (100, 52), (84, 30))
+    CROWN_L = V((-100, 34), (-104, 50), (-108, 66), (-112, 70), (-100, 52), (-84, 30))
+    gape = dict(body_p=[0, -3.0, 6.0], body_r=[10, 0, 0], chest_r=[13, 0, 0], head_r=[15, 0, 0], head_p=[0, 2.0, 1.0], jaw=-64,
+                pet=30, petl=-4, sh=1.24, sc=1.08, fr=[3.0, 7.0, -2.0], fl=[-2.6, 4.5, -3.0], frp=34.0, flp=26.0,
+                br=[1.0, 0, 1.0], bl=[-1.0, 0, 2.0],
+                vb=V((180, 60), (180, 78), (180, 92), (180, 100), (180, 110), (180, 128)), vr=CROWN_R, vl=CROWN_L)
+    we_ = seq([(0, g),  # primeiro fecha a flor num botão: a abertura depois não se confunde com os outros preparos
+               (8 / 24, dict(body_p=[0, -5.0, 0], chest_r=[-7, 0, 0], head_r=[-12, 0, 0], jaw=16, pet=-52, sh=.92, sc=.96,
+                             vr=V((96, -4), (86, -12), (68, -14), (46, -10), (28, 2), (12, 24)),
+                             vl=V((-96, -4), (-86, -12), (-68, -14), (-46, -10), (-28, 2), (-12, 24))), "io"),
+               (12 / 24, dict(head_r=[-14, 0, 0], pet=-56), "io"), (21 / 24, gape, "out"),
+               (1.1, dict(head_r=[18, 0, 0], jaw=-70, pet=34, sh=1.3, body_p=[0, -3.0, 7.0]), "out")])
+
+    def windup_engole(t):
+        q = we_(t)
+        if t > .8:
+            k = min(1.0, (t - .8) / .1) * (1.0 if t < 1.07 else 0.0)
+            q["petz"] = 5.0 * k * (1 if int(round(t * 24)) % 2 else -1)
+            q["sc"] += .03 * k * wob(t, .16)
+        return q
+    clip("windup_engole", 1.1, windup_engole)
+    SHUT = dict(body_p=[0, -5.0, -7.0], body_r=[-7, 0, 0], chest_r=[-10, 0, 0], head_r=[-5, 0, 0], head_p=[0, -1.0, -6.0], jaw=19,
+                pet=-58, petl=0, sh=1.08, sc=1.0, fr=[1.6, 0, -4.0], fl=[-1.6, 0, -4.0], frp=0.0, flp=0.0,
+                vb=V((180, 50), (180, 30), (180, 16), (180, 12), (180, 24), (180, 50)),
+                vr=V((104, 10), (118, 2), (134, -4), (150, 0), (164, 14), (176, 38)),
+                vl=V((-104, 10), (-118, 2), (-134, -4), (-150, 0), (-164, 14), (-176, 38)))
+    DIG = dict(body_p=[0, -5.0, 0], body_r=[-3, 0, 0], chest_r=[-7, 0, 0], head_r=[-7, 0, 0], head_p=[0, 5.0, -2.5], jaw=15,
+               pet=-48, petl=6, sh=1.0, sc=1.17, sb=1.14, fr=[2.0, 0, -1.0], fl=[-2.0, 0, -1.0], br=[2.0, 0, 1.0], bl=[-2.0, 0, 1.0],
+               vb=V((180, 36), (180, 30), (180, 14), (180, -8), (180, -18), (180, 2)),
+               vr=V((100, -2), (86, -20), (64, -26), (42, -14), (24, 0), (6, 16)),
+               vl=V((-100, -2), (-86, -20), (-64, -26), (-42, -14), (-24, 0), (-6, 16)))
+    eng = seq([(0, windup_engole(1.1)), (.2, SHUT, "in"),
+               (7 / 24, dict(head_r=[4, 0, -4], head_p=[0, 1.0, -3.0], sh=1.12), "out"),
+               (11 / 24, dict(head_r=[12, 0, 3], chest_r=[1, 0, 0], body_p=[0, -3.0, -2.0], sc=1.0), "io"),  # joga a presa para trás
+               (15 / 24, dict(head_r=[-2, 0, -2], chest_r=[-7, 0, 0], sc=1.22, sh=1.0, jaw=17), "in"),  # o bolo desce
+               (.8, DIG, "io")])
+    clip("engole", .8, eng, after="windup_engole")
+
+    # ---------- 14. digere (laço de 2 s): inchado e pesado; o passo vem do clipe "move", somado pelo jogo
+    def digere(t):
+        q = {**BASE, **DIG}
+        a = (1 - math.cos(C.TAU * t)) / 2          # dois pulsos
+        b = (1 - math.cos(C.TAU * (t - .22))) / 2 - (1 - math.cos(C.TAU * -.22)) / 2  # o bolo passa atrasado para a barriga
+        s = math.sin(math.pi * t)
+        q["sc"] = DIG["sc"] - .05 + .24 * a
+        q["sb"] = DIG["sb"] - .04 + .22 * b
+        q["body_p"] = [1.2 * s, -5.0 - 1.6 * a, 0]
+        q["body_r"] = [-3, 0, 2.4 * s]
+        q["chest_r"] = [-7 + 2 * a, 2.0 * s, -1.6 * s]
+        q["head_r"] = [-9 - 3 * a, 5.0 * s, 3.0 * math.sin(math.pi * t - .9) - 3.0 * math.sin(-.9)]
+        q["jaw"] = 15 - 5 * max(0.0, math.sin(C.TAU * 2 * t))
+        q["pet"] = -48 + 5 * a
+        for k, ph in (("vr", .3), ("vl", .65), ("vb", 0.0)):
+            q[k] = [v + (4.0 * wob(t, 2.0, ph - .06 * (i // 2)) if i % 2 == 0 else 0) * ((i // 2 + 1) / VINE_N)
+                    for i, v in enumerate(DIG[k])]
+        return q
+    clip("digere", 2.0, digere, loop="loop")
+
+    # ---------- 15. cospe: duas convulsões e a expulsão em 0,35
+    heave = dict(body_p=[0, -3.0, 3.5], body_r=[4, 0, -5], chest_r=[5, -6, 6], head_r=[2, 10, 14], jaw=12, sc=1.24, sb=1.1,
+                 pet=-50, fr=[2.0, 0, 0], fl=[-2.0, 0, 0])
+    spit = dict(body_p=[0, -4.5, -6.0], body_r=[-5, 0, 0], chest_r=[-9, 0, 0], head_r=[1, 0, 0], head_p=[0, -1.0, -5.5], jaw=-62,
+                pet=36, petl=0, sh=1.12, sc=.9, sb=.95, fr=[2.0, 0, -4.0], fl=[-2.0, 0, -4.0],
+                vb=V((180, 56), (180, 70), (180, 84), (180, 96), (180, 108), (180, 124)),
+                vr=V((114, 26), (132, 24), (150, 20), (162, 22), (172, 36), (182, 60)),
+                vl=V((-114, 26), (-132, 24), (-150, 20), (-162, 22), (-172, 36), (-182, 60)))
+    cp = seq([(0, {**DIG}), (4 / 24, heave, "out"),
+              (6 / 24, dict(body_p=[0, -6.0, 0], chest_r=[-10, 8, -7], head_r=[-12, -12, -15], sc=1.06, jaw=16), "io"),
+              (.3, dict(body_p=[0, -2.0, 5.0], chest_r=[10, 0, 3], head_r=[12, 0, 6], head_p=[0, 1.0, 3.0], sc=1.26, sb=1.06, jaw=8), "out"),
+              (CONTATO["cospe"], spit, "in"),
+              (11 / 24, dict(body_p=[0, -3.0, 1.0], chest_r=[-3, 0, 0], head_p=[0, 0, -1.5], head_r=[6, 0, -3], jaw=-48, pet=30), "out"),
+              (15 / 24, dict(body_p=[0, -5.4, -.5], chest_r=[-8, 0, 0], head_r=[-10, 6, 8], head_p=[0, -2, -1], jaw=-28, pet=16,
+                             petl=26, sh=1.0, sc=1.0, sb=1.0, vb=V((180, 34), (180, 30), (180, 14), (180, -8), (180, -18), (180, 2)),
+                             vr=V((96, -4), (78, -22), (52, -26), (30, -12), (12, 0), (-8, 8)),
+                             vl=V((-96, -4), (-78, -22), (-52, -26), (-30, -12), (-12, 0), (8, 8))), "io"),
+              (.9, dict(body_p=[0, -4.0, 0], head_r=[-7, -3, -3], jaw=-20, petl=20), "io")])
+    clip("cospe", .9, cp, after="digere")
+
+    # ---------- 16. raízes: empina e crava patas e cipós no chão (contato em 0,40) e segura
+    up = dict(body_p=[0, -1.0, 4.0], body_r=[11, 0, 0], chest_r=[13, 0, -3], head_r=[6, 0, 8], jaw=-30, pet=18,
+              fr=[3.0, 14.0, -1.0], fl=[-2.0, 11.0, -3.0], frp=40.0, flp=30.0,
+              vb=V((180, 70), (180, 92), (180, 104), (180, 100), (180, 80), (180, 56)),
+              vr=V((106, 40), (108, 62), (110, 80), (100, 66), (86, 40), (70, 14)),
+              vl=V((-106, 40), (-108, 62), (-110, 80), (-100, 66), (-86, 40), (-70, 14)))
+    STAB_R = V((96, 36), (92, 16), (84, -24), (74, -60), (62, -82), (50, -88))
+    STAB_L = V((-108, 34), (-104, 12), (-98, -28), (-92, -62), (-84, -82), (-76, -88))
+    planted = dict(body_p=[0, -8.5, -2.0], body_r=[-6, 0, 0], chest_r=[-9, 0, 0], head_r=[-7, 0, 4], head_p=[0, -1.5, -1.0], jaw=-6,
+                   pet=-6, petl=16, fr=[5.0, .1, -5.0], fl=[-5.0, .1, -3.0], br=[2.6, 0, 2.0], bl=[-2.6, 0, 3.0],
+                   frp=-5.0, flp=-5.0, vfl=-.6, vr=STAB_R, vl=STAB_L,
+                   vb=V((180, 40), (180, 6), (180, -34), (180, -66), (180, -84), (180, -88)))
+    rz = seq([(0, g), (6 / 24, up, "out"), (CONTATO["raizes"], planted, "in"),
+              (12 / 24, dict(body_p=[0, -10.0, -2.0], chest_r=[-11, 0, 0], head_r=[-11, 0, 5]), "out"),
+              (18 / 24, dict(body_p=[0, -8.6, -2.0], chest_r=[-9, 0, 0], head_r=[-4, 0, 0], jaw=-20, pet=8), "io"),
+              (1.6, dict(body_p=[0, -9.0, -2.2], head_r=[-6, 0, -3]), "io")], 1.0)
+
+    def raizes(t):
+        q = rz(t)
+        if .55 < t < 1.45:  # o esforço corre pelas raízes
+            k = min(1.0, (t - .55) / .15) * min(1.0, (1.45 - t) / .2)
+            q["chest_r"] = add(q["chest_r"], [1.4 * k * wob(t, .2), 0, 1.0 * k * wob(t, .16)])
+            q["sc"] = 1.0 + .05 * k * wob(t, .4)
+        return q
+    clip("raizes", 1.6, raizes)
+
+    # ---------- 17. grito de fase: enrola e estoura para o alto, torto, a flor vibrando
+    fold = dict(body_p=[0, -8.0, 1.0], body_r=[-5, 0, 0], chest_r=[-12, 6, 0], head_r=[-16, 12, 14], head_p=[0, -2, 0], jaw=14,
+                pet=-46, sc=.93, fr=[1.0, 0, -1.0], fl=[-1.0, 0, -1.0],
+                vr=V((100, -6), (88, -18), (68, -20), (46, -12), (28, 2), (10, 22)),
+                vl=V((-100, -6), (-88, -18), (-68, -20), (-46, -12), (-28, 2), (-10, 22)),
+                vb=V((180, 30), (180, 18), (180, 0), (180, -14), (180, -4), (180, 30)))
+    roar = dict(body_p=[0, -1.0, 5.0], body_r=[10, 0, -3], chest_r=[15, -5, -4], head_r=[20, -8, -14], head_p=[0, 2, 1], jaw=-66,
+                pet=32, sc=1.12, sh=1.14, fr=[4.0, 12.0, -3.0], frp=38.0, fl=[-3.0, 0, -2.0],
+                vb=V((180, 78), (180, 90), (172, 96), (160, 92), (150, 74), (146, 50)),
+                vr=V((104, 40), (100, 56), (80, 72), (70, 84), (110, 78), (128, 56)),
+                vl=V((-100, 36), (-102, 44), (-104, 50), (-108, 62), (-104, 48), (-96, 26)))
+    gr = seq([(0, g), (7 / 24, fold, "io"), (11 / 24, roar, "in"),
+              (21 / 24, dict(head_r=[21, 9, 13], chest_r=[15, 5, 3], body_r=[10, 0, 3]), "io"),
+              (1.2, dict(body_p=[0, -4.0, 1.0], body_r=[1, 0, 0], chest_r=[0, 0, 0], head_r=[-4, 0, 2], head_p=[0, 0, 0], jaw=-22,
+                         pet=12, sc=1.0, sh=1.0, fr=[1.0, 0, -1.0], frp=0.0, vr=sway(V_R, .2, 2.6, 18, 0),
+                         vl=sway(V_L, .2, 2.6, 18, .5), vb=sway(V_BACK, .2, 2.6, 16, .2)), "io")], 1.0)
+
+    def grito(t):
+        q = gr(t)
+        if .46 < t < .96:
+            k = min(1.0, (t - .46) / .06) * min(1.0, (.96 - t) / .12)
+            odd = 1 if int(round(t * 24)) % 2 else -1
+            q["petz"] = 7.0 * k * odd
+            q["head_r"] = add(q["head_r"], [1.6 * k * odd, 2.0 * k * wob(t, .21), 0])
+            for key, ph in (("vr", 0), ("vl", .4), ("vb", .7)):
+                q[key] = sway(q[key], t, .3, 10 * k, ph)
+        return q
+    clip("grito", 1.2, grito)
+
+    # ---------- 18. ofegante (laço): tombado de lado, pernas frouxas, boca aberta
+    def ofegante(t):
+        br = (1 - math.cos(C.TAU * t * 1.5)) / 2    # três arfadas em 2 s
+        s = math.sin(math.pi * t)
+        q = dict(BASE, gnd=1.0, hgnd=1.0, pu=1.0, body_p=[-9.0, -12.0, 0], body_r=[0, 34, 76], chest_r=[0, -12, 6],
+                 head_r=[-10 + 3 * br, -30 + 2 * s, 4 + 2 * s], head_p=[0, 0, 0], jaw=-48 - 10 * br, pet=22 + 4 * br, petl=14,
+                 sh=.9, sc=1.0 + .11 * br, sb=1.0 + .05 * br,
+                 fr=[3.0, 4.0 + .8 * br, -5.0], fl=[11.0, 2.0, -10.0], br=[0.0, 6.0, 6.0], bl=[10.0, 1.5, 5.0],
+                 frp=24.0, flp=8.0, brp=-16.0, blp=-8.0, frr=60.0, flr=50.0, brr=60.0, blr=50.0,
+                 vb=V((-90, 40), (-96, 14), (-110, -10), (-128, -14), (-146, -6), (-162, 2)),
+                 vr=V((100, 40), (96, 10), (82, -28), (66, -30), (48, -6), (30, 0)),
+                 vl=V((-60, -4), (-44, -10), (-26, -8), (-10, -4), (8, -2), (28, 4)))
+        for k, ph in (("vr", .2), ("vl", .55)):
+            q[k] = [v + 5.0 * wob(t, 2.0, ph - .07 * (i // 2)) * ((i // 2 + 1) / VINE_N) for i, v in enumerate(q[k])]
+        return q
+    clip("ofegante", 2.0, ofegante, loop="loop")
+
+
+NOVOS = ("windup_morde", "morde", "windup_chicote", "chicote", "windup_bote", "bote", "windup_engole", "engole",
+         "digere", "cospe", "raizes", "grito", "ofegante")
+ORDER = ("windup", "attack", "recovery", "hit", "death", "idle", "move") + NOVOS
 
 
 def main(check=False):

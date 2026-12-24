@@ -1466,7 +1466,9 @@ def build_devorador_selva():
         "hit": make_action_anim("devorador_selva", "hit", {"body": {"rotation": (-10, 0, 0)}}, 0.05, 0.05, 0.15),
         "death": make_death_anim({"body": {"rotation": (60, 0, 0)}, "root": {"position": (0, -10, 0)}}, 1.1),
     }
-    acao_map = {1: "windup", 2: "attack", 3: "recovery", 4: "hit", 5: "death"}
+    acao_map = {1: "windup", 2: "attack", 3: "recovery", 4: "hit", 5: "death",
+                6: "windup_morde", 7: "morde", 8: "windup_chicote", 9: "chicote", 10: "windup_bote", 11: "bote",
+                12: "windup_engole", 13: "engole", 14: "digere", 15: "cospe", 16: "raizes", 17: "grito", 18: "ofegante"}
     write_entity_full("devorador_selva", geo, atlas, idle_move, actions, acao_map,
                        spawn_egg=("#2c5030", "#d83050"))
 
@@ -1491,7 +1493,7 @@ def build_devorador_selva():
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "devorador_selva", "fendas_miniboss"]},
         "minecraft:boss": {"should_darken_sky": False, "hud_range": 55},
     }
-    write_bp("devorador_selva", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 5], "default": 0, "client_sync": True}}})
+    write_bp("devorador_selva", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 18], "default": 0, "client_sync": True}}})
     print(f"devorador_selva: {geo.cube_count} cubos")
     return geo.cube_count
 
