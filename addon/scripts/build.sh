@@ -41,6 +41,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_cabelos.py >/dev/null  # v0.13.43: cabelos 3D (depois do gen_armaduras)
 /usr/bin/python3 scripts/gen_luvas.py >/dev/null  # v0.13.48: luvas no corpo e punho que cerra (depois do gen_cabelos)
 /usr/bin/python3 scripts/gen_aureolas.py >/dev/null  # v0.13.44: luz das auréolas (depois do gen_cabelos)
+/usr/bin/python3 scripts/gen_formas.py >/dev/null  # v0.14: formas do Mudapele (por último: tira de cena o que os outros desenham no jogador)
 /usr/bin/python3 - <<'PY'
 import io, zipfile, pathlib
 root = pathlib.Path(".")
