@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Folhas de prévia do corpo, montadas a partir do pacote GERADO (imita os controladores do jogo).
-Uso: previa.py <RP gerado> <pasta de saída> <prefixo>"""
+Uso: previa.py <RP gerado> <pasta de saída> <prefixo> <povo> [folhas separadas por vírgula]"""
 import json, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -9,7 +9,8 @@ import base, kit
 
 RP, OUT, PRE = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 FUNDO = (205, 205, 208)
-povo = dict(base.povos())["shadar"]
+NOME, povo = sys.argv[4], dict(base.povos())[sys.argv[4]]
+SO = sys.argv[5].split(",") if len(sys.argv) > 5 else None
 T = RP / "textures/entity/corpo"
 j = lambda p: json.loads((RP / p).read_text())
 tx = lambda p: Image.open(p).convert("RGBA")
@@ -23,8 +24,8 @@ def filtra(g, fora):
 
 
 def cabeca(tom_=1, rosto=0, olhos=0, tatu=1):
-    im = tx(T / f"shadar_cabeca_{tom_}.png")
-    for n in [f"shadar_rosto{rosto}_{tom_}"] + ([f"shadar_tatu{tatu}"] if tatu else []) + [f"shadar_olho{olhos}"]:
+    im = tx(T / f"{NOME}_cabeca_{tom_}.png")
+    for n in [f"{NOME}_rosto{rosto}_{tom_}"] + ([f"{NOME}_tatu{tatu}"] if tatu else []) + [f"{NOME}_olho{olhos}"]:
         im.alpha_composite(tx(T / f"{n}.png"))
     return im
 
@@ -35,12 +36,14 @@ def pessoa(k="m1", tom_=1, rosto=0, olhos=0, tatu=1, armadura=None, cabelo=None)
     def fora(n):
         if n[:2] not in ("c_", "k_"): return False
         p = n.split("_")[1]; return tem[p] if n[0] == "c" else not tem[p]
-    L = [(filtra(j(f"models/entity/corpo/corpo_{k}.geo.json"), fora), tx(T / f"shadar_{k}_{tom_}.png")),
-         (filtra(j("models/entity/corpo/cabeca_shadar.geo.json"), lambda n: n == "orelhas" and "elmo" in veste), cabeca(tom_, rosto, olhos, tatu))]
+    L = [(filtra(j(f"models/entity/corpo/corpo_{k}.geo.json"), fora), tx(T / f"{NOME}_{k}_{tom_}.png")),
+         (filtra(j(f"models/entity/corpo/cabeca_{NOME}.geo.json"), lambda n: n == "orelhas" and "elmo" in veste), cabeca(tom_, rosto, olhos, tatu))]
     for p, i in veste.items():
         L.append((j(f"models/entity/armaduras/{i}_{p}.geo.json"), tx(RP / f"textures/entity/armaduras/{i}.png")))
     if cabelo and "elmo" not in veste:
         L.append((j(f"models/entity/cabelos/{cabelo[0]}.geo.json"), tx(RP / f"textures/entity/cabelos/{cabelo[0]}_{cabelo[1]}.png")))
+    if "ear" in povo.ESCONDE_PECAS and NOME == "feerico":   # as asas vêm das peças de raça
+        L.append((filtra(j("models/entity/fendas_race_parts.geo.json"), lambda n: not n.startswith("feerico_wing")), tx(RP / "textures/entity/fendas_race_parts.png")))
     return L
 
 
@@ -57,67 +60,74 @@ def grade(celulas, col, nome):
     S = Image.new("RGB", (w * col, h * ((len(celulas) + col - 1) // col)), FUNDO)
     for i, c in enumerate(celulas): S.paste(c, (i % col * w, i // col * h))
     if max(S.size) > 1590: S = S.resize((round(S.width * 1590 / max(S.size)), round(S.height * 1590 / max(S.size))), Image.LANCZOS)
-    S.save(OUT / f"h52a_{PRE}_{nome}.png")
+    S.save(OUT / f"h53a_{PRE}{NOME}_{nome}.png")
 
 
-ref = Image.open(base.kit.RAIZ / "docs/concept/ref_raw/shadar_lineup_1.webp").convert("RGB")
+ref = Image.open(base.kit.RAIZ / f"docs/concept/ref_raw/{NOME}_lineup_1.webp").convert("RGB")
+
+quer = lambda n: SO is None or n in SO
+N_R, N_P = len(povo.ROSTOS), len(povo.PELES)
+alt = getattr(povo, "ALTURAS", [a for _, a in base.ALTURAS])[1]
 
 # 1) seis corpos: frente, lado, costas
-C = []
-for t in "mf":
-    for p in range(3):
-        im = vistas(pessoa(f"{t}{p}", cabelo=("longo_solto", "prata") if False else None))
-        im = im.crop((60, 0, im.width - 60, im.height)) if False else im
-        rotulo(im, f"{'masculino' if t == 'm' else 'feminino'} {base.PORTES[p]}"); C.append(im)
-grade([C[i] for i in (0, 3, 1, 4, 2, 5)], 2, "corpos")
+if quer("corpos"):
+    C = []
+    for t in "mf":
+        for p in range(3):
+            im = vistas(pessoa(f"{t}{p}", tom_=2)); rotulo(im, f"{'masculino' if t == 'm' else 'feminino'} {base.PORTES[p]}"); C.append(im)
+    grade([C[i] for i in (0, 3, 1, 4, 2, 5)], 2, "corpos")
 
-# 2) só a frente, lado a lado com o lineup
-F = [vistas(pessoa(f"{t}{p}", tom_=(1, 2, 0, 3, 1, 2)[i], rosto=i % 4, tatu=(1, 3, 1, 1, 2, 4)[i]), yaws=(0,), alto=520) for i, (t, p) in enumerate((a, b) for a in "mf" for b in range(3))]
-linha = Image.new("RGB", (F[0].width * 6, F[0].height), FUNDO)
-for i, c in enumerate(F): linha.paste(c, (i * c.width, 0))
-alvo = ref.resize((linha.width, round(ref.height * linha.width / ref.width)), Image.LANCZOS)
-S = Image.new("RGB", (linha.width, alvo.height + linha.height), FUNDO); S.paste(alvo, (0, 0)); S.paste(linha, (0, alvo.height))
-grade([S], 1, "lineup")
+# 2) lineup do concept em cima, os seis corpos de frente embaixo (com cabelo)
+CABELOS = dict(shadar=[("longo_solto", "prata"), ("rabo_alto", "prata"), ("curto_baguncado", "prata"), ("chanel", "prata"), ("tranca", "prata"), ("coque", "prata")],
+               herdeiro=[("curto_baguncado", "castanho"), ("raspado", "preto"), ("curto_baguncado", "loiro"), ("rabo_alto", "ruivo"), ("coque", "castanho"), ("ondulado", "preto")],
+               ventano=[("tranca", "castanho"), ("rabo_alto", "preto"), ("raspado", "preto"), ("tranca", "preto"), ("ondulado", "castanho"), ("coque", "prata")],
+               feerico=[("curto_baguncado", "rosa"), ("curto_baguncado", "verde"), ("raspado", "lilas"), ("chanel", "lilas"), ("coque", "rosa"), ("ondulado", "verde")])[NOME]
+TONS = (1, 2, 0, 3, N_P - 1, N_P - 2)
+if quer("lineup"):
+    F = [vistas(pessoa(f"{t}{p}", tom_=TONS[i], rosto=i % N_R, olhos=i % 5, tatu=i % 5, cabelo=CABELOS[i]), yaws=(0,), alto=520, centro=16.5 / 1) for i, (t, p) in enumerate((a, b) for a in "mf" for b in range(3))]
+    linha = Image.new("RGB", (F[0].width * 6, F[0].height), FUNDO)
+    for i, c in enumerate(F): linha.paste(c, (i * c.width, 0))
+    alvo = ref.resize((linha.width, round(ref.height * linha.width / ref.width)), Image.LANCZOS)
+    S = Image.new("RGB", (linha.width, alvo.height + linha.height), FUNDO); S.paste(alvo, (0, 0)); S.paste(linha, (0, alvo.height))
+    grade([S], 1, "lineup")
 
-# 3) quatro rostos ampliados (3/4 e frente) com o recorte do concept
-R = []
-for i in range(4):
-    im = vistas(pessoa("m1" if i < 3 else "f1", rosto=i, tatu=1 if i == 0 else 0), yaws=(0, 32), alto=420, vao=19, centro=27.8)
-    rotulo(im, povo.ROSTOS[i][0]); R.append(im)
-a = ref.crop((590, 270, 735, 400)).resize((R[0].width // 2, round(130 * R[0].width // 2 / 145)), Image.LANCZOS)
-b = ref.crop((860, 290, 1010, 420)).resize((R[0].width // 2, round(130 * R[0].width // 2 / 150)), Image.LANCZOS)
-cel = Image.new("RGB", R[0].size, FUNDO); cel.paste(a, (0, 60)); cel.paste(b, (cel.width // 2, 60)); rotulo(cel, "concept")
-cel2 = vistas(pessoa("m1", rosto=0, cabelo=("longo_solto", "prata")), yaws=(0, 32), alto=420, vao=19, centro=27.8); rotulo(cel2, "com cabelo prata")
-grade([cel, R[0], R[1], R[2], R[3], cel2], 3, "rostos")
+# 3) todos os rostos ampliados (frente e 3/4), sem marcas, com o recorte do concept
+if quer("rostos"):
+    CORTE = dict(shadar=(590, 250, 1100, 420), herdeiro=(540, 190, 1180, 460), ventano=(100, 230, 1080, 450), feerico=(80, 130, 1010, 420))[NOME]
+    R = []
+    for i in range(N_R):
+        im = vistas(pessoa("m1" if i < (N_R + 1) // 2 else "f1", tom_=(1, 2, 3, 0, 4, 2)[i] % N_P, rosto=i, olhos=i % 5, tatu=0), yaws=(0, 32), alto=400, vao=17, centro=28)
+        rotulo(im, povo.ROSTOS[i][0]); R.append(im)
+    col = 2 if N_R == 4 else 3
+    G = Image.new("RGB", (R[0].width * col, R[0].height * ((N_R + col - 1) // col)), FUNDO)
+    for i, c in enumerate(R): G.paste(c, (i % col * R[0].width, i // col * R[0].height))
+    a = ref.crop(CORTE); a = a.resize((G.width, round(a.height * G.width / a.width)), Image.LANCZOS)
+    S = Image.new("RGB", (G.width, a.height + G.height), FUNDO); S.paste(a, (0, 0)); S.paste(G, (0, a.height)); grade([S], 1, "rostos")
 
-# 4) olhos, tatuagens e peles
-O = []
-for i in range(5):
-    im = vistas(pessoa("m1", tom_=1, olhos=i, tatu=0), yaws=(0,), alto=300, vao=12, centro=28); rotulo(im, povo.OLHOS[i][0]); O.append(im)
-for i in range(5):
-    im = vistas(pessoa("m1", tom_=1, tatu=i), yaws=(0,), alto=300, vao=12, centro=28); rotulo(im, povo.TATUAGENS[i - 1][0] if i else "Nenhuma"); O.append(im)
-for i in range(5):
-    im = vistas(pessoa("f1", tom_=i, rosto=3, tatu=2), yaws=(0,), alto=300, vao=12, centro=28); rotulo(im, povo.PELES[i][0]); O.append(im)
-grade(O, 5, "opcoes")
+# 4) olhos, marcas e peles
+if quer("opcoes"):
+    O = []
+    for i in range(5):
+        im = vistas(pessoa("m1", olhos=i, tatu=0), yaws=(0,), alto=300, vao=12, centro=28); rotulo(im, povo.OLHOS[i][0]); O.append(im)
+    for i in range(5):
+        im = vistas(pessoa("m1", tatu=i, rosto=1 if NOME == "shadar" else 0), yaws=(0,), alto=300, vao=12, centro=28); rotulo(im, povo.TATUAGENS[i - 1][0] if i else "Nenhuma"); O.append(im)
+    for i in range(N_P):
+        im = vistas(pessoa("f1", tom_=i, rosto=N_R - 1, tatu=2), yaws=(0,), alto=300, vao=24, centro=24); rotulo(im, povo.PELES[i][0]); O.append(im)
+    grade(O, max(5, N_P), "opcoes")
 
-# 5) com armadura de couro e de ferro
-A = []
-for k in ("m0", "m2", "f0", "f2"):
-    for arm in ("couro", "ferro"):
-        im = vistas(pessoa(k, armadura=arm), yaws=(28, 0, 90, 180), alto=360); rotulo(im, f"{k} {arm}"); A.append(im)
-grade(A, 2, "armaduras")
-# só peito e calça: os pontos de emenda
-A = []
-for k in ("m2", "f2"):
-    for arm, peca in (("ferro", ("peito",)), ("ferro", ("calca",)), ("couro", ("bota",))):
-        im = vistas(pessoa(k, armadura={p: arm for p in peca}), yaws=(28, 180), alto=360); rotulo(im, f"{k} {arm} {peca[0]}"); A.append(im)
-grade(A, 3, "pecas")
+# 5) com armadura de couro
+if quer("couro"):
+    A = []
+    for k in ("m0", "f0", "m1", "f1", "m2", "f2"):
+        im = vistas(pessoa(k, armadura="couro", cabelo=CABELOS[0]), yaws=(28, 0, 90, 180), alto=360); rotulo(im, f"{k} couro"); A.append(im)
+    grade(A, 2, "couro")
 
-# 6) cabelo e andando
+# 6) cabelo, parado e andando
 andar = {"rightLeg": [35, 0, 0], "leftLeg": [-35, 0, 0], "rightArm": [-35, 0, 0], "leftArm": [35, 0, 0]}
-A = []
-for k, cab, arm in (("m0", ("longo_solto", "prata"), None), ("f1", ("tranca", "prata"), None), ("m2", None, None), ("f0", ("chanel", "noite"), None),
-                    ("m1", None, "ferro"), ("f2", ("rabo_alto", "prata"), {"peito": "couro", "calca": "couro", "bota": "couro"})):
-    im = vistas(pessoa(k, armadura=arm, cabelo=cab), yaws=(28, 90, 208), alto=420, pose=andar); rotulo(im, f"{k} andando"); A.append(im)
-grade(A, 3, "andando")
+if quer("cabelo"):
+    A = []
+    for i, k in enumerate(("m0", "m1", "m2", "f0", "f1", "f2")):
+        im = vistas(pessoa(k, tom_=TONS[i], rosto=i % N_R, cabelo=CABELOS[i]), yaws=(0, 32, 90, 208), alto=380, pose=andar if i % 2 else None, vao=36)
+        rotulo(im, f"{k} {CABELOS[i][0]}"); A.append(im)
+    grade(A, 2, "cabelo")
 print("folhas em", OUT)

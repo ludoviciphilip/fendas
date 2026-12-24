@@ -5,7 +5,7 @@ import { CorpoFendas, getData, markDirty } from "../core/data";
 import { log } from "../core/util";
 import { POVOS_CORPO, PORTES, ALTURAS } from "./corpos_dados";
 
-/** povo tem corpo próprio? (o piloto é o Shadar-kai) */
+/** povo tem corpo próprio? (Herdeiro, Shadar-kai, Feérico e Ventano; Mudapele e Forjado ainda não) */
 export const temCorpo = (povo: string): boolean => povo in POVOS_CORPO;
 
 export const CORPO_PADRAO: CorpoFendas = { porte: 1, altura: 1, pele: 1, rosto: 0, olhos: 0, tatuagem: 1 };
