@@ -20,7 +20,8 @@ BP, RP = ADDON / "BP", ADDON / "RP"
 PECAS = {"elmo": ("Elmo", "head", "helmet"), "peito": ("Peitoral", "chest", "chestplate"), "calca": ("Calças", "legs", "leggings"), "bota": ("Botas", "feet", "boots")}
 # id: (número da propriedade, nome, item do Minecraft) -- o número nunca muda: ele fica salvo no mundo
 COMUNS = {"couro": (1, "Couro", "leather"), "malha": (2, "Malha", "chainmail"), "ferro": (3, "Ferro", "iron"),
-          "ouro": (4, "Ouro", "golden"), "diamante": (5, "Diamante", "diamond"), "netherite": (6, "Netherite", "netherite")}
+          "ouro": (4, "Ouro", "golden"), "diamante": (5, "Diamante", "diamond"), "netherite": (6, "Netherite", "netherite"),
+          "cobre": (28, "Cobre", "copper")}
 LEVE, MEDIA, PESADA = (3, 7, 5, 2), (3, 8, 6, 2), (3, 8, 6, 3)
 # id: (número, nome do conjunto, complemento das peças, proteção, durabilidade base, material do chefe)
 ESPECIAIS = {
