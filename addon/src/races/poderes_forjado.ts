@@ -5,7 +5,7 @@
  */
 import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, enemiesAlong, rayReach } from "../classes/abilities";
-import { playAct } from "../combat/anim";
+import { isAnimEnabled } from "../combat/anim";
 import { addPostureExt, hurtHooks } from "../combat/combat";
 import { naFrente } from "../combat/golpes";
 import { aimDir } from "../combat/lockon";
@@ -24,6 +24,11 @@ const Z: Vector3 = { x: 0, y: 0, z: 1 };
 export const VISUAL_FORJADO = { martelo: 6, canhao: 7, fortaleza: 8, desmontado: 9 } as const;
 
 const forca = (p: Player) => total(getData(p), "for");
+/** clipes de art/formas (scripts/gen_formas.py): canal próprio, para a postura da arma guardada não os cortar */
+function clipe(p: Player, nome: string) {
+  if (!isAnimEnabled(p)) return;
+  tentar("clipe", () => p.runCommand(`playanimation @s animation.fendas.forma_${nome} none 0.06 "query.any_animation_finished" fendas_forma`));
+}
 function empurraForte(e: Entity, de: Vector3, f: number, alto: number) {
   if (chefe(e)) return;
   const d = norm({ x: e.location.x - de.x, y: 0, z: e.location.z - de.z });
@@ -50,7 +55,7 @@ function bateMartelo(p: Player) {
   if (!m || m.golpes <= 0 || now() < m.livre) return;
   m.livre = now() + 16;
   m.golpes--;
-  playAct(p, "slam");
+  clipe(p, `martelo_golpe${3 - m.golpes}`); // horizontal, de volta, de cima; o impacto (0,30 s + 1 tick do cliente) cai nos 7 ticks abaixo
   sound(p.dimension, "mob.irongolem.throw", p.location, 1, 0.7);
   system.runTimeout(() => {
     if (!p.isValid || formaDe(p)?.def.id !== "braco_martelo") return;
@@ -106,7 +111,7 @@ function dispara(p: Player) {
   if (primeiro) longe = Math.min(longe, Math.hypot(primeiro.location.x - o.x, primeiro.location.y + 1 - o.y, primeiro.location.z - o.z));
   const fim = add(o, mul(dir, longe));
   forjadoTeste.disparos++;
-  playAct(p, "cast_forward");
+  clipe(p, "canhao_disparo");
   vfx(dim, "for_jato", add(o, { x: dir.x, y: dir.y - 0.35, z: dir.z }), dir, { tam: 1.2 });
   for (let k = 1.5; k < longe; k += 1) fx(dim, "fendas:glow", add(o, mul(dir, k)), { color: BRISA, size: 0.7, life: 0.25 });
   vfx(dim, "for_onda", up(fim, -0.6), Z, { tam: 0.9 });
@@ -135,6 +140,7 @@ export const canhao: Forma = registraForma({
   golpe: () => true,
   entra: (p) => {
     canhoes.delete(p.id);
+    clipe(p, "canhao_carga"); // 1,5 s = CARGA
     sound(p.dimension, "mob.breeze.inhale", p.location, 1, 0.5);
     p.onScreenDisplay.setActionBar("§bCarregando o Coração de Brisa... §7mire.");
   },
@@ -187,13 +193,14 @@ export const fortaleza: Forma = registraForma({
   entra: (p) => {
     const v = p.getViewDirection();
     fortalezas.set(p.id, norm({ x: v.x, y: 0, z: v.z }));
-    playAct(p, "slam");
+    clipe(p, "fortaleza_entra");
     vfx(p.dimension, "for_onda", up(p.location, 0.15), Z, { tam: 0.8 });
     sound(p.dimension, "random.anvil_land", p.location, 1, 0.4);
     sound(p.dimension, "mob.irongolem.repair", p.location, 1, 0.6);
     p.onScreenDisplay.setActionBar("§7Fortaleza: você não sai do lugar. Quem está atrás de você fica protegido. §fEmblema§7 levanta.");
   },
   tick: (p, passou) => {
+    if (passou === fortaleza.dura - 10) clipe(p, "fortaleza_sai"); // abre no último meio segundo
     const v = p.getVelocity();
     if (v.y > 0.1) p.clearVelocity(); // pesado demais para pular
     if (passou % 4 === 0) tentar("fortaleza", () => atraiPara(p));
@@ -201,7 +208,10 @@ export const fortaleza: Forma = registraForma({
     if (d && passou % 10 === 0)
       for (const l of [-1.2, -0.4, 0.4, 1.2]) fx(p.dimension, "fendas:shards", add(p.location, { x: d.x * 1.1 - d.z * l, y: 0.3, z: d.z * 1.1 + d.x * l }), { color: l % 0.8 ? COBRE : PEDRA, count: 3, speed: 0.6, size: 0.12 });
   },
-  sai: (p) => void fortalezas.delete(p.id),
+  sai: (p, motivo) => {
+    fortalezas.delete(p.id);
+    if (motivo === "vontade" || motivo === "tempo") clipe(p, "fortaleza_ergue");
+  },
 });
 hurtHooks.push((ev) => {
   if (!fortalezas.size || ev.hurtEntity.typeId !== "minecraft:player") return;
@@ -236,6 +246,7 @@ export const desmontado: Forma = registraForma({
   firme: true,
   golpe: () => true,
   entra: (p) => {
+    clipe(p, "desmontado_cai"); // 4 s = DESMONTADO
     vfx(p.dimension, "for_onda", up(p.location, 0.15), Z, { tam: 0.5 });
     fx(p.dimension, "fendas:shards", up(p.location, 1), { color: PEDRA, count: 40, speed: 7, size: 0.18 });
     sound(p.dimension, "random.anvil_break", p.location, 1, 0.6);
