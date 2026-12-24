@@ -5,7 +5,7 @@ Pixels duros e emissivos (entity_emissive_alpha); o último quadro é vazio. Cha
 import json, math, os
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else Path(__file__).resolve().parent.parent
 BP, RP = ADDON / "BP", ADDON / "RP"
@@ -942,6 +942,573 @@ EFEITOS["tiro_estrela"] = dict(quadros=[cometa(seed=160 + i)[0].transpose(Image.
     + [pe(f"p{i}", 22, 66, 32, 96, i * 60, pai="voa") for i in range(3)],
     anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
           "voa": {"position": [0, "query.life_time * 1120", 0], "scale": "query.life_time * 1120 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}})
+
+
+# ---------------- Encantamentos (enc_): aura na lâmina, corte e impacto de cada um ----------------
+# Tudo desenhado com formas num mapa de calor (sem ruído), 6 tons e contorno no tom mais escuro. Dura no máximo 0,6 s.
+ARCANO = h("ffffff e6dcff b39cff 7f66f0 5238b8 24165e")
+SOMBRA = h("f0dcff b77cf0 7a3ec0 4c2282 2a1048 12061f")
+VERDE = h("f2ffe0 b4f48c 63d45a 2f9a48 1c6636 0d3520")
+T1, T2, T3, T4, T5 = 1.0, .75, .6, .45, .28      # tons do mapa de calor, do branco ao escuro
+
+
+class Tela:
+    def __init__(self, w, h_):
+        self.w, self.h = w, h_
+        self.im = Image.new("L", (w, h_), 0)
+        self.d = ImageDraw.Draw(self.im)
+        self.cor = []                                    # camadas com outra paleta (trevo, moeda)
+
+    def poli(self, pts, v): self.d.polygon([(round(x), round(y)) for x, y in pts], fill=int(v * 255))
+    def linha(self, pts, v, g=1): self.d.line([(round(x), round(y)) for x, y in pts], fill=int(v * 255), width=g)
+    def disco(self, x, y, r, v):
+        if r >= .6: self.d.ellipse([round(x - r), round(y - r), round(x + r), round(y + r)], fill=int(v * 255))
+    def oval(self, x, y, rx, ry, v): self.d.ellipse([round(x - rx), round(y - ry), round(x + rx), round(y + ry)], fill=int(v * 255))
+
+    def losango(self, x, y, rx, ry, v): self.poli([(x, y - ry), (x + rx, y), (x, y + ry), (x - rx, y)], v)
+
+    def estrela(self, x, y, r, v=T2):
+        """brilho de quatro pontas"""
+        if r < 1: return
+        f = max(.6, r * .22)
+        self.poli([(x, y - r), (x + f, y - f), (x + r, y), (x + f, y + f), (x, y + r), (x - f, y + f), (x - r, y), (x - f, y - f)], v)
+        self.disco(x, y, f, T1)
+
+    def rgba(self, pal, borda=True):
+        c = np.asarray(self.im).astype(float) / 255
+        if borda:
+            m = c > 0
+            viz = np.zeros_like(m)
+            viz[1:] |= m[:-1]; viz[:-1] |= m[1:]; viz[:, 1:] |= m[:, :-1]; viz[:, :-1] |= m[:, 1:]
+            c = np.where(viz & ~m, .08, c)
+        out = pinta(c, pal)
+        for t, p in self.cor: out.alpha_composite(t.rgba(p))
+        return out
+
+
+def _fecha(q, w, h_): return q + [Image.new("RGBA", (w, h_))]
+
+
+def lingua(c, x, y, larg, alt, torce, v=T4):
+    """língua de chama: base redonda em (x, y), ponta para cima, com três miolos cada vez mais claros"""
+    for k, val in ((1, v), (.68, T3 if v < T3 else T2), (.4, T2), (.2, T1)):
+        if k < .3 and alt < 9: continue
+        a, l = alt * (.35 + .65 * k), larg * k
+        c.poli([(x + torce, y - a), (x + l * .35 + torce * .3, y - a * .55), (x + l, y - a * .22), (x + l * .7, y + 1), (x, y + 2),
+                (x - l * .7, y + 1), (x - l, y - a * .2), (x - l * .45 + torce * .5, y - a * .5)], val)
+
+
+def trevo(c, x, y, r):
+    t = Tela(c.w, c.h)
+    for ax, ay in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+        t.disco(x + ax * r, y + ay * r, r * .85, T3); t.disco(x + ax * r * 1.1, y + ay * r * 1.1, r * .4, T2)
+    t.disco(x, y, r * .5, T1)
+    c.cor.append((t, VERDE))
+
+
+def moeda(c, x, y, r, giro):
+    rx = max(1, r * abs(math.cos(giro)))
+    c.oval(x, y, rx, r, T3)
+    if rx > 2: c.oval(x, y, rx - 1.5, r - 1.5, T2); c.linha([(x, y - r + 3), (x, y + r - 3)], T4)
+    c.linha([(x - rx * .5, y - r * .6), (x - rx * .2, y - r * .8)], T1)
+
+
+GLIFOS = (  # traços soltos em 5x7: nenhum caminho contínuo que pareça número
+    ((0, 0, 0, 2), (0, 0, 2, 0), (4, 4, 4, 6), (2, 6, 4, 6), (2, 3, 2, 3)),
+    ((0, 2, 2, 0), (2, 0, 4, 2), (0, 6, 2, 4), (2, 4, 4, 6)),
+    ((2, 0, 2, 1), (0, 3, 1, 3), (3, 3, 4, 3), (2, 5, 2, 6), (2, 3, 2, 3)),
+    ((0, 0, 4, 0), (2, 2, 2, 4), (0, 6, 1, 6), (3, 6, 4, 6)),
+)
+
+
+def glifo(c, x, y, i, v, s=1):
+    for x0, y0, x1, y1 in GLIFOS[i % len(GLIFOS)]:
+        c.linha([(x + (x0 - 2) * s, y + (y0 - 3) * s), (x + (x1 - 2) * s, y + (y1 - 3) * s)], v, max(1, round(s)))
+
+
+def zigue(a, b, n, amp, rng):
+    """pontos de um arco elétrico de a até b"""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    l = math.hypot(dx, dy) or 1
+    out = [a]
+    for i in range(1, n):
+        d = amp * (1 if i % 2 else -1) * rng.uniform(.4, 1)
+        out.append((a[0] + dx * i / n - dy / l * d, a[1] + dy * i / n + dx / l * d))
+    return out + [b]
+
+
+def raio_(c, pts, g=1):
+    c.linha(pts, T4, g + 3); c.linha(pts, T3, g + 1); c.linha(pts, T1, max(1, g - 1))
+
+
+def gota(c, x, y, r, cauda):
+    """gota grossa: cabeça redonda embaixo, pescoço subindo"""
+    c.linha([(x, y - r - cauda), (x, y - r)], T4, 1)
+    c.poli([(x, y - r * 2.1), (x + r * .92, y - r * .4), (x - r * .92, y - r * .4)], T4)
+    c.disco(x, y, r, T4); c.poli([(x, y - r * 1.6), (x + r * .6, y - r * .2), (x - r * .6, y - r * .2)], T3); c.disco(x, y, r * .72, T3); c.disco(x - r * .3, y - r * .2, r * .3, T1)
+
+
+def cristal(c, x, y, alt, larg, ang):
+    """lasca de gelo com face clara e face escura; base em (x, y)"""
+    ux, uy = math.sin(ang), -math.cos(ang)
+    px, py = -uy, ux
+    ponta = (x + ux * alt, y + uy * alt)
+    om = (x + ux * alt * .6, y + uy * alt * .6)
+    e, d = (om[0] - px * larg, om[1] - py * larg), (om[0] + px * larg, om[1] + py * larg)
+    be, bd = (x - px * larg * .5, y - py * larg * .5), (x + px * larg * .5, y + py * larg * .5)
+    c.poli([be, e, ponta, (x, y)], T2); c.poli([(x, y), ponta, d, bd], T4); c.linha([(x, y), ponta], T1)
+
+
+# ---- 1. aura: 24x64, de pé = da empunhadura (embaixo) até a ponta; 8 quadros que fecham o ciclo ----
+def enc_aura(estilo, forte):
+    W, H, N = 24, 64, 8
+    q = []
+    for k in range(N):
+        f = k / N
+        c = Tela(W, H)
+        rng = np.random.default_rng(700 + k // 2)
+        if estilo == "fogo":
+            c.linha([(12, 60), (12, 12)], T5, 1)
+            for i in range(5 if forte else 3):
+                u = (f + i / (5 if forte else 3)) % 1
+                t = math.sin(u * math.pi)
+                lingua(c, 12 + (-1) ** i * (3 - 2 * u), 60 - u * 44, 1.5 + 3.6 * t, 6 + 12 * t * (1.25 if forte else 1), (-1) ** (i + k // 2) * 3)
+        elif estilo == "sagrado":
+            c.linha([(12, 62), (12, 4)], T2, 3); c.linha([(12, 60), (12, 6)], T1, 1)
+            if forte: c.linha([(6, 54), (6, 18)], T3); c.linha([(18, 46), (18, 8)], T3); c.linha([(6, 40 - k * 2), (6, 34 - k * 2)], T1); c.linha([(18, 28 - k * 2), (18, 22 - k * 2)], T1)
+            y = 60 - f * 54
+            c.linha([(12, y + 7), (12, y - 3)], T2, 3); c.estrela(12, y, 6 if forte else 4)
+            if forte: c.estrela(6, 14 + 4 * (k % 3), 3 - (k % 3))
+        elif estilo == "arcano":
+            c.linha([(12, 62), (12, 58)], T4)
+            n = 4 if forte else 3
+            acesa = int(f * (n + 1))
+            for i in range(n):
+                y = 53 - i * (13 if forte else 18)
+                on = i < acesa
+                glifo(c, 12, y, i, T1 if i == acesa - 1 else T2 if on else T4, 1.8 if on else 1.4)
+                if i == acesa - 1:
+                    for lado in (-1, 1): c.linha([(12 + lado * 7, y - 2), (12 + lado * 10, y - 4)], T3); c.linha([(12 + lado * 7, y + 2), (12 + lado * 10, y + 4)], T3)
+        elif estilo == "veneno":
+            c.linha([(12, 60), (12, 8)], T5, 1)
+            for i in range(4 if forte else 2):
+                u = (f + i / (4 if forte else 2)) % 1
+                r = 2 + (2.2 if forte else 1.6) * min(1, u * 2.2) * (1 - .5 * max(0, u - .75) * 4)
+                gota(c, 12 + (-1) ** i * 3, 14 + u * u * 44, r, 4 + u * 7)
+        elif estilo == "gelo":
+            g = min(1, (f * 1.6 + .25))
+            c.linha([(12, 60), (12, 20)], T3, 1)
+            for i, (dx, alt, ang) in enumerate(((0, 17, 0), (-2, 11, -.75), (2, 11, .75)) + (((-3, 8, -1.6), (3, 8, 1.6)) if forte else ())):
+                cristal(c, 12 + dx, 21 + abs(dx), alt * g, 1.6 + 1.1 * g, ang)
+            for i, y in enumerate((50, 38) if not forte else (54, 44, 34)):
+                cristal(c, 12, y, 3 + 4 * ((f + i * .4) % 1), 1.6, (-1) ** i * 1.0)
+            if k % 4 == 0: c.estrela(12, 6, 4)
+        elif estilo == "raio":
+            a = zigue((12, 60), (12, 4), 9, 6 if forte else 4.5, rng) if k % 2 == 0 else zigue((12, 60), (12, 4), 7, 3, np.random.default_rng(800 + k))
+            raio_(c, a)
+            if forte: raio_(c, zigue((12, 58), (12, 6), 6, 9, np.random.default_rng(900 + k)), 0)
+            c.disco(12, 60, 2, T2); c.estrela(12, 5, 5 if k % 2 == 0 else 3)
+        elif estilo == "agua":
+            voltas = 2.2
+            for faixa_, val in ((0, None),) + (((math.pi, None),) if forte else ()):
+                pts = [(12 + 8 * math.sin(i / 40 * voltas * 6.283 - f * 6.283 + faixa_), 60 - i * 1.35, math.cos(i / 40 * voltas * 6.283 - f * 6.283 + faixa_)) for i in range(41)]
+                for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:]):
+                    frente = z0 > 0
+                    c.linha([(x0, y0), (x1, y1)], T3 if frente else T5, 3 if frente else 2)
+                    if frente and z0 > .6: c.linha([(x0, y0 - 1), (x1, y1 - 1)], T1)
+            gota(c, 12 + 6 * math.cos(f * 6.283), 10 + f * 10, 2, 4)
+        elif estilo == "sombra":
+            cy = 17
+            for i in range(10 if forte else 6):
+                u = (f * 1.0 + i * .37) % 1
+                a = i * 2.4 + u * 1.6
+                r0, r1 = 17 * (1 - u) + 4, 17 * (1 - u) + 9
+                c.linha([(12 + math.cos(a) * r0 * .65, cy + math.sin(a) * r0), (12 + math.cos(a) * r1 * .65, cy + math.sin(a) * r1)], T3 if u > .5 else T4, 1)
+            R = (8 if forte else 6) + math.sin(f * 6.283)
+            c.disco(12, cy, R, T3); c.disco(12, cy, R - 1.5, T5); c.disco(12, cy, R - 4, .1)
+            c.linha([(12, 60), (11, 46), (13, 38), (12, cy + R)], T4, 2)
+        elif estilo == "vento":
+            for i in range(3 if forte else 2):
+                u = (f + i / (3 if forte else 2)) % 1
+                y, rx = 54 - u * 44, 4 + 6 * math.sin(u * math.pi)
+                ini = f * 360 * 2 + i * 120
+                for a0, a1, val in ((0, 90, T5), (90, 170, T3), (170, 215, T1)):
+                    pts = [(12 + rx * math.cos(math.radians(ini + a)), y + 3.5 * math.sin(math.radians(ini + a)) - (a / 360) * 7) for a in range(a0, a1 + 1, 15)]
+                    c.linha(pts, val, 2 if val >= T3 else 1)
+        elif estilo == "sorte":
+            for i in range(3 if forte else 2):
+                u = (f + i / (3 if forte else 2)) % 1
+                x, y = 12 + 7 * math.sin(u * 6.283 + i * 2), 56 - u * 46
+                if i % 2: trevo(c, x, y, 2.6 if forte else 2.1)
+                else: moeda(c, x, y, 4.5 if forte else 3.6, f * 6.283)
+            c.estrela(12 - 5 * math.cos(f * 6.283), 10 + 40 * ((f + .5) % 1), 3 if k % 2 else 2, T3)
+        q.append(c.rgba(PAL_ENC[estilo]))
+    return _fecha(q, W, H)
+
+
+# ---- 2. corte: meia-lua fina com o material do encantamento; o alto da textura é a frente ----
+def enc_corte(estilo, T=112, N=8):
+    cx = cy = T / 2
+    pt = lambda ang, r: (cx + math.cos(math.radians(ang)) * r, cy - math.sin(math.radians(ang)) * r)
+    q = []
+    for k in range(N):
+        t = k / (N - 1)
+        c = Tela(T, T)
+        rng = np.random.default_rng(1100 + k)
+        # o corte vai de -5 (direita) a 185 graus (esquerda): a frente corre, a cauda alcança
+        a1 = -5 + 190 * min(1, .38 + t * 1.5)
+        a0 = -5 + 190 * max(0, t - .3) * 1.25
+        vida = 1 - max(0, t - .55) * 1.8
+        u = lambda a: (a - a0) / max(1, a1 - a0)          # 0 na cauda, 1 na frente
+
+        def lamina(rf, grosso, val, passo=4):
+            angs = [a0 + (a1 - a0) * i / 30 for i in range(31)]
+            c.poli([pt(a, rf) for a in angs] + [pt(a, rf - grosso * vida * math.sin(min(1, u(a)) * math.pi * .86) ** .8) for a in reversed(angs)], val)
+
+        def em(passo, desloca=0):
+            """pontos fixos do arco já desenhados neste quadro, com o tamanho de cada um"""
+            for i in range(int(185 / passo) + 1):
+                a = i * passo + desloca
+                if a0 + 4 <= a <= a1 - 3: yield i, a, max(0, min(1, .35 + .75 * u(a))) * vida
+
+        if estilo == "fogo":
+            lamina(45, 11, T4); lamina(45, 7, T3); lamina(45.5, 3, T1)
+            for i, a, s in em(17, 6):
+                b, ponta = pt(a, 44), pt(a - 13, 44 + 13 * s)        # a chama fica para trás do golpe
+                for k_, val in ((1, T4), (.65, T3), (.35, T2)):
+                    m = pt(a - 3, 44 + 13 * s * k_ * .75)
+                    c.poli([pt(a + 6 * k_, 43), m, (b[0] + (ponta[0] - b[0]) * k_, b[1] + (ponta[1] - b[1]) * k_), pt(a - 6 * k_, 43)], val)
+        elif estilo == "sagrado":
+            lamina(46, 4, T2); lamina(46, 1.8, T1); lamina(38, 2, T3)
+            for i, a, s in em(38, 25):
+                c.estrela(*pt(a, 46), 9 * s)
+        elif estilo == "arcano":
+            lamina(46.5, 3.5, T2); lamina(33, 1.8, T4)
+            for i, a, s in em(27, 14):
+                x, y = pt(a, 39.5)
+                glifo(c, x, y, i, T1 if u(a) > .6 else T2 if u(a) > .3 else T4, 1.6)
+            for i, a, s in em(27, 28): c.losango(*pt(a, 52), 2 * s, 3.5 * s, T3)
+        elif estilo == "veneno":
+            lamina(44, 8, T4); lamina(44.5, 4, T3); lamina(45, 1.5, T1)
+            for i, a, s in em(29, 12):
+                r = 46 + (5 + (i % 2) * 2.5) * min(1, t * 1.8)
+                c.linha([pt(a, 43), pt(a, r)], T4, max(1, round(3 * s)))
+                x, y = pt(a, r); c.disco(x, y, 4.2 * s, T4); c.disco(x, y, 2.8 * s, T3); c.disco(x - 1, y - 1, 1.1 * s, T1)
+        elif estilo == "gelo":
+            lamina(43, 8, T3); lamina(43.5, 3.5, T2); lamina(44, 1.4, T1)
+            for i, a, s in em(15, 8):
+                alt = (12 if i % 2 == 0 else 7) * s
+                c.poli([pt(a + 4.5, 42), pt(a - 3, 42 + alt), pt(a - 1, 42)], T2)
+                c.poli([pt(a - 1, 42), pt(a - 3, 42 + alt), pt(a - 5, 42)], T4)
+            for i, a, s in em(31, 20): c.estrela(*pt(a, 31), 4.5 * s, T3)
+        elif estilo == "raio":
+            for amp, g, rr in ((5, 1, 45), (3.5, 0, 36)):
+                angs = [a0 + (a1 - a0) * i / 12 for i in range(13)]
+                pts = [pt(a, rr + (amp if i % 2 else -amp) * rng.uniform(.3, 1) * (i not in (0, 12))) for i, a in enumerate(angs)]
+                if vida > .35 or g: raio_(c, pts, g if vida > .5 else 0)
+                for j in (3, 8):
+                    if vida > .3: raio_(c, zigue(pts[j], pt(angs[j] - 14, rr + 11 * vida * (1 if g else -1)), 3, 3, rng), 0)
+        elif estilo == "agua":
+            for rr, fase, val, g in ((45, 0, T3, 5), (39, 2.6, T4, 3)):
+                pts = [pt(a, rr + 3.2 * math.sin(a / 11 + fase - k * 1.1)) for a in np.linspace(a0, a1, 40)]
+                g2 = max(1, round(g * vida))
+                c.linha(pts, val, g2)
+                if rr == 45: c.linha(pts[12:], T1)
+            for i, a, s in em(33, 18):
+                x, y = pt(a - 6, 51 + 3 * t); c.disco(x, y, 3 * s, T3); c.disco(x - 1, y - 1, 1 * s, T1)
+        elif estilo == "sombra":
+            lamina(47, 17, T3); lamina(45.5, 14, T5); lamina(43, 9, .1); lamina(47, 1.6, T2)
+            for i, a, s in em(34, 17):
+                raiz = pt(a, 36)
+                pts = zigue(raiz, pt(a - 9, 36 - 17 * s), 3, 3.5, np.random.default_rng(40 + i))
+                c.linha(pts, T3, 2); c.linha(pts[:2], T2)
+            for i, a, s in em(23, 9):
+                r = 26 - 10 * t
+                c.linha([pt(a, r), pt(a, r + 4)], T4, 1)
+        elif estilo == "vento":
+            for rr, atras, val, g in ((47, 0, T1, 1), (39, 22, T3, 2), (31, 44, T4, 1)):
+                fim = a1 - atras
+                if fim - a0 < 8: continue
+                pts = [pt(a, rr) for a in np.linspace(a0 + atras * .4, fim, 26)]
+                c.linha(pts, val, g)
+                # a ponta enrola em espiral
+                cxx, cyy = pt(fim, rr - 4)
+                volta = [(cxx + math.cos(math.radians(fim + j * 24)) * 4 * (1 - j / 13) * vida, cyy - math.sin(math.radians(fim + j * 24)) * 4 * (1 - j / 13) * vida) for j in range(12)]
+                c.linha(volta, val, 1)
+        elif estilo == "sorte":
+            lamina(45, 3.5, T3); lamina(45, 1.4, T1)
+            for i, a, s in em(31, 13):
+                x, y = pt(a - 3, 45 + 4 * ((i % 2) * 2 - 1) * t)
+                if i % 2: trevo(c, x, y, 3.2 * s)
+                else: moeda(c, x, y, 7.5 * s, t * 2 + i * .4)
+            for i, a, s in em(31, 29): c.estrela(*pt(a, 51), 4 * s, T2)
+        q.append(c.rgba(PAL_ENC[estilo]))
+    return _fecha(q, T, T)
+
+
+# ---- 3. impacto: N quadros, abre depressa e se desfaz ----
+def _abre(t): return 1 - (1 - min(1, t * 1.7)) ** 2.2
+def _some(t): return 1 - max(0, t - .5) * 1.7
+
+
+def enc_hit(estilo, forte, N=9):
+    W, H = {"fogo": (48, 80), "sagrado": (32, 96), "sombra": (128, 64), "vento": (128, 64)}.get(estilo, (64, 64))
+    q = []
+    for k in range(N):
+        t = k / (N - 1)
+        g, s = _abre(t), _some(t)
+        c = Tela(W, H)
+        rng = np.random.default_rng(1300 + k // 2)
+        cx, cy = W / 2, H / 2
+        if estilo == "fogo":
+            base = H - 8 - 10 * max(0, t - .5)
+            if k < 2: c.estrela(cx, H - 22, 18 if forte else 13)
+            for i, (dx, alt, larg, atr) in enumerate(((0, 62, 13, 0), (-11, 40, 8, .08), (11, 46, 8, .14)) + (((-17, 24, 5, .2), (17, 28, 5, .05)) if forte else ())):
+                v = max(0, _abre(max(0, t - atr) + .12))
+                if s > 0: lingua(c, cx + dx, base - (i % 2) * 3, larg * s * (.75 + .25 * v) * (1 if forte else .85), alt * v * (.55 + .45 * s) * (1 if forte else .85), 4 * math.sin(k * 1.9 + i * 2))
+            for i in range(9 if forte else 4):
+                x = cx + math.sin(i * 2.7) * (8 + 14 * g)
+                y = base - 14 - (t * 58 + i * 7) % 52
+                c.losango(x, y, 2 * s, 4 * s, T2 if i % 2 else T3)
+        elif estilo == "sagrado":
+            alto = min(1, (t + .14) * 3.2)                         # a coluna cai de cima
+            larg = (9 if forte else 6) * (1 if t < .45 else max(0, 1 - (t - .45) * 1.9))
+            fundo = (H - 8) * alto
+            if larg > .5:
+                for m, val in ((1, T4), (.66, T3), (.4, T2), (.16, T1)):
+                    c.poli([(cx - larg * m * .5, 0), (cx + larg * m * .5, 0), (cx + larg * m, fundo), (cx - larg * m, fundo)], val)
+            for dx in ((-12, 12) if forte else (-10,)):
+                y0 = ((t * 90 + dx * 3) % 60)
+                if s > .2: c.linha([(cx + dx, y0), (cx + dx, min(H - 8, y0 + 18 * s))], T3)
+            if alto >= 1:
+                rx = 7 + 8 * g
+                if s > 0:
+                    c.d.ellipse([round(cx - rx), H - 14, round(cx + rx), H - 3], outline=int(T2 * 255), width=2)
+                    c.estrela(cx, H - 9, (11 if forte else 8) * s)
+            if forte and .15 < t < .8: c.estrela(cx, H * .42 + 12 * t, 11 * s)
+        elif estilo == "arcano":
+            if t < .45: c.estrela(cx, cy, (22 if forte else 15) * (1 - t))
+            r = 8 + 19 * g
+            for i in range(6 if forte else 4):
+                a = i * 6.283 / (6 if forte else 4) + .6
+                x, y = cx + math.cos(a) * r, cy + math.sin(a) * r + 6 * t * t
+                if t < .72:
+                    # estilhaço: a placa de runa se parte em cunhas com o glifo dentro
+                    forma = (((-.5, -1.25), (.9, -.45), (.15, .15), (.45, 1.1), (-.85, .55)), ((0, -1.3), (.75, .9), (.1, .45), (-.65, .8)), ((-.95, -.7), (.95, -.95), (.5, .2), (-.3, 1.15)))[i % 3]
+                    gira = i * 1.7 + t * 2.5
+                    for m, val in ((10, T2), (8, T5)):
+                        c.poli([(x + (px * math.cos(gira) - py * math.sin(gira)) * m * s, y + (px * math.sin(gira) + py * math.cos(gira)) * m * s) for px, py in forma], val)
+                    if s > .6: glifo(c, x, y - 1, i, T1)
+                for j in (-1, 1):
+                    b = a + j * .5
+                    r2 = r * (.55 + .2 * j)
+                    if s > 0: c.poli([(cx + math.cos(b) * r2, cy + math.sin(b) * r2), (cx + math.cos(b + .13) * (r2 + 7 * s), cy + math.sin(b + .13) * (r2 + 7 * s)), (cx + math.cos(b - .13) * (r2 + 5 * s), cy + math.sin(b - .13) * (r2 + 5 * s))], T2)
+        elif estilo == "veneno":
+            if t < .5:
+                R = (13 if forte else 9) * (g * .8 + .4) * (1 - t)
+                c.poli([(cx + math.cos(i * .524) * R * (1.7 if i % 2 == 0 else .8), cy + math.sin(i * .524) * R * (1.7 if i % 2 == 0 else .8)) for i in range(12)], T4)
+                c.disco(cx, cy, R * .7, T3); c.disco(cx, cy, R * .35, T1)
+            for i in range(7 if forte else 4):
+                a = i * 6.283 / (7 if forte else 4) - 1.2
+                r = 7 + 19 * g
+                x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * .7 + 20 * t * t
+                if s > 0: gota(c, x, y, (5.2 if i % 2 == 0 else 3.6) * s * (1 if forte else .9), (6 + 10 * t) * s)
+        elif estilo == "gelo":
+            sobe = min(1, (t + .16) * 2.6)
+            quebra = max(0, t - .62) * 2.6
+            base = H - 6
+            for i, (dx, alt, ang) in enumerate(((-3, 44, -.08), (12, 30, .42), (-16, 27, -.5), (6, 22, .12)) + (((22, 20, .85), (-25, 18, -.95), (-9, 33, -.22)) if forte else ())):
+                if quebra < .2: cristal(c, cx + dx, base, alt * sobe, 4.2 if alt > 25 else 3.2, ang)
+                elif quebra < 1:
+                    for j in range(3):
+                        u = .25 + j * .28
+                        x = cx + dx + math.sin(ang) * alt * u + (i % 3 - 1) * 9 * quebra
+                        y = base - math.cos(ang) * alt * u + 12 * quebra * (j + 1) * .5
+                        cristal(c, x, min(H - 4, y), 9 * (1 - quebra), 3 * (1 - quebra), ang + (j - 1) * 1.3 * quebra)
+            if s > 0: c.linha([(cx - 24 * g, base + 2), (cx - 8, base), (cx + 8, base + 3), (cx + 24 * g, base + 1)], T3, 2)
+            if .1 < t < .5: c.estrela(cx - 14, 18, 7); c.estrela(cx + 17, 27, 5)
+        elif estilo == "raio":
+            if t < .3: c.estrela(cx, cy, 24 if forte else 17)
+            r = 14 + 14 * g
+            n = 6 if forte else 4
+            for i in range(n):
+                a = i * 6.283 / n + (k // 2) * .7
+                p0 = (cx + math.cos(a) * r * .25 * (1 + t), cy + math.sin(a) * r * .25 * (1 + t))
+                p1 = (cx + math.cos(a + .3) * r, cy + math.sin(a + .3) * r)
+                if s > .15: raio_(c, zigue(p0, p1, 4, 5 * s, rng), 1 if s > .7 else 0)
+                if forte and s > .5: raio_(c, zigue(p1, (cx + math.cos(a + 1.15) * r * .8, cy + math.sin(a + 1.15) * r * .8), 3, 4, rng), 0)
+            if t >= .3 and s > 0: c.disco(cx, cy, 4 * s, T2); c.disco(cx, cy, 2 * s, T1)
+        elif estilo == "agua":
+            base = cy + 15
+            if s > 0:
+                rx = 7 + 20 * g
+                c.d.arc([round(cx - rx), round(base - rx * .3), round(cx + rx), round(base + rx * .3)], 10, 170, fill=int(T2 * 255), width=2)
+                c.d.arc([round(cx - rx), round(base - rx * .3), round(cx + rx), round(base + rx * .3)], 200, 340, fill=int(T4 * 255), width=1)
+                # fitas que saltam do ponto do golpe e caem em arco, cada uma de um tamanho
+                jorros = ((-1, 27, 30, 5), (1, 20, 22, 4), (-1, 14, 13, 3), (1, 29, 12, 4)) + (((1, 8, 34, 4), (-1, 30, 17, 3), (1, 18, 8, 3)) if forte else ())
+                fim = min(1, t * 1.7 + .22)
+                for i, (lado, dist, alt, gr) in enumerate(jorros):
+                    ini = max(0, t * 1.5 - .35)
+                    if fim - ini < .05: continue
+                    pts = [(cx + lado * dist * u, base - 5 - 4 * alt * u * (1 - u * .75) + 3 * u) for u in np.linspace(ini, fim, 16)]
+                    w = max(1, round(gr * s))
+                    c.linha(pts, T4, w + 1); c.linha(pts[5:], T3, w); c.linha(pts[9:], T2, max(1, w - 2))
+                    gota(c, pts[-1][0] + lado * 2, pts[-1][1] + 1, max(1, gr * .65 * s), 4 * s)
+                if t < .35: c.disco(cx, base - 6, 9 * (1 - t), T3); c.disco(cx, base - 7, 5 * (1 - t), T1)
+        elif estilo == "sombra":
+            # metade esquerda: rachaduras no chão; metade direita: o peso que puxa a poeira para dentro
+            if s > 0:
+                for i in range(7 if forte else 5):
+                    a = i * 6.283 / (7 if forte else 5) + .3
+                    r = 30 * min(1, (t + .2) * 2.6) * (1 if i % 2 else .75)
+                    r0 = 30 * max(0, t - .6) * 1.8
+                    if r > r0 + 3:
+                        rg = np.random.default_rng(1400 + i)
+                        pts = zigue((32 + math.cos(a) * r0, 32 + math.sin(a) * r0), (32 + math.cos(a) * r, 32 + math.sin(a) * r), 4, 4.5, rg)
+                        c.linha(pts, T3, 4); c.linha(pts[:3], T4, 6); c.linha(pts, .1, 2); c.linha(pts[:2], T2, 1)
+                        c.linha(zigue(pts[2], (pts[2][0] + math.cos(a + 1) * 9 * s, pts[2][1] + math.sin(a + 1) * 9 * s), 3, 2, rg), T3, 2)
+                c.disco(32, 32, 10 * s, T4); c.disco(32, 32, 7 * s, .1)
+            R = (18 if forte else 14) * math.sin(min(1, t + .25) * math.pi) ** .6
+            for i in range(12 if forte else 8):
+                a = i * 6.283 / (12 if forte else 8) + .2 * (i % 3)
+                u = min(1, t * 1.4 + (i % 4) * .07)
+                r0 = 30 * (1 - u) + R
+                if u < 1:
+                    x, y = 96 + math.cos(a) * r0, 32 + math.sin(a) * r0
+                    r1 = min(31, r0 + 12 * (1 - u) + 3)
+                    c.poli([(96 + math.cos(a) * r1, 32 + math.sin(a) * r1), (x - math.sin(a) * 2.2, y + math.cos(a) * 2.2), (x + math.sin(a) * 2.2, y - math.cos(a) * 2.2)], T4)
+                    c.losango(x, y, 4.6 * (1 - u * .4), 3.8 * (1 - u * .4), T3 if i % 2 else T4); c.linha([(x - 2, y - 1), (x, y - 3)], T2)
+            c.disco(96, 32, R, T2); c.disco(96, 32, R - 1.5, T4); c.disco(96, 32, R - 4, T5); c.disco(96, 32, R - 6.5, .1)
+            if t < .3: c.linha([(96 - R - 5, 32), (96 + R + 5, 32)], T2, 1)
+        elif estilo == "vento":
+            # metade esquerda: o anel de pressão visto de frente; metade direita: espirais no sentido do empurrão (para cima)
+            r = 10 + 20 * g
+            if s > .05:
+                for i in range(3):
+                    a0 = i * 120 + t * 200
+                    for rr, larg, val in ((r, 7 if forte else 5, T3), (r - 1, 3, T1)):
+                        fora = [(32 + math.cos(math.radians(a0 + j * 5)) * rr, 32 + math.sin(math.radians(a0 + j * 5)) * rr) for j in range(21)]
+                        dentro = [(32 + math.cos(math.radians(a0 + j * 5)) * (rr - larg * s * j / 20), 32 + math.sin(math.radians(a0 + j * 5)) * (rr - larg * s * j / 20)) for j in range(20, -1, -1)]
+                        c.poli(fora + dentro, val)
+                    c.d.arc([round(32 - r * .62), round(32 - r * .62), round(32 + r * .62), round(32 + r * .62)], a0 + 60, a0 + 60 + 70 * s, fill=int(T4 * 255), width=2)
+            topo = 50 - 46 * min(1, t * 1.6 + .2)
+            if s > 0:
+                for fase, val, gr in ((0, T2, 3), (math.pi, T4, 2)) + (((math.pi / 2, T3, 2),) if forte else ()):
+                    pts = [(96 + math.sin(j / 4.2 + fase + k * 1.2) * (7 + 14 * j / 30), topo + j * 1.7 * s) for j in range(31)]
+                    c.linha(pts[:12], T1, gr); c.linha(pts[11:22], val, max(1, gr - 1)); c.linha(pts[21:], T4, 1)
+        elif estilo == "sorte":
+            if t < .4: c.estrela(cx, cy, 18 * (1 - t))
+            n = 7 if forte else 4
+            for i in range(n):
+                a = i * 6.283 / n - 1.4
+                r = 6 + 20 * g
+                x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * .75 - 10 * math.sin(t * math.pi) + 16 * t * t
+                if s > 0:
+                    if i % 2: trevo(c, x, y, 3.3 * s)
+                    else: moeda(c, x, y, 6 * s, t * 7 + i)
+                    if i % 3 == 0: c.estrela(x + 7, y - 7, 4 * s, T3)
+        q.append(c.rgba(PAL_ENC[estilo]))
+    return _fecha(q, W, H)
+
+
+def enc_brilho(N=7):
+    """Julgamento em quem não é morto-vivo: só um brilho pequeno"""
+    q = []
+    for k in range(N):
+        c = Tela(32, 32)
+        r = (6, 13, 14, 11, 8, 5, 3)[k]
+        c.estrela(16, 16, r)
+        if 1 <= k <= 4: c.estrela(25, 8, 5 - k); c.estrela(7, 23, k)
+        q.append(c.rgba(OURO))
+    return _fecha(q, 32, 32)
+
+
+def enc_patas(N=10):
+    """aranha desenhada sobre o artrópode: as patas cravam uma a uma em volta e encolhem"""
+    q = []
+    for k in range(N):
+        t = k / (N - 1)
+        g, s = min(1, (t + .14) * 2.4), _some(t)
+        c = Tela(64, 64)
+        if s > 0:
+            for lado in (-1, 1):
+                for i, (ja, pa) in enumerate((((10, -18), (20, -28)), ((17, -9), (29, -7)), ((18, 3), (27, 17)), ((10, 13), (16, 29)))):
+                    u = max(0, min(1, g * 1.5 - i * .14))
+                    if not u: continue
+                    o, j, p = (32 + lado * 4, 31 + i * 2), (32 + lado * ja[0] * u, 32 + ja[1] * u), (32 + lado * pa[0] * u, 32 + pa[1] * u)
+                    c.linha([o, j], T4, max(1, round(4 * s))); c.linha([j, p], T3, max(1, round(3 * s)))
+                    c.disco(*j, 2.2 * s, T2); c.linha([o, j], T3, 1)
+                    c.poli([(p[0] - 2, p[1] - 1), (p[0] + 2, p[1] - 1), (p[0], p[1] + 4 * s)], T1)
+            c.oval(32, 36, 7 * s, 9 * s, T4); c.disco(32, 27, 5 * s, T3); c.oval(32, 37, 4 * s, 6 * s, T5)
+            c.disco(29, 26, 1.3 * s, T1); c.disco(35, 26, 1.3 * s, T1)
+        q.append(c.rgba(VENENO))
+    return _fecha(q, 64, 64)
+
+
+def enc_morte(N=10):
+    """Pilhagem: o inimigo cai e vem um lampejo dourado com moedas subindo"""
+    q = []
+    for k in range(N):
+        t = k / (N - 1)
+        g, s = _abre(t), _some(t)
+        c = Tela(64, 64)
+        if t < .7:
+            r = 30 * min(1, (t + .2) * 2) * (1 - max(0, t - .4) * 2.2)
+            for i in range(8):
+                a = i * .785 + t * .8
+                rr = r * (1 if i % 2 == 0 else .62)
+                if rr > 3: c.poli([(32 + math.cos(a - .16) * 4, 40 + math.sin(a - .16) * 4), (32 + math.cos(a) * rr, 40 + math.sin(a) * rr * .8), (32 + math.cos(a + .16) * 4, 40 + math.sin(a + .16) * 4)], T3)
+            c.disco(32, 40, r * .3, T2); c.disco(32, 40, r * .18, T1)
+        if s > 0:
+            for i, dx in enumerate((-18, -6, 8, 19)):
+                y = 44 - (30 + (i % 2) * 8) * g + 10 * t * t
+                if i == 1: trevo(c, 32 + dx, y, 3.6 * s)
+                else: moeda(c, 32 + dx * (.5 + g * .5), y, 6.5 * s, t * 8 + i)
+            c.estrela(10, 14, 6 * s, T2); c.estrela(52, 9, 5 * s, T2)
+        q.append(c.rgba(OURO))
+    return _fecha(q, 64, 64)
+
+
+ENC = ("fogo", "sagrado", "arcano", "veneno", "gelo", "raio", "agua", "sombra", "vento", "sorte")
+PAL_ENC = dict(zip(ENC, (BRASA, OURO, ARCANO, VENENO, GELO, RAIO, MAR, SOMBRA, VENTO, OURO)))
+
+
+def _cruz(larg, alt, W, H, y, n=2, pai="raiz"):
+    return [pe(f"p{i}", larg, alt, W, H, i * 180 // n, (0, y, 0), pai=pai) for i in range(n)]
+
+
+def _meio(nome, larg, alt, y, u, W, H, giro_y, pai):
+    """placa em pé que usa um pedaço da folha (a partir da coluna u)"""
+    return {"name": nome, "parent": pai, "pivot": [0, 0, 0], "rotation": [0, giro_y, 0],
+            "cubes": [{"origin": [-larg / 2, y, 0], "size": [larg, alt, 0], "uv": {"north": {"uv": [u, 0], "uv_size": [W, H]}}}]}
+
+
+for _e in ENC:
+    # aura: o comprimento é 1 bloco x `fendas:tam`; o script leva a entidade junto da lâmina e a inclina com `fendas:inclina`
+    for _s, _f in (("aura", False), ("auram", True)):
+        EFEITOS[f"enc_{_s}_{_e}"] = dict(quadros=enc_aura(_e, _f), tam=(24, 64), dura=12, longo=True, bones=[
+            RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}] + [pe(f"p{i}", 6.5 if _f else 6, 16, 24, 64, i * 90, pai="deita") for i in range(2)],
+            anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]}})
+    EFEITOS[f"enc_corte_{_e}"] = dict(quadros=enc_corte(_e), tam=(112, 112), dura=10, bones=[RAIZ, plano("a", 92, 112, pai="raiz")], anim=EFEITOS["corte"]["anim"])
+    for _s, _f in (("hit", False), ("hitm", True)):
+        _q = enc_hit(_e, _f)
+        _E = dict(quadros=_q, tam=_q[0].size, dura=11, anim={"raiz": {"scale": 1.0}})
+        if _e == "fogo": _E["bones"] = [RAIZ] + _cruz(18, 30, 48, 80, -12, 3)
+        elif _e == "sagrado": _E["bones"] = [RAIZ] + _cruz(14, 42, 32, 96, -2)
+        elif _e == "sombra":
+            _E["bones"] = [RAIZ, {"name": "chao", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-18, .6, -18], "size": [36, 0, 36], "uv": {"up": {"uv": [64, 64], "uv_size": [-64, -64]}}}]},
+                           _meio("p0", 30, 30, 1, 64, 64, 64, 0, "raiz"), _meio("p1", 30, 30, 1, 64, 64, 64, 90, "raiz")]
+        elif _e == "vento":
+            # deitado como os projéteis: o "para cima" do osso é a direção do empurrão
+            _E["bones"] = [RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}, {"name": "anda", "parent": "deita", "pivot": [0, 0, 0]},
+                           {"name": "anel", "parent": "anda", "pivot": [0, 0, 0], "cubes": [{"origin": [-13, 0, -13], "size": [26, 0, 26], "uv": {"up": {"uv": [64, 64], "uv_size": [-64, -64]}}}]},
+                           _meio("p0", 24, 24, -4, 64, 64, 64, 0, "anda"), _meio("p1", 24, 24, -4, 64, 64, 64, 90, "anda")]
+            _E["anim"] = {"anda": {"position": [0, "query.life_time * 30", 0]}}
+        else: _E["bones"] = [RAIZ] + _cruz(24, 24, 64, 64, -12)
+        EFEITOS[f"enc_{_s}_{_e}"] = _E
+EFEITOS["enc_brilho"] = dict(quadros=enc_brilho(), tam=(32, 32), dura=8, bones=[RAIZ] + _cruz(11, 11, 32, 32, -5.5), anim={"raiz": {"scale": 1.0}})
+EFEITOS["enc_patas"] = dict(quadros=enc_patas(), tam=(64, 64), dura=12, bones=[RAIZ] + _cruz(28, 28, 64, 64, -14), anim={"raiz": {"scale": 1.0}})
+EFEITOS["enc_morte"] = dict(quadros=enc_morte(), tam=(64, 64), dura=12, bones=[RAIZ] + _cruz(28, 28, 64, 64, -16), anim={"raiz": {"scale": 1.0}})
 
 
 def grava(p, d):
