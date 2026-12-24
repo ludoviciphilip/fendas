@@ -52,6 +52,8 @@ import "./test/sim_katana";
 import "./test/sim_espadona";
 import "./test/sim_armaduras";
 import "./test/sim_sustento";
+import "./test/sim_pocoes";
+import "./test/sim_encantador";
 import "./test/sim_curtas";
 import "./test/sim_luvas";
 import "./test/sim_encantos";

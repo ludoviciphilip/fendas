@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "fendas:pocao_folego",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "fendas_pocao_folego",
+      "minecraft:display_name": {
+        "value": "Poção de Fôlego"
+      },
+      "minecraft:max_stack_size": 8,
+      "minecraft:food": {
+        "nutrition": 0,
+        "saturation_modifier": 0.0,
+        "can_always_eat": true
+      },
+      "minecraft:use_animation": "drink",
+      "minecraft:use_modifiers": {
+        "use_duration": 1.2,
+        "movement_modifier": 0.5
+      },
+      "minecraft:cooldown": {
+        "category": "fendas_pocao_folego",
+        "duration": 0.05
+      }
+    }
+  }
+}

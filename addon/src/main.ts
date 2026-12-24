@@ -1,6 +1,8 @@
 import { defineBotaoMira, medeAtaque } from "./combat/lockon";
 import { mostraEncantos } from "./combat/encantos";
 import { startSustento } from "./core/sustento";
+import { startPocoes } from "./magia/pocoes";
+import { startEncantador } from "./realm/encantador";
 import { devolveTudo } from "./combat/state";
 import { comandoCabelo } from "./realm/cabelos";
 import { recomeca } from "./races/poderes";
@@ -838,6 +840,8 @@ function start() {
   startLights();
   startArmaduras();
   startSustento();
+  startPocoes();
+  startEncantador();
   startSantuarioNpcs();
   startAto1();
   startWeaponFx();

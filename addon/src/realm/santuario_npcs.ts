@@ -3,9 +3,10 @@
 //   Mercador (Herdeiro) — loja de penas (catalisadores, armas, pergaminhos, Cinzas)
 //   Oráculo Ventana     — troca de povo (raça)
 import { Entity, Player, Vector3, system, world } from "@minecraft/server";
-import { DIM_ARQ, fx } from "../core/util";
+import { DIM_ARQ, fx, log } from "../core/util";
 import { SHOP_POS } from "./arquipelago";
 import { ferreiroMenu } from "./armaduras";
+import { encantadorMenu } from "./encantador";
 import { raceChangeMenu, shopMenu } from "../ui/menu";
 
 interface NpcDef {
@@ -14,11 +15,14 @@ interface NpcDef {
   raceEvent: string;
   pos: Vector3;
   open: (p: Player) => void;
+  /** papel visual quando não é o do próprio posto (0 mercador, 1 mestre, 2 missões) */
+  papel?: string;
 }
 const NPCS: NpcDef[] = [
   { tag: "fendas_mercador", name: "§eMercador do Santuário\n§7toque para comprar", raceEvent: "fendas:set_raca_0", pos: { x: SHOP_POS.x + 0.5, y: SHOP_POS.y, z: SHOP_POS.z + 1.5 }, open: (p) => void shopMenu(p) },
   { tag: "fendas_oraculo", name: "§bOráculo Ventana\n§7troca de povo", raceEvent: "fendas:set_raca_4", pos: { x: -5.5, y: 101, z: 5.5 }, open: (p) => void raceChangeMenu(p) },
   { tag: "fendas_ferreiro", name: "§6Ferreiro do Santuário\n§7armaduras e aparência", raceEvent: "fendas:set_raca_5", pos: { x: 8.5, y: 101, z: 2.5 }, open: (p) => void ferreiroMenu(p).catch(() => {}) },
+  { tag: "fendas_encantador", name: "§dEncantador do Santuário\n§7grava os níveis altos", raceEvent: "fendas:set_raca_0", papel: "fendas:set_papel_2", pos: { x: -7.5, y: 101, z: 1.5 }, open: (p) => void encantadorMenu(p).catch((e) => log("encantador:", String(e))) },
 ];
 
 function ensure() {
@@ -42,7 +46,7 @@ function ensure() {
         e.triggerEvent(n.raceEvent);
       }
       if (!e.hasTag("fendas_papel")) {
-        e.triggerEvent(n.tag === "fendas_oraculo" ? "fendas:set_papel_1" : "fendas:set_papel_0");
+        e.triggerEvent(n.papel ?? (n.tag === "fendas_oraculo" ? "fendas:set_papel_1" : "fendas:set_papel_0"));
         e.addTag("fendas_papel");
       }
       if (!e.hasTag("fendas_fixo")) {
