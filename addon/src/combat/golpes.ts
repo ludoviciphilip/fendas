@@ -101,14 +101,43 @@ export const TIPOS: Record<string, TipoArma> = {
       carregado: { act: "sp_charged", mult: 2.4, postura: 50, custo: 36, alcance: 6, avanco: 0.75, abertura: 14, area: 0.8 },
     },
   },
-  // golpes da lança, com mais peso e um pouco menos de alcance (0.13.34)
+  // golpes próprios desde a 0.13.48: varre e prende, com menos alcance que a lança
   trident: {
     alcance: 4.2,
     procura: true,
     especiais: {
-      correndo: { act: "sp_run", mult: 1.45, postura: 28, custo: 19, alcance: 5.2, avanco: 0.65, abertura: 24 },
-      esquiva: { act: "sp_dodge", mult: 1.3, postura: 18, custo: 11, alcance: 4.3, avanco: 0.4, abertura: 32 },
-      carregado: { act: "sp_charged", mult: 2.35, postura: 60, custo: 38, alcance: 5.6, avanco: 0.7, abertura: 20, area: 0.8 },
+      correndo: { act: "tr_run", mult: 1.4, postura: 30, custo: 19, alcance: 5, avanco: 0.65, abertura: 35 },
+      esquiva: { act: "tr_dodge", mult: 1.25, postura: 20, custo: 11, alcance: 4.2, avanco: 0.35, abertura: 40 },
+      carregado: { act: "tr_charged", mult: 2.35, postura: 62, custo: 38, alcance: 5.6, avanco: 0.75, abertura: 24, area: 0.8 },
+    },
+  },
+  // rápida e de perto: quase não abala, mas sai de qualquer brecha
+  shortsword: {
+    alcance: 3.2,
+    procura: true,
+    especiais: {
+      correndo: { act: "ss_run", mult: 1.4, postura: 16, custo: 14, alcance: 4, avanco: 0.7, abertura: 38 },
+      esquiva: { act: "ss_dodge", mult: 1.5, postura: 14, custo: 7, alcance: 3.3, avanco: 0.4, abertura: 50 },
+      carregado: { act: "ss_charged", mult: 2.5, postura: 48, custo: 31, alcance: 4.3, avanco: 0.8, abertura: 40 },
+    },
+  },
+  hatchet: {
+    alcance: 3.1,
+    procura: true,
+    especiais: {
+      correndo: { act: "hx_run", mult: 1.45, postura: 24, custo: 17, alcance: 3.8, avanco: 0.6, abertura: 32 },
+      esquiva: { act: "hx_dodge", mult: 1.4, postura: 18, custo: 9, alcance: 3.1, avanco: 0.35, abertura: 45 },
+      carregado: { act: "hx_charged", mult: 2.45, postura: 60, custo: 35, alcance: 3.8, avanco: 0.5, abertura: 60, area: 0.6 },
+    },
+  },
+  // o menor alcance e muita postura: o preço é lutar colado
+  gauntlet: {
+    alcance: 2.7,
+    procura: true,
+    especiais: {
+      correndo: { act: "gl_run", mult: 1.5, postura: 34, custo: 17, alcance: 3.7, avanco: 0.85, abertura: 30 },
+      esquiva: { act: "gl_dodge", mult: 1.5, postura: 28, custo: 8, alcance: 2.8, avanco: 0.4, abertura: 45 },
+      carregado: { act: "gl_charged", mult: 2.6, postura: 90, custo: 36, alcance: 3.8, avanco: 1, abertura: 30 },
     },
   },
   mace: {
@@ -122,7 +151,7 @@ export const TIPOS: Record<string, TipoArma> = {
   },
 };
 /** tick da animação em que a lâmina passa na frente do corpo (medido em blade_paths.ts); a animação começa 1 tick depois do clique.
- *  Tridente e punhos ainda acertam no clique: entram aqui quando ganharem os golpes próprios. */
+ *  Mãos vazias ainda acertam no clique. */
 export const IMPACTO: Record<string, number> = {
   s_c1: 5, s_c2: 5, s_c3: 5, s_fin: 9, s_heavy: 9, s_run: 6, s_dodge: 4, s_charged: 6,
   a_c1: 6, a_c2: 6, a_fin: 10, a_heavy: 10, a_run: 6, a_dodge: 4, a_charged: 6,
@@ -131,6 +160,10 @@ export const IMPACTO: Record<string, number> = {
   sp_c1: 4, sp_c2: 4, sp_c3: 6, sp_fin: 8, sp_heavy: 8, sp_run: 5, sp_dodge: 4, sp_charged: 4,
   k_c1: 4, k_c2: 4, k_c3: 5, k_fin: 9, k_heavy: 9, k_run: 5, k_dodge: 3, k_charged: 4,
   gs_c1: 8, gs_c2: 8, gs_fin: 12, gs_heavy: 13, gs_run: 8, gs_dodge: 5, gs_charged: 12,
+  ss_c1: 3, ss_c2: 3, ss_c3: 4, ss_fin: 7, ss_heavy: 8, ss_run: 5, ss_dodge: 3, ss_charged: 5,
+  hx_c1: 4, hx_c2: 4, hx_c3: 4, hx_fin: 8, hx_heavy: 8, hx_run: 5, hx_dodge: 3, hx_charged: 6,
+  gl_c1: 3, gl_c2: 4, gl_c3: 4, gl_fin: 7, gl_heavy: 10, gl_run: 6, gl_dodge: 4, gl_charged: 7,
+  tr_c1: 5, tr_c2: 5, tr_c3: 6, tr_fin: 9, tr_heavy: 10, tr_run: 6, tr_dodge: 4, tr_charged: 6,
   m_c1: 6, m_c2: 6, m_fin: 9, m_heavy: 10, m_run: 7, m_dodge: 4, m_charged: 10,
 };
 export const impactoDe = (act: string) => (IMPACTO[act] ?? 0) + 1;

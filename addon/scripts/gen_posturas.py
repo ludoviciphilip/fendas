@@ -11,6 +11,7 @@ import build_player_espada as bp
 _solve, _GUARD = bp.solve, dict(bp.GUARD)
 import build_player_hastes as has
 import build_player_distancia as dst
+import build_player_curtas as cur
 import build_player_machado as mac  # troca solve e GUARD do módulo da espada; aqui ficam guardados os dois
 
 ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else AQUI.parent
@@ -72,6 +73,19 @@ def main():
         for q, nome in (("guarda", "guard"), ("descanso", "descanso"), ("mira", "mira")):
             A[f"animation.fendas.hold_{pf}_{nome}"] = postura(mac.pose(P[q]), 0.85 if q == "descanso" else 0)
     A["animation.fendas.hold_a_descanso"] = postura(mac.pose(mac.DESCANSO), 0.85)
+    for pf, (body, arm, alvo, left) in cur.GUARDAS.items():  # espada curta e machadinha
+        ra, ri, la = cur.solve(body, arm, alvo, left, _GUARD)
+        A[f"animation.fendas.hold_{pf}_guard"] = postura({"rightArm": ra, "rightItem": ri, "leftArm": la, "body": body}, 0)
+        A[f"animation.fendas.hold_{pf}_descanso"] = postura(mac.pose(has.POSTURAS["d"]["descanso"]), 0.85)
+    fp = lambda q: [f"v.is_first_person ? 0.0 : ({x})" for x in q]
+    for pf in ("gl", "tr"):  # desenhadas quadro a quadro: em 1ª pessoa não mexem na arma, e as pernas ficam com a caminhada
+        for q in ("guard", "descanso"):
+            bones = A[f"animation.fendas.hold_{pf}_{q}"]["bones"]
+            for b in ("rightLeg", "leftLeg"): bones.pop(b, None)
+            for canais in bones.values():
+                for c, tr in canais.items():
+                    if isinstance(tr, dict): canais[c] = {t: ({k: fp(x) if k in ("pre", "post") else x for k, x in v.items()} if isinstance(v, dict) else fp(v)) for t, v in tr.items()}
+                    elif isinstance(tr, list): canais[c] = fp(tr)
     f.write_text(json.dumps(d, indent=1))
     print("gen_posturas:", g, r)
 

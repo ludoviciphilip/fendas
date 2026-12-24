@@ -22,10 +22,14 @@ export const RITMO: Record<string, number> = {
   sp_c1: 9, sp_c2: 9, sp_c3: 12, sp_fin: 16, sp_heavy: 17, sp_run: 14, sp_dodge: 10, sp_charged: 18,
   k_c1: 9, k_c2: 8, k_c3: 10, k_fin: 17, k_heavy: 16, k_run: 12, k_dodge: 9, k_charged: 18,
   gs_c1: 19, gs_c2: 19, gs_fin: 27, gs_heavy: 28, gs_run: 21, gs_dodge: 15, gs_charged: 31,
+  ss_c1: 7, ss_c2: 7, ss_c3: 8, ss_fin: 13, ss_heavy: 14, ss_run: 11, ss_dodge: 8, ss_charged: 15,
+  hx_c1: 9, hx_c2: 9, hx_c3: 10, hx_fin: 15, hx_heavy: 16, hx_run: 12, hx_dodge: 9, hx_charged: 16,
+  gl_c1: 6, gl_c2: 6, gl_c3: 8, gl_fin: 14, gl_heavy: 17, gl_run: 11, gl_dodge: 8, gl_charged: 17,
+  tr_c1: 11, tr_c2: 11, tr_c3: 13, tr_fin: 18, tr_heavy: 20, tr_run: 14, tr_dodge: 11, tr_charged: 19,
   m_c1: 14, m_c2: 14, m_fin: 20, m_heavy: 23, m_run: 17, m_dodge: 12, m_charged: 24,
 };
 const EMPURRA: Record<string, number> = { c1: 0.25, c2: 0.28, c3: 0.42, dodge: 0.35, run: 0.6, fin: 0.75, heavy: 0.95, charged: 1.15 };
-const DA_ARMA: Record<string, number> = { s: 1, sp: 0.95, d: 0.7, k: 0.9, h: 1.3, a: 1.2, m: 1.45, gs: 1.6 };
+const DA_ARMA: Record<string, number> = { s: 1, sp: 0.95, d: 0.7, k: 0.9, h: 1.3, a: 1.2, m: 1.45, gs: 1.6, ss: 0.85, hx: 1.05, gl: 1.15, tr: 1.15 };
 const TIPO: Record<string, HitKind> = { c1: "light", c2: "light", c3: "combo", dodge: "combo", run: "combo", fin: "finisher", heavy: "heavy", charged: "heavy" };
 const partes = (act: string) => act.split("_") as [string, string];
 

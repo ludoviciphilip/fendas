@@ -19,6 +19,10 @@ PARADA = {  # 0.13.13: +1 a +2 ticks; o Luis achou a primeira versão um pouco c
     "sp_c1": 3, "sp_c2": 3, "sp_c3": 3, "sp_fin": 5, "sp_heavy": 6, "sp_run": 5, "sp_dodge": 3, "sp_charged": 7,
     "k_c1": 3, "k_c2": 3, "k_c3": 3, "k_fin": 5, "k_heavy": 6, "k_run": 4, "k_dodge": 3, "k_charged": 7,
     "gs_c1": 7, "gs_c2": 7, "gs_fin": 10, "gs_heavy": 11, "gs_run": 8, "gs_dodge": 6, "gs_charged": 13,
+    "ss_c1": 2, "ss_c2": 2, "ss_c3": 3, "ss_fin": 4, "ss_heavy": 5, "ss_run": 3, "ss_dodge": 2, "ss_charged": 6,
+    "hx_c1": 3, "hx_c2": 3, "hx_c3": 3, "hx_fin": 5, "hx_heavy": 6, "hx_run": 4, "hx_dodge": 3, "hx_charged": 7,
+    "gl_c1": 2, "gl_c2": 3, "gl_c3": 3, "gl_fin": 6, "gl_heavy": 7, "gl_run": 4, "gl_dodge": 3, "gl_charged": 8,
+    "tr_c1": 3, "tr_c2": 3, "tr_c3": 4, "tr_fin": 6, "tr_heavy": 7, "tr_run": 5, "tr_dodge": 3, "tr_charged": 7,
     "m_c1": 6, "m_c2": 6, "m_fin": 9, "m_heavy": 10, "m_run": 7, "m_dodge": 5, "m_charged": 11,
 }
 IMPACTO = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", re.search(r"IMPACTO: Record<string, number> = \{(.*?)\};", (HERE.parent / "src/combat/golpes.ts").read_text(), re.S)[1])}
