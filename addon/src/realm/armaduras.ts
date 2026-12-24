@@ -4,6 +4,7 @@
  * Habilidade: só com as quatro peças do mesmo conjunto VESTIDAS; a aparência escolhida não muda nada nela.
  */
 import { aplicaCabelo, cabeloMenu, temCabelo } from "./cabelos";
+import { aplicaCorpo } from "./corpos";
 import { Entity, EntityDamageCause, EntityHurtBeforeEvent, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import { getData, markDirty } from "../core/data";
 import { COL, alive, dealDamage, enemiesNear, fx, health, living, log, msg, now, playersNear, sound } from "../core/util";
@@ -58,12 +59,17 @@ export function desenho(d: ReturnType<typeof getData>, id: string | undefined): 
   return corteDe(d) === "f" && c.fem?.length ? (c.fem[d.vestido2 ? 1 : 0] ?? c.fem[0]) : c.n;
 }
 
+/** quem está no criador de personagem: a armadura continua vestida, só não é desenhada */
+export const semDesenho = new Set<string>();
+/** "Mudar aparência" do ferreiro (ui/criador.ts); o main liga, para este módulo não importar a janela */
+export const ferreiro: { aparencia?: (p: Player) => Promise<unknown> } = {};
 /** lê as quatro vagas, libera a aparência do que foi vestido e atualiza o desenho */
 export function atualiza(p: Player) {
   const eq = p.getComponent("minecraft:equippable");
   if (!eq) return;
   const d = getData(p);
   aplicaCabelo(p);
+  aplicaCorpo(p);
   const v: Veste = { peca: {}, completo: "" };
   for (const q of PECAS) {
     const it = eq.getEquipment(SLOT[q]);
@@ -76,7 +82,7 @@ export function atualiza(p: Player) {
     // élitro, casco e abóbora têm desenho próprio: a aparência não entra por cima
     const outro = !!it && !id;
     const quer = d.aparencia?.[q];
-    const mostra = outro || quer === "nada" ? 0 : desenho(d, quer) || desenho(d, id);
+    const mostra = semDesenho.has(p.id) || outro || quer === "nada" ? 0 : desenho(d, quer) || desenho(d, id);
     if (temProp)
       try {
         if (p.getProperty(`fendas:arm_${q}`) !== mostra) p.setProperty(`fendas:arm_${q}`, mostra);
@@ -348,17 +354,19 @@ export async function ferreiroMenu(p: Player): Promise<void> {
   for (;;) {
     const ids = especiais();
     const f = new Janela().title("Ferreiro do Santuário").retrato("r5p0").foco(foco).body("§o\"Traga o que o chefe deixou cair. O resto é martelo.\"§r\n\n§7Cada chefe de área entrega um material próprio. Com ele eu forjo as peças.");
-    f.button("§eMudar aparência\n§7Vista um conjunto e mostre outro", "textures/items/diario");
+    f.button("§eMudar aparência\n§7Corpo, rosto e cabelo, de graça", "textures/items/diario");
+    f.button("Armaduras à vista\n§7Vista um conjunto e mostre outro", "textures/items/arm_rei_sitiado_peito");
     for (const id of ids) {
       const m = CONJUNTOS[id].material!;
       f.button(`${CONJUNTOS[id].nome}\n§7${MATERIAIS_CHEFE[m].nome}: §f${conta(p, m)}`, icone(id, "peito"));
     }
     f.button("§7Sair");
     const r = await f.show(p);
-    if (r.canceled || r.selection === undefined || r.selection > ids.length) return;
+    if (r.canceled || r.selection === undefined || r.selection > ids.length + 1) return;
     foco = r.selection;
-    if (foco === 0) await aparenciaMenu(p);
-    else await conjuntoMenu(p, ids[foco - 1]);
+    if (foco === 0) await ferreiro.aparencia?.(p);
+    else if (foco === 1) await aparenciaMenu(p);
+    else await conjuntoMenu(p, ids[foco - 2]);
     if (!p.isValid) return;
   }
 }
@@ -389,21 +397,6 @@ async function conjuntoMenu(p: Player, id: string): Promise<void> {
     aviso = ok === "ok" ? `§aForjado: ${NOME_PECA[q]}.` : ok;
     if (ok === "ok") sound(p.dimension, "random.anvil_use", p.location, 0.8, 1);
   }
-}
-
-/** escolha de corpo, antes do povo; dá para trocar de graça no ferreiro. Devolve false se a pessoa fechou */
-export async function corpoMenu(p: Player): Promise<boolean> {
-  const r = await new Janela()
-    .title("Quem é você?")
-    .body("O corpo define o corte das armaduras que você veste. Força, vida e alcance são iguais.\n\n§7Dá para trocar quando quiser, de graça, com o Ferreiro do Santuário. E qualquer corpo pode usar qualquer corte.")
-    .button("Corpo feminino\n§7Vestidos e cortes justos", "textures/items/arm_rosa_negra_peito")
-    .button("Corpo masculino\n§7Armaduras largas", "textures/items/arm_rei_sitiado_peito")
-    .show(p);
-  if (!p.isValid || r.canceled || r.selection === undefined) return false;
-  getData(p).corpo = r.selection === 0 ? "f" : "m";
-  markDirty(p);
-  atualiza(p);
-  return true;
 }
 
 /** aparência por peça: a do item vestido, qualquer uma já vestida antes, ou nenhuma */
