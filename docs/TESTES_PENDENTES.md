@@ -26,6 +26,10 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 ## 0d. 0.13.50
 - [ ] Ícones do couro no inventário: aparecem novos e com a cor certa, sem ficar alaranjados?
 - [ ] Rei: sumiu o tranco sem dano?
+- [ ] Armadura de cobre (o Artesão): no corpo, andando, agachado, em primeira pessoa e nos ícones.
+- [ ] Clériga Corrompida: dá para ler cada golpe? O ritual dá tempo de quebrar os três selos sozinho? O dano da onda e da lança dupla está justo?
+- [ ] Porta de névoa: fecha na hora certa, bonita de perto, ninguém fica preso (castelo, forte e masmorra)?
+- [ ] Salões de 25 x 25 nas quatro masmorras: clima, luz e espaço.
 
 ## 1. Povo e origem (corrigido na 0.12.8)
 - [x] Ícones nítidos em 4K (Luis, 22/12).
