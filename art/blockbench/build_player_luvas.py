@@ -24,8 +24,8 @@ def br(d, back=CIMA, sf=0.0, su=0.0):
 
 
 # guarda: o esquerdo vai na frente, o direito colado no queixo
-QD = br((-.13, .26, .96), (.8, .6, 0), -3.0, -1.8)      # queixo, direita
-QE = br((.22, .28, .93), (-.8, .6, 0), -2.0, -1.6)      # guarda avançada, esquerda
+QD = br((-.13, -.04, .99), (.8, .6, 0), -3.0, -1.8)      # queixo, direita
+QE = br((.22, .0, .97), (-.8, .6, 0), -2.0, -1.6)      # guarda avançada, esquerda
 BAIXO_D = br((.13, -.99, .06), (.5, 0, 1), 0, 0)
 BAIXO_E = br((-.13, -.99, .06), (-.5, 0, 1), 0, 0)
 RL, LL = [17, 0, 8], [-20, 0, -7]

@@ -61,8 +61,14 @@ def costas(cores, semente=0):
     return p
 
 
+JUNTAS = {"d1": (-6.2, 10.0, -1.4), "d2": (-6.2, 7.86, -1.4), "d3": (-6.2, 7.27, .08), "pol": (-3.45, 12.1, -2.75), "eng": (HX, GY, -3.2)}
+
+
 def monta(A):
-    def p(de, ate, tinta, giro=None, pivo=None): A.par("peito", "rightArm", de, ate, tinta, giro, pivo)
+    parte = [None]   # peça móvel da vez (d1, d2, d3, pol, eng): gen_luvas.py faz um osso de cada
+    def p(de, ate, tinta, giro=None, pivo=None):
+        A.par("peito", "rightArm", de, ate, tinta, giro, pivo)
+        for c in A.cubos[-2:]: c["parte"] = parte[0]
     def cx(x, y0, y1, z0, z1, larg, tinta, giro=None, pivo=None): p((x - larg / 2, y0, z0), (x + larg / 2, y1, z1), tinta, giro, pivo)
 
     ferro, cobre = chapa(F, 2), chapa(K, 3)
@@ -72,6 +78,7 @@ def monta(A):
     p((-8.6, 9.95, 2.35), (-3.7, 12.8, 2.95), por(chapa(VELHO, 5), south=costas(MAO, 5)))
 
     # ---------------- engrenagem: 4 barras atravessadas dão os 8 dentes; aro de 8 lados, miolo escuro, cruz de cobre e eixo
+    parte[0] = "eng"
     dente = chapa((DEDO[1], DEDO[1], DEDO[2], DEDO[3]), 6)
     for g, z in ((0, -3.7), (90, -3.6), (45, -3.5), (-45, -3.4)):
         p((HX - .52, GY - 2.7, z), (HX + .52, GY + 2.7, -2.4), dente, [0, 0, g], [HX, GY, z])
@@ -81,6 +88,7 @@ def monta(A):
     cx(HX, GY - .27, GY + .27, -4.1, -3.0, 2.2, cobre)
     cx(HX, GY - 1.15, GY + 1.15, -4.2, -3.0, .54, cobre)
     cx(HX, GY - .4, GY + .4, -4.5, -3.0, .76, chapa(F, 9))
+    parte[0] = None
     for x in (HX - 2.45, HX + 2.35):
         for y in (10.2, 12.83):
             cx(x, y - .32, y + .32, -2.95, -2.3, .64, cobre if y > 11 else chapa(F, 10))
@@ -93,14 +101,14 @@ def monta(A):
         m = x + larg / 2; x += larg + .29
         y, z = 10.0, -1.4
         for k, (L, ang) in enumerate(zip(compr, (0, 68, 138))):
-            t = ESP[k]
+            t = ESP[k]; parte[0] = f"d{k + 1}"
             w = larg - (.2 if k == 1 else 0)
             if k: cx(m, y - .4, y + .4, z - t / 2 + .12, z + t / 2 - .12, larg - .45, ferro, [ang - 34, 0, 0], [m, y, z])
             cx(m, y - L + .14, y - .2, z - t / 2, z + t / 2, w, chapa(DEDO, 20 + i * 3 + k), [ang, 0, 0], [m, y, z])
             y -= L * math.cos(math.radians(ang)); z += L * math.sin(math.radians(ang))
 
     # ---------------- polegar: sai do lado de dentro e desce pela frente, dobrando sobre o indicador
-    x, y, z = -3.45, 12.1, -2.75
+    x, y, z = -3.45, 12.1, -2.75; parte[0] = "pol"
     for k, (L, fora, larg) in enumerate(((1.45, 8, 1.35), (1.25, -14, 1.2), (1.1, -42, 1.1))):
         giro, pv = [0, 0, fora], [x, y, z]
         cx(x, y - .35, y + .35, z - .4 + k * .03, z + .4 - k * .03, larg - .4, ferro, giro, pv)
@@ -108,6 +116,7 @@ def monta(A):
         x += L * math.sin(math.radians(fora)); y -= L * math.cos(math.radians(fora))
 
     # ---------------- pulso: aro de latão claro e o núcleo de vapor na moldura
+    parte[0] = None
     p((-9.25, 13.2, -2.85), (-3.4, 14.05, 2.85), por(chapa(DEDO, 50), south=costas(DEDO, 50)))
     cx(CX, 14.1, 16.55, -3.9, -2.5, 3.8, chapa(DEDO, 51))
     cx(CX, 14.65, 16.0, -4.15, -2.6, 4.8, chapa(DEDO, 52))

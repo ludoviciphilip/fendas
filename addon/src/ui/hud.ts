@@ -102,7 +102,7 @@ export function buildHudString(p: Player): string | undefined {
 /** corações e bonequinho do jogo só aparecem com a HUD do Fendas desligada; confere o estado real, que pode mudar ao reentrar */
 function telaDoJogo(p: Player, esconder: boolean) {
   const tela = p.onScreenDisplay;
-  for (const el of [HudElement.Health, HudElement.PaperDoll])
+  for (const el of [HudElement.Health, HudElement.PaperDoll, HudElement.Armor])
     if (tela.isForcedHidden(el) !== esconder) tela.setHudVisibility(esconder ? HudVisibility.Hide : HudVisibility.Reset, [el]);
 }
 

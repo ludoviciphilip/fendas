@@ -28,6 +28,7 @@ async function run() {
     check("XP no limite de nível", (buildHudString(p) ?? "").slice(74, HUD_CAMPOS).trim() === "XP no limite");
     Object.assign(d, { lvl: lv, xp: cx });
     check("HUD ligada esconde corações e bonequinho", p.onScreenDisplay.isForcedHidden(HudElement.Health) && p.onScreenDisplay.isForcedHidden(HudElement.PaperDoll));
+    check("HUD ligada esconde a barra de armadura", p.onScreenDisplay.isForcedHidden(HudElement.Armor));
     check("fome continua", !p.onScreenDisplay.isForcedHidden(HudElement.Hunger));
     d.pts = 2;
     const antes = d.bonus.for;

@@ -18,6 +18,8 @@ MATERIAL = {
     "diamante": ("1f6670", "3a9ca6", "6bcccd", "c4f4f0"),
     "netherite": ("1b161a", "3b3239", "564a53", "887781"),
 }
+# onde cada fileira de juntas dobra (y, z); o polegar dobra na raiz
+JUNTAS = {"d1": (-6.1, 10.35, -2.05), "d2": (-6.1, 8.3, -2.05), "d3": (-6.1, 7.25, -.55), "pol": (-4.0, 13.1, -3.2)}
 CENTRO = -6.1   # meio da mão em x (o braço vai de -8 a -4)
 
 
@@ -131,7 +133,10 @@ def cravo(m):
 
 
 def monta(A, material="ferro"):
-    def p(de, ate, tinta, giro=None, pivo=None): A.par("peito", "rightArm", de, ate, tinta, giro, pivo)
+    parte = [None]   # peça móvel da vez (d1, d2, d3, pol, eng): gen_luvas.py faz um osso de cada
+    def p(de, ate, tinta, giro=None, pivo=None):
+        A.par("peito", "rightArm", de, ate, tinta, giro, pivo)
+        for c in A.cubos[-2:]: c["parte"] = parte[0]
 
     def cx(x, meia, y0, y1, z0, z1, tinta, giro=None, pivo=None):
         p((round(x - meia, 3), y0, z0), (round(x + meia, 3), y1, z1), tinta, giro, pivo)
@@ -147,14 +152,16 @@ def monta(A, material="ferro"):
         cx(x, larg / 2, round(y - comp, 3), y, round(z - esp / 2, 3), round(z + esp / 2, 3), tinta, [ang[0], 0, ang[1]], [x, y, z])
         return anda(ini, ang, comp)
 
-    def dedo(base, angulos, comps, larg, esps, vaos):
+    def dedo(base, angulos, comps, larg, esps, vaos, polegar=False):
         """três falanges; antes de cada uma sobra um vão onde aparece o couro, mais estreito e fino"""
         fim, antes = base, angulos[0]
         for i, (ang, comp, esp, vao) in enumerate(zip(angulos, comps, esps, vaos)):
+            parte[0] = "pol" if polegar else f"d{i + 1}"
             ini = anda(anda(fim, antes, vao / 2), ang, vao / 2)
             meio = tuple((a + b) / 2 for a, b in zip(antes, ang))
             peca(anda(fim, meio, -.25), meio, vao + .5, larg - .4, esp - .45, junta)
             fim, antes = peca(ini, ang, comp, larg - (.2 if i == 1 else 0), esp, falange(material, i == 2)), ang
+        parte[0] = None
 
     # punho do antebraço: três degraus que abrem para cima e para fora; do lado do corpo quase não crescem
     def aro(x0, x1, y0, y1, meia_z, tinta): p((x0, y0, -meia_z), (x1, y1, meia_z), tinta)
@@ -182,4 +189,4 @@ def monta(A, material="ferro"):
         cx(x, .47, 10.75, 11.69, -3.95, -3.4, cravo(material), [0, 0, 45], [x, 11.22, -3.6])
 
     # polegar: todo à frente do corpo (z < -2.1), desce pelo lado de dentro e fecha sobre o indicador
-    dedo((-4.0, 13.1, -3.2), ((0, 20), (0, -6), (4, -40)), (1.45, 1.3, 1.15), 1.2, (1.4, 1.25, 1.1), (.2, .45, .5))
+    dedo((-4.0, 13.1, -3.2), ((0, 20), (0, -6), (4, -40)), (1.45, 1.3, 1.15), 1.2, (1.4, 1.25, 1.1), (.2, .45, .5), True)
