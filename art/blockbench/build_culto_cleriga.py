@@ -119,6 +119,11 @@ def model():
 
     # ---- capuz e véu que esconde o rosto
     m.box("head", "vazio", (-3.7, 26.8, -3.4), (3.7, 34.2, 2.6), solid("12070f", k=0))
+    m.bone("face", "head", (0, 30.0, -3.0))
+    rosto = C.overlay(bone_mat("b8a2aa"), ["..........", ".kk....kk.", ".eE....Ee.", ".t......t.", ".t......t.", ".t......t.",
+                                            "..........", "...mmmm...", "...mMMm...", "....mm....", ".........."],
+                      {"k": "4a2c3c", "e": "f070ff", "E": "ffd0ff", "t": "7a3a86", "m": "2a0c18", "M": "12040a"}, glow="eE")
+    m.box("face", "rosto_palido", (-2.6, 27.2, -3.35), (2.6, 32.6, -2.95), rosto)
     m.box("head", "capuz_nuca", (-4.3, 26.8, 2.2), (4.3, 34.6, 5.2), robe(BASE, 30))
     m.box("head", "capuz_teto", (-4.2, 33.8, -4.5), (4.2, 35.5, 4.0), robe(MID, 31, trim=LITE))
     m.box("head", "capuz_cume", (-2.8, 35.2, -3.6), (2.8, 36.4, 4.4), robe(LITE, 32, trim=EDGE))
@@ -218,33 +223,40 @@ def cleriga():
     m, wa, we = model()
     base = rest_q(m, wa, we)
     base.update(flare=0.0, sway=0.0, wave=0.0, capez=0.0, veil=0.0, cs=1.0, sr=0.0, sa=0.0, sy=22.0, ss=1.0)
+    base.update(pool=0.0, spin=0.0, abre=0.0, under=0.0, sq=1.0, lagr=[0.0, 0.0, 0.0], lagl=[0.0, 0.0, 0.0])
 
     def extra(m, pose, prev, q):
         bx, hx = q["body_r"][0], q["head_r"][0]
         lie = max(0.0, min(1.0, 1.0 - q["drop"]))
         f, w, sway = q["flare"], q["wave"], q["sway"]
         hang = max(-12.0, min(45.0, -bx)) * lie
-        pool = 1.0 - lie
+        pool = max(q["pool"], 1.0 - lie)
+        abre = q["abre"]
         for _, s, t in sides():
             pose[f"skirtF{t}"] = {"r": [f * .55 + hang + pool * 62 + w * s * .4, 0, s * f * .25 + sway]}
             pose[f"skirtF{t}2"] = {"r": [f * .35 + w * .8 * s + pool * 14, 0, sway * .7]}
             pose[f"skirtS{t}"] = {"r": [-bx * .5 * lie, 0, s * (f * .9 + pool * 58) + sway]}
             pose[f"skirtS{t}2"] = {"r": [w * .5, 0, s * (f * .5 + pool * 16) + sway * .7]}
             T = t.upper()
-            pose[f"veil{T}"] = {"r": [-(bx + hx) * .5 * lie, 0, s * (q["veil"] * .8 + pool * 8) + sway * .6]}
+            pose[f"veil{T}"] = {"r": [-(bx + hx) * .5 * lie, 0, s * (q["veil"] * .8 + pool * 8 + abre * .75) + sway * .6]}
             # pontas da manga pendem sempre para baixo
             fore = K.mmul(K.euler(pose[f"{'right' if t == 'r' else 'left'}Arm"]["r"]), K.euler(pose[f"{'right' if t == 'r' else 'left'}Forearm"]["r"]))
             W = mmul(m.world({**pose})["body"][0], fore)
             L = m.limbs["right" if t == "r" else "left"]  # relativo à guarda: em repouso o giro é zero
             W0 = K.orient(K.sub(L["ha"], L["el"]), L["pa"], K.sub(L["ha"], L["el"]), L["pa"])
             down = unit(K.lerp([0, -1, 0], mv(mt(W), mv(W0, [0, -1, 0])), .7))
+            lag = q["lagr" if t == "r" else "lagl"]  # manga atrasada: puxa para onde a mão estava
+            if any(lag):
+                down = unit(add(down, mv(mt(W), mv(m.world({**pose})["body"][0], lag)), .1))
             K.set_rot(m, pose, f"sleeve{T}", D.rot_between((0, -1, 0), down), prev)
         pose["skirtB"] = {"r": [-f * .8 + min(0.0, -bx) - pool * 30 - w * .5, 0, sway]}
         pose["skirtB2"] = {"r": [-f * .5 - w - pool * 20, 0, sway * .7]}
         veil = max(-8.0, min(40.0, -(bx + hx)))
-        pose["veilF"] = {"r": [(veil + q["veil"]) * lie, 0, sway * .6]}
-        pose["veilF2"] = {"r": [(q["veil"] * .6 + w * .6) * lie, 0, sway * .5]}
-        pose["veilB"] = {"r": [(-(bx + hx) * .4 - q["veil"] * 1.4) * lie - pool * 20, 0, sway * .6]}
+        if abre > 0:
+            pose["face"] = {"p": [0, 0, -min(1.0, abre / 16.0) * .3]}
+        pose["veilF"] = {"r": [(veil + q["veil"]) * lie + abre * 1.15, 0, sway * .6]}
+        pose["veilF2"] = {"r": [(q["veil"] * .6 + w * .6) * lie + abre * .45, 0, sway * .5]}
+        pose["veilB"] = {"r": [(-(bx + hx) * .4 - q["veil"] * 1.4) * lie - pool * 20 - abre * .7, 0, sway * .6]}
         cz = q["capez"]
         cape = q["cape"]
         pose["cape1"] = {"r": [(cape - max(0.0, bx)) * lie, 0, -cz * .4 + sway * .5]}
@@ -255,17 +267,21 @@ def cleriga():
             a = math.radians(q["sa"] + 90 * i + 45)
             pose[f"shard{i}"] = {"p": [q["sr"] * math.cos(a), q["sy"] - 22.0 + (q["sr"] / 12.0) * (1.4 if i % 2 else -1.4),
                                        q["sr"] * math.sin(a) * .55],
-                                 "s": [q["ss"]] * 3, "r": [0, q["sa"] * .5, 0]}
+                                 "s": [q["ss"]] * 3, "r": [0, q["sa"] * .5 + q["spin"], 0]}
 
     def after(m, pose, prev, q, dead):
         if dead:
             return
         # o cajado nunca atravessa o chão: a mão sobe o que faltar
         low = K.low_of(m, pose, lambda c: c["bone"] in ("staff", "crystal"))
-        if low < 0:
+        if low < 0 and q["under"] <= 0 and q["sq"] >= 1:
             p = pose.setdefault("rightArm", {}).get("p", [0, 0, 0])
             d = mv(mt(m.world(pose)["body"][0]), [0, -low, 0])
             pose["rightArm"]["p"] = [a + b for a, b in zip(p, d)]
+        if q["under"] > 0 or q["sq"] < 1:  # some/surge: depois de assentar o pano, afunda e recolhe tudo
+            r = pose["root"].setdefault("p", [0, 0, 0])
+            pose["root"]["p"] = [r[0], r[1] - q["under"], r[2]]
+            pose["root"]["s"] = [q["sq"], 1.0, q["sq"]]
 
     def V(*a):
         return unit(list(a))
@@ -438,10 +454,252 @@ def cleriga():
         "idle": (2.6, "loop", idle, False), "float_idle": (3.0, "loop", float_idle, False)},
         weapons=[("staff", "right", wa, we, "")], extra=extra, after=after, floats=True,
         drops=[drop_to("staff", (13.0, 1.1, -4.0), (.3, 0, -.95), (.95, 0, .3), wa, we, pick)])
+    novos = golpes_novos(m, base, extra, after, wa, we)
     order = ("idle", "float_idle", "windup_spikes", "attack_spikes", "windup_summon", "cast_summon", "windup_lance",
-             "attack_lance", "hit", "death")
+             "attack_lance", "hit", "death") + novos
     K.write(m, order, ("fe_",))
     meas = C.measure(m, lambda c: c["name"].startswith(("haste", "cristal_grande", "fe_travessa")),
                      lambda c: c["name"] in ("tronco", "vazio", "capuz_nuca", "quadril"), 0.0,
-                     [("windup_spikes", "attack_spikes"), ("windup_summon", "cast_summon"), ("windup_lance", "attack_lance")])
+                     [("windup_spikes", "attack_spikes"), ("windup_summon", "cast_summon"), ("windup_lance", "attack_lance"),
+                      ("ritual", "ritual_quebra"), ("ritual_quebra", "ofegante"), ("windup_varre", "varre"), ("some", "surge"),
+                      ("windup_chuva", "chuva"), ("windup_correntes", "correntes")])
     return m, meas
+
+
+# ================================================================ golpes da luta grande (ações 9 a 21)
+INSTANTES = (.1, .2, .6)  # soltura fora da grade de 1/24: ganham chave própria
+
+
+def golpes_novos(m, base, extra, after, wa, we):
+    """Mãos, cajado e pés são dados no MUNDO (frente = -Z, direita dela = +X)."""
+    piv = m.bones["body"]["pivot"]
+    UP = (.04, 1.0, -.03)
+
+    def P(y=0.0, z=0.0, br=(0, 0, 0), hr=(0, 0, 0), rh=None, lh=None, wa=None, we=None, pes=None, **kw):
+        inv = mt(K.rot(*br))
+        q = dict(root_p=[0, y, z], body_r=list(br), head_r=list(hr), **kw)
+        for nome, p in (("rh", rh), ("lh", lh)):
+            if p is not None:
+                q[nome] = add(piv, mv(inv, [p[0] - piv[0], p[1] - y - piv[1], p[2] - z - piv[2]]))
+        if wa is not None:
+            eixo = unit(list(wa))
+            q["wa"] = mv(inv, eixo)
+            fio = we or ((0, 0, -1) if abs(eixo[0]) > .8 else (1, 0, 0))
+            q["we"] = mv(inv, unit(list(fio)))
+        if pes:  # ((altura do tornozelo no mundo, z, ponta) direito, esquerdo)
+            for k, s, (alt, pz, pitch) in zip("rl", (1, -1), pes):
+                q[f"{k}f"] = [.6 * s, alt - m.limbs["right"]["an"][1] - y, pz]
+                q[f"{k}fp"] = pitch
+        return q
+
+    def seq(keys):
+        """cada chave herda a anterior."""
+        full, cur = [], {}
+        for k in keys:
+            cur = {**cur, **k[1]}
+            full.append((k[0], dict(cur), *k[2:]))
+        return lambda t: track(base, full, t)
+
+    def corta(v, a, b):
+        return max(a, min(b, v))
+
+    def arrasto(fn, L, loop=False):
+        """véu, mangas e capa atrasados: comparam o corpo com o de 0,12 s antes."""
+        def q_(t):
+            q = dict(fn(t))
+            old = fn((t - .12) % L if loop else max(0.0, t - .12))
+            alto = lambda p: p["root_p"][1] + p["body_p"][1]
+            fundo = lambda p: p["root_p"][2] + p["body_p"][2]
+            queda, avanco = alto(old) - alto(q), fundo(old) - fundo(q)
+            giro = old["body_r"][1] - q["body_r"][1]
+            tomba = old["body_r"][0] - q["body_r"][0]
+            if q["under"] <= 0:
+                q["flare"] += corta(queda * 2.6, -4, 18)
+                q["veil"] += corta(queda * 2.0 + tomba * .3, -9, 20)
+                q["cape"] -= corta(avanco * 2.6 + queda * 2.0, -10, 22)
+                q["capez"] += corta(abs(giro) * .2, 0, 8)
+                q["sway"] += corta(giro * .16, -9, 9)
+                q["wave"] += corta(tomba * .35, -8, 8)
+            for k, h in (("lagr", "rh"), ("lagl", "lh")):
+                q[k] = [corta((a - b) * .7, -5, 5) for a, b in zip(old[h], q[h])]
+            return q
+        return q_
+
+    g = {}
+
+    # ---------- 9. ritual: ajoelhada, cajado fincado à frente, cabeça baixa, cacos em roda
+    def joelhos(br, y, hr, cs):
+        return P(y, 0, br, hr, rh=(4.4, 16.4, -12.2), lh=(2.2, 19.6, -11.8), wa=(0, 1, .02), rp=[1, -.7, .3], lp=[-1, -.7, .3],
+                 pes=((2.4, 5.2, -55.0), (2.4, 5.6, -55.0)), pool=.66, cape=-34.0, capez=10.0, flare=6.0, cs=cs)
+
+    def ritual(t):
+        a = math.pi * t  # 2 s: uma respiração, dois pulsos do cristal
+        br = (1 - math.cos(a)) / 2 if t < 2 else 0.0
+        q = {**base, **joelhos((-10 - 2.5 * br, 0, 0), -8.6 + .5 * br, (-17 + 4 * br, 0, 1.5 * math.sin(a)),
+                               1.3 + .45 * math.sin(2 * a) ** 2)}
+        q["veil"] = 2.0 * math.sin(a)
+        q["wave"] = 3.0 * math.sin(a - 1.0)
+        q["sway"] = 1.2 * math.sin(a)
+        q.update(sr=14.5, sy=26.0 + 1.6 * math.sin(2 * a), sa=180.0 * t, spin=90.0 * t, ss=1.45)
+        return q
+
+    # ---------- 11. ofegante: um joelho no chão, pendurada no cajado (a brecha)
+    def ofegante(t):
+        a = 2 * math.pi * t  # duas respirações em 2 s
+        br = (1 - math.cos(a)) / 2 if t < 2 else 0.0
+        s = math.sin(math.pi * t)
+        return {**base, **P(-7.6 + 1.2 * br, 1.2, (-24 + 11 * br, 9 + 2 * s, 5), (-20 + 19 * br, -9 - 5 * s, 9),
+                            rh=(8.6 + .2 * s, 16.6, -9.6), lh=(-6.6, 8.6 + .9 * br, -7.0), wa=(-.07, 1.0, .06),
+                            pes=((2.3, 5.8, -55.0), (2.3, -4.4, 0.0)), pool=.6, cape=-24.0 - 6 * br, capez=6.0, flare=4.0 + 4 * br,
+                            veil=3.0 - 3 * br, cs=.75 + .15 * br, rp=[1, -.2, .5], lp=[-1, .1, .6])}
+
+    # ---------- 10. o ritual se parte e ela é jogada para trás, caindo na brecha
+    estouro = P(-3.0, 5.0, (25, -8, -7), (16, 10, -10), rh=(13.0, 27.0, 1.0), lh=(-13.5, 25.0, -2.0), wa=(.55, .8, .24),
+                pes=((6.0, -3.0, -20.0), (5.0, 3.0, -35.0)), pool=.1, flare=34.0, cape=16.0, capez=26.0, veil=12.0, abre=3.0,
+                cs=2.1, rp=[1, -.4, .3], lp=[-1, -.4, .3])
+    voo = dict(estouro, **P(-4.6, 7.5, (20, -12, -9), (16, 14, -12), rh=(12.5, 24.0, 4.0), lh=(-13.0, 20.0, 1.0), wa=(.5, .84, .2),
+                            pes=((3.0, -1.0, -10.0), (2.6, 6.0, -40.0)), pool=.3, cs=.7, veil=8.0, abre=0.0))
+    baque = P(-8.4, 4.5, (-30, 4, 8), (-22, -4, 10), rh=(10.0, 17.0, -6.0), lh=(-8.0, 8.0, -5.0), wa=(.02, 1.0, .1),
+              pes=((2.3, 7.0, -55.0), (2.3, -1.0, 0.0)), pool=.7, flare=20.0, cape=-12.0, capez=8.0, veil=12.0, abre=0.0, cs=.6,
+              rp=[1, -.2, .5], lp=[-1, .1, .6])
+
+    def ritual_quebra(t):
+        q = track(base, [(0, ritual(0)), (3 / 24, estouro, "out"), (7 / 24, voo, "out"), (13 / 24, baque, "in"),
+                         (.8, ofegante(0), "out")], t)
+        k = min(1.0, t / (7 / 24))
+        if t < 9 / 24:  # os cacos estilhaçam para fora e somem
+            q.update(sr=14.5 + 11 * k, sy=26.0 + 8 * k, sa=360.0 * t, spin=0.0, ss=max(.02, 1.45 - 1.5 * k))
+        else:  # voltam minúsculos para dentro do tronco
+            q.update(sr=0.0, sy=22.0, sa=0.0, spin=0.0, ss=1.0 if t >= .8 - 1e-6 else .02)
+        return q
+
+    # ---------- 12/13. varrida larga, da direita para a esquerda (à frente em 0,10)
+    PE_V = ((3.8, 2.4, -10.0), (3.8, -2.6, 0.0))
+    junta = P(-1.4, 0, (-10, -14, 2), (4, 12, -2), rh=(10.5, 21.0, -8.0), lh=(-6.0, 23.0, -9.0), wa=(.5, .8, -.3), we=(0, 0, 1), pes=PE_V,
+              cs=1.2)
+    armada = P(-2.2, 1.0, (-7, -48, 6), (4, 42, -5), rh=(11.0, 23.0, 5.0), lh=(-4.0, 24.0, -12.0), wa=(.62, .2, .76), we=(0, 1, 0),
+               pes=((3.4, 4.0, -15.0), (3.4, -3.6, 0.0)), flare=10.0, cape=-8.0, capez=10.0, cs=1.45, rp=[1, -.5, .5],
+               lp=[-1, -.6, 0])
+    armada2 = dict(armada, **P(-2.8, 1.4, (-8, -54, 7), (4, 48, -6), rh=(10.5, 23.5, 6.5), lh=(-3.0, 24.0, -12.0),
+                               wa=(.5, .24, .83), we=(0, 1, 0), cs=1.65))
+    windup_varre = seq([(0, g), (6 / 24, junta), (10 / 24, armada, "out"), (.55, armada2, "out")])
+    lado = P(-2.6, -.6, (-12, -22, 3), (6, 20, -3), rh=(12.6, 21.5, -10.0), lh=(-10.0, 23.0, -8.0), wa=(.98, 0, -.12), we=(0, 1, 0), cs=1.7)
+    frente = P(-3.0, -2.2, (-17, 8, 0), (11, -6, 0), rh=(8.0, 20.0, -12.0), lh=(-13.0, 22.0, -1.0), wa=(-.22, -.07, -.97), we=(0, 1, 0),
+               pes=((2.6, 3.0, -20.0), (2.6, -5.5, 0.0)), flare=24.0, cape=-22.0, capez=20.0, veil=8.0, cs=1.8, rp=[1, -.5, .2])
+    cruza = P(-3.0, -2.6, (-18, 32, -4), (12, -26, 3), rh=(0.5, 20.0, -12.5), lh=(-13.0, 21.0, 5.0), wa=(-.9, -.03, -.44), we=(0, 1, 0),
+              flare=28.0, cape=-26.0, capez=28.0, lp=[-1, -.2, .6])
+    fim_v = P(-2.6, -2.2, (-13, 48, -6), (8, -38, 4), rh=(-4.0, 21.5, -9.0), lh=(-11.0, 19.0, 8.0), wa=(-.9, .14, .42), we=(0, 1, 0),
+              flare=18.0, cape=-12.0, capez=18.0, veil=4.0, cs=1.3)
+    para_v = dict(fim_v, **P(-2.4, -2.0, (-11, 45, -5), (6, -36, 4), rh=(-3.6, 21.0, -9.2), lh=(-10.6, 18.6, 7.4),
+                             wa=(-.9, .18, .4), we=(0, 1, 0), cs=1.05, flare=10.0, cape=-6.0, capez=8.0))
+    varre = seq([(0, windup_varre(.55)), (1 / 24, lado, "in"), (.1, frente, "lin"), (4 / 24, cruza, "lin"),
+                 (6 / 24, fim_v, "out"), (.5, para_v, "out")])
+
+    # ---------- 14/15. some no próprio véu e afunda; surge é o inverso
+    abraca = P(1.2, 0, (-20, 14, 0), (-26, -10, 6), rh=(6.8, 22.0, -10.0), lh=(-2.0, 21.0, -8.4), wa=(.04, 1.0, -.1),
+               abre=-9.0, veil=-4.0, flare=-6.0, cape=8.0, capez=-8.0, cs=1.6, rp=[1, -.6, .2], lp=[-1, -.6, .2], sq=.92)
+    entra = dict(abraca, **P(-1.0, 0, (-30, 26, 0), (-30, -14, 8), rh=(6.4, 21.0, -9.6), lh=(-1.6, 20.0, -7.6),
+                             wa=(.06, 1.0, -.06), flare=14.0, cape=-4.0, under=9.0, sq=.72, cs=1.2))
+    fundo_s = dict(entra, under=30.0, sq=.5, flare=30.0, cs=.6)
+    sumida = dict(fundo_s, under=50.0, sq=.3, cs=.2)
+    some = seq([(0, g), (3 / 24, abraca, "out"), (5 / 24, entra, "in"), (8 / 24, fundo_s, "lin"), (.4, sumida, "lin")])
+    surge = lambda t: some(max(0.0, .4 - t))
+
+    # ---------- 16/17. ergue o cajado e o cristal ao céu; a chuva sai em 0,20
+    recolhe = P(-2.0, 0, (-14, 8, 0), (-18, -4, 0), rh=(8.0, 20.0, -9.0), lh=(-2.5, 21.0, -9.0), wa=UP, cs=1.2, flare=2.0,
+                rp=[1, -.6, .2], lp=[-1, -.6, .2])
+    erguida = P(2.6, 0, (7, -6, 0), (18, 4, 0), rh=(7.2, 40.0, -3.6), lh=(-9.0, 37.0, -4.0), wa=(.03, 1.0, -.04), flare=16.0,
+                cape=-18.0, capez=12.0, veil=6.0, abre=8.0, cs=1.7, rp=[1, -.2, .2], lp=[-1, -.2, .2])
+    erguida2 = dict(erguida, **P(3.6, 0, (9, -7, 0), (24, 5, 0), rh=(6.8, 42.0, -3.0), lh=(-8.2, 39.6, -3.6),
+                                 wa=(.0, 1.0, .02), cs=1.95, flare=20.0, capez=16.0))
+    subida = seq([(0, g), (5 / 24, recolhe), (15 / 24, erguida, "out"), (.8, erguida2, "out")])
+
+    def windup_chuva(t):
+        q = subida(t)
+        if t > .55:  # o cristal carrega: treme cada vez mais
+            k = min(1.0, (t - .55) / .2) * (1 if t < .78 else 0)
+            q["cs"] += .2 * k * math.sin(t * 52)
+            q["sway"] = 1.8 * k * math.sin(t * 40)
+        return q
+
+    encolhe = P(1.0, 0, (-4, -2, 0), (4, 0, 0), rh=(8.0, 33.0, -5.0), lh=(-6.0, 29.0, -7.0), wa=(.02, 1.0, -.12), cs=1.5,
+                flare=8.0, abre=0.0)
+    solta_c = P(4.8, -.6, (13, -4, 0), (32, 2, 0), rh=(8.0, 45.0, -5.0), lh=(-13.0, 37.0, -3.0), wa=(.08, .99, -.1), flare=34.0,
+                cape=-30.0, capez=26.0, veil=14.0, abre=22.0, cs=2.4, lp=[-1, -.5, .2])
+    ecoa = P(3.6, 0, (9, -4, 0), (24, 2, 0), rh=(8.4, 41.0, -4.4), lh=(-14.0, 30.0, -3.0), flare=22.0, cape=-18.0, capez=18.0,
+             abre=12.0, cs=1.4)
+    paira = P(2.8, 0, (7, -3, 0), (18, 0, 0), rh=(8.8, 39.0, -4.0), lh=(-13.6, 27.0, -3.0), flare=16.0, cape=-12.0, capez=14.0,
+              veil=5.0, abre=8.0, cs=1.55)
+    chuva = seq([(0, windup_chuva(.8)), (.1, encolhe, "io"), (.2, solta_c, "in"), (9 / 24, ecoa, "out"), (15 / 24, paira),
+                 (.9, paira)])
+
+    # ---------- 18/19. mão ESQUERDA: puxa para trás e estende (correntes saem em 0,10)
+    PE_C = ((3.8, -2.0, 0.0), (3.8, 2.0, -12.0))
+    recua = P(-.8, .8, (0, 28, -2), (-2, -24, 2), rh=(11.5, 20.0, -6.0), lh=(-10.5, 22.0, 3.0), wa=(.2, .97, -.14), pes=PE_C,
+              cs=1.15, rp=[1, -.5, .3], lp=[-1, -.4, .4])
+    puxada = P(-1.4, 1.8, (6, 40, -4), (-6, -36, 4), rh=(11.0, 21.0, -8.0), lh=(-9.0, 27.0, 6.5), wa=(.18, .96, -.22), flare=10.0,
+               cape=-6.0, capez=10.0, veil=3.0, cs=1.45, lp=[-1, -.1, .5])
+    windup_correntes = seq([(0, g), (6 / 24, recua), (12 / 24, puxada, "out"), (.6, puxada)])
+    estende = P(-2.2, -3.0, (-17, -32, 4), (12, 28, -3), rh=(12.5, 18.0, 4.0), lh=(-3.6, 25.0, -16.5), wa=(.34, .9, .28),
+                pes=((2.8, 4.0, -20.0), (2.8, -5.0, 0.0)), flare=22.0, cape=-6.0, capez=4.0, veil=10.0, cs=1.7, rp=[1, -.2, .5],
+                lp=[-1, -.8, 0])
+    estica = dict(estende, **P(-2.4, -3.4, (-19, -36, 4), (14, 32, -3), rh=(12.6, 17.6, 4.6), lh=(-3.0, 24.6, -17.6),
+                               wa=(.36, .89, .3), flare=24.0))
+    agarra = P(-1.6, -1.4, (-6, -16, 2), (4, 14, -2), rh=(12.0, 18.6, 0.0), lh=(-6.0, 22.0, -12.5), wa=(.28, .95, .12),
+               flare=10.0, cape=-10.0, capez=8.0, veil=3.0, cs=1.35, lp=[-1, -.6, .2])
+    correntes = seq([(0, windup_correntes(.6)), (.1, estende, "in"), (4 / 24, estica, "out"), (9 / 24, agarra), (.5, agarra)])
+
+    # ---------- 20. grito da troca de fase: dobra, joga a cabeça para trás, o véu se abre
+    dobra = P(-2.6, 0, (-24, 0, 0), (-28, 0, 0), rh=(8.0, 22.0, -10.0), lh=(-3.4, 24.0, -9.6), wa=(.14, .98, -.1), flare=-4.0,
+              cape=8.0, veil=-4.0, abre=-6.0, cs=.8, rp=[1, -.5, .2], lp=[-1, -.5, .2])
+    grita = P(3.6, .6, (17, 0, 0), (38, 0, 0), rh=(16.0, 24.0, -1.0), lh=(-16.0, 24.0, -1.0), wa=(.55, .83, .05), flare=36.0,
+              cape=-34.0, capez=28.0, veil=10.0, abre=42.0, cs=2.2, rp=[.2, -1, .4], lp=[-.2, -1, .4])
+    grita2 = dict(grita, **P(4.4, .8, (20, 0, 0), (42, 0, 0), rh=(16.4, 25.0, 0.0), lh=(-16.4, 25.0, 0.0), wa=(.58, .81, .06),
+                             abre=46.0, cs=2.0))
+    cede_g = P(2.0, .4, (10, 0, 0), (20, 0, 0), rh=(13.0, 21.0, -3.0), lh=(-13.0, 21.0, -3.0), wa=(.3, .95, -.02), flare=18.0,
+               cape=-16.0, capez=14.0, veil=5.0, abre=24.0, cs=1.4)
+    g_fn = seq([(0, g), (6 / 24, dobra), (11 / 24, grita, "in"), (21 / 24, grita2), (1.2, cede_g)])
+
+    def grito(t):
+        q = g_fn(t)
+        if .45 < t < 1.05:
+            k = min(1.0, (t - .45) / .08) * min(1.0, (1.05 - t) / .2)
+            q["head_r"] = [q["head_r"][0] + 1.5 * k * math.sin(t * 47), 6.0 * k * math.sin(t * 29), 3.0 * k * math.sin(t * 37)]
+            q["sway"] = 3.5 * k * math.sin(t * 33)
+            q["wave"] = 6.0 * k * math.sin(t * 26)
+            q["abre"] += 5.0 * k * math.sin(t * 41)
+        return q
+
+    # ---------- 21. duas lanças: estocada lateral (0,20) e de cima para baixo (0,60)
+    arma = P(.6, 1.0, (4, -48, -4), (-4, 42, 3), rh=(11.0, 27.0, 5.0), lh=(-3.0, 26.0, -12.0), wa=(.1, .06, -1.0), flare=8.0,
+             cape=-8.0, capez=12.0, cs=1.45, rp=[1, -.3, .5], lp=[-1, -.6, 0])
+    tiro1 = P(-1.2, -2.6, (-16, 22, 3), (13, -18, -2), rh=(9.4, 23.0, -13.0), lh=(-13.0, 20.0, 2.0), wa=(.0, -.05, -1.0),
+              flare=24.0, cape=-30.0, capez=18.0, veil=9.0, cs=1.75, rp=[1, -.5, .2], lp=[-1, 0, .6])
+    segue1 = dict(tiro1, **P(-1.4, -2.8, (-18, 27, 3), (14, -22, -2), rh=(8.0, 22.0, -13.0), lh=(-13.0, 19.0, 3.0),
+                             wa=(-.1, -.1, -1.0), cs=1.3))
+    alto = P(2.4, .6, (13, -18, -2), (-6, 16, 2), rh=(10.0, 35.0, 3.0), lh=(-7.0, 27.0, -13.0), wa=(.06, .5, -.86), flare=10.0,
+             cape=-8.0, capez=12.0, veil=3.0, cs=1.6, rp=[1, 0, .4], lp=[-1, -.5, .2])
+    alto2 = dict(alto, **P(2.8, 1.0, (15, -22, -2), (-7, 20, 2), rh=(10.0, 35.4, 4.6), lh=(-6.0, 27.6, -13.0),
+                           wa=(.08, .6, -.8), cs=1.8))
+    tiro2 = P(-2.6, -3.0, (-24, 14, 1), (18, -12, -1), rh=(8.4, 22.0, -13.6), lh=(-13.0, 17.0, 3.0), wa=(-.02, -.38, -.92),
+              flare=32.0, cape=-34.0, capez=20.0, veil=13.0, cs=1.9, rp=[1, -.2, .3], lp=[-1, 0, .6])
+    assenta = dict(tiro2, **P(-1.8, -2.0, (-16, 10, 1), (10, -8, -1), rh=(9.6, 20.6, -11.0), lh=(-11.6, 18.0, 0.0),
+                              wa=(.0, -.12, -1.0), flare=14.0, cape=-12.0, capez=10.0, veil=4.0, cs=1.2))
+    lanca_dupla = seq([(0, g), (3 / 24, arma, "out"), (.2, tiro1, "in"), (7 / 24, segue1, "out"), (10 / 24, alto),
+                       (12 / 24, alto2, "out"), (.6, tiro2, "in"), (18 / 24, assenta, "out"), (.9, assenta)])
+
+    clipes = {"ritual": (2.0, "loop", ritual), "ritual_quebra": (.8, "hold", ritual_quebra), "ofegante": (2.0, "loop", ofegante),
+              "windup_varre": (.55, "hold", windup_varre), "varre": (.5, "hold", varre), "some": (.4, "hold", some),
+              "surge": (.4, "hold", surge), "windup_chuva": (.8, "hold", windup_chuva), "chuva": (.9, "hold", chuva),
+              "windup_correntes": (.6, "hold", windup_correntes), "correntes": (.5, "hold", correntes),
+              "grito": (1.2, "hold", grito), "lanca_dupla": (.9, "hold", lanca_dupla)}
+    C.AFTER.update(ritual_quebra="ritual", ofegante="ritual_quebra", varre="windup_varre", surge="some", chuva="windup_chuva",
+                   correntes="windup_correntes")
+    grade = K.times
+    K.times = lambda L: sorted(set(grade(L)) | {t for t in INSTANTES if t < L})
+    try:
+        C.make_clips(m, {n: (L, lp, arrasto(fn, L, lp == "loop"), False) for n, (L, lp, fn) in clipes.items()},
+                     weapons=[("staff", "right", wa, we, "")], extra=extra, after=after, floats=True)
+    finally:
+        K.times = grade
+    return tuple(clipes)

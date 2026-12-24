@@ -24,6 +24,7 @@ import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/se
 import { LAMINAS } from "./laminas";
 import { lutaRei, morreRei } from "../boss/rei_sitiado";
 import { lutaCapitao, morreCapitao, orfaoDoCapitao } from "../boss/capitao";
+import { lutaCleriga, morreCleriga } from "../boss/cleriga";
 import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
 import { launch } from "../combat/projectiles";
 import { spawnMob } from "../realm/mobs";
@@ -122,6 +123,9 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(0.5), attack: T(0.2), recovery: T(0.8), kind: "melee", range: 3, dmg: 6, cd: T(0.3), color: COL.sangue }],
   },
   cleriga_corrompida: {
+    luta: lutaCleriga,
+    maxPhase: 2, // ritual a <=60% e a <=30% HP (boss/cleriga.ts)
+    phaseHpCut: [0.6, 0.3],
     aggro: 24,
     hitAcao: 7,
     deathAcao: 8,
@@ -847,6 +851,7 @@ export function startEnemyAi() {
       if (!kind) return;
       if (kind === "rei_sitiado") morreRei(e);
       if (kind === "capitao_bandido") morreCapitao(e);
+      if (kind === "cleriga_corrompida") morreCleriga(e);
       const deathAcao = ENEMY_AI[kind].deathAcao;
       if (deathAcao !== undefined) {
         try {

@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "selo_ritual",
+    "metalness_emissive_roughness": "selo_ritual_mer"
+  }
+}

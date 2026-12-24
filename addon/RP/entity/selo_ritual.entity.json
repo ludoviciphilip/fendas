@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:selo_ritual",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/selo_ritual",
+        "glow": "textures/entity/selo_ritual_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.selo_ritual"
+      },
+      "animations": {
+        "idle": "animation.fendas.selo_ritual.idle",
+        "hit": "animation.fendas.selo_ritual.hit",
+        "quebra": "animation.fendas.selo_ritual.quebra",
+        "acao": "controller.animation.selo_ritual.acao"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "idle",
+          "acao"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.selo_ritual_base",
+        "controller.render.selo_ritual_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#2c2548",
+        "overlay_color": "#b04cff"
+      }
+    }
+  }
+}

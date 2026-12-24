@@ -1,0 +1,328 @@
+/** Luta da Clériga Corrompida: cada golpe acerta parado e erra pela saída certa; o ritual protege, cura e se parte. scriptevent fendas:simcleriga */
+import { BlockVolume, Entity, EntityTypes, GameMode, Player, system, world } from "@minecraft/server";
+import { LookDuration, spawnSimulatedPlayer } from "@minecraft/server-gametest";
+import { DANO, Golpe, PRISAO, RITUAL, SELO, cleTeste, comeca, numSelos, ritual } from "../boss/cleriga";
+import { getMarks } from "../combat/combat";
+import { lockTarget, toggleLock } from "../combat/lockon";
+import { getRT, setClass } from "../combat/state";
+import { dealDamage, distXZ, health, living, log } from "../core/util";
+import { withArea } from "../realm/arquipelago";
+import { spawnMob } from "../realm/mobs";
+import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
+
+const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
+const PASSO = 0.216; // andar, em blocos por tick
+async function run() {
+  let fails = 0;
+  const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simcleriga]", n, x));
+  const dim = world.getDimension("overworld");
+  const [X, Y, Z] = [TEST_ZONE_X + 1700, 220, TEST_ZONE_Z + 500];
+  const C = { x: X + 0.5, y: Y, z: Z + 0.5 };
+  const sims: Player[] = [];
+  const F = cleTeste.feitos;
+  const conta = (s: string) => F.filter((x) => x === s).length;
+  const caixa = (x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, b: string) =>
+    dim.fillBlocks(new BlockVolume({ x: X + x1, y: Y + y1, z: Z + z1 }, { x: X + x2, y: Y + y2, z: Z + z2 }), b);
+  let parar = () => {};
+  try {
+    if (!EntityTypes.get(SELO)) check(`a entidade ${SELO} existe no pacote`, false, "sem ela não há ritual: falta o arquivo da entidade (equipe das animações); os testes do ritual vão falhar");
+    await withArea(dim, "simcleriga", { x: X - 24, y: Y - 2, z: Z - 24 }, { x: X + 24, y: Y + 12, z: Z + 24 }, async () => {
+      await wait(20);
+      caixa(-20, 0, -20, 20, 10, 20, "minecraft:air");
+      caixa(-20, -1, -20, 20, -1, 20, "minecraft:stone");
+      const novo = (nome: string, dz: number) => {
+        const p = spawnSimulatedPlayer({ dimension: dim, x: X + 0.5, y: Y, z: Z + 0.5 + dz }, nome + (system.currentTick % 1000), GameMode.Survival) as unknown as Player;
+        sims.push(p);
+        return p;
+      };
+      const p = novo("Exorcista", -10);
+      await wait(20);
+      setClass(p, "guerreiro");
+      const r = getRT(p);
+      p.addEffect("resistance", 20000, { amplifier: 3, showParticles: false });
+      const cura = () => health(p)?.resetToMaxValue();
+      cleTeste.pausa = cleTeste.semPulso = true;
+      F.length = 0;
+      // de noite nascem monstros na plataforma
+      const varre = system.runInterval(() => {
+        for (const m of dim.getEntities({ families: ["monster"], location: C, maxDistance: 45 })) if (!m.hasTag("fendas_teste") && !m.hasTag("fendas_boss_add")) m.remove();
+      }, 2);
+      parar = () => system.clearRun(varre);
+      const e = spawnMob(dim, "cleriga_corrompida", C, { tag: "fendas_teste" })!;
+      e.addTag("fendas_boss_arena");
+      await wait(45);
+      let L = cleTeste.lutas.get(e.id)!;
+      check("a luta começa e se apresenta", !!L && F.includes("fase1"), F.join(","));
+      const h = () => health(e)!;
+      const frac = () => h().currentValue / h().effectiveMax;
+      const vida = (f: number) => h().setCurrentValue(h().effectiveMax * f);
+      const selos = () => dim.getEntities({ type: SELO, location: C, maxDistance: 40 }).filter(living);
+      const poe = async (d: number) => {
+        await wait(12);
+        e.teleport(C);
+        L.casa = { ...C };
+        p.teleport({ x: X + 0.5, y: Y, z: Z + 0.5 - d });
+        r.dodgeUntil = 0;
+        getMarks(e).stunUntil = 0;
+        cura();
+        await wait(3);
+        F.length = 0;
+      };
+      const espera = async () => {
+        for (let i = 0; i < 80 && system.currentTick < L.livreEm; i++) (await wait(3), cura());
+        await wait(20); // projéteis
+      };
+      const esquivaSempre = () => system.runInterval(() => void (r.dodgeUntil = system.currentTick + 5), 1);
+      /** anda em círculo em volta dela, na velocidade de caminhada */
+      const anda = () => {
+        let a = Math.atan2(p.location.z - C.z, p.location.x - C.x);
+        const d = distXZ(p.location, C);
+        return system.runInterval(() => {
+          a += PASSO / d;
+          p.teleport({ x: C.x + Math.cos(a) * d, y: Y, z: C.z + Math.sin(a) * d });
+        }, 1);
+      };
+      const usa = async (g: Golpe, d: number, saida?: () => number) => {
+        await poe(d);
+        const id = saida?.();
+        comeca(e, L, g, p);
+        await espera();
+        if (id !== undefined) system.clearRun(id);
+        r.dodgeUntil = 0;
+        return conta("acerto:" + g);
+      };
+
+      // ---- parado apanha; esquivando, não; andando, não (os que se evitam andando) ----
+      const casos: [Golpe, number, boolean][] = [["lancas", 8, true], ["espinhos", 6, true], ["varre", 2.5, false], ["chuva", 7, true], ["correntes", 7, true], ["dupla", 8, true]];
+      for (const [g, d, andando] of casos) {
+        const parado = await usa(g, d);
+        check(`${g}: acerta quem fica parado`, parado > 0, F.slice(0, 12).join(","));
+        const esq = await usa(g, d, esquivaSempre);
+        check(`${g}: esquivar evita`, esq === 0, F.slice(0, 12).join(","));
+        if (andando) {
+          const n = await usa(g, d, anda);
+          check(`${g}: andar de lado evita`, n === 0, `${n} acertos; ${F.slice(0, 12).join(",")}`);
+        }
+      }
+      check("dano dentro da faixa (leve 8, forte 12, máximo 14)", Math.max(...Object.values(DANO)) <= 14 && DANO.lanca === 8);
+      for (const [nome, dz] of [["recuar", -6], ["passar para as costas", 2.5]] as const) {
+        await poe(2.5);
+        comeca(e, L, "varre", p);
+        await wait(8); // a direção já travou
+        p.teleport({ x: X + 0.5, y: Y, z: Z + 0.5 + dz });
+        await espera();
+        check(`varre: ${nome} evita`, conta("acerto:varre") === 0, F.join(","));
+      }
+      await poe(7);
+      comeca(e, L, "correntes", p);
+      let preso = 0;
+      for (let i = 0; i < 50; i++) (await wait(1), (preso = Math.max(preso, p.getEffect("slowness")?.duration ?? 0)));
+      check("correntes: prendem por no máximo 1 s", preso > 0 && preso <= PRISAO, `${preso} ticks`);
+      await espera();
+
+      // ---- parede ----
+      caixa(-4, 0, -3, 4, 4, -3, "minecraft:stone");
+      for (const g of ["lancas", "espinhos", "correntes"] as Golpe[]) {
+        await poe(6);
+        comeca(e, L, g, p);
+        await espera();
+        check(`${g}: não atravessa parede`, conta("acerto:" + g) === 0, F.join(","));
+      }
+      caixa(-4, 0, -3, 4, 4, -3, "minecraft:air");
+
+      // ---- some e surge: chão de verdade, nunca dentro de parede, sempre com brecha ----
+      for (const [x, z] of [[4, 4], [-4, 4], [4, -4], [-4, -4], [0, 5], [5, 0], [-5, 0]]) caixa(x - 1, 0, z - 1, x + 1, 3, z + 1, "minecraft:stone");
+      let bons = 0;
+      let recarga = 1e9;
+      const ruins: string[] = [];
+      await poe(2);
+      for (let i = 0; i < 8; i++) {
+        F.length = 0;
+        const de = { ...e.location };
+        comeca(e, L, "some", p);
+        recarga = Math.min(recarga, (L.recarga.some ?? 0) - system.currentTick);
+        for (let k = 0; k < 40 && !conta("brecha"); k++) (await wait(2), cura());
+        const q = e.location;
+        const livreAqui = [0, 1, 2].every((k) => dim.getBlock({ x: q.x, y: q.y + 0.1 + k, z: q.z })?.isAir);
+        const piso = !dim.getBlock({ x: q.x, y: q.y - 0.5, z: q.z })?.isAir;
+        if (livreAqui && piso && distXZ(q, C) <= 11 && distXZ(q, de) > 1 && L.aberto) bons++;
+        else ruins.push(`(${(q.x - X).toFixed(1)}, ${(q.y - Y).toFixed(1)}, ${(q.z - Z).toFixed(1)}) livre ${livreAqui} piso ${piso} aberta ${L.aberto}`);
+        await espera();
+      }
+      check("some: surge sempre em lugar válido, dentro do salão e aberta", bons === 8, ruins.join(" | "));
+      check("some: no mínimo 12 s entre dois", recarga >= 240, `${recarga} ticks`);
+      caixa(-6, 0, -6, 6, 3, 6, "minecraft:air");
+
+      // ---- postura quebrada cancela ----
+      await poe(2.5);
+      comeca(e, L, "varre", p);
+      await wait(4);
+      getMarks(e).stunUntil = system.currentTick + 40;
+      await wait(32);
+      check("postura quebrada cancela o golpe", conta("acerto:varre") === 0, F.join(","));
+      getMarks(e).stunUntil = 0;
+
+      const tira = async () => {
+        if (L.rit) L.rit.curaEm = system.currentTick + 40; // a cura no mesmo tick estragaria a medida
+        const h0 = h().currentValue;
+        dealDamage(e, 40, p, "magic", "arcano");
+        await wait(1);
+        const v = h0 - h().currentValue;
+        h().setCurrentValue(h0);
+        await wait(14);
+        return v;
+      };
+      await poe(10);
+      const normal = await tira();
+
+      // ---- fase 2: o ritual ----
+      await poe(6);
+      vida(0.55);
+      await wait(70);
+      let lista = selos();
+      check("a 60% começa o ritual, com 3 selos para uma pessoa", L.fase === 1 && !!L.rit && lista.length === 3 && numSelos(1) === 3, `fase ${L.fase}, ${lista.length} selos, ${F.join(",")}`);
+      check("número de selos por jogador, até 6", [1, 2, 3, 4, 5, 8].map(numSelos).join() === "3,4,5,6,6,6");
+      const dists = lista.map((s) => distXZ(s.location, e.location));
+      check("selos entre 5 e 8 blocos dela, ela no centro", lista.length > 0 && dists.every((d) => d >= 5 && d <= 8) && distXZ(e.location, C) < 1.5, dists.map((d) => d.toFixed(1)).join(" "));
+      vida(0.4);
+      await wait(2);
+      const guardada = await tira();
+      check("com selos, só 15% do dano", Math.abs(guardada / normal - RITUAL.guarda) < 0.03, `${normal.toFixed(2)} > ${guardada.toFixed(2)}`);
+      const antes = frac();
+      for (let i = 0; i < 30; i++) (await wait(10), cura());
+      const ganho = frac() - antes;
+      check("cura até o teto de 12% e para", L.rit!.curado >= RITUAL.teto - 1e-6 && ganho > 0.07 && ganho <= RITUAL.teto + 0.002 && L.rit!.curado <= RITUAL.teto + 1e-6, `+${(ganho * 100).toFixed(1)}% da vida`);
+      check("a cura não devolve a fase nem repete o ritual", L.fase === 1 && L.rituais === 1);
+
+      L.rit!.prazoEm = system.currentTick + 100000; // os testes de pulso e selo passam dos 25 s
+      // pulsos: parado apanha, andando não, nunca dois na mesma pessoa
+      p.teleport({ x: X + 0.5, y: Y, z: Z - 2.5 });
+      F.length = 0;
+      cleTeste.semPulso = false;
+      let juntos = 0;
+      for (let i = 0; i < 90; i++) (await wait(1), cura(), (juntos = Math.max(juntos, L.rit?.alvos.size ?? 0)));
+      check("pulso: acerta quem fica parado", conta("acerto:pulso") > 0, F.join(","));
+      check("pulso: nunca dois ao mesmo tempo na mesma pessoa", juntos === 1 && L.rit!.carregando.size <= 1, `${juntos}`);
+      cleTeste.semPulso = true;
+      await wait(70);
+      F.length = 0;
+      const volta = anda();
+      cleTeste.semPulso = false;
+      for (let i = 0; i < 90; i++) (await wait(1), cura());
+      cleTeste.semPulso = true;
+      await wait(60);
+      system.clearRun(volta);
+      check("pulso: andar de lado evita", conta("pulso") > 0 && conta("acerto:pulso") === 0, F.join(","));
+
+      // dois golpes leves por selo; a mira presa volta para ela
+      lista = selos();
+      p.teleport({ x: lista[0].location.x, y: Y, z: lista[0].location.z - 2 });
+      await wait(5);
+      (p as unknown as { lookAtLocation(v: object, d: LookDuration): void }).lookAtLocation({ x: lista[0].location.x, y: lista[0].location.y + 0.5, z: lista[0].location.z }, LookDuration.Continuous);
+      await wait(10);
+      toggleLock(p);
+      const travado = lockTarget(p)?.typeId;
+      check("a mira presa trava num selo", travado === SELO, travado ?? "nada");
+      const alvo: Entity = travado === SELO ? lockTarget(p)! : lista[0];
+      dealDamage(alvo, 6, p, "magic");
+      await wait(14);
+      check("um golpe leve não derruba o selo", living(alvo), `${health(alvo)?.currentValue}`);
+      dealDamage(alvo, 6, p, "magic");
+      await wait(8);
+      check("o segundo golpe derruba", !living(alvo));
+      check("quebrado o selo, a mira volta para ela", lockTarget(p)?.id === e.id, lockTarget(p)?.typeId ?? "solta");
+      if (lockTarget(p)) toggleLock(p);
+      for (const s of selos()) dealDamage(s, 6, p, "magic");
+      await wait(14);
+      for (const s of selos()) dealDamage(s, 6, p, "magic");
+      await wait(10);
+      check("sem selos o ritual se parte e ela cai", !L.rit && !!L.aberto && conta("quebra") === 1, F.join(","));
+      const parado = frac();
+      const naQueda = await tira();
+      check("caída: 25% a mais", Math.abs(naQueda / normal - 1.25) < 0.08, `${normal.toFixed(2)} > ${naQueda.toFixed(2)}`);
+      await wait(30);
+      check("a cura para quando os selos caem", frac() <= parado + 0.001);
+      for (let i = 0; i < 12; i++) (await wait(5), cura());
+      check("levanta depois de 5 s e a luta segue", conta("levanta") === 1 && !L.aberto, F.join(","));
+
+      // ---- fase 3: segundo ritual, o prazo e a onda ----
+      F.length = 0;
+      await poe(3);
+      vida(0.25);
+      await wait(70);
+      check("a 30% começa o segundo ritual", L.fase === 2 && L.rituais === 2 && selos().length === 3, F.join(","));
+      const onda = async (modo: "parado" | "esquiva" | "fuga" | "pulo") => {
+        if (!L.rit) {
+          ritual(e, L); // direto: o teste repete o ritual para provar cada saída
+          await wait(60);
+        }
+        p.teleport({ x: X + 0.5, y: Y, z: Z - (modo === "fuga" ? RITUAL.raioOnda + 2 : 5) + 0.5 });
+        cura();
+        F.length = 0;
+        const fuga = modo === "esquiva" ? esquivaSempre() : undefined;
+        const pulo = modo === "pulo" ? system.runInterval(() => p.teleport({ x: X + 0.5, y: Y + 1.3, z: Z - 4.5 }), 1) : undefined;
+        L.rit!.prazoEm = system.currentTick + 4;
+        for (let i = 0; i < 25; i++) (await wait(4), cura());
+        if (fuga !== undefined) system.clearRun(fuga);
+        if (pulo !== undefined) system.clearRun(pulo);
+        r.dodgeUntil = 0;
+        check(`prazo (${modo}): o ritual acaba na onda e os selos somem`, conta("prazo") === 1 && conta("onda") === 1 && !L.rit && !selos().length, F.join(","));
+        check(`onda: ${modo === "parado" ? "acerta quem fica parado" : modo + " escapa"}`, modo === "parado" ? conta("acerto:onda") === 1 : conta("acerto:onda") === 0, F.join(","));
+        await espera();
+        await wait(60);
+      };
+      for (const m of ["parado", "esquiva", "fuga", "pulo"] as const) await onda(m);
+      check("o prazo é de 25 s", RITUAL.prazo === 500);
+      L.rituais = 2;
+      cleTeste.pausa = false;
+      F.length = 0;
+      for (let i = 0; i < 100; i++) (await wait(3), cura(), vida(0.2));
+      check("no máximo dois rituais", conta("ritual") === 0 && L.rituais === 2, F.join(","));
+      const uso = new Set(F.filter((x) => x.startsWith("usa:")));
+      check("luta solta na fase 3: golpes variados", uso.size >= 3, [...uso].join(" "));
+      check("no máximo 16 efeitos vivos", cleTeste.maxVivos <= 16, `${cleTeste.maxVivos}`);
+      cleTeste.pausa = true;
+      await espera();
+
+      // ---- ninguém de pé: recomeça e os selos somem ----
+      ritual(e, L);
+      await wait(60);
+      vida(0.25);
+      const havia = selos().length;
+      p.teleport({ x: X + 0.5, y: Y + 60, z: Z + 60 });
+      L.vistoEm = system.currentTick - 190;
+      await wait(30);
+      check("sem ninguém de pé por 10 s: recomeça inteira e sem selos", havia > 0 && !cleTeste.lutas.has(e.id) && h().currentValue === h().effectiveMax && !selos().length, `${havia} selos antes, vida ${h().currentValue}`);
+
+      // ---- duas pessoas: 4 selos; a morte dela leva tudo ----
+      const q = novo("Coroinha", -8);
+      await wait(20);
+      q.addEffect("resistance", 2000, { amplifier: 3, showParticles: false });
+      p.teleport({ x: X + 0.5, y: Y, z: Z - 6 });
+      cura();
+      await wait(30);
+      L = cleTeste.lutas.get(e.id)!;
+      vida(0.55);
+      await wait(70);
+      check("duas pessoas: 4 selos", selos().length === 4, `${selos().length}`);
+      dealDamage(e, 99999, undefined, "override");
+      await wait(20);
+      check("ela morre e os selos somem", !cleTeste.lutas.has(e.id) && !selos().length, `${selos().length}`);
+    });
+  } catch (x) {
+    fails++;
+    log("ERRO [simcleriga]", String(x), (x as Error).stack ?? "");
+  }
+  cleTeste.pausa = cleTeste.semPulso = false;
+  try {
+    for (const t of ["fendas_teste", "fendas_boss_add"]) for (const e of dim.getEntities({ tags: [t], location: C, maxDistance: 80 })) e.remove();
+    for (const s of sims) (s as unknown as { disconnect(): void }).disconnect();
+  } catch (x) {
+    log("[simcleriga] limpeza falhou", String(x));
+  }
+  parar();
+  log(`===== SIM (cleriga) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+}
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simcleriga") void run();
+});

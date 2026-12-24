@@ -12,7 +12,20 @@
     "windup_lance",
     "attack_lance",
     "hit",
-    "death"
+    "death",
+    "ritual",
+    "ritual_quebra",
+    "ofegante",
+    "windup_varre",
+    "varre",
+    "some",
+    "surge",
+    "windup_chuva",
+    "chuva",
+    "windup_correntes",
+    "correntes",
+    "grito",
+    "lanca_dupla"
   ],
   "textures": {
     "color": "cleriga_corrompida",

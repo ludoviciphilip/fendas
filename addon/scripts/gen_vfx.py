@@ -1856,6 +1856,46 @@ EFEITOS["cap_areia"] = {**EFEITOS["jato"], "quadros": jato(pal=CAP_AREIA, seed=3
 EFEITOS["cap_poeira"] = {**EFEITOS["onda"], "quadros": onda(pal=CAP_COURO, seed=304)}
 
 
+# Clériga Corrompida (boss/cleriga.ts): trevas e violeta com um fio de ouro velho
+CLE = h("fff2c0 d9b04a a566f0 6b2fb8 3d1670 170a2b")
+
+
+def cle_elos(N=6, W=24, H=64):
+    """corrente de elos violeta, o da frente de ouro; o brilho corre pelos elos"""
+    y, x = np.mgrid[0:H, 0:W] + .5
+    quadros = []
+    for k in range(N - 1):
+        c = np.zeros((H, W))
+        for i in range(6):
+            cy, larg = 6 + i * 10.4, (6.5 if i % 2 == 0 else 2.6)
+            r = np.hypot((x - W / 2) / larg, (y - cy) / 7)
+            tom = 1 if i == 0 else (.78 if (i + k) % 3 == 0 else .55)
+            c = np.where((r <= 1) & (r >= .55), tom, c)
+        quadros.append(pinta(c, CLE))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def _cle_voa(quadros, larg, alt, W, H, dura):
+    """malha que o script leva pelo ar: a ponta aponta para onde vai, `fendas:inclina` dá o arfar"""
+    return dict(quadros=quadros, laco=12, tam=(W, H), dura=dura, longo=True, bones=[
+        RAIZ, {"name": "deita", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [90, 0, 0]}]
+        + [pe(f"p{i}", larg, alt, W, H, i * 60, (0, -alt / 2, 0), pai="deita") for i in range(3)],
+        anim={"deita": {"rotation": ["query.property('fendas:inclina')", 0, 0]}})
+
+
+_cle_cabeca = [cometa(pal=CLE, seed=401 + i)[0].transpose(Image.FLIP_TOP_BOTTOM) for i in range(5)]
+EFEITOS["cle_lanca"] = _cle_voa(_cle_cabeca, 14, 42, 32, 96, 44)
+EFEITOS["cle_corrente"] = _cle_voa(cle_elos(), 10, 30, 24, 64, 30)
+# lança que cai no lugar marcado, em 0,7 s
+EFEITOS["cle_cai"] = dict(quadros=cometa(pal=CLE, seed=407), tam=(32, 96), dura=17, bones=[RAIZ, pe("a", 22, 66, 32, 96, 45), pe("b", 22, 66, 32, 96, -45)],
+                          anim={"raiz": {"position": [0, "math.lerp(150.0, -8.0, math.min(1.0, query.life_time / 0.7))", 0]}})
+EFEITOS["cle_espinhos"] = {**EFEITOS["picos"], "quadros": pico(seed=402, pal=CLE, pedra="4a3a66 392b52 2b1f40 1e1530 140e22")}
+EFEITOS["cle_varre"] = {**EFEITOS["corte"], "quadros": lua(pal=CLE, seed=403, grosso=.45, arco=250)}
+EFEITOS["cle_veu"] = {**EFEITOS["funil"], "quadros": faixa(seed=404, pal=CLE), "dura": 14}
+EFEITOS["cle_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=CLE, seed=405), "dura": 22}
+EFEITOS["cle_pilar"] = {**EFEITOS["pilar_ceu"], "quadros": coluna(pal=CLE, seed=406)}
+
+
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(d, indent=1) + "\n")

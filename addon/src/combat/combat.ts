@@ -298,9 +298,10 @@ function lore(item: { getLore(): string[] } | undefined): string {
 }
 
 // --------------- dano ---------------
+const SEM_TRANCO = new Set(["fendas:capitao_bandido", "fendas:rei_sitiado"]);
 function onHurtBefore(ev: EntityHurtBeforeEvent) {
-  // o ataque nativo do Capitão só serve para ele andar até a pessoa: dá zero de dano, mas ainda empurrava
-  if (ev.damage <= 0 && ev.damageSource.cause === "entityAttack" && ev.damageSource.damagingEntity?.typeId === "fendas:capitao_bandido") {
+  // o ataque nativo destes chefes só serve para eles andarem até a pessoa: dá zero de dano, mas ainda empurrava
+  if (ev.damage <= 0 && ev.damageSource.cause === "entityAttack" && SEM_TRANCO.has(ev.damageSource.damagingEntity?.typeId ?? "")) {
     ev.cancel = true;
     return;
   }
