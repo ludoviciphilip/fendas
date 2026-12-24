@@ -944,6 +944,175 @@ EFEITOS["tiro_estrela"] = dict(quadros=[cometa(seed=160 + i)[0].transpose(Image.
           "voa": {"position": [0, "query.life_time * 1120", 0], "scale": "query.life_time * 1120 < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}})
 
 
+# ---------------- espada curta e machadinha (0.13.48, prefixo cur_) ----------------
+CUR_XIS = h("ffffff fff0ea dfe6e8 c9505a 8a1a28 3a0a14")
+CUR_REI = h("ffffff d8fdff 7ff3ff 28cfe8 1479a8 0c3658")
+
+
+def cur_arma(nome):
+    """o desenho da própria machadinha, numa tela quadrada; some só no último quadro"""
+    im = Image.open(Path(__file__).resolve().parents[2] / f"art/armas/{nome}_frente.png").convert("RGBA")
+    L = max(im.size)
+    q = Image.new("RGBA", (L, L))
+    q.paste(im, ((L - im.width) // 2, (L - im.height) // 2))
+    return [q, Image.new("RGBA", (L, L))]
+
+
+def cur_xis(N=20, T=96, seed=171):
+    """o X que fica no ar (10 quadros, engrossando) e estoura no décimo"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    X, Y = x - T / 2, y - T / 2
+    u, v = (X + Y) / math.sqrt(2), (X - Y) / math.sqrt(2)
+    R = np.hypot(X, Y)
+    ru = rng.random((T // 2, T // 2)).repeat(2, 0).repeat(2, 1)
+    ang, vel = rng.random(46) * 6.283, .35 + rng.random(46) * .65
+    quadros = []
+    for k in range(N - 1):
+        t = max(0, k - 10) / 8
+        larg = 1.6 + .22 * k if k < 10 else 9 * (1 - t) + .8
+        c = np.zeros((T, T))
+        for ao, de_lado in ((u, v), (v, u)):
+            w = larg * np.clip(1 - (ao / (T * .64)) ** 2, 0, 1)
+            d = np.abs(de_lado) / np.maximum(w, .01)
+            pisca = (k < 10) & ((k + (ao // 9).astype(int)) % 4 == 0)          # o brilho corre pelo X enquanto espera
+            c = np.maximum(c, np.where((d < 1) & (np.abs(ao) < T * .64), np.clip(np.where(pisca, .8 - d * .5, 1.02 - d * .62), .05, 1), 0))
+        if k >= 10:
+            c = np.where(ru < t * .9, 0, np.clip(c - t * .35, 0, 1))
+            if k < 13:
+                c = np.maximum(c, np.where(R < (14 - (k - 10) * 3.5) * (1 + .7 * (np.abs(np.cos(np.arctan2(Y, X) * 4)) ** 6)), 1, 0))
+            for a, s in zip(ang, vel):
+                r = 8 + s * 40 * (1 - (1 - t) ** 2)
+                px, py = T / 2 + math.cos(a) * r, T / 2 + math.sin(a) * r
+                c = np.maximum(c, np.where((np.abs(x - px) + np.abs(y - py)) < 3.2 * (1 - t) + .6, max(.08, .9 - t * .7), 0))
+        quadros.append(pinta(c, CUR_XIS))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def cur_impacto(N=8, T=64, seed=172, pal=ACO):
+    """estrela de pancada de desenho animado: pontas longas que abrem e ficam ocas"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    X, Y = (x - T / 2) / (T / 2), (y - T / 2) / (T / 2)
+    r, th = np.hypot(X, Y), (np.arctan2(Y, X) / (2 * np.pi)) % 1
+    n = 11
+    comp = .5 + .5 * rng.random(n)
+    s = th * n
+    i = s.astype(int) % n
+    meio = 1 - np.abs(s % 1 - .5) * 2
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        fora = suave(-.45, .4, t) * (.22 + .78 * comp[i] * meio ** 2.4)
+        dentro = fora * suave(.15, 1.1, t)
+        c = np.where((r < fora) & (r >= dentro), np.clip(1.1 - r / np.maximum(fora, .01) * .55 - t * .45, .05, 1), 0)
+        quadros.append(pinta(c, pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def cur_marca(N=6, W=24, H=32):
+    """a marca do duelo: duas lâminas cruzadas sobre uma ponta virada para o rival; pulsa"""
+    y, x = np.mgrid[0:H, 0:W] + .5
+    X = x - W / 2
+    quadros = []
+    for k in range(N):
+        pulso = math.sin(k / N * 2 * math.pi)
+        seta = (y > 19) & (y < 30) & (np.abs(X) < (30 - y) * .75)
+        cruz = np.zeros((H, W), bool)
+        punho = np.zeros((H, W), bool)
+        for s in (1, -1):
+            u, v = X * s * .6 + (y - 10) * .8, X * s * .8 - (y - 10) * .6
+            cruz |= (np.abs(v) < 1.7) & (u > -11) & (u < 9)
+            punho |= (np.abs(u - 6) < 1.1) & (np.abs(v) < 4)
+        c = np.where(cruz, .86 + .14 * pulso, 0)
+        c = np.where(punho, .5, c)
+        c = np.where(seta, np.where(np.abs(X) < 1.5, 1.0, .6 + .1 * pulso), c)
+        quadros.append(pinta(np.clip(c, 0, 1), SANGUE))
+    return quadros
+
+
+def cur_fantasma(N=16, W=40, H=128, seed=173):
+    """a lâmina inteira do Rei Partido, em cristal ciano: sobe a partir da emenda, segura e se estilhaça"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    X, alt = x - W / 2, H - y                                             # 0 na guarda, H na ponta
+    f = alt / H
+    larg = np.where(f > .78, np.clip((1 - f) / .22, 0, 1) * 13, 13 - 2.5 * np.sin(np.clip(f / .78, 0, 1) * np.pi))
+    larg = larg + ((alt.astype(int) // 5) % 3) * 1.1 * (f < .86)            # gume lascado de cristal
+    d = np.abs(X) / np.maximum(larg, .1)
+    emenda = np.abs(alt - 34 - 4 * np.sign(np.sin(X / 2.3))) < 1.6
+    bloco = rng.random((H // 4, W // 4)).repeat(4, 0).repeat(4, 1)
+    lascas = [(rng.uniform(15, 18) * rng.choice([-1, 1]), rng.uniform(20, 116), rng.uniform(1.5, 3)) for _ in range(12)]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        nasce = suave(0, .3, t + .06)
+        c = np.where(d < 1, np.where(d > .76, .78, np.where(np.abs(X) < 1.6, 1.0, np.where(X < 0, .62, .44))), 0)
+        c = np.where((d < .7) & (((alt + np.abs(X) * 2).astype(int) % 23) < 2), .92, c)       # veios
+        c = np.where((d < 1) & emenda, 1, c)
+        c = np.where((d < 1) & (np.abs(alt - (H + 14) * suave(.25, .65, t)) < 5), 1, c)      # um reflexo sobe
+        for lx, la, r in lascas:
+            c = np.maximum(c, np.where(np.abs(X - lx) / r + np.abs(alt - la - 10 * t) / (r * 2.2) < 1, .8, 0))
+        c = np.where(f > nasce, 0, c)
+        c = np.where(bloco < suave(.66, 1, t) * 1.05, 0, c)
+        quadros.append(pinta(c, CUR_REI))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def cur_corvo():
+    """atlas 80x48: corpo visto de cima (0..32, cabeça no alto) e asa direita (32..80, raiz à esquerda)"""
+    from PIL import ImageDraw
+    esc, med, cla, luz, olho = "#170a2b", "#331663", "#5a2aa6", "#9450e8", "#f7e9ff"
+    a = Image.new("RGBA", (80, 48))
+    D = ImageDraw.Draw(a)
+    D.polygon([(10, 30), (4, 47), (11, 41), (16, 47), (21, 41), (28, 47), (22, 30)], fill=med, outline=luz)  # cauda
+    D.ellipse((8, 13, 23, 36), fill=esc, outline=cla)
+    D.ellipse((10, 6, 21, 18), fill=med, outline=cla)
+    D.polygon([(13, 7), (16, 0), (19, 7)], fill=cla, outline=luz)                                            # bico
+    for ox in (12, 18): D.rectangle((ox, 10, ox + 1, 11), fill=olho)
+    D.line((16, 17, 16, 33), fill=cla)
+    asa = [(32, 12), (50, 4), (68, 6), (79, 11), (71, 16), (78, 22), (67, 23), (72, 31), (61, 28), (62, 37), (52, 30), (48, 40), (42, 31), (32, 34)]
+    D.polygon(asa, fill=med, outline=esc)
+    D.line(asa[:4], fill=luz, width=2)
+    for px, py in ((71, 16), (67, 23), (61, 28), (52, 30), (42, 31)):
+        D.line((36, 15, px, py), fill=esc)
+        D.line((38, 14, px - 4, py - 4), fill=cla)
+    return [a, a.copy(), Image.new("RGBA", (80, 48))]
+
+
+for _m in ("madeira", "pedra", "cobre", "ferro", "ouro", "diamante", "netherite", "corvo"):
+    _q = cur_arma("asa_corvo" if _m == "corvo" else f"machadinha_{_m}")
+    _L = _q[0].width
+    # rola == 0: girando no ar; rola != 0: parada, cravada no alvo
+    EFEITOS[f"cur_machado_{_m}"] = dict(quadros=_q, tam=(_L, _L), dura=44,
+        bones=[RAIZ, {"name": "tomba", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [0, 0, 32]}, plano("gira", 24, _L, pai="tomba"),
+               pe("presa", 20, 20, _L, _L, 90, (0, -10, 0))],
+        anim={"gira": {"rotation": [0, "query.life_time * -1700", 0], "scale": "query.property('fendas:rola') == 0.0 ? 1.0 : 0.0"},
+              "presa": {"rotation": [35, 0, 0], "scale": "query.property('fendas:rola') == 0.0 ? 0.0 : 1.0"}})
+EFEITOS["cur_xis"] = dict(quadros=cur_xis(), tam=(96, 96), dura=20, bones=[RAIZ, pe("a", 58, 58, 96, 96, 0, (0, -29, 0))], anim={"raiz": {"scale": 1.0}})
+EFEITOS["cur_impacto"] = dict(quadros=cur_impacto(), tam=(64, 64), dura=8, bones=[RAIZ, pe("a", 30, 30, 64, 64, 0, (0, -15, 0)), pe("b", 24, 24, 64, 64, 90, (0, -12, 0))],
+                              anim={"raiz": {"scale": "math.lerp(0.6, 1.15, math.min(1.0, query.life_time * 6.0))"}})
+EFEITOS["cur_marca"] = dict(quadros=cur_marca(), tam=(24, 32), dura=244, laco=9, bones=[RAIZ, pe("a", 9, 12, 24, 32, 0, (0, -4, 0)), pe("b", 9, 12, 24, 32, 90, (0, -4, 0))],
+                            anim={"raiz": {"rotation": [0, "query.life_time * 130", 0], "position": [0, "math.sin(query.life_time * 260) * 1.2", 0]}})
+# nasce em pé atrás do golpe e tomba para a frente entre 0,27 s e 0,40 s (112 px = 7 blocos)
+EFEITOS["cur_fantasma"] = dict(quadros=cur_fantasma(), tam=(40, 128), dura=20,
+    bones=[RAIZ, {"name": "tomba", "parent": "raiz", "pivot": [0, 18, 0]}, pe("a", 35, 112, 40, 128, 0, (0, 18, 0), pai="tomba"), pe("b", 35, 112, 40, 128, 90, (0, 18, 0), pai="tomba")],
+    anim={"tomba": {"rotation": ["math.lerp(-16.0, 87.0, math.pow(math.clamp((query.life_time - 0.27) / 0.13, 0.0, 1.0), 2.0))", 0, 0]}})
+
+
+def _asa_uv(s):
+    """asa direita do corvo (s=1) e a espelhada"""
+    return {"up": {"uv": [32 if s > 0 else 80, 48], "uv_size": [48 * s, -48]}}
+
+
+EFEITOS["cur_corvo"] = dict(quadros=cur_corvo(), tam=(80, 48), dura=44, bones=[RAIZ,
+    {"name": "corpo", "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-8, 0, -12], "size": [16, 0, 24], "uv": {"up": {"uv": [32, 48], "uv_size": [-32, -48]}}}]},
+    {"name": "perfil", "parent": "raiz", "pivot": [0, 0, 0], "rotation": [0, 0, 90], "cubes": [{"origin": [-5, 0, -12], "size": [10, 0, 24], "uv": {"up": {"uv": [32, 48], "uv_size": [-32, -48]}}}]}]
+    + [{"name": n, "parent": "raiz", "pivot": [s * 3, 0, 0], "cubes": [{"origin": [3 if s > 0 else -23, 0.3, -10], "size": [20, 0, 20], "uv": _asa_uv(s)}]} for n, s in (("d", 1), ("e", -1))],
+    anim={"d": {"rotation": [0, 0, "math.sin(query.life_time * 1300) * 40"]}, "e": {"rotation": [0, 0, "-math.sin(query.life_time * 1300) * 40"]}})
+EFEITOS["cur_fio_corvo"] = {**EFEITOS["fio_ceu"], "quadros": lua(N=9, arco=190, seed=174, pal=TREVAS, grosso=.3)}
+
+
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(d, indent=1) + "\n")
