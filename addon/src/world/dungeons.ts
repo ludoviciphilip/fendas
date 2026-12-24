@@ -17,6 +17,7 @@ import { registerStructureType, structureSites, forceGenerateStructure } from ".
 import { spawnMob, rewardItems } from "../realm/mobs";
 import { morreRei } from "../boss/rei_sitiado";
 import { morreCapitao } from "../boss/capitao";
+import { morreCleriga } from "../boss/cleriga";
 import { ajustaGrupo } from "../boss/coop";
 import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
@@ -156,6 +157,7 @@ function recolhe(site: BossSite, chefes: Entity[]) {
     fx(e.dimension, "fendas:smoke", { ...e.location, y: e.location.y + 1.2 }, { color: [0.12, 0.1, 0.14, 0.9], count: 26, radius: 1.2, size: 1, speed: 0.7 });
     morreRei(e);
     morreCapitao(e);
+    morreCleriga(e);
     e.remove();
   }
   for (const g of dim().getEntities({ tags: ["fendas_boss_add"], location: site.arena, maxDistance: LUTA_RAIO })) g.remove();
