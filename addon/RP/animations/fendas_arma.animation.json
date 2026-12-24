@@ -382,6 +382,84 @@
      "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
     }
    }
+  },
+  "animation.fendas_arma.cajado_86": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      1.25,
+      2.68,
+      -0.17
+     ],
+     "rotation": [
+      65.07,
+      -46.78,
+      87.12
+     ],
+     "scale": 0.86
+    }
+   }
+  },
+  "animation.fendas_arma.cajado_86_e": {
+   "loop": true,
+   "bones": {
+    "mao_l": {
+     "position": [
+      -17.51,
+      1.6,
+      16.0
+     ],
+     "rotation": [
+      -65.81,
+      27.46,
+      2.7
+     ],
+     "scale": 0.86
+    }
+   }
+  },
+  "animation.fendas_arma.selo_100": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -2.94,
+      2.41,
+      -4.68
+     ],
+     "rotation": [
+      98.35,
+      -54.14,
+      110.02
+     ],
+     "scale": 1.0
+    },
+    "laco": {
+     "scale": 0.0
+    }
+   }
+  },
+  "animation.fendas_arma.selo_100_e": {
+   "loop": true,
+   "bones": {
+    "mao_l": {
+     "position": [
+      -14.91,
+      6.6,
+      13.5
+     ],
+     "rotation": [
+      -14.21,
+      11.3,
+      4.28
+     ],
+     "scale": 1.0
+    },
+    "laco_l": {
+     "scale": 0.0
+    }
+   }
   }
  }
 }

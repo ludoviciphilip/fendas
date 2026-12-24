@@ -21,7 +21,7 @@ def desenha(nome, W=480, H=270):
     B = np.column_stack([face, cima, np.cross(face, cima)]); P = np.array(g.PUNHO)
     im = Image.new("RGB", (W, H), (176, 190, 232)); d = ImageDraw.Draw(im); polys = []
     for b in geo["bones"]:
-        for c in b.get("cubes", []) if b["name"] != "flecha" else []:
+        for c in b.get("cubes", []) if b["name"] not in ("flecha", "laco") and not b["name"].endswith("_l") else []:
             o, s = np.array(c["origin"], float), np.array(c["size"], float)
             v = np.array([[o[0] + s[0] * i, o[1] + s[1] * j, o[2] + s[2] * k] for i in (0, 1) for j in (0, 1) for k in (0, 1)])
             if c.get("rotation"): v = (v - c["pivot"]) @ R(c["rotation"]).T + c["pivot"]
