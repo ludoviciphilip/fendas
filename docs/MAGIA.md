@@ -48,3 +48,41 @@ Aberto em 2026-12-23. Nada daqui está no jogo. **Pedido** = palavra do Luis; **
 3. Realidade, voo, adivinhação.
 4. Necromancia e familiares, com a reação dos povos.
 5. Tempo, vida, ilusão, transmutação. 6. Tecnologia.
+
+# Plano de trabalho da 0.15 (iniciada em 2026-12-24)
+Autorizada pelo Luis no mesmo esquema da 0.14: fazer tudo, anotar as dúvidas e entregar no fim com a lista de testes. Ramo `v15`.
+O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar depois do teste dele. Tecnologia NÃO entra na 0.15.
+
+## Regras de todas as magias
+- Cada domínio tem ataque, defesa e uso fora de luta. Nenhuma magia é só uma cópia mais forte de outra.
+- Um estado por elemento, e estados que reagem entre si, inclusive entre amigos. Chefe reage mais fraco, nunca é travado para sempre.
+- Animação própria de conjuração, efeito em camadas (juntar, soltar, viajar, bater, sobrar) e dano só quando o efeito encosta.
+- Sem círculos no chão, ou bem discretos. Efeito nunca esconde o inimigo; limite de efeitos ao mesmo tempo (cinco pessoas, Switch 2).
+- Textos para jogador: sem ticks, fórmulas ou inglês. Cura sempre em porcentagem da vida.
+- Nada que altere o mundo pode sobrar depois de queda do servidor, nem apagar construção, baú ou bloco com dados.
+- Magias atuais continuam existindo, com os mesmos ids, e passam a usar a base nova.
+
+## Domínios (atributo)
+| Domínio | Magias novas previstas |
+|---|---|
+| Fogo (INT) | cone de labareda, muralha de chamas, brasa que ilumina e derrete |
+| Água (INT) | jato que molha e empurra, bolha que protege e deixa respirar, chuva que apaga fogo e molha a área |
+| Gelo e raio (INT) | trilha de gelo sobre a água, raio que salta entre molhados |
+| Luz (FÉ) e sombra (INT+FÉ) | lança solar, espelho de luz, farol; garra, manto, poço de sombra |
+| Bênçãos (FÉ) e maldições (INT+FÉ) | força, amparo, vigília; peso, silêncio, elo que divide o dano |
+| Realidade (INT) | ponte de mana, mão de mana (mover bloco, criatura ou jogador), flutuar e voar |
+| Adivinhação (INT+FÉ) | fio até o objetivo da missão, olho distante, ler o inimigo |
+| Necromancia (INT+FÉ) | erguer ossos, osso que protege, último suspiro |
+| Familiares (FÉ, um pouco de INT) | conquistados no mundo, um por vez, cada um com bônus para o grupo |
+| Tempo (INT) | lentidão, voltar alguns segundos, apressar |
+| Vida (FÉ) | raízes, dar a própria vida a um amigo, fazer crescer |
+| Ilusão (INT) | cópias, sumir, medo |
+| Transmutação (INT) | pele de pedra, trocar material, arma mudada por um tempo |
+
+## Levas
+1. Base (estados, formas, conjuração) com fogo, água, gelo e raio; realidade (ponte, mão, voo); poções e encantamentos.
+2. Luz, sombra, bênçãos, maldições; necromancia, familiares e a reação dos povos; tempo, vida, ilusão, transmutação, adivinhação.
+3. Cajados e selos novos (concept aprovado pelo Luis antes do modelo), animações por domínio, lojas e onde cada magia é encontrada, equilíbrio.
+
+## Dúvidas para o Luis
+(anotar aqui durante a produção)
