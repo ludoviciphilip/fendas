@@ -26,6 +26,17 @@
         "move": "animation.fendas.capitao_bandido.move",
         "recovery_spin": "animation.fendas.capitao_bandido.recovery_spin",
         "recovery_charge": "animation.fendas.capitao_bandido.recovery_charge",
+        "windup_combo": "animation.fendas.capitao_bandido.windup_combo",
+        "attack_combo": "animation.fendas.capitao_bandido.attack_combo",
+        "windup_finta": "animation.fendas.capitao_bandido.windup_finta",
+        "attack_finta": "animation.fendas.capitao_bandido.attack_finta",
+        "recuo": "animation.fendas.capitao_bandido.recuo",
+        "windup_areia": "animation.fendas.capitao_bandido.windup_areia",
+        "attack_areia": "animation.fendas.capitao_bandido.attack_areia",
+        "assobio": "animation.fendas.capitao_bandido.assobio",
+        "punhal": "animation.fendas.capitao_bandido.punhal",
+        "ofegante": "animation.fendas.capitao_bandido.ofegante",
+        "aparar": "animation.fendas.capitao_bandido.aparar",
         "acao": "controller.animation.capitao_bandido.acao"
       },
       "scripts": {

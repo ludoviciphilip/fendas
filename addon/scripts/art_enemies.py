@@ -792,7 +792,9 @@ def build_capitao_bandido():
             "root": {"position": (0, -3, 0)}}, 1.2),
     }
     acao_map = {1: "windup_spin", 2: "attack_spin", 3: "windup_charge", 4: "attack_charge",
-                5: "hit", 6: "death", 7: "enrage", 8: "recovery_spin", 9: "recovery_charge"}
+                5: "hit", 6: "death", 7: "enrage", 8: "recovery_spin", 9: "recovery_charge",
+                10: "windup_combo", 11: "attack_combo", 12: "windup_finta", 13: "attack_finta", 14: "recuo",
+                15: "windup_areia", 16: "attack_areia", 17: "assobio", 18: "punhal", 19: "ofegante", 20: "aparar"}
     write_entity_full("capitao_bandido", geo, atlas, idle_move, actions, acao_map,
                        spawn_egg=("#7a5c38", "#a82c2c"))
 
@@ -826,7 +828,7 @@ def build_capitao_bandido():
     }
     write_bp("capitao_bandido", comps, {
         "properties": {
-            "fendas:acao": {"type": "int", "range": [0, 9], "default": 0, "client_sync": True},
+            "fendas:acao": {"type": "int", "range": [0, 20], "default": 0, "client_sync": True},
             "fendas:fase": {"type": "int", "range": [0, 1], "default": 0, "client_sync": True},
         },
         "events": {"fendas:enrage": {"set_property": {"fendas:fase": 1}}},
