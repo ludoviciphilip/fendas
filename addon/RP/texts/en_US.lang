@@ -262,3 +262,5 @@ entity.fendas:vfx_vaga.name=Vfx Vaga
 item.spawn_egg.entity.fendas:vfx_vaga.name=Invocar Vfx Vaga
 entity.fendas:zangao_celestial.name=Zangão Celestial
 item.spawn_egg.entity.fendas:zangao_celestial.name=Invocar Zangão Celestial
+entity.fendas:selo_ritual.name=Selo do Ritual
+item.spawn_egg.entity.fendas:selo_ritual.name=Invocar Selo do Ritual

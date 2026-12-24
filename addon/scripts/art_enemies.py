@@ -1055,7 +1055,10 @@ def build_cleriga_corrompida():
                                    "mantoC": {"rotation": (60, 0, 0)}, "root": {"position": (0, -10, 0)}}, 1.5),
     }
     acao_map = {1: "windup_spikes", 2: "attack_spikes", 3: "windup_summon", 4: "cast_summon",
-                5: "windup_lance", 6: "attack_lance", 7: "hit", 8: "death"}
+                5: "windup_lance", 6: "attack_lance", 7: "hit", 8: "death",
+                # luta grande (clipes só no Blockbench): ritual, varrida, sumiço, chuva, correntes, grito e lanças
+                9: "ritual", 10: "ritual_quebra", 11: "ofegante", 12: "windup_varre", 13: "varre", 14: "some", 15: "surge",
+                16: "windup_chuva", 17: "chuva", 18: "windup_correntes", 19: "correntes", 20: "grito", 21: "lanca_dupla"}
     write_entity_full("cleriga_corrompida", geo, atlas, idle_move, actions, acao_map,
                        spawn_egg=("#2c2032", "#d850ff"))
 
@@ -1079,9 +1082,41 @@ def build_cleriga_corrompida():
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "cleriga_corrompida", "fendas_miniboss"]},
         "minecraft:boss": {"should_darken_sky": False, "hud_range": 55},
     }
-    write_bp("cleriga_corrompida", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 8], "default": 0, "client_sync": True}}})
+    write_bp("cleriga_corrompida", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 21], "default": 0, "client_sync": True}}})
     print(f"cleriga_corrompida: {geo.cube_count} cubos")
     return geo.cube_count
+
+
+# ======================================================== Selo do ritual da Clériga
+def build_selo_ritual():
+    """Pedra flutuante que sustenta o ritual. Modelo e clipes: art/blockbench/build_selo_ritual.py."""
+    geo = Geo("geometry.fendas.selo_ritual", 2, 2, (0, 0.8, 0))
+    write_entity_full("selo_ritual", geo, Atlas(with_glow=True), {"idle": {}}, {}, {1: "hit", 2: "quebra"},
+                      spawn_egg=("#2c2548", "#b04cff"))
+    # morrer também quebra, mesmo que o script não mude a ação
+    ctrl = RP / "animation_controllers" / "selo_ritual.ac.json"
+    doc = json.loads(ctrl.read_text())
+    states = doc["animation_controllers"]["controller.animation.selo_ritual.acao"]["states"]
+    for nome, estado in states.items():
+        if nome != "ac_2":
+            estado["transitions"].insert(0, {"ac_2": "!query.is_alive"})
+    states["ac_2"]["transitions"] = [{"default": "query.is_alive && query.property('fendas:acao') == 0"},
+                                     {"ac_1": "query.is_alive && query.property('fendas:acao') == 1"}]
+    w(ctrl, doc)
+
+    write_bp("selo_ritual", {
+        "minecraft:health": {"value": 20, "max": 20},
+        "minecraft:collision_box": {"width": 0.9, "height": 1.4},
+        "minecraft:physics": {"has_gravity": False},
+        "minecraft:movement": {"value": 0.0},
+        "minecraft:knockback_resistance": {"value": 1.0},
+        "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+        "minecraft:persistent": {},
+        "minecraft:loot": {"table": LOOT_EMPTY_PATH},
+        "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "fendas_selo"]},
+    }, {"properties": {"fendas:acao": {"type": "int", "range": [0, 2], "default": 0, "client_sync": True}}})
+    print("selo_ritual: ok")
+    return 26
 
 
 # ======================================================== 7) ALCATEIA SOMBRA
@@ -1613,6 +1648,7 @@ if __name__ == "__main__":
     counts["cultista_iniciado"] = build_cultista_iniciado()
     counts["fanatico_adaga"] = build_fanatico_adaga()
     counts["cleriga_corrompida"] = build_cleriga_corrompida()
+    counts["selo_ritual"] = build_selo_ritual()
     counts["alcateia_sombra"] = build_alcateia_sombra()
     counts["verme_dunas"] = build_verme_dunas()
     counts["urso_musgo"] = build_urso_musgo()

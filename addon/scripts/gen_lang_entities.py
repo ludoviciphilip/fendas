@@ -12,7 +12,8 @@ names = {}
 src = SRC.read_text(encoding="utf-8") + (SRC.parent.parent / "world" / "dissidentes_dados.ts").read_text(encoding="utf-8")
 for m in re.finditer(r'name:\s*"([^"]+)"\s*,\s*type:\s*"(fendas:[a-z_0-9]+)"', src):
     names.setdefault(m.group(2), m.group(1))
-EXTRA = {"fendas:npc": "Morador", "fendas:zefira": "Zéfira, a Rainha da Tempestade"}
+EXTRA = {"fendas:npc": "Morador", "fendas:zefira": "Zéfira, a Rainha da Tempestade",
+         "fendas:selo_ritual": "Selo do Ritual"}
 
 ids = []
 for f in sorted((ROOT / "BP" / "entities").glob("*.json")):
