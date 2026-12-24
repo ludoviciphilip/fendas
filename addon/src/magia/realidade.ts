@@ -10,7 +10,7 @@ import { Forma, contem, nevoaTeste } from "../boss/nevoa";
 import { SKILLS } from "../build/memory";
 import { catalystFor } from "../build/scaling";
 import { ABILITIES, Ability, potencia } from "../classes/abilities";
-import { playAct, playHold, actNow } from "../combat/anim";
+import { playAct, playHold, actNow, noAr as noCeu } from "../combat/anim";
 import { cliqueHooks, hurtHooks } from "../combat/combat";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, maxSt, spendSt } from "../combat/state";
@@ -739,8 +739,16 @@ const voos = new Map<string, NoAr>();
 const pesado = (p: Player) => now() < (arTeste.pesados.get(p.id)?.ate ?? 0);
 const lim = (x: number, m: number) => Math.max(-m, Math.min(m, x));
 
-/** clipes previstos (voo_paira, voo_frente, voo_rapido, voo_para): sem o clipe o jogo não toca nada */
+/** posturas do voo (scripts/voo_anims.py); no chão o corpo volta à passada normal */
 function clipe(p: Player, V: NoAr, nome: string) {
+  if (p.isOnGround) {
+    if (noCeu.delete(p.id)) playHold(p, "none");
+    V.clipe = "";
+    return;
+  }
+  noCeu.add(p.id);
+  // golpe ou conjuração no mesmo canal: a postura volta assim que ele acabar
+  if (now() < (actNow.get(p.id)?.until ?? 0)) V.repor = 0;
   if (V.clipe !== nome) {
     const parou = nome === "voo_paira" && (V.clipe === "voo_frente" || V.clipe === "voo_rapido");
     V.clipe = nome;
@@ -763,7 +771,7 @@ function flutua(p: Player, V: NoAr, passou: number) {
   if (!lenta || lenta.duration < 12) p.addEffect("slow_falling", 40, { amplifier: 0, showParticles: false });
   // pular segurado no ar = pairar; agachado desce
   if (!pesado(p) && c.pulo && !c.agacha && !p.isOnGround && v.y < 0.02) p.applyImpulse({ x: -v.x * 0.02, y: lim(-v.y * 0.8 + 0.01, 0.12), z: -v.z * 0.02 });
-  if (!p.isOnGround) clipe(p, V, "voo_paira");
+  clipe(p, V, "voo_paira");
   if (passou % 8 === 0 && !p.isOnGround) fx(p.dimension, "fendas:mote", p.location, { color: MANA, count: 4, radius: 0.5, speed: 0.4 });
 }
 
@@ -824,6 +832,7 @@ function fimDoAr(p: Player, motivo: Fim) {
   const id = p.id;
   voos.delete(id);
   comandos.delete(id);
+  noCeu.delete(id);
   if (!p.isValid || motivo === "morte") return;
   p.removeEffect("levitation");
   playHold(p, "none");

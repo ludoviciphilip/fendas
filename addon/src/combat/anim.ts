@@ -144,6 +144,8 @@ export function playAct(e: Entity, name: ActName | string) {
     e.runCommand(`playanimation @s animation.fendas.${clipeDe(e, name)} none 0.12 "query.any_animation_finished" fendas_act`);
   } catch {}
 }
+/** quem está no ar pelo voo mágico: a postura da arma não toma o canal da de voo (weaponfx) */
+export const noAr = new Set<string>();
 /** postura em loop no mesmo canal (substituída por qualquer golpe; volta depois dele) */
 export function playHold(p: Player, name: string) {
   if (!isAnimEnabled(p)) return;
