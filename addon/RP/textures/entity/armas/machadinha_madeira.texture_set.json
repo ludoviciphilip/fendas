@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "machadinha_madeira",
+  "metalness_emissive_roughness": "machadinha_madeira_mer"
+ }
+}

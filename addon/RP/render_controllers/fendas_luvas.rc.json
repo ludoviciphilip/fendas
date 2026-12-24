@@ -1,0 +1,104 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.luvas_madeira": {
+   "geometry": "Geometry.luvas_madeira",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_luvas_madeira"
+   ]
+  },
+  "controller.render.luvas_pedra": {
+   "geometry": "Geometry.luvas_pedra",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_luvas_pedra"
+   ]
+  },
+  "controller.render.luvas_cobre": {
+   "geometry": "Geometry.luvas_cobre",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_luvas_cobre"
+   ]
+  },
+  "controller.render.luvas_ferro": {
+   "geometry": "Geometry.luvas_ferro",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_luvas_ferro"
+   ]
+  },
+  "controller.render.luvas_ouro": {
+   "geometry": "Geometry.luvas_ouro",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_luvas_ouro"
+   ]
+  },
+  "controller.render.luvas_diamante": {
+   "geometry": "Geometry.luvas_diamante",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_luvas_diamante"
+   ]
+  },
+  "controller.render.luvas_netherite": {
+   "geometry": "Geometry.luvas_netherite",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_luvas_netherite"
+   ]
+  },
+  "controller.render.luvas_pistao": {
+   "geometry": "Geometry.luvas_pistao",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_luvas_pistao"
+   ]
+  },
+  "controller.render.luvas_pistao_luz": {
+   "geometry": "Geometry.luvas_pistao",
+   "materials": [
+    {
+     "*": "Material.fendas_luva_luz"
+    }
+   ],
+   "textures": [
+    "Texture.fendas_luvas_pistao_glow"
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "asa_corvo",
+  "metalness_emissive_roughness": "asa_corvo_mer"
+ }
+}

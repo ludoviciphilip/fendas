@@ -9,7 +9,8 @@
     "animated": "player_animated",
     "spectator": "player_spectator",
     "fendas_blend": "entity_alphablend",
-    "arm_luz": "entity_emissive_alpha"
+    "arm_luz": "entity_emissive_alpha",
+    "fendas_luva_luz": "entity_emissive_alpha"
    },
    "textures": {
     "default": "textures/entity/steve",
@@ -132,10 +133,15 @@
     "cab_ondulado_rosa": "textures/entity/cabelos/ondulado_rosa",
     "cab_ondulado_lilas": "textures/entity/cabelos/ondulado_lilas",
     "cab_ondulado_verde": "textures/entity/cabelos/ondulado_verde",
-    "aur_catedral": "textures/entity/aureolas/catedral",
-    "aur_catedral_f": "textures/entity/aureolas/catedral_f",
-    "aur_sol_morto": "textures/entity/aureolas/sol_morto",
-    "aur_sol_morto_f": "textures/entity/aureolas/sol_morto_f"
+    "fendas_luvas_madeira": "textures/entity/luvas/luvas_madeira",
+    "fendas_luvas_pedra": "textures/entity/luvas/luvas_pedra",
+    "fendas_luvas_cobre": "textures/entity/luvas/luvas_cobre",
+    "fendas_luvas_ferro": "textures/entity/luvas/luvas_ferro",
+    "fendas_luvas_ouro": "textures/entity/luvas/luvas_ouro",
+    "fendas_luvas_diamante": "textures/entity/luvas/luvas_diamante",
+    "fendas_luvas_netherite": "textures/entity/luvas/luvas_netherite",
+    "fendas_luvas_pistao": "textures/entity/luvas/luvas_pistao",
+    "fendas_luvas_pistao_glow": "textures/entity/luvas/luvas_pistao_glow"
    },
    "geometry": {
     "default": "geometry.humanoid.custom",
@@ -267,10 +273,14 @@
     "arm_pistoleiro_f_elmo_cab": "geometry.fendas.arm_pistoleiro_f_elmo_cab",
     "arm_rei_sitiado_f_elmo_cab": "geometry.fendas.arm_rei_sitiado_f_elmo_cab",
     "arm_rei_sitiado_2_f_elmo_cab": "geometry.fendas.arm_rei_sitiado_2_f_elmo_cab",
-    "aur_catedral": "geometry.fendas.aur_catedral",
-    "aur_catedral_f": "geometry.fendas.aur_catedral_f",
-    "aur_sol_morto": "geometry.fendas.aur_sol_morto",
-    "aur_sol_morto_f": "geometry.fendas.aur_sol_morto_f"
+    "luvas_madeira": "geometry.fendas.luvas_madeira",
+    "luvas_pedra": "geometry.fendas.luvas_pedra",
+    "luvas_cobre": "geometry.fendas.luvas_cobre",
+    "luvas_ferro": "geometry.fendas.luvas_ferro",
+    "luvas_ouro": "geometry.fendas.luvas_ouro",
+    "luvas_diamante": "geometry.fendas.luvas_diamante",
+    "luvas_netherite": "geometry.fendas.luvas_netherite",
+    "luvas_pistao": "geometry.fendas.luvas_pistao"
    },
    "scripts": {
     "scale": "0.9375",
@@ -419,16 +429,7 @@
       "fendas_cabelo_ondulado": "!variable.is_first_person && query.property('fendas:cabelo') == 8"
      },
      {
-      "fendas_aur_catedral": "!variable.is_first_person && query.property('fendas:arm_elmo') == 12"
-     },
-     {
-      "fendas_aur_catedral_f": "!variable.is_first_person && query.property('fendas:arm_elmo') == 20"
-     },
-     {
-      "fendas_aur_sol_morto": "!variable.is_first_person && query.property('fendas:arm_elmo') == 10"
-     },
-     {
-      "fendas_aur_sol_morto_f": "!variable.is_first_person && query.property('fendas:arm_elmo') == 19"
+      "fendas_luva_mao": "!variable.is_first_person && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_madeira', 'fendas:luvas_pedra', 'fendas:luvas_cobre', 'fendas:luvas_ferro', 'fendas:luvas_ouro', 'fendas:luvas_diamante', 'fendas:luvas_netherite', 'fendas:luvas_pistao')"
      }
     ],
     "variables": {
@@ -536,10 +537,7 @@
     "fendas_cabelo_chanel": "animation.fendas.cabelo_chanel",
     "fendas_cabelo_raspado": "animation.fendas.cabelo_raspado",
     "fendas_cabelo_ondulado": "animation.fendas.cabelo_ondulado",
-    "fendas_aur_catedral": "animation.fendas.aur_catedral",
-    "fendas_aur_catedral_f": "animation.fendas.aur_catedral_f",
-    "fendas_aur_sol_morto": "animation.fendas.aur_sol_morto",
-    "fendas_aur_sol_morto_f": "animation.fendas.aur_sol_morto_f"
+    "fendas_luva_mao": "animation.fendas.luva_mao"
    },
    "render_controllers": [
     {
@@ -588,16 +586,31 @@
      "controller.render.fendas_cabelo": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:cabelo') > 0 && (query.property('fendas:arm_elmo') == 0 || query.property('fendas:arm_elmo') == 17 || query.property('fendas:arm_elmo') == 18 || query.property('fendas:arm_elmo') == 19 || query.property('fendas:arm_elmo') == 20 || query.property('fendas:arm_elmo') == 21 || query.property('fendas:arm_elmo') == 22 || query.property('fendas:arm_elmo') == 24 || query.property('fendas:arm_elmo') == 26 || query.property('fendas:arm_elmo') == 27)"
     },
     {
-     "controller.render.fendas_aur_catedral": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') == 12"
+     "controller.render.luvas_madeira": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_madeira')"
     },
     {
-     "controller.render.fendas_aur_catedral_f": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') == 20"
+     "controller.render.luvas_pedra": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_pedra')"
     },
     {
-     "controller.render.fendas_aur_sol_morto": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') == 10"
+     "controller.render.luvas_cobre": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_cobre')"
     },
     {
-     "controller.render.fendas_aur_sol_morto_f": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_elmo') == 19"
+     "controller.render.luvas_ferro": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_ferro')"
+    },
+    {
+     "controller.render.luvas_ouro": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_ouro')"
+    },
+    {
+     "controller.render.luvas_diamante": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_diamante')"
+    },
+    {
+     "controller.render.luvas_netherite": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_netherite')"
+    },
+    {
+     "controller.render.luvas_pistao": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_pistao')"
+    },
+    {
+     "controller.render.luvas_pistao_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_pistao')"
     }
    ],
    "enable_attachables": true

@@ -1,0 +1,36 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:luvas_madeira",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint"
+   },
+   "textures": {
+    "default": "textures/entity/luvas/luvas_madeira",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.fendas.luvas_madeira_1"
+   },
+   "animations": {
+    "primeira": "animation.fendas_luva.primeira",
+    "corpo": "animation.fendas_luva.corpo"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     {
+      "corpo": "context.is_first_person == 0.0"
+     }
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default"
+   ]
+  }
+ }
+}

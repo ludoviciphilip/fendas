@@ -1,0 +1,108 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas.luva_mao": {
+   "loop": true,
+   "bones": {
+    "luva_d1_r": {
+     "rotation": [
+      -4,
+      0,
+      0
+     ]
+    },
+    "luva_d1_l": {
+     "rotation": [
+      -4,
+      0,
+      0
+     ]
+    },
+    "luva_d2_r": {
+     "rotation": [
+      -26,
+      0,
+      0
+     ]
+    },
+    "luva_d2_l": {
+     "rotation": [
+      -26,
+      0,
+      0
+     ]
+    },
+    "luva_d3_r": {
+     "rotation": [
+      -44,
+      0,
+      0
+     ]
+    },
+    "luva_d3_l": {
+     "rotation": [
+      -44,
+      0,
+      0
+     ]
+    },
+    "luva_pol_r": {
+     "rotation": [
+      -10,
+      0,
+      0
+     ]
+    },
+    "luva_pol_l": {
+     "rotation": [
+      -10,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas_luva.primeira": {
+   "loop": true,
+   "bones": {
+    "luva1_r": {
+     "position": [
+      3.65,
+      4.98,
+      -1.54
+     ],
+     "rotation": [
+      -57.13,
+      54.07,
+      -89.9
+     ],
+     "scale": 0.8
+    },
+    "luva1_l": {
+     "position": [
+      -2.72,
+      10.52,
+      -14.28
+     ],
+     "rotation": [
+      8.25,
+      55.36,
+      -10.83
+     ],
+     "scale": 0.8
+    }
+   }
+  },
+  "animation.fendas_luva.corpo": {
+   "loop": true,
+   "bones": {
+    "luva1_r": {
+     "scale": 0.0
+    },
+    "luva1_l": {
+     "scale": 0.0
+    }
+   }
+  }
+ }
+}

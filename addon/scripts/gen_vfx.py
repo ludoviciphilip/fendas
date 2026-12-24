@@ -1006,6 +1006,35 @@ def cur_impacto(N=8, T=64, seed=172, pal=ACO):
         fora = suave(-.45, .4, t) * (.22 + .78 * comp[i] * meio ** 2.4)
         dentro = fora * suave(.15, 1.1, t)
         c = np.where((r < fora) & (r >= dentro), np.clip(1.1 - r / np.maximum(fora, .01) * .55 - t * .45, .05, 1), 0)
+# Luvas de combate (0.13.48): impactos desenhados em aço e terra; o Pistão em latão, vapor branco e ciano
+LATAO = h("fff8df ffe09a dca74a a8752c 6e4a20 3a2812")
+VAPOR = h("ffffff eef6f8 d3e3e8 adc4cc 86a0aa 5f7780")
+CIANO = h("ffffff dffcff 8ef2ff 35d6ee 1892b8 0e4f6e")
+
+
+def luv_estouro(N=8, T=64, pal=ACO, seed=201, pontas=11):
+    """impacto de soco de anime: clarão em estrela de pontas desiguais, anel que foge e estilhaços"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = (x - T / 2) / (T / 2), (y - T / 2) / (T / 2)
+    raio, ang = np.hypot(dx, dy), (np.arctan2(dy, dx) / (2 * np.pi)) % 1
+    s = (ang * pontas + .35 * np.sin(ang * 2 * np.pi * 3)) % pontas
+    i = s.astype(int) % pontas
+    meio = np.abs(s % 1 - .5) * 2
+    comp = .55 + .45 * rng.random(pontas)
+    comp[rng.integers(0, pontas, 3)] = 1.0
+    corta = np.kron(rng.random((T // 2, T // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        abre = .45 + .53 * suave(0, .4, t)
+        oco = .82 * suave(.12, .8, t)
+        ponta = comp[i] * abre
+        dentro = (raio < .16 + ponta * np.clip(1 - meio * 1.35, 0, 1) ** 1.7) & (raio >= oco)
+        c = np.where(dentro, np.clip(1.12 - raio * .75 - suave(.4, 1, t) * .45, .05, 1), 0)
+        anel = (np.abs(raio - (.3 + .62 * suave(0, .8, t))) < .06 * (1 - t) + .012) & (corta > t * .8)
+        c = np.where(anel, np.maximum(c, .8 - t * .4), c)
+        c = np.where(corta < suave(.55, 1, t) * .95, 0, c)
         quadros.append(pinta(c, pal))
     return quadros + [Image.new("RGBA", (T, T))]
 
@@ -1111,6 +1140,137 @@ EFEITOS["cur_corvo"] = dict(quadros=cur_corvo(), tam=(80, 48), dura=44, bones=[R
     + [{"name": n, "parent": "raiz", "pivot": [s * 3, 0, 0], "cubes": [{"origin": [3 if s > 0 else -23, 0.3, -10], "size": [20, 0, 20], "uv": _asa_uv(s)}]} for n, s in (("d", 1), ("e", -1))],
     anim={"d": {"rotation": [0, 0, "math.sin(query.life_time * 1300) * 40"]}, "e": {"rotation": [0, 0, "-math.sin(query.life_time * 1300) * 40"]}})
 EFEITOS["cur_fio_corvo"] = {**EFEITOS["fio_ceu"], "quadros": lua(N=9, arco=190, seed=174, pal=TREVAS, grosso=.3)}
+def luv_argola(N=9, T=96, pal=ACO, fio=None, seed=202):
+    """anel de pressão visto de frente: abre, engrossa e se parte em arcos"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = (x - T / 2) / (T / 2), (y - T / 2) / (T / 2)
+    raio, ang = np.hypot(dx, dy), (np.arctan2(dy, dx) / (2 * np.pi)) % 1
+    arco = rng.random(36)[(ang * 36).astype(int) % 36]
+    ondula = .018 * np.sin(ang * 2 * np.pi * 9)
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        R = .35 + .6 * (1 - (1 - t) ** 2.2)
+        larg = .15 * (1 - t) + .03
+        d = R + ondula - raio
+        vivo = (d >= 0) & (d < larg) & (arco > suave(.35, 1, t) * .9)
+        im = np.asarray(pinta(np.where(vivo, np.clip(1.05 - d / larg * .65 - t * .25, .05, 1), 0), pal)).copy()
+        if fio is not None:      # segundo anel, fino, por dentro
+            f = (np.abs(raio - R * .68) < .022) & (arco > .25 + t * .6)
+            im[f] = (*fio[2 if t < .5 else 3], 255)
+        quadros.append(Image.fromarray(im))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def luv_nuvem(N=10, T=64, seed=203):
+    """baforada de vapor: bolhas que incham, sobem e se desmancham, com contorno azulado"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    bolhas = [(rng.uniform(-13, 13), rng.uniform(-9, 11), rng.uniform(7, 13)) for _ in range(9)]
+    corta = np.kron(rng.random((T // 2, T // 2)), np.ones((2, 2)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        cresce_ = .5 + .65 * suave(0, .7, t)
+        c = np.zeros((T, T))
+        for bx, by, r in bolhas:
+            cx, cy, R = T / 2 + bx * cresce_, T / 2 + by * cresce_ - 8 * t, r * cresce_ * (1 - .45 * suave(.6, 1, t))
+            d = np.hypot(x - cx, y - cy) / R
+            luz = np.hypot(x - cx + R * .25, y - cy + R * .35) / R
+            c = np.where(d < 1, np.where(d > .82, .3, np.clip(1.08 - luz * .55, .4, 1)), c)
+        c = np.where(corta < suave(.45, 1, t) * 1.02, 0, c)
+        quadros.append(pinta(c, VAPOR))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def luv_roda(N=14, T=64, seed=204):
+    """engrenagem de latão com o miolo ciano que cresce"""
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = x - T / 2, y - T / 2
+    raio, ang = np.hypot(dx, dy), np.arctan2(dy, dx)
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        dente = np.where(((ang * 10 / (2 * np.pi)) % 1) < .55, 30.0, 24.0)
+        furo = (raio > 13) & (raio < 19) & (np.abs(np.sin(ang * 3)) > .45)
+        corpo = (raio < dente) & (raio > 9) & ~furo
+        c = np.where(corpo, np.clip(.62 - dx / 90 - dy / 70 + np.where(np.abs(raio - 22) < 1.2, .3, 0), .1, 1), 0)
+        c = np.where(corpo & (raio > dente - 1.6), .9, c)
+        im = np.asarray(pinta(c, LATAO)).copy()
+        miolo = 4 + 9 * suave(0, .9, t)
+        brilho = np.asarray(pinta(np.where(raio < miolo, np.clip(1.15 - raio / miolo * .7, .1, 1), np.where((np.abs(raio - miolo - 4) < 1) & (((ang * 6 / np.pi + k) % 2) < 1), .55 * t + .1, 0)), CIANO))
+        im[brilho[..., 3] > 0] = brilho[brilho[..., 3] > 0]
+        quadros.append(Image.fromarray(im))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def luv_parede_pedra(N=10, W=80, H=48, seed=205):
+    """crista da onda de tremor: dentes de rocha que rompem o chão e desabam, com poeira no pé"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    alt = H - y
+    nos = np.linspace(0, W, 12)
+    picos = rng.uniform(.45, 1.0, 12) * np.sin(np.linspace(.35, np.pi - .35, 12))
+    picos[1::2] *= .5
+    perfil = np.interp(x, nos, picos) * (H - 4)
+    bloco = np.kron(rng.random((H // 4, W // 4)), np.ones((4, 4)))
+    grao = rng.random((H, W))
+    pedra = np.array(h("c9b08a a08566 7a634b 564536 392d24"), np.uint8)
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        topo = perfil * suave(-.15, .28, t) * (1 - .7 * suave(.55, 1, t))
+        d = topo - alt
+        dentro = d > 0
+        tom = np.clip((1.2 + (x % 13) / 6 + grao * 1.1 + (1 - alt / H)).astype(int), 0, 4)
+        tom = np.where(d < 2.2, 0, tom)
+        im = np.zeros((H, W, 4), np.uint8)
+        im[..., :3] = pedra[tom]
+        im[..., 3] = np.where(dentro & (bloco > suave(.55, 1, t) * 1.05), 255, 0)
+        po = (alt < 9 + 7 * t + 3 * np.sin(x / 5 + k)) & (grao < .8 - t * .7)
+        im[po] = (*TERRA[1 if t < .4 else 2], 255)
+        im[im[..., 3] == 0] = 0
+        quadros.append(Image.fromarray(im))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+def luv_placas(N=10, W=128, H=24, seed=206):
+    """cinta de placas de aço rebitadas, para o aro da couraça"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    u = (x % 16) / 16
+    borda = 4 + 7 * np.abs(u - .5)                                      # placas em ponta
+    placa = (y > borda * .6) & (y < H - borda * .6) & (np.abs(u - .5) < .44)
+    rebite = np.hypot((u - .5) * 16, y - H / 2) < 2
+    corta = np.kron(rng.random((H // 4, W // 4)), np.ones((4, 4)))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        brilho = np.exp(-(((x / W - t * 1.3) % 1) - .15) ** 2 / .004)     # um reflexo corre pelas placas
+        c = np.where(placa, np.clip(.62 - (y - H / 2) / 55 + brilho * .45 - np.abs(u - .5) * .3, .12, 1), 0)
+        c = np.where(placa & ((y < borda * .6 + 1.6) | rebite), .92, c)
+        c = np.where(corta < suave(.6, 1, t) * 1.05, 0, c)
+        quadros.append(pinta(c, ACO))
+    return quadros + [Image.new("RGBA", (W, H))]
+
+
+_frente = {"rotation": [0, 0, "query.property('fendas:rola')"], "scale": "math.lerp(0.6, 1.05, math.min(1.0, query.life_time * 7.0))"}
+for _n, _p, _s in (("impacto", ACO, 201), ("impacto_vapor", CIANO, 211)):
+    # duas estrelas cruzadas: a da frente para quem bate, a de lado para quem vê de fora
+    EFEITOS[f"luv_{_n}"] = dict(quadros=luv_estouro(pal=_p, seed=_s), tam=(64, 64), dura=7, bones=[RAIZ, pe("a", 28, 28, 64, 64, 0, (0, -14, 0)), pe("b", 22, 22, 64, 64, 90, (0, -11, 0))], anim={"raiz": _frente})
+for _n, _p, _f, _s in (("argola", ACO, None, 202), ("argola_vapor", LATAO, CIANO, 212)):
+    EFEITOS[f"luv_{_n}"] = dict(quadros=luv_argola(pal=_p, fio=_f, seed=_s), tam=(96, 96), dura=9, bones=[RAIZ, pe("a", 44, 44, 96, 96, 0, (0, -22, 0))],
+                                anim={"raiz": {"scale": "math.lerp(0.5, 1.1, math.min(1.0, query.life_time * 3.0))"}})
+EFEITOS["luv_vapor"] = dict(quadros=luv_nuvem(), tam=(64, 64), dura=12, bones=[RAIZ] + [pe(f"p{i}", 24, 24, 64, 64, i * 60, (0, -12, 0)) for i in range(3)],
+                            anim={"raiz": {"position": [0, "query.life_time * 12", 0]}})
+EFEITOS["luv_jato_vapor"] = {**EFEITOS["jato"], "quadros": jato(pal=VAPOR, seed=207), "dura": 11}
+EFEITOS["luv_engrenagem"] = dict(quadros=luv_roda(), tam=(64, 64), dura=22, bones=[RAIZ, {"name": "gira", "parent": "raiz", "pivot": [0, 0, 0]}, pe("a", 14, 14, 64, 64, 0, (0, -7, 0), pai="gira")],
+                                 anim={"raiz": {"scale": "math.lerp(0.55, 1.1, math.min(1.0, query.life_time))"}, "gira": {"rotation": [0, 0, "query.life_time * query.life_time * 620"]}})
+EFEITOS["luv_crista"] = dict(quadros=luv_parede_pedra(), tam=(80, 48), dura=11, bones=[RAIZ, pe("a", 46, 27, 80, 48, 0, (0, -1, 0)), pe("b", 34, 20, 80, 48, 0, (0, -1, -6), (-14, 0, 0))], anim={"raiz": {"scale": 1.0}})
+EFEITOS["luv_ascende"] = {**EFEITOS["pilar_ceu"], "quadros": coluna(pal=ACO, seed=208)}
+EFEITOS["luv_couraca"] = dict(quadros=luv_placas(), tam=(128, 24), dura=14, bones=[RAIZ, aro("a", 11, 6, 3, 128, 24, 8, "raiz"), aro("b", 12.5, 6, 12, 128, 24, 8, "raiz")],
+                              anim={"raiz": {"scale": "math.lerp(1.5, 1.0, math.min(1.0, query.life_time * 6.0))"}, "a": giro(140), "b": giro(-140)})
 
 
 def grava(p, d):
