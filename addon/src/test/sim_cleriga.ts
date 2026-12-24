@@ -206,7 +206,16 @@ async function run() {
       cleTeste.semPulso = true;
       await wait(70);
       F.length = 0;
-      const volta = anda();
+      // de lado em relação ao SELO que mira: andar em volta dela às vezes leva direto para ele
+      let mirando = "";
+      const volta = system.runInterval(() => {
+        mirando = L.rit?.alvos.get(p.id) ?? mirando;
+        const q = L.rit?.selos.find((x) => x.id === mirando);
+        if (!q?.isValid) return;
+        const dq = distXZ(p.location, q.location);
+        const a = Math.atan2(p.location.z - q.location.z, p.location.x - q.location.x) + PASSO / dq;
+        p.teleport({ x: q.location.x + Math.cos(a) * dq, y: Y, z: q.location.z + Math.sin(a) * dq });
+      }, 1);
       cleTeste.semPulso = false;
       for (let i = 0; i < 90; i++) (await wait(1), cura());
       cleTeste.semPulso = true;
