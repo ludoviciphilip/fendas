@@ -22,6 +22,9 @@ Como nos Souls: isolar a arena para inimigos de fora não entrarem no meio da lu
 - Masmorra: cortina na entrada do salão. Castelo e forte, abertos: faixa de névoa na borda, visível só de perto.
 - **Trancada, como nos Souls (decisão do Luis, 2026-12-24):** quem entrou só sai vencendo ou morrendo. Amigos podem entrar a qualquer momento.
 - Condição dele: arena grande o bastante para a batalha toda, especialmente no coop. Medir castelo e forte antes de trancar.
+- Medido em 24/12 (planta pelas peças do mapa): salão do Rei redondo, uns 24 blocos de diâmetro, livre até o raio 11, saída larga a leste;
+  forte com pátio murado de uns 32 x 32 e um portão ao norte: a arena do Capitão é o pátio inteiro, não o raio 7 do registro.
+  Salões das masmorras: 25 x 25 (21 no mínimo).
 - Válvulas de segurança: a névoa abre se o chefe sumir, ficar preso ou passar tempo demais sem poder ser alcançado, e quem ficar do lado de
   dentro sem luta nunca fica preso. Golpe ou empurrão que jogue alguém para fora devolve a pessoa para dentro, sem dano.
 
