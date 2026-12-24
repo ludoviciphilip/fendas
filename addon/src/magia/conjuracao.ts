@@ -126,6 +126,8 @@ export interface Sustentada {
   /** mana por segundo; função quando o custo muda (ponte que cresce) */
   mana: number | ((p: Player) => number);
   cada?: number; // ticks entre passos (padrão 2)
+  /** continua ao trocar o item da mão */
+  itemLivre?: boolean;
   passo?: (p: Player, ticks: number) => boolean | void; // false = acabou
   /** na saída `p` já não é válido: use só `p.id` */
   aoTerminar?: (p: Player, motivo: Motivo) => void;
@@ -191,7 +193,7 @@ function passo(v: Viva, cada: number) {
   if (p.dimension.id !== v.dim) return encerraSustentada(p, "dimensao");
   if (impede.f?.(p)) return encerraSustentada(p, "forma");
   const m = maos(p);
-  if (m.slot !== v.slot || m.mao !== v.mao || m.outra !== v.outra) return encerraSustentada(p, "item");
+  if (!v.def.itemLivre && (m.slot !== v.slot || m.mao !== v.mao || m.outra !== v.outra)) return encerraSustentada(p, "item");
   const r = getRT(p);
   const custo = (porSegundo(v) * cada) / 20;
   if (r.mp < custo) return encerraSustentada(p, "mana");

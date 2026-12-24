@@ -1,14 +1,14 @@
 /**
- * Controle mínimo de magia sustentada: começa, roda a cada passo do jogo, gasta mana e tem uma única saída, `encerra`.
- * Isolado de propósito: magia/conjuracao.ts pode assumir este papel trocando `sustenta`, `encerra` e `sustentando`.
+ * O domínio Realidade fala com a magia sustentada de magia/conjuracao.ts por aqui. Diferença dele: ponte, mão e voo continuam
+ * quando a pessoa troca o cajado pela espada (lutar voando é o que as torna úteis), e passo a passo, sem saltos.
  */
-import { InputPermissionCategory, Player, system, world } from "@minecraft/server";
-import { getRT, mpRegenPerSec } from "../combat/state";
-import { getData } from "../core/data";
-import { living, log, msg, now } from "../core/util";
-import { formaDe } from "../races/formas";
+import { InputPermissionCategory, Player } from "@minecraft/server";
+import { type Motivo, conjuracaoTeste, encerraSustentada, sustenta as comeca, sustentando } from "./conjuracao";
 
+export { sustentando };
 export type Fim = "vontade" | "mana" | "morte" | "saiu" | "dimensao" | "transformacao" | "preso" | "erro" | "troca" | "alvo";
+const DE: Record<Motivo, Fim> = { vontade: "vontade", mana: "mana", morte: "morte", dimensao: "dimensao", saida: "saiu", item: "vontade", forma: "transformacao", erro: "erro", troca: "troca" };
+const PARA: Record<Fim, Motivo> = { vontade: "vontade", mana: "mana", morte: "morte", dimensao: "dimensao", saiu: "saida", transformacao: "forma", preso: "vontade", erro: "erro", troca: "troca", alvo: "vontade" };
 
 export interface Sustentada {
   id: string;
@@ -19,63 +19,32 @@ export interface Sustentada {
   /** chamada uma vez; `p` pode já não valer (saiu do jogo) */
   fim: (p: Player, motivo: Fim) => void;
 }
-interface Ativa {
-  s: Sustentada;
-  p: Player;
-  dim: string;
-  t0: number;
-}
-const ativas = new Map<string, Ativa>();
-
-export const sustentando = (p: Player): string | undefined => ativas.get(p.id)?.s.id;
+/** o motivo exato, quando o de conjuracao.ts é mais geral */
+const exato = new Map<string, Fim>();
 
 export function sustenta(p: Player, s: Sustentada) {
-  encerra(p.id, "troca");
-  ativas.set(p.id, { s, p, dim: p.dimension.id, t0: now() });
+  comeca(p, s.id, {
+    nome: s.nome,
+    mana: s.custo,
+    cada: 1,
+    itemLivre: true,
+    passo: (q, t) => {
+      if (!q.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.Movement)) return void encerra(q.id, "preso");
+      s.tick(q, t);
+    },
+    aoTerminar: (q, motivo) => {
+      const m = exato.get(q.id) ?? DE[motivo];
+      exato.delete(q.id);
+      s.fim(q, m);
+    },
+  });
 }
-
 export function encerra(id: string, motivo: Fim) {
-  const a = ativas.get(id);
-  if (!a) return;
-  ativas.delete(id); // primeiro: um erro na saída não pode deixar a magia presa
-  try {
-    a.s.fim(a.p, motivo);
-    if (motivo === "mana" && a.p.isValid) msg(a.p, `§bA mana acabou: §7${a.s.nome} se desfaz.`);
-  } catch (e) {
-    log("sustentada: falhou ao encerrar", a.s.id, motivo, String(e));
-  }
+  const v = conjuracaoTeste.vivas.get(id);
+  if (!v) return;
+  exato.set(id, motivo);
+  encerraSustentada(v.p, PARA[motivo]);
+  exato.delete(id);
 }
-
 /** teste: esquece tudo sem desfazer nada, como um reinício do servidor */
-export const sustentaTeste = { ativas, esquece: () => ativas.clear() };
-
-system.runInterval(() => {
-  for (const [id, a] of ativas) {
-    const p = a.p;
-    try {
-      if (!p.isValid) encerra(id, "saiu");
-      else if (!living(p)) encerra(id, "morte");
-      else if (p.dimension.id !== a.dim) encerra(id, "dimensao");
-      else if (formaDe(p)) encerra(id, "transformacao");
-      else if (!p.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.Movement)) encerra(id, "preso");
-      else {
-        const d = getData(p), r = getRT(p);
-        // sustentando, a mana não volta: a regeneração é descontada junto, e o custo anunciado é o que de fato se perde
-        r.mp -= (a.s.custo(p) + mpRegenPerSec(d, now() - r.lastCombat < 120)) / 20;
-        if (r.mp <= 0) {
-          r.mp = 0;
-          encerra(id, "mana");
-        } else a.s.tick(p, now() - a.t0);
-      }
-    } catch (e) {
-      log("sustentada: erro", a.s.id, p.isValid ? p.name : id, String(e));
-      encerra(id, "erro");
-    }
-  }
-}, 1);
-
-world.afterEvents.entityDie.subscribe((ev) => {
-  if (ev.deadEntity?.typeId === "minecraft:player") encerra(ev.deadEntity.id, "morte");
-});
-world.afterEvents.playerDimensionChange.subscribe((ev) => encerra(ev.player.id, "dimensao"));
-world.afterEvents.playerLeave.subscribe((ev) => encerra(ev.playerId, "saiu"));
+export const sustentaTeste = { ativas: conjuracaoTeste.vivas, esquece: () => conjuracaoTeste.vivas.clear() };
