@@ -1601,6 +1601,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
 });
 world.afterEvents.entityDie.subscribe((ev) => {
   const morto = ev.deadEntity;
+  if (!morto?.isValid) return; // já sumiu do mundo: não há o que ler
   let dono: string | undefined;
   try {
     if (morto.typeId === "minecraft:player") return deFato(morto as Player, { t: "morreu" });

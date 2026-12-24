@@ -91,15 +91,19 @@ def clipes():
         o.update(espelha(dict(o)))
         return o
 
+    def troca(c, osso, chaves):
+        """o clipe já está no formato do jogo: o canal é `rotation` ("r" aqui fazia o Minecraft recusar as formas todas)"""
+        c["bones"][osso]["rotation"] = {f"{t:.3f}": q for t, q in chaves.items()}
+
     # no chão: dobradas e recolhidas atrás das costas, punhos acima dos ombros
     chao = clipe(3.0, asa((0, 28, 46), (0, 4, -118), (0, -4, -20)), loop=True)
-    chao["bones"]["as_r"]["r"] = onda(3.0, (0, 1.5, 2), 0, (0, 28, 46))
-    chao["bones"]["as_l"]["r"] = onda(3.0, (0, -1.5, -2), 0, (0, -28, -46))
+    troca(chao, "as_r", onda(3.0, (0, 1.5, 2), 0, (0, 28, 46)))
+    troca(chao, "as_l", onda(3.0, (0, -1.5, -2), 0, (0, -28, -46)))
     plana = clipe(2.4, asa((0, 14, 8), (0, -6, -8), (0, -4, -6)), loop=True)
-    plana["bones"]["as_r"]["r"] = onda(2.4, (0, 0, 3.5), 0, (0, 14, 8))
-    plana["bones"]["as_l"]["r"] = onda(2.4, (0, 0, -3.5), 0, (0, -14, -8))
-    plana["bones"]["as3_r"]["r"] = onda(2.4, (0, 0, 4), -.2, (0, -4, -6))
-    plana["bones"]["as3_l"]["r"] = onda(2.4, (0, 0, -4), -.2, (0, 4, 6))
+    troca(plana, "as_r", onda(2.4, (0, 0, 3.5), 0, (0, 14, 8)))
+    troca(plana, "as_l", onda(2.4, (0, 0, -3.5), 0, (0, -14, -8)))
+    troca(plana, "as3_r", onda(2.4, (0, 0, 4), -.2, (0, -4, -6)))
+    troca(plana, "as3_l", onda(2.4, (0, 0, -4), -.2, (0, 4, 6)))
     # batida: desce rápido e aberta, sobe devagar e meio fechada, com a ponta atrasada
     sobe = clipe(.72, bate(.72, [
         (0, (0, 6, 46), (0, 0, 8), (0, 0, 10)),
@@ -110,6 +114,6 @@ def clipes():
         (1.0, (0, 6, 46), (0, 0, 8), (0, 0, 10)),
     ]), loop=True)
     mergulha = clipe(.5, asa((0, 52, 26), (0, 16, -64), (0, 8, -18)), loop=True)
-    mergulha["bones"]["as3_r"]["r"] = onda(.5, (0, 0, 3), 0, (0, 8, -18))
-    mergulha["bones"]["as3_l"]["r"] = onda(.5, (0, 0, -3), 0, (0, -8, 18))
+    troca(mergulha, "as3_r", onda(.5, (0, 0, 3), 0, (0, 8, -18)))
+    troca(mergulha, "as3_l", onda(.5, (0, 0, -3), 0, (0, -8, 18)))
     return {"laco": {}, "estado": {"chao": chao, "sobe": sobe, "plana": plana, "mergulha": mergulha}, "golpe": {}}

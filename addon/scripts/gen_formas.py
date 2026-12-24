@@ -95,7 +95,11 @@ def main():
     anims["animation.fendas.forma_sem_braco"] = {"loop": True, "bones": {o: {"scale": 0.0} for o in ("rightArm", "rightItem")}}
     D["animations"]["fendas_forma_sem_braco"] = "animation.fendas.forma_sem_braco"
     animar.insert(1, {"fendas_forma_sem_braco": " || ".join(f"{Q} == {n}" for n in SEM_BRACO)})
-    w(RP / "animations/fendas_formas.animation.json", {"format_version": "1.8.0", "animations": anims})
+    # um arquivo por forma: um erro em uma não derruba as outras
+    grupos = {}
+    for k, c in anims.items(): grupos.setdefault(next((n for n in FORMAS.values() if k.startswith(f"animation.fendas.forma_{n}_")), "geral"), {})[k] = c
+    (RP / "animations/fendas_formas.animation.json").unlink(missing_ok=True)
+    for n, a in grupos.items(): w(RP / f"animations/fendas_forma_{n}.animation.json", {"format_version": "1.8.0", "animations": a})
     w(RP / "animation_controllers/fendas_formas.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": ctrls})
     D["scripts"]["animate"] = [a for a in D["scripts"]["animate"] if not (isinstance(a, dict) and next(iter(a)).startswith("fendas_forma"))] + animar
 
@@ -109,7 +113,7 @@ def main():
     w(RP / "render_controllers/fendas_formas.rc.json", {"format_version": "1.10.0", "render_controllers": {
         # o corpo do jogo, invisível: sem ele em cena o jogo não anima o item na mão nem os ossos novos (Luis, 24/12)
         "controller.render.fendas_esqueleto": {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
-                                               "part_visibility": [{"*": False}, {"rightItem": True}, {"leftItem": True}]},
+                                               "part_visibility": [{"*": False}, {"rightItem": f"!{INTEIRA}"}, {"leftItem": f"!{INTEIRA}"}]},
         "controller.render.fendas_forma": rc(texs, partes=sem_maos),
         "controller.render.fendas_forma_luz": rc(luzes, "Material.arm_luz", sem_maos),
         "controller.render.fendas_forma_mao": rc(texs, partes=so_maos),

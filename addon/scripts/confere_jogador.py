@@ -31,5 +31,15 @@ for q in set(re.findall(r"query\.property\('([^']+)'\)", json.dumps(D) + "".join
     if not P.get(q, {}).get("client_sync"): erros.append(f"propriedade {q} não chega ao cliente")
 saia = {a[:-5] for a in anims if a.startswith("animation.fendas.") and a.endswith("_saia")}
 if len(saia) < 100 or saia - anims: erros.append(f"clipes de saia: {len(saia)}, órfãos {sorted(saia - anims)[:3]}")
+# um canal ou tempo que o jogo não conhece faz ele recusar o arquivo inteiro, sem avisar (as formas ficaram paradas na 0.14.0)
+for f in sorted((RP / "animations").glob("*.json")):
+    for k, a in json.loads(f.read_text()).get("animations", {}).items():
+        for o, canais in (a.get("bones") or {}).items():
+            for c, v in canais.items():
+                if c not in ("rotation", "position", "scale", "relative_to"): erros.append(f"{f.name}: {k}, osso {o}: canal {c!r}"); continue
+                if not isinstance(v, dict) or c == "relative_to": continue
+                try: t = [float(x) for x in v]
+                except ValueError: erros.append(f"{f.name}: {k}, osso {o}: tempo inválido"); continue
+                if t != sorted(set(t)): erros.append(f"{f.name}: {k}, osso {o}: tempos fora de ordem")
 if erros: sys.exit("JOGADOR QUEBRADO:\n  " + "\n  ".join(erros))
 print("jogador ok:", len(usados), "desenhos,", len(D["geometry"]), "geometrias")
