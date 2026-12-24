@@ -23,6 +23,8 @@ export interface RT {
   overcharge: number;
   overchargeDecay: number;
   cd: Map<string, number>;
+  /** magia sustentada em curso (magia/conjuracao.ts): a mana não volta enquanto durar */
+  sustenta?: string;
   vigorApplied: number;
   lastY: number;
   beastUntil: number;

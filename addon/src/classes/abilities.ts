@@ -5,7 +5,6 @@ import { getData, markDirty } from "../core/data";
 import {
   COL,
   RGBA,
-  basisFromYaw,
   add,
   alive,
   dealDamage,
@@ -27,7 +26,6 @@ import {
 } from "../core/util";
 import { getRT, maxMp, maxSt, spendMp, spendSt, total } from "../combat/state";
 import { addPostureExt, getMarks, hurtHooks } from "../combat/combat";
-import { ehForte } from "../realm/faixas";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { speedTrail } from "../combat/trails";
@@ -35,7 +33,11 @@ import { CLASS_BY_ID, UNLOCK_LEVELS } from "./defs";
 import { liberado, poderesDe } from "../races/poderes";
 import { encerraForma, formaDe } from "../races/formas";
 import { aimDir, lockTarget } from "../combat/lockon";
-import { flash, lightAt, lightNear } from "../core/light";
+import { flash, lightAt } from "../core/light";
+import { conjura, conjuracaoDe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
+import { congela, startEstados } from "../magia/estados";
+import { toca } from "../magia/formas";
+import { startTemporarios } from "../magia/temporarios";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
 
@@ -111,14 +113,14 @@ export function isFated(e: Entity): boolean {
   const until = fateMarks.get(e.id);
   return until !== undefined && now() < until;
 }
-function overchargeMult(p: Player) {
+export function overchargeMult(p: Player) {
   const d = getData(p);
   if (d.cls !== "feiticeiro") return { mult: 1, crit: false };
   const r = getRT(p);
   const crit = r.overcharge >= 5;
   return { mult: (1 + 0.12 * r.overcharge) * (crit ? 1.5 : 1), crit };
 }
-function afterSpell(p: Player) {
+export function afterSpell(p: Player) {
   const d = getData(p);
   if (d.cls !== "feiticeiro") return;
   const r = getRT(p);
@@ -417,7 +419,7 @@ def({
 def({
   id: "lanca_raios",
   name: "Lança de Raios",
-  desc: "Um raio em linha reta, de 16 blocos, que atravessa os alvos. Causa 5 de dano, mais 0,6 por ponto de Intelecto.",
+  desc: "Um raio em linha reta, de 16 blocos, que atravessa os alvos e salta entre os molhados. Causa 5 de dano, mais 0,6 por ponto de Intelecto.",
   mp: 25,
   cd: 40,
   cast: (p) => {
@@ -431,7 +433,7 @@ def({
     const dir = aimDir(p);
     const reach = rayReach(p, head, dir, 16);
     for (const e of enemiesAlong(dim, head, dir, reach, 1.2)) {
-      dealDamage(e, dmg, p, "magic", "tempestade");
+      toca(p, e, { dominio: "raio", dano: dmg });
       fx(dim, "fendas:burst", up(e.location, 1), { color, count: 18, speed: 4 });
     }
     // v0.6: raio em camadas — núcleo branco, halo saturado, zigue-zague elétrico e galhos
@@ -636,7 +638,7 @@ export function telegraph(dim: Dimension, c: Vector3, r: number, col: RGBA, tick
 def({
   id: "lanca_gelo",
   name: "Lança de Gelo",
-  desc: "Projétil rápido que atravessa inimigos e os deixa lentos. Dano 9 × potência.",
+  desc: "Projétil rápido que atravessa inimigos, os deixa lentos e congela os molhados. Causa 9 de dano, mais com um cajado melhor.",
   mp: 22,
   cd: 50,
   cast: (p) => {
@@ -667,8 +669,9 @@ def({
         fx(dim, "fendas:shards", pos, { color: COL.gelo, count: 14, speed: 4, radius: 0.3 });
         fx(dim, "fendas:mist", pos, { color: [0.75, 0.92, 1, 0.5], size: 0.7, speed: 0.5, life: 1 });
         if (t) {
-          dealDamage(t, dmg, p, "magic", "gelo");
+          // antes do golpe: se ele congelar, a paralisia fica por cima
           t.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
+          toca(p, t, { dominio: "gelo", dano: dmg });
         }
         sound(dim, "random.glass", pos, 0.5, 1.6);
       },
@@ -710,7 +713,7 @@ def({
 def({
   id: "meteoro",
   name: "Meteoro",
-  desc: "Invoca um meteoro sobre o alvo: 1,5 s de aviso e explosão de 4 blocos que incendeia. Dano 18 × potência.",
+  desc: "Invoca um meteoro sobre o alvo: um aviso curto e uma explosão de 4 blocos que incendeia. Causa 18 de dano, mais com um cajado melhor.",
   mp: 60,
   cd: 600,
   cast: (p) => {
@@ -745,7 +748,7 @@ def({
       for (let k = 0; k < 4; k++) system.runTimeout(() => flash(dim, up(c, 1.5), k % 2 ? 8 : 15, 3), k * 3);
       for (const e of enemiesNear(dim, c, 4.5)) {
         const f = 1 - Math.min(0.6, Math.hypot(e.location.x - c.x, e.location.z - c.z) / 8);
-        dealDamage(e, dmg * f, p, "magic", "fogo");
+        toca(p, e, { dominio: "fogo", dano: dmg * f });
         try {
           e.setOnFire(4, true);
           const dd = norm(sub(e.location, c));
@@ -867,7 +870,7 @@ def({
 def({
   id: "tempestade",
   name: "Tempestade",
-  desc: "Por 3 s, 10 raios caem numa área de 4 blocos em volta do alvo. Dano 5 × potência por raio.",
+  desc: "Por 3 segundos, 10 raios caem em volta do alvo e saltam entre os molhados. Cada um causa 5 de dano, mais com um cajado melhor.",
   mp: 55,
   cd: 500,
   cast: (p) => {
@@ -895,7 +898,7 @@ def({
         fx(dim, "fendas:burst", up(at, 0.3), { color: COL.raio, count: 16, speed: 5, size: 0.08 });
         fx(dim, "fendas:ring", up(at, 0.1), { color: COL.raio, radius: 1.5, count: 16 });
         flash(dim, up(at, 1), 15, 3);
-        for (const e of enemiesNear(dim, at, 1.6)) dealDamage(e, dmg, p, "magic", "tempestade");
+        for (const e of enemiesNear(dim, at, 1.6)) toca(p, e, { dominio: "raio", dano: dmg });
         sound(dim, "ambient.weather.lightning.impact", at, 0.4, 1.3);
       }, 6 + k * 6);
     afterSpell(p);
@@ -986,7 +989,7 @@ def({
 def({
   id: "prisao_gelo",
   name: "Prisão de Gelo",
-  desc: "Congela um alvo por 2,5 s (imóvel); em elites/chefes, Lentidão III e +dano recebido em vez de congelar.",
+  desc: "Congela um alvo por um instante e ele recebe mais dano. Elites e chefes só ficam muito lentos. Fogo derrete o gelo.",
   mp: 30,
   cd: 320,
   cast: (p) => {
@@ -997,14 +1000,9 @@ def({
     }
     anim(p, "cast_forward");
     const dim = p.dimension;
-    const elite = ehForte(t);
     const m = getMarks(t);
     m.markedUntil = now() + 50;
-    if (elite) t.addEffect("slowness", 50, { amplifier: 2 });
-    else {
-      t.addEffect("slowness", 50, { amplifier: 250, showParticles: false });
-      t.addEffect("weakness", 50, { amplifier: 250, showParticles: false });
-    }
+    congela(t, p, 50);
     fx(dim, "fendas:mist", up(t.location, 1), { color: COL.gelo, size: 1.1, speed: 0.1, life: 1.2 });
     for (let k = 0; k < 10; k++) fx(dim, "fendas:shards", up(t.location, 0.4 + (k % 4) * 0.5), { color: COL.gelo, count: 2, speed: 0.05, radius: 0.5 });
     fx(dim, "fendas:glow", up(t.location, 1), { color: [0.7, 0.95, 1, 0.6], size: 1.8, life: 0.4 });
@@ -1314,63 +1312,6 @@ let curPower = 1;
 /** potência da habilidade em curso (escalonamento) */
 const P = () => curPower;
 export const potencia = P;
-const CHANNEL = 9; // ticks de ritual antes da magia sair
-const channeling = new Set<string>();
-const RITUAL_COL: Record<string, RGBA> = {
-  orbe: COL.arcano,
-  luz: COL.sagrado,
-  bosque: COL.natureza,
-  maldicao: COL.maldicao,
-  lanca_raios: COL.raio,
-  encanto_feerico: COL.feerico,
-  lanca_gelo: COL.gelo,
-  teleporte: COL.arcano,
-  meteoro: COL.fogo,
-  julgamento: COL.sagrado,
-  escudo_fe: COL.sagrado,
-  dreno: COL.sangue,
-  tempestade: COL.raio,
-  explosao_arcana: COL.arcano,
-  prisao_gelo: COL.gelo,
-  fogo_juizo: COL.sagrado,
-  marca_destino: COL.arcano,
-  punho_fe: COL.sagrado,
-  laco_espinhos: COL.feerico,
-};
-function handPoint(p: Player) {
-  const { fwd, right } = basisFromYaw(p.getRotation().y);
-  const l = p.location;
-  return { x: l.x + right.x * 0.25 + fwd.x * 0.55, y: l.y + 1.25, z: l.z + right.z * 0.25 + fwd.z * 0.55 };
-}
-function ritualStart(p: Player, col: RGBA) {
-  const dim = p.dimension;
-  anim(p, "channel");
-  fx(dim, "fendas:circle", up(p.location, 0.06), { color: col, radius: 3.2, life: 1.1 });
-  fx(dim, "fendas:runes", up(p.location, 0.1), { color: col, radius: 1.3, count: 10 });
-  fx(dim, "fendas:spiral", p.location, { color: col, radius: 0.9, count: 24, speed: 2.4 });
-  const h = handPoint(p);
-  fx(dim, "fendas:converge", h, { color: col, radius: 1.7, life: CHANNEL / 20, count: 70 });
-  for (let k = 0; k < CHANNEL; k += 2)
-    system.runTimeout(() => {
-      if (!p.isValid) return;
-      const hp = handPoint(p);
-      fx(p.dimension, "fendas:glow", hp, { color: [col[0], col[1], col[2], 0.7], size: 0.4 + k * 0.09, life: 0.12 });
-      fx(p.dimension, "fendas:glow", hp, { color: [1, 1, 1, 0.8], size: 0.15 + k * 0.03, life: 0.1 });
-      lightNear(p.dimension, hp, 6 + k, 3);
-    }, k);
-  sound(dim, "mob.evocation_illager.prepare_attack", p.location, 0.5, 1.5);
-}
-function ritualRelease(p: Player, col: RGBA) {
-  const dim = p.dimension;
-  const dir = aimDir(p);
-  const at = add(p.getHeadLocation(), add(mul(dir, 1.1), { x: 0, y: -0.25, z: 0 }));
-  fx(dim, "fendas:sigil", at, { color: col, dir, radius: 1.5, life: 0.5 });
-  fx(dim, "fendas:glow", at, { color: [1, 1, 1, 0.9], size: 1.2, life: 0.08 });
-  fx(dim, "fendas:glow", at, { color: [col[0], col[1], col[2], 0.7], size: 2, life: 0.2 });
-  fx(dim, "fendas:burst", at, { color: col, count: 16, speed: 4, size: 0.08 });
-  flash(dim, at, 15, 4);
-}
-
 export function castSelected(p: Player) {
   const hs = handSet(p);
   if (!hs) return;
@@ -1394,6 +1335,11 @@ export function castSelected(p: Player) {
   const d = getData(p);
   const r = getRT(p);
   const t = now();
+  // usar de novo a magia sustentada encerra, antes de recarga e mana
+  if (sustentando(p) === a.id) {
+    encerraSustentada(p, "vontade");
+    return;
+  }
   const ready = r.cd.get(a.id) ?? 0;
   if (t < ready) {
     p.onScreenDisplay.setActionBar(`§7${a.name}: §c${((ready - t) / 20).toFixed(1)} s`);
@@ -1425,38 +1371,38 @@ export function castSelected(p: Player) {
     p.onScreenDisplay.setActionBar("§eStamina insuficiente");
     return;
   }
-  // v0.6: magias (custam mana) têm um ritual curto antes de sair: canaliza, junta energia e solta pelo selo
-  if ((a.mp ?? 0) > 0 && !channeling.has(p.id)) {
-    channeling.add(p.id);
-    r.cd.set(a.id, t + CHANNEL + 2);
-    const col = RITUAL_COL[a.id] ?? COL.arcano;
-    ritualStart(p, col);
-    system.runTimeout(() => {
-      channeling.delete(p.id);
-      if (!p.isValid) return;
-      r.cd.delete(a.id);
-      if (formaDe(p)?.def.semTecnicas) return; // mudou de pele durante o ritual
-      if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
-        p.onScreenDisplay.setActionBar("§bMana insuficiente");
-        return;
-      }
-      ritualRelease(p, col);
-      curPower = power;
-      let ok2 = false;
-      try {
-        ok2 = a.cast(p);
-      } catch (e) {
-        console.warn("[Fendas] erro na habilidade", a.id, String(e));
-      }
-      if (!ok2) return;
-      if (mpCost) spendMp(p, mpCost);
-      if (a.st) spendSt(p, a.st);
-      r.cd.set(a.id, now() + a.cd);
-      r.lastCombat = now();
-    }, CHANNEL);
+  // magias (custam mana) passam pela conjuração antes de sair (magia/conjuracao.ts)
+  if ((a.mp ?? 0) > 0 && !estaConjurando(p)) {
+    conjura(
+      p,
+      a.id,
+      () => {
+        r.cd.delete(a.id);
+        if (formaDe(p)?.def.semTecnicas) return; // mudou de pele durante o ritual
+        if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
+          p.onScreenDisplay.setActionBar("§bMana insuficiente");
+          return;
+        }
+        curPower = power;
+        let ok2 = false;
+        try {
+          ok2 = a.cast(p);
+        } catch (e) {
+          console.warn("[Fendas] erro na habilidade", a.id, String(e));
+        }
+        if (!ok2) return;
+        if (mpCost) spendMp(p, mpCost);
+        if (a.st) spendSt(p, a.st);
+        r.cd.set(a.id, now() + a.cd);
+        r.lastCombat = now();
+      },
+      // interrompida: não cobra mana, só um instante antes de tentar de novo
+      () => void r.cd.set(a.id, now() + 20)
+    );
+    r.cd.set(a.id, t + conjuracaoDe(a.id).tempo + 2);
     return;
   }
-  if (channeling.has(p.id)) return;
+  if (estaConjurando(p)) return;
   let ok = false;
   try {
     ok = a.cast(p);
@@ -1471,6 +1417,10 @@ export function castSelected(p: Player) {
 }
 
 export function startAbilities() {
+  startEstados();
+  startConjuracao();
+  impede.f = (p) => !!formaDe(p)?.def.semTecnicas;
+  startTemporarios();
   // v0.11: Marca do Destino — a próxima habilidade que acertar o alvo marcado ganha +25% e consome a marca
   hurtHooks.push((ev) => {
     const id = ev.hurtEntity.id;

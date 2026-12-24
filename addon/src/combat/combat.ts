@@ -905,7 +905,7 @@ export function startCombat() {
           if (p.hasTag("fendas_sem_folego")) rate *= 0.7;
           r.st = Math.min(ms, r.st + rate);
         }
-        r.mp = Math.min(mm, r.mp + mpRegenPerSec(d, t - r.lastCombat < 120) / 10);
+        if (!r.sustenta) r.mp = Math.min(mm, r.mp + mpRegenPerSec(d, t - r.lastCombat < 120) / 10);
         if (r.st > ms) r.st = ms;
         if (p.isOnGround) r.airDashUsed = false; // libera outra investida aérea ao pisar no chão
         else tryMantle(p); // detecta borda à frente enquanto sobe de um pulo
