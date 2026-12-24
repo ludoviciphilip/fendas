@@ -25,6 +25,8 @@ import { LAMINAS } from "./laminas";
 import { lutaRei, morreRei } from "../boss/rei_sitiado";
 import { lutaCapitao, morreCapitao, orfaoDoCapitao } from "../boss/capitao";
 import { lutaCleriga, morreCleriga } from "../boss/cleriga";
+import { lutaGuardiao, morreGuardiao } from "../boss/guardiao";
+import { lutaDevorador, morreDevorador } from "../boss/devorador";
 import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
 import { launch } from "../combat/projectiles";
 import { spawnMob } from "../realm/mobs";
@@ -156,14 +158,20 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 3, windup: T(1.0), attack: T(0.4), recovery: T(0.8), kind: "aoe", range: 3.2, radius: 2.6, dmg: 10, cd: T(0.7), color: COL.natureza }],
   },
   guardiao_gelo: {
-    aggro: 20,
+    luta: lutaGuardiao,
+    maxPhase: 2, // anéis a <=60%, couraça rachada a <=30% (boss/guardiao.ts)
+    phaseHpCut: [0.6, 0.3],
+    aggro: 24,
     hitAcao: 3,
     deathAcao: 4,
     miniboss: true,
     moves: [{ acaoWindup: 1, acaoAttack: 2, acaoRecovery: 5, windup: T(1.0), attack: T(0.2), recovery: T(0.9), kind: "aoe", range: 4.5, radius: 3.5, dmg: 10, cd: T(0.8), color: COL.gelo }],
   },
   devorador_selva: {
-    aggro: 16,
+    luta: lutaDevorador,
+    maxPhase: 2, // engole a <=60%, fome a <=30% (boss/devorador.ts)
+    phaseHpCut: [0.6, 0.3],
+    aggro: 24,
     hitAcao: 4,
     deathAcao: 5,
     pull: true,
@@ -852,6 +860,8 @@ export function startEnemyAi() {
       if (kind === "rei_sitiado") morreRei(e);
       if (kind === "capitao_bandido") morreCapitao(e);
       if (kind === "cleriga_corrompida") morreCleriga(e);
+      if (kind === "guardiao_gelo") morreGuardiao(e);
+      if (kind === "devorador_selva") morreDevorador(e);
       const deathAcao = ENEMY_AI[kind].deathAcao;
       if (deathAcao !== undefined) {
         try {
