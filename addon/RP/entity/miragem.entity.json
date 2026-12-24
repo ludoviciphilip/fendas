@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:miragem",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/miragem"
+      },
+      "geometry": {
+        "default": "geometry.humanoid.custom"
+      },
+      "animations": {
+        "andar": "animation.fendas.miragem.andar"
+      },
+      "scripts": {
+        "animate": [
+          "andar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.miragem"
+      ]
+    }
+  }
+}

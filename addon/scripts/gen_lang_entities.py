@@ -15,7 +15,7 @@ for m in re.finditer(r'name:\s*"([^"]+)"\s*,\s*type:\s*"(fendas:[a-z_0-9]+)"', s
 EXTRA = {"fendas:npc": "Morador", "fendas:zefira": "Zéfira, a Rainha da Tempestade",
          "fendas:selo_ritual": "Selo do Ritual",
          "fendas:fam_lobo": "Cria da Penumbra", "fendas:fam_lume": "Lume do Orvalho", "fendas:fam_vigia": "Pequeno Vigia",
-         "fendas:fam_gralha": "Gralha do Vento", "fendas:servo_ossos": "Servo de Ossos"}
+         "fendas:fam_gralha": "Gralha do Vento", "fendas:servo_ossos": "Servo de Ossos", "fendas:miragem": "Miragem"}
 
 ids = []
 for f in sorted((ROOT / "BP" / "entities").glob("*.json")):

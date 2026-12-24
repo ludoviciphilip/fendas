@@ -281,3 +281,5 @@ entity.fendas:fam_vigia.name=Pequeno Vigia
 item.spawn_egg.entity.fendas:fam_vigia.name=Invocar Pequeno Vigia
 entity.fendas:servo_ossos.name=Servo de Ossos
 item.spawn_egg.entity.fendas:servo_ossos.name=Invocar Servo de Ossos
+entity.fendas:miragem.name=Miragem
+item.spawn_egg.entity.fendas:miragem.name=Invocar Miragem

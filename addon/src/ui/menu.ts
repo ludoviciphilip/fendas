@@ -11,6 +11,9 @@ import "../magia/elementos"; // a loja lê os nomes ao carregar
 import "../magia/luz_sombra";
 import "../magia/bencaos";
 import "../magia/necromancia";
+import "../magia/tempo";
+import "../magia/vida";
+import "../magia/ilusao";
 import { paginaFamiliares } from "./gancho_familiares";
 import { applyVigor, getRT, maxMp, maxSt, setClass, total, xpToNext, levelCap } from "../combat/state";
 import { claimQuest, ensureDaily, questProgressText, rerollQuest } from "../quests/quests";

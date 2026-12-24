@@ -52,6 +52,9 @@ import "./classes/luvas";
 import "./magia/elementos"; // antes de ui/menu: a loja lê os nomes ao carregar
 import "./magia/luz_sombra";
 import "./magia/bencaos";
+import { arenaTempo } from "./magia/tempo";
+import "./magia/vida";
+import "./magia/ilusao";
 import { startNecromancia } from "./magia/necromancia";
 import { dispara, startDistancia } from "./combat/distancia";
 import { TIROS } from "./combat/tiro_dados";
@@ -888,6 +891,7 @@ function start() {
   startStructureSystems();
   ferreiro.aparencia = (p) => criador(p, false);
   arena.trancada = (p) => isOverworld(p.dimension) && [...nevoaTeste.arenas.values()].some((a) => a.fechada && (a.dentro.has(p.id) || contem(a.forma, p.location)));
+  arenaTempo.cruza = (dim, a, b) => isOverworld(dim) && [...nevoaTeste.arenas.values()].some((x) => x.fechada && contem(x.forma, a) !== contem(x.forma, b));
   startPistasMundo();
   startSonhos();
   startVotacao();

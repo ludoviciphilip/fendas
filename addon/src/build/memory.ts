@@ -180,6 +180,16 @@ export const SKILLS: Record<string, SkillMeta> = {
   // pra gravar a Cinza (Emblema não conta como "arma" pra weaponKind/weaponArt); vira
   // Pergaminho normal (escola técnica, peso punhos).
   combo_cem_maos: { school: "tecnica", req: { des: 16 }, weapon: "fists", base: 0.8 },
+  // v0.15 — Tempo (magia/tempo.ts), Vida (magia/vida.ts) e Ilusão (magia/ilusao.ts)
+  tempo_lento: { school: "feitico", req: { int: 14 }, base: 0 },
+  retroceder: { school: "feitico", req: { int: 22 }, base: 0 },
+  apressar: { school: "feitico", req: { int: 18 }, base: 0 },
+  raizes_vivas: { school: "milagre", req: { fe: 12 }, base: 5 },
+  dom_vida: { school: "milagre", req: { fe: 14 }, base: 0 },
+  florescer: { school: "milagre", req: { fe: 18 }, base: 0 },
+  miragens: { school: "feitico", req: { int: 14 }, base: 0 },
+  veu_esquecido: { school: "feitico", req: { int: 12 }, base: 0 },
+  pavor: { school: "feitico", req: { int: 18 }, base: 0 },
   // v0.15 — domínio Realidade (magia/realidade.ts)
   flutuar: { school: "feitico", req: { int: 12 }, base: 0 },
   ponte_mana: { school: "feitico", req: { int: 14 }, base: 0 },
