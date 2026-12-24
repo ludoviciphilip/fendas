@@ -26,6 +26,7 @@ async function run() {
   const bonecos: SimulatedPlayer[] = [];
   const bichos: Entity[] = [];
   const pausa = capTeste.pausa;
+  const fim: (() => void)[] = [];
   try {
     await withArea(dim, "simrealidade", { x: X - 40, y: Y - 8, z: Z - 40 }, { x: X + 40, y: Y + 30, z: Z + 40 }, async () => {
       await wait(20);
@@ -62,6 +63,14 @@ async function run() {
         ABILITIES.get(id)!.cast(p);
         await wait(4);
       };
+      // monstro que nasce na arena fere o boneco e parece defeito do pouso
+      const vigia = system.runInterval(() => {
+        for (const e of dim.getEntities({ families: ["monster"], location: C, maxDistance: 45 })) if (!bichos.some((b) => b.id === e.id) && !e.hasTag("fendas_teste") && e.typeId.startsWith("minecraft:")) e.remove();
+      }, 10);
+      const dor = world.afterEvents.entityHurt.subscribe((ev) => {
+        if (bonecos.some((b) => b.id === ev.hurtEntity.id)) log("[simrealidade] dor", (ev.hurtEntity as Player).name, ev.damageSource.cause, ev.damageSource.damagingEntity?.typeId ?? "-", ev.damage.toFixed(1), `y ${(ev.hurtEntity.location.y - Y).toFixed(1)}`);
+      });
+      fim.push(() => (system.clearRun(vigia), world.afterEvents.entityHurt.unsubscribe(dor)));
       const lista = abilitiesFor(p).map((a) => a.id);
       check("as quatro aparecem com o cajado na mão", ["ponte_mana", "mao_mana", "flutuar", "voar"].every((i) => lista.includes(i)), lista.join(","));
       const poe = async (at: Vector3 = C) => {
@@ -297,6 +306,7 @@ async function run() {
     log("ERRO [simrealidade]", String(x), (x as Error).stack ?? "");
   }
   capTeste.pausa = pausa;
+  for (const f of fim) f();
   try {
     abreNevoa("simrealidade", "fim do teste");
     for (const e of bichos) if (e.isValid) e.remove();
