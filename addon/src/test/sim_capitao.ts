@@ -25,6 +25,7 @@ async function run() {
     for (const [x, z] of [[10, 0], [-10, 0], [0, 10]]) caixa(x - 1, 3, z - 1, x + 1, 3, z + 1, b);
   };
   const vigias = () => dim.getEntities({ tags: ["fendas_boss_add"], location: C, maxDistance: 40 }).filter(living);
+  let parar = () => {};
   try {
     await withArea(dim, "simcapitao", { x: X - 20, y: Y - 2, z: Z - 20 }, { x: X + 20, y: Y + 12, z: Z + 20 }, async () => {
       await wait(20);
@@ -40,7 +41,22 @@ async function run() {
       const cura = () => health(p)?.resetToMaxValue();
       capTeste.pausa = capTeste.semTiro = true;
       F.length = capTeste.tempos.length = 0;
+      // de noite nascem monstros na plataforma: entram no meio do duelo e ferem o Capitão
+      const fora = new Map<string, number>();
+      const varre = system.runInterval(() => {
+        for (const m of dim.getEntities({ families: ["monster"], location: C, maxDistance: 45 }))
+          if (!m.hasTag("fendas_teste") && !m.hasTag("fendas_boss_add")) (fora.set(m.typeId, (fora.get(m.typeId) ?? 0) + 1), m.remove());
+      }, 2);
       const e = spawnMob(dim, "capitao_bandido", C, { tag: "fendas_teste" })!;
+      const feriram: string[] = [];
+      const olho = world.afterEvents.entityHurt.subscribe((ev) => {
+        if (ev.hurtEntity.id === e.id && ev.damageSource.damagingEntity?.id !== p.id) feriram.push(`${ev.damageSource.damagingEntity?.typeId ?? "?"}/${ev.damageSource.cause} ${ev.damage.toFixed(1)}`);
+      });
+      parar = () => {
+        system.clearRun(varre);
+        world.afterEvents.entityHurt.unsubscribe(olho);
+        log("[simcapitao] intrusos:", [...fora].map(([k, n]) => `${k} x${n}`).join(", ") || "nenhum", "| feriram o Capitão:", feriram.slice(0, 12).join(", ") || "ninguém");
+      };
       await wait(45);
       const L = capTeste.lutas.get(e.id)!;
       check("a luta começa e se apresenta", !!L && F.includes("fase1"), F.join(","));
@@ -367,6 +383,7 @@ async function run() {
     for (const t of ["fendas_teste", "fendas_boss_add"]) for (const e of dim.getEntities({ tags: [t], location: C, maxDistance: 80 })) e.remove();
     (q as unknown as { disconnect(): void })?.disconnect();
   } catch {}
+  parar();
   log(`===== SIM (capitao) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
