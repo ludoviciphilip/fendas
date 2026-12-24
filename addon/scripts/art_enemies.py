@@ -1383,7 +1383,11 @@ def build_guardiao_gelo():
         "hit": make_action_anim("guardiao_gelo", "hit", {"body": {"rotation": (-10, 0, 0)}}, 0.05, 0.05, 0.15),
         "death": make_death_anim({"body": {"rotation": (0, 0, 0), "position": (0, -14, 0)}}, 1.3),
     }
-    acao_map = {1: "windup_cone", 2: "attack_cone", 3: "hit", 4: "death", 5: "recovery_cone"}
+    # 6 a 17: luta grande (clipes em art/blockbench/chefe_guardiao_golpes.py; só existem no Blockbench)
+    acao_map = {1: "windup_cone", 2: "attack_cone", 3: "hit", 4: "death", 5: "recovery_cone",
+                6: "windup_esmaga", 7: "esmaga", 8: "windup_varre", 9: "varre", 10: "windup_desliza",
+                11: "desliza", 12: "pisao", 13: "congela", 14: "grito", 15: "ofegante",
+                16: "windup_estilhaco", 17: "estilhaco"}
     write_entity_full("guardiao_gelo", geo, atlas, idle_move, actions, acao_map,
                        spawn_egg=("#b8e0f0", "#2cc8ff"))
 
@@ -1408,7 +1412,7 @@ def build_guardiao_gelo():
         "minecraft:type_family": {"family": ["monster", "fendas_inimigo", "guardiao_gelo", "fendas_miniboss"]},
         "minecraft:boss": {"should_darken_sky": False, "hud_range": 55},
     }
-    write_bp("guardiao_gelo", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 5], "default": 0, "client_sync": True}}})
+    write_bp("guardiao_gelo", comps, {"properties": {"fendas:acao": {"type": "int", "range": [0, 17], "default": 0, "client_sync": True}}})
     print(f"guardiao_gelo: {geo.cube_count} cubos")
     return geo.cube_count
 

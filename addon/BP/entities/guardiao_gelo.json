@@ -11,7 +11,7 @@
           "type": "int",
           "range": [
             0,
-            5
+            17
           ],
           "default": 0,
           "client_sync": true
@@ -90,8 +90,7 @@
       },
       "minecraft:boss": {
         "should_darken_sky": false,
-        "hud_range": 55,
-        "name": "Guardião de Gelo"
+        "hud_range": 55
       }
     }
   }
