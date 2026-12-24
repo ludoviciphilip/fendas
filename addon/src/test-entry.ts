@@ -66,5 +66,6 @@ import "./test/sim_refaz";
 import "./test/sim_magia";
 import "./test/sim_realidade";
 import "./test/sim_luzsombra";
+import "./test/sim_transmuta";
 import "./test/sim_necromancia";
 import "./test/sim_familiares";

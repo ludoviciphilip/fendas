@@ -20,6 +20,7 @@
 // chamadas `rise+hold+fall` do Python (ver trapezoid_len em art_enemies.py) — se o Python
 // mudar os tempos de uma clip, ATUALIZAR AQUI TAMBÉM (comentado o par rise/hold/fall de
 // origem em cada entrada para facilitar).
+import { ganchos } from "../magia/ganchos_adivinha";
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { LAMINAS } from "./laminas";
 import { lutaRei, morreRei } from "../boss/rei_sitiado";
@@ -341,6 +342,19 @@ function stateOf(e: Entity): AiState {
   }
   return s;
 }
+
+/** o que a criatura está armando agora (Ler o Inimigo) */
+ganchos.preparo = (e) => {
+  const s = states.get(e.id);
+  // os chefes com luta própria não passam por aqui: deles só se sabe que há um gesto em curso
+  const ai = ENEMY_AI[String(e.getDynamicProperty("fendas:kind") ?? "")];
+  if (!ai || ai.luta) return ai?.luta && e.getProperty("fendas:acao") ? "golpe" : undefined;
+  if (!s) return undefined;
+  if (s.mergulho) return "mergulho";
+  if (s.stage === "preparo" || s.stage === "corrida") return "investida";
+  if (s.stage !== "windup") return undefined;
+  return ai.moves.filter((m) => (m.minPhase ?? 0) <= getPhase(e))[s.moveIdx]?.kind;
+};
 
 function setAcao(e: Entity, v: number) {
   try {

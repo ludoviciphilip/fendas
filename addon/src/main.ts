@@ -52,6 +52,8 @@ import "./classes/luvas";
 import "./magia/elementos"; // antes de ui/menu: a loja lê os nomes ao carregar
 import "./magia/luz_sombra";
 import "./magia/bencaos";
+import "./magia/transmutacao";
+import "./magia/adivinhacao";
 import { startNecromancia } from "./magia/necromancia";
 import { dispara, startDistancia } from "./combat/distancia";
 import { TIROS } from "./combat/tiro_dados";

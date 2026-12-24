@@ -10,6 +10,8 @@ import { ABILITIES, FUTURE_NAMES } from "../classes/abilities";
 import "../magia/elementos"; // a loja lê os nomes ao carregar
 import "../magia/luz_sombra";
 import "../magia/bencaos";
+import "../magia/transmutacao";
+import "../magia/adivinhacao";
 import "../magia/necromancia";
 import { paginaFamiliares } from "./gancho_familiares";
 import { applyVigor, getRT, maxMp, maxSt, setClass, total, xpToNext, levelCap } from "../combat/state";

@@ -37,6 +37,7 @@ import { requisitos, falta, libera, liberado, poderesDe } from "./poderes";
 import { herdeiroTeste } from "./poderes_herdeiro";
 import { desmontado } from "./poderes_forjado";
 import { peleMae } from "./poderes_mudapele";
+import { ganchos as doFio } from "../magia/ganchos_adivinha";
 
 type Mostra = (fala: string, respostas: string[]) => Promise<number>;
 
@@ -1234,6 +1235,15 @@ export function diarioProvacao(p: Player): string {
   });
   return linhas.join("\n");
 }
+
+// o fio só repete o que o Diário já diz: onde está quem espera e onde ficou quem pediu
+doFio.prova = (p) => {
+  const E = estadoDe(p);
+  if (!E) return undefined;
+  const e = PROVA_POR_ID(E.id)!.etapas[E.e];
+  if (e.viajante) return E.m.v ?? "sem_lugar";
+  return e.conversa && E.m.a ? E.m.a : "sem_lugar";
+};
 
 // ======================= conversas =======================
 const retrato = (raca: string, papel: number) => retratoNpc(RACE_BY_ID.get(raca)!.idx, papel);

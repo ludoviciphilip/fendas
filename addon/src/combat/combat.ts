@@ -251,6 +251,8 @@ export function addPostureExt(e: Entity, amount: number) {
 export const hurtHooks: ((ev: EntityHurtBeforeEvent) => void)[] = [];
 /** quem devolve true fica com o clique de ataque (magia/realidade.ts: arremessar o que a mão segura) */
 export const cliqueHooks: ((p: Player) => boolean)[] = [];
+/** tipo de dano que a arma empunhada ganhou por algum tempo (magia/transmutacao.ts) */
+export const tipoDaMao: { f?: (p: Player) => Tipo | undefined } = {};
 /** "queda" nas Fendas: dano letal é cancelado e o jogador é resgatado */
 export let fallHandler: (p: Player, killer?: Entity) => void = () => {};
 export function setFallHandler(f: (p: Player, killer?: Entity) => void) {
@@ -496,7 +498,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     if (t < m.stunUntil) mult *= 1.3;
     ev.damage *= mult;
     // forças e fraquezas (realm/afinidades.ts)
-    const ef = efeitoEm(target, tiposDoGolpe(maoDe(ap), cause, danoDoMod.agora ? (danoDoMod.tipo as Tipo | undefined) : undefined));
+    const ef = efeitoEm(target, tiposDoGolpe(maoDe(ap), cause, (danoDoMod.agora ? (danoDoMod.tipo as Tipo | undefined) : undefined) ?? tipoDaMao.f?.(ap)));
     ev.damage *= ef.mult;
     sente(ap, target, ef);
     // couraça dos fortes (realm/faixas.ts): some com a postura quebrada; técnicas, magias e efeitos furam metade
