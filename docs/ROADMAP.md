@@ -246,7 +246,8 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
      Concepts aprovados pelo Luis (2026-12-23): C2, H1, T2 comuns; EC1, EH1 especiais (`docs/concept/armas2/escolhidas/`). Luvas refeitas com dedos de verdade, a pedido dele: P4 e EP4 (`docs/concept/luvas/`).
      Punho que cerra (pergunta dele, 2026-12-23): dedos em ossos próprios (três fileiras de falanges + polegar por mão), relaxados parado e
      fechados no golpe, na defesa e na corrida. Conferir na 0.13.48 se os ossos extras animam no attachable e o custo.
-  2. Ataque forte segurando o botão de ataque: investigar se a API permite.
+  2. Ataque forte segurando o botão de ataque: investigar se a API permite. A API estável só informa pular e agachar; o evento de golpe avisa o
+     começo do balanço, não o botão solto. Falta medir no cliente do Luis se segurar o ataque repete o evento.
   3. Chefes (`docs/CHEFES.md`): teste do Rei Sitiado pelo Luis; depois Capitão Bandido, Clériga, Guardião de Gelo e Devorador.
   5. Efeitos dos encantamentos (pedido do Luis, 2026-12-23): refazer os dez estilos de `weaponfx.ts` (hoje só partículas soltas da primeira versão)
      com as malhas desenhadas de `gen_vfx.py`. Efeito próprio na lâmina, no corte e no impacto, mais forte por nível; nas especiais, só colore o efeito delas.

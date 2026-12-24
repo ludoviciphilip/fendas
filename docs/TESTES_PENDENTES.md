@@ -6,6 +6,17 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 ## 0. Antes de tudo
 - [ ] Entrar no servidor com a conta logada. Se a interface parecer velha, abrir o Diário uma vez.
 
+## 0b. 0.13.48: Rei, mira e armas novas
+- [ ] Rei, fase 3: ao matar um guarda a mira volta para o Rei; a troca de alvo ficou rápida o bastante? Uma investida só com guardas de pé.
+- [ ] Atacar forte várias vezes seguidas não solta mais a mira; dois toques limpos no agachar soltam.
+- [ ] Botão da mira: ligar o clique do scroll (ou uma tecla) a um espaço da barra e usar `/fendas:botaomira <espaço>`. O Minecraft aceita o scroll ali?
+- [ ] HUD sem a barra de armadura.
+- [ ] Espada curta, machadinha, luvas e tridente: ritmo, peso e tamanho na mão. `/fendas:cinzas curta`, `machadinha`, `luvas`.
+- [ ] Luvas: o punho cerra no soco? Em 1ª pessoa, as duas mãos aparecem nos cantos.
+- [ ] Rei Partido, Asa do Corvo e Pistão: técnica própria e efeito.
+- [ ] Agarrão arremessa para trás, por cima do ombro: é o que você espera?
+- [ ] Encantamentos: `/fendas:encantos` entrega uma arma de cada. Aura só na câmera de 3ª pessoa; corte e impacto nas duas.
+
 ## 1. Povo e origem (corrigido na 0.12.8)
 - [x] Ícones nítidos em 4K (Luis, 22/12).
 - [ ] O texto agora vem em páginas (Habilidade, História, Traços), sem rolagem. O botão troca no controle e o foco fica nele?
