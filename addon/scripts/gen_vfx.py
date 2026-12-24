@@ -1896,6 +1896,63 @@ EFEITOS["cle_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=CLE, seed=405), "d
 EFEITOS["cle_pilar"] = {**EFEITOS["pilar_ceu"], "quadros": coluna(pal=CLE, seed=406)}
 
 
+# Porta de névoa (boss/nevoa.ts): cortina cinza-prateada com um fio dourado, 3 x 4 blocos, lenta e densa.
+# Pixels duros (o material não faz meia transparência): a densidade vem do pontilhado, e duas folhas dão volume.
+NEV = h("f4f7fb dbe2ea bcc6d2 9ba6b4 7d8797 646d7e")
+NEV_OURO = h("fff6cf ffe08a d9a93f")
+
+
+def nev_quadros(N=32, W=48, H=64, seed=601):
+    """sobe 32 px (2 blocos) no ciclo e emenda: o ruído se repete a cada 32 px de altura"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W]
+
+    def ruido(cx, cy, px, py):
+        g = rng.random((32 // cy, W // cx))
+        u, v = px / cx, py / cy
+        i, j = np.floor(u).astype(int), np.floor(v).astype(int)
+        fu, fv = u - i, v - j
+        fu, fv = fu * fu * (3 - 2 * fu), fv * fv * (3 - 2 * fv)
+        a = lambda dj, di: g[(j + dj) % g.shape[0], (i + di) % g.shape[1]]
+        return (a(0, 0) * (1 - fu) + a(0, 1) * fu) * (1 - fv) + (a(1, 0) * (1 - fu) + a(1, 1) * fu) * fv
+
+    camadas = [(ruido, 12, 16), (ruido, 6, 8), (ruido, 4, 4)]
+    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])[y % 4, x % 4] / 16
+    estado = rng.bit_generator.state
+    quadros = []
+    for k in range(N):
+        rng.bit_generator.state = estado  # as mesmas grades em todos os quadros: só o deslocamento muda
+        anda = 32 * k / N
+        onda = 2.5 * np.sin(2 * np.pi * (y / 32 + k / N))
+        n = sum(f(cx, cy, x + onda * (1 + i), y + anda) * p for i, ((f, cx, cy), p) in enumerate(zip(camadas, (.55, .3, .15))))
+        n = np.clip((n - .2) / .6, 0, 1)
+        base = y / H  # 0 no alto, 1 no chão: mais densa embaixo
+        borda = np.minimum(x, W - 1 - x) / 3
+        cheio = np.clip(.38 + .5 * n + .2 * base, 0, 1) * np.clip(.7 + borda, 0, 1) * np.clip(.35 + y / 8, 0, 1)
+        tom = np.clip(((1 - n) * 5 + bayer).astype(int), 0, 5)
+        q = np.zeros((H, W, 4), np.uint8)
+        q[..., :3] = np.array(NEV, np.uint8)[tom]
+        q[..., 3] = np.where(cheio > bayer + .04, 255, 0)
+        # o fio de ouro: uma linha fina que ondula e sobe, com faíscas
+        fx = W / 2 + 5 * np.sin(2 * np.pi * ((y + anda) / 32)) + 2 * np.sin(2 * np.pi * ((y + anda) / 16 + k / N))
+        fio = np.abs(x - fx) < .75
+        brilho = ((y + anda * 2).astype(int) % 16)
+        for i, c in enumerate(NEV_OURO):
+            q[fio & (((brilho < 3) if i == 0 else (brilho >= 3) & (brilho < 11) if i == 1 else (brilho >= 11)))] = (*c, 255)
+        q[q[..., 3] == 0] = 0
+        quadros.append(Image.fromarray(q))
+    return quadros
+
+
+def _nev_folha(nome, z, u, su):
+    face = {"uv": [u, 0], "uv_size": [su, 64]}
+    return {"name": nome, "parent": "raiz", "pivot": [0, 0, 0], "cubes": [{"origin": [-24, 0, z], "size": [48, 64, 0], "uv": {"north": face}}]}
+
+
+# 32 quadros a 8 por segundo = 80 ticks: a cortina seguinte nasce no quadro 0 sem salto
+EFEITOS["nev_cortina"] = dict(quadros=nev_quadros(), laco=8, tam=(48, 64), dura=80, bones=[RAIZ, _nev_folha("a", -3, 0, 48), _nev_folha("b", 3, 48, -48)], anim={"raiz": {"scale": 1.0}})
+
+
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(d, indent=1) + "\n")
