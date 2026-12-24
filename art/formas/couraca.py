@@ -1,34 +1,39 @@
-"""4. Pele de couraça: placas de casco e chifres curvos sobre o corpo do jogador; silhueta larga. Fica por fora da armadura
-(que vai até ~1,3 px do corpo nas peças grandes)."""
+"""4. Pele de couraça: casco em placas sobrepostas, como de tatu, por cima do corpo do jogador: larga nos ombros e afinando até a
+cintura, com chifres curtos de carneiro. Fica por fora da armadura (que vai até ~1,3 px do corpo nas peças grandes)."""
 from base import *
 
-CASCO = ("5b4a36", "3a2e22", "8a7554")
+CASCO = ("5f4d38", "46372a", "7a6447", "2a2019")
+LABIO = "b9a67c"
 
 
-def casco(semente=0, borda="c9b98e"):
-    """um escudo de casco por face: anéis de crescimento tortos, quilha clara no meio e beira de osso só embaixo"""
-    c, s, l, b = (hexc(h) for h in (*CASCO, borda))
+def casco(semente=0, curva=.42, quina=False):
+    """uma escama: abaulada (clara no alto do meio, escura nas beiras), manchas tortas e a barra de baixo recortada em curva,
+    com um lábio de osso fosco. `curva` = quanto da altura o recorte come nos cantos; `quina` arredonda também em cima"""
+    c, s, l, fundo = (hexc(h) for h in CASCO)
+    lab = hexc(LABIO)
 
     def p(f, u, v, W, H):
-        if f == "down": return tom(s, -.2)
-        if f in ("north", "south", "up") and W > 7:   # placas largas: dois escudos lado a lado
-            meio = W // 2
-            if u == meio or u == meio - 1: return tom(l, .08 if u < meio else -.18)
-            u, W = (u, meio - 1) if u < meio else (u - meio - 1, W - meio - 1)
-        dx, dy = (u + .5) / W * 2 - 1, (v + .5) / H * 2 - 1.3
-        r = (dx * dx + (dy * .8) ** 2) ** .5 + .16 * acaso("h", semente, u // 2, v // 2)
-        col = l if r < .28 else c if r < .62 else s if r < .8 else tom(c, .05) if r < 1.08 else s
-        if f == "up": col = tom(col, .14)
-        elif v >= H - 1 and H > 2: col = b if u % 4 else tom(b, -.3)
-        elif v == 0: col = tom(col, .12)
+        if f == "down": return None
+        if f == "up":
+            return tom(l if acaso("t", semente, u // 2, v // 2) > .66 else c, .06)
+        x = abs((u + .5) / W * 2 - 1)                                  # 0 no meio, 1 na beira
+        fim = H - int(round(curva * H * x * x))                         # a barra sobe para os cantos
+        if v >= fim: return None
+        if quina and v < int(round(.3 * H * x * x)): return None
+        r = acaso("h", semente, (u + v // 3) // 2, v // 3)
+        col = l if x < .34 and v < H * .5 else s if x > .72 else c
+        col = tom(col, -.07) if r < .25 else tom(col, .05) if r > .82 else col
+        if v == fim - 1 and H > 3: return tom(lab, -.05 - .3 * x)
+        if v == fim - 2 and H > 4: return fundo
+        if v == 0: col = tom(col, -.3)                                  # enfiada debaixo da escama de cima
         return col
     return p
 
 
-corno = chifre("3a2b1f", "e0d2ac")
-osso_ = osso("d2c39c", semente=5)
+corno = chifre("3a2b1f", "d8c99f")
+osso_ = osso("cbbb94", semente=5)
 musgo = pelo("2c3a1e 3d5028 546b34 7f9a4c", barra=3, semente=31, ponta=.35)
-couro = pelo("3b2a1d 4d3723 62462c 7d5d3a", barra=2, semente=17, ponta=.15)
+couro = pelo("3b2a1d 4d3723 62462c 7d5d3a", barra=3, semente=17, ponta=.15)
 
 
 def monta(A):
@@ -39,40 +44,43 @@ def monta(A):
     A.par_osso("rightArm", "body", (-5, 22, 0))
     A.par_osso("rightLeg", "root", (-1.9, 12, 0))
 
-    # ---- costas: carapaça em três placas sobrepostas, a de cima maior
-    A.box("body", (-7, 19, 2.6), (7, 26.4, 6.2), casco(1), [10, 0, 0])
-    A.box("body", (-6.2, 15, 3), (6.2, 20.6, 7), casco(2), [-4, 0, 0])
-    A.box("body", (-5, 11.6, 2.6), (5, 16.4, 6.2), casco(3), [-16, 0, 0])
-    A.box("body", (-4.4, 24.6, 1.4), (4.4, 27.6, 5), casco(4), [24, 0, 0])          # gola de casco atrás da nuca
-    for y, z, h in ((24, 6, 6), (19, 7.2, 5), (14.4, 6.6, 4)):                         # espinhos de osso na linha do meio
-        A.seg("body", (0, y, z - .8), (0, y + h * .55, z + h * .6), 2, 2, corno, .4)
-    A.par("body", (-7.6, 22.4, 2.2), (-3.6, 25.6, 4.4), musgo, [0, 0, 12])
-    # peito: placa dupla e uma correia de couro
-    A.box("body", (-5.8, 18.4, -4.5), (5.8, 23.8, -3), casco(5), [-6, 0, 0])
-    A.box("body", (-4.4, 14.8, -3.9), (4.4, 19.2, -2.9), casco(6))
-    A.box("body", (-6, 9.4, -3.6), (6, 13.8, 3.6), couro)
+    # ---- costas: quatro fileiras que afinam, cada uma com a escama do meio e duas abas viradas para os flancos
+    A.box("body", (-3.8, 20, 3.4), (3.8, 26.6, 5.8), casco(1, .3, quina=True), [14, 0, 0])
+    A.par("body", (-7.4, 20.6, 2), (-2.8, 25.8, 4.2), casco(2, .55, quina=True), [8, -28, -10])
+    A.box("body", (-3.3, 16.6, 3.8), (3.3, 22, 6), casco(3), [2, 0, 0])
+    A.par("body", (-6.4, 17.2, 2.4), (-2.4, 21.4, 4.4), casco(4, .55), [0, -30, -6])
+    A.box("body", (-2.8, 13.4, 3.4), (2.8, 18.4, 5.4), casco(5), [-10, 0, 0])
+    A.par("body", (-5.2, 14, 2.2), (-1.8, 17.8, 4), casco(6, .6), [-8, -32, -4])
+    A.box("body", (-2.1, 10.4, 2.8), (2.1, 15, 4.6), casco(7, .7), [-18, 0, 0])
+    A.box("body", (-4, 24.4, 1.6), (4, 27.2, 4.4), casco(8, .5, quina=True), [30, 0, 0])      # a gola atrás da nuca
+    for y, z, h, lado in ((24.4, 5.8, 3.2, 1.9), (20.4, 6, 2.8, 1.7), (16.6, 5.6, 2.2, 1.4)):      # quilha de ossos curtos
+        A.seg("body", (0, y - 1, z - .6), (0, y + h * .45, z + h * .75), lado, lado, afia(corno), .2)
+    # peito: dois peitorais abaulados e duas lâminas na barriga
+    A.par("body", (-5.2, 18.6, -4.3), (-.1, 24, -3), casco(9, .5), [-6, 16, 0])
+    A.box("body", (-3.6, 15.8, -4), (3.6, 19.6, -2.9), casco(10, .55), [-4, 0, 0])
+    A.box("body", (-2.8, 13, -3.8), (2.8, 16.8, -2.7), casco(11, .65))
+    A.box("body", (-5, 10, -3.4), (5, 13.4, 3.4), couro)
 
-    # ---- ombreiras enormes e braçadeiras
-    A.par("rightArm", (-12.4, 21, -4.2), (-4.6, 26.4, 4.2), casco(7), [0, 0, 14])
-    A.par("rightArm", (-12.8, 18.2, -3.6), (-8.2, 22.4, 3.6), casco(8), [0, 0, 8])
-    A.par_seg("rightArm", (-9.4, 25.4, 0), (-12.2, 29.4, 1), 2.4, 2.4, corno, .5)
-    A.par_seg("rightArm", (-12.1, 29.2, 1), (-12.6, 32.4, 1.4), 1.3, 1.3, corno, .2)
-    A.par("rightArm", (-9.8, 11.4, -3.4), (-6.6, 17.2, 3.4), casco(9))
-    A.par_seg("rightArm", (-9.2, 16.4, 1.4), (-11.4, 19.2, 3.4), 1.4, 1.4, corno, .3)
+    # ---- ombros: três lâminas que descem pelo braço, cada uma mais caída e menor que a de cima
+    A.par("rightArm", (-9.8, 22.6, -4), (-3.8, 26, 4), casco(12, .5, quina=True), [0, 0, -10])
+    A.par("rightArm", (-10.6, 20.2, -3.5), (-6, 23.6, 3.5), casco(13, .55), [0, 0, -24])
+    A.par("rightArm", (-10.6, 17.8, -2.9), (-7, 21, 2.9), casco(14, .6), [0, 0, -38])
+    A.par("rightArm", (-9.5, 11.6, -3.1), (-7.4, 17, 3.1), casco(15, .5))
+    A.box("leftArm", (4.6, 25.2, -2.6), (8.4, 26.8, 2.6), musgo, [0, 0, 12])
 
-    # ---- pernas
-    A.par("rightLeg", (-4.8, 3, -4), (-.9, 8.4, -2.9), casco(10))
-    A.par("rightLeg", (-6, 7.6, -2.6), (-4.2, 13, 2.6), casco(11), [0, 0, -10])
-    A.par("rightLeg", (-4.4, 8.4, -4.4), (-1.6, 10.8, -3.6), osso_)
+    # ---- pernas: só a aba da coxa e a caneleira
+    A.par("rightLeg", (-5.6, 7.6, -2.4), (-3.8, 13, 2.4), casco(16, .55), [0, 0, -12])
+    A.par("rightLeg", (-4.4, 2.8, -3.6), (-1, 8.6, -2.7), casco(17, .5, quina=True))
 
-    # ---- cabeça: testeira de osso e chifres de carneiro, grossos, que descem e voltam para a frente
-    A.par("head", (-5.4, 30.6, -5.6), (-.2, 33, -4.4), osso_, [0, 0, -13])
-    A.box("head", (-1.2, 29.2, -6), (1.2, 34.6, -4.8), pontudo(face(osso_, north=osso("d2c39c", semente=9))))
-    A.box("head", (-4, 32.6, -5.2), (4, 34, 3), casco(12))
-    A.par_seg("head", (-3.8, 31.6, -2.2), (-8.6, 32, -1.4), 3.8, 3.8, corno)      # chifres de touro antigo: para fora, sobem e apontam à frente
-    A.par_seg("head", (-8.6, 32, -1.4), (-11.8, 34.6, -2.6), 3.2, 3.2, corno)
-    A.par_seg("head", (-11.8, 34.6, -2.6), (-12.4, 38.4, -4.8), 2.4, 2.4, corno)
-    A.par_seg("head", (-12.4, 38.4, -4.8), (-11.2, 40.6, -7.8), 1.4, 1.4, corno, .3)
+    # ---- cabeça: casquete em escamas, testeira de osso e chifres curtos de carneiro (30% menores)
+    A.box("head", (-3, 32.2, -5), (3, 34.2, 1.2), casco(18, .4), [6, 0, 0])
+    A.box("head", (-2.6, 31.6, .6), (2.6, 33.6, 5), casco(19, .5), [18, 0, 0])
+    A.par("head", (-5, 31.2, -4.4), (-2.2, 33.2, 3.4), casco(20, .4), [0, 0, 24])
+    A.par("head", (-4.8, 30.4, -5.4), (-.2, 32.2, -4.4), osso_, [0, 0, -12])
+    A.box("head", (-.9, 29.6, -5.8), (.9, 34, -4.8), pontudo(face(osso_, north=osso("cbbb94", semente=9))))
+    A.par_seg("head", (-3.6, 32, -2), (-6.6, 32.3, -1.5), 2.6, 2.6, corno, .4)     # para fora, sobem e apontam à frente
+    A.par_seg("head", (-6.6, 32.3, -1.5), (-8.3, 34.4, -2.6), 1.9, 1.9, corno, .3)
+    A.par_seg("head", (-8.3, 34.4, -2.6), (-8, 36.6, -4.8), 1.1, 1.1, corno, .2)
 
 
 def clipes():
