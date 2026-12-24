@@ -61,3 +61,4 @@ import "./test/sim_raras";
 import "./test/sim_masmorras";
 import "./test/sim_dissidentes";
 import "./test/sim_refaz";
+import "./test/sim_magia";
