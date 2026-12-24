@@ -24,14 +24,15 @@ def br(d, back=CIMA, sf=0.0, su=0.0):
 
 
 # guarda: o esquerdo vai na frente, o direito colado no queixo
-QD = br((-.13, -.04, .99), (.8, .6, 0), -3.0, -1.8)      # queixo, direita
-QE = br((.22, .0, .97), (-.8, .6, 0), -2.0, -1.6)      # guarda avançada, esquerda
+# costas da mão para cima: girar o antebraço leva a ombreira da armadura junto, e de costas o braço parece cortado (Luis, 24/12)
+QD = br((-.16, -.22, .96), (.15, .98, 0))      # altura do peito, direita
+QE = br((.16, -.10, .98), (-.15, .98, 0))      # guarda avançada, esquerda
 BAIXO_D = br((.13, -.99, .06), (.5, 0, 1), 0, 0)
 BAIXO_E = br((-.13, -.99, .06), (-.5, 0, 1), 0, 0)
 RL, LL = [17, 0, 8], [-20, 0, -7]
 
 
-def K(t, body=(7, 30, 0), r=QD, l=QE, rl=RL, ll=LL, root=0, z=0.0, pulo=0.0, agacha=0.0, chao=False):
+def K(t, body=(7, 24, 0), r=QD, l=QE, rl=RL, ll=LL, root=0, z=0.0, pulo=0.0, agacha=0.0, chao=False):
     return (t, dict(body=list(body), r=r, l=l, rl=list(rl), ll=list(ll), root=root, z=z, pulo=pulo, agacha=agacha, chao=chao))
 
 
@@ -39,7 +40,7 @@ def G(t):
     return (t, "guard")
 
 
-GUARDA = dict(body=[7, 30, 0], r=QD, l=QE, rl=RL, ll=LL, root=0, z=0.0, pulo=0.0, agacha=0.0, chao=True)
+GUARDA = dict(body=[7, 24, 0], r=QD, l=QE, rl=RL, ll=LL, root=0, z=0.0, pulo=0.0, agacha=0.0, chao=True)
 
 
 def _unit(v):
@@ -208,7 +209,7 @@ def golpes():
     g2 = {**GUARDA, "chao": True}
     c["hold_gl_guard"] = (2.0, "loop", [
         G(0.0),
-        (1.0, {**g2, "body": [8.2, 30, 0], "r": br(QD[0], QD[1], QD[2], QD[3] + .35), "l": br(QE[0], QE[1], QE[2] + .2, QE[3] + .35)}),
+        (1.0, {**g2, "body": [8.2, 24, 0], "r": br(QD[0], QD[1], QD[2], QD[3] + .35), "l": br(QE[0], QE[1], QE[2] + .2, QE[3] + .35)}),
         G(2.0),
     ])
     desc = dict(body=(0, 0, 0), r=BAIXO_D, l=BAIXO_E, rl=[0, 0, 2], ll=[0, 0, -2], chao=True)

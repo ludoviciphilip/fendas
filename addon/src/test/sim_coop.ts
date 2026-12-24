@@ -49,6 +49,7 @@ async function run() {
       ajustaGrupo(e, 2);
       check("a barra não pula quando um amigo chega", health(e)!.currentValue === barra);
       check("dois: 85% mais vida e 60% mais postura", Math.abs(num("fendas:hpmul") / hp0 - 1.85) < 0.01 && Math.abs(num("fendas:postmax") / post0 - 1.6) < 0.01, `${num("fendas:hpmul").toFixed(2)}, ${num("fendas:postmax")}`);
+      await wait(60); // a meia vida muda a fase, e na troca o Rei fica protegido por um instante
       const dois = await tira();
       check("dois: o mesmo golpe tira 1/1,85 da barra", Math.abs(so / dois - 1.85) < 0.1, `${so.toFixed(2)} > ${dois.toFixed(2)}`);
       ajustaGrupo(e, 1);

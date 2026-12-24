@@ -154,7 +154,8 @@ PUXA = "v.puxa = query.main_hand_item_use_duration > 0.0 ? math.clamp((query.mai
 def puxa(nome):
     """a corda dobra no meio e leva a flecha; cada metade gira na sua ponta e estica"""
     A = ARMAS[nome]; H, zt = _dis.CORDA[nome]; u = A["ponta"] / A["topo"]
-    recuo = min(17, H * .55)
+    # o meio da corda para a 11 px do punho: além disso ela atravessa o peito de quem puxa (vídeo do Luis, 24/12)
+    recuo = min(17, H * .55, 11 / u - zt)
     ang = math.degrees(math.atan(recuo / H)); est = 1 / math.cos(math.radians(ang)) - 1
     g = lambda s: {"rotation": [f"v.puxa * {round(s * ang, 2)}", 0, 0], "scale": [1, f"1.0 + v.puxa * {round(est, 3)}", 1]}
     return {"loop": True, "bones": {"corda_s": g(SINAL), "corda_i": g(-SINAL), "flecha": {"position": [0, 0, f"v.puxa * {round(recuo * u, 2)}"], "scale": "v.puxa > 0.02 ? 1.0 : 0.0"}}}

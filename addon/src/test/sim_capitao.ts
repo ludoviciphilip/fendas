@@ -84,13 +84,14 @@ async function run() {
       comeca(e, L, "combo", p);
       let antes = health(p)!.currentValue;
       let quedas = 0;
+      const perdas: string[] = [];
       for (let i = 0; i < 36; i++) {
         await wait(1);
         const v = health(p)!.currentValue;
-        if (v < antes - 0.3) quedas++;
+        if (v < antes - 0.3) (quedas++, perdas.push(`${i}:${antes.toFixed(1)}>${v.toFixed(1)}`));
         antes = v;
       }
-      check("combo: três cortes, três perdas de vida", quedas === 3 && conta("acerto:combo") === 3, `${quedas} quedas; ${F.join(",")}`);
+      check("combo: três cortes, três perdas de vida", quedas === 3 && conta("acerto:combo") === 3, `${quedas} quedas ${perdas.join(" ")}; ${F.join(",")}`);
       await espera();
       for (const [nome, lado] of [["para as costas", { x: 0, z: 2.5 }], ["recuar", { x: 0, z: -7 }]] as const) {
         await poe(2.6);
@@ -110,7 +111,7 @@ async function run() {
         await wait(9);
         r.dodgeUntil = system.currentTick + 8; // no tempo do primeiro corte do combo
         await espera();
-        check("finta: esquivar no tempo do combo não salva", conta("acerto:finta") === 1, F.join(","));
+        check("finta: esquivar no tempo do combo não salva", conta("acerto:finta") === 1, `${F.join(",")}; a ${Math.hypot(p.location.x - e.location.x, p.location.z - e.location.z).toFixed(1)}, lado ${(p.location.x - e.location.x).toFixed(1)}`);
         F.filter((x) => x.startsWith("pausa:")).forEach((x) => pausas.add(x));
         await poe(3);
         comeca(e, L, "finta", p);
@@ -210,8 +211,15 @@ async function run() {
       L.recarga.aparar = 0;
       L.ocupadoAte = 0;
       L.livreEm = system.currentTick + 2000;
-      for (let i = 0; i < 3; i++) (dealDamage(e, 1, p, "magic"), await wait(11));
+      const viu: string[] = [];
+      for (let i = 0; i < 3; i++) {
+        const foi = dealDamage(e, 6, p, "magic");
+        await wait(2);
+        viu.push(`${foi}/${L.seguidos}/${system.currentTick - L.levouEm}`);
+        await wait(9);
+      }
       await wait(20);
+      log("[simcapitao] aparar:", viu.join(" "), "distância", Math.hypot(p.location.x - e.location.x, p.location.z - e.location.z).toFixed(1), "ocupado", L.ocupadoAte - system.currentTick, "aberto", L.aberto);
       check("aparar: três golpes seguidos e ele empurra", conta("usa:aparar") === 1 && conta("acerto:aparar") === 1, F.join(","));
       capTeste.semSorte = false;
       capTeste.pausa = true;

@@ -211,7 +211,7 @@ function voo(L: Luta, fonte: Entity, de: Vector3, dir: Vector3, vel: number, dan
   const id = system.runInterval(() => {
     try {
       const q = add(pos, mul(dir, vel));
-      const parede = dim.getBlockFromRay(pos, dir, { maxDistance: vel, includePassableBlocks: false, includeLiquidBlocks: false });
+      const parede = dim.getBlockFromRay(pos, dir, { maxDistance: Math.max(1, vel), includePassableBlocks: false, includeLiquidBlocks: false });
       if (++k > 30 || (parede && !vago(parede.block))) return fim();
       for (const f of [0.34, 0.67, 1]) {
         const m = add(pos, mul(dir, vel * f));
@@ -224,7 +224,8 @@ function voo(L: Luta, fonte: Entity, de: Vector3, dir: Vector3, vel: number, dan
       pos = q;
       if (bola?.isValid) bola.teleport(q);
       fx(dim, "fendas:streak", q, { color: oque === "punhal" ? ACO : COURO, dir, radius: 1.2, size: 0.09, life: 0.15 });
-    } catch {
+    } catch (err) {
+      log("projétil do capitão falhou", oque, String(err)); // engolir aqui escondeu punhal e flecha que nunca acertavam
       fim();
     }
   }, 1);
@@ -495,14 +496,16 @@ function procuraPostos(e: Entity, L: Luta) {
           try {
             for (let h = 3; h <= 9; h++) {
               const y = base + h;
-              const hit = dim.getBlockFromRay({ x, y: y + 0.5, z }, { x: 0, y: -1, z: 0 }, { maxDistance: 0.9, includePassableBlocks: false });
+              const hit = dim.getBlockFromRay({ x, y: y + 0.5, z }, { x: 0, y: -1, z: 0 }, { maxDistance: 1, includePassableBlocks: false });
               if (!hit || vago(hit.block) || hit.block.location.y !== y - 1) continue;
               if (!vago(dim.getBlock({ x, y, z })) || !vago(dim.getBlock({ x, y: y + 1, z }))) continue;
               if (!livre(e, { x, y: y + 1.6, z }, up(c, 1.2))) continue;
               L.postos.push({ x, y, z });
               break;
             }
-          } catch {} // pedaço do mundo descarregado
+          } catch (err) {
+            if (i === 0) log("posto do arqueiro", String(err)); // pedaço do mundo descarregado
+          }
         }
       L.procurando = false;
     })(),
