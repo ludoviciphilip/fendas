@@ -33,6 +33,7 @@ import { spawnMob } from "../realm/mobs";
 import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
 import { allVillages } from "./villages";
 import { DISSIDENTES } from "./dissidentes_dados";
+import { MANTO, freios } from "../magia/freios";
 
 const T = (s: number) => Math.round(s * 20); // segundos -> ticks
 
@@ -365,6 +366,7 @@ function avanca(e: Entity, forca: number, aggro: number) {
   const alvo = nearestTarget(e.dimension, e.location, aggro);
   const d = alvo ? distXZ(alvo.location, e.location) : 0;
   if (!alvo || d < 1.5) return; // colado no alvo: não atravessa
+  if (freios.pesado?.(e)) forca *= 0.35;
   try {
     e.applyImpulse({ x: ((alvo.location.x - e.location.x) / d) * forca, y: 0.1, z: ((alvo.location.z - e.location.z) / d) * forca });
   } catch (err) {
@@ -403,7 +405,7 @@ function syncPhase(e: Entity, ai: EnemyAI): number {
 }
 
 function nearestTarget(dim: Dimension, loc: Vector3, r: number): Player | undefined {
-  const ps = playersNear(dim, loc, r).filter((p) => living(p as unknown as Entity) && !p.hasTag("fendas_sumido")); // Pele Miúda (races/poderes_mudapele.ts)
+  const ps = playersNear(dim, loc, r).filter((p) => living(p as unknown as Entity) && !p.hasTag("fendas_sumido") && !p.hasTag(MANTO)); // Pele Miúda (races/poderes_mudapele.ts) e Manto de Sombra
   let best: Player | undefined;
   let bd = 1e9;
   for (const p of ps) {
@@ -661,6 +663,9 @@ function miniBossHud(e: Entity) {
   for (const p of playersNear(e.dimension, e.location, 28)) p.onScreenDisplay.setActionBar(`§f${e.nameTag ?? "???"} §7[${bar}]`);
 }
 
+/** espera a mais entre golpes de um forte sob a Maldição do Silêncio */
+const CALADO_FOLGA = 30;
+
 function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   const st = stateOf(e);
   const t = now();
@@ -679,7 +684,10 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
       } catch {}
     }
   }
-  if (ai.burrow && mergulha(e, st, t, ai)) return;
+  const calado = freios.calado?.(e);
+  const mudo = calado === "mudo";
+  // quem já está debaixo da areia termina o mergulho: parar no meio o deixaria preso lá
+  if (ai.burrow && (!mudo || st.mergulho) && mergulha(e, st, t, ai)) return;
   if ((ai.miniboss || ai.boss) && (st.stage === "windup" || st.stage === "attack" || st.stage === "recovery" || nearestTarget(e.dimension, e.location, ai.aggro))) {
     if (t % 40 === 0) miniBossHud(e);
   }
@@ -688,11 +696,12 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     if (t < st.cooldownUntil) return;
     const target = nearestTarget(e.dimension, e.location, ai.aggro);
     if (!target) return;
-    const candidates = moves.filter((m) => distXZ(target.location, e.location) <= (ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range + 2)); // paciente: só começa de onde o golpe alcança
+    const usaveis = mudo ? moves.slice(0, 1) : moves;
+    const candidates = usaveis.filter((m) => distXZ(target.location, e.location) <= (ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range + 2)); // paciente: só começa de onde o golpe alcança
     if (ai.paciente && !candidates.length) {
       const d = distXZ(target.location, e.location);
       const I = ai.investida;
-      if (I && t >= st.investeEm && d >= I.min && d <= I.max && Math.abs(target.location.y - e.location.y) < 5) {
+      if (I && !mudo && t >= st.investeEm && d >= I.min && d <= I.max * (freios.pesado?.(e) ? 0.6 : 1) && Math.abs(target.location.y - e.location.y) < 5) {
         st.stage = "preparo";
         st.until = t + I.start;
         st.moveIdx = 0;
@@ -702,7 +711,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
       }
       return; // senão, continua se aproximando
     }
-    const pool = candidates.length ? candidates : moves;
+    const pool = candidates.length ? candidates : usaveis;
     const move = pool[rand.int(0, pool.length - 1)];
     st.moveIdx = moves.indexOf(move);
     st.targetId = target.id;
@@ -713,6 +722,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     if (move.kind === "ranged") encara(e, move.windup + move.attack, move.range + 4);
     return;
   }
+  const folga = calado === "lento" ? CALADO_FOLGA : 0;
   const move = moves[st.moveIdx] ?? moves[0];
   if (!move) {
     st.stage = "idle";
@@ -724,7 +734,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     st.stage = "corrida";
     st.until = t + I.dura;
     setAcao(e, 7);
-    e.addEffect("speed", I.dura, { amplifier: I.vel, showParticles: false });
+    e.addEffect("speed", I.dura, { amplifier: freios.pesado?.(e) ? 0 : I.vel, showParticles: false });
     return;
   }
   if (I && st.stage === "corrida") {
@@ -781,7 +791,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     } else {
       st.stage = "idle";
       setAcao(e, 0);
-      st.cooldownUntil = t + move.cd;
+      st.cooldownUntil = t + move.cd + folga;
     }
     return;
   }
@@ -791,7 +801,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     } catch {}
     st.stage = "idle";
     setAcao(e, 0);
-    st.cooldownUntil = t + move.cd;
+    st.cooldownUntil = t + move.cd + folga;
   }
 }
 
