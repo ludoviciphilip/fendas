@@ -44,6 +44,7 @@ async function run() {
       await wait(30);
       setClass(p, "guerreiro");
       const d = getData(p);
+      d.learned = [];
       d.equip = [];
       trocaDeRaca(p, "mudapele");
       d.lvl = 1;
@@ -125,6 +126,8 @@ async function run() {
         e.addTag("fendas_teste");
         e.addTag("fendas_inimigo");
         e.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
+        // vida de sobra, para o dano medido não parar no máximo do aldeão
+        e.addEffect("health_boost", 20000, { amplifier: 30, showParticles: false });
         bichos.push(e);
         return e;
       };
@@ -266,6 +269,7 @@ async function run() {
       // sair no alto
       await poe();
       await usa("pele_rapina");
+      olha(C.x, p.location.y + 20, Z + 20);
       await wait(70);
       const h = p.location.y - Y;
       await sai();
@@ -326,7 +330,9 @@ async function run() {
 
       // ---- couraça ----
       await poe();
-      let a = alvo(3);
+      let a = alvo(5);
+      await wait(4);
+      health(a)!.resetToMaxValue();
       const h2 = hp(a), z2 = p.location.z;
       await usa("pele_couraca");
       let caiu = false;
