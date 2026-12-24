@@ -90,8 +90,8 @@ async function run() {
       check("tempo lento: não pega o amigo nem você", !p.getEffect("slowness") && !q.getEffect("slowness"));
       let chegou = 0;
       const t0 = system.currentTick;
-      launch({ dim, pos: { x: C.x - 1, y: Y + 1.2, z: C.z + 10 }, vel: { x: 0, y: 0, z: -0.5 }, owner: e, ttl: 40, radius: 0.5, particle: "", hits: "jogadores", onHit: (_, a) => a?.id === p.id && (chegou = system.currentTick - t0) });
-      await wait(70);
+      launch({ dim, pos: { x: p.location.x, y: Y + 1.2, z: C.z + 10 }, vel: { x: 0, y: 0, z: -0.5 }, owner: e, ttl: 40, radius: 0.5, particle: "", hits: "jogadores", onHit: (_, a) => a?.id === p.id && (chegou = system.currentTick - t0) });
+      await wait(100);
       // sem a zona, 10 blocos a 0,5 por tick levam uns 20 ticks
       check("tempo lento: o tiro inimigo demora mais e ainda chega", chegou > 27, `${chegou} ticks`);
       await wait(70);
