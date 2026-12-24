@@ -1,4 +1,4 @@
-import { ItemStack } from "@minecraft/server";
+import { EnchantmentType, ItemStack } from "@minecraft/server";
 import { rand } from "./util";
 
 export const MODIFIERS: Record<string, { name: string; desc: string; bonus: number }> = {
@@ -73,9 +73,9 @@ export function makeLegendary(kind: Legendary): ItemStack {
   }
   try {
     const ench = it.getComponent("minecraft:enchantable");
-    if (kind === "lamina") ench?.addEnchantment({ type: "sharpness" as any, level: 3 });
-    if (kind === "arco") ench?.addEnchantment({ type: "power" as any, level: 3 });
-    if (kind === "asa") ench?.addEnchantment({ type: "unbreaking" as any, level: 3 });
+    if (kind === "lamina") ench?.addEnchantment({ type: new EnchantmentType("sharpness"), level: 3 });
+    if (kind === "arco") ench?.addEnchantment({ type: new EnchantmentType("power"), level: 3 });
+    if (kind === "asa") ench?.addEnchantment({ type: new EnchantmentType("unbreaking"), level: 3 });
   } catch {}
   return it;
 }

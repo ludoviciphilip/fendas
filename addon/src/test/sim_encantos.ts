@@ -1,5 +1,5 @@
 /** Efeitos de encantamento (encantos.ts): o desenho certo em cada golpe, o mesmo dano e o limite de malhas. scriptevent fendas:simencantos */
-import { Entity, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { EnchantmentType, Entity, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { CARGA } from "../combat/golpes";
 import { mostraEncantos, visual } from "../combat/encantos";
@@ -40,7 +40,7 @@ async function run() {
         if (id) {
           item = new ItemStack(id, 1);
           const en = item.getComponent("minecraft:enchantable");
-          for (const [tipo, level] of ench) en?.addEnchantment({ type: tipo as never, level });
+          for (const [tipo, level] of ench) en?.addEnchantment({ type: new EnchantmentType(tipo), level });
         }
         q.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, item);
       };

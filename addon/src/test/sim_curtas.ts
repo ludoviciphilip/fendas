@@ -126,8 +126,10 @@ async function run() {
       {
         const [e] = await monta("quebra_guarda", CURTA, [[0, 2.5]]);
         const antes = await bate(e);
-        health(e)!.resetToMaxValue();
         await wait(12);
+        e.teleport({ x: X + 0.5, y: Y, z: Z - 3.5 }); // o golpe de medida empurra
+        health(e)!.resetToMaxValue();
+        await wait(2);
         castSelected(p);
         await wait(9);
         const feriu = foi([e])[0];
@@ -150,7 +152,7 @@ async function run() {
       }
       // ---- vaivém ----
       {
-        const L = await monta("vaivem", CURTA, [[0.9, 2], [-0.9, 4]]);
+        const L = await monta("vaivem", CURTA, [[0.4, 2], [-0.4, 4]]);
         let ida: number[] = [];
         const x = await roda(40, (k) => k === 16 && (ida = foi(L)));
         const v = foi(L);

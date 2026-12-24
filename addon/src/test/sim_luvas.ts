@@ -148,6 +148,8 @@ async function run() {
         const normal = await bate(e);
         getMarks(e).post = 0;
         await wait(12);
+        e.teleport({ x: X + 0.5, y: Y, z: Z - 3.6 }); // o golpe de medida empurra
+        await wait(2);
         const x = await usa("gancho_ceu", [e], 19);
         check("gancho: levanta os dois uns 3 blocos", x.alto[0] > 2 && x.alto[0] < 4.5 && x.altoP > 2 && x.altoP < 4.2, `inimigo ${x.alto[0].toFixed(1)}, jogador ${x.altoP.toFixed(1)}`);
         const um = await bate(e, 0), dois = await bate(e);
@@ -181,7 +183,7 @@ async function run() {
       }
       // ---- agarrão ----
       {
-        const L = await arma("agarrao", LUVA, [[0, 2.4], [-3, -8.5]], 3);
+        const L = await arma("agarrao", LUVA, [[0, 2.4], [-2.1, -8.5]], 3);
         let preso = 0, pior = 0;
         const x = await usa("agarrao", L, 50, (k) => {
           if (k >= 9 && k <= 12 && luvasTeste.agarrados.has(L[0].id)) {
@@ -277,7 +279,9 @@ async function run() {
       // ---- soco a vapor ----
       {
         const L = await arma("soco_vapor", PISTAO, [[0, 3.5], [1.6, 5.8], [0, 9.5], [0, -3]]);
-        const x = await usa("soco_vapor", L, 40);
+        const passos: string[] = [];
+        const x = await usa("soco_vapor", L, 40, (k) => k % 2 === 0 && passos.push((p.location.z - Z + 6).toFixed(2)));
+        log("[simluvas] coice, z por passo:", passos.join(" "));
         check("vapor: o principal leva tudo, os outros 60%", x.foi[0] > 20 && Math.abs(x.foi[1] / x.foi[0] - 0.6) < 0.08, x.foi.map((v) => v.toFixed(1)).join("/"));
         check("vapor: cone de 7 blocos, só à frente", x.foi[2] === 0 && x.foi[3] === 0, x.foi.map((v) => v.toFixed(1)).join("/"));
         check("vapor: o coice recua o jogador", x.de.z - p.location.z > 0.6, (x.de.z - p.location.z).toFixed(1));

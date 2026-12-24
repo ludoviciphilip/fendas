@@ -6,7 +6,7 @@
  * Com mais de um encantamento, o primeiro da lista manda (aura e corte); o segundo só aparece no impacto.
  * Armas especiais (ASSINATURA) mantêm o efeito próprio e recebem só o impacto.
  */
-import { Entity, EntityDamageCause, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { EnchantmentType, Entity, EntityDamageCause, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { health, log, msg, norm } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
 import { lastAct } from "./anim";
@@ -248,7 +248,7 @@ export function mostraEncantos(p: Player) {
       const item = new ItemStack(id, 1);
       item.nameTag = nome;
       const en = item.getComponent("minecraft:enchantable");
-      for (const [tipo, level] of lista) en?.addEnchantment({ type: tipo as never, level });
+      for (const [tipo, level] of lista) en?.addEnchantment({ type: new EnchantmentType(tipo), level });
       if (mochila && mochila.emptySlotsCount > 0) mochila.addItem(item);
       else p.dimension.spawnItem(item, p.location);
       dados++;
