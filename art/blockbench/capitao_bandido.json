@@ -13,7 +13,18 @@
     "idle",
     "move",
     "recovery_spin",
-    "recovery_charge"
+    "recovery_charge",
+    "windup_combo",
+    "attack_combo",
+    "windup_finta",
+    "attack_finta",
+    "recuo",
+    "windup_areia",
+    "attack_areia",
+    "assobio",
+    "punhal",
+    "ofegante",
+    "aparar"
   ],
   "textures": {
     "color": "capitao_bandido",
