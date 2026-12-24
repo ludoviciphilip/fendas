@@ -6,8 +6,8 @@
  */
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player, system } from "@minecraft/server";
 import { ABILITIES, type Ability } from "../classes/abilities";
-import { applyVigor } from "../combat/state";
-import { getData, markDirty } from "../core/data";
+import { applyVigor, getRT } from "../combat/state";
+import { type PlayerData, freshData, getData, markDirty } from "../core/data";
 import { log, msg } from "../core/util";
 import { RACE_BY_ID } from "./defs";
 import { encerraForma } from "./formas";
@@ -75,6 +75,16 @@ export function libera(p: Player, id: string): void {
   markDirty(p);
 }
 
+/** nível e reputação que ainda faltam para a provação deste poder; vazio = pode começar */
+export function requisitos(p: Player, id: string): string[] {
+  const m = tabela.get(id), d = getData(p);
+  if (!m || d.poderesLivres) return [];
+  const e = EXIGE[m.ordem], rep = d.rep[m.raca] ?? 0, out: string[] = [];
+  if (d.lvl < e.nivel) out.push(`chegar ao nível ${e.nivel} (você está no ${d.lvl})`);
+  if (rep < e.rep) out.push(`ter ${e.rep} de reputação com os ${RACE_BY_ID.get(m.raca)?.plural ?? m.raca} (você tem ${rep})`);
+  return out;
+}
+
 /** o que falta para usar, em texto de jogador; undefined = já pode */
 export function falta(p: Player, id: string): string | undefined {
   if (liberado(p, id)) return undefined;
@@ -83,17 +93,29 @@ export function falta(p: Player, id: string): string | undefined {
   const d = getData(p);
   const povo = RACE_BY_ID.get(m.raca);
   if (d.race !== m.raca) return `Só para ${povo?.plural ?? m.raca}.`;
-  const e = EXIGE[m.ordem];
-  const rep = d.rep[m.raca] ?? 0;
-  const out: string[] = [];
-  if (d.lvl < e.nivel) out.push(`chegar ao nível ${e.nivel} (você está no ${d.lvl})`);
-  if (rep < e.rep) out.push(`ter ${e.rep} de reputação com os ${povo?.plural ?? m.raca} (você tem ${rep})`);
+  const out = requisitos(p, id);
   if (!d.provas?.includes(id)) out.push("cumprir a provação na vila do seu povo");
   return `Falta ${out.join("; ")}.`;
 }
 
-/** trocar de povo apaga provações e encerra transformações; nível e reputação ficam */
-export function trocaDeRaca(p: Player, raca: string): void {
+/** o que atravessa a troca de povo: o que é da pessoa (opções, casa, lugares vistos, lembranças) e o que já foi ganho em item ou aparência */
+const FICA: (keyof PlayerData)[] = ["v", "race", "kit", "originKit", "hud", "ambient", "uiPadrao", "dodge", "home", "visited", "discoveries", "especiais", "visuais",
+  "aparencia", "ato1", "pistas", "pistasNovas", "afin", "noitesSecas", "questDay", "lastSeen", "corpo", "corpoFendas", "cabelo", "cabeloCor", "corte", "vestido2"];
+/** zera nível, atributos, reputação, origem, habilidades, ofícios e missões. O objeto é o mesmo: há quem o guarde */
+export function recomeca(p: Player, tudo = false): void {
+  encerraForma(p, "troca");
+  const d = getData(p) as unknown as Record<string, unknown>;
+  for (const k of Object.keys(d)) if (tudo || !FICA.includes(k as keyof PlayerData)) delete d[k];
+  for (const [k, v] of Object.entries(freshData())) if (!(k in d)) d[k] = v;
+  const r = getRT(p);
+  r.vigorApplied = -1;
+  applyVigor(p);
+  markDirty(p);
+}
+
+/** trocar de povo é começar do zero, "como se fosse outro personagem" (Luis, 24/12). `teste` guarda o nível: é o comando de admin */
+export function trocaDeRaca(p: Player, raca: string, teste = false): void {
+  if (!teste && getData(p).race && getData(p).race !== raca) recomeca(p);
   const d = getData(p);
   if (d.race && d.race !== raca) {
     encerraForma(p, "troca");
@@ -118,7 +140,7 @@ export function comandoPoderes(p: Player, arg = ""): void {
     delete d.poderesLivres;
     markDirty(p);
   } else if (RACE_BY_ID.has(a)) {
-    trocaDeRaca(p, a);
+    trocaDeRaca(p, a, true);
     applyVigor(p);
   } else if (a) return msg(p, `§cNão conheço "${arg}". §7Use tudo, nada ou um povo: ${[...RACE_BY_ID.keys()].join(", ")}.`);
   if (!d.race) return msg(p, "§7Escolha um povo primeiro (Emblema).");

@@ -1,6 +1,6 @@
 /** Corpo do Fendas (0.14): "criar no Fendas" troca a skin por um corpo nosso; "usar a minha skin" não muda nada. Só visual.
  *  Desenho em scripts/gen_corpos.py (art/corpo/). Os índices das opções ficam salvos no jogador. */
-import { Player } from "@minecraft/server";
+import { Player, system } from "@minecraft/server";
 import { CorpoFendas, getData, markDirty } from "../core/data";
 import { log } from "../core/util";
 import { POVOS_CORPO, PORTES, ALTURAS } from "./corpos_dados";
@@ -22,18 +22,35 @@ export function codigoCorpo(povo: string, tipo: "m" | "f", c: CorpoFendas | unde
   return { corpo, pele, face };
 }
 
+/** a arma na mão fica presa ao corpo de antes (parada enquanto o braço golpeia): passa um instante por outro espaço da barra */
+export function reempunha(p: Player) {
+  if (!p.isValid) return;
+  const era = p.selectedSlotIndex, mira = p.getDynamicProperty("fendas:slotMira");
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  const atual = inv?.getItem(era)?.typeId;
+  if (!inv || !atual) return;
+  const outro = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => (era + i) % 9).find((i) => i + 1 !== mira && inv.getItem(i)?.typeId !== atual);
+  if (outro === undefined) return;
+  p.selectedSlotIndex = outro;
+  system.runTimeout(() => {
+    if (p.isValid && p.selectedSlotIndex === outro) p.selectedSlotIndex = era;
+  }, 3);
+}
+
 let temProp = true;
 /** põe no personagem o que está salvo. Chamar ao entrar e depois de mudar povo, corpo ou opção; repetir não custa */
 export function aplicaCorpo(p: Player) {
   if (!temProp) return;
   const d = getData(p);
   const v = codigoCorpo(d.race, d.corpo ?? "m", d.corpoFendas);
+  const trocou = p.getProperty("fendas:corpo") !== v.corpo;
   try {
     for (const k of ["pele", "face", "corpo"] as const) if (p.getProperty(`fendas:${k}`) !== v[k]) p.setProperty(`fendas:${k}`, v[k]);
   } catch (e) {
     temProp = false;
     log("corpos: propriedade ausente", String(e));
   }
+  if (trocou && temProp) system.runTimeout(() => reempunha(p), 4);
 }
 
 /** escolhe no criador: só o que vier muda. "skin" volta à skin da pessoa (e esquece as opções do corpo) */

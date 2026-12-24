@@ -33,7 +33,7 @@ import { paginaPoderes } from "../ui/menu";
 import { nearbySites, structureSites } from "../world/placement";
 import { RACE_BY_ID } from "./defs";
 import { encerraForma, formaDe, transforma } from "./formas";
-import { falta, libera, liberado, poderesDe } from "./poderes";
+import { requisitos, falta, libera, liberado, poderesDe } from "./poderes";
 import { herdeiroTeste } from "./poderes_herdeiro";
 import { desmontado } from "./poderes_forjado";
 import { peleMae } from "./poderes_mudapele";
@@ -1070,6 +1070,8 @@ export function iniciar(p: Player, poderId: string, onde: Vector3 = p.location, 
   const antes = poderesDe(povo).find((x) => x.ordem > 1 && x.ordem < ordem && !d.provas?.includes(x.id));
   if (antes && !forcado) return `Antes desta, cumpra a provação "${PROVA_POR_ID(antes.id)?.nome}" (${antes.name}).`;
   if (estadoDe(p)?.id === poderId) return "Essa provação já está em curso. Veja o Diário.";
+  const falta = forcado ? [] : requisitos(p, poderId);
+  if (falta.length) return `Ainda não é a hora. Falta ${falta.join("; ")}.`;
   larga(p);
   cache.set(p.id, { raca: povo, id: poderId, e: 0, n: 0, m: { a: { x: onde.x, y: onde.y, z: onde.z } } });
   gravado.delete(p.id);
@@ -1283,6 +1285,8 @@ export async function mestreDaVila(p: Player, q: QuemFala, mostra?: Mostra, S: (
   }
   const def = proxima(p);
   if (!def) return true;
+  const cedo = requisitos(p, def.id);
+  if (cedo.length) return (await m(`"Ainda não. Quem chega cedo demais volta quebrado, ou não volta."\n\n§7Antes da próxima provação: ${cedo.join("; ")}.`, ["Vou me preparar", "Ver pergaminhos"])) === 1;
   const r = await m(`"${def.pede}"`, ["Aceito a provação", "Ver pergaminhos", "§7Agora não"]);
   if (r !== 0 || !p.isValid) return r === 1;
   const nao = iniciar(p, def.id, p.location);

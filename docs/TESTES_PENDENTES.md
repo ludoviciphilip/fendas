@@ -51,6 +51,15 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Virar Fera e atravessar um portal: a aparência volta ao normal?
 - [ ] Inimigos comuns não empurram mais sem ferir.
 
+## 0g. 0.14.1: correções do primeiro teste (24/12)
+- [x] (Luis, 24/12: "ACHEI MUITO FODA O CRIADOR") Criador e a câmera girando no fim.
+- [ ] Olhos e marcas aparecem no rosto (estavam cobertos pela pele).
+- [ ] Espada na mão ao sair do criador, e enxada: seguem o braço no golpe?
+- [ ] Fera: anda, corre e golpeia com animação? As outras formas inteiras (raposa, pele-mãe, fortaleza) também?
+- [ ] Névoa em SOBREVIVÊNCIA: fecha no Capitão, na Clériga e no Rei? No criativo ela só aparece, sem trancar.
+- [ ] `/fendas:novo` recomeça o personagem desde a escolha do povo.
+- [ ] Trocar de povo na Oráculo começa do zero; o mestre recusa quem ainda não pode.
+
 ## 1. Povo e origem (corrigido na 0.12.8)
 - [x] Ícones nítidos em 4K (Luis, 22/12).
 - [ ] O texto agora vem em páginas (Habilidade, História, Traços), sem rolagem. O botão troca no controle e o foco fica nele?

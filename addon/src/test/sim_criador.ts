@@ -183,7 +183,7 @@ async function run() {
     await wait(2);
     const c = d.corpoFendas!;
     check("troca de povo: apaga provações e escolhas de rosto", !d.provas && !d.poderesLivres && !c.rosto && !c.olhos && !c.tatuagem && c.porte === 2, JSON.stringify(c));
-    check("troca de povo: nível e reputação ficam", d.lvl === 9 && d.rep.herdeiro === 33);
+    check("troca de povo: começa do zero", d.lvl === 1 && !d.rep.herdeiro && !d.cls && d.race === "shadar", `${d.lvl} ${d.cls}`);
     check("troca de povo: propriedades do povo novo", Math.floor(prop("pele") / 8) === POVOS_CORPO.shadar.n - 1 && prop("face") === 0, `${prop("pele")}`);
 
     // ---- aviso a quem já jogava ----

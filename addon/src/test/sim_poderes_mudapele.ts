@@ -112,7 +112,8 @@ async function run() {
       trocaDeRaca(p, "ventano");
       check("trocar de povo apaga as provações", !d.provas && !liberado(p, "pele_rapina"));
       trocaDeRaca(p, "mudapele");
-      check("voltando, começa do primeiro; nível e reputação ficam", lista() === "forma_bestial" && d.lvl === 30 && d.rep.mudapele === 100, lista());
+      check("voltando, começa do zero", lista() === "forma_bestial" && d.lvl === 1 && !d.rep.mudapele && !d.cls, `${lista()} ${d.lvl}`);
+      setClass(p, "guerreiro");
       comandoPoderes(p, "tudo");
       check("/fendas:poderes tudo libera os cinco", lista() === IDS.join(","), lista());
       comandoPoderes(p, "nada");
@@ -233,6 +234,8 @@ async function run() {
       await wait(3);
       check("trocar de povo encerra a transformação", limpo(), estado());
       trocaDeRaca(p, "mudapele");
+      setClass(p, "guerreiro");
+      d.lvl = 10;
       comandoPoderes(p, "tudo");
 
       // ---- asas ----

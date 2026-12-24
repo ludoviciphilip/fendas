@@ -7,7 +7,7 @@
 import { Entity, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { chao } from "../classes/golpe_util";
 import { hurtHooks } from "../combat/combat";
-import { fx, isEnemy, isOverworld, living, log, now, sound } from "../core/util";
+import { fx, isEnemy, isOverworld, living, log, msg, now, sound } from "../core/util";
 import { vfx } from "../core/vfx";
 import { VFX_DURA } from "../core/vfx_dados";
 import { FAIXAS, faixaDoTipo } from "../realm/faixas";
@@ -341,6 +341,18 @@ function cortina(A: Arena, todos: Player[]) {
   }
 }
 
+const avisados = new Set<string>();
+function passeia(A: Arena, todos: Player[]) {
+  const dentro = todos.filter((p) => p.getGameMode() === GameMode.Creative && isOverworld(p.dimension) && contem(A.forma, p.location, -REGRAS.margem));
+  if (!dentro.length) return;
+  cortina(A, todos);
+  for (const p of dentro) {
+    if (avisados.has(p.id)) continue;
+    avisados.add(p.id);
+    msg(p, "§7Você está no criativo: a névoa aparece, mas não tranca. Para a luta valer, use §f/gamemode survival§7.");
+  }
+}
+
 // ------------------------------------------------------------------ passo
 function passo(A: Arena, todos: Player[]) {
   const t = now();
@@ -370,6 +382,8 @@ function passo(A: Arena, todos: Player[]) {
   else A.chefeForaDesde ??= t;
 
   if (!A.fechada) {
+    // só gente em criativo: a cortina aparece para ser vista, mas não tranca
+    if (!vivos.length && chefeDentro) passeia(A, todos);
     const inicia = vivos.some((p) => isOverworld(p.dimension) && !A.livres.has(p.id) && contem(f, p.location, -REGRAS.margem));
     if (!inicia || !chefeDentro || A.esperaDano) return void (A.vaoDesde = undefined);
     if (vivos.some((p) => isOverworld(p.dimension) && noVao(A, p)) && t - (A.vaoDesde ??= t) < REGRAS.esperaNoVao) return;

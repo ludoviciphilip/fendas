@@ -84,6 +84,14 @@ def main():
         for a, (_, desenha) in enumerate(m.TATUAGENS, 1):
             im = Image.new("RGBA", base.LADO_CABECA); desenha(im); t_tatu[i * 8 + a] = tex(f"{povo}_tatu{a}", im)
 
+    # olhos e marcas: a cabeça de novo, um fio maior por camada. No mesmo plano da pele o jogo desenha só a pele (Luis, 24/12)
+    def por_cima(nome, folga):
+        g, _ = base.cabeca(nome, [])
+        for b in g["minecraft:geometry"][0]["bones"]:
+            for c in b.get("cubes", []): c["inflate"] = folga
+        return geo(f"cabeca_{nome}", g)
+    g_tatu, g_olhos, g_luz = por_cima("por_cima_marca", .06), por_cima("por_cima_olhos", .12), por_cima("por_cima_luz", .18)
+
     # ---- controladores
     qual = f"math.mod({CORPO} - 1, 6)"
     povo_i = f"math.floor({PELE} / 8)"
@@ -109,10 +117,10 @@ def main():
     orelhas = " || ".join([f"{peca('elmo')} == 0", *(f"{peca('elmo')} == {FEMININOS[a]}" for a in ABERTOS)])
     cab = f"Array.g[{povo_i} * 8 + math.mod({FACE}, 8)]"
     controlador("cabeca", cab, g_cab, f"Array.t[{PELE} * 8 + math.mod({FACE}, 8)]", t_cab, partes=[{"*": True}, {"orelhas": orelhas}])
-    controlador("tatuagem", cab, g_cab, f"Array.t[{povo_i} * 8 + math.floor({FACE} / 64)]", t_tatu)
+    controlador("tatuagem", g_tatu, None, f"Array.t[{povo_i} * 8 + math.floor({FACE} / 64)]", t_tatu)
     olho = f"Array.t[{povo_i} * 8 + math.mod(math.floor({FACE} / 8), 8)]"
-    controlador("olhos", cab, g_cab, olho, t_olho)
-    controlador("olhos_luz", cab, g_cab, olho, t_luz, material="Material.arm_luz")
+    controlador("olhos", g_olhos, None, olho, t_olho)
+    controlador("olhos_luz", g_luz, None, olho, t_luz, material="Material.arm_luz")
     for povo, m, gs, texturas in camadas:
         controlador(f"camada_{povo}", f"Array.g[{qual}]", gs, f"Array.t[math.mod(math.floor({FACE} / 8), 8) * {len(m.TATUAGENS) + 1} + math.floor({FACE} / 64)]",
                     texturas, material="Material.arm_luz", partes=[{"*": True}, *({f"p_{p}_*": q} for p, q in sem.items())])

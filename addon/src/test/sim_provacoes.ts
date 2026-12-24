@@ -313,7 +313,9 @@ async function run() {
       prepara("ventano");
       d.lvl = 1;
       d.rep.ventano = 0;
-      iniciar(p, "corrente_ascendente", C);
+      const cedo = iniciar(p, "corrente_ascendente", C) ?? "";
+      check("sem nível nem reputação, a provação é recusada", !estadoDe(p) && /nível 5/.test(cedo) && /reputação/.test(cedo), cedo);
+      iniciar(p, "corrente_ascendente", C, true);
       conclui(p);
       const txt = falta(p, "corrente_ascendente") ?? "";
       check("cumprida sem nível nem reputação: não libera e diz o que falta", !liberado(p, "corrente_ascendente") && /nível 5/.test(txt) && /reputação/.test(txt) && !/provação/.test(txt), txt);

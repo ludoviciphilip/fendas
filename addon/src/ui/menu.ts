@@ -214,7 +214,7 @@ async function racePicker(p: Player, opts: RacePickOpts): Promise<void> {
     .body(
       opts.free
         ? "§7Antes de escolher sua classe, escolha de onde você vem.\n§7Cada povo dá atributos, traços e §b1 habilidade racial§7.\n§7(dá para trocar depois com a Oráculo Ventana, custa 1 Coração da Tempestade)"
-        : `§7Povo atual: ${cur ? cur.color + cur.name : "§7nenhum"}\n§cCusto: 1 Coração da Tempestade§7. O progresso de nível é mantido.`
+        : `§7Povo atual: ${cur ? cur.color + cur.name : "§7nenhum"}\n§cCusto: 1 Coração da Tempestade§7. Trocar de povo é começar do zero.`
     );
   for (const r of RACES) f.button(`${r.color}${r.name}\n§8${r.tagline}`, RACE_ICON[r.id]);
   if (!opts.free) f.button("§7Cancelar");
@@ -243,7 +243,7 @@ async function confirmaPovo(p: Player, r: RaceDef, opts: RacePickOpts): Promise<
   if (antes && antes.id !== r.id && (!opts.free || getData(p).cls)) {
     const res = await new Janela()
       .title("Deixar o povo")
-      .body(`§cVocê vai deixar os ${antes.plural}.\n\n§7Os poderes liberados e as provações cumpridas com eles §cse perdem§7. Se voltar, começa do primeiro poder.\n§7Seu nível e sua reputação com os povos ficam.`)
+      .body(`§cVocê vai deixar os ${antes.plural} e começar do zero, como outra pessoa.\n\n§7Perde §cnível, atributos, origem, reputação, habilidades, ofícios, missões e provações§7.\n\n§7Ficam seus itens, sua casa, os lugares que conheceu e as aparências de armadura.`)
       .button1(`§cVirar ${r.name}`)
       .button2("§aFicar como estou")
       .show(p);
@@ -260,7 +260,10 @@ async function confirmaPovo(p: Player, r: RaceDef, opts: RacePickOpts): Promise<
   } catch {}
   if (opts.afterPick) await opts.afterPick();
   // trocou na Oráculo: o povo novo tem pele e rosto próprios
-  else if (!opts.free && antes && antes.id !== r.id && p.isValid) await criador(p, false);
+  else if (!opts.free && antes && antes.id !== r.id && p.isValid) {
+    await criador(p, false);
+    if (p.isValid && !getData(p).cls) await classMenu(p);
+  }
 }
 
 // ---------------- Diário ----------------

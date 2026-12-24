@@ -3,6 +3,9 @@ import { mostraEncantos } from "./combat/encantos";
 import { startSustento } from "./core/sustento";
 import { devolveTudo } from "./combat/state";
 import { comandoCabelo } from "./realm/cabelos";
+import { recomeca } from "./races/poderes";
+import { esqueceAparencia } from "./ui/criador";
+import { aplicaCabelo } from "./realm/cabelos";
 import { aplicaCorpo } from "./realm/corpos";
 import {
   ItemStack,
@@ -79,7 +82,7 @@ import "./races/poderes_forjado";
 import "./races/poderes_herdeiro";
 import { arena, avisaCorpo, criador } from "./ui/criador";
 import { contem, nevoaTeste } from "./boss/nevoa";
-import "./races/provacoes"; // as provações das vilas; depois dos povos
+import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -261,6 +264,10 @@ system.beforeEvents.startup.subscribe((ev) => {
       ],
     },
     (origin, corte?: string, cor?: string) => asPlayer(origin, (p) => comandoCabelo(p, corte, cor))
+  );
+  cr.registerCommand(
+    { name: "fendas:novo", description: "Apaga o SEU personagem e volta à escolha de povo; os itens ficam (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => void personagemNovo(p))
   );
   cr.registerCommand(
     {
@@ -453,6 +460,17 @@ function onJoin(p: Player) {
   aplicaCorpo(p);
   system.runTimeout(() => p.isValid && avisaCorpo(p), 100);
   if (d.rest > 0) msg(p, `§dXP de descanso: +${Math.floor(d.rest)} §7(dobra o XP ganho até acabar)`);
+}
+
+/** /fendas:novo: tudo do personagem volta ao começo, menos a mochila */
+export async function personagemNovo(p: Player): Promise<void> {
+  zeraProvacao(p);
+  recomeca(p, true);
+  esqueceAparencia(p);
+  aplicaCorpo(p);
+  aplicaCabelo(p);
+  msg(p, "§ePersonagem novo. §7Escolha o povo; se fechar a janela, use o Emblema.");
+  await firstRaceMenu(p);
 }
 
 /** kit de teste: as sete Cinzas já gravadas em armas e as duas técnicas aprendidas */

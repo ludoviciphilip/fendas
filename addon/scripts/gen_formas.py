@@ -33,6 +33,15 @@ ANDA = "query.modified_move_speed > 0.05"
 MAOS = ("fp_r", "fp_l", "fp_n")   # ossos que só aparecem em 1ª pessoa
 
 
+def na_raiz(g):
+    """os ossos soltos da forma ficam presos ao `root`, como as saias (que se animam); os de 1ª pessoa continuam soltos"""
+    ossos = g["minecraft:geometry"][0]["bones"]
+    if not any(o["name"] == "root" for o in ossos): ossos.insert(0, {"name": "root", "pivot": [0, 0, 0]})
+    for o in ossos:
+        if "parent" not in o and o["name"] != "root" and o["name"] not in MAOS: o["parent"] = "root"
+    return g
+
+
 def controlador_de_corpo(a):
     """parado, andar, correr, no ar"""
     ar, corre = {"ar": NO_AR}, {"correr": f"query.is_sprinting && {ANDA}"}
@@ -61,7 +70,7 @@ def main():
         A, m = base.carrega(nome)
         cor, luz, uv, lado, _ = A.textura()
         chave = f"fendas_forma_{nome}"
-        w(RP / f"models/entity/formas/{nome}.geo.json", A.geo(uv, lado)); D["geometry"][chave] = f"geometry.fendas.forma_{nome}"; geos[n] = f"Geometry.{chave}"
+        w(RP / f"models/entity/formas/{nome}.geo.json", na_raiz(A.geo(uv, lado))); D["geometry"][chave] = f"geometry.fendas.forma_{nome}"; geos[n] = f"Geometry.{chave}"
         cor.save(T / f"{nome}.png"); D["textures"][chave] = f"textures/entity/formas/{nome}"; texs[n] = f"Texture.{chave}"
         if luz.getbbox():
             luz.save(T / f"{nome}_glow.png"); acende(T / f"{nome}_glow.png")
@@ -80,7 +89,7 @@ def main():
             D["animations"][chave] = cid; animar.append({chave: sou})
         resumo.append(f"{nome} {len(A.cubos)} cubos {lado}px")
 
-    anims["animation.fendas.forma_some"] = {"loop": True, "bones": {o: {"scale": 0.0} for o in ("root", "rightItem", "leftItem")}}
+    anims["animation.fendas.forma_some"] = {"loop": True, "bones": {o: {"scale": 0.0} for o in ("rightItem", "leftItem")}}   # o `root` não: os ossos da forma são filhos dele
     D["animations"]["fendas_forma_some"] = "animation.fendas.forma_some"
     animar.insert(0, {"fendas_forma_some": INTEIRA})
     anims["animation.fendas.forma_sem_braco"] = {"loop": True, "bones": {o: {"scale": 0.0} for o in ("rightArm", "rightItem")}}
@@ -98,6 +107,9 @@ def main():
     sem_maos = [{"*": True}] + [{o: False} for o in MAOS]
     so_maos = [{"*": False}] + [{o: True} for o in MAOS]
     w(RP / "render_controllers/fendas_formas.rc.json", {"format_version": "1.10.0", "render_controllers": {
+        # o corpo do jogo, invisível: sem ele em cena o jogo não anima o item na mão nem os ossos novos (Luis, 24/12)
+        "controller.render.fendas_esqueleto": {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
+                                               "part_visibility": [{"*": False}, {"rightItem": True}, {"leftItem": True}]},
         "controller.render.fendas_forma": rc(texs, partes=sem_maos),
         "controller.render.fendas_forma_luz": rc(luzes, "Material.arm_luz", sem_maos),
         "controller.render.fendas_forma_mao": rc(texs, partes=so_maos),
@@ -106,7 +118,7 @@ def main():
     lista = []
     for r in D["render_controllers"]:
         nome, cond = next(iter(r.items())) if isinstance(r, dict) else (r, "1.0")
-        if nome.startswith("controller.render.fendas_forma"): continue
+        if nome.startswith(("controller.render.fendas_forma", "controller.render.fendas_esqueleto")): continue
         if not nome.endswith(("spectator", ".map")): cond = re.sub(r" && !\(query\.property\('fendas:forma'\)[^&]*\)$", "", cond) + FORA
         lista.append({nome: cond})
     ver = f"!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && {Q} > 0 && {Q} <= {len(FORMAS)}"
@@ -114,6 +126,8 @@ def main():
     lista.append({"controller.render.fendas_forma_luz": f"!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && ({' || '.join(f'{Q} == {n}' for n in brilham)})"})
     lista.append({"controller.render.fendas_forma_mao": "variable.is_first_person && !query.is_spectator && !query.is_invisible && (" + " || ".join(f"{Q} == {n}" for n in COM_MAOS) + ")"})
     lista.append({"controller.render.fendas_forma_mao_luz": "variable.is_first_person && !query.is_spectator && !query.is_invisible && (" + " || ".join(f"{Q} == {n}" for n in COM_MAOS if n in brilham) + ")"})
+    lista.insert(0, {"controller.render.fendas_esqueleto": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible"
+                     f" && (query.property('fendas:corpo') > 0 || {INTEIRA})"})
     D["render_controllers"] = lista
 
     # ---- a altura do corpo do Fendas não vale para a fera

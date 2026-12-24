@@ -56,6 +56,11 @@ const AVISO = "fendas:aviso_corpo";
 const sessoes = new Map<string, Sessao>();
 export const criadorTeste = { sessoes, encerra: (p: Player) => encerra(p, "fechou"), esquece: (p: Player) => void (sessoes.delete(p.id), semDesenho.delete(p.id), camOcupada.delete(p.id)) };
 
+/** personagem novo: o criador volta a abrir na criação */
+export function esqueceAparencia(p: Player) {
+  p.setDynamicProperty(FEITO, undefined);
+  p.setDynamicProperty(AVISO, undefined);
+}
 export const aparenciaFeita = (p: Player) => p.getDynamicProperty(FEITO) === true;
 
 function tenta(oque: string, f: () => void) {
@@ -168,6 +173,8 @@ function caminho(s: Sessao, fendas: boolean) {
   if (fendas && temCorpo(d.race)) {
     // a marca começa em "nenhuma" (índice 0)
     if (!d.corpoFendas) escolheCorpo(p, s.guardado ?? { ...CORPO_PADRAO, tatuagem: 0 });
+    // sugestão do povo, só para quem ainda não escolheu cor
+    if (d.race === "shadar" && !d.cabeloCor) defineCabelo(p, d.cabelo ?? CORTES[0].id, "prata");
   } else {
     if (d.corpoFendas) s.guardado = { ...d.corpoFendas };
     escolheCorpo(p, "skin");
@@ -406,7 +413,7 @@ export function comandoCorpo(p: Player, povo: string, tipo: string, porte: strin
   }
   const d = getData(p);
   if (d.race !== k) {
-    trocaDeRaca(p, k);
+    trocaDeRaca(p, k, true);
     aoTrocarPovo(p);
   }
   escolheCorpo(p, { ...(d.corpoFendas ?? { ...CORPO_PADRAO, tatuagem: 0 }), tipo: t, porte: i });
