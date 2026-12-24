@@ -45,6 +45,7 @@ import "./test/sim_poderes_ventano";
 import "./test/sim_poderes_forjado";
 import "./test/sim_poderes_herdeiro";
 import "./test/sim_antiaereo";
+import "./test/sim_criador";
 import "./test/sim_cinzas";
 import "./test/sim_katana";
 import "./test/sim_espadona";
