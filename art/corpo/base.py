@@ -83,10 +83,10 @@ def apara(osso, de, ate):
     return (a, b) if all(y - x > .05 for x, y in zip(a, b)) else None
 
 
-def caixas(k):
+def caixas(k, lista=None):
     """[(osso final, pai, parte, osso do jogador, de, ate)]"""
     R = []
-    for osso, parte, de, ate in pecas(k):
+    for osso, parte, de, ate in lista or pecas(k):
         q = apara(osso, de, ate)
         passa = q is None or any(abs(x - y) > .1 for x, y in zip(q[0] + q[1], de + ate))
         if not passa: R.append((osso, None, parte, osso, de, ate)); continue
@@ -122,6 +122,17 @@ def empacota(itens, lado):
         if x + W > lado: x, y, alto = 0, y + alto, 0
         if y + H > lado: return None
         lugar[ch] = (x, y); x += W; alto = max(alto, H)
+    return lugar
+
+
+def empacota_justo(itens, lado):
+    """como `empacota`, mas preenche a sobra das prateleiras de cima antes de abrir outra"""
+    lugar, faixas = {}, []   # [y, altura, x livre]
+    for ch, W, H in sorted(itens, key=lambda q: (-q[2], -q[1], str(q[0]))):
+        fx = next((q for q in faixas if H <= q[1] and q[2] + W <= lado), None)
+        if not fx:
+            fx = [sum(q[1] for q in faixas), H, 0]; faixas.append(fx)
+        lugar[ch] = (fx[2], fx[0]); fx[2] += W
     return lugar
 
 
@@ -246,12 +257,39 @@ def _pele(k, parte, osso, f, u, v, W, H, de, ate, cor, roupa):
     return s
 
 
-def corpo(k, roupa):
-    """(geometria, pintor(cor_da_pele) -> textura, lado) de um dos seis corpos"""
-    C = caixas(k)
-    for lado in ((64, 64), (128, 64), (128, 128), (256, 128)):
-        itens = [((i, f), *tamanho(f, q[4], q[5])) for i, q in enumerate(C) for f in FACES]
-        lugar = None
+def caixas_do_povo(k, povo):
+    """[(osso final, pai, parte, osso do jogador, de, ate, tinta, giro, pivo)]. O povo pode trocar as caixas (`PECAS(k)`) e acrescentar
+    volume próprio (`EXTRAS_CORPO(k)` = [(osso, peça que esconde ou None, de, ate, tinta, giro, pivo)])"""
+    R = [(*q, None, None, None) for q in caixas(k, povo.PECAS(k) if hasattr(povo, "PECAS") else None)]
+    for osso, peca, de, ate, tinta, giro, pivo in (povo.EXTRAS_CORPO(k) if hasattr(povo, "EXTRAS_CORPO") else ()):
+        R.append((f"c_{peca}_{osso}" if peca else osso, osso if peca else None, "extra", osso, de, ate, tinta, giro, pivo))
+    return R
+
+
+def _chaves(C):
+    """nome de cada caixa que não muda de um porte para outro"""
+    vistas, L = {}, []
+    for q in C:
+        ch = (q[3], q[2], q[0].startswith("k_")); n = vistas.get(ch, 0); vistas[ch] = n + 1; L.append((*ch, n))
+    return L
+
+
+def corpo(k, povo):
+    """(geometria, pintor(cor_da_pele) -> textura, lado) de um dos seis corpos. Com `TEXTURA_POR_TIPO`, os três portes de um tipo dividem
+    a mesma textura (desenhada no porte médio)"""
+    C = caixas_do_povo(k, povo); roupa = povo.ROUPA
+    if getattr(povo, "TEXTURA_POR_TIPO", False):
+        ref, donos = {}, {}
+        for k_ in (k[0] + "1", k[0] + "2", k[0] + "0"):
+            D = caixas_do_povo(k_, povo)
+            for ch, q in zip(_chaves(D), D):
+                if ch not in ref: ref[ch] = q; donos[ch] = k_
+        T = list(ref.values()); K = [donos[c] for c in ref]; indice = {c: i for i, c in enumerate(ref)}; qual = [indice[c] for c in _chaves(C)]
+    else:
+        T, K, qual = C, [k] * len(C), list(range(len(C)))
+    itens = [((i, f), *tamanho(f, q[4], q[5])) for i, q in enumerate(T) for f in FACES]
+    lugar = None
+    for lado in ((64, 64), (128, 64), (128, 128), (256, 128), (256, 256)):
         x, y, alto, lug = 0, 0, 0, {}
         for ch, W, H in sorted(itens, key=lambda q: (-q[2], -q[1], q[0])):
             if x + W > lado[0]: x, y, alto = 0, y + alto, 0
@@ -262,25 +300,57 @@ def corpo(k, roupa):
         if lugar: break
     assert lugar, k
     tam = {ch: (W, H) for ch, W, H in itens}
-    uv = [{f: {"uv": list(lugar[(i, f)]), "uv_size": list(tam[(i, f)])} for f in FACES} for i in range(len(C))]
+    uv = [{f: {"uv": list(lugar[(i, f)]), "uv_size": list(tam[(i, f)])} for f in FACES} for i in qual]
     pais = {n: (p, piv) for n, p, piv in ESQUELETO}
     nomes = [n for n, _, _ in ESQUELETO] + sorted({q[0] for q in C if q[1]})
     ossos = []
     for n in nomes:
         pai, piv = pais[n] if n in pais else (next(q[1] for q in C if q[0] == n), pais[next(q[1] for q in C if q[0] == n)][1])
-        cs = [cubo(q[4], q[5], uv[i]) for i, q in enumerate(C) if q[0] == n]
+        cs = [cubo(q[4], q[5], uv[i], q[7], q[8]) for i, q in enumerate(C) if q[0] == n]
         ossos.append({"name": n, "pivot": piv, **({"parent": pai} if pai else {}), **({"cubes": cs} if cs else {})})
 
     def pinta(cor):
         im = Image.new("RGBA", lado)
-        for i, (_, _, parte, osso, de, ate) in enumerate(C):
+        for i, (_, _, parte, osso, de, ate, tinta, _, _) in enumerate(T):
             for f in FACES:
                 W, H = tam[(i, f)]; X, Y = lugar[(i, f)]
                 for v in range(H):
                     for u in range(W):
-                        im.putpixel((X + u, Y + v), tuple(pele(k, parte, osso, f, u, v, W, H, de, ate, hexc(cor), roupa)) + (255,))
+                        q = tinta(hexc(cor), f, u, v, W, H) if tinta else pele(K[i], parte, osso, f, u, v, W, H, de, ate, hexc(cor), roupa)
+                        if q is None: continue
+                        if len(q) == 2: q = q[0]   # os materiais do kit marcam o que brilha
+                        im.putpixel((X + u, Y + v), tuple(q) + (255,))
         return im
-    return geometria(f"geometry.fendas.corpo_{k}", ossos, lado), pinta, lado
+    return geometria(f"geometry.fendas.corpo_{povo.GEO + '_' if hasattr(povo, 'GEO') else ''}{k}", ossos, lado), pinta, lado
+
+
+def camada(k, povo):
+    """camada acesa por cima do corpo (`povo.CAMADA(k)` = [(osso, peça que esconde ou None, de, ate, (W, H), tinta, giro, pivo)]).
+    O tamanho na textura é fixo, então os seis corpos dividem as mesmas texturas. Devolve (geometria, pintor(*opções) -> textura)"""
+    C = povo.CAMADA(k)
+    itens = [(i, *q[4]) for i, q in enumerate(C)]
+    lugar = empacota(itens, 64)
+    assert lugar is not None and max(lugar[i][1] + h for i, _, h in itens) <= 64, f"camada de {povo.NOME} não cabe"
+    ossos = [{"name": n, "pivot": piv, **({"parent": p} if p else {})} for n, p, piv in ESQUELETO]
+    ossos.append({"name": "head", "parent": "body", "pivot": [0, 24, 0]})
+    pivos = {o["name"]: o["pivot"] for o in ossos}
+    for i, (osso, peca, de, ate, (W, H), _, giro, pivo) in enumerate(C):
+        nome = f"p_{peca}_{osso}" if peca else osso
+        b = next((o for o in ossos if o["name"] == nome), None)
+        if not b: b = {"name": nome, "parent": osso, "pivot": pivos[osso]}; ossos.append(b)
+        uv = {f: {"uv": list(lugar[i]), "uv_size": [W, H]} for f in FACES}
+        b.setdefault("cubes", []).append(cubo(de, ate, uv, giro, pivo))
+
+    def pinta(*opcoes):
+        im = Image.new("RGBA", (64, 64))
+        for i, q in enumerate(C):
+            (W, H), (X, Y) = q[4], lugar[i]
+            for v in range(H):
+                for u in range(W):
+                    c = q[5](*opcoes, u, v)
+                    if c is not None: im.putpixel((X + u, Y + v), tuple(c) + (255,))
+        return im
+    return geometria(f"geometry.fendas.camada_{povo.GEO}_{k}", ossos, (64, 64)), pinta
 
 
 # ---------------------------------------------------------------- cabeça
@@ -298,14 +368,18 @@ def cola(im, face, linhas, cores, x=0, y=0):
             if ch != "." and 0 <= u + x < 16 and 0 <= v + y < 16: im.putpixel((X + u + x, Y + v + y), tuple(cores[ch]) + (255,))
 
 
-def cabeca(raca, extras):
+def cabeca(raca, extras, repete=False):
     """geometria da cabeça de um povo. `extras` = [(de, ate, tinta, giro, pivo)] vai no osso `orelhas`, escondido sob elmo fechado.
+    Com `repete`, caixas de mesmo tamanho e material (os pares) usam o mesmo pedaço da textura.
     Devolve (geometria, pintor(cor) -> textura base)"""
     tam = [{f: tamanho(f, e[0], e[1]) for f in FACES} for e in extras]
-    itens = [((i, f), *t[f]) for i, t in enumerate(tam) for f in FACES]
-    lugar = empacota(itens, 64)
+    igual = {}
+    dono = [igual.setdefault((id(e[2]), str(t)), i) if repete else i for i, (e, t) in enumerate(zip(extras, tam))]
+    itens = [((i, f), *t[f]) for i, t in enumerate(tam) if dono[i] == i for f in FACES]
+    lugar = empacota_justo(itens, 64) if repete else empacota(itens, 64)
     assert lugar is not None and max((lugar[c][1] + h for c, _, h in itens), default=0) <= 32, f"{raca}: extras da cabeça não cabem"
     lugar = {c: (x, y + 32) for c, (x, y) in lugar.items()}
+    lugar.update({(i, f): lugar[(dono[i], f)] for i in range(len(extras)) for f in FACES})
     uv = [{f: {"uv": list(lugar[(i, f)]), "uv_size": list(t[f])} for f in FACES} for i, t in enumerate(tam)]
     ossos = [{"name": "root", "pivot": [0, 0, 0]}, {"name": "waist", "parent": "root", "pivot": [0, 12, 0]},
              {"name": "body", "parent": "waist", "pivot": [0, 24, 0]},
@@ -327,8 +401,10 @@ def cabeca(raca, extras):
                 W, H = tam[i][f]; X, Y = lugar[(i, f)]
                 for v in range(H):
                     for u in range(W):
-                        q = tinta(c, f, u, v, W, H)
-                        if q is not None: im.putpixel((X + u, Y + v), tuple(q) + (255,))
+                        q = tinta(c, f, u, v, W, H) if dono[i] == i else None
+                        if q is None: continue
+                        if len(q) == 2: q = q[0]
+                        im.putpixel((X + u, Y + v), tuple(q) + (255,))
         return im
     return geometria(f"geometry.fendas.cabeca_{raca}", ossos, LADO_CABECA), pinta
 
