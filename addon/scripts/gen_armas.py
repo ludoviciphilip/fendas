@@ -99,6 +99,23 @@ for _arma, _f in _has.FORMATO.items():
                                   "ponta": _f["ponta"], "eixo": _f["eixo"] + .5, "primeira": {"alabarda": "machado", "adaga": "curta"}.get(_arma, "primeira")}
 
 
+# espada curta, machadinha e tridente (0.13.48): mesmo molde das hastes, cada um no seu arquivo
+import espada_curta as _cur, machadinha as _mcd, tridente as _tri
+
+
+def _molde(G, esp): return lambda S, j, i: (esp[G[j][i]],) * 2
+
+
+for _mod, _arma, _pri in ((_cur, "espada_curta", "curta"), (_mcd, "machadinha", "curta")):
+    _f = _mod.FORMATO.get(_arma, _mod.FORMATO)
+    _g = _mod.forma(); _g = _g[0] if isinstance(_g, tuple) else _g   # machadinha.py devolve (partes, tons)
+    for _n, _m, _a in (("madeira", 0, 225), ("pedra", 0, 205), ("cobre", 150, 115), ("ferro", 150, 110), ("ouro", 200, 80), ("diamante", 60, 50), ("netherite", 130, 110)):
+        ARMAS[f"{_arma}_{_n}"] = {"item": f"fendas:{_arma}_{_n}", "icone": f"{_arma}_{_n}", "metal": _m, "aspereza": _a, "punho": _f["punho"], "ponta": _f["ponta"],
+                                  "eixo": _f["eixo"] + .5, "fundo": _molde(_g, _f["esp"]), "primeira": _pri}
+_f = _tri.FORMATO["tridente"]
+ARMAS["tridente"] = {"item": "minecraft:trident", "icone": "trident", "metal": 150, "aspereza": 120, "punho": _f["punho"], "ponta": _f["ponta"], "eixo": _f["eixo"] + .5,
+                     "fundo": _molde(_tri.forma("tridente"), _f["esp"]), "primeira": "primeira"}
+
 import machado_runico as _run
 _MAPA_R = _run.forma()
 
@@ -188,6 +205,8 @@ for _n, _item, _punho, _ponta, _eixo, _teto, _luz, _metal, _pri in (
     ("asa_osso", "asa_osso", 47, 21.0, 7.5, lambda j: 1.8, _asa, 10, "arco"),
     ("epitafio", "epitafio", 92, 29.0, 25.7, lambda j: 3.0 if j < 60 else 4.0 if j < 84 else 2.8, _espectro, 10, "primeira"),
     ("sol_morto", "sol_morto", 99, 30.8, 18.5, lambda j: 2.0 if j < 56 else 3.6, _coroa, 150, "primeira"),
+    ("rei_partido", "rei_partido", 60, 18.0, 14.5, lambda j: 1.8 if j < 44 else 3.6, _espectro, 90, "curta"),
+    ("asa_corvo", "asa_corvo", 45, 13.8, 22.5, lambda j: 2.4 if j < 28 else 2.6, _noite, 90, "curta"),
     ("orgao", "orgao", 72, 22.5, 11.0, lambda j: 6.0 if j < 60 else 2.4, _ambar, 200, "fogo"),
 ):
     _F2 = np.asarray(Image.open(ARTE / f"{_n}_frente.png").convert("RGBA"))

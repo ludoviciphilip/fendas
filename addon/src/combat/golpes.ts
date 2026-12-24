@@ -143,19 +143,20 @@ export interface Golpe {
 /** ticks agachado até a carga ficar pronta */
 export const CARGA = 14;
 const ESQUIVA: [number, number] = [5, 22]; // janela do contra-ataque, em ticks desde o começo da esquiva
-const DANO: [RegExp, number][] = [[/epitafio/, 13], [/sol_morto/, 12], [/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 10], [/runic/, 9], [/gale/, 10], [/noctambula|goela_forn|coral_abis/, 9], [/rosa_negra|ceifa_inv|punho_col|espinha_dra/, 10], [/estilhaco/, 7], [/:trident$/, 8], [/:mace$/, 7], [/wooden|golden/, 5]];
+const DANO: [RegExp, number][] = [[/rei_partido|asa_corvo|luvas_pistao/, 8], [/epitafio/, 13], [/sol_morto/, 12], [/netherite/, 9], [/diamond/, 8], [/iron/, 7], [/stone|copper/, 6], [/celeste/, 10], [/dawn/, 10], [/runic/, 9], [/gale/, 10], [/noctambula|goela_forn|coral_abis/, 9], [/rosa_negra|ceifa_inv|punho_col|espinha_dra/, 10], [/estilhaco/, 7], [/:trident$/, 8], [/:mace$/, 7], [/wooden|golden/, 5]];
 
 /** dano da espada de cada material (gen_assets.py: MATERIAIS); adaga tira 2, alabarda e maça somam 1 */
 const MATERIAL: Record<string, number> = { madeira: 5, pedra: 6, cobre: 6, ferro: 7, ouro: 5, diamante: 8, netherite: 9 };
+const AJUSTE_TIPO: Record<string, number> = { adaga: -2, luvas: -2, espada_curta: -1, machadinha: -1, katana: 0, alabarda: 1, maca: 1, espadona: 2 };
 export const mao = (p: Player): ItemStack | undefined => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
 /** dano do item, para o golpe que o próprio jogo não registrou */
 export function danoBase(item: ItemStack | undefined): number {
   const id = item?.typeId ?? "";
-  const m = /^fendas:(adaga|alabarda|maca|katana|espadona)_(\w+)$/.exec(id);
+  const m = /^fendas:(adaga|alabarda|maca|katana|espadona|espada_curta|machadinha|luvas)_(madeira|pedra|cobre|ferro|ouro|diamante|netherite)$/.exec(id);
   // medido no simgolpes: o golpe do próprio jogo soma 1 ao dano de item de add-on, e o machado comum bate 1 a menos que a espada.
   // Sem este acerto, o mesmo golpe mudava de força conforme quem registrava o acerto, o jogo ou o mod
   const ajuste = id.startsWith("fendas:") ? 1 : /^minecraft:\w+_axe$/.test(id) ? -1 : 0;
-  let d = ajuste + (m ? (MATERIAL[m[2]] ?? 5) + (m[1] === "adaga" ? -2 : m[1] === "katana" ? 0 : m[1] === "espadona" ? 2 : 1) : (DANO.find(([r]) => r.test(id))?.[1] ?? 4));
+  let d = ajuste + (m ? (MATERIAL[m[2]] ?? 5) + AJUSTE_TIPO[m[1]] : (DANO.find(([r]) => r.test(id))?.[1] ?? 4));
   try {
     d += 1.25 * (item?.getComponent("minecraft:enchantable")?.getEnchantment("sharpness")?.level ?? 0);
   } catch {}

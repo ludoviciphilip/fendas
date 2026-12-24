@@ -42,6 +42,9 @@ export const WEAPON_SCALING: Record<string, { name: string; sc: Scaling }> = {
   dagger: { name: "Adaga", sc: { des: "A" } },
   katana: { name: "Katana", sc: { des: "A", for: "E" } },
   greatsword: { name: "Espadona", sc: { for: "A" } },
+  shortsword: { name: "Espada curta", sc: { des: "B", for: "D" } },
+  hatchet: { name: "Machadinha", sc: { for: "C", des: "C" } },
+  gauntlet: { name: "Luvas", sc: { for: "C", des: "C" } },
   halberd: { name: "Alabarda", sc: { for: "B", des: "D" } },
   mace: { name: "Maça", sc: { for: "A" } },
   spear: { name: "Lança", sc: { des: "B", for: "D" } },
@@ -64,6 +67,10 @@ export const CUSTOM_WEAPONS: Record<string, { kind: string; name: string; sc: Sc
   "fendas:epitafio": { kind: "greatsword", name: "Epitáfio", sc: { for: "S" } },
   "fendas:sol_morto": { kind: "greatsword", name: "Sol Morto", sc: { for: "A", fe: "E" } },
   // 0.13.34: arsenal
+  // 0.13.48
+  "fendas:rei_partido": { kind: "shortsword", name: "Rei Partido", sc: { des: "B", int: "C" } },
+  "fendas:asa_corvo": { kind: "hatchet", name: "Asa do Corvo", sc: { des: "B", for: "C" } },
+  "fendas:luvas_pistao": { kind: "gauntlet", name: "Pistão", sc: { for: "B", int: "C" } },
   "fendas:rosa_negra": { kind: "sword", name: "Rosa Negra", sc: { for: "C", fe: "B" } },
   "fendas:goela_fornalha": { kind: "axe", name: "Goela da Fornalha", sc: { for: "A", fe: "D" } },
   "fendas:estilhaco": { kind: "dagger", name: "Estilhaço do Espelho", sc: { des: "B", int: "C" } },
@@ -86,6 +93,9 @@ export function weaponKind(item: ItemStack | undefined): string {
   const id = item?.typeId ?? "";
   if (!item) return "fists";
   if (CUSTOM_WEAPONS[id]) return CUSTOM_WEAPONS[id].kind;
+  if (id.startsWith("fendas:espada_curta_")) return "shortsword";
+  if (id.startsWith("fendas:machadinha_")) return "hatchet";
+  if (id.startsWith("fendas:luvas_")) return "gauntlet";
   if (id.startsWith("fendas:adaga_")) return "dagger";
   if (id.startsWith("fendas:katana_")) return "katana";
   if (id.startsWith("fendas:espadona_")) return "greatsword";
