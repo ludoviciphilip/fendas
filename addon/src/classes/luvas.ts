@@ -335,7 +335,7 @@ function arremessa(p: Player, e: Entity, dir: Vector3, d: number) {
       const f = (q: Vector3) => `${q.x.toFixed(1)},${q.y.toFixed(1)},${q.z.toFixed(1)}`;
       log("queda: corpo", f(e.location), "chão", f(c), "já batidos", bateu.size, "| perto:", enemiesNear(dim, c, 6).map((o) => `${o.id === e.id ? "ELE" : bateu.has(o.id) ? "batido" : "outro"} ${f(o.location)} vida ${o.getComponent("minecraft:health")?.currentValue.toFixed(1)}`).join(" ; "));
     }
-    for (const o of enemiesNear(dim, c, 2.8)) if (!bateu.has(o.id)) atinge(o);
+    for (const o of enemiesNear(dim, c, 3)) if (!bateu.has(o.id)) atinge(o);
     if (fere(p, e, d, 40)) jorro(e, ACO, 20);
   };
   /** fim do voo: despenca, e o impacto só conta no chão */
@@ -408,7 +408,7 @@ function segura(p: Player, e: Entity, d: number) {
 def({
   id: "agarrao",
   name: "Agarrão",
-  desc: "Agarra um inimigo à sua frente, ergue e arremessa por cima do ombro, uns 9 blocos para trás. Quem estiver onde ele cai também se fere. Chefes não podem ser agarrados: levam uma cabeçada que arrasa a postura.",
+  desc: "Agarra um inimigo à sua frente, ergue e arremessa por cima do ombro, uns 6 blocos para trás. Quem estiver onde ele cai também se fere. Chefes não podem ser agarrados: levam uma cabeçada que arrasa a postura.",
   st: 34,
   cd: 320,
   cast: (p) => {

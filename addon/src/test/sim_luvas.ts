@@ -183,7 +183,7 @@ async function run() {
       }
       // ---- agarrão ----
       {
-        const L = await arma("agarrao", LUVA, [[0, 2.4], [-2.1, -8.5]], 3);
+        const L = await arma("agarrao", LUVA, [[0, 2.4], [-2.6, -6.8]], 3);
         let preso = 0, pior = 0;
         luvasTeste.fala = true;
         const x = await usa("agarrao", L, 50, (k) => {
