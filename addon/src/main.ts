@@ -76,6 +76,7 @@ import "./races/poderes_feerico";
 import "./races/poderes_ventano";
 import "./races/poderes_forjado";
 import "./races/poderes_herdeiro";
+import "./races/provacoes"; // as provações das vilas; depois dos povos
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
