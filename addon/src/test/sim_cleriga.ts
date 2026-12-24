@@ -285,7 +285,7 @@ async function run() {
       L.rituais = 2;
       cleTeste.pausa = false;
       F.length = 0;
-      for (let i = 0; i < 100; i++) (await wait(3), cura(), vida(0.2));
+      for (let i = 0; i < 200; i++) (await wait(3), cura(), vida(0.2)); // 30 s: em 15 o sorteio às vezes só mostrava dois
       check("no máximo dois rituais", conta("ritual") === 0 && L.rituais === 2, F.join(","));
       const uso = new Set(F.filter((x) => x.startsWith("usa:")));
       check("luta solta na fase 3: golpes variados", uso.size >= 3, [...uso].join(" "));
