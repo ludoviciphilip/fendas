@@ -1846,6 +1846,16 @@ EFEITOS["enc_patas"] = dict(quadros=enc_patas(), tam=(64, 64), dura=12, bones=[R
 EFEITOS["enc_morte"] = dict(quadros=enc_morte(), tam=(64, 64), dura=12, bones=[RAIZ] + _cruz(28, 28, 64, 64, -16), anim={"raiz": {"scale": 1.0}})
 
 
+# Capitão Bandido (boss/capitao.ts): aço com fio laranja, areia e poeira de couro
+CAP_ACO = h("ffffff ffe2b8 ff9d3c b9c3c8 6e7a82 3b3f44")
+CAP_AREIA = h("fff6dc efd9a4 d3b173 ab854d 7d5c35 4f3a24")
+CAP_COURO = h("f6e3c4 d8b98a b08d60 8a6840 5f4429 3a2a1b")
+EFEITOS["cap_corte"] = {**EFEITOS["corte"], "quadros": lua(pal=CAP_ACO, seed=301, grosso=.4)}
+EFEITOS["cap_estocada"] = {**EFEITOS["risco_aco"], "quadros": risco(pal=CAP_ACO, seed=302)}
+EFEITOS["cap_areia"] = {**EFEITOS["jato"], "quadros": jato(pal=CAP_AREIA, seed=303), "dura": 11}
+EFEITOS["cap_poeira"] = {**EFEITOS["onda"], "quadros": onda(pal=CAP_COURO, seed=304)}
+
+
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(d, indent=1) + "\n")
