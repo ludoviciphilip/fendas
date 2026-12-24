@@ -1953,6 +1953,24 @@ def _nev_folha(nome, z, u, su):
 EFEITOS["nev_cortina"] = dict(quadros=nev_quadros(), laco=8, tam=(48, 64), dura=80, bones=[RAIZ, _nev_folha("a", -3, 0, 48), _nev_folha("b", 3, 48, -48)], anim={"raiz": {"scale": 1.0}})
 
 
+# Guardião de Gelo (boss/guardiao.ts)
+EFEITOS["gua_cristal"] = {**EFEITOS["picos"], "quadros": pico(seed=701, pal=GELO, pedra="dff7ff b4e4f2 7cc4dc 4896b8 2b6487"), "dura": 24}
+EFEITOS["gua_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=GELO, seed=702), "dura": 14}
+EFEITOS["gua_sopro"] = {**EFEITOS["jato"], "quadros": jato(pal=GELO, seed=703), "dura": 14}
+EFEITOS["gua_bloco"] = _cle_voa([cometa(pal=GELO, seed=704 + i)[0].transpose(Image.FLIP_TOP_BOTTOM) for i in range(5)], 22, 40, 32, 96, 36)
+EFEITOS["gua_varre"] = {**EFEITOS["corte"], "quadros": lua(pal=GELO, seed=710, grosso=.5, arco=280)}
+EFEITOS["gua_racha"] = {**EFEITOS["fenda"], "quadros": fenda(seed=711, pal=GELO)}
+
+# Devorador da Selva (boss/devorador.ts): verde de folha com seiva clara e casca escura
+DEV = h("f6ffd8 c8ef6a 7fc23c 4a8028 2c4a1c 182a12")
+EFEITOS["dev_cipo"] = _cle_voa([cometa(pal=DEV, seed=801 + i)[0].transpose(Image.FLIP_TOP_BOTTOM) for i in range(5)], 10, 60, 32, 96, 14)
+EFEITOS["dev_mordida"] = {**EFEITOS["corte"], "quadros": lua(pal=DEV, seed=806, grosso=.7, arco=150)}
+EFEITOS["dev_chicote"] = {**EFEITOS["corte"], "quadros": lua(pal=DEV, seed=807, grosso=.3, arco=290)}
+EFEITOS["dev_raiz"] = {**EFEITOS["picos"], "quadros": pico(seed=808, pal=DEV, pedra="7a5a32 634828 4c3620 392819 281c12"), "dura": 24}
+EFEITOS["dev_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=DEV, seed=809), "dura": 14}
+EFEITOS["dev_racha"] = {**EFEITOS["fenda"], "quadros": fenda(seed=810, pal=DEV)}
+
+
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(d, indent=1) + "\n")
