@@ -352,7 +352,7 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 ## 0.13.46: respec (no servidor de teste desde 23/12, 19h40)
 - [ ] `/fendas:respec` devolve os pontos; Rei Sitiado no nível 20, no castelo (`/fendas:irpara castelo_ruinas`): ritmo, dificuldade, explosão, duração.
 
-## 0.13.47: vida (em teste)
+## 0.13.47: vida e chefes (no servidor de teste desde 23/12, 21h05)
 - [ ] Morrer e renascer com a vida cheia; sair e voltar ao mundo sem perder vida.
 - [ ] Descanso e comida no survival: velocidade e gasto de fome; comida durante o Rei Sitiado.
 - [ ] Rei Sitiado de novo com a vida cheia: quantos golpes aguenta com ferro e com diamante.
