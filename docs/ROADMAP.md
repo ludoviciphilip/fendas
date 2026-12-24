@@ -343,9 +343,14 @@ Aether: infinito, explorável a pé/voando, com regiões, dungeons, mobs, minér
 ---
 
 ### Backlog sem versão
-- **Dungeons e estruturas maiores** (ideia do Luis, 2026-12-24, antes da 1.0): mais complexas, com mais puzzle e exploração.
-  Até a 1.0.0 não há construções do grupo a preservar: dá para refazer as atuais do zero. Ideias a discutir com ele: atalhos que
-  abrem de volta para a entrada, salas secretas, enigma próprio de cada tema, chave ou mecanismo que muda a dungeon.
+- **"Mundo Vivo 2"** (ideia do Luis, 2026-12-24; antes da 1.0, a planejar com ele, número a definir). Depois da Magia (0.15) e do
+  sistema de Tecnologia; NÃO na 0.16. Motivo dele: magia e tecnologia viram ferramentas para resolver as dungeons.
+  - Dungeons maiores, com puzzle e exploração, na linha de Zelda, "especialmente Ocarina of Time". Ideias: atalhos de volta para a
+    entrada, salas secretas, enigma próprio de cada tema, mecanismo que muda a dungeon, mais de um caminho até o chefe.
+  - Mais estruturas, mobs novos no mundo, talvez animais e biomas novos.
+  - Se possível: iluminação ajustada e mundo mais detalhado (árvores, grama, detalhes no chão). Testar cedo o peso no Switch 2.
+  - Até a 1.0.0 não há construções do grupo a preservar: dá para refazer as estruturas do zero.
+- **Tecnologia** (ideia do Luis, 2026-12-24): sistema próprio num update futuro, antes do Mundo Vivo 2. Escopo a conversar.
 - Migrar todos os mobs (inimigos comuns, bestiário, NPCs) para o fluxo do Blockbench, depois dos chefes.
 - Mais armas por família (adagas, katanas, arcos longos), escudos com aparo.
 - Clima próprio do Arquipélago no Vibrant Visuals (depende de biomas próprios estáveis).
