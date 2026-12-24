@@ -32,6 +32,7 @@ const MAR: RGBA = [0.4, 0.92, 0.88, 1];
 const ESPECTRO: RGBA = [0.45, 0.95, 0.9, 1];
 const COROA: RGBA = [1, 0.78, 0.36, 1];
 const RUNA: RGBA = [0.2, 0.85, 1, 1];
+const CIANO: RGBA = [0.45, 0.95, 1, 1];
 const em = (o: Vector3, x: number, y: number, z: number): Vector3 => ({ x: o.x + x, y: o.y + y, z: o.z + z });
 
 const frente = (p: Player) => basisFromYaw(p.getRotation().y).fwd;
@@ -188,6 +189,20 @@ export const ASSINATURA: Record<string, Assinatura> = {
       if (forte) vfx(d, "punho_sobe", em(chao, f.x * 1.2, 0, f.z * 1.2), f, { tam: 0.6 });
       fx(d, "fendas:shards", em(chao, 0, 0.3, 0), { color: PEDRA, count: 20, speed: 6, size: 0.17 });
       sound(d, "mace.heavy_smash_ground", chao, 0.7, 0.6);
+    },
+  },
+  "fendas:luvas_pistao": {
+    fio: "fio_aco", corte: "corte_aco", estocada: "broca_aco", cor: CIANO, luz: 4,
+    aura: (draw, pos) => Math.random() < 0.3 && draw("fendas:mote", pos, { color: CIANO, count: 1, size: 0.05, speed: 0.3, life: 0.5 }),
+    grande: (p, act, chao) => {
+      const d = p.dimension, f = frente(p);
+      const forte = act.endsWith("_charged");
+      // um jato curto de vapor sai do punho
+      vfx(d, "luv_jato_vapor", em(p.location, f.x * 1.1, 1.2, f.z * 1.1), f, { tam: forte ? 0.5 : 0.3 });
+      vfx(d, "luv_vapor", em(chao, 0, 1.1, 0), f, { tam: forte ? 1 : 0.65 });
+      if (forte) vfx(d, "luv_argola_vapor", em(chao, 0, 1.1, 0), f, { tam: 1 });
+      fx(d, "fendas:smoke", em(chao, 0, 1.1, 0), { color: [0.94, 0.97, 0.98, 0.5], count: 5, radius: 0.6, size: 0.4, speed: 1 });
+      sound(d, "random.fizz", chao, 0.7, 1.2);
     },
   },
   "fendas:espinha_dragao": {
