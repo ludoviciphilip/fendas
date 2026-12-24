@@ -206,9 +206,10 @@ function capela(o: Obra) {
   const lama = "minecraft:mud_bricks", ardosia = "minecraft:deepslate_bricks";
   nichos(o, undefined, ardosia, true);
   for (const [su, sv] of CANTOS) {
-    coluna(o, su * 8, sv * 8, o.altura, ardosia, "minecraft:verdant_froglight");
-    for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) o.poe(su * 8 + du, sv * 8 + dv, o.altura, lama);
+    coluna(o, su * 9, sv * 9, o.altura, ardosia, "minecraft:verdant_froglight");
+    for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) o.poe(su * 9 + du, sv * 9 + dv, o.altura, lama);
   }
+  for (const [su, sv] of CANTOS) o.poe(su * PAREDE, sv * 10, 2, "minecraft:verdant_froglight"); // os cantos ficavam no escuro
   // altar: um degrau encostado no fundo, mesa ao centro, velas
   for (let u = -3; u <= 3; u++) o.poe(u, MEIO, 1, Math.abs(u) <= 1 ? ardosia : "minecraft:deepslate_brick_slab");
   for (const u of [-3, -2, 2, 3]) o.poe(u, MEIO, 1, ardosia);
@@ -233,11 +234,11 @@ function geleira(o: Obra) {
   nichos(o, "minecraft:sea_lantern", pedra);
   const altos = [o.altura, 6, 3, o.altura];
   CANTOS.forEach(([su, sv], k) => {
-    coluna(o, su * 8, sv * 8, altos[k], gelo, pedra);
+    coluna(o, su * 9, sv * 9, altos[k], gelo, pedra);
     if (altos[k] < o.altura) {
       o.poe(su * 9, sv * (MEIO - 1), 1, gelo); // o pedaço que caiu
       o.poe(su * 7, sv * MEIO, 1, gelo);
-      o.poe(su * 8, sv * 8, altos[k] + 1, neve);
+      o.poe(su * 9, sv * 9, altos[k] + 1, neve);
     }
     for (const [du, dv] of [[0, 0], [-1, 0], [-2, 0], [0, -1], [0, -2], [-1, -1]]) o.poe(su * (MEIO + du), sv * (MEIO + dv), 1, neve);
     o.poe(su * MEIO, sv * MEIO, 2, neve);
@@ -259,8 +260,8 @@ function raizes(o: Obra) {
   const raiz = "minecraft:mangrove_roots", lamaRaiz = "minecraft:muddy_mangrove_roots", musgo = "minecraft:moss_block";
   nichos(o, "minecraft:shroomlight", "minecraft:chiseled_stone_bricks");
   for (const [su, sv] of CANTOS) {
-    coluna(o, su * 8, sv * 8, o.altura, raiz, "minecraft:shroomlight");
-    for (const [du, dv, n] of [[1, 0, 3], [0, 1, 2], [-1, 0, 1], [0, -1, 1]]) coluna(o, su * 8 + du, sv * 8 + dv, n, lamaRaiz);
+    coluna(o, su * 9, sv * 9, o.altura, raiz, "minecraft:shroomlight");
+    for (const [du, dv, n] of [[1, 0, 3], [0, 1, 2], [-1, 0, 1], [0, -1, 1]]) coluna(o, su * 9 + du, sv * 9 + dv, n, lamaRaiz);
     for (const [u, v] of [[MEIO, MEIO], [11, MEIO], [MEIO, 11], [9, MEIO], [MEIO, 9]]) o.poe(su * u, sv * v, 1, musgo);
     o.poe(su * MEIO, sv * MEIO, 2, "minecraft:moss_carpet");
     for (const [u, v] of [[8, MEIO], [MEIO, 8], [11, 11]]) o.poe(su * u, sv * v, 1, "minecraft:moss_carpet");
@@ -276,7 +277,7 @@ function raizes(o: Obra) {
       for (let h = 0; h < n; h++) o.poe(u, v, o.altura - h, "minecraft:vine", { vine_direction_bits: BITS[`${r.x},${r.z}`] });
     }
   }
-  for (const [u, v] of [[-9, -3], [7, -7], [-6, 8], [3, 10], [10, 2], [-9, -8], [0, 10], [-3, -10]]) o.poe(u, v, o.altura, "minecraft:hanging_roots");
+  for (const [u, v] of [[-11, -3], [8, -8], [-7, 9], [3, 11], [11, 2], [-9, -8], [0, 12], [-3, -11]]) o.poe(u, v, o.altura, "minecraft:hanging_roots");
 }
 
 /** Mina do Deserto: galeria de pedra talhada, colunas partidas e entulho. */
@@ -285,9 +286,9 @@ function galeria(o: Obra) {
   nichos(o, "minecraft:ochre_froglight", talhado);
   const altos = [o.altura, o.altura, 5, 3];
   CANTOS.forEach(([su, sv], k) => {
-    coluna(o, su * 8, sv * 8, altos[k], arenito, "minecraft:ochre_froglight");
-    o.poe(su * 8, sv * 8, 1, talhado);
-    o.poe(su * 8, sv * 8, altos[k], talhado);
+    coluna(o, su * 9, sv * 9, altos[k], arenito, "minecraft:ochre_froglight");
+    o.poe(su * 9, sv * 9, 1, talhado);
+    o.poe(su * 9, sv * 9, altos[k], talhado);
     for (const [u, v] of [[MEIO, MEIO], [11, MEIO], [MEIO, 11], [MEIO, 10], [9, MEIO]]) o.poe(su * u, sv * v, 1, liso);
     o.poe(su * MEIO, sv * MEIO, 2, arenito);
     o.poe(su * (MEIO - 1), sv * MEIO, 2, "minecraft:sandstone_slab");
@@ -369,7 +370,7 @@ export function* obraSalao(dim: Dimension, T: TemaSalao, S: Salao, falha: Falha)
     poe: (u, v, h, id, estados) => poeEm(S.cx + u * rx + v * S.dx, S.y + h, S.cz + u * rz + v * S.dz, id, estados),
   };
 
-  // desenho do chão (plano): anel no destaque e luzes embutidas a cada 7 blocos
+  // desenho do chão (plano): anel no destaque e luzes embutidas a cada 5 ou 6 blocos
   for (let u = -MEIO; u <= MEIO; u++) {
     for (let v = -MEIO; v <= MEIO; v++) {
       const d = Math.hypot(u, v);
@@ -377,8 +378,8 @@ export function* obraSalao(dim: Dimension, T: TemaSalao, S: Salao, falha: Falha)
     }
     yield;
   }
-  for (const u of [-7, 0, 7]) for (const v of [-7, 0, 7]) obra.poe(u, v, 0, T.luz);
-  for (const u of [-6, 0, 6]) for (const v of [-6, 0, 6]) obra.poe(u, v, A + 1, T.luz);
+  for (const u of [-8, -3, 3, 8]) for (const v of [-8, -3, 3, 8]) obra.poe(u, v, 0, T.luz);
+  for (const u of [-8, 0, 8]) for (const v of [-8, 0, 8]) obra.poe(u, v, A + 1, T.luz);
   yield;
   // pilastras e cornija em destaque, para as paredes não ficarem lisas
   for (let k = -MEIO; k <= MEIO; k++) {
