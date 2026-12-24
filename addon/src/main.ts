@@ -71,6 +71,9 @@ import { structureSites, ensureNearest, structureGroup, registeredTypeIds, findS
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 import "./races/poderes_mudapele"; // um arquivo por povo (races/poderes.ts)
+import "./races/poderes_shadar";
+import "./races/poderes_feerico";
+import "./races/poderes_ventano";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {

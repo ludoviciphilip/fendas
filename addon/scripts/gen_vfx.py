@@ -1971,6 +1971,80 @@ EFEITOS["dev_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=DEV, seed=809), "d
 EFEITOS["dev_racha"] = {**EFEITOS["fenda"], "quadros": fenda(seed=810, pal=DEV)}
 
 
+# Poderes de raça (src/races/poderes_*.ts): Shadar (sha_), Feérico (fee_) e Ventano (ven_). Poucos e leves.
+SHA = h("f6f7fb d5d8e4 a9a6c0 8272a6 574a74 2c2740")      # prata, cinza e violeta desbotado
+FEE = h("fffdf2 fff0b8 ffd0e2 e9a6cf bfe9ee 7fb9a8")      # ouro pálido, pétala e orvalho
+VEN = h("ffffff e6f7ff bfe6ff 8ccbf5 5a9fd8 376a9c")      # azul-claro
+
+
+def sha_vulto(N=6, W=32, H=64, seed=901):
+    """a silhueta desbotada do Shadar: orelhas longas, manto e olhos violeta, se desfazendo em pontos"""
+    rng = np.random.default_rng(seed)
+    base = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(base)
+    d.ellipse((11, 4, 20, 15), fill=150)
+    d.polygon([(11, 9), (4, 4), (12, 12)], fill=150)
+    d.polygon([(20, 9), (27, 4), (19, 12)], fill=150)
+    d.polygon([(11, 16), (20, 16), (26, 56), (22, 52), (19, 62), (16, 50), (12, 62), (9, 52), (5, 56)], fill=120)
+    d.line((15, 18, 15, 46), fill=235)
+    d.line((11, 24, 20, 30), fill=220)
+    d.point([(13, 10), (18, 10)], fill=100)
+    a = np.array(base) / 255
+    quadros = []
+    for k in range(N):
+        some = rng.random((H, W)) < .08 + .3 * (np.mgrid[0:H, 0:W][0] / H) ** 2
+        quadros.append(pinta(np.where(some, 0, np.roll(a, (k % 3) - 1, 1)), SHA))
+    return quadros
+
+
+def chao_costura(N=8, T=64, seed=902):
+    """os pontos de linha prateada em volta da sombra presa"""
+    quadros = []
+    for k in range(N):
+        im = Image.new("L", (T, T), 0)
+        d = ImageDraw.Draw(im)
+        d.ellipse((14, 14, 50, 50), fill=70)
+        for i in range(8):
+            a = i * math.pi / 4 + .2
+            r = 27 + ((i + k) % 2) * 2
+            x, y = 32 + r * math.cos(a), 32 + r * math.sin(a)
+            d.line((x, y, 32 + 14 * math.cos(a), 32 + 14 * math.sin(a)), fill=180 if (i + k) % 4 else 255)
+            d.line((x - 3 * math.sin(a), y + 3 * math.cos(a), x + 3 * math.sin(a), y - 3 * math.cos(a)), fill=255)
+        quadros.append(pinta(np.array(im) / 255, SHA))
+    return quadros
+
+
+def chao_roda(N=8, T=64):
+    """roda de cogumelos vista de cima: chapéus de ouro pálido e rosa, com gotas de orvalho girando"""
+    quadros = []
+    for k in range(N):
+        im = Image.new("L", (T, T), 0)
+        d = ImageDraw.Draw(im)
+        for i in range(10):
+            a = i * math.pi / 5
+            x, y, r = 32 + 24 * math.cos(a), 32 + 24 * math.sin(a), 5 if i % 2 else 4
+            d.ellipse((x - r, y - r, x + r, y + r), fill=170 if i % 2 else 205)
+            d.ellipse((x - 1, y - 2, x + 1, y), fill=255)
+        for i in range(6):
+            a = i * math.pi / 3 + k * math.pi / 24
+            x, y = 32 + 13 * math.cos(a), 32 + 13 * math.sin(a)
+            d.rectangle((x - 1, y - 1, x, y), fill=60 if (i + k) % 3 else 255)
+        quadros.append(pinta(np.array(im) / 255, FEE))
+    return quadros
+
+
+EFEITOS["sha_vulto"] = dict(quadros=sha_vulto(), laco=8, tam=(32, 64), dura=42, bones=[RAIZ, pe("a", 18, 34, 32, 64, 0), pe("b", 18, 34, 32, 64, 90)], anim={"raiz": {"scale": 1.0}})
+EFEITOS["sha_costura"] = dict(quadros=chao_costura(), laco=8, tam=(64, 64), dura=42, bones=[RAIZ, plano("a", 32, 64, y=.5, pai="raiz")], anim={"raiz": {"scale": 1.0}})
+EFEITOS["sha_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=SHA, seed=903), "dura": 13}
+EFEITOS["fee_roda"] = dict(quadros=chao_roda(), laco=6, tam=(64, 64), dura=102, bones=[RAIZ, plano("a", 36, 64, y=.6, pai="raiz")], anim={"raiz": {"scale": 1.0}})
+EFEITOS["fee_petalas"] = {**EFEITOS["petalas"], "quadros": petalas(pal=FEE, seed=904, n=18)}
+EFEITOS["fee_promessa"] = {**EFEITOS["rosa"], "quadros": rosa(pal=FEE, seed=905)}
+EFEITOS["ven_coluna"] = {**EFEITOS["funil"], "quadros": faixa(seed=906, pal=VEN), "dura": 22}
+EFEITOS["ven_muralha"] = dict(quadros=faixa(seed=907, pal=VEN), tam=FAIXA, dura=22, bones=[RAIZ, aro("a", 64, 22, 2, *FAIXA, lados=20, pai="raiz"), aro("b", 62, 18, 26, *FAIXA, lados=20, pai="raiz")],
+                              anim={"a": giro(220), "b": giro(-260)})
+EFEITOS["ven_onda"] = {**EFEITOS["onda"], "quadros": onda(pal=VEN, seed=908), "dura": 13}
+
+
 def grava(p, d):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(d, indent=1) + "\n")
