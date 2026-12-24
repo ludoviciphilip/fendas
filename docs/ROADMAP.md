@@ -270,6 +270,13 @@ e uma luta de chefe modelo (proposta: Rei Sitiado).
 Versão só do criador de personagem, entre o combate e a magia: os seis povos com corpo, rosto e tamanho próprios, e o corte das armaduras comuns
 para cada corpo. Vem antes da Magia para as animações dela já nascerem no corpo novo. Detalhes no item "Criador de personagem", na 0.13.
 
+**Habilidades de raça (pedido do Luis, 2026-12-24):** "várias habilidades e que sejam criativas", para as seis raças, com a lore de cada uma como referência.
+- Exemplo dele: o Mudapele se transforma em vários seres ou muda partes do modelo 3D (um par de asas que o deixa voar enquanto dura; uma fera
+  com muito mais vida e dano).
+- Não vêm todas de início: uma no começo, as outras conforme o jogador sobe de nível e progride na própria raça.
+- Sugestão dele: ligar essa evolução às vilas das raças.
+- Autorizado a fechar a 0.13 e seguir direto para a 0.14; dúvidas anotadas durante a produção e entregues no fim com a lista de testes.
+
 ## 0.15 — "Magia" (decidido com o Luis em 2026-12-23)
 Versão só de magia, depois do combate e antes do Arquipélago, que já nasce pensado para pontes e voo. Plano em `docs/MAGIA.md`.
 - **Poções de cura (ideia do Luis, 2026-12-23):** receita mais simples que a do Minecraft; cura em porcentagem da vida, para valer com Vigor alto.
