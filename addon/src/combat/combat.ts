@@ -697,6 +697,7 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   const t = now();
   r.cliqueEm = t;
   r.peloDano = peloDano;
+  toqueCancela(p); // antes de tudo: o clique que espera na fila também é ataque, não troca de alvo
   // sem fôlego: o clique não vira golpe, e o dano que o jogo daria é cancelado (r.engoliu)
   if (exhausted(p)) {
     r.fila = undefined;
@@ -711,7 +712,6 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
   }
   r.fila = undefined;
   const heavy = p.isSneaking;
-  toqueCancela(p);
   system.run(() => {
     try {
       if (p.isValid) viraParaAlvo(p);

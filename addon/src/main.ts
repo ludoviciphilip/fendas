@@ -1,4 +1,4 @@
-import { defineBotaoMira } from "./combat/lockon";
+import { defineBotaoMira, medeAtaque } from "./combat/lockon";
 import { mostraEncantos } from "./combat/encantos";
 import { startSustento } from "./core/sustento";
 import { devolveTudo } from "./combat/state";
@@ -270,6 +270,10 @@ system.beforeEvents.startup.subscribe((ev) => {
       mandatoryParameters: [{ name: "espaco", type: CustomCommandParamType.Integer }],
     },
     (origin, n: number) => asPlayer(origin, (p) => defineBotaoMira(p, n))
+  );
+  cr.registerCommand(
+    { name: "fendas:medeataque", description: "Mede o botão de ataque segurado (teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => medeAtaque(p))
   );
   cr.registerCommand(
     { name: "fendas:encantos", description: "Entrega uma arma por encantamento (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },

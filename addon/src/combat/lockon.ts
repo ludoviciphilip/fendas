@@ -201,8 +201,11 @@ function release(p: Player, why?: string) {
 const TOQUE = 6; // ticks: mais que isso é agachar de verdade
 const toque = new Map<string, number>();
 const limpos = new Map<string, number[]>(); // toques curtos, sem golpe, pulo nem carga no meio: só eles soltam a mira
+const cancelou = new Map<string, number>();
+const ESPERA = 5; // ticks: quem solta o agachar e ataca logo em seguida queria o golpe, não outro alvo
 /** golpe ou pulo no meio: o agachar era para outra coisa, não para a mira */
 export function toqueCancela(p: Player) {
+  cancelou.set(p.id, system.currentTick);
   toque.delete(p.id);
   limpos.delete(p.id);
   taps.delete(p.id);
@@ -226,7 +229,12 @@ export function toqueSolta(p: Player): boolean {
   }
   if (dd) return false;
   const v = p.inputInfo.getMovementVector();
-  return Math.hypot(v.x, v.y) > 0.2 && trocaPeloToque(p); // parado, quem troca é o mouse
+  if (Math.hypot(v.x, v.y) <= 0.2) return false; // parado, quem troca é o mouse
+  const alvo = lockTarget(p)?.id;
+  system.runTimeout(() => {
+    if (p.isValid && (cancelou.get(p.id) ?? -99) < t && lockTarget(p)?.id === alvo) trocaPeloToque(p);
+  }, ESPERA);
+  return true;
 }
 /** para o lado em que o jogador anda; sem ninguém lá, o próximo da roda */
 export function trocaPeloToque(p: Player): boolean {
@@ -292,6 +300,19 @@ function ouveBotao() {
       botaoMira(p);
     });
   });
+}
+
+/** diagnóstico: o que chega ao servidor com o botão de ataque segurado (vai para o log) */
+export function medeAtaque(p: Player) {
+  msg(p, "§e8 segundos§7: mire no vazio e clique 3 vezes. Depois §esegure o ataque§7 até acabar. Repita o comando olhando para um inimigo.");
+  const t0 = system.currentTick;
+  const golpe = world.afterEvents.playerSwingStart.subscribe((ev) => ev.player.id === p.id && log("ataque", system.currentTick - t0, "balanço", ev.swingSource));
+  const bate = world.afterEvents.entityHitEntity.subscribe((ev) => ev.damagingEntity.id === p.id && log("ataque", system.currentTick - t0, "acertou", ev.hitEntity.typeId));
+  system.runTimeout(() => {
+    world.afterEvents.playerSwingStart.unsubscribe(golpe);
+    world.afterEvents.entityHitEntity.unsubscribe(bate);
+    if (p.isValid) msg(p, "§aPronto, medição salva.");
+  }, 160);
 }
 
 function marker(p: Player, e: Entity) {

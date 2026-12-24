@@ -123,7 +123,17 @@ async function testaAcao(p: Player) {
   if (Math.hypot(mv.x, mv.y) > 0.2) {
     toqueComeca(p);
     await wait(2);
-    check("andando, um toque troca", toqueSolta(p) && lockTarget(p)?.id !== esq.id);
+    const foi = toqueSolta(p);
+    await wait(7);
+    check("andando, um toque troca", foi && lockTarget(p)?.id !== esq.id);
+    const fica = lockTarget(p)?.id;
+    toqueComeca(p);
+    await wait(2);
+    toqueSolta(p);
+    await wait(2);
+    toqueCancela(p);
+    await wait(6);
+    check("andando, toque seguido de ataque não troca", lockTarget(p)?.id === fica);
     const antes = lockTarget(p)?.id;
     toqueComeca(p);
     await wait(9);
