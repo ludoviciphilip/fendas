@@ -9,6 +9,7 @@ import chefes_kit as C
 from chefes_kit import (Boss, add, bake, bevel, dot, ease, euler, flat, gait, lerp, lit, mmul, mt, mv, per, rnd,
                         rot, rot_between, set_rot, sub, tone, track, unit, hexc, wave)
 import bandidos_kit as K
+import chefe_guardiao_golpes as golpes
 
 
 # ================================================================ pintura
@@ -235,7 +236,7 @@ def posefn(m):
         FM, ft = w["rightForearm"]
         hand = add(mv(FM, m.limbs["right"]["ha"]), ft)
         a = unit(mv(BM, unit(q["sa"])))
-        need = max(-.99, min(.99, (1.8 - hand[1]) / BLADE))  # a ponta nunca passa do chão
+        need = max(-.99, min(.99, (1.8 - q.get("sink", 0) - hand[1]) / BLADE))  # ponta não passa do chão; sink = fincada
         dy = a[1] + (need - a[1]) * q["plant"]
         dy = max(need, dy)
         hz = math.hypot(a[0], a[2]) or 1e-6
@@ -398,7 +399,8 @@ ORDER = ("windup_cone", "attack_cone", "recovery_cone", "hit", "death", "idle", 
 def main(check=False):
     m = build()
     clips(m)
-    C.save(m, ORDER, metals=(), visible=(6, 5, 2.0))
+    novos = golpes.clips(m, posefn(m), BASE)
+    C.save(m, ORDER + novos, metals=(), visible=(6, 5, 2.0))
     if check:
         blade = lambda c: c["bone"] == "spear" and c["name"].startswith(("lamina", "ponta", "farpa"))
         solid = lambda c: c["bone"] in ("body", "head", "rightLeg", "leftLeg", "rightShin", "leftShin")

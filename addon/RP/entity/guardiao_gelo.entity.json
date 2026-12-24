@@ -22,6 +22,18 @@
         "death": "animation.fendas.guardiao_gelo.death",
         "idle": "animation.fendas.guardiao_gelo.idle",
         "move": "animation.fendas.guardiao_gelo.move",
+        "windup_esmaga": "animation.fendas.guardiao_gelo.windup_esmaga",
+        "esmaga": "animation.fendas.guardiao_gelo.esmaga",
+        "windup_varre": "animation.fendas.guardiao_gelo.windup_varre",
+        "varre": "animation.fendas.guardiao_gelo.varre",
+        "windup_desliza": "animation.fendas.guardiao_gelo.windup_desliza",
+        "desliza": "animation.fendas.guardiao_gelo.desliza",
+        "pisao": "animation.fendas.guardiao_gelo.pisao",
+        "congela": "animation.fendas.guardiao_gelo.congela",
+        "grito": "animation.fendas.guardiao_gelo.grito",
+        "ofegante": "animation.fendas.guardiao_gelo.ofegante",
+        "windup_estilhaco": "animation.fendas.guardiao_gelo.windup_estilhaco",
+        "estilhaco": "animation.fendas.guardiao_gelo.estilhaco",
         "acao": "controller.animation.guardiao_gelo.acao"
       },
       "scripts": {

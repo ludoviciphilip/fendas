@@ -20,6 +20,42 @@
             },
             {
               "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
             }
           ],
           "blend_transition": 0.12,
@@ -41,6 +77,42 @@
             },
             {
               "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
             },
             {
               "default": "query.property('fendas:acao') == 0"
@@ -67,6 +139,42 @@
               "ac_5": "query.property('fendas:acao') == 5"
             },
             {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
               "default": "query.property('fendas:acao') == 0"
             }
           ],
@@ -89,6 +197,42 @@
             },
             {
               "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
             },
             {
               "default": "query.property('fendas:acao') == 0"
@@ -115,6 +259,42 @@
               "ac_5": "query.property('fendas:acao') == 5"
             },
             {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
               "default": "query.property('fendas:acao') == 0"
             }
           ],
@@ -137,6 +317,762 @@
             },
             {
               "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_6": {
+          "animations": [
+            "windup_esmaga"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_7": {
+          "animations": [
+            "esmaga"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_8": {
+          "animations": [
+            "windup_varre"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_9": {
+          "animations": [
+            "varre"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_10": {
+          "animations": [
+            "windup_desliza"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_11": {
+          "animations": [
+            "desliza"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_12": {
+          "animations": [
+            "pisao"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_13": {
+          "animations": [
+            "congela"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_14": {
+          "animations": [
+            "grito"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_15": {
+          "animations": [
+            "ofegante"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_16": {
+          "animations": [
+            "windup_estilhaco"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_17": "query.property('fendas:acao') == 17"
+            },
+            {
+              "default": "query.property('fendas:acao') == 0"
+            }
+          ],
+          "blend_transition": 0.08,
+          "blend_via_shortest_path": true
+        },
+        "ac_17": {
+          "animations": [
+            "estilhaco"
+          ],
+          "transitions": [
+            {
+              "ac_1": "query.property('fendas:acao') == 1"
+            },
+            {
+              "ac_2": "query.property('fendas:acao') == 2"
+            },
+            {
+              "ac_3": "query.property('fendas:acao') == 3"
+            },
+            {
+              "ac_4": "query.property('fendas:acao') == 4"
+            },
+            {
+              "ac_5": "query.property('fendas:acao') == 5"
+            },
+            {
+              "ac_6": "query.property('fendas:acao') == 6"
+            },
+            {
+              "ac_7": "query.property('fendas:acao') == 7"
+            },
+            {
+              "ac_8": "query.property('fendas:acao') == 8"
+            },
+            {
+              "ac_9": "query.property('fendas:acao') == 9"
+            },
+            {
+              "ac_10": "query.property('fendas:acao') == 10"
+            },
+            {
+              "ac_11": "query.property('fendas:acao') == 11"
+            },
+            {
+              "ac_12": "query.property('fendas:acao') == 12"
+            },
+            {
+              "ac_13": "query.property('fendas:acao') == 13"
+            },
+            {
+              "ac_14": "query.property('fendas:acao') == 14"
+            },
+            {
+              "ac_15": "query.property('fendas:acao') == 15"
+            },
+            {
+              "ac_16": "query.property('fendas:acao') == 16"
             },
             {
               "default": "query.property('fendas:acao') == 0"

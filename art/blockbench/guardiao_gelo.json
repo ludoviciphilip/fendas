@@ -9,7 +9,19 @@
     "hit",
     "death",
     "idle",
-    "move"
+    "move",
+    "windup_esmaga",
+    "esmaga",
+    "windup_varre",
+    "varre",
+    "windup_desliza",
+    "desliza",
+    "pisao",
+    "congela",
+    "grito",
+    "ofegante",
+    "windup_estilhaco",
+    "estilhaco"
   ],
   "textures": {
     "color": "guardiao_gelo",
