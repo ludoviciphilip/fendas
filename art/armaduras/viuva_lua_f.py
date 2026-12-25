@@ -266,7 +266,7 @@ def monta(A):
         if not frente <= z <= atras + .3 or (y < 8.5 and z < frente + 8.5 - y): return None
         if z < frente + .5 or y < 7: return hexc("3d3b45")
         return malha(int(z * 2 + 40), int(y * 2))
-    lados(A, "elmo", "capa", 5.85, 8.7, 6.5, 29.0, 1.4, 9.0, queda)
+    lados(A, "elmo", "capa", 5.85, 8.7, 6.5, 29.0, .5, 9.0, queda)
 
     # ---- peito: colo de tule, corpete justo, busto em coração, ombreiras curtas e manga
     c("peito", "body", (-4.3, 19.4, -2.32), (4.3, 24.3, 2.32), renda)
