@@ -75,6 +75,7 @@ import { startChains } from "./quests/chains";
 import { NOMADE_TIPOS, invocaNomade, startNomades } from "./quests/nomades";
 import { startPlacement } from "./world/placement";
 import { ferreiro, kitArmaduras, startArmaduras } from "./realm/armaduras";
+import "./magia/lua_viuva";
 import { startBossNames } from "./boss/bossnames";
 import { allVillages, rebuildVillage, startVillages } from "./world/villages";
 import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from "./world/enemies";

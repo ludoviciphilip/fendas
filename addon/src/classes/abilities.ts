@@ -1210,6 +1210,8 @@ export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
 }
 /** armas cujo clique direito já faz algo (arco, lança, tridente): a técnica sai com agachar + usar */
 export const nativeUse = (p: Player, kind: string) => NATIVE_USE.has(kind) && (!!TIROS[mainhand(p)?.typeId ?? ""] || !mainhand(p)?.typeId.startsWith("fendas:"));
+/** magias que vêm de um conjunto de armadura: entram na lista de quem tem catalisador, sem ocupar memória (magia/lua_viuva.ts) */
+export const magiasDeConjunto: ((p: Player) => string | undefined)[] = [];
 export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   if (!hs) return [];
   const d = getData(p);
@@ -1240,15 +1242,24 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
     else if (hs.set === "arma" && m.school === "tecnica" && m.weapon !== "fists" && weaponOk(m.weapon, hs.kind)) push(id);
     else if (hs.set === "emblema" && m.school === "tecnica" && m.weapon === "fists") push(id);
   }
+  const doConjunto = () => {
+    for (const f of magiasDeConjunto) {
+      const id = f(p);
+      if (id) push(id);
+    }
+  };
+  if (hs.set === "cajado" || hs.set === "selo") doConjunto();
   // v0.10.3: arma na principal + catalisador na secundária (estilo Elden Ring): as magias dele entram na lista da arma
   if (hs.set === "arma") {
     try {
       const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""];
-      if (off)
+      if (off) {
         for (const id of d.equip ?? []) {
           const m = SKILLS[id];
           if (m && (m.school === "encantamento" || (off.kind === "cajado" ? m.school === "feitico" : m.school === "milagre"))) push(id);
         }
+        doConjunto();
+      }
     } catch {}
   }
   return out;
