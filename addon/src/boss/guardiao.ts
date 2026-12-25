@@ -5,9 +5,6 @@
  * Fase 3 (30%), "o gelo aguenta?": a couraça racha, anéis alternados em sequência e pisões em cadeia.
  * A primeira parte do arquivo é a base das lutas roteirizadas, usada também por devorador.ts.
  */
-import { MAX_TICKS, marca, solta } from "../magia/duelo";
-import { aponta, move, tira } from "../magia/efeitos";
-import { addPostureExt } from "../combat/combat";
 import { Block, Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
 import { chao, empurra } from "../classes/golpe_util";
 import { cinzasTeste } from "../classes/cinzas2";
@@ -367,49 +364,6 @@ function varre(L: Luta, alvo: Player) {
   });
   fecha(L, 27, 24, 15);
 }
-/** um feixe de mago de frente para o sopro: os dois travam no ar até alguém ceder (magia/duelo.ts) */
-export const FORCA_SOPRO = 1;
-function duela(L: Luta, d: Vector3): boolean {
-  const e = L.e;
-  const boca = up(add(e.location, mul(d, 0.8)), 1.5);
-  let acabou = false;
-  const fim = (venceu: boolean) => {
-    acabou = true;
-    conta(L, venceu ? "duelo:venceu" : "duelo:perdeu");
-    if (venceu) {
-      for (const p of noLeque(e, d, 9, 0.82, 1)) acerta(L, p, DANO.sopro, d, 0.3, 0.1, "sopro", GELO);
-    } else addPostureExt(e, 60);
-    fecha(L, 1, venceu ? 20 : 50, 5);
-  };
-  const feixe = () => marca({ chave: e.id, dim: e.dimension, boca, dir: d, longe: 8, forca: FORCA_SOPRO + L.fase * 0.1, inimigo: true, porte: 1, fim });
-  const q0 = feixe();
-  if (!q0) {
-    solta(e.id);
-    return false;
-  }
-  conta(L, "duelo");
-  L.vez++; // o resto do sopro espera o duelo
-  const vez = L.vez;
-  L.ocupadoAte = now() + MAX_TICKS + 40;
-  L.livreEm = L.ocupadoAte;
-  const alcance = (q: Vector3) => Math.max(0.5, Math.hypot(q.x - boca.x, q.y - boca.y, q.z - boca.z));
-  const arte = aponta(e.dimension, "mg_jato_gelo", boca, d, alcance(q0));
-  const id = system.runInterval(() => {
-    const valendo = !acabou && L.vez === vez && living(e);
-    const q = valendo ? feixe() : undefined;
-    if (q) {
-      parado(e, 5);
-      trava(L);
-      return move(arte, boca, rumo(boca, q), alcance(q));
-    }
-    system.clearRun(id);
-    tira(arte);
-    solta(e.id);
-    // o rival largou o feixe no meio: o sopro passa
-    if (valendo) fim(true);
-  }, 1);
-  return true;
-}
 /** sopro em cone: saia da frente */
 function sopro(L: Luta, alvo: Player) {
   const e = L.e;
@@ -426,7 +380,6 @@ function sopro(L: Luta, alvo: Player) {
   for (const t of [22, 25, 28])
     em(L, t, () => {
       const d = trava(L);
-      if (t === 22 && duela(L, d)) return;
       if (t === 22) {
         ef(e.dimension, "gua_sopro", up(add(e.location, mul(d, 0.8)), 1.5), d, { tam: 1 });
         sound(e.dimension, "mob.snowgolem.shoot", e.location, 1, 0.5);

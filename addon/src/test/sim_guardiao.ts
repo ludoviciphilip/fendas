@@ -3,11 +3,7 @@ import { BlockVolume, GameMode, Player, system, world } from "@minecraft/server"
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { ANEIS, AVISO_ANEL, Golpe, ateOAnel, comeca, efeitos, escolheSeguro, guaTeste, refugio } from "../boss/guardiao";
 import { getMarks } from "../combat/combat";
-import { ABILITIES } from "../classes/abilities";
-import { getRT, maxMp, setClass } from "../combat/state";
-import { getData } from "../core/data";
-import { encerraSustentada, sustentando } from "../magia/conjuracao";
-import { dueloTeste } from "../magia/duelo";
+import { getRT, setClass } from "../combat/state";
 import { dealDamage, distXZ, health, living, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -124,38 +120,6 @@ async function run() {
         await teste("esquivar evita", g, g === "estilhaco" ? 9 : 3, async () => {});
         system.clearRun(fuga);
       }
-
-      // ---- duelo de feixes contra o sopro ----
-      const men0 = getData(p).bonus.men;
-      getData(p).bonus.men = 40; // a mana de um mago: um guerreiro não sustenta o jato até o fim
-      for (const [nome, mana, ganha] of [["mana cheia vence", 1, true], ["quase sem mana perde", 0.3, false]] as const) {
-        await poe(5);
-        s.lookAtEntity(e);
-        await wait(8);
-        r.mp = maxMp(getData(p)) * mana;
-        ABILITIES.get("jato_glacial")!.cast(p);
-        await wait(2);
-        comeca(L, "sopro", p);
-        for (let i = 0; i < 60 && !conta("duelo"); i++) {
-          await wait(1);
-          if (i % 7 === 0 || conta("solta:sopro") === 1) {
-            const v = p.getViewDirection();
-            log("[simguardiao] espera do duelo:", `${i} jato ${sustentando(p)} mana ${r.mp.toFixed(0)} feixe ${dueloTeste.vivos.has(p.id)} olhar ${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)} eu z ${(p.location.z - C.z).toFixed(1)} y ${(p.location.y - Y).toFixed(1)} ele z ${(e.location.z - C.z).toFixed(1)} dir ${L.dir.x.toFixed(2)},${L.dir.z.toFixed(2)}`);
-            if (conta("solta:sopro")) break;
-          }
-          if (!conta("duelo")) r.mp = maxMp(getData(p)) * mana; // a espera do golpe não conta
-        }
-        const n0 = system.currentTick;
-        for (let i = 0; i < 160 && !conta("duelo:perdeu") && !conta("duelo:venceu"); i++) (await wait(1), cura());
-        await wait(15);
-        const certo = ganha ? conta("duelo:perdeu") === 1 && conta("acerto:sopro") === 0 : conta("duelo:venceu") === 1 && conta("acerto:sopro") === 1;
-        check(`duelo contra o sopro: ${nome}`, certo, `${system.currentTick - n0} ticks ${F.slice(0, 10).join(",")}`);
-        encerraSustentada(p);
-        await espera();
-        check("depois do duelo a luta segue", !L.golpe && !L.aberto, `${L.golpe} ${L.aberto}`);
-      }
-
-      getData(p).bonus.men = men0;
 
       // ---- brecha e postura ----
       await poe(9);
@@ -285,20 +249,14 @@ async function run() {
       guaTeste.pausa = false;
       L.livreEm = L.ocupadoAte = 0;
       const uso: Record<string, number> = {};
-      const onde: string[] = [];
       // o golpe é sorteado: numa luta curta pode faltar variedade por azar, então olha até o dobro do tempo
       for (let i = 0; i < 600 && (i < 300 || Object.keys(uso).length < 5); i++) {
         vida(0.25);
         cura();
         if (i % 25 === 0) p.teleport({ x: C.x + Math.cos(i / 18) * (i % 100 < 50 ? 3 : 9), y: Y, z: C.z + Math.sin(i / 18) * (i % 100 < 50 ? 3 : 9) });
         await wait(4);
-        for (const x of F.splice(0))
-          if (x.startsWith("usa:")) {
-            uso[x.slice(4)] = (uso[x.slice(4)] ?? 0) + 1;
-            onde.push(`${x.slice(4)}@${distXZ(p.location, e.location).toFixed(0)}(${(e.location.x - C.x).toFixed(0)},${(e.location.z - C.z).toFixed(0)})`);
-          }
+        for (const x of F.splice(0)) if (x.startsWith("usa:")) uso[x.slice(4)] = (uso[x.slice(4)] ?? 0) + 1;
       }
-      log("[simguardiao] luta solta, golpe@distância:", onde.join(" "), `chefe em ${(e.location.x - C.x).toFixed(0)},${(e.location.y - Y).toFixed(0)},${(e.location.z - C.z).toFixed(0)}`);
       check("luta solta: usa golpes variados", Object.keys(uso).length >= 5, JSON.stringify(uso));
 
       // ---- ninguém de pé: recomeça ----
