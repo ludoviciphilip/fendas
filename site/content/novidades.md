@@ -10,6 +10,7 @@ O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
   **Encantador** do Santuário. Veja [Magia](magia.html).
 - **Sete armaduras de mago**, **artefatos flutuantes**, **varinhas** e **vassouras voadoras**.
 - **Lua da Viúva**, a magia do conjunto Viúva da Lua.
+- **Centelha do Aprendiz**, o artefato de quem começa, no kit de Mago, Feiticeiro, Bruxo e Druida.
 - **Ataque forte** dos artefatos e **vassoura para iniciantes**, feita na bancada.
 - **Kits iniciais** novos para as nove origens, e o inventário fica com você ao morrer.
 - **PvP** ligado por padrão, com `/fendas:pvp`.

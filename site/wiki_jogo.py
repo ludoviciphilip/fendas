@@ -320,8 +320,10 @@ def varinhas() -> list[dict]:
 def artefatos() -> list[dict]:
     t = read(SRC / "magia" / "artefatos_dados.ts")
     p = achar(r"PRECO_ARTEFATO = (\d+)", t, "preço dos artefatos")
-    return [{"id": i, "el": el, "nome": n, "chefe": c, "preco": int(p.group(1)) if p else 0}
-            for i, el, n, c in re.findall(r'\{ id: "(fendas:artefato_\w+)", n: \d, el: "(\w+)", nome: "([^"]+)", chefe: "(\w+)"', t)]
+    geral = int(p.group(1)) if p else 0
+    # a Centelha usa a constante CENTELHA como id, tem preço próprio e não vem de chefe
+    return [{"id": i.strip('"') if i.startswith('"') else "fendas:artefato_arcano", "el": el, "nome": n, "chefe": c, "preco": int(pr) if pr else geral}
+            for i, el, n, c, pr in re.findall(r'\{ id: ("fendas:artefato_\w+"|CENTELHA), n: \d, el: "(\w+)", nome: "([^"]+)"(?:, chefe: "(\w+)")?[^}\n]*?(?:, preco: (\d+))?, lore', t)]
 
 
 def vassouras() -> tuple[list[dict], dict]:
@@ -579,7 +581,7 @@ def pagina_receitas(j: Jogo) -> str:
                      f"<p>Vale para estas armas:</p><ul class=\"colunas\">{lista}</ul>")
 
     essenciais = bloco(["emblema", "diario", "fragmento_fenda"])
-    catal = bloco(["cajado_aprendiz", "selo_sagrado", "varinha_aprendiz"])
+    catal = bloco(["cajado_aprendiz", "selo_sagrado", "varinha_aprendiz", "artefato_arcano"])
     pocoes = bloco([i for i in R if i.startswith("pocao_")])
     tiro = bloco(["arco_curto", "arco_longo", "pistola", "mosquete", "bacamarte", "repetidor", "rifle_bobina", "bala_chumbo", "celula_raio"])
     transporte = bloco(["item_vassoura_bruxa"])
@@ -634,7 +636,7 @@ def como_conseguir(j: Jogo) -> str:
     grupo("Cajados e selos", [(i, merc(i)) for i in cat if merc(i)])
     grupo("Varinhas", [(v["id"], merc(v["id"]) + (f". De graça na primeira vitória contra {chefe(v['chefe'])}" if v["chefe"] else "") if merc(v["id"]) else "Sem origem conhecida")
                        for v in j.varinhas if v["id"] not in pronto])
-    grupo("Artefatos flutuantes", [(a["id"], f"Primeira vitória contra {chefe(a['chefe'])}, ou Mercador: {a['preco']} Penas Celestes") for a in j.artefatos])
+    grupo("Artefatos flutuantes", [(a["id"], f"Primeira vitória contra {chefe(a['chefe'])}, ou Mercador: {a['preco']} Penas Celestes") for a in j.artefatos if a["chefe"]])
     grupo("Vassouras", [(v["id"], f"Mercador: {v['preco']} Penas Celestes, a partir do nível {v['nivel']}") for v in j.vassouras if v["id"] not in pronto])
     grupo("Armas especiais", [(i, f"Recompensa de {chefe(c)}") for i, c in sorted(j.especiais.items(), key=lambda a: (a[1], a[0]))])
     grupo("Materiais de chefe", [(m, f"{chefe(v['chefe'])}: {j.arm['vitoria']} por vitória, para cada jogador por perto") for m, v in j.arm["mats"].items()])
@@ -802,10 +804,10 @@ def pagina_catalisadores(j: Jogo) -> str:
     at = read(SRC / "magia" / "artefatos.ts")
     n = {k: float(v) for k, v in re.findall(r"^(?:export )?const (\w+) = ([\d.]+);", at, re.M)}
     F = {k: float(v) for k, v in re.findall(r"(\w+): ([\d.]+)", achar(r"export const FORTE = \{(.*?)\};", at, "ataque forte do artefato").group(1))}
-    efeito_el = {"fogo": "Fogo", "gelo": "Gelo", "raio": "Raio", "sombra": "Sombra"}
+    efeito_el = {"fogo": "Fogo", "gelo": "Gelo", "raio": "Raio", "sombra": "Sombra", "arcano": "Arcano"}
     arte = "".join(
-        f'<article class="card"><h3>{esc(a["nome"])}</h3>{j.conceito(f"artefatos/artefato_{a["el"]}_1.webp", a["nome"] + ": desenho")}'
-        f'<p>Elemento: {efeito_el[a["el"]]}.</p><p>Primeira vitória contra {CHEFE[a["chefe"]][0]}, ou Mercador ({a["preco"]} Penas).</p></article>'
+        f'<article class="card"><h3>{esc(a["nome"])}</h3>{j.conceito(f"artefatos/artefato_{a["el"]}_1.webp", a["nome"] + ": desenho") if a["chefe"] else ""}'
+        f'<p>Elemento: {efeito_el[a["el"]]}.</p><p>{f"Primeira vitória contra {CHEFE[a["chefe"]][0]}, ou Mercador ({a["preco"]} Penas)" if a["chefe"] else f"Já vem com as origens de magia. Também na bancada ou no Mercador ({a["preco"]} Penas)"}.</p></article>'
         for a in j.artefatos)
 
     V = j.voo
@@ -835,6 +837,8 @@ botão de atacar: de longe sai um projétil do elemento; com um inimigo perto, o
 Quando acertam, o projétil devolve {num(n.get("MANA_TIRO", 0))} de mana e o golpe de perto, {num(n.get("MANA_FORMA", 0))}.</p>
 <p><strong>Ataque forte:</strong> Agachar + atacar. Depois de {seg(F["preparo"])} de preparo, a forma nasce grande em cima do alvo, perto ou longe, e fere
 quem estiver em volta. Gasta {num(F["mana"])} de mana. Esquivar no preparo desiste do golpe sem gastar mana.</p>
+<p>A <strong>Centelha do Aprendiz</strong> é a de quem está começando: mais fraca, sem ataque forte, e a única que também funciona com
+selo. De perto, ela solta um pulso que fere e afasta quem estiver em volta.</p>
 <div class="grid">{arte}</div>
 <h2 id="vassouras">Vassouras voadoras</h2>
 <p>Use a vassoura para montar e use de novo para guardar. A <strong>Remendada</strong> é a de quem está começando: feita na
