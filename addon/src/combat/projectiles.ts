@@ -1,4 +1,5 @@
 import { lockTarget } from "./lockon";
+import { fatorProjetil } from "../magia/ajustes";
 import { Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
 import { add, alive, dist, isEnemy, isTarget, mul, norm, particle, sub } from "../core/util";
 
@@ -37,6 +38,8 @@ function ritmo(p: Proj): number {
 export function launch(p: Proj) {
   p.age = 0;
   p.hitSet = new Set();
+  const rapido = fatorProjetil(p.owner);
+  if (rapido !== 1) (p.vel = mul(p.vel, rapido)), (p.ttl /= rapido); // chega antes, à mesma distância
   list.push(p);
 }
 

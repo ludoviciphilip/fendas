@@ -45,6 +45,7 @@ import { startTemporarios } from "../magia/temporarios";
 import { ajusteDe, soltou } from "../magia/ajustes";
 import { herdeiro } from "../magia/herdeiro";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
+import { esticaRuim } from "../magia/ajustes";
 import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
 
@@ -419,9 +420,10 @@ def({
     anim(p, "cast_forward");
     const dim = p.dimension;
     const m = getMarks(t);
-    m.cursedUntil = now() + 160;
+    const dura = esticaRuim(p, 160);
+    m.cursedUntil = now() + dura;
     m.cursedBy = p.id;
-    t.addEffect("wither", 160, { amplifier: 0 });
+    t.addEffect("wither", dura, { amplifier: 0 });
     line(dim, "fendas:mote", p.getHeadLocation(), up(t.location, 1), 0.6, { color: COL.maldicao, size: 0.1, life: 0.5, speed: 0.1 });
     const coroa = solto(dim, "mg_maldito", up(t.getHeadLocation(), 0.1));
     segue(coroa, () => (alive(t) ? up(t.getHeadLocation(), 0.1) : undefined), 22);
@@ -1191,19 +1193,21 @@ export const FUTURE_NAMES = new Map(FUTURE);
 // arma: técnicas daquela arma (Cinza de Guerra primeiro), Emblema: só a habilidade da raça (+ técnicas de punho).
 export type HandSet = "emblema" | "cajado" | "selo" | "arma";
 const NATIVE_USE = new Set(["bow", "gun", "spear", "trident"]);
+/** a varinha usa o mesmo conjunto de habilidades (e a mesma escolha) do cajado */
+const conjuntoDoFoco = (k: "cajado" | "selo" | "varinha"): HandSet => (k === "selo" ? "selo" : "cajado");
 export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
   const it = mainhand(p);
   const id = it?.typeId ?? "";
   if (id === "fendas:emblema") return { set: "emblema", kind: "fists" };
   const c = CATALYSTS[id];
-  if (c) return { set: c.kind as HandSet, kind: c.kind };
+  if (c) return { set: conjuntoDoFoco(c.kind), kind: c.kind };
   const k = weaponKind(it);
   if (k && k !== "fists") return { set: "arma", kind: k };
   // mão principal vazia + catalisador na secundária: vale o catalisador (o clique usa a mão secundária)
   if (!it) {
     try {
       const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""];
-      if (off) return { set: off.kind as HandSet, kind: off.kind };
+      if (off) return { set: conjuntoDoFoco(off.kind), kind: off.kind };
     } catch {}
   }
   return undefined;
@@ -1247,7 +1251,7 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
       if (off)
         for (const id of d.equip ?? []) {
           const m = SKILLS[id];
-          if (m && (m.school === "encantamento" || (off.kind === "cajado" ? m.school === "feitico" : m.school === "milagre"))) push(id);
+          if (m && (m.school === "encantamento" || (off.kind === "selo" ? m.school === "milagre" : m.school === "feitico"))) push(id);
         }
     } catch {}
   }

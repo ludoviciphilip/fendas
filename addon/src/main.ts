@@ -46,6 +46,8 @@ import "./classes/cinzas3";
 import "./classes/cinzas4";
 import "./classes/cinzas5";
 import "./classes/arsenal";
+import "./magia/varinhas";
+import { VARINHAS, makeVarinha } from "./magia/varinhas_dados";
 import "./classes/espadona";
 import "./classes/curtas";
 import "./classes/luvas";
@@ -631,7 +633,7 @@ export function kitArsenal(p: Player) {
     const resto = inv.addItem(new ItemStack(id, n));
     if (resto) p.dimension.spawnItem(resto, p.location);
   }
-  for (const it of [new ItemStack("fendas:cajado_aprendiz", 1), ...ARTEFATOS.map((a) => makeArtefato(a.id))]) {
+  for (const it of [new ItemStack("fendas:cajado_aprendiz", 1), ...VARINHAS.map((v) => makeVarinha(v.id)), ...ARTEFATOS.map((a) => makeArtefato(a.id))]) {
     const resto = it && inv.addItem(it);
     if (resto) p.dimension.spawnItem(resto, p.location);
   }
@@ -736,6 +738,10 @@ export function onItemUse(p: Player, typeId: string) {
     case "fendas:cajado_ventania":
     case "fendas:cajado_ossos":
     case "fendas:cajado_familiares":
+    case "fendas:varinha_aprendiz":
+    case "fendas:varinha_lua":
+    case "fendas:varinha_bruxa":
+    case "fendas:varinha_estrelas":
     case "fendas:selo_sagrado":
     case "fendas:selo_aurora":
     case "fendas:selo_eclipse":
