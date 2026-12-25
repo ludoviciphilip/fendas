@@ -373,23 +373,26 @@ def movimentos(nome):
         R["arma"] = {"rotation": lambda t: [s(t, 4, 4), 0, s(t, 2, 3)]}
         K["arma"] = {"position": lambda t: [0, s(t, .6, .5), 0]}
     elif nome == "cajado_erudito":
-        # o livro respira: as duas metades fecham e abrem em volta da lombada
-        R["pag_e"] = {"rotation": lambda t: [0, -24 * tri(t, 4), 0]}
-        R["pag_d"] = {"rotation": lambda t: [0, 24 * tri(t, 4), 0]}
-        R["livro"] = {"position": lambda t: [0, s(t, 4, .45, .25), 0], "rotation": lambda t: [s(t, 4, 4), 0, 0]}
+        # o livro balança aberto (parte que para ao conjurar: aí ele fica escancarado para as folhas passarem)
+        capa = lambda t: 38 * tri(t, 4)
+        G["pag_e"] = {"rotation": lambda t: [0, -capa(t), 0]}
+        G["pag_d"] = {"rotation": lambda t: [0, capa(t), 0]}
+        R["livro"] = {"position": lambda t: [0, s(t, 4, .8, .25), 0], "rotation": lambda t: [s(t, 4, 5), 0, s(t, 4, 5, .3)]}
         R["luz"] = {"position": lambda t: [0, s(t, 2, 1.4), 0], "scale": lambda t: [1 + s(t, 1, .2), 1 + s(t, 2, .1), 1]}
-        for i, (lado, base) in enumerate(((1, 30), (1, 52), (-1, 36), (-1, 58))):
-            ang = (lambda lado, base, i: lambda t: (base + s(t, 1, 11, i * .23) + s(t, 4, 10, i * .4)) if lado > 0 else 180 - (base + s(t, 1, 11, i * .23) + s(t, 4, 10, i * .4)))(lado, base, i)
-            R[f"folha{i}"] = {"rotation": (lambda a: lambda t: [0, a(t), 0])(ang)}
-            # ao conjurar: cada folha passa da direita para a esquerda, uma atrás da outra (soma leva do repouso até 180-repouso)
+        for i, (lado, base) in enumerate(((1, 14), (1, 26), (-1, 14), (-1, 26))):
+            R[f"folha{i}"] = {"rotation": (lambda lado, base: lambda t: [0, base if lado > 0 else 180 - base, 0])(lado, base)}
+            # em repouso a folha acompanha a capa do seu lado, com a ponta atrasada e tremendo
+            G[f"folha{i}"] = {"rotation": (lambda lado, i: lambda t: [0, lado * (capa(t - .25) + 5 + s(t, 2, 5, i * .3)), 0])(lado, i)}
+            # ao conjurar: cada folha passa da direita para a esquerda, uma atrás da outra, e no máximo duas estão no ar
             def vira(i, lado, base):
                 def f(t):
-                    u = (t / .8 + i * .25) % 1
-                    v = min(1, u / .72)
-                    alvo = 14 + 152 * v
-                    return [0, alvo - (base if lado > 0 else 180 - base), 34 * math.sin(2 * math.pi * v)]
+                    v = min(1, ((t / 1.2 + i * .25) % 1) / .45)
+                    v = v * v * (3 - 2 * v)
+                    return [0, 10 + 160 * v - (base if lado > 0 else 180 - base), 30 * math.sin(2 * math.pi * v)]
                 return f
-            K[f"folha{i}"] = {"rotation": vira(i, lado, base)}
+            # de frente a folha passa de fio e some: por isso ela se ergue acima do livro e tomba enquanto vira
+            no_ar = (lambda i: lambda t: math.sin(math.pi * min(1, ((t / 1.2 + i * .25) % 1) / .45)))(i)
+            K[f"folha{i}"] = {"rotation": vira(i, lado, base), "position": (lambda a: lambda t: [0, 4.2 * a(t), -1.6 * a(t)])(no_ar), "scale": (lambda a: lambda t: [1 + .2 * a(t), 1 + .12 * a(t), 1])(no_ar)}
         K["luz"] = {"scale": lambda t: [1.5 + s(t, .3, .2), 1.45, 1.5], "position": lambda t: [0, 1.5, 0]}
         K["livro"] = {"position": lambda t: [0, .9 + s(t, .4, .3), 0]}
     elif nome == "cajado_tormenta":

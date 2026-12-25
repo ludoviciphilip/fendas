@@ -16,7 +16,7 @@ def mat(nome, cores, forca=.25, veio=0., luz=False):
 # erudito
 mat("er_haste", "8f8876 a49d89 b6ae99 c6bfaa", .2, .3); mat("er_pedra", "6f7775 87908c 9ca39d b0b5ad", .35)
 mat("er_degrau", "aeb0a6 bcbeb3 c9cabf", .2); mat("er_capa", "252a30 323940 414a52 525b62", .3); mat("er_canto", "626c70 7d878a 98a09f b4b9b4", .3)
-mat("er_folha", "c2c3b8 d0d1c6 dcddd2", .12); mat("er_pagina", "9a9c96 aaaca4 babbb3 c6c6bd", .15); mat("er_rebite", "8a7448 a88f5a c2a870", .25); mat("er_letra", "2e3236 3a3f44 464b50", .2)
+mat("er_folha", "e6dcb4 f2e9c6 fffbe4", .12); mat("er_pagina", "9a9c96 aaaca4 babbb3 c6c6bd", .15); mat("er_rebite", "8a7448 a88f5a c2a870", .25); mat("er_letra", "2e3236 3a3f44 464b50", .2)
 mat("er_luz", "2c49c4 3b63e0 4d7cf0", .2, luz=True); mat("er_luzclara", "64c4f2 8fe0ff bff0ff", .2, luz=True); mat("er_luzfunda", "1f2f8a 2a3fa8 3650c0", .2, luz=True)
 # tormenta
 mat("to_lenho", "14100d 1f1914 2b231b 382e23", .35, .3); mat("to_casca", "251e17 342a20 43372a 544535", .35, .25)

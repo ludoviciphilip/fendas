@@ -25,7 +25,8 @@
     "primeira": "animation.fendas_arma.cajado_alto_78",
     "repouso": "animation.fendas_foco.cajado_erudito.repouso",
     "quadros": "animation.fendas_foco.cajado_erudito.quadros",
-    "conjura": "animation.fendas_foco.cajado_erudito.conjura"
+    "conjura": "animation.fendas_foco.cajado_erudito.conjura",
+    "giro": "animation.fendas_foco.cajado_erudito.giro"
    },
    "scripts": {
     "animate": [
@@ -37,6 +38,9 @@
      "quadros",
      {
       "conjura": "v.fendas_conj ?? 0.0"
+     },
+     {
+      "giro": "1.0 - (v.fendas_conj ?? 0.0)"
      }
     ],
     "initialize": [
