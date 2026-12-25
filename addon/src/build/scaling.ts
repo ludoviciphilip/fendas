@@ -1,6 +1,7 @@
 // ======================= ESCALONAMENTO (v0.8, estilo souls) =======================
 // Letras E..S (S+ só em lendárias). bônus = Σ coef(letra) × curva(atributo).
 // Armas: família → letras (overrides por lore de lendária). Catalisadores (cajado/selo) escalam magias.
+import { VARINHA, VARINHAS } from "../magia/varinhas_dados";
 import { EquipmentSlot, ItemStack, Player } from "@minecraft/server";
 import { AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
@@ -152,7 +153,7 @@ export const SCHOOL_NAME: Record<School, string> = {
 export interface Catalyst {
   id: string;
   name: string;
-  kind: "cajado" | "selo";
+  kind: "cajado" | "selo" | "varinha";
   sc: Scaling;
   costMult?: number;
 }
@@ -166,21 +167,29 @@ export const CATALYSTS: Record<string, Catalyst> = {
   "fendas:cajado_ossos": { id: "fendas:cajado_ossos", name: "Cajado dos Ossos", kind: "cajado", sc: { int: "B", fe: "B" } },
   "fendas:cajado_familiares": { id: "fendas:cajado_familiares", name: "Cajado dos Companheiros", kind: "cajado", sc: { fe: "B", int: "D" } },
   "fendas:cajado_ventania": { id: "fendas:cajado_ventania", name: "Cajado da Ventania", kind: "cajado", sc: { int: "B", fe: "D" }, costMult: 0.85 },
+  // varinhas: catalisador próprio de uma mão (números em magia/varinhas_dados.ts)
+  ...Object.fromEntries(VARINHAS.map((v): [string, Catalyst] => [v.id, { id: v.id, name: v.name, kind: "varinha", sc: v.sc }])),
 };
 /** feitiço → cajado; milagre → selo; encantamento → qualquer um */
 export function fits(c: Catalyst, school: School) {
-  if (school === "feitico") return c.kind === "cajado";
+  if (school === "feitico") return c.kind !== "selo";
   if (school === "milagre") return c.kind === "selo";
   if (school === "encantamento") return true;
   return false;
 }
+/** quanto o catalisador multiplica nas mãos de quem segura; a varinha é mais fraca que o cajado de mesmas letras */
+export const potenciaDe = (p: Player, c: Catalyst) => (1 + scaleBonus(p, c.sc)) * (c.kind === "varinha" ? VARINHA.poder : 1);
 /** melhor catalisador nas mãos para a escola, com o multiplicador de potência */
 export function catalystFor(p: Player, school: School): { cat: Catalyst; mult: number } | undefined {
   let best: { cat: Catalyst; mult: number } | undefined;
+  // varinha na mão principal é escolha de quem joga: ela lança, mesmo com algo mais forte na outra
+  const na = mainhand(p);
+  const v = na ? CATALYSTS[na.typeId] : undefined;
+  if (v?.kind === "varinha" && fits(v, school)) return { cat: v, mult: potenciaDe(p, v) };
   for (const it of [mainhand(p), offhand(p)]) {
     const c = it ? CATALYSTS[it.typeId] : undefined;
     if (!c || !fits(c, school)) continue;
-    const m = 1 + scaleBonus(p, c.sc);
+    const m = potenciaDe(p, c);
     if (!best || m > best.mult) best = { cat: c, mult: m };
   }
   return best;

@@ -79,6 +79,7 @@ import "./test/sim_comandoteste";
 import "./test/sim_tempovida";
 import "./test/sim_pvp";
 import "./test/sim_moradores";
+import "./test/sim_varinhas";
 import { pvpGanchos } from "./combat/pvp";
 
 // os testes antigos contam com "amigo não se fere": boneco começa com o PvP desligado (fendas:simpvp liga os dele).

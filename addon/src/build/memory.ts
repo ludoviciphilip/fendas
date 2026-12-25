@@ -318,7 +318,7 @@ export function canUse(p: Player, id: string): { why: string; power: number } {
   if (m.school === "racial") return { why: "", power: 1 };
   const c = catalystFor(p, m.school);
   if (!c) {
-    const need = m.school === "feitico" ? "um §9cajado" : m.school === "milagre" ? "um §6selo sagrado" : "um §9cajado§7 ou §6selo";
+    const need = m.school === "feitico" ? "um §9cajado§7 ou §9varinha" : m.school === "milagre" ? "um §6selo sagrado" : "um §9cajado§7, §9varinha§7 ou §6selo";
     return { why: `§7Precisa de ${need}§7 na mão (principal ou secundária).`, power: 1 };
   }
   return { why: "", power: c.mult };

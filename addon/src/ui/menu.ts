@@ -40,6 +40,7 @@ import { falta, poderesDe, trocaDeRaca } from "../races/poderes";
 import { nearbySites } from "../world/placement";
 import { maestriaMenu } from "./maestria";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
+import { VARINHAS } from "../magia/varinhas_dados";
 import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
 import { ARTEFATOS, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
@@ -861,8 +862,9 @@ const SHOP: LinhaLoja[] = [
   ["Cajado dos Companheiros §8(FÉ B, INT D)", 45, "textures/items/cajado_familiares", () => new ItemStack("fendas:cajado_familiares", 1)],
   ["Selo da Aurora §8(FÉ A)", 45, "textures/items/selo_aurora", () => new ItemStack("fendas:selo_aurora", 1)],
   ["Selo do Eclipse §8(FÉ B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack("fendas:selo_eclipse", 1)],
+  ...VARINHAS.map((v): LinhaLoja => [`${v.name} §8(uma mão, ${fmtScaling(v.sc).replace(/§./g, "")})`, v.price, v.id.replace("fendas:", "textures/items/"), () => new ItemStack(v.id, 1)]),
   // artefatos: o nível de preço dos cajados de elite
-  ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com cajado)`, PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
+  ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com cajado ou varinha)`, PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
   ...Object.keys(SKILLS).map(vende),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
@@ -873,6 +875,11 @@ const SHOP: LinhaLoja[] = [
   ["Pérola do Fim", 5, ICON.perola, () => new ItemStack("minecraft:ender_pearl", 1)],
 ];
 
+/** a linha da loja que vende este item: preço e o que sai da compra */
+export function linhaDaLoja(id: string): { preco: number; vezes: number; entrega: () => ItemStack } | undefined {
+  const i = SHOP_FICHA.indexOf(id);
+  return i < 0 ? undefined : { preco: SHOP[i][1], vezes: SHOP_FICHA.filter((x) => x === id).length, entrega: SHOP[i][3] };
+}
 /** onde começam as linhas das magias */
 const PRIMEIRA_MAGIA = SHOP.findIndex(([n]) => /^(Pergaminho|Cinza de Guerra):/.test(n));
 /** o que a ficha mostra para cada linha da loja (mesma ordem de SHOP) */

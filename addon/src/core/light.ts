@@ -3,6 +3,7 @@
 // Ilumina o cenário de verdade: arma encantada, tocha na mão, magias, impactos.
 // Segurança: só ocupa blocos de ar; só remove se ainda for bloco de luz; lista persistida no mundo
 // para limpar luzes órfãs se o servidor cair.
+import { VARINHAS } from "../magia/varinhas_dados";
 import { AUREOLAS } from "../realm/aureolas_dados";
 import { BlockPermutation, BlockTypes, Dimension, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 
@@ -120,6 +121,7 @@ const HELD: Record<string, number> = {
   "minecraft:glow_ink_sac": 6,
   "minecraft:nether_star": 12,
   // catalisadores: a luz acompanha a força
+  ...Object.fromEntries(VARINHAS.map((v) => [v.id, v.luz])),
   "fendas:cajado_aprendiz": 7,
   "fendas:selo_sagrado": 8,
   "fendas:cajado_erudito": 10,

@@ -18,6 +18,13 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## 0.15.12: varinhas e luvas em primeira pessoa
+- [ ] Luvas em primeira pessoa: as duas mãos nos cantos de baixo? O soco avança e os dedos fecham? (ossos com nome repetido eram a causa provável)
+- [ ] Varinhas (`/fendas:magias elementos` entrega as quatro): na mão, em 1ª e 3ª pessoa; ao conjurar apontam para a frente?
+- [ ] Conjurar com varinha: sente que é mais rápido? A aura em 1ª pessoa aparece com ela?
+- [ ] Artefato na outra mão com varinha na principal.
+- [ ] Mercador vende as quatro; Rei Sitiado, Devorador e Capitão entregam a sua na primeira vitória.
+
 ## 0.15.11: correções do teste de 25/12
 Decidido por ele nas prévias: a coluna da suprema fica ("impactante") e a distância dos artefatos está "perfeita".
 - [ ] Aura em terceira pessoa: aparece nas rápidas também?

@@ -33,7 +33,7 @@ export function makeArtefato(id: string): ItemStack | undefined {
   try {
     const it = new ItemStack(id, 1);
     // o jogo aceita até 50 letras por linha
-    it.setLore(["§7Vai na mão secundária.", "§7Precisa de um cajado na mão principal."]);
+    it.setLore(["§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal."]);
     return it;
   } catch (e) {
     log("artefato sem item", id, String(e));
@@ -51,6 +51,6 @@ export function premioDoArtefato(p: Player, chefe: string): ItemStack | undefine
   if (!it) return undefined;
   (d.especiais ??= []).push(a.id);
   markDirty(p);
-  msg(p, `§6Artefato: §f${a.nome}§7. Leve na mão secundária, com um cajado na principal.`);
+  msg(p, `§6Artefato: §f${a.nome}§7. Leve na mão secundária, com cajado ou varinha na principal.`);
   return it;
 }

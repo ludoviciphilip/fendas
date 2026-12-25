@@ -313,7 +313,7 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.9 | Artefatos flutuantes: Fogo, Gelo, Raio e Sombra |
 | 0.15.10 | PvP de magias e técnicas, mira em jogadores, Inteligência ou Fé no duelo de feixes |
 | 0.15.11 | Correções do teste de 25/12 à tarde: conjuração visível e com clímax, artefatos sem entrar na armadura, magia em aldeões e golems |
-| 0.15.12 | Varinhas |
+| 0.15.12 | Varinhas, e luvas visíveis em primeira pessoa |
 | 0.15.13 | Vassouras |
 | 0.15.14 | Lua da Viúva, a magia especial do conjunto Viúva da Lua |
 | 0.15.15 | Rainha da Lua Cheia em dois modos: Lua Radiante e Lua de Sangue |

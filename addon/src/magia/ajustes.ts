@@ -2,7 +2,7 @@
  * O que muda numa magia por causa de quem a lança (maestria, armadura completa). Sem dependências do resto do mod.
  * Cada módulo registra uma função em `ajustes` e multiplica os campos; `castSelected` e a conta da mana contínua leem o resultado.
  */
-import type { Player } from "@minecraft/server";
+import type { Entity, Player } from "@minecraft/server";
 
 export interface Ajuste {
   tempo: number;
@@ -33,3 +33,9 @@ export function soltou(p: Player, id: string) {
 }
 /** um golpe ia desfazer a magia: quem devolve true segura (só é chamado quando há magia a perder) */
 export const seguraMagia: ((p: Player) => boolean)[] = [];
+
+/** quem lança muda a duração dos estados ruins que causa e a velocidade dos projéteis (varinhas.ts preenche) */
+export const duraRuim: ((fonte: Entity | undefined) => number)[] = [];
+export const velProjetil: ((dono: Entity | undefined) => number)[] = [];
+export const esticaRuim = (fonte: Entity | undefined, ticks: number) => Math.round(duraRuim.reduce((a, f) => a * f(fonte), ticks));
+export const fatorProjetil = (dono: Entity | undefined) => velProjetil.reduce((a, f) => a * f(dono), 1);

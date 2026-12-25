@@ -5,6 +5,7 @@
  */
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
 import { bossHooks } from "../boss/zefira";
+import { VARINHA } from "./varinhas_dados";
 import { CATALYSTS, bonusArma, mainhand } from "../build/scaling";
 import { COST, addPostureExt, cliqueHooks } from "../combat/combat";
 import { viraParaAlvo } from "../combat/camera_acao";
@@ -66,10 +67,11 @@ function desenhoVoa(dim: Dimension, el: ElementoArtefato, de: Vector3, ate: Vect
 const velocidade = (el: ElementoArtefato) => VFX_VOO[`art_${el}`] / 20;
 
 // ---------------- quem pode ----------------
-/** o que a mão principal precisa ter; varinhas entram aqui na versão seguinte */
+/** o que a mão principal precisa ter: cajado ou varinha */
 export function canaliza(p: Player): boolean {
   const it = mainhand(p);
-  return !!it && CATALYSTS[it.typeId]?.kind === "cajado";
+  const tipo = it && CATALYSTS[it.typeId]?.kind;
+  return tipo === "cajado" || tipo === "varinha";
 }
 function secundaria(p: Player) {
   try {
@@ -131,7 +133,7 @@ function potencia(p: Player, el: ElementoArtefato): number {
   const d = getData(p);
   let n = 1;
   for (const id of Object.keys(d.maestria ?? {})) if (SINAL_DE[id] === el) n = Math.max(n, nivelDe(d, id));
-  return (1 + bonusArma(p, cat.sc)) * (1 + 0.04 * (n - 1));
+  return (1 + bonusArma(p, cat.sc)) * (1 + 0.04 * (n - 1)) * (cat.kind === "varinha" ? VARINHA.poder : 1);
 }
 
 /** um golpe que acertou: devolve um pouco de mana e, a cada tantos, ensina uma magia memorizada do domínio */

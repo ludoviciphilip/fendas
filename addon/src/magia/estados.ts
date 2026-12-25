@@ -4,6 +4,7 @@
  *
  * Estado novo: `registraEstado(id, def)`. Reação nova: `registraReacao({ nome, elemento, sobre, roda })`.
  */
+import { esticaRuim } from "./ajustes";
 import { Entity, system, world } from "@minecraft/server";
 import { ehForte } from "../realm/faixas";
 import { COL, RGBA, alive, dealDamage, enemiesNear, fx, isTarget, living, log, now, playersNear, sound, up } from "../core/util";
@@ -105,13 +106,17 @@ export function tem(e: Entity, estado: Estado): boolean {
 export const quemAplicou = (e: Entity, estado: Estado) => alvos.get(e.id)?.m.get(estado)?.fonte;
 
 export function aplica(alvo: Entity, estado: Estado, fonte?: Entity, dura?: number): boolean {
+  const base = dura ?? ESTADOS[estado]?.dura ?? 0;
+  return poe(alvo, estado, fonte, ESTADOS[estado]?.benefico ? base : esticaRuim(fonte, base));
+}
+/** aplica com a duração já fechada (quem chama já contou o que estica) */
+function poe(alvo: Entity, estado: Estado, fonte: Entity | undefined, ticks: number): boolean {
   const def = ESTADOS[estado];
   if (!def) {
     log("estado desconhecido", estado);
     return false;
   }
   if (!living(alvo) || !podeAfetar(alvo, fonte, estado)) return false;
-  const ticks = dura ?? def.dura;
   let a = alvos.get(alvo.id);
   if (!a) alvos.set(alvo.id, (a = { e: alvo, m: new Map() }));
   a.m.set(estado, { ate: now() + ticks, fonte: fonte?.id });
@@ -149,13 +154,14 @@ export function limpaEstados(id: string) {
 /** para quem não é forte, para de verdade; chefe e elite só ficam lentos por um instante */
 export function congela(alvo: Entity, fonte?: Entity, dura = ESTADOS.congelado.dura): boolean {
   if (!living(alvo) || !podeAfetar(alvo, fonte, "congelado")) return false;
+  dura = esticaRuim(fonte, dura);
   if (forte(alvo) || now() < (imune.get(alvo.id) ?? 0)) {
     alvo.addEffect("slowness", dura, { amplifier: 2, showParticles: false });
-    aplica(alvo, "gelado", fonte, dura);
+    poe(alvo, "gelado", fonte, dura);
     solto(alvo.dimension, "mg_cristais", alvo.location);
     return false;
   }
-  aplica(alvo, "congelado", fonte, dura);
+  poe(alvo, "congelado", fonte, dura);
   alvo.addEffect("slowness", dura, { amplifier: 250, showParticles: false });
   alvo.addEffect("weakness", dura, { amplifier: 250, showParticles: false });
   imune.set(alvo.id, now() + dura + DEGELO_IMUNE);

@@ -1,0 +1,63 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:varinha_aprendiz",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint",
+    "glow": "entity_emissive_alpha",
+    "fx": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/armas/varinha_aprendiz",
+    "enchanted": "textures/misc/enchanted_item_glint",
+    "glow": "textures/entity/armas/varinha_aprendiz_glow",
+    "fx": "textures/entity/armas/varinha_aprendiz_fx"
+   },
+   "geometry": {
+    "default": "geometry.fendas_arma_varinha_aprendiz",
+    "fx": "geometry.fendas_arma_varinha_aprendiz_fx",
+    "fxc": "geometry.fendas_arma_varinha_aprendiz_fxc"
+   },
+   "animations": {
+    "lado": "animation.fendas_arma.foco_lado",
+    "primeira": "animation.fendas_arma.varinha_135",
+    "repouso": "animation.fendas_foco.varinha_aprendiz.repouso",
+    "quadros": "animation.fendas_foco.varinha_aprendiz.quadros",
+    "conjura": "animation.fendas_foco.varinha_aprendiz.conjura",
+    "aponta": "animation.fendas_varinha.aponta"
+   },
+   "scripts": {
+    "animate": [
+     "lado",
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     "repouso",
+     "quadros",
+     {
+      "conjura": "v.fendas_conj ?? 0.0"
+     },
+     {
+      "aponta": "context.is_first_person == 1.0 ? 0.0 : (v.fendas_conj ?? 0.0)"
+     }
+    ],
+    "initialize": [
+     "v.fendas_conj = 0.0;"
+    ],
+    "pre_animation": [
+     "v.fendas_alvo = (c.owning_entity -> q.property('fendas:conjura')) ? 1.0 : 0.0;",
+     "v.fendas_conj = (v.fendas_conj ?? 0.0) + ((v.fendas_alvo ?? 0.0) - (v.fendas_conj ?? 0.0)) * 0.2;"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default",
+    "controller.render.fendas_foco_fx",
+    {
+     "controller.render.fendas_foco_fxc": "(v.fendas_conj ?? 0.0) > 0.3"
+    }
+   ]
+  }
+ }
+}

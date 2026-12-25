@@ -316,6 +316,18 @@
   },
   "fendas_pocao_folego": {
    "textures": "textures/items/pocao_folego"
+  },
+  "fendas_varinha_aprendiz": {
+   "textures": "textures/items/varinha_aprendiz"
+  },
+  "fendas_varinha_lua": {
+   "textures": "textures/items/varinha_lua"
+  },
+  "fendas_varinha_bruxa": {
+   "textures": "textures/items/varinha_bruxa"
+  },
+  "fendas_varinha_estrelas": {
+   "textures": "textures/items/varinha_estrelas"
   }
  }
 }
