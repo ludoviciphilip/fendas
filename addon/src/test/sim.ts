@@ -408,7 +408,7 @@ async function testClasses(p: SimulatedPlayer) {
     else if (["paladino"].includes(c.id)) effect = "cura";
     else if (c.id === "druida") effect = "zona";
     else if (c.id === "assassino") effect = distXZ(p.location, target.location) < 2.2 && p.getEffect("invisibility") ? "atrás do alvo" : "";
-    else if (c.id === "bruxo") effect = target.getEffect("wither") ? "wither" : "";
+    else if (c.id === "bruxo") effect = getMarks(target).cursedUntil > system.currentTick ? "maldição" : "";
     else if (c.id === "assassino") effect = "";
     else effect = hp(target) < hp0 ? `dano ${(hp0 - hp(target)).toFixed(1)}` : "";
     check(`${c.name}: habilidade lançada`, spent && onCd && !!effect, `st ${st0.toFixed(0)}→${r.st.toFixed(0)} mp ${mp0.toFixed(0)}→${r.mp.toFixed(0)} ${effect} hp_jog ${p0}`);
@@ -460,7 +460,7 @@ async function testLockSkills(p: SimulatedPlayer) {
     const info = `mp ${mp0.toFixed(0)}→${r.mp.toFixed(0)} st ${st0.toFixed(0)}→${r.st.toFixed(0)} proj=${nproj} hp ${hp0}→${hp(target)} dist=${distXZ(p.location, target.location).toFixed(1)} abil=${getData(p).abil}`;
     let effect = "";
     if (cls === "assassino") effect = behind ? "atrás do alvo" : "";
-    else if (cls === "bruxo") effect = target.getEffect("wither") ? "wither" : "";
+    else if (cls === "bruxo") effect = getMarks(target).cursedUntil > system.currentTick ? "maldição" : "";
     else effect = hp(target) < hp0 ? `dano ${(hp0 - hp(target)).toFixed(1)}` : "";
     check(`trava: ${cls} acerta olhando 90° para o lado`, locked && !!effect, `travou=${locked} ${effect} | ${info}`);
     try {

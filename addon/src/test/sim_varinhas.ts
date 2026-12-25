@@ -1,4 +1,5 @@
 /** As quatro varinhas: reconhecimento, pressa, força, bônus, artefato, loja e prêmio. scriptevent fendas:simvarinhas (SÓ no mundo de teste) */
+import { getMarks } from "../combat/combat";
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { SKILLS, semRequisito } from "../build/memory";
 import { catalystFor } from "../build/scaling";
@@ -144,7 +145,7 @@ async function run() {
       e = await T.alvo(0, 7);
       await T.olha(e);
       await ABILITIES.get("maldicao")!.cast(p);
-      const resta = e.getEffect("wither")?.duration ?? 0;
+      const resta = getMarks(e).cursedUntil - system.currentTick;
       check("a maldição definhante dura mais", resta > 165, `${resta}`);
 
       await pronto(BRUXA);
