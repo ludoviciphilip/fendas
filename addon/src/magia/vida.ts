@@ -11,6 +11,7 @@ import { forte } from "./estados";
 import { alcanca, area } from "./formas";
 import { freios } from "./freios";
 import { estica, junto, porte, rumoDe, tira } from "./vfx_segue";
+import { efeitoHostil } from "../combat/pvp";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const VERDE: RGBA = [0.45, 0.85, 0.35, 0.95];
@@ -57,6 +58,7 @@ function brota(e: Entity, preso: () => boolean) {
 
 function enraiza(e: Entity) {
   if (!living(e)) return;
+  if (e.typeId === "minecraft:player") return efeitoHostil(e, "slowness", RAIZ_DURA, { amplifier: 250, showParticles: false });
   if (chefe(e)) {
     e.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
     const ate = now() + 60;

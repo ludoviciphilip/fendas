@@ -14,6 +14,7 @@ import { getData } from "../core/data";
 import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, line, living, msg, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { vfx } from "../core/vfx";
+import { efeitoHostil } from "../combat/pvp";
 
 const ACO: RGBA = [0.85, 0.92, 0.95, 1];
 const SANGUE: RGBA = [1, 0.3, 0.22, 1];
@@ -63,7 +64,7 @@ const segura = (e: Entity) =>
   });
 /** inimigos num leque à frente */
 export const leque = (p: Player, dir: Vector3, raio: number, cos: number) =>
-  enemiesNear(p.dimension, p.location, raio).filter((e) => {
+  enemiesNear(p.dimension, p.location, raio, p).filter((e) => {
     const v = sub(e.location, p.location), l = Math.hypot(v.x, v.z);
     return l < 1 || (v.x * dir.x + v.z * dir.z) / l > cos;
   });
@@ -83,7 +84,7 @@ hurtHooks.push((ev) => {
   // quem está em guarda devolve o golpe
   if (alvo.typeId === "minecraft:player") {
     const c = espera.get(alvo.id);
-    if (c && t < c.ate && quem && quem.typeId !== "minecraft:player") {
+    if (c && t < c.ate && quem && quem.id !== alvo.id) {
       ev.cancel = true;
       espera.delete(alvo.id);
       system.run(() => revida(alvo as Player, quem, c.dano));
@@ -163,7 +164,7 @@ def({
       vfx(dim, "corte_trevas", meio, dir, { rola: -28, tam: 1 });
       sound(dim, "item.trident.throw", fim, 1, 0.8);
       const L = distXZ(fim, o);
-      for (const e of enemiesNear(dim, em(o, dir.x * L * 0.5, 0, dir.z * L * 0.5), L / 2 + 2)) {
+      for (const e of enemiesNear(dim, em(o, dir.x * L * 0.5, 0, dir.z * L * 0.5), L / 2 + 2, p)) {
         const v = sub(e.location, o);
         if (Math.abs(v.x * dir.z - v.z * dir.x) > 1.7) continue;
         if (!fere(p, e, d, 16)) continue;
@@ -245,7 +246,7 @@ function revida(p: Player, e: Entity, d: number) {
   fx(dim, "fendas:burst", q0, { color: ACO, count: 26, speed: 7, size: 0.09 });
   vfx(dim, "onda_aco", q0, { x: 0, y: 0, z: 1 }, { tam: 0.6 });
   flash(dim, q0, 14, 4);
-  if (living(e)) e.addEffect("slowness", 14, { amplifier: 5, showParticles: false });
+  if (living(e)) efeitoHostil(e, "slowness", 14, { amplifier: 5, showParticles: false });
   depois(p, 5, () => {
     if (!living(e) || distXZ(e.location, p.location) > 6) return;
     const v = sub(e.location, p.location);
@@ -299,7 +300,7 @@ def({
         if (k % 2 === 0) fx(dim, "fendas:streak", pos, { color: ACO, dir, radius: 1, size: 0.12, life: 0.25 });
         if (k % 4 === 0) sound(dim, "mob.enderdragon.flap", pos, 0.35, 2);
         const ja = k <= 8 && !chegou ? ida : volta;
-        for (const e of enemiesNear(dim, em(pos, 0, -0.9, 0), 1.8)) {
+        for (const e of enemiesNear(dim, em(pos, 0, -0.9, 0), 1.8, p)) {
           if (ja.has(e.id)) continue;
           ja.add(e.id);
           if (!corta(e, d, 14)) continue;
@@ -465,7 +466,7 @@ def({
       const c = p.location;
       vfx(dim, "onda_lua", up(c, 0.06), dir, { tam: 1.6 });
       flash(dim, up(c, 1.2), 14, 5);
-      for (const e of enemiesNear(dim, c, 5.5)) {
+      for (const e of enemiesNear(dim, c, 5.5, p)) {
         if (!fere(p, e, d, 26)) continue;
         empurra(e, norm(sub(e.location, c)), 1.2, 0.35);
         fx(dim, "fendas:burst", up(e.location, 1), { color: LUAR, count: 14, speed: 6, size: 0.09 });
@@ -527,7 +528,7 @@ def({
         flash(dim, up(c, 1), 15, 5);
         sound(dim, "mace.heavy_smash_ground", c, 1, 0.7);
         sound(dim, "random.explode", c, 0.5, 0.9);
-        for (const e of enemiesNear(dim, c, 3.5)) if (fere(p, e, d, 36)) empurra(e, norm(sub(e.location, c)), 0.7, 0.5);
+        for (const e of enemiesNear(dim, c, 3.5, p)) if (fere(p, e, d, 36)) empurra(e, norm(sub(e.location, c)), 0.7, 0.5);
       });
     return true;
   },
@@ -562,7 +563,7 @@ def({
           lam?.teleport(pos);
         } catch {}
         fx(dim, "fendas:twinkle", pos, { color: LUAR, count: 3, radius: 1.3, size: 0.12, life: 0.5 });
-        for (const e of enemiesNear(dim, em(pos, 0, -0.8, 0), 2.1)) {
+        for (const e of enemiesNear(dim, em(pos, 0, -0.8, 0), 2.1, p)) {
           if (ja.has(e.id)) continue;
           ja.add(e.id);
           if (!fere(p, e, d, 14)) continue;
@@ -614,7 +615,7 @@ def({
           vfx(dim, "onda_ouro", up(c, 0.08 + i * 0.45), dir, { tam: 1 + i * 0.45 });
           if (!i) vfx(dim, "raios", up(c, 0.05), dir, { tam: 1.25 });
           sound(dim, "block.bell.hit", c, 0.7 - i * 0.15, 0.6 + i * 0.12);
-          for (const e of enemiesNear(dim, c, 6)) {
+          for (const e of enemiesNear(dim, c, 6, p)) {
             if (!bate(e, d / 3, 30)) continue;
             e.addEffect("slowness", 40, { amplifier: 2, showParticles: false });
             fx(dim, "fendas:burst", up(e.location, 1.2), { color: OURO, count: 8, speed: 4, size: 0.08 });
@@ -695,7 +696,7 @@ def({
           vfx(dim, "vaga", q, dir, { tam: 0.75 + i * 0.07 });
           fx(dim, "fendas:burst", up(q, 1), { color: [0.85, 0.97, 1, 1], count: 14, speed: 5, size: 0.09 });
           sound(dim, "liquid_trident.riptide", q, 0.4, 1);
-          for (const e of enemiesNear(dim, up(q, 0.4), 2.7)) {
+          for (const e of enemiesNear(dim, up(q, 0.4), 2.7, p)) {
             if (!ja.has(e.id)) {
               ja.add(e.id);
               fere(p, e, d, 18);

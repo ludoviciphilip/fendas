@@ -16,6 +16,7 @@ import { RGBA, add, dealDamage, distXZ, enemiesNear, fx, health, living, log, ms
 import { vfx } from "../core/vfx";
 import { liberado, poder, poderesDe } from "./poderes";
 import { aoPerder, chefe, cruzaNevoa, mantem, tentar } from "./poderes_shadar";
+import { efeitoHostil } from "../combat/pvp";
 
 const FERRO: RGBA = [0.66, 0.68, 0.7, 1];
 const PO: RGBA = [0.6, 0.5, 0.36, 0.85];
@@ -39,7 +40,7 @@ function fere(p: Player, e: Entity, dano: number, postura: number): boolean {
 }
 function prende(e: Entity, ticks: number) {
   if (chefe(e)) e.addEffect("slowness", Math.min(30, ticks), { amplifier: 1, showParticles: false });
-  else e.addEffect("slowness", ticks, { amplifier: 250, showParticles: false });
+  else efeitoHostil(e, "slowness", ticks, { amplifier: 250, showParticles: false });
 }
 
 // ======================= estado =======================
@@ -84,7 +85,7 @@ function dispara(a: Armadilha) {
     sound(a.dim, "random.anvil_land", a.c, 0.9, 1.6);
     sound(a.dim, "random.break", a.c, 1, 0.7);
     const dano = 12 + 0.4 * total(getData(dono), "des");
-    for (const e of enemiesNear(a.dim, a.c, 2.2)) {
+    for (const e of enemiesNear(a.dim, a.c, 2.2, dono)) {
       if (cruzaNevoa(a.dim, a.c, e.location) || !dealDamage(e, dano, dono, "magic", "fisico")) continue;
       addPostureExt(e, 40);
       prende(e, 60);
@@ -220,7 +221,7 @@ const REPETE: Record<Tipo, (p: Player) => void> = {
       if (++k > 9 || !p.isValid || !living(p)) return system.clearRun(iv);
       tentar("investida aprendida", () => {
         fx(p.dimension, "fendas:smoke", up(p.location, 0.2), { color: PO, count: 4, radius: 0.5, size: 0.4 });
-        for (const e of enemiesNear(p.dimension, p.location, 2.2)) {
+        for (const e of enemiesNear(p.dimension, p.location, 2.2, p)) {
           if (pegos.has(e.id)) continue;
           pegos.add(e.id);
           if (fere(p, e, dano, 35)) arrasta(e, d, 0.9, 0.3);
@@ -245,13 +246,13 @@ const REPETE: Record<Tipo, (p: Player) => void> = {
     playAct(p, "slam");
     vfx(p.dimension, "her_onda", up(p.location, 0.15), Z, { tam: 1 });
     sound(p.dimension, "random.explode", p.location, 0.6, 1.3);
-    for (const e of enemiesNear(p.dimension, p.location, 5)) if (fere(p, e, 8 + 0.25 * forcaDe(p), 30)) arrasta(e, plano(sub(e.location, p.location)), 1.5, 0.35);
+    for (const e of enemiesNear(p.dimension, p.location, 5, p)) if (fere(p, e, 8 + 0.25 * forcaDe(p), 30)) arrasta(e, plano(sub(e.location, p.location)), 1.5, 0.35);
   },
   tiro: (p) => {
     playAct(p, "cast_forward");
     const dim = p.dimension, o = p.getHeadLocation(), dir = aimDir(p);
     const longe = rayReach(p, o, dir, 18);
-    const alvo = enemiesAlong(dim, o, dir, longe, 0.9).sort((a, b) => distXZ(a.location, p.location) - distXZ(b.location, p.location))[0];
+    const alvo = enemiesAlong(dim, o, dir, longe, 0.9, p).sort((a, b) => distXZ(a.location, p.location) - distXZ(b.location, p.location))[0];
     const ate = alvo ? Math.min(longe, distXZ(alvo.location, p.location)) : longe;
     for (let k = 1; k < ate; k += 0.8) fx(dim, "fendas:streak", add(o, mul(dir, k)), { color: FERRO, dir, radius: 0.8, size: 0.1, life: 0.2 });
     sound(dim, "random.bow", p.location, 1, 0.7);
@@ -274,7 +275,7 @@ const REPETE: Record<Tipo, (p: Player) => void> = {
     const longe = rayReach(p, o, d, 9);
     for (let k = 1.5; k < longe; k += 1.2) fx(dim, "fendas:shards", add(p.location, add(mul(d, k), { x: 0, y: 0.3, z: 0 })), { color: LONA, count: 6, speed: 2.5, size: 0.14 });
     sound(dim, "dig.wood", p.location, 1, 0.7);
-    for (const e of enemiesAlong(dim, o, d, longe, 1.2)) if (fere(p, e, 9 + 0.25 * forcaDe(p), 30)) prende(e, 30);
+    for (const e of enemiesAlong(dim, o, d, longe, 1.2, p)) if (fere(p, e, 9 + 0.25 * forcaDe(p), 30)) prende(e, 30);
   },
   grito: (p) => {
     playAct(p, "roar");
@@ -415,7 +416,7 @@ system.runInterval(() => {
     if (t >= a.ate) desarma(a);
     else if (t >= a.arma)
       tentar("olhar a armadilha", () => {
-        if (enemiesNear(a.dim, a.c, 1.5).some((e) => Math.abs(e.location.y - a.c.y) < 1.5 && !cruzaNevoa(a.dim, a.c, e.location))) dispara(a);
+        if (enemiesNear(a.dim, a.c, 1.5, world.getAllPlayers().find((q) => q.id === a.dono)).some((e) => Math.abs(e.location.y - a.c.y) < 1.5 && !cruzaNevoa(a.dim, a.c, e.location))) dispara(a);
       });
   }
   for (const [id, s] of estandartes) {

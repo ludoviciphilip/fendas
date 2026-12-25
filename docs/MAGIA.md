@@ -223,3 +223,16 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 
 ## Modo de trabalho (Luis, 25/12, com a máquina livre)
 "pode seguir desenvolvendo tranquilamente, fazendo os pontos do roadmap dando atenção aos detalhes em cada um dos pontos que serão implementados. E subindo um ponto e subversão por vez". Combat update 3 depois da alquimia e antes do Arquipélago Vivo: aprovado.
+
+## Escolhas do Luis em 25/12 (varinhas, vassouras, estruturas e PvP)
+- **Varinhas:** Aprendiz 1, Lua 1, Bruxa 1, Estrelas 1 (`docs/concept/folha_varinhas.jpg`). Conjuram mais rápido que o cajado, com magias um pouco
+  mais fracas; também comandam os artefatos.
+- **Vassouras:** Bruxa 3, Lua 3, Vento 2, Floresta 2 (`docs/concept/folha_vassouras.jpg`). Montaria que voa gastando mana aos poucos; golpe forte
+  derruba; não entra em arena de chefe.
+- **Academia:** a 1, com o anel partido flutuante da 2. A 3, alagada sob a lua, vira uma estrutura nova.
+- **Casa de bruxa:** as três casas do desenho, cada bruxa numa diferente. **Coven:** a 2 da folha, três pedras em volta do fogo verde.
+- **Casa alquímica:** a 1 como lugar pacífico; a 2, com o tanque quebrado, é a arena do experimento que muda de elemento.
+- **Círculo druida:** a 4 da folha, a árvore das quatro estações.
+- **Duelo de feixes:** além de mana e maestria, conta "inteligência ou fé, dependendo da build do jogador": o maior dos dois.
+- **PvP (palavras dele):** "travar mira passar a funcionar em players tb e o PvP vir ativado por padrão para magias, duelos de feixe etc darem dano
+  em outros jogadores. Com a possibilidade de desligar com comando sem op."

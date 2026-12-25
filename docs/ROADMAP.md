@@ -311,13 +311,15 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.7 | Sete armaduras de mago, com 20 visuais |
 | 0.15.8 | Duelo de feixes |
 | 0.15.9 | Artefatos flutuantes: Fogo, Gelo, Raio e Sombra |
-| 0.15.10 | Varinhas |
-| 0.15.11 | Vassouras |
-| 0.15.12 | Academia de magia |
-| 0.15.13 | Casa de bruxa e coven |
-| 0.15.14 | Casa alquímica e círculo druida |
-| 0.15.15 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
-| 0.15.16 | Grimório, fases da lua e lugares de poder |
+| 0.15.10 | PvP de magias e técnicas, mira em jogadores, Inteligência ou Fé no duelo de feixes |
+| 0.15.11 | Varinhas |
+| 0.15.12 | Vassouras |
+| 0.15.13 | Academia de magia |
+| 0.15.14 | Abadia alagada (a Academia 3 virou estrutura própria; nome provisório) |
+| 0.15.15 | Casas de bruxa e coven |
+| 0.15.16 | Casa alquímica, laboratório em ruínas e círculo druida |
+| 0.15.17 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
+| 0.15.18 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
 

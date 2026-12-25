@@ -250,7 +250,7 @@ export const POCO_DURA = 100;
 export const POCO_RAIO = 4;
 /** puxa e atrasa; os fortes só ficam um pouco lentos, nunca arrastados */
 function arrasta(p: Player, c: Vector3) {
-  for (const e of enemiesNear(p.dimension, c, POCO_RAIO)) {
+  for (const e of enemiesNear(p.dimension, c, POCO_RAIO, p)) {
     if (!living(e)) continue;
     const grande = forte(e);
     e.addEffect("slowness", 15, { amplifier: grande ? 0 : 1, showParticles: false });

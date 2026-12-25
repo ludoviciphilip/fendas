@@ -14,6 +14,7 @@ import { COL, RGBA, basisFromYaw, dealDamage, enemiesNear, fx, log, msg, norm, n
 import { ehForte } from "../realm/faixas";
 import { Forma, Motivo, VISUAL, encerraForma, formaDe, registraForma, transforma } from "./formas";
 import { poder } from "./poderes";
+import { efeitoHostil } from "../combat/pvp";
 
 const PELE: RGBA = [0.45, 0.8, 0.35, 1];
 
@@ -339,15 +340,15 @@ export function investida(p: Player) {
     try {
       const v = p.getVelocity();
       if (v.x * dir.x + v.z * dir.z < 0.8) p.applyImpulse({ x: dir.x * 0.35, y: 0, z: dir.z * 0.35 });
-      for (const e of enemiesNear(p.dimension, { x: p.location.x + dir.x, y: p.location.y, z: p.location.z + dir.z }, 2)) {
+      for (const e of enemiesNear(p.dimension, { x: p.location.x + dir.x, y: p.location.y, z: p.location.z + dir.z }, 2, p)) {
         if (pegos.has(e.id) || !dealDamage(e, dano, p, "magic", "fisico")) continue;
         pegos.add(e.id);
         addPostureExt(e, 60);
         const forte = ehForte(e);
         e.applyKnockback({ x: dir.x * (forte ? 0.4 : 1.4), z: dir.z * (forte ? 0.4 : 1.4) }, forte ? 0.1 : 0.55);
         if (!forte) {
-          e.addEffect("slowness", 40, { amplifier: 250, showParticles: false });
-          e.addEffect("weakness", 40, { amplifier: 250, showParticles: false });
+          efeitoHostil(e, "slowness", 40, { amplifier: 250, showParticles: false });
+          efeitoHostil(e, "weakness", 40, { amplifier: 250, showParticles: false });
           react(e, "stagger");
         }
         sound(e.dimension, "random.anvil_land", e.location, 0.4, 0.7);
@@ -404,7 +405,7 @@ export const peleMae: Forma = registraForma({
   entra: (p) => {
     muda(p, 0.35);
     clipe(p, "mae_rugido");
-    for (const e of enemiesNear(p.dimension, p.location, 7)) {
+    for (const e of enemiesNear(p.dimension, p.location, 7, p)) {
       const d = norm(sub(e.location, p.location));
       try {
         e.applyKnockback({ x: d.x * 2, z: d.z * 2 }, 0.6);

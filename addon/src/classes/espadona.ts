@@ -32,7 +32,7 @@ const lado = (d: Vector3, s: number): Vector3 => ({ x: d.z * s, y: 0, z: -d.x * 
 /** chefes não voam nem afundam */
 const pesado = (e: Entity) => {
   try {
-    return ["fendas_boss", "fendas_miniboss", "boss"].some((f) => e.matches({ families: [f] }));
+    return e.typeId === "minecraft:player" || ["fendas_boss", "fendas_miniboss", "boss"].some((f) => e.matches({ families: [f] }));
   } catch {
     return true;
   }
@@ -65,7 +65,7 @@ hurtHooks.push((ev) => {
   const alvo = ev.hurtEntity;
   const quem = ev.damageSource.damagingEntity;
   if (alvo.typeId === "minecraft:player") {
-    if (!quem || quem.typeId === "minecraft:player") return;
+    if (!quem || quem.id === alvo.id) return;
     const p = alvo as Player;
     // muralha: o dono e quem estiver atrás dela
     for (const [k, m] of muros) {
@@ -175,7 +175,7 @@ function voa(p: Player, e: Entity, dir: Vector3, d: number) {
     if (!living(e)) return;
     // ele anda mais de um bloco por tick e voa alto: confere o trecho, só pela distância no chão
     const w = sub(e.location, ant), de = ant;
-    const perto = [0, 0.5, 1].flatMap((f) => enemiesNear(dim, em(de, w.x * f, 0, w.z * f), 3.4).filter((o) => distXZ(o.location, em(de, w.x * f, 0, w.z * f)) < 1.9 && o.location.y - e.location.y < 1.6));
+    const perto = [0, 0.5, 1].flatMap((f) => enemiesNear(dim, em(de, w.x * f, 0, w.z * f), 3.4, p).filter((o) => distXZ(o.location, em(de, w.x * f, 0, w.z * f)) < 1.9 && o.location.y - e.location.y < 1.6));
     ant = { ...e.location };
     const vel = 1.5 - k * 0.07;
     try {
@@ -262,7 +262,7 @@ def({
       flash(dim, up(c, 1), 12, 3);
       sound(dim, "mace.heavy_smash_ground", c, 1, 0.6);
       sound(dim, "dig.gravel", c, 1, 0.6);
-      for (const e of enemiesNear(dim, c, 2.3)) {
+      for (const e of enemiesNear(dim, c, 2.3, p)) {
         if (!fere(p, e, d, 40)) continue;
         const dura = pesado(e) ? 20 : 80;
         covas.set(e.id, now() + dura);
@@ -478,7 +478,7 @@ propria("sete_palmos", "Sete Palmos", "Crava a lápide no chão, e sete túmulos
       });
     for (let k = 3; k < 26; k++)
       depois(p, k, () => {
-        for (const e of enemiesNear(dim, c, 4.4)) {
+        for (const e of enemiesNear(dim, c, 4.4, p)) {
           if (k % 5 === 3 && bate(e, d * 0.08, 5)) fx(dim, "fendas:mote", peito(e), { color: ESPECTRO, count: 6, radius: 0.5, speed: 1 });
           const w = sub(c, e.location), l = Math.hypot(w.x, w.z);
           if (!pesado(e) && l > 1.6) system.run(() => living(e) && empurra(e, norm({ x: w.x, y: 0, z: w.z }), Math.min(0.6, l * 0.16), 0));
@@ -493,7 +493,7 @@ propria("sete_palmos", "Sete Palmos", "Crava a lápide no chão, e sete túmulos
       flash(dim, up(c, 1), 13, 5);
       sound(dim, "mace.heavy_smash_ground", c, 1, 0.5);
       sound(dim, "block.bell.hit", c, 1, 0.35);
-      for (const e of enemiesNear(dim, c, 4)) {
+      for (const e of enemiesNear(dim, c, 4, p)) {
         if (!bate(e, d * 0.85, 45)) continue;
         jorro(e, ESPECTRO, 24);
         system.run(() => living(e) && !pesado(e) && empurra(e, Z, 0, 0.95));
@@ -521,7 +521,7 @@ propria("eclipse_total", "Eclipse Total", "Ergue a espada e abre um sol negro a 
       depois(p, k, () => {
         if (k % 3 === 0) fx(dim, "fendas:converge", up(c, 1.2), { color: k % 2 ? COROA : [0.25, 0.1, 0.12, 1], radius: 6 - k * 0.08, life: 0.35, count: 20 });
         if (k % 8 === 0) (vfx(dim, "onda_coroa", up(c, 0.06), dir, { tam: 2 - k * 0.035 }), flash(dim, up(c, 2), 13, 5), sound(dim, "mob.warden.heartbeat", c, 1, 0.7 + k * 0.01));
-        for (const e of enemiesNear(dim, c, 7)) {
+        for (const e of enemiesNear(dim, c, 7, p)) {
           if (k % 6 === 0) bate(e, d * 0.07, 4);
           const w = sub(c, e.location), l = Math.hypot(w.x, w.z);
           if (k % 2 && !pesado(e) && l > 0.9) system.run(() => living(e) && empurra(e, norm({ x: w.x, y: 0, z: w.z }), Math.min(0.7, 0.2 + l * 0.09), 0.02));
@@ -544,7 +544,7 @@ propria("eclipse_total", "Eclipse Total", "Ergue a espada e abre um sol negro a 
       flash(dim, up(c, 1), 15, 8);
       sound(dim, "random.explode", c, 1, 0.55);
       sound(dim, "mob.warden.sonic_boom", c, 0.7, 0.7);
-      for (const e of enemiesNear(dim, c, 5.2)) {
+      for (const e of enemiesNear(dim, c, 5.2, p)) {
         if (!bate(e, d * 0.95, 48)) continue;
         jorro(e, COROA, 28);
         system.run(() => living(e) && !pesado(e) && empurra(e, norm(sub(e.location, c)), 0.7, 0.5));

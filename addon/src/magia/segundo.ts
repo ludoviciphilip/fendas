@@ -37,7 +37,7 @@ export function estilhaco(p: Player, e: Entity, dano: number) {
     solto(dim, "mg_estilhaca", up(c, 1), 1.8);
     sound(dim, "random.glass", c, 0.9, 0.8);
     flash(dim, up(c, 1), 12, 3);
-    for (const x of enemiesNear(dim, c, 3)) dealDamage(x, dano, p, "magic", "gelo");
+    for (const x of enemiesNear(dim, c, 3, p)) dealDamage(x, dano, p, "magic", "gelo");
   }, 14);
 }
 

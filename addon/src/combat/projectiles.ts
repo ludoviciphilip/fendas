@@ -49,7 +49,7 @@ function findTarget(p: Proj): Entity | undefined {
       if (!alive(e)) continue;
       if (p.owner && e.id === p.owner.id) continue;
       if (p.hitSet!.has(e.id)) continue;
-      if (p.hits === "inimigos" && !isTarget(e)) continue;
+      if (p.hits === "inimigos" && !isTarget(e, p.owner)) continue;
       if (p.hits === "jogadores" && e.typeId !== "minecraft:player" && e.id !== p.tambem) continue;
       // cilindro aproximado: pés → cabeça
       const feet = e.location;

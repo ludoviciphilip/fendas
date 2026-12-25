@@ -46,6 +46,7 @@ import { ajusteDe, soltou } from "../magia/ajustes";
 import { herdeiro } from "../magia/herdeiro";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
+import { efeitoHostil } from "../combat/pvp";
 
 export interface Ability {
   id: string;
@@ -84,7 +85,7 @@ export function eyeRay(p: Player, maxDistance: number): Entity | undefined {
   }
   try {
     const hits = p.getEntitiesFromViewDirection({ maxDistance });
-    for (const h of hits) if (isTarget(h.entity)) return h.entity;
+    for (const h of hits) if (isTarget(h.entity, p)) return h.entity;
   } catch {}
   return undefined;
 }
@@ -97,9 +98,9 @@ export function rayReach(p: Player, from: Vector3, dir: Vector3, max: number) {
   return max;
 }
 /** inimigos a até `w` blocos da linha from→from+dir*len */
-export function enemiesAlong(dim: Dimension, from: Vector3, dir: Vector3, len: number, w: number): Entity[] {
+export function enemiesAlong(dim: Dimension, from: Vector3, dir: Vector3, len: number, w: number, dono?: Entity): Entity[] {
   const mid = add(from, mul(dir, len / 2));
-  return enemiesNear(dim, mid, len / 2 + w + 3).filter((e) => {
+  return enemiesNear(dim, mid, len / 2 + w + 3, dono).filter((e) => {
     // a linha passa pelo corpo, e não por um ponto fixo: os altos e largos eram errados mesmo com a mira presa neles
     let meia = 0.3, alto = 1.8;
     try {
@@ -240,7 +241,7 @@ def({
         sound(dim, "random.explode", pos, 0.35, 1.7);
         sound(dim, "mob.allay.item_given", pos, 1, 0.6);
         let n = 0;
-        for (const e of enemiesNear(dim, pos, 3)) if (dealDamage(e, dmg, p, "magic", "arcano")) n++;
+        for (const e of enemiesNear(dim, pos, 3, p)) if (dealDamage(e, dmg, p, "magic", "arcano")) n++;
         if (n >= 3 && d.cls === "mago") getRT(p).mp += 2;
       },
     });
@@ -446,7 +447,7 @@ def({
     const head = p.getHeadLocation();
     const dir = aimDir(p);
     const reach = rayReach(p, head, dir, 16);
-    for (const e of enemiesAlong(dim, head, dir, reach, 1.2)) {
+    for (const e of enemiesAlong(dim, head, dir, reach, 1.2, p)) {
       toca(p, e, { dominio: "raio", dano: dmg });
       solto(dim, "relampago", e.location, 1.1);
       marcaRaio(p, e, dmg * 0.4);
@@ -505,7 +506,7 @@ def({
     const from = { ...p.location };
     const to = { x: from.x + flat.x * dist, y: from.y + 0.1, z: from.z + flat.z * dist };
     const dmg = 4 + 0.3 * total(getData(p), "des");
-    for (const e of enemiesNear(dim, { x: (from.x + to.x) / 2, y: from.y, z: (from.z + to.z) / 2 }, dist / 2 + 1.5)) {
+    for (const e of enemiesNear(dim, { x: (from.x + to.x) / 2, y: from.y, z: (from.z + to.z) / 2 }, dist / 2 + 1.5, p)) {
       const rel = sub(e.location, from);
       const along = rel.x * flat.x + rel.z * flat.z;
       const perp = Math.abs(rel.x * flat.z - rel.z * flat.x);
@@ -566,7 +567,7 @@ def({
       p.applyKnockback({ x: flat.x * 1.6, z: flat.z * 1.6 }, 1.0);
     } catch {}
     p.addEffect("slow_falling", 50, { amplifier: 0, showParticles: false });
-    for (const e of enemiesNear(dim, p.location, 4)) {
+    for (const e of enemiesNear(dim, p.location, 4, p)) {
       const dd = norm(sub(e.location, p.location));
       try {
         e.applyKnockback({ x: dd.x * 1.6, z: dd.z * 1.6 }, 0.5);
@@ -592,7 +593,7 @@ def({
     const dim = p.dimension;
     p.addEffect("resistance", 120, { amplifier: 1 });
     const dmg = 4 + 0.3 * total(getData(p), "for");
-    for (const e of enemiesNear(dim, p.location, 4)) {
+    for (const e of enemiesNear(dim, p.location, 4, p)) {
       dealDamage(e, dmg, p, "magic", "tempestade");
       const dd = norm(sub(e.location, p.location));
       try {
@@ -736,11 +737,11 @@ def({
       }
       for (let k = 1; k <= 3; k++)
         system.runTimeout(() => {
-          if (p.isValid) for (const e of enemiesNear(dim, c, 3)) dealDamage(e, dmg * 0.07, p, "magic", "fogo");
+          if (p.isValid) for (const e of enemiesNear(dim, c, 3, p)) dealDamage(e, dmg * 0.07, p, "magic", "fogo");
         }, k * 15);
       fx(dim, "fendas:embers", up(c, 0.5), { count: 20, radius: 2 });
       for (let k = 0; k < 4; k++) system.runTimeout(() => flash(dim, up(c, 1.5), k % 2 ? 8 : 15, 3), k * 3);
-      for (const e of enemiesNear(dim, c, 4.5)) {
+      for (const e of enemiesNear(dim, c, 4.5, p)) {
         const f = 1 - Math.min(0.6, Math.hypot(e.location.x - c.x, e.location.z - c.z) / 8);
         toca(p, e, { dominio: "fogo", dano: dmg * f });
         try {
@@ -777,7 +778,7 @@ def({
       soltaSinal(dim, up(c, 1), { x: 0, y: 0, z: 1 }, "luz", 3);
       fx(dim, "fendas:twinkle", up(c, 1), { color: [1, 0.95, 0.7, 1], size: 0.3, life: 0.6, radius: 1.2 });
       flash(dim, up(c, 1), 15, 6);
-      for (const e of enemiesNear(dim, c, 2)) {
+      for (const e of enemiesNear(dim, c, 2, p)) {
         let dm = dmg;
         try {
           if (e.matches({ families: ["undead"] })) dm *= 1.5;
@@ -865,13 +866,13 @@ def({
         const a = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random()) * 4;
         // um sim, um não, num inimigo: a suprema não pode errar todos num alvo sozinho
-        const perto = k % 2 ? [] : enemiesNear(dim, c, 4.5);
+        const perto = k % 2 ? [] : enemiesNear(dim, c, 4.5, p);
         const at = perto.length ? { ...perto[(k / 2) % perto.length].location } : { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r };
         solto(dim, "relampago", at, 1.8);
         solto(dim, "mg_choque", at, 1.4);
         fx(dim, "fendas:burst", up(at, 0.3), { color: COL.raio, count: 16, speed: 5, size: 0.08 });
         flash(dim, up(at, 1), 15, 3);
-        for (const e of enemiesNear(dim, at, 1.6)) toca(p, e, { dominio: "raio", dano: dmg });
+        for (const e of enemiesNear(dim, at, 1.6, p)) toca(p, e, { dominio: "raio", dano: dmg });
         sound(dim, "ambient.weather.lightning.impact", at, 0.5, 1.2);
       }, 6 + k * 10);
     afterSpell(p);
@@ -897,7 +898,7 @@ def({
       solto(dim, "mg_nova", c);
       fx(dim, "fendas:burst", up(c, 1), { color: COL.arcano, count: 16, speed: 8, size: 0.12 });
       flash(dim, up(c, 1), 15, 5);
-      for (const e of enemiesNear(dim, c, 5)) {
+      for (const e of enemiesNear(dim, c, 5, p)) {
         dealDamage(e, dmg, p, "magic", "arcano");
         const dd = norm(sub(e.location, c));
         try {
@@ -1023,7 +1024,7 @@ def({
       if (k % 4 === 0) fx(dim, "fendas:embers", add(head, mul(dir, reach * Math.random())), { count: 2, radius: 0.3 });
       lightAt(dim, end, 12, 2);
       if (k % 10 === 0)
-        for (const e of enemiesAlong(dim, head, dir, reach, 0.9)) {
+        for (const e of enemiesAlong(dim, head, dir, reach, 0.9, p)) {
           dealDamage(e, dmg, p, "magic", "fogo");
           soltaSinal(dim, up(e.location, 1), dir, "luz", 1.5);
         }
@@ -1145,7 +1146,7 @@ def({
         system.clearRun(iv);
         return;
       }
-      t.addEffect("slowness", 25, { amplifier: 250, showParticles: false });
+      efeitoHostil(t, "slowness", 25, { amplifier: 250, showParticles: false });
       dealDamage(t, 2, p);
       fx(dim, "fendas:shards", up(t.location, 0.3), { color: [0.55, 0.85, 0.35, 1], count: 2, speed: 0.6, radius: 0.3 });
     }, 20);
@@ -1473,7 +1474,7 @@ export function startAbilities() {
       o.addEffect("wither", 160, { amplifier: 0 });
     }
     fx(dim, "fendas:burst", up(loc, 1), { color: COL.sombra, count: 14, speed: 5 });
-    for (const o of enemiesNear(dim, loc, 3)) if (alive(o)) dealDamage(o, 4, owner);
+    for (const o of enemiesNear(dim, loc, 3, owner)) if (alive(o)) dealDamage(o, 4, owner);
     if (owner) getRT(owner).mp = Math.min(maxMp(getData(owner)), getRT(owner).mp + 5);
   });
 }

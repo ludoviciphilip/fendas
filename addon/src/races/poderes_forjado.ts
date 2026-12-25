@@ -105,7 +105,7 @@ function dispara(p: Player) {
   const o = p.getHeadLocation();
   const dir = aimDir(p);
   let longe = rayReach(p, o, dir, 24);
-  const reta = enemiesAlong(dim, o, dir, longe, 1.2).filter((e) => !cruzaNevoa(dim, p.location, e.location));
+  const reta = enemiesAlong(dim, o, dir, longe, 1.2, p).filter((e) => !cruzaNevoa(dim, p.location, e.location));
   const alem = (e: Entity) => Math.hypot(e.location.x - o.x, e.location.z - o.z);
   const primeiro = reta.sort((a, b) => alem(a) - alem(b))[0];
   if (primeiro) longe = Math.min(longe, Math.hypot(primeiro.location.x - o.x, primeiro.location.y + 1 - o.y, primeiro.location.z - o.z));
@@ -119,7 +119,7 @@ function dispara(p: Player) {
   sound(dim, "mob.breeze.wind_burst", p.location, 1.2, 0.6);
   sound(dim, "random.explode", fim, 0.8, 1.1);
   const dano = 14 + 0.8 * forca(p);
-  for (const e of enemiesNear(dim, fim, 3.5)) {
+  for (const e of enemiesNear(dim, fim, 3.5, p)) {
     if (cruzaNevoa(dim, fim, e.location)) continue;
     if (!dealDamage(e, e.id === primeiro?.id ? dano * 1.4 : dano, p, "magic", "tempestade")) continue;
     addPostureExt(e, 60);
@@ -216,7 +216,7 @@ export const fortaleza: Forma = registraForma({
 hurtHooks.push((ev) => {
   if (!fortalezas.size || ev.hurtEntity.typeId !== "minecraft:player") return;
   const q = ev.hurtEntity, a = ev.damageSource.damagingEntity;
-  if (!a || a.typeId === "minecraft:player") return;
+  if (!a || a.id === q.id) return;
   for (const p of world.getAllPlayers()) {
     const d = fortalezas.get(p.id);
     if (!d || p.id === q.id || p.dimension.id !== q.dimension.id || distXZ(p.location, q.location) > PROTEGE) continue;

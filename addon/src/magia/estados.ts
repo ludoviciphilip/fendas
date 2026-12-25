@@ -8,6 +8,7 @@ import { Entity, system, world } from "@minecraft/server";
 import { ehForte } from "../realm/faixas";
 import { COL, RGBA, alive, dealDamage, enemiesNear, fx, isTarget, living, log, now, playersNear, sound, up } from "../core/util";
 import { liga, solto, tira } from "./efeitos";
+import { podeFerir } from "../combat/pvp";
 
 export type Estado = "molhado" | "chamas" | "gelado" | "congelado" | "eletrizado" | "oleo" | "bolha" | (string & {});
 export type Elemento = "fogo" | "agua" | "gelo" | "raio" | "oleo";
@@ -79,12 +80,12 @@ export function forte(e: Entity): boolean {
   }
 }
 
-/** estado ruim nunca pega em aliado: jogador só de inimigo; bicho de estimação e morador nunca de jogador */
+/** estado ruim nunca pega em aliado: jogador só de inimigo ou de quem pode feri-lo (PvP); bicho de estimação e morador nunca de jogador */
 export function podeAfetar(alvo: Entity, fonte: Entity | undefined, estado?: Estado): boolean {
   if (!alive(alvo)) return false;
   if (estado && ESTADOS[estado]?.benefico) return true;
   const deJogador = !fonte || fonte.typeId === "minecraft:player";
-  if (alvo.typeId === "minecraft:player") return !deJogador;
+  if (alvo.typeId === "minecraft:player") return !deJogador || (!!fonte && podeFerir(fonte, alvo));
   return !deJogador || isTarget(alvo);
 }
 
@@ -194,7 +195,7 @@ export const aoReagir: ((nome: string, c: Ctx) => void)[] = [];
 
 /** quem a reação em área pode ferir, do ponto de vista de quem a provocou */
 const inimigosDe = (fonte: Entity | undefined, em: Entity, r: number): Entity[] =>
-  !fonte || fonte.typeId === "minecraft:player" ? enemiesNear(em.dimension, em.location, r) : playersNear(em.dimension, em.location, r);
+  !fonte || fonte.typeId === "minecraft:player" ? enemiesNear(em.dimension, em.location, r, fonte) : playersNear(em.dimension, em.location, r);
 
 function feridaDepois(e: Entity, dano: number, fonte: Entity | undefined, tipo: string) {
   system.runTimeout(() => {

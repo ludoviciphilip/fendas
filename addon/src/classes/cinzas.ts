@@ -16,6 +16,7 @@ import { flash } from "../core/light";
 import { COL, RGBA, add, alive, dealDamage, distXZ, enemiesNear, fx, line, living, msg, mul, norm, sound, sub, up } from "../core/util";
 import { vfx } from "../core/vfx";
 import { ehForte } from "../realm/faixas";
+import { efeitoHostil } from "../combat/pvp";
 
 const ACO: RGBA = [0.85, 0.92, 0.95, 1];
 const SANGUE: RGBA = [1, 0.3, 0.22, 1];
@@ -57,7 +58,7 @@ def({
     // a primeira volta fere; a segunda, mais aberta, joga longe
     const soltos: Entity[] = [];
     depois(p, 6, () => {
-      for (const e of enemiesNear(dim, p.location, 3.5)) {
+      for (const e of enemiesNear(dim, p.location, 3.5, p)) {
         if (!fere(p, e, d, 14)) continue;
         soltos.push(e);
         fx(dim, "fendas:burst", up(e.location, 1), { color: ACO, count: 12, speed: 5, size: 0.08 });
@@ -102,7 +103,7 @@ def({
           fx(dim, "fendas:smoke", up(p.location, 0.2), { color: [0.5, 0.42, 0.36, 0.5], count: 4, radius: 0.5, size: 0.4, speed: 0.8 });
           sound(dim, "mob.ravager.step", p.location, 0.6, 1.2);
         }
-        for (const e of enemiesNear(dim, p.location, 2.2)) {
+        for (const e of enemiesNear(dim, p.location, 2.2, p)) {
           if (feridos.has(e.id)) continue;
           feridos.add(e.id);
           if (!fere(p, e, d, 22)) continue;
@@ -151,7 +152,7 @@ def({
       flash(dim, up(c, 1), 13, 4);
       sound(dim, "mace.heavy_smash_ground", c, 1, 0.8);
       sound(dim, "random.explode", c, 0.5, 1.2);
-      for (const e of enemiesNear(dim, c, 5)) {
+      for (const e of enemiesNear(dim, c, 5, p)) {
         const f = 1 - Math.min(0.5, distXZ(e.location, c) / 10);
         if (!fere(p, e, d * f, 30)) continue;
         e.addEffect("slowness", 60, { amplifier: 2, showParticles: false });
@@ -185,7 +186,7 @@ def({
     fx(dim, "fendas:converge", up(t.location, 1), { color: SANGUE, radius: 2.6, life: 0.3, count: 46 });
     sound(dim, "block.bell.hit", t.location, 0.9, 0.6);
     try {
-      t.addEffect("slowness", 14, { amplifier: 4, showParticles: false });
+      efeitoHostil(t, "slowness", 14, { amplifier: 4, showParticles: false });
     } catch {}
     depois(p, 7, () => living(t) && void vfx(dim, "cutelo", chao(dim, t.location), rumo(p).dir, { tam: 1.15 }));
     depois(p, 11, () => {
@@ -253,7 +254,7 @@ def({
       });
       depois(p, t, () => {
         const c = em(p.location, dir.x * 0.6, 0, dir.z * 0.6);
-        for (const e of enemiesNear(dim, c, 2.6)) {
+        for (const e of enemiesNear(dim, c, 2.6, p)) {
           const n = (cortes.get(e.id) ?? 0) + 1;
           cortes.set(e.id, n);
           if (!fere(p, e, d * n, fim ? 10 : 0)) continue;
@@ -307,7 +308,7 @@ def({
             vfx(dim, "fenda_terra", up(q, 0.03), dir, { tam: 0.95 });
             fx(dim, "fendas:shards", up(q, 0.15), { color: TERRA, count: 5, speed: 4, size: 0.12, radius: 0.3 });
             if (i === 5) vfx(dim, "picos_terra", q, dir, { tam: 0.85 });
-            for (const e of enemiesNear(dim, up(q, 0.5), 1.3)) {
+            for (const e of enemiesNear(dim, up(q, 0.5), 1.3, p)) {
               if (feridos.has(e.id)) continue;
               feridos.add(e.id);
               if (!fere(p, e, d, 10)) continue;
@@ -320,7 +321,7 @@ def({
       // por 1,5 s as fissuras continuam prendendo quem pisa
       for (let k = 8; k <= 34; k += 4)
         depois(p, k, () => {
-          for (const e of enemiesNear(dim, c, 7)) if (pontos.some((q) => distXZ(e.location, q) < 1)) e.addEffect("slowness", 10, { amplifier: 1, showParticles: false });
+          for (const e of enemiesNear(dim, c, 7, p)) if (pontos.some((q) => distXZ(e.location, q) < 1)) e.addEffect("slowness", 10, { amplifier: 1, showParticles: false });
         });
     });
     return true;
@@ -352,7 +353,7 @@ def({
       // anéis de ar rompidos pelo caminho
       for (const [i, k] of [2, 4.5, 7].entries()) depois(p, i + 1, () => fx(dim, "fendas:sigil", add(peito, mul(dir, k)), { color: i ? ACO : COL.branco, dir, radius: 1.5 - i * 0.3, life: 0.4 }));
       line(dim, "fendas:streak", add(peito, mul(dir, 0.6)), add(peito, mul(dir, 8)), 0.8, { color: ACO, dir, radius: 1.3, size: 0.12, life: 0.3 });
-      enemiesAlong(dim, peito, dir, 8, 0.6).forEach((e) => {
+      enemiesAlong(dim, peito, dir, 8, 0.6, p).forEach((e) => {
         depois(p, Math.min(5, Math.floor(distXZ(e.location, o) / 1.8)), () => {
           if (!living(e) || !fere(p, e, d, 8)) return;
           const q = up(e.location, 1);

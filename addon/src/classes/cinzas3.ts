@@ -13,6 +13,7 @@ import { flash } from "../core/light";
 import { RGBA, add, dealDamage, enemiesNear, fx, line, living, mul, norm, now, sound, sub, up } from "../core/util";
 import { vfx, voa } from "../core/vfx";
 import { ehForte } from "../realm/faixas";
+import { efeitoHostil } from "../combat/pvp";
 
 const VENTO: RGBA = [0.62, 0.95, 0.86, 1];
 const ASTRO: RGBA = [0.75, 0.86, 1, 1];
@@ -72,7 +73,7 @@ def({
       flash(dim, o, 15, 4);
       sound(dim, "random.bow", o, 1, 0.5);
       sound(dim, "item.trident.riptide_3", o, 0.7, 1.4);
-      for (const e of enemiesAlong(dim, o, dir, L, 1.1)) {
+      for (const e of enemiesAlong(dim, o, dir, L, 1.1, p)) {
         const v = sub(peito(e), o);
         depois(p, Math.max(1, Math.round(fim * Math.min(1, Math.hypot(v.x, v.y, v.z) / Math.max(1, L)))), () => {
           if (!living(e)) return;
@@ -141,7 +142,7 @@ def({
       addPostureExt(e, 20);
       const T = ehForte(e) ? 30 : 80;
       const o = { ...e.location };
-      e.addEffect("slowness", T, { amplifier: 9, showParticles: false });
+      efeitoHostil(e, "slowness", T, { amplifier: 9, showParticles: false });
       vfx(dim, "picos_terra", chao(dim, o), CEU, { tam: 0.7 });
       for (let k = 0; k < T; k += 5)
         system.runTimeout(() => {
@@ -242,7 +243,7 @@ def({
     sound(dim, "mob.wolf.growl", q, 1, 0.8);
     sound(dim, "random.bow", q, 1, 0.7);
     const passo = (n: number) => {
-      if (!alvo || !living(alvo)) alvo = enemiesNear(dim, q, 12).filter(living).sort((a, b) => Math.hypot(a.location.x - q.x, a.location.z - q.z) - Math.hypot(b.location.x - q.x, b.location.z - q.z))[0];
+      if (!alvo || !living(alvo)) alvo = enemiesNear(dim, q, 12, p).filter(living).sort((a, b) => Math.hypot(a.location.x - q.x, a.location.z - q.z) - Math.hypot(b.location.x - q.x, b.location.z - q.z))[0];
       if (alvo && n > solta) dir = norm(add(mul(dir, 0.55), mul(norm(sub(peito(alvo), q)), 0.45)));
       q = add(q, mul(dir, 1.3));
       fx(dim, "fendas:streak", q, { color: SANGUE, dir, radius: 1.7, size: 0.14, life: 0.3 });
@@ -308,7 +309,7 @@ def({
           fx(dim, "fendas:shards", q, { color: OURO, count: 24, speed: 9, size: 0.12 });
           flash(dim, q, 15, 6);
           sound(dim, "random.explode", q, 1, 0.8);
-          for (const e of enemiesNear(dim, q, 4)) {
+          for (const e of enemiesNear(dim, q, 4, p)) {
             if (!dealDamage(e, d, p, "magic", "distancia")) continue;
             if (living(e)) addPostureExt(e, 40);
             empurra(e, norm(sub(e.location, q)), 1, 0.4);
