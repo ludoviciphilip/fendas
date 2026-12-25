@@ -464,6 +464,15 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 - [ ] Rei Sitiado de novo com a vida cheia: quantos golpes aguenta com ferro e com diamante.
 - [ ] Morrer para o Rei Sitiado no castelo: ele some e reaparece com a vida cheia quando alguém volta à arena.
 
+## 0.15.9 (publicada em 25/12 às 09:37)
+- [ ] `/fendas:arsenal` ou `/fendas:magias` entrega os quatro artefatos. Vão na mão secundária, com um cajado na principal.
+- [ ] Flutuando ao lado do ombro: acompanha sem atraso ao correr, pular e voar? Atrapalha a câmera, principalmente a do ombro esquerdo?
+- [ ] O Olho do Abismo vigia as suas costas, virando devagar.
+- [ ] Clique esquerdo de longe: projétil. De perto: serpente, lua, chicote e mão. Elas saem viradas para o inimigo e na altura certa?
+- [ ] O golpe acerta quando o desenho encosta?
+- [ ] Quebrar blocos com o cajado na mão não dispara.
+- [ ] O Selo da Aurora e o Selo do Eclipse aparecem no Mercador.
+
 ## 0.15.8 (publicada em 25/12 às 09:06)
 - [ ] Duelo de feixes com um amigo: os dois soltam um jato de frente um para o outro, e os feixes travam no ar. Ninguém se fere.
 - [ ] Contra o Guardião de Gelo: soltar um jato contra o sopro, mirando no corpo dele. Vencer o deixa aberto; perder faz o sopro acertar.
