@@ -125,3 +125,10 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - Criaturas do Minecraft obedecem menos: medo, véu e lentidão valem por inteiro só nos inimigos das Fendas.
 - Mão esquerda em primeira pessoa (cajado e selo): posição estimada, precisa de print.
 - Silêncio só atrasa mini-chefes; o Espelho devolve tiros das Fendas, não a flecha comum do jogo.
+
+## Decisões do Luis (noite de 24/12)
+- Desenhos escolhidos (docs/concept/catalisadores): Erudito 2 (livro de pedra), Tormenta 1 (forquilha com raio preso), Ventania 2 (cata-vento pássaro), Ossos 3 (mão com orbe), Familiares 2 (totens), Selo da Aurora 1 (meio sol), Selo do Eclipse 2 (dois crescentes).
+- **Artefatos flutuantes** (ideia da namorada): flutuam em volta do personagem e canalizam magias; cada um representa um elemento ou tem uma história. Para a build de mago completo: o ataque básico é à distância, lançando magia; o artefato também pode assumir uma forma e atacar como arma, sem modelo de espada, "algo bem mágico". Foco em maestria de feitiços.
+- Também: varinhas bem estilizadas, vassouras mágicas para voar, "coisas bem do universo de magia e bruxaria".
+- **Maestria de feitiços:** as magias ficam cada vez mais fortes até o nível máximo.
+

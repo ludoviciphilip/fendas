@@ -61,7 +61,7 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Ventano: manto de penas (comprimento, largura no porte forte, vão sob a faixa no corpo feminino). Couraça com chifres de touro.
 - [ ] Trocar de povo na Oráculo começa do zero; o mestre recusa quem ainda não pode.
 
-## 0h. 0.15: base da magia (ainda não publicada)
+## 0h. 0.15: base da magia
 - [ ] Elementos: cone, muralha, brasa, jato, bolha, chuva, trilha de gelo, raio saltador. Reações: molhado + raio, molhado + gelo. O efeito esconde o inimigo?
 - [ ] Ponte de Mana: dá para andar sem cair? Some com aviso? Amigo anda junto?
 - [ ] Mão de Mana: criatura, bloco e amigo; arremesso.
