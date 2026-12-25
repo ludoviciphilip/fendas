@@ -198,7 +198,7 @@ def({
           }
           sound(dim, "item.trident.hit_ground", c, 0.9, 0.9 + i * 0.2);
           flash(dim, up(c, 1), 12, 3);
-          for (const e of enemiesNear(dim, c, r + 0.8)) {
+          for (const e of enemiesNear(dim, c, r + 0.8, p)) {
             const l = distXZ(e.location, c);
             if (l < r - 0.8 && i > 0) continue; // cada anel pega quem está nele
             if (!fere(p, e, d, 18)) continue;
@@ -307,7 +307,7 @@ def({
         fx(dim, "fendas:embers", up(c, 0.4), { color: SANGUE, count: 4, radius: 2.4, size: 0.09 });
         if (k % 6) return;
         sound(dim, "item.trident.throw", c, 0.7, 0.6 + k * 0.01);
-        for (const e of enemiesNear(dim, c, 3.1)) {
+        for (const e of enemiesNear(dim, c, 3.1, p)) {
           if (!bate(e, d, 6)) continue;
           jorro(e, SANGUE, 7);
           system.run(() => empurra(e, norm(sub(c, e.location)), 0.25, 0.05));
@@ -421,7 +421,7 @@ def({
       for (let k = 0; k < 80; k += 5)
         depois(p, k, () => {
           fx(dim, "fendas:smoke", up(c, 0.7), { color: FUMO, count: k ? 12 : 40, radius: 2.6, size: 1.1, speed: k ? 0.25 : 1.6 });
-          for (const e of enemiesNear(dim, c, 3.6)) {
+          for (const e of enemiesNear(dim, c, 3.6, p)) {
             e.addEffect("slowness", 12, { amplifier: 2, showParticles: false });
             e.addEffect("weakness", 12, { amplifier: 1, showParticles: false });
           }
@@ -597,7 +597,7 @@ def({
       flash(dim, up(c, 1), 15, 5);
       sound(dim, "mace.heavy_smash_ground", c, 1, 0.8);
       sound(dim, "block.bell.hit", c, 1, 0.4);
-      for (const e of enemiesNear(dim, c, 3)) if (tipado(p, e, d, "sagrado", 45)) empurra(e, norm(sub(e.location, c)), 0.4, 0.35);
+      for (const e of enemiesNear(dim, c, 3, p)) if (tipado(p, e, d, "sagrado", 45)) empurra(e, norm(sub(e.location, c)), 0.4, 0.35);
     });
     return true;
   },
@@ -650,7 +650,7 @@ def({
         fx(dim, "fendas:shards", up(c, 0.3), { color: TERRA, count: 18 + i * 8, speed: 7, size: 0.15 });
         flash(dim, up(c, 1), 11 + i, 3);
         sound(dim, i === 2 ? "mace.heavy_smash_ground" : "mace.smash_ground", c, 1, 0.9 - i * 0.12);
-        for (const e of enemiesNear(dim, c, r)) if (fere(p, e, d, 28 + i * 10)) empurra(e, dir, 0.3, i === 2 ? 0.5 : 0.15);
+        for (const e of enemiesNear(dim, c, r, p)) if (fere(p, e, d, 28 + i * 10)) empurra(e, dir, 0.3, i === 2 ? 0.5 : 0.15);
       });
     });
     return true;
@@ -696,7 +696,7 @@ def({
           let de = e ? peito(e) : q;
           for (let i = 0; i < 3; i++)
             depois(p, 3 + i * 3, () => {
-              const n = enemiesNear(dim, de, 6).filter((x) => living(x) && !ja.has(x.id)).sort((a, b) => distXZ(a.location, de) - distXZ(b.location, de))[0];
+              const n = enemiesNear(dim, de, 6, p).filter((x) => living(x) && !ja.has(x.id)).sort((a, b) => distXZ(a.location, de) - distXZ(b.location, de))[0];
               if (!n) return;
               ja.add(n.id);
               // o salto é um traço quebrado, não uma reta
@@ -791,7 +791,7 @@ def({
             fx(dim, "fendas:streak", q, { color: MAR, dir: { x: -Math.sin(a), y: 0, z: Math.cos(a) }, radius: 1.3, size: 0.13, life: 0.3 });
           }
           if (k % 10 === 0) sound(dim, "liquid_trident.riptide", c, 0.5, 0.8);
-          for (const e of enemiesNear(dim, c, 5)) {
+          for (const e of enemiesNear(dim, c, 5, p)) {
             if (k % 10 === 0) bate(e, d, 5);
             const v = sub(c, e.location), l = Math.hypot(v.x, v.z);
             system.run(() => l > 0.8 && empurra(e, norm({ x: v.x, y: 0, z: v.z }), Math.min(0.75, l * 0.22), 0.06));
@@ -802,7 +802,7 @@ def({
         vfx(dim, "onda_mar", up(c, 0.08), Z, { tam: 1.8 });
         fx(dim, "fendas:burst", up(c, 1), { color: MAR, count: 40, speed: 9, size: 0.11 });
         sound(dim, "item.trident.riptide_3", c, 1, 1.1);
-        for (const e of enemiesNear(dim, c, 3)) if (tipado(p, e, d * 3, "fisico", 26)) system.run(() => empurra(e, Z, 0, 0.8));
+        for (const e of enemiesNear(dim, c, 3, p)) if (tipado(p, e, d * 3, "fisico", 26)) system.run(() => empurra(e, Z, 0, 0.8));
       });
     });
     return true;
@@ -824,7 +824,7 @@ def({
       const dir = aimDir(p);
       const o = p.getHeadLocation();
       const L = rayReach(p, o, dir, 16);
-      const alvo = enemiesAlong(dim, o, dir, L, 0.8).sort((a, b) => distXZ(a.location, o) - distXZ(b.location, o))[0];
+      const alvo = enemiesAlong(dim, o, dir, L, 0.8, p).sort((a, b) => distXZ(a.location, o) - distXZ(b.location, o))[0];
       const fim = alvo ? peito(alvo) : add(o, mul(dir, L));
       sound(dim, "item.trident.throw", o, 1, 0.9);
       line(dim, "fendas:streak", o, fim, 0.9, { color: MAR, dir, radius: 1.4, size: 0.12, life: 0.45 });
@@ -872,7 +872,7 @@ def({
       fx(dim, "fendas:sigil", up(p.location, 8), { color: RAIO, dir: { x: 0, y: -1, z: 0 }, radius: 4, life: 1.6 });
       for (let i = 0; i < 6; i++)
         depois(p, 4 + i * 6, () => {
-          const L = enemiesNear(dim, p.location, 10).filter(living);
+          const L = enemiesNear(dim, p.location, 10, p).filter(living);
           const e = L.length ? L[i % L.length] : undefined;
           const c = chao(dim, e ? e.location : roda(p.location, Math.random() * TAU, 2 + Math.random() * 5));
           vfx(dim, "relampago", c, Z, { tam: 1.05 });
@@ -880,7 +880,7 @@ def({
           fx(dim, "fendas:burst", up(c, 0.6), { color: RAIO, count: 20, speed: 7, size: 0.09 });
           flash(dim, up(c, 1), 15, 3);
           sound(dim, "ambient.weather.lightning.impact", c, 0.6, 1.2 + i * 0.08);
-          for (const x of enemiesNear(dim, c, 1.6)) tipado(p, x, d, "tempestade", 12);
+          for (const x of enemiesNear(dim, c, 1.6, p)) tipado(p, x, d, "tempestade", 12);
         });
     });
     return true;
@@ -961,7 +961,7 @@ def({
       clarao(p, o, dir, 2);
       sound(dim, "firework.large_blast", o, 1, 0.6);
       sound(dim, "random.explode", o, 0.7, 1.2);
-      for (const e of enemiesAlong(dim, olho, dir, L, 0.7)) {
+      for (const e of enemiesAlong(dim, olho, dir, L, 0.7, p)) {
         if (!tipado(p, e, d, "distancia", 40)) continue;
         jorro(e, BRASA, 24);
         empurra(e, reto, 0.9, 0.2);
@@ -1001,7 +1001,7 @@ def({
         fx(dim, "fendas:burst", q, { color: BRASA, count: 40, speed: 10, size: 0.12 });
         flash(dim, q, 15, 5);
         sound(dim, "random.explode", q, 1, 0.9);
-        for (const e of enemiesNear(dim, q, 3.5)) {
+        for (const e of enemiesNear(dim, q, 3.5, p)) {
           if (!tipado(p, e, d, "fogo", 26)) continue;
           if (living(e)) e.setOnFire(3, true);
           empurra(e, norm(sub(e.location, q)), 0.9, 0.35);
@@ -1085,7 +1085,7 @@ def({
         const olho = p.getHeadLocation();
         const o = boca(p, dir);
         // cada tiro procura quem está na sua fatia do leque
-        const e = enemiesNear(dim, p.location, 18)
+        const e = enemiesNear(dim, p.location, 18, p)
           .filter((x) => {
             const v = sub(peito(x), olho), l = Math.hypot(v.x, v.z) || 1;
             return (v.x * dir.x + v.z * dir.z) / l > 0.972 - Math.min(0.08, 0.12 / l) && rayReach(p, olho, mul(v, 1 / Math.hypot(v.x, v.y, v.z)), l) > l - 1;

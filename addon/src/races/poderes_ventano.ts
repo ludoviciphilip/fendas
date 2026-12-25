@@ -12,6 +12,7 @@ import { contem, nevoaTeste } from "../boss/nevoa";
 import { ehForte } from "../realm/faixas";
 import { poder, poderesDe } from "./poderes";
 import { aoPerder, chefe, cruzaNevoa, mantem, tentar } from "./poderes_shadar";
+import { efeitoHostil, podeMover } from "../combat/pvp";
 
 export const CEU: RGBA = [0.66, 0.88, 1, 1];
 export const PENA: RGBA = [0.97, 0.99, 1, 1];
@@ -36,6 +37,7 @@ export function folga(dim: Dimension, q: Vector3, max: number): number {
 /** impulso em vez de empurrão: a resistência a empurrão (quase total em vários bichos) anularia o vento */
 function sopra(e: Entity, v: Vector3) {
   tentar("soprar", () => {
+    if (!podeMover(e)) return; // o turbilhão não carrega jogador além de um segundo
     e.clearVelocity();
     e.applyImpulse(v);
   });
@@ -174,7 +176,7 @@ hurtHooks.push((ev) => {
   const t = now();
   const s = suspensos.get(quem.id);
   if (s && !s.caindo && alvo.typeId === "minecraft:player") return void (ev.cancel = true); // no ar não alcança ninguém
-  if (alvo.typeId !== "minecraft:player" || quem.typeId === "minecraft:player") return;
+  if (alvo.typeId !== "minecraft:player" || quem.id === alvo.id) return;
   const cause = ev.damageSource.cause;
   if (cause !== "entityAttack" && cause !== "projectile") return;
   for (const [id, m] of muralhas) {
@@ -244,6 +246,11 @@ poder({
       vfx(dim, "ven_onda", up(t.location, 0.2), Z, { tam: 0.8 });
       return true;
     }
+    if (t.typeId === "minecraft:player") {
+      efeitoHostil(t, "slowness", 40, { amplifier: 2, showParticles: false });
+      dealDamage(t, 8, p, "magic", "tempestade");
+      return true;
+    }
     const forte = ehForte(t);
     const ticks = forte ? 30 : 50;
     suspensos.set(t.id, { e: t, dono: p.id, base: { ...t.location }, alto: folga(dim, t.location, forte ? 1.2 : 4), desde: now(), ate: now() + ticks });
@@ -262,7 +269,7 @@ function gira(p: Player, o: { ate: number; desde: number }) {
   const dim = p.dimension, c = p.location;
   const bate = (now() - o.desde) % 20 === 0;
   const dano = 3 + 0.1 * total(getData(p), "des");
-  for (const e of enemiesNear(dim, c, 8)) {
+  for (const e of enemiesNear(dim, c, 8, p)) {
     if (!living(e) || cruzaNevoa(dim, c, e.location)) continue;
     if (chefe(e)) {
       if (!bate) continue;
@@ -289,7 +296,7 @@ function estouraOlho(p: Player) {
   vfx(dim, "ven_onda", up(c, 0.3), Z, { tam: 1.8 });
   penas(dim, c, 24);
   sound(dim, "mob.breeze.wind_burst", c, 1.2, 0.6);
-  for (const e of enemiesNear(dim, c, 6)) {
+  for (const e of enemiesNear(dim, c, 6, p)) {
     if (cruzaNevoa(dim, c, e.location)) continue;
     dealDamage(e, chefe(e) ? 4 : 8, p, "magic", "tempestade");
     const fora = norm({ x: e.location.x - c.x, y: 0, z: e.location.z - c.z });

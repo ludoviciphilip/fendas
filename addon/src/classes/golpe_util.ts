@@ -3,6 +3,7 @@ import { Block, Dimension, Entity, Player, Vector3, system } from "@minecraft/se
 import { addPostureExt } from "../combat/combat";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { getRT } from "../combat/state";
+import { podeMover } from "../combat/pvp";
 import { RGBA, dealDamage, enemiesNear, living, log, norm, now, sub } from "../core/util";
 
 export const TAU = Math.PI * 2;
@@ -47,7 +48,10 @@ export function rumo(p: Player): { dir: Vector3; alvo?: Entity } {
   const mira = norm({ x: a.x, y: 0, z: a.z });
   let melhor: Entity | undefined;
   let perto = 10;
-  for (const e of enemiesNear(p.dimension, p.location, 10)) {
+  // inimigo tem a vez; outro jogador só se não houver nenhum
+  const perto2 = enemiesNear(p.dimension, p.location, 10, p);
+  const bichos = perto2.filter((e) => e.typeId !== "minecraft:player");
+  for (const e of bichos.length ? bichos : perto2) {
     const d = sub(e.location, p.location);
     const L = Math.hypot(d.x, d.z);
     if (!living(e) || L < 0.1 || L >= perto || Math.abs(d.y) > 4 || (d.x * mira.x + d.z * mira.z) / L < 0.8) continue;
@@ -60,6 +64,7 @@ export function rumo(p: Player): { dir: Vector3; alvo?: Entity } {
 }
 export function empurra(e: Entity, dir: Vector3, forca: number, alto: number) {
   try {
+    if (!podeMover(e)) return;
     e.applyKnockback({ x: dir.x * forca, z: dir.z * forca }, alto);
   } catch {}
 }

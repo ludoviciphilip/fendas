@@ -57,7 +57,7 @@ function estrelaCai(p: Player, dim: Dimension, alvo: Vector3, dano: number) {
       fx(dim, "fendas:burst", up(alvo, 0.3), { color: OURO, count: 12, speed: 4, size: 0.08 });
       flash(dim, up(alvo, 1), 12, 3);
       sound(dim, "block.amethyst_block.chime", alvo, 1, 1.2 + Math.random() * 0.5);
-      for (const e of enemiesNear(dim, alvo, 1.7)) fere(p, e, dano, 8);
+      for (const e of enemiesNear(dim, alvo, 1.7, p)) fere(p, e, dano, 8);
     });
 }
 def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espada. Seis estrelas caem em volta do impacto. Não sofre dano de queda.", 42, 400, (p, dano) => {
@@ -129,9 +129,9 @@ def("queda_estrela", "Queda da Estrela", "Salta em espiral e mergulha com a espa
     flash(dim, up(c, 1), 15, 6);
     sound(dim, "mace.heavy_smash_ground", c, 1, 1.1);
     sound(dim, "ambient.weather.thunder", c, 0.5, 1.8);
-    for (const e of enemiesNear(dim, c, 3.6)) if (fere(p, e, dano, 34)) empurra(e, norm(sub(e.location, c)), 0.8, 0.45);
+    for (const e of enemiesNear(dim, c, 3.6, p)) if (fere(p, e, dano, 34)) empurra(e, norm(sub(e.location, c)), 0.8, 0.45);
     // as estrelas procuram inimigos; sobrando, caem em roda
-    const vivos = enemiesNear(dim, c, 7).filter(living);
+    const vivos = enemiesNear(dim, c, 7, p).filter(living);
     for (let i = 0; i < 6; i++)
       depois(p, 5 + i * 3, () => {
         const e = vivos.length && i % 2 === 0 ? vivos[(i / 2) % vivos.length] : undefined;
@@ -179,7 +179,7 @@ def("despertar_pedra", "Despertar da Pedra", "Crava o machado no chão. Uma rach
         if (i % 2 === 0) fx(dim, "fendas:runes", up(q, 0.5), { color: RUNA, count: 2, radius: 0.5, size: 0.2 });
         flash(dim, up(q, 1), 10, 3);
         sound(dim, "dig.deepslate", q, 1, 0.6 + i * 0.04);
-        for (const e of enemiesNear(dim, up(q, 0.6), 1.5)) {
+        for (const e of enemiesNear(dim, up(q, 0.6), 1.5, p)) {
           if (feridos.has(e.id)) continue;
           feridos.add(e.id);
           fere(p, e, dano * 0.45, 16);
@@ -205,7 +205,7 @@ def("despertar_pedra", "Despertar da Pedra", "Crava o machado no chão. Uma rach
     flash(dim, up(c, 1), 15, 6);
     sound(dim, "random.explode", c, 0.7, 0.8);
     sound(dim, "block.amethyst_block.chime", c, 1, 0.5);
-    for (const e of enemiesNear(dim, up(c, 0.6), 3.3)) if (fere(p, e, dano, 40)) empurra(e, norm(sub(e.location, c)), 0.5, 0.65);
+    for (const e of enemiesNear(dim, up(c, 0.6), 3.3, p)) if (fere(p, e, dano, 40)) empurra(e, norm(sub(e.location, c)), 0.5, 0.65);
   };
 });
 
@@ -251,7 +251,7 @@ def("passo_vendaval", "Passo do Vendaval", "Vira vento e atravessa os inimigos n
     depois(p, k, () => {
       const c = up(p.location, 1);
       const meio = up({ x: (antes.x + p.location.x) / 2, y: antes.y, z: (antes.z + p.location.z) / 2 }, 1);
-      for (const e of [...enemiesNear(dim, c, 2.5), ...enemiesNear(dim, meio, 1.8)]) {
+      for (const e of [...enemiesNear(dim, c, 2.5, p), ...enemiesNear(dim, meio, 1.8, p)]) {
         if (feridos.has(e.id)) continue;
         feridos.set(e.id, e);
         fere(p, e, dano, 18);

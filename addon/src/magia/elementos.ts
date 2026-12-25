@@ -400,7 +400,7 @@ def({
     let de = up(alvo.location, 1);
     const salta = (n: number) => {
       if (n > SALTOS_RAIO || !p.isValid) return lugar.solta();
-      const perto = enemiesNear(dim, de, 8)
+      const perto = enemiesNear(dim, de, 8, p)
         .filter((e) => !pegos.has(e.id) && living(e) && alcanca(dim, de, e))
         .map((e) => ({ e, molhado: tem(e, "molhado"), d: Math.hypot(e.location.x - de.x, e.location.z - de.z) }))
         .filter((c) => c.molhado || c.d <= 5)

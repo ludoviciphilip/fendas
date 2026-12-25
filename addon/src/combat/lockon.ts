@@ -2,6 +2,7 @@ import { sabido } from "../realm/afinidades";
 import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
 import { COL, isEnemy, isTarget, living, log, msg } from "../core/util";
+import { podeFerir } from "./pvp";
 
 // ======================= TRAVA DE MIRA (lock-on) =======================
 // Gatilho: agachar 2× rápido (ou 3× se a esquiva estiver em "agachar duas vezes").
@@ -20,6 +21,8 @@ export const LOCK_CFG = {
 interface Lock {
   target: Entity;
   lostTicks: number;
+  /** o alvo é jogador: se sair do mundo, só solta */
+  jogador?: boolean;
 }
 const locks = new Map<string, Lock>();
 const taps = new Map<string, number[]>();
@@ -58,20 +61,31 @@ function anglesTo(p: Player, to: Vector3) {
 }
 const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
 
+const ehJogador = (e: Entity) => e.typeId === "minecraft:player";
+/** outro jogador só é travado se puder ser ferido e não estiver invisível nem sob véu ou manto */
+export function podeTravar(p: Player, e: Entity): boolean {
+  if (!podeFerir(p, e)) return false;
+  return !e.getEffect("invisibility") && !e.hasTag("fendas_veu") && !e.hasTag("fendas_manto");
+}
+/** quem a troca manual aceita: inimigo, ou jogador que pode ser travado */
+const trocavel = (p: Player, e: Entity) => (ehJogador(e) ? podeTravar(p, e) : isEnemy(e));
+/** quanto um jogador pesa a mais na nota: igualmente na mira, o inimigo ganha */
+const DESEMPATE = 6;
+
 function pickTarget(p: Player): Entity | undefined {
   const eye = p.getHeadLocation();
   const v = p.getViewDirection();
   let best: Entity | undefined;
   let bestScore = 1e9;
   for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
-    if (e.id === p.id || !isTarget(e) || !living(e)) continue;
+    if (e.id === p.id || !isTarget(e, p) || !living(e) || (ehJogador(e) && !podeTravar(p, e))) continue;
     const a = aimPoint(e);
     const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
     const len = Math.hypot(d.x, d.y, d.z) || 1;
     const cos = (d.x * v.x + d.y * v.y + d.z * v.z) / len;
     const ang = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
     if (ang > LOCK_CFG.coneDeg) continue;
-    const score = ang * 2 + len; // prioriza o que está na mira, depois o mais perto
+    const score = ang * 2 + len + (ehJogador(e) ? DESEMPATE : 0); // prioriza o que está na mira, depois o mais perto
     if (score < bestScore) {
       bestScore = score;
       best = e;
@@ -90,7 +104,7 @@ export function toggleLock(p: Player) {
     p.onScreenDisplay.setActionBar("§7Nenhum inimigo na mira para travar.");
     return;
   }
-  locks.set(p.id, { target: t, lostTicks: 0 });
+  locks.set(p.id, { target: t, lostTicks: 0, jogador: ehJogador(t) });
 
   let name = t.typeId.replace(/^\w+:/, "");
   try {
@@ -113,7 +127,7 @@ function aVista(p: Player, e: Entity): boolean {
   }
 }
 function prende(p: Player, e: Entity) {
-  locks.set(p.id, { target: e, lostTicks: 0 });
+  locks.set(p.id, { target: e, lostTicks: 0, jogador: ehJogador(e) });
   try {
     p.playSound("random.click", { pitch: 1.6, volume: 0.6 });
   } catch {}
@@ -126,7 +140,7 @@ export function trocaAlvo(p: Player, lado: 1 | -1 | 0): boolean {
   let melhor: Entity | undefined;
   let nota = 1e9;
   for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
-    if (e.id === p.id || e.id === atual.id || !isEnemy(e) || !living(e)) continue;
+    if (e.id === p.id || e.id === atual.id || !trocavel(p, e) || !living(e)) continue;
     const dif = wrap(anglesTo(p, aimPoint(e)).yaw - ref);
     const ang = lado ? dif * lado : (dif + 360) % 360;
     if (lado && (ang < 1 || ang > 150)) continue;
@@ -253,7 +267,7 @@ export function trocaPeloToque(p: Player): boolean {
   const longe = (e: Entity) => Math.hypot(e.location.x - p.location.x, e.location.y - p.location.y, e.location.z - p.location.z);
   const L = p.dimension
     .getEntities({ location: p.location, maxDistance: LOCK_CFG.range })
-    .filter((e) => e.id !== p.id && e.id !== atual.id && isEnemy(e) && living(e) && aVista(p, e))
+    .filter((e) => e.id !== p.id && e.id !== atual.id && trocavel(p, e) && living(e) && aVista(p, e))
     .sort((a, b) => longe(a) - longe(b));
   let e = L.find((q) => !idos.has(q.id));
   if (!e) {
@@ -363,6 +377,11 @@ export function startLockOn() {
         continue;
       }
       const e = L.target;
+      // jogador travado: PvP desligado, pausa, morte, espectador, sumiço ou saída soltam; a mira não pula sozinha
+      if (e.isValid ? ehJogador(e) && !podeTravar(p, e) : L.jogador) {
+        release(p, "§7Mira solta.");
+        continue;
+      }
       if (!living(e) || e.dimension.id !== p.dimension.id) {
         if (!proximoAlvo(p)) release(p, "§7Alvo perdido.");
         continue;

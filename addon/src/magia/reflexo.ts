@@ -87,7 +87,7 @@ world.afterEvents.worldLoad.subscribe(() =>
     hurtHooks.unshift((ev) => {
       const j = abertas.get(ev.hurtEntity.id);
       const e = ev.damageSource.damagingEntity;
-      if (!j || now() > j.ate || !e || ev.damage <= 0 || !isEnemy(e)) return;
+      if (!j || now() > j.ate || !e || ev.damage <= 0 || !(isEnemy(e) || (e.typeId === "minecraft:player" && e.id !== ev.hurtEntity.id))) return;
       ev.cancel = true;
       absorveu(j.p);
       system.run(() => {

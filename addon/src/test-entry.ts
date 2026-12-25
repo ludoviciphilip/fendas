@@ -77,3 +77,10 @@ import "./test/sim_necromancia";
 import "./test/sim_familiares";
 import "./test/sim_comandoteste";
 import "./test/sim_tempovida";
+import "./test/sim_pvp";
+import { pvpGanchos } from "./combat/pvp";
+
+// os testes antigos contam com "amigo não se fere": boneco começa com o PvP desligado (fendas:simpvp liga os dele).
+// Só os nomes dos bonecos: quem joga no servidor de teste continua com o padrão ligado.
+const BONECO = /^(Sim_[A-Za-z]+|Arena|Cacador|Questeiro|Andarilho|Camera|Duelista|Exorcista|Coroinha|Isca|Amigo|Sabia|Encantado|Gelado|Pugilista|Parceiro|Nevoa|Criativo|Outro|Oficial|Mira|Luz|Mudapele|Provado|Real|TesteTerreno)\d{1,4}$/;
+pvpGanchos.padrao = (p) => !BONECO.test(p.name);

@@ -263,6 +263,7 @@ function killerOf(src: { damagingEntity?: Entity; damagingProjectile?: Entity })
 export function startMobs() {
   world.afterEvents.entityDie.subscribe((ev) => {
     const dead = ev.deadEntity;
+    if (dead.isValid && dead.typeId === "minecraft:player") return; // PvP não dá XP, material nem conta missão
     const killer = killerOf(ev.damageSource);
     let kind = "";
     let loc: Vector3;
