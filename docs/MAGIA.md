@@ -236,3 +236,10 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - **Duelo de feixes:** além de mana e maestria, conta "inteligência ou fé, dependendo da build do jogador": o maior dos dois.
 - **PvP (palavras dele):** "travar mira passar a funcionar em players tb e o PvP vir ativado por padrão para magias, duelos de feixe etc darem dano
   em outros jogadores. Com a possibilidade de desligar com comando sem op."
+
+## As Três Irmãs, chefes do coven (aprovadas pelo Luis em 25/12)
+- Palavras dele: "adorei a ideia das Três Irmãs! E acho que elas podem variar o estilo, uma puxando mais para assustadora outra para triste e
+  outra para majestosa".
+- Cada uma com o próprio jeito de lutar. A favorita da namorada vira a irmã principal e a base para ajustar a Bruxa do Pântano Alto.
+- As bruxas das casas são mais simples e variadas, para não competir com elas.
+- Desenhos: `docs/concept/tres_irmas/`, aguardando a escolha dela.
