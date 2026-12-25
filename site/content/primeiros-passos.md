@@ -2,7 +2,7 @@
 
 ## O Emblema e o Diário
 
-Ao entrar no mundo pela primeira vez você recebe dois itens soulbound (nunca somem, nem na morte):
+Ao entrar no mundo você recebe dois itens que não se perdem, nem na morte:
 
 <div class="inline-row">
 <div class="ic"><img src="assets/icons/emblema.png" alt="Emblema do Andarilho"><span>Emblema</span></div>
@@ -10,50 +10,35 @@ Ao entrar no mundo pela primeira vez você recebe dois itens soulbound (nunca so
 <div class="ic"><img src="assets/icons/fragmento_fenda.png" alt="Fragmento de Fenda"><span>Fragmento de Fenda</span></div>
 </div>
 
-- **Emblema do Andarilho** — item de uso rápido. O **1º uso escolhe seu Povo** (raça); o uso seguinte escolhe sua
-  **Origem** (atributos e kit iniciais). Depois disso, usar o Emblema lança a **habilidade racial**; agachar + usar
-  troca de técnica (se o seu Povo tiver mais de uma presa ao punho).
-- **Diário do Andarilho** — abre o menu principal: atributos, Memória (habilidades equipadas), escalonamento de
-  armas, Ofícios, e um resumo de "Como jogar".
+- **Emblema:** no começo, escolhe seu povo, sua aparência e sua origem. Depois, usar o Emblema lança o poder do povo, e
+  agachar + usar troca de poder.
+- **Diário:** o menu principal, com atributos, Memória, missões, povos, ofícios, opções e "Como jogar". Agachar + usar o
+  Diário troca de câmera.
 
-## Escolhendo Povo e Origem
+## Criando o personagem
 
-1. Use o Emblema → escolha um dos 6 **Povos** (ver [Povos](racas.html)): cada um dá atributos iniciais, traços
-   próprios e uma habilidade racial.
-2. Use o Emblema de novo → escolha uma **Origem** (ver [Origens](origens.html)): define atributos extras, uma
-   passiva e o **kit inicial** (arma ou catalisador condizente com a primeira habilidade da Origem — origens de
-   magia/fé sempre recebem um catalisador; origens guerreiras recebem arma e escudo).
-3. A partir daí, qualquer habilidade pode ser aprendida por qualquer personagem (ver [Habilidades](habilidades.html))
-   — a Origem só define por onde você começa.
+1. Use o Emblema e escolha um dos seis [povos](racas.html).
+2. Monte a aparência.
+3. Escolha uma [origem](origens.html): atributos, uma passiva e o equipamento inicial.
+4. Daí em diante, qualquer habilidade pode ser aprendida por qualquer personagem. A origem só define o começo.
 
 <div class="structure-gallery">
 <figure><img src="assets/concept/herdeiro_lineup_1.jpg" alt="Herdeiros" loading="lazy"><figcaption>Herdeiros</figcaption></figure>
 <figure><img src="assets/concept/feerico_lineup_1.jpg" alt="Feéricos" loading="lazy"><figcaption>Feéricos</figcaption></figure>
-<figure><img src="assets/concept/shadar_lineup_1.jpg" alt="Shadar" loading="lazy"><figcaption>Shadar</figcaption></figure>
+<figure><img src="assets/concept/shadar_lineup_1.jpg" alt="Shadar-kai" loading="lazy"><figcaption>Shadar-kai</figcaption></figure>
 <figure><img src="assets/concept/mudapele_lineup_1.jpg" alt="Mudapeles" loading="lazy"><figcaption>Mudapeles</figcaption></figure>
-<figure><img src="assets/concept/ventano_lineup_1.jpg" alt="Ventano" loading="lazy"><figcaption>Ventano</figcaption></figure>
+<figure><img src="assets/concept/ventano_lineup_1.jpg" alt="Ventanos" loading="lazy"><figcaption>Ventanos</figcaption></figure>
 <figure><img src="assets/concept/forjado_lineup_1.jpg" alt="Forjados" loading="lazy"><figcaption>Forjados</figcaption></figure>
 </div>
 
+## Nível
+
+Você ganha experiência lutando e fazendo missões, e distribui pontos de atributo no Diário. O nível vai até 20, e até
+35 depois que o grupo vence Zéfira.
+
 ## O Fragmento de Fenda e o Santuário
 
-- O **Fragmento de Fenda** é o item que abre a passagem para o **Arquipélago Celeste**. Use-o para ir e voltar.
-- Ao chegar, você está no **Santuário dos Ventos** — zona seguramente livre de monstros (sem spawns num raio
-  generoso ao redor dos pontos de chegada).
-- No Santuário: o **Púlpito** é o Quadro de Missões, a **Magnetita** é o Altar de Expedição, o **Barril** é o
-  Mercador. O **Oráculo Ventana** troca seu Povo por 1 Coração da Tempestade.
-
-## Pads de viagem (crouch-to-travel)
-
-- Ladrilhos azuis espalhados pelas ilhas são **pads de viagem**: **agache sobre um pad** para carregar o
-  teleporte (cancelável — levante antes de terminar para abortar). Eles nunca disparam só por passar em cima,
-  justamente para não te jogar de ilha em ilha sem querer.
-- Cair no vazio ou ser derrubado no Arquipélago **não mata**: você volta ao Santuário e perde só parte do XP do
-  nível atual.
-
-## O Ato I
-
-A primeira fatia vertical do jogo cobre: combate com stamina/mana, atributos e níveis 1–20, Origens com 1
-habilidade assinatura cada, o Reino do Arquipélago Celeste (Santuário + ilhas de recurso + ilha do chefe),
-o chefe **Zéfira** em 3 fases, o montador procedural de Expedições (salas + chaves com nível/modificadores), e
-side-quests com um quadro de missões diárias e os **Nomeados** (mobs únicos gerados pelo jogo).
+- O **Fragmento de Fenda** leva ao [Arquipélago Celeste](arquipelago.html) e traz de volta. Há [receita](receitas.html#essenciais)
+  para fazer outro.
+- Você chega ao **Santuário dos Ventos**, sem monstros.
+- Lá ficam o Quadro de Missões (Púlpito), o Altar de Expedição (Magnetita), o Mercador (Barril), o Ferreiro e o Encantador.
