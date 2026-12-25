@@ -265,3 +265,5 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   som, a explosão e a contato. Com bastante controle de grupo e ataque em área".
 - Trovão = Tempestade no mod.
 
+Feito na 0.15.13 (`magia/lua_viuva.ts`, `scripts/gen_lua.py`, `fendas:simluaviuva`): 70 de mana, canto de força suprema, 20 s, descanso de 60 s.
+Nenhum golpe de inimigo carrega tipo de dano, então a resistência a Sagrado só vale hoje contra outros jogadores (PvP).
