@@ -509,7 +509,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     if (K > 0 && cause !== EntityDamageCause.override && cause !== EntityDamageCause.void) {
       const antes = ev.damage;
       const corpo = cause === EntityDamageCause.entityAttack || cause === EntityDamageCause.projectile;
-      ev.damage = passa(antes, (corpo ? K : K / 2) * (ef.mult > 1 ? 0.5 : 1));
+      ev.damage = passa(antes, (corpo ? K : K / 2) * (ef.mult > 1 ? 0.5 : 1) * (danoDoMod.agora && danoDoMod.miudo ? 0.4 : 1));
       if (corpo && ev.damage < antes * 0.55) avisaCouraca(ap, target);
     }
   } else if (target.typeId !== "minecraft:player") {

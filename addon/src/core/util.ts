@@ -322,14 +322,16 @@ export function todayKey() {
 /** dano "de script" (habilidades): marca o atacante para o handler de dano não reaplicar multiplicadores */
 export const scriptDamage = { active: 0 };
 /** true enquanto o próprio mod aplica dano: não é um clique do jogador */
-export const danoDoMod: { agora: boolean; tipo?: string } = { agora: false };
-export function dealDamage(target: Entity, amount: number, source?: Entity, cause: string = "magic", tipo?: string) {
+/** `miudo`: um de muitos golpes pequenos (magia contínua, muro, aura). A couraça desconta por golpe e comeria quase tudo */
+export const danoDoMod: { agora: boolean; tipo?: string; miudo?: boolean } = { agora: false };
+export function dealDamage(target: Entity, amount: number, source?: Entity, cause: string = "magic", tipo?: string, miudo = false) {
   if (!alive(target)) return false;
   // "projectile" exige uma entidade-projétil; os nossos são só partículas e o motor recusava o dano
   // (até a 0.11.19 nenhum tiro de inimigo machucava). Conta como golpe do atirador: esquiva e bloqueio valem.
   if (cause === "projectile") cause = source ? "entityAttack" : "magic";
   const antes = { ...danoDoMod };
   danoDoMod.agora = true;
+  danoDoMod.miudo = miudo;
   danoDoMod.tipo = tipo; // tipo de dano (realm/afinidades.ts); vazio = o da arma na mão
   try {
     return target.applyDamage(amount, { cause: cause as any, damagingEntity: source });
@@ -339,5 +341,6 @@ export function dealDamage(target: Entity, amount: number, source?: Entity, caus
   } finally {
     danoDoMod.agora = antes.agora;
     danoDoMod.tipo = antes.tipo;
+    danoDoMod.miudo = antes.miudo;
   }
 }

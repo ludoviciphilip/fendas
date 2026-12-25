@@ -82,7 +82,7 @@ def({
         for (const alvo2 of enemiesNear(dim, em, 6)) {
           if (!dentro(alvo2) || now() < (feito.get(alvo2.id) ?? 0)) continue;
           feito.set(alvo2.id, now() + 12);
-          toca(q, alvo2, { dominio: "luz", dano: forca }, em);
+          toca(q, alvo2, { dominio: "luz", miudo: true, dano: forca }, em);
           // a luz cai do céu: sem isto o tranco do golpe joga o inimigo para longe de quem conjurou, fora da coluna
           system.run(() => alive(alvo2) && alvo2.clearVelocity());
         }

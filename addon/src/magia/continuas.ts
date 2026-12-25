@@ -100,7 +100,7 @@ const RAJADA: Continua = {
       const q = sub(up(e.location, 0.9), boca);
       const d = Math.hypot(q.x, q.y, q.z) || 1;
       if (d > longe + 0.8 || (d > 1.5 && (q.x * dir.x + q.y * dir.y + q.z * dir.z) / d < RAJADA_ABERTURA) || !alcanca(p.dimension, boca, e)) continue;
-      toca(p, e, { dominio: "fogo", dano });
+      toca(p, e, { dominio: "fogo", miudo: true, dano });
       solto(p.dimension, "mg_brasa", e.location, 0.6);
     }
   },
@@ -123,7 +123,7 @@ const JATO: Continua = {
     for (const e of enemiesAlong(p.dimension, boca, dir, longe, 0.9)) {
       const antes = marcas.get(e.id);
       const n = antes && now() - antes.t <= PASSO_DANO * 2 ? antes.n + 1 : 1;
-      toca(p, e, { dominio: "gelo", dano });
+      toca(p, e, { dominio: "gelo", miudo: true, dano });
       solto(p.dimension, "mg_cristais", e.location, 0.5 + n * 0.2);
       if (n >= JATO_CONGELA && alive(e) && living(e)) {
         congela(e, p);
@@ -179,7 +179,7 @@ const CORRENTE: Continua = {
     const alvo = presos.get(p.id);
     if (!alvo || !alive(alvo)) return;
     let de = up(alvo.location, 0.9);
-    toca(p, alvo, { dominio: "raio", dano });
+    toca(p, alvo, { dominio: "raio", miudo: true, dano });
     solto(dim, "mg_choque", alvo.location);
     const pegos = new Set([alvo.id]);
     for (let i = 0; i < CORRENTE_SALTOS; i++) {
@@ -190,7 +190,7 @@ const CORRENTE: Continua = {
       pegos.add(perto.id);
       const ate = up(perto.location, 0.9);
       liga(dim, "mg_raio_liga", de, ate);
-      toca(p, perto, { dominio: "raio", dano: dano * 0.6, semReacao: true });
+      toca(p, perto, { dominio: "raio", miudo: true, dano: dano * 0.6, semReacao: true });
       de = ate;
     }
   },
@@ -206,7 +206,7 @@ const MARE: Continua = {
   som: ["random.splash", 0.8],
   fere: ({ p, boca, dir, longe, dano }) => {
     for (const e of enemiesAlong(p.dimension, boca, dir, longe, 1.8)) {
-      toca(p, e, { dominio: "agua", dano, empurra: 0.9 }, boca);
+      toca(p, e, { dominio: "agua", miudo: true, dano, empurra: 0.9 }, boca);
       solto(p.dimension, "mg_jato_bate", e.location, 1.2);
     }
     for (const a of playersNear(p.dimension, add(boca, mul(dir, longe / 2)), longe / 2)) retira(a, "chamas");

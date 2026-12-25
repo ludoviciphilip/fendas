@@ -29,6 +29,8 @@ export interface Golpe {
   postura?: number;
   empurra?: number;
   semReacao?: boolean;
+  /** um de muitos golpes pequenos seguidos: a couraça pesa menos em cada um */
+  miudo?: boolean;
   aoTocar?: (alvo: Entity) => void;
 }
 
@@ -36,7 +38,7 @@ export interface Golpe {
 export function toca(p: Player, alvo: Entity, g: Golpe, de: Vector3 = p.location) {
   if (!alive(alvo) || !living(alvo)) return;
   const d = DOMINIOS[g.dominio];
-  if (g.dano > 0 && dealDamage(alvo, g.dano, p, "magic", d.tipo) && g.postura) addPostureExt(alvo, g.postura);
+  if (g.dano > 0 && dealDamage(alvo, g.dano, p, "magic", d.tipo, g.miudo) && g.postura) addPostureExt(alvo, g.postura);
   if (d.elemento) atinge(alvo, d.elemento, p, g.dano, { semReacao: g.semReacao });
   if (g.empurra && alive(alvo)) {
     const q = sub(alvo.location, de);
