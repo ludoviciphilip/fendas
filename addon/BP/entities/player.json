@@ -209,6 +209,20 @@
           ],
           "default": 0.0,
           "client_sync": true
+        },
+        "fendas:artefato": {
+          "type": "int",
+          "range": [
+            0,
+            4
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "fendas:artefato_some": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },
