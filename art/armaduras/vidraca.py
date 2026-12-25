@@ -52,8 +52,16 @@ def trapo(sem=0, base=PANO, dobra=5):
 
 
 def farrapo(x0, x1, y0, y1, sem, fundo=7, fn=None):
-    """pano com a barra em dentes desiguais"""
-    return rasgado(mundo(x0, x1, y0, y1, fn or trapo(sem), -3, 3), fundo, sem, 2)
+    """pano com a barra em línguas desiguais"""
+    base = mundo(x0, x1, y0, y1, fn or trapo(sem), -3, 3)
+
+    def t(f, u, v, W, H):
+        if f == "down": return None
+        if f != "up":
+            corte = acaso("d", sem, (u + sem) // 3, f) * min(fundo * 1.3, H * .6) + abs((u + sem) % 3 - 1) * 1.5
+            if v >= H - corte: return None
+        return base(f, u, v, W, H)
+    return t
 
 
 def feixe(A, lista, z, yaw, rz=0, x0=-16.5, x1=-3.6, y0=21.8, y1=39.5):
@@ -138,9 +146,9 @@ def monta(A):
             vara(A, "peito", "body", (-a[0] * s, a[1], a[2]), (-b[0] * s, b[1], b[2]), e, cristal(cor), .6)
 
     # manto de trás em farrapos, dos ombros ao tornozelo (um osso só: capa)
-    c("peito", "capa", (-4.9, 1.6, 3.7), (4.9, 23.6, 4.1), farrapo(-4.9, 4.9, 1.6, 23.6, 27, 12, trapo(7, "34312b")), [5, 0, 0], [0, 23.6, 3.7])
-    p("peito", "capa", (-6.0, 4.0, 3.45), (-3.4, 22.0, 3.75), farrapo(-6.0, -3.4, 4.0, 22.0, 29, 10, trapo(2)), [5, 0, -4], [-4.4, 22, 3.6])
-    c("peito", "capa", (-2.0, 9.0, 4.2), (2.0, 23.4, 4.5), farrapo(-2.0, 2.0, 9.0, 23.4, 31, 8, trapo(3, PANO2)), [5, 0, 0], [0, 23.4, 4.2])
+    c("peito", "capa", (-4.9, 1.6, 3.7), (4.9, 23.6, 4.1), farrapo(-4.9, 4.9, 1.6, 23.6, 27, 14, trapo(7, "34312b")), [10, 0, 0], [0, 23.6, 3.7])
+    p("peito", "capa", (-6.0, 4.0, 3.45), (-3.4, 22.0, 3.75), farrapo(-6.0, -3.4, 4.0, 22.0, 29, 12, trapo(2)), [14, 0, -6], [-4.4, 22, 3.6])
+    c("peito", "capa", (-2.0, 9.0, 4.2), (2.0, 23.4, 4.5), farrapo(-2.0, 2.0, 9.0, 23.4, 31, 9, trapo(3, PANO2)), [14, 0, 0], [0, 23.4, 4.2])
 
     # ---- calça: pernas escuras, abas de vitral na frente e farrapos em volta
     p("calca", "rightLeg", (-4.25, .4, -2.32), (.16, 12.3, 2.32), couro(PANO2))
@@ -162,9 +170,12 @@ def monta(A):
     for osso, x0, x1 in (("saia_r", -5.3, -.7), ("saia_l", .7, 5.3)):
         c("calca", osso, (x0, 3.9, -3.55), (x1, 12.6, -3.05), mundo(x0, x1, 3.9, 12.6, aba))
     # farrapos: atrás das abas (frente), lados e costas
-    p("calca", "saia_r", (-5.2, .7, -2.9), (-1.0, 9.4, -2.55), farrapo(-5.2, -1.0, .7, 9.4, 4, 11, trapo(4, "3a362f")), [0, 0, -3], [-3, 9.4, -2.7])
+    p("calca", "saia_r", (-5.2, .7, -2.9), (-1.0, 9.4, -2.55), farrapo(-5.2, -1.0, .7, 9.4, 4, 11, trapo(4, "3a362f")), [-9, 0, -3], [-3, 9.4, -2.7])
     p("calca", "saia_r", (-5.5, 1.8, -2.55), (-4.4, 12.7, 2.6), farrapo(-5.5, -4.4, 1.8, 12.7, 5, 8), [0, 0, -10], [-4.8, 12.7, 0])
-    p("calca", "saia_r", (-4.85, 1.2, 2.55), (-.05, 12.5, 3.05), farrapo(-4.85, -.05, 1.2, 12.5, 11, 12, trapo(11, "322f2a")), [2, 0, 0], [0, 12.5, 2.8])
+    p("calca", "saia_r", (-4.85, 1.2, 2.55), (-.05, 12.5, 3.05), farrapo(-4.85, -.05, 1.2, 12.5, 11, 12, trapo(11, "322f2a")), [12, 0, 0], [0, 12.5, 2.8])
+    # abas de trapo nos flancos, abertas para a frente e para trás: dão o volume de perfil
+    p("calca", "saia_r", (-5.35, 1.6, -3.4), (-4.95, 12.2, -.4), farrapo(-5.35, -4.95, 1.6, 12.2, 41, 9, trapo(5, "34312b")), [-16, 0, -8], [-4.9, 12.2, -1.6])
+    p("calca", "saia_r", (-5.3, 1.6, .4), (-4.9, 12.2, 3.4), farrapo(-5.3, -4.9, 1.6, 12.2, 43, 9, trapo(8, "3a362f")), [18, 0, -8], [-4.9, 12.2, 1.6])
     p("calca", "saia_r", (-5.55, 7.4, -3.0), (-4.7, 12.4, 2.9), farrapo(-5.55, -4.7, 7.4, 12.4, 13, 4), [0, 0, -9], [-4.9, 12.4, 0])
     p("calca", "saia_r", (-5.9, 6.9, -3.2), (-4.9, 8.0, 3.0), pedra(6), [0, 0, -9], [-4.9, 12.4, 0])
 
