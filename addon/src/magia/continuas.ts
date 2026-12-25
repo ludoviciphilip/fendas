@@ -11,7 +11,11 @@ import { getCameraMode } from "../core/camera";
 import { flash, lightAt } from "../core/light";
 import type { Vfx } from "../core/vfx";
 import { add, alive, enemiesNear, living, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
-import { sustenta } from "./conjuracao";
+import { getRT, maxMp } from "../combat/state";
+import { getData } from "../core/data";
+import { ajusteDe } from "./ajustes";
+import { encerraSustentada, sustenta } from "./conjuracao";
+import { Feixe, marca, solta } from "./duelo";
 import { aponta, inclina, liga, move, solto, tira, yawDe } from "./efeitos";
 import { congela, retira } from "./estados";
 import { alcanca, toca } from "./formas";
@@ -62,6 +66,18 @@ function veste(p: Player, arte: Vfx, dir: Vector3, longe: number, ditada: boolea
   camada(p, JORRO, 1 + JORROS.indexOf(arte) + (ditada ? 4 : 0));
 }
 
+/** duelo: maestria e mana que resta. De mana cheia vence o Guardião; quase sem mana, perde */
+const forcaNoDuelo = (p: Player, id: string) => ajusteDe(p, id).poder * (0.7 + (0.6 * getRT(p).mp) / Math.max(1, maxMp(getData(p))));
+function fimDoDuelo(p: Player, venceu: boolean, rival: Feixe) {
+  if (!p.isValid) return;
+  if (!venceu) {
+    encerraSustentada(p, "golpe");
+    const d = norm({ ...sub(p.location, rival.boca), y: 0 });
+    p.applyKnockback({ x: d.x * 1.2, z: d.z * 1.2 }, 0.3);
+  }
+  p.onScreenDisplay.setActionBar(venceu ? "§b§lVocê venceu o duelo!" : "§cSeu feixe cedeu.");
+}
+
 function jorra(p: Player, id: string, c: Continua): boolean {
   const dano = SKILLS[id].base * potencia() * overchargeMult(p).mult;
   const dim = p.dimension;
@@ -83,11 +99,17 @@ function jorra(p: Player, id: string, c: Continua): boolean {
         longe = Math.hypot(v.x, v.y, v.z);
         dir = norm(v);
       } else longe = Math.max(1, rayReach(q, boca, dir, c.alcance));
+      const choque = marca({ chave: q.id, dim, boca, dir, longe: c.alcance, forca: forcaNoDuelo(q, id), inimigo: false, fim: (v, r) => fimDoDuelo(q, v, r) });
+      if (choque) {
+        const v = sub(choque, boca);
+        longe = Math.max(0.5, Math.hypot(v.x, v.y, v.z));
+        dir = norm(v);
+      }
       ultimo = { boca, dir };
       if (noCorpo(q)) {
         tira(e);
         e = undefined;
-        veste(q, c.arte, dir, longe, !!preso || !!lockTarget(q));
+        veste(q, c.arte, dir, longe, !!preso || !!choque || !!lockTarget(q));
       } else if (!e?.isValid) {
         camada(q, JORRO, 0);
         e = aponta(dim, c.arte, boca, dir, longe);
@@ -99,11 +121,12 @@ function jorra(p: Player, id: string, c: Continua): boolean {
         // quem sustenta anda devagar, e o feixe não fica para trás
         q.addEffect("slowness", 24, { amplifier: 1, showParticles: false });
       }
-      if (t % PASSO_DANO === 0) c.fere({ p: q, boca, dir, longe, dano });
+      if (!choque && t % PASSO_DANO === 0) c.fere({ p: q, boca, dir, longe, dano });
     },
     aoTerminar: (q) => {
       tira(e);
       camada(q, JORRO, 0);
+      solta(q.id);
       presos.delete(q.id);
       frio.delete(q.id);
       if (q.isValid && q.dimension.id === dim.id) solto(dim, `${c.arte}_fim` as Vfx, add(ultimo.boca, mul(ultimo.dir, 1.2)), 1.4);

@@ -3,7 +3,10 @@ import { BlockVolume, GameMode, Player, system, world } from "@minecraft/server"
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { ANEIS, AVISO_ANEL, Golpe, ateOAnel, comeca, efeitos, escolheSeguro, guaTeste, refugio } from "../boss/guardiao";
 import { getMarks } from "../combat/combat";
-import { getRT, setClass } from "../combat/state";
+import { ABILITIES } from "../classes/abilities";
+import { getRT, maxMp, setClass } from "../combat/state";
+import { getData } from "../core/data";
+import { encerraSustentada } from "../magia/conjuracao";
 import { dealDamage, distXZ, health, living, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -119,6 +122,29 @@ async function run() {
         const fuga = esquivaSempre();
         await teste("esquivar evita", g, g === "estilhaco" ? 9 : 3, async () => {});
         system.clearRun(fuga);
+      }
+
+      // ---- duelo de feixes contra o sopro ----
+      for (const [nome, mana, ganha] of [["mana cheia vence", 1, true], ["quase sem mana perde", 0.3, false]] as const) {
+        await poe(5);
+        s.lookAtEntity(e);
+        await wait(8);
+        r.mp = maxMp(getData(p)) * mana;
+        ABILITIES.get("jato_glacial")!.cast(p);
+        await wait(2);
+        comeca(L, "sopro", p);
+        for (let i = 0; i < 60 && !conta("duelo"); i++) {
+          await wait(1);
+          if (!conta("duelo")) r.mp = maxMp(getData(p)) * mana; // a espera do golpe não conta
+        }
+        const n0 = system.currentTick;
+        for (let i = 0; i < 160 && !conta("duelo:perdeu") && !conta("duelo:venceu"); i++) (await wait(1), cura());
+        await wait(15);
+        const certo = ganha ? conta("duelo:perdeu") === 1 && conta("acerto:sopro") === 0 : conta("duelo:venceu") === 1 && conta("acerto:sopro") === 1;
+        check(`duelo contra o sopro: ${nome}`, certo, `${system.currentTick - n0} ticks ${F.slice(0, 10).join(",")}`);
+        encerraSustentada(p);
+        await espera();
+        check("depois do duelo a luta segue", !L.golpe && !L.aberto, `${L.golpe} ${L.aberto}`);
       }
 
       // ---- brecha e postura ----

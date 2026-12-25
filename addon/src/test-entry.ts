@@ -67,6 +67,7 @@ import "./test/sim_magia";
 import "./test/sim_conjuracao";
 import "./test/sim_maestria";
 import "./test/sim_combinadas";
+import "./test/sim_duelo";
 import "./test/sim_realidade";
 import "./test/sim_luzsombra";
 import "./test/sim_selos";
