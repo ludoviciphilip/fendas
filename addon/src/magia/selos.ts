@@ -58,6 +58,8 @@ def({
       nome: "Coluna de Aurora",
       mana: 9,
       cada: 2,
+      gesto: "conj_feixe",
+      golpeEncerra: true,
       recarga: 80,
       passo: (q) => {
         const alvo = targetPoint(q, 14);

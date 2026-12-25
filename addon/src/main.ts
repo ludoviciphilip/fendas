@@ -54,6 +54,7 @@ import "./magia/luz_sombra";
 import "./magia/bencaos";
 import "./magia/barreiras_magias";
 import "./magia/selos";
+import "./magia/continuas";
 import { arenaTempo } from "./magia/tempo";
 import "./magia/vida";
 import "./magia/ilusao";

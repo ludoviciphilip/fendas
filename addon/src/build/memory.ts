@@ -155,6 +155,11 @@ export const SKILLS: Record<string, SkillMeta> = {
   trilha_gelo: { school: "feitico", req: { int: 12 }, base: 0 },
   bolha: { school: "feitico", req: { int: 14 }, base: 0 },
   raio_saltador: { school: "feitico", req: { int: 16 }, base: 8 },
+  // contínuas (magia/continuas.ts): `base` é o dano de cada meio segundo
+  rajada_fogo: { school: "feitico", req: { int: 16 }, base: 3 },
+  jato_glacial: { school: "feitico", req: { int: 16 }, base: 2.5 },
+  corrente_raios: { school: "feitico", req: { int: 20 }, base: 2.8 },
+  mare: { school: "feitico", req: { int: 14 }, base: 2 },
   // 0.15 — Luz e Sombra (magia/luz_sombra.ts), Bênçãos e Maldições (magia/bencaos.ts)
   lanca_solar: { school: "milagre", req: { fe: 16 }, base: 14 },
   espelho_luz: { school: "milagre", req: { fe: 14 }, base: 8 },
