@@ -99,6 +99,18 @@ async function run() {
       await clica(30);
       check("ritmo: depois de 12 ticks dispara de novo", nele(a.e).filter((g) => g.causa === "magic").length === 2, JSON.stringify(nele(a.e)));
 
+      // ---- olhando um pouco para o chão ----
+      await pronto("raio");
+      a = await poeAlvo(0, 10);
+      await T.olha({ x: C.x, y: C.y, z: C.z + 4 });
+      await fixa(a);
+      await clica(30);
+      check("com a mira baixa ainda acerta quem está à frente", perdeu(a) > 0, `${perdeu(a)}`);
+      await pronto("raio");
+      await T.olha({ x: C.x, y: C.y, z: C.z + 4 });
+      await clica(6);
+      check("olhando um bloco, sem inimigo, não dispara", getRT(p).st >= maxSt(getData(p)), `${getRT(p).st}`);
+
       // ---- serpente de fogo ----
       await pronto("fogo");
       a = await poeAlvo(0, 2.5);

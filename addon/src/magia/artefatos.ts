@@ -43,19 +43,16 @@ const SEGURA = 16; // 0,8 s
 /** maestria: acertos para valer um ponto, e quanto um mesmo inimigo comum ensina (bem menos que uma magia) */
 const ACERTOS_POR_PONTO = 8;
 const PONTOS_POR_INIMIGO = 2;
-const ALTURA_EFEITO = 1;
+/** o desenho nasce com a base no chão e à frente do corpo: com isto ele alcança o mesmo que o dano */
+const FRENTE_EFEITO = 1.75;
 
 // ---------------- efeitos ----------------
-// Os nomes art_* são desenhados em outra frente (gen_vfx.py): quando entrarem em vfx_dados.ts, tirar estes casts.
-/* eslint-disable @typescript-eslint/no-explicit-any */
-const desenho = (dim: Dimension, el: ElementoArtefato, pos: Vector3, dir: Vector3) => vfx(dim, `art_${el}` as any, pos, dir);
+const desenho = (dim: Dimension, el: ElementoArtefato, pos: Vector3, dir: Vector3) => vfx(dim, `art_${el}`, pos, dir);
 function desenhoVoa(dim: Dimension, el: ElementoArtefato, de: Vector3, ate: Vector3) {
-  try {
-    voa(dim, `art_${el}` as any, de, ate);
-  } catch {} // sem o desenho, o rastro de partículas basta
+  voa(dim, `art_${el}`, de, ate);
 }
 /** blocos por tick do desenho que voa, para o dano andar junto dele */
-const velocidade = (el: ElementoArtefato) => ((VFX_VOO as Record<string, number>)[`art_${el}`] ?? 28) / 20;
+const velocidade = (el: ElementoArtefato) => VFX_VOO[`art_${el}`] / 20;
 
 // ---------------- quem pode ----------------
 /** o que a mão principal precisa ter; varinhas entram aqui na versão seguinte */
@@ -144,8 +141,20 @@ function acertou(p: Player, el: ElementoArtefato, alvo: Entity, mana: number) {
 }
 
 // ---------------- projétil ----------------
-function atira(p: Player, a: Artefato): boolean {
-  const dir = aimDir(p);
+/** sem trava, quem está bem na frente recebe o tiro mesmo com a câmera um pouco baixa ou alta */
+function naLinha(p: Player): Entity | undefined {
+  const v = p.getViewDirection();
+  const dir = norm({ x: v.x, y: 0, z: v.z });
+  const de = p.getHeadLocation();
+  return enemiesNear(p.dimension, p.location, ALCANCE_TIRO)
+    .filter(living)
+    .map((e) => ({ e, m: medida(p.location, dir, e) }))
+    .filter(({ e, m }) => m.frente > 0 && m.lado <= 0.8 + m.folga + m.dist * 0.05 && m.alto <= 1 + m.dist * 0.6 && alcanca(p.dimension, de, e))
+    .sort((x, y) => x.m.dist - y.m.dist)[0]?.e;
+}
+function atira(p: Player, a: Artefato, alvo?: Entity): boolean {
+  const olhos = p.getHeadLocation();
+  const dir = alvo ? norm(sub(up(alvo.location, 1), olhos)) : aimDir(p);
   const de = add(p.getHeadLocation(), mul(dir, 0.9));
   const vel = velocidade(a.el);
   let pago = false;
@@ -163,6 +172,7 @@ function atira(p: Player, a: Artefato): boolean {
       },
     },
     {
+      dir,
       vel,
       vida: Math.ceil(ALCANCE_TIRO / vel),
       rastro: (pos) => fx(p.dimension, "fendas:mote", pos, { color: cor, count: 2, speed: 0.2, size: 0.12 }),
@@ -291,11 +301,12 @@ function transforma(p: Player, a: Artefato, mira: Entity): boolean {
   if (!lugar) return false;
   const q = sub(mira.location, p.location);
   const dir = Math.hypot(q.x, q.z) > 0.1 ? norm({ x: q.x, y: 0, z: q.z }) : norm({ x: p.getViewDirection().x, y: 0, z: p.getViewDirection().z });
-  const efeito = desenho(p.dimension, a.el, up(p.location, ALTURA_EFEITO), dir);
+  const onde = () => add(p.location, mul(dir, FRENTE_EFEITO));
+  const efeito = desenho(p.dimension, a.el, onde(), dir);
   const f: Forma = { marca: marcaDe(p), passos: [], lugar, efeito };
   const vale = () => p.isValid && formas.get(p.id) === f && !lugar.parado() && living(p) && marcaDe(p) === f.marca;
   formas.set(p.id, f);
-  segue(efeito, () => (vale() ? { pos: up(p.location, ALTURA_EFEITO), dir } : undefined));
+  segue(efeito, () => (vale() ? { pos: onde(), dir } : undefined));
   prop(p, "fendas:artefato_some", true);
   f.passos.push(
     system.runTimeout(() => {
@@ -338,10 +349,11 @@ function ataca(p: Player) {
   const a = naMao(p);
   if (!a || now() < (livre.get(p.id) ?? 0)) return;
   const { perto, travado } = presa(p, a);
+  const longe = perto || travado ? undefined : naLinha(p);
   // sem inimigo e olhando um bloco ao alcance da mão: está quebrando, não atacando
-  if (!perto && !travado && p.getBlockFromViewDirection({ maxDistance: 6 })) return;
+  if (!perto && !travado && !longe && p.getBlockFromViewDirection({ maxDistance: 6 })) return;
   viraParaAlvo(p);
-  if (!(perto ? transforma(p, a, perto) : atira(p, a))) return;
+  if (!(perto ? transforma(p, a, perto) : atira(p, a, longe))) return;
   spendSt(p, COST.light);
   livre.set(p.id, now() + (perto ? RITMO_FORMA : RITMO_TIRO));
 }

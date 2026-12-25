@@ -150,12 +150,12 @@ export function alcanca(dim: Dimension, de: Vector3, alvo: Entity): boolean {
 }
 
 // ---------------- projétil ----------------
-export function projetil(p: Player, g: Golpe, o: { vel?: number; vida?: number; raio?: number; atravessa?: boolean; rastro: (pos: Vector3, dir: Vector3, idade: number) => void; fim?: (pos: Vector3) => void }): boolean {
+export function projetil(p: Player, g: Golpe, o: { dir?: Vector3; vel?: number; vida?: number; raio?: number; atravessa?: boolean; rastro: (pos: Vector3, dir: Vector3, idade: number) => void; fim?: (pos: Vector3) => void }): boolean {
   const vida = o.vida ?? 24;
   const lugar = reserva(p, vida + 1);
   if (!lugar) return false;
   const dim = p.dimension;
-  const dir = aimDir(p);
+  const dir = o.dir ?? aimDir(p);
   launch({
     dim,
     pos: add(p.getHeadLocation(), mul(dir, 0.9)),

@@ -55,6 +55,8 @@ def pairar(el, k):
     s = f"variable.fendas_art * {ESCALA[el]}"
     return {"loop": True, "bones": {f"art_{el}_ancora": {
         "position": [f"math.sin(query.life_time * 55.0 + {k * 40}) * 0.4", f"math.sin(query.life_time * 105.0) * 0.8", 0],
+        # a câmera fica atrás: o olho vigia as costas do dono, senão só se veria a pedra
+        **({"rotation": [0, "180.0 + math.sin(query.life_time * 40.0) * 32.0", 0]} if el == "sombra" else {}),
         "scale": [s, s, s]}}}
 
 
