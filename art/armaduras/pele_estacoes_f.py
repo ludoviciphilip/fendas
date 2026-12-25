@@ -298,6 +298,8 @@ def monta(A):
         for pts, e in (([(2.6, 6.0), (4.4, 3.4), (4.6, .9)], (.75, .55)), ([(4.4, 3.4), (7.0, 2.4), (8.4, .7)], (.55, .45)),
                        ([(6.0, 5.4), (7.8, 3.8), (9.6, 3.4)], (.55, .4))):
             galho(A, "calca", osso, [(s * x, y, zf(y)) for x, y in pts], e)
+    for s, osso in ((-1, "saia_r"), (1, "saia_l")):                      # e dois que sobem por trás
+        galho(A, "calca", osso, [(s * 1.6, 6.4, -zf(6.4) + .2), (s * 4.6, 3.0, -zf(3.0) + .2), (s * 7.4, .9, -zf(.9) + .2)], (.75, .55))
     # ---- sapatos de casca
     p("bota", "rightLeg", (-4.3, .1, -2.5), (-.25, 4.0, 2.5), casca(5))
     p("bota", "rightLeg", (-4.5, 3.4, -2.7), (-.2, 4.6, 2.7), manto_de_folhas(TERRA, 163, 1.0, 1.7, 1.3, "3a1a0c"))
