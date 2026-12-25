@@ -464,7 +464,9 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 - [ ] Rei Sitiado de novo com a vida cheia: quantos golpes aguenta com ferro e com diamante.
 - [ ] Morrer para o Rei Sitiado no castelo: ele some e reaparece com a vida cheia quando alguém volta à arena.
 
-## 0.15.6 (só valem depois de publicada)
+## 0.15.6 (publicada em 25/12 às 07:30)
+- [ ] Estandarte da alabarda: a bandeira aparece por 10 s e protege quem está perto. Estava quebrado desde a 0.14.
+- [ ] Teimosia da espadona: cada golpe levado fortalece o próximo. Estava quebrada desde a 0.14.
 - [ ] Rajada de Fogo, Jato Glacial, Corrente de Raios e Maré andando, correndo e girando a câmera: o jato sai do corpo e não fica para trás. Usar uma câmera do Fendas; na câmera padrão continua o jeito antigo.
 - [ ] Os quatro jatos olhando para cima e para baixo, e com a mira travada.
 - [ ] Vencer uma área: o aviso de que ela poderá ser refeita aparece inteiro, em linhas.

@@ -94,6 +94,7 @@ async function run() {
         defineNivel(p, "lanca_gelo", n);
         const e = await T.alvo(0, 6);
         await wait(5);
+        await T.olha(e); // sem mirar, a lança às vezes passava ao lado e media zero
         const h = health(e)!, v = h.currentValue;
         await lanca("lanca_gelo");
         await wait(14);
