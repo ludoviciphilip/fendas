@@ -6,6 +6,14 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 ## 0. Antes de tudo
 - [ ] Entrar no servidor com a conta logada. Se a interface parecer velha, abrir o Diário uma vez.
 
+## Magia: correções do teste de 25/12
+- [ ] Arma Mudada e encantamentos: a chama anda colada na lâmina, correndo, atacando e trocando de arma? (some na hora ao guardar)
+- [ ] Bênçãos: o sinal em você e no amigo (espadinhas, escudos, coroa de luz), o lampejo quando age, o aviso e a contagem no alto da tela.
+- [ ] Erguer Ossos em encosta, neve e laje: nasce em pé.
+- [ ] Transmutar com o cajado em qualquer mão, na câmera do jogo e nas de 3ª pessoa: copia o bloco que você acha que está olhando?
+- [ ] Voo: aura, fitas, salto, rastro no rápido, brilho ao pairar, poeira ao pousar. Asas do Mudapele: brilho nas pontas.
+- [ ] Mão de Mana: atacar arremessa sem erro.
+
 ## 0b. 0.13.48: Rei, mira e armas novas
 - [ ] Rei, fase 3: ao matar um guarda a mira volta para o Rei; a troca de alvo ficou rápida o bastante? (Os golpes dele não mudaram: Luis venceu em 23/12 na 0.13.47 e pediu para não facilitar.)
 - [ ] Atacar forte várias vezes seguidas não solta mais a mira; dois toques limpos no agachar soltam.

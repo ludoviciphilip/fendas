@@ -1,4 +1,5 @@
 import { HudElement, HudVisibility, Player, world } from "@minecraft/server";
+import { estadoHud } from "./estado_hud";
 import { getData } from "../core/data";
 import { ganhoXp, getRT, levelCap, maxMp, maxSt, exhausted, xpToNext } from "../combat/state";
 import { selectedFor } from "../classes/abilities";
@@ -67,6 +68,7 @@ export function buildHudString(p: Player): string | undefined {
     resto += G.ocFull.repeat(n) + G.ocEmpty.repeat(5 - n) + " ";
   }
   if (t < r.beastUntil) resto += `${G.beast}§2Fera `;
+  for (const linha of estadoHud) resto += linha(p);
   const lt = lockTarget(p);
   if (lt)
     try {

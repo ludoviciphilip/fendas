@@ -9,6 +9,7 @@ import { ABILITIES, abilitiesFor } from "../classes/abilities";
 import { getRT, maxMp, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { health, living, log } from "../core/util";
+import { VOO as VOO_CAMADA } from "../core/camadas";
 import { CUSTO, arremessa, realidadeTeste as R } from "../magia/realidade";
 import { sustentando } from "../magia/sustenta";
 import { withArea } from "../realm/arquipelago";
@@ -170,6 +171,9 @@ async function run() {
       await wait(10);
       const h0 = health(inimigo)!.currentValue;
       check("mão: o ataque arremessa", arremessa(p));
+      check("mão: o clique não mexe no mundo na hora (vem de dentro do evento de dano)", R.maos.has(p.id));
+      await wait(2);
+      check("mão: logo depois a mão está vazia", !R.maos.has(p.id));
       await wait(50);
       check("mão: o impacto fere o inimigo", !inimigo.isValid || health(inimigo)!.currentValue < h0, inimigo.isValid ? `${h0} -> ${health(inimigo)!.currentValue}` : "morreu");
       if (inimigo.isValid) inimigo.remove();
@@ -253,6 +257,7 @@ async function run() {
       await wait(30);
       voo(0);
       check("voo: sobe", p.location.y - Y > 3, `${(p.location.y - Y).toFixed(1)}`);
+      check("voo: a aura acende no corpo", Number(p.getProperty(VOO_CAMADA)) > 0, String(p.getProperty(VOO_CAMADA)));
       await wait(20);
       const parado = { ...p.location };
       await wait(20);
@@ -267,6 +272,7 @@ async function run() {
       r.mp = CUSTO.voar.base / 4;
       await wait(20);
       check("voo: acaba sem mana", !sustentando(p));
+      check("voo: a aura apaga", p.getProperty(VOO_CAMADA) === 0, String(p.getProperty(VOO_CAMADA)));
       await wait(200);
       check("voo: pousa vivo", living(p) && p.isOnGround && health(p)!.currentValue >= health(p)!.effectiveMax - 0.5);
       check("voo: sem mana tem preço", (r.cd.get("voar") ?? 0) > system.currentTick);

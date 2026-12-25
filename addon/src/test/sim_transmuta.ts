@@ -1,9 +1,10 @@
 /** Magia da 0.15: Transmutação e Adivinhação.
  *  scriptevent fendas:simtransmuta (SÓ no mundo de teste) */
-import { EnchantmentType, EquipmentSlot, ItemStack, system } from "@minecraft/server";
+import { BlockPermutation, EnchantmentType, EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
+import { AURA, valorDaAura } from "../core/camadas";
 import { camOcupada } from "../core/camera";
 import { getData } from "../core/data";
 import { dealDamage, distXZ, health, living, log } from "../core/util";
@@ -11,11 +12,46 @@ import { adivinhaTeste, destino, leitura } from "../magia/adivinhacao";
 import { conjuracaoDe } from "../magia/conjuracao";
 import { paraEfeitos } from "../magia/formas";
 import { ganchos } from "../magia/ganchos_adivinha";
-import { GRUPOS, POR_VEZ, rende, tipoMudado, transmutaTeste } from "../magia/transmutacao";
+import { GRUPOS, POR_VEZ, modeloOlhado, rende, tipoMudado, transmutaTeste } from "../magia/transmutacao";
 import { nomades } from "../quests/nomades";
 import { iniciar, provaTeste, zera } from "../races/provacoes";
 import { spawnMob } from "../realm/mobs";
 import { palco, wait } from "./sim_poderes_shadar";
+
+/**
+ * Procura um ciclo de ganho. Arestas [de, para, quantos saem por unidade]: as trocas da magia dentro de cada grupo e
+ * tudo o que o jogo converte entre os itens dos grupos (bancada, cortador, fornalha e minerar o bloco posto de volta).
+ * Relaxamento em logaritmo: se o melhor rendimento ainda cresce depois de N voltas, existe ciclo que rende.
+ */
+function ciclosComLucro(troca: number): string[] {
+  const m = (x: string) => "minecraft:" + x;
+  const A: [string, string, number][] = [];
+  for (const g of GRUPOS) for (const a of g) for (const b of g) if (a !== b) A.push([a, b, troca]);
+  for (const g of GRUPOS[0]) A.push([g, g.replace("_log", "_planks"), 4]);
+  for (const [de, para, n] of [
+    ["cobblestone", "stone", 1], ["stone", "cobblestone", 1], ["stone", "smooth_stone", 1], ["cobbled_deepslate", "deepslate", 1], ["deepslate", "cobbled_deepslate", 1],
+    ["andesite", "polished_andesite", 1], ["diorite", "polished_diorite", 1], ["granite", "polished_granite", 1], ["cobbled_deepslate", "polished_deepslate", 1],
+    ["tuff", "polished_tuff", 1], ["tuff", "tuff_bricks", 1], ["polished_tuff", "tuff_bricks", 1], ["stone", "stone_bricks", 1], ["polished_deepslate", "deepslate_bricks", 1],
+    ["cobblestone", "andesite", 1], ["diorite", "andesite", 1], ["diorite", "granite", 1], ["cobblestone", "diorite", 1], ["dirt", "mud", 1], ["sand", "sandstone", 0.25], ["red_sand", "red_sandstone", 0.25], ["sandstone", "smooth_sandstone", 1], ["red_sandstone", "smooth_red_sandstone", 1],
+  ] as const) A.push([m(de), m(para), n]);
+  for (const c of GRUPOS[GRUPOS.length - 2]) if (!c.endsWith("hardened_clay")) A.push([m("hardened_clay"), c, 1]);
+  for (const c of GRUPOS[GRUPOS.length - 1]) if (!c.endsWith("white_wool")) A.push([m("white_wool"), c, 1]);
+  const melhor = new Map<string, number>();
+  const n = GRUPOS.flat().length;
+  let subiu: string[] = [];
+  for (let k = 0; k <= n; k++) {
+    subiu = [];
+    for (const [a, b, q] of A) {
+      const v = (melhor.get(a) ?? 0) + Math.log(q);
+      if (v > (melhor.get(b) ?? 0) + 1e-9) {
+        melhor.set(b, v);
+        subiu.push(b);
+      }
+    }
+    if (!subiu.length) break;
+  }
+  return [...new Set(subiu)];
+}
 
 const MAGIAS = ["trocar_material", "pele_pedra", "arma_mudada", "fio_destino", "olho_distante", "ler_inimigo"];
 /** o que nunca pode entrar nem sair de uma troca */
@@ -81,33 +117,56 @@ async function run() {
     try {
       await T.poe(amigo, -12, -12);
 
-      // ---- a tabela: cada grupo é fechado e toda troca perde, então não existe ciclo que renda ----
+      // ---- a tabela: nenhum ciclo rende, nem passando por bancada, fornalha, cortador ou picareta ----
       const todos = GRUPOS.flat();
       check("troca: nenhum item em dois grupos", new Set(todos).size === todos.length);
       check("troca: nada raro, metal ou moeda", !todos.some((i) => PROIBIDO.test(i)), todos.filter((i) => PROIBIDO.test(i)).join(","));
-      let perde = true;
-      for (let n = 1; n <= 64; n++) if (rende(Math.min(n, POR_VEZ)) >= Math.min(n, POR_VEZ)) perde = false;
-      check("troca: sempre sai menos do que entra", perde);
+      let maior = 0;
+      for (let n = 1; n <= 64; n++) maior = Math.max(maior, rende(Math.min(n, POR_VEZ)) / Math.min(n, POR_VEZ));
+      check("troca: sempre sai menos do que entra", maior < 1, maior.toFixed(2));
       check("troca: todos os itens existem", todos.every((i) => !!new ItemStack(i, 1)));
+      const lucro = ciclosComLucro(maior);
+      check("troca: nenhuma sequência de trocas e receitas devolve mais do que entrou", !lucro.length, lucro.join(","));
 
       // ---- trocar material ----
       await limpa();
       cajado();
-      inv.setItem(1, new ItemStack("minecraft:oak_log", 16));
+      inv.setItem(5, new ItemStack("minecraft:oak_log", 16));
       await poeModelo("minecraft:spruce_log");
       let gasto = await lanca("trocar_material");
-      check("troca: 16 toras viram 12 de outra", inv.getItem(1)?.typeId === "minecraft:spruce_log" && inv.getItem(1)?.amount === 12, `${inv.getItem(1)?.typeId} ${inv.getItem(1)?.amount}`);
+      check("troca: a pilha pode estar em qualquer lugar da barra", inv.getItem(5)?.typeId === "minecraft:spruce_log" && inv.getItem(5)?.amount === 12, `${inv.getItem(5)?.typeId} ${inv.getItem(5)?.amount}`);
       check("troca: cobra mana", gasto > 5, gasto.toFixed(1));
 
       inv.clearAll();
-      cajado();
-      inv.setItem(1, new ItemStack("minecraft:oak_log", 40));
+      p.selectedSlotIndex = 0;
+      eq().setEquipment(EquipmentSlot.Mainhand, undefined);
+      eq().setEquipment(EquipmentSlot.Offhand, new ItemStack("fendas:cajado_aprendiz", 1));
+      inv.setItem(20, new ItemStack("minecraft:oak_planks", 40));
+      await poeModelo("minecraft:birch_planks");
       await lanca("trocar_material");
-      check("troca: pilha grande troca só um punhado e guarda o resto", total("minecraft:oak_log") === 40 - POR_VEZ && total("minecraft:spruce_log") === rende(POR_VEZ), `${total("minecraft:oak_log")} ${total("minecraft:spruce_log")}`);
+      check("troca: com o cajado na outra mão, da mochila, só um punhado", total("minecraft:oak_planks") === 40 - POR_VEZ && total("minecraft:birch_planks") === rende(POR_VEZ), `${total("minecraft:oak_planks")} ${total("minecraft:birch_planks")}`);
+
+      inv.clearAll();
+      cajado();
+      inv.setItem(20, new ItemStack("minecraft:andesite", 8));
+      inv.setItem(2, new ItemStack("minecraft:granite", 8));
+      await poeModelo("minecraft:tuff");
+      await lanca("trocar_material");
+      check("troca: a barra vem primeiro", inv.getItem(20)?.amount === 8 && total("minecraft:granite") === 0, `${inv.getItem(20)?.amount} ${total("minecraft:granite")}`);
+
+      inv.clearAll();
+      cajado();
+      inv.setItem(1, new ItemStack("minecraft:oak_log", 8));
+      await poeModelo("minecraft:spruce_log");
+      const cima = dim.getBlock({ x: modelo.x, y: modelo.y + 1, z: modelo.z })!;
+      cima.setPermutation(BlockPermutation.resolve("minecraft:snow_layer", { height: 1 }));
+      await T.olha({ x: modelo.x + 0.5, y: modelo.y + 1.1, z: modelo.z + 0.5 });
+      check("troca: neve em cima não atrapalha a mira", modeloOlhado(p) === "minecraft:spruce_log", String(modeloOlhado(p)));
+      cima.setType("minecraft:air");
 
       await poeModelo("minecraft:sand");
       gasto = await lanca("trocar_material");
-      check("troca: outro grupo é recusado, sem custo", total("minecraft:oak_log") === 24 && gasto < 1, gasto.toFixed(1));
+      check("troca: sem pilha do mesmo grupo, recusa sem custo", total("minecraft:oak_log") === 8 && gasto < 1, gasto.toFixed(1));
       const nomeada = new ItemStack("minecraft:oak_log", 8);
       nomeada.nameTag = "Lembrança";
       for (const [nome, item] of [
@@ -161,6 +220,7 @@ async function run() {
       const normal = await T.fere(bandido, p, 20);
       await lanca("arma_mudada", 6, "arma");
       check("arma: ganha fogo", tipoMudado(p) === "fogo", String(tipoMudado(p)));
+      check("arma: o fogo é a camada presa na mão", p.getProperty(AURA) === valorDaAura("fogo", "minecraft:iron_sword"), String(p.getProperty(AURA)));
       const comFogo = await T.fere(bandido, p, 20);
       check("arma: fere mais quem é fraco a fogo", comFogo > normal * 1.15, `${normal.toFixed(2)} -> ${comFogo.toFixed(2)}`);
       await lanca("arma_mudada", 6, "arma");
@@ -169,6 +229,8 @@ async function run() {
       check("arma: o item não muda", na.typeId === "minecraft:iron_sword" && !na.getLore().length && !na.nameTag && na.getComponent("minecraft:enchantable")!.getEnchantments().length === 1);
       p.selectedSlotIndex = 3;
       check("arma: outro espaço da barra não herda", tipoMudado(p) === undefined);
+      await wait(3);
+      check("arma: a luz some ao trocar de espaço", p.getProperty(AURA) === 0, String(p.getProperty(AURA)));
       p.selectedSlotIndex = 0;
       eq().setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_axe", 1));
       check("arma: outra arma não herda", tipoMudado(p) === undefined);

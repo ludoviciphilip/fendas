@@ -1,6 +1,6 @@
 // ======================= ARMAS VIVAS (v0.6) =======================
 // 1) postura por arma: espada/machado/maça no ombro fora de combate, guarda em combate; lança/tridente em pé.
-// 2) aura de encantamento seguindo a lâmina (chamas, faíscas arcanas, luz sagrada...), estilo Elden Ring.
+// 2) aura de encantamento na lâmina: o script só liga a camada do jogador (scripts/gen_aura.py).
 // A posição da lâmina vem de blade_paths.ts (gerado a partir das próprias animações).
 import { Dimension, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { COL, FxOpts, RGBA, basisFromYaw, fx, fxFor, now } from "../core/util";
@@ -14,7 +14,9 @@ import { TIROS, mirando } from "./tiro_dados";
 import { lockTarget } from "./lockon";
 import { ASSINATURA } from "./assinatura";
 import { getCameraMode } from "../core/camera";
-import { Estilo, auraNaArma, encantosDe, startEncantos, tiraAura } from "./encantos";
+import { Estilo, encantosDe, startEncantos, visual } from "./encantos";
+import { tipoDaMao } from "./combat";
+import { AURA, camada, valorDaAura } from "../core/camadas";
 import { setWeaponLight } from "../core/light";
 
 export const PFX: Record<string, string> = { sword: "s", dagger: "d", halberd: "h", axe: "a", mace: "m", katana: "k", greatsword: "gs", shortsword: "ss", hatchet: "hx", gauntlet: "gl", spear: "sp", trident: "tr", fists: "f", bow: "ar", gun: "g" };
@@ -112,6 +114,7 @@ function familyOf(item: ItemStack | undefined): string | undefined {
   return k || undefined; // blocos e ferramentas: postura vanilla
 }
 
+const DA_MUDADA: Partial<Record<string, Estilo>> = { fogo: "fogo", gelo: "gelo", tempestade: "raio" };
 const LIGHT_BY_STYLE: Record<string, number> = { fogo: 12, sagrado: 11, raio: 9, arcano: 8, gelo: 7, agua: 6, veneno: 6, sorte: 5 };
 export function startWeaponFx() {
   startEncantos();
@@ -165,38 +168,26 @@ export function startWeaponFx() {
       if (t % 40 === 0) syncRaceProp(p);
       // v0.8: aura da raça (sutil, nos pés/corpo; todos veem)
       if (t % 6 === 0) raceAura(p);
-      // aura do encantamento (encantos.ts) e da arma especial
-      if (t % 2 !== 0) continue;
+      // aura do encantamento ou da Arma Mudada: camada no jogador, presa ao osso da mão (todo tick, para sumir na hora)
       const ass = ASSINATURA[main?.typeId ?? ""];
-      const e = !fam || fam === "fists" || ass ? undefined : encantosDe(main)[0];
+      const mudada = tipoDaMao.f?.(p);
+      const estilo = mudada ? DA_MUDADA[mudada] : !fam || fam === "fists" || ass ? undefined : encantosDe(main)[0]?.estilo;
+      camada(p, AURA, visual.ligado ? valorDaAura(estilo, main?.typeId) : 0);
+      // a arma especial mantém o efeito próprio, em partículas
+      if (!ass || mudada || t % 6 !== 0) continue;
       const a = actNow.get(p.id);
-      const hold = holdNow.get(p.id) ?? "";
-      const moving = !!a && t < a.until; // durante o golpe quem desenha é o corte (cortaOAr)
-      const cru = e || ass ? bladeNow(p, hold) : undefined;
-      // o dono em 1ª pessoa não vê a aura: ela taparia a visão
-      const ownerSees = getCameraMode(p) !== "vanilla";
-      if (!e || moving || !ownerSees || (!cru && fam !== "bow" && fam !== "gun")) tiraAura(p);
-      if (moving || (!e && !ass) || (!cru && fam !== "bow" && fam !== "gun")) continue;
+      if (a && t < a.until) continue; // durante o golpe quem desenha é o corte (cortaOAr)
+      const cru = bladeNow(p, holdNow.get(p.id) ?? "");
+      if (!cru && fam !== "bow" && fam !== "gun") continue;
       const yaw = corpo.get(p.id);
       // sem trajetória (arco comum): um tufo na altura da mão
       const bl = cru ? naMedida(cru, main?.typeId) : [0.35, 0.8, 0.35, 0.35, 1.3, 0.35];
       const base = relToWorld(p, bl, 0, yaw);
       const tip = relToWorld(p, bl, 3, yaw);
-      const em = (f: number) => ({ x: base.x + (tip.x - base.x) * f, y: base.y + (tip.y - base.y) * f, z: base.z + (tip.z - base.z) * f });
-      const draw: Draw = ownerSees ? drawIn(p.dimension) : drawFor(p.dimension.getPlayers({ location: p.location, maxDistance: 48 }).filter((v) => v.id !== p.id));
-      if (ass && t % 6 === 0) ass.aura(draw, em(0.3 + Math.random() * 0.7));
-      if (!e) continue;
-      if (!ownerSees) {
-        // malha não se esconde de um jogador só: aqui os outros veem um ponto na cor do encantamento
-        if (t % 8 === 0) draw("fendas:mote", em(0.3 + Math.random() * 0.7), { color: CORES[e.estilo], count: 1, size: 0.06, speed: 0.15, life: 0.4 });
-      } else if (fam === "gauntlet") {
-        // luvas: um tufo em cada punho, sem lâmina
-        for (const [chave, lado] of [["a", 1], ["b", -1]] as [string, number][]) {
-          const m = relToWorld(p, [bl[0] * lado, bl[1], bl[2]], 0, yaw);
-          auraNaArma(p, chave, e, { x: m.x, y: m.y - 0.2, z: m.z }, { x: m.x, y: m.y + 0.25, z: m.z }, 0.45);
-        }
-      } else if (fam === "bow" || fam === "gun") auraNaArma(p, "a", e, base, { x: base.x, y: base.y + 0.55, z: base.z }, 0.55);
-      else auraNaArma(p, "a", e, em(0.18), em(1.08));
+      const f = 0.3 + Math.random() * 0.7;
+      // o dono em 1ª pessoa não vê: taparia a visão
+      const draw: Draw = getCameraMode(p) !== "vanilla" ? drawIn(p.dimension) : drawFor(p.dimension.getPlayers({ location: p.location, maxDistance: 48 }).filter((v) => v.id !== p.id));
+      ass.aura(draw, { x: base.x + (tip.x - base.x) * f, y: base.y + (tip.y - base.y) * f, z: base.z + (tip.z - base.z) * f });
     }
   }, 1);
   world.afterEvents.playerLeave.subscribe((ev) => {

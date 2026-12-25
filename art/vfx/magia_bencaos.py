@@ -317,13 +317,13 @@ def efeitos(V):
     # ---- bênçãos ----
     espadas = []
     for i in range(3):
-        espadas += [K.osso(f"b{i}", "raiz", (0, 0, 0), (0, i * 120 + 60, 0)), K.placa(f"e{i}", 14, 28, (0, 0), (40, 80), (0, 0, -13), 0, f"b{i}")]
-    E["mg_forca"] = dict(quadros=forca(K), tam=(40, 80), dura=30, bones=[R] + espadas, anim={"raiz": V.giro(150)})
+        espadas += [K.osso(f"b{i}", "raiz", (0, 0, 0), (0, i * 120 + 60, 0)), K.placa(f"e{i}", 22, 44, (0, 0), (40, 80), (0, 0, -17), 0, f"b{i}")]
+    E["mg_forca"] = dict(quadros=forca(K), tam=(40, 80), dura=42, bones=[R] + espadas, anim={"raiz": V.giro(150)})
     broqueis, anim = [], {"raiz": V.giro(110)}
     for i in range(3):
-        broqueis += [K.osso(f"b{i}", "raiz", (0, 0, 0), (0, i * 120, 0)), K.placa(f"e{i}", 10, 14, (0, 0), (40, 56), (0, 8, -11), 0, f"b{i}")]
-        anim[f"e{i}"] = {"position": [0, 0, "math.lerp(-12.0, 1.5, math.min(1.0, query.life_time / 0.45))"]}
-    E["mg_amparo"] = dict(quadros=escudo(K), tam=(40, 56), dura=34, bones=[R] + broqueis, anim=anim)
+        broqueis += [K.osso(f"b{i}", "raiz", (0, 0, 0), (0, i * 120, 0)), K.placa(f"e{i}", 17, 24, (0, 0), (40, 56), (0, 7, -15), 0, f"b{i}")]
+        anim[f"e{i}"] = {"position": [0, 0, "math.lerp(-16.0, 1.5, math.min(1.0, query.life_time / 0.45))"]}
+    E["mg_amparo"] = dict(quadros=escudo(K), tam=(40, 56), dura=46, bones=[R] + broqueis, anim=anim)
 
     # vigília: as asas nascem nas costas de quem foi salvo (+z é atrás)
     asas = [R]
