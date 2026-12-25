@@ -18,6 +18,8 @@ export interface Feixe {
   /** perto de 1; a diferença entre os dois lados decide a velocidade */
   forca: number;
   inimigo: boolean;
+  /** atributo do mago; só conta quando os dois lados são jogadores (o duelo contra chefe não muda) */
+  fator?: number;
   /** folga a mais para quem mira nele: um chefe é largo e alto, e acertar o corpo já basta */
   porte?: number;
   fim: (venceu: boolean, rival: Feixe) => void;
@@ -100,7 +102,9 @@ function passo() {
       continue;
     }
     d.t++;
-    d.onde += (PASSO * (a.forca - b.forca)) / Math.max(0.1, a.forca + b.forca);
+    const entre = !a.inimigo && !b.inimigo;
+    const fa = a.forca * ((entre && a.fator) || 1), fb = b.forca * ((entre && b.fator) || 1);
+    d.onde += (PASSO * (fa - fb)) / Math.max(0.1, fa + fb);
     const q = ponto(d)!;
     if (d.t % 3 === 0) fx(a.dim, "fendas:burst", q, { color: BRANCO, count: 8, speed: 4, size: 0.09 });
     if (d.t % 8 === 1) {

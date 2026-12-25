@@ -2,7 +2,7 @@
  * Magias contínuas de elemento: saem enquanto houver mana, seguem a mira e param ao usar de novo, com golpe ou esquiva.
  * O dano vem a cada 12 ticks: até o décimo o jogo descarta um golpe igual ao anterior.
  */
-import { Entity, Player, Vector3, system } from "@minecraft/server";
+import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, enemiesAlong, eyeRay, overchargeMult, potencia, rayReach } from "../classes/abilities";
 import { aimDir, lockTarget } from "../combat/lockon";
@@ -10,8 +10,9 @@ import { JORRO, camada } from "../core/camadas";
 import { getCameraMode } from "../core/camera";
 import { flash, lightAt } from "../core/light";
 import type { Vfx } from "../core/vfx";
-import { add, alive, enemiesNear, living, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
-import { getRT, maxMp } from "../combat/state";
+import { add, alive, dealDamage, enemiesNear, living, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
+import { getRT, maxMp, total } from "../combat/state";
+import { PVP, podeFerir } from "../combat/pvp";
 import { getData } from "../core/data";
 import { ajusteDe } from "./ajustes";
 import { encerraSustentada, sustenta } from "./conjuracao";
@@ -68,10 +69,17 @@ function veste(p: Player, arte: Vfx, dir: Vector3, longe: number, ditada: boolea
 
 /** duelo: maestria e mana que resta. De mana cheia vence o Guardião; quase sem mana, perde */
 const forcaNoDuelo = (p: Player, id: string) => ajusteDe(p, id).poder * (0.7 + (0.6 * getRT(p).mp) / Math.max(1, maxMp(getData(p))));
+/** entre jogadores, o maior entre Intelecto e Fé pesa: +1,2% por ponto acima de 10, até +35% */
+export const fatorNoDuelo = (p: Player) => {
+  const d = getData(p);
+  return 1 + Math.min(0.35, Math.max(0, Math.max(total(d, "int"), total(d, "fe")) - 10) * 0.012);
+};
 function fimDoDuelo(p: Player, venceu: boolean, rival: Feixe) {
   if (!p.isValid) return;
   if (!venceu) {
     encerraSustentada(p, "golpe");
+    const v = rival.inimigo ? undefined : world.getEntity(rival.chave);
+    if (v && podeFerir(v, p)) dealDamage(p, PVP.dueloDano, v, "magic", "arcano");
     const d = norm({ ...sub(p.location, rival.boca), y: 0 });
     p.applyKnockback({ x: d.x * 1.2, z: d.z * 1.2 }, 0.3);
   }
@@ -99,7 +107,7 @@ function jorra(p: Player, id: string, c: Continua): boolean {
         longe = Math.hypot(v.x, v.y, v.z);
         dir = norm(v);
       } else longe = Math.max(1, rayReach(q, boca, dir, c.alcance));
-      const choque = marca({ chave: q.id, dim, boca, dir, longe: c.alcance, forca: forcaNoDuelo(q, id), inimigo: false, fim: (v, r) => fimDoDuelo(q, v, r) });
+      const choque = marca({ chave: q.id, dim, boca, dir, longe: c.alcance, forca: forcaNoDuelo(q, id), fator: fatorNoDuelo(q), inimigo: false, fim: (v, r) => fimDoDuelo(q, v, r) });
       if (choque) {
         const v = sub(choque, boca);
         longe = Math.max(0.5, Math.hypot(v.x, v.y, v.z));
@@ -149,7 +157,7 @@ const RAJADA: Continua = {
   gesto: "conj_sopro",
   som: ["mob.blaze.breathe", 0.8],
   fere: ({ p, boca, dir, longe, dano }) => {
-    for (const e of enemiesNear(p.dimension, boca, longe + 1)) {
+    for (const e of enemiesNear(p.dimension, boca, longe + 1, p)) {
       const q = sub(up(e.location, 0.9), boca);
       const d = Math.hypot(q.x, q.y, q.z) || 1;
       if (d > longe + 0.8 || (d > 1.5 && (q.x * dir.x + q.y * dir.y + q.z * dir.z) / d < RAJADA_ABERTURA) || !alcanca(p.dimension, boca, e)) continue;
@@ -174,7 +182,7 @@ const JATO: Continua = {
   fere: ({ p, boca, dir, longe, dano }) => {
     let marcas = frio.get(p.id);
     if (!marcas) frio.set(p.id, (marcas = new Map()));
-    for (const e of enemiesAlong(p.dimension, boca, dir, longe, 0.9)) {
+    for (const e of enemiesAlong(p.dimension, boca, dir, longe, 0.9, p)) {
       const antes = marcas.get(e.id);
       const n = antes && now() - antes.t <= PASSO_DANO * 2 ? antes.n + 1 : 1;
       toca(p, e, { dominio: "gelo", miudo: true, dano });
@@ -209,7 +217,7 @@ function alvoDaCorrente(p: Player, boca: Vector3): Entity | undefined {
   const novo =
     mira && alinhado(mira) > 0.6
       ? mira
-      : enemiesNear(p.dimension, boca, CORRENTE_ALCANCE)
+      : enemiesNear(p.dimension, boca, CORRENTE_ALCANCE, p)
           .filter((e) => living(e))
           .map((e) => ({ e, a: alinhado(e) }))
           .filter((x) => x.a > 0.9)
@@ -239,7 +247,7 @@ const CORRENTE: Continua = {
     solto(dim, "mg_choque", alvo.location);
     const pegos = new Set([alvo.id]);
     for (let i = 0; i < CORRENTE_SALTOS; i++) {
-      const perto = enemiesNear(dim, de, 6)
+      const perto = enemiesNear(dim, de, 6, p)
         .filter((e) => !pegos.has(e.id) && living(e) && alcanca(dim, de, e))
         .sort((a, b) => Math.hypot(a.location.x - de.x, a.location.z - de.z) - Math.hypot(b.location.x - de.x, b.location.z - de.z))[0];
       if (!perto) break;
@@ -261,7 +269,7 @@ const MARE: Continua = {
   gesto: "conj_onda",
   som: ["random.splash", 0.8],
   fere: ({ p, boca, dir, longe, dano }) => {
-    for (const e of enemiesAlong(p.dimension, boca, dir, longe, 1.8)) {
+    for (const e of enemiesAlong(p.dimension, boca, dir, longe, 1.8, p)) {
       toca(p, e, { dominio: "agua", miudo: true, dano, empurra: 0.9 }, boca);
       solto(p.dimension, "mg_jato_bate", e.location, 1.2);
     }
