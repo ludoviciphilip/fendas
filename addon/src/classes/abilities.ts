@@ -7,6 +7,7 @@ import {
   RGBA,
   add,
   alive,
+  dist,
   dealDamage,
   distXZ,
   enemiesNear,
@@ -405,12 +406,36 @@ def({
   },
 });
 
+/** ⚖ Maldição Definhante: alcance em volta do alvo e quantos ela pega */
+const MALDICAO_RAIO = 4;
+const MALDICAO_MAX = 6;
+const definhando = new Map<string, number>();
+/** marca o alvo e tira um pouco de vida por segundo; lançar de novo recomeça, não soma */
+function definha(p: Player, e: Entity, dura: number, golpe: number) {
+  const m = getMarks(e);
+  const dim = e.dimension;
+  m.cursedUntil = now() + dura;
+  m.cursedBy = p.id;
+  const coroa = solto(dim, "mg_maldito", up(e.getHeadLocation(), 0.1));
+  segue(coroa, () => (alive(e) ? up(e.getHeadLocation(), 0.1) : undefined), 22);
+  const id = e.id;
+  const fim = now() + dura;
+  const vez = system.runInterval(() => {
+    if (definhando.get(id) !== vez || !p.isValid || !alive(e) || now() > fim) {
+      system.clearRun(vez);
+      if (definhando.get(id) === vez) definhando.delete(id);
+      return;
+    }
+    dealDamage(e, golpe, p, "magic", "trevas", true);
+  }, 20);
+  definhando.set(id, vez);
+}
 def({
   id: "maldicao",
   name: "Maldição Definhante",
-  desc: "Por 8 segundos, o alvo definha e recebe 15% mais dano do grupo. Se morrer assim, explode em sombras.",
+  desc: "Amaldiçoa o alvo e quem estiver a até 4 blocos dele. Por 8 segundos, eles perdem vida e recebem 15% mais dano do grupo. Quem morrer assim explode em sombras.",
   mp: 25,
-  cd: 120,
+  cd: 50,
   cast: (p) => {
     const t = eyeRay(p, 16);
     if (!t) {
@@ -419,14 +444,14 @@ def({
     }
     anim(p, "cast_forward");
     const dim = p.dimension;
-    const m = getMarks(t);
     const dura = esticaRuim(p, 160);
-    m.cursedUntil = now() + dura;
-    m.cursedBy = p.id;
-    t.addEffect("wither", dura, { amplifier: 0 });
-    line(dim, "fendas:mote", p.getHeadLocation(), up(t.location, 1), 0.6, { color: COL.maldicao, size: 0.1, life: 0.5, speed: 0.1 });
-    const coroa = solto(dim, "mg_maldito", up(t.getHeadLocation(), 0.1));
-    segue(coroa, () => (alive(t) ? up(t.getHeadLocation(), 0.1) : undefined), 22);
+    const golpe = SKILLS.maldicao.base * P();
+    const centro = { ...t.location };
+    const perto = enemiesNear(dim, centro, MALDICAO_RAIO, p)
+      .filter((e) => e.id !== t.id && alive(e))
+      .sort((a, b) => dist(a.location, centro) - dist(b.location, centro));
+    line(dim, "fendas:mote", p.getHeadLocation(), up(centro, 1), 0.6, { color: COL.maldicao, size: 0.1, life: 0.5, speed: 0.1 });
+    for (const e of [t, ...perto].slice(0, MALDICAO_MAX)) definha(p, e, dura, golpe);
     sound(dim, "mob.wither.ambient", t.location, 0.4, 1.5);
     afterSpell(p);
     return true;

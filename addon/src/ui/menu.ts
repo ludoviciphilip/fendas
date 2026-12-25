@@ -39,7 +39,7 @@ import { repBar } from "../races/reputation";
 import { falta, poderesDe, trocaDeRaca } from "../races/poderes";
 import { nearbySites } from "../world/placement";
 import { maestriaMenu } from "./maestria";
-import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
+import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_EXTRA, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { VARINHAS } from "../magia/varinhas_dados";
 import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
 import { ARTEFATOS, CENTELHA, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
@@ -558,6 +558,7 @@ async function confirmaOrigem(p: Player, c: (typeof CLASSES)[number], changing: 
   if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
   setClass(p, c.id);
   learn(p, ORIGIN_SKILL[c.id]);
+  if (ORIGIN_EXTRA[c.id]) learn(p, ORIGIN_EXTRA[c.id]);
   if (!changing && !d.originKit) {
     d.originKit = true;
     markDirty(p);

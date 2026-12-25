@@ -18,6 +18,7 @@ const LORE_SKILL: Record<string, string> = {
   passo_sombrio: "A sua sombra chega primeiro. Você só a acompanha.",
   bosque: "A floresta não toma partido. Mas, se pedirem com educação, ela se inclina.",
   palma: "Os monges treinam batendo em sinos. O sino não quebra. O silêncio, sim.",
+  fogo_fatuo: "Não siga as luzes do brejo. Mande-as.",
   maldicao: "Não é ódio. É um nome dito devagar demais.",
   lanca_raios: "O trovão vem depois, para contar aos outros.",
   giro_lamina: "Cercado é só um nome para quem tem inimigos em todas as direções certas.",

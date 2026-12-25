@@ -1,0 +1,112 @@
+/** Começo de jogo (0.15.20): Bruxo, penas do mundo comum e mira pelo olhar. scriptevent fendas:siminicio (SÓ no mundo de teste) */
+import { Entity, EquipmentSlot, ItemStack, system } from "@minecraft/server";
+import { ORIGIN_EXTRA, canUse, migrate } from "../build/memory";
+import { ABILITIES } from "../classes/abilities";
+import { setClass } from "../combat/state";
+import { getMarks } from "../combat/combat";
+import { lockTarget, toggleLock } from "../combat/lockon";
+import { getRT, maxMp } from "../combat/state";
+import { getData } from "../core/data";
+import { log } from "../core/util";
+import { FATUO } from "../magia/fatuo";
+import { MOBS } from "../realm/mobs";
+import { palco, wait } from "./sim_poderes_shadar";
+
+async function run() {
+  await palco("inicio", "herdeiro", 10200, async (T) => {
+    const { check, p, amigo, C } = T;
+    const frente = () => T.olha({ x: C.x, y: C.y + 1.4, z: C.z + 12 });
+    const pronto = async () => {
+      T.limpa();
+      await T.poe(T.eu, 0, 0);
+      await T.poe(amigo, -12, -12);
+      if (lockTarget(p)) toggleLock(p);
+      p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:varinha_aprendiz", 1));
+      await frente();
+      await wait(6);
+      Object.assign(getRT(p), { mp: maxMp(getData(p)), exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0 });
+    };
+    type Alvo = { e: Entity; h: number };
+    const poe = async (x: number, z: number): Promise<Alvo> => {
+      const e = await T.alvo(x, z);
+      return { e, h: T.vida(e) };
+    };
+    const mede = (...L: Alvo[]) => L.forEach((a) => (a.h = T.vida(a.e)));
+    const perdeu = (a: Alvo) => a.h - T.vida(a.e);
+
+    // ---- Maldição em área ----
+    await pronto();
+    const a = await poe(0, 8), b = await poe(2.5, 9), c = await poe(0, 15);
+    await frente();
+    mede(a, b, c);
+    check("maldição: lança", !!ABILITIES.get("maldicao")!.cast(p));
+    await wait(2);
+    check("maldição: marca quem está perto e poupa longe", [a, b, c].map((x) => getMarks(x.e).cursedUntil > system.currentTick).join() === "true,true,false");
+    await wait(60);
+    const cedo = perdeu(a);
+    await wait(125);
+    const total = perdeu(a);
+    check("maldição: fere os dois ao longo do tempo", cedo > 0 && total > cedo * 1.8 && perdeu(b) > 0 && perdeu(c) === 0, `${cedo} ${total} ${perdeu(b)} ${perdeu(c)}`);
+    await wait(30);
+    check("maldição: acaba", perdeu(a) === total, `${perdeu(a)}`);
+
+    // ---- Fogos-Fátuos ----
+    await pronto();
+    const f = [await poe(-3, 8), await poe(0, 9), await poe(3, 8)];
+    await frente();
+    mede(...f);
+    const antes = T.vida(amigo.p);
+    check("fátuos: lança", !!ABILITIES.get("fogo_fatuo")!.cast(p));
+    await wait(FATUO.vida + FATUO.espera * 3);
+    check("fátuos: cada um acha um inimigo", f.every((x) => perdeu(x) > 0), f.map(perdeu).join(" "));
+    check("fátuos: poupam o amigo", T.vida(amigo.p) >= antes);
+    await pronto();
+    const so = await poe(0, 9);
+    await frente();
+    mede(so);
+    const passos: number[] = [];
+    ABILITIES.get("fogo_fatuo")!.cast(p);
+    for (let i = 0; i < 80; i++) {
+      await wait(1);
+      const q = perdeu(so);
+      if (q > (passos[passos.length - 1] ?? 0) + 0.01) passos.push(q);
+    }
+    check("fátuos: sozinho, leva os três", passos.length >= 3, passos.map((x) => x.toFixed(2)).join(" "));
+    await pronto();
+    check("fátuos: sem ninguém à frente não falha", !!ABILITIES.get("fogo_fatuo")!.cast(p));
+    await wait(70);
+
+    // ---- a origem ----
+    setClass(p, "bruxo");
+    const d = getData(p);
+    d.learned = ["maldicao"];
+    d.equip = ["maldicao"];
+    migrate(p);
+    check("Bruxo antigo recebe a segunda magia, uma vez só", (migrate(p), d.learned.join() === "maldicao,fogo_fatuo" && d.equip.join() === "maldicao,fogo_fatuo"), `${d.learned} / ${d.equip}`);
+    check("a origem consegue usar as duas", !canUse(p, "maldicao").why && !canUse(p, ORIGIN_EXTRA.bruxo).why, `${canUse(p, "maldicao").why} ${canUse(p, "fogo_fatuo").why}`);
+
+    // ---- penas ----
+    const MUNDO = ["bandido_raso", "bandido_arqueiro", "cultista_iniciado", "fanatico_adaga", "alcateia_sombra", "verme_dunas", "urso_musgo", "aranha_mata", "capitao_bandido", "cleriga_corrompida", "guardiao_gelo", "devorador_selva", "rei_sitiado"];
+    const sem = MUNDO.filter((k) => !MOBS[k].drops?.some(([it, ch]) => it === "fendas:pena_celeste" && ch > 0));
+    check("todo inimigo do mundo comum solta penas", !sem.length, sem.join());
+
+    // ---- mira pelo olhar ----
+    await pronto();
+    const m1 = await poe(0, 8), m2 = await poe(6, 6);
+    await T.olha(m1.e);
+    if (!lockTarget(p)) toggleLock(p);
+    check("mira: prende no da frente", lockTarget(p)?.id === m1.e.id);
+    await wait(12);
+    check("mira: olhando para ele, não pula", lockTarget(p)?.id === m1.e.id);
+    await T.olha(m2.e);
+    await wait(12);
+    check("mira: virou para o outro, troca", lockTarget(p)?.id === m2.e.id);
+    await T.olha({ x: C.x - 10, y: C.y + 1.4, z: C.z - 4 });
+    await wait(12);
+    check("mira: olhando para o vazio, fica no último", lockTarget(p)?.id === m2.e.id);
+    if (lockTarget(p)) toggleLock(p);
+  });
+}
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:siminicio") void run().catch((e) => log("ERRO [siminicio]", String(e), (e as Error).stack ?? ""));
+});

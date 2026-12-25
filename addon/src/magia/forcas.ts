@@ -14,7 +14,7 @@ const LISTAS: Record<Exclude<Forca, "raca" | "media">, string> = {
   suprema: "meteoro tempestade bencao_vigilia florescer ultimo_canto lua_viuva",
 };
 /** médias: listadas só para a tabela ficar completa */
-const MEDIAS = "labareda lanca_gelo lanca_raios luz maldicao bosque dreno marca_destino garra_sombra manto_sombra farol bencao_forca bencao_amparo maldicao_peso maldicao_silencio maldicao_elo ultimo_suspiro arma_mudada trocar_material fio_destino olho_distante raizes_vivas dom_vida miragens veu_esquecido pavor ponte_mana voar rajada_fogo jato_glacial corrente_raios mare coluna_aurora sudario_sombra lamento";
+const MEDIAS = "labareda lanca_gelo lanca_raios luz maldicao fogo_fatuo bosque dreno marca_destino garra_sombra manto_sombra farol bencao_forca bencao_amparo maldicao_peso maldicao_silencio maldicao_elo ultimo_suspiro arma_mudada trocar_material fio_destino olho_distante raizes_vivas dom_vida miragens veu_esquecido pavor ponte_mana voar rajada_fogo jato_glacial corrente_raios mare coluna_aurora sudario_sombra lamento";
 
 export const FORCA_DE: Record<string, Forca> = {};
 for (const id of MEDIAS.split(" ")) FORCA_DE[id] = "media";

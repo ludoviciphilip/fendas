@@ -49,7 +49,8 @@ export const SKILLS: Record<string, SkillMeta> = {
   passo_sombrio: { school: "tecnica", req: { des: 9 }, base: 0 },
   bosque: { school: "milagre", req: { fe: 8 }, base: 0 },
   palma: { school: "tecnica", req: { des: 7 }, weapon: "fists", base: 8 },
-  maldicao: { school: "encantamento", req: { fe: 8, int: 4 }, base: 0 },
+  maldicao: { school: "encantamento", req: { fe: 8, int: 4 }, base: 1.4 },
+  fogo_fatuo: { school: "encantamento", req: { fe: 8, int: 4 }, base: 5 },
   lanca_raios: { school: "encantamento", req: { int: 9 }, base: 11 },
   // v0.9 — técnicas vêm de Cinzas de Guerra (presas à arma, não ocupam vaga)
   giro_lamina: { school: "tecnica", req: { for: 10, des: 10 }, weapon: "melee", base: 6, art: true },
@@ -233,6 +234,8 @@ export const ORIGIN_SKILL: Record<string, string> = {
   bruxo: "maldicao",
   feiticeiro: "lanca_raios",
 };
+/** segunda magia de quem precisa de duas para lutar desde o começo */
+export const ORIGIN_EXTRA: Record<string, string> = { bruxo: "fogo_fatuo" };
 /** kit da origem (até 4, que é o que a tela mostra): arma ou catalisador, apoio e poções */
 export const ORIGIN_KIT: Record<string, string[]> = {
   guerreiro: ["minecraft:iron_sword", "minecraft:shield", "fendas:pocao_cura_1", "fendas:pocao_folego"],
@@ -260,7 +263,16 @@ export function slots(d: PlayerData) {
 /** v0.8: personagens antigos — aprende a habilidade da classe e equipa */
 export function migrate(p: Player) {
   const d = getData(p);
-  if (d.learned) return false;
+  if (d.learned) {
+    // quem já era Bruxo antes da 0.15.20 recebe a segunda magia
+    const extra = ORIGIN_EXTRA[d.cls];
+    if (extra && !d.learned.includes(extra)) {
+      d.learned.push(extra);
+      if ((d.equip ??= []).length < slots(d)) d.equip.push(extra);
+      markDirty(p);
+    }
+    return false;
+  }
   d.learned = [];
   d.equip = [];
   d.memStones = 0;

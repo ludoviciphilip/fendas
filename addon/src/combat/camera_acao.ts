@@ -6,7 +6,7 @@
 import { ControlScheme, Dimension, EasingType, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { camAtual, camOcupada, getCameraMode, reapplyCameraMode, vaiPara } from "../core/camera";
 import { isEnemy, living, log, msg } from "../core/util";
-import { lockTarget, trocaAlvo } from "./lockon";
+import { cameraPresa, lockTarget, trocaAlvo } from "./lockon";
 import { getRT } from "./state";
 
 export type Plano = "explora" | "luta" | "chefe" | "carga";
@@ -102,6 +102,7 @@ export function guinadaDaCamera(p: Player): number | undefined {
   const a = ativa.get(p.id);
   return a && guinada(-a.dir.x * Math.cos(a.angulo) - a.dir.z * Math.sin(a.angulo), -a.dir.z * Math.cos(a.angulo) + a.dir.x * Math.sin(a.angulo));
 }
+cameraPresa.de = (p) => ativa.has(p.id);
 export const posDaTrava = (p: Player) => ativa.get(p.id)?.x ?? NaN; // para o sim
 /** a câmera presa avança um pouco no acerto e volta */
 export function socoNaCamera(p: Player, f: number) {

@@ -51,6 +51,7 @@ import { VARINHAS, makeVarinha } from "./magia/varinhas_dados";
 import "./classes/espadona";
 import "./classes/curtas";
 import "./classes/luvas";
+import "./magia/fatuo";
 import "./magia/elementos"; // antes de ui/menu: a loja lê os nomes ao carregar
 import "./magia/luz_sombra";
 import "./magia/bencaos";
