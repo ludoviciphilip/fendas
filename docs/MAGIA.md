@@ -116,7 +116,7 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 21. Retroceder volta 5 segundos e devolve 60% da vida perdida. Boa medida?
 22. Florescer (plantações): 70 de mana e 3 minutos de recarga; funciona em vila. Bom?
 23. Apressar também acelera os poderes de raça, inclusive os longos. Pode?
-24. Transmutar usa a pilha ao lado do cajado na barra e o bloco olhado. Prático?
+24. Transmutar copia o bloco olhado numa pilha do mesmo grupo (barra primeiro). Terra grossa ficou de fora (daria lucro pela bancada). Bom?
 25. Fio do Destino recusa segredos e a trilha principal; sem missão, leva a um lugar já conhecido. É isso?
 26. Ler o Inimigo revela e registra todas as fraquezas. Pode, ou só as já sentidas em luta?
 27. Miragem é um vulto lilás com o seu nome (a pele não dá para copiar). Quer modelo com concept?
@@ -154,3 +154,8 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - Aprovados no teste: ilusão, adivinhação, poções, olhos e marcas, espada e enxada em terceira pessoa.
 - Pedido: um comando que agilize os testes que faltam (`/fendas:teste`).
 
+### Como ficou na 0.15.5 (decisões de trabalho, a confirmar com o Luis)
+- Lava não desfaz a magia; queda que fere desfaz; trocar o item da mão desfaz.
+- A Bolha engole o golpe inteiro até estourar. Amparo e Osso Guardião só reduzem, e o golpe ainda desfaz.
+- As barreiras absorvem antes de a Vigília decidir se salva.
+- Aura da conjuração é camada no próprio jogador (sem atraso); em primeira pessoa fica só o sinal na mão.

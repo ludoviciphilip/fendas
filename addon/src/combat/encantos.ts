@@ -1,6 +1,6 @@
 /**
  * Efeitos de encantamento em malha desenhada (efeitos `enc_` de scripts/gen_vfx.py). Só visual: nada aqui muda dano.
- *   1. lâmina: uma aura fina que acompanha a arma;
+ *   1. lâmina: uma aura que acompanha a arma (camada do jogador, fora daqui);
  *   2. corte: a meia-lua ganha o material do encantamento (chamado por cortaOAr);
  *   3. impacto: um desenho no inimigo atingido.
  * Com mais de um encantamento, o primeiro da lista manda (aura e corte); o segundo só aparece no impacto.
@@ -67,13 +67,6 @@ const naMao = (p: Player) => {
     return undefined;
   }
 };
-const invisivel = (p: Player) => {
-  try {
-    return String(p.getGameMode()).toLowerCase() === "spectator" || !!p.getEffect("invisibility");
-  } catch {
-    return false;
-  }
-};
 
 // ---------------- 2. corte ----------------
 /** o corte encantado da arma na mão; nada para armas especiais (o efeito delas fica) */
@@ -88,53 +81,7 @@ export function corteDe(p: Player): { qual: Vfx; estocada: Vfx; tam: (grande: bo
 }
 
 // ---------------- 1. aura ----------------
-interface Aura {
-  e: Entity;
-  nasceu: number;
-  qual: Vfx;
-}
-const auras = new Map<string, Aura>();
-/**
- * Mantém a aura `chave` esticada de `de` até `ate` (a mais baixa vira a base: chama sempre sobe).
- * Chamada a cada 2 ticks; quando para de ser chamada, a entidade acaba sozinha em até 0,6 s.
- */
-export function auraNaArma(p: Player, chave: string, encanto: Encanto, de: Vector3, ate: Vector3, tam?: number) {
-  if (!visual.ligado || invisivel(p)) return;
-  const [a, b] = de.y <= ate.y ? [de, ate] : [ate, de];
-  const d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
-  const chao = Math.hypot(d.x, d.z);
-  const comp = Math.hypot(chao, d.y);
-  const vista = p.getViewDirection();
-  const dir = chao > 0.05 ? d : { x: vista.x, y: 0, z: vista.z };
-  const qual = enc(`aura${cheio(encanto) ? "m" : ""}_${encanto.estilo}`);
-  const t = system.currentTick;
-  const id = `${p.id}:${chave}`;
-  let au = auras.get(id);
-  try {
-    if (!au || !au.e.isValid || au.qual !== qual || t - au.nasceu >= 11) {
-      if (au && au.qual !== qual && au.e.isValid) au.e.remove();
-      const e = vfx(p.dimension, qual, a, dir, { tam: tam ?? Math.max(0.3, Math.min(2.2, comp)) });
-      if (!e) return;
-      au = { e, nasceu: t, qual };
-      auras.set(id, au);
-    } else {
-      au.e.teleport(a, { rotation: { x: 0, y: (Math.atan2(-dir.x, dir.z) * 180) / Math.PI } });
-    }
-    au.e.setProperty("fendas:inclina", Math.max(-90, Math.min(90, (-Math.atan2(d.y, chao) * 180) / Math.PI)));
-  } catch {}
-}
-/** golpe em curso ou arma guardada: a aura sai na hora */
-export function tiraAura(p: Player) {
-  for (const chave of ["a", "b"]) {
-    const id = `${p.id}:${chave}`;
-    const au = auras.get(id);
-    if (!au) continue;
-    auras.delete(id);
-    try {
-      if (au.e.isValid) au.e.remove();
-    } catch {}
-  }
-}
+// é uma camada no próprio jogador (core/camadas.ts, ligada por weaponfx.ts): uma entidade teleportada chegava sempre atrasada
 
 // ---------------- 3. impacto ----------------
 /** malhas de impacto por golpe: o leve tem 1 (com o corte, 2); o grande tem 3 (com o corte, 4) */
@@ -223,8 +170,6 @@ export function startEncantos() {
   world.afterEvents.playerLeave.subscribe((ev) => {
     gasto.delete(ev.playerId);
     tridente.delete(ev.playerId);
-    auras.delete(`${ev.playerId}:a`);
-    auras.delete(`${ev.playerId}:b`);
   });
 }
 

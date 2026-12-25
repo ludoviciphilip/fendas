@@ -7,6 +7,7 @@ import { getRT, maxMp } from "../combat/state";
 import { launch } from "../combat/projectiles";
 import { getData } from "../core/data";
 import { dealDamage, health, living, log } from "../core/util";
+import { BENCAO, LAMPEJO } from "../core/camadas";
 import { MAX_BENCAOS, VIGILIA_VIDA, abencoa, bencaosTeste, sofre, temBencao } from "../magia/bencaos";
 import { conjuracaoDe } from "../magia/conjuracao";
 import { estadosTeste } from "../magia/estados";
@@ -119,11 +120,20 @@ async function run() {
       await T.poe(amigo, 2, 0);
       await lanca("bencao_forca", 10);
       check("força: pega no grupo", temBencao(p, "forca") && temBencao(q, "forca"));
+      await wait(8);
+      check("força: o sinal fica no corpo dos dois", p.getProperty(BENCAO) === 1 && q.getProperty(BENCAO) === 1, `${p.getProperty(BENCAO)} ${q.getProperty(BENCAO)}`);
       await lanca("bencao_forca", 10);
       check("força: não acumula", bencaosTeste.bencaos.get(p.id)!.size === 1);
       await lanca("bencao_amparo", 10);
       await lanca("bencao_vigilia", 10);
       check("no máximo duas, a mais antiga sai", bencaosTeste.bencaos.get(p.id)!.size === MAX_BENCAOS && !temBencao(p, "forca") && temBencao(p, "vigilia"));
+
+      await wait(8);
+      check("sinal: só as duas em vigor", p.getProperty(BENCAO) === 6, String(p.getProperty(BENCAO)));
+      bencaosTeste.bencaos.get(p.id)!.set("amparo", system.currentTick + 5);
+      bencaosTeste.bencaos.get(p.id)!.set("vigilia", system.currentTick + 5);
+      await wait(20);
+      check("sinal: some quando acaba", p.getProperty(BENCAO) === 0, String(p.getProperty(BENCAO)));
 
       // força e amparo mudam o dano de verdade
       await limpa();
@@ -132,6 +142,12 @@ async function run() {
       abencoa(p, "forca");
       const comForca = await T.fere(e, p, 20);
       check("força: fere mais", comForca > semForca * 1.05, `${semForca.toFixed(2)} -> ${comForca.toFixed(2)}`);
+      await wait(20);
+      await T.fere(e, p, 4); // fere() espera antes de bater: sem o await a conferência vinha antes do golpe
+      await wait(2);
+      check("força: lampeja quando age", (Number(p.getProperty(LAMPEJO)) & 1) === 1, String(p.getProperty(LAMPEJO)));
+      await wait(20);
+      check("força: o lampejo apaga sozinho", p.getProperty(LAMPEJO) === 0, String(p.getProperty(LAMPEJO)));
       await wait(12);
       T.cura();
       let h0 = health(q)!.currentValue;
@@ -154,6 +170,7 @@ async function run() {
       await wait(5);
       const max = health(q)!.effectiveMax;
       check("vigília: segura a queda", living(q) && health(q)!.currentValue >= max * VIGILIA_VIDA - 1, `${health(q)!.currentValue}/${max}`);
+      check("vigília: lampeja ao segurar e sai do corpo", (Number(q.getProperty(LAMPEJO)) & 4) === 4 && (Number(q.getProperty(BENCAO)) & 4) === 0, `${q.getProperty(LAMPEJO)} ${q.getProperty(BENCAO)}`);
       check("vigília: gasta e descansa", !temBencao(q, "vigilia") && !abencoa(q, "vigilia"));
       await wait(30);
       dealDamage(q, 9999, e, "entityAttack");

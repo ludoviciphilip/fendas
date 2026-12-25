@@ -10,6 +10,7 @@ import {
   system,
   world,
 } from "@minecraft/server";
+import { passaBarreiras } from "../magia/barreiras";
 import { AttrKey, getData } from "../core/data";
 import {
   COL,
@@ -249,6 +250,8 @@ export function addPostureExt(e: Entity, amount: number) {
 // --------------- ganchos para outros módulos ---------------
 /** chamados dentro do beforeEvent de dano (só ler/alterar o evento, nada de mexer no mundo) */
 export const hurtHooks: ((ev: EntityHurtBeforeEvent) => void)[] = [];
+/** depois das barreiras: só o que precisa do dano que sobrou de verdade (salvar da morte) */
+export const depoisDasBarreiras: ((ev: EntityHurtBeforeEvent) => void)[] = [];
 /** quem devolve true fica com o clique de ataque (magia/realidade.ts: arremessar o que a mão segura) */
 export const cliqueHooks: ((p: Player) => boolean)[] = [];
 /** tipo de dano que a arma empunhada ganhou por algum tempo (magia/transmutacao.ts) */
@@ -506,7 +509,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     if (K > 0 && cause !== EntityDamageCause.override && cause !== EntityDamageCause.void) {
       const antes = ev.damage;
       const corpo = cause === EntityDamageCause.entityAttack || cause === EntityDamageCause.projectile;
-      ev.damage = passa(antes, (corpo ? K : K / 2) * (ef.mult > 1 ? 0.5 : 1));
+      ev.damage = passa(antes, (corpo ? K : K / 2) * (ef.mult > 1 ? 0.5 : 1) * (danoDoMod.agora && danoDoMod.miudo ? 0.4 : 1));
       if (corpo && ev.damage < antes * 0.55) avisaCouraca(ap, target);
     }
   } else if (target.typeId !== "minecraft:player") {
@@ -523,6 +526,22 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   }
 
   for (const h of hurtHooks) {
+    try {
+      h(ev);
+    } catch {}
+    if (ev.cancel) return;
+  }
+
+  // barreiras por último: comem o dano já reduzido
+  if (target.typeId === "minecraft:player" && ev.damage > 0) {
+    const sobra = passaBarreiras(target as Player, ev.damage);
+    if (sobra <= 0) {
+      ev.cancel = true;
+      return;
+    }
+    ev.damage = sobra;
+  }
+  for (const h of depoisDasBarreiras) {
     try {
       h(ev);
     } catch {}

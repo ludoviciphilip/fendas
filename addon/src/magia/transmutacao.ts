@@ -1,11 +1,9 @@
 /** Feitiços de Transmutação (INT): endurecer a pele, trocar um material por outro e mudar o que a arma fere. */
-import { Entity, EntityDamageCause, ItemLockMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { Block, Entity, EntityDamageCause, ItemLockMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { CATALYSTS, mainhand, weaponKind } from "../build/scaling";
 import { ABILITIES, Ability, afterSpell } from "../classes/abilities";
 import { hurtHooks, tipoDaMao } from "../combat/combat";
-import { auraNaArma } from "../combat/encantos";
-import { pontoDaArma, relToWorld } from "../combat/weaponfx";
-import { getCameraMode } from "../core/camera";
+import { type CameraMode, getCameraMode } from "../core/camera";
 import { flash } from "../core/light";
 import { vfx } from "../core/vfx";
 import { RGBA, basisFromYaw, fx, living, log, msg, now, sound, up } from "../core/util";
@@ -72,45 +70,80 @@ def({
 // ======================= TRANSMUTAR =======================
 /**
  * Só material comum, e cada grupo é fechado: nada entra nem sai dele, e toda troca devolve MENOS unidades do que levou.
- * Assim nenhuma sequência de trocas aumenta o que se tem. Ficaram de fora minérios e metais (compram coisas e cumprem
- * missões) e o cascalho (vira sílex, que aldeão compra).
+ * Nenhuma receita, fornalha ou cortador dentro de um grupo devolve mais unidades do que consome, e o que sai de um grupo
+ * não volta (tora vira tábua, tábua não vira tora): nenhum ciclo aumenta o que se tem (sim_transmuta confere).
+ * Ficaram de fora minérios e metais (compram coisas e cumprem missões), cristais, cascalho (vira sílex, que aldeão compra),
+ * argila (um bloco vira quatro bolas), terra grossa (a bancada dobra a terra usada nela) e enraizada (a enxada tira raízes).
  */
-export const GRUPOS: string[][] = [
-  ["oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log", "dark_oak_log", "mangrove_log", "cherry_log", "pale_oak_log"],
-  ["cobblestone", "cobbled_deepslate", "andesite", "diorite", "granite", "tuff"],
-  ["sand", "red_sand"],
-].map((g) => g.map((i) => "minecraft:" + i));
+const CORES = ["white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"];
+const MADEIRAS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak"];
+export const MATERIAIS: { nome: string; itens: string[] }[] = [
+  { nome: "madeira em tora", itens: MADEIRAS.map((m) => `${m}_log`) },
+  { nome: "tábuas", itens: [...MADEIRAS, "bamboo", "crimson", "warped"].map((m) => `${m}_planks`) },
+  { nome: "pedra bruta", itens: ["cobblestone", "cobbled_deepslate", "andesite", "diorite", "granite", "tuff"] },
+  { nome: "pedra lisa", itens: ["stone", "smooth_stone", "deepslate", "polished_andesite", "polished_diorite", "polished_granite", "polished_deepslate", "polished_tuff", "stone_bricks", "deepslate_bricks", "tuff_bricks"] },
+  { nome: "arenito", itens: ["sandstone", "red_sandstone", "smooth_sandstone", "smooth_red_sandstone"] },
+  { nome: "areia", itens: ["sand", "red_sand"] },
+  { nome: "terra", itens: ["dirt", "mud"] },
+  { nome: "terracota", itens: ["hardened_clay", ...CORES.map((c) => `${c}_terracotta`)] },
+  { nome: "lã", itens: CORES.map((c) => `${c}_wool`) },
+].map((g) => ({ nome: g.nome, itens: g.itens.map((i) => "minecraft:" + i) }));
+export const GRUPOS: string[][] = MATERIAIS.map((g) => g.itens);
 export const POR_VEZ = 16;
 /** quanto sai de `n` unidades: sempre menos do que entrou */
 export const rende = (n: number) => Math.floor((n * 3) / 4);
-const grupoDe = (id: string) => GRUPOS.find((g) => g.includes(id));
 /** pilha com nome, anotação ou trava pode ser algo de alguém: não se desfaz */
 const comum = (i: ItemStack) => !i.nameTag && !i.getLore().length && !i.getDynamicPropertyIds().length && i.lockMode === ItemLockMode.none && !i.keepOnDeath && !i.getCanDestroy().length && !i.getCanPlaceOn().length;
 export const ALCANCE_MODELO = 8;
+/** onde o centro da tela passa em relação aos olhos nas câmeras próprias (scripts/gen_cameras.py): lado e altura */
+const TELA: Partial<Record<CameraMode, [number, number]>> = { acao: [0.8, 1.25], ombro: [1, 1.2], ombro_esq: [-1, 1.2], batalha: [0, 1.8] };
+const AVISO_OLHAR = "§7Olhe para um bloco de madeira, pedra, arenito, areia, terra, terracota ou lã.";
 
-/** a pilha logo à direita na barra vira o material do bloco que se olha */
+/** o bloco que a pessoa está olhando que se deixa copiar; a neve em cima dele não conta */
+export function modeloOlhado(p: Player): string | undefined {
+  const de = (b: Block | undefined) => {
+    for (let i = 0; b && b.typeId === "minecraft:snow_layer" && i < 3; i++) b = b.below();
+    return b && GRUPOS.some((g) => g.includes(b!.typeId)) ? b.typeId : undefined;
+  };
+  try {
+    const olhos = de(p.getBlockFromViewDirection({ maxDistance: ALCANCE_MODELO, includePassableBlocks: false })?.block);
+    const tela = TELA[getCameraMode(p)];
+    if (olhos || !tela) return olhos;
+    // na câmera de 3ª pessoa o centro da tela passa acima e ao lado dos olhos
+    const { right } = basisFromYaw(p.getRotation().y);
+    const h = p.getHeadLocation();
+    const o = { x: h.x + right.x * tela[0], y: h.y + tela[1], z: h.z + right.z * tela[0] };
+    return de(p.dimension.getBlockFromRay(o, p.getViewDirection(), { maxDistance: ALCANCE_MODELO + 4, includePassableBlocks: false })?.block);
+  } catch {
+    return undefined;
+  }
+}
+
+/** a primeira pilha comum do mesmo grupo e de outro material (a barra vem primeiro) vira o material do bloco olhado */
 export function transmuta(p: Player): boolean {
   const inv = p.getComponent("minecraft:inventory")?.container;
   if (!inv) return false;
-  const slot = (p.selectedSlotIndex + 1) % 9;
-  const antes = inv.getItem(slot);
-  const grupo = antes && grupoDe(antes.typeId);
-  if (!antes || !grupo || !comum(antes)) {
-    msg(p, "§7Ponha ao lado do cajado, à direita na barra, uma pilha de madeira em tora, pedra comum ou areia.");
+  const modelo = modeloOlhado(p);
+  if (!modelo) {
+    msg(p, AVISO_OLHAR);
     return false;
   }
-  const modelo = p.getBlockFromViewDirection({ maxDistance: ALCANCE_MODELO })?.block.typeId;
-  if (!modelo || modelo === antes.typeId || !grupo.includes(modelo)) {
-    msg(p, "§7Olhe de perto para um bloco do material que você quer: só dá para trocar por outro do mesmo tipo.");
+  const grupo = MATERIAIS.find((g) => g.itens.includes(modelo))!;
+  let slot = -1;
+  let pouco = false;
+  for (let i = 0; i < inv.size && slot < 0; i++) {
+    const it = inv.getItem(i);
+    if (!it || it.typeId === modelo || !grupo.itens.includes(it.typeId) || !comum(it)) continue;
+    if (rende(Math.min(it.amount, POR_VEZ)) < 1) pouco = true;
+    else slot = i;
+  }
+  if (slot < 0) {
+    msg(p, pouco ? "§7É pouco demais: a troca consumiria tudo." : `§7Falta na mochila outra pilha comum de ${grupo.nome}, diferente desse bloco.`);
     return false;
   }
+  const antes = inv.getItem(slot)!;
   const gasta = Math.min(antes.amount, POR_VEZ);
-  const sai = rende(gasta);
-  if (sai < 1) {
-    msg(p, "§7É pouco demais: a troca consumiria tudo.");
-    return false;
-  }
-  const novo = new ItemStack(modelo, sai);
+  const novo = new ItemStack(modelo, rende(gasta));
   const resto = antes.clone();
   try {
     if (antes.amount > gasta) {
@@ -132,7 +165,7 @@ defineConjuracao("trocar_material", { tempo: 16, gesto: "channel", cor: OCRE, so
 def({
   id: "trocar_material",
   name: "Transmutar",
-  desc: "Ponha uma pilha à direita do cajado na barra e olhe para um bloco parecido: até 16 peças viram aquele material, e um quarto se perde. Vale para toras, pedras comuns e areias.",
+  desc: "Olhe para um bloco: até 16 peças parecidas da sua mochila viram aquele material, e um quarto se perde. Vale para toras, tábuas, pedras, arenitos, areias, terras, terracotas e lãs.",
   mp: 14,
   cd: 40,
   cast: (p) => {
@@ -187,19 +220,12 @@ def({
     ativa?.solta();
     armas.delete(p.id);
     const estilo = tipo === "tempestade" ? "raio" : (tipo as "fogo" | "gelo");
+    // o desenho na arma é a camada do jogador (combat/weaponfx.ts, via tipoDaMao); aqui só o prazo
     const solta = pulso(
       p,
       MUDADA_DURA,
       2,
-      (t) => {
-        if (tipoMudado(p) !== tipo) return;
-        const punho = () => relToWorld(p, [0.35, 0.85, 0.4], 0);
-        const de = pontoDaArma(p, 0.18, item.typeId) ?? punho();
-        const ate = pontoDaArma(p, 1.08, item.typeId) ?? up(punho(), 0.8);
-        // malha não se esconde de um jogador só: em primeira pessoa fica a faísca, para não tapar a visão
-        if (getCameraMode(p) !== "vanilla") auraNaArma(p, "m", { estilo, nivel: 1, forca: 1 }, de, ate);
-        else if (t % 8 === 0) fx(dim, "fendas:mote", de, { color: cor, count: 1, speed: 0.3, size: 0.07 });
-      },
+      () => {},
       () => {
         armas.delete(p.id);
         if (p.isValid && living(p)) msg(p, "§7A arma volta ao que era.");

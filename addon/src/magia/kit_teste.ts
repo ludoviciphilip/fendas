@@ -6,9 +6,12 @@ import { msg } from "../core/util";
 
 export const DOMINIOS: Record<string, string[]> = {
   elementos: ["labareda", "muralha_chamas", "brasa", "jato_dagua", "bolha", "chuva_mansa", "trilha_gelo", "raio_saltador"],
+  continuas: ["rajada_fogo", "jato_glacial", "corrente_raios", "mare", "coluna_aurora"],
   realidade: ["ponte_mana", "mao_mana", "flutuar", "voar"],
   luz: ["lanca_solar", "espelho_luz", "farol", "garra_sombra", "manto_sombra", "poco_sombra"],
   bencaos: ["bencao_forca", "bencao_amparo", "bencao_vigilia", "maldicao_peso", "maldicao_silencio", "maldicao_elo"],
+  barreiras: ["barreira_arcana", "juramento_luz"],
+  selos: ["coluna_aurora", "sudario_sombra", "hino_guerra", "sentenca", "lamento", "ultimo_canto"],
   necromancia: ["erguer_ossos", "osso_guardiao", "ultimo_suspiro"],
   tempo: ["tempo_lento", "retroceder", "apressar"],
   vida: ["raizes_vivas", "dom_vida", "florescer"],

@@ -1,6 +1,6 @@
 /** Necromancia: servos, limites, limpeza, osso guardião, último suspiro e a reação dos povos.
  *  scriptevent fendas:simnecromancia (SÓ no mundo de teste) */
-import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
+import { BlockPermutation, Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
@@ -9,7 +9,7 @@ import { dealDamage, health, living, log, todayKey } from "../core/util";
 import { conjuracaoDe } from "../magia/conjuracao";
 import { GUARDA, SERVO, SUSPIRO, abreSuspiro, colhe, desfazServos, ergue, necroTeste, protege, vagasDeServo } from "../magia/necromancia";
 import { REGRA, mortosTeste, usouNecromancia, viraDiaDosMortos } from "../magia/reacao_mortos";
-import { TIPO_SERVO, varreSobras } from "../magia/seguidores";
+import { TIPO_SERVO, chaoEm, varreSobras } from "../magia/seguidores";
 import { palco, wait } from "./sim_poderes_shadar";
 
 async function run() {
@@ -74,6 +74,37 @@ async function run() {
       check("somem se o dono morrer", meus().length === 0);
       T.eu.s.respawn();
       await wait(20);
+      await T.poe(T.eu, 0, 0);
+
+      // ---- o servo nasce em pé: encosta, neve em camadas e laje, nunca dentro de bloco ----
+      const bx = Math.floor(C.x), by = Math.floor(C.y), bz = Math.floor(C.z);
+      const mexidos: { x: number; y: number; z: number }[] = [];
+      const poeBloco = (x: number, y: number, z: number, id: string, estados?: Record<string, string | number>) => {
+        const onde = { x: bx + x, y: by + y, z: bz + z };
+        dim.getBlock(onde)!.setPermutation(BlockPermutation.resolve(id, estados));
+        mexidos.push(onde);
+      };
+      const terrenos: [string, () => void, number][] = [
+        ["encosta", () => { for (let x = -4; x <= 4; x++) for (let z = 1; z <= 3; z++) for (let y = 0; y <= 1; y++) poeBloco(x, y, z, "minecraft:stone"); }, 2],
+        ["neve em camadas", () => { for (let x = -4; x <= 4; x++) for (let z = 1; z <= 3; z++) poeBloco(x, 0, z, "minecraft:snow_layer", { height: 3 }); }, 0.5],
+        ["laje", () => { for (let x = -4; x <= 4; x++) for (let z = 1; z <= 3; z++) poeBloco(x, 0, z, "minecraft:smooth_stone_slab", { "minecraft:vertical_half": "bottom" }); }, 0.5],
+      ];
+      for (const [nome, monta, alto] of terrenos) {
+        desfazServos(p.id);
+        T.limpa();
+        await T.poe(T.eu, 0, 0);
+        await T.olha({ x: C.x, y: C.y + 1.6, z: C.z + 10 });
+        monta();
+        ergue(p, 3, 2);
+        const pes = meus().map((s) => ({ ...s.e.location }));
+        check(`nasce em pé sobre ${nome}`, pes.length === 2 && pes.every((l) => Math.abs(l.y - (C.y + alto)) < 0.01), pes.map((l) => (l.y - C.y).toFixed(2)).join(" "));
+        await wait(12);
+        check(`andando na ${nome} continua por cima`, meus().every((s) => { const l = s.e.location; const b = dim.getBlock({ x: l.x, y: l.y + 0.6, z: l.z }); return !!b && (b.isAir || b.typeId === "minecraft:snow_layer"); }));
+        desfazServos(p.id);
+        for (const q2 of mexidos.splice(0)) dim.getBlock(q2)?.setType("minecraft:air");
+      }
+      check("sem chão por perto, não há altura", chaoEm(dim, C.x, C.y + 40, C.z) === undefined);
+      T.limpa();
       await T.poe(T.eu, 0, 0);
 
       // sobra de antes de reiniciar: entidade sem registro

@@ -3,8 +3,23 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Segunda leva de correções (25/12): use `/fendas:teste`
+- [ ] Familiares em encosta, neve e laje: aparecem e andam em cima do chão.
+- [ ] Gralha: parado, ela desce e pousa; andando ou em luta, sobe.
+- [ ] Inimigos das Fendas viram e golpeiam o lobo, o vigia e o servo; o companheiro pisca, recua e não cai depressa demais.
+- [ ] Florescer: o canteiro 5x5 inteiro amadurece em onda; volta em 1 minuto.
+- [ ] `/fendas:teste`: cada botão e o "Voltar para onde estava".
+
 ## 0. Antes de tudo
 - [ ] Entrar no servidor com a conta logada. Se a interface parecer velha, abrir o Diário uma vez.
+
+## Magia: correções do teste de 25/12
+- [ ] Arma Mudada e encantamentos: a chama anda colada na lâmina, correndo, atacando e trocando de arma? (some na hora ao guardar)
+- [ ] Bênçãos: o sinal em você e no amigo (espadinhas, escudos, coroa de luz), o lampejo quando age, o aviso e a contagem no alto da tela.
+- [ ] Erguer Ossos em encosta, neve e laje: nasce em pé.
+- [ ] Transmutar com o cajado em qualquer mão, na câmera do jogo e nas de 3ª pessoa: copia o bloco que você acha que está olhando?
+- [ ] Voo: aura, fitas, salto, rastro no rápido, brilho ao pairar, poeira ao pousar. Asas do Mudapele: brilho nas pontas.
+- [ ] Mão de Mana: atacar arremessa sem erro.
 
 ## 0b. 0.13.48: Rei, mira e armas novas
 - [ ] Rei, fase 3: ao matar um guarda a mira volta para o Rei; a troca de alvo ficou rápida o bastante? (Os golpes dele não mudaram: Luis venceu em 23/12 na 0.13.47 e pediu para não facilitar.)

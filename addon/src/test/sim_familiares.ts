@@ -1,6 +1,7 @@
 /** Familiares: as quatro conquistas, chamar e dispensar, cair e voltar, bônus e limpeza.
  *  scriptevent fendas:simfamiliares (SÓ no mundo de teste) */
-import { Entity, ItemStack, system } from "@minecraft/server";
+import { BlockPermutation, Entity, ItemStack, system, world } from "@minecraft/server";
+import { spawnMob } from "../realm/mobs";
 import { semRequisito } from "../build/memory";
 import { getRT, maxMp, maxSt } from "../combat/state";
 import { getData } from "../core/data";
@@ -24,7 +25,7 @@ import {
   solta,
   tem,
 } from "../magia/familiares";
-import { TIPOS_FAMILIAR, varreSobras } from "../magia/seguidores";
+import { TIPOS_FAMILIAR, noChao, varreSobras } from "../magia/seguidores";
 import { recomeca } from "../races/poderes";
 import { palco, wait } from "./sim_poderes_shadar";
 
@@ -178,6 +179,90 @@ async function run() {
       chamar(p, "vigia");
       const com = await fere();
       check("vigia diminui o dano do grupo", com < sem, `${com.toFixed(1)} contra ${sem.toFixed(1)}`);
+
+      // ---- nunca dentro de bloco: encosta, neve em camadas e laje ----
+      const bx = Math.floor(C.x), by = Math.floor(C.y), bz = Math.floor(C.z);
+      const mexidos: { x: number; y: number; z: number }[] = [];
+      const poeBloco = (x: number, y: number, z: number, id: string, estados?: Record<string, string | number>) => {
+        const onde = { x: bx + x, y: by + y, z: bz + z };
+        dim.getBlock(onde)!.setPermutation(BlockPermutation.resolve(id, estados));
+        mexidos.push(onde);
+      };
+      const area = (f: (x: number, z: number) => void) => {
+        for (let x = -5; x <= 5; x++) for (let z = -5; z <= -1; z++) f(x, z);
+      };
+      const terrenos: [string, () => void, number][] = [
+        ["encosta", () => area((x, z) => [0, 1].forEach((y) => poeBloco(x, y, z, "minecraft:stone"))), 2],
+        ["neve", () => area((x, z) => poeBloco(x, 0, z, "minecraft:snow_layer", { height: 3 })), 0.5],
+        ["laje", () => area((x, z) => poeBloco(x, 0, z, "minecraft:smooth_stone_slab", { "minecraft:vertical_half": "bottom" })), 0.5],
+      ];
+      for (const [nome, monta, alto] of terrenos) {
+        for (const k of ["lobo", "vigia"] as const) {
+          dispensar(p);
+          await T.poe(T.eu, 0, 0);
+          await T.olha(em(0, 10, 1.6));
+          monta(); // atrás do dono, onde o familiar aparece e acompanha
+          getRT(p).mp = maxMp(getData(p));
+          chamar(p, k);
+          const h = () => meu()!.e.location.y - C.y;
+          check(`${k} nasce em pé sobre ${nome}`, Math.abs(h() - alto) < 0.02, h().toFixed(2));
+          await wait(20);
+          check(`${k} continua em pé sobre ${nome}`, noChao(meu()!.e), h().toFixed(2));
+          for (const q2 of mexidos.splice(0)) dim.getBlock(q2)?.setType("minecraft:air");
+        }
+        dispensar(p);
+      }
+
+      // ---- gralha: pousa com o dono parado, e nunca faz a pose pousada no ar ----
+      T.limpa();
+      await T.poe(T.eu, 0, 0);
+      getRT(p).mp = maxMp(getData(p));
+      chamar(p, "gralha");
+      const ave = meu()!.e;
+      const pose = () => Number(ave.getProperty("fendas:estado"));
+      let errada = 0;
+      const olha = system.runInterval(() => {
+        if (ave.isValid && pose() === 0 && !noChao(ave)) errada++;
+      }, 1);
+      // um monstro por perto, mas fora do alcance e sem atacar, não segura a ave no alto
+      const longe = await T.alvo(0, 7);
+      await wait(140);
+      check("gralha: desce com um monstro quieto à vista", noChao(ave), (ave.location.y - C.y).toFixed(2));
+      longe.remove();
+      await wait(30); // acaba o gesto de marcar monstros
+      check("gralha: pousada no chão, de asas fechadas", noChao(ave) && pose() === 0, `${(ave.location.y - C.y).toFixed(2)} estado ${pose()}`);
+      await T.poe(T.eu, 6, 0);
+      await wait(4);
+      check("gralha: no ar fica de asas abertas", !noChao(ave) && pose() !== 0, `${(ave.location.y - C.y).toFixed(2)} estado ${pose()}`);
+      system.clearRun(olha);
+      check("gralha: nunca pousada no ar", errada === 0, `${errada}`);
+
+      // ---- os inimigos golpeiam o companheiro ----
+      dispensar(p);
+      T.limpa();
+      await T.poe(T.eu, -6, 0);
+      getRT(p).mp = maxMp(getData(p));
+      chamar(p, "lobo");
+      const presa = meu()!.e;
+      const bandido = spawnMob(dim, "bandido_raso", em(-2, 0), { tag: "fendas_teste" })!;
+      let golpes = 0;
+      const t0 = system.currentTick;
+      const conta = world.afterEvents.entityHurt.subscribe((ev) => {
+        if (ev.hurtEntity.id === presa.id && ev.damageSource.damagingEntity?.id === bandido.id) golpes++;
+      });
+      for (let i = 0; i < 30 && golpes === 0; i++) {
+        if (presa.isValid && bandido.isValid) presa.teleport({ x: bandido.location.x + 1.5, y: C.y, z: bandido.location.z });
+        await wait(2);
+      }
+      check("inimigo golpeia o lobo", golpes > 0, `${golpes}`);
+      for (let i = 0; i < 30; i++) {
+        if (presa.isValid && bandido.isValid) presa.teleport({ x: bandido.location.x + 1.5, y: C.y, z: bandido.location.z });
+        await wait(2);
+      }
+      check("o lobo não cai em três segundos", presa.isValid && vida(presa) > 0, `${vida(presa)} depois de ${system.currentTick - t0} e ${golpes} golpes`);
+      world.afterEvents.entityHurt.unsubscribe(conta);
+      T.limpa();
+      dispensar(p);
 
       // ---- limpeza ----
       const solto = dim.spawnEntity(FAMILIARES.lume.tipo, em(3, 3));

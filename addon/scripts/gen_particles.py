@@ -600,6 +600,84 @@ anims = {
     # (combo1/2/3, finisher, heavy, dodge, dash, slide, mantle) não são mais
     # gerados aqui — só as animações de conjuração abaixo continuam.
 }
+
+# ------------------------------------------------------------------ conjuração com peso (magia/conjuracao.ts)
+# um clipe por força, com a duração igual ao tempo de magia/forcas.ts: nunca acelerar um clipe curto
+def pose(rd, ld, corpo, cabeca=Z3, pd=Z3, pe=Z3, alto=0):
+    return {"rightArm": rd, "leftArm": ld, "body": corpo, "head": cabeca, "rightLeg": pd, "leftLeg": pe, "root": [0, alto, 0]}
+def clipe(quadros, treme=0, desde=0.0, laco="hold_on_last_frame"):
+    """quadros = [(t, pose)]; `treme` = graus de tremor nos braços a partir de `desde` (a magia juntando força)"""
+    dur = quadros[-1][0]
+    def em(t, osso):
+        for (t0, a), (t1, b) in zip(quadros, quadros[1:]):
+            if t0 <= t <= t1:
+                k = (t - t0) / (t1 - t0); k = k * k * (3 - 2 * k)
+                return [round(x + (y - x) * k, 2) for x, y in zip(a[osso], b[osso])]
+        return list(quadros[-1][1][osso])
+    tempos = {round(t, 2) for t, _ in quadros}
+    n = int(dur / .1 + .5)
+    tempos |= {round(dur * i / max(1, n), 2) for i in range(n + 1)}
+    out = {}
+    for osso in quadros[0][1]:
+        canal = "position" if osso == "root" else "rotation"
+        faixa = {}
+        for i, t in enumerate(sorted(tempos)):
+            v = em(t, osso)
+            if treme and t >= desde and t < dur - .01 and osso in ("rightArm", "leftArm"):
+                s = 1 if i % 2 else -1
+                v = [round(v[0] + s * treme, 2), v[1], round(v[2] - s * treme * .6 * (1 if osso == "rightArm" else -1), 2)]
+            faixa[f"{t:.2f}"] = v
+        out[osso] = {canal: faixa}
+    return {"loop": laco, "animation_length": dur, "bones": out}
+
+NADA = pose(Z3, Z3, Z3)
+GUARDA = pose([-95, -38, 0], [-95, 38, 0], [6, 0, 0], [8, 0, 0], [8, 0, 5], [-10, 0, -5])
+APONTA = pose([-118, 10, 6], [-55, -22, -14], [-6, 16, 0], [-4, -8, 0], [10, 0, 3], [-12, 0, -3])
+JUNTA0 = pose([-55, -30, 0], [-55, 30, 0], [8, 0, 0], [10, 0, 0], [8, 0, 6], [-8, 0, -6])
+JUNTA1 = pose([-108, -16, 0], [-108, 16, 0], [-9, 0, 0], [-10, 0, 0], [12, 0, 7], [-10, 0, -7])
+ABRE = pose([-28, 0, 62], [-28, 0, -62], [8, 0, 0], [12, 0, 0], [6, 0, 10], [-6, 0, -10])
+SOBE = pose([-165, 8, 30], [-150, -8, -34], [-13, 6, 0], [-24, 0, 0], [6, 0, 11], [-8, 0, -11], .8)
+RECOLHE = pose([-48, -34, 0], [-48, 34, 0], [16, 0, 0], [16, 0, 0], [10, 0, 7], [-10, 0, -7], -.4)
+LARGO = pose([-42, 10, 78], [-42, -10, -78], [-4, 0, 0], [-6, 0, 0], [4, 0, 9], [-4, 0, -9], 1.2)
+ERGUE = pose([-176, 0, 10], [-112, -20, -60], [-15, 0, 0], [-28, 0, 0], [8, 0, 6], [-4, 0, -5], 3.6)
+ARCO = pose([-196, -4, 6], [-138, -14, -52], [-24, 0, 0], [-38, 0, 0], [14, 0, 5], [-2, 0, -4], 6.0)
+
+anims["animation.fendas.conj_barreira"] = clipe([(0, NADA), (.15, GUARDA), (.25, GUARDA)])
+anims["animation.fendas.conj_rapida"] = clipe([(0, NADA), (.18, pose([-62, 18, 14], [-40, -20, -8], [-2, 10, 0])), (.4, APONTA)])
+anims["animation.fendas.conj_media"] = clipe([(0, NADA), (.3, JUNTA0), (1.0, JUNTA1)], 3, .35)
+anims["animation.fendas.conj_forte"] = clipe([(0, NADA), (.4, ABRE), (1.1, pose([-108, 6, 50], [-108, -6, -50], [-4, 0, 0], [-10, 0, 0], [6, 0, 11], [-7, 0, -11], .4)), (1.8, SOBE)], 3.5, .9)
+anims["animation.fendas.conj_suprema"] = clipe([(0, NADA), (.45, RECOLHE), (1.2, LARGO), (2.1, ERGUE), (3.0, ARCO)], 3.5, 1.6)
+
+VOLTA = NADA
+anims["animation.fendas.solta_barreira"] = clipe([(0, GUARDA), (.1, pose([-82, 46, 26], [-82, -46, -26], [-6, 0, 0], [-4, 0, 0], [10, 0, 6], [-12, 0, -6])), (.3, pose([-80, 40, 24], [-80, -40, -24], [-4, 0, 0])), (.55, VOLTA)], laco=False)
+anims["animation.fendas.solta_rapida"] = clipe([(0, APONTA), (.09, pose([-90, -6, 0], [-18, -20, -22], [12, -18, 0], [4, 12, 0], [20, 0, 3], [-24, 0, -3])), (.33, pose([-90, -6, 0], [-16, -20, -24], [9, -13, 0], [3, 9, 0], [17, 0, 3], [-20, 0, -3])), (.55, VOLTA)], laco=False)
+anims["animation.fendas.solta_media"] = clipe([(0, JUNTA1), (.1, pose([-90, -14, 0], [-90, 14, 0], [17, 0, 0], [-6, 0, 0], [24, 0, 4], [-28, 0, -4])), (.34, pose([-92, -12, 0], [-92, 12, 0], [13, 0, 0], [-4, 0, 0], [21, 0, 4], [-24, 0, -4])), (.55, VOLTA)], laco=False)
+anims["animation.fendas.solta_forte"] = clipe([(0, SOBE), (.14, pose([-62, -8, 12], [-62, 8, -12], [26, 0, 0], [-10, 0, 0], [28, 0, 8], [-32, 0, -8])), (.36, pose([-58, -8, 14], [-58, 8, -14], [22, 0, 0], [-8, 0, 0], [25, 0, 8], [-28, 0, -8])), (.55, VOLTA)], laco=False)
+anims["animation.fendas.solta_suprema"] = clipe([(0, ARCO), (.1, pose([-212, -6, 6], [-160, -12, -44], [-30, 0, 0], [-40, 0, 0], [20, 0, 6], [6, 0, -6], 6.6)), (.24, pose([-34, -10, 16], [-30, 14, -48], [34, 0, 0], [-18, 0, 0], [30, 0, 10], [-38, 0, -10], -.6)), (.55, pose([-40, -10, 16], [-34, 12, -44], [28, 0, 0], [-14, 0, 0], [26, 0, 10], [-32, 0, -10])), (.8, VOLTA)], laco=False)
+
+def laco(base, mexe, treme=2.5, dur=1.0, n=10):
+    """pose sustentada em laço: `mexe` graus de vaivém do tronco e dos braços e um tremor curto"""
+    out = {}
+    for osso, v in base.items():
+        canal = "position" if osso == "root" else "rotation"
+        faixa = {}
+        for i in range(n + 1):
+            f = math.sin(i / n * math.tau)
+            t = (1 if i % 2 else -1) if i not in (0, n) else 0
+            q = list(v)
+            if osso in ("rightArm", "leftArm"): q = [round(v[0] + f * mexe + t * treme, 2), v[1], v[2]]
+            elif osso == "body": q = [round(v[0] + f * mexe * .5, 2), v[1], v[2]]
+            faixa[f"{i * dur / n:.2f}"] = q
+        out[osso] = {canal: faixa}
+    return {"loop": True, "animation_length": dur, "bones": out}
+
+# contínuas: cajado apontado (o olhar do jogo vira a cabeça)
+anims["animation.fendas.conj_sopro"] = laco(pose([-86, -10, 0], [-78, 26, 0], [13, 0, 0], Z3, [18, 0, 5], [-22, 0, -5]), 2.5, 3.0)
+anims["animation.fendas.conj_feixe"] = laco(pose([-94, 0, 0], [-72, 40, 0], [6, 16, 0], [0, -10, 0], [14, 0, 4], [-18, 0, -4]), 1.5, 1.2)
+anims["animation.fendas.conj_arco"] = laco(pose([-104, -4, 8], [-48, -16, -58], [-8, 18, 0], [-4, -12, 0], [10, 0, 8], [-14, 0, -8]), 3.0, 4.5, .8)
+anims["animation.fendas.conj_onda"] = laco(pose([-78, 12, 14], [-78, -12, -14], [14, 0, 0], Z3, [20, 0, 7], [-24, 0, -7]), 12.0, 1.0, 1.2)
+anims["animation.fendas.conj_fim"] = clipe([(0, pose([-80, -6, 0], [-60, 14, 0], [8, 0, 0])), (.45, NADA)], laco=False)
+anims["animation.fendas.conj_desfeita"] = clipe([(0, pose([-110, 0, 10], [-90, 0, -10], [0, 0, 0])), (.14, pose([-60, 30, 70], [-30, -20, -76], [-20, -8, 0], [22, 0, 8], [-10, 0, 4], [16, 0, -4])), (.34, pose([-28, 18, 44], [-12, -10, -48], [-12, -5, 0], [20, 0, 6], [-6, 0, 3], [10, 0, -3])), (.6, NADA)], laco=False)
 (RP / "animations").mkdir(parents=True, exist_ok=True)
 (RP / "animations" / "fendas_player.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, indent=1))
 print("partículas:", len(list(OUT.glob("*.json"))), "animações do jogador:", len(anims))

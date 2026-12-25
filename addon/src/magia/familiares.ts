@@ -14,7 +14,7 @@ import { spawnMob } from "../realm/mobs";
 import { paginaFamiliares } from "../ui/gancho_familiares";
 import { Janela } from "../ui/janela";
 import { viraDiaDosMortos } from "./reacao_mortos";
-import { MARCA, TIPOS_FAMILIAR, chaoEm, estado, golpesEm, inimigoDeCompanheiro, nasce, passo, some, startSeguidores, tomba } from "./seguidores";
+import { MARCA, TIPOS_FAMILIAR, chaoEm, estado, feridoHaPouco, ganchosInimigo, golpeNoCompanheiro, golpesDePerto, golpesEm, inimigoDeCompanheiro, iscas, nasce, noChao, passo, provoca, some, startSeguidores, tomba } from "./seguidores";
 
 export type Familiar = "lobo" | "lume" | "vigia" | "gralha";
 export interface DefFamiliar {
@@ -120,8 +120,10 @@ function junto(p: Player, k: Familiar): Vector3 {
   const { fwd, right } = basisFromYaw(p.getRotation().y);
   // ao lado e um pouco atrás: nunca na frente da mira
   const q = add(p.location, add(mul(fwd, -1), mul(right, -1.6)));
-  q.y = FAMILIARES[k].voa ? p.location.y + FAMILIARES[k].voa : (chaoEm(p.dimension, q.x, p.location.y, q.z) ?? p.location.y);
-  return q;
+  if (FAMILIARES[k].voa) return { ...q, y: p.location.y + FAMILIARES[k].voa };
+  const chao = chaoEm(p.dimension, q.x, p.location.y, q.z);
+  // sem lugar firme ao lado (encosta alta, beira): fica onde o dono está, nunca dentro do morro
+  return chao === undefined ? { ...p.location } : { ...q, y: chao };
 }
 
 function poe(p: Player, k: Familiar): boolean {
@@ -130,6 +132,8 @@ function poe(p: Player, k: Familiar): boolean {
   if (!e) return false;
   e.nameTag = `§7${FAMILIARES[k].nome}`;
   ativos.set(p.id, { e, k, p, golpe: 0, gesto: 0 });
+  if (k === "lobo" || k === "vigia") iscas.set(e.id, e);
+  if (k === "gralha") estado(e, 1); // nasce no ar: asas abertas
   fx(p.dimension, "fendas:spiral", e.location, { color: FAMILIARES[k].cor, radius: 0.7, count: 14, speed: 1.4 });
   return true;
 }
@@ -233,6 +237,7 @@ function pensa(a: Ativo) {
           a.golpe = now() + REGRA.mordida;
           estado(a.e, 2);
           dealDamage(alvo, 3 * potenciaDe(p), p, "magic", "arcano");
+          provoca(alvo, a.e);
           sound(p.dimension, "mob.wolf.growl", a.e.location, 0.35, 1.5);
         } else if (now() > a.golpe - REGRA.mordida + 10) estado(a.e, 0);
         return;
@@ -249,7 +254,9 @@ function pensa(a: Ativo) {
         dz = perigo.location.z - p.location.z,
         l = Math.hypot(dx, dz) || 1;
       const { right } = basisFromYaw(p.getRotation().y);
-      casa = { x: p.location.x + (dx / l) * 1.6 - right.x, y: p.location.y, z: p.location.z + (dz / l) * 1.6 - right.z };
+      const q = { x: p.location.x + (dx / l) * 1.6 - right.x, y: p.location.y, z: p.location.z + (dz / l) * 1.6 - right.z };
+      const chao = chaoEm(p.dimension, q.x, q.y, q.z);
+      if (chao !== undefined) casa = { ...q, y: chao };
       if (distXZ(a.e.location, perigo.location) < 2.2 && now() >= a.golpe) {
         a.golpe = now() + 60;
         estado(a.e, 2);
@@ -257,6 +264,7 @@ function pensa(a: Ativo) {
           perigo.applyKnockback({ x: (dx / l) * 1.1, z: (dz / l) * 1.1 }, 0.25);
         } catch {} // chefes não aceitam empurrão
         sound(p.dimension, "mob.irongolem.hit", a.e.location, 0.4, 1.8);
+        provoca(perigo, a.e);
         return;
       }
       if (now() < a.golpe - 50) return;
@@ -267,42 +275,65 @@ function pensa(a: Ativo) {
 
 /** quanto o dono fica quieto antes de a gralha pousar */
 const POUSA = 40;
+const BRIGA = 100;
+/** quando cada dono feriu ou foi ferido por alguém. Lançar magia não conta: a ave não descia durante os treinos */
+const brigas = new Map<string, number>();
+
+/** só o monstro que está mesmo em cima deles: golpeando, ou perto e à vista. Caverna embaixo e muro no meio não contam */
+function persegue(e: Entity, p: Player, meu: Entity): boolean {
+  if (ganchosInimigo.atacando?.(e, [p.id, meu.id])) return true;
+  const l = p.location;
+  if (distXZ(e.location, l) > 5 || Math.abs(e.location.y - l.y) > 3) return false;
+  const de = up(e.location, 1.2),
+    ate = up(l, 1.4);
+  const v = { x: ate.x - de.x, y: ate.y - de.y, z: ate.z - de.z };
+  const n = Math.hypot(v.x, v.y, v.z);
+  return n < 1 || !p.dimension.getBlockFromRay(de, v, { maxDistance: n, includePassableBlocks: false });
+}
+
+/** um lugar no chão, ao lado do dono; o dos pés dele é o último recurso */
+function ondePousa(p: Player): Vector3 | undefined {
+  if (!p.isOnGround) return undefined;
+  const l = p.location;
+  const { fwd, right } = basisFromYaw(p.getRotation().y);
+  for (const q of [junto(p, "gralha"), add(l, mul(right, 1.6)), add(l, mul(fwd, -1.4)), l]) {
+    const chao = chaoEm(p.dimension, q.x, l.y, q.z);
+    if (chao !== undefined && Math.abs(chao - l.y) <= 2) return { x: q.x, y: chao, z: q.z };
+  }
+  return undefined;
+}
 
 /**
  * A gralha pousa de asas fechadas (estado 0) quando o dono para e não há perigo; no ar, mesmo sem sair do lugar,
- * fica no estado 1. Com monstro perto continua no alto, onde nada a alcança.
+ * fica no estado 1. Em luta continua no alto, onde nada a alcança.
  */
 function voaOuPousa(a: Ativo) {
   const { p } = a;
   const l = p.location;
   const v = a.visto;
   const mexeu = !v || Math.hypot(l.x - v.x, l.y - v.y, l.z - v.z) > 0.1;
-  if (mexeu || now() - getRT(p).lastCombat < 100 || inimigosPerto(p.dimension, l, 8).length) {
+  if (mexeu || now() - (brigas.get(p.id) ?? -BRIGA) < BRIGA || inimigosPerto(p.dimension, l, 8).some((e) => persegue(e, p, a.e))) {
     a.visto = { ...l };
     a.quieto = now();
     a.poleiro = undefined;
-  } else if (!a.poleiro && now() - a.quieto! >= POUSA) {
+  } else {
+    const c = a.poleiro;
+    if (c && chaoEm(p.dimension, c.x, c.y, c.z) !== c.y) a.poleiro = undefined; // tiraram o apoio
     // o lugar fica fixo até o dono andar: virar a câmera não a faz levantar voo
-    const q = junto(p, "gralha");
-    const chao = chaoEm(p.dimension, q.x, l.y, q.z);
-    if (chao !== undefined) a.poleiro = { x: q.x, y: chao, z: q.z };
+    if (!a.poleiro && now() - a.quieto! >= POUSA) a.poleiro = ondePousa(p);
   }
   const casa = a.poleiro ?? junto(p, "gralha");
   const vel = distXZ(a.e.location, l) > 6 ? 0.7 : 0.35;
   if (!passo(a.e, casa, vel, true, a.poleiro ? 0.05 : 0.7, a.poleiro ? 0 : 1)) a.e.tryTeleport(casa);
 }
 
-/** inimigos encostados ferem; em paz, a vida volta */
+/** monstros do jogo e chefes ferem quem encostam (os outros golpeiam de verdade); em paz, a vida volta */
 export function desgasta(p: Player) {
   const a = ativos.get(p.id);
   if (!a || !alive(a.e)) return;
+  golpesDePerto(a.e);
   const h = health(a.e);
-  if (!h) return;
-  const d = golpesEm(a.e, h.effectiveMax);
-  if (d > 0) {
-    if (h.currentValue - d <= 0) cai(p);
-    else h.setCurrentValue(h.currentValue - d);
-  } else if (h.currentValue < h.effectiveMax) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * 0.05));
+  if (h && !feridoHaPouco(a.e) && h.currentValue > 0 && h.currentValue < h.effectiveMax) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * 0.05));
 }
 
 const alcanca = (a: Ativo, q: Player) => a.p.isValid && alive(a.e) && a.p.dimension.id === q.dimension.id && distXZ(a.p.location, q.location) <= REGRA.alcance;
@@ -426,7 +457,7 @@ export function interage(p: Player, s: Selvagem) {
         for (let i = 0; i < 3; i++) {
           const a = (i / 3) * Math.PI * 2;
           const q = { x: s.casa.x + Math.cos(a) * 9, y: s.casa.y, z: s.casa.z + Math.sin(a) * 9 };
-          q.y = chaoEm(dim, q.x, s.casa.y + 2, q.z) ?? s.casa.y;
+          q.y = chaoEm(dim, q.x, s.casa.y, q.z) ?? s.casa.y;
           const i2 = spawnMob(dim, i ? "bandido_raso" : "bandido_arqueiro", q, { tag: "fendas_patrol" });
           if (i2) s.inimigos.push(i2);
         }
@@ -451,7 +482,7 @@ export function interage(p: Player, s: Selvagem) {
       for (let i = 0; i < CONQUISTA.passos; i++) {
         rumo += (rand.next() - 0.5) * 1.6;
         const q = { x: de.x + Math.cos(rumo) * 13, y: de.y, z: de.z + Math.sin(rumo) * 13 };
-        const chao = chaoEm(dim, q.x, de.y + 2, q.z);
+        const chao = chaoEm(dim, q.x, de.y, q.z);
         if (chao !== undefined) q.y = chao + 1.4;
         s.rota.push(q);
         de = q;
@@ -525,7 +556,7 @@ export function pensaSelvagem(s: Selvagem) {
       estado(s.e, 0);
       msg(p!, '§b"Inteiro. Pergunta: posso ir junto?" §7Toque nele.');
     }
-  } else if (s.fase === "pronto" && s.k === "gralha") estado(s.e, 0);
+  } else if (s.fase === "pronto" && s.k === "gralha") estado(s.e, noChao(s.e) ? 0 : 1);
   else if (s.k === "gralha") espera(s);
 }
 
@@ -546,16 +577,18 @@ function espera(s: Selvagem) {
   if (perto.isSneaking && parado) {
     if (s.t >= CONQUISTA.paciencia) {
       s.fase = "pronto";
-      s.e.tryTeleport(add(l, mul(basisFromYaw(perto.getRotation().y).fwd, 1.5)));
+      const q = add(l, mul(basisFromYaw(perto.getRotation().y).fwd, 1.5));
+      const chao = chaoEm(dim, q.x, l.y, q.z);
+      s.e.tryTeleport(chao === undefined ? l : { ...q, y: chao });
       return msg(perto, "§fA ave desce até a sua altura e inclina a cabeça. §7Toque nela.");
     }
-    estado(s.e, 0);
+    estado(s.e, noChao(s.e) ? 0 : 1);
     if (s.t % 100 === 0) msg(perto, "§7A ave chega um pouco mais perto.");
   } else if (!perto.isSneaking && !parado) {
     s.t = 0;
     const a = rand.next() * Math.PI * 2;
     const q = { x: s.casa.x + Math.cos(a) * 4, y: s.casa.y, z: s.casa.z + Math.sin(a) * 4 };
-    q.y = chaoEm(dim, q.x, s.casa.y + 2, q.z) ?? s.casa.y;
+    q.y = chaoEm(dim, q.x, s.casa.y, q.z) ?? s.casa.y;
     if (s.e.tryTeleport(q, { checkForBlocks: true })) sound(dim, "mob.parrot.fly", q, 0.8, 1.2);
     estado(s.e, 1);
   } else s.t = 0;
@@ -580,7 +613,7 @@ function procura(p: Player) {
     if (tem(p, k) || selvagens.has(k) || !habitat(k, bioma, p.location.y, noite) || rand.next() > CHANCE) continue;
     const a = rand.next() * Math.PI * 2;
     const q = { x: p.location.x + Math.cos(a) * 14, y: p.location.y, z: p.location.z + Math.sin(a) * 14 };
-    const chao = chaoEm(dim, q.x, p.location.y + 3, q.z);
+    const chao = chaoEm(dim, q.x, p.location.y, q.z);
     if (chao === undefined) continue;
     q.y = chao + (k === "lume" ? 0.6 : 0); // a gralha espera pousada
     if (aparece(k, dim, q)) return;
@@ -619,8 +652,11 @@ export function familiarDeTeste(p: Player, nome: string) {
   const k = nome.toLowerCase().trim() as Familiar;
   if (!FAMILIARES[k]) return msg(p, `§7Use um destes: ${IDS.join(", ")}.`);
   const { fwd } = basisFromYaw(p.getRotation().y);
-  const q = add(p.location, mul(fwd, 3));
-  q.y = (chaoEm(p.dimension, q.x, p.location.y, q.z) ?? p.location.y) + (k === "lume" ? 0.6 : 0);
+  let q = add(p.location, mul(fwd, 3));
+  const chao = chaoEm(p.dimension, q.x, p.location.y, q.z);
+  if (chao === undefined) q = { ...p.location };
+  else q.y = chao;
+  if (k === "lume") q.y += 0.6;
   aparece(k, p.dimension, q);
 }
 
@@ -681,6 +717,12 @@ export function startFamiliares() {
       log("luz guia falhou", String(e));
     }
   }, 2);
+  world.afterEvents.entityHurt.subscribe((ev) => {
+    const de = ev.damageSource.damagingEntity;
+    if (!de) return;
+    if (ev.hurtEntity.typeId === "minecraft:player") brigas.set(ev.hurtEntity.id, now());
+    if (de.typeId === "minecraft:player") brigas.set(de.id, now());
+  });
   hurtHooks.push((ev) => {
     try {
       const e = ev.hurtEntity;
@@ -695,6 +737,7 @@ export function startFamiliares() {
       }
       if (!NOME_DO_TIPO.has(e.typeId) || !e.hasTag(MARCA)) return;
       if (!de || de.typeId === "minecraft:player") return void (ev.cancel = true);
+      if (!golpeNoCompanheiro(ev)) return;
       if (ev.damage < (health(e)?.currentValue ?? 0)) return;
       ev.cancel = true;
       const a = [...ativos.values()].find((q) => q.e.id === e.id);
@@ -722,7 +765,10 @@ export function startFamiliares() {
     });
   });
   world.afterEvents.playerDimensionChange.subscribe((ev) => recolhe(ev.player.id));
-  world.afterEvents.playerLeave.subscribe((ev) => recolhe(ev.playerId));
+  world.afterEvents.playerLeave.subscribe((ev) => {
+    recolhe(ev.playerId);
+    brigas.delete(ev.playerId);
+  });
 }
 
 /** a luz vai de ponto em ponto e espera quem ficou para trás */

@@ -25,7 +25,7 @@ import {
   up,
 } from "../core/util";
 import { getRT, maxMp, maxSt, spendMp, spendSt, total } from "../combat/state";
-import { addPostureExt, getMarks, hurtHooks } from "../combat/combat";
+import { addPostureExt, aoEsquivar, getMarks, hurtHooks } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { speedTrail } from "../combat/trails";
@@ -35,9 +35,10 @@ import { encerraForma, formaDe } from "../races/formas";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt } from "../core/light";
 import { brilha } from "../magia/brilho";
-import { conjura, conjuracaoDe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
+import { cancela, conjura, conjuracaoDe, encerraNoGolpe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
 import { congela, startEstados } from "../magia/estados";
 import { toca } from "../magia/formas";
+import { estilhaco, marcaRaio } from "../magia/segundo";
 import { aponta, liga, move, segue, solto, tira } from "../magia/efeitos";
 import { soltaSinal } from "../magia/sinais";
 import { startTemporarios } from "../magia/temporarios";
@@ -419,7 +420,7 @@ def({
 def({
   id: "lanca_raios",
   name: "Lança de Raios",
-  desc: "Um raio em linha reta, de 16 blocos, que atravessa os alvos e salta entre os molhados. Causa 5 de dano, mais 0,6 por ponto de Intelecto.",
+  desc: "Um raio em linha reta, de 16 blocos, que atravessa os alvos e salta entre os molhados. Causa 11 de dano, mais com um cajado ou selo melhor, e marca quem atingir para um segundo choque.",
   mp: 25,
   cd: 40,
   cast: (p) => {
@@ -434,6 +435,8 @@ def({
     const reach = rayReach(p, head, dir, 16);
     for (const e of enemiesAlong(dim, head, dir, reach, 1.2)) {
       toca(p, e, { dominio: "raio", dano: dmg });
+      solto(dim, "relampago", e.location, 1.1);
+      marcaRaio(p, e, dmg * 0.4);
     }
     // o eixo sai um pouco abaixo do olho, para não cobrir a mira
     const start = add(head, add(mul(dir, 0.8), { x: 0, y: -0.35, z: 0 }));
@@ -615,7 +618,7 @@ export function telegraph(dim: Dimension, c: Vector3, r: number, col: RGBA, tick
 def({
   id: "lanca_gelo",
   name: "Lança de Gelo",
-  desc: "Projétil rápido que atravessa inimigos, os deixa lentos e congela os molhados. Causa 9 de dano, mais com um cajado melhor.",
+  desc: "Projétil rápido que atravessa inimigos, os deixa lentos e congela os molhados. Causa 13 de dano, e o gelo cravado se parte e fere quem está perto. Melhora com o cajado.",
   mp: 22,
   cd: 50,
   cast: (p) => {
@@ -648,6 +651,8 @@ def({
           // antes do golpe: se ele congelar, a paralisia fica por cima
           t.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
           toca(p, t, { dominio: "gelo", dano: dmg });
+          solto(dim, "mg_estilhaca", up(t.location, 1), 1.5);
+          estilhaco(p, t, dmg * 0.4);
         }
         sound(dim, "random.glass", pos, 0.5, 1.6);
       },
@@ -688,7 +693,7 @@ def({
 def({
   id: "meteoro",
   name: "Meteoro",
-  desc: "Invoca um meteoro sobre o alvo: um aviso curto e uma explosão de 4 blocos que incendeia. Causa 18 de dano, mais com um cajado melhor.",
+  desc: "Invoca um meteoro sobre o alvo: um aviso curto e uma explosão de 4 blocos que incendeia e deixa o chão em brasa. Causa 30 de dano, menos nas bordas, e a brasa ainda queima. Melhora com o cajado.",
   mp: 60,
   cd: 600,
   cast: (p) => {
@@ -710,8 +715,16 @@ def({
         lightAt(dim, pos, 14, 4);
       }, k);
     system.runTimeout(() => {
-      solto(dim, "mg_erupcao", c, 1.15);
-      solto(dim, "explosao", up(c, 1), 2);
+      solto(dim, "mg_erupcao", c, 2);
+      solto(dim, "explosao", up(c, 1), 3.2);
+      for (const [dx, dz] of [[0, 0], [1.8, 1], [-1.6, 1.4], [0.4, -2]]) {
+        const brasa = solto(dim, "mg_brasa", add(c, { x: dx, y: 0, z: dz }), 1.4);
+        system.runTimeout(() => tira(brasa), 60);
+      }
+      for (let k = 1; k <= 3; k++)
+        system.runTimeout(() => {
+          if (p.isValid) for (const e of enemiesNear(dim, c, 3)) dealDamage(e, dmg * 0.07, p, "magic", "fogo");
+        }, k * 15);
       fx(dim, "fendas:embers", up(c, 0.5), { count: 20, radius: 2 });
       for (let k = 0; k < 4; k++) system.runTimeout(() => flash(dim, up(c, 1.5), k % 2 ? 8 : 15, 3), k * 3);
       for (const e of enemiesNear(dim, c, 4.5)) {
@@ -823,7 +836,7 @@ def({
 def({
   id: "tempestade",
   name: "Tempestade",
-  desc: "Por 3 segundos, 10 raios caem em volta do alvo e saltam entre os molhados. Cada um causa 5 de dano, mais com um cajado melhor.",
+  desc: "Por 4 segundos, 8 raios grandes caem em volta do alvo, alguns direto nos inimigos, e saltam entre os molhados. Cada um causa 9 de dano, mais com um cajado melhor.",
   mp: 55,
   cd: 500,
   cast: (p) => {
@@ -833,17 +846,21 @@ def({
     const { mult } = overchargeMult(p);
     const dmg = SKILLS.tempestade.base * P() * mult;
     aponta(dim, "mg_nuvem_raio", { ...c, y: c.y + 12.6 }, { x: 0, y: 0, z: 1 });
-    for (let k = 0; k < 10; k++)
+    for (let k = 0; k < 8; k++)
       system.runTimeout(() => {
+        if (!p.isValid) return;
         const a = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random()) * 4;
-        const at = { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r };
-        solto(dim, "relampago", at, 1.15);
+        // um sim, um não, num inimigo: a suprema não pode errar todos num alvo sozinho
+        const perto = k % 2 ? [] : enemiesNear(dim, c, 4.5);
+        const at = perto.length ? { ...perto[(k / 2) % perto.length].location } : { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r };
+        solto(dim, "relampago", at, 1.8);
+        solto(dim, "mg_choque", at, 1.4);
         fx(dim, "fendas:burst", up(at, 0.3), { color: COL.raio, count: 16, speed: 5, size: 0.08 });
         flash(dim, up(at, 1), 15, 3);
         for (const e of enemiesNear(dim, at, 1.6)) toca(p, e, { dominio: "raio", dano: dmg });
-        sound(dim, "ambient.weather.lightning.impact", at, 0.4, 1.3);
-      }, 6 + k * 6);
+        sound(dim, "ambient.weather.lightning.impact", at, 0.5, 1.2);
+      }, 6 + k * 10);
     afterSpell(p);
     return true;
   },
@@ -928,7 +945,7 @@ def({
 def({
   id: "prisao_gelo",
   name: "Prisão de Gelo",
-  desc: "Congela um alvo por um instante e ele recebe mais dano. Elites e chefes só ficam muito lentos. Fogo derrete o gelo.",
+  desc: "Congela um alvo por um instante e ele recebe mais dano; ao fim o gelo estoura e causa 14 de dano. Elites e chefes só ficam muito lentos. Fogo derrete o gelo.",
   mp: 30,
   cd: 320,
   cast: (p) => {
@@ -942,6 +959,14 @@ def({
     const m = getMarks(t);
     m.markedUntil = now() + 50;
     congela(t, p, 50);
+    const estouro = SKILLS.prisao_gelo.base * P();
+    system.runTimeout(() => {
+      if (!p.isValid || !alive(t)) return;
+      solto(dim, "mg_estilhaca", up(t.location, 1), 2.2);
+      flash(dim, up(t.location, 1), 13, 4);
+      sound(dim, "random.glass", t.location, 1, 0.7);
+      dealDamage(t, estouro, p, "magic", "gelo");
+    }, 50);
     fx(dim, "fendas:mist", up(t.location, 1), { color: COL.gelo, size: 1.1, speed: 0.1, life: 1.2 });
     for (let k = 0; k < 10; k++) fx(dim, "fendas:shards", up(t.location, 0.4 + (k % 4) * 0.5), { color: COL.gelo, count: 2, speed: 0.05, radius: 0.5 });
     fx(dim, "fendas:glow", up(t.location, 1), { color: [0.7, 0.95, 1, 0.6], size: 1.8, life: 0.4 });
@@ -1284,6 +1309,8 @@ export function castSelected(p: Player) {
     encerraSustentada(p, "vontade");
     return;
   }
+  // o indicador de conjuração não é coberto por cliques repetidos
+  if (estaConjurando(p)) return;
   const ready = r.cd.get(a.id) ?? 0;
   if (t < ready) {
     p.onScreenDisplay.setActionBar(`§7${a.name}: §c${((ready - t) / 20).toFixed(1)} s`);
@@ -1316,16 +1343,16 @@ export function castSelected(p: Player) {
     return;
   }
   // magias (custam mana) passam pela conjuração antes de sair (magia/conjuracao.ts)
-  if ((a.mp ?? 0) > 0 && !estaConjurando(p)) {
+  if ((a.mp ?? 0) > 0) {
     conjura(
       p,
       a.id,
       () => {
         r.cd.delete(a.id);
-        if (formaDe(p)?.def.semTecnicas) return; // mudou de pele durante o ritual
+        if (formaDe(p)?.def.semTecnicas) return false; // mudou de pele durante o ritual
         if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
           p.onScreenDisplay.setActionBar("§bMana insuficiente");
-          return;
+          return false;
         }
         curPower = power;
         let ok2 = false;
@@ -1334,19 +1361,20 @@ export function castSelected(p: Player) {
         } catch (e) {
           console.warn("[Fendas] erro na habilidade", a.id, String(e));
         }
-        if (!ok2) return;
+        if (!ok2) return false;
         if (mpCost) spendMp(p, mpCost);
         if (a.st) spendSt(p, a.st);
         r.cd.set(a.id, now() + a.cd);
         r.lastCombat = now();
+        return true;
       },
       // interrompida: não cobra mana, só um instante antes de tentar de novo
-      () => void r.cd.set(a.id, now() + 20)
+      () => void r.cd.set(a.id, now() + 20),
+      { nome: a.name, raca: a.racial }
     );
-    r.cd.set(a.id, t + conjuracaoDe(a.id).tempo + 2);
+    r.cd.set(a.id, t + conjuracaoDe(a.id, a.racial ? "raca" : undefined).tempo + 2);
     return;
   }
-  if (estaConjurando(p)) return;
   let ok = false;
   try {
     ok = a.cast(p);
@@ -1364,6 +1392,11 @@ export function startAbilities() {
   startEstados();
   startConjuracao();
   impede.f = (p) => !!formaDe(p)?.def.semTecnicas;
+  // esquivar é desistir da magia de propósito
+  aoEsquivar.push((p) => {
+    cancela(p, "esquiva");
+    if (encerraNoGolpe(p)) encerraSustentada(p, "esquiva");
+  });
   startTemporarios();
   // v0.11: Marca do Destino — a próxima habilidade que acertar o alvo marcado ganha +25% e consome a marca
   hurtHooks.push((ev) => {
