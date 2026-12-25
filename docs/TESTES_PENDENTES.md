@@ -76,6 +76,17 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Ventano: manto de penas (comprimento, largura no porte forte, vão sob a faixa no corpo feminino). Couraça com chifres de touro.
 - [ ] Trocar de povo na Oráculo começa do zero; o mestre recusa quem ainda não pode.
 
+## 0k. 0.15.5: conjuração com peso
+- [ ] `/fendas:teste` abre a janela e prepara cada teste; "voltar" devolve personagem e lugar.
+- [ ] Tempos de conjuração: a suprema (3 s) dá tensão ou irrita? A rápida é rápida mesmo?
+- [ ] Aura em volta do mago; golpe desfaz a magia; barreira segura o golpe e a magia continua.
+- [ ] Contínuas: Rajada de Fogo, Jato Glacial, Corrente de Raios, Maré, Coluna de Aurora. Mana dura o bastante?
+- [ ] Selos novos: Sudário, Hino, Sentença, Lamento, Último Canto. Barreiras: Arcana e Juramento.
+- [ ] Elementais: ficaram à altura das outras?
+- [ ] Bênçãos visíveis em mim enquanto duram; fogo colado na espada; aura do voo.
+- [ ] Transmutar olhando um bloco; servo e familiares nascem em pé; a Gralha pousa; inimigos atacam o lobo.
+- [ ] Florescer amadurece o canteiro inteiro.
+
 ## 0j. 0.15.4: cajados vivos
 - [x] PRIMEIRO: os nove continuam aparecendo, nas duas mãos, em primeira e terceira pessoa?
 - [x] Movimento em repouso; e ao conjurar, muda? (Erudito vira as folhas, a mão dos Ossos se abre)
