@@ -26,6 +26,7 @@ import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
 import { CUSTOM_WEAPONS } from "../build/scaling";
 import { premioDoArtefato } from "../magia/artefatos_dados";
+import { premioDaVarinha } from "../magia/varinhas_dados";
 import { buildLayout } from "./estruturas";
 import { CELL, H, DIRS, QUEDA_SALAO, SALAO_RAIO, TEMAS_SALAO, arenaDe, distMinima, examina, limitesDe, montaAndar, obraSalao, planejaSalao, portaDe, volumes, type Dir, type DRoom, type Porta, type RoomType, type Salao } from "./arenas";
 import { awaitJob, withArea } from "../realm/arquipelago";
@@ -298,6 +299,8 @@ function startBossDeathHook() {
         }
         const art = premioDoArtefato(p, site.kind);
         if (art) premio.push(art);
+        const varinha = premioDaVarinha(p, site.kind);
+        if (varinha) premio.push(varinha);
         rewardItems(p, premio);
         try {
           showTitle(p, "§6Área conquistada", { subtitle: `§7${site.label} derrotado — a área poderá ser refeita em alguns dias`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });

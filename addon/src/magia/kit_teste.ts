@@ -4,6 +4,7 @@ import { SKILLS, migrate, semRequisito } from "../build/memory";
 import { getData, markDirty } from "../core/data";
 import { msg } from "../core/util";
 import { ARTEFATOS, makeArtefato } from "./artefatos_dados";
+import { VARINHAS } from "./varinhas_dados";
 
 export const DOMINIOS: Record<string, string[]> = {
   elementos: ["labareda", "muralha_chamas", "brasa", "jato_dagua", "bolha", "chuva_mansa", "trilha_gelo", "raio_saltador"],
@@ -47,7 +48,7 @@ export function magiasDeTeste(p: Player, dominio = ""): boolean {
   semRequisito.add(p.id);
   markDirty(p);
   const inv = p.getComponent("minecraft:inventory")?.container;
-  for (const id of ["fendas:cajado_aprendiz", "fendas:selo_sagrado", ...ARTEFATOS.map((a) => a.id)]) {
+  for (const id of ["fendas:cajado_aprendiz", "fendas:selo_sagrado", ...VARINHAS.map((v) => v.id), ...ARTEFATOS.map((a) => a.id)]) {
     let tem = p.getComponent("minecraft:equippable")?.getEquipment("Offhand" as never)?.typeId === id;
     for (let i = 0; inv && i < inv.size && !tem; i++) tem = inv.getItem(i)?.typeId === id;
     if (tem) continue;

@@ -6,7 +6,8 @@ import { total } from "../combat/state";
 import { ABILITIES } from "../classes/abilities";
 import { SKILLS, WEAPON_NAMES, propriaDe } from "../build/memory";
 import { MAX_NIVEL, ehMagia, nivelDe } from "../magia/maestria";
-import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, bonusArma, fmtScaling, scaleBonus } from "../build/scaling";
+import { VARINHA, VARINHAS, varinhaDe } from "../magia/varinhas_dados";
+import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, bonusArma, fmtScaling, potenciaDe } from "../build/scaling";
 import { Janela } from "./janela";
 
 const LORE_SKILL: Record<string, string> = {
@@ -175,6 +176,7 @@ const LORE_ITEM: Record<string, [string, string?]> = {
   "fendas:artefato_gelo": ["A lua perdeu um pedaço, e ele ainda chora frio.", "Flutua ao seu lado. Vai na mão secundária e precisa de um cajado na mão principal. O golpe de longe dispara gelo; de perto, uma lua de gelo corta na horizontal todos à sua frente. O Guardião de Gelo entrega um na primeira vitória."],
   "fendas:artefato_raio": ["Bate fora do peito, no compasso dos trovões.", "Flutua ao seu lado. Vai na mão secundária e precisa de um cajado na mão principal. O golpe de longe dispara raio; de perto, um chicote de raio acerta um inimigo e salta para outro. Zéfira entrega um na primeira vitória."],
   "fendas:artefato_sombra": ["Ele pisca quando você não está olhando.", "Flutua ao seu lado. Vai na mão secundária e precisa de um cajado na mão principal. O golpe de longe dispara sombra; de perto, uma mão agarra um inimigo e o segura por um instante (chefes e grandalhões não ficam presos). A Clériga Corrompida entrega um na primeira vitória."],
+  ...Object.fromEntries(VARINHAS.map((v): [string, [string]] => [v.id, [v.lore]])),
   "fendas:cajado_aprendiz": ["As marcas no cabo são de dentes. Todo aprendiz fica nervoso."],
   "fendas:selo_sagrado": ["Gasto no centro, onde gerações apoiaram o polegar para pedir a mesma coisa."],
   "fendas:cajado_erudito": ["O dono anterior anotou tudo o que sabia. A última página diz apenas \"não é só isso\"."],
@@ -289,10 +291,16 @@ function fichaItem(p: Player, id: string): string {
     if (tec) out.push("", `${H("Técnica própria:")} §e${tec.name}§r`, tec.desc, `${H("Custo:")} ${tec.st} de stamina   ${H("Recarga:")} ${recarga(tec.cd)}`);
   } else if (cat) {
     out.push(
-      cat.kind === "cajado" ? "Lança feitiços e encantamentos." : "Lança milagres e encantamentos.",
+      cat.kind === "selo" ? "Lança milagres e encantamentos." : "Lança feitiços e encantamentos.",
       `${H("Escala com:")} ${fmtScaling(cat.sc)}`,
-      `${H("Potência nas suas mãos:")} ${(1 + scaleBonus(p, cat.sc)).toFixed(2).replace(".", ",")}x`
+      `${H("Potência nas suas mãos:")} ${potenciaDe(p, cat).toFixed(2).replace(".", ",")}x`
     );
+    const v = varinhaDe(id);
+    if (v) {
+      out.push(`Uma mão. Conjura ${Math.round((1 - VARINHA.tempo) * 100)}% mais depressa que um cajado, com ${Math.round((1 - VARINHA.poder) * 100)}% menos força.`);
+      if (v.efeito) out.push(v.efeito);
+      if (v.chefeNome) out.push(`Também é o prêmio da primeira vitória contra ${v.chefeNome}.`);
+    }
     if (cat.costMult) out.push(`Magias custam ${Math.round((1 - cat.costMult) * 100)}% menos.`);
   }
   if (arma || cat) out.push("", "§7Letras de E a S: quanto melhor, mais o atributo aumenta a força.");
