@@ -103,7 +103,7 @@ poder({
   cd: 300,
   cast: (p) => {
     const dim = p.dimension;
-    const c = chao(dim, targetPoint(p, 8));
+    const c = chao(dim, targetPoint(p, 8), 12);
     if (cruzaNevoa(dim, p.location, c)) return false;
     const minhas = armadilhas.filter((a) => a.dono === p.id);
     if (minhas.length >= 2) desarma(minhas[0]);

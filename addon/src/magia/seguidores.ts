@@ -4,6 +4,7 @@
  */
 import { Block, Dimension, Entity, Vector3, system, world } from "@minecraft/server";
 import { RGBA, alive, dealDamage, fx, isEnemy, log, now, sound, up } from "../core/util";
+import { altura } from "../core/altura";
 
 export const TIPO_SERVO = "fendas:servo_ossos";
 export const TIPOS_FAMILIAR = ["fendas:fam_lobo", "fendas:fam_lume", "fendas:fam_vigia", "fendas:fam_gralha"] as const;
@@ -80,20 +81,6 @@ export function varreSobras() {
   }
 }
 
-/** quem não segura ninguém nem prende o corpo: plantas, luzes invisíveis, enfeites finos */
-const VAZADO = /(^|:)air$|light_block|^fendas:luz_|structure_void|short_grass|tall_grass|fern|flower|dandelion|poppy|tulip|orchid|allium|bluet|daisy|lily_of|azure|bush|vine|mushroom$|sapling|torch|rail$|button|pressure_plate|redstone_wire|lever|sign|banner|carpet|hanging_roots|seagrass|kelp|sugar_cane|wheat|carrots|potatoes|beetroot|(pumpkin|melon)_stem|pink_petals|wildflowers|leaf_litter|firefly|cobweb/;
-/** quanto do bloco o corpo pisa, de 0 (atravessa) a 1,5 (cerca e muro) */
-function altura(b: Block): number {
-  if (b.isAir || b.isLiquid) return 0;
-  const id = b.typeId;
-  if (id === "minecraft:snow_layer") {
-    const h = Number(b.permutation.getState("height" as never) ?? 0);
-    return h ? (h + 1) / 8 : 0;
-  }
-  if (VAZADO.test(id)) return 0;
-  if (id.endsWith("_slab") && !id.includes("double")) return b.permutation.getState("minecraft:vertical_half" as never) === "top" ? 1 : 0.5;
-  return /fence|_wall$/.test(id) ? 1.5 : 1;
-}
 /**
  * Altura do chão firme em (x, z) com espaço de dois blocos por cima, o mais perto de `y` entre 3 acima e 4 abaixo.
  * Por blocos e não por raio: numa encosta o raio começava dentro do terreno, e o servo nascia enterrado.

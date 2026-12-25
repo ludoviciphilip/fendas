@@ -4,6 +4,7 @@ import { addPostureExt } from "../combat/combat";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { podeMover } from "../combat/pvp";
+import { altura, alturaVista } from "../core/altura";
 import { RGBA, dealDamage, enemiesNear, living, log, norm, now, sub } from "../core/util";
 
 export const TAU = Math.PI * 2;
@@ -23,14 +24,14 @@ export const depois = (p: Player, t: number, f: () => void) =>
     }
   }, t);
 
-/** vazio para os efeitos: ar ou bloco de luz (os clarões põem blocos de luz no caminho) */
-const vago = (b?: Block) => !!b && (b.isAir || /^(fendas:luz_|minecraft:light_block)/.test(b.typeId));
-/** altura do chão perto de `q`: sobe degraus e desce encostas */
-export function chao(dim: Dimension, q: Vector3): Vector3 {
-  for (let y = 2; y >= -4; y--) {
+/** altura do chão perto de `q`: sobe degraus e desce encostas até `fundo` blocos; neve fina, laje e mato contam pelo que são */
+export function chao(dim: Dimension, q: Vector3, fundo = 4): Vector3 {
+  for (let y = 2; y >= -fundo; y--) {
     try {
       const b = dim.getBlock({ x: Math.floor(q.x), y: Math.floor(q.y) + y, z: Math.floor(q.z) });
-      if (b && !vago(b) && !b.isLiquid && vago(b.above())) return { x: q.x, y: b.location.y + 1.05, z: q.z };
+      const h = b && !b.isLiquid ? alturaVista(b) : 0;
+      const cima = b?.above();
+      if (h > 0 && cima && !cima.isLiquid && altura(cima) === 0 && (h < 1 || alturaVista(cima) === 0)) return { x: q.x, y: b!.location.y + h + 0.05, z: q.z };
     } catch {
       break;
     }

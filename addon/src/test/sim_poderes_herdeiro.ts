@@ -1,10 +1,11 @@
 /** Poderes dos Herdeiros: armadilha, estandarte, lição e teimosia. scriptevent fendas:simherdeiro */
-import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
+import { BlockPermutation, EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { cleTeste } from "../boss/cleriga";
 import { devTeste } from "../boss/devorador";
 import { guaTeste } from "../boss/guardiao";
 import { reiTeste } from "../boss/rei_sitiado";
 import { castSelected } from "../classes/abilities";
+import { chao } from "../classes/golpe_util";
 import { getRT, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { dealDamage, distXZ, health, living, log } from "../core/util";
@@ -25,6 +26,26 @@ async function run() {
     await T.poe(T.eu, 0, 0);
     await T.poe(amigo, -10, -10);
     await T.olha(T.em(0, 5));
+    // ---- o chão dos efeitos: neve fina, laje e mato não são bloco inteiro ----
+    {
+      const q = T.em(6, 6);
+      const base = { x: Math.floor(q.x), y: Math.floor(q.y), z: Math.floor(q.z) };
+      const alto = (b: string, estados?: Record<string, string | number>) => {
+        T.dim.getBlock(base)!.setPermutation(BlockPermutation.resolve(b, estados as never));
+        return +(chao(T.dim, { ...q, y: base.y + 0.5 }).y - base.y).toFixed(3);
+      };
+      for (const [nome, b, e, quer] of [
+        ["chão liso", "minecraft:air", undefined, 0.05],
+        ["neve fina", "minecraft:snow_layer", { height: 0 }, 0.175],
+        ["neve de quatro camadas", "minecraft:snow_layer", { height: 3 }, 0.55],
+        ["laje", "minecraft:smooth_stone_slab", undefined, 0.55],
+        ["capim", "minecraft:short_grass", undefined, 0.05],
+      ] as const) {
+        const y = alto(b, e as never);
+        check(`efeito no chão: ${nome}`, Math.abs(y - quer) < 0.01, `${y} (esperado ${quer})`);
+      }
+      T.dim.getBlock(base)!.setType("minecraft:air");
+    }
     let c = await T.usa("armadilha_estrada");
     T.cobrou("armadilha", c, 25, 0, 300);
     const a = herdeiroTeste.armadilhas[0];
