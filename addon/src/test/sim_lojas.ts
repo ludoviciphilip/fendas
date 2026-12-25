@@ -3,6 +3,7 @@ import { GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { SKILLS } from "../build/memory";
 import { getData } from "../core/data";
+import { DOMINIOS, magiasDeTeste } from "../magia/kit_teste";
 import { log } from "../core/util";
 import { RACES } from "../races/defs";
 import { ficha, temLore } from "../ui/ficha";
@@ -23,6 +24,18 @@ async function run() {
     check("todas as fichas completas", !ruins.length, `${new Set(todos).size} fichas ${ruins.join(", ")}`);
     log("[simlojas] exemplo", JSON.stringify(ficha(p, "fendas:celeste_sword")), JSON.stringify(ficha(p, "skill:maldicao")));
     const inv = p.getComponent("minecraft:inventory")!.container!;
+    const errados = Object.values(DOMINIOS).flat().filter((id) => !SKILLS[id]);
+    check("magias de teste: todo id existe", !errados.length, errados.join(", "));
+    magiasDeTeste(p, "volta");
+    const eraE = JSON.stringify(getData(p).equip ?? []), eraL = JSON.stringify(getData(p).learned ?? []);
+    for (const nome of Object.keys(DOMINIOS)) {
+      magiasDeTeste(p, nome);
+      if (JSON.stringify(getData(p).equip) !== JSON.stringify(DOMINIOS[nome])) check(`magias de teste: ${nome} na memória`, false, JSON.stringify(getData(p).equip));
+    }
+    const focos = [...Array(inv.size).keys()].map((i) => inv.getItem(i)?.typeId).filter((t) => t === "fendas:cajado_aprendiz" || t === "fendas:selo_sagrado").length;
+    check("magias de teste: um cajado e um selo, sem repetir", focos === 2, `${focos}`);
+    magiasDeTeste(p, "volta");
+    check("magias de teste: volta devolve a memória", JSON.stringify(getData(p).equip) === eraE && JSON.stringify(getData(p).learned) === eraL);
     const maus: string[] = [];
     for (const r of RACES) {
       getData(p).rep[r.id] = 100;

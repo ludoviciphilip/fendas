@@ -94,6 +94,7 @@ import "./races/poderes_herdeiro";
 import { arena, avisaCorpo, criador } from "./ui/criador";
 import { contem, nevoaTeste } from "./boss/nevoa";
 import "./magia/realidade"; // depois dos povos (usa poderes_shadar)
+import { magiasDeTeste } from "./magia/kit_teste";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 
@@ -331,6 +332,16 @@ system.beforeEvents.startup.subscribe((ev) => {
       cheatsRequired: false,
     },
     (origin) => asPlayer(origin, (p) => kitTiro(p))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:magias",
+      description: "Aprende e memoriza um domínio de magia inteiro; volta desfaz (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      optionalParameters: [{ name: "dominio", type: CustomCommandParamType.String }],
+    },
+    (origin, dominio?: string) => asPlayer(origin, (p) => void magiasDeTeste(p, dominio))
   );
   cr.registerCommand(
     {

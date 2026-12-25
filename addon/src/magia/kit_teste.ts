@@ -1,0 +1,55 @@
+/** /fendas:magias: aprende e memoriza um domínio inteiro para testar, e devolve a memória de antes. */
+import { ItemStack, Player } from "@minecraft/server";
+import { SKILLS, migrate, semRequisito } from "../build/memory";
+import { getData, markDirty } from "../core/data";
+import { msg } from "../core/util";
+
+export const DOMINIOS: Record<string, string[]> = {
+  elementos: ["labareda", "muralha_chamas", "brasa", "jato_dagua", "bolha", "chuva_mansa", "trilha_gelo", "raio_saltador"],
+  realidade: ["ponte_mana", "mao_mana", "flutuar", "voar"],
+  luz: ["lanca_solar", "espelho_luz", "farol", "garra_sombra", "manto_sombra", "poco_sombra"],
+  bencaos: ["bencao_forca", "bencao_amparo", "bencao_vigilia", "maldicao_peso", "maldicao_silencio", "maldicao_elo"],
+  necromancia: ["erguer_ossos", "osso_guardiao", "ultimo_suspiro"],
+  tempo: ["tempo_lento", "retroceder", "apressar"],
+  vida: ["raizes_vivas", "dom_vida", "florescer"],
+  ilusao: ["miragens", "veu_esquecido", "pavor"],
+  transmutacao: ["pele_pedra", "trocar_material", "arma_mudada"],
+  adivinhacao: ["fio_destino", "olho_distante", "ler_inimigo"],
+};
+// guardado no jogador: a memória de antes sobrevive ao reinício do servidor
+const ANTES = "fendas:magias_antes";
+
+export function magiasDeTeste(p: Player, dominio = ""): boolean {
+  const d = getData(p);
+  migrate(p);
+  const nome = dominio.toLowerCase();
+  if (nome === "volta") {
+    const cru = p.getDynamicProperty(ANTES);
+    if (typeof cru !== "string") return msg(p, "§7Não há memória guardada para devolver."), false;
+    const a = JSON.parse(cru) as { learned: string[]; equip: string[] };
+    d.learned = a.learned;
+    d.equip = a.equip;
+    p.setDynamicProperty(ANTES, undefined);
+    semRequisito.delete(p.id);
+    markDirty(p);
+    msg(p, "§aSua memória voltou a ser a de antes do teste.");
+    return true;
+  }
+  const ids = DOMINIOS[nome]?.filter((id) => SKILLS[id]);
+  if (!ids) return msg(p, `§eDomínios: §f${Object.keys(DOMINIOS).join(", ")}§e. Para desfazer: §fvolta`), false;
+  if (p.getDynamicProperty(ANTES) === undefined) p.setDynamicProperty(ANTES, JSON.stringify({ learned: d.learned, equip: d.equip }));
+  d.learned = [...new Set([...d.learned!, ...ids])];
+  d.equip = [...ids];
+  semRequisito.add(p.id);
+  markDirty(p);
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  for (const id of ["fendas:cajado_aprendiz", "fendas:selo_sagrado"]) {
+    let tem = p.getComponent("minecraft:equippable")?.getEquipment("Offhand" as never)?.typeId === id;
+    for (let i = 0; inv && i < inv.size && !tem; i++) tem = inv.getItem(i)?.typeId === id;
+    if (tem) continue;
+    const sobra = inv?.addItem(new ItemStack(id, 1));
+    if (sobra) p.dimension.spawnItem(sobra, p.location);
+  }
+  msg(p, `§a${ids.length} magias na memória, sem exigir atributos. §7Para voltar ao normal: §f/fendas:magias volta`);
+  return true;
+}
