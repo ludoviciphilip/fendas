@@ -50,6 +50,7 @@ export function restoreEssentials(p: Player, quiet = false) {
 }
 
 export function startSoulbound() {
+  world.gameRules.keepInventory = true; // pedido do Luis: neste mod ninguém perde os itens ao morrer
   world.afterEvents.playerSpawn.subscribe((ev) => {
     const p = ev.player;
     system.runTimeout(() => {

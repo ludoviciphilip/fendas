@@ -1,4 +1,5 @@
 """Ícones 32x32 dos artefatos flutuantes, desenhados a partir dos concepts (docs/concept/artefatos), com a Tela dos catalisadores."""
+import math
 import sys
 from pathlib import Path
 
@@ -92,4 +93,29 @@ def sombra():
     return t.imagem()
 
 
-ICONES = {"fogo": fogo, "gelo": gelo, "raio": raio, "sombra": sombra}
+def arcano():
+    """cristal violeta entre dois aros de latão com cordão amarrado"""
+    t = Tela()
+    latao = "765720 bd9338 ecc96a"
+    cordao = "2a201e 3a2e2a 5a4a40"
+
+    def arco(cx, cy, a0, a1):
+        return [(round(cx + 11.5 * math.cos(math.radians(a))), round(cy + 4.2 * math.sin(math.radians(a)))) for a in range(a0, a1 + 1, 20)]
+    t.linha(arco(16, 6, 180, 360), latao, 2)                  # metade de trás dos aros
+    t.linha(arco(16, 25, 180, 360), latao, 2)
+    t.poli([(16, 7), (20, 11), (21, 19), (17, 24), (14, 24), (11, 19), (12, 11)], "6a2b9c 9747cc bd7ce8")
+    t.poli([(16, 9), (18, 12), (16, 17), (13, 14), (14, 11)], "bd7ce8 dcaaf8 f4deff", True)
+    t.poli([(17, 16), (20, 15), (20, 20), (17, 22)], "54207e 6a2b9c 7f38b4")
+    t.linha(arco(16, 6, 0, 180), latao, 2)                    # metade da frente, por cima do cristal
+    t.linha(arco(16, 25, 0, 180), latao, 2)
+    for x, y in ((5, 6), (27, 7), (4, 25), (26, 26)):
+        t.disco(x, y, 1.8, cordao)
+    t.linha([(27, 9), (28, 14)], cordao, 1, True)
+    t.linha([(25, 9), (25, 12)], cordao, 1, True)
+    t.linha([(4, 27), (3, 30)], cordao, 1, True)
+    t.linha([(6, 27), (7, 29)], cordao, 1, True)
+    t.pontos([(13, 13), (13, 14), (14, 12)], "ffffff")
+    return t.imagem()
+
+
+ICONES = {"fogo": fogo, "gelo": gelo, "raio": raio, "sombra": sombra, "arcano": arcano}

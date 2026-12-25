@@ -101,7 +101,7 @@ async function run() {
 
     // ---- gasto ----
     const ar = { chao: false, parada: false, subindo: false, noite: false };
-    check("parada gasta metade, no chão nada", gasto("bruxa", { ...ar, parada: true }) === VOO.consumo * VOO.parada && gasto("bruxa", { ...ar, chao: true }) === 0);
+    check("parada gasta metade, no chão nada", gasto("bruxa", { ...ar, parada: true }) === VOO.consumo * VOO.remendada * VOO.parada && gasto("bruxa", { ...ar, chao: true }) === 0);
     check("Remendada sobe gastando menos", gasto("bruxa", { ...ar, subindo: true }) < gasto("viva", { ...ar, subindo: true }));
     check("Seis Luas gasta 30% menos à noite", Math.abs(gasto("lua", { ...ar, noite: true }) - gasto("lua", ar) * 0.7) < 1e-9);
     check("Gavião gasta um pouco mais", gasto("vento", ar) > gasto("viva", ar));
@@ -251,7 +251,20 @@ async function run() {
     // ---- loja ----
     const naLoja = VASSOURAS.filter((v) => SHOP_FICHA.includes(v.item));
     check("as quatro no Mercador, com ficha", naLoja.length === 4 && naLoja.every((v) => temLore(v.item)));
-    check("mais caras que o cajado de elite", VASSOURAS.every((v) => v.preco > 45));
+    check("a Remendada serve para o nível 1 e é a mais barata", VASSOURAS.every((v) => (v.tipo === "bruxa" ? v.nivel === 1 : v.nivel === 8 && v.preco > 45)));
+    check("a Remendada gasta menos que todas", (["lua", "vento", "viva"] as const).every((t) => gasto("bruxa", ar) < gasto(t, { ...ar, noite: true })));
+    // já conhecida (o graveto a ensina sozinho), "give" não conta como sucesso: esquecer também prova que ela existe. Um nome inventado tem de falhar nos dois
+    const receita = (id: string) => {
+      const tirou = p.runCommand(`recipe take @s fendas:${id}`).successCount;
+      return [tirou, p.runCommand(`recipe give @s fendas:${id}`).successCount];
+    };
+    const [tirou, deu] = receita("item_vassoura_bruxa");
+    check("receita da Remendada registrada", tirou + deu > 0, `tirou ${tirou}, deu ${deu}`);
+    let falsa = 0;
+    try {
+      falsa = receita("receita_inventada").reduce((x, y) => x + y);
+    } catch {}
+    check("nome inventado não passa por receita", falsa === 0, `${falsa}`);
   });
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {

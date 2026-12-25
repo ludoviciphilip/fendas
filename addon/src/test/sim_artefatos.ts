@@ -4,8 +4,8 @@ import { getMarks } from "../combat/combat";
 import { getRT, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { distXZ, log } from "../core/util";
-import { artefatoTeste } from "../magia/artefatos";
-import { ARTEFATOS, ElementoArtefato, premioDoArtefato } from "../magia/artefatos_dados";
+import { FORTE, artefatoTeste } from "../magia/artefatos";
+import { ARTEFATOS, CENTELHA, ElementoArtefato, premioDoArtefato } from "../magia/artefatos_dados";
 import { cancela, conjura, estaConjurando } from "../magia/conjuracao";
 import { palco, wait } from "./sim_poderes_shadar";
 
@@ -110,6 +110,86 @@ async function run() {
       await T.olha({ x: C.x, y: C.y, z: C.z + 4 });
       await clica(6);
       check("olhando um bloco, sem inimigo, não dispara", getRT(p).st >= maxSt(getData(p)), `${getRT(p).st}`);
+
+      // ---- ataque forte: Agachar + golpe ----
+      for (const x of ARTEFATOS.filter((q) => q.id !== CENTELHA)) {
+        await pronto(x.el);
+        const alvo = await poeAlvo(0, 10);
+        const junto = await poeAlvo(1.6, 10);
+        const solto = await poeAlvo(0, 3);
+        await fixa(alvo, junto, solto);
+        const r0 = getRT(p);
+        r0.mp = 50;
+        // com um inimigo mais perto na linha, a trava é que decide; aqui ele sai da frente
+        solto.e.teleport(T.em(5, 3), { keepVelocity: false });
+        p.isSneaking = true;
+        await wait(2);
+        s.attack();
+        await wait(FORTE.preparo - 3);
+        const cedo = perdeu(alvo);
+        const feridos = await T.ferido(async () => void (await wait(20)));
+        p.isSneaking = false;
+        check(`forte ${x.el}: tem preparo antes do dano`, cedo === 0, `${cedo}`);
+        check(`forte ${x.el}: fere longe, e quem está ao lado`, perdeu(alvo) > 0 && perdeu(junto) > 0 && perdeu(junto) < perdeu(alvo), `${perdeu(alvo)} / ${perdeu(junto)}`);
+        check(`forte ${x.el}: gasta ${FORTE.mana} de mana e poupa o resto`, Math.abs(r0.mp - 30) < 0.1 && feridos === 0 && perdeu(solto) === 0, `${r0.mp} ${feridos} ${perdeu(solto)}`);
+      }
+      await pronto("fogo");
+      a = await poeAlvo(0, 10);
+      await fixa(a);
+      p.isSneaking = true;
+      await wait(2);
+      await clica(40);
+      check("forte sem mana não sai nem gasta fôlego", perdeu(a) === 0 && getRT(p).st >= maxSt(getData(p)), `${perdeu(a)} ${getRT(p).st}`);
+      artefatoTeste.livre.delete(p.id);
+      getRT(p).mp = 50;
+      s.attack();
+      await wait(6);
+      getRT(p).dodgeUntil = system.currentTick + 20;
+      await wait(34);
+      p.isSneaking = false;
+      check("esquivar no preparo desiste, sem cobrar mana", perdeu(a) === 0 && Math.abs(getRT(p).mp - 50) < 0.1 && !artefatoTeste.formas.has(p.id), `${perdeu(a)} ${getRT(p).mp}`);
+
+      // ---- Centelha do Aprendiz ----
+      {
+        await pronto("arcano");
+        const c0 = await poeAlvo(0, 10);
+        await fixa(c0);
+        await clica(30);
+        const longe = perdeu(c0);
+        await pronto("fogo");
+        const f0 = await poeAlvo(0, 10);
+        await fixa(f0);
+        await clica(4);
+        await wait(26);
+        check("centelha: de longe fere, menos que o fogo", longe > 0 && longe < perdeu(f0), `${longe} / ${perdeu(f0)}`);
+        await pronto("arcano", "fendas:selo_sagrado");
+        const s0 = await poeAlvo(0, 10);
+        await fixa(s0);
+        await clica(30);
+        check("centelha: funciona com selo", perdeu(s0) > 0, `${perdeu(s0)}`);
+        await pronto("fogo", "fendas:selo_sagrado");
+        await fixa(s0);
+        const h0 = T.vida(s0.e);
+        await clica(30);
+        check("os de elemento seguem pedindo cajado ou varinha", T.vida(s0.e) === h0);
+        await pronto("arcano");
+        const p1 = await poeAlvo(0, 2);
+        const p2 = await poeAlvo(-1.5, -1.5);
+        const p3 = await poeAlvo(0, 6);
+        await T.poe(amigo, 1.2, 1);
+        await fixa(p1, p2, p3);
+        const feridos = await T.ferido(async () => void (await clica(18)));
+        check("centelha: o pulso fere em volta e poupa longe e o amigo", perdeu(p1) > 0 && perdeu(p2) > 0 && perdeu(p3) === 0 && feridos === 0, `${perdeu(p1)} ${perdeu(p2)} ${perdeu(p3)} ${feridos}`);
+        await pronto("arcano");
+        const g0 = await poeAlvo(0, 10);
+        await fixa(g0);
+        getRT(p).mp = 50;
+        p.isSneaking = true;
+        await wait(2);
+        await clica(30);
+        p.isSneaking = false;
+        check("centelha: agachado sai o ataque comum, sem gastar mana", perdeu(g0) > 0 && getRT(p).mp >= 50, `${perdeu(g0)} ${getRT(p).mp}`);
+      }
 
       // ---- serpente de fogo ----
       await pronto("fogo");

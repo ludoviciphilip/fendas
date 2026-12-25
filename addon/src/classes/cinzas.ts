@@ -37,7 +37,7 @@ function arranca(p: Player, dir: Vector3, forca: number, alto: number) {
 def({
   id: "giro_lamina",
   name: "Giro da Lâmina",
-  desc: "Gira a arma em volta de si: atinge todos a 3,5 blocos, empurra e abala a postura. Dano 6 × arma.",
+  desc: "Gira a arma em volta de si: atinge todos a 3,5 blocos, empurra e abala a postura.",
   st: 30,
   cd: 160,
   cast: (p) => {
@@ -78,7 +78,7 @@ def({
 def({
   id: "investida",
   name: "Investida Brutal",
-  desc: "Avança ~6 blocos (rumo ao alvo travado) atropelando inimigos no caminho. Dano 7 × arma e quebra de postura.",
+  desc: "Avança uns 6 blocos (rumo ao alvo travado) atropelando inimigos no caminho e quebra a postura.",
   st: 28,
   cd: 140,
   cast: (p) => {
@@ -125,7 +125,7 @@ def({
 def({
   id: "pisotao",
   name: "Pisotão",
-  desc: "Golpe no chão que gera uma onda de choque de 5 blocos: dano 8 × arma, lentidão e muita postura.",
+  desc: "Golpe no chão que gera uma onda de choque de 5 blocos: dano alto, lentidão e muita postura.",
   st: 38,
   cd: 260,
   cast: (p) => {

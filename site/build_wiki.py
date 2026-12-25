@@ -9,7 +9,7 @@ biblioteca padrão do Python 3 + Pillow (PIL) para imagens.
 Rodar:  python3 site/build_wiki.py   (a partir da raiz do repo, ou de qualquer lugar)
 """
 from __future__ import annotations
-import json, os, re, sys, html, shutil, warnings
+import json, os, re, sys, html, shutil, unicodedata, warnings
 from pathlib import Path
 
 try:
@@ -21,6 +21,7 @@ except Exception:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wiki_arte as arte
 import versao_011
+import wiki_jogo as jogo
 
 # --------------------------------------------------------------------------------------
 # Caminhos
@@ -50,6 +51,7 @@ def read(path: Path) -> str | None:
 
 
 arte.init(warn)
+jogo.init(warn)
 
 
 # --------------------------------------------------------------------------------------
@@ -502,46 +504,6 @@ def parse_mobs():
 
 
 # --------------------------------------------------------------------------------------
-# Receitas (addon/BP/recipes/*.json)
-# --------------------------------------------------------------------------------------
-
-def parse_recipes():
-    recipes = []
-    rdir = ADDON / "BP" / "recipes"
-    if not rdir.is_dir():
-        warn("addon/BP/recipes não encontrado")
-        return recipes
-    for f in sorted(rdir.glob("*.json")):
-        try:
-            d = json.loads(f.read_text(encoding="utf-8"))
-            rk = next((k for k in d if k.startswith("minecraft:recipe")), None)
-            if not rk:
-                warn(f"receita {f.name}: tipo desconhecido")
-                continue
-            r = d[rk]
-            ident = r["description"]["identifier"]
-            result = r.get("result", {})
-            result_item = result.get("item") if isinstance(result, dict) else (result[0].get("item") if result else None)
-            result_count = result.get("count", 1) if isinstance(result, dict) else 1
-            ingredients = []
-            if "pattern" in r:
-                key = r.get("key", {})
-                for sym, info in key.items():
-                    item = info.get("item") if isinstance(info, dict) else None
-                    count = sum(row.count(sym) for row in r["pattern"])
-                    if item:
-                        ingredients.append({"item": item, "count": count})
-            elif "ingredients" in r:
-                for ing in r["ingredients"]:
-                    ingredients.append({"item": ing.get("item"), "count": ing.get("count", 1)})
-            recipes.append({"id": ident, "result": result_item, "result_count": result_count,
-                             "tags": r.get("tags", []), "ingredients": ingredients, "kind": rk.split(":")[-1]})
-        except Exception as e:
-            warn(f"receita {f.name}: falha ao parsear ({e})")
-    return recipes
-
-
-# --------------------------------------------------------------------------------------
 # Markdown -> HTML (conversor simples, feito à mão)
 # --------------------------------------------------------------------------------------
 
@@ -601,6 +563,9 @@ def md_to_html(md: str) -> str:
     in_callout = False
     while i < len(lines):
         line = lines[i]
+        if in_table and not line.startswith("|"):
+            out.append("</table>")
+            in_table = False
         callout_m = re.match(r"^:::(dica|aviso|perigo)\s*$", line.strip())
         if callout_m and not in_callout:
             close_lists(); close_quote()
@@ -640,7 +605,7 @@ def md_to_html(md: str) -> str:
             selo_m = re.search(r'\s*<span class="status">[^<]*</span>$', text)  # selo "Em produção" no título
             selo = selo_m.group(0) if selo_m else ""
             text = text[: selo_m.start()] if selo_m else text
-            slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+            slug = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode()).strip("-")
             out.append(f'<h{lvl} id="{slug}">{md_inline(text)}{selo}</h{lvl}>')
             i += 1
             continue
@@ -841,31 +806,45 @@ def build_boss_renders(mobs: list[dict]) -> dict:
 
 NAV = [
     ("index", "Início", "🏠"),
+    ("novidades", "Novidades", "🆕"),
     ("primeiros-passos", "Primeiros Passos", "🧭"),
     ("combate", "Combate", "⚔️"),
     ("builds", "Builds", "🪄"),
-    ("oficios", "Ofícios", "🔨"),
-    ("itens", "Itens", "🎒"),
-    ("armas", "Armas & Catalisadores", "🗡"),
-    ("habilidades", "Habilidades", "✨"),
-    ("origens", "Origens", "🎭"),
-    ("racas", "Povos (Raças)", "👥"),
+    ("magia", "Magia", "🔮"),
+    ("magias", "Todas as magias", "✨"),
+    ("catalisadores", "Catalisadores e vassouras", "🧹"),
+    ("tecnicas", "Técnicas e Cinzas", "🔥"),
+    ("armas", "Armas", "🗡"),
+    ("armaduras", "Armaduras", "🛡"),
     ("receitas", "Receitas", "📜"),
-    ("inimigos", "Inimigos & Criaturas", "💀"),
+    ("itens", "Itens", "🎒"),
+    ("oficios", "Ofícios", "🔨"),
+    ("origens", "Origens", "🎭"),
+    ("racas", "Povos", "👥"),
+    ("inimigos", "Inimigos", "💀"),
     ("dissidentes", "Dissidentes", "🎗"),
     ("arquipelago", "O Arquipélago", "☁️"),
     ("mundo-vivo", "O Mundo Vivo", "🌲"),
-    ("versao-0-11", "Especial: a versão 0.11", "🌟"),
-    ("estruturas", "Estruturas", "🏛"),
     ("missoes", "Missões", "📯"),
+    ("estruturas", "Estruturas", "🏛"),
     ("galeria", "Galeria", "🖼"),
+    ("versao-0-11", "Especial: a versão 0.11", "🌟"),
     ("comandos", "Comandos", "⌨"),
 ]
+
+# Lutas em linguagem de jogador (dos cabeçalhos de addon/src/boss/*.ts)
+LUTAS = {
+    "rei_sitiado": ["Três fases, e cada uma muda o que você precisa fazer.", "Primeiro: ler o golpe e esquivar.", "Depois: não ficar parado no lugar.", "No fim: escolher o alvo certo."],
+    "capitao_bandido": ["Duelo rápido e com fintas: cortes, investida, punhal e aparo.", "Com pouco mais da metade da vida, joga areia nos olhos e chama um arqueiro.", "Perto do fim, emenda tudo de uma vez e depois fica ofegante."],
+    "cleriga_corrompida": ["Lanças de sombra, espinhos, varrida de cajado; ela some e reaparece.", "Depois começa um ritual: enquanto houver selo de pé, quase não se fere e se cura.", "No fim, chuva de lanças e correntes."],
+    "guardiao_gelo": ["Lento e enorme: esmagada, varrida, sopro em cone e bloco de gelo em quem foge.", "Depois o chão congela em anéis, sempre com um anel seguro ao alcance. O deslize dele, contra a parede, o atordoa.", "No fim a couraça racha e os golpes vêm em cadeia."],
+    "devorador_selva": ["Puxa, morde, chicoteia e dá botes: cuidado com a distância.", "Depois passa a engolir: sozinho, golpeie por dentro; em grupo, os outros ajudam.", "No fim, raízes em linha e botes seguidos."],
+}
 
 # Seção -> banner (procura site/assets/banners/<chave>.jpg; cai para arte de conceito abaixo).
 BANNER_SECTION = {
     "index": "inicio", "primeiros-passos": "primeiros-passos", "combate": "combate",
-    "builds": "builds", "oficios": "oficios", "arquipelago": "arquipelago",
+    "builds": "builds", "oficios": "oficios", "magia": "builds", "arquipelago": "arquipelago",
     "mundo-vivo": "mundo-vivo", "inimigos": "bestiario", "versao-0-11": "versao-0-11",
 }
 BANNER_FALLBACK_CONCEPT = {
@@ -876,7 +855,8 @@ BANNER_FALLBACK_CONCEPT = {
 BANNER_FALLBACK_SLUG = {
     "dissidentes": "estr_cripta_afundada_1", "galeria": "ventano_village_1", "racas": "herdeiro_village_1", "armas": "enemy_cult_cleric_1", "habilidades": "enemy_ice_guardian_1",
     "origens": "ventano_lineup_1", "receitas": "forjado_village_1", "estruturas": "estr_castelo_ruinas_1",
-    "missoes": "enemy_sieged_king_1",
+    "missoes": "enemy_sieged_king_1", "novidades": "forjado_village_1", "magias": "enemy_cult_cleric_1",
+    "catalisadores": "feerico_village_1", "tecnicas": "enemy_sieged_king_1", "armaduras": "enemy_bandit_captain_1", "itens": "herdeiro_village_1",
 }
 
 
@@ -1161,7 +1141,7 @@ def page_shell(slug: str, title: str, body_html: str, version: str, search_entri
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} — Wiki Fendas</title>
-<style>{CSS}{arte.CSS}{versao_011.CSS if slug == versao_011.SLUG else ""}</style>
+<style>{CSS}{arte.CSS}{jogo.CSS}{versao_011.CSS if slug == versao_011.SLUG else ""}</style>
 <script>document.documentElement.className="js"</script>
 </head>
 <body>
@@ -1215,105 +1195,39 @@ def build_pages(ctx):
         title = title_m.group(1) if title_m else slug
         pages[slug] = (title, md_to_html(md))
 
-    # ---- Itens ----
-    rows = []
-    for it in ctx["items"]:
-        icon = f'<img class="item-icon" src="{it["icon_rel"]}" alt="Ícone: {html.escape(it["name"])}" loading="lazy">' if it.get("icon_rel") else ""
-        rows.append(f"<tr><td>{icon}{html.escape(it['name'])}</td><td><code>{it['id']}</code></td><td>{it['stack']}</td></tr>")
-    body = f"""<h1>Itens</h1>
-<p>Lista gerada a partir de <code>addon/BP/items/*.json</code> ({len(ctx['items'])} itens), com ícones extraídos de
-<code>addon/RP/textures/items/</code> (upscale nearest-neighbor 16px → 64px).</p>
-<table><tr><th>Item</th><th>ID</th><th>Empilhamento</th></tr>{''.join(rows)}</table>"""
-    pages["itens"] = ("Itens", body)
-
-    # ---- Armas & catalisadores ----
-    weapons, catalysts, base_weapons = ctx["weapons"], ctx["catalysts"], ctx["base_weapons"]
-    icon_by_id = {it["id"]: it["icon_rel"] for it in ctx["items"] if it.get("icon_rel")}
-    FAMILY_GLYPH = {"sword": "⚔️", "axe": "🪓", "mace": "🔨", "spear": "🔱", "trident": "🔱", "bow": "🏹", "fists": "👊"}
-    FAMILY_REPRESENTATIVE = {"sword": "fendas:celeste_sword", "axe": "fendas:runic_axe",
-                              "mace": "fendas:dawn_mace", "spear": "fendas:gale_spear"}
-
-    def weapon_icon_html(item_id: str) -> str:
-        icon = icon_by_id.get(item_id)
-        if icon:
-            return f'<img class="weapon-icon" src="{icon}" alt="Ícone da arma" loading="lazy">'
-        return ""
-
-    def family_icon_html(kind: str) -> str:
-        rep_id = FAMILY_REPRESENTATIVE.get(kind)
-        icon = icon_by_id.get(rep_id) if rep_id else None
-        if icon:
-            return f'<img class="weapon-icon" src="{icon}" alt="Ícone da família de arma" loading="lazy">'
-        return f'<div class="weapon-glyph">{FAMILY_GLYPH.get(kind, "🗡")}</div>'
-
-    w_cards = "".join(
-        f'<div class="card">{weapon_icon_html(w["id"])}<h3 class="with-icon">{html.escape(w["name"])}</h3>'
-        f'<p><code>{w["id"]}</code> · família: {w["kind"]}</p><p>{scaling_html(w["sc"])}</p></div>'
-        for w in weapons
-    )
-    base_rows = "".join(
-        f'<tr><td>{family_icon_html(w["kind"])}{html.escape(w["name"])}</td><td>{scaling_html(w["sc"])}</td></tr>'
-        for w in base_weapons
-    )
-    c_cards = "".join(
-        f'<div class="card">{weapon_icon_html(c["id"])}<h3 class="with-icon">{html.escape(c["name"])}</h3><p><code>{c["id"]}</code> · tipo: {c["kind"]}'
-        + (f' · custo ×{c["costMult"]}' if c.get("costMult") else "") + f'</p><p>{scaling_html(c["sc"])}</p></div>'
-        for c in catalysts
-    )
-    body = f"""<h1>Armas & Catalisadores</h1>
-<p>Escalonamento de dano: letras <strong>E–S+</strong> por atributo (quanto melhor a letra, mais o atributo multiplica o dano/potência).
-Extraído de <code>addon/src/build/scaling.ts</code> (<code>CUSTOM_WEAPONS</code>, <code>CATALYSTS</code>, <code>WEAPON_SCALING</code>).</p>
-<h2>Armas próprias do Fendas</h2>
-<div class="grid">{w_cards}</div>
-<h2>Famílias de arma (base)</h2>
-<table><tr><th>Família</th><th>Escalonamento</th></tr>{base_rows}</table>
-<h2>Catalisadores</h2>
-<p>Cajado = feitiços · Selo = milagres · qualquer um dos dois = encantamentos.</p>
-<div class="grid">{c_cards}</div>"""
-    pages["armas"] = ("Armas & Catalisadores", body)
-
-    # ---- Habilidades ----
-    skills, origin_skill, origin_kit, ability_names = ctx["skills"], ctx["origin_skill"], ctx["origin_kit"], ctx["ability_names"]
-    skill_cards = []
-    for s in skills:
-        req = ", ".join(f"{ATTR_NAMES.get(k,k)} {v}" for k, v in s["req"].items()) or "—"
-        extra = []
-        if s.get("weapon"):
-            extra.append(f"arma exigida: {s['weapon']}")
-        if s.get("art"):
-            extra.append("Cinza de Guerra (presa à arma, não ocupa vaga de Memória)")
-        if s.get("mp"):
-            extra.append(f"custo: {s['mp']} mana")
-        if s.get("st"):
-            extra.append(f"custo: {s['st']} stamina")
-        extra_html = f"<p>{'; '.join(extra)}</p>" if extra else ""
-        skill_cards.append(f"""<div class="card"><h3>{html.escape(s['name'])} <span class="tag-school sc-{s['school']}">{SCHOOL_NAMES.get(s['school'], s['school'])}</span></h3>
-<p>{html.escape(s['desc'])}</p><p>Requisitos: {req}</p>{extra_html}</div>""")
-    body = f"""<h1>Habilidades (Memória)</h1>
-<p>Sistema sem classes: qualquer personagem pode aprender qualquer habilidade (pergaminhos, kits de origem, chefes).
-Para <strong>equipar e usar</strong> é preciso ter os atributos pedidos e, nas magias, o catalisador certo na mão.
-3 vagas de Memória ativas + níveis 10/20/30/40 + Pedras da Memória (até 4). Fonte: <code>addon/src/build/memory.ts</code> (SKILLS) +
-<code>addon/src/classes/abilities.ts</code> (nomes/descrições).</p>
-<div class="grid">{''.join(skill_cards)}</div>"""
-    pages["habilidades"] = ("Habilidades", body)
+    # ---- Receitas, magias, armas, armaduras, itens (wiki_jogo.py) ----
+    j = ctx["jogo"]
+    pages["receitas"] = ("Receitas", jogo.pagina_receitas(j))
+    pages["magias"] = ("Todas as magias", jogo.pagina_grimorio(j))
+    pages["catalisadores"] = ("Catalisadores e vassouras", jogo.pagina_catalisadores(j))
+    pages["tecnicas"] = ("Técnicas e Cinzas", jogo.pagina_tecnicas(j))
+    pages["armas"] = ("Armas", jogo.pagina_armas(j))
+    pages["armaduras"] = ("Armaduras", jogo.pagina_armaduras(j))
+    pages["itens"] = ("Itens", jogo.pagina_itens(j))
+    blocos = {"COMBINADAS": jogo.bloco_combinadas(), "FAMILIARES": jogo.bloco_familiares(), "MAESTRIA": jogo.bloco_maestria(),
+              "ENCANTADOR": jogo.bloco_encantador(j), "OFICIOS": jogo.bloco_oficios()}
+    for slug, (title, body) in list(pages.items()):
+        body = re.sub(r"(?:<p>)?\{\{(\w+)\}\}(?:</p>)?", lambda m: blocos.get(m.group(1), m.group(0)), body)
+        pages[slug] = (title, body)
 
     # ---- Origens ----
     origins = ctx["origins"]
+    km = re.search(r"KIT_QUANTOS[^=]*= \{(.*?)\}", read(ADDON / "src" / "build" / "memory.ts") or "", re.S)
+    quantos = {k: int(n) for k, n in re.findall(r'"([\w:]+)": (\d+)', km.group(1) if km else "")}
     o_cards = []
     for o in origins:
         attrs = ", ".join(f"{ATTR_NAMES.get(k,k)} +{v}" for k, v in o["attrs"].items())
-        ab_list = "".join(f"<li><strong>{html.escape(a['name'])}</strong> — {html.escape(a['desc'])}</li>" for a in o["abilities"])
-        kit = ", ".join(f"<code>{k}</code>" for k in o["kit"]) or "—"
+        ab_list = "".join(f"<li><strong>{html.escape(j.hab[a['id']]['name'])}</strong>: {html.escape(j.hab[a['id']]['desc'])}</li>" for a in o["abilities"] if a["id"] in j.hab)
+        kit = ", ".join(j.chip(k) + (f" ×{quantos[k]}" if quantos.get(k, 1) > 1 else "") for k in o["kit"]) or "—"
         o_cards.append(f"""<div class="card"><h3>{html.escape(o['name'])} <span class="badge">{o['role']}</span></h3>
 <p><em>{html.escape(o['fantasy'])}</em></p>
 <p>Atributos iniciais: {attrs}</p>
 <p>Passiva: {html.escape(o['passive'])}</p>
 <p>Kit inicial: {kit}</p>
-<p>Habilidades (desbloqueio nos níveis 1/5/10/15):</p><ul>{ab_list}</ul></div>""")
+<p>Habilidades da origem:</p><ul>{ab_list}</ul></div>""")
     body = f"""<h1>Origens</h1>
-<p>A Origem define atributos iniciais, passiva e o kit (arma/catalisador) de partida — qualquer habilidade
-pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/defs.ts</code> (CLASSES) +
-<code>ORIGIN_KIT</code>/<code>ORIGIN_SKILL</code> de <code>build/memory.ts</code>.</p>
+<p>A origem define atributos iniciais, uma passiva e o equipamento de partida. Depois, qualquer origem aprende qualquer
+habilidade.</p>
 <div class="grid">{''.join(o_cards)}</div>"""
     pages["origens"] = ("Origens", body)
 
@@ -1326,7 +1240,7 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
         attrs = ", ".join(f"{ATTR_NAMES.get(k,k)} {'+' if v>=0 else ''}{v}" for k, v in r["attrs"].items()) or "—"
         traits = "".join(f"<li><strong>{html.escape(t[0])}</strong> — {html.escape(t[1])}</li>" for t in r["traits"])
         shop_rows = "".join(
-            f"<tr><td>{html.escape(s['name'])}</td><td><code>{s['item']}</code></td><td>{s['amount']}</td><td>{s['price']} Penas Celestes</td><td>{s['rep'] or '—'}</td></tr>"
+            f"<tr><td>{html.escape(s['name'])}</td><td>{int(s['amount'])}</td><td>{int(s['price'])} Penas Celestes</td><td>{int(s['rep']) if s['rep'] else '—'}</td></tr>"
             for s in r["shop"]
         )
         npcs = npc_portraits.get(r["id"], [])
@@ -1350,33 +1264,23 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
 <p><em>{html.escape(r['tagline'])}</em></p>
 <p>{html.escape(r['lore'])}</p>
 <p>Atributos iniciais: {attrs}</p>
-<p>Habilidade racial (Emblema): <strong>{html.escape(ctx['ability_names'].get(r['ability'], {}).get('name', r['ability']))}</strong></p>
 <h4>Traços</h4><ul>{traits}</ul>
+{jogo.poderes(j, rid)}
 <h4>Vilarejo: <a href="estruturas.html#vila-{rid}">{html.escape(vila)}</a></h4>
 {arte.pair(c, f"{rid}_village_1", built.get(rid), vila)}
-<h4>Loja</h4><table><tr><th>Item</th><th>ID</th><th>Qtd.</th><th>Preço</th><th>Reputação mín.</th></tr>{shop_rows}</table>
+<h4>Loja</h4><table><tr><th>Item</th><th>Qtd.</th><th>Preço</th><th>Reputação mín.</th></tr>{shop_rows}</table>
 {npc_html}
 {turns_html}
 </div>""")
     indice = "".join(f'<a href="#{r["id"]}">{html.escape(r["plural"])}</a>' for r in races)
     body = f"""<h1>Povos (Raças)</h1>
-<p>{len(races)} povos jogáveis. Cada um tem um vilarejo próprio no Overworld, com NPCs de {len(set(arte.PAPEIS))} papéis.</p>
+<p>{len(races)} povos jogáveis, cada um com a sua vila. Cada povo tem cinco poderes: o primeiro vem com o povo e os outros
+pedem nível, reputação e uma provação na vila. O que cada provação pede você descobre jogando.</p>
 <nav class="chips" aria-label="Povos">{indice}</nav>
 {''.join(r_cards)}
 <div class="callout callout-dica"><p>Há três povos novos em estudo. Eles ainda <strong>não</strong> são jogáveis: veja
 <a href="galeria.html#futuras">Raças futuras</a> na Galeria.</p></div>"""
     pages["racas"] = ("Povos (Raças)", body)
-
-    # ---- Receitas ----
-    recipes = ctx["recipes"]
-    rec_rows = []
-    for r in recipes:
-        ing = ", ".join(f"{i['count']}× <code>{i['item']}</code>" for i in r["ingredients"]) or "—"
-        rec_rows.append(f"<tr><td><code>{r['result']}</code> ×{r['result_count']}</td><td>{ing}</td><td>{', '.join(r['tags']) or '—'}</td></tr>")
-    body = f"""<h1>Receitas</h1>
-<p>Extraídas de <code>addon/BP/recipes/*.json</code> ({len(recipes)} receitas).</p>
-<table><tr><th>Resultado</th><th>Ingredientes</th><th>Bancada</th></tr>{''.join(rec_rows)}</table>"""
-    pages["receitas"] = ("Receitas", body)
 
     # ---- Inimigos ----
     mobs = ctx["mobs"]
@@ -1397,8 +1301,8 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
         return next((it["name"] for it in ctx["items"] if it["id"] == i), arte.ITENS.get(i, i))
 
     def drops_html(m):
-        d = "".join(f"<li>{html.escape(nome_drop(d['item']))} ({int(d['chance']*100)}%, {d['min']}–{d['max']})</li>" for d in m["drops"])
-        return f"<p>Drops:</p><ul>{d}</ul>" if d else ""
+        d = "".join(f"<li>{html.escape(j.nome(d['item']))} ({int(d['chance']*100)}%, {d['min'] if d['min'] == d['max'] else f"{d['min']}–{d['max']}"})</li>" for d in m["drops"])
+        return f"<p>Deixa cair:</p><ul>{d}</ul>" if d else ""
 
     def stats(m):
         post = m["postmax"] if m.get("postmax") is not None else "—"
@@ -1417,24 +1321,28 @@ pode ser aprendida depois por qualquer Origem. Fonte: <code>addon/src/classes/de
         if not m:
             continue
         img = boss_renders.get(bid) or m.get("render")
-        lore_raw = boss_lore.get(bid, "").split("\n", 1)[-1].strip()
-        lore_html = spoiler("Fases, avisos de golpe e papel no combate", md_to_html(lore_raw)) if lore_raw else ""
+        luta = LUTAS.get(bid)
+        lore_html = spoiler("Como é a luta", "<ul>" + "".join(f"<li>{x}</li>" for x in luta) + "</ul>") if luta else ""
         boss_cards.append(f'<article class="card boss"><h3 id="{bid}">{html.escape(m["name"])}</h3>'
                           f'{arte.pair(c, conceito(bid), img, m["name"])}{stats(m)}{drops_html(m)}{lore_html}</article>')
-    bestiario_md = read(DOCS / "concept" / "bestiario_arquipelago.md") or ""
     body = f"""<h1>Inimigos & Criaturas</h1>
-<p>Cada card mostra a arte conceitual ao lado do modelo do jogo, quando os dois existem. Os bandos hostis de cada povo
+<p>Cada cartão mostra a arte conceitual ao lado do modelo do jogo, quando os dois existem. Os bandos hostis de cada povo
 têm página própria: <a href="dissidentes.html">Dissidentes</a>.</p>
 <nav class="chips" aria-label="Seções"><a href="#chefes">Chefes e mini-chefes</a><a href="#comuns">Criaturas</a><a href="#vanilla">Outros</a></nav>
 <h2 id="chefes">Chefes e mini-chefes</h2>
+<ul>
+<li>A arena fecha com uma <strong>porta de névoa</strong>: quem começou a luta só sai vencendo ou caindo; quem está fora pode entrar.</li>
+<li>Em grupo, o chefe tem mais vida e postura e troca de alvo.</li>
+<li>Voar não é refúgio: os chefes alcançam quem está no ar, sempre avisando antes.</li>
+<li>Vencer dá material de <a href="armaduras.html">armadura</a> e pode dar <a href="armas.html#especiais">arma especial</a>, artefato ou varinha.</li>
+</ul>
 {''.join(boss_cards)}
 <h2 id="comuns">Criaturas do Fendas</h2>
 {''.join(mob_card(m) for m in com_arte)}
 <h2 id="vanilla">Inimigos com corpo do Minecraft</h2>
 <p>Usam modelos do próprio Minecraft, com nome e atributos do Fendas.</p>
 <table><tr><th>Nome</th><th>Postura</th><th>XP</th></tr>{''.join(f"<tr><td>{html.escape(m['name'])}</td><td>{m['postmax'] if m.get('postmax') is not None else '—'}</td><td>{m['xp']}</td></tr>" for m in vanilla)}</table>
-<h2>Lore do bestiário do Arquipélago</h2>
-{spoiler('Lore completa (documento de criação; pode diferir do jogo)', md_to_html(bestiario_md))}"""
+"""
     pages["inimigos"] = ("Inimigos & Criaturas", body)
 
     # ---- Dissidentes e Estruturas ----
@@ -1443,10 +1351,14 @@ têm página própria: <a href="dissidentes.html">Dissidentes</a>.</p>
     pages["estruturas"] = ("Estruturas", arte.page_estruturas(c, ctx["sitios"], ctx["vilas"], ctx["races"], built=ctx["built"]))
 
     # ---- Missões ----
-    quests_md = read(DOCS / "concept" / "side-quests.md") or ""
-    body = f"""<h1>Missões</h1>
-<p>Fonte: <code>docs/concept/side-quests.md</code> + <code>addon/src/quests/side_quests.ts</code>.</p>
-{spoiler('Conteúdo completo das cadeias de missão (contém spoilers de enredo)', md_to_html(quests_md))}"""
+    body = """<h1>Missões</h1>
+<ul>
+<li><strong>Quadro de Missões</strong> (Púlpito do Santuário): missões do dia.</li>
+<li><strong>Vilas:</strong> o Doador de Missões de cada povo oferece histórias próprias, que dão Penas Celestes e reputação. Você pode recusar.</li>
+<li><strong>Estrada:</strong> viajantes às vezes pedem ajuda.</li>
+<li><strong>Provações:</strong> liberam os poderes do seu <a href="racas.html">povo</a>.</li>
+</ul>
+<p>As missões em andamento ficam no Diário. O que elas contam, você descobre jogando.</p>"""
     pages["missoes"] = ("Missões", body)
 
     # ---- Galeria ----
@@ -1463,7 +1375,7 @@ def build_search_index(pages: dict):
     for slug, (title, body) in pages.items():
         text = re.sub(r"<[^>]+>", " ", body)
         text = re.sub(r"\s+", " ", text).strip()
-        entries.append({"u": f"{slug}.html", "t": title, "b": text[:4000]})
+        entries.append({"u": f"{slug}.html", "t": title, "b": text})
     return entries
 
 
@@ -1481,7 +1393,6 @@ def main():
     races = parse_races()
     mobs = parse_mobs()
     build_mob_renders(mobs)
-    recipes = parse_recipes()
     concept_images = arte.concept_images()
     dissidentes = arte.parse_dissidentes()
     crops = arte.model_crops(dissidentes[1])
@@ -1491,9 +1402,9 @@ def main():
     npc_portraits = build_npc_portraits(races)
     boss_renders, boss_lore = build_boss_renders(mobs)
 
-    ctx = dict(version=version, items=items, weapons=weapons, catalysts=catalysts, base_weapons=base_weapons,
+    ctx = dict(version=version, jogo=jogo.Jogo(), items=items, weapons=weapons, catalysts=catalysts, base_weapons=base_weapons,
                skills=skills, origin_skill=origin_skill, origin_kit=origin_kit, ability_names=ability_names,
-               origins=origins, races=races, mobs=mobs, recipes=recipes, concept_images=concept_images,
+               origins=origins, races=races, mobs=mobs, concept_images=concept_images,
                dissidentes=dissidentes, crops=crops, built=built, sitios=sitios, vilas=vilas,
                npc_portraits=npc_portraits, boss_renders=boss_renders, boss_lore=boss_lore)
 

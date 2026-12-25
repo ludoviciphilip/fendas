@@ -1,5 +1,5 @@
 import { definePvp, pvpLigado } from "../combat/pvp";
-import { ItemStack, Player, system } from "@minecraft/server";
+import { EquipmentSlot, ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
 import { Linha, escolhe } from "./escolha";
@@ -42,9 +42,9 @@ import { maestriaMenu } from "./maestria";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { VARINHAS } from "../magia/varinhas_dados";
 import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
-import { ARTEFATOS, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
+import { ARTEFATOS, CENTELHA, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
-import { VASSOURAS, VOO, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
+import { VASSOURAS, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -561,7 +561,12 @@ async function confirmaOrigem(p: Player, c: (typeof CLASSES)[number], changing: 
   if (!changing && !d.originKit) {
     d.originKit = true;
     markDirty(p);
-    for (const it of originKit(c.id)) give(p, it);
+    const eq = p.getComponent("minecraft:equippable");
+    for (const it of originKit(c.id)) {
+      // o artefato já vai para a mão certa: na mochila ele não faz nada
+      if (it.typeId === CENTELHA && eq && !eq.getEquipment(EquipmentSlot.Offhand)) eq.setEquipment(EquipmentSlot.Offhand, it);
+      else give(p, it);
+    }
   }
   try {
     showTitle(p, `${c.color}${c.name}`, { subtitle: "§7Use o item da sua escola (arma, cajado ou selo) para lançar", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
@@ -781,7 +786,6 @@ async function helpMenu(p: Player): Promise<void> {
         "§7• Agachar 2× rápido = trava a mira no inimigo (3× se a esquiva for \"agachar duas vezes\")",
         "§7• Mira travada: andando, um toque em Agachar passa ao inimigo mais perto; parado, puxe a câmera para o lado",
         "§7• Zerar a stamina faz você parar para recuperar o fôlego: sem atacar nem esquivar, e levando mais dano",
-        "§7• Stamina zerada = 1,5 s sem fôlego: golpes fracos, sem esquiva",
         "§7• Golpes pelas costas são críticos",
         "",
         T("Povo, Origem e Habilidades"),
@@ -799,7 +803,7 @@ async function helpMenu(p: Player): Promise<void> {
         "",
         T("Arquipélago Celeste"),
         "§7• Use o Fragmento de Fenda para ir e voltar",
-        "§7• Pise nos ladrilhos azuis para viajar entre ilhas",
+        "§7• Agache sobre os ladrilhos azuis para viajar entre ilhas",
         "§7• Cair no vazio ou ser derrubado não mata: você volta ao Santuário e perde parte do XP do nível",
         "§7• Púlpito = Quadro de Missões · Magnetita = Altar de Expedição · Barril = Mercador",
         "§7• Ilha do Trono: toque o sino para invocar Zéfira (fiquem todos na arena).",
@@ -865,8 +869,8 @@ const SHOP: LinhaLoja[] = [
   ["Selo do Eclipse §8(FÉ B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack("fendas:selo_eclipse", 1)],
   ...VARINHAS.map((v): LinhaLoja => [`${v.name} §8(uma mão, ${fmtScaling(v.sc).replace(/§./g, "")})`, v.price, v.id.replace("fendas:", "textures/items/"), () => new ItemStack(v.id, 1)]),
   // artefatos: o nível de preço dos cajados de elite
-  ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com cajado ou varinha)`, PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
-  ...VASSOURAS.map((v): LinhaLoja => [`${v.nome} §8(montaria, nível ${VOO.nivel})`, v.preco, v.item.replace("fendas:", "textures/items/"), () => makeVassoura(v.tipo)!]),
+  ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com ${a.id === CENTELHA ? "cajado, varinha ou selo" : "cajado ou varinha"})`, a.preco ?? PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
+  ...VASSOURAS.map((v): LinhaLoja => [`${v.nome} §8(montaria${v.nivel > 1 ? `, nível ${v.nivel}` : ""})`, v.preco, v.item.replace("fendas:", "textures/items/"), () => makeVassoura(v.tipo)!]),
   ...Object.keys(SKILLS).map(vende),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
@@ -903,7 +907,8 @@ export async function shopMenu(p: Player, foco?: number): Promise<void> {
     if (res.canceled || res.selection === undefined) return;
     foco = res.selection;
     const [name, cost, , make] = SHOP[foco];
-    const cedo = vassouraDoItem(SHOP_FICHA[foco]) && getData(p).lvl < VOO.nivel ? `A vassoura só obedece a quem chegou ao nível ${VOO.nivel}.` : "";
+    const nv = vassouraDoItem(SHOP_FICHA[foco])?.nivel ?? 0;
+    const cedo = getData(p).lvl < nv ? `Esta vassoura só obedece a quem chegou ao nível ${nv}.` : "";
     if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[foco], cost, penas, cedo))) {
       if (!p.isValid) return;
       continue;

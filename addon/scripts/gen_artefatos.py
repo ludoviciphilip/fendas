@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Artefatos flutuantes (art/artefatos): a forma de repouso desenhada no PRÓPRIO jogador, ao lado do ombro esquerdo, e os ícones dos itens.
 
-A propriedade `fendas:artefato` (1 fogo, 2 gelo, 3 raio, 4 sombra) escolhe geometria e textura; `fendas:artefato_some` encolhe a
+A propriedade `fendas:artefato` (1 fogo, 2 gelo, 3 raio, 4 sombra, 5 arcano) escolhe geometria e textura; `fendas:artefato_some` encolhe a
 forma pequena enquanto a de ataque (entidade fendas:vfx_art_*, gen_vfx.py) está em cena. Roda no build.sh DEPOIS de gen_aura.py.
 
 Os itens têm attachable próprio (sem ele o jogo desenha o ícone chapado na mão): na secundária nada em 3ª pessoa e o modelo pequeno
@@ -20,7 +20,7 @@ import gen_armas as GA
 from gen_armaduras import NUMEROS
 from render_geo import rot_matrix
 
-ELEMENTOS = ("fogo", "gelo", "raio", "sombra")   # ordem = número da propriedade
+ELEMENTOS = ("fogo", "gelo", "raio", "sombra", "arcano")   # ordem = número da propriedade (arcano = Centelha do Aprendiz)
 # +x = esquerda do jogador, +z = atrás. Centro da forma, em px do modelo
 ONDE = (15.0, 31.0, 12.0)
 # recuo a mais (px em +z) para o que não cabe em ONDE; vale o MAIOR entre elmo, peitoral, raça e forma. Medido nas geometrias geradas,
@@ -30,7 +30,8 @@ RECUO_ELMO = {3: ("sol_morto", "astronomo", "bruxa_pantano", "sol_morto_f", "cat
               5: ("rainha_lua_f", "astronomo_f", "catedral_f", "sol_morto_f")}
 RECUO_PEITO = {3: ("vidraca",), 7: ("vidraca_f",)}
 RECUO_FEERICO, RECUO_ASAS = 10, 3   # asas de libélula (raça) e asas da forma (fendas:forma 2)
-ESCALA = {"fogo": .82, "gelo": .82, "raio": .82, "sombra": .72}
+ESCALA = {"fogo": .82, "gelo": .82, "raio": .82, "sombra": .72, "arcano": .7}
+SEM_MAO_3P = ("arcano",)   # nada na mão em 3ª pessoa, mesmo na principal: só a forma que flutua
 PREFIXO, RC = "fendas_art_", "controller.render.fendas_art"
 
 
@@ -145,6 +146,7 @@ def na_mao(el, geo, clipe):
             gira[f"art_{p}_gira"] = {"rotation": [0, volta, 0], "position": [0, "math.sin(query.life_time * 90.0) * 0.6", 0]}
         else:
             tres, onde = NA_MAO_3P
+            if el in SEM_MAO_3P: tres = 0.0
             ver = f"c.item_slot == 'main_hand' ? (c.is_first_person ? {escala:.4f} : {tres}) : 0.0"
             primeira[f"art_{p}_encaixe"]["position"] = [f"c.is_first_person ? {a} : {C.r2(b - o)}" for a, b, o in zip(pos, onde, piv)]
             primeira[f"art_{p}_encaixe"]["rotation"] = [f"c.is_first_person ? {a} : 0.0" for a in rot]
@@ -215,7 +217,7 @@ def main():
 
     # as mesmas condições das outras camadas (gen_aura.py)
     ver = f"!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && {P} > 0"
-    i = f"math.clamp({P} - 1, 0, 3)"
+    i = f"math.clamp({P} - 1, 0, {len(ELEMENTOS) - 1})"
     rcs = {}
     for suf, mat in (("", "fendas_art"), ("_luz", "fendas_luz")):
         rcs[RC + suf] = {"arrays": {"geometries": {"Array.g": [f"Geometry.{PREFIXO}{e}" for e in ELEMENTOS]},

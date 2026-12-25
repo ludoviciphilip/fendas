@@ -1,45 +1,35 @@
 # Comandos
 
-Extraído de `addon/src/main.ts` (`registerCommand`). "Admin/GameDirectors" funciona para operadores mesmo sem
-`cheats` ligado no mundo; "Admin" puro exige permissão de operador máxima.
-
-<div class="inline-row">
-<div class="ic"><img src="assets/icons/diario.png" alt="Diário do Andarilho"><span>Diário</span></div>
-<div class="ic"><img src="assets/icons/emblema.png" alt="Emblema"><span>Emblema</span></div>
-<div class="ic"><img src="assets/icons/chave_expedicao.png" alt="Chave de Expedição"><span>Chave</span></div>
-</div>
-
 ## Comandos de jogador
 
-| Comando | Descrição |
+| Comando | O que faz |
 |---|---|
-| `/fendas:menu` | Abre o Diário do Andarilho (qualquer jogador). |
-| `/fendas:vitrine [efeito]` | Mostra os efeitos visuais do Fendas (vitrine de VFX). |
-| `/fendas:animteste` | Diagnóstico de animações: sequência A–F para calibrar a direção da lâmina na pose. |
+| `/fendas:menu` | Abre o Diário do Andarilho. |
+| `/fendas:camera` | Troca entre a câmera Clássica e a de Ação. |
+| `/fendas:cameratrava` | Prende a câmera no alvo travado (liga e desliga). |
+| `/fendas:pvp [liga ou desliga]` | Liga ou desliga o seu [PvP](combate.html#pvp). |
+| `/fendas:familiar` | Abre a página dos seus [familiares](magia.html#familiares). |
+| `/fendas:botaomira <0 a 9>` | Usa um espaço da barra como botão da mira; 0 desliga. |
+| `/fendas:vitrine [efeito]` | Mostra os efeitos visuais do Fendas. |
+| `/fendas:animteste` | Diagnóstico de animações. |
 
-## Comandos de administração / teste (GameDirectors, `cheatsRequired: false`)
+## Comandos de operador (teste)
 
-| Comando | Descrição |
+| Comando | O que faz |
 |---|---|
 | `/fendas:arquipelago` | Viaja ao Arquipélago Celeste. |
-| `/fendas:nivel <nível>` | Define seu nível do Fendas. |
-| `/fendas:xp <quantidade>` | Dá XP do Fendas. |
-| `/fendas:recarregar` | Zera recargas e enche stamina/mana. |
-| `/fendas:classe` | Troca de classe/origem de graça (teste). |
-| `/fendas:raca` | Troca de povo de graça (teste). |
-| `/fendas:locais [tipo]` | Lista sítios de estruturas gerados e candidatos. |
-| `/fendas:irpara <tipo>` | Teleporta para o sítio mais próximo do tipo (gera um candidato se precisar). |
-| `/fendas:reconstruir` | Refaz o vilarejo em que você está com o visual atual. **Apaga** o que houver dentro dele. |
-| `/fendas:invocar <inimigo>` | Invoca um dos inimigos do Mundo Vivo na sua frente. Também aceita `nomade`, `caravana`, `cerco` e `reencontro`. |
+| `/fendas:nivel <nível>` | Define o nível. |
+| `/fendas:xp <quantidade>` | Dá experiência. |
+| `/fendas:recarregar` | Zera recargas e enche stamina e mana. |
+| `/fendas:classe` | Troca de origem de graça. |
+| `/fendas:raca` | Troca de povo de graça. |
+| `/fendas:locais [tipo]` | Lista construções geradas e candidatas. |
+| `/fendas:irpara <tipo>` | Leva à construção mais próxima do tipo. |
+| `/fendas:reconstruir` | Refaz a vila em que você está. **Apaga** o que houver dentro dela. |
+| `/fendas:invocar <inimigo>` | Invoca um inimigo na sua frente. |
+| `/fendas:reskin` | Converte blocos antigos do Arquipélago. **Destrutivo:** também muda construções de jogadores feitas com os mesmos blocos. Faça cópia do mundo antes. |
 
-## Comandos de administrador (Admin)
+## No Santuário
 
-| Comando | Descrição |
-|---|---|
-| `/fendas:reskin` | Reconverte blocos antigos do Arquipélago para o palete celeste atual (destrutivo: converte blocos por TIPO, inclusive em construções de jogador feitas com os mesmos blocos vanilla — peça backup antes de usar). |
-
-## Dicas rápidas do Diário (em jogo)
-
-- Trocar de Povo custa **1 Coração da Tempestade**, no Oráculo Ventana do Santuário.
-- No Santuário: **Púlpito** = Quadro de Missões · **Magnetita** = Altar de Expedição · **Barril** = Mercador.
-- Na Ilha do Trono: toque o sino para invocar **Zéfira** (reúna o grupo na arena antes).
+- Trocar de povo custa **1 Coração da Tempestade**, no Oráculo Ventana.
+- Púlpito = missões · Magnetita = expedições · Barril = Mercador.

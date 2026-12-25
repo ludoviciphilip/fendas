@@ -193,8 +193,6 @@ não encontrava o nome delas.</li>
 foi corrigido, até a Zéfira ficou mais perigosa.</li>
 <li><strong>O mundo vazio.</strong> Tudo passava nos testes, e ninguém achava uma vila sequer. O código comparava o nome do Overworld com
 um nome que o jogo nunca usa.</li>
-<li><strong>O robô e o filho.</strong> Um Forjado nômade pediu ajuda para achar a máscara do filho. Forjados são construtos de pedra e cobre.
-A história dele foi reescrita.</li>
 <li><strong>O sinal que sumia.</strong> O Minecraft apagava o símbolo de porcentagem das telas. Uma passiva que prometia "10% menos dano"
 aparecia como "-10 de dano".</li>
 <li><strong>Duas janelas pelo preço de uma.</strong> Uma regra com três condições fez a tela nova abrir por cima da antiga.</li>
@@ -206,7 +204,6 @@ aparecia como "-10 de dano".</li>
 <ol class="v11-linha">{linha}</ol>
 
 <h2 id="depois">O que vem depois</h2>
-<p>O mundo agora tem gente. O próximo passo é ele ter memória. A próxima atualização é a da <strong>narrativa</strong>: pistas em vez de
-listas de tarefas, sonhos e decisões tomadas pelo grupo. Depois vêm novos povos jogáveis e a volta ao céu, com o Arquipélago refeito.
-A arte do que ainda está por vir já aparece na <a href="galeria.html">Galeria</a>.</p>
+<p>O que veio depois desta versão está em <a href="novidades.html">Novidades</a>. A arte do que ainda está por vir aparece na
+<a href="galeria.html">Galeria</a>.</p>
 <blockquote>Se encontrar alguém na estrada, pergunte que notícias traz. Nem tudo o que se ouve por aí é conversa fiada.</blockquote>"""

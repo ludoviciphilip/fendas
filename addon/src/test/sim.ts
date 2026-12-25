@@ -124,7 +124,7 @@ function equipFor(p: SimulatedPlayer, cls: string) {
   for (const it of originKit(cls)) {
     if (CATALYSTS[it.typeId]) eq.setEquipment(spell ? EquipmentSlot.Mainhand : EquipmentSlot.Offhand, it);
     else if (it.typeId === "minecraft:shield") eq.setEquipment(EquipmentSlot.Offhand, it);
-    else if (it.typeId !== "minecraft:arrow" && !spell) eq.setEquipment(EquipmentSlot.Mainhand, it);
+    else if (it.typeId !== "minecraft:arrow" && !it.typeId.startsWith("fendas:pocao_") && !spell && !eq.getEquipment(EquipmentSlot.Mainhand)) eq.setEquipment(EquipmentSlot.Mainhand, it);
   }
   if (SKILLS[sk].weapon === "fists") eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:emblema", 1));
 }
