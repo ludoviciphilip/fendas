@@ -9,6 +9,8 @@ export const AURA = "fendas:aura_arma";
 export const BENCAO = "fendas:bencao";
 export const LAMPEJO = "fendas:bencao_age";
 export const VOO = "fendas:voo";
+/** aura de conjuração: 0 = nada, 1 + domínio * 5 + força (barreira, rápida, média, forte, suprema) */
+export const CONJ = "fendas:conj";
 
 export function camada(p: Player, prop: string, v: number) {
   try {
@@ -46,5 +48,5 @@ system.runInterval(() => {
 // as propriedades ficam salvas no jogador: quem saiu (ou o servidor caiu) com algo aceso volta apagado
 world.afterEvents.playerSpawn.subscribe((ev) => {
   if (!ev.initialSpawn) return;
-  for (const q of [AURA, BENCAO, LAMPEJO, VOO]) camada(ev.player, q, 0);
+  for (const q of [AURA, BENCAO, LAMPEJO, VOO, CONJ]) camada(ev.player, q, 0);
 });

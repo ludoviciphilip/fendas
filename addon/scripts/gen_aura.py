@@ -478,7 +478,8 @@ def animacoes():
         s = {"scale": quadro_escala(i)}
         for n in (f"au_q{i}", f"au_r{i}", f"au_l{i}", f"bf_q{i}", f"ba_q{i}", f"bv_q{i}", f"bl_forca{i}", f"bl_amparo{i}", f"bl_vigilia{i}",
                   f"va_q{i}", f"vc_q{i}", *(f"{p}_{m}{i}" for p in ("vf", "vl") for m in ("rightArm", "leftArm", "rightLeg", "leftLeg")),
-                  f"vp_as3_r{i}", f"vp_as3_l{i}"):
+                  f"vp_as3_r{i}", f"vp_as3_l{i}",
+                  *(f"{p}_q{i}" for p in ("cj_pes", "cj_corpo", "cj_fora", "cj_costas", "cj_asas", "cj_coroa"))):
             q[n] = s
     gira = lambda v, fase=0: {"rotation": [0, f"{fase} + query.life_time * {v}", 0]}
     sobe = lambda amp, v: {"position": [0, f"math.sin(query.life_time * {v}) * {amp}", 0]}
@@ -490,6 +491,70 @@ def animacoes():
             "bv_roda": {**gira(40.0), **sobe(0.6, 140.0)}, "va_roda": gira(140.0)}},
         "animation.fendas.camada_lampejo": {"loop": True, "animation_length": CICLO, "bones": {f"bl_{n}": pulsa(n) for n in ("forca", "amparo", "vigilia")}},
     }
+
+
+# ---------------- conjuração: brota dos pés e sobe com o avanço (magia/conjuracao.ts) ----------------
+CONJ_FORCAS = ("barreira", "rapida", "media", "forte", "suprema")
+CONJ_SEG = (.25, .4, 1.0, 1.8, 3.0)          # os tempos de magia/forcas.ts
+_e = importlib.util.spec_from_file_location("mg_aura_arte", AQUI.parent.parent / "art/vfx/mg_aura_arte.py")
+AA = importlib.util.module_from_spec(_e); _e.loader.exec_module(AA)
+
+
+def sinais():
+    """a ordem dos domínios é a do script: ela vai no número da propriedade"""
+    t = (ADDON / "src/magia/sinais.ts").read_text()
+    return json.loads("[" + t.split("export const SINAIS = [")[1].split("]")[0].strip().rstrip(",") + "]")
+
+
+def conj_geo():
+    W1, H1 = AA.ALTO[0] * N, AA.FIO[1] + AA.PE[1] + AA.ALTO[1]
+    ossos = esqueleto("root")
+
+    def roda(nome, n, raio, y, larg, alt, tam, v, fase=0, giro_q=1):
+        ossos.append(osso(nome, "root", [0, 0, 0]))
+        for q in range(N):
+            ossos.append(osso(f"{nome}_q{q}", nome, [0, 0, 0]))
+            for i in range(n):
+                uv = (((q + i * giro_q) % N) * tam[0], v)
+                ossos.append(osso(f"{nome}_{q}_{i}", f"{nome}_q{q}", [0, 0, 0], [placa(0, y + (i % 2) * 2 if y else 0, -raio, larg, alt, uv, tam)], rot=[0, fase + i * 360 / n, 0]))
+
+    roda("cj_pes", 8, 8.5, 0, 7, 8, AA.PE, AA.FIO[1], giro_q=2)
+    roda("cj_corpo", 6, 9.5, 1, 5.5, 22, AA.FIO, 0, giro_q=2)
+    roda("cj_fora", 6, 13.5, 2, 7, 32, AA.FIO, 0, 36, giro_q=3)
+    # as peças altas ficam só atrás (+z): quem olha para a frente não as vê, quem olha o mago vê o halo
+    for nome, lugares in (("cj_costas", ((0, 11, 12, 24), (-13, 7, 11, 36), (13, 7, 11, 36))), ("cj_asas", ((-19, 5, 14, 54), (19, 5, 14, 54)))):
+        ossos.append(osso(nome, "root", [0, 0, 0]))
+        for q in range(N):
+            ossos.append(osso(f"{nome}_q{q}", nome, [0, 0, 0]))
+            c = [placa(x, -1, z, w, h, (((q + j * 2) % N) * AA.ALTO[0], AA.FIO[1] + AA.PE[1]), AA.ALTO) for j, (x, z, w, h) in enumerate(lugares)]
+            ossos.append(osso(f"{nome}_{q}", f"{nome}_q{q}", [0, 0, 0], c))
+    roda("cj_coroa", 7, 10, 0, 6, 9, AA.PE, AA.FIO[1], giro_q=1)
+    for b in ossos:                              # a coroa fica acima da cabeça
+        if b["name"].startswith("cj_coroa_") and b.get("cubes"):
+            for c in b["cubes"]: c["origin"][1] = 34
+    return grava_geo("conj_aura", W1, H1, ossos)
+
+
+def conj_anims():
+    """um estado por força; entrar no estado zera o relógio, então o crescimento começa junto com a conjuração"""
+    estados = {"nada": {"transitions": [{f: f"variable.fendas_cj_f == {i}"} for i, f in enumerate(CONJ_FORCAS)]}}
+    anims = {}
+    for i, (f, seg) in enumerate(zip(CONJ_FORCAS, CONJ_SEG)):
+        estados[f] = {"animations": [f"fendas_luz_conj_{f}"], "transitions": [{"nada": f"variable.fendas_cj_f != {i}"}]}
+
+        def cresce(de, ate, xz=.7, alvo=1.0):
+            """sobe de `de` a `ate` (fração do tempo) e fica"""
+            k = {"0.0": [xz, 0 if de else .25, xz]}
+            if de: k[f"{seg * de:.3f}"] = [xz, 0, xz]
+            k[f"{seg * ate:.3f}"] = [alvo, 1, alvo]
+            return {"scale": k}
+        bones = {"cj_pes": cresce(0, .3), "cj_corpo": cresce(.05, .85), "cj_fora": cresce(.3, 1.0),
+                 "cj_costas": cresce(.35, 1.0), "cj_asas": cresce(.5, 1.0), "cj_coroa": cresce(.65, .9, .4)}
+        anims[f"animation.fendas.conj_aura_{f}"] = {"loop": "hold_on_last_frame", "animation_length": seg, "bones": bones}
+    anims["animation.fendas.conj_aura_gira"] = {"loop": True, "bones": {"cj_pes": {"rotation": [0, "query.life_time * -60", 0]},
+                                                "cj_corpo": {"rotation": [0, "query.life_time * 150", 0]}, "cj_fora": {"rotation": [0, "query.life_time * -95", 0]},
+                                                "cj_coroa": {"rotation": [0, "query.life_time * 80", 0]}}}
+    return {"controller.animation.fendas.conj_aura": {"initial_state": "nada", "states": estados}}, anims
 
 
 # ================================================================ jogador
@@ -556,14 +621,35 @@ def main():
     # as asas do Mudapele não usam a propriedade do voo mágico: basta estar na forma e no ar
     desenha("asas", geo("asas", asas_geo()), tex("asas_luz", folha([pluma(f) for f in range(N)])), f"{P('forma')} == 2 && !query.is_on_ground && !query.is_in_water && !query.is_riding")
 
+    # ---- conjuração: propriedade = 1 + domínio * 5 + força
+    DOM = sinais()
+    cj = f"math.max(0, {P('conj')} - 1)"
+    ct = [tex(f"conj_{d}", AA.folha(V, d)) for d in DOM]
+    desenha("conj", geo("conj", conj_geo()), f"Array.t[math.floor({cj} / 5)]", f"{P('conj')} > 0", {"textures": {"Array.t": ct}})
+    # cada força mostra as suas peças
+    rcs["controller.render.fendas_luz_conj"]["part_visibility"] = [
+        {"*": True}, {"cj_fora*": f"math.mod({cj}, 5) >= 2"}, {"cj_costas*": f"math.mod({cj}, 5) >= 3"},
+        {"cj_asas*": f"math.mod({cj}, 5) == 4"}, {"cj_coroa*": f"math.mod({cj}, 5) == 4"}]
+    D["scripts"].setdefault("pre_animation", [])
+    D["scripts"]["pre_animation"] = [x for x in D["scripts"]["pre_animation"] if "variable.fendas_cj_f" not in x]
+    D["scripts"]["pre_animation"].append(f"variable.fendas_cj_f = {P('conj')} > 0 ? math.mod({P('conj')} - 1, 5) : -1;")
+    ctl, canim = conj_anims()
+    G.grava(RP / "animation_controllers/fendas_conj.ac.json", {"format_version": "1.10.0", "animation_controllers": ctl})
+
     G.grava(RP / "render_controllers/fendas_camadas.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
-    G.grava(RP / "animations/fendas_camadas.animation.json", {"format_version": "1.8.0", "animations": animacoes()})
+    G.grava(RP / "animations/fendas_camadas.animation.json", {"format_version": "1.8.0", "animations": {**animacoes(), **canim}})
     D["render_controllers"] += lista
-    algo = f"({P('aura_arma')} > 0 || {P('bencao')} > 0 || {P('bencao_age')} > 0 || {P('voo')} > 0 || {P('forma')} == 2)"
+    algo = f"({P('aura_arma')} > 0 || {P('bencao')} > 0 || {P('bencao_age')} > 0 || {P('voo')} > 0 || {P('forma')} == 2 || {P('conj')} > 0)"
     for nome, cond in (("quadros", f"!variable.is_first_person && {algo}"), ("gira", f"!variable.is_first_person && ({P('bencao')} > 0 || {P('voo')} > 0)"),
                        ("lampejo", f"!variable.is_first_person && {P('bencao_age')} > 0")):
         D["animations"][f"fendas_luz_{nome}"] = f"animation.fendas.camada_{nome}"
         D["scripts"]["animate"].append({f"fendas_luz_{nome}": cond})
+    for f in CONJ_FORCAS:
+        D["animations"][f"fendas_luz_conj_{f}"] = f"animation.fendas.conj_aura_{f}"
+    D["animations"]["fendas_luz_conj_gira"] = "animation.fendas.conj_aura_gira"
+    D["animations"]["fendas_luz_conj_ctl"] = "controller.animation.fendas.conj_aura"
+    D["scripts"]["animate"].append({"fendas_luz_conj_ctl": "!variable.is_first_person"})
+    D["scripts"]["animate"].append({"fendas_luz_conj_gira": f"!variable.is_first_person && {P('conj')} > 0"})
     ep.write_text(json.dumps(ent, indent=1))
 
     j = lambda x: json.dumps(x)

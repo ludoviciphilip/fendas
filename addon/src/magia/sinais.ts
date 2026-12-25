@@ -5,9 +5,11 @@
 import { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { vfx } from "../core/vfx";
 
-export type Sinal =
-  | "fogo" | "gelo" | "raio" | "agua" | "realidade" | "luz" | "sombra" | "bencao" | "maldicao"
-  | "necromancia" | "tempo" | "vida" | "ilusao" | "transmutacao" | "adivinhacao";
+/** a ordem entra no número de `fendas:conj` (scripts/gen_aura.py lê esta lista): só acrescentar no fim */
+export const SINAIS = [
+  "fogo", "gelo", "raio", "agua", "realidade", "luz", "sombra", "bencao", "maldicao", "necromancia", "tempo", "vida", "ilusao", "transmutacao", "adivinhacao",
+] as const;
+export type Sinal = (typeof SINAIS)[number];
 
 export const SINAL_DE: Record<string, Sinal> = {
   labareda: "fogo", muralha_chamas: "fogo", brasa: "fogo", meteoro: "fogo",

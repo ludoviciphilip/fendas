@@ -16,6 +16,7 @@
  */
 import { Entity, EquipmentSlot, Player, system, world } from "@minecraft/server";
 import type { Vfx } from "../core/vfx";
+import { CONJ, camada } from "../core/camadas";
 import { actNow, clipeDe, isAnimEnabled, playAct as anim } from "../combat/anim";
 import { aimDir } from "../combat/lockon";
 import { getRT } from "../combat/state";
@@ -24,8 +25,8 @@ import { Forca, TEMPOS, forcaDe } from "./forcas";
 import { flash, lightNear } from "../core/light";
 import { COL, RGBA, fx, living, log, now, norm, sound } from "../core/util";
 import { apaga, brilha, startBrilho } from "./brilho";
-import { aponta, maoDe, segue, solto, tira, yawDe } from "./efeitos";
-import { juntaSinal, sinalDe, soltaSinal } from "./sinais";
+import { maoDe, segue, solto } from "./efeitos";
+import { SINAIS, juntaSinal, sinalDe, soltaSinal } from "./sinais";
 
 /** o cajado segue "conjurando" um instante depois de soltar, senão as folhas e o clarão nem aparecem */
 const RASTRO = 16;
@@ -67,7 +68,12 @@ export function conjuracaoDe(id: string, forca: Forca = forcaDe(id)): Required<C
 }
 
 // ---------------- conjuração ----------------
-/** tamanho da aura, amplificador da lentidão (-1 = sem) e corpo do mago por força */
+/** ordem das forças em `fendas:conj` */
+const FORCAS_AURA: Forca[] = ["barreira", "rapida", "media", "forte", "suprema"];
+/** acende a aura do domínio da magia `id` no corpo de `p` (camada no cliente, sem atraso) */
+export const aura = (p: Player, id: string, forca: Forca) => camada(p, CONJ, 1 + SINAIS.indexOf(sinalDe(id)) * 5 + Math.max(0, FORCAS_AURA.indexOf(forca)));
+export const semAura = (p: Player) => camada(p, CONJ, 0);
+/** tamanho da explosão da aura, amplificador da lentidão (-1 = sem) e corpo do mago por força */
 const AURA_TAM: Record<Forca, number> = { barreira: 0.7, rapida: 0.7, media: 0.9, forte: 1.05, suprema: 1.25, raca: 0 };
 const LENTO: Record<Forca, number> = { barreira: -1, rapida: -1, media: 1, forte: 2, suprema: 3, raca: -1 };
 
@@ -95,7 +101,6 @@ interface Andamento {
   tempo: number;
   itens: string;
   sinal?: () => void;
-  aura?: Entity;
   falhou: () => void;
   cancelada?: Desiste;
 }
@@ -120,11 +125,7 @@ function comeco(p: Player, eu: Andamento, c: Required<Conjuracao>) {
   sound(p.dimension, c.som, p.location, 0.5, c.tom);
   if (forca === "raca") return anim(p, c.gesto);
   gesto(p, `conj_${forca}`, tempo);
-  // o efeito lê `longe` como a duração da conjuração, em segundos, e cresce junto
-  eu.aura = aponta(p.dimension, `mg_aura_${sinalDe(id)}` as Vfx, p.location, frente(p), tempo / 20);
-  try {
-    eu.aura?.setProperty("fendas:tam", AURA_TAM[forca]);
-  } catch {}
+  aura(p, id, forca);
   if (LENTO[forca] >= 0) p.addEffect("slowness", tempo + 2, { amplifier: LENTO[forca], showParticles: false });
 }
 
@@ -132,8 +133,8 @@ function comeco(p: Player, eu: Andamento, c: Required<Conjuracao>) {
 function desmonta(eu: Andamento) {
   conjurando.delete(eu.p.id);
   eu.sinal?.();
-  tira(eu.aura);
   const p = eu.p;
+  if (eu.forca !== "raca") semAura(p);
   if (!p.isValid || LENTO[eu.forca] < 0) return;
   const e = p.getEffect("slowness");
   if (e && e.amplifier === LENTO[eu.forca] && e.duration <= eu.tempo + 2) p.removeEffect("slowness");
@@ -172,20 +173,9 @@ function acompanha() {
   for (const eu of conjurando.values()) {
     const p = eu.p;
     if (!p.isValid) continue;
-    if (eu.forca !== "raca") {
-      if (itensDe(p) !== eu.itens) {
-        cancela(p, "item");
-        continue;
-      }
-      if ((now() - eu.t0) % 2 === 0) progresso(eu);
-    }
-    if (!eu.aura?.isValid) continue;
-    // adiantada pela velocidade: o cliente desenha a entidade um pouco atrás do jogador
-    const l = p.location;
-    const v = p.getVelocity();
-    try {
-      eu.aura.teleport({ x: l.x + v.x * 2, y: l.y, z: l.z + v.z * 2 }, { rotation: { x: 0, y: yawDe(frente(p)) } });
-    } catch {}
+    if (eu.forca === "raca") continue;
+    if (itensDe(p) !== eu.itens) cancela(p, "item");
+    else if ((now() - eu.t0) % 2 === 0) progresso(eu);
   }
 }
 
@@ -266,7 +256,10 @@ export function sustenta(p: Player, id: string, def: Sustentada): boolean {
   vivas.set(p.id, { id, def, p, ...maos(p), dim: p.dimension.id, t: 0 });
   getRT(p).sustenta = id;
   brilha(p, Infinity);
-  if (def.gesto) gesto(p, def.gesto, Infinity);
+  if (def.gesto) {
+    gesto(p, def.gesto, Infinity);
+    aura(p, id, "media");
+  }
   try {
     p.onScreenDisplay.setActionBar(`§b${def.nome} ativa §7(use de novo para encerrar)`);
   } catch {}
@@ -283,6 +276,7 @@ export function encerraSustentada(p: Player, motivo: Motivo = "vontade"): boolea
     const r = getRT(p);
     r.sustenta = undefined;
     r.cd.set(v.id, now() + (v.def.recarga ?? 20));
+    if (v.def.gesto) semAura(v.p);
     if (v.def.gesto && motivo !== "esquiva") gesto(v.p, "conj_fim", 10);
   }
   try {
