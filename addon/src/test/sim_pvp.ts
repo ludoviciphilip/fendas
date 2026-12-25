@@ -101,7 +101,7 @@ async function run() {
 
     // ---- caminho do golpe, para o registro ----
     const espia = world.beforeEvents.entityHurt.subscribe((ev) => {
-      if (ev.hurtEntity.id === q.id) log("[simpvp] golpe no fim da fila:", `dano ${ev.damage.toFixed(2)} cancelado ${ev.cancel} causa ${ev.damageSource.cause} de ${ev.damageSource.damagingEntity?.typeId}`);
+      if (ev.hurtEntity.id === q.id) log("[simpvp] golpe no fim da fila:", `vida lida ${health(q)?.currentValue} dano ${ev.damage.toFixed(2)} cancelado ${ev.cancel} causa ${ev.damageSource.cause} de ${ev.damageSource.damagingEntity?.typeId}`);
     });
     await pronto(5);
     liga();
@@ -113,6 +113,16 @@ async function run() {
       await wait(2);
       log("[simpvp] medida:", `pedi ${n} aceito ${foi} vida ${v0} -> ${health(q)?.currentValue} pode ${podeFerir(p, q)} esquiva até ${getRT(q).dodgeUntil - system.currentTick}`);
     }
+    // ---- a vida lida durante o golpe já vem descontada? vale para quem salva da morte ----
+    for (const [nome, de] of [["sem autor", undefined], ["de jogador", p]] as const)
+      for (const n of [10, 30, 45]) {
+        await wait(25);
+        T.cura();
+        const v0 = health(q)!.currentValue;
+        dealDamage(q, n, de, "magic");
+        await wait(2);
+        log("[simpvp] leitura:", `${nome}, bruto ${n}, vida ${v0} -> ${health(q)?.currentValue}`);
+      }
     // ---- teto e fator ----
     await pronto(5);
     liga();

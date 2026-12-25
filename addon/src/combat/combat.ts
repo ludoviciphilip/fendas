@@ -11,7 +11,7 @@ import {
   world,
 } from "@minecraft/server";
 import { passaBarreiras } from "../magia/barreiras";
-import { PVP, entraEmCombate, podeFerir } from "./pvp";
+import { PVP, entraEmCombate, podeFerirNoGolpe } from "./pvp";
 import { AttrKey, getData } from "../core/data";
 import {
   COL,
@@ -324,7 +324,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   let entre = false;
   if (fonte?.typeId === "minecraft:player" && target.typeId === "minecraft:player" && cause !== EntityDamageCause.selfDestruct && cause !== EntityDamageCause.void && cause !== EntityDamageCause.override) {
     // o que o mod aplica nunca fere quem lançou
-    if (fonte.id === target.id ? danoDoMod.agora : !podeFerir(fonte, target)) {
+    if (fonte.id === target.id ? danoDoMod.agora : !podeFerirNoGolpe(fonte, target)) {
       ev.cancel = true;
       return;
     }
