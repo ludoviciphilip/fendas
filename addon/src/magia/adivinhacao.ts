@@ -9,6 +9,7 @@ import { vidaExtra } from "../combat/combat";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { camAtual, camOcupada, reapplyCameraMode } from "../core/camera";
 import { getData, markDirty } from "../core/data";
+import { vfx } from "../core/vfx";
 import { DIM_ARQ, RGBA, add, distXZ, enemiesNear, fx, fxFor, isEnemy, isOverworld, living, log, msg, mul, norm, now, sound, sub, up } from "../core/util";
 import { CHAINS, ChainState, chainSpawnTag, rumo } from "../quests/chains";
 import { nomades } from "../quests/nomades";
@@ -18,6 +19,7 @@ import { nearbySites, structureSites } from "../world/placement";
 import { defineConjuracao, sustentando } from "./conjuracao";
 import { pulso } from "./formas";
 import { Preparo, ganchos } from "./ganchos_adivinha";
+import { junto, porte, rumoDe, tira } from "./vfx_segue";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const PRATA: RGBA = [0.78, 0.85, 1, 0.95];
@@ -123,12 +125,19 @@ function puxa(p: Player, alvo: Vector3): boolean {
       const dir = norm(d);
       const fim = Math.min(14, Math.hypot(d.x, d.y, d.z));
       const lado = norm({ x: -dir.z, y: 0, z: dir.x });
-      for (let s = 1.5; s <= fim; s += 1.1) {
-        const onda = Math.sin(s * 0.9 - t * 0.2) * 0.18;
-        fxFor([p], "fendas:mote", add(add(de, mul(dir, s)), mul(lado, onda)), { color: PRATA, count: 1, speed: 0, size: 0.07 });
+      // duas linhas trançadas, prata e violeta, que se cruzam ao correr
+      for (let s = 1.5; s <= fim; s += 0.7) {
+        const a = s * 1.3 - t * 0.25;
+        const volta = Math.sin(a) * 0.22;
+        for (const [sinal, cor] of [[1, PRATA], [-1, VIOLETA]] as const) {
+          const q = add(add(de, mul(dir, s)), mul(lado, volta * sinal));
+          q.y += Math.cos(a) * 0.12 * sinal;
+          fxFor([p], "fendas:mote", q, { color: cor, count: 1, speed: 0, size: 0.055, life: 0.3 });
+        }
       }
-      // a conta que corre mostra para que lado ler o fio
-      fxFor([p], "fendas:glow", add(de, mul(dir, 1.5 + ((t * 0.35) % Math.max(1, fim - 1.5)))), { color: VIOLETA, size: 0.3, life: 0.3 });
+      // as contas que correm mostram para que lado ler o fio, e a estrela marca a ponta
+      for (const k of [0, 0.5]) fxFor([p], "fendas:twinkle", add(de, mul(dir, 1.5 + ((t * 0.35 + k * fim) % Math.max(1, fim - 1.5)))), { color: PRATA, count: 1, size: 0.22, life: 0.3 });
+      fxFor([p], "fendas:glow", add(de, mul(dir, fim)), { color: VIOLETA, size: 0.35, life: 0.3 });
       return true;
     },
     () => void fios.delete(p.id)
@@ -173,6 +182,7 @@ interface Olho {
   dim: string;
   de: Vector3;
   ate: number;
+  desenho?: Entity;
 }
 const olhos = new Map<string, Olho>();
 /** quando cada um feriu ou foi ferido pela última vez */
@@ -184,6 +194,13 @@ export function fechaOlho(p: Player, porque?: string) {
   const s = olhos.get(p.id);
   if (!s) return;
   olhos.delete(p.id);
+  // fechado antes da hora: o olho se cerra em vez de piscar fora
+  if (s.desenho?.isValid && now() < s.ate - 4) {
+    const { location, dimension } = s.desenho;
+    const v = s.desenho.getViewDirection();
+    tira(s.desenho);
+    vfx(dimension, "mg_olho_fecha", location, v);
+  }
   // outra cena (espelho, chefe) pode ter tomado a câmera: aí ela não é nossa para devolver
   const minha = camOcupada.get(p.id) === s.ate;
   if (minha) camOcupada.delete(p.id);
@@ -225,8 +242,8 @@ export function abreOlho(p: Player): boolean {
     const ate = now() + OLHO_DURA + 2;
     p.camera.setCamera("minecraft:free", { location: q.em, facingLocation: add(q.em, { x: q.dir.x * 8, y: -2, z: q.dir.z * 8 }) });
     camOcupada.set(p.id, ate);
-    olhos.set(p.id, { p, dim: p.dimension.id, de: { ...p.location }, ate });
-    fx(p.dimension, "fendas:twinkle", q.em, { color: VIOLETA, count: 3, size: 0.4, life: 0.8 });
+    // o olho se abre sobre o corpo (para quem está perto), longe do ponto de onde se olha
+    olhos.set(p.id, { p, dim: p.dimension.id, de: { ...p.location }, ate, desenho: vfx(p.dimension, "mg_olho", up(p.location, 2.9), q.dir) });
     sound(p.dimension, "mob.endermen.portal", p.location, 0.3, 1.8);
     p.onScreenDisplay.setActionBar("§7Mova-se ou agache para voltar.");
     return true;
@@ -299,6 +316,11 @@ export function leitura(e: Entity): string[] {
 export const LEITURA_DURA = 200;
 export const avisados = new Map<string, string>();
 const lendo = new Map<string, () => void>();
+const marcas = new Map<string, Entity>();
+function desmarca(id: string) {
+  tira(marcas.get(id));
+  marcas.delete(id);
+}
 defineConjuracao("ler_inimigo", { tempo: 7, gesto: "cast_forward", cor: VIOLETA, som: "block.enchanting_table.use", tom: 1.7 });
 def({
   id: "ler_inimigo",
@@ -313,6 +335,7 @@ def({
       return false;
     }
     lendo.get(p.id)?.();
+    desmarca(p.id);
     let antes: Preparo | undefined = ganchos.preparo?.(e);
     const solta = pulso(
       p,
@@ -322,15 +345,17 @@ def({
         if (!living(e) || e.dimension.id !== p.dimension.id) return false;
         const alto = up(e.location, 2.4);
         const prep = ganchos.preparo?.(e);
-        fxFor([p], "fendas:mote", alto, { color: prep ? [1, 0.75, 0.2, 1] : VIOLETA, count: prep ? 4 : 1, speed: prep ? 0.8 : 0.1, size: prep ? 0.13 : 0.08 });
+        if (prep) fxFor([p], "fendas:mote", alto, { color: [1, 0.75, 0.2, 1], count: 2, speed: 0.8, size: 0.1 });
         if (prep && prep !== antes) {
+          vfx(e.dimension, "mg_alerta", up(e.location, e.getHeadLocation().y - e.location.y + 1.35), rumoDe(e.location, p.location));
           avisados.set(p.id, `§eEle prepara ${AVISO[prep]}!`);
           p.onScreenDisplay.setActionBar(avisados.get(p.id)!);
           p.playSound("note.pling", { volume: 0.6, pitch: 0.8 });
         }
         antes = prep;
         return true;
-      }
+      },
+      () => desmarca(p.id)
     );
     if (!solta) return false;
     lendo.set(p.id, solta);
@@ -340,8 +365,13 @@ def({
     const sabe = ((getData(p).afin ??= {})[chaveDe(e)] ??= []);
     for (const q of [...a.fraco.map((t) => "+" + t), ...a.forte.map((t) => "-" + t)]) if (!sabe.includes(q)) sabe.push(q);
     markDirty(p);
-    fx(p.dimension, "fendas:converge", up(e.location, 1.2), { color: VIOLETA, radius: 1.3, life: 0.35, count: 26 });
-    system.runTimeout(() => e.isValid && fx(e.dimension, "fendas:twinkle", up(e.location, 2.2), { color: PRATA, count: 2, size: 0.4, life: 0.4 }), 6);
+    junto(e, "mg_lente", 0, { tam: porte(e) });
+    system.runTimeout(() => {
+      // outra leitura no meio do caminho já pôs a sua marca
+      if (lendo.get(p.id) !== solta || !e.isValid) return;
+      const marca = junto(e, "mg_leitura", e.getHeadLocation().y - e.location.y + 0.65, { enquanto: () => lendo.get(p.id) === solta && living(e) });
+      if (marca) marcas.set(p.id, marca);
+    }, 18);
     afterSpell(p);
     return true;
   },
@@ -369,6 +399,7 @@ function liga() {
       briga.delete(id);
       avisados.delete(id);
       lendo.delete(id);
+      desmarca(id);
     });
   });
   // quem volta depois de uma queda do servidor não traz a câmera presa: o jogo a devolve ao entrar

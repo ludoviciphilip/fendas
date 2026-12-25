@@ -1,14 +1,16 @@
 /** Bênçãos para o grupo (milagres, FÉ) e maldições nos inimigos (encantamentos, INT+FÉ). */
-import { Entity, Player, system, world } from "@minecraft/server";
+import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, afterSpell, eyeRay } from "../classes/abilities";
 import { hurtHooks } from "../combat/combat";
 import { cura } from "../core/cura";
 import { flash } from "../core/light";
+import { vfx, type Vfx } from "../core/vfx";
 import { COL, RGBA, alive, dealDamage, enemiesNear, fx, living, log, msg, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { projetil } from "./formas";
 import { freios } from "./freios";
+import { estica, junto, porte, rumoDe, segue, tira, viajante } from "./vfx_segue";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const ALVORADA: RGBA = [1, 0.72, 0.45, 0.95];
@@ -65,11 +67,12 @@ function concede(p: Player, b: Bencao): boolean {
   for (const q of grupo) {
     if (!abencoa(q, b)) continue;
     n++;
-    fx(dim, "fendas:converge", up(q.location, 1), { color: cor, radius: 1.3, life: 0.4, count: 24 });
+    if (b === "forca") junto(q, "mg_forca");
+    else if (b === "amparo") junto(q, "mg_amparo");
+    else junto(q, "mg_asas", 0.3, { tam: 0.45, olhando: true });
     system.runTimeout(() => {
       if (!q.isValid) return;
-      fx(q.dimension, "fendas:column", q.location, { color: cor, radius: 0.5, count: 16, speed: 2.5 });
-      fx(q.dimension, "fendas:mote", up(q.location, 2.2), { color: cor, count: 8, speed: 0.6, size: 0.1 });
+      fx(q.dimension, "fendas:mote", up(q.location, 2.2), { color: cor, count: 5, speed: 0.6, size: 0.08 });
       flash(q.dimension, up(q.location, 1.5), 13, 5);
     }, 7);
     if (q.id !== p.id) msg(q, `§6${p.name} lhe deu a ${nome}.`);
@@ -119,8 +122,15 @@ function salva(p: Player) {
   if (h) cura(p, Math.max(0, h.effectiveMax * VIGILIA_VIDA - h.currentValue));
   p.setDynamicProperty(CHAVE_DESCANSO, Date.now() + VIGILIA_DESCANSO);
   const dim = p.dimension;
-  fx(dim, "fendas:column", p.location, { color: VIGILIA, radius: 0.7, count: 40, speed: 5 });
-  fx(dim, "fendas:burst", up(p.location, 1), { color: COL.branco, count: 26, speed: 4, size: 0.1 });
+  junto(p, "mg_asas", 0, { olhando: true });
+  // a auréola fica atrás da cabeça: quem foi salvo não a tem na frente dos olhos
+  const atras = () => {
+    const v = p.getViewDirection();
+    const l = Math.hypot(v.x, v.z) || 1;
+    return { pos: { x: p.location.x - (v.x / l) * 0.3, y: p.location.y + 1.95, z: p.location.z - (v.z / l) * 0.3 }, dir: { x: v.x, y: 0, z: v.z } };
+  };
+  segue(vfx(dim, "mg_halo", atras().pos, atras().dir), () => (p.isValid ? atras() : undefined));
+  vfx(dim, "mg_penas", p.location, p.getViewDirection());
   flash(dim, up(p.location, 1), 15, 10);
   sound(dim, "random.totem", p.location, 0.6, 1.3);
   msg(p, "§6A Vigília segurou a sua queda.");
@@ -150,18 +160,19 @@ export function amaldicoa(e: Entity, m: Maldicao) {
 freios.calado = (e) => (sofre(e, "silencio") ? (forte(e) ? "lento" : "mudo") : undefined);
 freios.pesado = (e) => sofre(e, "peso") && !forte(e);
 
-/** um fio escuro que viaja; a maldição só pega quando encosta */
-function lanca(p: Player, cor: RGBA, aoTocar: (alvo: Entity) => void): boolean {
+/** a maldição viaja em forma própria; só pega quando encosta */
+function lanca(p: Player, cor: RGBA, qual: Vfx, aoTocar: (alvo: Entity) => void): boolean {
   const dim = p.dimension;
+  let tiro: ((q: Vector3) => void) | undefined;
   const ok = projetil(p, { dominio: "sombra", dano: 0, aoTocar }, {
     vel: 1.3,
     vida: 16,
     raio: 0.8,
     rastro: (q, dir) => {
-      fx(dim, "fendas:streak", q, { color: cor, dir, radius: 1.3, size: 0.1, life: 0.3 });
-      fx(dim, "fendas:wisp", q, { color: cor, count: 2, radius: 0.25 });
+      (tiro ??= viajante(dim, qual, q, dir))(q);
+      fx(dim, "fendas:mote", q, { color: cor, count: 1, speed: 0.2, size: 0.07 });
     },
-    fim: (q) => fx(dim, "fendas:burst", q, { color: cor, count: 14, speed: 2.5, size: 0.09 }),
+    fim: (q) => fx(dim, "fendas:burst", q, { color: cor, count: 8, speed: 2, size: 0.08 }),
   });
   if (!ok) return false;
   sound(dim, "mob.evocation_illager.cast_spell", p.location, 0.4, 0.6);
@@ -177,9 +188,9 @@ def({
   mp: 18,
   cd: 160,
   cast: (p) =>
-    lanca(p, PESO, (e) => {
+    lanca(p, PESO, "mg_praga_peso", (e) => {
       amaldicoa(e, "peso");
-      fx(e.dimension, "fendas:smoke", up(e.location, 0.3), { color: PESO, count: 8, radius: 0.5, size: 0.4 });
+      junto(e, "mg_bigorna", 0, { tam: porte(e) });
       sound(e.dimension, "random.anvil_land", e.location, 0.3, 0.5);
     }),
 });
@@ -191,24 +202,35 @@ def({
   mp: 26,
   cd: 240,
   cast: (p) =>
-    lanca(p, MUDEZ, (e) => {
+    lanca(p, MUDEZ, "mg_praga_silencio", (e) => {
       amaldicoa(e, "silencio");
-      fx(e.dimension, "fendas:converge", up(e.location, 1.7), { color: MUDEZ, radius: 0.9, life: 0.35, count: 20 });
+      // acima da cabeça, para não esconder o rosto
+      junto(e, "mg_selo", e.getHeadLocation().y - e.location.y + 0.8);
       sound(e.dimension, "beacon.deactivate", e.location, 0.7, 0.6);
     }),
 });
 
-function fio(a: Entity, b: Entity, tam: number) {
-  const de = up(a.location, 1);
-  const q = sub(up(b.location, 1), de);
-  const l = Math.hypot(q.x, q.y, q.z);
-  if (l < 0.1) return;
-  fx(a.dimension, "fendas:streak", { x: de.x + q.x / 2, y: de.y + q.y / 2, z: de.z + q.z / 2 }, { color: ELO, dir: norm(q), radius: l, size: tam, life: 0.3 });
+/** a corrente desenhada entre os dois, do peito de um ao do outro */
+function corrente(a: Entity, x: { b: Entity }) {
+  const meio = (e: Entity) => ({ x: e.location.x, y: e.location.y + porte(e), z: e.location.z });
+  const c = vfx(a.dimension, "mg_corrente", meio(a), rumoDe(a.location, x.b.location));
+  const aperta = () => {
+    if (elos.get(a.id) !== x || !a.isValid || !x.b.isValid) return false;
+    estica(c, meio(a), meio(x.b));
+    return true;
+  };
+  aperta();
+  const id = system.runInterval(() => {
+    if (c?.isValid && aperta()) return;
+    system.clearRun(id);
+    tira(c);
+  }, 2);
 }
 export function liga(dono: Player, a: Entity, b: Entity) {
   if (!living(a) || !living(b) || a.id === b.id) return;
-  elos.set(a.id, { a, b, dono, ate: now() + ELO_DURA, junto: 0 });
-  fio(a, b, 0.12);
+  const x = { a, b, dono, ate: now() + ELO_DURA, junto: 0 };
+  elos.set(a.id, x);
+  corrente(a, x);
   sound(a.dimension, "random.anvil_use", a.location, 0.2, 0.6);
 }
 const par = (a: Entity) =>
@@ -229,7 +251,7 @@ def({
       msg(p, alvo ? "§7Não há outro inimigo perto para prender a este." : "§7Nenhum alvo à vista.");
       return false;
     }
-    return lanca(p, ELO, (e) => {
+    return lanca(p, ELO, "mg_praga_elo", (e) => {
       const outro = par(e);
       if (outro) liga(p, e, outro);
     });
@@ -275,9 +297,8 @@ function passoElos() {
       x.junto = 0;
       // "override": o valor já passou pelas contas do primeiro alvo, e não volta a alimentar um elo
       dealDamage(x.b, parte, x.dono.isValid ? x.dono : undefined, "override");
-      fio(x.a, x.b, 0.14);
-      fx(x.b.dimension, "fendas:burst", up(x.b.location, 1), { color: ELO, count: 8, speed: 2, size: 0.09 });
-    } else fio(x.a, x.b, 0.05);
+      vfx(x.b.dimension, "mg_estala", up(x.b.location, porte(x.b)), rumoDe(x.b.location, x.a.location));
+    }
     // o último golpe ainda é entregue antes de o elo acabar
     if (now() >= x.ate || !living(x.a)) elos.delete(id);
   }
@@ -291,8 +312,8 @@ function passoMarcas() {
       continue;
     }
     if (desenhos-- <= 0) continue;
-    if (sofre(x.e, "peso")) fx(x.e.dimension, "fendas:mote", up(x.e.location, 0.3), { color: PESO, count: 2, speed: 0.2, size: 0.09 });
-    if (sofre(x.e, "silencio")) fx(x.e.dimension, "fendas:mote", up(x.e.location, 2.2), { color: MUDEZ, count: 2, speed: 0.2, size: 0.08 });
+    if (sofre(x.e, "peso")) junto(x.e, "mg_grilhao", 0, { tam: porte(x.e), enquanto: () => sofre(x.e, "peso") });
+    if (sofre(x.e, "silencio")) junto(x.e, "mg_selo_marca", x.e.getHeadLocation().y - x.e.location.y + 0.7, { enquanto: () => sofre(x.e, "silencio") });
   }
   for (const [id, m] of bencaos) {
     for (const [b, ate] of m) if (now() >= ate) m.delete(b);
