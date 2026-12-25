@@ -193,4 +193,10 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   arremesso; maestria própria.
 - O suporte de poções continua, mas ele acha "meio redundante". Solução dele: poções novas, "até para a classe das bruxas". O caldeirão
   precisa de poções que o suporte não faz.
+- **Decidido (Luis, 25/12):** poções de bruxa abertas a todos, com vantagem para quem veste a Bruxa do Pântano. A alquimia sai da 0.15 e vira
+  uma versão menor só dela, logo depois.
+- **Proposta aprovada ("Adorei suas ideias!!"):** elixires (Sangue de Prata: a próxima magia não é cancelada por golpe; Olho de Coruja: revela
+  inimigos e segredos), óleos de arma (fogo, gelo, sagrado), frascos de arremesso (névoa, ácido, gelo) e poções de bruxa (Troca-Pele, Beijo do
+  Sapo, Filtro da Mentira, Lágrima da Lua). Poção forte cobra um preço; mistura errada também dá resultado; bruxas do mundo ensinam receitas
+  em troca de favores. O suporte continua com as poções do Minecraft.
 

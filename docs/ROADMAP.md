@@ -300,7 +300,9 @@ Versão só de magia, depois do combate e antes do Arquipélago, que já nasce p
 - **Ainda por fazer na 0.15:** artefatos flutuantes (fogo, gelo, raio, sombra), varinhas, vassouras, maestria de feitiços e estas armaduras.
 - **Magia no mundo (ideia do Luis, 2026-12-25):** academia de magia, casas de bruxas, covens e centros alquímicos; NPCs mágicos pacíficos e
   hostis; chefes novos em algumas dessas estruturas. Detalhes em `docs/MAGIA.md`.
-- **Alquimia refeita (Luis, 2026-12-25):** a pensar com ele antes de fazer.
+
+## Alquimia (versão menor, entre a 0.15 e a 0.16; número a definir)
+Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, óleos, frascos e poções de bruxa. Detalhes em `docs/MAGIA.md`.
 
 ## 0.16 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Meta de direção de arte (Luis, 2026-12-22):** chegar a uma região nova tem de tirar o fôlego, como em Elden Ring. As referências
