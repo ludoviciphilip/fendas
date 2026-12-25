@@ -481,7 +481,7 @@ def parse_sitios(mobs: dict) -> dict:
 
     for m in re.finditer(r"^  (\w+): \{\n    arte: .*?^  \},$", t, re.M | re.S):
         sid, sub = m.group(1), m.group(0)
-        boss = re.search(r'boss: \{ kind: "(\w+)"', sub)
+        boss = re.search(r'boss: \{\s*kind: "(\w+)"', sub)
         saque = sub[sub.find("saque:"): sub.find("guarda:")]
         listas = re.findall(r"\[((?:[^\[\]])*item\((?:[^\[\]])*)\]", saque)
         out[sid] = {
@@ -524,13 +524,14 @@ def parse_sitios(mobs: dict) -> dict:
     comum["respawn"] = num(int(m.group(1)) / 24000) if m else "?"
     m = need(re.search(r"const floors = R\.int\((\d+), (\d+)\)", d), "andares")
     comum["andares"] = f"{m.group(1)} a {m.group(2)}" if m else "?"
-    m = need(re.search(r"const L = R\.int\((\d+), (\d+)\)", d), "salas por andar")
+    m = need(re.search(r"genPath\(R, R\.int\((\d+), (\d+)\)\)", read(SRC / "world" / "arenas.ts")), "salas por andar")
     comum["salas"] = f"{m.group(1)} a {m.group(2)}" if m else "?"
     m = need(re.search(r'roll < ([\d.]+)\).*?roll < ([\d.]+)\)', d, re.S), "recompensa do chefe")
     if m:
         a, b = float(m.group(1)), float(m.group(2))
-        comum["premio"] = (f"arma própria do Fendas ({round(a * 100)}%), Cinza de Guerra ({round((b - a) * 100)}%) "
-                           f"ou pergaminho ({round((1 - b) * 100)}%)")
+        comum["premio"] = (f"um prêmio sorteado (arma do Fendas {round(a * 100)}%, Cinza de Guerra {round((b - a) * 100)}% "
+                           f"ou pergaminho {round((1 - b) * 100)}%), material de armadura do chefe e a chance de uma arma especial. "
+                           "A primeira vitória também pode dar artefato ou varinha")
     m = need(re.search(r'case "tesouro".*?pena_celeste", (\d+ \+ R\.int\(\d+, \d+\)).*?R\.chance\(([\d.]+)\)', d, re.S), "sala do tesouro")
     if m:
         comum["tesouro"] = (f"Pena Celeste ×{faixa(m.group(1))}, um punhado de ferro, ouro ou esmeralda e "
@@ -575,7 +576,7 @@ def page_estruturas(c, info, vilas, races, built) -> str:
         if "baus" in s:
             linhas.append(f"<li><strong>Na superfície:</strong> {s['baus']} {'baú' if s['baus'] == 1 else 'baús'}, "
                           f"{s['guardas']} {'guarda' if s['guardas'] == 1 else 'guardas'}</li>")
-        dentro = [f"<li><strong>Chefe:</strong> {s['boss']}</li>" if s.get("boss") else "<li>Sem chefe.</li>"]
+        dentro = [f"<li><strong>Chefe:</strong> {s['boss']}</li>" if s.get("boss") else "<li>Sem chefe fixo.</li>"]
         saque = s.get("saque", [])
         if len(saque) == 2:
             dentro.append(f"<li><strong>Baú principal:</strong> {saque[0]}</li><li><strong>Outros baús:</strong> {saque[1]}</li>")
@@ -591,7 +592,7 @@ def page_estruturas(c, info, vilas, races, built) -> str:
     masmorras = "".join(card(s) for s in SITIOS if s.startswith("dungeon_"))
     return f"""<h1>Estruturas</h1>
 <p>As construções do Overworld são montadas quando alguém chega perto, em terreno seco e plano o bastante, a mais de
-{comum["spawn"]} blocos do ponto de partida do mundo. Cada card mostra a arte conceitual e o que o jogo constrói
+{comum["spawn"]} blocos do ponto de partida do mundo. Cada cartão mostra a arte conceitual e o que o jogo constrói
 (render da construção, fora do jogo).</p>
 <nav class="chips" aria-label="Seções"><a href="#vilarejos">Vilarejos</a><a href="#castelo-e-cia">Castelo, forte, torre e acampamento</a><a href="#masmorras">Masmorras</a></nav>
 <h2 id="vilarejos">Vilarejos</h2>
@@ -641,7 +642,7 @@ FUTURAS = {"cirio": "Círios", "unissono": "Uníssonos", "miriade": "Miríades"}
 CATEGORIAS = [
     ("povos", "Povos"), ("vilarejos", "Vilarejos"), ("npcs", "NPCs"), ("inimigos", "Inimigos"),
     ("dissidentes", "Dissidentes"), ("chefes", "Chefes"), ("estruturas", "Estruturas e masmorras"),
-    ("arquipelago", "Arquipélago"), ("futuras", "Raças futuras"), ("outros", "Outros"),
+    ("arquipelago", "Arquipélago"), ("armas", "Armas"), ("futuras", "Raças futuras"), ("outros", "Outros"),
 ]
 
 
@@ -682,6 +683,8 @@ def classificar(key: str, mobs, chefes, dados, grupos, races, vilas, info) -> tu
     if m := re.match(r"arq_(\w+)_lineup_1$", key):
         if m.group(1) in ARQ_NOMES:
             return "arquipelago", f"Criaturas: {ARQ_NOMES[m.group(1)]}", ""
+    if m := re.match(r"(?:turn_)?arma_(\w+?)(?:_[ab])?(?:_1)?$", key):
+        return "armas", re.sub(r"^(armas|espada) (\w+)$", r"\1 de \2", m.group(1).replace("_", " ")).replace("maca", "maça").replace("lanca", "lança").replace("runico", "rúnico").capitalize(), ""
     if key in AV_NOMES:
         return ("chefes" if key.startswith("av_boss") else "arquipelago"), AV_NOMES[key], "Em produção"
     _warn(f"concept sem categoria/legenda: {key} (vai para 'Outros')")
