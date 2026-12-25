@@ -5,6 +5,7 @@ Pega-se no terço de baixo (y -5 .. 11).
 Ligar no gerador (addon/scripts/gen_armas.py), antes do `if __name__ == "__main__":`:
     import varinhas; varinhas.liga(globals())
 O atlas é próprio (64x64, desenhado face a face), por isso `liga` troca o modelo3d só para as varinhas."""
+import json
 import math
 import numpy as np
 from PIL import Image
@@ -486,6 +487,22 @@ def monta(nome, punho, u=1.0):
 
 # ---------------------------------------------------------------- ligação no gerador
 
+# em 3ª pessoa os clipes de conjurar erguem o braço e a varinha apontaria para o próprio rosto: ela tomba para a frente junto
+APONTA = 90
+ANIM_APONTA = "animation.fendas_varinha.aponta"
+
+
+def _aponta(G, nome):
+    G["grava"](G["RP"] / "animations/fendas_varinha.animation.json", {"format_version": "1.8.0", "animations": {
+        ANIM_APONTA: {"loop": True, "bones": {o: {"rotation": [APONTA, 0, 0]} for o in ("arma", "arma_l")}}}})
+    ap = G["RP"] / f"attachables/{nome}.json"
+    if not ap.exists(): return
+    a = json.loads(ap.read_text())
+    d = a["minecraft:attachable"]["description"]
+    d["animations"]["aponta"] = ANIM_APONTA
+    d["scripts"]["animate"].append({"aponta": "context.is_first_person == 1.0 ? 0.0 : (v.fendas_conj ?? 0.0)"})
+    G["grava"](ap, a)
+
 def _modelo(G, nome, A):
     """o papel do modelo3d, com o atlas próprio"""
     cubos, soltos, cor, mer, glow = monta(nome, G["PUNHO"], A["ponta"] / A["topo"])
@@ -506,7 +523,7 @@ def liga(G):
         G["ARMAS"][n] = {"item": f"fendas:{n}", "icone": n, "metal": 0, "aspereza": 160, "caixas": fn, "ossos": ossos, "topo": TOPO, "ponta": TOPO,
                          "foco": True, "primeira": "varinha", "varinha": True, "icone_img": lambda n=n: ico.icone(n)}
     G["DEITA"]["varinha"] = 62
-    G["POSE1"]["varinha"] = ((8.8, 14.6, 14.5), (-.3, .82, .48), (.9, 0, .45), 1, 1.15)
+    G["POSE1"]["varinha"] = ((8.8, 14.6, 14.5), (-.3, .82, .48), (.9, 0, .45), 1, 1.35)
     modelo3d, efeitos = G["modelo3d"], G["efeitos"]
 
     def m3d(nome, A):
@@ -517,5 +534,6 @@ def liga(G):
         antes, G["_fx"] = G["_fx"], fx
         try: efeitos(nome, A)
         finally: G["_fx"] = antes
+        _aponta(G, nome)
 
     G["modelo3d"], G["efeitos"] = m3d, efx
