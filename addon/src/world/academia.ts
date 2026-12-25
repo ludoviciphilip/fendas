@@ -240,7 +240,7 @@ function* construir(dim: Dimension, center: Vector3, siteId: string): Generator<
       try {
         for (const e of dim.getEntities({ type: "minecraft:item", location: center, maxDistance: 80 })) {
           const it = (e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId ?? "";
-          if (/wheat_seeds|beetroot_seeds|sapling|short_grass|fern|flower|poppy|dandelion/.test(it)) e.remove();
+          if (/wheat_seeds|beetroot_seeds|sapling|short_grass|fern|flower|poppy|dandelion|cactus|sugar_cane|bamboo/.test(it)) e.remove();
         }
       } catch {}
     }, espera);
