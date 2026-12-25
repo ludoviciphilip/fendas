@@ -26,9 +26,15 @@ def _gota(m, osso, c, k):
             m.cx(osso, (x, y + dy * k, z), (l * k, h * k, l * k), tinta)
 
 
-def _aro(m, osso, c, R, esp, n, falhas, inclina):
+# prata dos aros: (luz em cima, lado, sombra embaixo, lado alto, lado baixo)
+PRATA = ("f0f3f3", "c6cccf", "8d949a", "e6eaeb", "9aa1a6")
+PRATA_LUA = ("a4b2bd", "7b8a97", "52616e", "95a4b0", "62717e")   # mais escura que a lua, para a separar
+
+
+def _aro(m, osso, c, R, esp, n, falhas, inclina, prata):
     """arco de prata liso: um tom só por face (claro em cima, escuro embaixo), sem emendas"""
     T = _rot(-inclina[0], -inclina[1], inclina[2])
+    alto, meio, baixo, lado_alto, lado_baixo = prata
     for i in range(n):
         if i in falhas: continue
         a0 = 2 * math.pi * (i + (.1 if (i - 1) % n in falhas else -.04)) / n
@@ -40,10 +46,10 @@ def _aro(m, osso, c, R, esp, n, falhas, inclina):
         cores = {}
         for f, nn in (("north", (0, 0, -1)), ("south", (0, 0, 1)), ("up", tang), ("down", -tang), ("east", radial), ("west", -radial)):
             ny = float((T @ np.array(nn, float))[1])
-            cores[f] = hexc("f0f3f3" if ny > .45 else "8d949a" if ny < -.45 else "c6cccf")
+            cores[f] = hexc(alto if ny > .45 else baixo if ny < -.45 else meio)
         # o lado de fora/dentro da barra depende da direção dela: os dois recebem o tom do lado de fora
         lado = float((T @ radial)[1])
-        cores["east"] = cores["west"] = hexc("e6eaeb" if lado > .45 else "9aa1a6" if lado < -.45 else "c6cccf")
+        cores["east"] = cores["west"] = hexc(lado_alto if lado > .45 else lado_baixo if lado < -.45 else meio)
         m.barra(osso, p(a0), p(a1), esp, esp, lambda f, u, v, W, H, k=cores: k[f])
 
 
@@ -51,18 +57,18 @@ def _aro(m, osso, c, R, esp, n, falhas, inclina):
 ARO = ((5.8, (-64, 0, 6), (2, 3, 9)), (5.3, (6, 24, -10), (1, 7, 8)), (4.9, (-4, -26, 14), (4, 10, 11)))
 
 
-def _aros(m, pai, c, k, n=12):
-    for i, (R, inclina, falhas) in enumerate(ARO):
+def _aros(m, pai, c, k, esp, n=12, falhas=None, prata=PRATA):
+    for i, (R, inclina, f) in enumerate(ARO):
         m.osso(f"aro{i}_eixo", pai, c, inclina)
         m.osso(f"aro{i}", f"aro{i}_eixo", c)
-        _aro(m, f"aro{i}", c, R * k, .8 * k, n, falhas, inclina)
+        _aro(m, f"aro{i}", c, R * k, esp, n, falhas[i] if falhas else f, inclina, prata)
 
 
 def repouso():
     m = Modelo()
     m.osso("gota")
     _gota(m, "gota", (0, -.4, 0), .95)
-    _aros(m, "art_raiz", (0, 0, 0), 1.0)
+    _aros(m, "art_raiz", (0, 0, 0), 1.0, .8)
     B = {"gota": {"position": [0, "math.sin(query.anim_time*90)*0.45", 0], "rotation": [0, "query.anim_time*45", 0]},
          "aro0": {"rotation": [0, 0, "query.anim_time*90"]},
          "aro1": {"rotation": [0, "query.anim_time*-135", "math.sin(query.anim_time*90)*10"]},
@@ -73,6 +79,10 @@ def repouso():
 # ---------------------------------------------------------------- ataque: a lua
 C = np.array((0.0, 26.0, 0.0))   # centro da lua
 RO = 20.0                         # raio de fora
+# braços: ângulo da junta, ângulo da ponta, largura de cada trecho (da junta à ponta) e camadas da seção de cada um
+LARGS = (9.0, 8.0, 6.3, 4.5, 3.0, 1.9, 1.1)
+CAMADAS = (3, 3, 3, 2, 2, 1, 1)
+BRACOS = {"lua_sup": (-2, 126), "lua_inf": (-36, -166)}
 
 
 def _ponto(ang, r, z=0.0, c=C):
@@ -80,54 +90,79 @@ def _ponto(ang, r, z=0.0, c=C):
     return c + (r * math.cos(a), r * math.sin(a), z)
 
 
+def _largura(osso, ang):
+    a0, a1 = BRACOS[osso]; n = len(LARGS)
+    return float(np.interp((ang - a0) / (a1 - a0) * n, np.arange(n) + .5, LARGS))
+
+
+def _fora(w):
+    """raio da borda externa onde o braço tem a largura w: as pontas recolhem um pouco"""
+    return RO - (1 - w / 9) * 1.5
+
+
 def GELO(f, q):
-    """gelo contínuo, pintado pela posição na lua (a textura atravessa as caixas): borda de fora branca, miolo azulado,
-    fio de dentro claro e placas de gelo sujo perto da junta, como no concept"""
+    """gelo pintado pela posição na lua: borda de fora quase branca, miolo azul médio, ardósia só na borda de dentro e na junta;
+    veios compridos que seguem a curva e atravessam as emendas"""
     d = q[:2] / ESC - C[:2]
     r, ang = float(np.hypot(*d)), math.degrees(math.atan2(d[1], d[0]))
-    veio = RO - r + math.sin(ang * .19) * .9 + math.sin(ang * .47 + 2) * .45          # quanto para dentro da borda
-    col = "f6feff" if veio < 1.8 else "e0f6fb" if veio < 3.6 else "c6e8f2" if veio < 5.8 else "aed4e4" if veio < 7.6 else "eafafd"
-    junta = min(abs(ang + 2), abs(ang + 36))
-    mancha = kit.acaso("g", int((ang + 180) // 5), int(r // 1.6))
-    if junta < 22 and mancha > .35 + junta / 40 and veio > 1.5: col = "8b969c" if mancha > .82 else "a3b2ba"
-    elif mancha > .9: col = "f4fdfe"
-    elif mancha < .07: col = "a9c6d4"
+    osso = "lua_sup" if -19 < ang < 165 else "lua_inf"
+    w = _largura(osso, ang)
+    t = (_fora(w) - r) / w                                   # 0 na borda de fora, 1 na de dentro
+    t *= min(1.0, (w / 5.0))                                 # nas pontas fica só o claro
+    junta = min(abs(ang - BRACOS["lua_sup"][0]), abs(ang - BRACOS["lua_inf"][0]))
+    t += max(0.0, 1 - junta / 15) * .3
+    t += math.sin(ang * .085) * .045 + math.sin(ang * .21 + 1) * .02
+    col = "d6f7ff" if t < .24 else "ace0f6" if t < .46 else "7ebbe0" if t < .72 else "5a94bf" if t < .9 else "385d82"
+    if .30 < t < .36 and math.sin(ang * .07 + .5) > -.55: col = "e8fcff"
+    elif .54 < t < .60 and math.sin(ang * .09 + 2.4) > -.4: col = "b4e4f8"
+    elif .76 < t < .81 and math.sin(ang * .06 + 4) > -.3: col = "86c0e2"
     c = hexc(col)
-    return c if f in ("north", "south") else kit.tom(c, -.12)
+    return c if f in ("north", "south") else tuple(round(v * .9) for v in c)
 
 
-def _gelo(m, osso, p0, p1, larg, prof, sobra=.6):
-    m.barra(osso, p0, p1, larg, prof, _plano("cfe8f0"), sobra=sobra); m.mundo(GELO)
-
-
-def _chifre(m, osso, a0, a1, largs):
-    """braço do crescente, do ângulo a0 (junta, largo) ao a1 (ponta de 1 px): corpo e crista, sem degrau de cor"""
-    n = len(largs)
-    for i in range(n):
+def _braco(m, osso):
+    """seção em cunha: lâmina fina na borda de fora, uma camada mais funda recuada e a nervura central, a mais grossa"""
+    a0, a1 = BRACOS[osso]; n = len(LARGS)
+    for i, (w, camadas) in enumerate(zip(LARGS, CAMADAS)):
         t0, t1 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
-        w = largs[i]; par = i % 2 * .25
-        r = RO - w / 2 - (1 - w / 9) * 1.4
-        _gelo(m, osso, _ponto(t0, r), _ponto(t1, r), w, 1.0 + w * .24 + par)
-        if i < 3:
-            _gelo(m, osso, _ponto(t0, r - w * .06), _ponto(t1, r - w * .06), w * .42, 2.6 + w * .4 - par, .2)
+        T = (1.1 + (w - 1.1) / 7.9 * 5.6) + .14 * (i % 2)           # ~1 px na ponta, ~6 px junto ao meio
+        r = _fora(w)
+        for larg, funda, recuo in (((1, .3, .5), (.68, .66, .56), (.34, 1.0, .58)) if camadas == 3 else
+                                   ((1, .42, .5), (.52, 1.0, .55)) if camadas == 2 else ((1, 1.0, .5),)):
+            m.barra(osso, _ponto(t0, r - w * recuo), _ponto(t1, r - w * recuo), w * larg, max(1.1, T * funda),
+                    _plano("c6e7f0"), sobra=.5 if larg == 1 else .25)
+            m.mundo(GELO)
 
 
-def _lascas(m, osso, lista):
-    """degraus irregulares na borda de fora: (ângulo, quanto sai, meio arco, largura do braço ali)"""
-    for n, (ang, sai, arco, w) in enumerate(lista):
-        r = RO - (1 - w / 9) * 1.4 + sai - .9
-        _gelo(m, osso, _ponto(ang - arco, r), _ponto(ang + arco, r), 1.8, .9 + .25 * (n % 3), 0)
+def _farpa(f, u, v, W, H):
+    """recorta a caixa em ponta: larga na base, 1 texel na ponta"""
+    ao_longo = (v + .5) / H                                  # 0 na ponta, 1 na base
+    if f == "up" or (f in ("east", "west") and ao_longo < .75): return None
+    if f in ("north", "south") and abs((u + .5) / W - .5) > .5 * ao_longo + .06: return None
+    return hexc("d6f7ff") if f in ("north", "south") else hexc("ace0f6")
 
 
-def _pingente(m, osso, ang, r, comp, z):
-    """pingente que cai (para -y); os grandes têm uma ponta mais fina"""
-    p = _ponto(ang, r, z)
-    larg = .55 + comp * .17
-    if comp >= 3:
-        m.cx(osso, p + (0, -comp * .28, 0), (larg, comp * .62, larg), _plano("e2f6fb"), giro=(0, 45, 0))
-        m.cx(osso, p + (0, -comp * .76, 0), (larg * .48, comp * .48, larg * .48), _plano("c2e4f0"), giro=(0, 45, 0))
-    else:
-        m.cx(osso, p + (0, -comp * .5, 0), (larg, comp, larg), _plano("eefbfe"), giro=(0, 45, 0))
+def _lascas(m, osso, angulos):
+    """lascas cravadas na borda de fora, deitadas sobre a curva e apontadas para a ponta"""
+    sentido = 1 if BRACOS[osso][1] > BRACOS[osso][0] else -1
+    for n, ang in enumerate(angulos):
+        w = _largura(osso, ang); k = .6 + .4 * w / 9
+        base = _ponto(ang, _fora(w) - 1.2); ponta = _ponto(ang + sentido * (11 + 2 * (n % 2)) * k, _fora(w) + 1.15 * k)
+        m.barra(osso, base, ponta, 2.5 * k, 1.3 * k + .15 * (n % 2), _farpa)
+
+
+def _pingentes(m, osso, ang, dentro, grupo):
+    """2 ou 3 pingentes juntos, na vertical: (deslocamento em x, comprimento, z), cada um grosso em cima e fino embaixo.
+    `dentro`: pendura na borda de dentro (braço de cima) ou na de fora (braço de baixo)"""
+    w = _largura(osso, ang)
+    r = _fora(w) - (w - .3 if dentro else .7)
+    base = _ponto(ang, r)
+    for dx, comp, z in grupo:
+        ang2 = ang - math.degrees(dx / (r * math.sin(math.radians(ang))))     # anda em x sobre o mesmo arco
+        p = _ponto(ang2, r, z) if abs(math.sin(math.radians(ang))) > .5 else base + (dx, 0, z)
+        larg = .55 + comp * .2
+        m.cx(osso, p + (0, -comp * .24, 0), (larg, comp * .56, larg), _plano("c8f2ff"), giro=(0, 45, 0))
+        m.cx(osso, p + (0, -comp * .75, 0), (larg * .42, comp * .56, larg * .42), _plano("98d4f0"), giro=(0, 45, 0))
 
 
 def _cristal(cor, borda):
@@ -140,24 +175,22 @@ def ataque():
     m.osso("lua", "art_raiz", C)
     m.osso("lua_sup", "lua", _ponto(-6, RO - 3))
     m.osso("lua_inf", "lua", _ponto(-32, RO - 3))
-    _chifre(m, "lua_sup", -2, 120, [9.0, 8.6, 7.4, 5.8, 4.0, 2.4, 1.0])
-    _chifre(m, "lua_inf", -36, -152, [9.0, 8.2, 6.8, 5.2, 3.6, 2.2, 1.0])
-    _lascas(m, "lua_sup", ((9, .9, 4.0, 9), (31, .6, 3.2, 8), (48, 1.0, 2.6, 7)))
-    _lascas(m, "lua_inf", ((-46, .8, 3.2, 9), (-66, 1.05, 2.4, 8), (-84, .4, 3.6, 6)))
-    # pingentes: na ponta de cima e por baixo do braço de cima; na borda de fora do braço de baixo
-    for ang, dentro, comp, z in ((113, 1.6, 2.0, .3), (103, 2.6, 4.0, -.4), (92, 3.8, 5.0, .4), (80, 5.4, 3.0, -.3),
-                                 (68, 6.4, 1.6, .5), (53, 7.8, 2.6, -.4)):
-        _pingente(m, "lua_sup", ang, RO - dentro, comp, z)
-    for ang, dentro, comp, z in ((-52, 1.0, 2.0, .6), (-68, .9, 3.0, -.5), (-80, 1.0, 1.0, .4), (-90, 1.0, 5.0, -.3),
-                                 (-101, 1.2, 2.4, .5), (-112, 1.5, 3.6, -.4), (-125, 2.0, 1.4, .3), (-138, 2.4, 2.2, -.3)):
-        _pingente(m, "lua_inf", ang, RO - dentro, comp, z)
+    _braco(m, "lua_sup")
+    _braco(m, "lua_inf")
+    _lascas(m, "lua_sup", (14, 40, 66))
+    _lascas(m, "lua_inf", (-48, -74, -100))
+    _pingentes(m, "lua_sup", 104, True, ((-.6, 5.8, .3), (.6, 2.4, -.4)))
+    _pingentes(m, "lua_sup", 74, True, ((-1.1, 3.8, -.5), (0, 7.0, .4), (1.1, 2.2, -.2)))
+    _pingentes(m, "lua_inf", -70, False, ((-.6, 4.4, .5), (.6, 1.9, -.4)))
+    _pingentes(m, "lua_inf", -98, False, ((-1.1, 2.6, -.5), (0, 6.4, .4), (1.1, 3.8, -.3)))
+    _pingentes(m, "lua_inf", -134, False, ((-.5, 4.4, .3), (.7, 2.2, -.3)))
     # a junta: blocos alongados de cristal quase branco, encaixados um no outro
-    branco, azulado = _cristal("f2feff", "b8ecf6"), _cristal("d6f8fd", "8fdbee")
-    for n, blocos in enumerate((((-5, 16.6, 14, 2.9, 4.6, -.5, branco), (-9, 13.6, -8, 2.2, 3.4, .7, azulado)),
-                                ((-13, 18.0, -6, 2.8, 4.4, .6, azulado), (-15, 15.2, 4, 2.6, 3.8, -.9, branco)),
-                                ((-22, 16.4, 8, 3.2, 5.0, .2, branco),),
-                                ((-29, 18.2, -10, 2.7, 4.2, -.7, azulado), (-28, 14.4, 6, 2.4, 3.6, .8, branco)),
-                                ((-35, 16.2, 12, 2.6, 4.2, .4, branco),))):
+    branco, azulado = _cristal("dcfbff", "a2e6f4"), _cristal("bdf1fa", "78d2ea")
+    for n, blocos in enumerate((((-6, 16.6, 14, 2.9, 4.6, -.5, branco),),
+                                ((-13, 18.0, -6, 2.8, 4.4, .6, azulado), (-15, 14.9, 4, 2.6, 3.8, -.9, branco)),
+                                ((-21, 16.6, 8, 3.2, 5.0, .2, branco),),
+                                ((-28, 17.6, -10, 2.7, 4.4, -.7, azulado),),
+                                ((-34, 15.4, 12, 2.6, 4.2, .4, branco),))):
         b = m.osso(f"cristal_{n}", "lua", _ponto(blocos[0][0], blocos[0][1]))
         for ang, r, vira, larg, comp, z, tinta in blocos:
             m.cx(b, _ponto(ang, r, z), (larg, comp, larg * .9), tinta, giro=(0, 0, ang + vira))   # comprido no sentido do arco
@@ -165,7 +198,7 @@ def ataque():
     m.osso("nucleo", "lua", nucleo)
     m.osso("gota", "nucleo", nucleo)
     _gota(m, "gota", tuple(nucleo), 1.75)
-    _aros(m, "nucleo", tuple(nucleo), 1.85)
+    _aros(m, "nucleo", tuple(nucleo), 1.85, .8 / ESC, 10, ((2, 7), (1, 6), (4, 9)), PRATA_LUA)
     return m.forma({"ataca": _clipe()}, escala=ESC)
 
 

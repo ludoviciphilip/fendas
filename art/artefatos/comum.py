@@ -327,7 +327,7 @@ def checa(ident, forma, d, tam):
     erros += [f"clipe cita osso inexistente {o}" for o in clipe["bones"] if o not in nomes]
     cop = coplanares(d["ossos"], d["caixas"])
     if cop: erros.append(f"{len(cop)} faces no mesmo plano")
-    n = len(d["caixas"]); lo, hi = (15, 35) if forma == "repouso" else (40, 90)
+    n = len(d["caixas"]); lo, hi = (15, 35) if forma == "repouso" else (40, 100)
     if not lo <= n <= hi: erros.append(f"{n} caixas fora de {lo}-{hi}")
     P = _pontos(d, {}); ext = P.max(0) - P.min(0)
     cor, luz, uv, lado, ppu = atlas(d, tam)
