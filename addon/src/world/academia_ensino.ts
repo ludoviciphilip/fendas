@@ -11,7 +11,7 @@ import { getRT, maxMp } from "../combat/state";
 import { getData, markDirty, saveData } from "../core/data";
 import { danoDoMod, fxFor, hashStr, isOverworld, living, log, msg, rng, showTitle, vidaNoGolpe } from "../core/util";
 import { aoSoltar } from "../magia/ajustes";
-import { TAG_ALVO, TAG_PROVA, emAula } from "../magia/aula";
+import { TAG_ALVO, TAG_PROVA, emAula, saiuSemConjurar } from "../magia/aula";
 import { cancela, conjurandoQual, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
 import { exclusiva, magiasDe, ondeAprende, precoDaAula } from "../magia/onde_aprende";
 import { forcaDe } from "../magia/forcas";
@@ -86,6 +86,10 @@ const DICA: Record<string, string> = {
   arma_mudada: "§7Empunhe uma arma na mão principal e o cajado na outra.",
   veu_esquecido: "§7Ela só sai longe de qualquer briga.",
   fio_destino: "§7Lance num lugar a céu aberto.",
+  flutuar: "§7Use uma vez para começar e outra para parar; cada começo conta.",
+  voar: "§7Use uma vez para decolar e outra para pousar; cada decolagem conta. Sem sair da Academia.",
+  ponte_mana: "§7Use uma vez para erguer e outra para soltar; cada começo conta.",
+  mao_mana: "§7Use uma vez para agarrar e outra para soltar; cada começo conta.",
 };
 
 export interface LinhaAula {
@@ -184,7 +188,11 @@ export function acertoNaAula(p: Player, id: string) {
   markDirty(p);
   saveData(p);
   showTitle(p, "§bMagia aprendida", { subtitle: `§f${nomeDe(id)}`, fadeInDuration: 8, stayDuration: 45, fadeOutDuration: 12 });
-  if (!d.equip?.includes(id)) msg(p, "§7Sem vaga livre: equipe no Diário, em Habilidades e Memória.");
+  if (!d.equip?.includes(id)) {
+    // fora da memória ela sai da mão agora: o que estiver sustentado não teria como ser encerrado
+    if (sustentando(p) === id) encerraSustentada(p, "troca");
+    msg(p, "§7Sem vaga livre: equipe no Diário, em Habilidades e Memória.");
+  }
 }
 
 // ---------------- prova final ----------------
@@ -393,6 +401,7 @@ export function startEnsino() {
   ATENDE.mercador = (p) => void shopMenu(p, undefined, true).catch((e) => log("academia: mercador", String(e)));
   ATENDE.bibliotecaria = (p, s, nome) => msg(p, `${nome}§r: ${falaBibliotecaria(p, s)}`);
   aoSoltar.push(acertoNaAula);
+  saiuSemConjurar.f = acertoNaAula;
 
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     const b = ev.block;

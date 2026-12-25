@@ -45,7 +45,7 @@ import { soltaSinal } from "../magia/sinais";
 import { startTemporarios } from "../magia/temporarios";
 import { ajusteDe, soltou } from "../magia/ajustes";
 import { herdeiro } from "../magia/herdeiro";
-import { emAula } from "../magia/aula";
+import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { esticaRuim } from "../magia/ajustes";
 import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
@@ -1449,6 +1449,7 @@ export function castSelected(p: Player) {
   if (a.st) spendSt(p, a.st);
   r.cd.set(a.id, t + a.cd);
   r.lastCombat = t;
+  saiuSemConjurar.f?.(p, a.id);
 }
 
 export function startAbilities() {

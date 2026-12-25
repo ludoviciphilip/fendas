@@ -70,7 +70,7 @@ async function run() {
     check("Mercador da Academia só tem catalisadores e poções", cat.length > 4 && cat.every((id) => /cajado|selo|varinha|pocao/.test(id)), cat.join());
     const semFicha = [...vendidas, ...magiasDe("academia"), ...magiasDe("milagre")].filter((id) => !temLore("skill:" + id) || ficha(p, "skill:" + id).length < 40);
     check("toda magia à venda ou em aula tem ficha", !semFicha.length, semFicha.join());
-    check("magias da Academia custam mana e entram na conta de acertos", magiasDe("academia").every((id) => (ABILITIES.get(id)?.mp ?? 0) > 0));
+  check("toda magia da Academia conta acerto (custa mana ou é do domínio Realidade)", magiasDe("academia").every((id) => (ABILITIES.get(id)?.mp ?? 0) > 0 || ["flutuar", "ponte_mana", "mao_mana", "voar"].includes(id)));
 
     // ---- pergaminhos ----
     const soube = (its: (ItemStack | undefined)[]) => its.map((i) => scrollSkill(i)).filter((x): x is string => !!x);
@@ -181,6 +181,16 @@ async function run() {
       E.encerraAula(q);
       await wait(5);
       check("bonecos somem com a aula", !dim.getEntities({ tags: [TAG_ALVO] }).length);
+
+      // ---- Realidade: sai sem ritual e conta do mesmo jeito ----
+      await poe(p);
+      prepara(p);
+      E.comecaAula(p, s, "flutuar");
+      getRT(p).cd.delete("flutuar");
+      castSelected(p);
+      await wait(10);
+      check("Flutuar conta acerto na aula", E.aulas.get(p.id)?.acertos === 1, `${E.aulas.get(p.id)?.acertos}`);
+      E.encerraAula(p);
 
       // ---- biblioteca ----
       const pontos = E.pontosDosLivros(dim, s);
