@@ -1,5 +1,5 @@
 /** Barreiras e milagres de selo. scriptevent fendas:simselos (SÓ no mundo de teste) */
-import { Entity, EquipmentSlot, ItemStack, system } from "@minecraft/server";
+import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { ABILITIES, castSelected } from "../classes/abilities";
 import { getMarks } from "../combat/combat";
@@ -53,10 +53,18 @@ async function run() {
     /** golpe de um inimigo num jogador; devolve a vida perdida */
     const golpe = async (em: typeof p, de: Entity, dano: number) => {
       await wait(12);
-      const antes = vida(em);
+      const vidaMax = () => em.getComponent("minecraft:health")!.effectiveMax;
+      const antes = vida(em), max = vidaMax();
+      let levou = 0;
+      const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
+        if (ev.hurtEntity.id === em.id) levou += ev.damage;
+      });
       dealDamage(em, dano, de, "entityAttack");
       await wait(2);
-      return antes - vida(em);
+      world.afterEvents.entityHurt.unsubscribe(ouve);
+      const depois = vida(em);
+      if (depois > antes || vidaMax() !== max) log("[simselos] a vida mexeu no golpe:", `${antes}/${max} -> ${depois}/${vidaMax()}, dano ouvido ${levou.toFixed(1)}`);
+      return antes - depois;
     };
 
     try {
