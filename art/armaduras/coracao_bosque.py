@@ -23,13 +23,12 @@ def monta(A):
     madeira = casca("3d2c1e", 31)
     c("elmo", "head", (-4.75, 23.7, -5.0), (4.75, 32.4, 4.75), por(madeira, north=boca))
     p("elmo", "head", (-5.2, 23.6, -4.6), (-4.6, 29.6, -2.6), casca("4a3625", 32))
-    # o ninho: três voltas de galhos em oito lados, cada vértice numa altura
-    for volta, (y, r, e, fase, tinta) in enumerate(((31.5, 6.0, 1.15, 0, casca(CASCA, 33, .08)), (32.9, 6.25, .95, .39, raizc), (34.0, 5.6, .85, .15, raiz2))):
-        V = [(r * math.sin(fase + i * math.pi / 4), y + (acaso("n", volta, i) - .5) * 1.5, -r * math.cos(fase + i * math.pi / 4)) for i in range(8)]
-        for i in range(8):
-            cadeia(A, "elmo", "head", [V[i], V[(i + 1) % 8]], e, tinta)
-    for x, z, dx, dz, h in ((-4.6, -4.4, -1.6, -1.0, 2.4), (-1.6, -6.0, .9, -.3, 1.8), (2.6, -5.6, -.8, -.4, 2.6), (5.8, -2.0, 1.5, 0, 2.2),
-                            (-5.8, 1.4, -1.4, .3, 2.2), (4.4, 4.4, 1.0, 1.0, 2.6)):
+    # o ninho: duas voltas de galhos em sete lados, cada vértice numa altura
+    for volta, (y, r, e, fase, tinta) in enumerate(((31.5, 6.0, 1.15, 0, casca(CASCA, 33, .08)), (32.9, 6.25, .95, .39, raizc))):
+        V = [(r * math.sin(fase + i * math.tau / 7), y + (acaso("n", volta, i) - .5) * 2.2, -r * math.cos(fase + i * math.tau / 7)) for i in range(7)]
+        for i in range(7):
+            cadeia(A, "elmo", "head", [V[i], V[(i + 1) % 7]], e * 1.1, tinta)
+    for x, z, dx, dz, h in ((-4.6, -4.4, -1.6, -1.0, 2.6), (2.6, -5.6, -.8, -.4, 2.8)):
         cadeia(A, "elmo", "head", [(x, 33.0, z), (x + dx, 33.0 + h, z + dz)], .9, raiz if h > 2.3 else raizc)
     cadeia(A, "elmo", "head", [(-5.6, 34.0, -5.0), (-.6, 31.5, -6.3), (5.4, 33.6, -5.0)], .85, raizs, .95)
 
@@ -45,7 +44,7 @@ def monta(A):
     coracao(A, 19.6, -3.35, .95)
     for pts, e in (([(-4.6, 18.6, -3.2), (-.4, 14.6, -3.5), (4.6, 13.2, -3.0)], 1.05),
                    ([(4.6, 18.0, -3.3), (.4, 14.2, -3.75), (-4.7, 12.4, -3.0)], .95),
-                   ([(-4.7, 15.4, -3.1), (0, 14.2, -3.95), (4.7, 16.0, -3.1)], .9)):
+                   ):
         cadeia(A, "peito", "body", pts, e, raiz if e > 1 else raizs, .95)
     c("peito", "body", (-4.75, 11.9, -3.05), (4.75, 13.1, 3.05), raiz2)
     c("peito", "body", (-4.7, 17.0, 2.45), (4.7, 18.0, 3.0), raiz, [0, 0, 18])
@@ -71,13 +70,9 @@ def monta(A):
     # folhas nas costas, em cascata
     for x, y, z, comp, larg, ang, cor, sem in ((-2.0, 24.6, 3.6, 9.4, 7.0, -12, "viva", 11), (2.0, 21.4, 3.3, 9.6, 7.0, 12, "mata", 12)):
         folha(A, "peito", "body", (x, y, z), comp, larg, ang, 7, cor, sem)
-    cadeia(A, "peito", "body", [(-4.4, 23.8, -3.3), (-.2, 22.2, -3.7), (4.4, 23.9, -3.3)], .9, raiz, .95)
-
     # ---- braços: manga de casca, raízes enroladas e punho de galhos pendurados
     p("peito", "rightArm", (-8.35, 12.6, -2.32), (-3.7, 24.3, 2.32), casca("2c2014", 35))
-    p("peito", "rightArm", (-8.7, 17.0, -2.65), (-3.72, 18.0, 2.65), raiz, [0, 0, 8])
     p("peito", "rightArm", (-8.9, 13.6, -2.85), (-3.74, 16.0, 2.85), casca(CASCA, 36))
-    p("peito", "rightArm", (-9.7, 10.6, -1.8), (-8.9, 15.0, -1.0), raizs, [0, 0, -6])
     for s, braco in ((-1, "rightArm"), (1, "leftArm")):      # folhas penduradas no antebraço
         folha(A, "peito", braco, (s * 8.2, 18.6, -3.0), 7.4, 4.6, s * 26, -5, "viva", 41 + (s > 0))
 
@@ -100,11 +95,7 @@ def monta(A):
         # flancos
         for x, y, z, comp, larg, ang, cor, sem in ((4.85, 12.8, 0, 7.6, 6.2, 19, "mata", 33), (5.5, 7.8, -.4, 6.6, 6.0, 21, "viva", 35)):
             folha(A, "calca", "saia_r" if s < 0 else "saia_l", (s * x, y, z), comp, larg, s * ang, 0, cor, sem + o, True)
-    # raízes compridas, da cintura à barra
-    for pts, e in (([(-1.2, 12.4, -4.1), (-1.8, 7.0, -4.8), (-3.4, 1.4, -5.0)], .85), ([(.9, 12.3, -4.15), (1.0, 6.8, -4.9), (2.6, 1.0, -5.0)], .8)):
-        cadeia(A, "calca", "saia_r" if pts[0][0] < 0 else "saia_l", pts, e, raizs, .9)
     cadeia(A, "calca", "saia_r", [(-3.6, 11.8, -3.7), (-6.6, 2.0, -4.4)], .75, raiz)
-    cadeia(A, "calca", "saia_l", [(3.6, 11.8, -3.75), (6.4, 3.4, -4.5)], .75, raiz)
 
     # raízes cruzadas por cima das folhas e pontas que se abrem perto do chão
     def teia(lado):
@@ -120,7 +111,6 @@ def monta(A):
     c("calca", "saia_l", (.1, 1.2, -4.8), (6.0, 9.4, -4.6), teia(1))
     for s, osso in ((-1, "saia_r"), (1, "saia_l")):
         cadeia(A, "calca", osso, [(s * 3.0, 3.4, -4.4), (s * 6.0, 1.0, -4.9), (s * 8.2, .9, -5.4)], 1.0, raizs, .8)
-        cadeia(A, "calca", osso, [(s * 4.6, 3.2, 1.0), (s * 7.8, .9, 2.4)], 1.0, raiz, .8)
 
     # ---- botas de madeira
     p("bota", "rightLeg", (-4.4, .1, -2.6), (-.35, 5.4, 2.6), casca("3d2c1e", 39))
