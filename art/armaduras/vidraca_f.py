@@ -180,7 +180,9 @@ TRINCAS_F = (((-3.0, 10.0), (-1.7, 9.4), "rubi"), ((-1.9, 8.4), (-2.3, 7.4), "ru
 SAIA_T = [_lasca(-3.4, 9.0, 1.6, 2.0, "vinho", -.2), _lasca(-1.6, 6.6, 1.5, 1.8, "rubi", .3, True), _lasca(2.6, 8.0, 1.7, 2.2, "rubi", -.3),
           _lasca(4.2, 4.4, 1.6, 2.2, "ambar", .2), _lasca(-4.6, 3.6, 1.8, 2.3, "vinho", .2), _lasca(1.0, 3.2, 1.3, 1.7, "safira")]
 SAIA_L = [_lasca(-1.2, 9.6, 1.9, 2.4, "rubi", .2, True), _lasca(1.3, 7.6, 1.6, 2.0, "vinho", -.2), _lasca(-.6, 4.4, 2.0, 3.0, "rubi", .3),
-          _lasca(1.8, 3.2, 1.4, 1.8, "ambar", -.2)]
+          _lasca(1.8, 3.2, 1.4, 1.8, "ambar", -.2),
+          _lasca(-4.4, 5.4, 1.8, 2.6, "vinho", -.3), _lasca(-5.6, 2.4, 1.6, 2.0, "rubi", .2), _lasca(4.2, 6.0, 1.7, 2.6, "rubi", .3, True),
+          _lasca(5.6, 2.6, 1.6, 2.2, "vinho", -.2), _lasca(-3.4, 8.4, 1.3, 1.8, "safira")]
 
 
 def saia(A, aneis, cacos_f=SAIA_F, cacos_t=SAIA_T, cacos_l=SAIA_L, trincas=TRINCAS_F, nervura=True):
@@ -200,19 +202,22 @@ def saia(A, aneis, cacos_f=SAIA_F, cacos_t=SAIA_T, cacos_l=SAIA_L, trincas=TRINC
     for i, (y1, y0, m, fr, co) in enumerate(aneis):
         th = .7 if i == 0 else round(max(.7, m - aneis[i - 1][2] + .5), 2)
         g = .03 * (i % 2)
+        ef = max(.6, th * .7, fr - (aneis[i - 1][3] if i else fr) + .45)     # o degrau de baixo entra sob o de cima, também em z
+        ec = max(.6, th * .9, co - (aneis[i - 1][4] if i else co) + .45)
         for osso, x0, x1 in (("saia_r", -m, .75), ("saia_l", -.75, m)):
             z = -fr - g - (.06 if osso == "saia_l" else 0)
-            c("calca", osso, (x0, y0, z), (x1, y1, z + max(.6, th * .7)), mundo(x0, x1, y0, y1, nerv(ff)))
+            c("calca", osso, (x0, y0, z), (x1, y1, z + ef), mundo(x0, x1, y0, y1, nerv(ff)))
             zc = co + .1 + g + (.06 if osso == "saia_l" else 0)
             a, b = (x0, .7) if osso == "saia_r" else (-.7, x1)
-            c("calca", osso, (a + (.12 if a < 0 else 0), y0 + .02, zc - max(.6, th * .9)), (b - (.12 if b > 0 else 0), y1 - .02, zc), mundo(a, b, y0, y1, ft))
+            c("calca", osso, (a + (.12 if a < 0 else 0), y0 + .02, zc - ec), (b - (.12 if b > 0 else 0), y1 - .02, zc), mundo(a, b, y0, y1, ft))
         for osso, s in (("saia_r", -1), ("saia_l", 1)):
             a, b = sorted((s * (m + .05), s * (m - th)))
             c("calca", osso, (a - g, y0 + .04, -fr + .55), (b + g, y1 - .04, co - .4), mundo(a, b, y0 + .04, y1 - .04, fl, -fr + .55, co - .4))
 
 
-ANEIS = [(12.8, 10.6, 4.75, 2.95, 3.1), (10.8, 8.2, 5.0, 3.1, 3.35), (8.4, 5.8, 5.35, 3.25, 3.7),
-         (6.0, 3.6, 5.8, 3.45, 4.2), (3.8, 1.6, 6.35, 3.75, 4.8), (1.8, .2, 7.0, 4.15, 5.4)]
+# a saia é funda como larga na barra: de perfil vai de z -7.6 a 7.5
+ANEIS = [(12.8, 10.6, 4.75, 3.0, 3.1), (10.8, 8.2, 5.0, 3.5, 3.7), (8.4, 5.8, 5.35, 4.3, 4.4),
+         (6.0, 3.6, 5.8, 5.3, 5.4), (3.8, 1.6, 6.35, 6.45, 6.4), (1.8, .2, 7.0, 7.6, 7.45)]
 
 
 def asas(A):
