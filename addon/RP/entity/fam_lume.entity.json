@@ -18,6 +18,7 @@
         "idle": "animation.fendas.fam_lume.idle",
         "move": "animation.fendas.fam_lume.move",
         "act": "animation.fendas.fam_lume.act",
+        "queda": "animation.fendas.fam_lume.queda",
         "estado": "controller.animation.fam_lume.estado"
       },
       "scripts": {

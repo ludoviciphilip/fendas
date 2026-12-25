@@ -8,7 +8,7 @@ import { getData } from "../core/data";
 import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living, log, msg, mul, now, sound, up } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
 import { usouNecromancia } from "./reacao_mortos";
-import { MARCA, TIPO_SERVO, chaoEm, estado, golpesEm, inimigoDeCompanheiro, nasce, passo, some, startSeguidores } from "./seguidores";
+import { MARCA, TIPO_SERVO, chaoEm, estado, golpesEm, inimigoDeCompanheiro, nasce, passo, startSeguidores, tomba } from "./seguidores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const OSSO: RGBA = [0.82, 0.9, 0.78, 0.9];
@@ -38,7 +38,7 @@ function desfaz(s: Servo) {
   const i = servos.indexOf(s);
   if (i >= 0) servos.splice(i, 1);
   if (alive(s.e)) poeira(s.e.dimension, s.e.location);
-  some(s.e);
+  tomba(s.e);
 }
 export function desfazServos(dono: string) {
   for (const s of servosDe(dono)) desfaz(s);

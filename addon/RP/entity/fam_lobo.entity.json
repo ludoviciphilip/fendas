@@ -18,6 +18,7 @@
         "idle": "animation.fendas.fam_lobo.idle",
         "move": "animation.fendas.fam_lobo.move",
         "act": "animation.fendas.fam_lobo.act",
+        "queda": "animation.fendas.fam_lobo.queda",
         "estado": "controller.animation.fam_lobo.estado"
       },
       "scripts": {

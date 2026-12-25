@@ -14,7 +14,7 @@ import { spawnMob } from "../realm/mobs";
 import { paginaFamiliares } from "../ui/gancho_familiares";
 import { Janela } from "../ui/janela";
 import { viraDiaDosMortos } from "./reacao_mortos";
-import { MARCA, TIPOS_FAMILIAR, chaoEm, estado, golpesEm, inimigoDeCompanheiro, nasce, passo, some, startSeguidores } from "./seguidores";
+import { MARCA, TIPOS_FAMILIAR, chaoEm, estado, golpesEm, inimigoDeCompanheiro, nasce, passo, some, startSeguidores, tomba } from "./seguidores";
 
 export type Familiar = "lobo" | "lume" | "vigia" | "gralha";
 export interface DefFamiliar {
@@ -182,7 +182,8 @@ export function cai(p: Player) {
   const f = ficha(p);
   fx(p.dimension, "fendas:smoke", up(a.e.location, 0.5), { color: FAMILIARES[a.k].cor, count: 10, radius: 0.4, size: 0.4, speed: 0.6 });
   sound(p.dimension, "random.orb", a.e.location, 0.6, 0.5);
-  recolhe(p.id);
+  ativos.delete(p.id);
+  tomba(a.e);
   delete f.ativo;
   f.caidos[a.k] = Date.now() + REGRA.espera;
   markDirty(p);
