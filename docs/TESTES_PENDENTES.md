@@ -61,6 +61,12 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Ventano: manto de penas (comprimento, largura no porte forte, vão sob a faixa no corpo feminino). Couraça com chifres de touro.
 - [ ] Trocar de povo na Oráculo começa do zero; o mestre recusa quem ainda não pode.
 
+## 0i. 0.15.3: efeitos novos das magias
+- [x] Cajados aparecem na mão; rosto no rumo durante o voo; névoa fecha.
+- [ ] Efeito de cada magia: bonito, no lugar e no tamanho certos? Tapa a visão em primeira pessoa?
+- [ ] Sinal da conjuração na mão, um por domínio.
+- [ ] Familiares novos: Lume, Vigia e servo de ossos (Cria e Gralha ainda serão refeitas). Queda ao cair em luta.
+
 ## 0h. 0.15: base da magia
 - [ ] Elementos: cone, muralha, brasa, jato, bolha, chuva, trilha de gelo, raio saltador. Reações: molhado + raio, molhado + gelo. O efeito esconde o inimigo?
 - [ ] Ponte de Mana: dá para andar sem cair? Some com aviso? Amigo anda junto?

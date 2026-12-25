@@ -235,6 +235,327 @@
     }
    }
   },
+  "animation.fendas_arma.cajado_86": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      1.25,
+      2.68,
+      -0.17
+     ],
+     "rotation": [
+      65.07,
+      -46.78,
+      87.12
+     ],
+     "scale": 0.86
+    },
+    "mao_l": {
+     "position": [
+      -17.51,
+      1.6,
+      16.0
+     ],
+     "rotation": [
+      -65.81,
+      27.46,
+      2.7
+     ],
+     "scale": 0.86
+    }
+   }
+  },
+  "animation.fendas_arma.selo_100": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -2.94,
+      2.41,
+      -4.68
+     ],
+     "rotation": [
+      98.35,
+      -54.14,
+      110.02
+     ],
+     "scale": 1.0
+    },
+    "laco": {
+     "scale": 0.0
+    },
+    "mao_l": {
+     "position": [
+      -14.91,
+      6.6,
+      13.5
+     ],
+     "rotation": [
+      -14.21,
+      11.3,
+      4.28
+     ],
+     "scale": 1.0
+    },
+    "laco_l": {
+     "scale": 0.0
+    }
+   }
+  },
+  "animation.fendas_arma.cajado_alto_78": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      2.3,
+      2.2,
+      1.12
+     ],
+     "rotation": [
+      9.72,
+      -44.15,
+      161.65
+     ],
+     "scale": 0.78
+    },
+    "mao_l": {
+     "position": [
+      -18.51,
+      0.6,
+      17.0
+     ],
+     "rotation": [
+      -63.5,
+      -21.43,
+      14.96
+     ],
+     "scale": 0.78
+    }
+   }
+  },
+  "animation.fendas_arma.pingente_90": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      -4.8,
+      -2.89,
+      -5.99
+     ],
+     "rotation": [
+      61.86,
+      -52.95,
+      166.89
+     ],
+     "scale": 0.9
+    },
+    "laco": {
+     "scale": 0.0
+    },
+    "mao_l": {
+     "position": [
+      -16.31,
+      11.6,
+      16.0
+     ],
+     "rotation": [
+      -3.69,
+      -21.58,
+      4.79
+     ],
+     "scale": 0.9
+    },
+    "laco_l": {
+     "scale": 0.0
+    }
+   }
+  },
+  "animation.fendas_arma.foco_lado": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "scale": [
+      "c.item_slot == 'main_hand' ? 1.0 : 0.0",
+      "c.item_slot == 'main_hand' ? 1.0 : 0.0",
+      "c.item_slot == 'main_hand' ? 1.0 : 0.0"
+     ]
+    },
+    "arma_l": {
+     "scale": [
+      "c.item_slot == 'off_hand' ? 1.0 : 0.0",
+      "c.item_slot == 'off_hand' ? 1.0 : 0.0",
+      "c.item_slot == 'off_hand' ? 1.0 : 0.0"
+     ]
+    }
+   }
+  },
+  "animation.fendas_arma.vivo_cajado_erudito": {
+   "loop": true,
+   "bones": {
+    "luz": {
+     "position": [
+      0,
+      "math.sin(query.life_time * 90 + 0) * 0.45",
+      0
+     ]
+    },
+    "luz_l": {
+     "position": [
+      0,
+      "math.sin(query.life_time * 90 + 0) * 0.45",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas_arma.vivo_cajado_tormenta": {
+   "loop": true,
+   "bones": {
+    "raio": {
+     "scale": [
+      "1.0 + math.sin(query.life_time * 900 + 0) * 0.09",
+      "1.0 + math.sin(query.life_time * 1300 + 40) * 0.03",
+      1
+     ]
+    },
+    "raio_l": {
+     "scale": [
+      "1.0 + math.sin(query.life_time * 900 + 0) * 0.09",
+      "1.0 + math.sin(query.life_time * 1300 + 40) * 0.03",
+      1
+     ]
+    }
+   }
+  },
+  "animation.fendas_arma.vivo_cajado_ventania": {
+   "loop": true,
+   "bones": {
+    "fitas": {
+     "rotation": [
+      "math.sin(query.life_time * 110 + 0) * 5",
+      0,
+      "math.sin(query.life_time * 80 + 60) * 4"
+     ]
+    },
+    "fitas_l": {
+     "rotation": [
+      "math.sin(query.life_time * 110 + 0) * 5",
+      0,
+      "math.sin(query.life_time * 80 + 60) * 4"
+     ]
+    }
+   }
+  },
+  "animation.fendas_arma.vivo_cajado_ossos": {
+   "loop": true,
+   "bones": {
+    "orbe": {
+     "scale": [
+      "1.0 + math.sin(query.life_time * 120 + 0) * 0.07",
+      "1.0 + math.sin(query.life_time * 120 + 0) * 0.07",
+      "1.0 + math.sin(query.life_time * 120 + 0) * 0.07"
+     ]
+    },
+    "orbe_l": {
+     "scale": [
+      "1.0 + math.sin(query.life_time * 120 + 0) * 0.07",
+      "1.0 + math.sin(query.life_time * 120 + 0) * 0.07",
+      "1.0 + math.sin(query.life_time * 120 + 0) * 0.07"
+     ]
+    }
+   }
+  },
+  "animation.fendas_arma.vivo_selo_aurora": {
+   "loop": true,
+   "bones": {
+    "pend": {
+     "rotation": [
+      "math.sin(query.life_time * 70 + 0) * 2.5",
+      0,
+      "math.sin(query.life_time * 55 + 30) * 3"
+     ]
+    },
+    "pend_l": {
+     "rotation": [
+      "math.sin(query.life_time * 70 + 0) * 2.5",
+      0,
+      "math.sin(query.life_time * 55 + 30) * 3"
+     ]
+    }
+   }
+  },
+  "animation.fendas_arma.vivo_selo_eclipse": {
+   "loop": true,
+   "bones": {
+    "pend": {
+     "rotation": [
+      "math.sin(query.life_time * 65 + 0) * 2",
+      0,
+      0
+     ]
+    },
+    "pend_l": {
+     "rotation": [
+      "math.sin(query.life_time * 65 + 0) * 2",
+      0,
+      0
+     ]
+    },
+    "lua_ouro": {
+     "rotation": [
+      0,
+      "math.sin(query.life_time * 45 + 0) * 22",
+      0
+     ]
+    },
+    "lua_ouro_l": {
+     "rotation": [
+      0,
+      "math.sin(query.life_time * 45 + 0) * 22",
+      0
+     ]
+    },
+    "lua_preta": {
+     "rotation": [
+      0,
+      "math.sin(query.life_time * 45 + 0) * -22",
+      0
+     ]
+    },
+    "lua_preta_l": {
+     "rotation": [
+      0,
+      "math.sin(query.life_time * 45 + 0) * -22",
+      0
+     ]
+    },
+    "motes": {
+     "position": [
+      0,
+      "math.sin(query.life_time * 100 + 0) * 0.3",
+      0
+     ],
+     "rotation": [
+      0,
+      "query.life_time * 40",
+      0
+     ]
+    },
+    "motes_l": {
+     "position": [
+      0,
+      "math.sin(query.life_time * 100 + 0) * 0.3",
+      0
+     ],
+     "rotation": [
+      0,
+      "query.life_time * 40",
+      0
+     ]
+    }
+   }
+  },
   "animation.fendas_arma.puxa_arco_curto": {
    "loop": true,
    "bones": {
@@ -277,25 +598,25 @@
    "bones": {
     "corda_s": {
      "rotation": [
-      "v.puxa * 22.52",
+      "v.puxa * 14.86",
       0,
       0
      ],
      "scale": [
       1,
-      "1.0 + v.puxa * 0.083",
+      "1.0 + v.puxa * 0.035",
       1
      ]
     },
     "corda_i": {
      "rotation": [
-      "v.puxa * -22.52",
+      "v.puxa * -14.86",
       0,
       0
      ],
      "scale": [
       1,
-      "1.0 + v.puxa * 0.083",
+      "1.0 + v.puxa * 0.035",
       1
      ]
     },
@@ -303,7 +624,7 @@
      "position": [
       0,
       0,
-      "v.puxa * 8.71"
+      "v.puxa * 5.57"
      ],
      "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
     }
@@ -314,25 +635,25 @@
    "bones": {
     "corda_s": {
      "rotation": [
-      "v.puxa * 28.81",
+      "v.puxa * 28.35",
       0,
       0
      ],
      "scale": [
       1,
-      "1.0 + v.puxa * 0.141",
+      "1.0 + v.puxa * 0.136",
       1
      ]
     },
     "corda_i": {
      "rotation": [
-      "v.puxa * -28.81",
+      "v.puxa * -28.35",
       0,
       0
      ],
      "scale": [
       1,
-      "1.0 + v.puxa * 0.141",
+      "1.0 + v.puxa * 0.136",
       1
      ]
     },
@@ -340,7 +661,7 @@
      "position": [
       0,
       0,
-      "v.puxa * 8.53"
+      "v.puxa * 8.37"
      ],
      "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
     }
@@ -351,25 +672,25 @@
    "bones": {
     "corda_s": {
      "rotation": [
-      "v.puxa * 22.04",
+      "v.puxa * 10.63",
       0,
       0
      ],
      "scale": [
       1,
-      "1.0 + v.puxa * 0.079",
+      "1.0 + v.puxa * 0.017",
       1
      ]
     },
     "corda_i": {
      "rotation": [
-      "v.puxa * -22.04",
+      "v.puxa * -10.63",
       0,
       0
      ],
      "scale": [
       1,
-      "1.0 + v.puxa * 0.079",
+      "1.0 + v.puxa * 0.017",
       1
      ]
     },
@@ -377,87 +698,9 @@
      "position": [
       0,
       0,
-      "v.puxa * 7.52"
+      "v.puxa * 3.48"
      ],
      "scale": "v.puxa > 0.02 ? 1.0 : 0.0"
-    }
-   }
-  },
-  "animation.fendas_arma.cajado_86": {
-   "loop": true,
-   "bones": {
-    "mao": {
-     "position": [
-      1.25,
-      2.68,
-      -0.17
-     ],
-     "rotation": [
-      65.07,
-      -46.78,
-      87.12
-     ],
-     "scale": 0.86
-    }
-   }
-  },
-  "animation.fendas_arma.cajado_86_e": {
-   "loop": true,
-   "bones": {
-    "mao_l": {
-     "position": [
-      -17.51,
-      1.6,
-      16.0
-     ],
-     "rotation": [
-      -65.81,
-      27.46,
-      2.7
-     ],
-     "scale": 0.86
-    }
-   }
-  },
-  "animation.fendas_arma.selo_100": {
-   "loop": true,
-   "bones": {
-    "mao": {
-     "position": [
-      -2.94,
-      2.41,
-      -4.68
-     ],
-     "rotation": [
-      98.35,
-      -54.14,
-      110.02
-     ],
-     "scale": 1.0
-    },
-    "laco": {
-     "scale": 0.0
-    }
-   }
-  },
-  "animation.fendas_arma.selo_100_e": {
-   "loop": true,
-   "bones": {
-    "mao_l": {
-     "position": [
-      -14.91,
-      6.6,
-      13.5
-     ],
-     "rotation": [
-      -14.21,
-      11.3,
-      4.28
-     ],
-     "scale": 1.0
-    },
-    "laco_l": {
-     "scale": 0.0
     }
    }
   }

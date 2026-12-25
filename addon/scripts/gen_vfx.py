@@ -2082,6 +2082,19 @@ def grava(p, d):
     p.write_text(json.dumps(d, indent=1) + "\n")
 
 
+def modulos():
+    """art/vfx/magia_*.py: cada um tem efeitos(V) -> {nome: efeito}, onde V é este módulo (paletas, desenhos e peças)"""
+    import importlib.util, sys
+    for m in sorted((ADDON.parent / "art/vfx").glob("magia_*.py")):
+        e = importlib.util.spec_from_file_location(m.stem, m); mod = importlib.util.module_from_spec(e); e.loader.exec_module(mod)
+        novos = mod.efeitos(sys.modules[__name__])
+        assert not set(novos) & set(EFEITOS), f"{m.name}: nome repetido {set(novos) & set(EFEITOS)}"
+        EFEITOS.update(novos)
+
+
+modulos()
+
+
 def main():
     TEX.mkdir(parents=True, exist_ok=True)
     rcs, anims, dura = {}, {}, {}

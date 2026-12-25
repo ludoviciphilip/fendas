@@ -6,15 +6,16 @@ import { Block, Dimension, Entity, Player, Vector3, system, world } from "@minec
 import { ABILITIES, Ability, afterSpell } from "../classes/abilities";
 import { hurtHooks } from "../combat/combat";
 import { getRT } from "../combat/state";
+import { vfx } from "../core/vfx";
 import { RGBA, alive, distXZ, enemiesNear, fx, isEnemy, living, log, msg, norm, now, sound, sub, up } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { cone, reserva } from "./formas";
 import { freios } from "./freios";
+import { junto, leva } from "./vfx_segue";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const LILAS: RGBA = [0.72, 0.6, 0.95, 0.9];
-const NEVOA: RGBA = [0.8, 0.8, 0.9, 0.45];
 const MEDO: RGBA = [0.35, 0.15, 0.45, 0.85];
 export const COPIA = "fendas:miragem";
 
@@ -63,8 +64,7 @@ function desfaz(id: string) {
   try {
     if (!m.e.isValid) return;
     const meio = up(m.e.location, 1);
-    fx(m.dim, "fendas:smoke", meio, { color: NEVOA, count: 10, radius: 0.5, size: 0.5 });
-    fx(m.dim, "fendas:shards", meio, { color: LILAS, count: 10, speed: 2, radius: 0.3 });
+    vfx(m.dim, "mg_vidro", m.e.location, m.e.getViewDirection());
     sound(m.dim, "random.glass", meio, 0.5, 1.7);
     m.e.remove();
   } catch (e) {
@@ -136,9 +136,8 @@ def({
       const e = dim.spawnEntity(COPIA as never, p.location);
       e.nameTag = p.name;
       miragens.set(e.id, { e, dono: p.id, dim, rumo: frente + desvio, ate: now() + MIRAGEM_DURA });
+      junto(e, "mg_miragem");
     }
-    fx(dim, "fendas:smoke", up(p.location, 1), { color: NEVOA, count: 16, radius: 0.8, size: 0.6 });
-    fx(dim, "fendas:spiral", p.location, { color: LILAS, radius: 1, count: 24, speed: 3 });
     sound(dim, "mob.endermen.portal", p.location, 0.5, 1.9);
     afterSpell(p);
     return true;
@@ -159,12 +158,12 @@ export function desfazVeu(p: Player, porque?: string) {
   if (!veus.delete(p.id) || !p.isValid) return;
   p.removeTag(VEU);
   if (!p.hasTag("fendas_manto")) p.removeEffect("invisibility");
-  fx(p.dimension, "fendas:smoke", up(p.location, 1), { color: NEVOA, count: 8, radius: 0.5, size: 0.4 });
+  junto(p, "mg_veu_fim");
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.4, 1.8);
   msg(p, porque ?? "§7O véu se desfez.");
 }
 
-defineConjuracao("veu_esquecido", { tempo: 20, gesto: "cast_raise", cor: NEVOA, som: "mob.phantom.swoop", tom: 1.4, interrompe: true });
+defineConjuracao("veu_esquecido", { tempo: 20, gesto: "cast_raise", cor: [0.8, 0.8, 0.9, 0.45], som: "mob.phantom.swoop", tom: 1.4, interrompe: true });
 def({
   id: "veu_esquecido",
   name: "Véu do Esquecido",
@@ -180,8 +179,7 @@ def({
     veus.set(p.id, { p, desde: now(), ate: now() + VEU_DURA });
     p.addTag(VEU);
     p.addEffect("invisibility", VEU_DURA, { showParticles: false });
-    fx(dim, "fendas:converge", up(p.location, 1), { color: NEVOA, radius: 1.6, life: 0.5, count: 36 });
-    system.runTimeout(() => fx(dim, "fendas:mist", up(p.location, 1), { color: NEVOA, size: 0.7, speed: 0.3, life: 1 }), 10);
+    junto(p, "mg_veu");
     sound(dim, "beacon.deactivate", p.location, 0.4, 1.9);
     afterSpell(p);
     return true;
@@ -200,7 +198,7 @@ function apavora(p: Player, e: Entity) {
   // lentidão máxima para o jogo não andar com ele: quem o move é o impulso da fuga
   e.addEffect("slowness", dura, { amplifier: foge ? 250 : 1, showParticles: false });
   e.addEffect("weakness", dura, { amplifier: 250, showParticles: false });
-  fx(e.dimension, "fendas:wisp", e.getHeadLocation(), { color: MEDO, count: 4, radius: 0.3 });
+  junto(e, "mg_susto", e.getHeadLocation().y - e.location.y + 0.7, { olhando: true });
 }
 function passoAssustados() {
   for (const [id, x] of assustados) {
@@ -230,17 +228,21 @@ def({
   cd: 500,
   cast: (p) => {
     const dim = p.dimension;
+    let rosto: Entity | undefined;
     const ok = cone(p, { dominio: "sombra", dano: 0, aoTocar: (e) => apavora(p, e) }, {
       alcance: 9,
       abertura: 100,
       vel: 1,
       frente: (de, dir, dist) => {
+        // o rosto vai com a frente do cone, um pouco acima dos olhos: os inimigos ficam à vista por baixo e por dentro
+        const d = Math.max(3.5, dist);
+        const q = { x: de.x + dir.x * d, y: de.y + dir.y * d + 1.1, z: de.z + dir.z * d };
+        if (rosto) leva(rosto, q);
+        else rosto = vfx(dim, "mg_pavor", q, dir);
         const base = Math.atan2(dir.z, dir.x);
-        for (let k = -2; k <= 2; k++) {
+        for (const k of [-2, 2]) {
           const a = base + k * 0.4;
-          const q = { x: de.x + Math.cos(a) * dist, y: de.y + dir.y * dist + (k % 2) * 0.3, z: de.z + Math.sin(a) * dist };
-          fx(dim, "fendas:wisp", q, { color: MEDO, count: 2, radius: 0.3 });
-          if (k === 0) fx(dim, "fendas:smoke", q, { color: MEDO, count: 2, radius: 0.5, size: 0.5 });
+          fx(dim, "fendas:wisp", { x: de.x + Math.cos(a) * dist, y: de.y + dir.y * dist, z: de.z + Math.sin(a) * dist }, { color: MEDO, count: 1, radius: 0.2 });
         }
       },
     });

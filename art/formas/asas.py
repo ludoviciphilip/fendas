@@ -127,14 +127,14 @@ PIVO = 14.0   # o corpo gira em torno do quadril, não dos pés
 
 
 def deita(c, t, bracos, pernas, sobe_y):
-    """inclina o corpo `t` graus (root), endireita a cabeça e solta braços (para trás, abertos) e pernas (desencontradas).
+    """inclina o corpo `t` graus (root; a cabeça o jogo já mantém no rumo) e solta braços (para trás, abertos) e pernas (desencontradas).
     "-this" tira a passada e o braço de item que o jogo somaria no ar; durante o golpe (attack_time) os braços são dele."""
     g = lambda v: f"v.is_first_person ? 0.0 : ({v})"
     s = f"math.sin({t})"
     atras, abre = bracos
     B = c["bones"]
     B["root"] = {"rotation": [g(t), 0, 0], "position": [0, g(f"{PIVO} * (1.0 - math.cos({t})) + {sobe_y}"), g(f"{PIVO} * {s}")]}
-    B["head"] = {"rotation": [g(f"-{t}"), 0, 0], "position": [0, g(f"{s} * 1.6"), g(f"{s} * -0.4")]}
+    B["head"] = {"position": [0, g(f"{s} * 1.6"), g(f"{s} * -0.4")]}
     for osso, lado, fase in (("rightArm", 1, 0), ("leftArm", -1, 70)):
         v = (f"{atras} + math.sin(query.life_time * 130.0 + {fase}) * 4.0", "0.0", f"{lado * abre} + math.sin(query.life_time * 130.0 + {fase}) * {lado * 3}")
         B[osso] = {"rotation": [g(f"variable.attack_time > 0.0 ? 0.0 : (-this + {q})") for q in v]}

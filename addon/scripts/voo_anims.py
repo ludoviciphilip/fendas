@@ -1,7 +1,7 @@
 """Clipes do voo mágico (src/magia/realidade.ts): voo_paira, voo_frente, voo_rapido e voo_para.
 
-O corpo inteiro inclina pelo osso `root`, girando em torno do quadril (y = PIVO), e a cabeça desfaz a inclinação para
-continuar olhando para onde o jogador olha. Tudo em Molang com query.life_time: o script repõe o clipe a cada 2 s e,
+O corpo inteiro inclina pelo osso `root`, girando em torno do quadril (y = PIVO), e o jogo mantém a cabeça
+no rumo do olhar sozinho (relative_to entity): desfazer a inclinação aqui a joga para o céu. Tudo em Molang com query.life_time: o script repõe o clipe a cada 2 s e,
 com anim_time, a respiração daria um tranco a cada reposição. "-this + v" tira o balanço de passada que o jogo soma.
 Em 1ª pessoa nada se mexe. Convenção do jogo: x+ inclina o tronco à frente e leva o braço para trás; z+ leva o que
 pende para a direita; posição z- = frente."""
@@ -36,8 +36,8 @@ def corpo(t, sobe="0.0", rola="0.0"):
     s = f"math.sin({t})"
     return {
         "root": {"rotation": [g(t), 0, g(rola)], "position": [0, g(f"{y} + {sobe}"), g(z)]},
-        # a cabeça volta ao rumo; sobe um pouco no pescoço para não afundar nas costas quando deita
-        "head": {"rotation": [g(f"-{t}"), 0, g(f"-({rola})")], "position": [0, g(f"{s} * 1.6"), g(f"{s} * -0.4")]},
+        # o olhar do jogo já é medido pela entidade (relative_to), então a cabeça ignora a inclinação: só sobe um pouco no pescoço para não afundar nas costas quando deita
+        "head": {"position": [0, g(f"{s} * 1.6"), g(f"{s} * -0.4")]},
     }
 
 
@@ -118,7 +118,7 @@ def para():
         r = math.radians(inc)
         y, z = round(PIVO * (1 - math.cos(r)), 2), round(PIVO * math.sin(r), 2)
         poe("root", "rotation", t, [g(inc), 0, 0]); poe("root", "position", t, [0, g(y), g(z)])
-        poe("head", "rotation", t, [g(-inc), 0, 0]); poe("head", "position", t, [0, g(round(max(0, math.sin(r)) * 1.6, 2)), 0])
+        poe("head", "position", t, [0, g(round(max(0, math.sin(r)) * 1.6, 2)), 0])
         poe("rightItem", "rotation", t, [g({0.0: 62.0, 0.2: 20.0}.get(t, 0.0)), 0, 0])
         poe("body", "rotation", t, [g(round(min(0, inc) * 0.3, 2)), 0, 0])
         for nome, q in (("rightArm", bd), ("leftArm", be), ("rightLeg", pd), ("leftLeg", pe)):

@@ -163,6 +163,8 @@ export const CATALYSTS: Record<string, Catalyst> = {
   "fendas:cajado_tormenta": { id: "fendas:cajado_tormenta", name: "Cajado da Tormenta", kind: "cajado", sc: { int: "B", fe: "B" } },
   "fendas:selo_aurora": { id: "fendas:selo_aurora", name: "Selo da Aurora", kind: "selo", sc: { fe: "A" } },
   "fendas:selo_eclipse": { id: "fendas:selo_eclipse", name: "Selo do Eclipse", kind: "selo", sc: { fe: "B", int: "B" } },
+  "fendas:cajado_ossos": { id: "fendas:cajado_ossos", name: "Cajado dos Ossos", kind: "cajado", sc: { int: "B", fe: "B" } },
+  "fendas:cajado_familiares": { id: "fendas:cajado_familiares", name: "Cajado dos Companheiros", kind: "cajado", sc: { fe: "B", int: "D" } },
   "fendas:cajado_ventania": { id: "fendas:cajado_ventania", name: "Cajado da Ventania", kind: "cajado", sc: { int: "B", fe: "D" }, costMult: 0.85 },
 };
 /** feitiço → cajado; milagre → selo; encantamento → qualquer um */

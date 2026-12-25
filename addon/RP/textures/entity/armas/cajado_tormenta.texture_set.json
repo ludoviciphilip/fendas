@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "cajado_tormenta",
+  "metalness_emissive_roughness": "cajado_tormenta_mer"
+ }
+}

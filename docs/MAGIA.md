@@ -134,3 +134,4 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - Artefato flutuante ocupa a MÃO SECUNDÁRIA, com cajado ou varinha na principal. Primeiros quatro: fogo, gelo, raio e sombra.
 - Maestria: cinco níveis, com o uso contra inimigos de verdade; no nível 5 a pessoa ESCOLHE ENTRE DOIS CAMINHOS.
 - Familiares: concepts novos e modelos refeitos a partir deles (autorizado sem aprovação prévia).
+- Cajados e selos: efeito vivo próprio, luz e movimento em todos; olhos do pássaro no da Ventania. Cada um com um comportamento em repouso e outro ao conjurar (Erudito: livro que balança aberto e vira páginas ao ser usado). Ícones refeitos.

@@ -1,12 +1,14 @@
 /** Feitiços de Fogo, Água, Gelo e Raio (cajado, Intelecto), montados sobre formas, estados e conjuração. */
 import { Block, BlockPermutation, Player, Vector3, system } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
-import { ABILITIES, Ability, afterSpell, eyeRay, overchargeMult, potencia, targetPoint } from "../classes/abilities";
+import { ABILITIES, Ability, afterSpell, eyeRay, overchargeMult, potencia, rayReach, targetPoint } from "../classes/abilities";
 import { playAct as anim } from "../combat/anim";
 import { aimDir } from "../combat/lockon";
 import { flash, lightAt } from "../core/light";
-import { COL, RGBA, add, enemiesNear, fx, living, msg, mul, norm, playersNear, sound, sub, up } from "../core/util";
-import { vfx } from "../core/vfx";
+import { COL, add, enemiesNear, fx, living, msg, mul, norm, playersNear, sound, up } from "../core/util";
+import type { Entity } from "@minecraft/server";
+import { aponta, liga, segue, solto, tira } from "./efeitos";
+import { soltaSinal } from "./sinais";
 import { defineConjuracao, sustenta } from "./conjuracao";
 import { aplica, retira, tem } from "./estados";
 import { DOMINIOS, alcanca, area, aura, cone, muralha, projetil, reserva, toca } from "./formas";
@@ -34,20 +36,20 @@ def({
   cd: 60,
   cast: (p) => {
     const dim = p.dimension;
+    // a mesma origem e direção do cone do dano
+    const head = p.getHeadLocation();
+    const boca = { x: head.x, y: head.y - 0.4, z: head.z };
+    const rumo = aimDir(p);
     const ok = cone(p, { dominio: "fogo", dano: forca(p, "labareda") }, {
       alcance: 5.5,
       abertura: 60,
       frente: (de, dir, dist) => {
-        const lado = norm({ x: -dir.z, y: 0, z: dir.x });
-        for (const k of [-1, 0, 1]) {
-          const q = add(de, add(mul(dir, dist), mul(lado, k * dist * 0.4)));
-          fx(dim, "fendas:flame", q, { color: [1, 0.5, 0.12, 0.8], size: 0.35, life: 0.35, speed: 0.6, radius: 0.3 });
-        }
-        fx(dim, "fendas:embers", add(de, mul(dir, dist)), { count: 3, radius: 0.6 });
+        fx(dim, "fendas:embers", add(de, mul(dir, dist)), { count: 2, radius: 0.6 });
         lightAt(dim, add(de, mul(dir, dist)), 13, 4);
       },
     });
     if (!ok) return false;
+    aponta(dim, "mg_labareda", boca, rumo);
     sound(dim, "mob.blaze.shoot", p.location, 0.8, 1.1);
     afterSpell(p);
     return true;
@@ -65,19 +67,20 @@ def({
     const dim = p.dimension;
     const frente = plano(aimDir(p));
     const centro = add(p.location, mul(frente, 4));
+    let cortina: Entity | undefined;
     const ok = muralha(p, { dominio: "fogo", dano: forca(p, "muralha_chamas") }, {
       centro,
       frente,
       largura: 7,
       dura: 120,
       visual: (pontos, t) => {
-        // línguas baixas e separadas: dá para ver quem está do outro lado
-        for (let i = t % 4 === 0 ? 0 : 1; i < pontos.length; i += 2)
-          fx(dim, "fendas:flame", up(pontos[i], 0.25), { color: [1, 0.45, 0.1, 0.75], size: 0.45, life: 0.45, speed: 1, radius: 0.35 });
         if (t % 10 === 0) for (const q of [pontos[0], pontos[pontos.length >> 1], pontos[pontos.length - 1]]) lightAt(dim, up(q, 1), 13, 12);
+        if (t % 8 === 0) fx(dim, "fendas:embers", up(pontos[(t / 8) % pontos.length], 0.6), { count: 3, radius: 0.5 });
         if (t % 20 === 0) sound(dim, "block.campfire.crackle", pontos[pontos.length >> 1], 1, 0.9);
       },
+      fim: () => tira(cortina),
     });
+    if (ok) cortina = aponta(dim, "mg_muralha", centro, frente);
     if (!ok) return false;
     sound(dim, "mob.blaze.shoot", centro, 1, 0.7);
     afterSpell(p);
@@ -116,19 +119,24 @@ def({
   cast: (p) => {
     const dim = p.dimension;
     const c = targetPoint(p, 16);
+    let viva: Entity | undefined;
     const ok = area(p, { dominio: "fogo", dano: forca(p, "brasa") }, {
       centro: c,
       raio: 1.4,
       aviso: 0,
       dura: BRASA_DURA,
       visual: (q, t) => {
-        fx(dim, "fendas:flame", up(q, 0.5), { color: [1, 0.55, 0.15, 0.9], size: 0.3, life: 0.45, speed: 0.4, radius: 0.15 });
         if (t % 20 === 0) {
-          fx(dim, "fendas:embers", up(q, 0.6), { count: 4, radius: 0.4 });
+          fx(dim, "fendas:embers", up(q, 0.6), { count: 3, radius: 0.4 });
           lightAt(dim, up(q, 0.7), 15, 25);
         }
       },
+      fim: () => tira(viva),
     });
+    if (ok) {
+      viva = aponta(dim, "mg_brasa", c, { x: 0, y: 0, z: 1 });
+      soltaSinal(dim, up(c, 0.5), aimDir(p), "fogo", 1.6);
+    }
     if (!ok) return false;
     derrete(p, c, BRASA_DURA);
     sound(dim, "item.firecharge.use", c, 1, 1.2);
@@ -147,21 +155,24 @@ def({
   cd: 50,
   cast: (p) => {
     const dim = p.dimension;
+    const dir = aimDir(p);
+    const boca = add(p.getHeadLocation(), mul(dir, 0.9));
+    let respingos = 0;
     const ok = projetil(p, { dominio: "agua", dano: forca(p, "jato_dagua"), empurra: 1.3 }, {
       vel: 1.5,
       vida: 12,
       raio: 0.8,
       atravessa: true,
-      rastro: (q, dir) => {
-        fx(dim, "fendas:streak", q, { color: AGUA, dir, radius: 1.5, size: 0.22, life: 0.2 });
-        fx(dim, "fendas:mote", q, { color: [0.75, 0.9, 1, 0.8], count: 3, speed: 1, size: 0.09 });
+      rastro: (q, _, idade) => {
+        if (idade % 2 === 0) fx(dim, "fendas:mote", q, { color: [0.75, 0.9, 1, 0.8], count: 2, speed: 1, size: 0.08 });
       },
       fim: (q) => {
-        fx(dim, "fendas:burst", q, { color: AGUA, count: 10, speed: 3, size: 0.09 });
+        if (respingos++ < 2) solto(dim, "mg_jato_bate", q);
         sound(dim, "random.splash", q, 0.4, 1.4);
       },
     });
     if (!ok) return false;
+    aponta(dim, "mg_jato_agua", boca, dir, rayReach(p, boca, dir, 18));
     sound(dim, "random.splash", p.location, 0.6, 1.7);
     afterSpell(p);
     return true;
@@ -184,19 +195,22 @@ def({
         quem = h.entity as Player;
         break;
       }
+    let desfaz = () => {};
     const ok = aura(p, { dominio: "agua", dano: 0 }, {
       portador: quem,
       raio: 0,
       dura: BOLHA_DURA,
       cada: 10,
-      visual: (c) => {
-        for (let k = 0; k < 6; k++) {
-          const a = (k / 6) * Math.PI * 2 + system.currentTick * 0.07;
-          fx(dim, "fendas:mote", { x: c.x + Math.cos(a) * 0.9, y: c.y + 0.3 + (k % 3) * 0.7, z: c.z + Math.sin(a) * 0.9 }, { color: [0.6, 0.85, 1, 0.7], count: 1, speed: 0.1, size: 0.11 });
-        }
-      },
+      visual: () => {},
       aoPasso: (e) => retira(e, "chamas"),
+      fim: () => {
+        desfaz();
+        if (!quem.isValid) return;
+        solto(quem.dimension, "mg_bolha_estoura", quem.location);
+        sound(quem.dimension, "bubble.pop", quem.location, 1, 0.9);
+      },
     });
+    if (ok) desfaz = segue(solto(dim, "mg_bolha", quem.location), () => (living(quem) && quem.dimension.id === dim.id ? quem.location : undefined), BOLHA_DURA);
     if (!ok) return false;
     quem.addEffect("water_breathing", 600, { amplifier: 0, showParticles: false });
     quem.addEffect("resistance", BOLHA_DURA, { amplifier: 0, showParticles: false });
@@ -231,17 +245,17 @@ def({
   cast: (p) => {
     const dim = p.dimension;
     const c = targetPoint(p, 22);
+    let nuvem: Entity | undefined;
     const ok = area(p, { dominio: "agua", dano: 0 }, {
       centro: c,
       raio: 5,
       aviso: 10,
       dura: CHUVA_DURA,
       visual: (q, t) => {
-        if (t % 10 === 0) fx(dim, "fendas:smoke", up(q, 8), { color: [0.55, 0.62, 0.75, 0.55], count: 8, radius: 4, size: 1.4, speed: 0.2 });
-        for (let k = 0; k < 8; k++) {
+        for (let k = 0; k < 3; k++) {
           const a = Math.random() * Math.PI * 2;
           const r = Math.sqrt(Math.random()) * 5;
-          fx(dim, "fendas:streak", { x: q.x + Math.cos(a) * r, y: q.y + 1 + Math.random() * 5, z: q.z + Math.sin(a) * r }, { color: [0.55, 0.75, 1, 0.55], dir: { x: 0, y: -1, z: 0 }, radius: 0.7, size: 0.03, life: 0.2 });
+          fx(dim, "fendas:mote", { x: q.x + Math.cos(a) * r, y: q.y + 0.15, z: q.z + Math.sin(a) * r }, { color: [0.6, 0.8, 1, 0.8], count: 2, speed: 0.8, size: 0.07 });
         }
         if (t % 40 === 0) sound(dim, "ambient.weather.rain", q, 1, 1);
       },
@@ -249,7 +263,9 @@ def({
         for (const a of playersNear(dim, q, 5)) retira(a, "chamas");
         apagaBlocos(p, q, 5);
       },
+      fim: () => tira(nuvem),
     });
+    if (ok) nuvem = aponta(dim, "mg_chuva", c, { x: 0, y: 0, z: 1 });
     if (!ok) return false;
     afterSpell(p);
     return true;
@@ -264,7 +280,7 @@ export function congelaCaminho(p: Player) {
   const l = p.location;
   const f = plano(p.getViewDirection());
   const ocupados = new Set<string>();
-  for (const e of p.dimension.getEntities({ location: l, maxDistance: 7 })) ocupados.add(`${Math.floor(e.location.x)},${Math.floor(e.location.y)},${Math.floor(e.location.z)}`);
+  for (const e of p.dimension.getEntities({ location: l, maxDistance: 7, excludeFamilies: ["fendas_vfx"] })) ocupados.add(`${Math.floor(e.location.x)},${Math.floor(e.location.y)},${Math.floor(e.location.z)}`);
   const vistos = new Set<string>();
   for (let s = 0; s <= 3; s++)
     for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -296,32 +312,29 @@ def({
   cd: 40,
   cast: (p) => {
     sound(p.dimension, "mob.player.hurt_freeze", p.location, 0.6, 1.4);
+    let ultimo = { ...p.location };
+    let quando = 0;
     return sustenta(p, "trilha_gelo", {
       nome: "Trilha de Gelo",
       mana: TRILHA_MANA,
       passo: (q, t) => {
         congelaCaminho(q);
-        if (t % 10 === 0) fx(q.dimension, "fendas:flakes", up(q.location, 0.2), { color: COL.gelo, count: 3, size: 0.1, speed: 0.4 });
+        const l = q.location;
+        const d = Math.hypot(l.x - ultimo.x, l.z - ultimo.z);
+        if (d < 1.2 || t - quando < 6) return;
+        // os cristais nascem onde a pessoa acabou de passar
+        const atras = { x: l.x - ((l.x - ultimo.x) / d) * 1.1, y: l.y, z: l.z - ((l.z - ultimo.z) / d) * 1.1 };
+        solto(q.dimension, "mg_cristais", atras);
+        ultimo = { ...l };
+        quando = t;
       },
     });
   },
 });
 
 export const SALTOS_RAIO = 3;
-function faisca(p: Player, de: Vector3, ate: Vector3, cor: RGBA) {
-  const q = sub(ate, de);
-  const l = Math.hypot(q.x, q.y, q.z) || 1;
-  const dir = mul(q, 1 / l);
-  let antes = de;
-  for (let s = 1.2; ; s += 1.2) {
-    const fim = s >= l;
-    const agora = fim ? ate : add(add(de, mul(dir, s)), { x: (Math.random() - 0.5) * 0.5, y: (Math.random() - 0.5) * 0.5, z: (Math.random() - 0.5) * 0.5 });
-    const seg = sub(agora, antes);
-    const sl = Math.hypot(seg.x, seg.y, seg.z) || 1;
-    fx(p.dimension, "fendas:streak", add(antes, mul(seg, 0.5)), { color: cor, dir: mul(seg, 1 / sl), radius: sl, size: 0.1, life: 0.22 });
-    antes = agora;
-    if (fim) break;
-  }
+function faisca(p: Player, de: Vector3, ate: Vector3) {
+  liga(p.dimension, "mg_raio_liga", de, ate);
   flash(p.dimension, ate, 13, 3);
 }
 defineConjuracao("raio_saltador", { tempo: 11, gesto: "cast_forward", cor: COL.raio, som: "mob.evocation_illager.prepare_attack", tom: 1.9 });
@@ -343,7 +356,7 @@ def({
     const lugar = reserva(p, 4 * (SALTOS_RAIO + 1));
     if (!lugar) return false;
     const pegos = new Set<string>([alvo.id]);
-    faisca(p, add(head, mul(aimDir(p), 0.8)), up(alvo.location, 1), COL.raio);
+    faisca(p, add(head, add(mul(aimDir(p), 0.8), { x: 0, y: -0.35, z: 0 })), up(alvo.location, 1));
     toca(p, alvo, { dominio: "raio", dano });
     let de = up(alvo.location, 1);
     const salta = (n: number) => {
@@ -356,14 +369,13 @@ def({
       if (!perto) return lugar.solta();
       const e = perto.e;
       pegos.add(e.id);
-      faisca(p, de, up(e.location, 1), COL.raio);
+      faisca(p, de, up(e.location, 1));
       // o salto da magia só deixa o estado: a reação em cadeia já saiu no primeiro alvo
       toca(p, e, { dominio: "raio", dano: dano * 0.6, semReacao: true });
       de = up(e.location, 1);
       system.runTimeout(() => salta(n + 1), 3);
     };
     system.runTimeout(() => salta(1), 3);
-    vfx(dim, "relampago", { ...alvo.location }, { x: 0, y: 0, z: 1 }, { tam: 0.6 });
     sound(dim, "ambient.weather.lightning.impact", p.location, 0.35, 1.5);
     afterSpell(p);
     return true;

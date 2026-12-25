@@ -6,18 +6,19 @@ import { hurtHooks } from "../combat/combat";
 import { aimDir } from "../combat/lockon";
 import { launch, rebate } from "../combat/projectiles";
 import { flash, lightAt, lightNear } from "../core/light";
+import { vfx } from "../core/vfx";
 import { COL, RGBA, add, alive, enemiesNear, fx, living, log, msg, mul, norm, now, sound, sub, up } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { area, aura, projetil, toca } from "./formas";
 import { MANTO } from "./freios";
+import { junto, leva, rumoDe, segue, tira, viajante } from "./vfx_segue";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const dano = (p: Player, id: string) => SKILLS[id].base * potencia() * overchargeMult(p).mult;
 const OURO = COL.sagrado;
 const CLARO: RGBA = [1, 0.97, 0.85, 0.9];
 const ROXO = COL.sombra;
-const BREU: RGBA = [0.1, 0.04, 0.16, 0.85];
 
 // ======================= LUZ =======================
 defineConjuracao("lanca_solar", { tempo: 13, gesto: "cast_raise", cor: OURO, som: "beacon.activate", tom: 1.6 });
@@ -29,25 +30,29 @@ def({
   cd: 100,
   cast: (p) => {
     const dim = p.dimension;
+    let lanca: ((q: Vector3) => void) | undefined;
     const ok = projetil(p, { dominio: "luz", dano: dano(p, "lanca_solar"), postura: 45 }, {
       vel: 1.8,
       vida: 18,
       raio: 0.7,
       atravessa: true,
       rastro: (q, dir) => {
-        fx(dim, "fendas:streak", q, { color: OURO, dir, radius: 2.4, size: 0.24, life: 0.22 });
-        fx(dim, "fendas:streak", q, { color: CLARO, dir, radius: 1.8, size: 0.08, life: 0.18 });
-        fx(dim, "fendas:mote", q, { color: OURO, count: 2, speed: 0.5, size: 0.08 });
+        (lanca ??= viajante(dim, "mg_lanca", q, dir))(q);
+        fx(dim, "fendas:mote", q, { color: OURO, count: 1, speed: 0.4, size: 0.07 });
         lightAt(dim, q, 14, 4);
       },
       fim: (q) => {
-        fx(dim, "fendas:burst", q, { color: CLARO, count: 24, speed: 5, size: 0.1 });
-        fx(dim, "fendas:column", up(q, -0.8), { color: OURO, radius: 0.5, count: 18, speed: 3 });
+        vfx(dim, "mg_lanca_estoura", q, p.isValid ? p.getViewDirection() : { x: 0, y: 0, z: 1 });
         flash(dim, q, 15, 6);
         sound(dim, "block.bell.hit", q, 0.9, 1.4);
-        system.runTimeout(() => fx(dim, "fendas:mote", q, { color: OURO, count: 8, speed: 0.3, size: 0.07 }), 8);
       },
     });
+    if (ok) {
+      const dir = aimDir(p);
+      const mao = add(p.getHeadLocation(), mul(dir, 1.3));
+      vfx(dim, "mg_clarao", { x: mao.x, y: mao.y - 0.35, z: mao.z }, dir, { tam: 0.7 });
+      lanca ??= viajante(dim, "mg_lanca", add(p.getHeadLocation(), mul(dir, 0.9)), dir);
+    }
     if (!ok) return false;
     sound(dim, "beacon.power", p.location, 0.8, 1.9);
     afterSpell(p);
@@ -60,7 +65,8 @@ function devolve(p: Player, forca: number, pos: Vector3, dono?: Entity) {
   if (!p.isValid) return;
   const dim = p.dimension;
   const rumo = dono && alive(dono) ? norm(sub(up(dono.location, 1), pos)) : aimDir(p);
-  fx(dim, "fendas:burst", pos, { color: CLARO, count: 14, speed: 3, size: 0.09 });
+  vfx(dim, "mg_reflexo", pos, rumo);
+  const volta = viajante(dim, "mg_lanca", pos, rumo, 0.55);
   flash(dim, pos, 14, 4);
   sound(dim, "random.glass", pos, 0.6, 1.8);
   launch({
@@ -71,7 +77,7 @@ function devolve(p: Player, forca: number, pos: Vector3, dono?: Entity) {
     ttl: 30,
     radius: 0.7,
     particle: "",
-    trail: (q) => fx(dim, "fendas:streak", q, { color: OURO, dir: rumo, radius: 1.2, size: 0.14, life: 0.2 }),
+    trail: (q) => volta(q),
     hits: "inimigos",
     onHit: (_, alvo) => {
       if (alvo && p.isValid) toca(p, alvo, { dominio: "luz", dano: forca });
@@ -88,20 +94,25 @@ def({
   cast: (p) => {
     const dim = p.dimension;
     const forca = dano(p, "espelho_luz");
+    const placas: (Entity | undefined)[] = [];
     const ok = aura(p, { dominio: "luz", dano: 0 }, {
       raio: 0,
       dura: ESPELHO_DURA,
       cada: 1,
       visual: (c, t) => {
-        const a = t * 0.45;
-        for (const k of [0, Math.PI]) {
-          const q = { x: c.x + Math.cos(a + k) * 1.1, y: c.y + 1.1, z: c.z + Math.sin(a + k) * 1.1 };
-          fx(dim, "fendas:streak", q, { color: [1, 0.95, 0.75, 0.7], dir: { x: 0, y: 1, z: 0 }, radius: 1.1, size: 0.07, life: 0.12 });
-        }
+        const a = t * 0.3;
+        [0, Math.PI].forEach((k, i) => {
+          const fora = { x: Math.cos(a + k), y: 0, z: Math.sin(a + k) };
+          // baixo do olho: em primeira pessoa a placa passa sem tapar a mira
+          const q = { x: c.x + fora.x * 1.15, y: c.y + 0.15, z: c.z + fora.z * 1.15 };
+          if (t === 0) placas[i] = vfx(dim, "mg_espelho", q, fora);
+          else leva(placas[i], q, fora);
+        });
         if (t % 10 === 0) lightNear(dim, up(c, 1.6), 11, 10);
       },
       aoPasso: () => void rebate(p, 2.4, (pos, dono) => devolve(p, forca, pos, dono)),
       fim: () => {
+        placas.forEach(tira);
         if (p.isValid) sound(dim, "beacon.deactivate", p.location, 0.4, 1.8);
       },
     });
@@ -118,7 +129,7 @@ function revela(p: Player, t: number) {
   for (const e of enemiesNear(p.dimension, p.location, FAROL_ALCANCE)) {
     if (!e.getEffect("invisibility")) continue;
     e.removeEffect("invisibility");
-    fx(p.dimension, "fendas:twinkle", up(e.location, 2.2), { color: CLARO, count: 2, size: 0.35, life: 0.5 });
+    vfx(p.dimension, "mg_revela", up(e.location, 2.2), rumoDe(e.location, p.location));
     if (t % 20 === 0) sound(p.dimension, "block.bell.hit", e.location, 0.4, 1.9);
   }
 }
@@ -131,16 +142,25 @@ def({
   cd: FAROL_DURA,
   cast: (p) => {
     const dim = p.dimension;
+    const onde = () => {
+      const c = p.location;
+      const a = system.currentTick * 0.03;
+      return { x: c.x + Math.cos(a) * 0.9, y: c.y + 2.2, z: c.z + Math.sin(a) * 0.9 };
+    };
+    let luz: Entity | undefined;
     const ok = aura(p, { dominio: "luz", dano: 0 }, {
       raio: 0,
       dura: FAROL_DURA,
       cada: 4,
-      visual: (c, t) => {
-        const a = t * 0.03;
-        const q = { x: c.x + Math.cos(a) * 0.9, y: c.y + 2.3 + Math.sin(t * 0.11) * 0.12, z: c.z + Math.sin(a) * 0.9 };
-        fx(dim, "fendas:glow", q, { color: [1, 0.85, 0.4, 0.55], size: 0.55, life: 0.25 });
-        fx(dim, "fendas:glow", q, { color: CLARO, size: 0.2, life: 0.22 });
-        if (t % 20 === 0) fx(dim, "fendas:mote", q, { color: OURO, count: 2, speed: 0.2, size: 0.06 });
+      visual: (_, t) => {
+        const q = onde();
+        if (t === 0) vfx(dim, "mg_farol_nasce", q, p.getViewDirection());
+        // a estrela só entra quando o nascimento termina de juntá-la
+        if (t === 12) {
+          luz = vfx(dim, "mg_farol", q, p.getViewDirection());
+          segue(luz, () => (p.isValid && p.dimension.id === dim.id ? { pos: onde() } : undefined));
+        }
+        if (t % 40 === 0) fx(dim, "fendas:mote", q, { color: OURO, count: 2, speed: 0.2, size: 0.06 });
         lightNear(dim, q, 15, 8);
       },
       aoPasso: () => {
@@ -151,6 +171,8 @@ def({
         }
       },
       fim: () => {
+        tira(luz);
+        if (p.isValid && p.dimension.id === dim.id) vfx(dim, "mg_farol_fim", onde(), p.getViewDirection());
         if (p.isValid) sound(dim, "beacon.deactivate", p.location, 0.4, 1.4);
       },
     });
@@ -182,21 +204,13 @@ def({
       visual: (q) => {
         if (saiu) return;
         saiu = true;
-        // três dedos curvados para dentro
-        for (let k = 0; k < 3; k++) {
-          const a = (k / 3) * Math.PI * 2;
-          const base = { x: q.x + Math.cos(a) * 0.9, y: q.y + 0.6, z: q.z + Math.sin(a) * 0.9 };
-          const dir = norm({ x: -Math.cos(a) * 0.5, y: 1, z: -Math.sin(a) * 0.5 });
-          fx(dim, "fendas:streak", base, { color: BREU, dir, radius: 1.6, size: 0.3, life: 0.4 });
-          fx(dim, "fendas:streak", add(base, mul(dir, 0.5)), { color: ROXO, dir, radius: 1.2, size: 0.09, life: 0.35 });
-        }
-        fx(dim, "fendas:burst", up(q, 0.3), { color: BREU, count: 18, speed: 3, size: 0.12 });
+        // a mão nasce além do alvo, de frente para quem lançou: ele continua à vista
+        vfx(dim, "mg_garra", q, rumoDe(p.location, q));
         sound(dim, "mob.vex.charge", q, 0.9, 0.5);
-        system.runTimeout(() => fx(dim, "fendas:smoke", up(q, 0.3), { color: BREU, count: 6, radius: 0.8, size: 0.5 }), 6);
       },
     });
     if (!ok) return false;
-    fx(dim, "fendas:converge", up(c, 0.2), { color: ROXO, radius: 1.4, life: GARRA_AVISO / 20, count: 30 });
+    vfx(dim, "mg_garra_racha", c, rumoDe(p.location, c));
     sound(dim, "mob.warden.nearby_close", c, 0.5, 1.4);
     afterSpell(p);
     return true;
@@ -209,7 +223,7 @@ export function desfazManto(p: Player, atacou = false) {
   if (!mantos.delete(p.id) || !p.isValid) return;
   p.removeTag(MANTO);
   p.removeEffect("invisibility");
-  fx(p.dimension, "fendas:smoke", up(p.location, 1), { color: BREU, count: 8, radius: 0.5, size: 0.4 });
+  vfx(p.dimension, "mg_manto_fim", p.location, p.getViewDirection());
   sound(p.dimension, "mob.phantom.swoop", p.location, 0.4, 1.6);
   msg(p, atacou ? "§7Você atacou, e o manto se desfez." : "§7O manto de sombra se desfez.");
 }
@@ -225,8 +239,7 @@ def({
     mantos.set(p.id, { p, desde: now(), ate: now() + MANTO_DURA });
     p.addTag(MANTO);
     p.addEffect("invisibility", MANTO_DURA, { showParticles: false });
-    fx(dim, "fendas:spiral", p.location, { color: BREU, radius: 1, count: 26, speed: 2 });
-    fx(dim, "fendas:smoke", up(p.location, 1), { color: BREU, count: 10, radius: 0.6, size: 0.5 });
+    junto(p, "mg_manto");
     sound(dim, "mob.endermen.portal", p.location, 0.5, 0.5);
     afterSpell(p);
     return true;
@@ -269,18 +282,13 @@ def({
       dura: POCO_DURA,
       cada: 5,
       visual: (q, t) => {
-        // fios que descem para o fundo: o meio fica limpo para ver quem está lá dentro
-        for (let k = 0; k < 5; k++) {
-          const a = (k / 5) * Math.PI * 2 + t * 0.13;
-          const fora = { x: q.x + Math.cos(a) * POCO_RAIO * 0.8, y: q.y + 0.35, z: q.z + Math.sin(a) * POCO_RAIO * 0.8 };
-          fx(dim, "fendas:streak", fora, { color: ROXO, dir: norm({ x: q.x - fora.x, y: -0.2, z: q.z - fora.z }), radius: 1.1, size: 0.07, life: 0.3 });
-        }
-        fx(dim, "fendas:smoke", up(q, 0.15), { color: BREU, count: 3, radius: 1.2, size: 0.6, speed: 0.1 });
         if (t % 20 === 0) sound(dim, "mob.warden.heartbeat", q, 0.8, 0.8);
+        if (t % 10 === 0) fx(dim, "fendas:mote", up(q, 0.3), { color: ROXO, count: 3, speed: 0.4, size: 0.08 });
       },
       aoPasso: (q) => arrasta(p, q),
     });
     if (!ok) return false;
+    segue(vfx(dim, "mg_poco", c, rumoDe(p.location, c)), () => (p.isValid && p.dimension.id === dim.id ? { pos: c } : undefined), 4);
     sound(dim, "mob.warden.sonic_charge", c, 0.4, 1.3);
     afterSpell(p);
     return true;

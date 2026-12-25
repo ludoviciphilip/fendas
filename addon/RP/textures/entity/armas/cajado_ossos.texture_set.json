@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "cajado_ossos",
+  "metalness_emissive_roughness": "cajado_ossos_mer"
+ }
+}
