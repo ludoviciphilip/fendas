@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 15, 12]
+VERSION = [0, 15, 13]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -184,6 +184,10 @@ shaped("diario", ["FB"], {"F": "minecraft:feather", "B": "minecraft:book"}, "fen
 _V = lambda **k: {a: f"minecraft:{b}" for a, b in k.items()}
 shaped("arco_curto", [" SF", "SGF", " SF"], _V(S="stick", F="string", G="gold_nugget"), "fendas:arco_curto")
 shaped("arco_longo", ["SF ", "L F", "SF "], _V(S="stick", F="string", L="leather"), "fendas:arco_longo")
+# catalisadores básicos: os outros vêm do Mercador e dos chefes
+shaped("cajado_aprendiz", ["  A", " S ", "S  "], _V(A="amethyst_shard", S="stick"), "fendas:cajado_aprendiz")
+shaped("selo_sagrado", [" F ", "NGN", " N "], _V(G="gold_ingot", F="string", N="gold_nugget"), "fendas:selo_sagrado")
+shaped("varinha_aprendiz", ["A", "F", "S"], _V(A="amethyst_shard", F="feather", S="stick"), "fendas:varinha_aprendiz")
 shaped("bala_chumbo", ["IP", "PI"], _V(I="iron_nugget", P="gunpowder"), "fendas:bala_chumbo", 8)
 shaped("celula_raio", [" C ", "RAR", " C "], _V(C="copper_ingot", R="redstone", A="amethyst_shard"), "fendas:celula_raio", 8)
 shaped("mosquete", ["  I", "FI ", "LG "], _V(I="iron_ingot", F="flint_and_steel", L="dark_oak_log", G="gold_ingot"), "fendas:mosquete")

@@ -96,7 +96,7 @@ export const rende = (n: number) => Math.floor((n * 3) / 4);
 const comum = (i: ItemStack) => !i.nameTag && !i.getLore().length && !i.getDynamicPropertyIds().length && i.lockMode === ItemLockMode.none && !i.keepOnDeath && !i.getCanDestroy().length && !i.getCanPlaceOn().length;
 export const ALCANCE_MODELO = 8;
 /** onde o centro da tela passa em relação aos olhos nas câmeras próprias (scripts/gen_cameras.py): lado e altura */
-const TELA: Partial<Record<CameraMode, [number, number]>> = { acao: [0.8, 1.25], ombro: [1, 1.2], ombro_esq: [-1, 1.2], batalha: [0, 1.8] };
+const TELA: Partial<Record<CameraMode, [number, number]>> = { acao: [0.8, 1.25] };
 const AVISO_OLHAR = "§7Olhe para um bloco de madeira, pedra, arenito, areia, terra, terracota ou lã.";
 
 /** o bloco que a pessoa está olhando que se deixa copiar; a neve em cima dele não conta */

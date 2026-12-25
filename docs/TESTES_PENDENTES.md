@@ -18,6 +18,12 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## 0.15.13: câmeras e crafts
+- [ ] Agachar + usar o Diário troca entre clássica e ação? `/fendas:camera` também. Prático no meio da luta?
+- [ ] Opções do Diário mostra só as duas.
+- [ ] Fabricar cajado, selo e varinha básicos na bancada (aparecem no livro de receitas ao pegar ametista ou ouro).
+- [ ] Pedido: atualizar a wiki com tudo da 0.15 e a página de crafts.
+
 ## 0.15.12: varinhas e luvas em primeira pessoa
 - [ ] Luvas em primeira pessoa: as duas mãos nos cantos de baixo? O soco avança e os dedos fecham? (ossos com nome repetido eram a causa provável)
 - [ ] Varinhas (`/fendas:magias elementos` entrega as quatro): na mão, em 1ª e 3ª pessoa; ao conjurar apontam para a frente?

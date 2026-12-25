@@ -6,6 +6,7 @@ import { getRT } from "../combat/state";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
 import { camAtual, vaiPara, getCameraMode, isCameraMode, reapplyCameraMode, setCameraMode, zefiraIntroCam, CameraMode } from "../core/camera";
+import { onItemUse } from "../main";
 import { dashFeel, dodgeFeel, feelEnabled, hitFeel, setFeelEnabled, HitKind } from "../combat/feel";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -24,7 +25,12 @@ function noThrow(name: string, fn: () => void) {
   }
 }
 
-const MODES: CameraMode[] = ["acao", "ombro", "ombro_esq", "batalha", "vanilla"];
+const RECEITA: Record<string, [string, number][]> = {
+  cajado_aprendiz: [["minecraft:amethyst_shard", 1], ["minecraft:stick", 2]],
+  selo_sagrado: [["minecraft:string", 1], ["minecraft:gold_nugget", 3], ["minecraft:gold_ingot", 1]],
+  varinha_aprendiz: [["minecraft:amethyst_shard", 1], ["minecraft:feather", 1], ["minecraft:stick", 1]],
+};
+const MODES: CameraMode[] = ["acao", "vanilla"];
 const KINDS: HitKind[] = ["light", "combo", "finisher", "heavy", "crit", "parry", "perfectDodge", "hurtBig"];
 
 async function testaAcao(p: Player) {
@@ -241,7 +247,23 @@ async function run() {
   const p: Player = spawnSimulatedPlayer({ dimension: ow, x: sp.x + 0.5, y: 120, z: sp.z + 0.5 }, "Camera" + (system.currentTick % 1000), GameMode.Survival);
   await wait(20);
   try {
-    check("isCameraMode valida só os 4 modos", isCameraMode("ombro") && !isCameraMode("qualquer_coisa"));
+    check("só duas câmeras valem", isCameraMode("acao") && isCameraMode("vanilla") && !isCameraMode("ombro"));
+    p.setDynamicProperty("fendas:camMode", "batalha");
+    check("quem usava uma câmera antiga fica na de ação", getCameraMode(p) === "acao", getCameraMode(p));
+    p.isSneaking = true;
+    onItemUse(p, "fendas:diario");
+    check("Agachar + Diário vai para a clássica", getCameraMode(p) === "vanilla", getCameraMode(p));
+    onItemUse(p, "fendas:diario");
+    check("e volta para a de ação", getCameraMode(p) === "acao", getCameraMode(p));
+    p.isSneaking = false;
+    const inv = p.getComponent("minecraft:inventory")!.container!;
+    for (const id of ["cajado_aprendiz", "selo_sagrado", "varinha_aprendiz"]) {
+      const quer = RECEITA[id];
+      inv.clearAll();
+      for (const [i, n] of quer) inv.addItem(new ItemStack(i, n));
+      const r = p.runCommand(`recipe give @s fendas:${id}`);
+      check(`receita registrada: ${id}`, r.successCount > 0);
+    }
 
     for (const m of MODES) {
       noThrow(`setCameraMode(${m}) não lança`, () => setCameraMode(p, m));

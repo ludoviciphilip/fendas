@@ -27,7 +27,7 @@ import { startVfx } from "./combat/vfx";
 import { runVitrine, startVitrine } from "./test/vitrine";
 import { startSoulbound } from "./core/soulbound";
 import { startOficios } from "./oficios/oficios";
-import { startCameraSystem } from "./core/camera";
+import { alternaCamera, startCameraSystem } from "./core/camera";
 import { alternaCameraTrava, medeMouse, startCameraAcao } from "./combat/camera_acao";
 import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
@@ -220,6 +220,10 @@ system.beforeEvents.startup.subscribe((ev) => {
       if (q !== undefined && q !== "liga" && q !== "desliga") return { status: CustomCommandStatus.Failure, message: "Use /fendas:pvp, /fendas:pvp liga ou /fendas:pvp desliga." };
       return asPlayer(origin, (p) => void definePvp(p, q === undefined ? undefined : q === "liga"));
     }
+  );
+  cr.registerCommand(
+    { name: "fendas:camera", description: "Troca entre a câmera clássica e a de ação", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    (origin) => asPlayer(origin, (p) => void alternaCamera(p))
   );
   cr.registerCommand(
     { name: "fendas:cameratrava", description: "Câmera presa no alvo travado (liga e desliga)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
@@ -709,7 +713,8 @@ export function onItemUse(p: Player, typeId: string) {
       else castSelected(p);
       break;
     case "fendas:diario":
-      void openDiario(p);
+      if (p.isSneaking) alternaCamera(p);
+      else void openDiario(p);
       break;
     case "fendas:pergaminho": {
       const inv = p.getComponent("minecraft:inventory")?.container;

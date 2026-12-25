@@ -1,5 +1,5 @@
 /**
- * v0.5: câmeras custom (ombro/ombro_esq/batalha) + modo persistido por jogador.
+ * Duas câmeras: a clássica do Minecraft e a de ação. Modo guardado por jogador; troca rápida em alternaCamera().
  *
  * Presets em BP/cameras/presets/*.json (gerados por scripts/gen_cameras.py),
  * baseados em minecraft:follow_orbit — ESTÁVEL desde 1.21.40 (sem toggle
@@ -17,7 +17,7 @@ import { Player, system, world, Vector3 } from "@minecraft/server";
 import { EasingType } from "@minecraft/server";
 import { log, norm, sub } from "./util";
 
-export type CameraMode = "vanilla" | "acao" | "ombro" | "ombro_esq" | "batalha";
+export type CameraMode = "vanilla" | "acao";
 const MODE_KEY = "fendas:camMode";
 const DEFAULT_MODE: CameraMode = "vanilla";
 
@@ -25,19 +25,17 @@ const DEFAULT_MODE: CameraMode = "vanilla";
 const PRESET_ID: Record<CameraMode, string | null> = {
   vanilla: null,
   acao: "fendas:acao_explora",
-  ombro: "fendas:ombro",
-  ombro_esq: "fendas:ombro_esq",
-  batalha: "fendas:batalha",
 };
 
 export function isCameraMode(v: unknown): v is CameraMode {
-  return v === "vanilla" || v === "acao" || v === "ombro" || v === "ombro_esq" || v === "batalha";
+  return v === "vanilla" || v === "acao";
 }
 
 export function getCameraMode(p: Player): CameraMode {
   try {
     const v = p.getDynamicProperty(MODE_KEY);
     if (isCameraMode(v)) return v;
+    if (typeof v === "string") return "acao"; // quem usava ombro ou batalha (saíram na 0.15.13)
   } catch {}
   return DEFAULT_MODE;
 }
@@ -100,12 +98,18 @@ export function setCameraMode(p: Player, mode: CameraMode): boolean {
 
 /** nome pt-BR para menu (o agente pai decide onde mostrar) */
 export const CAMERA_LABEL: Record<CameraMode, string> = {
-  vanilla: "Padrão",
-  acao: "Ação (acompanha a luta)",
-  ombro: "Ombro (direita)",
-  ombro_esq: "Ombro (esquerda)",
-  batalha: "Batalha (larga)",
+  vanilla: "Clássica",
+  acao: "Ação",
 };
+
+/** troca entre a clássica e a de ação (Agachar + usar o Diário, ou /fendas:camera). Durante uma cena só guarda a escolha */
+export function alternaCamera(p: Player): CameraMode {
+  const novo: CameraMode = getCameraMode(p) === "acao" ? "vanilla" : "acao";
+  if ((camOcupada.get(p.id) ?? 0) > system.currentTick) p.setDynamicProperty(MODE_KEY, novo);
+  else setCameraMode(p, novo);
+  p.onScreenDisplay.setActionBar(`§7Câmera: §e${CAMERA_LABEL[novo]}`);
+  return novo;
+}
 
 // --------------- reaplica automaticamente quando o jogo reseta a câmera ---------------
 export function startCameraSystem() {

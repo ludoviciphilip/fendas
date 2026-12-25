@@ -29,7 +29,7 @@ import { RACES, RACE_BY_ID, RaceDef } from "../races/defs";
 import { oficiosMenu } from "./oficios_menu";
 import { cameraTrava, setCameraTrava } from "../combat/camera_acao";
 import { danoReal } from "../combat/combat";
-import { CAMERA_LABEL, CameraMode, getCameraMode, setCameraMode } from "../core/camera";
+import { CAMERA_LABEL, getCameraMode, setCameraMode } from "../core/camera";
 import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
 import { ato1Text } from "../quests/ato1";
@@ -736,7 +736,6 @@ async function classInfo(p: Player): Promise<void> {
   if (res.selection === 1) return openDiario(p);
 }
 
-const CAM_MODES: CameraMode[] = ["vanilla", "acao", "ombro", "ombro_esq", "batalha"];
 /** cada clique muda a opção na hora e a janela continua aberta */
 async function optionsMenu(p: Player): Promise<void> {
   let foco = 0;
@@ -746,7 +745,7 @@ async function optionsMenu(p: Player): Promise<void> {
     const lig = (v: boolean) => (v ? "§aligado" : "§cdesligado");
     const linhas: [string, () => void][] = [
       [`Esquiva: §e${d.dodge === "sj" ? "Agachar + Pular" : "Agachar 2x rápido"}`, () => (d.dodge = d.dodge === "sj" ? "dd" : "sj")],
-      [`Câmera: §e${CAMERA_LABEL[cam]}`, () => setCameraMode(p, CAM_MODES[(CAM_MODES.indexOf(cam) + 1) % CAM_MODES.length])],
+      [`Câmera: §e${CAMERA_LABEL[cam]}`, () => setCameraMode(p, cam === "acao" ? "vanilla" : "acao")],
       [`Câmera presa no alvo: ${lig(cameraTrava(p))}`, () => setCameraTrava(p, !cameraTrava(p))],
       [`PvP entre jogadores: ${lig(pvpLigado(p))}`, () => void definePvp(p)],
       [`HUD do Fendas: ${lig(d.hud)}`, () => (d.hud = !d.hud)],
@@ -794,6 +793,7 @@ async function helpMenu(p: Player): Promise<void> {
         "§7• Para usar: atributos pedidos + §9cajado§7 (feitiços), §6selo§7 (milagres) ou qualquer um (encantamentos)",
         "§7• Memória: 3 vagas ativas (+1 nos níveis 10/20/30/40 e com Pedras da Memória); troque no Santuário ou perto de uma cama",
         "§7• Armas e catalisadores têm escalonamento E–S: veja no Diário",
+        "§7• Agachar + usar o Diário = troca entre a câmera clássica e a de ação",
         "§7• Trocar de Povo: Oráculo Ventana no Santuário, custa 1 Coração da Tempestade",
         "",
         T("Arquipélago Celeste"),
