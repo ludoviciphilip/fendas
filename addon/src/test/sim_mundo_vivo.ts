@@ -136,9 +136,9 @@ export async function runSimVila(): Promise<void> {
     // passo 1 (talk): qualquer interação avança (npcTag "*")
     tryTalkAdvance(p, "qualquer_npc");
     check("passo 1 (talk) avançou", chainState(p, chainId)?.step === 1, JSON.stringify(chainState(p, chainId)));
-    // passo 2 (kill 5 zumbis): dispara os ganchos de morte manualmente (programático, sem combate real)
-    for (let i = 0; i < 5; i++) for (const h of killHooks) h(p, p as unknown as Entity, "minecraft:zombie");
-    check("passo 2 (matar 5 zumbis) avançou", chainState(p, chainId)?.step === 2, JSON.stringify(chainState(p, chainId)));
+    // passo 2 (5 bandidos): dispara os ganchos de morte manualmente (programático, sem combate real)
+    for (let i = 0; i < 5; i++) for (const h of killHooks) h(p, p as unknown as Entity, "bandido_raso");
+    check("passo 2 (eliminar 5 bandidos) avançou", chainState(p, chainId)?.step === 2, JSON.stringify(chainState(p, chainId)));
     // passo 3 (coleta: 3 trigos) — sem itens ainda, deve recusar
     const semTrigo = tryCollectTurnIn(p, chainId);
     check("entrega recusada sem itens suficientes", !!semTrigo && !semTrigo.includes("Entregue"), semTrigo);

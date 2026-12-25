@@ -233,6 +233,17 @@ function* construir(dim: Dimension, center: Vector3, siteId: string): Generator<
     guardas++;
   });
   registrar(center, siteId);
+  // o capim e as flores que a obra arrancou soltam itens alguns ticks depois; só os de planta, para não levar nada de jogador
+  for (const espera of [10, 40, 80]) {
+    system.runTimeout(() => {
+      try {
+        for (const e of dim.getEntities({ type: "minecraft:item", location: center, maxDistance: 80 })) {
+          const it = (e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId ?? "";
+          if (/wheat_seeds|beetroot_seeds|sapling|short_grass|fern|flower|poppy|dandelion/.test(it)) e.remove();
+        }
+      } catch {}
+    }, espera);
+  }
   log(`${ACADEMIA_ID} (${siteId}) montada @ ${c.x},${c.y},${c.z}: ${pecas}/${L.places.length} peças, ${baus} baús, ${guardas} guardas, ${n} luzes, raiz ${fundo}, degraus ${degraus}, ${system.currentTick - t0} ticks`);
 }
 
