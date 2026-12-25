@@ -1,0 +1,146 @@
+{
+ "_nota": "Só endereços: as imagens ficam no repositório oficial Mojang/bedrock-samples e não são copiadas.",
+ "base": "https://raw.githubusercontent.com/Mojang/bedrock-samples/v1.26.70.3/resource_pack/textures/",
+ "icones": {
+  "stick": [
+   "items/stick.png"
+  ],
+  "feather": [
+   "items/feather.png"
+  ],
+  "lapis_lazuli": [
+   "items/dye_powder_blue.png"
+  ],
+  "ender_pearl": [
+   "items/ender_pearl.png"
+  ],
+  "gold_ingot": [
+   "items/gold_ingot.png"
+  ],
+  "gold_nugget": [
+   "items/gold_nugget.png"
+  ],
+  "book": [
+   "items/book_normal.png"
+  ],
+  "string": [
+   "items/string.png"
+  ],
+  "leather": [
+   "items/leather.png"
+  ],
+  "amethyst_shard": [
+   "items/amethyst_shard.png"
+  ],
+  "iron_nugget": [
+   "items/iron_nugget.png"
+  ],
+  "gunpowder": [
+   "items/gunpowder.png"
+  ],
+  "copper_ingot": [
+   "items/copper_ingot.png"
+  ],
+  "redstone": [
+   "items/redstone_dust.png"
+  ],
+  "iron_ingot": [
+   "items/iron_ingot.png"
+  ],
+  "flint_and_steel": [
+   "items/flint_and_steel.png"
+  ],
+  "diamond": [
+   "items/diamond.png"
+  ],
+  "netherite_ingot": [
+   "items/netherite_ingot.png"
+  ],
+  "netherite_upgrade_smithing_template": [
+   "items/netherite_upgrade_smithing_template.png"
+  ],
+  "glass_bottle": [
+   "items/potion_bottle_empty.png"
+  ],
+  "apple": [
+   "items/apple.png"
+  ],
+  "sugar": [
+   "items/sugar.png"
+  ],
+  "wheat": [
+   "items/wheat.png"
+  ],
+  "iron_sword": [
+   "items/iron_sword.png"
+  ],
+  "bow": [
+   "items/bow_standby.png"
+  ],
+  "arrow": [
+   "items/arrow.png"
+  ],
+  "golden_apple": [
+   "items/apple_golden.png"
+  ],
+  "emerald": [
+   "items/emerald.png"
+  ],
+  "stone_bricks": [
+   "blocks/stonebrick.png",
+   "blocks/stonebrick.png",
+   "blocks/stonebrick.png"
+  ],
+  "copper_block": [
+   "blocks/copper_block.png",
+   "blocks/copper_block.png",
+   "blocks/copper_block.png"
+  ],
+  "redstone_block": [
+   "blocks/redstone_block.png",
+   "blocks/redstone_block.png",
+   "blocks/redstone_block.png"
+  ],
+  "iron_block": [
+   "blocks/iron_block.png",
+   "blocks/iron_block.png",
+   "blocks/iron_block.png"
+  ],
+  "dark_oak_log": [
+   "blocks/log_big_oak_top.png",
+   "blocks/log_big_oak.png",
+   "blocks/log_big_oak.png"
+  ],
+  "spruce_log": [
+   "blocks/log_spruce_top.png",
+   "blocks/log_spruce.png",
+   "blocks/log_spruce.png"
+  ],
+  "blast_furnace": [
+   "blocks/blast_furnace_top.png",
+   "blocks/blast_furnace_front_off.png",
+   "blocks/blast_furnace_side.png"
+  ],
+  "piston": [
+   "blocks/piston_top_normal.png",
+   "blocks/piston_side.png",
+   "blocks/piston_side.png"
+  ],
+  "planks": [
+   "blocks/planks_oak.png",
+   "blocks/planks_oak.png",
+   "blocks/planks_oak.png"
+  ],
+  "stone_tool_materials": [
+   "blocks/cobblestone.png",
+   "blocks/cobblestone.png",
+   "blocks/cobblestone.png"
+  ],
+  "red_mushroom": [
+   "blocks/mushroom_red.png"
+  ],
+  "lightning_rod": [
+   "blocks/lightning_rod.png"
+  ]
+ }
+}

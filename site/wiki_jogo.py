@@ -422,7 +422,7 @@ class Jogo:
 
     def chip(self, ident: str) -> str:
         i = self.icone(ident)
-        img = f'<img class="mini" src="{i}" alt="" loading="lazy">' if i else ""
+        img = f'<img class="mini" src="{i}" alt="" loading="lazy">' if i else icone_mc(ident, True)
         return f"{img}{esc(self.nome(ident))}"
 
     def conceito(self, rel: str, legenda: str, largura: int = 560) -> str:
@@ -468,7 +468,24 @@ def celula(j: Jogo, ident: str | None, classe: str = "", rotulo: str = "") -> st
     i = j.icone(ident)
     if i:
         return f'<span class="cel {classe}" title="{esc(nome)}"><img src="{i}" alt="{esc(nome)}" loading="lazy"></span>'
-    return f'<span class="cel {classe}">{esc(nome)}</span>'
+    return f'<span class="cel {classe}" title="{esc(nome)}">{icone_mc(ident) or esc(nome)}</span>'
+
+
+_MC = json.loads((Path(__file__).resolve().parent / "icones_mc.json").read_text(encoding="utf-8"))
+
+
+def icone_mc(ident: str, mini: bool = False) -> str:
+    """Ícone de item do Minecraft: endereço no repositório oficial da Mojang, sem cópia. Se a imagem falhar, aparece o nome."""
+    arqs = _MC["icones"].get(ident.split(":")[-1])
+    if not arqs:
+        return ""
+    nome = esc(MC.get(ident.split(":")[-1]) or TAGS.get(ident, ""))
+    troca = "" if mini else ' onerror="this.closest(\'.cel\').textContent=this.closest(\'.cel\').title"'
+    img = lambda a, c="", alt="": f'<img{c} src="{_MC["base"]}{a}" alt="{alt}" loading="lazy" referrerpolicy="no-referrer"{troca or " onerror=" + chr(34) + "this.remove()" + chr(34)}>'
+    if len(arqs) == 1:
+        return img(arqs[0], ' class="mini mc"' if mini else ' class="mc"', "" if mini else nome)
+    faces = "".join(img(a, f' class="f{i}"', nome if i == 0 and not mini else "") for i, a in enumerate(arqs))
+    return f'<span class="cubo{" mini" if mini else ""}">{faces}</span>'
 
 
 def ingrediente(v) -> str:
@@ -501,7 +518,8 @@ def grade(j: Jogo, rid: str, r: tuple, titulo: str | None = None, material: str 
         usados = [(i, ings.count(i)) for i in dict.fromkeys(ings)]
         forma = " Em qualquer posição."
     lista = ", ".join(f"{q}× {esc(j.nome(i)) if i else material.lower()}" for i, q in usados)
-    saida = celula(j, None if material else res, "saida", titulo if material else "")
+    ferro = next((f"fendas:{i}" for i in ids or [] if i.endswith("_ferro")), None) if material else None  # a de ferro representa todas
+    saida = celula(j, ferro or (None if material else res), "saida", titulo if material and not ferro else "")
     quantos = f" ×{n}" if n > 1 else ""
     return (f'<article class="card craft" data-receitas="{" ".join(ids or [rid])}"><h3>{esc(titulo or j.nome(res))}{quantos}</h3>'
             f'<div class="bancada"><div class="grade">{"".join(celulas)}</div><span class="seta">→</span>{saida}</div>'
@@ -545,19 +563,19 @@ def pagina_receitas(j: Jogo) -> str:
     exemplo = sorted(armas.get("katana") or next(iter(armas.values()), []), key=lambda i: MATERIAL_ARMA.index(i.rsplit("_", 1)[1]))
     for i in exemplo:
         chave = ingrediente(R[i][1]["key"]["M"])
-        mats.append([j.nome(f"fendas:{i}").rsplit(" de ", 1)[1], esc(j.nome(chave))])
+        mats.append([j.nome(f"fendas:{i}").rsplit(" de ", 1)[1], icone_mc(chave, True) + esc(j.nome(chave))])
 
     netherite = ""
     if ferraria:
         usadas.update(ferraria)
         d = R[sorted(ferraria)[0]][1]
-        pecas = [(d["template"], "Molde"), (None, "Arma de diamante"), (d["addition"], "Netherite")]
+        pecas = [(d["template"], "Molde"), ("fendas:katana_diamante", "Arma de diamante"), (d["addition"], "Netherite")]
         cels = "".join(celula(j, i) if i else celula(j, "x", "mat", r) for i, r in pecas)
         lista = "".join(f"<li>{j.chip(f'fendas:{i}')}</li>" for i in sorted(ferraria))
         netherite = (f'<h2 id="netherite">Netherite, na bancada de ferraria</h2>'
                      f'<article class="card craft" data-receitas="{" ".join(sorted(ferraria))}"><h3>Melhoria para netherite</h3>'
-                     f'<div class="bancada"><div class="grade ferraria">{cels}</div><span class="seta">→</span>{celula(j, "x", "saida", "Arma de netherite")}</div>'
-                     f'<p class="leva">Molde de melhoria de netherite, a arma de diamante e 1 lingote de netherite.</p></article>'
+                     f'<div class="bancada"><div class="grade ferraria">{cels}</div><span class="seta">→</span>{celula(j, "fendas:katana_netherite", "saida")}</div>'
+                     f'<p class="leva">Molde de melhoria de netherite, a arma de diamante e 1 lingote de netherite. No exemplo, a katana.</p></article>'
                      f"<p>Vale para estas armas:</p><ul class=\"colunas\">{lista}</ul>")
 
     essenciais = bloco(["emblema", "diario", "fragmento_fenda"])
@@ -576,7 +594,8 @@ def pagina_receitas(j: Jogo) -> str:
 
     return f"""<h1>Receitas e como conseguir</h1>
 <p>Os itens básicos do Fendas são feitos na bancada. São <strong>{len(R)} receitas</strong>. O que não tem receita está na
-tabela <a href="#como-conseguir">Como conseguir</a>. Nas grades, itens do Minecraft aparecem pelo nome.</p>
+tabela <a href="#como-conseguir">Como conseguir</a>. Passe o mouse num ícone para ver o nome do item.</p>
+<p class="leva">Ícones de itens do Minecraft: Mojang, exibidos a partir do repositório oficial. O Fendas não é um produto oficial do Minecraft.</p>
 {chips([("essenciais", "Essenciais"), ("catalisadores", "Catalisadores"), ("transporte", "Transporte"), ("pocoes", "Poções"), ("armas", "Armas"), ("netherite", "Netherite"), ("tiro", "Tiro e munição"), ("blocos", "Blocos"), ("como-conseguir", "Como conseguir")])}
 <h2 id="essenciais">Itens essenciais</h2>{essenciais}
 <h2 id="catalisadores">Catalisadores básicos</h2>
@@ -1108,6 +1127,13 @@ CSS = """
   font-family:var(--sans);font-size:.6rem;line-height:1.1;padding:2px;hyphens:auto;overflow:hidden}
 .cel.vazia{opacity:.45}
 .cel img{width:80%;height:80%;object-fit:contain;image-rendering:pixelated}
+.cubo{position:relative;display:block;width:2.6rem;height:2.6rem;--l:1.32rem}
+.cubo img,.cel .cubo img{position:absolute;left:50%;top:50%;width:var(--l);height:var(--l);margin:0;object-fit:fill;image-rendering:pixelated;transform-origin:0 0}
+.cubo .f0{transform:matrix(.866,.5,-.866,.5,0,-21)}
+.cubo .f1{transform:matrix(.866,.5,0,1,-18.3,-10.5);filter:brightness(.78)}
+.cubo .f2{transform:matrix(.866,-.5,0,1,0,0);filter:brightness(.58)}
+.cubo.mini{display:inline-block;width:24px;height:24px;--l:21px;zoom:.62;margin:0 1rem 0 .5rem;vertical-align:middle}
+.cel img[src$="lightning_rod.png"]{transform:translateX(38%)}
 .cel.mat{border-color:var(--gold);color:var(--gold);font-weight:600}
 .cel.saida{width:4.2rem;height:4.2rem;flex-shrink:0;border-color:var(--gold-dim)}
 .seta{color:var(--gold);font-size:1.3rem}
