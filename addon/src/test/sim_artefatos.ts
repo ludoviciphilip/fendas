@@ -1,0 +1,197 @@
+/** Artefatos flutuantes: projétil, as quatro formas e a limpeza. scriptevent fendas:simartefatos (SÓ no mundo de teste) */
+import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
+import { getMarks } from "../combat/combat";
+import { getRT, maxSt } from "../combat/state";
+import { getData } from "../core/data";
+import { distXZ, log } from "../core/util";
+import { artefatoTeste } from "../magia/artefatos";
+import { ARTEFATOS, ElementoArtefato, premioDoArtefato } from "../magia/artefatos_dados";
+import { cancela, conjura, estaConjurando } from "../magia/conjuracao";
+import { palco, wait } from "./sim_poderes_shadar";
+
+async function run() {
+  await palco("artefatos", "herdeiro", 9900, async (T) => {
+    const { check, p, s, amigo, C } = T;
+    const q = amigo.p;
+    const eq = () => p.getComponent("minecraft:equippable")!;
+    const segura = (mao?: string, outra?: string) => {
+      eq().setEquipment(EquipmentSlot.Mainhand, mao ? new ItemStack(mao, 1) : undefined);
+      eq().setEquipment(EquipmentSlot.Offhand, outra ? new ItemStack(outra, 1) : undefined);
+    };
+    const cajado = "fendas:cajado_aprendiz";
+    const arte = (el: ElementoArtefato) => `fendas:artefato_${el}`;
+    const olhaFrente = () => T.olha({ x: C.x, y: C.y + 1.6, z: C.z + 12 });
+    /** jogador no lugar, fôlego cheio, sem mana, mana parada e sem esperar o ritmo */
+    const pronto = async (el?: ElementoArtefato, mao: string | undefined = cajado) => {
+      T.limpa();
+      await T.poe(T.eu, 0, 0);
+      await T.poe(amigo, -12, -12);
+      segura(mao, el && arte(el));
+      await olhaFrente();
+      await wait(14);
+      const r = getRT(p);
+      Object.assign(r, { st: maxSt(getData(p)), mp: 0, exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0, sustenta: "teste" }); // `sustenta`: a mana não volta sozinha
+      artefatoTeste.livre.delete(p.id);
+    };
+    /** inimigo parado, de volta ao ponto na hora de medir */
+    const poeAlvo = async (x: number, z: number, chefe = false) => {
+      const e = await T.alvo(x, z, chefe);
+      return { e, x, z, h: 0 };
+    };
+    type Alvo = Awaited<ReturnType<typeof poeAlvo>>;
+    const fixa = async (...L: Alvo[]) => {
+      for (const a of L) a.e.teleport(T.em(a.x, a.z), { keepVelocity: false });
+      await wait(4);
+      for (const a of L) a.h = T.vida(a.e);
+    };
+    const perdeu = (a: Alvo) => a.h - T.vida(a.e);
+    let golpes: { id: string; causa: string }[] = [];
+    const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
+      if (ev.damageSource.damagingEntity?.id === p.id) golpes.push({ id: ev.hurtEntity.id, causa: String(ev.damageSource.cause) });
+    });
+    const nele = (e: Entity) => golpes.filter((g) => g.id === e.id);
+    const clica = async (espera: number) => {
+      s.attack();
+      await wait(espera);
+    };
+    try {
+      // ---- propriedade ----
+      for (const a of ARTEFATOS) {
+        segura(cajado, a.id);
+        await wait(6);
+        check(`${a.nome}: propriedade ${a.n}`, p.getProperty("fendas:artefato") === a.n, String(p.getProperty("fendas:artefato")));
+      }
+      segura(cajado);
+      await wait(6);
+      check("sem artefato a propriedade zera", p.getProperty("fendas:artefato") === 0, String(p.getProperty("fendas:artefato")));
+
+      // ---- sem cajado ----
+      await pronto("fogo", "minecraft:stick");
+      let a = await poeAlvo(0, 10);
+      await fixa(a);
+      await clica(30);
+      check("sem cajado não ataca", perdeu(a) === 0 && getRT(p).st >= maxSt(getData(p)), `${perdeu(a)}`);
+
+      // ---- projétil ----
+      await pronto("fogo");
+      a = await poeAlvo(0, 10);
+      let b = await poeAlvo(0, 13);
+      await fixa(a, b);
+      golpes = [];
+      s.attack();
+      await wait(3);
+      const gasto = maxSt(getData(p)) - getRT(p).st;
+      await wait(27);
+      check("projétil fere de longe", perdeu(a) > 0, `${perdeu(a)}`);
+      check("projétil acerta só um", perdeu(b) === 0, `${perdeu(b)}`);
+      check("projétil gasta fôlego", gasto > 0, `${gasto}`);
+      check("projétil devolve 3 de mana", Math.abs(getRT(p).mp - 3) < 0.1, `${getRT(p).mp}`);
+      await pronto("gelo");
+      a = await poeAlvo(0, 8);
+      await fixa(a);
+      golpes = [];
+      await clica(4);
+      await clica(30);
+      check("ritmo: clique cedo demais não dispara", nele(a.e).filter((g) => g.causa === "magic").length === 1, JSON.stringify(nele(a.e)));
+      await fixa(a);
+      golpes = [];
+      await clica(14);
+      await clica(30);
+      check("ritmo: depois de 12 ticks dispara de novo", nele(a.e).filter((g) => g.causa === "magic").length === 2, JSON.stringify(nele(a.e)));
+
+      // ---- serpente de fogo ----
+      await pronto("fogo");
+      a = await poeAlvo(0, 2.5);
+      b = await poeAlvo(0, 4.2);
+      let fora = await poeAlvo(0, 7);
+      let atras = await poeAlvo(0, -3);
+      let lado = await poeAlvo(3, 0.5);
+      await T.poe(amigo, 0.4, 1.5);
+      await fixa(a, b, fora, atras, lado);
+      golpes = [];
+      let n = await T.ferido(async () => void (await clica(18)));
+      check("fogo: fere o primeiro e, menos, o segundo", perdeu(a) > 0 && perdeu(b) > 0 && perdeu(b) < perdeu(a), `${perdeu(a)} / ${perdeu(b)}`);
+      check("fogo: poupa longe, atrás e ao lado", !perdeu(fora) && !perdeu(atras) && !perdeu(lado), `${perdeu(fora)} ${perdeu(atras)} ${perdeu(lado)}`);
+      check("fogo: não fere o amigo", n === 0);
+      check("forma devolve 6 de mana uma vez", Math.abs(getRT(p).mp - 6) < 0.1, `${getRT(p).mp}`);
+      check("o clique não soma o golpe do cajado", nele(a.e).length === 1 && nele(a.e)[0].causa === "magic", JSON.stringify(nele(a.e)));
+
+      // ---- lua de gelo ----
+      await pronto("gelo");
+      a = await poeAlvo(0, 2.5);
+      b = await poeAlvo(2.3, 1.3);
+      fora = await poeAlvo(0, 6);
+      atras = await poeAlvo(0, -2.5);
+      await T.poe(amigo, -1.5, 1);
+      await fixa(a, b, fora, atras);
+      n = await T.ferido(async () => void (await clica(18)));
+      check("gelo: corta o arco por igual", perdeu(a) > 0 && Math.abs(perdeu(a) - perdeu(b)) < 0.05, `${perdeu(a)} / ${perdeu(b)}`);
+      check("gelo: poupa longe e atrás", !perdeu(fora) && !perdeu(atras), `${perdeu(fora)} ${perdeu(atras)}`);
+      check("gelo: não fere o amigo", n === 0);
+
+      // ---- chicote de raio ----
+      await pronto("raio");
+      a = await poeAlvo(0, 3);
+      b = await poeAlvo(2.2, 4.5);
+      const c = await poeAlvo(-2.6, 4.5);
+      fora = await poeAlvo(0, 9);
+      atras = await poeAlvo(0, -3);
+      await T.poe(amigo, 1, 2);
+      await fixa(a, b, c, fora, atras);
+      n = await T.ferido(async () => void (await clica(18)));
+      check("raio: fere o alvo e salta para só mais um", perdeu(a) > 0 && [b, c].filter((x) => perdeu(x) > 0).length === 1, `${perdeu(a)} / ${perdeu(b)} / ${perdeu(c)}`);
+      check("raio: poupa longe e atrás", !perdeu(fora) && !perdeu(atras), `${perdeu(fora)} ${perdeu(atras)}`);
+      check("raio: não fere o amigo", n === 0);
+
+      // ---- mão de sombra ----
+      for (const chefe of [false, true]) {
+        await pronto("sombra");
+        a = await poeAlvo(0, 3, chefe);
+        atras = await poeAlvo(0, -3);
+        await T.poe(amigo, 0.5, 1.5);
+        await fixa(a, atras);
+        const marca = getMarks(a.e).post;
+        n = await T.ferido(async () => void (await clica(12)));
+        const onde = { ...a.e.location };
+        a.e.teleport(T.em(3, 3), { keepVelocity: false });
+        await wait(5);
+        const voltou = distXZ(a.e.location, onde) < 0.8;
+        const quem = chefe ? "no chefe" : "no comum";
+        check(`sombra ${quem}: fere`, perdeu(a) > 0, `${perdeu(a)}`);
+        check(`sombra ${quem}: ${chefe ? "não prende, só dá postura" : "segura"}`, chefe ? !voltou && getMarks(a.e).post > marca : voltou, `${distXZ(a.e.location, onde).toFixed(2)} postura ${getMarks(a.e).post}`);
+        check(`sombra ${quem}: poupa atrás e o amigo`, !perdeu(atras) && n === 0, `${perdeu(atras)} ${n}`);
+      }
+
+      // ---- conjurando ----
+      await pronto("fogo");
+      a = await poeAlvo(0, 10);
+      await fixa(a);
+      conjura(p, "meteoro", () => true, () => {});
+      const conjurando = estaConjurando(p);
+      await clica(12);
+      check("não sai conjurando", conjurando && !perdeu(a) && getRT(p).st >= maxSt(getData(p)), `${conjurando} ${perdeu(a)}`);
+      cancela(p, "esquiva");
+
+      // ---- troca de item no meio da forma ----
+      await pronto("gelo");
+      a = await poeAlvo(0, 2.5);
+      await fixa(a);
+      await clica(4);
+      const emForma = artefatoTeste.formas.has(p.id) && p.getProperty("fendas:artefato_some") === true;
+      segura(cajado);
+      await wait(16);
+      check("trocar de item desfaz a forma", emForma && !artefatoTeste.formas.has(p.id) && !perdeu(a), `${emForma} ${perdeu(a)}`);
+      check("e as propriedades voltam", p.getProperty("fendas:artefato") === 0 && p.getProperty("fendas:artefato_some") === false);
+
+      // ---- prêmio do chefe ----
+      getData(q).especiais = [];
+      check("chefe entrega o artefato só na primeira vitória", premioDoArtefato(q, "verme_dunas")?.typeId === "fendas:artefato_fogo" && !premioDoArtefato(q, "verme_dunas"));
+    } finally {
+      world.afterEvents.entityHurt.unsubscribe(ouve);
+      getRT(p).sustenta = undefined;
+    }
+  });
+}
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simartefatos") void run().catch((e) => log("ERRO [simartefatos]", String(e), (e as Error).stack ?? ""));
+});
