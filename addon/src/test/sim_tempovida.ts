@@ -229,7 +229,8 @@ async function run() {
           }
         return { soma, n };
       };
-      await T.olha({ x: C.x, y: Y - 0.5, z: C.z + 5 });
+      // a mira cruza o chão na fileira do meio (z = 5)
+      await T.olha({ x: C.x, y: Y, z: C.z + 5.2 });
       await lanca("florescer", 40);
       await wait(40); // a onda chega às bordas
       const m = maduras();

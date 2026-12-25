@@ -159,3 +159,9 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - A Bolha engole o golpe inteiro até estourar. Amparo e Osso Guardião só reduzem, e o golpe ainda desfaz.
 - As barreiras absorvem antes de a Vigília decidir se salva.
 - Aura da conjuração é camada no próprio jogador (sem atraso); em primeira pessoa fica só o sinal na mão.
+
+## Armaduras mágicas (pedido do Luis, 25/12)
+- Palavras dele: "Novas armaduras com temática mágica, assim como a combat update 1 teve as armaduras dos melee e rangeds, a combat update 2 terá armaduras mágicas para os magos, feiticeiros, bruxas e druidas".
+- Mesmo caminho das outras: concept com três opções, aprovação (vestidos também com a namorada), turnaround, modelagem, versões feminina e masculina, habilidade só com as quatro peças, aparência livre, material de chefe + Ferreiro.
+- As habilidades devem conversar com a conjuração com peso (tempo, barreira, golpe que cancela, contínuas, artefatos e maestria).
+

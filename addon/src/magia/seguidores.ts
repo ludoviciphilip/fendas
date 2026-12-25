@@ -218,6 +218,11 @@ export function passo(e: Entity, alvo: Vector3, vel: number, voa: boolean, folga
     estado(e, parado);
     return true;
   }
+  // a pose só chega no instante seguinte: quem estava pousado abre as asas antes de sair do chão
+  if (voa && e.getProperty("fendas:estado") === 0) {
+    estado(e, 1);
+    return true;
+  }
   const k = Math.min(vel, d) / d;
   const q = { x: l.x + dx * k, y: l.y + dy * k, z: l.z + dz * k };
   if (!voa) {

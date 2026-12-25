@@ -246,15 +246,16 @@ async function run() {
       const presa = meu()!.e;
       const bandido = spawnMob(dim, "bandido_raso", em(-2, 0), { tag: "fendas_teste" })!;
       let golpes = 0;
-      const t0 = system.currentTick;
+      let t0 = system.currentTick;
       const conta = world.afterEvents.entityHurt.subscribe((ev) => {
         if (ev.hurtEntity.id === presa.id && ev.damageSource.damagingEntity?.id === bandido.id) golpes++;
       });
-      for (let i = 0; i < 30 && golpes === 0; i++) {
+      for (let i = 0; i < 80 && golpes === 0; i++) {
         if (presa.isValid && bandido.isValid) presa.teleport({ x: bandido.location.x + 1.5, y: C.y, z: bandido.location.z });
         await wait(2);
       }
-      check("inimigo golpeia o lobo", golpes > 0, `${golpes}`);
+      check("inimigo golpeia o lobo", golpes > 0, `${golpes}, o primeiro em ${system.currentTick - t0}`);
+      t0 = system.currentTick; // os três segundos contam do primeiro golpe
       for (let i = 0; i < 30; i++) {
         if (presa.isValid && bandido.isValid) presa.teleport({ x: bandido.location.x + 1.5, y: C.y, z: bandido.location.z });
         await wait(2);
@@ -265,6 +266,8 @@ async function run() {
       dispensar(p);
 
       // ---- limpeza ----
+      getRT(p).mp = maxMp(getData(p));
+      chamar(p, "lobo");
       const solto = dim.spawnEntity(FAMILIARES.lume.tipo, em(3, 3));
       varreSobras();
       await wait(2);

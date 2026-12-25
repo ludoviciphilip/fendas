@@ -295,6 +295,9 @@ Versão só de magia, depois do combate e antes do Arquipélago, que já nasce p
 - **Poções de cura (ideia do Luis, 2026-12-23):** receita mais simples que a do Minecraft; cura em porcentagem da vida, para valer com Vigor alto.
 - **Sistema de encantamentos (decidido com o Luis em 2026-12-23):** a mesa do Minecraft continua para os níveis baixos; os altos vêm de um
   Encantador, com material de chefe e requisito de Inteligência, e quem tem Inteligência pode encantar para o grupo. Os efeitos saem antes, na 0.13.
+- **Armaduras mágicas (pedido do Luis, 2026-12-25):** conjuntos para magos, feiticeiros, bruxas e druidas, como a 0.13 teve os de corpo a
+  corpo e de distância. Concepts primeiro; habilidades ligadas à conjuração. Detalhes em `docs/MAGIA.md`.
+- **Ainda por fazer na 0.15:** artefatos flutuantes (fogo, gelo, raio, sombra), varinhas, vassouras, maestria de feitiços e estas armaduras.
 
 ## 0.16 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Meta de direção de arte (Luis, 2026-12-22):** chegar a uma região nova tem de tirar o fôlego, como em Elden Ring. As referências
