@@ -1,0 +1,36 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas.vassoura_curva": {
+   "loop": true,
+   "bones": {
+    "inclina": {
+     "rotation": [
+      0,
+      0,
+      "-variable.curva"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vassoura_montado": {
+   "loop": true,
+   "bones": {
+    "rightArm": {
+     "rotation": [
+      "-30.0 - this",
+      "-this",
+      "-14.0 - this"
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-30.0 - this",
+      "-this",
+      "14.0 - this"
+     ]
+    }
+   }
+  }
+ }
+}
