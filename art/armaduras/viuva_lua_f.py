@@ -1,7 +1,7 @@
 """Viúva da Lua, corte feminino: luto elegante. Vestido sereia preto com as fases da lua em prata descendo pela frente,
 coroa de meia-lua com agulhas, toucado preto em bico e véu longo de filó.
-A saia é justa até o joelho e abre em degraus; a prata é pintada pela posição no mundo, então continua de um degrau ao outro.
-Os ajudantes `mundo`, `trilho`, `lua` e `descola` servem aos outros conjuntos da lua."""
+A saia é justa até o joelho e abre em seis degraus; a prata é pintada pela posição no mundo, então continua de um
+degrau ao outro. Os ajudantes `mundo`, `trilho`, `lua`, `descola`, `flanco` e `lados` servem aos outros conjuntos."""
 import math
 from kit import *
 
@@ -13,7 +13,7 @@ MG, MGE = "343643", "262732"                                # manga
 # ---------------------------------------------------------------- ajudantes
 def mundo(x0, x1, y0, y1, base, arte, faces=("north",), z=None):
     """pinta `arte(x, y)` pela posição no mundo nas faces de frente/costas; None = usa a base; "" = furo.
-    `z` = (z0, z1) da caixa e a face `up` entra em `faces` para o desenho subir pelo degrau (só x)."""
+    A face `up` entra em `faces` para o desenho subir pelo degrau (só x)."""
     def t(f, u, v, W, H):
         if f in faces:
             if f == "up": x, y = x0 + (u + .5) / PPU, y1
@@ -104,17 +104,30 @@ def renda(f, u, v, W, H):
     return tom(c, .1) if (u + v) % 4 == 0 else c
 
 
-def filo(corte=None, sem=0):
-    """véu de filó: xadrez de 1 px (metade furo) com barra fechada; `corte(x_rel, y_rel)` de 0 a 1 recorta o contorno"""
+def malha(u, v):
+    """filó escuro com furos regulares em losango; None no furo"""
+    k = (u % 4, v % 4)
+    if k in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2)): return None
+    return hexc("34323c") if k in ((3, 2), (2, 3)) else hexc("232129")
+
+
+def veu(corte):
     def t(f, u, v, W, H):
-        if f in ("up", "down"): return None
-        if corte and not corte((u + .5) / W, (v + .5) / H, f): return None
-        borda = u < 1 or u >= W - 1 or v >= H - 1
-        if not borda and (u + v + sem) % 2: return None
-        if borda: return hexc("5b5964")
-        k = (u + sem) % 9
-        return hexc("5a5862") if k < 2 else hexc("2c2a32") if k in (5, 6) else hexc("403e48")
+        if f not in ("north", "south"): return None
+        d = corte((u + .5) / W, (v + .5) / H)
+        if d < 0: return None
+        if d < .5 or v >= H - 1: return hexc("3d3b45")
+        return malha(u, v)
     return t
+
+
+def luar(f, u, v, W, H):
+    """prata da coroa: clara em cima e na quina, manchada como pedra da lua"""
+    if f == "up" or v == 0: return hexc(PRC)
+    if f == "down": return hexc(PRE)
+    if u == 0: return hexc("c8cfdc")
+    if u == W - 1: return hexc(PRE)
+    return hexc("c8cfdc") if acaso("lr", u // 2, v // 2, W) > .66 else hexc(PR)
 
 
 # ---------------------------------------------------------------- desenhos de prata
@@ -135,37 +148,71 @@ def frente_corpete(x, y):
     if trilho(a, y, [(4.4, 16.0), (3.5, 14.3), (2.6, 13.6)], .25): return hexc(PRE)
 
 
-LUAS = ["  cccc  ",
-        " ccccdp ",
-        "ccccpppp",
-        "cdccpppp",
-        " ccdppp ",
-        "  pppp  ",
-        "        ",
-        "  cccc  ",
-        " cccccc ",
-        "ccc  ppp",
-        " c    p ",
-        "        ",
-        "  pppp  ",
-        " p    p "]
+# as três fases, um caractere por texel: C claro, P prata, B borda cinza
+CHEIA = ["  BBB  ",
+         " BCCCB ",
+         "BCCCPCB",
+         "BCPCCCB",
+         "BCCCPCB",
+         " BCCCB ",
+         "  BBB  "]
+CRESCENTE = ["  BBB  ",
+             " BCCCB ",
+             "BCCCCCB",
+             "BCB BCB",
+             "BB   BB"]
+FINA = ["  CCC  ",
+        " CC CC ",
+        "CC   CC",
+        "B     B"]
 
 
-def frente_saia(x, y):
+def quadril(x, y):
+    """um arabesco em cada quadril, longe das luas"""
     a = abs(x)
-    # as três fases, texel a texel (2 por px): cheia, crescente gordo e crescente fino
-    col, lin = int((x + 2) * PPU), int((12.5 - y) * PPU)
-    if 0 <= col < 8 and 0 <= lin < len(LUAS) and LUAS[lin][col] != " ": return hexc({"c": PRC, "p": PR, "d": PRE}[LUAS[lin][col]])
-    # um arabesco em cada quadril, longe das luas
-    if trilho(a, y, [(5.0, 12.4), (3.6, 11.7), (3.2, 10.4), (3.9, 9.6), (4.5, 10.2), (4.1, 10.8)], .26): return hexc(PRE)
-    if trilho(a, y, [(4.9, 8.6), (3.3, 7.7), (2.9, 6.4), (3.1, 5.6)], .24): return hexc(PRE)
+    if trilho(a, y, [(5.0, 12.4), (3.8, 11.7), (3.4, 10.5), (4.0, 9.7), (4.6, 10.2), (4.2, 10.8)], .26): return hexc(PRE)
+    if trilho(a, y, [(4.6, 8.4), (3.2, 7.4), (2.7, 6.2), (2.9, 5.4)], .24): return hexc(PRE)
 
 
-def barra_saia(x, y):
-    """as quatro curvas que se abrem pelos degraus"""
-    a = abs(x)
-    if trilho(a, y, [(.5, 5.6), (.7, 3.8), (1.4, 2.2), (2.9, .3)], .32): return hexc(PR)
-    if trilho(a, y, [(1.5, 5.4), (2.6, 3.4), (4.6, 1.8), (7.4, .9), (8.8, .5)], .34): return hexc(PRC if y > 3 else PR)
+def quadril_costas(x, y):
+    if trilho(abs(x), y, [(5.3, 11.6), (2.4, 10.4), (0, 10.1)], .28): return hexc(PRE)
+
+
+# curvas da barra: (distância do meio, altura), na frente e atrás; e a do flanco
+CURVAS = [[(.5, 3.9), (.9, 2.8), (1.8, 1.5), (3.4, .1)],
+          [(2.3, 6.2), (2.9, 4.4), (4.3, 2.8), (6.4, 1.5), (9.0, .8), (10.0, .5)]]
+CURVAS_LADO = [[(.8, 6.0), (1.8, 4.0), (3.4, 2.4), (5.6, 1.2), (8.6, .4)]]
+
+
+def cruza(curva, y):
+    """a distância do meio em que a curva passa na altura y"""
+    for (a0, y0), (a1, y1) in zip(curva, curva[1:]):
+        if y1 <= y <= y0: return a0 + (a1 - a0) * (y0 - y) / (y0 - y1)
+    return curva[0][0] if y > curva[0][1] else curva[-1][0]
+
+
+def degrau(x0, x1, y0, y1, z0, z1):
+    """degrau da barra: preto com a beira acesa e os fios de prata, que dobram pelo topo para não se partirem"""
+    base = preto(N, False)
+    def t(f, u, v, W, H):
+        if f == "down": return hexc(N2)
+        if f == "up":
+            a = abs(x0 + (u + .5) / PPU)
+            for k in CURVAS:
+                if y1 >= k[0][1]: continue
+                p, q = sorted((cruza(k, y1), cruza(k, y1 + .9)))
+                if p - .3 <= a <= q + .3: return hexc(PR)
+            return hexc("2b2a33")
+        y = y1 - (v + .5) / H * (y1 - y0)
+        if f in ("north", "south"):
+            a, curvas = abs(x1 - (u + .5) / PPU if f == "north" else x0 + (u + .5) / PPU), CURVAS
+        else:
+            a, curvas = abs(z0 + (u + .5) / PPU if f == "east" else z1 - (u + .5) / PPU), CURVAS_LADO
+        for k in curvas:
+            if trilho(a, y, k, .27): return hexc(PRC if y > 3 else PR)
+        if v == 0: return hexc("34333f")
+        return base(f, u, v, W, H)
+    return t
 
 
 def toucado(x, y):
@@ -175,83 +222,51 @@ def toucado(x, y):
     if y < 31.3 and abs(x) < meia + .5: return hexc(NL)
 
 
-def crescente(x, y, fora=(38.0, 5.8), dentro=(39.7, 5.0)):
-    return math.hypot(x, y - fora[0]) <= fora[1] and math.hypot(x, y - dentro[0]) > dentro[1]
-
-
-def coroa_lua(x0, x1, y0, y1):
-    """meia-lua grande: placa vazada; de lado, o fio das pontas continua visível"""
-    def t(f, u, v, W, H):
-        y = y1 - (v + .5) / PPU
-        if f in ("north", "south"):
-            x = x1 - (u + .5) / PPU if f == "north" else x0 + (u + .5) / PPU
-            if not crescente(x, y): return None
-            if not crescente(x, y + .55): return hexc(PRC)
-            if not crescente(x, y - .55) or not crescente(x * 1.14, y): return hexc(PRE)
-            return hexc(PRC) if acaso("cl", int(x * 2 + 40) // 2, int(y * 2) // 2) > .72 else hexc(PR)
-        if f in ("east", "west"): return hexc(PR) if 35.6 < y < 40.4 else None
-        return None
-    return t
-
-
-def agulhas(x0, x1, y0, y1):
-    """as agulhas de cristal no meio da meia-lua"""
-    pontas = ((0, 5.2, .7), (-1.45, 3.5, .5), (1.5, 3.8, .5), (-2.6, 2.2, .45), (2.6, 2.0, .45), (-.75, 2.2, .45), (.8, 2.0, .45))
-    def t(f, u, v, W, H):
-        if f not in ("north", "south"): return None
-        x = x1 - (u + .5) / PPU if f == "north" else x0 + (u + .5) / PPU
-        y = y1 - (v + .5) / PPU - y0
-        for px, alt, meia in pontas:
-            if abs(x - px) <= meia * min(1, (alt - y) / 1.6 + .25) and y <= alt:
-                return hexc(PRC) if y > alt - 1 or x < px - .1 else hexc(PRE) if x > px + .3 else hexc(PR)
-        if y < .8 and abs(x) < 3.2: return hexc(PR)
-        return None
-    return t
-
-
 def monta(A):
     c, p = A.caixa, A.par
 
-    # ---- elmo: toucado preto, meia-lua, agulhas e véu
+    # ---- elmo: toucado preto
     tc = preto("17161c", False)
     c("elmo", "head", (-4.9, 24.4, -5.0), (4.9, 32.9, -4.75), mundo(-4.9, 4.9, 24.4, 32.9, tc, toucado, ("north", "south")))
-    lateral = filo(None)
-    def lado_toucado(f, u, v, W, H):
-        if f in ("east", "west"):
-            s = u / W if f == "west" else 1 - (u + .5) / W
-            if v / H > .5 + .5 * min(1, max(u, W - 1 - u) / W) and 3 < u < W - 4: return None
-        return tc(f, u, v, W, H)
     p("elmo", "head", (-4.95, 26.0, -4.75), (-4.75, 32.9, 4.75), tc)
     p("elmo", "head", (-4.95, 24.3, -1.0), (-4.75, 26.0, 4.75), tc)
     c("elmo", "head", (-4.9, 24.0, 4.75), (4.9, 32.9, 4.95), tc)
     c("elmo", "head", (-4.75, 32.6, -4.75), (4.75, 32.9, 4.75), tc)
-    # aro da coroa e a meia-lua
-    c("elmo", "head", (-4.4, 32.9, -5.25), (4.4, 34.0, -4.5), prata_solida)
-    p("elmo", "head", (-4.9, 32.9, -4.5), (-4.2, 33.6, 3.0), prata_solida)
-    c("elmo", "head", (-5.8, 32.2, -5.15), (5.8, 42.0, -4.65), coroa_lua(-5.8, 5.8, 32.2, 42.0))
-    c("elmo", "head", (-4.0, 33.6, -5.55), (4.0, 39.0, -5.3), agulhas(-4.0, 4.0, 33.6, 39.0))
-    for x, h in ((-4.75, 2.8), (-1.2, 2.0)):
-        p("elmo", "head", (x - .3, 33.4, -4.3), (x + .3, 33.4 + h, -3.7), prata_solida)
-    p("elmo", "head", (-4.85, 33.4, -1.6), (-4.35, 35.0, -1.0), prata_solida)
-    # véu preso à cabeça: das têmporas até os ombros
-    p("elmo", "head", (-5.45, 22.6, 1.4), (-5.25, 33.0, 5.2), filo(None, 1))
-    c("elmo", "head", (-5.3, 29.0, 5.15), (5.3, 33.3, 5.35), filo(None, 0))
-    # a queda do véu ao lado do rosto, que é o que se vê de frente
-    def aba(f, u, v, W, H):
-        if f not in ("north", "south"): return None
-        fora = u if f == "north" else W - 1 - u
-        if fora > 1 + v * .22: return None
-        return filo(None, 1)(f, u, v, W, H)
-    p("elmo", "head", (-7.4, 21.4, 2.2), (-5.3, 32.0, 2.4), aba)
-    # véu longo nas costas: um pano trapezoidal que se afasta para baixo, mais duas abas
-    pv = [0, 29.0, 5.3]
-    def trap(sx, sy, f):
-        meia = 6.0 + (9.6 - 6.0) * min(1, sy * 1.5)
-        x = abs(sx - .5) * 19.2
-        return x <= meia and not (sy > .93 and x % 2.4 > 1.5)
-    c("elmo", "capa", (-9.6, 6.2, 5.3), (9.6, 29.2, 5.5), filo(trap, 0), [10, 0, 0], pv)
-    p("elmo", "capa", (-9.0, 8.4, 3.3), (-8.8, 23.4, 5.3), filo(None, 1), [10, 0, 0], pv)
-    p("elmo", "capa", (-8.8, 7.6, 4.9), (-6.0, 24.0, 5.1), filo(None, 1), [10, 0, 0], pv)
+    # tiara que dá a volta na cabeça, com pontas nas laterais e atrás
+    c("elmo", "head", (-5.1, 32.7, -5.45), (5.1, 33.9, -4.5), prata_solida)
+    p("elmo", "head", (-5.3, 32.75, -4.6), (-4.35, 33.75, 5.0), prata_solida)
+    c("elmo", "head", (-5.1, 32.7, 4.55), (5.1, 33.7, 5.35), prata_solida)
+    for x, z, h in ((-4.85, -2.6, 2.4), (-4.85, .4, 1.6), (-4.85, 3.4, 1.9), (-1.8, 4.9, 1.6)):
+        p("elmo", "head", (x - .45, 33.6, z - .45), (x + .45, 33.6 + h, z + .45), luar)
+        p("elmo", "head", (x - .22, 33.5 + h, z - .22), (x + .22, 34.3 + h, z + .22), luar)
+    # meia-lua em degraus: cada fileira é o trecho entre o arco de fora e o de dentro
+    for i in range(9):
+        y0, y1 = 33.6 + i * .9, 34.5 + i * .9
+        yc = (y0 + y1) / 2
+        fora = round(math.sqrt(max(0, 5.8 ** 2 - (yc - 38.0) ** 2)) * 2) / 2
+        dentro = min(round(math.sqrt(max(0, 5.0 ** 2 - (yc - 39.7) ** 2)) * 2) / 2, fora - 1.2)
+        z0, z1 = -5.2 + (i % 2) * .04, -3.95 - (i % 2) * .04
+        if dentro < .5: c("elmo", "head", (-fora, y0, z0), (fora, y1, z1), luar)
+        else: p("elmo", "head", (-fora, y0, z0), (-dentro, y1, z1), luar)
+    p("elmo", "head", (-4.7, 41.65, -4.95), (-3.7, 42.6, -4.2), luar)
+    # agulhas de cristal na frente da meia-lua
+    for x, h, w in ((0, 5.0, 1.2), (-1.55, 3.4, 1.0), (1.55, 3.7, 1.0), (-2.9, 2.2, .9), (2.9, 2.0, .9)):
+        c("elmo", "head", (x - w / 2, 33.7, -6.2), (x + w / 2, 33.7 + h, -5.15), luar)
+        c("elmo", "head", (x - w / 4, 33.6 + h, -5.95), (x + w / 4, 34.8 + h, -5.4), luar)
+
+    # ---- véu: nasce atrás da coroa e cai aberto para os lados
+    pv, tg = [0, 32.6, 5.4], math.tan(math.radians(7))
+    def contorno(sx, sy):
+        return 5.5 + 3.4 * sy - abs(sx - .5) * 17.8
+    p("elmo", "head", (-5.6, 25.0, 2.0), (-5.1, 33.0, 5.4), flanco(2.0, 5.4, 25.0, 33.0, lambda z, y: malha(int(z * 2 + 40), int(y * 2))))
+    c("elmo", "capa", (-8.9, 6.0, 5.4), (8.9, 32.6, 6.0), veu(contorno), [7, 0, 0], pv)
+    def queda(z, y):
+        atras = 5.6 + (32.6 - y) * tg
+        frente = 2.6 - (29 - y) * .05
+        if not frente <= z <= atras + .3 or (y < 8.5 and z < frente + 8.5 - y): return None
+        if z < frente + .5 or y < 7: return hexc("3d3b45")
+        return malha(int(z * 2 + 40), int(y * 2))
+    lados(A, "elmo", "capa", 5.85, 8.7, 6.5, 29.0, 1.4, 9.0, queda)
 
     # ---- peito: colo de tule, corpete justo, busto em coração, ombreiras curtas e manga
     c("peito", "body", (-4.3, 19.4, -2.32), (4.3, 24.3, 2.32), renda)
@@ -275,32 +290,22 @@ def monta(A):
         return tom(c_, -.3) if u in (0, W - 1) else tom(c_, .12) if u == 2 else c_
     p("peito", "rightArm", (-8.34, 14.0, -2.33), (-3.7, 24.3, 2.33), manga)
 
-    # ---- calça: meia preta, saia justa e a barra em degraus (y de cima, y de baixo, meia-largura, frente, costas)
+    # ---- calça: meia preta, saia justa até o joelho
     p("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), preto(N2, False))
     c("calca", "body", (-4.6, 11.6, -2.75), (4.6, 12.9, 2.75), preto(N, False))
-    degraus = [(13.0, 10.5, 5.25, 3.2, 3.35), (10.5, 8.0, 4.9, 3.1, 3.2), (8.0, 5.5, 4.55, 3.0, 3.1),
-               (5.6, 4.4, 5.25, 3.45, 3.8), (4.6, 3.4, 6.2, 3.95, 4.6), (3.6, 2.4, 7.3, 4.5, 5.5), (2.6, 1.3, 8.5, 5.1, 6.4), (1.5, .2, 9.7, 5.7, 7.3)]
-    for i, (y1, y0, m, fr, co) in enumerate(degraus):
-        arte = frente_saia if i < 3 else barra_saia
-        def costas(x, y, i=i):
-            if i >= 3: return barra_saia(x, y)
-            if trilho(abs(x), y, [(5.3, 11.6), (2.4, 10.4), (0, 10.1)], .28): return hexc(PRE)
+    for y1, y0, m, fr in ((13.0, 9.5, 5.25, 3.2), (9.5, 6.0, 4.75, 3.05)):
         for osso, x0, x1 in (("saia_r", -m, .08), ("saia_l", -.08, m)):
-            base = preto(N, i >= 2)
-            def com_faixa(f, u, v, W, H, base=base, i=i):
-                if i == 6 and f in ("east", "west") and v == 1: return hexc(PR)
-                return base(f, u, v, W, H)
-            t = mundo(x0, x1, y0, y1, com_faixa, arte, ("north",))
-            t = mundo(x0, x1, y0, y1, t, costas, ("south",))
-            if i >= 3:  # o desenho sobe pelo topo do degrau
-                t = mundo(x0, x1, y0, y1, t, lambda x, y: barra_saia(x, y + .2), ("up",))
-            c("calca", osso, (x0, y0, -fr), (x1, y1, co), t)
-    # quinas: um segundo degrau mais estreito e fundo arredonda a barra
-    for y1, y0, m, fr, co in ((3.0, 1.9, 6.2, 5.2, 6.6), (1.9, .2, 7.4, 6.4, 8.2)):
-        for osso, x0, x1 in (("saia_r", -m, .1), ("saia_l", -.1, m)):
-            t = mundo(x0, x1, y0, y1, preto(N), barra_saia, ("north", "south"))
-            t = mundo(x0, x1, y0, y1, t, lambda x, y: barra_saia(x, y + .2), ("up",))
-            c("calca", osso, (x0, y0 + .05, -fr), (x1, y1 - .05, co), t)
+            t = mundo(x0, x1, y0, y1, preto(N, False), quadril, ("north",))
+            c("calca", osso, (x0, y0, -fr), (x1, y1, fr), mundo(x0, x1, y0, y1, t, quadril_costas, ("south",)))
+    # sereia: seis degraus até 10 para os lados e quase 9 para a frente e para trás; duas caixas em cruz arredondam
+    for i, (y1, y0, m, fr) in enumerate(((6.0, 5.0, 5.2, 3.5), (5.0, 4.0, 5.9, 4.3), (4.0, 3.0, 6.8, 5.3), (3.0, 2.05, 7.9, 6.4), (2.05, 1.1, 9.0, 7.6), (1.1, .15, 10.0, 8.6))):
+        for mx, mz, d in ((m, fr * .72, 0), (m * .76, fr, .05)):
+            for osso, x0, x1 in (("saia_r", -mx, .08 + d), ("saia_l", -.08 - d, mx)):
+                c("calca", osso, (x0, y0 + d, -mz), (x1, y1 + d, mz + .3), degrau(x0, x1, y0 + d, y1 + d, -mz, mz + .3))
+    # as três luas, por cima do pano
+    cores = {"C": PRC, "P": PR, "B": PRE}
+    for arte, y0, y1, z in ((CHEIA, 9.1, 12.6, 3.2), (CRESCENTE, 6.3, 8.8, 3.05), (FINA, 4.1, 6.1, 4.35)):
+        c("calca", "saia_r", (-1.75, y0, -z - .3), (1.75, y1, -z), por(lambda *a: None, north=desenho(arte, cores)))
 
     # ---- botas: sapato preto com fivela de meia-lua
     p("bota", "rightLeg", (-4.35, .2, -2.55), (-.3, 5.0, 2.55), preto(N, False))
