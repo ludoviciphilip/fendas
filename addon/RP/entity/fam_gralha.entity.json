@@ -18,6 +18,7 @@
         "idle": "animation.fendas.fam_gralha.idle",
         "move": "animation.fendas.fam_gralha.move",
         "act": "animation.fendas.fam_gralha.act",
+        "queda": "animation.fendas.fam_gralha.queda",
         "estado": "controller.animation.fam_gralha.estado"
       },
       "scripts": {

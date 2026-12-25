@@ -18,6 +18,7 @@
         "idle": "animation.fendas.fam_vigia.idle",
         "move": "animation.fendas.fam_vigia.move",
         "act": "animation.fendas.fam_vigia.act",
+        "queda": "animation.fendas.fam_vigia.queda",
         "estado": "controller.animation.fam_vigia.estado"
       },
       "scripts": {

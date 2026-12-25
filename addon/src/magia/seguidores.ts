@@ -35,6 +35,13 @@ export function some(e: Entity | undefined) {
   }
 }
 
+/** caiu em luta: toca o clipe `queda` e some um segundo depois. Quem chama já o tirou da própria lista */
+export function tomba(e: Entity) {
+  if (!alive(e)) return some(e);
+  estado(e, 3);
+  system.runTimeout(() => some(e), 20);
+}
+
 /** o que sobrou de antes de reiniciar (ou perdeu o dono sem aviso) não está no registro */
 function varre(e: Entity) {
   try {
@@ -65,7 +72,7 @@ export function chaoEm(dim: Dimension, x: number, y: number, z: number): number 
   }
 }
 
-export function estado(e: Entity, n: 0 | 1 | 2) {
+export function estado(e: Entity, n: 0 | 1 | 2 | 3) {
   try {
     if (e.getProperty("fendas:estado") !== n) e.setProperty("fendas:estado", n);
   } catch (x) {

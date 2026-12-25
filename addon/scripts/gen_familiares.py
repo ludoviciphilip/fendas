@@ -11,7 +11,9 @@ ROOT = Path(os.environ.get("FENDAS_ADDON_ROOT", Path(__file__).resolve().parent.
 BP, RP = ROOT / "BP", ROOT / "RP"
 # id -> (vida, largura, altura da caixa). Caixa pequena: não rouba a mira nem o golpe
 SERES = {"fam_lobo": (30, .5, .6), "fam_lume": (20, .35, .35), "fam_vigia": (40, .5, .7), "fam_gralha": (20, .4, .4), "servo_ossos": (24, .5, 1.3)}
-CLIPES = ("idle", "move", "act")
+CLIPES = ("idle", "move", "act", "queda")
+# estado do script (fendas:estado) -> (estado do controlador, clipe). 3 = caído: toca a queda e o script remove
+ESTADOS = (("parado", "idle"), ("andando", "move"), ("agindo", "act"), ("caido", "queda"))
 
 
 def w(path, data):
@@ -23,7 +25,7 @@ for nome, (vida, larg, alt) in SERES.items():
     ident = f"fendas:{nome}"
     w(BP / "entities" / f"{nome}.json", {"format_version": "1.26.0", "minecraft:entity": {
         "description": {"identifier": ident, "is_spawnable": False, "is_summonable": True, "is_experimental": False,
-                        "properties": {"fendas:estado": {"type": "int", "range": [0, 2], "default": 0, "client_sync": True}}},
+                        "properties": {"fendas:estado": {"type": "int", "range": [0, 3], "default": 0, "client_sync": True}}},
         "components": {
             "minecraft:health": {"value": vida, "max": vida},
             "minecraft:collision_box": {"width": larg, "height": alt},
@@ -41,8 +43,8 @@ for nome, (vida, larg, alt) in SERES.items():
         "initial_state": "parado",
         "states": {
             estado: {"animations": [clip], "blend_transition": .15, "transitions": [
-                {outro: f"query.property('fendas:estado') == {i}"} for i, outro in enumerate(("parado", "andando", "agindo")) if outro != estado]}
-            for estado, clip in (("parado", "idle"), ("andando", "move"), ("agindo", "act"))}}}})
+                {outro: f"query.property('fendas:estado') == {i}"} for i, (outro, _) in enumerate(ESTADOS) if outro != estado]}
+            for estado, clip in ESTADOS}}}})
     w(RP / "render_controllers" / f"{nome}.rc.json", {"format_version": "1.8.0", "render_controllers": {
         f"controller.render.{nome}_{camada}": {"geometry": "Geometry.default", "materials": [{"*": f"Material.{mat}"}], "textures": [f"Texture.{mat}"]}
         for camada, mat in (("base", "default"), ("glow", "glow"))}})

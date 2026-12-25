@@ -15,6 +15,9 @@
             },
             {
               "agindo": "query.property('fendas:estado') == 2"
+            },
+            {
+              "caido": "query.property('fendas:estado') == 3"
             }
           ]
         },
@@ -29,6 +32,9 @@
             },
             {
               "agindo": "query.property('fendas:estado') == 2"
+            },
+            {
+              "caido": "query.property('fendas:estado') == 3"
             }
           ]
         },
@@ -43,6 +49,26 @@
             },
             {
               "andando": "query.property('fendas:estado') == 1"
+            },
+            {
+              "caido": "query.property('fendas:estado') == 3"
+            }
+          ]
+        },
+        "caido": {
+          "animations": [
+            "queda"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "parado": "query.property('fendas:estado') == 0"
+            },
+            {
+              "andando": "query.property('fendas:estado') == 1"
+            },
+            {
+              "agindo": "query.property('fendas:estado') == 2"
             }
           ]
         }

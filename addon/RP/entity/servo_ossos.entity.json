@@ -18,6 +18,7 @@
         "idle": "animation.fendas.servo_ossos.idle",
         "move": "animation.fendas.servo_ossos.move",
         "act": "animation.fendas.servo_ossos.act",
+        "queda": "animation.fendas.servo_ossos.queda",
         "estado": "controller.animation.servo_ossos.estado"
       },
       "scripts": {
