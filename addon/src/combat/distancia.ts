@@ -14,7 +14,7 @@ import { playAct } from "./anim";
 import { addPostureExt, hurtHooks } from "./combat";
 import { mao } from "./golpes";
 import { aimDir, lockTarget } from "./lockon";
-import { exhausted, getRT, spendSt } from "./state";
+import { exhausted, getRT, spendSt, naVassoura } from "./state";
 import { TIROS, Tiro, danoFlecha, maoQuente, mirando } from "./tiro_dados";
 
 const FOGO: RGBA = [1, 0.72, 0.3, 1];
@@ -234,7 +234,7 @@ const quando = (t: number, f: () => void) => void (t > 0 ? system.runTimeout(f, 
 /** puxa o gatilho; devolve true se saiu tiro */
 export function dispara(p: Player, id: string): boolean {
   const T = TIROS[id];
-  if (!T?.municao || now() < (proximo.get(p.id) ?? 0) || now() < getRT(p).livreEm) return false;
+  if (!T?.municao || naVassoura(p) || now() < (proximo.get(p.id) ?? 0) || now() < getRT(p).livreEm) return false;
   if (exhausted(p)) {
     aviso(p, "§cSem fôlego!");
     return false;

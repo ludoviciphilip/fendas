@@ -24,7 +24,7 @@ import {
   sub,
   up,
 } from "../core/util";
-import { getRT, maxMp, maxSt, spendMp, spendSt, total } from "../combat/state";
+import { getRT, maxMp, maxSt, spendMp, spendSt, total, naVassoura } from "../combat/state";
 import { addPostureExt, aoEsquivar, getMarks, hurtHooks } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
@@ -1297,7 +1297,7 @@ const P = () => curPower;
 export const potencia = P;
 export function castSelected(p: Player) {
   const hs = handSet(p);
-  if (!hs) return;
+  if (!hs || naVassoura(p)) return;
   // transformado, o Emblema volta à forma de gente (o intervalo evita que o mesmo clique entre e saia)
   const forma = formaDe(p);
   if (forma) {
