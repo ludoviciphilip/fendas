@@ -15,9 +15,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from estr_comum import AIR, ROOT, VIL, Build, andar, checar_peca, finalizar, girar
 
-W, H, D = 96, 66, 88
-P = 14                                  # piso do pátio
-CX, CZ = 48, 44                         # célula do centro do sítio (x, z do arquivo)
+W, H, D = 96, 74, 88                    # W = largura do desenho original
+MG, MD = 24, 6                          # margens: esquerda (agulhas e pontes) e direita (rocha da ruína)
+GW = W + MG + MD                        # largura da grade no arquivo
+U0 = W + MD - 1                         # x do arquivo = U0 - u
+P = 19                                  # piso do pátio
+CX, CZ = GW // 2, 44                    # célula do centro do sítio (x, z do arquivo)
 
 LADO = {"L": "e", "R": "w", "F": "n", "B": "s"}
 CARD = {"L": "east", "R": "west", "F": "north", "B": "south"}
@@ -33,17 +36,19 @@ LUZ = "shroomlight"
 
 class Mundo:
     def __init__(self):
-        self.g = Build("academia", W, H, D)
+        self.g = Build("academia", GW, H, D)
         self.r = random.Random(1518)
         self.soltos = set()      # blocos que flutuam de propósito (anel, destroços)
         self.marcos = []         # (tipo, u, y, v, extra)
+        self.rocha = set()       # (u, y, v) do penhasco
+        self.oco = set()         # (x, y, z) do miolo vazio do rochedo
 
     # ---------- primitivas em (u, y, v) ----------
     def x(self, u):
-        return W - 1 - u
+        return U0 - u
 
     def ok(self, u, y, v):
-        return 0 <= u < W and 0 <= y < H and 0 <= v < D
+        return -MG <= u < W + MD and 0 <= y < H and 0 <= v < D
 
     def set(self, u, y, v, b, **st):
         if not self.ok(u, y, v):
@@ -124,32 +129,285 @@ def ruido(a, b, s, k=0):
     return (h(i, j) * (1 - fx) + h(i + 1, j) * fx) * (1 - fy) + (h(i, j + 1) * (1 - fx) + h(i + 1, j + 1) * fx) * fy
 
 
+def borda(u, v):
+    """distância com sinal até a beira do platô (negativa = dentro)"""
+    s = 1e9
+    for poly in (PRINCIPAL, RUINA):
+        d = dist_poly(u, v, poly)
+        if d == 0:
+            d = -1e9
+            for i in range(len(poly)):
+                (ax, ay), (bx, by) = poly[i], poly[(i + 1) % len(poly)]
+                dx, dy = bx - ax, by - ay
+                t = max(0, min(1, ((u - ax) * dx + (v - ay) * dy) / (dx * dx + dy * dy)))
+                d = max(d, -math.hypot(u - ax - t * dx, v - ay - t * dy))
+        s = min(s, d)
+    return s
+
+
+# (altura, quanto a rocha sai da beira): pé aberto, garganta funda no meio, borda saliente no alto
+PERFIL = ((0, 3.5), (2, 2.0), (4, -1.5), (6, -3.2), (8, -1.0), (9, 2.2), (10, 2.0), (12, -3.6), (14, -3.8),
+          (15.5, 1.4), (17, 2.4), (30, 1.6))
+# fendas verticais fundas e esporões grandes, em (u, v, raio, força): é o que quebra a silhueta de longe
+TALHOS = ((27, 14, 5, -7), (44, 11, 4, -6), (66, 24, 4, -5), (83, 23, 4.5, -7), (97, 46, 6, -8), (97, 70, 5, -7),
+          (1, 74, 6, -5), (58, 87, 6, -5),
+          (8, 22, 5, 3), (36, 12, 5, 4), (55, 11, 4, 3), (74, 24, 5, 5), (93, 27, 5, 4), (99, 58, 6, 5), (97, 83, 6, 4))
+
+
+def perfil(y):
+    for (a, va), (b, vb) in zip(PERFIL, PERFIL[1:]):
+        if y <= b:
+            return va + (vb - va) * max(0, y - a) / (b - a)
+    return PERFIL[-1][1]
+
+
+def pedra(u, y, v, fundo=False):
+    """estratos escuros e claros alternados, com divisas onduladas; reentrância = pedra escura (sombra)"""
+    yy = y + (ruido(u, v, 9, 31) - .5) * 3 + (ruido(u + v, y, 3, 32) - .5) * 1.4
+    k = ruido(u + y * .7, v - y * .7, 3, 33)
+    if fundo or yy < 4:
+        return "blackstone" if k < .42 else "cobbled_deepslate" if k > .68 else "deepslate"
+    if yy < 7:
+        return "tuff" if k > .42 else "deepslate"
+    if yy < 8.5:
+        return "cobbled_deepslate"
+    if yy < 11:
+        return "andesite" if k > .6 else "stone" if k > .4 else "tuff"
+    if yy < 13.5:
+        return "deepslate" if k < .5 else "cobbled_deepslate" if k < .7 else "tuff"
+    if yy < 15:
+        return "blackstone" if k < .4 else "deepslate"
+    return "stone" if k > .58 else "andesite" if k > .42 else "mossy_cobblestone" if k < .3 else "tuff"
+
+
+def rochar(m, u, y, v, b=None):
+    m.set(u, y, v, b or pedra(u, y, v, borda(u, v) < -1.6 and y < P - 2))
+    m.rocha.add((u, y, v))
+
+
 def penhasco(m):
-    for u in range(W):
+    for u in range(-6, W + MD):
         for v in range(D):
-            d = min(dist_poly(u, v, PRINCIPAL), dist_poly(u, v, RUINA))
-            if d == 0:
-                h = P
+            s = borda(u, v)
+            if s > 12:
+                continue
+            big = (ruido(u, v, 10, 1) - .5) * 7          # contrafortes
+            med = (ruido(u, v, 3, 2) - .5) * 2.5
+            fenda = -3 if ruido(u, v, 3.2, 9) < .22 else 0
+            talho = sum(f * max(0, 1 - (math.hypot(u - a, v - b) / r) ** 2) for a, b, r, f in TALHOS)
+            for y in range(P + 1):
+                if y == P:
+                    ok = s <= 0
+                else:
+                    off = (perfil(y + (ruido(u, v, 11, 11) - .5) * 4) + big + med + fenda + talho
+                           + (ruido(u - v, y * 1.7, 4, 6) - .5) * 2.5)
+                    if u < 3 and 14 < v < 62:            # sob as pontes da esquerda o vão é aberto
+                        off = min(off, -.5)
+                    ok = s <= off or (y >= P - 2 and s <= 0)
+                if ok and s > 0 and 62 < u < 68 and 24 < v < 86 and y > 1 + int(ruido(u, v, 3, 3) * 4):
+                    ok = False                             # a fenda entre a escola e a ruína
+                if ok:
+                    rochar(m, u, y, v)
+            # cocurutos de rocha passando do nível do pátio, só por fora: quebram a linha reta do topo
+            if s > .6 and m.get(u, P - 1, v) not in (None, "air") and not (62 < u < 68):
+                alto = max((c[3] * max(0, 1 - math.hypot(u - c[0], v - c[1]) / (c[2] + 1.5))) for c in TALHOS)
+                for y in range(P, P + int(alto * (.6 + ruido(u, v, 2, 41) * .9))):
+                    rochar(m, u, y, v)
+
+
+# ====================================================================== agulhas e pontes em arco
+AGULHAS = ((-16, 18, P + 15, 11), (-16, 58, P + 23, 13))      # (u, v, topo da torre, telhado)
+RAIOS = ((0, 7.0), (3, 4.8), (7, 3.6), (10, 5.2), (12, 3.6), (15, 4.4), (P - 2, 5.6), (P, 6.2))
+
+
+def agulhas(m):
+    for cu, cv, topo, tel in AGULHAS:
+        for y in range(P + 1):
+            for (a, ra), (b, rb) in zip(RAIOS, RAIOS[1:]):
+                if y <= b:
+                    r = ra + (rb - ra) * (y - a) / (b - a)
+                    break
+            for u, v, d in disco(cu, cv, 9):
+                if d <= r + (ruido(u + y * .5, v, 2.5, 51) - .5) * (2.6 if y < P - 1 else 0):
+                    rochar(m, u, y, v)
+        for u, v, d in disco(cu, cv, 6):
+            m.set(u, P, v, "polished_tuff" if d > 4.6 else "stone_bricks")
+            if d > 5.2:
+                m.set(u, P + 1, v, "stone_brick_wall")
+        torre(m, cu, cv, topo, 3, tel)
+    m.marco("mirante", -12, P + 1, 18)
+
+
+def arco(m, eixo, a, b, c, y, flecha):
+    """ponte de pedra em arco: corre em `eixo` de a até b (apoios), centrada em c; passagem de 3, guarda-corpo nos lados"""
+    pos = (lambda i, k: (i, c + k)) if eixo == "u" else (lambda i, k: (c + k, i))
+    for i in range(a, b + 1):
+        e = min(1, abs(2 * (i - a) / (b - a) - 1))
+        q = 1 + int(round(flecha * (1 - math.sqrt(1 - e * e * .97))))
+        for k in range(-2, 3):
+            u, v = pos(i, k)
+            face = abs(k) == 2
+            m.set(u, y, v, "polished_andesite" if face else {"stone_bricks": 75, "cracked_stone_bricks": 10, "andesite": 15})
+            for j in range(1, q + 1):
+                if y - j < 0:
+                    break
+                # aduelas claras na borda de baixo: o desenho do arco lê de longe
+                m.set(u, y - j, v, ("smooth_stone" if j >= q - 1 else "stone_bricks") if face
+                      else {"tuff_bricks": 70, "stone_bricks": 30})
+            if face:
+                m.set(u, y + 1, v, "stone_brick_wall")
+                if (i - a) % 5 == 2:
+                    m.set(u, y + 2, v, "stone_brick_wall")
+                    m.lantern(u, y + 3, v)
             else:
-                # contrafortes: colunas salientes que descem pouco, entre fendas que caem na vertical
-                crista = ruido(u, v, 4, 1)
-                h = int(P - 1 - d * (1.2 if crista > .55 else 4.5) - ruido(u, v, 2, 2) * 3)
-                if 62 < u < 68 and 24 < v < 86:
-                    h = min(h, 1 + int(ruido(u, v, 3, 3) * 4))      # a fenda entre a escola e a ruína
-            for y in range(0, max(h, -1) + 1):
-                # veios verticais: a face do rochedo lê como colunas, não como chuvisco
-                k = ruido(u * 2.1, v * 2.1, 3, 5) + ruido(y, u + v, 4, 6) * .4
-                b = "blackstone" if k < .45 else "cobbled_deepslate" if k > 1.0 else "deepslate"
-                if y == h and d > 0 and ruido(u, v, 3, 7) > .72:
-                    b = "moss_block"
-                m.set(u, y, v, b)
+                m.ar(u, y + 1, v, u, y + 4, v)
+    for i in (a + (b - a) // 2, ):                         # lampiões sob a chave do arco: o vão lê de noite
+        for k in (-2, 2):
+            u, v = pos(i, k)
+            q = 1
+            if m.get(u, y - q - 1, v) in (None, "air"):
+                m.lantern(u, y - q - 1, v, True)
+    for i in (a, b):                                       # contrafortes nos apoios
+        for k in (-3, 3):
+            u, v = pos(i, k)
+            for j in range(max(0, y - flecha - 2), y + 2):
+                m.set(u, j, v, "deepslate_tiles" if j < y else "polished_deepslate")
+            m.set(u, y + 2, v, "stone_brick_wall")
+            m.lantern(u, y + 3, v)
+
+
+def pontes_arco(m):
+    arco(m, "u", -11, 3, 18, P, 12)             # agulha da frente -> alto da escadaria (a pé), à vista de quem chega
+    for u in range(4, 11):                      # patamar até a escada
+        for v in range(16, 21):
+            for y in range(P - 5 + abs(v - 18), P + 1):
+                m.set(u, y, v, "stone_bricks" if y == P else {"tuff_bricks": 60, "deepslate_bricks": 40})
+            if 17 <= v <= 19:
+                m.ar(u, P + 1, v, u, P + 4, v)
+            elif u < 8:
+                m.set(u, P + 1, v, "stone_brick_wall")
+    arco(m, "u", -13, 8, 58, P + 11, 10)        # agulha de trás -> observatório
+    arco(m, "v", 21, 38, -16, P + 9, 8)         # entre as duas agulhas: dois arcos e um pilar no meio
+    arco(m, "v", 38, 55, -16, P + 9, 8)
+    for u in range(-18, -13):
+        for v in range(36, 41):
+            for y in range(P + 9):
+                canto = abs(u + 16) == 2 and abs(v - 38) == 2
+                if y < 4 or not canto:
+                    rochar(m, u, y, v) if y < 4 else m.set(u, y, v, {"tuff_bricks": 60, "deepslate_bricks": 40})
+    for du, dv, cu, cv, y in ((0, 1, 9, 58, P + 11), (0, 1, -13, 58, P + 11), (1, 0, -16, 21, P + 9), (1, 0, -16, 55, P + 9)):
+        for k in (-1, 0, 1):                    # portas fechadas nas cabeceiras
+            for j in (1, 2, 3):
+                m.set(cu + k * du, y + j, cv + k * dv, "dark_oak_planks" if k == 0 and j < 3 else "polished_blackstone_bricks")
+
+
+# ====================================================================== acabamento do rochedo
+def rocha_viva(m, u, y, v):
+    return (u, y, v) in m.rocha and m.get(u, y, v) not in (None, "air")
+
+
+def soltar_blocos(m):
+    """o ruído do rochedo pode deixar caroços sem ligação: somem"""
+    cheios = {p for p, (n, _) in m.g.b.items() if n != AIR}
+    visto = {p for p in cheios if p[1] == 0}
+    fila = list(visto)
+    while fila:
+        x, y, z = fila.pop()
+        for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
+            if q in cheios and q not in visto:
+                visto.add(q)
+                fila.append(q)
+    for u, y, v in list(m.rocha):
+        q = (m.x(u), y, v)
+        if q in cheios and q not in visto:
+            del m.g.b[q]
+            m.oco.add(q)
+            m.rocha.discard((u, y, v))
+
+
+def enfeitar_rocha(m):
+    """pontas penduradas, raízes, musgo e neve; só ocupa célula que ninguém desenhou"""
+    r = random.Random(203)
+    livre = lambda u, y, v: m.ok(u, y, v) and m.get(u, y, v) is None
+    rocha = sorted(m.rocha)
+    # pontas sob as saliências, mais longas onde o ruído manda (saem em grupos)
+    for u, y, v in rocha:
+        if not (4 <= y <= P - 1 and rocha_viva(m, u, y, v) and livre(u, y - 1, v)):
+            continue
+        g = ruido(u, v, 3.5, 61)
+        if g < .5 or r.random() > .3:
+            continue
+        n = r.randint(2, 4) + int((g - .5) * 14)
+        for k in range(1, n + 1):
+            if y - k < 2 or not livre(u, y - k, v):
+                break
+            rochar(m, u, y - k, v)
+            if k <= n // 2:                                 # ponta grossa em cima, fina embaixo
+                for a, b in ((1, 0), (0, 1), (-1, 0)):
+                    if livre(u + a, y - k, v + b) and r.random() < .5:
+                        rochar(m, u + a, y - k, v + b)
+    # raízes em tufos, tortas, saindo de debaixo da borda
+    cand = []
+    for u, y, v in rocha:
+        if y in (P - 2, P - 3) and rocha_viva(m, u, y, v):
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if livre(u + a, y, v + b):
+                    cand.append((u + a, y, v + b, a, b))
+    r.shuffle(cand)
+    feitas = []
+    for u, y, v, a, b in cand:
+        if len(feitas) >= 20:
+            break
+        if any(math.hypot(u - c, v - d) < 9 for c, d in feitas) or not livre(u, y, v):
+            continue
+        feitas.append((u, v))
+        for fio in (-1, 0, 1):
+            p = [u + abs(b) * fio, y - abs(fio), v + abs(a) * fio]
+            if not livre(*p) or not (rocha_viva(m, p[0] - a, p[1], p[2] - b) or fio):
+                continue
+            for k in range(r.randint(3, 7) + (3 if fio == 0 else 0)):
+                m.set(*p, "mangrove_roots" if k > 2 else "dark_oak_wood")
+                fim = p
+                prox = [p[0], p[1] - 1, p[2]]
+                if r.random() < .3:                          # entorta para o lado (ligado por face)
+                    lado = [p[0] + abs(b) * r.choice((-1, 1)), p[1], p[2] + abs(a) * r.choice((-1, 1))]
+                    if livre(*lado):
+                        m.set(*lado, "mangrove_roots")
+                        prox = [lado[0], lado[1] - 1, lado[2]]
+                if prox[1] < 2 or not livre(*prox):
+                    break
+                p = prox
+            if livre(fim[0], fim[1] - 1, fim[2]):
+                m.set(fim[0], fim[1] - 1, fim[2], "hanging_roots")
+    # musgo e neve nos patamares (fora do platô): manchas largas, não salpicos
+    for u, y, v in sorted(m.rocha):
+        if not (3 <= y < P and rocha_viva(m, u, y, v) and livre(u, y + 1, v)) or borda(u, v) <= -1:
+            continue
+        q = ruido(u, v, 8, 7)
+        if y >= 13 and q > .64:
+            m.set(u, y, v, "snow")
+        elif q < .42:
+            m.set(u, y, v, "moss_block")
+        if y >= 9 and q > .56 and ruido(u, v, 2, 8) > .45 and livre(u, y + 1, v):
+            m.set(u, y + 1, v, "snow_layer", height=0, covered_bit=False)
+
+
+def ocar(m):
+    """o miolo do rochedo, que ninguém vê, vira vazio (casca de 3): menos blocos para assentar"""
+    s = {p for p in m.rocha if m.get(*p) not in (None, "air")}
+    a = {(u, y, v) for u, y, v in s if 1 <= y <= P - 3 and all((u + k, y, v) in s for k in (-3, -2, -1, 1, 2, 3))}
+    b = {(u, y, v) for u, y, v in a if all((u, y, v + k) in a for k in (-3, -2, -1, 1, 2, 3))}
+    for u, y, v in b:
+        if all((u, y + k, v) in s for k in (-2, -1, 1, 2)):
+            m.set(u, y, v, "air")
+            m.oco.add((m.x(u), y, v))
 
 
 def pinheiro(m, u, v, alt):
     base = 0
     while m.get(u, base, v) not in (None, "air"):
         base += 1
-    if base > 11 or base + alt + 2 >= H:
+    if base > P - 4 or base + alt + 2 >= H or any(m.get(u, y, v) is not None for y in range(base, base + alt + 3)):
         return
     for y in range(base, base + alt):
         m.set(u, y, v, "spruce_log", pillar_axis="y")
@@ -166,12 +424,12 @@ def pinheiro(m, u, v, alt):
 def mata(m):
     r = random.Random(77)
     feitos = []
-    for _ in range(900):
+    for _ in range(2400):
         u, v = r.randrange(2, W - 2), r.randrange(3, D - 2)
         d = min(dist_poly(u, v, PRINCIPAL), dist_poly(u, v, RUINA))
-        if not .5 < d < 6 or (v < 22 and u < 56) or (58 <= u <= 70 and 28 <= v <= 37) or (u > 70 and v < 30 and 72 < u < 92):
+        if not .5 < d < 10 or (v < 22 and u < 56) or (58 <= u <= 70 and 28 <= v <= 37) or (u > 70 and v < 30 and 72 < u < 92):
             continue
-        if any(math.hypot(u - a, v - b) < 4.5 for a, b in feitos):
+        if any(math.hypot(u - a, v - b) < 3.8 for a, b in feitos):
             continue
         feitos.append((u, v))
         pinheiro(m, u, v, r.randint(6, 11))
@@ -899,12 +1157,12 @@ def ruina(m):
         ruina_parede(m, u, 39, 4)
         ruina_parede(m, u, 49, 5)
         ruina_parede(m, u, 77, 8)
-        ruina_parede(m, u, FUNDO, 13)
+        ruina_parede(m, u, FUNDO, 13 if u >= 84 else 6)
     for v in range(28, FUNDO + 1):
         ruina_parede(m, RU0, v, 5 + 4 * (v > 60) + 4 * (v > 76))
         ruina_parede(m, RU1, v, 5 + 5 * (v > 60) + 3 * (v > 76))
     # pináculos quebrados (a silhueta da concept): finos, subindo do fundo
-    for cu, cv, h, lg in ((68, 77, 17, 1), (94, 77, 20, 1), (70, FUNDO, 27, 1), (94, FUNDO, 30, 1), (81, FUNDO, 31, 0), (75, FUNDO, 21, 0), (88, FUNDO, 25, 1), (95, 61, 17, 0), (68, 49, 10, 0), (94, 28, 14, 0), (68, 28, 10, 0)):
+    for cu, cv, h, lg in ((68, 77, 11, 1), (94, 77, 20, 1), (70, FUNDO, 11, 1), (94, FUNDO, 30, 1), (81, FUNDO, 19, 0), (75, FUNDO, 10, 0), (88, FUNDO, 25, 1), (95, 61, 17, 0), (68, 49, 8, 0), (94, 28, 14, 0), (68, 28, 9, 0)):
         for du in range(-lg, lg + 1):
             topo = P + h - abs(du) * 5
             for y in range(P + 1, topo + 1):
@@ -913,7 +1171,7 @@ def ruina(m):
         for y in range(P + h + 1, P + h + 4):
             m.set(cu, y, cv, "deepslate_brick_wall")
     for u in range(75, 88):                                   # empena do fundo com rosácea
-        for y in range(P + 11, P + 28 - int(abs(u - 81) * 2)):
+        for y in range(P + 11, P + 24 - int(abs(u - 81) * 1.6)):
             d = math.hypot(u - 81, y - (P + 18))
             if 3.4 < d <= 4.6:
                 m.set(u, y, FUNDO, "polished_blackstone_bricks")
@@ -1065,9 +1323,9 @@ def anel(m):
 
 # ====================================================================== luz, ar, montagem
 OPACO_NAO = ("air", "glass", "fence", "wall", "slab", "stairs", "lantern", "chain", "carpet", "candle", "trapdoor", "fern", "grass", "bed",
-             "allium", "orchid", "azalea", "poppy", "bluet", "cornflower", "campfire", "chest", "pressure", "lectern", "cauldron", "composter", "brewing", "enchanting", "cluster", "water")
+             "allium", "orchid", "azalea", "poppy", "bluet", "cornflower", "hanging_roots", "snow_layer", "campfire", "chest", "pressure", "lectern", "cauldron", "composter", "brewing", "enchanting", "cluster", "water")
 EMITE = {"lantern": 15, "shroomlight": 15, "campfire": 15, "crying_obsidian": 10, "amethyst_cluster": 5, "ochre_froglight": 15}
-ATRAVESSA = ("carpet", "button", "short_grass", "fern", "allium", "orchid", "azalea", "poppy", "bluet", "cornflower", "candle", "ladder", "pressure")
+ATRAVESSA = ("hanging_roots", "carpet", "button", "short_grass", "fern", "allium", "orchid", "azalea", "poppy", "bluet", "cornflower", "candle", "ladder", "pressure")
 
 
 def opaco(n):
@@ -1100,14 +1358,14 @@ def espalha(luz, solido, fontes):
                 continue
             x, y, z = p
             for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
-                if q not in solido and luz.get(q, 0) < l - 1 and 0 <= q[0] < W and 0 <= q[1] < H and 0 <= q[2] < D:
+                if q not in solido and luz.get(q, 0) < l - 1 and 0 <= q[0] < GW and 0 <= q[1] < H and 0 <= q[2] < D:
                     luz[q] = l - 1
                     fila[l - 1].append(q)
 
 
 def na_ruina(x, z):
     """(coordenadas do arquivo) dentro da ala em ruínas"""
-    u = W - 1 - x
+    u = U0 - x
     return u >= RU0 and 27 <= z <= FUNDO
 
 
@@ -1132,7 +1390,7 @@ def iluminar(m, alcanca):
     espalha(luz, solido, fontes)
     extras = []
     # degraus e lajes também são caminho: entra tudo o que se alcança a pé
-    alvos = [p for p in set(pisaveis(g)) | {p for p in alcanca if p[1] > 1} if not na_ruina(p[0], p[2])]
+    alvos = [p for p in set(pisaveis(g)) | {p for p in alcanca if p[1] > 1} if not na_ruina(p[0], p[2]) and p not in m.oco]
     for minimo, lista in ((8, sorted(p for p in alvos if p in alcanca)), (1, sorted(alvos))):
         for p in lista:
             if luz.get(p, 0) >= minimo:
@@ -1171,7 +1429,7 @@ def podar_ruina(m):
 def limpar(m):
     """ar explícito sobre o desenho (e 2 blocos em volta): o terreno natural não atravessa as salas"""
     cols = {(x, z) for (x, y, z) in m.g.b}
-    cols |= {(x + a, z + b) for x, z in cols for a in range(-2, 3) for b in range(-2, 3) if 0 <= x + a < W and 0 <= z + b < D}
+    cols |= {(x + a, z + b) for x, z in cols for a in range(-2, 3) for b in range(-2, 3) if 0 <= x + a < GW and 0 <= z + b < D}
     for x, z in cols:
         for y in range(1, H):
             if (x, y, z) not in m.g.b:
@@ -1182,7 +1440,6 @@ def limpar(m):
 def mundo():
     m = Mundo()
     penhasco(m)
-    fendas_rochedo(m)
     patio(m)
     portaria(m)
     salao(m)
@@ -1199,14 +1456,20 @@ def mundo():
     ponte(m, (25, 67), (31, 80), P + 22)
     ponte(m, (41, 83), (56, 83), P + 17)
     ponte(m, (57, 81), (63, 63), P + 9)
+    agulhas(m)
     ponte_quebrada(m)
     escadaria(m)
     ruina(m)
     parapeito(m)
+    pontes_arco(m)
     anel(m)
+    soltar_blocos(m)
+    enfeitar_rocha(m)
     mata(m)
     m.marco("npc", 15, P + 1, 22, "porteiro")
     podar_ruina(m)
+    ocar(m)
+    soltar_blocos(m)        # ilhas que o vazio deixou dentro do miolo
     finalizar(m.g)
     limpar(m)
     # quem anda a pé, do começo da escada
@@ -1229,10 +1492,10 @@ PASSO = 32
 
 
 def pecas_grade():
-    for i, x0 in enumerate(range(0, W, PASSO)):
+    for i, x0 in enumerate(range(0, GW, PASSO)):
         for j, y0 in enumerate(range(0, H, PASSO)):
             for k, z0 in enumerate(range(0, D, PASSO)):
-                yield f"academia_{i}_{j}_{k}", x0, y0, z0, min(PASSO, W - x0), min(PASSO, H - y0), min(PASSO, D - z0)
+                yield f"academia_{i}_{j}_{k}", x0, y0, z0, min(PASSO, GW - x0), min(PASSO, H - y0), min(PASSO, D - z0)
 
 
 @lru_cache(maxsize=None)
@@ -1285,7 +1548,7 @@ def exportar():
         if y0:
             e["dy"] = y0
         lay.append(e)
-    layout = {"footprint": 58, "ground": [{"block": "minecraft:grass_block", "weight": 1}], "paths": [], "buildings": [], "props": lay}
+    layout = {"footprint": 62, "ground": [{"block": "minecraft:grass_block", "weight": 1}], "paths": [], "buildings": [], "props": lay}
     (VIL / "academia_layout.json").write_text(json.dumps(layout, indent=1) + "\n")
 
     de = lambda t: [(rel(m, u, y, v), e) for tt, u, y, v, e in m.marcos if tt == t]
@@ -1294,7 +1557,7 @@ def exportar():
     (VIL / "academia_marcos.json").write_text(json.dumps(marcos, indent=1) + "\n")
 
     dados = {
-        "tamanho": [W, H, D], "piso": P,
+        "tamanho": [GW, H, D], "piso": P,
         "entrada": de("entrance")[0][0],
         "npcs": {e: p for p, e in de("npc")},
         "guardas": [e for _, e in de("guard")],
@@ -1327,7 +1590,7 @@ def exportar():
                 fila.append(q)
     soltos = {(m.x(u), y, v) for u, y, v in m.soltos}
     ruins = sorted(cheios - visto - soltos)
-    print("blocos soltos:", len(ruins), [(W - 1 - x, y, z, m.g.b[x, y, z][0][10:]) for x, y, z in ruins[:12]])
+    print("blocos soltos:", len(ruins), [(U0 - x, y, z, m.g.b[x, y, z][0][10:]) for x, y, z in ruins[:12]])
     erros += len(ruins)
 
     # apoios (lanternas, tapetes, cristais) conferidos no sítio montado, sem as emendas das peças
@@ -1337,7 +1600,7 @@ def exportar():
     rot = []
     for f in range(4):
         w, d, g = girar(m.g, f)
-        pos = [lambda x, z: (x, z), lambda x, z: (z, W - 1 - x), lambda x, z: (W - 1 - x, D - 1 - z), lambda x, z: (D - 1 - z, x)][f]
+        pos = [lambda x, z: (x, z), lambda x, z: (z, GW - 1 - x), lambda x, z: (GW - 1 - x, D - 1 - z), lambda x, z: (D - 1 - z, x)][f]
         def em(u, y, v):
             x, z = pos(m.x(u), v)
             return x, y, z
@@ -1346,7 +1609,7 @@ def exportar():
         falta = []
         for t, u, y, v, e in m.marcos:
             x, yy, z = em(u, y, v)
-            if t in ("npc", "guard", "andar2", "passagem", "centro"):
+            if t in ("npc", "guard", "andar2", "passagem", "centro", "mirante"):
                 if (x, float(yy), z) not in alc:
                     falta.append((t, e, u, y, v))
                 elif any(g.get((x, yy + k, z), (AIR,))[0] != AIR and "carpet" not in g[x, yy + k, z][0] for k in (0, 1)):
@@ -1366,11 +1629,11 @@ def exportar():
     erros += len(ocup)
     vazio = [(u, v) for u in range(TU - 2, TU + 3) for v in range(TV - 2, TV + 3) for y in range(TOPO + 1, TOPO + 6) if m.get(u, y, v) != "air"]
     print("vazio 5x5 do observatório: ocupados", len(vazio))
-    print("chão escuro na área pacífica:", len(m.escuros), "| caminho com luz < 8:", len(m.fracos), [(W - 1 - x, y, z) for x, y, z in m.fracos[:8]])
+    print("chão escuro na área pacífica:", len(m.escuros), "| caminho com luz < 8:", len(m.fracos), [(U0 - x, y, z) for x, y, z in m.fracos[:8]])
     erros += len(vazio) + len(m.escuros) + len(m.fracos)
 
     cont = sum(1 for n, _ in m.g.b.values() if n != AIR)
-    print(f"peças: {len(lay)} | blocos: {cont} | ar explícito: {len(m.g.b) - cont} | luzes do script: {len(m.luzes)} | tamanho {W}x{H}x{D}")
+    print(f"peças: {len(lay)} | blocos: {cont} | ar explícito: {len(m.g.b) - cont} | luzes do script: {len(m.luzes)} | tamanho {GW}x{H}x{D}")
     print("RESULTADO:", "OK" if not erros else f"{erros} ERRO(S)")
     return erros
 

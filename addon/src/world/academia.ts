@@ -63,7 +63,7 @@ export function academias(agora = false): Sitio[] {
 export const areaPacifica = (loc: Vector3) => academias().some((s) => pacificaEm(s.center, loc));
 
 // ---------------- obra ----------------
-const ROCHA = new Set(["deepslate", "cobbled_deepslate", "blackstone", "tuff", "moss_block", "stone_bricks", "tuff_bricks", "deepslate_bricks", "cracked_stone_bricks"].map((n) => "minecraft:" + n));
+const ROCHA = new Set(["deepslate", "cobbled_deepslate", "blackstone", "tuff", "moss_block", "stone_bricks", "tuff_bricks", "deepslate_bricks", "cracked_stone_bricks", "stone", "andesite", "cobblestone", "mossy_cobblestone", "snow"].map((n) => "minecraft:" + n));
 /** o que não serve de chão: a raiz do penhasco atravessa */
 const MOLE = /:air$|water|lava|leaves|_log$|_wood$|sapling|snow_layer|short_grass|tall_grass|fern|flower|vine|mushroom|bush|kelp|seagrass|bamboo/;
 const bloco = (dim: Dimension, p: Vector3) => {
@@ -338,7 +338,7 @@ registerStructureType({
   regionSize: 2500,
   triggerRadius: 220,
   footprint: VILA_LAYOUTS[ARTE].footprint,
-  loadRadius: 72,
+  loadRadius: 80,
   semNivelar: true,
   // frio, montanha ou taiga
   biomeSomente: ["taiga", "extreme_hills", "mountain", "peaks", "slopes", "grove", "meadow", "ice_plains", "snowy", "windswept", "stony"],

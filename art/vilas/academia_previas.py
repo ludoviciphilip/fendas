@@ -36,10 +36,11 @@ vila_kit.tex = tex
 
 
 def montar(m, cond=lambda u, y, v: True, chao=True):
+    import academia
     """recorta o mundo (sem o ar) numa grade do tamanho do recorte"""
     cel = {}
     for (x, y, z), c in m.g.b.items():
-        u = m.g.size[0] - 1 - x
+        u = academia.U0 - x
         if c[0] != AIR and cond(u, y, z):
             cel[x, y, z] = c
     xs, ys, zs = zip(*cel)

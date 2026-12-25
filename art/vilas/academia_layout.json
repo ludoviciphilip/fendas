@@ -1,5 +1,5 @@
 {
- "footprint": 58,
+ "footprint": 62,
  "ground": [
   {
    "block": "minecraft:grass_block",
@@ -11,180 +11,240 @@
  "props": [
   {
    "id": "academia_0_0_0",
-   "dx": -32,
+   "dx": -47,
    "dz": -28,
    "facing": 0
   },
   {
    "id": "academia_0_0_1",
-   "dx": -32,
+   "dx": -47,
    "dz": 4,
    "facing": 0
   },
   {
    "id": "academia_0_0_2",
-   "dx": -32,
+   "dx": -47,
    "dz": 32,
    "facing": 0
   },
   {
    "id": "academia_0_1_0",
-   "dx": -32,
+   "dx": -47,
    "dz": -28,
    "facing": 0,
    "dy": 32
   },
   {
    "id": "academia_0_1_1",
-   "dx": -32,
+   "dx": -47,
    "dz": 4,
    "facing": 0,
    "dy": 32
   },
   {
    "id": "academia_0_1_2",
-   "dx": -32,
+   "dx": -47,
    "dz": 32,
    "facing": 0,
    "dy": 32
   },
   {
    "id": "academia_0_2_0",
-   "dx": -32,
+   "dx": -47,
    "dz": -28,
    "facing": 0,
    "dy": 64
   },
   {
    "id": "academia_0_2_1",
-   "dx": -32,
+   "dx": -47,
    "dz": 4,
    "facing": 0,
    "dy": 64
   },
   {
    "id": "academia_0_2_2",
-   "dx": -32,
+   "dx": -47,
    "dz": 32,
    "facing": 0,
    "dy": 64
   },
   {
    "id": "academia_1_0_0",
-   "dx": 0,
+   "dx": -15,
    "dz": -28,
    "facing": 0
   },
   {
    "id": "academia_1_0_1",
-   "dx": 0,
+   "dx": -15,
    "dz": 4,
    "facing": 0
   },
   {
    "id": "academia_1_0_2",
-   "dx": 0,
+   "dx": -15,
    "dz": 32,
    "facing": 0
   },
   {
    "id": "academia_1_1_0",
-   "dx": 0,
+   "dx": -15,
    "dz": -28,
    "facing": 0,
    "dy": 32
   },
   {
    "id": "academia_1_1_1",
-   "dx": 0,
+   "dx": -15,
    "dz": 4,
    "facing": 0,
    "dy": 32
   },
   {
    "id": "academia_1_1_2",
-   "dx": 0,
+   "dx": -15,
    "dz": 32,
    "facing": 0,
    "dy": 32
   },
   {
    "id": "academia_1_2_0",
-   "dx": 0,
+   "dx": -15,
    "dz": -28,
    "facing": 0,
    "dy": 64
   },
   {
    "id": "academia_1_2_1",
-   "dx": 0,
+   "dx": -15,
    "dz": 4,
    "facing": 0,
    "dy": 64
   },
   {
    "id": "academia_1_2_2",
-   "dx": 0,
+   "dx": -15,
    "dz": 32,
    "facing": 0,
    "dy": 64
   },
   {
    "id": "academia_2_0_0",
-   "dx": 32,
+   "dx": 17,
    "dz": -28,
    "facing": 0
   },
   {
    "id": "academia_2_0_1",
-   "dx": 32,
+   "dx": 17,
    "dz": 4,
    "facing": 0
   },
   {
    "id": "academia_2_0_2",
-   "dx": 32,
+   "dx": 17,
    "dz": 32,
    "facing": 0
   },
   {
    "id": "academia_2_1_0",
-   "dx": 32,
+   "dx": 17,
    "dz": -28,
    "facing": 0,
    "dy": 32
   },
   {
    "id": "academia_2_1_1",
-   "dx": 32,
+   "dx": 17,
    "dz": 4,
    "facing": 0,
    "dy": 32
   },
   {
    "id": "academia_2_1_2",
-   "dx": 32,
+   "dx": 17,
    "dz": 32,
    "facing": 0,
    "dy": 32
   },
   {
    "id": "academia_2_2_0",
-   "dx": 32,
+   "dx": 17,
    "dz": -28,
    "facing": 0,
    "dy": 64
   },
   {
    "id": "academia_2_2_1",
-   "dx": 32,
+   "dx": 17,
    "dz": 4,
    "facing": 0,
    "dy": 64
   },
   {
    "id": "academia_2_2_2",
-   "dx": 32,
+   "dx": 17,
+   "dz": 32,
+   "facing": 0,
+   "dy": 64
+  },
+  {
+   "id": "academia_3_0_0",
+   "dx": 48,
+   "dz": -28,
+   "facing": 0
+  },
+  {
+   "id": "academia_3_0_1",
+   "dx": 48,
+   "dz": 4,
+   "facing": 0
+  },
+  {
+   "id": "academia_3_0_2",
+   "dx": 48,
+   "dz": 32,
+   "facing": 0
+  },
+  {
+   "id": "academia_3_1_0",
+   "dx": 48,
+   "dz": -28,
+   "facing": 0,
+   "dy": 32
+  },
+  {
+   "id": "academia_3_1_1",
+   "dx": 48,
+   "dz": 4,
+   "facing": 0,
+   "dy": 32
+  },
+  {
+   "id": "academia_3_1_2",
+   "dx": 48,
+   "dz": 32,
+   "facing": 0,
+   "dy": 32
+  },
+  {
+   "id": "academia_3_2_0",
+   "dx": 48,
+   "dz": -28,
+   "facing": 0,
+   "dy": 64
+  },
+  {
+   "id": "academia_3_2_1",
+   "dx": 48,
+   "dz": 4,
+   "facing": 0,
+   "dy": 64
+  },
+  {
+   "id": "academia_3_2_2",
+   "dx": 48,
    "dz": 32,
    "facing": 0,
    "dy": 64
