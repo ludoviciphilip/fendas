@@ -27,7 +27,22 @@ def lua():
     return t
 
 
-ICONES = {"varinha_aprendiz": aprendiz, "varinha_lua": lua}
+def bruxa():
+    t = Tela(); raiz = "0e0a08 2c231c 4a3c2c"
+    t.linha([(2, 30), (7, 27), (7, 22), (13, 21), (13, 17), (17, 15)], raiz, 3)
+    t.linha([(7, 22), (3, 19)], raiz, 2); t.linha([(13, 21), (17, 25)], raiz, 2)
+    t.disco(21, 11, 8.4, raiz); t.apaga(21, 11, 5.4)
+    for a, b in (((15, 6), (12, 2)), ((21, 3), (22, 0)), ((27, 6), (31, 3)), ((29, 13), (31, 17)), ((14, 12), (9, 11))):
+        t.linha([a, b], raiz, 2)
+    t.disco(21, 11, 5.4, "050703 0b1108")
+    t.disco(21, 11, 4.2, "1f8a30 45c84a 8ff07c d8ffc8")
+    t.linha([(21, 8), (21, 14)], "04140a", 2, True)
+    t.pontos([(19, 9)], "ffffff")
+    t.pontos([(15, 16), (16, 17), (16, 18), (27, 16), (28, 15), (14, 7), (15, 5), (8, 23), (9, 22)], "739238")
+    return t
+
+
+ICONES = {"varinha_aprendiz": aprendiz, "varinha_lua": lua, "varinha_bruxa": bruxa}
 
 
 def icone(nome): return ICONES[nome]().imagem()

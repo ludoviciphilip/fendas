@@ -35,6 +35,14 @@ mat("lu_anel", "333e4e 56667c 8395ac bccbda", "metal", 170, 90)
 mat("lu_lua", "5d6d84 8a9db6 aabacd d4e0ec", "chapado", 170, 75)
 mat("lu_borda", "7488a2 a9bbd0 cfdcea f8fcff", "chapado", 170, 65)
 mat("lu_perola", "8495c0 bccbee e2ecff ffffff", "perola", 0, 40, 190)
+mat("br_raiz", "0b0906 1c1810 2d281a 474028", "veio")
+mat("br_no", "080605 16110f 231c17 372d22", "veio")
+mat("br_musgo", "1d2c10 34491c 4d6a28 739238", "musgo")
+mat("br_fundo", "050703 070b05 0b1108 132010", "liso")
+mat("br_olho", "0b3c22 157040 2aa250 7fe08c", "perola", 0, 60, 150)
+mat("br_iris", "24863a 45c556 7ee878 c4ffb4", "cristal", 0, 50, 220)
+mat("br_pupila", "020602 041005 071a09 0c2a10", "liso")
+mat("br_brilho", "d8ffd0 eaffe4 f6fff2 ffffff", "liso", 0, 40, 255)
 
 
 def barra(a, b, grossura, m, z=0.0, fundo=None, sobra=.3, osso=None):
@@ -222,9 +230,59 @@ def lua():
     return fecha(C)
 
 
+# ---------------------------------------------------------------- bruxa: raiz negra, musgo, nó em volta do olho
+
+OLHO = (0.0, 7.9)
+OSSOS_BRUXA = {"olho": {"pivot": (OLHO[0], OLHO[1], 0)}}
+
+
+def bruxa():
+    C = []
+    B = lambda *a, **k: C.append(bloco(*a, **k))
+    pts = ((.15, -5.0), (-.6, -2.9), (.55, -.7), (-.45, 1.4), (.55, 3.4), (-.05, 5.2))
+    for k, (a, b) in enumerate(zip(pts, pts[1:])):
+        C.append(barra(a, b, (1.4, 1.52, 1.34, 1.5, 1.38)[k], "br_raiz", z=(.3, -.32, .26, -.28, .08)[k]))
+    # segundo veio, enroscado: passa pela frente e por trás
+    C.append(barra((-.7, -4.2), (.5, -2.6), .6, "br_no", z=-.66))
+    C.append(barra((.75, -1.6), (-.55, .6), .6, "br_no", z=.68))
+    C.append(barra((-.8, 1.7), (.7, 3.2), .62, "br_no", z=-.66))
+    C.append(barra((.7, 3.6), (-.5, 5.0), .56, "br_no", z=.66))
+    # raminhos da haste
+    C.append(barra((-.6, -2.7), (-2.0, -1.7), .55, "br_raiz", sobra=.2)); C.append(barra((-1.8, -1.85), (-2.1, -.8), .42, "br_no", sobra=.15))
+    C.append(barra((.6, 1.0), (1.8, 2.4), .52, "br_raiz", sobra=.2))
+    # nó: aro retorcido e irregular em volta do olho (fundo em z alternado para não coincidir)
+    aro = ((-.05, 5.15), (-1.9, 5.9), (-2.45, 7.9), (-1.85, 9.8), (-.1, 10.45), (1.7, 9.7), (2.45, 8.1), (1.95, 6.2), (-.05, 5.15))
+    for k, (a, b) in enumerate(zip(aro, aro[1:])):
+        C.append(barra(a, b, (1.15, 1.0, 1.1, .92)[k % 4], "br_raiz" if k % 3 else "br_no", fundo=(1.7, 1.42)[k % 2], sobra=.45))
+    # galhos que saem do nó
+    for a, b, g, z in (((-2.3, 8.8), (-3.4, 10.2), .56, .1), ((-1.2, 10.1), (-1.5, 11.0), .5, -.1), ((1.3, 9.9), (2.5, 10.9), .55, .15),
+                       ((2.35, 7.4), (3.5, 8.0), .48, -.15), ((-2.2, 6.3), (-3.3, 6.2), .45, .2)):
+        C.append(barra(a, b, g, "br_no", z=z, sobra=.2))
+    # duas garras que abraçam o olho pela frente e por trás
+    B(-1.75, 9.15, -1.05, .5, .5, 1.3, "br_no"); B(-1.45, 8.85, -1.6, .5, .9, .42, "br_raiz")
+    B(1.6, 6.85, 1.05, .5, .5, 1.3, "br_no"); B(1.3, 7.15, 1.6, .5, .9, .42, "br_raiz")
+    # musgo em tufos e fiapos pendurados
+    for x, y, z, sx, sy, sz in ((-1.7, 10.15, -.55, 1.1, .7, .8), (1.85, 6.35, -.6, .8, .9, .8), (-2.45, 6.95, .35, .6, 1.1, 1.2),
+                                (-.55, .7, -.72, .8, 1.0, .4), (-1.6, 5.2, -.3, .36, 1.4, .4),
+                                (-2.25, 5.5, -.5, .34, 1.1, .34)):
+        B(x, y, z, sx, sy, sz, "br_musgo")
+    # órbita escura (aparece quando o olho fecha) e o olho, com pupila vertical na frente e atrás
+    x, y = OLHO
+    B(x, y, 0, 3.3, 3.3, .5, "br_fundo")
+    n = len(C)
+    B(x, y, 0, 2.3, 2.3, 1.9, "br_olho"); B(x, y, 0, 2.8, 1.4, 1.5, "br_olho"); B(x, y, 0, 1.4, 2.8, 1.5, "br_olho")
+    for s in (-1, 1):
+        B(x, y, s * 1.0, 1.6, 1.9, .3, "br_iris")
+        B(x, y, s * 1.19, .5, 1.6, .26, "br_pupila")
+        B(x - s * .55, y + .55, s * 1.24, .34, .34, .2, "br_brilho")
+    for c in C[n:]: c["osso"] = "olho"
+    return fecha(C)
+
+
 VARINHAS = {
     "varinha_aprendiz": (aprendiz, OSSOS_APRENDIZ),
     "varinha_lua": (lua, OSSOS_LUA),
+    "varinha_bruxa": (bruxa, OSSOS_BRUXA),
 }
 
 
