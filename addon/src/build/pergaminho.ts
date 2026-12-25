@@ -4,8 +4,9 @@ import { ABILITIES } from "../classes/abilities";
 import { getData } from "../core/data";
 import { SKILLS, makeScroll, migrate, missingReq, scrollSkill } from "./memory";
 import type { School } from "./scaling";
+import { saiEmPergaminho } from "../magia/onde_aprende";
 
-const ensinaveis = (escola?: School) => Object.keys(SKILLS).filter((id) => !SKILLS[id].art && ABILITIES.get(id) && (!escola || SKILLS[id].school === escola));
+const ensinaveis = (escola?: School) => Object.keys(SKILLS).filter((id) => !SKILLS[id].art && ABILITIES.get(id) && saiEmPergaminho(id) && (!escola || SKILLS[id].school === escola));
 
 /** rnd: 0..1 */
 export function pergaminhoSorteado(rnd: () => number, escola?: School): ItemStack {

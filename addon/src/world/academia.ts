@@ -2,7 +2,7 @@
 // Desenho em art/vilas/academia.py (peças de até 32³ + academia_dados.ts). Aqui fica o jogo:
 // obra encaixada no terreno, luzes, baús, moradores, guardas presos à ala em ruínas e zona sem inimigos.
 // Área pacífica em tudo, menos na ala em ruínas.
-import { Dimension, Entity, ItemStack, Vector3, system, world } from "@minecraft/server";
+import { Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { fxFor, hashStr, isOverworld, log, msg, rng, zonasSemSpawn } from "../core/util";
 import { nomePara } from "../races/nomes";
 import { RACE_BY_ID } from "../races/defs";
@@ -13,6 +13,7 @@ import { registerDiscoverySite, registerRestoreHandler, recordChest, clearStaleS
 import { connectChains, localToVila, placeBuilding } from "./estruturas";
 import { acenderVila, reforcarLuzes, SUBZONA } from "./atmosfera";
 import { pergaminhos } from "./castles";
+import { TAG_ALVO, TAG_PROVA } from "../magia/aula";
 import { MARCOS, VILA_LAYOUTS } from "./vila_layouts";
 import { ACADEMIA, type Caixa, type Ponto } from "./academia_dados";
 
@@ -149,7 +150,7 @@ type R = ReturnType<typeof rng>;
 const item = (id: string, n: number) => new ItemStack(id, n);
 /** baú i da lista de marcos; 0 = o do fundo da ruína */
 export function saqueDaAcademia(r: R, i: number, naRuina: boolean): ItemStack[] {
-  if (i === 0) return [...pergaminhos(r, 2), item("minecraft:diamond", r.int(2, 4)), item("fendas:pena_celeste", 8 + r.int(0, 6)), item("minecraft:amethyst_shard", r.int(3, 6)), item("minecraft:book", r.int(1, 3))];
+  if (i === 0) return [...pergaminhos(r, 2, naRuina), item("minecraft:diamond", r.int(2, 4)), item("fendas:pena_celeste", 8 + r.int(0, 6)), item("minecraft:amethyst_shard", r.int(3, 6)), item("minecraft:book", r.int(1, 3))];
   if (naRuina) return [item("minecraft:amethyst_shard", r.int(2, 5)), item("minecraft:lapis_lazuli", r.int(3, 8)), item("fendas:pena_celeste", 2 + r.int(0, 3)), item("minecraft:iron_ingot", r.int(1, 4))];
   return [item("minecraft:book", r.int(1, 3)), item("minecraft:paper", r.int(2, 8)), item("minecraft:lapis_lazuli", r.int(1, 4)), item("minecraft:bread", r.int(1, 3))];
 }
@@ -262,7 +263,7 @@ interface Morador {
 export const MORADORES: Record<string, Morador> = {
   porteiro: { race: "herdeiro", papel: 5, titulo: "Porteiro", fala: "Bem-vindo à Academia." },
   bibliotecaria: { race: "herdeiro", papel: 1, titulo: "Bibliotecária", fala: "A biblioteca está aberta." },
-  mercador: { race: "ventano", papel: 0, titulo: "Mercador de Magia", fala: "Ainda estou arrumando a banca." },
+  mercador: { race: "ventano", papel: 0, titulo: "Mercador de Magia", fala: "Catalisadores de boa feitura, se precisar." },
   mestre: { race: "shadar", papel: 1, titulo: "Mestre de Feitiços", fala: "A sala de aula está aberta." },
   jardineira: { race: "feerico", papel: 0, titulo: "Jardineira da Estufa", fala: "A estufa está florindo." },
   aluno1: { race: "herdeiro", papel: 3, titulo: "Aluna", fala: "Bons estudos." },
@@ -309,11 +310,14 @@ export function cuidaMoradores(dim: Dimension, s: Sitio) {
   }
 }
 
+/** quem tem janela própria se registra aqui (world/academia_ensino.ts); o resto só diz a fala */
+export const ATENDE: Record<string, (p: Player, s: Sitio, nome: string) => void> = {};
+
 // ---------------- zona pacífica e ala em ruínas ----------------
 /** o que a zona pacífica apaga: inimigo do mod ou monstro do jogo; guardas, companheiros e testes ficam */
 function intruso(e: Entity): boolean {
   if (e.typeId === "minecraft:player" || e.typeId === "fendas:npc") return false;
-  if ([TAG_GUARDA, MARCA, "fendas_teste", "fendas_nomeado"].some((t) => e.hasTag(t))) return false;
+  if ([TAG_GUARDA, TAG_ALVO, TAG_PROVA, MARCA, "fendas_teste", "fendas_nomeado"].some((t) => e.hasTag(t))) return false;
   return e.hasTag("fendas_mob") || (e.typeId.startsWith("minecraft:") && e.matches({ families: ["monster"] }));
 }
 
@@ -377,8 +381,12 @@ export function startAcademia() {
     const tag = ev.target.getTags().find((t) => t.startsWith("acad_post:"));
     if (!tag) return;
     ev.cancel = true;
-    const p = ev.player, nome = ev.target.nameTag, id = tag.split(":")[2];
-    system.run(() => msg(p, `${nome}§r: ${MORADORES[id]?.fala ?? "Olá."}`));
+    const p = ev.player, nome = ev.target.nameTag, [, key, id] = tag.split(":");
+    system.run(() => {
+      const s = academias().find((q) => q.key === key);
+      if (s && ATENDE[id]) ATENDE[id](p, s, nome);
+      else msg(p, `${nome}§r: ${MORADORES[id]?.fala ?? "Olá."}`);
+    });
   });
   system.runInterval(() => {
     const dim = world.getDimension("overworld");

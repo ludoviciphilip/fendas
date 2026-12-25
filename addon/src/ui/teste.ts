@@ -5,7 +5,8 @@
  * está guardado nunca é sobrescrito: vários testes seguidos voltam todos para o ponto de antes do primeiro.
  */
 import { CommandPermissionLevel, CustomCommandStatus, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
-import { semRequisito } from "../build/memory";
+import { learn, semRequisito } from "../build/memory";
+import { magiasDe } from "../magia/onde_aprende";
 import { applyVigor, getRT, maxMp, maxSt } from "../combat/state";
 import { PlayerData, getData, markDirty, saveData } from "../core/data";
 import { log, msg } from "../core/util";
@@ -250,6 +251,27 @@ export async function levaAoChefe(p: Player, c: Chefe) {
   if (p.isValid) enche(p);
 }
 
+export async function levaAAcademia(p: Player) {
+  guardaLugar(p);
+  await testeGanchos.irPara?.(p, "academia_magia");
+  if (p.isValid) enche(p);
+}
+
+/** seis magias da Academia, atributos liberados e um cajado: falta só falar com o Mestre de Feitiços */
+export function liberaProva(p: Player): boolean {
+  if (!guardaPersonagem(p)) return false;
+  semRequisito.add(p.id);
+  const d = getData(p);
+  d.learned = d.learned?.filter((x) => x !== "meteoro");
+  for (const id of magiasDe("academia").slice(0, 6)) learn(p, id);
+  d.equip = [...magiasDe("academia").slice(0, 6), ...(d.equip ?? [])].slice(0, Math.max(3, d.equip?.length ?? 0));
+  markDirty(p);
+  da(p, "fendas:cajado_erudito");
+  enche(p);
+  msg(p, "§aProva liberada. §7Fale com o Mestre de Feitiços na Academia, com o cajado na mão principal.");
+  return true;
+}
+
 // ======================= janela =======================
 type Opcao = [string, () => unknown];
 async function escolhe(p: Player, titulo: string, corpo: string, opcoes: Opcao[]) {
@@ -288,6 +310,8 @@ export function menuTeste(p: Player) {
     ["Familiares", () => escolhe(p, "Familiares", "Chama o escolhido para o seu lado.", IDS.map((k): Opcao => [FAMILIARES[k].nome, () => chamaFamiliar(p, k)]))],
     ["Chefes", () => escolhe(p, "Chefes", "Leva até a arena, com vida, mana e recargas cheias.", CHEFES.map((c): Opcao => [c.nome, () => levaAoChefe(p, c)]))],
     ["Preparar para lutar", () => preparaLuta(p)],
+    ["Ir à Academia mais próxima", () => levaAAcademia(p)],
+    ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Voltar para onde estava", () => voltar(p)],
   ]);
 }

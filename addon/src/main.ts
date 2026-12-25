@@ -90,6 +90,7 @@ import { sonhaJa, startSonhos } from "./quests/sonhos";
 import { ENSAIO, abreVotacao, startVotacao } from "./quests/votacao";
 import "./world/castles";
 import { startAcademia } from "./world/academia";
+import { startEnsino } from "./world/academia_ensino";
 import { chegadaDe, structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, aposPovo, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
@@ -963,6 +964,7 @@ function start() {
   startBossNames();
   startVillages();
   startAcademia();
+  startEnsino();
   startEnemyAi();
   startEnemySpawning();
   startAmbient();

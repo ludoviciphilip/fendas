@@ -45,6 +45,7 @@ import { soltaSinal } from "../magia/sinais";
 import { startTemporarios } from "../magia/temporarios";
 import { ajusteDe, soltou } from "../magia/ajustes";
 import { herdeiro } from "../magia/herdeiro";
+import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { esticaRuim } from "../magia/ajustes";
 import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
@@ -1263,7 +1264,10 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   if (hs.set === "emblema") {
     for (const q of poderesDe(d.race)) if (liberado(p, q.id)) push(q.id);
   }
-  for (const id of d.equip ?? []) {
+  // magia emprestada pela aula da Academia: entra na frente da memória, sem ser aprendida
+  const emprestada = emAula.get(p.id);
+  const equip = emprestada ? [emprestada, ...(d.equip ?? [])] : (d.equip ?? []);
+  for (const id of equip) {
     const m = SKILLS[id];
     if (!m) continue;
     if (hs.set === "cajado" && (m.school === "feitico" || m.school === "encantamento")) push(id);
@@ -1283,7 +1287,7 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
     try {
       const off = CATALYSTS[p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand)?.typeId ?? ""];
       if (off) {
-        for (const id of d.equip ?? []) {
+        for (const id of equip) {
           const m = SKILLS[id];
           if (m && (m.school === "encantamento" || (off.kind === "selo" ? m.school === "milagre" : m.school === "feitico"))) push(id);
         }
@@ -1445,6 +1449,7 @@ export function castSelected(p: Player) {
   if (a.st) spendSt(p, a.st);
   r.cd.set(a.id, t + a.cd);
   r.lastCombat = t;
+  saiuSemConjurar.f?.(p, a.id);
 }
 
 export function startAbilities() {

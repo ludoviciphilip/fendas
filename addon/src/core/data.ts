@@ -78,6 +78,8 @@ export interface PlayerData {
   // v0.11 — dungeons/castelos (world/dungeons.ts, world/castles.ts): ids de sítios já
   // descobertos (showTitle "NOVA ÁREA DESCOBERTA" uma vez), para o Diário listar depois.
   discoveries?: string[];
+  /** Academia: aulas pagas e não concluídas, livros achados por academia, supremas já entregues */
+  ensino?: { pagas?: string[]; livros?: Record<string, number[]>; supremas?: string[] };
   /** armas especiais já ganhas de chefes de área */
   especiais?: string[];
   /** armaduras: aparências liberadas ("ferro:elmo") e a escolhida por peça ("nada" = escondida) */

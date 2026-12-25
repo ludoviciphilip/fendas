@@ -24,6 +24,8 @@ import { ajustaGrupo } from "../boss/coop";
 import { abreNevoa, esqueceArena, vigiaArena } from "../boss/nevoa";
 import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
+import { saiEmPergaminho } from "../magia/onde_aprende";
+import { premioSupremo } from "../magia/supremas";
 import { CUSTOM_WEAPONS } from "../build/scaling";
 import { premioDoArtefato } from "../magia/artefatos_dados";
 import { premioDaVarinha } from "../magia/varinhas_dados";
@@ -248,7 +250,7 @@ export function especialDe(kind: string, ganhas: string[], R: { next(): number }
   return de[Math.min(de.length - 1, Math.floor(R.next() * de.length))];
 }
 
-function randomRareReward(R: ReturnType<typeof rng>): ItemStack {
+export function randomRareReward(R: ReturnType<typeof rng>): ItemStack {
   const roll = R.next();
   if (roll < 0.35) {
     const ids = Object.keys(CUSTOM_WEAPONS).filter((id) => !propriaDe(id)); // as especiais têm lugar próprio
@@ -258,7 +260,7 @@ function randomRareReward(R: ReturnType<typeof rng>): ItemStack {
     const id = R.pick(artIds.length ? artIds : Object.keys(SKILLS));
     return makeAsh(id, ABILITIES.get(id)?.name ?? id);
   } else {
-    const ids = Object.keys(SKILLS);
+    const ids = Object.keys(SKILLS).filter((id) => saiEmPergaminho(id));
     const id = R.pick(ids);
     return makeScroll(id, ABILITIES.get(id)?.name ?? id);
   }
@@ -301,6 +303,11 @@ function startBossDeathHook() {
         if (art) premio.push(art);
         const varinha = premioDaVarinha(p, site.kind);
         if (varinha) premio.push(varinha);
+        const suprema = premioSupremo(p, site.kind);
+        if (suprema) {
+          premio.push(suprema);
+          msg(p, `§6Um saber raro: §f${suprema.nameTag}`);
+        }
         rewardItems(p, premio);
         try {
           showTitle(p, "§6Área conquistada", { subtitle: `§7${site.label} derrotado — a área poderá ser refeita em alguns dias`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });

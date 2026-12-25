@@ -320,11 +320,11 @@ export const ficha = (p: Player, o: string) => (o.startsWith("skill:") ? fichaSk
 export const temLore = (o: string) => (o.startsWith("skill:") ? !!LORE_SKILL[o.slice(6)] : !!LORE_ITEM[chaveLore(o)]);
 
 /** mostra a ficha e pergunta; true = comprar. Sem penas ou bloqueado, a ficha abre do mesmo jeito, só para ler */
-export async function confirmaCompra(p: Player, nome: string, o: string, preco: number, penas: number, bloqueio = ""): Promise<boolean> {
+export async function confirmaCompra(p: Player, nome: string, o: string, preco: number, penas: number, bloqueio = "", botoes?: [string, string]): Promise<boolean> {
   const pode = !bloqueio && penas >= preco;
   const j = new Janela().title(nome).body(ficha(p, o) + (pode ? "" : `\n\n§c${bloqueio || `Faltam ${preco - penas} Penas Celestes.`}`));
-  if (pode) j.button(`§aComprar por ${preco} penas\n§7Você tem ${penas}`);
-  j.button("§7Voltar à loja");
+  if (pode) j.button(botoes?.[0] ?? `§aComprar por ${preco} penas\n§7Você tem ${penas}`);
+  j.button(botoes?.[1] ?? "§7Voltar à loja");
   const r = await j.show(p);
   return pode && !r.canceled && r.selection === 0;
 }
