@@ -8,7 +8,7 @@
 import { nutricao } from "../core/sustento";
 import { InputPermissionCategory, ItemStack, Player, system, world } from "@minecraft/server";
 import { hurtHooks } from "../combat/combat";
-import { health, inFendas, living, log, msg, now } from "../core/util";
+import { health, inFendas, living, log, msg, now, vidaNoGolpe } from "../core/util";
 
 /** `fendas:forma` no player.json: 0 = nenhuma, 1 fera, 2 asas, 3 miúda, 4 couraça, 5 pele-mãe, 6 a 15 livres */
 export const VISUAL = { nenhuma: 0, fera: 1, asas: 2, miuda: 3, couraca: 4, peleMae: 5 } as const;
@@ -266,6 +266,6 @@ system.run(() =>
     if (!F) return;
     if (F.def.danoRecebido) ev.damage *= F.def.danoRecebido;
     // nas Fendas o golpe mortal vira resgate (combat.ts): a forma acaba como numa morte, mas os efeitos voltam
-    if (inFendas(p) && ev.damage >= (health(p)?.currentValue ?? Infinity)) system.run(() => encerraForma(p, "erro"));
+    if (inFendas(p) && ev.damage >= vidaNoGolpe(p)) system.run(() => encerraForma(p, "erro"));
   })
 );

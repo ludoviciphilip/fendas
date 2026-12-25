@@ -9,7 +9,7 @@ import { atRestPlace, semRequisito } from "../build/memory";
 import { hurtHooks } from "../combat/combat";
 import { getRT, maxMp, maxSt, total } from "../combat/state";
 import { getData, markDirty } from "../core/data";
-import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, isOverworld, living, log, msg, mul, now, rand, sound, up } from "../core/util";
+import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, isOverworld, living, log, msg, mul, now, rand, sound, up, vidaNoGolpe } from "../core/util";
 import { spawnMob } from "../realm/mobs";
 import { paginaFamiliares } from "../ui/gancho_familiares";
 import { Janela } from "../ui/janela";
@@ -738,7 +738,7 @@ export function startFamiliares() {
       if (!NOME_DO_TIPO.has(e.typeId) || !e.hasTag(MARCA)) return;
       if (!de || de.typeId === "minecraft:player") return void (ev.cancel = true);
       if (!golpeNoCompanheiro(ev)) return;
-      if (ev.damage < (health(e)?.currentValue ?? 0)) return;
+      if (ev.damage < vidaNoGolpe(e)) return;
       ev.cancel = true;
       const a = [...ativos.values()].find((q) => q.e.id === e.id);
       system.run(() => {

@@ -4,7 +4,7 @@ import { ABILITIES } from "../classes/abilities";
 import { playAct } from "../combat/anim";
 import { getMarks, hurtHooks } from "../combat/combat";
 import { lockTarget } from "../combat/lockon";
-import { RGBA, distXZ, fx, isTarget, living, log, msg, norm, now, sound, up } from "../core/util";
+import { RGBA, distXZ, fx, isTarget, living, log, msg, norm, now, sound, up, vidaNoGolpe } from "../core/util";
 import { vfx } from "../core/vfx";
 import { poder, poderesDe } from "./poderes";
 import { aoPerder, chefe, cruzaNevoa, mantem, tentar } from "./poderes_shadar";
@@ -281,7 +281,7 @@ system.runTimeout(() => {
     if (!pr || now() >= pr.ate || ev.hurtEntity.typeId !== "minecraft:player") return;
     const p = ev.hurtEntity as Player;
     const hp = p.getComponent("minecraft:health");
-    if (!hp || ev.damage < hp.currentValue) return;
+    if (!hp || ev.damage < vidaNoGolpe(p)) return;
     ev.cancel = true;
     const primeira = !pr.salvou;
     pr.salvou = true;

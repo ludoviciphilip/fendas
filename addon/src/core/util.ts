@@ -348,6 +348,16 @@ export function todayKey() {
 
 /** dano "de script" (habilidades): marca o atacante para o handler de dano não reaplicar multiplicadores */
 export const scriptDamage = { active: 0 };
+/** o golpe que combat.ts está resolvendo agora: em quem e com que dano ele chegou */
+export const golpeAgora: { em?: string; bruto: number } = { bruto: 0 };
+/**
+ * Vida de antes do golpe, para os ganchos de dano. Dentro de beforeEvents.entityHurt a vida lida já vem com o dano bruto descontado
+ * (medido: 60 de vida, golpe de 45, lê 15), mesmo que as reduções deixem passar só 31. Comparar com ela salvava quem não ia morrer.
+ */
+export function vidaNoGolpe(e: Entity): number {
+  const v = e.getComponent("minecraft:health")?.currentValue ?? Infinity;
+  return golpeAgora.em === e.id ? v + golpeAgora.bruto : v;
+}
 /** true enquanto o próprio mod aplica dano: não é um clique do jogador */
 /** `miudo`: um de muitos golpes pequenos (magia contínua, muro, aura). A couraça desconta por golpe e comeria quase tudo */
 export const danoDoMod: { agora: boolean; tipo?: string; miudo?: boolean } = { agora: false };

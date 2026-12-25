@@ -236,3 +236,75 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - **Duelo de feixes:** além de mana e maestria, conta "inteligência ou fé, dependendo da build do jogador": o maior dos dois.
 - **PvP (palavras dele):** "travar mira passar a funcionar em players tb e o PvP vir ativado por padrão para magias, duelos de feixe etc darem dano
   em outros jogadores. Com a possibilidade de desligar com comando sem op."
+
+## As Três Irmãs, chefes do coven (aprovadas pelo Luis em 25/12)
+- Palavras dele: "adorei a ideia das Três Irmãs! E acho que elas podem variar o estilo, uma puxando mais para assustadora outra para triste e
+  outra para majestosa".
+- Cada uma com o próprio jeito de lutar. A favorita da namorada vira a irmã principal e a base para ajustar a Bruxa do Pântano Alto.
+- As bruxas das casas são mais simples e variadas, para não competir com elas.
+- Desenhos: `docs/concept/tres_irmas/`.
+- **Irmã assustadora: a 5 da `folha_irma_hag.jpg`** (velhinha de xale, corpo alto demais). Escolha do Luis em 25/12: "Gostei da Hag sendo a 5,
+  apesar do 6 ser bem legal tbb".
+- Propostas, a confirmar: na segunda fase ela vira a 4 (criatura do brejo); a 6 (chapéu de cogumelos e velas) vira moradora de uma das casas de bruxa.
+- Triste e majestosa: aguardando escolha.
+
+## Retorno da namorada do Luis (25/12): regra para as próximas roupas mágicas
+- **Chapéu pontudo só em tipos específicos** (a bruxa do pântano, por exemplo). "a rainha da Lua não precisa de um chápeu, porque é uma rainha".
+  Dependendo do conjunto, a cabeça puxa para CRISTAIS (coroa, tiara, auréola), e não para o chapéu clássico.
+- **Bruxa do Pântano Alto:** aprovada, "uma bruxa do pantano tem que ser daquele jeito mesmo".
+- **Viúva da Lua:** a 1, vestido preto e véu (é a que está no jogo).
+- **Rainha da Lua Cheia feminina:** REFAZER o concept. Mais majestosa, vestidão, com a Viúva 2 como referência da silhueta e cristais.
+  O masculino (coroa de cristais) não foi comentado e fica.
+- **Referência dela para bruxa do pântano:** Ethel, de Baldur's Gate 3, no arquétipo da Hag. Só o arquétipo, nunca o desenho: velha acolhedora
+  demais por fora, criatura do brejo por dentro.
+
+## Lua da Viúva, magia especial do conjunto (pedido do Luis, 25/12)
+- Palavras dele: "Invova e canaliza uma lua a qual atribui um buff temporário de dano necrótico e resistência sagrada. A viúva enquanto estiver
+  usufruindo desse buff durante um período de tempo, seus feitiços e habilidades do set causarão mais dano de sacrado e sombrio/necrótico."
+- Necrótico = Trevas no mod. Só com as quatro peças. Números iniciais, a ajustar no jogo: +20% de Trevas e de Sagrado, 30% menos dano
+  Sagrado recebido, 20 s de efeito, 60 s de descanso. A meia mana com pouca vida continua.
+
+## Bardos (aprovados pelo Luis em 25/12; versão 0.15.15)
+- Palavras dele: "Implementar magias e equipamentos para bardos também é muito legal! Eles causam mais dano de trovão porque é o equivalente ao
+  som, a explosão e a contato. Com bastante controle de grupo e ataque em área".
+- Trovão = Tempestade no mod.
+- Decidido ("Pode seguir com todas as suas sugestões pro bardo"): classe Bardo, instrumentos usáveis por outros com menos força; Fé e Destreza;
+  antes da Academia. Alaúde (acordes em cone), tambor de guerra (ondas em volta, empurra e derruba), flauta ou harpa (adormece, atrai, confunde);
+  músicas sustentadas que gastam mana e fortalecem o grupo; tocar no ritmo fortalece o próximo acorde; chefe só perde postura.
+- **Direção de arte da namorada:** "Exemplos de como bardas podem n ser básicas e sem sal ou caricatas". Ela mandou duas referências: uma dançarina
+  de deserto e lua, com véus ao vento e harpa de cristal que flutua; e uma cantora do fundo do mar, com cabelo e tecido que viram água e lira dourada
+  que flutua. Regra: cada bardo tem um MUNDO próprio, instrumento flutuando perto da mão, tecido em movimento, ouro trabalhado.
+  Nunca: chapéu com pena, colete de trovador, roupa de bobo. Referência é clima, nunca cópia.
+- **Ópera da Tempestade APROVADA** (3 e 6 da `folha_bardos.jpg`). Lua do Deserto e Mar Profundo RECUSADOS pelo Luis em 25/12: "o 1 e o 2 são bem
+  cópias das referências, o terceiro ficou muito foda. Acho que é melhor substituir os dois primeiros por opções originais nossas". Saem junto a
+  lira de água e o alaúde de lua. Lição: da referência se tira o princípio, nunca o tema, as cores nem o instrumento.
+- Mundos novos em desenho, para escolher dois (`docs/concept/bardos2/`): **Carrilhão** (torre de sinos), **Cigarra de Âmbar** (insetos) e
+  **Fiandeira de Cordas** (tear).
+
+## Rainha da Lua Cheia em dois modos (ideia do Luis e da namorada, 25/12; versão 0.15.14)
+- Palavras dele: "ao completar o set, liberarem dois modos: bloodmoon e lua radiante. Mudando a gameplay entre elas, sendo a lua cheia mais voltada
+  para dano de gelo e habilidades em área, a bloodmoon ela sugeriu conseguirmos invocar um golem de gelo, talvez algo buffando mais o combate
+  próximo, pra uma classe meio híbrida de mago com guerreiro. Claro que temos que balancear tudo isso".
+- Proposta de números, a ajustar no jogo. Um modo por vez; trocar exige as quatro peças e tem 15 s de descanso.
+  - **Lua Radiante:** gelo +20%, magias em área 20% maiores; leva 10% mais dano de perto.
+  - **Lua de Sangue:** arma de perto +15% e parte da Inteligência entra no dano dela; acertar de perto devolve mana; magias à distância −25%.
+    Golem de gelo: um só, prende 25% da mana máxima enquanto vive, atrai inimigos comuns, chefe não é atraído nem travado; caído, 90 s de descanso.
+  - Substituem o bônus atual (mana alta: magia +20%), para não somar.
+
+### Referência de combate da Lua Radiante (vídeo que a namorada mandou, 25/12)
+"um exemplo de combate craitivo para maga de gelo/lua". Só o jeito de lutar; nomes, desenhos e efeitos são nossos. O que se vê no vídeo:
+- O cajado de cristal também é lança: golpes em arco com rastro de luz, e não só projétil.
+- Estrelas de quatro pontas ficam no ar e feixes de gelo as ligam umas às outras.
+- Ao entrar no estado forte o cenário escurece, o vestido vira cristal translúcido e a coroa cresce.
+- Final: uma lança enorme de cristal desce do céu e espinhos de gelo brotam em volta.
+- Ela desliza com os pés fora do chão.
+
+Proposta para o mod (a confirmar com o Luis):
+- **Constelação:** cada magia de gelo que acerta deixa uma estrela no lugar, até cinco, por 12 s. Estrelas a até 8 blocos se ligam por feixes
+  que ferem e esfriam quem cruza. Chefe leva o dano, mas nunca fica preso.
+- **Queda da Lua:** com cinco estrelas, a próxima magia forte as consome: lança do céu no centro e espinhos em volta, com aviso antes de cair.
+- **Cajado-lança:** o golpe comum com cajado vira arco de gelo curto na Radiante.
+- Visual: vestido e coroa de cristal enquanto houver estrelas; planar é só animação, sem voo. Escurecer só a tela de quem lança, de leve.
+- Limites: conta no teto de efeitos por jogador; estrela é uma só entidade leve, some ao morrer, sair ou trocar de modo.
+- **Vestido (25/12):** o Luis ficou entre 4, 5 e 6 da `folha_rainha_cristal.jpg`. Proposta em desenho: base na 5 (geodo), leque de cristal da 6 e
+  coroa de fases da lua da 4, em `docs/concept/rainha_modos/`. Falta a aprovação dele e da namorada.

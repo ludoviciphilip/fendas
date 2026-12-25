@@ -11,7 +11,7 @@ import {
   world,
 } from "@minecraft/server";
 import { passaBarreiras } from "../magia/barreiras";
-import { PVP, entraEmCombate, podeFerir } from "./pvp";
+import { PVP, entraEmCombate, podeFerirNoGolpe } from "./pvp";
 import { AttrKey, getData } from "../core/data";
 import {
   COL,
@@ -30,6 +30,8 @@ import {
   sub,
   up,
   log,
+  golpeAgora,
+  vidaNoGolpe,
 } from "../core/util";
 import { comboActId, finisherActId, heavyActId, playAct } from "./anim";
 import { TIROS, danoFlecha } from "./tiro_dados";
@@ -310,6 +312,15 @@ function lore(item: { getLore(): string[] } | undefined): string {
 
 // --------------- dano ---------------
 function onHurtBefore(ev: EntityHurtBeforeEvent) {
+  golpeAgora.em = ev.hurtEntity.id;
+  golpeAgora.bruto = ev.damage;
+  try {
+    resolveGolpe(ev);
+  } finally {
+    golpeAgora.em = undefined;
+  }
+}
+function resolveGolpe(ev: EntityHurtBeforeEvent) {
   // o ataque nativo dos inimigos das Fendas só serve para eles andarem até a pessoa: dá zero de dano, mas ainda empurrava
   if (ev.damage <= 0 && ev.damageSource.cause === "entityAttack" && (ev.damageSource.damagingEntity?.typeId ?? "").startsWith("fendas:")) {
     ev.cancel = true;
@@ -324,7 +335,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   let entre = false;
   if (fonte?.typeId === "minecraft:player" && target.typeId === "minecraft:player" && cause !== EntityDamageCause.selfDestruct && cause !== EntityDamageCause.void && cause !== EntityDamageCause.override) {
     // o que o mod aplica nunca fere quem lançou
-    if (fonte.id === target.id ? danoDoMod.agora : !podeFerir(fonte, target)) {
+    if (fonte.id === target.id ? danoDoMod.agora : !podeFerirNoGolpe(fonte, target)) {
       ev.cancel = true;
       return;
     }
@@ -575,7 +586,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   // queda nas Fendas (dano letal → resgate)
   if (target.typeId === "minecraft:player" && inFendas(target)) {
     const hp = target.getComponent("minecraft:health");
-    if (hp && ev.damage >= hp.currentValue) {
+    if (hp && ev.damage >= vidaNoGolpe(target)) {
       ev.cancel = true;
       const p = target as Player;
       if (!falling.has(p.id)) {

@@ -47,12 +47,20 @@ export const emPausa = (a: Player, b: Player) =>
 
 /** `dono` é quem lança. Alvo que não é jogador segue a regra de sempre (isTarget). Só lê: pode ser chamada em beforeEvents. */
 export function podeFerir(dono: Entity | undefined, alvo: Entity): boolean {
+  return regra(dono, alvo, false);
+}
+/**
+ * A mesma regra para dentro de beforeEvents.entityHurt. Ali a vida do alvo já vem com o dano bruto descontado: um golpe grande o fazia
+ * parecer morto e era recusado inteiro, e ninguém conseguia matar ninguém.
+ */
+export const podeFerirNoGolpe = (dono: Entity | undefined, alvo: Entity) => regra(dono, alvo, true);
+function regra(dono: Entity | undefined, alvo: Entity, noGolpe: boolean): boolean {
   try {
     if (alvo.typeId !== "minecraft:player") return isTarget(alvo);
     if (!dono?.isValid || dono.typeId !== "minecraft:player" || dono.id === alvo.id) return false;
     const a = dono as Player, b = alvo as Player;
     return (
-      pvpLigado(a) && pvpLigado(b) && living(a) && living(b) && joga(a) && joga(b) && a.dimension.id === b.dimension.id &&
+      pvpLigado(a) && pvpLigado(b) && living(a) && (noGolpe || living(b)) && joga(a) && joga(b) && a.dimension.id === b.dimension.id &&
       !pvpGanchos.criando(a) && !pvpGanchos.criando(b) && !emPausa(a, b)
     );
   } catch {

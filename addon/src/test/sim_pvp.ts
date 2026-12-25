@@ -1,4 +1,5 @@
 /** PvP entre jogadores (combat/pvp.ts). scriptevent fendas:simpvp (SÓ no mundo de teste) */
+import { abencoa, temBencao } from "../magia/bencaos";
 import { Entity, EntityHurtAfterEvent, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import type { SimulatedPlayer } from "@minecraft/server-gametest";
 import { abreNevoa, nevoaTeste, vigiaArena } from "../boss/nevoa";
@@ -99,6 +100,43 @@ async function run() {
     check("fora do combate desliga", !definePvp(q, false) && !pvpLigado(q));
     check("e volta a ligar", definePvp(q) && pvpLigado(q));
 
+    // ---- caminho do golpe, para o registro ----
+    const espia = world.beforeEvents.entityHurt.subscribe((ev) => {
+      if (ev.hurtEntity.id === q.id) log("[simpvp] golpe no fim da fila:", `vida lida ${health(q)?.currentValue} dano ${ev.damage.toFixed(2)} cancelado ${ev.cancel} causa ${ev.damageSource.cause} de ${ev.damageSource.damagingEntity?.typeId}`);
+    });
+    await pronto(5);
+    liga();
+    for (const n of [5, 20, 50, 60, 200]) {
+      await wait(25);
+      T.cura();
+      const v0 = health(q)!.currentValue;
+      const foi = dealDamage(q, n, p, "magic");
+      await wait(2);
+      log("[simpvp] medida:", `pedi ${n} aceito ${foi} vida ${v0} -> ${health(q)?.currentValue} pode ${podeFerir(p, q)} esquiva até ${getRT(q).dodgeUntil - system.currentTick}`);
+    }
+    // ---- a vida lida durante o golpe já vem descontada? vale para quem salva da morte ----
+    for (const [nome, de] of [["sem autor", undefined], ["de jogador", p]] as const)
+      for (const n of [10, 30, 45]) {
+        await wait(25);
+        T.cura();
+        const v0 = health(q)!.currentValue;
+        dealDamage(q, n, de, "magic");
+        await wait(2);
+        log("[simpvp] leitura:", `${nome}, bruto ${n}, vida ${v0} -> ${health(q)?.currentValue}`);
+      }
+    // ---- quem salva da morte só age no golpe que mataria ----
+    q.setDynamicProperty("fendas:vigilia", 0);
+    await wait(25);
+    T.cura();
+    abencoa(q, "vigilia");
+    dealDamage(q, 45, undefined, "magic");
+    await wait(3);
+    check("Vigília não se gasta em golpe grande que não mata", temBencao(q, "vigilia") && health(q)!.currentValue < 45 && living(q), `${health(q)?.currentValue}`);
+    await wait(25);
+    dealDamage(q, 200, undefined, "magic");
+    await wait(3);
+    check("e salva do golpe que mataria", !temBencao(q, "vigilia") && living(q), `${health(q)?.currentValue}`);
+    await wait(30);
     // ---- teto e fator ----
     await pronto(5);
     liga();
@@ -253,7 +291,9 @@ async function run() {
     health(q)!.setCurrentValue(1);
     dealDamage(q, 20, p, "magic");
     await wait(10);
+    log("[simpvp] medida do golpe que mata:", `vida ${health(q)?.currentValue} pode ${podeFerir(p, q)}`);
     check("o golpe mata", !living(q));
+    world.beforeEvents.entityHurt.unsubscribe(espia);
     check("morrer solta a mira", !lockTarget(p));
     check("matar jogador não dá XP", getData(p).xp === xp && getData(p).lvl === lvl);
     await T.renasce(amigo, 0, 5);
