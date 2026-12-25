@@ -61,6 +61,12 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Ventano: manto de penas (comprimento, largura no porte forte, vão sob a faixa no corpo feminino). Couraça com chifres de touro.
 - [ ] Trocar de povo na Oráculo começa do zero; o mestre recusa quem ainda não pode.
 
+## 0j. 0.15.4: cajados vivos
+- [ ] PRIMEIRO: os nove continuam aparecendo, nas duas mãos, em primeira e terceira pessoa?
+- [ ] Movimento em repouso; e ao conjurar, muda? (Erudito vira as folhas, a mão dos Ossos se abre)
+- [ ] Cada um ilumina em volta. Ícones novos na barra.
+- [ ] Cria e Gralha refeitas; a Gralha pousa depois de uns 2 s parado; gesto do Lume e da Gralha.
+
 ## 0i. 0.15.3: efeitos novos das magias
 - [x] Cajados aparecem na mão; rosto no rumo durante o voo; névoa fecha.
 - [ ] Efeito de cada magia: bonito, no lugar e no tamanho certos? Tapa a visão em primeira pessoa?
