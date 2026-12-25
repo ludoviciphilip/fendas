@@ -260,7 +260,7 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - Necrótico = Trevas no mod. Só com as quatro peças. Números iniciais, a ajustar no jogo: +20% de Trevas e de Sagrado, 30% menos dano
   Sagrado recebido, 20 s de efeito, 60 s de descanso. A meia mana com pouca vida continua.
 
-## Bardos (aprovados pelo Luis em 25/12; versão 0.15.14)
+## Bardos (aprovados pelo Luis em 25/12; versão 0.15.15)
 - Palavras dele: "Implementar magias e equipamentos para bardos também é muito legal! Eles causam mais dano de trovão porque é o equivalente ao
   som, a explosão e a contato. Com bastante controle de grupo e ataque em área".
 - Trovão = Tempestade no mod.
@@ -272,3 +272,13 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   que flutua. Regra: cada bardo tem um MUNDO próprio, instrumento flutuando perto da mão, tecido em movimento, ouro trabalhado.
   Nunca: chapéu com pena, colete de trovador, roupa de bobo. Referência é clima, nunca cópia.
 - Desenhos: `docs/concept/bardos/`, aguardando escolha.
+
+## Rainha da Lua Cheia em dois modos (ideia do Luis e da namorada, 25/12; versão 0.15.14)
+- Palavras dele: "ao completar o set, liberarem dois modos: bloodmoon e lua radiante. Mudando a gameplay entre elas, sendo a lua cheia mais voltada
+  para dano de gelo e habilidades em área, a bloodmoon ela sugeriu conseguirmos invocar um golem de gelo, talvez algo buffando mais o combate
+  próximo, pra uma classe meio híbrida de mago com guerreiro. Claro que temos que balancear tudo isso".
+- Proposta de números, a ajustar no jogo. Um modo por vez; trocar exige as quatro peças e tem 15 s de descanso.
+  - **Lua Radiante:** gelo +20%, magias em área 20% maiores; leva 10% mais dano de perto.
+  - **Lua de Sangue:** arma de perto +15% e parte da Inteligência entra no dano dela; acertar de perto devolve mana; magias à distância −25%.
+    Golem de gelo: um só, prende 25% da mana máxima enquanto vive, atrai inimigos comuns, chefe não é atraído nem travado; caído, 90 s de descanso.
+  - Substituem o bônus atual (mana alta: magia +20%), para não somar.
