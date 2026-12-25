@@ -1,6 +1,6 @@
 // Gerado por scripts/gen_armaduras.py. Não editar.
 export type Peca = "elmo" | "peito" | "calca" | "bota";
-export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number; fem?: number[] }> = {
+export const CONJUNTOS: Record<string, { n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number; fem?: number[]; masc?: number[] }> = {
   "couro": {
     "n": 1,
     "nome": "Couro",

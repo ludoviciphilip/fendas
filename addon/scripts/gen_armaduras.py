@@ -6,7 +6,7 @@ O visual fica na entidade do jogador, escolhido pelas propriedades fendas:arm_<p
 conjunto e mostrar outro (src/realm/armaduras.ts). As armaduras do Minecraft somem só no jogador; zumbis e esqueletos ficam iguais.
 Conjunto sem arquivo de modelo ainda não entra no jogo.
 """
-import json, math, sys, warnings
+import re, json, math, sys, warnings
 from pathlib import Path
 from PIL import Image
 
@@ -35,12 +35,24 @@ ESPECIAIS = {
     "colosso": (14, "Colosso", "do Colosso", PESADA, 40, "carapaca_verme"),
     "dragao": (15, "Último Dragão", "do Último Dragão", MEDIA, 33, "carapaca_verme"),
     "pistoleiro": (16, "Pistoleiro Mecânico", "do Pistoleiro", LEVE, 28, "engrenagem_roubada"),
+    # 0.15: magos, feiticeiros, bruxas e druidas
+    "viuva_lua": (36, "Viúva da Lua", "da Viúva da Lua", LEVE, 30, "relicario_profanado"),
+    "rainha_lua": (37, "Rainha da Lua", "da Rainha da Lua", MEDIA, 30, "coracao_geada"),
+    "astronomo": (38, "Astrônomo Cego", "do Astrônomo Cego", LEVE, 30, "engrenagem_roubada"),
+    "vidraca": (39, "Vidraça Partida", "da Vidraça Partida", MEDIA, 28, "ferro_coroado"),
+    "bruxa_pantano": (40, "Bruxa do Pântano", "do Pântano", LEVE, 28, "espinho_ancestral"),
+    "coracao_bosque": (41, "Coração do Bosque", "do Coração do Bosque", MEDIA, 33, "espinho_ancestral"),
+    "pele_estacoes": (42, "Pele das Estações", "da Pele das Estações", LEVE, 30, "carapaca_verme"),
 }
 # cortes femininos (art/armaduras/<id>_f.py): só desenho; item, proteção e habilidade são os do conjunto. Número também nunca muda
 FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedral_f": 20, "inverno_f": 21, "dragao_f": 22, "cacador_f": 23,
              "pistoleiro_f": 24, "colosso_f": 25, "rei_sitiado_f": 26, "rei_sitiado_2_f": 27,
              # as comuns (28 é o cobre, em COMUNS)
-             "couro_f": 29, "malha_f": 30, "ferro_f": 31, "ouro_f": 32, "diamante_f": 33, "netherite_f": 34, "cobre_f": 35}
+             "couro_f": 29, "malha_f": 30, "ferro_f": 31, "ouro_f": 32, "diamante_f": 33, "netherite_f": 34, "cobre_f": 35,
+             "viuva_lua_f": 43, "rainha_lua_f": 44, "astronomo_f": 45, "vidraca_f": 46, "bruxa_pantano_f": 47, "coracao_bosque_f": 48, "pele_estacoes_f": 49,
+             "vidraca_2_f": 50, "bruxa_pantano_2_f": 51, "bruxa_pantano_3_f": 52}
+# outros visuais do corte masculino (<id>_2, <id>_3): também só desenho
+OUTROS = {"vidraca_2": 53, "bruxa_pantano_2": 54, "bruxa_pantano_3": 55}
 # os cortes comuns são de calça e abas curtas: cada lado acompanha a perna, com a passada inteira
 kit.SAIA_CURTA |= {f"{i}_f" for i in COMUNS}
 # graus: o máximo que a perna abre dentro de cada vestido longo ; o pano abre junto (kit.faixas)
@@ -135,7 +147,7 @@ def saia_molang(A, passo):
 def main():
     pronto = lambda i: (Path(kit.__file__).with_name(i + ".py")).exists()
     todos = {i: v[0] for i, v in {**COMUNS, **ESPECIAIS}.items() if pronto(i)}
-    fem = {i: v for i, v in FEMININOS.items() if pronto(i)}
+    fem = {i: v for i, v in {**FEMININOS, **OUTROS}.items() if pronto(i)}   # tudo o que é só desenho
     ent_p = RP / "entity/player.entity.json"; ent = json.loads(ent_p.read_text()); D = ent["minecraft:client_entity"]["description"]
     itex_p = RP / "textures/item_texture.json"; itex = json.loads(itex_p.read_text())
     n = max([*todos.values(), *fem.values(), 0]) + 1
@@ -211,7 +223,7 @@ def main():
         "saia_l": {"rotation": ["math.sin(query.life_time * 60.0 + 90.0) * 0.8", 0, "math.clamp(query.modified_move_speed, 0.0, 1.0) * -3.0"]}}}}})
     D["animations"]["fendas_arm_pano"] = "animation.fendas.arm_pano"
     # vestido longo: a saia é uma peça só, presa ao quadril (kit.saia_inteira), e as pernas andam por dentro dela, com passo curto
-    longos = [v for i, v in fem.items() if i not in CURTOS]
+    compridos = {i: v for i, v in {**todos, **fem}.items() if kit.longa(i)}; longos = list(compridos.values())
     q = "query.property('fendas:arm_calca')"
     longo = "(" + " || ".join(f"{q} == {v}" for v in longos) + ")"
     if longos:
@@ -220,7 +232,7 @@ def main():
         # agachado, o jogo inclina o corpo todo 28 graus e desvira as pernas; o pano desvira junto. Montado, ele acompanha as pernas
         desvira, anda = "(query.is_sneaking ? -28.0 : 0.0)", "math.clamp(query.modified_move_speed, 0.0, 1.0)"
         # capa até o chão: uma peça só, com balanço curto (até uns 20 graus, contra 46 das comuns)
-        arrasta = "(" + " || ".join(f"query.property('fendas:arm_peito') == {fem[i]}" for i in CAPA_LONGA if i in fem) + ")"
+        arrasta = "(" + " || ".join(f"query.property('fendas:arm_peito') == {({**todos, **fem})[i]}" for i in CAPA_LONGA if i in fem or i in todos) + ")"
         curta = B["capa"]["rotation"]
         B["capa"] = {"rotation": [f"{arrasta} ? (3.0 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 15.0 + math.sin(query.life_time * 70.0) * 0.8 + (query.is_sneaking ? -8.0 : 0.0)) : ({curta[0]})", *curta[1:]]}
         # a capa acompanha o passo (gira com os ombros), e o braço que volta para trás para antes dela, em vez de atravessá-la
@@ -233,12 +245,11 @@ def main():
         D["scripts"]["animate"].append({"fendas_arm_braco_capa": f"!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && variable.attack_time <= 0.0 && ({' || '.join(f'{qp} == {k}' for k in com_capa)})"})
         B["cauda"] = {"rotation": [f"{desvira} + {anda} * 9.0 + math.sin(query.life_time * 65.0) * 1.2", "math.sin(query.life_time * 45.0) * 1.5", 0]}
         pano = {"rotation": [f"(query.is_riding ? -68.0 : {desvira} + math.sin(query.life_time * 60.0) * 0.6)", 0, f"math.cos(query.modified_distance_moved * 38.17) * {anda} * 1.6"]}
-        for i in fem:
-            if i in CURTOS: continue
-            AN[f"animation.fendas.arm_saia_{i}"] = {"loop": True, "bones": {"saia_r": pano, "saia_l": pano, **saia_molang(kit.carrega(i), PASSO[i])}}
-            D["animations"][f"fendas_saia_{i}"] = f"animation.fendas.arm_saia_{i}"; D["scripts"]["animate"].append({f"fendas_saia_{i}": f"!variable.is_first_person && {q} == {fem[i]}"})
+        for i in compridos:
+            AN[f"animation.fendas.arm_saia_{i}"] = {"loop": True, "bones": {"saia_r": pano, "saia_l": pano, **saia_molang(kit.carrega(i), PASSO.get(i, 15))}}
+            D["animations"][f"fendas_saia_{i}"] = f"animation.fendas.arm_saia_{i}"; D["scripts"]["animate"].append({f"fendas_saia_{i}": f"!variable.is_first_person && {q} == {compridos[i]}"})
         base = "(query.is_sneaking ? 28.0 : 0.0)"
-        lim = "(" + " + ".join(f"({q} == {v}) * {PASSO[i]}.0" for i, v in fem.items() if i not in CURTOS) + ")"
+        lim = "(" + " + ".join(f"({q} == {v}) * {PASSO.get(i, 15)}.0" for i, v in compridos.items()) + ")"
         AN["animation.fendas.arm_passada"] = {"loop": True, "bones": {o: {"rotation": [f"math.clamp((this + {base}) * 0.35, -{lim}, {lim}) - {base} - this", 0, 0]} for o in ("rightLeg", "leftLeg")}}
         w(f, an)
         for n in ("passada", "saia_solta"): D["animations"][f"fendas_arm_{n}"] = f"animation.fendas.arm_{n}"
@@ -249,11 +260,11 @@ def main():
     # ---- tabela do jogo
     T = {i: {"n": v[0], "nome": v[1], "mc": v[2]} for i, v in COMUNS.items() if i in todos}
     T.update({i: {"n": v[0], "nome": v[1], "material": f"fendas:{v[5]}", "prot": list(v[3]), "dureza": 3 if v[3] is PESADA else 2} for i, v in ESPECIAIS.items() if i in todos})
-    for i, v in fem.items(): T[i[:-2].replace("_2", "")].setdefault("fem", []).append(v)
+    for i, v in fem.items(): T[re.sub(r"(_[23])?(_f)?$", "", i)].setdefault("fem" if i.endswith("_f") else "masc", []).append(v)
     M = {f"fendas:{m}": {"nome": v[0], "chefe": v[1]} for m, v in MATERIAIS.items()}
     (ADDON / "src/realm/armaduras_dados.ts").write_text(
         "// Gerado por scripts/gen_armaduras.py. Não editar.\nexport type Peca = \"elmo\" | \"peito\" | \"calca\" | \"bota\";\n"
-        f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number; fem?: number[] }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
+        f"export const CONJUNTOS: Record<string, {{ n: number; nome: string; mc?: string; material?: string; prot?: number[]; dureza?: number; fem?: number[]; masc?: number[] }}> = {json.dumps(T, ensure_ascii=False, indent=2)};\n"
         f"/** números de fendas:arm_calca com saia até o chão, e os clipes que têm versão de passo curto (<nome>_saia) */\nexport const SAIAS_LONGAS = new Set<number>({json.dumps(longos)});\n"
         f"export const CLIPES_SAIA = new Set<string>({json.dumps(clipes_de_saia())});\n"
         f"export const MATERIAIS_CHEFE: Record<string, {{ nome: string; chefe: string }}> = {json.dumps(M, ensure_ascii=False, indent=2)};\n")

@@ -93,7 +93,8 @@ export interface PlayerData {
   /** corte das armaduras quando não é o do corpo */
   corte?: "m" | "f";
   /** Rainha Sitiada: usa o segundo vestido */
-  vestido2?: boolean;
+  /** conjunto com mais de um visual: qual aparece (0 = o primeiro) */
+  visual?: Record<string, number>;
   /** v0.11: partículas ambiente de bioma (world/ambient.ts) ligadas/desligadas em Opções */
   ambient?: boolean;
   /** conversas na janela padrão do Minecraft em vez da tela do Fendas (Opções) */

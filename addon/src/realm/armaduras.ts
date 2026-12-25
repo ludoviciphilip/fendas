@@ -57,7 +57,36 @@ export const corteDe = (d: ReturnType<typeof getData>): "m" | "f" =>
 export function desenho(d: ReturnType<typeof getData>, id: string | undefined): number {
   const c = CONJUNTOS[id ?? ""];
   if (!c) return 0;
-  return corteDe(d) === "f" && c.fem?.length ? (c.fem[d.vestido2 ? 1 : 0] ?? c.fem[0]) : c.n;
+  const l = visuaisDe(id!, corteDe(d));
+  return l[d.visual?.[id!] ?? 0] ?? l[0];
+}
+/** todos os desenhos de um conjunto num corte */
+export const visuaisDe = (id: string, corte: "m" | "f"): number[] => {
+  const c = CONJUNTOS[id];
+  return corte === "f" && c.fem?.length ? c.fem : [c.n, ...(c.masc ?? [])];
+};
+const NOME_VISUAL: Record<string, string[]> = {
+  rei_sitiado: ["de gala, com capa", "de batalha, com fenda"],
+  vidraca: ["asas de vidro", "rosácea"],
+  bruxa_pantano: ["chapéu de velas", "chapéu de ervas", "duas pontas e corvos"],
+};
+/** conjuntos com mais de um visual: cada clique passa para o próximo */
+async function visuaisMenu(p: Player): Promise<void> {
+  let foco: number | undefined;
+  for (;;) {
+    const d = getData(p);
+    const ids = Object.keys(CONJUNTOS).filter((id) => visuaisDe(id, corteDe(d)).length > 1);
+    const f = new Janela().title("Visuais").foco(foco).body("§7O mesmo conjunto, com outro desenho. Cada clique mostra o próximo.");
+    for (const id of ids) f.button(`${CONJUNTOS[id].nome}\n§7${NOME_VISUAL[id]?.[d.visual?.[id] ?? 0] ?? `visual ${(d.visual?.[id] ?? 0) + 1}`}`, icone(id, "peito"));
+    f.button("§7Voltar");
+    const r = await f.show(p);
+    if (!p.isValid || r.canceled || r.selection === undefined || r.selection >= ids.length) return;
+    foco = r.selection;
+    const id = ids[foco];
+    (d.visual ??= {})[id] = ((d.visual[id] ?? 0) + 1) % visuaisDe(id, corteDe(d)).length;
+    markDirty(p);
+    atualiza(p);
+  }
 }
 
 /** quem está no criador de personagem: a armadura continua vestida, só não é desenhada */
@@ -411,7 +440,7 @@ export async function aparenciaMenu(p: Player): Promise<void> {
     f.button("Conjunto inteiro\n§7Muda as quatro de uma vez").button("Mostrar o que visto\n§7Desfaz as escolhas");
     f.button(`Corpo\n§7${d.corpo === "f" ? "feminino" : "masculino"}`);
     f.button(`Corte das armaduras\n§7${d.corte ? (d.corte === "f" ? "feminino" : "masculino") : "o do corpo"}`);
-    f.button(`Vestido da Rainha Sitiada\n§7${d.vestido2 ? "de batalha, com fenda" : "de gala, com capa"}`);
+    f.button("Visuais dos conjuntos\n§7Alguns têm mais de um desenho");
     f.button(`Cabelo\n§7${temCabelo(p) ? "corte e cor" : "seu povo não tem"}`).button("§7Voltar");
     const r = await f.show(p);
     if (r.canceled || r.selection === undefined || r.selection > 9) return;
@@ -424,7 +453,11 @@ export async function aparenciaMenu(p: Player): Promise<void> {
     if (foco > 5) {
       if (foco === 6) d.corpo = d.corpo === "f" ? "m" : "f";
       else if (foco === 7) d.corte = d.corte === undefined ? "f" : d.corte === "f" ? "m" : undefined;
-      else d.vestido2 = !d.vestido2;
+      else {
+        await visuaisMenu(p);
+        if (!p.isValid) return;
+        continue;
+      }
       markDirty(p);
       atualiza(p);
       continue;
@@ -462,8 +495,8 @@ export async function aparenciaMenu(p: Player): Promise<void> {
 /** /fendas:armaduras: veste o conjunto pedido, libera todas as aparências e entrega materiais (admin, teste) */
 export function kitArmaduras(p: Player, id = "", corte = "") {
   const d = getData(p);
-  // "f" e "f2" (segundo vestido da Rainha) ou "m": já troca o corpo, para testar rápido
-  if (/^[fm]/.test(corte)) (d.corpo = corte[0] as "f" | "m"), (d.corte = undefined), (d.vestido2 = corte === "f2");
+  // "f", "m" e o número do visual ("f2", "m3"): já troca o corpo, para testar rápido
+  if (/^[fm]/.test(corte)) (d.corpo = corte[0] as "f" | "m"), (d.corte = undefined), CONJUNTOS[id] && ((d.visual ??= {})[id] = Math.max(0, (Number(corte[1]) || 1) - 1));
   d.visuais = Object.keys(CONJUNTOS).flatMap((c) => PECAS.map((q) => `${c}:${q}`));
   markDirty(p);
   if (CONJUNTOS[id]) {

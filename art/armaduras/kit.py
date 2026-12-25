@@ -22,6 +22,9 @@ OSSOS = {"root": (None, [0, 0, 0]), "waist": ("root", [0, 12, 0]), "body": ("wai
 
 
 FOLGA, GOLPE = .45, 5   # da bota ao pano; graus que a perna ainda abre nos golpes e esquivas com vestido longo (gen_armaduras.clipes_de_saia)
+# cortes masculinos de túnica ou manto fechado até o pé: a saia é uma peça só, como nos vestidos
+SAIA_LONGA = set()
+longa = lambda nome: nome in SAIA_LONGA or (nome.endswith("_f") and nome not in SAIA_CURTA)
 SAIA_CURTA = {"cacador_f"}   # cortes femininos em que cada lado da saia acompanha a perna
 
 
@@ -208,7 +211,7 @@ class Armadura:
     @property
     def saia_inteira(self):
         """vestido longo: as duas metades da saia ficam no quadril e se movem juntas. Presas às pernas, o vestido se partia ao andar"""
-        return self.nome.endswith("_f") and self.nome not in SAIA_CURTA
+        return longa(self.nome)
 
     def faixas(self):
         """vestido longo: cada pedaço da saia vai para um osso que abre com a perna. Anéis curtos esticam em z, mais na barra e nada na
@@ -360,7 +363,10 @@ def folha(nome, destino, pose=None):
     corpo = json.loads((RAIZ / "ref/vanilla_rp/models/entity/humanoid.custom.geo.json").read_text())
     g = corpo["minecraft:geometry"][0]; g["bones"] = [b for b in g["bones"] if b["name"] not in ("hat", "jacket", "leftSleeve", "rightSleeve", "leftPants", "rightPants")]
     P = previa([(corpo, Image.open(RAIZ / "ref/vanilla_rp/steve.png")), (geo, cor)], pose=pose)
-    if nome.endswith("_f"):  # corte feminino
+    magia = RAIZ / f"docs/concept/armaduras_magia/escolhidas/{nome}.png"
+    if magia.exists():
+        a = Image.open(magia).convert("RGB"); m = a.width // 2; alvo = a.crop((m - 320, 0, m + 320, 768)).resize((467, 560))
+    elif nome.endswith("_f"):  # corte feminino
         a = Image.open(RAIZ / f"docs/concept/armaduras_f/escolhidas/{nome[:-2]}.png").convert("RGB"); m = a.width // 2
         alvo = a.crop((m - 320, 0, m + 320, 768)).resize((467, 560))
     else: alvo = Image.open(RAIZ / f"docs/concept/armaduras/escolhidas/{nome}.png").convert("RGB").crop((340, 0, 940, 720)).resize((467, 560))

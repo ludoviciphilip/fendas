@@ -87,7 +87,7 @@ async function run() {
     kitArmaduras(p, "ferro", "f");
     await wait(6);
     check("armadura comum também muda de corte", prop("peito") === CONJUNTOS.ferro.fem![0], prop("peito"));
-    Object.assign(d, { corpo: undefined, corte: undefined, vestido2: undefined });
+    Object.assign(d, { corpo: undefined, corte: undefined, visual: undefined });
 
     // ---- cabelos
     fails += await simCabelos(p);
