@@ -95,7 +95,7 @@ function pensa(s: Servo) {
         s.golpe = now() + SERVO.cadencia;
         estado(s.e, 2);
         s.e.tryTeleport(s.e.location, { rotation: { x: 0, y: (Math.atan2(-dx, dz) * 180) / Math.PI } });
-        dealDamage(alvo, s.dano, p, "magic", "arcano");
+        dealDamage(alvo, s.dano, p, "magic", "trevas");
         provoca(alvo, s.e);
         sound(p.dimension, "mob.skeleton.hurt", s.e.location, 0.3, 1.6);
       } else if (now() > s.golpe - SERVO.cadencia + 10) estado(s.e, 0);
