@@ -1,77 +1,69 @@
-"""Astrônoma: venda azul, esfera armilar de latão em volta da cabeça dentro de um grande aro, manto de mapa estelar com
-debrum de ouro caindo em sino dos ombros, e vestido azul-noite de pregas até o chão."""
+"""Astrônoma: venda azul, esfera armilar de latão (dois aros cruzados na altura da venda e um grande atrás), manto de
+mapa estelar em sino que cobre ombros e braços, aberto só na frente com debrum de ouro, e vestido azul-noite de pregas."""
 import math
 from kit import *
-from viuva_lua_f import mundo, trilho, descola
-from astronomo import aro, NV, NV2, NVC, NVL, LT, LTE, LTC
+from viuva_lua_f import trilho, descola, flanco, lados
+from astronomo import anel, NV, NV2, NVC, NVL, LT, LTE, LTC
 
-OURO = "c2a14c"
+OURO, OURO2 = "c9a84e", "e3c979"
 
-
-def _constelacoes():
-    """linhas quebradas curtas espalhadas numa grade, sempre iguais"""
-    linhas = []
-    for i in range(-4, 4):
-        for j in range(0, 7):
-            x, y = i * 3.4 + 1.2 + acaso("cx", i, j) * 1.8 + (j % 2) * 1.6, j * 3.8 + acaso("cy", i, j) * 1.6
-            pts = [(x, y)]
-            for k in range(2 + (acaso("cn", i, j) > .5)):
-                x += (acaso("dx", i, j, k) - .5) * 3.6; y += .5 + acaso("dy", i, j, k) * 1.1
-                pts.append((x, y))
-            if acaso("tem", i, j) > .18: linhas.append(pts)
-    return linhas
+# constelações, desenhadas uma a uma: linha fina dourada e um ponto branco em cada estrela
+FRENTE = [[(-8.8, 22.6), (-7.2, 20.8), (-7.9, 18.6), (-5.9, 17.2)], [(-3.4, 15.4), (-4.6, 12.8), (-6.8, 12.2), (-7.8, 9.6)],
+          [(2.6, 21.4), (3.8, 19.4), (2.9, 17.6)], [(5.4, 23.2), (7.6, 21.8), (8.8, 19.4), (6.8, 16.4)], [(4.2, 12.4), (6.6, 10.4), (8.8, 11.2)]]
+COSTAS = [[(-6.0, 20.0), (-3.0, 21.6), (-1.0, 18.2), (-3.6, 15.4)], [(2.0, 17.2), (5.0, 19.2), (6.6, 15.6), (3.4, 12.6)],
+          [(-8.4, 11.6), (-5.4, 9.4), (-2.2, 11.2), (.2, 9.0)], [(3.0, 8.8), (6.2, 10.6), (8.6, 8.8)]]
+LADO = [[(-2.6, 22.4), (-.4, 20.4), (2.0, 21.6)], [(-1.8, 17.6), (.8, 15.6), (2.8, 16.8)], [(-4.4, 12.0), (-1.4, 9.6), (1.8, 11.8), (4.6, 9.4)]]
 
 
-LINHAS = _constelacoes()
+def mapa(x, y, desenhos):
+    for pts in desenhos:
+        for px, py in pts:
+            if abs(x - px) < .5 and abs(y - py) < .5: return (hexc("f4f7ff"), True)
+    for pts in desenhos:
+        if trilho(x, y, pts, .25): return hexc(OURO)
+    if acaso("pt", int(x * 2 + 99), int(y * 2)) > .982: return hexc("9fb0d8")
+    k = int(x * PPU + 99) % 11
+    return hexc(NVC) if k == 1 else hexc(NV2) if k == 7 else hexc(NV)
 
 
-def mapa(x, y, sem=0):
-    x += sem
-    for n, pts in enumerate(LINHAS):
-        for k, (px, py) in enumerate(pts):
-            if abs(x - px) < .36 and abs(y - py) < .36 and k in (0, len(pts) - 1):
-                return (hexc("f4f7ff" if (n + k) % 3 else "ffe9a0"), True)
-    for n, pts in enumerate(LINHAS):
-        if trilho(x, y, pts, .27): return hexc(OURO) if n % 4 else hexc("aeb4c8")
-    if acaso("pt", int(x * 2 + 99), int(y * 2)) > .975: return hexc("cfc79c")
+def base_do_manto(a):
+    """altura da barra pela distância do meio: sobe um pouco no meio de cada aba"""
+    return 6.6 + 1.3 * max(0, 1 - ((abs(a) - 7.2) / 3.2) ** 2)
 
 
-def fundo(x, y):
-    k = int(x * PPU + 99) % 9
-    return hexc(NVC) if k == 1 else hexc(NV2) if k == 6 else hexc(NV)
-
-
-def manto(x0, x1, y0, y1, contorno, sem=0, faces=("north", "south")):
-    """pano do manto pintado pela posição no mundo. `contorno(x, y)` = distância até a borda (< 0: fora)"""
+def pano(x0, x1, y0, y1, contorno, desenhos):
+    """pano de frente/costas pintado pela posição no mundo; `contorno(x, y)` = distância até a borda (< 0: fora)"""
     def t(f, u, v, W, H):
-        if f in ("up", "down"): return None
-        if f not in faces: return None
+        if f not in ("north", "south"): return None
         x = x1 - (u + .5) / PPU if f == "north" else x0 + (u + .5) / PPU
         y = y1 - (v + .5) / H * (y1 - y0)
         d = contorno(x, y)
         if d < 0: return None
         if d < .55: return hexc(OURO)
-        if d < 1.0: return hexc(NV2)
-        return mapa(x, y, sem) or fundo(x, y)
+        if d < .95: return hexc(NV2)
+        return mapa(x, y, desenhos)
     return t
 
 
-def mapa_caixa(x0, x1, y0, y1, debrum=True, sem=0):
-    """caixa cheia do mapa: frente e costas pela posição; os lados usam o z como x"""
+def manga_do_manto(x0, x1, z0, z1, y0, y1, barra, frente_dentro=True):
+    """o pedaço do manto que cobre o braço: aberto embaixo; `barra` = debrum na beira de baixo"""
     def t(f, u, v, W, H):
-        if f == "up": return mapa(x0 + u / PPU, v / PPU + 30, sem) or hexc(NVC)
-        if f == "down": return hexc(NV2)
-        if debrum and v >= H - 1: return hexc(OURO)
+        if f == "down": return None
+        if f == "up": return mapa(x0 + (u + .5) / PPU, 24 - (v + .5) / PPU, FRENTE)
         y = y1 - (v + .5) / H * (y1 - y0)
-        x = x1 - (u + .5) / PPU if f == "north" else x0 + (u + .5) / PPU if f == "south" else (u + .5) / PPU + (7 if f == "east" else -9)
-        return mapa(x, y, sem) or fundo(x, y)
+        if barra and v >= H - 1: return hexc(OURO)
+        if f in ("north", "south"):
+            x = x1 - (u + .5) / PPU if f == "north" else x0 + (u + .5) / PPU
+            return mapa(x, y, FRENTE if f == "north" else COSTAS)
+        z = z0 + (u + .5) / PPU if f == "east" else z1 - (u + .5) / PPU
+        return mapa(z, y, LADO)
     return t
 
 
-def pregas(sem, barra=False):
+def pregas(sem):
     """vestido azul liso: pregas fundas em pé"""
     def t(f, u, v, W, H):
-        if f == "up": return hexc(NVL)
+        if f == "up": return hexc(NVC)
         if f == "down": return hexc(NV2)
         k = (u + sem) % 6
         col = hexc(NVC) if k == 1 else hexc("0d132b") if k == 4 else hexc(NV2) if k in (3, 5) else hexc(NV)
@@ -82,76 +74,64 @@ def pregas(sem, barra=False):
 def monta(A):
     c, p = A.caixa, A.par
 
-    # ---- elmo: venda, o grande aro, dois aros cruzados e o meridiano
+    # ---- elmo: venda, dois aros em X na altura da venda (longe da boca) e o grande atrás
     venda = lambda f, u, v, W, H: hexc("1d2750") if v == H // 2 else hexc("2b3868") if v == 0 else hexc("141c3d")
     c("elmo", "head", (-4.95, 27.0, -5.1), (4.95, 29.6, -4.75), venda)
     p("elmo", "head", (-5.1, 27.05, -4.8), (-4.75, 29.55, 4.8), venda)
     c("elmo", "head", (-4.95, 27.0, 4.75), (4.95, 29.6, 5.1), venda)
-    c("elmo", "head", (-11.0, 18.5, 5.9), (11.0, 40.5, 6.35), aro(10.8, 1.15))
-    for gy, gz in ((55, 42), (-55, -42)):
-        c("elmo", "head", (-8.5, 22.0, -.2), (8.5, 39.0, .2), aro(8.4, 1.15), [0, gy, gz], [0, 30.5, 0])
-    # meridiano em pé: só por cima e por trás, para não riscar o rosto
-    def meridiano(f, u, v, W, H):
-        if f not in ("east", "west"): return None
-        z = (u + .5) / PPU - W / PPU / 2
-        if f == "west": z = -z
-        y = H / PPU / 2 - (v + .5) / PPU
-        r = math.hypot(z, y)
-        if not 8.5 <= r <= 9.6 or (y < 4.2 and z < 4): return None
-        return hexc(LTC) if y > 0 and r > 9.0 else hexc(LT)
-    c("elmo", "head", (-.25, 19.3, -9.7), (.25, 38.7, 9.7), meridiano)
-    c("elmo", "head", (-.4, 38.4, -.5), (.4, 40.2, .5), liso(LT))
-    c("elmo", "head", (-.5, 24.6, 4.6), (.5, 25.6, 6.0), liso(LTE))                  # hastes na nuca
-    c("elmo", "head", (-.55, 18.7, 5.6), (.55, 25.0, 6.0), liso(LTE))
+    anel(A, (0, 30.0, 0), 7.4, 14, "xz", 33)
+    anel(A, (0, 30.1, 0), 7.4, 14, "xz", -33)
+    anel(A, (0, 30.5, 7.3), 10.6, 16)
+    c("elmo", "head", (-.5, 29.5, 4.6), (.5, 30.5, 7.6), liso(LTE))                  # haste da nuca
+    c("elmo", "head", (-.45, 20.2, 6.9), (.45, 30.5, 7.7), liso(LTE))                # haste da nuca ao pé do aro grande
 
-    # ---- peito: corpete, faixas, broche, murça, mangas e o manto em sino
+    # ---- peito: corpete, faixas, broche e o manto em sino
     c("peito", "body", (-4.4, 12.8, -2.55), (4.4, 24.2, 2.55), pregas(2))
     c("peito", "body", (-4.6, 16.2, -2.9), (4.6, 17.4, 2.9), liso(NV2))
     c("peito", "body", (-4.55, 14.6, -2.8), (4.55, 15.6, 2.8), liso(NVC))
-    p("peito", "body", (-4.9, 20.9, -3.8), (-1.6, 24.5, -2.4), mapa_caixa(-4.9, -1.6, 20.9, 24.5, True, 2))
-    c("peito", "body", (-4.9, 22.2, 2.2), (4.9, 24.8, 4.0), mapa_caixa(-4.9, 4.9, 22.2, 24.8, False, 5))
     broche = desenho([" aa ", "abba", "abba", " aa "], {"a": LTC, "b": LTE})
-    p("peito", "body", (-2.6, 21.9, -4.3), (-.8, 23.7, -3.75), por(liso(LT), north=broche))
-    c("peito", "body", (-.85, 22.4, -4.1), (.85, 23.2, -3.7), liso(LT))
-    p("peito", "rightArm", (-9.5, 20.6, -3.4), (-4.3, 24.8, 3.4), mapa_caixa(-9.5, -4.3, 20.6, 24.8, False, 9))
-    p("peito", "rightArm", (-8.4, 24.6, -2.7), (-4.9, 25.6, 2.7), mapa_caixa(-8.4, -4.9, 24.6, 25.6, False, 4))
+    p("peito", "body", (-2.8, 22.0, -4.4), (-1.0, 23.8, -3.75), por(liso(LT), north=broche))
+    c("peito", "body", (-1.05, 22.5, -4.2), (1.05, 23.3, -3.7), liso(LT))
+
+    # abertura da frente: estreita no pescoço e larga na barra
+    dentro = lambda y: 1.3 + max(0, 23.5 - y) * .19
+    def alto(x, y):
+        return abs(x) - dentro(y)
+    def baixo(x, y):
+        a = abs(x)
+        return min(a - dentro(y), y - base_do_manto(a), 8.9 + (14.5 - y) * .22 - a)
+    # no tronco: de cima até a cintura, rente; dali para baixo, afastando do vestido
+    p("peito", "body", (-5.2, 14.0, -3.75), (-1.2, 24.8, -3.15), pano(-5.2, -1.2, 14.0, 24.8, alto, FRENTE))
+    p("peito", "body", (-10.6, 6.2, -3.7), (-2.6, 14.2, -3.15), pano(-10.6, -2.6, 6.2, 14.2, baixo, FRENTE), [-20, 0, 0], [-6.6, 14.2, -3.4])
+    # ombros atrás do pescoço e a gola
+    c("peito", "body", (-5.0, 21.5, 2.3), (5.0, 24.9, 4.3), manga_do_manto(-5.0, 5.0, 2.3, 4.3, 21.5, 24.9, False))
+    p("peito", "body", (-5.0, 23.9, -3.4), (-1.5, 24.9, 2.4), manga_do_manto(-5.0, -1.5, -3.4, 2.4, 23.9, 24.9, False))
+    # o manto sobre os braços: dois andares que abrem para fora, presos aos ossos dos braços
+    p("peito", "rightArm", (-8.4, 24.4, -3.1), (-4.5, 25.2, 3.1), manga_do_manto(-8.4, -4.5, -3.1, 3.1, 24.4, 25.2, False))
+    p("peito", "rightArm", (-9.3, 19.0, -3.7), (-4.3, 24.7, 3.7), manga_do_manto(-9.3, -4.3, -3.7, 3.7, 19.0, 24.7, False))
+    p("peito", "rightArm", (-10.2, 13.6, -4.15), (-4.35, 19.3, 4.15), manga_do_manto(-10.2, -4.35, -4.15, 4.15, 13.6, 19.3, False))
     p("peito", "rightArm", (-8.36, 13.4, -2.34), (-3.7, 24.3, 2.34), pregas(5))
-    p("peito", "rightArm", (-9.3, 15.8, -2.9), (-8.0, 21.0, 2.9), mapa_caixa(-9.3, -8.0, 15.8, 21.0, True, 11))
-    p("peito", "rightArm", (-8.6, 13.2, -2.6), (-3.72, 14.2, 2.6), liso(LT))
-    # as abas da frente: caem dos ombros pelos lados do vestido, abrindo em sino
-    def aba_f(x, y):
-        a = abs(x)
-        dentro = 2.1 + max(0, 21 - y) * .17
-        fora = 5.2 + (21.5 - y) * .42
-        base = 6.0 + max(0, a - 5.2) * .9
-        return min(a - dentro, fora - a, y - base, 21.6 - y if a < 4.6 else 9)
-    p("peito", "body", (-10.0, 11.4, -3.55), (-1.9, 21.6, -3.15), manto(-10.0, -1.9, 11.4, 21.6, aba_f, 0))
-    # abaixo da cintura o pano segue na capa, por fora dos braços
-    def asa(x, y):
-        a = abs(x)
-        fora = min(12.2, 8.6 + (20 - y) * .33)
-        base = 5.4 + max(0, 10.6 - a) * .9 + max(0, a - 11.2) * 1.2
-        return min(a - 7.4, fora - a, y - base)
-    p("peito", "capa", (-12.2, 5.4, 1.3), (-8.6, 18.0, 1.7), manto(-12.2, -8.6, 5.4, 18.0, asa, 3))
-    p("peito", "capa", (-12.3, 6.2, 1.5), (-11.9, 16.0, 4.6), mapa_caixa(-12.3, -11.9, 6.2, 16.0, True, 6), [0, 0, -4], [-11.9, 16, 0])
-    # costas: o mapa inteiro num pano em sino
+    # costas: um pano em sino, inclinado
     def costas(x, y):
         a = abs(x)
-        fora = min(12.0, 5.6 + (23.6 - y) * .36)
-        base = 5.0 + (a / 12) ** 2 * 1.6
-        return min(fora - a, y - base)
-    c("peito", "capa", (-12.0, 5.0, 4.3), (12.0, 23.8, 4.75), manto(-12.0, 12.0, 5.0, 23.8, costas, 1), [5, 0, 0], [0, 23.8, 4.3])
-    p("peito", "capa", (-6.0, 22.0, 2.6), (-4.0, 23.9, 4.5), mapa_caixa(-6.0, -4.0, 22.0, 23.9, False, 8))
+        return min(5.6 + (23.6 - y) * .3 - a, y - base_do_manto(a))
+    c("peito", "capa", (-10.6, 6.0, 4.0), (10.6, 23.8, 4.65), pano(-10.6, 10.6, 6.0, 23.8, costas, COSTAS), [8, 0, 0], [0, 23.8, 4.0])
+    # flancos: fecham o sino da frente até as costas
+    atras = lambda y: 4.3 + (23.8 - y) * .14
+    frente = lambda y: -3.4 - max(0, 14.2 - y) * .36
+    def lado(z, y):
+        if not frente(y) - .2 <= z <= atras(y) + .2 or y < 6.7: return None
+        if y < 7.3: return hexc(OURO)
+        return mapa(z, y, LADO)
+    lados(A, "peito", "capa", 8.7, 10.5, 6.6, 15.5, -7.6, 7.0, lado)
 
-    # ---- calça: meia e vestido de pregas que abre em degraus
+    # ---- calça: meia e vestido de pregas em degraus, fundo como é largo
     p("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), pregas(1))
     c("calca", "body", (-4.65, 11.5, -2.75), (4.65, 12.9, 2.75), pregas(3))
-    for i, (y1, y0, m, fr) in enumerate(((13.0, 9.6, 4.8, 2.95), (9.6, 6.6, 5.1, 3.15), (6.6, 4.2, 5.7, 3.5), (4.2, 2.2, 6.6, 4.0), (2.2, .2, 7.6, 4.6))):
-        for osso, x0, x1 in (("saia_r", -m, .08), ("saia_l", -.08, m)):
-            c("calca", osso, (x0, y0, -fr), (x1, y1, fr), pregas(i + (0 if osso == "saia_r" else 3)))
-    # pregas salientes na frente
-    for x, y1, z, g in ((-3.4, 8.6, 3.5, 5), (-1.2, 6.2, 3.8, 2)):
-        p("calca", "saia_r", (x - .5, .25, -z - .55), (x + .5, y1, -z), pregas(1), [-5, 0, -g], [x, y1, -z])
+    for i, (y1, y0, m, fr) in enumerate(((13.0, 10.2, 4.8, 3.0), (10.2, 7.6, 5.3, 3.9), (7.6, 5.0, 6.1, 5.1), (5.0, 2.5, 7.2, 6.5), (2.5, .2, 8.4, 8.1))):
+        for k, (mx, mz, d) in enumerate(((m, fr * .74, 0), (m * .74, fr, .05))):
+            for osso, x0, x1 in (("saia_r", -mx, .08 + d), ("saia_l", -.08 - d, mx)):
+                c("calca", osso, (x0, y0 + d, -mz), (x1, y1 + d, mz), pregas(i + 2 * k + (0 if osso == "saia_r" else 3)))
 
     # ---- botas
     p("bota", "rightLeg", (-4.3, 1.2, -2.55), (-.35, 5.6, 2.55), pregas(4))
