@@ -298,3 +298,5 @@ Proposta para o mod (a confirmar com o Luis):
 - **Cajado-lança:** o golpe comum com cajado vira arco de gelo curto na Radiante.
 - Visual: vestido e coroa de cristal enquanto houver estrelas; planar é só animação, sem voo. Escurecer só a tela de quem lança, de leve.
 - Limites: conta no teto de efeitos por jogador; estrela é uma só entidade leve, some ao morrer, sair ou trocar de modo.
+- **Vestido (25/12):** o Luis ficou entre 4, 5 e 6 da `folha_rainha_cristal.jpg`. Proposta em desenho: base na 5 (geodo), leque de cristal da 6 e
+  coroa de fases da lua da 4, em `docs/concept/rainha_modos/`. Falta a aprovação dele e da namorada.
