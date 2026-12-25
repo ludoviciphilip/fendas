@@ -35,6 +35,7 @@ import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
 import { allVillages } from "./villages";
 import { DISSIDENTES } from "./dissidentes_dados";
 import { MANTO, freios } from "../magia/freios";
+import { ganchosInimigo, iscas, provocados } from "../magia/seguidores";
 
 const T = (s: number) => Math.round(s * 20); // segundos -> ticks
 
@@ -371,13 +372,13 @@ function pulsaAcao(e: Entity, v: number, ticks: number) {
   }, ticks);
 }
 /** o dano sai no meio do golpe, quando a arma chega, e não no primeiro quadro */
-function golpeia(e: Entity, move: Move, atraso: number) {
+function golpeia(e: Entity, move: Move, atraso: number, alvo?: string) {
   system.runTimeout(() => {
-    if (living(e)) applyHit(e, move);
+    if (living(e)) applyHit(e, move, alvo);
   }, Math.max(1, atraso));
 }
-function avanca(e: Entity, forca: number, aggro: number) {
-  const alvo = nearestTarget(e.dimension, e.location, aggro, e);
+function avanca(e: Entity, forca: number, aggro: number, isca?: string) {
+  const alvo = iscaViva(isca, e) ?? nearestTarget(e.dimension, e.location, aggro, e);
   const d = alvo ? distXZ(alvo.location, e.location) : 0;
   if (!alvo || d < 1.5) return; // colado no alvo: não atravessa
   if (freios.preso?.(e)) return;
@@ -433,6 +434,40 @@ function nearestTarget(dim: Dimension, loc: Vector3, r: number, quem: Entity): P
   return best;
 }
 
+// ---------------- companheiros como alvo (magia/seguidores.ts) ----------------
+/** corpo a corpo só larga o jogador por um companheiro que esteja a este passo */
+const ISCA_PERTO = 5;
+/** chefes e lutas próprias querem sempre o jogador */
+const miraCompanheiro = (ai: EnemyAI) => !ai.luta && !ai.boss && !ai.miniboss;
+const alcanceIsca = (ai: EnemyAI) => Math.max(...ai.moves.map((m) => (m.kind === "ranged" ? m.range : Math.min(ISCA_PERTO, ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range))));
+const iscaViva = (id: string | undefined, e: Entity) => {
+  const i = id ? iscas.get(id) : undefined;
+  return i && alive(i) && living(i) && i.dimension.id === e.dimension.id ? i : undefined;
+};
+/** o alvo do golpe: o jogador mais perto, ou o companheiro que o feriu ou está mais perto que ele */
+function alvoDe(e: Entity, ai: EnemyAI, r: number): Entity | undefined {
+  const p = nearestTarget(e.dimension, e.location, r, e);
+  if (!miraCompanheiro(ai) || !iscas.size) return p;
+  const max = alcanceIsca(ai);
+  const serve = (i: Entity | undefined): i is Entity => !!i && distXZ(i.location, e.location) <= max && Math.abs(i.location.y - e.location.y) <= 3;
+  const q = provocados.get(e.id);
+  const quem = q && now() < q.ate ? iscaViva(q.isca, e) : undefined;
+  if (serve(quem)) return quem;
+  const i = [...iscas.keys()]
+    .map((id) => iscaViva(id, e))
+    .filter(serve)
+    .sort((a, b) => distXZ(a.location, e.location) - distXZ(b.location, e.location))[0];
+  return i && (!p || distXZ(i.location, e.location) < distXZ(p.location, e.location)) ? i : p;
+}
+ganchosInimigo.atacando = (e, ids) => {
+  const s = states.get(e.id);
+  return !!s?.targetId && s.stage !== "idle" && ids.includes(s.targetId);
+};
+ganchosInimigo.mira = (e) => {
+  const ai = ENEMY_AI[String(e.getDynamicProperty("fendas:kind") ?? "")];
+  return !!ai && miraCompanheiro(ai);
+};
+
 function telegraph(e: Entity, color: RGBA, big = false) {
   try {
     // quem avisa é a pose; aqui só um lampejo pequeno na altura dos olhos (sem círculo no chão)
@@ -449,13 +484,13 @@ function poeira(e: Entity, r: number) {
   }
 }
 /** atirador: vira para o alvo a cada tick até soltar o tiro (a IA do jogo o deixava de costas ao recuar) */
-function encara(e: Entity, ticks: number, alcance: number) {
+function encara(e: Entity, ticks: number, quem: () => Entity | undefined) {
   e.addEffect("slowness", ticks, { amplifier: 9, showParticles: false }); // para de fugir enquanto mira
   let n = 0;
   const id = system.runInterval(() => {
     if (n++ >= ticks || !living(e)) return system.clearRun(id);
     try {
-      const t = nearestTarget(e.dimension, e.location, alcance, e);
+      const t = quem();
       if (!t) return;
       const h = e.getHeadLocation();
       const o = t.getHeadLocation();
@@ -577,11 +612,14 @@ function mergulha(e: Entity, st: AiState, t: number, ai: EnemyAI): boolean {
   return true;
 }
 
-function applyHit(e: Entity, move: Move) {
+function applyHit(e: Entity, move: Move, alvoId?: string) {
   const dim = e.dimension;
   try {
+    // o companheiro escolhido no preparo leva o golpe se ainda estiver ao alcance; senão vale o jogador mais perto
+    const isca = iscaViva(alvoId, e);
+    const mira = () => (isca && distXZ(isca.location, e.location) <= move.range + 0.5 ? isca : nearestTarget(dim, e.location, move.range, e));
     if (move.kind === "melee") {
-      const t = nearestTarget(dim, e.location, move.range, e);
+      const t = mira();
       if (t && dealDamage(t, move.dmg, e, "entityAttack")) {
         fx(dim, "fendas:burst", { ...t.location, y: t.location.y + 1 }, { color: move.color, count: 14, speed: 4 });
       }
@@ -589,9 +627,13 @@ function applyHit(e: Entity, move: Move) {
       for (const p of playersNear(dim, e.location, move.radius ?? move.range)) {
         if (dealDamage(p, move.dmg, e, "entityAttack")) fx(dim, "fendas:burst", { ...p.location, y: p.location.y + 1 }, { color: move.color, count: 16, speed: 4.5 });
       }
+      for (const id of [...iscas.keys()]) {
+        const i = iscaViva(id, e);
+        if (i && distXZ(i.location, e.location) <= (move.radius ?? move.range) && Math.abs(i.location.y - e.location.y) <= 3) dealDamage(i, move.dmg, e, "entityAttack");
+      }
       poeira(e, move.radius ?? move.range);
     } else if (move.kind === "pull") {
-      const t = nearestTarget(dim, e.location, move.range, e);
+      const t = mira();
       if (t) {
         const dir = sub(e.location, t.location);
         const L = Math.hypot(dir.x, dir.z) || 1;
@@ -604,10 +646,10 @@ function applyHit(e: Entity, move: Move) {
         }, 6);
       }
     } else if (move.kind === "ranged") {
-      const t = nearestTarget(dim, e.location, move.range, e);
+      const t = mira();
       if (!t) return;
       const origin = { ...e.location, y: e.location.y + 1.3 };
-      const to = { x: t.location.x - origin.x, y: t.location.y + 0.8 - origin.y, z: t.location.z - origin.z };
+      const to = { x: t.location.x - origin.x, y: t.location.y + (t.typeId === "minecraft:player" ? 0.8 : 0.35) - origin.y, z: t.location.z - origin.z };
       const L = Math.hypot(to.x, to.y, to.z) || 1;
       const speed = 0.8;
       launch({
@@ -620,6 +662,7 @@ function applyHit(e: Entity, move: Move) {
         particle: "",
         trail: (pos) => fx(dim, "fendas:mote", pos, { color: move.color, count: 1, speed: 0, size: 0.1 }),
         hits: "jogadores",
+        tambem: t.id,
         onHit: (_pos, target) => {
           if (target) dealDamage(target, move.dmg, e, "projectile");
         },
@@ -717,14 +760,15 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   const moves = ai.moves.filter((m) => (m.minPhase ?? 0) <= phase);
   if (st.stage === "idle") {
     if (t < st.cooldownUntil) return;
-    const target = nearestTarget(e.dimension, e.location, ai.aggro, e);
+    const target = alvoDe(e, ai, ai.aggro);
     if (!target) return;
+    const companheiro = iscas.has(target.id);
     const usaveis = mudo ? moves.slice(0, 1) : moves;
-    const candidates = usaveis.filter((m) => distXZ(target.location, e.location) <= (ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range + 2)); // paciente: só começa de onde o golpe alcança
+    const candidates = usaveis.filter((m) => distXZ(target.location, e.location) <= (ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range + (companheiro ? 0 : 2))); // paciente: só começa de onde o golpe alcança
     if (ai.paciente && !candidates.length) {
       const d = distXZ(target.location, e.location);
       const I = ai.investida;
-      if (I && !mudo && !freios.preso?.(e) && t >= st.investeEm && d >= I.min && d <= I.max * (freios.pesado?.(e) ? 0.6 : 1) && Math.abs(target.location.y - e.location.y) < 5) {
+      if (I && !companheiro && !mudo && !freios.preso?.(e) && t >= st.investeEm && d >= I.min && d <= I.max * (freios.pesado?.(e) ? 0.6 : 1) && Math.abs(target.location.y - e.location.y) < 5) {
         st.stage = "preparo";
         st.until = t + I.start;
         st.moveIdx = 0;
@@ -742,7 +786,9 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     st.until = t + move.windup;
     setAcao(e, move.acaoWindup);
     telegraph(e, move.color, ai.miniboss || ai.boss);
-    if (move.kind === "ranged") encara(e, move.windup + move.attack, move.range + 4);
+    // a IA do jogo continuaria virada para o jogador: o golpe num companheiro tem de se ver indo nele
+    if (companheiro) encara(e, move.windup + move.attack, () => iscaViva(target.id, e));
+    else if (move.kind === "ranged") encara(e, move.windup + move.attack, () => nearestTarget(e.dimension, e.location, move.range + 4, e));
     return;
   }
   const folga = calado === "lento" || freios.devagar?.(e) ? CALADO_FOLGA : 0;
@@ -796,8 +842,8 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     st.stage = "attack";
     st.until = t + move.attack;
     setAcao(e, move.acaoAttack);
-    for (const i of move.impactos ?? [Math.round(move.attack * 0.4)]) golpeia(e, move, i);
-    if (move.avanca) avanca(e, move.avanca, ai.aggro);
+    for (const i of move.impactos ?? [Math.round(move.attack * 0.4)]) golpeia(e, move, i, st.targetId);
+    if (move.avanca) avanca(e, move.avanca, ai.aggro, st.targetId);
     const lamina = LAMINAS[kind]?.[move.acaoAttack];
     if (lamina) rastroLamina(e, lamina);
     specialOnAttack(kind, e, st.moveIdx);

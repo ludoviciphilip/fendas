@@ -10,7 +10,7 @@ import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living,
 import { defineConjuracao } from "./conjuracao";
 import { estica, junto, porte, rumoDe, tira } from "./vfx_segue";
 import { usouNecromancia } from "./reacao_mortos";
-import { MARCA, TIPO_SERVO, chaoEm, estado, golpesEm, inimigoDeCompanheiro, nasce, passo, startSeguidores, tomba } from "./seguidores";
+import { MARCA, TIPO_SERVO, chaoEm, estado, golpeNoCompanheiro, golpesDePerto, inimigoDeCompanheiro, iscas, nasce, passo, provoca, startSeguidores, tomba } from "./seguidores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const OSSO: RGBA = [0.82, 0.9, 0.78, 0.9];
@@ -63,6 +63,7 @@ export function ergue(p: Player, dano: number, quantos: number): number {
     const e = nasce(p.dimension, TIPO_SERVO, q);
     if (!e) continue;
     e.nameTag = "§7Servo de ossos";
+    iscas.set(e.id, e);
     servos.push({ e, dono: p, dim: p.dimension.id, ate: now() + SERVO.dura, golpe: now() + 16, dano });
     estado(e, 2);
     vfx(p.dimension, "mg_cova", q, rumoDe(q, p.location));
@@ -95,6 +96,7 @@ function pensa(s: Servo) {
         estado(s.e, 2);
         s.e.tryTeleport(s.e.location, { rotation: { x: 0, y: (Math.atan2(-dx, dz) * 180) / Math.PI } });
         dealDamage(alvo, s.dano, p, "magic", "arcano");
+        provoca(alvo, s.e);
         sound(p.dimension, "mob.skeleton.hurt", s.e.location, 0.3, 1.6);
       } else if (now() > s.golpe - SERVO.cadencia + 10) estado(s.e, 0);
       return;
@@ -102,19 +104,10 @@ function pensa(s: Servo) {
     if (passo(s.e, alvo.location, SERVO.vel, false, 1.2)) return;
   }
   const lado = servos.indexOf(s) % 2 ? -1.4 : 1.4;
-  const casa = add(p.location, add(mul(fwd, -1.6), mul(right, lado)));
+  const atras = add(p.location, add(mul(fwd, -1.6), mul(right, lado)));
+  const chao = chaoEm(p.dimension, atras.x, p.location.y, atras.z);
+  const casa = chao === undefined ? { ...p.location } : { ...atras, y: chao };
   if (distXZ(s.e.location, p.location) > 16 || !passo(s.e, casa, SERVO.vel, false, 0.6)) s.e.tryTeleport(casa);
-}
-
-/** inimigos encostados desgastam os ossos */
-function desgasta(s: Servo) {
-  if (!alive(s.e)) return;
-  const h = health(s.e);
-  if (!h) return;
-  const d = golpesEm(s.e, h.effectiveMax);
-  if (d <= 0) return;
-  if (h.currentValue - d <= 0) desfaz(s);
-  else h.setCurrentValue(h.currentValue - d);
 }
 
 // ---------------- osso que protege ----------------
@@ -265,7 +258,7 @@ export function startNecromancia(devolveMana: (p: Player, n: number) => void) {
   system.runInterval(() => {
     for (const s of [...servos])
       try {
-        desgasta(s);
+        golpesDePerto(s.e);
       } catch (e) {
         log("desgaste do servo falhou", String(e));
       }
@@ -292,7 +285,7 @@ export function startNecromancia(devolveMana: (p: Player, n: number) => void) {
       const de = ev.damageSource.damagingEntity;
       // fogo amigo e tombo não contam; o que derruba é inimigo
       if (!de || de.typeId === "minecraft:player") ev.cancel = true;
-      else if (ev.damage >= (health(e)?.currentValue ?? 0)) {
+      else if (golpeNoCompanheiro(ev) && ev.damage >= (health(e)?.currentValue ?? 0)) {
         ev.cancel = true;
         const s = servos.find((q) => q.e.id === e.id);
         if (s) system.run(() => desfaz(s));

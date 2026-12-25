@@ -15,6 +15,8 @@ export interface Proj {
   trail?: (pos: Vector3, age: number) => void;
   /** "inimigos" = mobs hostis (projétil de jogador); "jogadores" = jogadores (projétil de boss) */
   hits: "inimigos" | "jogadores";
+  /** além dos jogadores, um tiro inimigo pode acertar este (o companheiro que o atirador escolheu) */
+  tambem?: string;
   homing?: number; // força de curva por tick (0..1)
   pierce?: boolean;
   onHit: (pos: Vector3, target?: Entity) => void;
@@ -48,7 +50,7 @@ function findTarget(p: Proj): Entity | undefined {
       if (p.owner && e.id === p.owner.id) continue;
       if (p.hitSet!.has(e.id)) continue;
       if (p.hits === "inimigos" && !isTarget(e)) continue;
-      if (p.hits === "jogadores" && e.typeId !== "minecraft:player") continue;
+      if (p.hits === "jogadores" && e.typeId !== "minecraft:player" && e.id !== p.tambem) continue;
       // cilindro aproximado: pés → cabeça
       const feet = e.location;
       let top = feet.y + 1.8;

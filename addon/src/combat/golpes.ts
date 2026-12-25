@@ -195,6 +195,18 @@ export function danoBase(item: ItemStack | undefined): number {
   } catch {}
   return d;
 }
+/** o bônus de Julgamento e Ruína que o golpe do próprio jogo soma contra cada família (o golpe do mod precisa somar igual) */
+export function bonusContra(item: ItemStack | undefined, alvo: Entity): number {
+  let d = 0;
+  try {
+    const en = item?.getComponent("minecraft:enchantable");
+    for (const [id, familia] of [["smite", "undead"], ["bane_of_arthropods", "arthropod"]]) {
+      const n = en?.getEnchantment(id)?.level ?? 0;
+      if (n && alvo.matches({ families: [familia] })) d += Math.floor(2.5 * n);
+    }
+  } catch {}
+  return d;
+}
 /** qual golpe especial sai agora */
 export function qualEspecial(r: RT, fam: string, agachado: boolean, t: number): Especial | undefined {
   const E = TIPOS[fam]?.especiais;
@@ -321,11 +333,11 @@ export function agendaImpacto(p: Player, fam: string, act: string, esp: Especial
       const mirado = n?.alvo.isValid && Math.hypot(n.alvo.location.x - p.location.x, n.alvo.location.z - p.location.z) <= alcance + 1.2 ? n.alvo : undefined;
       const alvo = jaAcertou ? undefined : (mirado ?? L[0]);
       if (alvo) {
-        bate(alvo, base, alvo.id === n?.id ? n.dano : undefined);
+        bate(alvo, base + bonusContra(item, alvo), alvo.id === n?.id ? n.dano : undefined);
         efeitosDoAtaque(p, alvo, item, n?.gasto ?? gasto0);
         if (r.golpe === meu) acertou(p, alvo, act);
       }
-      if (area) for (const e of L.filter((q) => q.id !== alvo?.id && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) bate(e, base * area);
+      if (area) for (const e of L.filter((q) => q.id !== alvo?.id && !(jaAcertou && q.id === r.acertouQuem)).slice(0, 4)) bate(e, (base + bonusContra(item, e)) * area);
     } catch (e) {
       log("impacto do golpe falhou", String(e));
     } finally {
