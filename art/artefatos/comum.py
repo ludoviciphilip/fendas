@@ -62,7 +62,19 @@ class Modelo:
         giro = (math.degrees(-math.asin(max(-1, min(1, d[2])))), 0, math.degrees(math.atan2(-d[0], d[1])))
         self.cx(osso, (p0 + p1) / 2, (larg, L + sobra, prof), tinta, giro)
 
-    def forma(self, clipes):
+    def forma(self, clipes, escala=1.0):
+        """`escala` encolhe o modelo inteiro (caixas, pivôs e deslocamentos dos clipes) em torno de (0,0,0)"""
+        if escala != 1.0:
+            s = lambda v: [r2(x * escala) for x in v]
+            for o in self.ossos: o["pivot"] = s(o["pivot"])
+            for c in self.caixas:
+                c["de"], c["ate"] = s(c["de"]), s(c["ate"])
+                if c["pivo"]: c["pivo"] = s(c["pivo"])
+            for clipe in clipes.values():
+                for canais in clipe["bones"].values():
+                    p = canais.get("position")
+                    if isinstance(p, dict): canais["position"] = {t: s(v) for t, v in p.items()}
+                    elif p: assert not any(isinstance(x, str) for x in p), "escala não vale para molang"
         descola(self.ossos, self.caixas)
         return {"ossos": self.ossos, "caixas": self.caixas, "clipes": clipes}
 
