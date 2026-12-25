@@ -492,6 +492,11 @@ def icone(linhas, cores):
 
 
 ICONES = {
+    "cajado_aprendiz": ([
+        ".........kkkk...", "........kwWWwk..", ".......kwkkkkWk.", ".......kWk.kkkk.", ".......kwkkbBk..", "........kwkBcBk.",
+        "........kwwkBbk.", ".......krrrkkk..", ".......kwwk.....", "......kwWk......", ".....kwwk.......", "....krrk........",
+        "....kwWk........", "...kwwk.........", "..kwWk..........", "..kkk..........."],
+        {"w": "8a6440", "W": "b58a5a", "r": "d8c9a0", "b": "5fb8e8", "B": "2f7fc4", "c": "e6fbff"}),
     "cajado_erudito": ([
         "........B.......", "......b.BB......", ".kk....B...kk...", "kcCk..bB..kcCk..", "kCpppk.B.kpppCk.", "kCplllpBkplllCk.",
         "kCppppkBkppppCk.", "kCplllpkplllpCk.", ".kCppppkppppCk..", "..kCCCkskCCCk...", "....kkkSkkk.....", "......kssk......",

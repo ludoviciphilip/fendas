@@ -234,6 +234,7 @@ for _n, _fn, _o, _metal, _asp, _topo, _pri in (
     ARMAS[_n] = {"item": f"fendas:{_n}", "icone": _n, "metal": _metal, "aspereza": _asp, "caixas": _fn, "topo": _topo, "ponta": _topo, "foco": True, "primeira": _pri,
                  "ossos": _o, "icone_img": lambda n=_n: _fc.icone(*_fc.ICONES[n])}
 ARMAS["selo_sagrado"]["icone_img"] = _foc.icone_selo
+ARMAS["cajado_aprendiz"]["icone_img"] = lambda: _fc.icone(*_fc.ICONES["cajado_aprendiz"])
 # graus que o osso `arma` deita para a frente. A arma comum segue a lâmina (lamina.py); o cajado fica mais em pé; o selo, reto no braço
 DEITA = {"cajado": 46, "selo": 0, "cajado_alto": 46, "pingente": 0}
 
@@ -445,21 +446,19 @@ def duas_maos(nome, A):
         if "rotation" in e: e["rotation"] = [e["rotation"][0], -e["rotation"][1], -e["rotation"][2]]
         B.append(e)
     grava(gp, g)
-    esq = "context.item_slot == 'off_hand'"
-    ver = [{"*": True}] + [{b["name"]: f"!({esq})"} for b in direita if b.get("cubes")] + [{b["name"] + "_l": esq} for b in direita if b.get("cubes")]
-    rcs = {f"controller.render.fendas_foco_{nome}": {"geometry": "Geometry.default", "materials": [{"*": "variable.is_enchanted ? Material.enchanted : Material.default"}],
-                                                  "textures": ["Texture.default", "Texture.enchanted"], "part_visibility": ver}}
-    grava(RP / f"render_controllers/fendas_{nome}.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
+    (RP / f"render_controllers/fendas_{nome}.rc.json").unlink(missing_ok=True)
     ap = RP / f"attachables/{nome}.json"
     a = json.loads(ap.read_text())
     d = a["minecraft:attachable"]["description"]
     k = nome1(A)
-    d["animations"] = {"primeira": f"animation.fendas_arma.{k}", "primeira_e": f"animation.fendas_arma.{k}_e"}
-    d["scripts"] = {"animate": [{"primeira": f"context.is_first_person == 1.0 && !({esq})"}, {"primeira_e": f"context.is_first_person == 1.0 && {esq}"}]}
+    # a mão se decide dentro da animação e o desenho é o padrão, como no escudo do jogo; escolher por part_visibility
+    # com context.item_slot deixava o item invisível nas duas mãos
+    d["animations"] = {"lado": "animation.fendas_arma.foco_lado", "primeira": f"animation.fendas_arma.{k}"}
+    d["scripts"] = {"animate": ["lado", {"primeira": "context.is_first_person == 1.0"}]}
     if vivo(A):
         d["animations"]["vivo"] = f"animation.fendas_arma.vivo_{nome}"
         d["scripts"]["animate"].append("vivo")
-    d["render_controllers"] = list(rcs)
+    d["render_controllers"] = ["controller.render.item_default"]
     grava(ap, a)
 
 
@@ -472,15 +471,20 @@ def vivo(A):
 
 
 def pose_foco(A):
-    """as duas animações de 1ª pessoa do catalisador"""
+    """a 1ª pessoa do catalisador: as duas mãos na mesma animação (o lado vazio já está encolhido)"""
     a, c, f, v, _ = POSE1[A["primeira"]]
-    out = {}
-    for suf, esq in (("", False), ("_e", True)):
+    bones = {}
+    for suf, esq in (("", False), ("_l", True)):
         pos, rot = primeira(v, a, c, f, deita(A), esq)
-        bones = {"mao" + ("_l" if esq else ""): {"position": pos, "rotation": rot, "scale": escala1(A)}}
-        if A["primeira"] in ("selo", "pingente"): bones["laco" + ("_l" if esq else "")] = {"scale": 0.0}
-        out[f"animation.fendas_arma.{nome1(A)}{suf}"] = {"loop": True, "bones": bones}
-    return out
+        bones["mao" + suf] = {"position": pos, "rotation": rot, "scale": escala1(A)}
+        if A["primeira"] in ("selo", "pingente"): bones["laco" + suf] = {"scale": 0.0}
+    return {f"animation.fendas_arma.{nome1(A)}": {"loop": True, "bones": bones}}
+
+
+def _so(mao): return [f"c.item_slot == '{mao}' ? 1.0 : 0.0"] * 3
+
+
+FOCO_LADO = {"loop": True, "bones": {"arma": {"scale": _so("main_hand")}, "arma_l": {"scale": _so("off_hand")}}}
 
 
 def retrato(C, pint, rng):
@@ -582,6 +586,7 @@ def main():
     grava(RP / "animations/fendas_arma.animation.json", {"format_version": "1.8.0", "animations": {
         **{f"animation.fendas_arma.{nome1(A)}": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), encaixe[A.get("primeira", "primeira")])), "scale": escala1(A)}}} for A in ARMAS.values() if not A.get("foco")},
         **{k: v for A in ARMAS.values() if A.get("foco") for k, v in pose_foco(A).items()},
+        "animation.fendas_arma.foco_lado": FOCO_LADO,
         **{f"animation.fendas_arma.vivo_{n}": vivo(A) for n, A in ARMAS.items() if vivo(A)},
         **{f"animation.fendas_arma.puxa_{n}": puxa(n) for n in _dis.CORDA}}})
     municao()

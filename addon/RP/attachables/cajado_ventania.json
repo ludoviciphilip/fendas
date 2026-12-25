@@ -15,23 +15,21 @@
     "default": "geometry.fendas_arma_cajado_ventania"
    },
    "animations": {
+    "lado": "animation.fendas_arma.foco_lado",
     "primeira": "animation.fendas_arma.cajado_alto_78",
-    "primeira_e": "animation.fendas_arma.cajado_alto_78_e",
     "vivo": "animation.fendas_arma.vivo_cajado_ventania"
    },
    "scripts": {
     "animate": [
+     "lado",
      {
-      "primeira": "context.is_first_person == 1.0 && !(context.item_slot == 'off_hand')"
-     },
-     {
-      "primeira_e": "context.is_first_person == 1.0 && context.item_slot == 'off_hand'"
+      "primeira": "context.is_first_person == 1.0"
      },
      "vivo"
     ]
    },
    "render_controllers": [
-    "controller.render.fendas_foco_cajado_ventania"
+    "controller.render.item_default"
    ]
   }
  }

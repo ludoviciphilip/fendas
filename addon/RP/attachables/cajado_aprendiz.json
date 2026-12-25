@@ -15,21 +15,19 @@
     "default": "geometry.fendas_arma_cajado_aprendiz"
    },
    "animations": {
-    "primeira": "animation.fendas_arma.cajado_86",
-    "primeira_e": "animation.fendas_arma.cajado_86_e"
+    "lado": "animation.fendas_arma.foco_lado",
+    "primeira": "animation.fendas_arma.cajado_86"
    },
    "scripts": {
     "animate": [
+     "lado",
      {
-      "primeira": "context.is_first_person == 1.0 && !(context.item_slot == 'off_hand')"
-     },
-     {
-      "primeira_e": "context.is_first_person == 1.0 && context.item_slot == 'off_hand'"
+      "primeira": "context.is_first_person == 1.0"
      }
     ]
    },
    "render_controllers": [
-    "controller.render.fendas_foco_cajado_aprendiz"
+    "controller.render.item_default"
    ]
   }
  }
