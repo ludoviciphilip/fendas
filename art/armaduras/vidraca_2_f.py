@@ -2,7 +2,7 @@
 nervuras de ferro, abas de vitral no quadril e uma cauda de cacos partidos. A rosácea é um disco pintado pixel a pixel."""
 import math
 from kit import *
-from vidraca_f import mundo, caco, poli, leque, cor_do_caco, cristal, descola, tecido, pano_com_cacos, VIDRO, CHUMBO
+from vidraca_f import mundo, caco, poli, leque, cor_do_caco, vara, cristal, descola, tecido, pano_com_cacos, VIDRO, CHUMBO
 
 PANO, PANO2 = "1c191f", "121015"
 VIDRO.update(musgo=("823040", "622030", "441420", "c84a5a"), breu=("5c2448", "461a38", "301028", "a8487a"), anil=("344478", "263058", "181e3c", "6f8ad8"))
@@ -77,24 +77,9 @@ def disco(R, cx, cy, aro=(FERRO, FERRO2)):
     return mundo(cx - R, cx + R, cy - R, cy + R, fn)
 
 
-def cacos_partidos(x0, x1, y0, y1, sem, passo=2.5, cores=("musgo", "musgo", "vinho", "musgo", "breu", "anil"), mascara=None):
-    """retalhos de vidro em escama: quadriláteros tortos com vão entre eles; `mascara(x, y)` diz onde há caco"""
-    L = []
-    j = 0; y = y1
-    while y > y0 - passo:
-        x = x0 - (j % 2) * passo * .5
-        while x < x1:
-            r = lambda k: acaso(sem, j, round(x, 2), k)
-            mx, my = x + passo / 2, y - passo / 2
-            if not mascara or mascara(mx, my):
-                # caco comprido, deitado para fora como quem escorre do quadril
-                ang = max(-.9, min(.9, mx * .11)) + (r(1) - .5) * .5
-                ex, ey = math.sin(ang), -math.cos(ang)
-                q = lambda t, w: (mx + ex * t * passo + (-ey) * w * passo, my + ey * t * passo + ex * w * passo)
-                L.append(poli([q(-.75 - r(2) * .15, -.12), q(-.15, .42 + r(3) * .12), q(.8 + r(4) * .2, .08), q(.1, -.44)], cores[int(r(5) * len(cores)) % len(cores)], r(6) > .9))
-            x += passo
-        y -= passo * .95; j += 1
-    return L
+def lasca(z0, y0, z1, y1, larg, cor, veio=False):
+    """caco grande e alongado da raiz à ponta"""
+    return caco((z0, y0), (z1, y1), larg, cor, veio, .55, .16)
 
 
 def monta(A):
@@ -168,68 +153,100 @@ def monta(A):
                 if -.8 < d < 0: return hexc("0a080c")
         if y < 1.2: return hexc(FERRO if int((x + 20) * 2) % 3 else FERRO2)
         return base(f, x, y)
-    # costas e flancos: a saia é um mosaico de vidro escuro com chumbo (só a frente é a coluna preta)
-    retalhos = vitral([(x + (acaso("x", x, y) - .5) * 1.3, y + (acaso("y", x, y) - .5) * 1.3,
-                        ("musgo", "musgo", "vinho", "breu", "anil", "rubi")[int(acaso("c", x, y) * 6) % 6])
-                       for j, y in enumerate(k * 2.0 for k in range(8)) for x in [i * 1.8 - 8.1 + (j % 2) * .9 for i in range(10)]], .42)
+    # flancos: vidro escuro em pedaços grandes; as costas são pano preto, o vão entre os cacos da cauda
+    grandes = [lasca(-3.6, 12.6, -1.6, 5.4, 3.2, "vinho"), lasca(.0, 11.8, 2.2, 4.6, 3.4, "musgo", True), lasca(-4.2, 6.6, -2.4, .4, 3.4, "anil"),
+               lasca(-.8, 5.0, 1.6, -.2, 3.2, "vinho"), lasca(2.8, 9.0, 5.0, 2.4, 3.2, "rubi"), lasca(3.0, 4.0, 5.8, .4, 3.0, "breu"),
+               lasca(-6.6, 3.8, -5.4, .2, 2.6, "musgo")]
 
     def mosaico(f, x, y):
         if x is None: return hexc(PANO2)
-        return retalhos(x, y)
+        return cor_do_caco(grandes, x, y, .42) or hexc(PANO2)
     c("calca", "body", (-4.6, 11.2, -2.8), (4.6, 12.9, 2.8), couro(PANO, FERRO))
-    aneis = [(12.8, 9.4, 4.6, 3.0, 3.1), (9.6, 6.2, 4.9, 3.15, 3.35), (6.4, 3.0, 5.25, 3.3, 3.7), (3.2, .25, 5.7, 3.5, 4.1)]
+    aneis = [(12.8, 10.6, 4.6, 3.0, 3.1), (10.8, 8.4, 4.8, 3.6, 3.8), (8.6, 6.2, 5.0, 4.4, 4.6), (6.4, 4.2, 5.25, 5.4, 5.5),
+             (4.4, 2.2, 5.45, 6.5, 6.5), (2.4, .25, 5.7, 7.6, 7.5)]
     for i, (y1, y0, m, fr, co) in enumerate(aneis):
         g = .03 * (i % 2)
+        esp = max(.7, fr - (aneis[i - 1][3] if i else fr) + .5)        # o degrau de baixo entra sob o de cima
+        espc = max(.7, co - (aneis[i - 1][4] if i else co) + .5)
         for osso, x0, x1 in (("saia_r", -m, .75), ("saia_l", -.75, m)):
             z = -fr - g - (.06 if osso == "saia_l" else 0)
-            c("calca", osso, (x0, y0, z), (x1, y1, z + .7), mundo(x0, x1, y0, y1, coluna))
+            c("calca", osso, (x0, y0, z), (x1, y1, z + esp), mundo(x0, x1, y0, y1, coluna))
             a, b = (x0 + .12, .7) if osso == "saia_r" else (-.7, x1 - .12)
             zc = co + g + (.16 if osso == "saia_l" else .1)
-            c("calca", osso, (a, y0 + .02, zc - .7), (b, y1 - .02, zc), mundo(a, b, y0, y1, mosaico))
+            c("calca", osso, (a, y0 + .02, zc - espc), (b, y1 - .02, zc), mundo(a, b, y0, y1, tecido(4, PANO2)))
         for osso, s in (("saia_r", -1), ("saia_l", 1)):
             a, b = sorted((s * (m + .05), s * (m - .9)))
-            c("calca", osso, (a - g, y0 + .04, -fr + .55), (b + g, y1 - .04, co - .4), mundo(a, b, y0, y1, mosaico, -fr, co))
+            c("calca", osso, (a - g, y0 + .04, -fr + .55), (b + g, y1 - .04, co - .4), mundo(a, b, y0 + .04, y1 - .04, mosaico, -fr + .55, co - .4))
 
     # ---- abas de vitral no quadril: dois gumes compridos de cada lado, na frente e de lado
     ab = [caco((-3.2, 13.0), (-3.9, 4.6), 2.6, "vinho", False, .3), caco((-4.6, 12.8), (-6.4, 5.8), 2.6, "rubi", True, .35),
           caco((-2.6, 12.9), (-2.3, 7.4), 1.8, "safira", False, .3)]
     for s, osso in ((1, "saia_r"), (-1, "saia_l")):
         x0, x1 = sorted((-8.0 * s, -1.2 * s))
-        for y0, y1 in ((3.8, 6.2), (6.2, 9.4), (9.4, 13.6)):   # em pedaços, para abrir junto com os anéis da saia
+        for y0, y1, z in ((4.2, 6.4, -5.85), (6.4, 8.6, -4.85), (8.6, 10.8, -4.05), (10.8, 13.6, -3.5)):   # acompanham a frente de cada anel
             fn = leque(ab, -8.0, -1.2, y0, y1, .34)
             t = fn if s == 1 else (lambda g: lambda f, u, v, W, H: g(f, W - 1 - u, v, W, H))(fn)
-            c("calca", osso, (x0, y0, -3.85), (x1, y1, -3.45), t)
+            c("calca", osso, (x0, y0, z), (x1, y1, z + .4), t)
 
-    # ---- cauda de cacos: três panos em leque atrás, mais cheios à direita da personagem
-    def trecho(x0, x1, y0, y1, z, giro, sem, mask, pivo, passo=2.6):
-        L = cacos_partidos(x0, x1, y0, y1, sem, passo, mascara=mask)
+    # ---- cauda: cacos grandes em leque, do quadril ao chão, com vãos escuros
+    def pano_cacos(x0, x1, y0, y1, z, lista, giro, pivo):
         def fn(f, x, y):
             if x is None or f in ("east", "west"): return None
-            q = cor_do_caco(L, x, y, .34)
-            return q
-        c("calca", "cauda", (x0, y0, z), (x1, y1, z + .25), mundo(x0, x1, y0, y1, fn), giro, pivo)
+            return cor_do_caco(lista, x, y, .42)
+        c("calca", "cauda", (x0, y0, z), (x1, y1, z + .5), mundo(x0, x1, y0, y1, fn), giro, pivo)
 
-    # pano de trás: estreito na cintura, abre para o chão
-    trecho(-8.4, 7.4, .3, 13.0, 4.5, [9, 0, 0], 3, lambda x, y: abs(x + .4) < 3.6 + (13 - y) * .42, [0, 13, 4.5])
-    trecho(-9.8, 9.0, .25, 8.4, 6.0, [11, 0, 0], 11, lambda x, y: abs(x + .6) < 4 + (9 - y) * .7, [0, 8.4, 6.0], 2.4)
-    # asas da cauda: vistas de frente, escorrem por fora da saia
-    for x0, x1, topo, z, yaw, sem, s, largo in ((-11.0, -4.0, 13.4, 3.3, -8, 21, -1, .9), (4.0, 10.0, 11.4, 3.5, 8, 33, 1, .72)):
-        mask = lambda x, y, s=s, topo=topo, largo=largo: s * x < 5.8 + (topo - y) * .95 * largo and y < topo - (s * x - 5.4) * .25
-        trecho(x0, x1, .3, topo, z, [0, yaw, 0], sem, mask, [s * 4.0, 6, z], 2.8)
-    # paredes de lado da cauda, para ela não sumir de perfil
-    for s, sem, topo in ((-1, 51, 12.6), (1, 63, 11.0)):
-        L = cacos_partidos(2.8, 9.0, .3, topo, sem, 2.8, mascara=lambda z, y, topo=topo: z < 3.2 + (topo - y) * .5 and y < topo)
+    L = lasca
+    # costas, por cima: estreito na cintura
+    pano_cacos(-7.5, 7.5, -.4, 13.0, 3.45, [
+        L(-2.6, 13.0, -3.9, 6.6, 3.4, "musgo"), L(.2, 13.0, .1, 5.6, 3.6, "vinho", True), L(2.9, 13.0, 4.2, 6.8, 3.4, "anil"),
+        L(-4.0, 7.4, -6.0, .2, 3.8, "vinho"), L(-1.4, 5.6, -2.1, -.2, 3.4, "rubi", True), L(1.6, 6.0, 2.4, -.1, 3.6, "musgo"),
+        L(4.2, 7.6, 6.4, .4, 3.8, "breu")], [20.8, 0, 0], [0, 13.0, 3.45])
+    # costas, por fora e mais baixo: abre para os lados e chega ao chão lá atrás
+    pano_cacos(-11.5, 10.5, 0, 8.6, 5.8, [
+        L(-4.6, 8.4, -9.8, .8, 4.4, "musgo", True), L(-2.0, 6.0, -4.4, .1, 4.0, "anil"), L(1.8, 6.4, 3.8, .1, 4.0, "vinho"),
+        L(4.6, 8.4, 9.2, 1.0, 4.2, "rubi")], [22, 0, 0], [0, 8.0, 5.8])
+    # leques dos lados, vistos de frente
+    pano_cacos(-12.6, -3.8, .2, 15.4, 3.0, [
+        L(-4.6, 15.2, -9.6, 9.4, 3.6, "vinho"), L(-5.0, 12.0, -11.4, 5.4, 4.0, "musgo", True), L(-5.0, 9.4, -9.2, 1.4, 3.8, "anil"),
+        L(-7.4, 6.0, -12.4, .8, 3.6, "rubi")], [0, -8, 0], [-4.0, 6, 3.0])
+    pano_cacos(3.8, 11.8, .2, 14.2, 3.2, [
+        L(4.6, 14.0, 8.8, 8.6, 3.4, "musgo"), L(5.0, 11.0, 10.6, 4.8, 3.8, "vinho", True), L(5.2, 8.4, 8.4, 1.2, 3.6, "breu"),
+        L(7.0, 5.0, 11.4, .8, 3.0, "anil")], [0, 8, 0], [4.0, 6, 3.2])
+    # paredes de lado: a cauda de perfil
+    for s, cores in ((-1, ("vinho", "musgo", "anil", "rubi")), (1, ("musgo", "breu", "vinho", "anil"))):
+        lista = [L(3.6, 12.6, 4.8, 5.6, 3.0, cores[0]), L(3.6, 7.0, 5.2, .5, 3.4, cores[1], True), L(5.0, 8.8, 7.8, 2.0, 3.2, cores[2]),
+                 L(6.0, 4.0, 9.0, .5, 3.0, cores[3])]
 
-        def fn(f, z, y, L=L):
+        def fn(f, z, y, lista=lista):
             if z is None or f in ("north", "south"): return None
-            return cor_do_caco(L, z, y, .34)
-        x = s * 5.9
-        c("calca", "cauda", (x - .12, .3, 2.8), (x + .12, topo, 9.0), mundo(0, 0, .3, topo, fn, 2.8, 9.0), [0, 0, s * 7], [x, topo, 4])
-    # cacos caídos no chão, na ponta da cauda
-    for x, z, a, cor in ((-9.6, 5.2, 20, "musgo"), (-7.0, 7.0, -35, "vinho"), (-9.8, 2.8, 50, "musgo"), (8.4, 5.6, -15, "anil"), (6.0, 7.2, 30, "musgo")):
+            return cor_do_caco(lista, z, y, .42)
+        x = s * 6.0
+        c("calca", "cauda", (x - .25, .3, 2.6), (x + .25, 12.6, 9.0), mundo(0, 0, .3, 12.6, fn, 2.6, 9.0), [0, 0, s * 7], [x, 12.6, 4])
+    # fitas compridas de cacos: saem do quadril, descem em curva e arrastam longe no chão
+    def fita(cor, sem):
+        claro, meio, escuro, _ = map(hexc, VIDRO[cor])
+
+        def t(f, u, v, W, H):
+            if f == "down": return hexc(CHUMBO)
+            if f == "up": return claro
+            k = (v + sem) % 9
+            if k == 0: return hexc(CHUMBO)
+            if k in (1, 8) and W > 2 and u in (0, W - 1): return None
+            if k in (1, 8) or (W > 2 and u in (0, W - 1)): return hexc(CHUMBO)
+            return claro if k < 4 else meio if k < 6 else escuro
+        return t
+    for s in (-1, 1):
+        for pts, larg, cores in ((((5.0, 21.0, 3.2), (8.8, 14.6, 3.6), (11.4, 8.0, 4.8), (12.8, 2.6, 6.4), (13.0, 1.2, 8.2)), 1.9, ("musgo", "vinho", "anil", "rubi")),
+                                 (((4.6, 13.0, 2.8), (6.8, 6.4, 5.8), (8.4, 1.8, 7.2), (9.4, 1.1, 8.2)), 1.7, ("vinho", "anil", "musgo"))):
+            for i, (a, b) in enumerate(zip(pts, pts[1:])):
+                d = [q - w for q, w in zip(b, a)]; n = math.sqrt(sum(q * q for q in d))
+                a2 = [w - q * .2 / n for w, q in zip(a, d)]; b2 = [w + q * .2 / n for w, q in zip(b, d)]
+                vara(A, "calca", "cauda", (s * a2[0], a2[1], a2[2]), (s * b2[0], b2[1], b2[2]), larg, fita(cores[i], i * 3 + (s > 0)), 1.0)
+    # cacos grandes caídos na ponta da cauda
+    for x, z, a, cor in ((-9.6, 4.6, 25, "musgo"), (-5.6, 6.7, -35, "vinho"), (8.8, 5.0, -20, "anil"), (4.6, 6.9, 30, "musgo")):
         claro, meio, escuro, _ = VIDRO[cor]
-        chao = desenho(["  kkkk ", " kccmmk", "kccmmmk", "kcmmek ", " kkkk  "], {"k": CHUMBO, "c": claro, "m": meio, "e": escuro})
-        c("calca", "cauda", (x - 1.3, .22, z - 1.0), (x + 1.3, .5, z + 1.0), por(liso(CHUMBO), up=chao), [0, a, 0], [x, .3, z])
+        chao = desenho(["    kk    ", "  kkcmkk  ", " kcccmmek ", "kcccmmeek ", " kkcmmkk  ", "   kkk    "], {"k": CHUMBO, "c": claro, "m": meio, "e": escuro})
+        c("calca", "cauda", (x - 2.0, .22, z - 1.2), (x + 2.0, .7, z + 1.2), por(liso(CHUMBO), up=chao), [0, a, 0], [x, .4, z])
 
     # ---- sapatos
     p("bota", "rightLeg", (-4.4, .1, -2.6), (-.18, 5.0, 2.6), couro(PANO, FERRO))
