@@ -1,0 +1,38 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:cajado_ventania",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint"
+   },
+   "textures": {
+    "default": "textures/entity/armas/cajado_ventania",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.fendas_arma_cajado_ventania"
+   },
+   "animations": {
+    "primeira": "animation.fendas_arma.cajado_alto_78",
+    "primeira_e": "animation.fendas_arma.cajado_alto_78_e",
+    "vivo": "animation.fendas_arma.vivo_cajado_ventania"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "primeira": "context.is_first_person == 1.0 && !(context.item_slot == 'off_hand')"
+     },
+     {
+      "primeira_e": "context.is_first_person == 1.0 && context.item_slot == 'off_hand'"
+     },
+     "vivo"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_foco_cajado_ventania"
+   ]
+  }
+ }
+}

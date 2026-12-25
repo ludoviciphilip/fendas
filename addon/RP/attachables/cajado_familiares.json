@@ -1,0 +1,38 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:cajado_familiares",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint",
+    "glow": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/armas/cajado_familiares",
+    "enchanted": "textures/misc/enchanted_item_glint",
+    "glow": "textures/entity/armas/cajado_familiares_glow"
+   },
+   "geometry": {
+    "default": "geometry.fendas_arma_cajado_familiares"
+   },
+   "animations": {
+    "primeira": "animation.fendas_arma.cajado_alto_78",
+    "primeira_e": "animation.fendas_arma.cajado_alto_78_e"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "primeira": "context.is_first_person == 1.0 && !(context.item_slot == 'off_hand')"
+     },
+     {
+      "primeira_e": "context.is_first_person == 1.0 && context.item_slot == 'off_hand'"
+     }
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_foco_cajado_familiares"
+   ]
+  }
+ }
+}

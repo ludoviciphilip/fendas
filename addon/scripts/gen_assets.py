@@ -85,6 +85,8 @@ ITEMS = {
     # v0.9 — catalisadores, Cinzas de Guerra, armas
     "cajado_erudito": ("Cajado do Erudito", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "cajado_tormenta": ("Cajado da Tormenta", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "cajado_ossos": ("Cajado dos Ossos", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    "cajado_familiares": ("Cajado dos Companheiros", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "selo_aurora": ("Selo da Aurora", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "selo_eclipse": ("Selo do Eclipse", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "cinza_guerra": ("Cinza de Guerra", 1, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
@@ -442,6 +444,8 @@ def seal(rim, face, mark):
         d.ellipse([6, 7, 9, 10], fill=mark)
         d.line([(7, 0), (7, 3)], fill=(120, 80, 40, 255))
     return f
+save_item("cajado_ossos", staff((200, 220, 192, 255), (240, 252, 230, 255), (205, 190, 150, 255)))
+save_item("cajado_familiares", staff((212, 112, 44, 255), (255, 191, 46, 255), (85, 64, 42, 255)))
 save_item("selo_aurora", seal((235, 190, 80, 255), (255, 235, 170, 255), (255, 140, 60, 255)))
 save_item("selo_eclipse", seal((60, 50, 90, 255), (25, 20, 40, 255), (230, 200, 120, 255)))
 
