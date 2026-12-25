@@ -299,6 +299,12 @@ const ATORDOADO = 60; // 3 s depois de bater na parede
 
 export type Golpe = "esmaga" | "varre" | "sopro" | "estilhaco" | "aneis" | "desliza" | "pisao";
 export interface Luta extends Base {
+  /** golpes seguidos dados de longe */
+  longe?: number;
+  /** o próximo passo é ir atrás do jogador, e não atacar */
+  vaiCacar?: boolean;
+  /** até quando caminha atrás do jogador */
+  caca?: number;
   /** anel em andamento, para o teste */
   anel?: { centro: Vector3; seguro: number; estoura: number };
 }
@@ -616,6 +622,7 @@ function desliza(L: Luta, alvo: Player) {
       fx(e.dimension, "fendas:shards", up(add(e.location, mul(L.dir, 0.9)), 1.6), { color: GELO, count: 24, speed: 5, size: 0.14 });
     }
     L.vez++; // os passos que faltavam deixam de valer
+    L.vaiCacar = true;
     fecha(L, 1, bateu ? ATORDOADO : 20, 15);
   };
   em(L, 17, () => {
@@ -708,6 +715,33 @@ function escolhe(L: Luta, alvo: Player): Golpe | undefined {
   return sorteia(L, op) as Golpe | undefined;
 }
 
+/**
+ * Entre dois golpes sobra menos de um segundo, e cada golpe o prende no lugar: de longe sempre havia o que atirar, e ele passava a luta
+ * encostado na parede em que o deslize acabou. A caçada segura o próximo golpe até chegar perto, ou até o tempo acabar.
+ */
+const PERTO = 4.5;
+const LONGE = 7;
+const CACA = 70; // ticks
+function cacando(L: Luta, d: number, t: number): boolean {
+  if (L.vaiCacar) {
+    L.vaiCacar = false;
+    L.longe = 0;
+    if (d > PERTO) {
+      L.caca = t + CACA;
+      conta(L, "caca");
+      sound(L.e.dimension, "mob.polarbear.warning", L.e.location, 0.8, 0.6);
+    }
+  }
+  if (!L.caca) return false;
+  if (d > PERTO && t < L.caca) {
+    L.e.addEffect("speed", 10, { amplifier: L.fase >= 1 ? 2 : 1, showParticles: false });
+    return true;
+  }
+  L.caca = undefined;
+  conta(L, d <= PERTO ? "caca:chegou" : "caca:fugiu");
+  return false;
+}
+
 const SUBTITULOS = ["§7Você respeita o peso?", "§bOnde você pisa?", "§fO gelo aguenta?"];
 function trocaFase(L: Luta, fase: number) {
   const e = L.e;
@@ -769,10 +803,15 @@ export function lutaGuardiao(e: Entity, fase: number) {
   if (t < L.livreEm || guaTeste.pausa) return;
   const ar = antiaereo(e, "guardiao", L); // gelo que pesa nas asas
   if (ar) return void ((L.aberto = false), (L.golpe = undefined), (L.ocupadoAte = L.livreEm = t + ar));
-  const vez = alvoDaVez(e, porDistancia(e, alvos(e, 28)), L.alvo) ?? alvo;
+  const vinha = !!L.caca;
+  if (cacando(L, d, t)) return;
+  // quem ele perseguiu é quem ele golpeia
+  const vez = vinha ? alvo : alvoDaVez(e, porDistancia(e, alvos(e, 28)), L.alvo) ?? alvo;
   const g = escolhe(L, vez);
   if (!g) return;
   L.alvo = vez.id;
+  L.longe = distXZ(vez.location, e.location) > LONGE ? (L.longe ?? 0) + 1 : 0;
+  if (L.longe >= 2) L.vaiCacar = true;
   comeca(L, g, vez);
 }
 /** morte do chefe ou luta desfeita */
