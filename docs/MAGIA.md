@@ -275,7 +275,11 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   de deserto e lua, com véus ao vento e harpa de cristal que flutua; e uma cantora do fundo do mar, com cabelo e tecido que viram água e lira dourada
   que flutua. Regra: cada bardo tem um MUNDO próprio, instrumento flutuando perto da mão, tecido em movimento, ouro trabalhado.
   Nunca: chapéu com pena, colete de trovador, roupa de bobo. Referência é clima, nunca cópia.
-- Desenhos: `docs/concept/bardos/`, aguardando escolha.
+- **Ópera da Tempestade APROVADA** (3 e 6 da `folha_bardos.jpg`). Lua do Deserto e Mar Profundo RECUSADOS pelo Luis em 25/12: "o 1 e o 2 são bem
+  cópias das referências, o terceiro ficou muito foda. Acho que é melhor substituir os dois primeiros por opções originais nossas". Saem junto a
+  lira de água e o alaúde de lua. Lição: da referência se tira o princípio, nunca o tema, as cores nem o instrumento.
+- Mundos novos em desenho, para escolher dois (`docs/concept/bardos2/`): **Carrilhão** (torre de sinos), **Cigarra de Âmbar** (insetos) e
+  **Fiandeira de Cordas** (tear).
 
 ## Rainha da Lua Cheia em dois modos (ideia do Luis e da namorada, 25/12; versão 0.15.14)
 - Palavras dele: "ao completar o set, liberarem dois modos: bloodmoon e lua radiante. Mudando a gameplay entre elas, sendo a lua cheia mais voltada
