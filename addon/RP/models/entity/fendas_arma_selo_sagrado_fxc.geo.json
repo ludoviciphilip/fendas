@@ -1,0 +1,1107 @@
+{
+ "format_version": "1.16.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas_arma_selo_sagrado_fxc",
+    "texture_width": 288,
+    "texture_height": 56,
+    "visible_bounds_width": 5,
+    "visible_bounds_height": 5,
+    "visible_bounds_offset": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "waist",
+     "parent": "root",
+     "pivot": [
+      0,
+      12,
+      0
+     ]
+    },
+    {
+     "name": "body",
+     "parent": "waist",
+     "pivot": [
+      0,
+      24,
+      0
+     ]
+    },
+    {
+     "name": "rightArm",
+     "parent": "body",
+     "pivot": [
+      -5,
+      22,
+      0
+     ]
+    },
+    {
+     "name": "rightItem",
+     "parent": "rightArm",
+     "pivot": [
+      -6,
+      15,
+      1
+     ]
+    },
+    {
+     "name": "mao",
+     "parent": "rightItem",
+     "pivot": [
+      -6.0,
+      14.0,
+      0.0
+     ]
+    },
+    {
+     "name": "arma",
+     "parent": "mao",
+     "pivot": [
+      -6.0,
+      14.0,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "laco",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      14.0,
+      0.0
+     ]
+    },
+    {
+     "name": "leftArm",
+     "parent": "body",
+     "pivot": [
+      5,
+      22,
+      0
+     ]
+    },
+    {
+     "name": "leftItem",
+     "parent": "leftArm",
+     "pivot": [
+      6,
+      15,
+      1
+     ]
+    },
+    {
+     "name": "mao_l",
+     "parent": "leftItem",
+     "pivot": [
+      6.0,
+      14.0,
+      0.0
+     ]
+    },
+    {
+     "name": "arma_l",
+     "parent": "mao_l",
+     "pivot": [
+      6.0,
+      14.0,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "laco_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      14.0,
+      0.0
+     ]
+    },
+    {
+     "name": "fx_clarao_0",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_0_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          24,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_1",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          24,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_1_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          48,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_2",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          48,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_2_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          72,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_3",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          72,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_3_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          96,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_4",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          96,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_4_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          120,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_5",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          120,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_5_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          144,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_6",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          144,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_6_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          168,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_7",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          168,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_7_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          192,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_8",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          192,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_8_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          216,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_9",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          216,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_9_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          240,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_10",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          240,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_10_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          264,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_11",
+     "parent": "arma",
+     "pivot": [
+      -6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -12.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          264,
+          32
+         ],
+         "uv_size": [
+          24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "fx_clarao_11_l",
+     "parent": "arma_l",
+     "pivot": [
+      6.0,
+      9.9,
+      -2.3
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -0.0,
+        3.9,
+        -3.5
+       ],
+       "size": [
+        12.0,
+        12.0,
+        0
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          288,
+          32
+         ],
+         "uv_size": [
+          -24,
+          24
+         ]
+        }
+       }
+      }
+     ],
+     "rotation": [
+      34,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

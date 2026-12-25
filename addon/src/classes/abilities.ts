@@ -34,6 +34,7 @@ import { liberado, poderesDe } from "../races/poderes";
 import { encerraForma, formaDe } from "../races/formas";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt } from "../core/light";
+import { brilha } from "../magia/brilho";
 import { conjura, conjuracaoDe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
 import { congela, startEstados } from "../magia/estados";
 import { toca } from "../magia/formas";
@@ -958,6 +959,7 @@ def({
   cd: 320,
   cast: (p) => {
     anim(p, "channel");
+    brilha(p, 30); // o feixe dura isto
     const dim = p.dimension;
     const dmg = SKILLS.fogo_juizo.base * P();
     const startLoc = { ...p.location };

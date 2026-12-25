@@ -15,10 +15,13 @@ import { aimDir } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { flash, lightNear } from "../core/light";
 import { COL, RGBA, fx, living, log, now, sound } from "../core/util";
+import { apaga, brilha, startBrilho } from "./brilho";
 import { maoDe, segue, tira } from "./efeitos";
 import { juntaSinal, sinalDe, soltaSinal } from "./sinais";
 
 export const RITUAL = 9; // ticks do ritual padrão
+/** o cajado segue "conjurando" um instante depois de soltar, senão as folhas e o clarão nem aparecem */
+const RASTRO = 16;
 export interface Conjuracao {
   tempo?: number;
   gesto?: string; // clipe do jogador (cast_forward, cast_raise, channel, slam...)
@@ -92,12 +95,16 @@ export function conjura(p: Player, id: string, soltar: () => void, falhou: () =>
   const eu: Andamento = { id, interrompe: c.interrompe };
   const chave = p.id;
   conjurando.set(chave, eu);
+  brilha(p, c.tempo + RASTRO);
   const tirar = comeco(p, id, c, () => conjurando.get(chave) === eu && !eu.cancelada);
   system.runTimeout(() => {
     conjurando.delete(chave);
     tirar();
     if (!p.isValid) return;
-    if (eu.cancelada || !living(p)) return falhou();
+    if (eu.cancelada || !living(p)) {
+      apaga(p);
+      return falhou();
+    }
     solta(p, id);
     soltar();
   }, c.tempo);
@@ -142,6 +149,7 @@ export function sustenta(p: Player, id: string, def: Sustentada): boolean {
   encerraSustentada(p, "troca");
   vivas.set(p.id, { id, def, p, ...maos(p), dim: p.dimension.id, t: 0 });
   getRT(p).sustenta = id;
+  brilha(p, Infinity);
   try {
     p.onScreenDisplay.setActionBar(`§b${def.nome} ativa §7(use de novo para encerrar)`);
   } catch {}
@@ -152,6 +160,7 @@ export function encerraSustentada(p: Player, motivo: Motivo = "vontade"): boolea
   const v = vivas.get(p.id);
   if (!v) return false;
   vivas.delete(p.id);
+  apaga(p);
   // quem saiu já não tem estado de luta para limpar
   if (motivo !== "saida") {
     const r = getRT(p);
@@ -190,6 +199,7 @@ let ligado = false;
 export function startConjuracao() {
   if (ligado) return;
   ligado = true;
+  startBrilho();
   let tique = 0;
   system.runInterval(() => {
     tique++;
@@ -227,6 +237,7 @@ export function startConjuracao() {
     const max = ev.hurtEntity.getComponent("minecraft:health")?.effectiveMax ?? 20;
     if (ev.damage < max * 0.25) return;
     c.cancelada = "golpe";
+    apaga(ev.hurtEntity as Player);
     try {
       (ev.hurtEntity as Player).onScreenDisplay.setActionBar("§cO golpe desfez a sua magia.");
     } catch {}

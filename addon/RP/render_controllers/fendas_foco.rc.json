@@ -1,0 +1,27 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.fendas_foco_fx": {
+   "geometry": "Geometry.fx",
+   "materials": [
+    {
+     "*": "Material.fx"
+    }
+   ],
+   "textures": [
+    "Texture.fx"
+   ]
+  },
+  "controller.render.fendas_foco_fxc": {
+   "geometry": "Geometry.fxc",
+   "materials": [
+    {
+     "*": "Material.fx"
+    }
+   ],
+   "textures": [
+    "Texture.fx"
+   ]
+  }
+ }
+}
