@@ -1,50 +1,63 @@
 # Combate
 
-Combate de **stamina e mana**, estilo *soulslike*: cada ação custa um recurso, e gerenciar esse custo é a
-diferença entre vencer e tomar uma surra.
-
-<div class="inline-row">
-<div class="ic"><img src="assets/icons/celeste_sword.png" alt="Espada Celeste"><span>Espada Celeste</span></div>
-<div class="ic"><img src="assets/icons/dawn_mace.png" alt="Maça da Aurora"><span>Maça da Aurora</span></div>
-<div class="ic"><img src="assets/icons/gale_spear.png" alt="Lança dos Ventos"><span>Lança dos Ventos</span></div>
-<div class="ic"><img src="assets/icons/runic_axe.png" alt="Machado Rúnico"><span>Machado Rúnico</span></div>
-</div>
+Cada golpe, esquiva e magia custa **stamina** ou **mana**. Quem gasta sem pensar fica exposto.
 
 ## Golpes
 
-- **Atacar** = golpe leve (12 stamina).
-- **Agachar + Atacar** = golpe pesado (28 stamina, dano ×1,6, quebra postura do alvo).
-- Golpes feitos no ritmo certo **encadeiam um combo**; o último golpe da cadeia é um finalizador em área.
+- **Atacar** = golpe leve. **Agachar + atacar** = golpe pesado, mais forte e que quebra postura.
+- O custo em stamina depende da arma: veja a tabela em [Armas](armas.html#tipos).
+- Golpes no ritmo encadeiam um combo; o último é um finalizador.
 - **Golpes pelas costas são críticos.**
-- **Os inimigos avisam antes de bater:** leia a pose do preparo para decidir entre recuar, esquivar ou contra-atacar.
+- Os inimigos avisam antes de bater. Leia o preparo para recuar, esquivar ou contra-atacar.
 
-## Esquiva, dash e deslizar
+## Esquiva e movimento
 
-- **Agachar + Pular** = esquiva com invencibilidade (25 stamina). Se acionada bem no início de um golpe
-  inimigo, é uma **esquiva perfeita**.
-- **Pular duas vezes** (também funciona no ar) = **dash/air-dash**.
-- **Agachar correndo** = **deslizar**.
+- **Agachar + pular** = esquiva com invencibilidade (25 de stamina; Destreza barateia).
+- Esquivar bem no começo do golpe inimigo é uma **esquiva perfeita**: devolve stamina e fortalece o próximo golpe.
+- **Pular duas vezes** = impulso, também no ar. **Agachar correndo** = deslizar.
+- Nas **Opções** do Diário dá para trocar o gesto da esquiva.
 
-## Trava de mira (lock-on)
+## Trava de mira
 
-- **Agachar 2× rápido** = trava a mira no inimigo mais próximo (3× se a sua esquiva pessoal estiver configurada
-  como "agachar duas vezes").
-- Com o alvo travado, habilidades mirando usam a direção do alvo em vez da direção da câmera — essencial para
-  acertar magias e golpes dirigidos durante o combate.
+- **Agachar duas vezes rápido** trava a mira no inimigo mais próximo (três vezes, se a esquiva for "agachar duas vezes").
+- Travado e andando, um toque em agachar passa ao inimigo mais perto; parado, puxe a câmera para o lado.
+- Repita o gesto para soltar. Magias e golpes dirigidos seguem o alvo travado.
+- Se você tiver um botão livre, `/fendas:botaomira` usa um espaço da barra (1 a 9) como botão da mira.
 
-## Stamina, mana e exaustão
+## Fôlego, mana e postura
 
-- **Stamina zerada** = 1,5s sem fôlego: golpes saem fracos e você não consegue esquivar.
-- **Mana** alimenta feitiços e milagres; cada escola de magia tem seu próprio custo (ver [Builds](builds.html)).
-- **Postura/stagger**: inimigos têm uma barra de postura (`postmax`); acumular dano/golpes pesados o suficiente
-  quebra a postura e abre uma janela de vulnerabilidade — é por isso que golpes pesados valem o custo extra de
-  stamina contra alvos resistentes.
+- **Zerar a stamina** faz você parar um instante para recuperar o fôlego: sem atacar nem esquivar, e levando 30% mais dano.
+- **Mana** alimenta feitiços e milagres. Veja [Magia](magia.html).
+- **Postura:** golpes acumulam na barra do inimigo. Quando ela quebra, ele fica vulnerável.
+
+## Inimigos, couraça e tipos de dano
+
+- O inimigo não sobe de nível junto com você. Há inimigos comuns, perigosos, de elite e lendários.
+- Os mais fortes têm **couraça**, que desconta parte de cada golpe. Técnicas e magias furam metade dela, e ela some
+  enquanto a postura está quebrada.
+- Há tipos de dano (físico, à distância, sagrado, trevas, fogo, gelo, tempestade e arcano). Fraquezas e resistências
+  se descobrem lutando.
 
 ## Como cada item luta
 
-- Cada item lança as **suas próprias** habilidades: **cajado** = feitiços, **selo** = milagres (os dois juntos
-  habilitam encantamentos), **arma** = técnicas dela, **Emblema** = habilidade do seu Povo.
-- **Usar** = lança a habilidade selecionada daquele item · **Agachar + Usar** = troca de técnica (cada item
-  lembra a sua própria seleção).
-- **Espada, machado e maça**: use mirando o chão ou o inimigo. **Arco, lança e tridente**: agachar + usar.
+- **Cajado e varinha** lançam feitiços, **selo** lança milagres, **arma** usa a técnica gravada nela, **Emblema** usa o
+  poder do seu povo.
+- **Usar** = lança o que está selecionado naquele item. **Agachar + usar** = troca. Cada item lembra a sua seleção.
+- **Espada, machado e maça:** use mirando o chão ou o inimigo. **Arco, lança e tridente:** agachar + usar.
 - Um catalisador na **mão secundária** também lança magia, se a mão principal estiver vazia.
+
+## Câmera
+
+Há duas: **Clássica** (a do Minecraft) e **Ação** (por cima do ombro, abre na luta). Troque com **agachar + usar o
+Diário** ou com `/fendas:camera`. Na câmera de ação, `/fendas:cameratrava` prende a câmera no alvo travado.
+
+## PvP
+
+O PvP vem **ligado**. Cada um liga ou desliga o seu com `/fendas:pvp` (ou `/fendas:pvp liga` e `/fendas:pvp desliga`).
+
+- Só há dano entre jogadores se **os dois** estiverem com PvP ligado.
+- Entre jogadores o dano do mod é reduzido à metade, e um golpe nunca tira mais de 45% da vida máxima.
+- Prender, atordoar ou puxar outro jogador dura no máximo 1 segundo, e não se repete logo em seguida.
+- Não dá para desligar durante 15 segundos depois de lutar com outro jogador.
+- **Sem PvP:** na arena de um chefe com a névoa fechada, entre quem está na mesma expedição, durante a criação do
+  personagem, no modo criativo e entre dimensões diferentes.
