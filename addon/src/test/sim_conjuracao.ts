@@ -4,7 +4,7 @@ import { semRequisito } from "../build/memory";
 import { ABILITIES, castSelected } from "../classes/abilities";
 import { tryDodge } from "../combat/combat";
 import { getRT, maxMp } from "../combat/state";
-import { CONJ } from "../core/camadas";
+import { CONJ, CONJ_T } from "../core/camadas";
 import { getData } from "../core/data";
 import { LINHA_SUBTITULO, dealDamage, health, log, quebraLinhas } from "../core/util";
 import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
@@ -60,11 +60,35 @@ async function run() {
         const gasto = comeca(id);
         await wait(t - 2);
         // a propriedade só muda no passo seguinte ao que a pediu
-        check(`${id}: a aura acende`, Number(p.getProperty(CONJ)) > 0, String(p.getProperty(CONJ)));
+        const acesa = Number(p.getProperty(CONJ));
+        check(`${id}: a aura acende`, acesa > 0, String(acesa));
+        check(`${id}: o cliente sabe quanto dura`, p.getProperty(CONJ_T) === t, `${p.getProperty(CONJ_T)} de ${t}`);
         check(`${id}: ainda conjurando em ${t - 2}`, estaConjurando(p) && gasto() < 1, gasto().toFixed(1));
         await wait(4);
         check(`${id}: saiu depois de ${t}`, !estaConjurando(p) && gasto() > ABILITIES.get(id)!.mp! * 0.5 && p.getProperty(CONJ) === 0, gasto().toFixed(1));
+        check(`${id}: clarão ao soltar`, p.getProperty(CONJ_T) === 201 + acesa - 1, `${p.getProperty(CONJ_T)} (aura ${acesa})`);
+        await wait(9);
+        check(`${id}: não sobra nada`, p.getProperty(CONJ) === 0 && p.getProperty(CONJ_T) === 0, `${p.getProperty(CONJ)} ${p.getProperty(CONJ_T)}`);
       }
+
+      // ---- a cada tick: acende no primeiro, apaga no tick em que a mana sai ----
+      await limpa();
+      let pago = comeca("labareda");
+      await wait(2);
+      check("acende em 2 ticks", Number(p.getProperty(CONJ)) > 0 && p.getProperty(CONJ_T) === TEMPOS.media, `${p.getProperty(CONJ)} ${p.getProperty(CONJ_T)}`);
+      for (let i = 0; i < 40 && pago() < 1; i++) await wait(1);
+      await wait(1);
+      check("apaga junto com o soltar", p.getProperty(CONJ) === 0 && Number(p.getProperty(CONJ_T)) > 200, `${p.getProperty(CONJ)} ${p.getProperty(CONJ_T)}`);
+
+      // ---- cancelada: apaga na hora, sem clarão e sem acender depois ----
+      await limpa();
+      comeca("meteoro");
+      await wait(10);
+      cancela(p, "item");
+      await wait(2);
+      check("cancelada: apaga na hora", p.getProperty(CONJ) === 0 && p.getProperty(CONJ_T) === 0, `${p.getProperty(CONJ)} ${p.getProperty(CONJ_T)}`);
+      await wait(TEMPOS.suprema + 10);
+      check("cancelada: nada volta depois", p.getProperty(CONJ) === 0 && p.getProperty(CONJ_T) === 0, `${p.getProperty(CONJ)} ${p.getProperty(CONJ_T)}`);
 
       // ---- golpe desfaz ----
       await limpa();
@@ -73,7 +97,7 @@ async function run() {
       await wait(10);
       golpe(e);
       await wait(3);
-      check("golpe: desfaz sem cobrar", !estaConjurando(p) && gasto() < 1 && p.getProperty(CONJ) === 0, gasto().toFixed(1));
+      check("golpe: desfaz sem cobrar", !estaConjurando(p) && gasto() < 1 && p.getProperty(CONJ) === 0 && p.getProperty(CONJ_T) === 0, gasto().toFixed(1));
       check("golpe: espera um instante", (getRT(p).cd.get("meteoro") ?? 0) - system.currentTick <= 20);
       check("golpe: a lentidão sai", !p.getEffect("slowness"));
 
@@ -194,6 +218,8 @@ async function run() {
         if (id === "mare") check("mare: empurra o alvo", d > 5, d.toFixed(1));
         const m = getRT(p).mp;
         await wait(20);
+        // o clarão de soltar passa e a aura de quem sustenta fica
+        check(`${id}: aura fica enquanto sustenta`, Number(p.getProperty(CONJ)) > 0 && p.getProperty(CONJ_T) === 0, `${p.getProperty(CONJ)} ${p.getProperty(CONJ_T)}`);
         check(`${id}: gasta mana por segundo`, getRT(p).mp < m - 5, (m - getRT(p).mp).toFixed(1));
         golpe(e);
         await wait(3);
