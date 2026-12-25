@@ -6,7 +6,8 @@ import { getMarks } from "../combat/combat";
 import { ABILITIES } from "../classes/abilities";
 import { getRT, maxMp, setClass } from "../combat/state";
 import { getData } from "../core/data";
-import { encerraSustentada } from "../magia/conjuracao";
+import { encerraSustentada, sustentando } from "../magia/conjuracao";
+import { dueloTeste } from "../magia/duelo";
 import { dealDamage, distXZ, health, living, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -135,6 +136,11 @@ async function run() {
         comeca(L, "sopro", p);
         for (let i = 0; i < 60 && !conta("duelo"); i++) {
           await wait(1);
+          if (i % 7 === 0 || conta("solta:sopro") === 1) {
+            const v = p.getViewDirection();
+            log("[simguardiao] espera do duelo:", `${i} jato ${sustentando(p)} mana ${r.mp.toFixed(0)} feixe ${dueloTeste.vivos.has(p.id)} olhar ${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)} eu z ${(p.location.z - C.z).toFixed(1)} y ${(p.location.y - Y).toFixed(1)} ele z ${(e.location.z - C.z).toFixed(1)} dir ${L.dir.x.toFixed(2)},${L.dir.z.toFixed(2)}`);
+            if (conta("solta:sopro")) break;
+          }
           if (!conta("duelo")) r.mp = maxMp(getData(p)) * mana; // a espera do golpe não conta
         }
         const n0 = system.currentTick;
