@@ -1,46 +1,45 @@
-"""Artefato do raio (concept opção 2): núcleo azul com faíscas, três esferas de cobre e lascas; ataque: chicote de raio em S."""
+"""Artefato do raio (concept opção 2): núcleo azul rachado, três esferas de cobre e lascas; ataque: raio em S entre duas esferas."""
 import math
 import numpy as np
-from comum import Modelo, direcao_para_giro, hexc, juntas, liso, placa, rot_arquivo
+from comum import Modelo, direcao_para_giro, hexc, juntas, kit, placa, rot_arquivo
 
 COBRE = placa("a0603e", "7c452e", .14, 1)
-COBRE_C = placa("bd7a4c", "8e5236", .12, 2)
 COBRE_E = placa("6e3f2c", "4e2c22", .14, 3)
-OCO = placa("2a1711", None, .1, 4)
 
 
-def NUCLEO(f, u, v, W, H):
-    """pedra azul-escura em 3 tons; nas faces de frente e de lado, uma rachadura amarela em zigue-zague"""
-    if W > 3 and H > 3 and (u in (0, W - 1) or v in (0, H - 1)): return hexc("0c102a")
-    if W > 5 and f not in ("up", "down"):
-        k = u % 6; y = int(H * .5) + (k if k < 3 else 6 - k) - 2
-        if v in (y, y + 1): return (hexc("ffe23c" if v == y else "fff7a8"), True)
-    return hexc("2e4a92") if v < H * .3 else hexc("1c2a60") if v < H * .7 else hexc("141c44")
+def _cor(cor, brilha=False):
+    c = hexc(cor)
+    return lambda f, u, v, W, H: (c, True) if brilha else c
 
 
-def _raio(miolo, meio, borda, brilho_borda=False):
-    """traço de raio: miolo quase branco, flanco saturado e fio de borda mais escuro (moldura)"""
-    a, b, c = hexc(miolo), hexc(meio), hexc(borda)
+AMARELO = _cor("ffe436", True)
+CIANO = _cor("4fe2ff", True)
 
-    def p(f, u, v, W, H):
-        if W > 2 and u in (0, W - 1): return (c, True) if brilho_borda else c
-        if W > 4 and u in (1, W - 2): return (b, True)
-        return (a, True)
+
+def OCO(f, u, v, W, H):
+    """boca da esfera de cima: fundo escuro dentro de um aro de cobre"""
+    if W > 3 and (u in (0, W - 1) or v in (0, H - 1)): return hexc("c07c52" if v == 0 else "7e4530")
+    return hexc("24120c" if v < H * .65 else "3a1e12")
+
+
+def _cobre(c, r, semente):
+    """faixas horizontais de cobre (luz em cima) com manchas de verdete, pintadas em volta da bola inteira"""
+    def p(f, q):
+        dx, dy, dz = q - c
+        t = dy / r
+        col = "dc9a66" if t > .5 else "bd754b" if t > .12 else "9c5939" if t > -.28 else "80462f" if t > -.62 else "653526"
+        m = kit.acaso("v", semente, int((dx + dz * 1.7) // 1.1), int(dy // .8))
+        if m > .87: col = "6aa88c" if t > 0 else "4a7d68"
+        return hexc(col)
     return p
 
 
-AMARELO = _raio("fff48a", "ffd820", "c87406")
-AZUL = _raio("9af2ff", "22b4f4", "1236b4", True)
-
-
-def _esfera(m, osso, c, r, oco=False):
-    """três caixas cruzadas e um miolo: bola em degraus; `oco` = boca escura na frente"""
-    c = np.array(c, float); g, p = 2 * r, 1.22 * r
-    m.cx(osso, c, (g, p, p), COBRE)
-    m.cx(osso, c, (p - .26, g - .2, p - .26), COBRE_C)
-    m.cx(osso, c, (p - .52, p - .52, g - .1), COBRE_E)
-    m.cx(osso, c, (1.62 * r, 1.62 * r - .24, 1.62 * r - .48), COBRE)
-    if oco: m.cx(osso, c + (0, 0, -r - .1), (r * .95, r * .95, .7), OCO)
+def _esfera(m, osso, c, r, oco=False, semente=0):
+    """três caixas cruzadas em degraus"""
+    c = np.array(c, float); g, p = 2 * r, 1.36 * r
+    for i, tam in enumerate(((g, p, p), (p - .24, g, p - .24), (p - .48, p - .48, g))):
+        m.cx(osso, c, tam, COBRE); m.mundo(_cobre(c, r, semente))
+    if oco: m.cx(osso, c + (0, r * .1, -r - .06), (r * 1.15, r * 1.05, .4), OCO)
 
 
 def _lasca(m, osso, c, k, n):
@@ -49,24 +48,33 @@ def _lasca(m, osso, c, k, n):
     m.cx(osso, c + (.6 * k, -.9 * k, .15), (1.5 * k, .9 * k, .9 * k), COBRE_E, giro=(14 * n, 25 * n, 20 + 37 * n))
 
 
+RACHA = ((-4.0, .5), (-2.0, -.45), (-1.0, .45), (-.2, -.15), (.8, .65), (2.0, -.2), (4.0, .5))
+
+
+def _nucleo(f, q):
+    """azul-escuro em 3 tons e uma só rachadura amarela de 1 texel, que dá a volta pela frente e pelos lados"""
+    x, y, z = q
+    s = x if f in ("north", "south") else math.copysign(1.9 + (z + 1.35), x)
+    if f not in ("up", "down") and -1 / 6 < y - np.interp(s, *zip(*RACHA)) <= 1 / 6 + .02: return (hexc("ffe640"), True)
+    return hexc("31499a" if y > .8 else "1e2d6a" if y > -.7 else "141c48")
+
+
 def repouso():
     m = Modelo()
     m.osso("nucleo")
-    m.cx("nucleo", (0, 0, 0), (3.4, 2.8, 2.8), NUCLEO)
-    m.cx("nucleo", (.1, .1, 0), (2.6, 3.6, 2.4), NUCLEO, giro=(0, 0, 8))
-    m.cx("nucleo", (0, -.1, .1), (2.4, 2.4, 3.6), NUCLEO, giro=(0, 45, 0))
-    m.cx("nucleo", (-.9, 1.2, -.5), (1.7, 1.6, 1.7), NUCLEO, giro=(30, 20, 35))     # caroço: a pedra não é um cubo
-    for n, pts in enumerate((((-1.0, 1.6, -1.4), (.4, 2.6, -1.8), (1.0, 1.9, -1.6), (2.4, 2.9, -1.5)),
-                             ((1.7, -.7, -1.0), (2.9, -.6, -1.1), (2.5, -2.0, -1.0)),
-                             ((-1.6, -.6, -.8), (-2.9, -1.2, -.9), (-2.4, -2.3, -1.0), (-3.0, -3.0, -1.0)),
-                             ((-.5, -1.6, 1.4), (.6, -2.7, 1.7), (0, -3.3, 2.0)))):
+    for tam in ((3.9, 2.7, 2.7), (2.66, 3.9, 2.66), (2.42, 2.42, 3.9)):
+        m.cx("nucleo", (0, 0, 0), tam, COBRE); m.mundo(_nucleo)
+    for n, pts in enumerate((((-.9, 1.9, -1.4), (-.1, 3.0, -1.7), (.6, 2.2, -1.5), (1.7, 3.2, -1.4)),
+                             ((2.1, .3, -1.1), (2.9, -.6, -1.2), (2.2, -1.2, -1.1), (3.0, -2.2, -1.0)),
+                             ((-2.0, -.3, -.9), (-3.0, -1.2, -1.0), (-2.3, -1.9, -1.1), (-3.2, -3.0, -1.0)),
+                             ((-.2, -2.0, 1.4), (.8, -2.8, 1.7), (-.1, -3.4, 1.9), (.7, -4.3, 2.0)))):
         b = m.osso(f"faisca_{n}", "nucleo", (0, 0, 0))
-        for i in range(len(pts) - 1):
-            m.barra(b, pts[i], pts[i + 1], .88 + .1 * (i % 2), .7, AMARELO if n % 2 == 0 else AZUL, sobra=.3)
+        for i in range(3):
+            m.barra(b, pts[i], pts[i + 1], (.66, .58, .5)[i], (.62, .54, .5)[i], AMARELO if n % 2 == 0 else CIANO, sobra=.2)
     m.osso("orbita")
     for n, (c, r, oco) in enumerate((((-5.0, -.6, 0), 1.9, False), ((3.4, 3.7, .4), 2.0, True), ((4.1, -2.9, -.4), 1.95, False))):
         b = m.osso(f"esfera_{n}", "orbita", c)
-        _esfera(m, b, c, r, oco)
+        _esfera(m, b, c, r, oco, n)
     for n, (c, k) in enumerate((((-3.2, 3.9, .5), 1.0), ((6.3, .7, .8), .85), ((-2.6, -4.2, -.5), 1.0), ((1.0, 1.0, 5.2), .9))):
         _lasca(m, m.osso(f"lasca_{n}", "orbita", c), c, k, n)
     B = {"nucleo": {"scale": ["1+math.sin(query.anim_time*360)*0.07"] * 3, "position": [0, "math.sin(query.anim_time*90)*0.4", 0]},
@@ -82,18 +90,35 @@ def repouso():
     return m.forma({"flutua": {"loop": True, "animation_length": 8.0, "bones": B}})
 
 
-# ---------------------------------------------------------------- ataque: chicote
+# ---------------------------------------------------------------- ataque: o raio
 N = 10
-COMP = [7.0] * N
-ESP = [3.1, 3.0, 2.85, 2.7, 2.55, 2.4, 2.25, 2.1, 1.95, 1.8]
+COMP = [7.2] * N
 # do cabo (esfera de trás) à ponta (esfera da frente)
-REPOUSO = [(-7, 40, 8), (2, 41, 8), (10, 38, 5), (13, 31, 1), (8, 24, -2), (-2, 23, -4), (-11, 20, -7), (-14, 11, -13), (-11, 4.5, -18)]
+REPOUSO = [(-9, 43, 8), (3, 44, 7), (14, 39, 4), (14, 30, 1), (4, 26, -2), (-8, 23, -5), (-14, 15, -9), (-7, 8, -13), (-6, 5, -20)]
 ARMADO = [(-5, 28, 4), (0, 34, 10), (7, 42, 14), (9, 44, 22), (2, 40, 27), (-7, 34, 25), (-6, 26, 20), (2, 22, 18), (8, 18, 16)]
-# o estalo: uma onda que corre do cabo até a ponta enquanto o chicote se estica para a frente
+# o estalo: uma onda que corre do cabo até a ponta enquanto o raio se estica para a frente
 ONDA = [(-3, 24, 14), (4, 31, 5), (2, 33, -3), (-4, 24, -10), (-2, 15, -18), (3, 18, -28), (1, 20, -38), (0, 18, -52)]
 ESTALO = [(-2, 23, 16), (1, 21, 6), (-2, 19, -3), (2, 22, -12), (3, 19, -21), (-2, 16, -30), (0, 18, -40), (0, 18, -56)]
 RECUO = [(-2, 24, 15), (3, 23, 5), (1, 17, -4), (-4, 18, -13), (-1, 23, -21), (4, 18, -29), (1, 13, -37), (-1, 12, -52)]
 TEMPOS = [(0.0, REPOUSO), (.15, REPOUSO), (.35, ARMADO), (.40, ONDA), (.45, ESTALO), (.60, RECUO), (.75, RECUO), (.90, RECUO)]
+
+
+def MIOLO(f, u, v, W, H):
+    return (hexc("fff27c" if W > 2 and u in (0, W - 1) else "fffde6"), True)
+
+
+def _halo(semente, falha):
+    """camada azul em volta do miolo: o meio da face é vazado (o miolo aparece), as beiradas são irregulares e há trechos sem nada"""
+    def p(f, u, v, W, H):
+        if f in ("up", "down"): return None
+        t = (v + .5) / H
+        if falha and abs(t - falha) < .14: return None
+        lado, k = (0, u) if u < W / 2 else (1, W - 1 - u)
+        r = kit.acaso("h", semente, f, lado, v // 3)
+        larg = W * (0 if r < .14 else .14 if r < .34 else .36 if r > .72 else .24)
+        if k + .5 > larg: return None
+        return (hexc("1c7cff" if k == 0 else "58d4ff"), True)
+    return p
 
 
 def ataque():
@@ -102,21 +127,23 @@ def ataque():
     J = juntas(REPOUSO, COMP)
     giros = [direcao_para_giro(J[i + 1] - J[i]) for i in range(N)]
     for i in range(N):
-        p = J[i]; L = COMP[i]; e = ESP[i]; s = 1 if i % 2 else -1
+        p = J[i]; L = COMP[i]; s = 1 if i % 2 else -1
         b = m.osso(f"raio_{i}", "chicote", p, giros[i])
         q = lambda x, y, z: p + (x, y, -z)     # z local cresce para a ponta
-        lado = e * .55
-        # o fio amarelo em zigue-zague (quebra no meio) e o azul, contínuo, enrolado por cima e por baixo dele
-        m.barra(b, q(0, 0, -.3), q(s * lado, s * lado * .6, L * .5), e, e * .9, AMARELO, sobra=.8)
-        m.barra(b, q(s * lado, s * lado * .6, L * .5), q(0, 0, L + .3), e - .25, e * .9 - .25, AMARELO, sobra=.8)
-        a0, a1, a2 = q(-s * e * .55, -s * e * .7, 0), q(-s * e * .75, s * e * .2, L * .5), q(s * e * .55, s * e * .7, L)
-        m.barra(b, a0, a1, e * .66, e * .66, AZUL, sobra=.6)
-        m.barra(b, a1, a2, e * .66 - .12, e * .66 - .12, AZUL, sobra=.6)
-        if i in (2, 4, 6, 8):   # galho solto
-            m.barra(b, q(s * lado, s * lado * .6, L * .5), q(s * e * 2.3, -s * e * .9, L * .85), .8, .8, AZUL if i % 4 else AMARELO)
+        quebra = (.34, .66, .44, .7, .3)[i % 5]; a = (2.7, 1.9, 3.3, 2.3, 3.0)[(i * 2) % 5]
+        meio = q(s * a, s * a * .8, L * quebra)
+        for n, (p0, p1) in enumerate(((q(0, 0, 0), meio), (meio, q(0, 0, L)))):
+            m.barra(b, p0, p1, 1.2 - .02 * i, 1.2 - .02 * i, MIOLO, sobra=.6)
+            m.barra(b, p0, p1, 2.4, 2.4, _halo(i * 2 + n, (.5 if (i * 2 + n) % 4 == 2 else 0)), sobra=.9)
+    # quatro ramos finos: saem de uma junta, correm ao lado e voltam na outra
+    for n, (i, dx, dy, tinta) in enumerate(((1, -5.6, 3.8, CIANO), (3, 5.8, -3.0, AMARELO), (6, -5.2, -4.2, CIANO), (8, 4.6, 4.2, AMARELO))):
+        p = J[i]; q = lambda x, y, z: p + (x, y, -z)
+        pts = (q(0, 0, .5), q(dx, dy, 1.6), q(dx * .72, dy * 1.3, 5.6), q(0, 0, COMP[i] - .2))
+        for k in range(3):
+            m.barra(f"raio_{i}", pts[k], pts[k + 1], .55 - .05 * k, .55 - .05 * k, tinta, sobra=.3)
     cabo = m.osso("esfera_cabo", "chicote", J[0]); ponta = m.osso("esfera_ponta", "chicote", J[N])
-    _esfera(m, cabo, J[0], 4.6)
-    _esfera(m, ponta, J[N], 4.0)
+    _esfera(m, cabo, J[0], 4.6, semente=5)
+    _esfera(m, ponta, J[N], 4.0, semente=6)
     for n, (junta, d, k) in enumerate(((0, (-7, 3, 1), 1.9), (0, (2, -7, 2), 1.6), (3, (6, 3, 0), 1.6), (5, (-5, 4, 1), 1.4),
                                         (N, (-6, 4, -1), 1.8), (N, (6, -2, 1), 1.5), (N, (3, 6, 2), 1.3))):
         c = J[junta] + d
