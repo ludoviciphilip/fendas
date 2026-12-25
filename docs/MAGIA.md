@@ -165,3 +165,23 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - Mesmo caminho das outras: concept com três opções, aprovação (vestidos também com a namorada), turnaround, modelagem, versões feminina e masculina, habilidade só com as quatro peças, aparência livre, material de chefe + Ferreiro.
 - As habilidades devem conversar com a conjuração com peso (tempo, barreira, golpe que cancela, contínuas, artefatos e maestria).
 
+### Escolhas do Luis (25/12), nas folhas `docs/concept/folha_magia_*.jpg`
+Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masculino (a confirmar com ele).
+| Conjunto | Feminino | Masculino |
+|---|---|---|
+| Viúva da Lua | 1 | 3 |
+| Rainha da Lua (sétimo conjunto) | 2 | 3 da folha feminina |
+| Astrônomo Cego | 2 | 2 |
+| Vidraça Partida | 2 e 3 | 2 e 3 |
+| Bruxa do Pântano | 1, 2 e 3 | 1, 2 e 3 |
+| Coração do Bosque | 2 | 2 |
+| Pele das Estações | 1 | 1 |
+- Mais de um número = visuais diferentes do mesmo conjunto (mesma proteção e habilidade).
+- A namorada dele ainda vai ver a Viúva e a Rainha: se escolher outra, entra também.
+- **Artefatos:** Fogo 1 (serpente), Gelo 1 (lua de gelo), Raio 2 (chicote), Sombra 1 (mão).
+
+## Magia no mundo (ideia do Luis, 25/12)
+- Palavras dele: "magia no mundo -> novas estruturas com a temática mágica: uma academia de magia (bem estilo hogwarts ou Raya Lucaria), casas de bruxas, covens, centros alquimicos etc; novos NPCs das classes mágicas espalhados pelo mundo tanto pacíficos quanto hostis. Alguns bosses novos, em algumas dessas estruturas."
+- "Uma coisa também para pensarmos é um rework do sistema de alquimia no minecraft." Ainda é para PENSAR com ele: propor antes de fazer.
+- Caminho: proposta, concepts, aprovação, construção. Hogwarts e Raya Lucaria são clima, não cópia.
+

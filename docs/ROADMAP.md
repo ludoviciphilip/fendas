@@ -298,6 +298,9 @@ Versão só de magia, depois do combate e antes do Arquipélago, que já nasce p
 - **Armaduras mágicas (pedido do Luis, 2026-12-25):** conjuntos para magos, feiticeiros, bruxas e druidas, como a 0.13 teve os de corpo a
   corpo e de distância. Concepts primeiro; habilidades ligadas à conjuração. Detalhes em `docs/MAGIA.md`.
 - **Ainda por fazer na 0.15:** artefatos flutuantes (fogo, gelo, raio, sombra), varinhas, vassouras, maestria de feitiços e estas armaduras.
+- **Magia no mundo (ideia do Luis, 2026-12-25):** academia de magia, casas de bruxas, covens e centros alquímicos; NPCs mágicos pacíficos e
+  hostis; chefes novos em algumas dessas estruturas. Detalhes em `docs/MAGIA.md`.
+- **Alquimia refeita (Luis, 2026-12-25):** a pensar com ele antes de fazer.
 
 ## 0.16 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Meta de direção de arte (Luis, 2026-12-22):** chegar a uma região nova tem de tirar o fôlego, como em Elden Ring. As referências
