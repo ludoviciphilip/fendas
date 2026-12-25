@@ -111,7 +111,8 @@ export function linhasDoMestre(p: Player): LinhaAula[] {
 
 function bonecos(a: Aula) {
   const rel = ACADEMIA.npcs.mestre;
-  for (const dx of [-2, 2]) {
+  // no corredor entre as carteiras
+  for (const dx of [-1, 1]) {
     const q = pontoNoMundo(a.s.center, rel);
     const pos = { x: q.x + dx + 0.5, y: q.y, z: q.z - 4 + 0.5 };
     try {
