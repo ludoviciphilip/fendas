@@ -1131,7 +1131,8 @@ def iluminar(m, alcanca):
     luz = {}
     espalha(luz, solido, fontes)
     extras = []
-    alvos = [p for p in pisaveis(g) if not na_ruina(p[0], p[2])]
+    # degraus e lajes também são caminho: entra tudo o que se alcança a pé
+    alvos = [p for p in set(pisaveis(g)) | {p for p in alcanca if p[1] > 1} if not na_ruina(p[0], p[2])]
     for minimo, lista in ((8, sorted(p for p in alvos if p in alcanca)), (1, sorted(alvos))):
         for p in lista:
             if luz.get(p, 0) >= minimo:
