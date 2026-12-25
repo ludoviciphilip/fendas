@@ -6,7 +6,7 @@ from bruxa_pantano_f import *
 from bruxa_pantano_2_f import bolsa
 from sol_morto_f import descola
 
-CORVO, CORVO2, CORVO3, CORVOC = "20252f", "171b23", "10131a", "343d4c"
+CORVO, CORVO2, CORVO3, CORVOC = "2e3646", "252c39", "151922", "4c586d"
 FELTRO, FELTRO2 = "232630", "1a1c24"
 LIMO, LIMO2, LIMO3, LIMOC = "46502f", "353d24", "232a18", "5c6a3c"
 VIO, VIO2, VIO3 = "33223c", "26182e", "190f20"
@@ -21,7 +21,6 @@ def pena(sem, claro=0.):
         k = (v + .5) / H
         larg = W / 2 * min(1, .55 + k * 1.6) * (1 if k < .62 else max(.12, 1 - (k - .62) / .38))
         if abs(d) > larg + .1: return None
-        if W > 3 and k > .25 and acaso("pn", sem, v // 2, d > 0) > .72 and abs(d) > larg - 1: return None
         c = hexc(CORVO if d < 0 else CORVO2)
         if acaso("pt", sem) > .66: c = hexc(CORVOC if d < 0 else CORVO)
         if abs(d) < .6: c = hexc(CORVOC)
@@ -41,7 +40,7 @@ def plumas(A, peca, osso, lista, sem=0):
     """(x, y, z da raiz, largura, comprimento, giro z, giro x): cada pena pende da sua raiz"""
     for i, (x, y, z, w, comp, rz, rx) in enumerate(lista):
         A.caixa(peca, osso, (x - w / 2, y - comp, z - .15), (x + w / 2, y, z + .15), pena(sem + i, .03 if i % 3 == 0 else 0),
-                [rx, 0, rz], [x, y, z])
+                [rx, (-1 if x > 0 else 1) * (-1 if z > 0 else 1) * 26 if x else 0, rz], [x, y, z])     # viradas: de perfil não somem
 
 
 def manto(A, sem=0):
@@ -57,6 +56,8 @@ def manto(A, sem=0):
     c("peito", "body", (-4.9, 22.0, -3.5), (-1.3, 24.8, 3.7), base)
     c("peito", "body", (1.3, 22.0, -3.5), (4.9, 24.8, 3.7), base)
     c("peito", "body", (-4.6, 20.6, 2.4), (4.6, 24.6, 3.9), base)
+    for a, b in ((-5.2, -1.7), (1.7, 5.2)):                              # segundo degrau da base, mais cheio na frente
+        c("peito", "body", (a, 20.2, -3.95), (b, 23.6, -2.5), base)
     frente = [(-4.4, 24.9, -3.9, 2.4, 7.6, -22, -6), (4.4, 24.9, -3.95, 2.4, 7.4, 22, -6), (-3.0, 24.6, -4.2, 2.4, 6.8, -10, -5),
               (3.0, 24.6, -4.25, 2.4, 6.6, 12, -5), (-1.9, 23.6, -4.5, 1.8, 6.0, 3, -4), (1.9, 23.6, -4.55, 1.8, 5.6, -3, -4),
               (-5.0, 25.2, -3.45, 2.2, 5.4, -44, -3), (5.0, 25.2, -3.5, 2.2, 5.6, 44, -3)]
@@ -68,13 +69,13 @@ def manto(A, sem=0):
                                                 (-6.2, 25.0, -3.1, 2.4, 5.6, -36), (-6.4, 24.9, 3.2, 2.4, 5.4, -34), (-7.4, 24.4, -.6, 2.8, 5.0, -24))):
         for osso, s in (("rightArm", 1), ("leftArm", -1)):
             c("peito", osso, (s * x - w * .65, y - comp - i * .02, z - .15 + .03 * (s < 0)), (s * x + w * .65, y, z + .15 + .03 * (s < 0)),
-              pena(sem + 40 + i * 2 + (s < 0), .06 if i % 2 else 0), [0, 0, s * rz], [s * x, y, z])
-    p("peito", "rightArm", (-8.6, 23.6, -2.8), (-3.9, 25.4, 2.8), base)
+              pena(sem + 40 + i * 2 + (s < 0), .06 if i % 2 else 0), [0, s * (32 if z < 0 else -32), s * rz], [s * x, y, z])
+    p("peito", "rightArm", (-9.4, 22.4, -3.0), (-3.9, 25.6, 3.0), base)
     for osso, s in (("rightArm", -1), ("leftArm", 1)):                    # penas de lado, para o manto ter volume visto do flanco
-        for i, (z, comp, rx) in enumerate(((-1.6, 6.2, -16), (1.5, 6.8, 14))):
-            x = s * (8.9 + .15 * i)
-            c("peito", osso, (x - .15, 25.4 - comp, z - 1.6), (x + .15, 25.4, z + 1.6),
-              de_lado(sem + 90 + i), [rx, 0, s * 16], [x, 25.4, z])
+        for i, (z, comp, rx) in enumerate(((-1.8, 6.8, -18), (0, 7.6, 0), (1.8, 7.2, 16))):
+            x = s * (9.25 + .12 * i)
+            c("peito", osso, (x - .15, 25.4 - comp, z - 1.9), (x + .15, 25.4, z + 1.9),
+              de_lado(sem + 90 + i), [rx, 0, s * 14], [x, 25.4, z])
 
 
 def chapeu_fendido(A):
@@ -173,16 +174,53 @@ def cauda_lado(comp, alto, sem):
     return t
 
 
+def cauda_frente(z, sem):
+    """leque de tiras que transborda para o lado direito (x negativo): é o que se vê da cauda de frente"""
+    q = tiras((LIMOC, "6c7c46", LIMO, "4e3258", LIMOC, LIMO2), sem)
+    def t(f, u, v, W, H):
+        if f not in ("north", "south"): return None
+        x = -10.0 + (u + .5) / PPU if f == "south" else -10.0 + (W - u - .5) / PPU
+        y = 12.6 - (v + .5) / PPU
+        k = max(0, 12.4 - y) / 12.0
+        fora = 5.8 + min(4.2, (12.4 - y) * .85)                         # leque cheio, do quadril até x -10
+        if -x > fora - dente(y, sem, 1.3): return None
+        if -x < 3.4 + 2.0 * k: return None
+        if y < .4 + pontas(x, sem + 2, 1.6): return None
+        c = q(x * (1.25 - .55 * min(1, k)) * 1.5 - 8, y)
+        if -x > fora - dente(y, sem, 1.3) - 1.0: c = tom(c, .2)
+        if -x < 4.6 + 2.0 * k: c = tom(c, -.35)                          # sombra junto da saia: separa a cauda do vestido
+        return c
+    return t
+
+
+def cauda_flanco(sem, alto, z0, z1):
+    """lençol de tiras na lateral, que sai do quadril e abre para trás até o chão"""
+    q = tiras((LIMO, LIMO2, LIMOC, VIO, LIMO, "402a48"), sem)
+    def t(f, u, v, W, H):
+        if f not in ("east", "west"): return None
+        z = z0 + (u + .5) / PPU if f == "west" else z1 - (u + .5) / PPU
+        h = (v + .5) / H                                                   # 0 no quadril, 1 na barra
+        frente, tras = .2 + (z0 - .2) * h ** 1.3, 3.4 + (z1 - 3.4) * h ** 2.2
+        if not frente <= z <= tras - dente(h * 9, sem, 1.0): return None
+        y = alto * (1 - h)
+        if y < pontas(z, sem + 1, 2.0): return None
+        return q(z * (1.7 - h) - 30, y + .5)
+    return t
+
+
 def cauda(A):
-    comp = 5.8
-    for x, ang, sem in ((-7.0, -14, 31), (6.8, 14, 33), (-2.6, -5, 35), (2.4, 5, 37)):
-        alto = 11.4 if abs(x) > 3 else 9.0
-        A.caixa("calca", "cauda", (x, .25, 3.2), (x + .2, alto, 9.0), cauda_lado(comp, alto, sem), [0, ang, 0], [x, .25, 3.2])
-    for y1, z1, comp, ang, m1, m0, cores, sem, fundo in (
-            (12.6, 3.4, 13.4, 23, 4.6, 9.6, (VIO, VIO2, LIMO3), 21, 4.0),
-            (12.8, 3.9, 9.6, 29, 4.4, 8.2, (LIMO, LIMO2, LIMO3, LIMOC), 23, 3.8),
-            (5.0, 4.8, 5.4, 46, 7.4, 9.9, (LIMO2, LIMO3, VIO), 25, 3.0)):
-        A.caixa("calca", "cauda", (-m0, y1 - comp, z1), (m0, y1, z1 + .35), cauda_pano(cores, sem, m1, m0, fundo), [ang, 0, 0], [0, y1, z1])
+    c = A.caixa
+    for i, (z, sem) in enumerate(((.6, 41), (3.4, 43), (6.4, 45))):     # leques virados para a frente, um atrás do outro
+        c("calca", "cauda", (-10.0, .3, z), (-3.4, 12.6 - .3 * i, z + .25), cauda_frente(z, sem))
+    for x, g, z0, z1, sem in ((-4.9, -23, -1.6, 8.9, 31), (-5.2, -30, .4, 8.6, 33), (4.9, 6, .6, 7.2, 35)):
+        comp = 12.0 / math.cos(math.radians(g))
+        if abs(g) > 25: comp = 9.4
+        c("calca", "cauda", (x, 12.4 - comp, z0), (x + .25, 12.4, z1), cauda_flanco(sem, comp, z0, z1), [0, 0, g], [x, 12.4, 0])
+    for y1, z1, comp, ang, xa, xb, m1, m0, cores, sem, fundo in (              # panos de trás, puxados para o lado direito
+            (12.6, 3.3, 12.6, 17, -9.8, 6.4, 4.6, 8.1, (VIO, "4e3258", LIMO2), 21, 4.0),
+            (12.8, 3.8, 9.2, 21, -9.4, 5.8, 4.4, 7.6, (LIMO, LIMO2, LIMOC, LIMOC), 23, 3.8),
+            (3.4, 5.6, 4.3, 46, -9.9, 6.7, 7.0, 8.3, (LIMOC, LIMO, "4e3258"), 25, 2.2)):
+        c("calca", "cauda", (xa, y1 - comp, z1), (xb, y1, z1 + .35), cauda_pano(cores, sem, m1, m0, fundo), [ang, 0, 0], [0, y1, z1])
 
 
 def corpete3(f, u, v, W, H):
@@ -213,9 +251,9 @@ def monta(A):
     # ---- calça: meias, forro violeta, tiras de musgo e a cauda
     p("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), veludo("3e3632", 1, 6))
     c("calca", "body", (-4.65, 11.4, -2.75), (4.65, 12.9, 2.75), veludo(LIMO3, 4))
-    cone(A, "calca", (4.7, 2.8, 2.8), (7.4, 3.8, 3.9), forro, 12.9, .5)
-    cone(A, "calca", (5.0, 3.15, 3.15), (9.0, 4.8, 4.6), saia_limo, 12.9, .5)
-    cone(A, "calca", (5.25, 3.45, 3.45), (8.6, 4.8, 4.5), saia_de_cima, 12.9, 4.6)
+    cone(A, "calca", (4.7, 2.8, 2.8), (5.4, 7.2, 4.8), forro, 12.9, .5)
+    cone(A, "calca", (5.0, 3.15, 3.15), (6.0, 8.1, 5.6), saia_limo, 12.9, .5)
+    cone(A, "calca", (5.25, 3.45, 3.45), (5.9, 6.6, 5.2), saia_de_cima, 12.9, 4.6)
     cauda(A)
     # ---- botins de salto
     p("bota", "rightLeg", (-4.35, .1, -2.55), (-.2, 3.6, 2.55), couro("241f22"))
