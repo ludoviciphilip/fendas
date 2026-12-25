@@ -237,7 +237,7 @@ def monta(A):
     c("peito", "body", (-4.3, 19.4, -2.32), (4.3, 24.3, 2.32), renda)
     c("peito", "body", (-4.45, 12.8, -2.6), (4.45, 20.6, 2.6),
       mundo(-4.45, 4.45, 12.8, 20.6, preto(N, False), frente_corpete, ("north",)))
-    p("peito", "body", (-4.3, 18.8, -3.55), (-.1, 22.6, -2.5), mundo(-4.3, -.1, 18.8, 22.6, preto(N, False), frente_busto))
+    p("peito", "body", (-4.3, 18.8, -3.55), (-.1, 22.6, -2.5), por(mundo(-4.3, -.1, 18.8, 22.6, preto(N, False), frente_busto), up=lambda *a: None))
     c("peito", "body", (-.5, 18.8, -3.3), (.5, 20.8, -2.55), preto(N2, False))
     c("peito", "body", (-4.55, 12.6, -2.75), (4.55, 13.4, 2.75), por(preto(N2), north=desenho(["aaaaaaaa", "bbbbbbbb"], {"a": PR, "b": N2})))
     # ombreiras em dois degraus, com fio de prata
