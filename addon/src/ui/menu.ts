@@ -38,10 +38,11 @@ import { notasEstrada } from "../quests/nomades";
 import { repBar } from "../races/reputation";
 import { falta, poderesDe, trocaDeRaca } from "../races/poderes";
 import { nearbySites } from "../world/placement";
+import { ondeAprende, precoDaMagia } from "../magia/onde_aprende";
 import { maestriaMenu } from "./maestria";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_EXTRA, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { VARINHAS } from "../magia/varinhas_dados";
-import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
+import { CATALYSTS, SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
 import { ARTEFATOS, CENTELHA, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
 import { VASSOURAS, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
@@ -387,10 +388,11 @@ async function poderesMenu(p: Player): Promise<void> {
 }
 
 /** v0.11.8: rumores de viajantes — direção e distância aproximada dos vilarejos mais próximos. */
-function rumores(p: Player): string {
+export function rumores(p: Player): string {
   if (p.dimension.id !== "minecraft:overworld") return "§8(Rumores de vilarejos só chegam no mundo normal.)\n\n";
   const near = nearbySites(p.location, { group: "vila", regions: 2 }).slice(0, 3);
-  if (!near.length) return "";
+  const escola = nearbySites(p.location, { type: "academia_magia", regions: 2 }).sort((a, b) => a.dist - b.dist)[0];
+  if (!near.length && !escola) return "";
   const rumo = (dx: number, dz: number) => {
     const a = (Math.atan2(dx, -dz) * 180) / Math.PI;
     const n = ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"];
@@ -402,6 +404,7 @@ function rumores(p: Player): string {
     const dist = s.dist < 200 ? "aqui perto" : `~${Math.round(s.dist / 100) * 100} blocos`;
     return `§7• ${who} — ${dist} ao §f${rumo(s.cx - p.location.x, s.cz - p.location.z)}§7, perto de §fX ${Math.round(s.cx / 10) * 10} Z ${Math.round(s.cz / 10) * 10}§7${s.status === "done" ? " §8(visitado)" : ""}`;
   });
+  if (escola) out.push(`§7• §dAcademia de Magia§7 — ${escola.dist < 200 ? "aqui perto" : `~${Math.round(escola.dist / 100) * 100} blocos`} ao §f${rumo(escola.cx - p.location.x, escola.cz - p.location.z)}`);
   return "§6Rumores de viajantes§r\n" + out.join("\n") + "\n\n";
 }
 
@@ -717,7 +720,7 @@ async function learnedMenu(p: Player): Promise<void> {
   });
   const res = await new Janela()
     .title("Habilidades aprendidas")
-    .body((lines.length ? lines.join("\n\n") : "§7Nenhuma ainda.") + "\n\n§8Novas habilidades: pergaminhos do Mercador do Santuário, missões e chefes.")
+    .body((lines.length ? lines.join("\n\n") : "§7Nenhuma ainda.") + "\n\n§8Novas habilidades: Mercador do Santuário, Mestres das vilas, a Academia, missões e chefes.")
     .button("§7Voltar")
     .show(p);
   void res;
@@ -795,7 +798,7 @@ async function helpMenu(p: Player): Promise<void> {
         "§7• Usar = lança a selecionada · Agachar + Usar = troca (cada item lembra a sua)",
         "§7• Espada, machado e maça: use mirando o chão ou o inimigo · Arco, lança e tridente: agachar + usar",
         "§7• Catalisador na mão secundária também lança, se a mão principal estiver vazia",
-        "§7• Sem classes: qualquer um aprende qualquer habilidade (pergaminhos no Mercador, chefes)",
+        "§7• Sem classes: qualquer um aprende qualquer habilidade (Mercador, Mestres, Academia, chefes)",
         "§7• Para usar: atributos pedidos + §9cajado§7 (feitiços), §6selo§7 (milagres) ou qualquer um (encantamentos)",
         "§7• Memória: 3 vagas ativas (+1 nos níveis 10/20/30/40 e com Pedras da Memória); troque no Santuário ou perto de uma cama",
         "§7• Armas e catalisadores têm escalonamento E–S: veja no Diário",
@@ -853,12 +856,13 @@ type LinhaLoja = [string, number, string, () => ItemStack];
 function vende(id: string): LinhaLoja {
   const meta = SKILLS[id];
   const name = ABILITIES.get(id)?.name ?? id;
-  const top = Math.max(...Object.values(meta.req).map((v) => v ?? 0));
-  const price = 15 + Math.max(0, top - 8) * 2;
+  const price = precoDaMagia(id);
   return meta.art
     ? [`Cinza de Guerra: ${name}`, price + 10, "textures/items/cinza_guerra", () => makeAsh(id, name)]
     : [`Pergaminho: ${name}`, price, "textures/items/pergaminho", () => makeScroll(id, name)];
 }
+/** o Mercador do Santuário: técnicas, Cinzas e as magias básicas; o resto se aprende mundo afora */
+const LOJA_IDS = Object.keys(SKILLS).filter((id) => (ondeAprende(id) ?? "mercador") === "mercador");
 const SHOP: LinhaLoja[] = [
   ["Cajado do Aprendiz §8(feitiços, INT C)", 10, "textures/items/cajado_aprendiz", () => new ItemStack("fendas:cajado_aprendiz", 1)],
   ["Selo Sagrado §8(milagres, FÉ C)", 10, "textures/items/selo_sagrado", () => new ItemStack("fendas:selo_sagrado", 1)],
@@ -872,7 +876,7 @@ const SHOP: LinhaLoja[] = [
   // artefatos: o nível de preço dos cajados de elite
   ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com ${a.id === CENTELHA ? "cajado, varinha ou selo" : "cajado ou varinha"})`, a.preco ?? PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
   ...VASSOURAS.map((v): LinhaLoja => [`${v.nome} §8(montaria${v.nivel > 1 ? `, nível ${v.nivel}` : ""})`, v.preco, v.item.replace("fendas:", "textures/items/"), () => makeVassoura(v.tipo)!]),
-  ...Object.keys(SKILLS).map(vende),
+  ...LOJA_IDS.map(vende),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
   ["Chave de Expedição Nv 3", 22, ICON.chave, () => makeKey(3)],
@@ -891,26 +895,30 @@ export function linhaDaLoja(id: string): { preco: number; vezes: number; entrega
 const PRIMEIRA_MAGIA = SHOP.findIndex(([n]) => /^(Pergaminho|Cinza de Guerra):/.test(n));
 /** o que a ficha mostra para cada linha da loja (mesma ordem de SHOP) */
 export const SHOP_FICHA: string[] = SHOP.map(([, , icon]) => (icon === "textures/items/apple_golden" ? "minecraft:golden_apple" : icon === ICON.perola ? "minecraft:ender_pearl" : icon.replace("textures/items/", "fendas:")));
-Object.keys(SKILLS).forEach((id, k) => (SHOP_FICHA[PRIMEIRA_MAGIA + k] = "skill:" + id));
+LOJA_IDS.forEach((id, k) => (SHOP_FICHA[PRIMEIRA_MAGIA + k] = "skill:" + id));
 
 /** este arquivo sobe antes de alguns módulos de habilidade, e a linha deles sairia com o id no lugar do nome */
 export function nomesDaLoja(): string[] {
-  Object.keys(SKILLS).forEach((id, k) => (SHOP[PRIMEIRA_MAGIA + k] = vende(id)));
+  LOJA_IDS.forEach((id, k) => (SHOP[PRIMEIRA_MAGIA + k] = vende(id)));
   return SHOP.map(([n]) => n);
 }
-export async function shopMenu(p: Player, foco?: number): Promise<void> {
+/** linhas do Mercador da Academia: os catalisadores e poções do Santuário, aos mesmos preços */
+export const linhasDaAcademia = () => SHOP_FICHA.map((id, i) => (CATALYSTS[id] || id.startsWith("fendas:pocao_") ? i : -1)).filter((i) => i >= 0);
+export async function shopMenu(p: Player, foco?: number, academia = false): Promise<void> {
   nomesDaLoja();
+  const linhas = academia ? linhasDaAcademia() : SHOP.map((_, i) => i);
   for (;;) {
     const penas = countItem(p, "fendas:pena_celeste");
-    const f = new Janela().title("Mercador do Santuário").retrato("r0p0").foco(foco).body(`§7Você tem ${HL(penas + " Penas Celestes")}§7. Escolha um item para ver o que ele faz.`);
-    for (const [name, cost, icon] of SHOP) f.button(`${name}\n${penas >= cost ? "§2" : "§4"}${cost} penas`, icon);
+    const f = new Janela().title(academia ? "Mercador de Magia" : "Mercador do Santuário").retrato(academia ? `r${RACE_BY_ID.get("ventano")!.idx}p0` : "r0p0").foco(foco).body(`§7Você tem ${HL(penas + " Penas Celestes")}§7. Escolha um item para ver o que ele faz.`);
+    for (const [name, cost, icon] of linhas.map((i) => SHOP[i])) f.button(`${name}\n${penas >= cost ? "§2" : "§4"}${cost} penas`, icon);
     const res = await f.show(p);
     if (res.canceled || res.selection === undefined) return;
     foco = res.selection;
-    const [name, cost, , make] = SHOP[foco];
-    const nv = vassouraDoItem(SHOP_FICHA[foco])?.nivel ?? 0;
+    const i = linhas[foco];
+    const [name, cost, , make] = SHOP[i];
+    const nv = vassouraDoItem(SHOP_FICHA[i])?.nivel ?? 0;
     const cedo = getData(p).lvl < nv ? `Esta vassoura só obedece a quem chegou ao nível ${nv}.` : "";
-    if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[foco], cost, penas, cedo))) {
+    if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[i], cost, penas, cedo))) {
       if (!p.isValid) return;
       continue;
     }

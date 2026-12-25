@@ -9,6 +9,7 @@ import { registerStructureType, structureSites } from "./placement";
 import { spawnMob } from "../realm/mobs";
 import { ABILITIES } from "../classes/abilities";
 import { makeScroll, SKILLS } from "../build/memory";
+import { saiEmPergaminho } from "../magia/onde_aprende";
 import { registerBossSite, registerDiscoverySite, registerRestoreHandler, recordChest, clearStaleSitesNear, resetChestCount } from "./dungeons";
 import { buildLayout } from "./estruturas";
 import { registraForma, type Forma } from "../boss/nevoa";
@@ -37,8 +38,9 @@ interface Estrutura {
 const item = (id: string, n: number) => new ItemStack(id, n);
 const bandido = (r: R, _i: number, alto: boolean) => (alto || r.chance(0.3) ? "bandido_arqueiro" : "bandido_raso");
 
-export function pergaminhos(r: R, n: number): ItemStack[] {
-  const ids = Object.keys(SKILLS).filter((id) => SKILLS[id].school === "feitico" || SKILLS[id].school === "encantamento");
+/** `comExclusivas`: só o baú da ala em ruínas da Academia. Supremas nunca saem */
+export function pergaminhos(r: R, n: number, comExclusivas = false): ItemStack[] {
+  const ids = Object.keys(SKILLS).filter((id) => (SKILLS[id].school === "feitico" || SKILLS[id].school === "encantamento") && saiEmPergaminho(id, comExclusivas));
   const out = new Set<string>();
   while (out.size < Math.min(n, ids.length)) out.add(r.pick(ids));
   return [...out].map((id) => makeScroll(id, ABILITIES.get(id)?.name ?? id));

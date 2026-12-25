@@ -41,6 +41,7 @@ import { RACE_BY_ID, RACES } from "../races/defs";
 import { School, SCHOOL_NAME } from "../build/scaling";
 import { SKILLS, makeScroll } from "../build/memory";
 import { pergaminhoSorteado } from "../build/pergaminho";
+import { precoDaMagia, saiEmPergaminho } from "../magia/onde_aprende";
 import { ABILITIES } from "../classes/abilities";
 import { countItem, takeItem } from "../ui/menu";
 import { registerStructureType, StructureTypeDef } from "./placement";
@@ -1830,16 +1831,12 @@ export async function raceShopMenu(p: Player, raceId: string, foco?: number): Pr
   }
 }
 
-function sellableSkills(raceId: string) {
+/** magias: nunca as supremas nem as exclusivas da Academia; o resto da escola do povo, básicas inclusive */
+export function sellableSkills(raceId: string) {
   const school = RACE_SCHOOL[raceId];
   return Object.entries(SKILLS)
-    .filter(([, m]) => m.school === school && !m.art)
-    .map(([id, m]) => {
-      const name = ABILITIES.get(id)?.name ?? id;
-      const top = Math.max(0, ...Object.values(m.req).map((v) => v ?? 0));
-      const price = 15 + Math.max(0, top - 8) * 2;
-      return { id, name, price };
-    });
+    .filter(([id, m]) => m.school === school && !m.art && saiEmPergaminho(id))
+    .map(([id]) => ({ id, name: ABILITIES.get(id)?.name ?? id, price: precoDaMagia(id) }));
 }
 
 export async function mestreMenu(p: Player, raceId: string, foco?: number): Promise<void> {
