@@ -171,6 +171,10 @@ const LORE_SKILL: Record<string, string> = {
 };
 /** [lore, para que serve] */
 const LORE_ITEM: Record<string, [string, string?]> = {
+  "fendas:artefato_fogo": ["A brasa nunca apagou. A serpente nunca dormiu.", "Flutua ao seu lado. Vai na mão secundária e precisa de um cajado na mão principal. O golpe de longe dispara fogo; de perto, uma serpente dá o bote para a frente e queima quem estiver na linha. O Verme das Dunas entrega um na primeira vitória."],
+  "fendas:artefato_gelo": ["A lua perdeu um pedaço, e ele ainda chora frio.", "Flutua ao seu lado. Vai na mão secundária e precisa de um cajado na mão principal. O golpe de longe dispara gelo; de perto, uma lua de gelo corta na horizontal todos à sua frente. O Guardião de Gelo entrega um na primeira vitória."],
+  "fendas:artefato_raio": ["Bate fora do peito, no compasso dos trovões.", "Flutua ao seu lado. Vai na mão secundária e precisa de um cajado na mão principal. O golpe de longe dispara raio; de perto, um chicote de raio acerta um inimigo e salta para outro. Zéfira entrega um na primeira vitória."],
+  "fendas:artefato_sombra": ["Ele pisca quando você não está olhando.", "Flutua ao seu lado. Vai na mão secundária e precisa de um cajado na mão principal. O golpe de longe dispara sombra; de perto, uma mão agarra um inimigo e o segura por um instante (chefes e grandalhões não ficam presos). A Clériga Corrompida entrega um na primeira vitória."],
   "fendas:cajado_aprendiz": ["As marcas no cabo são de dentes. Todo aprendiz fica nervoso."],
   "fendas:selo_sagrado": ["Gasto no centro, onde gerações apoiaram o polegar para pedir a mesma coisa."],
   "fendas:cajado_erudito": ["O dono anterior anotou tudo o que sabia. A última página diz apenas \"não é só isso\"."],

@@ -1,0 +1,396 @@
+/**
+ * Artefatos flutuantes: na mão secundária, dão ao cajado um ataque básico no clique esquerdo.
+ * Longe (ou sem alvo) sai um projétil do elemento; com inimigo perto, o artefato toma a forma de ataque.
+ * ⚖ os números a equilibrar estão no topo.
+ */
+import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
+import { bossHooks } from "../boss/zefira";
+import { CATALYSTS, bonusArma, mainhand } from "../build/scaling";
+import { COST, addPostureExt, cliqueHooks } from "../combat/combat";
+import { viraParaAlvo } from "../combat/camera_acao";
+import { aimDir, lockTarget } from "../combat/lockon";
+import { exhausted, getRT, maxMp, semFolego, spendSt } from "../combat/state";
+import { getData } from "../core/data";
+import { COL, add, alive, distXZ, enemiesNear, fx, isEnemy, isTarget, living, log, mul, norm, now, sound, sub, up } from "../core/util";
+import { apaga, voa, vfx } from "../core/vfx";
+import { VFX_VOO } from "../core/vfx_dados";
+import { rewardItems } from "../realm/mobs";
+import { Artefato, ElementoArtefato, artefatoDe, premioDoArtefato } from "./artefatos_dados";
+import { estaConjurando, sustentando } from "./conjuracao";
+import { aplica, congela, forte } from "./estados";
+import { DOMINIOS, Lugar, alcanca, projetil, reserva, toca } from "./formas";
+import { MAX_NIVEL, ehMagia, ganha, nivelDe } from "./maestria";
+import { SINAL_DE } from "./sinais";
+import { porte, segue } from "./vfx_segue";
+
+// ---------------- ⚖ números ----------------
+export const RITMO_TIRO = 12;
+export const RITMO_FORMA = 26;
+const DURA_FORMA = 18;
+export const GOLPE_EM = 9; // 0,45 s: o momento do golpe no desenho
+const ALCANCE_TIRO = 18;
+/** dano antes do cajado: golpe leve e quarto golpe de uma espada de ferro */
+const DANO_TIRO = 7;
+const DANO_FORMA = 10.5;
+const DANO_CHICOTE = 8;
+const PARTE_SALTO = 0.7;
+/** quanto cada forma alcança, e até onde o clique a escolhe no lugar do projétil */
+const ALCANCE: Record<ElementoArtefato, number> = { fogo: 4.5, gelo: 3.8, raio: 5, sombra: 4 };
+const PERTO = 4.5;
+const MANA_TIRO = 3;
+const MANA_FORMA = 6;
+const SEGURA = 16; // 0,8 s
+/** maestria: acertos para valer um ponto, e quanto um mesmo inimigo comum ensina (bem menos que uma magia) */
+const ACERTOS_POR_PONTO = 8;
+const PONTOS_POR_INIMIGO = 2;
+const ALTURA_EFEITO = 1;
+
+// ---------------- efeitos ----------------
+// Os nomes art_* são desenhados em outra frente (gen_vfx.py): quando entrarem em vfx_dados.ts, tirar estes casts.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const desenho = (dim: Dimension, el: ElementoArtefato, pos: Vector3, dir: Vector3) => vfx(dim, `art_${el}` as any, pos, dir);
+function desenhoVoa(dim: Dimension, el: ElementoArtefato, de: Vector3, ate: Vector3) {
+  try {
+    voa(dim, `art_${el}` as any, de, ate);
+  } catch {} // sem o desenho, o rastro de partículas basta
+}
+/** blocos por tick do desenho que voa, para o dano andar junto dele */
+const velocidade = (el: ElementoArtefato) => ((VFX_VOO as Record<string, number>)[`art_${el}`] ?? 28) / 20;
+
+// ---------------- quem pode ----------------
+/** o que a mão principal precisa ter; varinhas entram aqui na versão seguinte */
+export function canaliza(p: Player): boolean {
+  const it = mainhand(p);
+  return !!it && CATALYSTS[it.typeId]?.kind === "cajado";
+}
+function secundaria(p: Player) {
+  try {
+    return p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
+  } catch {
+    return undefined;
+  }
+}
+const naMao = (p: Player) => artefatoDe(secundaria(p)?.typeId);
+
+function impedido(p: Player): boolean {
+  const r = getRT(p);
+  return !living(p) || exhausted(p) || semFolego(p) || estaConjurando(p) || !!sustentando(p) || now() < r.dodgeUntil || now() < r.livreEm || (p.getEffect("slowness")?.amplifier ?? 0) >= 3; // atordoado, preso ou enraizado
+}
+
+// ---------------- estado por jogador ----------------
+interface Forma {
+  marca: string;
+  passos: number[];
+  lugar: Lugar;
+  efeito?: Entity;
+}
+const livre = new Map<string, number>();
+const formas = new Map<string, Forma>();
+const presos = new Map<string, () => void>();
+const acertos = new Map<string, number>();
+const ensinou = new Map<string, number>();
+
+/** muda a propriedade só quando precisa; sem ela no pacote, não faz nada */
+function prop(p: Player, nome: string, v: number | boolean) {
+  try {
+    const atual = p.getProperty(nome);
+    if (atual !== undefined && atual !== v) p.setProperty(nome, v);
+  } catch (e) {
+    log("propriedade do artefato", nome, String(e));
+  }
+}
+/** dimensão, casa da barra e as duas mãos: qualquer troca desfaz a forma */
+const marcaDe = (p: Player) => `${p.dimension.id}|${p.selectedSlotIndex}|${mainhand(p)?.typeId}|${secundaria(p)?.typeId}`;
+
+function desfaz(id: string) {
+  const f = formas.get(id);
+  if (!f) return;
+  formas.delete(id);
+  for (const t of f.passos) system.clearRun(t);
+  f.lugar.solta();
+  apaga(f.efeito);
+}
+function limpa(id: string) {
+  desfaz(id);
+  presos.get(id)?.();
+}
+
+// ---------------- dano ----------------
+/** o cajado escala o golpe, e a maestria do domínio soma um pouco (até 16%) */
+function potencia(p: Player, el: ElementoArtefato): number {
+  const cat = CATALYSTS[mainhand(p)?.typeId ?? ""];
+  if (!cat) return 1;
+  const d = getData(p);
+  let n = 1;
+  for (const id of Object.keys(d.maestria ?? {})) if (SINAL_DE[id] === el) n = Math.max(n, nivelDe(d, id));
+  return (1 + bonusArma(p, cat.sc)) * (1 + 0.04 * (n - 1));
+}
+
+/** um golpe que acertou: devolve um pouco de mana e, a cada tantos, ensina uma magia memorizada do domínio */
+function acertou(p: Player, el: ElementoArtefato, alvo: Entity, mana: number) {
+  const d = getData(p);
+  const r = getRT(p);
+  r.mp = Math.min(maxMp(d), r.mp + mana);
+  if (!alive(alvo) || !isEnemy(alvo)) return;
+  const k = `${p.id}:${alvo.id}`;
+  if (!forte(alvo) && (ensinou.get(k) ?? 0) >= PONTOS_POR_INIMIGO) return;
+  const n = (acertos.get(p.id) ?? 0) + 1;
+  acertos.set(p.id, n % ACERTOS_POR_PONTO);
+  if (n < ACERTOS_POR_PONTO) return;
+  const id = d.equip?.find((x) => SINAL_DE[x] === el && ehMagia(x) && nivelDe(d, x) < MAX_NIVEL);
+  if (!id) return;
+  ensinou.set(k, (ensinou.get(k) ?? 0) + 1);
+  ganha(p, id, 1);
+}
+
+// ---------------- projétil ----------------
+function atira(p: Player, a: Artefato): boolean {
+  const dir = aimDir(p);
+  const de = add(p.getHeadLocation(), mul(dir, 0.9));
+  const vel = velocidade(a.el);
+  let pago = false;
+  const cor = DOMINIOS[a.el].cor;
+  const saiu = projetil(
+    p,
+    {
+      dominio: a.el,
+      dano: DANO_TIRO * potencia(p, a.el),
+      postura: 8,
+      aoTocar: (e) => {
+        if (pago || !p.isValid) return;
+        pago = true;
+        acertou(p, a.el, e, MANA_TIRO);
+      },
+    },
+    {
+      vel,
+      vida: Math.ceil(ALCANCE_TIRO / vel),
+      rastro: (pos) => fx(p.dimension, "fendas:mote", pos, { color: cor, count: 2, speed: 0.2, size: 0.12 }),
+      fim: (pos) => fx(p.dimension, "fendas:burst", pos, { color: cor, count: 10, speed: 2.5, size: 0.1 }),
+    }
+  );
+  if (!saiu) return false;
+  // o desenho para no primeiro obstáculo ou alvo da linha
+  let longe = ALCANCE_TIRO;
+  try {
+    const b = p.dimension.getBlockFromRay(de, dir, { maxDistance: ALCANCE_TIRO, includePassableBlocks: false });
+    if (b) longe = Math.hypot(b.block.x + b.faceLocation.x - de.x, b.block.y + b.faceLocation.y - de.y, b.block.z + b.faceLocation.z - de.z);
+    const e = p.dimension.getEntitiesFromRay(de, dir, { maxDistance: longe }).find((h) => isTarget(h.entity));
+    if (e) longe = e.distance;
+  } catch {}
+  desenhoVoa(p.dimension, a.el, de, add(de, mul(dir, longe)));
+  sound(p.dimension, "mob.evocation_illager.cast_spell", p.location, 0.35, 1.7);
+  return true;
+}
+
+// ---------------- formas ----------------
+/** posição de `e` vista de `de` na direção `dir`; `folga` estende o alcance para corpos grandes */
+function medida(de: Vector3, dir: Vector3, e: Entity) {
+  const q = sub(e.location, de);
+  const dist = Math.hypot(q.x, q.z);
+  const frente = q.x * dir.x + q.z * dir.z;
+  return { dist, frente, lado: Math.abs(q.x * dir.z - q.z * dir.x), cos: dist > 0.05 ? frente / dist : 1, alto: Math.abs(q.y), folga: Math.max(0, porte(e) - 1) * 0.6 };
+}
+type Medida = ReturnType<typeof medida>;
+
+const NA_FORMA: Record<ElementoArtefato, (m: Medida) => boolean> = {
+  fogo: (m) => m.frente > 0 && m.frente <= ALCANCE.fogo + m.folga && m.lado <= 0.9 + m.folga,
+  gelo: (m) => m.dist <= ALCANCE.gelo + m.folga && (m.dist < 0.8 || m.cos >= Math.cos((75 * Math.PI) / 180)),
+  raio: (m) => m.frente > 0 && m.dist <= ALCANCE.raio + m.folga && (m.cos >= Math.cos((20 * Math.PI) / 180) || m.lado <= 0.7 + m.folga),
+  sombra: (m) => m.dist <= ALCANCE.sombra + m.folga && (m.dist < 0.8 || m.cos >= Math.cos((35 * Math.PI) / 180)),
+};
+
+/** acumula queimadura ou frio a cada bote da forma */
+const marcas = new Map<string, { n: number; ate: number }>();
+function acumula(p: Player, el: ElementoArtefato, e: Entity) {
+  if (!alive(e) || !living(e) || (el !== "fogo" && el !== "gelo")) return;
+  if (marcas.size > 300) marcas.clear();
+  const k = `${e.id}:${el}`;
+  const m = marcas.get(k);
+  const n = m && now() < m.ate ? m.n + 1 : 1;
+  marcas.set(k, { n, ate: now() + 100 });
+  if (el === "fogo") aplica(e, "chamas", p, Math.min(160, 60 + 20 * n));
+  else if (n >= 3) {
+    congela(e, p, 30);
+    marcas.delete(k);
+  } else aplica(e, "gelado", p, 60 + 20 * n);
+}
+
+/** a mão segura o inimigo comum no lugar */
+function agarra(p: Player, e: Entity) {
+  presos.get(p.id)?.();
+  const onde = { ...e.location };
+  e.addEffect("slowness", SEGURA, { amplifier: 9, showParticles: false });
+  let t = 0;
+  const solta = () => {
+    system.clearRun(id);
+    presos.delete(p.id);
+  };
+  const id = system.runInterval(() => {
+    t += 2;
+    if (t > SEGURA || !alive(e) || !living(e)) return solta();
+    try {
+      e.clearVelocity();
+      if (distXZ(e.location, onde) > 0.3) e.tryTeleport(onde);
+    } catch (x) {
+      log("agarrão do artefato falhou", String(x));
+      solta();
+    }
+  }, 2);
+  presos.set(p.id, solta);
+}
+
+/** o golpe da forma, no instante em que o desenho encosta */
+function golpeia(p: Player, a: Artefato, dir: Vector3, mira?: Entity) {
+  const dim = p.dimension;
+  const de = up(p.location, 1.4);
+  const pegos = enemiesNear(dim, p.location, 8)
+    .filter(living)
+    .map((e) => ({ e, m: medida(p.location, dir, e) }))
+    .filter(({ e, m }) => m.alto <= 2.5 && NA_FORMA[a.el](m) && alcanca(dim, de, e))
+    // o alvo escolhido no clique primeiro, depois o mais perto
+    .sort((x, y) => Number(y.e.id === mira?.id) - Number(x.e.id === mira?.id) || x.m.dist - y.m.dist)
+    .map((x) => x.e);
+  if (!pegos.length) return;
+  const principal = pegos[0];
+  const k = potencia(p, a.el);
+  let pago = false;
+  const fere = (e: Entity, dano: number, postura: number, origem: Vector3 = p.location) => {
+    toca(p, e, { dominio: a.el, dano: dano * k, postura }, origem);
+    if (!pago) {
+      pago = true;
+      acertou(p, a.el, e, MANA_FORMA);
+    }
+    acumula(p, a.el, e);
+  };
+  if (a.el === "fogo") pegos.forEach((e, i) => fere(e, DANO_FORMA * (i ? 0.6 : 1), 20));
+  else if (a.el === "gelo") for (const e of pegos) fere(e, DANO_FORMA, 18);
+  else if (a.el === "raio") {
+    const centro = up(principal.location, 1);
+    const outro = enemiesNear(dim, principal.location, 4)
+      .filter((e) => e.id !== principal.id && living(e) && alcanca(dim, centro, e))
+      .sort((x, y) => distXZ(x.location, principal.location) - distXZ(y.location, principal.location))[0];
+    fere(principal, DANO_CHICOTE, 14);
+    if (outro) {
+      for (let i = 1; i < 6; i++) fx(dim, "fendas:mote", add(centro, mul(sub(up(outro.location, 1), centro), i / 6)), { color: COL.raio, count: 2, speed: 0.3, size: 0.12 });
+      fere(outro, DANO_CHICOTE * PARTE_SALTO, 10);
+    }
+  } else {
+    const pesado = forte(principal) || porte(principal) > 1.5;
+    fere(principal, DANO_FORMA, 22);
+    if (!alive(principal) || !living(principal)) return;
+    // chefe e pesado não são presos nem puxados: só levam mais postura
+    if (pesado) addPostureExt(principal, 20);
+    else agarra(p, principal);
+  }
+}
+
+function transforma(p: Player, a: Artefato, mira: Entity): boolean {
+  desfaz(p.id);
+  const lugar = reserva(p, DURA_FORMA + 1);
+  if (!lugar) return false;
+  const q = sub(mira.location, p.location);
+  const dir = Math.hypot(q.x, q.z) > 0.1 ? norm({ x: q.x, y: 0, z: q.z }) : norm({ x: p.getViewDirection().x, y: 0, z: p.getViewDirection().z });
+  const efeito = desenho(p.dimension, a.el, up(p.location, ALTURA_EFEITO), dir);
+  const f: Forma = { marca: marcaDe(p), passos: [], lugar, efeito };
+  const vale = () => p.isValid && formas.get(p.id) === f && !lugar.parado() && living(p) && marcaDe(p) === f.marca;
+  formas.set(p.id, f);
+  segue(efeito, () => (vale() ? { pos: up(p.location, ALTURA_EFEITO), dir } : undefined));
+  prop(p, "fendas:artefato_some", true);
+  f.passos.push(
+    system.runTimeout(() => {
+      try {
+        if (vale()) golpeia(p, a, dir, mira);
+      } catch (e) {
+        log("forma do artefato falhou", a.el, String(e));
+      }
+    }, GOLPE_EM),
+    system.runTimeout(() => {
+      desfaz(p.id);
+      if (p.isValid) prop(p, "fendas:artefato_some", false);
+    }, DURA_FORMA)
+  );
+  sound(p.dimension, "mob.evocation_illager.prepare_attack", p.location, 0.5, 1.4);
+  return true;
+}
+
+/** inimigo que pede a forma: o travado, se estiver perto; sem trava, o mais perto à frente */
+function presa(p: Player, a: Artefato): { perto?: Entity; travado: boolean } {
+  const alc = Math.min(PERTO, ALCANCE[a.el]);
+  const dim = p.dimension;
+  const de = up(p.location, 1.4);
+  const serve = (e: Entity, m: Medida) => m.dist - m.folga <= alc && m.alto <= 2.5 && alcanca(dim, de, e);
+  const t = lockTarget(p);
+  if (t && alive(t) && living(t) && isTarget(t) && t.dimension.id === dim.id) return { perto: serve(t, medida(p.location, p.getViewDirection(), t)) ? t : undefined, travado: true };
+  const v = p.getViewDirection();
+  const dir = norm({ x: v.x, y: 0, z: v.z });
+  const perto = enemiesNear(dim, p.location, alc + 2)
+    .filter(living)
+    .map((e) => ({ e, m: medida(p.location, dir, e) }))
+    .filter(({ e, m }) => (m.dist < 1.3 || m.cos >= 0.5) && serve(e, m))
+    .sort((x, y) => x.m.dist - y.m.dist)[0]?.e;
+  return { perto, travado: false };
+}
+
+/** o clique esquerdo com cajado e artefato; roda fora do evento */
+function ataca(p: Player) {
+  if (!p.isValid || impedido(p) || !canaliza(p)) return;
+  const a = naMao(p);
+  if (!a || now() < (livre.get(p.id) ?? 0)) return;
+  const { perto, travado } = presa(p, a);
+  // sem inimigo e olhando um bloco ao alcance da mão: está quebrando, não atacando
+  if (!perto && !travado && p.getBlockFromViewDirection({ maxDistance: 6 })) return;
+  viraParaAlvo(p);
+  if (!(perto ? transforma(p, a, perto) : atira(p, a))) return;
+  spendSt(p, COST.light);
+  livre.set(p.id, now() + (perto ? RITMO_FORMA : RITMO_TIRO));
+}
+
+// o clique pode chegar de dentro do evento de dano: aqui só se lê; o golpe do cajado é engolido por combat.ts
+cliqueHooks.push((p) => {
+  if (!canaliza(p) || !naMao(p)) return false;
+  system.run(() => {
+    try {
+      ataca(p);
+    } catch (e) {
+      log("ataque do artefato falhou", String(e));
+    }
+  });
+  return true;
+});
+
+/** mantém as propriedades (elas ficam salvas no jogador) e corta a forma quando algo muda */
+function vigia() {
+  for (const p of world.getAllPlayers()) {
+    try {
+      const vivo = living(p);
+      prop(p, "fendas:artefato", vivo ? (naMao(p)?.n ?? 0) : 0);
+      const f = formas.get(p.id);
+      if (!vivo || (f && f.marca !== marcaDe(p))) limpa(p.id);
+      if (!formas.has(p.id)) prop(p, "fendas:artefato_some", false);
+    } catch (e) {
+      log("vigia do artefato falhou", String(e));
+    }
+  }
+}
+
+// Zéfira não passa pelo salão de world/dungeons.ts
+bossHooks.push((players) => {
+  for (const p of players) {
+    const it = premioDoArtefato(p, "zefira");
+    if (it) rewardItems(p, [it]);
+  }
+});
+
+world.afterEvents.worldLoad.subscribe(() => {
+  system.runInterval(vigia, 2);
+  world.afterEvents.playerDimensionChange.subscribe((ev) => limpa(ev.player.id));
+  world.afterEvents.playerLeave.subscribe((ev) => {
+    limpa(ev.playerId);
+    livre.delete(ev.playerId);
+    acertos.delete(ev.playerId);
+  });
+  system.runInterval(() => ensinou.size > 2000 && ensinou.clear(), 1200);
+});
+
+export const artefatoTeste = { livre, formas, presos };

@@ -102,6 +102,8 @@ import { maestriaDeTeste } from "./ui/maestria";
 import "./realm/armaduras_magia";
 import "./magia/reflexo";
 import "./magia/combinadas";
+import "./magia/artefatos"; // depois de realidade: a mão de mana fica com o clique primeiro
+import { ARTEFATOS, makeArtefato } from "./magia/artefatos_dados";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
@@ -612,6 +614,10 @@ export function kitArsenal(p: Player) {
   semRequisito.add(p.id);
   for (const [id, n] of [...Object.values(PROPRIAS).map((x) => [x.item, 1]), ["fendas:katana_ferro", 1], ["fendas:katana_diamante", 1], ["fendas:espadona_ferro", 1], ["fendas:espadona_diamante", 1], ["fendas:espada_curta_ferro", 1], ["fendas:machadinha_ferro", 1], ["fendas:luvas_ferro", 1], ["minecraft:trident", 1], ["minecraft:arrow", 64], ["fendas:bala_chumbo", 64]] as [string, number][]) {
     const resto = inv.addItem(new ItemStack(id, n));
+    if (resto) p.dimension.spawnItem(resto, p.location);
+  }
+  for (const it of [new ItemStack("fendas:cajado_aprendiz", 1), ...ARTEFATOS.map((a) => makeArtefato(a.id))]) {
+    const resto = it && inv.addItem(it);
     if (resto) p.dimension.spawnItem(resto, p.location);
   }
   msg(p, "§eArsenal entregue. §7Botão direito mirando o chão ou o inimigo usa a técnica da arma; no arco e no Órgão, agachar + usar.");

@@ -3,6 +3,7 @@ import { ItemStack, Player } from "@minecraft/server";
 import { SKILLS, migrate, semRequisito } from "../build/memory";
 import { getData, markDirty } from "../core/data";
 import { msg } from "../core/util";
+import { ARTEFATOS, makeArtefato } from "./artefatos_dados";
 
 export const DOMINIOS: Record<string, string[]> = {
   elementos: ["labareda", "muralha_chamas", "brasa", "jato_dagua", "bolha", "chuva_mansa", "trilha_gelo", "raio_saltador"],
@@ -46,11 +47,12 @@ export function magiasDeTeste(p: Player, dominio = ""): boolean {
   semRequisito.add(p.id);
   markDirty(p);
   const inv = p.getComponent("minecraft:inventory")?.container;
-  for (const id of ["fendas:cajado_aprendiz", "fendas:selo_sagrado"]) {
+  for (const id of ["fendas:cajado_aprendiz", "fendas:selo_sagrado", ...ARTEFATOS.map((a) => a.id)]) {
     let tem = p.getComponent("minecraft:equippable")?.getEquipment("Offhand" as never)?.typeId === id;
     for (let i = 0; inv && i < inv.size && !tem; i++) tem = inv.getItem(i)?.typeId === id;
     if (tem) continue;
-    const sobra = inv?.addItem(new ItemStack(id, 1));
+    const item = id.startsWith("fendas:artefato_") ? makeArtefato(id) : new ItemStack(id, 1);
+    const sobra = item && inv?.addItem(item);
     if (sobra) p.dimension.spawnItem(sobra, p.location);
   }
   msg(p, `§a${ids.length} magias na memória, sem exigir atributos. §7Para voltar ao normal: §f/fendas:magias volta`);
