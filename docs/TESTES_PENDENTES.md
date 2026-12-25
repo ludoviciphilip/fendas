@@ -464,6 +464,14 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 - [ ] Rei Sitiado de novo com a vida cheia: quantos golpes aguenta com ferro e com diamante.
 - [ ] Morrer para o Rei Sitiado no castelo: ele some e reaparece com a vida cheia quando alguém volta à arena.
 
+## 0.15.7 (publicada em 25/12 às 08:50)
+- [ ] As sete armaduras de mago, nos 20 desenhos e nos dois cortes: `/fendas:armaduras <conjunto> f|m` ou no Ferreiro.
+- [ ] Com elas: correr, agachar, primeira pessoa, montar, voar e passar por portas (a Vidraça tem asas largas).
+- [ ] Saias e mantos: algo atravessa a perna ou abre um buraco quando anda?
+- [ ] A habilidade de cada conjunto, com as quatro peças.
+- [ ] Apanhar interrompe a magia também com armadura especial. Só o Coração do Bosque segura o primeiro golpe.
+- [ ] Distribuir pontos em Vigor no meio de uma luta: a vida não despenca nem volta sozinha.
+
 ## 0.15.6 (publicada em 25/12 às 07:30)
 - [ ] Estandarte da alabarda: a bandeira aparece por 10 s e protege quem está perto. Estava quebrado desde a 0.14.
 - [ ] Teimosia da espadona: cada golpe levado fortalece o próximo. Estava quebrada desde a 0.14.
