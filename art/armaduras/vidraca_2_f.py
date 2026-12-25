@@ -22,13 +22,13 @@ def vidro(cor, x, y, cx, cy, aceso=False):
     return claro if d > .35 else escuro if d < -.7 else meio
 
 
-def rosacea(R, cx, cy, sem=0):
+def rosacea(R, cx, cy, aro=(FERRO, FERRO2)):
     """disco de vitral: aro de ferro, coroa de 16 janelas, coroa de 12 pétalas, miolo"""
     def cor(x, y):
         dx, dy = x - cx, y - cy
         r, a = math.hypot(dx, dy), math.atan2(dx, dy)
         if r > R: return None
-        if r > R - .5: return hexc(FERRO2 if r > R - .25 else FERRO)
+        if r > R - .5: return hexc(aro[1] if r > R - .25 else aro[0])
         if r > R - .9: return hexc(CHUMBO)
         polar = lambda rr, aa: (cx + rr * math.sin(aa), cy + rr * math.cos(aa))
 
@@ -58,11 +58,11 @@ def rosacea(R, cx, cy, sem=0):
     return cor
 
 
-def disco(R, cx, cy):
-    q = rosacea(R, cx, cy)
+def disco(R, cx, cy, aro=(FERRO, FERRO2)):
+    q = rosacea(R, cx, cy, aro)
     def fn(f, x, y):
         if x is None: return None
-        if f in ("east", "west"): return None if abs(y - cy) > R * .55 else hexc(FERRO2)
+        if f in ("east", "west"): return None if abs(y - cy) > R * .45 else hexc(aro[1])
         return q(x, y)
     return mundo(cx - R, cx + R, cy - R, cy + R, fn)
 
@@ -176,10 +176,11 @@ def monta(A):
     ab = [caco((-3.2, 13.0), (-3.9, 4.6), 2.6, "vinho", False, .3), caco((-4.6, 12.8), (-6.4, 5.8), 2.6, "rubi", True, .35),
           caco((-2.6, 12.9), (-2.3, 7.4), 1.8, "safira", False, .3)]
     for s, osso in ((1, "saia_r"), (-1, "saia_l")):
-        fn = leque(ab, -8.0, -1.2, 3.8, 13.6, .34)
-        t = fn if s == 1 else (lambda g: lambda f, u, v, W, H: g(f, W - 1 - u, v, W, H))(fn)
         x0, x1 = sorted((-8.0 * s, -1.2 * s))
-        c("calca", osso, (x0, 3.8, -3.85), (x1, 13.6, -3.45), t)
+        for y0, y1 in ((3.8, 6.2), (6.2, 9.4), (9.4, 13.6)):   # em pedaços, para abrir junto com os anéis da saia
+            fn = leque(ab, -8.0, -1.2, y0, y1, .34)
+            t = fn if s == 1 else (lambda g: lambda f, u, v, W, H: g(f, W - 1 - u, v, W, H))(fn)
+            c("calca", osso, (x0, y0, -3.85), (x1, y1, -3.45), t)
 
     # ---- cauda de cacos: três panos em leque atrás, mais cheios à direita da personagem
     def trecho(x0, x1, y0, y1, z, giro, sem, mask, pivo, passo=2.6):
