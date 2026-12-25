@@ -15,7 +15,7 @@ import { getRT, maxMp, total } from "../combat/state";
 import { PVP, podeFerir } from "../combat/pvp";
 import { getData } from "../core/data";
 import { ajusteDe } from "./ajustes";
-import { encerraSustentada, sustenta } from "./conjuracao";
+import { conjurandoQual, encerraSustentada, sustenta, sustentando } from "./conjuracao";
 import { Feixe, marca, solta } from "./duelo";
 import { aponta, inclina, liga, move, solto, tira, yawDe } from "./efeitos";
 import { congela, retira } from "./estados";
@@ -26,6 +26,18 @@ export const PASSO_DANO = 12;
 
 /** o tranco de cada golpe levaria o alvo para fora do jorro, e a magia só feriria uma vez */
 const firma = (e: Entity) => void system.run(() => alive(e) && e.clearVelocity());
+
+/**
+ * Outro jogador que arma ou segura um jato virado para cá vai disputar no ar: o golpe não o alcança.
+ * Sem isto o primeiro feixe aceso derrubaria a resposta e não haveria duelo entre jogadores.
+ */
+function responde(e: Entity, dir: Vector3): boolean {
+  if (e.typeId !== "minecraft:player") return false;
+  const id = conjurandoQual(e as Player) ?? sustentando(e as Player);
+  if (!id || !CONTINUAS.some((c) => c[0] === id)) return false;
+  const v = e.getViewDirection();
+  return v.x * dir.x + v.y * dir.y + v.z * dir.z < -0.8;
+}
 
 interface Jorro {
   p: Player;
@@ -158,6 +170,7 @@ const RAJADA: Continua = {
   som: ["mob.blaze.breathe", 0.8],
   fere: ({ p, boca, dir, longe, dano }) => {
     for (const e of enemiesNear(p.dimension, boca, longe + 1, p)) {
+      if (responde(e, dir)) continue;
       const q = sub(up(e.location, 0.9), boca);
       const d = Math.hypot(q.x, q.y, q.z) || 1;
       if (d > longe + 0.8 || (d > 1.5 && (q.x * dir.x + q.y * dir.y + q.z * dir.z) / d < RAJADA_ABERTURA) || !alcanca(p.dimension, boca, e)) continue;
@@ -183,6 +196,7 @@ const JATO: Continua = {
     let marcas = frio.get(p.id);
     if (!marcas) frio.set(p.id, (marcas = new Map()));
     for (const e of enemiesAlong(p.dimension, boca, dir, longe, 0.9, p)) {
+      if (responde(e, dir)) continue;
       const antes = marcas.get(e.id);
       const n = antes && now() - antes.t <= PASSO_DANO * 2 ? antes.n + 1 : 1;
       toca(p, e, { dominio: "gelo", miudo: true, dano });
@@ -237,10 +251,10 @@ const CORRENTE: Continua = {
     const e = alvoDaCorrente(p, boca);
     return e && up(e.location, 0.9);
   },
-  fere: ({ p, dano }) => {
+  fere: ({ p, dir, dano }) => {
     const dim = p.dimension;
     const alvo = presos.get(p.id);
-    if (!alvo || !alive(alvo)) return;
+    if (!alvo || !alive(alvo) || responde(alvo, dir)) return;
     let de = up(alvo.location, 0.9);
     toca(p, alvo, { dominio: "raio", miudo: true, dano });
     firma(alvo);
@@ -270,6 +284,7 @@ const MARE: Continua = {
   som: ["random.splash", 0.8],
   fere: ({ p, boca, dir, longe, dano }) => {
     for (const e of enemiesAlong(p.dimension, boca, dir, longe, 1.8, p)) {
+      if (responde(e, dir)) continue;
       toca(p, e, { dominio: "agua", miudo: true, dano, empurra: 0.9 }, boca);
       solto(p.dimension, "mg_jato_bate", e.location, 1.2);
     }

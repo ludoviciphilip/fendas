@@ -114,6 +114,7 @@ interface Andamento {
 export type Desiste = "golpe" | "esquiva" | "item" | "morte" | "saida";
 const conjurando = new Map<string, Andamento>();
 export const estaConjurando = (p: Player) => conjurando.has(p.id);
+export const conjurandoQual = (p: Player): string | undefined => conjurando.get(p.id)?.id;
 
 function itensDe(p: Player) {
   const m = maos(p);
