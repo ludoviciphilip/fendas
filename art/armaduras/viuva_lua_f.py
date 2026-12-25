@@ -148,19 +148,34 @@ def frente_corpete(x, y):
 
 
 # as três fases, um caractere por texel: C claro, P prata, B borda cinza
-CHEIA = ["  BBB  ",
-         " BCCCB ",
-         "BCCCPCB",
-         "BCPCCCB",
-         " BCCCB ",
-         "  BBB  "]
-CRESCENTE = [" CCCCC ",
-             "CCCCCCC",
-             "CCB BCC",
-             "C     C"]
-FINA = ["  CCC  ",
-        " C   C ",
-        "C     C"]
+# uma lista por trecho da saia justa, uma linha por texel (8 de largura, 4 para cada metade)
+LUAS_ALTO = ["        ",
+             "  BBBB  ",
+             " BCCCCB ",
+             "BCCCPCCB",
+             "BCPCCCCB",
+             " BCCPCB ",
+             "  BBBB  "]
+LUAS_BAIXO = ["  CCCC  ",
+              " CCCCCC ",
+              "CCB  BCC",
+              "        ",
+              "  CCCC  ",
+              " C    C ",
+              "C      C"]
+
+
+def luas(base, arte, lado):
+    """pinta as luas no próprio pano da frente, contando os texels a partir da emenda: placas soltas sumiam ao andar,
+    porque a saia estica por anéis e o pano passava na frente delas"""
+    def t(f, u, v, W, H):
+        if f == "north" and v < len(arte):
+            d = u if lado == "saia_r" else W - 1 - u                 # 0 = na emenda do meio
+            if d < 4:
+                q = arte[v][4 + d if lado == "saia_r" else 3 - d]
+                if q != " ": return hexc({"C": PRC, "P": PR, "B": PRE}[q])
+        return base(f, u, v, W, H)
+    return t
 
 
 def quadril(x, y):
@@ -293,16 +308,13 @@ def monta(A):
     for y1, y0, m, fr in ((13.0, 9.5, 5.25, 3.2), (9.5, 6.0, 4.75, 3.05)):
         for osso, x0, x1 in (("saia_r", -m, .08), ("saia_l", -.08, m)):
             t = mundo(x0, x1, y0, y1, preto(N, False), quadril, ("north",))
-            c("calca", osso, (x0, y0, -fr), (x1, y1, fr), mundo(x0, x1, y0, y1, t, quadril_costas, ("south",)))
+            t = mundo(x0, x1, y0, y1, t, quadril_costas, ("south",))
+            c("calca", osso, (x0, y0, -fr), (x1, y1, fr), luas(t, LUAS_ALTO if y1 > 10 else LUAS_BAIXO, osso))
     # sereia: seis degraus até 10 para os lados e quase 9 para a frente e para trás; duas caixas em cruz arredondam
     for i, (y1, y0, m, fr) in enumerate(((6.0, 5.0, 5.2, 3.5), (5.0, 4.0, 5.9, 4.3), (4.0, 3.0, 6.8, 5.3), (3.0, 2.05, 7.9, 6.4), (2.05, 1.1, 9.0, 7.6), (1.1, .15, 10.0, 8.6))):
         for mx, mz, d in ((m, fr * .72, 0), (m * .76, fr, .05)):
             for osso, x0, x1 in (("saia_r", -mx, .08 + d), ("saia_l", -.08 - d, mx)):
                 c("calca", osso, (x0, y0 + d, -mz), (x1, y1 + d, mz + .3), degrau(x0, x1, y0 + d, y1 + d, -mz, mz + .3))
-    # as três luas, por cima do pano
-    cores = {"C": PRC, "P": PR, "B": PRE}
-    for arte, y0, y1, z in ((CHEIA, 9.7, 12.7, 3.2), (CRESCENTE, 7.6, 9.6, 3.2), (FINA, 6.0, 7.5, 3.5)):
-        c("calca", "saia_r", (-1.75, y0, -z - .3), (1.75, y1, -z), por(lambda *a: None, north=desenho(arte, cores)))
 
     # ---- botas: sapato preto com fivela de meia-lua
     p("bota", "rightLeg", (-4.35, .2, -2.55), (-.3, 5.0, 2.55), preto(N, False))
