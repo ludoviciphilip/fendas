@@ -282,3 +282,19 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   - **Lua de Sangue:** arma de perto +15% e parte da Inteligência entra no dano dela; acertar de perto devolve mana; magias à distância −25%.
     Golem de gelo: um só, prende 25% da mana máxima enquanto vive, atrai inimigos comuns, chefe não é atraído nem travado; caído, 90 s de descanso.
   - Substituem o bônus atual (mana alta: magia +20%), para não somar.
+
+### Referência de combate da Lua Radiante (vídeo que a namorada mandou, 25/12)
+"um exemplo de combate craitivo para maga de gelo/lua". Só o jeito de lutar; nomes, desenhos e efeitos são nossos. O que se vê no vídeo:
+- O cajado de cristal também é lança: golpes em arco com rastro de luz, e não só projétil.
+- Estrelas de quatro pontas ficam no ar e feixes de gelo as ligam umas às outras.
+- Ao entrar no estado forte o cenário escurece, o vestido vira cristal translúcido e a coroa cresce.
+- Final: uma lança enorme de cristal desce do céu e espinhos de gelo brotam em volta.
+- Ela desliza com os pés fora do chão.
+
+Proposta para o mod (a confirmar com o Luis):
+- **Constelação:** cada magia de gelo que acerta deixa uma estrela no lugar, até cinco, por 12 s. Estrelas a até 8 blocos se ligam por feixes
+  que ferem e esfriam quem cruza. Chefe leva o dano, mas nunca fica preso.
+- **Queda da Lua:** com cinco estrelas, a próxima magia forte as consome: lança do céu no centro e espinhos em volta, com aviso antes de cair.
+- **Cajado-lança:** o golpe comum com cajado vira arco de gelo curto na Radiante.
+- Visual: vestido e coroa de cristal enquanto houver estrelas; planar é só animação, sem voo. Escurecer só a tela de quem lança, de leve.
+- Limites: conta no teto de efeitos por jogador; estrela é uma só entidade leve, some ao morrer, sair ou trocar de modo.
