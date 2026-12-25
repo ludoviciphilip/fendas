@@ -315,13 +315,13 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.11 | Varinhas |
 | 0.15.12 | Vassouras |
 | 0.15.13 | Lua da Viúva, a magia especial do conjunto Viúva da Lua |
-| 0.15.14 | Academia de magia |
-| 0.15.15 | Abadia alagada (a Academia 3 virou estrutura própria; nome provisório) |
-| 0.15.16 | Casas de bruxa e coven |
-| 0.15.17 | Casa alquímica, laboratório em ruínas e círculo druida |
-| 0.15.18 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
-| 0.15.19 | Grimório, fases da lua e lugares de poder |
-| a definir | Bardos: instrumentos, músicas e dano de trovão (ideia do Luis, 25/12) |
+| 0.15.14 | Bardos: classe, instrumentos, músicas, dano de Tempestade e roupas |
+| 0.15.15 | Academia de magia |
+| 0.15.16 | Abadia alagada (a Academia 3 virou estrutura própria; nome provisório) |
+| 0.15.17 | Casas de bruxa e coven |
+| 0.15.18 | Casa alquímica, laboratório em ruínas e círculo druida |
+| 0.15.19 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
+| 0.15.20 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
 

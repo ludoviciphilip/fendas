@@ -260,8 +260,15 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - Necrótico = Trevas no mod. Só com as quatro peças. Números iniciais, a ajustar no jogo: +20% de Trevas e de Sagrado, 30% menos dano
   Sagrado recebido, 20 s de efeito, 60 s de descanso. A meia mana com pouca vida continua.
 
-## Bardos (ideia do Luis, 25/12; aguardando decisões dele)
+## Bardos (aprovados pelo Luis em 25/12; versão 0.15.14)
 - Palavras dele: "Implementar magias e equipamentos para bardos também é muito legal! Eles causam mais dano de trovão porque é o equivalente ao
   som, a explosão e a contato. Com bastante controle de grupo e ataque em área".
 - Trovão = Tempestade no mod.
-
+- Decidido ("Pode seguir com todas as suas sugestões pro bardo"): classe Bardo, instrumentos usáveis por outros com menos força; Fé e Destreza;
+  antes da Academia. Alaúde (acordes em cone), tambor de guerra (ondas em volta, empurra e derruba), flauta ou harpa (adormece, atrai, confunde);
+  músicas sustentadas que gastam mana e fortalecem o grupo; tocar no ritmo fortalece o próximo acorde; chefe só perde postura.
+- **Direção de arte da namorada:** "Exemplos de como bardas podem n ser básicas e sem sal ou caricatas". Ela mandou duas referências: uma dançarina
+  de deserto e lua, com véus ao vento e harpa de cristal que flutua; e uma cantora do fundo do mar, com cabelo e tecido que viram água e lira dourada
+  que flutua. Regra: cada bardo tem um MUNDO próprio, instrumento flutuando perto da mão, tecido em movimento, ouro trabalhado.
+  Nunca: chapéu com pena, colete de trovador, roupa de bobo. Referência é clima, nunca cópia.
+- Desenhos: `docs/concept/bardos/`, aguardando escolha.
