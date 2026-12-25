@@ -464,6 +464,11 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 - [ ] Rei Sitiado de novo com a vida cheia: quantos golpes aguenta com ferro e com diamante.
 - [ ] Morrer para o Rei Sitiado no castelo: ele some e reaparece com a vida cheia quando alguém volta à arena.
 
+## 0.15.8 (publicada em 25/12 às 09:06)
+- [ ] Duelo de feixes com um amigo: os dois soltam um jato de frente um para o outro, e os feixes travam no ar. Ninguém se fere.
+- [ ] Contra o Guardião de Gelo: soltar um jato contra o sopro, mirando no corpo dele. Vencer o deixa aberto; perder faz o sopro acertar.
+- [ ] Dá para entender quem está ganhando só de olhar?
+
 ## 0.15.7 (publicada em 25/12 às 08:50)
 - [ ] As sete armaduras de mago, nos 20 desenhos e nos dois cortes: `/fendas:armaduras <conjunto> f|m` ou no Ferreiro.
 - [ ] Com elas: correr, agachar, primeira pessoa, montar, voar e passar por portas (a Vidraça tem asas largas).
