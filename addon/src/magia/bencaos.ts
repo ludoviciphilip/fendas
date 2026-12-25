@@ -8,6 +8,7 @@ import { flash } from "../core/light";
 import { estadoHud } from "../ui/estado_hud";
 import { vfx, type Vfx } from "../core/vfx";
 import { COL, RGBA, alive, dealDamage, enemiesNear, fx, living, log, msg, norm, now, playersNear, sound, sub, up } from "../core/util";
+import { esticaRuim } from "./ajustes";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { projetil } from "./formas";
@@ -187,9 +188,10 @@ export function amaldicoa(e: Entity, m: Maldicao, dono?: Player) {
   if (!living(e) || e.typeId === "minecraft:player") return;
   let x = malditos.get(e.id);
   if (!x) malditos.set(e.id, (x = { e, ate: {} }));
-  x.ate[m] = now() + MALDICAO_DURA[m];
+  const dura = esticaRuim(dono, MALDICAO_DURA[m]);
+  x.ate[m] = now() + dura;
   if (dono) x.dono = dono;
-  if (m === "peso") e.addEffect("slowness", MALDICAO_DURA.peso, { amplifier: forte(e) ? 0 : 2, showParticles: false });
+  if (m === "peso") e.addEffect("slowness", dura, { amplifier: forte(e) ? 0 : 2, showParticles: false });
 }
 freios.calado = (e) => (sofre(e, "silencio") ? (forte(e) ? "lento" : "mudo") : undefined);
 freios.pesado = (e) => sofre(e, "peso") && !forte(e);
@@ -262,7 +264,7 @@ function corrente(a: Entity, x: { b: Entity }) {
 }
 export function liga(dono: Player, a: Entity, b: Entity) {
   if (!living(a) || !living(b) || a.id === b.id) return;
-  const x = { a, b, dono, ate: now() + ELO_DURA, junto: 0 };
+  const x = { a, b, dono, ate: now() + esticaRuim(dono, ELO_DURA), junto: 0 };
   elos.set(a.id, x);
   corrente(a, x);
   sound(a.dimension, "random.anvil_use", a.location, 0.2, 0.6);

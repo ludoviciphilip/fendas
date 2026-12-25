@@ -9,6 +9,7 @@ import { getData } from "../core/data";
 import { log } from "../core/util";
 import { ajusteDe, esticaRuim } from "../magia/ajustes";
 import { artefatoTeste, canaliza } from "../magia/artefatos";
+import { MALDICAO_DURA, amaldicoa, sofre } from "../magia/bencaos";
 import { ARTEFATOS } from "../magia/artefatos_dados";
 import { cancela, estaConjurando, noRitmo } from "../magia/conjuracao";
 import { aplica, tem } from "../magia/estados";
@@ -145,6 +146,12 @@ async function run() {
       await ABILITIES.get("maldicao")!.cast(p);
       const resta = e.getEffect("wither")?.duration ?? 0;
       check("a maldição definhante dura mais", resta > 165, `${resta}`);
+
+      await pronto(BRUXA);
+      e = await T.alvo(0, 7);
+      amaldicoa(e, "peso", p);
+      await wait(MALDICAO_DURA.peso + 10);
+      check("a maldição do peso dura mais", sofre(e, "peso"));
 
       // ---- projétil veloz (Estrelas) ----
       const veloz = (mao: string) => {
