@@ -10,6 +10,7 @@ import {
   system,
   world,
 } from "@minecraft/server";
+import { passaBarreiras } from "../magia/barreiras";
 import { AttrKey, getData } from "../core/data";
 import {
   COL,
@@ -527,6 +528,16 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       h(ev);
     } catch {}
     if (ev.cancel) return;
+  }
+
+  // barreiras por último: comem o dano já reduzido
+  if (target.typeId === "minecraft:player" && ev.damage > 0) {
+    const sobra = passaBarreiras(target as Player, ev.damage);
+    if (sobra <= 0) {
+      ev.cancel = true;
+      return;
+    }
+    ev.damage = sobra;
   }
 
   // queda nas Fendas (dano letal → resgate)
