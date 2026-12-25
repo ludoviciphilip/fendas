@@ -179,8 +179,8 @@ def cauda(A):
         alto = 11.4 if abs(x) > 3 else 9.0
         A.caixa("calca", "cauda", (x, .25, 3.2), (x + .2, alto, 9.0), cauda_lado(comp, alto, sem), [0, ang, 0], [x, .25, 3.2])
     for y1, z1, comp, ang, m1, m0, cores, sem, fundo in (
-            (12.6, 3.4, 13.4, 25, 4.6, 9.6, (VIO, VIO2, LIMO3), 21, 4.0),
-            (12.8, 3.9, 9.6, 32, 4.4, 8.2, (LIMO, LIMO2, LIMO3, LIMOC), 23, 3.8),
+            (12.6, 3.4, 13.4, 23, 4.6, 9.6, (VIO, VIO2, LIMO3), 21, 4.0),
+            (12.8, 3.9, 9.6, 29, 4.4, 8.2, (LIMO, LIMO2, LIMO3, LIMOC), 23, 3.8),
             (5.0, 4.8, 5.4, 46, 7.4, 9.9, (LIMO2, LIMO3, VIO), 25, 3.0)):
         A.caixa("calca", "cauda", (-m0, y1 - comp, z1), (m0, y1, z1 + .35), cauda_pano(cores, sem, m1, m0, fundo), [ang, 0, 0], [0, y1, z1])
 
