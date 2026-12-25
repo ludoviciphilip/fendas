@@ -339,75 +339,48 @@ def busto(A, sem=0):
 def cinto_de_frascos(A, ossos=("saia_r", "saia_l")):
     """frascos e ervas sobre a saia, presos ao mesmo osso do pano para andarem com ele"""
     r, l = ossos
-    pendura(A, "calca", r, -5.0, 11.4, -5.0, 2.6, 2.6, "9b3aa8", 1.4)
-    pendura(A, "calca", r, -3.1, 10.0, -5.65, 2.4, 2.4, "6f9a2e", 2.4)
-    pendura(A, "calca", l, 1.0, 11.5, -5.0, 2.4, 2.4, "7b3a9e", 1.3)
-    pendura(A, "calca", l, 3.4, 9.6, -5.75, 2.9, 3.0, "a8306f", 2.8)
-    A.caixa("calca", l, (5.0, 6.6, -5.7), (7.6, 12.4, -5.1), maco, [0, 0, 8], [5.9, 12.4, -5.4])
+    pendura(A, "calca", r, -5.0, 12.5, -4.7, 2.6, 2.6, "9b3aa8", 1.2)
+    pendura(A, "calca", r, -3.1, 11.8, -5.6, 2.4, 2.4, "6f9a2e", 1.5)
+    pendura(A, "calca", l, 1.0, 12.5, -4.7, 2.4, 2.4, "7b3a9e", 1.1)
+    pendura(A, "calca", l, 3.4, 12.0, -5.8, 2.9, 2.7, "a8306f", 1.6)
+    A.caixa("calca", l, (5.0, 7.4, -6.0), (7.6, 12.4, -5.4), maco, [0, 0, 8], [5.9, 12.4, -5.7])
 
 
 # ---------------------------------------------------------------- saia
-def debrum(c, y, fim):
-    """barra de um babado: fio claro e, embaixo dele, a sombra que separa da camada de baixo"""
-    return hexc("0b0a0c") if y < fim + .5 else tom(c, .14) if y < fim + 1.0 else c
-
-
-def vestido(lado, s, y, m):
-    """camada de fundo: preto em cima, renda no meio e o babado de musgo na barra; na frente, o pano verde-escuro que aparece"""
-    meio = lado == "f" and abs(s) < .8 + (12.9 - y) * .24
-    renda_fim = 2.7 + .55 * math.sin(s * 1.25) - dente(s, 3, .9)
-    if y < renda_fim:
-        if y < .25 + dente(s, 5, 1.0): return None
-        c = musgo(s, y, 2 if meio else 1)
-        if y > renda_fim - .6: c = hexc(MUSGO3)
-        return tom(c, -.35) if meio or y < .8 + dente(s, 5, 1.0) else c
-    fim = 5.6 - dente(s, 7, 1.6)
-    if y < fim + .5: return debrum(negro(s, y, 4, True), y, renda_fim)
-    if meio:
-        c = musgo(s, y, 6)
-        return tom(c, -.5) if pregas(s, y, 0, 1.8) > .5 else tom(c, -.32)
-    return negro(s, y, 0)
-
-
-def sobressaia(lado, s, y, m):
-    """anquinha preta da cintura, rasgada em pontas, aberta na frente"""
-    q = abs(s) / max(1, m)
-    fim = 10.2 - 2.6 * q - dente(s, 11, 1.8, 3)
-    if lado == "s": fim = 7.4 - dente(s, 12, 2.0, 3)
-    if lado == "t": fim = 7.2 - dente(s, 13, 2.2, 3)
-    if y < fim: return None
-    if lado == "f" and abs(s) < .6 + (12.9 - y) * .42: return None
-    return debrum(negro(s, y, 8), y, fim)
-
-
-def babado(lado, s, y, m):
-    """o babado de musgo do meio, em diagonal: alto junto da abertura, baixo nos lados"""
-    q = abs(s) / max(1, m)
-    topo = 10.4 - 2.0 * q
-    fim = 7.3 - 3.0 * q - dente(s, 15, 1.5, 3)
-    if lado == "s": topo, fim = 8.4, 5.3 - dente(s, 16, 1.7, 3)
-    if lado == "t": topo, fim = 9.8 - 3.0 * q, 7.2 - 3.0 * q - dente(s, 16, 1.5, 3)      # no alto ao meio, descendo para os lados
-    if y > topo or y < fim: return None
-    if lado == "f" and abs(s) < .9 + (12.9 - y) * .27: return None
-    return debrum(musgo(s, y, 3), y, fim)
-
-
-def anquinhas(A):
-    """volume preto nos quadris, em duas voltas rasgadas"""
-    for i, (x0, x1, y0, y1, z, g) in enumerate(((-7.2, -4.3, 9.6, 12.7, 3.9, -24), (-8.3, -5.4, 7.4, 10.4, 4.5, -30))):
-        def t(f, u, v, W, H, i=i):
-            if f == "down": return None
-            s = (u + .5) / PPU - W / PPU / 2
-            if f != "up" and v >= H - round(dente(s, 40 + i, 1.6) * PPU): return None
-            return negro(s, y1 - (v + .5) / PPU, 3 + i) if f != "up" else hexc(CARVAO)
-        A.par("calca", "saia_r", (x0 - .4, y0, -z), (x1, y1, z + .5), t, [0, 0, g], [x1, y1, 0])
+def folho(y0, sem, y_sombra=99., preto_no_alto=False, faixa=1.9):
+    """um babado de baile: veludo musgo em pregas largas e a barra de renda preta recortada em conchas.
+    `y_sombra` = altura onde o babado de cima termina: logo abaixo dele fica a sombra que separa os dois"""
+    def t(lado, s, y, m):
+        d = {"f": 0, "s": 11, "t": 23}[lado]
+        concha = abs(((s + d + 40) / 2.4) % 1 - .5) * 2                       # 0 no meio da concha, 1 na junta
+        fim = y0 + 1.0 * concha ** 2 + dente(s + d, sem, .35)
+        if y < fim: return None
+        topo_renda = fim + faixa + .35 * (1 - abs(((s + d + 40) / 1.2) % 1 - .5) * 2)
+        if y < fim + .5: return hexc("4a3f50")                                  # ourela da renda, clara
+        if y < topo_renda:
+            a, b = int((s + d + 40) * PPU) % 4, int(y * PPU) % 3
+            return hexc("2e2834" if (a, b) in ((1, 1), (3, 0)) else "0d0b0f")
+        if preto_no_alto:
+            meio = .7 + (12.9 - y) * .34
+            if not (lado == "f" and abs(s) < meio): return negro(s + d, y, sem)
+        k = pregas(s + d, y, sem, 2.6, .12)
+        c = hexc("80954e" if k < .2 else "617239" if k < .62 else "48562b" if k < .85 else "2f3a1c")
+        if y > y_sombra - 1.0: c = tom(c, -.45)
+        return c
+    return t
 
 
 def saia(A):
-    anquinhas(A)
-    cone(A, "calca", (4.75, 2.85, 2.85), (8.9, 5.6, 6.6), vestido, 12.9, .2)
-    cone(A, "calca", (5.0, 3.15, 3.15), (9.25, 6.0, 7.0), babado, 12.9, .2)
-    cone(A, "calca", (5.25, 3.45, 3.45), (9.6, 6.4, 7.4), sobressaia, 12.9, .2)
+    """três babados, cada um saindo para fora do de cima"""
+    c = A.caixa
+    cone(A, "calca", (4.75, 2.85, 2.85), (6.0, 4.6, 4.6), folho(7.6, 3, preto_no_alto=True), 12.9, 7.6)
+    cone(A, "calca", (6.3, 5.3, 5.3), (7.9, 6.6, 6.6), folho(3.9, 5, 7.9), 8.8, 3.9)
+    cone(A, "calca", (8.1, 7.2, 7.2), (9.65, 8.4, 8.4), folho(.2, 7, 4.2), 5.2, .2)
+    for y, x, z in ((8.75, 6.3, 5.3), (5.15, 8.1, 7.2)):                      # tampos: sem eles se vê por dentro entre os babados
+        for osso, a, b in (("saia_r", -x, .2), ("saia_l", -.2, x)):
+            borda = lambda f, u, v, W, H: hexc("161219") if f == "up" else None
+            c("calca", osso, (a, y - .15, -z), (b, y + .05 * (osso == "saia_l"), -z + 2.6), borda)
+            c("calca", osso, (a, y - .14, z - 2.6), (b, y + .01 + .05 * (osso == "saia_l"), z), borda)
 
 
 def pernas_e_botas(A):
