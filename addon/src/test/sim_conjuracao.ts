@@ -58,8 +58,9 @@ async function run() {
         await limpa();
         const t = TEMPOS[forcaDe(id)];
         const gasto = comeca(id);
-        check(`${id}: a aura acende`, Number(p.getProperty(CONJ)) > 0, String(p.getProperty(CONJ)));
         await wait(t - 2);
+        // a propriedade só muda no passo seguinte ao que a pediu
+        check(`${id}: a aura acende`, Number(p.getProperty(CONJ)) > 0, String(p.getProperty(CONJ)));
         check(`${id}: ainda conjurando em ${t - 2}`, estaConjurando(p) && gasto() < 1, gasto().toFixed(1));
         await wait(4);
         check(`${id}: saiu depois de ${t}`, !estaConjurando(p) && gasto() > ABILITIES.get(id)!.mp! * 0.5 && p.getProperty(CONJ) === 0, gasto().toFixed(1));
@@ -160,7 +161,10 @@ async function run() {
           if (v < antes) quedas++;
           antes = v;
         }
-        check(`${id}: sustentada e fere em passos`, sustentando(p) === id && quedas >= 2, `${quedas} quedas em 2 s`);
+        // a Maré existe para empurrar: com o alvo longe, um golpe basta
+        const d = Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
+        check(`${id}: sustentada e fere em passos`, sustentando(p) === id && quedas >= (id === "mare" ? 1 : 2), `${quedas} quedas em 2 s, alvo a ${d.toFixed(1)}`);
+        if (id === "mare") check("mare: empurra o alvo", d > 5, d.toFixed(1));
         const m = getRT(p).mp;
         await wait(20);
         check(`${id}: gasta mana por segundo`, getRT(p).mp < m - 5, (m - getRT(p).mp).toFixed(1));

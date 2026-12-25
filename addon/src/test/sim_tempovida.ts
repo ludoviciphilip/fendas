@@ -47,8 +47,15 @@ async function run() {
     const lanca = async (id: string, extra = 3) => {
       const r = prepara(id);
       const antes = r.mp;
+      // a conjuração é longa: os inimigos ficam onde o teste os pôs até a magia sair
+      const postos = p.dimension.getEntities({ location: p.location, maxDistance: 30, families: ["monster"] }).map((e) => ({ e, l: { ...e.location } }));
+      const segura = system.runInterval(() => {
+        for (const x of postos) if (x.e.isValid) x.e.teleport(x.l);
+      }, 1);
       castSelected(p);
-      await wait(conjuracaoDe(id).tempo + extra);
+      await wait(conjuracaoDe(id).tempo - 1);
+      system.clearRun(segura);
+      await wait(1 + extra);
       return antes - r.mp;
     };
     const limpa = async () => {

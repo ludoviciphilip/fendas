@@ -1,8 +1,8 @@
 /**
  * Magias contínuas de elemento: saem enquanto houver mana, seguem a mira e param ao usar de novo, com golpe ou esquiva.
- * O dano vem a cada 10 ticks porque o jogo descarta um golpe igual logo depois do anterior.
+ * O dano vem a cada 12 ticks: até o décimo o jogo descarta um golpe igual ao anterior.
  */
-import { Entity, Player, Vector3 } from "@minecraft/server";
+import { Entity, Player, Vector3, system } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, enemiesAlong, eyeRay, overchargeMult, potencia, rayReach } from "../classes/abilities";
 import { aimDir } from "../combat/lockon";
@@ -15,7 +15,10 @@ import { congela, retira } from "./estados";
 import { alcanca, toca } from "./formas";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
-export const PASSO_DANO = 10;
+export const PASSO_DANO = 12;
+
+/** o tranco de cada golpe levaria o alvo para fora do jorro, e a magia só feriria uma vez */
+const firma = (e: Entity) => void system.run(() => alive(e) && e.clearVelocity());
 
 interface Jorro {
   p: Player;
@@ -31,7 +34,7 @@ interface Continua {
   alcance: number;
   gesto: string;
   som: [string, number];
-  /** a cada 10 ticks */
+  /** a cada PASSO_DANO */
   fere: (j: Jorro) => void;
   /** ponta do feixe quando ele se prende a alguém; sem isto segue a mira */
   ponta?: (p: Player, boca: Vector3) => Vector3 | undefined;
@@ -101,6 +104,7 @@ const RAJADA: Continua = {
       const d = Math.hypot(q.x, q.y, q.z) || 1;
       if (d > longe + 0.8 || (d > 1.5 && (q.x * dir.x + q.y * dir.y + q.z * dir.z) / d < RAJADA_ABERTURA) || !alcanca(p.dimension, boca, e)) continue;
       toca(p, e, { dominio: "fogo", miudo: true, dano });
+      firma(e);
       solto(p.dimension, "mg_brasa", e.location, 0.6);
     }
   },
@@ -124,6 +128,7 @@ const JATO: Continua = {
       const antes = marcas.get(e.id);
       const n = antes && now() - antes.t <= PASSO_DANO * 2 ? antes.n + 1 : 1;
       toca(p, e, { dominio: "gelo", miudo: true, dano });
+      firma(e);
       solto(p.dimension, "mg_cristais", e.location, 0.5 + n * 0.2);
       if (n >= JATO_CONGELA && alive(e) && living(e)) {
         congela(e, p);
@@ -180,6 +185,7 @@ const CORRENTE: Continua = {
     if (!alvo || !alive(alvo)) return;
     let de = up(alvo.location, 0.9);
     toca(p, alvo, { dominio: "raio", miudo: true, dano });
+    firma(alvo);
     solto(dim, "mg_choque", alvo.location);
     const pegos = new Set([alvo.id]);
     for (let i = 0; i < CORRENTE_SALTOS; i++) {
