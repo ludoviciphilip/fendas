@@ -87,7 +87,7 @@ def campo_n(nome: str, obj: str):
 # Nomes
 # ======================================================================================
 MC = {
-    "stick": "Graveto", "feather": "Pena", "lapis_lazuli": "Lápis-lazúli", "ender_pearl": "Pérola do Fim",
+    "stick": "Graveto", "stone_bricks": "Tijolos de pedra", "feather": "Pena", "lapis_lazuli": "Lápis-lazúli", "ender_pearl": "Pérola do Fim",
     "gold_ingot": "Lingote de ouro", "gold_nugget": "Pepita de ouro", "book": "Livro", "string": "Linha",
     "leather": "Couro", "amethyst_shard": "Fragmento de ametista", "iron_nugget": "Pepita de ferro",
     "gunpowder": "Pólvora", "copper_ingot": "Lingote de cobre", "redstone": "Pó de redstone", "iron_ingot": "Lingote de ferro",
