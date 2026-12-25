@@ -1058,7 +1058,7 @@ export function bandosPara(biome: string, night: boolean): string[] {
 export function spawnBando(dim: Dimension, id: string, spot: Vector3, tag = "fendas_patrol"): Entity[] {
   const b = BANDOS[id];
   const n = rand.int(2, 3);
-  const forte = b.forte in DISSIDENTES && rand.chance(0.25);
+  const forte = b.forte in DISSIDENTES && rand.chance(b.forte === "oco_colosso" ? CHANCE_COLOSSO : CHANCE_FORTE) && !countNearbyOfKinds(dim, spot, 128, FORTES);
   const out: Entity[] = [];
   for (let i = 0; i < n; i++) {
     const a = (Math.PI * 2 * i) / n;
@@ -1085,15 +1085,17 @@ const BEAST_CHANCE: Record<string, number> = {
   urso_musgo: 0.022, // selva / lush
   verme_dunas: 0.05, // deserto
 };
-/** elites soltos desde o primeiro dia (0.13.28), ~1 a cada 10 min no bioma deles; o Colosso Oco já vem com o bando dos Ocos */
-const ELITES: { kind: string; biomas: string[]; quando: "dia" | "noite" | "sempre" }[] = [
-  { kind: "guardiao_gelo", biomas: ["snowy", "frozen", "ice", "grove"], quando: "sempre" },
-  { kind: "devorador_selva", biomas: ["jungle", "lush", "bamboo", "swamp"], quando: "sempre" },
-  { kind: "capitao_bandido", biomas: ["plains", "savanna", "meadow"], quando: "dia" },
-  { kind: "cleriga_corrompida", biomas: ["dark_forest", "roofed", "pale", "forest", "taiga"], quando: "noite" },
-];
-const ELITE_CHANCE = 1 / 120;
-export const elitesPara = (biome: string, night: boolean) => ELITES.filter((q) => (q.quando === "sempre" || (q.quando === "noite") === night) && q.biomas.some((b) => biome.includes(b))).map((q) => q.kind);
+/**
+ * Chefe só no lar dele (Luis, 25/12: "achamos vários logo no início da run"). De 0.13.28 a 0.15.21 os quatro nasciam soltos;
+ * na estrada ficam os fortes dos dissidentes, no máximo um por perto.
+ */
+const CHEFES = ["guardiao_gelo", "devorador_selva", "capitao_bandido", "cleriga_corrompida", "rei_sitiado"];
+/** os fortes dos bandos; o Colosso Oco é bem mais duro que os outros e quase nunca aparece */
+const FORTES = Object.values(BANDOS).map((b) => b.forte);
+const CHANCE_FORTE = 0.25;
+const CHANCE_COLOSSO = 0.05;
+/** jogadores juntos contam como um: em dupla, o encontro não aparece o dobro das vezes */
+const GRUPO = 64;
 
 function countNearbyOfKinds(dim: Dimension, loc: Vector3, r: number, kinds: string[]): number {
   try {
@@ -1117,9 +1119,12 @@ function isNight(_dim: Dimension): boolean {
 
 function spawnTick() {
   const dim = world.getDimension("overworld");
+  const grupos: Vector3[] = [];
   for (const p of world.getAllPlayers()) {
     if (!isOverworld(p.dimension)) continue;
     const loc = p.location;
+    const acompanha = grupos.some((g) => distXZ(g, loc) < GRUPO);
+    if (!acompanha) grupos.push({ ...loc });
     if (nearWorldSpawn(loc) || nearAnyVillage(loc)) continue;
     let biome = "";
     try {
@@ -1137,7 +1142,7 @@ function spawnTick() {
 
     // -------- dissidentes: bando do povo da região --------
     const bandos = bandosPara(biome, night);
-    if (bandos.length && Math.random() < BANDO_CHANCE && countNearbyOfKinds(dim, loc, 56, Object.keys(DISSIDENTES)) < BANDO_CAP) {
+    if (!acompanha && bandos.length && Math.random() < BANDO_CHANCE && countNearbyOfKinds(dim, loc, 56, Object.keys(DISSIDENTES)) < BANDO_CAP) {
       const spot = pickSpawnSpot(dim, loc);
       if (spot) {
         const id = bandos[rand.int(0, bandos.length - 1)];
@@ -1166,14 +1171,6 @@ function spawnTick() {
       const spot = pickSpawnSpot(dim, loc);
       if (spot) spawnMob(dim, beast, spot, { tag: "fendas_beast" });
     }
-
-    // -------- elite solto: um por região, para fugir agora e voltar depois --------
-    const elites = elitesPara(biome, night);
-    if (elites.length && Math.random() < ELITE_CHANCE && countNearbyOfKinds(dim, loc, 96, ELITES.map((q) => q.kind)) < 1) {
-      const spot = pickSpawnSpot(dim, loc);
-      const kind = elites[rand.int(0, elites.length - 1)];
-      if (spot && spawnMob(dim, kind, spot, { tag: "fendas_miniboss" })) log(`elite solto: ${kind} @ ${Math.round(spot.x)} ${Math.round(spot.z)} (${biome})`);
-    }
   }
 }
 
@@ -1181,7 +1178,7 @@ function spawnTick() {
  *  há um tempo a mais de ~96 blocos de TODO jogador — evita acúmulo permanente no mundo.
  *  Não mexe em mobs de acampamento/dungeon/castelo/cadeia (esses têm seu próprio ciclo
  *  de vida / limpeza dedicados). */
-const DESPAWN_TAGS = ["fendas_patrol", "fendas_night", "fendas_beast", "fendas_miniboss"];
+const DESPAWN_TAGS = ["fendas_patrol", "fendas_night", "fendas_beast"];
 const DESPAWN_DIST = 96;
 const DESPAWN_CHECKS_NEEDED = 2; // ~2 varreduras seguidas longe (ver intervalo abaixo)
 
@@ -1195,6 +1192,13 @@ function despawnSweep() {
   }
   const players = world.getAllPlayers().filter((p) => isOverworld(p.dimension));
   for (const e of ents) {
+    // chefes que nasceram soltos ou de visita em acampamento até a 0.15.21
+    if (e.hasTag("fendas_miniboss") || (e.hasTag("fendas_camp") && CHEFES.includes(String(e.getDynamicProperty("fendas:kind"))))) {
+      try {
+        e.remove();
+      } catch {}
+      continue;
+    }
     if (!DESPAWN_TAGS.some((t) => e.hasTag(t))) continue;
     let minD = Infinity;
     for (const p of players) {
@@ -1217,6 +1221,7 @@ function despawnSweep() {
   }
 }
 
+export const estradaTeste = { tick: () => spawnTick(), varre: () => despawnSweep(), CHEFES, FORTES };
 export function startEnemySpawning() {
   system.runInterval(() => {
     try {

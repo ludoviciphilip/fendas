@@ -31,7 +31,16 @@ export function isCameraMode(v: unknown): v is CameraMode {
   return v === "vanilla" || v === "acao";
 }
 
+/**
+ * Escolha da câmera pela arma na mão (combat/camera_arma.ts); vale por cima da salva, sem apagá-la.
+ * "primeira" conta como clássica para quem pergunta o modo: os efeitos já tratam a clássica como possível primeira pessoa.
+ */
+export const forcada = new Map<string, "primeira" | "acao">();
+export const emPrimeira = (p: Player) => forcada.get(p.id) === "primeira";
+
 export function getCameraMode(p: Player): CameraMode {
+  const f = forcada.get(p.id);
+  if (f) return f === "acao" ? "acao" : "vanilla";
   try {
     const v = p.getDynamicProperty(MODE_KEY);
     if (isCameraMode(v)) return v;
@@ -65,7 +74,7 @@ export function vaiPara(p: Player, id: string, seg: number): boolean {
 /** aplica o preset sem alterar a preferência salva (usado no reapply e pela câmera de batalha) */
 function applyPreset(p: Player, mode: CameraMode): boolean {
   try {
-    const id = PRESET_ID[mode];
+    const id = mode === "vanilla" && emPrimeira(p) ? "minecraft:first_person" : PRESET_ID[mode];
     camAtual.delete(p.id);
     if (!id) p.camera.clear();
     else p.camera.setCamera(id);
@@ -87,6 +96,7 @@ export function reapplyCameraMode(p: Player) {
  * inválida) — quem chama decide se avisa o jogador.
  */
 export function setCameraMode(p: Player, mode: CameraMode): boolean {
+  forcada.delete(p.id); // escolha feita à mão vale até trocar de tipo de arma
   try {
     p.setDynamicProperty(MODE_KEY, mode);
   } catch (e) {
@@ -105,7 +115,7 @@ export const CAMERA_LABEL: Record<CameraMode, string> = {
 /** troca entre a clássica e a de ação (Agachar + usar o Diário, ou /fendas:camera). Durante uma cena só guarda a escolha */
 export function alternaCamera(p: Player): CameraMode {
   const novo: CameraMode = getCameraMode(p) === "acao" ? "vanilla" : "acao";
-  if ((camOcupada.get(p.id) ?? 0) > system.currentTick) p.setDynamicProperty(MODE_KEY, novo);
+  if ((camOcupada.get(p.id) ?? 0) > system.currentTick) (forcada.delete(p.id), p.setDynamicProperty(MODE_KEY, novo));
   else setCameraMode(p, novo);
   p.onScreenDisplay.setActionBar(`§7Câmera: §e${CAMERA_LABEL[novo]}`);
   return novo;

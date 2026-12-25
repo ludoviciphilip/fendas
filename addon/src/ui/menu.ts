@@ -30,6 +30,7 @@ import { oficiosMenu } from "./oficios_menu";
 import { cameraTrava, setCameraTrava } from "../combat/camera_acao";
 import { danoReal } from "../combat/combat";
 import { CAMERA_LABEL, getCameraMode, setCameraMode } from "../core/camera";
+import { cameraPelaArma, setCameraPelaArma } from "../combat/camera_arma";
 import { feelEnabled, setFeelEnabled } from "../combat/feel";
 import { isAnimEnabled, setAnimEnabled } from "../combat/anim";
 import { ato1Text } from "../quests/ato1";
@@ -756,6 +757,7 @@ async function optionsMenu(p: Player): Promise<void> {
     const linhas: [string, () => void][] = [
       [`Esquiva: §e${d.dodge === "sj" ? "Agachar + Pular" : "Agachar 2x rápido"}`, () => (d.dodge = d.dodge === "sj" ? "dd" : "sj")],
       [`Câmera: §e${CAMERA_LABEL[cam]}`, () => setCameraMode(p, cam === "acao" ? "vanilla" : "acao")],
+      [`Câmera pela arma: ${lig(cameraPelaArma(p))}`, () => (setCameraPelaArma(p, !cameraPelaArma(p)), msg(p, cameraPelaArma(p) ? "§7Magia, arco e arma de fogo na mão: §eprimeira pessoa§7. Corpo a corpo: §ecâmera de ação§7." : "§7A câmera volta a ser a que você escolheu."))],
       [`Câmera presa no alvo: ${lig(cameraTrava(p))}`, () => setCameraTrava(p, !cameraTrava(p))],
       [`PvP entre jogadores: ${lig(pvpLigado(p))}`, () => void definePvp(p)],
       [`HUD do Fendas: ${lig(d.hud)}`, () => (d.hud = !d.hud)],

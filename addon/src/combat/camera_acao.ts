@@ -4,7 +4,7 @@
  * Opcional: câmera presa no alvo travado, que usa a câmera livre com o controle relativo a ela.
  */
 import { ControlScheme, Dimension, EasingType, Entity, Player, Vector3, system, world } from "@minecraft/server";
-import { camAtual, camOcupada, getCameraMode, reapplyCameraMode, vaiPara } from "../core/camera";
+import { camAtual, camOcupada, emPrimeira, getCameraMode, reapplyCameraMode, vaiPara } from "../core/camera";
 import { isEnemy, living, log, msg } from "../core/util";
 import { cameraPresa, lockTarget, trocaAlvo } from "./lockon";
 import { getRT } from "./state";
@@ -393,7 +393,7 @@ export function startCameraAcao() {
     for (const p of world.getAllPlayers()) {
       try {
         if (t < (camOcupada.get(p.id) ?? 0)) continue;
-        if (cameraTrava(p) && quadroDaTrava(p)) continue;
+        if (!emPrimeira(p) && cameraTrava(p) && quadroDaTrava(p)) continue; // em primeira pessoa a câmera não sai dos olhos
         soltaTrava(p);
         if (t % 20 === 0 && p.getControlScheme() !== CORPO) controleNormal(p);
         if (t % 2 || getCameraMode(p) !== "acao") continue;

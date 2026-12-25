@@ -28,6 +28,7 @@ import { runVitrine, startVitrine } from "./test/vitrine";
 import { startSoulbound } from "./core/soulbound";
 import { startOficios } from "./oficios/oficios";
 import { alternaCamera, startCameraSystem } from "./core/camera";
+import { startCameraArma } from "./combat/camera_arma";
 import { alternaCameraTrava, medeMouse, startCameraAcao } from "./combat/camera_acao";
 import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
@@ -934,6 +935,7 @@ function start() {
   startOficios();
   startCameraSystem();
   startCameraAcao();
+  startCameraArma();
   startLockOn();
   startLights();
   startArmaduras();

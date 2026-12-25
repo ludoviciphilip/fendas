@@ -175,8 +175,6 @@ for (const [id, E] of Object.entries(ESTRUTURAS)) {
         const kind = E.guarda(r, i, m.dy > 4);
         if (kind && spawnMob(dim, kind, meio(marcoPos(center, m)), { tag: E.tag === "fendas_camp" ? E.tag : `${E.tag}:${siteId}` })) guardas++;
       });
-      // às vezes o Capitão está de visita no acampamento
-      if (id === "acampamento_bandidos" && r.chance(0.35)) spawnMob(dim, "capitao_bandido", meio(marcoPos(center, M.guards[1])), { tag: E.tag });
       registrar(E, center, siteId);
       log(`${id} (${siteId}) montado @ ${Math.round(center.x)},${Math.round(center.z)}: ${baus} baús, ${guardas} guardas, ${reforco} luzes`);
     },
