@@ -81,6 +81,8 @@ def veste(lado, s, y, m):
     if lado == "f" and abs(s) < abre + dente(y, 112, .8):
         if y < 3.6 + dente(s, 113, 2.0, 2) or abs(s) < max(0, (6.5 - y) * .35): return None
         return hexc(VIOC if pregas(s, y, 0, 1.9) < .25 else VIO if pregas(s, y, 0, 1.9) < .7 else VIO2)
+    if lado == "t" and abs(s) < 3.6 - .25 * y + dente(y, 114, 1.2) + 1.2 and y > 3.0 + dente(s, 115, 2.6, 3):   # pano roxo nas costas
+        return hexc(VIOC if pregas(s, y, 1, 2.1) < .25 else VIO if pregas(s, y, 1, 2.1) < .7 else VIO2)
     if y < barra: return None
     if y < barra + .6: return hexc(LIMO3)
     if acaso("fu", lado, int((s + 40) * .8), int(y * .55)) > .93 and y < 7: return None
@@ -132,17 +134,18 @@ def monta(A):
     manto(A)
     # ---- braços: manga larga com farrapos compridos, luvas escuras
     p("peito", "rightArm", (-8.4, 16.0, -2.4), (-3.7, 24.3, 2.4), tecido(LIMO2, 1, 5))
-    p("peito", "rightArm", (-9.3, 14.6, -3.0), (-3.72, 18.6, 3.0), debruado(tecido(LIMO, 3), LIMO3, 3, 121, 1))
+    p("peito", "rightArm", (-8.7, 14.6, -3.0), (-3.72, 18.6, 3.0), debruado(tecido(LIMO, 3), LIMO3, 3, 121, 1))
     p("peito", "rightArm", (-9.6, 8.2, -2.9), (-8.9, 15.4, 2.9), tiras_de_manga(123, 7))
     p("peito", "rightArm", (-9.0, 9.4, 2.4), (-4.4, 15.2, 2.9), tiras_de_manga(127, 6))
     p("peito", "rightArm", (-8.35, 11.6, -2.35), (-3.72, 16.7, 2.35), couro("1e1b22"))
     # ---- calça: pernas escuras e a veste em abas
     p("calca", "rightLeg", (-4.2, .4, -2.32), (.16, 12.3, 2.32), tecido("221f27", 2, 4))
     c("calca", "body", (-4.6, 11.4, -2.75), (4.6, 12.9, 2.75), tecido(VIO2, 4))
-    cone(A, "calca", (4.75, 2.85, 2.85), (7.6, 4.2, 4.6), veste, 12.9, .6)
+    cone(A, "calca", (4.75, 2.85, 2.85), (7.6, 5.8, 6.2), veste, 12.9, .6)
     # ---- botas
     bota = couro("24222a", "45424c")
     p("bota", "rightLeg", (-4.4, .1, -2.65), (-.14, 5.6, 2.65), bota)
     p("bota", "rightLeg", (-4.6, 4.8, -2.85), (-.18, 6.2, 2.85), couro(CINZA2))
     p("bota", "rightLeg", (-4.5, 0, -3.4), (-.2, 1.6, 2.8), couro(CINZA3))
+    realca(A)
     descola(A)
