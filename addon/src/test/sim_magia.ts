@@ -5,9 +5,9 @@ import { semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
 import { getData, worldGet } from "../core/data";
-import { health, living, log } from "../core/util";
+import { dealDamage, health, living, log } from "../core/util";
 import { conjuracaoDe, conjuracaoTeste, encerraSustentada, sustenta, sustentando, type Motivo } from "../magia/conjuracao";
-import { TRILHA_MANA } from "../magia/elementos";
+import { TRILHA_MANA, bolhaDe } from "../magia/elementos";
 import { aoReagir, atinge, estadosTeste, tem } from "../magia/estados";
 import { MAX_POR_JOGADOR, efeitosAtivos, paraEfeitos, reserva } from "../magia/formas";
 import { devolveBlocos, temporariosTeste } from "../magia/temporarios";
@@ -99,7 +99,7 @@ async function run() {
       await lanca("bolha");
       p.setOnFire(5, true);
       await wait(15);
-      check("bolha: respirar, proteger e apagar o fogo", !!p.getEffect("water_breathing") && !!p.getEffect("resistance") && tem(p, "bolha") && !tem(p, "chamas"));
+      check("bolha: respirar, proteger e apagar o fogo", !!p.getEffect("water_breathing") && !!bolhaDe(p) && tem(p, "bolha") && !tem(p, "chamas"));
 
       // chuva: molha inimigo, apaga o fogo de amigo, não molha amigo
       await limpa();
@@ -213,9 +213,10 @@ async function run() {
       const mp0 = getRT(p).mp;
       castSelected(p);
       await wait(5);
-      p.applyDamage(health(p)!.effectiveMax * 0.4, { cause: "override" as never });
-      await wait(30);
-      check("golpe forte desfaz a conjuração longa sem cobrar", getRT(p).mp >= mp0 - 1 && !efeitosAtivos(p.id) && !conjuracaoTeste.conjurando.has(p.id));
+      const batedor = await T.alvo(0, 4);
+      dealDamage(p, health(p)!.effectiveMax * 0.4, batedor, "entityAttack");
+      await wait(conjuracaoDe("chuva_mansa").tempo + 5);
+      check("golpe desfaz a conjuração longa sem cobrar", getRT(p).mp >= mp0 - 1 && !efeitosAtivos(p.id) && !conjuracaoTeste.conjurando.has(p.id));
       T.cura();
 
       // ---- sustentada ----

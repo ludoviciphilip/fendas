@@ -1,0 +1,187 @@
+/** Conjuração com peso: tempos, golpe que desfaz, o que não desfaz, mana e contínuas. scriptevent fendas:simconjuracao (SÓ no mundo de teste) */
+import { Entity, EquipmentSlot, ItemStack, system } from "@minecraft/server";
+import { semRequisito } from "../build/memory";
+import { ABILITIES, castSelected } from "../classes/abilities";
+import { tryDodge } from "../combat/combat";
+import { getRT, maxMp } from "../combat/state";
+import { CONJ } from "../core/camadas";
+import { getData } from "../core/data";
+import { dealDamage, health, log } from "../core/util";
+import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
+import { abencoa, temBencao } from "../magia/bencaos";
+import { cancela, conjuracaoDe, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
+import { bolhaDe } from "../magia/elementos";
+import { FORCA_DE, TEMPOS, forcaDe } from "../magia/forcas";
+import { paraEfeitos } from "../magia/formas";
+import { palco, wait } from "./sim_poderes_shadar";
+
+const MAGIAS = ["orbe", "labareda", "muralha_chamas", "meteoro", "barreira_arcana", "bolha", "rajada_fogo", "jato_glacial", "corrente_raios", "mare"];
+
+async function run() {
+  await palco("conjuracao", "herdeiro", 7900, async (T) => {
+    const { check, p, C } = T;
+    semRequisito.add(p.id);
+    const semTabela = [...ABILITIES.values()].filter((a) => a.mp && !a.racial && !FORCA_DE[a.id]).map((a) => a.id);
+    check("toda magia tem força na tabela", !semTabela.length, semTabela.join(","));
+
+    const prepara = (id: string) => {
+      p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:cajado_erudito", 1));
+      const d = getData(p), r = getRT(p);
+      d.equip = [...MAGIAS];
+      d.abilSel = { ...(d.abilSel ?? {}), cajado: id };
+      d.bonus.men = 40;
+      r.mp = maxMp(d);
+      r.cd.delete(id);
+    };
+    /** começa a conjurar e devolve a mana gasta desde então */
+    const comeca = (id: string) => {
+      prepara(id);
+      const antes = getRT(p).mp;
+      castSelected(p);
+      return () => antes - getRT(p).mp;
+    };
+    const limpa = async () => {
+      cancela(p, "esquiva");
+      encerraSustentada(p);
+      T.limpa();
+      paraEfeitos();
+      barreiraTeste.limpa();
+      await T.poe(T.eu, 0, 0);
+      await T.olha({ x: C.x, y: C.y + 1.6, z: C.z + 10 });
+      await wait(25); // passa a espera de quem foi interrompido
+    };
+    const golpe = (de: Entity, n = 4) => dealDamage(p, n, de, "entityAttack");
+
+    try {
+      // ---- tempos ----
+      for (const id of ["barreira_arcana", "orbe", "labareda", "muralha_chamas", "meteoro"]) {
+        await limpa();
+        const t = TEMPOS[forcaDe(id)];
+        const gasto = comeca(id);
+        check(`${id}: a aura acende`, Number(p.getProperty(CONJ)) > 0, String(p.getProperty(CONJ)));
+        await wait(t - 2);
+        check(`${id}: ainda conjurando em ${t - 2}`, estaConjurando(p) && gasto() < 1, gasto().toFixed(1));
+        await wait(4);
+        check(`${id}: saiu depois de ${t}`, !estaConjurando(p) && gasto() > ABILITIES.get(id)!.mp! * 0.5 && p.getProperty(CONJ) === 0, gasto().toFixed(1));
+      }
+
+      // ---- golpe desfaz ----
+      await limpa();
+      let e = await T.alvo(0, 6);
+      let gasto = comeca("meteoro");
+      await wait(10);
+      golpe(e);
+      await wait(3);
+      check("golpe: desfaz sem cobrar", !estaConjurando(p) && gasto() < 1 && p.getProperty(CONJ) === 0, gasto().toFixed(1));
+      check("golpe: espera um instante", (getRT(p).cd.get("meteoro") ?? 0) - system.currentTick <= 20);
+      check("golpe: a lentidão sai", !p.getEffect("slowness"));
+
+      // ---- dano parado não desfaz ----
+      for (const [nome, causa] of [["veneno", "magic"], ["fogo", "fireTick"], ["murchar", "wither"], ["fome", "starve"], ["lava", "lava"]]) {
+        await limpa();
+        comeca("meteoro");
+        await wait(10);
+        const v = health(p)!.currentValue;
+        p.applyDamage(2, { cause: causa as never });
+        await wait(3);
+        check(`${nome}: não desfaz`, estaConjurando(p), `vida ${v} -> ${health(p)!.currentValue}`);
+      }
+
+      // ---- golpe absorvido ----
+      await limpa();
+      e = await T.alvo(0, 6);
+      comeca("barreira_arcana");
+      await wait(12);
+      comeca("meteoro");
+      await wait(10);
+      golpe(e);
+      await wait(3);
+      check("barreira: golpe absorvido não desfaz", estaConjurando(p) && !!escudoDe(p));
+
+      await limpa();
+      e = await T.alvo(0, 6);
+      comeca("bolha");
+      await wait(12);
+      check("bolha: erguida", !!bolhaDe(p));
+      comeca("meteoro");
+      await wait(10);
+      const v0 = health(p)!.currentValue;
+      golpe(e);
+      await wait(3);
+      check("bolha: engole o golpe e não desfaz", estaConjurando(p) && health(p)!.currentValue >= v0, `${v0} -> ${health(p)!.currentValue}`);
+      await wait(12);
+      golpe(e, 200);
+      await wait(4);
+      check("bolha: o golpe que estoura também é engolido", !bolhaDe(p) && health(p)!.currentValue >= v0);
+
+      await limpa();
+      e = await T.alvo(0, 6);
+      p.addEffect("absorption", 400, { amplifier: 3, showParticles: false });
+      comeca("meteoro");
+      await wait(10);
+      golpe(e, 3);
+      await wait(3);
+      check("escudo de absorção: não desfaz", estaConjurando(p));
+      p.removeEffect("absorption");
+
+      // ---- barreira antes da Vigília ----
+      await limpa();
+      e = await T.alvo(0, 6);
+      p.setDynamicProperty("fendas:vigilia", 0);
+      abencoa(p, "vigilia");
+      comeca("bolha");
+      await wait(12);
+      golpe(e, 9999);
+      await wait(4);
+      check(`Vigília: não se gasta no golpe que a barreira segura`, temBencao(p, "vigilia"));
+
+      // ---- esquiva ----
+      await limpa();
+      gasto = comeca("meteoro");
+      await wait(10);
+      getRT(p).st = 100;
+      tryDodge(p);
+      await wait(3);
+      check("esquiva: desiste sem cobrar", !estaConjurando(p) && gasto() < 1);
+
+      // ---- contínuas ----
+      for (const id of ["rajada_fogo", "jato_glacial", "corrente_raios", "mare"]) {
+        await limpa();
+        e = await T.alvo(0, 4);
+        health(e)!.resetToMaxValue();
+        await T.olha(e);
+        comeca(id);
+        await wait(conjuracaoDe(id).tempo + 2);
+        let quedas = 0;
+        let antes = T.vida(e);
+        for (let i = 0; i < 20; i++) {
+          await wait(2);
+          const v = T.vida(e);
+          if (v < antes) quedas++;
+          antes = v;
+        }
+        check(`${id}: sustentada e fere em passos`, sustentando(p) === id && quedas >= 2, `${quedas} quedas em 2 s`);
+        const m = getRT(p).mp;
+        await wait(20);
+        check(`${id}: gasta mana por segundo`, getRT(p).mp < m - 5, (m - getRT(p).mp).toFixed(1));
+        golpe(e);
+        await wait(3);
+        check(`${id}: para com golpe`, !sustentando(p));
+        await limpa();
+        comeca(id);
+        await wait(conjuracaoDe(id).tempo + 2);
+        getRT(p).mp = 0.2;
+        await wait(3);
+        check(`${id}: para sem mana`, !sustentando(p) && p.getProperty(CONJ) === 0);
+      }
+    } finally {
+      encerraSustentada(p);
+      barreiraTeste.limpa();
+      semRequisito.delete(p.id);
+    }
+  });
+}
+
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simconjuracao") void run().catch((e) => log("ERRO [simconjuracao]", String(e), (e as Error).stack ?? ""));
+});

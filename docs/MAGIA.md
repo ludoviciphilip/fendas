@@ -150,3 +150,8 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - Cancelada não gasta mana; espera 1 s para tentar de novo.
 - Contínua de ataque também para com golpe; voo, ponte e flutuar não.
 
+### Como ficou na 0.15.5 (decisões de trabalho, a confirmar com o Luis)
+- Lava não desfaz a magia; queda que fere desfaz; trocar o item da mão desfaz.
+- A Bolha engole o golpe inteiro até estourar. Amparo e Osso Guardião só reduzem, e o golpe ainda desfaz.
+- As barreiras absorvem antes de a Vigília decidir se salva.
+- Aura da conjuração é camada no próprio jogador (sem atraso); em primeira pessoa fica só o sinal na mão.

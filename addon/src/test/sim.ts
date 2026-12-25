@@ -8,6 +8,7 @@ import { DIM_ARQ, DIM_EXP, distXZ, log, now } from "../core/util";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { getRT, maxMp, maxSt, setClass, spendSt } from "../combat/state";
 import { abilitiesFor, castSelected, cycleAbility, isFated, selectedFor } from "../classes/abilities";
+import { conjuracaoDe } from "../magia/conjuracao";
 import { activeProjectiles } from "../combat/projectiles";
 import { lastAct } from "../combat/anim";
 import { lockTarget, toggleLock } from "../combat/lockon";
@@ -291,9 +292,9 @@ async function testNewSkills(p: SimulatedPlayer) {
     castSelected(p);
     await wait(1);
     let spent = r.st < st0 - 1;
-    await wait(11);
+    await wait(conjuracaoDe(id).tempo + 2);
     spent = spent || r.mp < mp0 - 1;
-    await wait(id === "meteoro" || id === "tempestade" ? 70 : 35);
+    await wait(id === "meteoro" || id === "tempestade" ? 90 : 35);
     const hpNow = target.isValid ? hp(target) : 0;
     let eff = hpNow < hp0 ? `dano ${(hp0 - hpNow).toFixed(1)}` : "";
     if (id === "escudo_fe") eff = p.getEffect("absorption") ? "absorção" : "";
@@ -399,7 +400,7 @@ async function testClasses(p: SimulatedPlayer) {
     log(`INFO [sim] ${c.id}: canUse=${canUse(p, ORIGIN_SKILL[c.id]).why || "ok"} equip=${getData(p).equip} abil=${getData(p).abil} mh=${p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId}`);
     castSelected(p);
     const onCd = (r.cd.get(c.abilities[0]) ?? 0) > system.currentTick;
-    await wait(12); // v0.6: magias têm 9 ticks de ritual
+    await wait(conjuracaoDe(ORIGIN_SKILL[c.id]).tempo + 3); // a mana sai quando a conjuração termina
     const spent = r.st < st0 - 1 || r.mp < mp0 - 1;
     await wait(33);
     let effect = "";
