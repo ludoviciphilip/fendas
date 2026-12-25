@@ -382,7 +382,7 @@ def gen_rune_copper():
         "minecraft:map_color": "#5a8c74",
         "minecraft:light_emission": 6,
     }, {"*": "fendas_rune_copper_bricks"}, mer_images={"fendas_rune_copper_bricks": mer_img})
-    shaped("rune_copper_bricks", ["CC", "CC"], {"C": "minecraft:copper_ingot"}, "fendas:rune_copper_bricks", 2)
+    shaped("rune_copper_bricks", ["CT", "TC"], {"C": "minecraft:copper_ingot", "T": "minecraft:stone_bricks"}, "fendas:rune_copper_bricks", 4)  # 4 barras puras são o alçapão do jogo
 
 
 def gen_cloud_block():

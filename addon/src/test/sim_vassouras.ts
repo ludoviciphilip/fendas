@@ -253,7 +253,18 @@ async function run() {
     check("as quatro no Mercador, com ficha", naLoja.length === 4 && naLoja.every((v) => temLore(v.item)));
     check("a Remendada serve para o nível 1 e é a mais barata", VASSOURAS.every((v) => (v.tipo === "bruxa" ? v.nivel === 1 : v.nivel === 8 && v.preco > 45)));
     check("a Remendada gasta menos que todas", (["lua", "vento", "viva"] as const).every((t) => gasto("bruxa", ar) < gasto(t, { ...ar, noite: true })));
-    check("receita da Remendada registrada", p.runCommand("recipe give @s fendas:item_vassoura_bruxa").successCount > 0);
+    // já conhecida, "give" não conta como sucesso: esquece primeiro. Um nome inventado tem de falhar nos dois
+    const receita = (id: string) => {
+      const tirou = p.runCommand(`recipe take @s fendas:${id}`).successCount;
+      return [tirou, p.runCommand(`recipe give @s fendas:${id}`).successCount];
+    };
+    const [tirou, deu] = receita("item_vassoura_bruxa");
+    check("receita da Remendada registrada", deu > 0, `tirou ${tirou}, deu ${deu}`);
+    let falsa = 0;
+    try {
+      falsa = receita("receita_inventada")[1];
+    } catch {}
+    check("nome inventado não passa por receita", falsa === 0, `${falsa}`);
   });
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
