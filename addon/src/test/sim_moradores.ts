@@ -1,7 +1,7 @@
 /** Magia em aldeões e golems, e o kit com vários domínios. scriptevent fendas:simmoradores (SÓ no mundo de teste) */
 import { Entity, EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { ABILITIES } from "../classes/abilities";
-import { lockTarget, toggleLock } from "../combat/lockon";
+import { lockTarget, toggleLock, trocaPeloToque } from "../combat/lockon";
 import { getRT, maxMp } from "../combat/state";
 import { getData } from "../core/data";
 import { enemiesNear, health, isTarget } from "../core/util";
@@ -44,9 +44,31 @@ export async function runSimMoradores(): Promise<void> {
       check(`${nome}: nada o escolhe sem um jogador por trás`, !e.isValid || (!isTarget(e) && !enemiesNear(dim, e.location, 2).some((x) => x.id === e.id)));
       if (!e.isValid) e = await poe(tipo, 3);
       if (lockTarget(p)) toggleLock(p);
+      const solta = () => void (lockTarget(p) && toggleLock(p));
+      if (e.isValid) e.remove();
+      e = await poe(tipo, 6);
       toggleLock(p);
-      check(`${nome}: a mira não trava nele`, lockTarget(p)?.id !== e.id);
-      if (lockTarget(p)) toggleLock(p);
+      check(`${nome}: mirando nele, a trava pega`, lockTarget(p)?.id === e.id, lockTarget(p)?.typeId);
+      await wait(20);
+      check(`${nome}: e continua presa`, lockTarget(p)?.id === e.id);
+      solta();
+      // de lado, a uns 30 graus: não gruda
+      await T.olha({ x: C.x + 3.5, y: C.y + 1.1, z: C.z + 6 });
+      toggleLock(p);
+      check(`${nome}: de lado não gruda`, !lockTarget(p), lockTarget(p)?.typeId);
+      solta();
+      // inimigo ao lado dele, os dois perto da mira: o inimigo ganha, e a troca não volta para o pacífico
+      const z = dim.spawnEntity("minecraft:husk", { x: C.x + 1.2, y: C.y, z: C.z + 6 });
+      z.addTag("fendas_teste");
+      z.addEffect("slowness", 400, { amplifier: 255, showParticles: false });
+      await T.olha({ x: C.x + 0.4, y: C.y + 1.1, z: C.z + 6 });
+      await wait(3);
+      toggleLock(p);
+      check(`${nome}: com inimigo ao lado, trava no inimigo`, lockTarget(p)?.id === z.id, lockTarget(p)?.typeId);
+      trocaPeloToque(p);
+      check(`${nome}: trocar de alvo não cai nele`, lockTarget(p)?.id === z.id, lockTarget(p)?.typeId);
+      solta();
+      z.remove();
       if (e.isValid) e.remove();
     }
     const amigo = await poe("minecraft:wolf", 5, "Rex");

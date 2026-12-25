@@ -67,8 +67,19 @@ export function podeTravar(p: Player, e: Entity): boolean {
   if (!podeFerir(p, e)) return false;
   return !e.getEffect("invisibility") && !e.hasTag("fendas_veu") && !e.hasTag("fendas_manto");
 }
-/** quem a troca manual aceita: inimigo, ou jogador que pode ser travado */
-const trocavel = (p: Player, e: Entity) => (ehJogador(e) ? podeTravar(p, e) : isEnemy(e));
+/** aldeão, golem ou bicho: dá para travar de propósito, mas nunca no lugar de um inimigo */
+const pacifico = (e: Entity) => !ehJogador(e) && !isEnemy(e);
+/** quem a troca aceita: inimigo, ou jogador que pode ser travado. Com um pacífico na mira, outros pacíficos também */
+const trocavel = (p: Player, e: Entity) => {
+  if (ehJogador(e)) return podeTravar(p, e);
+  if (isEnemy(e)) return true;
+  const atual = lockTarget(p);
+  return !!atual?.isValid && pacifico(atual) && isTarget(e, p);
+};
+/** golem e aldeão só com a mira quase em cima (graus): numa vila, a trava não gruda em quem está de lado */
+const CONE_MORADOR = 15;
+/** quanto um pacífico pesa a mais na nota */
+const PESO_PACIFICO = 20;
 /** quanto um jogador pesa a mais na nota: igualmente na mira, o inimigo ganha */
 const DESEMPATE = 6;
 
@@ -78,14 +89,14 @@ function pickTarget(p: Player): Entity | undefined {
   let best: Entity | undefined;
   let bestScore = 1e9;
   for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
-    if (e.id === p.id || morador(e) || !isTarget(e, p) || !living(e) || (ehJogador(e) && !podeTravar(p, e))) continue;
+    if (e.id === p.id || !isTarget(e, p) || !living(e) || (ehJogador(e) && !podeTravar(p, e))) continue;
     const a = aimPoint(e);
     const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
     const len = Math.hypot(d.x, d.y, d.z) || 1;
     const cos = (d.x * v.x + d.y * v.y + d.z * v.z) / len;
     const ang = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
-    if (ang > LOCK_CFG.coneDeg) continue;
-    const score = ang * 2 + len + (ehJogador(e) ? DESEMPATE : 0); // prioriza o que está na mira, depois o mais perto
+    if (ang > (morador(e) ? CONE_MORADOR : LOCK_CFG.coneDeg)) continue;
+    const score = ang * 2 + len + (ehJogador(e) ? DESEMPATE : pacifico(e) ? PESO_PACIFICO : 0); // prioriza o que está na mira, depois o mais perto
     if (score < bestScore) {
       bestScore = score;
       best = e;
@@ -101,7 +112,7 @@ export function toggleLock(p: Player) {
   }
   const t = pickTarget(p);
   if (!t) {
-    p.onScreenDisplay.setActionBar("§7Nenhum inimigo na mira para travar.");
+    p.onScreenDisplay.setActionBar("§7Ninguém na mira para travar.");
     return;
   }
   locks.set(p.id, { target: t, lostTicks: 0, jogador: ehJogador(t) });
@@ -268,7 +279,7 @@ export function trocaPeloToque(p: Player): boolean {
   const L = p.dimension
     .getEntities({ location: p.location, maxDistance: LOCK_CFG.range })
     .filter((e) => e.id !== p.id && e.id !== atual.id && trocavel(p, e) && living(e) && aVista(p, e))
-    .sort((a, b) => longe(a) - longe(b));
+    .sort((a, b) => Number(pacifico(a)) - Number(pacifico(b)) || longe(a) - longe(b));
   let e = L.find((q) => !idos.has(q.id));
   if (!e) {
     // a volta fechou: recomeça do mais perto
