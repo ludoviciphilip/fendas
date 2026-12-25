@@ -11,6 +11,7 @@ import {
   world,
 } from "@minecraft/server";
 import { passaBarreiras } from "../magia/barreiras";
+import { PVP, entraEmCombate, podeFerir } from "./pvp";
 import { AttrKey, getData } from "../core/data";
 import {
   COL,
@@ -217,6 +218,7 @@ function postureMax(e: Entity) {
 }
 
 function addPosture(e: Entity, amount: number) {
+  if (e.typeId === "minecraft:player") return; // jogador não tem postura: a quebra o deixaria atordoado
   const m = getMarks(e);
   const t = now();
   m.post = Math.max(0, m.post - ((t - m.postT) / 20) * 10);
@@ -317,6 +319,24 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
   const cause = ev.damageSource.cause;
   const t = now();
 
+  // jogador contra jogador (combat/pvp.ts): vale para magia, técnica, flecha e golpe comum
+  const fonte = ev.damageSource.damagingEntity;
+  let entre = false;
+  if (fonte?.typeId === "minecraft:player" && target.typeId === "minecraft:player" && cause !== EntityDamageCause.selfDestruct && cause !== EntityDamageCause.void && cause !== EntityDamageCause.override) {
+    // o que o mod aplica nunca fere quem lançou
+    if (fonte.id === target.id ? danoDoMod.agora : !podeFerir(fonte, target)) {
+      ev.cancel = true;
+      return;
+    }
+    entre = fonte.id !== target.id;
+  }
+  /** só o dano do mod entre jogadores; o golpe comum de arma fica como o jogo dá */
+  const doMod = entre && danoDoMod.agora;
+  const teto = () => {
+    const h = doMod ? target.getComponent("minecraft:health") : undefined;
+    if (h) ev.damage = Math.min(ev.damage, h.effectiveMax * PVP.teto);
+  };
+
   // jogador recebendo dano
   if (target.typeId === "minecraft:player") {
     // /kill e vazio matam: Vigor e armadura não podem reduzir (o /kill deixava 20% da vida)
@@ -352,7 +372,8 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       const dm = src.getDynamicProperty("fendas:dmgmul");
       if (typeof dm === "number") dmg *= dm;
     }
-    ev.damage = dmg;
+    ev.damage = doMod ? dmg * PVP.fator : dmg;
+    teto(); // antes dos ganchos: quem salva da morte precisa ver o dano de verdade
     if (src || cause === EntityDamageCause.projectile) r.lastCombat = t;
   }
 
@@ -531,6 +552,9 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     } catch {}
     if (ev.cancel) return;
   }
+
+  teto(); // algum gancho pode ter aumentado
+  if (entre) entraEmCombate(fonte!, target);
 
   // barreiras por último: comem o dano já reduzido
   if (target.typeId === "minecraft:player" && ev.damage > 0) {

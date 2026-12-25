@@ -83,13 +83,13 @@ aoQuebrar.push((p) => {
   const dano = 8 + 0.4 * Math.max(total(d, "int"), total(d, "fe"));
   solto(p.dimension, "mg_vidro", p.location, 1.8);
   sound(p.dimension, "random.glass", p.location, 1, 0.8);
-  for (const e of enemiesNear(p.dimension, p.location, 4.5)) if (living(e)) dealDamage(e, dano, p, "magic", "arcano");
+  for (const e of enemiesNear(p.dimension, p.location, 4.5, p)) if (living(e)) dealDamage(e, dano, p, "magic", "arcano");
 });
 
 // a maldição de quem morreu procura outro inimigo perto
 herdeiro.f = (dono, morto, onde) => {
   if (conjuntoDe(dono) !== "bruxa_pantano") return undefined;
-  const o = (enemiesNear(dono.dimension, onde, 8) as Entity[])
+  const o = (enemiesNear(dono.dimension, onde, 8, dono) as Entity[])
     .filter((e) => e.id !== morto && living(e))
     .sort((a, b) => Math.hypot(a.location.x - onde.x, a.location.z - onde.z) - Math.hypot(b.location.x - onde.x, b.location.z - onde.z))[0];
   if (o) fx(o.dimension, "fendas:converge", up(o.location, 1), { color: [0.5, 0.75, 0.3, 1], radius: 1.2, life: 0.4, count: 16 });

@@ -22,6 +22,7 @@ import { DOMINIOS, Lugar, alcanca, projetil, reserva, toca } from "./formas";
 import { MAX_NIVEL, ehMagia, ganha, nivelDe } from "./maestria";
 import { SINAL_DE } from "./sinais";
 import { porte, segue } from "./vfx_segue";
+import { efeitoHostil } from "../combat/pvp";
 
 // ---------------- ⚖ números ----------------
 export const RITMO_TIRO = 12;
@@ -146,7 +147,7 @@ function naLinha(p: Player): Entity | undefined {
   const v = p.getViewDirection();
   const dir = norm({ x: v.x, y: 0, z: v.z });
   const de = p.getHeadLocation();
-  return enemiesNear(p.dimension, p.location, ALCANCE_TIRO)
+  return enemiesNear(p.dimension, p.location, ALCANCE_TIRO, p)
     .filter(living)
     .map((e) => ({ e, m: medida(p.location, dir, e) }))
     .filter(({ e, m }) => m.frente > 0 && m.lado <= 0.8 + m.folga + m.dist * 0.05 && m.alto <= 1 + m.dist * 0.6 && alcanca(p.dimension, de, e))
@@ -185,7 +186,7 @@ function atira(p: Player, a: Artefato, alvo?: Entity): boolean {
   try {
     const b = p.dimension.getBlockFromRay(de, dir, { maxDistance: ALCANCE_TIRO, includePassableBlocks: false });
     if (b) longe = Math.hypot(b.block.x + b.faceLocation.x - de.x, b.block.y + b.faceLocation.y - de.y, b.block.z + b.faceLocation.z - de.z);
-    const e = p.dimension.getEntitiesFromRay(de, dir, { maxDistance: longe }).find((h) => isTarget(h.entity));
+    const e = p.dimension.getEntitiesFromRay(de, dir, { maxDistance: longe }).find((h) => isTarget(h.entity, p));
     if (e) longe = e.distance;
   } catch {}
   desenhoVoa(p.dimension, a.el, de, add(de, mul(dir, longe)));
@@ -229,6 +230,7 @@ function acumula(p: Player, el: ElementoArtefato, e: Entity) {
 /** a mão segura o inimigo comum no lugar */
 function agarra(p: Player, e: Entity) {
   presos.get(p.id)?.();
+  if (e.typeId === "minecraft:player") return efeitoHostil(e, "slowness", SEGURA, { amplifier: 9, showParticles: false });
   const onde = { ...e.location };
   e.addEffect("slowness", SEGURA, { amplifier: 9, showParticles: false });
   let t = 0;
@@ -254,7 +256,7 @@ function agarra(p: Player, e: Entity) {
 function golpeia(p: Player, a: Artefato, dir: Vector3, mira?: Entity) {
   const dim = p.dimension;
   const de = up(p.location, 1.4);
-  const pegos = enemiesNear(dim, p.location, 8)
+  const pegos = enemiesNear(dim, p.location, 8, p)
     .filter(living)
     .map((e) => ({ e, m: medida(p.location, dir, e) }))
     .filter(({ e, m }) => m.alto <= 2.5 && NA_FORMA[a.el](m) && alcanca(dim, de, e))
@@ -277,7 +279,7 @@ function golpeia(p: Player, a: Artefato, dir: Vector3, mira?: Entity) {
   else if (a.el === "gelo") for (const e of pegos) fere(e, DANO_FORMA, 18);
   else if (a.el === "raio") {
     const centro = up(principal.location, 1);
-    const outro = enemiesNear(dim, principal.location, 4)
+    const outro = enemiesNear(dim, principal.location, 4, p)
       .filter((e) => e.id !== principal.id && living(e) && alcanca(dim, centro, e))
       .sort((x, y) => distXZ(x.location, principal.location) - distXZ(y.location, principal.location))[0];
     fere(principal, DANO_CHICOTE, 14);
@@ -332,10 +334,10 @@ function presa(p: Player, a: Artefato): { perto?: Entity; travado: boolean } {
   const de = up(p.location, 1.4);
   const serve = (e: Entity, m: Medida) => m.dist - m.folga <= alc && m.alto <= 2.5 && alcanca(dim, de, e);
   const t = lockTarget(p);
-  if (t && alive(t) && living(t) && isTarget(t) && t.dimension.id === dim.id) return { perto: serve(t, medida(p.location, p.getViewDirection(), t)) ? t : undefined, travado: true };
+  if (t && alive(t) && living(t) && isTarget(t, p) && t.dimension.id === dim.id) return { perto: serve(t, medida(p.location, p.getViewDirection(), t)) ? t : undefined, travado: true };
   const v = p.getViewDirection();
   const dir = norm({ x: v.x, y: 0, z: v.z });
-  const perto = enemiesNear(dim, p.location, alc + 2)
+  const perto = enemiesNear(dim, p.location, alc + 2, p)
     .filter(living)
     .map((e) => ({ e, m: medida(p.location, dir, e) }))
     .filter(({ e, m }) => (m.dist < 1.3 || m.cos >= 0.5) && serve(e, m))

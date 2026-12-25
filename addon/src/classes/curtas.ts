@@ -36,7 +36,7 @@ const frente = (o: Vector3, dir: Vector3, k: number, y = 0) => em(o, dir.x * k, 
 /** chefes não são empurrados, derrubados nem atordoados */
 const pesado = (e: Entity) => {
   try {
-    return ["fendas_boss", "fendas_miniboss", "boss"].some((f) => e.matches({ families: [f] }));
+    return e.typeId === "minecraft:player" || ["fendas_boss", "fendas_miniboss", "boss"].some((f) => e.matches({ families: [f] }));
   } catch {
     return true;
   }
@@ -71,12 +71,12 @@ function corre(p: Player, dir: Vector3, forca: number) {
 }
 
 /** inimigos ao longo do trecho a-b (mede no chão; tolera degraus) */
-function naLinha(dim: Dimension, a: Vector3, b: Vector3, larg: number): Entity[] {
+function naLinha(dim: Dimension, a: Vector3, b: Vector3, larg: number, dono: Player): Entity[] {
   const w = sub(b, a);
   const L = Math.hypot(w.x, w.z) || 0.001;
   const ux = w.x / L,
     uz = w.z / L;
-  return enemiesNear(dim, em(a, w.x / 2, w.y / 2, w.z / 2), L / 2 + larg + 2).filter((e) => {
+  return enemiesNear(dim, em(a, w.x / 2, w.y / 2, w.z / 2), L / 2 + larg + 2, dono).filter((e) => {
     const v = sub(e.location, a);
     const t = v.x * ux + v.z * uz;
     return t > -0.6 && t < L + 0.8 && Math.abs(v.x * uz - v.z * ux) < larg && Math.abs(e.location.y - (a.y + (w.y * Math.max(0, Math.min(L, t))) / L)) < 2.5;
@@ -197,7 +197,7 @@ def({
           const meio = chao(dim, em(de, (ate.x - de.x) / 2, 0, (ate.z - de.z) / 2));
           vfx(dim, "risco_sangue", up(meio, 1.05), lado(sentido, 1), { rola: rola / 6, tam: 0.95 });
           vfx(dim, "corte_aco", up(meio, 1.05), sentido, { rola, tam: 1.15 });
-          naLinha(dim, a, b, 1.7).forEach((e, i) => {
+          naLinha(dim, a, b, 1.7, p).forEach((e, i) => {
             if (!bate(e, d, 22)) return;
             // poucos riscos, mesmo numa multidão
             if (i < 3) vfx(dim, "fio_aco", peito(e), sentido, { rola: -rola * 2, tam: 0.8 });
@@ -319,7 +319,7 @@ def({
       flash(dim, up(c, 1.1), 13, 3);
       sound(dim, "random.explode", c, 0.4, 1.7);
       sound(dim, "random.anvil_land", c, 0.5, 1.5);
-      for (const e of enemiesNear(dim, c, 2.6)) {
+      for (const e of enemiesNear(dim, c, 2.6, p)) {
         if (!bate(e, d, 28, true)) continue;
         jorro(e, SANGUE, 22);
       }
@@ -431,7 +431,7 @@ def({
           const q = volta ? entre(fim, mira(p, dir), (k - 6) / 7) : entre(o, fim, k / 6);
           leva(v, q);
           const ja = feitos[volta ? 1 : 0];
-          for (const e of naLinha(dim, up(ant, -1.2), up(q, -1.2), 1.6)) {
+          for (const e of naLinha(dim, up(ant, -1.2), up(q, -1.2), 1.6, p)) {
             if (ja.has(e.id)) continue;
             ja.add(e.id);
             if (!bate(e, d, 16)) continue;
@@ -591,7 +591,7 @@ def({
             }
             const prox =
               foram.size < 4
-                ? enemiesNear(dim, ultimo, 8)
+                ? enemiesNear(dim, ultimo, 8, p)
                     .filter((o) => !foram.has(o.id))
                     .sort((a, b) => distXZ(a.location, ultimo) - distXZ(b.location, ultimo))[0]
                 : undefined;
@@ -720,7 +720,7 @@ propria("coroa_inteira", "Coroa Inteira", "Dois cortes com a lâmina quebrada. N
     flash(dim, frente(p.location, dir, 4, 1), 15, 5);
     sound(dim, "mace.heavy_smash_ground", p.location, 0.9, 1.1);
     sound(dim, "random.glass", p.location, 1, 0.6);
-    for (const e of naLinha(dim, p.location, fim, 2.1)) {
+    for (const e of naLinha(dim, p.location, fim, 2.1, p)) {
       if (!bate(e, d, 55, true)) continue;
       jorro(e, CIANO, 28);
       system.run(() => living(e) && !pesado(e) && empurra(e, dir, 0.7, 0.35));
@@ -738,7 +738,7 @@ propria("corvo_volta", "Asa do Corvo", "Arremessa a machadinha, que vira um corv
     const { dir, alvo } = rumo(p);
     const o = mira(p, dir);
     const dist = (e: Entity) => (e.id === alvo?.id ? -1 : distXZ(e.location, p.location));
-    const L = enemiesNear(dim, p.location, 16)
+    const L = enemiesNear(dim, p.location, 16, p)
       .filter((e) => Math.abs(e.location.y - p.location.y) < 8)
       .sort((a, b) => dist(a) - dist(b))
       .slice(0, 5);

@@ -287,7 +287,10 @@ const NEVER_HIT = new Set([
   "minecraft:armor_stand",
   "minecraft:npc",
 ]);
-export function isTarget(e: Entity): boolean {
+/** jogador como alvo: combat/pvp.ts preenche com podeFerir. Sem dono, jogador nunca é alvo */
+export const alvoJogador = { f: (_dono: Entity, _alvo: Entity): boolean => false };
+export function isTarget(e: Entity, dono?: Entity): boolean {
+  if (alive(e) && e.typeId === "minecraft:player") return !!dono && alvoJogador.f(dono, e);
   if (isEnemy(e)) return true;
   if (!alive(e) || e.typeId === "minecraft:player" || NEVER_HIT.has(e.typeId) || e.typeId.startsWith("fendas:npc")) return false;
   try {
@@ -302,8 +305,9 @@ export function isTarget(e: Entity): boolean {
   return true;
 }
 
-export function enemiesNear(dim: Dimension, loc: Vector3, r: number): Entity[] {
-  return dim.getEntities({ location: loc, maxDistance: r }).filter(isTarget);
+/** passe `dono` quando quem lança é um jogador: só assim outros jogadores (e nunca ele) entram na lista */
+export function enemiesNear(dim: Dimension, loc: Vector3, r: number, dono?: Entity): Entity[] {
+  return dim.getEntities({ location: loc, maxDistance: r }).filter((e) => isTarget(e, dono));
 }
 export function playersNear(dim: Dimension, loc: Vector3, r: number): Player[] {
   return dim.getPlayers({ location: loc, maxDistance: r });

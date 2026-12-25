@@ -16,6 +16,7 @@ import { speedTrail } from "../combat/trails";
 import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, health, living, mul, norm, now, sound, sub, up } from "../core/util";
 import { vfx } from "../core/vfx";
+import { efeitoHostil } from "../combat/pvp";
 
 const SANGUE: RGBA = [1, 0.26, 0.24, 1];
 const BRASA: RGBA = [1, 0.62, 0.22, 1];
@@ -40,7 +41,7 @@ const leva = (v: Entity | undefined, q: Vector3, yaw?: number) => {
 };
 const prende = (e: Entity, ticks: number) => {
   try {
-    e.addEffect("slowness", ticks, { amplifier: 6, showParticles: false });
+    efeitoHostil(e, "slowness", ticks, { amplifier: 6, showParticles: false });
     e.clearVelocity();
   } catch {}
 };
@@ -77,7 +78,7 @@ def("jardim_suplicante", "Jardim Suplicante", "Crava a espada, e um roseiral pre
     for (let k = 3; k <= 21; k += 4)
       depois(p, k, () => {
         sound(dim, "block.sweet_berry_bush.hurt", c, 0.7, 0.8 + k * 0.01);
-        for (const e of enemiesNear(dim, c, 4)) {
+        for (const e of enemiesNear(dim, c, 4, p)) {
           if (!bate(e, d * 0.11, 5)) continue;
           system.run(() => living(e) && prende(e, 10));
           fx(dim, "fendas:burst", peito(e), { color: SANGUE, count: 5, speed: 3, size: 0.07 });
@@ -90,7 +91,7 @@ def("jardim_suplicante", "Jardim Suplicante", "Crava a espada, e um roseiral pre
       flash(dim, up(c, 1), 13, 5);
       sound(dim, "mob.warden.heartbeat", c, 1, 0.8);
       let n = 0;
-      for (const e of enemiesNear(dim, c, 4.2)) {
+      for (const e of enemiesNear(dim, c, 4.2, p)) {
         if (!bate(e, d * 0.6, 26)) continue;
         n++;
         jorro(e, SANGUE, 20);
@@ -145,7 +146,7 @@ def("bafo_fornalha", "Bafo da Fornalha", "O machado abre a boca e sopra fogo por
     fx(dim, "fendas:burst", up(c, 1), { color: BRASA, count: 40, speed: 9, size: 0.12 });
     flash(dim, up(c, 1), 15, 6);
     sound(dim, "random.explode", c, 0.9, 0.9);
-    for (const e of enemiesNear(dim, c, 3.2)) if (bate(e, d * 0.6, 30)) system.run(() => living(e) && empurra(e, norm(sub(e.location, p.location)), 0.8, 0.4));
+    for (const e of enemiesNear(dim, c, 3.2, p)) if (bate(e, d * 0.6, 30)) system.run(() => living(e) && empurra(e, norm(sub(e.location, p.location)), 0.8, 0.4));
   });
 });
 
@@ -176,7 +177,7 @@ def("mil_reflexos", "Mil Reflexos", "Seis cacos cercam o alvo e atacam um a um, 
         vfx(dim, "punhal", em(o, para.x, 1.1, para.z), para, { tam: 0.8 });
         fx(dim, "fendas:twinkle", up(o, 1.2), { color: ESPELHO, count: 5, size: 0.14, life: 0.5, radius: 0.5 });
         sound(dim, "random.glass", o, 0.5, 1.4 + i * 0.1);
-        for (const e of enemiesNear(dim, c, 2.3)) if (bate(e, d * 0.11, 4)) system.run(() => living(e) && prende(e, 6));
+        for (const e of enemiesNear(dim, c, 2.3, p)) if (bate(e, d * 0.11, 4)) system.run(() => living(e) && prende(e, 6));
       });
     }
   });
@@ -191,7 +192,7 @@ def("mil_reflexos", "Mil Reflexos", "Seis cacos cercam o alvo e atacam um a um, 
     for (let k = 1; k <= 6; k++)
       depois(p, k, () => {
         const w = sub(p.location, ant);
-        const perto = [0, 0.5, 1].flatMap((f) => enemiesNear(dim, em(ant, w.x * f, 0, w.z * f), 2.3));
+        const perto = [0, 0.5, 1].flatMap((f) => enemiesNear(dim, em(ant, w.x * f, 0, w.z * f), 2.3, p));
         ant = { ...p.location };
         if (k < 4 && distXZ(ant, de) < 5) salta(p, dir, 1.3, 0.02);
         for (const e of perto) {
@@ -227,7 +228,7 @@ def("ultima_nevasca", "Última Nevasca", "Dois giros espalham o inverno até 7 b
       fx(dim, "fendas:mist", up(c, 0.5), { color: [0.85, 0.96, 1, 0.4], count: 5, radius: r });
       fx(dim, "fendas:twinkle", up(c, 1.2), { color: GELO, count: 8, size: 0.13, life: 0.8, radius: r * 0.8 });
       sound(dim, "item.trident.throw", c, 0.7, 0.7 + k * 0.015);
-      for (const e of enemiesNear(dim, c, r)) {
+      for (const e of enemiesNear(dim, c, r, p)) {
         if (gelados.has(e.id) || !bate(e, d * 0.25, 10)) continue;
         gelados.set(e.id, e);
         system.run(() => living(e) && prende(e, 60));
@@ -275,11 +276,11 @@ def("mao_gigante", "Mão do Gigante", "Bate no chão e chama o dono do punho: a 
       flash(dim, up(c, 1), 13, 4);
       sound(dim, "mace.heavy_smash_ground", c, 1, 0.5);
       sound(dim, "random.explode", c, 0.6, 0.6);
-      for (const e of enemiesNear(dim, c, 3.1)) if (bate(e, d * 0.65, 50)) prende(e, 14);
+      for (const e of enemiesNear(dim, c, 3.1, p)) if (bate(e, d * 0.65, 50)) prende(e, 14);
     });
     depois(p, 20, () => {
       // a segunda mão procura quem ficou
-      const n = enemiesNear(dim, c, 5).sort((a, b) => distXZ(a.location, c) - distXZ(b.location, c))[0];
+      const n = enemiesNear(dim, c, 5, p).sort((a, b) => distXZ(a.location, c) - distXZ(b.location, c))[0];
       const q = chao(dim, n ? n.location : c);
       vfx(dim, "punho_sobe", q, dir, { tam: 1.1 });
       vfx(dim, "picos_terra", q, dir, { tam: 0.9 });
@@ -287,7 +288,7 @@ def("mao_gigante", "Mão do Gigante", "Bate no chão e chama o dono do punho: a 
       fx(dim, "fendas:shards", up(q, 0.4), { color: PEDRA, count: 34, speed: 8, size: 0.2 });
       sound(dim, "random.explode", q, 0.7, 0.8);
       sound(dim, "dig.deepslate", q, 1, 0.5);
-      for (const e of enemiesNear(dim, q, 2.8)) if (bate(e, d * 0.6, 40)) system.run(() => living(e) && empurra(e, Z, 0, 1.05));
+      for (const e of enemiesNear(dim, q, 2.8, p)) if (bate(e, d * 0.6, 40)) system.run(() => living(e) && empurra(e, Z, 0, 1.05));
     });
   });
 });
@@ -318,7 +319,7 @@ def("folego_dragao", "Fôlego do Último Dragão", "O crânio se solta da lança
       fx(dim, "fendas:embers", pos, { color: SANGUE, count: 5, radius: 1, size: 0.1 });
       if (k % 2) fx(dim, "fendas:flame", pos, { color: BRASA, size: 0.5, life: 0.4, speed: 0.4, radius: 0.7 });
       if (k % 3 === 0) flash(dim, pos, 12, 3);
-      for (const e of enemiesNear(dim, em(pos, 0, -1, 0), 2.2))
+      for (const e of enemiesNear(dim, em(pos, 0, -1, 0), 2.2, p))
         if (!boca.has(e.id) && bate(e, d * 0.4, 16)) {
           boca.set(e.id, e);
           jorro(e, SANGUE, 14);
@@ -339,7 +340,7 @@ def("folego_dragao", "Fôlego do Último Dragão", "O crânio se solta da lança
       fx(dim, "fendas:shards", c, { color: [0.93, 0.87, 0.74, 1], count: 30, speed: 8, size: 0.18 });
       flash(dim, c, 15, 6);
       sound(dim, "random.explode", c, 1, 0.8);
-      for (const e of enemiesNear(dim, em(pos, 0, -1, 0), 3.6)) if (bate(e, d * 0.75, 32, true)) system.run(() => living(e) && empurra(e, dir, 0.2, 0.6));
+      for (const e of enemiesNear(dim, em(pos, 0, -1, 0), 3.6, p)) if (bate(e, d * 0.75, 32, true)) system.run(() => living(e) && empurra(e, dir, 0.2, 0.6));
     };
     voa(1);
   });
@@ -369,7 +370,7 @@ def("abismo_sobe", "O Abismo Sobe", "Bate a haste no chão, e tentáculos agarra
     for (let k = 4; k <= 19; k += 5)
       depois(p, k, () => {
         sound(dim, "mob.squid.hurt", c, 0.7, 0.6);
-        for (const e of enemiesNear(dim, c, 4.1)) {
+        for (const e of enemiesNear(dim, c, 4.1, p)) {
           if (!bate(e, d * 0.11, 6)) continue;
           const w = sub(c, e.location), l = Math.hypot(w.x, w.z);
           system.run(() => {
@@ -388,7 +389,7 @@ def("abismo_sobe", "O Abismo Sobe", "Bate a haste no chão, e tentáculos agarra
       flash(dim, up(c, 1), 13, 5);
       sound(dim, "random.splash", c, 1, 0.6);
       sound(dim, "item.trident.riptide_3", c, 0.9, 0.8);
-      for (const e of enemiesNear(dim, c, 3.6)) if (bate(e, d * 0.65, 26)) system.run(() => living(e) && empurra(e, Z, 0, 1));
+      for (const e of enemiesNear(dim, c, 3.6, p)) if (bate(e, d * 0.65, 26)) system.run(() => living(e) && empurra(e, Z, 0, 1));
     });
   });
 });
@@ -417,7 +418,7 @@ def("revoada", "Revoada do Crepúsculo", "Atira para o céu, e a asa se desfaz e
       const pos = em(p.location, Math.cos(a) * 0.8, 2.7, Math.sin(a) * 0.8);
       const v = vfx(dim, "passaro", pos, dir, { tam: 0.95 });
       // sobem abertos e só depois caçam; cada um mira o seu
-      const alvos = enemiesNear(dim, p.location, 16).filter(living).sort((x, y) => distXZ(x.location, p.location) - distXZ(y.location, p.location));
+      const alvos = enemiesNear(dim, p.location, 16, p).filter(living).sort((x, y) => distXZ(x.location, p.location) - distXZ(y.location, p.location));
       const alvo = alvos.length ? alvos[i % Math.min(alvos.length, 9)] : undefined;
       let vel: Vector3 = { x: Math.cos(a) * 0.55, y: 0.42, z: Math.sin(a) * 0.55 }, q = pos;
       const voa = (k: number) => {
@@ -427,7 +428,7 @@ def("revoada", "Revoada do Crepúsculo", "Atira para o céu, e a asa se desfaz e
         q = em(q, vel.x, vel.y, vel.z);
         leva(v, q, (Math.atan2(-vel.x, vel.z) * 180) / Math.PI);
         if (k % 2) fx(dim, "fendas:mote", q, { color: CREPUSCULO, count: 1, size: 0.09, life: 0.5, speed: 0.1 });
-        const pego = enemiesNear(dim, em(q, 0, -0.9, 0), 1.3).find(living);
+        const pego = enemiesNear(dim, em(q, 0, -0.9, 0), 1.3, p).find(living);
         if (!pego && k < 44) return depois(p, 1, () => voa(k + 1));
         tira(v);
         fx(dim, "fendas:burst", q, { color: CREPUSCULO, count: 16, speed: 5, size: 0.09 });
@@ -465,7 +466,7 @@ def("tocata", "Tocata", "Cinco acordes de luz, cada um atravessando tudo à fren
       sound(dim, "note.didgeridoo", p.location, 1, NOTAS[i] * 0.75);
       if (fim) for (const n of [1.5, 2]) sound(dim, "note.flute", p.location, 1, n);
       sound(dim, "beacon.power", boca, 0.35, 1.2 + i * 0.1);
-      for (const e of enemiesAlong(dim, olho, dir, L, fim ? 1.7 : 1)) {
+      for (const e of enemiesAlong(dim, olho, dir, L, fim ? 1.7 : 1, p)) {
         if (!bate(e, d * (fim ? 0.6 : 0.15), fim ? 30 : 7)) continue;
         jorro(e, OURO, fim ? 22 : 8);
         if (fim) system.run(() => living(e) && empurra(e, dir, 1.3, 0.35));
