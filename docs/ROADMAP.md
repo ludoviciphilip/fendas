@@ -304,6 +304,23 @@ Versão só de magia, depois do combate e antes do Arquipélago, que já nasce p
 ## Alquimia (versão menor, entre a 0.15 e a 0.16; número a definir)
 Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, óleos, frascos e poções de bruxa. Detalhes em `docs/MAGIA.md`.
 
+## Fila da 0.15: um ponto por subversão (pedido do Luis em 2026-12-25)
+| Versão | Ponto |
+|---|---|
+| 0.15.6 | Jatos presos ao corpo, avisos longos em linhas, maestria, parry de mago e magias combinadas |
+| 0.15.7 | Sete armaduras de mago, com 20 visuais |
+| 0.15.8 | Duelo de feixes |
+| 0.15.9 | Artefatos flutuantes: Fogo, Gelo, Raio e Sombra |
+| 0.15.10 | Varinhas |
+| 0.15.11 | Vassouras |
+| 0.15.12 | Academia de magia |
+| 0.15.13 | Casa de bruxa e coven |
+| 0.15.14 | Casa alquímica e círculo druida |
+| 0.15.15 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
+| 0.15.16 | Grimório, fases da lua e lugares de poder |
+
+A ordem pode mudar se um ponto depender de aprovação de desenho.
+
 ## Criação de magias e magia proibida (depois da Alquimia; número a definir)
 Aprovadas pelo Luis em 2026-12-25; criar a própria magia é a ideia que mais o fascinou. Detalhes em `docs/MAGIA.md`.
 

@@ -463,3 +463,12 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 - [ ] Descanso e comida no survival: velocidade e gasto de fome; comida durante o Rei Sitiado.
 - [ ] Rei Sitiado de novo com a vida cheia: quantos golpes aguenta com ferro e com diamante.
 - [ ] Morrer para o Rei Sitiado no castelo: ele some e reaparece com a vida cheia quando alguém volta à arena.
+
+## 0.15.6 (só valem depois de publicada)
+- [ ] Rajada de Fogo, Jato Glacial, Corrente de Raios e Maré andando, correndo e girando a câmera: o jato sai do corpo e não fica para trás. Usar uma câmera do Fendas; na câmera padrão continua o jeito antigo.
+- [ ] Os quatro jatos olhando para cima e para baixo, e com a mira travada.
+- [ ] Vencer uma área: o aviso de que ela poderá ser refeita aparece inteiro, em linhas.
+- [ ] Parry de mago: erguer Barreira Arcana, Juramento da Luz, Bolha ou Escudo da Fé logo antes do golpe. O tempo está justo?
+- [ ] Maestria: a janela, a subida de nível e a escolha de caminho no nível 5.
+- [ ] Magias combinadas, com outra pessoa: as seis.
+
