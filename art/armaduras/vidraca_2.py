@@ -34,11 +34,11 @@ def monta(A):
     c, p = A.caixa, A.par
 
     # ---- elmo: cela de pedra com o vão em forma de capuz, tampa, tira da testa e a rosácea
-    cela = desenho(["llllllllllllllllll", "pppppppppppppppppp", "ppppppppppppppppp.", "pppp kkkkkkkk pppp", "ppp kkkkkkkkkk ppp",
-                    "ppp kkkkkkkkkk ppp", "ppp kkkkkkkkkk ppp", "ppp kkkkkkkkkk ppp", "ppp kkkkkkkkkk ppp", "ppp kkkkkkkkkk ppp",
-                    "ppp kkkkkkkkkk ppp", "pppp kkkkkkkk pppp", "ppppp kkkkkk ppppp", "pppppp kkkk pppppp", "ppppppp kk ppppppp",
+    cela = desenho(["llllllllllllllllll", "pppppppppppppppppp", "ppppppppppppppppp.", "ppppbkkkkkkkkbpppp", "pppbkkkkkkkkkkbppp",
+                    "pppbkkkkkkkkkkbppp", "pppbkkkkkkkkkkbppp", "pppbkkkkkkkkkkbppp", "pppbkkkkkkkkkkbppp", "pppbkkkkkkkkkkbppp",
+                    "pppbkkkkkkkkkkbppp", "ppppbkkkkkkkkbpppp", "pppppbkkkkkkbppppp", "ppppppbkkkkbpppppp", "pppppppbkkbppppppp",
                     "pppppppppppppppppp", "dddddddddddddddddd"],
-                   {"l": PC, "p": P, "k": VAO, "d": P2, " ": "2a2723"}, base=liso(P))
+                   {"l": PC, "p": P, "k": VAO, "d": P2, "b": "2a2723"}, base=liso(P))
     c("elmo", "head", (-4.6, 23.7, -5.0), (4.6, 32.4, 4.8), por(pedra(2), north=cela))
     c("elmo", "head", (-5.1, 31.9, -5.4), (5.1, 33.0, 5.1), lavrada(1))
     c("elmo", "head", (-4.0, 32.9, -4.4), (4.0, 34.0, 4.0), pedra(5))
