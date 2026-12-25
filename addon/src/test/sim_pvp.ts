@@ -1,5 +1,5 @@
 /** PvP entre jogadores (combat/pvp.ts). scriptevent fendas:simpvp (SÓ no mundo de teste) */
-import { Entity, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
+import { Entity, EntityHurtAfterEvent, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import type { SimulatedPlayer } from "@minecraft/server-gametest";
 import { abreNevoa, nevoaTeste, vigiaArena } from "../boss/nevoa";
 import { ABILITIES } from "../classes/abilities";
@@ -17,7 +17,7 @@ import { palco, wait } from "./sim_poderes_shadar";
 
 async function run() {
   const padraoDosTestes = pvpGanchos.padrao;
-  let ouve: ((ev: never) => void) | undefined;
+  let ouve: ((ev: EntityHurtAfterEvent) => void) | undefined;
   await palco("pvp", "herdeiro", 10700, async (T) => {
     const { check, p, s, amigo, C } = T;
     const q = amigo.p;
@@ -49,7 +49,7 @@ async function run() {
     ouve = world.afterEvents.entityHurt.subscribe((ev) => {
       const de = ev.damageSource.damagingEntity;
       if (de && ev.hurtEntity.typeId === "minecraft:player") golpes.push({ em: ev.hurtEntity.id, de: de.id, dano: ev.damage });
-    }) as never;
+    });
     const noOutro = () => golpes.filter((g) => g.em === q.id && g.de === p.id);
     const emMim = () => golpes.filter((g) => g.em === p.id);
 
