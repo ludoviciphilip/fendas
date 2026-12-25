@@ -149,4 +149,8 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - Golpe que tira vida cancela. Dano parado (fogo no corpo, veneno, fome) não cancela, e golpe absorvido por barreira também não.
 - Cancelada não gasta mana; espera 1 s para tentar de novo.
 - Contínua de ataque também para com golpe; voo, ponte e flutuar não.
+- **Florescer** cresce COMPLETAMENTE; a recarga cai (e cairá muito mais com a maestria). Recarga adotada por ora: 1 minuto.
+- Familiares: nascem enterrados (0.15.4), a Gralha não pousa, e os inimigos precisam atacar o lobo de verdade.
+- Aprovados no teste: ilusão, adivinhação, poções, olhos e marcas, espada e enxada em terceira pessoa.
+- Pedido: um comando que agilize os testes que faltam (`/fendas:teste`).
 

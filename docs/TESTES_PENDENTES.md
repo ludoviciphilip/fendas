@@ -53,8 +53,8 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 
 ## 0g. 0.14.1: correções do primeiro teste (24/12)
 - [x] (Luis, 24/12: "ACHEI MUITO FODA O CRIADOR") Criador e a câmera girando no fim.
-- [ ] Olhos e marcas aparecem no rosto (estavam cobertos pela pele).
-- [ ] Espada na mão ao sair do criador, e enxada: seguem o braço no golpe?
+- [x] Olhos e marcas aparecem no rosto (estavam cobertos pela pele).
+- [x] Espada na mão ao sair do criador, e enxada: seguem o braço no golpe?
 - [ ] Fera: anda, corre e golpeia com animação? As outras formas inteiras (raposa, pele-mãe, fortaleza) também?
 - [ ] Névoa em SOBREVIVÊNCIA: fecha no Capitão, na Clériga e no Rei? No criativo ela só aparece, sem trancar.
 - [ ] `/fendas:novo` recomeça o personagem desde a escolha do povo.
