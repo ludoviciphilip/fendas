@@ -62,6 +62,23 @@ class Modelo:
         giro = (math.degrees(-math.asin(max(-1, min(1, d[2])))), 0, math.degrees(math.atan2(-d[0], d[1])))
         self.cx(osso, (p0 + p1) / 2, (larg, L + sobra, prof), tinta, giro)
 
+    def mundo(self, fn):
+        """pinta a última caixa pela posição de cada texel: fn(face, ponto (x,y,z) no modelo) -> cor | (cor, True) | None"""
+        c = self.caixas[-1]
+
+        def p(f, u, v, W, H):
+            (x0, y0, z0), (x1, y1, z1) = c["de"], c["ate"]
+            s, t = (u + .5) / W, (v + .5) / H
+            if f in ("north", "south"):
+                q = (x1 - s * (x1 - x0) if f == "north" else x0 + s * (x1 - x0), y1 - t * (y1 - y0), z0 if f == "north" else z1)
+            elif f in ("east", "west"):
+                q = (x1 if f == "east" else x0, y1 - t * (y1 - y0), z1 - s * (z1 - z0) if f == "east" else z0 + s * (z1 - z0))
+            else:
+                q = (x0 + s * (x1 - x0), y1 if f == "up" else y0, z1 - t * (z1 - z0) if f == "up" else z0 + t * (z1 - z0))
+            R, pv = _local(c)
+            return fn(f, R @ (np.array(q) - pv) + pv)
+        c["tinta"] = p
+
     def forma(self, clipes, escala=1.0):
         """`escala` encolhe o modelo inteiro (caixas, pivôs e deslocamentos dos clipes) em torno de (0,0,0)"""
         if escala != 1.0:
@@ -334,8 +351,8 @@ def folhas(ident, saida, sufixo=""):
         pose = pose_em(clipe, 0 if forma == "repouso" else .15)
         conc = Image.open(saida / f"{ident}_{forma}_concept.png").convert("RGB")
         k = min(340 / conc.width, 440 / conc.height); conc = conc.resize((int(conc.width * k), int(conc.height * k)), Image.NEAREST)
-        inc = 24 if forma == "ataque" else 20
-        yaws = [(35, inc), (0, 8), (90, 8), (180, 8)]
+        inc = -24 if forma == "ataque" else -20          # negativo = câmera de cima, como no concept
+        yaws = [(35, inc), (0, -8), (90, -8), (180, -8)]
         S = Image.new("RGB", (1560, 460), (128, 128, 128)); S.paste(conc, (0, (460 - conc.height) // 2))
         centro, esc = quadro(d, [pose], yaws, 304, 450)
         dr = ImageDraw.Draw(S)
@@ -346,10 +363,10 @@ def folhas(ident, saida, sufixo=""):
         if forma == "ataque":
             poses = [pose_em(clipe, t) for t in TEMPOS_TIRA]
             yaw = getattr(m, "YAW_TIRA", 65)
-            centro, esc = quadro(d, poses, [(yaw, 18)], 310, 420)
+            centro, esc = quadro(d, poses, [(yaw, -18)], 310, 420)
             S = Image.new("RGB", (1550, 420), (128, 128, 128)); dr = ImageDraw.Draw(S)
             for n, (t, p) in enumerate(zip(TEMPOS_TIRA, poses)):
-                S.paste(pinta(d, cor, luz, uv, p, yaw, 18, centro, esc, 310, 420), (n * 310, 0))
+                S.paste(pinta(d, cor, luz, uv, p, yaw, -18, centro, esc, 310, 420), (n * 310, 0))
                 dr.text((n * 310 + 8, 4), f"{t:.2f} s", fill=(0, 0, 0)); dr.line((n * 310, 0, n * 310, 420), fill=(90, 90, 90))
             S.save(saida / f"{ident}_tira{sufixo}.png")
 
