@@ -24,13 +24,42 @@ VANILLA = {"root": (None, [0, 0, 0]), "waist": ("root", [0, 12, 0]), "body": ("w
 R = lambda r: rm(-r[0], r[1], -r[2])
 
 
+def ternario(s):
+    """`a ? b : c` do Molang -> expressão do Python, inclusive aninhado e dentro de parênteses"""
+    r, i = "", 0
+    while i < len(s):                      # primeiro o que está entre parênteses
+        if s[i] == "(":
+            n, j = 1, i + 1
+            while n: n += {"(": 1, ")": -1}.get(s[j], 0); j += 1
+            r += "(" + ", ".join(ternario(x) for x in separa(s[i + 1:j - 1], ",")) + ")"; i = j
+        else: r += s[i]; i += 1
+    corte = separa(r, "?", 1)
+    if len(corte) == 1: return r
+    resto, n, f = corte[1], 0, 0
+    for k, ch in enumerate(resto):
+        if ch in "()": f += 1 if ch == "(" else -1
+        elif f == 0 and ch == "?": n += 1
+        elif f == 0 and ch == ":":
+            if n == 0: return f"(({ternario(resto[:k])}) if ({corte[0]}) else ({ternario(resto[k + 1:])}))"
+            n -= 1
+    raise ValueError(s)
+
+
+def separa(s, sinal, vezes=99):
+    """corta em `sinal` só fora de parênteses"""
+    out, f, a = [], 0, 0
+    for k, ch in enumerate(s):
+        if ch in "()": f += 1 if ch == "(" else -1
+        elif ch == sinal and f == 0 and len(out) < vezes: out.append(s[a:k]); a = k + 1
+    return out + [s[a:]]
+
+
 def molang(e, v):
     """valor de um canal; só o que os attachables e os clipes do projeto usam. O que não se conhece vale 0"""
     if isinstance(e, (int, float)): return float(e)
     s = str(e).strip().rstrip(";")
     s = re.sub(r"(\w+\.\w+) \?\? ([-\d.]+)", lambda m: str(v.get(m[1], float(m[2]))), s)
-    m = re.fullmatch(r"(.+?) \? (.+?) : (.+)", s)
-    if m: return molang(m[2], v) if molang(m[1], v) else molang(m[3], v)
+    s = ternario(s).strip()
     s = s.replace("&&", " and ").replace("||", " or ")
     s = re.sub(r"!(?!=)", " not ", s)
     s = re.sub(r"(?<![\w.])(v|c|q)\.", lambda m: {"v": "variable.", "c": "context.", "q": "query."}[m[1]], s)
