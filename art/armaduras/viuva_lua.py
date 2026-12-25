@@ -1,7 +1,8 @@
 """Viúva da Lua: capuz fechado com o rosto no breu, gola alta de beiras de prata, ombreiras em meia-lua, manto preto
 fendido em prata até o pé e capa de céu estrelado. O céu (`ceu`) também serve à Rainha e ao Astrônomo."""
 from kit import *
-from viuva_lua_f import preto, prata_solida, mundo, trilho, descola, PR, PRE, PRC, N, N2, NC, NL
+import math
+from viuva_lua_f import preto, prata_solida, mundo, trilho, descola, lados, PR, PRE, PRC, N, N2, NC, NL
 
 ARD, ARDE, ARDC, BREU = "333741", "252831", "434855", "040305"    # ardósia do capuz e da gola
 
@@ -26,6 +27,22 @@ def ceu(meia, y0, y1, sem=0, fundo=("070a18", "10162e", "1d2545"), passo=1.0, po
         if acaso("es2", sem, u // 2, v // 2) > .955 - .05 * d: return hexc("46557f")
         if abs(x) > h - .5: return tom(base, .12)
         return base
+    return t
+
+
+def ceu_lado(z0, atras, y0, y1, sem=0, fundo=("070a18", "10162e", "1d2545")):
+    """o mesmo céu nas dobras laterais da capa (para `lados`): de `z0` até o pano de trás, `atras(y)`"""
+    a, b, c = map(hexc, fundo)
+    def t(z, y):
+        zb = atras(y)
+        if not z0 <= z <= zb + .3 or y < y0 + (0, .9, .3, 1.3)[int(z * 2 + 40) % 4]: return None
+        d = 1 - (y - y0) / (y1 - y0)
+        base = a if d < .3 else b if d < .65 else c
+        r = acaso("dl", sem, int(z * 2 + 40), int(y * 2))
+        if r > .985: return (hexc("eef4ff"), True)
+        if r > .94: return hexc("7f93bd")
+        if z < z0 + .5: return tom(base, .12)
+        return tom(base, -.12) if int(z * 2 + 40) % 5 == 0 else base
     return t
 
 
@@ -111,7 +128,10 @@ def monta(A):
     p("peito", "rightArm", (-9.2, 17.7, -1.0), (-8.3, 19.3, 1.0), prata_solida)
     # capa de céu estrelado
     meia = lambda y: 5.6 + 5.0 * min(1, max(0, (23 - y) / 21))
-    c("peito", "capa", (-10.6, .9, 5.9), (10.6, 26.0, 6.25), ceu(meia, .9, 26.0, 3), [9, 0, 0], [0, 26.0, 5.9])
+    c("peito", "capa", (-10.6, .9, 5.9), (10.6, 26.0, 6.5), ceu(meia, .9, 26.0, 3), [6, 0, 0], [0, 26.0, 5.9])
+    # duas dobras voltadas para a frente, com o mesmo céu: a capa deixa de ser uma placa
+    atras = lambda y: 6.2 + (26.0 - y) * math.tan(math.radians(6))
+    lados(A, "peito", "capa", 6.0, 10.3, 1.0, 21.0, 2.4, 9.6, ceu_lado(2.8, atras, 1.0, 21.0, 3))
     p("peito", "capa", (-5.6, 22.6, 2.55), (-3.8, 24.6, 5.9), liso("10162e"))
 
     # ---- calça: forro e o manto até o pé, em três alturas
