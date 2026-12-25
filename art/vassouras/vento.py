@@ -25,59 +25,62 @@ def talhado(a="6b4a34", semente=0):
 
 
 def olho(f, u, v, W, H):
-    """olho âmbar pequeno, com pupila e pálpebra escura"""
-    if v == 0 or v == H - 1: return VINCO
-    if u == W // 2: return hexc("140c06")
-    return (hexc("ffc040" if u < W // 2 else "e08a18"), True)
+    """olho âmbar grande: o âmbar enche o aro, pupila em fenda e um ponto de luz"""
+    if f not in ("east", "west") or u in (0, W - 1) or v in (0, H - 1): return VINCO
+    k = u if f == "west" else W - 1 - u
+    if (k, v) == (1, 1): return (hexc("fff6cc"), True)
+    if k == W // 2 and v == H // 2: return hexc("140c06")
+    return (hexc("ffd050" if v < H * .55 else "f09a20"), True)
 
 
 def pena(semente, clara=False):
-    """pena larga: raque clara no meio, barbas em dois tons, borda escura e ponta recortada"""
+    """pena larga de ponta chanfrada: raque clara no meio, barbas em dois tons e borda escura.
+    `em_pe` diz se as faces largas são as dos lados (leque vertical) ou topo e fundo."""
     tons = ("5a3e2c", "6c4c36", "7e5c42") if clara else ("3e2a20", "4e3628", "614434")
     a, b, c = (hexc(t) for t in tons)
 
-    def fn(f, t, s, u, v, W, H):
-        largura = min(1.0, .5 + 1.6 * t) * (1.0 if t < .72 else max(.42, 1 - (t - .72) / .34))
-        if f in ("up", "down"):
-            if abs(s) > largura + .06: return None
-            if abs(s) > largura - .34 and t > .08: col = tom(a, -.4)
-            elif abs(s) < .26 and t < .86: col = hexc("a07a58" if clara else "8a684a")
-            else: col = c if int(t * 9 - abs(s) * 2.2 + semente) % 3 == 0 else b
+    def fn(f, t, s, em_pe, u, v, W, H):
+        largura = min(1.0, .55 + 1.5 * t) - max(0.0, t - .76) / .24 * .6
+        if f in (("east", "west") if em_pe else ("up", "down")):
+            if abs(s) > largura + .04: return None
+            if abs(s) > largura - .22 and t > .08 or t > .95: col = tom(a, -.3)
+            elif abs(s) < .2 and t < .84: col = hexc("a07a58" if clara else "8a684a")
+            else: col = c if int(t * 8 - abs(s) * 2.2 + semente) % 3 == 0 else b
             return tom(col, -.2) if f == "down" else col
-        if t > .74: return None
-        return tom(b, -.2)
+        if f == "south": return tom(a, -.3) if abs(s) <= .4 else None
+        return None if t > .76 else tom(a, -.3)
     return fn
 
 
-SOBE = 6          # o leque inteiro arrebitado, como no concept
+SOBE = 3          # o leque inteiro um pouco arrebitado, como no concept
 
 
 def modelo():
     m = Vassoura()
     m.osso("cabo", pivo=(0, 6, 0))
-    # pescoço com duas dobras, descendo para a cabeça
-    pts = [(0, 4.3, -11.2), (0, 4.6, -8.8), (0, 6.3, -6.4), (0, 5.8, -2.0), (0, 5.8, 3.0), (0, 6.0, 7.2)]
-    m.cadeia("cabo", pts, [2.2, 2.0, 2.6, 2.5, 2.4], MADEIRA, sobra=.9)
-    m.barra("cabo", (0, 5.6, -10.8), (0, 5.8, -8.6), 1.3, 1.0, CLARA, .4)                 # penugem do pescoço
+    # corpo do cabo e pescoço em três gomos que descem para a frente, cada um com sua gola de penas
+    m.cadeia("cabo", [(0, 5.9, -4.6), (0, 5.8, -2.0), (0, 5.8, 3.0), (0, 6.0, 7.2)], [2.6, 2.5, 2.4], MADEIRA, sobra=.9)
+    m.cadeia("cabo", [(0, 6.7, -4.7), (0, 6.3, -7.3), (0, 5.3, -9.8), (0, 4.4, -12.6)], [2.2, 1.95, 1.75], MADEIRA, sobra=.45)
+    for y, z, lg, tn in ((6.5, -6.2, 2.45, "7c5a40"), (5.8, -8.6, 2.2, "75523a"), (4.95, -11.0, 2.0, "7c5a40")):
+        m.cx("cabo", (0, y, z), (lg, lg, .7), veio(tn, "8a6444", semente=5), (-19, 0, 0))
 
-    # cabeça: comprida e chata, abaixo da sela, com o bico à frente
-    m.osso("cabeca", "cabo", (0, 4.4, -10.8))
-    m.lim("cabeca", (-2.25, 2.7, -14.8), (2.25, 6.2, -10.8), talhado("77543a", 1))
-    m.lim("cabeca", (-1.8, 5.9, -14.4), (1.8, 6.9, -11.4), talhado("8a6444", 2))         # testa
+    # cabeça: comprida e chata, abaixo da sela, olho grande sob uma sobrancelha pesada
+    m.osso("cabeca", "cabo", (0, 4.4, -12.2))
+    m.lim("cabeca", (-2.25, 2.5, -16.0), (2.25, 6.1, -12.0), talhado("77543a", 1))
+    m.lim("cabeca", (-1.8, 5.9, -15.4), (1.8, 7.0, -12.4), talhado("8a6444", 2))         # testa
     for x in (-1, 1):
-        a, b = sorted((x * 1.6, x * 2.65))
-        m.lim("cabeca", (a, 5.5, -15.0), (b, 6.3, -12.5), MADEIRA)                         # sobrancelha
-        c, d = sorted((x * 2.2, x * 2.45))
-        m.lim("cabeca", (c, 3.8, -14.2), (d, 5.3, -12.7), olho)
-        e, f_ = sorted((x * 1.5, x * 2.55))
-        m.lim("cabeca", (e, 2.3, -12.4), (f_, 4.0, -10.2), CLARA)                         # tufo da bochecha
-    m.lim("cabeca", (-1.4, 3.1, -16.9), (1.4, 5.0, -14.7), BICO)
-    m.lim("cabeca", (-1.05, 4.85, -16.3), (1.05, 5.5, -14.75), BICO)
-    m.lim("cabeca", (-.95, 1.7, -17.6), (.95, 4.2, -16.6), BICO)                          # gancho
-    m.lim("cabeca", (-.65, 1.0, -17.2), (.65, 1.8, -16.4), PONTA_BICO)
-    m.lim("cabeca", (-.9, 1.9, -16.1), (.9, 2.8, -14.3), PONTA_BICO)                      # mandíbula
+        c, d = sorted((x * 2.15, x * 2.5))
+        m.lim("cabeca", (c, 2.9, -15.9), (d, 5.6, -13.2), olho)
+        m.cx("cabeca", (x * 2.35, 5.95, -14.5), (1.3, 1.25, 4.2), ESCURA, (-13, 0, 0))     # sobrancelha caída para o bico
+        e, f_ = sorted((x * 1.5, x * 2.6))
+        m.lim("cabeca", (e, 2.3, -13.0), (f_, 3.3, -11.4), CLARA)                         # tufo da bochecha
+    m.lim("cabeca", (-1.4, 2.9, -18.0), (1.4, 4.9, -15.9), BICO)
+    m.lim("cabeca", (-1.05, 4.75, -17.4), (1.05, 5.4, -15.95), BICO)
+    m.lim("cabeca", (-.95, 1.5, -18.7), (.95, 4.0, -17.7), BICO)                          # gancho
+    m.lim("cabeca", (-.65, .8, -18.3), (.65, 1.6, -17.5), PONTA_BICO)
+    m.lim("cabeca", (-.9, 1.7, -17.3), (.9, 2.6, -15.6), PONTA_BICO)                      # mandíbula
     # topete: três penas viradas para trás
-    for x, y, z, comp, sobe in ((0, 6.5, -12.9, 3.4, 24), (-1.6, 5.9, -12.4, 3.4, 14), (1.6, 5.9, -12.4, 3.4, 14)):
+    for x, y, z, comp, sobe in ((0, 6.7, -14.0, 3.4, 26), (-1.6, 5.9, -13.4, 3.4, 16), (1.6, 5.9, -13.4, 3.4, 16)):
         m.cx("cabeca", (x, y, z + comp / 2), (1.5, .9, comp), CLARA, (sobe, -x * 7, 0), (x, y, z))
 
     # sela talhada
@@ -104,7 +107,7 @@ def modelo():
             c = m.caixas[-1]
             fn = pena(i, i % 2 == 0)
             c["tinta"] = na_caixa(c, lambda f, q, u, v, W, H, c=c, fn=fn, x=x, z=z, comp=comp, larg=larg, lado=lado:
-                                  fn(f, (q[2] - z) / comp, (q[0] - lado * x) / ((larg + .1) / 2), u, v, W, H))
+                                  fn(f, (q[2] - z) / comp, (q[0] - lado * x) / ((larg + .1) / 2), False, u, v, W, H))
 
     # garras: coxa, canela e três dedos
     for lado, nome in ((-1, "garra_d"), (1, "garra_e")):
@@ -121,24 +124,24 @@ def modelo():
     for z, t in ((5.9, "8a6444"), (8.0, "75523a")):
         m.lim("cerdas", (-2.6, 3.4, z), (2.6, 8.6, z + 1.1), talhado(t, 12))
 
-    # cauda: leque de penas largas em três andares, cada ponta num comprimento
-    eixo = (0, 6, 8.8)
+    # cauda: penas largas em leque na horizontal (deitadas) e na vertical (em pé, para ler de lado)
     nomes, angulos = [], []
-    #        ângulo p/ o voo, sobe, abre p/ o lado, deita, altura, comprimento, largura, clara
-    leque = ((0, ((25, 0, 0, 1.5, 9.2, 2.8, True), (15, -9, -16, 1.2, 10.0, 2.6, False))),
-             (60, ((19, -18, -38, .7, 8.8, 2.8, False), (8, -27, -55, .1, 7.8, 2.6, True))),
-             (115, ((3, -20, -24, -.4, 9.8, 3.0, True), (-9, -13, -12, -1.1, 8.0, 2.6, False))),
-             (180, ((10, 0, 0, .2, 10.4, 2.6, False), (-7, 2, 0, -1.0, 8.6, 2.8, True))),
-             (245, ((3, 20, 24, -.45, 9.6, 3.0, True), (-9, 13, 12, -1.15, 8.2, 2.6, False))),
-             (300, ((19, 18, 38, .75, 8.6, 2.8, False), (8, 27, 55, .15, 7.6, 2.6, True))),
-             (30, ((25, 9, 16, 1.25, 9.6, 2.6, False),)))
+    #          mecha  penas: (em pé, x, altura, sobe, abre, comprimento, largura, clara)
+    leque = ((0, ((True, 0, 1.3, 24, 0, 9.0, 3.0, True), (False, 0, 2.3, 17, 0, 7.6, 2.8, False))),
+             (60, ((False, -1.3, .9, 15, -17, 9.2, 2.8, False), (True, -1.9, .4, 9, -13, 9.8, 2.8, False))),
+             (115, ((False, -1.6, -.4, 2, -29, 9.0, 2.8, True), (True, -1.5, -1.2, -17, -9, 8.6, 2.6, True))),
+             (180, ((True, 0, -.2, 2, 0, 10.2, 3.0, False), (True, 0, -1.6, -27, 0, 8.4, 2.8, True))),
+             (245, ((False, 1.6, -.45, 2, 29, 9.0, 2.8, True), (True, 1.5, -1.25, -17, 9, 8.6, 2.6, True))),
+             (300, ((False, 1.3, .95, 15, 17, 9.2, 2.8, False), (True, 1.9, .45, 9, 13, 9.8, 2.8, False))),
+             (30, ((False, 0, .3, 7, 0, 10.0, 3.0, True),)))
     for i, (ang, penas_) in enumerate(leque):
-        n = m.osso(f"mecha_{i}", "cerdas", eixo); nomes.append(n); angulos.append(ang)
-        for k, (sobe, lado_, deita, alt, c_, larg, clara) in enumerate(penas_):
-            x = -lado_ * .03
-            m.cx(n, (x, 6 + alt, 8.8 + c_ / 2), (larg, .7, c_), bloco("888888"), (sobe + SOBE, lado_, deita), (x, 6 + alt, 8.8))
+        n = m.osso(f"mecha_{i}", "cerdas", (0, 6, 8.8)); nomes.append(n); angulos.append(ang)
+        for k, (em_pe, x, alt, sobe, abre, c_, larg, clara) in enumerate(penas_):
+            tam = (.7, larg, c_) if em_pe else (larg, .7, c_)
+            m.cx(n, (x, 6 + alt, 8.8 + c_ / 2), tam, bloco("888888"), (sobe + SOBE, abre, 0), (x, 6 + alt, 8.8))
             c = m.caixas[-1]; fn = pena(i * 3 + k, clara)
-            c["tinta"] = na_caixa(c, lambda f, q, u, v, W, H, fn=fn, c_=c_, larg=larg, x=x: fn(f, (q[2] - 8.8) / c_, (q[0] - x) / (larg / 2), u, v, W, H))
+            c["tinta"] = na_caixa(c, lambda f, q, u, v, W, H, fn=fn, c_=c_, larg=larg, x=x, y=6 + alt, em_pe=em_pe:
+                                  fn(f, (q[2] - 8.8) / c_, ((q[1] - y) if em_pe else (q[0] - x)) / (larg / 2), em_pe, u, v, W, H))
 
     pecas = ["garra_d", "garra_e"]
     asa = lambda amp, freq, base_=0: {"asa_d": {"rotation": [0, 0, molang(amp, freq, 0, base_)]},
