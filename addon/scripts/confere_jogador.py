@@ -31,6 +31,22 @@ for q in set(re.findall(r"query\.property\('([^']+)'\)", json.dumps(D) + "".join
     if not P.get(q, {}).get("client_sync"): erros.append(f"propriedade {q} não chega ao cliente")
 saia = {a[:-5] for a in anims if a.startswith("animation.fendas.") and a.endswith("_saia")}
 if len(saia) < 100 or saia - anims: erros.append(f"clipes de saia: {len(saia)}, órfãos {sorted(saia - anims)[:3]}")
+# o HUD da conjuração em 1ª pessoa mora nos attachables dos cajados e selos (conj_aura.py)
+rcs_todos = dict(rcs)
+hud = 0
+for f in sorted((RP / "attachables").glob("*.json")):
+    d = json.loads(f.read_text())["minecraft:attachable"]["description"]
+    if "cj" not in d.get("geometry", {}): continue
+    hud += 1
+    if d["geometry"]["cj"] not in geos: erros.append(f"{f.name}: geometria da conjuração")
+    for n, t in d["textures"].items():
+        if n.startswith("cj_") and not (RP / (t + ".png")).exists(): erros.append(f"{f.name}: textura {t}")
+    for n, a in d["animations"].items():
+        if n.startswith("cj_") and a not in anims: erros.append(f"{f.name}: animação {a}")
+    if "controller.render.fendas_cj_hud" not in rcs_todos: erros.append("falta controller.render.fendas_cj_hud")
+    for q in set(re.findall(r"q\.property\('([^']+)'\)", json.dumps(d["scripts"]))):
+        if not P.get(q, {}).get("client_sync"): erros.append(f"{f.name}: propriedade {q} não chega ao cliente")
+if hud < 9: erros.append(f"conjuração em 1ª pessoa só em {hud} catalisadores")
 # um canal ou tempo que o jogo não conhece faz ele recusar o arquivo inteiro, sem avisar (as formas ficaram paradas na 0.14.0)
 for f in sorted((RP / "animations").glob("*.json")):
     for k, a in json.loads(f.read_text()).get("animations", {}).items():
