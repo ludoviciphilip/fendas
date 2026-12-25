@@ -18,6 +18,8 @@ export interface Feixe {
   /** perto de 1; a diferença entre os dois lados decide a velocidade */
   forca: number;
   inimigo: boolean;
+  /** folga a mais para quem mira nele: um chefe é largo e alto, e acertar o corpo já basta */
+  porte?: number;
   fim: (venceu: boolean, rival: Feixe) => void;
 }
 interface Duelo {
@@ -43,7 +45,7 @@ function seChocam(a: Feixe, b: Feixe): boolean {
   const d = dist(a.boca, b.boca);
   if (d < 1.5 || d > a.longe + b.longe) return false;
   if (a.dir.x * b.dir.x + a.dir.y * b.dir.y + a.dir.z * b.dir.z > FRENTE) return false;
-  const perto = (x: Feixe, y: Feixe) => dist(add(x.boca, mul(x.dir, d)), y.boca) <= FOLGA;
+  const perto = (x: Feixe, y: Feixe) => dist(add(x.boca, mul(x.dir, d)), y.boca) <= FOLGA + (y.porte ?? 0);
   return perto(a, b) && perto(b, a);
 }
 

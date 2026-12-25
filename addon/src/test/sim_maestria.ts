@@ -10,7 +10,7 @@ import { getData } from "../core/data";
 import { dealDamage, health, living, log, now } from "../core/util";
 import { ajusteDe } from "../magia/ajustes";
 import { amaldicoa, sofre } from "../magia/bencaos";
-import { cancela, conjuracaoDe, encerraSustentada, estaConjurando, noRitmo } from "../magia/conjuracao";
+import { cancela, conjuracaoDe, conjuracaoTeste, encerraSustentada, estaConjurando, noRitmo } from "../magia/conjuracao";
 import { paraEfeitos } from "../magia/formas";
 import { MAX_NIVEL, PONTOS, defineNivel, efeitoDe, ehMagia, escolheVia, maestriaTeste, nivelDe, pontosDe } from "../magia/maestria";
 import { kitArmaduras, conjuntoDe } from "../realm/armaduras";
@@ -200,6 +200,7 @@ async function run() {
         await wait(8);
         const estado = () => `vida ${health(p)!.currentValue.toFixed(1)} segurou ${armMagiaTeste.segurou.get(p.id)} agora ${system.currentTick} conjurando ${estaConjurando(p)}`;
         armMagiaTeste.segurou.delete(p.id);
+        conjuracaoTeste.diz = true;
         const e0 = estado();
         dealDamage(p, 6, quem, "entityAttack");
         await wait(3);
@@ -210,6 +211,7 @@ async function run() {
         dealDamage(p, 6, quem, "entityAttack");
         await wait(3);
         check("enraizar: o segundo desfaz", !estaConjurando(p), `${e2} | ${estado()}`);
+        conjuracaoTeste.diz = false;
         T.limpa();
         health(p)!.setCurrentValue(v);
         await wait(RAIZ_TEMPO + 45);

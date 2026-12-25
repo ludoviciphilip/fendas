@@ -376,6 +376,7 @@ export function startConjuracao() {
     // o veneno chega como "magic" sem autor
     if (PARADO.has(causa) || (causa === "magic" && !ev.damageSource.damagingEntity)) return;
     const p = e as Player;
+    if (conjuracaoTeste.diz) log("[conjuração] golpe:", causa, `vida ${antes.vida.toFixed(1)} -> ${vidaDe(p).toFixed(1)} absorvido ${golpeAbsorvido(p)} conjurando ${conjurando.has(p.id)}`);
     if (golpeAbsorvido(p) || vidaDe(p) >= antes.vida - 0.01) return;
     if ((conjurando.has(p.id) || encerraNoGolpe(p)) && seguraMagia.some((f) => f(p))) return;
     cancela(p, "golpe");
@@ -383,4 +384,4 @@ export function startConjuracao() {
   });
 }
 
-export const conjuracaoTeste = { vivas, conjurando };
+export const conjuracaoTeste = { vivas, conjurando, diz: false };

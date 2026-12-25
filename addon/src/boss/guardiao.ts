@@ -381,7 +381,7 @@ function duela(L: Luta, d: Vector3): boolean {
     } else addPostureExt(e, 60);
     fecha(L, 1, venceu ? 20 : 50, 5);
   };
-  const feixe = () => marca({ chave: e.id, dim: e.dimension, boca, dir: d, longe: 8, forca: FORCA_SOPRO + L.fase * 0.1, inimigo: true, fim });
+  const feixe = () => marca({ chave: e.id, dim: e.dimension, boca, dir: d, longe: 8, forca: FORCA_SOPRO + L.fase * 0.1, inimigo: true, porte: 1, fim });
   const q0 = feixe();
   if (!q0) {
     solta(e.id);
