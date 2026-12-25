@@ -846,6 +846,8 @@ const SHOP: LinhaLoja[] = [
   ["Selo Sagrado §8(milagres, FÉ C)", 10, "textures/items/selo_sagrado", () => new ItemStack("fendas:selo_sagrado", 1)],
   ["Cajado do Erudito §8(INT A)", 45, "textures/items/cajado_erudito", () => new ItemStack("fendas:cajado_erudito", 1)],
   ["Cajado da Tormenta §8(INT B, FÉ B)", 45, "textures/items/cajado_tormenta", () => new ItemStack("fendas:cajado_tormenta", 1)],
+  ["Cajado dos Ossos §8(INT B, FÉ B)", 45, "textures/items/cajado_ossos", () => new ItemStack("fendas:cajado_ossos", 1)],
+  ["Cajado dos Companheiros §8(FÉ B, INT D)", 45, "textures/items/cajado_familiares", () => new ItemStack("fendas:cajado_familiares", 1)],
   ["Selo da Aurora §8(FÉ A)", 45, "textures/items/selo_aurora", () => new ItemStack("fendas:selo_aurora", 1)],
   ["Selo do Eclipse §8(FÉ B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack("fendas:selo_eclipse", 1)],
   ...Object.keys(SKILLS).map(vende),

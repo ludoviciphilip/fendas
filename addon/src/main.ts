@@ -692,6 +692,8 @@ export function onItemUse(p: Player, typeId: string) {
     case "fendas:cajado_erudito":
     case "fendas:cajado_tormenta":
     case "fendas:cajado_ventania":
+    case "fendas:cajado_ossos":
+    case "fendas:cajado_familiares":
     case "fendas:selo_sagrado":
     case "fendas:selo_aurora":
     case "fendas:selo_eclipse":

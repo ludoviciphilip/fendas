@@ -162,6 +162,8 @@ const LORE_ITEM: Record<string, [string, string?]> = {
   "fendas:selo_sagrado": ["Gasto no centro, onde gerações apoiaram o polegar para pedir a mesma coisa."],
   "fendas:cajado_erudito": ["O dono anterior anotou tudo o que sabia. A última página diz apenas \"não é só isso\"."],
   "fendas:cajado_tormenta": ["Vibra antes da chuva. Às vezes vibra sem chuva nenhuma."],
+  "fendas:cajado_ossos": ["A mão nunca soltou a lua. Ninguém teve coragem de pedir."],
+  "fendas:cajado_familiares": ["Três vigias num só tronco. Eles se revezam para dormir."],
   "fendas:selo_aurora": ["Cunhado na primeira manhã depois de uma noite que durou demais."],
   "fendas:selo_eclipse": ["Duas faces. Quem o usa jura que já viu uma terceira."],
   "fendas:celeste_sword": ["Forjada com metal que caiu do céu e ainda parece querer voltar."],

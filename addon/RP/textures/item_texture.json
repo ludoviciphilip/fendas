@@ -41,6 +41,12 @@
   "fendas_pedra_memoria": {
    "textures": "textures/items/pedra_memoria"
   },
+  "fendas_cajado_ossos": {
+   "textures": "textures/items/cajado_ossos"
+  },
+  "fendas_cajado_familiares": {
+   "textures": "textures/items/cajado_familiares"
+  },
   "fendas_cajado_erudito": {
    "textures": "textures/items/cajado_erudito"
   },

@@ -20,11 +20,16 @@ def desenha(nome, W=480, H=270):
     face = np.array(face, float) * vira; face -= cima * (face @ cima); face /= np.linalg.norm(face)
     B = np.column_stack([face, cima, np.cross(face, cima)]); P = np.array(g.PUNHO)
     im = Image.new("RGB", (W, H), (176, 190, 232)); d = ImageDraw.Draw(im); polys = []
+    ossos = {b["name"]: b for b in geo["bones"]}
     for b in geo["bones"]:
         for c in b.get("cubes", []) if b["name"] not in ("flecha", "laco") and not b["name"].endswith("_l") else []:
             o, s = np.array(c["origin"], float), np.array(c["size"], float)
             v = np.array([[o[0] + s[0] * i, o[1] + s[1] * j, o[2] + s[2] * k] for i in (0, 1) for j in (0, 1) for k in (0, 1)])
             if c.get("rotation"): v = (v - c["pivot"]) @ R(c["rotation"]).T + c["pivot"]
+            no = b
+            while no["name"] not in ("arma", "mao"):  # peças soltas inclinadas (a inclinação do próprio `arma` já está em B)
+                if no.get("rotation"): v = (v - no["pivot"]) @ R(no["rotation"]).T + no["pivot"]
+                no = ossos[no["parent"]]
             w = np.array(alvo) + e * (v - P) @ B.T - CAM
             if w[:, 2].min() < 1: continue
             xy = np.column_stack([W / 2 + FOCO * H * w[:, 0] / w[:, 2], H / 2 - FOCO * H * w[:, 1] / w[:, 2]])
