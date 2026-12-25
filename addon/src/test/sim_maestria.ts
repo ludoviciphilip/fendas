@@ -143,7 +143,7 @@ async function run() {
         if (!CONJUNTOS[id]) return false;
         kitArmaduras(p, id, "m");
         await wait(8);
-        check(`${id}: conjunto completo`, conjuntoDe(p) === id, conjuntoDe(p));
+        check(`${id}: conjunto completo`, conjuntoDe(p) === id && living(p), `${conjuntoDe(p)} vida ${health(p)?.currentValue}`);
         return conjuntoDe(p) === id;
       };
       if (await veste("viuva_lua")) {
@@ -169,8 +169,15 @@ async function run() {
         const e = await T.alvo(0, 3), longe = await T.alvo(0, 9);
         await wait(4);
         const v = health(e)!.currentValue, vl = health(longe)!.currentValue;
-        dealDamage(p, 60, longe, "entityAttack");
-        await wait(8);
+        // golpes que quebram a barreira sem matar: morto, ninguém solta estilhaços
+        let golpes = 0;
+        while (escudoDe(p) && golpes < 8) {
+          T.cura();
+          dealDamage(p, 14, longe, "entityAttack");
+          golpes++;
+          await wait(12);
+        }
+        check("estilhaço: a barreira quebrou e o mago segue vivo", !escudoDe(p) && living(p), `${golpes} golpes, vida ${health(p)?.currentValue}`);
         T.cura();
         check("estilhaço: fere quem está perto, e só", (health(e)?.currentValue ?? 0) < v && health(longe)!.currentValue === vl, `${v} -> ${health(e)?.currentValue}`);
       }

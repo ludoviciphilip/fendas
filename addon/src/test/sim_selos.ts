@@ -52,7 +52,9 @@ async function run() {
     const vida = T.vida;
     /** golpe de um inimigo num jogador; devolve a vida perdida */
     const golpe = async (em: typeof p, de: Entity, dano: number) => {
-      await wait(12);
+      // a cura do preparo pode ainda estar subindo a vida: espera ela parar, ou a conta sai negativa
+      for (let i = 0, v = -1; i < 20 && v !== vida(em); i++) (v = vida(em)), await wait(6);
+      await wait(6);
       const vidaMax = () => em.getComponent("minecraft:health")!.effectiveMax;
       const antes = vida(em), max = vidaMax();
       let levou = 0;
