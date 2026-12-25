@@ -24,6 +24,14 @@ export interface Proj {
 
 const list: Proj[] = [];
 
+/** esferas onde o tempo corre devagar para os tiros inimigos (magia/tempo.ts) */
+export const zonasLentas = new Set<{ dim: string; c: Vector3; r: number; fator: (p: Proj) => number }>();
+function ritmo(p: Proj): number {
+  let f = 1;
+  if (p.hits === "jogadores") for (const z of zonasLentas) if (z.dim === p.dim.id && dist(z.c, p.pos) <= z.r) f = Math.min(f, z.fator(p));
+  return f;
+}
+
 export function launch(p: Proj) {
   p.age = 0;
   p.hitSet = new Set();
@@ -91,7 +99,8 @@ export function startProjectiles() {
     for (let i = list.length - 1; i >= 0; i--) {
       const p = list[i];
       p.age!++;
-      p.ttl--;
+      const lento = ritmo(p);
+      p.ttl -= lento; // devagar, mas chega à mesma distância
       let dead = p.ttl <= 0;
       if (!dead && p.homing) {
         const t = homingTarget(p);
@@ -104,7 +113,7 @@ export function startProjectiles() {
       // sub-passos de 0,5 bloco
       const speed = Math.hypot(p.vel.x, p.vel.y, p.vel.z);
       const steps = Math.max(1, Math.ceil(speed / 0.5));
-      const step = mul(p.vel, 1 / steps);
+      const step = mul(p.vel, lento / steps);
       for (let s = 0; s < steps && !dead; s++) {
         p.pos = add(p.pos, step);
         let block;

@@ -68,7 +68,7 @@ export function chaveDe(e: Entity): string {
   const k = e.getDynamicProperty("fendas:kind");
   return typeof k === "string" ? k : e.typeId.replace(/^\w+:/, "");
 }
-function afinDe(e: Entity): Afin {
+export function afinidadeDe(e: Entity): Afin {
   return AFINIDADES[chaveDe(e)] ?? (e.matches({ families: ["undead"] }) ? MORTO_VIVO : NADA);
 }
 
@@ -95,7 +95,7 @@ export function tiposDoGolpe(item: ItemStack | undefined, causa: EntityDamageCau
 
 export interface Efeito { mult: number; fraco?: Tipo; forte?: Tipo }
 export function efeitoEm(e: Entity, tipos: Tipo[]): Efeito {
-  const af = afinDe(e);
+  const af = afinidadeDe(e);
   let soma = 0;
   const out: Efeito = { mult: 1 };
   for (const t of tipos) {

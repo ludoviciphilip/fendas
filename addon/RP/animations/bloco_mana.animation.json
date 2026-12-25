@@ -1,0 +1,18 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.fendas.bloco_mana.gira": {
+      "loop": true,
+      "bones": {
+        "casca": {
+          "rotation": [
+            0,
+            "q.life_time * 40",
+            0
+          ],
+          "scale": "1 + math.sin(q.life_time * 180) * 0.04"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "entity": "fam_lume",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.fam_lume",
+  "animations": [
+    "idle",
+    "move",
+    "act"
+  ],
+  "textures": {
+    "color": "fam_lume",
+    "glow": "fam_lume_glow",
+    "mer": "fam_lume_mer"
+  }
+}

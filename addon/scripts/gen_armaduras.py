@@ -107,6 +107,8 @@ def clipes_de_saia():
                 for canal in ("rotation", "position"):
                     if canal in a["bones"].get(b, {}): a["bones"][b][canal] = vezes(a["bones"][b][canal], k)
             R[n] = a
+    import voo_anims  # as pernas do voo são Molang: o limite acima não as vê, a versão de vestido é própria
+    R.update({f"animation.fendas.{n}": voo_anims.saia(n) for n in voo_anims.CLIPES})
     (RP / "animations/fendas_player_saia.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": {n + "_saia": a for n, a in R.items()}}, separators=(",", ":")) + "\n")
     return [n.split("animation.fendas.")[1] for n in R]
 

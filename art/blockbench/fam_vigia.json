@@ -1,0 +1,15 @@
+{
+  "entity": "fam_vigia",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.fam_vigia",
+  "animations": [
+    "idle",
+    "move",
+    "act"
+  ],
+  "textures": {
+    "color": "fam_vigia",
+    "glow": "fam_vigia_glow",
+    "mer": "fam_vigia_mer"
+  }
+}

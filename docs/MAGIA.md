@@ -84,5 +84,44 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 2. Luz, sombra, bênçãos, maldições; necromancia, familiares e a reação dos povos; tempo, vida, ilusão, transmutação, adivinhação.
 3. Cajados e selos novos (concept aprovado pelo Luis antes do modelo), animações por domínio, lojas e onde cada magia é encontrada, equilíbrio.
 
+## Decisões do Luis (2026-12-24, à tarde)
+- **Necromancia perto da vila de quem a detesta** custa respeito, sem fechar a porta: "acho que isso é o ideal".
+- **Familiar caído volta, mas a algum custo**, "como gastar mana ou algo do tipo".
+- **Voo:** gostou da animação (Mudapele); polir mais, "deixando o corpo inclinado e tals". Vale para o voo mágico também.
+- **Cajados e selos:** preparar os desenhos e ESPERAR a escolha dele. "Alguns cajados e selos básicos vc pode fazer sozinho."
+- **Ideias dele para guiar junto, NÃO implementar sem ele:** sistema de **catalisadores** além de cajados e selos; **orbes mágicos** que
+  substituem o ataque básico das classes mágicas; "um combate todo para esse estilo de jogo". Até lá: base e o que já está decidido.
+
 ## Dúvidas para o Luis
-(anotar aqui durante a produção)
+1. Óleo: o estado e a explosão existem, mas nada aplica óleo. Um frasco para arremessar?
+2. Água causa dano Arcano. Criar o tipo Água nas fraquezas?
+3. A Chuva apaga fogo do mundo de vez (menos o que nunca apaga). Pode?
+4. Ponte e voo continuam ao trocar para a espada; para desligar, usar de novo com o cajado. Bom assim?
+5. A Mão de Mana pode mover blocos de construções, inclusive de vilas. Proteger algum lugar?
+6. Voo: Inteligência 30 e 7 de mana por segundo. Cedo, tarde?
+7. Poções: um intervalo de 20 s por tipo (cura, mana, fôlego), ou um só para todas?
+8. Encantar para outra pessoa: quem recebe paga; só no Santuário. Bom?
+9. Livros de nível alto achados no mundo continuam valendo na bigorna?
+10. Encantador: Inteligência 14 (nível IV) e 20 (V) para si; 18 e 24 para outra pessoa.
+11. Elo: o segundo alvo leva uma parte A MAIS (como está), ou o dano é dividido entre os dois?
+12. Terceira bênção: troca a mais antiga (como está) ou é recusada?
+13. Manto de Sombra não engana chefes com luta própria. Bom?
+14. Povos: Feéricos, Ventanos e Herdeiros detestam necromancia; Mudapeles e Forjados toleram; Shadar-kai respeitam. Concorda?
+15. Perder respeito com o PRÓPRIO povo pode travar por um tempo um poder de raça já ganho. Pode?
+16. Familiar caído volta prendendo 15% da mana máxima (até 45%) até a pessoa dormir ou descansar. É o custo que você imaginou?
+17. Chamar o familiar pela página do Diário, ou por uma habilidade?
+18. Os quatro familiares e o servo de ossos têm modelo simples, feito sem concept: aprova ou quer concept próprio?
+19. Voo: inclinação de uns 42 graus para a frente e quase deitado no rápido. O cajado fica para trás; prefere em pé?
+20. Véu do Esquecido é invisibilidade. Serve, ou você imagina um disfarce visível?
+21. Retroceder volta 5 segundos e devolve 60% da vida perdida. Boa medida?
+22. Florescer (plantações): 70 de mana e 3 minutos de recarga; funciona em vila. Bom?
+23. Apressar também acelera os poderes de raça, inclusive os longos. Pode?
+24. Transmutar usa a pilha ao lado do cajado na barra e o bloco olhado. Prático?
+25. Fio do Destino recusa segredos e a trilha principal; sem missão, leva a um lugar já conhecido. É isso?
+26. Ler o Inimigo revela e registra todas as fraquezas. Pode, ou só as já sentidas em luta?
+27. Miragem é um vulto lilás com o seu nome (a pele não dá para copiar). Quer modelo com concept?
+
+## Limites conhecidos
+- Criaturas do Minecraft obedecem menos: medo, véu e lentidão valem por inteiro só nos inimigos das Fendas.
+- Mão esquerda em primeira pessoa (cajado e selo): posição estimada, precisa de print.
+- Silêncio só atrasa mini-chefes; o Espelho devolve tiros das Fendas, não a flecha comum do jogo.

@@ -379,6 +379,8 @@ for act in GEN_IDS:
 
 for name, bones in HOLDS.items():
     anims[f"animation.fendas.{name}"] = {"loop": True, "animation_length": 2.0, "bones": bones}
+from voo_anims import CLIPES as VOO  # voo mágico: corpo inclinado, fora do laço de golpes (sem arma)
+anims.update({f"animation.fendas.{n}": a for n, a in VOO.items()})
 anims["animation.fendas.clear"] = {"animation_length": 0.05, "bones": {"body": {"rotation": [0, 0, 0]}}}
 
 # ---------- reações dos inimigos (v0.6): root/body/head existem em todos os mobs do Fendas e nos humanoides vanilla

@@ -148,6 +148,28 @@ export const SKILLS: Record<string, SkillMeta> = {
   flecha_partida: { school: "tecnica", req: { des: 20 }, weapon: "bow", base: 15, art: true },
   flecha_perfurante: { school: "tecnica", req: { des: 14 }, weapon: "bow", base: 5 },
   prisao_gelo: { school: "feitico", req: { int: 20 }, base: 0 },
+  // 0.15 — domínios Fogo, Água, Gelo e Raio (magia/elementos.ts)
+  brasa: { school: "feitico", req: { int: 9 }, base: 3 },
+  jato_dagua: { school: "feitico", req: { int: 11 }, base: 6 },
+  labareda: { school: "feitico", req: { int: 12 }, base: 9 },
+  trilha_gelo: { school: "feitico", req: { int: 12 }, base: 0 },
+  bolha: { school: "feitico", req: { int: 14 }, base: 0 },
+  raio_saltador: { school: "feitico", req: { int: 16 }, base: 8 },
+  // 0.15 — Luz e Sombra (magia/luz_sombra.ts), Bênçãos e Maldições (magia/bencaos.ts)
+  lanca_solar: { school: "milagre", req: { fe: 16 }, base: 14 },
+  espelho_luz: { school: "milagre", req: { fe: 14 }, base: 8 },
+  farol: { school: "milagre", req: { fe: 9 }, base: 0 },
+  garra_sombra: { school: "encantamento", req: { int: 10, fe: 8 }, base: 10 },
+  manto_sombra: { school: "encantamento", req: { int: 12, fe: 10 }, base: 0 },
+  poco_sombra: { school: "encantamento", req: { int: 16, fe: 12 }, base: 3 },
+  bencao_forca: { school: "milagre", req: { fe: 11 }, base: 0 },
+  bencao_amparo: { school: "milagre", req: { fe: 13 }, base: 0 },
+  bencao_vigilia: { school: "milagre", req: { fe: 20 }, base: 0 },
+  maldicao_peso: { school: "encantamento", req: { int: 9, fe: 7 }, base: 0 },
+  maldicao_silencio: { school: "encantamento", req: { int: 14, fe: 10 }, base: 0 },
+  maldicao_elo: { school: "encantamento", req: { int: 14, fe: 12 }, base: 0 },
+  muralha_chamas: { school: "feitico", req: { int: 18 }, base: 5 },
+  chuva_mansa: { school: "feitico", req: { int: 18 }, base: 0 },
   // [v0.11] Fogo do Juízo: doc pede Cinza de Guerra, mas art/engrave só sabe prender
   // técnicas a ARMAS (weaponArt); um milagre não tem arma própria pra gravar — vira
   // Pergaminho (vendido pelo Mestre Feérico, escola milagre) em vez de drop de chefe.
@@ -158,6 +180,32 @@ export const SKILLS: Record<string, SkillMeta> = {
   // pra gravar a Cinza (Emblema não conta como "arma" pra weaponKind/weaponArt); vira
   // Pergaminho normal (escola técnica, peso punhos).
   combo_cem_maos: { school: "tecnica", req: { des: 16 }, weapon: "fists", base: 0.8 },
+  // v0.15 — Tempo (magia/tempo.ts), Vida (magia/vida.ts) e Ilusão (magia/ilusao.ts)
+  tempo_lento: { school: "feitico", req: { int: 14 }, base: 0 },
+  retroceder: { school: "feitico", req: { int: 22 }, base: 0 },
+  apressar: { school: "feitico", req: { int: 18 }, base: 0 },
+  raizes_vivas: { school: "milagre", req: { fe: 12 }, base: 5 },
+  dom_vida: { school: "milagre", req: { fe: 14 }, base: 0 },
+  florescer: { school: "milagre", req: { fe: 18 }, base: 0 },
+  miragens: { school: "feitico", req: { int: 14 }, base: 0 },
+  veu_esquecido: { school: "feitico", req: { int: 12 }, base: 0 },
+  pavor: { school: "feitico", req: { int: 18 }, base: 0 },
+  // v0.15 — domínio Realidade (magia/realidade.ts)
+  flutuar: { school: "feitico", req: { int: 12 }, base: 0 },
+  ponte_mana: { school: "feitico", req: { int: 14 }, base: 0 },
+  mao_mana: { school: "feitico", req: { int: 16 }, base: 8 },
+  voar: { school: "feitico", req: { int: 30 }, base: 0 },
+  // v0.15 — Transmutação (magia/transmutacao.ts) e Adivinhação (magia/adivinhacao.ts)
+  trocar_material: { school: "feitico", req: { int: 11 }, base: 0 },
+  pele_pedra: { school: "feitico", req: { int: 12 }, base: 0 },
+  arma_mudada: { school: "feitico", req: { int: 18 }, base: 0 },
+  fio_destino: { school: "encantamento", req: { int: 8, fe: 8 }, base: 0 },
+  olho_distante: { school: "encantamento", req: { int: 10, fe: 10 }, base: 0 },
+  ler_inimigo: { school: "encantamento", req: { int: 12, fe: 10 }, base: 0 },
+  // v0.15 — Necromancia (magia/necromancia.ts)
+  osso_guardiao: { school: "encantamento", req: { int: 9, fe: 10 }, base: 0 },
+  erguer_ossos: { school: "encantamento", req: { int: 12, fe: 12 }, base: 3 },
+  ultimo_suspiro: { school: "encantamento", req: { int: 14, fe: 14 }, base: 0 },
 };
 export const ORIGIN_SKILL: Record<string, string> = {
   guerreiro: "brado",

@@ -20,6 +20,7 @@
 // chamadas `rise+hold+fall` do Python (ver trapezoid_len em art_enemies.py) — se o Python
 // mudar os tempos de uma clip, ATUALIZAR AQUI TAMBÉM (comentado o par rise/hold/fall de
 // origem em cada entrada para facilitar).
+import { ganchos } from "../magia/ganchos_adivinha";
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { LAMINAS } from "./laminas";
 import { lutaRei, morreRei } from "../boss/rei_sitiado";
@@ -33,6 +34,7 @@ import { spawnMob } from "../realm/mobs";
 import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
 import { allVillages } from "./villages";
 import { DISSIDENTES } from "./dissidentes_dados";
+import { MANTO, freios } from "../magia/freios";
 
 const T = (s: number) => Math.round(s * 20); // segundos -> ticks
 
@@ -341,6 +343,19 @@ function stateOf(e: Entity): AiState {
   return s;
 }
 
+/** o que a criatura está armando agora (Ler o Inimigo) */
+ganchos.preparo = (e) => {
+  const s = states.get(e.id);
+  // os chefes com luta própria não passam por aqui: deles só se sabe que há um gesto em curso
+  const ai = ENEMY_AI[String(e.getDynamicProperty("fendas:kind") ?? "")];
+  if (!ai || ai.luta) return ai?.luta && e.getProperty("fendas:acao") ? "golpe" : undefined;
+  if (!s) return undefined;
+  if (s.mergulho) return "mergulho";
+  if (s.stage === "preparo" || s.stage === "corrida") return "investida";
+  if (s.stage !== "windup") return undefined;
+  return ai.moves.filter((m) => (m.minPhase ?? 0) <= getPhase(e))[s.moveIdx]?.kind;
+};
+
 function setAcao(e: Entity, v: number) {
   try {
     e.setProperty("fendas:acao", v);
@@ -362,9 +377,11 @@ function golpeia(e: Entity, move: Move, atraso: number) {
   }, Math.max(1, atraso));
 }
 function avanca(e: Entity, forca: number, aggro: number) {
-  const alvo = nearestTarget(e.dimension, e.location, aggro);
+  const alvo = nearestTarget(e.dimension, e.location, aggro, e);
   const d = alvo ? distXZ(alvo.location, e.location) : 0;
   if (!alvo || d < 1.5) return; // colado no alvo: não atravessa
+  if (freios.preso?.(e)) return;
+  if (freios.pesado?.(e)) forca *= 0.35;
   try {
     e.applyImpulse({ x: ((alvo.location.x - e.location.x) / d) * forca, y: 0.1, z: ((alvo.location.z - e.location.z) / d) * forca });
   } catch (err) {
@@ -402,8 +419,8 @@ function syncPhase(e: Entity, ai: EnemyAI): number {
   return target;
 }
 
-function nearestTarget(dim: Dimension, loc: Vector3, r: number): Player | undefined {
-  const ps = playersNear(dim, loc, r).filter((p) => living(p as unknown as Entity) && !p.hasTag("fendas_sumido")); // Pele Miúda (races/poderes_mudapele.ts)
+function nearestTarget(dim: Dimension, loc: Vector3, r: number, quem: Entity): Player | undefined {
+  const ps = playersNear(dim, loc, r).filter((p) => living(p as unknown as Entity) && !p.hasTag("fendas_sumido") && !p.hasTag(MANTO) && !freios.naoVe?.(p, quem)); // Pele Miúda (races/poderes_mudapele.ts), Manto de Sombra e véu (magia/ilusao.ts)
   let best: Player | undefined;
   let bd = 1e9;
   for (const p of ps) {
@@ -438,7 +455,7 @@ function encara(e: Entity, ticks: number, alcance: number) {
   const id = system.runInterval(() => {
     if (n++ >= ticks || !living(e)) return system.clearRun(id);
     try {
-      const t = nearestTarget(e.dimension, e.location, alcance);
+      const t = nearestTarget(e.dimension, e.location, alcance, e);
       if (!t) return;
       const h = e.getHeadLocation();
       const o = t.getHeadLocation();
@@ -493,7 +510,7 @@ function areia(dim: Dimension, c: Vector3, forca: number) {
 /** true = o mergulho está no controle deste tick. Efeitos curtos e renovados: se o mundo recarregar no meio, ele não fica invisível para sempre */
 function mergulha(e: Entity, st: AiState, t: number, ai: EnemyAI): boolean {
   const dim = e.dimension;
-  const alvo = nearestTarget(dim, e.location, ai.aggro + (st.mergulho ? 8 : 0));
+  const alvo = nearestTarget(dim, e.location, ai.aggro + (st.mergulho ? 8 : 0), e);
   if (!st.mergulho) {
     const a = e.getProperty("fendas:acao");
     if (st.stage === "idle" && (a === 6 || a === 7)) setAcao(e, 0); // recarregou no meio de um mergulho
@@ -564,7 +581,7 @@ function applyHit(e: Entity, move: Move) {
   const dim = e.dimension;
   try {
     if (move.kind === "melee") {
-      const t = nearestTarget(dim, e.location, move.range);
+      const t = nearestTarget(dim, e.location, move.range, e);
       if (t && dealDamage(t, move.dmg, e, "entityAttack")) {
         fx(dim, "fendas:burst", { ...t.location, y: t.location.y + 1 }, { color: move.color, count: 14, speed: 4 });
       }
@@ -574,7 +591,7 @@ function applyHit(e: Entity, move: Move) {
       }
       poeira(e, move.radius ?? move.range);
     } else if (move.kind === "pull") {
-      const t = nearestTarget(dim, e.location, move.range);
+      const t = nearestTarget(dim, e.location, move.range, e);
       if (t) {
         const dir = sub(e.location, t.location);
         const L = Math.hypot(dir.x, dir.z) || 1;
@@ -587,7 +604,7 @@ function applyHit(e: Entity, move: Move) {
         }, 6);
       }
     } else if (move.kind === "ranged") {
-      const t = nearestTarget(dim, e.location, move.range);
+      const t = nearestTarget(dim, e.location, move.range, e);
       if (!t) return;
       const origin = { ...e.location, y: e.location.y + 1.3 };
       const to = { x: t.location.x - origin.x, y: t.location.y + 0.8 - origin.y, z: t.location.z - origin.z };
@@ -661,6 +678,9 @@ function miniBossHud(e: Entity) {
   for (const p of playersNear(e.dimension, e.location, 28)) p.onScreenDisplay.setActionBar(`§f${e.nameTag ?? "???"} §7[${bar}]`);
 }
 
+/** espera a mais entre golpes de um forte sob a Maldição do Silêncio */
+const CALADO_FOLGA = 30;
+
 function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   const st = stateOf(e);
   const t = now();
@@ -679,20 +699,32 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
       } catch {}
     }
   }
-  if (ai.burrow && mergulha(e, st, t, ai)) return;
-  if ((ai.miniboss || ai.boss) && (st.stage === "windup" || st.stage === "attack" || st.stage === "recovery" || nearestTarget(e.dimension, e.location, ai.aggro))) {
+  const calado = freios.calado?.(e);
+  const mudo = calado === "mudo";
+  // quem já está debaixo da areia termina o mergulho: parar no meio o deixaria preso lá
+  if (ai.burrow && (!mudo || st.mergulho) && mergulha(e, st, t, ai)) return;
+  // o golpe que já vinha se perde junto: quem está com medo ou atrás de uma miragem recomeça do zero
+  if (!ai.miniboss && !ai.boss && !st.mergulho && freios.distraido?.(e)) {
+    if (st.stage !== "idle") {
+      st.stage = "idle";
+      setAcao(e, 0);
+    }
+    return;
+  }
+  if ((ai.miniboss || ai.boss) && (st.stage === "windup" || st.stage === "attack" || st.stage === "recovery" || nearestTarget(e.dimension, e.location, ai.aggro, e))) {
     if (t % 40 === 0) miniBossHud(e);
   }
   const moves = ai.moves.filter((m) => (m.minPhase ?? 0) <= phase);
   if (st.stage === "idle") {
     if (t < st.cooldownUntil) return;
-    const target = nearestTarget(e.dimension, e.location, ai.aggro);
+    const target = nearestTarget(e.dimension, e.location, ai.aggro, e);
     if (!target) return;
-    const candidates = moves.filter((m) => distXZ(target.location, e.location) <= (ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range + 2)); // paciente: só começa de onde o golpe alcança
+    const usaveis = mudo ? moves.slice(0, 1) : moves;
+    const candidates = usaveis.filter((m) => distXZ(target.location, e.location) <= (ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range + 2)); // paciente: só começa de onde o golpe alcança
     if (ai.paciente && !candidates.length) {
       const d = distXZ(target.location, e.location);
       const I = ai.investida;
-      if (I && t >= st.investeEm && d >= I.min && d <= I.max && Math.abs(target.location.y - e.location.y) < 5) {
+      if (I && !mudo && !freios.preso?.(e) && t >= st.investeEm && d >= I.min && d <= I.max * (freios.pesado?.(e) ? 0.6 : 1) && Math.abs(target.location.y - e.location.y) < 5) {
         st.stage = "preparo";
         st.until = t + I.start;
         st.moveIdx = 0;
@@ -702,7 +734,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
       }
       return; // senão, continua se aproximando
     }
-    const pool = candidates.length ? candidates : moves;
+    const pool = candidates.length ? candidates : usaveis;
     const move = pool[rand.int(0, pool.length - 1)];
     st.moveIdx = moves.indexOf(move);
     st.targetId = target.id;
@@ -713,6 +745,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     if (move.kind === "ranged") encara(e, move.windup + move.attack, move.range + 4);
     return;
   }
+  const folga = calado === "lento" || freios.devagar?.(e) ? CALADO_FOLGA : 0;
   const move = moves[st.moveIdx] ?? moves[0];
   if (!move) {
     st.stage = "idle";
@@ -724,11 +757,11 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     st.stage = "corrida";
     st.until = t + I.dura;
     setAcao(e, 7);
-    e.addEffect("speed", I.dura, { amplifier: I.vel, showParticles: false });
+    e.addEffect("speed", I.dura, { amplifier: freios.pesado?.(e) ? 0 : I.vel, showParticles: false });
     return;
   }
   if (I && st.stage === "corrida") {
-    const alvo = nearestTarget(e.dimension, e.location, I.max + 6);
+    const alvo = nearestTarget(e.dimension, e.location, I.max + 6, e);
     if (t % 8 === 0) {
       fx(e.dimension, "fendas:burst", e.location, { color: [0.45, 0.4, 0.36, 0.8], count: 6, speed: 2 });
       sound(e.dimension, "mob.ravager.step", e.location, 1, 0.7);
@@ -781,7 +814,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     } else {
       st.stage = "idle";
       setAcao(e, 0);
-      st.cooldownUntil = t + move.cd;
+      st.cooldownUntil = t + move.cd + folga;
     }
     return;
   }
@@ -791,7 +824,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     } catch {}
     st.stage = "idle";
     setAcao(e, 0);
-    st.cooldownUntil = t + move.cd;
+    st.cooldownUntil = t + move.cd + folga;
   }
 }
 

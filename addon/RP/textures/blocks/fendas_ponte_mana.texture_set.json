@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "fendas_ponte_mana",
+    "metalness_emissive_roughness": "fendas_ponte_mana_mer"
+  }
+}

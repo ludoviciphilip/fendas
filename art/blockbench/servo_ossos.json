@@ -1,0 +1,15 @@
+{
+  "entity": "servo_ossos",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.servo_ossos",
+  "animations": [
+    "idle",
+    "move",
+    "act"
+  ],
+  "textures": {
+    "color": "servo_ossos",
+    "glow": "servo_ossos_glow",
+    "mer": "servo_ossos_mer"
+  }
+}

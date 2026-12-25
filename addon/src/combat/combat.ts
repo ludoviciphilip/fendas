@@ -249,6 +249,10 @@ export function addPostureExt(e: Entity, amount: number) {
 // --------------- ganchos para outros módulos ---------------
 /** chamados dentro do beforeEvent de dano (só ler/alterar o evento, nada de mexer no mundo) */
 export const hurtHooks: ((ev: EntityHurtBeforeEvent) => void)[] = [];
+/** quem devolve true fica com o clique de ataque (magia/realidade.ts: arremessar o que a mão segura) */
+export const cliqueHooks: ((p: Player) => boolean)[] = [];
+/** tipo de dano que a arma empunhada ganhou por algum tempo (magia/transmutacao.ts) */
+export const tipoDaMao: { f?: (p: Player) => Tipo | undefined } = {};
 /** "queda" nas Fendas: dano letal é cancelado e o jogador é resgatado */
 export let fallHandler: (p: Player, killer?: Entity) => void = () => {};
 export function setFallHandler(f: (p: Player, killer?: Entity) => void) {
@@ -494,7 +498,7 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
     if (t < m.stunUntil) mult *= 1.3;
     ev.damage *= mult;
     // forças e fraquezas (realm/afinidades.ts)
-    const ef = efeitoEm(target, tiposDoGolpe(maoDe(ap), cause, danoDoMod.agora ? (danoDoMod.tipo as Tipo | undefined) : undefined));
+    const ef = efeitoEm(target, tiposDoGolpe(maoDe(ap), cause, (danoDoMod.agora ? (danoDoMod.tipo as Tipo | undefined) : undefined) ?? tipoDaMao.f?.(ap)));
     ev.damage *= ef.mult;
     sente(ap, target, ef);
     // couraça dos fortes (realm/faixas.ts): some com a postura quebrada; técnicas, magias e efeitos furam metade
@@ -717,6 +721,11 @@ function clique(p: Player, item: ItemStack | undefined, peloDano: boolean) {
     r.engoliu = t;
     return;
   }
+  if (cliqueHooks.some((h) => h(p))) {
+    r.fila = undefined;
+    r.engoliu = t;
+    return;
+  }
   // peso: a arma ainda está no golpe anterior. O clique espera a vez, em vez de cortar o golpe no meio
   if (t < r.livreEm && TIPOS[weaponKind(item)]) {
     r.fila = { ate: r.livreEm + 6, arma: item?.typeId ?? "", nativo: r.fila?.nativo };
@@ -905,7 +914,7 @@ export function startCombat() {
           if (p.hasTag("fendas_sem_folego")) rate *= 0.7;
           r.st = Math.min(ms, r.st + rate);
         }
-        r.mp = Math.min(mm, r.mp + mpRegenPerSec(d, t - r.lastCombat < 120) / 10);
+        if (!r.sustenta) r.mp = Math.min(mm, r.mp + mpRegenPerSec(d, t - r.lastCombat < 120) / 10);
         if (r.st > ms) r.st = ms;
         if (p.isOnGround) r.airDashUsed = false; // libera outra investida aérea ao pisar no chão
         else tryMantle(p); // detecta borda à frente enquanto sobe de um pulo

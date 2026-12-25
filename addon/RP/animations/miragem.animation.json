@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.fendas.miragem.andar": {
+      "loop": true,
+      "bones": {
+        "rightArm": {
+          "rotation": [
+            "-(math.sin(query.life_time * 500) * 35)",
+            0,
+            0
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            "math.sin(query.life_time * 500) * 35",
+            0,
+            0
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            "math.sin(query.life_time * 500) * 35",
+            0,
+            0
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            "-(math.sin(query.life_time * 500) * 35)",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -111,6 +111,12 @@
   },
   "fendas_feixe_mar_6": {
    "textures": "textures/blocks/fendas_feixe_mar_6"
+  },
+  "fendas_ponte_mana": {
+   "textures": "textures/blocks/fendas_ponte_mana"
+  },
+  "fendas_ponte_mana_fraca": {
+   "textures": "textures/blocks/fendas_ponte_mana_fraca"
   }
  }
 }

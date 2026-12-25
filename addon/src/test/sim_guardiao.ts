@@ -249,7 +249,8 @@ async function run() {
       guaTeste.pausa = false;
       L.livreEm = L.ocupadoAte = 0;
       const uso: Record<string, number> = {};
-      for (let i = 0; i < 300; i++) {
+      // o golpe é sorteado: numa luta curta pode faltar variedade por azar, então olha até o dobro do tempo
+      for (let i = 0; i < 600 && (i < 300 || Object.keys(uso).length < 5); i++) {
         vida(0.25);
         cura();
         if (i % 25 === 0) p.teleport({ x: C.x + Math.cos(i / 18) * (i % 100 < 50 ? 3 : 9), y: Y, z: C.z + Math.sin(i / 18) * (i % 100 < 50 ? 3 : 9) });

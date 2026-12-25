@@ -26,6 +26,8 @@ def terceira(o):
 A = {k: terceira(v) for k, v in A.items()}
 out = {}
 for full, anim in A.items():
+    if full.startswith("animation.fendas.voo_"):
+        continue  # postura de voo não é golpe: sem rastro de lâmina
     name = full.split(".")[-1]
     if name.startswith("react_") or name in ("clear", "folego"):
         continue
@@ -40,6 +42,8 @@ for full, anim in A.items():
 import math
 cut = {}
 for full, anim in A.items():
+    if full.startswith("animation.fendas.voo_"):
+        continue  # postura de voo não é golpe: sem rastro de lâmina
     name = full.split(".")[-1]
     if name == "folego" or anim.get("loop") or '"lerp_mode"' not in json.dumps(anim.get("bones", {})):
         continue
@@ -75,7 +79,7 @@ src += "// [cabo(direita,cima,frente), ponta(direita,cima,frente), 1 px subindo 
 src += "export const BLADE: Record<string, number[][]> = " + json.dumps(out, separators=(",", ":")) + ";\n"
 src += "export const ANIM_TICKS: Record<string, number> = " + json.dumps(lens, separators=(",", ":")) + ";\n"
 src += "// ticks parado no impacto (gen_impacto.py)\nexport const PARADA: Record<string, number> = " + json.dumps(PARADA, separators=(",", ":")) + ";\n"
-src += "// armas com modelo próprio: k = comprimento da lâmina em relação à padrão, sobe = px do fim do braço ao meio da mão\nexport const MEDIDA: Record<string, { k: number; sobe: number }> = " + json.dumps({a["item"]: {"k": round((a["ponta"] - CABO) / (PONTA - CABO), 3), "sobe": SOBE} for a in ARMAS.values()}) + ";\n"
+src += "// armas com modelo próprio: k = comprimento da lâmina em relação à padrão, sobe = px do fim do braço ao meio da mão\nexport const MEDIDA: Record<string, { k: number; sobe: number }> = " + json.dumps({a["item"]: {"k": round((a["ponta"] - CABO) / (PONTA - CABO), 3), "sobe": SOBE} for a in ARMAS.values() if not a.get("foco")}) + ";\n"
 src += "// corte principal dos clipes do Blockbench: t0 em 1/60 s, pts a 60 Hz\n"
 src += "export const CUT: Record<string, { t0: number; pts: number[][] }> = " + json.dumps(cut, separators=(",", ":")) + ";\n"
 open(os.path.join(HERE, "..", "src/combat/blade_paths.ts"), "w").write(src)

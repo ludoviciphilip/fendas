@@ -738,7 +738,68 @@ def coracao_tempestade(img):
     px_many(img, [(1, 3), (14, 4), (0, 7), (14, 9)], (120, 110, 200, 120))
 
 
+# ================================================================= POÇÕES ===
+def _frasco(img, forma, liquido, nivel=6):
+    """Vidro de santuário: gargalo com anel de ouro gasto, rolha e líquido que brilha de dentro.
+    `forma` é {linha: (x0, x1)} do bojo; a silhueta muda com a força, para ler sem cor."""
+    escuro, meio, claro, luz = liquido
+    vidro, vidro_luz = (150, 176, 196, 255), (222, 238, 248, 255)
+    topo = min(forma)
+    for y, (x0, x1) in forma.items():
+        for x in range(x0, x1 + 1):
+            if y < nivel:
+                c = vidro_luz if x == x0 else (vidro if x == x1 else (96, 116, 140, 255))
+            elif y == nivel:
+                c = claro
+            else:
+                c = claro if x <= x0 + 1 else (escuro if x >= x1 - 1 or y == max(forma) else meio)
+            px(img, x, y, c)
+    meio_x = (forma[max(forma)][0] + forma[max(forma)][1]) // 2
+    px_many(img, [(meio_x, max(forma) - 2), (meio_x + 1, max(forma) - 3)], luz)
+    px(img, forma[topo + 2][0] + 1, topo + 2, (255, 255, 255, 255))
+    # gargalo, anel dourado gasto e rolha
+    for y in range(topo - 2, topo):
+        px(img, 7, y, vidro_luz)
+        px(img, 8, y, vidro)
+    px_many(img, [(6, topo - 1), (7, topo - 1)], GOLD[1])
+    px_many(img, [(8, topo - 1), (9, topo - 1)], GOLD[2])
+    px_many(img, [(7, topo - 3), (8, topo - 3)], (150, 108, 66, 255))
+
+
+VERMELHO = ((122, 28, 44, 255), (190, 48, 58, 255), (236, 100, 88, 255), (255, 214, 180, 255))
+AZUL = ((36, 48, 128, 255), (62, 96, 196, 255), (116, 172, 240, 255), (224, 244, 255, 255))
+VERDE = ((34, 96, 76, 255), (70, 156, 106, 255), (140, 214, 140, 255), (234, 255, 214, 255))
+
+
+def pocao_cura_1(img):
+    _frasco(img, {6: (6, 9), 7: (6, 9), 8: (5, 10), 9: (5, 10), 10: (5, 10), 11: (5, 10), 12: (6, 9)}, VERMELHO, 9)
+
+
+def pocao_cura_2(img):
+    _frasco(img, {5: (6, 9), 6: (5, 10), 7: (4, 11), 8: (4, 11), 9: (4, 11), 10: (4, 11), 11: (4, 11), 12: (5, 10), 13: (6, 9)}, VERMELHO, 7)
+
+
+def pocao_cura_3(img):
+    _frasco(img, {4: (6, 9), 5: (5, 10), 6: (3, 12), 7: (3, 12), 8: (3, 12), 9: (3, 12), 10: (4, 11), 11: (4, 11), 12: (5, 10), 13: (6, 9), 14: (5, 10)}, VERMELHO, 6)
+    # armação de ouro nos ombros e no pé: a mais forte é a que parece relíquia
+    px_many(img, [(3, 6), (4, 6), (3, 7), (5, 14), (6, 14), (7, 14)], GOLD[1])
+    px_many(img, [(11, 6), (12, 6), (12, 7), (8, 14), (9, 14), (10, 14)], GOLD[2])
+
+
+def pocao_mana(img):
+    _frasco(img, {5: (6, 9), 6: (6, 9), 7: (5, 10), 8: (4, 11), 9: (3, 12), 10: (4, 11), 11: (5, 10), 12: (6, 9), 13: (7, 8)}, AZUL, 8)
+
+
+def pocao_folego(img):
+    _frasco(img, {5: (6, 9), 6: (6, 9), 7: (6, 9), 8: (5, 10), 9: (5, 10), 10: (4, 11), 11: (4, 11), 12: (3, 12), 13: (4, 11)}, VERDE, 9)
+
+
 ITEM_FUNCS = {
+    "pocao_cura_1": pocao_cura_1,
+    "pocao_cura_2": pocao_cura_2,
+    "pocao_cura_3": pocao_cura_3,
+    "pocao_mana": pocao_mana,
+    "pocao_folego": pocao_folego,
     "cajado_aprendiz": cajado_aprendiz,
     "cajado_erudito": cajado_erudito,
     "cajado_tormenta": cajado_tormenta,

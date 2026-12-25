@@ -7,6 +7,16 @@ import { ATTR_KEYS, ATTR_NAMES, AttrKey, getData, markDirty } from "../core/data
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
 import { ABILITIES, FUTURE_NAMES } from "../classes/abilities";
+import "../magia/elementos"; // a loja lê os nomes ao carregar
+import "../magia/luz_sombra";
+import "../magia/bencaos";
+import "../magia/transmutacao";
+import "../magia/adivinhacao";
+import "../magia/necromancia";
+import "../magia/tempo";
+import "../magia/vida";
+import "../magia/ilusao";
+import { paginaFamiliares } from "./gancho_familiares";
 import { applyVigor, getRT, maxMp, maxSt, setClass, total, xpToNext, levelCap } from "../combat/state";
 import { claimQuest, ensureDaily, questProgressText, rerollQuest } from "../quests/quests";
 import { KeyInfo, MODIFIERS, makeKey, readKey } from "../core/items";
@@ -645,6 +655,8 @@ export async function memoryMenu(p: Player): Promise<void> {
   btns.push(() => learnedMenu(p));
   f.button("Origem", CLASS_ICON[d.cls] ?? ICON.emblema);
   btns.push(() => classInfo(p));
+  f.button("Familiares", "textures/items/lead");
+  btns.push(async () => paginaFamiliares.abre?.(p));
   f.button("§7Voltar");
   btns.push(() => openDiario(p));
   const res = await f.show(p);
@@ -819,22 +831,24 @@ export async function questList(p: Player, atBoard: boolean): Promise<void> {
 }
 
 // ---------------- Mercador ----------------
-const SHOP: [string, number, string, () => ItemStack][] = [
+type LinhaLoja = [string, number, string, () => ItemStack];
+function vende(id: string): LinhaLoja {
+  const meta = SKILLS[id];
+  const name = ABILITIES.get(id)?.name ?? id;
+  const top = Math.max(...Object.values(meta.req).map((v) => v ?? 0));
+  const price = 15 + Math.max(0, top - 8) * 2;
+  return meta.art
+    ? [`Cinza de Guerra: ${name}`, price + 10, "textures/items/cinza_guerra", () => makeAsh(id, name)]
+    : [`Pergaminho: ${name}`, price, "textures/items/pergaminho", () => makeScroll(id, name)];
+}
+const SHOP: LinhaLoja[] = [
   ["Cajado do Aprendiz §8(feitiços, INT C)", 10, "textures/items/cajado_aprendiz", () => new ItemStack("fendas:cajado_aprendiz", 1)],
   ["Selo Sagrado §8(milagres, FÉ C)", 10, "textures/items/selo_sagrado", () => new ItemStack("fendas:selo_sagrado", 1)],
   ["Cajado do Erudito §8(INT A)", 45, "textures/items/cajado_erudito", () => new ItemStack("fendas:cajado_erudito", 1)],
   ["Cajado da Tormenta §8(INT B, FÉ B)", 45, "textures/items/cajado_tormenta", () => new ItemStack("fendas:cajado_tormenta", 1)],
   ["Selo da Aurora §8(FÉ A)", 45, "textures/items/selo_aurora", () => new ItemStack("fendas:selo_aurora", 1)],
   ["Selo do Eclipse §8(FÉ B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack("fendas:selo_eclipse", 1)],
-  ...Object.keys(SKILLS).map((id) => {
-    const meta = SKILLS[id];
-    const name = ABILITIES.get(id)?.name ?? id;
-    const top = Math.max(...Object.values(meta.req).map((v) => v ?? 0));
-    const price = 15 + Math.max(0, top - 8) * 2;
-    return meta.art
-      ? ([`Cinza de Guerra: ${name}`, price + 10, "textures/items/cinza_guerra", () => makeAsh(id, name)] as [string, number, string, () => ItemStack])
-      : ([`Pergaminho: ${name}`, price, "textures/items/pergaminho", () => makeScroll(id, name)] as [string, number, string, () => ItemStack]);
-  }),
+  ...Object.keys(SKILLS).map(vende),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
   ["Chave de Expedição Nv 3", 22, ICON.chave, () => makeKey(3)],
@@ -848,7 +862,13 @@ const SHOP: [string, number, string, () => ItemStack][] = [
 export const SHOP_FICHA: string[] = SHOP.map(([, , icon]) => (icon === "textures/items/apple_golden" ? "minecraft:golden_apple" : icon === ICON.perola ? "minecraft:ender_pearl" : icon.replace("textures/items/", "fendas:")));
 Object.keys(SKILLS).forEach((id, k) => (SHOP_FICHA[6 + k] = "skill:" + id));
 
+/** este arquivo sobe antes de alguns módulos de habilidade, e a linha deles sairia com o id no lugar do nome */
+export function nomesDaLoja(): string[] {
+  Object.keys(SKILLS).forEach((id, k) => (SHOP[6 + k] = vende(id)));
+  return SHOP.map(([n]) => n);
+}
 export async function shopMenu(p: Player, foco?: number): Promise<void> {
+  nomesDaLoja();
   for (;;) {
     const penas = countItem(p, "fendas:pena_celeste");
     const f = new Janela().title("Mercador do Santuário").retrato("r0p0").foco(foco).body(`§7Você tem ${HL(penas + " Penas Celestes")}§7. Escolha um item para ver o que ele faz.`);
