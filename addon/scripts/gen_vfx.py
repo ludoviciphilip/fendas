@@ -2089,7 +2089,7 @@ _sys.path.append(str(Path(__file__).resolve().parents[2] / "art/artefatos"))
 import comum as ART
 import tiros as ART_TIROS
 
-for _el in ("fogo", "gelo", "raio", "sombra"):
+for _el in ("fogo", "gelo", "raio", "sombra", "arcano"):
     EFEITOS[f"art_{_el}"] = dict(m3d=(ART.carrega(_el).ataque, "ataca", 256), dura=18)
     # 24 blocos/s = 1,2 por tick
     VOO[f"art_{_el}"] = (24, 0, 0)

@@ -84,6 +84,24 @@ def raio():
     return m.forma(_clipe(B))
 
 
+def arcano():
+    """Centelha: lasca pequena e fina de luz violeta-azulada, com rastro curto de quadradinhos"""
+    m, B = Modelo(), {}
+    n = m.osso("lasca")
+    m.cx(n, (0, 0, .1), (1.9, 1.9, 2.8), _luz("9c7cf4"), giro=(0, 0, 45))
+    m.cx(n, (0, 0, -2.0), (1.25, 1.25, 1.7), _luz("c6bcff"), giro=(0, 0, 45))
+    m.cx(n, (0, 0, -3.5), (.65, .65, 1.5), _luz("f4f2ff"), giro=(0, 0, 45))
+    m.cx(n, (0, 0, 2.0), (1.1, 1.1, 1.2), _luz("7656d8"), giro=(0, 0, 45))
+    m.cx(n, (0, 0, -.5), (3.4, .4, .9), _luz("b4a6fc"))
+    m.cx(n, (0, 0, -.8), (.4, 3.4, .9), _luz("d6d0ff"))
+    B[n] = {"rotation": [0, 0, "query.anim_time*430"]}
+    for i, (x, y, z, t, cor) in enumerate(((.6, .3, 3.9, .9, "c6bcff"), (-.6, -.3, 5.8, .7, "a493f4"), (.3, -.5, 7.5, .5, "8066dc"))):
+        o = m.osso(f"rastro_{i}", pivo=(x, y, z))
+        m.cx(o, (x, y, z), (t, t, t * 1.4), _luz(cor))
+        B[o] = _pisca(i, .35, 1000)
+    return m.forma(_clipe(B))
+
+
 def sombra():
     """olho violeta entre pálpebras de pedra negra, soltando fumaça"""
     m, B = Modelo(), {}
