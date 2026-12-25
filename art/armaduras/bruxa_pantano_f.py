@@ -222,7 +222,7 @@ def aba(A, M, piv, raios, cor, cor2, y=30.0, gr=.9, sem=0):
         solto(A, "elmo", "head", (-w, y + d, -r), (w, y + gr + d, -3.6), t, M @ giro, piv)
 
 
-def feltro(cor, sem=0, faixa=None):
+def feltro(cor, sem=0, faixa=None, manchas=True):
     """feltro do chapéu: vinco escuro embaixo de cada gomo, manchas largas"""
     c = hexc(cor)
     def t(f, u, v, W, H):
@@ -230,7 +230,7 @@ def feltro(cor, sem=0, faixa=None):
         if f == "down": return tom(c, -.45)
         col = tom(c, .12) if v == 0 else c
         if acaso("f", sem, f, u // 3, v // 2) > .76: col = tom(col, .08)
-        elif acaso("g", sem, f, u // 3, v // 2) > .9: col = hexc(PODRE2)
+        elif manchas and acaso("g", sem, f, u // 3, v // 2) > .9: col = hexc(PODRE2)
         if v == H - 1: col = tom(c, -.45)
         if u in (0, W - 1): col = tom(col, -.28)
         if faixa and f != "up" and H - 6 <= v < H - 2: col = tom(hexc(faixa), .12 if v == H - 6 else 0 if (u + v) % 5 else -.25)
