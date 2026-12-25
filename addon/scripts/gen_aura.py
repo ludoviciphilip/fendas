@@ -347,10 +347,10 @@ def quadro_escala(i):
     return k
 
 
-def grava_geo(nome, tw, th, ossos):
+def grava_geo(nome, tw, th, ossos, vista=(7, 6)):
     idg = f"geometry.fendas.{nome}"
     G.grava(RP / f"models/entity/camadas/{nome}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{
-        "description": {"identifier": idg, "texture_width": tw, "texture_height": th, "visible_bounds_width": 7, "visible_bounds_height": 6,
+        "description": {"identifier": idg, "texture_width": tw, "texture_height": th, "visible_bounds_width": vista[0], "visible_bounds_height": vista[1],
                         "visible_bounds_offset": [0, 1.5, 0]}, "bones": ossos}]})
     return idg
 
@@ -557,6 +557,37 @@ def conj_anims():
     return {"controller.animation.fendas.conj_aura": {"initial_state": "nada", "states": estados}}, anims
 
 
+# ---------------- magias contínuas: o jorro sai do corpo e segue o olhar no próprio aparelho (magia/continuas.ts) ----------------
+JORROS = ("mg_rajada", "mg_jato_gelo", "mg_feixe_raio", "mg_mare")   # a ordem é a de JORROS em magia/continuas.ts
+JORRO_COMP = 96
+UNID = 16 / .9375                            # o jogador é desenhado em 0,9375: px do modelo por bloco
+JORRO_Y, JORRO_Z = 1.07 * UNID, .9 * UNID    # a mesma boca do script: abaixo dos olhos e à frente
+
+
+def jorro_geo(nome):
+    """as placas da arte original (V.EFEITOS), com o pé na boca do cajado"""
+    E = V.EFEITOS[nome]
+    base = [0, JORRO_Y + JORRO_Z, 0]
+    ossos = esqueleto("root") + [osso("jr_raiz", "root", [0, JORRO_Y, 0]), osso("jr_deita", "jr_raiz", [0, JORRO_Y, 0], rot=[90, 0, 0]),
+                                 osso("jr_estica", "jr_deita", base)]
+    tw, th = E["tam"]
+    for i, b in enumerate(b for b in E["bones"] if b.get("cubes")):
+        larg = b["cubes"][0]["size"][0] * UNID / 16
+        c = {"origin": [r4(-larg / 2), r4(base[1]), 0], "size": [r4(larg), JORRO_COMP, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [tw, th]}}}
+        ossos.append(osso(f"jr_p{i}", "jr_estica", base, [c], rot=b["rotation"]))
+    return grava_geo(f"jorro_{nome}", tw, th, ossos, (34, 34))
+
+
+def jorro_anim(P):
+    """1 a 4 = segue o olhar do aparelho; 5 a 8 = direção dita pelo script (alvo preso ou mira travada)"""
+    dita = f"{P('jorro')} > 4"
+    abre = "math.min(1.0, 0.2 + variable.fendas_jr * 4.0)"
+    return {"loop": True, "bones": {
+        "jr_raiz": {"rotation": [0, f"{dita} ? {P('jorro_y')} - query.body_y_rotation : query.target_y_rotation", 0]},
+        "jr_deita": {"rotation": [f"{dita} ? {P('jorro_x')} : query.target_x_rotation", 0, 0]},
+        "jr_estica": {"scale": [abre, f"{P('jorro_longe')} * {UNID / JORRO_COMP:.5f} * {abre}", abre]}}}
+
+
 # ================================================================ jogador
 PREFIXOS = ("fendas_luz_", "controller.render.fendas_luz_")
 
@@ -626,14 +657,25 @@ def main():
     cj = f"math.max(0, {P('conj')} - 1)"
     ct = [tex(f"conj_{d}", AA.folha(V, d)) for d in DOM]
     desenha("conj", geo("conj", conj_geo()), f"Array.t[math.floor({cj} / 5)]", f"{P('conj')} > 0", {"textures": {"Array.t": ct}})
+    # ---- contínuas
+    for n in JORROS:
+        q = len(V.EFEITOS[n]["quadros"]); assert q == 8, (n, q)
+        for k in range(q): D["textures"][f"fendas_luz_{n}_{k}"] = f"textures/entity/vfx/{n}_{k}"
+    jr = f"math.mod(math.max(0, {P('jorro')} - 1), 4)"
+    desenha("jorro", f"Array.g[{jr}]", f"Array.t[{jr} * 8 + math.mod(math.floor(query.life_time * 16), 8)]", f"{P('jorro')} > 0",
+            {"geometries": {"Array.g": [geo(f"jorro_{n}", jorro_geo(n)) for n in JORROS]},
+             "textures": {"Array.t": [f"Texture.fendas_luz_{n}_{k}" for n in JORROS for k in range(8)]}})
     # cada força mostra as suas peças
     rcs["controller.render.fendas_luz_conj"]["part_visibility"] = [
         {"*": True}, {"cj_fora*": f"math.mod({cj}, 5) >= 2"}, {"cj_costas*": f"math.mod({cj}, 5) >= 3"},
         {"cj_asas*": f"math.mod({cj}, 5) == 4"}, {"cj_coroa*": f"math.mod({cj}, 5) == 4"}]
     D["scripts"].setdefault("pre_animation", [])
-    D["scripts"]["pre_animation"] = [x for x in D["scripts"]["pre_animation"] if "variable.fendas_cj_f" not in x]
+    D["scripts"]["pre_animation"] = [x for x in D["scripts"]["pre_animation"] if "variable.fendas_cj_f" not in x and "variable.fendas_jr" not in x]
     D["scripts"]["pre_animation"].append(f"variable.fendas_cj_f = {P('conj')} > 0 ? math.mod({P('conj')} - 1, 5) : -1;")
+    # há quanto tempo o jorro está aberto: ele cresce ao nascer
+    D["scripts"]["pre_animation"].append(f"variable.fendas_jr = {P('jorro')} > 0 ? (variable.fendas_jr ?? 0.0) + query.delta_time : 0.0;")
     ctl, canim = conj_anims()
+    canim["animation.fendas.camada_jorro"] = jorro_anim(P)
     G.grava(RP / "animation_controllers/fendas_conj.ac.json", {"format_version": "1.10.0", "animation_controllers": ctl})
 
     G.grava(RP / "render_controllers/fendas_camadas.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
@@ -644,6 +686,8 @@ def main():
                        ("lampejo", f"!variable.is_first_person && {P('bencao_age')} > 0")):
         D["animations"][f"fendas_luz_{nome}"] = f"animation.fendas.camada_{nome}"
         D["scripts"]["animate"].append({f"fendas_luz_{nome}": cond})
+    D["animations"]["fendas_luz_jorro"] = "animation.fendas.camada_jorro"
+    D["scripts"]["animate"].append({"fendas_luz_jorro": f"!variable.is_first_person && {P('jorro')} > 0"})
     for f in CONJ_FORCAS:
         D["animations"][f"fendas_luz_conj_{f}"] = f"animation.fendas.conj_aura_{f}"
     D["animations"]["fendas_luz_conj_gira"] = "animation.fendas.conj_aura_gira"

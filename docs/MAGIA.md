@@ -220,3 +220,6 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 7. Magia proibida: cobra vida máxima até descansar e muda o trato dos povos.
 8. Criar a própria magia. A que mais fascinou o Luis: "uma das coisas mais daoras em um mod de mine".
 
+
+## Modo de trabalho (Luis, 25/12, com a máquina livre)
+"pode seguir desenvolvendo tranquilamente, fazendo os pontos do roadmap dando atenção aos detalhes em cada um dos pontos que serão implementados. E subindo um ponto e subversão por vez". Combat update 3 depois da alquimia e antes do Arquipélago Vivo: aprovado.
