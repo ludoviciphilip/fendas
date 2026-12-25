@@ -56,7 +56,10 @@ export function ergue(p: Player, dano: number, quantos: number): number {
   let n = 0;
   for (let i = 0; i < vagas; i++) {
     const q = add(p.location, add(mul(fwd, 1.2), mul(right, i ? -1.3 : 1.3)));
-    q.y = chaoEm(p.dimension, q.x, p.location.y, q.z) ?? p.location.y;
+    const chao = chaoEm(p.dimension, q.x, p.location.y, q.z);
+    // no meio do bloco, para não raspar na parede da encosta; sem lugar firme, nasce onde o dono está
+    if (chao === undefined) Object.assign(q, p.location);
+    else Object.assign(q, { x: Math.floor(q.x) + 0.5, y: chao, z: Math.floor(q.z) + 0.5 });
     const e = nasce(p.dimension, TIPO_SERVO, q);
     if (!e) continue;
     e.nameTag = "§7Servo de ossos";

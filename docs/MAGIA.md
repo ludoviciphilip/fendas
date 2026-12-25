@@ -116,7 +116,7 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 21. Retroceder volta 5 segundos e devolve 60% da vida perdida. Boa medida?
 22. Florescer (plantações): 70 de mana e 3 minutos de recarga; funciona em vila. Bom?
 23. Apressar também acelera os poderes de raça, inclusive os longos. Pode?
-24. Transmutar usa a pilha ao lado do cajado na barra e o bloco olhado. Prático?
+24. Transmutar copia o bloco olhado numa pilha do mesmo grupo (barra primeiro). Terra grossa ficou de fora (daria lucro pela bancada). Bom?
 25. Fio do Destino recusa segredos e a trilha principal; sem missão, leva a um lugar já conhecido. É isso?
 26. Ler o Inimigo revela e registra todas as fraquezas. Pode, ou só as já sentidas em luta?
 27. Miragem é um vulto lilás com o seu nome (a pele não dá para copiar). Quer modelo com concept?

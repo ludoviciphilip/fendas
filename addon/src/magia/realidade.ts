@@ -11,6 +11,7 @@ import { SKILLS } from "../build/memory";
 import { catalystFor } from "../build/scaling";
 import { ABILITIES, Ability, potencia } from "../classes/abilities";
 import { playAct, playHold, actNow, noAr as noCeu } from "../combat/anim";
+import { VOO as VOO_CAMADA, camada } from "../core/camadas";
 import { cliqueHooks, hurtHooks } from "../combat/combat";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, maxSt, spendSt } from "../combat/state";
@@ -77,6 +78,8 @@ interface Pouso {
   ate: number;
   /** a mana acabou no ar: o preço é pago ao tocar o chão */
   cobra?: boolean;
+  /** veio do voo mágico: solta poeira de estrelas ao tocar o chão */
+  brilha?: boolean;
 }
 const pousos = new Map<string, Pouso>();
 /** desce devagar e sem dano de queda até pousar */
@@ -103,6 +106,7 @@ system.runInterval(() => {
       pousos.delete(id);
       if (!(e instanceof Player)) continue;
       e.setDynamicProperty(POUSO, undefined);
+      if (q.brilha && q.chao >= 4) poeiraDePouso(e);
       if (q.cobra) {
         spendSt(e, maxSt(getData(e)) * 0.5);
         e.addEffect("slowness", 100, { amplifier: 1, showParticles: false });
@@ -678,10 +682,11 @@ export function arremessa(p: Player): boolean {
   if (!m) return false;
   const d = p.getViewDirection();
   const f = m.tipo === "jogador" ? 1.1 : 1.6;
-  solta(p.id, { x: d.x * f, y: d.y * f + 0.15, z: d.z * f });
-  encerra(p.id, "vontade");
+  // o clique chega de dentro do evento de dano: tudo o que mexe no mundo fica para logo depois
   system.run(() => {
-    if (!p.isValid) return;
+    if (!p.isValid || maos.get(p.id) !== m) return;
+    solta(p.id, { x: d.x * f, y: d.y * f + 0.15, z: d.z * f });
+    encerra(p.id, "vontade");
     playAct(p, "cast_forward");
     sound(p.dimension, "item.trident.throw", p.location, 0.9, 0.8);
   });
@@ -751,18 +756,31 @@ interface NoAr {
   clipe: string;
   /** quando repor o clipe (outro golpe usa o mesmo canal) */
   repor: number;
+  /** o voo mágico ganha luz; flutuar não */
+  magico: boolean;
 }
 const voos = new Map<string, NoAr>();
+function poeiraDePouso(p: Player) {
+  const l = p.location;
+  solto(p.dimension, "mg_voo_anel", l);
+  solto(p.dimension, "mg_voo_po", up(l, 0.9));
+  sound(p.dimension, "block.amethyst_cluster.break", l, 0.6, 1.3);
+}
 const pesado = (p: Player) => now() < (arTeste.pesados.get(p.id)?.ate ?? 0);
 const lim = (x: number, m: number) => Math.max(-m, Math.min(m, x));
 
 /** posturas do voo (scripts/voo_anims.py); no chão o corpo volta à passada normal */
 function clipe(p: Player, V: NoAr, nome: string) {
   if (p.isOnGround) {
-    if (noCeu.delete(p.id)) playHold(p, "none");
+    if (noCeu.delete(p.id)) {
+      playHold(p, "none");
+      if (V.magico) poeiraDePouso(p);
+    }
+    if (V.magico) camada(p, VOO_CAMADA, 0);
     V.clipe = "";
     return;
   }
+  if (V.magico) camada(p, VOO_CAMADA, nome === "voo_paira" ? 1 : nome === "voo_frente" ? 2 : 3);
   noCeu.add(p.id);
   // golpe ou conjuração no mesmo canal: a postura volta assim que ele acabar
   if (now() < (actNow.get(p.id)?.until ?? 0)) V.repor = 0;
@@ -839,20 +857,27 @@ function voa(p: Player, V: NoAr, passou: number) {
   if (!peso) p.applyImpulse({ x: lim((quer.x - v.x) * 0.25, 0.12), y: iy, z: lim((quer.z - v.z) * 0.25, 0.12) });
   clipe(p, V, V.rapidez < 0.08 ? "voo_paira" : V.rapidez > VOO.normal + 0.05 ? "voo_rapido" : "voo_frente");
   // o rastro fica para trás: em primeira pessoa não tampa nada
-  if (passou % 6 === 0 && V.rapidez > 0.2) aponta(p.dimension, "mg_voo_rastro", add(up(l, 0.8), mul(V.dir, -1.2)), V.dir);
+  const rapido = V.rapidez > VOO.normal + 0.05;
+  if (passou % (rapido ? 3 : 6) === 0 && V.rapidez > 0.2) aponta(p.dimension, "mg_voo_rastro", add(up(l, 0.8), mul(V.dir, -1.2)), V.dir);
+  if (passou % 6 === 3 && rapido) solto(p.dimension, "mg_voo_po", add(up(l, 0.8), mul(V.dir, -2.4)));
   if (passou % 32 === 0) sound(p.dimension, "item.elytra.loop", l, 0.15, 1.4);
 }
 
 function fimDoAr(p: Player, motivo: Fim) {
   const id = p.id;
+  const magico = voos.get(id)?.magico && noCeu.has(id);
   voos.delete(id);
   comandos.delete(id);
   noCeu.delete(id);
-  if (!p.isValid || motivo === "morte") return;
+  if (!p.isValid) return;
+  camada(p, VOO_CAMADA, 0);
+  if (motivo === "morte") return;
   p.removeEffect("levitation");
   playHold(p, "none");
   if (motivo === "dimensao") return void pousa(p);
   pousa(p, motivo === "mana");
+  const q = magico ? pousos.get(id) : undefined;
+  if (q) q.brilha = true;
   if (motivo === "mana") getRT(p).cd.set("voar", now() + VOO.cansaco);
 }
 
@@ -862,7 +887,7 @@ function noAr(p: Player, id: "flutuar" | "voar"): boolean {
     return false;
   }
   if (!paga(p, CUSTO[id].inicio)) return false;
-  const V: NoAr = { rapidez: 0, dir: p.getViewDirection(), clipe: "", repor: 0 };
+  const V: NoAr = { rapidez: 0, dir: p.getViewDirection(), clipe: "", repor: 0, magico: id === "voar" };
   sustenta(p, {
     id,
     nome: id === "voar" ? "o voo" : "a flutuação",
@@ -875,6 +900,10 @@ function noAr(p: Player, id: "flutuar" | "voar"): boolean {
   if (id === "voar" && p.isOnGround) p.applyImpulse({ x: 0, y: 0.5, z: 0 });
   else p.addEffect("slow_falling", 40, { amplifier: 0, showParticles: false });
   soltaSinal(p.dimension, maoDe(p), p.getViewDirection(), sinalDe(id));
+  if (id === "voar") {
+    solto(p.dimension, "mg_voo_salto", p.location);
+    solto(p.dimension, "mg_voo_anel", p.location);
+  }
   sound(p.dimension, "block.amethyst_block.resonate", p.location, 1, id === "voar" ? 0.7 : 1.2);
   p.onScreenDisplay.setActionBar(
     id === "voar"

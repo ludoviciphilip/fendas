@@ -2,7 +2,7 @@
  * Criaturas que andam com o jogador (servos de ossos e familiares): nascimento registrado, passo por script e limpeza.
  * A IA do Minecraft não deixa escolher o alvo, e assim elas perseguiriam animais de amigos: tudo é movido daqui.
  */
-import { Dimension, Entity, Vector3, system, world } from "@minecraft/server";
+import { Block, Dimension, Entity, Vector3, system, world } from "@minecraft/server";
 import { alive, isEnemy, log } from "../core/util";
 
 export const TIPO_SERVO = "fendas:servo_ossos";
@@ -61,12 +61,40 @@ export function varreSobras() {
   }
 }
 
-/** altura do chão firme em (x, z) perto de `y`; capim e flores não contam */
+/** quem não segura ninguém nem prende o corpo: plantas, luzes invisíveis, enfeites finos */
+const VAZADO = /(^|:)air$|light_block|^fendas:luz_|structure_void|short_grass|tall_grass|fern|flower|dandelion|poppy|tulip|orchid|allium|bluet|daisy|lily_of|azure|bush|vine|mushroom$|sapling|torch|rail$|button|pressure_plate|redstone_wire|lever|sign|banner|carpet|hanging_roots|seagrass|kelp|sugar_cane|wheat|carrots|potatoes|beetroot|_stem$|pink_petals|wildflowers|leaf_litter|firefly|cobweb/;
+/** quanto do bloco o corpo pisa, de 0 (atravessa) a 1,5 (cerca e muro) */
+function altura(b: Block): number {
+  if (b.isAir || b.isLiquid) return 0;
+  const id = b.typeId;
+  if (id === "minecraft:snow_layer") {
+    const h = Number(b.permutation.getState("height" as never) ?? 0);
+    return h ? (h + 1) / 8 : 0;
+  }
+  if (VAZADO.test(id)) return 0;
+  if (id.endsWith("_slab") && !id.includes("double")) return b.permutation.getState("minecraft:vertical_half" as never) === "top" ? 1 : 0.5;
+  return /fence|_wall$/.test(id) ? 1.5 : 1;
+}
+/**
+ * Altura do chão firme em (x, z) com espaço de dois blocos por cima, o mais perto de `y` entre 3 acima e 4 abaixo.
+ * Por blocos e não por raio: numa encosta o raio começava dentro do terreno, e o servo nascia enterrado.
+ */
 export function chaoEm(dim: Dimension, x: number, y: number, z: number): number | undefined {
   try {
-    const h = dim.getBlockFromRay({ x, y: y + 1.3, z }, { x: 0, y: -1, z: 0 }, { maxDistance: 5, includePassableBlocks: false, includeLiquidBlocks: true });
-    if (!h) return undefined;
-    return h.block.location.y + h.faceLocation.y;
+    const bx = Math.floor(x), bz = Math.floor(z), base = Math.floor(y + 0.01);
+    const livre = (by: number) => {
+      const b = dim.getBlock({ x: bx, y: by, z: bz });
+      return !!b && !b.isLiquid && altura(b) === 0;
+    };
+    let melhor: number | undefined;
+    for (let by = base + 2; by >= base - 5; by--) {
+      const b = dim.getBlock({ x: bx, y: by, z: bz });
+      const h = b ? altura(b) : 0;
+      const topo = by + h;
+      if (!h || topo > y + 3 || topo < y - 4 || !livre(by + 1) || !livre(by + 2)) continue;
+      if (melhor === undefined || Math.abs(topo - y) < Math.abs(melhor - y)) melhor = topo;
+    }
+    return melhor;
   } catch {
     return undefined; // pedaço não carregado
   }

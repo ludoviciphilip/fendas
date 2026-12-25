@@ -3,6 +3,7 @@ import { EnchantmentType, Entity, EntityDamageCause, EquipmentSlot, GameMode, It
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { CARGA } from "../combat/golpes";
 import { mostraEncantos, visual } from "../combat/encantos";
+import { AURA, valorDaAura } from "../core/camadas";
 import { maxSt, getRT, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { health, log } from "../core/util";
@@ -139,27 +140,25 @@ async function run() {
       check("Pilhagem: lampejo na morte", morte.malhas.includes("enc_morte") && morte.malhas.length <= 2, morte.txt);
       const sem = await golpe(COMUM, "minecraft:iron_sword", []);
       check("sem encantamento: nada de enc_", !enc(sem.malhas).length, sem.txt);
-      // ---- aura ----
+      // ---- aura: camada no jogador, sem entidade ----
       const aura = async (arma: string | undefined, ench: Ench, camera: string) => {
         q.teleport({ x: X + 0.5, y: Y, z: Z - 3.5 });
         q.setDynamicProperty("fendas:camMode", camera);
-        mao(arma, ench);
-        r.lastCombat = system.currentTick;
-        await wait(12);
         vistas.length = 0;
-        await wait(22);
-        return enc(vistas);
+        mao(arma, ench);
+        await wait(8);
+        return { v: Number(q.getProperty(AURA)), malhas: enc(vistas) };
       };
-      const a3 = await aura("minecraft:iron_sword", [["fire_aspect", 2]], "acao");
-      check("aura na lâmina em 3ª pessoa", a3.length >= 1 && a3.length <= 3 && a3.every((x) => x === "enc_auram_fogo"), a3.join("+"));
-      const a1 = await aura("minecraft:iron_sword", [["fire_aspect", 2]], "vanilla");
-      check("em 1ª pessoa, sem malha na frente da mira", !a1.length, a1.join("+"));
+      const fogo = await aura("minecraft:iron_sword", [["fire_aspect", 2]], "acao");
+      check("aura: fogo na espada, sem entidade", fogo.v === valorDaAura("fogo", "minecraft:iron_sword") && fogo.v > 0 && !fogo.malhas.length, `${fogo.v} ${fogo.malhas.join("+")}`);
+      const primeira = await aura("minecraft:iron_sword", [["fire_aspect", 2]], "vanilla");
+      check("aura: também ligada na câmera do jogo (quem esconde em 1ª pessoa é o aparelho)", primeira.v === fogo.v);
       const luva = await aura("fendas:luvas_ferro", [["sharpness", 1]], "acao");
-      check("luvas: aura nos dois punhos", luva.length >= 2 && luva.every((x) => x === "enc_aura_arcano"), luva.join("+"));
-      const nua = await aura(undefined, [], "acao");
-      check("mãos vazias sem aura", !nua.length, nua.join("+"));
-      const propria = await aura("fendas:celeste_sword", [["fire_aspect", 2]], "acao");
-      check("especial sem aura de encantamento", !propria.length, propria.join("+"));
+      const katana = await aura("fendas:katana_ferro", [["sharpness", 1]], "acao");
+      check("aura: o comprimento muda com o tipo de arma", luva.v > 0 && katana.v > 0 && luva.v !== katana.v, `${luva.v} ${katana.v}`);
+      check("aura: some ao guardar", (await aura(undefined, [], "acao")).v === 0);
+      check("aura: arma sem encantamento não tem", (await aura("minecraft:iron_sword", [], "acao")).v === 0);
+      check("aura: especial mantém o efeito próprio", (await aura("fendas:celeste_sword", [["fire_aspect", 2]], "acao")).v === 0);
       q.setDynamicProperty("fendas:camMode", "vanilla");
       // ---- demonstração ----
       const mochila = q.getComponent("minecraft:inventory")!.container!;

@@ -426,7 +426,7 @@ export function interage(p: Player, s: Selvagem) {
         for (let i = 0; i < 3; i++) {
           const a = (i / 3) * Math.PI * 2;
           const q = { x: s.casa.x + Math.cos(a) * 9, y: s.casa.y, z: s.casa.z + Math.sin(a) * 9 };
-          q.y = chaoEm(dim, q.x, s.casa.y + 2, q.z) ?? s.casa.y;
+          q.y = chaoEm(dim, q.x, s.casa.y, q.z) ?? s.casa.y;
           const i2 = spawnMob(dim, i ? "bandido_raso" : "bandido_arqueiro", q, { tag: "fendas_patrol" });
           if (i2) s.inimigos.push(i2);
         }
@@ -451,7 +451,7 @@ export function interage(p: Player, s: Selvagem) {
       for (let i = 0; i < CONQUISTA.passos; i++) {
         rumo += (rand.next() - 0.5) * 1.6;
         const q = { x: de.x + Math.cos(rumo) * 13, y: de.y, z: de.z + Math.sin(rumo) * 13 };
-        const chao = chaoEm(dim, q.x, de.y + 2, q.z);
+        const chao = chaoEm(dim, q.x, de.y, q.z);
         if (chao !== undefined) q.y = chao + 1.4;
         s.rota.push(q);
         de = q;
@@ -555,7 +555,7 @@ function espera(s: Selvagem) {
     s.t = 0;
     const a = rand.next() * Math.PI * 2;
     const q = { x: s.casa.x + Math.cos(a) * 4, y: s.casa.y, z: s.casa.z + Math.sin(a) * 4 };
-    q.y = chaoEm(dim, q.x, s.casa.y + 2, q.z) ?? s.casa.y;
+    q.y = chaoEm(dim, q.x, s.casa.y, q.z) ?? s.casa.y;
     if (s.e.tryTeleport(q, { checkForBlocks: true })) sound(dim, "mob.parrot.fly", q, 0.8, 1.2);
     estado(s.e, 1);
   } else s.t = 0;
@@ -580,7 +580,7 @@ function procura(p: Player) {
     if (tem(p, k) || selvagens.has(k) || !habitat(k, bioma, p.location.y, noite) || rand.next() > CHANCE) continue;
     const a = rand.next() * Math.PI * 2;
     const q = { x: p.location.x + Math.cos(a) * 14, y: p.location.y, z: p.location.z + Math.sin(a) * 14 };
-    const chao = chaoEm(dim, q.x, p.location.y + 3, q.z);
+    const chao = chaoEm(dim, q.x, p.location.y, q.z);
     if (chao === undefined) continue;
     q.y = chao + (k === "lume" ? 0.6 : 0); // a gralha espera pousada
     if (aparece(k, dim, q)) return;

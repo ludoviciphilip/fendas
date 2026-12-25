@@ -2,8 +2,10 @@
 import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, afterSpell, eyeRay } from "../classes/abilities";
 import { hurtHooks } from "../combat/combat";
+import { BENCAO, camada, lampejo } from "../core/camadas";
 import { cura } from "../core/cura";
 import { flash } from "../core/light";
+import { estadoHud } from "../ui/estado_hud";
 import { vfx, type Vfx } from "../core/vfx";
 import { COL, RGBA, alive, dealDamage, enemiesNear, fx, living, log, msg, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
@@ -22,11 +24,12 @@ const ELO: RGBA = [0.7, 0.15, 0.35, 0.95];
 
 // ======================= BÊNÇÃOS =======================
 export type Bencao = "forca" | "amparo" | "vigilia";
-const BENCAOS: Record<Bencao, { nome: string; dura: number; cor: RGBA }> = {
-  forca: { nome: "Bênção da Força", dura: 1200, cor: ALVORADA },
-  amparo: { nome: "Bênção do Amparo", dura: 1200, cor: AMPARO },
-  vigilia: { nome: "Bênção da Vigília", dura: 6000, cor: VIGILIA },
+const BENCAOS: Record<Bencao, { nome: string; curto: string; dura: number; cor: RGBA; bit: number; aviso: string }> = {
+  forca: { nome: "Bênção da Força", curto: "§6Força", dura: 1200, cor: ALVORADA, bit: 1, aviso: "seus golpes ferem mais por 1 minuto" },
+  amparo: { nome: "Bênção do Amparo", curto: "§fAmparo", dura: 1200, cor: AMPARO, bit: 2, aviso: "você sofre menos dano por 1 minuto" },
+  vigilia: { nome: "Bênção da Vigília", curto: "§eVigília", dura: 6000, cor: VIGILIA, bit: 4, aviso: "a próxima queda será segurada, por 5 minutos" },
 };
+const QUAIS = Object.keys(BENCAOS) as Bencao[];
 export const MAX_BENCAOS = 2;
 export const FORCA_MULT = 1.15;
 export const AMPARO_MULT = 0.8;
@@ -44,6 +47,26 @@ export function temBencao(p: Entity, b: Bencao): boolean {
   return now() < (bencaos.get(p.id)?.get(b) ?? 0);
 }
 
+/** o que o jogador mostrava da última vez: serve para avisar o que acabou */
+const mostradas = new Map<string, number>();
+const bitsDe = (p: Player) => QUAIS.reduce((s, b) => s | (temBencao(p, b) ? BENCAOS[b].bit : 0), 0);
+/** liga no corpo as bênçãos em vigor e avisa as que terminaram */
+function marca(p: Player) {
+  const bits = bitsDe(p);
+  const antes = mostradas.get(p.id) ?? 0;
+  if (bits) mostradas.set(p.id, bits);
+  else mostradas.delete(p.id);
+  camada(p, BENCAO, bits);
+  const fim = QUAIS.filter((b) => antes & ~bits & BENCAOS[b].bit);
+  if (fim.length && living(p)) p.onScreenDisplay.setActionBar(`§7${fim.map((b) => `A ${BENCAOS[b].nome}`).join(" e ")} ${fim.length > 1 ? "acabaram" : "acabou"}.`);
+}
+/** linha da HUD: quem está em 1ª pessoa sabe o que carrega sem nada na frente dos olhos */
+estadoHud.push((p) =>
+  QUAIS.filter((b) => temBencao(p, b))
+    .map((b) => `§l✦§r${BENCAOS[b].curto} §7${Math.ceil((bencaos.get(p.id)!.get(b)! - now()) / 20)}s `)
+    .join(""),
+);
+
 export function abencoa(p: Player, b: Bencao): boolean {
   if (b === "vigilia" && Date.now() < Number(p.getDynamicProperty(CHAVE_DESCANSO) ?? 0)) return false;
   let m = bencaos.get(p.id);
@@ -56,12 +79,15 @@ export function abencoa(p: Player, b: Bencao): boolean {
     msg(p, `§7A ${BENCAOS[velha].nome} deu lugar a outra.`);
   }
   m.set(b, now() + BENCAOS[b].dura);
+  // quem deu lugar a outra já foi avisado: não anunciar também como terminada
+  mostradas.set(p.id, bitsDe(p));
+  camada(p, BENCAO, bitsDe(p));
   return true;
 }
 
 function concede(p: Player, b: Bencao): boolean {
   const dim = p.dimension;
-  const { cor, nome } = BENCAOS[b];
+  const { cor, nome, aviso } = BENCAOS[b];
   const grupo = playersNear(dim, p.location, ALCANCE_GRUPO).filter((q) => living(q));
   let n = 0;
   for (const q of grupo) {
@@ -69,13 +95,16 @@ function concede(p: Player, b: Bencao): boolean {
     n++;
     if (b === "forca") junto(q, "mg_forca");
     else if (b === "amparo") junto(q, "mg_amparo");
-    else junto(q, "mg_asas", 0.3, { tam: 0.45, olhando: true });
+    else junto(q, "mg_asas", 0.2, { tam: 0.8, olhando: true });
+    lampejo(q, BENCAOS[b].bit, 16);
     system.runTimeout(() => {
       if (!q.isValid) return;
-      fx(q.dimension, "fendas:mote", up(q.location, 2.2), { color: cor, count: 5, speed: 0.6, size: 0.08 });
+      fx(q.dimension, "fendas:mote", up(q.location, 2.2), { color: cor, count: 12, speed: 0.9, size: 0.1 });
+      fx(q.dimension, "fendas:burst", up(q.location, 1.1), { color: cor, count: 16, speed: 2.5, size: 0.09 });
       flash(q.dimension, up(q.location, 1.5), 13, 5);
     }, 7);
     if (q.id !== p.id) msg(q, `§6${p.name} lhe deu a ${nome}.`);
+    q.onScreenDisplay.setActionBar(`§6${nome}: §f${aviso}.`);
   }
   if (!n) {
     msg(p, "§7Ninguém por perto pode receber esta bênção agora.");
@@ -122,6 +151,9 @@ function salva(p: Player) {
   if (h) cura(p, Math.max(0, h.effectiveMax * VIGILIA_VIDA - h.currentValue));
   p.setDynamicProperty(CHAVE_DESCANSO, Date.now() + VIGILIA_DESCANSO);
   const dim = p.dimension;
+  lampejo(p, BENCAOS.vigilia.bit, 30);
+  marca(p);
+  p.onScreenDisplay.setActionBar("§6A Vigília segurou a sua queda.");
   junto(p, "mg_asas", 0, { olhando: true });
   // a auréola fica atrás da cabeça: quem foi salvo não a tem na frente dos olhos
   const atras = () => {
@@ -264,13 +296,19 @@ function aoFerir(ev: Parameters<(typeof hurtHooks)[number]>[0]) {
   const alvo = ev.hurtEntity;
   const causa = ev.damageSource.cause as string;
   const a = ev.damageSource.damagingEntity;
-  if (a?.typeId === "minecraft:player" && alvo.typeId !== "minecraft:player" && temBencao(a, "forca") && !LIVRE_DE_BENCAO.has(causa)) ev.damage *= FORCA_MULT;
+  if (a?.typeId === "minecraft:player" && alvo.typeId !== "minecraft:player" && temBencao(a, "forca") && !LIVRE_DE_BENCAO.has(causa)) {
+    ev.damage *= FORCA_MULT;
+    system.run(() => lampejo(a as Player, BENCAOS.forca.bit));
+  }
   if (alvo.typeId !== "minecraft:player" || LIVRE_DE_BENCAO.has(causa)) return;
   if (now() < (poupado.get(alvo.id) ?? 0)) {
     ev.cancel = true;
     return;
   }
-  if (temBencao(alvo, "amparo")) ev.damage *= AMPARO_MULT;
+  if (temBencao(alvo, "amparo")) {
+    ev.damage *= AMPARO_MULT;
+    system.run(() => lampejo(alvo as Player, BENCAOS.amparo.bit));
+  }
   if (!temBencao(alvo, "vigilia")) return;
   const h = alvo.getComponent("minecraft:health");
   if (!h || ev.damage < h.currentValue) return;
@@ -319,13 +357,6 @@ function passoMarcas() {
     for (const [b, ate] of m) if (now() >= ate) m.delete(b);
     if (!m.size) bencaos.delete(id);
   }
-  for (const p of world.getAllPlayers()) {
-    let y = 0.4;
-    for (const b of bencaos.get(p.id)?.keys() ?? []) {
-      fx(p.dimension, "fendas:mote", up(p.location, y), { color: BENCAOS[b].cor, count: 1, speed: 0.3, size: 0.07 });
-      y += 1.2;
-    }
-  }
 }
 
 /** salto cortado: a API não deixa impedir o pulo, só puxar de volta quem já saiu do chão */
@@ -355,6 +386,7 @@ function inicia() {
   });
   system.runInterval(seguro("elo falhou", passoElos), ELO_CADA);
   system.runInterval(seguro("marcas falharam", passoMarcas), 20);
+  system.runInterval(seguro("bênçãos no corpo falharam", () => world.getAllPlayers().forEach(marca)), 5);
   system.runInterval(seguro("peso falhou", seguraSaltos), 2);
   world.afterEvents.entityHurt.subscribe((ev) => {
     const x = elos.get(ev.hurtEntity.id);
@@ -364,6 +396,8 @@ function inicia() {
   world.afterEvents.entityDie.subscribe((ev) => {
     const id = ev.deadEntity.id;
     bencaos.delete(id);
+    mostradas.delete(id);
+    if (ev.deadEntity.typeId === "minecraft:player") camada(ev.deadEntity as Player, BENCAO, 0);
     malditos.delete(id);
     // o golpe que matou o primeiro alvo do elo ainda passa na próxima parcela
     for (const [k, x] of elos) if (x.b.id === id) elos.delete(k);
@@ -373,6 +407,7 @@ function inicia() {
     const id = ev.player.id;
     system.run(() => {
       bencaos.delete(id);
+      mostradas.delete(id);
       poupado.delete(id);
     });
   });
