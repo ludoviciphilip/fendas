@@ -2,7 +2,10 @@
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
+import { launch } from "../combat/projectiles";
 import { getRT, maxMp } from "../combat/state";
+import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
+import { MANA_VOLTA } from "../magia/reflexo";
 import { getData } from "../core/data";
 import { dealDamage, health, living, log, now } from "../core/util";
 import { ajusteDe } from "../magia/ajustes";
@@ -100,6 +103,36 @@ async function run() {
       check("nível 5 fere mais", f1 > 0 && f5 > f1 * 1.1, `${f1.toFixed(1)} -> ${f5.toFixed(1)}`);
       check("subir de nível", (defineNivel(p, "orbe", 1), nivelDe(d, "orbe") === 1) && (defineNivel(p, "orbe", 3), nivelDe(d, "orbe") === 3));
       d.maestria = undefined;
+
+      // ---- parry de mago ----
+      const tiro = (dono: typeof p | undefined, de: number) => {
+        let pegou = 0;
+        launch({ dim: p.dimension, pos: { x: C.x, y: C.y + 1, z: C.z + de }, vel: { x: 0, y: 0, z: -0.6 }, owner: dono, ttl: 60, radius: 0.5, particle: "", hits: "jogadores", onHit: (_q, t) => void (t && pegou++) });
+        return () => pegou;
+      };
+      await limpa();
+      const ini = await T.alvo(0, 7);
+      const vi = health(ini)!.currentValue;
+      await lanca("barreira_arcana");
+      const manaR = r.mp;
+      const chegou = tiro(ini as unknown as typeof p, 4);
+      await wait(20);
+      check("reflexo: o tiro não chega e volta para o dono", chegou() === 0 && health(ini)!.currentValue < vi, `${vi} -> ${health(ini)?.currentValue}`);
+      check("reflexo: devolve mana", r.mp > manaR + MANA_VOLTA * 0.6, `${manaR.toFixed(1)} -> ${r.mp.toFixed(1)}`);
+      const resto = escudoDe(p)?.resto;
+      check("reflexo: não gasta a barreira", !!resto && resto === escudoDe(p)?.max, `${resto}`);
+      const tarde = tiro(ini as unknown as typeof p, 4);
+      await wait(20);
+      check("reflexo: fora do tempo o tiro chega", tarde() === 1, `${tarde()}`);
+      await limpa();
+      barreiraTeste.limpa();
+      const perto = await T.alvo(0, 3);
+      const vp = health(p)!.currentValue;
+      await lanca("barreira_arcana");
+      dealDamage(p, 5, perto, "entityAttack");
+      await wait(2);
+      check("reflexo: golpe de perto não fere nem gasta", health(p)!.currentValue >= vp && escudoDe(p)?.resto === escudoDe(p)?.max, `${vp} -> ${health(p)!.currentValue}`);
+      barreiraTeste.limpa();
 
       // ---- armaduras ----
       const SETE = ["viuva_lua", "rainha_lua", "astronomo", "vidraca", "bruxa_pantano", "coracao_bosque", "pele_estacoes"];

@@ -100,6 +100,7 @@ import "./magia/realidade"; // depois dos povos (usa poderes_shadar)
 import { magiasDeTeste } from "./magia/kit_teste";
 import { maestriaDeTeste } from "./ui/maestria";
 import "./realm/armaduras_magia";
+import "./magia/reflexo";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
