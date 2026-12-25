@@ -12,24 +12,24 @@ PALHA, PALHA2, LILAS = "9a8440", "6e5c2a", "8a58a0"
 
 
 def ramo(sem, cores=(FOLHA, FOLHA2, FOLHA3), talo=TALO, flor=None):
-    """ramo seco de ponta-cabeça: talo e folhinhas alternadas, tudo recortado na pintura"""
+    """feixe de ervas amarrado, de ponta-cabeça: fio, amarra de corda e o maço cheio que abre, com a barra em pontas"""
     def t(f, u, v, W, H):
-        if f not in ("north", "south", "east", "west") or W < 3: return None
-        if f in ("east", "west"): return None
+        if f not in ("north", "south") or W < 3: return None
         uu = u if f == "north" else W - 1 - u
-        meio = W // 2 - (acaso("r", sem, v // 4) > .5)
-        if v < 2: return hexc(CORDA) if uu == meio else None
-        if v < H * .22: return hexc(talo) if uu == meio else None
-        d = uu - meio
-        lado = 1 if ((v + sem) // 2) % 2 else -1
-        ponta = v > H - 3
-        larga = 1 if ponta else max(2, W // 2 - (acaso("l", sem, v // 2) > .55))
-        cor = cores[int(acaso("c", sem, v // 2, d > 0) * len(cores)) % len(cores)]
-        if flor and v > H * .62 and abs(d) <= 2 and (uu + v) % 4 != 0: return hexc(flor[(uu * 3 + v) % len(flor)])
-        if d == 0: return hexc(talo if (v + sem) % 3 else cor)
-        if 0 < d * lado <= larga and (v + sem + abs(d) // 2) % 4 != 3: return tom(hexc(cor), -.3 if abs(d) == larga else 0)
-        if -larga < d * lado < 0 and (v + sem + abs(d)) % 3: return tom(hexc(cor), -.18)
-        return None
+        meio = (W - 1) / 2; d = uu - meio
+        topo = max(2, round(H * .2))
+        if v < topo: return hexc(CORDA) if uu == W // 2 else None
+        if v < topo + 2: return tom(hexc("a8834a"), -.25 * (v - topo)) if abs(d) <= 1.1 else None      # a amarra
+        k = (v - topo - 2) / max(1, H - topo - 3)
+        if abs(d) > min(W / 2, .9 + k * W * .9) + .1: return None
+        if v >= H - int(acaso("fx", sem, uu) * 3.4): return None
+        col = int((uu + 9 - (d * .35 if d else 0) * k * 2) // 1)                     # hastes que se abrem
+        c = hexc(cores[int(acaso("c", sem, col) * len(cores)) % len(cores)])
+        if (v + col * 2) % 4 == 0: c = tom(c, .18)
+        elif (v + col * 2) % 4 == 3: c = tom(c, -.3)
+        if col % 3 == 0: c = tom(c, -.18)
+        if flor and k > .55 and (uu + v) % 3: c = hexc(flor[(uu * 3 + v) % len(flor)])
+        return c
     return t
 
 
@@ -39,8 +39,10 @@ def cortina(A, M, piv, lista, y=30.3):
     for i, (ang, r, larg, comp) in enumerate(lista):
         a = math.radians(ang)
         p = piv + M @ (np.array([r * math.sin(a), y, -r * math.cos(a)]) - piv)
-        solto(A, "elmo", "head", (p[0] - larg / 2, p[1] - comp, p[2] - .12), (p[0] + larg / 2, p[1] + .3, p[2] + .12), ramo(i * 7 + 3),
-              _rot(0, -ang * .7, 0), p)
+        for k, vira in enumerate((0, 90)):                                    # duas placas em cruz: o feixe tem volume
+            e = .12 + .02 * k
+            solto(A, "elmo", "head", (p[0] - larg / 2, p[1] - comp, p[2] - e), (p[0] + larg / 2, p[1] + .3, p[2] + e), ramo(i * 7 + 3 + k),
+                  _rot(0, vira - ang * .7, 0), p)
 
 
 def chapeu_ervas(A):
@@ -55,9 +57,9 @@ def chapeu_ervas(A):
         cor = OLIVA2 if i == 0 else CARVAO if i % 2 else "262028"
         vara(A, "elmo", "head", a, b, w, w - .07 * (i % 2), feltro(cor, i + 40, OLIVA if i == 0 else VIOLETA2 if i == 1 else None),
              M, piv, sobra=.25 if w > 2 else .1)
-    cortina(A, M, piv, [(-24, 9.4, 2.4, 4.6), (24, 9.2, 2.4, 5.4), (-46, 10.2, 2.6, 7.2), (50, 10.0, 2.6, 6.0), (-68, 10.4, 2.8, 8.0),
-                        (72, 10.6, 3.0, 8.4), (-92, 10.6, 2.8, 7.0), (94, 10.4, 2.8, 8.2), (-116, 10.0, 2.8, 8.2), (118, 10.4, 2.8, 6.8),
-                        (-145, 10.0, 3.0, 7.0), (148, 10.2, 3.0, 7.4), (180, 10.0, 3.0, 6.4), (8, 10.0, 1.8, 2.6)])
+    cortina(A, M, piv, [(-26, 9.4, 2.6, 4.8), (26, 9.2, 2.6, 5.6), (-52, 10.2, 3.2, 7.4), (56, 10.0, 3.2, 6.2), (-84, 10.6, 3.4, 8.2),
+                        (86, 10.6, 3.4, 8.4), (-116, 10.0, 3.2, 7.0), (118, 10.4, 3.2, 7.6), (-150, 10.0, 3.2, 7.8), (152, 10.2, 3.2, 6.8),
+                        (180, 10.0, 3.4, 6.4)])
 
 
 def corpete2(f, u, v, W, H):
@@ -152,19 +154,21 @@ def monta(A):
     # ---- calça: meias escuras, forro e as duas saias
     p("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), veludo("4a4038", 1, 6))
     c("calca", "body", (-4.65, 11.4, -2.75), (4.65, 13.0, 2.75), veludo(VIOLETA2, 4))
-    cone(A, "calca", (4.75, 2.85, 2.85), (9.0, 4.8, 5.9), saia_verde, 12.9, .4)
-    cone(A, "calca", (5.0, 3.15, 3.15), (9.45, 5.2, 6.3), saia_violeta, 12.9, .4)
+    cone(A, "calca", (4.75, 2.85, 2.85), (9.0, 8.0, 8.2), saia_verde, 12.9, .4)
+    cone(A, "calca", (5.0, 3.15, 3.15), (9.45, 8.4, 8.6), saia_violeta, 12.9, .4)
     # ervas, bolsa e palha penduradas no cinto
     for osso, x0, y0, larg, comp, sem, cores, flor in (("saia_r", -6.3, 5.4, 2.8, 6.8, 11, (FOLHA, FOLHA2, FOLHA3), (LILAS, "6a4080", "a070b8")),
                                                        ("saia_r", -3.6, 6.8, 3.0, 5.6, 17, (FOLHA, FOLHA2, FOLHA3), None),
                                                        ("saia_l", 2.6, 5.6, 2.8, 6.8, 23, (PALHA, PALHA2, PALHA), None)):
-        c("calca", osso, (x0, y0, -5.6), (x0 + larg, y0 + comp, -5.35), ramo(sem, cores, TALO if flor is None else "3a2a30", flor))
-    c("calca", "saia_l", (.6, 11.0, -5.2), (1.1, 12.6, -4.8), liso(CORDA, False))
-    c("calca", "saia_l", (-.2, 8.8, -5.55), (1.9, 11.1, -4.65), bolsa)
-    c("calca", "saia_l", (5.3, 7.4, -5.4), (6.0, 12.2, -4.9), liso("8a7858"), [0, 0, 12], [5.6, 12.2, -5.1])
+        c("calca", osso, (x0, y0, -3.85), (x0 + larg, y0 + comp, -3.6), ramo(sem, cores, TALO if flor is None else "3a2a30", flor),
+          [-24, 0, 0], [x0, 12.9, -3.5])                          # inclinados como a saia
+    c("calca", "saia_l", (.6, 11.0, -3.9), (1.1, 12.6, -3.5), liso(CORDA, False), [-24, 0, 0], [.85, 12.9, -3.5])
+    c("calca", "saia_l", (-.2, 8.8, -4.4), (1.9, 11.1, -3.5), bolsa, [-24, 0, 0], [.85, 12.9, -3.5])
+    c("calca", "saia_l", (5.3, 7.4, -4.0), (6.0, 12.2, -3.5), liso("8a7858"), [-24, 0, 12], [5.6, 12.2, -3.7])
     # ---- botins pretos
     p("bota", "rightLeg", (-4.35, .1, -2.55), (-.2, 3.8, 2.55), couro("2a2226"))
     p("bota", "rightLeg", (-4.55, 3.2, -2.75), (-.18, 4.4, 2.75), couro("3a2e30"))
     p("bota", "rightLeg", (-4.45, 0, -3.3), (-.22, 1.4, 2.7), liso(PRETO2))
     p("bota", "rightLeg", (-3.6, .15, -3.9), (-1.1, 1.1, -3.2), couro("2a2226"))
+    realca(A)
     descola(A)

@@ -200,6 +200,20 @@ def maco(f, u, v, W, H):
     return hexc(ERVA if (u + v // 3) % 2 else ERVA2)
 
 
+def realca(A, braco=.13, escuro=.07):
+    """separa os escuros: mangas um tom acima do tronco, e renda, penas e pano quase pretos um pouco mais claros.
+    O elmo fica de fora, para o rosto na sombra continuar preto"""
+    def novo(orig, k_braco):
+        def t(f, u, v, W, H):
+            q = orig(f, u, v, W, H)
+            if q is None or len(q) == 2: return q
+            k = k_braco + (escuro if sum(q) < 180 else 0)
+            return tom(q, k) if k else q
+        return t
+    for c in A.cubos:
+        if c["peca"] != "elmo": c["tinta"] = novo(c["tinta"], braco if c["osso"] in ("rightArm", "leftArm") else 0)
+
+
 # ---------------------------------------------------------------- chapéu 1
 def aba(A, M, piv, raios, cor, cor2, y=30.0, gr=.9, sem=0):
     """aba em gomos girados: cada um com um comprimento, a ponta de fora roída"""
@@ -402,4 +416,5 @@ def monta(A):
     pernas_e_botas(A)
     saia(A)
     cinto_de_frascos(A)
+    realca(A, .1, .04)
     descola(A)
