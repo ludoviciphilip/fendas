@@ -88,7 +88,8 @@ import { startHistoria1 } from "./quests/historia1";
 import { sonhaJa, startSonhos } from "./quests/sonhos";
 import { ENSAIO, abreVotacao, startVotacao } from "./quests/votacao";
 import "./world/castles";
-import { structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
+import { startAcademia } from "./world/academia";
+import { chegadaDe, structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, aposPovo, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 import "./races/poderes_mudapele"; // um arquivo por povo (races/poderes.ts)
@@ -888,7 +889,8 @@ async function irParaLocal(p: Player, tipo: string): Promise<void> {
   // árvore) com 2 blocos de ar acima, perto do y registrado — bug do QA (nivelamento
   // antigo virava pilar e o centro salvo ficava enterrado dentro dele).
   const safeY = findSafeStandY(ow, Math.round(center.x), Math.round(center.z), Math.round(center.y));
-  const dest = { x: center.x, y: (safeY ?? Math.round(center.y)) + 0.1, z: center.z };
+  // estrutura grande tem chegada própria (o topo do centro seria um telhado)
+  const dest = chegadaDe(tipo, center) ?? { x: center.x, y: (safeY ?? Math.round(center.y)) + 0.1, z: center.z };
   try {
     p.teleport(dest, { dimension: ow });
     msg(p, `§aTeleportado para ${tipo} @ ${Math.round(dest.x)},${Math.round(dest.y)},${Math.round(dest.z)}`);
@@ -959,6 +961,7 @@ function start() {
   startPlacement();
   startBossNames();
   startVillages();
+  startAcademia();
   startEnemyAi();
   startEnemySpawning();
   startAmbient();

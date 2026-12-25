@@ -78,6 +78,9 @@ export function basisFromYaw(yawDeg: number) {
 }
 
 // ---------- RNG determinístico ----------
+/** estruturas que proíbem nascimento de inimigos em volta (registradas por quem as constrói) */
+export const zonasSemSpawn: ((loc: Vector3) => boolean)[] = [];
+
 export function hashStr(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {

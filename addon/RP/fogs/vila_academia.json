@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_academia"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 24,
+    "fog_end": 170,
+    "fog_color": "#2C3A66",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 24,
+    "fog_end": 170,
+    "fog_color": "#2C3A66",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.045,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.22,
+      0.28,
+      0.5
+     ],
+     "absorption": [
+      0.16,
+      0.12,
+      0.05
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}

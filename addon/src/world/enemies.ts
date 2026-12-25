@@ -28,7 +28,7 @@ import { lutaCapitao, morreCapitao, orfaoDoCapitao } from "../boss/capitao";
 import { lutaCleriga, morreCleriga } from "../boss/cleriga";
 import { lutaGuardiao, morreGuardiao } from "../boss/guardiao";
 import { lutaDevorador, morreDevorador } from "../boss/devorador";
-import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub } from "../core/util";
+import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub, zonasSemSpawn } from "../core/util";
 import { launch } from "../combat/projectiles";
 import { spawnMob } from "../realm/mobs";
 import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
@@ -971,6 +971,7 @@ const SPAWN_MIN_DIST = 24; // "fora de vista" preferencialmente — 24-40 blocos
 const SPAWN_MAX_DIST = 40;
 
 export function nearAnyVillage(loc: Vector3): boolean {
+  if (zonasSemSpawn.some((f) => f(loc))) return true;
   try {
     return allVillages().some((v) => distXZ(loc, v.center) < WITHIN_VILLAGE_DIST);
   } catch {

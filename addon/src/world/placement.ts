@@ -41,6 +41,23 @@ export interface StructureTypeDef {
   build: (dim: Dimension, center: Vector3, siteId: string) => Generator<void, void, void>;
   /** chamado uma vez, quando o sítio termina de gerar com sucesso */
   onDone?: (center: Vector3, siteId: string) => void;
+  /** o desenho se encaixa no terreno sozinho: nada de aplainar */
+  semNivelar?: boolean;
+  /** só estes biomas, sem a última tentativa em qualquer terreno seco */
+  biomeSomente?: string[];
+  /** desnível máximo, valendo em todas as tentativas */
+  desnivelMax?: number;
+  /** pontos tentados na região e raio em volta do candidato */
+  tentativas?: number;
+  espalha?: number;
+  /** distância mínima até qualquer outra estrutura, nos dois sentidos */
+  afastamento?: number;
+  /** altura acima do chão: recusa o ponto que passaria do teto do mundo */
+  altura?: number;
+  /** altura da camada do chão do desenho (padrão: a mediana da amostra) */
+  base?: (dim: Dimension, x: number, z: number, mediana: number) => number;
+  /** onde o /fendas:irpara deixa o jogador */
+  chegada?: (center: Vector3) => Vector3;
 }
 
 export interface SiteRecord {
@@ -51,6 +68,8 @@ export interface SiteRecord {
   cx: number;
   cz: number;
   center?: Vector3;
+  /** ponto já escolhido de uma obra em andamento: a retomada constrói no mesmo lugar (reamostrar mediria a própria obra) */
+  obra?: Vector3;
 }
 
 const TYPES = new Map<string, StructureTypeDef>();
@@ -271,8 +290,7 @@ function* flatten(dim: Dimension, base: Vector3, r: number, desert = false): Gen
   }
 }
 
-async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
-  const id = key(def.id, rec.rx, rec.rz);
+async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.id, rec.rx, rec.rz)) {
   rec.status = "generating";
   putSite(id, rec);
   const dim = overworld();
@@ -280,7 +298,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
   const motivos: string[] = [];
   try {
     const sp = worldSpawnXZ();
-    if (Math.hypot(rec.cx - sp.x, rec.cz - sp.z) < (def.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) {
+    if (!rec.obra && Math.hypot(rec.cx - sp.x, rec.cz - sp.z) < (def.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) {
       rec.status = "skipped";
       putSite(id, rec);
       log(`placement: ${id} -> skipped (perto do spawn)`);
@@ -289,8 +307,26 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
     let placed = false;
     const no = (m: string) => (motivos.push(m), undefined);
     // vilas são raras (1 por região): procuram mais longe antes de desistir da região
-    const tries = def.group === "vila" ? 14 : 6;
-    const spread = def.group === "vila" ? 200 : footprint * 2;
+    const tries = def.tentativas ?? (def.group === "vila" ? 14 : 6);
+    const spread = def.espalha ?? (def.group === "vila" ? 200 : footprint * 2);
+    const R = Math.max(footprint + 11, def.loadRadius ?? 0); // árvores e rochedos da borda passam do terreno nivelado
+    const areaId = "fendas_struct_" + id.replace(/[^a-z0-9]/gi, "_");
+    const obra = async (center: Vector3) => {
+      const chao = { x: Math.floor(center.x), y: Math.round(center.y) - 1, z: Math.floor(center.z) };
+      await withArea(dim, areaId, { x: chao.x - R, y: chao.y - 10, z: chao.z - R }, { x: chao.x + R, y: chao.y + 24, z: chao.z + R }, async () => {
+        if (!dim.isChunkLoaded(center)) throw new Error("área de geração não carregou");
+        if (def.semNivelar) {
+          rec.obra = center;
+          putSite(id, rec);
+        } else await awaitJob(flatten(dim, chao, footprint, dim.getBiome(center).id.includes("desert")));
+        await awaitJob(def.build(dim, center, id));
+      });
+    };
+    if (rec.obra) {
+      await obra(rec.obra);
+      rec.center = rec.obra;
+      placed = true;
+    }
     for (let i = 0; i < tries && !placed; i++) {
       if (i >= 5 && motivos.length >= 5 && motivos.every((m) => m.includes("ocean"))) break; // região é mar aberto
       const jr = i ? rng(hashStr(id + ":try" + i)) : undefined;
@@ -307,33 +343,43 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord) {
         } catch {}
         if (BAD_BIOME.some((b) => biome.includes(b))) return no("bioma " + biome);
         if (def.biomeAvoid?.some((b) => biome.includes(b))) return no("bioma evitado " + biome);
+        if (def.biomeSomente && !def.biomeSomente.some((b) => biome.includes(b))) return no("fora dos biomas " + biome);
         const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
         if (!prefers && i < Math.ceil(tries / 2)) return no("bioma não preferido " + biome); // última tentativa aceita qualquer terreno seco
         // amostra o footprint+anel ANTES de nivelar: rejeita litoral/lago (água demais) e
         // terreno íngreme demais (vira pilar/parede) — pede outra tentativa de posição em
         // vez de nivelar em cima de um sítio ruim (causa raiz do bug "vila-pilar" do QA).
         // v0.11.14: nada nasce colado em outra estrutura (um forte apareceu a 85 blocos de uma vila)
-        const perto = Object.values(loadSites()).find((q) => q.status === "done" && q.center && Math.hypot(q.center.x - ox, q.center.z - oz) < footprint + (TYPES.get(q.type)?.footprint ?? 24) + (def.group === "vila" || TYPES.get(q.type)?.group === "vila" ? 90 : 40));
+        const perto = Object.values(loadSites()).find((q) => q.status === "done" && q.center && Math.hypot(q.center.x - ox, q.center.z - oz) < Math.max(def.afastamento ?? 0, TYPES.get(q.type)?.afastamento ?? 0, footprint + (TYPES.get(q.type)?.footprint ?? 24) + (def.group === "vila" || TYPES.get(q.type)?.group === "vila" ? 90 : 40)));
         if (perto) return no(`perto demais de ${perto.type}`);
         const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
         if (!terrain) return no("sem amostra de terreno");
         if (terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) return no(`água ${Math.round(terrain.waterFraction * 100)}% ${biome}`);
-        if (terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 2) return no(`desnível ${terrain.spread} ${biome}`); // última tentativa aceita, mas ainda assim nivelado com anel
-        const groundY = terrain.medianY;
+        if (def.desnivelMax !== undefined ? terrain.spread > def.desnivelMax : terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 2) return no(`desnível ${terrain.spread} ${biome}`); // última tentativa aceita, mas ainda assim nivelado com anel
+        // obra grande sem aplainar não pode cair em cima de ninguém
+        if (def.semNivelar && world.getAllPlayers().some((p) => isOverworld(p.dimension) && distXZ(p.location, { x: ox, y: 0, z: oz }) < footprint + 8)) return no("jogador no terreno");
+        const groundY = def.base?.(dim, ox, oz, terrain.medianY) ?? terrain.medianY;
+        if (groundY + (def.altura ?? 40) > 318) return no(`alto demais ${groundY}`);
         const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
-        const R = Math.max(footprint + 11, def.loadRadius ?? 0); // árvores e rochedos da borda passam do terreno nivelado
-        const areaId = "fendas_struct_" + id.replace(/[^a-z0-9]/gi, "_");
-        await withArea(dim, areaId, { x: ox - R, y: groundY - 10, z: oz - R }, { x: ox + R, y: groundY + 24, z: oz + R }, async () => {
-          if (!dim.isChunkLoaded(center)) throw new Error("área de geração não carregou");
-          await awaitJob(flatten(dim, { x: ox, y: groundY, z: oz }, footprint, biome.includes("desert")));
-          await awaitJob(def.build(dim, center, id));
-        });
+        await obra(center);
 
         return center;
       };
       let got: Vector3 | undefined;
       try {
-      if (dim.isChunkLoaded({ x: ox, y: 64, z: oz })) got = await probe();
+      // bioma exigido: espia com uma área mínima antes de carregar o terreno inteiro
+      if (def.biomeSomente) {
+        let b = "";
+        await withArea(dim, "fendas_bioma_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - 4, y: 60, z: oz - 4 }, { x: ox + 4, y: 70, z: oz + 4 }, async () => {
+          b = dim.getBiome({ x: ox, y: 64, z: oz }).id;
+        });
+        if (!def.biomeSomente.some((s) => b.includes(s)) || BAD_BIOME.some((s) => b.includes(s))) {
+          no("fora dos biomas " + b);
+          continue;
+        }
+      }
+      // terreno grande não cabe no que o jogador carregou: sonda sempre com área própria
+      if (footprint <= 40 && dim.isChunkLoaded({ x: ox, y: 64, z: oz })) got = await probe();
       else {
         const pr = footprint + 8;
         await withArea(dim, "fendas_probe_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - pr, y: 0, z: oz - pr }, { x: ox + pr, y: 100, z: oz + pr }, async () => {
@@ -391,7 +437,7 @@ function tick() {
             dirty = true;
           }
           if (rec.status !== "pending") continue;
-          if (distXZ(loc, { x: rec.cx, y: 0, z: rec.cz }) > trig) continue;
+          if (distXZ(loc, { x: rec.obra?.x ?? rec.cx, y: 0, z: rec.obra?.z ?? rec.cz }) > trig) continue;
           if (def.group) {
             const owner = groupOwner(def.group, rx, rz);
             if (owner && owner !== def.id) {
@@ -484,7 +530,7 @@ export async function ensureNearest(typeId: string, loc: { x: number; z: number 
   list.sort((a, b) => a.d - b.d);
   const done = list.find((l) => l.rec.status === "done" && l.rec.center);
   if (done) return done.rec.center;
-  for (const { rec } of list.slice(0, 5)) {
+  for (const { rec } of list.slice(0, def.biomeSomente ? 16 : 5)) {
     for (let i = 0; building && i < 60; i++) await wait(20);
     if (building) return undefined;
     building = key(typeId, rec.rx, rec.rz);
@@ -506,14 +552,40 @@ export function structureGroup(typeId: string): string | undefined {
   return TYPES.get(typeId)?.group;
 }
 
+/** servidor desligado no meio de uma construção: volta a ser candidato em vez de travar pra sempre */
+function retomaObras() {
+  const all = loadSites();
+  let n = 0;
+  for (const r of Object.values(all)) if (r.status === "generating") (r.status = "pending"), n++;
+  if (n) saveSites(all);
+}
+
+/** só para os sims: finge que o servidor caiu no meio da obra em `obra` e a retoma */
+export async function testaRetomada(typeId: string, obra: Vector3): Promise<SiteRecord | undefined> {
+  const def = TYPES.get(typeId);
+  if (!def) return undefined;
+  const id = `${typeId}:force:retomada`;
+  putSite(id, { type: typeId, rx: 0, rz: 0, status: "generating", cx: Math.floor(obra.x), cz: Math.floor(obra.z), obra });
+  retomaObras();
+  const rec = loadSites()[id];
+  if (rec.status !== "pending") return rec;
+  for (let i = 0; building && i < 60; i++) await wait(20);
+  building = id;
+  try {
+    // tryGenerate grava com a chave tipo:rx,rz; aqui o registro é o de teste
+    await tryGenerate(def, rec, id);
+  } finally {
+    building = undefined;
+  }
+  return loadSites()[id];
+}
+
+export function chegadaDe(typeId: string, center: Vector3): Vector3 | undefined {
+  return TYPES.get(typeId)?.chegada?.(center);
+}
+
 export function startPlacement() {
-  // servidor desligado no meio de uma construção: volta a ser candidato em vez de travar pra sempre
-  system.run(() => {
-    const all = loadSites();
-    let n = 0;
-    for (const r of Object.values(all)) if (r.status === "generating") (r.status = "pending"), n++;
-    if (n) saveSites(all);
-  });
+  system.run(retomaObras);
   system.runInterval(() => {
     try {
       tick();
@@ -553,9 +625,10 @@ export async function forceGenerateStructure(typeId: string, loc: Vector3): Prom
     // — senão forceGenerateStructure nasce em pilar igual ao bug original quando o ponto
     // pedido cai bem em cima de água/árvore.
     const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
-    const groundY = terrain?.medianY ?? y;
+    const mediana = terrain?.medianY ?? y;
+    const groundY = def.base?.(dim, ox, oz, mediana) ?? mediana;
     center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
-    await awaitJob(flatten(dim, { x: ox, y: groundY, z: oz }, footprint, biome.includes("desert")));
+    if (!def.semNivelar) await awaitJob(flatten(dim, { x: ox, y: groundY, z: oz }, footprint, biome.includes("desert")));
     await awaitJob(def.build(dim, center, id));
   });
   if (!center) {

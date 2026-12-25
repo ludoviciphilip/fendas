@@ -119,6 +119,14 @@ ATMOS.cripta_afundada = {
 };
 ATMOS.acampamento = { nevoa: { cor: [0.6, 0.58, 0.52, 0.1], tam: 1.8, n: 1, soNoite: true }, motes: [{ id: "fendas:embers", cor: [1, 0.6, 0.25, 1], alto: 3, chance: 0.6, vida: 2 }], halos: [] };
 
+ATMOS.academia = {
+  nevoa: { cor: [0.45, 0.55, 0.85, 0.12], tam: 2.2, n: 1, soNoite: true },
+  motes: [{ id: "fendas:twinkle", cor: [0.55, 0.7, 1, 1], alto: 30, chance: 0.6, vida: 3, soNoite: true }],
+  halos: [],
+};
+/** trecho de um sítio com neblina própria: devolve o nome dela, ou undefined fora do trecho */
+export const SUBZONA: Record<string, (loc: Vector3, center: Vector3) => string | undefined> = {};
+
 /** pontos (relativos ao centro) de cada brilho de uma vila */
 function pontos(race: string, L: VilaLayout): { dx: number; y: number; dz: number; h: Halo }[] {
   const out: { dx: number; y: number; dz: number; h: Halo }[] = [];
@@ -322,7 +330,7 @@ export function startAtmosfera(vilas: () => { raceId: string; center: Vector3 }[
         const v = isOverworld(p.dimension)
           ? all.find((q) => q.raceId in ATMOS && distXZ(q.center, p.location) < (VILA_LAYOUTS[q.raceId]?.footprint ?? 40) + (dentro === q.raceId ? 18 : 6) && Math.abs(q.center.y - p.location.y) < 70)
           : undefined;
-        neblina(p, v?.raceId);
+        neblina(p, v && (SUBZONA[v.raceId]?.(p.location, v.center) ?? v.raceId));
         if (v) particulas(p, v.center, v.raceId);
         if (isOverworld(p.dimension)) feixes(p, all);
       } catch (e) {

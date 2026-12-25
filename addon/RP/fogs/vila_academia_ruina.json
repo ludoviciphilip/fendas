@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_academia_ruina"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 8,
+    "fog_end": 90,
+    "fog_color": "#3B1F5E",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 8,
+    "fog_end": 90,
+    "fog_color": "#3B1F5E",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.08,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.36,
+      0.18,
+      0.58
+     ],
+     "absorption": [
+      0.14,
+      0.24,
+      0.06
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}

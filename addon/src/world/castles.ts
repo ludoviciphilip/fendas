@@ -37,7 +37,7 @@ interface Estrutura {
 const item = (id: string, n: number) => new ItemStack(id, n);
 const bandido = (r: R, _i: number, alto: boolean) => (alto || r.chance(0.3) ? "bandido_arqueiro" : "bandido_raso");
 
-function pergaminhos(r: R, n: number): ItemStack[] {
+export function pergaminhos(r: R, n: number): ItemStack[] {
   const ids = Object.keys(SKILLS).filter((id) => SKILLS[id].school === "feitico" || SKILLS[id].school === "encantamento");
   const out = new Set<string>();
   while (out.size < Math.min(n, ids.length)) out.add(r.pick(ids));
@@ -131,7 +131,7 @@ let locais: { t: number; v: { raceId: string; center: Vector3 }[] } = { t: -9999
 /** estruturas já construídas, para a atmosfera; relê o registro só a cada 5 s (são milhares de sítios) */
 export function estruturasProntas(): { raceId: string; center: Vector3 }[] {
   if (system.currentTick - locais.t > 100)
-    locais = { t: system.currentTick, v: structureSites({ includeForce: true }).filter((q) => q.status === "done" && q.center && (q.type in ESTRUTURAS || q.type.startsWith("dungeon_"))).map((q) => ({ raceId: ESTRUTURAS[q.type]?.arte ?? q.type.slice("dungeon_".length), center: q.center! })) };
+    locais = { t: system.currentTick, v: structureSites({ includeForce: true }).filter((q) => q.status === "done" && q.center && (q.type in ESTRUTURAS || q.type === "academia_magia" || q.type.startsWith("dungeon_"))).map((q) => ({ raceId: ESTRUTURAS[q.type]?.arte ?? (q.type === "academia_magia" ? "academia" : q.type.slice("dungeon_".length)), center: q.center! })) };
   return locais.v;
 }
 

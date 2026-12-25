@@ -74,6 +74,8 @@ NEBLINA = {
     "mina_deserto": ("#D08A4A", 34, 210, .035, [.48, .30, .15], [.03, .08, .14]),
     "cripta_afundada": ("#1E3B3A", 10, 105, .075, [.18, .36, .34], [.17, .09, .10]),
     "acampamento": ("#4A4038", 30, 170, .035, [.30, .24, .18], [.08, .09, .12]),
+    "academia": ("#2C3A66", 24, 170, .045, [.22, .28, .50], [.16, .12, .05]),
+    "academia_ruina": ("#3B1F5E", 8, 90, .08, [.36, .18, .58], [.14, .24, .06]),
 }
 for n, (cor, a, b, dens, sc, ab) in NEBLINA.items():
     ar = {"fog_start": a, "fog_end": b, "fog_color": cor, "render_distance_type": "fixed"}
