@@ -1,0 +1,342 @@
+"""As quatro varinhas (docs/concept/varinhas_vassouras, opção 1 de cada). Mesmo formato de focos_concept.py: px a partir do
+meio da mão, y ao longo do item, z- = frente, x+ = direita de quem olha de frente; `OSSOS_*` são as peças com movimento.
+Pega-se no terço de baixo (y -5 .. 11).
+
+Ligar no gerador (addon/scripts/gen_armas.py), antes do `if __name__ == "__main__":`:
+    import varinhas; varinhas.liga(globals())
+O atlas é próprio (64x64, desenhado face a face), por isso `liga` troca o modelo3d só para as varinhas."""
+import math
+import numpy as np
+from PIL import Image
+from focos_concept import bloco, chapa
+
+TOPO = 11.0
+FOLGA = .1
+
+
+def h(s): return [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in s.split()]
+
+
+# matéria: (4 tons: linha, sombra, base, luz), desenho, metal, aspereza, brilha
+MATS = {}
+
+
+def mat(nome, cores, desenho="liso", metal=0, aspereza=200, luz=0): MATS[nome] = (h(cores), desenho, metal, aspereza, luz)
+
+
+mat("av_lenho", "2e1c10 5a3c25 7a5232 a17649", "veio")
+mat("av_casca", "22140b 3f2a19 563823 6f4c30", "veio")
+mat("av_cobre", "55281a 9a4c30 c96f47 f0a277", "liso", 180, 100)
+mat("av_cristal", "3a66a0 5590cc 7ab8e8 d9f4ff", "cristal", 60, 40, 170)
+mat("av_ponta", "4a7cc0 7fbcea b4e2fa ffffff", "cristal", 60, 40, 210)
+
+
+def barra(a, b, grossura, m, z=0.0, fundo=None, sobra=.3, osso=None):
+    """barra no plano X-Y entre dois pontos (o mesmo `rz` de focos_concept: topo para +x)"""
+    (ax, ay), (bx, by) = a, b
+    c = bloco((ax + bx) / 2, (ay + by) / 2, z, grossura, math.hypot(bx - ax, by - ay) + sobra, fundo or grossura, m, osso)
+    ang = math.degrees(math.atan2(bx - ax, by - ay))
+    if abs(ang) > .5: c["rz"] = round(ang, 1)
+    return c
+
+
+# ---------------------------------------------------------------- folga entre faces
+
+def _rot(c):
+    """matriz e centro de giro da caixa, na convenção do arquivo (rot_matrix(-x, y, -z))"""
+    ry = c.get("gira", 0)
+    if ry: ang, pivo = (0, ry, 0), np.zeros(3)
+    else:
+        pivo = np.array([c["x"] + c["e"] / 2, c["y"] + c["h"] / 2, c["z"] + c["w"] / 2])
+        ang = (c.get("rx", 0), 0, c.get("rz", 0))
+        if c.get("rx"): pivo = np.array(c["em"], float)
+    a, b, g = (math.radians(v) for v in (-ang[0], ang[1], -ang[2]))
+    X = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
+    Y = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
+    Z = np.array([[math.cos(g), -math.sin(g), 0], [math.sin(g), math.cos(g), 0], [0, 0, 1]])
+    return Z @ Y @ X, pivo
+
+
+def _faces(c):
+    M, piv = _rot(c)
+    lo = np.array([c["x"], c["y"], c["z"]]); tam = np.array([c["e"], c["h"], c["w"]])
+    out = []
+    for k in range(3):
+        u, v = [i for i in range(3) if i != k]
+        for s in (0, 1):
+            q = []
+            for du, dv in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                p = lo.copy(); p[k] += s * tam[k]; p[u] += du * tam[u]; p[v] += dv * tam[v]
+                q.append(M @ (p - piv) + piv)
+            out.append((k, M[:, k] * (1 if s else -1), np.array(q)))
+    return out
+
+
+def _sobrepoe(A, B, n):
+    e1 = A[1] - A[0]; e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1)
+    a, b = [np.array([[p @ e1, p @ e2] for p in Q]) for Q in (A, B)]
+    for P in (a, b):
+        for i in range(4):
+            d = P[(i + 1) % 4] - P[i]; eixo = np.array([-d[1], d[0]])
+            x, y = a @ eixo, b @ eixo
+            if min(x.max(), y.max()) - max(x.min(), y.min()) < .05 * np.linalg.norm(eixo): return False
+    return True
+
+
+def coladas(C, folga=FOLGA):
+    """pares (i, j, eixo de j) com faces de mesma direção a menos de `folga` e sobrepostas, no mesmo osso ou entre osso e `arma`"""
+    F = [_faces(c) for c in C]
+    ruins = []
+    for i in range(len(C)):
+        for j in range(i + 1, len(C)):
+            a, b = C[i].get("osso"), C[j].get("osso")
+            if a != b and a and b: continue
+            for _, na, qa in F[i]:
+                for k, nb, qb in F[j]:
+                    if na @ nb > .9999 and abs((qb[0] - qa[0]) @ na) < folga - 1e-6 and _sobrepoe(qa, qb, na):
+                        ruins.append((i, j, k))
+    return ruins
+
+
+def fecha(C):
+    """desencontra faces mexendo o mínimo: tenta engrossar ou afinar um pouco uma das duas caixas do par"""
+    F = [_faces(c) for c in C]
+
+    def com(j):
+        n = 0
+        for i in range(len(C)):
+            if i == j: continue
+            a, b = C[i].get("osso"), C[j].get("osso")
+            if a != b and a and b: continue
+            for _, na, qa in F[i]:
+                for _, nb, qb in F[j]:
+                    if na @ nb > .9999 and abs((qb[0] - qa[0]) @ na) < FOLGA - 1e-6 and _sobrepoe(qa, qb, na): n += 1
+        return n
+
+    for _ in range(400):
+        ruins = coladas(C)
+        if not ruins: return C
+        i, j, eixo = ruins[0]
+        melhor = None
+        for d in (.055, -.055, .11, -.11, .165, -.165, .22, -.22, .3, -.3):
+            for quem in (j, i):
+                for ax in (eixo, (eixo + 1) % 3, (eixo + 2) % 3):
+                    if quem == i and ax != eixo: continue
+                    k, t = (("x", "e"), ("y", "h"), ("z", "w"))[ax]
+                    for move in (False, True):
+                        antes, n0 = (C[quem][k], C[quem][t]), com(quem)
+                        if not move and antes[1] + 2 * d < .18: continue
+                        C[quem][k] -= d
+                        if not move: C[quem][t] += 2 * d
+                        F[quem] = _faces(C[quem])
+                        ganho = n0 - com(quem)
+                        if ganho > 0:
+                            melhor = (quem, ganho)
+                            break
+                        C[quem][k], C[quem][t] = antes; F[quem] = _faces(C[quem])
+                    if melhor: break
+                if melhor: break
+            if melhor: break
+        if not melhor: raise AssertionError((C[i], C[j], eixo))
+    raise AssertionError(coladas(C)[:6])
+
+
+# ---------------------------------------------------------------- aprendiz: galho de aveleira, cristal e três voltas de cobre
+
+OSSOS_APRENDIZ = {"cristal": {"pivot": (0, 8.6, 0)}}
+
+
+def aprendiz():
+    C = []
+    B = lambda *a, **k: C.append(bloco(*a, **k))
+    # galho em trechos deslocados, cada junta um degrau
+    for y0, y1, x, z, e in ((-5.0, -3.0, .12, .0, 1.5), (-3.2, -.7, -.3, .12, 1.34), (-.9, 1.3, .25, -.12, 1.46),
+                            (1.1, 2.9, .62, .08, 1.26), (2.7, 4.6, .02, .22, 1.42), (4.4, 6.5, -.3, -.02, 1.3)):
+        B(x, (y0 + y1) / 2, z, e, y1 - y0, e, "av_lenho")
+    for x, y, z, sx, sy, sz in ((-.68, -3.1, .1, .7, .9, 1.0), (.78, -.8, -.2, .6, .8, .9), (.98, 2.8, .1, .7, .7, 1.0),
+                                (-.62, 4.5, -.25, .65, 1.0, .8), (.55, -4.5, -.55, .6, .8, .6), (-.6, .5, .5, .6, 1.3, .6)):
+        B(x, y, z, sx, sy, sz, "av_casca")
+    B(.12, -5.1, 0, 1.18, .3, 1.18, "av_casca")
+    # três voltas de fio de cobre, frouxas, na metade de baixo do cristal
+    for y, e, rz in ((6.4, 2.5, 6), (7.15, 2.36, -5), (7.9, 2.22, 4)):
+        c = bloco(0, y, 0, e, .46, e, "av_cobre"); c["rz"] = rz; C.append(c)
+    C.append(barra((-.95, 5.2), (-.55, 6.6), .34, "av_cobre", z=-.72))
+    # cristal facetado: dois prismas cruzados e a ponta comprida em degraus
+    n = len(C)
+    B(0, 7.95, 0, 1.56, 3.1, 1.56, "av_cristal")
+    c = bloco(0, 8.0, 0, 1.42, 2.8, 1.42, "av_cristal"); c["gira"] = 45; C.append(c)
+    B(0, 9.75, 0, 1.3, .6, 1.3, "av_ponta")
+    B(0, 10.25, 0, .92, .55, .92, "av_cristal")
+    B(0, 10.75, 0, .5, .55, .5, "av_ponta")
+    B(-.3, 9.2, -.74, .4, .9, .3, "av_ponta")
+    B(.74, 9.1, .26, .3, .7, .4, "av_ponta")
+    for c in C[n:]: c["osso"] = "cristal"
+    return fecha(C)
+
+
+VARINHAS = {
+    "varinha_aprendiz": (aprendiz, OSSOS_APRENDIZ),
+}
+
+
+# ---------------------------------------------------------------- textura: cada face desenhada em 4 tons, sem ruído
+
+def contorno(c, w, h_, face):
+    """frente e costas de uma caixa de `chapa`: cada texel olha a sua célula; na beira da silhueta vai a linha escura"""
+    linhas, x0, topo, p = c["grade"]
+    cores = MATS[c["mat"]][0]
+    cheia = lambda i, j: 0 <= j < len(linhas) and 0 <= i < len(linhas[j]) and linhas[j][i] != "."
+    out = np.zeros((h_, w, 4), np.uint8); out[..., 3] = 255
+    meio = min(max(c["x"] + c["e"] / 2, x0), x0 + len(linhas[0]) * p)
+    for v in range(h_):
+        for u in range(w):
+            fx = (u + .5) / w if face == "north" else 1 - (u + .5) / w
+            x, y = c["x"] + fx * c["e"], c["y"] + c["h"] * (1 - (v + .5) / h_)
+            gx, gy = (min(max(x, meio - 99), meio + 99) - x0) / p, (topo - y) / p
+            i, j = int(gx), int(gy)
+            fx_, fy_ = gx - i, gy - j
+            beira = (fx_ < .7 and not cheia(i - 1, j)) or (fx_ > .3 and not cheia(i + 1, j)) or (fy_ < .7 and not cheia(i, j - 1)) or (fy_ > .3 and not cheia(i, j + 1))
+            k = 0 if beira and cheia(i, j) else 3 if cheia(i, j) and linhas[j][i] == "c" else 2
+            out[v, u, :3] = np.array(cores[k]) if k else (np.array(cores[0]) + np.array(cores[1])) // 2
+    return out
+
+
+def pinta(m, w, h_, face):
+    """retalho w x h de uma face: planos limpos, luz de um lado, sombra do outro e linha escura nas bordas"""
+    cores, desenho, _, _, luz = MATS[m]
+    linha, sombra, base, claro = cores
+    a = np.zeros((h_, w), int) + 2
+    if desenho == "cristal":
+        for y in range(h_):
+            for x in range(w):
+                d = x / max(1, w - 1) + y / max(1, h_ - 1) * .6
+                a[y, x] = 3 if d < .45 else 2 if d < 1.05 else 1
+        if w >= 4 and h_ >= 4: a[-1, :] = 0; a[:, -1] = 0; a[0, :-1] = 3
+    elif desenho == "perola":
+        if w >= 3: a[:, -1] = 1
+        if h_ >= 3: a[-1, :] = 1
+        if w >= 3 and h_ >= 3: a[-1, -1] = 0
+        a[:max(1, h_ // 3), :max(1, w // 3)] = 3
+    elif desenho == "chapado":
+        pass
+    elif desenho == "musgo":
+        a[:max(1, h_ // 3), :] = 3
+        if h_ >= 3:
+            for x in range(w): a[h_ - 1 - (x % 3 == 1):, x] = 0 if x % 3 != 1 else 1
+    else:
+        if w >= 3:
+            a[:, -1] = 1
+            a[:, 1 if w >= 4 else 0] = 3 if desenho in ("metal", "veio") else 2
+        if desenho == "veio" and w >= 4:
+            a[: max(1, h_ * 2 // 3), w * 2 // 3] = 1
+            if h_ >= 7: a[h_ // 2, 1] = 2
+        if desenho == "metal" and w >= 5: a[:, 0] = 2
+        if h_ >= 3: a[-1, :] = 0
+        if w >= 6: a[:, -1] = 0
+        if h_ >= 5 and desenho == "metal": a[0, :] = 3
+    if desenho == "chapado" and face in ("east", "west", "down"): a = np.minimum(a, 1)
+    k = {"north": 1.0, "south": .95, "east": .86, "west": .86, "up": 1.12, "down": .7}[face]
+    if luz: k = {"up": 1.05, "down": .85, "east": .94, "west": .94}.get(face, 1.0)
+    rgb = np.clip(np.array(cores, float)[a] * k, 0, 255).astype(np.uint8)
+    return np.dstack([rgb, np.full((h_, w), 255, np.uint8)])
+
+
+FACES = ("north", "south", "east", "west", "up", "down")
+
+
+def _pedidos(C, tx):
+    for c in C:
+        e, a, w = c["e"], c["h"], c["w"]
+        for f, (du, dv) in zip(FACES, ((e, a), (e, a), (w, a), (w, a), (e, w), (e, w))):
+            yield max(1, int(round(du * tx))), max(1, int(round(dv * tx))), f
+
+
+def atlas(C):
+    """empacota os retalhos (iguais são divididos) num quadrado de 64; devolve cor, mer, brilho e o uv de cada caixa"""
+    for tx in (3.0, 2.6, 2.3, 2.0, 1.7, 1.45, 1.2):
+        vistos, chaves = {}, []
+        for i, (w, a, f) in enumerate(_pedidos(C, tx)):
+            c = C[i // 6]; m = c["mat"]
+            px = contorno(c, w, a, f) if "grade" in c and f in ("north", "south") else pinta(m, w, a, f)
+            k = (w, a, MATS[m][2:], px.tobytes())
+            vistos.setdefault(k, px); chaves.append(k)
+        lugar, x, y, alt = {}, 0, 0, 0
+        for k in sorted(vistos, key=lambda k: (-k[1], -k[0])):
+            w, a = k[0], k[1]
+            if x + w > 64: x, y, alt = 0, y + alt, 0
+            if y + a > 64: break
+            lugar[k] = (x, y); x += w; alt = max(alt, a)
+        else:
+            break
+    else:
+        raise AssertionError("não cabe em 64x64")
+    cor = np.zeros((64, 64, 4), np.uint8); mer = np.zeros((64, 64, 3), np.uint8); glow = np.zeros_like(cor)
+    for k, (x, y) in lugar.items():
+        w, a, (metal, asp, luz) = k[:3]
+        cor[y:y + a, x:x + w] = vistos[k]
+        mer[y:y + a, x:x + w] = (metal, luz * 9 // 10, asp)
+        if luz:
+            glow[y:y + a, x:x + w] = vistos[k]
+            glow[y:y + a, x:x + w, 3] = luz
+    uvs = [{f: {"uv": list(lugar[chaves[i * 6 + j]]), "uv_size": [chaves[i * 6 + j][0], chaves[i * 6 + j][1]]} for j, f in enumerate(FACES)} for i in range(len(C))]
+    return cor, mer, glow, uvs, tx
+
+
+def monta(nome, punho, u=1.0):
+    """(caixas da `arma`, ossos soltos, cor, mer, brilho) no formato do .geo.json"""
+    fn, OSSOS = VARINHAS[nome]
+    C = fn()
+    cor, mer, glow, uvs, _ = atlas(C)
+    r4 = lambda v: round(float(v), 4)
+    P = lambda p: [r4(punho[k] + p[k] * u) for k in range(3)]
+    cubos = []
+    for c, uv in zip(C, uvs):
+        o = {"origin": P((c["x"], c["y"], c["z"])), "size": [r4(c["e"] * u), r4(c["h"] * u), r4(c["w"] * u)], "uv": uv}
+        if c.get("gira"): o.update(pivot=list(punho), rotation=[0, r4((c["gira"] + 180) % 360 - 180), 0])
+        if c.get("rz"): o.update(pivot=P((c["x"] + c["e"] / 2, c["y"] + c["h"] / 2, c["z"] + c["w"] / 2)), rotation=[0, 0, c["rz"]])
+        if c.get("rx"): o.update(pivot=P(c["em"]), rotation=[r4((c["rx"] + 180) % 360 - 180), 0, 0])
+        cubos.append(o)
+    soltos = []
+    for n, d in OSSOS.items():
+        b = {"name": n, "parent": d.get("pai", "arma"), "pivot": P(d["pivot"]), "cubes": [q for q, c in zip(cubos, C) if c.get("osso") == n]}
+        if "rot" in d: b["rotation"] = d["rot"]
+        if not b["cubes"]: del b["cubes"]
+        soltos.append(b)
+    return [q for q, c in zip(cubos, C) if not c.get("osso")], soltos, cor, mer, glow
+
+
+# ---------------------------------------------------------------- ligação no gerador
+
+def _modelo(G, nome, A):
+    """o papel do modelo3d, com o atlas próprio"""
+    cubos, soltos, cor, mer, glow = monta(nome, G["PUNHO"], A["ponta"] / A["topo"])
+    G["grava_geo"](nome, cubos, 64, 64, soltos, G["deita"](A))
+    T = G["RP"] / "textures/entity/armas"
+    T.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(cor).save(T / f"{nome}.png"); Image.fromarray(mer).save(T / f"{nome}_mer.png")
+    G["grava"](T / f"{nome}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": nome, "metalness_emissive_roughness": f"{nome}_mer"}})
+    G["fim"](nome, A, glow, cor)
+    G["duas_maos"](nome, A)
+    print(nome, len(cubos) + sum(len(b.get("cubes", ())) for b in soltos), "caixas")
+
+
+def liga(G):
+    """G = globals() de gen_armas: registra as quatro e desvia modelo3d/efeitos só para elas"""
+    import varinhas_icones as ico, varinhas_vfx as fx
+    for n, (fn, ossos) in VARINHAS.items():
+        G["ARMAS"][n] = {"item": f"fendas:{n}", "icone": n, "metal": 0, "aspereza": 160, "caixas": fn, "ossos": ossos, "topo": TOPO, "ponta": TOPO,
+                         "foco": True, "primeira": "varinha", "varinha": True, "icone_img": lambda n=n: ico.icone(n)}
+    G["DEITA"]["varinha"] = 62
+    G["POSE1"]["varinha"] = ((8.8, 14.6, 14.5), (-.3, .82, .48), (.9, 0, .45), 1, 1.15)
+    modelo3d, efeitos = G["modelo3d"], G["efeitos"]
+
+    def m3d(nome, A):
+        return _modelo(G, nome, A) if A.get("varinha") else modelo3d(nome, A)
+
+    def efx(nome, A):
+        if not A.get("varinha"): return efeitos(nome, A)
+        antes, G["_fx"] = G["_fx"], fx
+        try: efeitos(nome, A)
+        finally: G["_fx"] = antes
+
+    G["modelo3d"], G["efeitos"] = m3d, efx
