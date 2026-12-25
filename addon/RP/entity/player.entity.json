@@ -430,6 +430,9 @@
      },
      {
       "fendas_luva_mao": "!variable.is_first_person && query.is_item_name_any('slot.weapon.mainhand', 0, 'fendas:luvas_madeira', 'fendas:luvas_pedra', 'fendas:luvas_cobre', 'fendas:luvas_ferro', 'fendas:luvas_ouro', 'fendas:luvas_diamante', 'fendas:luvas_netherite', 'fendas:luvas_pistao')"
+     },
+     {
+      "fendas_vassoura_montado": "!variable.is_first_person && variable.attack_time <= 0.0 && !query.is_using_item && query.is_riding_any_entity_of_type('fendas:vassoura_bruxa', 'fendas:vassoura_lua', 'fendas:vassoura_vento', 'fendas:vassoura_viva')"
      }
     ],
     "variables": {
@@ -537,7 +540,8 @@
     "fendas_cabelo_chanel": "animation.fendas.cabelo_chanel",
     "fendas_cabelo_raspado": "animation.fendas.cabelo_raspado",
     "fendas_cabelo_ondulado": "animation.fendas.cabelo_ondulado",
-    "fendas_luva_mao": "animation.fendas.luva_mao"
+    "fendas_luva_mao": "animation.fendas.luva_mao",
+    "fendas_vassoura_montado": "animation.fendas.vassoura_montado"
    },
    "render_controllers": [
     {

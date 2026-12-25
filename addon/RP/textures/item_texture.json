@@ -316,6 +316,18 @@
   },
   "fendas_pocao_folego": {
    "textures": "textures/items/pocao_folego"
+  },
+  "fendas_item_vassoura_bruxa": {
+   "textures": "textures/items/item_vassoura_bruxa"
+  },
+  "fendas_item_vassoura_lua": {
+   "textures": "textures/items/item_vassoura_lua"
+  },
+  "fendas_item_vassoura_vento": {
+   "textures": "textures/items/item_vassoura_vento"
+  },
+  "fendas_item_vassoura_viva": {
+   "textures": "textures/items/item_vassoura_viva"
   }
  }
 }

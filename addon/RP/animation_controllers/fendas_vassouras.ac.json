@@ -1,0 +1,58 @@
+{
+ "format_version": "1.10.0",
+ "animation_controllers": {
+  "controller.animation.fendas_vassoura.estado": {
+   "initial_state": "parada",
+   "states": {
+    "parada": {
+     "animations": [
+      "parada"
+     ],
+     "blend_transition": 0.25,
+     "transitions": [
+      {
+       "voa": "query.property('fendas:estado') == 1"
+      },
+      {
+       "derruba": "query.property('fendas:estado') == 2"
+      }
+     ]
+    },
+    "voa": {
+     "animations": [
+      "voa"
+     ],
+     "blend_transition": 0.25,
+     "particle_effects": [
+      {
+       "effect": "rastro",
+       "locator": "rastro"
+      }
+     ],
+     "transitions": [
+      {
+       "parada": "query.property('fendas:estado') == 0"
+      },
+      {
+       "derruba": "query.property('fendas:estado') == 2"
+      }
+     ]
+    },
+    "derruba": {
+     "animations": [
+      "derruba"
+     ],
+     "blend_transition": 0.1,
+     "transitions": [
+      {
+       "parada": "query.property('fendas:estado') == 0"
+      },
+      {
+       "voa": "query.property('fendas:estado') == 1"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

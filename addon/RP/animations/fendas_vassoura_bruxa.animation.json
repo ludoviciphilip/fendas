@@ -1,0 +1,505 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas.vassoura_bruxa.parada": {
+   "loop": true,
+   "animation_length": 8.0,
+   "bones": {
+    "corpo": {
+     "position": [
+      0,
+      "math.sin(query.anim_time*90+0)*0.45",
+      0
+     ],
+     "rotation": [
+      "math.sin(query.anim_time*90+60)*1.4",
+      0,
+      "math.sin(query.anim_time*45+0)*1.8"
+     ]
+    },
+    "frasco_verde": {
+     "rotation": [
+      "math.sin(query.anim_time*180+0)*8",
+      0,
+      "math.sin(query.anim_time*135+40)*6"
+     ]
+    },
+    "frasco_violeta": {
+     "rotation": [
+      "math.sin(query.anim_time*180+110)*9",
+      0,
+      "math.sin(query.anim_time*135+200)*5"
+     ]
+    },
+    "ervas": {
+     "rotation": [
+      "math.sin(query.anim_time*135+70)*5",
+      0,
+      "math.sin(query.anim_time*90+10)*4"
+     ]
+    },
+    "mecha_0": {
+     "rotation": [
+      "math.sin(query.anim_time*90+0)*2.2",
+      "math.sin(query.anim_time*180+0)*1.32",
+      0
+     ]
+    },
+    "mecha_1": {
+     "rotation": [
+      "math.sin(query.anim_time*90+67)*2.2",
+      "math.sin(query.anim_time*180+41)*1.32",
+      0
+     ]
+    },
+    "mecha_2": {
+     "rotation": [
+      "math.sin(query.anim_time*90+134)*2.2",
+      "math.sin(query.anim_time*180+82)*1.32",
+      0
+     ]
+    },
+    "mecha_3": {
+     "rotation": [
+      "math.sin(query.anim_time*90+201)*2.2",
+      "math.sin(query.anim_time*180+123)*1.32",
+      0
+     ]
+    },
+    "mecha_4": {
+     "rotation": [
+      "math.sin(query.anim_time*90+268)*2.2",
+      "math.sin(query.anim_time*180+164)*1.32",
+      0
+     ]
+    },
+    "mecha_5": {
+     "rotation": [
+      "math.sin(query.anim_time*90+335)*2.2",
+      "math.sin(query.anim_time*180+205)*1.32",
+      0
+     ]
+    },
+    "mecha_6": {
+     "rotation": [
+      "math.sin(query.anim_time*90+402)*2.2",
+      "math.sin(query.anim_time*180+246)*1.32",
+      0
+     ]
+    },
+    "mecha_7": {
+     "rotation": [
+      "math.sin(query.anim_time*90+469)*2.2",
+      "math.sin(query.anim_time*180+287)*1.32",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vassoura_bruxa.voa": {
+   "loop": true,
+   "animation_length": 2.0,
+   "bones": {
+    "corpo": {
+     "position": [
+      0,
+      "math.sin(query.anim_time*360+0)*0.25",
+      0
+     ],
+     "rotation": [
+      "5+math.sin(query.anim_time*360+90)*0.8",
+      0,
+      "math.sin(query.anim_time*180+0)*1.2"
+     ]
+    },
+    "frasco_verde": {
+     "rotation": [
+      "32+math.sin(query.anim_time*540+0)*9",
+      0,
+      "math.sin(query.anim_time*360+0)*6"
+     ]
+    },
+    "frasco_violeta": {
+     "rotation": [
+      "36+math.sin(query.anim_time*540+120)*10",
+      0,
+      "math.sin(query.anim_time*360+150)*6"
+     ]
+    },
+    "ervas": {
+     "rotation": [
+      "40+math.sin(query.anim_time*720+40)*6",
+      0,
+      "math.sin(query.anim_time*360+0)*3"
+     ]
+    },
+    "mecha_0": {
+     "rotation": [
+      "-6.0+math.sin(query.anim_time*1080+0)*4.0",
+      "math.sin(query.anim_time*720+0)*2.8",
+      0
+     ],
+     "scale": [
+      0.93,
+      0.93,
+      "1.13+math.sin(query.anim_time*1440+0)*0.04"
+     ]
+    },
+    "mecha_1": {
+     "rotation": [
+      "-4.243+math.sin(query.anim_time*1080+97)*4.0",
+      "4.243+math.sin(query.anim_time*720+131)*2.8",
+      0
+     ],
+     "scale": [
+      0.93,
+      0.93,
+      "1.13+math.sin(query.anim_time*1440+53)*0.04"
+     ]
+    },
+    "mecha_2": {
+     "rotation": [
+      "math.sin(query.anim_time*1080+194)*4.0",
+      "6.0+math.sin(query.anim_time*720+262)*2.8",
+      0
+     ],
+     "scale": [
+      0.93,
+      0.93,
+      "1.13+math.sin(query.anim_time*1440+106)*0.04"
+     ]
+    },
+    "mecha_3": {
+     "rotation": [
+      "4.243+math.sin(query.anim_time*1080+291)*4.0",
+      "4.243+math.sin(query.anim_time*720+393)*2.8",
+      0
+     ],
+     "scale": [
+      0.93,
+      0.93,
+      "1.13+math.sin(query.anim_time*1440+159)*0.04"
+     ]
+    },
+    "mecha_4": {
+     "rotation": [
+      "6.0+math.sin(query.anim_time*1080+388)*4.0",
+      "math.sin(query.anim_time*720+524)*2.8",
+      0
+     ],
+     "scale": [
+      0.93,
+      0.93,
+      "1.13+math.sin(query.anim_time*1440+212)*0.04"
+     ]
+    },
+    "mecha_5": {
+     "rotation": [
+      "4.243+math.sin(query.anim_time*1080+485)*4.0",
+      "-4.243+math.sin(query.anim_time*720+655)*2.8",
+      0
+     ],
+     "scale": [
+      0.93,
+      0.93,
+      "1.13+math.sin(query.anim_time*1440+265)*0.04"
+     ]
+    },
+    "mecha_6": {
+     "rotation": [
+      "math.sin(query.anim_time*1080+582)*4.0",
+      "-6.0+math.sin(query.anim_time*720+786)*2.8",
+      0
+     ],
+     "scale": [
+      0.93,
+      0.93,
+      "1.13+math.sin(query.anim_time*1440+318)*0.04"
+     ]
+    },
+    "mecha_7": {
+     "rotation": [
+      "-4.243+math.sin(query.anim_time*1080+679)*4.0",
+      "-4.243+math.sin(query.anim_time*720+917)*2.8",
+      0
+     ],
+     "scale": [
+      0.93,
+      0.93,
+      "1.13+math.sin(query.anim_time*1440+371)*0.04"
+     ]
+    }
+   }
+  },
+  "animation.fendas.vassoura_bruxa.derruba": {
+   "loop": false,
+   "animation_length": 0.6,
+   "bones": {
+    "corpo": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.1": [
+       -9,
+       30,
+       38
+      ],
+      "0.22": [
+       7,
+       -14,
+       -52
+      ],
+      "0.34": [
+       -3,
+       10,
+       30
+      ],
+      "0.46": [
+       1,
+       -5,
+       -12
+      ],
+      "0.6": [
+       0,
+       0,
+       0
+      ]
+     },
+     "position": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.1": [
+       1.6,
+       0.8,
+       1.2
+      ],
+      "0.22": [
+       -1.8,
+       -1.0,
+       0.4
+      ],
+      "0.34": [
+       1.0,
+       0.2,
+       0
+      ],
+      "0.6": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "frasco_verde": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.14": [
+       11.0,
+       -22,
+       0
+      ],
+      "0.3": [
+       -8.8,
+       15.399999999999999,
+       0
+      ],
+      "0.45": [
+       0,
+       -7.699999999999999,
+       0
+      ],
+      "0.6": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "frasco_violeta": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.14": [
+       11.0,
+       -22,
+       0
+      ],
+      "0.3": [
+       -8.8,
+       22,
+       0
+      ],
+      "0.45": [
+       0,
+       -7.699999999999999,
+       0
+      ],
+      "0.6": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "ervas": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.14": [
+       11.0,
+       -22,
+       0
+      ],
+      "0.3": [
+       -8.8,
+       15.399999999999999,
+       0
+      ],
+      "0.45": [
+       0,
+       -7.699999999999999,
+       0
+      ],
+      "0.6": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "mecha_0": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.14": [
+       11.0,
+       -22,
+       0
+      ],
+      "0.3": [
+       -8.8,
+       22,
+       0
+      ],
+      "0.45": [
+       0,
+       -7.699999999999999,
+       0
+      ],
+      "0.6": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "mecha_2": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.14": [
+       11.0,
+       -22,
+       0
+      ],
+      "0.3": [
+       -8.8,
+       15.399999999999999,
+       0
+      ],
+      "0.45": [
+       0,
+       -7.699999999999999,
+       0
+      ],
+      "0.6": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "mecha_4": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.14": [
+       11.0,
+       -22,
+       0
+      ],
+      "0.3": [
+       -8.8,
+       22,
+       0
+      ],
+      "0.45": [
+       0,
+       -7.699999999999999,
+       0
+      ],
+      "0.6": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "mecha_6": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.14": [
+       11.0,
+       -22,
+       0
+      ],
+      "0.3": [
+       -8.8,
+       15.399999999999999,
+       0
+      ],
+      "0.45": [
+       0,
+       -7.699999999999999,
+       0
+      ],
+      "0.6": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}
