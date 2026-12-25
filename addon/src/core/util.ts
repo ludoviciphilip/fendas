@@ -275,14 +275,12 @@ export function isEnemy(e: Entity): boolean {
   }
 }
 
-/** v0.9.1: alvo válido de habilidade = inimigo OU animal/criatura neutra (nunca jogadores, aldeões, golems,
- *  NPCs do Fendas, bichos domesticados ou com nome — protege os pets do grupo) */
+/** aldeões e golems do próprio jogo: a magia de um jogador os fere (pedido do Luis), mas nada os escolhe sozinho como alvo */
+const MORADORES = new Set(["minecraft:villager", "minecraft:villager_v2", "minecraft:wandering_trader", "minecraft:iron_golem", "minecraft:snow_golem"]);
+export const morador = (e: Entity) => MORADORES.has(e.typeId);
+/** v0.9.1: alvo válido de habilidade = inimigo OU animal/criatura neutra (nunca NPCs do Fendas, bichos domesticados
+ *  ou com nome — protege os pets do grupo) */
 const NEVER_HIT = new Set([
-  "minecraft:villager",
-  "minecraft:villager_v2",
-  "minecraft:wandering_trader",
-  "minecraft:iron_golem",
-  "minecraft:snow_golem",
   "minecraft:allay",
   "minecraft:armor_stand",
   "minecraft:npc",
@@ -292,6 +290,7 @@ export const alvoJogador = { f: (_dono: Entity, _alvo: Entity): boolean => false
 export function isTarget(e: Entity, dono?: Entity): boolean {
   if (alive(e) && e.typeId === "minecraft:player") return !!dono && alvoJogador.f(dono, e);
   if (isEnemy(e)) return true;
+  if (alive(e) && morador(e) && dono?.typeId !== "minecraft:player") return false;
   if (!alive(e) || e.typeId === "minecraft:player" || NEVER_HIT.has(e.typeId) || e.typeId.startsWith("fendas:npc")) return false;
   try {
     if (!e.matches({ families: ["mob"] })) return false;

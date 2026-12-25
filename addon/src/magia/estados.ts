@@ -86,7 +86,7 @@ export function podeAfetar(alvo: Entity, fonte: Entity | undefined, estado?: Est
   if (estado && ESTADOS[estado]?.benefico) return true;
   const deJogador = !fonte || fonte.typeId === "minecraft:player";
   if (alvo.typeId === "minecraft:player") return !deJogador || (!!fonte && podeFerir(fonte, alvo));
-  return !deJogador || isTarget(alvo);
+  return !deJogador || isTarget(alvo, fonte);
 }
 
 export function tem(e: Entity, estado: Estado): boolean {

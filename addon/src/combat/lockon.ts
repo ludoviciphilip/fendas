@@ -1,7 +1,7 @@
 import { sabido } from "../realm/afinidades";
 import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
-import { COL, isEnemy, isTarget, living, log, msg } from "../core/util";
+import { COL, isEnemy, isTarget, morador, living, log, msg } from "../core/util";
 import { podeFerir } from "./pvp";
 
 // ======================= TRAVA DE MIRA (lock-on) =======================
@@ -78,7 +78,7 @@ function pickTarget(p: Player): Entity | undefined {
   let best: Entity | undefined;
   let bestScore = 1e9;
   for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
-    if (e.id === p.id || !isTarget(e, p) || !living(e) || (ehJogador(e) && !podeTravar(p, e))) continue;
+    if (e.id === p.id || morador(e) || !isTarget(e, p) || !living(e) || (ehJogador(e) && !podeTravar(p, e))) continue;
     const a = aimPoint(e);
     const d = { x: a.x - eye.x, y: a.y - eye.y, z: a.z - eye.z };
     const len = Math.hypot(d.x, d.y, d.z) || 1;

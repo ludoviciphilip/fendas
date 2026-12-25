@@ -364,9 +364,9 @@ system.beforeEvents.startup.subscribe((ev) => {
       description: "Aprende e memoriza um domínio de magia inteiro; volta desfaz (admin, teste)",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
-      optionalParameters: [{ name: "dominio", type: CustomCommandParamType.String }],
+      optionalParameters: ["dominio", "e_mais", "e_outro"].map((name) => ({ name, type: CustomCommandParamType.String })),
     },
-    (origin, dominio?: string) => asPlayer(origin, (p) => void magiasDeTeste(p, dominio))
+    (origin, ...dominios: (string | undefined)[]) => asPlayer(origin, (p) => void magiasDeTeste(p, dominios.filter(Boolean).join(" ")))
   );
   cr.registerCommand(
     {

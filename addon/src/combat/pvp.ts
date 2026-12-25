@@ -56,7 +56,7 @@ export function podeFerir(dono: Entity | undefined, alvo: Entity): boolean {
 export const podeFerirNoGolpe = (dono: Entity | undefined, alvo: Entity) => regra(dono, alvo, true);
 function regra(dono: Entity | undefined, alvo: Entity, noGolpe: boolean): boolean {
   try {
-    if (alvo.typeId !== "minecraft:player") return isTarget(alvo);
+    if (alvo.typeId !== "minecraft:player") return isTarget(alvo, dono);
     if (!dono?.isValid || dono.typeId !== "minecraft:player" || dono.id === alvo.id) return false;
     const a = dono as Player, b = alvo as Player;
     return (

@@ -39,7 +39,10 @@ export function magiasDeTeste(p: Player, dominio = ""): boolean {
     msg(p, "§aSua memória voltou a ser a de antes do teste.");
     return true;
   }
-  const ids = DOMINIOS[nome]?.filter((id) => SKILLS[id]);
+  // vários de uma vez: "barreiras elementos"; as duas barreiras vêm sempre, para testar a defesa junto
+  const nomes = nome.split(/[\s,+]+/).filter(Boolean);
+  const vale = nomes.length > 0 && nomes.every((n) => DOMINIOS[n]);
+  const ids = vale ? [...new Set([...nomes, "barreiras"].flatMap((n) => DOMINIOS[n]))].filter((id) => SKILLS[id]) : undefined;
   if (!ids) return msg(p, `§eDomínios: §f${Object.keys(DOMINIOS).join(", ")}§e. Para desfazer: §fvolta`), false;
   if (p.getDynamicProperty(ANTES) === undefined) p.setDynamicProperty(ANTES, JSON.stringify({ learned: d.learned, equip: d.equip }));
   d.learned = [...new Set([...d.learned!, ...ids])];

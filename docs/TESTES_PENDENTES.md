@@ -3,6 +3,17 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Retorno do Luis na 0.15.9 (25/12, tarde, sozinho)
+- [x] Jatos seguem o corpo.
+- [x] Armaduras de mago e poderes: "tá tudo funcionando" (as que ele testou).
+- [x] Estandarte e Teimosia funcionam. Avisos longos aparecem inteiros. Bênçãos e encantamentos aparecem.
+- [x] Tempo de conjuração bom; cancelamento funciona.
+- [ ] Artefatos acompanham e acertam, mas entram nas armaduras complexas e aparecem repetidos na mão (0.15.11).
+- [ ] "a aura não aparece e invocar magias tá meio anticlimático" (0.15.11).
+- [ ] Aldeões e golems não tomavam dano de magia (0.15.11).
+- [ ] Parry de mago: difícil de testar, porque o comando dava um domínio por vez. Na 0.15.11: `/fendas:magias elementos barreiras`.
+- [ ] Adiado até ter outra pessoa: magias combinadas, duelo de feixes, chefe em grupo.
+
 ## 0.15.10: PvP, Guardião e poderes que salvam da morte
 - [ ] Magia, técnica e artefato ferem outro jogador; `/fendas:pvp` desliga e protege. O dano entre vocês está justo?
 - [ ] A mira trava em outro jogador e solta quando ele morre ou desliga o PvP.
