@@ -5,16 +5,17 @@ import { zonasLentas } from "../combat/projectiles";
 import { getRT } from "../combat/state";
 import { cura } from "../core/cura";
 import { flash } from "../core/light";
+import { vfx } from "../core/vfx";
 import { COL, RGBA, enemiesNear, fx, living, log, msg, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { area } from "./formas";
 import { freios } from "./freios";
+import { junto, rumoDe, segue, tira } from "./vfx_segue";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const AMBAR: RGBA = [1, 0.82, 0.45, 0.9];
 const AREIA: RGBA = [0.85, 0.75, 0.6, 0.55];
-const AZUL: RGBA = [0.6, 0.75, 1, 0.9];
 
 /** ligado pelo main à névoa das arenas: importar boss/nevoa daqui mudaria a ordem em que os módulos sobem */
 export const arenaTempo: { cruza: (dim: Dimension, a: Vector3, b: Vector3) => boolean } = { cruza: () => false };
@@ -66,18 +67,19 @@ def({
           aberta = true;
           zonasLentas.add(zona);
           // prazo próprio: a zona some mesmo se quem lançou sair no meio
+          const esfera = vfx(dim, "mg_relogio", up(q, 1), p.getViewDirection());
           system.runTimeout(() => {
             zonasLentas.delete(zona);
             sound(dim, "beacon.deactivate", q, 0.6, 0.6);
-            fx(dim, "fendas:mote", up(q, 1), { color: AMBAR, count: 14, speed: 1.5, size: 0.08 });
+            tira(esfera);
+            vfx(dim, "mg_relogio_fim", up(q, 1.4), p.isValid ? rumoDe(q, p.location) : { x: 0, y: 0, z: 1 });
           }, LENTO_DURA);
-          fx(dim, "fendas:converge", up(q, 1.2), { color: AMBAR, radius: LENTO_RAIO, life: 0.6, count: 40 });
           flash(dim, up(q, 1.2), 12, 6);
         }
         // grãos quase parados no ar, como areia presa: o meio fica limpo
-        for (let k = 0; k < 6; k++) {
-          const a = (k / 6) * Math.PI * 2 + t * 0.01;
-          fx(dim, "fendas:mote", { x: q.x + Math.cos(a) * LENTO_RAIO * 0.85, y: q.y + 0.4 + ((k * 0.55 + t * 0.008) % 2.4), z: q.z + Math.sin(a) * LENTO_RAIO * 0.85 }, { color: AREIA, count: 1, speed: 0.04, size: 0.1, life: 1 });
+        for (let k = 0; k < 3; k++) {
+          const a = (k / 3) * Math.PI * 2 + t * 0.01;
+          fx(dim, "fendas:mote", { x: q.x + Math.cos(a) * LENTO_RAIO * 0.85, y: q.y + 0.4 + ((k * 0.8 + t * 0.008) % 2.4), z: q.z + Math.sin(a) * LENTO_RAIO * 0.85 }, { color: AREIA, count: 1, speed: 0.04, size: 0.09, life: 1 });
         }
         if (t % 30 === 0) sound(dim, "note.hat", q, 0.7, 0.6);
       },
@@ -128,7 +130,7 @@ function destino(p: Player): { pos: Vector3; vida: number } | undefined {
   return onde && { pos: onde.pos, vida: l[0].vida };
 }
 
-defineConjuracao("retroceder", { tempo: 6, gesto: "cast_raise", cor: AZUL, som: "beacon.deactivate", tom: 1.8 });
+defineConjuracao("retroceder", { tempo: 6, gesto: "cast_raise", cor: [0.6, 0.75, 1, 0.9], som: "beacon.deactivate", tom: 1.8 });
 def({
   id: "retroceder",
   name: "Retroceder",
@@ -144,20 +146,19 @@ def({
     const dim = p.dimension;
     const de = { ...p.location };
     const h = p.getComponent("minecraft:health")!;
-    fx(dim, "fendas:spiral", de, { color: AZUL, radius: 0.9, count: 24, speed: 3 });
+    // o caminho andado, para os ecos se desfazerem de trás para a frente
+    const andado = historia.get(p.id) ?? [];
+    const meio = andado[Math.floor(andado.length / 2)]?.pos;
+    const olhar = p.getViewDirection();
     p.teleport(d.pos, { keepVelocity: false });
     p.addEffect("slow_falling", 20, { showParticles: false });
     if (d.vida > h.currentValue) cura(p, (d.vida - h.currentValue) * VOLTA_VIDA);
     historia.delete(p.id);
-    // o rastro refaz o caminho ao contrário
-    const q = sub(d.pos, de);
-    for (let k = 0; k <= 8; k++)
-      system.runTimeout(() => fx(dim, "fendas:glow", { x: de.x + (q.x * k) / 8, y: de.y + 1 + (q.y * k) / 8, z: de.z + (q.z * k) / 8 }, { color: AZUL, size: 0.35, life: 0.25 }), k);
-    if (Math.hypot(q.x, q.y, q.z) > 0.5) fx(dim, "fendas:streak", { x: de.x + q.x / 2, y: de.y + 1 + q.y / 2, z: de.z + q.z / 2 }, { color: AZUL, dir: norm(q), radius: Math.hypot(q.x, q.y, q.z), size: 0.08, life: 0.3 });
-    system.runTimeout(() => {
-      fx(dim, "fendas:converge", up(d.pos, 1), { color: AMBAR, radius: 1.4, life: 0.35, count: 30 });
-      sound(dim, "mob.endermen.portal", d.pos, 0.5, 1.8);
-    }, 8);
+    vfx(dim, "mg_eco", de, olhar);
+    const longe = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 1.5;
+    if (meio && longe(meio, de) && longe(meio, d.pos)) system.runTimeout(() => vfx(dim, "mg_eco", meio, olhar), 4);
+    junto(p, "mg_rebobina", 2.45, { olhando: true });
+    system.runTimeout(() => sound(dim, "mob.endermen.portal", d.pos, 0.5, 1.8), 8);
     afterSpell(p);
     return true;
   },
@@ -187,11 +188,9 @@ def({
     const dim = p.dimension;
     for (const q of playersNear(dim, p.location, PRESSA_ALCANCE).filter((q) => living(q))) {
       apressa(q);
-      fx(dim, "fendas:converge", up(q.location, 1), { color: AMBAR, radius: 1.2, life: 0.3, count: 20 });
+      junto(q, "mg_pressa");
       system.runTimeout(() => {
-        if (!q.isValid) return;
-        fx(q.dimension, "fendas:spiral", q.location, { color: AMBAR, radius: 0.7, count: 22, speed: 4 });
-        flash(q.dimension, up(q.location, 1), 11, 4);
+        if (q.isValid) flash(q.dimension, up(q.location, 1), 11, 4);
       }, 6);
       if (q.id !== p.id) msg(q, `§6${p.name} apressou o seu tempo.`);
     }

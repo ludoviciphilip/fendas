@@ -1,13 +1,18 @@
 /** Feitiços de Transmutação (INT): endurecer a pele, trocar um material por outro e mudar o que a arma fere. */
-import { EntityDamageCause, ItemLockMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { Entity, EntityDamageCause, ItemLockMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { CATALYSTS, mainhand, weaponKind } from "../build/scaling";
 import { ABILITIES, Ability, afterSpell } from "../classes/abilities";
 import { hurtHooks, tipoDaMao } from "../combat/combat";
+import { auraNaArma } from "../combat/encantos";
+import { pontoDaArma, relToWorld } from "../combat/weaponfx";
+import { getCameraMode } from "../core/camera";
 import { flash } from "../core/light";
+import { vfx } from "../core/vfx";
 import { RGBA, basisFromYaw, fx, living, log, msg, now, sound, up } from "../core/util";
 import { TIPO_NOME, Tipo } from "../realm/afinidades";
 import { defineConjuracao } from "./conjuracao";
 import { aura, pulso } from "./formas";
+import { junto, tira } from "./vfx_segue";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const PEDRA: RGBA = [0.56, 0.54, 0.5, 1];
@@ -33,30 +38,30 @@ def({
   cd: 400,
   cast: (p) => {
     const dim = p.dimension;
+    let pedras_: Entity | undefined;
     const ok = aura(p, nada, {
       raio: 0,
       dura: PEDRA_DURA,
       cada: 8,
       visual: (c, t) => {
-        if (!empedrado(p.id)) return;
-        const a = t * 0.21;
-        for (const k of [0, Math.PI]) fx(dim, "fendas:mote", { x: c.x + Math.cos(a + k) * 0.55, y: c.y + 0.5 + ((t / 8) % 4) * 0.3, z: c.z + Math.sin(a + k) * 0.55 }, { color: k ? MUSGO : PEDRA, count: 1, speed: 0.1, size: 0.11 });
+        if (!empedrado(p.id) || t % 40 !== 0) return;
+        fx(dim, "fendas:mote", up(c, 0.4), { color: PEDRA, count: 3, speed: 0.2, size: 0.09 });
       },
       fim: () => {
         pedras.delete(p.id);
+        tira(pedras_);
         if (!p.isValid || !living(p)) return;
-        fx(p.dimension, "fendas:shards", up(p.location, 1), { color: PEDRA, count: 16, speed: 2.5, radius: 0.5 });
+        vfx(p.dimension, "mg_pedra_quebra", p.location, p.getViewDirection());
         sound(p.dimension, "dig.stone", p.location, 0.9, 0.8);
       },
     });
     if (!ok) return false;
     pedras.set(p.id, now() + PEDRA_DURA);
     p.addEffect("slowness", PEDRA_DURA, { amplifier: 0, showParticles: false });
-    fx(dim, "fendas:converge", up(p.location, 1), { color: PEDRA, radius: 1.5, life: 0.35, count: 40 });
+    junto(p, "mg_placas");
+    pedras_ = junto(p, "mg_pedrinhas", 0, { enquanto: () => empedrado(p.id) });
     system.runTimeout(() => {
       if (!p.isValid) return;
-      fx(p.dimension, "fendas:shards", up(p.location, 0.3), { color: PEDRA, count: 20, speed: 2, radius: 0.6 });
-      fx(p.dimension, "fendas:burst", up(p.location, 1), { color: MUSGO, count: 14, speed: 1.5, size: 0.14 });
       sound(p.dimension, "random.anvil_land", p.location, 0.25, 0.6);
     }, 6);
     afterSpell(p);
@@ -135,11 +140,8 @@ def({
     const dim = p.dimension;
     const { fwd, right } = basisFromYaw(p.getRotation().y);
     const q = { x: p.location.x + fwd.x * 0.8 + right.x * 0.4, y: p.location.y + 1.1, z: p.location.z + fwd.z * 0.8 + right.z * 0.4 };
-    fx(dim, "fendas:converge", q, { color: OCRE, radius: 0.9, life: 0.3, count: 26 });
-    fx(dim, "fendas:shards", q, { color: PEDRA, count: 8, speed: 1, radius: 0.2 });
+    vfx(dim, "mg_troca", q, fwd);
     system.runTimeout(() => {
-      fx(dim, "fendas:burst", q, { color: OCRE, count: 16, speed: 2.5, size: 0.08 });
-      fx(dim, "fendas:twinkle", q, { color: [1, 0.95, 0.75, 1], count: 3, size: 0.3, life: 0.4 });
       sound(dim, "random.orb", q, 0.5, 0.6);
       flash(dim, q, 10, 4);
     }, 5);
@@ -184,16 +186,19 @@ def({
     const dim = p.dimension;
     ativa?.solta();
     armas.delete(p.id);
+    const estilo = tipo === "tempestade" ? "raio" : (tipo as "fogo" | "gelo");
     const solta = pulso(
       p,
       MUDADA_DURA,
-      4,
-      () => {
+      2,
+      (t) => {
         if (tipoMudado(p) !== tipo) return;
-        const c = p.location;
-        const { fwd, right } = basisFromYaw(p.getRotation().y);
-        const q = { x: c.x + right.x * 0.4 + fwd.x * 0.45, y: c.y + 1.05 + Math.random() * 0.45, z: c.z + right.z * 0.4 + fwd.z * 0.45 };
-        fx(dim, "fendas:mote", q, { color: cor, count: 1, speed: 0.3, size: 0.07 });
+        const punho = () => relToWorld(p, [0.35, 0.85, 0.4], 0);
+        const de = pontoDaArma(p, 0.18, item.typeId) ?? punho();
+        const ate = pontoDaArma(p, 1.08, item.typeId) ?? up(punho(), 0.8);
+        // malha não se esconde de um jogador só: em primeira pessoa fica a faísca, para não tapar a visão
+        if (getCameraMode(p) !== "vanilla") auraNaArma(p, "m", { estilo, nivel: 1, forca: 1 }, de, ate);
+        else if (t % 8 === 0) fx(dim, "fendas:mote", de, { color: cor, count: 1, speed: 0.3, size: 0.07 });
       },
       () => {
         armas.delete(p.id);
@@ -204,10 +209,10 @@ def({
     ultimo.set(p.id, i);
     armas.set(p.id, { tipo, slot: p.selectedSlotIndex, arma: item.typeId, ate: now() + MUDADA_DURA, solta });
     const q = up(p.location, 1.2);
-    fx(dim, "fendas:converge", q, { color: cor, radius: 1.1, life: 0.3, count: 30 });
+    const { fwd, right } = basisFromYaw(p.getRotation().y);
+    // na altura da mão e à frente, de lado: o elemento sobe pela arma sem cruzar a mira
+    vfx(dim, `mg_forja_${estilo === "raio" ? "tempestade" : estilo}`, { x: p.location.x + fwd.x * 0.8 + right.x * 0.55, y: p.location.y + 0.55, z: p.location.z + fwd.z * 0.8 + right.z * 0.55 }, fwd);
     system.runTimeout(() => {
-      fx(dim, "fendas:burst", q, { color: cor, count: 20, speed: 3.5, size: 0.09 });
-      fx(dim, "fendas:column", up(q, -0.6), { color: cor, radius: 0.35, count: 12, speed: 2.5 });
       sound(dim, "random.anvil_use", q, 0.35, 1.7);
       flash(dim, q, 12, 4);
     }, 5);

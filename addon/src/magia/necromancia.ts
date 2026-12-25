@@ -5,8 +5,10 @@ import { ABILITIES, Ability, afterSpell, overchargeMult, potencia } from "../cla
 import { hurtHooks } from "../combat/combat";
 import { total } from "../combat/state";
 import { getData } from "../core/data";
+import { vfx } from "../core/vfx";
 import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living, log, msg, mul, now, sound, up } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
+import { estica, junto, porte, rumoDe, tira } from "./vfx_segue";
 import { usouNecromancia } from "./reacao_mortos";
 import { MARCA, TIPO_SERVO, chaoEm, estado, golpesEm, inimigoDeCompanheiro, nasce, passo, some, startSeguidores } from "./seguidores";
 
@@ -30,8 +32,7 @@ const servos: Servo[] = [];
 const servosDe = (id: string) => servos.filter((s) => s.dono.id === id);
 
 function poeira(dim: Dimension, c: Vector3) {
-  fx(dim, "fendas:smoke", up(c, 0.6), { color: [0.5, 0.45, 0.6, 0.5], count: 6, radius: 0.4, size: 0.45, speed: 0.4 });
-  fx(dim, "fendas:shards", up(c, 0.8), { color: OSSO, count: 8, speed: 1.2, radius: 0.3 });
+  vfx(dim, "mg_osso_quebra", up(c, 0.9), { x: 0, y: 0, z: 1 }, { tam: 1.4 });
   sound(dim, "mob.skeleton.death", c, 0.5, 1.3);
 }
 function desfaz(s: Servo) {
@@ -61,7 +62,9 @@ export function ergue(p: Player, dano: number, quantos: number): number {
     e.nameTag = "§7Servo de ossos";
     servos.push({ e, dono: p, dim: p.dimension.id, ate: now() + SERVO.dura, golpe: now() + 16, dano });
     estado(e, 2);
-    poeira(p.dimension, q);
+    vfx(p.dimension, "mg_cova", q, rumoDe(q, p.location));
+    vfx(p.dimension, "mg_cova_racha", q, rumoDe(p.location, q));
+    sound(p.dimension, "mob.skeleton.death", q, 0.5, 1.3);
     n++;
   }
   return n;
@@ -112,16 +115,19 @@ function desgasta(s: Servo) {
 }
 
 // ---------------- osso que protege ----------------
-const guardas = new Map<string, { p: Player; ate: number; golpes: number }>();
+const guardas = new Map<string, { p: Player; ate: number; golpes: number; ossos?: Entity }>();
+/** quantas peças de osso o desenho mostra */
+const conta = (g: { golpes: number; ossos?: Entity }) => {
+  try {
+    g.ossos?.setProperty("fendas:longe", g.golpes);
+  } catch {}
+};
 export function protege(quem: Player) {
-  guardas.set(quem.id, { p: quem, ate: now() + GUARDA.dura, golpes: GUARDA.golpes });
-}
-function desenhaGuarda(g: { p: Player; golpes: number }) {
-  const c = g.p.location;
-  for (let k = 0; k < g.golpes; k++) {
-    const a = (k / GUARDA.golpes) * Math.PI * 2 + now() * 0.09;
-    fx(g.p.dimension, "fendas:mote", { x: c.x + Math.cos(a) * 1, y: c.y + 0.9 + Math.sin(a * 2) * 0.25, z: c.z + Math.sin(a) * 1 }, { color: OSSO, count: 2, speed: 0.1, size: 0.14 });
-  }
+  tira(guardas.get(quem.id)?.ossos);
+  const g: { p: Player; ate: number; golpes: number; ossos?: Entity } = { p: quem, ate: now() + GUARDA.dura, golpes: GUARDA.golpes };
+  guardas.set(quem.id, g);
+  g.ossos = junto(quem, "mg_ossos", 0, { enquanto: () => guardas.get(quem.id) === g && g.golpes > 0 && living(quem) });
+  conta(g);
 }
 
 // ---------------- último suspiro ----------------
@@ -140,14 +146,37 @@ export function colhe(onde: Vector3, dim: string): Player | undefined {
   const h = health(p);
   h?.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * SUSPIRO.vida));
   suspiroMana.f?.(p, SUSPIRO.mana);
-  const meio = up(p.location, 1.2);
-  const d = { x: meio.x - onde.x, y: meio.y - onde.y - 1, z: meio.z - onde.z };
-  const l = Math.hypot(d.x, d.y, d.z) || 1;
-  fx(p.dimension, "fendas:streak", { x: onde.x + d.x / 2, y: onde.y + 1 + d.y / 2, z: onde.z + d.z / 2 }, { color: ALMA, dir: { x: d.x / l, y: d.y / l, z: d.z / l }, radius: l, size: 0.08, life: 0.35 });
+  almaVoa(p, up(onde, 1));
   sound(p.dimension, "mob.vex.ambient", p.location, 0.3, 0.8);
   return p;
 }
 const suspiroMana: { f?: (p: Player, n: number) => void } = {};
+
+/** só desenho: a alma sai do caído e alcança quem a colheu (a cura já aconteceu) */
+function almaVoa(p: Player, de: Vector3) {
+  const dim = p.dimension;
+  const PASSOS = 12;
+  const e = vfx(dim, "mg_alma", de, rumoDe(de, p.location));
+  let k = 0;
+  const id = system.runInterval(() => {
+    k++;
+    try {
+      if (!p.isValid || p.dimension.id !== dim.id || k >= PASSOS) {
+        system.clearRun(id);
+        tira(e);
+        if (p.isValid && p.dimension.id === dim.id) vfx(dim, "mg_alma_entra", up(p.location, 1), p.getViewDirection());
+        return;
+      }
+      const fim = up(p.location, 1);
+      const t = (k / PASSOS) ** 1.5;
+      const q = { x: de.x + (fim.x - de.x) * t, y: de.y + (fim.y - de.y) * t + Math.sin((k / PASSOS) * Math.PI) * 0.9, z: de.z + (fim.z - de.z) * t };
+      estica(e, q, fim, false);
+    } catch {
+      system.clearRun(id);
+      tira(e);
+    }
+  }, 1);
+}
 
 // ---------------- magias ----------------
 defineConjuracao("erguer_ossos", { tempo: 18, gesto: "slam", cor: ALMA, som: "mob.evocation_illager.prepare_summon", tom: 0.8, interrompe: true });
@@ -202,7 +231,7 @@ def({
   cd: 600,
   cast: (p) => {
     abreSuspiro(p);
-    fx(p.dimension, "fendas:spiral", p.location, { color: ALMA, radius: 1, count: 18, speed: 1.6 });
+    junto(p, "mg_suspiro");
     usouNecromancia(p);
     afterSpell(p);
     return true;
@@ -239,7 +268,6 @@ export function startNecromancia(devolveMana: (p: Player, n: number) => void) {
       }
     for (const [id, g] of guardas) {
       if (now() >= g.ate || g.golpes <= 0 || !g.p.isValid || !living(g.p)) guardas.delete(id);
-      else if (now() % 40 < 20) desenhaGuarda(g);
     }
     for (const [id, s] of suspiros) if (now() >= s.ate || s.usos <= 0 || !s.p.isValid) suspiros.delete(id);
   }, 20);
@@ -250,6 +278,11 @@ export function startNecromancia(devolveMana: (p: Player, n: number) => void) {
       if (g && g.golpes > 0 && now() < g.ate && ev.damageSource.damagingEntity) {
         g.golpes--;
         ev.damage *= 1 - GUARDA.corta;
+        // antes do evento não se cria nem se muda entidade
+        system.run(() => {
+          conta(g);
+          if (g.p.isValid) vfx(g.p.dimension, "mg_osso_quebra", up(g.p.location, porte(g.p)), g.p.getViewDirection(), { tam: 0.8 });
+        });
         return;
       }
       if (e.typeId !== TIPO_SERVO || !e.hasTag(MARCA)) return;

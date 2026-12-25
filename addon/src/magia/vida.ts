@@ -4,15 +4,16 @@ import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, overchargeMult, potencia, targetPoint } from "../classes/abilities";
 import { cura } from "../core/cura";
 import { flash } from "../core/light";
+import { vfx } from "../core/vfx";
 import { RGBA, alive, dealDamage, distXZ, fx, living, log, msg, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { alcanca, area } from "./formas";
 import { freios } from "./freios";
+import { estica, junto, porte, rumoDe, tira } from "./vfx_segue";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const VERDE: RGBA = [0.45, 0.85, 0.35, 0.95];
-const CASCA: RGBA = [0.38, 0.26, 0.13, 1];
 const SEIVA: RGBA = [0.8, 1, 0.55, 0.9];
 
 const chefe = (e: Entity) => {
@@ -31,21 +32,35 @@ const presos = new Map<string, { e: Entity; ponto: Vector3; ate: number }>();
 const imunes = new Map<string, number>();
 freios.preso = (e) => presos.has(e.id);
 
-function brota(e: Entity) {
-  const q = e.location;
-  for (let k = 0; k < 3; k++) {
-    const a = (k / 3) * Math.PI * 2 + now() * 0.02;
-    const base = { x: q.x + Math.cos(a) * 0.55, y: q.y + 0.35, z: q.z + Math.sin(a) * 0.55 };
-    fx(e.dimension, "fendas:streak", base, { color: CASCA, dir: norm({ x: -Math.cos(a) * 0.5, y: 0.8, z: -Math.sin(a) * 0.5 }), radius: 0.9, size: 0.14, life: 0.55 });
-  }
-  fx(e.dimension, "fendas:leaves", up(q, 0.4), { color: VERDE, count: 3, radius: 0.5, speed: 0.6 });
+/** raízes sobem em volta do alvo, seguram enquanto `preso` valer e secam */
+function brota(e: Entity, preso: () => boolean) {
+  const dim = e.dimension;
+  const tam = porte(e);
+  const frente = e.getViewDirection();
+  junto(e, "mg_raiz_brota", 0, { tam });
+  system.runTimeout(() => {
+    if (!alive(e)) return;
+    const onde = { ...e.location };
+    const seca = () => {
+      tira(r);
+      vfx(dim, "mg_raiz_seca", onde, frente, { tam });
+    };
+    const r = preso() ? junto(e, "mg_raiz", 0, { tam }) : undefined;
+    if (!r) return void vfx(dim, "mg_raiz_seca", onde, frente, { tam });
+    const id = system.runInterval(() => {
+      if (r.isValid && alive(e) && preso()) return void Object.assign(onde, e.location);
+      system.clearRun(id);
+      seca();
+    }, 2);
+  }, 11);
 }
 
 function enraiza(e: Entity) {
   if (!living(e)) return;
   if (chefe(e)) {
     e.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
-    brota(e);
+    const ate = now() + 60;
+    brota(e, () => now() < ate);
     return;
   }
   if (presos.has(e.id) || now() < (imunes.get(e.id) ?? 0)) return;
@@ -53,7 +68,7 @@ function enraiza(e: Entity) {
   presos.set(e.id, { e, ponto: { ...e.location }, ate: now() + dura });
   imunes.set(e.id, now() + dura + RAIZ_FOLGA);
   e.addEffect("slowness", dura, { amplifier: 250, showParticles: false });
-  brota(e);
+  brota(e, () => presos.has(e.id));
   sound(e.dimension, "dig.grass", e.location, 1, 0.6);
 }
 
@@ -88,10 +103,8 @@ def({
         visual: (q) => {
           if (saiu) return;
           saiu = true;
-          fx(dim, "fendas:burst", up(q, 0.2), { color: CASCA, count: 24, speed: 3, size: 0.11 });
-          fx(dim, "fendas:leaves", up(q, 0.6), { color: VERDE, count: 14, radius: RAIZ_RAIO * 0.6, speed: 1.5 });
+          vfx(dim, "mg_rompe", q, rumoDe(p.location, q));
           sound(dim, "use.roots", q, 1, 0.6);
-          system.runTimeout(() => fx(dim, "fendas:mote", up(q, 0.5), { color: SEIVA, count: 10, speed: 0.4, size: 0.07 }), 12);
         },
       }
     );
@@ -152,19 +165,27 @@ def({
       return false;
     }
     const dim = p.dimension;
-    fx(dim, "fendas:converge", up(p.location, 1), { color: SEIVA, radius: 1.2, life: 0.3, count: 24 });
-    // o fio viaja até o amigo; a vida só muda de dono quando chega
-    for (let k = 1; k <= 8; k++)
-      system.runTimeout(() => {
-        if (!p.isValid || !q.isValid) return;
-        const a = up(p.location, 1.1), b = up(q.location, 1.1);
-        fx(dim, "fendas:glow", { x: a.x + ((b.x - a.x) * k) / 8, y: a.y + ((b.y - a.y) * k) / 8 + Math.sin((k / 8) * Math.PI) * 0.6, z: a.z + ((b.z - a.z) * k) / 8 }, { color: SEIVA, size: 0.3, life: 0.3 });
-      }, k);
+    // o fio cresce até o amigo; a vida só muda de dono quando chega
+    const fio = vfx(dim, "mg_fio_vida", up(p.location, 1.1), rumoDe(p.location, q.location));
+    let k = 0;
+    const estende = () => {
+      const a = up(p.location, 1.1),
+        b = up(q.location, 1.1),
+        t = Math.min(1, k / 8);
+      estica(fio, a, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
+    };
+    estende();
+    const id = system.runInterval(() => {
+      k++;
+      if (k < 18 && p.isValid && q.isValid && p.dimension.id === q.dimension.id) return estende();
+      system.clearRun(id);
+      tira(fio);
+    }, 1);
     system.runTimeout(() => {
       try {
         if (!passa(p, q)) return;
-        fx(q.dimension, "fendas:column", q.location, { color: VERDE, radius: 0.5, count: 18, speed: 2 });
-        fx(q.dimension, "fendas:mote", up(q.location, 2), { color: SEIVA, count: 8, speed: 0.5, size: 0.1 });
+        junto(q, "mg_floracao", 2.5, { olhando: true });
+        fx(q.dimension, "fendas:mote", up(q.location, 2), { color: SEIVA, count: 4, speed: 0.5, size: 0.08 });
         flash(q.dimension, up(q.location, 1.2), 12, 5);
         sound(q.dimension, "random.orb", q.location, 0.7, 0.7);
         msg(q, `§a${p.name} lhe deu parte da própria vida.`);
@@ -241,14 +262,16 @@ def({
       msg(p, "§7Não há nada aqui que possa crescer.");
       return false;
     }
+    const soma = plantas.reduce((a, q) => ({ x: a.x + q.x + 0.5, y: Math.min(a.y, q.y), z: a.z + q.z + 0.5 }), { x: 0, y: Infinity, z: 0 });
+    vfx(dim, "mg_ramada", { x: soma.x / plantas.length, y: soma.y, z: soma.z / plantas.length }, p.getViewDirection());
     plantas.forEach((q, i) => {
       const meio = { x: q.x + 0.5, y: q.y + 0.3, z: q.z + 0.5 };
-      fx(dim, "fendas:converge", meio, { color: VERDE, radius: 0.8, life: 0.4, count: 8 });
       system.runTimeout(() => {
         try {
           if (!cresce(dim, q)) return;
-          fx(dim, "fendas:mote", up(meio, 0.3), { color: SEIVA, count: 8, speed: 0.6, size: 0.09 });
-          fx(dim, "fendas:leaves", up(meio, 0.5), { color: VERDE, count: 4, radius: 0.3 });
+          // um desenho a cada duas plantas: o canteiro cheio não enche o ar de entidades
+          if (i % 2 === 0) vfx(dim, "mg_broto", { x: meio.x, y: q.y, z: meio.z }, rumoDe(meio, p.location));
+          fx(dim, "fendas:mote", up(meio, 0.3), { color: SEIVA, count: 3, speed: 0.6, size: 0.08 });
           sound(dim, "item.bone_meal.use", meio, 0.7, 0.9 + i * 0.07);
         } catch (e) {
           log("florescer falhou", String(e));
@@ -273,7 +296,6 @@ function segura() {
         x.e.clearVelocity();
         x.e.tryTeleport(x.ponto);
       }
-      if (now() % 10 < 2) brota(x.e);
     } catch (e) {
       log("raízes falharam", String(e));
       presos.delete(id);
