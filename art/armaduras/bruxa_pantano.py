@@ -135,12 +135,12 @@ def monta(A):
     p("peito", "rightArm", (-8.4, 15.4, -2.4), (-3.7, 24.3, 2.4), remendos(tecido(VERDE, 1, 5), [(.2, .55, .5, .25, ROXO)]))
     p("peito", "rightArm", (-9.3, 21.9, -2.9), (-3.95, 24.9, 2.9), debruado(tecido(VERDEC, 3), ROXOC, 2, 21))
     p("peito", "rightArm", (-9.8, 19.8, -3.2), (-4.6, 22.8, 3.2), debruado(tecido(VERDE, 2), ROXO, 3, 23))
-    p("peito", "rightArm", (-9.0, 14.6, -2.85), (-3.72, 17.8, 2.85), debruado(tecido(ROXO, 2), VERDE, 2, 25, 1))
+    p("peito", "rightArm", (-8.6, 14.6, -2.85), (-3.72, 17.8, 2.85), debruado(tecido(ROXO, 2), VERDE, 2, 25, 1))
     p("peito", "rightArm", (-8.35, 11.6, -2.35), (-3.72, 14.2, 2.35), couro("231a22"))
     # ---- calça: pernas escuras e as abas do casaco, que acompanham cada perna
     p("calca", "rightLeg", (-4.2, .4, -2.32), (.16, 12.3, 2.32), tecido("2a2320", 2, 4))
     c("calca", "body", (-4.6, 11.4, -2.75), (4.6, 12.9, 2.75), tecido(VERDE2, 4))
-    cone(A, "calca", (4.75, 2.85, 2.85), (8.2, 4.4, 5.0), casaco, 12.9, .9)
+    cone(A, "calca", (4.75, 2.85, 2.85), (8.2, 5.8, 6.2), casaco, 12.9, .9)
 
     def aba_de_cima(lado, s, y, m):
         """segunda camada curta nos quadris, roxa na barra"""
@@ -149,10 +149,11 @@ def monta(A):
         if y < fim + .9: return hexc(ROXO if y > fim + .4 else ROXOC)
         return tom(hexc(VERDE), .08 if pregas(s, y, 4, 2.6) < .3 else -.06)
 
-    cone(A, "calca", (5.0, 3.15, 3.15), (7.2, 4.2, 4.7), aba_de_cima, 12.9, 6.0)
+    cone(A, "calca", (5.0, 3.15, 3.15), (7.2, 5.2, 5.6), aba_de_cima, 12.9, 6.0)
     # ---- botas de couro com a boca dobrada
     bota = couro("3a2a20", "6b543c")
     p("bota", "rightLeg", (-4.45, .1, -2.65), (-.14, 5.8, 2.65), bota)
     p("bota", "rightLeg", (-4.7, 5.2, -2.9), (-.18, 6.8, 2.9), couro("4a3426"))
     p("bota", "rightLeg", (-4.55, 0, -3.5), (-.2, 1.7, 2.8), couro("2a1d17"))
+    realca(A)
     descola(A)
