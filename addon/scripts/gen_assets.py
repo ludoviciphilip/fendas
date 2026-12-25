@@ -89,6 +89,9 @@ ITEMS = {
     "cajado_familiares": ("Cajado dos Companheiros", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "selo_aurora": ("Selo da Aurora", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
     "selo_eclipse": ("Selo do Eclipse", 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, "minecraft:rarity": "rare"}),
+    # 0.15.11 — varinhas: uma mão, sem recarga de item
+    **{f"varinha_{k}": (n, 1, {"minecraft:allow_off_hand": True, "minecraft:hand_equipped": True, **({"minecraft:rarity": "rare"} if k != "aprendiz" else {})})
+       for k, n in (("aprendiz", "Varinha do Aprendiz"), ("lua", "Varinha da Lua Minguante"), ("bruxa", "Varinha do Olho do Brejo"), ("estrelas", "Varinha das Estrelas"))},
     "cinza_guerra": ("Cinza de Guerra", 1, {"minecraft:glint": True, "minecraft:rarity": "rare"}),
     "celeste_sword": ("Espada Celeste", 1, {**WEAPON(10, "sword", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "runic_axe": ("Machado Rúnico", 1, {**WEAPON(9, "axe", 1400), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_axe"]}}),
@@ -449,6 +452,9 @@ def seal(rim, face, mark):
     return f
 save_item("cajado_ossos", staff((200, 220, 192, 255), (240, 252, 230, 255), (205, 190, 150, 255)))
 save_item("cajado_familiares", staff((212, 112, 44, 255), (255, 191, 46, 255), (85, 64, 42, 255)))
+# provisórios: o gen_armas grava por cima o ícone 32x32 de cada uma
+for _k, _gema in (("aprendiz", (100, 170, 230, 255)), ("lua", (225, 235, 255, 255)), ("bruxa", (90, 210, 90, 255)), ("estrelas", (255, 215, 90, 255))):
+    save_item(f"varinha_{_k}", staff(_gema, (255, 255, 255, 255)))
 save_item("selo_aurora", seal((235, 190, 80, 255), (255, 235, 170, 255), (255, 140, 60, 255)))
 save_item("selo_eclipse", seal((60, 50, 90, 255), (25, 20, 40, 255), (230, 200, 120, 255)))
 

@@ -669,5 +669,9 @@ def main():
         (modelo3d if "caixas" in A else modelo)(n, A)
 
 
+# 0.15.11: varinhas (art/armas/varinhas.py): atlas, efeitos e ícones próprios
+import varinhas; varinhas.liga(globals())
+
+
 if __name__ == "__main__":
     main()

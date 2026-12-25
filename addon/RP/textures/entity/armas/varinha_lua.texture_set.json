@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "varinha_lua",
+  "metalness_emissive_roughness": "varinha_lua_mer"
+ }
+}

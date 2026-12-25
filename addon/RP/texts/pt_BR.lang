@@ -285,3 +285,7 @@ entity.fendas:servo_ossos.name=Servo de Ossos
 item.spawn_egg.entity.fendas:servo_ossos.name=Invocar Servo de Ossos
 entity.fendas:miragem.name=Miragem
 item.spawn_egg.entity.fendas:miragem.name=Invocar Miragem
+item.fendas:varinha_aprendiz.name=Varinha do Aprendiz
+item.fendas:varinha_lua.name=Varinha da Lua Minguante
+item.fendas:varinha_bruxa.name=Varinha do Olho do Brejo
+item.fendas:varinha_estrelas.name=Varinha das Estrelas

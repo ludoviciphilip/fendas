@@ -371,6 +371,37 @@
     }
    }
   },
+  "animation.fendas_arma.varinha_135": {
+   "loop": true,
+   "bones": {
+    "mao": {
+     "position": [
+      1.01,
+      4.56,
+      -0.13
+     ],
+     "rotation": [
+      36.17,
+      -46.12,
+      86.38
+     ],
+     "scale": 1.35
+    },
+    "mao_l": {
+     "position": [
+      -16.91,
+      0.6,
+      14.5
+     ],
+     "rotation": [
+      -95.16,
+      28.28,
+      2.89
+     ],
+     "scale": 1.35
+    }
+   }
+  },
   "animation.fendas_arma.foco_lado": {
    "loop": true,
    "bones": {
