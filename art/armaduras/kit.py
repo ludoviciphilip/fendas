@@ -23,7 +23,7 @@ OSSOS = {"root": (None, [0, 0, 0]), "waist": ("root", [0, 12, 0]), "body": ("wai
 
 FOLGA, GOLPE = .45, 5   # da bota ao pano; graus que a perna ainda abre nos golpes e esquivas com vestido longo (gen_armaduras.clipes_de_saia)
 # cortes masculinos de túnica ou manto fechado até o pé: a saia é uma peça só, como nos vestidos
-SAIA_LONGA = set()
+SAIA_LONGA = {"bruxa_pantano_2"}
 longa = lambda nome: nome in SAIA_LONGA or (nome.endswith("_f") and nome not in SAIA_CURTA)
 SAIA_CURTA = {"cacador_f"}   # cortes femininos em que cada lado da saia acompanha a perna
 
