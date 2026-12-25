@@ -12,25 +12,27 @@ export interface Vassoura {
   entidade: string;
   nome: string;
   preco: number;
+  /** nível pedido pelo Mercador; a Remendada é o transporte de quem está começando (pedido do Luis) */
+  nivel: number;
   /** o traço, como o jogador lê */
   traco: string;
 }
-const v = (tipo: TipoVassoura, nome: string, preco: number, traco: string): Vassoura => ({ tipo, item: `fendas:item_vassoura_${tipo}`, entidade: `fendas:vassoura_${tipo}`, nome, preco, traco });
+const v = (tipo: TipoVassoura, nome: string, preco: number, nivel: number, traco: string): Vassoura => ({ tipo, item: `fendas:item_vassoura_${tipo}`, entidade: `fendas:vassoura_${tipo}`, nome, preco, nivel, traco });
 export const VASSOURAS: Vassoura[] = [
-  v("bruxa", "Vassoura Remendada", 60, "Subir com ela gasta menos mana."),
-  v("lua", "Vassoura das Seis Luas", 80, "De noite gasta bem menos mana."),
-  v("vento", "Vassoura do Gavião", 80, "É a mais rápida, e gasta um pouco mais."),
-  v("viva", "Vassoura de Outono", 75, "Aguenta um golpe forte sem derrubar, uma vez por voo."),
+  v("bruxa", "Vassoura Remendada", 15, 1, "Gasta bem menos mana que as outras, até para subir. Dá para fazer na bancada."),
+  v("lua", "Vassoura das Seis Luas", 50, 8, "De noite gasta bem menos mana."),
+  v("vento", "Vassoura do Gavião", 50, 8, "É a mais rápida, e gasta um pouco mais."),
+  v("viva", "Vassoura de Outono", 50, 8, "Aguenta um golpe forte sem derrubar, uma vez por voo."),
 ];
 export const vassouraDoItem = (id: string | undefined) => VASSOURAS.find((x) => x.item === id);
 
 export const VOO = {
-  /** nível pedido pelo Mercador */
-  nivel: 15,
   /** mana por segundo voando: cerca de 60 s para um mago (150 de mana) e 25 s para um guerreiro (60) */
   consumo: 2.4,
   /** parada no ar, em fração do consumo (no chão não gasta) */
   parada: 0.5,
+  /** a Remendada gasta esta fração: perto de 110 s para um mago de nível 1 */
+  remendada: 0.62,
   /** quanto subir pesa a mais (a Remendada não paga isto) */
   subida: 1.4,
   /** Seis Luas à noite; Gavião sempre */

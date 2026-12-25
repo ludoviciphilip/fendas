@@ -172,7 +172,7 @@ const LORE_SKILL: Record<string, string> = {
 };
 /** [lore, para que serve] */
 const LORE_ITEM: Record<string, [string, string?]> = {
-  "fendas:item_vassoura_bruxa": ["Três remendos, três donos, nenhuma queda que ela admita.", "Montaria voadora. Use para montar e use de novo, ou desça, para guardar. Voar gasta mana; um golpe forte derruba. Não entra em arena de chefe nem em masmorra. Subir com ela gasta menos mana."],
+  "fendas:item_vassoura_bruxa": ["Três remendos, três donos, nenhuma queda que ela admita.", "Montaria voadora. Use para montar e use de novo, ou desça, para guardar. Voar gasta mana; um golpe forte derruba. Não entra em arena de chefe nem em masmorra. Gasta bem menos mana que as outras, até para subir. Dá para fazer na bancada."],
   "fendas:item_vassoura_lua": ["Varre o céu nas noites em que as seis luas olham.", "Montaria voadora. Use para montar e use de novo, ou desça, para guardar. Voar gasta mana; um golpe forte derruba. Não entra em arena de chefe nem em masmorra. De noite gasta bem menos mana."],
   "fendas:item_vassoura_vento": ["Feita para quem não sabe voar devagar.", "Montaria voadora. Use para montar e use de novo, ou desça, para guardar. Voar gasta mana; um golpe forte derruba. Não entra em arena de chefe nem em masmorra. É a mais rápida, e gasta um pouco mais."],
   "fendas:item_vassoura_viva": ["Ainda solta folhas. Ainda não decidiu morrer.", "Montaria voadora. Use para montar e use de novo, ou desça, para guardar. Voar gasta mana; um golpe forte derruba. Não entra em arena de chefe nem em masmorra. Aguenta um golpe forte sem derrubar, uma vez por voo."],

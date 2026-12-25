@@ -220,6 +220,7 @@ function ehGolpe(vitima: Entity, causa: string, autor?: Entity, projetil?: Entit
 export function gasto(tipo: TipoVassoura, o: { chao: boolean; parada: boolean; subindo: boolean; noite: boolean }): number {
   if (o.chao) return 0;
   let g = VOO.consumo;
+  if (tipo === "bruxa") g *= VOO.remendada;
   if (o.parada) g *= VOO.parada;
   if (o.subindo && tipo !== "bruxa") g *= VOO.subida;
   if (tipo === "lua" && o.noite) g *= VOO.noite;

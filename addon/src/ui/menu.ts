@@ -44,7 +44,7 @@ import { VARINHAS } from "../magia/varinhas_dados";
 import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
 import { ARTEFATOS, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
-import { VASSOURAS, VOO, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
+import { VASSOURAS, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -866,7 +866,7 @@ const SHOP: LinhaLoja[] = [
   ...VARINHAS.map((v): LinhaLoja => [`${v.name} §8(uma mão, ${fmtScaling(v.sc).replace(/§./g, "")})`, v.price, v.id.replace("fendas:", "textures/items/"), () => new ItemStack(v.id, 1)]),
   // artefatos: o nível de preço dos cajados de elite
   ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com cajado ou varinha)`, PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
-  ...VASSOURAS.map((v): LinhaLoja => [`${v.nome} §8(montaria, nível ${VOO.nivel})`, v.preco, v.item.replace("fendas:", "textures/items/"), () => makeVassoura(v.tipo)!]),
+  ...VASSOURAS.map((v): LinhaLoja => [`${v.nome} §8(montaria${v.nivel > 1 ? `, nível ${v.nivel}` : ""})`, v.preco, v.item.replace("fendas:", "textures/items/"), () => makeVassoura(v.tipo)!]),
   ...Object.keys(SKILLS).map(vende),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
@@ -903,7 +903,8 @@ export async function shopMenu(p: Player, foco?: number): Promise<void> {
     if (res.canceled || res.selection === undefined) return;
     foco = res.selection;
     const [name, cost, , make] = SHOP[foco];
-    const cedo = vassouraDoItem(SHOP_FICHA[foco]) && getData(p).lvl < VOO.nivel ? `A vassoura só obedece a quem chegou ao nível ${VOO.nivel}.` : "";
+    const nv = vassouraDoItem(SHOP_FICHA[foco])?.nivel ?? 0;
+    const cedo = getData(p).lvl < nv ? `Esta vassoura só obedece a quem chegou ao nível ${nv}.` : "";
     if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[foco], cost, penas, cedo))) {
       if (!p.isValid) return;
       continue;

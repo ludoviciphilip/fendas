@@ -18,6 +18,11 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## 0.15.18: vassouras mais cedo
+Pedido: "uma forma de transporte para magos/bruxos/feiticeiros mais iniciantes que ainda não tenham o voo".
+- [ ] Fazer a Remendada na bancada com um personagem novo e viajar com ela: a mana dura o bastante?
+- [ ] As outras três, no nível 8 e por 50 penas, ainda valem a pena?
+
 ## 0.15.17: ataque forte dos artefatos
 - [ ] Agachar + golpe com cada artefato, com e sem mira travada. O desenho grande nasce no alvo?
 - [ ] 0,7 s de preparo e 20 de mana: está justo? Dano bom perto do ataque comum?
