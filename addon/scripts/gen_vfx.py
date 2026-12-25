@@ -2082,6 +2082,51 @@ def grava(p, d):
     p.write_text(json.dumps(d, indent=1) + "\n")
 
 
+# ---------------- artefatos flutuantes: caixas com ossos e clipe próprio (art/artefatos), em vez de placas com quadros ----------------
+# Entram em EFEITOS com "m3d": (função do modelo, nome do clipe, textura máxima). Frente do modelo = -Z = para onde a entidade olha.
+import sys as _sys
+_sys.path.append(str(Path(__file__).resolve().parents[2] / "art/artefatos"))
+import comum as ART
+import tiros as ART_TIROS
+
+for _el in ("fogo", "gelo", "raio", "sombra"):
+    EFEITOS[f"art_{_el}"] = dict(m3d=(ART.carrega(_el).ataque, "ataca", 256), dura=18)
+    # 24 blocos/s = 1,2 por tick
+    VOO[f"art_{_el}"] = (24, 0, 0)
+    EFEITOS[f"tiro_art_{_el}"] = dict(m3d=(getattr(ART_TIROS, _el), "voa", 128), dura=int(46 / 24 * 20) + 3, longo=True, voo=24)
+
+
+def modelo3d(n, E):
+    """grava geometria, textura opaca + textura de brilho e clipe; devolve (render controllers, animação, descrição do cliente)"""
+    faz, nome_clipe, tam = E["m3d"]
+    d = faz()
+    cor, luz, uv, lado, _ = ART.atlas(d, tam)
+    geo = ART.geometria(d, uv, lado, n)
+    g = geo["minecraft:geometry"][0]
+    g["description"]["identifier"] = f"geometry.fendas.vfx_{n}"
+    clipe = dict(d["clipes"][nome_clipe])
+    if E.get("voo"):
+        # o tiro anda para a frente (-z) até `fendas:longe`; a mira sobe e desce por `fendas:inclina` (negativo = para cima)
+        anda = f"query.life_time * {E['voo'] * 16}"
+        for b in g["bones"]:
+            if b["name"] == "art_raiz": b["parent"] = "voa"
+        g["bones"][:0] = [{"name": "mira", "pivot": [0, 0, 0]}, {"name": "voa", "parent": "mira", "pivot": [0, 0, 0]}]
+        g["description"].update(visible_bounds_width=100, visible_bounds_height=100)
+        clipe = {"loop": True, "animation_length": 10, "bones": {**clipe["bones"],
+                 "mira": {"rotation": ["query.property('fendas:inclina')", 0, 0]},
+                 "voa": {"position": [0, 0, f"-{anda}"], "scale": f"{anda} < query.property('fendas:longe') * 16.0 ? 1.0 : 0.0"}}}
+    grava(RP / f"models/entity/fendas_vfx_{n}.geo.json", geo)
+    cor.save(TEX / f"{n}.png"); luz.save(TEX / f"{n}_luz.png")
+    grava(TEX / f"{n}_luz.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_luz", "metalness_emissive_roughness": [0, 255, 255]}})
+    rc = f"controller.render.fendas_vfx_{n}"
+    rcs = {rc: {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]},
+           rc + "_luz": {"geometry": "Geometry.default", "materials": [{"*": "Material.luz"}], "textures": ["Texture.luz"], "ignore_lighting": True}}
+    cliente = {"materials": {"default": "entity_alphatest", "luz": "entity_emissive_alpha"},
+               "textures": {"default": f"textures/entity/vfx/{n}", "luz": f"textures/entity/vfx/{n}_luz"},
+               "render_controllers": list(rcs)}
+    return rcs, clipe, cliente
+
+
 def modulos():
     """art/vfx/magia_*.py: cada um tem efeitos(V) -> {nome: efeito}, onde V é este módulo (paletas, desenhos e peças)"""
     import importlib.util, sys
@@ -2099,23 +2144,29 @@ def main():
     TEX.mkdir(parents=True, exist_ok=True)
     rcs, anims, dura = {}, {}, {}
     for n, E in EFEITOS.items():
-        N = len(E["quadros"])
-        for k, q in enumerate(E["quadros"]):
+        N = len(E.get("quadros", ()))
+        for k, q in enumerate(E.get("quadros", ())):
             q.save(TEX / f"{n}_{k}.png")
             grava(TEX / f"{n}_{k}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{n}_{k}", "metalness_emissive_roughness": [0, 255, 255]}})
         seg = E["dura"] / 20
         dura[n] = E["dura"]
-        grava(RP / f"models/entity/fendas_vfx_{n}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
-            "identifier": f"geometry.fendas.vfx_{n}", "texture_width": E["tam"][0], "texture_height": E["tam"][1],
-            "visible_bounds_width": 100 if E.get("longo") else 14, "visible_bounds_height": 100 if E.get("longo") else 12, "visible_bounds_offset": [0, 2, 0]}, "bones": E["bones"]}]})
-        rcs[f"controller.render.fendas_vfx_{n}"] = {
-            "arrays": {"textures": {"Array.q": [f"Texture.q{k}" for k in range(N)]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
-            "textures": [f"Array.q[math.mod(math.floor(query.life_time * {E['laco']}), {N})]" if "laco" in E else f"Array.q[math.min({N - 1}, math.floor(query.life_time * {round((N - 1) / (seg - .05), 2)}))]"]}
-        anims[f"animation.fendas.vfx_{n}"] = {"loop": True, "animation_length": 10, "bones": E["anim"]}
+        if "m3d" in E:
+            novos, anims[f"animation.fendas.vfx_{n}"], cliente = modelo3d(n, E)
+            rcs.update(novos)
+        else:
+            grava(RP / f"models/entity/fendas_vfx_{n}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
+                "identifier": f"geometry.fendas.vfx_{n}", "texture_width": E["tam"][0], "texture_height": E["tam"][1],
+                "visible_bounds_width": 100 if E.get("longo") else 14, "visible_bounds_height": 100 if E.get("longo") else 12, "visible_bounds_offset": [0, 2, 0]}, "bones": E["bones"]}]})
+            rcs[f"controller.render.fendas_vfx_{n}"] = {
+                "arrays": {"textures": {"Array.q": [f"Texture.q{k}" for k in range(N)]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
+                "textures": [f"Array.q[math.mod(math.floor(query.life_time * {E['laco']}), {N})]" if "laco" in E else f"Array.q[math.min({N - 1}, math.floor(query.life_time * {round((N - 1) / (seg - .05), 2)}))]"]}
+            anims[f"animation.fendas.vfx_{n}"] = {"loop": True, "animation_length": 10, "bones": E["anim"]}
+            cliente = {"materials": {"default": "entity_emissive_alpha"}, "textures": {f"q{k}": f"textures/entity/vfx/{n}_{k}" for k in range(N)},
+                       "render_controllers": [f"controller.render.fendas_vfx_{n}"]}
         grava(RP / f"entity/vfx_{n}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
-            "identifier": f"fendas:vfx_{n}", "materials": {"default": "entity_emissive_alpha"}, "textures": {f"q{k}": f"textures/entity/vfx/{n}_{k}" for k in range(N)},
+            "identifier": f"fendas:vfx_{n}", "materials": cliente["materials"], "textures": cliente["textures"],
             "geometry": {"default": f"geometry.fendas.vfx_{n}"}, "animations": {"vive": f"animation.fendas.vfx_{n}"},
-            "scripts": {"scale": "query.property('fendas:tam')", "animate": ["vive"]}, "render_controllers": [f"controller.render.fendas_vfx_{n}"]}}})
+            "scripts": {"scale": "query.property('fendas:tam')", "animate": ["vive"]}, "render_controllers": cliente["render_controllers"]}}})
         grava(BP / f"entities/vfx_{n}.json", {"format_version": "1.21.60", "minecraft:entity": {"description": {
             "identifier": f"fendas:vfx_{n}", "is_spawnable": False, "is_summonable": True, "is_experimental": False, "properties": {
                 "fendas:rola": {"type": "float", "range": [-180.0, 180.0], "default": 0.0, "client_sync": True},
@@ -2131,11 +2182,11 @@ def main():
     grava(RP / "animations/fendas_vfx.animation.json", {"format_version": "1.8.0", "animations": anims})
     (ADDON / "src/core/vfx_dados.ts").write_text("// gerado por scripts/gen_vfx.py: duração de cada efeito, em ticks\nexport const VFX_DURA = " + json.dumps(dura) + " as const;\n")
     with open(ADDON / "src/core/vfx_dados.ts", "a") as f: f.write("/** velocidade dos projéteis, em blocos por segundo */\nexport const VFX_VOO = " + json.dumps({n: v[0] for n, v in VOO.items()}) + " as const;\n")
-    print("gen_vfx:", ", ".join(f"{n} {len(E['quadros'])} quadros" for n, E in EFEITOS.items()))
+    print("gen_vfx:", ", ".join(f"{n} {len(E['quadros'])} quadros" if "quadros" in E else f"{n} 3D" for n, E in EFEITOS.items()))
 
 
 def folha(p):
-    linhas = [[q.resize((round(q.width * 110 / max(q.size)), round(q.height * 110 / max(q.size))), 0) for q in E["quadros"][:-1][:12]] for n, E in EFEITOS.items() if not SO or n in SO]
+    linhas = [[q.resize((round(q.width * 110 / max(q.size)), round(q.height * 110 / max(q.size))), 0) for q in E["quadros"][:-1][:12]] for n, E in EFEITOS.items() if "quadros" in E and (not SO or n in SO)]
     S = Image.new("RGB", (115 * 12, 115 * len(linhas)), (38, 44, 66)); y = 4
     for L in linhas:
         for i, q in enumerate(L): S.paste(q, (i * 115 + 2, y), q)
