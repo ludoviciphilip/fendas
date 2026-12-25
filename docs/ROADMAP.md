@@ -304,6 +304,12 @@ Versão só de magia, depois do combate e antes do Arquipélago, que já nasce p
 ## Alquimia (versão menor, entre a 0.15 e a 0.16; número a definir)
 Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, óleos, frascos e poções de bruxa. Detalhes em `docs/MAGIA.md`.
 
+## Criação de magias e magia proibida (depois da Alquimia; número a definir)
+Aprovadas pelo Luis em 2026-12-25; criar a própria magia é a ideia que mais o fascinou. Detalhes em `docs/MAGIA.md`.
+
+## Combat update 3 (pedido do Luis em 2026-12-25; posição e número a definir)
+"escudos, parry e mecânica de deixar as duas mãos ocupadas em determinadas armas". Escudos e parry foram esquecidos na combat update 1.
+
 ## 0.16 — "Arquipélago Vivo" (Reino I vira uma dimensão inteira)
 **Meta de direção de arte (Luis, 2026-12-22):** chegar a uma região nova tem de tirar o fôlego, como em Elden Ring. As referências
 dele ficam em `docs/privado/ref_arquipelago/` (fora do Git, imagens de terceiros). O que elas têm em comum:

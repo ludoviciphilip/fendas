@@ -205,3 +205,18 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - **Luis:** "entre 140 usos e 200 parece bom, mas talvez precise de rebalanceamento no futuro porque eu estimo que esse mod será longo".
   Rever perto da 1.0, com o ritmo real do grupo.
 
+## Ideias aprovadas (Luis, 25/12: "Todas as ideias entram!! Adorei, pode seguir na ordem que vc sugeriu")
+**Na 0.15, porque mudam a luta:**
+1. Magias combinadas entre amigos: dois conjuram juntos e sai uma terceira (fogo + vento, água + raio, luz + sombra).
+2. Duelo de feixes: duas contínuas que se chocam travam no ar; vence quem tiver mais mana ou maestria. Também contra chefes magos.
+3. Refletir magia: barreira erguida no último instante devolve o feitiço inimigo (o parry do mago).
+
+**Com a Academia e os covens:**
+4. Grimório: livro 3D com magias, combinações e receitas; páginas perdidas pelo mundo.
+5. Fases da lua: cada fase fortalece um tipo de magia; covens com ritual em certas noites.
+6. Lugares de poder: mana volta mais rápido e um elemento fica mais forte; disputados por magos hostis.
+
+**Depois da alquimia:**
+7. Magia proibida: cobra vida máxima até descansar e muda o trato dos povos.
+8. Criar a própria magia. A que mais fascinou o Luis: "uma das coisas mais daoras em um mod de mine".
+
