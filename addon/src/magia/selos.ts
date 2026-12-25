@@ -83,6 +83,8 @@ def({
           if (!dentro(alvo2) || now() < (feito.get(alvo2.id) ?? 0)) continue;
           feito.set(alvo2.id, now() + 12);
           toca(q, alvo2, { dominio: "luz", dano: forca }, em);
+          // a luz cai do céu: sem isto o tranco do golpe joga o inimigo para longe de quem conjurou, fora da coluna
+          system.run(() => alive(alvo2) && alvo2.clearVelocity());
         }
         for (const a of playersNear(dim, em, 6)) {
           if (!dentro(a) || !living(a) || now() < (feito.get(a.id) ?? 0)) continue;
@@ -349,7 +351,6 @@ def({
 // ======================= LAMENTO =======================
 export const LAMENTO_RAIO = 7;
 const LAMENTO_VEL = 0.6;
-export const LAMENTO_POSTURA = 110;
 export const LAMENTO_POSTURA_FORTE = 30;
 
 defineConjuracao("lamento", { tempo: 20, gesto: "roar", cor: ESPECTRO, som: "mob.ghast.moan", tom: 1.4, interrompe: true });
@@ -370,7 +371,9 @@ def({
       for (const e of enemiesNear(dim, c, r + 0.4)) {
         if (pegos.has(e.id) || !alcanca(dim, up(c, 1.4), e)) continue;
         pegos.add(e.id);
-        toca(p, e, { dominio: "sombra", dano: forca, postura: forte(e) ? LAMENTO_POSTURA_FORTE : LAMENTO_POSTURA }, c);
+        // a postura dos comuns vai de 30 a mais de 200: o pranto pesa o que cada um aguenta
+        const toda = Number(e.getDynamicProperty("fendas:postmax") ?? 100);
+        toca(p, e, { dominio: "sombra", dano: forca, postura: forte(e) ? LAMENTO_POSTURA_FORTE : toda }, c);
         if (alive(e)) vfx(dim, "mg_lamento_quebra", up(e.location, e.getHeadLocation().y - e.location.y + 0.2), FRENTE, { tam: porte(e) });
       }
     });
