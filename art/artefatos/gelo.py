@@ -16,9 +16,23 @@ def GOTA(f, u, v, W, H):
 
 
 CRISTAL = gema("4f93ad", "97e4f2", "e8feff")
-GELO = placa("c6e0ea", "a3b6c0", .12, 3)
-GELO_C = placa("e8f8fc", "c4dde8", .1, 4)
-GELO_E = placa("9fbdcc", "8a9298", .12, 5)
+def _lamina(base, mancha):
+    """gelo contínuo ao longo do braço: tons em trechos longos e linha escura só nas bordas compridas"""
+    a, m = hexc(base), hexc(mancha)
+
+    def p(f, u, v, W, H):
+        if f in ("up", "down"): return tom(a, -.1)
+        if W > 3 and u in (0, W - 1): return tom(a, -.42)
+        k = u / max(1, W - 1)
+        col = tom(a, .35) if k < .3 else a if k < .68 else tom(a, -.14)
+        if (v + u * 2) % 17 < 3 and .3 < k < .8: col = m
+        return col
+    return p
+
+
+GELO = _lamina("c6e0ea", "a3b6c0")
+GELO_C = _lamina("e2f4fa", "c4dde8")
+GELO_E = _lamina("9fbdcc", "8a9298")
 PINGO = liso("e2f6fc", False)
 
 
@@ -114,7 +128,7 @@ def ataque():
     m.osso("gota", "nucleo", nucleo)
     _gota(m, "gota", tuple(nucleo), 1.75)
     _aros(m, "nucleo", tuple(nucleo), 1.85, 10)
-    return m.forma({"ataca": _clipe()})
+    return m.forma({"ataca": _clipe()}, escala=.9)
 
 
 def _k(**kv):
