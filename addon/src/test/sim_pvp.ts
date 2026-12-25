@@ -99,6 +99,20 @@ async function run() {
     check("fora do combate desliga", !definePvp(q, false) && !pvpLigado(q));
     check("e volta a ligar", definePvp(q) && pvpLigado(q));
 
+    // ---- caminho do golpe, para o registro ----
+    const espia = world.beforeEvents.entityHurt.subscribe((ev) => {
+      if (ev.hurtEntity.id === q.id) log("[simpvp] golpe no fim da fila:", `dano ${ev.damage.toFixed(2)} cancelado ${ev.cancel} causa ${ev.damageSource.cause} de ${ev.damageSource.damagingEntity?.typeId}`);
+    });
+    await pronto(5);
+    liga();
+    for (const n of [5, 20, 50, 60, 200]) {
+      await wait(25);
+      T.cura();
+      const v0 = health(q)!.currentValue;
+      const foi = dealDamage(q, n, p, "magic");
+      await wait(2);
+      log("[simpvp] medida:", `pedi ${n} aceito ${foi} vida ${v0} -> ${health(q)?.currentValue} pode ${podeFerir(p, q)} esquiva até ${getRT(q).dodgeUntil - system.currentTick}`);
+    }
     // ---- teto e fator ----
     await pronto(5);
     liga();
@@ -253,7 +267,9 @@ async function run() {
     health(q)!.setCurrentValue(1);
     dealDamage(q, 20, p, "magic");
     await wait(10);
+    log("[simpvp] medida do golpe que mata:", `vida ${health(q)?.currentValue} pode ${podeFerir(p, q)}`);
     check("o golpe mata", !living(q));
+    world.beforeEvents.entityHurt.unsubscribe(espia);
     check("morrer solta a mira", !lockTarget(p));
     check("matar jogador não dá XP", getData(p).xp === xp && getData(p).lvl === lvl);
     await T.renasce(amigo, 0, 5);
