@@ -62,8 +62,8 @@ Atalhos: `/fendas:criador`, `/fendas:poderes tudo`, `/fendas:poderes <povo>`, `/
 - [ ] Trocar de povo na Oráculo começa do zero; o mestre recusa quem ainda não pode.
 
 ## 0j. 0.15.4: cajados vivos
-- [ ] PRIMEIRO: os nove continuam aparecendo, nas duas mãos, em primeira e terceira pessoa?
-- [ ] Movimento em repouso; e ao conjurar, muda? (Erudito vira as folhas, a mão dos Ossos se abre)
+- [x] PRIMEIRO: os nove continuam aparecendo, nas duas mãos, em primeira e terceira pessoa?
+- [x] Movimento em repouso; e ao conjurar, muda? (Erudito vira as folhas, a mão dos Ossos se abre)
 - [ ] Cada um ilumina em volta. Ícones novos na barra.
 - [ ] Cria e Gralha refeitas; a Gralha pousa depois de uns 2 s parado; gesto do Lume e da Gralha.
 

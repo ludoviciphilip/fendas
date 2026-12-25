@@ -135,3 +135,18 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - Maestria: cinco níveis, com o uso contra inimigos de verdade; no nível 5 a pessoa ESCOLHE ENTRE DOIS CAMINHOS.
 - Familiares: concepts novos e modelos refeitos a partir deles (autorizado sem aprovação prévia).
 - Cajados e selos: efeito vivo próprio, luz e movimento em todos; olhos do pássaro no da Ventania. Cada um com um comportamento em repouso e outro ao conjurar (Erudito: livro que balança aberto e vira páginas ao ser usado). Ícones refeitos.
+
+## Decisões do Luis (25/12, depois da 0.15.4)
+- **Conjuração com peso:** toda magia tem animação de invocação e uma AURA envolvendo o mago; magias mais poderosas levam mais tempo. Tomar dano CANCELA a magia. Por isso existem magias de barreira e escudo, para segurar o dano enquanto se conjura.
+- **Magias contínuas:** por exemplo uma rajada de fogo que sai enquanto houver mana, consumindo por segundo.
+- Voo: mais mágico, com mais efeitos e uma aura.
+- Selos têm poucos encantamentos: criar mais. As elementais são as mais fracas de todas: reforçar.
+- Gostou MUITO de Realidade e Bênçãos; Tempo é legal, "apesar de ser básico". Cajados vivos aprovados.
+- Defeitos: a bênção não mostra efeito em quem a recebe; o servo de ossos nasce enterrado; Transmutar não se deixa usar; o fogo da Arma Mudada anda atrasado em relação à espada.
+
+### Regras adotadas (a confirmar com ele)
+- Tempos: rápida 0,4 s; média 1 s; forte 1,8 s; suprema 3 s. Barreira sai em 0,25 s.
+- Golpe que tira vida cancela. Dano parado (fogo no corpo, veneno, fome) não cancela, e golpe absorvido por barreira também não.
+- Cancelada não gasta mana; espera 1 s para tentar de novo.
+- Contínua de ataque também para com golpe; voo, ponte e flutuar não.
+
