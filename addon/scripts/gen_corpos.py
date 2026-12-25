@@ -15,7 +15,7 @@ from PIL import Image
 ADDON = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ADDON.parent / "art/armaduras"), str(ADDON.parent / "art/corpo"), str(ADDON / "scripts")]
 import base
-from gen_armaduras import FEMININOS, acende, w
+from gen_armaduras import NUMEROS, acende, w
 from gen_cabelos import ABERTOS
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -114,7 +114,7 @@ def main():
     esq = "variable.offhand_map_or_photo || variable.two_handed_map"
     controlador("corpo_mao", g_do_corpo, g_corpo, t_do_corpo, t_corpo,
                 partes=[{"*": False}, {"rightArm": dir_}, {"c_peito_rightArm": dir_}, {"leftArm": esq}, {"c_peito_leftArm": esq}])
-    orelhas = " || ".join([f"{peca('elmo')} == 0", *(f"{peca('elmo')} == {FEMININOS[a]}" for a in ABERTOS)])
+    orelhas = " || ".join([f"{peca('elmo')} == 0", *(f"{peca('elmo')} == {NUMEROS[a]}" for a in ABERTOS)])
     cab = f"Array.g[{povo_i} * 8 + math.mod({FACE}, 8)]"
     controlador("cabeca", cab, g_cab, f"Array.t[{PELE} * 8 + math.mod({FACE}, 8)]", t_cab, partes=[{"*": True}, {"orelhas": orelhas}])
     controlador("tatuagem", g_tatu, None, f"Array.t[{povo_i} * 8 + math.floor({FACE} / 64)]", t_tatu)

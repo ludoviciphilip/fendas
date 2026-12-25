@@ -53,11 +53,13 @@ FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedr
              "vidraca_2_f": 50, "bruxa_pantano_2_f": 51, "bruxa_pantano_3_f": 52}
 # outros visuais do corte masculino (<id>_2, <id>_3): também só desenho
 OUTROS = {"vidraca_2": 53, "bruxa_pantano_2": 54, "bruxa_pantano_3": 55}
+# todo desenho -> número, para os outros geradores
+NUMEROS = {**{i: v[0] for i, v in {**COMUNS, **ESPECIAIS}.items()}, **FEMININOS, **OUTROS}
 # os cortes comuns são de calça e abas curtas: cada lado acompanha a perna, com a passada inteira
 kit.SAIA_CURTA |= {f"{i}_f" for i in COMUNS}
 # graus: o máximo que a perna abre dentro de cada vestido longo ; o pano abre junto (kit.faixas)
 PASSO = {"rosa_negra_f": 15, "samurai_lua_f": 15, "sol_morto_f": 12, "catedral_f": 16, "inverno_f": 15, "dragao_f": 14, "pistoleiro_f": 15, "colosso_f": 15, "rei_sitiado_f": 13, "rei_sitiado_2_f": 14}
-CAPA_LONGA = ("sol_morto_f", "rei_sitiado_f")
+CAPA_LONGA = ("sol_morto_f", "rei_sitiado_f", "rainha_lua")
 CURTOS = kit.SAIA_CURTA   # anda com a passada inteira
 # material: (nome, chefe que entrega, cores do ícone: escura, média, clara, brilho)
 MATERIAIS = {

@@ -8,7 +8,7 @@ from PIL import Image
 ADDON = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ADDON.parent / "art/armaduras"), str(ADDON.parent / "art/cabelos"), str(ADDON / "scripts")]
 import kit
-from gen_armaduras import ESPECIAIS, FEMININOS, acende, w
+from gen_armaduras import NUMEROS, acende, w
 from gen_cabelos import ABERTOS, DISCO
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -19,6 +19,8 @@ AUREOLAS = {
     "catedral_f": (30.2, 6.9, 8.6, ("fff0c8", "ff8a78", "c42a48")),
     "sol_morto": (30.8, 6.5, 9.6, ("fff0b0", "ffa030", "c44a10")),
     "sol_morto_f": (29.0, 6.4, 10.6, ("fff6c0", "ffb838", "d8601a")),
+    "vidraca_2": (30.2, 6.2, 10.4, ("ffe6a0", "d08c2e", "c42c46")),
+    "vidraca_2_f": (32.6, 6.7, 10.6, ("ffe6a0", "d08c2e", "c42c46")),
 }
 LADO = 96
 
@@ -40,7 +42,7 @@ def roda(raio, alcance, n, fase, cores):
 
 def main():
     ep = RP / "entity/player.entity.json"; ent = json.loads(ep.read_text()); D = ent["minecraft:client_entity"]["description"]
-    num = {**{i: v[0] for i, v in ESPECIAIS.items()}, **FEMININOS}; rcs, an = {}, {}
+    num = NUMEROS; rcs, an = {}, {}
     ver = "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible"
     (RP / "textures/entity/aureolas").mkdir(parents=True, exist_ok=True)
     for i, (cy, z, raio, cores) in AUREOLAS.items():

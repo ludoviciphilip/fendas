@@ -221,7 +221,7 @@ desc["render_controllers"].append({"controller.render.fendas_race": "!variable.i
 # ---- a batida das asas: leve no chão, rápida no ar. Com capa nas costas elas recuam junto com o pano, para não cruzar
 import gen_armaduras as G   # noqa: E402  (só as tabelas: quais peitorais têm capa)
 import kit                  # noqa: E402
-_nums = {**{i: v[0] for i, v in {**G.COMUNS, **G.ESPECIAIS}.items()}, **G.FEMININOS}
+_nums = G.NUMEROS
 _capas = [n for i, n in _nums.items() if (pathlib.Path(kit.__file__).parent / f"{i}.py").exists() and any(c["osso"] == "capa" for c in kit.carrega(i).cubos)]
 capa = "(" + " || ".join(f"query.property('fendas:arm_peito') == {n}" for n in sorted(_capas)) + ")"
 ritmo = "query.life_time * (query.is_on_ground ? 210.0 : 620.0)"

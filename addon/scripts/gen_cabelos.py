@@ -10,7 +10,7 @@ ADDON = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ADDON.parent / "art/armaduras"), str(ADDON.parent / "art/cabelos"), str(ADDON / "scripts")]
 import kit, pelo
 import gen_armaduras as G
-from gen_armaduras import FEMININOS, w
+from gen_armaduras import NUMEROS, w
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 RP = ADDON / "RP"
@@ -19,7 +19,10 @@ CORTES = {"longo_solto": (1, "Longo solto"), "tranca": (2, "Trança no ombro"), 
           "curto_baguncado": (5, "Curto bagunçado"), "chanel": (6, "Chanel com franja"), "raspado": (7, "Raspado dos lados"), "ondulado": (8, "Ondulado no ombro")}
 CORES = {"preto": (0, "Preto"), "castanho": (1, "Castanho"), "loiro": (2, "Loiro"), "ruivo": (3, "Ruivo"), "prata": (4, "Prata"),
          "vinho": (5, "Vinho"), "noite": (6, "Azul-noite"), "rosa": (7, "Rosa"), "lilas": (8, "Lilás"), "verde": (9, "Verde")}
-ABERTOS = ("rosa_negra_f", "samurai_lua_f", "sol_morto_f", "catedral_f", "inverno_f", "dragao_f", "pistoleiro_f", "rei_sitiado_f", "rei_sitiado_2_f")
+ABERTOS = ("rosa_negra_f", "samurai_lua_f", "sol_morto_f", "catedral_f", "inverno_f", "dragao_f", "pistoleiro_f", "rei_sitiado_f", "rei_sitiado_2_f",
+           "rainha_lua_f", "rainha_lua", "astronomo_f", "bruxa_pantano_f", "bruxa_pantano_2_f", "bruxa_pantano_3_f", "coracao_bosque_f")
+# chapéu, aro cruzado e galhada: a peça inteira cresce por igual; recuar só a parte de trás abriria a aba ao meio
+INTEIROS = ("rainha_lua_f", "rainha_lua", "astronomo_f", "bruxa_pantano_f", "bruxa_pantano_2_f", "bruxa_pantano_3_f", "coracao_bosque_f")
 COM_DISCO = ("sol_morto_f", "catedral_f")
 LARGO, DISCO = 1.12, 2.0   # quanto o elmo aberto alarga; quanto o disco da nuca recua
 
@@ -28,7 +31,7 @@ def alarga(A):
     """o mesmo elmo por fora do cabelo: a faixa se afasta da cabeça e o disco da nuca vai para trás"""
     for c in A.cubos:
         if c["peca"] != "elmo": continue
-        de, ate = c["de"], c["ate"]; tras = de[2] > 4 and (ate[0] - de[0] > 6 or c["giro"] or de[2] > 5.4)
+        de, ate = c["de"], c["ate"]; tras = A.nome not in INTEIROS and de[2] > 4 and (ate[0] - de[0] > 6 or c["giro"] or de[2] > 5.4)
         if c["giro"]:
             m = [(a + b) / 2 for a, b in zip(de, ate)]; d = [0, 0, DISCO] if tras else [m[0] * (LARGO - 1), .8 if m[1] > 31 else 0, m[2] * (LARGO - 1)]
             for v in (de, ate): v[0] += d[0]; v[1] += d[1]; v[2] += d[2]
@@ -43,13 +46,13 @@ def alarga(A):
 def balanco(A):
     """cada mecha no seu tempo, e a ponta atrasada em relação à raiz. Olhar para baixo ou para cima não levanta o cabelo; correr e cair, sim.
     Com capa, as de trás abrem mais, para ficar por cima do pano"""
-    com_capa = sorted({**{i: v[0] for i, v in {**G.COMUNS, **G.ESPECIAIS}.items()}, **FEMININOS}[f.stem] for f in Path(kit.__file__).parent.glob("*.py")
-                      if f.stem in {**G.COMUNS, **G.ESPECIAIS, **FEMININOS} and any(c["osso"] == "capa" for c in kit.carrega(f.stem).cubos))
+    com_capa = sorted(NUMEROS[f.stem] for f in Path(kit.__file__).parent.glob("*.py")
+                      if f.stem in NUMEROS and any(c["osso"] == "capa" for c in kit.carrega(f.stem).cubos))
     capa = "(" + " || ".join(f"query.property('fendas:arm_peito') == {k}" for k in com_capa) + ")"
     v, olha = "math.clamp(query.modified_move_speed, 0.0, 1.0)", "math.clamp(query.target_x_rotation, -60.0, 60.0)"
     cai = "math.clamp(query.vertical_speed * -2.2, 0.0, 26.0)"
     # auréola presa à nuca: o cabelo fica entre a cabeça e o disco, quase sem balançar, e o rabo de cavalo se achata para caber
-    disco = "(" + " || ".join(f"query.property('fendas:arm_elmo') == {FEMININOS[i]}" for i in COM_DISCO) + ")"
+    disco = "(" + " || ".join(f"query.property('fendas:arm_elmo') == {NUMEROS[i]}" for i in COM_DISCO) + ")"
     B = {"cab_gira": {"rotation": [0, f"math.clamp(query.target_y_rotation, -60.0, 60.0) * ({disco} ? -0.15 : -0.65)", 0]}}
     fundo = max((c["ate"][2] for c in A.cubos if c["osso"] == "cabelo"), default=0)
     if fundo > 7: B["cab_gira"].update(scale=[1.0, 1.0, f"{disco} ? {6.3 / fundo:.2f} : 1.0"])
@@ -92,7 +95,7 @@ def main():
         o.save(RP / f"textures/ui/cabelos/cor_{c}.png")
     cab, cor, elmo = (f"query.property('fendas:{q}')" for q in ("cabelo", "cabelo_cor", "arm_elmo"))
     ver = "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible"
-    aberto = " || ".join([f"{elmo} == 0", *(f"{elmo} == {FEMININOS[a]}" for a in ABERTOS)])
+    aberto = " || ".join([f"{elmo} == 0", *(f"{elmo} == {NUMEROS[a]}" for a in ABERTOS)])
     w(RP / "render_controllers/fendas_cabelos.rc.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_cabelo": {
         "arrays": {"geometries": {"Array.g": geos}, "textures": {"Array.t": tex}}, "geometry": f"Array.g[{cab}]", "materials": [{"*": "Material.default"}],
         "textures": [f"Array.t[math.max(0, {cab} - 1) * {len(CORES)} + {cor}]"]}}})
@@ -102,7 +105,7 @@ def main():
     largo = list(rc["render_controllers"]["controller.render.fendas_arm_elmo"]["arrays"]["geometries"]["Array.g"])
     for a in ABERTOS:
         A = kit.carrega(a); _, _, uv, lado = A.atlas(); g = alarga(A).geometria("elmo", uv, lado); g["minecraft:geometry"][0]["description"]["identifier"] = f"geometry.fendas.arm_{a}_elmo_cab"
-        w(RP / f"models/entity/armaduras/{a}_elmo_cab.geo.json", g); D["geometry"][f"arm_{a}_elmo_cab"] = f"geometry.fendas.arm_{a}_elmo_cab"; largo[FEMININOS[a]] = f"Geometry.arm_{a}_elmo_cab"
+        w(RP / f"models/entity/armaduras/{a}_elmo_cab.geo.json", g); D["geometry"][f"arm_{a}_elmo_cab"] = f"geometry.fendas.arm_{a}_elmo_cab"; largo[NUMEROS[a]] = f"Geometry.arm_{a}_elmo_cab"
     for n in ("controller.render.fendas_arm_elmo", "controller.render.fendas_arm_elmo_luz"):
         C = rc["render_controllers"].get(n)
         if C: C["arrays"]["geometries"] = {**C["arrays"]["geometries"], "Array.c": largo}; C["geometry"] = f"{cab} > 0 ? Array.c[{elmo}] : Array.g[{elmo}]"

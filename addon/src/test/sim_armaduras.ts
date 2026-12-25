@@ -8,14 +8,14 @@ import { dealDamage, health, log, now } from "../core/util";
 import { tryDodge } from "../combat/combat";
 import { tiroTeste } from "../combat/distancia";
 import { getRT } from "../combat/state";
-import { HABILIDADE, PECAS, armTeste, atualiza, conjuntoDe, forja, itemDe, kitArmaduras, materialDoChefe } from "../realm/armaduras";
+import { HABILIDADE, PECAS, armTeste, atualiza, conjuntoDe, forja, itemDe, kitArmaduras, materialDoChefe, visuaisDe } from "../realm/armaduras";
 import { CONJUNTOS, MATERIAIS_CHEFE } from "../realm/armaduras_dados";
 import { spawnMob } from "../realm/mobs";
 import { LAR_ESPECIAIS } from "../world/dungeons";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
-const TODOS = 16;
+const TODOS = 24;
 
 async function run() {
   let fails = 0;
@@ -71,7 +71,15 @@ async function run() {
 
     // ---- corpo e cortes femininos: muda só o desenho
     const comF = ids.filter((id) => CONJUNTOS[id].fem?.length);
-    check("os dez especiais e as sete comuns têm corte feminino, e a Rainha tem dois", comF.length === 17 && CONJUNTOS.rei_sitiado.fem?.length === 2, comF.join(","));
+    check("os dezessete especiais e as sete comuns têm corte feminino", comF.length === 24, comF.join(","));
+    const visuais = { rei_sitiado: [1, 2], vidraca: [2, 2], bruxa_pantano: [3, 3] } as Record<string, number[]>;
+    const errados = ids.filter((id) => visuaisDe(id, "m").length !== (visuais[id]?.[0] ?? 1) || visuaisDe(id, "f").length !== (visuais[id]?.[1] ?? 1));
+    check("cada conjunto tem os visuais certos", !errados.length, errados.join(","));
+    const numeros = ids.flatMap((id) => [...visuaisDe(id, "m"), ...visuaisDe(id, "f")]);
+    check("nenhum desenho repete número", new Set(numeros).size === numeros.length);
+    kitArmaduras(p, "bruxa_pantano", "m3");
+    await wait(6);
+    check("terceira bruxa masculina", prop("elmo") === visuaisDe("bruxa_pantano", "m")[2] && conjuntoDe(p) === "bruxa_pantano", prop("elmo"));
     for (const id of comF) {
       kitArmaduras(p, id, "f");
       await wait(6);
