@@ -118,12 +118,18 @@ async function run() {
       const vida = health(p)!.currentValue;
       for (let i = 0; i < 40 && voo() && voo()!.sem !== "mana"; i++) await wait(2);
       check("sem mana pousa", !voo() || voo()!.sem === "mana");
-      for (let i = 0; i < 300 && (voo() || !p.isOnGround); i++) await wait(2);
-      await wait(10);
+      for (let i = 0; i < 100 && voo(); i++) await wait(2);
+      const alto = () => p.location.y - C.y;
+      const solto = alto();
+      let levou = 0;
+      let perdeu: number | undefined; // altura em que a proteção acabou
+      for (; levou < 400 && perdeu === undefined; levou += 2) {
+        await wait(2);
+        if (!vassouraTeste.semQueda.has(p.id)) perdeu = alto();
+      }
+      await wait(20);
       check("desce sem dano e a vassoura some", !voo() && living(p) && health(p)!.currentValue >= vida, `${vida} → ${health(p)!.currentValue}`);
-      let levou = 10;
-      for (; levou < 40 && vassouraTeste.semQueda.has(p.id); levou += 2) await wait(2);
-      check("a proteção acaba no chão", !vassouraTeste.semQueda.has(p.id), `${levou} ticks, no chão ${p.isOnGround} ${JSON.stringify(vassouraTeste.semQueda.get(p.id) ?? {})}`);
+      check("a proteção acaba no chão, e só nele", perdeu !== undefined && perdeu < 0.6, `solto a ${solto.toFixed(1)}, acabou a ${perdeu?.toFixed(1)} em ${levou} ticks`);
     }
     // decolando em ticks pares e ímpares: as conferências valem sempre
     for (const resto of [0, 1]) {

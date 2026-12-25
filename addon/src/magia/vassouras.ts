@@ -308,15 +308,17 @@ function passo(V: Voo, t: number) {
   }
 }
 
+/** logo ao desmontar `isOnGround` ainda diz true no ar: só vale sem velocidade vertical */
+const pousado = (p: Player) => p.isInWater || (p.isOnGround && Math.abs(p.getVelocity().y) < 0.08);
 function caindo(t: number) {
   for (const [id, q] of semQueda) {
     const p = world.getEntity(id) as Player | undefined;
     if (!p?.isValid) continue; // saiu: a marca no jogador cuida da volta
-    q.chao = living(p) && !p.isOnGround && !p.isInWater ? 0 : q.chao + 1;
+    q.chao = living(p) && !pousado(p) ? 0 : q.chao + 1;
     if (t >= q.ate || q.chao >= 4) {
       semQueda.delete(id);
       if (!voos.has(id)) p.setDynamicProperty(NO_AR, undefined);
-    } else if (q.suave && !p.isOnGround) {
+    } else if (q.suave && !pousado(p)) {
       const e = p.getEffect("slow_falling");
       if (!e || e.duration < 10) p.addEffect("slow_falling", 30, { amplifier: 0, showParticles: false });
     }
