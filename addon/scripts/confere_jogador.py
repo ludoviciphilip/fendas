@@ -41,5 +41,14 @@ for f in sorted((RP / "animations").glob("*.json")):
                 try: t = [float(x) for x in v]
                 except ValueError: erros.append(f"{f.name}: {k}, osso {o}: tempo inválido"); continue
                 if t != sorted(set(t)): erros.append(f"{f.name}: {k}, osso {o}: tempos fora de ordem")
+# artefatos: sem attachable o jogo volta a desenhar o ícone chapado na mão
+for el in ("fogo", "gelo", "raio", "sombra"):
+    f = RP / f"attachables/artefato_{el}.json"
+    if not f.exists(): erros.append(f"falta o attachable do artefato {el}"); continue
+    a = json.loads(f.read_text())["minecraft:attachable"]["description"]
+    erros += [f"artefato {el}: geometria {g}" for g in a["geometry"].values() if g not in geos]
+    erros += [f"artefato {el}: textura {t}" for t in a["textures"].values() if "artefatos" in t and not (RP / (t + ".png")).exists()]
+    erros += [f"artefato {el}: animação {x}" for x in a["animations"].values() if x not in anims]
+    erros += [f"artefato {el}: desenho {r}" for r in a["render_controllers"] if "fendas" in r and r not in rcs]
 if erros: sys.exit("JOGADOR QUEBRADO:\n  " + "\n  ".join(erros))
 print("jogador ok:", len(usados), "desenhos,", len(D["geometry"]), "geometrias")
