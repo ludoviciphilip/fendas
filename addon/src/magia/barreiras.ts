@@ -18,6 +18,13 @@ const seguros = new Map<string, number>();
 export const absorveu = (p: Player) => void seguros.set(p.id, system.currentTick);
 export const golpeAbsorvido = (p: Player) => system.currentTick - (seguros.get(p.id) ?? -9) <= 0;
 
+/** as barreiras das magias não se acumulam: cada uma diz como sai, e a nova manda as outras embora */
+const saidas = new Map<string, (p: Player) => void>();
+export const aoTrocarBarreira = (id: string, sai: (p: Player) => void) => void saidas.set(id, sai);
+export function trocaBarreira(p: Player, nova: string) {
+  for (const [id, sai] of saidas) if (id !== nova) sai(p);
+}
+
 export function passaBarreiras(p: Player, dano: number): number {
   let sobra = dano;
   for (const [id, fn] of barreiras) {

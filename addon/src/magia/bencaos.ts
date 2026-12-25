@@ -1,7 +1,7 @@
 /** Bênçãos para o grupo (milagres, FÉ) e maldições nos inimigos (encantamentos, INT+FÉ). */
 import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, afterSpell, eyeRay } from "../classes/abilities";
-import { hurtHooks } from "../combat/combat";
+import { depoisDasBarreiras, hurtHooks } from "../combat/combat";
 import { BENCAO, camada, lampejo } from "../core/camadas";
 import { cura } from "../core/cura";
 import { flash } from "../core/light";
@@ -309,7 +309,11 @@ function aoFerir(ev: Parameters<(typeof hurtHooks)[number]>[0]) {
     ev.damage *= AMPARO_MULT;
     system.run(() => lampejo(alvo as Player, BENCAOS.amparo.bit));
   }
-  if (!temBencao(alvo, "vigilia")) return;
+}
+/** roda depois das barreiras: a Vigília não se gasta num golpe que o escudo segura */
+function aoCair(ev: Parameters<(typeof hurtHooks)[number]>[0]) {
+  const alvo = ev.hurtEntity;
+  if (alvo.typeId !== "minecraft:player" || LIVRE_DE_BENCAO.has(ev.damageSource.cause as string) || !temBencao(alvo, "vigilia")) return;
   const h = alvo.getComponent("minecraft:health");
   if (!h || ev.damage < h.currentValue) return;
   ev.cancel = true;
@@ -382,6 +386,13 @@ function inicia() {
       aoFerir(ev);
     } catch (e) {
       log("bênção falhou", String(e));
+    }
+  });
+  depoisDasBarreiras.push((ev) => {
+    try {
+      aoCair(ev);
+    } catch (e) {
+      log("vigília falhou", String(e));
     }
   });
   system.runInterval(seguro("elo falhou", passoElos), ELO_CADA);

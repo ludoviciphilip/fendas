@@ -250,6 +250,8 @@ export function addPostureExt(e: Entity, amount: number) {
 // --------------- ganchos para outros módulos ---------------
 /** chamados dentro do beforeEvent de dano (só ler/alterar o evento, nada de mexer no mundo) */
 export const hurtHooks: ((ev: EntityHurtBeforeEvent) => void)[] = [];
+/** depois das barreiras: só o que precisa do dano que sobrou de verdade (salvar da morte) */
+export const depoisDasBarreiras: ((ev: EntityHurtBeforeEvent) => void)[] = [];
 /** quem devolve true fica com o clique de ataque (magia/realidade.ts: arremessar o que a mão segura) */
 export const cliqueHooks: ((p: Player) => boolean)[] = [];
 /** tipo de dano que a arma empunhada ganhou por algum tempo (magia/transmutacao.ts) */
@@ -538,6 +540,12 @@ function onHurtBefore(ev: EntityHurtBeforeEvent) {
       return;
     }
     ev.damage = sobra;
+  }
+  for (const h of depoisDasBarreiras) {
+    try {
+      h(ev);
+    } catch {}
+    if (ev.cancel) return;
   }
 
   // queda nas Fendas (dano letal → resgate)

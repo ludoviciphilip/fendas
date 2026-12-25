@@ -5,7 +5,7 @@ import { ABILITIES, Ability, afterSpell, overchargeMult, potencia } from "../cla
 import { flash } from "../core/light";
 import { vfx, type Vfx } from "../core/vfx";
 import { COL, RGBA, fx, living, log, msg, now, playersNear, sound, up } from "../core/util";
-import { registraBarreira } from "./barreiras";
+import { aoTrocarBarreira, registraBarreira, trocaBarreira } from "./barreiras";
 import { defineConjuracao } from "./conjuracao";
 import { segue, tira } from "./efeitos";
 import { registraSinal } from "./sinais";
@@ -64,6 +64,7 @@ export function desfazBarreira(id: string, estoura = false) {
 
 export function ergue(p: Player, tipo: TipoBarreira, forca: number) {
   desfazBarreira(p.id);
+  trocaBarreira(p, "placas");
   const s: Escudo = { p, tipo, max: forca, resto: forca, golpes: 0, fase: 0, ate: now() + BARREIRA_DURA[tipo] };
   escudos.set(p.id, s);
   desenha(s);
@@ -96,6 +97,8 @@ for (const tipo of Object.keys(ARTE) as TipoBarreira[])
     });
     return dano - pego;
   });
+
+aoTrocarBarreira("placas", (p) => desfazBarreira(p.id));
 
 const forca = (p: Player, id: string) => SKILLS[id].base * potencia() * overchargeMult(p).mult;
 
