@@ -231,8 +231,9 @@ async function run() {
       };
       await T.olha({ x: C.x, y: Y - 0.5, z: C.z + 5 });
       await lanca("florescer", 40);
+      await wait(40); // a onda chega às bordas
       const m = maduras();
-      check("florescer: poucas plantas, um pouco cada", m.n === MAX_PLANTAS && m.soma === MAX_PLANTAS * 2, `${m.n} plantas, soma ${m.soma}`);
+      check("florescer: o canteiro inteiro cresce até o fim", m.n === MAX_PLANTAS && m.soma === MAX_PLANTAS * 7, `${m.n} plantas, soma ${m.soma}`);
       for (let x = -2; x <= 2; x++)
         for (let z = 3; z <= 7; z++) {
           bloco(x, 0, z).setType("minecraft:air");

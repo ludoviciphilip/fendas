@@ -3,6 +3,13 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Segunda leva de correções (25/12): use `/fendas:teste`
+- [ ] Familiares em encosta, neve e laje: aparecem e andam em cima do chão.
+- [ ] Gralha: parado, ela desce e pousa; andando ou em luta, sobe.
+- [ ] Inimigos das Fendas viram e golpeiam o lobo, o vigia e o servo; o companheiro pisca, recua e não cai depressa demais.
+- [ ] Florescer: o canteiro 5x5 inteiro amadurece em onda; volta em 1 minuto.
+- [ ] `/fendas:teste`: cada botão e o "Voltar para onde estava".
+
 ## 0. Antes de tudo
 - [ ] Entrar no servidor com a conta logada. Se a interface parecer velha, abrir o Diário uma vez.
 

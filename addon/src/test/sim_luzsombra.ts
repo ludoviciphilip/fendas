@@ -143,8 +143,8 @@ async function run() {
       const comForca = await T.fere(e, p, 20);
       check("força: fere mais", comForca > semForca * 1.05, `${semForca.toFixed(2)} -> ${comForca.toFixed(2)}`);
       await wait(20);
-      T.fere(e, p, 4);
-      await wait(3);
+      await T.fere(e, p, 4); // fere() espera antes de bater: sem o await a conferência vinha antes do golpe
+      await wait(2);
       check("força: lampeja quando age", (Number(p.getProperty(LAMPEJO)) & 1) === 1, String(p.getProperty(LAMPEJO)));
       await wait(20);
       check("força: o lampejo apaga sozinho", p.getProperty(LAMPEJO) === 0, String(p.getProperty(LAMPEJO)));

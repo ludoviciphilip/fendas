@@ -1029,6 +1029,14 @@ export function estadoDe(p: Player): Estado | undefined {
   }
   return E;
 }
+/** o progresso cru, para o comando de teste guardar e devolver junto do personagem */
+export const provacaoGuardada = (p: Player): string | undefined => (estadoDe(p), p.getDynamicProperty(CHAVE) as string | undefined);
+export function devolveProvacao(p: Player, bruto: string | undefined) {
+  larga(p);
+  p.setDynamicProperty(CHAVE, bruto);
+  cache.delete(p.id);
+  gravado.delete(p.id);
+}
 function grava(p: Player) {
   const E = cache.get(p.id);
   const s = E ? JSON.stringify(E) : undefined;

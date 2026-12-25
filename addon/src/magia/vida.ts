@@ -200,8 +200,8 @@ def({
 });
 
 // ======================= FLORESCER =======================
-export const MAX_PLANTAS = 8;
-export const ESTAGIOS = 2;
+/** o canteiro de 5 por 5 inteiro */
+export const MAX_PLANTAS = 25;
 const PLANTAS = new Set(["wheat", "carrots", "potatoes", "beetroot", "torchflower_crop", "pumpkin_stem", "melon_stem"].map((n) => "minecraft:" + n));
 export const MUDAS: Record<string, string> = {
   "minecraft:oak_sapling": "minecraft:oak_tree_feature",
@@ -215,7 +215,7 @@ export const MUDAS: Record<string, string> = {
 const madura = (b: Block) => Number(b.permutation.getState("growth") ?? 0) >= 7;
 const cresceria = (b: Block) => (PLANTAS.has(b.typeId) && !madura(b)) || !!MUDAS[b.typeId];
 
-/** o que há para crescer em volta, do meio para fora: no máximo oito plantas e uma muda */
+/** o que há para crescer em volta, do meio para fora: no máximo o canteiro cheio e uma muda */
 function canteiro(dim: Dimension, c: Vector3): Block[] {
   const achadas: Block[] = [];
   for (let x = -2; x <= 2; x++)
@@ -234,7 +234,9 @@ function cresce(dim: Dimension, q: Vector3): boolean {
   if (!b || !cresceria(b)) return false; // colhida ou quebrada no meio do caminho
   const arvore = MUDAS[b.typeId];
   if (!arvore) {
-    b.setPermutation(b.permutation.withState("growth", Math.min(7, Number(b.permutation.getState("growth") ?? 0) + ESTAGIOS)));
+    // a flor-tocha madura é outro bloco, não um estágio da muda
+    if (b.typeId === "minecraft:torchflower_crop") b.setType("minecraft:torchflower");
+    else b.setPermutation(b.permutation.withState("growth", 7));
     return true;
   }
   const antes = b.permutation;
@@ -252,9 +254,9 @@ defineConjuracao("florescer", { tempo: 30, gesto: "cast_raise", cor: VERDE, som:
 def({
   id: "florescer",
   name: "Florescer",
-  desc: "Faz a vida apressar o passo num canteiro pequeno: até oito plantações avançam um pouco, ou uma muda vira árvore. Cansa muito e demora a voltar.",
-  mp: 70,
-  cd: 3600,
+  desc: "Faz a vida apressar o passo num canteiro de cinco por cinco: as plantações crescem até o fim, e uma muda vira árvore. Volta depois de um minuto.",
+  mp: 50,
+  cd: 1200,
   cast: (p) => {
     const dim = p.dimension;
     const plantas = canteiro(dim, targetPoint(p, 8)).map((b) => ({ ...b.location }));
@@ -264,19 +266,20 @@ def({
     }
     const soma = plantas.reduce((a, q) => ({ x: a.x + q.x + 0.5, y: Math.min(a.y, q.y), z: a.z + q.z + 0.5 }), { x: 0, y: Infinity, z: 0 });
     vfx(dim, "mg_ramada", { x: soma.x / plantas.length, y: soma.y, z: soma.z / plantas.length }, p.getViewDirection());
+    // em onda, do meio para fora (o canteiro já vem nessa ordem); poucos desenhos e sons para o canteiro cheio
+    const centro = { ...plantas[0] };
     plantas.forEach((q, i) => {
       const meio = { x: q.x + 0.5, y: q.y + 0.3, z: q.z + 0.5 };
       system.runTimeout(() => {
         try {
           if (!cresce(dim, q)) return;
-          // um desenho a cada duas plantas: o canteiro cheio não enche o ar de entidades
-          if (i % 2 === 0) vfx(dim, "mg_broto", { x: meio.x, y: q.y, z: meio.z }, rumoDe(meio, p.location));
-          fx(dim, "fendas:mote", up(meio, 0.3), { color: SEIVA, count: 3, speed: 0.6, size: 0.08 });
-          sound(dim, "item.bone_meal.use", meio, 0.7, 0.9 + i * 0.07);
+          if (i % 5 === 0) vfx(dim, "mg_broto", { x: meio.x, y: q.y, z: meio.z }, rumoDe(meio, p.location));
+          if (i % 3 === 0) sound(dim, "item.bone_meal.use", meio, 0.7, 0.9 + i * 0.03);
+          fx(dim, "fendas:mote", up(meio, 0.3), { color: SEIVA, count: 2, speed: 0.6, size: 0.08 });
         } catch (e) {
           log("florescer falhou", String(e));
         }
-      }, 8 + i * 3);
+      }, 8 + Math.round(Math.hypot(q.x - centro.x, q.z - centro.z) * 6));
     });
     sound(dim, "random.levelup", p.location, 0.3, 0.6);
     afterSpell(p);
