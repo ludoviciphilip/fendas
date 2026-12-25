@@ -51,8 +51,8 @@ def lacado(sem=0, fundo=3, alto=3):
         corte = round(acaso("lc", sem, f in ("east", "west"), u // 2) * fundo)
         if v >= H - corte: return None
         a, b = (u + sem) % 4, v % 3
-        if (a, b) in ((1, 0), (2, 0), (0, 1), (3, 1)): return tom(c, .14)
-        if (a, b) == (1, 2): return tom(c, .08)
+        if (a, b) in ((1, 0), (2, 0), (0, 1), (3, 1)): return tom(c, .24)
+        if (a, b) == (1, 2): return tom(c, .15)
         return c
     return t
 
@@ -87,7 +87,7 @@ def capa(f, u, v, W, H):
     fim = (v + .5) / PPU
     if fim > H / PPU - .3 - dente(x, 95, 4.0, 3) - (1.6 if int((x + 40) * 1.3) % 4 == 0 else 0): return None
     p = ((x / (6.0 + 3.6 * k)) * 4.2 + 9) % 1
-    c = hexc("38223e" if p < .2 else "2c1a32" if p < .65 else "211326")
+    c = hexc("3a2442" if p < .2 else "31203a" if p < .65 else "2a1a32")
     if fim > H / PPU - 4.6 and dente(x, 96, 1.0) > .5: c = hexc(NOITE)
     return tom(c, -.2) if f == "north" else c
 
@@ -118,19 +118,19 @@ def monta(A):
     p("peito", "rightArm", (-8.4, 15.8, -2.4), (-3.7, 24.3, 2.4), tecido(ROXO2, 1, 5))
     p("peito", "rightArm", (-9.4, 21.8, -3.0), (-3.95, 24.9, 3.0), debruado(tecido(ROXO, 3), ROXOC, 2, 21, 1))
     p("peito", "rightArm", (-9.9, 19.3, -3.3), (-4.6, 22.6, 3.3), lacado(23, 4))
-    p("peito", "rightArm", (-9.1, 14.6, -2.85), (-3.72, 18.2, 2.85), debruado(tecido(ROXO, 2), ROXOC, 1, 25, 1))
-    p("peito", "rightArm", (-9.4, 13.0, -3.1), (-3.75, 15.6, 3.1), lacado(27, 3))
+    p("peito", "rightArm", (-8.6, 14.6, -2.85), (-3.72, 18.2, 2.85), debruado(tecido(ROXO, 2), ROXOC, 1, 25, 1))
+    p("peito", "rightArm", (-8.75, 13.0, -3.1), (-3.75, 15.6, 3.1), lacado(27, 3))
     p("peito", "rightArm", (-8.35, 11.6, -2.35), (-3.72, 14.2, 2.35), couro(NOITE))
     # velas sobre o ombro esquerdo
     for x, z, h in ((6.4, -1.4, 3.0), (8.2, .2, 2.0)):
         vela(A, x, 25.0, z, h, None, (0, 0, 0), 1.3, "peito", "leftArm")
     # capa
-    comp = math.hypot(21.6, 3.0)
-    c("peito", "capa", (-9.6, 23.8 - comp, 3.75), (9.6, 23.8, 4.05), capa, [round(math.degrees(math.atan2(3.0, 21.6)), 2), 0, 0], [0, 23.8, 3.75])
+    comp = math.hypot(21.6, 5.2)
+    c("peito", "capa", (-9.6, 23.8 - comp, 3.75), (9.6, 23.8, 4.05), capa, [round(math.degrees(math.atan2(5.2, 21.6)), 2), 0, 0], [0, 23.8, 3.75])
     # ---- calça: túnica fechada até o pé
     p("calca", "rightLeg", (-4.2, .4, -2.32), (.16, 12.3, 2.32), tecido(NOITE, 2, 4))
     c("calca", "body", (-4.6, 11.4, -2.75), (4.6, 12.9, 2.75), tecido(ROXO3, 4))
-    cone(A, "calca", (4.75, 2.85, 2.85), (7.9, 4.7, 4.9), tunica, 12.9, .3)
+    cone(A, "calca", (4.75, 2.85, 2.85), (7.9, 7.6, 7.8), tunica, 12.9, .3)
 
     def abas(lado, s, y, m):
         """abas de renda nos quadris"""
@@ -139,10 +139,11 @@ def monta(A):
         if y < fim + 1.6: return hexc("2a222e" if (int((s + 40) * PPU) + int(y * PPU) * 2) % 5 < 2 else NOITE)
         return hexc("432a48" if pregas(s, y, 5, 2.6) < .5 else "351f3a")
 
-    cone(A, "calca", (5.0, 3.1, 3.1), (6.8, 4.0, 4.3), abas, 12.9, 5.4)
+    cone(A, "calca", (5.0, 3.1, 3.1), (6.8, 6.4, 6.6), abas, 12.9, 5.4)
     # ---- botas
     bota = couro("2a1f20", "4a3a3a")
     p("bota", "rightLeg", (-4.4, .1, -2.6), (-.14, 5.4, 2.6), bota)
     p("bota", "rightLeg", (-4.65, 4.8, -2.85), (-.18, 6.4, 2.85), lacado(31, 2))
     p("bota", "rightLeg", (-4.5, 0, -3.3), (-.2, 1.6, 2.75), liso(NOITE2))
+    realca(A)
     descola(A)
