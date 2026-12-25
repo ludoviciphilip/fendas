@@ -304,27 +304,24 @@ def bruxa():
 # ---------------------------------------------------------------- estrelas: latão, esfera armilar e o cubo de luz
 
 ARM = 7.75
-OSSOS_ESTRELAS = {
-    "aro_a": {"pivot": (0, ARM, 0)},
-    "tomba_b": {"pivot": (0, ARM, 0), "rot": [14, 0, -22]}, "aro_b": {"pai": "tomba_b", "pivot": (0, ARM, 0)},
-    "tomba_c": {"pivot": (0, ARM, 0), "rot": [0, 52, 0]}, "aro_c": {"pai": "tomba_c", "pivot": (0, ARM, 0)},
-    "nucleo": {"pivot": (0, ARM, 0)},
-}
+OSSOS_ESTRELAS = {n: {"pivot": (0, ARM, 0)} for n in ("aro_a", "aro_b", "aro_c", "nucleo")}
 
 
-def _aro(C, plano, ap, t, m, osso):
-    """octógono de oito barras; `ap` = distância do centro ao meio da barra, `t` = grossura"""
-    lado = 2 * ap * math.tan(math.radians(22.5))
+def _aro(C, plano, diametro, t, m, osso):
+    """aro fino de 8 lados; `diametro` = por fora, `t` = seção. Barras alternadas desencontradas em .11 na espessura,
+    para as quinas não piscarem."""
+    ap = diametro / 2 - t / 2
+    lado = 2 * ap * math.tan(math.radians(22.5)) + t * .45
     for k in range(8):
-        a, e = k * 45, t + (.14 if k % 2 else 0)
-        if plano == "xy":        # de frente
-            c = bloco(ap * math.cos(math.radians(a)), ARM + ap * math.sin(math.radians(a)), 0, e, lado + t * .8, e + .14, m, osso)
+        a, d = k * 45, .056 if k % 2 else -.056
+        if plano == "xy":        # em pé, de frente
+            c = bloco(ap * math.cos(math.radians(a)), ARM + ap * math.sin(math.radians(a)), d, t, lado, t, m, osso)
             if a % 180: c["rz"] = -a
         elif plano == "xz":      # deitado: gira em volta do eixo da varinha
-            c = bloco(0, ARM, -ap, lado + t * .8, e + .1, e, m, osso)
+            c = bloco(0, ARM + d, -ap, lado, t, t, m, osso)
             if a: c["gira"] = a
-        else:                    # "yz": de lado; gira em x em volta do centro
-            c = bloco(0, ARM + ap, 0, e + .06, e, lado + t * .8, m, osso)
+        else:                    # "yz": em pé, de lado; gira em x em volta do centro
+            c = bloco(d, ARM + ap, 0, t, t, lado, m, osso)
             if a: c.update(rx=a, em=(0, ARM, 0))
         C.append(c)
 
@@ -338,11 +335,11 @@ def estrelas():
         B(0, y, 0, e, a, e, m)
     B(0, 2.8, 0, 1.08, 3.0, 1.08, "es_latao")
     B(0, 3.95, 0, 1.9, .55, 1.9, "es_claro"); B(0, 4.6, 0, 1.35, .8, 1.35, "es_latao")
-    _aro(C, "xy", 2.64, .66, "es_latao", "aro_a")
-    _aro(C, "xz", 1.86, .48, "es_claro", "aro_b")
-    _aro(C, "yz", 1.28, .36, "es_latao", "aro_c")
-    B(0, ARM + 3.02, 0, .95, .5, .95, "es_claro", osso="aro_a")
-    c = bloco(0, ARM, 0, 1.2, 1.2, 1.2, "es_nucleo", "nucleo"); c["gira"] = 45; C.append(c)
+    _aro(C, "xy", 6.6, .58, "es_latao", "aro_a")
+    _aro(C, "yz", 6.0, .5, "es_claro", "aro_b")
+    _aro(C, "xz", 5.4, .5, "es_escuro", "aro_c")
+    B(0, ARM + 3.5, 0, .7, .5, .7, "es_claro", osso="aro_a")
+    c = bloco(0, ARM, 0, 2.0, 2.0, 2.0, "es_nucleo", "nucleo"); c["gira"] = 45; C.append(c)
     return fecha(C)
 
 
