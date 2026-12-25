@@ -18,6 +18,18 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## 0.15.11: correções do teste de 25/12
+Decidido por ele nas prévias: a coluna da suprema fica ("impactante") e a distância dos artefatos está "perfeita".
+- [ ] Aura em terceira pessoa: aparece nas rápidas também?
+- [ ] Primeira pessoa: energia nas bordas e no cajado; a mira fica livre? Com cajado e com selo.
+- [ ] Soltar tem peso? Som alto ou baixo demais? Tremor das fortes incomoda?
+- [ ] Contínuas: a aura segue acesa enquanto o jato dura.
+- [ ] Artefato: nada na mão em 3ª pessoa; em 1ª, pequeno no canto inferior ESQUERDO, e some durante o ataque.
+- [ ] Artefato com Astrônomo, Vidraça e Rainha: correndo e olhando para cima, ainda atravessa algo?
+- [ ] Estandarte e Armadilha no mesmo lugar nevado: assentam no chão?
+- [ ] Magia fere golem e aldeão; a mira não trava neles.
+- [ ] Parry de mago: `/fendas:magias elementos luz` (as barreiras vêm junto).
+
 ## 0.15.10: PvP, Guardião e poderes que salvam da morte
 - [ ] Magia, técnica e artefato ferem outro jogador; `/fendas:pvp` desliga e protege. O dano entre vocês está justo?
 - [ ] A mira trava em outro jogador e solta quando ele morre ou desliga o PvP.
