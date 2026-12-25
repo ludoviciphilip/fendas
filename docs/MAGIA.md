@@ -246,7 +246,7 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - **Irmã assustadora: a 5 da `folha_irma_hag.jpg`** (velhinha de xale, corpo alto demais). Escolha do Luis em 25/12: "Gostei da Hag sendo a 5,
   apesar do 6 ser bem legal tbb".
 - Propostas, a confirmar: na segunda fase ela vira a 4 (criatura do brejo); a 6 (chapéu de cogumelos e velas) vira moradora de uma das casas de bruxa.
-- Triste e majestosa: aguardando escolha.
+- **Triste 1 (véu e lanterna) e Majestosa 1 (coroa de galhada, chama verde):** aprovadas em 25/12 ("As irmãs eu gostei das suas sugestões!!").
 
 ## Retorno da namorada do Luis (25/12): regra para as próximas roupas mágicas
 - **Chapéu pontudo só em tipos específicos** (a bruxa do pântano, por exemplo). "a rainha da Lua não precisa de um chápeu, porque é uma rainha".
@@ -281,7 +281,8 @@ Nenhum golpe de inimigo carrega tipo de dano, então a resistência a Sagrado s�
 - **Ópera da Tempestade APROVADA** (3 e 6 da `folha_bardos.jpg`). Lua do Deserto e Mar Profundo RECUSADOS pelo Luis em 25/12: "o 1 e o 2 são bem
   cópias das referências, o terceiro ficou muito foda. Acho que é melhor substituir os dois primeiros por opções originais nossas". Saem junto a
   lira de água e o alaúde de lua. Lição: da referência se tira o princípio, nunca o tema, as cores nem o instrumento.
-- Mundos novos em desenho, para escolher dois (`docs/concept/bardos2/`): **Carrilhão** (torre de sinos), **Cigarra de Âmbar** (insetos) e
+- **Mundos novos aprovados em 25/12** ("O modelo dos bardos, tá mto daora também!!!"): entram Carrilhão e Fiandeira com a Ópera; a Cigarra fica guardada.
+  Desenhos em `docs/concept/bardos2/`: **Carrilhão** (torre de sinos), **Cigarra de Âmbar** (insetos) e
   **Fiandeira de Cordas** (tear).
 
 ## Rainha da Lua Cheia em dois modos (ideia do Luis e da namorada, 25/12; versão 0.15.14)
@@ -309,5 +310,7 @@ Proposta para o mod (a confirmar com o Luis):
 - **Cajado-lança:** o golpe comum com cajado vira arco de gelo curto na Radiante.
 - Visual: vestido e coroa de cristal enquanto houver estrelas; planar é só animação, sem voo. Escurecer só a tela de quem lança, de leve.
 - Limites: conta no teto de efeitos por jogador; estrela é uma só entidade leve, some ao morrer, sair ou trocar de modo.
+- **DECIDIDO (25/12):** "Lua de sangue e radiante no modelo A, com a Lua atrás, usando VFX, muito mais estiloso". Os dois modos seguem a A de
+  `docs/concept/folha_rainha_modos.jpg` (`rainha_modos_a_1.jpg`); a lua atrás da cabeça é efeito animado, pálida ou vermelha conforme o modo.
 - **Vestido (25/12):** o Luis ficou entre 4, 5 e 6 da `folha_rainha_cristal.jpg`. Proposta em desenho: base na 5 (geodo), leque de cristal da 6 e
   coroa de fases da lua da 4, em `docs/concept/rainha_modos/`. Falta a aprovação dele e da namorada.

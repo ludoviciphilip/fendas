@@ -232,18 +232,20 @@ export const ORIGIN_SKILL: Record<string, string> = {
   bruxo: "maldicao",
   feiticeiro: "lanca_raios",
 };
-/** kit da origem: arma/catalisador */
+/** kit da origem (até 4, que é o que a tela mostra): arma ou catalisador, apoio e poções */
 export const ORIGIN_KIT: Record<string, string[]> = {
-  guerreiro: ["minecraft:iron_sword", "minecraft:shield"],
-  mago: ["fendas:cajado_aprendiz"],
-  paladino: ["minecraft:iron_sword", "fendas:selo_sagrado"],
-  arqueiro: ["minecraft:bow", "minecraft:arrow"],
-  assassino: ["minecraft:iron_sword"],
-  druida: ["fendas:selo_sagrado"],
-  monge: ["minecraft:leather_chestplate"],
-  bruxo: ["fendas:selo_sagrado"],
-  feiticeiro: ["fendas:cajado_aprendiz"],
+  guerreiro: ["minecraft:iron_sword", "minecraft:shield", "fendas:pocao_cura_1", "fendas:pocao_folego"],
+  mago: ["fendas:cajado_aprendiz", "fendas:adaga_ferro", "fendas:pocao_cura_1", "fendas:pocao_mana"],
+  paladino: ["fendas:maca_ferro", "fendas:selo_sagrado", "fendas:pocao_cura_1", "fendas:pocao_mana"],
+  arqueiro: ["fendas:arco_curto", "minecraft:arrow", "fendas:adaga_ferro", "fendas:pocao_cura_1"],
+  assassino: ["fendas:adaga_ferro", "fendas:espada_curta_ferro", "fendas:pocao_cura_1", "fendas:pocao_folego"],
+  druida: ["fendas:selo_sagrado", "fendas:machadinha_ferro", "fendas:pocao_cura_1", "fendas:pocao_mana"],
+  monge: ["fendas:luvas_ferro", "minecraft:leather_chestplate", "fendas:pocao_cura_1", "fendas:pocao_folego"],
+  bruxo: ["fendas:selo_sagrado", "fendas:varinha_aprendiz", "fendas:pocao_cura_1", "fendas:pocao_mana"],
+  feiticeiro: ["fendas:varinha_aprendiz", "fendas:espada_curta_ferro", "fendas:pocao_cura_1", "fendas:pocao_mana"],
 };
+/** quantos de cada; o que não está aqui vem um */
+const KIT_QUANTOS: Record<string, number> = { "minecraft:arrow": 32, "fendas:pocao_cura_1": 3, "fendas:pocao_mana": 3, "fendas:pocao_folego": 2 };
 export const WEAPON_NAMES: Record<string, string> = { shortsword: "espada curta", hatchet: "machadinha", gauntlet: "luvas", bow: "arco ou besta", gun: "arma de fogo", fists: "mãos vazias", melee: "arma corpo a corpo", sword: "espada", axe: "machado", dagger: "adaga", halberd: "alabarda", mace: "maça", katana: "katana", greatsword: "espadona", spear: "lança", trident: "tridente" };
 const MELEE = ["sword", "axe", "dagger", "halberd", "mace", "katana", "greatsword", "spear", "trident", "shortsword", "hatchet", "gauntlet"];
 export const weaponOk = (need: string | undefined, kind: string) => !need || (need === "melee" ? MELEE.includes(kind) : need === kind);
@@ -357,7 +359,7 @@ export function originKit(cls: string): ItemStack[] {
   const out: ItemStack[] = [];
   for (const id of ORIGIN_KIT[cls] ?? []) {
     try {
-      out.push(new ItemStack(id, id === "minecraft:arrow" ? 32 : 1));
+      out.push(new ItemStack(id, KIT_QUANTOS[id] ?? 1));
     } catch {}
   }
   return out;

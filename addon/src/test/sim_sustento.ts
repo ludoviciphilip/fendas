@@ -1,4 +1,5 @@
 /** Descanso e comida: a vida toda volta, também acima de 20. scriptevent fendas:simsustento */
+import { ORIGIN_KIT, originKit } from "../build/memory";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { applyVigor, getRT } from "../combat/state";
@@ -28,6 +29,11 @@ async function run() {
     const pct = (v: number) => (100 * v) / M;
     check("boneco com mais de 50 de vida", M > 50, M);
     check("regeneração do jogo desligada", !world.gameRules.naturalRegeneration);
+    check("inventário mantido ao morrer", world.gameRules.keepInventory);
+    for (const [c, ids] of Object.entries(ORIGIN_KIT)) {
+      const k = originKit(c);
+      check(`kit ${c}: tudo existe e cabe na tela`, k.length === ids.length && ids.length <= 4, k.map((i) => `${i.typeId} x${i.amount}`).join(", "));
+    }
     const mede = async (vida: number, f: number, luta: boolean, t: number, come = 0) => {
       sustentoTeste.zera(p);
       h().setCurrentValue(vida);
