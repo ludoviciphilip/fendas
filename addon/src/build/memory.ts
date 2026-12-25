@@ -168,6 +168,15 @@ export const SKILLS: Record<string, SkillMeta> = {
   maldicao_peso: { school: "encantamento", req: { int: 9, fe: 7 }, base: 0 },
   maldicao_silencio: { school: "encantamento", req: { int: 14, fe: 10 }, base: 0 },
   maldicao_elo: { school: "encantamento", req: { int: 14, fe: 12 }, base: 0 },
+  // Barreiras (magia/barreiras_magias.ts: base = dano que seguram) e selos (magia/selos.ts)
+  barreira_arcana: { school: "feitico", req: { int: 12 }, base: 12 },
+  juramento_luz: { school: "milagre", req: { fe: 18 }, base: 20 },
+  coluna_aurora: { school: "milagre", req: { fe: 22 }, base: 4 },
+  sudario_sombra: { school: "encantamento", req: { int: 12, fe: 12 }, base: 3 },
+  hino_guerra: { school: "milagre", req: { fe: 16 }, base: 0 },
+  sentenca: { school: "encantamento", req: { int: 14, fe: 14 }, base: 10 },
+  lamento: { school: "encantamento", req: { int: 12, fe: 14 }, base: 3 },
+  ultimo_canto: { school: "milagre", req: { fe: 30 }, base: 22 },
   muralha_chamas: { school: "feitico", req: { int: 18 }, base: 5 },
   chuva_mansa: { school: "feitico", req: { int: 18 }, base: 0 },
   // [v0.11] Fogo do Juízo: doc pede Cinza de Guerra, mas art/engrave só sabe prender

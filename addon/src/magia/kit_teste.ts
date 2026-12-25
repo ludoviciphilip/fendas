@@ -9,6 +9,8 @@ export const DOMINIOS: Record<string, string[]> = {
   realidade: ["ponte_mana", "mao_mana", "flutuar", "voar"],
   luz: ["lanca_solar", "espelho_luz", "farol", "garra_sombra", "manto_sombra", "poco_sombra"],
   bencaos: ["bencao_forca", "bencao_amparo", "bencao_vigilia", "maldicao_peso", "maldicao_silencio", "maldicao_elo"],
+  barreiras: ["barreira_arcana", "juramento_luz"],
+  selos: ["coluna_aurora", "sudario_sombra", "hino_guerra", "sentenca", "lamento", "ultimo_canto"],
   necromancia: ["erguer_ossos", "osso_guardiao", "ultimo_suspiro"],
   tempo: ["tempo_lento", "retroceder", "apressar"],
   vida: ["raizes_vivas", "dom_vida", "florescer"],
