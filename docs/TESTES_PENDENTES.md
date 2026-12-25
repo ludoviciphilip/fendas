@@ -13,6 +13,10 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Aldeões e golems não tomavam dano de magia (0.15.11).
 - [ ] Parry de mago: difícil de testar, porque o comando dava um domínio por vez. Na 0.15.11: `/fendas:magias elementos barreiras`.
 - [ ] Adiado até ter outra pessoa: magias combinadas, duelo de feixes, chefe em grupo.
+- [x] Familiares; Florescer, Transmutar, Mão de Mana e Voo ("ficaram bem legais"); Encantador e encantamentos ("bem legais").
+- [x] Formas do Mudapele todas animadas. Poderes do povo: "por agora, gostei". Mira: "parece que está funcionando assim mesmo".
+- [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
+- [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
 ## 0.15.10: PvP, Guardião e poderes que salvam da morte
 - [ ] Magia, técnica e artefato ferem outro jogador; `/fendas:pvp` desliga e protege. O dano entre vocês está justo?
