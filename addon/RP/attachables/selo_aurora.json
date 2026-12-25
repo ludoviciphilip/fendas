@@ -5,19 +5,25 @@
    "identifier": "fendas:selo_aurora",
    "materials": {
     "default": "entity_alphatest",
-    "enchanted": "entity_alphatest_glint"
+    "enchanted": "entity_alphatest_glint",
+    "fx": "entity_emissive_alpha"
    },
    "textures": {
     "default": "textures/entity/armas/selo_aurora",
-    "enchanted": "textures/misc/enchanted_item_glint"
+    "enchanted": "textures/misc/enchanted_item_glint",
+    "fx": "textures/entity/armas/selo_aurora_fx"
    },
    "geometry": {
-    "default": "geometry.fendas_arma_selo_aurora"
+    "default": "geometry.fendas_arma_selo_aurora",
+    "fx": "geometry.fendas_arma_selo_aurora_fx",
+    "fxc": "geometry.fendas_arma_selo_aurora_fxc"
    },
    "animations": {
     "lado": "animation.fendas_arma.foco_lado",
     "primeira": "animation.fendas_arma.pingente_90",
-    "vivo": "animation.fendas_arma.vivo_selo_aurora"
+    "repouso": "animation.fendas_foco.selo_aurora.repouso",
+    "quadros": "animation.fendas_foco.selo_aurora.quadros",
+    "conjura": "animation.fendas_foco.selo_aurora.conjura"
    },
    "scripts": {
     "animate": [
@@ -25,11 +31,26 @@
      {
       "primeira": "context.is_first_person == 1.0"
      },
-     "vivo"
+     "repouso",
+     "quadros",
+     {
+      "conjura": "v.fendas_conj ?? 0.0"
+     }
+    ],
+    "initialize": [
+     "v.fendas_conj = 0.0;"
+    ],
+    "pre_animation": [
+     "v.fendas_alvo = (c.owning_entity -> q.property('fendas:conjura')) ? 1.0 : 0.0;",
+     "v.fendas_conj = (v.fendas_conj ?? 0.0) + ((v.fendas_alvo ?? 0.0) - (v.fendas_conj ?? 0.0)) * 0.2;"
     ]
    },
    "render_controllers": [
-    "controller.render.item_default"
+    "controller.render.item_default",
+    "controller.render.fendas_foco_fx",
+    {
+     "controller.render.fendas_foco_fxc": "(v.fendas_conj ?? 0.0) > 0.3"
+    }
    ]
   }
  }

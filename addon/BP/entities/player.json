@@ -16,6 +16,11 @@
           "default": 0,
           "client_sync": true
         },
+        "fendas:conjura": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
         "fendas:act_n": {
           "type": "int",
           "range": [

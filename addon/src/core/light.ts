@@ -119,6 +119,16 @@ const HELD: Record<string, number> = {
   "minecraft:redstone_torch": 7,
   "minecraft:glow_ink_sac": 6,
   "minecraft:nether_star": 12,
+  // catalisadores: a luz acompanha a força
+  "fendas:cajado_aprendiz": 7,
+  "fendas:selo_sagrado": 8,
+  "fendas:cajado_erudito": 10,
+  "fendas:cajado_tormenta": 11,
+  "fendas:cajado_ventania": 9,
+  "fendas:cajado_ossos": 10,
+  "fendas:cajado_familiares": 9,
+  "fendas:selo_aurora": 11,
+  "fendas:selo_eclipse": 9,
 };
 /** nível de luz por estilo de encantamento (weaponfx) — preenchido por quem chama setWeaponLight */
 let weaponLight: (p: Player) => number = () => 0;

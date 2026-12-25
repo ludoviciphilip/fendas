@@ -1,0 +1,11 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "selo_aurora_fx",
+  "metalness_emissive_roughness": [
+   0,
+   255,
+   255
+  ]
+ }
+}

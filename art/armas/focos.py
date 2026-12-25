@@ -1,8 +1,6 @@
 """Catalisadores comuns: Cajado do Aprendiz e Selo Sagrado. Sóbrios, gastos, feitos à mão. Em caixas, como redondas.py.
 Medidas em px do modelo a partir do meio da mão: y ao longo do item, z- = frente, x = lado. `rx` deita a caixa (graus, o topo
 vai à frente) em torno de `em`; `osso` manda a caixa para um osso próprio (o laço do selo some em 1ª pessoa)."""
-import numpy as np
-from PIL import Image
 from materiais import h
 from redondas import ESPECIAIS, caixa, ruido
 
@@ -40,10 +38,12 @@ def cajado():
           bloco(-.02, 19.9, .34, .78, 2.0, .86, "lenho", rx=38), bloco(-.06, 20.7, -.34, .64, 1.1, .7, "no", rx=68),
           bloco(.22, 15.0, -.74, .84, 2.4, .9, "lenho", rx=34)]
     # a lasca: presa torta, um lado maior que o outro
+    n = len(C)
     em = (.0, 16.2, -.1)
     C += [bloco(.0, 16.2, -.14, 1.28, 2.8, 1.06, "lasca", rx=11, em=em), bloco(-.06, 18.0, -.10, .96, 1.1, .80, "lasca", rx=11, em=em),
           bloco(-.14, 18.8, -.04, .56, .9, .50, "lascaclara", rx=11, em=em), bloco(.34, 17.0, -.34, .78, 1.7, .56, "lascaclara", rx=11, em=em),
           bloco(-.46, 15.6, .06, .62, 1.5, .62, "lasca", rx=-9)]
+    for c in C[n:]: c["osso"] = "lasca"
     # amarras de fibra, frouxas e desencontradas, com a sobra pendurada e uma conta de osso
     C += [bloco(.12, 14.5, .04, 1.84, .56, 2.12, "fibra", rx=8), bloco(.16, 13.7, .12, 1.72, .50, 1.98, "fibra", rx=-7),
           bloco(.10, 13.0, .08, 1.62, .44, 1.86, "tira"),
@@ -75,35 +75,6 @@ def selo():
     C += [bloco(-2.46, -2.0, .5, .30, 2.6, .30, "tira", osso="laco"), bloco(-2.52, -3.5, .56, .56, .62, .56, "fibra", osso="laco"),
           bloco(-2.52, -4.2, .56, .70, .72, .70, "osso_conta", osso="laco")]
     return desencosta(C)
-
-
-ICONE_SELO = [
-    "................",
-    ".......ll.......",
-    "......l..l......",
-    ".....l....l.....",
-    ".....l....l.....",
-    "......l..l......",
-    "......kggk......",
-    "....kkPPPPkk....",
-    "...kPPbbbbPPk...",
-    "...kPbbGGbbPk...",
-    "..kPbbGGGGbbPk..",
-    "..kPbbbGGbbbPk..",
-    "...kPbbGGbbPk...",
-    "...kPPbbbbPPk...",
-    "....kkPPPPkk....",
-    "......kkkk......",
-]
-
-
-def icone_selo():
-    cor = {"k": "241d14", "P": "55523a", "b": "a18a4e", "G": "dfcc90", "g": "b9a262", "l": "6a4236"}
-    im = np.zeros((16, 16, 4), np.uint8)
-    for y, linha in enumerate(ICONE_SELO):
-        for x, q in enumerate(linha):
-            if q in cor: im[y, x] = [*(int(cor[q][i:i + 2], 16) for i in (0, 2, 4)), 255]
-    return Image.fromarray(im)
 
 
 def desencosta(C):

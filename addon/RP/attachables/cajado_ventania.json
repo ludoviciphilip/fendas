@@ -5,19 +5,27 @@
    "identifier": "fendas:cajado_ventania",
    "materials": {
     "default": "entity_alphatest",
-    "enchanted": "entity_alphatest_glint"
+    "enchanted": "entity_alphatest_glint",
+    "glow": "entity_emissive_alpha",
+    "fx": "entity_emissive_alpha"
    },
    "textures": {
     "default": "textures/entity/armas/cajado_ventania",
-    "enchanted": "textures/misc/enchanted_item_glint"
+    "enchanted": "textures/misc/enchanted_item_glint",
+    "glow": "textures/entity/armas/cajado_ventania_glow",
+    "fx": "textures/entity/armas/cajado_ventania_fx"
    },
    "geometry": {
-    "default": "geometry.fendas_arma_cajado_ventania"
+    "default": "geometry.fendas_arma_cajado_ventania",
+    "fx": "geometry.fendas_arma_cajado_ventania_fx",
+    "fxc": "geometry.fendas_arma_cajado_ventania_fxc"
    },
    "animations": {
     "lado": "animation.fendas_arma.foco_lado",
     "primeira": "animation.fendas_arma.cajado_alto_78",
-    "vivo": "animation.fendas_arma.vivo_cajado_ventania"
+    "repouso": "animation.fendas_foco.cajado_ventania.repouso",
+    "quadros": "animation.fendas_foco.cajado_ventania.quadros",
+    "conjura": "animation.fendas_foco.cajado_ventania.conjura"
    },
    "scripts": {
     "animate": [
@@ -25,11 +33,26 @@
      {
       "primeira": "context.is_first_person == 1.0"
      },
-     "vivo"
+     "repouso",
+     "quadros",
+     {
+      "conjura": "v.fendas_conj ?? 0.0"
+     }
+    ],
+    "initialize": [
+     "v.fendas_conj = 0.0;"
+    ],
+    "pre_animation": [
+     "v.fendas_alvo = (c.owning_entity -> q.property('fendas:conjura')) ? 1.0 : 0.0;",
+     "v.fendas_conj = (v.fendas_conj ?? 0.0) + ((v.fendas_alvo ?? 0.0) - (v.fendas_conj ?? 0.0)) * 0.2;"
     ]
    },
    "render_controllers": [
-    "controller.render.item_default"
+    "controller.render.item_default",
+    "controller.render.fendas_foco_fx",
+    {
+     "controller.render.fendas_foco_fxc": "(v.fendas_conj ?? 0.0) > 0.3"
+    }
    ]
   }
  }

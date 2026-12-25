@@ -218,7 +218,7 @@ for _n, _item, _punho, _ponta, _eixo, _teto, _luz, _metal, _pri in (
 
 # catalisadores (art/armas/focos.py): caixas 3D, nas duas mãos
 import focos as _foc
-ARMAS["cajado_aprendiz"] = {"item": "fendas:cajado_aprendiz", "icone": "cajado_aprendiz", "metal": 0, "aspereza": 170, "caixas": _foc.cajado, "topo": _foc.CAJADO, "ponta": _foc.CAJADO, "foco": True, "primeira": "cajado"}
+ARMAS["cajado_aprendiz"] = {"item": "fendas:cajado_aprendiz", "icone": "cajado_aprendiz", "metal": 0, "aspereza": 170, "caixas": _foc.cajado, "ossos": {"lasca": {"pivot": (0, 16.2, -.1)}}, "topo": _foc.CAJADO, "ponta": _foc.CAJADO, "foco": True, "primeira": "cajado"}
 ARMAS["selo_sagrado"] = {"item": "fendas:selo_sagrado", "icone": "selo_sagrado", "metal": 140, "aspereza": 130, "caixas": _foc.selo, "topo": _foc.SELO, "ponta": _foc.SELO, "foco": True, "primeira": "selo"}
 # os sete com concept (art/armas/focos_concept.py): `ossos` = peças que giram, sobem ou pulsam
 import focos_concept as _fc
@@ -231,10 +231,11 @@ for _n, _fn, _o, _metal, _asp, _topo, _pri in (
     ("selo_aurora", _fc.aurora, _fc.OSSOS_AURORA, 190, 90, 12.0, "pingente"),
     ("selo_eclipse", _fc.eclipse, _fc.OSSOS_ECLIPSE, 120, 110, 13.0, "pingente"),
 ):
-    ARMAS[_n] = {"item": f"fendas:{_n}", "icone": _n, "metal": _metal, "aspereza": _asp, "caixas": _fn, "topo": _topo, "ponta": _topo, "foco": True, "primeira": _pri,
-                 "ossos": _o, "icone_img": lambda n=_n: _fc.icone(*_fc.ICONES[n])}
-ARMAS["selo_sagrado"]["icone_img"] = _foc.icone_selo
-ARMAS["cajado_aprendiz"]["icone_img"] = lambda: _fc.icone(*_fc.ICONES["cajado_aprendiz"])
+    ARMAS[_n] = {"item": f"fendas:{_n}", "icone": _n, "metal": _metal, "aspereza": _asp, "caixas": _fn, "topo": _topo, "ponta": _topo, "foco": True, "primeira": _pri, "ossos": _o}
+# ícones 32x32 desenhados à mão e o que faz cada um viver (placas de efeito e movimento)
+import focos_icones as _ico, focos_vfx as _fx
+for _n in _ico.ICONES:
+    ARMAS[_n]["icone_img"] = lambda n=_n: _ico.icone(n)
 # graus que o osso `arma` deita para a frente. A arma comum segue a lâmina (lamina.py); o cajado fica mais em pé; o selo, reto no braço
 DEITA = {"cajado": 46, "selo": 0, "cajado_alto": 46, "pingente": 0}
 
@@ -428,8 +429,16 @@ def espelha_cubo(c):
     o = json.loads(json.dumps(c))
     o["origin"][0] = round(-(c["origin"][0] + c["size"][0]), 4)
     if "rotation" in o: o["pivot"][0], o["rotation"][1], o["rotation"][2] = -o["pivot"][0], -o["rotation"][1], -o["rotation"][2]
-    o["uv"]["east"], o["uv"]["west"] = o["uv"]["west"], o["uv"]["east"]
+    u = o["uv"]
+    o["uv"] = {{"east": "west", "west": "east"}.get(f, f): v for f, v in u.items()}
     return o
+
+
+def vira_u(c):
+    """placa de efeito na mão esquerda: o desenho da face da frente também se espelha"""
+    for f, v in c["uv"].items():
+        if f == "north": v["uv"], v["uv_size"] = [v["uv"][0] + v["uv_size"][0], v["uv"][1]], [-v["uv_size"][0], v["uv_size"][1]]
+    return c
 
 
 def duas_maos(nome, A):
@@ -455,19 +464,81 @@ def duas_maos(nome, A):
     # com context.item_slot deixava o item invisível nas duas mãos
     d["animations"] = {"lado": "animation.fendas_arma.foco_lado", "primeira": f"animation.fendas_arma.{k}"}
     d["scripts"] = {"animate": ["lado", {"primeira": "context.is_first_person == 1.0"}]}
-    if vivo(A):
-        d["animations"]["vivo"] = f"animation.fendas_arma.vivo_{nome}"
-        d["scripts"]["animate"].append("vivo")
     d["render_controllers"] = ["controller.render.item_default"]
     grava(ap, a)
+    efeitos(nome, A)
 
 
-def vivo(A):
-    """movimento discreto das peças soltas (mesmos canais nas duas mãos; só rotação, posição e escala)"""
-    bones = {}
-    for o, d in A.get("ossos", {}).items():
-        if "anim" in d: bones[o] = bones[o + "_l"] = d["anim"]
-    return {"loop": True, "bones": bones} if bones else None
+# conjurando? lido do dono; sobe e desce em ~0,2 s. Se a leitura falhar, fica em 0 e o repouso segue igual
+CONJURA = ["v.fendas_alvo = (c.owning_entity -> q.property('fendas:conjura')) ? 1.0 : 0.0;",
+           "v.fendas_conj = (v.fendas_conj ?? 0.0) + ((v.fendas_alvo ?? 0.0) - (v.fendas_conj ?? 0.0)) * 0.2;"]
+
+
+def efeitos(nome, A):
+    """placas com quadros (geometrias fx = sempre, fxc = só conjurando), textura própria e animações de repouso/conjuração"""
+    L = _fx.camadas(nome)
+    gp = RP / f"models/entity/fendas_arma_{nome}.geo.json"
+    base = json.loads(gp.read_text())["minecraft:geometry"][0]
+    nomes = {b["name"] for b in base["bones"]}
+    # atlas: uma fileira de quadros por camada
+    TW = max(l["quadros"][0].width * len(l["quadros"]) for l in L)
+    TH = sum(l["quadros"][0].height for l in L)
+    atlas = Image.new("RGBA", (TW, TH)); y = 0
+    geos, quadros, u = {False: [], True: []}, {}, A["ponta"] / A["topo"]
+    r4 = lambda v: round(float(v), 4)
+    P = lambda p: [r4(PUNHO[k] + p[k] * u) for k in range(3)]
+    for l in L:
+        qs, (w, h), (x, cy, z) = l["quadros"], l["tam"], l["em"]
+        fw, fh = qs[0].size
+        assert l["pai"] in nomes, (nome, l["pai"])
+        for i, q in enumerate(qs):
+            atlas.paste(q, (i * fw, y))
+            cubos = []
+            for p in l["planos"]:
+                if p == "l": c = {"origin": P((x, cy - h / 2, z - w / 2)), "size": [0, r4(h * u), r4(w * u)], "uv": {"east": {"uv": [i * fw, y], "uv_size": [fw, fh]}}}
+                else:
+                    zz = 2 * l["pivo"][2] - z if p == "t" else z
+                    c = {"origin": P((x - w / 2, cy - h / 2, zz)), "size": [r4(w * u), r4(h * u), 0], "uv": {"north": {"uv": [i * fw, y], "uv_size": [fw, fh]}}}
+                cubos.append(c)
+            osso = f"fx_{l['nome']}_{i}"
+            b = {"name": osso, "parent": l["pai"], "pivot": P(l["em"]), "cubes": cubos}
+            if l["rot"] is not None:
+                b["pivot"] = P(l["pivo"]); b["rotation"] = [l["rot"], 0, 0]
+            e = json.loads(json.dumps(b))
+            e.update(name=osso + "_l", parent=l["pai"] + "_l", pivot=[-b["pivot"][0], *b["pivot"][1:]], cubes=[vira_u(espelha_cubo(c)) for c in cubos])
+            geos[l["conj"]] += [b, e]
+            quadros[osso] = quadros[osso + "_l"] = {"scale": _fx.quadros_chave(len(qs), l["dt"], i)}
+        y += fh
+    T = RP / "textures/entity/armas"
+    atlas.save(T / f"{nome}_fx.png")
+    grava(T / f"{nome}_fx.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": f"{nome}_fx", "metalness_emissive_roughness": [0, 255, 255]}})
+    ossos = [{k: v for k, v in b.items() if k != "cubes"} for b in base["bones"]]
+    for conj, suf in ((False, "fx"), (True, "fxc")):
+        idg = f"geometry.fendas_arma_{nome}_{suf}"
+        grava(RP / f"models/entity/fendas_arma_{nome}_{suf}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{
+            "description": {**base["description"], "identifier": idg, "texture_width": TW, "texture_height": TH}, "bones": ossos + geos[conj]}]})
+    R, K, G = _fx.movimentos(nome)
+    for mov in (R, K, G): assert set(mov) <= nomes, (nome, set(mov) - nomes)
+    an = f"animation.fendas_foco.{nome}"
+    anims = {f"{an}.quadros": {"loop": True, "animation_length": _fx.CICLO, "bones": quadros},
+             f"{an}.repouso": _fx.animacao({**R, **_fx.espelha_mov(R)}, _fx.REP, .2 if nome != "selo_eclipse" else .1),
+             f"{an}.conjura": _fx.animacao({**K, **_fx.espelha_mov(K)}, _fx.CONJ, .05)}
+    if G: anims[f"{an}.giro"] = _fx.animacao({**G, **_fx.espelha_mov(G)}, _fx.REP, .5)
+    ap = RP / f"animations/fendas_foco_{nome}.animation.json"   # sem indentação: são milhares de quadros-chave
+    ap.parent.mkdir(parents=True, exist_ok=True)
+    ap.write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, separators=(",", ":")) + "\n")
+    ap = RP / f"attachables/{nome}.json"
+    a = json.loads(ap.read_text())
+    d = a["minecraft:attachable"]["description"]
+    d["materials"]["fx"] = "entity_emissive_alpha"
+    d["textures"]["fx"] = f"textures/entity/armas/{nome}_fx"
+    d["geometry"].update(fx=f"geometry.fendas_arma_{nome}_fx", fxc=f"geometry.fendas_arma_{nome}_fxc")
+    d["animations"].update(repouso=f"{an}.repouso", quadros=f"{an}.quadros", conjura=f"{an}.conjura", **({"giro": f"{an}.giro"} if G else {}))
+    d["scripts"]["initialize"] = ["v.fendas_conj = 0.0;"]
+    d["scripts"]["pre_animation"] = CONJURA
+    d["scripts"]["animate"] += ["repouso", "quadros", {"conjura": "v.fendas_conj ?? 0.0"}, *([{"giro": "1.0 - (v.fendas_conj ?? 0.0)"}] if G else [])]
+    d["render_controllers"] = ["controller.render.item_default", "controller.render.fendas_foco_fx", {"controller.render.fendas_foco_fxc": "(v.fendas_conj ?? 0.0) > 0.3"}]
+    grava(ap, a)
 
 
 def pose_foco(A):
@@ -579,15 +650,19 @@ def municao():
         Image.fromarray(im).save(RP / f"textures/items/{n}.png")
 
 
+RC_FOCO = {"format_version": "1.10.0", "render_controllers": {f"controller.render.fendas_foco_{s}": {
+    "geometry": f"Geometry.{s}", "materials": [{"*": "Material.fx"}], "textures": ["Texture.fx"]} for s in ("fx", "fxc")}}
+
+
 def main():
     grava(RP / "render_controllers/fendas_arma.rc.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_arma_glow": {
         "geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.glow"]}}})
+    grava(RP / "render_controllers/fendas_foco.rc.json", RC_FOCO)
     encaixe = {k: primeira(v, a, c, f, DEITA.get(k, 90 - INCLINA)) for k, (a, c, f, v, _) in POSE1.items()}
     grava(RP / "animations/fendas_arma.animation.json", {"format_version": "1.8.0", "animations": {
         **{f"animation.fendas_arma.{nome1(A)}": {"loop": True, "bones": {"mao": {**dict(zip(("position", "rotation"), encaixe[A.get("primeira", "primeira")])), "scale": escala1(A)}}} for A in ARMAS.values() if not A.get("foco")},
         **{k: v for A in ARMAS.values() if A.get("foco") for k, v in pose_foco(A).items()},
         "animation.fendas_arma.foco_lado": FOCO_LADO,
-        **{f"animation.fendas_arma.vivo_{n}": vivo(A) for n, A in ARMAS.items() if vivo(A)},
         **{f"animation.fendas_arma.puxa_{n}": puxa(n) for n in _dis.CORDA}}})
     municao()
     for n, A in ARMAS.items():
