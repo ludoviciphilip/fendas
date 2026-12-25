@@ -155,7 +155,16 @@ def monta(A):
         return hexc("2f2115") if (u + v // 5) % 4 else hexc("261a10")
     c("peito", "body", (-4.35, 12.8, -2.45), (4.35, 21.0, 2.45), tronco)
 
-    c("peito", "body", (-4.35, 20.7, -2.38), (4.35, 24.3, 2.38), rasgado(casca("332418", 19), 3, 21, 2))
+    def cipo(f, u, v, W, H):
+        """renda escura fechada com o cipó em espiral; poucos furos, pequenos"""
+        if f == "down": return None
+        if f == "up": return hexc(CASCA)
+        k = (v + u + (0 if f in ("north", "south") else 4)) % 9
+        if k == 0: return hexc(CASCAC)
+        if k == 1: return hexc(CASCA)
+        if u % 4 == 2 and v % 4 == 2 and 3 < v < H - 3: return None
+        return hexc("564231") if k < 6 else hexc("483626")
+    c("peito", "body", (-4.35, 20.7, -2.38), (4.35, 24.3, 2.38), cipo)
     coracao(A, 19.9, -3.45, .82)
     cadeia(A, "peito", "body", [(-.4, 16.4, -3.2), (-4.6, 12.6, -2.6)], 1.2, raiz, .9, True)
     cadeia(A, "peito", "body", [(-4.2, 17.8, -2.8), (.6, 12.2, -3.2)], .9, raiz2, .9, True)
@@ -168,12 +177,6 @@ def monta(A):
     cadeia(A, "peito", "body", [(-8.0, 26.0, -2.2), (-12.8, 24.4, -2.0)], 1.15, raiz2, .75, True)
     cadeia(A, "peito", "body", [(-3.4, 22.4, 2.8), (-9.8, 28.2, 2.4)], 1.6, raiz, .75, True)
     # cipós que se enrolam no braço, com a pele à mostra
-    def cipo(f, u, v, W, H):
-        if f == "down": return None
-        if f == "up": return hexc(CASCA)
-        k = (v + u + (0 if f in ("north", "south") else 4)) % 10
-        if v < 3 - (u % 2): return hexc(CASCA2)
-        return hexc(CASCAC) if k == 0 else hexc(CASCA) if k == 1 else hexc(CASCA2) if k == 2 else None
     p("peito", "rightArm", (-8.35, 14.0, -2.32), (-3.7, 24.3, 2.32), cipo)
     p("peito", "rightArm", (-8.5, 13.4, -2.45), (-3.72, 14.6, 2.45), raiz2)
 

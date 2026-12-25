@@ -69,9 +69,7 @@ def monta(A):
     gola = desenho(["cpcpcpcpcpcpcpcpcp", "pkpkpkpkpkpkpkpkpk", "  cpcpcpcpcpcpcp  ", "     cpcpcpcp     "], {"c": PC, "p": P, "k": P2})
     c("peito", "body", (-4.7, 22.5, -3.6), (4.7, 24.5, -3.05), por(liso(P2), north=gola))
     c("peito", "body", (-4.6, 23.4, -3.1), (4.6, 24.8, 3.2), pedra(9))
-    c("peito", "body", (-3.6, 16.6, 2.4), (3.6, 23.2, 3.0), por(lavrada(4), south=desenho(
-        ["cccccccccccc", "ckRRkBBkRRkc", "ckRRRkkRRRkc", "ckBkkAAkkBkc", "ckBBkAAkBBkc", "ckkRRkkRRkkc", "ckRRkBBkRRkc", "cccccccccccc"],
-        {"c": PC, "k": CHUMBO, "R": "c42c46", "B": "3b55ac", "A": "d08c2e"})))
+    c("peito", "body", (-3.6, 16.6, 2.4), (3.6, 23.2, 3.0), lavrada(4))
     c("peito", "body", (-4.85, 13.7, -3.45), (4.85, 16.1, 3.3), lavrada(6))
     c("peito", "body", (-1.7, 13.4, -4.1), (1.7, 16.5, -3.4), por(pedra(1), north=desenho(
         ["cccccc", "cppppc", "cpkkpc", "cpkkpc", "cppppc", "cccccc"], {"c": PC, "p": P, "k": VAO})))
@@ -127,6 +125,18 @@ def monta(A):
             c("calca", osso, (x0, y0, z), (x1, y1, z + .45), mundo(x0, x1, y0, y1, estandarte))
     p("calca", "saia_r", (-5.9, 9.6, -3.5), (-3.9, 12.8, 3.2), lavrada(3), [0, 0, -5], [-4.8, 12.8, 0])
     p("calca", "saia_r", (-6.4, 7.0, -3.7), (-4.6, 9.9, 3.3), lavrada(5), [0, 0, -5], [-4.8, 12.8, 0])
+
+    # pano pendurado atrás, do cinto ao manto, terminando em bico
+    def atras(f, x, y):
+        if x is None: return hexc(P2)
+        if f != "south": return hexc(PANO2)
+        baixo = 3.6 + abs(x) * .8
+        if y < baixo: return None
+        if y < baixo + .7 or abs(x) > 2.1: return hexc(PC if y > 8 else P)
+        return hexc(PANO2) if abs(x) > .4 else hexc("2c2a26")
+    for osso, x0, x1, z in (("saia_r", -2.7, .05, 4.25), ("saia_l", -.05, 2.7, 4.28)):
+        for y0, y1 in ((3.4, 6.4), (6.4, 9.6), (9.6, 13.4)):
+            c("calca", osso, (x0, y0, z), (x1, y1, z + .35), mundo(x0, x1, y0, y1, atras))
 
     # ---- botas
     p("bota", "rightLeg", (-4.4, .1, -2.55), (-.35, 5.0, 2.55), couro("33261d"))
