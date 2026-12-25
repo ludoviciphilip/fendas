@@ -9,7 +9,7 @@ import { dealDamage, health, living, log, now } from "../core/util";
 import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
 import { conjuracaoDe, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
 import { paraEfeitos } from "../magia/formas";
-import { SENTENCA_DURA, hinoDe, penaDe, selosTeste, veladoAte } from "../magia/selos";
+import { COLUNA_RAIO, SENTENCA_DURA, colunaEm, hinoDe, penaDe, selosTeste, veladoAte } from "../magia/selos";
 import { palco, wait } from "./sim_poderes_shadar";
 
 const MAGIAS = ["barreira_arcana", "juramento_luz", "coluna_aurora", "sudario_sombra", "hino_guerra", "sentenca", "lamento", "ultimo_canto"];
@@ -75,6 +75,16 @@ async function run() {
       perdeu = await golpe(p, e, 4);
       check("arcana: depois de estourar o golpe passa", perdeu > 0, `${perdeu}`);
 
+      // a que estoura no meio do golpe só deixa passar o que não coube nela
+      await limpa();
+      e = await T.alvo(0, 6);
+      const semNada = await golpe(p, e, 8);
+      T.cura();
+      await lanca("barreira_arcana");
+      escudoDe(p)!.resto = 3;
+      const comResto = await golpe(p, e, 8);
+      check("arcana: estoura no meio e passa só a sobra", !escudoDe(p) && comResto > 0 && Math.abs(semNada - comResto - 3) < 0.3, `sem ${semNada.toFixed(2)}, com 3 de barreira ${comResto.toFixed(2)}`);
+
       // a magia longa sobrevive ao golpe absorvido
       await limpa();
       e = await T.alvo(0, 6);
@@ -101,16 +111,29 @@ async function run() {
       await limpa();
       e = await T.alvo(0, 7);
       const chefe = await T.alvo(1, 7, true);
-      await T.poe(amigo, -1, 7);
-      health(q)!.setCurrentValue(health(q)!.effectiveMax * 0.5);
       await T.olha({ x: C.x, y: C.y, z: C.z + 7 });
       v = vida(e);
-      const vc = vida(chefe), va = vida(q);
-      await lanca("coluna_aurora", 45);
+      const vc = vida(chefe);
+      await lanca("coluna_aurora", 14);
+      const em = colunaEm(p)!;
+      const longeDoOlhar = Math.hypot(em.x - C.x, em.z - (C.z + 7));
+      const onde = () => `coluna ${(em.x - C.x).toFixed(1)},${(em.y - C.y).toFixed(1)},${(em.z - C.z).toFixed(1)} inimigo ${(e.location.x - C.x).toFixed(1)},${(e.location.z - C.z).toFixed(1)}`;
       check("coluna: sustentada", sustentando(p) === "coluna_aurora");
+      check("coluna: pousa onde se olha", longeDoOlhar <= COLUNA_RAIO, onde());
       check("coluna: fere o inimigo", vida(e) < v, `${v} -> ${vida(e)}`);
       check("coluna: fere o chefe", vida(chefe) < vc, `${vc} -> ${vida(chefe)}`);
-      check("coluna: cura o amigo", vida(q) > va, `${va.toFixed(1)} -> ${vida(q).toFixed(1)}`);
+      const depois = vida(e);
+      await wait(30);
+      check("coluna: continua ferindo quem está nela", vida(e) < depois, `${depois} -> ${vida(e)} ${onde()}`);
+      // o amigo entra onde a coluna está; quem conjurou fica fora e mede o que a vida sobe sozinha
+      q.teleport({ x: em.x, y: em.y, z: em.z }, { keepVelocity: false });
+      await wait(2);
+      for (const x of [p, q]) health(x)!.setCurrentValue(health(x)!.effectiveMax * 0.5);
+      const [va, vp] = [vida(q), vida(p)];
+      await wait(45);
+      const [ganho, fora] = [vida(q) - va, vida(p) - vp];
+      const afastado = Math.hypot(q.location.x - em.x, q.location.z - em.z);
+      check("coluna: cura o amigo", afastado <= COLUNA_RAIO && ganho > fora + 0.5, `dentro +${ganho.toFixed(2)}, fora +${fora.toFixed(2)}, a ${afastado.toFixed(1)} do centro; ${onde()}`);
       getRT(p).cd.delete("coluna_aurora");
       castSelected(p);
       await wait(4);
