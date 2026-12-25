@@ -30,7 +30,7 @@ async function run() {
     const eraE = JSON.stringify(getData(p).equip ?? []), eraL = JSON.stringify(getData(p).learned ?? []);
     for (const nome of Object.keys(DOMINIOS)) {
       magiasDeTeste(p, nome);
-      if (JSON.stringify(getData(p).equip) !== JSON.stringify(DOMINIOS[nome])) check(`magias de teste: ${nome} na memória`, false, JSON.stringify(getData(p).equip));
+      if (JSON.stringify(getData(p).equip) !== JSON.stringify([...new Set([...DOMINIOS[nome], ...DOMINIOS.barreiras])])) check(`magias de teste: ${nome} na memória`, false, JSON.stringify(getData(p).equip));
     }
     const focos = [...Array(inv.size).keys()].map((i) => inv.getItem(i)?.typeId).filter((t) => t === "fendas:cajado_aprendiz" || t === "fendas:selo_sagrado").length;
     check("magias de teste: um cajado e um selo, sem repetir", focos === 2, `${focos}`);
