@@ -19,7 +19,7 @@ export const SINAL_DE: Record<string, Sinal> = {
   jato_dagua: "agua", bolha: "agua", chuva_mansa: "agua",
   ponte_mana: "realidade", mao_mana: "realidade", flutuar: "realidade", voar: "realidade", orbe: "realidade", teleporte: "realidade", explosao_arcana: "realidade",
   lanca_solar: "luz", espelho_luz: "luz", farol: "luz", julgamento: "luz", fogo_juizo: "luz", punho_fe: "luz",
-  garra_sombra: "sombra", manto_sombra: "sombra", poco_sombra: "sombra",
+  garra_sombra: "sombra", manto_sombra: "sombra", poco_sombra: "sombra", lua_viuva: "sombra",
   luz: "bencao", escudo_fe: "bencao", bencao_forca: "bencao", bencao_amparo: "bencao", bencao_vigilia: "bencao",
   maldicao: "maldicao", maldicao_peso: "maldicao", maldicao_silencio: "maldicao", maldicao_elo: "maldicao",
   dreno: "necromancia", erguer_ossos: "necromancia", osso_guardiao: "necromancia", ultimo_suspiro: "necromancia",

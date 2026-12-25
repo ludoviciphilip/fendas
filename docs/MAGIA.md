@@ -264,6 +264,9 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - Necrótico = Trevas no mod. Só com as quatro peças. Números iniciais, a ajustar no jogo: +20% de Trevas e de Sagrado, 30% menos dano
   Sagrado recebido, 20 s de efeito, 60 s de descanso. A meia mana com pouca vida continua.
 
+Feito na 0.15.15 (`magia/lua_viuva.ts`, `scripts/gen_lua.py`, `fendas:simluaviuva`): 70 de mana, canto de força suprema, 20 s, descanso de 60 s.
+Nenhum golpe de inimigo carrega tipo de dano, então a resistência a Sagrado só vale hoje contra outros jogadores (PvP).
+
 ## Bardos (aprovados pelo Luis em 25/12; versão 0.15.15)
 - Palavras dele: "Implementar magias e equipamentos para bardos também é muito legal! Eles causam mais dano de trovão porque é o equivalente ao
   som, a explosão e a contato. Com bastante controle de grupo e ataque em área".

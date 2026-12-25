@@ -18,6 +18,12 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## 0.15.15: Lua da Viúva
+- [ ] Quatro peças da Viúva da Lua + cajado ou selo: a magia aparece na lista? Some ao tirar uma peça?
+- [ ] A lua fica bonita atrás do ombro, acompanha sem atraso e não atrapalha a câmera?
+- [ ] 70 de mana, canto de 3 s, 20 s de efeito e 60 s de descanso: está justo?
+- [ ] Dá para notar trevas e sagrado mais fortes? O minguar no fim avisa a tempo?
+
 ## 0.15.14: vassouras
 - [ ] Montar, subir, descer e virar respondem bem? No controle também?
 - [ ] Velocidade boa ou exagerada? Gasto de mana justo?

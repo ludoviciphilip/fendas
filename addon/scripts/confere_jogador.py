@@ -14,6 +14,7 @@ usados = {next(iter(r)) if isinstance(r, dict) else r for r in D["render_control
 for p in ("elmo", "peito", "calca", "bota"):
     if f"controller.render.fendas_arm_{p}" not in usados: erros.append(f"jogador não desenha a peça {p}")
 if "controller.render.fendas_cabelo" not in usados: erros.append("jogador não desenha o cabelo")
+if "controller.render.fendas_lua" not in usados: erros.append("jogador não desenha a Lua da Viúva")
 for r in sorted(u for u in usados if "fendas" in u):
     if r not in rcs: erros.append(f"falta {r}"); continue
     t = json.dumps(rcs[r])
