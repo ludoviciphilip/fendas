@@ -423,6 +423,13 @@ export function startEnsino() {
     }
   });
 
+  // o baú da Tempestade não se quebra: sem ele, ninguém mais a receberia
+  world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+    const b = ev.block;
+    if (b.typeId !== "minecraft:chest" || !isOverworld(b.dimension)) return;
+    if (academias().map(bauDoFundo).some((q) => q.x === b.location.x && q.y === b.location.y && q.z === b.location.z)) ev.cancel = true;
+  });
+
   // prova: só a magia de quem faz a prova fere os ecos; o golpe final desfaz o eco sem XP nem item
   hurtHooks.push((ev) => {
     const e = ev.hurtEntity;
