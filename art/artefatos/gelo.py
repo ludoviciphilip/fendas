@@ -80,9 +80,9 @@ def repouso():
 C = np.array((0.0, 26.0, 0.0))   # centro da lua
 RO = 20.0                         # raio de fora
 # braços: ângulo da junta, ângulo da ponta, largura de cada trecho (da junta à ponta) e camadas da seção de cada um
-LARGS = (9.0, 8.0, 6.3, 4.5, 3.0, 1.9, 1.1)
-CAMADAS = (3, 3, 3, 2, 2, 1, 1)
-BRACOS = {"lua_sup": (-2, 126), "lua_inf": (-36, -166)}
+LARGS = (10.0, 9.6, 8.6, 7.0, 5.0, 3.0, 1.2)
+CAMADAS = (3, 3, 3, 3, 2, 2, 1)
+BRACOS = {"lua_sup": (-2, 108), "lua_inf": (-36, -154)}
 
 
 def _ponto(ang, r, z=0.0, c=C):
@@ -148,7 +148,7 @@ def _lascas(m, osso, angulos):
     for n, ang in enumerate(angulos):
         w = _largura(osso, ang); k = .6 + .4 * w / 9
         base = _ponto(ang, _fora(w) - 1.2); ponta = _ponto(ang + sentido * (11 + 2 * (n % 2)) * k, _fora(w) + 1.15 * k)
-        m.barra(osso, base, ponta, 2.5 * k, 1.3 * k + .15 * (n % 2), _farpa)
+        m.barra(osso, base, ponta, 3.4 * k, 1.3 * k + .15 * (n % 2), _farpa)
 
 
 def _pingentes(m, osso, ang, dentro, grupo):
@@ -177,10 +177,10 @@ def ataque():
     m.osso("lua_inf", "lua", _ponto(-32, RO - 3))
     _braco(m, "lua_sup")
     _braco(m, "lua_inf")
-    _lascas(m, "lua_sup", (14, 40, 66))
-    _lascas(m, "lua_inf", (-48, -74, -100))
-    _pingentes(m, "lua_sup", 104, True, ((-.6, 5.8, .3), (.6, 2.4, -.4)))
-    _pingentes(m, "lua_sup", 74, True, ((-1.1, 3.8, -.5), (0, 7.0, .4), (1.1, 2.2, -.2)))
+    _lascas(m, "lua_sup", (22, 52))
+    _lascas(m, "lua_inf", (-62, -94))
+    _pingentes(m, "lua_sup", 92, True, ((-.6, 5.8, .3), (.6, 2.4, -.4)))
+    _pingentes(m, "lua_sup", 66, True, ((-1.1, 3.8, -.5), (0, 7.0, .4), (1.1, 2.2, -.2)))
     _pingentes(m, "lua_inf", -70, False, ((-.6, 4.4, .5), (.6, 1.9, -.4)))
     _pingentes(m, "lua_inf", -98, False, ((-1.1, 2.6, -.5), (0, 6.4, .4), (1.1, 3.8, -.3)))
     _pingentes(m, "lua_inf", -134, False, ((-.5, 4.4, .3), (.7, 2.2, -.3)))
