@@ -61,6 +61,7 @@ async function run() {
     };
     inv.clearAll();
     for (const v of VASSOURAS) inv.addItem(makeVassoura(v.tipo)!);
+    p.selectedSlotIndex = 8; // o que o teste põe na mão não pode apagar uma vassoura: sem o item o voo acaba
     const itens = () => VASSOURAS.every((v) => Array.from({ length: inv.size }, (_, i) => inv.getItem(i)?.typeId).includes(v.item));
 
     // ---- surgir, montar, uma por jogador, guardar ----
@@ -121,6 +122,17 @@ async function run() {
       await wait(10);
       check("desce sem dano e a vassoura some", !voo() && living(p) && health(p)!.currentValue >= vida, `${vida} → ${health(p)!.currentValue}`);
       check("a proteção acaba no chão", !vassouraTeste.semQueda.has(p.id));
+    }
+    // decolando em ticks pares e ímpares: as conferências valem sempre
+    for (const resto of [0, 1]) {
+      await pronto();
+      while (system.currentTick % 2 !== resto) await wait(1);
+      usaVassoura(p, bruxa.item);
+      await wait(2);
+      leva(8);
+      const m0 = mana();
+      await wait(40);
+      check(`a mana desce decolando em tick ${resto ? "ímpar" : "par"}`, !!voo() && mana() < m0, `${m0.toFixed(1)} → ${mana().toFixed(1)}`);
     }
     await pronto();
     getRT(p).mp = cheia() * 0.05;

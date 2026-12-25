@@ -28,6 +28,8 @@ interface Voo {
   v: Vassoura;
   estado: "voa" | "pousa" | "derruba";
   desde: number;
+  /** ticks contados pelo próprio laço: pela diferença de relógio, quem decolava num tick ímpar nunca caía nas conferências */
+  idade: number;
   /** motivo de estar sem subida: mana (até o chão), altura ou golpe antiaéreo */
   sem?: "mana" | "alto" | "peso";
   avisou: boolean;
@@ -123,7 +125,7 @@ export function decola(p: Player, v: Vassoura): boolean {
     return false;
   }
   const t = now();
-  voos.set(p.id, { p, e, v, estado: "voa", desde: t, avisou: false, outono: v.tipo === "viva", poupado: -99, derrubaEm: 0, ultimo: { ...p.location }, fora: { ...p.location }, yaw: p.getRotation().y, curva: 0, presa: 0 });
+  voos.set(p.id, { p, e, v, estado: "voa", desde: t, idade: 0, avisou: false, outono: v.tipo === "viva", poupado: -99, derrubaEm: 0, ultimo: { ...p.location }, fora: { ...p.location }, yaw: p.getRotation().y, curva: 0, presa: 0 });
   semQueda.delete(p.id);
   getRT(p).voando = true;
   p.addTag(TAG);
@@ -252,7 +254,7 @@ function passo(V: Voo, t: number) {
     return;
   }
   if (t - V.desde >= 10 && !sentado(V)) return guarda(p.id); // desceu
-  const idade = t - V.desde;
+  const idade = (V.idade += PASSO);
   const q = V.e.location;
 
   // chefe: desmonta do lado de fora
