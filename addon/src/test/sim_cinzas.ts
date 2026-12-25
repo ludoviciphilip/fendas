@@ -1,16 +1,18 @@
 /** Cinzas da 0.13.32: cada uma faz o que a descrição promete. scriptevent fendas:simcinzas */
 import { Entity, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { castSelected, enemiesAlong, rayReach } from "../classes/abilities";
+import { castSelected, enemiesAlong, rayReach, unlockedAbilities } from "../classes/abilities";
 import { cinzas4Teste } from "../classes/cinzas4";
-import { SKILLS, engrave } from "../build/memory";
+import { chao } from "../classes/golpe_util";
+import { estaConjurando } from "../magia/conjuracao";
+import { SKILLS, canUse, engrave } from "../build/memory";
 import { lastAct } from "../combat/anim";
 import { getMarks } from "../combat/combat";
 import { dispara, tiroTeste } from "../combat/distancia";
 import { getRT, maxSt, setClass } from "../combat/state";
 import { TIROS, maoQuente } from "../combat/tiro_dados";
 import { getData } from "../core/data";
-import { dealDamage, distXZ, health, log } from "../core/util";
+import { dealDamage, distXZ, health, living, log, playersNear } from "../core/util";
 import { couracaDe } from "../realm/faixas";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -68,6 +70,9 @@ async function run() {
         let alto = 0, vfxs = 0, perto = 99, junto = 99;
         const alvo0 = L[0] ? { ...L[0].location } : undefined;
         castSelected(p);
+        // recusada, a técnica só avisa na tela: sem isto o teste não diz por quê
+        if (!r.cd.has(id)) log("[simcinzas] não saiu:", id, `lista ${unlockedAbilities(p).map((a) => a.id).join(",")} requisito "${canUse(p, id).why}" mão ${eq.getEquipment(EquipmentSlot.Mainhand)?.typeId} st ${r.st.toFixed(0)}/${maxSt(d)} conjurando ${estaConjurando(p)} viva ${living(p)}`);
+        else if (id === "estandarte") log("[simcinzas] estandarte saiu:", `eu ${JSON.stringify(p.location)} chão ${JSON.stringify(chao(dim, p.location))}`);
         for (let i = 0; i < ticks; i++) {
           await wait(1);
           for (const e of L) if (e.isValid) alto = Math.max(alto, e.location.y - Y);
@@ -221,6 +226,7 @@ async function run() {
         cinzas4Teste.guarda.clear();
         x = await usa("estandarte", H, [[0, 3]], 14);
         const zona = await levou(x.L[0]);
+        log("[simcinzas] estandarte guarda:", JSON.stringify([...(cinzas4Teste.guarda.get(p.id) ?? [])]), "agora", system.currentTick, "bandeiras", dim.getEntities({ type: "fendas:vfx_estandarte" }).length, "efeitos", dim.getEntities({ families: ["fendas_vfx"] }).length, "por perto", playersNear(dim, p.location, 6).length);
         p.teleport({ x: X + 0.5, y: Y, z: Z + 10 });
         await wait(16);
         const fora = await levou(x.L[0]);
