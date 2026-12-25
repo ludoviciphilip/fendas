@@ -1,4 +1,6 @@
 /** Técnicas das luvas e o Soco a Vapor: cada uma faz o que a descrição promete. scriptevent fendas:simluvas */
+import { rumo } from "../classes/golpe_util";
+import { lockTarget } from "../combat/lockon";
 import { capTeste } from "../boss/capitao";
 import { Entity, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
@@ -284,7 +286,12 @@ async function run() {
       {
         const L = await arma("soco_vapor", PISTAO, [[0, 3.5], [1.6, 5.8], [0, 9.5], [0, -3]]);
         const passos: string[] = [];
-        const x = await usa("soco_vapor", L, 40, (k) => k % 2 === 0 && passos.push((p.location.z - Z + 6).toFixed(2)));
+        const x = await usa("soco_vapor", L, 40, (k) => {
+          if (k % 2 === 0) passos.push((p.location.z - Z + 6).toFixed(2));
+          if (k < 18 || k > 23) return;
+          const m = rumo(p);
+          log("[simluvas] vapor, escolha:", `k ${k} alvo ${L.findIndex((e) => e.id === m.alvo?.id)} (${m.alvo?.typeId ?? "nenhum"}) trava ${L.findIndex((e) => e.id === lockTarget(p)?.id)} dir ${m.dir.x.toFixed(2)},${m.dir.z.toFixed(2)}`, L.map((e) => (e.isValid ? `${(e.location.x - p.location.x).toFixed(1)},${(e.location.y - p.location.y).toFixed(1)},${(e.location.z - p.location.z).toFixed(1)}` : "-")).join(" | "));
+        });
         log("[simluvas] coice, z por passo:", passos.join(" "));
         check("vapor: o principal leva tudo, os outros 60%", x.foi[0] > 20 && Math.abs(x.foi[1] / x.foi[0] - 0.6) < 0.08, x.foi.map((v) => v.toFixed(1)).join("/"));
         check("vapor: cone de 7 blocos, só à frente", x.foi[2] === 0 && x.foi[3] === 0, x.foi.map((v) => v.toFixed(1)).join("/"));
