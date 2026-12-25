@@ -2,7 +2,7 @@
 
 ## O Emblema e o Diário
 
-Ao entrar no mundo você recebe dois itens que não se perdem, nem na morte:
+Ao entrar no mundo você recebe três itens. Nada se perde ao morrer: o inventário inteiro fica com você.
 
 <div class="inline-row">
 <div class="ic"><img src="assets/icons/emblema.png" alt="Emblema do Andarilho"><span>Emblema</span></div>

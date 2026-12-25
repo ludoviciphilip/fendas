@@ -326,8 +326,8 @@ def artefatos() -> list[dict]:
 
 def vassouras() -> tuple[list[dict], dict]:
     t = read(SRC / "magia" / "vassouras_dados.ts")
-    lista = [{"id": f"fendas:item_vassoura_{tp}", "tipo": tp, "nome": n, "preco": int(p), "traco": d}
-             for tp, n, p, d in re.findall(r'v\("(\w+)", "([^"]+)", (\d+), "([^"]+)"\)', t)]
+    lista = [{"id": f"fendas:item_vassoura_{tp}", "tipo": tp, "nome": n, "preco": int(p), "nivel": int(nv), "traco": d}
+             for tp, n, p, nv, d in re.findall(r'v\("(\w+)", "([^"]+)", (\d+), (\d+), "([^"]+)"\)', t)]
     m = achar(r"export const VOO = \{(.*?)\n\};", t, "números do voo")
     voo = {k: float(v) for k, v in re.findall(r"^  (\w+): ([\d.]+),", m.group(1) if m else "", re.M)}
     return lista, voo
@@ -564,6 +564,7 @@ def pagina_receitas(j: Jogo) -> str:
     catal = bloco(["cajado_aprendiz", "selo_sagrado", "varinha_aprendiz"])
     pocoes = bloco([i for i in R if i.startswith("pocao_")])
     tiro = bloco(["arco_curto", "arco_longo", "pistola", "mosquete", "bacamarte", "repetidor", "rifle_bobina", "bala_chumbo", "celula_raio"])
+    transporte = bloco(["item_vassoura_bruxa"])
     resto = sorted(i for i in R if i not in usadas)
     blocos = bloco(resto)
     for i in resto:
@@ -576,10 +577,11 @@ def pagina_receitas(j: Jogo) -> str:
     return f"""<h1>Receitas e como conseguir</h1>
 <p>Os itens básicos do Fendas são feitos na bancada. São <strong>{len(R)} receitas</strong>. O que não tem receita está na
 tabela <a href="#como-conseguir">Como conseguir</a>. Nas grades, itens do Minecraft aparecem pelo nome.</p>
-{chips([("essenciais", "Essenciais"), ("catalisadores", "Catalisadores"), ("pocoes", "Poções"), ("armas", "Armas"), ("netherite", "Netherite"), ("tiro", "Tiro e munição"), ("blocos", "Blocos"), ("como-conseguir", "Como conseguir")])}
+{chips([("essenciais", "Essenciais"), ("catalisadores", "Catalisadores"), ("transporte", "Transporte"), ("pocoes", "Poções"), ("armas", "Armas"), ("netherite", "Netherite"), ("tiro", "Tiro e munição"), ("blocos", "Blocos"), ("como-conseguir", "Como conseguir")])}
 <h2 id="essenciais">Itens essenciais</h2>{essenciais}
 <h2 id="catalisadores">Catalisadores básicos</h2>
 <p>Só os três básicos têm receita. Os outros estão em <a href="catalisadores.html">Catalisadores e vassouras</a>.</p>{catal}
+<h2 id="transporte">Transporte</h2><p>As outras vassouras estão em <a href="catalisadores.html#vassouras">Vassouras</a>.</p>{transporte}
 <h2 id="pocoes">Poções</h2><p>O efeito de cada uma está em <a href="catalisadores.html#pocoes">Poções</a>.</p>{pocoes}
 <h2 id="armas">Armas, por material</h2>
 <p>O desenho é o mesmo em todos os materiais. No lugar de <strong>Material</strong>, use um destes:</p>
@@ -614,7 +616,7 @@ def como_conseguir(j: Jogo) -> str:
     grupo("Varinhas", [(v["id"], merc(v["id"]) + (f". De graça na primeira vitória contra {chefe(v['chefe'])}" if v["chefe"] else "") if merc(v["id"]) else "Sem origem conhecida")
                        for v in j.varinhas if v["id"] not in pronto])
     grupo("Artefatos flutuantes", [(a["id"], f"Primeira vitória contra {chefe(a['chefe'])}, ou Mercador: {a['preco']} Penas Celestes") for a in j.artefatos])
-    grupo("Vassouras", [(v["id"], f"Mercador: {v['preco']} Penas Celestes, a partir do nível {int(j.voo.get('nivel', 0))}") for v in j.vassouras])
+    grupo("Vassouras", [(v["id"], f"Mercador: {v['preco']} Penas Celestes, a partir do nível {v['nivel']}") for v in j.vassouras if v["id"] not in pronto])
     grupo("Armas especiais", [(i, f"Recompensa de {chefe(c)}") for i, c in sorted(j.especiais.items(), key=lambda a: (a[1], a[0]))])
     grupo("Materiais de chefe", [(m, f"{chefe(v['chefe'])}: {j.arm['vitoria']} por vitória, para cada jogador por perto") for m, v in j.arm["mats"].items()])
     grupo("Itens de aventura", [
@@ -780,6 +782,7 @@ def pagina_catalisadores(j: Jogo) -> str:
 
     at = read(SRC / "magia" / "artefatos.ts")
     n = {k: float(v) for k, v in re.findall(r"^(?:export )?const (\w+) = ([\d.]+);", at, re.M)}
+    F = {k: float(v) for k, v in re.findall(r"(\w+): ([\d.]+)", achar(r"export const FORTE = \{(.*?)\};", at, "ataque forte do artefato").group(1))}
     efeito_el = {"fogo": "Fogo", "gelo": "Gelo", "raio": "Raio", "sombra": "Sombra"}
     arte = "".join(
         f'<article class="card"><h3>{esc(a["nome"])}</h3>{j.conceito(f"artefatos/artefato_{a["el"]}_1.webp", a["nome"] + ": desenho")}'
@@ -789,7 +792,7 @@ def pagina_catalisadores(j: Jogo) -> str:
     V = j.voo
     vass = "".join(
         f'<article class="card"><h3>{esc(v["nome"])}</h3>{j.conceito("varinhas_vassouras/vassoura_" + v["tipo"] + "_1.webp", v["nome"] + ": desenho")}'
-        f'<p>{esc(v["traco"])}</p><p>Mercador: {v["preco"]} Penas Celestes.</p></article>' for v in j.vassouras)
+        f'<p>{esc(v["traco"])}</p><p>Mercador: {v["preco"]} Penas Celestes{", nível " + str(v["nivel"]) if v["nivel"] > 1 else ""}.</p></article>' for v in j.vassouras)
 
     pt = read(SRC / "magia" / "pocoes.ts")
     intervalo = dict(re.findall(r"(\w+): (\d+)", achar(r"export const INTERVALO.*?\{(.*?)\}", pt, "intervalo das poções").group(1)))
@@ -810,10 +813,13 @@ Com uma varinha na mão principal, é ela que lança, mesmo que a outra mão ten
 <h2 id="artefatos">Artefatos flutuantes</h2>
 <p>Vão na <strong>mão secundária</strong>, com cajado ou varinha na principal, e flutuam em volta de você. Dão um ataque básico no
 botão de atacar: de longe sai um projétil do elemento; com um inimigo perto, o artefato toma a forma de um golpe.
-O projétil gasta {num(n.get("MANA_TIRO", 0))} de mana e o golpe de perto, {num(n.get("MANA_FORMA", 0))}.</p>
+Quando acertam, o projétil devolve {num(n.get("MANA_TIRO", 0))} de mana e o golpe de perto, {num(n.get("MANA_FORMA", 0))}.</p>
+<p><strong>Ataque forte:</strong> Agachar + atacar. Depois de {seg(F["preparo"])} de preparo, a forma nasce grande em cima do alvo, perto ou longe, e fere
+quem estiver em volta. Gasta {num(F["mana"])} de mana. Esquivar no preparo desiste do golpe sem gastar mana.</p>
 <div class="grid">{arte}</div>
 <h2 id="vassouras">Vassouras voadoras</h2>
-<p>Use a vassoura para montar e use de novo para guardar. Pedem nível {int(V["nivel"])}. Voar gasta {num(V["consumo"])} de mana por segundo;
+<p>Use a vassoura para montar e use de novo para guardar. A <strong>Remendada</strong> é a de quem está começando: feita na
+<a href="receitas.html#transporte">bancada</a>, sem nível mínimo. Voar gasta {num(V["consumo"])} de mana por segundo, e com a Remendada {num(round(V["consumo"] * V["remendada"], 1))};
 parada no ar gasta metade, e no chão não gasta. Para decolar é preciso ter {round(V["minimo"] * 100)}% da mana, os pés no chão,
 espaço acima e {seg(V["semCombate"])} sem lutar.</p>
 <ul>
@@ -1093,7 +1099,7 @@ def bloco_combinadas() -> str:
 
 
 CSS = """
-.receitas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin:1rem 0}
+.receitas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:1rem;margin:1rem 0}
 .craft{margin:0}
 .craft h3{margin:.1rem 0 .7rem}
 .bancada{display:flex;align-items:center;gap:.6rem}

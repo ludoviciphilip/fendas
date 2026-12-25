@@ -995,7 +995,7 @@ def({
 def({
   id: "fogo_juizo",
   name: "Fogo do Juízo",
-  desc: "Feixe sustentado por 1,5 s na direção do alvo (cancela se você se mover). Dano por tick.",
+  desc: "Feixe sustentado por 1,5 s na direção do alvo (cancela se você se mover). Fere sem parar enquanto dura.",
   mp: 40,
   cd: 320,
   cast: (p) => {
@@ -1121,7 +1121,7 @@ def({
 def({
   id: "laco_espinhos",
   name: "Laço de Espinhos",
-  desc: "Prende um inimigo com espinhos vivos por 3 s (root + 2 de dano/s).",
+  desc: "Prende um inimigo com espinhos vivos por 3 s e causa 2 de dano por segundo.",
   mp: 20,
   cd: 400,
   racial: true,

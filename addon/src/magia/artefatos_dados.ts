@@ -23,7 +23,7 @@ export const PRECO_ARTEFATO = 45;
 export const ARTEFATOS: Artefato[] = [
   { id: "fendas:artefato_fogo", n: 1, el: "fogo", nome: "Braseiro da Serpente", chefe: "verme_dunas", chefeNome: "Verme das Dunas", lore: "A brasa nunca apagou. A serpente nunca dormiu." },
   { id: "fendas:artefato_gelo", n: 2, el: "gelo", nome: "Lágrima da Lua Partida", chefe: "guardiao_gelo", chefeNome: "Guardião de Gelo", lore: "A lua perdeu um pedaço, e ele ainda chora frio." },
-  { id: "fendas:artefato_raio", n: 3, el: "raio", nome: "Coração da Tempestade", chefe: "zefira", chefeNome: "Zéfira", lore: "Bate fora do peito, no compasso dos trovões." },
+  { id: "fendas:artefato_raio", n: 3, el: "raio", nome: "Coração do Trovão", chefe: "zefira", chefeNome: "Zéfira", lore: "Bate fora do peito, no compasso dos trovões." },
   { id: "fendas:artefato_sombra", n: 4, el: "sombra", nome: "Olho do Abismo", chefe: "cleriga_corrompida", chefeNome: "Clériga Corrompida", lore: "Ele pisca quando você não está olhando." },
 ];
 export const artefatoDe = (id: string | undefined) => ARTEFATOS.find((a) => a.id === id);

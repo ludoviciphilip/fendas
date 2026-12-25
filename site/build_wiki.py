@@ -1212,11 +1212,13 @@ def build_pages(ctx):
 
     # ---- Origens ----
     origins = ctx["origins"]
+    km = re.search(r"KIT_QUANTOS[^=]*= \{(.*?)\}", read(ADDON / "src" / "build" / "memory.ts") or "", re.S)
+    quantos = {k: int(n) for k, n in re.findall(r'"([\w:]+)": (\d+)', km.group(1) if km else "")}
     o_cards = []
     for o in origins:
         attrs = ", ".join(f"{ATTR_NAMES.get(k,k)} +{v}" for k, v in o["attrs"].items())
         ab_list = "".join(f"<li><strong>{html.escape(j.hab[a['id']]['name'])}</strong>: {html.escape(j.hab[a['id']]['desc'])}</li>" for a in o["abilities"] if a["id"] in j.hab)
-        kit = ", ".join(j.chip(k) for k in o["kit"]) or "—"
+        kit = ", ".join(j.chip(k) + (f" ×{quantos[k]}" if quantos.get(k, 1) > 1 else "") for k in o["kit"]) or "—"
         o_cards.append(f"""<div class="card"><h3>{html.escape(o['name'])} <span class="badge">{o['role']}</span></h3>
 <p><em>{html.escape(o['fantasy'])}</em></p>
 <p>Atributos iniciais: {attrs}</p>
