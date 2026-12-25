@@ -18,6 +18,14 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## 0.15.20: Bruxa, penas e mira
+- [ ] Maldição em grupo e Fogos-Fátuos (1ª pessoa, contra zumbis): dano, voo suave, tamanho.
+- [ ] Mira pelo olhar em 1ª pessoa: troca quando deve? Troca sem querer?
+- [ ] Ritmo das penas no mundo comum.
+
+## 0.15.19: Centelha do Aprendiz
+- [ ] Tiro, pulso, acompanhar o corpo, 1ª pessoa, uso com selo.
+
 ## 0.15.18: vassouras mais cedo
 Pedido: "uma forma de transporte para magos/bruxos/feiticeiros mais iniciantes que ainda não tenham o voo".
 - [ ] Fazer a Remendada na bancada com um personagem novo e viajar com ela: a mana dura o bastante?
