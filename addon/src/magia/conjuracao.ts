@@ -14,7 +14,9 @@ import { playAct as anim } from "../combat/anim";
 import { aimDir } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { flash, lightNear } from "../core/light";
-import { COL, RGBA, add, basisFromYaw, fx, living, log, mul, now, sound, up } from "../core/util";
+import { COL, RGBA, fx, living, log, now, sound } from "../core/util";
+import { maoDe, segue, tira } from "./efeitos";
+import { juntaSinal, sinalDe, soltaSinal } from "./sinais";
 
 export const RITUAL = 9; // ticks do ritual padrão
 export interface Conjuracao {
@@ -23,12 +25,10 @@ export interface Conjuracao {
   cor?: RGBA;
   som?: string;
   tom?: number;
-  /** círculo aos pés: só o ritual antigo usa */
-  circulo?: boolean;
   /** um golpe de 25% da vida desfaz a conjuração */
   interrompe?: boolean;
 }
-const PADRAO: Required<Conjuracao> = { tempo: RITUAL, gesto: "channel", cor: COL.arcano, som: "mob.evocation_illager.prepare_attack", tom: 1.5, circulo: true, interrompe: false };
+const PADRAO: Required<Conjuracao> = { tempo: RITUAL, gesto: "channel", cor: COL.arcano, som: "mob.evocation_illager.prepare_attack", tom: 1.5, interrompe: false };
 const CORES: Record<string, RGBA> = {
   orbe: COL.arcano,
   luz: COL.sagrado,
@@ -54,45 +54,28 @@ const PROPRIAS = new Map<string, Conjuracao>();
 export const defineConjuracao = (id: string, c: Conjuracao) => void PROPRIAS.set(id, c);
 export function conjuracaoDe(id: string): Required<Conjuracao> {
   const c = PROPRIAS.get(id);
-  return c ? { ...PADRAO, circulo: false, cor: CORES[id] ?? PADRAO.cor, ...c } : { ...PADRAO, cor: CORES[id] ?? PADRAO.cor };
+  return c ? { ...PADRAO, cor: CORES[id] ?? PADRAO.cor, ...c } : { ...PADRAO, cor: CORES[id] ?? PADRAO.cor };
 }
 
 // ---------------- ritual ----------------
-function maoDe(p: Player) {
-  const { fwd, right } = basisFromYaw(p.getRotation().y);
-  const l = p.location;
-  return { x: l.x + right.x * 0.25 + fwd.x * 0.55, y: l.y + 1.25, z: l.z + right.z * 0.25 + fwd.z * 0.55 };
-}
-function comeco(p: Player, c: Required<Conjuracao>, vivo: () => boolean) {
-  const dim = p.dimension;
+function comeco(p: Player, id: string, c: Required<Conjuracao>, vivo: () => boolean): () => void {
   const col = c.cor;
   anim(p, c.gesto);
-  if (c.circulo) {
-    fx(dim, "fendas:circle", up(p.location, 0.06), { color: col, radius: 3.2, life: 1.1 });
-    fx(dim, "fendas:runes", up(p.location, 0.1), { color: col, radius: 1.3, count: 10 });
-  }
-  fx(dim, "fendas:spiral", p.location, { color: col, radius: 0.9, count: c.circulo ? 24 : 12, speed: 2.4 });
-  fx(dim, "fendas:converge", maoDe(p), { color: col, radius: 1.7, life: c.tempo / 20, count: 70 });
+  const sinal = juntaSinal(p.dimension, maoDe(p), aimDir(p), sinalDe(id));
+  const tirar = segue(sinal, () => (p.isValid && vivo() ? maoDe(p) : undefined), c.tempo + 2);
+  fx(p.dimension, "fendas:converge", maoDe(p), { color: col, radius: 0.8, life: c.tempo / 20, count: 14 });
   for (let k = 0; k < c.tempo; k += 2)
     system.runTimeout(() => {
       if (!p.isValid || !vivo()) return;
-      const h = maoDe(p);
-      const f = (k / c.tempo) * RITUAL;
-      fx(p.dimension, "fendas:glow", h, { color: [col[0], col[1], col[2], 0.7], size: 0.4 + f * 0.09, life: 0.12 });
-      fx(p.dimension, "fendas:glow", h, { color: [1, 1, 1, 0.8], size: 0.15 + f * 0.03, life: 0.1 });
-      lightNear(p.dimension, h, Math.round(6 + f), 3);
+      lightNear(p.dimension, maoDe(p), Math.round(6 + (k / c.tempo) * 8), 3);
     }, k);
-  sound(dim, c.som, p.location, 0.5, c.tom);
+  sound(p.dimension, c.som, p.location, 0.5, c.tom);
+  return tirar;
 }
-function solta(p: Player, col: RGBA) {
-  const dim = p.dimension;
-  const dir = aimDir(p);
-  const at = add(p.getHeadLocation(), add(mul(dir, 1.1), { x: 0, y: -0.25, z: 0 }));
-  fx(dim, "fendas:sigil", at, { color: col, dir, radius: 1.5, life: 0.5 });
-  fx(dim, "fendas:glow", at, { color: [1, 1, 1, 0.9], size: 1.2, life: 0.08 });
-  fx(dim, "fendas:glow", at, { color: [col[0], col[1], col[2], 0.7], size: 2, life: 0.2 });
-  fx(dim, "fendas:burst", at, { color: col, count: 16, speed: 4, size: 0.08 });
-  flash(dim, at, 15, 4);
+function solta(p: Player, id: string) {
+  const at = maoDe(p);
+  soltaSinal(p.dimension, at, aimDir(p), sinalDe(id));
+  flash(p.dimension, at, 15, 4);
 }
 
 interface Andamento {
@@ -109,12 +92,13 @@ export function conjura(p: Player, id: string, soltar: () => void, falhou: () =>
   const eu: Andamento = { id, interrompe: c.interrompe };
   const chave = p.id;
   conjurando.set(chave, eu);
-  comeco(p, c, () => conjurando.get(chave) === eu && !eu.cancelada);
+  const tirar = comeco(p, id, c, () => conjurando.get(chave) === eu && !eu.cancelada);
   system.runTimeout(() => {
     conjurando.delete(chave);
+    tirar();
     if (!p.isValid) return;
     if (eu.cancelada || !living(p)) return falhou();
-    solta(p, c.cor);
+    solta(p, id);
     soltar();
   }, c.tempo);
 }

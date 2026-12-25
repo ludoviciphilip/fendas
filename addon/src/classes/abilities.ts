@@ -37,6 +37,8 @@ import { flash, lightAt } from "../core/light";
 import { conjura, conjuracaoDe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
 import { congela, startEstados } from "../magia/estados";
 import { toca } from "../magia/formas";
+import { aponta, liga, move, segue, solto, tira } from "../magia/efeitos";
+import { soltaSinal } from "../magia/sinais";
 import { startTemporarios } from "../magia/temporarios";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
@@ -108,6 +110,8 @@ export function rotateY(v: Vector3, deg: number): Vector3 {
 }
 /** v0.11: Marca do Destino (encantamento) — próximo dano de habilidade no alvo marcado ganha +25% e consome a marca */
 const fateMarks = new Map<string, number>();
+/** tira o desenho da marca quando ela é consumida */
+const agulhas = new Map<string, () => void>();
 /** hook de teste: alvo tem a Marca do Destino ativa agora? (fendas:sim novas) */
 export function isFated(e: Entity): boolean {
   const until = fateMarks.get(e.id);
@@ -139,13 +143,6 @@ export function afterSpell(p: Player) {
     fx(p.dimension, "fendas:orb", { x: p.location.x + Math.cos(a) * 0.8, y: p.location.y + 1.2, z: p.location.z + Math.sin(a) * 0.8 }, { color: COL.sobrecarga, size: 0.2, life: 0.5 });
   }
 }
-/** círculo mágico + runas aos pés (assinatura visual de conjuração) */
-function castCircle(p: Player, color: [number, number, number, number?], radius = 1.6) {
-  const dim = p.dimension;
-  fx(dim, "fendas:circle", up(p.location, 0.05), { color, radius: radius * 2, life: 0.9 });
-  fx(dim, "fendas:runes", up(p.location, 0.1), { color, radius, count: 8 });
-}
-
 // ---------- zonas (Bosque Vivo) ----------
 interface Zone {
   dim: Dimension;
@@ -194,7 +191,6 @@ def({
   cd: 30,
   cast: (p) => {
     anim(p, "cast_forward");
-    castCircle(p, COL.arcano, 1.2);
     const d = getData(p);
     const head = p.getHeadLocation();
     const dir = aimDir(p);
@@ -202,6 +198,8 @@ def({
     const color = crit ? COL.sobrecarga : COL.arcano;
     const dmg = SKILLS.orbe.base * P() * mult;
     const dim = p.dimension;
+    // o astrolábio acompanha o projétil, que persegue o alvo
+    let astro: Entity | undefined;
     launch({
       dim,
       pos: add(head, mul(dir, 0.9)),
@@ -211,20 +209,18 @@ def({
       radius: 0.6,
       particle: "",
       trail: (pos, age) => {
-        fx(dim, "fendas:glow", pos, { color: [color[0], color[1], color[2], 0.55], size: 1.3 + 0.15 * Math.sin(age * 0.8), life: 0.1 });
+        if (!astro) astro = solto(dim, "mg_orbe", pos);
+        move(astro, pos);
         lightAt(dim, pos, 12, 3);
-        fx(dim, "fendas:orb", pos, { color, size: 0.45 + 0.06 * Math.sin(age), life: 0.1 });
-        const oa = age * 0.9;
-        fx(dim, "fendas:twinkle", add(pos, { x: Math.cos(oa) * 0.45, y: Math.sin(oa * 1.3) * 0.3, z: Math.sin(oa) * 0.45 }), { color: COL.arcanoClaro, size: 0.16, life: 0.25 });
-        fx(dim, "fendas:mote", pos, { color: COL.arcanoClaro, count: 2, speed: 0.4, size: 0.09 });
-        if (age % 3 === 0) fx(dim, "fendas:runes", pos, { color, radius: 0.35, count: 1, size: 0.14 });
+        if (age % 2 === 0) fx(dim, "fendas:mote", pos, { color, count: 2, speed: 0.4, size: 0.09 });
       },
       hits: "inimigos",
       homing: 0.12,
       onHit: (pos) => {
-        fx(dim, "fendas:burst", pos, { color, count: 40, speed: 6 });
-        fx(dim, "fendas:ring", pos, { color: COL.arcanoClaro, radius: 3, count: 36 });
-        fx(dim, "fendas:orb", pos, { color: COL.branco, size: 1.6, life: 0.12 });
+        tira(astro);
+        // o estouro cobre os 3 blocos que ferem
+        solto(dim, "mg_estouro_mana", pos, 2.6);
+        fx(dim, "fendas:burst", pos, { color, count: 12, speed: 6 });
         flash(dim, pos, 15, 6);
         sound(dim, "random.explode", pos, 0.35, 1.7);
         sound(dim, "mob.allay.item_given", pos, 1, 0.6);
@@ -250,13 +246,16 @@ def({
     const d = getData(p);
     const dim = p.dimension;
     const amt = SKILLS.luz.base * P();
-    castCircle(p, COL.sagrado, 3);
-    fx(dim, "fendas:ring", up(p.location, 0.2), { color: COL.sagrado, radius: 6, count: 70, size: 0.25 });
+    let asas = 0;
     for (const a of playersNear(dim, p.location, 6)) {
       heal(a, amt);
       a.removeEffect("poison");
       a.removeEffect("wither");
-      fx(dim, "fendas:column", a.location, { color: COL.sagrado, radius: 0.6, count: 26, speed: 3 });
+      // no máximo três desenhos por lançamento (Switch 2); os outros ficam só com o brilho
+      if (asas++ < 3) {
+        const asa = solto(dim, "mg_cura", a.location);
+        segue(asa, () => (a.isValid ? a.location : undefined), 24);
+      }
       const al = { ...a.location };
       system.runTimeout(() => fx(dim, "fendas:mote", up(al, 2.2), { color: COL.branco, count: 8, speed: 0.6, size: 0.15 }), 6);
     }
@@ -349,7 +348,7 @@ def({
     anim(p, "slam");
     const dim = p.dimension;
     zones.push({ dim, c: { ...p.location }, r: 5, until: now() + 160, owner: p.id });
-    fx(dim, "fendas:circle", up(p.location, 0.05), { color: COL.natureza, radius: 10, life: 1.4 });
+    aponta(dim, "mg_bosque", p.location, { x: 0, y: 0, z: 1 });
     fx(dim, "fendas:leaves", up(p.location, 1), { color: COL.natureza, count: 30, radius: 2, speed: 2 });
     sound(dim, "block.azalea_leaves.place", p.location, 1, 0.8);
     sound(dim, "mob.allay.idle_holding", p.location, 1, 0.7);
@@ -408,8 +407,8 @@ def({
     m.cursedBy = p.id;
     t.addEffect("wither", 160, { amplifier: 0 });
     line(dim, "fendas:mote", p.getHeadLocation(), up(t.location, 1), 0.6, { color: COL.maldicao, size: 0.1, life: 0.5, speed: 0.1 });
-    fx(dim, "fendas:wisp", up(t.location, 1), { color: COL.maldicao, count: 6, radius: 0.6 });
-    fx(dim, "fendas:runes", up(t.location, 0.2), { color: COL.sombra, radius: 1, count: 6 });
+    const coroa = solto(dim, "mg_maldito", up(t.getHeadLocation(), 0.1));
+    segue(coroa, () => (alive(t) ? up(t.getHeadLocation(), 0.1) : undefined), 22);
     sound(dim, "mob.wither.ambient", t.location, 0.4, 1.5);
     afterSpell(p);
     return true;
@@ -434,38 +433,15 @@ def({
     const reach = rayReach(p, head, dir, 16);
     for (const e of enemiesAlong(dim, head, dir, reach, 1.2)) {
       toca(p, e, { dominio: "raio", dano: dmg });
-      fx(dim, "fendas:burst", up(e.location, 1), { color, count: 18, speed: 4 });
     }
-    // v0.6: raio em camadas — núcleo branco, halo saturado, zigue-zague elétrico e galhos
-    const start = add(head, mul(dir, 0.8));
+    // o eixo sai um pouco abaixo do olho, para não cobrir a mira
+    const start = add(head, add(mul(dir, 0.8), { x: 0, y: -0.35, z: 0 }));
     const end = add(head, mul(dir, reach));
-    for (let s = 0.8; s < reach; s += 0.9) {
-      const at = add(head, mul(dir, s + 0.45));
-      fx(dim, "fendas:streak", at, { color: [1, 1, 1, 1], dir, radius: 1.3, size: crit ? 0.16 : 0.11, life: 0.28 });
-      fx(dim, "fendas:streak", at, { color: [color[0], color[1], color[2], 0.7], dir, radius: 1.4, size: crit ? 0.6 : 0.42, life: 0.36 });
-    }
-    let prev = start;
-    for (let s = 1.5; s < reach; s += 1.1) {
-      const jitter = { x: (Math.random() - 0.5) * 0.7, y: (Math.random() - 0.5) * 0.7, z: (Math.random() - 0.5) * 0.7 };
-      const cur = add(add(head, mul(dir, s)), jitter);
-      const seg = sub(cur, prev);
-      const sl = Math.hypot(seg.x, seg.y, seg.z) || 1;
-      fx(dim, "fendas:streak", add(prev, mul(seg, 0.5)), { color, dir: mul(seg, 1 / sl), radius: sl, size: 0.09, life: 0.2 });
-      if (Math.random() < 0.35) {
-        // galho
-        const bd = norm(add(dir, { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.3) * 1.4, z: (Math.random() - 0.5) * 1.6 }));
-        fx(dim, "fendas:streak", add(cur, mul(bd, 0.5)), { color, dir: bd, radius: 1, size: 0.06, life: 0.18 });
-      }
-      if (Math.random() < 0.5) fx(dim, "fendas:bolt", cur, { color, count: 1, size: 0.3 });
-      prev = cur;
-    }
-    fx(dim, "fendas:glow", start, { color: [color[0], color[1], color[2], 0.8], size: 1.4, life: 0.18 });
-    fx(dim, "fendas:glow", end, { color: [1, 1, 1, 0.9], size: 1.2, life: 0.1 });
+    liga(dim, "mg_lanca_raio", start, end);
+    soltaSinal(dim, end, dir, "raio", 2);
     for (let s = 1.5; s < reach; s += 3) flash(dim, add(head, mul(dir, s)), 15, 4);
     flash(dim, end, 15, 6);
-    fx(dim, "fendas:glow", end, { color: [color[0], color[1], color[2], 0.7], size: 2.4, life: 0.25 });
-    fx(dim, "fendas:burst", end, { color, count: 26, speed: 6, size: 0.1 });
-    fx(dim, "fendas:ring", end, { color, radius: 2, count: 24 });
+    fx(dim, "fendas:burst", end, { color, count: 12, speed: 6, size: 0.1 });
     sound(dim, "ambient.weather.lightning.impact", p.location, 0.3, crit ? 0.8 : 1.6);
     afterSpell(p);
     return true;
@@ -648,6 +624,9 @@ def({
     const dir = aimDir(p);
     const { mult } = overchargeMult(p);
     const dmg = SKILLS.lanca_gelo.base * P() * mult;
+    const boca = add(head, mul(dir, 0.9));
+    aponta(dim, "mg_lanca_gelo", boca, dir, rayReach(p, boca, dir, 48));
+    let marcas = 0;
     launch({
       dim,
       pos: add(head, mul(dir, 0.9)),
@@ -658,16 +637,12 @@ def({
       particle: "",
       pierce: true,
       trail: (pos, age) => {
-        fx(dim, "fendas:streak", pos, { color: [0.85, 0.97, 1, 1], dir, radius: 1.4, size: 0.14, life: 0.18 });
-        fx(dim, "fendas:streak", pos, { color: [0.5, 0.8, 1, 0.6], dir, radius: 1.6, size: 0.42, life: 0.22 });
-        if (age % 2 === 0) fx(dim, "fendas:mist", pos, { color: [0.75, 0.92, 1, 0.35], size: 0.35, speed: 0.2, life: 0.7 });
         if (age % 3 === 0) fx(dim, "fendas:flakes", pos, { color: COL.gelo, count: 1, size: 0.1, speed: 0.3 });
         lightAt(dim, pos, 8, 2);
       },
       hits: "inimigos",
       onHit: (pos, t) => {
-        fx(dim, "fendas:shards", pos, { color: COL.gelo, count: 14, speed: 4, radius: 0.3 });
-        fx(dim, "fendas:mist", pos, { color: [0.75, 0.92, 1, 0.5], size: 0.7, speed: 0.5, life: 1 });
+        if (marcas++ < 2) solto(dim, t ? "mg_cristais" : "mg_estilhaca", t ? t.location : pos);
         if (t) {
           // antes do golpe: se ele congelar, a paralisia fica por cima
           t.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
@@ -697,12 +672,11 @@ def({
     if (dist < 1) return false;
     const from = { ...p.location };
     const to = { x: from.x + flat.x * dist, y: from.y + 0.05, z: from.z + flat.z * dist };
-    fx(dim, "fendas:converge", up(from, 1), { color: COL.arcano, radius: 1.2, life: 0.2, count: 50 });
-    fx(dim, "fendas:sigil", up(from, 1), { color: COL.arcano, dir: flat, radius: 1.6, life: 0.4 });
+    solto(dim, "mg_portal", from, undefined, flat);
     line(dim, "fendas:twinkle", up(from, 1), up(to, 1), 0.6, { color: COL.arcanoClaro, size: 0.15, life: 0.35 });
     p.teleport(to, { keepVelocity: false });
-    fx(dim, "fendas:burst", up(to, 1), { color: COL.arcano, count: 20, speed: 3, size: 0.08 });
-    fx(dim, "fendas:glow", up(to, 1), { color: [0.55, 0.45, 1, 0.6], size: 2, life: 0.2 });
+    // atrás de quem chega: em cima da pessoa o desenho tamparia a tela
+    solto(dim, "mg_portal", sub(to, mul(flat, 0.9)), undefined, flat);
     flash(dim, up(to, 1), 12, 3);
     sound(dim, "mob.endermen.portal", to, 0.6, 1.3);
     afterSpell(p);
@@ -722,29 +696,22 @@ def({
     const c = targetPoint(p, 30);
     const { mult } = overchargeMult(p);
     const dmg = SKILLS.meteoro.base * P() * mult;
-    telegraph(dim, c, 4, COL.fogo, 30);
+    solto(dim, "fenda_terra", c, 2);
     const start = { x: c.x - 7, y: c.y + 20, z: c.z - 7 };
     const steps = 30;
-    for (let k = 0; k <= steps; k++)
+    // a rocha é levada pelo próprio cliente e chega junto com o dano
+    const queda = sub(add(c, { x: 0, y: 0.5, z: 0 }), start);
+    aponta(dim, "mg_meteoro", start, norm(queda), Math.hypot(queda.x, queda.y, queda.z));
+    for (let k = 0; k <= steps; k += 3)
       system.runTimeout(() => {
-        const f = k / steps;
-        const pos = { x: start.x + (c.x - start.x) * f, y: start.y + (c.y + 0.5 - start.y) * f, z: start.z + (c.z - start.z) * f };
-        const dv = norm(sub(c, start));
-        fx(dim, "fendas:glow", pos, { color: [1, 0.55, 0.15, 0.8], size: 2.2, life: 0.1 });
-        fx(dim, "fendas:orb", pos, { color: [1, 0.85, 0.5, 1], size: 1, life: 0.1 });
-        fx(dim, "fendas:flame", pos, { color: [1, 0.45, 0.1, 1], size: 0.9, life: 0.5, speed: 0.6, radius: 0.4 });
-        fx(dim, "fendas:streak", sub(pos, mul(dv, 1.2)), { color: [1, 0.5, 0.15, 0.8], dir: dv, radius: 3, size: 0.6, life: 0.2 });
-        if (k % 2 === 0) fx(dim, "fendas:smoke", pos, { color: [0.2, 0.15, 0.12, 0.7], count: 2, size: 0.7, radius: 0.3 });
-        lightAt(dim, pos, 14, 2);
+        const pos = add(start, mul(queda, k / steps));
+        fx(dim, "fendas:smoke", pos, { color: [0.2, 0.15, 0.12, 0.7], count: 1, size: 0.6, radius: 0.3 });
+        lightAt(dim, pos, 14, 4);
       }, k);
     system.runTimeout(() => {
-      fx(dim, "fendas:glow", up(c, 1), { color: [1, 1, 1, 1], size: 5, life: 0.12 });
-      fx(dim, "fendas:glow", up(c, 1), { color: [1, 0.5, 0.1, 0.8], size: 9, life: 0.35 });
-      fx(dim, "fendas:burst", up(c, 1), { color: COL.fogo, count: 60, speed: 9, size: 0.14 });
-      fx(dim, "fendas:ring", up(c, 0.2), { color: COL.fogo, radius: 5, count: 70, size: 0.35 });
-      fx(dim, "fendas:embers", up(c, 0.5), { count: 40, radius: 2 });
-      for (let j = 0; j < 10; j++) fx(dim, "fendas:flame", { x: c.x + (Math.random() - 0.5) * 6, y: c.y + 0.2, z: c.z + (Math.random() - 0.5) * 6 }, { color: [1, 0.45, 0.1, 1], size: 0.8, life: 0.8, speed: 0.8 });
-      fx(dim, "fendas:smoke", up(c, 1), { color: [0.25, 0.2, 0.18, 0.8], count: 20, radius: 2, size: 1.2, speed: 1.5 });
+      solto(dim, "mg_erupcao", c, 1.15);
+      solto(dim, "explosao", up(c, 1), 2);
+      fx(dim, "fendas:embers", up(c, 0.5), { count: 20, radius: 2 });
       for (let k = 0; k < 4; k++) system.runTimeout(() => flash(dim, up(c, 1.5), k % 2 ? 8 : 15, 3), k * 3);
       for (const e of enemiesNear(dim, c, 4.5)) {
         const f = 1 - Math.min(0.6, Math.hypot(e.location.x - c.x, e.location.z - c.z) / 8);
@@ -777,16 +744,10 @@ def({
     const t = eyeRay(p, 22);
     const c = t ? { ...t.location } : targetPoint(p, 22);
     const dmg = SKILLS.julgamento.base * P();
-    fx(dim, "fendas:circle", up(c, 0.06), { color: COL.sagrado, radius: 3.2, life: 0.9 });
-    telegraph(dim, c, 1.5, COL.sagrado, 12);
+    solto(dim, "mg_julgamento", c);
     system.runTimeout(() => {
-      for (let y = 0; y < 14; y += 0.8) {
-        fx(dim, "fendas:streak", { x: c.x, y: c.y + y, z: c.z }, { color: [1, 1, 0.9, 1], dir: { x: 0, y: -1, z: 0 }, radius: 1.2, size: 0.35, life: 0.35 });
-        fx(dim, "fendas:streak", { x: c.x, y: c.y + y, z: c.z }, { color: [1, 0.85, 0.35, 0.6], dir: { x: 0, y: -1, z: 0 }, radius: 1.4, size: 1.3, life: 0.45 });
-      }
-      fx(dim, "fendas:column", c, { color: COL.sagrado, radius: 1.2, count: 40, speed: 4 });
-      fx(dim, "fendas:glow", up(c, 1), { color: [1, 1, 1, 1], size: 3, life: 0.12 });
-      fx(dim, "fendas:ring", up(c, 0.2), { color: COL.sagrado, radius: 2.5, count: 36 });
+      solto(dim, "pilar_ouro", c);
+      soltaSinal(dim, up(c, 1), { x: 0, y: 0, z: 1 }, "luz", 3);
       fx(dim, "fendas:twinkle", up(c, 1), { color: [1, 0.95, 0.7, 1], size: 0.3, life: 0.6, radius: 1.2 });
       flash(dim, up(c, 1), 15, 6);
       for (const e of enemiesNear(dim, c, 2)) {
@@ -812,17 +773,12 @@ def({
   cast: (p) => {
     anim(p, "cast_raise");
     const dim = p.dimension;
+    let escudos = 0;
     for (const a of playersNear(dim, p.location, 8)) {
       a.addEffect("absorption", 300, { amplifier: 1, showParticles: false });
       a.addEffect("resistance", 120, { amplifier: 0, showParticles: false });
-      fx(dim, "fendas:column", a.location, { color: COL.sagrado, radius: 0.7, count: 20, speed: 2.5 });
-      for (let k = 0; k < 16; k++) {
-        const ang = (k / 16) * Math.PI * 2;
-        fx(dim, "fendas:twinkle", { x: a.location.x + Math.cos(ang) * 0.9, y: a.location.y + 0.2 + (k % 4) * 0.5, z: a.location.z + Math.sin(ang) * 0.9 }, { color: [1, 0.9, 0.5, 1], size: 0.22, life: 0.8 });
-      }
-      fx(dim, "fendas:glow", up(a.location, 1), { color: [1, 0.85, 0.4, 0.5], size: 2.4, life: 0.4 });
+      if (escudos++ < 3) segue(solto(dim, "mg_egide", a.location), () => (a.isValid ? a.location : undefined), 30);
     }
-    fx(dim, "fendas:ring", up(p.location, 0.2), { color: COL.sagrado, radius: 8, count: 60 });
     flash(dim, up(p.location, 1.5), 13, 5);
     sound(dim, "beacon.power", p.location, 1, 1.4);
     return true;
@@ -853,12 +809,8 @@ def({
         const seg = sub(to, from);
         const L = Math.hypot(seg.x, seg.y, seg.z) || 1;
         const dv = mul(seg, 1 / L);
-        for (let s = 0.5; s < L; s += 0.9) {
-          const w = Math.sin(s * 2 + k) * 0.15;
-          fx(dim, "fendas:streak", add(add(from, mul(dv, s)), { x: 0, y: w, z: 0 }), { color: [0.9, 0.15, 0.3, 1], dir: dv, radius: 1, size: 0.12, life: 0.22 });
-        }
-        fx(dim, "fendas:wisp", from, { color: [0.85, 0.2, 0.35, 1], count: 2, size: 0.2, radius: 0.3 });
-        fx(dim, "fendas:glow", to, { color: [0.9, 0.2, 0.35, 0.6], size: 0.8, life: 0.15 });
+        liga(dim, "mg_dreno", from, add(from, mul(dv, L)));
+        if (k === 0) soltaSinal(dim, from, dv, "necromancia", 2.4);
         if (dealDamage(t, dmg, p, "magic", "trevas")) heal(p, dmg * 0.5);
         sound(dim, "mob.vex.hurt", t.location, 0.3, 0.6);
       }, k * 4);
@@ -879,24 +831,14 @@ def({
     const c = targetPoint(p, 26);
     const { mult } = overchargeMult(p);
     const dmg = SKILLS.tempestade.base * P() * mult;
-    fx(dim, "fendas:circle", up(c, 0.06), { color: COL.raio, radius: 8, life: 3.2 });
-    fx(dim, "fendas:smoke", { ...c, y: c.y + 12 }, { color: [0.2, 0.22, 0.3, 0.8], count: 30, radius: 4, size: 2, speed: 0.4 });
+    aponta(dim, "mg_nuvem_raio", { ...c, y: c.y + 12.6 }, { x: 0, y: 0, z: 1 });
     for (let k = 0; k < 10; k++)
       system.runTimeout(() => {
         const a = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random()) * 4;
         const at = { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r };
-        let prev = { ...at, y: at.y + 13 };
-        for (let y = 12; y >= 0; y -= 1.3) {
-          const cur = { x: at.x + (Math.random() - 0.5) * 0.8, y: at.y + y, z: at.z + (Math.random() - 0.5) * 0.8 };
-          const seg = sub(cur, prev);
-          const sl = Math.hypot(seg.x, seg.y, seg.z) || 1;
-          fx(dim, "fendas:streak", add(prev, mul(seg, 0.5)), { color: [0.9, 0.97, 1, 1], dir: mul(seg, 1 / sl), radius: sl, size: 0.12, life: 0.2 });
-          fx(dim, "fendas:streak", add(prev, mul(seg, 0.5)), { color: [0.45, 0.8, 1, 0.6], dir: mul(seg, 1 / sl), radius: sl, size: 0.45, life: 0.25 });
-          prev = cur;
-        }
+        solto(dim, "relampago", at, 1.15);
         fx(dim, "fendas:burst", up(at, 0.3), { color: COL.raio, count: 16, speed: 5, size: 0.08 });
-        fx(dim, "fendas:ring", up(at, 0.1), { color: COL.raio, radius: 1.5, count: 16 });
         flash(dim, up(at, 1), 15, 3);
         for (const e of enemiesNear(dim, at, 1.6)) toca(p, e, { dominio: "raio", dano: dmg });
         sound(dim, "ambient.weather.lightning.impact", at, 0.4, 1.3);
@@ -916,17 +858,13 @@ def({
     const dim = p.dimension;
     const { mult } = overchargeMult(p);
     const dmg = SKILLS.explosao_arcana.base * P() * mult;
-    fx(dim, "fendas:converge", up(p.location, 1), { color: COL.arcano, radius: 4, life: 0.4, count: 90, size: 0.09 });
-    fx(dim, "fendas:circle", up(p.location, 0.06), { color: COL.arcano, radius: 6, life: 0.8 });
+    fx(dim, "fendas:converge", up(p.location, 1), { color: COL.arcano, radius: 4, life: 0.4, count: 30, size: 0.09 });
     system.runTimeout(() => {
       if (!p.isValid) return;
       const c = p.location;
       anim(p, "roar");
-      fx(dim, "fendas:glow", up(c, 1), { color: [1, 1, 1, 1], size: 4, life: 0.1 });
-      fx(dim, "fendas:glow", up(c, 1), { color: [0.55, 0.45, 1, 0.7], size: 8, life: 0.3 });
-      for (const r of [2, 3.5, 5]) system.runTimeout(() => fx(dim, "fendas:ring", up(c, 0.8), { color: r > 3 ? COL.arcanoClaro : COL.arcano, radius: r, count: 50, size: 0.3 }), Math.round(r / 2));
-      fx(dim, "fendas:burst", up(c, 1), { color: COL.arcano, count: 50, speed: 8, size: 0.12 });
-      fx(dim, "fendas:runes", up(c, 0.2), { color: COL.arcano, radius: 3, count: 14 });
+      solto(dim, "mg_nova", c);
+      fx(dim, "fendas:burst", up(c, 1), { color: COL.arcano, count: 16, speed: 8, size: 0.12 });
       flash(dim, up(c, 1), 15, 5);
       for (const e of enemiesNear(dim, c, 5)) {
         dealDamage(e, dmg, p, "magic", "arcano");
@@ -1025,9 +963,11 @@ def({
     const startLoc = { ...p.location };
     sound(dim, "beacon.activate", p.location, 0.6, 1.2);
     let k = 0;
+    let raio: Entity | undefined;
     const iv = system.runInterval(() => {
       k += 2;
       if (k > 30 || !p.isValid || distXZ(p.location, startLoc) > 0.7 || Math.abs(p.location.y - startLoc.y) > 0.7) {
+        tira(raio);
         system.clearRun(iv);
         return;
       }
@@ -1035,15 +975,17 @@ def({
       const dir = aimDir(p);
       const reach = rayReach(p, head, dir, 10);
       const end = add(head, mul(dir, reach));
-      const mid = add(head, mul(dir, reach / 2));
-      fx(dim, "fendas:beam", mid, { color: [1, 1, 0.9, 1], dir, radius: reach, size: 0.1, life: 0.14 });
-      fx(dim, "fendas:beam", mid, { color: COL.sagrado, dir, radius: reach, size: 0.32, life: 0.16 });
+      const boca = add(head, add(mul(dir, 0.6), { x: 0, y: -0.45, z: 0 }));
+      const vai = sub(end, boca);
+      const longe = Math.hypot(vai.x, vai.y, vai.z);
+      if (!raio) raio = aponta(dim, "mg_juizo", boca, vai, longe);
+      else move(raio, boca, vai, longe);
       if (k % 4 === 0) fx(dim, "fendas:embers", add(head, mul(dir, reach * Math.random())), { count: 2, radius: 0.3 });
       lightAt(dim, end, 12, 2);
       if (k % 10 === 0)
         for (const e of enemiesAlong(dim, head, dir, reach, 0.9)) {
           dealDamage(e, dmg, p, "magic", "fogo");
-          fx(dim, "fendas:burst", up(e.location, 1), { color: COL.sagrado, count: 14, speed: 3 });
+          soltaSinal(dim, up(e.location, 1), dir, "luz", 1.5);
         }
       sound(dim, "ambient.weather.thunder", p.location, 0.15, 1.9);
     }, 2);
@@ -1066,8 +1008,9 @@ def({
     anim(p, "cast_forward");
     const dim = p.dimension;
     fateMarks.set(t.id, now() + 200);
-    fx(dim, "fendas:runes", up(t.location, 2.1), { color: COL.arcano, radius: 0.4, count: 6 });
-    fx(dim, "fendas:glow", up(t.location, 1.8), { color: COL.sagrado, size: 0.5, life: 0.3 });
+    agulhas.get(t.id)?.();
+    const em = () => up(t.getHeadLocation(), 0.35);
+    agulhas.set(t.id, segue(solto(dim, "mg_marca", em()), () => (alive(t) && isFated(t) ? em() : undefined), 200));
     sound(dim, "random.orb", t.location, 0.6, 1.6);
     afterSpell(p);
     return true;
@@ -1092,8 +1035,7 @@ def({
     dealDamage(t, dmg, p, "magic", "sagrado");
     heal(p, dmg * 0.3);
     const hit = up(t.location, 1);
-    fx(dim, "fendas:orb", hit, { color: COL.sagrado, size: 1.3, life: 0.1 });
-    fx(dim, "fendas:ring", hit, { color: COL.sagrado, radius: 2, count: 28 });
+    solto(dim, "mg_punho", hit, 1.2, norm(sub(t.location, p.location)));
     line(dim, "fendas:twinkle", hit, up(p.location, 1), 0.5, { color: COL.sagrado, size: 0.18, life: 0.4 });
     sound(dim, "random.orb", hit, 1, 1.1);
     sound(dim, "mob.irongolem.hit", hit, 1, 0.9);
@@ -1428,6 +1370,9 @@ export function startAbilities() {
     if (until === undefined) return;
     if (now() < until) ev.damage *= 1.25;
     fateMarks.delete(id);
+    const agulha = agulhas.get(id);
+    agulhas.delete(id);
+    if (agulha) system.run(agulha); // no beforeEvent não se mexe no mundo
   });
 
   // zonas do druida
@@ -1440,7 +1385,6 @@ export function startAbilities() {
         continue;
       }
       try {
-        fx(z.dim, "fendas:circle", up(z.c, 0.05), { color: COL.natureza, radius: z.r * 2, life: 1.05 });
         fx(z.dim, "fendas:leaves", up(z.c, 2), { color: COL.natureza, count: 6, radius: z.r * 0.7, speed: 0.5 });
         fx(z.dim, "fendas:mote", up(z.c, 0.5), { color: COL.natureza, count: 10, speed: 1 });
         for (const a of playersNear(z.dim, z.c, z.r)) a.addEffect("regeneration", 40, { amplifier: 1, showParticles: false });
@@ -1467,9 +1411,8 @@ export function startAbilities() {
     } catch {
       return;
     }
-    fx(dim, "fendas:wisp", up(loc, 1), { color: COL.maldicao, count: 10, radius: 0.8 });
-    fx(dim, "fendas:burst", up(loc, 1), { color: COL.sombra, count: 30, speed: 5 });
-    fx(dim, "fendas:ring", up(loc, 0.3), { color: COL.maldicao, radius: 3, count: 30 });
+    soltaSinal(dim, up(loc, 1), { x: 0, y: 0, z: 1 }, "maldicao", 4);
+    fx(dim, "fendas:burst", up(loc, 1), { color: COL.sombra, count: 14, speed: 5 });
     for (const o of enemiesNear(dim, loc, 3)) if (alive(o)) dealDamage(o, 4, owner);
     if (owner) getRT(owner).mp = Math.min(maxMp(getData(owner)), getRT(owner).mp + 5);
   });

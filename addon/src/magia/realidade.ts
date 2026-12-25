@@ -20,6 +20,8 @@ import { formaDe } from "../races/formas";
 import { chefe, cruzaNevoa } from "../races/poderes_shadar";
 import { ehForte } from "../realm/faixas";
 import { Fim, encerra, sustenta, sustentaTeste, sustentando } from "./sustenta";
+import { aponta, maoDe, move, solto, tira } from "./efeitos";
+import { sinalDe, soltaSinal } from "./sinais";
 
 const MANA: RGBA = [0.45, 0.85, 1, 1];
 const CLARO: RGBA = [0.85, 0.97, 1, 1];
@@ -131,6 +133,10 @@ interface Ponte {
   cels: Cel[];
   /** quando começa a se desfazer (só depois de solta) */
   some?: number;
+  /** quando outra placa nova pode brilhar (poucos efeitos ao mesmo tempo) */
+  brilha?: number;
+  /** blocos já desfeitos */
+  quebrados?: number;
 }
 const pontes = new Map<string, Ponte>();
 const desfazendo: Ponte[] = [];
@@ -193,6 +199,10 @@ function poeBlocos(P: Ponte, novos: { x: number; y: number; z: number; alto: num
       vivos.add(c.k);
       b.setPermutation(BlockPermutation.resolve(PLACA, { "fendas:alto": c.alto }));
       P.cels.push(c);
+      if (now() >= (P.brilha ?? 0)) {
+        P.brilha = now() + 6;
+        solto(P.dim, "mg_placa", { x: c.x + 0.5, y: piso(c), z: c.z + 0.5 });
+      }
     } catch (e) {
       vivos.delete(c.k);
       registro().delete(c.k);
@@ -280,7 +290,7 @@ system.runInterval(() => {
     const P = desfazendo[i];
     if (now() < P.some!) continue;
     const c = P.cels[0];
-    fx(P.dim, "fendas:shards", centro(c), { color: MANA, count: 5, speed: 1, size: 0.1 });
+    if ((P.quebrados = (P.quebrados ?? 0) + 1) % 2) solto(P.dim, "mg_placa_quebra", { x: c.x + 0.5, y: piso(c), z: c.z + 0.5 });
     remove(P, 0);
     mudou = true;
     if (!P.cels.length) desfazendo.splice(i, 1);
@@ -326,6 +336,7 @@ function ponte(p: Player): boolean {
   });
   pontes.set(p.id, P);
   playAct(p, "cast_raise");
+  soltaSinal(p.dimension, maoDe(p), p.getViewDirection(), sinalDe("ponte_mana"));
   sound(p.dimension, "block.amethyst_block.chime", p.location, 1, 0.8);
   p.onScreenDisplay.setActionBar("§bPonte: ande; o olhar sobe e desce. §7Quanto maior, mais mana. Use de novo para soltar.");
   return true;
@@ -356,6 +367,8 @@ interface Mao {
   g?: Guardado;
   /** quando o forte se solta */
   ate?: number;
+  /** as mãos de mana desenhadas em volta */
+  halo?: Entity;
   poder: number;
 }
 const maos = new Map<string, Mao>();
@@ -431,7 +444,7 @@ function poeBloco(g: Guardado, c: Vector3): boolean {
     poeGuardado({ ...g, para: [c.x, c.y, c.z] });
     b.setPermutation(BlockPermutation.resolve(g.t, g.s));
     tiraGuardado(g.id);
-    fx(dim, "fendas:burst", centro(c), { color: MANA, count: 12, speed: 2, size: 0.08 });
+    solto(dim, "mg_placa", { x: c.x + 0.5, y: c.y + 1, z: c.z + 0.5 });
     sound(dim, "use.stone", centro(c), 0.8, 1.2);
     return true;
   } catch (e) {
@@ -558,9 +571,10 @@ function seguraPasso(p: Player, m: Mao, passou: number) {
       }
     }
   }
+  const meio = up(e.location, m.tipo === "bloco" ? 0.5 : 0.9);
+  if (!m.halo?.isValid) m.halo = solto(e.dimension, "mg_mao", meio);
+  move(m.halo, meio, v);
   if (passou % 3 === 0) {
-    const meio = up(e.location, m.tipo === "bloco" ? 0.5 : 0.9);
-    fx(e.dimension, "fendas:mote", meio, { color: MANA, count: 5, radius: 0.8, speed: 0.3 });
     const mao = up(p.location, 1.2);
     for (const k of [0.25, 0.5, 0.75]) fx(p.dimension, "fendas:mote", add(mao, mul(sub(meio, mao), k)), { color: CLARO, size: 0.08, life: 0.15, speed: 0 });
   }
@@ -571,7 +585,9 @@ function solta(id: string, lanca?: Vector3) {
   const m = maos.get(id);
   if (!m) return;
   maos.delete(id);
+  tira(m.halo);
   tenta("soltar", () => {
+    if (m.e.isValid) solto(m.e.dimension, "mg_estouro_mana", up(m.e.location, m.tipo === "bloco" ? 0.5 : 1));
     if (lanca && m.e.isValid) {
       if (m.tipo === "jogador") pousa(m.e);
       m.e.clearVelocity();
@@ -602,7 +618,7 @@ function impacto(v: Voo, onde: Vector3) {
       v.pegos.add(o.id);
       dealDamage(o, dano, dono, "magic", "arcano");
     }
-  fx(dim, "fendas:burst", up(onde, 0.4), { color: MANA, count: 24, speed: 4 });
+  solto(dim, "mg_estouro_mana", up(onde, 0.6), 1.6);
   sound(dim, "random.explode", onde, 0.3, 1.8);
 }
 function voaBloco(id: string, vel: Vector3) {
@@ -703,6 +719,7 @@ function mao(p: Player): boolean {
   });
   maos.set(p.id, preso);
   playAct(p, "cast_raise");
+  soltaSinal(p.dimension, maoDe(p), p.getViewDirection(), sinalDe("mao_mana"));
   sound(p.dimension, "block.amethyst_block.resonate", p.location, 0.8, 1.4);
   if (!preso.ate) p.onScreenDisplay.setActionBar("§bMão de mana: mova com o olhar. §7Ataque para arremessar; use de novo para soltar.");
   return true;
@@ -772,7 +789,7 @@ function flutua(p: Player, V: NoAr, passou: number) {
   // pular segurado no ar = pairar; agachado desce
   if (!pesado(p) && c.pulo && !c.agacha && !p.isOnGround && v.y < 0.02) p.applyImpulse({ x: -v.x * 0.02, y: lim(-v.y * 0.8 + 0.01, 0.12), z: -v.z * 0.02 });
   clipe(p, V, "voo_paira");
-  if (passou % 8 === 0 && !p.isOnGround) fx(p.dimension, "fendas:mote", p.location, { color: MANA, count: 4, radius: 0.5, speed: 0.4 });
+  if (passou % 20 === 0 && !p.isOnGround) solto(p.dimension, "mg_pluma", p.location);
 }
 
 function voa(p: Player, V: NoAr, passou: number) {
@@ -821,11 +838,9 @@ function voa(p: Player, V: NoAr, passou: number) {
   }
   if (!peso) p.applyImpulse({ x: lim((quer.x - v.x) * 0.25, 0.12), y: iy, z: lim((quer.z - v.z) * 0.25, 0.12) });
   clipe(p, V, V.rapidez < 0.08 ? "voo_paira" : V.rapidez > VOO.normal + 0.05 ? "voo_rapido" : "voo_frente");
-  if (passou % 4 === 0) {
-    fx(p.dimension, "fendas:mote", up(l, 0.2), { color: MANA, count: 4, radius: 0.4, speed: 0.3 });
-    if (V.rapidez > 0.25) fx(p.dimension, "fendas:streak", up(l, 0.9), { color: CLARO, dir: V.dir, radius: 0.9, size: 0.08, life: 0.2 });
-    if (passou % 32 === 0) sound(p.dimension, "item.elytra.loop", l, 0.15, 1.4);
-  }
+  // o rastro fica para trás: em primeira pessoa não tampa nada
+  if (passou % 6 === 0 && V.rapidez > 0.2) aponta(p.dimension, "mg_voo_rastro", add(up(l, 0.8), mul(V.dir, -1.2)), V.dir);
+  if (passou % 32 === 0) sound(p.dimension, "item.elytra.loop", l, 0.15, 1.4);
 }
 
 function fimDoAr(p: Player, motivo: Fim) {
@@ -859,7 +874,7 @@ function noAr(p: Player, id: "flutuar" | "voar"): boolean {
   p.setDynamicProperty(POUSO, true); // quem sair ou o servidor cair no meio volta protegido da queda
   if (id === "voar" && p.isOnGround) p.applyImpulse({ x: 0, y: 0.5, z: 0 });
   else p.addEffect("slow_falling", 40, { amplifier: 0, showParticles: false });
-  fx(p.dimension, "fendas:spiral", p.location, { color: MANA, radius: 1, count: 30, speed: 2 });
+  soltaSinal(p.dimension, maoDe(p), p.getViewDirection(), sinalDe(id));
   sound(p.dimension, "block.amethyst_block.resonate", p.location, 1, id === "voar" ? 0.7 : 1.2);
   p.onScreenDisplay.setActionBar(
     id === "voar"
