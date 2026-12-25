@@ -11,7 +11,7 @@ import { naFrente } from "../combat/golpes";
 import { aimDir } from "../combat/lockon";
 import { total } from "../combat/state";
 import { getData } from "../core/data";
-import { RGBA, add, dealDamage, distXZ, enemiesNear, fx, health, log, msg, mul, norm, now, sound, sub, up } from "../core/util";
+import { RGBA, add, dealDamage, distXZ, enemiesNear, fx, health, log, msg, mul, norm, now, sound, sub, up, vidaNoGolpe } from "../core/util";
 import { vfx } from "../core/vfx";
 import { Forma, encerraForma, formaDe, registraForma, transforma } from "./formas";
 import { liberado, poder, poderesDe } from "./poderes";
@@ -286,7 +286,7 @@ system.runTimeout(() => {
     const p = ev.hurtEntity as Player;
     if (p.typeId !== "minecraft:player") return;
     if (now() < (desmontando.get(p.id) ?? 0)) return void (ev.cancel = true);
-    if (ev.damage < (health(p)?.currentValue ?? Infinity) || !liberado(p, "remontar") || faltaRemontar(p) > 0) return;
+    if (ev.damage < vidaNoGolpe(p) || !liberado(p, "remontar") || faltaRemontar(p) > 0) return;
     ev.cancel = true;
     desmontando.set(p.id, now() + DESMONTADO);
     system.run(() => {

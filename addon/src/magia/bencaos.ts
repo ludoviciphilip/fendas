@@ -7,7 +7,7 @@ import { cura } from "../core/cura";
 import { flash } from "../core/light";
 import { estadoHud } from "../ui/estado_hud";
 import { vfx, type Vfx } from "../core/vfx";
-import { COL, RGBA, alive, dealDamage, enemiesNear, fx, living, log, msg, norm, now, playersNear, sound, sub, up } from "../core/util";
+import { COL, RGBA, alive, dealDamage, enemiesNear, fx, living, log, msg, norm, now, playersNear, sound, sub, up, vidaNoGolpe } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { projetil } from "./formas";
@@ -317,7 +317,7 @@ function aoCair(ev: Parameters<(typeof hurtHooks)[number]>[0]) {
   const alvo = ev.hurtEntity;
   if (alvo.typeId !== "minecraft:player" || LIVRE_DE_BENCAO.has(ev.damageSource.cause as string) || !temBencao(alvo, "vigilia")) return;
   const h = alvo.getComponent("minecraft:health");
-  if (!h || ev.damage < h.currentValue) return;
+  if (!h || ev.damage < vidaNoGolpe(alvo)) return;
   ev.cancel = true;
   bencaos.get(alvo.id)!.delete("vigilia");
   poupado.set(alvo.id, now() + 20);

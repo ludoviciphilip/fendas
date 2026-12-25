@@ -24,7 +24,7 @@ import { ABILITIES } from "../classes/abilities";
 import { hurtHooks } from "../combat/combat";
 import { getRT } from "../combat/state";
 import { getData, markDirty } from "../core/data";
-import { distXZ, fx, health, isOverworld, living, log, msg, rand, showTitle, sound, up } from "../core/util";
+import { distXZ, fx, health, isOverworld, living, log, msg, rand, showTitle, sound, up, vidaNoGolpe } from "../core/util";
 import { groundSpot, rumo } from "../quests/chains";
 import { QuemFala, ganchos } from "../quests/vila_conversa";
 import { spawnMob } from "../realm/mobs";
@@ -1664,7 +1664,7 @@ system.runTimeout(() => {
     if (ev.hurtEntity.typeId !== "minecraft:player") return;
     const p = ev.hurtEntity as Player;
     const E = estadoDe(p);
-    if (!E || !PROVA_POR_ID(E.id)!.etapas[E.e].remonta || ev.damage < (health(p)?.currentValue ?? Infinity) || formaDe(p)?.def.id === "desmontado") return;
+    if (!E || !PROVA_POR_ID(E.id)!.etapas[E.e].remonta || ev.damage < vidaNoGolpe(p) || formaDe(p)?.def.id === "desmontado") return;
     ev.cancel = true;
     E.m.caiu = true;
     system.run(() => {

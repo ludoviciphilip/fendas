@@ -6,7 +6,7 @@ import { hurtHooks } from "../combat/combat";
 import { total } from "../combat/state";
 import { getData } from "../core/data";
 import { vfx } from "../core/vfx";
-import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living, log, msg, mul, now, sound, up } from "../core/util";
+import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living, log, msg, mul, now, sound, up, vidaNoGolpe } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
 import { estica, junto, porte, rumoDe, tira } from "./vfx_segue";
 import { usouNecromancia } from "./reacao_mortos";
@@ -285,7 +285,7 @@ export function startNecromancia(devolveMana: (p: Player, n: number) => void) {
       const de = ev.damageSource.damagingEntity;
       // fogo amigo e tombo não contam; o que derruba é inimigo
       if (!de || de.typeId === "minecraft:player") ev.cancel = true;
-      else if (golpeNoCompanheiro(ev) && ev.damage >= (health(e)?.currentValue ?? 0)) {
+      else if (golpeNoCompanheiro(ev) && ev.damage >= vidaNoGolpe(e)) {
         ev.cancel = true;
         const s = servos.find((q) => q.e.id === e.id);
         if (s) system.run(() => desfaz(s));

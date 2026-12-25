@@ -1,4 +1,5 @@
 /** PvP entre jogadores (combat/pvp.ts). scriptevent fendas:simpvp (SÓ no mundo de teste) */
+import { abencoa, temBencao } from "../magia/bencaos";
 import { Entity, EntityHurtAfterEvent, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import type { SimulatedPlayer } from "@minecraft/server-gametest";
 import { abreNevoa, nevoaTeste, vigiaArena } from "../boss/nevoa";
@@ -123,6 +124,19 @@ async function run() {
         await wait(2);
         log("[simpvp] leitura:", `${nome}, bruto ${n}, vida ${v0} -> ${health(q)?.currentValue}`);
       }
+    // ---- quem salva da morte só age no golpe que mataria ----
+    q.setDynamicProperty("fendas:vigilia", 0);
+    await wait(25);
+    T.cura();
+    abencoa(q, "vigilia");
+    dealDamage(q, 45, undefined, "magic");
+    await wait(3);
+    check("Vigília não se gasta em golpe grande que não mata", temBencao(q, "vigilia") && health(q)!.currentValue < 45 && living(q), `${health(q)?.currentValue}`);
+    await wait(25);
+    dealDamage(q, 200, undefined, "magic");
+    await wait(3);
+    check("e salva do golpe que mataria", !temBencao(q, "vigilia") && living(q), `${health(q)?.currentValue}`);
+    await wait(30);
     // ---- teto e fator ----
     await pronto(5);
     liga();

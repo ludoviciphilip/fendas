@@ -12,7 +12,7 @@ import { aimDir } from "../combat/lockon";
 import { getRT, maxSt, total } from "../combat/state";
 import { cura } from "../core/cura";
 import { getData } from "../core/data";
-import { RGBA, add, dealDamage, distXZ, enemiesNear, fx, health, living, log, msg, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
+import { RGBA, add, dealDamage, distXZ, enemiesNear, fx, health, living, log, msg, mul, norm, now, playersNear, sound, sub, up, vidaNoGolpe } from "../core/util";
 import { vfx } from "../core/vfx";
 import { liberado, poder, poderesDe } from "./poderes";
 import { aoPerder, chefe, cruzaNevoa, mantem, tentar } from "./poderes_shadar";
@@ -388,7 +388,7 @@ system.runTimeout(() => {
   hurtHooks.push((ev) => {
     const p = ev.hurtEntity;
     if (p.typeId !== "minecraft:player" || !teimosos.has(p.id)) return;
-    const vida = health(p)?.currentValue ?? 0;
+    const vida = vidaNoGolpe(p);
     if (ev.damage < vida) return;
     if (vida <= 1) ev.cancel = true;
     else ev.damage = vida - 1;
