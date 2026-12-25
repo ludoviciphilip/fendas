@@ -46,6 +46,8 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_formas.py >/dev/null  # v0.14: formas do Mudapele (por último: tira de cena o que os outros desenham no jogador)
 /usr/bin/python3 scripts/gen_aura.py >/dev/null  # camadas de luz no jogador: aura da arma, bênçãos e voo (depois do gen_formas)
 /usr/bin/python3 scripts/gen_artefatos.py >/dev/null  # artefatos flutuantes no jogador e ícones deles (depois do gen_aura)
+/usr/bin/python3 scripts/gen_vassouras.py >/dev/null  # vassouras voadoras: entidades, itens e a pose de quem monta
+/usr/bin/python3 scripts/confere_vassouras.py RP BP >/dev/null
 /usr/bin/python3 - <<'PY'
 import io, zipfile, pathlib
 root = pathlib.Path(".")

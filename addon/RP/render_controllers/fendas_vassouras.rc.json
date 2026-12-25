@@ -1,0 +1,28 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.fendas_vassoura": {
+   "geometry": "Geometry.default",
+   "textures": [
+    "Texture.default"
+   ],
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ]
+  },
+  "controller.render.fendas_vassoura_luz": {
+   "geometry": "Geometry.default",
+   "textures": [
+    "Texture.luz"
+   ],
+   "materials": [
+    {
+     "*": "Material.luz"
+    }
+   ],
+   "ignore_lighting": true
+  }
+ }
+}

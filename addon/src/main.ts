@@ -110,6 +110,8 @@ import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/fa
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
 import { definePvp, podeFerir, pvpGanchos } from "./combat/pvp";
+import { startVassouras } from "./magia/vassouras";
+import { daVassouras } from "./magia/vassouras_dados";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -637,6 +639,7 @@ export function kitArsenal(p: Player) {
     const resto = inv.addItem(new ItemStack(id, n));
     if (resto) p.dimension.spawnItem(resto, p.location);
   }
+  daVassouras(p);
   for (const it of [new ItemStack("fendas:cajado_aprendiz", 1), ...VARINHAS.map((v) => makeVarinha(v.id)), ...ARTEFATOS.map((a) => makeArtefato(a.id))]) {
     const resto = it && inv.addItem(it);
     if (resto) p.dimension.spawnItem(resto, p.location);
@@ -948,6 +951,7 @@ function start() {
   startLairs();
   startBoss();
   startExpeditions();
+  startVassouras();
   startQuests();
   startChains();
   startNomades();

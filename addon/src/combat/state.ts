@@ -25,6 +25,8 @@ export interface RT {
   cd: Map<string, number>;
   /** magia sustentada em curso (magia/conjuracao.ts): a mana não volta enquanto durar */
   sustenta?: string;
+  /** montado numa vassoura (magia/vassouras.ts): a mana não volta e não se ataca */
+  voando?: boolean;
   vigorApplied: number;
   lastY: number;
   beastUntil: number;
@@ -119,6 +121,14 @@ export function getRT(p: Player): RT {
     rts.set(p.id, r);
   }
   return r;
+}
+/** montado não conjura nem ataca: avisa e devolve true */
+export function naVassoura(p: Player): boolean {
+  if (!getRT(p).voando) return false;
+  try {
+    p.onScreenDisplay.setActionBar("§7Desça da vassoura primeiro.");
+  } catch {}
+  return true;
 }
 export function dropRT(id: string) {
   rts.delete(id);

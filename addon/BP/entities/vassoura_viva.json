@@ -1,0 +1,260 @@
+{
+ "format_version": "1.26.0",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "fendas:vassoura_viva",
+   "is_spawnable": false,
+   "is_summonable": true,
+   "is_experimental": false,
+   "properties": {
+    "fendas:estado": {
+     "type": "int",
+     "range": [
+      0,
+      2
+     ],
+     "default": 0,
+     "client_sync": true
+    },
+    "fendas:curva": {
+     "type": "int",
+     "range": [
+      -30,
+      30
+     ],
+     "default": 0,
+     "client_sync": true
+    }
+   }
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": [
+     "fendas_vassoura"
+    ]
+   },
+   "minecraft:health": {
+    "value": 20,
+    "max": 20
+   },
+   "minecraft:collision_box": {
+    "width": 0.7,
+    "height": 0.5
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "cause": "fall",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "fly_into_wall",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "drowning",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "suffocation",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "fire",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "fire_tick",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "lava",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "magma",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "contact",
+      "deals_damage": "no"
+     }
+    ]
+   },
+   "minecraft:fire_immune": {},
+   "minecraft:breathable": {
+    "total_supply": 15,
+    "suffocate_time": 0,
+    "breathes_air": true,
+    "breathes_water": true
+   },
+   "minecraft:knockback_resistance": {
+    "value": 1.0
+   },
+   "minecraft:pushable": {
+    "is_pushable": false,
+    "is_pushable_by_piston": false
+   },
+   "minecraft:nameable": {
+    "allow_name_tag_renaming": false,
+    "always_show": false
+   },
+   "minecraft:loot": {
+    "table": "loot_tables/empty.json"
+   },
+   "minecraft:transient": {},
+   "minecraft:can_fly": {},
+   "minecraft:movement.hover": {},
+   "minecraft:jump.static": {},
+   "minecraft:body_rotation_always_follows_head": {},
+   "minecraft:rideable": {
+    "seat_count": 1,
+    "family_types": [
+     "player"
+    ],
+    "interact_text": "action.interact.ride.fendas_vassoura",
+    "seats": [
+     {
+      "position": [
+       0,
+       0.25,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  "component_groups": {
+   "fendas:decola": {
+    "minecraft:physics": {
+     "has_gravity": false
+    },
+    "minecraft:free_camera_controlled": {
+     "strafe_speed_modifier": 0.6,
+     "backwards_movement_modifier": 0.4
+    },
+    "minecraft:vertical_movement_action": {
+     "vertical_velocity": 0.32
+    },
+    "minecraft:spell_effects": {
+     "remove_effects": [
+      "slow_falling"
+     ]
+    }
+   },
+   "fendas:pousa": {
+    "minecraft:physics": {
+     "has_gravity": true
+    },
+    "minecraft:spell_effects": {
+     "add_effects": [
+      {
+       "effect": "slow_falling",
+       "duration": 999999,
+       "visible": false,
+       "display_on_screen_animation": false
+      }
+     ]
+    }
+   },
+   "fendas:rapida": {
+    "minecraft:flying_speed": {
+     "value": 0.068
+    },
+    "minecraft:movement": {
+     "value": 0.068
+    }
+   },
+   "fendas:normal": {
+    "minecraft:flying_speed": {
+     "value": 0.04
+    },
+    "minecraft:movement": {
+     "value": 0.04
+    }
+   }
+  },
+  "events": {
+   "minecraft:entity_spawned": {
+    "add": {
+     "component_groups": [
+      "fendas:pousa",
+      "fendas:normal"
+     ]
+    }
+   },
+   "fendas:decola": {
+    "sequence": [
+     {
+      "remove": {
+       "component_groups": [
+        "fendas:pousa"
+       ]
+      }
+     },
+     {
+      "add": {
+       "component_groups": [
+        "fendas:decola"
+       ]
+      }
+     }
+    ]
+   },
+   "fendas:pousa": {
+    "sequence": [
+     {
+      "remove": {
+       "component_groups": [
+        "fendas:decola"
+       ]
+      }
+     },
+     {
+      "add": {
+       "component_groups": [
+        "fendas:pousa"
+       ]
+      }
+     }
+    ]
+   },
+   "fendas:rapida": {
+    "sequence": [
+     {
+      "remove": {
+       "component_groups": [
+        "fendas:normal"
+       ]
+      }
+     },
+     {
+      "add": {
+       "component_groups": [
+        "fendas:rapida"
+       ]
+      }
+     }
+    ]
+   },
+   "fendas:normal": {
+    "sequence": [
+     {
+      "remove": {
+       "component_groups": [
+        "fendas:rapida"
+       ]
+      }
+     },
+     {
+      "add": {
+       "component_groups": [
+        "fendas:normal"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

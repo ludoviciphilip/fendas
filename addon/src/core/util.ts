@@ -291,6 +291,7 @@ export function isTarget(e: Entity, dono?: Entity): boolean {
   if (alive(e) && e.typeId === "minecraft:player") return !!dono && alvoJogador.f(dono, e);
   if (isEnemy(e)) return true;
   if (alive(e) && morador(e) && dono?.typeId !== "minecraft:player") return false;
+  if (alive(e) && e.typeId.startsWith("fendas:vassoura_")) return false;
   if (!alive(e) || e.typeId === "minecraft:player" || NEVER_HIT.has(e.typeId) || e.typeId.startsWith("fendas:npc")) return false;
   try {
     if (!e.matches({ families: ["mob"] })) return false;

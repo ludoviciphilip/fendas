@@ -1,0 +1,45 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vassoura_bruxa",
+   "materials": {
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/vassouras/vassoura_bruxa",
+    "luz": "textures/entity/vassouras/vassoura_bruxa_luz"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vassoura_bruxa"
+   },
+   "animations": {
+    "parada": "animation.fendas.vassoura_bruxa.parada",
+    "voa": "animation.fendas.vassoura_bruxa.voa",
+    "derruba": "animation.fendas.vassoura_bruxa.derruba",
+    "estado": "controller.animation.fendas_vassoura.estado",
+    "curva": "animation.fendas.vassoura_curva"
+   },
+   "particle_effects": {
+    "rastro": "fendas:vassoura_bruxa_rastro"
+   },
+   "scripts": {
+    "initialize": [
+     "variable.curva = 0.0;"
+    ],
+    "pre_animation": [
+     "variable.curva = variable.curva + (query.property('fendas:curva') - variable.curva) * math.min(1.0, query.delta_time * 8.0);"
+    ],
+    "animate": [
+     "estado",
+     "curva"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vassoura",
+    "controller.render.fendas_vassoura_luz"
+   ]
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "format_version": "1.10.0",
+ "particle_effect": {
+  "description": {
+   "identifier": "fendas:vassoura_vento_rastro",
+   "basic_render_parameters": {
+    "material": "particles_alpha",
+    "texture": "textures/particle/fendas_vassoura_vento"
+   }
+  },
+  "components": {
+   "minecraft:emitter_rate_steady": {
+    "spawn_rate": 9,
+    "max_particles": 7
+   },
+   "minecraft:emitter_lifetime_looping": {
+    "active_time": 1.0
+   },
+   "minecraft:emitter_shape_sphere": {
+    "radius": 0.22,
+    "direction": "outwards"
+   },
+   "minecraft:particle_initial_speed": 0.25,
+   "minecraft:particle_lifetime_expression": {
+    "max_lifetime": "0.6 * (0.7 + 0.3 * variable.particle_random_2)"
+   },
+   "minecraft:particle_motion_dynamic": {
+    "linear_acceleration": [
+     0,
+     -0.1,
+     0
+    ],
+    "linear_drag_coefficient": 1.2
+   },
+   "minecraft:particle_appearance_billboard": {
+    "size": [
+     "0.308 * (1.0 - 0.7 * variable.particle_age / variable.particle_lifetime)",
+     "0.056 * (1.0 - 0.7 * variable.particle_age / variable.particle_lifetime)"
+    ],
+    "facing_camera_mode": "lookat_xyz",
+    "uv": {
+     "texture_width": 8,
+     "texture_height": 8,
+     "uv": [
+      0,
+      0
+     ],
+     "uv_size": [
+      8,
+      8
+     ]
+    }
+   },
+   "minecraft:particle_appearance_tinting": {
+    "color": {
+     "interpolant": "variable.particle_random_1",
+     "gradient": {
+      "0.0": "#f4f6f8",
+      "0.5": "#c8d0d8",
+      "1.0": "#8a94a0"
+     }
+    }
+   }
+  }
+ }
+}

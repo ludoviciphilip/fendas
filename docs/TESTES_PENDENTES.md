@@ -18,6 +18,14 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## 0.15.14: vassouras
+- [ ] Montar, subir, descer e virar respondem bem? No controle também?
+- [ ] Velocidade boa ou exagerada? Gasto de mana justo?
+- [ ] Assento, mãos e rastro no lugar, nas quatro vassouras. Os corações da montaria atrapalham o HUD?
+- [ ] Funciona com a câmera de ação e com vestidos e armaduras grandes?
+- [ ] Mana acaba no ar: a descida suave chega ao chão sem dano?
+- [ ] Golpe forte derruba; perto de arena de chefe não decola.
+
 ## 0.15.13: câmeras e crafts
 - [ ] Agachar + usar o Diário troca entre clássica e ação? `/fendas:camera` também. Prático no meio da luta?
 - [ ] Opções do Diário mostra só as duas.
