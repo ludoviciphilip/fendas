@@ -56,6 +56,26 @@ def descola(A):
         if not mudou: return
 
 
+def flanco(z0, z1, y0, y1, pinta):
+    """pano visto de lado: `pinta(z, y)` devolve a cor ou None. Chame com `c` (no `par` o z sai invertido)."""
+    def t(f, u, v, W, H):
+        y = y1 - (v + .5) / H * (y1 - y0)
+        if f == "east": z = z0 + (u + .5) / PPU
+        elif f == "west": z = z1 - (u + .5) / PPU
+        elif f == "north": z = z0 + .25
+        elif f == "south": z = z1 - .25
+        else: return None
+        return pinta(z, y)
+    return t
+
+
+def lados(A, peca, osso, xtopo, xbase, y0, y1, z0, z1, pinta, esp=.6):
+    """as duas paredes de um pano: caixas finas em z que abrem para fora até `xbase`; dão volume ao perfil"""
+    ang = math.degrees(math.atan2(xbase - xtopo, y1 - y0))
+    for s in (-1, 1):
+        A.caixa(peca, osso, (s * xtopo - esp / 2, y0, z0), (s * xtopo + esp / 2, y1, z1), flanco(z0, z1, y0, y1, pinta), [0, 0, s * ang], [s * xtopo, y1, 0])
+
+
 # ---------------------------------------------------------------- materiais
 def preto(cor=N, fio=True):
     """cetim preto: quase liso, beira de cima clara para os degraus lerem"""
