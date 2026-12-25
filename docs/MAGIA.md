@@ -200,3 +200,8 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   Sapo, Filtro da Mentira, Lágrima da Lua). Poção forte cobra um preço; mistura errada também dá resultado; bruxas do mundo ensinam receitas
   em troca de favores. O suporte continua com as poções do Minecraft.
 
+## Maestria (feita em 25/12, à espera de teste)
+- Cinco níveis por magia, em `addon/src/magia/maestria.ts`. Máximo com uns 170 usos de uma magia média.
+- **Luis:** "entre 140 usos e 200 parece bom, mas talvez precise de rebalanceamento no futuro porque eu estimo que esse mod será longo".
+  Rever perto da 1.0, com o ritmo real do grupo.
+

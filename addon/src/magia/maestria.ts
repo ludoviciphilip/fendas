@@ -14,7 +14,7 @@ import { Forca, forcaDe } from "./forcas";
 export type Via = "a" | "b";
 export const MAX_NIVEL = 5;
 /** pontos somados para estar em cada nível (1 a 5) */
-export const PONTOS = [0, 20, 60, 140, 280];
+export const PONTOS = [0, 24, 80, 180, 340]; // 170 usos de uma magia média; provisório, a rever quando o mod crescer
 const GANHO: Record<Forca, number> = { barreira: 1, rapida: 1, media: 2, forte: 3, suprema: 5, raca: 0 };
 /** o mesmo inimigo para de ensinar: prender um monstro para treinar não adianta */
 const POR_INIMIGO = 12;
