@@ -2,6 +2,7 @@
 // Qualquer personagem aprende qualquer habilidade (pergaminhos, kits, chefes). Para EQUIPAR e USAR,
 // precisa dos atributos pedidos e, nas magias, do catalisador certo na mão (cajado/selo).
 // Vagas ativas: 3 + níveis 10/20/30/40 + Pedras da Memória (até 4). Trocar só em Santuário ou cama.
+import { makeArtefato } from "../magia/artefatos_dados";
 import { ItemStack, Player, system } from "@minecraft/server";
 import { ATTR_NAMES, AttrKey, PlayerData, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg } from "../core/util";
@@ -235,14 +236,14 @@ export const ORIGIN_SKILL: Record<string, string> = {
 /** kit da origem (até 4, que é o que a tela mostra): arma ou catalisador, apoio e poções */
 export const ORIGIN_KIT: Record<string, string[]> = {
   guerreiro: ["minecraft:iron_sword", "minecraft:shield", "fendas:pocao_cura_1", "fendas:pocao_folego"],
-  mago: ["fendas:cajado_aprendiz", "fendas:adaga_ferro", "fendas:pocao_cura_1", "fendas:pocao_mana"],
+  mago: ["fendas:cajado_aprendiz", "fendas:artefato_arcano", "fendas:pocao_cura_1", "fendas:pocao_mana"],
   paladino: ["fendas:maca_ferro", "fendas:selo_sagrado", "fendas:pocao_cura_1", "fendas:pocao_mana"],
   arqueiro: ["fendas:arco_curto", "minecraft:arrow", "fendas:adaga_ferro", "fendas:pocao_cura_1"],
   assassino: ["fendas:adaga_ferro", "fendas:espada_curta_ferro", "fendas:pocao_cura_1", "fendas:pocao_folego"],
-  druida: ["fendas:selo_sagrado", "fendas:machadinha_ferro", "fendas:pocao_cura_1", "fendas:pocao_mana"],
+  druida: ["fendas:selo_sagrado", "fendas:artefato_arcano", "fendas:pocao_cura_1", "fendas:pocao_mana"],
   monge: ["fendas:luvas_ferro", "minecraft:leather_chestplate", "fendas:pocao_cura_1", "fendas:pocao_folego"],
-  bruxo: ["fendas:selo_sagrado", "fendas:varinha_aprendiz", "fendas:pocao_cura_1", "fendas:pocao_mana"],
-  feiticeiro: ["fendas:varinha_aprendiz", "fendas:espada_curta_ferro", "fendas:pocao_cura_1", "fendas:pocao_mana"],
+  bruxo: ["fendas:varinha_aprendiz", "fendas:artefato_arcano", "fendas:pocao_cura_1", "fendas:pocao_mana"],
+  feiticeiro: ["fendas:varinha_aprendiz", "fendas:artefato_arcano", "fendas:pocao_cura_1", "fendas:pocao_mana"],
 };
 /** quantos de cada; o que não está aqui vem um */
 const KIT_QUANTOS: Record<string, number> = { "minecraft:arrow": 32, "fendas:pocao_cura_1": 3, "fendas:pocao_mana": 3, "fendas:pocao_folego": 2 };
@@ -355,11 +356,12 @@ export function scrollSkill(it: ItemStack | undefined): string | undefined {
   const tag = it.getLore().find((l) => l.startsWith("§0sk:"));
   return tag?.slice(5);
 }
+const makeArtefatoDoKit = (id: string) => (id.startsWith("fendas:artefato_") ? makeArtefato(id) : undefined);
 export function originKit(cls: string): ItemStack[] {
   const out: ItemStack[] = [];
   for (const id of ORIGIN_KIT[cls] ?? []) {
     try {
-      out.push(new ItemStack(id, KIT_QUANTOS[id] ?? 1));
+      out.push(makeArtefatoDoKit(id) ?? new ItemStack(id, KIT_QUANTOS[id] ?? 1));
     } catch {}
   }
   return out;

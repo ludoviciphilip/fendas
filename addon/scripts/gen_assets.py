@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 15, 18]
+VERSION = [0, 15, 19]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"
@@ -112,8 +112,8 @@ ITEMS = {
     "dawn_mace": ("Maça da Aurora", 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"}),
 }
 # artefatos flutuantes: sem cooldown e sem modelo na mão (o que flutua é desenhado no jogador, gen_artefatos.py)
-for _id, _nome in (("fogo", "Braseiro da Serpente"), ("gelo", "Lágrima da Lua Partida"), ("raio", "Coração do Trovão"), ("sombra", "Olho do Abismo")):
-    ITEMS[f"artefato_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:rarity": "epic"})
+for _id, _nome in (("fogo", "Braseiro da Serpente"), ("gelo", "Lágrima da Lua Partida"), ("raio", "Coração do Trovão"), ("sombra", "Olho do Abismo"), ("arcano", "Centelha do Aprendiz")):
+    ITEMS[f"artefato_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:rarity": "common" if _id == "arcano" else "epic"})
 # adaga e alabarda (0.13.19): material -> (nome, dano da espada, durabilidade, ingrediente)
 MATERIAIS = {
     "madeira": ("Madeira", 5, 60, {"tag": "minecraft:planks"}), "pedra": ("Pedra", 6, 132, {"tag": "minecraft:stone_tool_materials"}),
@@ -188,6 +188,7 @@ shaped("arco_longo", ["SF ", "L F", "SF "], _V(S="stick", F="string", L="leather
 shaped("cajado_aprendiz", ["  A", " S ", "S  "], _V(A="amethyst_shard", S="stick"), "fendas:cajado_aprendiz")
 shaped("selo_sagrado", [" F ", "NGN", " N "], _V(G="gold_ingot", F="string", N="gold_nugget"), "fendas:selo_sagrado")
 shaped("varinha_aprendiz", ["A", "F", "S"], _V(A="amethyst_shard", F="feather", S="stick"), "fendas:varinha_aprendiz")
+shaped("artefato_arcano", [" C ", "SAS", " C "], _V(A="amethyst_shard", C="copper_ingot", S="stick"), "fendas:artefato_arcano")
 shaped("item_vassoura_bruxa", [" S ", " T ", "WFW"], _V(S="stick", T="string", W="wheat", F="feather"), "fendas:item_vassoura_bruxa")
 shaped("bala_chumbo", ["IP", "PI"], _V(I="iron_nugget", P="gunpowder"), "fendas:bala_chumbo", 8)
 shaped("celula_raio", [" C ", "RAR", " C "], _V(C="copper_ingot", R="redstone", A="amethyst_shard"), "fendas:celula_raio", 8)

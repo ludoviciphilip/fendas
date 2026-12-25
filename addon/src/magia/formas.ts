@@ -11,7 +11,7 @@ import { COL, RGBA, add, alive, dealDamage, enemiesNear, fx, living, log, mul, n
 import type { Tipo } from "../realm/afinidades";
 import { Elemento, atinge } from "./estados";
 
-export type Dominio = "fogo" | "agua" | "gelo" | "raio" | "luz" | "sombra";
+export type Dominio = "fogo" | "agua" | "gelo" | "raio" | "luz" | "sombra" | "arcano";
 export const DOMINIOS: Record<Dominio, { elemento?: Elemento; tipo: Tipo; cor: RGBA }> = {
   fogo: { elemento: "fogo", tipo: "fogo", cor: COL.fogo },
   // as afinidades não têm água: ela fere como magia neutra
@@ -21,6 +21,7 @@ export const DOMINIOS: Record<Dominio, { elemento?: Elemento; tipo: Tipo; cor: R
   // luz e sombra não deixam estado nem reagem
   luz: { tipo: "sagrado", cor: COL.sagrado },
   sombra: { tipo: "trevas", cor: COL.sombra },
+  arcano: { tipo: "arcano", cor: [0.62, 0.55, 1, 0.9] },
 };
 
 export interface Golpe {

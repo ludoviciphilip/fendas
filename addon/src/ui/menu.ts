@@ -1,5 +1,5 @@
 import { definePvp, pvpLigado } from "../combat/pvp";
-import { ItemStack, Player, system } from "@minecraft/server";
+import { EquipmentSlot, ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
 import { Linha, escolhe } from "./escolha";
@@ -42,7 +42,7 @@ import { maestriaMenu } from "./maestria";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { VARINHAS } from "../magia/varinhas_dados";
 import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
-import { ARTEFATOS, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
+import { ARTEFATOS, CENTELHA, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
 import { VASSOURAS, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
 
@@ -561,7 +561,12 @@ async function confirmaOrigem(p: Player, c: (typeof CLASSES)[number], changing: 
   if (!changing && !d.originKit) {
     d.originKit = true;
     markDirty(p);
-    for (const it of originKit(c.id)) give(p, it);
+    const eq = p.getComponent("minecraft:equippable");
+    for (const it of originKit(c.id)) {
+      // o artefato já vai para a mão certa: na mochila ele não faz nada
+      if (it.typeId === CENTELHA && eq && !eq.getEquipment(EquipmentSlot.Offhand)) eq.setEquipment(EquipmentSlot.Offhand, it);
+      else give(p, it);
+    }
   }
   try {
     showTitle(p, `${c.color}${c.name}`, { subtitle: "§7Use o item da sua escola (arma, cajado ou selo) para lançar", fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
@@ -864,7 +869,7 @@ const SHOP: LinhaLoja[] = [
   ["Selo do Eclipse §8(FÉ B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack("fendas:selo_eclipse", 1)],
   ...VARINHAS.map((v): LinhaLoja => [`${v.name} §8(uma mão, ${fmtScaling(v.sc).replace(/§./g, "")})`, v.price, v.id.replace("fendas:", "textures/items/"), () => new ItemStack(v.id, 1)]),
   // artefatos: o nível de preço dos cajados de elite
-  ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com cajado ou varinha)`, PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
+  ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com ${a.id === CENTELHA ? "cajado, varinha ou selo" : "cajado ou varinha"})`, a.preco ?? PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
   ...VASSOURAS.map((v): LinhaLoja => [`${v.nome} §8(montaria${v.nivel > 1 ? `, nível ${v.nivel}` : ""})`, v.preco, v.item.replace("fendas:", "textures/items/"), () => makeVassoura(v.tipo)!]),
   ...Object.keys(SKILLS).map(vende),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],

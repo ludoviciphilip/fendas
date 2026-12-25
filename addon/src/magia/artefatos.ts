@@ -18,7 +18,7 @@ import { COL, add, alive, distXZ, enemiesNear, fx, isEnemy, isTarget, living, lo
 import { apaga, voa, vfx } from "../core/vfx";
 import { VFX_VOO } from "../core/vfx_dados";
 import { rewardItems } from "../realm/mobs";
-import { Artefato, ElementoArtefato, artefatoDe, premioDoArtefato } from "./artefatos_dados";
+import { Artefato, CENTELHA, ElementoArtefato, artefatoDe, premioDoArtefato } from "./artefatos_dados";
 import { estaConjurando, sustentando } from "./conjuracao";
 import { aplica, congela, forte } from "./estados";
 import { DOMINIOS, Lugar, alcanca, projetil, reserva, toca } from "./formas";
@@ -40,8 +40,12 @@ const DANO_FORMA = 10.5;
 const DANO_CHICOTE = 8;
 const PARTE_SALTO = 0.7;
 /** quanto cada forma alcança, e até onde o clique a escolhe no lugar do projétil */
-const ALCANCE: Record<ElementoArtefato, number> = { fogo: 4.5, gelo: 3.8, raio: 5, sombra: 4 };
+const ALCANCE: Record<ElementoArtefato, number> = { fogo: 4.5, gelo: 3.8, raio: 5, sombra: 4, arcano: 3 };
 const PERTO = 4.5;
+/** Centelha do Aprendiz: fração do dano dos outros de longe, e o pulso de perto (fere menos, mas afasta) */
+const CENTELHA_TIRO = 0.7;
+const CENTELHA_PULSO = 6;
+const CENTELHA_EMPURRA = 0.9;
 const MANA_TIRO = 3;
 const MANA_FORMA = 6;
 const SEGURA = 16; // 0,8 s
@@ -72,11 +76,11 @@ function desenhoVoa(dim: Dimension, el: ElementoArtefato, de: Vector3, ate: Vect
 const velocidade = (el: ElementoArtefato) => VFX_VOO[`art_${el}`] / 20;
 
 // ---------------- quem pode ----------------
-/** o que a mão principal precisa ter: cajado ou varinha */
+/** o que a mão principal precisa ter: cajado ou varinha; a Centelha aceita também selo */
 export function canaliza(p: Player): boolean {
   const it = mainhand(p);
   const tipo = it && CATALYSTS[it.typeId]?.kind;
-  return tipo === "cajado" || tipo === "varinha";
+  return tipo === "cajado" || tipo === "varinha" || (tipo === "selo" && secundaria(p)?.typeId === CENTELHA);
 }
 function secundaria(p: Player) {
   try {
@@ -181,7 +185,7 @@ function atira(p: Player, a: Artefato, alvo?: Entity): boolean {
     p,
     {
       dominio: a.el,
-      dano: DANO_TIRO * potencia(p, a.el),
+      dano: DANO_TIRO * (a.el === "arcano" ? CENTELHA_TIRO : 1) * potencia(p, a.el),
       postura: 8,
       aoTocar: (e) => {
         if (pago || !p.isValid) return;
@@ -227,6 +231,7 @@ const NA_FORMA: Record<ElementoArtefato, (m: Medida) => boolean> = {
   gelo: (m) => m.dist <= ALCANCE.gelo + m.folga && (m.dist < 0.8 || m.cos >= Math.cos((75 * Math.PI) / 180)),
   raio: (m) => m.frente > 0 && m.dist <= ALCANCE.raio + m.folga && (m.cos >= Math.cos((20 * Math.PI) / 180) || m.lado <= 0.7 + m.folga),
   sombra: (m) => m.dist <= ALCANCE.sombra + m.folga && (m.dist < 0.8 || m.cos >= Math.cos((35 * Math.PI) / 180)),
+  arcano: (m) => m.dist <= ALCANCE.arcano + m.folga, // o pulso abre em volta
 };
 
 /** acumula queimadura ou frio a cada bote da forma */
@@ -295,6 +300,12 @@ function golpeia(p: Player, a: Artefato, dir: Vector3, mira?: Entity) {
   };
   if (a.el === "fogo") pegos.forEach((e, i) => fere(e, DANO_FORMA * (i ? 0.6 : 1), 20));
   else if (a.el === "gelo") for (const e of pegos) fere(e, DANO_FORMA, 18);
+  else if (a.el === "arcano") {
+    for (const e of pegos) {
+      toca(p, e, { dominio: "arcano", dano: CENTELHA_PULSO * k, postura: 10, empurra: forte(e) ? 0 : CENTELHA_EMPURRA });
+    }
+    acertou(p, a.el, principal, MANA_FORMA);
+  }
   else if (a.el === "raio") {
     const centro = up(principal.location, 1);
     const outro = enemiesNear(dim, principal.location, 4, p)
@@ -476,7 +487,8 @@ function ataca(p: Player, agachado: boolean) {
   if (!p.isValid || impedido(p) || !canaliza(p)) return;
   const a = naMao(p);
   if (!a || now() < (livre.get(p.id) ?? 0)) return;
-  if (agachado) return ataqueForte(p, a);
+  // a Centelha não tem ataque forte: agachado sai o comum
+  if (agachado && a.id !== CENTELHA) return ataqueForte(p, a);
   const { perto, travado } = presa(p, a);
   const longe = perto || travado ? undefined : naLinha(p);
   // sem inimigo e olhando um bloco ao alcance da mão: está quebrando, não atacando
