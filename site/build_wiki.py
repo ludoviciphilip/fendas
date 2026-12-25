@@ -500,6 +500,15 @@ def parse_mobs():
             for d in re.findall(r'\[\s*"([\w:]+)"\s*,\s*([\d.]+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]', dm.group(1)):
                 drops.append({"item": d[0], "chance": float(d[1]), "min": int(d[2]), "max": int(d[3])})
         mobs.append({"id": ident, "name": name, "type": etype, "hpmul": hpmul, "dmgmul": dmgmul, "postmax": postmax, "xp": xp, "drops": drops})
+    # penas dos inimigos do mundo comum: tabela à parte, somada em código
+    penas = re.search(r"PENAS_DO_MUNDO[^=]*= \{(.*?)\n\};", t, re.S)
+    if not penas:
+        warn("PENAS_DO_MUNDO não encontrado em realm/mobs.ts")
+    por = {i: (float(c), int(a), int(b)) for i, c, a, b in re.findall(r"(\w+): \[([\d.]+), (\d+), (\d+)\]", penas.group(1) if penas else "")}
+    for m in mobs:
+        if m["id"] in por:
+            c, a, b = por[m["id"]]
+            m["drops"].append({"item": "fendas:pena_celeste", "chance": c, "min": a, "max": b})
     return mobs
 
 

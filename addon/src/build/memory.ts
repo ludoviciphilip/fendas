@@ -49,7 +49,7 @@ export const SKILLS: Record<string, SkillMeta> = {
   passo_sombrio: { school: "tecnica", req: { des: 9 }, base: 0 },
   bosque: { school: "milagre", req: { fe: 8 }, base: 0 },
   palma: { school: "tecnica", req: { des: 7 }, weapon: "fists", base: 8 },
-  maldicao: { school: "encantamento", req: { fe: 8, int: 4 }, base: 1.4 },
+  maldicao: { school: "encantamento", req: { fe: 8, int: 4 }, base: 1.8 },
   fogo_fatuo: { school: "encantamento", req: { fe: 8, int: 4 }, base: 5 },
   lanca_raios: { school: "encantamento", req: { int: 9 }, base: 11 },
   // v0.9 — técnicas vêm de Cinzas de Guerra (presas à arma, não ocupam vaga)

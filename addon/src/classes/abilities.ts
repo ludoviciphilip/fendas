@@ -1508,10 +1508,7 @@ export function startAbilities() {
     soltaSinal(dim, up(loc, 1), { x: 0, y: 0, z: 1 }, "maldicao", 4);
     const o = owner && herdeiro.f?.(owner, e.id, loc);
     if (o) {
-      const mo = getMarks(o);
-      mo.cursedUntil = now() + 160;
-      mo.cursedBy = owner.id;
-      o.addEffect("wither", 160, { amplifier: 0 });
+      definha(owner, o, 160, SKILLS.maldicao.base);
     }
     fx(dim, "fendas:burst", up(loc, 1), { color: COL.sombra, count: 14, speed: 5 });
     for (const o of enemiesNear(dim, loc, 3, owner)) if (alive(o)) dealDamage(o, 4, owner);
