@@ -46,6 +46,16 @@ const ACERTOS_POR_PONTO = 8;
 const PONTOS_POR_INIMIGO = 2;
 /** o desenho nasce com a base no chão e à frente do corpo: com isto ele alcança o mesmo que o dano */
 const FRENTE_EFEITO = 1.75;
+/** onde o artefato flutua, em px do modelo (esquerda, altura, atrás): o mesmo ONDE de scripts/gen_artefatos.py */
+const FLUTUA = { x: 15, y: 31, z: 12 };
+
+/** o lugar do artefato no mundo, para o desenho do projétil sair dele */
+function doArtefato(p: Player): Vector3 {
+  const v = p.getViewDirection();
+  const d = norm({ x: v.x, y: 0, z: v.z });
+  const k = 0.9375 / 16;
+  return add(add(p.location, mul({ x: d.z, y: 0, z: -d.x }, FLUTUA.x * k)), add({ x: 0, y: FLUTUA.y * k, z: 0 }, mul(d, -FLUTUA.z * k)));
+}
 
 // ---------------- efeitos ----------------
 const desenho = (dim: Dimension, el: ElementoArtefato, pos: Vector3, dir: Vector3) => vfx(dim, `art_${el}`, pos, dir);
@@ -189,7 +199,8 @@ function atira(p: Player, a: Artefato, alvo?: Entity): boolean {
     const e = p.dimension.getEntitiesFromRay(de, dir, { maxDistance: longe }).find((h) => isTarget(h.entity, p));
     if (e) longe = e.distance;
   } catch {}
-  desenhoVoa(p.dimension, a.el, de, add(de, mul(dir, longe)));
+  // o dano segue a linha dos olhos; só o desenho sai do artefato e converge para o mesmo ponto
+  desenhoVoa(p.dimension, a.el, doArtefato(p), add(de, mul(dir, longe)));
   sound(p.dimension, "mob.evocation_illager.cast_spell", p.location, 0.35, 1.7);
   return true;
 }
