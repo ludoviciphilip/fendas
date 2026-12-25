@@ -3,8 +3,8 @@ debruadas, tabardo, abas laterais abertas sobre calças com frisos e capa de cé
 A saia é aberta: cada lado acompanha a perna (fica fora de SAIA_LONGA)."""
 import math
 from kit import *
-from viuva_lua_f import prata_solida, mundo, trilho, lua, descola, PR, PRE, PRC
-from viuva_lua import ceu
+from viuva_lua_f import prata_solida, mundo, trilho, descola, lados, PR, PRE, PRC
+from viuva_lua import ceu, ceu_lado
 
 AZ, AZ2, AZC, AZL = "1b244a", "10162f", "2a3868", "3d4f86"      # azul-noite
 FUNDO = ("0a0e22", "131b40", "1f2a58")
@@ -37,24 +37,29 @@ def estrelado(sem, borda=None):
     return t
 
 
-# as três luas do peito, um caractere por texel
-LUAS = ["  cc    pppp    cc  ",
-        " cc    cccppp    cc ",
-        "ccc    cccdpp    ccc",
-        "ccc    cdcppp    ccc",
-        " pp    ccpppp    pp ",
-        "  pp    pppp    pp  "]
+# as três luas do peito (☽ ● ☾), desenhadas à mão: C claro, P prata, B borda cinza
+LUAS = [" BB                  ",
+        "  CCB    BBB    BCC  ",
+        "  BCCB  BCCCB  BCCB  ",
+        "   CCB BCCCPCB BCC   ",
+        "   CCB BCPCCCB BCC   ",
+        "   CCB BCCCPPB BCC   ",
+        "  BCCB  BCCCB  BCCB  ",
+        "  CCB    BBB    BCC  ",
+        " BB               BB "]
+LUAS[0], LUAS[-1] = " BB               BB ", " BB               BB "
+PEITO = desenho(LUAS, {"C": PRC, "P": PR, "B": PRE}, base=lambda f, u, v, W, H: hexc("070a18"))
 
 
-def peitoral(x, y):
-    col, lin = int((x + 5) * PPU), int((22.2 - y) * PPU)
-    if 0 <= col < 20 and 0 <= lin < len(LUAS) and LUAS[lin][col] != " ": return hexc({"c": PRC, "p": PR, "d": PRE}[LUAS[lin][col]])
+def peitoral(f, u, v, W, H):
+    if f == "north": return PEITO(f, u, v, W, H)
+    return hexc(PR) if f == "up" else hexc(AZ2)
 
 
 def ventre(x, y):
     a = abs(x)
-    if trilho(a, y, [(3.8, 18.4), (2.6, 17.4), (0, 17.1)], .28): return hexc(PR)
-    if trilho(a, y, [(1.8, 16.7), (1.0, 15.7), (0, 15.5)], .28): return hexc(PRE)
+    if trilho(a, y, [(3.8, 17.8), (2.6, 17.0), (0, 16.7)], .28): return hexc(PR)
+    if trilho(a, y, [(1.8, 16.4), (1.0, 15.8), (0, 15.7)], .28): return hexc(PRE)
 
 
 def monta(A):
@@ -80,10 +85,10 @@ def monta(A):
 
     # ---- peito: couraça, placa das luas, cintos em V, ombreiras, mangas e capa
     c("peito", "body", (-4.45, 12.8, -2.6), (4.45, 24.2, 2.6), mundo(-4.45, 4.45, 12.8, 24.2, azul(), ventre))
-    c("peito", "body", (-5.0, 18.9, -3.45), (5.0, 22.4, -2.5), por(mundo(-5.0, 5.0, 18.9, 22.4, azul(AZ2), peitoral), up=azul(AZC)))
-    c("peito", "body", (-5.15, 22.3, -3.6), (5.15, 22.9, -2.5), prata_solida)
-    c("peito", "body", (-4.9, 18.4, -3.55), (4.9, 19.0, -2.5), prata_solida)
-    c("peito", "body", (-4.0, 23.0, -3.0), (4.0, 24.5, 3.0), azul(AZC, True))                      # gorjal
+    c("peito", "body", (-5.25, 18.4, -3.65), (5.25, 22.9, -2.5), peitoral)
+    c("peito", "body", (-4.9, 22.3, -3.5), (4.9, 23.0, -2.5), azul(AZC, True))
+    c("peito", "body", (-4.7, 17.9, -3.2), (4.7, 18.45, -2.5), azul(AZC, True))
+    c("peito", "body", (-4.0, 22.9, -3.0), (4.0, 24.4, 3.0), azul(AZC, True))                      # gorjal
     c("peito", "body", (-4.75, 14.5, -2.95), (4.75, 15.6, 2.95), azul(AZC, True))
     c("peito", "body", (-4.85, 12.6, -3.05), (4.85, 13.9, 3.05), por(azul(AZC, True), north=desenho(
         ["aaaaaaaaaaaaaaaaaa", "bbbbbbbaaaabbbbbbb", "bbbbbbbbbbbbbbbbbb"], {"a": PR, "b": AZC})))
@@ -97,8 +102,13 @@ def monta(A):
     p("peito", "rightArm", (-8.55, 13.8, -2.5), (-3.7, 17.5, 2.5), azul(AZC))
     p("peito", "rightArm", (-8.75, 12.6, -2.7), (-3.7, 13.9, 2.7), prata_solida)
     meia = lambda y: 5.2 + 4.8 * min(1, max(0, (23 - y) / 20))
-    c("peito", "capa", (-10.0, .4, 3.7), (10.0, 24.4, 4.05), ceu(meia, .4, 24.4, 9, FUNDO, ponta=1), [8, 0, 0], [0, 24.4, 3.7])
-    p("peito", "capa", (-5.4, 21.8, 2.65), (-3.6, 24.2, 3.8), prata_solida)
+    c("peito", "capa", (-10.0, .4, 4.4), (10.0, 24.4, 5.05), ceu(meia, .4, 24.4, 9, FUNDO, ponta=1), [8, 0, 0], [0, 24.4, 4.4])
+    atras = lambda y: 4.7 + (24.4 - y) * math.tan(math.radians(8))
+    lados(A, "peito", "capa", 5.6, 10.0, .5, 20.0, 1.0, 8.6, lambda z, y, ceu_=ceu_lado(1.4, atras, .5, 20.0, 9, FUNDO): ceu_(z, y) if z >= 1.4 + y * .2 else None)
+    # a cauda que assenta no chão, em dois panos
+    for m, y0, z0, z1 in ((9.6, .25, 6.8, 8.6), (7.0, .45, 8.2, 10.0)):
+        c("peito", "capa", (-m, y0, z0), (m, y0 + .3, z1), lambda f, u, v, W, H, s=int(m): None if f in ("east", "west") else hexc("7f93bd") if acaso("cd", s, u, v) > .95 else hexc(FUNDO[2 if f == "up" else 1]))
+    p("peito", "capa", (-5.4, 21.8, 2.65), (-3.6, 24.2, 4.6), prata_solida)
 
     # ---- calça: calças com friso, tabardo na frente, abas abertas dos lados e atrás
     p("calca", "rightLeg", (-4.2, .4, -2.32), (.16, 12.3, 2.32), mundo(-4.2, .16, .4, 12.3, azul(AZ2), lambda x, y: hexc(PRE) if -2.6 < x < -2.0 else None, ("north", "south")))
