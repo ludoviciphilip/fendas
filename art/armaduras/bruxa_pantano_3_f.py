@@ -260,4 +260,5 @@ def monta(A):
     p("bota", "rightLeg", (-4.55, 3.0, -2.75), (-.18, 4.2, 2.75), couro("332b2e"))
     p("bota", "rightLeg", (-4.45, 0, -3.4), (-.22, 1.4, 2.7), liso(CORVO3))
     p("bota", "rightLeg", (-3.6, .15, -4.0), (-1.1, 1.1, -3.3), couro("241f22"))
+    realca(A, .13, .05)
     descola(A)
