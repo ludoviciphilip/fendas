@@ -3,6 +3,14 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.10: PvP, Guardião e poderes que salvam da morte
+- [ ] Magia, técnica e artefato ferem outro jogador; `/fendas:pvp` desliga e protege. O dano entre vocês está justo?
+- [ ] A mira trava em outro jogador e solta quando ele morre ou desliga o PvP.
+- [ ] Duelo de feixes: quem tem mais Inteligência ou Fé leva vantagem, sem virar certeza?
+- [ ] Guardião de Gelo vem atrás depois do deslize. Ficou melhor, ou cansativo?
+- [ ] Vigília, Remontar, Promessa, Teimosia e resgate: só agem no golpe que mataria. Alguma vez agiram com vida sobrando?
+- [ ] Familiares e servos aguentam mais que antes. Demais?
+
 ## Segunda leva de correções (25/12): use `/fendas:teste`
 - [ ] Familiares em encosta, neve e laje: aparecem e andam em cima do chão.
 - [ ] Gralha: parado, ela desce e pousa; andando ou em luta, sobe.
