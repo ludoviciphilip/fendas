@@ -43,6 +43,7 @@ import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT
 import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
 import { ARTEFATOS, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
+import { VASSOURAS, VOO, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -863,6 +864,7 @@ const SHOP: LinhaLoja[] = [
   ["Selo do Eclipse §8(FÉ B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack("fendas:selo_eclipse", 1)],
   // artefatos: o nível de preço dos cajados de elite
   ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com cajado)`, PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
+  ...VASSOURAS.map((v): LinhaLoja => [`${v.nome} §8(montaria, nível ${VOO.nivel})`, v.preco, v.item.replace("fendas:", "textures/items/"), () => makeVassoura(v.tipo)!]),
   ...Object.keys(SKILLS).map(vende),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
@@ -894,15 +896,24 @@ export async function shopMenu(p: Player, foco?: number): Promise<void> {
     if (res.canceled || res.selection === undefined) return;
     foco = res.selection;
     const [name, cost, , make] = SHOP[foco];
-    if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[foco], cost, penas))) {
+    const cedo = vassouraDoItem(SHOP_FICHA[foco]) && getData(p).lvl < VOO.nivel ? `A vassoura só obedece a quem chegou ao nível ${VOO.nivel}.` : "";
+    if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[foco], cost, penas, cedo))) {
       if (!p.isValid) return;
+      continue;
+    }
+    let comprado: ItemStack | undefined;
+    try {
+      comprado = make(); // item que ainda não existe no pacote não pode custar penas
+    } catch {}
+    if (!comprado) {
+      msg(p, "§7Este item ainda não está à venda.");
       continue;
     }
     if (!takeItem(p, "fendas:pena_celeste", cost)) {
       msg(p, "§cPenas insuficientes.");
       continue;
     }
-    give(p, make());
+    give(p, comprado);
     msg(p, `§aComprou: ${name}`);
   }
 }

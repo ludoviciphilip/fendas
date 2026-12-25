@@ -4,6 +4,7 @@ import { SKILLS, migrate, semRequisito } from "../build/memory";
 import { getData, markDirty } from "../core/data";
 import { msg } from "../core/util";
 import { ARTEFATOS, makeArtefato } from "./artefatos_dados";
+import { daVassouras } from "./vassouras_dados";
 
 export const DOMINIOS: Record<string, string[]> = {
   elementos: ["labareda", "muralha_chamas", "brasa", "jato_dagua", "bolha", "chuva_mansa", "trilha_gelo", "raio_saltador"],
@@ -55,6 +56,7 @@ export function magiasDeTeste(p: Player, dominio = ""): boolean {
     const sobra = item && inv?.addItem(item);
     if (sobra) p.dimension.spawnItem(sobra, p.location);
   }
+  daVassouras(p);
   msg(p, `§a${ids.length} magias na memória, sem exigir atributos. §7Para voltar ao normal: §f/fendas:magias volta`);
   return true;
 }
