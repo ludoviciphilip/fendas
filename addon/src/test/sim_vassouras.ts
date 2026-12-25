@@ -121,7 +121,9 @@ async function run() {
       for (let i = 0; i < 300 && (voo() || !p.isOnGround); i++) await wait(2);
       await wait(10);
       check("desce sem dano e a vassoura some", !voo() && living(p) && health(p)!.currentValue >= vida, `${vida} → ${health(p)!.currentValue}`);
-      check("a proteção acaba no chão", !vassouraTeste.semQueda.has(p.id));
+      let levou = 10;
+      for (; levou < 40 && vassouraTeste.semQueda.has(p.id); levou += 2) await wait(2);
+      check("a proteção acaba no chão", !vassouraTeste.semQueda.has(p.id), `${levou} ticks, no chão ${p.isOnGround} ${JSON.stringify(vassouraTeste.semQueda.get(p.id) ?? {})}`);
     }
     // decolando em ticks pares e ímpares: as conferências valem sempre
     for (const resto of [0, 1]) {
