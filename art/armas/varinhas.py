@@ -29,6 +29,12 @@ mat("av_casca", "22140b 3f2a19 563823 6f4c30", "veio")
 mat("av_cobre", "55281a 9a4c30 c96f47 f0a277", "liso", 180, 100)
 mat("av_cristal", "3a66a0 5590cc 7ab8e8 d9f4ff", "cristal", 60, 40, 170)
 mat("av_ponta", "4a7cc0 7fbcea b4e2fa ffffff", "cristal", 60, 40, 210)
+mat("lu_prata", "465264 7688a0 a3b3c6 e2ecf4", "metal", 170, 80)
+mat("lu_fio", "65748a 9aabc0 c6d4e2 f6fbff", "metal", 170, 70)
+mat("lu_anel", "333e4e 56667c 8395ac bccbda", "metal", 170, 90)
+mat("lu_lua", "5d6d84 8a9db6 aabacd d4e0ec", "chapado", 170, 75)
+mat("lu_borda", "7488a2 a9bbd0 cfdcea f8fcff", "chapado", 170, 65)
+mat("lu_perola", "8495c0 bccbee e2ecff ffffff", "perola", 0, 40, 190)
 
 
 def barra(a, b, grossura, m, z=0.0, fundo=None, sobra=.3, osso=None):
@@ -174,8 +180,51 @@ def aprendiz():
     return fecha(C)
 
 
+# ---------------------------------------------------------------- lua: prata, crescente e pérola solta
+
+PEROLA = (.65, 8.6)
+OSSOS_LUA = {"perola": {"pivot": (PEROLA[0], PEROLA[1], 0)}}
+
+
+def lua():
+    C = []
+    B = lambda *a, **k: C.append(bloco(*a, **k))
+    B(0, -4.6, 0, 1.85, .8, 1.85, "lu_anel"); B(0, -3.95, 0, 1.4, .6, 1.4, "lu_prata")
+    B(0, .2, 0, 1.08, 8.2, 1.08, "lu_prata")
+    for y, e, a, m in ((-2.7, 1.75, .6, "lu_anel"), (-2.0, 1.4, .34, "lu_fio"), (1.7, 1.8, .55, "lu_anel"), (2.4, 1.42, .34, "lu_fio"),
+                       (4.0, 1.75, .6, "lu_anel"), (4.75, 2.3, .6, "lu_fio")):
+        B(0, y, 0, e, a, e, m)
+    B(0, 5.3, 0, 1.3, .7, 1.3, "lu_anel")
+    # crescente aberto para o alto à direita; miolo (m) grosso e borda fina (cunha, não lâmina)
+    p, W = .5, 13
+    cx, cy = 0.0, 8.3
+    linhas = ("......ccc....",
+              "....ccccc....",
+              "...ccaa......",
+              "..cama.......",
+              ".cam.........",
+              ".cmm.........",
+              ".cmm.........",
+              ".cmma......cc",
+              ".camma....ccc",
+              "..cammaaaaaa.",
+              "...caammaaa..",
+              "....aaaaaa...",
+              "......aaa....")
+    n = len(C)
+    C += chapa(linhas, {"a": ("lu_lua", 0, 1.3), "c": ("lu_borda", 0, 1.3), "m": ("lu_lua", 0, 1.9)}, cx - W * p / 2, cy + W * p / 2, p)
+    for c in C[n:]: c["grade"] = (linhas, cx - W * p / 2, cy + W * p / 2, p)
+    # pérola: três caixas cruzadas (redonda de qualquer lado), sem tocar na lua
+    x, y = PEROLA
+    n = len(C)
+    B(x, y, 0, 1.96, 1.2, 1.2, "lu_perola"); B(x, y, 0, 1.44, 1.96, 1.44, "lu_perola"); B(x, y, 0, 1.2, 1.44, 1.96, "lu_perola")
+    for c in C[n:]: c["osso"] = "perola"
+    return fecha(C)
+
+
 VARINHAS = {
     "varinha_aprendiz": (aprendiz, OSSOS_APRENDIZ),
+    "varinha_lua": (lua, OSSOS_LUA),
 }
 
 

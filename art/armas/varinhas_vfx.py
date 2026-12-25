@@ -4,6 +4,7 @@ Cores: aprendiz azul, lua prata-azulado, bruxa verde, estrelas dourado."""
 import math
 import focos_vfx as F
 from focos_vfx import CICLO, CONJ, V, animacao, brilho, camada, espelha_mov, faiscas, fios, pontos, pulso, quadros_chave, s, tri
+from varinhas import PEROLA
 
 REP = 8.0   # repouso lento: os aros dão meia volta (o octógono repete) e o olho pisca duas vezes
 
@@ -27,6 +28,7 @@ def _ponta(pai, x, y, cores, tam, seed):
 
 def camadas(nome):
     if nome == "varinha_aprendiz": return _ponta("cristal", 0, 8.8, AZUL, 6, 21)
+    if nome == "varinha_lua": return _ponta("perola", PEROLA[0], PEROLA[1], PRATA, 4, 31)
     raise KeyError(nome)
 
 
@@ -45,6 +47,9 @@ def movimentos(nome):
     if nome == "varinha_aprendiz":
         R["cristal"] = {"scale": lambda t: [1 + .07 * tri(t, 4)] * 3}
         K["cristal"] = {"scale": lambda t: [1.1 + .08 * tri(t, .4)] * 3, "position": lambda t: [0, .25, 0]}
+    elif nome == "varinha_lua":
+        R["perola"] = {"position": lambda t: [0, s(t, 4, .28), 0], "rotation": lambda t: [0, 360 * t / REP, 0]}
+        K["perola"] = {"scale": lambda t: [1.12 + .06 * tri(t, .4)] * 3, "rotation": lambda t: [0, 360 * t / CONJ, 0]}
     else:
         raise KeyError(nome)
     return R, K, G

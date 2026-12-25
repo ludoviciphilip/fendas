@@ -14,7 +14,20 @@ def aprendiz():
     return t
 
 
-ICONES = {"varinha_aprendiz": aprendiz}
+def lua():
+    t = Tela(); prata = "56647a 8a9cb4 b4c4d6 eaf2fa"
+    t.linha([(2, 30), (15, 17)], prata, 2)
+    for x, y in ((3, 29), (8, 24), (13, 19)):
+        t.linha([(x - 1, y - 1), (x + 1, y + 1)], "3a4658 66788e 93a6bc", 3)
+    t.disco(20, 11, 10.0, prata)
+    t.apaga(23, 9, 7.4)
+    t.disco(22.5, 9.5, 3.6, "9cacd8 d4e0f8 f4f8ff ffffff")
+    t.pontos([(21, 8), (22, 8), (21, 9)], "ffffff")
+    t.pontos([(29, 3), (30, 17), (7, 9)], "c6dcf4")
+    return t
+
+
+ICONES = {"varinha_aprendiz": aprendiz, "varinha_lua": lua}
 
 
 def icone(nome): return ICONES[nome]().imagem()
