@@ -177,7 +177,9 @@ async function run() {
         const l = linhaDaLoja(v.id);
         check(`${v.name}: a loja entrega`, !!l && l.vezes === 1 && l.preco === v.price && l.entrega().typeId === v.id && !SKILLS[v.id.replace("fendas:", "")], JSON.stringify(l));
       }
-      check("nenhum id repetido na loja", new Set(SHOP_FICHA).size === SHOP_FICHA.length);
+      // as três Chaves de Expedição são o mesmo item, com níveis diferentes
+      const repetidos = SHOP_FICHA.filter((x, i) => SHOP_FICHA.indexOf(x) !== i && !x.includes("chave"));
+      check("nenhum id repetido na loja", repetidos.length === 0, repetidos.join(", "));
       d().especiais = [];
       for (const v of VARINHAS.filter((x) => x.chefe)) {
         check(`${v.name}: o chefe existe e não dá artefato`, !!LAR_ESPECIAIS[v.chefe!] && !ARTEFATOS.some((a) => a.chefe === v.chefe));
