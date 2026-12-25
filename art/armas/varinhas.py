@@ -43,6 +43,10 @@ mat("br_olho", "0b3c22 157040 2aa250 7fe08c", "perola", 0, 60, 150)
 mat("br_iris", "24863a 45c556 7ee878 c4ffb4", "cristal", 0, 50, 220)
 mat("br_pupila", "020602 041005 071a09 0c2a10", "liso")
 mat("br_brilho", "d8ffd0 eaffe4 f6fff2 ffffff", "liso", 0, 40, 255)
+mat("es_latao", "3f2a12 7d5c2a b08a43 e8c878", "metal", 180, 90)
+mat("es_claro", "634718 a27c34 d0a850 fbe39a", "metal", 180, 80)
+mat("es_escuro", "261808 4a3318 6b4c24 8f6c36", "metal", 140, 130)
+mat("es_nucleo", "c98a20 ffd45a fff0ac ffffff", "cristal", 0, 40, 255)
 
 
 def barra(a, b, grossura, m, z=0.0, fundo=None, sobra=.3, osso=None):
@@ -279,10 +283,56 @@ def bruxa():
     return fecha(C)
 
 
+# ---------------------------------------------------------------- estrelas: latão, esfera armilar e o cubo de luz
+
+ARM = 7.75
+OSSOS_ESTRELAS = {
+    "aro_a": {"pivot": (0, ARM, 0)},
+    "tomba_b": {"pivot": (0, ARM, 0), "rot": [14, 0, -22]}, "aro_b": {"pai": "tomba_b", "pivot": (0, ARM, 0)},
+    "tomba_c": {"pivot": (0, ARM, 0), "rot": [0, 52, 0]}, "aro_c": {"pai": "tomba_c", "pivot": (0, ARM, 0)},
+    "nucleo": {"pivot": (0, ARM, 0)},
+}
+
+
+def _aro(C, plano, ap, t, m, osso):
+    """octógono de oito barras; `ap` = distância do centro ao meio da barra, `t` = grossura"""
+    lado = 2 * ap * math.tan(math.radians(22.5))
+    for k in range(8):
+        a, e = k * 45, t + (.14 if k % 2 else 0)
+        if plano == "xy":        # de frente
+            c = bloco(ap * math.cos(math.radians(a)), ARM + ap * math.sin(math.radians(a)), 0, e, lado + t * .8, e + .14, m, osso)
+            if a % 180: c["rz"] = -a
+        elif plano == "xz":      # deitado: gira em volta do eixo da varinha
+            c = bloco(0, ARM, -ap, lado + t * .8, e + .1, e, m, osso)
+            if a: c["gira"] = a
+        else:                    # "yz": de lado; gira em x em volta do centro
+            c = bloco(0, ARM + ap, 0, e + .06, e, lado + t * .8, m, osso)
+            if a: c.update(rx=a, em=(0, ARM, 0))
+        C.append(c)
+
+
+def estrelas():
+    C = []
+    B = lambda *a, **k: C.append(bloco(*a, **k))
+    B(0, -4.65, 0, 1.8, .7, 1.8, "es_latao"); B(0, -3.95, 0, 1.3, .7, 1.3, "es_escuro")
+    B(0, -1.35, 0, 1.38, 4.8, 1.38, "es_escuro")
+    for y, e, a, m in ((-3.35, 1.72, .5, "es_claro"), (-1.9, 1.66, .4, "es_latao"), (-.45, 1.72, .4, "es_latao"), (1.2, 1.85, .6, "es_claro")):
+        B(0, y, 0, e, a, e, m)
+    B(0, 2.8, 0, 1.08, 3.0, 1.08, "es_latao")
+    B(0, 3.95, 0, 1.9, .55, 1.9, "es_claro"); B(0, 4.6, 0, 1.35, .8, 1.35, "es_latao")
+    _aro(C, "xy", 2.64, .66, "es_latao", "aro_a")
+    _aro(C, "xz", 1.86, .48, "es_claro", "aro_b")
+    _aro(C, "yz", 1.28, .36, "es_latao", "aro_c")
+    B(0, ARM + 3.02, 0, .95, .5, .95, "es_claro", osso="aro_a")
+    c = bloco(0, ARM, 0, 1.2, 1.2, 1.2, "es_nucleo", "nucleo"); c["gira"] = 45; C.append(c)
+    return fecha(C)
+
+
 VARINHAS = {
     "varinha_aprendiz": (aprendiz, OSSOS_APRENDIZ),
     "varinha_lua": (lua, OSSOS_LUA),
     "varinha_bruxa": (bruxa, OSSOS_BRUXA),
+    "varinha_estrelas": (estrelas, OSSOS_ESTRELAS),
 }
 
 

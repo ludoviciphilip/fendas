@@ -42,7 +42,23 @@ def bruxa():
     return t
 
 
-ICONES = {"varinha_aprendiz": aprendiz, "varinha_lua": lua, "varinha_bruxa": bruxa}
+def estrelas():
+    t = Tela(); latao = "5e421a 9a7632 c8a04c f4d880"
+    t.linha([(2, 30), (15, 17)], latao, 2)
+    for x, y in ((3, 29), (7, 25), (10, 22), (14, 18)):
+        t.linha([(x - 1, y - 1), (x + 1, y + 1)], "7d5c2a c8a04c fbe39a", 3)
+    t.disco(21, 11, 9.3, latao); t.apaga(21, 11, 7.2)
+    t.linha([(12, 11), (16, 14), (26, 14), (30, 11)], latao, 2)       # aro deitado
+    t.linha([(16, 4), (19, 8), (23, 14), (26, 18)], latao, 1)          # aro tombado
+    t.disco(21, 10, 3.0, "3f2a12 7d5c2a")
+    t.poli([(19, 8), (23, 8), (23, 12), (19, 12)], "e0a030 ffd45a fff0ac ffffff")
+    t.pontos([(20, 9), (21, 9), (20, 10), (21, 10)], "fffbe0")
+    t.pontos([(21, 1), (20, 1)], "fbe39a")
+    t.pontos([(30, 2), (11, 4), (30, 22), (10, 13)], "ffdf7a")
+    return t
+
+
+ICONES = {"varinha_aprendiz": aprendiz, "varinha_lua": lua, "varinha_bruxa": bruxa, "varinha_estrelas": estrelas}
 
 
 def icone(nome): return ICONES[nome]().imagem()

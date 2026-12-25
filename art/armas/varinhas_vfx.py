@@ -4,7 +4,7 @@ Cores: aprendiz azul, lua prata-azulado, bruxa verde, estrelas dourado."""
 import math
 import focos_vfx as F
 from focos_vfx import CICLO, CONJ, V, animacao, brilho, camada, espelha_mov, faiscas, fios, pontos, pulso, quadros_chave, s, tri
-from varinhas import PEROLA, OLHO
+from varinhas import ARM, OLHO, PEROLA
 
 REP = 8.0   # repouso lento: os aros dão meia volta (o octógono repete) e o olho pisca duas vezes
 
@@ -30,6 +30,7 @@ def camadas(nome):
     if nome == "varinha_aprendiz": return _ponta("cristal", 0, 8.8, AZUL, 6, 21)
     if nome == "varinha_lua": return _ponta("perola", PEROLA[0], PEROLA[1], PRATA, 4, 31)
     if nome == "varinha_bruxa": return _ponta("olho", OLHO[0], OLHO[1], VERDE, 5, 41)
+    if nome == "varinha_estrelas": return _ponta("nucleo", 0, ARM, OURO, 4, 51)
     raise KeyError(nome)
 
 
@@ -54,6 +55,15 @@ def movimentos(nome):
     elif nome == "varinha_bruxa":
         R["olho"] = {"position": lambda t: [.22 * _olhar(t), s(t, 4, .08), 0], "rotation": lambda t: [0, 13 * _olhar(t), 0], "scale": _pisca}
         K["olho"] = {"scale": lambda t: [1.14, 1.14 + s(t, .4, .05), 1.14], "position": lambda t: [s(t, .3, .08), 0, 0]}
+    elif nome == "varinha_estrelas":
+        R["aro_a"] = {"rotation": lambda t: [0, 180 * t / REP, 0]}
+        R["aro_b"] = {"rotation": lambda t: [180 * t / REP, 0, 0]}
+        R["aro_c"] = {"rotation": lambda t: [0, 0, -180 * t / REP]}
+        R["nucleo"] = {"rotation": lambda t: [0, -180 * t / REP, 0], "scale": lambda t: [1 + .1 * tri(t, 4)] * 3}
+        K["aro_a"] = {"rotation": lambda t: [0, 180 * t / CONJ, 0]}
+        K["aro_b"] = {"rotation": lambda t: [180 * t / CONJ, 0, 0]}
+        K["aro_c"] = {"rotation": lambda t: [0, 0, -180 * t / CONJ]}
+        K["nucleo"] = {"scale": lambda t: [1.2 + .1 * tri(t, .4)] * 3}
     else:
         raise KeyError(nome)
     return R, K, G
