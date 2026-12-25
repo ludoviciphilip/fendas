@@ -243,3 +243,13 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - Cada uma com o próprio jeito de lutar. A favorita da namorada vira a irmã principal e a base para ajustar a Bruxa do Pântano Alto.
 - As bruxas das casas são mais simples e variadas, para não competir com elas.
 - Desenhos: `docs/concept/tres_irmas/`, aguardando a escolha dela.
+
+## Retorno da namorada do Luis (25/12): regra para as próximas roupas mágicas
+- **Chapéu pontudo só em tipos específicos** (a bruxa do pântano, por exemplo). "a rainha da Lua não precisa de um chápeu, porque é uma rainha".
+  Dependendo do conjunto, a cabeça puxa para CRISTAIS (coroa, tiara, auréola), e não para o chapéu clássico.
+- **Bruxa do Pântano Alto:** aprovada, "uma bruxa do pantano tem que ser daquele jeito mesmo".
+- **Viúva da Lua:** a 1, vestido preto e véu (é a que está no jogo).
+- **Rainha da Lua Cheia feminina:** REFAZER o concept. Mais majestosa, vestidão, com a Viúva 2 como referência da silhueta e cristais.
+  O masculino (coroa de cristais) não foi comentado e fica.
+- **Referência dela para bruxa do pântano:** Ethel, de Baldur's Gate 3, no arquétipo da Hag. Só o arquétipo, nunca o desenho: velha acolhedora
+  demais por fora, criatura do brejo por dentro.
