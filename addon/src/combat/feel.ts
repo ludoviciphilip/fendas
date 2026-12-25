@@ -14,6 +14,7 @@
  * que o jogador já tinha nas configurações. Documentado como item pulado.
  */
 import { CameraShakeType, Entity, Player, system } from "@minecraft/server";
+import { camOcupada } from "../core/camera";
 import { clamp, log, sound } from "../core/util";
 
 export type HitKind = "light" | "combo" | "finisher" | "heavy" | "crit" | "parry" | "perfectDodge" | "hurtBig";
@@ -44,6 +45,13 @@ function shake(p: Player, positional: number, rotational: number, durationSec: n
   } catch (e) {
     // jogadores simulados / câmera inválida: ignora silenciosamente
   }
+}
+
+/** tremor curto de quando uma magia grande sai; quem desligou o tremor ou está numa cena da câmera não sente */
+export function tremorMagia(p: Player, forca: string) {
+  if ((camOcupada.get(p.id) ?? 0) > system.currentTick) return;
+  if (forca === "forte") shake(p, 0.04, 0.06, 0.18);
+  else if (forca === "suprema") shake(p, 0.1, 0.1, 0.3);
 }
 
 /** flash branco bem curto e de baixa opacidade — só para a esquiva perfeita, sutil de propósito */

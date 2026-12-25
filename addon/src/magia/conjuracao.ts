@@ -16,8 +16,9 @@
  */
 import { Entity, EquipmentSlot, Player, system, world } from "@minecraft/server";
 import type { Vfx } from "../core/vfx";
-import { CONJ, camada } from "../core/camadas";
+import { CONJ, CONJ_T } from "../core/camadas";
 import { actNow, clipeDe, isAnimEnabled, playAct as anim } from "../combat/anim";
+import { tremorMagia } from "../combat/feel";
 import { aimDir } from "../combat/lockon";
 import { getRT } from "../combat/state";
 import { ajusteDe, seguraMagia } from "./ajustes";
@@ -77,9 +78,64 @@ export function conjuracaoDe(id: string, forca: Forca = forcaDe(id)): Required<C
 // ---------------- conjuração ----------------
 /** ordem das forças em `fendas:conj` */
 const FORCAS_AURA: Forca[] = ["barreira", "rapida", "media", "forte", "suprema"];
-/** acende a aura do domínio da magia `id` no corpo de `p` (camada no cliente, sem atraso) */
-export const aura = (p: Player, id: string, forca: Forca) => camada(p, CONJ, 1 + SINAIS.indexOf(sinalDe(id)) * 5 + Math.max(0, FORCAS_AURA.indexOf(forca)));
-export const semAura = (p: Player) => camada(p, CONJ, 0);
+/**
+ * Sem comparar com o valor atual: `getProperty` só muda no tick seguinte, e apagar e reacender no mesmo tick
+ * (a contínua que nasce ao soltar) ficava apagado.
+ */
+function poe(p: Player, conj: number, t: number) {
+  try {
+    if (!p.isValid) return;
+    p.setProperty(CONJ, conj);
+    p.setProperty(CONJ_T, t);
+  } catch {}
+}
+/** o que as duas propriedades devem valer agora, por jogador */
+const acesa = new Map<string, { conj: number; t: number }>();
+function marca(p: Player, conj: number, t: number) {
+  const a = { conj, t };
+  acesa.set(p.id, a);
+  poe(p, conj, t);
+  return a;
+}
+const codigo = (id: string, forca: Forca) => SINAIS.indexOf(sinalDe(id)) * 5 + Math.max(0, FORCAS_AURA.indexOf(forca));
+/** acende a aura do domínio da magia `id` no corpo de `p` (camada no cliente, sem atraso); `ticks` 0 = sustentada */
+export const aura = (p: Player, id: string, forca: Forca, ticks = 0) => void marca(p, 1 + codigo(id, forca), Math.min(200, ticks));
+export const semAura = (p: Player) => void marca(p, 0, 0);
+/** clarão e onda de quando a magia sai; some sozinho sem apagar a contínua que tenha nascido junto */
+function clarao(p: Player, id: string, forca: Forca) {
+  const conj = acesa.get(p.id)?.conj ?? 0;
+  const a = marca(p, conj, 201 + codigo(id, forca));
+  system.runTimeout(() => {
+    if (acesa.get(p.id) === a) marca(p, conj, 0);
+  }, 8);
+}
+
+/** quantas notas sobem de tom durante o canto */
+const CARGA: Record<Forca, number> = { barreira: 1, rapida: 2, media: 3, forte: 5, suprema: 8, raca: 0 };
+/** estalo ao soltar, em camadas: som, volume, tom */
+const ESTALO: Record<Forca, [string, number, number][]> = {
+  barreira: [["random.orb", 0.5, 1.6]],
+  rapida: [["mob.evocation_illager.cast_spell", 0.6, 1.5], ["item.trident.throw", 0.4, 1.4]],
+  media: [["mob.evocation_illager.cast_spell", 0.8, 1.15], ["item.trident.throw", 0.6, 0.9], ["firework.blast", 0.4, 1.3]],
+  forte: [["mob.evocation_illager.cast_spell", 1, 0.9], ["firework.large_blast", 0.7, 0.9], ["random.explode", 0.35, 1.6]],
+  suprema: [["mob.evocation_illager.cast_spell", 1, 0.7], ["random.explode", 0.6, 0.9], ["firework.large_blast", 1, 0.6], ["item.trident.thunder", 0.5, 1.1]],
+  raca: [],
+};
+function cantando(eu: Andamento) {
+  const n = CARGA[eu.forca];
+  for (let i = 0; i < n; i++)
+    system.runTimeout(() => {
+      if (conjurando.get(eu.p.id) !== eu || !eu.p.isValid) return;
+      const k = n > 1 ? i / (n - 1) : 1;
+      sound(eu.p.dimension, "chime.amethyst_block", eu.p.location, 0.5 + 0.4 * k, 0.7 + 1.1 * k);
+    }, Math.floor((i * eu.tempo) / n));
+  // o clímax da suprema começa a meio segundo do fim
+  if (eu.forca === "suprema")
+    system.runTimeout(() => {
+      if (conjurando.get(eu.p.id) === eu && eu.p.isValid) sound(eu.p.dimension, "beacon.activate", eu.p.location, 0.9, 1.6);
+    }, Math.max(0, eu.tempo - 10));
+}
+
 /** tamanho da explosão da aura, amplificador da lentidão (-1 = sem) e corpo do mago por força */
 const AURA_TAM: Record<Forca, number> = { barreira: 0.7, rapida: 0.7, media: 0.9, forte: 1.05, suprema: 1.25, raca: 0 };
 const LENTO: Record<Forca, number> = { barreira: -1, rapida: -1, media: 1, forte: 2, suprema: 3, raca: -1 };
@@ -133,7 +189,8 @@ function comeco(p: Player, eu: Andamento, c: Required<Conjuracao>) {
   sound(p.dimension, c.som, p.location, 0.5, c.tom);
   if (forca === "raca") return anim(p, c.gesto);
   gesto(p, `conj_${forca}`, tempo);
-  aura(p, id, forca);
+  aura(p, id, forca, tempo);
+  cantando(eu);
   if (LENTO[forca] >= 0) p.addEffect("slowness", tempo + 2, { amplifier: LENTO[forca], showParticles: false });
 }
 
@@ -215,6 +272,9 @@ export function conjura(p: Player, id: string, soltar: () => boolean, falhou: ()
     soltaSinal(p.dimension, at, dir, sinalDe(id));
     flash(p.dimension, at, 15, 4);
     if (forca === "raca") return;
+    clarao(p, id, forca);
+    for (const [som, vol, tom] of ESTALO[forca]) sound(p.dimension, som, p.location, vol, tom);
+    tremorMagia(p, forca);
     solto(p.dimension, `mg_aura_solta_${sinalDe(id)}` as Vfx, p.location, AURA_TAM[forca], frente(p));
     // depois de `soltar`: o gesto de soltar vale sobre o que a magia tiver pedido; a contínua segue no laço dela
     if (!vivas.get(p.id)?.def.gesto) gesto(p, `solta_${forca}`, forca === "suprema" ? 16 : 11);
