@@ -125,7 +125,7 @@ function inspira(q: Player, ticks: number) {
   q.addEffect("resistance", ticks, { amplifier: 0, showParticles: false });
 }
 poder({
-  id: "estandarte",
+  id: "estandarte_povo", // "estandarte" é a Cinza da alabarda
   raca: "herdeiro",
   ordem: 3,
   provacao: "provacao_herdeiro_estandarte",
@@ -186,7 +186,7 @@ export const DE_CHEFE: Record<string, Record<number, Licao>> = {
 export const DE_ALIADO: Record<string, Tipo> = {
   passo_veu: "investida", lufada: "onda", nucleo: "onda", braco_martelo: "corte", braco_canhao: "tiro", orbe: "tiro",
   encanto_feerico: "areia", laco_espinhos: "espinhos", costurar_sombra: "puxao", prender_no_ar: "puxao", olho_tempestade: "onda",
-  mil_anos: "onda", brado: "grito", estandarte: "grito", segundo_folego: "cura", luz: "cura", investida: "investida",
+  mil_anos: "onda", brado: "grito", estandarte: "grito", estandarte_povo: "grito", segundo_folego: "cura", luz: "cura", investida: "investida",
   pisotao: "onda", giro_lamina: "onda", lanca_gelo: "tiro", saraivada: "tiro", lanca_raios: "tiro", palma: "corte",
 };
 const DIZ: Record<Tipo, string> = {
@@ -359,7 +359,7 @@ function fimTeimosia(id: string, p?: Player) {
   tentar("fim da teimosia", () => p.onScreenDisplay.setActionBar("§7A teimosia passa."));
 }
 poder({
-  id: "teimosia",
+  id: "teimosia_povo", // "teimosia" é a Cinza da espadona
   raca: "herdeiro",
   ordem: 5,
   provacao: "provacao_herdeiro_teimosia",

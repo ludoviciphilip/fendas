@@ -21,7 +21,7 @@ Pedido do Luis (2026-12-24): várias por raça, criativas, com a lore como refer
 | feerico | `encanto_feerico` (existe) | `laco_espinhos` (existe) | `troca_justa`: troca de lugar com o alvo, amigo ou inimigo | `roda_cogumelos`: duas rodas que ligam dois pontos por 2 min | `promessa`: por 10 s, a morte de um aliado ou a sua não acontece |
 | ventano | `lufada` (existe) | `corrente_ascendente`: coluna de ar que ergue o grupo e deixa planar | `muralha_vento`: devolve projéteis | `prender_no_ar`: suspende um inimigo e o derruba | `olho_tempestade`: o vento gira em volta de você e arrasta inimigos |
 | forjado | `nucleo` (existe) | `braco_martelo`: o braço vira martelo, 3 golpes que quebram postura | `braco_canhao`: carrega e dispara o Coração de Brisa | `fortaleza`: imóvel, quase imune, atrai os inimigos e protege quem está atrás | `remontar`: ao cair, desmonta e se remonta uma vez |
-| herdeiro | `segundo_folego` (existe) | `armadilha_estrada`: arma no chão que prende e fere | `estandarte`: área que fortalece o grupo | `licao_aprendida`: repete o último golpe especial que você viu um inimigo ou amigo usar | `teimosia`: por 12 s, quanto menos vida, mais forte; não cai abaixo de 1 |
+| herdeiro | `segundo_folego` (existe) | `armadilha_estrada`: arma no chão que prende e fere | `estandarte_povo`: área que fortalece o grupo | `licao_aprendida`: repete o último golpe especial que você viu um inimigo ou amigo usar | `teimosia_povo`: por 12 s, quanto menos vida, mais forte; não cai abaixo de 1 |
 
 ## Código
 `addon/src/races/poderes.ts` é a base comum:

@@ -102,7 +102,7 @@ function casos(p: Player): Record<string, Caso[]> {
       { errado: () => passa({ noBau: () => 3 }, 2), certo: () => (colocou("chest", at(62, 0)), passa({ noBau: () => 3 })) },
       { errado: () => mata({ pos: C }), certo: () => vezes(4, () => mata({ pos: at(60, 0) })) },
     ],
-    estandarte: [
+    estandarte_povo: [
       { errado: () => fala("morador"), certo: () => (da("bread", 3), fala("morador", 0, "a")) },
       { errado: () => (da("torch", 8), fala("morador", 0, "a")), certo: () => fala("guarda", 0, "b") },
       { errado: () => fala("mestre"), certo: () => (da("ladder", 6), fala("missoes", 0, "c")) },
@@ -113,7 +113,7 @@ function casos(p: Player): Record<string, Caso[]> {
       { errado: () => f({ t: "esquivou" }, { inimigo: 999 }), certo: () => vezes(4, () => f({ t: "esquivou" }, { inimigo: 4 })) },
       { errado: () => mata({}, "x", false), certo: () => mata() },
     ],
-    teimosia: [
+    teimosia_povo: [
       { errado: () => fala("morador"), certo: () => fala("viajante") },
       { errado: () => fala("viajante"), certo: () => (da("bread", 5), fala("viajante")) },
       { errado: () => ((E().m.v = at(100, 0)), colocou("campfire", at(200, 200))), certo: () => colocou("campfire", at(100, 0)) },
@@ -266,7 +266,7 @@ async function run() {
 
       // ---- recusas ----
       prepara("shadar");
-      let nao = iniciar(p, "estandarte", C) ?? "";
+      let nao = iniciar(p, "estandarte_povo", C) ?? "";
       check("povo errado é recusado com o nome do povo", /Herdeiros/.test(nao) && !estadoDe(p), nao);
       nao = iniciar(p, "virar_sombra", C) ?? "";
       check("sem a anterior, é recusado dizendo qual", /Antes desta/.test(nao) && /Duplo/.test(nao), nao);
@@ -370,7 +370,7 @@ async function run() {
       await wait(5);
       check("largando a provação, eles somem", meus() === 0, `${meus()}`);
       prepara("herdeiro");
-      iniciar(p, "teimosia", C, true);
+      iniciar(p, "teimosia_povo", C, true);
       estadoDe(p)!.m.v = { x: X + 10, z: Z - 10 };
       await wait(60);
       const npc = () => dim.getEntities({ tags: ["fendas_prova_npc:" + pid] }).length;

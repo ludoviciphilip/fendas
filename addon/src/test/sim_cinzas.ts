@@ -1,7 +1,7 @@
 /** Cinzas da 0.13.32: cada uma faz o que a descrição promete. scriptevent fendas:simcinzas */
 import { Entity, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { castSelected, enemiesAlong, rayReach, unlockedAbilities } from "../classes/abilities";
+import { castSelected, enemiesAlong, rayReach, repetidas, unlockedAbilities } from "../classes/abilities";
 import { cinzas4Teste } from "../classes/cinzas4";
 import { chao } from "../classes/golpe_util";
 import { estaConjurando } from "../magia/conjuracao";
@@ -34,6 +34,7 @@ async function run() {
       const p = (q = s as unknown as Player);
       await wait(20);
       setClass(p, "guerreiro");
+      check("nenhuma habilidade apaga outra de mesmo nome", !repetidas.length, repetidas.join(","));
       const d = getData(p);
       const r = getRT(p);
       for (const k of Object.keys(d.attr)) (d.attr as Record<string, number>)[k] = 20;
