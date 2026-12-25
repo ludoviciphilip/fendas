@@ -33,7 +33,7 @@ export function makeArtefato(id: string): ItemStack | undefined {
   try {
     const it = new ItemStack(id, 1);
     // o jogo aceita até 50 letras por linha
-    it.setLore(["§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal."]);
+    it.setLore(["§7Vai na mão secundária.", "§7Pede cajado ou varinha na principal.", "§7Agachar + golpe: ataque forte, 20 de mana."]);
     return it;
   } catch (e) {
     log("artefato sem item", id, String(e));

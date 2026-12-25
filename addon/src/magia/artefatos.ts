@@ -1,6 +1,7 @@
 /**
  * Artefatos flutuantes: na mão secundária, dão ao cajado um ataque básico no clique esquerdo.
  * Longe (ou sem alvo) sai um projétil do elemento; com inimigo perto, o artefato toma a forma de ataque.
+ * Agachado, o clique prepara o ataque forte: a forma nasce grande em cima do alvo, a qualquer distância, e gasta mana.
  * ⚖ os números a equilibrar estão no topo.
  */
 import { Dimension, Entity, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
@@ -9,6 +10,7 @@ import { VARINHA } from "./varinhas_dados";
 import { CATALYSTS, bonusArma, mainhand } from "../build/scaling";
 import { COST, addPostureExt, cliqueHooks } from "../combat/combat";
 import { viraParaAlvo } from "../combat/camera_acao";
+import { hitFeel } from "../combat/feel";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { exhausted, getRT, maxMp, semFolego, spendSt } from "../combat/state";
 import { getData } from "../core/data";
@@ -24,6 +26,7 @@ import { MAX_NIVEL, ehMagia, ganha, nivelDe } from "./maestria";
 import { SINAL_DE } from "./sinais";
 import { porte, segue } from "./vfx_segue";
 import { efeitoHostil } from "../combat/pvp";
+import { chao } from "../classes/golpe_util";
 
 // ---------------- ⚖ números ----------------
 export const RITMO_TIRO = 12;
@@ -42,6 +45,8 @@ const PERTO = 4.5;
 const MANA_TIRO = 3;
 const MANA_FORMA = 6;
 const SEGURA = 16; // 0,8 s
+/** ataque forte: custo, preparo, descanso, dano antes do cajado, postura, raio em volta do alvo e tamanho do desenho */
+export const FORTE = { mana: 20, preparo: 14, ritmo: 60, dano: 20, postura: 38, raio: 2.8, tam: 1.7 };
 /** maestria: acertos para valer um ponto, e quanto um mesmo inimigo comum ensina (bem menos que uma magia) */
 const ACERTOS_POR_PONTO = 8;
 const PONTOS_POR_INIMIGO = 2;
@@ -340,6 +345,114 @@ function transforma(p: Player, a: Artefato, mira: Entity): boolean {
   return true;
 }
 
+/** brilho que se junta no artefato durante o preparo */
+function carrega(p: Player, el: ElementoArtefato, t: number) {
+  const c = doArtefato(p);
+  const cor = DOMINIOS[el].cor;
+  const k = 1.1 * (1 - t / FORTE.preparo);
+  for (let i = 0; i < 3; i++) {
+    const g = t * 0.6 + (i * Math.PI * 2) / 3;
+    fx(p.dimension, "fendas:mote", add(c, { x: Math.cos(g) * k, y: Math.sin(g * 1.3) * k * 0.6, z: Math.sin(g) * k }), { color: cor, count: 1, speed: 0.1, size: 0.14 });
+  }
+  if (t % 4 === 0) sound(p.dimension, "mob.evocation_illager.prepare_attack", p.location, 0.4, 0.9 + t * 0.05);
+}
+
+/** o golpe forte, quando o desenho encosta: fere em volta do ponto; o alvo do meio leva o efeito do elemento */
+function golpeiaForte(p: Player, a: Artefato, onde: Vector3, mira?: Entity) {
+  const dim = p.dimension;
+  const centro = up(onde, 1);
+  const perto = (r: number) =>
+    enemiesNear(dim, onde, r + 2, p)
+      .filter(living)
+      .map((e) => ({ e, d: distXZ(e.location, onde) - Math.max(0, porte(e) - 1) * 0.6 }))
+      .filter(({ e, d }) => d <= r && Math.abs(e.location.y - onde.y) <= 3 && alcanca(dim, centro, e))
+      .sort((x, y) => Number(y.e.id === mira?.id) - Number(x.e.id === mira?.id) || x.d - y.d)
+      .map((x) => x.e);
+  const pegos = perto(FORTE.raio);
+  fx(dim, "fendas:burst", centro, { color: DOMINIOS[a.el].cor, count: 26, speed: 5, size: 0.14 });
+  sound(dim, "random.explode", onde, 0.45, 1.5);
+  if (!pegos.length) return;
+  const k = potencia(p, a.el);
+  const principal = pegos[0];
+  // o raio salta mais longe, mas para poucos
+  const L = a.el === "raio" ? [principal, ...perto(6).filter((e) => e.id !== principal.id).slice(0, 3)] : pegos;
+  L.forEach((e, i) => {
+    toca(p, e, { dominio: a.el, dano: FORTE.dano * k * (i ? 0.7 : 1), postura: i ? FORTE.postura / 2 : FORTE.postura }, onde);
+    if (a.el === "raio" && i) for (let j = 1; j < 6; j++) fx(dim, "fendas:mote", add(centro, mul(sub(up(e.location, 1), centro), j / 6)), { color: COL.raio, count: 2, speed: 0.3, size: 0.12 });
+    acumula(p, a.el, e);
+  });
+  acertou(p, a.el, principal, 0);
+  hitFeel(p, "heavy");
+  if (a.el !== "sombra" || !alive(principal) || !living(principal)) return;
+  if (forte(principal) || porte(principal) > 1.5) addPostureExt(principal, 20);
+  else agarra(p, principal);
+}
+
+/** Agachar + golpe: 0,7 s juntando força, depois a forma nasce em cima do alvo travado, de quem está na mira ou à frente */
+function ataqueForte(p: Player, a: Artefato) {
+  const r = getRT(p);
+  if (r.mp < FORTE.mana) {
+    livre.set(p.id, now() + 10);
+    p.onScreenDisplay.setActionBar(`§9Falta mana: o ataque forte pede ${FORTE.mana}.`);
+    return;
+  }
+  desfaz(p.id);
+  const lugar = reserva(p, FORTE.preparo + DURA_FORMA + 2);
+  if (!lugar) return;
+  const t = lockTarget(p);
+  const travado = t && alive(t) && living(t) && isTarget(t, p) && t.dimension.id === p.dimension.id ? t : undefined;
+  const mira = travado ?? naLinha(p);
+  const f: Forma = { marca: marcaDe(p), passos: [], lugar };
+  const vale = () => p.isValid && formas.get(p.id) === f && !lugar.parado() && living(p) && marcaDe(p) === f.marca;
+  formas.set(p.id, f);
+  viraParaAlvo(p);
+  spendSt(p, COST.heavy);
+  livre.set(p.id, now() + FORTE.ritmo);
+  for (let i = 0; i < FORTE.preparo; i += 2) f.passos.push(system.runTimeout(() => void (vale() && carrega(p, a.el, i)), i || 1));
+  f.passos.push(
+    system.runTimeout(() => {
+      try {
+        // esquivar, ser atordoado ou ficar sem mana no preparo desiste do golpe, sem cobrar mana
+        if (!vale() || now() < r.dodgeUntil || (p.getEffect("slowness")?.amplifier ?? 0) >= 3 || r.mp < FORTE.mana) return desfaz(p.id);
+        r.mp -= FORTE.mana;
+        r.lastCombat = now();
+        const dim = p.dimension;
+        const v = p.getViewDirection();
+        const frente = norm({ x: v.x, y: 0, z: v.z });
+        let alvo = mira && alive(mira) && living(mira) && mira.dimension.id === dim.id && distXZ(mira.location, p.location) <= ALCANCE_TIRO + 4 && alcanca(dim, p.getHeadLocation(), mira) ? mira : naLinha(p);
+        let onde = alvo ? { ...alvo.location } : undefined;
+        if (!onde) {
+          const b = dim.getBlockFromRay(p.getHeadLocation(), v, { maxDistance: ALCANCE_TIRO, includePassableBlocks: false });
+          onde = b ? { x: b.block.x + 0.5, y: b.block.y + 1, z: b.block.z + 0.5 } : add(p.location, mul(frente, 5));
+        }
+        onde = chao(dim, onde, 8);
+        const q = sub(onde, p.location);
+        const dir = Math.hypot(q.x, q.z) > 0.1 ? norm({ x: q.x, y: 0, z: q.z }) : frente;
+        prop(p, "fendas:artefato_some", true);
+        f.efeito = vfx(dim, `art_${a.el}`, sub(onde, mul(dir, FRENTE_EFEITO)), dir, { tam: FORTE.tam });
+        sound(dim, "mob.evocation_illager.cast_spell", onde, 0.9, 0.8);
+        const lugarDoGolpe = onde;
+        f.passos.push(
+          system.runTimeout(() => {
+            try {
+              if (vale()) golpeiaForte(p, a, lugarDoGolpe, alvo);
+            } catch (e) {
+              log("ataque forte do artefato falhou", a.el, String(e));
+            }
+          }, GOLPE_EM),
+          system.runTimeout(() => {
+            desfaz(p.id);
+            if (p.isValid) prop(p, "fendas:artefato_some", false);
+          }, DURA_FORMA)
+        );
+      } catch (e) {
+        log("preparo do ataque forte falhou", a.el, String(e));
+        desfaz(p.id);
+      }
+    }, FORTE.preparo)
+  );
+}
+
 /** inimigo que pede a forma: o travado, se estiver perto; sem trava, o mais perto à frente */
 function presa(p: Player, a: Artefato): { perto?: Entity; travado: boolean } {
   const alc = Math.min(PERTO, ALCANCE[a.el]);
@@ -359,10 +472,11 @@ function presa(p: Player, a: Artefato): { perto?: Entity; travado: boolean } {
 }
 
 /** o clique esquerdo com cajado e artefato; roda fora do evento */
-function ataca(p: Player) {
+function ataca(p: Player, agachado: boolean) {
   if (!p.isValid || impedido(p) || !canaliza(p)) return;
   const a = naMao(p);
   if (!a || now() < (livre.get(p.id) ?? 0)) return;
+  if (agachado) return ataqueForte(p, a);
   const { perto, travado } = presa(p, a);
   const longe = perto || travado ? undefined : naLinha(p);
   // sem inimigo e olhando um bloco ao alcance da mão: está quebrando, não atacando
@@ -376,9 +490,10 @@ function ataca(p: Player) {
 // o clique pode chegar de dentro do evento de dano: aqui só se lê; o golpe do cajado é engolido por combat.ts
 cliqueHooks.push((p) => {
   if (!canaliza(p) || !naMao(p)) return false;
+  const agachado = p.isSneaking;
   system.run(() => {
     try {
-      ataca(p);
+      ataca(p, agachado);
     } catch (e) {
       log("ataque do artefato falhou", String(e));
     }

@@ -18,6 +18,11 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## 0.15.17: ataque forte dos artefatos
+- [ ] Agachar + golpe com cada artefato, com e sem mira travada. O desenho grande nasce no alvo?
+- [ ] 0,7 s de preparo e 20 de mana: está justo? Dano bom perto do ataque comum?
+- [ ] Esquivar no preparo cancela sem gastar mana.
+
 ## 0.15.16: kits e inventário
 - [ ] `/fendas:novo` e escolher uma origem: chegam as quatro coisas do kit novo?
 - [ ] Morrer não derruba nada, inclusive em mundo novo.
