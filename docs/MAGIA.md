@@ -253,3 +253,15 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   O masculino (coroa de cristais) não foi comentado e fica.
 - **Referência dela para bruxa do pântano:** Ethel, de Baldur's Gate 3, no arquétipo da Hag. Só o arquétipo, nunca o desenho: velha acolhedora
   demais por fora, criatura do brejo por dentro.
+
+## Lua da Viúva, magia especial do conjunto (pedido do Luis, 25/12)
+- Palavras dele: "Invova e canaliza uma lua a qual atribui um buff temporário de dano necrótico e resistência sagrada. A viúva enquanto estiver
+  usufruindo desse buff durante um período de tempo, seus feitiços e habilidades do set causarão mais dano de sacrado e sombrio/necrótico."
+- Necrótico = Trevas no mod. Só com as quatro peças. Números iniciais, a ajustar no jogo: +20% de Trevas e de Sagrado, 30% menos dano
+  Sagrado recebido, 20 s de efeito, 60 s de descanso. A meia mana com pouca vida continua.
+
+## Bardos (ideia do Luis, 25/12; aguardando decisões dele)
+- Palavras dele: "Implementar magias e equipamentos para bardos também é muito legal! Eles causam mais dano de trovão porque é o equivalente ao
+  som, a explosão e a contato. Com bastante controle de grupo e ataque em área".
+- Trovão = Tempestade no mod.
+
