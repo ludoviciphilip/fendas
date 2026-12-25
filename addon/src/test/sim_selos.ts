@@ -3,7 +3,7 @@ import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/serv
 import { semRequisito } from "../build/memory";
 import { ABILITIES, castSelected } from "../classes/abilities";
 import { getMarks } from "../combat/combat";
-import { getRT, maxMp } from "../combat/state";
+import { applyVigor, getRT, maxMp } from "../combat/state";
 import { getData } from "../core/data";
 import { dealDamage, health, living, log, now } from "../core/util";
 import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
@@ -70,6 +70,28 @@ async function run() {
     };
 
     try {
+      // ---- ganhar Vigor no meio da luta ----
+      {
+        const d = getData(p);
+        applyVigor(p);
+        await wait(8);
+        T.cura();
+        await wait(3);
+        const quem = await T.alvo(0, 6);
+        await wait(12);
+        const v0 = vida(p);
+        d.bonus.vig = (d.bonus.vig ?? 0) + 10;
+        applyVigor(p);
+        dealDamage(p, 4, quem, "entityAttack");
+        let menor = v0;
+        for (let i = 0; i < 6; i++) (await wait(1), (menor = Math.min(menor, vida(p))));
+        const fim = vida(p);
+        check("vigor: a vida não despenca enquanto o bônus troca", menor > v0 - 8, `${v0} menor ${menor.toFixed(1)}`);
+        check("vigor: o golpe levado na troca não é curado", fim < v0 - 0.5 && fim > v0 - 8, `${v0} -> ${fim.toFixed(1)}`);
+        d.bonus.vig -= 10;
+        applyVigor(p);
+        await wait(8);
+      }
       // ---- barreiras ----
       await limpa();
       let e = await T.alvo(0, 6);

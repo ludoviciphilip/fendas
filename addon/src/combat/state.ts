@@ -233,16 +233,21 @@ export function applyVigor(p: Player, cheia = false) {
   if (r.vigorApplied === levels && (levels === 0 || (has && has.amplifier === levels - 1))) return;
   r.vigorApplied = levels;
   const antes = p.getComponent("minecraft:health")?.currentValue ?? 0;
+  // trocar o bônus pode baixar a vida por um instante; o que um golpe tirar nesse meio-tempo não volta
+  let levou = 0;
+  const ouve = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === p.id && (levou += ev.damage)));
   system.runTimeout(() => {
+    world.afterEvents.entityHurt.unsubscribe(ouve);
     try {
       const h = p.getComponent("minecraft:health");
       if (!h || h.currentValue <= 0) return;
-      const quer = Math.min(h.effectiveMax, cheia ? h.effectiveMax : antes);
+      const quer = Math.min(h.effectiveMax, cheia ? h.effectiveMax : antes - levou);
       if (quer > h.currentValue) h.setCurrentValue(quer);
     } catch {}
   }, 2);
   try {
-    p.removeEffect("health_boost");
+    // o bônus maior substitui o menor sem precisar tirá-lo: sem isto a vida caía a 20, e um golpe forte matava
+    if (!levels || (has && has.amplifier > levels - 1)) p.removeEffect("health_boost");
     if (levels > 0) p.addEffect("health_boost", 20000000, { amplifier: levels - 1, showParticles: false });
   } catch {}
 }
