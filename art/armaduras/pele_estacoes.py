@@ -3,6 +3,7 @@ ombros à barra: verde, ouro, fogo, terra, geada e casca."""
 from kit import *
 from bruxa_pantano_f import cone, dente, pregas
 from pele_estacoes_f import *
+from sol_morto_f import descola
 
 BROTO = ("7ab836", "5c9428", "8fc648", "4e8424")
 MUSGO_ = ("6c8a2a", "58761f", "7c9632", "4a6a20")
@@ -122,3 +123,4 @@ def monta(A):
     p("bota", "rightLeg", (-4.4, .1, -2.6), (-.14, 5.0, 2.6), casca(15))
     p("bota", "rightLeg", (-4.6, 4.4, -2.8), (-.18, 5.6, 2.8), pano_de_musgo(17, ("4a3a28",)))
     p("bota", "rightLeg", (-4.5, 0, -3.4), (-.2, 1.6, 2.75), casca(19))
+    descola(A)

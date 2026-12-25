@@ -7,6 +7,7 @@ Os ajudantes daqui servem aos outros cortes e visuais:
 import math
 from kit import *
 from kit import _rot
+from sol_morto_f import descola
 
 PRETO, PRETO2, CARVAO = "1c191d", "100e12", "2d2830"
 MUSGO, MUSGO2, MUSGO3, MUSGOC = "526231", "3c4a24", "1f2815", "728545"
@@ -272,7 +273,7 @@ def corpete(f, u, v, W, H):
         if m < lim + 2 and (u + v) % 3: return hexc(CARVAO)
     elif f == "south":
         if m < 2.5: return hexc(CORDA) if (v + int(m)) % 3 == 0 else hexc(PRETO2)
-        if m > 6.5 and v > 3: return hexc(MUSGO2 if u % 2 else MUSGO3)
+        return veludo(MUSGO if m < 6 else MUSGO3, 1)(f, u, v, W, H)
     c = hexc(PRETO)
     return tom(c, .14) if u % 4 == 1 else tom(c, -.3) if u % 4 == 3 else c
 
@@ -328,7 +329,7 @@ def busto(A, sem=0):
     # golas de renda que caem dos ombros até a cintura
     p("peito", "body", (-4.7, 19.4, -3.7), (-2.6, 24.6, -3.1), farrapo(renda(PRETO, 5, False), 3, 21 + sem), [0, 0, 14], [-3.6, 24.4, -3.4])
     p("peito", "body", (-4.9, 22.6, -2.9), (-2.4, 25.0, 2.9), por(veludo(MUSGO2, 1), north=farrapo(veludo(MUSGO, 1, 4), 2, 3)))
-    c("peito", "body", (-4.55, 17.8, 2.5), (4.55, 24.45, 3.15), farrapo(renda(PRETO, 7, False), 5, 24 + sem))
+    c("peito", "body", (-4.55, 20.4, 2.5), (4.55, 24.45, 3.15), farrapo(renda(PRETO, 7, False), 3, 24 + sem))
     # gargantilha
     c("peito", "body", (-2.3, 23.9, -2.75), (2.3, 24.55, -2.3), liso(PRETO2))
     c("peito", "body", (-.55, 23.0, -3.6), (.55, 24.0, -3.3), por(liso(PRETO2), north=desenho(["kk", "pp"], {"k": CORDA, "p": PODRE})))
@@ -384,7 +385,8 @@ def babado(lado, s, y, m):
     q = abs(s) / max(1, m)
     topo = 10.4 - 2.0 * q
     fim = 7.3 - 3.0 * q - dente(s, 15, 1.5, 3)
-    if lado != "f": topo, fim = 8.4, 5.3 - dente(s, 16, 1.7, 3)
+    if lado == "s": topo, fim = 8.4, 5.3 - dente(s, 16, 1.7, 3)
+    if lado == "t": topo, fim = 9.8 - 3.0 * q, 7.2 - 3.0 * q - dente(s, 16, 1.5, 3)      # no alto ao meio, descendo para os lados
     if y > topo or y < fim: return None
     if lado == "f" and abs(s) < .9 + (12.9 - y) * .27: return None
     return debrum(musgo(s, y, 3), y, fim)
@@ -403,9 +405,9 @@ def anquinhas(A):
 
 def saia(A):
     anquinhas(A)
-    cone(A, "calca", (4.75, 2.85, 2.85), (10.0, 5.6, 6.6), vestido, 12.9, .2)
-    cone(A, "calca", (5.0, 3.15, 3.15), (10.45, 6.0, 7.0), babado, 12.9, .2)
-    cone(A, "calca", (5.25, 3.45, 3.45), (10.9, 6.4, 7.4), sobressaia, 12.9, .2)
+    cone(A, "calca", (4.75, 2.85, 2.85), (8.9, 5.6, 6.6), vestido, 12.9, .2)
+    cone(A, "calca", (5.0, 3.15, 3.15), (9.25, 6.0, 7.0), babado, 12.9, .2)
+    cone(A, "calca", (5.25, 3.45, 3.45), (9.6, 6.4, 7.4), sobressaia, 12.9, .2)
 
 
 def pernas_e_botas(A):
@@ -427,3 +429,4 @@ def monta(A):
     pernas_e_botas(A)
     saia(A)
     cinto_de_frascos(A)
+    descola(A)

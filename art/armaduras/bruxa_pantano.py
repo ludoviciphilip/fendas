@@ -3,6 +3,7 @@ gola alta, pelerine em farrapos, casaco musgo comprido e aberto na frente, debru
 from kit import *
 from kit import _rot
 from bruxa_pantano_f import *
+from sol_morto_f import descola
 
 ROXO, ROXO2, ROXO3, ROXOC = "4a2e4c", "38213b", "261628", "62405f"
 VERDE, VERDE2, VERDE3, VERDEC = "485630", "374324", "232b18", "5d6c3c"
@@ -154,4 +155,4 @@ def monta(A):
     p("bota", "rightLeg", (-4.45, .1, -2.65), (-.14, 5.8, 2.65), bota)
     p("bota", "rightLeg", (-4.7, 5.2, -2.9), (-.18, 6.8, 2.9), couro("4a3426"))
     p("bota", "rightLeg", (-4.55, 0, -3.5), (-.2, 1.7, 2.8), couro("2a1d17"))
-
+    descola(A)

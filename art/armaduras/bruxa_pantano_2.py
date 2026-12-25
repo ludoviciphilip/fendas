@@ -5,6 +5,7 @@ from kit import _rot
 from bruxa_pantano_f import *
 from bruxa_pantano import tecido, debruado, ROXO, ROXO2, ROXO3, ROXOC
 from bruxa_pantano_2_f import ramo, OLIVA, OLIVA2, OLIVA3, OLIVAC
+from sol_morto_f import descola
 
 NOITE, NOITE2 = "171219", "0d0a10"
 ERVAS = ("6d7430", "555c26", "858a3e")
@@ -144,3 +145,4 @@ def monta(A):
     p("bota", "rightLeg", (-4.4, .1, -2.6), (-.14, 5.4, 2.6), bota)
     p("bota", "rightLeg", (-4.65, 4.8, -2.85), (-.18, 6.4, 2.85), lacado(31, 2))
     p("bota", "rightLeg", (-4.5, 0, -3.3), (-.2, 1.6, 2.75), liso(NOITE2))
+    descola(A)

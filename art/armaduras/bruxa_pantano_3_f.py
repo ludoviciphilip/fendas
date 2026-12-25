@@ -4,6 +4,7 @@ from kit import *
 from kit import _rot
 from bruxa_pantano_f import *
 from bruxa_pantano_2_f import bolsa
+from sol_morto_f import descola
 
 CORVO, CORVO2, CORVO3, CORVOC = "20252f", "171b23", "10131a", "343d4c"
 FELTRO, FELTRO2 = "232630", "1a1c24"
@@ -180,7 +181,7 @@ def cauda(A):
     for y1, z1, comp, ang, m1, m0, cores, sem, fundo in (
             (12.6, 3.4, 13.4, 25, 4.6, 9.6, (VIO, VIO2, LIMO3), 21, 4.0),
             (12.8, 3.9, 9.6, 32, 4.4, 8.2, (LIMO, LIMO2, LIMO3, LIMOC), 23, 3.8),
-            (5.0, 6.6, 5.4, 56, 7.4, 9.9, (LIMO2, LIMO3, VIO), 25, 3.0)):
+            (5.0, 4.8, 5.4, 46, 7.4, 9.9, (LIMO2, LIMO3, VIO), 25, 3.0)):
         A.caixa("calca", "cauda", (-m0, y1 - comp, z1), (m0, y1, z1 + .35), cauda_pano(cores, sem, m1, m0, fundo), [ang, 0, 0], [0, y1, z1])
 
 
@@ -221,3 +222,4 @@ def monta(A):
     p("bota", "rightLeg", (-4.55, 3.0, -2.75), (-.18, 4.2, 2.75), couro("332b2e"))
     p("bota", "rightLeg", (-4.45, 0, -3.4), (-.22, 1.4, 2.7), liso(CORVO3))
     p("bota", "rightLeg", (-3.6, .15, -4.0), (-1.1, 1.1, -3.3), couro("241f22"))
+    descola(A)

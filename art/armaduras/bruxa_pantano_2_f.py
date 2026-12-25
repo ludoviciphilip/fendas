@@ -3,6 +3,7 @@ com frascos, ombros violeta, mangas de musgo e saia violeta em farrapos sobre ou
 from kit import *
 from kit import _rot
 from bruxa_pantano_f import *
+from sol_morto_f import descola
 
 VIOLETA, VIOLETA2, VIOLETA3 = "4c2a4e", "3a1f3e", "26142a"
 OLIVA, OLIVA2, OLIVA3, OLIVAC = "424e2c", "313b20", "1f2615", "59683a"
@@ -151,8 +152,8 @@ def monta(A):
     # ---- calça: meias escuras, forro e as duas saias
     p("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), veludo("4a4038", 1, 6))
     c("calca", "body", (-4.65, 11.4, -2.75), (4.65, 13.0, 2.75), veludo(VIOLETA2, 4))
-    cone(A, "calca", (4.75, 2.85, 2.85), (9.4, 4.8, 5.9), saia_verde, 12.9, .4)
-    cone(A, "calca", (5.0, 3.15, 3.15), (9.9, 5.2, 6.3), saia_violeta, 12.9, .4)
+    cone(A, "calca", (4.75, 2.85, 2.85), (9.0, 4.8, 5.9), saia_verde, 12.9, .4)
+    cone(A, "calca", (5.0, 3.15, 3.15), (9.45, 5.2, 6.3), saia_violeta, 12.9, .4)
     # ervas, bolsa e palha penduradas no cinto
     for osso, x0, y0, larg, comp, sem, cores, flor in (("saia_r", -6.3, 5.4, 2.8, 6.8, 11, (FOLHA, FOLHA2, FOLHA3), (LILAS, "6a4080", "a070b8")),
                                                        ("saia_r", -3.6, 6.8, 3.0, 5.6, 17, (FOLHA, FOLHA2, FOLHA3), None),
@@ -166,3 +167,4 @@ def monta(A):
     p("bota", "rightLeg", (-4.55, 3.2, -2.75), (-.18, 4.4, 2.75), couro("3a2e30"))
     p("bota", "rightLeg", (-4.45, 0, -3.3), (-.22, 1.4, 2.7), liso(PRETO2))
     p("bota", "rightLeg", (-3.6, .15, -3.9), (-1.1, 1.1, -3.2), couro("2a2226"))
+    descola(A)

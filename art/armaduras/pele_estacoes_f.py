@@ -5,6 +5,7 @@ que atravessa o ano (ouro, fogo, terra) até a barra de inverno, branca e riscad
 import math
 from kit import *
 from bruxa_pantano_f import cone, vara, dente, pregas, renda
+from sol_morto_f import descola
 
 VERDE = ("5c9428", "72ad30", "487a20", "86bc3a")
 OURO = ("d99f22", "ecbc38", "c08418", "d9ac2e")
@@ -246,13 +247,14 @@ def monta(A):
     p("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), por(liso(CASCA2, False)))
     de, ate = (-4.8, 11.0, -2.9), (4.8, 13.2, 2.9)
     c("calca", "body", de, ate, bainha(lambda y: OURO, de, ate, 161))
-    cone(A, "calca", (4.75, 2.85, 2.85), (10.0, 5.6, 6.8), inverno, 12.9, .2)
-    cone(A, "calca", (5.0, 3.15, 3.15), (10.5, 6.0, 7.2), outono, 12.9, .6)
+    cone(A, "calca", (4.75, 2.85, 2.85), (8.9, 5.6, 6.8), inverno, 12.9, .2)
+    cone(A, "calca", (5.0, 3.15, 3.15), (9.3, 6.0, 7.2), outono, 12.9, .6)
     cone(A, "calca", (5.25, 3.45, 3.45), (9.0, 5.2, 6.2), ouro, 12.9, .9)
     # galhos em relevo sobre a neve
     for osso, s in (("saia_r", -1), ("saia_l", 1)):
-        galho(A, "calca", osso, [(s * 6.6, 5.4, -4.6), (s * 8.4, 3.0, -5.4), (s * 10.3, 1.4, -5.8)], (.7, .55))
+        galho(A, "calca", osso, [(s * 6.6, 5.4, -4.6), (s * 8.4, 3.0, -5.4), (s * 9.4, 1.4, -5.8)], (.7, .55))
     # ---- sapatos de casca
     p("bota", "rightLeg", (-4.3, .1, -2.5), (-.25, 4.0, 2.5), casca(5))
     p("bota", "rightLeg", (-4.5, 3.4, -2.7), (-.2, 4.6, 2.7), manto_de_folhas(TERRA, 163, 1.0, 1.7, 1.3, "3a1a0c"))
     p("bota", "rightLeg", (-4.45, 0, -3.4), (-.22, 1.4, 2.7), casca(9))
+    descola(A)

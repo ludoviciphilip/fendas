@@ -4,6 +4,7 @@ from kit import *
 from kit import _rot
 from bruxa_pantano_f import *
 from bruxa_pantano import tecido, debruado
+from sol_morto_f import descola
 
 CINZA, CINZA2, CINZA3, CINZAC = "34353c", "27282f", "17181d", "4b4d57"
 LIMO, LIMO2, LIMO3, LIMOC = "48522f", "374023", "232a18", "5b663a"
@@ -144,3 +145,4 @@ def monta(A):
     p("bota", "rightLeg", (-4.4, .1, -2.65), (-.14, 5.6, 2.65), bota)
     p("bota", "rightLeg", (-4.6, 4.8, -2.85), (-.18, 6.2, 2.85), couro(CINZA2))
     p("bota", "rightLeg", (-4.5, 0, -3.4), (-.2, 1.6, 2.8), couro(CINZA3))
+    descola(A)
