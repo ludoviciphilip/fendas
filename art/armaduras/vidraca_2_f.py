@@ -9,6 +9,16 @@ VIDRO.update(musgo=("823040", "622030", "441420", "c84a5a"), breu=("5c2448", "46
 FERRO, FERRO2, FERROC = "504b57", "2b2731", "938c9e"
 
 
+def vitral(sementes, chumbo=.34):
+    def fn(x, y):
+        d = sorted((math.hypot(x - a[0], y - a[1]), i) for i, a in enumerate(sementes))
+        if d[1][0] - d[0][0] < chumbo: return hexc(CHUMBO)
+        a = sementes[d[0][1]]; claro, meio, escuro, _ = map(hexc, VIDRO[a[2]])
+        dx, dy = x - a[0], y - a[1]
+        return claro if dy - dx > .45 else escuro if dy - dx < -.9 else meio
+    return fn
+
+
 def ferro(f, u, v, W, H):
     if f == "up": return hexc(FERROC)
     if f == "down" or v == H - 1: return hexc(FERRO2)
@@ -95,7 +105,7 @@ def monta(A):
     c("elmo", "head", (-R, CY - R, 6.1), (R, CY + R, 6.6), disco(R, 0, CY))
     c("elmo", "head", (-1.0, 27.6, 4.9), (1.0, 29.6, 6.2), ferro)                        # haste até a nuca
 
-    veu = tecido(2, "221e27", 4)
+    veu = tecido(2, "34303c", 4)
 
     def veu_t(x0, x1, y0, y1, z0, z1, sem):
         return rasgado(mundo(x0, x1, y0, y1, veu, z0, z1), 4, sem, 2)
@@ -158,6 +168,14 @@ def monta(A):
                 if -.8 < d < 0: return hexc("0a080c")
         if y < 1.2: return hexc(FERRO if int((x + 20) * 2) % 3 else FERRO2)
         return base(f, x, y)
+    # costas e flancos: a saia é um mosaico de vidro escuro com chumbo (só a frente é a coluna preta)
+    retalhos = vitral([(x + (acaso("x", x, y) - .5) * 1.3, y + (acaso("y", x, y) - .5) * 1.3,
+                        ("musgo", "musgo", "vinho", "breu", "anil", "rubi")[int(acaso("c", x, y) * 6) % 6])
+                       for j, y in enumerate(k * 2.0 for k in range(8)) for x in [i * 1.8 - 8.1 + (j % 2) * .9 for i in range(10)]], .42)
+
+    def mosaico(f, x, y):
+        if x is None: return hexc(PANO2)
+        return retalhos(x, y)
     c("calca", "body", (-4.6, 11.2, -2.8), (4.6, 12.9, 2.8), couro(PANO, FERRO))
     aneis = [(12.8, 9.4, 4.6, 3.0, 3.1), (9.6, 6.2, 4.9, 3.15, 3.35), (6.4, 3.0, 5.25, 3.3, 3.7), (3.2, .25, 5.7, 3.5, 4.1)]
     for i, (y1, y0, m, fr, co) in enumerate(aneis):
@@ -167,10 +185,10 @@ def monta(A):
             c("calca", osso, (x0, y0, z), (x1, y1, z + .7), mundo(x0, x1, y0, y1, coluna))
             a, b = (x0 + .12, .7) if osso == "saia_r" else (-.7, x1 - .12)
             zc = co + g + (.16 if osso == "saia_l" else .1)
-            c("calca", osso, (a, y0 + .02, zc - .7), (b, y1 - .02, zc), mundo(a, b, y0, y1, coluna))
+            c("calca", osso, (a, y0 + .02, zc - .7), (b, y1 - .02, zc), mundo(a, b, y0, y1, mosaico))
         for osso, s in (("saia_r", -1), ("saia_l", 1)):
             a, b = sorted((s * (m + .05), s * (m - .9)))
-            c("calca", osso, (a - g, y0 + .04, -fr + .55), (b + g, y1 - .04, co - .4), mundo(a, b, y0, y1, tecido(4, PANO2), -fr, co))
+            c("calca", osso, (a - g, y0 + .04, -fr + .55), (b + g, y1 - .04, co - .4), mundo(a, b, y0, y1, mosaico, -fr, co))
 
     # ---- abas de vitral no quadril: dois gumes compridos de cada lado, na frente e de lado
     ab = [caco((-3.2, 13.0), (-3.9, 4.6), 2.6, "vinho", False, .3), caco((-4.6, 12.8), (-6.4, 5.8), 2.6, "rubi", True, .35),
@@ -193,9 +211,9 @@ def monta(A):
 
     # pano de trás: estreito na cintura, abre para o chão
     trecho(-8.4, 7.4, .3, 13.0, 4.5, [9, 0, 0], 3, lambda x, y: abs(x + .4) < 3.6 + (13 - y) * .42, [0, 13, 4.5])
-    trecho(-9.8, 9.0, .25, 8.4, 6.0, [13, 0, 0], 11, lambda x, y: abs(x + .6) < 4 + (9 - y) * .7, [0, 8.4, 6.0], 2.4)
+    trecho(-9.8, 9.0, .25, 8.4, 6.0, [11, 0, 0], 11, lambda x, y: abs(x + .6) < 4 + (9 - y) * .7, [0, 8.4, 6.0], 2.4)
     # asas da cauda: vistas de frente, escorrem por fora da saia
-    for x0, x1, topo, z, yaw, sem, s, largo in ((-13.0, -4.0, 13.4, 3.3, -8, 21, -1, .9), (4.0, 11.0, 11.4, 3.5, 8, 33, 1, .72)):
+    for x0, x1, topo, z, yaw, sem, s, largo in ((-11.0, -4.0, 13.4, 3.3, -8, 21, -1, .9), (4.0, 10.0, 11.4, 3.5, 8, 33, 1, .72)):
         mask = lambda x, y, s=s, topo=topo, largo=largo: s * x < 5.8 + (topo - y) * .95 * largo and y < topo - (s * x - 5.4) * .25
         trecho(x0, x1, .3, topo, z, [0, yaw, 0], sem, mask, [s * 4.0, 6, z], 2.8)
     # paredes de lado da cauda, para ela não sumir de perfil
@@ -208,7 +226,7 @@ def monta(A):
         x = s * 5.9
         c("calca", "cauda", (x - .12, .3, 2.8), (x + .12, topo, 9.0), mundo(0, 0, .3, topo, fn, 2.8, 9.0), [0, 0, s * 7], [x, topo, 4])
     # cacos caídos no chão, na ponta da cauda
-    for x, z, a, cor in ((-9.6, 5.2, 20, "musgo"), (-7.6, 7.4, -35, "vinho"), (-11.0, 2.8, 50, "musgo"), (8.4, 5.6, -15, "anil"), (6.0, 8.0, 30, "musgo")):
+    for x, z, a, cor in ((-9.6, 5.2, 20, "musgo"), (-7.0, 7.0, -35, "vinho"), (-9.8, 2.8, 50, "musgo"), (8.4, 5.6, -15, "anil"), (6.0, 7.2, 30, "musgo")):
         claro, meio, escuro, _ = VIDRO[cor]
         chao = desenho(["  kkkk ", " kccmmk", "kccmmmk", "kcmmek ", " kkkk  "], {"k": CHUMBO, "c": claro, "m": meio, "e": escuro})
         c("calca", "cauda", (x - 1.3, .22, z - 1.0), (x + 1.3, .5, z + 1.0), por(liso(CHUMBO), up=chao), [0, a, 0], [x, .3, z])

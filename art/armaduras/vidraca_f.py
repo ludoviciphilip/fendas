@@ -226,14 +226,14 @@ def asas(A):
               caco((-5.0, 22.4), (-19.6, 25.0), 3.8, "ambar", True), caco((-5.0, 22.0), (-13.6, 23.0), 2.6, "vinho"),
               poli([(-3.4, 25.2), (-8.0, 26.8), (-10.4, 23.6), (-6.4, 20.8), (-3.0, 21.8)], "rubi", True),
               poli([(-3.6, 24.4), (-6.6, 29.0), (-8.6, 26.6), (-6.0, 24.0)], "ambar")]
-    for lista, z, yaw in ((fundo, 4.3, -23), (frente, 3.2, -10)):
+    for lista, z, yaw in ((fundo, 5.3, -21), (frente, 4.25, -9)):
         A.par("peito", "body", (-20.5, 13.0, z), (-2.4, 35.5, z + .3), leque(lista, -20.5, -2.4, 13.0, 35.5), [0, yaw, 0], [-2.4, 23, z])
     # volume na raiz: três cristais saindo das costas
     for a, b, e, cor in (((-2.6, 21.5, 3.0), (-7.0, 26.6, 6.6), 1.3, "rubi"), ((-2.8, 20.8, 3.0), (-8.4, 18.0, 6.2), 1.2, "vinho"),
                          ((-2.2, 22.5, 3.0), (-4.6, 29.6, 5.4), 1.1, "ambar")):
         for s in (1, -1):
             vara(A, "peito", "body", (a[0] * s, a[1], a[2]), (b[0] * s, b[1], b[2]), e, cristal(cor), .7)
-    A.caixa("peito", "body", (-3.4, 19.8, 2.4), (3.4, 23.6, 3.5), por(ferro, south=desenho(
+    A.caixa("peito", "body", (-3.4, 19.8, 2.4), (3.4, 23.6, 4.45), por(ferro, south=desenho(
         ["kkkkkkkkkkkkk", "kRrkAAkBBkRRk", "kRRkAakBbkrRk", "kkRRkaakbkRkk", "kkkRkkrkkkRkk", "kkkkkkkkkkkkk"],
         {"k": CHUMBO, "R": "b5253f", "r": "8a1532", "A": "d39434", "a": "ad6a24", "B": "3b55ac", "b": "27378a"})))
 
