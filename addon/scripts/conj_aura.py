@@ -144,7 +144,9 @@ def terceira():
         n = M.peca(f"cj_bra{lado}", pai, [x, 11, 0], bra)
         esc(n, VIVO, f"{cresce(0, .55, .55)} * {VIVO}", VIVO)
         def mao(q, x=x):
-            return [giro_y(placa(x, 7, 0, 10, 10, "peca", q), g, (x, 12, 0)) for g in (45, -45)]
+            # três planos cruzados: com o braço estendido, o deitado é o que encara quem está à frente
+            deitado = {"origin": [x - 5, 11, -5], "size": [10, 0, 10], "uv": {"up": face_uv("peca", q)}}
+            return [placa(x, 7, 0, 10, 10, "peca", q), placa(x, 7, 0, 10, 10, "peca", q, "east"), deitado]
         n = M.peca(f"cj_mao{lado}", pai, [x, 12, 0], mao, fase=3 if lado == "r" else 0)
         esc(n, f"{cresce(0, .7, .6)} * (0.85 + 0.15 * {F_}) * {VIVO}")
 
