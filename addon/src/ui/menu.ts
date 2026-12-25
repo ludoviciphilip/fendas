@@ -877,6 +877,10 @@ const SHOP: LinhaLoja[] = [
   ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com ${a.id === CENTELHA ? "cajado, varinha ou selo" : "cajado ou varinha"})`, a.preco ?? PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),
   ...VASSOURAS.map((v): LinhaLoja => [`${v.nome} §8(montaria${v.nivel > 1 ? `, nível ${v.nivel}` : ""})`, v.preco, v.item.replace("fendas:", "textures/items/"), () => makeVassoura(v.tipo)!]),
   ...LOJA_IDS.map(vende),
+  // só o Mercador da Academia vende (linhasDaAcademia); a de Cura Maior continua só na bancada
+  ...([["cura_1", "Poção de Cura Menor", 2], ["cura_2", "Poção de Cura", 4], ["mana", "Poção de Mana", 3], ["folego", "Poção de Fôlego", 2]] as const).map(
+    ([t, n, q]): LinhaLoja => [n, q, `textures/items/pocao_${t}`, () => new ItemStack(`fendas:pocao_${t}`, 1)]
+  ),
   ["Chave de Expedição Nv 1", 8, ICON.chave, () => makeKey(1)],
   ["Chave de Expedição Nv 2", 14, ICON.chave, () => makeKey(2)],
   ["Chave de Expedição Nv 3", 22, ICON.chave, () => makeKey(3)],
@@ -902,11 +906,14 @@ export function nomesDaLoja(): string[] {
   LOJA_IDS.forEach((id, k) => (SHOP[PRIMEIRA_MAGIA + k] = vende(id)));
   return SHOP.map(([n]) => n);
 }
-/** linhas do Mercador da Academia: os catalisadores e poções do Santuário, aos mesmos preços */
-export const linhasDaAcademia = () => SHOP_FICHA.map((id, i) => (CATALYSTS[id] || id.startsWith("fendas:pocao_") ? i : -1)).filter((i) => i >= 0);
+const ehPocao = (id: string) => id.startsWith("fendas:pocao_");
+/** linhas do Santuário: tudo, menos as poções */
+export const linhasDoSantuario = () => SHOP_FICHA.map((id, i) => (ehPocao(id) ? -1 : i)).filter((i) => i >= 0);
+/** linhas do Mercador da Academia: poções primeiro, depois os catalisadores do Santuário, aos mesmos preços */
+export const linhasDaAcademia = () => SHOP_FICHA.map((id, i) => (CATALYSTS[id] || ehPocao(id) ? i : -1)).filter((i) => i >= 0).sort((a, b) => Number(ehPocao(SHOP_FICHA[b])) - Number(ehPocao(SHOP_FICHA[a])));
 export async function shopMenu(p: Player, foco?: number, academia = false): Promise<void> {
   nomesDaLoja();
-  const linhas = academia ? linhasDaAcademia() : SHOP.map((_, i) => i);
+  const linhas = academia ? linhasDaAcademia() : linhasDoSantuario();
   for (;;) {
     const penas = countItem(p, "fendas:pena_celeste");
     const f = new Janela().title(academia ? "Mercador de Magia" : "Mercador do Santuário").retrato(academia ? `r${RACE_BY_ID.get("ventano")!.idx}p0` : "r0p0").foco(foco).body(`§7Você tem ${HL(penas + " Penas Celestes")}§7. Escolha um item para ver o que ele faz.`);

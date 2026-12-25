@@ -15,7 +15,7 @@ import { premioSupremo } from "../magia/supremas";
 import { RACES } from "../races/defs";
 import { withArea } from "../realm/arquipelago";
 import { ficha, temLore } from "../ui/ficha";
-import { SHOP_FICHA, countItem, linhasDaAcademia, nomesDaLoja, rumores } from "../ui/menu";
+import { SHOP_FICHA, countItem, linhaDaLoja, linhasDaAcademia, linhasDoSantuario, nomesDaLoja, rumores } from "../ui/menu";
 import { ACADEMIA_ID, TAG_ACADEMIA, pontoNoMundo, saqueDaAcademia } from "../world/academia";
 import { ACADEMIA } from "../world/academia_dados";
 import * as E from "../world/academia_ensino";
@@ -68,6 +68,12 @@ async function run() {
     check("Mestre não vende exclusiva", tryBuyMestreSkill(p, "ventano", "explosao_arcana") !== "ok");
     const cat = linhasDaAcademia().map((i) => SHOP_FICHA[i]);
     check("Mercador da Academia só tem catalisadores e poções", cat.length > 4 && cat.every((id) => /cajado|selo|varinha|pocao/.test(id)), cat.join());
+    const pocoes = cat.filter((id) => id.includes("pocao"));
+    check("Mercador da Academia: quatro poções, de 2 a 4 penas, entregues de verdade", pocoes.length === 4 && pocoes.every((id) => {
+      const l = linhaDaLoja(id);
+      return !!l && l.preco >= 2 && l.preco <= 4 && l.entrega().typeId === id;
+    }), pocoes.join());
+    check("Santuário não vende poções", !linhasDoSantuario().some((i) => SHOP_FICHA[i].includes("pocao")));
     const semFicha = [...vendidas, ...magiasDe("academia"), ...magiasDe("milagre")].filter((id) => !temLore("skill:" + id) || ficha(p, "skill:" + id).length < 40);
     check("toda magia à venda ou em aula tem ficha", !semFicha.length, semFicha.join());
   check("toda magia da Academia conta acerto (custa mana ou é do domínio Realidade)", magiasDe("academia").every((id) => (ABILITIES.get(id)?.mp ?? 0) > 0 || ["flutuar", "ponte_mana", "mao_mana", "voar"].includes(id)));
