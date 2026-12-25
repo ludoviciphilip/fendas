@@ -35,13 +35,15 @@ import { encerraForma, formaDe } from "../races/formas";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt } from "../core/light";
 import { brilha } from "../magia/brilho";
-import { cancela, conjura, conjuracaoDe, encerraNoGolpe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
+import { cancela, conjura, conjuracaoDe, noRitmo, encerraNoGolpe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
 import { congela, startEstados } from "../magia/estados";
 import { toca } from "../magia/formas";
 import { estilhaco, marcaRaio } from "../magia/segundo";
 import { aponta, liga, move, segue, solto, tira } from "../magia/efeitos";
 import { soltaSinal } from "../magia/sinais";
 import { startTemporarios } from "../magia/temporarios";
+import { ajusteDe, soltou } from "../magia/ajustes";
+import { herdeiro } from "../magia/herdeiro";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
 
@@ -1332,8 +1334,12 @@ export function castSelected(p: Player) {
       costMult = catalystFor(p, meta.school)?.cat.costMult ?? 1;
     }
   }
+  // maestria e armadura de mago mexem só em magia
+  const aj = (a.mp ?? 0) > 0 && !a.racial ? ajusteDe(p, a.id) : undefined;
+  power *= aj?.poder ?? 1;
+  const recarga = Math.round(a.cd * (aj?.recarga ?? 1));
   curPower = power;
-  let mpCost = (a.mp ?? 0) * costMult;
+  let mpCost = (a.mp ?? 0) * costMult * (aj?.mana ?? 1);
   if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
     p.onScreenDisplay.setActionBar("§bMana insuficiente");
     return;
@@ -1364,15 +1370,16 @@ export function castSelected(p: Player) {
         if (!ok2) return false;
         if (mpCost) spendMp(p, mpCost);
         if (a.st) spendSt(p, a.st);
-        r.cd.set(a.id, now() + a.cd);
+        r.cd.set(a.id, now() + recarga);
         r.lastCombat = now();
+        if (aj) soltou(p, a.id);
         return true;
       },
       // interrompida: não cobra mana, só um instante antes de tentar de novo
       () => void r.cd.set(a.id, now() + 20),
-      { nome: a.name, raca: a.racial }
+      { nome: a.name, raca: a.racial, ritmo: aj?.tempo }
     );
-    r.cd.set(a.id, t + conjuracaoDe(a.id, a.racial ? "raca" : undefined).tempo + 2);
+    r.cd.set(a.id, t + noRitmo(conjuracaoDe(a.id, a.racial ? "raca" : undefined).tempo, aj?.tempo) + 2);
     return;
   }
   let ok = false;
@@ -1447,6 +1454,13 @@ export function startAbilities() {
       return;
     }
     soltaSinal(dim, up(loc, 1), { x: 0, y: 0, z: 1 }, "maldicao", 4);
+    const o = owner && herdeiro.f?.(owner, e.id, loc);
+    if (o) {
+      const mo = getMarks(o);
+      mo.cursedUntil = now() + 160;
+      mo.cursedBy = owner.id;
+      o.addEffect("wither", 160, { amplifier: 0 });
+    }
     fx(dim, "fendas:burst", up(loc, 1), { color: COL.sombra, count: 14, speed: 5 });
     for (const o of enemiesNear(dim, loc, 3)) if (alive(o)) dealDamage(o, 4, owner);
     if (owner) getRT(owner).mp = Math.min(maxMp(getData(owner)), getRT(owner).mp + 5);

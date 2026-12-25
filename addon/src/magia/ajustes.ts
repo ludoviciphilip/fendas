@@ -1,0 +1,35 @@
+/**
+ * O que muda numa magia por causa de quem a lança (maestria, armadura completa). Sem dependências do resto do mod.
+ * Cada módulo registra uma função em `ajustes` e multiplica os campos; `castSelected` e a conta da mana contínua leem o resultado.
+ */
+import type { Player } from "@minecraft/server";
+
+export interface Ajuste {
+  tempo: number;
+  mana: number;
+  poder: number;
+  recarga: number;
+}
+export const ajustes: ((p: Player, id: string, a: Ajuste) => void)[] = [];
+export function ajusteDe(p: Player, id: string): Ajuste {
+  const a: Ajuste = { tempo: 1, mana: 1, poder: 1, recarga: 1 };
+  for (const f of ajustes)
+    try {
+      f(p, id, a);
+    } catch (e) {
+      console.warn("[Fendas] ajuste de magia falhou", id, String(e));
+    }
+  return a;
+}
+/** a magia saiu de verdade (depois da conjuração, com a mana paga) */
+export const aoSoltar: ((p: Player, id: string) => void)[] = [];
+export function soltou(p: Player, id: string) {
+  for (const f of aoSoltar)
+    try {
+      f(p, id);
+    } catch (e) {
+      console.warn("[Fendas] fim de magia falhou", id, String(e));
+    }
+}
+/** um golpe ia desfazer a magia: quem devolve true segura (só é chamado quando há magia a perder) */
+export const seguraMagia: ((p: Player) => boolean)[] = [];

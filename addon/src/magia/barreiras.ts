@@ -25,6 +25,10 @@ export function trocaBarreira(p: Player, nova: string) {
   for (const [id, sai] of saidas) if (id !== nova) sai(p);
 }
 
+/** uma barreira de magia estourou sob golpe, em quem estava protegido por ela */
+export const aoQuebrar: ((p: Player) => void)[] = [];
+export const quebrou = (p: Player) => aoQuebrar.forEach((f) => f(p));
+
 export function passaBarreiras(p: Player, dano: number): number {
   let sobra = dano;
   for (const [id, fn] of barreiras) {

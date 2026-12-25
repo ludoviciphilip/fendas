@@ -39,6 +39,13 @@ export const HABILIDADE: Record<string, { nome: string; desc: string; lore: stri
   colosso: { nome: "Raiz de Pedra", desc: "Você não é empurrado e sofre menos parado, mas a esquiva custa mais.", lore: "Montanhas também já foram gente teimosa." },
   dragao: { nome: "Última Brasa", desc: "Com pouca vida, os seus golpes queimam.", lore: "O crânio ainda sonha que está mastigando." },
   pistoleiro: { nome: "Dedo Leve", desc: "Recarrega mais rápido, e cada esquiva põe uma bala na arma.", lore: "Contava os tiros em voz alta, para o outro saber quantos faltavam." },
+  viuva_lua: { nome: "Luto", desc: "Com pouca vida, as suas magias custam metade da mana.", lore: "Ela não chora a lua. Chora quem a apagou." },
+  rainha_lua: { nome: "Maré Cheia", desc: "Com a mana quase cheia, as suas magias saem mais fortes. De noite, basta metade dela.", lore: "Reina sobre uma biblioteca que ninguém mais sabe onde afundou." },
+  astronomo: { nome: "Conjunção", desc: "A cada três magias soltas, a próxima sai quase na hora.", lore: "Vendou os olhos para parar de contar as estrelas que faltavam." },
+  vidraca: { nome: "Estilhaço", desc: "Quando uma barreira sua quebra, os cacos ferem quem está em volta.", lore: "O vitral contava uma história. Sobraram os pedaços que cortam." },
+  bruxa_pantano: { nome: "Herança Maldita", desc: "Quando um inimigo amaldiçoado por você morre, a maldição passa para outro que esteja perto.", lore: "No pântano nada se perde. Só muda de dono." },
+  coracao_bosque: { nome: "Enraizar", desc: "Parado, você cria raízes: a vida volta aos poucos, e um golpe de tempos em tempos não desfaz a sua magia.", lore: "Plantaram nele a última semente. Ele ainda não sabe de quê." },
+  pele_estacoes: { nome: "Roda do Ano", desc: "Cada magia de um tipo diferente da anterior sai mais forte, até quatro seguidas. Repetir recomeça.", lore: "Troca de pele quatro vezes por ano, e nunca devolve a antiga." },
 };
 
 // ---------------- o que cada um veste ----------------

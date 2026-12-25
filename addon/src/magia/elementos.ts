@@ -10,7 +10,7 @@ import type { Entity } from "@minecraft/server";
 import { aponta, liga, segue, solto, tira } from "./efeitos";
 import { soltaSinal } from "./sinais";
 import { defineConjuracao, sustenta } from "./conjuracao";
-import { aoTrocarBarreira, registraBarreira, trocaBarreira } from "./barreiras";
+import { aoTrocarBarreira, quebrou, registraBarreira, trocaBarreira } from "./barreiras";
 import { marcaRaio, queima } from "./segundo";
 import { aplica, retira, tem } from "./estados";
 import { DOMINIOS, alcanca, area, cone, muralha, projetil, pulso, reserva, toca } from "./formas";
@@ -203,8 +203,10 @@ registraBarreira("bolha", (p, dano) => {
   // engole o golpe inteiro, até o que passa do limite: o último é o que estoura
   b.resto -= dano;
   system.run(() => {
-    if (b.resto <= 0 && bolhas.get(p.id) === b) b.sai(true);
-    else if (p.isValid) sound(p.dimension, "bubble.pop", p.location, 0.7, 1.4);
+    if (b.resto <= 0 && bolhas.get(p.id) === b) {
+      b.sai(true);
+      quebrou(p);
+    } else if (p.isValid) sound(p.dimension, "bubble.pop", p.location, 0.7, 1.4);
   });
   return 0;
 });

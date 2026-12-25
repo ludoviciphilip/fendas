@@ -5,6 +5,7 @@ import { ATTR_NAMES, AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
 import { ABILITIES } from "../classes/abilities";
 import { SKILLS, WEAPON_NAMES, propriaDe } from "../build/memory";
+import { MAX_NIVEL, ehMagia, nivelDe } from "../magia/maestria";
 import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, bonusArma, fmtScaling, scaleBonus } from "../build/scaling";
 import { Janela } from "./janela";
 
@@ -263,7 +264,7 @@ function fichaSkill(p: Player, id: string): string {
     `${H("Custo:")} ${a.mp ? a.mp + " de mana" : (a.st ?? 0) + " de stamina"}   ${H("Recarga:")} ${recarga(a.cd)}`,
     `${H("Exige:")} ${req.join("§r, ")}`,
     ...(m.art ? ["", "§7Grave numa arma compatível. Não ocupa vaga de habilidade."] : []),
-    ...(!m.art && d.learned?.includes(id) ? ["", "§eVocê já conhece esta habilidade."] : []),
+    ...(!m.art && d.learned?.includes(id) ? ["", `§eVocê já conhece esta habilidade.${ehMagia(id) ? ` Maestria ${nivelDe(d, id)} de ${MAX_NIVEL}.` : ""}`] : []),
   ].join("\n");
 }
 

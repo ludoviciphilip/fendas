@@ -12,6 +12,7 @@ import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { projetil } from "./formas";
 import { freios } from "./freios";
+import { herdeiro } from "./herdeiro";
 import { estica, junto, porte, rumoDe, segue, tira, viajante } from "./vfx_segue";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
@@ -176,17 +177,18 @@ export const ELO_PARTE = 0.4;
 export const ELO_ALCANCE = 8;
 /** o jogo descarta golpes muito próximos: o elo junta o dano e entrega em parcelas */
 const ELO_CADA = 12;
-const malditos = new Map<string, { e: Entity; ate: Partial<Record<Maldicao, number>> }>();
+const malditos = new Map<string, { e: Entity; ate: Partial<Record<Maldicao, number>>; dono?: Player }>();
 const elos = new Map<string, { a: Entity; b: Entity; dono: Player; ate: number; junto: number }>();
 
 export function sofre(e: Entity, m: Maldicao): boolean {
   return now() < (malditos.get(e.id)?.ate[m] ?? 0);
 }
-export function amaldicoa(e: Entity, m: Maldicao) {
+export function amaldicoa(e: Entity, m: Maldicao, dono?: Player) {
   if (!living(e) || e.typeId === "minecraft:player") return;
   let x = malditos.get(e.id);
   if (!x) malditos.set(e.id, (x = { e, ate: {} }));
   x.ate[m] = now() + MALDICAO_DURA[m];
+  if (dono) x.dono = dono;
   if (m === "peso") e.addEffect("slowness", MALDICAO_DURA.peso, { amplifier: forte(e) ? 0 : 2, showParticles: false });
 }
 freios.calado = (e) => (sofre(e, "silencio") ? (forte(e) ? "lento" : "mudo") : undefined);
@@ -221,7 +223,7 @@ def({
   cd: 160,
   cast: (p) =>
     lanca(p, PESO, "mg_praga_peso", (e) => {
-      amaldicoa(e, "peso");
+      amaldicoa(e, "peso", p);
       junto(e, "mg_bigorna", 0, { tam: porte(e) });
       sound(e.dimension, "random.anvil_land", e.location, 0.3, 0.5);
     }),
@@ -235,7 +237,7 @@ def({
   cd: 240,
   cast: (p) =>
     lanca(p, MUDEZ, "mg_praga_silencio", (e) => {
-      amaldicoa(e, "silencio");
+      amaldicoa(e, "silencio", p);
       // acima da cabeça, para não esconder o rosto
       junto(e, "mg_selo", e.getHeadLocation().y - e.location.y + 0.8);
       sound(e.dimension, "beacon.deactivate", e.location, 0.7, 0.6);
@@ -320,6 +322,16 @@ function aoCair(ev: Parameters<(typeof hurtHooks)[number]>[0]) {
   bencaos.get(alvo.id)!.delete("vigilia");
   poupado.set(alvo.id, now() + 20);
   system.run(() => salva(alvo as Player));
+}
+
+function passaAdiante(dono: Player, morto: Entity, ate: Partial<Record<Maldicao, number>>) {
+  try {
+    const m = (Object.keys(ate) as Maldicao[]).filter((k) => now() < ate[k]!);
+    const o = m.length ? herdeiro.f?.(dono, morto.id, morto.location) : undefined;
+    if (o) for (const k of m) amaldicoa(o, k, dono);
+  } catch (e) {
+    log("maldição não passou adiante", String(e));
+  }
 }
 
 function esquece(id: string) {
@@ -409,7 +421,9 @@ function inicia() {
     bencaos.delete(id);
     mostradas.delete(id);
     if (ev.deadEntity.typeId === "minecraft:player") camada(ev.deadEntity as Player, BENCAO, 0);
+    const x = malditos.get(id);
     malditos.delete(id);
+    if (x?.dono?.isValid) passaAdiante(x.dono, ev.deadEntity, x.ate);
     // o golpe que matou o primeiro alvo do elo ainda passa na próxima parcela
     for (const [k, x] of elos) if (x.b.id === id) elos.delete(k);
   });

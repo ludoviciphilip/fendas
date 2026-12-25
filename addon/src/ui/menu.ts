@@ -37,6 +37,7 @@ import { notasEstrada } from "../quests/nomades";
 import { repBar } from "../races/reputation";
 import { falta, poderesDe, trocaDeRaca } from "../races/poderes";
 import { nearbySites } from "../world/placement";
+import { maestriaMenu } from "./maestria";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
@@ -657,6 +658,11 @@ export async function memoryMenu(p: Player): Promise<void> {
   btns.push(() => learnedMenu(p));
   f.button("Origem", CLASS_ICON[d.cls] ?? ICON.emblema);
   btns.push(() => classInfo(p));
+  f.button("Maestria", "textures/items/pergaminho");
+  btns.push(async () => {
+    await maestriaMenu(p);
+    if (p.isValid) return memoryMenu(p);
+  });
   f.button("Familiares", "textures/items/lead");
   btns.push(async () => paginaFamiliares.abre?.(p));
   f.button("§7Voltar");

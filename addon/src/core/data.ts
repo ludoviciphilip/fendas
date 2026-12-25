@@ -92,7 +92,6 @@ export interface PlayerData {
   cabeloCor?: string;
   /** corte das armaduras quando não é o do corpo */
   corte?: "m" | "f";
-  /** Rainha Sitiada: usa o segundo vestido */
   /** conjunto com mais de um visual: qual aparece (0 = o primeiro) */
   visual?: Record<string, number>;
   /** v0.11: partículas ambiente de bioma (world/ambient.ts) ligadas/desligadas em Opções */
@@ -110,6 +109,8 @@ export interface PlayerData {
   provas?: string[];
   /** /fendas:poderes tudo: libera sem nível, reputação nem provação (teste) */
   poderesLivres?: boolean;
+  /** maestria por magia (magia/maestria.ts): pontos e caminho do quinto nível */
+  maestria?: Record<string, { xp: number; via?: "a" | "b" }>;
   /** familiares conquistados (magia/familiares.ts). Fora da lista FICA: trocar de povo é começar do zero */
   familiares?: {
     meus: string[];

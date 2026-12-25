@@ -5,7 +5,7 @@ import { ABILITIES, Ability, afterSpell, overchargeMult, potencia } from "../cla
 import { flash } from "../core/light";
 import { vfx, type Vfx } from "../core/vfx";
 import { COL, RGBA, fx, living, log, msg, now, playersNear, sound, up } from "../core/util";
-import { aoTrocarBarreira, registraBarreira, trocaBarreira } from "./barreiras";
+import { aoTrocarBarreira, quebrou, registraBarreira, trocaBarreira } from "./barreiras";
 import { defineConjuracao } from "./conjuracao";
 import { segue, tira } from "./efeitos";
 import { registraSinal } from "./sinais";
@@ -93,7 +93,10 @@ for (const tipo of Object.keys(ARTE) as TipoBarreira[])
     s.golpes++;
     system.run(() => {
       if (s.resto > 0) rachou(s);
-      else if (escudos.get(p.id) === s) desfazBarreira(p.id, true);
+      else if (escudos.get(p.id) === s) {
+        desfazBarreira(p.id, true);
+        quebrou(p);
+      }
     });
     return dano - pego;
   });

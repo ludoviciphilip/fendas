@@ -20,6 +20,7 @@ import { CONJ, camada } from "../core/camadas";
 import { actNow, clipeDe, isAnimEnabled, playAct as anim } from "../combat/anim";
 import { aimDir } from "../combat/lockon";
 import { getRT } from "../combat/state";
+import { ajusteDe, seguraMagia } from "./ajustes";
 import { golpeAbsorvido } from "./barreiras";
 import { Forca, TEMPOS, forcaDe } from "./forcas";
 import { flash, lightNear } from "../core/light";
@@ -67,6 +68,8 @@ const CORES: Record<string, RGBA> = {
 };
 const PROPRIAS = new Map<string, Conjuracao>();
 export const defineConjuracao = (id: string, c: Conjuracao) => void PROPRIAS.set(id, c);
+/** tempo de conjuração já com maestria e armadura; nunca instantâneo */
+export const noRitmo = (tempo: number, ritmo = 1) => Math.max(Math.min(4, tempo), Math.round(tempo * ritmo));
 export function conjuracaoDe(id: string, forca: Forca = forcaDe(id)): Required<Conjuracao> {
   return { ...PADRAO, cor: CORES[id] ?? PADRAO.cor, ...PROPRIAS.get(id), tempo: TEMPOS[forca] };
 }
@@ -187,9 +190,10 @@ function acompanha() {
  * Canaliza e, ao fim do tempo, chama `soltar` (false = a magia não saiu); `falhou` quando algo desfaz antes.
  * A mana só sai em `soltar`.
  */
-export function conjura(p: Player, id: string, soltar: () => boolean, falhou: () => void, o: { nome?: string; raca?: boolean } = {}) {
+export function conjura(p: Player, id: string, soltar: () => boolean, falhou: () => void, o: { nome?: string; raca?: boolean; ritmo?: number } = {}) {
   const forca: Forca = o.raca ? "raca" : forcaDe(id);
   const c = conjuracaoDe(id, forca);
+  c.tempo = noRitmo(c.tempo, o.ritmo);
   const eu: Andamento = { id, nome: o.nome ?? id, p, forca, t0: now(), tempo: c.tempo, itens: itensDe(p), falhou };
   // um sopro ou feixe em curso dá lugar à nova magia
   if (forca !== "raca" && encerraNoGolpe(p)) encerraSustentada(p, "troca");
@@ -304,7 +308,7 @@ function passo(v: Viva, cada: number) {
   const m = maos(p);
   if (!v.def.itemLivre && (m.slot !== v.slot || m.mao !== v.mao || m.outra !== v.outra)) return encerraSustentada(p, "item");
   const r = getRT(p);
-  const custo = (porSegundo(v) * cada) / 20;
+  const custo = (porSegundo(v) * ajusteDe(p, v.id).mana * cada) / 20;
   if (r.mp < custo) return encerraSustentada(p, "mana");
   r.mp -= custo;
   if (v.def.passo?.(p, v.t) === false) encerraSustentada(p, "vontade");
@@ -373,6 +377,7 @@ export function startConjuracao() {
     if (PARADO.has(causa) || (causa === "magic" && !ev.damageSource.damagingEntity)) return;
     const p = e as Player;
     if (golpeAbsorvido(p) || vidaDe(p) >= antes.vida - 0.01) return;
+    if ((conjurando.has(p.id) || encerraNoGolpe(p)) && seguraMagia.some((f) => f(p))) return;
     cancela(p, "golpe");
     if (encerraNoGolpe(p)) encerraSustentada(p, "golpe");
   });

@@ -98,6 +98,8 @@ import { arena, avisaCorpo, criador } from "./ui/criador";
 import { contem, nevoaTeste } from "./boss/nevoa";
 import "./magia/realidade"; // depois dos povos (usa poderes_shadar)
 import { magiasDeTeste } from "./magia/kit_teste";
+import { maestriaDeTeste } from "./ui/maestria";
+import "./realm/armaduras_magia";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
@@ -346,6 +348,19 @@ system.beforeEvents.startup.subscribe((ev) => {
       optionalParameters: [{ name: "dominio", type: CustomCommandParamType.String }],
     },
     (origin, dominio?: string) => asPlayer(origin, (p) => void magiasDeTeste(p, dominio))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:maestria",
+      description: "Põe uma magia, ou tudo, num nível de maestria de 1 a 5 (admin, teste)",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      optionalParameters: [
+        { name: "magia", type: CustomCommandParamType.String },
+        { name: "nivel", type: CustomCommandParamType.Integer },
+      ],
+    },
+    (origin, magia?: string, nivel?: number) => asPlayer(origin, (p) => maestriaDeTeste(p, magia, nivel))
   );
   cr.registerCommand(
     {
