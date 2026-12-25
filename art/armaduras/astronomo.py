@@ -3,7 +3,7 @@ aberto debruado de ouro velho até a canela, tabardo roxo e capa de estrelas.
 A saia é aberta: cada lado acompanha a perna (fora de SAIA_LONGA). `aro` também serve ao corte feminino."""
 import math
 from kit import *
-from viuva_lua_f import mundo, trilho, descola
+from viuva_lua_f import mundo, trilho, descola, lados
 
 NV, NV2, NVC, NVL = "1a2547", "111936", "243360", "33457a"      # azul-noite
 RX, RX2 = "2b2250", "1d1739"                                    # roxo do tabardo
@@ -12,17 +12,26 @@ OR = "a8966a"                                                   # debrum de ouro
 BREU = "040306"
 
 
-def aro(raio, larg=1.1, parte=None, brilho=.86):
-    """aro de latão desenhado numa placa quadrada centrada no próprio aro; `parte(x, y)` limita o arco"""
-    def t(f, u, v, W, H):
-        if f not in ("north", "south"): return None
-        x, y = (u + .5) / PPU - W / PPU / 2, H / PPU / 2 - (v + .5) / PPU
-        r = math.hypot(x, y)
-        if not raio - larg <= r <= raio or (parte and not parte(x, y)): return None
-        if r > raio - .5: return hexc(LTC) if y > 0 else hexc(LT)
-        if acaso("ar", raio, int(math.atan2(y, x) * 14)) > brilho: return (hexc("ffe9a0"), True)
-        return hexc(LTE) if y < -raio * .3 else hexc(LT)
-    return t
+def latao(f, u, v, W, H):
+    c = hexc(LT)
+    if f == "up": return hexc(LTC)
+    if f == "down": return hexc(LTE)
+    if u == W // 2 and v == 0 and W > 4: return (hexc("ffe9a0"), True)
+    return hexc(LTC) if v == 0 else hexc(LTE) if v == H - 1 and H > 1 else c
+
+
+def anel(A, centro, raio, n, plano="xy", vira=0, esp=1.0):
+    """aro maciço de `n` caixas de 1 px: `xy` de frente; `xz` deitado, com `vira` = inclinação lateral"""
+    cx, cy, cz = centro
+    meio = raio - esp / 2
+    comp = 2 * raio * math.tan(math.pi / n)
+    for k in range(n):
+        a, d = 360 * k / n, .03 * (k % 2)          # alterna .03 para as emendas não piscarem
+        if plano == "xy":
+            de, ate, giro = (cx - comp / 2, cy + meio - esp / 2, cz - esp / 2 + d), (cx + comp / 2, cy + meio + esp / 2, cz + esp / 2 + d), [0, 0, a]
+        else:
+            de, ate, giro = (cx - comp / 2, cy - esp / 2 + d, cz - meio - esp / 2), (cx + comp / 2, cy + esp / 2 + d, cz - meio + esp / 2), [0, a, vira]
+        A.caixa("elmo", "head", de, ate, latao, giro, [cx, cy, cz])
 
 
 def noite(sem, debrum=True, estrelas=.02, cor=NV):
@@ -80,15 +89,12 @@ def monta(A):
     p("elmo", "head", (-4.95, 23.9, -5.3), (-3.3, 26.2, -4.7), capuz)
     c("elmo", "head", (-4.2, 33.1, -4.4), (4.2, 33.8, 3.8), capuz)
     c("elmo", "head", (-3.6, 25.0, 4.7), (3.6, 31.0, 5.4), capuz)
-    # aros: o maior atrás, os menores um pouco à frente e deslocados
-    c("elmo", "head", (-11.5, 18.0, 6.4), (11.5, 41.0, 6.8), aro(11.4, 1.2))
-    c("elmo", "head", (-10.0, 19.2, 5.8), (10.0, 39.2, 6.2), aro(9.8, 1.4))
-    c("elmo", "head", (-9.0, 20.6, 7.0), (8.0, 37.6, 7.3), aro(8.4, .9))
-    # cantos dos aros: dão espessura de lado, onde a placa sumiria
-    for r, z0, z1 in ((11.4, 6.35, 6.85), (9.8, 5.75, 6.25)):
-        p("elmo", "head", (-r + .05, 29.5 - r * .42, z0), (-r + .7, 29.5 + r * .42, z1),
-          lambda f, u, v, W, H: hexc(LT) if f in ("east", "west", "north", "south") else hexc(LTC))
-    c("elmo", "head", (-.5, 27.5, 5.2), (.5, 28.5, 6.6), liso(LTE))                  # haste da nuca
+    # três aros maciços em três profundidades: o maior no meio, os menores à frente e atrás
+    anel(A, (0, 29.5, 7.4), 11.4, 14)
+    anel(A, (0, 29.2, 6.1), 9.8, 12)
+    anel(A, (-.5, 29.1, 8.7), 8.4, 12)
+    c("elmo", "head", (-.5, 28.7, 4.6), (.5, 29.7, 9.0), liso(LTE))                  # haste da nuca
+    c("elmo", "head", (-.45, 18.4, 7.0), (.45, 29.7, 9.2), liso(LTE))                # haste em pé, que liga os três
 
     # ---- peito: túnica, lapelas, murça estrelada, mangas e capa
     c("peito", "body", (-4.4, 12.8, -2.5), (4.4, 24.2, 2.5), mundo(-4.4, 4.4, 12.8, 24.2, noite(4, False, 0), peito_frente))
@@ -117,7 +123,15 @@ def monta(A):
         if abs(x) > meia: return None
         if y < 3.2 or (abs(x) > meia - .55 and y < 12): return hexc(OR)
         return noite(15, False, .025)(f, u, v, W, H)
-    c("peito", "capa", (-7.8, 2.2, 4.0), (7.8, 23.6, 4.4), capa, [7, 0, 0], [0, 23.6, 4.0])
+    c("peito", "capa", (-7.8, 2.2, 4.0), (7.8, 23.6, 4.65), capa, [7, 0, 0], [0, 23.6, 4.0])
+    # as beiras da capa viram para a frente em dois panos, que dão corpo ao perfil
+    atras = lambda y: 4.5 + (23.6 - y) * math.tan(math.radians(7))
+    def dobra(z, y):
+        if z > atras(y) + .3 or z < 2.6 or y < 2.4 + (0, .8, .3, 1.1)[int(z * 2 + 40) % 4]: return None
+        if y < 3.6 or (z < 3.1 and y < 12): return hexc(OR)
+        if acaso("dc", int(z * 2 + 40), int(y * 2)) > .96: return hexc("c9c3a2")
+        return hexc(NV2) if int(z * 2 + 40) % 5 == 0 else hexc(NV)
+    lados(A, "peito", "capa", 5.3, 7.5, 2.2, 21.0, 2.0, 7.8, dobra)
 
     # ---- calça: calças escuras, tabardo roxo e o casaco aberto
     escuro = couro("1c1824")
