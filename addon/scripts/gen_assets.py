@@ -108,6 +108,9 @@ ITEMS = {
     "luvas_pistao": ("Pistão", 1, {**WEAPON(7, "sword", 1500), "minecraft:rarity": "epic", "minecraft:tags": {"tags": ["minecraft:is_sword"]}}),
     "dawn_mace": ("Maça da Aurora", 1, {**WEAPON(10, "sword", 1500), "minecraft:rarity": "epic"}),
 }
+# artefatos flutuantes: sem cooldown e sem modelo na mão (o que flutua é desenhado no jogador, gen_artefatos.py)
+for _id, _nome in (("fogo", "Braseiro da Serpente"), ("gelo", "Lágrima da Lua Partida"), ("raio", "Coração da Tempestade"), ("sombra", "Olho do Abismo")):
+    ITEMS[f"artefato_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:rarity": "epic"})
 # adaga e alabarda (0.13.19): material -> (nome, dano da espada, durabilidade, ingrediente)
 MATERIAIS = {
     "madeira": ("Madeira", 5, 60, {"tag": "minecraft:planks"}), "pedra": ("Pedra", 6, 132, {"tag": "minecraft:stone_tool_materials"}),
