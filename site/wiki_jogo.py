@@ -768,11 +768,11 @@ def pagina_catalisadores(j: Jogo) -> str:
 
     por = {"cajado": [], "selo": []}
     for i, nome, kind, sc, custo in cats:
-        extra = f"<p>{como(i)}</p>"
+        extra = f'<p class="como">{como(i)}</p>'
         if custo:
             extra = f"<p>As magias custam {round((1 - float(custo)) * 100)}% menos mana.</p>" + extra
         por[kind].append(card(i, nome, dict(re.findall(r'(\w+): "([^"]+)"', sc)), extra))
-    var = [card(v["id"], v["nome"], v["sc"], (f"<p>{esc(v['efeito'])}</p>" if v["efeito"] else "") + f"<p>{como(v['id'], v['chefe'])}</p>") for v in j.varinhas]
+    var = [card(v["id"], v["nome"], v["sc"], (f"<p>{esc(v['efeito'])}</p>" if v["efeito"] else "") + f'<p class="como">{como(v["id"], v["chefe"])}</p>') for v in j.varinhas]
 
     vt = read(SRC / "magia" / "varinhas_dados.ts")
     tempo = float(achar(r"^  tempo: ([\d.]+),", vt, "tempo da varinha", re.M).group(1))
@@ -879,7 +879,8 @@ Cada peça vestida uma vez fica liberada para a aparência.</li>
 <h2 id="ferreiro">Forjar no Ferreiro</h2>
 <p>O Ferreiro fica no Santuário do <a href="arquipelago.html">Arquipélago</a>. Cada vitória contra o chefe entrega {A["vitoria"]} do material
 a cada jogador por perto. Um conjunto inteiro pede {total}, além do ferro, dos diamantes e das Penas.</p>
-{tabela(["Peça", "Material do chefe", "Lingotes de ferro", "Diamantes", "Penas Celestes"], forja)}
+{tabela(["Peça", "Chefe", "Ferro", "Diamante", "Penas"], forja)}
+<p class="leva">Quantidade de cada coisa: material do chefe, lingotes de ferro, diamantes e Penas Celestes.</p>
 <h2 id="magos">Conjuntos de mago</h2><div class="grid">{"".join(card(i) for i in MAGOS if i in conj)}</div>
 <h2 id="combate">Conjuntos de combate</h2><div class="grid">{"".join(card(i) for i in corpo)}</div>
 <h2 id="comuns">Armaduras comuns</h2>
@@ -1109,6 +1110,8 @@ CSS = """
 ul.colunas{columns:3 190px;list-style:none;padding:0;font-size:.95rem}
 ul.colunas li{break-inside:avoid;margin:.15rem 0}
 .magia p{margin:.4rem 0}
+.card p.como{clear:both}
+@media (max-width:500px){table th,table td,table:not(.md-table) th,table:not(.md-table) td{padding:.35rem .35rem;font-size:.84rem}}
 .magia .stats{flex-wrap:wrap;gap:.4rem}
 .magia .stats div{padding:.2rem .55rem;font-size:.82rem}
 .desenho{margin:.5rem 0}

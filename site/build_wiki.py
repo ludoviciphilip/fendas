@@ -563,6 +563,9 @@ def md_to_html(md: str) -> str:
     in_callout = False
     while i < len(lines):
         line = lines[i]
+        if in_table and not line.startswith("|"):
+            out.append("</table>")
+            in_table = False
         callout_m = re.match(r"^:::(dica|aviso|perigo)\s*$", line.strip())
         if callout_m and not in_callout:
             close_lists(); close_quote()
