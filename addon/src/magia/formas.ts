@@ -202,7 +202,7 @@ export function cone(p: Player, g: Golpe, o: { alcance: number; abertura: number
 }
 
 // ---------------- área com aviso ----------------
-export function area(p: Player, g: Golpe, o: { centro: Vector3; raio: number; aviso: number; dura: number; cada?: number; visual: (c: Vector3, t: number) => void; aoPasso?: (c: Vector3) => void }): boolean {
+export function area(p: Player, g: Golpe, o: { centro: Vector3; raio: number; aviso: number; dura: number; cada?: number; visual: (c: Vector3, t: number) => void; aoPasso?: (c: Vector3) => void; fim?: () => void }): boolean {
   const cada = o.cada ?? 5;
   const dim = p.dimension;
   const c = { ...o.centro };
@@ -223,11 +223,11 @@ export function area(p: Player, g: Golpe, o: { centro: Vector3; raio: number; av
       feito.set(e.id, now() + 20);
       toca(p, e, g, c);
     }
-  });
+  }, o.fim);
 }
 
 // ---------------- muralha ----------------
-export function muralha(p: Player, g: Golpe, o: { centro: Vector3; frente: Vector3; largura: number; dura: number; visual: (pontos: Vector3[], t: number) => void }): boolean {
+export function muralha(p: Player, g: Golpe, o: { centro: Vector3; frente: Vector3; largura: number; dura: number; visual: (pontos: Vector3[], t: number) => void; fim?: () => void }): boolean {
   const dim = p.dimension;
   const f = norm({ x: o.frente.x, y: 0, z: o.frente.z });
   const lado = { x: -f.z, y: 0, z: f.x };
@@ -246,7 +246,7 @@ export function muralha(p: Player, g: Golpe, o: { centro: Vector3; frente: Vecto
       feito.set(e.id, now() + 20);
       toca(p, e, g, c);
     }
-  });
+  }, o.fim);
 }
 
 // ---------------- aura ----------------

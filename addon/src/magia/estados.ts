@@ -7,6 +7,7 @@
 import { Entity, system, world } from "@minecraft/server";
 import { ehForte } from "../realm/faixas";
 import { COL, RGBA, alive, dealDamage, enemiesNear, fx, isTarget, living, log, now, playersNear, sound, up } from "../core/util";
+import { liga, solto, tira } from "./efeitos";
 
 export type Estado = "molhado" | "chamas" | "gelado" | "congelado" | "eletrizado" | "oleo" | "bolha" | (string & {});
 export type Elemento = "fogo" | "agua" | "gelo" | "raio" | "oleo";
@@ -38,6 +39,23 @@ interface Alvo {
   m: Map<Estado, Marca>;
 }
 const alvos = new Map<string, Alvo>();
+/** o gelo desenhado em volta de quem está congelado */
+const gelos = new Map<string, { e?: Entity; quebra: () => void; fim: number }>();
+function desfazGelo(id: string, estilhaca: boolean) {
+  const g = gelos.get(id);
+  if (!g) return;
+  gelos.delete(id);
+  system.clearRun(g.fim);
+  tira(g.e);
+  if (estilhaca) g.quebra();
+}
+/** último choque desenhado em cada alvo */
+const choques = new Map<string, number>();
+function mostraChoque(e: Entity) {
+  if (now() < (choques.get(e.id) ?? 0)) return;
+  choques.set(e.id, now() + 12);
+  solto(e.dimension, "mg_choque", e.location);
+}
 /** `${id}|${reação}` → tick em que pode de novo */
 const recarga = new Map<string, number>();
 /** quem acabou de descongelar não congela de novo logo em seguida */
@@ -102,12 +120,14 @@ export function aplica(alvo: Entity, estado: Estado, fonte?: Entity, dura?: numb
   } catch (e) {
     log("efeito do estado falhou", estado, String(e));
   }
-  pinta(alvo, def, 4);
+  if (estado === "eletrizado") mostraChoque(alvo);
+  pinta(alvo, def, 2);
   return true;
 }
 
 export function retira(e: Entity, estado: Estado) {
   alvos.get(e.id)?.m.delete(estado);
+  if (estado === "congelado") desfazGelo(e.id, false);
   if (estado === "chamas" && alive(e))
     try {
       e.extinguishFire(false);
@@ -118,6 +138,8 @@ export function retira(e: Entity, estado: Estado) {
 
 /** esquece tudo da criatura (morte, saída, descarregamento) */
 export function limpaEstados(id: string) {
+  desfazGelo(id, true);
+  choques.delete(id);
   alvos.delete(id);
   imune.delete(id);
   for (const k of recarga.keys()) if (k.startsWith(id + "|")) recarga.delete(k);
@@ -129,12 +151,25 @@ export function congela(alvo: Entity, fonte?: Entity, dura = ESTADOS.congelado.d
   if (forte(alvo) || now() < (imune.get(alvo.id) ?? 0)) {
     alvo.addEffect("slowness", dura, { amplifier: 2, showParticles: false });
     aplica(alvo, "gelado", fonte, dura);
+    solto(alvo.dimension, "mg_cristais", alvo.location);
     return false;
   }
   aplica(alvo, "congelado", fonte, dura);
   alvo.addEffect("slowness", dura, { amplifier: 250, showParticles: false });
   alvo.addEffect("weakness", dura, { amplifier: 250, showParticles: false });
   imune.set(alvo.id, now() + dura + DEGELO_IMUNE);
+  desfazGelo(alvo.id, false);
+  const dim = alvo.dimension;
+  const onde = { ...alvo.location };
+  const id = alvo.id;
+  gelos.set(id, {
+    e: solto(dim, "mg_gelo_prende", onde),
+    quebra: () => {
+      solto(dim, "mg_estilhaca", up(onde, 1));
+      sound(dim, "random.glass", onde, 0.6, 1.2);
+    },
+    fim: system.runTimeout(() => desfazGelo(id, true), dura),
+  });
   return true;
 }
 
@@ -194,7 +229,6 @@ registraReacao({
   roda: ({ alvo, fonte }) => {
     retira(alvo, "molhado");
     congela(alvo, fonte);
-    fx(alvo.dimension, "fendas:shards", up(alvo.location, 1), { color: COL.gelo, count: 14, speed: 1.5, radius: 0.5 });
     sound(alvo.dimension, "random.glass", alvo.location, 0.7, 0.6);
     return true;
   },
@@ -208,8 +242,8 @@ registraReacao({
     const c = up(alvo.location, 1);
     const base = Math.max(5, dano);
     // sem explosão do jogo: ela quebraria blocos
-    fx(alvo.dimension, "fendas:burst", c, { color: COL.fogo, count: 30, speed: 7, size: 0.12 });
-    fx(alvo.dimension, "fendas:embers", c, { count: 18, radius: 1 });
+    solto(alvo.dimension, "explosao", c, 1.3);
+    fx(alvo.dimension, "fendas:embers", c, { count: 10, radius: 1 });
     sound(alvo.dimension, "random.explode", c, 0.6, 1.3);
     for (const e of inimigosDe(fonte, alvo, 3)) feridaDepois(e, base * (forte(e) ? 0.5 : 1), fonte, "fogo");
   },
@@ -220,7 +254,7 @@ registraReacao({
   sobre: "chamas",
   roda: ({ alvo }) => {
     retira(alvo, "chamas");
-    fx(alvo.dimension, "fendas:smoke", up(alvo.location, 1), { color: [0.85, 0.85, 0.9, 0.5], count: 6, radius: 0.4, size: 0.4 });
+    solto(alvo.dimension, "mg_vapor", alvo.location);
     sound(alvo.dimension, "random.fizz", alvo.location, 0.6, 1.2);
   },
 });
@@ -234,7 +268,7 @@ registraReacao({
     alvo.removeEffect("slowness");
     alvo.removeEffect("weakness");
     aplica(alvo, "molhado", fonte);
-    fx(alvo.dimension, "fendas:mist", up(alvo.location, 1), { color: [0.85, 0.95, 1, 0.45], size: 0.6, speed: 0.4, life: 0.8 });
+    solto(alvo.dimension, "mg_vapor", alvo.location);
     sound(alvo.dimension, "random.fizz", alvo.location, 0.6, 1.5);
     return true;
   },
@@ -280,10 +314,7 @@ export function atinge(alvo: Entity, elemento: Elemento, fonte: Entity | undefin
 }
 
 function arco(alvo: Entity, de: { x: number; y: number; z: number }, ate: { x: number; y: number; z: number }) {
-  const d = { x: ate.x - de.x, y: ate.y - de.y, z: ate.z - de.z };
-  const l = Math.hypot(d.x, d.y, d.z) || 1;
-  const dir = { x: d.x / l, y: d.y / l, z: d.z / l };
-  fx(alvo.dimension, "fendas:streak", { x: de.x + d.x / 2, y: de.y + d.y / 2, z: de.z + d.z / 2 }, { color: COL.raio, dir, radius: l, size: 0.1, life: 0.2 });
+  liga(alvo.dimension, "mg_raio_liga", de, ate);
 }
 
 /** poucas partículas pequenas aos lados do corpo: o estado aparece sem esconder a criatura */

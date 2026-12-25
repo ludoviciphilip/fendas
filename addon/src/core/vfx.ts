@@ -10,6 +10,14 @@ export type Vfx = keyof typeof VFX_DURA;
 const LIMITE = 80; // ao mesmo tempo, no servidor todo
 let vivos = 0;
 let avisou = false;
+/** libera a vaga de cada efeito ainda no ar */
+const soltar = new Map<string, () => void>();
+
+/** tira um efeito antes da hora, devolvendo a vaga dele no limite */
+export function apaga(e: Entity | undefined) {
+  if (!e) return;
+  soltar.get(e.id)?.();
+}
 
 /** `rola` tomba o efeito em graus (cortes na diagonal); `tam` multiplica o tamanho */
 export function vfx(dim: Dimension, qual: Vfx, pos: Vector3, dir: Vector3, o: { rola?: number; tam?: number } = {}): Entity | undefined {
@@ -20,12 +28,15 @@ export function vfx(dim: Dimension, qual: Vfx, pos: Vector3, dir: Vector3, o: { 
     if (o.rola) e.setProperty("fendas:rola", Math.max(-180, Math.min(180, o.rola)));
     if (o.tam) e.setProperty("fendas:tam", Math.max(0.1, Math.min(6, o.tam)));
     vivos++;
-    system.runTimeout(() => {
+    const sai = () => {
+      if (!soltar.delete(e.id)) return;
       vivos--;
       try {
         if (e.isValid) e.remove();
-      } catch {}
-    }, VFX_DURA[qual] + 2);
+      } catch {} // chunk descarregado: o timer da entidade cuida
+    };
+    soltar.set(e.id, sai);
+    system.runTimeout(sai, VFX_DURA[qual] + 2);
     return e;
   } catch (e) {
     if (!avisou && !String(e).includes("nload")) log("efeito em entidade falhou", qual, String(e));
