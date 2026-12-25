@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 rm -rf build/BPT build/RPT && mkdir -p build && cp -r BP build/BPT && cp -r RP build/RPT
 # o RP já traz as peças de raça e as armaduras; recriar o jogador aqui apagava as armaduras (0.13.36 saiu sem elas no corpo)
 /usr/bin/python3 scripts/confere_jogador.py build/RPT build/BPT || { echo "aviso: error, pacote reprovado"; rm -rf build/BPT build/RPT; exit 1; }
+/usr/bin/python3 scripts/confere_1a_pessoa.py build/RPT || { echo "aviso: error, item de mão invisível em 1ª pessoa"; rm -rf build/BPT build/RPT; exit 1; }
 npx esbuild src/test-entry.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-gametest \
   --outfile=build/BPT/scripts/main.js --log-level=warning
