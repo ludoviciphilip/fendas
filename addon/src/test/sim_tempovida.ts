@@ -266,7 +266,19 @@ async function run() {
       await wait(10);
       check("miragens: andam", ini.some(({ c, l }) => c.isValid && distXZ(c.location, l) > 0.8));
       check("miragens: comum vai atrás, chefe não", I.iludidos.has(e.id) && !I.iludidos.has(chefe.id) && !!freios.distraido?.(e));
-      check("miragens: o enganado não fere o amigo", (await T.fere(q, e, 5)) === 0);
+      // a cópia alcançada se desfaz e o inimigo volta a enxergar: só vale o golpe dado enquanto ele ainda está enganado
+      let valeu = false, tirou = 0, soltos = 0;
+      for (let i = 0; i < 6 && !valeu; i++) {
+        if (!I.iludidos.has(e.id)) {
+          soltos++;
+          await wait(4); // outra cópia por perto o engana de novo
+          continue;
+        }
+        tirou = await T.fere(q, e, 5);
+        valeu = I.iludidos.has(e.id);
+        if (!valeu) soltos++;
+      }
+      check("miragens: o enganado não fere o amigo", valeu && tirou === 0, `tirou ${tirou}, enganado ${valeu}, solto ${soltos} vezes`);
       T.cura();
       await T.fere(e, p, 3);
       check("miragens: golpear abre os olhos", !I.iludidos.has(e.id));
