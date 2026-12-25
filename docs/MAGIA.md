@@ -166,7 +166,7 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - As habilidades devem conversar com a conjuração com peso (tempo, barreira, golpe que cancela, contínuas, artefatos e maestria).
 
 ### Escolhas do Luis (25/12), nas folhas `docs/concept/folha_magia_*.jpg`
-Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masculino (a confirmar com ele).
+Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masculino (confirmado por ele).
 | Conjunto | Feminino | Masculino |
 |---|---|---|
 | Viúva da Lua | 1 | 3 |
@@ -184,4 +184,13 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - Palavras dele: "magia no mundo -> novas estruturas com a temática mágica: uma academia de magia (bem estilo hogwarts ou Raya Lucaria), casas de bruxas, covens, centros alquimicos etc; novos NPCs das classes mágicas espalhados pelo mundo tanto pacíficos quanto hostis. Alguns bosses novos, em algumas dessas estruturas."
 - "Uma coisa também para pensarmos é um rework do sistema de alquimia no minecraft." Ainda é para PENSAR com ele: propor antes de fazer.
 - Caminho: proposta, concepts, aprovação, construção. Hogwarts e Raya Lucaria são clima, não cópia.
+- **Decidido (Luis, 25/12):** Academia pacífica com uma ala perigosa (não uma dungeon inteira). Concepts das cinco estruturas autorizados,
+  depois dos das armaduras: Academia, casa de bruxa, coven, casa alquímica e círculo druida.
+- **Chefes propostos, ainda sem resposta dele:** Reitor (troca de escola de magia por fase), Três Irmãs (coven) e um experimento que muda de elemento.
+
+## Alquimia (ideia aprovada pelo Luis, 25/12: "adorei a ideia da Alquimia!")
+- Caldeirão: ingredientes com propriedades, receitas descobertas misturando e guardadas no Diário; poções, óleos para armas e frascos de
+  arremesso; maestria própria.
+- O suporte de poções continua, mas ele acha "meio redundante". Solução dele: poções novas, "até para a classe das bruxas". O caldeirão
+  precisa de poções que o suporte não faz.
 
