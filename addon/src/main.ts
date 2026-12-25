@@ -98,6 +98,7 @@ import { contem, nevoaTeste } from "./boss/nevoa";
 import "./magia/realidade"; // depois dos povos (usa poderes_shadar)
 import { magiasDeTeste } from "./magia/kit_teste";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
+import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 
 // ---------------- registro (startup) ----------------
@@ -753,6 +754,7 @@ export function onItemUse(p: Player, typeId: string) {
 // exportadas pra o teste `fendas:testadmin` (test/sim_admin_cmds.ts) exercitar a MESMA
 // lógica sem depender de um jogador op real (customCommandRegistry exige permissão).
 export { listarLocais, irParaLocal, invocarInimigo };
+testeGanchos.irPara = irParaLocal;
 function distXZflat(x1: number, z1: number, x2: number, z2: number): number {
   return Math.hypot(x1 - x2, z1 - z2);
 }

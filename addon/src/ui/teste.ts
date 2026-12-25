@@ -1,0 +1,305 @@
+/**
+ * /fendas:teste: uma janela que prepara, num toque, cada coisa que falta testar no jogo (operadores).
+ *
+ * Antes de mexer no personagem ou de viajar, guarda como estava, no próprio jogador (sobrevive ao reinício). O que já
+ * está guardado nunca é sobrescrito: vários testes seguidos voltam todos para o ponto de antes do primeiro.
+ */
+import { CommandPermissionLevel, CustomCommandStatus, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { semRequisito } from "../build/memory";
+import { applyVigor, getRT, maxMp, maxSt } from "../combat/state";
+import { PlayerData, getData, markDirty, saveData } from "../core/data";
+import { log, msg } from "../core/util";
+import { FAMILIARES, Familiar, IDS, chamar, conquista } from "../magia/familiares";
+import { encerraForma } from "../races/formas";
+import { RACES, RACE_BY_ID } from "../races/defs";
+import { poderesDe, trocaDeRaca } from "../races/poderes";
+import { conclui, devolveProvacao, iniciar, provacaoGuardada, zera } from "../races/provacoes";
+import { TRONO, arqDim, ensureGenerated, toSantuario } from "../realm/arquipelago";
+import { ALTOS, CRISTAL } from "../realm/encantador";
+import { aplicaCabelo } from "../realm/cabelos";
+import { aplicaCorpo } from "../realm/corpos";
+import { LAIRS } from "../realm/arquipelago";
+import { Janela } from "./janela";
+
+const PERSONAGEM = "fendas:teste_antes";
+const PROVA = "fendas:teste_prova";
+const LUGAR = "fendas:teste_volta";
+
+/** o main liga o mesmo caminho do /fendas:irpara (importar o main daqui daria volta) */
+export const testeGanchos: { irPara?: (p: Player, tipo: string) => Promise<void> } = {};
+
+export const temPersonagemGuardado = (p: Player) => p.getDynamicProperty(PERSONAGEM) !== undefined;
+export const temLugarGuardado = (p: Player) => p.getDynamicProperty(LUGAR) !== undefined;
+
+/** false = não deu para guardar, e então nada deve ser mudado */
+export function guardaPersonagem(p: Player): boolean {
+  if (temPersonagemGuardado(p)) return true;
+  try {
+    p.setDynamicProperty(PROVA, provacaoGuardada(p));
+    p.setDynamicProperty(PERSONAGEM, JSON.stringify({ d: getData(p), livre: semRequisito.has(p.id) }));
+    return true;
+  } catch (e) {
+    log("teste: não guardei o personagem", p.name, String(e));
+    msg(p, "§cNão deu para guardar o seu personagem, então nada foi mudado.");
+    return false;
+  }
+}
+
+export function guardaLugar(p: Player) {
+  if (temLugarGuardado(p)) return;
+  const l = p.location;
+  p.setDynamicProperty(LUGAR, JSON.stringify({ x: l.x, y: l.y, z: l.z, d: p.dimension.id }));
+}
+
+/** corpo, barras e desenho acompanham os dados trocados */
+function acerta(p: Player) {
+  const d = getData(p);
+  const r = getRT(p);
+  r.vigorApplied = -1;
+  applyVigor(p);
+  r.cd.clear();
+  r.mp = maxMp(d);
+  r.st = maxSt(d);
+  aplicaCorpo(p);
+  aplicaCabelo(p);
+}
+
+export function devolvePersonagem(p: Player): boolean {
+  const bruto = p.getDynamicProperty(PERSONAGEM);
+  if (typeof bruto !== "string") return false;
+  const g = JSON.parse(bruto) as { d: PlayerData; livre: boolean };
+  encerraForma(p, "troca");
+  const d = getData(p) as unknown as Record<string, unknown>;
+  for (const k of Object.keys(d)) delete d[k];
+  Object.assign(d, g.d);
+  markDirty(p);
+  saveData(p);
+  devolveProvacao(p, p.getDynamicProperty(PROVA) as string | undefined);
+  if (g.livre) semRequisito.add(p.id);
+  else semRequisito.delete(p.id);
+  p.setDynamicProperty(PERSONAGEM, undefined);
+  p.setDynamicProperty(PROVA, undefined);
+  acerta(p);
+  return true;
+}
+
+/** devolve o personagem guardado e leva de volta ao lugar de antes; o que não houver fica como está */
+export function voltar(p: Player): boolean {
+  const era = devolvePersonagem(p);
+  const bruto = p.getDynamicProperty(LUGAR);
+  if (typeof bruto === "string") {
+    const l = JSON.parse(bruto) as Vector3 & { d: string };
+    try {
+      p.teleport({ x: l.x, y: l.y, z: l.z }, { dimension: world.getDimension(l.d) });
+      p.setDynamicProperty(LUGAR, undefined);
+    } catch (e) {
+      log("teste: não voltei", p.name, String(e));
+      msg(p, "§cNão consegui levar você de volta agora. O lugar continua guardado: tente de novo.");
+      return false;
+    }
+  } else if (!era) {
+    msg(p, "§7Não há nada guardado para devolver.");
+    return false;
+  }
+  msg(p, era ? "§aVocê voltou a ser como antes dos testes." : "§aDe volta ao lugar de antes.");
+  return true;
+}
+
+export function enche(p: Player) {
+  const r = getRT(p);
+  const d = getData(p);
+  r.cd.clear();
+  r.mp = maxMp(d);
+  r.st = maxSt(d);
+  r.exhaustedUntil = 0;
+  p.getComponent("minecraft:health")?.resetToMaxValue();
+}
+
+function da(p: Player, id: string, n = 1) {
+  const sobra = p.getComponent("minecraft:inventory")!.container.addItem(new ItemStack(id, n));
+  if (sobra) p.dimension.spawnItem(sobra, p.location);
+}
+
+export function comecaProvacao(p: Player, id: string): boolean {
+  if (!guardaPersonagem(p)) return false;
+  const d = getData(p);
+  d.provas = d.provas?.filter((x) => x !== id);
+  markDirty(p);
+  const nao = iniciar(p, id, p.location, true);
+  if (nao) msg(p, `§c${nao}`);
+  return !nao;
+}
+export function concluiProvacao(p: Player) {
+  if (guardaPersonagem(p) && !conclui(p)) msg(p, "§7Não há provação para concluir.");
+}
+export function zeraProvacoes(p: Player) {
+  if (!guardaPersonagem(p)) return;
+  zera(p);
+  msg(p, "§eProvações zeradas.");
+}
+
+export function liberaPoderes(p: Player): boolean {
+  if (!getData(p).race) return msg(p, "§7Escolha um povo primeiro, aqui mesmo em Poderes."), false;
+  if (!guardaPersonagem(p)) return false;
+  getData(p).poderesLivres = true;
+  markDirty(p);
+  msg(p, "§aTodos os poderes do seu povo estão liberados no Emblema.");
+  return true;
+}
+export function trocaPovo(p: Player, raca: string): boolean {
+  if (!RACE_BY_ID.has(raca) || !guardaPersonagem(p)) return false;
+  trocaDeRaca(p, raca, true);
+  getData(p).poderesLivres = true;
+  markDirty(p);
+  acerta(p);
+  msg(p, `§aAgora você é do povo ${RACE_BY_ID.get(raca)!.name}, com os poderes liberados. §7Seu personagem de antes está guardado.`);
+  return true;
+}
+
+export function chamaFamiliar(p: Player, k: Familiar): boolean {
+  if (!guardaPersonagem(p)) return false;
+  semRequisito.add(p.id);
+  conquista(p, k);
+  delete getData(p).familiares!.caidos[k];
+  enche(p);
+  return chamar(p, k);
+}
+
+export function preparaLuta(p: Player): boolean {
+  if (!guardaPersonagem(p)) return false;
+  const d = getData(p);
+  if (d.lvl < 20) {
+    d.lvl = 20;
+    d.xp = 0;
+    d.pts = Math.max(0, 38 - Object.values(d.bonus).reduce((s, v) => s + v, 0));
+    markDirty(p);
+    applyVigor(p);
+  }
+  const eq = p.getComponent("minecraft:equippable")!;
+  for (const [vaga, id] of [
+    [EquipmentSlot.Head, "minecraft:iron_helmet"],
+    [EquipmentSlot.Chest, "minecraft:iron_chestplate"],
+    [EquipmentSlot.Legs, "minecraft:iron_leggings"],
+    [EquipmentSlot.Feet, "minecraft:iron_boots"],
+  ] as const)
+    if (!eq.getEquipment(vaga)) eq.setEquipment(vaga, new ItemStack(id, 1));
+  for (const [id, n] of [
+    ["minecraft:iron_sword", 1],
+    ["minecraft:bow", 1],
+    ["minecraft:arrow", 64],
+    ["minecraft:cooked_beef", 32],
+    ["fendas:pocao_cura_2", 4],
+    ["fendas:pocao_mana", 4],
+    ["fendas:pocao_folego", 4],
+  ] as const)
+    da(p, id, n);
+  enche(p);
+  msg(p, "§aPronto para lutar. §7Os pontos de atributo estão livres no Diário.");
+  return true;
+}
+
+export async function levaAoEncantador(p: Player) {
+  if (!guardaPersonagem(p)) return;
+  guardaLugar(p);
+  msg(p, "§7Indo ao Santuário...");
+  await ensureGenerated();
+  if (!p.isValid) return;
+  await toSantuario(p);
+  if (!p.isValid) return;
+  p.teleport({ x: -5.5, y: 101, z: 1.5 }, { dimension: arqDim(), facingLocation: { x: -7.5, y: 102, z: 1.5 } });
+  semRequisito.add(p.id);
+  da(p, "minecraft:iron_sword");
+  for (const m of new Set(Object.values(ALTOS).map((a) => a.material))) da(p, m, 4);
+  da(p, CRISTAL, 40);
+  msg(p, "§aO Encantador está à sua frente. §7Segure a arma e fale com ele. Requisitos de atributo liberados.");
+}
+
+export interface Chefe {
+  nome: string;
+  /** tipo de construção (o mesmo do /fendas:irpara) */
+  tipo?: string;
+  /** ponto no Arquipélago */
+  em?: () => Vector3;
+}
+const ninho = (id: string) => () => {
+  const q = LAIRS.find((l) => l.id === id)!.pos;
+  return { x: q.x, y: q.y + 2, z: q.z };
+};
+export const CHEFES: Chefe[] = [
+  { nome: "Capitão Bandido", tipo: "forte_bandidos" },
+  { nome: "Guardião de Gelo", tipo: "dungeon_cripta_neve" },
+  { nome: "Devorador da Selva", tipo: "dungeon_templo_selva" },
+  { nome: "Clériga Corrompida", tipo: "dungeon_cripta_afundada" },
+  { nome: "Rei Sitiado", tipo: "castelo_ruinas" },
+  { nome: "Matriarca do Ninho", em: ninho("matriarca_ninho") },
+  { nome: "Vagoneta Devoradora", em: ninho("vagoneta_devoradora") },
+  { nome: "Rainha de Mel-Cristal", em: ninho("rainha_mel_cristal") },
+  { nome: "Zéfira", em: () => ({ x: TRONO.c.x, y: TRONO.c.y + 3, z: TRONO.c.z + 12 }) },
+];
+
+export async function levaAoChefe(p: Player, c: Chefe) {
+  guardaLugar(p);
+  if (c.tipo) await testeGanchos.irPara?.(p, c.tipo);
+  else {
+    await ensureGenerated();
+    if (!p.isValid) return;
+    // queda lenta: o ponto da arena pode ficar um pouco acima do chão
+    p.addEffect("slow_falling", 200, { showParticles: false });
+    p.teleport(c.em!(), { dimension: arqDim() });
+  }
+  if (p.isValid) enche(p);
+}
+
+// ======================= janela =======================
+type Opcao = [string, () => unknown];
+async function escolhe(p: Player, titulo: string, corpo: string, opcoes: Opcao[]) {
+  const f = new Janela().title(titulo).body(corpo).compacta();
+  for (const [t] of opcoes) f.button(t);
+  const r = await f.show(p);
+  if (!r.canceled && r.selection !== undefined && p.isValid) await opcoes[r.selection]?.[1]();
+}
+
+function provacoes(p: Player) {
+  const d = getData(p);
+  if (!d.race) return msg(p, "§7Escolha um povo primeiro, em Poderes.");
+  const lista = poderesDe(d.race).filter((q) => q.ordem > 1);
+  return escolhe(p, "Provação", "Escolha qual começar. Concluir e zerar valem para a sua provação.", [
+    ...lista.map((q): Opcao => [`${q.name}${d.provas?.includes(q.id) ? " (cumprida)" : ""}`, () => comecaProvacao(p, q.id)]),
+    ["Concluir a atual", () => concluiProvacao(p)],
+    ["Zerar todas", () => zeraProvacoes(p)],
+  ]);
+}
+
+const poderes = (p: Player) =>
+  escolhe(p, "Poderes", "Trocar de povo guarda o seu personagem inteiro antes.", [
+    ["Liberar todos do meu povo", () => liberaPoderes(p)],
+    ...RACES.map((r): Opcao => [`Virar ${r.name}`, () => trocaPovo(p, r.id)]),
+    ["Voltar ao meu personagem", () => void (devolvePersonagem(p) ? msg(p, "§aSeu personagem voltou a ser o de antes.") : msg(p, "§7Não há personagem guardado."))],
+  ]);
+
+export function menuTeste(p: Player) {
+  const guardado = temPersonagemGuardado(p)
+    ? "§bSeu personagem de antes está guardado.§r Voltar o devolve, e o que mudou depois se perde (os itens ficam)."
+    : "O que mudar o seu personagem guarda como ele está antes.";
+  return escolhe(p, "Testes", guardado, [
+    ["Provação", () => provacoes(p)],
+    ["Poderes", () => poderes(p)],
+    ["Encantador", () => levaAoEncantador(p)],
+    ["Familiares", () => escolhe(p, "Familiares", "Chama o escolhido para o seu lado.", IDS.map((k): Opcao => [FAMILIARES[k].nome, () => chamaFamiliar(p, k)]))],
+    ["Chefes", () => escolhe(p, "Chefes", "Leva até a arena, com vida, mana e recargas cheias.", CHEFES.map((c): Opcao => [c.nome, () => levaAoChefe(p, c)]))],
+    ["Preparar para lutar", () => preparaLuta(p)],
+    ["Voltar para onde estava", () => voltar(p)],
+  ]);
+}
+
+system.beforeEvents.startup.subscribe((ev) => {
+  ev.customCommandRegistry.registerCommand(
+    { name: "fendas:teste", description: "Prepara em um toque os testes que faltam (admin)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
+    (origin) => {
+      const p = origin.sourceEntity;
+      if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
+      system.run(() => void Promise.resolve(menuTeste(p as Player)).catch((e) => log("teste:", String(e))));
+      return { status: CustomCommandStatus.Success };
+    },
+  );
+});

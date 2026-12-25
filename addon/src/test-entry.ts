@@ -70,4 +70,5 @@ import "./test/sim_selos";
 import "./test/sim_transmuta";
 import "./test/sim_necromancia";
 import "./test/sim_familiares";
+import "./test/sim_comandoteste";
 import "./test/sim_tempovida";
