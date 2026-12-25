@@ -52,6 +52,8 @@ import "./classes/luvas";
 import "./magia/elementos"; // antes de ui/menu: a loja lê os nomes ao carregar
 import "./magia/luz_sombra";
 import "./magia/bencaos";
+import "./magia/barreiras_magias";
+import "./magia/selos";
 import { arenaTempo } from "./magia/tempo";
 import "./magia/vida";
 import "./magia/ilusao";
