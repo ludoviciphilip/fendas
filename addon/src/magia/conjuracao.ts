@@ -325,6 +325,8 @@ export function encerraNoGolpe(p: Player): boolean {
 const PARADO = new Set(["fire", "fireTick", "lava", "magma", "campfire", "soulCampfire", "drowning", "starve", "wither", "temperature", "freezing", "contact", "suffocation", "selfDestruct", "override", "void"]);
 /** vida antes do primeiro golpe de cada tick: escudo que engole o golpe inteiro deixa a vida como estava */
 const vidaAntes = new Map<string, { vida: number; tick: number }>();
+/** vida no começo do tick de quem conjura: dentro do evento o jogo já a mostra descontada do golpe, antes da dureza das armaduras */
+const vidaNoTick = new Map<string, number>();
 const vidaDe = (e: Entity) => e.getComponent("minecraft:health")?.currentValue ?? 0;
 
 let ligado = false;
@@ -336,6 +338,8 @@ export function startConjuracao() {
   system.runInterval(() => {
     tique++;
     acompanha();
+    vidaNoTick.clear();
+    for (const x of [...conjurando.values(), ...vivas.values()]) if (x.p.isValid) vidaNoTick.set(x.p.id, vidaDe(x.p));
     for (const v of [...vivas.values()]) {
       const cada = Math.max(1, v.def.cada ?? 2);
       if (tique % cada) continue;
@@ -365,7 +369,7 @@ export function startConjuracao() {
   world.beforeEvents.entityHurt.subscribe((ev) => {
     const e = ev.hurtEntity;
     if (e.typeId !== "minecraft:player" || (!conjurando.has(e.id) && !vivas.has(e.id))) return;
-    if (vidaAntes.get(e.id)?.tick !== now()) vidaAntes.set(e.id, { vida: vidaDe(e), tick: now() });
+    if (vidaAntes.get(e.id)?.tick !== now()) vidaAntes.set(e.id, { vida: Math.max(vidaDe(e), vidaNoTick.get(e.id) ?? 0), tick: now() });
   });
   world.afterEvents.entityHurt.subscribe((ev) => {
     const e = ev.hurtEntity;

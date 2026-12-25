@@ -164,6 +164,14 @@ async function run() {
         check("conjunção: só a quarta sai quase na hora", t[CONJUNCAO] <= 5 && t.every((x, i) => i === CONJUNCAO || x >= 18), t.join(","));
       }
       if (await veste("vidraca")) {
+        const quem = await T.alvo(0, 9);
+        prepara("meteoro");
+        castSelected(p);
+        await wait(8);
+        dealDamage(p, 6, quem, "entityAttack");
+        await wait(3);
+        check("armadura especial: o golpe continua desfazendo a magia", !estaConjurando(p));
+        await limpa();
         await lanca("barreira_arcana");
         await wait(4);
         const e = await T.alvo(0, 3), longe = await T.alvo(0, 9);

@@ -126,6 +126,8 @@ async function run() {
       }
 
       // ---- duelo de feixes contra o sopro ----
+      const men0 = getData(p).bonus.men;
+      getData(p).bonus.men = 40; // a mana de um mago: um guerreiro não sustenta o jato até o fim
       for (const [nome, mana, ganha] of [["mana cheia vence", 1, true], ["quase sem mana perde", 0.3, false]] as const) {
         await poe(5);
         s.lookAtEntity(e);
@@ -152,6 +154,8 @@ async function run() {
         await espera();
         check("depois do duelo a luta segue", !L.golpe && !L.aberto, `${L.golpe} ${L.aberto}`);
       }
+
+      getData(p).bonus.men = men0;
 
       // ---- brecha e postura ----
       await poe(9);
@@ -291,7 +295,7 @@ async function run() {
         for (const x of F.splice(0))
           if (x.startsWith("usa:")) {
             uso[x.slice(4)] = (uso[x.slice(4)] ?? 0) + 1;
-            onde.push(`${x.slice(4)}@${distXZ(p.location, e.location).toFixed(0)}`);
+            onde.push(`${x.slice(4)}@${distXZ(p.location, e.location).toFixed(0)}(${(e.location.x - C.x).toFixed(0)},${(e.location.z - C.z).toFixed(0)})`);
           }
       }
       log("[simguardiao] luta solta, golpe@distância:", onde.join(" "), `chefe em ${(e.location.x - C.x).toFixed(0)},${(e.location.y - Y).toFixed(0)},${(e.location.z - C.z).toFixed(0)}`);
