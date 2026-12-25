@@ -56,7 +56,15 @@ def monta(A):
     for pts, t in (([(-4.6, 23.6, -3.0), (-3.0, 17.4, -3.5), (1.4, 14.6, -3.8), (4.5, 12.4, -3.1)], F1),
                    ([(4.6, 23.4, -3.05), (3.3, 17.0, -3.8), (-1.6, 13.9, -3.4), (-4.5, 12.2, -3.2)], F2)):
         cadeia(A, "peito", "body", pts, 1.05, t, .96)
-    c("peito", "body", (-4.75, 11.9, -3.0), (4.75, 13.0, 3.0), raiz2, [0, 0, 3])
+    def cinta(f, u, v, W, H):
+        """raízes trançadas em volta da cintura, na frente, nos lados e atrás"""
+        if f in ("up", "down"): return None
+        k = {"north": 0, "south": 9, "east": 17, "west": 23}[f]
+        for passo, inc, cor in ((13, 1.6, "7a5a38"), (11, -1.9, "5e432a")):
+            d = (u + k + v * inc + math.sin((u + k) * .4)) % passo
+            if d < 2.2: return hexc(cor) if d < 1.2 else hexc("2b1f16")
+        return hexc("47311f") if v in (H - 2, H - 3) else None
+    c("peito", "body", (-4.75, 11.7, -3.0), (4.75, 15.6, 3.0), cinta)
 
     # ---- manto de folhas nos ombros: três camadas na frente, duas atrás e uma caindo por fora do braço
     def larga(osso, base, comp, larg, ang, cor, sem):
@@ -70,7 +78,14 @@ def monta(A):
             larga(braco, (s * x, y, z), comp, larg, s * ang, cor, sem + o)
         folha(A, "peito", braco, (s * 8.9, 25.2, 0), 8.2, 6.6, s * 30, 0, "mata", 9 + o, True)
     # ---- braços: casca, braçadeira e uma folha pendurada no antebraço
-    p("peito", "rightArm", (-8.35, 12.6, -2.32), (-3.7, 24.3, 2.32), casca("2c2014", 35))
+    manga = casca("2c2014", 35)
+
+    def enrolada(f, u, v, W, H):
+        if f not in ("up", "down"):
+            k = (v * 2 + u + {"north": 0, "east": 5, "south": 10, "west": 15}[f]) % 13
+            if k < 3: return hexc("7a5a38") if k == 0 else hexc("5e432a") if k == 1 else hexc("1d140d")
+        return manga(f, u, v, W, H)
+    p("peito", "rightArm", (-8.35, 12.6, -2.32), (-3.7, 24.3, 2.32), enrolada)
     p("peito", "rightArm", (-8.9, 13.4, -2.85), (-3.74, 15.8, 2.85), casca(CASCA, 36))
     for s, braco in ((-1, "rightArm"), (1, "leftArm")):
         folha(A, "peito", braco, (s * 7.4, 19.4, -3.0), 7.2, 4.8, s * 18, -4, "viva", 41 + (s > 0))

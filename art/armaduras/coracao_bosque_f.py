@@ -146,7 +146,7 @@ def monta(A):
     c("elmo", "head", (-5.3, 30.75, 4.85), (5.3, 32.05, 5.4), aro)
     c("elmo", "head", (-4.9, 32.3, -4.9), (4.9, 32.75, 4.9), desenho(["  kk   kk ", " k  kkk  k", "k  k   k  ", " kk  k  kk", "  k kk k  ", "kk   k  kk", "  kkk  k  "], {"k": CASCA}))
     cadeia(A, "elmo", "head", [(-4.4, 31.9, -5.55), (0, 29.0, -5.65)], 1.0, F2, .85, True)
-    for x, z, ang, cor, sem in ((-4.0, -5.6, 210, "media", 1), (-1.4, -5.75, 186, "oliva", 2), (3.4, -5.7, 158, "media", 3),
+    for x, z, ang, cor, sem in ((-3.6, -5.65, 206, "media", 1), (3.4, -5.7, 158, "media", 3),
                                 (-5.6, -2.6, 214, "escura", 5), (5.6, -2.6, 146, "escura", 6)):
         folha(A, "elmo", "head", (x, 31.6, z), 3.9, 2.6, ang, 0, cor, sem)
     chifre = casca("7a5c3a", 11)
@@ -178,6 +178,15 @@ def monta(A):
         cadeia(A, "peito", "body", pts, e, t, .97, True)
     for x0, x1, y, rz, t in ((-4.6, 4.6, 12.7, 7, F2), (-4.55, 4.55, 13.5, -8, F3)):
         c("peito", "body", (x0, y - .4, -3.05 - .05 * (rz > 0)), (x1, y + .4, -2.45), t, [0, 0, rz])
+
+    def trancado(f, u, v, W, H):
+        """as costas do corpete: raízes grossas em X, vazadas entre elas (vista de lado)"""
+        if f != "south": return None
+        for k0, inc, fase in ((2, .9, 0), (15, -.9, 0), (7, .45, 1), (12, -.55, 1), (-3, 1.3, 0)):
+            d = u - (k0 + (v - 6) * inc + math.sin(v * .5 + k0) * 1.1)
+            if 0 <= d < 2.4: return hexc("745536") if d < 1 else hexc("422d1c") if fase else hexc("5a3f28")
+        return None
+    c("peito", "body", (-4.7, 13.2, 2.75), (4.7, 24.2, 3.15), trancado)
     # galhos: três de cada lado, finos e bifurcados, subindo para fora
     for a, m, f1, f2, t in (((-3.0, 22.6, -2.9), (-6.6, 25.6, -2.8), (-10.4, 27.0, -2.6), (-7.4, 29.4, -2.8), F1),
                             ((-3.6, 23.6, -1.0), (-5.8, 27.4, -.8), (-9.4, 30.2, -.8), (-5.6, 30.8, -.9), F2),
