@@ -242,7 +242,11 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   outra para majestosa".
 - Cada uma com o próprio jeito de lutar. A favorita da namorada vira a irmã principal e a base para ajustar a Bruxa do Pântano Alto.
 - As bruxas das casas são mais simples e variadas, para não competir com elas.
-- Desenhos: `docs/concept/tres_irmas/`, aguardando a escolha dela.
+- Desenhos: `docs/concept/tres_irmas/`.
+- **Irmã assustadora: a 5 da `folha_irma_hag.jpg`** (velhinha de xale, corpo alto demais). Escolha do Luis em 25/12: "Gostei da Hag sendo a 5,
+  apesar do 6 ser bem legal tbb".
+- Propostas, a confirmar: na segunda fase ela vira a 4 (criatura do brejo); a 6 (chapéu de cogumelos e velas) vira moradora de uma das casas de bruxa.
+- Triste e majestosa: aguardando escolha.
 
 ## Retorno da namorada do Luis (25/12): regra para as próximas roupas mágicas
 - **Chapéu pontudo só em tipos específicos** (a bruxa do pântano, por exemplo). "a rainha da Lua não precisa de um chápeu, porque é uma rainha".
