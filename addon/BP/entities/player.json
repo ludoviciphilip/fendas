@@ -173,6 +173,42 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "fendas:jorro": {
+          "type": "int",
+          "range": [
+            0,
+            8
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "fendas:jorro_longe": {
+          "type": "float",
+          "range": [
+            0.0,
+            20.0
+          ],
+          "default": 1.0,
+          "client_sync": true
+        },
+        "fendas:jorro_x": {
+          "type": "float",
+          "range": [
+            -90.0,
+            90.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "fendas:jorro_y": {
+          "type": "float",
+          "range": [
+            -180.0,
+            180.0
+          ],
+          "default": 0.0,
+          "client_sync": true
         }
       }
     },

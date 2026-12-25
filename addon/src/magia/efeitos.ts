@@ -5,7 +5,7 @@ import { basisFromYaw } from "../core/util";
 
 const FRENTE: Vector3 = { x: 0, y: 0, z: 1 };
 export const yawDe = (d: Vector3) => (Math.atan2(-d.x, d.z) * 180) / Math.PI;
-const inclina = (d: Vector3) => (-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180) / Math.PI;
+export const inclina = (d: Vector3) => (-Math.atan2(d.y, Math.hypot(d.x, d.z)) * 180) / Math.PI;
 
 export const solto = (dim: Dimension, qual: Vfx, pos: Vector3, tam?: number, dir: Vector3 = FRENTE) => vfx(dim, qual, pos, dir, { tam });
 export const tira = apaga;

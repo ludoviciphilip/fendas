@@ -5,12 +5,14 @@
 import { Entity, Player, Vector3, system } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, enemiesAlong, eyeRay, overchargeMult, potencia, rayReach } from "../classes/abilities";
-import { aimDir } from "../combat/lockon";
+import { aimDir, lockTarget } from "../combat/lockon";
+import { JORRO, camada } from "../core/camadas";
+import { getCameraMode } from "../core/camera";
 import { flash, lightAt } from "../core/light";
 import type { Vfx } from "../core/vfx";
 import { add, alive, enemiesNear, living, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { sustenta } from "./conjuracao";
-import { aponta, liga, move, solto, tira } from "./efeitos";
+import { aponta, inclina, liga, move, solto, tira, yawDe } from "./efeitos";
 import { congela, retira } from "./estados";
 import { alcanca, toca } from "./formas";
 
@@ -43,6 +45,23 @@ interface Continua {
 /** onde o jorro nasce: abaixo dos olhos e à frente, para não tapar a mira em primeira pessoa */
 const bocaDe = (p: Player, dir: Vector3) => add(p.getHeadLocation(), add(mul(dir, 0.9), { x: 0, y: -0.55, z: 0 }));
 
+/** ordem de JORROS em scripts/gen_aura.py */
+const JORROS: Vfx[] = ["mg_rajada", "mg_jato_gelo", "mg_feixe_raio", "mg_mare"];
+/**
+ * Um efeito levado pelo servidor chega sempre depois do corpo, e com o servidor pesado ficava parado para trás.
+ * Com as câmeras do Fendas o jorro é desenhado no próprio jogador. Na câmera padrão ele pode estar em primeira pessoa,
+ * onde o corpo não aparece: ali continua o efeito em entidade.
+ */
+export const noCorpo = (p: Player) => getCameraMode(p) !== "vanilla";
+function veste(p: Player, arte: Vfx, dir: Vector3, longe: number, ditada: boolean) {
+  camada(p, "fendas:jorro_longe", Math.round(Math.min(20, longe) * 4) / 4);
+  if (ditada) {
+    camada(p, "fendas:jorro_x", Math.round(Math.max(-90, Math.min(90, inclina(dir)))));
+    camada(p, "fendas:jorro_y", Math.round(Math.max(-180, Math.min(180, yawDe(dir)))));
+  }
+  camada(p, JORRO, 1 + JORROS.indexOf(arte) + (ditada ? 4 : 0));
+}
+
 function jorra(p: Player, id: string, c: Continua): boolean {
   const dano = SKILLS[id].base * potencia() * overchargeMult(p).mult;
   const dim = p.dimension;
@@ -65,7 +84,14 @@ function jorra(p: Player, id: string, c: Continua): boolean {
         dir = norm(v);
       } else longe = Math.max(1, rayReach(q, boca, dir, c.alcance));
       ultimo = { boca, dir };
-      if (!e?.isValid) e = aponta(dim, c.arte, boca, dir, longe);
+      if (noCorpo(q)) {
+        tira(e);
+        e = undefined;
+        veste(q, c.arte, dir, longe, !!preso || !!lockTarget(q));
+      } else if (!e?.isValid) {
+        camada(q, JORRO, 0);
+        e = aponta(dim, c.arte, boca, dir, longe);
+      }
       else move(e, boca, dir, longe);
       if (t % 4 === 0) lightAt(dim, add(boca, mul(dir, Math.min(longe, 3))), 13, 6);
       if (t % 20 === 0) {
@@ -77,6 +103,7 @@ function jorra(p: Player, id: string, c: Continua): boolean {
     },
     aoTerminar: (q) => {
       tira(e);
+      camada(q, JORRO, 0);
       presos.delete(q.id);
       frio.delete(q.id);
       if (q.isValid && q.dimension.id === dim.id) solto(dim, `${c.arte}_fim` as Vfx, add(ultimo.boca, mul(ultimo.dir, 1.2)), 1.4);

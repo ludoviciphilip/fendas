@@ -21,11 +21,33 @@ export function log(...a: unknown[]) {
 // atualização da HUD, deixando o título real terminar sua animação sem ser
 // sobrescrito a cada poucos ticks.
 const titleSuppressUntil = new Map<string, number>();
+/** letras por linha que cabem na tela: o título tem o dobro do tamanho do subtítulo, e o Switch mostra menos que o PC */
+export const LINHA_TITULO = 18;
+export const LINHA_SUBTITULO = 34;
+/** quebra em linhas de até `max` letras visíveis, sem partir palavra e repetindo a cor no começo de cada linha */
+export function quebraLinhas(texto: string, max: number): string {
+  const visivel = (s: string) => s.replace(/§./g, "").length;
+  if (visivel(texto) <= max) return texto;
+  // linhas de tamanho parecido: uma palavra sozinha embaixo fica feia
+  const alvo = Math.min(max, Math.ceil(visivel(texto) / Math.ceil(visivel(texto) / max)) + 4);
+  const linhas: string[] = [];
+  let linha = "";
+  let cor = "";
+  for (const palavra of texto.split(" ")) {
+    if (linha && visivel(linha) + 1 + visivel(palavra) > alvo) {
+      linhas.push(linha);
+      linha = cor + palavra;
+    } else linha = linha ? `${linha} ${palavra}` : palavra;
+    for (const c of palavra.match(/§./g) ?? []) cor = /§[lok]/.test(c) ? cor + c : c === "§r" ? "" : c;
+  }
+  return [...linhas, linha].join("\n");
+}
 export function showTitle(p: Player, title: string, opts?: TitleDisplayOptions) {
   const total = (opts?.fadeInDuration ?? 10) + (opts?.stayDuration ?? 50) + (opts?.fadeOutDuration ?? 10) + 4;
   titleSuppressUntil.set(p.id, now() + total);
+  const sub = opts?.subtitle;
   try {
-    p.onScreenDisplay.setTitle(title, opts);
+    p.onScreenDisplay.setTitle(quebraLinhas(title, LINHA_TITULO), typeof sub === "string" ? { ...opts!, subtitle: quebraLinhas(sub, LINHA_SUBTITULO) } : opts);
   } catch {}
 }
 export function hudTitleSuppressed(p: Player): boolean {

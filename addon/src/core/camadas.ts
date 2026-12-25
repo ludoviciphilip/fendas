@@ -11,6 +11,8 @@ export const LAMPEJO = "fendas:bencao_age";
 export const VOO = "fendas:voo";
 /** aura de conjuração: 0 = nada, 1 + domínio * 5 + força (barreira, rápida, média, forte, suprema) */
 export const CONJ = "fendas:conj";
+/** magia contínua presa ao corpo: 0 = nada, 1 a 4 = tipo seguindo o olhar, 5 a 8 = o mesmo tipo na direção de `jorro_x/y` */
+export const JORRO = "fendas:jorro";
 
 export function camada(p: Player, prop: string, v: number) {
   try {
@@ -48,5 +50,5 @@ system.runInterval(() => {
 // as propriedades ficam salvas no jogador: quem saiu (ou o servidor caiu) com algo aceso volta apagado
 world.afterEvents.playerSpawn.subscribe((ev) => {
   if (!ev.initialSpawn) return;
-  for (const q of [AURA, BENCAO, LAMPEJO, VOO, CONJ]) camada(ev.player, q, 0);
+  for (const q of [AURA, BENCAO, LAMPEJO, VOO, CONJ, JORRO]) camada(ev.player, q, 0);
 });

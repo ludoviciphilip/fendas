@@ -6,7 +6,7 @@ import { tryDodge } from "../combat/combat";
 import { getRT, maxMp } from "../combat/state";
 import { CONJ } from "../core/camadas";
 import { getData } from "../core/data";
-import { dealDamage, health, log } from "../core/util";
+import { LINHA_SUBTITULO, dealDamage, health, log, quebraLinhas } from "../core/util";
 import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
 import { abencoa, temBencao } from "../magia/bencaos";
 import { cancela, conjuracaoDe, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
@@ -144,6 +144,33 @@ async function run() {
       tryDodge(p);
       await wait(3);
       check("esquiva: desiste sem cobrar", !estaConjurando(p) && gasto() < 1);
+
+      // ---- jorro preso ao corpo ----
+      const jorro = () => Number(p.getProperty("fendas:jorro") ?? -1);
+      const soltos = () => p.dimension.getEntities({ location: p.location, maxDistance: 24 }).filter((x) => /vfx_mg_(rajada|jato_gelo|feixe_raio|mare)$/.test(x.typeId)).length;
+      p.setDynamicProperty("fendas:camMode", "acao");
+      for (const [i, id] of ["rajada_fogo", "jato_glacial", "corrente_raios", "mare"].entries()) {
+        await limpa();
+        comeca(id);
+        await wait(conjuracaoDe(id).tempo + 6);
+        check(`${id}: sai do corpo, sem efeito solto`, jorro() === i + 1 && soltos() === 0, `jorro ${jorro()} soltos ${soltos()} longe ${p.getProperty("fendas:jorro_longe")}`);
+        await limpa();
+        await wait(4);
+        check(`${id}: apaga ao encerrar`, jorro() === 0, `${jorro()}`);
+      }
+      p.setDynamicProperty("fendas:camMode", undefined);
+      await limpa();
+      comeca("jato_glacial");
+      await wait(conjuracaoDe("jato_glacial").tempo + 6);
+      check("câmera padrão: continua em entidade", jorro() === 0 && soltos() === 1, `jorro ${jorro()} soltos ${soltos()}`);
+      await limpa();
+
+      // ---- avisos na tela ----
+      const longo = "§7Forte dos Bandidos derrotado — a área poderá ser refeita em §ealguns dias§7, se o grupo quiser voltar";
+      const linhas = quebraLinhas(longo, LINHA_SUBTITULO).split("\n");
+      const limpo = (t: string) => t.replace(/§./g, "");
+      check("aviso longo cabe na tela, sem perder palavra nem cor", linhas.length > 1 && linhas.every((l) => limpo(l).length <= LINHA_SUBTITULO && l.startsWith("§")) && linhas.map(limpo).join(" ") === limpo(longo), linhas.join(" | "));
+      check("aviso curto não muda", quebraLinhas("§7O cerco nunca terminou.", LINHA_SUBTITULO) === "§7O cerco nunca terminou.");
 
       // ---- contínuas ----
       for (const id of ["rajada_fogo", "jato_glacial", "corrente_raios", "mare"]) {
