@@ -230,6 +230,16 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - **Vassouras:** Bruxa 3, Lua 3, Vento 2, Floresta 2 (`docs/concept/folha_vassouras.jpg`). Montaria que voa gastando mana aos poucos; golpe forte
   derruba; não entra em arena de chefe.
 - **Academia:** a 1, com o anel partido flutuante da 2. A 3, alagada sob a lua, vira uma estrutura nova.
+- **Onde se aprende cada magia (Luis, 25/12, noite):** "seria legal deixar só alguns com o mercador e colocar outros para aprender na academia
+  de magia, fica mais consistente com a lore e o world building, além de ser mais legal e incentivar a exploração". Entra JUNTO com a Academia,
+  nunca antes: tirar da loja sem ter onde aprender trava o jogo. Quem já aprendeu não perde nada.
+  - Proposta (esperando o sim dele), sobre as 72 magias: **Mercador** 16 (exigência até 10, mais Barreira Arcana e Escudo de Fé);
+    **Academia** 39 feitiços e encantamentos, sendo 10 fortes só lá; **milagres** 12 com os Mestres Feéricos e, depois, na Abadia;
+    **supremas** 5 fora de qualquer loja: conquista (prova da Academia, ala em ruínas, chefes).
+  - Os Mestres das vilas continuam ensinando as médias da escola do povo. Pergaminhos de baú continuam, sem as supremas.
+  - Aprender, não só comprar: aula com o Mestre de Feitiços (penas e uma pequena prova com a própria magia) e livros achados na biblioteca.
+  - O Diário precisa dar direção e distância da Academia. Lojas, wiki, `simlojas` e `como_conseguir` mudam juntos.
+- **Bruxo é a classe de dano ao longo do tempo (Luis, 25/12):** "uma classe meio DOT". Magias e equipamentos novos dela seguem isso.
 - **Casa de bruxa:** as três casas do desenho, cada bruxa numa diferente. **Coven:** a 2 da folha, três pedras em volta do fogo verde.
 - **Casa alquímica:** a 1 como lugar pacífico; a 2, com o tanque quebrado, é a arena do experimento que muda de elemento.
 - **Círculo druida:** a 4 da folha, a árvore das quatro estações.
