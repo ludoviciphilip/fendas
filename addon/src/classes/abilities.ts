@@ -58,7 +58,18 @@ export interface Ability {
   cast: (p: Player) => boolean; // false = não gastou (sem alvo etc.)
 }
 
-const A = new Map<string, Ability>();
+/** nomes usados por duas habilidades: a segunda apagaria a primeira sem ninguém notar */
+export const repetidas: string[] = [];
+class Registro extends Map<string, Ability> {
+  set(id: string, a: Ability) {
+    if (this.has(id) && this.get(id) !== a) {
+      repetidas?.push(id);
+      console.warn("[Fendas] ERRO: duas habilidades com o nome", id);
+    }
+    return super.set(id, a);
+  }
+}
+const A: Map<string, Ability> = new Registro();
 const def = (a: Ability) => A.set(a.id, a);
 export const ABILITIES = A;
 

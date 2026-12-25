@@ -316,7 +316,7 @@ export const PROVACOES: Provacao[] = [
     ],
   },
   {
-    id: "estandarte",
+    id: "estandarte_povo",
     nome: "Ninguém come só",
     min: 9,
     pede: "Antes de pedir que alguém te siga, descubra do que cada um precisa. Começa pela gente daqui. Faz com a tua mão.",
@@ -350,7 +350,7 @@ export const PROVACOES: Provacao[] = [
     ],
   },
   {
-    id: "teimosia",
+    id: "teimosia_povo",
     nome: "Quem ficou na estrada",
     min: 15,
     pede: "Tem alguém que ficou pra trás. A caravana não voltou. A gente volta. É só isso que a gente tem, e é muito.",
@@ -367,12 +367,12 @@ export const PROVACOES: Provacao[] = [
       caca("Bandidos viram a fumaça. Derrube 6 sem abandonar o fogo (até 24 blocos).", 6, "bandido_raso", 3, (c) => (c.E.m.v && longe(c.S.pos, c.E.m.v) <= 24 ? true : "§7Longe demais de quem precisa de você."), { viajante: 140 }),
       caca("O chefe da cobrança veio com os últimos. Não caia. Derrube 3.", 3, "bandido_raso", 3, undefined, {
         viajante: 140,
-        entra: (c) => experimenta(c, "teimosia"),
+        entra: (c) => experimenta(c, "teimosia_povo"),
         ev: (c, f) => {
           if (f.t === "matou" && f.meu) return c.soma();
           // a teimosia emprestada volta se a coisa apertar de novo
           const h = health(c.p);
-          if (f.t === "ferido" && h && h.currentValue < h.effectiveMax * 0.35 && !herdeiroTeste.teimosos.has(c.p.id)) experimenta(c, "teimosia");
+          if (f.t === "ferido" && h && h.currentValue < h.effectiveMax * 0.35 && !herdeiroTeste.teimosos.has(c.p.id)) experimenta(c, "teimosia_povo");
         },
       }),
       volta("Volte à vila com a notícia.", "Me contaram. Você foi buscar. Senta, tem café."),

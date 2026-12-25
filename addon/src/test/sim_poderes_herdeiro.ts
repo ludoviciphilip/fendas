@@ -52,7 +52,7 @@ async function run() {
     await T.poe(T.eu, 0, 0);
     await T.poe(amigo, 3, 0);
     q.removeEffect("strength");
-    c = await T.usa("estandarte");
+    c = await T.usa("estandarte_povo");
     T.cobrou("estandarte", c, 30, 0, 900);
     await wait(12);
     check("estandarte: fortalece o grupo", !!q.getEffect("strength") && !!q.getEffect("resistance") && !!p.getEffect("strength"));
@@ -127,7 +127,7 @@ async function run() {
     p.removeEffect("resistance");
     T.cura();
     const cheio = await T.fere(e, p, 10);
-    c = await T.usa("teimosia");
+    c = await T.usa("teimosia_povo");
     T.cobrou("teimosia", c, 30, 0, 4800);
     health(p)!.setCurrentValue(2);
     const baixo = await T.fere(e, p, 10);
@@ -141,7 +141,7 @@ async function run() {
     await wait(250);
     await T.olha(T.em(0, 5));
     await T.usa("armadilha_estrada");
-    await T.usa("estandarte");
+    await T.usa("estandarte_povo");
     T.cura();
     check("teimosia: acaba", !herdeiroTeste.teimosos.size);
     dealDamage(p, 2000, e, "entityAttack");
