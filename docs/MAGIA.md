@@ -131,4 +131,6 @@ O que está abaixo e não está em "Pedido" é decisão de trabalho: pode mudar 
 - **Artefatos flutuantes** (ideia da namorada): flutuam em volta do personagem e canalizam magias; cada um representa um elemento ou tem uma história. Para a build de mago completo: o ataque básico é à distância, lançando magia; o artefato também pode assumir uma forma e atacar como arma, sem modelo de espada, "algo bem mágico". Foco em maestria de feitiços.
 - Também: varinhas bem estilizadas, vassouras mágicas para voar, "coisas bem do universo de magia e bruxaria".
 - **Maestria de feitiços:** as magias ficam cada vez mais fortes até o nível máximo.
-
+- Artefato flutuante ocupa a MÃO SECUNDÁRIA, com cajado ou varinha na principal. Primeiros quatro: fogo, gelo, raio e sombra.
+- Maestria: cinco níveis, com o uso contra inimigos de verdade; no nível 5 a pessoa ESCOLHE ENTRE DOIS CAMINHOS.
+- Familiares: concepts novos e modelos refeitos a partir deles (autorizado sem aprovação prévia).
