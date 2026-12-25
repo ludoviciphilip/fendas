@@ -7,7 +7,7 @@ import { type Motivo, conjuracaoTeste, encerraSustentada, sustenta as comeca, su
 
 export { sustentando };
 export type Fim = "vontade" | "mana" | "morte" | "saiu" | "dimensao" | "transformacao" | "preso" | "erro" | "troca" | "alvo";
-const DE: Record<Motivo, Fim> = { vontade: "vontade", mana: "mana", morte: "morte", dimensao: "dimensao", saida: "saiu", item: "vontade", forma: "transformacao", erro: "erro", troca: "troca" };
+const DE: Record<Motivo, Fim> = { vontade: "vontade", mana: "mana", morte: "morte", dimensao: "dimensao", saida: "saiu", item: "vontade", forma: "transformacao", erro: "erro", troca: "troca", golpe: "vontade", esquiva: "vontade" };
 const PARA: Record<Fim, Motivo> = { vontade: "vontade", mana: "mana", morte: "morte", dimensao: "dimensao", saiu: "saida", transformacao: "forma", preso: "vontade", erro: "erro", troca: "troca", alvo: "vontade" };
 
 export interface Sustentada {

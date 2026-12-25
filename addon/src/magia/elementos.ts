@@ -239,7 +239,7 @@ defineConjuracao("chuva_mansa", { tempo: 22, gesto: "cast_raise", cor: AGUA, som
 def({
   id: "chuva_mansa",
   name: "Chuva Mansa",
-  desc: "Chama uma nuvem por 8 segundos sobre onde você olha: apaga o fogo e molha os inimigos. A conjuração é longa, e um golpe forte a desfaz.",
+  desc: "Chama uma nuvem por 8 segundos sobre onde você olha: apaga o fogo e molha os inimigos. A conjuração é longa, e levar um golpe a desfaz.",
   mp: 40,
   cd: 600,
   cast: (p) => {
@@ -317,6 +317,7 @@ def({
     return sustenta(p, "trilha_gelo", {
       nome: "Trilha de Gelo",
       mana: TRILHA_MANA,
+      golpeEncerra: false,
       passo: (q, t) => {
         congelaCaminho(q);
         const l = q.location;

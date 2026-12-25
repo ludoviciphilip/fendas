@@ -25,7 +25,7 @@ import {
   up,
 } from "../core/util";
 import { getRT, maxMp, maxSt, spendMp, spendSt, total } from "../combat/state";
-import { addPostureExt, getMarks, hurtHooks } from "../combat/combat";
+import { addPostureExt, aoEsquivar, getMarks, hurtHooks } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
 import { speedTrail } from "../combat/trails";
@@ -35,7 +35,7 @@ import { encerraForma, formaDe } from "../races/formas";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { flash, lightAt } from "../core/light";
 import { brilha } from "../magia/brilho";
-import { conjura, conjuracaoDe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
+import { cancela, conjura, conjuracaoDe, encerraNoGolpe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
 import { congela, startEstados } from "../magia/estados";
 import { toca } from "../magia/formas";
 import { aponta, liga, move, segue, solto, tira } from "../magia/efeitos";
@@ -1284,6 +1284,8 @@ export function castSelected(p: Player) {
     encerraSustentada(p, "vontade");
     return;
   }
+  // o indicador de conjuração não é coberto por cliques repetidos
+  if (estaConjurando(p)) return;
   const ready = r.cd.get(a.id) ?? 0;
   if (t < ready) {
     p.onScreenDisplay.setActionBar(`§7${a.name}: §c${((ready - t) / 20).toFixed(1)} s`);
@@ -1316,16 +1318,16 @@ export function castSelected(p: Player) {
     return;
   }
   // magias (custam mana) passam pela conjuração antes de sair (magia/conjuracao.ts)
-  if ((a.mp ?? 0) > 0 && !estaConjurando(p)) {
+  if ((a.mp ?? 0) > 0) {
     conjura(
       p,
       a.id,
       () => {
         r.cd.delete(a.id);
-        if (formaDe(p)?.def.semTecnicas) return; // mudou de pele durante o ritual
+        if (formaDe(p)?.def.semTecnicas) return false; // mudou de pele durante o ritual
         if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
           p.onScreenDisplay.setActionBar("§bMana insuficiente");
-          return;
+          return false;
         }
         curPower = power;
         let ok2 = false;
@@ -1334,19 +1336,20 @@ export function castSelected(p: Player) {
         } catch (e) {
           console.warn("[Fendas] erro na habilidade", a.id, String(e));
         }
-        if (!ok2) return;
+        if (!ok2) return false;
         if (mpCost) spendMp(p, mpCost);
         if (a.st) spendSt(p, a.st);
         r.cd.set(a.id, now() + a.cd);
         r.lastCombat = now();
+        return true;
       },
       // interrompida: não cobra mana, só um instante antes de tentar de novo
-      () => void r.cd.set(a.id, now() + 20)
+      () => void r.cd.set(a.id, now() + 20),
+      { nome: a.name, raca: a.racial }
     );
-    r.cd.set(a.id, t + conjuracaoDe(a.id).tempo + 2);
+    r.cd.set(a.id, t + conjuracaoDe(a.id, a.racial ? "raca" : undefined).tempo + 2);
     return;
   }
-  if (estaConjurando(p)) return;
   let ok = false;
   try {
     ok = a.cast(p);
@@ -1364,6 +1367,11 @@ export function startAbilities() {
   startEstados();
   startConjuracao();
   impede.f = (p) => !!formaDe(p)?.def.semTecnicas;
+  // esquivar é desistir da magia de propósito
+  aoEsquivar.push((p) => {
+    cancela(p, "esquiva");
+    if (encerraNoGolpe(p)) encerraSustentada(p, "esquiva");
+  });
   startTemporarios();
   // v0.11: Marca do Destino — a próxima habilidade que acertar o alvo marcado ganha +25% e consome a marca
   hurtHooks.push((ev) => {

@@ -1,37 +1,44 @@
 /**
  * Conjuração por magia (tempo, gesto, cor, som) e magia sustentada.
  *
- * Magia comum: `defineConjuracao(id, {...})`; quem não declarar fica com o ritual de sempre.
+ * Magia comum: o tempo vem de magia/forcas.ts; `defineConjuracao(id, {...})` só dá cor e som. Enquanto conjura, o mago
+ * faz o clipe da força (conj_*), ganha a aura do domínio e, das médias para cima, anda mais devagar. Um golpe que tira
+ * vida desfaz a magia sem cobrar mana; dano parado (fogo, veneno, fome) e golpe engolido por barreira ou escudo não.
+ * Proteção que não passa por `registraBarreira` avisa com `absorveu(p)` (magia/barreiras.ts). Esquivar ou trocar o item
+ * também desiste.
  *
  * Magia sustentada: dentro do `cast` da habilidade, `return sustenta(p, id, def)`. O `mp` da habilidade é o custo de
  * entrada; `def.mana` é cobrado por segundo, sem recuperação de mana enquanto durar. Usar a mesma magia de novo
- * encerra, e ela também acaba sem mana, na morte, ao trocar de dimensão, sair ou trocar o item da mão.
+ * encerra, e ela também acaba sem mana, na morte, ao trocar de dimensão, sair ou trocar o item da mão. A que tem o item
+ * preso (`itemLivre` falso) para também com golpe e esquiva, salvo `golpeEncerra: false`. `gesto` é o clipe em laço.
  * Quem altera o mundo (ponte, por exemplo) precisa anotar antes e desfazer em `aoTerminar` e na volta do servidor
  * (magia/temporarios.ts faz isso para blocos).
  */
-import { EquipmentSlot, Player, system, world } from "@minecraft/server";
-import { playAct as anim } from "../combat/anim";
+import { Entity, EquipmentSlot, Player, system, world } from "@minecraft/server";
+import type { Vfx } from "../core/vfx";
+import { actNow, clipeDe, isAnimEnabled, playAct as anim } from "../combat/anim";
 import { aimDir } from "../combat/lockon";
 import { getRT } from "../combat/state";
+import { golpeAbsorvido } from "./barreiras";
+import { Forca, TEMPOS, forcaDe } from "./forcas";
 import { flash, lightNear } from "../core/light";
-import { COL, RGBA, fx, living, log, now, sound } from "../core/util";
+import { COL, RGBA, fx, living, log, now, norm, sound } from "../core/util";
 import { apaga, brilha, startBrilho } from "./brilho";
-import { maoDe, segue, tira } from "./efeitos";
+import { aponta, maoDe, segue, solto, tira, yawDe } from "./efeitos";
 import { juntaSinal, sinalDe, soltaSinal } from "./sinais";
 
-export const RITUAL = 9; // ticks do ritual padrão
 /** o cajado segue "conjurando" um instante depois de soltar, senão as folhas e o clarão nem aparecem */
 const RASTRO = 16;
 export interface Conjuracao {
   tempo?: number;
-  gesto?: string; // clipe do jogador (cast_forward, cast_raise, channel, slam...)
+  gesto?: string;
   cor?: RGBA;
   som?: string;
   tom?: number;
-  /** um golpe de 25% da vida desfaz a conjuração */
+  /** sem efeito: todo golpe que tira vida interrompe */
   interrompe?: boolean;
 }
-const PADRAO: Required<Conjuracao> = { tempo: RITUAL, gesto: "channel", cor: COL.arcano, som: "mob.evocation_illager.prepare_attack", tom: 1.5, interrompe: false };
+const PADRAO: Required<Conjuracao> = { tempo: TEMPOS.media, gesto: "channel", cor: COL.arcano, som: "mob.evocation_illager.prepare_attack", tom: 1.5, interrompe: true };
 const CORES: Record<string, RGBA> = {
   orbe: COL.arcano,
   luz: COL.sagrado,
@@ -55,63 +62,168 @@ const CORES: Record<string, RGBA> = {
 };
 const PROPRIAS = new Map<string, Conjuracao>();
 export const defineConjuracao = (id: string, c: Conjuracao) => void PROPRIAS.set(id, c);
-export function conjuracaoDe(id: string): Required<Conjuracao> {
-  const c = PROPRIAS.get(id);
-  return c ? { ...PADRAO, cor: CORES[id] ?? PADRAO.cor, ...c } : { ...PADRAO, cor: CORES[id] ?? PADRAO.cor };
+export function conjuracaoDe(id: string, forca: Forca = forcaDe(id)): Required<Conjuracao> {
+  return { ...PADRAO, cor: CORES[id] ?? PADRAO.cor, ...PROPRIAS.get(id), tempo: TEMPOS[forca] };
 }
 
-// ---------------- ritual ----------------
-function comeco(p: Player, id: string, c: Required<Conjuracao>, vivo: () => boolean): () => void {
-  const col = c.cor;
-  anim(p, c.gesto);
-  const sinal = juntaSinal(p.dimension, maoDe(p), aimDir(p), sinalDe(id));
-  const tirar = segue(sinal, () => (p.isValid && vivo() ? maoDe(p) : undefined), c.tempo + 2);
-  fx(p.dimension, "fendas:converge", maoDe(p), { color: col, radius: 0.8, life: c.tempo / 20, count: 14 });
-  for (let k = 0; k < c.tempo; k += 2)
-    system.runTimeout(() => {
-      if (!p.isValid || !vivo()) return;
-      lightNear(p.dimension, maoDe(p), Math.round(6 + (k / c.tempo) * 8), 3);
-    }, k);
-  sound(p.dimension, c.som, p.location, 0.5, c.tom);
-  return tirar;
+// ---------------- conjuração ----------------
+/** tamanho da aura, amplificador da lentidão (-1 = sem) e corpo do mago por força */
+const AURA_TAM: Record<Forca, number> = { barreira: 0.7, rapida: 0.7, media: 0.9, forte: 1.05, suprema: 1.25, raca: 0 };
+const LENTO: Record<Forca, number> = { barreira: -1, rapida: -1, media: 1, forte: 2, suprema: 3, raca: -1 };
+
+/** toca um clipe do corpo por até `ticks` e segura a postura da arma fora do canal enquanto isso */
+export function gesto(p: Player, clipe: string, ticks: number) {
+  if (!p.isValid || !isAnimEnabled(p)) return;
+  const fim = Number.isFinite(ticks) ? `query.anim_time > ${((ticks + 6) / 20).toFixed(2)}` : "query.anim_time > 90.0";
+  actNow.set(p.id, { name: clipe, start: system.currentTick, until: system.currentTick + ticks });
+  try {
+    p.runCommand(`playanimation @s animation.fendas.${clipeDe(p, clipe)} none 0.12 "${fim}" fendas_act`);
+  } catch {}
 }
-function solta(p: Player, id: string) {
-  const at = maoDe(p);
-  soltaSinal(p.dimension, at, aimDir(p), sinalDe(id));
-  flash(p.dimension, at, 15, 4);
-}
+
+const frente = (p: Player) => {
+  const v = p.getViewDirection();
+  return norm({ x: v.x, y: 0, z: v.z });
+};
 
 interface Andamento {
   id: string;
-  interrompe: boolean;
-  cancelada?: "golpe" | "morte";
+  nome: string;
+  p: Player;
+  forca: Forca;
+  t0: number;
+  tempo: number;
+  itens: string;
+  sinal?: () => void;
+  aura?: Entity;
+  falhou: () => void;
+  cancelada?: Desiste;
 }
+export type Desiste = "golpe" | "esquiva" | "item" | "morte" | "saida";
 const conjurando = new Map<string, Andamento>();
 export const estaConjurando = (p: Player) => conjurando.has(p.id);
 
-/** canaliza e, ao fim do tempo, chama `soltar`; `falhou` quando um golpe ou a morte desfaz. A mana só sai em `soltar`. */
-export function conjura(p: Player, id: string, soltar: () => void, falhou: () => void) {
-  const c = conjuracaoDe(id);
-  const eu: Andamento = { id, interrompe: c.interrompe };
-  const chave = p.id;
-  conjurando.set(chave, eu);
+function itensDe(p: Player) {
+  const m = maos(p);
+  return `${p.dimension.id}|${m.slot}|${m.mao}|${m.outra}`;
+}
+
+function comeco(p: Player, eu: Andamento, c: Required<Conjuracao>) {
+  const { id, forca, tempo } = eu;
+  const sinal = juntaSinal(p.dimension, maoDe(p), aimDir(p), sinalDe(id));
+  eu.sinal = segue(sinal, () => (p.isValid && conjurando.get(p.id) === eu ? maoDe(p) : undefined), tempo + 2);
+  fx(p.dimension, "fendas:converge", maoDe(p), { color: c.cor, radius: 0.8, life: tempo / 20, count: 14 });
+  for (let k = 0; k < tempo; k += 4)
+    system.runTimeout(() => {
+      if (conjurando.get(p.id) === eu && p.isValid) lightNear(p.dimension, maoDe(p), Math.round(6 + (k / tempo) * 8), 5);
+    }, k);
+  sound(p.dimension, c.som, p.location, 0.5, c.tom);
+  if (forca === "raca") return anim(p, c.gesto);
+  gesto(p, `conj_${forca}`, tempo);
+  // o efeito lê `longe` como a duração da conjuração, em segundos, e cresce junto
+  eu.aura = aponta(p.dimension, `mg_aura_${sinalDe(id)}` as Vfx, p.location, frente(p), tempo / 20);
+  try {
+    eu.aura?.setProperty("fendas:tam", AURA_TAM[forca]);
+  } catch {}
+  if (LENTO[forca] >= 0) p.addEffect("slowness", tempo + 2, { amplifier: LENTO[forca], showParticles: false });
+}
+
+/** tira o que a conjuração pôs no mundo; a lentidão de outra fonte, mais forte ou mais longa, fica */
+function desmonta(eu: Andamento) {
+  conjurando.delete(eu.p.id);
+  eu.sinal?.();
+  tira(eu.aura);
+  const p = eu.p;
+  if (!p.isValid || LENTO[eu.forca] < 0) return;
+  const e = p.getEffect("slowness");
+  if (e && e.amplifier === LENTO[eu.forca] && e.duration <= eu.tempo + 2) p.removeEffect("slowness");
+}
+
+/** desfaz a conjuração em curso: sem mana cobrada e um instante antes de tentar de novo */
+export function cancela(p: Player, motivo: Desiste): boolean {
+  const eu = conjurando.get(p.id);
+  // poderes de raça continuam como sempre foram
+  if (!eu || (eu.forca === "raca" && motivo !== "morte" && motivo !== "saida")) return false;
+  eu.cancelada = motivo;
+  desmonta(eu);
+  if (motivo === "saida" || !p.isValid) return true;
+  apaga(p);
+  eu.falhou();
+  if (motivo === "morte") return true;
+  solto(p.dimension, "mg_aura_desfaz" as Vfx, p.location, AURA_TAM[eu.forca]);
+  sound(p.dimension, "random.fizz", p.location, 0.7, 0.7);
+  sound(p.dimension, "random.glass", p.location, 0.4, 0.6);
+  // a esquiva tem o clipe dela
+  if (motivo !== "esquiva") gesto(p, "conj_desfeita", 12);
+  try {
+    p.onScreenDisplay.setActionBar(motivo === "golpe" ? "§cO golpe desfez a sua magia." : "§7Você desistiu da magia.");
+  } catch {}
+  return true;
+}
+
+function progresso(eu: Andamento) {
+  const cheio = Math.min(10, Math.round(((now() - eu.t0) / eu.tempo) * 10));
+  try {
+    eu.p.onScreenDisplay.setActionBar(`§7${eu.nome} §b${"▮".repeat(cheio)}§8${"▮".repeat(10 - cheio)}`);
+  } catch {}
+}
+
+function acompanha() {
+  for (const eu of conjurando.values()) {
+    const p = eu.p;
+    if (!p.isValid) continue;
+    if (eu.forca !== "raca") {
+      if (itensDe(p) !== eu.itens) {
+        cancela(p, "item");
+        continue;
+      }
+      if ((now() - eu.t0) % 2 === 0) progresso(eu);
+    }
+    if (!eu.aura?.isValid) continue;
+    // adiantada pela velocidade: o cliente desenha a entidade um pouco atrás do jogador
+    const l = p.location;
+    const v = p.getVelocity();
+    try {
+      eu.aura.teleport({ x: l.x + v.x * 2, y: l.y, z: l.z + v.z * 2 }, { rotation: { x: 0, y: yawDe(frente(p)) } });
+    } catch {}
+  }
+}
+
+/**
+ * Canaliza e, ao fim do tempo, chama `soltar` (false = a magia não saiu); `falhou` quando algo desfaz antes.
+ * A mana só sai em `soltar`.
+ */
+export function conjura(p: Player, id: string, soltar: () => boolean, falhou: () => void, o: { nome?: string; raca?: boolean } = {}) {
+  const forca: Forca = o.raca ? "raca" : forcaDe(id);
+  const c = conjuracaoDe(id, forca);
+  const eu: Andamento = { id, nome: o.nome ?? id, p, forca, t0: now(), tempo: c.tempo, itens: itensDe(p), falhou };
+  // um sopro ou feixe em curso dá lugar à nova magia
+  if (forca !== "raca" && encerraNoGolpe(p)) encerraSustentada(p, "troca");
+  conjurando.set(p.id, eu);
   brilha(p, c.tempo + RASTRO);
-  const tirar = comeco(p, id, c, () => conjurando.get(chave) === eu && !eu.cancelada);
+  comeco(p, eu, c);
   system.runTimeout(() => {
-    conjurando.delete(chave);
-    tirar();
+    if (conjurando.get(p.id) !== eu) return;
+    desmonta(eu);
     if (!p.isValid) return;
-    if (eu.cancelada || !living(p)) {
+    if (!living(p)) {
       apaga(p);
       return falhou();
     }
-    solta(p, id);
-    soltar();
+    const dir = aimDir(p);
+    const at = maoDe(p);
+    if (!soltar()) return;
+    soltaSinal(p.dimension, at, dir, sinalDe(id));
+    flash(p.dimension, at, 15, 4);
+    if (forca === "raca") return;
+    solto(p.dimension, `mg_aura_solta_${sinalDe(id)}` as Vfx, p.location, AURA_TAM[forca], frente(p));
+    // depois de `soltar`: o gesto de soltar vale sobre o que a magia tiver pedido; a contínua segue no laço dela
+    if (!vivas.get(p.id)?.def.gesto) gesto(p, `solta_${forca}`, forca === "suprema" ? 16 : 11);
   }, c.tempo);
 }
 
 // ---------------- sustentada ----------------
-export type Motivo = "vontade" | "mana" | "morte" | "dimensao" | "saida" | "item" | "forma" | "erro" | "troca";
+export type Motivo = "vontade" | "mana" | "morte" | "dimensao" | "saida" | "item" | "forma" | "erro" | "troca" | "golpe" | "esquiva";
 export interface Sustentada {
   nome: string;
   /** mana por segundo; função quando o custo muda (ponte que cresce) */
@@ -119,6 +231,10 @@ export interface Sustentada {
   cada?: number; // ticks entre passos (padrão 2)
   /** continua ao trocar o item da mão */
   itemLivre?: boolean;
+  /** golpe e esquiva encerram; sem dizer, vale para quem não tem `itemLivre` */
+  golpeEncerra?: boolean;
+  /** clipe do corpo em laço enquanto durar */
+  gesto?: string;
   passo?: (p: Player, ticks: number) => boolean | void; // false = acabou
   /** na saída `p` já não é válido: use só `p.id` */
   aoTerminar?: (p: Player, motivo: Motivo) => void;
@@ -150,6 +266,7 @@ export function sustenta(p: Player, id: string, def: Sustentada): boolean {
   vivas.set(p.id, { id, def, p, ...maos(p), dim: p.dimension.id, t: 0 });
   getRT(p).sustenta = id;
   brilha(p, Infinity);
+  if (def.gesto) gesto(p, def.gesto, Infinity);
   try {
     p.onScreenDisplay.setActionBar(`§b${def.nome} ativa §7(use de novo para encerrar)`);
   } catch {}
@@ -166,6 +283,7 @@ export function encerraSustentada(p: Player, motivo: Motivo = "vontade"): boolea
     const r = getRT(p);
     r.sustenta = undefined;
     r.cd.set(v.id, now() + (v.def.recarga ?? 20));
+    if (v.def.gesto && motivo !== "esquiva") gesto(v.p, "conj_fim", 10);
   }
   try {
     v.def.aoTerminar?.(p, motivo);
@@ -174,7 +292,7 @@ export function encerraSustentada(p: Player, motivo: Motivo = "vontade"): boolea
   }
   if (motivo !== "saida" && p.isValid)
     try {
-      p.onScreenDisplay.setActionBar(motivo === "mana" ? `§bSem mana: §7${v.def.nome} se desfez.` : `§7${v.def.nome} encerrada.`);
+      p.onScreenDisplay.setActionBar(motivo === "mana" ? `§bSem mana: §7${v.def.nome} se desfez.` : motivo === "golpe" ? `§cO golpe desfez: §7${v.def.nome}.` : `§7${v.def.nome} encerrada.`);
     } catch {}
   return true;
 }
@@ -195,6 +313,18 @@ function passo(v: Viva, cada: number) {
   v.t += cada;
 }
 
+/** há uma contínua que um golpe ou esquiva interrompe? */
+export function encerraNoGolpe(p: Player): boolean {
+  const v = vivas.get(p.id);
+  return !!v && (v.def.golpeEncerra ?? !v.def.itemLivre);
+}
+
+/** dano que não é golpe: não desfaz magia */
+const PARADO = new Set(["fire", "fireTick", "lava", "magma", "campfire", "soulCampfire", "drowning", "starve", "wither", "temperature", "freezing", "contact", "suffocation", "selfDestruct", "override", "void"]);
+/** vida antes do primeiro golpe de cada tick: escudo que engole o golpe inteiro deixa a vida como estava */
+const vidaAntes = new Map<string, { vida: number; tick: number }>();
+const vidaDe = (e: Entity) => e.getComponent("minecraft:health")?.currentValue ?? 0;
+
 let ligado = false;
 export function startConjuracao() {
   if (ligado) return;
@@ -203,6 +333,7 @@ export function startConjuracao() {
   let tique = 0;
   system.runInterval(() => {
     tique++;
+    acompanha();
     for (const v of [...vivas.values()]) {
       const cada = Math.max(1, v.def.cada ?? 2);
       if (tique % cada) continue;
@@ -217,8 +348,7 @@ export function startConjuracao() {
   world.afterEvents.entityDie.subscribe((ev) => {
     const e = ev.deadEntity;
     if (e.typeId !== "minecraft:player") return;
-    const c = conjurando.get(e.id);
-    if (c) c.cancelada = "morte";
+    cancela(e as Player, "morte");
     encerraSustentada(e as Player, "morte");
   });
   world.afterEvents.playerDimensionChange.subscribe((ev) => void encerraSustentada(ev.player, "dimensao"));
@@ -226,21 +356,27 @@ export function startConjuracao() {
     const p = ev.player;
     // aqui não se pode mexer no mundo: o fim roda no tick seguinte
     system.run(() => {
-      conjurando.delete(p.id);
+      cancela(p, "saida");
       encerraSustentada(p, "saida");
     });
   });
-  // só magias longas, que o jogador escolhe fazer exposto: no ritual curto não há como reagir, seria só castigo
+  world.beforeEvents.entityHurt.subscribe((ev) => {
+    const e = ev.hurtEntity;
+    if (e.typeId !== "minecraft:player" || (!conjurando.has(e.id) && !vivas.has(e.id))) return;
+    if (vidaAntes.get(e.id)?.tick !== now()) vidaAntes.set(e.id, { vida: vidaDe(e), tick: now() });
+  });
   world.afterEvents.entityHurt.subscribe((ev) => {
-    const c = conjurando.get(ev.hurtEntity.id);
-    if (!c || !c.interrompe || c.cancelada) return;
-    const max = ev.hurtEntity.getComponent("minecraft:health")?.effectiveMax ?? 20;
-    if (ev.damage < max * 0.25) return;
-    c.cancelada = "golpe";
-    apaga(ev.hurtEntity as Player);
-    try {
-      (ev.hurtEntity as Player).onScreenDisplay.setActionBar("§cO golpe desfez a sua magia.");
-    } catch {}
+    const e = ev.hurtEntity;
+    const antes = vidaAntes.get(e.id);
+    if (!antes) return;
+    vidaAntes.delete(e.id);
+    const causa = ev.damageSource.cause as string;
+    // o veneno chega como "magic" sem autor
+    if (PARADO.has(causa) || (causa === "magic" && !ev.damageSource.damagingEntity)) return;
+    const p = e as Player;
+    if (golpeAbsorvido(p) || vidaDe(p) >= antes.vida - 0.01) return;
+    cancela(p, "golpe");
+    if (encerraNoGolpe(p)) encerraSustentada(p, "golpe");
   });
 }
 
