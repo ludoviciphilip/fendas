@@ -107,6 +107,12 @@ interface Ativo {
   k: Familiar;
   p: Player;
   golpe: number;
+  /** até quando toca o `act`, parado no lugar */
+  gesto: number;
+  /** gralha: onde o dono foi visto, desde quando está quieto e onde ela pousa */
+  visto?: Vector3;
+  quieto?: number;
+  poleiro?: Vector3;
 }
 const ativos = new Map<string, Ativo>();
 
@@ -123,7 +129,7 @@ function poe(p: Player, k: Familiar): boolean {
   const e = nasce(p.dimension, FAMILIARES[k].tipo, junto(p, k));
   if (!e) return false;
   e.nameTag = `§7${FAMILIARES[k].nome}`;
-  ativos.set(p.id, { e, k, p, golpe: 0 });
+  ativos.set(p.id, { e, k, p, golpe: 0, gesto: 0 });
   fx(p.dimension, "fendas:spiral", e.location, { color: FAMILIARES[k].cor, radius: 0.7, count: 14, speed: 1.4 });
   return true;
 }
@@ -210,6 +216,8 @@ function pensa(a: Ativo) {
   const d = FAMILIARES[k];
   if (!alive(a.e) || a.e.dimension.id !== p.dimension.id) return void poe(p, k);
   if (distXZ(a.e.location, p.location) > 18 || Math.abs(a.e.location.y - p.location.y) > 12) return void a.e.tryTeleport(junto(p, k));
+  if (now() < a.gesto) return;
+  if (k === "gralha") return voaOuPousa(a);
   if (k === "lobo") {
     const alvo = inimigosPerto(p.dimension, p.location, 9)
       .filter((e) => now() - getRT(p).lastCombat < 100 || distXZ(e.location, p.location) < 4)
@@ -257,6 +265,33 @@ function pensa(a: Ativo) {
   if (!passo(a.e, casa, distXZ(a.e.location, p.location) > 6 ? 0.7 : 0.35, d.voa > 0, 0.7)) a.e.tryTeleport(casa);
 }
 
+/** quanto o dono fica quieto antes de a gralha pousar */
+const POUSA = 40;
+
+/**
+ * A gralha pousa de asas fechadas (estado 0) quando o dono para e não há perigo; no ar, mesmo sem sair do lugar,
+ * fica no estado 1. Com monstro perto continua no alto, onde nada a alcança.
+ */
+function voaOuPousa(a: Ativo) {
+  const { p } = a;
+  const l = p.location;
+  const v = a.visto;
+  const mexeu = !v || Math.hypot(l.x - v.x, l.y - v.y, l.z - v.z) > 0.1;
+  if (mexeu || now() - getRT(p).lastCombat < 100 || inimigosPerto(p.dimension, l, 8).length) {
+    a.visto = { ...l };
+    a.quieto = now();
+    a.poleiro = undefined;
+  } else if (!a.poleiro && now() - a.quieto! >= POUSA) {
+    // o lugar fica fixo até o dono andar: virar a câmera não a faz levantar voo
+    const q = junto(p, "gralha");
+    const chao = chaoEm(p.dimension, q.x, l.y, q.z);
+    if (chao !== undefined) a.poleiro = { x: q.x, y: chao, z: q.z };
+  }
+  const casa = a.poleiro ?? junto(p, "gralha");
+  const vel = distXZ(a.e.location, l) > 6 ? 0.7 : 0.35;
+  if (!passo(a.e, casa, vel, true, a.poleiro ? 0.05 : 0.7, a.poleiro ? 0 : 1)) a.e.tryTeleport(casa);
+}
+
 /** inimigos encostados ferem; em paz, a vida volta */
 export function desgasta(p: Player) {
   const a = ativos.get(p.id);
@@ -270,11 +305,22 @@ export function desgasta(p: Player) {
   } else if (h.currentValue < h.effectiveMax) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * 0.05));
 }
 
+const alcanca = (a: Ativo, q: Player) => a.p.isValid && alive(a.e) && a.p.dimension.id === q.dimension.id && distXZ(a.p.location, q.location) <= REGRA.alcance;
+
+/** toca o `act` (0,75 s) dos familiares `k` que alcançam `q` */
+function gesticula(k: Familiar, q: Player) {
+  for (const a of ativos.values())
+    if (a.k === k && alcanca(a, q)) {
+      a.gesto = now() + 15;
+      estado(a.e, 2);
+    }
+}
+
 /** quem recebe o bônus de cada familiar, com a força do dono mais forte (não somam dois iguais) */
 function bonusDe(q: Player): Map<Familiar, number> {
   const out = new Map<Familiar, number>();
   for (const a of ativos.values()) {
-    if (!a.p.isValid || !alive(a.e) || a.p.dimension.id !== q.dimension.id || distXZ(a.p.location, q.location) > REGRA.alcance) continue;
+    if (!alcanca(a, q)) continue;
     out.set(a.k, Math.max(out.get(a.k) ?? 0, potenciaDe(a.p)));
   }
   return out;
@@ -294,13 +340,17 @@ export function aplicaBonus(q: Player, voltas: number) {
     const h = health(q);
     if (h && h.currentValue < h.effectiveMax) {
       h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * 0.02 * c));
+      gesticula("lume", q);
       fx(q.dimension, "fendas:mote", up(q.location, 1), { color: FAMILIARES.lume.cor, count: 5, speed: 0.6, size: 0.09 });
     }
   }
   if (b.has("gralha")) {
     if (now() - getRT(q).lastCombat > 160) q.addEffect("speed", 60, { amplifier: 0, showParticles: false });
-    if (voltas % 3 === 0)
-      for (const e of inimigosPerto(q.dimension, q.location, 20).slice(0, 6)) q.spawnParticle("minecraft:villager_angry", up(e.location, 2.4));
+    if (voltas % 3 === 0) {
+      const vistos = inimigosPerto(q.dimension, q.location, 20).slice(0, 6);
+      if (vistos.length) gesticula("gralha", q);
+      for (const e of vistos) q.spawnParticle("minecraft:villager_angry", up(e.location, 2.4));
+    }
   }
 }
 
@@ -505,6 +555,7 @@ function espera(s: Selvagem) {
     s.t = 0;
     const a = rand.next() * Math.PI * 2;
     const q = { x: s.casa.x + Math.cos(a) * 4, y: s.casa.y, z: s.casa.z + Math.sin(a) * 4 };
+    q.y = chaoEm(dim, q.x, s.casa.y + 2, q.z) ?? s.casa.y;
     if (s.e.tryTeleport(q, { checkForBlocks: true })) sound(dim, "mob.parrot.fly", q, 0.8, 1.2);
     estado(s.e, 1);
   } else s.t = 0;
@@ -531,7 +582,7 @@ function procura(p: Player) {
     const q = { x: p.location.x + Math.cos(a) * 14, y: p.location.y, z: p.location.z + Math.sin(a) * 14 };
     const chao = chaoEm(dim, q.x, p.location.y + 3, q.z);
     if (chao === undefined) continue;
-    q.y = chao + (FAMILIARES[k].voa ? 0.6 : 0);
+    q.y = chao + (k === "lume" ? 0.6 : 0); // a gralha espera pousada
     if (aparece(k, dim, q)) return;
   }
 }
@@ -569,7 +620,7 @@ export function familiarDeTeste(p: Player, nome: string) {
   if (!FAMILIARES[k]) return msg(p, `§7Use um destes: ${IDS.join(", ")}.`);
   const { fwd } = basisFromYaw(p.getRotation().y);
   const q = add(p.location, mul(fwd, 3));
-  q.y = (chaoEm(p.dimension, q.x, p.location.y, q.z) ?? p.location.y) + (FAMILIARES[k].voa ? 0.6 : 0);
+  q.y = (chaoEm(p.dimension, q.x, p.location.y, q.z) ?? p.location.y) + (k === "lume" ? 0.6 : 0);
   aparece(k, p.dimension, q);
 }
 

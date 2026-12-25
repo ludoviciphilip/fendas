@@ -84,14 +84,15 @@ export function estado(e: Entity, n: 0 | 1 | 2 | 3) {
  * Um passo de até `vel` blocos na direção de `alvo`. Voador vai reto; no chão, sobe e desce um bloco.
  * false = caminho fechado (quem chama decide se traz para perto do dono).
  */
-export function passo(e: Entity, alvo: Vector3, vel: number, voa: boolean, folga = 0.3): boolean {
+/** `parado` = estado ao chegar (quem voa e não quer pousar no ar usa 1) */
+export function passo(e: Entity, alvo: Vector3, vel: number, voa: boolean, folga = 0.3, parado: 0 | 1 = 0): boolean {
   const l = e.location;
   const dx = alvo.x - l.x,
     dz = alvo.z - l.z,
     dy = voa ? alvo.y - l.y : 0;
   const d = Math.hypot(dx, dy, dz);
   if (d <= folga) {
-    estado(e, 0);
+    estado(e, parado);
     return true;
   }
   const k = Math.min(vel, d) / d;

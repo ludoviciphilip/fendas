@@ -9,6 +9,7 @@ import sys
 
 sys.dont_write_bytecode = True
 import bandidos_kit as K
+import build_dis_desbotados as D
 from build_dis_desbotados import FACES, hexc, mott, rnd, tone
 
 TAU = 2 * math.pi
@@ -168,74 +169,214 @@ def encolhe(m, e):
 
 
 # ================================================================ Cria da Penumbra (juba-manto com estrelas)
+PPU_LOBO = 3
+# pontos no espaço do modelo: nas laterais (z, y); na frente (x, y). Poucos, e três em cruz
+ESTRELAS_LADO = ((-7.9, 11.3), (-6.3, 8.6), (-6.6, 13.4), (-4.9, 6.4), (-3.3, 12.1), (-3.5, 5.6), (-1.9, 9.4), (-.3, 11.9),
+                 (-.5, 6.6), (1.1, 10.1), (2.7, 7.2), (4.1, 9.6), (5.7, 7.3), (7.1, 8.7))
+CRUZES_LADO = ((-4.9, 10.6), (.9, 8.4), (-2.0, 14.0))
+ESTRELAS_FRENTE = ((-1.7, 6.9), (2.3, 5.0), (.9, 16.1), (-3.0, 14.2), (1.9, 8.2))
+
+
+def pelo_noite(frm, to, seed=0, ponta=3.0, dente=0.0, ceu=True):
+    """roxo profundo que escurece até quase preto na ponta da mecha; dentes recortados e estrelas de 1 px."""
+    alto, meio, breu = hexc("442a7c"), hexc("2f1a5c"), hexc("0e091c")
+    (x0, y0, z0), (x1, y1, z1) = frm, to
+
+    def mistura(a, b, k):
+        k = max(0.0, min(1.0, k))
+        return tuple(round(i + (j - i) * k) for i, j in zip(a, b))
+
+    def p(f, u, v, W, H):
+        if f == "down":
+            return None if dente else breu
+        fu, fv = (u + .5) / W, (v + .5) / H
+        if f == "up":
+            c = mistura(meio, alto, (y1 - 9) / 7)
+            return tone(c, (.12, .03, .07)[int(rnd(u // 2, v // 3, seed, 1) * 3)])
+        y = y1 - fv * (y1 - y0)
+        col = (u if f in ("north", "east") else W - 1 - u) // 2
+        if dente:
+            corte = rnd(col, f in ("east", "west"), seed, 3) * dente
+            if y < y0 + corte:
+                return None
+        c = mistura(meio, alto, (y - 9) / 7)
+        c = mistura(breu, c, (y - y0) / ponta) if ponta else c
+        c = tone(c, (.04, -.07, 0, .06, -.11, .01)[(col + seed) % 6])
+        if ceu:
+            if f in ("east", "west"):
+                h, lista, cruz = (z1 - fu * (z1 - z0) if f == "east" else z0 + fu * (z1 - z0)), ESTRELAS_LADO, CRUZES_LADO
+            else:
+                h, lista, cruz = (x1 - fu * (x1 - x0) if f == "north" else x0 + fu * (x1 - x0)), ESTRELAS_FRENTE if f == "north" else (), ()
+            m = .5 / PPU_LOBO
+            for i, (a, b) in enumerate(lista):
+                if -m <= h - a < m and -m <= y - b < m:
+                    return (hexc(("ffffff", "bfe6ff", "fff2c9", "8fc8ff")[i % 4]), True)
+            for a, b in cruz:
+                dh, dy = abs(h - a), abs(y - b)
+                if dh < m and dy < m:
+                    return (hexc("f4fbff"), True)
+                if dh < m and dy < 3 * m or dy < m and dh < 3 * m:
+                    return (hexc("7fa0ec"), True)
+        return c
+    return p
+
+
+def desencosta(m, folga=.065):
+    """empurra para fora a face de uma caixa que ficou no mesmo plano de outra (piscaria no jogo)."""
+    def faces(c):
+        R = D.euler(c["rot"] or (0, 0, 0))
+        piv = c["pivot"] if c["rot"] else (0, 0, 0)
+        for ax in range(3):
+            for lado, chave in enumerate(("frm", "to")):
+                u, v = (i for i in range(3) if i != ax)
+                quad = []
+                for a, b in (("frm", "frm"), ("to", "frm"), ("to", "to"), ("frm", "to")):
+                    q = [0, 0, 0]
+                    q[ax], q[u], q[v] = c[chave][ax], c[a][u], c[b][v]
+                    quad.append([x + y for x, y in zip(D.mv(R, [i - j for i, j in zip(q, piv)]), piv)])
+                n = [0, 0, 0]
+                n[ax] = 1 if lado else -1
+                yield ax, chave, D.mv(R, n), quad
+
+    def cruzam(A, B, n):
+        for P in (A, B):
+            for i in range(4):
+                eixo = K.cross(n, [P[(i + 1) % 4][k] - P[i][k] for k in range(3)])
+                tam = math.sqrt(K.dot(eixo, eixo))
+                if tam < 1e-9:
+                    continue
+                a, b = ([K.dot(q, eixo) / tam for q in X] for X in (A, B))
+                if min(max(a), max(b)) - max(min(a), min(b)) <= .05:
+                    return False
+        return True
+
+    asa = lambda c: c["bone"][:4]
+    for _ in range(12):
+        mexeu = False
+        for i, a in enumerate(m.cubes):
+            for b in m.cubes[i + 1:]:
+                if {asa(a), asa(b)} == {"wing", "dobr"}:  # nunca aparecem juntas
+                    continue
+                for _, _, n, q in list(faces(a)):
+                    for ax, chave, n2, q2 in list(faces(b)):
+                        if K.dot(n, n2) > .999 and abs(K.dot(n, K.sub(q[0], q2[0]))) < .0595 and cruzam(q, q2, n):
+                            b[chave][ax] = round(b[chave][ax] + (folga if chave == "to" else -folga), 3)
+                            mexeu = True
+        if not mexeu:
+            return
+    raise AssertionError(m.stem + ": faces ainda no mesmo plano")
+
+
+def achata(m, ey, ez):
+    """ajusta a proporção depois de pintado (a pintura continua nas coordenadas de desenho)."""
+    def f(v):
+        return [v[0], round(v[1] * ey, 3), round(v[2] * ez, 3)]
+    for b in m.bones.values():
+        b["pivot"] = f(b["pivot"])
+    for c in m.cubes:
+        c["frm"], c["to"] = f(c["frm"]), f(c["to"])
+
+
 def lobo():
     m = K.Rig("fam_lobo")
     m.bone("root", None, (0, 0, 0))
     m.bone("body", "root", (0, 8, 1))
-    m.bone("head", "body", (0, 12, -4.5))
-    m.bone("tail", "body", (0, 10.5, 7))
-    perna, pata = mott("1d1833", 1, 3), mott("2b2346", 1, 4)
-    pernas = {"legFR": (2.7, -3.4), "legFL": (-2.7, -3.4), "legBR": (2.5, 5.2), "legBL": (-2.5, 5.2)}
+    m.bone("head", "body", (0, 11.5, -5.5))
+    m.bone("tail", "body", (0, 9, 7.8))
+
+    def pelo(bone, nome, frm, to, seed=0, ponta=3.0, dente=0.0, ceu=True):
+        m.box(bone, nome, frm, to, pelo_noite(frm, to, seed, ponta, dente, ceu))
+        m.cubes[-1]["ppu"] = PPU_LOBO
+
+    perna, pata = mott("20173a", 1, 3), mott("2c204a", 1, 4)
+    pernas = {"legFR": (2.3, -4.3), "legFL": (-2.3, -4.3), "legBR": (2.0, 5.0), "legBL": (-2.0, 5.0)}
     for n, (x, z) in pernas.items():
         m.bone(n, "root", (x, 8, z))
-        m.box(n, n + "_perna", (x - 1.1, 1.4, z - 1.1), (x + 1.1, 8.4, z + 1.1), perna)
-        m.box(n, n + "_pata", (x - 1.45, 0, z - 2.1), (x + 1.45, 1.7, z + 1.35), pata)
+        m.box(n, n + "_perna", (x - .8, .9, z - .8), (x + .8, 8.2, z + .85), perna)
+        m.box(n, n + "_pata", (x - 1.05, 0, z - 1.65), (x + 1.05, 1.15, z + 1.0), pata)
 
-    noite, escuro = mechas("39306c", 1), mechas("26204c", 2)
-    ceu, ceu2 = estrelas(noite, 3), estrelas(escuro, 9, .07)
-    m.box("body", "tronco", (-3.6, 5.4, -4.2), (3.6, 11.2, 7.2), escuro)
-    m.box("body", "cupim", (-4.5, 10.6, -5.2), (4.5, 14.2, .6), ceu)
-    m.box("body", "dorso", (-3.9, 10.2, 1.2), (3.9, 11.7, 7.5), ceu2)
-    m.box("body", "cupim_topo", (-3.1, 14.0, -4.6), (3.1, 15.6, -1.0), noite)
-    m.box("body", "cupim_degrau", (-1.9, 15.45, -3.8), (1.9, 16.2, -1.8), ceu)
-    m.box("body", "dorso_degrau", (-2.6, 11.55, 2.0), (2.6, 12.4, 5.4), noite)
-    # cortinas de cada lado: (x interno, x externo, y de baixo, y de cima, z0, z1, pintura)
+    # volume: cúpula no pescoço e ombros, dorso caindo em degraus até a anca
+    pelo("body", "cupim", (-4.2, 8.6, -6.6), (4.2, 16.1, -.8), 1)
+    pelo("body", "cupim_topo", (-3.3, 15.95, -5.8), (3.3, 17.25, -1.8), 2, 0)
+    pelo("body", "dorso", (-3.5, 7.6, -1.0), (3.5, 12.7, 2.8), 3)
+    pelo("body", "dorso_degrau", (-2.2, 12.55, .9), (2.2, 13.3, 2.4), 4, 0)
+    pelo("body", "dorso_fim", (-2.95, 7.0, 2.6), (2.95, 10.9, 5.7), 5)
+    pelo("body", "anca", (-2.45, 6.6, 5.5), (2.45, 9.7, 7.9), 6)
+    pelo("body", "ventre", (-3.0, 6.2, -5.8), (3.0, 8.75, 5.4), 7, 2.6, ceu=False)
+
+    # mechas das laterais: (z0, z1, y da ponta, y do alto, x de dentro, x de fora)
+    mechas_lado = (
+        ((-7.9, -6.5, 3.4, 15.2, 3.9, 5.0), (-6.6, -5.1, 6.6, 16.3, 4.1, 5.55), (-5.2, -3.9, 4.2, 16.0, 4.0, 5.25)),
+        ((-4.0, -2.5, 6.4, 16.45, 4.05, 5.5), (-2.6, -1.3, 4.0, 15.6, 3.9, 5.1), (-1.4, .1, 7.0, 14.5, 3.75, 4.85)),
+        ((0.0, 1.5, 5.4, 12.3, 3.25, 4.35), (1.4, 2.9, 7.2, 12.4, 3.1, 4.15), (2.8, 4.3, 5.6, 10.9, 2.75, 3.75)),
+        ((4.2, 5.8, 6.9, 10.7, 2.6, 3.55), (5.7, 7.2, 5.6, 9.8, 2.25, 3.2), (7.1, 8.4, 6.4, 9.1, 2.0, 2.85)))
+    tufos = (((-6.0, -4.6, 10.0, 14.9, 5.3, 6.15),), ((-3.2, -1.9, 9.4, 14.3, 5.2, 6.0),),
+             ((.5, 1.9, 8.8, 11.6, 4.1, 4.9),), ((4.6, 5.8, 7.8, 9.9, 3.35, 4.05),))
     panos = []
-    for lado, s in (("d", 1), ("e", -1)):
-        for i, (a, b, y0, y1, z0, z1, pint) in enumerate((
-                (4.35, 5.25, 3.9, 13.8, -5.0, -1.6, ceu), (4.55, 5.55, 5.2, 12.6, -2.0, 1.4, ceu),
-                (3.95, 4.75, 4.5, 11.5, 1.0, 4.4, ceu2), (3.65, 4.4, 5.8, 11.0, 4.0, 7.7, ceu))):
+    for lado, sg in (("d", 1), ("e", -1)):
+        for i in range(4):
             n = f"juba_{lado}{i}"
-            m.bone(n, "body", (s * a, y1, (z0 + z1) / 2))
-            x0, x1 = sorted((s * a, s * b))
-            m.box(n, n + "_pano", (x0, y0, z0), (x1, y1, z1), trapo(pint, 20 + i + (s < 0) * 7, 9))
-            panos.append((n, s, i))
-    m.bone("juba_tras", "body", (0, 12, 7.6))
-    m.box("juba_tras", "juba_tras_pano", (-3.5, 6.0, 7.25), (3.5, 11.5, 8.05), trapo(ceu2, 41, 7))
-    m.bone("juba_peito", "body", (0, 11, -5.8))
-    m.box("juba_peito", "peito_pano", (-3.7, 4.0, -6.3), (3.7, 11.2, -5.35), trapo(ceu, 43, 8))
+            lista = mechas_lado[i] + tufos[i]
+            top = max(v[3] for v in lista)
+            m.bone(n, "body", (sg * mechas_lado[i][1][4], top - .5, (lista[1][0] + lista[1][1]) / 2))
+            for j, (za, zb, yb, yt, xa, xb) in enumerate(lista):
+                x0, x1 = sorted((sg * xa, sg * xb))
+                dz = 0 if sg > 0 else (.25 if j % 2 else -.2)
+                pelo(n, f"{n}_{j}", (x0, yb + (0 if sg > 0 else (j % 3 - 1) * .4), za + dz), (x1, yt, zb + dz),
+                     i * 5 + j + (sg < 0) * 31, 4.2, 2.2)
+            panos.append((n, sg, i))
+    m.bone("juba_tras", "body", (0, 10.2, 7.9))
+    for j, (xa, xb, yb) in enumerate(((-2.35, -.8, 5.8), (-.9, .9, 4.6), (.8, 2.3, 6.3))):
+        pelo("juba_tras", f"tras{j}", (xa, yb, 7.7 + .09 * j), (xb, 10.1 - .12 * j, 8.55 + .09 * j), 50 + j, 3.0, 1.8)
+    m.bone("juba_peito", "body", (0, 9.6, -7.2))
+    for j, (xa, xb, yb) in enumerate(((-4.0, -2.6, 4.4), (-2.7, -1.2, 1.7), (-1.3, .2, 5.4), (.1, 1.5, 3.8), (1.4, 2.8, 2.3), (2.7, 4.0, 5.0))):
+        z = -7.9 + (.35 if j % 2 else 0)
+        pelo("juba_peito", f"peito{j}", (xa, yb + .8, z), (xb, 9.6 - .11 * j, z + .9), 60 + j, 4.0, 2.0)
 
-    m.box("head", "cranio", (-3.3, 10.7, -10.2), (3.3, 16.7, -4.6), escuro)
-    m.box("head", "capuz", (-3.75, 16.4, -10.7), (3.75, 17.7, -4.2), ceu)
-    m.box("head", "capuz_topo", (-2.5, 17.5, -9.8), (2.5, 18.5, -5.0), noite)
-    m.box("head", "capuz_alto", (-1.6, 18.35, -8.9), (1.6, 19.2, -5.6), ceu)
-    m.box("head", "franja", (-3.45, 12.7, -11.0), (3.45, 16.55, -10.25), trapo(noite, 51, 5))
-    cinza = mott("3a3348", 1, 6)
-    m.box("head", "focinho", (-1.75, 10.4, -12.7), (1.75, 13.0, -10.1), cinza)
-    m.box("head", "queixo", (-1.3, 9.4, -11.9), (1.3, 10.6, -9.9), mott("221d30", 1, 7))
-    m.box("head", "nariz", (-.95, 12.0, -13.3), (.95, 13.25, -12.5), mott("0b0912", .6, 8))
-    for lado, s in (("d", 1), ("e", -1)):
-        m.box("head", "olho_" + lado, (s * 1.85 - .55, 13.35, -10.55), (s * 1.85 + .55, 14.25, -10.05), luz("cfe4ff", "ffffff"))
+    # cabeça baixa, enfiada na juba: só o focinho curto sai
+    pelo("head", "cranio", (-2.7, 8.8, -8.7), (2.7, 13.9, -5.2), 70, 3.0, ceu=False)
+    pelo("head", "capuz", (-3.55, 13.5, -9.0), (3.55, 16.7, -4.4), 71, 0)
+    pelo("head", "capuz_topo", (-2.55, 16.55, -8.3), (2.55, 17.75, -4.9), 72, 0)
+    pelo("head", "capuz_alto", (-1.55, 17.6, -7.4), (1.55, 18.4, -5.2), 73, 0)
+    for j, (xa, xb, yb) in enumerate(((-3.6, -2.2, 10.2), (-2.3, -.9, 12.6), (-1.0, .5, 13.3), (.4, 1.9, 12.3), (1.8, 3.55, 10.8))):
+        z = -9.65 + (.2 if j % 2 else 0)
+        pelo("head", f"franja{j}", (xa, yb, z), (xb, 16.2 - .13 * j, z + .85), 80 + j, 2.2, 1.0)
+    cinza = mott("383048", 1.1, 6)
+    m.box("head", "focinho", (-1.45, 9.4, -11.9), (1.45, 11.85, -8.5), cinza)
+    m.box("head", "queixo", (-1.1, 8.6, -11.2), (1.1, 9.55, -8.4), mott("19132a", 1, 7))
+    m.box("head", "nariz", (-.8, 10.9, -12.45), (.8, 12.05, -11.75), mott("08060e", .6, 8))
+    for lado, sg in (("d", 1), ("e", -1)):
+        m.box("head", "olho_" + lado, (sg * 1.75 - .35, 11.85, -9.0), (sg * 1.75 + .35, 12.4, -8.6), luz("bcd4ff", "ffffff"))
         n = "mecha_" + lado
-        m.bone(n, "head", (s * 3.8, 16.7, -7.4))
-        x0, x1 = sorted((s * 3.4, s * 4.4))
-        m.box(n, n + "_pano", (x0, 7.5, -10.45), (x1, 16.55, -6.2), trapo(ceu, 60 + (s < 0), 9))
+        m.bone(n, "head", (sg * 3.2, 15.2, -8.2))
+        for j, (za, zb, yb, yt, xa, xb) in enumerate(((-9.4, -8.1, 7.2, 14.8, 2.75, 3.85), (-8.5, -7.2, 9.4, 15.4, 3.55, 4.6))):
+            x0, x1 = sorted((sg * xa, sg * xb))
+            pelo(n, f"{n}_{j}", (x0, yb, za), (x1, yt, zb), 90 + j + (sg < 0) * 3, 3.6, 2.0)
         n = "orelha_" + lado
-        m.bone(n, "head", (s * 3.3, 17.3, -6.4))
-        orelha = mott("272233", 1, 9)
-        m.box(n, n + "_base", (s * 3.5 - 1.0, 16.8, -7.2), (s * 3.5 + 1.0, 18.6, -5.5), orelha)
-        m.box(n, n + "_ponta", (s * 4.1 - .7, 18.4, -7.0), (s * 4.1 + .7, 19.6, -5.7), orelha)
-    m.box("tail", "rabo", (-1.3, 9.0, 7.0), (1.3, 11.4, 11.6), escuro)
-    m.box("tail", "rabo_ponta", (-.9, 9.7, 11.4), (.9, 11.0, 14.6), noite)
-    m.box("tail", "rabo_pano", (-.55, 6.4, 7.9), (.55, 9.15, 12.8), trapo(noite, 70, 4))
+        m.bone(n, "head", (sg * 3.4, 16.3, -6.6))
+        orelha = mott("322e40", 1.3, 9)
+        x0, x1 = sorted((sg * 3.1, sg * 5.1))
+        m.box(n, n + "_base", (x0, 16.0, -7.8), (x1, 18.0, -5.9), orelha)
+        x0, x1 = sorted((sg * 4.4, sg * 6.0))
+        m.box(n, n + "_ponta", (x0, 17.2, -7.45), (x1, 18.7, -6.25), orelha)
+        x0, x1 = sorted((sg * 5.0, sg * 5.9))
+        m.box(n, n + "_dobra", (x0, 15.9, -7.3), (x1, 17.35, -6.4), mott("16131f", 1, 10))
+
+    # cauda baixa: cai em curva a partir da anca
+    for j, (w, ya, yb, za, zb) in enumerate(((1.7, 6.2, 9.4, 7.6, 9.8), (1.3, 5.3, 7.9, 9.6, 11.4), (.95, 4.9, 6.5, 11.2, 12.9), (.55, 5.1, 6.0, 12.7, 14.0))):
+        pelo("tail", f"rabo{j}", (-w, ya, za), (w, yb, zb), 100 + j, 2.0)
+    for j, (yb, yt, za, zb) in enumerate(((3.9, 6.45, 8.6, 10.2), (3.4, 5.55, 10.5, 11.8))):
+        pelo("tail", f"rabo_mecha{j}", (-.5 - .1 * j, yb, za), (.5 + .1 * j, yt, zb), 110 + j, 2.4, 1.4)
+    achata(m, 1.04, .86)
+    desencosta(m)
 
     def pano(p, a, amp, vento=0.0, abre=0.0):
         """juba ondulando: onda que corre da frente para trás; `vento` joga para trás, `abre` eriça."""
         for n, s, i in panos:
             w = S(a - i * 1.15 + (s < 0) * .7)
             p[n] = {"r": [vento + amp * .6 * S(a - i * 1.15 + 1.6), 0, s * (abre + amp * w + amp)]}
-        p["juba_tras"] = {"r": [-(vento * 1.2 + abre) - amp * (S(a - 4) + 1), 0, 0]}
-        p["juba_peito"] = {"r": [-vento * .8 + amp * .7 * S(a + 1), 0, 0]}
+        p["juba_tras"] = {"r": [vento * .8 - abre - amp * (S(a - 4) + 1), 0, 0]}
+        p["juba_peito"] = {"r": [vento * .3 + amp * .7 * S(a + 1), 0, 0]}
         for lado, s in (("d", 1), ("e", -1)):
             p["mecha_" + lado] = {"r": [vento * .7, 0, s * (abre * .8 + amp * .8 * (S(a + 2 + s) + 1))]}
         return p
@@ -254,7 +395,7 @@ def lobo():
         p["tail"] = {"r": [20 + 6 * S(2 * a), 9 * S(a), 0]}
         p["head"] = {"r": [-4 * S(2 * a), 0, 0]}
         p["orelha_d"] = p["orelha_e"] = {"r": [-10, 0, 0]}
-        return pano(p, a * 2, 5.0, vento=12)
+        return pano(p, a * 2, 4.0, vento=-8)
 
     def act(k):
         e = trecho(k, (0, 0), (.22, -.35), (.45, 1), (.62, 1), (1, 0))
@@ -263,7 +404,7 @@ def lobo():
              "body": {"r": [-13 * e, 0, 0]}, "head": {"r": [trecho(k, (0, 0), (.3, 26), (.48, -22), (.7, -4), (1, 0)), 0, 0]},
              "legFR": {"r": [55 * bote, 0, 6 * bote]}, "legFL": {"r": [55 * bote, 0, -6 * bote]},
              "legBR": {"r": [-32 * bote, 0, 0]}, "legBL": {"r": [-32 * bote, 0, 0]}, "tail": {"r": [34 * bote, 0, 0]}}
-        return pano(p, TAU * k, 2.0, vento=18 * bote, abre=16 * bote)
+        return pano(p, TAU * k, 2.0, vento=-10 * bote, abre=12 * bote)
 
     def queda(k):
         e = suave(k / .7)
@@ -279,7 +420,7 @@ def lobo():
     clipe(m, "move", .5, "loop", move)
     clipe(m, "act", .5, "hold", act)
     clipe(m, "queda", .875, "hold", queda)
-    return encolhe(m, .84)
+    return m
 
 
 # ================================================================ Lume do Orvalho (gota numa flor de pétalas quadradas)
@@ -532,132 +673,177 @@ def vigia():
     return encolhe(m, .86)
 
 
-# ================================================================ Gralha do Vento (anel de cata-vento atrás da cabeça)
+# ================================================================ Gralha do Vento (corvo ereto com anel de cata-vento)
 def gralha():
     m = K.Rig("fam_gralha")
     m.bone("root", None, (0, 0, 0))
-    m.bone("body", "root", (0, 5, 0))
-    m.bone("head", "body", (0, 8, -1.6))
-    m.bone("tail", "body", (0, 4.6, 2.6), rest=(14, 0, 0))
-    pena, pena2, breu = mott("2e3b50", 1.4, 1), mott("4a5c78", 1.4, 2), mott("1a1f2b", 1.2, 3)
+    m.bone("body", "root", (0, 5.5, 0))
+    m.bone("head", "body", (0, 9.3, -1.6))
+    m.bone("tail", "body", (0, 4.8, 2.2))
+    pena, pena2, breu = mott("2a374c", 1.3, 1), mott("43556f", 1.3, 2), mott("171c27", 1.1, 3)
+    papo = mott("222a3b", 1.5, 6)
     osso = mott("d3c9ad", .8, 4)
-    cobre, cobre2 = patina("b97046", "4f8f74", 5, .18), patina("9c5c38", "3f7d68", 6, .32)
+    cobre, cobre2 = patina("b97046", "4f8f74", 5, .18), patina("9c5c38", "3f7d68", 6, .3)
     perna = mott("5d4f4c", 1, 7)
-    for s, lado in ((1, "d"), (-1, "e")):
+    for sg, lado in ((1, "d"), (-1, "e")):
         n = "pata_" + lado
-        m.bone(n, "body", (s * 1.25, 3.0, -.2))
-        m.box(n, n + "_coxa", (s * 1.25 - .9, 2.0, -1.1), (s * 1.25 + .9, 3.3, .8), breu)
-        m.box(n, n + "_canela", (s * 1.25 - .35, .55, -.5), (s * 1.25 + .35, 2.2, .2), perna)
-        for i, dx in enumerate((-.65, .65)):
-            m.box(n, f"{n}_dedo{i}", (s * 1.25 + dx - .3, 0, -2.0), (s * 1.25 + dx + .3, .62, .1), perna)
-        m.box(n, n + "_tras", (s * 1.25 - .26, .08, 0), (s * 1.25 + .26, .7, 1.2), perna)
-    for s, lado in ((1, "d"), (-1, "e")):
-        x0, x1 = sorted((s * .25, s * 2.45))
-        m.box("body", "penugem_" + lado, (x0, 1.7, -3.1), (x1, 4.3, -2.35), trapo(breu, 80 + (s < 0), 4))
-    m.box("body", "tronco", (-2.7, 3.2, -2.9), (2.7, 7.9, 2.8), pena)
-    m.box("body", "barriga", (-2.2, 2.4, -2.4), (2.2, 3.4, 2.1), breu)
-    m.box("body", "papo", (-2.3, 3.0, -3.7), (2.3, 6.6, -2.75), breu)
-    m.box("body", "garupa", (-2.0, 3.6, 2.65), (2.0, 6.7, 4.2), breu)
-    m.box("body", "nuca", (-2.2, 7.7, -1.4), (2.2, 8.7, 1.8), pena2)
-    m.box("body", "gola_f", (-2.9, 6.3, -4.3), (2.9, 7.5, -3.45), cobre)
-    for s, lado in ((1, "d"), (-1, "e")):
-        x0, x1 = sorted((s * 2.6, s * 3.2))
-        m.box("body", "gola_" + lado, (x0, 6.55, -3.55), (x1, 7.6, -.6), cobre2)
-    m.box("body", "peitoral", (-1.25, 4.4, -4.5), (1.25, 6.4, -3.55), cobre2)
-    m.box("body", "peitoral_ponta", (-.6, 3.6, -4.38), (.6, 4.55, -3.65), cobre)
+        x = sg * 1.15
+        m.bone(n, "body", (x, 3.4, -.3))
+        m.box(n, n + "_coxa", (x - .85, 2.3, -1.15), (x + .85, 4.3, .75), breu)
+        m.box(n, n + "_canela", (x - .3, .45, -.55), (x + .3, 2.45, .05), perna)
+        for i, dx in enumerate((-.5, .5)):
+            m.box(n, f"{n}_dedo{i}", (x + dx - .27, 0, -2.0), (x + dx + .27, .55, .1), perna)
+        m.box(n, n + "_tras", (x - .23, .08, -.1), (x + .23, .62, 1.0), perna)
 
-    m.box("head", "cabeca", (-2.3, 8.0, -4.2), (2.3, 12.0, .1), breu)
-    m.box("head", "capacete", (-2.55, 11.6, -4.5), (2.55, 12.9, -.9), cobre2)
-    m.box("head", "capacete_tras", (-2.0, 11.9, -1.1), (2.0, 13.3, .5), pena2)
-    m.box("head", "crista", (-.6, 12.7, -4.7), (.6, 13.55, -.6), cobre)
-    m.box("head", "testeira", (-1.7, 10.8, -4.85), (1.7, 11.85, -4.05), cobre)
-    for s, lado in ((1, "d"), (-1, "e")):
-        m.box("head", "olho_" + lado, (s * 2.3 - .2, 10.4, -3.3), (s * 2.3 + .2, 11.1, -2.55), luz("bdf0ff", "ffffff"))
-        x0, x1 = sorted((s * 2.15, s * 2.65))
-        m.box("head", "faixa_" + lado, (x0, 8.5, -2.0), (x1, 11.7, -1.0), cobre)
-        m.box("head", "queixeira_" + lado, (x0 + .09, 8.3, -4.4), (x1 - .09, 9.2, -1.9), cobre2)
-    m.box("head", "bico", (-.85, 9.25, -6.6), (.85, 10.7, -4.1), cobre)
-    m.box("head", "bico_ponta", (-.5, 8.85, -7.8), (.5, 9.95, -6.5), cobre2)
-    m.box("head", "bico_baixo", (-.6, 8.5, -5.8), (.6, 9.3, -4.1), patina("7e4a30", "3f7d68", 9, .2))
+    def inclinado(bone, nome, frm, to, pint, ang, piv):
+        m.box(bone, nome, frm, to, pint, rot=[ang, 0, 0], pivot=piv)
 
-    # asas: dobradas em repouso (como no concept); o osso de fora abre (guinada) e o de dentro deita a lâmina
-    for s, n in ((1, "wingR"), (-1, "wingL")):
-        m.bone(n, "body", (s * 2.9, 7.3, -1.4))
-        m.bone(n + "2", n, (s * 2.9, 7.3, -1.4))
-        for nome, a, b, y0, y1, z0, z1, pint in (("ombro", 2.75, 4.35, 5.0, 8.1, -2.3, 1.4, pena2),
-                                                 ("meio", 2.85, 4.15, 3.8, 7.2, .7, 4.2, mott("3b4a63", 1.4, 8)),
-                                                 ("remiges", 3.0, 3.95, 3.0, 5.8, 2.9, 6.6, pontas(pena, osso, .5)),
-                                                 ("ponta", 2.9, 3.75, 2.5, 4.4, 4.6, 8.4, pontas(breu, osso, .4))):
-            x0, x1 = sorted((s * a, s * b))
-            m.box(n + "2", f"{n}_{nome}", (x0, y0, z0), (x1, y1, z1), pint)
-    for i, (x, y, z1) in enumerate(((-1.2, 3.75, 8.3), (0, 4.0, 9.4), (1.2, 3.55, 8.2))):
-        m.box("tail", f"pena{i}", (x - .7, y, 3.6 - .09 * i), (x + .7, y + .75, z1), pontas(breu, osso, .72))
+    meio = (0, 5.9, -.1)
+    inclinado("body", "tronco", (-2.35, 4.1, -2.9), (2.35, 7.7, 2.7), pena, 40, meio)
+    inclinado("body", "dorso", (-1.85, 7.45, -1.7), (1.85, 8.25, 1.9), pena2, 40, meio)
+    inclinado("body", "garupa", (-1.6, 4.55, 2.5), (1.6, 6.9, 4.0), breu, 40, meio)
+    m.box("body", "peito", (-2.45, 4.6, -3.45), (2.45, 7.9, -1.1), trapo(papo, 81, 2))
+    m.box("body", "peito_meio", (-1.95, 4.95, -3.85), (1.95, 6.55, -3.4), trapo(papo, 83, 2))
+    m.box("body", "peito_baixo", (-2.05, 3.4, -2.8), (2.05, 4.75, -.3), trapo(breu, 82, 2))
+    m.box("body", "pescoco", (-1.45, 7.4, -2.85), (1.45, 9.6, -.3), breu)
+    # gorjal de cobre e placa no peito
+    m.box("body", "gola_f", (-2.0, 7.98, -3.65), (2.0, 8.85, -2.75), cobre)
+    for sg, lado in ((1, "d"), (-1, "e")):
+        x0, x1 = sorted((sg * 1.75, sg * 2.35))
+        m.box("body", "gola_" + lado, (x0, 8.12, -2.95), (x1, 8.95, -.3), cobre2)
+    m.box("body", "placa", (-.95, 6.3, -3.95), (.95, 8.1, -3.35), cobre2)
+    m.box("body", "placa_ponta", (-.5, 5.6, -3.87), (.5, 6.4, -3.43), cobre)
 
-    # anel de cata-vento: dois aros concêntricos e três ponteiras; gira inteiro em torno do próprio centro
-    cx, cy, cz = 0.0, 11.4, 2.9
-    m.bone("vento", "body", (cx, cy, cz))
+    # cabeça pequena, capuz de cobre fino, bico curto
+    m.box("head", "cabeca", (-1.45, 9.2, -3.35), (1.45, 11.9, -.65), breu)
+    m.box("head", "capuz", (-1.7, 11.75, -3.65), (1.7, 12.25, -1.3), cobre2)
+    m.box("head", "capuz_tras", (-1.25, 10.0, -.8), (1.25, 12.45, -.25), pena2)
+    m.box("head", "crista", (-.3, 12.15, -3.9), (.3, 12.75, -.9), cobre)
+    m.box("head", "testeira", (-1.2, 11.2, -3.75), (1.2, 11.85, -3.25), cobre)
+    for sg, lado in ((1, "d"), (-1, "e")):
+        m.box("head", "olho_" + lado, (sg * 1.43 - .1, 10.75, -2.95), (sg * 1.43 + .1, 11.05, -2.55), luz("bdf0ff", "ffffff"))
+        x0, x1 = sorted((sg * 1.35, sg * 1.75))
+        m.box("head", "faixa_" + lado, (x0, 9.35, -1.95), (x1, 11.95, -1.45), cobre)
+        x0, x1 = sorted((sg * 1.38, sg * 1.66))
+        m.box("head", "queixeira_" + lado, (x0, 9.45, -3.55), (x1, 9.95, -1.9), cobre2)
+    m.box("head", "bico", (-.55, 10.0, -4.65), (.55, 11.0, -3.3), cobre)
+    m.box("head", "bico_ponta", (-.33, 9.65, -5.45), (.33, 10.45, -4.55), cobre2)
+    m.box("head", "bico_baixo", (-.4, 9.5, -4.1), (.4, 10.1, -3.25), patina("7e4a30", "3f7d68", 9, .2))
+
+    # asas fechadas: degraus de penas caindo para trás, pontas creme
+    for sg, lado in ((1, "d"), (-1, "e")):
+        n = "dobrada_" + lado
+        piv = (sg * 2.7, 7.9, -.5)
+        m.bone(n, "body", piv)
+        for nome, xa, xb, y0, y1, z0, z1, pint in (("ombro", 2.25, 3.4, 6.5, 8.75, -1.7, 1.2, pena2),
+                                                   ("cober", 2.35, 3.2, 6.85, 8.15, 1.0, 2.9, pena),
+                                                   ("cober2", 2.3, 3.28, 5.7, 7.0, .2, 2.6, mott("374762", 1.3, 8)),
+                                                   ("rem0", 2.3, 2.95, 7.0, 7.85, 2.6, 6.0, pontas(pena, osso, .55)),
+                                                   ("rem1", 2.38, 3.08, 6.05, 7.05, 2.3, 5.6, pontas(pena, osso, .52)),
+                                                   ("rem2", 2.3, 2.9, 5.15, 6.15, 1.9, 4.8, pontas(breu, osso, .5))):
+            x0, x1 = sorted((sg * xa, sg * xb))
+            inclinado(n, f"{n}_{nome}", (x0, y0 - .15, z0 + .5), (x1, y1 - .15, z1 + .3), pint, 46, piv)
+
+    # asas abertas (só no voo e no chamado): braço em três degraus e rêmiges soltas
+    for sg, n in ((1, "wingR"), (-1, "wingL")):
+        m.bone(n, "body", (sg * 2.2, 7.9, -.6))
+        m.bone(n + "2", n, (sg * 5.6, 7.9, -.6))
+
+        def placa(bone, nome, a, b, y, z0, z1, pint):
+            x0, x1 = sorted((sg * a, sg * b))
+            m.box(bone, f"{n}_{nome}", (x0, y - .25, z0), (x1, y + .25, z1), pint)
+
+        def pluma(f, u, v, W, H, sg=sg):
+            frente = v / max(1, H - 1) if f == "up" else 1 - v / max(1, H - 1)
+            if f in ("up", "down"):
+                return (osso if frente > .62 else pena)(f, u, v, W, H)
+            return pena(f, u, v, W, H)
+        placa(n, "a", 2.0, 4.0, 8.0, -1.9, .9, pena2)
+        placa(n, "b", 3.8, 5.8, 8.09, -1.7, .6, pena2)
+        placa(n, "r0", 2.1, 3.9, 7.8, .5, 3.2, pluma)
+        placa(n, "r1", 3.8, 5.7, 7.87, .3, 3.8, pluma)
+        placa(n + "2", "c", 5.6, 7.6, 8.0, -1.4, .4, pena)
+        placa(n + "2", "r2", 5.6, 7.2, 7.8, .1, 3.6, pluma)
+        placa(n + "2", "r3", 7.1, 8.6, 7.9, -.8, 2.8, pluma)
+        placa(n + "2", "r4", 8.4, 9.8, 7.99, -1.2, 1.6, pontas(breu, osso, .35))
+    for i, (x, y, z1) in enumerate(((-1.0, 4.1, 8.6), (0, 4.5, 9.6), (1.0, 3.95, 8.3))):
+        inclinado("tail", f"pena{i}", (x - .55, y, 2.3 - .09 * i), (x + .55, y + .6, z1), pontas(breu, osso, .7), 35, (0, 4.8, 2.3))
+
+    # anel fino de cata-vento, centrado atrás da cabeça; gira em torno do próprio centro
+    cx, cy, cz = 0.0, 11.5, 1.2
+    m.bone("vento", "body", (cx, cy, cz), rest=(0, -20, 0))  # o anel encara um pouco de lado, como no concept
     m.bone("anel", "vento", (cx, cy, cz))
-    for R, qtd, larg, fundos, pint, pre in ((5.0, 16, .75, (.42, .33), cobre, "aro"), (3.6, 12, .6, (.28, .2), cobre2, "aro2")):
+
+    def barra(nome, ang, r, comp, larg, fundo, pint):
+        t = math.radians(ang)
+        px, py = cx + r * C(t), cy + r * S(t)
+        m.box("anel", nome, (px - comp / 2, py - larg / 2, cz - fundo), (px + comp / 2, py + larg / 2, cz + fundo), pint,
+              rot=[0, 0, ang], pivot=[px, py, cz])
+    for R, qtd, larg, fundos, pint, pre in ((4.05, 16, .5, (.3, .23), cobre, "aro"), (2.95, 12, .42, (.2, .14), cobre2, "aro2")):
         comp = 2 * (R + larg / 2) * math.tan(math.pi / qtd)
         for i in range(qtd):
             t = TAU * i / qtd
             px, py = cx + R * C(t), cy + R * S(t)
-            d, larg_i = fundos[i % 2], larg - .08 * (i % 2)
-            m.box("anel", f"{pre}{i}", (px - comp / 2, py - larg_i / 2, cz - d), (px + comp / 2, py + larg_i / 2, cz + d), pint,
+            d, w = fundos[i % 2], larg - .06 * (i % 2)
+            m.box("anel", f"{pre}{i}", (px - comp / 2, py - w / 2, cz - d), (px + comp / 2, py + w / 2, cz + d), pint,
                   rot=[0, 0, math.degrees(t) + 90], pivot=[px, py, cz])
     for i, ang in enumerate((90, 180, 0)):
-        t = math.radians(ang)
-        for nome, r, c, w, d in (("haste", 6.0, 2.2, .66, .5), ("no", 6.5, 1.0, 1.3, .36), ("bico", 7.4, .9, .45, .26)):
-            px, py = cx + r * C(t), cy + r * S(t)
-            m.box("anel", f"{nome}{i}", (px - c / 2, py - w / 2, cz - d), (px + c / 2, py + w / 2, cz + d), cobre, rot=[0, 0, ang], pivot=[px, py, cz])
-    for ang in (90, 210, 330):
-        t = math.radians(ang)
-        px, py = cx + 4.3 * C(t), cy + 4.3 * S(t)
-        m.box("anel", f"raio{ang}", (px - .8, py - .19, cz - .12), (px + .8, py + .19, cz + .12), cobre2, rot=[0, 0, ang], pivot=[px, py, cz])
+        barra(f"haste{i}", ang, 4.15, 2.9, .38, .36, cobre)
+        barra(f"no{i}", ang, 5.05, .75, .95, .26, cobre)
+        barra(f"bico{i}", ang, 5.8, .9, .28, .18, cobre2)
 
-    def asas(p, yaw, deita, bate, atraso=0.0):
-        for s, n in ((1, "wingR"), (-1, "wingL")):
-            p[n] = {"r": [0, s * yaw, s * bate]}
-            p[n + "2"] = {"r": [0, 0, s * (deita + atraso)]}
+    def asas(p, aberta, bate=0.0, ponta=0.0, sobe=0.0):
+        """troca as asas fechadas pelas abertas (escala 0 esconde) e bate as abertas."""
+        for sg, lado, n in ((1, "d", "wingR"), (-1, "e", "wingL")):
+            p[n] = {"s": [aberta] * 3, "r": [0, sg * -8, sg * (bate + sobe)]}
+            p[n + "2"] = {"r": [0, 0, sg * ponta]}
+            p["dobrada_" + lado] = {"s": [1 - aberta] * 3}
         return p
 
     def idle(k):
+        # pousada: olha em volta, ajeita as asas e a cauda; o anel gira devagar
         a = TAU * k
-        w = S(a * 4)  # quatro batidas a cada volta do anel
-        p = {"body": {"p": [0, -.7 * w + .4 * S(a), 0], "r": [6, 0, 0]},
-             "head": {"r": [-4 + 3 * S(a * 2), 20 * trecho(k, (0, 0), (.2, 1), (.45, 1), (.6, -1), (.85, -1), (1, 0)), 0]},
-             "tail": {"r": [-8 * w, 0, 0]}, "pata_d": {"r": [-12 - 5 * w, 0, 0]}, "pata_e": {"r": [-8 - 5 * w, 0, 0]},
-             "anel": {"r": [0, 0, -360 * k]}, "vento": {"r": [0, 6 * S(a), 0]}}
-        return asas(p, 66, 72, 30 * w, 10 * C(a * 4))
+        olha = trecho(k, (0, 0), (.12, 0), (.18, 1), (.4, 1), (.46, -1), (.68, -1), (.74, 0))
+        bica = trecho(k, (.78, 0), (.82, 1), (.86, 0), (.9, 1), (.94, 0))
+        p = {"body": {"p": [0, .12 * S(a * 3), 0]}, "head": {"r": [-20 * bica + 2 * S(a * 3), 24 * olha, 6 * olha]},
+             "tail": {"r": [7 * trecho(k, (.5, 0), (.54, 1), (.58, -.5), (.62, 1), (.66, 0)), 0, 0]},
+             "anel": {"r": [0, 0, -360 * k]}}
+        asas(p, 0)
+        mexe = trecho(k, (.56, 0), (.6, 1), (.64, 0), (.68, 1), (.72, 0))
+        for sg, lado in ((1, "d"), (-1, "e")):
+            p["dobrada_" + lado]["r"] = [0, sg * 7 * mexe, sg * 9 * mexe]
+        return p
 
     def move(k):
         a = TAU * k
         w = S(a * 2)
-        p = {"body": {"p": [0, -.8 * w, 0], "r": [-16, 0, 3 * S(a)]}, "head": {"r": [12, 0, 0]},
-             "tail": {"r": [8 - 7 * w, 0, 0]}, "pata_d": {"r": [-55, 0, 0]}, "pata_e": {"r": [-55, 0, 0]},
-             "anel": {"r": [0, 0, -360 * k]}, "vento": {"r": [-10, 0, 0]}}
-        return asas(p, 80, 84, 46 * w, 16 * C(a * 2))
+        p = {"body": {"p": [0, -.7 * w, 0], "r": [-28, 0, 3 * S(a)]}, "head": {"r": [26, 0, 0]},
+             "tail": {"r": [-14 - 7 * w, 0, 0]}, "pata_d": {"r": [-48, 0, 0]}, "pata_e": {"r": [-48, 0, 0]},
+             "anel": {"r": [0, 0, -360 * k]}, "vento": {"r": [18, 0, 0]}}
+        return asas(p, 1, 38 * w, 24 * S(a * 2 - 1.2), 8)
 
     def act(k):
-        e = trecho(k, (0, 0), (.25, -.4), (.5, 1), (.7, 1), (1, 0))
-        p = {"body": {"p": [0, 1.8 * e, -1.5 * max(0, e)], "r": [16 * e, 0, 0]},
-             "head": {"r": [trecho(k, (0, 0), (.3, 24), (.5, -28), (.6, -8), (.7, -26), (1, 0)), 0, 0]},
-             "tail": {"r": [-18 * e, 0, 0]}, "pata_d": {"r": [30 * max(0, e), 0, 0]}, "pata_e": {"r": [30 * max(0, e), 0, 0]},
-             "anel": {"r": [0, 0, -720 * suave(k)], "s": [1 + .18 * max(0, e)] * 3}}
-        return asas(p, 70, 76, 48 * S(k * TAU * 2.5) * (1 - suave((k - .7) / .3)) + 14 * max(0, e))
+        # abre as asas, joga a cabeça para trás e grasna; o anel dispara
+        e = trecho(k, (0, 0), (.25, -.3), (.5, 1), (.75, 1), (1, 0))
+        p = {"body": {"p": [0, 1.2 * e, 0], "r": [8 * e, 0, 0]},
+             "head": {"r": [trecho(k, (0, 0), (.3, -18), (.5, 30), (.6, 10), (.7, 28), (1, 0)), 0, 0]},
+             "tail": {"r": [-10 * e, 0, 0]}, "anel": {"r": [0, 0, -720 * suave(k)], "s": [1 + .18 * max(0, e)] * 3}}
+        # asas abertas do começo ao fim: serve no ar e pousada (a mistura do controlador abre e fecha)
+        return asas(p, 1, 14 * S(k * TAU * 2), 18 * S(k * TAU * 2 - 1), 34 * max(0, e))
 
     def queda(k):
         e = suave(k / .8)
-        p = {"root": {"p": [3 * S(math.pi * e), -9 * e * e, 0]}, "body": {"r": [-25 * e, 40 * S(math.pi * e), 74 * e]},
-             "head": {"r": [-30 * e, 0, 20 * e]}, "tail": {"r": [20 * e, 0, 0]}, "pata_d": {"r": [40 * e, 0, 0]}, "pata_e": {"r": [18 * e, 0, 0]},
-             "anel": {"r": [0, 0, -200 * suave(k)]}, "vento": {"r": [55 * e, 0, 0], "p": [0, -2.5 * e, 1.5 * e]}}
-        return asas(p, 66 - 40 * e, 72 - 30 * e, 40 * S(k * 22) * (1 - e))
+        p = {"root": {"p": [3 * S(math.pi * e), 3.0 * S(math.pi * e) + 2.2 * e, 0]}, "body": {"r": [-20 * e, 30 * S(math.pi * e), 78 * e]},
+             "head": {"r": [-25 * e, 0, 18 * e]}, "tail": {"r": [20 * e, 0, 0]}, "pata_d": {"r": [40 * e, 0, 0]}, "pata_e": {"r": [18 * e, 0, 0]},
+             "anel": {"r": [0, 0, -200 * suave(k)]}, "vento": {"r": [50 * e, 0, 0], "p": [0, -2.0 * e, 1.0 * e]}}
+        return asas(p, 1, 40 * S(k * 22) * (1 - e), 0, -20 * e)
 
-    clipe(m, "idle", 3.0, "loop", idle)
+    desencosta(m)
+    clipe(m, "idle", 6.0, "loop", idle)
     clipe(m, "move", 1.0, "loop", move)
     clipe(m, "act", .75, "hold", act)
     clipe(m, "queda", .875, "hold", queda)
-    return encolhe(m, .82)
+    return m
 
 
 # ================================================================ Servo de ossos (chama no lugar do crânio)
@@ -831,6 +1017,8 @@ MODELOS = (lobo, lume, vigia, gralha, servo)
 
 def main():
     for fn in MODELOS:
+        # a Cria usa 3 px por unidade (estrelas pequenas) e precisa de um atlas maior
+        K.SIZE = D.SIZE = 512 if fn is lobo else 256
         K.write(fn(), CLIPES)
 
 
