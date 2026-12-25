@@ -12,7 +12,7 @@ export const SINAIS = [
 export type Sinal = (typeof SINAIS)[number];
 
 export const SINAL_DE: Record<string, Sinal> = {
-  labareda: "fogo", muralha_chamas: "fogo", brasa: "fogo", meteoro: "fogo",
+  labareda: "fogo", muralha_chamas: "fogo", brasa: "fogo", meteoro: "fogo", fogo_fatuo: "fogo",
   lanca_gelo: "gelo", prisao_gelo: "gelo", trilha_gelo: "gelo",
   raio_saltador: "raio", lanca_raios: "raio", tempestade: "raio",
   rajada_fogo: "fogo", jato_glacial: "gelo", corrente_raios: "raio", mare: "agua",

@@ -168,10 +168,10 @@ async function run() {
         await clica(30);
         check("centelha: funciona com selo", perdeu(s0) > 0, `${perdeu(s0)}`);
         await pronto("fogo", "fendas:selo_sagrado");
-        await fixa(s0);
-        const h0 = T.vida(s0.e);
+        const s1 = await poeAlvo(0, 10); // pronto() limpou o anterior
+        await fixa(s1);
         await clica(30);
-        check("os de elemento seguem pedindo cajado ou varinha", T.vida(s0.e) === h0);
+        check("os de elemento seguem pedindo cajado ou varinha", perdeu(s1) === 0, `${perdeu(s1)}`);
         await pronto("arcano");
         const p1 = await poeAlvo(0, 2);
         const p2 = await poeAlvo(-1.5, -1.5);

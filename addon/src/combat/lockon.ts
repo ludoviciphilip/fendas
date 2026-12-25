@@ -327,6 +327,42 @@ export function botaoMira(p: Player) {
   // espera para saber se vem o segundo toque; sem ele, é troca de alvo
   system.runTimeout(() => p.isValid && apertou.get(p.id) === t && trocaPeloToque(p), 11);
 }
+/**
+ * Troca pelo olhar (0.15.20). Na câmera clássica (e na de ação solta) nada prende a visão: quem vira para outro inimigo e
+ * fica nele por um instante passa a mira. Com a câmera presa, quem lê o mouse é camera_acao.ts.
+ */
+export const OLHAR = { dentro: 9, fora: 12, melhor: 6, ticks: 4, espera: 8 };
+export const cameraPresa = { de: (_p: Player): boolean => false };
+const olhando = new Map<string, { id: string; n: number; livre: number }>();
+/** graus entre a mira e o corpo do inimigo: 0 com a mira em cima dele, por maior ou mais perto que esteja */
+function foraDaMira(p: Player, e: Entity): number {
+  const a = anglesTo(p, aimPoint(e)), r = p.getRotation(), o = p.getHeadLocation();
+  const longe = Math.max(0.8, Math.hypot(e.location.x - o.x, e.location.z - o.z));
+  const alto = Math.max(0.6, e.getHeadLocation().y - e.location.y + 0.3) / 2;
+  const graus = (x: number) => (Math.atan2(x, longe) * 180) / Math.PI;
+  return Math.hypot(Math.max(0, Math.abs(wrap(a.yaw - r.y)) - graus(0.5)), Math.max(0, Math.abs(a.pitch - r.x) - graus(alto)));
+}
+function trocaPeloOlhar(p: Player, atual: Entity) {
+  const o = olhando.get(p.id) ?? { id: "", n: 0, livre: 0 };
+  olhando.set(p.id, o);
+  if (cameraPresa.de(p) || system.currentTick < o.livre) return void (o.n = 0);
+  const nele = foraDaMira(p, atual);
+  if (nele < OLHAR.fora) return void (o.n = 0);
+  let melhor: Entity | undefined;
+  let nota = OLHAR.dentro;
+  for (const e of p.dimension.getEntities({ location: p.location, maxDistance: LOCK_CFG.range })) {
+    if (e.id === p.id || e.id === atual.id || !trocavel(p, e) || !living(e)) continue;
+    const g = foraDaMira(p, e);
+    if (g < nota && g < nele - OLHAR.melhor && aVista(p, e)) (nota = g), (melhor = e);
+  }
+  if (!melhor) return void (o.n = 0);
+  o.n = o.id === melhor.id ? o.n + 1 : 1;
+  o.id = melhor.id;
+  if (o.n < OLHAR.ticks) return;
+  o.n = 0;
+  o.livre = system.currentTick + OLHAR.espera;
+  prende(p, melhor);
+}
 function ouveBotao() {
   world.afterEvents.playerHotbarSelectedSlotChange.subscribe((ev) => {
     const p = ev.player, n = p.getDynamicProperty(SLOT_KEY);
@@ -407,9 +443,12 @@ export function startLockOn() {
         continue;
       }
       if (system.currentTick % 2 === 0) marker(p, e);
+      try {
+        trocaPeloOlhar(p, e);
+      } catch {}
     }
   }, 1);
   world.afterEvents.playerLeave.subscribe((ev) => {
-    for (const m of [locks, taps, toque, limpos, cancelou, apertou, passados] as Map<string, unknown>[]) m.delete(ev.playerId);
+    for (const m of [locks, taps, olhando, toque, limpos, cancelou, apertou, passados] as Map<string, unknown>[]) m.delete(ev.playerId);
   });
 }

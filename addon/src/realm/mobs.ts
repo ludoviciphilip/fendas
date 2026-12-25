@@ -117,6 +117,14 @@ export const MOBS: Record<string, MobKind> = {
 for (const [id, d] of Object.entries(DISSIDENTES))
   MOBS[id] = { name: d.name, type: d.type, hpmul: 1, dmgmul: 1, postmax: Math.round(30 + d.vida * 2), xp: d.xp, drops: [["fendas:pena_celeste", d.vida >= 50 ? 0.8 : 0.25, 1, d.vida >= 50 ? 3 : 1]] };
 
+/** ⚖ Penas Celestes no mundo comum (0.15.20): sem isto, só os dissidentes soltavam e a loja ficava travada até o Arquipélago */
+const PENAS_DO_MUNDO: Record<string, [number, number, number]> = {
+  bandido_raso: [0.35, 1, 1], bandido_arqueiro: [0.35, 1, 1], cultista_iniciado: [0.35, 1, 1], fanatico_adaga: [0.4, 1, 1],
+  alcateia_sombra: [0.3, 1, 1], verme_dunas: [0.5, 1, 2], urso_musgo: [0.8, 1, 3], aranha_mata: [0.2, 1, 1],
+  capitao_bandido: [1, 8, 12], cleriga_corrompida: [1, 8, 12], guardiao_gelo: [1, 10, 14], devorador_selva: [1, 10, 14], rei_sitiado: [1, 16, 22],
+};
+for (const [id, [ch, de, ate]] of Object.entries(PENAS_DO_MUNDO)) (MOBS[id].drops ??= []).push(["fendas:pena_celeste", ch, de, ate]);
+
 export const XP_DEFAULT_MONSTER = 8;
 
 // --------------- Nomeados (Nemesis) ---------------

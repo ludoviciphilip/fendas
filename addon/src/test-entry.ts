@@ -69,6 +69,7 @@ import "./test/sim_maestria";
 import "./test/sim_combinadas";
 import "./test/sim_duelo";
 import "./test/sim_artefatos";
+import "./test/sim_inicio";
 import "./test/sim_lua_viuva";
 import "./test/sim_realidade";
 import "./test/sim_luzsombra";
