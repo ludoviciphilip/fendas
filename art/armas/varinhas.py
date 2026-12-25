@@ -223,8 +223,26 @@ def lua():
               "...caammaaa..",
               "....aaaaaa...",
               "......aaa....")
+    # a espessura cai do meio do arco (embaixo, à esquerda) para as duas pontas: 1,8 -> .7
+    fundo = {"0": 1.8, "1": 1.25, "2": .7}
+
+    def zona(i, j):
+        x, y = i - 6, 6 - j
+        d = abs((math.degrees(math.atan2(y, x)) - 232 + 180) % 360 - 180)      # graus a partir do meio
+        z = 0 if d < 55 else 1 if d < 100 else 2
+        return str(max(z, {11: 1, 12: 2}.get(j, 0)))      # a barriga também afina: de lado vira lente, não bloco
+    G2, leg = [], {}
+    for j, l in enumerate(linhas):
+        s2 = ""
+        for i, q in enumerate(l):
+            if q == ".": s2 += "."; continue
+            z = zona(i, j)
+            k = "abcdef"["acm".index(q.replace("m", "a")) * 3 + int(z)]
+            leg[k] = ("lu_borda" if q == "c" else "lu_lua", 0, fundo[z])
+            s2 += k
+        G2.append(s2)
     n = len(C)
-    C += chapa(linhas, {"a": ("lu_lua", 0, 1.3), "c": ("lu_borda", 0, 1.3), "m": ("lu_lua", 0, 1.9)}, cx - W * p / 2, cy + W * p / 2, p)
+    C += chapa(G2, leg, cx - W * p / 2, cy + W * p / 2, p)
     for c in C[n:]: c["grade"] = (linhas, cx - W * p / 2, cy + W * p / 2, p)
     # pérola: três caixas cruzadas (redonda de qualquer lado), sem tocar na lua
     x, y = PEROLA
@@ -391,7 +409,14 @@ def pinta(m, w, h_, face):
         if h_ >= 3: a[-1, :] = 0
         if w >= 6: a[:, -1] = 0
         if h_ >= 5 and desenho == "metal": a[0, :] = 3
-    if desenho == "chapado" and face in ("east", "west", "down"): a = np.minimum(a, 1)
+    if desenho == "chapado" and face not in ("north", "south"):
+        a[:] = 2
+        if face in ("east", "west"):
+            a[:, w // 2] = 3
+            if w >= 4: a[:, 0] = 0; a[:, -1] = 0
+        else:
+            a[h_ // 2, :] = 3
+            if h_ >= 4: a[0, :] = 0; a[-1, :] = 0
     k = {"north": 1.0, "south": .95, "east": .86, "west": .86, "up": 1.12, "down": .7}[face]
     if luz: k = {"up": 1.05, "down": .85, "east": .94, "west": .94}.get(face, 1.0)
     rgb = np.clip(np.array(cores, float)[a] * k, 0, 255).astype(np.uint8)
