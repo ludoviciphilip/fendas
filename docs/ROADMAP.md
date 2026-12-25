@@ -322,9 +322,9 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.18 | Vassouras mais cedo: Remendada na bancada desde o nível 1, as outras no nível 8 |
 | 0.15.19 | Centelha do Aprendiz: artefato de quem começa, no kit das origens de magia |
 | 0.15.20 | Começo de jogo: Bruxo com Maldição em área e Fogos-Fátuos, penas no mundo comum, mira pelo olhar na câmera clássica |
-| 0.15.21 | Rainha da Lua Cheia em dois modos: Lua Radiante e Lua de Sangue |
-| 0.15.22 | Bardos: classe, instrumentos, músicas, dano de Tempestade e roupas |
-| 0.15.23 | Academia de magia, e onde se aprende cada magia: poucas no Mercador, a maioria na Academia (divisão em MAGIA.md) |
+| 0.15.21 | Academia de magia, e onde se aprende cada magia: poucas no Mercador, a maioria na Academia (divisão em MAGIA.md) |
+| 0.15.22 | Rainha da Lua Cheia em dois modos: Lua Radiante e Lua de Sangue |
+| 0.15.23 | Bardos: classe, instrumentos, músicas, dano de Tempestade e roupas |
 | 0.15.24 | Abadia alagada (a Academia 3 virou estrutura própria; nome provisório) |
 | 0.15.25 | Casas de bruxa e coven |
 | 0.15.26 | Casa alquímica, laboratório em ruínas e círculo druida |
