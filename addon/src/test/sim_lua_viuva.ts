@@ -6,7 +6,7 @@ import { getRT } from "../combat/state";
 import { definePvp } from "../combat/pvp";
 import { getData } from "../core/data";
 import { dealDamage, health, living, log } from "../core/util";
-import { conjuracaoDe, conjurandoQual, estaConjurando } from "../magia/conjuracao";
+import { conjuracaoDe, conjuracaoTeste, conjurandoQual, estaConjurando } from "../magia/conjuracao";
 import { LUA, PROP, encerraLua, luaTeste, sobALua, ativaLua } from "../magia/lua_viuva";
 import { PECAS, atualiza, itemDe } from "../realm/armaduras";
 import { palco, wait } from "./sim_poderes_shadar";
@@ -94,9 +94,11 @@ async function run() {
       await wait(10);
       check("canta com a lua", conjurandoQual(p) === LUA.id && p.getProperty(PROP) === 1, `${conjurandoQual(p)} ${p.getProperty(PROP)}`);
       let mana = getRT(p).mp;
-      T.cura();
+      T.cura(); // de propósito no mesmo tick: a cura não pode esconder o golpe
+      conjuracaoTeste.diz = true;
       dealDamage(p, 6, inimigo, "entityAttack");
       await wait(8);
+      conjuracaoTeste.diz = false;
       check("golpe cancela", !estaConjurando(p) && !sobALua(p) && p.getProperty(PROP) === 0);
       await wait(canto());
       check("cancelada não cobra mana nem acende", getRT(p).mp === mana && !sobALua(p), `${mana} -> ${getRT(p).mp}`);
