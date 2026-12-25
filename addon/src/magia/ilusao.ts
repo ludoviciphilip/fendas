@@ -13,6 +13,7 @@ import { forte } from "./estados";
 import { cone, reserva } from "./formas";
 import { freios } from "./freios";
 import { junto, leva } from "./vfx_segue";
+import { efeitoHostil } from "../combat/pvp";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const LILAS: RGBA = [0.72, 0.6, 0.95, 0.9];
@@ -191,6 +192,7 @@ export const PAVOR_DURA = 80;
 export const PAVOR_HESITA = 30;
 function apavora(p: Player, e: Entity) {
   if (!living(e) || chefe(e)) return;
+  if (e.typeId === "minecraft:player") return efeitoHostil(e, "slowness", PAVOR_HESITA, { amplifier: 2, showParticles: false });
   const foge = !forte(e);
   const dura = foge ? PAVOR_DURA : PAVOR_HESITA;
   iludidos.delete(e.id);

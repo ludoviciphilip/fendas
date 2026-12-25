@@ -266,7 +266,7 @@ function explode(p: Player, e: Entity, q: number) {
   // espera o golpe pesado assentar: o jogo engole dois danos no mesmo meio segundo
   system.runTimeout(() => {
     if (!alive(p)) return;
-    for (const o of enemiesNear(dim, c, 4)) if (living(o) && dealDamage(o, q * 0.7, p, "magic", "fogo") && living(o)) addPostureExt(o, 20);
+    for (const o of enemiesNear(dim, c, 4, p)) if (living(o) && dealDamage(o, q * 0.7, p, "magic", "fogo") && living(o)) addPostureExt(o, 20);
   }, 10);
 }
 

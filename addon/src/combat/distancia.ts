@@ -261,7 +261,7 @@ export function dispara(p: Player, id: string): boolean {
   const boca = add(olho, { x: dir.x * 1.3 - dir.z * 0.25, y: dir.y * 1.3 - 0.22, z: dir.z * 1.3 + dir.x * 0.25 });
   let fim = L;
   if (T.cone) {
-    for (const e of enemiesNear(dim, p.location, T.alcance!)) {
+    for (const e of enemiesNear(dim, p.location, T.alcance!, p)) {
       const v = sub(meio(e), olho);
       const l = Math.hypot(v.x, v.y, v.z) || 1;
       if (l > 1.5 && (v.x * dir.x + v.y * dir.y + v.z * dir.z) / l < T.cone) continue;
@@ -277,7 +277,7 @@ export function dispara(p: Player, id: string): boolean {
     vfx(dim, "onda_aco", boca, dir, { tam: 0.55 });
   } else {
     const dist = (e: Entity) => Math.hypot(e.location.x - olho.x, e.location.z - olho.z);
-    let alvos = enemiesAlong(dim, olho, dir, L, 0.55).sort((a, b) => dist(a) - dist(b));
+    let alvos = enemiesAlong(dim, olho, dir, L, 0.55, p).sort((a, b) => dist(a) - dist(b));
     if (!T.atravessa) alvos = alvos.slice(0, 1);
     if (alvos.length && !T.atravessa) fim = Math.min(L, dist(alvos[0]));
     const ponta = add(olho, mul(dir, fim));

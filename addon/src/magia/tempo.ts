@@ -35,8 +35,8 @@ export const LENTO_RAIO = 4.5;
 const atrasados = new Map<string, number>();
 freios.devagar = (e) => now() < (atrasados.get(e.id) ?? 0);
 
-function atrasa(dim: Dimension, c: Vector3) {
-  for (const e of enemiesNear(dim, c, LENTO_RAIO)) {
+function atrasa(dim: Dimension, c: Vector3, dono: Player) {
+  for (const e of enemiesNear(dim, c, LENTO_RAIO, dono)) {
     if (!living(e)) continue;
     // efeito curto e renovado: quem sai da área volta ao normal logo
     e.addEffect("slowness", 15, { amplifier: chefe(e) ? 0 : forte(e) ? 1 : 3, showParticles: false });
@@ -83,7 +83,7 @@ def({
         }
         if (t % 30 === 0) sound(dim, "note.hat", q, 0.7, 0.6);
       },
-      aoPasso: (q) => atrasa(dim, q),
+      aoPasso: (q) => atrasa(dim, q, p),
     });
     if (!ok) return false;
     sound(dim, "mob.warden.sonic_charge", c, 0.3, 0.5);

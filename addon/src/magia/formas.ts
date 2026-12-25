@@ -190,7 +190,7 @@ export function cone(p: Player, g: Golpe, o: { alcance: number; abertura: number
   return mantem(p, dim, passos + 1, 1, (t) => {
     const frente = Math.min(o.alcance, (t + 1) * vel);
     o.frente(de, dir, frente, o.abertura);
-    for (const e of enemiesNear(dim, de, frente + 1)) {
+    for (const e of enemiesNear(dim, de, frente + 1, p)) {
       if (pegos.has(e.id)) continue;
       const q = sub(up(e.location, 0.9), de);
       const l = Math.hypot(q.x, q.y, q.z) || 1;
@@ -220,7 +220,7 @@ export function area(p: Player, g: Golpe, o: { centro: Vector3; raio: number; av
     }
     o.visual(c, t - o.aviso);
     o.aoPasso?.(c);
-    for (const e of enemiesNear(dim, c, o.raio)) {
+    for (const e of enemiesNear(dim, c, o.raio, p)) {
       if (now() < (feito.get(e.id) ?? 0)) continue;
       feito.set(e.id, now() + 20);
       toca(p, e, g, c);
@@ -239,7 +239,7 @@ export function muralha(p: Player, g: Golpe, o: { centro: Vector3; frente: Vecto
   const feito = new Map<string, number>();
   return mantem(p, dim, o.dura, 2, (t) => {
     o.visual(pontos, t);
-    for (const e of enemiesNear(dim, c, o.largura / 2 + 2)) {
+    for (const e of enemiesNear(dim, c, o.largura / 2 + 2, p)) {
       const q = sub(e.location, c);
       const aoLongo = q.x * lado.x + q.z * lado.z;
       const atraves = q.x * f.x + q.z * f.z;
@@ -267,7 +267,7 @@ export function aura(p: Player, g: Golpe, o: { portador?: Entity; raio: number; 
       o.visual(portador.location, t);
       o.aoPasso?.(portador);
       if (o.raio <= 0) return;
-      for (const e of enemiesNear(dim, portador.location, o.raio)) {
+      for (const e of enemiesNear(dim, portador.location, o.raio, p)) {
         if (now() < (feito.get(e.id) ?? 0)) continue;
         feito.set(e.id, now() + 20);
         toca(p, e, g, portador.location);

@@ -162,7 +162,7 @@ def({
         const d = t * SUDARIO_VEL;
         onde = add(de, mul(dir, d));
         move(veu, onde);
-        for (const e of enemiesNear(dim, onde, 4.5)) {
+        for (const e of enemiesNear(dim, onde, 4.5, p)) {
           if (pegos.has(e.id)) continue;
           const x = e.location.x - onde.x,
             z = e.location.z - onde.z;
@@ -368,7 +368,7 @@ def({
     const pegos = new Set<string>();
     const ok = pulso(p, Math.ceil(LAMENTO_RAIO / LAMENTO_VEL) + 1, 1, (t) => {
       const r = Math.min(LAMENTO_RAIO, (t + 1) * LAMENTO_VEL);
-      for (const e of enemiesNear(dim, c, r + 0.4)) {
+      for (const e of enemiesNear(dim, c, r + 0.4, p)) {
         if (pegos.has(e.id) || !alcanca(dim, up(c, 1.4), e)) continue;
         pegos.add(e.id);
         // a postura dos comuns vai de 30 a mais de 200: o pranto pesa o que cada um aguenta

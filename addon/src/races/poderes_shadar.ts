@@ -11,6 +11,7 @@ import { Vfx, vfx } from "../core/vfx";
 import { ehForte } from "../realm/faixas";
 import { nevoaTeste, contem } from "../boss/nevoa";
 import { poder, poderesDe } from "./poderes";
+import { PVP, efeitoHostil } from "../combat/pvp";
 
 export const PRATA: RGBA = [0.86, 0.88, 0.94, 1];
 export const CINZA: RGBA = [0.45, 0.43, 0.52, 0.85];
@@ -104,7 +105,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   const alvo = ev.hurtEntity;
   if (alvo.typeId !== "minecraft:player" || ev.damage <= 0) return;
   const quem = ev.damageSource.damagingEntity;
-  if (!quem || quem.typeId === "minecraft:player") return; // queda, fogo e amigos não contam
+  if (!quem || quem.id === alvo.id) return; // queda e fogo não contam
   const t = now();
   const l = (feridas.get(alvo.id) ?? []).filter((f) => t - f.t <= MEMORIA);
   l.push({ t, d: ev.damage });
@@ -132,7 +133,7 @@ function estoura(id: string, d: Duplo) {
     fx(d.dim, "fendas:burst", meio, { color: PRATA, count: 30, speed: 5, size: 0.1 });
     fx(d.dim, "fendas:smoke", meio, { color: CINZA, count: 14, radius: 0.8, size: 0.6 });
     sound(d.dim, "random.glass", d.pos, 0.8, 0.6);
-    for (const e of enemiesNear(d.dim, d.pos, 3.5)) {
+    for (const e of enemiesNear(d.dim, d.pos, 3.5, dono)) {
       if (cruzaNevoa(d.dim, d.pos, e.location)) continue;
       dealDamage(e, d.dano, dono, "magic", "trevas");
       if (chefe(e)) e.addEffect("slowness", 30, { amplifier: 0, showParticles: false });
@@ -224,6 +225,10 @@ poder({
       msg(p, "§7Ele é grande demais: a costura só o atrasa.");
       return true;
     }
+    if (t.typeId === "minecraft:player") {
+      efeitoHostil(t, "slowness", PVP.controle, { amplifier: 250, showParticles: false });
+      return true;
+    }
     descostura(t.id);
     const ticks = ehForte(t) ? 40 : 80;
     const ponto = chao(dim, t.location);
@@ -296,7 +301,7 @@ poder({
     fx(dim, "fendas:ring", up(c, 0.3), { color: VIOLETA, radius: 8, count: 56, size: 0.25 });
     sound(dim, "mob.wither.spawn", c, 0.35, 1.5);
     sound(dim, "block.bell.hit", c, 1, 0.5);
-    for (const e of enemiesNear(dim, c, 8)) {
+    for (const e of enemiesNear(dim, c, 8, p)) {
       if (cruzaNevoa(dim, c, e.location)) continue;
       const meio = up(e.location, 1);
       dealDamage(e, chefe(e) ? Math.min(30, divida) : Math.min(60, divida * 2), p, "magic", "trevas");

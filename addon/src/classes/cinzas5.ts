@@ -19,6 +19,7 @@ import { getData } from "../core/data";
 import { flash } from "../core/light";
 import { RGBA, distXZ, enemiesNear, fx, health, living, mul, msg, norm, now, sound, sub, up } from "../core/util";
 import { Vfx, vfx } from "../core/vfx";
+import { podeFerir } from "../combat/pvp";
 
 const ACO: RGBA = [0.85, 0.92, 0.95, 1];
 const SANGUE: RGBA = [1, 0.28, 0.24, 1];
@@ -120,7 +121,7 @@ def({
         depois(p, k, () => {
           // o passo é mais rápido que um corpo: confere o trecho inteiro entre um tick e outro
           const v = sub(p.location, ant);
-          for (const f of [0.33, 0.66, 1]) for (const e of enemiesNear(dim, em(ant, v.x * f, 0, v.z * f), 1.9)) pegos.add(e);
+          for (const f of [0.33, 0.66, 1]) for (const e of enemiesNear(dim, em(ant, v.x * f, 0, v.z * f), 1.9, p)) pegos.add(e);
           ant = { ...p.location };
           // o chão freia: o impulso se renova até completar os 8 blocos
           const falta = 8 - distXZ(ant, de);
@@ -173,7 +174,7 @@ def({
           const a = i * 2.4, r = 0.4 + (i % 3) * 0.7;
           vfx(dim, i % 3 ? "risco_flor" : "risco_aco", em(c, Math.cos(a) * r, 0.7 + (i % 4) * 0.35, Math.sin(a) * r), lado(), { rola: acaso(), tam: 1.2 + (i % 2) * 0.35 });
           sound(dim, "item.trident.hit", c, 0.45, 1.4 + (i % 5) * 0.12);
-          for (const e of enemiesNear(dim, c, 3.1)) {
+          for (const e of enemiesNear(dim, c, 3.1, p)) {
             if (!bate(e, d, 3)) continue;
             fx(dim, "fendas:burst", peito(e), { color: FLOR, count: 5, speed: 4, size: 0.07 });
             system.run(() => {
@@ -190,7 +191,7 @@ def({
         vfx(dim, "petalas", up(c, 1), { x: dir.z, y: 0, z: -dir.x }, { tam: 0.9 });
         flash(dim, up(c, 1), 13, 4);
         depois(p, 5, () => {
-          for (const e of enemiesNear(dim, c, 3.3)) if (bate(e, d * 4, 20)) jorro(e, FLOR, 24);
+          for (const e of enemiesNear(dim, c, 3.3, p)) if (bate(e, d * 4, 20)) jorro(e, FLOR, 24);
           sound(dim, "block.amethyst_block.chime", c, 1, 1.2);
         });
       });
@@ -345,7 +346,7 @@ def({
 // ======================= Corta-Flechas =======================
 function devolve(p: Player, d: number, pos: Vector3, dono?: Entity) {
   const dim = p.dimension;
-  const alvo = dono && living(dono) && dono.typeId !== "minecraft:player" ? dono : rumo(p).alvo;
+  const alvo = dono && living(dono) && (dono.typeId !== "minecraft:player" || podeFerir(p, dono)) ? dono : rumo(p).alvo;
   const v = alvo ? norm(sub(peito(alvo), pos)) : rumo(p).dir;
   vfx(dim, "risco_aco", pos, v, { rola: acaso(), tam: 0.55 });
   fx(dim, "fendas:burst", pos, { color: BRANCO, count: 12, speed: 6, size: 0.07 });
@@ -378,7 +379,7 @@ def({
           const tiro = e.getComponent("minecraft:projectile");
           if (!tiro || e.typeId === "minecraft:fishing_hook") continue;
           const dono = tiro.owner;
-          if (dono?.typeId === "minecraft:player") continue; // flecha de amigo passa
+          if (dono?.typeId === "minecraft:player" && !podeFerir(dono, p)) continue; // flecha de amigo passa
           const q = { ...e.location };
           const vel = e.getVelocity();
           if (Math.hypot(vel.x, vel.y, vel.z) < 0.15) continue; // cravada no chão

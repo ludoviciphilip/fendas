@@ -434,6 +434,9 @@ function roomOf(e: Expedition, loc: Vector3): Room | undefined {
   return r;
 }
 
+/** os dois dentro da mesma expedição (pausa do PvP) */
+export const mesmaExpedicao = (a: Player, b: Player) => a.dimension.id === DIM_EXP && b.dimension.id === DIM_EXP && !!expOf(a) && expOf(a) === expOf(b);
+
 function expOf(p: Player): Expedition | undefined {
   for (const e of exps.values()) if (e.party.includes(p.id)) return e;
   // jogador entrou depois (ex.: reconexão) — acha pela posição

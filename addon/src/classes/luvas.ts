@@ -31,7 +31,7 @@ const direita = (d: Vector3): Vector3 => ({ x: -d.z, y: 0, z: d.x });
 /** chefes não sobem, não são agarrados nem empurrados */
 const pesado = (e: Entity) => {
   try {
-    return ["fendas_boss", "fendas_miniboss", "boss"].some((f) => e.matches({ families: [f] }));
+    return e.typeId === "minecraft:player" || ["fendas_boss", "fendas_miniboss", "boss"].some((f) => e.matches({ families: [f] }));
   } catch {
     return true;
   }
@@ -92,7 +92,7 @@ hurtHooks.push((ev) => {
     const s = ossos.get(p.id);
     if (!s || t >= s.ate) return;
     ev.damage *= 0.8;
-    if (!quem || quem.typeId === "minecraft:player") return;
+    if (!quem || quem.id === alvo.id) return;
     // nada tira o lutador do lugar: o empurrão chega um tick depois do dano
     system.run(() => {
       para(p);
@@ -249,7 +249,7 @@ function ondaDePedra(p: Player, de: Vector3, dir: Vector3, d: number, ultima: bo
       fx(dim, "fendas:shards", up(q, 0.3), { color: k % 4 === 1 ? TERRA : PEDRA, count: 8, speed: 5, size: 0.15, radius: 0.8 });
       if (k % 4 === 3) sound(dim, "dig.gravel", q, 0.9, 0.6);
     }
-    for (const e of enemiesNear(dim, q, 3)) {
+    for (const e of enemiesNear(dim, q, 3, p)) {
       if (bateu.has(e.id)) continue;
       const v = sub(e.location, de), ao = v.x * dir.x + v.z * dir.z, lado = Math.abs(v.x * s.x + v.z * s.z);
       if (ao > dist + 0.5 || ao < dist - 1.5 || lado > 1.7 || Math.abs(e.location.y - q.y) > 2) continue;
@@ -335,7 +335,7 @@ function arremessa(p: Player, e: Entity, dir: Vector3, d: number) {
       const f = (q: Vector3) => `${q.x.toFixed(1)},${q.y.toFixed(1)},${q.z.toFixed(1)}`;
       log("queda: corpo", f(e.location), "chão", f(c), "já batidos", bateu.size, "| perto:", enemiesNear(dim, c, 6).map((o) => `${o.id === e.id ? "ELE" : bateu.has(o.id) ? "batido" : "outro"} ${f(o.location)} vida ${o.getComponent("minecraft:health")?.currentValue.toFixed(1)}`).join(" ; "));
     }
-    for (const o of enemiesNear(dim, c, 3)) if (!bateu.has(o.id)) atinge(o);
+    for (const o of enemiesNear(dim, c, 3, p)) if (!bateu.has(o.id)) atinge(o);
     if (fere(p, e, d, 40)) jorro(e, ACO, 20);
   };
   /** fim do voo: despenca, e o impacto só conta no chão */
@@ -351,7 +351,7 @@ function arremessa(p: Player, e: Entity, dir: Vector3, d: number) {
     const w = sub(e.location, ant), antes = ant;
     for (const f of [0, 0.5, 1]) {
       const q = em(antes, w.x * f, w.y * f, w.z * f);
-      for (const o of enemiesNear(dim, q, 3.5)) if (!bateu.has(o.id) && distXZ(o.location, q) < 1.7 && q.y - o.location.y < 2.6 && o.location.y - q.y < 1.6) atinge(o);
+      for (const o of enemiesNear(dim, q, 3.5, p)) if (!bateu.has(o.id) && distXZ(o.location, q) < 1.7 && q.y - o.location.y < 2.6 && o.location.y - q.y < 1.6) atinge(o);
     }
     ant = { ...e.location };
     const parede = k > 1 && tapado(e, up(e.location, 0.6), em(e.location, dir.x * 1.4, 0.6, dir.z * 1.4));

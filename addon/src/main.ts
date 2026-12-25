@@ -69,7 +69,7 @@ import { startMobs } from "./realm/mobs";
 import { startFaixas } from "./realm/faixas";
 import { ALTAR_POS, BOARD_POS, SHOP_POS, goArq, goHome, reskinArchipelago, startLairs, startRealm } from "./realm/arquipelago";
 import { isBellAt, startBoss, summonZefira } from "./boss/zefira";
-import { startExpeditions } from "./dungeon/expedicao";
+import { mesmaExpedicao, startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
 import { NOMADE_TIPOS, invocaNomade, startNomades } from "./quests/nomades";
@@ -94,7 +94,7 @@ import "./races/poderes_feerico";
 import "./races/poderes_ventano";
 import "./races/poderes_forjado";
 import "./races/poderes_herdeiro";
-import { arena, avisaCorpo, criador } from "./ui/criador";
+import { arena, avisaCorpo, criador, criadorTeste } from "./ui/criador";
 import { contem, nevoaTeste } from "./boss/nevoa";
 import "./magia/realidade"; // depois dos povos (usa poderes_shadar)
 import { magiasDeTeste } from "./magia/kit_teste";
@@ -107,6 +107,7 @@ import { ARTEFATOS, makeArtefato } from "./magia/artefatos_dados";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
+import { definePvp, podeFerir, pvpGanchos } from "./combat/pvp";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -203,6 +204,20 @@ system.beforeEvents.startup.subscribe((ev) => {
   cr.registerCommand(
     { name: "fendas:raca", description: "Troca de povo de graça (admin, teste)", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
     (origin) => asPlayer(origin, (p) => void adminRaceMenu(p))
+  );
+  cr.registerCommand(
+    {
+      name: "fendas:pvp",
+      description: "Liga ou desliga o seu PvP (ferir e ser ferido por jogadores)",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+      optionalParameters: [{ name: "estado", type: CustomCommandParamType.String }],
+    },
+    (origin, estado?: string) => {
+      const q = estado?.toLowerCase();
+      if (q !== undefined && q !== "liga" && q !== "desliga") return { status: CustomCommandStatus.Failure, message: "Use /fendas:pvp, /fendas:pvp liga ou /fendas:pvp desliga." };
+      return asPlayer(origin, (p) => void definePvp(p, q === undefined ? undefined : q === "liga"));
+    }
   );
   cr.registerCommand(
     { name: "fendas:cameratrava", description: "Câmera presa no alvo travado (liga e desliga)", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
@@ -934,6 +949,9 @@ function start() {
   startStructureSystems();
   ferreiro.aparencia = (p) => criador(p, false);
   arena.trancada = (p) => isOverworld(p.dimension) && [...nevoaTeste.arenas.values()].some((a) => a.fechada && (a.dentro.has(p.id) || contem(a.forma, p.location)));
+  pvpGanchos.criando = (p) => criadorTeste.sessoes.has(p.id) || !getData(p).race;
+  pvpGanchos.arena = (p) => isOverworld(p.dimension) && [...nevoaTeste.arenas.values()].some((a) => a.fechada && (a.dentro.has(p.id) || contem(a.forma, p.location)));
+  pvpGanchos.mesmaExpedicao = mesmaExpedicao;
   arenaTempo.cruza = (dim, a, b) => isOverworld(dim) && [...nevoaTeste.arenas.values()].some((x) => x.fechada && contem(x.forma, a) !== contem(x.forma, b));
   startPistasMundo();
   startSonhos();
@@ -1004,7 +1022,7 @@ function start() {
     const src = ev.source;
     if (src?.typeId !== "minecraft:player") return;
     const target = ev.getEntityHit()?.entity;
-    if (!alive(target)) return;
+    if (!alive(target) || (target.typeId === "minecraft:player" && !podeFerir(src, target))) return;
     try {
       const bow = (src as Player).getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
       if (!bow?.getLore().some((l) => l.includes("fendas:arco"))) return;

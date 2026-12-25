@@ -1,3 +1,4 @@
+import { definePvp, pvpLigado } from "../combat/pvp";
 import { ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
@@ -746,6 +747,7 @@ async function optionsMenu(p: Player): Promise<void> {
       [`Esquiva: §e${d.dodge === "sj" ? "Agachar + Pular" : "Agachar 2x rápido"}`, () => (d.dodge = d.dodge === "sj" ? "dd" : "sj")],
       [`Câmera: §e${CAMERA_LABEL[cam]}`, () => setCameraMode(p, CAM_MODES[(CAM_MODES.indexOf(cam) + 1) % CAM_MODES.length])],
       [`Câmera presa no alvo: ${lig(cameraTrava(p))}`, () => setCameraTrava(p, !cameraTrava(p))],
+      [`PvP entre jogadores: ${lig(pvpLigado(p))}`, () => void definePvp(p)],
       [`HUD do Fendas: ${lig(d.hud)}`, () => (d.hud = !d.hud)],
       [`Tremor e impacto: ${lig(feelEnabled(p))}`, () => setFeelEnabled(p, !feelEnabled(p))],
       [`Animações de combate: ${lig(isAnimEnabled(p))}`, () => setAnimEnabled(p, !isAnimEnabled(p))],
