@@ -215,6 +215,11 @@ export function spawnMob(dim: Dimension, kind: string, loc: Vector3, extra?: { h
   let e: Entity;
   try {
     e = dim.spawnEntity(k.type, loc);
+    // zumbi e husk nascem filhotes em 1 de cada 20: um Sentinela bebê é cômico, e a mira passa por cima dele
+    for (let i = 0; i < 8 && e.getComponent("minecraft:is_baby"); i++) {
+      e.remove();
+      e = dim.spawnEntity(k.type, loc);
+    }
   } catch (err) {
     log("falha ao spawnar", kind, String(err));
     return undefined;

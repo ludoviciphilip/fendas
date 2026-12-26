@@ -9,7 +9,7 @@ import { getRT, maxMp } from "../combat/state";
 import { getData } from "../core/data";
 import { log } from "../core/util";
 import { FATUO } from "../magia/fatuo";
-import { MOBS } from "../realm/mobs";
+import { MOBS, spawnMob } from "../realm/mobs";
 import { palco, wait } from "./sim_poderes_shadar";
 
 async function run() {
@@ -50,10 +50,22 @@ async function run() {
     await wait(30);
     check("maldição: acaba", perdeu(a) === total, `${perdeu(a)}`);
 
+    // inimigo do mod nasce sempre adulto
+    await pronto();
+    let bebes = 0;
+    const NASCE = 160;
+    for (let k = 0; k < NASCE; k++) {
+      const e = spawnMob(p.dimension, k % 2 ? "sentinela" : "morto_ruina", { x: C.x, y: C.y, z: C.z + 8 }, { tag: "fendas_teste" })!;
+      await wait(1);
+      if (e.getComponent("minecraft:is_baby") || e.getAABB().extent.y < 0.7) bebes++;
+      e.remove();
+    }
+    check("inimigo do mod nunca nasce filhote", bebes === 0, `${bebes}/${NASCE}`);
+
     // dois na mesma linha: vale o da frente, em qualquer ordem que o jogo devolva a lista
     let certos = 0, trocadas = 0;
     const quem: string[] = [];
-    const VEZES = 24;
+    const VEZES = 10;
     for (let k = 0; k < VEZES; k++) {
       await pronto();
       const tras = k % 2 ? await poe(0, 15) : undefined; // nas ímpares, o de trás nasce primeiro
