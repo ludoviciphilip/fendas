@@ -678,6 +678,9 @@ anims["animation.fendas.conj_arco"] = laco(pose([-104, -4, 8], [-48, -16, -58], 
 anims["animation.fendas.conj_onda"] = laco(pose([-78, 12, 14], [-78, -12, -14], [14, 0, 0], Z3, [20, 0, 7], [-24, 0, -7]), 12.0, 1.0, 1.2)
 anims["animation.fendas.conj_fim"] = clipe([(0, pose([-80, -6, 0], [-60, 14, 0], [8, 0, 0])), (.45, NADA)], laco=False)
 anims["animation.fendas.conj_desfeita"] = clipe([(0, pose([-110, 0, 10], [-90, 0, -10], [0, 0, 0])), (.14, pose([-60, 30, 70], [-30, -20, -76], [-20, -8, 0], [22, 0, 8], [-10, 0, 4], [16, 0, -4])), (.34, pose([-28, 18, 44], [-12, -10, -48], [-12, -5, 0], [20, 0, 6], [-6, 0, 3], [10, 0, -3])), (.6, NADA)], laco=False)
+# quem conjura com varinha balança o pulso: clipes próprios, com as mesmas durações
+import varinha_corpo
+varinha_corpo.acrescenta(anims)
 (RP / "animations").mkdir(parents=True, exist_ok=True)
 (RP / "animations" / "fendas_player.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, indent=1))
 print("partículas:", len(list(OUT.glob("*.json"))), "animações do jogador:", len(anims))

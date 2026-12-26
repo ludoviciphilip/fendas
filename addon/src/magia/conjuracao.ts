@@ -24,6 +24,8 @@ import { hurtHooks } from "../combat/combat";
 import { getRT } from "../combat/state";
 import { ajusteDe, seguraMagia } from "./ajustes";
 import { golpeAbsorvido } from "./barreiras";
+import { CATALYSTS } from "../build/scaling";
+import { varinhaDe } from "./varinhas_dados";
 import { Forca, TEMPOS, forcaDe } from "./forcas";
 import { flash, lightNear } from "../core/light";
 import { COL, RGBA, fx, living, log, now, norm, sound, vidaNoGolpe } from "../core/util";
@@ -141,13 +143,21 @@ function cantando(eu: Andamento) {
 const AURA_TAM: Record<Forca, number> = { barreira: 0.7, rapida: 0.7, media: 0.9, forte: 1.05, suprema: 1.25, raca: 0 };
 const LENTO: Record<Forca, number> = { barreira: -1, rapida: -1, media: 1, forte: 2, suprema: 3, raca: -1 };
 
+/** com varinha na mão que lança, o corpo balança o pulso: clipes `conjv_`/`soltav_`, espelhados em `_e` na secundária */
+function clipeDoFoco(p: Player, clipe: string): string {
+  if (!/^(conj|solta)_/.test(clipe)) return clipe;
+  const m = maos(p);
+  const lado = varinhaDe(m.mao) ? "" : !CATALYSTS[m.mao] && varinhaDe(m.outra) ? "_e" : undefined;
+  return lado === undefined ? clipe : clipe.replace("_", "v_") + lado;
+}
+
 /** toca um clipe do corpo por até `ticks` e segura a postura da arma fora do canal enquanto isso */
 export function gesto(p: Player, clipe: string, ticks: number) {
   if (!p.isValid || !isAnimEnabled(p)) return;
   const fim = Number.isFinite(ticks) ? `query.anim_time > ${((ticks + 6) / 20).toFixed(2)}` : "query.anim_time > 90.0";
   actNow.set(p.id, { name: clipe, start: system.currentTick, until: system.currentTick + ticks });
   try {
-    p.runCommand(`playanimation @s animation.fendas.${clipeDe(p, clipe)} none 0.12 "${fim}" fendas_act`);
+    p.runCommand(`playanimation @s animation.fendas.${clipeDoFoco(p, clipeDe(p, clipe))} none 0.12 "${fim}" fendas_act`);
   } catch {}
 }
 
