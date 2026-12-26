@@ -18,6 +18,19 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## 0.15.22: Academia, varinhas, estrada, câmera e mira
+- [ ] Academia: chegada, pontes, interiores, travamento ao aparecer, luz à noite.
+- [ ] Aula: comprar, lançar a magia, sair no meio e repetir sem pagar. Os dois em aula ao mesmo tempo.
+- [ ] Três livros na biblioteca, para cada jogador.
+- [ ] Prova final: 2, 3 e 3 inimigos, só magia. Difícil demais sozinho? Fácil demais?
+- [ ] Tempestade no baú da ala em ruínas, uma para cada um.
+- [ ] Poções no Mercador de Magia: preço bom?
+- [ ] Varinha em 1ª pessoa: ela se mexe? Rastro na cor certa? Barreira dá para perceber? Mão secundária?
+- [ ] Varinha em 3ª pessoa: o tronco se separa das pernas ao soltar uma suprema?
+- [ ] Câmera pela arma (Diário, Opções): confortável no meio da luta?
+- [ ] Mira em golem e aldeão; com inimigo perto, ela prefere o inimigo?
+- [ ] Nenhum chefe na estrada.
+
 ## 0.15.20: Bruxa, penas e mira
 - [ ] Maldição em grupo e Fogos-Fátuos (1ª pessoa, contra zumbis): dano, voo suave, tamanho.
 - [ ] Mira pelo olhar em 1ª pessoa: troca quando deve? Troca sem querer?
