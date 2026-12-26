@@ -120,7 +120,7 @@ export function passoDaLua() {
     if (liga && (!encoberta.has(p.id) || volta % 5 === 0)) encoberta.set(p.id, tapada(p, dir));
     const quer = liga && h > 0 && !encoberta.get(p.id) ? 1 : 0;
     const antes = vendo.get(p.id) ?? 0;
-    const agora = quer > antes ? Math.min(1, antes + LUA_CEU.surge) : Math.max(0, antes - LUA_CEU.surge);
+    const agora = quer ? Math.min(1, antes + LUA_CEU.surge) : Math.max(0, antes - LUA_CEU.surge);
     if (agora <= 0.001) {
       vendo.delete(p.id);
       continue;

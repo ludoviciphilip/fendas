@@ -451,6 +451,12 @@ async function run() {
       check("ela surge aos poucos", nivel(p) > 0 && nivel(p) < 1, nivel(p).toFixed(2));
       await passa();
       check("Sangue liga a lua vermelha para todos do Overworld", nivel(p) === 1 && nivel(q) === 1, `${nivel(p)} ${nivel(q)}`);
+      let firme = true;
+      for (let i = 0; i < 12; i++) {
+        await wait(1);
+        firme &&= nivel(p) === 1 && nivel(q) === 1;
+      }
+      check("acesa, o brilho não oscila", firme);
       await noite(6000);
       await passa();
       check("de dia ela some", nivel(p) === 0 && nivel(q) === 0);
