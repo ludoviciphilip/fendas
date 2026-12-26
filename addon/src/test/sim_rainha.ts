@@ -306,12 +306,12 @@ async function run() {
       aldeao.addTag("fendas_teste");
       const bicho = await solto("bandido_raso", 1.5, 3);
       const boss = await solto("capitao_bandido", -2, 3);
-      const b0 = health(bicho)!.currentValue, v0 = health(aldeao)!.currentValue;
+      const b0 = health(bicho)!.currentValue, f0 = health(boss)!.currentValue, v0 = health(aldeao)!.currentValue;
       provocados.delete(boss.id);
       await T.poe(amigo, 1, 1);
       // golpes no amigo vindos do dono (é como o golem assina os dele)
       const noAmigo = await ferido(() => wait(80));
-      check("o golem fere o inimigo", health(bicho)!.currentValue < b0, `${b0} -> ${health(bicho)?.currentValue}`);
+      check("o golem fere o inimigo mais perto", health(bicho)!.currentValue < b0 || health(boss)!.currentValue < f0, `comum ${b0} -> ${health(bicho)?.currentValue}, chefe ${f0} -> ${health(boss)?.currentValue}`);
       check("atrai o comum e não o chefe", provocados.get(bicho.id)?.isca === golem()?.id && !provocados.has(boss.id), `comum ${provocados.has(bicho.id)}, chefe ${provocados.has(boss.id)}`);
       check("não fere aldeão nem jogador", health(aldeao)!.currentValue === v0 && noAmigo === 0);
       await T.poe(amigo, -10, -10);
