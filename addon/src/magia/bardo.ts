@@ -6,7 +6,7 @@
 import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { CATALYSTS, mainhand, potenciaDe } from "../build/scaling";
 import { COST, cliqueHooks } from "../combat/combat";
-import { playAct, actNow } from "../combat/anim";
+import { type ActName, actNow, playAct, sinalDoGesto } from "../combat/anim";
 import { viraParaAlvo } from "../combat/camera_acao";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { exhausted, getRT, semFolego, spendSt } from "../combat/state";
@@ -65,7 +65,8 @@ const rumo = (p: Player) => {
 const poder = (p: Player, i: Instrumento) => potenciaDe(p, CATALYSTS[ITEM_DO_INSTRUMENTO[i]]) * danoDoSom(p);
 
 /** o gesto recomeça a cada clique, mesmo com o anterior ainda no ar */
-function gesto(p: Player, nome: string) {
+function gesto(p: Player, nome: ActName) {
+  sinalDoGesto(p, nome);
   const a = actNow.get(p.id);
   if (a?.name !== nome || a.until <= now()) return playAct(p, nome);
   try {
@@ -217,7 +218,7 @@ function forte(p: Player, i: Instrumento) {
     }
     system.clearRun(passo);
     preparando.delete(p.id);
-    if (desistiu) return;
+    if (desistiu) return void (p.isValid && sinalDoGesto(p));
     r.mp -= FORTE_SOM.mana;
     r.lastCombat = now();
     spendSt(p, COST.heavy);

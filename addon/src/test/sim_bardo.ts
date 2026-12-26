@@ -3,7 +3,7 @@ import { Entity, EntityDamageCause, EquipmentSlot, ItemStack, system } from "@mi
 import { ORIGIN_EXTRA, ORIGIN_SKILL, canUse, originKit } from "../build/memory";
 import { CATALYSTS, potenciaDe } from "../build/scaling";
 import { ABILITIES, abilitiesFor, castSelected } from "../classes/abilities";
-import { lastAct } from "../combat/anim";
+import { ACTS, type ActName, lastAct } from "../combat/anim";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { definePvp } from "../combat/pvp";
 import { getRT, maxMp, maxSt, setClass } from "../combat/state";
@@ -85,8 +85,10 @@ async function run() {
       const e = await poe(0, 3);
       await firma(e, 0, 3);
       const mp = getRT(p).mp;
+      const vez = Number(p.getProperty("fendas:act_n"));
       const dano = await perde(e, () => tocar(p, false));
       check(`${i}: o acorde acerta`, dano > 0, dano.toFixed(2));
+      check(`${i}: o modelo recebe o gesto`, Number(p.getProperty("fendas:act")) === ACTS.indexOf(`toca_${i}` as ActName) && Number(p.getProperty("fendas:act_n")) !== vez, `${p.getProperty("fendas:act")} ${vez}->${p.getProperty("fendas:act_n")}`);
       check(`${i}: gasta mana e toca o clipe`, getRT(p).mp < mp && lastAct.get(p.id) === `toca_${i}`, `${(mp - getRT(p).mp).toFixed(1)} ${lastAct.get(p.id)}`);
       await wait(40);
       await firma(e, 0, 3);

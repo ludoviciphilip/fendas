@@ -146,6 +146,16 @@ export function playAct(e: Entity, name: ActName | string) {
     e.runCommand(`playanimation @s animation.fendas.${clipeDe(e, name)} none 0.12 "query.any_animation_finished" fendas_act`);
   } catch {}
 }
+/**
+ * Sinal para o modelo que está na mão (instrumentos do Bardo): `fendas:act` diz o gesto e a troca de `fendas:act_n` o recomeça.
+ * Sem nome, desfaz o gesto em curso.
+ */
+export function sinalDoGesto(p: Player, name?: ActName) {
+  try {
+    p.setProperty("fendas:act", name ? ACT_INDEX[name] : 0);
+    p.setProperty("fendas:act_n", Number(p.getProperty("fendas:act_n")) === 1 ? 0 : 1);
+  } catch {}
+}
 /** quem está no ar pelo voo mágico: a postura da arma não toma o canal da de voo (weaponfx) */
 export const noAr = new Set<string>();
 /** postura em loop no mesmo canal (substituída por qualquer golpe; volta depois dele) */

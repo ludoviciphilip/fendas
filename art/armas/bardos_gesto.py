@@ -31,6 +31,7 @@ def pre():
          f"{V}an = c.owning_entity -> q.property('fendas:act_n');",
          f"{V}act = c.owning_entity -> q.property('fendas:act');",
          f"{V}novo_act = {V}mao > 0.5 && {V}an_ant >= 0.0 && {V}an != {V}an_ant && {V}act >= {TOCA} && {V}act < {FORTE + 4};",
+         f"{V}desiste = {V}an_ant >= 0.0 && {V}an != {V}an_ant && {V}act < 0.5;",
          f"{V}an_ant = {V}an;",
          f"{V}sinal = {V}novo_act ? 1.0 : {V}sinal;",
          f"{V}braco = c.owning_entity -> v.attack_time;",
@@ -40,7 +41,7 @@ def pre():
          f"{V}bate = ({V}novo_act && {V}act < {FORTE}) || ({V}swing && !{V}agachado);",
          f"{V}arma = ({V}novo_act && {V}act >= {FORTE}) || ({V}swing && {V}agachado && {V}tf > 1.6);",
          f"{V}tq = {V}bate ? 0.0 : {V}tq + query.delta_time;",
-         f"{V}tf = {V}arma ? 0.0 : ({V}bate ? 9.0 : {V}tf + query.delta_time);",
+         f"{V}tf = {V}arma ? 0.0 : (({V}bate || {V}desiste) ? 9.0 : {V}tf + query.delta_time);",
          # o som do toque sai em 0,15 s
          f"{V}q = math.clamp({V}tq / 0.15, 0.0, 1.0) * math.clamp(1.0 - ({V}tq - 0.2) / {DUR_TOQUE - .2:.2f}, 0.0, 1.0);",
          f"{V}u = math.clamp({V}tf / {PREPARO}, 0.0, 1.0);",
