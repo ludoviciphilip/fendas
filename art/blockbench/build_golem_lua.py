@@ -173,8 +173,8 @@ def golem():
         bx(n + "Shin", n + "_joelho", s, 3.8, 8.9, 5.7, 8.7, -3.9, 1.4, gelo(tom=.1, vira=s < 0))
         bx(n + "Shin", n + "_canela", s, 4.1, 8.4, 2.3, 6.6, -2.3, 2.2, gelo(v, -.04, s < 0))
         bx(n + "Foot", n + "_pe", s, 3.5, 9.5, 0, 2.8, -4.6, 3.4, gelo(tom=-.02, vira=s < 0))
-        bx(n + "Foot", n + "_bico", s, 4.1, 8.9, 0, 1.9, -6.2, -4.4, gelo(tom=.08))
-        bx(n + "Foot", n + "_calcanhar", s, 4.6, 8.2, 0, 2.2, 3.3, 4.6, gelo(tom=-.1))
+        bx(n + "Foot", n + "_bico", s, 4.1, 8.9, .12, 1.9, -6.2, -4.4, gelo(tom=.08))
+        bx(n + "Foot", n + "_calcanhar", s, 4.6, 8.2, .18, 2.2, 3.3, 4.6, gelo(tom=-.1))
 
     # ---------------- quadril e abdômen
     m.box("body", "quadril", (-5.6, 10.6, -3.4), (5.6, 14.2, 3.4), gelo({"north": [[(.5, 0), (.5, .5), (.3, 1)], [(.5, .5), (.72, 1)]]}, -.08))
