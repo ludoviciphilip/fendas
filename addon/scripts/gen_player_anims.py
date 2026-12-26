@@ -17,6 +17,7 @@ addon/src/combat/anim.ts — índice = valor da entity property int
 `fendas:act`.
 """
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,9 +46,13 @@ ACTS = [
     "arte_saque", "arte_flores", "arte_fluxo", "arte_rubra", "arte_embainha", "arte_desvia", "k_arte", "gs_c1", "gs_c2", "gs_fin", "gs_heavy", "gs_run", "gs_dodge", "gs_charge", "gs_charged", "arte_muralha", "arte_rebatida", "arte_enterro", "arte_teimosia", "arte_horizonte", "arte_ariete", "gs_tumulo", "gs_eclipse", "s_rosa", "a_bafo", "d_reflexo", "h_nevasca", "m_gigante", "sp_dragao", "t_abismo", "g_tocata",
     "ar_solta", "arte_estelar", "arte_recuo", "arte_olho", "g_tiro", "g_recarga", "p_tiro", "p_recarga", "ar_puxa", "b_tiro", "o_tiro",
     "ss_c1", "ss_c2", "ss_c3", "ss_fin", "ss_heavy", "ss_run", "ss_dodge", "ss_charge", "ss_charged", "hx_c1", "hx_c2", "hx_c3", "hx_fin", "hx_heavy", "hx_run", "hx_dodge", "hx_charge", "hx_charged", "arte_pomo", "arte_vaivem", "arte_duelo", "arte_tesoura", "arte_legua", "arte_arremesso", "arte_lenha", "arte_rasteira", "arte_ricochete", "arte_crava", "gl_c1", "gl_c2", "gl_c3", "gl_fin", "gl_heavy", "gl_run", "gl_dodge", "gl_charge", "gl_charged", "arte_rajada", "arte_uppercut", "arte_tremor", "arte_agarra", "arte_ossos", "gl_pistao", "tr_c1", "tr_c2", "tr_c3", "tr_fin", "tr_heavy", "tr_run", "tr_dodge", "tr_charge", "tr_charged", "ss_partido", "hx_revoada",
+    # instrumentos do Bardo (229..236, a mesma ordem de combat/anim.ts)
+    "toca_violino", "toca_tambores", "toca_sinos", "toca_harpa", "forte_violino", "forte_tambores", "forte_sinos", "forte_harpa",
 ]
+BARDO = [a for a in ACTS if a.startswith(("toca_", "forte_"))]
+assert ACTS.index("toca_violino") == 229 and len(ACTS) == 237, (ACTS.index("toca_violino"), len(ACTS))
 # ids com clipe próprio gerado por este script (as 6 de conjuração ficam no outro arquivo)
-GEN_IDS = [a for a in ACTS if a not in ("none", "cast_forward", "cast_raise", "roar", "slam", "palm", "volley")]
+GEN_IDS = [a for a in ACTS if a not in BARDO and a not in ("none", "cast_forward", "cast_raise", "roar", "slam", "palm", "volley")]
 
 # ------------------------------------------------------------ keyframes
 def kf(*pairs):
@@ -410,6 +415,59 @@ anims["animation.fendas.react_stagger"] = _r(1.4, [
     (0.75, {"root": [-8, 0, 7], "body": [22, 0, -7], "head": [30, -10, 0]}),
     (1.1, {"root": [-4, 0, -3], "body": [14, 0, 3], "head": [18, 0, 0]}),
     (1.4, {"root": [0, 0, 0], "body": [0, 0, 0], "head": [0, 0, 0]})])
+
+# ---------- Bardo: o corpo só em 3ª pessoa (em 1ª, quem toca é o attachable; bardos_gesto.py). O braço direito sustenta o instrumento
+# e o esquerdo toca no ar. toca_: o som sai em 0,15 s; forte_: arma até 0,9 s e solta.
+def _bardo(L, braco_d, braco_e, tronco, cabeca=None):
+    fp = lambda v: [x if x == 0 else f"v.is_first_person ? 0.0 : ({x})" for x in v]
+    ossos = {"rightArm": braco_d, "leftArm": braco_e, "body": tronco, **({"head": cabeca} if cabeca else {})}
+    return {"animation_length": L, "bones": {o: {"rotation": {f"{t:.2f}": fp(v) for t, v in q}} for o, q in ossos.items()}}
+
+
+Z = [0, 0, 0]
+_TOCA = {
+    # violino: ergue ao ombro e a mão do arco corre atravessada
+    "violino": ([(0, Z), (.08, [-62, -12, 0]), (.3, [-64, -10, 0]), (.5, Z)],
+                [(0, Z), (.07, [-58, 46, 0]), (.15, [-66, 8, 0]), (.3, [-62, 30, 0]), (.5, Z)],
+                [(0, Z), (.15, [-3, -12, 0]), (.3, [-2, -8, 0]), (.5, Z)], [(0, Z), (.15, [6, -10, 8]), (.5, Z)]),
+    # tambores: duas batidas, uma mão depois da outra
+    "tambores": ([(0, Z), (.07, [-95, 8, 0]), (.15, [-42, 4, 0]), (.26, [-70, 6, 0]), (.5, Z)],
+                 [(0, Z), (.07, [-40, 6, 0]), (.17, [-100, -8, 0]), (.25, [-42, -4, 0]), (.5, Z)],
+                 [(0, Z), (.15, [8, 0, 0]), (.25, [6, 0, 0]), (.5, Z)]),
+    # sinos: puxa e sacode para a frente
+    "sinos": ([(0, Z), (.08, [-38, -20, 0]), (.15, [-95, 4, 0]), (.27, [-82, 8, 0]), (.5, Z)],
+              [(0, Z), (.15, [18, 0, -14]), (.5, Z)],
+              [(0, Z), (.08, [-5, 14, 0]), (.15, [8, -10, 0]), (.3, [5, -6, 0]), (.5, Z)]),
+    # harpa: os dedos varrem as cordas de um lado ao outro
+    "harpa": ([(0, Z), (.08, [-58, -8, 0]), (.3, [-60, -8, 0]), (.5, Z)],
+              [(0, Z), (.06, [-70, 4, 0]), (.15, [-62, 40, 0]), (.28, [-55, 18, -8]), (.5, Z)],
+              [(0, Z), (.15, [2, 8, 0]), (.5, Z)], [(0, Z), (.15, [8, 6, -6]), (.5, Z)]),
+}
+for n, q in _TOCA.items():
+    anims[f"animation.fendas.toca_{n}"] = _bardo(.5, *q)
+_FORTE = {
+    "violino": ([(0, Z), (.3, [-80, -14, 0]), (.82, [-88, -16, 0]), (.9, [-72, -6, 0]), (1.05, [-70, -6, 0]), (1.35, Z)],
+                [(0, Z), (.3, [-66, 34, 0]), (.8, [-92, 66, 0]), (.9, [-58, -18, 0]), (1.05, [-54, -22, 0]), (1.35, Z)],
+                [(0, Z), (.8, [-10, 20, 0]), (.9, [10, -22, 0]), (1.05, [9, -20, 0]), (1.35, Z)], [(0, Z), (.8, [-12, 14, 0]), (.9, [10, -12, 8]), (1.35, Z)]),
+    "tambores": ([(0, Z), (.5, [-150, 14, 0]), (.82, [-168, 18, 0]), (.9, [-38, 4, 0]), (1.08, [-34, 4, 0]), (1.35, Z)],
+                 [(0, Z), (.5, [-150, -14, 0]), (.82, [-168, -18, 0]), (.9, [-38, -4, 0]), (1.08, [-34, -4, 0]), (1.35, Z)],
+                 [(0, Z), (.82, [-14, 0, 0]), (.9, [20, 0, 0]), (1.08, [18, 0, 0]), (1.35, Z)], [(0, Z), (.82, [-14, 0, 0]), (.9, [14, 0, 0]), (1.35, Z)]),
+    "sinos": ([(0, Z), (.45, [-20, -46, 0]), (.82, [-12, -56, 10]), (.9, [-100, 12, 0]), (1.08, [-96, 14, 0]), (1.35, Z)],
+              [(0, Z), (.82, [-30, 20, 0]), (.9, [24, 0, -22]), (1.35, Z)],
+              [(0, Z), (.82, [-8, 30, 0]), (.9, [12, -18, 0]), (1.08, [10, -15, 0]), (1.35, Z)]),
+    "harpa": ([(0, Z), (.3, [-78, -10, 0]), (.9, [-84, -12, 0]), (1.05, [-70, -8, 0]), (1.35, Z)],
+              [(0, Z), (.35, [-70, -26, 0]), (.82, [-76, -34, 0]), (.9, [-64, 52, 0]), (1.08, [-50, 56, -10]), (1.35, Z)],
+              [(0, Z), (.82, [-8, -16, 0]), (.9, [6, 18, 0]), (1.35, Z)], [(0, Z), (.82, [-10, -8, 0]), (.9, [6, 8, 0]), (1.35, Z)]),
+}
+for n, q in _FORTE.items():
+    anims[f"animation.fendas.forte_{n}"] = _bardo(1.35, *q)
+
+# `fendas:act` tem de alcançar o último ato: as regras gravam o índice e o attachable do instrumento lê
+_pj = ROOT / "BP/entities/player.json"
+_t = _pj.read_text()
+_novo = re.sub(r'("fendas:act":\s*\{[^}]*?"range":\s*\[\s*0,\s*)\d+', lambda m: m[1] + str(len(ACTS) - 1), _t)
+if _novo != _t:
+    _pj.write_text(_novo)
 
 (RP / "animations").mkdir(parents=True, exist_ok=True)
 (RP / "animations" / "fendas_player_acts.animation.json").write_text(

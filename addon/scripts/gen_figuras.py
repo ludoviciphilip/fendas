@@ -23,7 +23,7 @@ def figura(i, p):
 
 
 def icones():
-    for n in range(9):
+    for n in range(10):
         im = Image.open(ICONES / f"org{n}.png").convert("RGBA")
         im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
         im.thumbnail((240, 240), Image.Resampling.LANCZOS)
