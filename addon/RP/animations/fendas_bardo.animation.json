@@ -1,0 +1,351 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas_bardo.violino_tempestade": {
+   "loop": true,
+   "bones": {
+    "gv": {
+     "position": [
+      "0.0 + v.fendas_bd_m * 0.8 + v.fendas_bd_carga * 0.2 * math.sin(v.fendas_bd_l * 2600.0)",
+      "0.0 + 0.35 * math.sin(v.fendas_bd_l * 130.0) + v.fendas_bd_k * 0.7 - v.fendas_bd_m * 3.0 + v.fendas_bd_carga * 1.8",
+      "0.0 + v.fendas_bd_k * 1.5 - v.fendas_bd_carga * 1.0"
+     ],
+     "rotation": [
+      "-v.fendas_bd_toca * 7.0 - v.fendas_bd_k * 9.0 - v.fendas_bd_m * 14.0 + v.fendas_bd_carga * 14.0",
+      "context.is_first_person == 1.0 ? 46.0 : 0.0",
+      "v.fendas_bd_w * 14.0 + v.fendas_bd_k * 8.0 + v.fendas_bd_w * math.sin(v.fendas_bd_f * 0.62) * 2.5 + v.fendas_bd_m * 34.0"
+     ]
+    },
+    "arco": {
+     "position": [
+      "-7.8 * (1.0 - v.fendas_bd_toca) + v.fendas_bd_toca * math.sin(v.fendas_bd_f * 0.62) * 2.6 * v.fendas_bd_a * (1.0 - v.fendas_bd_m) - v.fendas_bd_k * 3.6",
+      "v.fendas_bd_toca * math.sin(v.fendas_bd_f * 0.62) * 0.7 * v.fendas_bd_a + v.fendas_bd_k * 1.6 - v.fendas_bd_m * 2.0 + 0.3 * math.sin(v.fendas_bd_l * 130.0 + 70.0) * (1.0 - v.fendas_bd_toca)",
+      "-v.fendas_bd_k * 0.8"
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      "2.0 * (1.0 - v.fendas_bd_toca) - 76.0 * v.fendas_bd_toca - v.fendas_bd_m * 25.0"
+     ]
+    },
+    "corda0": {
+     "position": [
+      "v.fendas_bd_w * 0.16 * math.sin(v.fendas_bd_l * 2900.0 + 0.0)",
+      0.0,
+      0.0
+     ],
+     "scale": [
+      "1.0 + (v.fendas_bd_w + v.fendas_bd_k) * 1.6 * math.abs(math.sin(v.fendas_bd_l * 1900.0 + 0.0))",
+      1.0,
+      1.0
+     ]
+    },
+    "corda1": {
+     "position": [
+      "v.fendas_bd_w * 0.16 * math.sin(v.fendas_bd_l * 2900.0 + 120.0)",
+      0.0,
+      0.0
+     ],
+     "scale": [
+      "1.0 + (v.fendas_bd_w + v.fendas_bd_k) * 1.6 * math.abs(math.sin(v.fendas_bd_l * 1900.0 + 70.0))",
+      1.0,
+      1.0
+     ]
+    },
+    "corda2": {
+     "position": [
+      "v.fendas_bd_w * 0.16 * math.sin(v.fendas_bd_l * 2900.0 + 240.0)",
+      0.0,
+      0.0
+     ],
+     "scale": [
+      "1.0 + (v.fendas_bd_w + v.fendas_bd_k) * 1.6 * math.abs(math.sin(v.fendas_bd_l * 1900.0 + 140.0))",
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  "animation.fendas_bardo.aponta": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "rotation": [
+      75,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas_bardo.fora": {
+   "loop": true,
+   "bones": {
+    "arma": {
+     "position": [
+      -4.6,
+      0.0,
+      -1.0
+     ]
+    }
+   }
+  },
+  "animation.fendas_bardo.tambores_tempestade": {
+   "loop": true,
+   "bones": {
+    "gv": {
+     "position": [
+      "0.0 + v.fendas_bd_m * 0.8 + v.fendas_bd_carga * 0.2 * math.sin(v.fendas_bd_l * 2600.0)",
+      "-(v.fendas_bd_hit_a + v.fendas_bd_hit_b) * 0.28 + 0.35 * math.sin(v.fendas_bd_l * 130.0) + v.fendas_bd_k * 0.7 - v.fendas_bd_m * 3.0 + v.fendas_bd_carga * 1.8",
+      "0.0 + v.fendas_bd_k * 1.5 - v.fendas_bd_carga * 1.0"
+     ],
+     "rotation": [
+      "-v.fendas_bd_k * 6.0 - v.fendas_bd_m * 14.0 + v.fendas_bd_carga * 14.0",
+      "context.is_first_person == 1.0 ? 46.0 : 0.0",
+      "(v.fendas_bd_hit_b - v.fendas_bd_hit_a) * 3.0 + v.fendas_bd_m * 34.0"
+     ]
+    },
+    "baqueta_a": {
+     "position": [
+      0.0,
+      "v.fendas_bd_toca * 0.9 - math.min(1.25, v.fendas_bd_hit_a) * 1.7 - v.fendas_bd_m * 2.5",
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      "1 * (v.fendas_bd_toca * 17.0 - math.min(1.25, v.fendas_bd_hit_a) * 40.0 + v.fendas_bd_m * 30.0) + 1 * 3.0 * math.sin(v.fendas_bd_l * 130.0) * (1.0 - v.fendas_bd_toca)"
+     ]
+    },
+    "pele_a": {
+     "position": [
+      0.0,
+      "-math.min(1.25, v.fendas_bd_hit_a) * 0.35 + math.min(1.25, v.fendas_bd_hit_a) * 0.25 * math.sin(v.fendas_bd_l * 2600.0)",
+      0.0
+     ],
+     "scale": [
+      "1.0 + math.min(1.25, v.fendas_bd_hit_a) * 0.07 * math.sin(v.fendas_bd_l * 2100.0)",
+      "1.0 + math.min(1.25, v.fendas_bd_hit_a) * 0.8 * math.abs(math.sin(v.fendas_bd_l * 1700.0))",
+      "1.0 + math.min(1.25, v.fendas_bd_hit_a) * 0.07 * math.sin(v.fendas_bd_l * 2100.0)"
+     ]
+    },
+    "tambor_a": {
+     "position": [
+      0.0,
+      "-math.min(1.25, v.fendas_bd_hit_a) * 0.4",
+      0.0
+     ]
+    },
+    "baqueta_b": {
+     "position": [
+      0.0,
+      "v.fendas_bd_toca * 0.9 - math.min(1.25, v.fendas_bd_hit_b) * 1.7 - v.fendas_bd_m * 2.5",
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      "-1 * (v.fendas_bd_toca * 17.0 - math.min(1.25, v.fendas_bd_hit_b) * 40.0 + v.fendas_bd_m * 30.0) + -1 * 3.0 * math.sin(v.fendas_bd_l * 130.0) * (1.0 - v.fendas_bd_toca)"
+     ]
+    },
+    "pele_b": {
+     "position": [
+      0.0,
+      "-math.min(1.25, v.fendas_bd_hit_b) * 0.35 + math.min(1.25, v.fendas_bd_hit_b) * 0.25 * math.sin(v.fendas_bd_l * 2600.0)",
+      0.0
+     ],
+     "scale": [
+      "1.0 + math.min(1.25, v.fendas_bd_hit_b) * 0.07 * math.sin(v.fendas_bd_l * 2100.0)",
+      "1.0 + math.min(1.25, v.fendas_bd_hit_b) * 0.8 * math.abs(math.sin(v.fendas_bd_l * 1700.0))",
+      "1.0 + math.min(1.25, v.fendas_bd_hit_b) * 0.07 * math.sin(v.fendas_bd_l * 2100.0)"
+     ]
+    },
+    "tambor_b": {
+     "position": [
+      0.0,
+      "-math.min(1.25, v.fendas_bd_hit_b) * 0.4",
+      0.0
+     ]
+    }
+   }
+  },
+  "animation.fendas_bardo.sinos_carrilhao": {
+   "loop": true,
+   "bones": {
+    "gv": {
+     "position": [
+      "0.0 + v.fendas_bd_m * 0.8 + v.fendas_bd_carga * 0.2 * math.sin(v.fendas_bd_l * 2600.0)",
+      "0.0 + 0.35 * math.sin(v.fendas_bd_l * 130.0) + v.fendas_bd_k * 0.7 - v.fendas_bd_m * 3.0 + v.fendas_bd_carga * 1.8",
+      "0.0 + v.fendas_bd_k * 1.5 - v.fendas_bd_carga * 1.0"
+     ],
+     "rotation": [
+      "-v.fendas_bd_k * 16.0 + v.fendas_bd_w * 3.0 * math.sin(v.fendas_bd_f * 0.5) - v.fendas_bd_m * 14.0 + v.fendas_bd_carga * 14.0",
+      "context.is_first_person == 1.0 ? 46.0 : 0.0",
+      "v.fendas_bd_w * 7.0 * math.sin(v.fendas_bd_f * 0.5 + 90.0) + v.fendas_bd_m * 34.0"
+     ]
+    },
+    "sino0": {
+     "rotation": [
+      "-v.fendas_bd_k * 34.0 * math.abs(math.sin(v.fendas_bd_l * 700.0 + 0.0))",
+      0.0,
+      "3.5 * math.sin(v.fendas_bd_l * 110.0 + 0.0) + v.fendas_bd_w * 34.0 * math.sin(v.fendas_bd_f * 0.6 + 0.0) + v.fendas_bd_k * 40.0 * math.sin(v.fendas_bd_l * 900.0 + 0.0)"
+     ],
+     "scale": [
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16"
+     ]
+    },
+    "sino1": {
+     "rotation": [
+      "-v.fendas_bd_k * 34.0 * math.abs(math.sin(v.fendas_bd_l * 700.0 + 25.0))",
+      0.0,
+      "3.5 * math.sin(v.fendas_bd_l * 110.0 + 63.0) + v.fendas_bd_w * 34.0 * math.sin(v.fendas_bd_f * 0.6 + 72.0) + v.fendas_bd_k * 40.0 * math.sin(v.fendas_bd_l * 900.0 + 40.0)"
+     ],
+     "scale": [
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16"
+     ]
+    },
+    "sino2": {
+     "rotation": [
+      "-v.fendas_bd_k * 34.0 * math.abs(math.sin(v.fendas_bd_l * 700.0 + 50.0))",
+      0.0,
+      "3.5 * math.sin(v.fendas_bd_l * 110.0 + 126.0) + v.fendas_bd_w * 34.0 * math.sin(v.fendas_bd_f * 0.6 + 144.0) + v.fendas_bd_k * 40.0 * math.sin(v.fendas_bd_l * 900.0 + 80.0)"
+     ],
+     "scale": [
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16"
+     ]
+    },
+    "sino3": {
+     "rotation": [
+      "-v.fendas_bd_k * 34.0 * math.abs(math.sin(v.fendas_bd_l * 700.0 + 75.0))",
+      0.0,
+      "3.5 * math.sin(v.fendas_bd_l * 110.0 + 189.0) + v.fendas_bd_w * 34.0 * math.sin(v.fendas_bd_f * 0.6 + 216.0) + v.fendas_bd_k * 40.0 * math.sin(v.fendas_bd_l * 900.0 + 120.0)"
+     ],
+     "scale": [
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16"
+     ]
+    },
+    "sino4": {
+     "rotation": [
+      "-v.fendas_bd_k * 34.0 * math.abs(math.sin(v.fendas_bd_l * 700.0 + 100.0))",
+      0.0,
+      "3.5 * math.sin(v.fendas_bd_l * 110.0 + 252.0) + v.fendas_bd_w * 34.0 * math.sin(v.fendas_bd_f * 0.6 + 288.0) + v.fendas_bd_k * 40.0 * math.sin(v.fendas_bd_l * 900.0 + 160.0)"
+     ],
+     "scale": [
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16",
+      "1.0 + v.fendas_bd_k * 0.16"
+     ]
+    }
+   }
+  },
+  "animation.fendas_bardo.harpa_fiandeira": {
+   "loop": true,
+   "bones": {
+    "gv": {
+     "position": [
+      "0.0 + v.fendas_bd_m * 0.8 + v.fendas_bd_carga * 0.2 * math.sin(v.fendas_bd_l * 2600.0)",
+      "0.0 + 0.35 * math.sin(v.fendas_bd_l * 130.0) + v.fendas_bd_k * 0.7 - v.fendas_bd_m * 3.0 + v.fendas_bd_carga * 1.8",
+      "0.0 + v.fendas_bd_k * 1.5 - v.fendas_bd_carga * 1.0"
+     ],
+     "rotation": [
+      "-v.fendas_bd_toca * 5.0 - v.fendas_bd_k * 8.0 - v.fendas_bd_m * 14.0 + v.fendas_bd_carga * 14.0",
+      "context.is_first_person == 1.0 ? 46.0 : 0.0",
+      "-v.fendas_bd_w * 8.0 + v.fendas_bd_w * 2.0 * math.sin(v.fendas_bd_f * 0.5) + v.fendas_bd_m * 34.0"
+     ]
+    },
+    "corda0": {
+     "position": [
+      "math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 0.0)) + v.fendas_bd_k * 0.6) * 0.45 * math.sin(v.fendas_bd_l * 2400.0 + 0.0)",
+      0.0,
+      "-math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 0.0)) + v.fendas_bd_k * 0.6) * 1.3"
+     ],
+     "scale": [
+      "1.0 + math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 0.0)) + v.fendas_bd_k * 0.6) * 1.5",
+      1.0,
+      1.0
+     ]
+    },
+    "corda1": {
+     "position": [
+      "math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 58.0)) + v.fendas_bd_k * 0.6) * 0.45 * math.sin(v.fendas_bd_l * 2400.0 + 50.0)",
+      0.0,
+      "-math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 58.0)) + v.fendas_bd_k * 0.6) * 1.3"
+     ],
+     "scale": [
+      "1.0 + math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 58.0)) + v.fendas_bd_k * 0.6) * 1.5",
+      1.0,
+      1.0
+     ]
+    },
+    "corda2": {
+     "position": [
+      "math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 116.0)) + v.fendas_bd_k * 0.6) * 0.45 * math.sin(v.fendas_bd_l * 2400.0 + 100.0)",
+      0.0,
+      "-math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 116.0)) + v.fendas_bd_k * 0.6) * 1.3"
+     ],
+     "scale": [
+      "1.0 + math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 116.0)) + v.fendas_bd_k * 0.6) * 1.5",
+      1.0,
+      1.0
+     ]
+    },
+    "corda3": {
+     "position": [
+      "math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 174.0)) + v.fendas_bd_k * 0.6) * 0.45 * math.sin(v.fendas_bd_l * 2400.0 + 150.0)",
+      0.0,
+      "-math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 174.0)) + v.fendas_bd_k * 0.6) * 1.3"
+     ],
+     "scale": [
+      "1.0 + math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 174.0)) + v.fendas_bd_k * 0.6) * 1.5",
+      1.0,
+      1.0
+     ]
+    },
+    "corda4": {
+     "position": [
+      "math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 232.0)) + v.fendas_bd_k * 0.6) * 0.45 * math.sin(v.fendas_bd_l * 2400.0 + 200.0)",
+      0.0,
+      "-math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 232.0)) + v.fendas_bd_k * 0.6) * 1.3"
+     ],
+     "scale": [
+      "1.0 + math.min(1.0, v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f * 0.8 - 232.0)) + v.fendas_bd_k * 0.6) * 1.5",
+      1.0,
+      1.0
+     ]
+    },
+    "fio0": {
+     "rotation": [
+      0.0,
+      0.0,
+      "4.0 * math.sin(v.fendas_bd_l * 100.0 + 0.0) + v.fendas_bd_w * 14.0 * math.sin(v.fendas_bd_f * 0.5 + 0.0)"
+     ],
+     "scale": [
+      1.0,
+      "1.0 + v.fendas_bd_toca * 0.22 + v.fendas_bd_k * 0.55 - v.fendas_bd_m * 0.2",
+      1.0
+     ]
+    },
+    "fio1": {
+     "rotation": [
+      0.0,
+      0.0,
+      "4.0 * math.sin(v.fendas_bd_l * 100.0 + 160.0) + v.fendas_bd_w * 14.0 * math.sin(v.fendas_bd_f * 0.5 + 120.0)"
+     ],
+     "scale": [
+      1.0,
+      "1.0 + v.fendas_bd_toca * 0.22 + v.fendas_bd_k * 0.55 - v.fendas_bd_m * 0.2",
+      1.0
+     ]
+    }
+   }
+  }
+ }
+}

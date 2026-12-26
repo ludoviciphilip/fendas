@@ -1,0 +1,58 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas.feerico_asas": {
+   "loop": true,
+   "bones": {
+    "feerico_wingL": {
+     "rotation": [
+      0,
+      "-9.0 * math.sin(query.life_time * (query.is_on_ground ? 210.0 : 620.0) + 0.0)",
+      "-2.5 * math.sin(query.life_time * (query.is_on_ground ? 210.0 : 620.0) + 0.0 - 40.0)"
+     ],
+     "position": [
+      0,
+      0,
+      "(query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26 || query.property('fendas:arm_peito') == 29 || query.property('fendas:arm_peito') == 33 || query.property('fendas:arm_peito') == 34 || query.property('fendas:arm_peito') == 36 || query.property('fendas:arm_peito') == 37 || query.property('fendas:arm_peito') == 38 || query.property('fendas:arm_peito') == 39 || query.property('fendas:arm_peito') == 41 || query.property('fendas:arm_peito') == 43 || query.property('fendas:arm_peito') == 45 || query.property('fendas:arm_peito') == 54 || query.property('fendas:arm_peito') == 56 || query.property('fendas:arm_peito') == 59) ? 1.4 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 4.5 + (query.is_sneaking ? 1.5 : 0.0) : 0.0"
+     ]
+    },
+    "feerico_wingL2": {
+     "rotation": [
+      0,
+      "-7.0 * math.sin(query.life_time * (query.is_on_ground ? 210.0 : 620.0) + 70.0)",
+      "-2.5 * math.sin(query.life_time * (query.is_on_ground ? 210.0 : 620.0) + 70.0 - 40.0)"
+     ],
+     "position": [
+      0,
+      0,
+      "(query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26 || query.property('fendas:arm_peito') == 29 || query.property('fendas:arm_peito') == 33 || query.property('fendas:arm_peito') == 34 || query.property('fendas:arm_peito') == 36 || query.property('fendas:arm_peito') == 37 || query.property('fendas:arm_peito') == 38 || query.property('fendas:arm_peito') == 39 || query.property('fendas:arm_peito') == 41 || query.property('fendas:arm_peito') == 43 || query.property('fendas:arm_peito') == 45 || query.property('fendas:arm_peito') == 54 || query.property('fendas:arm_peito') == 56 || query.property('fendas:arm_peito') == 59) ? 1.4 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 4.5 + (query.is_sneaking ? 1.5 : 0.0) : 0.0"
+     ]
+    },
+    "feerico_wingR": {
+     "rotation": [
+      0,
+      "9.0 * math.sin(query.life_time * (query.is_on_ground ? 210.0 : 620.0) + 0.0)",
+      "2.5 * math.sin(query.life_time * (query.is_on_ground ? 210.0 : 620.0) + 0.0 - 40.0)"
+     ],
+     "position": [
+      0,
+      0,
+      "(query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26 || query.property('fendas:arm_peito') == 29 || query.property('fendas:arm_peito') == 33 || query.property('fendas:arm_peito') == 34 || query.property('fendas:arm_peito') == 36 || query.property('fendas:arm_peito') == 37 || query.property('fendas:arm_peito') == 38 || query.property('fendas:arm_peito') == 39 || query.property('fendas:arm_peito') == 41 || query.property('fendas:arm_peito') == 43 || query.property('fendas:arm_peito') == 45 || query.property('fendas:arm_peito') == 54 || query.property('fendas:arm_peito') == 56 || query.property('fendas:arm_peito') == 59) ? 1.4 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 4.5 + (query.is_sneaking ? 1.5 : 0.0) : 0.0"
+     ]
+    },
+    "feerico_wingR2": {
+     "rotation": [
+      0,
+      "7.0 * math.sin(query.life_time * (query.is_on_ground ? 210.0 : 620.0) + 70.0)",
+      "2.5 * math.sin(query.life_time * (query.is_on_ground ? 210.0 : 620.0) + 70.0 - 40.0)"
+     ],
+     "position": [
+      0,
+      0,
+      "(query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26 || query.property('fendas:arm_peito') == 29 || query.property('fendas:arm_peito') == 33 || query.property('fendas:arm_peito') == 34 || query.property('fendas:arm_peito') == 36 || query.property('fendas:arm_peito') == 37 || query.property('fendas:arm_peito') == 38 || query.property('fendas:arm_peito') == 39 || query.property('fendas:arm_peito') == 41 || query.property('fendas:arm_peito') == 43 || query.property('fendas:arm_peito') == 45 || query.property('fendas:arm_peito') == 54 || query.property('fendas:arm_peito') == 56 || query.property('fendas:arm_peito') == 59) ? 1.4 + math.clamp(query.modified_move_speed, 0.0, 1.2) * 4.5 + (query.is_sneaking ? 1.5 : 0.0) : 0.0"
+     ]
+    }
+   }
+  }
+ }
+}

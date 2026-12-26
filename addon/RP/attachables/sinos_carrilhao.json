@@ -1,0 +1,172 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:sinos_carrilhao",
+   "materials": {
+    "default": "entity_alphatest",
+    "enchanted": "entity_alphatest_glint",
+    "glow": "entity_emissive_alpha",
+    "fx": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/armas/sinos_carrilhao",
+    "enchanted": "textures/misc/enchanted_item_glint",
+    "glow": "textures/entity/armas/sinos_carrilhao_glow",
+    "fx": "textures/entity/armas/sinos_carrilhao_fx",
+    "cj_fogo": "textures/entity/camadas/conj_fogo",
+    "cj_gelo": "textures/entity/camadas/conj_gelo",
+    "cj_raio": "textures/entity/camadas/conj_raio",
+    "cj_agua": "textures/entity/camadas/conj_agua",
+    "cj_realidade": "textures/entity/camadas/conj_realidade",
+    "cj_luz": "textures/entity/camadas/conj_luz",
+    "cj_sombra": "textures/entity/camadas/conj_sombra",
+    "cj_bencao": "textures/entity/camadas/conj_bencao",
+    "cj_maldicao": "textures/entity/camadas/conj_maldicao",
+    "cj_necromancia": "textures/entity/camadas/conj_necromancia",
+    "cj_tempo": "textures/entity/camadas/conj_tempo",
+    "cj_vida": "textures/entity/camadas/conj_vida",
+    "cj_ilusao": "textures/entity/camadas/conj_ilusao",
+    "cj_transmutacao": "textures/entity/camadas/conj_transmutacao",
+    "cj_adivinhacao": "textures/entity/camadas/conj_adivinhacao"
+   },
+   "geometry": {
+    "default": "geometry.fendas_arma_sinos_carrilhao",
+    "fx": "geometry.fendas_arma_sinos_carrilhao_fx",
+    "fxc": "geometry.fendas_arma_sinos_carrilhao_fxc",
+    "cj": "geometry.fendas_arma_sinos_carrilhao_cj"
+   },
+   "animations": {
+    "lado": "animation.fendas_arma.foco_lado",
+    "primeira": "animation.fendas_arma.cajado_86",
+    "repouso": "animation.fendas_foco.sinos_carrilhao.repouso",
+    "quadros": "animation.fendas_foco.sinos_carrilhao.quadros",
+    "conjura": "animation.fendas_foco.sinos_carrilhao.conjura",
+    "gesto": "animation.fendas_bardo.sinos_carrilhao",
+    "aponta": "animation.fendas_bardo.aponta",
+    "fora": "animation.fendas_bardo.fora",
+    "cj_anda": "animation.fendas_cj.sinos_carrilhao.anda",
+    "cj_quadros": "animation.fendas_cj.sinos_carrilhao.quadros"
+   },
+   "scripts": {
+    "animate": [
+     "lado",
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     "repouso",
+     "quadros",
+     {
+      "conjura": "v.fendas_conj ?? 0.0"
+     },
+     "gesto",
+     {
+      "fora": "context.is_first_person != 1.0"
+     },
+     {
+      "aponta": "context.is_first_person == 1.0 ? 0.0 : (v.fendas_conj ?? 0.0)"
+     },
+     "cj_anda",
+     "cj_quadros"
+    ],
+    "initialize": [
+     "v.fendas_conj = 0.0;",
+     "v.fendas_bd_e = 0.0;",
+     "v.fendas_bd_t = 0.0;",
+     "v.fendas_bd_ant = 0.0;",
+     "v.fendas_bd_forca = 0.0;",
+     "v.fendas_bd_c = 0.0;",
+     "v.fendas_bd_n = 0.0;",
+     "v.fendas_bd_s = 0.0;",
+     "v.fendas_bd_f = 0.0;",
+     "v.fendas_bd_l = 0.0;",
+     "v.fendas_bd_toca = 0.0;",
+     "v.fendas_bd_k = 0.0;",
+     "v.fendas_bd_m = 0.0;",
+     "v.fendas_bd_a = 0.0;",
+     "v.fendas_bd_w = 0.0;",
+     "v.fendas_bd_q = 0.0;",
+     "v.fendas_bd_hit_a = 0.0;",
+     "v.fendas_bd_hit_b = 0.0;",
+     "v.fendas_bd_sinal = 0.0;",
+     "v.fendas_bd_braco_ant = 0.0;",
+     "v.fendas_bd_carga = 0.0;",
+     "v.fendas_bd_soco = 0.0;",
+     "v.fendas_bd_an_ant = -1.0;",
+     "v.fendas_bd_tq = 9.0;",
+     "v.fendas_bd_tf = 9.0;"
+    ],
+    "pre_animation": [
+     "v.fendas_alvo = (c.owning_entity -> q.property('fendas:conjura')) ? 1.0 : 0.0;",
+     "v.fendas_conj = (v.fendas_conj ?? 0.0) + ((v.fendas_alvo ?? 0.0) - (v.fendas_conj ?? 0.0)) * math.min(1.0, query.delta_time * 13.0);",
+     "v.fendas_bd_c = c.owning_entity -> q.property('fendas:conj');",
+     "v.fendas_bd_n = c.owning_entity -> q.property('fendas:conj_t');",
+     "v.fendas_bd_mao = c.item_slot == 'main_hand';",
+     "v.fendas_bd_junta = v.fendas_bd_mao > 0.5 && v.fendas_bd_c > 0 && v.fendas_bd_n > 0 && v.fendas_bd_n <= 200;",
+     "v.fendas_bd_solta = v.fendas_bd_mao > 0.5 && v.fendas_bd_n > 200;",
+     "v.fendas_bd_cont = v.fendas_bd_mao > 0.5 && v.fendas_bd_c > 0 && v.fendas_bd_n == 0;",
+     "v.fendas_bd_novo = v.fendas_bd_junta && v.fendas_bd_e != 1 ? 1.0 : ((v.fendas_bd_solta && v.fendas_bd_ant < 0.5) ? 2.0 : ((v.fendas_bd_e == 1 && !v.fendas_bd_junta && !v.fendas_bd_solta) ? (v.fendas_bd_cont ? 4.0 : 3.0) : ((v.fendas_bd_e == 2 && v.fendas_bd_t >= 0.75) ? (v.fendas_bd_cont ? 4.0 : 0.0) : ((v.fendas_bd_e == 3 && v.fendas_bd_t >= 0.7) ? 0.0 : ((v.fendas_bd_e == 4 && !v.fendas_bd_cont) ? 0.0 : ((v.fendas_bd_e == 0 && v.fendas_bd_cont) ? 4.0 : v.fendas_bd_e))))));",
+     "v.fendas_bd_ant = v.fendas_bd_solta ? 1.0 : 0.0;",
+     "v.fendas_bd_t = v.fendas_bd_novo != v.fendas_bd_e ? 0.0 : v.fendas_bd_t + query.delta_time;",
+     "v.fendas_bd_e = v.fendas_bd_novo;",
+     "v.fendas_bd_forca = v.fendas_bd_c > 0 ? math.mod(v.fendas_bd_c - 1.0, 5.0) : (v.fendas_bd_n > 200 ? math.mod(v.fendas_bd_n - 201.0, 5.0) : v.fendas_bd_forca);",
+     "v.fendas_bd_an = c.owning_entity -> q.property('fendas:act_n');",
+     "v.fendas_bd_act = c.owning_entity -> q.property('fendas:act');",
+     "v.fendas_bd_novo_act = v.fendas_bd_mao > 0.5 && v.fendas_bd_an_ant >= 0.0 && v.fendas_bd_an != v.fendas_bd_an_ant && v.fendas_bd_act >= 229 && v.fendas_bd_act < 237;",
+     "v.fendas_bd_an_ant = v.fendas_bd_an;",
+     "v.fendas_bd_sinal = v.fendas_bd_novo_act ? 1.0 : v.fendas_bd_sinal;",
+     "v.fendas_bd_braco = c.owning_entity -> v.attack_time;",
+     "v.fendas_bd_agachado = c.owning_entity -> q.is_sneaking;",
+     "v.fendas_bd_swing = v.fendas_bd_mao > 0.5 && v.fendas_bd_sinal < 0.5 && v.fendas_bd_braco > 0.0 && v.fendas_bd_braco_ant <= 0.0;",
+     "v.fendas_bd_braco_ant = v.fendas_bd_braco;",
+     "v.fendas_bd_bate = (v.fendas_bd_novo_act && v.fendas_bd_act < 233) || (v.fendas_bd_swing && !v.fendas_bd_agachado);",
+     "v.fendas_bd_arma = (v.fendas_bd_novo_act && v.fendas_bd_act >= 233) || (v.fendas_bd_swing && v.fendas_bd_agachado && v.fendas_bd_tf > 1.6);",
+     "v.fendas_bd_tq = v.fendas_bd_bate ? 0.0 : v.fendas_bd_tq + query.delta_time;",
+     "v.fendas_bd_tf = v.fendas_bd_arma ? 0.0 : (v.fendas_bd_bate ? 9.0 : v.fendas_bd_tf + query.delta_time);",
+     "v.fendas_bd_q = math.clamp(v.fendas_bd_tq / 0.15, 0.0, 1.0) * math.clamp(1.0 - (v.fendas_bd_tq - 0.2) / 0.22, 0.0, 1.0);",
+     "v.fendas_bd_u = math.clamp(v.fendas_bd_tf / 0.9, 0.0, 1.0);",
+     "v.fendas_bd_carga = v.fendas_bd_tf < 0.9 ? v.fendas_bd_u * v.fendas_bd_u : 0.0;",
+     "v.fendas_bd_soco = math.clamp((v.fendas_bd_tf - 0.87) / 0.05, 0.0, 1.0) * math.clamp(1.0 - (v.fendas_bd_tf - 0.98) / 0.45, 0.0, 1.0);",
+     "v.fendas_bd_alvo = (v.fendas_bd_e == 1 || v.fendas_bd_e == 4) ? 1.0 : (v.fendas_bd_e == 2 ? math.clamp(1.0 - (v.fendas_bd_t - 0.45) / 0.3, 0.0, 1.0) : 0.0);",
+     "v.fendas_bd_s = v.fendas_bd_s + (v.fendas_bd_alvo - v.fendas_bd_s) * math.min(1.0, query.delta_time * 11.0);",
+     "v.fendas_bd_toca = math.max(math.max(v.fendas_bd_s, v.fendas_bd_q), math.max(v.fendas_bd_carga, v.fendas_bd_soco));",
+     "v.fendas_bd_k = v.fendas_bd_e == 2 ? math.clamp(v.fendas_bd_t / 0.07, 0.0, 1.0) * math.clamp(1.0 - (v.fendas_bd_t - 0.1) / 0.55, 0.0, 1.0) * (0.7 + 0.2 * v.fendas_bd_forca) : math.max(v.fendas_bd_q * 0.55, v.fendas_bd_soco * 1.45);",
+     "v.fendas_bd_g = math.clamp(v.fendas_bd_t / 0.2, 0.0, 1.0);",
+     "v.fendas_bd_m = v.fendas_bd_e == 3 ? v.fendas_bd_g * v.fendas_bd_g * (1.0 - math.clamp((v.fendas_bd_t - 0.35) / 0.35, 0.0, 1.0)) : 0.0;",
+     "v.fendas_bd_a = v.fendas_bd_tf < 1.4 ? 1.35 : 0.75 + 0.16 * v.fendas_bd_forca;",
+     "v.fendas_bd_p = v.fendas_bd_e == 1 ? math.clamp(v.fendas_bd_t * 20.0 / math.max(1.0, v.fendas_bd_n), 0.0, 1.0) : 0.5;",
+     "v.fendas_bd_f = v.fendas_bd_bate && v.fendas_bd_s < 0.1 ? 0.0 : v.fendas_bd_f + query.delta_time * v.fendas_bd_toca * (520.0 + 70.0 * v.fendas_bd_forca) * (0.7 + 0.6 * v.fendas_bd_p);",
+     "v.fendas_bd_l = v.fendas_bd_l + query.delta_time;",
+     "v.fendas_bd_w = v.fendas_bd_toca * v.fendas_bd_a * (1.0 - v.fendas_bd_m);",
+     "v.fendas_bd_hit_a = v.fendas_bd_w * math.max(0.0, math.sin(v.fendas_bd_f)) + v.fendas_bd_k;",
+     "v.fendas_bd_hit_b = v.fendas_bd_w * math.max(0.0, -math.sin(v.fendas_bd_f)) + v.fendas_bd_k;",
+     "variable.fendas_cj_c = c.owning_entity -> q.property('fendas:conj');",
+     "variable.fendas_cj_n = c.owning_entity -> q.property('fendas:conj_t');",
+     "variable.fendas_cj_key = variable.fendas_cj_c * 1024 + variable.fendas_cj_n;",
+     "variable.fendas_cj_novo = variable.fendas_cj_key != (variable.fendas_cj_k ?? 0);",
+     "variable.fendas_cj_des = variable.fendas_cj_novo ? (variable.fendas_cj_key == 0 && (variable.fendas_cj_vivo ?? 0) > 0) : (variable.fendas_cj_des ?? 0);",
+     "variable.fendas_cj_k = variable.fendas_cj_key;",
+     "variable.fendas_cj_vivo = (variable.fendas_cj_c > 0 && variable.fendas_cj_n > 0 && variable.fendas_cj_n <= 200);",
+     "variable.fendas_cj_s = variable.fendas_cj_novo ? 0.0 : (variable.fendas_cj_s ?? 0.0) + query.delta_time;",
+     "variable.fendas_cj_v = variable.fendas_cj_n > 200 ? variable.fendas_cj_n - 201 : (variable.fendas_cj_c > 0 ? variable.fendas_cj_c - 1 : (variable.fendas_cj_v ?? 0));",
+     "variable.fendas_cj_f = math.mod(variable.fendas_cj_v, 5);",
+     "variable.fendas_cj_p = (variable.fendas_cj_c > 0 && variable.fendas_cj_n > 0 && variable.fendas_cj_n <= 200) ? math.clamp(variable.fendas_cj_s * 20 / math.max(1, variable.fendas_cj_n), 0, 1) : 1;",
+     "variable.fendas_cj_fim = (variable.fendas_cj_c > 0 && variable.fendas_cj_n > 0 && variable.fendas_cj_n <= 200) ? math.clamp((variable.fendas_cj_s - variable.fendas_cj_n / 20 + 0.5) * 2.5, 0, 1) : 0;",
+     "variable.fendas_cj_sol = variable.fendas_cj_n > 200 ? math.clamp(variable.fendas_cj_s / 0.35, 0, 1) : 1;",
+     "variable.fendas_cj_caco = variable.fendas_cj_des ? math.clamp(variable.fendas_cj_s / 0.4, 0, 1) : 1;",
+     "variable.fendas_cj_on = variable.fendas_cj_c > 0 || variable.fendas_cj_sol < 1 || variable.fendas_cj_caco < 1;"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default",
+    "controller.render.fendas_foco_fx",
+    {
+     "controller.render.fendas_foco_fxc": "(v.fendas_conj ?? 0.0) > 0.3"
+    },
+    {
+     "controller.render.fendas_cj_hud": "context.is_first_person == 1.0 && v.fendas_cj_on"
+    }
+   ]
+  }
+ }
+}

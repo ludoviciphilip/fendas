@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "violino_tempestade",
+  "metalness_emissive_roughness": "violino_tempestade_mer"
+ }
+}

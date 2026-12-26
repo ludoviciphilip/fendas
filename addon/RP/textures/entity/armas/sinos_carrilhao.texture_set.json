@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "sinos_carrilhao",
+  "metalness_emissive_roughness": "sinos_carrilhao_mer"
+ }
+}
