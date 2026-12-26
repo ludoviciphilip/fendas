@@ -273,9 +273,15 @@ async function run() {
       const q = await cria("Parceiro", sala.x + 2.5, sala.y, sala.z - 1.5);
       prepara(p);
       prepara(q);
+      const cheia = guardas().length;
+      check("baú trancado com guardas de pé", cheia > 0 && !abreBau(p, s) && countItem(p, "minecraft:diamond") === 0, `${cheia} guardas`);
+      guardas()[0]?.remove();
+      cuidaMestre(dim, s);
+      check("guardas não voltam", guardas().length === cheia - 1, `${cheia} -> ${guardas().length}`);
+      check("baú ainda trancado com os que restam", !abreBau(p, s));
+      for (const e of guardas()) e.remove();
       const um = abreBau(p, s), dois = abreBau(p, s), outro = abreBau(q, s);
       check("baú: uma parte por jogador", um && !dois && outro && countItem(p, "minecraft:diamond") >= 3 && countItem(q, "minecraft:diamond") >= 3, `${um}/${dois}/${outro}`);
-      check("guardas não voltam", (() => { const antes2 = guardas().length; guardas()[0]?.remove(); cuidaMestre(dim, s); return guardas().length === antes2 - 1; })());
 
       check("Diário aponta a Abadia", rumores(p).includes(NOME_ABADIA), rumores(p).split("\n").filter((l) => l.includes(NOME_ABADIA)).join());
       for (const e of dim.getEntities({ tags: [TAG_ABADIA], location: c, maxDistance: 100 })) e.remove();

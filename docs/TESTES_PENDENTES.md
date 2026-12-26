@@ -630,7 +630,8 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 - [ ] Maestria: a janela, a subida de nível e a escolha de caminho no nível 5.
 - [ ] Magias combinadas, com outra pessoa: as seis.
 
-## Abadia Alagada (nova)
+## Abadia do Sino Baixo (nova)
+- [ ] Baú: com guardas de pé ele avisa quantos faltam; com a capela limpa, abre para cada um?
 
 Para ir: `/fendas:teste` > "Ir à Abadia mais próxima" (ou `/fendas:irpara abadia_alagada`), em área ainda não explorada.
 

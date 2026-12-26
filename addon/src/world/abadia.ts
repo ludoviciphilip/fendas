@@ -241,11 +241,20 @@ export function saqueDaAbadia(semente: string): ItemStack[] {
   const item = (id: string, n: number) => new ItemStack(id, n);
   return [...pergaminhos(r, 2), item("minecraft:diamond", r.int(3, 5)), item("fendas:pena_celeste", r.int(14, 22)), item("minecraft:golden_apple", r.int(1, 2)), item("fendas:pocao_cura_2", 1), item("fendas:pocao_cura_2", 1), item("minecraft:emerald", r.int(4, 8))];
 }
-/** cada jogador leva a sua parte uma vez; true se entregou */
+/** guardas de pé na capela; mortos não voltam, então uma vez limpa ela fica limpa */
+export const guardasDePe = (dim: Dimension, s: Sitio) =>
+  dim.getEntities({ tags: [tagDe(s.key), TAG_GUARDA_ABADIA] }).filter((e) => ((e.getComponent("minecraft:health") as { currentValue: number } | undefined)?.currentValue ?? 0) > 0).length;
+/** cada jogador leva a sua parte uma vez, com a capela limpa; true se entregou */
 export function abreBau(p: Player, s: Sitio): boolean {
   const ja = worldGet<string[]>(chaveBau(s), []);
   if (ja.includes(p.id)) {
     msg(p, "§7Não há mais nada seu aqui.");
+    return false;
+  }
+  const faltam = guardasDePe(p.dimension, s);
+  if (faltam) {
+    msg(p, faltam === 1 ? "§eO baú não cede: ainda resta um guarda na capela." : `§eO baú não cede: ainda restam ${faltam} guardas na capela.`);
+    p.playSound("random.chestclosed");
     return false;
   }
   const inv = p.getComponent("minecraft:inventory")?.container;

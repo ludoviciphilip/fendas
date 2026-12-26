@@ -416,7 +416,7 @@ Proposta para o mod (a confirmar com o Luis):
 - **Vestido (25/12):** o Luis ficou entre 4, 5 e 6 da `folha_rainha_cristal.jpg`. Proposta em desenho: base na 5 (geodo), leque de cristal da 6 e
   coroa de fases da lua da 4, em `docs/concept/rainha_modos/`. Falta a aprovação dele e da namorada.
 
-## Abadia Alagada (milagres)
+## Abadia do Sino Baixo (milagres; chamada antes de Abadia Alagada)
 
 - O **Mestre da Abadia** ensina os mesmos 12 milagres médios e fortes dos Mestres Feéricos (que continuam vendendo o pergaminho).
 - É o sistema de aula da Academia: paga uma vez em Penas Celestes (mesmo preço do pergaminho), a magia é emprestada por 3 minutos e fica depois de praticada dentro da Abadia, com o selo na mão.
