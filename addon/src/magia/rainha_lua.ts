@@ -14,7 +14,7 @@ import { getRT, manaDoGolem, maxMp, spendSt, total } from "../combat/state";
 import { getData, markDirty } from "../core/data";
 import { VFX_DURA } from "../core/vfx_dados";
 import type { Vfx } from "../core/vfx";
-import { RGBA, add, alive, basisFromYaw, danoDoMod, dealDamage, distXZ, enemiesNear, fx, living, log, morador, mul, norm, now, sound, up, vidaNoGolpe } from "../core/util";
+import { RGBA, add, alive, basisFromYaw, danoDoMod, dealDamage, distXZ, enemiesNear, fx, isOverworld, living, log, morador, msg, mul, norm, now, sound, up, vidaNoGolpe } from "../core/util";
 import { PECAS, itemDe } from "../realm/armaduras";
 import { areaDaMagia, aoSoltar, escalaArea, opcoesExtras } from "./ajustes";
 import { artefatoDe } from "./artefatos_dados";
@@ -99,6 +99,35 @@ export function viraLua(p: Player): boolean {
   return true;
 }
 
+// ---------------- lua cheia ----------------
+/** o que se lê do céu; os testes trocam as funções */
+export const lua = {
+  fase: (): number => world.getMoonPhase(),
+  hora: (): number => world.getTimeOfDay(),
+};
+/** reforço da noite de lua cheia: nada aqui é dano direto */
+export const CHEIA = { inicio: 13000, fim: 23000, area: 1.35, estrela: 360, mana: 5, golemSofre: 0.6 };
+export const noiteDeLuaCheia = (): boolean => {
+  const t = lua.hora();
+  return lua.fase() === 0 && t >= CHEIA.inicio && t < CHEIA.fim;
+};
+/** o conjunto está reforçado agora */
+export const reforcada = (p: Player): boolean => !!modoDe(p) && isOverworld(p.dimension) && noiteDeLuaCheia();
+const duraEstrela = (p: Player) => (reforcada(p) ? CHEIA.estrela : RAINHA.estrela.dura);
+
+const cheias = new Set<string>();
+function avisaCheia(p: Player) {
+  const on = living(p) && reforcada(p);
+  if (on === cheias.has(p.id)) return;
+  if (on) {
+    cheias.add(p.id);
+    msg(p, modoDe(p) === "sangue" ? "§cLua cheia: mais mana a cada golpe e golem mais firme." : "§bLua cheia: magias mais largas e estrelas que duram mais.");
+  } else {
+    cheias.delete(p.id);
+    if (living(p)) msg(p, "§7A força da lua cheia passou.");
+  }
+}
+
 // ---------------- estrelas ----------------
 interface Estrela {
   pos: Vector3;
@@ -125,9 +154,10 @@ export function poeEstrela(p: Player, onde: Vector3): boolean {
     ceus.set(p.id, (c = { dim: p.dimension.id, estrelas: [] }));
   }
   // cada estrela nova renova as outras: sem isso, só com Lança de Gelo não se chega a cinco
-  for (const s of c.estrelas) s.ate = now() + RAINHA.estrela.dura;
+  const dura = duraEstrela(p);
+  for (const s of c.estrelas) s.ate = now() + dura;
   if (c.estrelas.length >= RAINHA.estrela.max) tira(c.estrelas.shift()!.desenho);
-  c.estrelas.push({ pos: up(onde, 1.4), ate: now() + RAINHA.estrela.dura, redesenha: 0 });
+  c.estrelas.push({ pos: up(onde, 1.4), ate: now() + dura, redesenha: 0 });
   sound(p.dimension, "block.amethyst_block.chime", onde, 0.8, 1.4);
   if (c.estrelas.length === RAINHA.estrela.max) barra(p, "§bA constelação está completa.");
   return true;
@@ -379,7 +409,9 @@ function golemFerido(ev: EntityHurtBeforeEvent) {
   const g = [...golems.values()].find((x) => x.e.id === e.id);
   const de = ev.damageSource.damagingEntity;
   if (!g || !de || (de.typeId === "minecraft:player" && !podeFerirNoGolpe(g.dono, de))) return void (ev.cancel = true);
-  if (!golpeNoCompanheiro(ev) || ev.damage < vidaNoGolpe(e)) return;
+  if (!golpeNoCompanheiro(ev)) return;
+  if (reforcada(g.dono)) ev.damage *= CHEIA.golemSofre;
+  if (ev.damage < vidaNoGolpe(e)) return;
   ev.cancel = true;
   system.run(() => desfazGolem(g.dono.id, true));
 }
@@ -422,7 +454,7 @@ hurtHooks.push((ev) => {
       if (now() >= (manaEm.get(p.id) ?? 0)) {
         manaEm.set(p.id, now() + RAINHA.sangue.manaCada);
         const r = getRT(p);
-        r.mp = Math.min(maxMp(getData(p)), r.mp + RAINHA.sangue.mana);
+        r.mp = Math.min(maxMp(getData(p)), r.mp + (reforcada(p) ? CHEIA.mana : RAINHA.sangue.mana));
       }
     } else if (causa === EntityDamageCause.magic && danoDoMod.agora && MAGICOS(danoDoMod.tipo)) {
       if (Math.hypot(alvo.location.x - p.location.x, alvo.location.y - p.location.y, alvo.location.z - p.location.z) > RAINHA.sangue.distancia) ev.damage *= 1 - RAINHA.sangue.longe;
@@ -430,7 +462,7 @@ hurtHooks.push((ev) => {
   }
 });
 
-areaDaMagia.push((p) => (modoDe(p) === "radiante" ? RAINHA.radiante.area : 1));
+areaDaMagia.push((p) => (modoDe(p) === "radiante" ? (reforcada(p) ? CHEIA.area : RAINHA.radiante.area) : 1));
 outraLua.push((p) => {
   const m = modoDe(p);
   return m === "sangue" ? LUA_VALOR.sangue : m ? (estrelasDe(p.id) >= RAINHA.estrela.cristal ? LUA_VALOR.cristal : LUA_VALOR.radiante) : 0;
@@ -490,6 +522,7 @@ let volta = 0;
 function tique() {
   volta += 2;
   for (const p of world.getAllPlayers()) {
+    avisaCheia(p);
     const m = living(p) ? modoDe(p) : undefined;
     if (m !== antes.get(p.id)) {
       antes.set(p.id, m);
@@ -523,7 +556,7 @@ world.afterEvents.playerDimensionChange.subscribe((ev) => {
 });
 world.afterEvents.playerLeave.subscribe((ev) => {
   limpa(ev.playerId);
-  for (const m of [antes, ultimaEstrela, golpeou, manaEm, confirmar]) m.delete(ev.playerId);
+  for (const m of [antes, ultimaEstrela, golpeou, manaEm, confirmar, cheias]) m.delete(ev.playerId);
 });
 
-export const rainhaTeste = { ceus, golems, viradas, descansos, armadas, caiu, ultimaEstrela, feridos, golpeou, confirmar };
+export const rainhaTeste = { ceus, golems, viradas, descansos, armadas, caiu, ultimaEstrela, feridos, golpeou, confirmar, cheias };
