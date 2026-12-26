@@ -60,8 +60,9 @@ export function* terreno(dim: Dimension, c: Vector3, g: number): Generator<void,
         }
       } else {
         const t = Math.min(1, Math.max(0, d / ANEL));
-        // buraco de caverna na margem é tampado, em vez de virar cratera
-        const alvo = Math.round(Math.max(g + (q.chao - g) * t * t * (3 - 2 * t), g - 8 * t));
+        // buraco de caverna na margem é tampado na altura do chão em volta, em vez de virar cratera
+        const natural = q.chao < g - 8 ? Math.max(q.chao, Math.min(g, Math.max(...[[10, 0], [-10, 0], [0, 10], [0, -10]].map(([a, b]) => coluna(dim, x + a, z + b, g).chao)))) : q.chao;
+        const alvo = Math.round(g + (natural - g) * t * t * (3 - 2 * t));
         // água represada acima do nível do lago escorreria para dentro dele
         if (q.topo > g && bloco(dim, { x, y: q.topo, z })?.typeId.endsWith("water")) enche(dim, x, Math.max(g, alvo) + 1, z, q.topo, "minecraft:air");
         if (alvo !== q.chao) {
