@@ -90,5 +90,12 @@ for f, ids in segura.items():
         if i.endswith(".charge"): d["animations"][i]["anim_time_update"] = "query.anim_time + query.delta_time * 1.15"
         if d["animations"][i].get("loop") is not True: d["animations"][i]["loop"] = "hold_on_last_frame"
     f.write_text(json.dumps(d, indent=1))
+# golem da Rainha: o script o leva a 3 blocos/s (0,3 a cada 2 ticks) e a passada desenhada anda 1,46; o passo toca mais
+# depressa para o pé não deslizar (a velocidade no jogo não muda)
+golem = RP / "animations" / "golem_lua.animation.json"
+if golem.exists():
+    d = load(golem)
+    d["animations"]["animation.fendas.golem_lua.move"]["anim_time_update"] = "query.anim_time + query.delta_time * 2.05"
+    golem.write_text(json.dumps(d, indent=2))
 if erros: sys.exit("ANIMAÇÕES QUEBRADAS:\n" + "\n".join(erros))
 print("ações ok:", sum(map(len, segura.values())), "clipes")
