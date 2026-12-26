@@ -312,6 +312,12 @@ Nenhum golpe de inimigo carrega tipo de dano, então a resistência a Sagrado s�
     Golem de gelo: um só, prende 25% da mana máxima enquanto vive, atrai inimigos comuns, chefe não é atraído nem travado; caído, 90 s de descanso.
   - Substituem o bônus atual (mana alta: magia +20%), para não somar.
 
+Regras feitas (`magia/rainha_lua.ts`, `fendas:simrainha`, `/fendas:teste` > Rainha da Lua). Troca por Virar a Lua ou pelas Opções do Diário,
+15 s de descanso. Números em `RAINHA`: estrelas com 1 s entre elas; feixe 0,6 x catalisador por segundo em cada alvo; Queda da Lua 10 + 4 x
+catalisador, no meio da constelação, no máximo a cada 15 s; arco do cajado 1,5 x; Sangue +15% x até 10% pela Inteligência; golem 3 + 0,12 por
+ponto de Inteligência a cada 1,5 s. "Magia de longe" = dano mágico em alvo a mais de 4,5 blocos. A área maior vale para o que passa por
+`magia/formas.ts` e para o estilhaço da Lança de Gelo. O golem usa por enquanto o corpo do vigia (`TIPO_GOLEM`).
+
 ### Referência de combate da Lua Radiante (vídeo que a namorada mandou, 25/12)
 "um exemplo de combate craitivo para maga de gelo/lua". Só o jeito de lutar; nomes, desenhos e efeitos são nossos. O que se vê no vídeo:
 - O cajado de cristal também é lança: golpes em arco com rastro de luz, e não só projétil.
