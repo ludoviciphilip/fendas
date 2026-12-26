@@ -3,6 +3,14 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Iluminação da Abadia do Sino Baixo (0.15.29; vale nas já construídas, de noite e com Vibrant Visuals)
+- [ ] Feixes na nave: aparecem descendo da rosácea para o chão (e não subindo)? De lado e do altar parecem luz, sem retângulo nem faixa de papel? Fortes demais ou fracos?
+- [ ] Reflexo da flor no chão da nave e no tabuleiro da ponte: deitado, comprido no sentido da nave, sem tremer nem piscar ao ficar parado olhando um minuto.
+- [ ] Sino: de longe a torre se acha no escuro? O brilho parece bola solta na frente dela? Compete com a rosácea?
+- [ ] De dia: discreto o bastante? Na chuva: um pouco mais forte.
+- [ ] A mira fica livre dentro da nave, atravessando os feixes. A capela ciano continua marcante.
+- [ ] Switch 2: alguma queda de quadros perto da Abadia?
+
 ## Bardo (`/fendas:teste` > Kit do Bardo; origem Bardo em personagem novo)
 - [ ] Ritmo no Switch 2 e no PC: o tique e a nota se percebem? A janela é justa? Atrapalha a barra de cima?
 - [ ] Cada instrumento: golpear toca, Agachar e golpear prepara o forte; esquivar no preparo desiste. Toque de clique perto de bloco não toca.
