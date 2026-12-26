@@ -30,8 +30,8 @@ def caminho(A, peca, osso, pontos, tinta, esp=.3):
 
 
 # ---------------------------------------------------------------- Ópera da Tempestade
-PT, PT2, PTC = "1a1522", "100d16", "2c2438"              # pretos
-VI, VIE, VIC = "4a2678", "2e1850", "8a54c8"              # violetas
+PT, PT2, PTC = "131017", "0b090e", "231e2c"              # pretos
+VI, VIE, VIC = "3c2263", "26153f", "7a58ae"              # violetas
 PR, PRE, PRC = "b4bace", "6e758e", "f0f2fc"              # prata
 RA = "c894ff"                                            # raio aceso
 
@@ -62,79 +62,123 @@ def prata(f, u, v, W, H):
 
 def raio(x, y, pontos, larg=.3):
     """traço do raio pela posição no mundo: miolo aceso"""
-    return (hexc(RA), True) if trilho(x, y, pontos, larg) else None
+    return hexc(PRC if int(y * 2) % 5 else PR) if trilho(x, y, pontos, larg * .85) else None
 
 
-def barra_raios(s, y, base):
-    """barra da saia e da casaca: dois raios em zigue-zague e o fio de prata rente ao chão"""
-    z1 = base + 2.0 + onda(s, 3.4, 1.9) - (.9 if int((s + 40) / 3.4) % 2 else 0)
-    if abs(y - z1) < .34: return (hexc(RA), True)
-    if 0 < y - z1 - .34 < .45: return hexc(VIE)
-    z2 = base + .9 + onda(s + 1.7, 2.6, .9)
-    if abs(y - z2) < .26: return hexc(PR)
-    if y < z2 - .26: return hexc(VIE) if int((s + 40) * 2) % 3 else hexc(PT)
+RAIO_BARRA = [(-.5, .3), (.5, 2.1), (-.5, 2.5), (.6, 4.5), (0, 4.8), (.8, 6.8)]
+
+
+def raio_barra(ds, y, base, k=1.0):
+    """um raio grande e fino subindo da barra, centrado em ds = 0 (k = altura)"""
+    pts = [(x, base + h * k) for x, h in RAIO_BARRA]
+    if trilho(ds, y, pts, .27): return (hexc(PRC), True) if y > base + 4.2 * k else hexc(PRC)
+    if trilho(ds, y, [pts[2], (-1.5, base + 3.6 * k), (-1.3, base + 4.1 * k)], .24): return hexc(PR)
 
 
 def mascara(A):
-    """meia máscara de prata no lado direito do rosto, a .75 da cabeça, com o olho vazado e uma asa na têmpora"""
-    contorno = ("..####....",        # 10 x 11 texels, de x +1 (no meio do rosto) a -4; do alto (31.2) para baixo
-                ".######...",
-                "#########.",
-                "##########",
-                "##...#####",
-                "##...#####",
-                "##########",
-                ".#########",
-                ".....#####",
-                "......###.",
-                ".......#..")
-    cheio = lambda i, j: 0 <= j < 11 and 0 <= i < 10 and contorno[j][i] == "#"
-
-    def m(f, u, v, W, H):
-        if f != "north": return None
-        i, j = u, v
-        if not cheio(i, j): return None
-        x, y = 1.0 - (u + .5) / PPU, 31.2 - (v + .5) / PPU
-        if (j == 3 and 1 <= i <= 6) : return hexc(PRE)                                   # sobrancelha
-        if not (cheio(i - 1, j) and cheio(i + 1, j) and cheio(i, j - 1)) and j not in (4, 5): return hexc(PRC)
-        if trilho(x, y, [(-3.8, 30.2), (-2.4, 29.6), (-2.9, 29.2), (-1.0, 28.8)], .25) and j < 3: return (hexc(RA), True)
-        return hexc(PRE) if j >= 8 else hexc(PR)
-    A.caixa("elmo", "head", (-4.6, 25.6, -5.0), (1.0, 31.2, -4.75), m)
-    # asa de prata na têmpora, em três lâminas que sobem
-    for i, (y, h, z, g) in enumerate(((28.6, 3.6, -3.6, 18), (28.2, 3.0, -2.4, 36), (27.8, 2.4, -1.4, 56))):
-        A.caixa("elmo", "head", (-5.15 - i * .04, y, z - .35), (-4.8 - i * .04, y + h, z + .35), prata, [-g, 0, 0], [-4.9, y, z])
-    A.caixa("elmo", "head", (-5.2, 28.0, -4.9), (-4.6, 29.4, -3.4), prata)
+    """meia máscara de prata com volume no lado direito (x negativo): testa, arco da sobrancelha, contorno do olho vazado,
+    aresta do nariz e maçã afinando. Uma pintura só para todas as peças (pela posição no mundo): filete claro na silhueta e em
+    volta do olho, prata no corpo e sombra embaixo e por fora"""
+    pecas = (((-4.35, 29.2, -5.05), (.55, 31.2)), ((-4.0, 28.45, -5.4), (-.45, 29.25)), ((-4.45, 26.9, -5.12), (-3.15, 28.5)),
+             ((-1.0, 26.9, -5.14), (-.2, 28.5)), ((-4.2, 26.15, -5.25), (-.5, 26.95)), ((-3.9, 25.45, -5.1), (-1.6, 26.2)),
+             ((-3.4, 24.95, -5.02), (-2.3, 25.5)))
+    cheio = lambda x, y: any(de[0] <= x <= ate[0] and de[1] <= y <= ate[1] for de, ate in pecas)
+    for de, (x1, y1) in pecas:
+        def t(f, u, v, W, H, de=de, x1=x1, y1=y1):
+            if f == "south": return hexc("3a3e4e")
+            if f == "down": return hexc(PRE)
+            if f == "up": return hexc(PR)
+            if f in ("east", "west"): return hexc(PRE)
+            x, y = x1 - (u + .5) / PPU, y1 - (v + .5) / H * (y1 - de[1])
+            # cantos cortados: a silhueta é curva, não um retângulo de óculos
+            if (x < -3.85 and y > 30.7) or (x < -3.35 and y > 30.2 and x + (30.9 - y) * 1.0 < -3.6) or (x > .05 and y < 29.7) or (x < -3.9 and y < 26.6) or (x > -1.0 and y < 26.5):
+                return None
+            olho = lambda qx, qy: -3.15 < qx < -1.0 and 26.95 < qy < 28.45
+            if olho(x - .5, y) or olho(x + .5, y) or olho(x, y - .5) or olho(x, y + .5): return hexc("434a62")   # a órbita funda
+            if trilho(x, y, [(-3.2, 30.4), (-2.3, 29.9), (-2.8, 29.6), (-1.4, 29.3)], .26): return hexc(PRE)    # raio gravado na testa
+            if not (cheio(x - .55, y) and cheio(x, y + .55)): return hexc(PRC)                               # filete claro na beira de cima e de fora
+            if not (cheio(x + .55, y) and cheio(x, y - .55)) or y < 26.2: return hexc(PRE)
+            return hexc(PRC) if y > 30.2 and x > -2.0 else hexc(PR)
+        A.caixa("elmo", "head", de, (x1, y1, -4.75), t)
+    A.caixa("elmo", "head", (-.45, 26.35, -5.65), (.35, 29.5, -4.95), lambda f, u, v, W, H: hexc(PRC) if f == "up" or (f == "north" and u == 0) else hexc(PR) if f == "north" else hexc(PRE))
+    A.caixa("elmo", "head", (-4.95, 27.0, -4.95), (-4.45, 30.6, -3.6), lambda f, u, v, W, H: hexc(PRC) if v == 0 else hexc(PRE) if v > H * .6 else hexc(PR))
 
 
-def gola(A, alto=27.6):
-    """gola alta: duas abas que sobem pelos lados do pescoço, fora do giro da cabeça (|x| + |z| > 6,6)"""
+def gola(A, alto=30.0):
+    """gola alta: duas abas em bico, giradas para abraçar a nuca por fora do giro da cabeça, forro violeta e fio de prata"""
     for s in (-1, 1):
-        def t(f, u, v, W, H, s=s):
-            if f == "down": return None
-            borda = v <= 0 or (u == (0 if (f == "north") == (s > 0) else W - 1) and f in ("north", "south"))
-            if f in ("north", "south") and v < 4 and (u if (f == "north") != (s > 0) else W - 1 - u) < 3 - v: return None     # bico
-            if borda or (f == "north" and v == 1): return hexc(PR)
-            return hexc(VI) if f == "north" else hexc(PT)
-        A.caixa("peito", "body", (s * 5.0 - .9, 23.0, 2.0), (s * 5.0 + .9, alto, 2.6), t, [0, 0, -s * 16], [s * 4.6, 23.0, 2.3])
-        A.caixa("peito", "body", (s * 5.3 - .25, 22.6, -2.5), (s * 5.3 + .25, 24.6, 2.0), prata, [0, 0, -s * 24], [s * 5.3, 22.6, 0])
+        def aba(y0, y1, s=s):
+            def t(f, u, v, W, H):
+                if f not in ("north", "south"): return None
+                k = v / max(1, H - 1)                                   # 0 = ponta
+                fora = u if (s < 0) == (f == "south") else W - 1 - u
+                fora = W - 1 - u if (f == "north") != (s > 0) else u    # 0 = beira de dentro
+                corte = round((W - 2) * max(0, 1 - k * 2.6))
+                if fora < corte: return None                            # a ponta sobe do lado de fora
+                if fora in (corte, W - 1) or v == 0: return hexc(PRC if k < .5 else PR)
+                if f == "north": return hexc(VI) if (u + v) % 7 else hexc(VIE)
+                return hexc(PTC) if u % 3 == 0 else hexc(PT)
+            return t
+        x = s * 6.15
+        A.caixa("peito", "body", (x - 2.3, 22.8, 2.9), (x + 2.3, alto + .6, 3.3), aba(22.8, alto), [0, -s * 34, -s * 17], [x, 22.8, 3.1])
+        # bicos da frente, abertos para os lados
+        def bico(f, u, v, W, H, s=s):
+            if f not in ("north", "south"): return None
+            fora = W - 1 - u if (f == "north") != (s > 0) else u
+            if fora < round((W - 1) * max(0, 1 - v / max(1, H - 1) * 1.6)): return None
+            return hexc(PRC) if v == 0 or fora == W - 1 else hexc(PT) if f == "north" else hexc(VIE)
+        A.caixa("peito", "body", (s * 5.3 - .9, 22.6, -2.75), (s * 5.3 + .9, 25.6, -2.45), bico, [0, 0, -s * 22], [s * 5.0, 22.6, -2.6])
     A.caixa("peito", "body", (-4.7, 22.6, 2.45), (4.7, 24.2, 3.0), preto(PT2))
 
 
+def _fita(A, nome, pontos, sem=0, vira=0.0):
+    """fita larga em segmentos encostados: cada um é uma placa inclinada (z) com o trecho do S recortado na pintura, num osso
+    filho do anterior (o primeiro, de `capa`). pontos = [(x, y, z, largura)]; a largura é medida atravessada à fita"""
+    pai = "capa"
+    # a fita inteira fica num plano virado `vira` graus em volta do ombro (a ponta de fora vai para trás): de lado ela tem corpo, e
+    # as emendas continuam fechando porque todos os trechos giram no mesmo plano
+    xr, zr, cb, sb = pontos[0][0], pontos[0][2], math.cos(math.radians(vira)), math.sin(math.radians(vira))
+    no_plano = lambda x, y, z: (xr + (x - xr) * cb - (z - zr) * sb, y, zr + (x - xr) * sb + (z - zr) * cb)
+    for i, ((x0, y0, z0, w0), (x1, y1, z1, w1)) in enumerate(zip(pontos, pontos[1:])):
+        osso = f"fita_{nome}{i}"
+        A.osso(osso, pai, no_plano(x0, y0, z0)); pai = osso
+        alt, dz = y0 - y1, z1 - z0
+        L = math.hypot(alt, dz)
+        inc = math.hypot(x1 - x0, alt) / alt                        # trecho deitado precisa de mais largura na horizontal
+        h0, h1 = min(6.6, w0 * inc), min(6.6, w1 * inc)
+        a, b = min(x0 - h0 / 2, x1 - h1 / 2), max(x0 + h0 / 2, x1 + h1 / 2)
+        a, b = math.floor(a * 2) / 2, math.ceil(b * 2) / 2
+        ultimo = i == len(pontos) - 2
+
+        def t(f, u, v, W, H, a=a, b=b, x0=x0, x1=x1, h0=h0, h1=h1, ultimo=ultimo, i=i):
+            if f not in ("north", "south"): return None
+            k = (v + .5) / H
+            x = b - (u + .5) / W * (b - a) if f == "north" else a + (u + .5) / W * (b - a)
+            meio, meia = x0 + (x1 - x0) * k, (h0 + (h1 - h0) * k) / 2
+            d = x - meio
+            if abs(d) > meia: return None
+            if ultimo and k > .45 and abs(d) < meia * (k - .45) * 1.5: return None         # ponta em rabo de andorinha
+            if abs(d) > meia - .55: return hexc(VIC) if (i + (d > 0)) % 2 else hexc("9c82cc")
+            if f == "north": return hexc(VIE)
+            if abs(d - meia * .25) < .45: return hexc("52327f")
+            return hexc(VI) if d < 0 else hexc(VIE)
+        g = math.degrees(math.asin(dz / L))
+        px, _, pz = no_plano(x0, y0, z0 + (.05 if i % 2 else 0) + sem)
+        A.caixa("peito", osso, (px + a - x0, y0 - L - .12, pz - .12), (px + b - x0, y0, pz + .12), t, [round(g, 2), vira, 0], [round(px, 3), y0, round(pz, 3)])
+
+
 def fitas(A):
-    """fitas violeta que saem dos ombros e flutuam atrás, em onda (osso `capa`: o jogo balança com o passo)"""
-    def fita(claro, escuro):
-        def t(f, u, v, W, H):
-            if f in ("up", "down"): return hexc(claro)
-            if f in ("east", "west"): return hexc(escuro)
-            if u == 0: return (hexc(RA), True) if (v // 3) % 3 == 0 else hexc(VIC)
-            if u == W - 1: return hexc(escuro)
-            return hexc(claro) if (v // 5) % 3 == 0 else hexc(VIE)
-        return t
-    for s, dy in ((-1, 0.0), (1, -1.4)):
-        caminho(A, "peito", "capa", [(s * 3.0, 22.8, 3.1, 1.9), (s * 7.2, 20.4 + dy, 3.6, 2.1), (s * 9.6, 16.6 + dy, 4.3, 2.0),
-                                     (s * 8.4, 12.4 + dy, 5.0, 1.8), (s * 10.4, 8.6 + dy, 5.7, 1.5), (s * 9.2, 5.0 + dy, 6.3, 1.1),
-                                     (s * 10.6, 2.6 + dy, 6.8, .6)], fita(VI, PT2))
-    caminho(A, "peito", "capa", [(-2.0, 21.6, 3.3, 1.4), (1.8, 17.4, 3.9, 1.6), (-1.4, 12.8, 4.7, 1.5), (2.0, 8.6, 5.6, 1.1), (.6, 5.4, 6.2, .6)], fita(VIE, PT2))
+    """três fitas violeta: duas saem dos ombros, abrem em S por fora dos braços e descem até os joelhos; a terceira, mais curta,
+    cruza as costas. Atrás de z 2.8, nada passa na frente do corpo nem acima dos ombros"""
+    # presilhas de prata onde as fitas saem; no osso `capa`, que é o que diz ao jogo que há pano nas costas (asas, cabelo e braços)
+    for s_ in (-1, 1):
+        A.caixa("peito", "capa", (s_ * 3.6 - .75, 23.1, 2.55), (s_ * 3.6 + .75, 24.5, 3.45), prata)
+    _fita(A, "d", [(-3.6, 23.8, 2.9, 2.6), (-8.0, 21.4, 3.5, 4.3), (-10.8, 17.8, 4.3, 4.8), (-9.0, 14.2, 5.2, 4.6),
+                   (-8.6, 11.2, 5.9, 4.3), (-10.6, 8.2, 6.6, 3.4), (-11.4, 5.4, 7.1, 1.8)], vira=-28)
+    _fita(A, "e", [(3.6, 23.8, 2.95, 2.6), (7.8, 20.8, 3.6, 4.2), (10.0, 16.8, 4.5, 4.7), (8.6, 13.0, 5.4, 4.5),
+                   (9.4, 9.8, 6.3, 4.0), (11.6, 7.2, 7.0, 2.8), (11.2, 4.8, 7.4, 1.6)], .02, 28)
+    _fita(A, "m", [(-2.4, 23.0, 3.3, 2.6), (1.4, 19.6, 4.1, 4.2), (2.4, 16.0, 5.0, 4.4), (-.8, 12.6, 6.0, 4.2),
+                   (-2.6, 9.4, 7.0, 3.4), (-.6, 6.6, 7.8, 1.8)], -.02)
 
 
 # ---------------------------------------------------------------- Carrilhão

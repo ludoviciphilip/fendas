@@ -161,10 +161,14 @@ def _para_o_jogo(faces):
 
 
 class Armadura:
-    def __init__(self, nome): self.nome, self.cubos = nome, []
+    def __init__(self, nome): self.nome, self.cubos, self.extras = nome, [], {}
+
+    def osso(self, nome, pai, pivo):
+        """osso próprio do conjunto (ex.: segmentos de fita em corrente), filho de um dos OSSOS ou de outro extra já declarado"""
+        self.extras[nome] = (pai, [round(float(v), 3) for v in pivo])
 
     def caixa(self, peca, osso, de, ate, tinta, giro=None, pivo=None):
-        assert peca in PECAS and osso in OSSOS, (peca, osso)
+        assert peca in PECAS and (osso in OSSOS or osso in self.extras), (peca, osso)
         assert all(b > a for a, b in zip(de, ate)), (self.nome, peca, osso, de, ate)
         self.cubos.append(dict(peca=peca, osso=osso, de=list(map(float, de)), ate=list(map(float, ate)), tinta=tinta, giro=giro, pivo=pivo))
 
@@ -269,7 +273,7 @@ class Armadura:
 
     def geometria(self, peca, uv, lado):
         ossos = []; dono, F = self.faixas(); indice = {id(c): i for i, c in enumerate(self.cubos)}
-        for n, (pai, piv) in [*OSSOS.items(), *((n, (d["pai"], d.get("pivo", [0, 12, 0]))) for n, d in F.items())]:
+        for n, (pai, piv) in [*OSSOS.items(), *self.extras.items(), *((n, (d["pai"], d.get("pivo", [0, 12, 0]))) for n, d in F.items())]:
             if n in ("saia_r", "saia_l") and self.saia_inteira: pai, piv = "root", [0, 12, 0]
             cs = []
             for c, q in zip(self.cubos, uv):

@@ -1234,6 +1234,9 @@
       "fendas_asas": "!variable.is_first_person && query.property('fendas:race') == 4"
      },
      {
+      "fendas_arm_fitas": "!variable.is_first_person && (query.property('fendas:arm_peito') == 56 || query.property('fendas:arm_peito') == 59)"
+     },
+     {
       "fendas_arm_braco_capa": "!variable.is_first_person && !query.is_riding && !query.is_swimming && !query.is_gliding && variable.attack_time <= 0.0 && (query.property('fendas:arm_peito') == 1 || query.property('fendas:arm_peito') == 5 || query.property('fendas:arm_peito') == 6 || query.property('fendas:arm_peito') == 7 || query.property('fendas:arm_peito') == 9 || query.property('fendas:arm_peito') == 10 || query.property('fendas:arm_peito') == 13 || query.property('fendas:arm_peito') == 15 || query.property('fendas:arm_peito') == 36 || query.property('fendas:arm_peito') == 37 || query.property('fendas:arm_peito') == 38 || query.property('fendas:arm_peito') == 39 || query.property('fendas:arm_peito') == 41 || query.property('fendas:arm_peito') == 56 || query.property('fendas:arm_peito') == 19 || query.property('fendas:arm_peito') == 23 || query.property('fendas:arm_peito') == 26 || query.property('fendas:arm_peito') == 29 || query.property('fendas:arm_peito') == 33 || query.property('fendas:arm_peito') == 34 || query.property('fendas:arm_peito') == 43 || query.property('fendas:arm_peito') == 45 || query.property('fendas:arm_peito') == 59 || query.property('fendas:arm_peito') == 54)"
      },
      {
@@ -1565,6 +1568,7 @@
     "third_person_melee_spear_controller": "controller.animation.player.melee_spear",
     "fendas_asas": "animation.fendas.feerico_asas",
     "fendas_arm_pano": "animation.fendas.arm_pano",
+    "fendas_arm_fitas": "animation.fendas.arm_fitas",
     "fendas_arm_braco_capa": "animation.fendas.arm_braco_capa",
     "fendas_saia_viuva_lua": "animation.fendas.arm_saia_viuva_lua",
     "fendas_saia_rosa_negra_f": "animation.fendas.arm_saia_rosa_negra_f",
@@ -1707,7 +1711,7 @@
      "controller.render.fendas_arm_bota": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.property('fendas:arm_bota') > 0 && !(query.property('fendas:forma') == 1 || query.property('fendas:forma') == 3 || query.property('fendas:forma') == 5 || query.property('fendas:forma') == 8 || query.property('fendas:forma') == 9)"
     },
     {
-     "controller.render.fendas_arm_bota_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_bota') == 6 || query.property('fendas:arm_bota') == 10 || query.property('fendas:arm_bota') == 56 || query.property('fendas:arm_bota') == 19 || query.property('fendas:arm_bota') == 21 || query.property('fendas:arm_bota') == 34 || query.property('fendas:arm_bota') == 59 || query.property('fendas:arm_bota') == 37 || query.property('fendas:arm_bota') == 44) && !(query.property('fendas:forma') == 1 || query.property('fendas:forma') == 3 || query.property('fendas:forma') == 5 || query.property('fendas:forma') == 8 || query.property('fendas:forma') == 9)"
+     "controller.render.fendas_arm_bota_luz": "!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && (query.property('fendas:arm_bota') == 6 || query.property('fendas:arm_bota') == 10 || query.property('fendas:arm_bota') == 19 || query.property('fendas:arm_bota') == 21 || query.property('fendas:arm_bota') == 34 || query.property('fendas:arm_bota') == 37 || query.property('fendas:arm_bota') == 44) && !(query.property('fendas:forma') == 1 || query.property('fendas:forma') == 3 || query.property('fendas:forma') == 5 || query.property('fendas:forma') == 8 || query.property('fendas:forma') == 9)"
     },
     {
      "controller.render.fendas_corpo_mao": "variable.is_first_person && !query.is_spectator && query.property('fendas:corpo') > 0 && !(query.property('fendas:forma') == 1 || query.property('fendas:forma') == 3 || query.property('fendas:forma') == 5 || query.property('fendas:forma') == 8 || query.property('fendas:forma') == 9)"
