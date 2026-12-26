@@ -62,7 +62,66 @@ def forma(el):
     g["description"].update(visible_bounds_width=7, visible_bounds_height=6)
     clipe = copy.deepcopy(d["clipes"]["flutua"])
     clipe["bones"] = {nome[o]: v for o, v in clipe["bones"].items()}
+    falta = [o for o in golpe(el) if f"art_{el}_{o}" not in nome.values()]
+    assert not falta, (el, "golpe cita osso que não existe", falta)
     return geo, cor, luz, clipe
+
+
+# ---------------- os golpes: o artefato se mexe ----------------
+# `fendas:artefato` = número (1 a 5) + 6 x movimento: 1 e 2 tiro, 3 e 4 forma de perto, 5 preparo do forte (magia/artefatos.ts).
+# Variáveis (só destes dois lugares, jogador e attachable), todas com o prefixo variable.fendas_art_g:
+#   _g movimento e _t segundos desde que começou; _a avanço (-1 recua, +1 à frente); _c juntando força; _s solta; _k preparo do forte;
+#   _b batida (o coração); _w giro em graus (a lágrima)
+G = "variable.fendas_art_g"
+
+
+def gesto_molang(prop):
+    t = f"{G}_t"
+    tiro, perto = f"({G}_n == 1.0 || {G}_n == 2.0)", f"({G}_n == 3.0 || {G}_n == 4.0)"
+    return [
+        f"{G}_n = math.floor(({prop}) / 6.0);",
+        f"{t} = ({G}_n != ({G} ?? 0.0)) ? 0.0 : (({t} ?? 9.0) + query.delta_time);",
+        f"{G} = {G}_n;",
+        # tiro: recua em 0,07 s, está à frente em 0,13 s (quando o projétil sai) e volta balançando até 0,55 s
+        # forma de perto: bote curto, segura enquanto o desenho grande está em cena e balança na volta
+        f"{G}_a = {tiro} ? ({t} < 0.07 ? -{t} / 0.07 : ({t} < 0.13 ? -1.0 + ({t} - 0.07) / 0.03 : ({t} < 0.55 ? math.cos(({t} - 0.13) * 900.0) * math.pow(1.0 - ({t} - 0.13) / 0.42, 2.0) : 0.0))) : "
+        f"({perto} ? ({t} < 0.15 ? 1.5 * math.sin({t} * 600.0) : ({t} < 0.9 ? 1.5 : ({t} < 1.25 ? 1.5 * math.cos(({t} - 0.9) * 900.0) * math.pow(1.0 - ({t} - 0.9) / 0.35, 2.0) : 0.0))) : 0.0);",
+        f"{G}_c = {tiro} ? ({t} < 0.07 ? {t} / 0.07 : ({t} < 0.13 ? 1.0 - ({t} - 0.07) / 0.06 : 0.0)) : 0.0;",
+        f"{G}_s = {tiro} ? ({t} < 0.07 ? 0.0 : ({t} < 0.13 ? ({t} - 0.07) / 0.06 : math.max(0.0, 1.0 - ({t} - 0.13) / 0.3))) : "
+        f"({perto} && {t} < 0.25 ? math.sin({t} * 720.0) : 0.0);",
+        f"{G}_k = {G}_n == 5.0 ? math.min(1.0, {t} / 0.8) : math.max(0.0, ({G}_k ?? 0.0) - query.delta_time * 6.0);",
+        f"{G}_b = {tiro} ? math.max(0.0, 1.0 - math.abs({t} - 0.12) / 0.07) + 0.7 * math.max(0.0, 1.0 - math.abs({t} - 0.3) / 0.07) : "
+        f"({perto} ? math.max(0.0, 1.0 - math.abs({t} - 0.12) / 0.1) : {G}_k * math.max(0.0, math.sin({t} * {t} * 700.0 + {t} * 360.0)));",
+        f"{G}_w = {tiro} ? math.sin(math.min({t} / 0.34, 1.0) * 90.0) * 360.0 : ({G}_k > 0.0 ? {G}_k * {t} * 540.0 : 0.0);",
+    ]
+
+
+# escala do conjunto e tremor do preparo, iguais nas duas câmeras
+INCHA = f"(1.0 + 0.38 * {G}_s - 0.2 * {G}_c + 0.55 * {G}_k)"
+TREME = (f"math.sin(query.life_time * 2900.0) * {G}_k", f"math.sin(query.life_time * 2300.0 + 90.0) * {G}_k")
+
+
+def golpe(el):
+    """o jeito de cada um soltar o golpe, nos ossos do próprio modelo (somado ao `flutua`)"""
+    c, s, k, b, w = (f"{G}_{x}" for x in "cskbw")
+    abre = f"math.max({s}, {k})"
+    esc = lambda e: {"scale": [e] * 3}
+    if el == "fogo":   # o braseiro cospe: a tampa salta, o vaso tomba para a frente e a brasa pula para fora
+        return {"lanterna": {"rotation": [f"-10.0 * {c} + 26.0 * {s} + 8.0 * {k}", 0, 0]},
+                "tampa": {"position": [0, f"-0.8 * {c} + 3.2 * {abre}", f"1.2 * {s}"], "rotation": [f"-28.0 * {s} - 12.0 * {k}", 0, 0]},
+                "brasa": {"position": [0, f"2.2 * {abre}", f"-4.0 * {s}"], "scale": [f"1.0 + 1.1 * {abre}", f"1.0 - 0.3 * {c} + 1.8 * {abre}", f"1.0 + 1.1 * {abre}"]}}
+    if el == "gelo":   # a lágrima aperta, gira e estala; os aros se abrem
+        return {"gota": {"rotation": [0, w, 0], "scale": [f"1.0 - 0.25 * {c} + 0.45 * {s}", f"1.0 + 0.35 * {c} + 0.1 * {s}", f"1.0 - 0.25 * {c} + 0.45 * {s}"]},
+                **{f"aro{i}_eixo": esc(f"1.0 - 0.18 * {c} + 0.28 * {abre}") for i in range(3)}}
+    if el == "raio":   # o coração bate forte
+        return {"nucleo": esc(f"1.0 - 0.15 * {c} + 0.55 * {b}"), "orbita": esc(f"1.0 - 0.22 * {c} + 0.3 * {abre} + 0.1 * {b}")}
+    if el == "sombra":   # o olho aperta e depois se arregala
+        return {"palpebra_sup": {"position": [0, f"-0.9 * {c} + 1.5 * {abre}", 0]}, "palpebra_inf": {"position": [0, f"0.9 * {c} - 1.5 * {abre}", 0]},
+                "iris": {"scale": [f"1.0 + 0.3 * {abre}", f"1.0 - 0.5 * {c} + 0.4 * {abre}", 1]},
+                "pupila": {"scale": [f"1.0 - 0.6 * {abre}", f"1.0 + 0.2 * {abre}", 1]},
+                "olho": esc(f"1.0 + 0.18 * {s}"), "lascas": esc(f"1.0 - 0.15 * {c} + 0.35 * {abre}")}
+    return {"cristal": esc(f"1.0 - 0.2 * {c} + 0.45 * {b} + 0.25 * {s} + 0.2 * {k}"),   # a centelha pulsa e os aros se afastam
+            "aro_cima": {"position": [0, f"-0.6 * {c} + 1.8 * {abre} + 0.5 * {b}", 0]}, "aro_baixo": {"position": [0, f"0.6 * {c} - 1.8 * {abre} - 0.5 * {b}", 0]}}
 
 
 def recuo_molang():
@@ -114,7 +173,7 @@ def pose_primeira(mao, alvo):
     return [C.r2(v) for v in M.T @ (alvo - T) - np.array(PIVO[mao])], [C.r2(v) for v in rot]
 
 
-def na_mao(el, geo, clipe):
+def na_mao(el, geo, clipe, golpes):
     """attachable do item: o mesmo modelo preso às duas mãos, cada lado só aparece no seu caso"""
     base = [b for b in geo["minecraft:geometry"][0]["bones"] if b["name"] not in ("root", f"art_{el}_ancora")]
     ys = [y for b in base for c in b.get("cubes", []) for y in (c["origin"][1], c["origin"][1] + c["size"][1])]
@@ -122,7 +181,7 @@ def na_mao(el, geo, clipe):
     ossos = [{"name": "root", "pivot": [0, 0, 0]}, {"name": "waist", "parent": "root", "pivot": [0, 12, 0]}, {"name": "body", "parent": "waist", "pivot": [0, 24, 0]},
              {"name": "rightArm", "parent": "body", "pivot": [-5, 22, 0]}, {"name": "rightItem", "parent": "rightArm", "pivot": list(PIVO["main_hand"])},
              {"name": "leftArm", "parent": "body", "pivot": [5, 22, 0]}, {"name": "leftItem", "parent": "leftArm", "pivot": list(PIVO["off_hand"])}]
-    lado, primeira, gira, flutua = {}, {}, {}, {}
+    lado, primeira, gira, flutua, golpeia = {}, {}, {}, {}, {}
     for mao, p, pai in (("off_hand", "e", "leftItem"), ("main_hand", "d", "rightItem")):
         piv = list(PIVO[mao])
         ossos += [{"name": f"art_{p}_encaixe", "parent": pai, "pivot": piv}, {"name": f"art_{p}_ver", "parent": f"art_{p}_encaixe", "pivot": piv},
@@ -137,13 +196,18 @@ def na_mao(el, geo, clipe):
                 if "pivot" in c: c["pivot"] = vai(c["pivot"])
             ossos.append(b)
         flutua.update({nome[o]: v for o, v in clipe["bones"].items()})
+        if mao == "off_hand": golpeia.update({nome[f"art_{el}_{o}"]: v for o, v in golpes.items()})
         alvo, escala = mira_tela(mao, altura)
         pos, rot = pose_primeira(mao, alvo)
         primeira[f"art_{p}_encaixe"] = {"position": pos, **({"rotation": rot} if any(rot) else {})}
         if mao == "off_hand":   # só o dono, em 1ª pessoa, e some enquanto a forma de ataque está em cena
             ver = f"(c.item_slot == 'off_hand' && c.is_first_person) ? {escala:.4f} * (v.fendas_art_a ?? 1.0) : 0.0"
             volta = "-38.0 + math.sin(query.life_time * 40.0) * 28.0" if el == "sombra" else "query.life_time * 28.0"   # o olho não mostra as costas
-            gira[f"art_{p}_gira"] = {"rotation": [0, volta, 0], "position": [0, "math.sin(query.life_time * 90.0) * 0.6", 0]}
+            # no golpe: avança para longe e um pouco para o meio da tela (a mira fica livre); no forte sobe, cresce e treme
+            gira[f"art_{p}_gira"] = {"rotation": [0, volta, 0], "scale": [INCHA] * 3,
+                                     "position": [f"5.0 * {G}_a + 0.6 * {TREME[0]}",
+                                                  f"math.sin(query.life_time * 90.0) * 0.6 + 3.0 * {G}_a + 6.0 * {G}_k + 0.6 * {TREME[1]}",
+                                                  f"7.0 * {G}_a"]}
         else:
             tres, onde = NA_MAO_3P
             if el in SEM_MAO_3P: tres = 0.0
@@ -156,7 +220,7 @@ def na_mao(el, geo, clipe):
     g["minecraft:geometry"][0]["description"]["identifier"] = f"geometry.fendas.art_mao_{el}"
     grava(RP / f"models/entity/artefatos/mao_{el}.geo.json", g)
     anims = {"lado": {"loop": True, "bones": lado}, "pose": {"loop": True, "bones": primeira}, "gira": {"loop": True, "bones": gira},
-             "flutua": {**{k: v for k, v in clipe.items() if k != "bones"}, "bones": flutua}}
+             "flutua": {**{k: v for k, v in clipe.items() if k != "bones"}, "bones": flutua}, "golpe": {"loop": True, "bones": golpeia}}
     grava(RP / f"attachables/artefato_{el}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
         "identifier": f"fendas:artefato_{el}",
         "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint", "luz": "entity_emissive_alpha"},
@@ -164,17 +228,19 @@ def na_mao(el, geo, clipe):
         "geometry": {"default": f"geometry.fendas.art_mao_{el}"},
         "animations": {n: f"animation.fendas.art_mao_{el}_{n}" for n in anims},
         "scripts": {"initialize": ["v.fendas_art_a = 1.0;"],
-                    "pre_animation": ["v.fendas_art_a = math.clamp((v.fendas_art_a ?? 1.0) + ((c.owning_entity -> q.property('fendas:artefato_some')) ? -5.0 : 5.0) * q.delta_time, 0.0, 1.0);"],
+                    "pre_animation": gesto_molang("c.owning_entity -> q.property('fendas:artefato')") + ["v.fendas_art_a = math.clamp((v.fendas_art_a ?? 1.0) + ((c.owning_entity -> q.property('fendas:artefato_some')) ? -5.0 : 5.0) * q.delta_time, 0.0, 1.0);"],
                     "animate": list(anims)},
         "render_controllers": ["controller.render.item_default", RC_MAO]}}})
     return {f"animation.fendas.art_mao_{el}_{n}": a for n, a in anims.items()}
 
 
 def pairar(el, k):
-    """balanço de leve da âncora e o encolher de quando a forma vira ataque"""
-    s = f"variable.fendas_art * {ESCALA[el]}"
+    """balanço de leve da âncora, o encolher de quando a forma vira ataque e o avanço dos golpes (-z é a frente)"""
+    s = f"variable.fendas_art * {ESCALA[el]} * {INCHA}"
     return {"loop": True, "bones": {f"art_{el}_ancora": {
-        "position": [f"math.sin(query.life_time * 55.0 + {k * 40}) * 0.4", f"math.sin(query.life_time * 105.0) * 0.8", "variable.fendas_art_z ?? 0.0"],
+        "position": [f"math.sin(query.life_time * 55.0 + {k * 40}) * 0.4 + 0.7 * {TREME[0]}",
+                     f"math.sin(query.life_time * 105.0) * 0.8 + 2.2 * {G}_a - 1.5 * {G}_c + 7.0 * {G}_k + 0.7 * {TREME[1]}",
+                     f"(variable.fendas_art_z ?? 0.0) - 7.0 * {G}_a"],
         # a câmera fica atrás: o olho vigia as costas do dono, senão só se veria a pedra
         **({"rotation": [0, "180.0 + math.sin(query.life_time * 40.0) * 32.0", 0]} if el == "sombra" else {}),
         "scale": [s, s, s]}}}
@@ -190,7 +256,8 @@ def main():
     S["animate"] = [a for a in S["animate"] if not (isinstance(a, dict) and next(iter(a)).startswith(PREFIXO))]
     D["materials"]["fendas_art"] = "entity_alphatest"
     D["materials"]["fendas_luz"] = "entity_emissive_alpha"
-    P = "query.property('fendas:artefato')"
+    VALOR = "query.property('fendas:artefato')"
+    P = f"math.mod({VALOR}, 6.0)"   # só o número do artefato; o resto é o movimento em curso
     anims = {}
     TEX = RP / "textures/entity/artefatos"
     TEX.mkdir(parents=True, exist_ok=True)
@@ -202,18 +269,21 @@ def main():
         D["geometry"][PREFIXO + el] = geo["minecraft:geometry"][0]["description"]["identifier"]
         D["textures"][PREFIXO + el] = f"textures/entity/artefatos/{el}"
         D["textures"][PREFIXO + el + "_luz"] = f"textures/entity/artefatos/{el}_luz"
-        for nome, a in (("flutua", clipe), ("pairar", pairar(el, k))):
+        golpes = golpe(el)
+        no_corpo = {"loop": True, "bones": {f"art_{el}_{o}": v for o, v in golpes.items()}}
+        for nome, a in (("flutua", clipe), ("pairar", pairar(el, k)), ("golpe", no_corpo)):
             anims[f"animation.fendas.art_{el}_{nome}"] = a
             D["animations"][f"{PREFIXO}{el}_{nome}"] = f"animation.fendas.art_{el}_{nome}"
             S["animate"].append({f"{PREFIXO}{el}_{nome}": f"!variable.is_first_person && {P} == {k}"})
         icones.ICONES[el]().save(RP / f"textures/items/artefato_{el}.png")
-        anims.update(na_mao(el, geo, clipe))
+        anims.update(na_mao(el, geo, clipe, golpes))
 
     S["pre_animation"] = [x for x in S.get("pre_animation", []) if "fendas_art" not in x]
     # 0,2 s para sumir ou voltar
     S["pre_animation"].append("variable.fendas_art = math.clamp((variable.fendas_art ?? 1.0) + (query.property('fendas:artefato_some') ? -5.0 : 5.0) * query.delta_time, 0.0, 1.0);")
 
     S["pre_animation"] += recuo_molang()
+    S["pre_animation"] += gesto_molang(VALOR)
 
     # as mesmas condições das outras camadas (gen_aura.py)
     ver = f"!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && {P} > 0"

@@ -12,7 +12,7 @@ import { COST, addPostureExt, cliqueHooks } from "../combat/combat";
 import { viraParaAlvo } from "../combat/camera_acao";
 import { hitFeel } from "../combat/feel";
 import { aimDir, lockTarget } from "../combat/lockon";
-import { exhausted, getRT, maxMp, semFolego, spendSt } from "../combat/state";
+import { exhausted, getRT, semFolego, spendSt } from "../combat/state";
 import { getData } from "../core/data";
 import { COL, add, alive, distXZ, enemiesNear, fx, isEnemy, isTarget, living, log, mul, norm, now, sound, sub, up } from "../core/util";
 import { apaga, voa, vfx } from "../core/vfx";
@@ -46,11 +46,17 @@ const PERTO = 4.5;
 const CENTELHA_TIRO = 0.7;
 const CENTELHA_PULSO = 6;
 const CENTELHA_EMPURRA = 0.9;
-const MANA_TIRO = 3;
-const MANA_FORMA = 6;
+/** mana que cada golpe comum gasta; sem ela o golpe ainda sai, com parte do dano e sem o efeito do elemento */
+export const CUSTO = { tiro: 3, forma: 5, centelha: 2, semMana: 0.5 };
+/** ticks que cada movimento do artefato dura no corpo (os mesmos tempos de scripts/gen_artefatos.py) */
+const DURA_GESTO = { tiro: 11, forma: 26 };
+/** o desenho do tiro sai quando o artefato avança (o dano não espera) */
+const SAI_EM = 2;
+/** quanto o artefato avança no tiro, em px do modelo */
+const AVANCO = 7;
 const SEGURA = 16; // 0,8 s
 /** ataque forte: custo, preparo, descanso, dano antes do cajado, postura, raio em volta do alvo e tamanho do desenho */
-export const FORTE = { mana: 20, preparo: 14, ritmo: 60, dano: 20, postura: 38, raio: 2.8, tam: 1.7 };
+export const FORTE = { mana: 35, preparo: 18, ritmo: 100, dano: 20, postura: 38, raio: 2.8, tam: 1.7 };
 /** maestria: acertos para valer um ponto, e quanto um mesmo inimigo comum ensina (bem menos que uma magia) */
 const ACERTOS_POR_PONTO = 8;
 const PONTOS_POR_INIMIGO = 2;
@@ -60,11 +66,11 @@ const FRENTE_EFEITO = 1.75;
 const FLUTUA = { x: 15, y: 31, z: 12 };
 
 /** o lugar do artefato no mundo, para o desenho do projétil sair dele */
-function doArtefato(p: Player): Vector3 {
+function doArtefato(p: Player, avanco = 0): Vector3 {
   const v = p.getViewDirection();
   const d = norm({ x: v.x, y: 0, z: v.z });
   const k = 0.9375 / 16;
-  return add(add(p.location, mul({ x: d.z, y: 0, z: -d.x }, FLUTUA.x * k)), add({ x: 0, y: FLUTUA.y * k, z: 0 }, mul(d, -FLUTUA.z * k)));
+  return add(add(p.location, mul({ x: d.z, y: 0, z: -d.x }, FLUTUA.x * k)), add({ x: 0, y: FLUTUA.y * k, z: 0 }, mul(d, (avanco - FLUTUA.z) * k)));
 }
 
 // ---------------- efeitos ----------------
@@ -108,6 +114,41 @@ const formas = new Map<string, Forma>();
 const presos = new Map<string, () => void>();
 const acertos = new Map<string, number>();
 const ensinou = new Map<string, number>();
+/** quando o ataque forte volta a sair */
+const descanso = new Map<string, number>();
+/** movimento em curso: 1 e 2 tiro, 3 e 4 forma de perto, 5 preparo do forte. Os pares se alternam para o golpe seguinte recomeçar */
+const gestos = new Map<string, { g: number; par: number; ate: number }>();
+const gestoDe = (id: string) => {
+  const x = gestos.get(id);
+  return x && now() < x.ate ? x.g : 0;
+};
+/** `fendas:artefato` leva o número do artefato e o movimento juntos: n + 6 × movimento (não há propriedade sobrando para gastar) */
+const valorDe = (p: Player, n: number) => (n ? n + 6 * gestoDe(p.id) : 0);
+function move(p: Player, a: Artefato, tipo: "tiro" | "forma" | "forte") {
+  const par = (gestos.get(p.id)?.par ?? 0) ^ 1;
+  const g = tipo === "tiro" ? 1 + par : tipo === "forma" ? 3 + par : 5;
+  gestos.set(p.id, { g, par, ate: now() + (tipo === "forte" ? FORTE.preparo : DURA_GESTO[tipo]) });
+  prop(p, "fendas:artefato", valorDe(p, a.n));
+}
+/** o preparo do forte acabou (golpe saiu ou desistiu): o artefato volta ao repouso */
+function solta_preparo(id: string) {
+  const x = gestos.get(id);
+  if (x?.g === 5) x.ate = 0;
+}
+function aviso(p: Player, texto: string) {
+  try {
+    p.onScreenDisplay.setActionBar(texto);
+  } catch {}
+}
+/** há mana para o golpe inteiro? */
+const temMana = (p: Player, custo: number) => getRT(p).mp >= custo;
+/** cobra uma vez o golpe que saiu; sem mana avisa que ele saiu fraco */
+function cobra(p: Player, custo: number, cheio: boolean) {
+  const r = getRT(p);
+  if (!cheio) return aviso(p, "§9Sem mana: golpe fraco.");
+  r.mp -= custo;
+  r.lastCombat = now();
+}
 
 /** muda a propriedade só quando precisa; sem ela no pacote, não faz nada */
 function prop(p: Player, nome: string, v: number | boolean) {
@@ -125,6 +166,7 @@ function desfaz(id: string) {
   const f = formas.get(id);
   if (!f) return;
   formas.delete(id);
+  solta_preparo(id);
   for (const t of f.passos) system.clearRun(t);
   f.lugar.solta();
   apaga(f.efeito);
@@ -145,11 +187,9 @@ function potencia(p: Player, el: ElementoArtefato): number {
   return (1 + bonusArma(p, cat.sc)) * (1 + 0.04 * (n - 1)) * (cat.kind === "varinha" ? VARINHA.poder : 1);
 }
 
-/** um golpe que acertou: devolve um pouco de mana e, a cada tantos, ensina uma magia memorizada do domínio */
-function acertou(p: Player, el: ElementoArtefato, alvo: Entity, mana: number) {
+/** um golpe que acertou: a cada tantos, ensina uma magia memorizada do domínio */
+function acertou(p: Player, el: ElementoArtefato, alvo: Entity) {
   const d = getData(p);
-  const r = getRT(p);
-  r.mp = Math.min(maxMp(d), r.mp + mana);
   if (!alive(alvo) || !isEnemy(alvo)) return;
   const k = `${p.id}:${alvo.id}`;
   if (!forte(alvo) && (ensinou.get(k) ?? 0) >= PONTOS_POR_INIMIGO) return;
@@ -174,7 +214,7 @@ function naLinha(p: Player): Entity | undefined {
     .filter(({ e, m }) => m.frente > 0 && m.lado <= 0.8 + m.folga + m.dist * 0.05 && m.alto <= 1 + m.dist * 0.6 && alcanca(p.dimension, de, e))
     .sort((x, y) => x.m.dist - y.m.dist)[0]?.e;
 }
-function atira(p: Player, a: Artefato, alvo?: Entity): boolean {
+function atira(p: Player, a: Artefato, cheio: boolean, alvo?: Entity): boolean {
   const olhos = p.getHeadLocation();
   const dir = alvo ? norm(sub(up(alvo.location, 1), olhos)) : aimDir(p);
   const de = add(p.getHeadLocation(), mul(dir, 0.9));
@@ -185,12 +225,13 @@ function atira(p: Player, a: Artefato, alvo?: Entity): boolean {
     p,
     {
       dominio: a.el,
-      dano: DANO_TIRO * (a.el === "arcano" ? CENTELHA_TIRO : 1) * potencia(p, a.el),
+      dano: DANO_TIRO * (a.el === "arcano" ? CENTELHA_TIRO : 1) * (cheio ? 1 : CUSTO.semMana) * potencia(p, a.el),
       postura: 8,
+      semElemento: !cheio,
       aoTocar: (e) => {
         if (pago || !p.isValid) return;
         pago = true;
-        acertou(p, a.el, e, MANA_TIRO);
+        acertou(p, a.el, e);
       },
     },
     {
@@ -211,7 +252,10 @@ function atira(p: Player, a: Artefato, alvo?: Entity): boolean {
     if (e) longe = e.distance;
   } catch {}
   // o dano segue a linha dos olhos; só o desenho sai do artefato e converge para o mesmo ponto
-  desenhoVoa(p.dimension, a.el, doArtefato(p), add(de, mul(dir, longe)));
+  const fim = add(de, mul(dir, longe));
+  system.runTimeout(() => {
+    if (p.isValid) desenhoVoa(p.dimension, a.el, doArtefato(p, AVANCO), fim);
+  }, SAI_EM);
   sound(p.dimension, "mob.evocation_illager.cast_spell", p.location, 0.35, 1.7);
   return true;
 }
@@ -276,7 +320,7 @@ function agarra(p: Player, e: Entity) {
 }
 
 /** o golpe da forma, no instante em que o desenho encosta */
-function golpeia(p: Player, a: Artefato, dir: Vector3, mira?: Entity) {
+function golpeia(p: Player, a: Artefato, cheio: boolean, dir: Vector3, mira?: Entity) {
   const dim = p.dimension;
   const de = up(p.location, 1.4);
   const pegos = enemiesNear(dim, p.location, 8, p)
@@ -288,27 +332,28 @@ function golpeia(p: Player, a: Artefato, dir: Vector3, mira?: Entity) {
     .map((x) => x.e);
   if (!pegos.length) return;
   const principal = pegos[0];
-  const k = potencia(p, a.el);
+  const k = potencia(p, a.el) * (cheio ? 1 : CUSTO.semMana);
   let pago = false;
   const fere = (e: Entity, dano: number, postura: number, origem: Vector3 = p.location) => {
-    toca(p, e, { dominio: a.el, dano: dano * k, postura }, origem);
+    toca(p, e, { dominio: a.el, dano: dano * k, postura, semElemento: !cheio }, origem);
     if (!pago) {
       pago = true;
-      acertou(p, a.el, e, MANA_FORMA);
+      acertou(p, a.el, e);
     }
-    acumula(p, a.el, e);
+    if (cheio) acumula(p, a.el, e);
   };
   if (a.el === "fogo") pegos.forEach((e, i) => fere(e, DANO_FORMA * (i ? 0.6 : 1), 20));
   else if (a.el === "gelo") for (const e of pegos) fere(e, DANO_FORMA, 18);
   else if (a.el === "arcano") {
     for (const e of pegos) {
-      toca(p, e, { dominio: "arcano", dano: CENTELHA_PULSO * k, postura: 10, empurra: forte(e) ? 0 : CENTELHA_EMPURRA });
+      toca(p, e, { dominio: "arcano", dano: CENTELHA_PULSO * k, postura: 10, empurra: forte(e) || !cheio ? 0 : CENTELHA_EMPURRA, semElemento: !cheio });
     }
-    acertou(p, a.el, principal, MANA_FORMA);
+    acertou(p, a.el, principal);
   }
   else if (a.el === "raio") {
     const centro = up(principal.location, 1);
-    const outro = enemiesNear(dim, principal.location, 4, p)
+    // o salto é o efeito do raio: sem mana o chicote para no primeiro
+    const outro = (cheio ? enemiesNear(dim, principal.location, 4, p) : [])
       .filter((e) => e.id !== principal.id && living(e) && alcanca(dim, centro, e))
       .sort((x, y) => distXZ(x.location, principal.location) - distXZ(y.location, principal.location))[0];
     fere(principal, DANO_CHICOTE, 14);
@@ -322,11 +367,11 @@ function golpeia(p: Player, a: Artefato, dir: Vector3, mira?: Entity) {
     if (!alive(principal) || !living(principal)) return;
     // chefe e pesado não são presos nem puxados: só levam mais postura
     if (pesado) addPostureExt(principal, 20);
-    else agarra(p, principal);
+    else if (cheio) agarra(p, principal);
   }
 }
 
-function transforma(p: Player, a: Artefato, mira: Entity): boolean {
+function transforma(p: Player, a: Artefato, cheio: boolean, mira: Entity): boolean {
   desfaz(p.id);
   const lugar = reserva(p, DURA_FORMA + 1);
   if (!lugar) return false;
@@ -342,7 +387,7 @@ function transforma(p: Player, a: Artefato, mira: Entity): boolean {
   f.passos.push(
     system.runTimeout(() => {
       try {
-        if (vale()) golpeia(p, a, dir, mira);
+        if (vale()) golpeia(p, a, cheio, dir, mira);
       } catch (e) {
         log("forma do artefato falhou", a.el, String(e));
       }
@@ -392,19 +437,19 @@ function golpeiaForte(p: Player, a: Artefato, onde: Vector3, mira?: Entity) {
     if (a.el === "raio" && i) for (let j = 1; j < 6; j++) fx(dim, "fendas:mote", add(centro, mul(sub(up(e.location, 1), centro), j / 6)), { color: COL.raio, count: 2, speed: 0.3, size: 0.12 });
     acumula(p, a.el, e);
   });
-  acertou(p, a.el, principal, 0);
+  acertou(p, a.el, principal);
   hitFeel(p, "heavy");
   if (a.el !== "sombra" || !alive(principal) || !living(principal)) return;
   if (forte(principal) || porte(principal) > 1.5) addPostureExt(principal, 20);
   else agarra(p, principal);
 }
 
-/** Agachar + golpe: 0,7 s juntando força, depois a forma nasce em cima do alvo travado, de quem está na mira ou à frente */
+/** Agachar + golpe: 0,9 s juntando força, depois a forma nasce em cima do alvo travado, de quem está na mira ou à frente */
 function ataqueForte(p: Player, a: Artefato) {
   const r = getRT(p);
   if (r.mp < FORTE.mana) {
     livre.set(p.id, now() + 10);
-    p.onScreenDisplay.setActionBar(`§9Falta mana: o ataque forte pede ${FORTE.mana}.`);
+    aviso(p, `§9Falta mana: o ataque forte pede ${FORTE.mana}.`);
     return;
   }
   desfaz(p.id);
@@ -418,15 +463,22 @@ function ataqueForte(p: Player, a: Artefato) {
   formas.set(p.id, f);
   viraParaAlvo(p);
   spendSt(p, COST.heavy);
-  livre.set(p.id, now() + FORTE.ritmo);
+  // o golpe comum só espera o forte terminar; o descanso longo é só do forte, e só conta se ele sair
+  livre.set(p.id, now() + FORTE.preparo + DURA_FORMA);
+  move(p, a, "forte");
   for (let i = 0; i < FORTE.preparo; i += 2) f.passos.push(system.runTimeout(() => void (vale() && carrega(p, a.el, i)), i || 1));
   f.passos.push(
     system.runTimeout(() => {
       try {
         // esquivar, ser atordoado ou ficar sem mana no preparo desiste do golpe, sem cobrar mana
-        if (!vale() || now() < r.dodgeUntil || (p.getEffect("slowness")?.amplifier ?? 0) >= 3 || r.mp < FORTE.mana) return desfaz(p.id);
+        if (!vale() || now() < r.dodgeUntil || (p.getEffect("slowness")?.amplifier ?? 0) >= 3 || r.mp < FORTE.mana) {
+          livre.delete(p.id);
+          return desfaz(p.id);
+        }
         r.mp -= FORTE.mana;
         r.lastCombat = now();
+        descanso.set(p.id, now() - FORTE.preparo + FORTE.ritmo);
+        solta_preparo(p.id);
         const dim = p.dimension;
         const v = p.getViewDirection();
         const frente = norm({ x: v.x, y: 0, z: v.z });
@@ -486,15 +538,22 @@ function presa(p: Player, a: Artefato): { perto?: Entity; travado: boolean } {
 function ataca(p: Player, agachado: boolean) {
   if (!p.isValid || impedido(p) || !canaliza(p)) return;
   const a = naMao(p);
-  if (!a || now() < (livre.get(p.id) ?? 0)) return;
+  if (!a) return;
   // a Centelha não tem ataque forte: agachado sai o comum
-  if (agachado && a.id !== CENTELHA) return ataqueForte(p, a);
+  const pesado = agachado && a.id !== CENTELHA;
+  const falta = (descanso.get(p.id) ?? 0) - now();
+  if (now() < (livre.get(p.id) ?? 0)) return;
+  if (pesado) return falta > 0 ? aviso(p, `§7Ataque forte descansando: ${Math.ceil(falta / 20)} s.`) : ataqueForte(p, a);
   const { perto, travado } = presa(p, a);
   const longe = perto || travado ? undefined : naLinha(p);
   // sem inimigo e olhando um bloco ao alcance da mão: está quebrando, não atacando
   if (!perto && !travado && !longe && p.getBlockFromViewDirection({ maxDistance: 6 })) return;
   viraParaAlvo(p);
-  if (!(perto ? transforma(p, a, perto) : atira(p, a, longe))) return;
+  const custo = a.id === CENTELHA ? CUSTO.centelha : perto ? CUSTO.forma : CUSTO.tiro;
+  const cheio = temMana(p, custo);
+  if (!(perto ? transforma(p, a, cheio, perto) : atira(p, a, cheio, longe))) return;
+  cobra(p, custo, cheio);
+  move(p, a, perto ? "forma" : "tiro");
   spendSt(p, COST.light);
   livre.set(p.id, now() + (perto ? RITMO_FORMA : RITMO_TIRO));
 }
@@ -518,7 +577,7 @@ function vigia() {
   for (const p of world.getAllPlayers()) {
     try {
       const vivo = living(p);
-      prop(p, "fendas:artefato", vivo ? (naMao(p)?.n ?? 0) : 0);
+      prop(p, "fendas:artefato", vivo ? valorDe(p, naMao(p)?.n ?? 0) : 0);
       const f = formas.get(p.id);
       if (!vivo || (f && f.marca !== marcaDe(p))) limpa(p.id);
       if (!formas.has(p.id)) prop(p, "fendas:artefato_some", false);
@@ -543,8 +602,10 @@ world.afterEvents.worldLoad.subscribe(() => {
     limpa(ev.playerId);
     livre.delete(ev.playerId);
     acertos.delete(ev.playerId);
+    descanso.delete(ev.playerId);
+    gestos.delete(ev.playerId);
   });
   system.runInterval(() => ensinou.size > 2000 && ensinou.clear(), 1200);
 });
 
-export const artefatoTeste = { livre, formas, presos };
+export const artefatoTeste = { livre, descanso, formas, presos };

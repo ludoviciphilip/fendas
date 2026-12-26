@@ -4,7 +4,7 @@ import { getMarks } from "../combat/combat";
 import { getRT, maxSt } from "../combat/state";
 import { getData } from "../core/data";
 import { distXZ, log } from "../core/util";
-import { FORTE, artefatoTeste } from "../magia/artefatos";
+import { CUSTO, FORTE, artefatoTeste } from "../magia/artefatos";
 import { ARTEFATOS, CENTELHA, ElementoArtefato, premioDoArtefato } from "../magia/artefatos_dados";
 import { cancela, conjura, estaConjurando } from "../magia/conjuracao";
 import { palco, wait } from "./sim_poderes_shadar";
@@ -21,7 +21,7 @@ async function run() {
     const cajado = "fendas:cajado_aprendiz";
     const arte = (el: ElementoArtefato) => `fendas:artefato_${el}`;
     const olhaFrente = () => T.olha({ x: C.x, y: C.y + 1.6, z: C.z + 12 });
-    /** jogador no lugar, fôlego cheio, sem mana, mana parada e sem esperar o ritmo */
+    /** jogador no lugar, fôlego cheio, 50 de mana parada e sem esperar o ritmo nem o descanso */
     const pronto = async (el?: ElementoArtefato, mao: string | undefined = cajado) => {
       T.limpa();
       await T.poe(T.eu, 0, 0);
@@ -30,9 +30,13 @@ async function run() {
       await olhaFrente();
       await wait(14);
       const r = getRT(p);
-      Object.assign(r, { st: maxSt(getData(p)), mp: 0, exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0, sustenta: "teste" }); // `sustenta`: a mana não volta sozinha
+      Object.assign(r, { st: maxSt(getData(p)), mp: 50, exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0, sustenta: "teste" }); // `sustenta`: a mana não volta sozinha
       artefatoTeste.livre.delete(p.id);
+      artefatoTeste.descanso.delete(p.id);
     };
+    /** a mana que sumiu desde `pronto` */
+    const gastou = () => 50 - getRT(p).mp;
+    const peca = () => Number(p.getProperty("fendas:artefato"));
     /** inimigo parado, de volta ao ponto na hora de medir */
     const poeAlvo = async (x: number, z: number, chefe = false) => {
       const e = await T.alvo(x, z, chefe);
@@ -45,9 +49,9 @@ async function run() {
       for (const a of L) a.h = T.vida(a.e);
     };
     const perdeu = (a: Alvo) => a.h - T.vida(a.e);
-    let golpes: { id: string; causa: string }[] = [];
+    let golpes: { id: string; causa: string; dano: number }[] = [];
     const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
-      if (ev.damageSource.damagingEntity?.id === p.id) golpes.push({ id: ev.hurtEntity.id, causa: String(ev.damageSource.cause) });
+      if (ev.damageSource.damagingEntity?.id === p.id) golpes.push({ id: ev.hurtEntity.id, causa: String(ev.damageSource.cause), dano: ev.damage });
     });
     const nele = (e: Entity) => golpes.filter((g) => g.id === e.id);
     const clica = async (espera: number) => {
@@ -81,11 +85,13 @@ async function run() {
       s.attack();
       await wait(3);
       const gasto = maxSt(getData(p)) - getRT(p).st;
+      const v1 = peca();
       await wait(27);
+      check("o tiro mexe o artefato e depois ele volta ao repouso", v1 % 6 === 1 && v1 >= 6 && peca() === 1, `${v1} -> ${peca()}`);
       check("projétil fere de longe", perdeu(a) > 0, `${perdeu(a)}`);
       check("projétil acerta só um", perdeu(b) === 0, `${perdeu(b)}`);
       check("projétil gasta fôlego", gasto > 0, `${gasto}`);
-      check("projétil devolve 3 de mana", Math.abs(getRT(p).mp - 3) < 0.1, `${getRT(p).mp}`);
+      check("projétil cobra a mana uma vez", Math.abs(gastou() - CUSTO.tiro) < 0.1, `${gastou()}`);
       await pronto("gelo");
       a = await poeAlvo(0, 8);
       await fixa(a);
@@ -98,6 +104,40 @@ async function run() {
       await clica(14);
       await clica(30);
       check("ritmo: depois de 12 ticks dispara de novo", nele(a.e).filter((g) => g.causa === "magic").length === 2, JSON.stringify(nele(a.e)));
+
+      // ---- golpes seguidos reiniciam o movimento ----
+      await pronto("gelo");
+      await clica(3);
+      const g1 = peca();
+      await wait(11);
+      await clica(3);
+      check("o golpe seguinte usa o outro par e recomeça", g1 >= 6 && peca() >= 6 && peca() !== g1, `${g1} -> ${peca()}`);
+
+      // ---- sem mana o golpe sai fraco ----
+      await pronto("gelo");
+      a = await poeAlvo(0, 10);
+      await fixa(a);
+      golpes = [];
+      await clica(30);
+      const cheio = nele(a.e).find((g) => g.causa === "magic")?.dano ?? 0;
+      await pronto("gelo");
+      a = await poeAlvo(0, 10);
+      await fixa(a);
+      getRT(p).mp = 1;
+      golpes = [];
+      await clica(30);
+      const fraco = nele(a.e).find((g) => g.causa === "magic")?.dano ?? 0;
+      check("sem mana o tiro ainda sai, com cerca de metade do dano", fraco > 0 && fraco < cheio * 0.75, `${fraco.toFixed(2)} / ${cheio.toFixed(2)}`);
+      check("e não cobra o resto de mana", Math.abs(getRT(p).mp - 1) < 0.1, `${getRT(p).mp}`);
+      await pronto("sombra");
+      a = await poeAlvo(0, 3);
+      await fixa(a);
+      getRT(p).mp = 0;
+      await clica(12);
+      const antes = { ...a.e.location };
+      a.e.teleport(T.em(3, 3), { keepVelocity: false });
+      await wait(5);
+      check("sem mana a forma fere, mas não segura", perdeu(a) > 0 && distXZ(a.e.location, antes) > 1, `${perdeu(a)} ${distXZ(a.e.location, antes).toFixed(2)}`);
 
       // ---- olhando um pouco para o chão ----
       await pronto("raio");
@@ -119,7 +159,6 @@ async function run() {
         const solto = await poeAlvo(0, 3);
         await fixa(alvo, junto, solto);
         const r0 = getRT(p);
-        r0.mp = 50;
         // com um inimigo mais perto na linha, a trava é que decide; aqui ele sai da frente
         solto.e.teleport(T.em(5, 3), { keepVelocity: false });
         p.isSneaking = true;
@@ -127,15 +166,36 @@ async function run() {
         s.attack();
         await wait(FORTE.preparo - 3);
         const cedo = perdeu(alvo);
-        const feridos = await T.ferido(async () => void (await wait(20)));
+        const preparando = peca() === x.n + 30;
+        const feridos = await T.ferido(async () => void (await wait(24)));
         p.isSneaking = false;
         check(`forte ${x.el}: tem preparo antes do dano`, cedo === 0, `${cedo}`);
+        check(`forte ${x.el}: o artefato mostra o preparo`, preparando);
         check(`forte ${x.el}: fere longe, e quem está ao lado`, perdeu(alvo) > 0 && perdeu(junto) > 0 && perdeu(junto) < perdeu(alvo), `${perdeu(alvo)} / ${perdeu(junto)}`);
-        check(`forte ${x.el}: gasta ${FORTE.mana} de mana e poupa o resto`, Math.abs(r0.mp - 30) < 0.1 && feridos === 0 && perdeu(solto) === 0, `${r0.mp} ${feridos} ${perdeu(solto)}`);
+        check(`forte ${x.el}: gasta ${FORTE.mana} de mana e poupa o resto`, Math.abs(r0.mp - (50 - FORTE.mana)) < 0.1 && feridos === 0 && perdeu(solto) === 0, `${r0.mp} ${feridos} ${perdeu(solto)}`);
       }
+      // ---- descanso do forte: o comum segue saindo ----
+      await pronto("raio"); // sem queimadura: nada tira vida depois do golpe
+      a = await poeAlvo(0, 10);
+      await fixa(a);
+      p.isSneaking = true;
+      await wait(2);
+      await clica(FORTE.preparo + 30);
+      const resta = (artefatoTeste.descanso.get(p.id) ?? 0) - system.currentTick;
+      check("o forte entra em descanso", resta > 0 && resta <= FORTE.ritmo - FORTE.preparo, `${resta}`);
+      await fixa(a);
+      getRT(p).mp = 50;
+      await clica(30);
+      check("forte cedo demais não sai nem cobra", perdeu(a) === 0 && gastou() === 0, `${perdeu(a)} ${gastou()}`);
+      p.isSneaking = false;
+      await wait(2);
+      await clica(30);
+      check("durante o descanso o golpe comum sai", perdeu(a) > 0 && Math.abs(gastou() - CUSTO.tiro) < 0.1, `${perdeu(a)} ${gastou()}`);
+
       await pronto("fogo");
       a = await poeAlvo(0, 10);
       await fixa(a);
+      getRT(p).mp = 0;
       p.isSneaking = true;
       await wait(2);
       await clica(40);
@@ -148,6 +208,7 @@ async function run() {
       await wait(34);
       p.isSneaking = false;
       check("esquivar no preparo desiste, sem cobrar mana", perdeu(a) === 0 && Math.abs(getRT(p).mp - 50) < 0.1 && !artefatoTeste.formas.has(p.id), `${perdeu(a)} ${getRT(p).mp}`);
+      check("e o forte interrompido não entra em descanso", !artefatoTeste.descanso.has(p.id) && peca() === 1, `${artefatoTeste.descanso.get(p.id)} ${peca()}`);
 
       // ---- Centelha do Aprendiz ----
       {
@@ -156,6 +217,7 @@ async function run() {
         await fixa(c0);
         await clica(30);
         const longe = perdeu(c0);
+        check("centelha: custa menos", Math.abs(gastou() - CUSTO.centelha) < 0.1 && CUSTO.centelha < CUSTO.tiro, `${gastou()}`);
         await pronto("fogo");
         const f0 = await poeAlvo(0, 10);
         await fixa(f0);
@@ -183,12 +245,11 @@ async function run() {
         await pronto("arcano");
         const g0 = await poeAlvo(0, 10);
         await fixa(g0);
-        getRT(p).mp = 50;
         p.isSneaking = true;
         await wait(2);
         await clica(30);
         p.isSneaking = false;
-        check("centelha: agachado sai o ataque comum, sem gastar mana", perdeu(g0) > 0 && getRT(p).mp >= 50, `${perdeu(g0)} ${getRT(p).mp}`);
+        check("centelha: agachado sai o ataque comum, só com o custo dele", perdeu(g0) > 0 && Math.abs(gastou() - CUSTO.centelha) < 0.1, `${perdeu(g0)} ${gastou()}`);
       }
 
       // ---- serpente de fogo ----
@@ -205,7 +266,7 @@ async function run() {
       check("fogo: fere o primeiro e, menos, o segundo", perdeu(a) > 0 && perdeu(b) > 0 && perdeu(b) < perdeu(a), `${perdeu(a)} / ${perdeu(b)}`);
       check("fogo: poupa longe, atrás e ao lado", !perdeu(fora) && !perdeu(atras) && !perdeu(lado), `${perdeu(fora)} ${perdeu(atras)} ${perdeu(lado)}`);
       check("fogo: não fere o amigo", n === 0);
-      check("forma devolve 6 de mana uma vez", Math.abs(getRT(p).mp - 6) < 0.1, `${getRT(p).mp}`);
+      check("a forma cobra a mana uma vez, mesmo ferindo dois", Math.abs(gastou() - CUSTO.forma) < 0.1, `${gastou()}`);
       check("o clique não soma o golpe do cajado", nele(a.e).length === 1 && nele(a.e)[0].causa === "magic", JSON.stringify(nele(a.e)));
 
       // ---- lua de gelo ----

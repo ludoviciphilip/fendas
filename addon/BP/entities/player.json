@@ -223,7 +223,7 @@
           "type": "int",
           "range": [
             0,
-            5
+            35
           ],
           "default": 0,
           "client_sync": true
