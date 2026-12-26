@@ -56,6 +56,12 @@ export interface StructureTypeDef {
   altura?: number;
   /** altura da camada do chão do desenho (padrão: a mediana da amostra) */
   base?: (dim: Dimension, x: number, z: number, mediana: number) => number;
+  /** biomas da lista de água (pântano, rio...) que este tipo aceita */
+  aceitaBiomas?: string[];
+  /** fração de água aceita no terreno (o desenho traz o próprio lago) */
+  aguaMax?: number;
+  /** motivo para não construir neste ponto, visto só na hora da obra natural */
+  recusa?: (dim: Dimension, x: number, y: number, z: number) => string | undefined;
   /** onde o /fendas:irpara deixa o jogador */
   chegada?: (center: Vector3) => Vector3;
 }
@@ -341,7 +347,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         try {
           biome = dim.getBiome({ x: ox, y: top.y, z: oz }).id;
         } catch {}
-        if (BAD_BIOME.some((b) => biome.includes(b))) return no("bioma " + biome);
+        if (BAD_BIOME.some((b) => biome.includes(b) && !def.aceitaBiomas?.includes(b))) return no("bioma " + biome);
         if (def.biomeAvoid?.some((b) => biome.includes(b))) return no("bioma evitado " + biome);
         if (def.biomeSomente && !def.biomeSomente.some((b) => biome.includes(b))) return no("fora dos biomas " + biome);
         const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
@@ -354,12 +360,14 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         if (perto) return no(`perto demais de ${perto.type}`);
         const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
         if (!terrain) return no("sem amostra de terreno");
-        if (terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) return no(`água ${Math.round(terrain.waterFraction * 100)}% ${biome}`);
+        if ((def.aguaMax === undefined && terrain.centerIsWater) || terrain.waterFraction > (def.aguaMax ?? MAX_WATER_FRACTION)) return no(`água ${Math.round(terrain.waterFraction * 100)}% ${biome}`);
         if (def.desnivelMax !== undefined ? terrain.spread > def.desnivelMax : terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 2) return no(`desnível ${terrain.spread} ${biome}`); // última tentativa aceita, mas ainda assim nivelado com anel
         // obra grande sem aplainar não pode cair em cima de ninguém
         if (def.semNivelar && world.getAllPlayers().some((p) => isOverworld(p.dimension) && distXZ(p.location, { x: ox, y: 0, z: oz }) < footprint + 8)) return no("jogador no terreno");
         const groundY = def.base?.(dim, ox, oz, terrain.medianY) ?? terrain.medianY;
         if (groundY + (def.altura ?? 40) > 318) return no(`alto demais ${groundY}`);
+        const veto = def.recusa?.(dim, ox, groundY, oz);
+        if (veto) return no(veto);
         const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
         await obra(center);
 
@@ -373,7 +381,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         await withArea(dim, "fendas_bioma_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - 4, y: 60, z: oz - 4 }, { x: ox + 4, y: 70, z: oz + 4 }, async () => {
           b = dim.getBiome({ x: ox, y: 64, z: oz }).id;
         });
-        if (!def.biomeSomente.some((s) => b.includes(s)) || BAD_BIOME.some((s) => b.includes(s))) {
+        if (!def.biomeSomente.some((s) => b.includes(s)) || BAD_BIOME.some((s) => b.includes(s) && !def.aceitaBiomas?.includes(s))) {
           no("fora dos biomas " + b);
           continue;
         }

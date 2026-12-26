@@ -124,6 +124,11 @@ ATMOS.academia = {
   motes: [{ id: "fendas:twinkle", cor: [0.55, 0.7, 1, 1], alto: 30, chance: 0.6, vida: 3, soNoite: true }],
   halos: [],
 };
+ATMOS.abadia = {
+  nevoa: { cor: [0.55, 0.66, 0.82, 0.14], tam: 2.2, n: 2 },
+  motes: [{ id: "fendas:twinkle", cor: [0.7, 0.85, 1, 1], alto: 24, chance: 0.35, vida: 3, soNoite: true }],
+  halos: [],
+};
 /** trecho de um sítio com neblina própria: devolve o nome dela, ou undefined fora do trecho */
 export const SUBZONA: Record<string, (loc: Vector3, center: Vector3) => string | undefined> = {};
 

@@ -1,4 +1,5 @@
 /** Domínio Vida (milagres, FÉ): raízes, dar a própria vida e fazer crescer. */
+import { feridoNaAula } from "./aula";
 import { Block, BlockPermutation, Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, overchargeMult, potencia, targetPoint } from "../classes/abilities";
@@ -161,7 +162,7 @@ def({
   mp: 15,
   cd: 200,
   cast: (p) => {
-    const q = amigoNaMira(p);
+    const q = amigoNaMira(p) ?? (feridoNaAula.f?.(p) as Player | undefined);
     if (!q || sobra(p) <= 0) {
       msg(p, q ? "§7Você está fraco demais para dar mais de si." : "§7Nenhum amigo ferido à sua frente.");
       return false;
@@ -190,7 +191,7 @@ def({
         fx(q.dimension, "fendas:mote", up(q.location, 2), { color: SEIVA, count: 4, speed: 0.5, size: 0.08 });
         flash(q.dimension, up(q.location, 1.2), 12, 5);
         sound(q.dimension, "random.orb", q.location, 0.7, 0.7);
-        msg(q, `§a${p.name} lhe deu parte da própria vida.`);
+        if (q.typeId === "minecraft:player") msg(q, `§a${p.name} lhe deu parte da própria vida.`);
       } catch (e) {
         log("dom da vida falhou", String(e));
       }

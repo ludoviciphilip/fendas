@@ -69,7 +69,25 @@ function remove(es: Entity[]) {
 }
 
 // ---------------- aula ----------------
+/** onde se dá aula: a Academia e a Abadia usam o mesmo sistema */
+export interface Casa {
+  onde: "academia" | "milagre";
+  /** "na Academia" */
+  lugar: string;
+  dentro: (s: Sitio, p: Player) => boolean;
+  /** arma o que a magia pede para ser praticada */
+  alvos: (a: Aula) => void;
+}
+export const CASA_ACADEMIA: Casa = {
+  onde: "academia",
+  lugar: "na Academia",
+  dentro: (s, p) => naAcademia(s, p),
+  alvos: (a) => {
+    if (PEDE_ALVO.includes(a.id)) bonecos(a);
+  },
+};
 export interface Aula {
+  casa: Casa;
   p: Player;
   s: Sitio;
   id: string;
@@ -100,10 +118,10 @@ export interface LinhaAula {
   paga: boolean;
 }
 /** o que o Mestre ainda pode ensinar a este jogador: pagas primeiro, depois por preço */
-export function linhasDoMestre(p: Player): LinhaAula[] {
+export function linhasDoMestre(p: Player, casa: Casa = CASA_ACADEMIA): LinhaAula[] {
   migrate(p);
   const pagas = getData(p).ensino?.pagas ?? [];
-  return magiasDe("academia")
+  return magiasDe(casa.onde)
     .filter((id) => !sabe(p, id))
     .map((id) => ({ id, nome: nomeDe(id), paga: pagas.includes(id), preco: pagas.includes(id) ? 0 : precoDaAula(id), falta: falta(p, id) }))
     .sort((a, b) => Number(b.paga) - Number(a.paga) || a.preco - b.preco);
@@ -130,12 +148,12 @@ function bonecos(a: Aula) {
 }
 
 /** "ok" ou o motivo de não começar; cobra só na primeira vez */
-export function comecaAula(p: Player, s: Sitio, id: string): string {
+export function comecaAula(p: Player, s: Sitio, id: string, casa: Casa = CASA_ACADEMIA): string {
   migrate(p);
-  if (ondeAprende(id) !== "academia") return "§7O Mestre não ensina essa magia.";
+  if (ondeAprende(id) !== casa.onde) return "§7O Mestre não ensina essa magia.";
   if (sabe(p, id)) return "§7Você já sabe essa magia.";
   if (aulas.has(p.id) || provas.has(p.id)) return "§7Termine primeiro o que começou.";
-  if (!naAcademia(s, p)) return "§7A aula é dentro da Academia.";
+  if (!casa.dentro(s, p)) return `§7A aula é ${casa.lugar}.`;
   const f = falta(p, id);
   if (f.length) return `§cFalta para essa aula: ${f.join(", ")}.`;
   const d = getData(p);
@@ -147,15 +165,15 @@ export function comecaAula(p: Player, s: Sitio, id: string): string {
     saveData(p);
   }
   const precisa = (ABILITIES.get(id)?.cd ?? 0) > 200 ? 1 : 3;
-  const a: Aula = { p, s, id, acertos: 0, precisa, fim: system.currentTick + DURA_AULA, alvos: [] };
+  const a: Aula = { casa, p, s, id, acertos: 0, precisa, fim: system.currentTick + DURA_AULA, alvos: [] };
   aulas.set(p.id, a);
   emAula.set(p.id, id);
-  if (PEDE_ALVO.includes(id)) bonecos(a);
+  casa.alvos(a);
   mana(p);
   getRT(p).cd.delete(id);
   d.abilSel = { ...(d.abilSel ?? {}), cajado: id, selo: id, arma: id };
-  msg(p, `§bAula de ${nomeDe(id)}: §flance com sucesso ${precisa === 1 ? "uma vez" : `${precisa} vezes`} aqui na Academia, em até 3 minutos.`);
-  if (!catalystFor(p, SKILLS[id].school)) msg(p, "§ePegue um cajado ou uma varinha na mão para lançar.");
+  msg(p, `§bAula de ${nomeDe(id)}: §flance com sucesso ${precisa === 1 ? "uma vez" : `${precisa} vezes`} aqui ${casa.lugar}, em até 3 minutos.`);
+  if (!catalystFor(p, SKILLS[id].school)) msg(p, SKILLS[id].school === "milagre" ? "§ePegue um selo na mão para lançar." : "§ePegue um cajado ou uma varinha na mão para lançar.");
   if (DICA[id]) msg(p, DICA[id]);
   return "ok";
 }
@@ -174,7 +192,7 @@ export function encerraAula(p: Player, aviso = true) {
 /** a magia saiu de verdade */
 export function acertoNaAula(p: Player, id: string) {
   const a = aulas.get(p.id);
-  if (!a || a.id !== id || !naAcademia(a.s, p) || system.currentTick > a.fim) return;
+  if (!a || a.id !== id || !a.casa.dentro(a.s, p) || system.currentTick > a.fim) return;
   if (++a.acertos < a.precisa) {
     getRT(p).cd.delete(id);
     mana(p);
@@ -474,7 +492,7 @@ export function startEnsino() {
   system.runInterval(() => {
     for (const a of [...aulas.values()]) {
       const p = a.p;
-      if (!p.isValid || !living(p) || !naAcademia(a.s, p) || system.currentTick > a.fim) {
+      if (!p.isValid || !living(p) || !a.casa.dentro(a.s, p) || system.currentTick > a.fim) {
         encerraAula(p);
         continue;
       }
