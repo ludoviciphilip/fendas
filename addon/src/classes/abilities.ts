@@ -1241,6 +1241,8 @@ export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
 export const nativeUse = (p: Player, kind: string) => NATIVE_USE.has(kind) && (!!TIROS[mainhand(p)?.typeId ?? ""] || !mainhand(p)?.typeId.startsWith("fendas:"));
 /** magias que vêm de um conjunto de armadura: entram na lista de quem tem catalisador, sem ocupar memória (magia/lua_viuva.ts) */
 export const magiasDeConjunto: ((p: Player) => string | undefined)[] = [];
+/** habilidades de conjunto que também saem só com a arma na mão (magia/rainha_lua.ts) */
+export const magiasDeArma: ((p: Player) => string | undefined)[] = [];
 export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   if (!hs) return [];
   const d = getData(p);
@@ -1293,6 +1295,10 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
         doConjunto();
       }
     } catch {}
+    for (const f of magiasDeArma) {
+      const id = f(p);
+      if (id) push(id);
+    }
   }
   return out;
 }

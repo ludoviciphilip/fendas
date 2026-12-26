@@ -21,6 +21,11 @@ export function ajusteDe(p: Player, id: string): Ajuste {
     }
   return a;
 }
+/** quanto quem lança alarga a área das magias de forma (formas.ts) */
+export const areaDaMagia: ((p: Player) => number)[] = [];
+export const escalaArea = (p: Player) => areaDaMagia.reduce((a, f) => a * f(p), 1);
+/** linhas a mais nas Opções do Diário (ui/menu.ts) */
+export const opcoesExtras: ((p: Player) => [string, () => void] | undefined)[] = [];
 /** a magia saiu de verdade (depois da conjuração, com a mana paga) */
 export const aoSoltar: ((p: Player, id: string) => void)[] = [];
 export function soltou(p: Player, id: string) {

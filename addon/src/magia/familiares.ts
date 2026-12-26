@@ -735,7 +735,7 @@ export function startFamiliares() {
         if (c && de) ev.damage *= 1 - Math.min(0.14, 0.08 * c);
         return;
       }
-      if (!NOME_DO_TIPO.has(e.typeId) || !e.hasTag(MARCA)) return;
+      if (!NOME_DO_TIPO.has(e.typeId) || !e.hasTag(MARCA) || e.hasTag("fendas_golem_lua")) return; // o golem da Rainha usa o corpo do vigia
       if (!de || de.typeId === "minecraft:player") return void (ev.cancel = true);
       if (!golpeNoCompanheiro(ev)) return;
       if (ev.damage < vidaNoGolpe(e)) return;
