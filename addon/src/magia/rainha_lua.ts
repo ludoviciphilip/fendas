@@ -36,9 +36,9 @@ export const RAINHA = {
   radiante: { gelo: 0.2, area: 1.2, sofre: 0.1, perto: 5 },
   sangue: { arma: 0.15, int: 0.1, mana: 3, manaCada: 10, longe: 0.25, distancia: 4.5 },
   estrela: { max: 5, dura: 240, intervalo: 20, cristal: 3 },
-  feixe: { alcance: 8, largura: 0.7, dano: 0.6, cada: 20, lento: 30 },
-  queda: { aviso: 20, janela: 200, descanso: 300, lanca: 10, raio: 2.5, espinho: 4, raioEspinho: 5, atraso: 12 },
-  arco: { dano: 1.5, alcance: 3.5, cada: 20, stamina: 8 },
+  feixe: { alcance: 8, largura: 0.7, dano: 0.45, cada: 20, lento: 30 },
+  queda: { aviso: 20, janela: 200, descanso: 300, lanca: 8, raio: 2.5, espinho: 3, raioEspinho: 5, atraso: 12 },
+  arco: { dano: 0.5, alcance: 3.5, cada: 20, stamina: 8, lento: 30 },
   golem: { mana: 0.25, caido: 1800, rechama: 300, dano: 3, porInt: 0.12, cadencia: 30, vel: 0.3, alcance: 12, atrai: 6 },
 };
 /** o golem ainda não tem modelo aprovado: troque só aqui quando houver */
@@ -124,6 +124,8 @@ export function poeEstrela(p: Player, onde: Vector3): boolean {
     apagaCeu(p.id);
     ceus.set(p.id, (c = { dim: p.dimension.id, estrelas: [] }));
   }
+  // cada estrela nova renova as outras: sem isso, só com Lança de Gelo não se chega a cinco
+  for (const s of c.estrelas) s.ate = now() + RAINHA.estrela.dura;
   if (c.estrelas.length >= RAINHA.estrela.max) tira(c.estrelas.shift()!.desenho);
   c.estrelas.push({ pos: up(onde, 1.4), ate: now() + RAINHA.estrela.dura, redesenha: 0 });
   sound(p.dimension, "block.amethyst_block.chime", onde, 0.8, 1.4);
@@ -257,6 +259,7 @@ export function arco(p: Player): boolean {
     const l = Math.hypot(q.x, q.z) || 1;
     if ((l > 1.2 && (q.x * dir.x + q.z * dir.z) / l < 0.5) || !alcanca(dim, de, e)) continue;
     fere(p, e, RAINHA.arco.dano * potencia(p));
+    efeitoHostil(e, "slowness", RAINHA.arco.lento, { amplifier: 0, showParticles: false });
   }
   return true;
 }

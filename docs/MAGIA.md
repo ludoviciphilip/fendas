@@ -333,6 +333,8 @@ Proposta para o mod (a confirmar com o Luis):
 - **Cajado-lança:** o golpe comum com cajado vira arco de gelo curto na Radiante.
 - Visual: vestido e coroa de cristal enquanto houver estrelas; planar é só animação, sem voo. Escurecer só a tela de quem lança, de leve.
 - Limites: conta no teto de efeitos por jogador; estrela é uma só entidade leve, some ao morrer, sair ou trocar de modo.
+- **Ajustes (25/12, noite):** cada estrela nova renova o tempo das outras. Feixe, queda e arco baixaram para a Radiante não passar de uns 25% acima do
+  melhor conjunto de mago; o arco do cajado agora fere pouco e deixa o inimigo lento.
 - **DECIDIDO (25/12):** "Lua de sangue e radiante no modelo A, com a Lua atrás, usando VFX, muito mais estiloso". Os dois modos seguem a A de
   `docs/concept/folha_rainha_modos.jpg` (`rainha_modos_a_1.jpg`); a lua atrás da cabeça é efeito animado, pálida ou vermelha conforme o modo.
 - **Vestido (25/12):** o Luis ficou entre 4, 5 e 6 da `folha_rainha_cristal.jpg`. Proposta em desenho: base na 5 (geodo), leque de cristal da 6 e

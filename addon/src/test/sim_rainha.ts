@@ -161,6 +161,7 @@ async function run() {
         dealDamage(alvo, 30, p, "magic", "gelo");
         await wait(3);
       }
+      check("estrela nova renova as outras", rainhaTeste.ceus.get(p.id)!.estrelas.every((x) => x.ate > now() + RAINHA.estrela.dura - 40));
       check("teto de cinco", estrelasDe(p.id) === 5, String(estrelasDe(p.id)));
       check("vestido de cristal com três ou mais", p.getProperty(PROP) === 5, String(p.getProperty(PROP)));
       for (const s of rainhaTeste.ceus.get(p.id)!.estrelas) s.ate = now();
