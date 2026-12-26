@@ -1,0 +1,153 @@
+{
+ "footprint": 50,
+ "ground": [
+  {
+   "block": "minecraft:grass_block",
+   "weight": 1
+  }
+ ],
+ "paths": [],
+ "buildings": [],
+ "props": [
+  {
+   "id": "abadia_0_0_0",
+   "dx": -32,
+   "dz": -33,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_0_0_1",
+   "dx": -33,
+   "dz": -2,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_0_0_2",
+   "dx": -32,
+   "dz": 30,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_0_0_3",
+   "dx": -20,
+   "dz": 47,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_1_0_0",
+   "dx": -1,
+   "dz": -33,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_1_0_1",
+   "dx": -1,
+   "dz": -2,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_1_0_2",
+   "dx": -1,
+   "dz": 30,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_1_0_3",
+   "dx": -1,
+   "dz": 47,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_1_1_1",
+   "dx": 0,
+   "dz": 4,
+   "facing": 0,
+   "dy": 30
+  },
+  {
+   "id": "abadia_1_1_2",
+   "dx": 0,
+   "dz": 22,
+   "facing": 0,
+   "dy": 30
+  },
+  {
+   "id": "abadia_2_0_0",
+   "dx": 31,
+   "dz": -33,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_2_0_1",
+   "dx": 31,
+   "dz": -2,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_2_0_2",
+   "dx": 31,
+   "dz": 30,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_2_0_3",
+   "dx": 19,
+   "dz": 47,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_2_1_0",
+   "dx": 36,
+   "dz": -31,
+   "facing": 0,
+   "dy": 30
+  },
+  {
+   "id": "abadia_2_1_1",
+   "dx": 35,
+   "dz": 0,
+   "facing": 0,
+   "dy": 30
+  },
+  {
+   "id": "abadia_2_1_2",
+   "dx": 35,
+   "dz": 28,
+   "facing": 0,
+   "dy": 30
+  },
+  {
+   "id": "abadia_3_0_0",
+   "dx": 48,
+   "dz": -20,
+   "facing": 0,
+   "dy": 4
+  },
+  {
+   "id": "abadia_3_0_1",
+   "dx": 48,
+   "dz": -2,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "abadia_3_0_2",
+   "dx": 47,
+   "dz": 16,
+   "facing": 0,
+   "dy": -2
+  }
+ ]
+}
