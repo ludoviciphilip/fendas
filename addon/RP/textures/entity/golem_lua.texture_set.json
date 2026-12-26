@@ -1,0 +1,7 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "golem_lua",
+    "metalness_emissive_roughness": "golem_lua_mer"
+  }
+}

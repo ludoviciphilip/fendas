@@ -8,7 +8,9 @@ import { altura } from "../core/altura";
 
 export const TIPO_SERVO = "fendas:servo_ossos";
 export const TIPOS_FAMILIAR = ["fendas:fam_lobo", "fendas:fam_lume", "fendas:fam_vigia", "fendas:fam_gralha"] as const;
-const NOSSOS: readonly string[] = [TIPO_SERVO, ...TIPOS_FAMILIAR];
+/** golem da Rainha da Lua (magia/rainha_lua.ts): entra na limpeza como os demais */
+export const TIPO_GOLEM = "fendas:golem_lua";
+const NOSSOS: readonly string[] = [TIPO_SERVO, TIPO_GOLEM, ...TIPOS_FAMILIAR];
 /** a névoa de chefe já poupa quem tem esta marca */
 export const MARCA = "fendas_familiar";
 
@@ -128,7 +130,7 @@ const levou = new Map<string, number>();
 const recuos = new Map<string, number>();
 export const feridoHaPouco = (e: Entity, ticks = 100) => now() - (levou.get(e.id) ?? -ticks) < ticks;
 const VERMELHO: RGBA = [1, 0.3, 0.25, 1];
-const DOR: Record<string, string> = { "fendas:fam_lobo": "mob.wolf.hurt", "fendas:fam_vigia": "mob.irongolem.hit", [TIPO_SERVO]: "mob.skeleton.hurt" };
+const DOR: Record<string, string> = { "fendas:fam_lobo": "mob.wolf.hurt", "fendas:fam_vigia": "mob.irongolem.hit", [TIPO_SERVO]: "mob.skeleton.hurt", [TIPO_GOLEM]: "random.glass" };
 
 /** pisca (o jogo já pinta de vermelho), geme e dá um passo para trás */
 function recua(e: Entity, de: Entity) {

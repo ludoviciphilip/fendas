@@ -24,7 +24,7 @@ import { forte } from "./estados";
 import { alcanca } from "./formas";
 import { forcaDe } from "./forcas";
 import { outraLua, tiposDe } from "./lua_viuva";
-import { chaoEm, estado, golpeNoCompanheiro, golpesDePerto, inimigoDeCompanheiro, iscas, nasce, passo, provoca, some, startSeguidores, tomba } from "./seguidores";
+import { TIPO_GOLEM, chaoEm, estado, golpeNoCompanheiro, golpesDePerto, inimigoDeCompanheiro, iscas, nasce, passo, provoca, some, startSeguidores, tomba } from "./seguidores";
 
 export type Modo = "radiante" | "sangue";
 export const NOME_MODO: Record<Modo, string> = { radiante: "Lua Radiante", sangue: "Lua de Sangue" };
@@ -39,10 +39,9 @@ export const RAINHA = {
   feixe: { alcance: 8, largura: 0.7, dano: 0.45, cada: 20, lento: 30 },
   queda: { aviso: 20, janela: 200, descanso: 300, lanca: 8, raio: 2.5, espinho: 3, raioEspinho: 5, atraso: 12 },
   arco: { dano: 0.5, alcance: 3.5, cada: 20, stamina: 8, lento: 30 },
-  golem: { mana: 0.25, caido: 1800, rechama: 300, dano: 3, porInt: 0.12, cadencia: 30, vel: 0.3, alcance: 12, atrai: 6 },
+  golem: { mana: 0.25, caido: 1800, rechama: 300, dano: 3, porInt: 0.12, cadencia: 30, vel: 0.3, alcance: 12, atrai: 6, lado: 2.6, flanco: 1.3 },
 };
-/** o golem ainda não tem modelo aprovado: troque só aqui quando houver */
-export const TIPO_GOLEM = "fendas:fam_vigia";
+export { TIPO_GOLEM };
 export const TAG_GOLEM = "fendas_golem_lua";
 /** valores de `fendas:lua` (0 a 3 são da Lua da Viúva) */
 export const LUA_VALOR = { radiante: 4, cristal: 5, sangue: 6 };
@@ -332,7 +331,7 @@ function desfazGolem(id: string, caido = false) {
   descansos.set(id, now() + (caido ? RAINHA.golem.caido : RAINHA.golem.rechama));
   if (alive(g.e)) {
     const onde = g.e.location, dim = g.e.dimension;
-    solto(dim, "mg_estilhaca", up(onde, 0.5), 1.4);
+    solto(dim, "mg_estilhaca", up(onde, 1.1), 2.2);
     sound(dim, "random.glass", onde, 0.8, 0.6);
   }
   if (caido) {
@@ -349,12 +348,10 @@ export function chamaGolem(p: Player): boolean {
     return false;
   }
   antes.set(p.id, "sangue"); // o modo recém-vestido não é uma troca: a volta seguinte não desfaz o golem
-  const { fwd } = basisFromYaw(p.getRotation().y);
-  const q = add(p.location, mul(fwd, 1.5));
-  const chao = chaoEm(p.dimension, q.x, p.location.y, q.z);
-  const onde = chao === undefined ? { ...p.location } : { x: q.x, y: chao, z: q.z };
+  const onde = descanso(p);
   const e = nasce(p.dimension, TIPO_GOLEM, onde);
   if (!e) return false;
+  e.setRotation({ x: 0, y: p.getRotation().y });
   e.addTag(TAG_GOLEM);
   e.nameTag = "§bGolem de gelo";
   iscas.set(e.id, e);
@@ -363,9 +360,31 @@ export function chamaGolem(p: Player): boolean {
   manaDoGolem.set(d, RAINHA.golem.mana);
   const r = getRT(p);
   r.mp = Math.min(r.mp, maxMp(d));
-  solto(p.dimension, "mg_cristais", onde, 2);
+  solto(p.dimension, "mg_cristais", onde, 3);
   sound(p.dimension, "random.glass", onde, 1, 0.5);
   return true;
+}
+
+/**
+ * Onde o golem espera: ao lado esquerdo do dono. A câmera de ação olha por cima do ombro direito, e o corpo de dois
+ * blocos atrás ou à frente taparia a mira.
+ */
+function descanso(p: Player): Vector3 {
+  const { right } = basisFromYaw(p.getRotation().y);
+  const q = add(p.location, mul(right, -RAINHA.golem.lado));
+  const chao = chaoEm(p.dimension, q.x, p.location.y, q.z);
+  return chao === undefined ? { ...p.location } : { x: q.x, y: chao, z: q.z };
+}
+
+/** quando o lugar de descanso passa para o outro lado, o golem contorna o dono em vez de atravessá-lo */
+function contorna(p: Player, de: Vector3, ate: Vector3): Vector3 {
+  const o = p.location;
+  const a = Math.atan2(de.z - o.z, de.x - o.x);
+  const d = Math.atan2(ate.z - o.z, ate.x - o.x) - a;
+  const dif = Math.atan2(Math.sin(d), Math.cos(d));
+  if (Math.abs(dif) < 1.2 || distXZ(de, o) > 5) return ate;
+  const b = a + Math.sign(dif) * 0.9;
+  return { x: o.x + Math.cos(b) * RAINHA.golem.lado, y: ate.y, z: o.z + Math.sin(b) * RAINHA.golem.lado };
 }
 
 function pensa(g: Golem) {
@@ -377,7 +396,7 @@ function pensa(g: Golem) {
     for (const i of e.dimension.getEntities({ location: e.location, maxDistance: RAINHA.golem.atrai }))
       if (inimigoDeCompanheiro(i) && !forte(i)) provoca(i, e);
     golpesDePerto(e);
-    fx(e.dimension, "fendas:flakes", up(e.location, 0.6), { color: LUAR, count: 3, size: 0.1, speed: 0.3 });
+    fx(e.dimension, "fendas:flakes", up(e.location, 1.4), { color: LUAR, count: 3, size: 0.1, speed: 0.3 });
   }
   const alvo = p.dimension
     .getEntities({ location: p.location, maxDistance: RAINHA.golem.alcance })
@@ -385,21 +404,26 @@ function pensa(g: Golem) {
     .sort((a, b) => distXZ(a.location, e.location) - distXZ(b.location, e.location))[0];
   if (alvo) {
     if (distXZ(alvo.location, e.location) <= 1.8 && Math.abs(alvo.location.y - e.location.y) < 2.2) {
-      if (now() < g.golpe) return;
+      if (now() < g.golpe) {
+        // o clipe do golpe acaba antes da cadência: volta à guarda para o próximo tocar de novo
+        if (g.golpe - now() <= 4) estado(e, 0);
+        return;
+      }
       g.golpe = now() + RAINHA.golem.cadencia;
+      e.setRotation({ x: 0, y: (Math.atan2(e.location.x - alvo.location.x, alvo.location.z - e.location.z) * 180) / Math.PI });
       estado(e, 2);
       fere(p, alvo, RAINHA.golem.dano + RAINHA.golem.porInt * total(getData(p), "int"));
       if (!forte(alvo)) provoca(alvo, e); // chefe leva o golpe e continua atrás de quem estava
       sound(e.dimension, "mob.irongolem.hit", e.location, 0.6, 1.4);
       return;
     }
-    if (passo(e, alvo.location, RAINHA.golem.vel, false, 1.4)) return;
+    // chega pelo lado esquerdo do alvo, para não ficar entre ele e a mira do dono
+    const vx = alvo.location.x - p.location.x, vz = alvo.location.z - p.location.z, n = Math.hypot(vx, vz) || 1;
+    const flanco = { x: alvo.location.x + (vz / n) * RAINHA.golem.flanco, y: alvo.location.y, z: alvo.location.z - (vx / n) * RAINHA.golem.flanco };
+    if (passo(e, flanco, RAINHA.golem.vel, false, 0.3) || passo(e, alvo.location, RAINHA.golem.vel, false, 1.4)) return;
   }
-  const { fwd, right } = basisFromYaw(p.getRotation().y);
-  const atras = add(p.location, add(mul(fwd, -1.5), mul(right, 1.5)));
-  const chao = chaoEm(p.dimension, atras.x, p.location.y, atras.z);
-  const casa = chao === undefined ? { ...p.location } : { ...atras, y: chao };
-  if (distXZ(e.location, p.location) > 16 || !passo(e, casa, RAINHA.golem.vel, false, 0.8)) e.tryTeleport(casa);
+  const casa = descanso(p);
+  if (distXZ(e.location, p.location) > 16 || !passo(e, contorna(p, e.location, casa), RAINHA.golem.vel, false, 0.8)) e.tryTeleport(casa);
 }
 
 /** golpe no golem: só inimigo (ou jogador em PvP com o dono) o fere */

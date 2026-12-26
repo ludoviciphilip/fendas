@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Entidades dos familiares e do servo de ossos (magia/seguidores.ts move todos por script).
+"""Entidades dos familiares, do golem da Rainha da Lua e do servo de ossos (magia/seguidores.ts move todos por script).
 
-Modelos, texturas e clipes: art/blockbench/build_familiares.py, exportados depois pelo bb_import.py.
+Modelos, texturas e clipes: art/blockbench/build_familiares.py e build_golem_lua.py, exportados depois pelo bb_import.py.
 """
 import json
 import os
@@ -10,7 +10,8 @@ from pathlib import Path
 ROOT = Path(os.environ.get("FENDAS_ADDON_ROOT", Path(__file__).resolve().parent.parent))
 BP, RP = ROOT / "BP", ROOT / "RP"
 # id -> (vida, largura, altura da caixa). Caixa pequena: não rouba a mira nem o golpe
-SERES = {"fam_lobo": (30, .5, .6), "fam_lume": (20, .35, .35), "fam_vigia": (40, .5, .7), "fam_gralha": (20, .4, .4), "servo_ossos": (24, .5, 1.3)}
+SERES = {"fam_lobo": (30, .5, .6), "fam_lume": (20, .35, .35), "fam_vigia": (40, .5, .7), "fam_gralha": (20, .4, .4), "servo_ossos": (24, .5, 1.3),
+         "golem_lua": (40, .9, 2.0)}  # golem da Rainha da Lua: a mesma vida que tinha no corpo do vigia
 CLIPES = ("idle", "move", "act", "queda")
 # estado do script (fendas:estado) -> (estado do controlador, clipe). 3 = caído: toca a queda e o script remove
 ESTADOS = (("parado", "idle"), ("andando", "move"), ("agindo", "act"), ("caido", "queda"))

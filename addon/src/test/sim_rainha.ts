@@ -6,7 +6,7 @@ import { curvaArma } from "../build/scaling";
 import { definePvp } from "../combat/pvp";
 import { getRT, maxMp, total } from "../combat/state";
 import { getData } from "../core/data";
-import { dealDamage, health, living, log, now } from "../core/util";
+import { basisFromYaw, dealDamage, distXZ, health, living, log, now } from "../core/util";
 import { ajusteDe, escalaArea, soltou } from "../magia/ajustes";
 import { PROP } from "../magia/lua_viuva";
 import { RAINHA, arco, chamaGolem, estrelasDe, feixes, modoDe, poeEstrela, rainhaTeste, viraLua, CHEIA, lua, reforcada } from "../magia/rainha_lua";
@@ -294,6 +294,13 @@ async function run() {
       getRT(p).mp = cheio;
       check("golem nasce", chamaGolem(p) && rainhaTeste.golems.size === 1);
       const golem = () => rainhaTeste.golems.get(p.id)?.e;
+      check("golem tem corpo próprio e a vida de antes", golem()?.typeId === "fendas:golem_lua" && health(golem()!)?.effectiveMax === 40, `${golem()?.typeId} ${golem() && health(golem()!)?.effectiveMax}`);
+      {
+        const l = golem()!.location, o = p.location;
+        const { right } = basisFromYaw(p.getRotation().y);
+        const lado = (l.x - o.x) * right.x + (l.z - o.z) * right.z;
+        check("nasce à esquerda do dono", lado < -2 && Math.abs(distXZ(l, o) - RAINHA.golem.lado) < 0.5, `lado ${lado.toFixed(2)}, distância ${distXZ(l, o).toFixed(2)}`);
+      }
       check("um só", !chamaGolem(p) && rainhaTeste.golems.size === 1);
       check("prende um quarto da mana", maxMp(getData(p)) === Math.round(cheio * 0.75) && getRT(p).mp <= maxMp(getData(p)), `${cheio} -> ${maxMp(getData(p))}`);
       const vit = () => health(golem()!)!.currentValue;
@@ -358,6 +365,58 @@ async function run() {
       check("a morte do dono desfaz o golem", !rainhaTeste.golems.size && !g.isValid);
       await T.renasce(T.eu, 0, 0);
       await veste(p);
+
+      // ---- golem maior: troca de lado, golpe repetido e queda ----
+      T.limpa();
+      await T.poe(amigo, -10, -10);
+      {
+        const corpo = await chama();
+        // jogador simulado ignora a rotação do teleporte: vira olhando para um ponto
+        const vira = (dz: number) => T.olha({ x: p.location.x, y: p.location.y + 1.6, z: p.location.z + dz });
+        await vira(8);
+        await wait(40);
+        // meia-volta: o lugar de descanso passa para o outro lado do dono
+        await vira(-8);
+        let perto_ = 99;
+        for (let i = 0; i < 30; i++) {
+          await wait(2);
+          perto_ = Math.min(perto_, distXZ(corpo.location, p.location));
+        }
+        const { right } = basisFromYaw(p.getRotation().y);
+        const lado = (corpo.location.x - p.location.x) * right.x + (corpo.location.z - p.location.z) * right.z;
+        check("troca de lado contornando o dono", perto_ > 1.2 && lado < -2, `mais perto ${perto_.toFixed(2)}, lado ${lado.toFixed(2)}`);
+        await vira(8);
+        await wait(60);
+        const saco = await T.alvo(0, 6);
+        const vida = health(saco)!;
+        let antes = vida.currentValue, golpes = 0, guarda = false, semGuarda = 0, pose = corpo.getProperty("fendas:estado");
+        let alcance = 99;
+        for (let i = 0; i < 120 && golpes < 3; i++) {
+          await wait(1);
+          const agora = corpo.getProperty("fendas:estado");
+          if (pose === 2 && agora !== 2) guarda = true;
+          pose = agora;
+          if (vida.currentValue < antes) {
+            if (golpes && !guarda) semGuarda++;
+            golpes++;
+            guarda = false;
+            alcance = Math.min(alcance, distXZ(corpo.location, saco.location));
+          }
+          antes = vida.currentValue;
+        }
+        check("o golpe alcança o alvo vindo pelo flanco", golpes >= 2 && alcance <= 1.8, `${golpes} golpes, a ${alcance.toFixed(2)} blocos`);
+        check("o estado volta a 0 antes do golpe seguinte", golpes >= 2 && !semGuarda, `${semGuarda} sem voltar`);
+        T.limpa();
+        await wait(25);
+        health(corpo)!.setCurrentValue(1);
+        const algoz = await T.alvo(8, 8);
+        dealDamage(corpo, 500, algoz, "entityAttack");
+        await wait(4);
+        check("ao cair toca a queda", corpo.isValid && corpo.getProperty("fendas:estado") === 3);
+        await wait(22);
+        check("e some depois da queda", !corpo.isValid);
+        T.limpa();
+      }
 
       // ---- PvP desligado ----
       await limpaTudo();
