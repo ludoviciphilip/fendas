@@ -236,6 +236,14 @@ for lado, s in (("L", 1), ("R", -1)):
     "animation.fendas.feerico_asas": {"loop": True, "bones": ossos}}}, indent=1))
 desc["animations"]["fendas_asas"] = "animation.fendas.feerico_asas"
 desc["scripts"].setdefault("animate", []).append({"fendas_asas": "!variable.is_first_person && query.property('fendas:race') == 4"})
+# A pose do jogo calcula o lugar do item com query.get_default_bone_pivot, que pode devolver o pivô errado e tirar os modelos
+# 3D da mão (MCPE-126660, MCPE-189187). Mesma pose com os valores prontos: 22 - 15 - 7 = 0 em y e -1 em z (braço fino: igual).
+(DST / "animations" / "fendas_mao_primeira.animation.json").write_text(json.dumps({"format_version": "1.10.0", "animations": {
+    "animation.fendas.mao_primeira": {"loop": True, "bones": {
+        "rightarm": {"position": [13.5, -10.0, 12.0], "rotation": ["95.0 + variable.is_using_vr * 7.5", "-45.0 + variable.is_using_vr * 7.5", "115.0 + variable.is_using_vr * -2.5"]},
+        "rightitem": {"position": [0.0, 0.0, -1.0]}}}}}, indent=1))
+assert "first_person_empty_hand" in desc["animations"]
+desc["animations"]["first_person_empty_hand"] = "animation.fendas.mao_primeira"
 (DST / "entity").mkdir(parents=True, exist_ok=True)
 _t = json.dumps(ent, indent=1)
 _v = "v.melee_spear_equipped = query.equipped_item_any_tag('slot.weapon.mainhand', 'minecraft:is_spear');"

@@ -112,8 +112,9 @@ TONS = {"r": dict(base="e6edfa", mar="c6d3ec", fundo="94a6cc", luz="ffffff", lim
 CRATERAS = ((15, 14, 5.0), (31, 21, 3.4), (13, 31, 3.0), (34, 35, 4.2), (24, 39, 2.4), (37, 16, 2.6), (22, 24, 1.8), (25, 7, 3.4), (8, 21, 2.6),
             (41, 28, 3.0), (10, 11, 2.2), (35, 7, 2.0), (43, 17, 1.8), (6, 30, 1.6))
 MARES = ((19, 17, 9, 7), (29, 30, 8, 9), (14, 33, 6, 5), (33, 13, 5, 4))
-# quanto cada tom deixa ver o que está atrás, na vista de costas (0 a 255)
-ALFA = {"base": 96, "mar": 118, "limbo": 120, "luz": 175, "fundo": 165, "fio": 235}
+# de costas a lua é vazada em pontinhos: a transparência gravava profundidade e apagava a neve atrás, até nos cantos vazios
+CHEIOS = ("luz", "fio")
+ESCURO = 0.72
 
 
 def rgb(h, a=255): return kit.hexc(h) + (a,)
@@ -137,7 +138,8 @@ def disco(tom, fantasma):
                 else: k = "fundo" if lado < -cr[2] * .3 else "mar"
             if kit.acaso("lg", x // 2, y // 2) > .93: k = "mar" if k == "base" else k
             if d > r - 1.0: k = "fio"
-            im.putpixel((x, y), rgb(T[k], ALFA[k] if fantasma else 255))
+            if not fantasma: im.putpixel((x, y), rgb(T[k]))
+            elif k in CHEIOS or (x + y) % 2 == 0: im.putpixel((x, y), tuple(int(c * ESCURO) for c in kit.hexc(T[k])) + (255,))
     return im
 
 
@@ -150,7 +152,7 @@ def halo(tom, fantasma):
             if not R - .5 < d < n / 2 - .2: continue
             k = (d - R) / (n / 2 - R)
             if fantasma:
-                if d < R + 2.6: im.putpixel((x, y), rgb(T["halo"][1], int(110 - 30 * max(0.0, d - R))))
+                if d < R + 2.6 and x % 2 == 0 and y % 2 == 0: im.putpixel((x, y), rgb(T["halo"][1]))
                 continue
             if d < R + 1.2: cor = T["halo"][0 if tom == "s" else 1]
             elif k < .42: cor = T["halo"][1] if (x + y) % 2 == 0 else None
@@ -166,7 +168,7 @@ def aro(tom, fantasma):
     for y in range(n):
         for x in range(n):
             px, py = x + .5 - n / 2, y + .5 - n / 2; d = math.hypot(px, py); a = math.degrees(math.atan2(py, px))
-            if 24.3 < d < 25.5 and (not fantasma or (x + y) % 2): im.putpixel((x, y), rgb(T["halo"][0], 150 if fantasma else 255))
+            if 24.3 < d < 25.5 and (not fantasma or (x + y) % 2): im.putpixel((x, y), rgb(T["halo"][0]))
             elif not fantasma and 25.5 <= d < 26.2 + 2 * max(0, math.cos(math.radians(a * 12))) ** 6: im.putpixel((x, y), rgb(T["halo"][1]))
     return im
 
@@ -223,10 +225,9 @@ def lua(ent, D):
     for tom in ("r", "s"):
         for atras in (False, True):
             n = f"rainha_{tom}{'_atras' if atras else ''}"; atlas(tom, atras).save(tdir / f"{n}.png")
-            if not atras: acende(tdir / f"{n}.png")
+            acende(tdir / f"{n}.png")
             D["textures"][f"fendas_rl_{n}"] = f"textures/entity/lua/{n}"; nomes.append(f"Texture.fendas_rl_{n}")
     D["materials"]["fendas_rl"] = "entity_emissive_alpha"
-    D["materials"]["fendas_rl_veu"] = "entity_alphablend"
     # entra crescendo (e saindo de trás da cabeça); o halo respira em 6 s; o aro pulsa em 2,4 s
     k = f"math.min(1.0, {T} / 0.9)"
     cresce = f"0.15 + 0.85 * {k} * (2.0 - {k})"
@@ -246,8 +247,8 @@ def lua(ent, D):
                                       "variable.fendas_rl_cheia = query.moon_phase == 0.0 && (query.time_of_day > 0.79 || query.time_of_day < 0.21);"]
     w(RP / "render_controllers/fendas_lua_rainha.rc.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.fendas_rainha_lua": {
         "arrays": {"textures": {"Array.t": nomes}, "geometries": {"Array.g": ["Geometry.fendas_rl", "Geometry.fendas_rl_atras"]},
-                   "materials": {"Array.m": ["Material.fendas_rl", "Material.fendas_rl_veu"]}},
-        "geometry": "Array.g[variable.fendas_rl_atras]", "materials": [{"*": "Array.m[variable.fendas_rl_atras]"}],
+                   },
+        "geometry": "Array.g[variable.fendas_rl_atras]", "materials": [{"*": "Material.fendas_rl"}],
         "textures": [f"Array.t[({L} == 6 ? 2 : 0) + variable.fendas_rl_atras]"], "ignore_lighting": True}}})
     D["render_controllers"].append({"controller.render.fendas_rainha_lua":
         f"!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && {TEM}"})

@@ -115,7 +115,7 @@ def main():
                                 f"variable.raio * {N / 2 / R:.4f}", "variable.alfa", "variable.vida"),
         # soma de luz: a subida de um completa a descida do anterior, sem piscar
         "lua_sangue_halo": particula("fendas:lua_sangue_halo", "particles_add", [0, 2 * N], "variable.halo",
-                                     "variable.alfa * (1 - math.abs(2 * variable.particle_age / variable.particle_lifetime - 1))", 0.2),
+                                     "variable.alfa * 0.5 * (1 - math.abs(2 * variable.particle_age / variable.particle_lifetime - 1))", 0.4),
     }
     for nome, d in P.items():
         (RP / f"particles/{nome}.json").write_text(json.dumps(d, indent=1) + "\n")

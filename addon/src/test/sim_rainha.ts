@@ -10,7 +10,7 @@ import { dealDamage, health, living, log, now } from "../core/util";
 import { ajusteDe, escalaArea, soltou } from "../magia/ajustes";
 import { PROP } from "../magia/lua_viuva";
 import { RAINHA, arco, chamaGolem, estrelasDe, feixes, modoDe, poeEstrela, rainhaTeste, viraLua, CHEIA, lua, reforcada } from "../magia/rainha_lua";
-import { alguemNoSangue, direcaoDaLua, luaCeu, vendo } from "../magia/lua_ceu";
+import { LUA_CEU, alguemNoSangue, direcaoDaLua, esqueceRelevo, estaEncoberta, firmaAltura, firmaRelevo, luaCeu, vendo } from "../magia/lua_ceu";
 import { provocados } from "../magia/seguidores";
 import { PECAS, atualiza, itemDe } from "../realm/armaduras";
 import { spawnMob } from "../realm/mobs";
@@ -436,6 +436,16 @@ async function run() {
       check("Sangue na lua cheia: o golem sofre menos", semLua > 0 && perto(razao(comLua, semLua), CHEIA.golemSofre), txt(semLua, comLua));
 
       // ---- lua vermelha no céu ----
+      check("o pulo não mexe a lua, cair ou subir mexe", firmaAltura(70, 71.25, false) === 70 && firmaAltura(70, 71, true) === 71 && firmaAltura(70, 67, false) === 67);
+      const morro = "relevo_teste";
+      firmaRelevo(morro, false);
+      firmaRelevo(morro, true);
+      firmaRelevo(morro, false);
+      firmaRelevo(morro, true);
+      const piscou = estaEncoberta(morro);
+      for (let i = 1; i < LUA_CEU.firme; i++) firmaRelevo(morro, true);
+      check("um pico na beira não apaga a lua; tapada de verdade, apaga", !piscou && estaEncoberta(morro));
+      esqueceRelevo(morro);
       await limpaTudo();
       const nivel = (x: Player) => vendo.get(x.id) ?? 0;
       const passa = () => wait(30);
