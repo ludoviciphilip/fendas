@@ -494,19 +494,25 @@ ANIM_APONTA = "animation.fendas_varinha.aponta"
 
 def _aponta(G, nome):
     G["grava"](G["RP"] / "animations/fendas_varinha.animation.json", {"format_version": "1.8.0", "animations": {
-        ANIM_APONTA: {"loop": True, "bones": {o: {"rotation": [APONTA, 0, 0]} for o in ("arma", "arma_l")}}}})
+        ANIM_APONTA: {"loop": True, "bones": {o: {"rotation": [APONTA, 0, 0]} for o in ("arma", "arma_l")}}, **gv.animacao()}})
     ap = G["RP"] / f"attachables/{nome}.json"
     if not ap.exists(): return
     a = json.loads(ap.read_text())
     d = a["minecraft:attachable"]["description"]
     d["animations"]["aponta"] = ANIM_APONTA
     d["scripts"]["animate"].append({"aponta": "context.is_first_person == 1.0 ? 0.0 : (v.fendas_conj ?? 0.0)"})
+    gv.liga_attachable(G, nome, d)
     G["grava"](ap, a)
 
 def _modelo(G, nome, A):
     """o papel do modelo3d, com o atlas próprio"""
     cubos, soltos, cor, mer, glow = monta(nome, G["PUNHO"], A["ponta"] / A["topo"])
     G["grava_geo"](nome, cubos, 64, 64, soltos, G["deita"](A))
+    # os ossos do gesto entram antes de `duas_maos` e `efeitos`, que copiam o esqueleto
+    gp = G["RP"] / f"models/entity/fendas_arma_{nome}.geo.json"
+    g = json.loads(gp.read_text())
+    g["minecraft:geometry"][0]["bones"] = gv.ossos(G, A, g["minecraft:geometry"][0]["bones"])
+    G["grava"](gp, g)
     T = G["RP"] / "textures/entity/armas"
     T.mkdir(parents=True, exist_ok=True)
     Image.fromarray(cor).save(T / f"{nome}.png"); Image.fromarray(mer).save(T / f"{nome}_mer.png")
@@ -518,7 +524,8 @@ def _modelo(G, nome, A):
 
 def liga(G):
     """G = globals() de gen_armas: registra as quatro e desvia modelo3d/efeitos só para elas"""
-    import varinhas_icones as ico, varinhas_vfx as fx
+    global gv
+    import varinhas_icones as ico, varinhas_vfx as fx, varinhas_gesto as gv
     for n, (fn, ossos) in VARINHAS.items():
         G["ARMAS"][n] = {"item": f"fendas:{n}", "icone": n, "metal": 0, "aspereza": 160, "caixas": fn, "ossos": ossos, "topo": TOPO, "ponta": TOPO,
                          "foco": True, "primeira": "varinha", "varinha": True, "icone_img": lambda n=n: ico.icone(n)}
