@@ -242,6 +242,10 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
     vitória contra o Devorador da Selva; Bênção da Vigília, contra a Clériga Corrompida; Último Canto, contra o Rei Sitiado.
   - Guardas da ala em ruínas não renascem até existir o chefe de lá.
   - O Diário precisa dar direção e distância da Academia. Lojas, wiki, `simlojas` e `como_conseguir` mudam juntos.
+- **Primeira pessoa primeiro (Luis, 25/12, depois do coop):** "De mago, eu notei que é muito melhor jogar em primeira pessoa. Acho que em ranged
+  no geral, inclusive". Magia, catalisadores, artefatos, arcos e armas de fogo: o efeito e o gesto são desenhados e conferidos em 1ª pessoa
+  antes da 3ª, sem cobrir a mira. Corpo a corpo continua pensado na câmera de ação.
+- **Gestos ao conjurar:** varinhas (pedido dele) e depois cajados ("vai ficar mto daora"), mais pesados: erguer, girar, bater a ponta no chão.
 - **Bruxo é a classe de dano ao longo do tempo (Luis, 25/12):** "uma classe meio DOT". Magias e equipamentos novos dela seguem isso.
 - **Casa de bruxa:** as três casas do desenho, cada bruxa numa diferente. **Coven:** a 2 da folha, três pedras em volta do fogo verde.
 - **Casa alquímica:** a 1 como lugar pacífico; a 2, com o tanque quebrado, é a arena do experimento que muda de elemento.
