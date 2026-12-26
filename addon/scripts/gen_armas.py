@@ -673,6 +673,8 @@ def main():
 import varinhas; varinhas.liga(globals())
 # 0.15.25: instrumentos dos bardos (art/armas/bardos.py): flutuam, com partes e gesto próprios; pose dos cajados
 import bardos; bardos.liga(globals())
+# 0.15.25: gesto de conjuração dos cajados (art/armas/cajados_gesto.py)
+import cajados_gesto; cajados_gesto.liga(globals())
 
 
 if __name__ == "__main__":

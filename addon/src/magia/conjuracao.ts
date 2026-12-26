@@ -143,12 +143,14 @@ function cantando(eu: Andamento) {
 const AURA_TAM: Record<Forca, number> = { barreira: 0.7, rapida: 0.7, media: 0.9, forte: 1.05, suprema: 1.25, raca: 0 };
 const LENTO: Record<Forca, number> = { barreira: -1, rapida: -1, media: 1, forte: 2, suprema: 3, raca: -1 };
 
-/** com varinha na mão que lança, o corpo balança o pulso: clipes `conjv_`/`soltav_`, espelhados em `_e` na secundária */
+/** com varinha (`conjv_`/`soltav_`) ou cajado (`conjc_`/`soltac_`) na mão que lança, o corpo tem clipes próprios, espelhados
+ * em `_e` na secundária */
 function clipeDoFoco(p: Player, clipe: string): string {
   if (!/^(conj|solta)_/.test(clipe)) return clipe;
   const m = maos(p);
-  const lado = varinhaDe(m.mao) ? "" : !CATALYSTS[m.mao] && varinhaDe(m.outra) ? "_e" : undefined;
-  return lado === undefined ? clipe : clipe.replace("_", "v_") + lado;
+  const [item, lado] = CATALYSTS[m.mao] || varinhaDe(m.mao) ? [m.mao, ""] : [m.outra, "_e"];
+  const tipo = varinhaDe(item) ? "v_" : item.startsWith("fendas:cajado_") ? "c_" : undefined;
+  return tipo ? clipe.replace("_", tipo) + lado : clipe;
 }
 
 /** toca um clipe do corpo por até `ticks` e segura a postura da arma fora do canal enquanto isso */
