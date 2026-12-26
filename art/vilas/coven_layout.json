@@ -1,0 +1,83 @@
+{
+ "footprint": 40,
+ "ground": [
+  {
+   "block": "minecraft:podzol",
+   "weight": 1
+  }
+ ],
+ "paths": [],
+ "buildings": [],
+ "props": [
+  {
+   "id": "coven_0_0_0",
+   "dx": -22,
+   "dz": -22,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "coven_0_0_1",
+   "dx": -23,
+   "dz": 9,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "coven_0_0_2",
+   "dx": -18,
+   "dz": 31,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "coven_1_0_0",
+   "dx": 9,
+   "dz": -22,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "coven_1_0_1",
+   "dx": 9,
+   "dz": 9,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "coven_1_0_2",
+   "dx": 9,
+   "dz": 32,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "coven_1_1_1",
+   "dx": -1,
+   "dz": 23,
+   "facing": 0,
+   "dy": 30
+  },
+  {
+   "id": "coven_2_0_0",
+   "dx": 31,
+   "dz": -17,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "coven_2_0_1",
+   "dx": 32,
+   "dz": 9,
+   "facing": 0,
+   "dy": -2
+  },
+  {
+   "id": "coven_2_0_2",
+   "dx": 27,
+   "dz": 27,
+   "facing": 0,
+   "dy": -2
+  }
+ ]
+}
