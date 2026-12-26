@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 /usr/bin/python3 scripts/bb_player_anims.py >/dev/null
 /usr/bin/python3 scripts/gen_blade_paths.py >/dev/null
 /usr/bin/python3 scripts/gen_vfx.py >/dev/null
+/usr/bin/python3 scripts/gen_lua_ceu.py >/dev/null  # lua vermelha do céu (textura e partículas)
 npx tsc -p . 
 npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui \

@@ -81,6 +81,7 @@ import { startPlacement } from "./world/placement";
 import { ferreiro, kitArmaduras, startArmaduras } from "./realm/armaduras";
 import "./magia/lua_viuva";
 import "./magia/rainha_lua";
+import "./magia/lua_ceu";
 import { startBossNames } from "./boss/bossnames";
 import { allVillages, rebuildVillage, startVillages } from "./world/villages";
 import { startEnemyAi, startEnemySpawning, spawnTestEnemy, ENEMY_KINDS } from "./world/enemies";

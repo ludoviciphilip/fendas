@@ -21,7 +21,8 @@ import { aplicaCabelo } from "../realm/cabelos";
 import { aplicaCorpo } from "../realm/corpos";
 import { LAIRS } from "../realm/arquipelago";
 import { Janela } from "./janela";
-import { Modo, NOME_MODO, RAINHA, limpa, rainhaTeste } from "../magia/rainha_lua";
+import { Modo, NOME_MODO, RAINHA, limpa, lua, rainhaTeste } from "../magia/rainha_lua";
+import { LUA_CEU, luaCeu } from "../magia/lua_ceu";
 import { kitArmaduras } from "../realm/armaduras";
 
 const PERSONAGEM = "fendas:teste_antes";
@@ -324,6 +325,43 @@ export function vesteRainha(p: Player, modo: Modo) {
   msg(p, `§e${NOME_MODO[modo]} vestida. §7Virar a Lua está no cajado e, no Sangue, também na arma de perto.`);
 }
 
+const faseDoJogo = lua.fase;
+/** liga a lua vermelha e acerta o encaixe sobre a lua do jogo; a janela volta a cada toque */
+function menuLuaVermelha(p: Player): unknown {
+  const n = (v: number) => (Math.round(v * 10) / 10).toString().replace(".", ",");
+  const passo = (nome: string, k: "angulo" | "desvio" | "raio" | "distancia", d: number): Opcao => [nome, () => {
+    LUA_CEU[k] = Math.round((LUA_CEU[k] + d) * 10) / 10;
+    return menuLuaVermelha(p);
+  }];
+  const cheia = lua.fase !== faseDoJogo;
+  return escolhe(p, "Lua vermelha", `Vale até o mundo fechar. Anote os números quando encaixar.\nÂngulo: ${n(LUA_CEU.angulo)}  Lado: ${n(LUA_CEU.desvio)}\nTamanho: ${n(LUA_CEU.raio)}  Distância: ${n(LUA_CEU.distancia)}`, [
+    [luaCeu.forcada ? "Desligar a lua vermelha" : "Ligar a lua vermelha", () => {
+      luaCeu.forcada = !luaCeu.forcada;
+      return menuLuaVermelha(p);
+    }],
+    ["Fazer meia-noite", () => {
+      world.setTimeOfDay(18000);
+      return menuLuaVermelha(p);
+    }],
+    ["Fazer começo da noite", () => {
+      world.setTimeOfDay(13800);
+      return menuLuaVermelha(p);
+    }],
+    passo("Mais adiante no céu", "angulo", 1),
+    passo("Mais atrás no céu", "angulo", -1),
+    passo("Para um lado", "desvio", 1),
+    passo("Para o outro", "desvio", -1),
+    passo("Maior", "raio", 0.3),
+    passo("Menor", "raio", -0.3),
+    passo("Mais longe", "distancia", 8),
+    passo("Mais perto", "distancia", -8),
+    [cheia ? "Parar de fingir lua cheia" : "Fingir lua cheia (reforço)", () => {
+      lua.fase = cheia ? faseDoJogo : () => 0;
+      return menuLuaVermelha(p);
+    }],
+  ]);
+}
+
 export function menuTeste(p: Player) {
   const guardado = temPersonagemGuardado(p)
     ? "§bSeu personagem de antes está guardado.§r Voltar o devolve, e o que mudou depois se perde (os itens ficam)."
@@ -336,6 +374,7 @@ export function menuTeste(p: Player) {
     ["Chefes", () => escolhe(p, "Chefes", "Leva até a arena, com vida, mana e recargas cheias.", CHEFES.map((c): Opcao => [c.nome, () => levaAoChefe(p, c)]))],
     ["Preparar para lutar", () => preparaLuta(p)],
     ["Rainha da Lua", () => escolhe(p, "Rainha da Lua", "Veste o conjunto no modo escolhido. As peças que você usava vão para a mochila.", (["radiante", "sangue"] as const).map((m): Opcao => [NOME_MODO[m], () => vesteRainha(p, m)]))],
+    ["Lua vermelha e lua cheia", () => menuLuaVermelha(p)],
     ["Ir à Academia mais próxima", () => levaAAcademia(p)],
     ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Voltar para onde estava", () => voltar(p)],
