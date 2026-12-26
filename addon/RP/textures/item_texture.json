@@ -340,6 +340,54 @@
   },
   "fendas_item_vassoura_viva": {
    "textures": "textures/items/item_vassoura_viva"
+  },
+  "fendas_violino_tempestade": {
+   "textures": "textures/items/violino_tempestade"
+  },
+  "fendas_tambores_tempestade": {
+   "textures": "textures/items/tambores_tempestade"
+  },
+  "fendas_sinos_carrilhao": {
+   "textures": "textures/items/sinos_carrilhao"
+  },
+  "fendas_harpa_fiandeira": {
+   "textures": "textures/items/harpa_fiandeira"
+  },
+  "fendas_arm_opera_tempestade_elmo": {
+   "textures": "textures/items/arm_opera_tempestade_elmo"
+  },
+  "fendas_arm_opera_tempestade_peito": {
+   "textures": "textures/items/arm_opera_tempestade_peito"
+  },
+  "fendas_arm_opera_tempestade_calca": {
+   "textures": "textures/items/arm_opera_tempestade_calca"
+  },
+  "fendas_arm_opera_tempestade_bota": {
+   "textures": "textures/items/arm_opera_tempestade_bota"
+  },
+  "fendas_arm_carrilhao_elmo": {
+   "textures": "textures/items/arm_carrilhao_elmo"
+  },
+  "fendas_arm_carrilhao_peito": {
+   "textures": "textures/items/arm_carrilhao_peito"
+  },
+  "fendas_arm_carrilhao_calca": {
+   "textures": "textures/items/arm_carrilhao_calca"
+  },
+  "fendas_arm_carrilhao_bota": {
+   "textures": "textures/items/arm_carrilhao_bota"
+  },
+  "fendas_arm_fiandeira_elmo": {
+   "textures": "textures/items/arm_fiandeira_elmo"
+  },
+  "fendas_arm_fiandeira_peito": {
+   "textures": "textures/items/arm_fiandeira_peito"
+  },
+  "fendas_arm_fiandeira_calca": {
+   "textures": "textures/items/arm_fiandeira_calca"
+  },
+  "fendas_arm_fiandeira_bota": {
+   "textures": "textures/items/arm_fiandeira_bota"
   }
  }
 }
