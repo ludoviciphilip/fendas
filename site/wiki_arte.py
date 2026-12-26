@@ -349,9 +349,9 @@ def parse_dissidentes() -> tuple[dict, dict, dict]:
     if set(grupos) != set(GRUPOS):
         _warn(f"grupos de dissidentes mudaram no código: {sorted(grupos)}")
     regras = {}
-    m = need(re.search(r"const n = rand\.int\((\d+), (\d+)\);\s*\n\s*const forte = .*?rand\.chance\(([\d.]+)\)", e), "tamanho do bando")
+    m = need(re.search(r"const n = rand\.int\((\d+), (\d+)\);\s*\n\s*const forte = ", e), "tamanho do bando")
     if m:
-        regras = {"min": m.group(1), "max": m.group(2), "forte": round(float(m.group(3)) * 100)}
+        regras = {"min": m.group(1), "max": m.group(2), "forte": round(float(need(re.search(r"const CHANCE_FORTE = ([\d.]+);", e), "chance do forte").group(1)) * 100)}
     return dados, {k: grupos[k] for k in GRUPOS if k in grupos}, regras
 
 

@@ -10,6 +10,11 @@ O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
   **Encantador** do Santuário. Veja [Magia](magia.html).
 - **Sete armaduras de mago**, **artefatos flutuantes**, **varinhas** e **vassouras voadoras**.
 - **Lua da Viúva**, a magia do conjunto Viúva da Lua.
+- **[Academia de Magia](magia.html#academia-de-magia):** aulas, livros, prova final e uma ala em ruínas. As magias agora se dividem entre
+  Mercador, Mestres, Academia e conquista.
+- **Varinhas** fazem um gesto ao conjurar, em primeira e terceira pessoa.
+- **Chefes só no lar deles:** não aparecem mais soltos na estrada.
+- **Câmera pela arma**, opcional, e **mira** que também trava em golems e aldeões.
 - **Bruxo** mais forte no começo: Maldição Definhante em área e a magia nova **Fogos-Fátuos**.
 - **Penas Celestes** também caem dos inimigos do mundo comum e dos chefes. Veja [Inimigos](inimigos.html).
 - **Mira** troca de alvo pelo olhar na câmera Clássica, inclusive em primeira pessoa.
@@ -42,4 +47,4 @@ O que mudou desde a [0.11](versao-0-11.html), da mais nova para a mais antiga.
 
 ## A caminho
 
-Ainda **não** estão no jogo: a Rainha de cristal em dois modos, Bardos, Academia e coven.
+Ainda **não** estão no jogo: a Rainha de cristal em dois modos, Bardos, a abadia alagada e o coven.

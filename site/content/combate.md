@@ -21,6 +21,7 @@ Cada golpe, esquiva e magia custa **stamina** ou **mana**. Quem gasta sem pensar
 
 - **Agachar duas vezes rápido** trava a mira no inimigo mais próximo (três vezes, se a esquiva for "agachar duas vezes").
 - Travado e andando, um toque em agachar passa ao inimigo mais perto; parado, puxe a câmera para o lado.
+- Golems, aldeões e bichos também podem ser travados, com a mira em cima deles. Havendo inimigo por perto, ele tem prioridade.
 - Repita o gesto para soltar. Magias e golpes dirigidos seguem o alvo travado.
 - Se você tiver um botão livre, `/fendas:botaomira` usa um espaço da barra (1 a 9) como botão da mira.
 
@@ -50,6 +51,9 @@ Cada golpe, esquiva e magia custa **stamina** ou **mana**. Quem gasta sem pensar
 
 Há duas: **Clássica** (a do Minecraft) e **Ação** (por cima do ombro, abre na luta). Troque com **agachar + usar o
 Diário** ou com `/fendas:camera`. Na câmera de ação, `/fendas:cameratrava` prende a câmera no alvo travado.
+
+**Câmera pela arma** (Diário, em Opções; vem desligada): com cajado, varinha, selo, arco, besta ou arma de fogo na mão, passa
+para a primeira pessoa; com arma de perto, para a de Ação. Quem troca à mão fica com a escolha até pegar outro tipo de arma.
 
 ## PvP
 

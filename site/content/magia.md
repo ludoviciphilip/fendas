@@ -89,6 +89,23 @@ A pedra de amolar apaga a gravação e não devolve o material.
 - Quatro [vassouras voadoras](catalisadores.html#vassouras).
 - [Poções](catalisadores.html#pocoes) de vida, mana e stamina.
 
+## Academia de Magia
+
+{{ACADEMIA}}
+
+Um castelo de torres azuis sobre um penhasco, em montanha, taiga ou lugar frio. O Diário dá a direção e a distância. A área
+é pacífica, menos a ala em ruínas.
+
+- **Aulas:** o Mestre de Feitiços cobra em Penas Celestes e empresta a magia. Lance-a com sucesso 3 vezes ali dentro, em até
+  3 minutos, e ela é sua. Magias de recarga longa pedem só uma vez. Quem sai ou morre no meio repete sem pagar.
+- **Biblioteca:** três livros por jogador, escondidos nas estantes. Cada um ensina uma magia média.
+- **Prova final:** abre com 6 magias da Academia aprendidas e os atributos de Meteoro. São três grupos de inimigos, e só a
+  magia os fere. O prêmio é o **Meteoro**.
+- **Ala em ruínas:** tem guardas, baús e, no fundo, a **Tempestade**, uma para cada jogador.
+- **Mercador de Magia:** vende catalisadores e [poções](catalisadores.html#pocoes).
+
+Onde se aprende cada magia: [Todas as magias](magias.html#onde).
+
 :::dica
-**A caminho:** a Rainha de cristal em dois modos, Bardos, Academia e coven. Ainda não estão no jogo.
+**A caminho:** a Rainha de cristal em dois modos, Bardos, a abadia alagada e o coven. Ainda não estão no jogo.
 :::

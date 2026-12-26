@@ -1214,7 +1214,7 @@ def build_pages(ctx):
     pages["armaduras"] = ("Armaduras", jogo.pagina_armaduras(j))
     pages["itens"] = ("Itens", jogo.pagina_itens(j))
     blocos = {"COMBINADAS": jogo.bloco_combinadas(), "FAMILIARES": jogo.bloco_familiares(), "MAESTRIA": jogo.bloco_maestria(),
-              "ENCANTADOR": jogo.bloco_encantador(j), "OFICIOS": jogo.bloco_oficios()}
+              "ENCANTADOR": jogo.bloco_encantador(j), "ACADEMIA": jogo.bloco_academia(j), "OFICIOS": jogo.bloco_oficios()}
     for slug, (title, body) in list(pages.items()):
         body = re.sub(r"(?:<p>)?\{\{(\w+)\}\}(?:</p>)?", lambda m: blocos.get(m.group(1), m.group(0)), body)
         pages[slug] = (title, body)

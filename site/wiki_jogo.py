@@ -287,6 +287,62 @@ def requisito(m: dict) -> str:
     return ", ".join(f"{ATTR.get(k, k)} {v}" for k, v in m["req"].items()) or "nenhum"
 
 
+def onde_aprende(j) -> dict[str, tuple[str, str]]:
+    """{magia: (lugar, frase)}, a mesma conta de addon/src/magia/onde_aprende.ts."""
+    t = read(SRC / "magia" / "onde_aprende.ts")
+    basicas = re.findall(r'"(\w+)"', achar(r"const BASICAS = \[(.*?)\];", t, "magias básicas do Mercador").group(1))
+    corte = int(achar(r"v \?\? 0\)\) <= (\d+)\) return \"mercador\"", t, "exigência máxima das magias do Mercador").group(1))
+    extra = float(achar(r"exclusiva\(id\) \? ([\d.]+) : 1", t, "acréscimo das exclusivas").group(1))
+    premio = {sk: ch for ch, sk in re.findall(r'(\w+): "(\w+)"', achar(r"SUPREMA_DO_CHEFE[^=]*= \{(.*?)\};", read(SRC / "magia" / "supremas.ts"), "supremas dos chefes").group(1))}
+    mestre = {"feitico": "Ventanos", "encantamento": "Shadar-kai ou dos Forjados", "milagre": "Feéricos"}
+    fortes, _ = forcas()
+    out = {}
+    for i, m in j.skills.items():
+        if m["school"] not in ESCOLA:
+            continue
+        p, povo = preco(m), mestre[m["school"]]
+        if fortes.get(i) == "suprema":
+            if i in premio:
+                como = f"primeira vitória contra {CHEFE[premio[i]][0]}"
+            else:
+                como = {"meteoro": "prova final da Academia de Magia", "tempestade": "fundo da ala em ruínas da Academia de Magia"}.get(i, "")
+                if not como:
+                    _warn(f"magia suprema sem origem: {i}")
+            out[i] = ("suprema", f"Não está à venda. Uma por jogador: {como}")
+        elif i in basicas or max([0, *m["req"].values()]) <= corte:
+            out[i] = ("mercador", f"Mercador do Santuário e Mestre dos {povo}: {p} Penas")
+        elif m["school"] == "milagre":
+            out[i] = ("milagre", f"Mestre dos {povo}: {p} Penas")
+        elif fortes.get(i) == "forte":
+            out[i] = ("academia", f"Só na Academia de Magia: aula de {int(p * extra + .5)} Penas")
+        else:
+            out[i] = ("academia", f"Academia de Magia ou Mestre dos {povo}: {p} Penas")
+    return out
+
+
+def bloco_academia(j) -> str:
+    """Desenho aprovado e a construção de verdade (painel da direita da prévia de art/vilas)."""
+    f = REPO / "art" / "vilas" / "previews" / "academia_dia.png"
+    obra = ""
+    if f.exists() and Image:
+        dst = OUT / "assets" / "magia" / "academia_no_jogo.jpg"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        im = Image.open(f).convert("RGB")
+        im = im.crop((im.width // 2 + 6, 18, im.width - 2, im.height - 8))
+        im.save(dst, "JPEG", quality=84, optimize=True, progressive=True)
+        leg = "Academia de Magia: a construção do jogo"
+        obra = (f'<figure class="shot desenho"><a class="zoom" href="assets/magia/{dst.name}" data-cap="{leg}"><img src="assets/magia/{dst.name}" alt="{leg}" '
+                f'width="{im.width}" height="{im.height}" loading="lazy"></a><figcaption>{leg} (render, fora do jogo)</figcaption></figure>')
+    else:
+        _warn("prévia da Academia ausente")
+    return f'<div class="grid">{j.conceito("magia_mundo/academia_1_1.webp", "Academia de Magia: arte conceitual", 900)}{obra}</div>'
+
+
+def precos_pocoes() -> dict[str, int]:
+    t = read(SRC / "ui" / "menu.ts")
+    return {f"fendas:pocao_{i}": int(p) for i, p in re.findall(r'\["(\w+)", "Poção[^"]*", (\d+)\]', t)}
+
+
 def lista_loja() -> dict:
     """Preço fixo, em Penas Celestes, do que o Mercador vende (fora os pergaminhos e Cinzas)."""
     t = read(SRC / "ui" / "menu.ts")
@@ -382,6 +438,7 @@ class Jogo:
         self.loja = lista_loja()
         self.loja.update({v["id"]: v["preco"] for v in self.varinhas + self.artefatos + self.vassouras if v["preco"]})
         self.especiais = especiais()
+        self.onde = onde_aprende(self)
         self._icones: dict = {}
         faltam = sorted(i for i in self.skills if i not in self.hab)
         if faltam:
@@ -641,13 +698,13 @@ def como_conseguir(j: Jogo) -> str:
     grupo("Armas especiais", [(i, f"Recompensa de {chefe(c)}") for i, c in sorted(j.especiais.items(), key=lambda a: (a[1], a[0]))])
     grupo("Materiais de chefe", [(m, f"{chefe(v['chefe'])}: {j.arm['vitoria']} por vitória, para cada jogador por perto") for m, v in j.arm["mats"].items()])
     grupo("Itens de aventura", [
-        ("fendas:pena_celeste", "Criaturas do Arquipélago, chefes, missões e expedições. É a moeda do Mercador"),
+        ("fendas:pena_celeste", "Inimigos do mod no mundo comum e no Arquipélago, chefes, missões e expedições. É a moeda das lojas"),
         ("fendas:cristal_brisa", f"Brisantes e chefes das ilhas. {merc('fendas:cristal_brisa')}"),
         ("fendas:selo_vento", "Nomeados e chefes das ilhas do Arquipélago"),
         ("fendas:coracao_tempestade", "Recompensa de Zéfira"),
         ("fendas:pedra_memoria", "Recompensa de Zéfira"),
         ("fendas:chave_expedicao", f"Missões, expedições concluídas e Mercador (nível 1: {L.get('chave:1', '?')}, nível 2: {L.get('chave:2', '?')}, nível 3: {L.get('chave:3', '?')} Penas)"),
-        ("fendas:pergaminho", "Mercador, mestres das vilas, masmorras e expedições"),
+        ("fendas:pergaminho", "Mercador, mestres das vilas, masmorras, expedições e a Academia de Magia"),
         ("fendas:cinza_guerra", "Mercador, mestres das vilas, masmorras e chefes"),
         ("fendas:cajado_ventania", "Um dos itens lendários que Zéfira pode deixar"),
     ])
@@ -675,7 +732,7 @@ def card_magia(j: Jogo, ident: str) -> str:
     dados = [("Mana", custo), ("Recarga", seg(h["cd"]) if h["cd"] is not None else "?"), ("Conjura em", f"{seg(tempos[f])} ({FORCA_NOME[f]})")]
     if m:
         escola, cat = ESCOLA[m["school"]]
-        pe = f"<p class=\"leva\">{escola}: pede {cat}. Requisito: {requisito(m)}. Pergaminho no Mercador: {preco(m)} Penas.</p>"
+        pe = f"<p class=\"leva\">{escola}: pede {cat}. Requisito: {requisito(m)}.</p><p class=\"leva\">Onde aprender: {j.onde[ident][1]}.</p>"
     else:
         pe = "<p class=\"leva\">Magia do conjunto Viúva da Lua: não se aprende nem ocupa memória.</p>"
     return f'<article class="card magia" data-magia="{ident}"><h3 id="{ident}">{esc(h["name"])}</h3><p>{esc(h["desc"])}</p>{fatos(dados)}{pe}</article>'
@@ -683,6 +740,8 @@ def card_magia(j: Jogo, ident: str) -> str:
 
 def pagina_grimorio(j: Jogo) -> str:
     dom = dominios()
+    q = {k: sum(1 for v in j.onde.values() if v[0] == k) for k in ("mercador", "academia", "milagre", "suprema")}
+    so = sum(1 for v in j.onde.values() if v[1].startswith("Só na Academia"))
     ids = [i for i, m in j.skills.items() if m["school"] in ESCOLA] + ["lua_viuva"]
     grupos: dict[str, list] = {}
     for i in ids:
@@ -704,6 +763,14 @@ def pagina_grimorio(j: Jogo) -> str:
 <p>São <strong>{total} magias</strong>, separadas por domínio. Qualquer personagem aprende qualquer uma: para usar, precisa dos
 atributos pedidos e do catalisador certo na mão. Custo, recarga e tempo são os de quem ainda não tem
 <a href="magia.html#maestria">maestria</a> na magia. Como a conjuração funciona: <a href="magia.html">Magia</a>.</p>
+<h2 id="onde">Onde aprender</h2>
+{tabela(["Lugar", "Magias", "O que ensina"], [
+    ["Mercador do Santuário", q["mercador"], "As básicas, de qualquer escola"],
+    ['<a href="magia.html#academia-de-magia">Academia de Magia</a>', q["academia"], f"Feitiços e encantamentos médios e fortes. {so} deles só se aprendem lá"],
+    ["Mestre dos Feéricos", q["milagre"], "Milagres médios e fortes"],
+    ["Conquista", q["suprema"], "As supremas não estão à venda: prova da Academia, ala em ruínas e chefes"],
+])}
+<p>Os mestres das vilas também vendem as básicas e as médias da escola do povo deles, e pergaminhos aparecem em baús.</p>
 {chips(indice)}{"".join(secoes)}"""
 
 
@@ -817,8 +884,9 @@ def pagina_catalisadores(j: Jogo) -> str:
 
     pt = read(SRC / "magia" / "pocoes.ts")
     intervalo = dict(re.findall(r"(\w+): (\d+)", achar(r"export const INTERVALO.*?\{(.*?)\}", pt, "intervalo das poções").group(1)))
+    venda = precos_pocoes()
     nome_gole = {"cura": "vida", "mana": "mana", "folego": "stamina"}
-    poc = [[j.chip(i), f"{round(float(p) * 100)}% da {nome_gole[tp]} máxima", f"{intervalo[tp]} s"]
+    poc = [[j.chip(i), f"{round(float(p) * 100)}% da {nome_gole[tp]} máxima", f"{intervalo[tp]} s", f"Academia: {venda[i]} Penas, ou bancada" if i in venda else "Bancada"]
            for i, tp, p in re.findall(r'"(fendas:pocao_\w+)": \{ tipo: "(\w+)", parte: ([\d.]+)', pt)]
 
     return f"""<h1>Catalisadores e vassouras</h1>
@@ -855,7 +923,7 @@ espaço acima e {seg(V["semCombate"])} sem lutar.</p>
 <h2 id="pocoes">Poções</h2>
 <p>Segure para beber. O efeito é sempre uma parte do máximo, então continua valendo no personagem forte. Cada tipo tem o seu
 intervalo entre goles, e as três poções de cura dividem o mesmo. Receitas em <a href="receitas.html#pocoes">Receitas</a>.</p>
-{tabela(["Poção", "Devolve", "Intervalo"], poc)}"""
+{tabela(["Poção", "Devolve", "Intervalo", "Onde conseguir"], poc)}"""
 
 
 # ======================================================================================
