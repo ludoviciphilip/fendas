@@ -43,6 +43,10 @@ ESPECIAIS = {
     "bruxa_pantano": (40, "Bruxa do Pântano", "do Pântano", LEVE, 28, "espinho_ancestral"),
     "coracao_bosque": (41, "Coração do Bosque", "do Coração do Bosque", MEDIA, 33, "espinho_ancestral"),
     "pele_estacoes": (42, "Pele das Estações", "da Pele das Estações", LEVE, 30, "carapaca_verme"),
+    # bardos
+    "opera_tempestade": (56, "Ópera da Tempestade", "da Ópera da Tempestade", LEVE, 30, "coracao_geada"),
+    "carrilhao": (57, "Carrilhão", "do Carrilhão", MEDIA, 30, "ferro_coroado"),
+    "fiandeira": (58, "Fiandeira de Cordas", "da Fiandeira de Cordas", LEVE, 30, "espinho_ancestral"),
 }
 # cortes femininos (art/armaduras/<id>_f.py): só desenho; item, proteção e habilidade são os do conjunto. Número também nunca muda
 FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedral_f": 20, "inverno_f": 21, "dragao_f": 22, "cacador_f": 23,
@@ -50,7 +54,8 @@ FEMININOS = {"rosa_negra_f": 17, "samurai_lua_f": 18, "sol_morto_f": 19, "catedr
              # as comuns (28 é o cobre, em COMUNS)
              "couro_f": 29, "malha_f": 30, "ferro_f": 31, "ouro_f": 32, "diamante_f": 33, "netherite_f": 34, "cobre_f": 35,
              "viuva_lua_f": 43, "rainha_lua_f": 44, "astronomo_f": 45, "vidraca_f": 46, "bruxa_pantano_f": 47, "coracao_bosque_f": 48, "pele_estacoes_f": 49,
-             "vidraca_2_f": 50, "bruxa_pantano_2_f": 51, "bruxa_pantano_3_f": 52}
+             "vidraca_2_f": 50, "bruxa_pantano_2_f": 51, "bruxa_pantano_3_f": 52,
+             "opera_tempestade_f": 59, "carrilhao_f": 60, "fiandeira_f": 61}
 # outros visuais do corte masculino (<id>_2, <id>_3): também só desenho
 OUTROS = {"vidraca_2": 53, "bruxa_pantano_2": 54, "bruxa_pantano_3": 55}
 # todo desenho -> número, para os outros geradores
