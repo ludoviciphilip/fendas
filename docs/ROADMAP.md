@@ -329,11 +329,13 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.25 | Bardos (classe, instrumentos com gesto, canções, três roupas), golem de gelo com desenho próprio, cajados com gesto ao conjurar |
 | 0.15.26 | Abadia Alagada: Mestre dos milagres, capela afundada com guardas e baú (o chefe vem depois) |
 | 0.15.27 | Nome definitivo, Abadia do Sino Baixo, e baú que só abre com a capela limpa |
-| 0.15.28 | Casas de bruxa e coven |
+| 0.15.28 | Correções do teste: instrumentos limpos, golem gasta mana, Academia acha lugar, água da capela |
 | 0.15.29 | Iluminação da Abadia: feixes da rosácea na nave, reflexo da flor no chão e na ponte, luz fraca no sino da torre |
-| 0.15.30 | Casa alquímica, laboratório em ruínas e círculo druida |
-| 0.15.31 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
-| 0.15.32 | Grimório, fases da lua e lugares de poder |
+| 0.15.30 | Casas de bruxa: três casas, uma moradora diferente em cada |
+| 0.15.31 | Coven: três pedras em volta do fogo verde (as Três Irmãs vêm com os chefes) |
+| 0.15.32 | Casa alquímica, laboratório em ruínas e círculo druida |
+| 0.15.33 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
+| 0.15.34 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
 
