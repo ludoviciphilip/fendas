@@ -53,7 +53,7 @@ async function run() {
     // dois na mesma linha: vale o da frente, em qualquer ordem que o jogo devolva a lista
     let certos = 0, trocadas = 0;
     const quem: string[] = [];
-    const VEZES = 10;
+    const VEZES = 24;
     for (let k = 0; k < VEZES; k++) {
       await pronto();
       const tras = k % 2 ? await poe(0, 15) : undefined; // nas ímpares, o de trás nasce primeiro
@@ -65,7 +65,18 @@ async function run() {
       if (crua.some((d, i) => i > 0 && d < crua[i - 1])) trocadas++;
       const t = eyeRay(p, 16);
       if (t?.id === frentes.e.id) certos++;
-      else quem.push(`${k}: ${t?.id === fundo.e.id ? "o de trás" : t?.typeId ?? "ninguém"} ${crua.map((d) => d.toFixed(1)).join("/")}`);
+      else {
+        // onde ele está, para onde o jogador olha e por quantos ticks a falha dura
+        const cx = frentes.e.getAABB(), o = p.getHeadLocation(), v = p.getViewDirection(), l = frentes.e.location;
+        const q = (cx.center.z - o.z) / v.z;
+        const desvio = `${(o.x + v.x * q - cx.center.x).toFixed(2)},${(o.y + v.y * q - cx.center.y).toFixed(2)}`;
+        const depois: string[] = [];
+        for (let n = 0; n < 8; n++) {
+          await wait(2);
+          depois.push(p.getEntitiesFromViewDirection({ maxDistance: 16 }).some((h) => h.entity.id === frentes.e.id) ? "s" : "n");
+        }
+        quem.push(`${k}: ${t?.id === fundo.e.id ? "o de trás" : t?.typeId ?? "ninguém"} [${crua.map((d) => d.toFixed(1)).join("/")}] frente em ${(l.x - C.x).toFixed(2)},${(l.y - C.y).toFixed(2)},${(l.z - C.z).toFixed(2)} caixa ${cx.extent.x.toFixed(2)}x${cx.extent.y.toFixed(2)} desvio ${desvio} depois ${depois.join("")}`);
+      }
     }
     check("mira solta: dois em fila, escolhe o da frente", certos === VEZES, `${certos}/${VEZES}, lista fora de ordem ${trocadas}x ${quem.join("; ")}`);
 
