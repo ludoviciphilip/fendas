@@ -1,3 +1,4 @@
+import { NOME_ABADIA } from "../world/abadia_nome";
 import { opcoesExtras } from "../magia/ajustes";
 import { definePvp, pvpLigado } from "../combat/pvp";
 import { EquipmentSlot, ItemStack, Player, system } from "@minecraft/server";
@@ -394,7 +395,8 @@ export function rumores(p: Player): string {
   if (p.dimension.id !== "minecraft:overworld") return "§8(Rumores de vilarejos só chegam no mundo normal.)\n\n";
   const near = nearbySites(p.location, { group: "vila", regions: 2 }).slice(0, 3);
   const escola = nearbySites(p.location, { type: "academia_magia", regions: 2 }).sort((a, b) => a.dist - b.dist)[0];
-  if (!near.length && !escola) return "";
+  const abadia = nearbySites(p.location, { type: "abadia_alagada", regions: 2 })[0];
+  if (!near.length && !escola && !abadia) return "";
   const rumo = (dx: number, dz: number) => {
     const a = (Math.atan2(dx, -dz) * 180) / Math.PI;
     const n = ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"];
@@ -407,6 +409,7 @@ export function rumores(p: Player): string {
     return `§7• ${who} — ${dist} ao §f${rumo(s.cx - p.location.x, s.cz - p.location.z)}§7, perto de §fX ${Math.round(s.cx / 10) * 10} Z ${Math.round(s.cz / 10) * 10}§7${s.status === "done" ? " §8(visitado)" : ""}`;
   });
   if (escola) out.push(`§7• §dAcademia de Magia§7 — ${escola.dist < 200 ? "aqui perto" : `~${Math.round(escola.dist / 100) * 100} blocos`} ao §f${rumo(escola.cx - p.location.x, escola.cz - p.location.z)}`);
+  if (abadia) out.push(`§7• §b${NOME_ABADIA}§7 — dizem que um sino toca sobre a água, ${abadia.dist < 200 ? "aqui perto" : `a ~${Math.round(abadia.dist / 100) * 100} blocos`} ao §f${rumo(abadia.cx - p.location.x, abadia.cz - p.location.z)}`);
   return "§6Rumores de viajantes§r\n" + out.join("\n") + "\n\n";
 }
 

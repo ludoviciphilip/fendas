@@ -260,6 +260,12 @@ export async function levaAAcademia(p: Player) {
   if (p.isValid) enche(p);
 }
 
+export async function levaAAbadia(p: Player) {
+  guardaLugar(p);
+  await testeGanchos.irPara?.(p, "abadia_alagada");
+  if (p.isValid) enche(p);
+}
+
 /** seis magias da Academia, atributos liberados e um cajado: falta só falar com o Mestre de Feitiços */
 export function liberaProva(p: Player): boolean {
   if (!guardaPersonagem(p)) return false;
@@ -377,6 +383,7 @@ export function menuTeste(p: Player) {
     ["Lua vermelha e lua cheia", () => menuLuaVermelha(p)],
     ["Ir à Academia mais próxima", () => levaAAcademia(p)],
     ["Liberar a prova da Academia", () => liberaProva(p)],
+    ["Ir à Abadia mais próxima", () => levaAAbadia(p)],
     ["Voltar para onde estava", () => voltar(p)],
   ]);
 }
