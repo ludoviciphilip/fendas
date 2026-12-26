@@ -221,6 +221,21 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 8. Criar a própria magia. A que mais fascinou o Luis: "uma das coisas mais daoras em um mod de mine".
 
 
+## Artefatos: mana, ritmo e movimento (pedido do Luis, 26/12)
+| | antes | agora |
+|---|---|---|
+| golpe de longe | devolve 3 de mana por acerto | gasta 3 |
+| golpe de perto | devolve 6 | gasta 5 |
+| Centelha do Aprendiz | como os outros | gasta 2 |
+| sem mana | não mudava nada | o golpe sai com metade do dano e sem o efeito do elemento |
+| ataque forte | 20 de mana, 0,7 s de preparo, 3 s sem golpe nenhum | 35 de mana, 0,9 s de preparo, 5 s de descanso só do forte |
+
+- A mana é gasta uma vez por golpe, acerte ou não. Interromper o preparo do forte não gasta nada e não conta descanso.
+- Tentar o forte cedo mostra quantos segundos faltam.
+- Cada artefato se mexe ao golpear: recua, avança soltando o ataque e volta. O braseiro cospe, a lágrima gira e estala, o coração bate, o olho
+  se arregala e a centelha pulsa. No preparo do forte ele sobe, cresce e treme.
+- Marca da trava: asas douradas com um rubi (opção 3 do Luis), acima da cabeça, só para quem travou.
+
 ## Modo de trabalho (Luis, 25/12, com a máquina livre)
 "pode seguir desenvolvendo tranquilamente, fazendo os pontos do roadmap dando atenção aos detalhes em cada um dos pontos que serão implementados. E subindo um ponto e subversão por vez". Combat update 3 depois da alquimia e antes do Arquipélago Vivo: aprovado.
 

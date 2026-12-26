@@ -18,6 +18,13 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] Estandarte e Armadilha de Estrada flutuavam em neve, laje e mato (0.15.11): ver no mesmo lugar.
 - [ ] Luvas não aparecem em primeira pessoa (0.15.11).
 
+## Artefatos: movimento, mana e marca da trava
+- [ ] Os cinco se mexem ao golpear, de costas e em 1ª pessoa? Golpes seguidos recomeçam o movimento? Cobrem a mira?
+- [ ] O projétil parece sair quando o artefato avança?
+- [ ] Forte: o preparo (sobe, cresce, treme) se lê? Passa por chapéu ou asas?
+- [ ] 3 e 5 de mana por golpe, 35 e 5 s no forte: a mana dura? O golpe fraco sem mana se percebe?
+- [ ] Marca da trava: se lê de longe, de dia e de noite? Treme ou pisca com o inimigo andando? Fica alta demais ou dentro de alguém?
+
 ## 0.15.22: Academia, varinhas, estrada, câmera e mira
 - [ ] Academia: chegada, pontes, interiores, travamento ao aparecer, luz à noite.
 - [ ] Aula: comprar, lançar a magia, sair no meio e repetir sem pagar. Os dois em aula ao mesmo tempo.
@@ -46,7 +53,7 @@ Pedido: "uma forma de transporte para magos/bruxos/feiticeiros mais iniciantes q
 
 ## 0.15.17: ataque forte dos artefatos
 - [ ] Agachar + golpe com cada artefato, com e sem mira travada. O desenho grande nasce no alvo?
-- [ ] 0,7 s de preparo e 20 de mana: está justo? Dano bom perto do ataque comum?
+- [ ] 0,9 s de preparo e 35 de mana: está justo? Dano bom perto do ataque comum?
 - [ ] Esquivar no preparo cancela sem gastar mana.
 
 ## 0.15.16: kits e inventário
