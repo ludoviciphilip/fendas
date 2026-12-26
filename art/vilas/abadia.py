@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from estr_comum import AIR, ROOT, VIL, Build, andar, checar_peca, finalizar
 
-W, H, D = 100, 48, 100
+W, H, D = 100, 56, 100
 NA = 2                      # camada de cima da água = chão natural
 PISO = 4                    # bloco do piso seco (ponte, nave, claustro); quem está de pé fica em 5
 RAIO = 48                   # raio do superelipse do lago + margem
@@ -29,7 +29,7 @@ WALL = {"stone_bricks": 46, "tuff_bricks": 26, "cracked_stone_bricks": 14, "moss
 DARK = {"deepslate_bricks": 60, "cracked_deepslate_bricks": 20, "polished_deepslate": 20}
 OLD = {"stone_bricks": 30, "cracked_stone_bricks": 25, "mossy_stone_bricks": 18, "tuff_bricks": 17, "cobblestone": 10}
 DECK = {"stone_bricks": 30, "polished_andesite": 25, "cracked_stone_bricks": 20, "andesite": 15, "mossy_stone_bricks": 10}
-ROOF = {"blue_concrete": 55, "blue_terracotta": 25, "blue_wool": 20}
+ROOF = {"blue_concrete": 22, "blue_terracotta": 33, "deepslate_tiles": 25, "blue_wool": 20}
 BED = {"mud": 40, "blackstone": 25, "deepslate": 20, "coarse_dirt": 15}
 TRIM = "polished_andesite"
 
@@ -115,8 +115,8 @@ ILHOTAS = ((6, 72, 4), (89, 66, 5), (36, 8, 3.5), (8, 40, 3))
 
 def beira(u, v):
     """raio (superelipse) onde a água acaba, irregular"""
-    r = .885 + (ruido(u, v, 9, 1) - .5) * .13 + (ruido(u, v, 4, 2) - .5) * .05
-    return min(.955, r)
+    r = .875 + (ruido(u, v, 11, 1) - .5) * .24 + (ruido(u, v, 4, 2) - .5) * .08
+    return max(.77, min(.955, r))
 
 
 def em_terra(u, v):
@@ -260,6 +260,10 @@ def lanceta(m, eixo, fixo, c, y0, alt, meia=1, fora=None, vidro="light_blue_stai
     if meia > 1:
         for a in range(c - meia, c + meia + 1):
             m.set(*p(a, y0 + int(alt * .55)), "polished_blackstone")
+    elif meia == 1:                              # pinázio: duas luzes estreitas
+        for y in range(y0, topo - 1):
+            m.set(*p(c, y), "polished_blackstone_wall")
+        m.set(*p(c, topo - 1), "polished_blackstone")
     for a in (c - meia - 1, c + meia + 1):
         for y in range(y0, topo - meia + 1):
             m.set(*p(a, y), DARK)
@@ -307,8 +311,10 @@ def telhado(m, eixo, a0, a1, b0, b1, beiral, sobe, empena=(True, True)):
             if a == meio:
                 m.set(*p(a, y, b), ROOF)
                 m.slab(*p(a, y + 1, b), "deepslate_tile_slab")
-            else:
+            elif b in (b0, b1) or (b - b0) % 5 == 0 or a in (a0 - 1, a1 + 1):     # nervuras, beiral e beirada
                 m.stair(*p(a, y, b), "deepslate_tile_stairs", alto)
+            else:
+                m.set(*p(a, y, b), ROOF)
     for i, b in enumerate((b0, b1)):
         if not empena[i]:
             continue
@@ -389,17 +395,18 @@ def fachada(m):
                 m.set(u, y, v - 1, TRIM)
                 m.set(u, y, v, TRIM)
                 continue
-            raio8 = du == 0 or dy == 0 or abs(du) == abs(dy)
-            anel = 3.9 <= d < 4.9
+            # flor de oito pétalas claras sobre a traceria escura
+            x, z = abs(du), abs(dy)
+            eixo = abs(max(x, z) - 4.6) / 2.6 + min(x, z) / 1.6          # quatro pétalas nos eixos
+            a, b = (x + z) / 1.414, (x - z) / 1.414
+            diag = abs(a - 4.7) / 2.0 + abs(b) / 1.25                    # quatro nas diagonais
             m.set(u, y, v + 1, "sea_lantern")
-            if d < 1.2:
+            if d < 1.5 or eixo <= 1.05 or diag <= 1.0:
                 m.set(u, y, v, "sea_lantern")
-            elif (raio8 and d > 1.2 and not (anel and (du == 0 or dy == 0))) or (anel and not raio8 and (abs(du) + abs(dy)) % 2 == 0):
-                m.set(u, y, v, "polished_blackstone")
-            elif anel or d >= 6.1:
+            elif d > 6.6 and (x + z) % 3 == 0:
                 m.set(u, y, v, "light_blue_stained_glass")
             else:
-                m.set(u, y, v, "sea_lantern")
+                m.set(u, y, v, "polished_blackstone")
     # porta em arco
     topo = {47: 7, 48: 9, 49: 10, 50: 11, 51: 10, 52: 9, 53: 7}
     for u, t in topo.items():
@@ -565,7 +572,7 @@ def desvio(y):
     return -int(max(0, y - 3) * .27 + .5)
 
 
-SOBE = 7
+SOBE = 12
 
 
 def torre(m):
