@@ -1,3 +1,4 @@
+import { opcoesExtras } from "../magia/ajustes";
 import { definePvp, pvpLigado } from "../combat/pvp";
 import { EquipmentSlot, ItemStack, Player, system } from "@minecraft/server";
 import { Janela } from "./janela";
@@ -766,6 +767,10 @@ async function optionsMenu(p: Player): Promise<void> {
       [`Partículas de bioma: ${lig(d.ambient !== false)}`, () => (d.ambient = d.ambient === false)],
       [`Janelas do Fendas: ${lig(!d.uiPadrao)}`, () => (d.uiPadrao = !d.uiPadrao)],
     ];
+    for (const extra of opcoesExtras) {
+      const linha = extra(p);
+      if (linha) linhas.push(linha);
+    }
     const f = new Janela().compacta().foco(foco).title("Opções");
     for (const [t] of linhas) f.button(t);
     f.button("§7Voltar ao Diário");

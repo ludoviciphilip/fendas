@@ -237,7 +237,7 @@
           "type": "int",
           "range": [
             0,
-            3
+            6
           ],
           "default": 0,
           "client_sync": true

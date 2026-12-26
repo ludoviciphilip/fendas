@@ -100,7 +100,7 @@ const SAGRADO: ReadonlySet<Tipo> = new Set<Tipo>(["sagrado"]);
 const SEM_TIPO = new Set<string>([EntityDamageCause.override, EntityDamageCause.void, EntityDamageCause.selfDestruct]);
 
 /** os tipos do golpe: o que o mod disse ou, no golpe de outra pessoa, os da arma na mão (a mesma conta de combat.ts) */
-function tiposDe(ev: EntityHurtBeforeEvent): Tipo[] {
+export function tiposDe(ev: EntityHurtBeforeEvent): Tipo[] {
   const fonte = ev.damageSource.damagingEntity;
   const dito = danoDoMod.agora ? (danoDoMod.tipo as Tipo | undefined) : undefined;
   if (fonte?.typeId !== "minecraft:player") return dito ? [dito] : [];
@@ -122,6 +122,8 @@ hurtHooks.push((ev) => {
 });
 
 // ---------------- duração e desenho ----------------
+/** outros donos de `fendas:lua` (magia/rainha_lua.ts): este é o único lugar que escreve a propriedade a cada volta */
+export const outraLua: ((p: Player) => number)[] = [];
 function passo() {
   for (const p of world.getAllPlayers()) {
     const a = ativas.get(p.id);
@@ -139,7 +141,7 @@ function passo() {
       }
     }
     // também apaga o que ficou salvo de uma queda do servidor
-    camada(p, PROP, v);
+    camada(p, PROP, v || outraLua.reduce((a, f) => a || f(p), 0));
   }
 }
 world.afterEvents.worldLoad.subscribe(

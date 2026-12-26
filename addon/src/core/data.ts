@@ -40,6 +40,8 @@ export interface CorpoFendas {
 }
 
 export interface PlayerData {
+  /** lua escolhida no conjunto da Rainha (magia/rainha_lua.ts) */
+  rainha?: "radiante" | "sangue";
   v: number;
   cls: string; // "" = sem classe
   race: string; // "" = sem raça (escolhe no Emblema)

@@ -210,14 +210,14 @@ def main():
 
     grava(RP / "animations/fendas_lua.animation.json", {"format_version": "1.8.0", "animations": {"animation.fendas.lua_viuva": animacao()}})
     D["animations"][PREFIXO + "viuva"] = "animation.fendas.lua_viuva"
-    S["animate"].append({PREFIXO + "viuva": f"!variable.is_first_person && {P} > 0"})
+    S["animate"].append({PREFIXO + "viuva": f"!variable.is_first_person && {P} > 0 && {P} < 4"})
     # o relógio de cada estado é do aparelho: zera quando a propriedade muda
     S["pre_animation"] = [x for x in S.get("pre_animation", []) if "variable.fendas_lua_" not in x]
     S["pre_animation"] += [f"{T} = (variable.fendas_lua_e ?? 0) == {P} ? ({T} ?? 0.0) + query.delta_time : 0.0;",
                            f"variable.fendas_lua_e = {P};"]
 
     # as mesmas condições das outras camadas (gen_aura.py)
-    ver = f"!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && {P} > 0"
+    ver = f"!variable.is_first_person && !variable.map_face_icon && !query.is_spectator && !query.is_invisible && query.is_alive && {P} > 0 && {P} < 4"
     rcs = {}
     for suf, mat in (("", "fendas_lua"), ("_luz", "fendas_luz")):
         rcs[RC + suf] = {"arrays": {"textures": {"Array.t": [f"Texture.{PREFIXO}{k}{suf}" for k in range(len(FASES))]}},

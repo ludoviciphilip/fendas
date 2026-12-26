@@ -7,6 +7,7 @@ import { Dimension, Entity, Player, Vector3, system } from "@minecraft/server";
 import { aimDir } from "../combat/lockon";
 import { addPostureExt } from "../combat/combat";
 import { launch } from "../combat/projectiles";
+import { escalaArea } from "./ajustes";
 import { COL, RGBA, add, alive, dealDamage, enemiesNear, fx, living, log, mul, norm, now, sub, up } from "../core/util";
 import type { Tipo } from "../realm/afinidades";
 import { Elemento, atinge } from "./estados";
@@ -183,6 +184,7 @@ export function projetil(p: Player, g: Golpe, o: { dir?: Vector3; vel?: number; 
 /** abre à frente; cada alvo é atingido quando a frente do efeito chega nele (toque = alcance curto) */
 export function cone(p: Player, g: Golpe, o: { alcance: number; abertura: number; vel?: number; frente: (de: Vector3, dir: Vector3, dist: number, abertura: number) => void }): boolean {
   const vel = o.vel ?? 0.8;
+  o = { ...o, alcance: o.alcance * escalaArea(p) };
   const passos = Math.ceil(o.alcance / vel);
   const dim = p.dimension;
   const de = { ...p.getHeadLocation() };
@@ -209,6 +211,7 @@ export function cone(p: Player, g: Golpe, o: { alcance: number; abertura: number
 // ---------------- área com aviso ----------------
 export function area(p: Player, g: Golpe, o: { centro: Vector3; raio: number; aviso: number; dura: number; cada?: number; visual: (c: Vector3, t: number) => void; aoPasso?: (c: Vector3) => void; fim?: () => void }): boolean {
   const cada = o.cada ?? 5;
+  o = { ...o, raio: o.raio * escalaArea(p) };
   const dim = p.dimension;
   const c = { ...o.centro };
   const feito = new Map<string, number>();
@@ -236,6 +239,7 @@ export function muralha(p: Player, g: Golpe, o: { centro: Vector3; frente: Vecto
   const dim = p.dimension;
   const f = norm({ x: o.frente.x, y: 0, z: o.frente.z });
   const lado = { x: -f.z, y: 0, z: f.x };
+  o = { ...o, largura: o.largura * escalaArea(p) };
   const c = { ...o.centro };
   const pontos: Vector3[] = [];
   for (let s = -o.largura / 2; s <= o.largura / 2 + 0.01; s += 1) pontos.push(add(c, mul(lado, s)));
@@ -258,6 +262,7 @@ export function muralha(p: Player, g: Golpe, o: { centro: Vector3; frente: Vecto
 /** acompanha um portador; fere quem chega a `raio` dele (raio 0 = só o desenho e o `aoPasso`) */
 export function aura(p: Player, g: Golpe, o: { portador?: Entity; raio: number; dura: number; cada?: number; visual: (c: Vector3, t: number) => void; aoPasso?: (portador: Entity) => void; fim?: () => void }): boolean {
   const portador = o.portador ?? p;
+  o = { ...o, raio: o.raio * escalaArea(p) };
   const dim = p.dimension;
   const feito = new Map<string, number>();
   return mantem(

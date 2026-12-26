@@ -15,7 +15,7 @@ import { paraEfeitos } from "../magia/formas";
 import { MAX_NIVEL, PONTOS, defineNivel, efeitoDe, ehMagia, escolheVia, maestriaTeste, nivelDe, pontosDe } from "../magia/maestria";
 import { kitArmaduras, conjuntoDe } from "../realm/armaduras";
 import { CONJUNTOS } from "../realm/armaduras_dados";
-import { CICLO_MAX, CONJUNCAO, RAIZ_TEMPO, armMagiaTeste, cheia } from "../realm/armaduras_magia";
+import { CICLO_MAX, CONJUNCAO, RAIZ_TEMPO, armMagiaTeste } from "../realm/armaduras_magia";
 import { palco, wait } from "./sim_poderes_shadar";
 
 const MAGIAS = ["orbe", "labareda", "lanca_gelo", "barreira_arcana", "meteoro"];
@@ -154,9 +154,7 @@ async function run() {
       }
       if (await veste("rainha_lua")) {
         r.mp = maxMp(d);
-        const forte = ajusteDe(p, "orbe").poder;
-        r.mp = maxMp(d) * 0.3;
-        check("maré cheia: mais forte só com mana", forte > 1.15 && !cheia(p) && ajusteDe(p, "orbe").poder === 1, `${forte}`);
+        check("rainha: o bônus de mana cheia deu lugar aos dois modos (fendas:simrainha)", ajusteDe(p, "orbe").poder === 1, `${ajusteDe(p, "orbe").poder}`);
       }
       if (await veste("astronomo")) {
         armMagiaTeste.contadas.delete(p.id);

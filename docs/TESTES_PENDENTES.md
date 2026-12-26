@@ -25,6 +25,15 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] 3 e 5 de mana por golpe, 35 e 5 s no forte: a mana dura? O golpe fraco sem mana se percebe?
 - [ ] Marca da trava: se lê de longe, de dia e de noite? Treme ou pisca com o inimigo andando? Fica alta demais ou dentro de alguém?
 
+## Rainha da Lua: lua no céu, lua cheia e lua atrás (`/fendas:teste`)
+- [ ] Ligar a lua vermelha à meia-noite: ela cobre a lua do jogo? Se não, acertar ângulo, lado e tamanho e anotar os quatro números.
+- [ ] Conferir de novo no começo da noite e perto do amanhecer: continua em cima?
+- [ ] Correr, pular e voar de vassoura: ela treme ou fica para trás? Com Vibrant Visuals e sem. No Switch 2, aparece com pouca distância de visão?
+- [ ] Morro perto e caverna tapam? Chuva apaga? Some ao trocar de modo (cerca de 1 s).
+- [ ] Vestindo de verdade no Sangue: o outro jogador também vê a lua vermelha?
+- [ ] Lua atrás da Rainha: tamanho, crateras, halo; de costas na câmera de ação, a mira e os inimigos continuam claros? Some em 1ª pessoa?
+- [ ] Lua cheia (ou o botão de fingir): aviso ao começar e ao acabar; na lua cheia de verdade, o halo atrás abre.
+
 ## 0.15.22: Academia, varinhas, estrada, câmera e mira
 - [ ] Academia: chegada, pontes, interiores, travamento ao aparecer, luz à noite.
 - [ ] Aula: comprar, lançar a magia, sair no meio e repetir sem pagar. Os dois em aula ao mesmo tempo.

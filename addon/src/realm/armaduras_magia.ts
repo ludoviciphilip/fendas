@@ -1,6 +1,6 @@
 /** Habilidades das armaduras de magos, feiticeiros, bruxas e druidas (0.15). Só com as quatro peças vestidas. */
 import { Entity, Player, system, world } from "@minecraft/server";
-import { getRT, maxMp, total } from "../combat/state";
+import { total } from "../combat/state";
 import { cura } from "../core/cura";
 import { getData } from "../core/data";
 import { RGBA, alive, dealDamage, enemiesNear, fx, health, living, now, sound, up } from "../core/util";
@@ -12,7 +12,6 @@ import { solto } from "../magia/efeitos";
 import { conjuntoDe } from "./armaduras";
 
 const LATAO: RGBA = [0.95, 0.78, 0.4, 1];
-const LUAR: RGBA = [0.75, 0.87, 1, 1];
 const AMBAR: RGBA = [1, 0.7, 0.25, 1];
 
 /** Astrônomo: magias soltas desde a última conjunção */
@@ -31,7 +30,6 @@ const noite = () => {
   const h = world.getTimeOfDay();
   return h >= 13000 && h < 23000;
 };
-export const cheia = (p: Player) => getRT(p).mp >= maxMp(getData(p)) * (noite() ? 0.5 : 0.7);
 const enraizado = (p: Player) => now() - (raiz.get(p.id)?.desde ?? now()) >= RAIZ_TEMPO;
 
 ajustes.push((p, id, a) => {
@@ -41,9 +39,6 @@ ajustes.push((p, id, a) => {
       if (h && h.currentValue <= h.effectiveMax * 0.35) a.mana *= 0.5;
       break;
     }
-    case "rainha_lua":
-      if (cheia(p)) a.poder *= 1.2;
-      break;
     case "astronomo":
       if ((contadas.get(p.id) ?? 0) >= CONJUNCAO) a.tempo *= 0.15;
       break;
@@ -99,7 +94,6 @@ herdeiro.f = (dono, morto, onde) => {
 function passo() {
   for (const p of world.getAllPlayers()) {
     const c = conjuntoDe(p);
-    if (c === "rainha_lua" && now() % 40 < 10 && cheia(p)) fx(p.dimension, "fendas:mote", up(p.location, 2.2), { color: LUAR, count: 3, speed: 0.3, size: 0.07 });
     if (c !== "coracao_bosque") {
       raiz.delete(p.id);
       continue;
