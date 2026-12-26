@@ -3,6 +3,8 @@ cabeça e dos ombros, tiara, corpete com cinto de cristais, manga larga, saia em
 Um desenho, três peles: `radiante` (este arquivo), `sangue` (rainha_lua_sangue_f.py) e `cristal` (rainha_lua_cristal_f.py),
 trocadas no cliente por fendas:lua (scripts/gen_modos.py). A saia tem as mesmas caixas nas três, para a mesma animação."""
 import math
+import numpy as np
+import kit
 from kit import *
 from viuva_lua_f import descola
 
@@ -36,16 +38,14 @@ class Pele:
         self.T = {k: [hexc(h) for h in C[k].split()] for k in ("pano", "baixo", "meio", "cris", "geo")}
         self.debrum, self.conta, self.fio, self.brilho = (hexc(C[k]) for k in ("debrum", "conta", "fio", "brilho"))
 
-    # ---- pano: pregas pela posição no mundo; no modo cristal vira faceta ----
+    # ---- pano: pregas pela posição no mundo; no modo cristal vira faceta grande ----
     def cor(self, tom_, s, y):
         L, B, S, F = self.T[tom_]
         if self.modo == "cristal":
-            a, b = (s * 1.0 + y * .75) % 4.6, (s * 1.0 - y * .75) % 4.6
-            cel = acaso("fc", int((s * 1.0 + y * .75) // 4.6), int((s * 1.0 - y * .75) // 4.6), tom_)
-            if acaso("fg", int(s * 2 + 60), int(y * 2)) > .988: return ((255, 255, 255), True)
-            if a < .5 or b < .5: return L
-            if a > 4.1 and b > 4.1: return F
-            return L if cel > .72 else B if cel > .42 else S if cel > .1 else F
+            a, b = (s + y * .75) % 7.0, (s - y * .75) % 7.0
+            if a < .5: return L
+            cel = acaso("fc", int((s + y * .75) // 7.0), int((s - y * .75) // 7.0), tom_)
+            return L if cel > .68 else B if cel > .3 else S
         k = int((s + 40) * PPU) % 8
         return L if k in (2, 3) else S if k in (6, 7) else B
 
@@ -92,90 +92,74 @@ def haste(A, p, peca, osso, base, comp, larg, fundo, gx=0, gz=0, sem=0, ponta=1.
     A.caixa(peca, osso, (x - larg / 2, y, z - fundo / 2), (x + larg / 2, y + comp, z + fundo / 2), p.cristal(sem, ponta, veia), [gx, 0, gz], [x, y, z])
 
 
-# luas de cristal da tiara (Radiante)
-# fases: a parte acesa é clara e o resto do disco fica em azul fundo, para a forma ler contra os cristais claros
-# fases em cristal: só a forma acesa e o contorno; o resto é vazio, para o crescente ler como lua
-CRESCENTE = ["    bbbbb ",
-             "  bbaaab  ",
-             " baaabb   ",
-             "baaab     ",
-             "baaab     ",
-             "baaab     ",
-             "baaab     ",
-             " baaabb   ",
-             "  bbaaab  ",
-             "    bbbbb "]
-CHEIA = ["   bbbb   ",
-         " bbaaaabb ",
-         " baaacaab ",
-         "baacaaaaab",
-         "baaaaaacab",
-         "bacaaaaaab",
-         "baaaacaaab",
-         " baaaaaab ",
-         " bbacaabb ",
-         "   bbbb   "]
-# crescente deitado (Sangue): pontas para cima
-DEITADA = ["b                    b",
-           "ab                  ba",
-           "aab                baa",
-           "caab              baac",
-           " caaab          baaac ",
-           "  caaaabbbbbbbbaaaac  ",
-           "    ccaaaaaaaaaacc    ",
-           "       cccccccc       "]
+# tiara (Radiante): um caractere por texel; "a" aceso, "c" sombra da lua
+CRESCENTE = ["  aaa ",
+             " aa   ",
+             "aa    ",
+             "aa    ",
+             " aa   ",
+             "  aaa "]
+CHEIA = ["  aa  ",
+         " aaaa ",
+         "aacaaa",
+         "aaaaca",
+         " acaa ",
+         "  aa  "]
+# crescente deitado (Sangue): fino, pontas para cima
+DEITADA = ["b              b",
+           "ab            ba",
+           "aab          baa",
+           " aaabb    bbaaa ",
+           "  caaaaaaaaaac  ",
+           "    cccccccc    "]
 
 
 def elmo(A, p):
+    """tiara fina na testa: o cabelo aparece, e quem sobe alto é o leque. Nada acima de y 36 (4 px sobre a cabeça)"""
     c = A.caixa
     sg = p.modo == "sangue"
+    fio = hexc("6a1c28") if sg else hexc("eef6ff")
+    sombra = hexc("3a0a12") if sg else hexc("7fabd8")
     def aro(f, u, v, W, H):
         if f == "down": return None
-        L, B, S, F = p.T["cris"]
-        if v == 0: return p.fio
-        if v == H - 1: return F
-        if u % 5 == 2: return (p.brilho, True)
-        return B if (u // 2) % 2 else S
-    c("elmo", "head", (-5.0, 31.3, -5.15), (5.0, 32.8, -4.8), aro)
-    # tiara aberta atrás: uma volta inteira entraria no leque quando a cabeça vira
-    c("elmo", "head", (-5.1, 31.35, -4.85), (-4.8, 32.75, 2.9), aro)
-    c("elmo", "head", (4.8, 31.35, -4.85), (5.1, 32.75, 2.9), aro)
+        if v == 0: return fio
+        if f == "north" and u % 4 == 1: return (p.brilho, True)
+        return sombra
+    c("elmo", "head", (-4.9, 30.55, -5.2), (4.9, 31.15, -4.9), aro)
+    # fio curto pelas têmporas: atrás é aberto, para o cabelo sair
+    c("elmo", "head", (-5.05, 30.6, -4.9), (-4.8, 31.1, -.8), aro)
+    c("elmo", "head", (4.8, 30.6, -4.9), (5.05, 31.1, -.8), aro)
+
+    def peca(arte, espelha, cores, contorno):
+        linhas = [l[::-1] for l in arte] if espelha else arte
+        aceso = {(x, y) for y, l in enumerate(linhas) for x, ch in enumerate(l) if ch != " "}
+        W0, H0 = len(linhas[0]) + 2, len(linhas) + 2
+        def t(f, u, v, W, H):
+            if f not in ("north", "south"): return None
+            x, y = min(W0 - 1, u * W0 // W), min(H0 - 1, v * H0 // H)
+            if f == "south": x = W0 - 1 - x
+            if (x - 1, y - 1) in aceso:
+                q = cores[linhas[y - 1][x - 1]]
+                return (hexc(q), True) if linhas[y - 1][x - 1] in "ab" else hexc(q)
+            if any((x - 1 + a, y - 1 + b) in aceso for a in (-1, 0, 1) for b in (-1, 0, 1)): return hexc(contorno)
+        return t
     if not sg:
-        # fileira de cristais desiguais em cima da testa e três fases da lua em cristal
-        for i, (x, z, h, w, gz) in enumerate(((0, -4.6, 6.4, 2.4, 0), (-2.2, -4.7, 3.6, 1.7, 8), (2.2, -4.7, 4.0, 1.7, -8), (-4.1, -4.4, 4.8, 1.8, 17), (4.1, -4.4, 4.4, 1.8, -17),
-                                              (-4.8, -.8, 3.4, 1.5, 22), (4.8, -1.4, 3.8, 1.5, -22), (-4.6, 2.2, 2.6, 1.4, 26), (4.6, 2.0, 2.4, 1.4, -26))):
-            haste(A, p, "elmo", "head", (x, 32.4, z), h, w, .9, 0, gz, i)
-        L, B, S, F = p.T["cris"]
-        def luazinha(arte, espelha):
-            # a forma acesa ("a", "c") ganha contorno escuro em volta, ou some contra os cristais claros
-            linhas = [l[::-1] for l in arte] if espelha else arte
-            aceso = {(x, y) for y, l in enumerate(linhas) for x, ch in enumerate(l) if ch != " "}
-            W0, H0 = len(linhas[0]) + 2, len(linhas) + 2
-            def cel(x, y):
-                if (x - 1, y - 1) in aceso: return {"a": "f8fcff", "b": "f8fcff", "c": "a9cdec"}[linhas[y - 1][x - 1]]
-                if any((x - 1 + a, y - 1 + b) in aceso for a in (-1, 0, 1) for b in (-1, 0, 1)): return "274672"
-            def t(f, u, v, W, H):
-                if f != "north": return None
-                q = cel(min(W0 - 1, u * W0 // W), min(H0 - 1, v * H0 // H))
-                return q and (hexc(q), True) if q == "f8fcff" else q and hexc(q)
-            return t
-        c("elmo", "head", (-6.2, 35.4, -5.75), (-1.9, 39.7, -5.35), luazinha(CRESCENTE, False))
-        c("elmo", "head", (-2.5, 38.6, -5.9), (2.5, 43.6, -5.45), luazinha(CHEIA, False))
-        c("elmo", "head", (1.9, 35.4, -5.7), (6.2, 39.7, -5.3), luazinha(CRESCENTE, True))
+        lc = {"a": "f8fcff", "c": "a9cdec"}
+        c("elmo", "head", (-1.45, 30.8, -5.75), (1.45, 33.7, -5.4), peca(CHEIA, False, lc, "5b86b8"))
+        c("elmo", "head", (-4.35, 30.75, -5.65), (-2.05, 33.0, -5.35), peca(CRESCENTE, False, lc, "5b86b8"))
+        c("elmo", "head", (2.05, 30.75, -5.6), (4.35, 33.0, -5.3), peca(CRESCENTE, True, lc, "5b86b8"))
     else:
-        base = desenho(DEITADA, {"a": "a8202c", "b": "ef4650", "c": "560c18"}, brilho="b")
-        c("elmo", "head", (-5.5, 31.8, -5.8), (5.5, 36.2, -5.2), lambda f, u, v, W, H: base(f, u, v, W, H) if f in ("north", "south") else None)
+        lc = {"a": "b01c2a", "b": "ef4650", "c": "70101c"}
+        c("elmo", "head", (-3.9, 30.5, -5.75), (3.9, 33.4, -5.35), peca(DEITADA, False, lc, "1a0408"))
         def gota(f, u, v, W, H):
             if f == "up": return hexc("5a0e18")
             if f == "down": return hexc("8a1622")
-            if v < H * .25: return hexc("9a9aa8")
-            if W > 2 and (u in (0, W - 1) and (v > H - 2 or v < H * .5)): return None
-            return (hexc("ff5a60"), True) if (u, v) == (1, H // 2) else hexc("b01c2a") if v < H - 1 else hexc("5a0e18")
-        c("elmo", "head", (-.75, 29.4, -5.45), (.75, 31.9, -4.85), gota)
-        c("elmo", "head", (-2.9, 30.2, -5.35), (-1.7, 31.9, -4.85), gota)
-        c("elmo", "head", (1.7, 30.2, -5.35), (2.9, 31.9, -4.85), gota)
-        for i, (x, z, h, gz) in enumerate(((-4.8, -2.2, 3.0, 24), (4.8, -2.2, 3.0, -24), (-4.7, 1.8, 2.4, 30), (4.7, 1.8, 2.4, -30))):
-            haste(A, p, "elmo", "head", (x, 32.3, z), h, 1.4, .9, 0, gz, i)
+            if v == 0: return hexc("9a9aa8")
+            if W > 1 and v == H - 1 and u == W - 1: return None
+            return (hexc("ff5a60"), True) if (u, v) == (0, H // 2) else hexc("b01c2a") if v < H - 1 else hexc("5a0e18")
+        c("elmo", "head", (-.55, 29.2, -5.55), (.55, 31.1, -5.0), gota)
+        c("elmo", "head", (-2.6, 29.7, -5.45), (-1.7, 31.0, -5.0), gota)
+        c("elmo", "head", (1.7, 29.7, -5.45), (2.6, 31.0, -5.0), gota)
 
 
 def leque(A, p):
@@ -189,19 +173,19 @@ def leque(A, p):
             a = math.radians(ang)
             base = (round(cx + r0 * math.sin(a), 2), round(cy + r0 * math.cos(a), 2), z + (i % 3) * .12)
             haste(A, p, "peito", "body", base, comp, larg, 2.2 - fila * .6, -7, -ang * .92, i + fila * 5, ponta=.85)
-    # raiz do leque: o que segura os cristais nas costas
-    def engaste(f, u, v, W, H):
+    # base do leque: um cacho de cristais curtos saindo de um botão nas costas, preso por uma haste fina
+    def no(f, u, v, W, H):
         L, B, S, F = p.T["cris"]
-        if f in ("down", "north"): return None
-        if f == "south":
-            x, y = (u + .5) / W - .5, (v + .5) / H
-            if abs(x) > .5 - max(0, y - .55) * .8: return None
-            d = abs(x) * 1.6 + y
-            if abs(x) < .05 or .7 < d < .78: return p.fio
-            return (L if d < .45 else B) if x < 0 else (B if d < .45 else S)
-        return F if u in (0, W - 1) or v in (0, H - 1) else S
-    A.caixa("peito", "body", (-4.4, 21.0, 6.2), (4.4, 30.0, 6.9), engaste)
-    A.caixa("peito", "body", (-1.6, 19.5, 2.75), (1.6, 23.5, 6.2), engaste)
+        if f == "down": return None
+        if u in (0, W - 1) or v in (0, H - 1): return F
+        d = abs(u + .5 - W / 2) / W + abs(v + .5 - H / 2) / H
+        return (p.brilho, True) if d < .2 else B if u < W / 2 else S
+    A.caixa("peito", "body", (-.7, 21.7, 2.7), (.7, 23.1, 6.1), lambda f, u, v, W, H: p.T["cris"][3 if f == "down" or v == H - 1 else 2])
+    A.caixa("peito", "body", (-1.9, 20.6, 5.9), (1.9, 24.4, 7.1), no, [0, 0, 45], [0, 22.5, 6.5])
+    for i, (ang, comp, larg) in enumerate(((118, 5.6, 2.4), (-118, 5.2, 2.4), (146, 4.6, 2.2), (-146, 5.0, 2.2), (180, 4.0, 2.0))):
+        a = math.radians(ang)
+        base = (round(.9 * math.sin(a), 2), round(22.5 + .9 * math.cos(a), 2), 6.35 + (i % 3) * .12)
+        haste(A, p, "peito", "body", base, comp, larg, 1.0, 0, -ang, i + 2, ponta=.85)
 
 
 def peito(A, p):
@@ -218,19 +202,21 @@ def peito(A, p):
             if y > corte: return None
             if y > corte - .55: return p.debrum
         return p.cor("pano", x if f in ("north", "south") else z, y)
-    c("peito", "body", (-4.3, 19.4, -2.34), (4.3, 24.3, 2.34), mundo3((-4.3, 19.4, -2.34), (4.3, 24.3, 2.34), colo))
+    c("peito", "body", (-4.2, 19.4, -2.32), (4.2, 24.3, 2.32), mundo3((-4.2, 19.4, -2.32), (4.2, 24.3, 2.32), colo))
 
     def corpete(f, x, y, z, u, v, W, H):
         if f == "down": return None
         if f == "up": return None if abs(x) < 3.6 and abs(z) < 1.8 else L
         if f in ("north", "south"):
             a = abs(x)
+            cava = 2.2 + abs(y - 15.0) * .36                # ampulheta: fora dela o pano fica na sombra e a cintura afina
+            if a > cava + .55: return F
+            if a > cava: return p.debrum
             if f == "north" and a < .5 and 13.6 < y < 17.2: return p.conta if int(y * 2) % 3 == 0 else p.debrum
-            if abs(a - (1.4 + (y - 13) * .42)) < .3 and y < 18: return S if sg else F
-            if f == "south" and a < 1.0: return p.debrum if int(y * 2) % 2 else F
-            return p.cor("pano", x, y) if a < 3.6 else S
-        return B if (v + u) % 6 else S
-    c("peito", "body", (-4.4, 12.8, -2.62), (4.4, 20.6, 2.62), mundo3((-4.4, 12.8, -2.62), (4.4, 20.6, 2.62), corpete))
+            if f == "south" and a < .9: return p.debrum if int(y * 2) % 2 else F
+            return p.cor("pano", x, y)
+        return S if 14 < y < 17 else F if 13.9 < y < 15.6 else B
+    c("peito", "body", (-4.2, 12.8, -2.5), (4.2, 20.6, 2.5), mundo3((-4.2, 12.8, -2.5), (4.2, 20.6, 2.5), corpete))
 
     def busto(f, x, y, z, u, v, W, H):
         if f in ("up", "south"): return None
@@ -241,7 +227,7 @@ def peito(A, p):
             if y > topo: return None
             if y > topo - .55: return p.conta if int(a * 2) % 2 == 0 else p.debrum
         return L if y > 20.2 else B if y > 19.4 else S
-    for x0, x1 in ((-4.3, -.15), (.15, 4.3)):
+    for x0, x1 in ((-3.9, -.15), (.15, 3.9)):
         c("peito", "body", (x0, 18.6, -3.5), (x1, 22.0, -2.55), mundo3((x0, 18.6, -3.5), (x1, 22.0, -2.55), busto))
 
     def cinto(f, u, v, W, H):
@@ -249,8 +235,8 @@ def peito(A, p):
         if f == "up": return p.debrum
         if v == 0 or v == H - 1: return F if sg else p.T["cris"][3]
         return (p.brilho, True) if u % 4 == 1 else p.conta if u % 4 == 2 and not sg else p.debrum
-    c("peito", "body", (-4.6, 17.5, -2.95), (4.6, 18.6, 2.95), cinto)
-    c("peito", "body", (-4.65, 12.6, -2.9), (4.65, 13.9, 2.9), cinto)
+    c("peito", "body", (-4.25, 17.6, -2.75), (4.25, 18.5, 2.75), cinto)
+    c("peito", "body", (-4.55, 13.8, -3.15), (4.55, 14.9, 3.15), cinto)
 
     def joia(cores):
         base = desenho(["  aa  ", " abba ", "abccba", "abccba", " abba ", " abba ", "  aa  ", "  aa  "], cores, brilho="c")
@@ -269,166 +255,241 @@ def peito(A, p):
         return None
     c("peito", "body", (-4.4, 17.6, -3.75), (4.4, 22.6, -3.55), corrente)
 
-    # ombros: cristais, capa curta e manga larga aberta no antebraço
-    def manga(y0, y1, z, barra=False, boca=False):
+    # ombros com cristais, manga justa e sino só no antebraço, com cristais na borda
+    def manga(y0, y1, barra=False, dentro=1):
         def t(f, u, v, W, H):
             if f == "down": return None
-            if f == "up": return L if min(u, W - 1 - u, v, H - 1 - v) < 3 else B
+            if f == "up": return L if min(u, W - 1 - u, v, H - 1 - v) < 2 else B
             s = (u + .5) / PPU
             y = y1 - (v + .5) / H * (y1 - y0)
-            if boca and v >= H - 1: return None if u % 4 == 1 else p.debrum if sg and u % 4 > 1 else p.conta
             if barra:
-                if v >= H - 2: return p.debrum
-                alto = y0 + 1.1 + (1.5, .4, 2.3, .9, 1.9)[(u // 2) % 5]
+                if v >= H - 2: return p.conta if sg and u % 3 == 0 else p.debrum
+                alto = y0 + 1.0 + (1.3, .3, 1.9, .7)[(u // 2) % 4]
                 if y < alto:          # cristais nascendo da boca da manga
                     C = p.T["cris"]
-                    if sg: return (p.brilho, True) if u % 4 == 0 and y < alto - .6 else C[2] if u % 2 else C[1]
-                    return (p.brilho, True) if u % 4 == 0 and y < alto - .9 else C[1] if u % 2 else C[2]
+                    if sg: return (p.brilho, True) if u % 4 == 0 and y < alto - .6 else C[2] if u % 4 < 2 else C[1]
+                    return (p.brilho, True) if u % 4 == 0 and y < alto - .7 else C[1] if u % 4 < 2 else C[2]
             if v == 0: return L
             if v == H - 1: return F
+            if f in ("north", "south") and not barra:
+                k = u / max(1, W - 1)
+                if f == "north": k = 1 - k
+                if dentro > 0: k = 1 - k
+                if k < .25: return S                    # k = 0 junto do tronco
+                return L if .5 < k < .75 else B
             return p.cor("pano", s, y)
         return t
     for s, br, arm in ((-1, "rightArm", 0), (1, "leftArm", 1)):
         X = lambda a, b: (min(s * a, s * b), max(s * a, s * b))
-        def cx(xa, xb, y0, y1, z, tinta):
-            x0, x1 = X(xa, xb); c("peito", br, (x0, y0, -z), (x1, y1, z), tinta)
-        cx(3.75, 8.34, 17.6, 24.3, 2.34, manga(17.6, 24.3, 2.34))
-        cx(3.9, 9.1, 22.0, 24.8, 3.0, manga(22.0, 24.8, 3.0, boca=True))
-        cx(3.72, 9.0, 16.2, 18.4, 2.85, manga(16.2, 18.4, 2.85, boca=True))
-        cx(3.68, 9.9, 13.5, 16.5, 3.4, manga(13.5, 16.5, 3.4, barra=True))
-        for i, (xx, yy, zz, h, w, gz) in enumerate(((6.6, 23.9, -.2, 5.0, 2.0, 34), (8.2, 23.4, .9, 3.8, 1.7, 68), (7.2, 23.6, -1.6, 3.2, 1.4, 52))):
+        def cx(xa, xb, y0, y1, z, barra=False):
+            x0, x1 = X(xa, xb); c("peito", br, (x0, y0, -z), (x1, y1, z), manga(y0, y1, barra, s))
+        cx(3.75, 8.3, 16.8, 24.3, 2.32)
+        cx(3.68, 8.7, 15.0, 17.0, 2.7)
+        cx(3.62, 9.2, 13.2, 15.2, 3.15, barra=True)
+        for i, (xx, zz, h, w, gz) in enumerate(((8.6, -1.8, 2.2, 1.2, 156), (8.7, 1.4, 2.8, 1.4, 152))):
+            haste(A, p, "peito", br, (s * xx, 14.6, zz), h, w, 1.0, 0, -s * gz, i + arm)
+        for i, (xx, yy, zz, h, w, gz) in enumerate(((6.4, 23.9, -.2, 4.8, 2.0, 30), (7.8, 23.4, .9, 3.6, 1.7, 62), (7.0, 23.6, -1.6, 3.0, 1.4, 50))):
             haste(A, p, "peito", br, (s * xx, yy, zz), h * (1.25 if sg else 1), w, 1.1, 0, -s * gz, i + arm)
-        if sg:
-            haste(A, p, "peito", br, (s * 9.5, 15.8, 1.2), 3.4, 1.4, 1.0, 0, -s * 58, 3)
 
 
-# ---------------------------------------------------------------- saia
-def abertura(y, alto, passo):
-    """meia-largura da fenda da frente na altura y"""
-    return max(0.0, min(5.0, (alto - y) * passo))
+# ---------------------------------------------------------------- saia em sino
+# cada babado é um anel de oito panos inclinados (frente e costas em metades, lados e quatro quinas); o recorte em arcos da
+# barra, a fenda em V e as pregas são pintados pela posição no mundo, então continuam de um pano para o outro.
+# (y alto, y baixo, meia-largura alta e baixa, meia-fundura alta e baixa, barra na frente, barra atrás, tom)
+BABADOS = ((14.4, 8.5, 4.4, 9.25, 2.9, 6.3, 11.0, 8.5, "pano"),
+           (10.4, 4.5, 7.0, 10.2, 4.5, 8.1, 7.0, 4.5, "pano"),
+           (6.2, .15, 8.3, 10.2, 6.1, 8.9, -1.0, -1.0, "baixo"))
+CHANFRO = .5   # parte de cada lado do octógono que é pano reto; o resto é a quina
 
 
-def renda_barra(p, tom_, y0, y1, fenda, fr, barra=True, centro=False):
-    """um degrau de babado: pregas, luz no alto, barra de contas em festão e a fenda da frente recortada"""
-    L, B, S, F = p.T[tom_]
+def fenda(y):
+    """meia-largura do V invertido da frente"""
+    return max(0.0, min(4.3, .35 + (14.2 - y) * .29))
+
+
+def barra_de(i, x, z):
+    """altura da barra recortada do babado `i` no ponto (x, z): mais alta na frente, em arcos"""
+    y1, y0, w1, w0, d1, d0, frente, atras, _ = BABADOS[i]
+    th = abs(math.atan2(x, -z))
+    base = atras + (frente - atras) * max(0.0, math.cos(th)) ** 1.5
+    s = (th * 8.6 / 5.4 + .5) % 1
+    return base + (.95 * (1 - math.sin(math.pi * s)) if i < 2 else 0)
+
+
+def pano_saia(p, i, meio, tang, meia, lado):
+    """tinta de um pano do babado `i`: `meio(y)` = (x, z) do meio dele, `tang` = direção ao longo do pano, `meia(y)` = meia-largura"""
+    y1, y0, *_, tom_ = BABADOS[i]
     sg = p.modo == "sangue"
-    def t(f, x, y, z, u, v, W, H):
-        if f == "down": return None
-        if f == "up":
-            if fenda and z < 0 and abs(x) < fenda(y1): return None
-            return B if min(u, W - 1 - u) < 4 or v < 4 or v > H - 5 else None
-        s = x if f in ("north", "south") else z
-        if f == "north" and fenda:
+    L, B, S, F = p.T[tom_]
+    def t(x, y, z):
+        mx, mz = meio(y)
+        if abs((x - mx) * tang[0] + (z - mz) * tang[1]) > meia(y) + .3: return None
+        if lado and x * lado < -.12: return None
+        borda = barra_de(i, x, z)
+        if y < borda or y < y0 - .1: return None
+        if z < 0:
             g = fenda(y)
             if abs(x) < g: return None
-            if abs(x) < g + .55: return p.T["cris"][2] if not sg else p.conta
-        if barra:
-            if v == H - 1: return F
-            if v == H - 2 and not sg: return p.conta if int((s + 40) * PPU) % 3 == 0 else p.debrum
-            if sg:          # festão fino de contas vermelhas acima da barra, com uma gota no meio
-                q = ((s + 41.5) % 5.0) / 2.5 - 1
-                k = y0 + 1.2 + .7 * q * q
-                if abs(y - k) < .26 and int((s + 40) * PPU) % 2 == 0: return (p.brilho, True) if abs(q) < .2 else hexc("9c2630")
-            elif v == H - 3: return S
-        if v == 0: return S if barra else B
-        if centro and f == "north" and abs(x) < 3.2:
-            return p.cor("meio", s, y)
-        return p.cor(tom_, s, y)
+            if abs(x) < g + .5: return p.debrum if sg else p.T["cris"][2]
+        th = abs(math.atan2(x, -z))
+        s = th * 8.6
+        if i < 2 and y < borda + .5: return p.debrum if sg else p.T["cris"][1]    # a beira do babado
+        if i < 2 and y < borda + 1.0: return B if sg else L
+        if i == 2 and y < y0 + .55: return F
+        if i and y > barra_de(i - 1, x, z) - 1.0: return F   # sombra do babado de cima
+        if sg and i < 2:                          # uma corrente fina acompanhando os arcos, com uma conta no fundo de cada um
+            k = borda + 1.9
+            u_ = (th * 8.6 / 5.4 + .5) % 1
+            if abs(y - k) < .26: return (p.brilho, True) if abs(u_ - .5) < .05 else p.debrum
+        if p.modo == "cristal": return p.cor(tom_, s, y)
+        k = (s / 5.4 + .5) % 1                    # uma prega larga por arco: sombra entre os arcos, luz no meio
+        return S if k < .16 or k > .88 else L if .38 < k < .62 else B
     return t
 
 
-def geodo(p):
-    """parede de cristais que brilha no fundo da fenda"""
+def no_mundo(de, ate, giro, pivo, pinta):
+    """tinta só nas duas faces grandes, chamando `pinta(x, y, z)` com a posição já girada"""
+    M = kit._rot(-giro[0], -giro[1], giro[2]); P = np.array(pivo, float)
+    def t(f, u, v, W, H):
+        if f not in ("north", "south"): return None
+        x = de[0] + (u + .5) / W * (ate[0] - de[0]) if f == "south" else ate[0] - (u + .5) / W * (ate[0] - de[0])
+        y = ate[1] - (v + .5) / H * (ate[1] - de[1])
+        q = M @ (np.array((x, y, (de[2] + ate[2]) / 2)) - P) + P
+        return pinta(float(q[0]), float(q[1]), float(q[2]))
+    return t
+
+
+def babado(A, p, i):
+    y1, y0, w1, w0, d1, d0 = BABADOS[i][:6]
+    c = CHANFRO
+    lerp = lambda a, b, y: a + (b - a) * (y1 - y) / (y1 - y0)
+    W = lambda y: lerp(w1, w0, y)
+    D = lambda y: lerp(d1, d0, y)
+    wm, dm = (w1 + w0) / 2, (d1 + d0) / 2
+    fi = math.degrees(math.atan2(dm, wm))                       # azimute da quina
+    panos = []                                                   # (lado, azimute, meio(y), meia(y), afastamento(y))
+    for s in (-1, 1):
+        panos += [(s, 0.0, lambda y, s=s: (s * c * W(y) / 2, -D(y)), lambda y: c * W(y) / 2, D),
+                  (s, 180.0, lambda y, s=s: (s * c * W(y) / 2, D(y)), lambda y: c * W(y) / 2, D),
+                  (s, s * 90.0, lambda y, s=s: (s * W(y), 0.0), lambda y: c * D(y), W)]
+        for tras in (1, -1):                                     # -1 = quina de trás
+            def meio(y, s=s, tras=tras): return (s * (1 + c) / 2 * W(y), -tras * (1 + c) / 2 * D(y))
+            def meia(y): return (1 - c) / 2 * math.hypot(W(y), D(y))
+            def longe(y): return (1 + c) * W(y) * D(y) / math.hypot(W(y), D(y))
+            panos.append((s, s * (fi if tras > 0 else 180 - fi), meio, meia, longe))
+    for k, (s, az, meio, meia, longe) in enumerate(panos):
+        tau = math.atan2(longe(y0) - longe(y1), y1 - y0)
+        alt = (y1 - y0) / math.cos(tau)
+        L = max(meia(y1), meia(y0)) + .3
+        x, z = meio(y1); giro = [-math.degrees(tau), az, 0]; pivo = [round(x, 3), y1, round(z, 3)]
+        reto = az in (0.0, 180.0)
+        a, b = -L, L
+        if reto:                      # metade da frente ou de trás: a emenda fica no meio do vestido
+            meiaW = max(meia(y1), meia(y0))
+            x = s * meiaW; pivo[0] = round(x, 3)
+            a, b = -meiaW - .3, meiaW + .3
+        a0, a1 = (pivo[0] + a, y1 - alt, pivo[2] - .12), (pivo[0] + b, y1, pivo[2] + .12)
+        a0 = tuple(round(v + .006 * k, 3) for v in a0); a1 = tuple(round(v + .006 * k, 3) for v in a1)
+        tang = (math.cos(math.radians(az)), math.sin(math.radians(az)))
+        tinta = pano_saia(p, i, meio, tang, meia, s if reto else 0)
+        A.caixa("calca", "saia_r" if s < 0 else "saia_l", a0, a1, no_mundo(a0, a1, giro, pivo, tinta), giro, pivo)
+
+
+def anagua(A, p):
+    """o pano liso que aparece dentro do V, três trechos; embaixo, a gruta do geodo com poucas faces grandes"""
+    sg = p.modo == "sangue"
+    L, B, S, F = p.T["meio"]
     g = p.T["geo"]
-    def t(f, x, y, z, u, v, W, H):
-        if f != "north": return None
-        # células tortas: cada uma é um cristal com o miolo aceso
-        cx, cy = int((x + y * .45 + 40) / 1.7), int((y * 1.15 - x * .3 + 40) / 1.9)
-        fx, fy = ((x + y * .45 + 40) / 1.7) % 1, ((y * 1.15 - x * .3 + 40) / 1.9) % 1
-        r = acaso("geo", cx, cy)
-        if fx < .18 or fy < .15: return g[4]
-        if r > .55 and .3 < fx < .75 and .3 < fy < .8: return (g[0] if r > .8 else g[1], True)
-        if r > .35: return (g[1], True) if fx + fy < .9 else g[2]
-        return g[2] if fx < .6 else g[3]
-    return t
+    def arte(x, y, z):
+        topo = 5.6 - abs(x) * .75 + (0, 1.0, .3, 1.4, .1)[int((x + 12) / 1.5) % 5]
+        if y < topo:
+            if y > topo - .45: return g[1]
+            cx, cy = int((x + y * .5 + 40) / 2.4), int((y - x * .35 + 40) / 2.2)
+            r = acaso("geo", cx, cy)
+            if (x + y * .5 + 40) / 2.4 % 1 < .17: return g[4]
+            return (g[1], True) if r > .72 else g[2] if r > .36 else g[3]
+        k = abs(x)
+        return S if 1.5 < k < 2.3 or k > 4.4 else F if k < .2 else L if 2.3 <= k < 2.9 else B
+    pontos = ((14.2, 2.7), (9.5, 4.2), (4.8, 5.9), (.2, 7.9))
+    for n, ((ya, da), (yb, db)) in enumerate(zip(pontos, pontos[1:])):
+        tau = math.atan2(db - da, ya - yb); alt = (ya - yb) / math.cos(tau) + .25
+        meia = (3.2, 4.3, 5.2)[n]
+        for osso, x0, x1 in (("saia_r", -meia, .06), ("saia_l", -.06, meia)):
+            a0, a1 = (x0, ya - alt, -da - .1 + n * .01), (x1, ya, -da + .1 + n * .01)
+            giro, pivo = [-math.degrees(tau), 0, 0], [0, ya, -da]
+            A.caixa("calca", osso, a0, a1, no_mundo(a0, a1, giro, pivo, arte), giro, pivo)
 
 
 def saia(A, p):
     c = A.caixa
     sg = p.modo == "sangue"
-
-    def par_de_caixas(y1, y0, mx, mz, tinta_de, d=0.0, mz2=None):
-        for osso, x0, x1 in (("saia_r", -mx, .08 + d), ("saia_l", -.08 - d, mx)):
-            a, b = (x0, y0, -mz), (x1, y1, mz if mz2 is None else mz2)
-            c("calca", osso, a, b, mundo3(a, b, tinta_de))
-
-    # anágua: o miolo que aparece pela fenda dos babados
-    f_alta = lambda y: abertura(y, 11.6, .55)
-    for i, (y1, y0, m, fr) in enumerate(((13.0, 10.2, 5.0, 3.05), (10.2, 7.4, 6.0, 4.0), (7.4, 4.9, 7.2, 5.2))):
-        par_de_caixas(y1, y0, m, fr, renda_barra(p, "baixo" if sg else "meio", y0, y1, f_alta, fr, barra=False), .01 * i)
-
-    # terceiro babado: a barra do sino, até o chão; duas caixas em cruz arredondam
-    fenda = lambda y: abertura(y, 10.6, .6)
-    for i, (y1, y0, m, fr) in enumerate(((5.2, 2.7, 9.6, 7.6), (2.7, .2, 11.0, 8.8))):
-        par_de_caixas(y1, y0, m, fr * .8, renda_barra(p, "baixo", .2, y1, fenda, fr * .8, barra=i == 1), .02 * i)
-        par_de_caixas(y1 - .06, y0 + .06, m * .82, fr, renda_barra(p, "baixo", .2, y1, fenda, fr, barra=i == 1), .05 + .02 * i)
-
-    # primeiro e segundo babados: abertos na frente, cada um saindo por cima do de baixo
-    g1, g2 = (lambda y: abertura(y, 15.0, .46)), (lambda y: abertura(y, 13.4, .58))
-    par_de_caixas(13.15, 11.0, 5.9, 4.0, renda_barra(p, "pano", 11.0, 13.15, g1, 4.0, barra=False), .03)
-    par_de_caixas(11.05, 8.7, 7.2, 5.1, renda_barra(p, "pano", 8.7, 11.05, g1, 5.1), .06)
-    par_de_caixas(8.9, 6.9, 8.2, 6.0, renda_barra(p, "pano", 4.6, 8.9, g2, 6.0, barra=False), .04)
-    par_de_caixas(6.95, 4.6, 9.6, 7.2, renda_barra(p, "pano", 4.6, 6.95, g2, 7.2), .07)
-
-    # geodo: parede acesa no fundo da fenda e pontas de cristal nascendo do chão
-    for y1, y0, m, z in ((9.6, 4.9, 3.2, 4.4), (5.2, 2.7, 4.9, 6.35), (2.7, .2, 5.8, 7.3)):
-        for osso, x0, x1 in (("saia_r", -m, .12), ("saia_l", -.12, m)):
-            a, b = (x0, y0 + .02, -z), (x1, y1 - .02, -z + .4)
-            c("calca", osso, a, b, mundo3(a, b, geodo(p)))
+    for i in range(3):
+        babado(A, p, i)
+    anagua(A, p)
+    # pontas de cristal de tamanhos diferentes nascendo do chão, só na parte de baixo da fenda
     brasa = Pele(p.modo)
     g = p.T["geo"]
-    brasa.T = dict(p.T, cris=[g[0], g[1], g[2], g[3]]); brasa.fio, brasa.brilho = g[0], g[0]
-    for i, (x, z, h, w, gz) in enumerate(((-3.6, -8.0, 2.6, 1.9, 24), (-.9, -8.5, 3.8, 2.4, 6), (2.8, -8.2, 2.9, 2.1, -20))):
-        haste(A, brasa, "calca", "saia_r" if x < 0 else "saia_l", (x, .25, z), h, w, 1.2, 0, gz, i, veia=False)
+    brasa.T = dict(p.T, cris=[g[1], g[2], g[3], g[4]] if sg else [g[0], g[1], g[2], g[3]]); brasa.fio = brasa.T["cris"][0]; brasa.brilho = g[1] if sg else g[0]
+    for i, (x, z, h, w, gz) in enumerate(((-3.4, -7.9, 1.8, 1.1, 34), (-2.0, -7.85, 3.8, 1.5, 14), (-.9, -7.6, 2.2, 1.2, -6), (.5, -7.35, 5.6, 1.8, 3),
+                                          (1.9, -7.7, 3.2, 1.3, -18), (3.2, -7.95, 2.0, 1.2, -36))):
+        haste(A, brasa, "calca", "saia_r" if x < 0 else "saia_l", (x, .2, z), h, w, 1.0, 0, gz, i, veia=False)
 
     if sg:      # gotas grandes penduradas nos festões
         def gota(f, u, v, W, H):
             if f == "down": return None
-            if v == 0: return hexc("8a8794")
+            if v == 0: return hexc("5a0e18")
             if W > 2 and u in (0, W - 1) and v > H - 2: return None
             return (hexc("ff5058"), True) if (u, v) == (W // 2, H // 2) else hexc("9c1826") if u < W - 1 else hexc("5a0c16")
         for osso, s in (("saia_r", -1), ("saia_l", 1)):
-            for x, y, z in ((4.6, 7.5, 6.05), (6.8, 3.4, 8.8), (4.4, 3.6, 8.8)):
-                c("calca", osso, (s * x - .55, y, -z - .35), (s * x + .55, y + 1.7, -z + .1), gota)
-    else:       # cauda: desce da cintura por trás e se espalha no chão
-        def cauda(borda, meia0, meia1, y_cima, y_baixo):
-            L, B, S, F = p.T["pano"]
-            def t(f, u, v, W, H):
-                if f in ("east", "west"): return p.debrum if v % 3 else p.conta
-                if f not in ("north", "south"): return None
-                x = (u + .5) / PPU - W / PPU / 2; k = (v + .5) / H
-                h = meia0 + (meia1 - meia0) * k
-                if abs(x) > h: return None
-                if abs(x) > h - .6: return p.debrum
-                if borda and v >= H - 2: return None if u % 5 == 0 and v == H - 1 else p.conta if u % 2 else p.debrum
-                c_ = p.cor("pano", x * (1.9 - k), y_cima - k * (y_cima - y_baixo))
-                return c_
-            return t
-        c("calca", "cauda", (-6.0, 6.2, 3.9), (6.0, 14.6, 4.35), cauda(False, 3.4, 6.0, 14.6, 7.6), [34, 0, 0], [0, 14.6, 3.9])
-        c("calca", "cauda", (-8.0, -.3, 8.5), (8.0, 8.1, 8.95), cauda(False, 5.8, 8.0, 7.6, .6), [27, 0, 0], [0, 8.1, 8.5])
-        def chao(meia0, meia1, z0, z1, borda):
-            def t(f, u, v, W, H):
-                if f not in ("up",): return None
-                x = (u + .5) / PPU - W / PPU / 2; k = (v + .5) / H
-                h = meia0 + (meia1 - meia0) * math.sin(k * math.pi / 2)
-                if borda: h = meia0 * math.cos(k * 1.25) + .6
-                if abs(x) > h: return None
-                if abs(x) > h - .6: return p.debrum
-                if borda and v >= H - 2: return p.conta if u % 2 else p.debrum
-                return p.cor("pano", x * (1.5 - k * .5), z0 + k * (z1 - z0))
-            return t
-        c("calca", "cauda", (-9.0, .25, 11.4), (9.0, .55, 15.2), chao(7.6, 8.8, 11.4, 15.2, False))
-        c("calca", "cauda", (-9.0, .2, 15.1), (9.0, .5, 18.6), chao(8.4, 8.4, 15.1, 18.6, True))
+            for x, y, z in ((3.2, 9.4, -5.85), (4.2, 5.2, -7.55)):
+                c("calca", osso, (s * x - .45, y, z - .25), (s * x + .45, y + 1.6, z + .25), gota)
+    else:
+        cauda(A, p)
+
+
+def cauda(A, p):
+    """cauda de tecido: sai da cintura, cai por cima dos babados e se espalha no chão, em três panos grossos e a ponta"""
+    L, B, S, F = p.T["pano"]
+    def tinta(W0, escuro=0, arredonda=False, chao=False):
+        def t(f, u, v, W, H):
+            if f == "down": return None
+            if f in ("east", "west"): return p.debrum
+            if f == "up" and not chao: return L
+            if chao and f in ("north", "south"): return p.debrum
+            x = (u + .5) / W * W0 - W0 / 2
+            if arredonda and abs(x) > W0 / 2 * math.sqrt(max(0, 1 - ((v + .5) / H) ** 2 * .75)): return None
+            a = abs(x)
+            if a > W0 / 2 - .6: return p.debrum
+            if a > W0 / 2 - 1.1: return S
+            k = a / W0
+            return L if .12 < k < .24 else S if .33 < k < .38 or k < .04 else B
+        return t
+    pontos = ((14.3, 3.5), (10.6, 5.9), (6.8, 8.0), (3.4, 9.3), (.9, 11.2))
+    for n, (((ya, za), (yb, zb)), w) in enumerate(zip(zip(pontos, pontos[1:]), (5.4, 6.8, 8.4, 10.0))):
+        tau = math.atan2(zb - za, ya - yb); alt = math.hypot(ya - yb, zb - za) + .5
+        A.caixa("calca", "cauda", (-w / 2 - n * .02, ya - alt, za - .6), (w / 2 + n * .02, ya, za + .6), tinta(w), [math.degrees(tau), 0, 0], [0, ya, za])
+    def linha(y):
+        for (ya, za), (yb, zb) in zip(pontos, pontos[1:]):
+            if yb <= y <= ya: return za + (zb - za) * (ya - y) / (ya - yb)
+        return pontos[-1][1] if y < pontos[-1][0] else pontos[0][1]
+    def caimento(z0, z1, y0, y1):
+        def t(f, u, v, W, H):
+            if f not in ("east", "west"): return None
+            z = z1 - (u + .5) / W * (z1 - z0) if f == "east" else z0 + (u + .5) / W * (z1 - z0)
+            y = y1 - (v + .5) / H * (y1 - y0)
+            fora = linha(y)
+            # de fora para dentro: o fio da borda, a prega na sombra e o pano; por baixo, um arco recortado até o sino
+            dentro = 2.4 + (14.4 - y) * .34 + 1.2 * math.sin(math.pi * min(1, y / 9.0))
+            if z > fora or z < dentro or y > 14.3: return None
+            if z > fora - .7: return p.debrum
+            k = (fora - z) % 2.6
+            return S if k < 1.1 else L if k > 2.1 else B
+        return t
+    for s_ in (-1, 1):
+        x = s_ * 3.7
+        A.caixa("calca", "cauda", (x - .15, .2, 3.0), (x + .15, 14.4, 11.2), caimento(3.0, 11.2, .2, 14.4), [0, 0, s_ * 7], [s_ * 2.7, 14.4, 3.0])
+    A.caixa("calca", "cauda", (-5.7, .15, 10.6), (5.7, 1.15, 13.0), tinta(11.4, chao=True))
+    A.caixa("calca", "cauda", (-4.8, .12, 12.9), (4.8, .9, 15.2), tinta(9.6, arredonda=True, chao=True))
 
 
 def botas(A, p):
@@ -440,7 +501,8 @@ def botas(A, p):
         return S if u % 4 == 0 else B
     A.par("bota", "rightLeg", (-4.35, .15, -2.55), (-.3, 5.0, 2.55), bota)
     A.par("bota", "rightLeg", (-4.45, 4.6, -2.65), (-.25, 5.5, 2.65), lambda f, u, v, W, H: p.conta if v == 0 else p.debrum)
-    A.par("bota", "rightLeg", (-4.3, 0, -3.3), (-.4, 1.6, 2.6), bota)
+    # a sola passa um fio abaixo e para dentro do pé: montada, a boca da saia vira para a frente e o que se vê é a sola
+    A.par("bota", "rightLeg", (-4.3, -.08, -3.3), (.14, 1.6, 2.6), bota)
 
 
 def monta(A, modo="radiante"):
@@ -449,7 +511,7 @@ def monta(A, modo="radiante"):
     peito(A, p)
     A.par("calca", "rightLeg", (-4.2, .4, -2.3), (.16, 12.3, 2.3), lambda f, u, v, W, H: p.T["meio"][3] if f != "down" else None)
     c = A.caixa
-    c("calca", "body", (-4.75, 11.5, -2.8), (4.75, 12.95, 2.8), lambda f, u, v, W, H: p.debrum if v == 0 else p.T["pano"][1])
+    c("calca", "body", (-4.3, 11.5, -2.7), (4.3, 12.95, 2.7), lambda f, u, v, W, H: p.debrum if v == 0 else p.T["pano"][1])
     saia(A, p)
     botas(A, p)
     descola(A)
