@@ -64,7 +64,7 @@ NUMEROS = {**{i: v[0] for i, v in {**COMUNS, **ESPECIAIS}.items()}, **FEMININOS,
 kit.SAIA_CURTA |= {f"{i}_f" for i in COMUNS}
 # graus: o máximo que a perna abre dentro de cada vestido longo ; o pano abre junto (kit.faixas)
 PASSO = {"rosa_negra_f": 15, "samurai_lua_f": 15, "sol_morto_f": 12, "catedral_f": 16, "inverno_f": 15, "dragao_f": 14, "pistoleiro_f": 15, "colosso_f": 15, "rei_sitiado_f": 13, "rei_sitiado_2_f": 14}
-CAPA_LONGA = ("sol_morto_f", "rei_sitiado_f", "rainha_lua")
+CAPA_LONGA = ("sol_morto_f", "rei_sitiado_f", "rainha_lua", "opera_tempestade", "opera_tempestade_f")
 CURTOS = kit.SAIA_CURTA   # anda com a passada inteira
 # material: (nome, chefe que entrega, cores do ícone: escura, média, clara, brilho)
 MATERIAIS = {
@@ -229,6 +229,23 @@ def main():
         "saia_r": {"rotation": ["math.sin(query.life_time * 60.0) * 0.8", 0, "math.clamp(query.modified_move_speed, 0.0, 1.0) * 3.0"]},
         "saia_l": {"rotation": ["math.sin(query.life_time * 60.0 + 90.0) * 0.8", 0, "math.clamp(query.modified_move_speed, 0.0, 1.0) * -3.0"]}}}}})
     D["animations"]["fendas_arm_pano"] = "animation.fendas.arm_pano"
+    # fitas em corrente (ossos fita_<fita><segmento>, filhos de `capa`): onda que desce atrasada de segmento em segmento; ao andar,
+    # cada junta abre um pouco para trás, nunca para dentro do corpo
+    com_fita = {i: (k, A_) for i, k in {**todos, **fem}.items() for A_ in [kit.carrega(i)] if any(o.startswith("fita_") for o in A_.extras)}
+    if com_fita:
+        anda = "math.clamp(query.modified_move_speed, 0.0, 1.0)"
+        ossos = {o for _, A_ in com_fita.values() for o in A_.extras if o.startswith("fita_")}
+        B = {}
+        for o in sorted(ossos):
+            fase = {"d": 0, "e": 140, "m": 250}[o[-2]] + int(o[-1]) * 62
+            B[o] = {"rotation": [f"math.sin(query.life_time * (120.0 + {anda} * 190.0) - {fase}.0) * (2.4 + {anda} * 2.6) + {anda} * 2.6", 0,
+                                 f"math.sin(query.life_time * 80.0 - {fase}.0) * 2.0"]}
+        # agachado, o tronco leva a cauda para trás e um pouco para cima; a saia fica. Sem isto as línguas do chão se soltavam
+        B["cauda"] = {"position": [0, "query.is_sneaking ? -1.3 : 0.0", "query.is_sneaking ? -4.6 : 0.0"]}
+        an_p = RP / "animations/fendas_armaduras.animation.json"; an = json.loads(an_p.read_text())
+        an["animations"]["animation.fendas.arm_fitas"] = {"loop": True, "bones": B}; w(an_p, an)
+        D["animations"]["fendas_arm_fitas"] = "animation.fendas.arm_fitas"
+        D["scripts"]["animate"].append({"fendas_arm_fitas": "!variable.is_first_person && (" + " || ".join(f"query.property('fendas:arm_peito') == {k}" for k, _ in com_fita.values()) + ")"})
     # vestido longo: a saia é uma peça só, presa ao quadril (kit.saia_inteira), e as pernas andam por dentro dela, com passo curto
     compridos = {i: v for i, v in {**todos, **fem}.items() if kit.longa(i)}; longos = list(compridos.values())
     q = "query.property('fendas:arm_calca')"
