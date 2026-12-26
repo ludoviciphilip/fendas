@@ -142,9 +142,10 @@ async function run() {
       await poe(p);
       prepara(p);
       const id = "labareda";
-      check("sem atributo não começa nem cobra", (() => { getData(p).attr.int = 3; const r = E.comecaAula(p, s, id); getData(p).attr.int = 30; return r !== "ok" && penas(p) === 192; })());
+      const tinha = penas(p); // o cajado entra na mão por cima de uma das pilhas
+      check("sem atributo não começa nem cobra", (() => { getData(p).attr.int = 3; const r = E.comecaAula(p, s, id); getData(p).attr.int = 30; return r !== "ok" && tinha > 100 && penas(p) === tinha; })(), `${tinha}`);
       check("o Mestre lista as 39", E.linhasDoMestre(p).length === 39);
-      check("começa a aula e cobra", E.comecaAula(p, s, id) === "ok" && penas(p) === 192 - precoDaAula(id), `${penas(p)}`);
+      check("começa a aula e cobra", E.comecaAula(p, s, id) === "ok" && penas(p) === tinha - precoDaAula(id), `${tinha} -> ${penas(p)}`);
       check("a magia fica na mão só durante a aula", listada(p, id) && !getData(p).learned!.includes(id));
       const precisa = E.aulas.get(p.id)!.precisa;
       for (let i = 0; i < precisa; i++) await lanca(p, id);
@@ -162,12 +163,17 @@ async function run() {
       E.aulas.get(p.id)!.fim = system.currentTick;
       await wait(20);
       check("o tempo acaba a aula", !E.aulas.has(p.id) && !listada(p, id2));
-      E.comecaAula(p, s, id2);
+      p.setGameMode(GameMode.Survival); // no criativo não morre
+      await wait(5);
+      const abriu = E.comecaAula(p, s, id2);
+      const emCurso = E.aulas.has(p.id);
       p.kill();
       await wait(10);
-      check("morrer acaba a aula", !E.aulas.has(p.id));
+      const vida = p.getComponent("minecraft:health")?.currentValue;
+      check("morrer acaba a aula", emCurso && vida === 0 && !E.aulas.has(p.id), `${abriu}, vida ${vida}, aula ${E.aulas.has(p.id)}`);
       (p as unknown as SimulatedPlayer).respawn();
       await wait(20);
+      p.setGameMode(GameMode.Creative);
       await poe(p);
       p.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:cajado_erudito", 1));
 

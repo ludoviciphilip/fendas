@@ -125,7 +125,7 @@ export async function runSimVila2(): Promise<void> {
       tryTalkAdvance(p, "qualquer_npc");
       check(`vila ${race}: passo 1 (talk) avançou`, chainState(p, chainId)?.step === 1, JSON.stringify(chainState(p, chainId)));
       // passo 2 (kill): dispara ganchos de morte manualmente, usando o mob certo da cadeia
-      const killMob = chainId === "vila_shadar:chain" || chainId === "vila_forjado:chain" ? "minecraft:zombie" : chainId === "vila_mudapele:chain" ? "minecraft:spider" : "minecraft:skeleton";
+      const killMob = ({ shadar: "alcateia_sombra", mudapele: "minecraft:spider", ventano: "espectro_vento", forjado: "escavador_automato" } as Record<string, string>)[race];
       for (let i = 0; i < 5; i++) for (const h of killHooks) h(p, p as unknown as Entity, killMob);
       check(`vila ${race}: passo 2 (matar 5) avançou`, chainState(p, chainId)?.step === 2, JSON.stringify(chainState(p, chainId)));
     }
