@@ -730,6 +730,9 @@ anims["animation.fendas.conj_desfeita"] = clipe([(0, pose([-110, 0, 10], [-90, 0
 # quem conjura com varinha balança o pulso: clipes próprios, com as mesmas durações
 import varinha_corpo
 varinha_corpo.acrescenta(anims)
+# quem conjura com cajado usa o peso da haste: clipes próprios, com as mesmas durações
+import cajado_corpo
+cajado_corpo.acrescenta(anims)
 (RP / "animations").mkdir(parents=True, exist_ok=True)
 (RP / "animations" / "fendas_player.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": anims}, indent=1))
 print("partículas:", len(list(OUT.glob("*.json"))), "animações do jogador:", len(anims))
