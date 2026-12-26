@@ -41,7 +41,7 @@ def aba(largura_frente):
 def monta(A):
     c, p = A.caixa, A.par
     mascara(A)
-    c("elmo", "head", (-5.0, 31.6, -5.1), (1.2, 32.3, -4.75), prata)
+    c("elmo", "head", (-4.9, 31.5, -5.05), (1.0, 32.0, -4.8), prata)
     p("elmo", "head", (-5.05, 31.65, -4.75), (-4.75, 32.25, 4.9), preto())
     c("elmo", "head", (-5.0, 31.65, 4.75), (5.0, 32.25, 5.05), preto())
 

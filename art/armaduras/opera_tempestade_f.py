@@ -51,12 +51,10 @@ def manga(f, u, v, W, H):
 def monta(A):
     c, p = A.caixa, A.par
     mascara(A)
-    # tiara fina atrás da asa, para o elmo ter costas
-    c("elmo", "head", (-5.0, 31.6, -5.1), (5.0, 32.4, -4.75), prata)
-    p("elmo", "head", (-5.05, 31.65, -4.75), (-4.75, 32.35, 4.9), prata)
-    c("elmo", "head", (-5.0, 31.6, 4.75), (5.0, 32.4, 5.05), prata)
-    c("elmo", "head", (-.6, 32.2, -5.15), (.6, 33.5, -4.8), lambda f, u, v, W, H: (hexc(RA), True) if f == "north" and v > 0 else prata(f, u, v, W, H))
-
+    # tira fina e escura atrás da asa, para o elmo ter costas (tira clara e larga lia como chapéu)
+    p("elmo", "head", (-5.05, 31.5, -4.75), (-4.8, 32.0, 4.9), preto(PT2, False))
+    c("elmo", "head", (-5.0, 31.5, 4.75), (5.0, 32.0, 5.05), preto(PT2, False))
+    c("elmo", "head", (-4.9, 31.5, -5.05), (1.0, 32.0, -4.8), prata)
     # ---- peito
     c("peito", "body", (-4.3, 19.0, -2.32), (4.3, 24.3, 2.32), lambda f, u, v, W, H: hexc(PTC) if (u + v) % 4 == 0 else hexc("221b2e"))
     c("peito", "body", (-4.45, 12.8, -2.6), (4.45, 20.2, 2.6), mundo(-4.45, 4.45, 12.8, 20.2, preto(), corpete, ("north", "south")))
