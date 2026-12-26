@@ -153,9 +153,9 @@ export function comecaAula(p: Player, s: Sitio, id: string): string {
   if (PEDE_ALVO.includes(id)) bonecos(a);
   mana(p);
   getRT(p).cd.delete(id);
-  d.abilSel = { ...(d.abilSel ?? {}), cajado: id, selo: id, arma: id };
+  d.abilSel = { ...(d.abilSel ?? {}), cajado: id, selo: id, instrumento: id, arma: id };
   msg(p, `§bAula de ${nomeDe(id)}: §flance com sucesso ${precisa === 1 ? "uma vez" : `${precisa} vezes`} aqui na Academia, em até 3 minutos.`);
-  if (!catalystFor(p, SKILLS[id].school)) msg(p, "§ePegue um cajado ou uma varinha na mão para lançar.");
+  if (!catalystFor(p, SKILLS[id].school)) msg(p, SKILLS[id].school === "cancao" ? "§ePegue um instrumento na mão para tocar." : "§ePegue um cajado ou uma varinha na mão para lançar.");
   if (DICA[id]) msg(p, DICA[id]);
   return "ok";
 }

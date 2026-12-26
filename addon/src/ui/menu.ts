@@ -10,6 +10,7 @@ import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
 import { ABILITIES, FUTURE_NAMES } from "../classes/abilities";
 import "../magia/elementos"; // a loja lê os nomes ao carregar
+import "../magia/bardo_cancoes";
 import "../magia/luz_sombra";
 import "../magia/bencaos";
 import "../magia/barreiras_magias";
@@ -66,6 +67,7 @@ const CLASS_ICON: Record<string, string> = {
   monge: "textures/items/stick",
   bruxo: "textures/items/spider_eye",
   feiticeiro: "textures/items/nether_star",
+  bardo: "textures/items/violino_tempestade",
 };
 const RACE_ICON: Record<string, string> = {
   herdeiro: "textures/items/compass_item",
@@ -879,6 +881,9 @@ const SHOP: LinhaLoja[] = [
   ["Cajado dos Companheiros §8(FÉ B, INT D)", 45, "textures/items/cajado_familiares", () => new ItemStack("fendas:cajado_familiares", 1)],
   ["Selo da Aurora §8(FÉ A)", 45, "textures/items/selo_aurora", () => new ItemStack("fendas:selo_aurora", 1)],
   ["Selo do Eclipse §8(FÉ B, INT B)", 45, "textures/items/selo_eclipse", () => new ItemStack("fendas:selo_eclipse", 1)],
+  ...([["violino_tempestade", "Violino da Tempestade", 10], ["tambores_tempestade", "Tambores da Tempestade", 25], ["sinos_carrilhao", "Sinos do Carrilhão", 40], ["harpa_fiandeira", "Harpa da Fiandeira", 40]] as const).map(
+    ([id, n, preco]): LinhaLoja => [`${n} §8(instrumento)`, preco, `textures/items/${id}`, () => new ItemStack(`fendas:${id}`, 1)]
+  ),
   ...VARINHAS.map((v): LinhaLoja => [`${v.name} §8(uma mão, ${fmtScaling(v.sc).replace(/§./g, "")})`, v.price, v.id.replace("fendas:", "textures/items/"), () => new ItemStack(v.id, 1)]),
   // artefatos: o nível de preço dos cajados de elite
   ...ARTEFATOS.map((a): LinhaLoja => [`${a.nome} §8(mão secundária, com ${a.id === CENTELHA ? "cajado, varinha ou selo" : "cajado ou varinha"})`, a.preco ?? PRECO_ARTEFATO, a.id.replace("fendas:", "textures/items/"), () => makeArtefato(a.id)!]),

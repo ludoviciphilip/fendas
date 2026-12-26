@@ -546,7 +546,7 @@ if __name__ == "__main__":
         assert (RP / f"{t}.png").exists(), t
     faltam = [f"ret_r{i}p{p}" for i in range(6) for p in range(6) if not (TEX / f"ret_r{i}p{p}.png").exists()]
     assert not faltam, f"rode gen_retratos.py: {faltam}"
-    faltam = [f for f in [*(f"fig_org{n}" for n in range(9)), *(f"fig_{k}" for k in re.findall(r'"(r\dp\d)"', (ADDON / "src/ui/menu.ts").read_text().split("FIGURA_POVO")[1].split(";")[0]))] if not (TEX / f"{f}.png").exists()]
+    faltam = [f for f in [*(f"fig_org{n}" for n in range(10)), *(f"fig_{k}" for k in re.findall(r'"(r\dp\d)"', (ADDON / "src/ui/menu.ts").read_text().split("FIGURA_POVO")[1].split(";")[0]))] if not (TEX / f"{f}.png").exists()]
     assert not faltam, f"rode gen_figuras.py: {faltam}"
     faltam = [f for f in sorted(set(re.findall(r'"(d[col][abc]\d)"', (ADDON / "src/ui/diario.ts").read_text() + (ADDON / "src/ui/menu.ts").read_text()))) if not (TEX / f"fig_{f}.png").exists()]
     assert not faltam, f"ilustrações do Diário ausentes: {faltam}"

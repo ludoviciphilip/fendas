@@ -47,7 +47,7 @@ import { herdeiro } from "../magia/herdeiro";
 import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { esticaRuim } from "../magia/ajustes";
-import { CATALYSTS, catalystFor, mainhand, weaponKind, weaponMult } from "../build/scaling";
+import { CATALYSTS, catalystFor, fits, mainhand, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
 
 export interface Ability {
@@ -1216,10 +1216,10 @@ export const FUTURE_NAMES = new Map(FUTURE);
 // ======================= uso =======================
 // v0.10.1: cada coisa na mão tem o seu conjunto — cajado: feitiços (+encantamentos), selo: milagres (+encantamentos),
 // arma: técnicas daquela arma (Cinza de Guerra primeiro), Emblema: só a habilidade da raça (+ técnicas de punho).
-export type HandSet = "emblema" | "cajado" | "selo" | "arma";
+export type HandSet = "emblema" | "cajado" | "selo" | "instrumento" | "arma";
 const NATIVE_USE = new Set(["bow", "gun", "spear", "trident"]);
 /** a varinha usa o mesmo conjunto de habilidades (e a mesma escolha) do cajado */
-const conjuntoDoFoco = (k: "cajado" | "selo" | "varinha"): HandSet => (k === "selo" ? "selo" : "cajado");
+const conjuntoDoFoco = (k: "cajado" | "selo" | "varinha" | "instrumento"): HandSet => (k === "varinha" ? "cajado" : k);
 export function handSet(p: Player): { set: HandSet; kind: string } | undefined {
   const it = mainhand(p);
   const id = it?.typeId ?? "";
@@ -1273,6 +1273,7 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
     if (!m) continue;
     if (hs.set === "cajado" && (m.school === "feitico" || m.school === "encantamento")) push(id);
     else if (hs.set === "selo" && (m.school === "milagre" || m.school === "encantamento")) push(id);
+    else if (hs.set === "instrumento" && m.school === "cancao") push(id);
     else if (hs.set === "arma" && m.school === "tecnica" && m.weapon !== "fists" && weaponOk(m.weapon, hs.kind)) push(id);
     else if (hs.set === "emblema" && m.school === "tecnica" && m.weapon === "fists") push(id);
   }
@@ -1290,7 +1291,7 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
       if (off) {
         for (const id of equip) {
           const m = SKILLS[id];
-          if (m && (m.school === "encantamento" || (off.kind === "selo" ? m.school === "milagre" : m.school === "feitico"))) push(id);
+          if (m && m.school !== "tecnica" && m.school !== "racial" && fits(off, m.school)) push(id);
         }
         doConjunto();
       }
@@ -1314,6 +1315,7 @@ const SET_EMPTY: Record<HandSet, string> = {
   cajado: "§7Nenhum §9feitiço§7 ativo. Equipe no §fDiário → Habilidades e Memória§7.",
   selo: "§7Nenhum §6milagre§7 ativo. Equipe no §fDiário → Habilidades e Memória§7.",
   arma: "§7Nenhuma §ftécnica§7 ativa para esta arma.",
+  instrumento: "§7Nenhuma §bcanção§7 ativa. Equipe no §fDiário → Habilidades e Memória§7.",
   emblema: "§7Escolha seu povo primeiro.",
 };
 export function cycleAbility(p: Player) {

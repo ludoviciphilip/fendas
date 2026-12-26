@@ -24,7 +24,7 @@ const CALMA = 400;
 /** recarga que cai muito mais que as outras (pedido do Luis) */
 const RECARGA: Record<string, number> = { florescer: 0.19 };
 
-export const ehMagia = (id: string) => ["feitico", "milagre", "encantamento"].includes(SKILLS[id]?.school);
+export const ehMagia = (id: string) => ["feitico", "milagre", "encantamento", "cancao"].includes(SKILLS[id]?.school);
 /** magia cuja força cresce; as outras melhoram em mana e recarga */
 export const temForca = (id: string) => (SKILLS[id]?.base ?? 0) > 0;
 export const CAMINHOS: Record<"forca" | "uso", Record<Via, { nome: string; desc: string }>> = {

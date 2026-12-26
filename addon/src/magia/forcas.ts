@@ -9,12 +9,12 @@ export const TEMPOS: Record<Forca, number> = { barreira: 5, rapida: 8, media: 20
 
 const LISTAS: Record<Exclude<Forca, "raca" | "media">, string> = {
   barreira: "escudo_fe bolha osso_guardiao pele_pedra espelho_luz barreira_arcana juramento_luz",
-  rapida: "orbe teleporte brasa jato_dagua trilha_gelo retroceder ler_inimigo punho_fe flutuar mao_mana",
-  forte: "muralha_chamas raio_saltador chuva_mansa prisao_gelo julgamento lanca_solar explosao_arcana poco_sombra tempo_lento apressar fogo_juizo erguer_ossos hino_guerra sentenca",
+  rapida: "orbe teleporte brasa jato_dagua trilha_gelo retroceder ler_inimigo punho_fe flutuar mao_mana estrondo",
+  forte: "muralha_chamas raio_saltador chuva_mansa prisao_gelo julgamento lanca_solar explosao_arcana poco_sombra tempo_lento apressar fogo_juizo erguer_ossos hino_guerra sentenca grande_final",
   suprema: "meteoro tempestade bencao_vigilia florescer ultimo_canto lua_viuva",
 };
 /** médias: listadas só para a tabela ficar completa */
-const MEDIAS = "labareda lanca_gelo lanca_raios luz maldicao fogo_fatuo bosque dreno marca_destino garra_sombra manto_sombra farol bencao_forca bencao_amparo maldicao_peso maldicao_silencio maldicao_elo ultimo_suspiro arma_mudada trocar_material fio_destino olho_distante raizes_vivas dom_vida miragens veu_esquecido pavor ponte_mana voar rajada_fogo jato_glacial corrente_raios mare coluna_aurora sudario_sombra lamento";
+const MEDIAS = "labareda lanca_gelo lanca_raios luz maldicao fogo_fatuo bosque dreno marca_destino garra_sombra manto_sombra farol bencao_forca bencao_amparo maldicao_peso maldicao_silencio maldicao_elo ultimo_suspiro arma_mudada trocar_material fio_destino olho_distante raizes_vivas dom_vida miragens veu_esquecido pavor ponte_mana voar rajada_fogo jato_glacial corrente_raios mare coluna_aurora sudario_sombra lamento marcha_trovao canto_abrigo coro_hipnotico acalanto";
 
 export const FORCA_DE: Record<string, Forca> = {};
 for (const id of MEDIAS.split(" ")) FORCA_DE[id] = "media";

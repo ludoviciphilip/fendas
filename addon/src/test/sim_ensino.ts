@@ -43,16 +43,16 @@ async function run() {
   try {
     // ---- contagens ----
     const n = [magiasDe("mercador"), magiasDe("academia"), magiasDe("milagre"), magiasDe("suprema")].map((l) => l.length);
-    check("divisão 16/39/12/5 = 72", n.join("/") === "16/39/12/5", n.join("/"));
+    check("divisão 18/43/12/5 = 78", n.join("/") === "18/43/12/5", n.join("/"));
     check("as cinco supremas", [...magiasDe("suprema")].sort().join() === [...SUPREMAS].sort().join(), magiasDe("suprema").join());
     const excl = magiasDe("academia").filter(exclusiva);
-    check("10 exclusivas da Academia", excl.length === 10, excl.join());
+    check("11 exclusivas da Academia", excl.length === 11, excl.join());
 
     // ---- lojas ----
     nomesDaLoja();
     const vendidas = SHOP_FICHA.filter((x) => x.startsWith("skill:")).map((x) => x.slice(6));
     const devem = Object.keys(SKILLS).filter((id) => SKILLS[id].school === "tecnica" || ondeAprende(id) === "mercador");
-    check("Mercador do Santuário: técnicas, Cinzas e as 16", vendidas.join() === devem.join(), `${vendidas.length}/${devem.length}`);
+    check("Mercador do Santuário: técnicas, Cinzas e as 18", vendidas.join() === devem.join(), `${vendidas.length}/${devem.length}`);
     const maus: string[] = [];
     for (const r of RACES) {
       const escola = RACE_SCHOOL[r.id];
@@ -67,7 +67,7 @@ async function run() {
     check("Mestre Feérico vende os 12 milagres", magiasDe("milagre").every((id) => sellableSkills("feerico").some((s) => s.id === id)));
     check("Mestre não vende exclusiva", tryBuyMestreSkill(p, "ventano", "explosao_arcana") !== "ok");
     const cat = linhasDaAcademia().map((i) => SHOP_FICHA[i]);
-    check("Mercador da Academia só tem catalisadores e poções", cat.length > 4 && cat.every((id) => /cajado|selo|varinha|pocao/.test(id)), cat.join());
+    check("Mercador da Academia só tem catalisadores e poções", cat.length > 4 && cat.every((id) => /cajado|selo|varinha|pocao|violino|tambores|sinos|harpa/.test(id)), cat.join());
     const pocoes = cat.filter((id) => id.includes("pocao"));
     check("Mercador da Academia: quatro poções, de 2 a 4 penas, entregues de verdade", pocoes.length === 4 && pocoes.every((id) => {
       const l = linhaDaLoja(id);

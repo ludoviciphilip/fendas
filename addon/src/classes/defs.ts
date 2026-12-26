@@ -114,6 +114,17 @@ export const CLASSES: ClassDef[] = [
     passive: "Sangue Arcano: Cada magia acumula Sobrecarga, até 5 pontos, e cada ponto dá 12% mais dano. No quinto, a magia sai crítica e queima você.",
     abilities: ["lanca_raios", "explosao_arcana", "pele_mana", "tempestade"],
   },
+  {
+    id: "bardo",
+    name: "Bardo",
+    color: "§b",
+    role: "Área, controle de grupo e apoio",
+    fantasy: "A tempestade tem partitura.",
+    magic: true,
+    attrs: { fe: 7, des: 7, men: 4, vig: 2 },
+    passive: "Virtuose: Os instrumentos soam com toda a força nas suas mãos; nas de outra origem, mais fracos.",
+    abilities: ["estrondo", "marcha_trovao", "acalanto", "grande_final"],
+  },
 ];
 
 export const CLASS_BY_ID = new Map(CLASSES.map((c) => [c.id, c]));

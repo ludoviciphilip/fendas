@@ -12,6 +12,12 @@ import { Janela } from "./janela";
 
 const LORE_SKILL: Record<string, string> = {
   brado: "Antes da primeira espada, houve o primeiro grito.",
+  estrondo: "Toda ópera começa pedindo silêncio. Esta pede do jeito dela.",
+  marcha_trovao: "Ninguém se cansa enquanto o compasso não deixa.",
+  canto_abrigo: "Havia uma casa nesta cantiga. Ainda dá para se esconder nela.",
+  coro_hipnotico: "Vieram ouvir de perto. Ninguém lembra por que estava bravo.",
+  acalanto: "Cantado baixo, para quem já esqueceu que um dia foi criança.",
+  grande_final: "Aplausos são opcionais. Sobreviver a eles, nem sempre.",
   orbe: "O primeiro feitiço que se aprende, e o último que se esquece.",
   luz: "Quem ensina este milagre sempre pergunta por quem você vai acendê-lo.",
   saraivada: "Uma flecha é uma pergunta. Cinco são uma resposta.",
@@ -187,6 +193,10 @@ const LORE_ITEM: Record<string, [string, string?]> = {
   "fendas:artefato_raio": ["Bate fora do peito, no compasso dos trovões.", "Flutua ao seu lado. Vai na mão secundária e precisa de um cajado ou varinha na mão principal. O golpe de longe dispara raio; de perto, um chicote de raio acerta um inimigo e salta para outro. Agachar e golpear prepara o ataque forte: maior, a qualquer distância, por 35 de mana, com 5 segundos de descanso. O golpe comum gasta um pouco de mana; sem mana ele sai fraco. Zéfira entrega um na primeira vitória."],
   "fendas:artefato_sombra": ["Ele pisca quando você não está olhando.", "Flutua ao seu lado. Vai na mão secundária e precisa de um cajado ou varinha na mão principal. O golpe de longe dispara sombra; de perto, uma mão agarra um inimigo e o segura por um instante (chefes e grandalhões não ficam presos). Agachar e golpear prepara o ataque forte: maior, a qualquer distância, por 35 de mana, com 5 segundos de descanso. O golpe comum gasta um pouco de mana; sem mana ele sai fraco. A Clériga Corrompida entrega um na primeira vitória."],
   ...Object.fromEntries(VARINHAS.map((v): [string, [string]] => [v.id, [v.lore]])),
+  "fendas:violino_tempestade": ["As cordas foram trocadas por fios de chuva.", "Golpe: um acorde em cone, rápido. O terceiro no ritmo salta para quem está perto. Agachar e golpear prepara o acorde forte. Dá para fazer na bancada."],
+  "fendas:tambores_tempestade": ["Couro esticado numa noite sem vento. O vento foi parar dentro.", "Golpe: uma onda em volta que empurra; no ritmo, derruba os comuns. Agachar e golpear prepara a onda maior. Dá para fazer na bancada."],
+  "fendas:sinos_carrilhao": ["Da torre que caiu, só a voz ficou de pé.", "Golpe: uma badalada à frente que quebra a postura e atordoa os comuns. Agachar e golpear prepara a badalada forte."],
+  "fendas:harpa_fiandeira": ["Cada corda está amarrada a alguém que ela já conheceu.", "Golpe: fios que ligam inimigos, deixam lentos e dividem o dano entre eles; no ritmo, um comum adormece. Agachar e golpear liga e adormece mais."],
   "fendas:cajado_aprendiz": ["As marcas no cabo são de dentes. Todo aprendiz fica nervoso."],
   "fendas:selo_sagrado": ["Gasto no centro, onde gerações apoiaram o polegar para pedir a mesma coisa."],
   "fendas:cajado_erudito": ["O dono anterior anotou tudo o que sabia. A última página diz apenas \"não é só isso\"."],
@@ -270,7 +280,7 @@ function fichaSkill(p: Player, id: string): string {
   if (!a || !m) return "";
   const d = getData(p);
   const req = (Object.entries(m.req) as [AttrKey, number][]).map(([k, v]) => `${total(d, k) >= v ? "§a" : "§c"}${ATTR_NAMES[k]} ${v} §7(você: ${total(d, k)})`);
-  const usa = m.school === "tecnica" ? (WEAPON_NAMES[m.weapon ?? ""] ?? m.weapon ?? "qualquer arma") : m.school === "feitico" ? "cajado na mão" : m.school === "milagre" ? "selo na mão" : "cajado ou selo na mão";
+  const usa = m.school === "tecnica" ? (WEAPON_NAMES[m.weapon ?? ""] ?? m.weapon ?? "qualquer arma") : m.school === "cancao" ? "instrumento na mão principal" : m.school === "feitico" ? "cajado na mão" : m.school === "milagre" ? "selo na mão" : "cajado ou selo na mão";
   return [
     `§7§o${LORE_SKILL[id] ?? ""}§r`,
     "",
@@ -301,7 +311,7 @@ function fichaItem(p: Player, id: string): string {
     if (tec) out.push("", `${H("Técnica própria:")} §e${tec.name}§r`, tec.desc, `${H("Custo:")} ${tec.st} de stamina   ${H("Recarga:")} ${recarga(tec.cd)}`);
   } else if (cat) {
     out.push(
-      cat.kind === "selo" ? "Lança milagres e encantamentos." : "Lança feitiços e encantamentos.",
+      cat.kind === "instrumento" ? "Toca canções. Vai na mão principal; nas mãos de quem não é Bardo, soa mais fraco. Depois de cada acorde há um tique: golpear junto dele fortalece o próximo." : cat.kind === "selo" ? "Lança milagres e encantamentos." : "Lança feitiços e encantamentos.",
       `${H("Escala com:")} ${fmtScaling(cat.sc)}`,
       `${H("Potência nas suas mãos:")} ${potenciaDe(p, cat).toFixed(2).replace(".", ",")}x`
     );

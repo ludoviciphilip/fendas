@@ -54,6 +54,7 @@ import "./classes/curtas";
 import "./classes/luvas";
 import "./magia/fatuo";
 import "./magia/elementos"; // antes de ui/menu: a loja lê os nomes ao carregar
+import "./magia/bardo_cancoes";
 import "./magia/luz_sombra";
 import "./magia/bencaos";
 import "./magia/barreiras_magias";
@@ -112,6 +113,7 @@ import "./realm/armaduras_magia";
 import "./magia/reflexo";
 import "./magia/combinadas";
 import "./magia/artefatos"; // depois de realidade: a mão de mana fica com o clique primeiro
+import "./magia/bardo";
 import { ARTEFATOS, makeArtefato } from "./magia/artefatos_dados";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
@@ -760,6 +762,10 @@ export function onItemUse(p: Player, typeId: string) {
     case "fendas:selo_sagrado":
     case "fendas:selo_aurora":
     case "fendas:selo_eclipse":
+    case "fendas:violino_tempestade":
+    case "fendas:tambores_tempestade":
+    case "fendas:sinos_carrilhao":
+    case "fendas:harpa_fiandeira":
       // v0.10.1: catalisador lança e troca as habilidades da SUA escola (agachado = troca)
       if (!d.cls) void classMenu(p);
       else if (p.isSneaking) cycleAbility(p);

@@ -3,7 +3,7 @@
 Os botões do formulário têm lugar fixo pelo índice, e alguns "botões" só carregam texto ou ícone (nunca viram botão na tela).
 Índices iguais aos de src/ui/escolha.ts:
   povo   frac:  0-5 linhas | 6 confirmar | 7 voltar | 8 troca de página | 9 caixa
-  origem forg:  0-8 grade  | 9 confirmar | 10 voltar | 11 habilidade | 12-15 kit | 16 frase | 17 troca de página
+  origem forg:  0-9 grade  | 10 confirmar | 11 voltar | 12 habilidade | 13-16 kit | 17 frase | 18 troca de página
 O controle só rola seguindo o foco dos botões, então cada página deve caber inteira, mesmo em 427x240 (ver_tela.py avisa "rola").
 "parada" (só no Diário): marca focável no fim do texto.
 """
@@ -162,17 +162,17 @@ def telas(g):
             {"corpo": corpo}, {"v1": vao(3)},
             {"kit": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 22], "controls": [
                 {"rotulo": {"type": "panel", "size": [24, "100%"], "controls": [{"t": {"type": "label", "text": "Kit", "size": ["default", "default"], "layer": 3, "color": [1.0, 0.67, 0.0], **canto("left_middle")}}]}},
-                *({f"k{i}": {"type": "panel", "size": [25, 22], "controls": [{"c": fixo(12 + i, "fesc_vaga", [22, 22], **canto("left_middle"))}]}} for i in range(4)),
+                *({f"k{i}": {"type": "panel", "size": [25, 22], "controls": [{"c": fixo(13 + i, "fesc_vaga", [22, 22], **canto("left_middle"))}]}} for i in range(4)),
             ]}}, {"v2": vao(1)},
-            {"habilidade": fixo(11, "fesc_caixa_se", ["100%", "100%c"])},
+            {"habilidade": fixo(12, "fesc_caixa_se", ["100%", "100%c"])},
         ]},
         "forg_conteudo": tela([
             {"grade": painel(["45%", "100%"], [{"coluna": coluna([
                 {"placa": placa("Origens")}, {"v": vao(5)},
                 {"linhas": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "fill"], "controls": [
-                    {f"f{y}": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", "33.3%"], "controls": [
-                        {f"c{x}": {"type": "panel", "size": ["33.3%", "100%"], "controls": [{"c": fixo(y * 3 + x, "forg_celula", ["100% - 2px", "100% - 3px"])}]}} for x in range(3)
-                    ]}} for y in range(3)
+                    {f"f{y}": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", "25%"], "controls": [
+                        {f"c{x}": {"type": "panel", "size": ["33.3%", "100%"], "controls": [{"c": fixo(y * 3 + x, "forg_celula", ["100% - 2px", "100% - 3px"])}] if y * 3 + x < 10 else []}} for x in range(3)
+                    ]}} for y in range(4)
                 ]}},
             ], (12, 12))}], "34")},
             {"v1": vao(6, "h")},
@@ -183,13 +183,13 @@ def telas(g):
                         {"v": vao(8, "h")},
                         {"escrito": {"type": "stack_panel", "orientation": "vertical", "size": ["fill", "100%"], "controls": [
                             {"v0": vao(3)}, {"nome": titulo}, {"v1": vao(3)}, {"traco": imagem("dlg_traco", ["100%", 1], layer=2, keep_ratio=False)}, {"v2": vao(4)},
-                            {"frase": fixo(16, "fesc_texto", ["100%", "100%c"])},
+                            {"frase": fixo(17, "fesc_texto", ["100%", "100%c"])},
                         ]}},
                     ]}},
                     {"v1": vao(6)}, {"rola": rolagem("forg_lista")}, {"v2": vao(4)},
-                    {"sim": fixo(9, "fesc_acao", ["100%", 19])}, {"v3": vao(3)},
+                    {"sim": fixo(10, "fesc_acao", ["100%", 19])}, {"v3": vao(3)},
                     {"botoes": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 18], "controls": [
-                        {"pagina": fixo(17, "fesc_pagina", ["50% - 2px", "100%"])}, {"v": vao(4, "h")}, {"nao": fixo(10, "fesc_volta", ["50% - 2px", "100%"])},
+                        {"pagina": fixo(18, "fesc_pagina", ["50% - 2px", "100%"])}, {"v": vao(4, "h")}, {"nao": fixo(11, "fesc_volta", ["50% - 2px", "100%"])},
                     ]}},
                 ]),
                 }], "24")},

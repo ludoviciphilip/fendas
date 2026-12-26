@@ -9,7 +9,7 @@ const BASICAS = ["barreira_arcana", "escudo_fe"];
 
 export function ondeAprende(id: string): Onde | undefined {
   const m = SKILLS[id];
-  if (!m || (m.school !== "feitico" && m.school !== "encantamento" && m.school !== "milagre")) return undefined;
+  if (!m || (m.school !== "feitico" && m.school !== "encantamento" && m.school !== "milagre" && m.school !== "cancao")) return undefined;
   if (FORCA_DE[id] === "suprema") return "suprema";
   if (BASICAS.includes(id) || Math.max(0, ...Object.values(m.req).map((v) => v ?? 0)) <= 10) return "mercador";
   return m.school === "milagre" ? "milagre" : "academia";

@@ -142,18 +142,19 @@ function offhand(p: Player) {
 }
 
 // ---------------- catalisadores ----------------
-export type School = "tecnica" | "feitico" | "milagre" | "encantamento" | "racial";
+export type School = "tecnica" | "feitico" | "milagre" | "encantamento" | "cancao" | "racial";
 export const SCHOOL_NAME: Record<School, string> = {
   tecnica: "§eTécnica",
   feitico: "§9Feitiço",
   milagre: "§6Milagre",
   encantamento: "§dEncantamento",
+  cancao: "§bCanção",
   racial: "§aRacial",
 };
 export interface Catalyst {
   id: string;
   name: string;
-  kind: "cajado" | "selo" | "varinha";
+  kind: "cajado" | "selo" | "varinha" | "instrumento";
   sc: Scaling;
   costMult?: number;
 }
@@ -167,18 +168,26 @@ export const CATALYSTS: Record<string, Catalyst> = {
   "fendas:cajado_ossos": { id: "fendas:cajado_ossos", name: "Cajado dos Ossos", kind: "cajado", sc: { int: "B", fe: "B" } },
   "fendas:cajado_familiares": { id: "fendas:cajado_familiares", name: "Cajado dos Companheiros", kind: "cajado", sc: { fe: "B", int: "D" } },
   "fendas:cajado_ventania": { id: "fendas:cajado_ventania", name: "Cajado da Ventania", kind: "cajado", sc: { int: "B", fe: "D" }, costMult: 0.85 },
+  // instrumentos do Bardo (magia/bardo.ts): só tocam canções
+  "fendas:violino_tempestade": { id: "fendas:violino_tempestade", name: "Violino da Tempestade", kind: "instrumento", sc: { fe: "C", des: "C" } },
+  "fendas:tambores_tempestade": { id: "fendas:tambores_tempestade", name: "Tambores da Tempestade", kind: "instrumento", sc: { fe: "C", des: "C" } },
+  "fendas:sinos_carrilhao": { id: "fendas:sinos_carrilhao", name: "Sinos do Carrilhão", kind: "instrumento", sc: { fe: "B", des: "D" } },
+  "fendas:harpa_fiandeira": { id: "fendas:harpa_fiandeira", name: "Harpa da Fiandeira", kind: "instrumento", sc: { des: "B", fe: "D" } },
   // varinhas: catalisador próprio de uma mão (números em magia/varinhas_dados.ts)
   ...Object.fromEntries(VARINHAS.map((v): [string, Catalyst] => [v.id, { id: v.id, name: v.name, kind: "varinha", sc: v.sc }])),
 };
 /** feitiço → cajado; milagre → selo; encantamento → qualquer um */
 export function fits(c: Catalyst, school: School) {
+  if (c.kind === "instrumento" || school === "cancao") return c.kind === "instrumento" && school === "cancao";
   if (school === "feitico") return c.kind !== "selo";
   if (school === "milagre") return c.kind === "selo";
   if (school === "encantamento") return true;
   return false;
 }
+/** instrumento nas mãos de quem não é Bardo */
+export const NAO_BARDO = 0.75;
 /** quanto o catalisador multiplica nas mãos de quem segura; a varinha é mais fraca que o cajado de mesmas letras */
-export const potenciaDe = (p: Player, c: Catalyst) => (1 + scaleBonus(p, c.sc)) * (c.kind === "varinha" ? VARINHA.poder : 1);
+export const potenciaDe = (p: Player, c: Catalyst) => (1 + scaleBonus(p, c.sc)) * (c.kind === "varinha" ? VARINHA.poder : 1) * (c.kind === "instrumento" && getData(p).cls !== "bardo" ? NAO_BARDO : 1);
 /** melhor catalisador nas mãos para a escola, com o multiplicador de potência */
 export function catalystFor(p: Player, school: School): { cat: Catalyst; mult: number } | undefined {
   let best: { cat: Catalyst; mult: number } | undefined;

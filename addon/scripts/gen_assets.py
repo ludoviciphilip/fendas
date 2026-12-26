@@ -114,6 +114,10 @@ ITEMS = {
 # artefatos flutuantes: sem cooldown e sem modelo na mão (o que flutua é desenhado no jogador, gen_artefatos.py)
 for _id, _nome in (("fogo", "Braseiro da Serpente"), ("gelo", "Lágrima da Lua Partida"), ("raio", "Coração do Trovão"), ("sombra", "Olho do Abismo"), ("arcano", "Centelha do Aprendiz")):
     ITEMS[f"artefato_{_id}"] = (_nome, 1, {"minecraft:allow_off_hand": True, "minecraft:rarity": "common" if _id == "arcano" else "epic"})
+# instrumentos do Bardo (src/magia/bardo.ts): só na mão principal
+for _id, _nome, _raro in (("violino_tempestade", "Violino da Tempestade", "common"), ("tambores_tempestade", "Tambores da Tempestade", "uncommon"),
+                          ("sinos_carrilhao", "Sinos do Carrilhão", "rare"), ("harpa_fiandeira", "Harpa da Fiandeira", "rare")):
+    ITEMS[_id] = (_nome, 1, {"minecraft:hand_equipped": True, "minecraft:rarity": _raro})
 # adaga e alabarda (0.13.19): material -> (nome, dano da espada, durabilidade, ingrediente)
 MATERIAIS = {
     "madeira": ("Madeira", 5, 60, {"tag": "minecraft:planks"}), "pedra": ("Pedra", 6, 132, {"tag": "minecraft:stone_tool_materials"}),
@@ -197,6 +201,9 @@ shaped("bacamarte", [" CC", "FC ", "L  "], _V(C="copper_ingot", F="flint_and_ste
 shaped("pistola", ["FI", "LG"], _V(I="iron_ingot", F="flint_and_steel", L="dark_oak_log", G="gold_ingot"), "fendas:pistola")
 shaped("rifle_bobina", [" BC", "RDB", "IR "], _V(B="copper_block", C="lightning_rod", R="redstone_block", D="diamond", I="iron_block"), "fendas:rifle_bobina")
 shaped("repetidor", ["III", "BFD", "LP "], _V(I="iron_block", B="copper_block", F="blast_furnace", D="diamond", L="dark_oak_log", P="piston"), "fendas:repetidor")
+
+shaped("violino_tempestade", [" AS", " TS", "P  "], _V(A="amethyst_shard", S="stick", T="string", P="copper_ingot"), "fendas:violino_tempestade")
+shaped("tambores_tempestade", ["LLL", "PCP", "PPP"], {"L": "minecraft:leather", "P": "minecraft:oak_planks", "C": "minecraft:copper_ingot"}, "fendas:tambores_tempestade")
 
 def receita_arma(rid, padrao, ing):
     w(BP / "recipes" / f"{rid}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {
@@ -589,6 +596,33 @@ paint_box(88, 0, 1, 16, 10, {"all": wing})
 
 (RP / "textures" / "entity").mkdir(parents=True, exist_ok=True)
 tex.save(RP / "textures" / "entity" / "zefira.png")
+
+# ícones provisórios dos instrumentos (a arte substitui depois)
+def _violino(img, d):
+    d.ellipse([3, 8, 10, 15], fill=(120, 60, 50, 255), outline=OUT)
+    d.line([(7, 10), (13, 1)], fill=(230, 210, 170, 255), width=2)
+save_item("violino_tempestade", _violino)
+
+def _tambores(img, d):
+    d.rectangle([2, 6, 13, 13], fill=(90, 70, 130, 255), outline=OUT)
+    d.ellipse([2, 3, 13, 8], fill=(220, 200, 160, 255), outline=OUT)
+save_item("tambores_tempestade", _tambores)
+
+def _sinos(img, d):
+    d.polygon([(8, 2), (12, 6), (13, 12), (3, 12), (4, 6)], fill=(214, 170, 60, 255), outline=OUT)
+    px(img, [(7, 13), (8, 13), (8, 14)], (120, 90, 40, 255))
+save_item("sinos_carrilhao", _sinos)
+
+def _harpa(img, d):
+    d.polygon([(3, 2), (13, 5), (4, 14)], outline=(214, 170, 60, 255))
+    for x in (5, 7, 9):
+        d.line([(x, 4), (x, 16 - x)], fill=(200, 230, 255, 255))
+save_item("harpa_fiandeira", _harpa)
+
+# figura provisória da origem Bardo (gen_figuras.py desenha as outras)
+_fig = RP / "textures" / "ui" / "fendas" / "fig_org9.png"
+if not _fig.exists() and (_fig.parent / "fig_org1.png").exists():
+    _fig.write_bytes((_fig.parent / "fig_org1.png").read_bytes())
 
 # ícones dos packs
 icon = Image.new("RGBA", (64, 64), (20, 32, 60, 255))

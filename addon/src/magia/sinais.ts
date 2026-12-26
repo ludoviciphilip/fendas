@@ -27,6 +27,7 @@ export const SINAL_DE: Record<string, Sinal> = {
   bosque: "vida", laco_espinhos: "vida", raizes_vivas: "vida", dom_vida: "vida", florescer: "vida",
   miragens: "ilusao", veu_esquecido: "ilusao", pavor: "ilusao", encanto_feerico: "ilusao",
   pele_pedra: "transmutacao", trocar_material: "transmutacao", arma_mudada: "transmutacao",
+  estrondo: "raio", grande_final: "raio", marcha_trovao: "bencao", canto_abrigo: "bencao", coro_hipnotico: "ilusao", acalanto: "ilusao",
   marca_destino: "adivinhacao", fio_destino: "adivinhacao", olho_distante: "adivinhacao", ler_inimigo: "adivinhacao",
 };
 export const registraSinal = (id: string, s: Sinal) => void (SINAL_DE[id] = s);
