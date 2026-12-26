@@ -6,7 +6,7 @@
 import { Entity, Player, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, afterSpell, potencia } from "../classes/abilities";
 import { SKILLS } from "../build/memory";
-import { addPostureExt, hurtHooks } from "../combat/combat";
+import { hurtHooks } from "../combat/combat";
 import { CONJ } from "../core/camadas";
 import { COL, add, fx, health, living, mul, norm, now, playersNear, sound, sub, up } from "../core/util";
 import { getRT, maxSt } from "../combat/state";
@@ -225,6 +225,5 @@ world.afterEvents.worldLoad.subscribe(() => {
     marchou.delete(ev.playerId);
   });
 });
-void addPostureExt;
 
 export const cancoesTeste = { abrigados, marchou };

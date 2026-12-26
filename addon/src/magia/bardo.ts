@@ -258,6 +258,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   };
   world.afterEvents.playerLeave.subscribe((ev) => limpa(ev.playerId));
   world.afterEvents.playerDimensionChange.subscribe((ev) => void compasso.delete(ev.player.id));
+  world.afterEvents.entityDie.subscribe((ev) => void compasso.delete(ev.deadEntity.id));
 });
 
 export const bardoTeste = { compasso, descanso, preparando };

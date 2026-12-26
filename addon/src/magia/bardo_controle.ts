@@ -7,9 +7,8 @@ import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { addPostureExt } from "../combat/combat";
 import { efeitoHostil, podeFerir } from "../combat/pvp";
 import { react } from "../combat/reactions";
-import { COL, alive, dealDamage, distXZ, fx, isEnemy, living, log, morador, norm, now, sub, up } from "../core/util";
+import { COL, alive, dealDamage, distXZ, enemiesNear, fx, isEnemy, living, log, morador, norm, now, sub, up } from "../core/util";
 import { alcanca } from "./formas";
-import { enemiesNear } from "../core/util";
 import { forte } from "./estados";
 import { freios } from "./freios";
 import "./ilusao"; // escreve freios.distraido; o daqui soma ao dela
@@ -193,6 +192,7 @@ world.afterEvents.worldLoad.subscribe(() => {
     }
   });
   world.afterEvents.playerLeave.subscribe((ev) => limpaControle(ev.playerId));
+  world.afterEvents.entityDie.subscribe((ev) => ev.deadEntity.typeId === "minecraft:player" && limpaControle(ev.deadEntity.id));
   world.afterEvents.playerDimensionChange.subscribe((ev) => limpaControle(ev.player.id));
 });
 

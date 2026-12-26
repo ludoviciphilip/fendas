@@ -43,13 +43,6 @@ export const propriaDe = (item: string | undefined) => Object.keys(PROPRIAS).fin
 // ⚖ req = atributo inicial da origem que começa com ela (cada origem consegue usar a sua)
 export const SKILLS: Record<string, SkillMeta> = {
   brado: { school: "tecnica", req: { for: 8 }, base: 0 },
-  // canções do Bardo (magia/bardo_cancoes.ts)
-  estrondo: { school: "cancao", req: { fe: 8, des: 8 }, base: 8 },
-  marcha_trovao: { school: "cancao", req: { fe: 8 }, base: 0 },
-  canto_abrigo: { school: "cancao", req: { fe: 14, des: 12 }, base: 0 },
-  coro_hipnotico: { school: "cancao", req: { fe: 12, des: 12 }, base: 0 },
-  acalanto: { school: "cancao", req: { fe: 14, des: 12 }, base: 0 },
-  grande_final: { school: "cancao", req: { fe: 16, des: 16 }, base: 9 },
   orbe: { school: "feitico", req: { int: 10 }, base: 8 },
   luz: { school: "milagre", req: { fe: 7 }, base: 7 },
   saraivada: { school: "tecnica", req: { des: 10 }, weapon: "bow", base: 4 },
@@ -229,6 +222,13 @@ export const SKILLS: Record<string, SkillMeta> = {
   osso_guardiao: { school: "encantamento", req: { int: 9, fe: 10 }, base: 0 },
   erguer_ossos: { school: "encantamento", req: { int: 12, fe: 12 }, base: 3 },
   ultimo_suspiro: { school: "encantamento", req: { int: 14, fe: 14 }, base: 0 },
+  // canções do Bardo (magia/bardo_cancoes.ts)
+  estrondo: { school: "cancao", req: { fe: 8, des: 8 }, base: 8 },
+  marcha_trovao: { school: "cancao", req: { fe: 8 }, base: 0 },
+  canto_abrigo: { school: "cancao", req: { fe: 14, des: 12 }, base: 0 },
+  coro_hipnotico: { school: "cancao", req: { fe: 12, des: 12 }, base: 0 },
+  acalanto: { school: "cancao", req: { fe: 14, des: 12 }, base: 0 },
+  grande_final: { school: "cancao", req: { fe: 16, des: 16 }, base: 9 },
 };
 export const ORIGIN_SKILL: Record<string, string> = {
   guerreiro: "brado",
