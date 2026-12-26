@@ -41,6 +41,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_armaduras.py >/dev/null  # v0.13.36: armaduras (depois do gen_race_parts)
 /usr/bin/python3 scripts/gen_corpos.py >/dev/null  # v0.14: corpo do Fendas (depois do gen_armaduras)
 /usr/bin/python3 scripts/gen_cabelos.py >/dev/null  # v0.13.43: cabelos 3D (depois do gen_armaduras)
+/usr/bin/python3 scripts/gen_modos.py >/dev/null  # peles e lua da Rainha da Lua (depois do gen_cabelos, antes do gen_formas)
 /usr/bin/python3 scripts/gen_luvas.py >/dev/null  # v0.13.48: luvas no corpo e punho que cerra (depois do gen_cabelos)
 /usr/bin/python3 scripts/gen_aureolas.py >/dev/null  # v0.13.44: luz das auréolas (depois do gen_cabelos)
 /usr/bin/python3 scripts/gen_formas.py >/dev/null  # v0.14: formas do Mudapele (por último: tira de cena o que os outros desenham no jogador)
