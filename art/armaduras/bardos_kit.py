@@ -116,7 +116,7 @@ def gola(A, alto=27.6):
             if borda or (f == "north" and v == 1): return hexc(PR)
             return hexc(VI) if f == "north" else hexc(PT)
         A.caixa("peito", "body", (s * 5.0 - .9, 23.0, 2.0), (s * 5.0 + .9, alto, 2.6), t, [0, 0, -s * 16], [s * 4.6, 23.0, 2.3])
-        A.caixa("peito", "body", (s * 4.4 - .25, 22.6, -2.5), (s * 4.4 + .25, 24.9, 2.0), prata, [0, 0, -s * 24], [s * 4.4, 22.6, 0])
+        A.caixa("peito", "body", (s * 5.3 - .25, 22.6, -2.5), (s * 5.3 + .25, 24.6, 2.0), prata, [0, 0, -s * 24], [s * 5.3, 22.6, 0])
     A.caixa("peito", "body", (-4.7, 22.6, 2.45), (4.7, 24.2, 3.0), preto(PT2))
 
 
@@ -222,9 +222,9 @@ def ombreira(A):
             x, y = u / PPU, v / PPU
             if trilho(x, y, [(1.2, 0), (2.2, 1.2), (1.5, 1.8), (2.8, 3.2)], .3) or trilho(x, y, [(2.2, 1.2), (3.6, 1.0)], .25): return hexc("140e08")
         return bronze(f, u, v, W, H)
-    A.caixa("peito", "rightArm", (-10.4, 21.2, -3.3), (-4.2, 26.0, 3.3), rachada, [0, 0, 16], [-5.5, 23.5, 0])
+    A.caixa("peito", "rightArm", (-10.8, 21.2, -3.3), (-5.2, 26.0, 3.3), rachada, [0, 0, 16], [-5.5, 23.5, 0])
     A.caixa("peito", "rightArm", (-10.6, 19.6, -2.95), (-7.6, 22.0, 2.95), verde, [0, 0, 16], [-5.5, 23.5, 0])
-    A.caixa("peito", "leftArm", (3.9, 22.2, -2.75), (8.7, 24.55, 2.75), verde, [0, 0, -7], [5.5, 23.5, 0])
+    A.caixa("peito", "leftArm", (4.8, 22.2, -2.75), (8.9, 24.4, 2.75), verde, [0, 0, -7], [5.5, 23.5, 0])
 
 
 # ---------------------------------------------------------------- Fiandeira de Cordas
@@ -306,4 +306,4 @@ def fios_dos_olhos(A):
     A.caixa("elmo", "head", (-4.5, 24.6, -5.25), (4.5, 31.0, -5.05), cortina)
     for x, z in ((-3.2, 0.0), (-.8, .1), (1.6, -.1), (3.4, .05)):          # fios que vêm do alto do tear até a fita da testa
         L = math.hypot(2.6, 10.6)
-        A.caixa("elmo", "body", (x - .09, 33.0, -5.0), (x + .09, 33.2, 5.7 + z), lambda *a: hexc(LIC), [round(-math.degrees(math.atan2(2.1, 10.6)), 2), 0, 0], [x, 33.1, 0])
+        A.caixa("elmo", "body", (x - .09, 33.9, -5.0), (x + .09, 34.1, 5.7 + z), lambda *a: hexc(LIC), [round(-math.degrees(math.atan2(2.1, 10.6)), 2), 0, 0], [x, 34.0, 0])
