@@ -383,6 +383,55 @@ effect("fendas:orb", "particles_add", {
     "minecraft:particle_appearance_billboard": {"size": ["(variable.size ?? 0.35)", "(variable.size ?? 0.35)"], "facing_camera_mode": "rotate_xyz", "uv": uv_cell(13)},
     "minecraft:particle_appearance_tinting": {"color": [f"{C}.r ?? 1", f"{C}.g ?? 1", f"{C}.b ?? 1", f"{C}.a ?? 1"]},
 })
+# ------------------------------------------------------------------ marca da trava: asas douradas com rubi (folha própria)
+# cinco quadros de 32 px, das asas fechadas às abertas; cores chapadas (nada de soma, que lava o dourado)
+_CL, _OU, _SO, _PT = (255, 236, 170, 255), (226, 176, 74, 255), (138, 92, 34, 255), (24, 16, 22, 255)
+_VE, _VC, _VS = (214, 42, 48, 255), (255, 128, 112, 255), (122, 16, 30, 255)
+
+
+def _marca(abre):
+    """`abre` = graus em que cada asa está girada para baixo no ombro (0 = aberta, o desenho aprovado)"""
+    asa = Image.new("RGBA", (32, 32)); p = asa.load()
+    for k in range(11):
+        for t in range(3 if k < 8 else 2):
+            x, y = 12 - k, 17 - k + t
+            if 0 <= x and 0 <= y: p[x, y] = _CL if t == 0 else _OU if t == 1 else _SO
+    for k in range(6):
+        x, y = 11 - k, 21 - k
+        p[x, y] = _OU; p[x, y + 1] = _SO
+    if abre: asa = asa.rotate(abre, resample=Image.NEAREST, center=(12, 17))
+    meia = asa.crop((0, 0, 16, 32))
+    im = Image.new("RGBA", (32, 32))
+    im.alpha_composite(meia, (0, 0)); im.alpha_composite(meia.transpose(Image.FLIP_LEFT_RIGHT), (15, 0)); p = im.load()
+    for y in range(32):
+        for x in range(32):
+            d = abs(x - 15) + abs(y - 14)
+            if d <= 5: p[x, y] = _VS if d > 4 and (x > 15 or y > 14) else _VC if (x < 15 and y <= 14 and d > 3) else _VE
+    for k in range(6):
+        for s in range(-(5 - k) // 2 + 0, (5 - k) // 2 + 1): p[15 + s, 22 + k] = _OU if s < 1 else _SO
+    q = im.copy(); o = q.load()
+    for y in range(32):
+        for x in range(32):
+            if p[x, y][3] == 0 and any(0 <= x + i < 32 and 0 <= y + j < 32 and p[x + i, y + j][3] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))): o[x, y] = _PT
+    return q
+
+
+MARCA_ABRE = (78, 52, 26, -9, 0)   # fecha, abre, passa um pouco e assenta
+folha_marca = Image.new("RGBA", (32 * len(MARCA_ABRE), 32))
+for _i, _g in enumerate(MARCA_ABRE): folha_marca.alpha_composite(_marca(_g), (32 * _i, 0))
+folha_marca.save(RP / "textures" / "particle" / "fendas_marca_trava.png")
+(OUT / "marca_trava.json").write_text(json.dumps({"format_version": "1.10.0", "particle_effect": {
+    "description": {"identifier": "fendas:marca_trava", "basic_render_parameters": {"material": "particles_alpha", "texture": "textures/particle/fendas_marca_trava"}},
+    "components": {
+        **instant(1), **once, "minecraft:emitter_rate_instant": {"num_particles": 1},
+        "minecraft:emitter_shape_point": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": 0.1},
+        "minecraft:particle_motion_parametric": {"relative_position": [f"(variable.{e} ?? 0) * variable.particle_age" for e in ("vx", "vy", "vz")]},
+        # de frente para a câmera e sem giro
+        "minecraft:particle_appearance_billboard": {"size": ["variable.size ?? 0.3", "variable.size ?? 0.3"], "facing_camera_mode": "lookat_xyz",
+                                                    "uv": {"texture_width": 32 * len(MARCA_ABRE), "texture_height": 32, "uv": ["math.floor(variable.quadro ?? 4) * 32", 0], "uv_size": [32, 32]}},
+    }}}, indent=1))
+
 # 19. arco de corte (combos de golpes leves)
 effect("fendas:slash", "particles_add", {
     **instant(1), **once,

@@ -1,8 +1,9 @@
 import { sabido } from "../realm/afinidades";
 import { AimAssistCategorySettings, AimAssistPresetSettings, AimAssistTargetMode, Entity, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
 import { getData } from "../core/data";
-import { COL, isEnemy, isTarget, morador, living, log, msg } from "../core/util";
+import { isEnemy, isTarget, morador, living, log, msg } from "../core/util";
 import { podeFerir } from "./pvp";
+import { ALTURA_MOD } from "./alturas";
 
 // ======================= TRAVA DE MIRA (lock-on) =======================
 // Gatilho: agachar 2× rápido (ou 3× se a esquiva estiver em "agachar duas vezes").
@@ -400,15 +401,66 @@ export function medeAtaque(p: Player) {
   }, 160);
 }
 
+// ---------------- a marca da trava: asas douradas com rubi (scripts/gen_particles.py) ----------------
+/** ticks para as asas abrirem e a marca pousar */
+const POUSA = 5;
+/** topo do desenho dos que o jogo base desenha maiores que a caixa de colisão (os do mod vêm de alturas.ts) */
+const ALTO_VANILLA: Record<string, number> = {
+  "minecraft:player": 2,
+  "minecraft:villager_v2": 2.15,
+  "minecraft:villager": 2.15,
+  "minecraft:iron_golem": 2.7,
+  "minecraft:wolf": 1.05,
+  "minecraft:enderman": 2.9,
+  "minecraft:witch": 2.6,
+  "minecraft:pillager": 2.2,
+  "minecraft:ravager": 2.3,
+  "minecraft:warden": 3,
+};
+/** quantos blocos, a partir dos pés, o corpo desenhado ocupa (e o nome em cima dele, quando há) */
+export function alturaDe(e: Entity): number {
+  const y = e.location.y;
+  let alto = ALTURA_MOD[e.typeId] ?? ALTO_VANILLA[e.typeId] ?? 0;
+  try {
+    const c = e.getAABB();
+    alto = Math.max(alto, c.center.y + c.extent.y - y);
+  } catch {}
+  try {
+    alto = Math.max(alto, e.getHeadLocation().y - y + 0.35);
+  } catch {}
+  return alto + (e.typeId === "minecraft:player" || e.nameTag ? 0.35 : 0);
+}
+const marcas = new Map<string, { alvo: string; desde: number; visto: number }>();
+/** onde e como a marca é desenhada neste tick: cresce com a distância; ao travar, desce com as asas abrindo */
+export function marcaEm(p: Player, e: Entity, idade: number) {
+  const dist = Math.hypot(e.location.x - p.location.x, e.location.y - p.location.y, e.location.z - p.location.z);
+  const meia = Math.max(0.22, Math.min(0.55, 0.19 + dist * 0.014));
+  const t = Math.min(1, idade / POUSA);
+  const paira = Math.sin(idade * 0.14) * 0.05 * t;
+  // o desenho ocupa uns 0,8 do meio lado para baixo do centro
+  const y = e.location.y + alturaDe(e) + meia * 0.8 + 0.1 + (1 - t) * (1 - t) * 0.6 + paira;
+  return { y, meia, quadro: Math.min(4, idade), paira };
+}
 function marker(p: Player, e: Entity) {
   try {
+    const t = system.currentTick;
+    let s = marcas.get(p.id);
+    if (!s || s.alvo !== e.id || t - s.visto > 2) marcas.set(p.id, (s = { alvo: e.id, desde: t, visto: t }));
+    s.visto = t;
+    const { y, meia, quadro } = marcaEm(p, e, t - s.desde);
+    // a partícula anda com o alvo até a próxima chegar, para não tremer nem deixar rastro
+    let v = { x: 0, y: 0, z: 0 };
+    try {
+      v = e.getVelocity();
+    } catch {}
     const m = new MolangVariableMap();
-    m.setColorRGBA("variable.color", { red: COL.sangue[0], green: COL.sangue[1], blue: COL.sangue[2], alpha: 1 });
-    m.setFloat("variable.size", 0.35);
-    m.setFloat("variable.life", 0.12);
-    const h = e.getHeadLocation();
+    m.setFloat("variable.size", meia);
+    m.setFloat("variable.quadro", quadro);
+    m.setFloat("variable.vx", v.x * 20);
+    m.setFloat("variable.vy", Math.abs(v.y) > 0.1 ? v.y * 20 : 0);
+    m.setFloat("variable.vz", v.z * 20);
     // só o jogador que travou vê o marcador
-    p.spawnParticle("fendas:orb", { x: h.x, y: h.y + 0.9, z: h.z }, m);
+    p.spawnParticle("fendas:marca_trava", { x: e.location.x, y, z: e.location.z }, m);
   } catch {}
 }
 
@@ -453,13 +505,13 @@ export function startLockOn() {
         release(p, "§7Alvo fora de vista.");
         continue;
       }
-      if (system.currentTick % 2 === 0) marker(p, e);
+      marker(p, e);
       try {
         trocaPeloOlhar(p, e);
       } catch {}
     }
   }, 1);
   world.afterEvents.playerLeave.subscribe((ev) => {
-    for (const m of [locks, taps, olhando, toque, limpos, cancelou, apertou, passados] as Map<string, unknown>[]) m.delete(ev.playerId);
+    for (const m of [locks, taps, olhando, toque, limpos, cancelou, apertou, passados, marcas] as Map<string, unknown>[]) m.delete(ev.playerId);
   });
 }
