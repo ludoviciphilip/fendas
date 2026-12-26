@@ -359,7 +359,7 @@ function pensa(g: Golem) {
       g.golpe = now() + RAINHA.golem.cadencia;
       estado(e, 2);
       fere(p, alvo, RAINHA.golem.dano + RAINHA.golem.porInt * total(getData(p), "int"));
-      provoca(alvo, e);
+      if (!forte(alvo)) provoca(alvo, e); // chefe leva o golpe e continua atrás de quem estava
       sound(e.dimension, "mob.irongolem.hit", e.location, 0.6, 1.4);
       return;
     }

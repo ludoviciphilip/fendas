@@ -33,10 +33,12 @@ async function run() {
       getData(x).rainha = m;
       await wait(6);
     };
+    const lugares = new Map<string, { x: number; y: number; z: number }>();
     /** vida que `em_` perde com um golpe de `de` */
     const fere = async (em_: Entity, de: Entity, dano: number, tipo?: string, causa = "magic") => {
-      // de costas o golpe de arma sairia 50% mais forte
-      em_.teleport(em_.location, { facingLocation: de.location, keepVelocity: false });
+      // o golpe anterior empurra: cada medida começa do lugar marcado. De costas, a arma sairia 50% mais forte
+      const lugar = lugares.get(em_.id) ?? em_.location;
+      em_.teleport(lugar, { facingLocation: de.location, keepVelocity: false });
       await wait(12);
       health(em_)!.resetToMaxValue();
       const h = health(em_)!.currentValue;
@@ -69,6 +71,9 @@ async function run() {
       await veste(p, 0);
       const longe = await T.alvo(0, 9);
       const colado = await T.alvo(2, 0);
+      lugares.set(longe.id, T.em(0, 9));
+      lugares.set(colado.id, T.em(2, 0));
+      lugares.set(p.id, T.em(0, 0));
       segura(p, "minecraft:iron_sword");
       const base = {
         arma: await fere(colado, p, 80, undefined, "entityAttack"),
@@ -202,10 +207,13 @@ async function run() {
       // três estrelas em linha: três feixes passam pelo mesmo alvo
       await wait(RAINHA.feixe.cada + 2);
       await acende([[2, 6]]);
-      rainhaTeste.feridos.clear();
+      // segura os feixes do próprio jogo até passar a pausa entre golpes
+      rainhaTeste.feridos.set(comum.id, now() + 40);
+      await wait(14);
       comum.teleport(T.em(0, 6));
-      health(comum)!.resetToMaxValue();
       await wait(1);
+      health(comum)!.resetToMaxValue();
+      rainhaTeste.feridos.clear();
       feixes(p);
       feixes(p);
       await wait(1);
@@ -304,7 +312,7 @@ async function run() {
       // golpes no amigo vindos do dono (é como o golem assina os dele)
       const noAmigo = await ferido(() => wait(80));
       check("o golem fere o inimigo", health(bicho)!.currentValue < b0, `${b0} -> ${health(bicho)?.currentValue}`);
-      check("atrai o comum e não o chefe", provocados.get(bicho.id)?.isca === golem()?.id && !provocados.has(boss.id));
+      check("atrai o comum e não o chefe", provocados.get(bicho.id)?.isca === golem()?.id && !provocados.has(boss.id), `comum ${provocados.has(bicho.id)}, chefe ${provocados.has(boss.id)}`);
       check("não fere aldeão nem jogador", health(aldeao)!.currentValue === v0 && noAmigo === 0);
       await T.poe(amigo, -10, -10);
       T.limpa();
