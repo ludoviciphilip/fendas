@@ -134,6 +134,15 @@ function* construir(dim: Dimension, center: Vector3, siteId: string): Generator<
   const L = VILA_LAYOUTS[ARTE];
   clearStaleSitesNear(center, 80);
   yield* terreno(dim, c, g);
+  // cipó pendurado nas árvores cortadas ficava no ar: o topo da coluna não o enxerga
+  for (let dx = -ALCANCE; dx <= ALCANCE; dx += 16)
+    for (let dz = -ALCANCE; dz <= ALCANCE; dz += 16) {
+      try {
+        const v = new BlockVolume({ x: c.x + dx, y: g + 1, z: c.z + dz }, { x: c.x + Math.min(ALCANCE, dx + 15), y: g + 50, z: c.z + Math.min(ALCANCE, dz + 15) });
+        dim.fillBlocks(v, "minecraft:air", { blockFilter: { includeTypes: ["minecraft:vine"] }, ignoreChunkBoundErrors: true });
+      } catch {}
+      yield;
+    }
   const volumes: [Vector3, Vector3][] = [];
   let pecas = 0;
   for (const p of L.places) {
