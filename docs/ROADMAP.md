@@ -331,11 +331,12 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.27 | Nome definitivo, Abadia do Sino Baixo, e baú que só abre com a capela limpa |
 | 0.15.28 | Correções do teste: instrumentos limpos, golem gasta mana, Academia acha lugar, água da capela |
 | 0.15.29 | Iluminação da Abadia: feixes da rosácea na nave, reflexo da flor no chão e na ponte, luz fraca no sino da torre |
-| 0.15.30 | Casas de bruxa: três casas, uma moradora diferente em cada |
-| 0.15.31 | Coven: três pedras em volta do fogo verde (as Três Irmãs vêm com os chefes) |
-| 0.15.32 | Casa alquímica, laboratório em ruínas e círculo druida |
-| 0.15.33 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
-| 0.15.34 | Grimório, fases da lua e lugares de poder |
+| 0.15.30 | Casas de bruxa: três casas, uma moradora diferente em cada, já com iluminação própria |
+| 0.15.31 | Coven: três pedras em volta do fogo verde, já com iluminação própria (as Três Irmãs vêm com os chefes) |
+| 0.15.32 | Iluminação das outras estruturas, como na Abadia: a Academia primeiro e com mais cuidado, depois as demais |
+| 0.15.33 | Casa alquímica, laboratório em ruínas e círculo druida |
+| 0.15.34 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
+| 0.15.35 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
 
