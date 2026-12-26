@@ -3,6 +3,7 @@ import { system, world } from "@minecraft/server";
 import { log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { ABADIA_ID } from "../world/abadia";
+import { ACADEMIA_ID } from "../world/academia";
 import { sampleTerrain, terrenoRuim, tipoDeEstrutura } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -10,10 +11,10 @@ const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r()
 const REGIOES = 12;
 const ETAPAS = ["plano", "aceitável"];
 
-async function run() {
-  log("===== SIM (abadialugar) =====");
+async function run(tipo: string, nome: string) {
+  log(`===== SIM (${nome}) =====`);
   const dim = world.getDimension("overworld");
-  const def = tipoDeEstrutura(ABADIA_ID)!;
+  const def = tipoDeEstrutura(tipo)!;
   const r = (def.footprint ?? 24) + 8;
   const achou = ETAPAS.map(() => 0);
   let comBioma = 0, regra = 0;
@@ -53,8 +54,9 @@ async function run() {
   }
   ETAPAS.forEach((nome, n) => log(`[simabadialugar] lugar ${nome}: ${achou[n]} de ${REGIOES} regiões`));
   log(regra >= REGIOES / 2 ? "OK  " : "FALHA", `[simabadialugar] a regra do jogo acha lugar em metade das regiões — ${regra} de ${REGIOES}, ${comBioma} com bioma`);
-  log(`===== SIM (abadialugar) ${regra >= REGIOES / 2 ? "OK" : "FALHOU (1)"} =====`);
+  log(`===== SIM (${nome}) ${regra >= REGIOES / 2 ? "OK" : "FALHOU (1)"} =====`);
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
-  if (ev.id === "fendas:simabadialugar") run().catch((e) => log("===== SIM (abadialugar) FALHOU", String(e)));
+  if (ev.id === "fendas:simabadialugar") run(ABADIA_ID, "abadialugar").catch((e) => log("===== SIM (abadialugar) FALHOU", String(e)));
+  if (ev.id === "fendas:simacademialugar") run(ACADEMIA_ID, "academialugar").catch((e) => log("===== SIM (academialugar) FALHOU", String(e)));
 });

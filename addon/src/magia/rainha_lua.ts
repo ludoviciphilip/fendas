@@ -39,7 +39,7 @@ export const RAINHA = {
   feixe: { alcance: 8, largura: 0.7, dano: 0.45, cada: 20, lento: 30 },
   queda: { aviso: 20, janela: 200, descanso: 300, lanca: 8, raio: 2.5, espinho: 3, raioEspinho: 5, atraso: 12 },
   arco: { dano: 0.5, alcance: 3.5, cada: 20, stamina: 8, lento: 30 },
-  golem: { mana: 0.25, caido: 1800, rechama: 300, dano: 3, porInt: 0.12, cadencia: 30, vel: 0.3, alcance: 12, atrai: 6, lado: 2.6, flanco: 1.3 },
+  golem: { /** mana por segundo; com ele de pé a mana não volta sozinha */ mana: 2, caido: 1800, rechama: 300, dano: 3, porInt: 0.12, cadencia: 30, vel: 0.3, alcance: 12, atrai: 6, lado: 2.6, flanco: 1.3 },
 };
 export { TIPO_GOLEM };
 export const TAG_GOLEM = "fendas_golem_lua";
@@ -358,8 +358,6 @@ export function chamaGolem(p: Player): boolean {
   golems.set(p.id, { e, dono: p, dim: p.dimension.id, golpe: now() + 20, conta: 0 });
   const d = getData(p);
   manaDoGolem.set(d, RAINHA.golem.mana);
-  const r = getRT(p);
-  r.mp = Math.min(r.mp, maxMp(d));
   solto(p.dimension, "mg_cristais", onde, 3);
   sound(p.dimension, "random.glass", onde, 1, 0.5);
   return true;
@@ -393,6 +391,12 @@ function pensa(g: Golem) {
   const e = g.e;
   g.conta += 2;
   if (g.conta % 20 === 0) {
+    const r = getRT(p);
+    r.mp = Math.max(0, r.mp - RAINHA.golem.mana);
+    if (r.mp <= 0) {
+      barra(p, "§9Sem mana: o golem de gelo se desfez.");
+      return desfazGolem(p.id);
+    }
     for (const i of e.dimension.getEntities({ location: e.location, maxDistance: RAINHA.golem.atrai }))
       if (inimigoDeCompanheiro(i) && !forte(i)) provoca(i, e);
     golpesDePerto(e);
@@ -513,7 +517,7 @@ const FASE: Ability = {
 const GOLEM: Ability = {
   id: "golem_lua",
   name: "Golem de Gelo",
-  desc: "Chama um golem de gelo que atrai os inimigos comuns. Prende um quarto da sua mana enquanto viver. Use de novo para dispensar. Só na Lua de Sangue.",
+  desc: "Chama um golem de gelo que atrai os inimigos comuns. Gasta mana aos poucos enquanto estiver de pé, e ela só volta com seus golpes de perto. Use de novo para dispensar. Só na Lua de Sangue.",
   cd: 0,
   cast: (p) => {
     if (!golems.has(p.id)) return chamaGolem(p);

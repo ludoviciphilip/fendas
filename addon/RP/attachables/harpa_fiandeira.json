@@ -159,10 +159,6 @@
    },
    "render_controllers": [
     "controller.render.item_default",
-    "controller.render.fendas_foco_fx",
-    {
-     "controller.render.fendas_foco_fxc": "(v.fendas_conj ?? 0.0) > 0.3"
-    },
     {
      "controller.render.fendas_cj_hud": "context.is_first_person == 1.0 && v.fendas_cj_on"
     }

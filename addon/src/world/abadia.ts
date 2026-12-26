@@ -136,12 +136,14 @@ function* construir(dim: Dimension, center: Vector3, siteId: string): Generator<
   const L = VILA_LAYOUTS[ARTE];
   clearStaleSitesNear(center, 80);
   yield* terreno(dim, c, g);
-  // cipó pendurado nas árvores cortadas ficava no ar: o topo da coluna não o enxerga
+  // árvore cortada pela metade deixava copa e cipó no ar: aqui dentro ela sai inteira
+  const MADEIRAS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak"];
+  const arvore = ["minecraft:vine", "minecraft:azalea_leaves", "minecraft:azalea_leaves_flowered", ...MADEIRAS.flatMap((m) => [`minecraft:${m}_leaves`, `minecraft:${m}_log`])].filter((id) => !!BlockTypes.get(id));
   for (let dx = -ALCANCE; dx <= ALCANCE; dx += 16)
     for (let dz = -ALCANCE; dz <= ALCANCE; dz += 16) {
       try {
         const v = new BlockVolume({ x: c.x + dx, y: g + 1, z: c.z + dz }, { x: c.x + Math.min(ALCANCE, dx + 15), y: g + 50, z: c.z + Math.min(ALCANCE, dz + 15) });
-        dim.fillBlocks(v, "minecraft:air", { blockFilter: { includeTypes: ["minecraft:vine"] }, ignoreChunkBoundErrors: true });
+        dim.fillBlocks(v, "minecraft:air", { blockFilter: { includeTypes: arvore }, ignoreChunkBoundErrors: true });
       } catch {}
       yield;
     }
@@ -317,6 +319,7 @@ registerStructureType({
   altoMax: 18,
   tentativas: 28,
   espalha: 900,
+  regra: 1,
   afastamento: 240,
   altura: ABADIA.tamanho[1] + 2,
   base: altura,

@@ -235,5 +235,10 @@ def liga(G):
         try: efeitos(nome, A)
         finally: G["_fx"] = antes
         gv.liga_attachable(G, nome)
+        # no jogo os quadros do brilho saíam todos juntos e cobriam o instrumento (visto em 26/12)
+        ap = G["RP"] / f"attachables/{nome}.json"
+        a = json.loads(ap.read_text()); d = a["minecraft:attachable"]["description"]
+        d["render_controllers"] = [r for r in d["render_controllers"] if "fendas_foco_fx" not in json.dumps(r)]
+        G["grava"](ap, a)
 
     G["modelo3d"], G["efeitos"] = m3d, efx

@@ -62,6 +62,8 @@ export interface StructureTypeDef {
   mioloMax?: [number, number];
   /** maior morro aceito acima da altura mediana */
   altoMax?: number;
+  /** muda quando a regra do terreno muda: região recusada por uma regra antiga é tentada de novo */
+  regra?: number;
   /** fração de água aceita no terreno (o desenho traz o próprio lago) */
   aguaMax?: number;
   /** motivo para não construir neste ponto, visto só na hora da obra natural */
@@ -75,6 +77,8 @@ export interface SiteRecord {
   rx: number;
   rz: number;
   status: "pending" | "generating" | "done" | "skipped";
+  /** regra do terreno que valia na última tentativa */
+  regra?: number;
   cx: number;
   cz: number;
   center?: Vector3;
@@ -317,6 +321,7 @@ function* flatten(dim: Dimension, base: Vector3, r: number, desert = false): Gen
 
 async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.id, rec.rx, rec.rz)) {
   rec.status = "generating";
+  rec.regra = def.regra;
   putSite(id, rec);
   const dim = overworld();
   const footprint = def.footprint ?? 24;
@@ -437,6 +442,13 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
   log(`placement: ${id} -> ${rec.status}${motivos.length && rec.status === "skipped" ? " [" + [...new Set(motivos)].join("; ") + "]" : ""}${rec.center ? ` @ ${Math.round(rec.center.x)},${Math.round(rec.center.y)},${Math.round(rec.center.z)}` : ""}`);
 }
 
+/** recusada por uma regra de terreno antiga: volta a valer */
+function reabre(def: StructureTypeDef, rec: SiteRecord): boolean {
+  if (def.group || rec.status !== "skipped" || rec.regra === def.regra) return false;
+  rec.status = "pending";
+  return true;
+}
+
 const generatingNow = new Set<string>();
 let building: string | undefined;
 
@@ -463,6 +475,7 @@ function tick() {
             sites[id] = rec;
             dirty = true;
           }
+          if (reabre(def, rec)) dirty = true;
           if (rec.status !== "pending") continue;
           if (distXZ(loc, { x: rec.obra?.x ?? rec.cx, y: 0, z: rec.obra?.z ?? rec.cz }) > trig) continue;
           if (def.group) {
@@ -543,6 +556,7 @@ export async function ensureNearest(typeId: string, loc: { x: number; z: number 
   for (let rx = prx - 3; rx <= prx + 3; rx++) {
     for (let rz = prz - 3; rz <= prz + 3; rz++) {
       const rec = sites[key(typeId, rx, rz)] ?? candidateFor(typeId, rx, rz, size, def.group);
+      reabre(def, rec);
       const at = rec.center ?? { x: rec.cx, z: rec.cz };
       const d = Math.hypot(at.x - loc.x, at.z - loc.z);
       if (rec.status === "done") list.push({ rec, d });

@@ -302,7 +302,11 @@ async function run() {
         check("nasce à esquerda do dono", lado < -2 && Math.abs(distXZ(l, o) - RAINHA.golem.lado) < 0.5, `lado ${lado.toFixed(2)}, distância ${distXZ(l, o).toFixed(2)}`);
       }
       check("um só", !chamaGolem(p) && rainhaTeste.golems.size === 1);
-      check("prende um quarto da mana", maxMp(getData(p)) === Math.round(cheio * 0.75) && getRT(p).mp <= maxMp(getData(p)), `${cheio} -> ${maxMp(getData(p))}`);
+      check("a mana máxima não muda", maxMp(getData(p)) === cheio);
+      const mana0 = (getRT(p).mp = cheio);
+      await wait(62);
+      check("o golem gasta mana de pé", getRT(p).mp < mana0 - 3 && getRT(p).mp > mana0 - 12, `${mana0} -> ${getRT(p).mp.toFixed(1)}`);
+      getRT(p).mp = cheio;
       const vit = () => health(golem()!)!.currentValue;
       let h = vit();
       dealDamage(golem()!, 8, p, "entityAttack");
@@ -336,7 +340,7 @@ async function run() {
       check("golem cai", rainhaTeste.golems.size === 0);
       const resta = (rainhaTeste.descansos.get(p.id) ?? 0) - system.currentTick;
       check("caído descansa 90 s", resta > 1700 && !chamaGolem(p), String(resta));
-      check("a mana presa volta", maxMp(getData(p)) === cheio);
+      check("a mana máxima segue inteira", maxMp(getData(p)) === cheio);
 
       const chama = async () => {
         rainhaTeste.descansos.clear();

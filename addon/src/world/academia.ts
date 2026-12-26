@@ -344,11 +344,13 @@ registerStructureType({
   footprint: VILA_LAYOUTS[ARTE].footprint,
   loadRadius: 80,
   semNivelar: true,
-  // frio, montanha ou taiga
-  biomeSomente: ["taiga", "extreme_hills", "mountain", "peaks", "slopes", "grove", "meadow", "ice_plains", "snowy", "windswept", "stony"],
-  desnivelMax: 18,
-  tentativas: 14,
-  espalha: 500,
+  // frio, montanha, taiga, floresta e planície: só no frio, mais de dez regiões seguidas ficavam sem lugar
+  biomeSomente: ["taiga", "extreme_hills", "mountain", "peaks", "slopes", "grove", "meadow", "ice_plains", "snowy", "windswept", "stony", "plains", "forest"],
+  mioloMax: [18, 30],
+  altoMax: 26,
+  tentativas: 28,
+  espalha: 900,
+  regra: 1,
   afastamento: 220,
   altura: ALTURA + 2,
   // camada 0 na altura do chão na porta da escada, sem fugir da mediana do terreno
