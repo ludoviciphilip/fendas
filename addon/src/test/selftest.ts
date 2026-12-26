@@ -17,7 +17,7 @@ function check(name: string, ok: boolean, extra = "") {
 }
 
 async function testDefs() {
-  check("9 classes definidas", CLASSES.length === 9);
+  check("10 classes definidas", CLASSES.length === 10);
   for (const c of CLASSES) check(`habilidade inicial de ${c.name}`, ABILITIES.has(c.abilities[0]), c.abilities[0]);
   const k = makeKey(4, ["ventos", "tempo"], 12345);
   const r = readKey(k);

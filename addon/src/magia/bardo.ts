@@ -12,7 +12,7 @@ import { aimDir, lockTarget } from "../combat/lockon";
 import { exhausted, getRT, semFolego, spendSt } from "../combat/state";
 import { COL, add, alive, fx, isEnemy, living, log, mul, norm, now, sound, sub, up } from "../core/util";
 import { conjuntoDe } from "../realm/armaduras";
-import { adormece, alvos, atordoa, fereSom, liga } from "./bardo_controle";
+import { adormece, alvos, atordoa, dormindo, fereSom, liga } from "./bardo_controle";
 import { corda, tocaEfeito } from "./bardo_efeitos";
 import { bardoGanchos, controleDoSom, danoDoSom, posturaDoSom } from "./bardo_cancoes";
 import { estaConjurando } from "./conjuracao";
@@ -130,7 +130,8 @@ function soa(p: Player, i: Instrumento, dir: Vector3, dano: number, o: { ritmo: 
     }
   } else {
     sound(dim, "note.harp", boca, 0.8, o.ritmo ? 2 : 1.7);
-    const pegos = naFrente(p, dir, A.alcance, o.forte ? 60 : 30).slice(0, o.forte ? 6 : 4);
+    // os fios não acordam quem já dorme
+    const pegos = naFrente(p, dir, A.alcance, o.forte ? 60 : 30).filter((e) => !dormindo(e)).slice(0, o.forte ? 6 : 4);
     let de = boca;
     for (const e of pegos) {
       corda(dim, de, up(e.location, 1));

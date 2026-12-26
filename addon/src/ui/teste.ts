@@ -7,7 +7,7 @@
 import { CommandPermissionLevel, CustomCommandStatus, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { learn, semRequisito } from "../build/memory";
 import { magiasDe } from "../magia/onde_aprende";
-import { applyVigor, getRT, maxMp, maxSt } from "../combat/state";
+import { applyVigor, getRT, maxMp, maxSt, setClass } from "../combat/state";
 import { PlayerData, getData, markDirty, saveData } from "../core/data";
 import { log, msg } from "../core/util";
 import { FAMILIARES, Familiar, IDS, chamar, conquista } from "../magia/familiares";
@@ -275,6 +275,22 @@ export function liberaProva(p: Player): boolean {
   return true;
 }
 
+/** vira Bardo, com os quatro instrumentos, todas as canções e sem exigência de atributo */
+export function kitBardo(p: Player): boolean {
+  if (!guardaPersonagem(p)) return false;
+  semRequisito.add(p.id);
+  setClass(p, "bardo");
+  const cancoes = ["estrondo", "marcha_trovao", "canto_abrigo", "coro_hipnotico", "acalanto", "grande_final"];
+  for (const id of cancoes) learn(p, id);
+  const d = getData(p);
+  d.equip = [...cancoes];
+  markDirty(p);
+  for (const id of ["violino_tempestade", "tambores_tempestade", "sinos_carrilhao", "harpa_fiandeira"]) da(p, `fendas:${id}`);
+  enche(p);
+  msg(p, "§aKit do Bardo. §7Golpear toca; Agachar e golpear prepara o forte; usar lança a canção; Agachar e usar troca.");
+  return true;
+}
+
 // ======================= janela =======================
 type Opcao = [string, () => unknown];
 async function escolhe(p: Player, titulo: string, corpo: string, opcoes: Opcao[]) {
@@ -375,6 +391,7 @@ export function menuTeste(p: Player) {
     ["Preparar para lutar", () => preparaLuta(p)],
     ["Rainha da Lua", () => escolhe(p, "Rainha da Lua", "Veste o conjunto no modo escolhido. As peças que você usava vão para a mochila.", (["radiante", "sangue"] as const).map((m): Opcao => [NOME_MODO[m], () => vesteRainha(p, m)]))],
     ["Lua vermelha e lua cheia", () => menuLuaVermelha(p)],
+    ["Kit do Bardo", () => kitBardo(p)],
     ["Ir à Academia mais próxima", () => levaAAcademia(p)],
     ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Voltar para onde estava", () => voltar(p)],

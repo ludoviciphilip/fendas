@@ -35,7 +35,7 @@ freios.distraido = (e) => !!antes?.(e) || presos.has(e.id);
 
 /** quem os instrumentos e as canções alcançam: nunca aldeão, comerciante ou golem */
 export const alvos = (p: Player, centro: Vector3, r: number): Entity[] =>
-  enemiesNear(p.dimension, centro, r, p).filter((e) => living(e) && !morador(e) && alcanca(p.dimension, p.getHeadLocation(), e));
+  enemiesNear(p.dimension, centro, r, p).filter((e) => living(e) && (!morador(e) || e.hasTag("fendas_inimigo")) && alcanca(p.dimension, p.getHeadLocation(), e));
 
 /** dano de Tempestade do Bardo; a postura só entra se o golpe entrou */
 export function fereSom(p: Player, e: Entity, dano: number, postura: number): boolean {
@@ -44,6 +44,7 @@ export function fereSom(p: Player, e: Entity, dano: number, postura: number): bo
   return true;
 }
 
+export const dormindo = (e: Entity) => presos.get(e.id)?.tipo === "sono";
 /** comum (nunca chefe nem forte) e sem imunidade a este efeito */
 const comum = (e: Entity, tipo: Tipo) => alive(e) && living(e) && isEnemy(e) && !forte(e) && now() >= (imunes.get(`${e.id}|${tipo}`) ?? 0);
 
@@ -135,7 +136,7 @@ export function liga(dono: Player, membros: Entity[], dura = ELO.dura) {
 function repassa(x: Elo) {
   for (const m of x.membros) {
     const d = x.pendente.get(m.id);
-    if (!d || !alive(m) || !living(m) || !x.dono.isValid || !podeFerir(x.dono, m)) continue;
+    if (!d || !alive(m) || !living(m) || !x.dono.isValid || dormindo(m) || !podeFerir(x.dono, m)) continue;
     eco.set(m.id, now());
     dealDamage(m, d, x.dono, "magic", "tempestade", true);
     corda(m.dimension, up(x.dono.location, 1.2), up(m.location, 1));
