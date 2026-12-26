@@ -327,7 +327,7 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.23 | Artefatos com movimento e custo de mana, marca nova da trava, Rainha da Lua em dois modos, lua vermelha |
 | 0.15.24 | Correções: armas em primeira pessoa, lua do céu firme no pulo, lua da Rainha sem fundo |
 | 0.15.25 | Bardos (classe, instrumentos com gesto, canções, três roupas), golem de gelo com desenho próprio, cajados com gesto ao conjurar |
-| 0.15.26 | Abadia alagada (a Academia 3 virou estrutura própria; nome provisório) |
+| 0.15.26 | Abadia Alagada: Mestre dos milagres, capela afundada com guardas e baú (nome provisório; o chefe vem depois) |
 | 0.15.27 | Casas de bruxa e coven |
 | 0.15.28 | Casa alquímica, laboratório em ruínas e círculo druida |
 | 0.15.29 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
