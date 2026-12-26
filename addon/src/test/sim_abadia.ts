@@ -13,7 +13,7 @@ import { magiasDe, precoDaAula } from "../magia/onde_aprende";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
 import { countItem, rumores } from "../ui/menu";
-import { ABADIA_ID, NOME_ABADIA, Sitio, TAG_ABADIA, TAG_GUARDA_ABADIA, TAG_MESTRE, abreBau, areaPacifica, bauDe, cuidaMestre, naCaixa, pontoNoMundo, prendeGuardas, temConstrucao } from "../world/abadia";
+import { ABADIA_ID, NOME_ABADIA, Sitio, TAG_ABADIA, TAG_GUARDA_ABADIA, TAG_MESTRE, abreBau, acendeSino, areaPacifica, bauDe, cuidaMestre, forcaDaLuz, naCaixa, pecasDeLuz, pontoNoMundo, prendeGuardas, temConstrucao } from "../world/abadia";
 import { ABADIA, type Caixa } from "../world/abadia_dados";
 import { CASA_ABADIA, TAG_FERIDO, comecaNaAbadia, vendePocao } from "../world/abadia_ensino";
 import * as E from "../world/academia_ensino";
@@ -173,6 +173,24 @@ async function run() {
       });
       const escuras = paz.filter((p) => !fontes.some((f) => Math.abs(f.x - p.x) + Math.abs(f.y - p.y) + Math.abs(f.z - p.z) <= 8));
       check("chão seco da nave, do claustro e da ponte com luz", paz.length > 400 && !escuras.length, `${escuras.length}/${paz.length} ${JSON.stringify(escuras.slice(0, 4))}`);
+
+      // ---- iluminação da rosácea e do sino ----
+      acendeSino(dim, s);
+      const luzSino = tipo(no(ABADIA.luzSino));
+      check("luz fraca sob o sino", luzSino === "fendas:luz_sino" && tipo(no(ABADIA.sino)) === "minecraft:bell", `${luzSino} sob ${tipo(no(ABADIA.sino))}`);
+      const cel = (x: number, y: number, z: number) => ({ x: b.x + Math.floor(x), y: b.y + Math.floor(y), z: b.z + Math.floor(z) });
+      const emAr = (q: Vector3) => /:air$|luz_|carpet/.test(tipo(q));
+      const feixes = ABADIA.feixes.flatMap((f) => Array.from({ length: 21 }, (_, k) => cel(f.x + f.dx * f.meio * (k / 10 - 1), f.y + f.dy * f.meio * (k / 10 - 1), f.z + f.dz * f.meio * (k / 10 - 1))));
+      const petalas = ABADIA.reflexos.flatMap((r) => [cel(r.x, r.y, r.z), ...Array.from({ length: 16 }, (_, k) => {
+        const a = ((k % 8) * Math.PI) / 4, q = k < 8 ? 0.35 : 0.62;
+        return cel(r.x + Math.cos(a) * r.rx * q, r.y, r.z + Math.sin(a) * r.rz * q);
+      })]);
+      const tapados = [...feixes, ...petalas].filter((q) => !emAr(q));
+      check("feixes e reflexo caem em ar", !tapados.length, `${tapados.length} ${tapados.slice(0, 4).map(tipo).join()}`);
+      const semPiso = petalas.filter((q) => /:air$|water|luz_/.test(tipo({ ...q, y: q.y - 1 })));
+      check("reflexo sobre o piso da nave e da ponte", ABADIA.reflexos.length === 2 && !semPiso.length, `${semPiso.length}/${petalas.length}`);
+      check("uma partícula por peça, poucas peças", pecasDeLuz(c).length <= 8, String(pecasDeLuz(c).length));
+      check("luz mais forte à noite e na chuva", forcaDaLuz(18000, false, 0) > 2 * forcaDaLuz(6000, false, 0) && forcaDaLuz(18000, true, 0) > forcaDaLuz(18000, false, 0));
 
       // ---- Mestre ----
       const mestres = () => dim.getEntities({ tags: [TAG_MESTRE + s.key] });
