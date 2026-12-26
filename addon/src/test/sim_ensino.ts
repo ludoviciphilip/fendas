@@ -232,20 +232,46 @@ async function run() {
       p.teleport(fora);
       await wait(20);
       check("sair falha e dá para repetir", !E.provas.has(p.id) && !getData(p).learned!.includes("meteoro") && E.estadoProva(p).pode);
-      await poe(p);
-      E.comecaProva(p, s);
-      await wait(90);
-      const v = E.provas.get(p.id)!;
-      const eco = v?.ecos[0];
-      check("os ecos aparecem no observatório e ficam", !!eco && eco.isValid, `${v?.ecos.length}`);
+      // o golpe de espada não conta: várias vezes, com o registro do que feriu ou tirou o eco
+      const diario: string[] = [];
+      let alvo = "";
+      const feriu = world.afterEvents.entityHurt.subscribe((ev) => {
+        if (ev.hurtEntity.id === alvo) diario.push(`${system.currentTick} feriu ${ev.damageSource.cause} ${ev.damage.toFixed(1)} de ${ev.damageSource.damagingEntity?.typeId ?? "ninguém"}`);
+      });
+      const tirou = world.beforeEvents.entityRemove.subscribe((ev) => {
+        if (ev.removedEntity.id !== alvo) return;
+        const l = ev.removedEntity.location, vida = ev.removedEntity.getComponent("minecraft:health")?.currentValue;
+        diario.push(`${system.currentTick} removido a ${(l.x - c.x).toFixed(1)},${(l.y - c.y).toFixed(1)},${(l.z - c.z).toFixed(1)}, vida ${vida} ${(new Error().stack ?? "").split("\n").slice(1, 5).join(" < ")}`);
+      });
       const mao = p.getComponent("minecraft:equippable")!;
-      if (eco) {
+      const VEZES = 8;
+      let apareceram = 0, resistiram = 0;
+      for (let k = 0; k < VEZES; k++) {
+        if (E.provas.has(p.id)) E.encerraProva(p, false);
+        await poe(p);
+        E.comecaProva(p, s);
+        await wait(90);
+        const eco = E.provas.get(p.id)?.ecos[0];
+        if (!eco?.isValid) {
+          diario.push(`${k}: sem eco`);
+          continue;
+        }
+        apareceram++;
+        alvo = eco.id;
+        diario.push(`${system.currentTick} golpe ${k}, vida ${eco.getComponent("minecraft:health")?.currentValue}`);
         mao.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
-        dealDamage(eco, 9999, p);
+        const passou = dealDamage(eco, 9999, p);
         await wait(12);
-        check("sem catalisador o golpe não conta", eco.isValid);
+        if (eco.isValid) resistiram++;
+        else diario.push(`${system.currentTick} SUMIU, dano aceito: ${passou}`);
+        alvo = "";
         mao.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:cajado_erudito", 1));
       }
+      world.afterEvents.entityHurt.unsubscribe(feriu);
+      world.beforeEvents.entityRemove.unsubscribe(tirou);
+      check("os ecos aparecem no observatório e ficam", apareceram === VEZES, `${apareceram}/${VEZES}`);
+      check("sem catalisador o golpe não conta", resistiram === VEZES, `${resistiram}/${VEZES} ${diario.join(" | ")}`);
+      const v = E.provas.get(p.id)!;
       const antes = penas(p);
       for (let i = 0; i < 60 && E.provas.has(p.id); i++) {
         p.getComponent("minecraft:health")!.resetToMaxValue();
