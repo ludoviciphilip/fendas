@@ -1078,7 +1078,15 @@ def exportar():
     return erros
 
 
-if __name__ == "__main__":
+def despejar(destino):
+    """os blocos do desenho (relativos ao centro) para o teste do terreno fora do jogo"""
+    m = mundo()
+    Path(destino).write_text(json.dumps([[x - CX, y, z - CZ, n] for (x, y, z), (n, _) in m.g.b.items()]))
+
+
+if __name__ == "__main__" and "despejar" in sys.argv:
+    despejar(sys.argv[-1])
+elif __name__ == "__main__":
     e = exportar()
     if "previas" in sys.argv:
         import abadia_previas

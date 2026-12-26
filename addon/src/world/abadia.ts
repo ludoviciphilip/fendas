@@ -13,6 +13,7 @@ import { spawnMob } from "../realm/mobs";
 import { SUBZONA, acenderVila, reforcarLuzes } from "./atmosfera";
 import { pergaminhos } from "./castles";
 import { clearStaleSitesNear, registerDiscoverySite, registerRestoreHandler } from "./dungeons";
+import { ALCANCE, SOLTO, bloco, forma, terreno } from "./abadia_terreno";
 import { connectChains, localToVila, placeBuilding } from "./estruturas";
 import { registerStructureType, structureSites } from "./placement";
 import { VILA_LAYOUTS } from "./vila_layouts";
@@ -28,15 +29,12 @@ export const TAG_GUARDA_ABADIA = "fendas_abad_guarda";
 export const TAG_MESTRE = "abad_mestre:";
 const tagDe = (key: string) => `abad:${key}`;
 
-/** meia largura da obra, e o anel em volta que se mistura ao terreno */
-const RAIO = ABADIA.raio;
-const ANEL = 12;
-const ALCANCE = Math.ceil(RAIO * (1 + ANEL / RAIO)) + 1;
-
 export interface Sitio {
   key: string;
   center: Vector3;
 }
+
+const RAIO = ABADIA.raio;
 
 /** canto do bloco da camada 0 do desenho; a água de cima (ABADIA.na) fica na altura do chão natural */
 const base = (c: Vector3) => ({ x: Math.round(c.x - 0.5), y: Math.round(c.y) - 1 - ABADIA.na, z: Math.round(c.z - 0.5) });
@@ -50,8 +48,6 @@ export function naCaixa(center: Vector3, c: Caixa, loc: Vector3, folga = 0): boo
   const x = loc.x - b.x, y = loc.y - b.y, z = loc.z - b.z;
   return x >= c.x0 - folga && x < c.x1 + 1 + folga && y >= c.y0 - folga && y < c.y1 + 1 + folga && z >= c.z0 - folga && z < c.z1 + 1 + folga;
 }
-/** raio do "quadrado redondo" do lago: 1 = a beira da obra */
-const forma = (dx: number, dz: number) => Math.cbrt(Math.abs(dx / RAIO) ** 3 + Math.abs(dz / RAIO) ** 3);
 /** na abadia e fora da capela afundada */
 export function pacificaEm(center: Vector3, loc: Vector3): boolean {
   const b = base(center);
@@ -109,69 +105,6 @@ export function temConstrucao(dim: Dimension, x: number, y: number, z: number): 
 }
 
 // ---------------- obra ----------------
-const SOLTO = /:air$|water|lava|leaves|_log$|_wood$|sapling|snow_layer|short_grass|tall_grass|fern|flower|vine|mushroom|bush|kelp|seagrass|bamboo|lily|reeds/;
-const CHAO = /^minecraft:(grass_block|podzol|mud|coarse_dirt|moss_block|dirt|dirt_with_roots|mycelium|muddy_mangrove_roots)$/;
-const bloco = (dim: Dimension, p: Vector3) => {
-  try {
-    return dim.getBlock(p);
-  } catch {
-    return undefined;
-  }
-};
-function enche(dim: Dimension, x: number, y0: number, z: number, y1: number, tipo: string) {
-  if (y1 < y0) return;
-  try {
-    dim.fillBlocks(new BlockVolume({ x, y: y0, z }, { x, y: y1, z }), tipo);
-  } catch {}
-}
-/** topo natural da coluna e o chão firme abaixo dele */
-function coluna(dim: Dimension, x: number, z: number, de: number) {
-  let topo = de;
-  try {
-    topo = dim.getTopmostBlock({ x, z })?.y ?? de;
-  } catch {}
-  let y = topo;
-  for (let i = 0; i < 60; i++, y--) {
-    const b = bloco(dim, { x, y, z });
-    if (!b || !SOLTO.test(b.typeId)) break;
-  }
-  return { topo, chao: y };
-}
-/** `g` = altura do chão natural (e da água). Dentro da forma: limpa por cima e firma por baixo, as peças fazem o resto.
- *  No anel: o terreno desliza até a beira, sem parede nem buraco. */
-function* terreno(dim: Dimension, c: Vector3, g: number): Generator<void, void, void> {
-  let n = 0;
-  for (let dx = -ALCANCE; dx <= ALCANCE; dx++)
-    for (let dz = -ALCANCE; dz <= ALCANCE; dz++) {
-      const s = forma(dx, dz);
-      const x = c.x + dx, z = c.z + dz;
-      // beira irregular, para o anel não desenhar o contorno
-      const d = (s - 1) * RAIO + Math.sin(x * 0.37) * 1.4 + Math.cos(z * 0.29) * 1.4;
-      if (s > 1 && d > ANEL) continue;
-      const q = coluna(dim, x, z, g);
-      if (s <= 1) {
-        enche(dim, x, g + 1, z, Math.max(q.topo, g) + 1, "minecraft:air");
-        for (let y = g - ABADIA.na - 1; y > g - 14; y--) {
-          const b = bloco(dim, { x, y, z });
-          if (!b || !SOLTO.test(b.typeId)) break;
-          b.setType("minecraft:dirt");
-        }
-      } else {
-        const t = Math.min(1, Math.max(0, d / ANEL));
-        const alvo = Math.round(g + (q.chao - g) * t * t * (3 - 2 * t));
-        if (alvo !== q.chao) {
-          const antes = bloco(dim, { x, y: q.chao, z })?.typeId ?? "";
-          if (q.chao > alvo) enche(dim, x, alvo + 1, z, q.topo + 1, "minecraft:air");
-          else enche(dim, x, q.chao + 1, z, alvo - 1, "minecraft:dirt");
-          try {
-            dim.getBlock({ x, y: alvo, z })?.setType(CHAO.test(antes) ? antes : "minecraft:grass_block");
-          } catch {}
-        }
-      }
-      if (++n % 50 === 0) yield;
-    }
-}
-
 const COR_LUZ = ["fendas:luz_ambar", "fendas:luz_teal", "fendas:luz_fria"];
 function* luzes(dim: Dimension, c: Vector3): Generator<void, number, void> {
   let n = 0, i = 0;

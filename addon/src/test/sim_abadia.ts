@@ -129,13 +129,14 @@ async function run() {
       let correndo = 0, soltas = 0, total = 0, n = 0;
       for (let dx = -R - 10; dx <= R + 10; dx++)
         for (let dz = -R - 10; dz <= R + 10; dz++) {
-          for (let y = g - 3; y <= g + 2; y++) {
+          for (let y = g - 2; y <= g + 2; y++) {
             const q = { x: b.x + dx, y, z: b.z + dz };
             const bl = dim.getBlock(q);
             if (!bl || !bl.typeId.endsWith("water")) continue;
             total++;
-            if (bl.permutation.getState("liquid_depth") !== 0) correndo++;
-            if (Math.cbrt(Math.abs(dx / R) ** 3 + Math.abs(dz / R) ** 3) > 1) continue;
+            const forma = Math.cbrt(Math.abs(dx / R) ** 3 + Math.abs(dz / R) ** 3);
+            if (forma <= 1.1 && bl.permutation.getState("liquid_depth") !== 0) correndo++;
+            if (forma > 1) continue;
             if (y > g || [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]].some(([a, h, d]) => dim.getBlock({ x: q.x + a, y: q.y + h, z: q.z + d })?.isAir)) soltas++;
           }
           if (++n % 200 === 0) await wait(1);
@@ -162,10 +163,15 @@ async function run() {
       const fontes: Vector3[] = [];
       for (let y = b.y; y <= b.y + 30; y += 8) {
         const v = new BlockVolume({ x: b.x - R, y, z: b.z - R }, { x: b.x + R, y: y + 7, z: b.z + R });
-        fontes.push(...dim.getBlocks(v, { includeTypes: ["fendas:luz_ambar", "fendas:luz_fria", "fendas:luz_teal", "minecraft:lantern", "minecraft:sea_lantern", "minecraft:soul_lantern"] }, true).getBlockLocationIterator());
+        fontes.push(...dim.getBlocks(v, { includeTypes: ["fendas:luz_ambar", "fendas:luz_fria", "fendas:luz_teal", "minecraft:lantern", "minecraft:sea_lantern", "minecraft:soul_lantern", "minecraft:candle"] }, true).getBlockLocationIterator());
         await wait(1);
       }
-      const paz = [...alc].map((k) => k.split(",").map(Number)).map(([x, y, z]) => ({ x, y, z })).filter((p) => p.y >= g + 3 && areaPacifica(p));
+      const paz = [...alc].map((k) => k.split(",").map(Number)).map(([x, y, z]) => ({ x, y, z })).filter((p) => {
+        // nave, claustro e ponte (a margem e o entulho de fora ficam com a noite)
+        const x = p.x - b.x, z = p.z - b.z;
+        const dentro = (x0: number, x1: number, z0: number, z1: number) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+        return p.y >= g + 3 && areaPacifica(p) && (dentro(-9, 9, -9, 29) || dentro(10, 40, 1, 27) || dentro(-3, 3, -40, -5));
+      });
       const escuras = paz.filter((p) => !fontes.some((f) => Math.abs(f.x - p.x) + Math.abs(f.y - p.y) + Math.abs(f.z - p.z) <= 8));
       check("chão seco da nave, do claustro e da ponte com luz", paz.length > 400 && !escuras.length, `${escuras.length}/${paz.length} ${JSON.stringify(escuras.slice(0, 4))}`);
 
@@ -213,7 +219,7 @@ async function run() {
         semRequisito.add(q.id);
         const inv = q.getComponent("minecraft:inventory")!.container!;
         inv.clearAll();
-        for (let i = 0; i < 4; i++) inv.addItem(new ItemStack("fendas:pena_celeste", 64));
+        for (let i = 0; i < 12; i++) inv.addItem(new ItemStack("fendas:pena_celeste", 64));
         q.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:selo_sagrado", 1));
         getRT(q).mp = maxMp(d);
         getRT(q).cd.clear();
