@@ -4,7 +4,7 @@ Ossos: `mao` > gv0 > gv > gv1 > gvs0 > gvs > gvs1 > `arma`. `gv` mexe nos eixos 
 do punho, só em 1ª pessoa; `gvs` gira a haste em volta dela mesma (1ª e 3ª pessoa). Parado, tudo vale zero: o repouso não muda.
 A luz (`gvluz`) corre pela haste em 1ª e 3ª pessoa; o fio de rastro é só de 1ª. Em 3ª pessoa o braço vem de cajado_corpo.py.
 
-Tudo sai de `fendas:conj` e `fendas:conj_t`. Estados em v.fendas_cj_e: 0 repouso, 1 juntando, 2 soltando, 3 desfeita,
+Tudo sai de `fendas:conj` e `fendas:conj_t`. Estados em v.fendas_cg_e: 0 repouso, 1 juntando, 2 soltando, 3 desfeita,
 4 sustentando. O avanço é medido em fração da conjuração, então a maestria não corta o desenho."""
 import json
 
@@ -13,7 +13,7 @@ from PIL import Image
 
 import varinhas_gesto as vg
 
-V = "v.fendas_cj_"
+V = "v.fendas_cg_"
 CANAIS = ("x", "y", "z", "a", "b", "s")   # punho, a (negativo = ponta à frente), b (positivo = direita), s = giro na haste
 DUR_SOLTA, DUR_CAI = .75, .7
 FORCAS = ("barreira", "rapida", "media", "forte", "suprema")
