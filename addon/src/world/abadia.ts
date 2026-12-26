@@ -2,7 +2,7 @@
 // Desenho em art/vilas/abadia.py (peças de até 32³ + abadia_dados.ts). Aqui fica o jogo:
 // lago encaixado no terreno sem vazar, luzes, Mestre, guardas presos à capela, baú por jogador,
 // zona sem inimigos (tudo, menos a capela afundada), sino e vaga-lumes.
-import { BlockVolume, Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { BlockTypes, BlockVolume, Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
 import { fxFor, hashStr, isOverworld, log, msg, rng, zonasSemSpawn } from "../core/util";
 import { MARCA } from "../magia/seguidores";
@@ -96,11 +96,13 @@ const DE_JOGADOR = [
 /** há construção (de jogador ou do jogo) no terreno da obra? */
 export function temConstrucao(dim: Dimension, x: number, y: number, z: number): boolean {
   const r = RAIO + 8;
+  // um id que o jogo não tem faria a busca inteira falhar
+  const procurados = DE_JOGADOR.filter((id) => !!BlockTypes.get(id));
   for (let ax = x - r; ax <= x + r; ax += 29)
     for (let az = z - r; az <= z + r; az += 29) {
       try {
         const v = new BlockVolume({ x: ax, y: y - 4, z: az }, { x: Math.min(x + r, ax + 28), y: y + 20, z: Math.min(z + r, az + 28) });
-        if (dim.getBlocks(v, { includeTypes: DE_JOGADOR }, true).getCapacity() > 0) return true;
+        if (dim.getBlocks(v, { includeTypes: procurados }, true).getCapacity() > 0) return true;
       } catch {}
     }
   return false;

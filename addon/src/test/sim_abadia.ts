@@ -13,7 +13,7 @@ import { magiasDe, precoDaAula } from "../magia/onde_aprende";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
 import { countItem, rumores } from "../ui/menu";
-import { ABADIA_ID, NOME_ABADIA, Sitio, TAG_ABADIA, TAG_GUARDA_ABADIA, TAG_MESTRE, abreBau, areaPacifica, bauDe, cuidaMestre, naCaixa, pontoNoMundo, prendeGuardas } from "../world/abadia";
+import { ABADIA_ID, NOME_ABADIA, Sitio, TAG_ABADIA, TAG_GUARDA_ABADIA, TAG_MESTRE, abreBau, areaPacifica, bauDe, cuidaMestre, naCaixa, pontoNoMundo, prendeGuardas, temConstrucao } from "../world/abadia";
 import { ABADIA, type Caixa } from "../world/abadia_dados";
 import { CASA_ABADIA, TAG_FERIDO, comecaNaAbadia, vendePocao } from "../world/abadia_ensino";
 import * as E from "../world/academia_ensino";
@@ -98,6 +98,15 @@ async function run() {
     }
     check("achou terreno baixo", !!alvo, JSON.stringify(alvo));
     if (!alvo) throw new Error("sem terreno");
+    await withArea(dim, "simabad_v", { x: alvo.x - 60, y: 60, z: alvo.z - 60 }, { x: alvo.x + 60, y: 90, z: alvo.z + 60 }, async () => {
+      await wait(10);
+      const q = { x: alvo!.x + 20, z: alvo!.z + 20 };
+      const y = (dim.getTopmostBlock(q)?.y ?? 63) + 1;
+      const antes = temConstrucao(dim, alvo!.x, y - 1, alvo!.z);
+      dim.getBlock({ ...q, y })?.setType("minecraft:crafting_table");
+      check("construção de jogador no terreno é vista", !antes && temConstrucao(dim, alvo!.x, y - 1, alvo!.z), `antes ${antes}`);
+      dim.getBlock({ ...q, y })?.setType("minecraft:air");
+    });
     const t0 = system.currentTick;
     const c = await forceGenerateStructure(ABADIA_ID, { ...alvo, y: 80 });
     check("gerou", !!c, c ? `${c.x},${c.y},${c.z} em ${((system.currentTick - t0) / 20).toFixed(1)} s` : "");
