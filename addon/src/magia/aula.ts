@@ -4,6 +4,7 @@ import type { Player } from "@minecraft/server";
 export const emAula = new Map<string, string>(); // id do jogador -> magia emprestada
 /** bonecos da aula e ecos da prova: a zona pacífica da Academia não os apaga */
 export const TAG_ALVO = "fendas_aula_alvo";
-export const TAG_PROVA = "fendas_prova";
+// nome próprio: "fendas_prova" é das provações dos povos, que apagam tudo o que tem essa marca sem dono
+export const TAG_PROVA = "fendas_acad_eco";
 /** magias que saem sem o ritual de conjuração (domínio Realidade) também contam na aula */
 export const saiuSemConjurar: { f?: (p: Player, id: string) => void } = {};
