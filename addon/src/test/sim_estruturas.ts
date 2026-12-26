@@ -1,6 +1,7 @@
 /** Confere no motor real que as .mcstructure carregam, giram e mantêm os estados. scriptevent fendas:simestruturas */
 import { system, world } from "@minecraft/server";
 import { log } from "../core/util";
+import { VILA_LAYOUTS } from "../world/vila_layouts";
 import { connectChains, placeBuilding } from "../world/estruturas";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -20,6 +21,9 @@ async function run() {
     if (tam.hasTickingArea("simestr")) tam.removeTickingArea("simestr");
     await Promise.race([tam.createTickingArea("simestr", { dimension: dim, from: o, to: { x: o.x + 80, y: 220, z: o.z + 16 } }), wait(600)]);
     log("[simestruturas] ids", world.structureManager.getPackStructureIds().filter((i) => i.startsWith("fendas:")).join(","));
+    const ids = world.structureManager.getPackStructureIds();
+    const semPeca = VILA_LAYOUTS.abadia.places.filter((q) => !ids.includes("fendas:" + q.id)).map((q) => q.id);
+    check("peças da Abadia carregadas", !semPeca.length, semPeca.join());
     const S = 11; // tenda 11x11; fogueira em (9,1,0), baú em (8,1,8)
     const rot = (x: number, z: number, f: number) => (f === 0 ? [x, z] : f === 1 ? [z, S - 1 - x] : f === 2 ? [S - 1 - x, S - 1 - z] : [S - 1 - z, x]);
     for (const f of [0, 1, 2, 3] as const) {
