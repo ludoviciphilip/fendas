@@ -4,15 +4,24 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 ## Bardo (`/fendas:teste` > Kit do Bardo; origem Bardo em personagem novo)
-- [ ] Antes de tudo: rodar `fendas:simbardo`, `simensino`, `simlojas`, `simsustento`, `sim classes`, `simconjuracao`, `simarmaduras`.
 - [ ] Ritmo no Switch 2 e no PC: o tique e a nota se percebem? A janela é justa? Atrapalha a barra de cima?
 - [ ] Cada instrumento: golpear toca, Agachar e golpear prepara o forte; esquivar no preparo desiste. Toque de clique perto de bloco não toca.
-- [ ] Tela de escolha de origem: agora com dez, em quatro fileiras. Cabe em TV e em modo portátil? (figura do Bardo é provisória)
+- [ ] Tela de escolha de origem: agora com dez, em quatro fileiras. Cabe em TV e em modo portátil?
 - [ ] Música sustentada: a aura no instrumento acende e apaga junto. Com outra pessoa: fôlego, pressa e proteção se sentem?
 - [ ] Coro, Acalanto e derrubar: os comuns param de atacar de verdade? Chefe nunca para.
 - [ ] Dano: o Bardo parece mais fraco que o Mago num alvo só e melhor em grupo?
-- [ ] Gestos e efeitos da arte, quando chegarem: recomeçam a cada golpe e batem com o dano?
+- [ ] Gestos dos quatro instrumentos em 1ª e 3ª pessoa: recomeçam a cada golpe e batem com o dano? A mira fica livre?
+- [ ] Roupas: Ópera (fitas correndo, cauda ao agachar), Carrilhão (campanário virando a cabeça), Fiandeira (tear na câmera de ação).
 - [ ] PvP ligado e desligado com os quatro instrumentos.
+
+## Golem de gelo (Rainha da Lua, modo Sangue)
+- [ ] Brilho e leitura à noite; tapa a mira ou empurra?
+- [ ] O passo parece apressado? A batida com o escudo repete a cada golpe? A queda em cacos aparece inteira?
+
+## Cajados com gesto (Kit de Mago em `/fendas:teste`)
+- [ ] Os cinco gestos em 1ª pessoa: rápida, média, forte, suprema e barreira se distinguem? A mira fica livre?
+- [ ] 3ª pessoa e com outra pessoa olhando: a base bate no chão? O cajado entra na saia longa?
+- [ ] Cajado na mão secundária em 1ª pessoa.
 
 ## Retorno do Luis na 0.15.9 (25/12, tarde, sozinho)
 - [x] Jatos seguem o corpo.
