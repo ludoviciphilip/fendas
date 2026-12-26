@@ -56,6 +56,14 @@ export interface StructureTypeDef {
   altura?: number;
   /** altura da camada do chão do desenho (padrão: a mediana da amostra) */
   base?: (dim: Dimension, x: number, z: number, mediana: number) => number;
+  /** biomas da lista de água (pântano, rio...) que este tipo aceita */
+  aceitaBiomas?: string[];
+  /** maior desnível aceito sem contar os extremos do terreno */
+  mioloMax?: number;
+  /** fração de água aceita no terreno (o desenho traz o próprio lago) */
+  aguaMax?: number;
+  /** motivo para não construir neste ponto, visto só na hora da obra natural */
+  recusa?: (dim: Dimension, x: number, y: number, z: number) => string | undefined;
   /** onde o /fendas:irpara deixa o jogador */
   chegada?: (center: Vector3) => Vector3;
 }
@@ -203,11 +211,13 @@ interface TerrainSample {
   waterFraction: number;
   spread: number;
   centerIsWater: boolean;
+  /** desnível sem os 5% mais altos e os 5% mais baixos: um buraco ou pedra solta não reprova o lugar */
+  miolo: number;
 }
 /** amostra o footprint+anel (grade esparsa) para decidir se o sítio serve: rejeita água
  *  demais (litoral/lago) ou terreno íngreme demais, e devolve a altura mediana do chão
  *  (ignorando água/árvore/planta) pra usar como base do nivelamento. */
-function sampleTerrain(dim: Dimension, cx: number, cz: number, r: number, stride = 4): TerrainSample | undefined {
+export function sampleTerrain(dim: Dimension, cx: number, cz: number, r: number, stride = 4): TerrainSample | undefined {
   const heights: number[] = [];
   let waterSamples = 0;
   let total = 0;
@@ -237,7 +247,8 @@ function sampleTerrain(dim: Dimension, cx: number, cz: number, r: number, stride
   heights.sort((a, b) => a - b);
   const medianY = heights[Math.floor(heights.length / 2)];
   const spread = heights[heights.length - 1] - heights[0];
-  return { medianY, waterFraction: total ? waterSamples / total : 0, spread, centerIsWater };
+  const em = (f: number) => heights[Math.min(heights.length - 1, Math.floor(heights.length * f))];
+  return { medianY, waterFraction: total ? waterSamples / total : 0, spread, centerIsWater, miolo: em(0.95) - em(0.05) };
 }
 
 /** achata o terreno com footprint circular + anel de transição suave (sem paredes/pilares):
@@ -245,6 +256,14 @@ function sampleTerrain(dim: Dimension, cx: number, cz: number, r: number, stride
  *  até o chão natural da coluna, e o topo/subsolo são recompostos com a paleta local da
  *  superfície (grama+terra, ou areia no deserto) — nunca deixa coluna "pelada" de pedra crua. */
 const FLATTEN_RING = 10;
+/** motivo para o terreno não servir a esta estrutura; a mesma regra vale no jogo e nos testes */
+export function terrenoRuim(def: Pick<StructureTypeDef, "aguaMax" | "desnivelMax" | "mioloMax">, t: TerrainSample, ultimas = false): string | undefined {
+  if ((def.aguaMax === undefined && t.centerIsWater) || t.waterFraction > (def.aguaMax ?? MAX_WATER_FRACTION)) return `água ${Math.round(t.waterFraction * 100)}%`;
+  if (def.mioloMax !== undefined && t.miolo > def.mioloMax) return `desnível geral ${t.miolo}`;
+  if (def.desnivelMax !== undefined ? t.spread > def.desnivelMax : t.spread > MAX_HEIGHT_SPREAD && !ultimas) return `desnível ${t.spread}`;
+  return undefined;
+}
+export const tipoDeEstrutura = (id: string) => TYPES.get(id);
 function* flatten(dim: Dimension, base: Vector3, r: number, desert = false): Generator<void, void, void> {
   const yFlat = Math.round(base.y);
   const top = desert ? "minecraft:sand" : "minecraft:grass_block";
@@ -341,7 +360,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         try {
           biome = dim.getBiome({ x: ox, y: top.y, z: oz }).id;
         } catch {}
-        if (BAD_BIOME.some((b) => biome.includes(b))) return no("bioma " + biome);
+        if (BAD_BIOME.some((b) => biome.includes(b) && !def.aceitaBiomas?.includes(b))) return no("bioma " + biome);
         if (def.biomeAvoid?.some((b) => biome.includes(b))) return no("bioma evitado " + biome);
         if (def.biomeSomente && !def.biomeSomente.some((b) => biome.includes(b))) return no("fora dos biomas " + biome);
         const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
@@ -354,12 +373,14 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         if (perto) return no(`perto demais de ${perto.type}`);
         const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
         if (!terrain) return no("sem amostra de terreno");
-        if (terrain.centerIsWater || terrain.waterFraction > MAX_WATER_FRACTION) return no(`água ${Math.round(terrain.waterFraction * 100)}% ${biome}`);
-        if (def.desnivelMax !== undefined ? terrain.spread > def.desnivelMax : terrain.spread > MAX_HEIGHT_SPREAD && i < tries - 2) return no(`desnível ${terrain.spread} ${biome}`); // última tentativa aceita, mas ainda assim nivelado com anel
+        const ruim = terrenoRuim(def, terrain, i >= tries - 2); // as últimas tentativas aceitam mais desnível, e o terreno é nivelado
+        if (ruim) return no(`${ruim} ${biome}`);
         // obra grande sem aplainar não pode cair em cima de ninguém
         if (def.semNivelar && world.getAllPlayers().some((p) => isOverworld(p.dimension) && distXZ(p.location, { x: ox, y: 0, z: oz }) < footprint + 8)) return no("jogador no terreno");
         const groundY = def.base?.(dim, ox, oz, terrain.medianY) ?? terrain.medianY;
         if (groundY + (def.altura ?? 40) > 318) return no(`alto demais ${groundY}`);
+        const veto = def.recusa?.(dim, ox, groundY, oz);
+        if (veto) return no(veto);
         const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
         await obra(center);
 
@@ -373,7 +394,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         await withArea(dim, "fendas_bioma_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - 4, y: 60, z: oz - 4 }, { x: ox + 4, y: 70, z: oz + 4 }, async () => {
           b = dim.getBiome({ x: ox, y: 64, z: oz }).id;
         });
-        if (!def.biomeSomente.some((s) => b.includes(s)) || BAD_BIOME.some((s) => b.includes(s))) {
+        if (!def.biomeSomente.some((s) => b.includes(s)) || BAD_BIOME.some((s) => b.includes(s) && !def.aceitaBiomas?.includes(s))) {
           no("fora dos biomas " + b);
           continue;
         }

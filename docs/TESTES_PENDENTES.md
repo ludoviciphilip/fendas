@@ -621,3 +621,15 @@ defeito na auréola e no movimento das mechas; o restante "muito bom".
 - [ ] Maestria: a janela, a subida de nível e a escolha de caminho no nível 5.
 - [ ] Magias combinadas, com outra pessoa: as seis.
 
+## Abadia Alagada (nova)
+
+Para ir: `/fendas:teste` > "Ir à Abadia mais próxima" (ou `/fendas:irpara abadia_alagada`), em área ainda não explorada.
+
+- [ ] Chegada: de longe se vê a torre torta, o telhado e a rosácea; a ponte leva à porta.
+- [ ] O lago: margem natural, sem parede de água, sem água escorrendo, sem bloco solto em volta.
+- [ ] À noite: rosácea clara, capela ciano, nave e ponte iluminadas; neblina baixa sem tapar demais.
+- [ ] Sino distante de tempos em tempos (volume e distância agradam?).
+- [ ] Mestre no claustro (arco à esquerda da nave): janela, aula de um milagre de proteção, do Dom da Vida e de um que fere; poções.
+- [ ] Capela: luta com água na cintura, guardas não saem nem renascem; baú no fundo dá a parte de cada um uma vez e não quebra.
+- [ ] No Switch 2: engasgo ao gerar a obra e ao chegar.
+

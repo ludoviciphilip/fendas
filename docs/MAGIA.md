@@ -415,3 +415,12 @@ Proposta para o mod (a confirmar com o Luis):
   `docs/concept/folha_rainha_modos.jpg` (`rainha_modos_a_1.jpg`); a lua atrás da cabeça é efeito animado, pálida ou vermelha conforme o modo.
 - **Vestido (25/12):** o Luis ficou entre 4, 5 e 6 da `folha_rainha_cristal.jpg`. Proposta em desenho: base na 5 (geodo), leque de cristal da 6 e
   coroa de fases da lua da 4, em `docs/concept/rainha_modos/`. Falta a aprovação dele e da namorada.
+
+## Abadia Alagada (milagres)
+
+- O **Mestre da Abadia** ensina os mesmos 12 milagres médios e fortes dos Mestres Feéricos (que continuam vendendo o pergaminho).
+- É o sistema de aula da Academia: paga uma vez em Penas Celestes (mesmo preço do pergaminho), a magia é emprestada por 3 minutos e fica depois de praticada dentro da Abadia, com o selo na mão.
+- Prática: os que protegem saem sem alvo; o Dom da Vida cura um peregrino ferido; os que ferem usam bonecos no claustro.
+- O Mestre também vende Poção de Cura Menor e Poção de Cura (não há água benta no mod).
+- Baú do fundo da capela: uma parte por jogador (2 pergaminhos, diamantes, Penas, poções, maçã dourada, esmeraldas).
+
