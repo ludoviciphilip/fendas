@@ -21,6 +21,8 @@ import { aplicaCabelo } from "../realm/cabelos";
 import { aplicaCorpo } from "../realm/corpos";
 import { LAIRS } from "../realm/arquipelago";
 import { Janela } from "./janela";
+import { Modo, NOME_MODO, RAINHA, limpa, rainhaTeste } from "../magia/rainha_lua";
+import { kitArmaduras } from "../realm/armaduras";
 
 const PERSONAGEM = "fendas:teste_antes";
 const PROVA = "fendas:teste_prova";
@@ -299,6 +301,29 @@ const poderes = (p: Player) =>
     ["Voltar ao meu personagem", () => void (devolvePersonagem(p) ? msg(p, "§aSeu personagem voltou a ser o de antes.") : msg(p, "§7Não há personagem guardado."))],
   ]);
 
+/** o conjunto da Rainha no modo pedido, com o item para lutar e os descansos zerados */
+export function vesteRainha(p: Player, modo: Modo) {
+  if (!guardaPersonagem(p)) return;
+  const eq = p.getComponent("minecraft:equippable")!;
+  const inv = p.getComponent("minecraft:inventory")!.container;
+  for (const slot of [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet]) {
+    const it = eq.getEquipment(slot);
+    if (!it || it.typeId.startsWith("fendas:arm_rainha_lua")) continue;
+    const sobra = inv.addItem(it);
+    if (sobra) p.dimension.spawnItem(sobra, p.location);
+    eq.setEquipment(slot);
+  }
+  kitArmaduras(p, RAINHA.conjunto);
+  getData(p).rainha = modo;
+  markDirty(p);
+  limpa(p.id);
+  rainhaTeste.viradas.delete(p.id);
+  rainhaTeste.descansos.delete(p.id);
+  da(p, modo === "sangue" ? "minecraft:diamond_sword" : "fendas:cajado_erudito");
+  enche(p);
+  msg(p, `§e${NOME_MODO[modo]} vestida. §7Virar a Lua está no cajado e, no Sangue, também na arma de perto.`);
+}
+
 export function menuTeste(p: Player) {
   const guardado = temPersonagemGuardado(p)
     ? "§bSeu personagem de antes está guardado.§r Voltar o devolve, e o que mudou depois se perde (os itens ficam)."
@@ -310,6 +335,7 @@ export function menuTeste(p: Player) {
     ["Familiares", () => escolhe(p, "Familiares", "Chama o escolhido para o seu lado.", IDS.map((k): Opcao => [FAMILIARES[k].nome, () => chamaFamiliar(p, k)]))],
     ["Chefes", () => escolhe(p, "Chefes", "Leva até a arena, com vida, mana e recargas cheias.", CHEFES.map((c): Opcao => [c.nome, () => levaAoChefe(p, c)]))],
     ["Preparar para lutar", () => preparaLuta(p)],
+    ["Rainha da Lua", () => escolhe(p, "Rainha da Lua", "Veste o conjunto no modo escolhido. As peças que você usava vão para a mochila.", (["radiante", "sangue"] as const).map((m): Opcao => [NOME_MODO[m], () => vesteRainha(p, m)]))],
     ["Ir à Academia mais próxima", () => levaAAcademia(p)],
     ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Voltar para onde estava", () => voltar(p)],

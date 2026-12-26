@@ -1,0 +1,383 @@
+/** Rainha da Lua em dois modos: troca, bônus, estrelas, feixes, Queda da Lua, golem e PvP.
+ *  scriptevent fendas:simrainha (SÓ no mundo de teste; leva cerca de um minuto e meio) */
+import { Entity, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
+import { abilitiesFor, castSelected } from "../classes/abilities";
+import { curvaArma } from "../build/scaling";
+import { definePvp } from "../combat/pvp";
+import { getRT, maxMp, total } from "../combat/state";
+import { getData } from "../core/data";
+import { dealDamage, health, living, log, now } from "../core/util";
+import { ajusteDe, escalaArea, soltou } from "../magia/ajustes";
+import { PROP } from "../magia/lua_viuva";
+import { RAINHA, arco, chamaGolem, estrelasDe, feixes, modoDe, poeEstrela, rainhaTeste, viraLua } from "../magia/rainha_lua";
+import { provocados } from "../magia/seguidores";
+import { PECAS, atualiza, itemDe } from "../realm/armaduras";
+import { spawnMob } from "../realm/mobs";
+import { palco, wait } from "./sim_poderes_shadar";
+
+const SLOTS = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
+
+async function run() {
+  await palco("rainha", "herdeiro", 9200, async (T) => {
+    const { check, p, amigo, C, dim, ferido } = T;
+    const q = amigo.p;
+    const eq = (x: Player) => x.getComponent("minecraft:equippable")!;
+    const segura = (x: Player, mao?: string) => eq(x).setEquipment(EquipmentSlot.Mainhand, mao ? new ItemStack(mao, 1) : undefined);
+    const veste = async (x: Player, pecas = 4) => {
+      PECAS.forEach((peca, i) => eq(x).setEquipment(SLOTS[i], i < pecas ? new ItemStack(itemDe(RAINHA.conjunto, peca), 1) : undefined));
+      atualiza(x);
+      await wait(6);
+    };
+    const tem = (id: string) => abilitiesFor(p).some((a) => a.id === id);
+    const modo = async (m: "radiante" | "sangue", x: Player = p) => {
+      getData(x).rainha = m;
+      await wait(6);
+    };
+    /** vida que `em_` perde com um golpe de `de` */
+    const fere = async (em_: Entity, de: Entity, dano: number, tipo?: string, causa = "magic") => {
+      // de costas o golpe de arma sairia 50% mais forte
+      em_.teleport(em_.location, { facingLocation: de.location, keepVelocity: false });
+      await wait(12);
+      health(em_)!.resetToMaxValue();
+      const h = health(em_)!.currentValue;
+      dealDamage(em_, dano, de, causa, tipo);
+      await wait(1);
+      return h - health(em_)!.currentValue;
+    };
+    const razao = (a: number, b: number) => (b > 0 ? a / b : 0);
+    const perto = (a: number, b: number) => Math.abs(a - b) < 0.03;
+    const txt = (a: number, b: number) => `${a.toFixed(3)} -> ${b.toFixed(3)} (x${razao(b, a).toFixed(3)})`;
+    const limpaTudo = async () => {
+      T.limpa();
+      rainhaTeste.viradas.clear();
+      rainhaTeste.descansos.clear();
+      rainhaTeste.ultimaEstrela.clear();
+      rainhaTeste.armadas.clear();
+      rainhaTeste.caiu.clear();
+      rainhaTeste.feridos.clear();
+      await wait(4);
+    };
+
+    try {
+      await T.poe(amigo, -10, -10);
+      segura(p, "fendas:cajado_aprendiz");
+
+      // ---- só com as quatro peças ----
+      await veste(p, 3);
+      check("três peças: sem modo nem habilidade", !modoDe(p) && !tem("virar_lua") && !viraLua(p) && p.getProperty(PROP) === 0);
+      // ---- bases sem o conjunto ----
+      await veste(p, 0);
+      const longe = await T.alvo(0, 9);
+      const colado = await T.alvo(2, 0);
+      segura(p, "minecraft:iron_sword");
+      const base = {
+        arma: await fere(colado, p, 80, undefined, "entityAttack"),
+        gelo: await fere(longe, p, 80, "gelo"),
+        fogo: await fere(longe, p, 80, "fogo"),
+        fogoPerto: await fere(colado, p, 80, "fogo"),
+      };
+      segura(p, "fendas:cajado_aprendiz");
+
+      // ---- troca ----
+      await veste(p);
+      check("vestir começa na Radiante", modoDe(p) === "radiante" && p.getProperty(PROP) === 4, `${modoDe(p)} ${p.getProperty(PROP)}`);
+      check("virar a lua está no cajado, sem golem", tem("virar_lua") && !tem("golem_lua"));
+      segura(p, "minecraft:iron_sword");
+      check("na Radiante, arma sem catalisador não tem a habilidade", !tem("virar_lua"));
+      segura(p, "fendas:cajado_aprendiz");
+      check("vira para Sangue", viraLua(p) && modoDe(p) === "sangue");
+      await wait(4);
+      check("propriedade do Sangue", p.getProperty(PROP) === 6, String(p.getProperty(PROP)));
+      check("descanso de 15 s", !viraLua(p) && modoDe(p) === "sangue");
+      segura(p, "minecraft:iron_sword");
+      check("no Sangue, arma na mão tem golem e virar", tem("golem_lua") && tem("virar_lua"), abilitiesFor(p).map((a) => a.id).join(","));
+      await veste(p, 3);
+      check("tirar uma peça desliga", !modoDe(p) && p.getProperty(PROP) === 0 && !tem("golem_lua"));
+      await veste(p);
+      check("o modo fica guardado", modoDe(p) === "sangue");
+      rainhaTeste.viradas.clear();
+      getData(p).abilSel = { ...(getData(p).abilSel ?? {}), arma: "virar_lua" };
+      castSelected(p);
+      await wait(2);
+      check("com arma, o primeiro uso só pede confirmação", modoDe(p) === "sangue");
+      castSelected(p);
+      await wait(2);
+      check("o segundo vira", modoDe(p) === "radiante", String(modoDe(p)));
+
+      // ---- números da Radiante ----
+      await modo("radiante");
+      const gelo = await fere(longe, p, 80, "gelo");
+      check("Radiante: gelo +20%", perto(razao(gelo, base.gelo), 1.2), txt(base.gelo, gelo));
+      const fogo = await fere(longe, p, 80, "fogo");
+      check("Radiante: fogo não muda", perto(razao(fogo, base.fogo), 1), txt(base.fogo, fogo));
+      const leva = async () => {
+        T.cura();
+        const de_perto = await fere(p, colado, 4, undefined, "entityAttack");
+        T.cura();
+        return [de_perto, await fere(p, longe, 4, undefined, "entityAttack")];
+      };
+      const [sofre, sofreLonge] = await leva();
+      await modo("sangue");
+      const [normal, normalLonge] = await leva();
+      await modo("radiante");
+      check("Radiante: +10% de dano de perto", perto(razao(sofre, normal), 1.1), txt(normal, sofre));
+      check("Radiante: de longe não muda", perto(razao(sofreLonge, normalLonge), 1), txt(normalLonge, sofreLonge));
+      check("Radiante: área 20% maior", escalaArea(p) === 1.2, String(escalaArea(p)));
+      getRT(p).mp = maxMp(getData(p));
+      check("o bônus antigo de mana cheia saiu", ajusteDe(p, "orbe").poder === 1, String(ajusteDe(p, "orbe").poder));
+
+      // ---- números do Sangue ----
+      await modo("sangue");
+      segura(p, "minecraft:iron_sword");
+      const quer = 1.15 * (1 + 0.1 * curvaArma(total(getData(p), "int")));
+      const arma = await fere(colado, p, 80, undefined, "entityAttack");
+      check("Sangue: arma de perto +15% e um pouco de Inteligência", perto(razao(arma, base.arma), quer), `${txt(base.arma, arma)}, quer ${quer.toFixed(3)}`);
+      await wait(12);
+      getRT(p).mp = 10;
+      dealDamage(colado, 5, p, "entityAttack");
+      dealDamage(longe, 5, p, "entityAttack");
+      await wait(1);
+      check("Sangue: acerto devolve mana, com limite", getRT(p).mp >= 13 && getRT(p).mp < 14.5, getRT(p).mp.toFixed(2));
+      segura(p, "fendas:cajado_aprendiz");
+      const fl = await fere(longe, p, 80, "fogo"), fp = await fere(colado, p, 80, "fogo");
+      check("Sangue: magia de longe -25%", perto(razao(fl, base.fogo), 0.75), txt(base.fogo, fl));
+      check("Sangue: magia de perto não muda", perto(razao(fp, base.fogoPerto), 1), txt(base.fogoPerto, fp));
+      const gs = await fere(longe, p, 80, "gelo");
+      check("Sangue: área normal e gelo sem o bônus da Radiante", escalaArea(p) === 1 && perto(razao(gs, base.gelo), 0.75), txt(base.gelo, gs));
+
+      // ---- estrelas ----
+      await limpaTudo();
+      await modo("radiante");
+      const alvo = await T.alvo(0, 8);
+      dealDamage(alvo, 30, p, "magic", "gelo");
+      await wait(3);
+      check("gelo que acerta deixa uma estrela", estrelasDe(p.id) === 1, String(estrelasDe(p.id)));
+      await wait(10);
+      dealDamage(alvo, 30, p, "magic", "gelo");
+      await wait(3);
+      check("outra logo em seguida não", estrelasDe(p.id) === 1, String(estrelasDe(p.id)));
+      for (let i = 0; i < 6; i++) {
+        await wait(RAINHA.estrela.intervalo + 2);
+        dealDamage(alvo, 30, p, "magic", "gelo");
+        await wait(3);
+      }
+      check("teto de cinco", estrelasDe(p.id) === 5, String(estrelasDe(p.id)));
+      check("vestido de cristal com três ou mais", p.getProperty(PROP) === 5, String(p.getProperty(PROP)));
+      for (const s of rainhaTeste.ceus.get(p.id)!.estrelas) s.ate = now();
+      await wait(5);
+      check("somem no tempo", estrelasDe(p.id) === 0 && p.getProperty(PROP) === 4, `${estrelasDe(p.id)} ${p.getProperty(PROP)}`);
+      const acende = async (pontos: [number, number][]) => {
+        for (const [x, z] of pontos) {
+          rainhaTeste.ultimaEstrela.clear();
+          poeEstrela(p, T.em(x, z));
+        }
+        await wait(1);
+      };
+
+      // ---- feixes ----
+      await limpaTudo();
+      const solto = async (kind: string, x: number, z: number) => {
+        const e = spawnMob(dim, kind, T.em(x, z), { tag: "fendas_teste", hpmul: 10 })!;
+        e.addEffect("weakness", 4000, { amplifier: 10, showParticles: false });
+        await wait(8);
+        return e;
+      };
+      const comum = await solto("bandido_raso", 0, 6);
+      const chefe = await solto("capitao_bandido", 1.5, 6);
+      comum.teleport(T.em(0, 6));
+      chefe.teleport(T.em(1.5, 6));
+      health(comum)!.resetToMaxValue();
+      health(chefe)!.resetToMaxValue();
+      const h0 = health(comum)!.currentValue, c0 = health(chefe)!.currentValue;
+      await acende([[-3, 6], [4, 6]]);
+      feixes(p);
+      feixes(p);
+      await wait(1);
+      const um = h0 - health(comum)!.currentValue;
+      check("o feixe fere quem cruza", um > 0, um.toFixed(3));
+      check("o feixe fere o chefe", c0 - health(chefe)!.currentValue > 0);
+      check("esfria o comum", comum.getEffect("slowness")?.amplifier === 0, String(comum.getEffect("slowness")?.amplifier));
+      check("chefe nunca fica preso", !chefe.getEffect("slowness"));
+      // três estrelas em linha: três feixes passam pelo mesmo alvo
+      await wait(RAINHA.feixe.cada + 2);
+      await acende([[2, 6]]);
+      rainhaTeste.feridos.clear();
+      comum.teleport(T.em(0, 6));
+      health(comum)!.resetToMaxValue();
+      await wait(1);
+      feixes(p);
+      feixes(p);
+      await wait(1);
+      const tres = health(comum)!.effectiveMax - health(comum)!.currentValue;
+      check("vários feixes não somam", tres > 0 && tres <= um * 1.05, `um ${um.toFixed(3)}, três ${tres.toFixed(3)}`);
+
+      // ---- Queda da Lua ----
+      await limpaTudo();
+      const centro = await T.alvo(0, 8);
+      const roda: [number, number][] = [0, 1, 2, 3, 4].map((i) => [Math.cos((i / 5) * Math.PI * 2) * 6, 8 + Math.sin((i / 5) * Math.PI * 2) * 6]);
+      await acende(roda);
+      soltou(p, "orbe");
+      await fere(centro, p, 3, "arcano");
+      await wait(3);
+      check("magia fraca não derruba a lua", estrelasDe(p.id) === 5, String(estrelasDe(p.id)));
+      soltou(p, "meteoro");
+      await fere(centro, p, 3, "arcano");
+      await wait(3);
+      check("magia forte consome as estrelas", estrelasDe(p.id) === 0, String(estrelasDe(p.id)));
+      health(centro)!.resetToMaxValue();
+      await wait(RAINHA.queda.aviso - 8);
+      check("antes da lança não fere", health(centro)!.currentValue === health(centro)!.effectiveMax);
+      await wait(RAINHA.queda.atraso + 12);
+      const queda = health(centro)!.effectiveMax - health(centro)!.currentValue;
+      check("a lança e os espinhos ferem o centro", queda > 0 && estrelasDe(p.id) === 0, queda.toFixed(3));
+      await acende(roda);
+      soltou(p, "meteoro");
+      await fere(centro, p, 3, "arcano");
+      await wait(3);
+      check("a queda tem descanso", estrelasDe(p.id) === 5);
+
+      // ---- limpeza das estrelas ----
+      rainhaTeste.viradas.clear();
+      viraLua(p);
+      check("trocar de modo apaga as estrelas", estrelasDe(p.id) === 0);
+      await modo("radiante");
+      await acende(roda);
+      await veste(p, 3);
+      check("tirar peça apaga as estrelas", estrelasDe(p.id) === 0);
+      await veste(p);
+      await acende(roda);
+      dealDamage(p, 9999, undefined, "override");
+      await wait(10);
+      check("morrer apaga as estrelas", !living(p) && estrelasDe(p.id) === 0);
+      await T.renasce(T.eu, 0, 0);
+      await veste(p);
+      await acende(roda);
+      p.teleport({ x: C.x, y: 100, z: C.z }, { dimension: world.getDimension("nether") });
+      await wait(10);
+      check("trocar de dimensão apaga as estrelas", estrelasDe(p.id) === 0);
+      p.teleport(T.em(0, 0), { dimension: dim });
+      await wait(20);
+
+      // ---- cajado-lança ----
+      await limpaTudo();
+      await modo("radiante");
+      segura(p, "fendas:cajado_aprendiz");
+      const frente = await T.alvo(0, 2.5);
+      const atras = await T.alvo(0, -2.5);
+      await T.olha(frente);
+      health(frente)!.resetToMaxValue();
+      health(atras)!.resetToMaxValue();
+      rainhaTeste.golpeou.clear();
+      arco(p);
+      await wait(3);
+      const af = health(frente)!.effectiveMax - health(frente)!.currentValue;
+      check("arco fere à frente e não atrás", af > 0 && health(atras)!.currentValue === health(atras)!.effectiveMax, af.toFixed(3));
+      check("o arco não deixa estrela", estrelasDe(p.id) === 0);
+
+      // ---- golem ----
+      await limpaTudo();
+      await modo("sangue");
+      const cheio = maxMp(getData(p));
+      getRT(p).mp = cheio;
+      check("golem nasce", chamaGolem(p) && rainhaTeste.golems.size === 1);
+      const golem = () => rainhaTeste.golems.get(p.id)?.e;
+      check("um só", !chamaGolem(p) && rainhaTeste.golems.size === 1);
+      check("prende um quarto da mana", maxMp(getData(p)) === Math.round(cheio * 0.75) && getRT(p).mp <= maxMp(getData(p)), `${cheio} -> ${maxMp(getData(p))}`);
+      const vit = () => health(golem()!)!.currentValue;
+      let h = vit();
+      dealDamage(golem()!, 8, p, "entityAttack");
+      await wait(2);
+      check("o dono não fere o golem", vit() === h);
+      definePvp(p, false);
+      await wait(22);
+      dealDamage(golem()!, 8, q, "entityAttack");
+      await wait(2);
+      check("sem PvP outro jogador não fere o golem", vit() === h);
+      const aldeao = dim.spawnEntity("minecraft:villager_v2", T.em(2, 2));
+      aldeao.addTag("fendas_teste");
+      const bicho = await solto("bandido_raso", 1.5, 3);
+      const boss = await solto("capitao_bandido", -2, 3);
+      const b0 = health(bicho)!.currentValue, v0 = health(aldeao)!.currentValue;
+      provocados.delete(boss.id);
+      await T.poe(amigo, 1, 1);
+      // golpes no amigo vindos do dono (é como o golem assina os dele)
+      const noAmigo = await ferido(() => wait(80));
+      check("o golem fere o inimigo", health(bicho)!.currentValue < b0, `${b0} -> ${health(bicho)?.currentValue}`);
+      check("atrai o comum e não o chefe", provocados.get(bicho.id)?.isca === golem()?.id && !provocados.has(boss.id));
+      check("não fere aldeão nem jogador", health(aldeao)!.currentValue === v0 && noAmigo === 0);
+      await T.poe(amigo, -10, -10);
+      T.limpa();
+      await wait(25);
+      h = vit();
+      const quem = await T.alvo(8, 8);
+      health(golem()!)!.setCurrentValue(1);
+      dealDamage(golem()!, 500, quem, "entityAttack");
+      await wait(30);
+      check("golem cai", rainhaTeste.golems.size === 0);
+      const resta = (rainhaTeste.descansos.get(p.id) ?? 0) - system.currentTick;
+      check("caído descansa 90 s", resta > 1700 && !chamaGolem(p), String(resta));
+      check("a mana presa volta", maxMp(getData(p)) === cheio);
+
+      const chama = async () => {
+        rainhaTeste.descansos.clear();
+        rainhaTeste.viradas.clear();
+        chamaGolem(p);
+        await wait(6);
+        return golem()!;
+      };
+      let g = await chama();
+      viraLua(p);
+      check("trocar de modo desfaz o golem", !rainhaTeste.golems.size && !g.isValid && maxMp(getData(p)) === cheio);
+      await modo("sangue");
+      g = await chama();
+      await veste(p, 3);
+      check("tirar peça desfaz o golem", !rainhaTeste.golems.size && !g.isValid);
+      await veste(p);
+      g = await chama();
+      p.teleport({ x: C.x, y: 100, z: C.z }, { dimension: world.getDimension("nether") });
+      await wait(10);
+      check("trocar de dimensão desfaz o golem", !rainhaTeste.golems.size && !g.isValid);
+      p.teleport(T.em(0, 0), { dimension: dim });
+      await wait(20);
+      g = await chama();
+      dealDamage(p, 9999, undefined, "override");
+      await wait(10);
+      check("a morte do dono desfaz o golem", !rainhaTeste.golems.size && !g.isValid);
+      await T.renasce(T.eu, 0, 0);
+      await veste(p);
+
+      // ---- PvP desligado ----
+      await limpaTudo();
+      await modo("radiante");
+      definePvp(p, false);
+      await T.poe(amigo, 0, 3);
+      health(q)!.resetToMaxValue();
+      const antes = health(q)!.currentValue;
+      await acende([[-3, 3], [3, 3]]);
+      feixes(p);
+      rainhaTeste.golpeou.clear();
+      segura(p, "fendas:cajado_aprendiz");
+      await T.olha(q);
+      arco(p);
+      await wait(4);
+      check("PvP desligado: feixe e arco não ferem o amigo", health(q)!.currentValue === antes && !q.getEffect("slowness"), `${antes} -> ${health(q)!.currentValue}`);
+
+      // ---- sair do mundo ----
+      await veste(q);
+      await modo("sangue", q);
+      chamaGolem(q);
+      await wait(6);
+      const id = q.id, gq = rainhaTeste.golems.get(id)?.e;
+      amigo.s.disconnect();
+      await wait(10);
+      check("sair do mundo desfaz o golem", !!gq && !gq.isValid && !rainhaTeste.golems.has(id));
+    } finally {
+      rainhaTeste.golems.forEach((g) => g.e.isValid && g.e.remove());
+      delete getData(p).rainha;
+    }
+  });
+}
+
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simrainha") void run().catch((e) => log("ERRO [simrainha]", String(e), (e as Error).stack ?? ""));
+});
