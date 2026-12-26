@@ -3,6 +3,17 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Bardo (`/fendas:teste` > Kit do Bardo; origem Bardo em personagem novo)
+- [ ] Antes de tudo: rodar `fendas:simbardo`, `simensino`, `simlojas`, `simsustento`, `sim classes`, `simconjuracao`, `simarmaduras`.
+- [ ] Ritmo no Switch 2 e no PC: o tique e a nota se percebem? A janela é justa? Atrapalha a barra de cima?
+- [ ] Cada instrumento: golpear toca, Agachar e golpear prepara o forte; esquivar no preparo desiste. Toque de clique perto de bloco não toca.
+- [ ] Tela de escolha de origem: agora com dez, em quatro fileiras. Cabe em TV e em modo portátil? (figura do Bardo é provisória)
+- [ ] Música sustentada: a aura no instrumento acende e apaga junto. Com outra pessoa: fôlego, pressa e proteção se sentem?
+- [ ] Coro, Acalanto e derrubar: os comuns param de atacar de verdade? Chefe nunca para.
+- [ ] Dano: o Bardo parece mais fraco que o Mago num alvo só e melhor em grupo?
+- [ ] Gestos e efeitos da arte, quando chegarem: recomeçam a cada golpe e batem com o dano?
+- [ ] PvP ligado e desligado com os quatro instrumentos.
+
 ## Retorno do Luis na 0.15.9 (25/12, tarde, sozinho)
 - [x] Jatos seguem o corpo.
 - [x] Armaduras de mago e poderes: "tá tudo funcionando" (as que ele testou).

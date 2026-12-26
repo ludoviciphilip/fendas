@@ -907,6 +907,8 @@ export function linhaDaLoja(id: string): { preco: number; vezes: number; entrega
   const i = SHOP_FICHA.indexOf(id);
   return i < 0 ? undefined : { preco: SHOP[i][1], vezes: SHOP_FICHA.filter((x) => x === id).length, entrega: SHOP[i][3] };
 }
+/** Carrilhão e Harpa são de nível médio */
+export const NIVEL_INSTRUMENTO: Record<string, number> = { "fendas:sinos_carrilhao": 6, "fendas:harpa_fiandeira": 6 };
 /** onde começam as linhas das magias */
 const PRIMEIRA_MAGIA = SHOP.findIndex(([n]) => /^(Pergaminho|Cinza de Guerra):/.test(n));
 /** o que a ficha mostra para cada linha da loja (mesma ordem de SHOP) */
@@ -936,7 +938,8 @@ export async function shopMenu(p: Player, foco?: number, academia = false): Prom
     const i = linhas[foco];
     const [name, cost, , make] = SHOP[i];
     const nv = vassouraDoItem(SHOP_FICHA[i])?.nivel ?? 0;
-    const cedo = getData(p).lvl < nv ? `Esta vassoura só obedece a quem chegou ao nível ${nv}.` : "";
+    const nvInst = NIVEL_INSTRUMENTO[SHOP_FICHA[i]] ?? 0;
+    const cedo = getData(p).lvl < nv ? `Esta vassoura só obedece a quem chegou ao nível ${nv}.` : getData(p).lvl < nvInst ? `Este instrumento pede o nível ${nvInst}.` : "";
     if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[i], cost, penas, cedo))) {
       if (!p.isValid) return;
       continue;

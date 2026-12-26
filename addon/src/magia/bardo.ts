@@ -31,7 +31,7 @@ export const instrumentoDe = (p: Player) => DE_ITEM.get(mainhand(p)?.typeId ?? "
 
 /** `ciclo` = ticks até a janela do ritmo abrir; `dano` antes do instrumento */
 export const ACORDE: Record<Instrumento, { ciclo: number; dano: number; postura: number; mana: number; alcance: number }> = {
-  violino: { ciclo: 15, dano: 4.5, postura: 7, mana: 2, alcance: 7 },
+  violino: { ciclo: 15, dano: 4.2, postura: 7, mana: 2, alcance: 7 },
   tambores: { ciclo: 26, dano: 6, postura: 14, mana: 5, alcance: 4 },
   sinos: { ciclo: 30, dano: 7.5, postura: 30, mana: 5, alcance: 5 },
   harpa: { ciclo: 22, dano: 4, postura: 6, mana: 4, alcance: 10 },

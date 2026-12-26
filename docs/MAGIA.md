@@ -317,6 +317,53 @@ Nenhum golpe de inimigo carrega tipo de dano, então a resistência a Sagrado s�
   Desenhos em `docs/concept/bardos2/`: **Carrilhão** (torre de sinos), **Cigarra de Âmbar** (insetos) e
   **Fiandeira de Cordas** (tear).
 
+### Regras feitas (`magia/bardo*.ts`, `fendas:simbardo`, `/fendas:teste` > Kit do Bardo)
+- **Origem Bardo:** Fé 8 e Destreza 8 no começo (antes do povo), Mente 5, Vigor 3. Passiva Virtuose: nas outras origens o instrumento
+  rende 25% menos. Começa com o violino, três poções, Estrondo e Marcha do Trovão. Sem Centelha: o instrumento já tem o golpe dele, e
+  a Centelha só funciona com cajado, varinha ou selo.
+- **Instrumentos** (mão principal; catalisador só de canções). Golpear toca; Agachar e golpear prepara o forte (0,9 s, 18 de mana, 5 s
+  de descanso; esquivar, atordoamento ou troca de item desistem sem cobrar). Sem mana o acorde sai com metade do dano e sem controle.
+- **Ritmo:** a janela abre quando soa o tique com a nota na tela (do aviso até 0,7 s depois, com 0,15 s de folga antes). No ritmo +20%
+  de dano; fora dele nada acontece.
+
+| Instrumento | Ciclo | Dano no começo (no ritmo) | Alvos | Mana por acorde | Controle | Onde |
+|---|---|---|---|---|---|---|
+| Violino | 0,75 s | 5,4 (6,5) | cone de 7 blocos | 2 | 3º no ritmo salta para 3 | Mercador 10, bancada |
+| Tambores | 1,3 s | 7,7 (9,2) | volta, 4 blocos | 5 | empurra; no ritmo derruba 1 s | Mercador 25, bancada |
+| Carrilhão | 1,5 s | 9,5 (11,4) | frente, 5 blocos | 5 | muita postura, atordoa | Mercador 40, nível 6 |
+| Harpa | 1,1 s | 5,1 (6,1) | 4 ligados, 10 blocos | 4 | lentidão, 30% do dano repartido; no ritmo adormece 1 | Mercador 40, nível 6 |
+
+Os quatro também são vendidos na Academia.
+
+| Canção | Exige | Mana | Recarga | O que faz | Onde |
+|---|---|---|---|---|---|
+| Estrondo | Fé 8, Des 8 | 15 | 8 s | 10 de dano em área à frente, postura, empurra | Mercador |
+| Marcha do Trovão | Fé 8 | 8 + 4/s | 3 s | 7 de fôlego por segundo e pressa ao grupo (12 blocos) | Mercador |
+| Canto do Abrigo | Fé 14, Des 12 | 12 + 5/s | 5 s | grupo sofre 15% menos; não soma | Academia |
+| Coro Hipnótico | Fé 12, Des 12 | 25 | 20 s | comuns andam até a voz por 5 s | Academia |
+| Acalanto | Fé 14, Des 12 | 30 | 25 s | adormece comuns por 6 s; dano acorda | Academia |
+| Grande Final | Fé 16, Des 16 | 50 | 30 s | três trovões, até 7 blocos, o último derruba | só Academia |
+
+- Chefe e inimigo forte só perdem postura. Depois de atordoado (4 s), adormecido ou atraído (10 s) o mesmo comum fica imune.
+- Sustentada: uma por vez; para com golpe de 15% da vida ou mais, morte, saída, troca de dimensão ou de item, ou sem mana. Usar outra
+  canção ou tocar acordes não a interrompe.
+- Conjuntos (quatro peças): Ópera da Tempestade +15% de dano do Bardo; Carrilhão +35% de postura; Fiandeira controle 30% mais longo e
+  sustentadas 25% mais baratas.
+- Com a divisão nova, onde se aprende passa a ser: Mercador 18, Academia 43 (11 só lá), milagres 12, supremas 5.
+
+**Primeiros minutos, um alvo, 10 s (conta, não medida no jogo; sem povo, sem maestria):**
+
+| Origem | Golpe básico | Dano em 10 s | Alvos do básico | Mana usada / máxima | Primeira habilidade |
+|---|---|---|---|---|---|
+| Mago | Centelha, 10,5 por segundo | 105, mais 9 por Orbe | 1 (pulso de perto em volta) | 33 + 20 por Orbe / 170 | Orbe |
+| Bardo | violino no ritmo, 8,6 por segundo | 86, mais 10 por Estrondo (no máximo 2) | cone | 27 + 15 por Estrondo / 140 | Estrondo, em área |
+
+Bruxo, Feiticeiro, Druida e Paladino não foram recalculados aqui.
+
+Gestos para a arte (números em `combat/anim.ts`): 229 a 232 `toca_violino`, `toca_tambores`, `toca_sinos`, `toca_harpa` (o dano sai em
+0,15 s); 233 a 236 `forte_violino`, `forte_tambores`, `forte_sinos`, `forte_harpa` (o dano sai em 0,9 s). Os efeitos `mg_acorde`,
+`mg_onda_tambor`, `mg_sino`, `mg_corda`, `mg_pauta` passam a valer sozinhos quando existirem (`magia/bardo_efeitos.ts`).
+
 ## Rainha da Lua Cheia em dois modos (ideia do Luis e da namorada, 25/12; versão 0.15.14)
 - Palavras dele: "ao completar o set, liberarem dois modos: bloodmoon e lua radiante. Mudando a gameplay entre elas, sendo a lua cheia mais voltada
   para dano de gelo e habilidades em área, a bloodmoon ela sugeriu conseguirmos invocar um golem de gelo, talvez algo buffando mais o combate
