@@ -308,6 +308,8 @@ export function isTarget(e: Entity, dono?: Entity): boolean {
   return true;
 }
 
+/** quem está na linha da visão, do mais perto ao mais longe: o jogo devolve a lista sem ordem garantida */
+export const naMira = (p: Entity, maxDistance: number) => p.getEntitiesFromViewDirection({ maxDistance }).sort((a, b) => a.distance - b.distance);
 /** passe `dono` quando quem lança é um jogador: só assim outros jogadores (e nunca ele) entram na lista */
 export function enemiesNear(dim: Dimension, loc: Vector3, r: number, dono?: Entity): Entity[] {
   return dim.getEntities({ location: loc, maxDistance: r }).filter((e) => isTarget(e, dono));

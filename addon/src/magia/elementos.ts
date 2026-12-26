@@ -5,7 +5,7 @@ import { ABILITIES, Ability, afterSpell, eyeRay, overchargeMult, potencia, rayRe
 import { playAct as anim } from "../combat/anim";
 import { aimDir } from "../combat/lockon";
 import { flash, lightAt } from "../core/light";
-import { COL, add, enemiesNear, fx, living, msg, mul, norm, now, playersNear, sound, up } from "../core/util";
+import { COL, add, enemiesNear, fx, living, msg, mul, norm, now, playersNear, sound, up, naMira } from "../core/util";
 import type { Entity } from "@minecraft/server";
 import { aponta, liga, segue, solto, tira } from "./efeitos";
 import { soltaSinal } from "./sinais";
@@ -222,7 +222,7 @@ def({
   cast: (p) => {
     const dim = p.dimension;
     let quem: Player = p;
-    for (const h of p.getEntitiesFromViewDirection({ maxDistance: 12 }))
+    for (const h of naMira(p, 12))
       if (h.entity.typeId === "minecraft:player" && living(h.entity)) {
         quem = h.entity as Player;
         break;

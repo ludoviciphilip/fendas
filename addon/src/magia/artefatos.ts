@@ -207,7 +207,7 @@ function atira(p: Player, a: Artefato, alvo?: Entity): boolean {
   try {
     const b = p.dimension.getBlockFromRay(de, dir, { maxDistance: ALCANCE_TIRO, includePassableBlocks: false });
     if (b) longe = Math.hypot(b.block.x + b.faceLocation.x - de.x, b.block.y + b.faceLocation.y - de.y, b.block.z + b.faceLocation.z - de.z);
-    const e = p.dimension.getEntitiesFromRay(de, dir, { maxDistance: longe }).find((h) => isTarget(h.entity, p));
+    const e = p.dimension.getEntitiesFromRay(de, dir, { maxDistance: longe }).sort((a, b) => a.distance - b.distance).find((h) => isTarget(h.entity, p));
     if (e) longe = e.distance;
   } catch {}
   // o dano segue a linha dos olhos; só o desenho sai do artefato e converge para o mesmo ponto

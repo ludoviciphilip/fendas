@@ -4,7 +4,7 @@ import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, overchargeMult, potencia } from "../classes/abilities";
 import { flash } from "../core/light";
 import { vfx, type Vfx } from "../core/vfx";
-import { COL, RGBA, fx, living, log, msg, now, playersNear, sound, up } from "../core/util";
+import { COL, RGBA, fx, living, log, msg, now, playersNear, sound, up, naMira } from "../core/util";
 import { aoTrocarBarreira, quebrou, registraBarreira, trocaBarreira } from "./barreiras";
 import { defineConjuracao } from "./conjuracao";
 import { segue, tira } from "./efeitos";
@@ -124,7 +124,7 @@ def({
 
 /** o amigo na mira, senão o mais próximo */
 function companheiro(p: Player): Player | undefined {
-  for (const h of p.getEntitiesFromViewDirection({ maxDistance: JURAMENTO_ALCANCE }))
+  for (const h of naMira(p, JURAMENTO_ALCANCE))
     if (h.entity.typeId === "minecraft:player" && living(h.entity)) return h.entity as Player;
   const d = (q: Player) => Math.hypot(q.location.x - p.location.x, q.location.y - p.location.y, q.location.z - p.location.z);
   return playersNear(p.dimension, p.location, JURAMENTO_ALCANCE)

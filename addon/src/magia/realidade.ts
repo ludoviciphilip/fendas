@@ -16,7 +16,7 @@ import { cliqueHooks, hurtHooks } from "../combat/combat";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, maxSt, spendSt } from "../combat/state";
 import { getData, worldGet, worldSet } from "../core/data";
-import { RGBA, add, dealDamage, enemiesNear, fx, isEnemy, living, log, msg, mul, norm, now, sound, sub, up } from "../core/util";
+import { RGBA, add, dealDamage, enemiesNear, fx, isEnemy, living, log, msg, mul, norm, now, sound, sub, up, naMira } from "../core/util";
 import { formaDe } from "../races/formas";
 import { chefe, cruzaNevoa } from "../races/poderes_shadar";
 import { ehForte } from "../realm/faixas";
@@ -700,7 +700,7 @@ world.afterEvents.entityHitBlock.subscribe((ev) => {
 function mao(p: Player): boolean {
   const trava = lockTarget(p);
   let e = trava && living(trava) && Math.hypot(trava.location.x - p.location.x, trava.location.y - p.location.y, trava.location.z - p.location.z) <= MAO.alcance ? trava : undefined;
-  e ??= p.getEntitiesFromViewDirection({ maxDistance: MAO.alcance }).find((h) => h.entity.id !== p.id && (h.entity.typeId === "minecraft:player" || isEnemy(h.entity) || h.entity.matches({ families: ["mob"] })) && living(h.entity))?.entity;
+  e ??= naMira(p, MAO.alcance).find((h) => h.entity.id !== p.id && (h.entity.typeId === "minecraft:player" || isEnemy(h.entity) || h.entity.matches({ families: ["mob"] })) && living(h.entity))?.entity;
   const bloco = e ? undefined : p.getBlockFromViewDirection({ maxDistance: MAO.alcance - 2, includeLiquidBlocks: false, includePassableBlocks: false })?.block;
   if (!e && !bloco) {
     p.onScreenDisplay.setActionBar("§7Nada ao alcance da mão de mana.");

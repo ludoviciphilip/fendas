@@ -4,7 +4,7 @@ import { ABILITIES } from "../classes/abilities";
 import { playAct } from "../combat/anim";
 import { getMarks, hurtHooks } from "../combat/combat";
 import { lockTarget } from "../combat/lockon";
-import { RGBA, distXZ, fx, isTarget, living, log, msg, norm, now, sound, up, vidaNoGolpe } from "../core/util";
+import { RGBA, distXZ, fx, isTarget, living, log, msg, norm, now, sound, up, vidaNoGolpe, naMira as naLinha } from "../core/util";
 import { vfx } from "../core/vfx";
 import { poder, poderesDe } from "./poderes";
 import { aoPerder, chefe, cruzaNevoa, mantem, tentar } from "./poderes_shadar";
@@ -53,7 +53,7 @@ function naMira(p: Player, alcance: number, serve: (e: Entity) => boolean): Enti
   const lt = lockTarget(p);
   if (lt && living(lt) && serve(lt) && perto(lt)) return lt;
   try {
-    for (const h of p.getEntitiesFromViewDirection({ maxDistance: alcance })) if (h.entity.id !== p.id && living(h.entity) && serve(h.entity)) return h.entity;
+    for (const h of naLinha(p, alcance)) if (h.entity.id !== p.id && living(h.entity) && serve(h.entity)) return h.entity;
   } catch (x) {
     log("feérico: mira falhou", String(x));
   }

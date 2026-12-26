@@ -1,7 +1,7 @@
 /** Começo de jogo (0.15.20): Bruxo, penas do mundo comum e mira pelo olhar. scriptevent fendas:siminicio (SÓ no mundo de teste) */
 import { Entity, EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { ORIGIN_EXTRA, canUse, migrate } from "../build/memory";
-import { ABILITIES } from "../classes/abilities";
+import { ABILITIES, eyeRay } from "../classes/abilities";
 import { setClass } from "../combat/state";
 import { getMarks } from "../combat/combat";
 import { lockTarget, toggleLock } from "../combat/lockon";
@@ -41,7 +41,7 @@ async function run() {
     mede(a, b, c);
     check("maldição: lança", !!ABILITIES.get("maldicao")!.cast(p));
     await wait(2);
-    check("maldição: marca quem está perto e poupa longe", [a, b, c].map((x) => getMarks(x.e).cursedUntil > system.currentTick).join() === "true,true,false");
+    check("maldição: marca quem está perto e poupa longe", [a, b, c].map((x) => getMarks(x.e).cursedUntil > system.currentTick).join() === "true,true,false", [a, b, c].map((x) => `${getMarks(x.e).cursedUntil > system.currentTick} a ${(x.e.location.z - C.z).toFixed(1)}`).join(", "));
     await wait(60);
     const cedo = perdeu(a);
     await wait(125);
@@ -49,6 +49,25 @@ async function run() {
     check("maldição: fere os dois ao longo do tempo", cedo > 0 && total > cedo * 1.8 && perdeu(b) > 0 && perdeu(c) === 0, `${cedo} ${total} ${perdeu(b)} ${perdeu(c)}`);
     await wait(30);
     check("maldição: acaba", perdeu(a) === total, `${perdeu(a)}`);
+
+    // dois na mesma linha: vale o da frente, em qualquer ordem que o jogo devolva a lista
+    let certos = 0, trocadas = 0;
+    const quem: string[] = [];
+    const VEZES = 10;
+    for (let k = 0; k < VEZES; k++) {
+      await pronto();
+      const tras = k % 2 ? await poe(0, 15) : undefined; // nas ímpares, o de trás nasce primeiro
+      const frentes = await poe(0, 8);
+      const fundo = tras ?? (await poe(0, 15));
+      await frente();
+      await wait(4);
+      const crua = p.getEntitiesFromViewDirection({ maxDistance: 16 }).map((h) => h.distance);
+      if (crua.some((d, i) => i > 0 && d < crua[i - 1])) trocadas++;
+      const t = eyeRay(p, 16);
+      if (t?.id === frentes.e.id) certos++;
+      else quem.push(`${k}: ${t?.id === fundo.e.id ? "o de trás" : t?.typeId ?? "ninguém"} ${crua.map((d) => d.toFixed(1)).join("/")}`);
+    }
+    check("mira solta: dois em fila, escolhe o da frente", certos === VEZES, `${certos}/${VEZES}, lista fora de ordem ${trocadas}x ${quem.join("; ")}`);
 
     // ---- Fogos-Fátuos ----
     await pronto();

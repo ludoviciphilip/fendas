@@ -23,8 +23,7 @@ import {
   playersNear,
   sound,
   sub,
-  up,
-} from "../core/util";
+  up, naMira } from "../core/util";
 import { getRT, maxMp, maxSt, spendMp, spendSt, total, naVassoura } from "../combat/state";
 import { addPostureExt, aoEsquivar, getMarks, hurtHooks } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
@@ -87,7 +86,7 @@ export function eyeRay(p: Player, maxDistance: number): Entity | undefined {
     return undefined;
   }
   try {
-    const hits = p.getEntitiesFromViewDirection({ maxDistance });
+    const hits = naMira(p, maxDistance);
     for (const h of hits) if (isTarget(h.entity, p)) return h.entity;
   } catch {}
   return undefined;

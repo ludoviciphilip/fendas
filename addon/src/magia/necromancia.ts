@@ -6,7 +6,7 @@ import { hurtHooks } from "../combat/combat";
 import { total } from "../combat/state";
 import { getData } from "../core/data";
 import { vfx } from "../core/vfx";
-import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living, log, msg, mul, now, sound, up, vidaNoGolpe } from "../core/util";
+import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, living, log, msg, mul, now, sound, up, vidaNoGolpe, naMira } from "../core/util";
 import { defineConjuracao } from "./conjuracao";
 import { estica, junto, porte, rumoDe, tira } from "./vfx_segue";
 import { usouNecromancia } from "./reacao_mortos";
@@ -204,7 +204,7 @@ def({
   cd: 400,
   cast: (p) => {
     let quem: Player = p;
-    for (const h of p.getEntitiesFromViewDirection({ maxDistance: 12 }))
+    for (const h of naMira(p, 12))
       if (h.entity.typeId === "minecraft:player" && living(h.entity)) {
         quem = h.entity as Player;
         break;
