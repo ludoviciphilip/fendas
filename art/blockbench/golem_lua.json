@@ -1,0 +1,16 @@
+{
+  "entity": "golem_lua",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.golem_lua",
+  "animations": [
+    "idle",
+    "move",
+    "act",
+    "queda"
+  ],
+  "textures": {
+    "color": "golem_lua",
+    "glow": "golem_lua_glow",
+    "mer": "golem_lua_mer"
+  }
+}
