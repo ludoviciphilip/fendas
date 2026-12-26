@@ -671,6 +671,8 @@ def main():
 
 # 0.15.11: varinhas (art/armas/varinhas.py): atlas, efeitos e ícones próprios
 import varinhas; varinhas.liga(globals())
+# 0.15.25: instrumentos dos bardos (art/armas/bardos.py): flutuam, com partes e gesto próprios; pose dos cajados
+import bardos; bardos.liga(globals())
 
 
 if __name__ == "__main__":
