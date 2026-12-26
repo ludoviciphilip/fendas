@@ -195,6 +195,8 @@ async function run() {
       const a = ABADIA.arena;
       check("arena do chefe livre", a.x1 - a.x0 >= 20 && a.z1 - a.z0 >= 20 && !ocupada.length, `${a.x1 - a.x0 + 1}x${a.z1 - a.z0 + 1}, ocupados ${ocupada.length} ${ocupada.slice(0, 4).map(tipo).join()}`);
       const fundo = celulas({ ...a, y1: a.y0 });
+      const acima = celulas({ ...a, y0: a.y0 + 1, y1: a.y0 + 2 }).filter((p) => tipo(p) === "minecraft:water").length;
+      check("só um bloco de água na arena", acima === 0 && g >= 62, `${acima} de água acima, lago em ${g}`);
       check("água na cintura onde se luta", fundo.every((p) => tipo(p) === "minecraft:water" && !PASSA.test(tipo({ ...p, y: p.y - 1 }))), `${fundo.filter((p) => tipo(p) !== "minecraft:water").length} secos`);
 
       // ---- zona de paz ----

@@ -78,7 +78,7 @@ defineConjuracao("marcha_trovao", { cor: COL.raio, som: "note.pling", tom: 1.2 }
 def({
   id: "marcha_trovao",
   name: "Marcha do Trovão",
-  desc: "Canção sustentada: você e os amigos por perto recuperam fôlego e andam mais depressa. Gasta mana enquanto toca. Use de novo para parar; um golpe forte cala a canção.",
+  desc: "Boa para correr e para lutas longas. Enquanto toca, você e os amigos por perto recuperam stamina sem parar e andam mais depressa. Gasta mana aos poucos. Use de novo para parar; um golpe forte cala a canção.",
   mp: 8,
   cd: 60,
   cast: (p) => {
@@ -99,7 +99,7 @@ defineConjuracao("canto_abrigo", { cor: COL.sagrado, som: "note.bell", tom: 0.9 
 def({
   id: "canto_abrigo",
   name: "Canto do Abrigo",
-  desc: "Canção sustentada: você e os amigos por perto sofrem menos dano. Gasta mana enquanto toca. Dois cantos iguais não somam. Um golpe forte cala a canção.",
+  desc: "Boa para aguentar um chefe. Enquanto toca, você e os amigos por perto sofrem menos dano. Gasta mana aos poucos e não soma com outro igual. Use de novo para parar; um golpe forte cala a canção.",
   mp: 12,
   cd: 100,
   cast: (p) => {

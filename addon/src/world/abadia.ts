@@ -70,6 +70,8 @@ export function abadias(agora = false): Sitio[] {
 export const areaPacifica = (loc: Vector3) => abadias().some((s) => pacificaEm(s.center, loc));
 
 // ---------------- onde pode nascer ----------------
+/** bloco de cima da água do mar e dos rios */
+const NIVEL_DO_MAR = 62;
 /** a água do desenho fica na altura do quarto mais baixo do terreno (no pântano, o nível da água de lá) */
 function altura(dim: Dimension, x: number, z: number, mediana: number): number {
   const ys: number[] = [];
@@ -83,7 +85,7 @@ function altura(dim: Dimension, x: number, z: number, mediana: number): number {
     }
   if (!ys.length) return mediana;
   ys.sort((a, b) => a - b);
-  return ys[Math.floor(ys.length * 0.3)];
+  return Math.max(NIVEL_DO_MAR, ys[Math.floor(ys.length * 0.3)]);
 }
 const DE_JOGADOR = [
   ...["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo"].flatMap((m) => [`minecraft:${m}_planks`, `minecraft:${m}_fence`, `minecraft:${m}_door`, `minecraft:${m}_stairs`, `minecraft:${m}_slab`]),
