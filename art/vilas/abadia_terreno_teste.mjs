@@ -18,6 +18,9 @@ const casos = {
   "planície": () => G,
   "ladeira de 6": (x) => G + Math.round((x / 60) * 3),
   "morro de um lado": (x, z) => G + (x > 30 ? Math.min(7, Math.floor((x - 30) / 3)) : 0),
+  "encosta de 14": (x) => G + Math.round((x / 60) * 7),
+  "morro de 18 na beira": (x, z) => G + (x > 34 ? Math.min(18, Math.floor((x - 34) / 1.5)) : 0),
+  "buraco de caverna": (x, z) => G - (Math.hypot(x - 58, z) < 4 || Math.hypot(x + 20, z - 20) < 4 ? 20 : 0),
   "vala seca": (x, z) => G - (z > 35 ? Math.min(4, Math.floor((z - 35) / 2)) : 0),
   "pântano com poças": (x, z) => G - (Math.sin(x / 7) + Math.cos(z / 9) > 0.6 ? 2 : 0),
 };
@@ -44,7 +47,7 @@ for (const [nome, chao] of Object.entries(casos)) {
         if ([[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]].some(([a, b, c]) => tipo(x + a, y + b, z + c) === AR)) vaza++;
       }
       // margem (fora das peças): degrau de mais de 2 entre vizinhas é parede
-      if (forma(x, z) > 1.03 && forma(x, z) < 1.25)
+      if (forma(x, z) > 1.03 && forma(x, z) < 1.4)
         for (const [a, b] of [[1, 0], [0, 1]])
           if (forma(x + a, z + b) > 1.03 && Math.abs(topo(x, z) - topo(x + a, z + b)) > 2) parede++;
     }

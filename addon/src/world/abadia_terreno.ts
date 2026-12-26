@@ -5,7 +5,7 @@ import { ABADIA } from "./abadia_dados";
 
 /** meia largura da obra, e o anel em volta que se mistura ao terreno */
 const RAIO = ABADIA.raio;
-const ANEL = 12;
+const ANEL = 22;
 export const ALCANCE = Math.ceil(RAIO + ANEL) + 1;
 
 export const SOLTO = /:air$|water|lava|leaves|_log$|_wood$|sapling|snow_layer|short_grass|tall_grass|fern|flower|vine|mushroom|bush|kelp|seagrass|bamboo|lily|reeds/;
@@ -60,7 +60,8 @@ export function* terreno(dim: Dimension, c: Vector3, g: number): Generator<void,
         }
       } else {
         const t = Math.min(1, Math.max(0, d / ANEL));
-        const alvo = Math.round(g + (q.chao - g) * t * t * (3 - 2 * t));
+        // buraco de caverna na margem é tampado, em vez de virar cratera
+        const alvo = Math.round(Math.max(g + (q.chao - g) * t * t * (3 - 2 * t), g - 8 * t));
         // água represada acima do nível do lago escorreria para dentro dele
         if (q.topo > g && bloco(dim, { x, y: q.topo, z })?.typeId.endsWith("water")) enche(dim, x, Math.max(g, alvo) + 1, z, q.topo, "minecraft:air");
         if (alvo !== q.chao) {

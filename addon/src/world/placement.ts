@@ -58,8 +58,10 @@ export interface StructureTypeDef {
   base?: (dim: Dimension, x: number, z: number, mediana: number) => number;
   /** biomas da lista de água (pântano, rio...) que este tipo aceita */
   aceitaBiomas?: string[];
-  /** maior desnível aceito sem contar os extremos do terreno */
-  mioloMax?: number;
+  /** maior desnível aceito sem contar os extremos do terreno: na primeira metade das tentativas e no resto */
+  mioloMax?: [number, number];
+  /** maior morro aceito acima da altura mediana */
+  altoMax?: number;
   /** fração de água aceita no terreno (o desenho traz o próprio lago) */
   aguaMax?: number;
   /** motivo para não construir neste ponto, visto só na hora da obra natural */
@@ -213,6 +215,8 @@ interface TerrainSample {
   centerIsWater: boolean;
   /** desnível sem os 5% mais altos e os 5% mais baixos: um buraco ou pedra solta não reprova o lugar */
   miolo: number;
+  /** quanto o ponto mais alto passa da mediana */
+  alto: number;
 }
 /** amostra o footprint+anel (grade esparsa) para decidir se o sítio serve: rejeita água
  *  demais (litoral/lago) ou terreno íngreme demais, e devolve a altura mediana do chão
@@ -248,7 +252,7 @@ export function sampleTerrain(dim: Dimension, cx: number, cz: number, r: number,
   const medianY = heights[Math.floor(heights.length / 2)];
   const spread = heights[heights.length - 1] - heights[0];
   const em = (f: number) => heights[Math.min(heights.length - 1, Math.floor(heights.length * f))];
-  return { medianY, waterFraction: total ? waterSamples / total : 0, spread, centerIsWater, miolo: em(0.95) - em(0.05) };
+  return { medianY, waterFraction: total ? waterSamples / total : 0, spread, centerIsWater, miolo: em(0.95) - em(0.05), alto: heights[heights.length - 1] - medianY };
 }
 
 /** achata o terreno com footprint circular + anel de transição suave (sem paredes/pilares):
@@ -257,9 +261,11 @@ export function sampleTerrain(dim: Dimension, cx: number, cz: number, r: number,
  *  superfície (grama+terra, ou areia no deserto) — nunca deixa coluna "pelada" de pedra crua. */
 const FLATTEN_RING = 10;
 /** motivo para o terreno não servir a esta estrutura; a mesma regra vale no jogo e nos testes */
-export function terrenoRuim(def: Pick<StructureTypeDef, "aguaMax" | "desnivelMax" | "mioloMax">, t: TerrainSample, ultimas = false): string | undefined {
+export function terrenoRuim(def: Pick<StructureTypeDef, "aguaMax" | "desnivelMax" | "mioloMax" | "altoMax">, t: TerrainSample, ultimas = false, exigente = false): string | undefined {
   if ((def.aguaMax === undefined && t.centerIsWater) || t.waterFraction > (def.aguaMax ?? MAX_WATER_FRACTION)) return `água ${Math.round(t.waterFraction * 100)}%`;
-  if (def.mioloMax !== undefined && t.miolo > def.mioloMax) return `desnível geral ${t.miolo}`;
+  if (def.altoMax !== undefined && t.alto > def.altoMax) return `morro de ${t.alto}`;
+  // quem mede o miolo não reprova por um buraco solto: a obra tampa
+  if (def.mioloMax) return t.miolo > def.mioloMax[exigente ? 0 : 1] ? `desnível geral ${t.miolo}` : undefined;
   if (def.desnivelMax !== undefined ? t.spread > def.desnivelMax : t.spread > MAX_HEIGHT_SPREAD && !ultimas) return `desnível ${t.spread}`;
   return undefined;
 }
@@ -373,7 +379,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         if (perto) return no(`perto demais de ${perto.type}`);
         const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
         if (!terrain) return no("sem amostra de terreno");
-        const ruim = terrenoRuim(def, terrain, i >= tries - 2); // as últimas tentativas aceitam mais desnível, e o terreno é nivelado
+        const ruim = terrenoRuim(def, terrain, i >= tries - 2, i < tries / 2); // as últimas tentativas aceitam mais desnível, e o terreno é nivelado
         if (ruim) return no(`${ruim} ${biome}`);
         // obra grande sem aplainar não pode cair em cima de ninguém
         if (def.semNivelar && world.getAllPlayers().some((p) => isOverworld(p.dimension) && distXZ(p.location, { x: ox, y: 0, z: oz }) < footprint + 8)) return no("jogador no terreno");
