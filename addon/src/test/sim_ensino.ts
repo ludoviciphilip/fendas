@@ -144,7 +144,7 @@ async function run() {
       const id = "labareda";
       const tinha = penas(p); // o cajado entra na mão por cima de uma das pilhas
       check("sem atributo não começa nem cobra", (() => { getData(p).attr.int = 3; const r = E.comecaAula(p, s, id); getData(p).attr.int = 30; return r !== "ok" && tinha > 100 && penas(p) === tinha; })(), `${tinha}`);
-      check("o Mestre lista as 39", E.linhasDoMestre(p).length === 39);
+      check("o Mestre lista as 43", E.linhasDoMestre(p).length === 43, `${E.linhasDoMestre(p).length}`);
       check("começa a aula e cobra", E.comecaAula(p, s, id) === "ok" && penas(p) === tinha - precoDaAula(id), `${tinha} -> ${penas(p)}`);
       check("a magia fica na mão só durante a aula", listada(p, id) && !getData(p).learned!.includes(id));
       const precisa = E.aulas.get(p.id)!.precisa;
