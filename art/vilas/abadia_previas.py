@@ -39,6 +39,8 @@ def tex(block, face):
         out[..., :3] *= np.array([.45, .95, 1.1])
     elif n == "grass_block":
         out[..., :3] *= np.array([.24, .30, .42])
+    elif n == "white_stained_glass":
+        out[..., :3] *= np.array([.68, .77, .92])
     elif n == "light_blue_stained_glass":
         out[..., :3] *= np.array([.75, .85, 1.0])
     else:

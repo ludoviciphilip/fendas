@@ -29,7 +29,7 @@ WALL = {"stone_bricks": 46, "tuff_bricks": 26, "cracked_stone_bricks": 14, "moss
 DARK = {"deepslate_bricks": 60, "cracked_deepslate_bricks": 20, "polished_deepslate": 20}
 OLD = {"stone_bricks": 30, "cracked_stone_bricks": 25, "mossy_stone_bricks": 18, "tuff_bricks": 17, "cobblestone": 10}
 DECK = {"stone_bricks": 30, "polished_andesite": 25, "cracked_stone_bricks": 20, "andesite": 15, "mossy_stone_bricks": 10}
-ROOF = {"blue_concrete": 22, "blue_terracotta": 33, "deepslate_tiles": 25, "blue_wool": 20}
+ROOF = {"black_concrete": 78, "black_wool": 22}     # azul-noite quase preto, quase liso
 BED = {"mud": 40, "blackstone": 25, "deepslate": 20, "coarse_dirt": 15}
 TRIM = "polished_andesite"
 
@@ -150,6 +150,8 @@ def mato(m):
     r = m.r
     for u in range(W):
         for v in range(D):
+            if max(abs(u - TU), abs(v - TV)) == 5:      # rente ao pé da torre: água e pedra limpas
+                continue
             topo = m.get(u, NA, v)
             if topo in ("mud", "podzol", "coarse_dirt", "grass_block") and m.get(u, NA + 1, v) is None:
                 if 46 <= u <= 54 and v <= 10:
@@ -364,6 +366,20 @@ def nave(m):
     fachada(m)
 
 
+# um quarto da rosácea (coluna = distância na horizontal, linha = na vertical), espelhado:
+# c miolo, P pétala, g vidro baixo entre pétalas, . traçado de pedra
+FLOR = ("cc.PPPP.",
+        "c..PPP.g",
+        "..P...gg",
+        "PP.PP.g.",
+        "PP.PPP..",
+        "PP..PP..",
+        "P.gg....",
+        ".gg.....")
+VIDRO = {"c": ("sea_lantern", "sea_lantern"), "P": ("white_stained_glass", "sea_lantern"),
+         "g": ("light_blue_stained_glass", "blue_concrete"), ".": ("polished_blackstone", "polished_blackstone")}
+
+
 def fachada(m):
     v = NV0
     # torres de canto da fachada
@@ -395,18 +411,10 @@ def fachada(m):
                 m.set(u, y, v - 1, TRIM)
                 m.set(u, y, v, TRIM)
                 continue
-            # flor de oito pétalas claras sobre a traceria escura
             x, z = abs(du), abs(dy)
-            eixo = abs(max(x, z) - 4.6) / 2.6 + min(x, z) / 1.6          # quatro pétalas nos eixos
-            a, b = (x + z) / 1.414, (x - z) / 1.414
-            diag = abs(a - 4.7) / 2.0 + abs(b) / 1.25                    # quatro nas diagonais
-            m.set(u, y, v + 1, "sea_lantern")
-            if d < 1.5 or eixo <= 1.05 or diag <= 1.0:
-                m.set(u, y, v, "sea_lantern")
-            elif d > 6.6 and (x + z) % 3 == 0:
-                m.set(u, y, v, "light_blue_stained_glass")
-            else:
-                m.set(u, y, v, "polished_blackstone")
+            bloco, fundo = VIDRO[FLOR[z][x] if x < 8 and z < 8 else "."]
+            m.set(u, y, v, bloco)
+            m.set(u, y, v + 1, fundo)
     # porta em arco
     topo = {47: 7, 48: 9, 49: 10, 50: 11, 51: 10, 52: 9, 53: 7}
     for u, t in topo.items():
@@ -568,86 +576,126 @@ def ala_dentro(m):
 TU, TV = 23, 19
 
 
+# tomba inteira ~17 graus: 1 bloco a cada 4 de altura para fora (esquerda) e 1 a cada 6 para a frente
 def desvio(y):
-    return -int(max(0, y - 3) * .27 + .5)
+    return -int(max(0, y - NA) * .25 + .5)
 
 
-SOBE = 12
+def recuo(y):
+    return -int(max(0, y - NA) * .17 + .5)
+
+
+def tombo(a, b):
+    """quanto a fiada sobe em (a, b): cornijas, vãos e telhado inclinam junto com o fuste"""
+    return int(math.floor(a * .24 + b * .16 + .5))
+
+
+ALTO = 39                                    # cornija de cima
+
+
+def fora(a, b):
+    """lado alto de uma escada virada para o miolo da torre"""
+    return ("R" if a < 0 else "L") if abs(a) >= abs(b) else ("B" if b < 0 else "F")
+
+
+def corpo(h, a, b):
+    """o que há na fiada h (já sem o tombo) da posição (a, b) do fuste 9x9; None = nada"""
+    k, borda = min(abs(a), abs(b)), max(abs(a), abs(b)) == 4
+    if not borda:
+        if h in (30, ALTO):
+            return "dark_oak_planks"
+        return "air" if h < ALTO else None
+    if h > ALTO:
+        return None
+    if h <= 4 and b == -4 and abs(a) <= (1 if h < 4 else 0):      # porta afogada
+        return "air"
+    for h0 in (8, 18):                                             # janelas geminadas
+        if h0 <= h <= h0 + 4 and k == 0 and max(abs(a), abs(b)) == 4 and (h < h0 + 4) or h0 <= h <= h0 + 3 and k <= 1:
+            return "air"
+    if 31 <= h <= 37 and k <= (2 if h < 36 else 1 if h < 37 else 0):   # campanário aberto
+        return "air"
+    if abs(a) == 4 and abs(b) == 4:
+        return DARK
+    return TRIM if h in (30, ALTO) else WALL
 
 
 def torre(m):
-    def p(a, y, b):
-        y2 = y + SOBE if y >= 22 else y
-        return TU + desvio(y2) + a, y2, TV + b
-    for y in range(0, 31):
+    def em(a, y, b):
+        return TU + desvio(y) + a, y, TV + recuo(y) + b
+
+    casca = {}
+    for y in range(0, ALTO + 6):
         for a in range(-4, 5):
             for b in range(-4, 5):
-                borda = max(abs(a), abs(b)) == 4
                 if y <= NA:
-                    m.set(*p(a, y, b), OLD)
-                elif borda:
-                    m.set(*p(a, y, b), DARK if abs(a) == 4 and abs(b) == 4 else WALL)
-                else:
-                    m.set(*p(a, y, b), "air")
-    for y in range(22, 22 + SOBE):
-        for a in range(-4, 5):
-            for b in range(-4, 5):
-                m.set(TU + desvio(y) + a, y, TV + b, (DARK if abs(a) == 4 and abs(b) == 4 else WALL) if max(abs(a), abs(b)) == 4 else "air")
-    for y in range(23, 27):
-        for a, b in ((0, -4), (0, 4), (-4, 0), (4, 0)):
-            m.set(TU + desvio(y) + a, y, TV + b, "air")
-    for y in (3, 12, 21):                       # cintas: a inclinação lê como linha contínua
+                    m.set(*em(a, y, b), OLD)
+                    continue
+                c = corpo(y - tombo(a, b), a, b)
+                if c:
+                    m.set(*em(a, y, b), c)
+                    if c != "air" and max(abs(a), abs(b)) == 4:
+                        casca[a, y, b] = True
+    # os degraus do tombo viram escadas: a face fica inclinada, não em patamares
+    for a, y, b in casca:
+        if y <= NA + 1:
+            continue
+        for eixo, f in (("u", desvio), ("v", recuo)):
+            lado = a if eixo == "u" else b
+            if f(y) == f(y - 1) or abs(lado) != 4 or max(abs(a), abs(b)) != 4 or abs(a) == abs(b):
+                continue
+            if lado < 0:                        # beiço que avança: escada invertida por baixo
+                u, v = TU + desvio(y) + a, TV + recuo(y) + b
+                if m.vazio(u, y - 1, v):
+                    m.stair(u, y - 1, v, "stone_brick_stairs", "R" if eixo == "u" else "B", True)
+            else:                               # ressalto que ficou para trás: escada em cima
+                u, v = TU + desvio(y - 1) + a, TV + recuo(y - 1) + b
+                if m.vazio(u, y, v) and (a, y - 1, b) in casca:
+                    m.stair(u, y, v, "stone_brick_stairs", "L" if eixo == "u" else "F")
+    # cornijas inclinadas
+    for h in (6, 15, 30, ALTO):
         for a in range(-5, 6):
             for b in range(-5, 6):
                 if max(abs(a), abs(b)) == 5:
-                    m.stair(*p(a, y, b), "stone_brick_stairs", ("R" if a < 0 else "L") if abs(a) == 5 else ("B" if b < 0 else "F"), True)
-    for y0 in (6, 15):
-        for y in range(y0, y0 + 4):
-            for a, b in ((0, -4), (0, 4), (-4, 0), (4, 0)):
-                m.set(*p(a, y, b), "air")
-        for a, b in ((0, -5), (0, 5), (-5, 0), (5, 0)):
-            m.slab(*p(a, y0 + 4, b), "stone_brick_slab", True)
-    # campanário: arcos abertos nas quatro faces
-    for a in range(-5, 6):
-        for b in range(-5, 6):
-            m.set(*p(a, 23, b), TRIM if max(abs(a), abs(b)) == 5 else "dark_oak_planks")
-    for y in range(24, 31):
-        for k in range(-2, 3):
-            if y > 28 or y > 27 and abs(k) > 1:
+                    y = h + tombo(a, b)
+                    m.stair(*em(a, y, b), "polished_andesite_stairs" if h >= 30 else "stone_brick_stairs", fora(a, b), True)
+    for a in (-5, 5):                                             # pináculos dos cantos (um já caiu)
+        for b in (-5, 5):
+            if (a, b) == (5, -5):
                 continue
-            for a, b in ((k, -4), (k, 4), (-4, k), (4, k)):
-                m.set(*p(a, y, b), "air")
-    for a in range(-5, 6):
-        for b in range(-5, 6):
-            k = max(abs(a), abs(b))
-            if k == 5:
-                m.stair(*p(a, 31, b), "stone_brick_stairs", ("R" if a < 0 else "L") if abs(a) == 5 else ("B" if b < 0 else "F"), True)
-            else:
-                m.set(*p(a, 31, b), WALL if k == 4 else "dark_oak_planks")
-    for a in (-5, 0, 5):
-        for b in (-5, 0, 5):
-            if max(abs(a), abs(b)) == 5:
-                u, y, v = p(a, 31, b)
-                m.set(u, y + 1, v, "stone_brick_wall")
-                if abs(a) == 5 and abs(b) == 5:
-                    m.set(u, y + 2, v, "stone_brick_wall")
-    for r, y in ((4, 32), (3, 33), (2, 34), (1, 35)):
+            u, y, v = em(a, ALTO + tombo(a, b), b)
+            m.set(u, y + 1, v, "stone_brick_wall")
+    # telhado baixo, com um quarto desabado
+    for h, r in ((1, 4), (2, 3), (3, 2), (4, 1), (5, 0)):
         for a in range(-r, r + 1):
             for b in range(-r, r + 1):
-                if max(abs(a), abs(b)) == r:
-                    m.stair(*p(a, y, b), "deepslate_tile_stairs", ("R" if a < 0 else "L") if abs(a) == r else ("B" if b < 0 else "F"))
+                if h > 1 and a > 0 and b < 0:
+                    continue
+                y = ALTO + h + tombo(a, b)
+                if max(abs(a), abs(b)) == r and r:
+                    m.stair(*em(a, y, b), "deepslate_tile_stairs", fora(a, b))
                 else:
-                    m.set(*p(a, y, b), ROOF)
-    m.set(*p(0, 36, 0), "polished_andesite")
-    pinaculo(m, *p(0, 37, 0), 2)
+                    m.set(*em(a, y, b), "deepslate_tiles")
+                if m.vazio(*em(a, y - 1, b)) and h > 1:
+                    m.set(*em(a, y - 1, b), "deepslate_tiles")
+    for a, b in ((2, -2), (3, -1)):                              # caibros expostos
+        y = ALTO + 1 + tombo(a, b)
+        m.set(*em(a, y, b), "dark_oak_fence")
+    # o sino pende a prumo de uma viga sob o teto
+    ys = ALTO - 2
     for a in range(-4, 5):
-        m.set(*p(a, 29, 0), "stripped_dark_oak_log", pillar_axis="x")
-    q = p(0, 28, 0)
-    m.set(*q, "bell", attachment="hanging", direction=0, toggle_bit=False)
-    # entulho do lado para onde ela pende
+        m.set(*em(a, ys + 1, 0), "stripped_dark_oak_log", pillar_axis="x")
+    u, _, v = em(0, ys + 1, 0)
+    for y in (ys, ys - 1, ys - 2):
+        m.set(u, y, v, "dark_oak_fence")
+    m.set(u, ys - 3, v, "bell", attachment="hanging", direction=0, toggle_bit=False)
+    m.sino = (u, ys - 3, v)
+    # pedras caídas na água, rasas e soltas umas das outras
     for u, v, h in ((15, 21, 3), (14, 25, 4), (16, 28, 3), (13, 22, 2), (17, 13, 2), (30, 24, 2), (29, 14, 3), (15, 31, 2)):
-        m.box(u, 0, v, u, h - 1, v, OLD)
-        m.stair(u, h, v, "stone_brick_stairs", "R") if h > 2 else m.slab(u, h, v, "mossy_stone_brick_slab")
+        m.box(u, 0, v, u, 1, v, OLD)
+        if h > 2:
+            m.set(u, NA, v, "mossy_stone_bricks")
+        else:
+            m.slab(u, NA, v, "mossy_stone_brick_slab")
 
 
 # ====================================================================== capela afundada
@@ -924,7 +972,11 @@ def mundo():
     nave(m)
     interior(m)
     ala_dentro(m)
+    seq, m.r = m.r, random.Random(27)
     torre(m)
+    m.r = seq
+    for _ in range(1660):                    # sorteios que a torre antiga gastava
+        m.r.choices((0,), (1,))
     for a in ARVORES:
         arvore_morta(m, *a)
     mato(m)
@@ -1054,7 +1106,7 @@ def exportar():
         **{k: rel(m, *m.marcos[k]) for k in ("mestre", "ferido", "bau", "chefe", "altar")},
         "bonecos": [rel(m, *m.marcos["boneco1"]), rel(m, *m.marcos["boneco2"])],
         "rosacea": rel(m, 50, ROSA_Y, NV0 - 2),
-        "sino": rel(m, TU + desvio(28 + SOBE), 28 + SOBE, TV),
+        "sino": rel(m, *m.sino),
         "guardas": [{**rel(m, u, y, v), "tipo": k} for u, y, v, k in m.guardas],
         "capela": caixa(m, CU0 + 1, 1, CV0, CU1 - 1, 16, CV1 - 1),
         "arena": caixa(m, 64, NA, 17, 84, NA + 7, 37),
