@@ -87,5 +87,9 @@
  },
  "fendas:ponte_mana": {
   "sound": "amethyst_block"
+ },
+ "fendas:luz_sino": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
  }
 }

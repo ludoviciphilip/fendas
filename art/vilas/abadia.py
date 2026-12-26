@@ -962,6 +962,52 @@ def luz_colorida(m):
     return [(u, y, v, c) for u, y, v, c in out if m.get(u, y, v) in (None, "air")]
 
 
+# ====================================================================== iluminação (partículas do script)
+# Em coordenadas contínuas do desenho (u, y, v): a célula u ocupa [u, u+1). A rosácea está no plano v = 45.
+# feixe: (de, até, meia-largura, alfa de noite); descem inclinados da rosácea para o chão da nave
+FEIXES = (((50.5, 27.0, 47.2), (50.5, 6.2, 67.0), 2.3, .34),
+          ((48.0, 25.5, 47.2), (46.2, 6.2, 60.5), 1.5, .27),
+          ((53.0, 25.5, 47.2), (54.8, 6.2, 60.5), 1.5, .27))
+# reflexo da flor no chão: (centro, meia-largura em u, meio-comprimento em v, alfa); esticado pela inclinação
+REFLEXOS = (((50.5, PISO + 1.09, 61.5), 3.6, 7.0, .40),          # nave (rente, acima da passadeira)
+            ((50.5, PISO + 1.06, 30.0), 2.45, 6.8, .30))         # tabuleiro da ponte
+SINO_RAIO, SINO_ALFA = 3.8, .66                    # no próprio sino: aparece pelos vãos do campanário
+# halo fraco um pouco à frente da torre, do lado de quem olha, só de longe: é o que faz achá-la no escuro
+HALO_RAIO, HALO_ALFA, HALO_FRENTE, HALO_DE = 6.5, .30, 6.0, 28
+LIVRE_DA_LUZ = (None, "air", "blue_carpet")
+
+
+def cont(u, y, v):
+    """ponto contínuo do desenho -> relativo à base do jogo (espelhado em x)"""
+    return [round(W - u - CX, 3), round(y, 3), round(v - CZ, 3)]
+
+
+def dados_da_luz():
+    feixes = []
+    for de, ate, larg, alfa in FEIXES:
+        a, b = cont(*de), cont(*ate)
+        d = [b[i] - a[i] for i in range(3)]
+        comp = math.sqrt(sum(k * k for k in d))
+        feixes.append({"x": round((a[0] + b[0]) / 2, 3), "y": round((a[1] + b[1]) / 2, 3), "z": round((a[2] + b[2]) / 2, 3),
+                       "dx": round(d[0] / comp, 4), "dy": round(d[1] / comp, 4), "dz": round(d[2] / comp, 4),
+                       "meio": round(comp / 2, 3), "larg": larg, "alfa": alfa})
+    reflexos = [{"x": cont(*c)[0], "y": cont(*c)[1], "z": cont(*c)[2], "rx": rx, "rz": rz, "alfa": alfa} for c, rx, rz, alfa in REFLEXOS]
+    return feixes, reflexos
+
+
+def pontos_da_luz():
+    """amostras dos feixes e das oito pétalas, em (u, y, v) do desenho; devem cair em ar"""
+    feixes = [tuple(de[i] + (ate[i] - de[i]) * k / 20 for i in range(3)) for de, ate, _, _ in FEIXES for k in range(21)]
+    reflexos = []
+    for (u, y, v), rx, rz, _ in REFLEXOS:
+        reflexos.append((u, y, v))
+        for k in range(8):
+            a = k * math.pi / 4
+            for r in (.35, .62):
+                reflexos.append((u + math.cos(a) * rx * r, y, v + math.sin(a) * rz * r))
+    return feixes, reflexos
+
+
 @lru_cache(maxsize=None)
 def mundo():
     m = Mundo()
@@ -1078,6 +1124,15 @@ def checar(m):
     a = [(u, y, z) for u in range(64, 85) for z in range(17, 38) for y in range(NA, NA + 8) if m.get(u, y, z) not in ("air", "water", None)]
     print("arena 21x21x8 da capela, ocupados:", len(a), [(q, m.get(*q)) for q in a[:6]])
     erros += len(a)
+    # iluminação: feixes e pétalas em ar, o reflexo sobre piso cheio, e a luz do sino em ar
+    cel = lambda p: tuple(int(math.floor(k)) for k in p)
+    feixes, reflexos = pontos_da_luz()
+    tapados = [(cel(p), m.get(*cel(p))) for p in feixes + reflexos if m.get(*cel(p)) not in LIVRE_DA_LUZ]
+    sem_piso = [cel(p) for p in reflexos if m.vazio(cel(p)[0], PISO, cel(p)[2])]
+    su, sy, sv = m.sino
+    luz_sino = m.get(su, sy - 1, sv)
+    print(f"iluminação: {len(feixes)} pontos de feixe e {len(reflexos)} de reflexo, tapados {tapados[:6]}, sem piso {sem_piso[:6]}; sob o sino: {luz_sino}")
+    erros += len(tapados) + len(sem_piso) + (luz_sino not in LIVRE_DA_LUZ)
     print(f"chão da zona de paz: {m.n_paz} | com luz < 8: {len(m.fracos)} {[(W - 1 - x, y, z) for x, y, z in m.fracos[:8]]} | luzes do script: {len(m.luzes)}")
     erros += len(m.fracos)
     return erros
@@ -1107,6 +1162,12 @@ def exportar():
         "bonecos": [rel(m, *m.marcos["boneco1"]), rel(m, *m.marcos["boneco2"])],
         "rosacea": rel(m, 50, ROSA_Y, NV0 - 2),
         "sino": rel(m, *m.sino),
+        # o bloco de luz âmbar fica no ar logo abaixo do sino (índice 3 das cores)
+        "luzSino": rel(m, m.sino[0], m.sino[1] - 1, m.sino[2]),
+        "brilhoSino": {"x": rel(m, *m.sino)["dx"] + .5, "y": m.sino[1] + .5, "z": m.sino[2] - CZ + .5, "raio": SINO_RAIO, "alfa": SINO_ALFA},
+        "haloSino": {"raio": HALO_RAIO, "alfa": HALO_ALFA, "frente": HALO_FRENTE, "de": HALO_DE},
+        "feixes": dados_da_luz()[0],
+        "reflexos": dados_da_luz()[1],
         "guardas": [{**rel(m, u, y, v), "tipo": k} for u, y, v, k in m.guardas],
         "capela": caixa(m, CU0 + 1, 1, CV0, CU1 - 1, 16, CV1 - 1),
         "arena": caixa(m, 64, NA, 17, 84, NA + 7, 37),
@@ -1114,12 +1175,17 @@ def exportar():
         "luzes": [[x - CX, y, z - CZ, c] for (x, y, z), c in m.luzes] + [[*rel(m, u, y, v).values(), c] for u, y, v, c in m.coloridas],
     }
     del dados["centro"]
+    dados["luzes"].append([*dados["luzSino"].values(), 3])
     (ROOT / "addon/src/world/abadia_dados.ts").write_text(
         "// GERADO por art/vilas/abadia.py: não editar à mão.\n"
         "/** ponto relativo ao centro; dy = camada do desenho (na = a camada da água, na altura do chão natural) */\n"
         "export interface Ponto { dx: number; dy: number; dz: number }\n"
+        "/** pontos contínuos da iluminação, relativos à base; alfa = força de noite */\n"
+        "export interface Brilho { x: number; y: number; z: number; raio: number; alfa: number }\n"
+        "export interface Feixe { x: number; y: number; z: number; dx: number; dy: number; dz: number; meio: number; larg: number; alfa: number }\n"
+        "export interface Reflexo { x: number; y: number; z: number; rx: number; rz: number; alfa: number }\n"
         "export interface Caixa { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number }\n"
-        "export const ABADIA: { tamanho: number[]; na: number; raio: number; entrada: Ponto; mestre: Ponto; ferido: Ponto; bau: Ponto; chefe: Ponto; altar: Ponto; bonecos: Ponto[]; rosacea: Ponto; sino: Ponto; guardas: (Ponto & { tipo: string })[]; capela: Caixa; arena: Caixa; luzes: number[][] } = "
+        "export const ABADIA: { tamanho: number[]; na: number; raio: number; entrada: Ponto; mestre: Ponto; ferido: Ponto; bau: Ponto; chefe: Ponto; altar: Ponto; bonecos: Ponto[]; rosacea: Ponto; sino: Ponto; luzSino: Ponto; brilhoSino: Brilho; haloSino: { raio: number; alfa: number; frente: number; de: number }; feixes: Feixe[]; reflexos: Reflexo[]; guardas: (Ponto & { tipo: string })[]; capela: Caixa; arena: Caixa; luzes: number[][] } = "
         + json.dumps(dados, separators=(",", ":")) + ";\n")
 
     erros = checar(m)

@@ -188,6 +188,10 @@
   "fendas:feixe_base": {
    "light_color": "#7A2BFF",
    "light_type": "static_light"
+  },
+  "fendas:luz_sino": {
+   "light_color": "#FFB347",
+   "light_type": "static_light"
   }
  }
 }

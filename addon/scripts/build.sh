@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.."
 /usr/bin/python3 scripts/gen_blade_paths.py >/dev/null
 /usr/bin/python3 scripts/gen_vfx.py >/dev/null
 /usr/bin/python3 scripts/gen_lua_ceu.py >/dev/null  # lua vermelha do céu (textura e partículas)
+/usr/bin/python3 scripts/gen_abadia_luz.py >/dev/null  # 0.15.29: feixes, reflexo e sino da Abadia
 npx tsc -p . 
 npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
   --external:@minecraft/server --external:@minecraft/server-ui \

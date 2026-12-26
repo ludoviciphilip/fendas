@@ -19,7 +19,8 @@ def w(p, o):
 
 
 TEAL, VIOLETA, AMBAR, FOGO, TURQUESA, FRIA, VERDE = "#1FD6D0", "#9A4DFF", "#FFB347", "#FF8A36", "#3FF0B8", "#A9D8FF", "#8BE86A"
-LUZES = {"luz_teal": TEAL, "luz_violeta": VIOLETA, "luz_ambar": AMBAR, "luz_turquesa": TURQUESA, "luz_fria": FRIA}
+LUZES = {"luz_teal": TEAL, "luz_violeta": VIOLETA, "luz_ambar": AMBAR, "luz_turquesa": TURQUESA, "luz_fria": FRIA, "luz_sino": AMBAR}
+FRACAS = {"luz_sino": 11}                    # o sino da Abadia: brilho baixo, sem brigar com a rosácea
 VANILLA = {
     TEAL: ["soul_lantern", "soul_torch", "soul_campfire", "soul_fire", "warped_fungus"],
     VIOLETA: ["amethyst_cluster", "large_amethyst_bud", "medium_amethyst_bud", "small_amethyst_bud", "crying_obsidian", "pearlescent_froglight"],
@@ -53,7 +54,7 @@ for i in LUZES:
             "minecraft:geometry": "minecraft:geometry.full_block",
             "minecraft:material_instances": {"*": {"texture": "fendas_vazio", "render_method": "alpha_test", "ambient_occlusion": False, "face_dimming": False}},
             "minecraft:collision_box": False, "minecraft:selection_box": False,
-            "minecraft:light_emission": 15, "minecraft:light_dampening": 0, "minecraft:replaceable": {},
+            "minecraft:light_emission": FRACAS.get(i, 15), "minecraft:light_dampening": 0, "minecraft:replaceable": {},
             "minecraft:destructible_by_mining": {"seconds_to_destroy": 0}, "minecraft:destructible_by_explosion": {"explosion_resistance": 0}}}})
     bj["fendas:" + i] = {"textures": "fendas_vazio", "sound": "glass"}
 w(RP / "blocks.json", bj)
