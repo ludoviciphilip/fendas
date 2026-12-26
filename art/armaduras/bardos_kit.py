@@ -138,8 +138,8 @@ def fitas(A):
 
 
 # ---------------------------------------------------------------- Carrilhão
-BR, BRE, BRC = "9a6c2c", "4e3414", "d8ac58"              # bronze
-VD, VDE, VDC = "34685a", "1c3e36", "6aa890"              # cobre esverdeado
+BR, BRE, BRC = "745028", "38260f", "a67e42"              # bronze
+VD, VDE, VDC = "2c5046", "172f29", "4c7a68"              # cobre esverdeado
 FE, FEC = "4c4740", "8c857a"                             # corrente
 ES, ESC = "22201e", "35312e"                             # pano escuro
 
@@ -172,13 +172,19 @@ def elo(s, y, x):
     return hexc(FE) if abs(s - x) <= .2 else None
 
 
-def sino(A, peca, osso, x, y, z, k=1.0):
+def ouro(f, u, v, W, H):
+    if f == "down": return hexc("6a4a18")
+    if f == "up" or v == 0 or u == 1: return hexc("ffe29a")
+    return hexc("9a701f") if u == W - 1 else hexc("e0b04a")
+
+
+def sino(A, peca, osso, x, y, z, k=1.0, metal=None):
     """sino pequeno: y = argola; desce"""
     B = lambda dy, h, l, t: A.caixa(peca, osso, (x - l * k / 2, y - dy * k, z - l * k / 2), (x + l * k / 2, y - (dy - h) * k, z + l * k / 2), t)
     B(.6, .6, .5, lambda *a: hexc(FE))
-    B(1.7, 1.15, 1.3, bronze)
-    B(2.5, .85, 1.8, bronze)
-    B(3.0, .55, 2.4, verde)
+    B(1.7, 1.15, 1.3, metal or bronze)
+    B(2.5, .85, 1.8, metal or bronze)
+    B(3.0, .55, 2.4, metal or verde)
 
 
 def campanario(A):
@@ -186,12 +192,12 @@ def campanario(A):
     A.caixa("elmo", "head", (-3.0, 32.75, -3.0), (3.0, 33.8, 3.0), verde)
     for x in (-2.55, 2.55):
         for z in (-2.55, 2.55):
-            A.caixa("elmo", "head", (x - .35, 33.6, z - .35), (x + .35, 39.2, z + .35), bronze)
+            A.caixa("elmo", "head", (x - .3, 33.6, z - .3), (x + .3, 39.2, z + .3), bronze)
     for z in (-2.55, 2.55): A.caixa("elmo", "head", (-3.1, 39.0, z - .42), (3.1, 39.9, z + .42), bronze)
     for x in (-2.55, 2.55): A.caixa("elmo", "head", (x - .4, 39.05, -2.2), (x + .4, 39.82, 2.2), verde)
     A.caixa("elmo", "head", (-.45, 39.2, -2.9), (.45, 39.75, 2.9), verde)
     A.caixa("elmo", "head", (-.8, 39.6, -.8), (.8, 40.9, .8), bronze)
-    sino(A, "elmo", "head", 0, 38.9, 0, 1.45)
+    sino(A, "elmo", "head", 0, 39.0, 0, 1.5, ouro)
 
 
 def capacete(A):
@@ -216,8 +222,8 @@ def ombreira(A):
             x, y = u / PPU, v / PPU
             if trilho(x, y, [(1.2, 0), (2.2, 1.2), (1.5, 1.8), (2.8, 3.2)], .3) or trilho(x, y, [(2.2, 1.2), (3.6, 1.0)], .25): return hexc("140e08")
         return bronze(f, u, v, W, H)
-    A.caixa("peito", "rightArm", (-9.6, 21.6, -3.1), (-4.1, 25.6, 3.1), rachada, [0, 0, 10], [-5.5, 23.5, 0])
-    A.caixa("peito", "rightArm", (-9.9, 20.2, -2.8), (-7.6, 22.4, 2.8), verde, [0, 0, 10], [-5.5, 23.5, 0])
+    A.caixa("peito", "rightArm", (-10.4, 21.2, -3.3), (-4.2, 26.0, 3.3), rachada, [0, 0, 16], [-5.5, 23.5, 0])
+    A.caixa("peito", "rightArm", (-10.6, 19.6, -2.95), (-7.6, 22.0, 2.95), verde, [0, 0, 16], [-5.5, 23.5, 0])
     A.caixa("peito", "leftArm", (3.9, 22.2, -2.75), (8.7, 24.55, 2.75), verde, [0, 0, -7], [5.5, 23.5, 0])
 
 
@@ -280,8 +286,8 @@ def tear(A):
             if y > 17.4 - onda(x, 4.0, 1.2): return ferrugem(f, u, v, W, H)
             return hexc(FR) if int(y * PPU) % 6 == 0 else hexc(LI) if (u + v) % 2 else hexc(LIE)
         k = int(math.floor((x + 40) * PPU))
-        if k % 3: return None
-        return hexc(LIC) if k % 6 == 0 else hexc(FRC) if k % 12 == 3 else hexc(LIE)
+        if k % 4: return None
+        return hexc(LIC) if k % 8 == 0 else hexc(FRC) if k % 16 == 4 else hexc(LIE)
     A.caixa("peito", "body", (-8.3, 14.4, 5.8), (8.3, 34.2, 6.05), urdidura)
 
 
