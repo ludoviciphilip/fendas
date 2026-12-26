@@ -1,0 +1,15 @@
+{
+  "entity": "bruxa_zulmira",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.bruxa_zulmira",
+  "animations": [
+    "idle",
+    "falar",
+    "mexer"
+  ],
+  "textures": {
+    "color": "bruxa_zulmira",
+    "glow": "bruxa_zulmira_glow",
+    "mer": "bruxa_zulmira_mer"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "entity": "bruxa_taboa",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.bruxa_taboa",
+  "animations": [
+    "idle",
+    "falar",
+    "mexer"
+  ],
+  "textures": {
+    "color": "bruxa_taboa",
+    "glow": "bruxa_taboa_glow",
+    "mer": "bruxa_taboa_mer"
+  }
+}
