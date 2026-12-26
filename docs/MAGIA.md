@@ -318,6 +318,20 @@ catalisador, no meio da constelação, no máximo a cada 15 s; arco do cajado 1,
 ponto de Inteligência a cada 1,5 s. "Magia de longe" = dano mágico em alvo a mais de 4,5 blocos. A área maior vale para o que passa por
 `magia/formas.ts` e para o estilhaço da Lança de Gelo. O golem usa por enquanto o corpo do vigia (`TIPO_GOLEM`).
 
+#### Lua cheia e lua vermelha no céu (pedido do Luis, 26/12)
+- **Lua cheia** (noite, Overworld), números em `CHEIA`: Radiante com magias em área 35% maiores (era 20%) e estrelas por 18 s (eram 12);
+  Sangue devolve 5 de mana por acerto (eram 3, mesmo intervalo) e o golem sofre 40% menos. Nenhum multiplica dano: o teto de 25% acima do
+  melhor conjunto não muda. A área maior pega mais inimigos; a mana a mais (até 4 por segundo batendo sem parar) paga mais técnicas.
+- **Lua vermelha** (`magia/lua_ceu.ts`, `scripts/gen_lua_ceu.py`): alguém vivo na Lua de Sangue no Overworld = todos ali veem, à noite, sem
+  chuva, uma partícula própria sobre a lua do jogo (ângulo celeste, oposta ao sol). Some aos poucos em 1 s. Respeita a fase; na lua nova vira
+  um disco escuro de borda acesa (não há disco para cobrir, e sumir uma noite em cada oito pareceria defeito).
+- Ajuste no jogo: `/fendas:teste` > Lua vermelha e lua cheia; os números finais vão para `LUA_CEU`.
+- Sem névoa vermelha: a neblina por jogador se empilha, e a vermelha taparia ou seria tapada pela das vilas e regiões.
+- Limites: o tempo não é legível por script (guarda a última mudança); morro além de 64 blocos apaga a lua inteira, não só a parte coberta;
+  nuvens não passam na frente dela.
+- **Lua atrás da Rainha:** maior e mais alta que o leque; de costas, disco translúcido menor e mais baixo, com a mira livre; em noite de
+  lua cheia o halo abre (lido no aparelho).
+
 ### Referência de combate da Lua Radiante (vídeo que a namorada mandou, 25/12)
 "um exemplo de combate craitivo para maga de gelo/lua". Só o jeito de lutar; nomes, desenhos e efeitos são nossos. O que se vê no vídeo:
 - O cajado de cristal também é lança: golpes em arco com rastro de luz, e não só projétil.

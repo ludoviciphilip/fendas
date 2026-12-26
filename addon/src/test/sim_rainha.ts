@@ -9,7 +9,8 @@ import { getData } from "../core/data";
 import { dealDamage, health, living, log, now } from "../core/util";
 import { ajusteDe, escalaArea, soltou } from "../magia/ajustes";
 import { PROP } from "../magia/lua_viuva";
-import { RAINHA, arco, chamaGolem, estrelasDe, feixes, modoDe, poeEstrela, rainhaTeste, viraLua } from "../magia/rainha_lua";
+import { RAINHA, arco, chamaGolem, estrelasDe, feixes, modoDe, poeEstrela, rainhaTeste, viraLua, CHEIA, lua, reforcada } from "../magia/rainha_lua";
+import { alguemNoSangue, direcaoDaLua, luaCeu, vendo } from "../magia/lua_ceu";
 import { provocados } from "../magia/seguidores";
 import { PECAS, atualiza, itemDe } from "../realm/armaduras";
 import { spawnMob } from "../realm/mobs";
@@ -60,6 +61,9 @@ async function run() {
       await wait(4);
     };
 
+    // o resto do teste não pode depender do dia do mundo: a lua cheia só entra onde é pedida
+    const doJogo = { fase: lua.fase, limpo: luaCeu.limpo, hora: world.getTimeOfDay() };
+    lua.fase = () => 4;
     try {
       await T.poe(amigo, -10, -10);
       segura(p, "fendas:cajado_aprendiz");
@@ -371,16 +375,134 @@ async function run() {
       await wait(4);
       check("PvP desligado: feixe e arco não ferem o amigo", health(q)!.currentValue === antes && !q.getEffect("slowness"), `${antes} -> ${health(q)!.currentValue}`);
 
+      // ---- lua cheia ----
+      await limpaTudo();
+      let chuva = false;
+      luaCeu.limpo = () => !chuva;
+      const noite = async (t = 18000) => {
+        world.setTimeOfDay(t);
+        await wait(8);
+      };
+      await noite();
+      await modo("radiante");
+      check("sem lua cheia não há reforço", !reforcada(p) && escalaArea(p) === 1.2, String(escalaArea(p)));
+      lua.fase = () => 0;
+      await wait(6);
+      check("lua cheia de noite reforça a Radiante", reforcada(p) && rainhaTeste.cheias.has(p.id) && escalaArea(p) === CHEIA.area, String(escalaArea(p)));
+      rainhaTeste.ultimaEstrela.clear();
+      poeEstrela(p, T.em(0, 6));
+      const resta_ = rainhaTeste.ceus.get(p.id)!.estrelas[0].ate - now();
+      check("na lua cheia a estrela dura mais", resta_ > RAINHA.estrela.dura && resta_ <= CHEIA.estrela, String(resta_));
+      await noite(23500);
+      check("ao amanhecer o reforço sai", !reforcada(p) && !rainhaTeste.cheias.has(p.id) && escalaArea(p) === 1.2);
+      await noite(6000);
+      check("de dia não há reforço", !reforcada(p));
+      await noite();
+      await veste(p, 3);
+      check("tirar peça tira o reforço", !reforcada(p) && !rainhaTeste.cheias.has(p.id));
+      await veste(p);
+      p.teleport({ x: C.x, y: 100, z: C.z }, { dimension: world.getDimension("nether") });
+      await wait(10);
+      check("fora do Overworld não há reforço", !reforcada(p));
+      p.teleport(T.em(0, 0), { dimension: dim });
+      await wait(20);
+      await modo("sangue");
+      segura(p, "minecraft:iron_sword");
+      const boneco = await T.alvo(2, 0);
+      await wait(12);
+      getRT(p).mp = 10;
+      dealDamage(boneco, 5, p, "entityAttack");
+      await wait(1);
+      check("Sangue na lua cheia: cada acerto devolve mais mana", getRT(p).mp >= 15 && getRT(p).mp < 16.5, getRT(p).mp.toFixed(2));
+      T.limpa();
+      rainhaTeste.descansos.clear();
+      chamaGolem(p);
+      await wait(6);
+      const gc = rainhaTeste.golems.get(p.id)!.e;
+      // quem bate é um aldeão: um inimigo perto também acertaria o golem e o golpe medido cairia na pausa entre golpes
+      const longe_ = dim.spawnEntity("minecraft:villager_v2", T.em(8, 8));
+      longe_.addTag("fendas_teste");
+      const apanha = async () => {
+        await wait(25);
+        health(gc)!.resetToMaxValue();
+        const h1 = health(gc)!.currentValue;
+        dealDamage(gc, 6, longe_, "entityAttack");
+        await wait(1);
+        return h1 - health(gc)!.currentValue;
+      };
+      const comLua = await apanha();
+      lua.fase = () => 4;
+      const semLua = await apanha();
+      check("Sangue na lua cheia: o golem sofre menos", semLua > 0 && perto(razao(comLua, semLua), CHEIA.golemSofre), txt(semLua, comLua));
+
+      // ---- lua vermelha no céu ----
+      await limpaTudo();
+      const nivel = (x: Player) => vendo.get(x.id) ?? 0;
+      const passa = () => wait(30);
+      await T.poe(amigo, -4, -4);
+      await noite();
+      const meia = direcaoDaLua(18000), cedo = direcaoDaLua(13000);
+      check("à meia-noite a lua está a pino, no começo da noite a leste", meia.y > 0.99 && cedo.x > 0.9, `${meia.y.toFixed(2)} ${cedo.x.toFixed(2)}`);
+      await modo("radiante");
+      await passa();
+      check("a Radiante não liga a lua vermelha", !alguemNoSangue() && nivel(p) === 0 && nivel(q) === 0);
+      await modo("sangue");
+      await wait(4);
+      check("ela surge aos poucos", nivel(p) > 0 && nivel(p) < 1, nivel(p).toFixed(2));
+      await passa();
+      check("Sangue liga a lua vermelha para todos do Overworld", nivel(p) === 1 && nivel(q) === 1, `${nivel(p)} ${nivel(q)}`);
+      await noite(6000);
+      await passa();
+      check("de dia ela some", nivel(p) === 0 && nivel(q) === 0);
+      await noite();
+      chuva = true;
+      await passa();
+      check("com chuva ela some", nivel(q) === 0);
+      chuva = false;
+      await passa();
+      p.teleport({ x: C.x, y: 100, z: C.z }, { dimension: world.getDimension("nether") });
+      await passa();
+      check("quem usa sai do Overworld: apaga para todos", nivel(p) === 0 && nivel(q) === 0);
+      p.teleport(T.em(0, 0), { dimension: dim });
+      await passa();
+      await veste(q);
+      await modo("sangue", q);
+      await modo("radiante");
+      await passa();
+      check("com outra pessoa no Sangue ela continua", nivel(p) === 1);
+      await veste(q, 3);
+      await passa();
+      check("a última pessoa tira uma peça: apaga", nivel(p) === 0 && nivel(q) === 0);
+      await modo("sangue");
+      await passa();
+      await modo("radiante");
+      await passa();
+      check("a última pessoa troca de modo: apaga", nivel(q) === 0);
+      await modo("sangue");
+      await passa();
+      dealDamage(p, 9999, undefined, "override");
+      await passa();
+      check("a última pessoa morre: apaga", !living(p) && nivel(q) === 0);
+      await T.renasce(T.eu, 0, 0);
+      await veste(p);
+      await modo("radiante");
+
       // ---- sair do mundo ----
       await veste(q);
       await modo("sangue", q);
       chamaGolem(q);
       await wait(6);
       const id = q.id, gq = rainhaTeste.golems.get(id)?.e;
+      await passa();
+      const acesa = nivel(p);
       amigo.s.disconnect();
-      await wait(10);
+      await wait(30);
       check("sair do mundo desfaz o golem", !!gq && !gq.isValid && !rainhaTeste.golems.has(id));
+      check("a última pessoa sai do mundo: apaga", acesa === 1 && nivel(p) === 0, `${acesa} ${nivel(p)}`);
     } finally {
+      lua.fase = doJogo.fase;
+      luaCeu.limpo = doJogo.limpo;
+      world.setTimeOfDay(doJogo.hora);
       rainhaTeste.golems.forEach((g) => g.e.isValid && g.e.remove());
       delete getData(p).rainha;
     }
