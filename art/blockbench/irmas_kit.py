@@ -274,6 +274,8 @@ def assar(m, nome, qfn, extra=None):
     pano_vivo(m, frames, nome)
     if not laco and nome != "cai" and "idle" in m.clips:
         fecha(m, frames, m.clips["idle"][2][0][1], dura)
+        for nome_pano in m.panos:
+            _fora_do_chao(m, nome_pano, frames)
         for t, pose, q in frames:  # misturar ângulos pode afundar o pé: sobe a raiz
             low = baixo_de(m, pose, lambda c: c["bone"].endswith("Foot"))
             if low < -.01:
@@ -349,7 +351,7 @@ def pano_vivo(m, frames, clip):
                 x = min(inc * .5, 26) + lx - min(a, 20) * .45
                 z = lz + lat * .5
             elif tipo == "veu":
-                x = max(-6, min(inc * .85, 50)) + lx * .8 - a * .7
+                x = max(-6, min(inc * .85, 50)) + lx * .8 - min(a, 14) * .7
                 z = lz + lat * .8 + lado * a
             elif tipo == "cabelo":
                 x = max(0, inc * .9) + max(-4, lx * .4) + a * .3
@@ -361,6 +363,8 @@ def pano_vivo(m, frames, clip):
                 x, z = lx * .7 - min(a, 20) * .3, lz * .6 + lado * min(a, 20) * .4
                 if tipo == "capa":
                     x += max(0, min(inc, 60) * .55 - 4)
+                elif tipo == "veu":  # deitada sobre as costas, a ponta escorre para o chão
+                    x = lx * .6 - min(a, 14) * .3 + max(0, min(inc, 75) - 14) * .5
             fx.append(x)
             fz.append(z)
         rx, rz = G._mola(fx, dt, laco), G._mola(fz, dt, laco)
