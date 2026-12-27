@@ -314,13 +314,14 @@ async function run() {
       };
       prepara(p);
       const milagres = magiasDe("milagre");
-      check("o Mestre lista os 12 milagres", milagres.length === 12 && E.linhasDoMestre(p, CASA_ABADIA).length === 12, `${milagres.length}`);
+      // regra antiga (chave desligada): todo milagre acima de 10 cai aqui, também as Sementes Travessas, que no jogo são só da Aroeira
+      check("o Mestre lista os 13 milagres da regra antiga", milagres.length === 13 && E.linhasDoMestre(p, CASA_ABADIA).length === 13, `${milagres.length}`);
       const recusados = milagres.filter((id) => {
         const ok = comecaNaAbadia(p, s, id) === "ok";
         E.encerraAula(p, false);
         return !ok;
       });
-      check("os 12 começam aula", !recusados.length, recusados.join());
+      check("os 13 começam aula", !recusados.length, recusados.join());
       const lanca = async (id: string) => {
         getRT(p).mp = maxMp(getData(p));
         getRT(p).cd.delete(id);
