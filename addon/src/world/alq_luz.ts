@@ -23,6 +23,17 @@ export interface Cena {
 export const pecasDaCena = (c: Cena): PecaDeLuz[] =>
   c.luzes.map((l) => ({ id: l.chao ? "fendas:alq_poca" : "fendas:alq_halo", em: l.em, alcance: PERTO.luz, alfa: l.alfa, vars: { rx: l.raio, rz: l.raio, r: l.cor[0], g: l.cor[1], b: l.cor[2] } }));
 
+/** halo de pé visto de perto vira uma mancha na tela, cortada reta pela parede ou pelo teto: some a um raio e um bloco
+ * do centro e só volta inteiro a três raios. A poça no chão não muda. Vale a cada renovação (2 s). */
+export function deLonge(pecas: PecaDeLuz[], olho: Vector3): PecaDeLuz[] {
+  return pecas.map((q) => {
+    if (q.id !== "fendas:alq_halo") return q;
+    const some = q.vars.rx + 1;
+    const d = Math.hypot(olho.x - q.em.x, olho.y - q.em.y, olho.z - q.em.z);
+    return { ...q, alfa: q.alfa * Math.max(0, Math.min(1, (d - some) / (q.vars.rx * 3 - some))) };
+  });
+}
+
 function solta(p: Player, id: string, em: Vector3, cor: RGB) {
   const m = new MolangVariableMap();
   m.setFloat("variable.r", cor[0]);
@@ -47,7 +58,7 @@ export function efeitos(p: Player, centro: Vector3, c: Cena, volta: number): num
   let n = 0;
   if (volta % (ILUMINA.passo / 10) === 0) {
     const forca = forcaDaLuz(world.getTimeOfDay(), world.getDynamicProperty("fendas:clima") === true, system.currentTick);
-    n += iluminaPara(p, pecasDaCena(c), forca) * ILUMINA.vida;
+    n += iluminaPara(p, deLonge(pecasDaCena(c), p.getHeadLocation()), forca) * ILUMINA.vida;
   }
   if (longe > PERTO.ar) return n;
   // fumaça: uma baforada por boca a cada segundo
