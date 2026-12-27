@@ -65,12 +65,16 @@ correntes (30), lança dupla (40), lanças lentas em ritmo fixo (30), espinhos e
 
 ## As Três Irmãs, coven (0.15.42; `fendas:simirmas`, `simirmasgolpes`, `simirmasordens`)
 Carminda (a assustadora), Dalvina (a triste) e Belmira (a majestosa). Código: `boss/irmas.ts` (luta), `boss/irmas_golpes.ts`
-(golpes), `boss/irmas_falas.ts`; visual provisório em `scripts/gen_irmas.py`, que cede aos modelos do Blockbench.
+(golpes), `boss/irmas_pontas.ts` (de onde cada efeito sai, medido nos modelos; o alcance do corpo a corpo vem daí),
+`boss/irmas_falas.ts`; modelos em `art/blockbench/irma_*`, por cima do provisório de `scripts/gen_irmas.py`.
 
 **Começo:** sem cultista de pé, agachar 3 s junto ao fogo verde. Vale na noite de ritual (lua cheia ou nova) ou com uma maçã
 dourada ou uma Brasa das Três na mão. Paga a oferenda, o fogo fica acordado até a vitória: tentar de novo não custa nada.
 Arena 31 x 31 trancada pela névoa. Sem ninguém de pé por 10 s, ou 3 min sem ninguém se ferir, elas somem e a próxima
 tentativa é com vida cheia. Depois de um reinício o que sobrou é varrido.
+
+**Saída sempre:** sozinho há no máximo um efeito na arena (anel, luz, chuva ou poça) por vez; em grupo, até 3 poças, 6
+luzes e 2 chuvas.
 
 **Ritmo:** com três vivas, uma principal ataca, outra apoia e a terceira observa na pedra (sofre 60% menos ali); trocam a
 cada 18 s. Golpes de irmãs diferentes nunca caem a menos de 1,5 s um do outro sozinho (0,8 s em grupo).
@@ -88,7 +92,7 @@ Dano antes dos multiplicadores (faixa elite). Com ferro completo no Difícil, a 
 | Carminda | Golpe torto, segurado no alto | 1,7 s | 12 | Sair da linha, esquivar |
 | Carminda | Caldo do brejo, deixa poça | 1,3 s | 6, depois 2 por segundo | Sair do lugar |
 | Do brejo | Patada | 0,9 s | 12 | Recuar, costas, esquivar |
-| Do brejo | Pancada no chão, depois cansa | 1,2 s | 14 | Pular, sair de 5 blocos |
+| Do brejo | Pancada no chão, depois cansa | 1,2 s | 14 | Pular, sair de 4,5 blocos |
 | Do brejo | Três garrafas | 0,9 s cada | 7 e poça | Continuar andando |
 | Dalvina | Golpe de lanterna (perto) | 0,9 s | 7 | Recuar, esquivar |
 | Dalvina | Lamento em anel | 1,1 s até sair | 8 | Pular ou esquivar quando chega |

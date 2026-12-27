@@ -89,6 +89,17 @@ async function run() {
       await wait(10);
       check("depois de um reinício nada sobra", irmas().length === 0 && velas().length === 0, `${irmas().length}`);
       nevoaTeste.arenas.delete(L.id);
+      // reinício no meio de uma queda: o corpo não fica
+      const meio = irmasTeste.comeca(s);
+      if (typeof meio !== "string") {
+        await wait(40);
+        await derruba(meio, "triste", p, dim, s);
+        irmasTeste.esquece();
+        irmasTeste.varre();
+        await wait(10);
+        check("reinício no meio da queda: nada fica", irmas().length === 0, `${irmas().length}`);
+        nevoaTeste.arenas.delete(meio.id);
+      }
       // ---- vitória ----
       for (const j of gente) j.getComponent("minecraft:inventory")!.container!.clearAll();
       for (const [volta, ordem] of [["1", ["triste", "hag", "maj"]], ["2", ["maj", "triste", "hag"]]] as const) {
@@ -99,6 +110,15 @@ async function run() {
         for (const qual of ordem) {
           check(`vitória ${volta}: ${qual} cai`, await derruba(r, qual, p, dim, s));
           cura(gente);
+          const I = irma(r, qual);
+          if (I.e.isValid) {
+            const antes = health(I.e)!.currentValue;
+            I.e.applyDamage(100000, { cause: "magic" as any, damagingEntity: p });
+            await wait(20);
+            check(`vitória ${volta}: ${qual} caindo não leva golpe`, I.e.isValid && health(I.e)!.currentValue === antes && Number(I.e.getProperty("fendas:estado")) === 11);
+            await wait(24);
+            check(`vitória ${volta}: ${qual} some depois do clipe`, !I.e.isValid);
+          } else check(`vitória ${volta}: ${qual} ainda no clipe ao cair`, false);
         }
         await wait(80);
         check(`vitória ${volta}: nada sobra`, !luta() && irmas().length === 0 && velas().length === 0 && !nevoaTeste.arenas.has(r.id), `${irmas().length} irmãs, ${velas().length} velas`);
