@@ -570,3 +570,55 @@ desenho, sem custo: três ondas queimam quem está dentro, mais fortes a cada es
 de 60%). As estrelas apagam 12 s depois da última e devolvem metade da mana; levar dano não apaga, morrer sim. Figuras reconhecidas dão um bônus
 pequeno e um nome na tela: a lista é surpresa, fica só no código. As ondas quase não empurram, e quem já levou uma continua valendo até um pouco além da linha (1,5 bloco); sair andando ou esquivando ainda escapa. Maestria 5: **Cadente** (as estrelas caem nos vértices, com um baque leve para o miolo) ou **Firmamento** (quem é
 companheiro dentro do desenho recupera um pouco de mana). Descanso de 10 s depois de fechar.
+
+## Livro Faminto, Sementes Travessas e Sombra Desobediente (0.15.40)
+Para testar as três: `/fendas:magias travessas` (desfaz com `/fendas:magias volta`). As três têm golpes que não empurram, o dano conta
+para quem lançou e somem quando o dono morre, sai, troca de dimensão ou o servidor reinicia. Nenhum bloco muda. Uma de cada por
+jogador. Entre jogadores valem as regras de PvP.
+
+### Livro Faminto
+- Feitiço, Inteligência 14, 35 de mana, recarga de 14 s, fica uns 10 s. **Onde se aprende:** na Academia, na lição do grimório fugido.
+- Voa até a vítima (a travada primeiro), morde e troca de vítima. Cada mordida o engorda. Fica a 2 blocos ou mais do dono, ao lado e
+  abaixo da mira.
+- Lançar de novo não gasta mana: ele se fecha, treme e estoura em tantas páginas quantas mordidas deu (até 8), repartidas entre quem
+  estiver perto. A recarga conta do primeiro lançamento.
+- Maestria 5: **Guloso** (mastiga depressa, morde mais) ou **Bibliotecário** (as páginas voltam e cada acerto devolve um pouco de mana).
+- Contrato com o modelo: entidade `fendas:livro_faminto`, `fendas:estado` 0 a 6 (idle, surge, voa, morde, fecha, estoura, some) e
+  `fendas:gula` 0 a 8. `scripts/gen_livro.py` faz o BP e chama `livro_rp.gera_rp` quando o arquivo existe; sem ele, desenho provisório.
+
+### Sementes Travessas
+- Milagre, Fé 12, 28 de mana, recarga de 12 s. **Onde se aprende:** com a Aroeira, no círculo druida.
+- Cinco sementes saem quicando, cada uma atrás de um inimigo diferente; sobem degraus e não se jogam em abismos. Quem é pego fica preso
+  pelos pés uns 2,5 s, com dano leve. Fortes e chefes só ficam lentos. Cada inimigo só é pego uma vez por lançamento.
+- As que não acham ninguém em uns 6 s viram flores por uns 10 s: cada flor cura um pouco quem passa por cima, uma vez cada, com um
+  limite por pessoa (menos de um quinto da vida por lançamento). Servem fora de luta.
+- Maestria 5: **Praga** (se quem está preso morrer, saem duas sementes novas) ou **Canteiro** (sete sementes; flores melhores e que
+  duram mais).
+
+### Sombra Desobediente
+- Encantamento, Fé 14 e Inteligência 10, 45 de mana, recarga de 20 s, fica uns 12 s. **Onde se aprende:** com o Mestre Shadar-kai, a
+  quem é Amigo da vila.
+- Exige um inimigo na mira. A sombra nasce atrás dele e devolve um golpe parecido com cada golpe que ele dá (no máximo um por segundo).
+  Se ele não golpeia, dá socos fracos. Cada golpe e o total têm limite; contra fortes e chefes o limite é menor, e contra jogador menor
+  ainda. Não trava nem interrompe ninguém, e inimigo nenhum a ataca.
+- No Difícil o inimigo bate mais forte, então ela copia golpes maiores, mas nunca passa do limite.
+- Às vezes ela debocha, atrasa ou golpeia o vento. É só aparência: o golpe chega do mesmo jeito (o atrasado, meio segundo depois).
+- A figura é um desenho nosso em preto, de olhos claros, com seis silhuetas (vulto, esqueleto, aranha, creeper, bicho de quatro patas e
+  grandalhão), no tamanho do inimigo. Não é uma cópia do bicho: não dá saque nem experiência e não conta em missão.
+- Maestria 5: **Rancor** (o último golpe vale pelo maior que o inimigo deu) ou **Contágio** (se o inimigo morrer, passa para outro).
+
+### Comparação
+Medida no ensaio sem servidor contra a Sentinela de Pedra (que tem couraça), sem maestria, com atributos em 20. Serve para comparar
+entre si, não como número do jogo.
+
+| Magia | Mana | Recarga | Dano num alvo | Dano em três | Alvos |
+|---|---|---|---|---|---|
+| Fogos-Fátuos | 24 | 3 s | 6 | 10 | até 3 |
+| Sapo do Brejo | 35 | 14 s | 14 | 24 | um engolido e quem está perto |
+| Nuvem de Estimação | 30 | 12 s | 16 | 16 | um por vez |
+| Constelação (3 estrelas) | 8 por estrela | 10 s após fechar | 20 | 59 | quem estiver dentro |
+| Corrente de Raios | 16 + por segundo | 2 s | 41 (35 de mana) | 75 | até 3 |
+| Livro Faminto | 35 | 14 s | 30 | 34 | até 8 páginas |
+| Sementes Travessas | 28 | 12 s | 9 | 26 | até 5, e prende |
+| Sombra Desobediente (inimigo golpeando sem parar) | 45 | 20 s | 32 | 32 | um |
+| Sombra Desobediente (inimigo parado) | 45 | 20 s | 12 | 12 | um |

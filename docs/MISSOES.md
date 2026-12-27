@@ -104,6 +104,19 @@ Configuração e falas em `quests/moldes/licoes_casas.ts`; quem oferece, em `que
 - `moldes/ceu_solto.ts` (molde `decifrar`): três, quatro e cinco estrelas em partículas; `semDesenho` (`magia/constelacao.ts`) faz o lançamento só escolher a estrela.
 - Sims: `fendas:simlicoes7` (as duas) e `fendas:simensino` (montam no lugar marcado do prédio).
 
+## Grimório, sementes e sombra (0.15.40)
+
+`moldes/licoes_travessas.ts`, sem magia emprestada. De 2 a 6 minutos, sozinho ou em grupo (o progresso é de todos; quem está junto no
+fim ganha).
+
+| Lição | Onde | O que se faz |
+|---|---|---|
+| O grimório fugido | Academia (biblioteca, sala de aula ou pátio) | Servir ao livro a comida que ele pede, uma vez às escondidas, e atraí-lo de volta à estante. |
+| As fujonas do canteiro | Aroeira, na clareira do círculo | Pegar cinco sementes, cada uma com a sua manha. |
+| A sombra que diz não | Mestre Shadar-kai | Convencer a própria sombra a imitar você. |
+
+Sim: `fendas:simlicoes8`.
+
 ## Arquivos de cada frente
 
 | Frente | Arquivos |

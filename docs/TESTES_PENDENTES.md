@@ -4,6 +4,19 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Livro Faminto, Sementes e Sombra (0.15.40; `scriptevent fendas:simlivro`, `simsementes`, `simsombra` e `simlicoes8` antes)
+No mundo de teste: `/fendas:magias travessas`, em sobrevivência. Cajado para o Livro e a Sombra, selo para as Sementes.
+- [ ] Livro: é gostoso de ver caçando? Fechar cedo ou deixar comer mais dá vontade de decidir? Tapa a mira em 1ª pessoa?
+- [ ] Livro: as páginas e o estouro se veem na medida? Fica bem ao seu lado em corredor apertado?
+- [ ] Sementes: o quicar e as raízes se entendem? Sobem escada e param na beira? As flores se acham e curam na medida?
+- [ ] Sementes: a carinha e as folhas aparecem? E a flor?
+- [ ] Sombra: dá para reconhecer de quem é a sombra? Os olhos aparecem de noite? Ela está grande demais ou pequena demais?
+- [ ] Sombra: os golpes dela parecem resposta aos dele? O deboche é engraçado ou só confunde? Contra chefe, ajuda sem estragar a luta?
+- [ ] As três com várias pessoas juntas: o Switch aguenta?
+- [ ] Força: comparando com o Sapo e a Nuvem, alguma está forte ou fraca demais para a mana?
+- [ ] Lições (`/fendas:teste` > "Lições (conquistar)"): entende-se o que fazer sem ajuda? Alguma irrita?
+- [ ] Os nomes aparecem certos ao mirar no livro, na semente e na sombra?
+
 ## Casa alquímica e círculo druida (0.15.39; `scriptevent fendas:simalquimista` e `simdruida` antes)
 Para ir: `/fendas:teste` > "Ir ao alquimista mais próximo" ou "Ir ao círculo druida mais próximo".
 - [ ] De noite, os dois lugares têm o clima que você queria? Falta ou sobra luz? Compare com a Abadia e a Academia.
