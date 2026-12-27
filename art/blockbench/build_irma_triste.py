@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Irmã Triste (fendas:irma_triste): véu longo translúcido (alpha recortado em pontilhado), lírios brancos, vestido
+"""Irmã Triste (fendas:irma_triste): véu longo translúcido (ossos "veu*" com entity_alphablend), lírios brancos, vestido
 azul acinzentado e a lanterna segura com as duas mãos. 36 px.
 
 fendas:estado -> a ordem de irmas_kit.CLIPES (0 idle ... 11 cai).
 Rodar: (ulimit -S -v 3000000; /usr/bin/python3 art/blockbench/build_irma_triste.py)
 """
+import json
 import math
 import sys
+
+from PIL import Image
 
 sys.dont_write_bytecode = True
 import bandidos_kit as K
@@ -16,12 +19,14 @@ from irmas_kit import TAU, D, brilho, liso, mapa, metal, per, rampa, tec
 AZUL = rampa("414d58", "62727d", "7c8d95", "98a9ae")
 FUNDO = rampa("333c46", "4b5864", "61707a", "7a8990")
 CLARO = rampa("75817d", "97a199", "b3bbad", "cbd1bf")
-VEU = rampa("728894", "94abb5", "b4c8ce", "dbe8ea")
+VEU = rampa("8099a6", "93aab5", "a6bcc5", "d6e5e8")
+# alpha por tom do véu (o material é entity_alphablend): dobra mais densa, orla quase opaca
+VEU_ALPHA = {VEU[0]: 140, VEU[1]: 128, VEU[2]: 114, VEU[3]: 150}
 PELE = rampa("a8969a", "d3c0bb", "efe0d8", "fbf0ea")
 CABELO = rampa("13111a", "211e29", "312d3c", "454052")
 FERRO = rampa("17181b", "2b2d31", "43464b", "666a70")
-LIRIO = rampa("9aa486", "cdd2bd", "eeefe2", "ffffff")
-FOLHA = rampa("35432f", "4d603f", "687d53", "87a06c")
+LIRIO = rampa("9cae74", "cfd6b6", "e9ecdc", "fffef4")
+FOLHA = rampa("2c3d27", "435a34", "5d7a45", "7f9c5e")
 FOGO = ("c8701a", "f0a430", "ffd460", "fff2c2")
 CERA = rampa("8a7a5c", "b7a680", "d8c9a0", "efe4c4")
 
@@ -33,24 +38,16 @@ MAOS = ("palma", "antebraco", "lant")
 
 
 # ================================================================ pintores
-ROSTO = [
-    "hhhhhhhhhhhhhh",
-    "hhhhhhsshhhhhh",
-    "hhhhsssssshhhh",
-    "hhsssssssssshh",
-    "hsssbbssbbsssh",
-    "hsbbsssssSbbsh",
-    "sddddssssddddS",
-    "swwkksssskkwwS",
-    "swwkksssskkwwS",
-    "sccccssssccccS",
-    "ssssssSnssssss",
-    "sssssllllsssss",
-    "ssssssssssssSS",
-    "SSSSSSSSSSSSSS",
+# metade direita (10 colunas) + coluna do meio; a outra metade é o espelho
+MEIO_ROSTO = [
+    "hhhhhhhhhh h", "hhhhhhhhhh h", "hhhhhhhhhs s", "hhhhhhhsss s", "hhhhhsssss s", "hhhsssssss s",
+    "hhhsssssss s", "hhssssssss s", "hhssssssss s", "hhssssbbbs s", "hhbbbbssss s", "hhsddddddS s",
+    "hhswkKkwSs s", "hhsSSSSSSs s", "hhsscccsss s", "hhssssssss n", "hhssssssss n", "hhsssssSnn n",
+    "hhssssssll l", "hhSssssSss s", "hhSSSSSSSS S",
 ]
-PAL = {"h": "211e29", "s": "efe0d8", "S": "d3c0bb", "b": "4a4350", "d": "55505e", "w": "f6f8f8", "k": "46586a",
-       "c": "c9b6ba", "n": "bda7a6", "l": "a87a80"}
+ROSTO = [m[:10] + m[11] + m[:10][::-1] for m in MEIO_ROSTO]
+PAL = {"h": "211e29", "s": "efe0d8", "S": "d8c6c0", "b": "57505e", "d": "453f4e", "w": "dde0e2", "k": "8296a5",
+       "K": "4c5d6e", "c": "d3c0c2", "n": "cdb4ae", "l": "a87a80"}
 
 
 def cabelo(f, u, v, W, H):
@@ -76,38 +73,41 @@ def mao(f, u, v, W, H):
     return pele(f, u, v, W, H)
 
 
-def veu(furos=0.0, borda="lrb", seed=0, dentes=None, sombra=0.0):
-    """véu: claro, com a sombra do que está por trás pintada no meio (`sombra` = fração da altura onde ela acaba) e
-    furos ralos (1 em 4) a partir da fração `furos`, para parecer translúcido sem virar grade."""
+def veu(borda="lrb", seed=0, degrau=None):
+    """véu translúcido: tecido liso, dobras largas e orla mais clara (o alpha sai de VEU_ALPHA na gravação)."""
     def p(f, u, v, W, H):
         cu = u if f not in ("south", "west") else W - 1 - u
         d = 0
-        if dentes:
-            d = dentes[(cu // 2 + seed) % len(dentes)]
-            if v >= H - d and f not in ("up",):
+        if degrau and f not in ("up", "down"):
+            d = degrau[(cu // 3 + seed) % len(degrau)]
+            if v >= H - d:
                 return None
         if f in ("up", "down"):
-            return VEU[2]
-        orla = ("l" in borda and u < 1) or ("r" in borda and u > W - 2) or ("b" in borda and v >= H - d - 1)
-        if orla:
-            return VEU[3 if (v // 3) % 4 else 2]
-        lado = abs(u + .5 - W / 2) / (W / 2)
-        if W > 3 and v > H * furos and (u + 2 * (v % 2)) % 4 == 0 and v % 2 == 0:
-            return None
-        t = 2
-        k = (cu + seed) % 7
-        if k == 1:
-            t = 1
-        elif k == 4:
-            t = 3
-        if sombra and lado < .5 + .05 * ((v // 5) % 2) and v < H * sombra:
-            return VEU[0 if k in (1, 2) else 1]
-        return VEU[t]
+            return VEU[3] if ("l" in borda and u < 1) or ("r" in borda and u > W - 2) else VEU[2]
+        if ("l" in borda and u < 1) or ("r" in borda and u > W - 2) or ("b" in borda and v >= H - d - 1):
+            return VEU[3]
+        k = (cu + seed * 3 + (v // 14)) % 9
+        return VEU[1 if k in (0, 1) else 0 if k == 2 and v > H // 3 else 2]
     return p
 
 
-def vestido(r=AZUL, barra=True, dentes=None, centro=None, seed=0, dobras=(.25, .55, .8)):
-    """pano do vestido: dobras fundas, barra escura e, no centro da frente, a faixa clara."""
+def mistura(a, b, k):
+    return tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+
+
+def dobra(r, cu, W, v, seed=0):
+    """uma dobra larga de baixo contraste por pano: meia-sombra, fundo e luz vizinha."""
+    larg = max(2, W // 4)
+    ini = (seed * 3 + 1) % max(1, W - 2 * larg) + (v // 12) % 2
+    if ini <= cu < ini + larg:
+        return mistura(r[2], r[1], .55)
+    if ini + larg <= cu < ini + 2 * larg:
+        return mistura(r[2], r[3], .35)
+    return r[2]
+
+
+def vestido(r=AZUL, barra=True, dentes=None, centro=None, seed=0):
+    """pano do vestido: dobras largas, barra mais escura e, no centro da frente, a faixa clara."""
     def p(f, u, v, W, H):
         cu = u if f not in ("south", "west") else W - 1 - u
         d = 0
@@ -115,32 +115,21 @@ def vestido(r=AZUL, barra=True, dentes=None, centro=None, seed=0, dobras=(.25, .
             if f == "down":
                 return None
             if f != "up":
-                d = dentes[(cu // 2 + seed) % len(dentes)]
+                d = dentes[(cu // 3 + seed) % len(dentes)]
                 if v >= H - d:
                     return None
         if f in ("up", "down"):
-            return r[2 if f == "up" else 0]
+            return r[2 if f == "up" else 1]
         cor_r = r
         if centro and f == "north" and abs(u + .5 - W / 2) < centro * W / 2 + (v * 1.6) // H:
             cor_r = CLARO
-        t = 2
-        for fu in dobras:
-            col = int(fu * W)
-            if v > 2:
-                if cu == col:
-                    t = 1
-                elif cu == col + 1:
-                    t = 3
-        if u in (0, W - 1) and W > 3:
-            t = 1
+        cor = dobra(cor_r, cu, W, v, seed)
         if barra:
-            if H - d - 5 <= v < H - d - 2:
-                cor_r = FUNDO if cor_r is AZUL else AZUL
+            if H - d - 4 <= v < H - d - 1:
+                cor = mistura(cor, CLARO[1] if cor_r is AZUL else AZUL[2], .45)
             if v >= H - d - 1:
-                return r[0]
-        if (cu * 7 + v // 4 * 3 + seed) % 23 == 0:
-            t = 1
-        return cor_r[t]
+                return r[1]
+        return cor
     return p
 
 
@@ -148,7 +137,7 @@ def corpete(f, u, v, W, H):
     """decote quadrado, pala e a faixa clara que desce do peito."""
     if f in ("up", "down"):
         return AZUL[2 if f == "up" else 0]
-    cor = AZUL[1 if u in (0, W - 1) else 2]
+    cor = mistura(AZUL[2], AZUL[1], .5) if u in (0, W - 1) else AZUL[2]
     if f == "north":
         d = abs(u + .5 - W / 2)
         if v < 4 and d < 3.5:
@@ -159,15 +148,18 @@ def corpete(f, u, v, W, H):
             return FUNDO[2]
         if v > 8 and d < 2.5:
             cor = CLARO[2 if d < 1.5 else 1]
-    elif u % 4 == 0:
-        cor = AZUL[1]
+    else:
+        cor = dobra(AZUL, u, W, v, 1)
     if v == H - 1:
-        cor = FUNDO[0]
+        cor = FUNDO[1]
     return cor
 
 
 def manga(seed=0, punho=False):
-    base = tec(AZUL, dobras=((.45, 0, 1),), seed=seed)
+    def base(f, u, v, W, H):
+        if f in ("up", "down"):
+            return AZUL[3 if f == "up" else 1]
+        return dobra(AZUL, u, W, v, seed)
 
     def p(f, u, v, W, H):
         if punho and f not in ("up", "down"):
@@ -222,82 +214,121 @@ def modelo():
     for az, nome, larg in ((-56, "aba_fd", 4.4), (56, "aba_fe", 4.4), (-108, "aba_ld", 4.4), (108, "aba_le", 4.4),
                            (-148, "aba_td", 4.2), (148, "aba_te", 4.2), (180, "aba_t", 4.0)):
         m.painel(nome, "sobre_" + nome[4:], az, (3.05, 2.25), (5.8, 4.8), 18.6, 6.2 if abs(az) < 120 else 7.0, larg,
-                 vestido(AZUL, dentes=(0, 1, 0, 2, 1), seed=abs(az) // 30 + (az > 0), dobras=(.3, .7)))
+                 vestido(AZUL, dentes=(0, 0, 1, 1, 0), seed=abs(az) // 30 + (az > 0)))
 
     # ---------------- cabeça
-    m.B("head", "cranio", -3.45, 3.45, 26.8, 33.8, -3.4, 2.9, per(cabelo, north=mapa(ROSTO, PAL, pele), down=pele))
+    m.B("head", "cranio", -3.45, 3.45, 26.8, 33.8, -3.4, 2.9, per(cabelo, north=mapa(ROSTO, PAL, pele), down=pele),
+        ppu=3)
     m.B("head", "nariz", -.45, .45, 29.0, 29.9, -3.65, -3.35, liso(PELE, 1))
-    m.B("head", "cabelo_topo", -3.65, 3.65, 33.3, 34.5, -3.6, 3.1, cabelo)
+    m.B("head", "cabelo_topo", -3.65, 3.65, 33.3, 34.15, -3.5, 3.1, cabelo)
+    m.B("head", "cabelo_costas", -3.3, 3.3, 21.0, 27.4, 1.3, 2.9, cabelo)
     for s, n in ((1, "d"), (-1, "e")):
         m.L("head", f"mecha_{n}", s, 3.35, 4.25, 27.4, 33.6, -3.8, -2.0, cabelo)
         m.L("head", f"tranca_{n}", s, 3.0, 4.1, 25.0, 27.8, -3.3, -2.0, cabelo)
         m.L("head", f"tranca_ponta_{n}", s, 3.15, 3.95, 23.8, 25.2, -3.15, -2.15, cabelo)
 
-    # ---------------- véu: capuz, caimento de trás em três trechos e duas asas
-    m.B("head", "veu_topo", -4.8, 4.8, 34.1, 36.0, -3.5, 3.9, veu(2, "l r"))
-    m.B("head", "veu_testa", -4.9, 4.9, 33.6, 34.8, -4.15, -3.4, veu(2, "b"))
+    # ---------------- véu: assenta no cabelo (dois degraus arredondados), caimento em trechos e duas asas.
+    # Todo osso de véu começa com "veu": o render controller dá a eles o material translúcido (irmas_rp.py).
+    m.bone("veu_capuz", "head", (0, 34.4, 0))
+    m.B("veu_capuz", "veu_topo", -4.45, 4.45, 33.55, 35.1, -3.8, 3.7, veu("lrb", 1))
+    m.B("veu_capuz", "veu_alto", -3.3, 3.3, 35.1, 35.75, -2.3, 3.0, veu("lr", 4))
     for s, n in ((1, "d"), (-1, "e")):
-        m.L("head", f"veu_tempora_{n}", s, 4.25, 5.2, 29.0, 34.7, -2.6, 3.6, veu(2, "lr"))
+        m.L("veu_capuz", f"veu_tempora_{n}", s, 4.35, 4.85, 28.0, 34.7, -2.9, 3.6, veu("lrb", 2))
+        m.L("veu_capuz", f"veu_moldura_{n}", s, 4.15, 5.1, 27.0, 34.3, -3.05, -2.65, veu("lrb", 5))
     m.pano_osso("veu1", (0, 34.6, 3.4), "veu", pai="head")
-    m.box("veu1", "veu_costas1", (-5.2, 23.6, 3.1), (5.2, 34.9, 3.7), veu(.8, "lr", sombra=1.0), (-5, 0, 0), (0, 34.9, 3.4))
+    m.box("veu1", "veu_costas1", (-5.0, 23.6, 3.1), (5.0, 34.9, 3.7), veu("lr"), (-5, 0, 0), (0, 34.9, 3.4))
     m.pano_osso("veu2", (0, 23.8, 4.4), "veu", pai="veu1")
-    m.box("veu2", "veu_costas2", (-6.4, 11.6, 4.1), (6.4, 24.0, 4.65), veu(.45, "lr", 2, sombra=.55), (-11, 0, 0), (0, 24.0, 4.35))
+    m.box("veu2", "veu_costas2", (-6.2, 11.6, 4.1), (6.2, 24.0, 4.65), veu("lr", 2), (-11, 0, 0), (0, 24.0, 4.35))
     m.pano_osso("veu3", (0, 12.0, 6.7), "veu", pai="veu2")
-    m.box("veu3", "veu_cauda", (-8.6, -.2, 6.35), (8.6, 12.2, 6.9), veu(.25, "lrb", 4, sombra=.4), (-17, 0, 0), (0, 12.2, 6.65))
+    m.box("veu3", "veu_cauda", (-7.8, -.2, 6.35), (7.8, 12.2, 6.9), veu("lrb", 4), (-17, 0, 0), (0, 12.2, 6.65))
     m.pano_osso("veu4", (0, .5, 10.0), "veu", pai="veu3")
-    m.B("veu4", "veu_chao", -7.4, 7.4, .1, .55, 9.8, 13.0, veu(2, "blr", 1))
+    m.B("veu4", "veu_chao", -7.0, 7.0, .1, .55, 9.8, 13.0, veu("blr", 1))
     for s, n, lado in ((1, "d", 1), (-1, "e", -1)):
-        o1, o2 = f"asa_{n}", f"asa2_{n}"
+        o1, o2 = f"veu_asa_{n}", f"veu_asa2_{n}"
         m.pano_osso(o1, (s * 4.2, 33.4, 1.6), "veu", lado, pai="head")
-        m.L(o1, f"veu_asa_{n}", s, 3.9, 6.2, 19.0, 33.6, 1.5, 2.0, veu(.6, "r" if s < 0 else "l", 1),
+        m.L(o1, f"veu_asa_{n}", s, 3.9, 6.2, 19.0, 33.6, 1.5, 2.0, veu("r" if s < 0 else "l", 1),
             rot=(0, 0, 6), piv=(4.2, 33.4, 1.75))
         m.pano_osso(o2, (s * 5.8, 19.4, 1.9), "veu", lado, pai=o1)
-        m.L(o2, f"veu_asa_baixa_{n}", s, 4.8, 8.4, 4.0, 19.8, 1.8, 2.3,
-            veu(.3, ("r" if s < 0 else "l") + "b", 3, dentes=(3, 1, 0, 2, 4)), rot=(0, 0, 4), piv=(5.8, 19.6, 2.05))
-
-    for s, n in ((1, "d"), (-1, "e")):  # o caimento visto de lado: do capuz às costas, em degraus suaves
-        m.L(f"asa_{n}", f"veu_flanco_{n}", s, 4.35, 4.75, 25.0, 33.8, 1.4, 4.4, veu(.7, "b", 2, dentes=(0, 1, 3, 4, 6)))
-        m.L(f"asa_{n}", f"veu_flanco_baixo_{n}", s, 4.4, 4.8, 19.4, 27.0, 2.4, 5.0, veu(.4, "lb", 5, dentes=(0, 2, 3, 5)))
-
-    for s, n in ((1, "d"), (-1, "e")):  # as bordas do caimento dobram para trás: volume visto de lado
-        m.L("veu2", f"veu_dobra_{n}", s, 5.9, 6.4, 12.4, 23.0, 2.6, 5.6, veu(.5, "lb", 1, dentes=(0, 2, 3, 5, 6)),
-            rot=(-11, 0, 0), piv=(5.9, 24.0, 4.35))
-        m.L("veu3", f"veu_dobra_baixa_{n}", s, 7.9, 8.4, .2, 9.6, 5.0, 8.0, veu(.3, "lb", 2, dentes=(0, 1, 3, 4)),
-            rot=(-17, 0, 0), piv=(7.9, 12.2, 6.65))
-
-    # ---------------- lírios no véu
-    def lirio(nome, x, y, z, eixo, t=1.0, giro=0):
-        """seis pétalas em estrela num plano virado para `eixo` ('z' frente/trás, 'x' lados)."""
-        for i, ang in enumerate((0, 60, 120)):
-            meio = .36 * t
-            comp = 1.8 * t
-            if eixo == "z":
-                m.box("head", f"{nome}_p{i}", (x - meio, y - comp, z - .2), (x + meio, y + comp, z + .2),
-                      petala, (0, 0, ang + giro), (x, y, z))
-            else:
-                m.box("head", f"{nome}_p{i}", (x - .2, y - comp, z - meio), (x + .2, y + comp, z + meio),
-                      petala, (ang + giro, 0, 0), (x, y, z))
-        d = (.34, .34, .34)
-        m.cbox("head", f"{nome}_miolo", (x + (math.copysign(.25, x) if eixo == "x" else 0), y,
-                                         z + (math.copysign(.25, z) if eixo == "z" else 0)), (.6, .6, .6),
-               liso(rampa("5f6e3a", "7f9150", "a8ba70", "d0dc98"), 2))
-
-    def petala(f, u, v, W, H):
-        if f == "down":
-            return LIRIO[1]
-        meio = abs(v + .5 - H / 2) / (H / 2)
-        if (v in (0, H - 1)) and u == 0:
-            return None
-        return LIRIO[0 if meio < .2 else 1 if meio < .35 else 3 if meio < .85 else 2]
+        m.L(o2, f"veu_asa_baixa_{n}", s, 4.7, 7.9, 4.0, 19.8, 1.8, 2.3,
+            veu(("r" if s < 0 else "l") + "b", 3, degrau=(2, 1, 0)), rot=(0, 0, 4), piv=(5.8, 19.6, 2.05))
 
     for s, n in ((1, "d"), (-1, "e")):
-        lirio(f"lirio_a_{n}", s * 5.0, 33.2, -3.3, "z", 1.15 if s > 0 else 1.0, 15 * s)
-        lirio(f"lirio_b_{n}", s * 5.45, 33.9, .4, "x", 1.1, 20)
-        lirio(f"lirio_c_{n}", s * 2.8, 33.6, 4.45, "z", 1.1, 35 * s)
-        for k, (x, y, z, r) in enumerate(((4.9, 31.3, -3.2, 35), (5.25, 31.7, 1.2, -30), (4.4, 32.0, 4.1, 60),
-                                          (1.0, 33.2, 4.0, -75))):
-            m.L("head", f"folha{k}_{n}", s, x - .35, x + .35, y - 1.2, y + 1.2, z - .3, z + .3, liso(FOLHA, 2),
-                rot=(0, 0, r), piv=(x, y, z))
+        m.L("veu1", f"veu_lado1_{n}", s, 4.55, 5.05, 23.8, 34.6, .6, 3.3, veu("l" if s > 0 else "r", 2),
+            rot=(-5, 0, 0), piv=(4.8, 34.9, 3.4))
+        m.L("veu2", f"veu_lado2_{n}", s, 5.75, 6.25, 11.8, 24.0, .9, 4.2, veu("lr", 6),
+            rot=(-11, 0, 0), piv=(6.0, 24.0, 4.35))
+        m.L("veu3", f"veu_lado3_{n}", s, 7.3, 7.8, .2, 12.2, 3.2, 6.45, veu("lrb", 3),
+            rot=(-17, 0, 0), piv=(7.5, 12.2, 6.65))
+
+    # ---------------- lírios: seis pétalas longas e pontudas, curvadas para trás, miolo verde-claro e estames
+    def petala(ponta):
+        def p(f, u, v, W, H):
+            if f not in ("north", "south"):
+                return None
+            meio = abs(u + .5 - W / 2)
+            alto = 1 - (v + .5) / H  # 0 = junto ao miolo
+            if ponta and meio > W / 2 * (1 - alto) + .35:
+                return None
+            if not ponta and meio > W / 2 * (.55 + .5 * alto) + .35:
+                return None
+            if not ponta and meio < .8 and alto < .75:
+                return LIRIO[0]
+            borda = meio > (W / 2 * (1 - alto) + .35 if ponta else W / 2 * (.55 + .5 * alto) + .35) - 1.0
+            return LIRIO[2 if borda else 3]
+        return p
+
+    def osso_cubo(nome, R, c, x, y0, y1, z, tinta, ppu=4):
+        """caixa no referencial R com origem em c: larga 2x, de y0 a y1, centrada em z."""
+        m.box("head", nome, (c[0] - x, c[1] + y0, c[2] + z - .1), (c[0] + x, c[1] + y1, c[2] + z + .1), tinta,
+              tuple(round(a, 2) for a in D.to_euler(R)), tuple(c))
+        m.cubes[-1]["ppu"] = ppu
+
+    def rz(a):
+        return D.euler((0, 0, a))
+
+    def lirio(nome, c, yaw, incl, gira):
+        F = D.mmul(D.euler((0, yaw, 0)), D.euler((incl, 0, 0)))  # a flor olha para -Z de F
+        for i in range(6):
+            A = D.mmul(F, rz(gira + i * 60))
+            sobe = D.mmul(A, D.euler((-18 if i % 2 else -10, 0, 0)))  # sai do miolo abrindo para a frente
+            osso_cubo(f"{nome}_p{i}a", sobe, c, .8, .15, 1.75, 0, petala(False))
+            junta = [c[k] + D.mv(sobe, [0, 1.65, 0])[k] for k in range(3)]
+            volta = D.mmul(A, D.euler((24, 0, 0)))  # e a ponta vira para trás
+            osso_cubo(f"{nome}_p{i}b", volta, [round(v, 3) for v in junta], .75, -.1, 1.6, 0, petala(True))
+        miolo = [c[k] + D.mv(F, [0, 0, -.2])[k] for k in range(3)]
+        m.box("head", f"{nome}_miolo", [v - .4 for v in miolo], [v + .4 for v in miolo],
+              liso(rampa("6f8650", "93ab6a", "b9d08c", "dcebb4"), 2))
+        for k, ang in enumerate((15, 135, 250)):
+            E = D.mmul(D.mmul(F, rz(ang + gira)), D.euler((-62, 0, 0)))
+
+            def estame(f, u, v, W, H):
+                return (184, 150, 74) if v < 2 or f == "up" else (176, 196, 128)
+            osso_cubo(f"{nome}_estame{k}", E, miolo, .1, .2, 1.3, 0, estame)
+
+    def folha(nome, c, yaw, ang):
+        F = D.mmul(D.euler((0, yaw, 0)), D.euler((0, 0, ang)))
+
+        def p(f, u, v, W, H):
+            if f not in ("north", "south"):
+                return None
+            meio = abs(u + .5 - W / 2)
+            t = (v + .5) / H
+            if meio > W / 2 * min(1.0, 2.4 * t, 2.4 * (1 - t)) + .3:
+                return None
+            return FOLHA[1 if meio < .8 else 3 if u < W / 2 else 2]
+        osso_cubo(nome, F, c, .85, 0, 3.0, 0, p)
+
+    for s, n in ((1, "d"), (-1, "e")):
+        yaw = -90 * s  # normal para fora, no lado s
+        frente = [s * 5.3, 33.3, -2.9]
+        tras = [s * 4.4, 33.6, 4.2]
+        lirio(f"lirio_a_{n}", frente, yaw + 64 * s, -8, 8 * s)
+        lirio(f"lirio_b_{n}", tras, yaw - 62 * s, -8, 32 * s)
+        folha(f"folha0_{n}", [s * 5.35, 32.8, -3.0], yaw + 66 * s, 172 * s)
+        folha(f"folha4_{n}", [s * 5.4, 33.0, -2.4], yaw + 40 * s, 128 * s)
+        folha(f"folha1_{n}", [s * 5.05, 32.9, .4], yaw, 125 * s)
+        folha(f"folha2_{n}", [s * 5.05, 33.0, 1.0], yaw, -118 * s)
+        folha(f"folha3_{n}", [s * 4.4, 32.9, 3.6], yaw - 50 * s, -160 * s)
 
     # ---------------- lanterna (solta no mundo, segue as mãos)
     m.bone("lanterna", "root", (0, 16.2, -6.0))
@@ -507,10 +538,34 @@ def montado():
     return m
 
 
+def translucido(m):
+    """grava o alpha (100 a 150) nos pixels dos ossos "veu*", no PNG e na textura embutida no .bbmodel."""
+    arq = K.HERE / f"{m.stem}.bbmodel"
+    doc = json.loads(arq.read_text())
+    png = K.HERE / "textures" / f"{m.stem}.png"
+    tex = Image.open(png).convert("RGBA")
+    nomes = {c["name"] for c in m.cubes if c["bone"].startswith("veu")}
+    px = tex.load()
+    for e in doc["elements"]:
+        if e["name"] not in nomes:
+            continue
+        for face in e["faces"].values():
+            x0, y0, x1, y1 = (int(v) for v in face["uv"])
+            for x in range(x0, x1):
+                for y in range(y0, y1):
+                    cr = px[x, y]
+                    if cr[3]:
+                        px[x, y] = cr[:3] + (VEU_ALPHA[cr[:3]],)
+    tex.save(png)
+    doc["textures"][0]["source"] = D.data_url(tex)
+    arq.write_text(json.dumps(doc, indent=1))
+
+
 def main():
     m = montado()
     vel, k = I.andar(m)
     I.gravar(m, ("lant_",), k)
+    translucido(m)
     print("anda", vel, "blocos/s, fator", k)
 
 
