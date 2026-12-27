@@ -1,0 +1,502 @@
+#!/usr/bin/env python3
+"""Irmã Hag (fendas:irma_hag): velhinha sorridente de coque e xale remendado, avental, magra e alta demais, braços
+compridos demais e galhos saindo dos ombros. 44 px.
+
+fendas:estado -> a ordem de irmas_kit.CLIPES (0 idle ... 11 cai).
+Rodar: (ulimit -S -v 3000000; /usr/bin/python3 art/blockbench/build_irma_hag.py)
+"""
+import math
+import sys
+
+sys.dont_write_bytecode = True
+import bandidos_kit as K
+import irmas_kit as I
+from irmas_kit import TAU, liso, mapa, metal, per, rampa, tec
+
+XALE = rampa("45272a", "66393b", "7d4b4a", "956059")
+RETALHO = rampa("655a39", "8d7f54", "aa9b6e", "c5b788")
+OLIVA = rampa("423c24", "5c5433", "726941", "8b8152")
+SAIA = rampa("3c2222", "5a3734", "71473f", "86584c")
+MANGA = rampa("2f1d1b", "47302b", "5b3f37", "715045")
+AVENTAL = rampa("746648", "9f9069", "bfae85", "d6c79d")
+PELE = rampa("805849", "ad806a", "d0a388", "e8c0a4")
+CABELO = rampa("625e59", "8b8782", "aca8a1", "cdc9c1")
+SAPATO = rampa("1c100b", "331f14", "48301f", "5f432c")
+GALHO = rampa("33200f", "4f341d", "6b4a2b", "85623c")
+MADEIRA = rampa("5c4320", "87672f", "ac8a43", "c9a95c")
+
+DURA = {"idle": 4.0, "anda": .625, "observa": 2.0, "golpe1": 1.0, "golpe2": 1.2, "magia": 1.6, "solta": .6,
+        "area": 1.6, "passo": .6, "cansada": 2.0, "luto": 2.0, "cai": 1.8}
+RH, LH = [8.8, 18.6, -.4], [-8.8, 18.6, -.4]
+DUROS = ("cranio", "peito", "bacia", "corcova")
+MAOS = ("palma", "antebraco")
+
+
+# ================================================================ pintores
+ROSTO = [
+    "HHHHHHHHHHHHHHHHH",
+    "HhHHHHhHHHHHhHHHH",
+    "HHHhHHHHHhHHHHhHH",
+    "HHHHHsssssssHHHHH",
+    "HHHsssssssssssHHH",
+    "HHsssssssssssssHH",
+    "HsSSSSsssssSSSSsH",
+    "HssssssssssssssSH",
+    "HsSSSSsssssSSSSsH",
+    "HssssssssssssssSH",
+    "sbbbbbsssssbbbbbs",
+    "soWkkosssssokkWos",
+    "soWkkosssssokkWos",
+    "ssooosssssssoooss",
+    "sSssSssssssssSSSs",
+    "sssSssssssssssSss",
+    "SssSSssssssssSSsS",
+    "ssmsSSsssssSSsmss",
+    "ssmmmmSSSSSmmmmss",
+    "sssmtttmmmtttmsss",
+    "ssssmmmmmmmmmssss",
+    "Sssssllllllllssss",
+    "SSsssssssssssssSS",
+    "SSSssssSSSssssSSS",
+    "SSSSsssssssssSSSS",
+]
+PAL = {"H": "aca8a1", "h": "cdc9c1", "s": "d0a388", "S": "ad806a", "b": "8b8782", "e": "7d4f40", "w": "f2ead8",
+       "k": "2a100c", "m": "4a1a14", "t": "eadcb6", "l": "c07c68", "o": "8a5a58", "W": "f2ead8"}
+
+
+def cabelo(f, u, v, W, H):
+    if f == "down":
+        return CABELO[0]
+    k = (u + v // 7) % 6
+    if f == "up":
+        k = (u + v // 8) % 6
+    return CABELO[1 if k == 0 else 3 if k == 3 and (v // 3) % 2 == 0 else 2]
+
+
+def pele(f, u, v, W, H):
+    if f == "up":
+        return PELE[3]
+    if f == "down":
+        return PELE[0]
+    return PELE[1 if u in (0, W - 1) and W > 2 else 2]
+
+
+def manchado(r, outra, seed=0, lim=.55, dentes=None, costura=False):
+    """pano velho: 4 tons em manchas grandes, subindo para `outra` da fração `lim` para baixo."""
+    sobe = (0, 3, 1, 5, 2, 4, 1, 6, 2, 3)
+
+    def p(f, u, v, W, H):
+        cu = u if f not in ("south", "west") else W - 1 - u
+        d = 0
+        if dentes:
+            if f == "down":
+                return None
+            if f != "up":
+                d = dentes[(cu // 2 + seed) % len(dentes)]
+                if v >= H - d:
+                    return None
+        if f == "up":
+            return r[3]
+        if f == "down":
+            return r[0]
+        cor = r
+        if v > H * lim - sobe[(cu // 2 + seed) % len(sobe)] + 3:
+            cor = outra
+        t = 2
+        k = ((cu // 3) * 5 + (v // 4) * 3 + seed) % 11
+        if k in (0, 7):
+            t = 1
+        elif k == 4:
+            t = 3
+        if W > 3 and u in (0, W - 1):
+            t = 1
+        if v >= H - d - 1:
+            t = 0
+        return cor[t]
+    return p
+
+
+def retalho(base, pontos):
+    """remendos quadrados com pontos de costura: (face, fu, fv, w, h, rampa)."""
+    def p(f, u, v, W, H):
+        c = base(f, u, v, W, H)
+        if c is None:
+            return None
+        for face, fu, fv, w, h, r in pontos:
+            if f != face:
+                continue
+            x, y = u - int(fu * W), v - int(fv * H)
+            if 0 <= x < w and 0 <= y < h:
+                return r[1 if x in (0, w - 1) or y in (0, h - 1) else 2 if (x + y) % 5 else 3]
+            if ((x in (-1, w) and 0 <= y < h and y % 2 == 1) or (y in (-1, h) and 0 <= x < w and x % 2 == 1)):
+                return XALE[0]
+        return c
+    return p
+
+
+def xale(seed=0, pontos=(), dentes=(0, 2, 1, 3, 0, 1, 2, 0)):
+    return retalho(manchado(XALE, XALE, seed, 2, dentes), pontos)
+
+
+def manga(seed=0, oliva=False):
+    return manchado(MANGA, OLIVA if oliva else MANGA, seed, .6 if oliva else 2)
+
+
+def mao(f, u, v, W, H):
+    if f == "down":
+        return PELE[0]
+    if f == "up":
+        return PELE[3]
+    return PELE[1 if u in (0, W - 1) and W > 2 else 2]
+
+
+def galho(f, u, v, W, H):
+    if f == "up":
+        return GALHO[3]
+    if f == "down":
+        return GALHO[0]
+    return GALHO[1 if u == 0 or (v // 3 + u) % 5 == 0 else 3 if u == W - 1 and W > 2 else 2]
+
+
+# ================================================================ modelo
+def modelo():
+    m = I.Irma("irma_hag")
+    m.duras, m.passada, m.apoio = DURA, 9.0, .56
+    m.props = ()
+    m.skeleton((2.0, 17, 0), (2.45, 9.4, -.35), (2.65, 1.9, 0), (0, 34.4, -2.6), (4.5, 31.4, .3), (6.8, 25.0, .9),
+               (8.8, 18.6, -.2))
+    m.bone("quadril", "root", (0, 17, 0))
+
+    for side, s, n in (("right", 1, "d"), ("left", -1, "e")):
+        m.L(side + "Foot", f"sapato_{n}", s, 1.6, 4.2, 0, 1.5, -3.4, 1.5, manchado(SAPATO, SAPATO, 1, 2))
+        m.L(side + "Foot", f"sapato_peito_{n}", s, 1.75, 4.0, 1.4, 2.5, -1.6, 1.3, liso(SAPATO, 3))
+        m.L(side + "Shin", f"canela_{n}", s, 1.9, 3.4, 2.2, 10.0, -.75, .75, manchado(PELE, PELE, 3, 2))
+        m.L(side + "Leg", f"coxa_{n}", s, 1.2, 3.1, 9.2, 17.4, -1.0, 1.0, tec(SAIA))
+
+        arm, fore, hand = side + "Arm", side + "Forearm", side + "Hand"
+        m.barra(arm, f"braco_{n}", (s * 4.6, 31.4, .3), (s * 6.85, 24.9, .9), 1.9, 2.0, manga(2))
+        m.barra(arm, f"ombro_xale_{n}", (s * 4.4, 32.5, .3), (s * 6.0, 28.0, .55), 3.0, 4.2,
+                xale(3, (("east", .3, .4, 4, 4, RETALHO),) if s > 0 else (("west", .3, .4, 4, 4, OLIVA),),
+                     (1, 3, 0, 2, 4, 1)), ext=.2)
+        m.barra(fore, f"antebraco_{n}", (s * 6.8, 25.3, .9), (s * 8.85, 18.6, -.2), 1.75, 1.85, manga(4, True))
+        m.bone(hand, fore, (s * 8.85, 18.8, -.2))
+        m.barra(hand, f"palma_{n}", (s * 8.85, 18.9, -.2), (s * 9.6, 16.1, -.4), 1.35, 2.5, mao, ext=.2)
+        for k, (dz, comp) in enumerate(((-1.0, 3.0), (-.3, 3.6), (.4, 3.4), (1.05, 2.7))):
+            meio = (s * (9.65 + .15), 14.3, -.4 + dz * 1.1)
+            m.barra(hand, f"dedo{k}_{n}", (s * 9.55, 16.3, -.4 + dz * .85), meio, .62, .55, mao, ext=.1)
+            m.barra(hand, f"unha{k}_{n}", meio, (s * (9.45 + .1 * k), 14.3 - (comp - 2.0), -.55 + dz * 1.05), .55, .5,
+                    mao, ext=.1)
+        m.barra(hand, f"polegar_{n}", (s * 8.65, 18.0, -1.3), (s * 8.45, 15.7, -2.1), .7, .7, mao, ext=.15)
+
+    # ---------------- tronco magro e corcunda
+    m.B("body", "bacia", -2.7, 2.7, 16.6, 21.0, -1.7, 1.7, tec(SAIA))
+    m.B("body", "cintura", -2.2, 2.2, 20.4, 27.0, -1.45, 1.45, manga(5))
+    m.B("body", "peito", -3.0, 3.0, 26.2, 31.0, -1.9, 2.0, manga(1))
+    m.B("body", "cinto", -3.25, 3.25, 23.8, 25.4, -2.35, 2.0, manchado(AVENTAL, AVENTAL, 2, 2))
+    m.B("body", "corcova", -4.0, 4.0, 29.4, 33.4, -1.4, 2.9, xale(1, (), ()))
+    m.B("body", "ombros", -5.4, 5.4, 30.2, 32.9, -1.9, 2.4, xale(2, (), ()))
+    # xale: duas abas na frente, que se fecham no broche, e a ponta das costas
+    for s, n in ((1, "d"), (-1, "e")):
+        ped = (("north", .12, .5, 5, 5, RETALHO),) if s > 0 else (("north", .5, .3, 4, 6, RETALHO),)
+        m.L("body", f"xale_frente_{n}", s, .3, 6.0, 25.6, 32.4, -2.85, -2.25, xale(4 + s, ped, (0, 1, 3, 2, 4, 1, 0, 2)),
+            rot=(-3, 0, 13), piv=(2.2, 32.4, -2.5))
+        m.L("body", f"xale_gola_{n}", s, .1, 2.6, 30.2, 34.0, -2.95, -2.35, xale(1, (), ()), rot=(0, 0, -28),
+            piv=(.3, 30.4, -2.6))
+        m.L("body", f"xale_lado_{n}", s, 3.4, 5.9, 26.6, 32.4, -2.4, 3.1,
+            xale(6, (("east" if s > 0 else "west", .25, .3, 5, 4, OLIVA),), (1, 2, 0, 3, 1)), rot=(0, 0, 9),
+            piv=(3.0, 32.4, 0))
+    m.B("body", "broche", -.75, .75, 30.4, 31.9, -3.45, -2.8, metal(MADEIRA))
+    m.pano_osso("capa", (0, 32.6, 3.0), "capa", pai="body")
+    m.box("capa", "xale_costas", (-5.8, 24.6, 2.55), (5.8, 33.5, 3.2),
+          xale(7, (("south", .15, .2, 6, 5, RETALHO), ("south", .58, .45, 5, 5, OLIVA)), (0, 2, 4, 1, 3, 5, 2, 1, 3, 0)),
+          (-3, 0, 0), (0, 33.5, 2.9))
+
+    for s, n in ((1, "d"), (-1, "e")):
+        m.L("body", f"franja_frente_{n}", s, 3.6, 4.6, 24.6, 26.4, -2.95, -2.45, xale(3, (), (2, 0, 1)),
+            rot=(-3, 0, 13), piv=(2.2, 32.4, -2.5))
+        m.L("capa", f"franja_costas_{n}", s, 1.6, 2.8, 23.2, 25.4, 2.7, 3.15, xale(5, (), (2, 0, 1)))
+        m.L("quadril", f"laco_{n}", s, .5, 2.3, 23.4, 24.8, 2.05, 2.6, manchado(AVENTAL, AVENTAL, 3, 2),
+            rot=(0, 0, 18), piv=(.5, 24.2, 2.3))
+        m.L("quadril", f"laco_ponta_{n}", s, .35, 1.25, 20.4, 23.8, 2.55, 2.95, manchado(AVENTAL, AVENTAL, 5, 2, (1, 0)),
+            rot=(6, 0, 8), piv=(.6, 23.8, 2.7))
+    m.B("quadril", "laco_no", -.75, .75, 23.5, 25.0, 2.0, 2.85, manchado(AVENTAL, AVENTAL, 1, 2))
+
+    # ---------------- saia e avental
+    m.B("quadril", "saia_miolo", -2.3, 2.3, 13.0, 21.0, -1.6, 1.6, tec(SAIA))
+    TOPO, RT, RB = 24.4, (2.9, 1.8), (5.0, 3.6)
+    ossos = {0: ("aba_f", "frente", 0), -50: ("aba_fd", "frente", -1), 50: ("aba_fe", "frente", 1),
+             -95: ("aba_ld", "lado", 1), 95: ("aba_le", "lado", -1), 180: ("aba_t", "tras", 0),
+             -138: ("aba_td", "tras", 0), 138: ("aba_te", "tras", 0)}
+    for az, (nome, tipo, lado) in ossos.items():
+        a = math.radians(az)
+        m.pano_osso(nome, (-RT[0] * math.sin(a), TOPO, -RT[1] * math.cos(a)), tipo, lado)
+        larg = 4.8 if az == 0 else 4.0 if abs(az) != 95 else 3.6
+        if abs(az) > 120:
+            larg = 4.4
+        m.painel(nome, "saia_" + nome[4:], az, RT, RB, TOPO, 8.2, larg,
+                 manchado(SAIA, OLIVA, abs(az) // 30 + (az > 0), .84, (0, 1, 0, 3, 1, 0, 2, 0, 1)))
+    m.pano_osso("avental", (0, 24.4, -2.4), "frente", 0)
+    m.painel("avental", "avental", 0, (0, 2.45), (0, 4.45), 24.4, 12.6, 6.6,
+             retalho(manchado(AVENTAL, AVENTAL, 4, 2, (0, 0, 2, 1, 0, 3, 0, 1)),
+                     (("north", .1, .38, 5, 5, rampa("5f4330", "7a5a40", "8b694c", "9c7a5a")),)))
+
+    # ---------------- pescoço, galhos
+    m.barra("body", "pescoco", (0, 31.6, -.2), (0, 35.2, -2.9), 2.1, 2.1, pele)
+    for s, n, pontos in (
+            (1, "d", (((3.9, 32.2), (6.6, 34.2), .95), ((6.6, 34.2), (8.2, 36.8), .8), ((8.2, 36.8), (10.4, 37.8), .65),
+                      ((8.2, 36.8), (8.0, 39.0), .6), ((6.6, 34.2), (9.2, 33.8), .7), ((9.2, 33.8), (11.0, 35.0), .55),
+                      ((9.2, 33.8), (10.6, 32.6), .5))),
+            (-1, "e", (((3.9, 32.2), (6.8, 33.4), .95), ((6.8, 33.4), (9.0, 35.0), .75), ((9.0, 35.0), (11.2, 35.2), .6),
+                       ((9.0, 35.0), (9.2, 37.0), .55), ((6.8, 33.4), (8.2, 36.4), .7), ((8.2, 36.4), (7.6, 38.0), .5),
+                       ((6.8, 33.4), (8.9, 31.6), .55)))):
+        m.bone(f"galho_{n}", "body", (s * 3.9, 32.2, 1.4))
+        for i, (a, b, w) in enumerate(pontos):
+            m.barra(f"galho_{n}", f"galho{i}_{n}", (s * b[0], b[1], 1.5), (s * a[0], a[1], 1.4), w * 1.12, w * 1.12, galho, ext=.3)
+
+    for s, n in ((1, "d"), (-1, "e")):
+        m.barra(f"galho_{n}", f"broto_a_{n}", (s * 5.9, 34.9, 1.5), (s * 5.2, 33.2, 1.45), .55, .55, galho, ext=.3)
+        m.barra(f"galho_{n}", f"broto_b_{n}", (s * 9.9, 36.4, 1.5), (s * 8.2, 35.0 + (1.6 if s > 0 else 0), 1.45), .5, .5, galho, ext=.3)
+        m.barra(f"{'right' if s > 0 else 'left'}Arm", f"cotovelo_{n}", (s * 6.65, 25.7, .9), (s * 6.95, 24.4, .9), 2.2, 2.3,
+                manga(6), ext=.1)
+        m.L(("right" if s > 0 else "left") + "Foot", f"sola_{n}", s, 1.45, 4.35, 0, .55, -3.55, 1.65, liso(SAPATO, 0))
+
+    # ---------------- cabeça
+    m.B("head", "cranio", -2.9, 2.9, 34.0, 42.2, -6.8, -1.0, per(cabelo, north=mapa(ROSTO, PAL, pele), down=pele,
+                                                            east=lado_cabeca, west=lado_cabeca), ppu=3)
+    m.B("head", "nariz", -.6, .6, 36.6, 39.0, -7.6, -6.7, pele)
+    m.B("head", "nariz_ponta", -.75, .75, 36.3, 37.5, -8.1, -7.1, pele)
+    m.B("head", "queixo", -1.6, 1.6, 33.6, 34.6, -7.1, -5.4, pele)
+    m.B("head", "cabelo_topo", -3.05, 3.05, 41.4, 42.7, -6.95, -.8, cabelo)
+    m.B("head", "cabelo_tras", -3.05, 3.05, 36.0, 42.0, -2.0, -.55, cabelo)
+    for s, n in ((1, "d"), (-1, "e")):
+        m.L("head", f"tempora_{n}", s, 2.7, 3.15, 38.8, 42.0, -6.4, -1.4, cabelo)
+        m.L("head", f"orelha_{n}", s, 2.85, 3.55, 36.8, 39.4, -4.4, -3.2,
+            mapa(["ssss", "sSSs", "sSSs", "sSss", "ssss"], PAL, pele))
+    for s, n in ((1, "d"), (-1, "e")):
+        m.L("head", f"sobrancelha_{n}", s, .55, 2.45, 39.45, 39.95, -7.0, -6.7, liso(CABELO, 2), rot=(0, 0, -6))
+        m.L("head", f"mecha_{n}", s, 2.95, 3.3, 36.6, 39.4, -2.6, -2.0, cabelo, rot=(0, 0, 9))
+        m.L("head", f"macela_{n}", s, 1.5, 2.6, 36.3, 37.6, -7.05, -6.7,
+            liso(rampa("a5705f", "bd8272", "cf9280", "dda593"), 2))
+    m.B("head", "coque_no", -1.0, 1.0, 42.2, 43.0, -2.3, -1.2, liso(CABELO, 1))
+    m.box("head", "coque", (-1.7, 40.9, -2.3), (1.7, 44.0, .7), cabelo, (38, 0, 0), (0, 42.3, -.8))
+    return m
+
+
+def lado_cabeca(f, u, v, W, H):
+    """lado da cabeça: cabelo em cima e atrás, pele da bochecha na frente."""
+    frente = (W - 1 - u) if f == "west" else u  # 0 = mais perto do rosto
+    # east: u cresce para trás da cabeça vista de -x
+    frente = u if f == "west" else W - 1 - u
+    if v > H * .34 + frente * .9 or (v > H * .62 and frente < W * .55):
+        return PELE[1 if (v // 3 + frente) % 6 == 0 or v >= H - 2 else 2]
+    return cabelo(f, u, v, W, H)
+
+
+# ================================================================ clipes
+BASE = I.guarda(RH, LH, body_r=[-5, 0, 0], head_r=[4, 0, 5], rp=[.5, -.2, 1], lp=[-.5, -.2, 1], sopro=1.3,
+                rk=1.0, lk=1.0, galho=0.0)
+
+
+def tr(keys, t):
+    return K.track(BASE, keys, t)
+
+
+def tique(t, centro, larg=.12):
+    k = (t - centro) / larg
+    return math.sin(math.pi * (k + .5)) if -.5 < k < .5 else 0.0
+
+
+def q_idle(t):
+    k = TAU * t / DURA["idle"]
+    r = math.sin(k)
+    r2 = math.sin(k - 1.0) + math.sin(1.0)
+    estalo = tique(t, 2.6, .5)
+    return dict(BASE, body_r=[-5 - 1.2 * r, 1.5 * r, 0], body_p=[0, .14 * r, 0],
+                head_r=[4 - 1.5 * r2, 3 * r, 5 + 3 * r2 + 16 * estalo], rh=[RH[0], RH[1] + .2 * r2, RH[2]],
+                lh=[LH[0], LH[1] + .2 * r2, LH[2]], rm=[6 * math.sin(3 * k) * max(0, r), 0, 0],
+                lm=[5 * math.sin(2 * k), 0, 0])
+
+
+def q_anda(t):
+    """torta e rápida demais: passos miúdos e ligeiros, o tronco de lado, um braço pendurado na frente."""
+    u = t / DURA["anda"]
+    k = TAU * u
+    zr, yr, pr = K.gait(u, 9.0, 2.6, .56)
+    zl, yl, pl = K.gait(u + .5, 9.0, 1.7, .56)
+    b = math.sin(2 * k)
+    return dict(BASE, root_p=[.55 * math.sin(k), -.9 + .65 * b, 0], body_r=[-15 - 2 * b, 8 * math.sin(k), 6 + 3 * math.sin(k)],
+                head_r=[10 + 3 * b, -7 * math.sin(k), -17 + 3 * math.sin(k)], rf=[.3, yr, zr], lf=[-.3, yl, zl], rfp=pr,
+                lfp=pl, rfy=-14, lfy=4, rh=[8.0, 19.5 + .7 * b, -4.5 - 2.5 * math.sin(k)],
+                lh=[-7.0, 20.0 - .4 * b, 1.5 + 3.5 * math.sin(k)], rm=[-20, 0, 0], lm=[25 * math.sin(k), 0, 0],
+                vento=7 + 3 * b, sopro=.8)
+
+
+def q_observa(t):
+    """na pedra, sorrindo: acena devagarinho com a cabeça tombada."""
+    k = TAU * t / DURA["observa"]
+    onda = math.sin(2 * k)
+    return dict(BASE, body_r=[-3, -4, 0], body_p=[0, .12 * math.sin(k), 0], head_r=[2, 6, 15 + 4 * math.sin(k)],
+                rh=[11.0 + 2.2 * onda, 36.5 - .5 * abs(onda), -3.0], rp=[1, -.8, .1], rm=[0, 0, 26 * onda - 6],
+                lh=[-6.0, 20.0, -3.5], lm=[5 * math.sin(k), 0, 0])
+
+
+def q_golpe1(t):
+    """puxa o braço direito lá atrás, espera (o sorriso parado) e estica ele longe demais."""
+    junta = dict(body_r=[-3, -16, 0], head_r=[4, 14, 12], rh=[9.5, 24, 4.0], lh=[-6.0, 24, -5.0])
+    puxa = dict(body_r=[6, -42, -6], head_r=[2, 36, 24], rh=[9.0, 31.0, 9.5], rp=[1, -.3, .2], rm=[40, 0, 0],
+                lh=[-5.0, 27.0, -8.0], lm=[30, 0, 0], rf=[.3, 0, 2.4], lf=[-.3, 0, -2.4], rk=1.05, abre=3)
+    bate = dict(root_p=[0, -2.0, -2.6], body_r=[-20, 24, 6], head_r=[14, -20, -16], rh=[9.0, 29.5, -19.0],
+                rp=[1, .1, .2], rm=[75, 0, 0], rk=2.0, lh=[-9.0, 24.0, 7.0], lp=[-1, -.3, .4], rf=[.4, 0, 3.6],
+                lf=[-.4, 0, -4.2], abre=10, vento=8)
+    # o braço dá a volta por fora (passar o alvo pelo ombro faria o braço virar do avesso)
+    meio = dict(puxa, root_p=[0, -1.0, -1.0], body_r=[-6, -4, 0], head_r=[8, 6, 4], rh=[19.0, 31.0, -4.0],
+                rp=[.2, -1, .4], rk=1.6, abre=6)
+    fica = dict(bate, body_r=[-22, 27, 7], rk=1.92, abre=6, vento=3)
+    return tr([(0, {}), (.16, junta, "io"), (.34, puxa, "out"), (.42, puxa), (.51, meio, "lin"), (.60, bate, "lin"), (.76, fica, "out"),
+               (1.0, {}, "io")], t)
+
+
+def q_golpe2(t):
+    """abre os braços compridos de par em par, demora, e fecha os dois como uma tesoura."""
+    junta = dict(body_r=[-10, 0, 0], head_r=[0, 0, -6], rh=[3.0, 23, -8], lh=[-3.0, 23, -8])
+    aberto = dict(root_p=[0, .3, 1.0], body_r=[12, 0, 0], head_r=[-8, 0, -30], rh=[17.0, 34.0, .5],
+                  lh=[-17.0, 34.0, .5], rp=[0, -1, .3], lp=[0, -1, .3], rm=[0, 0, 40], lm=[0, 0, -40], rk=1.25, lk=1.25,
+                  abre=6)
+    mais = dict(aberto, body_r=[15, 0, 0], head_r=[-10, 0, -38], rk=1.32, lk=1.32)
+    fecha_ = dict(root_p=[0, -3.0, -2.0], body_r=[-26, 0, 0], head_r=[22, 0, 14], rh=[1.2, 24.0, -12.5],
+                  lh=[-1.2, 23.0, -12.5], rp=[1, 0, .3], lp=[-1, 0, .3], rm=[0, 0, -20], lm=[0, 0, 20], rk=1.6, lk=1.6,
+                  rf=[.5, 0, 3.0], lf=[-.5, 0, -3.2], abre=11, vento=8)
+    fica = dict(fecha_, rk=1.5, lk=1.5, abre=5, vento=2)
+    return tr([(0, {}), (.20, junta, "io"), (.48, aberto, "out"), (.68, mais), (.80, fecha_, "in"),
+               (.95, fica, "out"), (1.2, {}, "io")], t)
+
+
+def q_magia(t):
+    k = TAU * t / DURA["magia"]
+    a, b = math.sin(k), math.sin(2 * k)
+    return dict(BASE, root_p=[.3 * a, -2.0 + .2 * b, 0], body_r=[-15 + 2 * b, 4 * a, 3 * a],
+                head_r=[14 - 2 * b, -5 * a, 20 * a], rh=[10.5 + 1.2 * math.cos(k), 31.5 + 2.0 * a, -8.0],
+                lh=[-10.5 - 1.2 * math.cos(k + 1.6), 31.5 - 2.0 * a, -8.0], rp=[1, -.3, .5], lp=[-1, -.3, .5],
+                rm=[50 + 22 * math.sin(5 * k), 0, 0], lm=[50 + 22 * math.sin(5 * k + 2), 0, 0], rf=[1.2, 0, .8],
+                lf=[-1.2, 0, -1.2], abre=4 + 2 * b, sopro=2.6, galho=1.0)
+
+
+def q_solta(t):
+    a = q_magia(0)
+    puxa = dict(body_r=[4, -28, 0], head_r=[0, 24, 18], rh=[9.0, 33.0, 2.0], lh=[-5.0, 26.0, -8.0], rm=[10, 0, 0],
+                galho=1.4)
+    bate = dict(root_p=[0, -2.0, -1.6], body_r=[-22, 22, 0], head_r=[16, -18, -14], rh=[4.0, 26.0, -13.0],
+                rp=[1, -.2, .4], rm=[80, 0, 0], rk=1.35, lh=[-9.0, 21.0, 4.0], rf=[.4, 0, 2.8], lf=[-.4, 0, -3.0],
+                abre=8, vento=9, sopro=.5, galho=.4)
+    fica = dict(bate, body_r=[-24, 24, 0], rk=1.25, rm=[60, 0, 0], abre=4, vento=3)
+    return K.track(a, [(0, {}), (.13, puxa, "out"), (.25, bate, "in"), (.38, fica, "out"), (.6, dict(BASE), "io")], t)
+
+
+def q_area(t):
+    """estica-se toda na ponta dos pés, mãos lá em cima e os galhos abertos, e cai batendo as duas no chão."""
+    encolhe = dict(root_p=[0, -3.5, 0], body_r=[-28, 0, 0], head_r=[26, 0, 0], rh=[3.0, 20, -8], lh=[-3.0, 20, -8])
+    sobe = dict(body_r=[2, 0, 0], rh=[11.0, 36, -3], lh=[-11.0, 36, -3], rk=1.1, lk=1.1, galho=1.0)
+    alto = dict(root_p=[0, .8, 0], body_r=[12, 0, 0], head_r=[6, 0, 20], rh=[7.0, 45.0, 1.0], lh=[-7.0, 45.0, 1.0],
+                rp=[1, 0, .2], lp=[-1, 0, .2], rm=[30, 0, 20], lm=[30, 0, -20], rk=1.4, lk=1.4, rf=[0, .9, 0],
+                lf=[0, .9, 0], rfp=-24, lfp=-24, galho=2.0, abre=4)
+    topo = dict(alto, body_r=[14, 0, 0], rk=1.48, lk=1.48)
+    bate = dict(root_p=[0, -8.0, -1.0], body_r=[-46, 0, 0], head_r=[38, 0, -8], w=1.0, rw=[8.0, 3.2, -12.0],
+                lw=[-8.0, 3.2, -12.0], rk=1.0, lk=1.0, rm=[50, 0, 0], lm=[50, 0, 0], rf=[2.2, 0, 1.2],
+                lf=[-2.2, 0, -1.2], rknee=[.7, 0, -1], lknee=[-.7, 0, -1], abre=20, galho=1.0)
+    fica = dict(bate, root_p=[0, -7.5, -1.0], abre=10, galho=.3)
+    return tr([(0, {}), (.26, encolhe, "io"), (.56, sobe, "io"), (.86, alto, "out"), (.98, topo), (1.10, bate, "in"),
+               (1.34, fica, "out"), (1.6, {}, "io")], t)
+
+
+def q_passo(t):
+    junta = dict(root_p=[0, -3.0, -.4], body_r=[-18, 0, 4], head_r=[14, 0, -10], rh=[7.0, 20.0, -4.0],
+                 lh=[-7.0, 20.0, -4.0])
+    voa = dict(root_p=[0, 2.0, 1.2], body_r=[-30, 8, -8], head_r=[22, -6, 26], rh=[13.0, 27.0, 3.0],
+               lh=[-13.0, 22.0, 5.0], rf=[0, 4.6, 3.6], lf=[0, 2.6, -2.6], rfp=-30, lfp=16, vento=24, abre=11,
+               rm=[-30, 0, 0], lm=[-30, 0, 0], sopro=0)
+    cai = dict(junta, root_p=[0, -3.4, .2], body_r=[-22, 0, -4], vento=-9, abre=10, rf=[.6, 0, 1.8], lf=[-.6, 0, -1.6])
+    return tr([(0, {}), (.10, junta, "out"), (.25, voa, "out"), (.42, cai, "in"), (.6, {}, "io")], t)
+
+
+def q_cansada(t):
+    """mãos nos joelhos, arfando, a cabeça pendurada: os galhos pesam."""
+    k = TAU * t / DURA["cansada"]
+    a, b = math.sin(k), math.sin(2 * k)
+    return dict(BASE, root_p=[.5 * a, -4.6 - .55 * b, 0], body_r=[-33 - 3 * b, 2 * a, -3 * a],
+                head_r=[-8 - 7 * b, 5 * a, 18 + 4 * a], w=1.0, rw=[4.6, 12.0 - .2 * b, -5.0],
+                lw=[-4.6, 12.0 - .2 * b, -5.0], rp=[1, .2, .6], lp=[-1, .2, .6], rm=[20, 0, 0], lm=[20, 0, 0],
+                rf=[1.2, 0, .6], lf=[-1.2, 0, -.8], rknee=[.7, 0, -1], lknee=[-.7, 0, -1], abre=5 + 2 * b, sopro=1.8,
+                galho=-.6)
+
+
+def q_luto(t):
+    """leva as mãos ao rosto, balança a cabeça e sacode os braços compridos."""
+    k = TAU * t
+    choque = dict(root_p=[0, .3, 1.0], body_r=[12, 0, 0], head_r=[12, 0, -22], rh=[13.0, 30.0, -4.0],
+                  lh=[-13.0, 30.0, -4.0], rm=[30, 0, 40], lm=[30, 0, -40], abre=6, galho=1.6)
+    rosto = dict(root_p=[0, -3.0, 0], body_r=[-12, 0, 0], head_r=[2, 0, 0], rh=[2.8, 39.8, -10.0], lh=[-2.8, 39.8, -10.0],
+                 rp=[1, -.9, .1], lp=[-1, -.9, .1], rm=[170, 0, -10], lm=[170, 0, 10], galho=.3)
+    grito = dict(root_p=[0, -4.5, -1.0], body_r=[-30, 0, 0], head_r=[36, 0, 0], rh=[15.0, 18.0, 3.0],
+                 lh=[-15.0, 18.0, 3.0], rp=[.3, .4, 1], lp=[-.3, .4, 1], rk=1.3, lk=1.3, abre=14, galho=2.0,
+                 rf=[1.4, 0, 0], lf=[-1.4, 0, 0])
+    q = tr([(0, {}), (.22, choque, "out"), (.52, rosto, "io"), (1.04, rosto), (1.30, grito, "in"), (1.64, grito),
+            (2.0, {}, "io")], t)
+    peso = max(0.0, min(1.0, (t - .55) / .12)) * max(0.0, min(1.0, (1.05 - t) / .12))
+    q["head_r"] = [q["head_r"][0], q["head_r"][1] + 22 * math.sin(3 * k) * peso, q["head_r"][2] + 10 * math.sin(3 * k) * peso]
+    treme = max(0.0, min(1.0, (t - 1.28) / .1)) * max(0.0, min(1.0, (1.68 - t) / .1))
+    q["head_r"] = [q["head_r"][0], q["head_r"][1], q["head_r"][2] + 14 * math.sin(7 * k) * treme]
+    return q
+
+
+def q_cai(t):
+    tonto = dict(root_p=[0, .3, 1.4], body_r=[16, -10, 6], head_r=[14, 0, -28], rh=[13.0, 33.0, -2.0],
+                 lh=[-10.0, 25.0, 2.0], rm=[30, 0, 30], abre=8, rf=[.5, 0, 1.6], galho=1.5)
+    joelho = dict(root_p=[0, -9.0, 0], body_r=[-20, 4, -4], head_r=[-6, 0, 24], rh=[8.0, 15.0, -5.0],
+                  lh=[-8.0, 15.0, -5.0], rf=[.8, 0, 4.8], lf=[-.8, 0, 4.0], rfp=-55, lfp=-55, rknee=[.2, -.2, -1],
+                  lknee=[-.2, -.2, -1], abre=30, sopro=0, galho=-.5)
+    tomba = dict(joelho, root_p=[0, -11.5, -.6], body_r=[-60, 4, -5], head_r=[4, 6, 30], w=1.0, rw=[9.5, 1.3, -12.0],
+                 lw=[-9.5, 1.3, -12.0], rm=[60, 0, 0], lm=[60, 0, 0], abre=50)
+    fim = dict(tomba, root_p=[0, -12.6, -1.0], body_r=[-74, 5, -6], head_r=[20, 14, 42], rw=[11.0, 1.1, -12.5],
+               lw=[-11.0, 1.1, -12.5], abre=60, galho=-1.0)
+    return tr([(0, {}), (.26, tonto, "out"), (.36, tonto), (.82, joelho, "in"), (1.22, tomba, "in"),
+               (1.56, fim, "out"), (1.8, fim)], t)
+
+
+FUNCOES = dict(idle=q_idle, anda=q_anda, observa=q_observa, golpe1=q_golpe1, golpe2=q_golpe2, magia=q_magia,
+               solta=q_solta, area=q_area, passo=q_passo, cansada=q_cansada, luto=q_luto, cai=q_cai)
+
+
+def extra(m, pose, q, t, nome):
+    """o braço que estica (antebraço alongado) e os galhos que se abrem."""
+    for side, k in (("right", q.get("rk", 1.0)), ("left", q.get("lk", 1.0))):
+        if abs(k - 1) > .003:
+            pose[side + "Forearm"]["s"] = [1, round(k, 4), 1]
+            pose.setdefault(side + "Hand", {"r": [0, 0, 0]})["s"] = [1, round(1 / k ** .6, 4), 1]
+    g = q.get("galho", 0.0)
+    ciclo = DURA[nome]
+    for n, s in (("d", 1), ("e", -1)):
+        treme = math.sin(TAU * max(1, round(ciclo * 2)) * t / ciclo + (0 if s > 0 else 2))
+        pose[f"galho_{n}"] = {"r": [0, round(3 * g * s * -1, 3), round(s * (9 * g + (1 + 2 * abs(g)) * treme), 3)]}
+
+
+def pontas(m):
+    return (("mão direita", "rightHand", [9.6, 16.1, -.4]), ("ponta dos dedos dir.", "rightHand", [9.7, 12.8, -.7]),
+            ("mão esquerda", "leftHand", [-9.6, 16.1, -.4]))
+
+
+def montado():
+    m = modelo()
+    for nome in I.CLIPES:
+        I.assar(m, nome, FUNCOES[nome], extra)
+    return m
+
+
+def main():
+    m = montado()
+    vel, k = I.andar(m)
+    I.gravar(m, ("broche",), k)
+    print("anda", vel, "blocos/s, fator", k)
+
+
+if __name__ == "__main__":
+    main()
