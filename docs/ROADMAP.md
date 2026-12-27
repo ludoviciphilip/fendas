@@ -352,6 +352,11 @@ Proposta, a equilibrar no teste:
 - Segura 1 golpe; na maestria 3, 2 golpes; na maestria 5, 3 golpes. Cada golpe segurado tem limite de dano, e o que passar fere.
 - O total sempre fica abaixo da Barreira Arcana, e as duas não se somam.
 
+## Magias com personalidade (pedido do Luis em 2026-12-27; ele ainda vai escolher)
+"a mágia fogo-fátuos é uma das mais divertidas e criativas que usei até então kkkk, seria legal mais magias diferentes assim".
+O que ela tem: age sozinha depois de lançada, tem trajeto próprio à vista, escolhe alvos e muda conforme a situação.
+Propostas: 1 Nuvem de Estimação, 2 Sapo do Brejo, 3 Livro Faminto, 4 Sombra Desobediente, 5 Constelação, 6 Sementes Travessas.
+
 ## Rebalanceamento das origens (depois dos escudos do Combat update 3)
 Decisão do Luis em 2026-12-27: rever todas as origens de uma vez, "definindo bem o propósito inicial de cada uma".
 

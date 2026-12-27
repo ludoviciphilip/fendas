@@ -3,7 +3,7 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
-- [ ] **Artefato em 1ª pessoa (0.15.34):** olhando para a frente ele aparece inteiro à esquerda, abaixo do meio da tela; olhando para baixo e para cima continua na tela.
+- [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
 
 ## Véu de Aprendiz (0.15.34)
 Antes, no mundo de teste: `scriptevent fendas:simveu`. Para começar do zero: `/fendas:novo`; para subir a maestria:
