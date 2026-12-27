@@ -60,6 +60,10 @@ async function run() {
       const vida = (f: number) => h().setCurrentValue(h().effectiveMax * f);
       const selos = () => dim.getEntities({ type: SELO, location: C, maxDistance: 40 }).filter(living);
       let trocas = 0;
+      /** os empurrões jogam o boneco para fora da plataforma aberta, e longe dela a luta recomeça: aqui ele não sai do salão, como na cripta */
+      const segura = () => {
+        if (distXZ(p.location, C) > 9 || p.location.y < Y - 1.5) p.teleport({ x: X + 0.5, y: Y, z: Z - 4.5 });
+      };
       const poe = async (d: number) => {
         await wait(12);
         // a luta não pode recomeçar no meio: quem estivesse jogando veria a vida dela voltar cheia
@@ -322,7 +326,7 @@ async function run() {
         cleTeste.fixo = {};
         cleTeste.pausa = false;
         let aberta = 0;
-        for (let i = 0; i < 800; i++) (await wait(1), L.aberto && aberta++, i % 3 || cura(), vidaEm && vida(vidaEm));
+        for (let i = 0; i < 800; i++) (await wait(1), L.aberto && aberta++, i % 3 || cura(), segura(), vidaEm && vida(vidaEm));
         cleTeste.pausa = true;
         await espera();
         await espera();
@@ -528,7 +532,7 @@ async function run() {
       L.rituais = 2;
       cleTeste.pausa = false;
       F.length = 0;
-      for (let i = 0; i < 200; i++) (await wait(3), cura(), vida(0.2)); // 30 s: em 15 o sorteio às vezes só mostrava dois
+      for (let i = 0; i < 200; i++) (await wait(3), cura(), segura(), vida(0.2)); // 30 s: em 15 o sorteio às vezes só mostrava dois
       check("no máximo dois rituais", conta("ritual") === 0 && L.rituais === 2, F.join(","));
       const uso = new Set(F.filter((x) => x.startsWith("usa:")));
       check("luta solta na fase 3: golpes variados", uso.size >= 3, [...uso].join(" "));
@@ -539,6 +543,7 @@ async function run() {
       check("a luta nunca recomeça com alguém de pé", trocas === 0, `${trocas} vezes`);
 
       // ---- ninguém de pé: recomeça e os selos somem ----
+      await poe(6);
       ritual(e, L);
       await wait(60);
       vida(0.25);
