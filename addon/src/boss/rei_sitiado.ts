@@ -427,7 +427,7 @@ function pedra(e: Entity, p: Player) {
 }
 
 // ======================= condução =======================
-const FASES = ["§7O cerco nunca terminou.", "§cO céu volta a cair.", "§5A última guarda responde."];
+const FASES = ["§7O cerco nunca terminou.", "§cNem o céu teve piedade.", "§5A coroa pesa sozinha."];
 function trocaFase(e: Entity, L: Luta, fase: number) {
   const dim = e.dimension;
   L.fase = fase;

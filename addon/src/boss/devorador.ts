@@ -482,7 +482,7 @@ function escolhe(L: Luta, alvo: Player): Golpe | undefined {
   return sorteia(L, op) as Golpe | undefined;
 }
 
-const SUBTITULOS = ["§7Você sabe a distância dele?", "§aComo você sai de dentro?", "§cFome"];
+const SUBTITULOS = ["§7A mata prende a respiração.", "§aNada volta das raízes.", "§cFome"];
 function trocaFase(L: Luta, fase: number) {
   const e = L.e;
   if (fase) cancela(L);

@@ -306,7 +306,7 @@ function phaseCheck(st: State) {
     st.phase = 2;
     for (const p of arenaPlayers())
       try {
-        showTitle(p, "§bO Vendaval", { subtitle: "§7Derrote os Brisantes para romper o escudo", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+        showTitle(p, "§bO Vendaval", { subtitle: "§7O vento chora sem descanso.", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
       } catch {}
     for (const dx of [-4, 4]) spawnMob(dim, "brisante", { x: st.e.location.x + dx, y: st.e.location.y + 1, z: st.e.location.z }, { tag: "zefira_add", hpmul: 1.5, name: "§bBrisante da Tempestade" });
     st.addsAlive = true;
@@ -314,7 +314,7 @@ function phaseCheck(st: State) {
     st.phase = 3;
     for (const p of arenaPlayers())
       try {
-        showTitle(p, "§9A Tempestade", { subtitle: "§7Dois de vocês nos pilares opostos a derrubam!", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
+        showTitle(p, "§9A Tempestade", { subtitle: "§7Não resta abrigo no céu.", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 10 });
       } catch {}
     sound(dim, "ambient.weather.thunder", st.e.location, 1, 0.7);
   }
@@ -332,6 +332,8 @@ function pillarsTick(st: State) {
       fx(dim, "fendas:circle", at, { color: on[i] ? COL.sagrado : COL.raio, radius: 3.4, life: 0.55 });
       if (on[i]) fx(dim, "fendas:column", at, { color: COL.sagrado, radius: 0.8, count: 8 });
       else fx(dim, "fendas:mote", { ...at, y: at.y + 1.3 }, { color: COL.raio, count: 3, speed: 0.6 });
+      // a pista dos pilares: com um ocupado, o do lado oposto (0-1, 2-3) chama
+      if (!on[i] && on[i ^ 1]) fx(dim, "fendas:column", at, { color: COL.sagrado, radius: 0.5, count: 4 });
     }
   }
   if (t < st.pillarCd) return;
@@ -411,6 +413,13 @@ function tick() {
     }
     st.addsAlive = adds.length > 0;
     if (!st.addsAlive) st.shieldSince = 0;
+    // a pista do escudo: um fio de vento vai de cada Brisante até ela
+    if (tickN % 3 === 0)
+      for (const a of adds) {
+        const de = { x: a.location.x, y: a.location.y + 1, z: a.location.z };
+        const d = sub({ x: e.location.x, y: e.location.y + 1.4, z: e.location.z }, de);
+        for (const k of [0.15, 0.4, 0.65, 0.9]) fx(e.dimension, "fendas:streak", { x: de.x + d.x * k, y: de.y + d.y * k, z: de.z + d.z * k }, { color: COL.raio, dir: norm(d), radius: 1, size: 0.08, life: 0.3 });
+      }
     if (tickN % 3 === 0) {
       fx(e.dimension, "fendas:orb", { ...e.location, y: e.location.y + 1.4 }, { color: [0.4, 0.8, 1, 0.35], size: 4, life: 0.35 });
       fx(e.dimension, "fendas:runes", { ...e.location, y: e.location.y + 0.2 }, { color: COL.raio, radius: 1.6, count: 2 });
