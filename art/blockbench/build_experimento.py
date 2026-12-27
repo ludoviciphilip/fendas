@@ -35,11 +35,9 @@ def face_px(c, f):
     if c["name"].startswith("fundo") and f == "north":
         return 1, 1
     nome = c["name"]
-    if nome.startswith(("tampo", "topo", "base", "chao_tanque")) and f in ("north", "south"):
-        return 1, 1  # pontas das réguas, escondidas pelos aros
     if nome.startswith(("chao_tanque", "tampo", "jorro", "base", "bacia", "fundo")):
         c = dict(c, ppu=1)
-    elif nome.startswith(("chapa", "aro_", "cinta_alta", "cano", "cristal", "topo", "veste", "montante", "neve")):
+    elif nome.startswith(("chapa", "aro_", "cano", "cristal", "topo", "veste", "montante", "neve")):
         c = dict(c, ppu=min(c.get("ppu", 2), 1.5))
     if nome.startswith("rosto_") and f != "north":
         return 1, 1
@@ -69,7 +67,7 @@ AZINHAVRE = [hexc(h) for h in ("3c5348", "4d6f60", "6c9079")]
 FERRO = [hexc(h) for h in ("3b3634", "5a534e", "787069", "968d83")]
 OLIVA = [hexc(h) for h in ("23261c", "363a2a", "4a4f39", "60664a")]
 CONTORNO = hexc("2a1815")
-PELE = [hexc(h) for h in ("6d8380", "93a9a3", "b4c6bd", "d2ded4")]
+PELE = [hexc(h) for h in ("5b716d", "839b94", "a6bbb2", "c3d3c8")]
 # interior por elemento: (fundo escuro, médio, claro, aceso)
 LIQ = {0: [hexc(h) for h in ("101c19", "1a2b25", "263d33", "36523f")],
        1: [hexc(h) for h in ("7a2206", "c4480a", "f07d14", "ffc247")],
@@ -88,15 +86,15 @@ def elem(x, y):
 
 
 def blot(x, y, seed):
-    """manchas largas e pintadas (azinhavre): 0 cobre, 1 borda, 2 miolo."""
+    """manchas grandes e escorridas na vertical (azinhavre): 0 cobre, 1 borda, 2 miolo."""
     x, y = x // 2 * 2, y // 2 * 2  # o 'pixel' grande do desenho
-    v = (math.sin(x * .27 + seed * 1.7) + math.sin(y * .19 + seed * 2.9) + math.sin((x + y) * .15 + seed * .8)
-         + .6 * math.sin((x - y) * .41 + seed))
-    return 2 if v > 1.55 else 1 if v > .95 else 0
+    v = (math.sin(x * .36 + seed * 1.7 + .9 * math.sin(y * .11 + seed)) + math.sin(y * .10 + seed * 2.9)
+         + .8 * math.sin(x * .17 - y * .045 + seed * .8) + .45 * math.sin(x * 1.3 + seed) * math.sin(y * .55 + x * .2))
+    return 2 if v > 1.3 else 1 if v > .85 else 0
 
 
 # ================================================================ pintores
-def cobre(seed=0, rebite=0, listra=True, velho=1.0):
+def cobre(seed=0, rebite=0, velho=1.0):
     """chapa de cobre em 4 tons: contorno escuro, luz no alto, manchas de azinhavre e rebites."""
     def p(f, u, v, W, H):
         if f == "down":
@@ -105,17 +103,14 @@ def cobre(seed=0, rebite=0, listra=True, velho=1.0):
             return AZINHAVRE[1] if blot(u, v, seed) == 2 else COBRE[3] if min(u, v, W - 1 - u, H - 1 - v) > 0 else COBRE[2]
         if W > 3 and H > 3 and (u == 0 or u == W - 1 or v == H - 1):
             return COBRE[0]
-        t = 2
-        if v <= 1 and H > 3:
-            t = 3
-        elif v >= H - 3 and H > 5:
-            t = 1
-        elif listra and W > 6 and (u + seed) % 9 in (5, 6):
-            t = 1
+        t = 3 if v <= 1 and H > 3 else 1 if v >= H - 3 and H > 5 else 2
         col = COBRE[t]
         b = blot(u, v, seed + FACES.index(f)) if velho else 0
         if b:
             col = AZINHAVRE[min(2, (1 if t >= 2 else 0) + b - 1)]
+        elif t == 2 and velho:  # malhas claras e escuras do cobre velho
+            m = blot(u + 7, v + 11, seed + 3)
+            col = COBRE[3] if m == 2 else COBRE[1] if blot(u + 19, v, seed + 5) == 2 else col
         if rebite and W > 3 and H > 2:
             if H >= W:
                 if u in (1, W - 2) and v % rebite == 2:
@@ -128,6 +123,28 @@ def cobre(seed=0, rebite=0, listra=True, velho=1.0):
                 elif v == H // 2 and u % rebite == 2:
                     col = CONTORNO
         return col
+    return p
+
+
+def aro(seed=0, cintas=(.16, .84)):
+    """aro largo de cobre com presilhas."""
+    base = cobre(seed, 0)
+
+    def p(f, u, v, W, H):
+        if f in ("up", "down"):
+            return base(f, u, v, W, H)
+        for c in cintas:
+            d = u - int(c * W)
+            if 0 <= d < 3:
+                if v in (1, H - 2) and d == 1:
+                    return FERRO[3]
+                return (FERRO[2], FERRO[1], FERRO[0])[d]
+        if v == 0:
+            return COBRE[3]
+        if v >= H - 1:
+            return CONTORNO
+        col = base(f, u, v, W, H)
+        return COBRE[1] if v == H - 2 and col in COBRE else col
     return p
 
 
@@ -153,29 +170,50 @@ def ferro(seed=0, rebite=5):
     return p
 
 
-def parede(sc, w, y0, y1, seed, x_int):
-    """chapa do tanque: por fora cobre rebitado, por dentro a penumbra do líquido."""
-    fora = cobre(seed, 6)
+def parede(seed, x_int, y0, y1, cintas=(2, -4)):
+    """painel cheio de cobre: duas tiras rebitadas, uma emenda e o azinhavre; por dentro, a penumbra."""
+    fora = cobre(seed, velho=0)
+
+    def escorrido(u, v, W, H):
+        """faixas largas de largura 2 px que nascem em cima ou no meio e descem, de comprimentos diferentes."""
+        c = u // 2
+        sorte = D.rnd(c // 2, seed)
+        ini = H * (0 if sorte < .55 else .45 * D.rnd(c, seed, 3))
+        fim = ini + H * (.12 + .5 * D.rnd(c, seed, 5) * (1 if sorte > .25 else .3))
+        if ini <= v // 2 * 2 < fim and D.rnd(c, seed, 7) < .72:
+            return AZINHAVRE[2 if v < ini + 3 else 1 if D.rnd(c, v // 4, seed) < .65 else 0]
+        m = blot(u + 7, v + 11, seed + 3)
+        return COBRE[3] if m == 2 else COBRE[1] if blot(u + 19, v, seed + 5) == 2 else None
 
     def p(f, u, v, W, H):
         if f == "south":
             y = y1 - (v + .5) / H * (y1 - y0)
-            el = elem(x_int + u * .5, y)
-            return LIQ[el][0]
-        if f == "north":
-            if v == H // 4 and W > 6:
+            return LIQ[elem(x_int + u * .5, y)][0]
+        if f != "north":
+            return COBRE[1]
+        col = fora(f, u, v, W, H)
+        if col == COBRE[2]:
+            col = escorrido(u, v, W, H) or col
+        for c in cintas:
+            d = u - (c if c >= 0 else W + c)
+            if 0 <= d < 2:
+                if v % 5 == 2:
+                    return COBRE[3]
+                if v % 5 == 3:
+                    return CONTORNO
+                return COBRE[2 - d] if col in COBRE else col
+            if d == 2:
                 return COBRE[0]
-            if v == H // 4 + 1 and W > 6:
-                return COBRE[3]
-            if u in (1, W - 2) and v % 4 == 1:
-                return COBRE[3]
-            if u in (1, W - 2) and v % 4 == 2:
-                return CONTORNO
-            col = fora(f, u, v, W, H)
-            if col == COBRE[2] and (v < 5 or (u + v // 3) % 11 == 3 and v > H // 2):
-                return COBRE[3]
-            return col
-        return COBRE[1]
+        meio = int(H * .66)
+        if v == meio:
+            return COBRE[0]
+        if v == meio + 1:
+            return COBRE[3]
+        if v in (2, meio - 2) and u % 5 == 2:
+            return COBRE[3]
+        if v in (3, meio - 1) and u % 5 == 2:
+            return CONTORNO
+        return col
     return p
 
 
@@ -191,6 +229,14 @@ def fundo_luz(sc, w, y0, y1):
         alto = (y - y0) / (y1 - y0)
         onda = math.sin(s * 1.1 + y * .45) + math.sin(s * .5 - y * .8 + 1.7)
         if el == 0:
+            if w > 12:  # só o painel do fundo: um lume verde fraco, para o tanque não sumir de noite
+                d = math.hypot(((u + .5) / W - .5) / .46, (alto - .46) / .5) + .07 * onda
+                if d < .5:
+                    return ((34, 62, 52), True)
+                if d < .8:
+                    return ((29, 51, 44), True)
+                if d < 1.0 and (u + v) % 2 == 0:
+                    return ((25, 43, 38), True)
             t = 0 if alto > .7 else 1 if alto > .28 or onda < .6 else 2
             if .30 < alto < .34:
                 t = 2
@@ -216,12 +262,12 @@ HOLE_BOT = (27.4, 26.0, 29.4, 26.8, 25.6, 28.2, 30.2, 26.4, 28.8, 25.8, 27.0, 31
 
 def furo(s, y):
     """buraco do vidro em coordenadas (arco a partir do centro da frente, altura): dentes em escada."""
-    if abs(s) > 9.6:
+    if abs(s) > 13.4:
         return False
-    i = int((s + 12) // 1.5)
+    i = int((s + 15) // 1.5)
     top, bot = HOLE_TOP[i % len(HOLE_TOP)], HOLE_BOT[(i * 5 + 3) % len(HOLE_BOT)]
-    k = max(0.0, abs(s) - 5.6)  # fecha para os lados
-    return bot + k * 1.5 < y < top - k * 1.15
+    k = max(0.0, abs(s) - 9.0)  # fecha para os lados
+    return bot - .4 + k * 1.1 < y < top - .6 - k * .9
 
 
 def vidro(sc, w, y0, y1):
@@ -271,82 +317,73 @@ def liquido(y0, y1):
 
 
 def pele(seed=0, sombra=0):
+    """névoa pálida: liso, sombra só nas bordas e um degradê que some para baixo."""
     def p(f, u, v, W, H):
-        if f == "up":
-            return PELE[3 - sombra]
         if f == "down":
             return PELE[0]
+        if f == "up":
+            return PELE[2 - sombra]
         t = 2
         if W > 2 and u in (0, W - 1):
             t = 1
-        if H > 4 and v >= H - 2:
-            t = 1
-        return PELE[max(0, t - sombra)]
+        if H > 6 and v >= H * .7:
+            t = 1 if (u + v + seed) % 3 else t
+        cor = PELE[max(0, t - sombra)]
+        return lume(cor, .72) if f == "north" else cor
     return p
 
 
-# 20 x 22: sobrancelha com a ponta de dentro alta, branco do olho visível, boca aberta caída
-_BASE_ROSTO = ["." * 20] * 22
+def lume(cor, k):
+    """pixel que acende de leve: a cor de dia e a cor (mais fraca) do passe emissivo."""
+    return cor, tuple(round(c * k) for c in cor)
+
+
+def mao(f, u, v, W, H):
+    """mão espalmada: três frestas entre os dedos."""
+    if f in ("north", "south") and v < H * .42 and u in (W // 4, W // 2, 3 * W // 4):
+        return None
+    return lume(PELE[3], .72) if f == "north" else PELE[2]
 
 
 def _rosto(olhar):
-    g = [list("2" * 20) for _ in range(22)]
+    """18 x 26: dois buracos escuros caídos para fora e a boca aberta."""
+    g = [list("2" * 18) for _ in range(26)]
 
-    def px(x, y, c):
+    def px(x, y, c="k"):
         g[y][x] = c
-        g[y][19 - x] = c  # espelho
-    for y in range(22):
+        g[y][17 - x] = c  # espelho
+
+    def linha(y, x0, x1, c="k"):
+        for x in range(x0, x1 + 1):
+            px(x, y, c)
+    for y in range(26):
         px(0, y, "1")
-    for x in range(10):
-        px(x, 0, "3")
-        px(x, 1, "3")
-        px(x, 21, "1")
-    for x, y in ((7, 6), (8, 6), (5, 7), (6, 7), (3, 8), (4, 8), (2, 9)):  # sobrancelhas
-        px(x, y, "k")
-    for y in range(9, 14):
-        for x in range(3, 8):
-            px(x, y, "d")  # órbita
-    for x, y in ((3, 9), (7, 13), (3, 13)):
-        px(x, y, "1")
-    if olhar == "baixo":
-        for x in range(3, 8):
-            px(x, 9, "2")
-            px(x, 10, "1")
-        for x in range(3, 8):
-            px(x, 11, "d")
-        for x in range(4, 7):
-            px(x, 12, "w")
-        for x in (5, 6):
-            px(x, 12, "k")
-            px(x, 13, "k")
-    elif olhar == "para":
-        for x in range(4, 8):
-            px(x, 10, "w")
-            px(x, 11, "w")
-            px(x, 12, "w")
-        for x, y in ((5, 10), (6, 10), (5, 11), (6, 11)):
-            px(x, y, "k")
-        g[10][5] = g[10][13] = "W"  # reflexo no mesmo lado dos dois olhos
-    else:
-        for y in range(9, 14):
-            for x in range(3, 8):
-                px(x, y, "2")
-        for x, y in ((3, 11), (4, 12), (5, 12), (6, 12), (7, 11)):
-            px(x, y, "d")
-        for x in range(4, 8):
-            px(x, 10, "1")
-    px(9, 14, "1")
-    px(9, 15, "1")
-    for x, y in ((8, 17), (9, 17), (7, 18), (8, 18), (9, 18), (7, 19), (9, 19), (8, 19)):
-        px(x, y, "k" if olhar != "fech" else "2")
+    linha(0, 0, 8, "3")
     if olhar == "fech":
-        for x, y in ((7, 18), (8, 18), (9, 18)):
-            px(x, y, "d")
+        for x, y in ((7, 10), (6, 10), (5, 11), (4, 11), (3, 12), (2, 12)):
+            px(x, y)
+            px(x, y + 1, "1")
+        linha(20, 7, 8, "d")
+    else:
+        aberto = olhar == "para"
+        olho = {8: (5, 7), 9: (3, 7), 10: (2, 7), 11: (2, 6), 12: (2, 4), 13: (2, 3)}
+        if aberto:
+            olho = {7: (5, 7), 8: (3, 7), 9: (2, 7), 10: (2, 7), 11: (2, 7), 12: (2, 6), 13: (2, 5), 14: (2, 3)}
+        for y, (a, b) in olho.items():
+            linha(y, a, b)
+            px(a - 1, y, "1")
+        linha(max(olho) + 1, 2, 4, "1")
+        boca = {17: (7, 8), 18: (6, 8), 19: (6, 8), 20: (6, 8), 21: (6, 8), 22: (7, 8)}
+        if aberto:
+            boca = {15: (8, 8), 16: (6, 8), 17: (5, 8), 18: (5, 8), 19: (5, 8), 20: (5, 8), 21: (5, 8), 22: (5, 8),
+                    23: (6, 8), 24: (7, 8)}
+        for y, (a, b) in boca.items():
+            linha(y, a, b)
+            px(a - 1, y, "d")
     return ["".join(r) for r in g]
 
 
-PAL_ROSTO = {"1": PELE[1], "2": PELE[2], "3": PELE[3], "k": hexc("0e1a1c"), "d": hexc("47605f"),
-             "w": hexc("eef7ee"), "W": hexc("ffffff"), "p": hexc("27393a")}
+PAL_ROSTO = {"1": PELE[1], "2": PELE[2], "3": PELE[3], "k": hexc("0a1214"), "d": hexc("47605f")}
 
 
 def rosto(olhar, placa=False):
@@ -355,7 +392,7 @@ def rosto(olhar, placa=False):
 
     def p(f, u, v, W, H):
         if f == "north":
-            return (PAL_ROSTO[rows[min(21, v * 22 // H)][min(19, u * 20 // W)]], True)
+            return lume(PAL_ROSTO[rows[min(25, v * 26 // H)][min(17, u * 18 // W)]], .72)
         if placa:
             return PELE[1]
         return pl(f, u, v, W, H)
@@ -363,28 +400,21 @@ def rosto(olhar, placa=False):
 
 
 def cano(r, seed=0, quente=True):
-    """segmento de mangueira: anéis claros e escuros ao longo do comprimento."""
+    """segmento de mangueira: luz de um lado, sombra do outro e manchas compridas."""
     def p(f, u, v, W, H):
         if f == "up":
             return r[3]
         if f == "down":
             return r[0]
-        t = 2
-        if u == 0:
-            t = 3
-        elif u == W - 1:
-            t = 1
-        if v % 7 == 6:
-            t = 1
-        if v % 7 == 0 and v:
-            t = 3
-        col = r[t]
-        if quente and r is COBRE and blot(u, v, seed + 9) == 2 and v % 3 == 0:
-            col = AZINHAVRE[1]
+        col = r[3 if u == 0 else 1 if u == W - 1 else 2]
+        if quente and r is COBRE:
+            b = blot(u * 2 + seed, v, seed + 9)
+            if b:
+                col = AZINHAVRE[b - 1]
         el = elem(u + seed, v * .5 + seed)
         if el == 1 and (u * 3 + v * 5 + seed) % 23 == 0:
             return (LIQ[1][3], True)
-        if el == 2 and v % 11 in (0, 1) and (u + seed) % 2 == 0:
+        if el == 2 and blot(u * 5 + seed * 3, v * 3, seed + 3) == 2:
             return hexc("cfeaf4")
         return col
     return p
@@ -409,7 +439,7 @@ def boca(f, u, v, W, H):
 
 
 def perna(seed=0, gelo=True):
-    base = cobre(seed, 0, listra=False, velho=.6)
+    base = cobre(seed, 0, velho=.8)
 
     def p(f, u, v, W, H):
         col = base(f, u, v, W, H)
@@ -569,9 +599,9 @@ def trinca(pts, seed=0):
 
 
 # ================================================================ geometria
-A = 8.0  # apótema do tanque
-LADO = 2 * A * math.tan(math.radians(22.5))
-Y0, Y1 = 23.0, 41.4  # vidro / chapas
+A = 7.6  # meia largura do tanque (base quadrada)
+R = 8.25  # meia largura dos aros
+Y0, Y1 = 23.2, 41.4  # vidro / painéis
 HIP, KNEE, ANKLE = (4.4, 18.4, .8), (7.6, 11.0, -4.6), (6.8, 2.2, -.8)
 # mangueiras: nome -> (espessura, material, pontos de repouso da saída à ponta)
 MANG = {
@@ -597,30 +627,27 @@ def seg_rest(p0, p1):
     return to_euler(D.rot_between((0, -1, 0), [b - a for a, b in zip(p0, p1)]))
 
 
+MAO = (1.7, 24.4, -.2)  # pulso direito em repouso
+
+
 class Exp(K.Rig):
     def B(self, osso, nome, x0, x1, y0, y1, z0, z1, tinta, rot=None, piv=None, ppu=None):
         self.box(osso, nome, (x0, y0, z0), (x1, y1, z1), tinta, rot, piv)
         if ppu:
             self.cubes[-1]["ppu"] = ppu
 
-    def face_oct(self, osso, nome, az, apo, x0, x1, y0, y1, esp, tinta, ppu=None):
-        """caixa sobre a face de azimute az do octógono (0 = frente, +90 = viewer à direita)."""
+    def face(self, osso, nome, az, apo, x0, x1, y0, y1, esp, tinta, ppu=None):
+        """caixa sobre uma face do prisma (az 0 = frente, 180 = costas, +90 = viewer à direita; aí o +x
+        local aponta para a frente, e em -90 para trás)."""
         self.B(osso, nome, x0, x1, y0, y1, -apo, -apo + esp, tinta, (0, az, 0) if az else None,
                (0, 0, 0) if az else None, ppu)
-
-    def disco(self, osso, nome, apo, y0, y1, tinta, ppu=None):
-        """tampa octogonal: quatro réguas cruzadas, com um fio de diferença para não brigar."""
-        s = 2 * apo * math.tan(math.radians(22.5))
-        for k, az in enumerate((0, 90, 45, -45)):
-            self.B(osso, f"{nome}{k}", -s / 2, s / 2, y0, y1 - .03 * k, -apo, apo, tinta, (0, az, 0) if az else None,
-                   (0, 0, 0) if az else None, ppu)
 
 
 def modelo():
     m = Exp(STEM)
     m.bone("root", None, (0, 0, 0))
     m.bone("pelve", "root", (0, 18.4, 0))
-    m.bone("tanque", "pelve", (0, 19.5, 0), rest=(-3.5, 0, 0))
+    m.bone("tanque", "pelve", (0, 19.5, 0), rest=(-5.5, 0, 0))
 
     # ------------------------------------------------ pernas
     for side, s, n in (("right", 1, "d"), ("left", -1, "e")):
@@ -641,79 +668,69 @@ def modelo():
         m.seg(f"{gs}_canela", f"geada_{n}", [kn[i] + (an[i] - kn[i]) * .02 for i in range(3)],
               [kn[i] + (an[i] - kn[i]) * .5 for i in range(3)], 3.3, 3.5, neve(3 + s), 0)
 
-    # ------------------------------------------------ bacia e fundo do tanque
-    m.B("pelve", "bacia", -5.6, 5.6, 16.6, 19.4, -3.2, 3.8, cobre(2, 4))
-    m.disco("tanque", "base", 7.4, 19.0, 21.0, cobre(5, 5), ppu=1.5)
-    for k, az in enumerate((0, 45, 90, 135, 180, -135, -90, -45)):
-        s = 2 * 8.7 * math.tan(math.radians(22.5))
-        m.face_oct("tanque", f"aro_b{k}", az, 8.7, -s / 2, s / 2, 20.7, 23.3, 1.8, ferro(k))
-        m.face_oct("tanque", f"aro_t{k}", az, 8.7, -s / 2, s / 2, 41.0, 42.8, 1.8, ferro(k + 3))
-    # ------------------------------------------------ tampa em dois degraus
-    m.disco("tanque", "tampo", 8.5, 42.5, 44.3, cobre(8, 0), ppu=1.5)
-    m.disco("tanque", "topo", 6.9, 44.2, 46.0, cobre(12, 4), ppu=1.5)
+    # ------------------------------------------------ bacia, base e tampa em dois degraus, aros largos
+    m.B("pelve", "bacia", -5.6, 5.6, 16.6, 19.0, -3.2, 3.8, cobre(2, 4))
+    m.B("tanque", "base0", -6.8, 6.8, 18.4, 20.0, -6.8, 6.8, cobre(5, 0))
+    m.B("tanque", "base1", -7.8, 7.8, 19.8, 21.4, -7.8, 7.8, cobre(9, 6))
+    for k, (az, meia) in enumerate(((0, R), (90, R - 1.8), (180, R), (-90, R - 1.8))):
+        m.face("tanque", f"aro_b{k}", az, R, -meia, meia, 21.2, 23.4, 1.8, aro(k))
+        m.face("tanque", f"aro_t{k}", az, R, -meia, meia, 41.2, 43.2, 1.8, aro(k + 3))
+    m.B("tanque", "tampo", -7.8, 7.8, 43.0, 44.6, -7.8, 7.8, cobre(8, 0))
+    m.B("tanque", "topo", -6.8, 6.8, 44.4, 46.0, -6.8, 6.8, cobre(12, 5))
 
-    # ------------------------------------------------ chapas, vidro e fundo aceso
-    h = LADO / 2
-    for k, az in enumerate((180, 135, -135)):
-        m.face_oct("tanque", f"chapa{k}", az, A, -h, h, Y0, Y1, .7, parede(0, LADO, Y0, Y1, 30 + k, k * 7))
-    for k, (az, x0, x1) in enumerate(((90, 0.0, h), (-90, -h, 0.0))):
-        # metade de trás das laterais em cobre (o lado +x local de az=+90 aponta para trás)
-        lo, hi = (-h, -1.6) if az == 90 else (1.6, h)
-        m.face_oct("tanque", f"chapa_l{k}", az, A, lo, hi, Y0, Y1, .7, parede(0, h, Y0, Y1, 40 + k, 20 + k * 5))
-    for k, az in enumerate((180, 135, -135, 90, -90)):
-        lo, hi = (-h + .1, h - .1)
-        if az == 90:
-            lo, hi = -h, -1.6
-        if az == -90:
-            lo, hi = 1.6, h
+    # ------------------------------------------------ painéis, fundo aceso e vidro
+    m.face("tanque", "chapa0", 180, A, -A, A, Y0, Y1, .7, parede(31, 0, Y0, Y1))
+    m.face("tanque", "chapa_l0", 90, A, -A, 0, Y0, Y1, .7, parede(40, 20, Y0, Y1, (2,)))
+    m.face("tanque", "chapa_l1", -90, A, 0, A, Y0, Y1, .7, parede(47, 26, Y0, Y1, (-4,)))
+    for k, (az, x0, x1) in enumerate(((180, -A + .1, A - .1), (90, -A, 0), (-90, 0, A))):
         m.bone(f"luz_{k}", "tanque", (0, Y0, 0))
-        m.face_oct(f"luz_{k}", f"fundo{k}", az, A - .72, lo, hi, Y0, Y1 - .3, .1,
-                   fundo_luz(az / 45 * LADO, hi - lo, Y0, Y1 - .3))
-    for nome, az in (("f", 0), ("d", 45), ("e", -45)):
+        m.face(f"luz_{k}", f"fundo{k}", az, A - .72, x0, x1, Y0, Y1 - .2, .1,
+               fundo_luz(-az / 90 * 2 * A + (x0 + x1) / 2, x1 - x0, Y0, Y1 - .2))
+    for nome, az, x0, x1 in (("f", 0, -A, A), ("ld", 90, 0, A), ("le", -90, -A, 0)):
         m.bone(f"vidro_{nome}", "tanque", (0, Y0, 0))
-        m.face_oct(f"vidro_{nome}", f"vidro_{nome}", az, A - .05, -h, h, Y0, Y1, .1, vidro(az / 45 * LADO, LADO, Y0, Y1))
-    for nome, az, lo, hi in (("ld", 90, -1.6, h), ("le", -90, -h, 1.6)):
-        m.bone(f"vidro_{nome}", "tanque", (0, Y0, 0))
-        m.face_oct(f"vidro_{nome}", f"vidro_{nome}", az, A - .05, lo, hi, Y0, Y1, .1,
-                   vidro(az / 45 * LADO - (lo + hi) / 2, hi - lo, Y0, Y1))
+        m.face(f"vidro_{nome}", f"vidro_{nome}", az, A - .05, x0, x1, Y0, Y1, .1,
+               vidro(-az / 90 * 2 * A + (x0 + x1) / 2, x1 - x0, Y0, Y1))
     m.bone("vidro_liq", "tanque", (0, Y0, 0))
-    m.B("vidro_liq", "liquido", -5.4, 5.4, Y0, 26.4, -6.6, -6.5, liquido(Y0, 26.4))
-    m.B("tanque", "chao_tanque", -5.6, 5.6, 22.6, 23.3, -5.6, 5.6, lambda f, u, v, W, H: LIQ[elem(u * .5, v * .5)][1])
-    # montantes de cobre nos cantos (o octógono lê redondo) e cintas verticais nas costas
-    for k, az in enumerate((67.5, 112.5, 157.5, -157.5, -112.5, -67.5)):
-        rad = A / math.cos(math.radians(22.5))
-        m.B("tanque", f"montante{k}", -.9, .9, Y0, Y1, -rad - .25, -rad + .55, cobre(50 + k, 5, False),
-            (0, az, 0), (0, 0, 0))
+    m.B("vidro_liq", "liquido", -6.6, 6.6, Y0, 26.6, -6.7, -6.6, liquido(Y0, 26.6))
+    m.B("tanque", "chao_tanque", -6.8, 6.8, 22.8, 23.4, -6.8, 6.8, lambda f, u, v, W, H: LIQ[elem(u * .5, v * .5)][1])
+    # quinas
+    for k, (sx, sz) in enumerate(((1, -1), (-1, -1), (1, 1), (-1, 1))):
+        d = .9 if sz < 0 else 1.6
+        x, z = sorted((sx * (A - d), sx * (A + .25))), sorted((sz * (A - d), sz * (A + .25)))
+        m.B("tanque", f"montante{k}", x[0], x[1], Y0 - .1, Y1 + .1, z[0], z[1], cobre(50 + k, 6))
     # tubuladura das saídas e alças
-    m.B("tanque", "colar_saida", -3.8, 3.8, 27.6, 33.4, 7.7, 8.7, cobre(61, 3, False))
-    m.B("tanque", "colar_baixo", -4.9, 5.0, 23.4, 25.8, 7.4, 8.4, ferro(7))
+    m.B("tanque", "colar_saida", -3.6, 3.6, 27.8, 33.2, 7.5, 8.5, cobre(61, 3))
+    m.B("tanque", "colar_baixo", -4.9, 5.0, 24.2, 25.6, 7.4, 8.2, cobre(66, 3))
     for s, n in ((1, "d"), (-1, "e")):
-        x = s * 8.2
-        for k, (y0, y1, z0, z1) in enumerate(((27.0, 33.4, 1.6, 2.8), (32.4, 33.6, .2, 2.8), (26.8, 28.0, .2, 2.8))):
-            m.B("tanque", f"alca_{n}{k}", *sorted((x - .2 * s, x + 1.1 * s)), y0, y1, z0, z1, ferro(9 + k, 0))
+        x = s * 7.6
+        for k, (y0, y1, z0, z1, fora) in enumerate(((27.4, 33.0, 2.6, 3.6, 1.2), (32.2, 33.2, 2.6, 3.6, .9),
+                                                    (27.2, 28.2, 2.6, 3.6, .9))):
+            a, b = (.55, fora) if k == 0 else (-.1, fora)
+            m.B("tanque", f"alca_{n}{k}", *sorted((x + a * s, x + b * s)), y0, y1, z0, z1, ferro(9 + k, 0))
 
     # ------------------------------------------------ a figura
-    m.bone("figura", "tanque", (0, 23.6, 2.0))
-    m.bone("tronco", "figura", (0, 24.4, 2.0), rest=(-11, 0, 0))
-    m.B("figura", "veste", -2.4, 2.4, 23.2, 25.4, .2, 3.6, pele(1, 1))
-    m.B("tronco", "peito", -2.0, 2.0, 24.8, 29.6, .6, 3.0, pele(2))
-    m.B("tronco", "ombros", -2.9, 2.9, 28.2, 30.0, .7, 2.9, pele(3))
-    m.B("tronco", "pescoco", -.85, .85, 29.6, 33.0, 1.0, 2.4, pele(4, 1))
-    m.bone("cabeca", "tronco", (0, 32.6, 1.7))
-    m.B("cabeca", "cranio", -2.55, 2.55, 32.2, 37.6, -.6, 3.8, rosto("baixo"), ppu=4)
-    m.bone("olhos_para", "cabeca", (0, 35, 1.7))
-    m.B("olhos_para", "rosto_para", -2.5, 2.5, 32.25, 37.55, 1.3, 1.4, rosto("para", True), ppu=4)
-    m.bone("olhos_fech", "cabeca", (0, 35, 1.7))
-    m.B("olhos_fech", "rosto_fech", -2.5, 2.5, 32.25, 37.55, 1.8, 1.9, rosto("fech", True), ppu=4)
+    m.bone("figura", "tanque", (0, 23.8, 2.4))
+    m.bone("tronco", "figura", (0, 24.6, 2.4), rest=(-22, 0, 0))
+    m.B("figura", "veste", -2.3, 2.3, 23.2, 26.0, .6, 4.0, pele(1, 1))
+    m.B("tronco", "peito", -1.75, 1.75, 24.8, 29.4, 1.1, 3.5, pele(2))
+    m.B("tronco", "pescoco", -1.05, 1.05, 29.0, 32.8, 1.4, 3.1, pele(4))
+    m.bone("cabeca", "tronco", (0, 32.2, 2.2))
+    zf = 0.0
+    m.B("cabeca", "cranio", -2.15, 2.15, 31.8, 38.2, zf, 3.6, rosto("baixo"), ppu=4)
+    m.B("cabeca", "coroa", -2.42, 2.42, 36.5, 38.45, zf + .2, 3.75, pele(6))
+    m.bone("olhos_para", "cabeca", (0, 35.6, 1.8))
+    m.B("olhos_para", "rosto_para", -2.12, 2.12, 31.85, 38.15, zf + 1.9, zf + 2.0, rosto("para", True), ppu=4)
+    m.bone("olhos_fech", "cabeca", (0, 35.6, 1.8))
+    m.B("olhos_fech", "rosto_fech", -2.12, 2.12, 31.85, 38.15, zf + 2.4, zf + 2.5, rosto("fech", True), ppu=4)
     for s, n in ((1, "d"), (-1, "e")):
-        sh, el, ha = (s * 2.9, 29.4, 1.8), (s * 3.7, 25.4, 2.0), (s * 3.0, 22.0, .4)
-        br, ab = f"braco_{n}", f"antebraco_{n}"
+        sh, el, ha = (s * 1.4, 28.4, 2.3), (s * 2.5, 24.6, 3.2), (s * MAO[0], MAO[1], MAO[2])
+        br, ab, mo = f"braco_{n}", f"antebraco_{n}", f"mao_{n}"
         m.bone(br, "tronco", sh, tip=el)
         m.bone(ab, br, el, tip=ha)
-        m.seg(br, f"braco_{n}", sh, el, 1.35, 1.35, pele(5 + s), .35)
-        m.seg(ab, f"antebraco_{n}", el, ha, 1.2, 1.2, pele(7 + s, 1), .3)
-        m.B(ab, f"mao_{n}", ha[0] - 1.0, ha[0] + 1.0, ha[1] - 1.4, ha[1] + .5, ha[2] - .45, ha[2] + .45,
-            lambda f, u, v, W, H: PELE[1] if v > H // 2 and u % 2 == 1 else PELE[3])
+        m.seg(br, f"braco_{n}", sh, el, 1.05, 1.05, pele(5 + s), .3)
+        m.seg(ab, f"antebraco_{n}", el, ha, .95, .95, pele(7 + s), .25)
+        m.bone(mo, ab, ha)
+        m.B(mo, f"palma_{n}", ha[0] - 1.25, ha[0] + 1.25, ha[1] - 1.2, ha[1] + 1.7, ha[2] - .25, ha[2] + .2, mao, ppu=4)
 
     # ------------------------------------------------ mangueiras
     for nome, (w, r, pts) in MANG.items():
@@ -726,16 +743,16 @@ def modelo():
             m.B(b, f"cano_{b}", x - w / 2, x + w / 2, y - L - .25, y + .25, z - w / 2, z + w / 2,
                 cano(r, i * 3 + len(nome) + ord(nome[1])))
             if i == (2 if nome in ("md", "me") else 3):
-                e = w / 2 + .35
-                m.B(b, f"luva_{b}", x - e, x + e, y - 1.6, y - .1, z - e, z + e, anel(r))
+                e = w / 2 + .15
+                m.B(b, f"luva_{b}", x - e, x + e, y - 1.0, y - .2, z - e, z + e, anel(r))
             if i == 4:
-                e = w / 2 + .25
-                m.B(b, f"bico_{b}", x - e, x + e, y - L - .5, y - L + 1.4, z - e, z + e, boca)
+                e = w / 2 + .12
+                m.B(b, f"bico_{b}", x - e, x + e, y - L - .4, y - L + 1.0, z - e, z + e, boca)
 
     # ------------------------------------------------ fogo
     for k, (x, y, z, w, alt, az) in enumerate((
-            (-4.4, 24.0, -8.9, 4.2, 9.0, 18), (3.8, 23.6, -9.0, 4.6, 7.4, -16), (.2, 23.4, -9.2, 3.2, 5.0, 0),
-            (-7.4, 30.0, -6.4, 3.4, 8.0, 46), (7.2, 27.0, -6.6, 3.6, 9.6, -46), (2.2, 39.6, -9.3, 4.0, 7.6, 0),
+            (-4.4, 24.0, -8.95, 4.2, 9.0, 0), (3.8, 23.6, -9.05, 4.6, 7.4, 0), (.2, 23.4, -9.2, 3.2, 5.0, 0),
+            (-8.5, 30.0, -8.5, 3.4, 8.0, 45), (8.5, 27.0, -8.5, 3.6, 9.6, -45), (2.2, 40.0, -9.0, 4.0, 7.6, 0),
             (-3.0, 45.4, -1.0, 4.4, 6.0, 30))):
         b = f"fogo_{'a' if k % 2 == 0 else 'b'}{k}"
         m.bone(b, "tanque", (x, y, z))
@@ -750,9 +767,9 @@ def modelo():
         m.B(b, f"brasa{k}", x + dx - .6, x + dx + .6, y - L * f - .6, y - L * f + .6, z - .6, z + .6, brasa)
 
     # ------------------------------------------------ gelo
-    cristais = (((-3.4, 23.6, -7.0), (30, 0, -20), 3.6, 7.4), ((.4, 23.2, -7.4), (38, 0, 4), 3.0, 5.6),
-                ((3.8, 23.4, -6.8), (24, 0, 26), 3.8, 8.6), ((7.0, 28.0, -4.6), (8, 0, -44), 2.8, 6.0),
-                ((-7.4, 31.0, -4.2), (6, 0, 48), 3.0, 6.4), ((-5.8, 23.2, -5.8), (20, 0, 38), 2.6, 5.4),
+    cristais = (((-3.4, 24.0, -7.6), (30, 0, -20), 3.6, 7.4), ((.4, 23.6, -8.0), (38, 0, 4), 3.0, 5.6),
+                ((3.8, 23.8, -7.4), (24, 0, 26), 3.8, 8.6), ((8.1, 28.0, -5.6), (8, 0, -44), 2.8, 6.0),
+                ((-8.1, 31.0, -5.2), (6, 0, 48), 3.0, 6.4), ((-7.4, 23.6, -7.0), (20, 0, 38), 2.6, 5.4),
                 ((4.0, 43.6, 1.0), (-8, 0, -28), 2.6, 5.0))
     for k, ((x, y, z), rot, w, alt) in enumerate(cristais):
         b = f"gelo_{'a' if k % 2 == 0 else 'b'}{k}"
@@ -760,18 +777,18 @@ def modelo():
         m.B(b, f"cristal{k}", x - w, x + w, y, y + alt * 1.15, z - .05, z + .05, cristal(k),
             (-rot[0], rot[1], rot[2]), (x, y, z))
     m.bone("gelo_a_pingo", "tanque", (0, 21, 0))
-    for k, (az, y) in enumerate(((0, 20.9), (45, 20.9), (-45, 20.9), (90, 20.9), (-90, 20.9), (0, 41.1))):
-        m.face_oct("gelo_a_pingo", f"pingo{k}", az, 9.0 if k < 5 else 8.4, -3.4, 3.4, y - (4.6 if k < 5 else 3.2),
-                   y + .1, .1, pingente(k * 3))
+    for k, (az, x0, x1) in enumerate(((0, -R, -1.0), (0, 1.0, R), (90, -R, R - 2), (-90, -R + 2, R), (180, -4.0, 4.0))):
+        m.face("gelo_a_pingo", f"pingo{k}", az, R + .2, x0, x1, 17.0, 21.4, .1, pingente(k * 3))
+    m.face("gelo_a_pingo", "pingo5", 0, R - .5, -5.0, 5.0, 38.0, 41.3, .1, pingente(16))
     m.bone("gelo_a_neve", "tanque", (0, 46, 0))
     m.B("gelo_a_neve", "neve_topo", -6.4, 6.4, 44.6, 46.35, -6.5, 2.0, neve(1))
     m.B("gelo_a_neve", "neve_aro", -3.3, 3.3, 41.0, 43.0, -8.85, -8.75, neve(5))
 
     # ------------------------------------------------ raio
     for k, (x, y, z, w, alt, rz, az) in enumerate((
-            (-4.0, 28.0, -9.4, 5.0, 13.0, 24, 14), (4.6, 24.0, -9.3, 4.4, 12.0, -30, -14),
-            (.8, 39.0, -9.5, 4.0, 9.0, 62, 0), (-9.4, 33.0, -4.0, 4.0, 11.0, -18, 62),
-            (9.6, 25.0, -3.6, 4.4, 12.0, 22, -66), (3.0, 45.0, -2.0, 4.0, 7.0, -40, 20))):
+            (-4.0, 28.0, -9.4, 5.0, 13.0, 24, 0), (4.6, 24.0, -9.3, 4.4, 12.0, -30, 0),
+            (.8, 39.0, -9.5, 4.0, 9.0, 62, 0), (-9.6, 33.0, -4.0, 4.0, 11.0, -18, 90),
+            (9.6, 25.0, -3.6, 4.4, 12.0, 22, -90), (3.0, 45.0, -2.0, 4.0, 7.0, -40, 20))):
         b = f"raio_{'a' if k % 2 == 0 else 'b'}{k}"
         m.bone(b, "tanque", (x, y + alt / 2, z))
         m.B(b, f"faisca{k}", x - w / 2, x + w / 2, y, y + alt, z - .05, z + .05, raio(k), (0, az, rz),
@@ -798,23 +815,23 @@ def modelo():
     def t(nome, nivel, az, apo, x0, x1, y0, y1, linhas, seed):
         b = f"racha{nivel}_{nome}"
         m.bone(b, "tanque", (0, y0, 0))
-        m.face_oct(b, b, az, apo, x0, x1, y0, y1, .1, trinca(linhas, seed))
+        m.face(b, b, az, apo, x0, x1, y0, y1, .1, trinca(linhas, seed))
 
-    t("a", 1, 45, 8.15, -h, h, 23.2, 32.0, [[(.1, 1), (.3, .72), (.22, .5), (.5, .3), (.46, .05)],
-                                            [(.3, .72), (.62, .6), (.9, .66)]], 1)
-    t("b", 1, 0, 8.2, -h, h, 37.8, 41.2, [[(.95, 0), (.74, .34), (.8, .6), (.5, .8), (.44, 1)], [(.74, .34), (.56, .2)]], 2)
-    t("c", 1, -45, 8.15, -h, h, 35.6, 41.0, [[(.8, 0), (.55, .25), (.68, .45), (.35, .62), (.44, .9)]], 3)
-    t("a", 2, -45, 8.2, -h, h, 23.2, 32.6, [[(.9, 1), (.64, .7), (.74, .45), (.4, .3), (.52, 0)],
-                                            [(.64, .7), (.2, .64), (.05, .4)], [(.4, .3), (.05, .14)]], 4)
-    t("b", 2, 0, 8.95, -h, h, 20.8, 27.4, [[(.55, 1), (.4, .7), (.56, .45), (.3, .25), (.34, 0)],
-                                           [(.56, .45), (.85, .3), (.95, .05)]], 5)
-    t("c", 2, 45, 8.95, -h, h, 39.0, 44.6, [[(.1, 1), (.34, .66), (.28, .4), (.62, .2), (.6, 0)],
-                                            [(.34, .66), (.75, .72), (.95, .5)]], 6)
-    t("d", 2, 90, 8.2, -h, .2, 27.0, 40.0, [[(.0, .1), (.4, .26), (.28, .44), (.66, .56), (.5, .8), (.8, 1)],
+    g, r = A + .15, R + .08
+    t("a", 1, 90, g, 0, A, 23.9, 32.0, [[(.1, 1), (.3, .72), (.22, .5), (.5, .3), (.46, .05)],
+                                        [(.3, .72), (.62, .6), (.9, .66)]], 1)
+    t("b", 1, 0, g, -A, A, 37.8, 41.2, [[(.95, 0), (.74, .34), (.8, .6), (.5, .8), (.44, 1)], [(.74, .34), (.56, .2)]], 2)
+    t("c", 1, -90, g, -A, 0, 33.0, 40.0, [[(.8, 0), (.55, .25), (.68, .45), (.35, .62), (.44, .9)]], 3)
+    t("a", 2, -90, g + .05, -A, 0, 23.9, 33.0, [[(.9, 1), (.64, .7), (.74, .45), (.4, .3), (.52, 0)],
+                                             [(.64, .7), (.2, .64), (.05, .4)], [(.4, .3), (.05, .14)]], 4)
+    t("b", 2, 0, r, -R, 0, 21.3, 28.4, [[(.55, 1), (.4, .7), (.56, .45), (.3, .25), (.34, 0)],
+                                        [(.56, .45), (.85, .3), (.95, .05)]], 5)
+    t("c", 2, 0, r, .5, R, 37.4, 43.1, [[(.1, 1), (.34, .66), (.28, .4), (.62, .2), (.6, 0)],
+                                        [(.34, .66), (.75, .72), (.95, .5)]], 6)
+    t("d", 2, 90, g + .05, -A, 0, 27.0, 40.0, [[(0, .1), (.4, .26), (.28, .44), (.66, .56), (.5, .8), (.8, 1)],
                                             [(.4, .26), (.9, .2)], [(.66, .56), (1, .66)]], 7)
-    t("e", 2, -90, 8.2, -.2, h, 25.0, 38.0, [[(1, .15), (.6, .3), (.72, .5), (.3, .66), (.44, .95)],
-                                             [(.6, .3), (.1, .22)]], 8)
-    t("f", 2, 180, 8.2, -h, h, 33.6, 41.0, [[(.1, 0), (.36, .3), (.3, .56), (.66, .7), (.6, 1)], [(.66, .7), (1, .6)]], 9)
+    t("e", 2, -90, g, 0, A, 25.0, 38.0, [[(1, .15), (.6, .3), (.72, .5), (.3, .66), (.44, .95)], [(.6, .3), (.1, .22)]], 8)
+    t("f", 2, 180, g, -A, A, 31.0, 40.0, [[(.1, 0), (.36, .3), (.3, .56), (.66, .7), (.6, 1)], [(.66, .7), (1, .6)]], 9)
     return m
 
 
@@ -824,8 +841,8 @@ def V(*a):
 
 
 BASE = dict(px=0.0, py=0.0, pz=0.0, tr=V(0, 0, 0), rf=V(0, 0, 0), lf=V(0, 0, 0), rfp=0.0, lfp=0.0,
-            rk=V(.35, 0, -1), lk=V(-.35, 0, -1), fig=V(0, 0, 0), figp=V(0, 0, 0), head=V(-13, 0, -5),
-            md=V(3.0, 22.4, .4), me=V(-3.0, 22.4, .4), olho=0.0, luz=1.0, fogo=1.0,
+            rk=V(.35, 0, -1), lk=V(-.35, 0, -1), fig=V(0, 0, 0), figp=V(0, 0, 0), head=V(-13, 14, -16),
+            md=V(1.7, 24.4, -.2), me=V(-1.7, 24.4, -.2), olho=0.0, luz=1.0, fogo=1.0,
             mang=0.0, onda=1.0, arrasta=0.0, tampa=0.0)
 
 
@@ -838,8 +855,8 @@ def q_idle(t):
     r, r2 = math.sin(k), math.sin(k - 1.1)
     return dict(BASE, py=-.45 * (1 - math.cos(2 * k)) / 2, tr=V(.9 * r, 1.2 * math.sin(k + .8), .8 * r2),
                 figp=V(.35 * r2, .5 * math.sin(2 * k), 0), fig=V(0, 0, 2.4 * r2),
-                head=V(-13 + 2.5 * math.sin(2 * k - .7), 4 * r2, -5 + 2 * r),
-                md=V(3.0 + .3 * r, 22.4 + .4 * r2, .2), me=V(-3.0 + .3 * r, 22.4 - .4 * r2, .2), onda=1.0)
+                head=V(-13 + 2.5 * math.sin(2 * k - .7), 14 + 4 * r2, -16 + 2 * r),
+                md=V(1.7 + .2 * r, 24.4 + .3 * r2, -.2), me=V(-1.7 + .2 * r, 24.4 - .3 * r2, -.2), onda=1.0)
 
 
 BASE.update(q_idle(0.0))  # todo clipe começa e termina exatamente no primeiro quadro do idle
@@ -859,8 +876,8 @@ def q_anda(t):
     b = math.sin(2 * k + .6)
     return dict(BASE, px=1.0 * math.sin(k + .3), py=-1.6 + .8 * b, tr=V(-5 - 2.5 * b, 4 * math.sin(k), 4 * math.sin(k + .3)),
                 rf=V(0, yr, zr), lf=V(0, yl, zl), rfp=pr, lfp=pl, fig=V(3 * b, 0, -4 * math.sin(k - .5)),
-                figp=V(.7 * math.sin(k - .6), 0, 0), head=V(-15 - 3 * b, 0, -5 + 5 * math.sin(k - .9)),
-                md=V(3.0, 22.6 + .5 * b, 0), me=V(-3.0, 22.6 - .5 * b, 0), arrasta=2.5 + b, onda=1.6)
+                figp=V(.7 * math.sin(k - .6), 0, 0), head=V(-15 - 3 * b, 8, -12 + 5 * math.sin(k - .9)),
+                md=V(1.7, 24.5 + .4 * b, -.4), me=V(-1.7, 24.5 - .4 * b, -.4), arrasta=2.5 + b, onda=1.6)
 
 
 def q_corre(t):
@@ -925,7 +942,7 @@ def q_jorra(t):
     a, b = math.sin(3 * k), math.sin(k)
     return dict(BASE, py=-4.2 + .3 * a, pz=-1.0, tr=V(-33 + 1.6 * a, 5 * b, 2 * a), rf=V(1.6, 0, -3.6),
                 lf=V(-1.6, 0, 4.0), rk=V(.6, 0, -1), lk=V(-.6, 0, -1), fig=V(-10 + 2 * a, 0, 3 * b),
-                figp=V(.3 * a, -.6, -.6), head=V(-20 + 4 * a, 6 * b, -12), md=V(3.0, 25.0, -5.6),
+                figp=V(.3 * a, -.6, 1.0), head=V(-20 + 4 * a, 6 * b, -12), md=V(3.0, 25.0, -5.6),
                 me=V(-3.4, 24.6, -5.0), arrasta=-2 + a, onda=2.4)
 
 
@@ -986,17 +1003,18 @@ def q_cansado(t):
     k = TAU * t / DURA["cansado"]
     r, a = math.sin(2 * k), math.sin(k)
     return dict(BASE, py=-6.4 + .9 * r, pz=-.6, tr=V(-15 - 2.6 * r, 3 * a, -6 + 1.5 * a), rf=V(2.0, 0, -4.4),
-                lf=V(-1.6, 0, 3.0), rk=V(.9, .1, -.8), lk=V(-.6, 0, -1), head=V(13 + 1.5 * r, 0, 9 + 2 * a),
-                fig=V(7, 0, -3), figp=V(0, .2 * r, -.8), olho=1.0, md=V(4.2, 24.4 + .5 * r, -3.0),
-                me=V(-3.0, 27.6 + .4 * r, -7.0), onda=.5)
+                lf=V(-1.6, 0, 3.0), rk=V(.9, .1, -.8), lk=V(-.6, 0, -1), head=V(24 + 1.5 * r, 0, 5 + 2 * a),
+                fig=V(7, 0, -3), figp=V(0, .2 * r, -.8), olho=1.0, md=V(2.6, 24.6 + .4 * r, -2.0),
+                me=V(-3.2, 28.6 + .4 * r, -7.1), onda=.5)
 
 
 def q_luta(t):
-    """a figura bate as duas mãos no vidro e puxa; o corpo trava torto e treme."""
-    pega = dict(tr=V(4, 8, -5), fig=V(12, 0, 0), figp=V(0, .5, -2.2), head=V(8, -10, 8), md=V(3.0, 31.0, -7.4),
-                me=V(-3.0, 29.0, -7.4), olho=1.0, py=-1.4, onda=0.0)
-    solta = dict(pega, figp=V(0, 0, -.4), fig=V(-4, 0, 4), head=V(-10, 14, -12), md=V(3.6, 29.0, -4.6))
-    bate = dict(pega, figp=V(0, .8, -2.8), head=V(12, 6, 10), md=V(2.4, 33.0, -7.5), me=V(-3.4, 32.0, -7.5),
+    """a figura espalma as duas mãos no vidro e bate; o corpo trava torto e treme."""
+    pega = dict(tr=V(4, 8, -5), fig=V(12, 0, 0), figp=V(0, .5, -2.2), head=V(8, -6, 6), md=V(4.2, 31.0, -7.2),
+                me=V(-4.2, 30.0, -7.2), olho=1.0, py=-1.4, onda=0.0)
+    solta = dict(pega, figp=V(0, 0, -1.0), fig=V(2, 0, 4), head=V(-4, 12, -10), md=V(4.2, 29.6, -6.0),
+                 me=V(-4.2, 30.0, -7.2))
+    bate = dict(pega, figp=V(0, .8, -2.8), head=V(12, 4, 8), md=V(4.4, 32.4, -7.2), me=V(-4.4, 32.0, -7.2),
                 tr=V(-6, -10, 7))
     trava = dict(pega, tr=V(-8, -9, 9), rk=V(.1, 0, -1))
     q = tk([(0, {}), (.14, pega, "out"), (.32, solta, "io"), (.48, bate, "in"), (.66, solta, "io"), (.82, bate, "in"),
@@ -1012,7 +1030,7 @@ def q_para(t):
     cede = dict(py=-3.0, tr=V(10, -4, 6), head=V(6, 8, 8), olho=1.0, md=V(3.6, 26.0, -3.0), rf=V(.8, 0, -1.6))
     senta = dict(SENTADO, tr=V(-7, 0, -3), olho=1.0, luz=.75, fogo=.6, head=V(-8, 0, -6), md=V(3.4, 26.0, -3.0))
     mao = dict(SENTADO, olho=1.0, luz=.45, fogo=.25, head=V(2, 6, 8), fig=V(8, -6, 0), figp=V(0, 0, -3.4),
-               md=V(2.6, 29.8, -7.6))
+               md=V(3.0, 30.0, -7.2))
     fecha = dict(mao, olho=2.0, luz=.06, fogo=0.0, head=V(-12, 4, 11))
     return tk([(0, {}), (.45, cede, "io"), (1.15, senta, "in"), (1.35, dict(senta, py=-14.6), "out"),
                (1.55, senta, "io"), (2.20, mao, "io"), (2.70, fecha, "io"), (3.0, fecha)], t)
@@ -1218,17 +1236,20 @@ def pose_de(m, q, prev, nome, t):
     # figura
     pose["figura"] = {"p": list(q["figp"]), "r": [0, 0, 0]}
     pose["tronco"] = {"r": list(q["fig"])}
-    pose["cabeca"] = {"r": list(q["head"])}
+    pose["cabeca"] = {"r": [q["head"][0] + 14, q["head"][1], q["head"][2]]}
     for n, s, alvo in (("d", 1, q["md"]), ("e", -1, q["me"])):
         br, ab = f"braco_{n}", f"antebraco_{n}"
         sh, el = m.bones[br]["pivot"], m.bones[ab]["pivot"]
-        ha = (s * 3.0, 22.0, .4)
+        ha = (s * MAO[0], MAO[1], MAO[2])
+        alvo = [max(-5.8, min(5.8, alvo[0])), min(38.5, alvo[1]), max(-6.9, alvo[2])]  # para no vidro
         # alvo dado no espaço da figura: traz para o do tronco
         R = D.euler([a + b for a, b in zip(m.bones["tronco"]["rest"], q["fig"])])
         piv = m.bones["tronco"]["pivot"]
         al = [a + b for a, b in zip(piv, mv(mt(R), [alvo[i] - q["figp"][i] - piv[i] for i in range(3)]))]
         K.two_bone(m, pose, prev, br, ab, sh, al, (s * 1.0, -.4, .6), el, list(ha),
                    K.rest_pole(sh, el, ha))
+        wd = mundo(m, pose)
+        K.set_rot(m, pose, f"mao_{n}", mmul(mt(wd[ab][0]), wd["tanque"][0]), prev)
     o = q["olho"]
     pose["olhos_para"] = {"p": [0, 0, -1.97 if .5 <= o < 1.5 else 0]}
     pose["olhos_fech"] = {"p": [0, 0, -2.47 if o >= 1.5 else 0]}
@@ -1312,14 +1333,15 @@ def pinta(m, el):
                     col = c["paint"](f, u, v, w, h)
                     if col is None:
                         continue
-                    lit = len(col) == 2
-                    if lit:
-                        col = col[0]
+                    aceso = None
+                    if len(col) == 2:  # (cor, True) ou (cor, cor do brilho)
+                        col, aceso = col
+                        aceso = col if aceso is True else aceso
                     if len(col) == 3:
                         col = tuple(col) + (255,)
                     cp[x + u, y + v] = col
-                    if lit:
-                        gp[x + u, y + v] = col
+                    if aceso:
+                        gp[x + u, y + v] = tuple(aceso[:3]) + (col[3],)
     E = 0
     return color, glow
 
