@@ -24,6 +24,15 @@ function anota(p: Player, id: string) {
   markDirty(p);
 }
 
+/** com inimigo por perto, o título no meio da tela atrapalharia a luta */
+function emLuta(p: Player): boolean {
+  try {
+    return p.dimension.getEntities({ location: p.location, maxDistance: 14, families: ["monster"], closest: 1 }).length > 0;
+  } catch {
+    return false;
+  }
+}
+
 /** dá a habilidade; false = id desconhecido ou já conquistada */
 export function conquista(p: Player, id: string): boolean {
   if (!SKILLS[id] || temConquista(p, id)) return false;
@@ -37,7 +46,7 @@ export function conquista(p: Player, id: string): boolean {
   saveData(p);
   // quem já sabia a magia só fica com a anotação
   if (sabia && !cinza) return true;
-  showTitle(p, cinza ? "§6Cinza de Guerra" : "§bHabilidade conquistada", { subtitle: `§f${nomeDe(id)}`, fadeInDuration: 8, stayDuration: 50, fadeOutDuration: 12 });
+  if (!emLuta(p)) showTitle(p, cinza ? "§6Cinza de Guerra" : "§bHabilidade conquistada", { subtitle: `§f${nomeDe(id)}`, fadeInDuration: 8, stayDuration: 50, fadeOutDuration: 12 });
   sound(p.dimension, "random.levelup", p.location, 1, 0.9);
   msg(p, `§aVocê conquistou §f${nomeDe(id)}§a.`);
   if (cinza) {
