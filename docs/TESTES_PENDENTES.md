@@ -4,6 +4,20 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Chefe da ala em ruínas (0.15.44; `scriptevent fendas:simreitor`, `simreitorgolpes`, `simreitorluta`, `simfontes`, `simfaixas`, `simnevoa`, `simacademia`, `simmoldes1` e `simmoldes3` antes)
+Num lugar plano e livre (31 x 31): `/fendas:teste` > "Preparar para lutar", sobrevivência, depois "O Reitor" e tocar na vela.
+No mundo: "Ir à Academia" no mesmo menu, e atravessar a ala em ruínas.
+- [ ] O botão de usar aparece na vela (controle, toque e teclado)?
+- [ ] Ele sentado, à espera, dá o tom certo? A barra de chefe só aparece quando ele acorda?
+- [ ] Os gestos batem com o que fere? Dá tempo de ler cada aviso? Algum parece injusto?
+- [ ] As três fases parecem três aulas diferentes? As velas dizem de longe em que ponto se está?
+- [ ] Apagar velas e interromper o canto se entendem sem explicação?
+- [ ] Quando ele chama alguém, dá para entender o que fazer? Com que frequência irrita?
+- [ ] Sozinho e preparado: dá para vencer depois de algumas mortes? Fica longo demais?
+- [ ] Com o grupo: fica fácil, esponja, ou na medida? O Switch 2 aguenta com os cinco?
+- [ ] A névoa fecha bem as duas passagens? Alguma coisa da luta chega à parte habitada?
+- [ ] Os guardas voltam à ala num tempo bom (5 min, sem ninguém perto)?
+
 ## Chefe do laboratório (0.15.43; `scriptevent fendas:simexperimento`, `simexpgolpes`, `simexpluta`, `simlaboratorio`, `simlabnasce`, `simfontes`, `simfaixas` e `simmagos` antes)
 Num lugar plano e livre (31 x 31): `/fendas:teste` > "Preparar para lutar", sobrevivência, depois "O Experimento".
 Nesse chão plano, poças, cristais e coberturas são invisíveis. No laboratório: `/fendas:irpara laboratorio` e a alavanca junto
