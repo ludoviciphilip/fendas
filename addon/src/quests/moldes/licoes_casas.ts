@@ -98,7 +98,7 @@ licao("coro_hipnotico", "O coral do brejo", "Meus sapos cantam fora do tom e eu 
 
 // ---------------- Coven ----------------
 licao("poco_sombra", "O centro do círculo", "Três puxam. Uma fica. Abra o seu próprio fundo e ele segura você.", "Ficou. Poucos ficam.",
-  resistir({ texto: "Fique no centro e abra o Poço de Sombra quando puxarem.", mestre: "§5Sombra das Pedras", golpes: 5, aviso: 70, folga: 70, raio: 1.8, puxa: 0.45,
+  resistir({ texto: "Fique no centro e abra o Poço de Sombra quando puxarem.", mestre: "§5Sombra das Pedras", golpes: 5, aviso: 70, folga: 70, raio: 2.3, puxa: 0.3,
     falas: { cedo: "§7Cedo: o poço fecha antes do puxão.", vem: "§eAs três puxam. Abra o poço.", passou: "§7Levaram você. Volte ao centro, e com o poço aberto na hora." } }));
 licao("maldicao_elo", "As pedras menores", "O que acontece com uma, a outra sente. A que está presa você não alcança. Precisa?", "Entendeu. Cuidado com o que você amarra em si.",
   elo({ texto: "Amarre os ecos com a Maldição do Elo e golpeie o que está solto.", rodadas: 3, ligado: 200 }));

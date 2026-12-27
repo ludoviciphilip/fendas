@@ -78,7 +78,11 @@ async function resiste(c: Cena) {
     await ate(() => !vivo(c) || !!c.t.m.golpe, 300);
     await vai(c, P(c, 0, 0));
     await solta(c);
-    await ate(() => !vivo(c) || !c.t.m.golpe, 200);
+    // quem é puxado anda de volta, como faria uma pessoa
+    while (vivo(c) && c.t.m.golpe) {
+      await vai(c, P(c, 0, 0));
+      await wait(10);
+    }
   }
 }
 

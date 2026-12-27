@@ -47,8 +47,10 @@ async function run() {
         antes = h;
         if (h < 10) p.getComponent("minecraft:health")?.resetToMaxValue(), (antes = hp());
       }
+      const lugar = (x: Entity | Player) => [x.location.x - o.x, x.location.y, x.location.z - o.z].map((v) => v.toFixed(1)).join();
+      const fim = living(e) ? `a ${distXZ(e.location, p.location).toFixed(1)} do alvo; ele em ${lugar(e)}, alvo em ${lugar(p)}` : "morreu";
       check(`${id}: chega ao alcance`, perto <= d.range + 0.6, perto.toFixed(1));
-      check(`${id}: prepara, golpeia e se recupera`, visto.has(3) && ([1, 2].every((q) => visto.has(q)) || [9, 10].every((q) => visto.has(q))), [...visto].join(","));
+      check(`${id}: prepara, golpeia e se recupera`, visto.has(3) && ([1, 2].every((q) => visto.has(q)) || [9, 10].every((q) => visto.has(q))), `${[...visto].join(",")} — ${fim}`);
       check(`${id}: acerta o jogador`, dano > 0, `dano ${dano.toFixed(1)} de ${d.dmg}, projéteis ${voo}`);
       if (living(e)) e.applyDamage(9999);
       await wait(4);

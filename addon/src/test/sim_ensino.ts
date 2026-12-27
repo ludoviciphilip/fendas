@@ -24,7 +24,7 @@ import { randomRareReward } from "../world/dungeons";
 import { clearForceSites, forceGenerateStructure } from "../world/placement";
 import { RACE_SCHOOL, sellableSkills, tryBuyMestreSkill } from "../world/villages";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
-import { CONQUISTA, FONTE } from "../build/fontes";
+import { CONQUISTA, FONTE, vendidas as vendidasNoRegistro } from "../build/fontes";
 import { temporariosTeste } from "../magia/temporarios";
 import { desistir, missaoDe } from "../quests/etapas";
 import { CasaDeLicao, comecaAula, devolvePenas, licoesDe, pedeLicao } from "../world/academia_ensino";
@@ -115,8 +115,8 @@ async function run() {
     // ---- lojas ----
     nomesDaLoja();
     const vendidas = SHOP_FICHA.filter((x) => x.startsWith("skill:")).map((x) => x.slice(6));
-    const devem = Object.keys(SKILLS).filter((id) => SKILLS[id].school === "tecnica" || ondeAprende(id) === "mercador");
-    check("Mercador do Santuário: técnicas, Cinzas e as 19", vendidas.join() === devem.join(), `${vendidas.length}/${devem.length}`);
+    const devem = CONQUISTA.ligada ? vendidasNoRegistro() : Object.keys(SKILLS).filter((id) => SKILLS[id].school === "tecnica" || ondeAprende(id) === "mercador");
+    check("Mercador do Santuário: só o que a regra manda", [...vendidas].sort().join() === [...devem].sort().join(), `${vendidas.length}/${devem.length}`);
     const maus: string[] = [];
     for (const r of RACES) {
       const escola = RACE_SCHOOL[r.id];

@@ -806,6 +806,11 @@ function* digShaft(dim: Dimension, at: Vector3, yFloor: number, yRoof: number, y
   // camisa de pedra no trecho entre os dois andares: sem terra, água ou caverna aparecendo
   if (yFloor - 1 >= yRoof) box(dim, { x: x - 2, y: yRoof, z: z - 1 }, { x: x + 2, y: yFloor - 1, z: z + 1 }, P.wall);
   box(dim, { x: x - 2, y: yBottom + 1, z }, { x: x - 2, y: yRoof, z }, P.accent); // coluna que segura a escada na sala
+  // placa de armadilha em cima do poço cairia como item solto
+  for (let k = x - 1; k <= x + 1; k++)
+    try {
+      if (dim.getBlock({ x: k, y: yFloor + 1, z })?.typeId === "minecraft:stone_pressure_plate") dim.setBlockType({ x: k, y: yFloor + 1, z }, "minecraft:air");
+    } catch {}
   box(dim, { x: x - 1, y: yBottom + 1, z }, { x: x + 1, y: yFloor, z }, "minecraft:air");
   const ladder = BlockPermutation.resolve("minecraft:ladder", { facing_direction: 5 }); // apoiada no bloco a oeste
   for (let y = yFloor; y > yBottom; y--) {
