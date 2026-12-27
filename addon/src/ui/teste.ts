@@ -34,6 +34,9 @@ import { kitArmaduras } from "../realm/armaduras";
 import { CASAS } from "../world/casas_bruxa";
 import { ritualFingido } from "../world/coven_ritual";
 import { desperta } from "../boss/irmas";
+import { experimentoTeste, puxaAlavanca, ponto } from "../boss/experimento";
+import { LABORATORIO } from "../world/laboratorio_dados";
+import { LAB_ID, temArte } from "../world/laboratorio";
 import { TAG_GUARDA_COVEN, covens } from "../world/coven";
 import { ensureNearest, nearbySites } from "../world/placement";
 
@@ -310,6 +313,22 @@ export async function preparaIrmas(p: Player) {
   msg(p, "§aCoven limpo e fogo acordado. §7Entre, fique em sobrevivência e agache junto ao fogo verde.");
 }
 
+/** arena de teste onde você está (piso plano de 45 x 45 em volta): ele vem de 18 blocos ao sul e a alavanca é puxada por você */
+export function chamaExperimento(p: Player) {
+  const c = { x: Math.floor(p.location.x) + 0.5, y: Math.floor(p.location.y), z: Math.floor(p.location.z) + 0.5 };
+  for (const L of [...experimentoTeste.lutas.values()]) experimentoTeste.acaba(L);
+  experimentoTeste.sitios.length = 0;
+  const s = { key: "teste", center: c };
+  experimentoTeste.sitios.push(s);
+  enche(p);
+  puxaAlavanca(p, ponto(s, LABORATORIO.alavanca));
+}
+
+export async function levaAoLaboratorio(p: Player) {
+  msg(p, "§7Procurando um laboratório... §8(pode levar um minuto)");
+  await testeGanchos.irPara?.(p, LAB_ID);
+}
+
 /** finge noite de ritual no coven (liga e desliga); a lua e a hora do mundo não mudam */
 export function fingeRitual(p: Player) {
   ritualFingido.ligado = !ritualFingido.ligado;
@@ -574,6 +593,8 @@ export function menuTeste(p: Player) {
     ["Ir à casa de bruxa mais próxima", () => levaACasaDeBruxa(p)],
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
     ["As Três Irmãs (coven pronto)", () => preparaIrmas(p)],
+    ["O Experimento (em chão plano, aqui)", () => chamaExperimento(p)],
+    ...(temArte() ? [["Ir ao laboratório mais próximo", () => levaAoLaboratorio(p)] as [string, () => unknown]] : []),
     ["Ir ao alquimista mais próximo", () => levaAoEnsino(p, "casa_alquimica")],
     ["Ir ao círculo druida mais próximo", () => levaAoEnsino(p, "circulo_druida")],
     [ritualFingido.ligado ? "Parar de fingir a noite de ritual" : "Fingir noite de ritual", () => fingeRitual(p)],

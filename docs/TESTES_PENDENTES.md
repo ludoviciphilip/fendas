@@ -4,6 +4,22 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Chefe do laboratório (0.15.43; `scriptevent fendas:simexperimento`, `simexpgolpes`, `simexpluta`, `simlaboratorio`, `simlabnasce`, `simfontes`, `simfaixas` e `simmagos` antes)
+Num lugar plano e livre (31 x 31): `/fendas:teste` > "Preparar para lutar", sobrevivência, depois "O Experimento".
+Nesse chão plano, poças, cristais e coberturas são invisíveis. No laboratório: `/fendas:irpara laboratorio` e a alavanca junto
+ao tanque.
+- [ ] Os gestos batem com o que fere (pé, mangueira, boca do tanque)? A espera antes de cada golpe dá para ler?
+- [ ] O laboratório nasce no mundo, e assenta bem na encosta? Dá para achar pelo rumor?
+- [ ] Ele sai bem do tanque quebrado? Alguma cobertura o prende?
+- [ ] Fumaça, bolhas e vapor ficam bons, sem pesar no Switch 2?
+- [ ] Dá para aprender cada golpe vendo e ouvindo? Algum parece injusto, ou dá tempo de menos?
+- [ ] Os três elementos parecem lutas diferentes?
+- [ ] Sozinho e preparado: dá para vencer depois de algumas mortes? Fica longo demais?
+- [ ] Com o grupo: fica fácil, esponja, ou na medida? O Switch 2 aguenta com os cinco?
+- [ ] Os efeitos saem do corpo dele e acompanham o chão? Algum esconde a ele ou aos amigos?
+- [ ] Ele desperta pena? O fim tem o tom certo?
+- [ ] A névoa prende bem a arena, sem ninguém ficar preso depois?
+
 ## Três Irmãs (0.15.42; `scriptevent fendas:simcoven`, `simfontes`, `simirmas`, `simirmasgolpes` e `simirmasordens` antes)
 Para ir: `/fendas:teste` > "As Três Irmãs (coven pronto)", "Preparar para lutar", sobrevivência, e agachar junto ao fogo verde.
 - [ ] O gesto no fogo se entende? A maçã dourada como oferenda parece justa?

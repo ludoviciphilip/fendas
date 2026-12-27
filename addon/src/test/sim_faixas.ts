@@ -100,7 +100,10 @@ async function run() {
         check(`Colosso contra ${tipo}`, Math.abs(foi - quer) < 0.6, `${foi.toFixed(1)}, esperado ${quer.toFixed(1)}`);
       }
       check("o jogador guarda o que descobriu", ["+tempestade", "-distancia"].every((x) => getData(p).afin?.oco_colosso?.includes(x)) && sabido(p, c).includes("Tempestade"), sabido(p, c));
-      check("toda afinidade é de inimigo que existe, e os fortes têm fraqueza", Object.keys(AFINIDADES).every((k) => k === "zefira" || k in MOBS) && Object.keys(ALVOS).every((k) => AFINIDADES[k]?.fraco.length));
+      const semInimigo = Object.keys(AFINIDADES).filter((k) => k !== "zefira" && !k.startsWith("experimento_") && !(k in MOBS));
+      const semFraqueza = Object.keys(ALVOS).filter((k) => !AFINIDADES[k === "experimento" ? "experimento_fogo" : k]?.fraco.length);
+      check("toda afinidade é de inimigo que existe", !semInimigo.length, semInimigo.join());
+      check("todo forte tem fraqueza", !semFraqueza.length, semFraqueza.join());
       const [inteira, quebrada, tecnica] = [await tira("entityAttack", false), await tira("entityAttack", true), await tira("magic", false)]; // físico no Colosso: 8 x 0,8
       check("postura quebrada abre a couraça", quebrada > inteira + 3, `${inteira.toFixed(1)} > ${quebrada.toFixed(1)}`);
       check("técnica fura metade da couraça", Math.abs(tecnica - 4.4) < 0.6, tecnica.toFixed(1));

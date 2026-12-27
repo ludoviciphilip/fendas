@@ -1,3 +1,4 @@
+import { PREMIO_MAGO } from "../world/magos";
 /**
  * Registro de onde se conquista cada habilidade (build/fontes.ts) e a chave que liga a regra nova.
  * scriptevent fendas:simfontes (não precisa de jogador; mexe na chave e a devolve)
@@ -76,6 +77,14 @@ export function simFontes() {
       const nivel = 1 + Math.ceil(Object.entries(pede).reduce((s, [k, v]) => s + Math.max(0, v - 1 - (attrs[k] ?? 0)), 0) / 2);
       check(`${origem}: ataque, defesa e segunda opção`, tres.every((id) => comeco.includes(id) || FONTE[id].destino === "mercador") && nivel <= 8, `nível ${nivel}`);
     }
+
+    check("o chefe que muda de elemento entrega as três que o esperavam", porDestino("chefe_experimento").length === 3 && fontes.every((id) => FONTE[id].destinoFinal !== "experimento"), `${porDestino("chefe_experimento").length}`);
+
+    // o que é de um chefe só sai dele: nem missão, nem sorteio, nem mago, nem origem
+    const fixas = [...Object.values(PREMIO_MAGO).map((m) => m.habilidade), ...Object.values(ORIGIN_SKILL), ...Object.values(ORIGIN_EXTRA).flat(), "meteoro"];
+    const vaza = skills.filter((id) => chefe(id) && (MISSOES.has(id) || FONTE[id].molde !== "nenhum" || FONTE[id].sorteio || !!FONTE[id].destinoFinal || fixas.includes(id)));
+    check("o que é reservado a um chefe não tem outro lugar", !vaza.length, `${vaza.length}`);
+    check("os magos continuam ensinando alguma coisa", Object.values(PREMIO_MAGO).every((m) => SKILLS[m.habilidade] && !chefe(m.habilidade)));
 
     const sorte = sorteaveis();
     check("sorteio nunca dá forte, suprema nem prêmio de chefe", !sorte.some((id) => forte(id) || chefe(id)), sorte.filter((id) => forte(id) || chefe(id)).join());

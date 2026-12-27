@@ -35,6 +35,8 @@ for f in sorted((ROOT / "art/vilas").glob("*_layout.json")):
 # os lugares de quem ensina têm marcos próprios (world/alq_dados.ts): ficam fora de MARCOS
 ALQ = {"casa_alquimica": "CASA_ALQ", "circulo_druida": "CIRCULO"}
 marcos = {f.name[:-12]: json.loads(f.read_text()) for f in sorted((ROOT / "art/vilas").glob("*_marcos.json")) if f.name[:-12] not in ALQ}
+# uma obra pode ter marcos só dela (o laboratório): aqui vão os que este arquivo descreve
+marcos = {n: {k: v for k, v in m.items() if k in ("chests", "boss", "guards", "entrance", "landing")} for n, m in marcos.items()}
 (ROOT / "addon/src/world/vila_layouts.ts").write_text("""// GERADO por scripts/gen_vilas.py a partir de art/vilas/*_layout.json: não editar à mão.
 import type { VilaLayout } from "./estruturas";
 /** ponto relativo ao centro da estrutura; dy 1 = em pé no chão */

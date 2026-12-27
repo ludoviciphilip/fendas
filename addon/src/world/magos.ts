@@ -662,15 +662,15 @@ function anda2() {
 }
 
 // ---------------- prêmio ----------------
-const PREMIO: Record<Mago, { ingredientes: [string, number, number][]; habilidade: string }> = {
-  mago_brasa: { ingredientes: [["minecraft:blaze_powder", 1, 3], ["minecraft:glowstone_dust", 2, 4]], habilidade: "rajada_fogo" },
-  mago_geada: { ingredientes: [["minecraft:lapis_lazuli", 3, 6], ["minecraft:prismarine_crystals", 1, 3]], habilidade: "jato_glacial" },
+export const PREMIO_MAGO: Record<Mago, { ingredientes: [string, number, number][]; habilidade: string }> = {
+  mago_brasa: { ingredientes: [["minecraft:blaze_powder", 1, 3], ["minecraft:glowstone_dust", 2, 4]], habilidade: "labareda" },
+  mago_geada: { ingredientes: [["minecraft:lapis_lazuli", 3, 6], ["minecraft:prismarine_crystals", 1, 3]], habilidade: "lanca_gelo" },
 };
 function premia(e: Entity, tipo: Mago) {
   // dois magos que brigam entre si não dão saque: é preciso que os jogadores tenham feito uma boa parte
   if (parteDe(e) < vidaMax(e) * PARTE_PARA_PREMIO) return;
   for (const p of playersNear(e.dimension, e.location, 32)) {
-    const P = PREMIO[tipo];
+    const P = PREMIO_MAGO[tipo];
     rewardItems(p, [new ItemStack("fendas:pena_celeste", rand.int(5, 8)), ...P.ingredientes.map(([id, de, ate]) => new ItemStack(id, rand.int(de, ate)))]);
     msg(p, "§7O que o mago carregava agora é seu.");
     if (CONQUISTA.ligada && !temConquista(p, P.habilidade) && !getData(p).learned?.includes(P.habilidade)) conquista(p, P.habilidade);
