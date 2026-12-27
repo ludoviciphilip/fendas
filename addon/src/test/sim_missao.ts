@@ -13,6 +13,7 @@ import { sustentando } from "../magia/conjuracao";
 import { devolveBlocos, temporariosTeste } from "../magia/temporarios";
 import { conquista, entregaPendentes, primeiraVez } from "../quests/concede";
 import { iniciar, missaoDe, missaoTeste, desistir } from "../quests/etapas";
+import { faltaParaAula, pedidosDaAula } from "../quests/requisitos";
 import { TRAVESSIA, comecoDe } from "../quests/moldes/travessia";
 import { Boneco, palco, wait } from "./sim_poderes_shadar";
 
@@ -83,6 +84,37 @@ async function run() {
     try {
       for (const q of [p, T.amigo.p]) esquece(q);
       check("com a chave desligada, só o comando de teste começa", !CONQUISTA.ligada && !!iniciar(p, MAGIA, { ...opcoes, teste: false }) && !tentativa());
+
+      // ---- o que a aula pede: atributos da habilidade e reputação com o povo de quem ensina ----
+      {
+        const d = getData(p);
+        const antes = { attr: d.attr, rep: d.rep };
+        const com = (n: number, rep: Record<string, number>) => {
+          d.attr = Object.fromEntries(Object.keys(antes.attr).map((k) => [k, n])) as typeof d.attr;
+          d.rep = rep;
+        };
+        try {
+          com(0, {});
+          const nao = iniciar(p, MAGIA, opcoes);
+          check("sem os atributos, a aula recusa e diz o que falta", !!nao && /\/12/.test(nao) && !tentativa(), nao ?? "");
+          com(60, {});
+          check("com os atributos, a Academia não pede reputação", !faltaParaAula(p, MAGIA).length, faltaParaAula(p, MAGIA).join());
+          check("Mestre de vila só ensina amigos", faltaParaAula(p, "garra_sombra").length === 1, faltaParaAula(p, "garra_sombra").join());
+          com(60, { shadar: 39 });
+          check("39 ainda não basta", faltaParaAula(p, "garra_sombra").length === 1);
+          com(60, { shadar: 40 });
+          check("40 basta", !faltaParaAula(p, "garra_sombra").length);
+          com(60, { mudapele: 20 });
+          check("guarda: conta a reputação com o povo dele", !faltaParaAula(p, "lanca_gancho", "mudapele").length && faltaParaAula(p, "lanca_gancho", "forjado").length === 1);
+          check("golpe exigente só para amigos", faltaParaAula(p, "furia_lenhador", "mudapele").length === 1);
+          com(0, { mudapele: 100 });
+          check("reputação não substitui atributo", faltaParaAula(p, "lanca_gancho", "mudapele").length === 1);
+          check("a ficha diz o que a aula pede", pedidosDaAula("garra_sombra").length === 3, pedidosDaAula("garra_sombra").join(", "));
+        } finally {
+          d.attr = antes.attr;
+          d.rep = antes.rep;
+        }
+      }
 
       // ---- começar ----
       const nao = await comeca();

@@ -236,6 +236,19 @@ export const FONTE: Record<string, Fonte> = {
 };
 
 const ids = () => Object.keys(FONTE);
+/** povo de quem ensina, nos lugares que são de um povo só; o guarda é do povo da vila dele */
+export const POVO_QUE_ENSINA: Partial<Record<Destino, string>> = { vila_shadar: "shadar", vila_feerico: "feerico", vila_ventano: "ventano" };
+/**
+ * Reputação (0 a 100) que a aula pede com o povo de quem ensina: 20 = Conhecido, 40 = Amigo. Guarda mostra o golpe a quem já é
+ * conhecido, e os golpes mais exigentes só a amigos; o Mestre de vila só ensina amigos. Quem não é de povo nenhum não pede.
+ */
+export function reputacaoDaAula(id: string): number {
+  const f = FONTE[id];
+  if (!f) return 0;
+  if (f.destino === "guarda") return Math.max(0, ...Object.values(SKILLS[id].req).map(Number)) >= 16 ? 40 : 20;
+  return POVO_QUE_ENSINA[f.destino] ? 40 : 0;
+}
+
 export const porDestino = (d: Destino): string[] => ids().filter((id) => FONTE[id].destino === d);
 export const porMolde = (m: MoldeId): string[] => ids().filter((id) => FONTE[id].molde === m);
 /** o que pode sair ao acaso: "cinza" são as técnicas presas à arma, "pergaminho" o resto */

@@ -26,6 +26,17 @@ Uma entrada em `FONTE` por habilidade que se aprende: `destino`, `molde`, `taref
 - Mesmo `lugar`: a mesma missão entra junto (até `vagas`); o resto ouve que está ocupado. Quem está junto no fim ganha.
 - Morte, saída, troca de dimensão, afastamento (`raio`), tempo (`dura`), reinício ou erro encerram só a tentativa.
 
+### O que uma aula pede (`addon/src/quests/requisitos.ts`)
+
+Pedido do Luis (2026-12-27): "elas podem ter requisitos, tanto de relacionamento com a raça quanto de atributos".
+
+- **Atributos:** os mesmos da habilidade, sempre (magia e golpe). O motor recusa e diz o que falta.
+- **Reputação:** só com quem é de um povo. Guarda pede Conhecido (20), ou Amigo (40) nos golpes mais exigentes; Mestre de vila pede Amigo (40).
+  Academia, Abadia, casas de bruxa e coven não são de povo nenhum e não pedem.
+- `faltaParaAula(p, id, raca?)`: o que falta. O guarda passa o povo dele em `raca`, também em `iniciar(..., { raca })`.
+- `pedidosDaAula(id)`: o que pede, para a ficha e o Diário.
+- Quem recusa por reputação oferece trabalho da vila na mesma conversa: nunca é beco sem saída. Baú, masmorra e chefe não pedem nada.
+
 ### Escrever um molde (`quests/moldes/<nome>.ts`; exemplo: `travessia.ts`)
 
 `Molde`: `id`, `vagas`, `dura`, `raio`, `prepara(t)` (monta; devolve o motivo se não couber), `chega(t, q)`, `sai?(t, q)`, `limpa(t)` (aguenta cena pela metade) e `etapas`, cada uma com `texto`, `meta`, `entra?(t)`, `passo?(t, q, sinais)` (a cada 4 ticks, por pessoa) e `sinal?(t, q, fato)`.

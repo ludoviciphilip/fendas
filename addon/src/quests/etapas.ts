@@ -9,7 +9,7 @@
  */
 import { Dimension, Entity, EquipmentSlot, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { FONTE, CONQUISTA, MoldeId } from "../build/fontes";
-import { SKILLS, migrate, missingReq, semRequisito } from "../build/memory";
+import { SKILLS, migrate } from "../build/memory";
 import { CATALYSTS } from "../build/scaling";
 import { ABILITIES } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
@@ -19,6 +19,7 @@ import { aoSoltar } from "../magia/ajustes";
 import { emAula, saiuSemConjurar } from "../magia/aula";
 import { cancela as cancelaMagia, conjurandoQual, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
 import { conquista, temConquista } from "./concede";
+import { faltaParaAula } from "./requisitos";
 
 /** o que se sente de cada participante a cada passo */
 export interface Sinais {
@@ -266,6 +267,8 @@ export interface Opcoes {
   lugar: string;
   origem?: Vector3;
   frente?: { x: number; z: number };
+  /** povo de quem ensina, quando é o guarda de uma vila (a reputação conta com ele) */
+  raca?: string;
   /** comando de teste: vale com a chave desligada */
   teste?: boolean;
 }
@@ -281,7 +284,7 @@ export function iniciar(p: Player, id: string, o: Opcoes): string | undefined {
   migrate(p);
   const d = getData(p);
   if (temConquista(p, id) || (!SKILLS[id].art && d.learned!.includes(id))) return "Você já sabe isso.";
-  const falta = M.magia && !semRequisito.has(p.id) ? missingReq(p, M.magia) : [];
+  const falta = faltaParaAula(p, id, o.raca);
   if (falta.length) return `Falta para tentar: ${falta.join(", ")}.`;
 
   let t = [...tentativas].find((x) => x.lugar === o.lugar);
