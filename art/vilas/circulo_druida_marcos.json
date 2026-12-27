@@ -1,0 +1,135 @@
+{
+ "chests": [
+  {
+   "dx": -1,
+   "dy": 9,
+   "dz": 9
+  }
+ ],
+ "boss": null,
+ "guards": [],
+ "entrance": {
+  "dx": -6,
+  "dy": 4,
+  "dz": -21
+ },
+ "guardiao": {
+  "dx": -3,
+  "dy": 9,
+  "dz": -2
+ },
+ "porta": {
+  "dx": 0,
+  "dy": 9,
+  "dz": 0
+ },
+ "sala": {
+  "dx": 0,
+  "dy": 9,
+  "dz": 4
+ },
+ "licao": {
+  "centro": {
+   "dx": 0,
+   "dy": 9,
+   "dz": -9
+  },
+  "de": {
+   "dx": -6,
+   "dy": 9,
+   "dz": -15
+  },
+  "ate": {
+   "dx": 6,
+   "dy": 13,
+   "dz": -3
+  }
+ },
+ "estacoes": {
+  "primavera": {
+   "dx": 14,
+   "dy": 21,
+   "dz": -1
+  },
+  "verao": {
+   "dx": 5,
+   "dy": 25,
+   "dz": 6
+  },
+  "outono": {
+   "dx": -7,
+   "dy": 27,
+   "dz": 6
+  },
+  "inverno": {
+   "dx": -14,
+   "dy": 15,
+   "dz": -1
+  }
+ },
+ "agua_verao": {
+  "dx": -9,
+  "dy": 8,
+  "dz": 2
+ },
+ "canteiro_inverno": {
+  "dx": -8,
+  "dy": 9,
+  "dz": 7
+ },
+ "casinhas": [
+  {
+   "dx": 13,
+   "dy": 1,
+   "dz": -18
+  },
+  {
+   "dx": -15,
+   "dy": 2,
+   "dz": -15
+  },
+  {
+   "dx": 19,
+   "dy": 2,
+   "dz": 4
+  }
+ ],
+ "luzes": [
+  {
+   "dx": 14,
+   "dy": 21,
+   "dz": -1,
+   "cor": "rosa"
+  },
+  {
+   "dx": 5,
+   "dy": 25,
+   "dz": 6,
+   "cor": "verde"
+  },
+  {
+   "dx": -7,
+   "dy": 27,
+   "dz": 6,
+   "cor": "ambar"
+  },
+  {
+   "dx": -14,
+   "dy": 15,
+   "dz": -1,
+   "cor": "gelo"
+  },
+  {
+   "dx": 0,
+   "dy": 10,
+   "dz": 3,
+   "cor": "ambar"
+  },
+  {
+   "dx": 0,
+   "dy": 9,
+   "dz": -9,
+   "cor": "verde_agua"
+  }
+ ]
+}
