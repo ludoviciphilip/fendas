@@ -4,13 +4,14 @@
  * As estrelas e as linhas são só partículas guardadas na memória: nada vai ao mundo, então não há o que limpar depois
  * de um reinício. Tomar dano não as apaga; morrer, sair ou trocar de dimensão, sim.
  */
-import { Dimension, Player, Vector3, system, world } from "@minecraft/server";
+import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { ABILITIES, afterSpell, overchargeMult, potencia } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
 import { getData } from "../core/data";
 import { flash } from "../core/light";
-import { RGBA, add, dot, enemiesNear, fx, living, mul, msg, norm, now, playersNear, showTitle, sound, sub, up } from "../core/util";
+import { RGBA, add, alive, dot, enemiesNear, fx, living, mul, msg, norm, now, playersNear, showTitle, sound, sub, up } from "../core/util";
+import { ehForte } from "../realm/faixas";
 import { ajustes } from "./ajustes";
 import { defineConjuracao } from "./conjuracao";
 import { pulso, toca } from "./formas";
@@ -47,6 +48,8 @@ export const CONSTELA = {
   piso: 0.6,
   descanso: 200,
   queda: 0.6,
+  /** o baque das estrelas cadentes, sempre para o miolo do desenho */
+  baque: 0.35,
   raioQueda: 2.5,
   manaAliado: 4,
 };
@@ -205,6 +208,19 @@ function mostra() {
 }
 
 // ---------------- fechar ----------------
+/** o tranco de cada golpe jogaria o alvo para fora do desenho, e a onda seguinte não o pegaria */
+const firma = (e: Entity) => void system.run(() => alive(e) && e.clearVelocity());
+/** depois de parado o tranco do jogo, um empurrão curto para o miolo; quem é forte nem se mexe */
+function baque(e: Entity, centro: Vector3) {
+  firma(e);
+  system.runTimeout(() => {
+    if (!alive(e) || !living(e) || ehForte(e) || plano(e.location, centro) < 1) return;
+    const d = norm({ x: centro.x - e.location.x, y: 0, z: centro.z - e.location.z });
+    try {
+      e.applyKnockback({ x: d.x * CONSTELA.baque, z: d.z * CONSTELA.baque }, 0.12);
+    } catch {} // alguns bichos não aceitam empurrão
+  }, 2);
+}
 function fecha(p: Player, s: Desenho, poder: number): boolean {
   const v = [...s.estrelas], n = v.length;
   const area = areaDe(v);
@@ -239,7 +255,10 @@ function fecha(p: Player, s: Desenho, poder: number): boolean {
     }
     sound(dim, "mob.blaze.shoot", centro, 0.45, 1.5);
     for (const e of enemiesNear(dim, centro, alcance, p))
-      if (e.location.y >= baixo && e.location.y <= alto && dentro(v, e.location)) toca(p, e, { dominio: "arcano", dano, miudo: true }, centro);
+      if (e.location.y >= baixo && e.location.y <= alto && dentro(v, e.location)) {
+        toca(p, e, { dominio: "arcano", dano, miudo: true }, centro);
+        firma(e);
+      }
     if (via !== "b") return;
     for (const q of playersNear(dim, centro, alcance)) {
       if (q.id === p.id || !living(q) || !dentro(v, q.location)) continue;
@@ -258,6 +277,7 @@ function fecha(p: Player, s: Desenho, poder: number): boolean {
         if (pegos.has(e.id)) continue;
         pegos.add(e.id);
         toca(p, e, { dominio: "arcano", dano: dano * CONSTELA.queda, postura: 8 }, chao);
+        baque(e, centro);
       }
     }
     sound(dim, "random.explode", centro, 0.6, 1.6);

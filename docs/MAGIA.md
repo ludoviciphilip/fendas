@@ -547,5 +547,5 @@ Feitiço forte de preparação (`magia/constelacao.ts`, `fendas:simconstelacao`,
 ponto mirado, a até 16 blocos e na altura do peito; 8 de mana cada. De 3 a 6 estrelas, mirar de novo na primeira (com folga) e lançar fecha o
 desenho, sem custo: três ondas queimam quem está dentro, mais fortes a cada estrela. Área acima de 90 blocos quadrados divide o dano (nunca abaixo
 de 60%). As estrelas apagam 12 s depois da última e devolvem metade da mana; levar dano não apaga, morrer sim. Figuras reconhecidas dão um bônus
-pequeno e um nome na tela: a lista é surpresa, fica só no código. Maestria 5: **Cadente** (as estrelas caem nos vértices) ou **Firmamento** (quem é
+pequeno e um nome na tela: a lista é surpresa, fica só no código. As ondas não empurram, para ninguém ser jogado para fora do desenho. Maestria 5: **Cadente** (as estrelas caem nos vértices, com um baque leve para o miolo) ou **Firmamento** (quem é
 companheiro dentro do desenho recupera um pouco de mana). Descanso de 10 s depois de fechar.
