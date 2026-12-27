@@ -51,6 +51,22 @@ Cada peça aparece em A, B e C. v = como era; m = só o MER novo; n = MER novo e
 Clériga A=v B=n C=m. Experimento A=n B=v C=m. Forjado A=m B=v C=n. Guardião A=n B=m C=v.
 Cajado A=v B=m C=n. Armadura A=m B=n C=v. Nova A=n B=v C=m. Raio A=v B=n C=m.
 
+## Resultado no jogo (Luis, 27/12, Vibrant Visuals, à noite)
+
+| peça | resposta dele | o que era | decisão |
+|---|---|---|---|
+| Armadura Sol Morto | A e B | só MER / MER e alpha; C, como era, apagada | fica o novo |
+| Experimento | A e C iguais | MER e alpha / só MER; B, como era, diferente | fica o novo |
+| Morador forjado | B | como era | volta |
+| Magia nova | B | como era | volta |
+| Clériga, guardião, cajado, raio | três iguais | - | nada a mudar no resto do tipo |
+
+- **H1 confirmada na amostra:** só o alpha não muda nada no VV.
+- **H2 falsa:** passe sem MER não apaga a base. As 129 texturas "passe sem MER, base emite" ficam como estão.
+- **Regra que explica as oito peças (inferida, sem outra prova):** com duas camadas no mesmo lugar, vale o MER da BASE. Base sem
+  `texture_set` fica apagada mesmo com o passe em 255. É o caso das armaduras e das que não emitem em lugar nenhum.
+- Baixar o verde das magias não agradou: não aplicar às 4169 no máximo.
+
 ## Estado de cada textura emissiva, antes da amostra
 
 Gerado com `brilho.py --lista` sobre um addon completo. "G" é o verde médio nos pixels que o passe desenha.

@@ -347,7 +347,8 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.43 | O Experimento e o laboratório em ruínas, a arena dele |
 | 0.15.44 | O Reitor |
 | 0.15.45 | Luz do castelo, do forte, das criptas, do acampamento e das vilas: um ou dois pontos fortes em cada; trocar a neve fina da Academia por tapete branco (derrete fora de bioma de neve). **Brilho das criaturas, armas e efeitos:** no material `entity_emissive_alpha` o pixel brilha quanto mais transparente (wiki do Bedrock e Microsoft), e 157 texturas de brilho e 1762 de 1987 quadros de efeito estão opacos, ou seja, sem brilho próprio fora do Vibrant Visuals. Testar primeiro em poucas peças, lado a lado, à noite, e só depois aplicar ao resto |
-| 0.15.46 | Grimório, fases da lua e lugares de poder |
+| 0.15.46 | Retorno da 0.15.45: armaduras e outras peças apagadas acendem no Vibrant Visuals; forjado e magia nova voltam ao brilho antigo; luz do forte e do castelo com antes e depois para comparar |
+| 0.15.47 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
 
