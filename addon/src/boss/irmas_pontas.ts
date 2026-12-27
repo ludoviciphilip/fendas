@@ -11,7 +11,8 @@ export const IMPACTO: Record<Clipe, number> = { golpe1: 12, golpe2: 16, solta: 5
 export const PONTAS: Record<Forma, Record<Clipe, [number, number, number]>> = {
   maj: { golpe1: [0.62, 1.7, 0], golpe2: [0.81, 1.49, 0], solta: [0.95, 1.6, 0], area: [0.43, 1.23, 0.74] },
   triste: { golpe1: [0.78, 0.88, 0], golpe2: [1.04, 0.21, 0], solta: [1.17, 0.95, 0], area: [0, 1.7, 0.66] },
-  hag: { golpe1: [1.88, 1.21, 0], golpe2: [1.18, 0.67, 0], solta: [1.2, 1.14, 0], area: [0.83, 0.19, 0] },
+  // ponta dos dedos
+  hag: { golpe1: [2.14, 1.15, 0], golpe2: [1.35, 0.5, 0], solta: [1.33, 1.07, 0], area: [0.91, 0.18, 0] },
   brejo: { golpe1: [0.91, 0.48, 0], golpe2: [1.11, 0.38, 0], solta: [1.33, 1.7, 0], area: [0.94, 0.48, 0] },
 };
 /** formas cujo golpe de área sai das duas mãos, uma de cada lado */

@@ -10,6 +10,7 @@ Contrato do modelo (nome = irma_hag, irma_hag_brejo, irma_triste ou irma_majesto
   5 magia (laço), 6 solta (0,6 s, 0,25), 7 area (1,6 s, 1,1), 8 passo (0,6 s), 9 cansada (laço), 10 luto (2,0 s),
   11 cai (1,8 s).
 """
+import importlib.util
 import json
 
 from PIL import Image
@@ -120,6 +121,17 @@ def brasa():
     M.w(atlas, d)
 
 
+def rp_das_irmas(nome):
+    """materiais e render controllers de scripts/irmas_rp.py (o véu translúcido da Triste), por cima dos do provisório"""
+    if not importlib.util.find_spec("irmas_rp"):
+        return
+    import irmas_rp
+    arq = RP / "entity" / f"{nome}.entity.json"
+    d = json.loads(arq.read_text())
+    d["minecraft:client_entity"]["description"].update(irmas_rp.gera_rp(RP, nome))
+    M.w(arq, d)
+
+
 def main():
     M.clipe = clipe
     for semente, (nome, caixas, altura, largura) in enumerate((("irma_hag", HAG, 37, .8), ("irma_hag_brejo", BRUTA, 37, 1.2),
@@ -133,6 +145,7 @@ def main():
             "minecraft:type_family": {"family": ["monster", "mob", "fendas_inimigo", "fendas_boss", "fendas_irma"]},
             "minecraft:boss": {"hud_range": 40, "should_darken_sky": False},
         }, semente, largura)
+        rp_das_irmas(nome)
     brasa()
     print("irmãs: 4 entidades (visual provisório) e a brasa")
 
