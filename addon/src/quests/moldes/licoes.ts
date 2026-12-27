@@ -6,6 +6,8 @@ import { Player, Vector3 } from "@minecraft/server";
 import { Destino, FONTE } from "../../build/fontes";
 import { Molde, MISSOES, iniciar, registraMissao } from "../etapas";
 import { achar } from "./achar";
+import { ceuSolto } from "./ceu_solto";
+import { INICIO_NUVEM, nuvemFujona } from "./nuvem_fujona";
 import { SEM_LUGAR } from "./comum";
 import { decifrar } from "./decifrar";
 import { duelo } from "./duelo";
@@ -29,7 +31,11 @@ export const ANCORAS = {
   cupula: { dx: 19, dy: 52, dz: 18 },
   salao: { dx: 6, dy: 20, dz: 32 },
   galeria: { dx: 10, dy: 20, dz: 30 },
+  nuvem: INICIO_NUVEM,
+  ceu: { dx: 20, dy: 52, dz: 12 },
 } as const;
+/** pontos em que o desenho da lição tem lado certo */
+const FRENTE: Partial<Record<keyof typeof ANCORAS, { x: number; z: number }>> = { ceu: { x: 0, z: 1 } };
 export type Ancora = keyof typeof ANCORAS;
 export const ONDE = new Map<string, Ancora[]>();
 
@@ -80,6 +86,11 @@ aula("retroceder", ["observatorio", "patio"], "Três erros", "Desfaça como quem
 aula("apressar", ["galeria", "observatorio", "patio"], "As portas com pressa", "Elas abrem quando você corre por dentro. Não pare.", "Passou antes de elas pensarem.",
   travessiaNoAr({ modo: "portas", texto: "Apresse-se e atravesse as três grades antes que se fechem.", portas: [{ d: 4, w: -2 }, { d: 8, w: 2 }, { d: 12, w: -2 }], tempo: 45, intervalo: 30 }));
 
+aula("nuvem_estimacao", ["nuvem"], "A nuvem emburrada", "Choveu dentro da biblioteca e só num aluno. Ache a culpada e faça amizade. Sem correr!", "Ela é sua. Guarde os livros num lugar alto.",
+  nuvemFujona(), false);
+aula("constelacao", ["ceu", "cupula"], "Estrelas soltas", "Caíram do mapa e não voltam sozinhas. Repare em como piscam.", "O teto está no lugar. Por hoje.",
+  ceuSolto());
+
 // ---------------- Abadia ----------------
 aula("julgamento", ["claustro", "nave"], "Quem pisa", "Julgue só um. Antes, olhe para o chão.", "Julgou sem pressa. Bem.",
   duelo({ modo: "julgar", texto: "Só um dos visitantes pisa o chão. O juízo é para ele.", rodadas: 4 }));
@@ -119,7 +130,7 @@ export function comecaLicao(p: Player, id: string, casa?: { key: string; no: (a:
   for (const a of pontos) {
     const canto = a && casa ? casa.no(ANCORAS[a]) : undefined;
     const origem = canto ? { x: canto.x + 0.5, y: canto.y, z: canto.z + 0.5 } : undefined;
-    nao = iniciar(p, id, { lugar: casa ? `${casa.key}:${a ?? "aqui"}` : `teste:${id}`, origem, teste });
+    nao = iniciar(p, id, { lugar: casa ? `${casa.key}:${a ?? "aqui"}` : `teste:${id}`, origem, frente: a && casa ? FRENTE[a] : undefined, teste });
     // só vale procurar outro ponto quando o problema é o lugar
     if (nao !== SEM_LUGAR) return nao;
   }
