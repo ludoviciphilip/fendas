@@ -63,6 +63,52 @@ Três vezes em dez, lanças, espinhos ou varrida emendam em outro golpe: não h�
 **Fase 3 (até 30%): você aguenta a chuva?** Como antes: segundo ritual (um pulso por vez), chuva de lanças (brecha 40),
 correntes (30), lança dupla (40), lanças lentas em ritmo fixo (30), espinhos em linha (40), varrida (30) e véu (30).
 
+## As Três Irmãs, coven (0.15.42; `fendas:simirmas`, `simirmasgolpes`, `simirmasordens`)
+Carminda (a assustadora), Dalvina (a triste) e Belmira (a majestosa). Código: `boss/irmas.ts` (luta), `boss/irmas_golpes.ts`
+(golpes), `boss/irmas_falas.ts`; visual provisório em `scripts/gen_irmas.py`, que cede aos modelos do Blockbench.
+
+**Começo:** sem cultista de pé, agachar 3 s junto ao fogo verde. Vale na noite de ritual (lua cheia ou nova) ou com uma maçã
+dourada ou uma Brasa das Três na mão. Paga a oferenda, o fogo fica acordado até a vitória: tentar de novo não custa nada.
+Arena 31 x 31 trancada pela névoa. Sem ninguém de pé por 10 s, ou 3 min sem ninguém se ferir, elas somem e a próxima
+tentativa é com vida cheia. Depois de um reinício o que sobrou é varrido.
+
+**Ritmo:** com três vivas, uma principal ataca, outra apoia e a terceira observa na pedra (sofre 60% menos ali); trocam a
+cada 18 s. Golpes de irmãs diferentes nunca caem a menos de 1,5 s um do outro sozinho (0,8 s em grupo).
+
+**Vida (uma pessoa):** Carminda 120 (a mesma barra nas duas formas), Dalvina 80, Belmira 130, com a couraça de elite. Cada
+pessoa a mais soma 70% de vida e 50% de postura (2: x1,7; 3: x2,4; 5: x3,8; 6: x4,5). A última de pé entra com no máximo 60%
+da vida.
+
+Dano antes dos multiplicadores (faixa elite). Com ferro completo no Difícil, a conta dá uns 0,8 do número da tabela
+(estimativa, não medida no jogo).
+
+| Quem | Golpe | Aviso | Dano | Saída |
+|---|---|---|---|---|
+| Carminda | Braçada larga | 0,9 s | 10 | Recuar, costas, esquivar |
+| Carminda | Golpe torto, segurado no alto | 1,7 s | 12 | Sair da linha, esquivar |
+| Carminda | Caldo do brejo, deixa poça | 1,3 s | 6, depois 2 por segundo | Sair do lugar |
+| Do brejo | Patada | 0,9 s | 12 | Recuar, costas, esquivar |
+| Do brejo | Pancada no chão, depois cansa | 1,2 s | 14 | Pular, sair de 5 blocos |
+| Do brejo | Três garrafas | 0,9 s cada | 7 e poça | Continuar andando |
+| Dalvina | Golpe de lanterna (perto) | 0,9 s | 7 | Recuar, esquivar |
+| Dalvina | Lamento em anel | 1,1 s até sair | 8 | Pular ou esquivar quando chega |
+| Dalvina | Luzes perdidas, lentas | 1,1 s | 7 | Andar, ou esquivar através |
+| Dalvina | Chuva que apaga | 1,5 s | fraqueza, lentidão e 1 por segundo | Sair da chuva |
+| Dalvina | Véu: as outras sofrem metade por 8 s | 1,4 s | | Acertá-la desfaz |
+| Belmira | Fogo em cruz, depois na diagonal | 1,6 s e 1,3 s | 12 | Ficar entre as linhas |
+| Belmira | Galhada sob os pés, três vezes | 1,2 s cada | 7 | Não parar |
+| Belmira | Julgamento | 1,5 s | 14 | Sair da marca |
+| Belmira | Golpe de cetro | 0,9 s | 10 | Recuar, esquivar |
+| Qualquer | Raio contra quem voa | 1,4 s | 10 | Mudar de rumo, esquivar |
+
+Quando uma cai, as outras ganham o golpe marcante dela (Carminda: braçada; Dalvina: lamento; Belmira: galhada). A ordem das
+duas primeiras quedas e quem fica decidem as falas do fim (seis finais). A última, aos 25%, tenta um ritual no fogo: de duas
+a quatro velas em volta (dois golpes cada). Quebrando todas em 20 s ela cansa por 6 s; senão vem uma onda do fogo (14, pular
+ou esquivar) e ela recupera 12%.
+
+**Prêmio, por pessoa e por vitória:** uma Brasa das Três, Penas, diamantes, esmeraldas, experiência e, na primeira vez, o que o
+registro (`build/fontes.ts`) reserva a elas.
+
 ## Próximos (aprovados pelo Luis em 2026-12-23: "Li e adorei TUDO!!!")
 | Chefe | Ideia central | Fase que muda tudo |
 |---|---|---|

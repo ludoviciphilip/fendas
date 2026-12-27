@@ -457,7 +457,7 @@ Abadia e nascem em pântano, floresta escura, floresta e taiga. Dentro é seguro
 - Código: `art/vilas/casas_bruxa.py` (casas), `art/blockbench/build_bruxas.py` (moradoras), `world/casas_bruxa*.ts`, `quests/bruxas.ts`,
   `world/luz.ts` (luz por partícula, a mesma da Abadia), `scripts/gen_bruxas.py` e `scripts/gen_casas_luz.py`.
 
-## Coven das Três Pedras (arena pronta; as Três Irmãs ainda não estão no jogo)
+## Coven das Três Pedras
 - **Desenho:** `docs/concept/magia_mundo/coven_1_1.webp`. Gerador `art/vilas/coven.py`, regras `addon/src/world/coven*.ts`,
   fogo e luz `addon/scripts/gen_coven.py`.
 - **Onde:** floresta escura, pântano, floresta e taiga. Mais raro que uma casa de bruxa, mais comum que a Academia.
@@ -466,7 +466,8 @@ Abadia e nascem em pântano, floresta escura, floresta e taiga. Dentro é seguro
 - **Baú** na base da pedra do fundo: não quebra, só abre com o coven limpo, uma parte por jogador.
 - **Noite de ritual:** na lua cheia e na lua nova, de noite. O fogo cresce, a névoa engrossa e as velas das pedras acendem.
   Só visual e som; nada é gravado.
-- **Para as chefes:** `coven_dados.ts` guarda o centro, o ponto de cada irmã (um à frente de cada pedra, na ordem
+- **Chefes:** as Três Irmãs (0.15.42), em `docs/CHEFES.md`.
+- **Pontos da arena:** `coven_dados.ts` guarda o centro, o ponto de cada irmã (um à frente de cada pedra, na ordem
   fundo, esquerda, direita), o alto de cada pedra e a arena livre de 31x31. O fogo não tem colisão nem causa dano.
 - **Luz:** própria, por partículas (`world/luz.ts`): fogo, chão, face das três pedras e duas fontes âmbar.
   Um facho de luar sobre a pedra do centro em noite comum. No máximo 20 partículas vivas por jogador.

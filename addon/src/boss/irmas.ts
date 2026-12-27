@@ -36,6 +36,7 @@ export const REGRAS = {
   folgaSo: 30,
   folga: 16,
   vidaPorPessoa: 0.7,
+  posturaPorPessoa: 0.5,
   brejoEm: 0.5,
   ritualEm: 0.25,
   ultimaNoMaximo: 0.6,
@@ -46,6 +47,12 @@ export const REGRAS = {
   cura: 0.12,
 };
 export const vidaPara = (n: number) => 1 + REGRAS.vidaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
+const posturaPara = (n: number) => 1 + REGRAS.posturaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
+/** passa vida e postura de um tamanho de grupo para outro; a fração da barra não muda */
+function ajusta(e: Entity, de: number, para: number) {
+  e.setDynamicProperty("fendas:hpmul", (Number(e.getDynamicProperty("fendas:hpmul") ?? 1) * vidaPara(para)) / vidaPara(de));
+  e.setDynamicProperty("fendas:postmax", (Number(e.getDynamicProperty("fendas:postmax") ?? 200) * posturaPara(para)) / posturaPara(de));
+}
 const TIPO: Record<Qual, string> = { hag: "irma_hag", triste: "irma_triste", maj: "irma_majestosa" };
 const ORDEM: Qual[] = ["hag", "triste", "maj"];
 /** distância que cada uma gosta de manter do alvo */
@@ -125,8 +132,7 @@ function nasce(L: Luta, q: Qual, onde: Vector3, brejo = false): Entity | undefin
   if (!e) return undefined;
   e.addTag(TAG_IRMA);
   e.addTag("fendas_inimigo");
-  const hp = Number(e.getDynamicProperty("fendas:hpmul") ?? 1);
-  e.setDynamicProperty("fendas:hpmul", hp * vidaPara(L.grupo));
+  ajusta(e, 1, L.grupo);
   return e;
 }
 
@@ -591,7 +597,7 @@ function passo(L: Luta) {
   if (L.gente.length > L.grupo && L.grupo < 6) {
     // quem chega depois também conta; a fração da barra não pula
     const n = Math.min(6, L.gente.length);
-    for (const I of vivas(L)) if (I.e.isValid) I.e.setDynamicProperty("fendas:hpmul", (Number(I.e.getDynamicProperty("fendas:hpmul")) * vidaPara(n)) / vidaPara(L.grupo));
+    for (const I of vivas(L)) if (I.e.isValid) ajusta(I.e, L.grupo, n);
     L.grupo = n;
     anota("grupo", n);
   }
