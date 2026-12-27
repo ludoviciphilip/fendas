@@ -397,44 +397,86 @@ def toco():
     cz = 17
     piso = NA + 3
 
-    def raio(y, a):
+    def raio_de_dentro(y, a):
+        """o miolo (e tudo o que há nele) não muda com o desenho de fora"""
         h = y - NA
         r = 7.2 if h < 3 else 6.8 if h < 9 else 6.4
-        return r + math.sin(a * 7 + 1) * .35 + math.sin(a * 13) * .2
+        return r + math.sin(a * 7 + 1) * .35 + math.sin(a * 13) * .2 - 1.7
+
+    def raio_de_fora(y, a):
+        """abre aos poucos do meio até o chão, com nervuras que mudam a cada poucos blocos de altura"""
+        h = y - NA
+        g = math.degrees(a) % 360
+        frente = .25 if g > 320 or g < 40 else 1.0          # na frente fica a escada
+        abre = 2.7 * max(0.0, 1 - h / 11) ** 1.6 * frente
+        nervura = (ruido(g, 1, 17, 11) - .5) * 1.9 + (ruido(g, y * 7, 24, 12) - .5) * 1.1
+        lobo = max(0.0, math.cos(a * 7 + .6)) * 1.0 * max(0.0, 1 - h / 7) * frente
+        copa = .9 * max(0.0, min(1.0, (h - 17) / 6))        # a coroa abre um pouco no alto
+        return max(raio_de_dentro(y, a) + 1.3, 6.1 + abre + nervura + lobo + copa)
+
+    # topo quebrado: borda serrilhada e seis lascas (ângulo, altura, meia largura)
+    lascas = ((52, 4, 14), (105, 8.5, 19), (158, 3, 13), (208, 10.5, 24), (262, 4.5, 14), (312, 7, 17))
 
     def altura(a):
-        """contorno quebrado: serra com duas lascas altas"""
         g = math.degrees(a) % 360
-        base = 18.5 + 3.2 * ruido(g, 3, 23, 5) + 2.6 * ruido(g, 9, 9, 6)
-        if 205 < g < 232:           # lasca alta (direita-fundo da imagem)
-            base += 5.5
-        if 120 < g < 150:
-            base += 3.5
-        if 330 < g or g < 30:       # boca da frente mais baixa
-            base -= 6.5
-        return NA + int(round(base))
-
-    def lasca(x, z):                                        # cada coluna acaba numa altura: madeira rachada
-        return (-3, 0, 2, -1, 1, -4, 0)[(x * 5 + z * 3 + x * z) % 7]
+        base = 17.0 + 2.2 * ruido(g, 3, 19, 5)
+        ponta = max(h * max(0.0, 1 - abs((g - q + 180) % 360 - 180) / w) ** .8 for q, h, w in lascas)
+        if g > 325 or g < 35:       # boca da frente mais baixa
+            base -= 3.5
+        return min(H - 1, NA + int(round(base + ponta)))
 
     for x in range(W):
         for z in range(D):
             dx, dz = x - C, z - cz
             r = math.hypot(dx, dz)
             a = math.atan2(dx, -dz)
+            topo = altura(a) + (0, 1, -1, 0, 1, -2, 0)[(x * 5 + z * 3 + x * z) % 7]
             for y in range(NA + 1, H):
-                R = raio(y, a)
-                if r > R:
+                dentro = r <= raio_de_dentro(y, a)
+                if not dentro and r > raio_de_fora(y, a):
                     continue
-                casca = r > R - 1.7
                 if y <= piso:
-                    c.set(x, y, z, ({"spruce_planks": 70, "dark_oak_planks": 30} if y == piso and not casca else CASCA if casca else "dirt"))
-                elif casca and y <= altura(a) + lasca(x, z):
-                    c.set(x, y, z, CASCA)
-                elif not casca and y < piso + 6:
+                    c.set(x, y, z, ({"spruce_planks": 70, "dark_oak_planks": 30} if y == piso else "dirt") if dentro else "dark_oak_wood")
+                elif not dentro:
+                    if y <= topo:
+                        c.set(x, y, z, "dark_oak_wood")
+                elif y < piso + 6:
                     c.set(x, y, z, "air")
-                elif not casca and y == piso + 6:
+                elif y == piso + 6:
                     c.set(x, y, z, {"spruce_planks": 80, "stripped_spruce_log": 20})
+
+    # nove raízes: nascem a uns 9 blocos, descem em curva e afinam; as de arco deixam vão embaixo
+    def raiz(g, alto, alcance, arco, giro):
+        def pt(r, h, gi=0.0):
+            b = math.radians(g + gi)
+            x, z = C + math.sin(b) * r, cz - math.cos(b) * r
+            return (min(W - 2.0, max(1.0, x)), NA + h, min(D - 2.0, max(1.0, z)))
+        meio_h = alto * .72 if arco else alto * .42
+        pts = [pt(5.6, alto), pt(8.4, alto - 1.2, giro * .3), pt(10.8, meio_h, giro), pt(alcance - .6, meio_h * .4, giro * .6), pt(alcance, .5, -giro * .2)]
+        c.galho(pts, 1.8, .4, "dark_oak_wood")
+
+    for g, alto, alcance, arco, giro in ((84, 10.5, 14.0, True, 8), (132, 8, 13.4, False, -10), (180, 9.5, 12.8, True, 6),
+                                         (228, 8, 13.6, False, 10), (274, 11, 14.0, True, -8), (318, 7, 13.0, False, 9),
+                                         (44, 7.5, 13.4, False, -9)):
+        raiz(g, alto, alcance, arco, giro)
+    # as duas da frente abraçam a escada
+    for lado in (-1, 1):
+        x0 = C - .5 + lado * 4.2
+        c.galho([(C + lado * 4.5, NA + 9, cz - 5), (x0 + lado * .6, NA + 7.5, 9), (x0 - lado * .2, NA + 4.5, 7), (x0 + lado * .9, NA + 2.2, 5), (x0 + lado * 2.4, NA + .8, 2.5)], 1.7, .4, "dark_oak_wood")
+
+    # casca: veios a prumo em três tons, musgo embaixo
+    for (x, y, z), (n, st) in list(c.g.b.items()):
+        if n != "minecraft:dark_oak_wood":
+            continue
+        g = math.degrees(math.atan2(x - C, -(z - cz))) % 360
+        v = ruido(g, 2, 8, 8)
+        b = "spruce_wood" if v < .4 else "dark_oak_wood" if v < .7 else "stripped_dark_oak_wood"
+        h = y - NA
+        baixo = c.vazio(x, y - 1, z) and h > 0
+        if (h <= 3 and ruido(x * 3 + y, z * 3 + y, 4.0, 13) > .62) or (baixo and h < 8 and (x + z) % 3 != 0):
+            b = "moss_block" if (x * 7 + z + y) % 3 else "muddy_mangrove_roots"
+        c.set(x, y, z, b)
+
     # fachada de madeira na frente, com as janelas em três alturas
     zf = cz - 7
     for x in range(12, 19):
@@ -453,48 +495,46 @@ def toco():
     c.porta(14, piso + 1, zf)
     c.set(14, piso + 3, zf, "dark_oak_planks")
     c.lanterna(13, piso + 3, zf - 1)
-    # janelas na casca
-    for a, y in ((68, piso + 3), (-72, piso + 4), (-40, piso + 9), (100, piso + 2), (180, piso + 3)):
+    # janelas na casca, na face de fora do tronco
+    for a, y in ((68, piso + 3), (-72, piso + 4), (-40, piso + 9), (105, piso + 3), (180, piso + 3)):
         ar = math.radians(a)
-        R = raio(y, ar)
         for k in (0, 1):
-            x, z = int(round(C + math.sin(ar) * (R - .6))), int(round(cz - math.cos(ar) * (R - .6)))
+            R = raio_de_fora(y + k, ar)
+            x, z = int(round(C + math.sin(ar) * (R - .5))), int(round(cz - math.cos(ar) * (R - .5)))
             c.set(x, y + k, z, "shroomlight")
-    # raízes grossas descendo em volta (a frente fica para a escada)
-    for i, (g, alt, alc, gr) in enumerate(((52, 8, 13.0, 1.6), (88, 9.5, 13.6, 1.9), (128, 6.5, 12.0, 1.5), (168, 5.5, 10.8, 1.4),
-                                           (214, 7, 11.6, 1.6), (258, 10, 13.6, 1.9), (296, 7.5, 13.0, 1.7), (326, 4.5, 11.0, 1.3))):
-        a = math.radians(g)
-        def p(r, y, giro=0.0):
-            b = a + math.radians(giro)
-            return (C + math.sin(b) * r, NA + y, cz - math.cos(b) * r)
-        bloco = MUSGO if i % 2 else CASCA
-        c.galho([p(6.4, alt), p(9.2, alt, 4), p(10.8, alt * .4, -5), p(alc - .4, 1.6, 3), p(alc, .6, 7)], gr * .85, .5, bloco)
-    for _ in range(40):                                    # musgo por cima das raízes
+            for passo in (1, 2, 3):     # nada de raiz na frente da janela
+                q = (int(round(C + math.sin(ar) * (R - .5 + passo))), int(round(cz - math.cos(ar) * (R - .5 + passo))))
+                if q != (x, z):
+                    c.set(q[0], y + k, q[1], "air")
+    # escada larga e gasta: três lanços com patamar, três blocos livres
+    gasto = {"mossy_cobblestone": 60, "moss_block": 25, "cobblestone": 15}
+    degrau = ("mossy_cobblestone_stairs", "mossy_cobblestone_stairs", "stone_stairs", "mossy_cobblestone_stairs", "spruce_stairs")
+    perfil = {3: (0, False), 4: (1, True), 5: (1, False), 6: (2, True), 7: (2, False), 8: (3, True), 9: (3, False)}
+    for z, (h, sobe) in perfil.items():
+        larga = 2 if z <= 5 else 1
+        for x in range(14 - larga, 15 + larga):
+            beira = abs(x - 14) == 2
+            for y in range(NA + 1, NA + 6 if z == zf - 1 else H):     # junto da porta ficam a lanterna e o beiral
+                c.set(x, y, z, "air")
+            if not h:
+                continue
+            c.fill(x, NA + 1, z, x, NA + h - (1 if sobe else 0), z, gasto) if h - (1 if sobe else 0) > 0 else None
+            if sobe:
+                c.stair(x, NA + h, z, degrau[(x * 3 + z) % len(degrau)], "s")
+            elif beira:
+                c.set(x, NA + h + 1, z, "moss_carpet")
+    c.set(14, NA + 3, zf - 1, "mossy_cobblestone")
+    for x, z in ((11, 4), (17, 4)):
+        for y in range(NA + 1, NA + 3):
+            c.set(x, y, z, "dark_oak_fence")
+        c.lanterna(x, NA + 3, z, pendurada=False)
+    for _ in range(60):                                    # musgo por cima das raízes
         x, z = c.r.randrange(W), c.r.randrange(D)
-        for y in range(NA + 12, NA, -1):
+        for y in range(NA + 11, NA, -1):
             if not c.vazio(x, y, z):
-                if math.hypot(x - C, z - cz) > 8 and c.get(x, y, z) in ("dark_oak_wood", "spruce_wood") and c.vazio(x, y + 1, z):
+                if math.hypot(x - C, z - cz) > 8 and c.get(x, y, z).endswith("_wood") and c.vazio(x, y + 1, z) and not (12 <= x <= 16 and z < zf):
                     c.set(x, y + 1, z, "moss_carpet")
                 break
-    # escada larga entre as raízes: três lanços com patamar
-    pedra = {"mossy_cobblestone": 45, "cobblestone": 30, "cobbled_deepslate": 25}
-    for x in range(11, 19):
-        for z in range(3, zf):
-            h = 0 if z < 5 else 1 if z == 5 else 2 if z in (6, 7) else 3
-            for y in range(NA + 1, NA + 6):
-                c.set(x, y, z, "air")
-            if h:
-                c.fill(x, NA + 1, z, x, NA + h, z, pedra)
-    for x in range(11, 19):
-        c.stair(x, NA + 1, 5, "mossy_cobblestone_stairs", "s")
-        c.stair(x, NA + 2, 6, "stone_stairs", "s")
-        c.stair(x, NA + 3, 8, "mossy_cobblestone_stairs", "s")
-    for z, h in ((5, 1), (7, 2), (9, 3)):
-        for x in (10, 19):
-            c.fill(x, NA + 1, z, x, NA + h, z, "dark_oak_wood")
-            c.set(x, NA + h + 1, z, "dark_oak_fence")
-    c.lanterna(10, NA + 3, 5, pendurada=False)
-    c.lanterna(19, NA + 5, 9, pendurada=False)
     # interior
     y = piso + 1
     caldeirao(c, 17, piso, 19)
@@ -511,11 +551,10 @@ def toco():
     c.lanterna(14, piso + 5, 20)
     c.fill(14, y, 15, 16, y, 17, "green_carpet")
     # fora
-    caminho(c, [(15, 0), (14, 2), (14, 4)])
-    canteiro(c, 6, 4, 4, 3)
+    caminho(c, [(14, 0), (14, 2), (14, 3)])
+    canteiro(c, 3, 5, 3, 3)
     cerca(c, 16, 344, 13.6)
-    arvore_morta(c, 25, 6, 11, 1)
-    mato(c, 50, [(15, 5, 4)])
+    mato(c, 50, [(14, 5, 4)])
     c.m.update(entrada=(14, NA + 1, 2), porta=(14, piso + 1, zf), moradora=(16, piso + 1, 19), caldeirao=(17, piso + 1, 19),
                dentro=(10, piso + 1, zf + 1, 20, piso + 5, cz + 5), fumaca=(15, NA + 22, cz), nevoa=(15, NA + 1, 4))
     return c
@@ -784,8 +823,18 @@ def luzes_de(nome, c):
         L = [[0, 18, NA + 1.03, 9.2, 1.6, 2.2, .5], [0, 12.5, NA + 1.03, 8.0, 1.4, 1.8, .35],
              [0, 8.4, NA + 1.03, 14, 1.8, 1.4, .4], [0, 22.6, NA + 1.03, 14, 1.8, 1.4, .4], brasa]
     elif nome == "toco":
-        L = [[0, 14.5, NA + 4.03, 9.0, 1.6, 1.0, .35], [0, 24.3, NA + 1.03, 14.0, 1.7, 1.5, .4],
-             [0, 5.7, NA + 1.03, 14.4, 1.7, 1.5, .4], [0, 8.6, NA + 1.03, 10.2, 1.5, 1.5, .4], brasa]
+        L = [[0, 14.5, NA + 4.03, 9.3, 1.3, .8, .35]]
+        # na direção de cada janela, o primeiro chão livre depois do tronco e das raízes
+        for ang in (68, -72, -40):
+            ar = math.radians(ang)
+            for passo in range(14, 33):
+                x = 15 + math.sin(ar) * passo / 2
+                z = 17 - math.cos(ar) * passo / 2
+                cel = [(int(x + i), int(z + j)) for i in (-.7, .7) for j in (-.7, .7)]
+                if all(c.get(u, NA, w) not in (None, "air") and all(c.get(u, y, w) in (None, "air", "short_grass", "fern", "deadbush", "moss_carpet") for y in (NA + 1, NA + 2)) for u, w in cel):
+                    L.append([0, x, NA + 1.1, z, 1.3, 1.3, .4])
+                    break
+        L.append(brasa)
     else:
         L = [[0, 11.5, NA + 9.03, 12.6, 1.2, 1.3, .4], [0, 18.5, NA + 9.03, 12.6, 1.0, 1.3, .4], brasa]
         for x, z in ((6, 9), (24, 9), (6, 16), (24, 14)):
