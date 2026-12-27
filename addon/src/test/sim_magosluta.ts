@@ -126,8 +126,8 @@ async function run() {
         const e = await novo("mago_brasa", 8.5);
         cura();
         let n = 0;
-        for (; n < 12 && barreiraDe(e) > 0; n++) await bate(e);
-        check("barreira quebra com golpes e abre a janela", barreiraDe(e) <= 0 && Number(e.getProperty("fendas:estado")) === EST.quebra && couracaDe(e) === 0, `${n} golpes, couraça ${couracaDe(e)}`);
+        for (; n < 12 && barreiraDe(e) > 0; n++) await bate(e, 7);
+        check("barreira quebra com golpes e abre a janela", n >= 2 && n <= 8 && barreiraDe(e) <= 0 && Number(e.getProperty("fendas:estado")) === EST.quebra && couracaDe(e) === 0, `${n} golpes, couraça ${couracaDe(e)}`);
         const antes = hp(), x0 = e.location.x;
         let avisou = false, andou = 0;
         for (let t = 0; t < 130; t += 2) {
@@ -209,6 +209,62 @@ async function run() {
         await espera(10);
         check("sem luta dos jogadores não há saque", penas(p) === antes2, `${penas(p) - antes2}`);
         (amigo as unknown as { disconnect(): void }).disconnect();
+      }
+
+      // ---- queda: o clipe inteiro, sem golpe nem saque a mais ----
+      {
+        await poe(0.5);
+        const e = await novo("mago_geada", 3.5);
+        semBarreira(e);
+        await espera(4);
+        for (let n = 0; n < 60 && e.isValid && !magosTeste.morrendo.has(e.id); n++) cura(), await bate(e);
+        const antes = penas(p);
+        const caindo = e.isValid && Number(e.getProperty("fendas:estado")) === EST.morre;
+        dealDamage(e, 500, p, "entityAttack");
+        await espera(4);
+        check("golpe final: cai no clipe e não leva mais golpe", caindo && e.isValid && vida(e) > 0, `estado ${caindo}`);
+        await espera(40);
+        check("depois de cair, some, sem saque em dobro", !e.isValid && penas(p) === antes && antes > 0, `${penas(p) - antes}`);
+        const r = await novo("mago_brasa", 3.5);
+        r.setDynamicProperty("fendas:morrendo", true); // como um reinício no meio da queda
+        magosTeste.morrendo.delete(r.id);
+        await espera(6);
+        check("reinício no meio da queda: o corpo não fica", !r.isValid);
+      }
+
+      // ---- passo curto ----
+      {
+        await poe(0.5);
+        const e = await novo("mago_brasa", 3.5);
+        const x0 = e.location.x;
+        estadoDe(e).passoEm = 0;
+        let cedo = -1;
+        for (let t = 0; t < 30 && estadoDe(e).fase !== "passo"; t += 2) await espera(2);
+        cedo = e.location.x - x0;
+        for (let t = 0; t < 30 && estadoDe(e).fase === "passo"; t += 2) await espera(2);
+        quieto(e);
+        check("passo curto: recua só durante o salto do clipe", cedo < 0.1 && e.location.x - x0 >= 3, `antes ${cedo.toFixed(1)}, total ${(e.location.x - x0).toFixed(1)}`);
+        await some(e);
+      }
+
+      // ---- passagem de 2 blocos de altura ----
+      for (const tipo of MAGOS) {
+        const caixa = (x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, id: string) =>
+          dim.fillBlocks(new BlockVolume({ x: o.x + x1, y: y1, z: o.z + z1 }, { x: o.x + x2, y: y2, z: o.z + z2 }), id);
+        // corredor de 2 x 2 entre o mago e o boneco
+        caixa(13, 200, -2, 16, 202, -2, "minecraft:stone");
+        caixa(13, 200, 1, 16, 202, 1, "minecraft:stone");
+        caixa(13, 202, -1, 16, 202, 0, "minecraft:stone");
+        await poe(0.5, 0);
+        const e = await novo(tipo, 18.5, 0);
+        const s = estadoDe(e);
+        for (let t = 0; t < 120 && e.location.x > o.x + 12.9; t += 2) {
+          s.prox = system.currentTick + 100000;
+          await espera(2);
+        }
+        check(`${tipo}: atravessa passagem de 2 blocos`, e.location.x <= o.x + 12.9, `parou em ${(e.location.x - o.x).toFixed(1)}`);
+        await some(e);
+        caixa(13, 200, -2, 16, 202, 1, "minecraft:air");
       }
 
       // ---- os rivais se enfrentam ----

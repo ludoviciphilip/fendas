@@ -48,7 +48,11 @@ export const DO_MAGO: Record<Mago, Golpe[]> = { mago_brasa: ["leque", "bola", "c
 export const DANO = { leque: 6, bola: 10, chao: 9, investida: 9, lancas: 5, sopro: 2, muro: 3, estouro: 8 };
 const COR: Record<Mago, RGBA> = { mago_brasa: COL.fogo, mago_geada: COL.gelo };
 const AGGRO = 22;
-const BARREIRA = 0.2; // fração da vida
+const BARREIRA = 0.12; // fração da vida: cai com uns seis golpes de ferro
+/** ponta do cajado nos clipes do modelo: blocos à frente e altura ("solta" aos 0,2 s; "area" aos 0,8 s) */
+const PONTA_SOLTA: [number, number] = [1.9, 1.3];
+const PONTA_AREA: Record<Mago, [number, number]> = { mago_brasa: [0.9, 2.1], mago_geada: [1.0, 2.2] };
+const QUEDA = 24; // o clipe "morre" dura 1,2 s
 const BARREIRA_VOLTA_MS = 16_000;
 const TONTO = 60;
 const PASSO_RECARGA = 280;
@@ -71,6 +75,8 @@ export interface Estado {
 const estados = new Map<string, Estado>();
 const barreiras = new Map<string, number>();
 const partes = new Map<string, number>();
+/** caindo (clipe "morre"): não anda, não golpeia, não leva mais golpe */
+const morrendo = new Set<string>();
 
 /** golpe que já saiu e ainda está no mundo (só em memória) */
 export interface Perigo {
@@ -201,7 +207,7 @@ function jogadorPerto(e: Entity, r: number): Player | undefined {
 }
 function rival(e: Entity, r: number): Entity | undefined {
   const outro = tipoDe(e) === "mago_brasa" ? "fendas:mago_geada" : "fendas:mago_brasa";
-  return e.dimension.getEntities({ type: outro, location: e.location, maxDistance: r }).find((x) => living(x));
+  return e.dimension.getEntities({ type: outro, location: e.location, maxDistance: r }).find((x) => living(x) && !morrendo.has(x.id));
 }
 /** quem está em cima dele vem primeiro; senão o mago rival; senão o jogador à vista */
 const alvoDe = (e: Entity): Entity | undefined => (jogadorPerto(e, 10) as Entity | undefined) ?? rival(e, 20) ?? (jogadorPerto(e, AGGRO) as Entity | undefined);
@@ -227,9 +233,16 @@ function apagaSinal(s: Estado) {
   } catch {}
   s.sinal = undefined;
 }
-function mao(e: Entity, d: Vector3): Vector3 {
-  return { x: e.location.x + d.x * 0.6, y: e.location.y + 1.9, z: e.location.z + d.z * 0.6 };
+function ponta(e: Entity, d: Vector3, [frente, alto]: [number, number]): Vector3 {
+  return { x: e.location.x + d.x * frente, y: e.location.y + alto, z: e.location.z + d.z * frente };
 }
+const mao = (e: Entity, d: Vector3) => ponta(e, d, [0.6, 1.9]);
+
+const aviso = (p: Player, texto: string) => {
+  try {
+    p.onScreenDisplay.setActionBar(texto);
+  } catch {}
+};
 
 // ---------------- conjurar, interromper, quebrar ----------------
 export function conjura(e: Entity, golpe: Golpe, alvo: Entity): void {
@@ -246,7 +259,7 @@ export function conjura(e: Entity, golpe: Golpe, alvo: Entity): void {
   s.recargas[golpe] = now() + d.recarga;
   vira(e, s.dir);
   apagaSinal(s);
-  s.sinal = juntaSinal(e.dimension, mao(e, s.dir), s.dir, tipo === "mago_brasa" ? "fogo" : "gelo");
+  s.sinal = juntaSinal(e.dimension, d.conjura ? mao(e, s.dir) : ponta(e, s.dir, PONTA_AREA[tipo]), s.dir, tipo === "mago_brasa" ? "fogo" : "gelo");
   poe(e, d.conjura ? EST.conjura : EST.area);
   sound(e.dimension, tipo === "mago_brasa" ? "mob.blaze.breathe" : "mob.evocation_illager.prepare_attack", e.location, 1, golpe === "bola" || golpe === "muro" ? 0.7 : 1.2);
   if (golpe === "estouro") aro(e.dimension, e.location, 4.5, COR[tipo], 24);
@@ -271,6 +284,7 @@ function quebra(e: Entity) {
   e.setDynamicProperty("fendas:couraca", 0);
   e.setDynamicProperty("fendas:barreira_volta", Date.now() + BARREIRA_VOLTA_MS);
   poe(e, EST.quebra);
+  for (const p of playersNear(e.dimension, e.location, 24)) aviso(p, "§eA barreira quebrou! Agora!");
   const c = { ...e.location, y: e.location.y + 1.2 };
   fx(e.dimension, "fendas:shards", c, { color: COR[tipoDe(e)!], count: 22, speed: 5, size: 0.14 });
   sound(e.dimension, "random.glass", c, 1, 0.7);
@@ -301,8 +315,9 @@ function fere(v: Entity, dano: number, e: Entity): boolean {
   return dealDamage(v, dano, e, "projectile");
 }
 function tiro(e: Entity, alvo: Entity | undefined, dir: Vector3, dano: number, vel: number, raio: number, explode: number, s: Estado) {
-  const origem = mao(e, dir);
-  origem.y -= 0.5;
+  const perto = alvo ? distXZ(alvo.location, e.location) - 0.9 : PONTA_SOLTA[0];
+  let origem = ponta(e, dir, [Math.max(0.3, Math.min(PONTA_SOLTA[0], perto)), PONTA_SOLTA[1]]);
+  if (livre(e.dimension, origem.x, origem.y, origem.z) === false) origem = ponta(e, dir, [0.3, PONTA_SOLTA[1]]);
   const dy = alvo ? alvo.location.y + 0.9 - origem.y : 0;
   const d = alvo ? Math.max(1, distXZ(alvo.location, origem)) : 8;
   const atingidos = s.atingidos;
@@ -340,6 +355,15 @@ function solta(e: Entity, s: Estado) {
   const t = alvo && living(alvo) && alvo.dimension.id === e.dimension.id ? alvo : undefined;
   const g = s.golpe!;
   apagaSinal(s);
+  const tipo = tipoDe(e)!;
+  if (GOLPES[g].conjura) fx(e.dimension, "fendas:burst", ponta(e, s.dir, PONTA_SOLTA), { color: COR[tipo], count: 10, speed: 2.5, size: 0.12 });
+  else {
+    // o clarão na ponta do cajado e a base dele batendo no chão
+    const alto = ponta(e, s.dir, PONTA_AREA[tipo]);
+    fx(e.dimension, "fendas:burst", alto, { color: COR[tipo], count: 14, speed: 3, size: 0.14 });
+    aro(e.dimension, { ...alto, y: e.location.y }, 0.6, COR[tipo], 12);
+    sound(e.dimension, "random.anvil_land", e.location, 0.5, 0.6);
+  }
   if (g === "leque") {
     for (const i of [-2, -1, 0, 1, 2]) tiro(e, t, gira(s.dir, i * 0.28), DANO.leque, 0.7, 0.4, 0, s);
     sound(e.dimension, "mob.ghast.fireball", e.location, 1, 1.2);
@@ -356,7 +380,6 @@ function solta(e: Entity, s: Estado) {
     s.fase = "sopro";
     s.ate = now() + 30;
     perigo(e, "sopro", e.location, { dir: { ...s.dir }, quando: now() + 30 });
-    poe(e, EST.conjura);
     sound(e.dimension, "mob.enderdragon.flap", e.location, 1, 0.6);
   } else if (g === "muro") {
     const d = t ? distXZ(t.location, e.location) : 8;
@@ -450,10 +473,10 @@ function anda1Perigo(q: Perigo, e: Entity): boolean {
     for (const v of vitimas(dim, q.pos, 3.5, e)) if (noMuro(q, v.location) < 0.7) toca(v, DANO.muro, 20, 3, 40);
     return true;
   }
-  const boca = { x: q.pos.x, y: q.pos.y + 1.4, z: q.pos.z };
+  const boca = { x: q.pos.x, y: q.pos.y + PONTA_SOLTA[1], z: q.pos.z };
   for (let i = 0; i < 5; i++) {
     const d = gira(q.dir, (Math.random() - 0.5) * 1.05);
-    const r = 1 + Math.random() * 5.5;
+    const r = PONTA_SOLTA[0] + Math.random() * (6.5 - PONTA_SOLTA[0]);
     fx(dim, "fendas:mist", { x: boca.x + d.x * r, y: boca.y - r * 0.12, z: boca.z + d.z * r }, { color: [0.8, 0.95, 1, 0.55], count: 1, speed: 0.4, size: 0.45 });
   }
   for (const v of vitimas(dim, q.pos, 7, e)) {
@@ -518,13 +541,15 @@ function passo(e: Entity, tipo: Mago) {
       poe(e, EST.idle);
       return;
     }
-    case "passo":
-      anda(e, s.dir, 0.9, { x: -s.dir.x, y: 0, z: -s.dir.z });
+    case "passo": {
+      const passados = t - (s.ate - 10);
+      if (passados >= 2 && passados <= 7) for (let i = 0; i < 3; i++) if (!anda(e, s.dir, 0.5, { x: -s.dir.x, y: 0, z: -s.dir.z })) break;
       if (t < s.ate) return;
       s.fase = "livre";
       s.prox = Math.max(s.prox, t + 10);
       poe(e, EST.idle);
       return;
+    }
     case "recupera":
       if (t >= s.ate) (s.fase = "livre"), (s.prox = t + 10);
       return;
@@ -552,6 +577,7 @@ function passo(e: Entity, tipo: Mago) {
       return;
     }
     case "sopro":
+      if (t >= s.ate - 24) poe(e, EST.conjura); // o clipe "solta" termina antes de o cajado voltar a subir
       if (t >= s.ate) desfaz(e, s, rand.int(30, 50));
       return;
   }
@@ -603,6 +629,12 @@ function anda2() {
       for (const e of dim.getEntities({ type: `fendas:${tipo}` })) {
         if (!living(e)) continue;
         vistos.add(e.id);
+        if (morrendo.has(e.id)) continue;
+        // o mundo reiniciou (ou a área saiu) no meio da queda: o prêmio já foi dado, o corpo só sai
+        if (e.getDynamicProperty("fendas:morrendo")) {
+          e.remove();
+          continue;
+        }
         try {
           passo(e, tipo);
         } catch (err) {
@@ -641,6 +673,30 @@ function premia(e: Entity, tipo: Mago) {
     msg(p, "§7O que o mago carregava agora é seu.");
     if (CONQUISTA.ligada && !temConquista(p, P.habilidade) && !getData(p).learned?.includes(P.habilidade)) conquista(p, P.habilidade);
   }
+}
+
+// ---------------- queda ----------------
+/** o golpe que mataria é segurado: prêmio na hora, clipe "morre" inteiro e só então a morte de verdade (XP e contagens) */
+function cai(e: Entity, tipo: Mago, autor?: Entity) {
+  if (!e.isValid) return void morrendo.delete(e.id);
+  e.setDynamicProperty("fendas:morrendo", true);
+  e.removeTag("fendas_perigo");
+  poe(e, EST.morre);
+  try {
+    premia(e, tipo);
+  } catch (err) {
+    log("magos: prêmio falhou", String(err));
+  }
+  esquece(e.id);
+  sound(e.dimension, "mob.evocation_illager.death", e.location, 1, tipo === "mago_brasa" ? 0.8 : 0.6);
+  system.runTimeout(() => {
+    if (!e.isValid) return void morrendo.delete(e.id);
+    dealDamage(e, 100000, autor?.isValid ? autor : undefined, "override");
+    system.runTimeout(() => {
+      morrendo.delete(e.id);
+      if (e.isValid) e.remove();
+    }, 2);
+  }, QUEDA);
 }
 
 // ---------------- nascimento ----------------
@@ -716,7 +772,7 @@ export function varreMagos() {
     }
 }
 
-export const magosTeste = { estados, perigos: () => perigos, atrasDoMuro, investe, quebra, parteDe, esquece };
+export const magosTeste = { estados, morrendo, perigos: () => perigos, atrasDoMuro, investe, quebra, parteDe, esquece };
 
 export function startMagos() {
   hurtHooks.push((ev) => {
@@ -724,6 +780,7 @@ export function startMagos() {
     if (!tipoDe(e)) return;
     const causa = ev.damageSource.cause as string;
     if (causa === "override" || causa === "selfDestruct" || causa === "void") return;
+    if (morrendo.has(e.id) || e.getDynamicProperty("fendas:morrendo")) return void (ev.cancel = true);
     const autor = ev.damageSource.damagingEntity;
     const jogador = autor?.typeId === "minecraft:player";
     if (autor && distXZ(autor.location, e.location) > 3 && atrasDoMuro(e, autor.location)) {
@@ -733,26 +790,38 @@ export function startMagos() {
     }
     // de perto ele é frágil
     if (autor && distXZ(autor.location, e.location) <= 3.5) ev.damage *= 1.3;
-    const b = barreiraDe(e);
-    if (b <= 0) {
-      if (jogador) somaParte(e, ev.damage);
-      return;
-    }
-    // como a do jogador: engole o golpe e só o que sobra passa
-    const come = Math.min(b, ev.damage);
     if (jogador) somaParte(e, ev.damage);
-    poeBarreira(e, b - come);
-    if (ev.damage - come <= 0.001) ev.cancel = true;
-    else ev.damage -= come;
-    system.run(() => {
-      if (!living(e)) return;
-      if (b - come <= 0.001) quebra(e);
-      else fx(e.dimension, "fendas:shards", { ...e.location, y: e.location.y + 1.2 }, { color: COR[tipoDe(e)!], count: 6, speed: 3, size: 0.09 });
-    });
+    const tipo = tipoDe(e)!;
+    const b = barreiraDe(e);
+    if (b > 0) {
+      // como a do jogador: engole o golpe e só o que sobra passa
+      const come = Math.min(b, ev.damage);
+      const resta = b - come;
+      poeBarreira(e, resta);
+      if (ev.damage - come <= 0.001) ev.cancel = true;
+      else ev.damage -= come;
+      const cheia = barreiraCheia(e);
+      system.run(() => {
+        if (!living(e) || morrendo.has(e.id)) return;
+        if (resta <= 0.001) return quebra(e);
+        const c = { ...e.location, y: e.location.y + 1.2 };
+        fx(e.dimension, "fendas:shards", c, { color: COR[tipo], count: 10, speed: 3, size: 0.11 });
+        aro(e.dimension, c, 1, COL.branco, 10);
+        sound(e.dimension, "block.amethyst_block.hit", c, 1, 0.8 + (1 - resta / cheia));
+        const n = Math.max(1, Math.ceil((resta / cheia) * 5));
+        if (jogador) aviso(autor as Player, `§7A barreira segurou. §b${"■".repeat(n)}§8${"■".repeat(5 - n)}`);
+      });
+      if (ev.cancel) return;
+    }
+    const vida = e.getComponent("minecraft:health")?.currentValue ?? 0;
+    if (ev.damage < vida) return;
+    ev.cancel = true;
+    morrendo.add(e.id);
+    system.run(() => cai(e, tipo, autor));
   });
   world.afterEvents.entityHurt.subscribe((ev) => {
     const e = ev.hurtEntity;
-    if (!tipoDe(e) || !living(e) || ev.damage <= 0) return;
+    if (!tipoDe(e) || !living(e) || morrendo.has(e.id) || ev.damage <= 0) return;
     const s = estadoDe(e);
     if (!conjurando(s)) return;
     desfaz(e, s);
@@ -763,13 +832,16 @@ export function startMagos() {
     const e = ev.deadEntity;
     const tipo = tipoDe(e);
     if (!tipo) return;
-    try {
-      premia(e, tipo);
-    } catch (err) {
-      log("magos: prêmio falhou", String(err));
+    // morte sem passar pela queda (/kill, abismo)
+    if (!morrendo.has(e.id)) {
+      try {
+        premia(e, tipo);
+      } catch (err) {
+        log("magos: prêmio falhou", String(err));
+      }
+      poe(e, EST.morre);
     }
     esquece(e.id);
-    poe(e, EST.morre);
   });
   system.runInterval(() => {
     try {
