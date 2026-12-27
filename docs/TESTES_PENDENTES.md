@@ -11,7 +11,7 @@ As aulas pagas continuam iguais; as lições novas, por enquanto, só se experim
 - [ ] As magias emprestadas de verdade alcançam os alvos e as peças (projéteis, sopro, raio, mão de mana, ponte, flutuar, canto).
 - [ ] Gestos com o controle no Switch 2: abaixar, saltar, golpe no alto, olhar para cima e para baixo, golpe de cada lado.
 - [ ] Textos e brilhos legíveis no Switch 2; nada cobre a mira em primeira pessoa.
-- [ ] Na Academia e na Abadia de verdade: cada lição encontra espaço, e ao acabar o lugar volta como estava (sino, vaso, fogueiras, grades).
+- [ ] Na Academia e na Abadia de verdade: cada lição encontra espaço, e ao acabar o lugar volta como estava.
 - [ ] Com outra pessoa: quem entra junto ganha junto.
 - [ ] Morrer, sair do jogo e se afastar no meio: nada fica para trás.
 
