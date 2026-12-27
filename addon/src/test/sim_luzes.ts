@@ -92,11 +92,16 @@ async function modos(dim: Dimension, check: (n: string, ok: boolean, x?: string)
       const [kf] = [...atual].find(([, v]) => focos.test(v))!;
       const em = (k: string) => { const [x, y, z] = k.split(",").map(Number); return dim.getBlock({ x, y, z })!; };
       em(kr).setType("minecraft:oak_planks");
-      em(kf).setType("minecraft:torch");
+      // tocha sem apoio cai sozinha: onde o foco flutua, a luz do jogador é um bloco inteiro
+      const apoio = em(kf).below();
+      const luzDele = apoio && !apoio.isAir && !apoio.isLiquid && !luzNossa(apoio.typeId) ? "minecraft:torch" : "minecraft:glowstone";
+      em(kf).setType(luzDele);
+      await wait(4);
+      check(`${nome}: a luz do jogador ficou de pé antes da troca`, em(kf).typeId === luzDele, luzDele);
       let ok = true;
       for (const m of ["antes", "contraste", "atual"] as ModoLuz[]) {
         f = await vai(m);
-        ok &&= !!f.get(kr)?.startsWith("minecraft:oak_planks") && !!f.get(kf)?.startsWith("minecraft:torch");
+        ok &&= !!f.get(kr)?.startsWith("minecraft:oak_planks") && !!f.get(kf)?.startsWith(luzDele);
       }
       check(`${nome}: bloco e tocha de jogador ficam`, ok && difere(atual, f).every((k) => k === kr || k === kf), mostra(atual, f));
       em(kr).setType(atual.get(kr)!.split("{")[0]);
