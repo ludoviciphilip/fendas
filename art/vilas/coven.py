@@ -167,7 +167,7 @@ def poco(m):
 # (u, andar acima do chão, v, grande)
 FOGOS = ((0, 1, 0, 1), (0, 2, 0, 1), (0, 3, 0, 1), (1, 1, 0, 1), (1, 2, 0, 0), (0, 1, 1, 1), (-1, 1, 0, 1), (-1, 2, 0, 0),
          (0, 1, -1, 1), (2, 1, 2, 1), (-2, 1, 1, 1), (2, 1, -1, 1), (-1, 1, -2, 1), (-2, 1, -1, 0), (1, 1, 2, 0),
-         (3, 1, 0, 1), (4, 1, 0, 0), (-3, 1, -1, 1), (-4, 1, -1, 0), (0, 1, 3, 1), (-1, 1, 3, 0))
+         (3, 1, 0, 1), (-3, 1, -1, 1), (0, 1, 3, 0))
 # só na noite de ritual: o fogo cresce para cima e para os lados
 FOGOS_RITUAL = ((0, 4, 0, 1), (0, 5, 0, 1), (0, 6, 0, 0), (1, 3, 0, 1), (0, 2, 1, 1), (0, 3, 1, 0), (-1, 3, 0, 0),
                 (-1, 1, -1, 1), (1, 1, 1, 1), (1, 1, -2, 1), (0, 2, -1, 1), (-2, 2, 1, 0), (2, 2, 2, 0))
@@ -395,7 +395,7 @@ def tenda(m, cu, cv, eixo, boca):
     m.set(*no(2, G + 1, -2 * boca), "bone_block", pillar_axis="y")
 
 
-TENDAS = ((-22, -1, "u", 1), (22, -10, "u", -1), (13, -22, "v", 1))
+TENDAS = ((-21, -13, "u", 1), (22, -10, "u", -1), (13, -22, "v", 1))
 
 
 # ====================================================================== árvores mortas e floresta
@@ -512,7 +512,7 @@ def mundo():
 
 
 # ====================================================================== pontos do jogo
-GUARDAS = ((14, -15, "fanatico_adaga"), (-14, -19, "cultista_iniciado"), (-18, 7, "fanatico_adaga"), (-19, -10, "cultista_iniciado"),
+GUARDAS = ((14, -15, "fanatico_adaga"), (-14, -19, "cultista_iniciado"), (-18, 7, "fanatico_adaga"), (-23, 4, "cultista_iniciado"),
            (20, -2, "cultista_iniciado"), (-7, 19, "fanatico_adaga"), (11, 19, "cultista_iniciado"))
 
 

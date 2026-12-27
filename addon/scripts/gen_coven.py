@@ -38,7 +38,7 @@ def quadro(k):
                     melhor = max(melhor, (1 - d) * .65 + (1 - t) * .45)
             if melhor <= 0:
                 continue
-            cor = (236, 255, 222) if melhor > .82 else (178, 255, 170) if melhor > .58 else (104, 232, 128) if melhor > .34 else (48, 168, 92)
+            cor = (214, 255, 196) if melhor > .86 else (138, 250, 140) if melhor > .6 else (70, 214, 110) if melhor > .34 else (32, 134, 80)
             im.putpixel((x, y), (*cor, 255))
     # fagulhas soltas acima das línguas
     for i in range(5):
