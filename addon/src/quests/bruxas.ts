@@ -4,7 +4,9 @@
 import { ItemStack, Player, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
 import { isOverworld, log, msg, rand } from "../core/util";
+import { CONQUISTA, Destino } from "../build/fontes";
 import { SKILLS } from "../build/memory";
+import { Onde, Voz, conversaLicoes, licoesEm } from "./ensino";
 import { ondeAprende } from "../magia/onde_aprende";
 import { conversa } from "../ui/dialogo";
 import { ficha } from "../ui/ficha";
@@ -225,6 +227,37 @@ registerChain({
 });
 
 // ---------------- conversa ----------------
+// ---------------- lições (chave CONQUISTA ligada) ----------------
+const DESTINO: Record<IdCasa, Destino> = { torta: "casa_torta", toco: "casa_toco", palafita: "palafita" };
+export const VOZES: Record<IdCasa, Voz & { botao: string }> = {
+  torta: {
+    botao: "Me ensina alguma coisa?",
+    oi: "\"Ensinar, ensino. Vender não: o corvo gasta tudo em botão.\"",
+    nada: "\"Não sobrou nada nesta cabeça que você não tenha levado. Traga chá.\"",
+    cedo: "\"Com essa cabeça de vento? Volte depois.\"",
+    vai: "§7\"Limpe os pés e preste atenção.\"",
+  },
+  toco: {
+    botao: "A senhora me ensina?",
+    oi: "\"Ensino sim, filho do escuro. Sente. Isto não custa pena nem sangue.\"",
+    nada: "\"Minhas velas já lhe contaram tudo.\"",
+    cedo: "\"Devagar. Essa chama ainda queima você.\"",
+    vai: "§7\"Vá devagar. Eu fico de olho.\"",
+  },
+  palafita: {
+    botao: "Tem lição aí?",
+    oi: "\"Tenho! Algumas molham, uma baba. Qual?\"",
+    nada: "\"Acabou. Ensinei tudo, até o que eu não sabia.\"",
+    cedo: "\"Ih, ainda não. Nem o terceiro degrau aguenta você nessa.\"",
+    vai: "§7\"Vai lá! Se cair, caia bonito.\"",
+  },
+};
+/** a lição monta do lado de fora, longe da porta; no brejo, sobre um assoalho */
+function lugarDaLicao(s: Sitio): Onde {
+  const de = pontoNoMundo(s.center, PLANTAS[s.casa.id].entrada);
+  return { key: `casa:${s.key}`, origem: { x: de.x + 0.5, y: de.y, z: de.z - 2.5 }, frente: { x: 0, z: -1 } };
+}
+
 export type Mostra = (fala: string, respostas: string[]) => Promise<number>;
 const falando = new Set<string>();
 
@@ -248,8 +281,13 @@ export async function falaComBruxa(p: Player, s: Sitio, mostra?: Mostra): Promis
       const step = def.steps[0];
       const entrega = st && !st.done && step.type === "collect" && countItem(p, step.item!) >= (step.need ?? 1);
       const assunto = st?.done ? undefined : !st ? "Precisa de alguma coisa?" : entrega ? `Entregar (${step.need})` : "Sobre o pedido";
-      const r = await m(fala, ["Ver o que você tem", ...(assunto ? [assunto] : []), "§7Até mais"]);
+      const licao = CONQUISTA.ligada ? [VOZES[s.casa.id].botao] : [];
+      const r = await m(fala, ["Ver o que você tem", ...(assunto ? [assunto] : []), ...licao, "§7Até mais"]);
       if (r < 0 || !p.isValid) return;
+      if (licao.length && r === (assunto ? 2 : 1)) {
+        if (await conversaLicoes(p, m, () => licoesEm(p, [DESTINO[s.casa.id]]), VOZES[s.casa.id], lugarDaLicao(s))) return;
+        continue;
+      }
       if (r === 0) {
         if (mostra) return;
         return void (await abreLoja(p, s));

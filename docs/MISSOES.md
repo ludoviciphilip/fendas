@@ -48,6 +48,52 @@ Pedido do Luis (2026-12-27): "elas podem ter requisitos, tanto de relacionamento
 - Alvo que é monstro em zona pacífica (Academia, Abadia): a varredura do lugar precisa poupar quem tem a marca `fendas_missao`.
 - Importe o arquivo do molde no `main.ts`, depois de `quests/etapas`.
 
+## Moldes e lições (Academia e Abadia)
+
+Cada molde é uma função em `quests/moldes/<nome>.ts` que recebe a configuração e devolve o `Molde`. As lições (configuração, falas e onde montar) ficam em `quests/moldes/licoes.ts`; o que os moldes dividem, em `comum.ts`.
+
+| Molde | Chamada e configuração | Lições |
+|---|---|---|
+| mudar | `mudar({ modo: "pecas", itens, ordem?, leste?, alcance, graus })` (item: `d,w,y`, bloco antes/depois, `par`, `vezes`, `apos`, `lado`); `{ modo: "levar", pesos: [{ nome, de, prato, tapete }] }`; `{ modo: "luz", espelhos, fundo }` | 5 |
+| duelo | `duelo({ modo: "moveis", alvos, distancia, largura })`, `{ modo: "juntar", levas, raio, ciclo, junto }`, `{ modo: "julgar", rodadas }` | 3 |
+| guardar | `guardar({ modo: "cristal", levas, distancia, passo, juntos })`, `{ modo: "porta", levas, comprimento, passo }`, `{ modo: "sineiro", vezes, espera, janela, alcance }`, `{ modo: "peregrino", trechos, espera, janela, alcance }` | 4 |
+| decifrar | `decifrar({ modo: "som", pecas, canto })`, `{ modo: "vasos", pecas, canto, longe }` | 2 |
+| seguir | `seguir({ nome, marcos, chegada, comMagia? })` | 1 |
+| imitar | `imitar({ mestre, rodadas: Gesto[][], maoVazia? })` | 4 |
+| achar | `achar({ coisas: [{ d, w, y?, como: "perto" \| "abaixado" \| "alto", pista }], revela })` | 1 |
+| resistir | `resistir({ mestre, golpes, aviso, folga, raio })` | 1 |
+| ritmo | `ritmo({ modo: "entre", vezes, depressa, devagar, dura })`, `{ modo: "canto", compassos, verso, pausa }` | 2 |
+| travessia | `TRAVESSIA` (água; `largura, comprimento`); `travessiaNoAr({ modo: "vao", vao })`, `{ modo: "degraus", degraus }`, `{ modo: "portas", portas, tempo, intervalo }` | 4 |
+
+Tempos em passos do jogo (20 por segundo); `d` = à frente, `w` = à direita.
+
+- Começar: `comecaLicao(p, id, casa?, teste?)`. Para o `/fendas:teste`: `missoesDeTeste()` lista e `testaMissao(p, id)` inicia (todas em `quests/moldes/licoes.ts`).
+- Lugar: o molde só usa células de ar (`acha` em `comum.ts`), então nada construído é trocado; a lição tenta os pontos de `ANCORAS` e depois onde a pessoa está.
+- Bonecos (`boneco`): marcados `fendas_missao`, parados, nunca levam dano e nunca ferem; o golpe recebido chega ao molde por `golpes(t, q)`.
+- Conversa com os Mestres: `janelaLicoes`, `licoesDe`, `pedeLicao`, `devolvePenas` (`world/academia_ensino.ts`).
+- Testes: `fendas:simmoldes1`, `simmoldes2`, `simmoldes3`; a chave ligada é conferida no fim de `simensino` e `simabadia`.
+
+## Lições das casas, do coven, das vilas e dos guardas
+
+Configuração e falas em `quests/moldes/licoes_casas.ts`; quem oferece, em `quests/ensino.ts` (lista curta), `quests/bruxas.ts` (moradoras), `world/coven_licoes.ts` (Voz das Pedras) e `world/vila_ensino.ts` (Mestre e guarda). Tudo atrás de `CONQUISTA.ligada`.
+
+| Onde | Quem oferece | Lições |
+|---|---|---|
+| Casa Torta | Zulmira, "Me ensina alguma coisa?" | 3 |
+| Casa do Toco | Vó Candeia | 8 |
+| Palafita | Taboa | 7 |
+| Coven | Voz das Pedras, com os cultistas caídos e fora do ritual | 4 |
+| Vilas Shadar, Feérica e Ventana | o Mestre, a quem é Amigo | 4 |
+| Guarda de qualquer vila | "Me mostra um golpe", conforme a arma na mão | 13 |
+
+- Moldes e modos novos: `colher`, `preco`; `decifrar.ts` (`ninhos`, `mentiroso`, `mestres`), `duelo.ts` (`elo`), `guardar.ts` (`ferido`, `cozinha`, apoiados com falas próprias), `ritmo.ts` (`regencia`, `resposta`, `ninar`), `travessia.ts` (`boias`, `vigia`), `imitar` (quem mostra o movimento, arma exigida, disparo e magia como gesto), `resistir` (falas e puxão), `seguir` (figura, fio, voz).
+- `config.tablado`: sem chão livre, a lição monta um assoalho no ar livre por cima e o desfaz no fim.
+- A vela (`preco`) nunca deixa menos de 2 corações e devolve o que levou em qualquer saída.
+- Mestre de vila não vende pergaminho com a chave ligada; o dos outros povos manda ao guarda.
+- Quatro habilidades que já vêm de baú passaram a molde `nenhum`.
+- Testes: `fendas:simlicoes1` a `simlicoes6`; no jogo, `/fendas:teste`, "Lições (conquistar)".
+- Para ligar a chave: mudar `CONQUISTA.ligada` em `build/fontes.ts`, depois que lojas, baús e chefes das outras frentes estiverem conferidos no servidor.
+
 ## Arquivos de cada frente
 
 | Frente | Arquivos |

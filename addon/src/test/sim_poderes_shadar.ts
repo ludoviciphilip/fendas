@@ -36,7 +36,7 @@ export async function palco(nome: string, raca: string, dx: number, corpo: (T: A
       dim.fillBlocks(new BlockVolume({ x: X - 20, y: Y - 1, z: Z - 20 }, { x: X + 20, y: Y - 1, z: Z + 20 }), "minecraft:stone");
       // de noite nascem monstros na plataforma e estragam a medida
       const varre = system.runInterval(() => {
-        for (const e of dim.getEntities({ families: ["monster"], location: C, maxDistance: 60 })) if (!e.hasTag("fendas_teste")) e.remove();
+        for (const e of dim.getEntities({ families: ["monster"], location: C, maxDistance: 60 })) if (!e.hasTag("fendas_teste") && !e.hasTag("fendas_missao")) e.remove();
       }, 2);
       parar = () => system.clearRun(varre);
       await corpo(await monta(nome, raca, C, check));

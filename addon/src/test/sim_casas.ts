@@ -2,8 +2,9 @@
  *  loja, o preço em vida (avisado e sem matar) e o pedido de cada moradora. scriptevent fendas:simcasas (SÓ no mundo de teste) */
 import { Dimension, EntityDamageCause, GameMode, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
+import { CONQUISTA } from "../build/fontes";
 import { living, log } from "../core/util";
-import { LOJAS, PEDIDOS, PENA, VELAS_POR_DIA, VIDA_MINIMA, compra, custoEmVida, falaComBruxa, impede, magiasDaBruxa, velasRestantes } from "../quests/bruxas";
+import { LOJAS, PEDIDOS, PENA, VELAS_POR_DIA, VIDA_MINIMA, VOZES, compra, custoEmVida, falaComBruxa, impede, magiasDaBruxa, velasRestantes } from "../quests/bruxas";
 import { chainSpawnTag, chainState, startChain } from "../quests/chains";
 import { withArea } from "../realm/arquipelago";
 import { countItem } from "../ui/menu";
@@ -175,6 +176,16 @@ async function umaCasa(dim: Dimension, casa: Casa, k: number, check: Check, cria
       check(`${casa.id}: vende por penas, sem tirar vida`, !compra(p, s, a) && countItem(p, a.ficha) === 1 && countItem(p, PENA) === 20 - a.penas! && vida() === antes);
       if (casa.id === "torta") check("torta: vende as magias da Bruxa do Mercador", magiasDaBruxa().length >= 2 && magiasDaBruxa().every((id) => artigos.some((x) => x.ficha === "skill:" + id)), magiasDaBruxa().join());
     }
+
+    // ---- lições: o botão só existe com a chave ligada ----
+    const chave = CONQUISTA.ligada;
+    for (const liga of [false, true]) {
+      CONQUISTA.ligada = liga;
+      let botoes: string[] = [];
+      await falaComBruxa(p, s, async (_f, r) => ((botoes = r), -1));
+      check(`${casa.id}: chave ${liga ? "ligada oferece a lição" : "desligada não muda a conversa"}`, botoes.includes(VOZES[casa.id].botao) === liga && botoes.includes("Ver o que você tem"), botoes.join(" / "));
+    }
+    CONQUISTA.ligada = chave;
 
     // ---- pedido ----
     const pedido = PEDIDOS[casa.id];

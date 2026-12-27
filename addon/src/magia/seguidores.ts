@@ -68,7 +68,8 @@ export function tomba(e: Entity) {
 /** o que sobrou de antes de reiniciar (ou perdeu o dono sem aviso) não está no registro */
 function varre(e: Entity) {
   try {
-    if (e.isValid && NOSSOS.includes(e.typeId) && !vivos.has(e.id)) e.remove();
+    // figurante de missão (quests/etapas.ts) não é companheiro órfão: quem o recolhe é o motor
+    if (e.isValid && NOSSOS.includes(e.typeId) && !vivos.has(e.id) && !e.hasTag("fendas_missao")) e.remove();
   } catch (x) {
     log("limpeza de companheiro falhou", String(x));
   }
