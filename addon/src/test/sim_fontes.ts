@@ -77,6 +77,8 @@ export function simFontes() {
       check(`${origem}: ataque, defesa e segunda opção`, tres.every((id) => comeco.includes(id) || FONTE[id].destino === "mercador") && nivel <= 8, `nível ${nivel}`);
     }
 
+    check("o chefe que muda de elemento entrega as três que o esperavam", porDestino("chefe_experimento").length === 3 && fontes.every((id) => FONTE[id].destinoFinal !== "experimento"), `${porDestino("chefe_experimento").length}`);
+
     const sorte = sorteaveis();
     check("sorteio nunca dá forte, suprema nem prêmio de chefe", !sorte.some((id) => forte(id) || chefe(id)), sorte.filter((id) => forte(id) || chefe(id)).join());
     check("sorteio dá todo o resto", skills.every((id) => sorte.includes(id) || forte(id) || chefe(id)), skills.filter((id) => !sorte.includes(id) && !forte(id) && !chefe(id)).join());
