@@ -76,6 +76,21 @@ async function run() {
       await limpa();
       getData(p).maestria = undefined;
       const e = await T.alvo(0, 7);
+      // se o boneco sumir no meio do caso, o registro diz quando, onde e como
+      const lugar = (x: Entity) => `${(x.location.x - C.x).toFixed(1)},${(x.location.y - C.y).toFixed(1)},${(x.location.z - C.z).toFixed(1)}`;
+      const inicio = system.currentTick;
+      const rastro: string[] = [];
+      let sumiu = "";
+      const morreu = world.afterEvents.entityDie.subscribe((ev) => {
+        if (ev.deadEntity.id === e.id) sumiu += ` morreu (${ev.damageSource.cause}) no tick ${system.currentTick - inicio}`;
+      });
+      const saiu = world.beforeEvents.entityRemove.subscribe((ev) => {
+        const x = ev.removedEntity;
+        if (x.id === e.id) sumiu += ` removido no tick ${system.currentTick - inicio} em ${lugar(x)} vida ${T.vida(x)}`;
+      });
+      const segue = system.runInterval(() => {
+        if (e.isValid) rastro.push(`${system.currentTick - inicio}:${lugar(e)}`);
+      }, 20);
       golpes.clear();
       const c = await lanca();
       check("cobra mana e recarga", c.mana > 20 && c.mana <= 31 && c.cd > 200 && c.cd <= 240, `mana ${c.mana.toFixed(1)}, recarga ${c.cd}`);
@@ -95,17 +110,24 @@ async function run() {
         check("paira acima da cabeça", Math.hypot(q.x - e.location.x, q.z - e.location.z) < 1.6 && q.y > e.getHeadLocation().y + 0.5, `dx ${(q.x - e.location.x).toFixed(2)} dz ${(q.z - e.location.z).toFixed(2)} acima ${(q.y - e.getHeadLocation().y).toFixed(2)}`);
       }
       e.removeEffect("slowness");
-      await wait(30);
+      // solto só até a próxima gota: sem a lentidão ele sai andando
+      await ate(() => e.getEffect("slowness")?.amplifier === 0, NUVEM.cadaChuva + 10);
       check("a chuva molha", tem(e, "molhado"));
       check("e deixa lento de leve", e.getEffect("slowness")?.amplifier === 0, `${e.getEffect("slowness")?.amplifier}`);
       e.addEffect("slowness", 4000, { amplifier: 10, showParticles: false });
+      e.teleport(T.em(0, 7));
       check("a nuvem vai embora sozinha", await acabou(), `${nuvens().length}, fase ${minha()?.fase}`);
       system.clearRun(olho);
+      system.clearRun(segue);
+      world.afterEvents.entityDie.unsubscribe(morreu);
+      world.beforeEvents.entityRemove.unsubscribe(saiu);
+      check("o boneco fica até o fim", e.isValid, `${sumiu || "sem registro de morte nem de remoção"}; rastro ${rastro.join(" ")}`);
       const L = de(e), R = raios(L);
       check("o dano é do dono", L.length > 0 && L.every((g) => g.de === p.id), `${L.length}`);
       check("dois raios ou mais", R.length >= 2, resumo(L, c.t));
       check("o raio dá a maior parte", soma(R) > soma(L) * 0.55, `raios ${soma(R).toFixed(1)} de ${soma(L).toFixed(1)}: ${resumo(L, c.t)}`);
-      check("vida coerente com os golpes", Math.abs(health(e)!.effectiveMax - T.vida(e) - soma(L)) < 0.6, `${health(e)!.effectiveMax} - ${T.vida(e)} x ${soma(L).toFixed(2)}`);
+      const maxima = e.isValid ? (health(e)?.effectiveMax ?? 0) : 0;
+      check("vida coerente com os golpes", e.isValid && Math.abs(maxima - T.vida(e) - soma(L)) < 0.6, `${maxima} - ${T.vida(e)} x ${soma(L).toFixed(2)}`);
       check("não põe fogo", !e.getComponent("minecraft:onfire"));
       const ordem = estados.map((x) => x.e).join("");
       check("clipes: surge, parada, chove, incha, raio, some", ordem.startsWith("10") && ordem.includes("234") && ordem.endsWith("5"), ordem);

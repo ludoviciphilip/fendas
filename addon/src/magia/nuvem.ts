@@ -165,6 +165,8 @@ function gotas(s: Nuvem, chao: number) {
   }
 }
 
+const firma = (e: Entity) => void system.run(() => alive(e) && e.clearVelocity());
+
 /** a chuva: fere de leve, molha, apaga fogo e atrasa quem está embaixo */
 function chove(s: Nuvem) {
   const alvo = s.alvo!;
@@ -176,6 +178,7 @@ function chove(s: Nuvem) {
     if (!vale(s, e) || !alcanca(s.dim, centro(s), e)) continue;
     s.chovidos.add(e.id);
     toca(s.p, e, { dominio: "agua", dano: s.dano * NUVEM.parteChuva, miudo: true }, q);
+    firma(e); // gota não empurra
     if (alive(e) && living(e)) efeitoHostil(e, "slowness", NUVEM.cadaChuva + 10, { amplifier: 0, showParticles: false });
   }
   barulho(s, "liquid.water", 0.35, 1.8);
