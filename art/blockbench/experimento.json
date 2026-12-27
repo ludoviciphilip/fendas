@@ -1,0 +1,30 @@
+{
+  "entity": "experimento",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.experimento",
+  "animations": [
+    "idle",
+    "anda",
+    "desperta",
+    "golpe1",
+    "golpe2",
+    "jorra",
+    "solta",
+    "area",
+    "salto",
+    "bebe",
+    "cansado",
+    "luta",
+    "corre",
+    "para"
+  ],
+  "textures": {
+    "color": "experimento",
+    "glow": "experimento_glow",
+    "mer": "experimento_mer"
+  },
+  "anim_time_update": {
+    "anda": "query.modified_distance_moved * 0.384",
+    "corre": "query.modified_distance_moved * 0.098"
+  }
+}
