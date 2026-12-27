@@ -1,0 +1,20 @@
+{
+  "entity": "mago_brasa",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.mago_brasa",
+  "animations": [
+    "idle",
+    "anda",
+    "conjura",
+    "solta",
+    "area",
+    "passo",
+    "quebra",
+    "morre"
+  ],
+  "textures": {
+    "color": "mago_brasa",
+    "glow": "mago_brasa_glow",
+    "mer": "mago_brasa_mer"
+  }
+}
