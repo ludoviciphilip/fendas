@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:npc_guardiao_druida",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/guardiao_druida",
+        "glow": "textures/entity/guardiao_druida_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.guardiao_druida"
+      },
+      "animations": {
+        "idle": "animation.fendas.guardiao_druida.idle",
+        "conversa": "animation.fendas.guardiao_druida.conversa",
+        "trabalha": "animation.fendas.guardiao_druida.trabalha",
+        "estado": "controller.animation.guardiao_druida.estado"
+      },
+      "scripts": {
+        "animate": [
+          "estado"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.guardiao_druida_base",
+        "controller.render.guardiao_druida_glow"
+      ]
+    }
+  }
+}
