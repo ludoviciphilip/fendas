@@ -97,7 +97,7 @@ async function conta(dim: Dimension, s: Sitio) {
       for (let y = -P.fundo - 1; y < P.tamanho[1] - P.fundo; y++) {
         const t = dim.getBlock({ x: o.x + x, y: o.y + y, z: o.z + z })?.typeId ?? "";
         if (t.endsWith("water")) n.agua++;
-        else if (t === "minecraft:snow_layer") {
+        else if (t === "minecraft:snow_layer" || t === "minecraft:white_carpet") {
           n.neve++;
           n.ondeNeve.set(`${x},${y},${z}`, retratoDaNeve(dim, { x: o.x + x, y: o.y + y, z: o.z + z }));
         }
