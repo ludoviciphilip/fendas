@@ -245,7 +245,8 @@ def torta():
                     pedra = x <= x0 + 1 and y <= NA + 3 or y == NA + 1
                     c.set(x, y, z, PEDRA if pedra else MADEIRA)
                 else:
-                    c.set(x, y, z, "air" if y < topo_parede else None) if y < topo_parede else None
+                    if y < topo_parede:
+                        c.set(x, y, z, "air")
     for x, z in ((x0, z0), (x1, z0), (x0, z1), (x1, z1), (x0, 16), (x1, 16)):
         for y in range(NA + 1, alto + 1):
             c.tora(x, y, z)
@@ -774,6 +775,26 @@ def checar(nome, c):
     return erros
 
 
+# luz por partícula (scripts/gen_casas_luz.py): no máximo 8 peças por casa, duas partículas vivas cada
+def luzes_de(nome, c):
+    """[tipo, x, y, z, meia largura, meio comprimento, alfa]; tipos: 0 janela no chão, 1 caldeirão, 2 reflexo na água"""
+    cx, cy, cz = c.m["caldeirao"]
+    brasa = [1, cx + .5, cy + 1.15, cz + .5, .55, .55, .4]
+    if nome == "torta":
+        L = [[0, 18, NA + 1.03, 9.2, 1.6, 2.2, .5], [0, 12.5, NA + 1.03, 8.0, 1.4, 1.8, .35],
+             [0, 8.4, NA + 1.03, 14, 1.8, 1.4, .4], [0, 22.6, NA + 1.03, 14, 1.8, 1.4, .4], brasa]
+    elif nome == "toco":
+        L = [[0, 14.5, NA + 4.03, 9.0, 1.6, 1.0, .35], [0, 24.3, NA + 1.03, 14.0, 1.7, 1.5, .4],
+             [0, 5.7, NA + 1.03, 14.4, 1.7, 1.5, .4], [0, 8.6, NA + 1.03, 10.2, 1.5, 1.5, .4], brasa]
+    else:
+        L = [[0, 11.5, NA + 9.03, 12.6, 1.2, 1.3, .4], [0, 18.5, NA + 9.03, 12.6, 1.0, 1.3, .4], brasa]
+        for x, z in ((6, 9), (24, 9), (6, 16), (24, 14)):
+            assert c.get(x, NA, z) == "water", (x, z, c.get(x, NA, z))
+            L.append([2, x + .5, NA + .93, z - .6, .28, 2.3, .55])
+    assert len(L) <= 8
+    return [[round(float(v), 2) for v in p] for p in L]
+
+
 def exportar():
     erros, dados = 0, {}
     for nome in TUDO_CASAS:
@@ -784,13 +805,14 @@ def exportar():
         x0, y0, z0, x1, y1, z1 = c.m["dentro"]
         dados[nome] = {"tamanho": [W, H, D], "entrada": pt(c.m["entrada"]), "porta": pt(c.m["porta"]), "moradora": pt(c.m["moradora"]),
                        "caldeirao": pt(c.m["caldeirao"]), "fumaca": pt(c.m["fumaca"]), "nevoa": pt(c.m["nevoa"]),
+                       "luzes": luzes_de(nome, c),
                        "dentro": {"x0": x0, "y0": y0, "z0": z0, "x1": x1, "y1": y1, "z1": z1}}
     (ROOT / "addon/src/world/casas_bruxa_dados.ts").write_text(
         "// GERADO por art/vilas/casas_bruxa.py: não editar à mão.\n"
         "/** ponto relativo ao canto da peça; dy = camada do desenho (na = o chão natural) */\n"
         "export interface Ponto { dx: number; dy: number; dz: number }\n"
         "export interface Caixa { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number }\n"
-        "export interface Planta { tamanho: number[]; entrada: Ponto; porta: Ponto; moradora: Ponto; caldeirao: Ponto; fumaca: Ponto; nevoa: Ponto; dentro: Caixa }\n"
+        "export interface Planta { tamanho: number[]; entrada: Ponto; porta: Ponto; moradora: Ponto; caldeirao: Ponto; fumaca: Ponto; nevoa: Ponto; dentro: Caixa; luzes: number[][] }\n"
         f"export const NA = {NA};\nexport const CENTRO = {C};\n"
         "export const PLANTAS: Record<\"torta\" | \"toco\" | \"palafita\", Planta> = " + json.dumps(dados, separators=(",", ":")) + ";\n")
     print("RESULTADO:", "OK" if not erros else f"{erros} ERRO(S)")

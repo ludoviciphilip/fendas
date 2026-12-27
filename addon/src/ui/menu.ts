@@ -865,7 +865,8 @@ export async function questList(p: Player, atBoard: boolean): Promise<void> {
 
 // ---------------- Mercador ----------------
 type LinhaLoja = [string, number, string, () => ItemStack];
-function vende(id: string): LinhaLoja {
+/** também as casas de bruxa (quests/bruxas.ts) */
+export function vende(id: string): LinhaLoja {
   const meta = SKILLS[id];
   const name = ABILITIES.get(id)?.name ?? id;
   const price = precoDaMagia(id);

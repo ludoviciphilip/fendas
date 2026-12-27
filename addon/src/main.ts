@@ -97,6 +97,7 @@ import { startAcademia } from "./world/academia";
 import { startEnsino } from "./world/academia_ensino";
 import { startAbadia } from "./world/abadia";
 import { startEnsinoAbadia } from "./world/abadia_ensino";
+import { startCasasBruxa } from "./world/casas_bruxa";
 import { chegadaDe, structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, aposPovo, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
@@ -978,6 +979,7 @@ function start() {
   startAcademia();
   startAbadia();
   startEnsinoAbadia();
+  startCasasBruxa();
   startEnsino();
   startEnemyAi();
   startEnemySpawning();

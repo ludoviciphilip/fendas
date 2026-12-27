@@ -2,10 +2,11 @@
 // Desenho em art/vilas/abadia.py (peças de até 32³ + abadia_dados.ts). Aqui fica o jogo:
 // lago encaixado no terreno sem vazar, luzes, Mestre, guardas presos à capela, baú por jogador,
 // zona sem inimigos (tudo, menos a capela afundada), sino e vaga-lumes.
-import { BlockTypes, BlockVolume, Dimension, Entity, ItemStack, MolangVariableMap, Player, Vector3, system, world } from "@minecraft/server";
+import { BlockTypes, BlockVolume, Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
 import { fxFor, hashStr, isOverworld, log, msg, rng, zonasSemSpawn } from "../core/util";
 import { MARCA } from "../magia/seguidores";
+import { ILUMINA, forcaDaLuz, iluminaPara, type PecaDeLuz } from "./luz";
 import { TAG_ALVO, TAG_PROVA } from "../magia/aula";
 import { nomePara } from "../races/nomes";
 import { RACE_BY_ID } from "../races/defs";
@@ -92,8 +93,7 @@ const DE_JOGADOR = [
   ...["crafting_table", "chest", "trapped_chest", "barrel", "furnace", "lit_furnace", "blast_furnace", "smoker", "bed", "torch", "ladder", "glass", "glass_pane", "farmland", "rail", "hopper", "wooden_door", "fence_gate", "cobblestone_wall", "stone_bricks", "enchanting_table", "anvil"].map((m) => "minecraft:" + m),
 ];
 /** há construção (de jogador ou do jogo) no terreno da obra? */
-export function temConstrucao(dim: Dimension, x: number, y: number, z: number): boolean {
-  const r = RAIO + 8;
+export function temConstrucao(dim: Dimension, x: number, y: number, z: number, r = RAIO + 8): boolean {
   // um id que o jogo não tem faria a busca inteira falhar
   const procurados = DE_JOGADOR.filter((id) => !!BlockTypes.get(id));
   for (let ax = x - r; ax <= x + r; ax += 29)
@@ -204,41 +204,8 @@ function registrar(center: Vector3, siteId: string) {
 }
 
 // ---------------- iluminação ----------------
-/** feixes e reflexo da rosácea e o brilho do sino: partículas só de quem está perto (scripts/gen_abadia_luz.py).
- * Cada peça tem duas partículas vivas, que se cruzam: a soma das duas não muda, então não pisca. */
-export const ILUMINA = {
-  /** ticks entre renovações (múltiplo de 10) e vida em segundos: o dobro */
-  passo: 40,
-  vida: 4,
-  /** distância no plano até a peça, em blocos */
-  nave: 64,
-  ponte: 80,
-  sino: 190,
-  dia: 0.35,
-  chuva: 1.25,
-  /** respiração lenta: quanto e em quantos ticks */
-  onda: 0.08,
-  periodo: 900,
-};
-/** força da luz agora: cheia à noite, discreta de dia, um pouco mais na chuva */
-export function forcaDaLuz(hora: number, chuva: boolean, tick: number): number {
-  const entre = (a: number, b: number) => Math.max(0, Math.min(1, (hora - a) / (b - a)));
-  // 0 = nascer do sol; a noite entra no poente e sai antes do sol nascer
-  const noite = entre(12000, 13500) * (1 - entre(23000, 24000));
-  const base = ILUMINA.dia + (1 - ILUMINA.dia) * noite;
-  return Math.min(1.2, base * (chuva ? ILUMINA.chuva : 1)) * (1 + ILUMINA.onda * Math.sin((tick / ILUMINA.periodo) * Math.PI * 2));
-}
-export interface PecaDeLuz {
-  id: string;
-  /** onde a peça está no mundo */
-  em: Vector3;
-  alcance: number;
-  alfa: number;
-  vars: Record<string, number>;
-  /** halo: quanto vem na direção de quem olha, e a partir de que distância aparece */
-  frente?: number;
-  de?: number;
-}
+// as regras comuns (força da luz, peças, desenho por jogador) moram em world/luz.ts
+export { ILUMINA, forcaDaLuz, iluminaPara, type PecaDeLuz };
 export function pecasDeLuz(center: Vector3): PecaDeLuz[] {
   const b = base(center);
   const no = (q: { x: number; y: number; z: number }) => ({ x: b.x + q.x, y: b.y + q.y, z: b.z + q.z });
@@ -249,33 +216,6 @@ export function pecasDeLuz(center: Vector3): PecaDeLuz[] {
     { id: "fendas:abadia_sino", em: no(s), alcance: ILUMINA.sino, alfa: s.alfa, vars: { raio: s.raio } },
     { id: "fendas:abadia_sino", em: no(s), alcance: ILUMINA.sino, alfa: h.alfa, vars: { raio: h.raio }, frente: h.frente, de: h.de },
   ];
-}
-/** desenha para um jogador o que está ao alcance dele; devolve quantas partículas pediu */
-export function iluminaPara(p: Player, pecas: PecaDeLuz[], forca: number): number {
-  let n = 0;
-  const olho = p.getHeadLocation();
-  for (const q of pecas) {
-    const longe = Math.hypot(olho.x - q.em.x, olho.z - q.em.z);
-    if (longe > q.alcance || (q.de && longe < q.de)) continue;
-    const vem = q.frente ? q.frente / longe : 0;
-    const em = { x: q.em.x + (olho.x - q.em.x) * vem, y: q.em.y, z: q.em.z + (olho.z - q.em.z) * vem };
-    const m = new MolangVariableMap();
-    for (const [k, v] of Object.entries(q.vars)) m.setFloat(`variable.${k}`, v);
-    m.setFloat("variable.alfa", q.alfa * forca);
-    m.setFloat("variable.vida", ILUMINA.vida);
-    // o sino se vê de longe: o emissor fica nos olhos (sempre carregado) e o deslocamento leva a luz até a torre
-    const sino = q.id === "fendas:abadia_sino";
-    if (sino) {
-      m.setFloat("variable.ox", em.x - olho.x);
-      m.setFloat("variable.oy", em.y - olho.y);
-      m.setFloat("variable.oz", em.z - olho.z);
-    }
-    try {
-      p.spawnParticle(q.id, sino ? olho : em, m);
-      n++;
-    } catch {}
-  }
-  return n;
 }
 const chaveSino = (s: Sitio) => `abadia_luz_${s.key}`;
 const sinoVisto = new Set<string>();

@@ -101,18 +101,18 @@ def atlas():
 ALFA = "variable.alfa * (1 - math.abs(2 * variable.particle_age / variable.particle_lifetime - 1))"
 
 
-def particula(ident, uv, uv_size, tamanho, cor, extra=None, offset=None):
+def particula(ident, uv, uv_size, tamanho, cor, extra=None, offset=None, tex=TEX, lado=(TW, TH)):
     comps = {
         "minecraft:emitter_lifetime_once": {"active_time": 0.05},
         "minecraft:emitter_rate_instant": {"num_particles": 1},
         "minecraft:emitter_shape_point": {"offset": offset} if offset else {},
         "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.vida"},
         "minecraft:particle_appearance_billboard": {"size": tamanho, **(extra or {}),
-                                                    "uv": {"texture_width": TW, "texture_height": TH, "uv": uv, "uv_size": uv_size}},
+                                                    "uv": {"texture_width": lado[0], "texture_height": lado[1], "uv": uv, "uv_size": uv_size}},
         "minecraft:particle_appearance_tinting": {"color": [*cor, ALFA]},
     }
     return {"format_version": "1.10.0", "particle_effect": {
-        "description": {"identifier": ident, "basic_render_parameters": {"material": "particles_add", "texture": TEX}},
+        "description": {"identifier": ident, "basic_render_parameters": {"material": "particles_add", "texture": tex}},
         "components": comps}}
 
 
