@@ -98,7 +98,8 @@ async function run() {
         continue;
       }
       const xs = a.blocos.map((q) => q.x), zs = a.blocos.map((q) => q.z), ys = a.blocos.map((q) => q.y);
-      const de = { x: Math.min(...xs), y: Math.min(...ys), z: Math.min(...zs) }, ate = { x: Math.max(...xs), y: Math.max(...ys), z: Math.max(...zs) };
+      // um bloco de folga: a vizinha pode estar do outro lado da divisa do pedaço, e sem ela carregada o jogo espera
+      const de = { x: Math.min(...xs) - 1, y: Math.min(...ys) - 1, z: Math.min(...zs) - 1 }, ate = { x: Math.max(...xs) + 1, y: Math.max(...ys) + 1, z: Math.max(...zs) + 1 };
       await withArea(dim, "simluz_bloco", de, ate, async () => {
         await wait(2);
         esquece();
