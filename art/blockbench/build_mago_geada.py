@@ -17,7 +17,7 @@ from magos_kit import TAU, bloco, liso, mapa, pano, per, rampa
 MANTO = rampa("8a8c97", "abadb6", "c6c8ce", "dddee1")
 SOMBRA = rampa("777984", "94969f", "acaeb6", "c2c4ca")
 PELUDO = rampa("92928c", "b2b2aa", "cbcbc3", "e2e2da")
-BARBA = rampa("8a9883", "a7b59d", "c0cdb3", "d8e2cb")
+BARBA = rampa("90a08a", "aebda5", "c8d5bd", "e0ead4")
 PELE = rampa("8a6b64", "ad8b80", "c8a798", "dcbfb0")
 CINTO = rampa("1d1815", "302924", "463c34", "5c5147")
 CALCA = rampa("38302c", "52473f", "6d6057", "857669")
@@ -31,7 +31,7 @@ DURA = {"idle": 4.8, "anda": 1.2, "conjura": 1.6, "solta": .5, "area": 1.2, "pas
 LACOS = ("idle", "anda", "conjura", "quebra")
 PASSADA, APOIO = 8.0, .6
 
-RH, LH, AX = [10.9, 21.4, -5.8], [-9.4, 16.6, -.8], [0, 1, -.07]
+RH, LH, AX = [11.4, 20.0, -5.2], [-9.4, 16.6, -.8], [.07, 1, -.07]
 
 
 # ================================================================ pintura
@@ -157,7 +157,7 @@ def modelo():
             manto(6 + s, barra=(0, 2, 1, 0, 1), dobras=()))
         m.L(f, f"mao_{n}", s, 7.1, 10.6, 14.4, 17.4, -1.7, 1.6, pano(PELE))
         m.L(f, f"dedos_{n}", s, 7.2, 10.5, 12.9, 14.6, -1.9, .1,
-            mapa(["pkpkpkp", "pkpkpkp", "akakaka"], {"p": "a47e73", "a": "836059", "k": "4a3432"}, liso(PELE)))
+            mapa(["pkpkpkp", "pkpkpkp", "akakaka"], {"p": "c8a798", "a": "ad8b80", "k": "8a6b64"}, liso(PELE)))
         m.L(f, f"polegar_{n}", s, 6.3, 7.2, 14.0, 16.4, -1.9, -.6, liso(PELE, 1))
 
     # ---------------- tronco largo
@@ -182,11 +182,11 @@ def modelo():
             m.B(o, f"{nome}_ponta_{n}", s * x - w * .28, s * x + w * .28, y1 - .1, y1 + w * .55, z - w * .28, z + w * .28,
                 gelo(seed + 3), (giro[0], 45, -s * giro[1]), (s * x, y0, z))
 
-        c("cristal_grande", 6.4 if s > 0 else 6.0, 29.5, 36.2 if s > 0 else 36.8, 2.6, 2.8, (8, 14), 0)
-        c("cristal_medio", 8.8, 29.6, 34.6, 2.0, 2.3, (6, 30), 2)
-        c("cristal_baixo", 4.4, 30.0, 34.2, 3.8, 1.7, (20, 6), 4)
+        c("cristal_grande", 6.4 if s > 0 else 6.0, 29.5, 36.2 if s > 0 else 36.8, 2.6, 2.2, (8, 10), 0)
+        c("cristal_medio", 8.8, 29.6, 34.6, 2.0, 1.8, (6, 32), 2)
+        c("cristal_baixo", 4.4, 30.0, 34.0, 3.8, 1.4, (22, -4), 4)
         if s > 0:
-            c("cristal_fora", 10.0, 29.0, 32.6, 1.4, 1.5, (4, 44), 1)
+            c("cristal_fora", 10.0, 29.0, 33.0, 1.4, 1.3, (4, 54), 1)
 
     # ---------------- saia de pele: dois panos na frente, lados e atrás
     for s, n in ((1, "d"), (-1, "e")):
@@ -205,7 +205,7 @@ def modelo():
 
     cabeca(m)
     cajado(m)
-    G.arma_guarda(m, G.guarda_base(RH, LH, AX, rp=[.25, -.3, 1]))
+    G.arma_guarda(m, G.guarda_base(RH, LH, AX, rp=[.15, -.55, 1]))
     return m
 
 
@@ -220,14 +220,14 @@ def cabeca(m):
     for s, n in ((1, "d"), (-1, "e")):
         m.L("head", f"bigode_ponta_{n}", s, 2.4, 3.9, 29.8, 32.2, -4.85, -3.9, cabelo(3 + s, True))
     # cabelo penteado para trás, em degraus, e o rabo amarrado
-    m.B("head", "cab_topo", -3.5, 3.5, 36.4, 37.4, -4.0, 1.8, cabelo(2))
-    m.B("head", "cab_alto", -2.6, 2.6, 37.0, 37.6, -3.2, 2.2, cabelo(0))
+    m.B("head", "cab_topo", -3.3, 3.3, 36.4, 37.2, -4.0, 2.2, cabelo(2))
+    m.B("head", "cab_alto", -1.9, 1.9, 36.9, 38.0, -4.3, -.6, cabelo(0), (-9, 0, 0), (0, 37.2, -4.0))
     for s, n in ((1, "d"), (-1, "e")):
-        m.L("head", f"cab_crista_{n}", s, .5, 1.5, 37.2, 38.0, -3.8, 2.6, cabelo(4 + s))
+        m.L("head", f"cab_crista_{n}", s, 1.6, 2.7, 36.9, 37.7, -3.0, 2.9, cabelo(4 + s), (8, 0, -s * 6), (s * 2.1, 37.2, -3.0))
     m.B("head", "cab_franja", -2.6, 2.6, 36.0, 37.0, -4.55, -3.7, cabelo(3, True))
     m.B("head", "cab_nuca", -3.4, 3.4, 30.8, 36.6, .9, 3.0, cabelo(1))
     for s, n in ((1, "d"), (-1, "e")):
-        m.L("head", f"cab_lado_{n}", s, 2.8, 3.8, 32.0, 36.8, -3.2, 1.6, cabelo(2 + s))
+        m.L("head", f"cab_lado_{n}", s, 2.8, 3.6, 32.0, 36.6, -2.8, 1.6, cabelo(2 + s))
         m.L("head", f"cab_mecha_{n}", s, 3.0, 3.9, 28.6, 34.0, -2.6, -.4, cabelo(5 + s, True))
         m.L("head", f"cab_tufo_{n}", s, 2.0, 3.6, 36.8, 37.7, .2, 2.6, cabelo(1 + s), (0, 0, -s * 22), (s * 2.6, 37.0, 1.2))
     m.B("head", "rabo_no", -2.0, 2.0, 35.4, 37.4, 2.2, 4.8, cabelo(4))
@@ -251,7 +251,11 @@ def cajado(m):
     cx, py = 8.9, 16.4
     m.bone("cajado", "rightForearm", (cx, py, 0))
 
+    def alt(y):  # o alto do galho fica na altura do desenho
+        return y if y <= 0 else y * .8
+
     def q(nome, dx, y0, y1, w, tinta, dz=0.0, rot=None, osso="cajado"):
+        y0, y1 = alt(y0), alt(y1)
         m.B(osso, nome, cx + dx - w / 2, cx + dx + w / 2, py + y0, py + y1, dz - w / 2, dz + w / 2, tinta, rot)
 
     for i, (dx, y0, y1) in enumerate(((.1, -18.0, -12.0), (-.35, -12.4, -6.2), (.15, -6.6, 0), (0, -.4, 5.6),
@@ -262,6 +266,7 @@ def cajado(m):
         q(f"gelo_no{i}", dx, y - .9, y + .9, 1.9, gelo_fosco(i))
 
     def galho(nome, a, b, w, tinta):
+        a, b = (-a[0], alt(a[1]), a[2]), (-b[0], alt(b[1]), b[2])  # dentes para fora do corpo
         m.seg("cajado", nome, (cx + b[0], py + b[1], b[2]), (cx + a[0], py + a[1], a[2]), w, w, tinta, .3)
 
     galho("forq_d1", (-.2, 14.0, 0), (2.6, 16.0, 0), 1.2, haste(2))
@@ -270,23 +275,23 @@ def cajado(m):
     galho("forq_m2", (-1.6, 19.4, 0), (-1.2, 21.4, 0), .85, gelo_fosco(3))
     galho("forq_e1", (-.2, 11.6, 0), (-2.4, 13.0, 0), 1.0, haste(1))
     galho("forq_e2", (-2.4, 13.0, 0), (-2.6, 16.4, 0), .85, gelo_fosco(2))
-    q("gelo_pinga1", -2.3, 9.4, 12.8, .8, gelo_fosco(0))
-    q("gelo_pinga2", 2.6, 13.2, 16.2, .8, gelo_fosco(4))
-    q("gelo_lasca1", 2.5, 20.2, 21.6, .65, gelo(2))
+    q("gelo_pinga1", 2.3, 9.4, 12.8, .8, gelo_fosco(0))
+    q("gelo_pinga2", -2.6, 13.2, 16.2, .8, gelo_fosco(4))
+    q("gelo_lasca1", -2.5, 20.2, 21.6, .65, gelo(2))
 
     # a energia do alto: um nó de gelo que incha e três cacos em órbita (guardados dentro da haste)
-    m.bone("chama", "cajado", (cx, py + 17.4, 0))
-    m.cbox("chama", "gelo_miolo", (cx - .2, py + 17.4, 0), (1.5, 2.2, 1.5), gelo(3), (0, 45, 0))
+    m.bone("chama", "cajado", (cx, py + 13.9, 0))
+    m.cbox("chama", "gelo_miolo", (cx - .2, py + 13.9, 0), (1.5, 2.2, 1.5), gelo(3), (0, 45, 0))
     for i in range(3):
-        m.bone(f"faisca{i + 1}", "chama", (cx - .2, py + 17.4, 0))
-        m.cbox(f"faisca{i + 1}", f"faisca{i + 1}", (cx - .2, py + 17.4, 0), (.7, 1.1, .7), gelo(i), (35, 0, 35))
+        m.bone(f"faisca{i + 1}", "chama", (cx - .2, py + 13.9, 0))
+        m.cbox(f"faisca{i + 1}", f"faisca{i + 1}", (cx - .2, py + 13.9, 0), (.7, 1.1, .7), gelo(i), (35, 0, 35))
     m.bone("orbe", "leftForearm", (-8.9, 16.0, 0))
     m.cbox("orbe", "orbe", (-8.9, 16.0, 0), (1.2, 1.2, 1.2), gelo(1), (35, 0, 45))
     m.cbox("orbe", "orbe_miolo", (-8.9, 16.0, 0), (.7, 2.0, .7), gelo(4), (0, 45, 0))
 
 
 # ================================================================ clipes
-BASE = G.guarda_base(RH, LH, AX, rp=[.25, -.3, 1], body_r=[-6, 0, 0], head_r=[4, 0, 0], rf=[.4, 0, .5], lf=[-.4, 0, -.7], rfy=-12,
+BASE = G.guarda_base(RH, LH, AX, rp=[.15, -.55, 1], body_r=[-6, 0, 0], head_r=[4, 0, 0], rf=[.4, 0, .5], lf=[-.4, 0, -.7], rfy=-12,
                      lfy=12, fs=1.0, es=0.0, orb=0.0, duas=0.0, solto=0.0, solto_p=[13.0, 1.4, -2.0], vao=4.4, cris=1.0)
 
 
@@ -300,7 +305,7 @@ def q_idle(t):
     olha = math.sin(k + 1.1)
     return dict(BASE, body_r=[-6 + 2.0 * r, 2 * olha, 0], body_p=[0, .35 * r, 0], head_r=[3 - 2 * r2, 9 * olha, 0],
                 rh=[RH[0], RH[1] + .25 * r2, RH[2]], lh=[LH[0] - .4 * r, LH[1] + .5 * r2, LH[2] - .3 * r],
-                ax=[.015 * math.sin(2 * k), 1, -.07 + .015 * r], cris=1.0 + .05 * math.sin(2 * k), fs=1.0 + .08 * math.sin(3 * k))
+                ax=[.07 + .015 * math.sin(2 * k), 1, -.07 + .015 * r], cris=1.0 + .05 * math.sin(2 * k), fs=1.0 + .08 * math.sin(3 * k))
 
 
 def q_anda(t):
@@ -312,8 +317,8 @@ def q_anda(t):
     bate = math.sin(k)
     return dict(BASE, root_p=[.8 * math.sin(k), -.7 + .55 * b, 0], body_r=[-9 - 2 * b, 6 * bate, 4 * math.sin(k)],
                 head_r=[7 + 2 * b, -5 * bate, -3 * math.sin(k)], rf=[.4, yr, zr], lf=[-.4, yl, zl], rfp=pr, lfp=pl,
-                rh=[11.2, 21.4 - .7 * b, -6.2 + 1.8 * math.sin(k)], lh=[-10.0, 17.2, -.8 - 4.0 * math.sin(k)],
-                ax=[.02, 1, -.14 + .13 * math.sin(k)], vento=7 + 3 * b, cris=1.0 + .04 * b)
+                rh=[11.6, 21.0 - .7 * b, -6.0 + 1.8 * math.sin(k)], lh=[-10.0, 17.2, -.8 - 4.0 * math.sin(k)],
+                ax=[.08, 1, -.14 + .13 * math.sin(k)], vento=7 + 3 * b, cris=1.0 + .04 * b)
 
 
 def q_conjura(t):
@@ -344,10 +349,10 @@ def q_area(t):
     """as duas mãos erguem o cajado em pé acima da cabeça, como uma estaca, e o cravam no chão em 0,8 s."""
     junta = dict(body_r=[-8, 0, 0], head_r=[0, 0, 0], rh=[3.4, 27.0, -12.4], rp=[1, -.5, .2], ax=[0, 1, -.03], duas=1.0,
                  vao=4.4, lp=[-1, -.6, .2], rf=[1.2, 0, 1.0], lf=[-1.2, 0, -1.4])
-    alto = dict(junta, root_p=[0, .7, 0], body_r=[12, 0, 0], head_r=[12, 0, 0], rh=[2.0, 37.6, -11.0], rp=[1, -.2, .1],
-                ax=[0, 1, .05], lp=[-1, -.3, .1], rf=[1.2, .6, 1.0], lf=[-1.2, .6, -1.4], rfp=-14, fs=2.4, es=1.0,
+    alto = dict(junta, root_p=[0, .7, 0], body_r=[10, 0, 0], head_r=[6, 0, 0], rh=[8.6, 40.0, -6.4], rp=[1, -.2, .3],
+                ax=[1, .04, 0], vao=17.2, lp=[-1, -.2, .3], rf=[1.2, .6, 1.0], lf=[-1.2, .6, -1.4], rfp=-14, fs=2.4, es=1.0,
                 cris=1.45, abre=3)
-    topo = dict(alto, root_p=[0, 1.0, 0], body_r=[13, 0, 0], rh=[2.0, 38.6, -10.8], fs=3.0, cris=1.6)
+    topo = dict(alto, root_p=[0, 1.0, 0], body_r=[13, 0, 0], rh=[8.6, 41.0, -5.8], fs=2.8, cris=1.6)
     bate = dict(junta, root_p=[0, -5.6, -.6], body_r=[-28, 0, 0], head_r=[24, 0, 0], rf=[2.6, 0, 3.4], lf=[-2.6, 0, -4.2],
                 rknee=[.5, 0, -1], lknee=[-.5, 0, -1], rfy=-24, lfy=24, rh=[3.4, 22.0, -13.8], rp=[1, -.2, .5],
                 lp=[-1, -.2, .5], ax=[0, 1, -.02], rfp=0, lfp=0, fs=2.8, es=1.0, abre=16, cris=.75, vento=0)
