@@ -17,6 +17,43 @@ Em sobrevivência, sozinho e depois em grupo.
 - [ ] Legendas novas de todos os chefes: o tom agrada? Alguma corta na tela?
 - [ ] Zéfira: sem a frase, dá para entender o escudo (fios de vento dos Brisantes) e os pilares (o do lado oposto chama)?
 
+## Véu de Aprendiz (0.15.34)
+Antes, no mundo de teste: `scriptevent fendas:simveu`. Para começar do zero: `/fendas:novo`; para subir a maestria:
+`/fendas:maestria veu_aprendiz 3` (ou 5).
+- [ ] Mago, Feiticeiro, Bruxo, Druida e Bardo: o Véu já vem memorizado e sai com o que está no kit? No Bardo, tocar o violino
+  e lançar o Véu não se atrapalham?
+- [ ] Em 3ª pessoa: parece um véu de gaze, mais simples e frágil que a Barreira Arcana? Dá para contar as fitas douradas
+  nas costas e ver uma sumir a cada golpe? O estilhaço aparece no último?
+- [ ] O véu e as fitas viram junto com você, sem ficar para trás ao girar depressa ou ao andar de costas?
+- [ ] Olhando através do véu (e perto de água, neve ou chuva de magia): alguma coisa some ou pisca?
+- [ ] Em 1ª pessoa, olhando para a frente: o véu fica só na beirada de baixo da tela (também agachado)? De noite é forte
+  demais ou apagado demais?
+- [ ] Som de vidro fino e pano: suave, sem cansar?
+- [ ] O véu aguentar 10 de dano (até 14 na maestria 5) é pouco, muito ou certo? Segura um golpe de inimigo forte o bastante?
+- [ ] Mana 10 e recarga de 12 segundos depois de cair: o Véu fica de pé tempo demais ou de menos?
+
+## Três ajustes (0.15.33)
+Antes, no mundo de teste: `scriptevent fendas:simvida` e `scriptevent fendas:simacademia`.
+
+Artefato na outra mão (câmera em primeira pessoa):
+- [ ] Só de entrar no jogo, o artefato aparece no canto de baixo, à esquerda, sem precisar baixar a câmera? Mande um print.
+- [ ] Ele continua no mesmo lugar com o cajado, o violino, o Emblema e de mãos vazias na mão principal? Lutando de mãos vazias?
+- [ ] Depois de usar a Forma Bestial e voltar ao normal ele reaparece no lugar? Durante a forma ele some?
+- [ ] Ele ainda gira, flutua, faz o golpe e some enquanto o desenho grande do ataque está em cena?
+- [ ] Se ainda estiver fora do lugar: print olhando para a frente e outro com a câmera baixada, mostrando onde ele está.
+
+Vida inicial:
+- [ ] Com o Véu (0.15.34): Feiticeiro começa com 14, Mago e Bardo com 16, Druida e Bruxo com 18; Arqueiro, Assassino e Monge com 24; Guerreiro e Paladino com 32
+  (o povo pode somar um pouco). Cada ponto de Vigor soma 2.
+- [ ] No seu personagem antigo a vida máxima mudou para o número certo, sem curar nem machucar ao entrar?
+- [ ] Sair e entrar mantém a vida que estava; renascer volta com ela cheia.
+- [ ] A tela de escolher origem mostra a vida e o texto cabe?
+
+Estufa da Academia, de noite:
+- [ ] De longe e voando alto (como no seu print) a estufa parece uma lanterna dourada, sem mancha solta fora do telhado?
+- [ ] Do chão e de lado: o dourado fica dentro dela? Forte ou fraco demais? Algum brilho cortado ao meio?
+- [ ] Cúpula, sino da Abadia, casas e coven continuam como você aprovou.
+
 ## Iluminação da Academia de Magia (0.15.32; vale nas já construídas, de noite e com Vibrant Visuals)
 Antes, no mundo de teste: `scriptevent fendas:simacademia`.
 - [ ] De longe (do ângulo do seu print): a cúpula é a primeira coisa que se vê? O clarão e a coluna de luar aparecem a que distância, e somem de repente?

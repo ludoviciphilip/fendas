@@ -9,13 +9,14 @@ import { Linha, escolhe } from "./escolha";
 import { Estrela, diario } from "./diario";
 import { ATTR_KEYS, ATTR_NAMES, AttrKey, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
-import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
+import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS, vidaDaOrigem } from "../classes/defs";
 import { ABILITIES, FUTURE_NAMES } from "../classes/abilities";
 import "../magia/elementos"; // a loja lê os nomes ao carregar
 import "../magia/bardo_cancoes";
 import "../magia/luz_sombra";
 import "../magia/bencaos";
 import "../magia/barreiras_magias";
+import "../magia/veu";
 import "../magia/selos";
 import "../magia/transmutacao";
 import "../magia/adivinhacao";
@@ -524,7 +525,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
         pagina: 6,
         paginas: 2,
         corpo: pagina && ab ? `§7Primeira habilidade§r\n${OURO(ab.name)}\n${ab.desc}\n${custoDe(ab)}` : [
-          Object.entries(q.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} §a+${v}§r`).join("   "),
+          [`§cVida ${vidaDaOrigem(q)}§r`, ...Object.entries(q.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} §a+${v}§r`)].join("   "),
           `${OURO(q.passive.split(": ")[0])}\n${q.passive.slice(q.passive.indexOf(":") + 2)}`,
         ].join("\n"),
         linhas: CLASSES.map((c2, k): Linha => [c2.name, `textures/ui/fendas/fig_org${k}`]),
@@ -555,9 +556,9 @@ export async function classMenu(p: Player, free = false): Promise<void> {
   const conf = await new Janela()
     .title(c.color + c.name)
     .body(
-      `§o${c.fantasy}§r\n\n${T("Papel")} ${c.role}\n${T("Atributos iniciais")} ${Object.entries(c.attrs)
+      `§o${c.fantasy}§r\n\n${T("Papel")} ${c.role}\n${T("Vida inicial")} ${vidaDaOrigem(c)}\n${T("Atributos iniciais")} ${Object.entries(c.attrs)
         .map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} +${v}`)
-        .join(", ")}\n\n${T("Passiva")} ${c.passive}\n\n${T("Habilidade inicial")} ${HL(a?.name ?? "")}\n§7${a?.desc}\n§7Kit: ${(ORIGIN_KIT[c.id] ?? []).map((x) => x.replace(/^\w+:/, "")).join(", ") || "mãos vazias"}\n§7Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} · Recarga ${(a!.cd / 20).toFixed(0)} s`
+        .join(", ")}\n\n${T("Passiva")} ${c.passive}\n\n${T("Habilidade inicial")} ${HL(a?.name ?? "")}\n§7${a?.desc}${(ORIGIN_EXTRA[c.id] ?? []).length ? `\n§7Também começa com: §f${ORIGIN_EXTRA[c.id].map((x) => ABILITIES.get(x)?.name ?? x).join(", ")}` : ""}\n§7Kit: ${(ORIGIN_KIT[c.id] ?? []).map((x) => x.replace(/^\w+:/, "")).join(", ") || "mãos vazias"}\n§7Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} · Recarga ${(a!.cd / 20).toFixed(0)} s`
     )
     .button1("§aEscolher")
     .button2("§7Voltar")
@@ -571,7 +572,7 @@ async function confirmaOrigem(p: Player, c: (typeof CLASSES)[number], changing: 
   if (changing && !takeItem(p, "fendas:cristal_brisa", 1)) return;
   setClass(p, c.id);
   learn(p, ORIGIN_SKILL[c.id]);
-  if (ORIGIN_EXTRA[c.id]) learn(p, ORIGIN_EXTRA[c.id]);
+  for (const id of ORIGIN_EXTRA[c.id] ?? []) learn(p, id);
   if (!changing && !d.originKit) {
     d.originKit = true;
     markDirty(p);
@@ -606,7 +607,7 @@ function skillLine(p: Player, id: string): string {
   if (!a || !meta) return id;
   const miss = missingReq(p, id);
   const req = Object.entries(meta.req).map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} ${v}`).join(", ");
-  return `${miss.length ? "§c" : "§a"}${a.name}§r  ${SCHOOL_NAME[meta.school]}§r\n§8Requer ${req}${meta.weapon ? " · " + (WEAPON_NAMES[meta.weapon] ?? meta.weapon) : ""} · ${a.mp ? a.mp + " mana" : a.st + " stamina"}`;
+  return `${miss.length ? "§c" : "§a"}${a.name}§r  ${SCHOOL_NAME[meta.school]}§r\n§8Requer ${req || "nada"}${meta.weapon ? " · " + (WEAPON_NAMES[meta.weapon] ?? meta.weapon) : ""} · ${a.mp ? a.mp + " mana" : a.st + " stamina"}`;
 }
 
 /** v0.9: gravar Cinza de Guerra numa arma da barra rápida */

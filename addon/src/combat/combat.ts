@@ -569,7 +569,7 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
 
   // barreiras por último: comem o dano já reduzido
   if (target.typeId === "minecraft:player" && ev.damage > 0) {
-    const sobra = passaBarreiras(target as Player, ev.damage);
+    const sobra = passaBarreiras(target as Player, ev.damage, { causa: cause, autor: (fonte ?? ev.damageSource.damagingProjectile)?.id });
     if (sobra <= 0) {
       ev.cancel = true;
       return;

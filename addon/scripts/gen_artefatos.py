@@ -146,6 +146,8 @@ def recuo_molang():
 # 1ª pessoa, na calibração do ver_primeira.py: fração da altura da tela a partir do centro (x, y), altura na tela e distância (px)
 CANTO = {"off_hand": (-.60, -.29, .075), "main_hand": (.46, -.24, .18)}
 FUNDO = 18.0
+# formas de corpo inteiro (gen_formas.INTEIRAS): o modelo solto não herda a escala 0 que elas dão ao leftItem, então ele mesmo se esconde
+INTEIRAS = (1, 3, 5, 8, 9)
 NA_MAO_3P = (.55, (-6.0, 12.0, -3.0))   # escala e centro na mão principal, em 3ª pessoa (pose parada)
 PIVO = {"off_hand": (6.0, 15.0, 1.0), "main_hand": (-6.0, 15.0, 1.0)}   # leftItem / rightItem
 RC_MAO = "controller.render.fendas_art_mao"
@@ -162,8 +164,8 @@ def mira_tela(mao, altura_modelo):
 def pose_primeira(mao, alvo):
     """(position, rotation) do osso do encaixe: o modelo em pé, de frente para a câmera"""
     R = lambda r: rot_matrix(-r[0], r[1], -r[2])
-    if mao == "off_hand":   # o braço esquerdo fica parado; a pose base do jogo só recua o leftItem 1 px
-        return [C.r2(a - b - c) for a, b, c in zip(alvo, PIVO[mao], (0, 0, -1))], [0, 0, 0]
+    if mao == "off_hand":   # osso solto, sem pai no jogador: fica no espaço do modelo, e nenhum clipe de braço ou tronco o arrasta
+        return [C.r2(a - b) for a, b in zip(alvo, PIVO[mao])], [0, 0, 0]
     M, piv = R((95, -45, 115)), np.array([-5., 22, 0])   # animation.player.first_person.empty_hand
     T = piv - M @ piv + np.array([13.5, -10, 12]) + M @ np.array([0, 0, -1.])
     Q = M.T
@@ -174,7 +176,8 @@ def pose_primeira(mao, alvo):
 
 
 def na_mao(el, geo, clipe, golpes):
-    """attachable do item: o mesmo modelo preso às duas mãos, cada lado só aparece no seu caso"""
+    """attachable do item: o mesmo modelo para as duas mãos, cada lado só aparece no seu caso. O da mão principal vai preso ao
+    rightItem; o da secundária (só 1ª pessoa) é SOLTO: nome que o jogador não tem e sem pai."""
     base = [b for b in geo["minecraft:geometry"][0]["bones"] if b["name"] not in ("root", f"art_{el}_ancora")]
     ys = [y for b in base for c in b.get("cubes", []) for y in (c["origin"][1], c["origin"][1] + c["size"][1])]
     altura = max(ys) - min(ys)
@@ -182,9 +185,9 @@ def na_mao(el, geo, clipe, golpes):
              {"name": "rightArm", "parent": "body", "pivot": [-5, 22, 0]}, {"name": "rightItem", "parent": "rightArm", "pivot": list(PIVO["main_hand"])},
              {"name": "leftArm", "parent": "body", "pivot": [5, 22, 0]}, {"name": "leftItem", "parent": "leftArm", "pivot": list(PIVO["off_hand"])}]
     lado, primeira, gira, flutua, golpeia = {}, {}, {}, {}, {}
-    for mao, p, pai in (("off_hand", "e", "leftItem"), ("main_hand", "d", "rightItem")):
+    for mao, p, pai in (("off_hand", "e", None), ("main_hand", "d", "rightItem")):
         piv = list(PIVO[mao])
-        ossos += [{"name": f"art_{p}_encaixe", "parent": pai, "pivot": piv}, {"name": f"art_{p}_ver", "parent": f"art_{p}_encaixe", "pivot": piv},
+        ossos += [{"name": f"art_{p}_encaixe", **({"parent": pai} if pai else {}), "pivot": piv}, {"name": f"art_{p}_ver", "parent": f"art_{p}_encaixe", "pivot": piv},
                   {"name": f"art_{p}_gira", "parent": f"art_{p}_ver", "pivot": piv}]
         nome = {b["name"]: f"art_{p}_{b['name']}" for b in base}
         vai = lambda v: [C.r2(a - o + n) for a, o, n in zip(v, ONDE, piv)]
@@ -201,7 +204,8 @@ def na_mao(el, geo, clipe, golpes):
         pos, rot = pose_primeira(mao, alvo)
         primeira[f"art_{p}_encaixe"] = {"position": pos, **({"rotation": rot} if any(rot) else {})}
         if mao == "off_hand":   # só o dono, em 1ª pessoa, e some enquanto a forma de ataque está em cena
-            ver = f"(c.item_slot == 'off_hand' && c.is_first_person) ? {escala:.4f} * (v.fendas_art_a ?? 1.0) : 0.0"
+            inteira = " || ".join(f"v.fendas_art_forma == {n}.0" for n in INTEIRAS)
+            ver = f"(c.item_slot == 'off_hand' && c.is_first_person && !({inteira})) ? {escala:.4f} * (v.fendas_art_a ?? 1.0) : 0.0"
             volta = "-38.0 + math.sin(query.life_time * 40.0) * 28.0" if el == "sombra" else "query.life_time * 28.0"   # o olho não mostra as costas
             # no golpe: avança para longe e um pouco para o meio da tela (a mira fica livre); no forte sobe, cresce e treme
             gira[f"art_{p}_gira"] = {"rotation": [0, volta, 0], "scale": [INCHA] * 3,
@@ -228,7 +232,8 @@ def na_mao(el, geo, clipe, golpes):
         "geometry": {"default": f"geometry.fendas.art_mao_{el}"},
         "animations": {n: f"animation.fendas.art_mao_{el}_{n}" for n in anims},
         "scripts": {"initialize": ["v.fendas_art_a = 1.0;"],
-                    "pre_animation": gesto_molang("c.owning_entity -> q.property('fendas:artefato')") + ["v.fendas_art_a = math.clamp((v.fendas_art_a ?? 1.0) + ((c.owning_entity -> q.property('fendas:artefato_some')) ? -5.0 : 5.0) * q.delta_time, 0.0, 1.0);"],
+                    "pre_animation": gesto_molang("c.owning_entity -> q.property('fendas:artefato')") + ["v.fendas_art_forma = c.owning_entity -> q.property('fendas:forma');",
+                                      "v.fendas_art_a = math.clamp((v.fendas_art_a ?? 1.0) + ((c.owning_entity -> q.property('fendas:artefato_some')) ? -5.0 : 5.0) * q.delta_time, 0.0, 1.0);"],
                     "animate": list(anims)},
         "render_controllers": ["controller.render.item_default", RC_MAO]}}})
     return {f"animation.fendas.art_mao_{el}_{n}": a for n, a in anims.items()}

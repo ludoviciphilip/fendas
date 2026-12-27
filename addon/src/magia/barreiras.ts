@@ -10,7 +10,12 @@
  */
 import { Player, system } from "@minecraft/server";
 
-export type Barreira = (p: Player, dano: number) => number;
+/** o que causou o golpe; quem não liga para isso ignora */
+export interface Golpe {
+  causa: string;
+  autor?: string;
+}
+export type Barreira = (p: Player, dano: number, golpe?: Golpe) => number;
 const barreiras = new Map<string, Barreira>();
 export const registraBarreira = (id: string, fn: Barreira) => void barreiras.set(id, fn);
 
@@ -29,12 +34,12 @@ export function trocaBarreira(p: Player, nova: string) {
 export const aoQuebrar: ((p: Player) => void)[] = [];
 export const quebrou = (p: Player) => aoQuebrar.forEach((f) => f(p));
 
-export function passaBarreiras(p: Player, dano: number): number {
+export function passaBarreiras(p: Player, dano: number, golpe?: Golpe): number {
   let sobra = dano;
   for (const [id, fn] of barreiras) {
     if (sobra <= 0) break;
     try {
-      sobra = Math.max(0, Math.min(sobra, fn(p, sobra)));
+      sobra = Math.max(0, Math.min(sobra, fn(p, sobra, golpe)));
     } catch (e) {
       console.warn("[Fendas] barreira falhou", id, String(e));
     }

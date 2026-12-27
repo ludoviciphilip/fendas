@@ -8,7 +8,7 @@ export type Forca = "barreira" | "rapida" | "media" | "forte" | "suprema" | "rac
 export const TEMPOS: Record<Forca, number> = { barreira: 5, rapida: 8, media: 20, forte: 36, suprema: 60, raca: 9 };
 
 const LISTAS: Record<Exclude<Forca, "raca" | "media">, string> = {
-  barreira: "escudo_fe bolha osso_guardiao pele_pedra espelho_luz barreira_arcana juramento_luz",
+  barreira: "veu_aprendiz escudo_fe bolha osso_guardiao pele_pedra espelho_luz barreira_arcana juramento_luz",
   rapida: "orbe teleporte brasa jato_dagua trilha_gelo retroceder ler_inimigo punho_fe flutuar mao_mana estrondo",
   forte: "muralha_chamas raio_saltador chuva_mansa prisao_gelo julgamento lanca_solar explosao_arcana poco_sombra tempo_lento apressar fogo_juizo erguer_ossos hino_guerra sentenca grande_final",
   suprema: "meteoro tempestade bencao_vigilia florescer ultimo_canto lua_viuva",

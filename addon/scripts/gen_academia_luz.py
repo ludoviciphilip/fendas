@@ -2,7 +2,7 @@
 """Iluminação da Academia (world/academia_luz.ts): textura e as partículas. Roda no build.sh.
 
 Textura 256x256, toda branca (a cor vem de cada peça): halo 64x64, aro 128x128 (tirado dos blocos do anel), vidraças
-em pé (32x128) e deitadas (128x32), manto do telhado nos dois sentidos e as poças ao pé das lanternas. Tudo some antes da borda. Os feixes reaproveitam a textura da Abadia (gen_abadia_luz.py).
+em pé (32x128) e deitadas (128x32), o brilho cheio da estufa e as poças ao pé das lanternas. Tudo some antes da borda. Os feixes reaproveitam a textura da Abadia (gen_abadia_luz.py).
 As partículas de longe (brilho, aro, feixe) nascem nos olhos de quem vê, com deslocamento, como o sino da Abadia."""
 import json
 import math
@@ -58,10 +58,9 @@ def aro():
     return out.resize((128, 128), Image.BILINEAR)
 
 
-def manto(u, v):
-    """brilho de telhado de vidro: comprido e cheio no eixo u, com as vidraças mal marcadas, macio em toda a borda"""
-    a = (1 - suave(.5, .98, abs(u))) * (1 - suave(0, .98, abs(v)))
-    return a * (.84 + .16 * math.cos(u * math.pi * 5.5))
+def lume(u, v):
+    """brilho redondo e cheio, de beira macia: vários lado a lado enchem um volume (a estufa) sem passar dele"""
+    return 1 - suave(.55, .98, math.hypot(u, v))
 
 
 def pes(u, v):
@@ -94,9 +93,7 @@ def atlas():
     im = Image.new("RGBA", LADO, (255, 255, 255, 0))
     im.paste(pinta(64, 64, halo), (0, 0))
     im.paste(aro(), (64, 0))
-    m = pinta(64, 64, manto)
-    im.paste(m, (0, 64))
-    im.paste(m.transpose(Image.ROTATE_90), (192, 128))
+    im.paste(pinta(64, 64, lume), (0, 64))
     im.paste(pinta(64, 64, pes), (0, 192))
     f = fileira()
     im.paste(f, (192, 0))
@@ -123,10 +120,7 @@ def particulas():
                            {"facing_camera_mode": "lookat_direction", "direction": {"mode": "custom_direction", "custom_direction": ["variable.dx", "variable.dy", "variable.dz"]}},
                            DESLOCA, ["variable.meio", "variable.larg"], TEX_ABADIA, (ABADIA_TW, ABADIA_TH), [.68, .80, 1]),
         "acad_chao": nova("acad_chao", [0, 0], [64, 64], deitada),
-        # deitado na água do telhado (a normal vem em variable.dx/dy): o comprimento corre ao longo da estufa
-        "acad_manto": nova("acad_manto", [0, 64], [64, 64],
-                           {"facing_camera_mode": "direction_z", "direction": {"mode": "custom_direction", "custom_direction": ["variable.dx", "variable.dy", 0]}}, DESLOCA),
-        "acad_manto_z": nova("acad_manto_z", [192, 128], [64, 64], deitada, DESLOCA),
+        "acad_lume": nova("acad_lume", [0, 64], [64, 64], {"facing_camera_mode": "rotate_xyz"}, DESLOCA),
         "acad_pes": nova("acad_pes", [0, 192], [64, 64], deitada),
         "acad_reflexo_aro": nova("acad_reflexo_aro", [64, 0], [128, 128], deitada),
         # `corte` = quantos px da fileira usar (25,6 por vidraça de 4 blocos)

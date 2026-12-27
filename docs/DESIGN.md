@@ -49,7 +49,7 @@ Fora da fatia (roadmap, §16): ofícios, talentos, Eras, segundo Reino, crônica
 
 | Recurso | Base | Cresce com | Regenera | Observação |
 |---|---|---|---|---|
-| **Vida** | 20 (vanilla) | Vigor (+2 por ponto, via Health Boost) | Vanilla | Mantemos o sistema de fome vanilla |
+| **Vida** | Pela origem **[v0.15.33]** (tabela abaixo) | Vigor (+2 por ponto) | Vanilla | Mantemos o sistema de fome vanilla |
 | **Stamina** | 100 | Fôlego (+8/ponto) | 22/s após **0,8 s** sem gastar ⚖ | Bloqueia ações quando zera |
 | **Mana** | 50 | Mente (+10/ponto) | 3/s fora de combate, 1,5/s em combate ⚖ **[v0.1]** | Classes de magia têm +50 base |
 
@@ -125,13 +125,28 @@ jogador morreu, ele deveria saber *por quê* e *o que fazer diferente*.
 
 | Atributo | Abreviação | Efeito |
 |---|---|---|
-| **Vigor** | VIG | +2 vida máx. a cada ponto (Health Boost), −1% dano recebido (máx 25%) |
+| **Vigor** | VIG | +2 vida máx. a cada ponto, −1% dano recebido (máx 25%) |
 | **Fôlego** | FOL | +8 stamina máx., +3% regen de stamina |
 | **Mente** | MEN | +10 mana máx., +4% regen de mana |
 | **Força** | FOR | +3% dano corpo a corpo, +postura |
 | **Destreza** | DES | +2% corpo a corpo, +4% projéteis, −2% custo de esquiva |
 | **Intelecto** | INT | Potência de magia arcana/elemental (Mago, Feiticeiro) |
 | **Fé** | FE | Potência de milagres/natureza/maldições (Paladino, Druida, Bruxo) |
+
+**Vida inicial por origem [v0.15.33]** (nível 1, sem bônus de povo; o povo com Vigor soma por cima):
+
+| Origem | Vida |
+|---|---|
+| Mago, Feiticeiro, Bardo, Druida, Bruxo | 18 |
+| Arqueiro, Assassino, Monge | 24 |
+| Guerreiro, Paladino | 32 |
+
+- Sem origem escolhida: 20.
+- Conta: `ClassDef.vida` (base) + 2 × (Vigor − 1). Só a base muda entre origens; os atributos não foram mexidos. Bases sempre pares.
+- No jogo: o corpo do jogador (`component_groups` `fendas:vida_14` a `fendas:vida_22`) dá o número base e o Health Boost soma de 4
+  em 4. Serve para qualquer número par a partir de 14.
+- Trocar o bônus não cura, não mata e não corta a vida atual; renascer volta cheio (`applyVigor`, sim `fendas:simvida`).
+- Planejado para a 0.15.34: origens mágicas começam entre 14 e 18, junto com uma barreira simples.
 
 - Cada nível dá **2 pontos de atributo** ⚖. Cada classe começa com uma distribuição própria (§4).
 - **Curva de XP:** `xp_para_proximo(n) = 60 + 40·n + 6·n²` ⚖ (nível 1→2: 106; 10→11: 1.060; 19→20: 2.986).
