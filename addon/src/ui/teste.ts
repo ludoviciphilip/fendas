@@ -13,7 +13,7 @@ import { desistir, iniciar as iniciaMissao, missaoDe } from "../quests/etapas";
 import { magiasDe } from "../magia/onde_aprende";
 import { applyVigor, getRT, maxMp, maxSt, setClass } from "../combat/state";
 import { PlayerData, getData, markDirty, saveData } from "../core/data";
-import { log, msg } from "../core/util";
+import { isOverworld, log, msg } from "../core/util";
 import { invocaAndarilho } from "../quests/andarilho";
 import { spawnMob } from "../realm/mobs";
 import { FAMILIARES, Familiar, IDS, chamar, conquista } from "../magia/familiares";
@@ -41,6 +41,7 @@ import { reitorTeste } from "../boss/reitor";
 import { LAB_ID, temArte } from "../world/laboratorio";
 import { TAG_GUARDA_COVEN, covens } from "../world/coven";
 import { ensureNearest, nearbySites } from "../world/placement";
+import { type ModoLuz, lugarPerto, modoDe, mudaModo } from "../world/lugares_luz";
 
 const PERSONAGEM = "fendas:teste_antes";
 const PROVA = "fendas:teste_prova";
@@ -490,6 +491,26 @@ const menuBrilho = (p: Player) =>
     ["Tirar e dizer o que era cada letra", () => recolheBrilho(p)],
   ]);
 
+const NOME_LUGAR: Record<string, string> = { castelo: "Castelo", forte: "Forte", acampamento: "Acampamento", cripta_neve: "Cripta da neve", cripta_afundada: "Cripta afundada" };
+const MODOS_LUZ: [ModoLuz, string, string][] = [
+  ["antes", "Como era antes", "a de antes"],
+  ["atual", "Como está hoje", "a de hoje"],
+  ["contraste", "Com mais sombra", "a com mais sombra"],
+];
+
+/** troca a luz do lugar em que se está, para comparar; a janela volta a cada toque */
+export function menuLuz(p: Player): unknown {
+  const s = isOverworld(p.dimension) ? lugarPerto(p.location) : undefined;
+  if (!s) return msg(p, "§7Você está longe dos lugares que dá para comparar. Chegue perto de um castelo, forte, acampamento, cripta ou vila.");
+  const nome = NOME_LUGAR[s.raceId] ?? `Vila ${RACE_BY_ID.get(s.raceId)?.name ?? ""}`;
+  const atual = modoDe(s);
+  return escolhe(p, "Comparar luz do lugar", `${nome}. Ligada agora: §e${MODOS_LUZ.find((m) => m[0] === atual)![2]}§r. A troca leva alguns segundos e vale para todos neste lugar.`,
+    MODOS_LUZ.map(([modo, rotulo]): Opcao => [modo === atual ? `${rotulo} (ligada)` : rotulo, () => {
+      mudaModo(s, modo);
+      return menuLuz(p);
+    }]));
+}
+
 // ======================= janela =======================
 type Opcao = [string, () => unknown];
 async function escolhe(p: Player, titulo: string, corpo: string, opcoes: Opcao[]) {
@@ -594,6 +615,7 @@ export function menuTeste(p: Player) {
     : "O que mudar o seu personagem guarda como ele está antes.";
   return escolhe(p, "Testes", guardado, [
     ["Comparar brilho", () => menuBrilho(p)],
+    ["Comparar luz do lugar", () => menuLuz(p)],
     ["Provação", () => provacoes(p)],
     ["Poderes", () => poderes(p)],
     ["Encantador", () => levaAoEncantador(p)],

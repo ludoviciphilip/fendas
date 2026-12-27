@@ -4,6 +4,16 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Comparar a luz dos lugares (0.15.46; `scriptevent fendas:simluzes` antes)
+De noite, com o **Vibrant Visuals ligado** e sem luz na mão. Comece pelo forte.
+1. Fique perto do lugar (dentro ou logo ao lado) e abra `/fendas:teste` > "Comparar luz do lugar". A janela diz o lugar e qual luz está ligada.
+2. Toque "Como era antes", feche, espere uns 5 s e olhe. Tire um print.
+3. Repita com "Como está hoje" e "Com mais sombra", do mesmo ponto. Faça um print de longe e um de dentro.
+4. Deixe ligada a que preferir e diga qual foi. Enquanto você não decidir, todo lugar fica em "Como está hoje".
+- [ ] Forte: dá para ver diferença entre as três? Qual ficou melhor?
+- [ ] "Com mais sombra": dá para lutar sem ficar às cegas (forte, uma vila, uma cripta)?
+- [ ] Alguma tocha, lanterna, fogueira ou construção mudou ou sumiu? (Não deveria.)
+
 ## Luz dos lugares (0.15.45; `scriptevent fendas:simluzes` e `simacademia` antes)
 Com o **Vibrant Visuals ligado**, de noite. `/fendas:irpara` com `castelo_ruinas`, `forte_bandidos`, `acampamento_bandidos`,
 `dungeon_cripta_neve`, `dungeon_cripta_afundada` e as `vila_<povo>` (vale em lugar já construído; a luz chega em uns 2 s).
