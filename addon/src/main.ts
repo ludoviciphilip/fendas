@@ -114,6 +114,7 @@ import { startAbadia } from "./world/abadia";
 import { startEnsinoAbadia } from "./world/abadia_ensino";
 import { startCasasBruxa } from "./world/casas_bruxa";
 import { startCoven } from "./world/coven";
+import { startIrmas } from "./boss/irmas";
 import { startLugaresDeEnsino } from "./world/alq";
 import { startAlquimia } from "./quests/alquimia";
 import { startBruxas } from "./quests/bruxas";
@@ -1007,6 +1008,7 @@ function start() {
   startEnsinoAbadia();
   startCasasBruxa();
   startCoven();
+  startIrmas();
   startBruxas();
   startLugaresDeEnsino();
   startAlquimia();

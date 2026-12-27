@@ -178,9 +178,9 @@ async function run() {
       CONQUISTA.ligada = true;
       try {
         const diamantes = countItem(p, "minecraft:diamond");
-        const veio = abreBau(p, s), outra = abreBau(p, s);
-        check("ligada: baú já levado ainda entrega o prêmio, sem repetir o saque", veio && !outra && certos.every((id) => temConquista(p, id)) && countItem(p, "minecraft:diamond") === diamantes, `${veio}/${outra}`);
-        check("ligada: cada um recebe o seu", abreBau(q, s) && certos.every((id) => temConquista(q, id)));
+        const veio = abreBau(p, s);
+        // o prêmio certo que ficava aqui passou a ser de chefe
+        check("ligada: o baú não guarda prêmio certo nem repete o saque", !certos.length && !veio && countItem(p, "minecraft:diamond") === diamantes, `${certos.length} certos, ${veio}`);
       } finally {
         CONQUISTA.ligada = comoEstava;
       }

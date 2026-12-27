@@ -8,9 +8,9 @@ import { SKILLS } from "./memory";
 /** a chave única: desligada, lojas, aulas e baús seguem a regra antiga. Só os testes a mudam em execução */
 export const CONQUISTA = { ligada: true };
 
-export type Destino = "mercador" | "academia" | "abadia" | "casa_torta" | "casa_toco" | "palafita" | "coven" | "vila_shadar" | "vila_feerico" | "vila_ventano" | "guarda" | "acampamento" | "forte" | "castelo" | "masmorra" | "chefe_guardiao_gelo" | "chefe_devorador_selva" | "chefe_verme_dunas" | "chefe_cleriga_corrompida" | "chefe_rei_sitiado" | "chefe_capitao_bandido" | "chefe_zefira" | "prova_final" | "ala_ruinas" | "observatorio" | "torre" | "alquimista" | "circulo_druida";
+export type Destino = "mercador" | "academia" | "abadia" | "casa_torta" | "casa_toco" | "palafita" | "coven" | "vila_shadar" | "vila_feerico" | "vila_ventano" | "guarda" | "acampamento" | "forte" | "castelo" | "masmorra" | "chefe_guardiao_gelo" | "chefe_devorador_selva" | "chefe_verme_dunas" | "chefe_cleriga_corrompida" | "chefe_rei_sitiado" | "chefe_capitao_bandido" | "chefe_zefira" | "chefe_tres_irmas" | "prova_final" | "ala_ruinas" | "observatorio" | "torre" | "alquimista" | "circulo_druida";
 /** o lugar planejado, quando o de hoje é provisório */
-export type DestinoFinal = Destino | "tres_irmas" | "reitor" | "experimento";
+export type DestinoFinal = Destino | "reitor" | "experimento";
 export type MoldeId = "travessia" | "seguir" | "imitar" | "achar" | "guardar" | "mudar" | "duelo" | "ritmo" | "colher" | "decifrar" | "resistir" | "preco" | "nenhum";
 export type Tema = "cripta_neve" | "templo_selva" | "cripta_afundada" | "mina_deserto";
 
@@ -58,7 +58,7 @@ export const LUGARES: Record<DestinoFinal, { nome: string; pista: string }> = {
   ala_ruinas: { nome: "Ala em ruínas da Academia", pista: "Há uma ala que os alunos fingem não existir." },
   observatorio: { nome: "Observatório da Academia", pista: "O relógio do observatório anda para trás uma hora por noite." },
   torre: { nome: "Torre do Mago", pista: "A luz da torre apagou, os livros não." },
-  tres_irmas: { nome: "Três Irmãs", pista: "As pedras são três. Alguém ainda falta." },
+  chefe_tres_irmas: { nome: "Chefe: Três Irmãs", pista: "As pedras são três. Alguém ainda falta." },
   alquimista: { nome: "Casa alquímica (Silvério)", pista: "Fumaça colorida numa chaminé: tem gente misturando o que não devia." },
   circulo_druida: { nome: "Círculo druida (Aroeira)", pista: "Há uma árvore que vive as quatro estações ao mesmo tempo." },
   reitor: { nome: "Reitor", pista: "O relógio do observatório anda para trás uma hora por noite." },
@@ -200,7 +200,7 @@ export const FONTE: Record<string, Fonte> = {
   coluna_aurora: { destino: "masmorra", molde: "nenhum", tarefa: "Abrir o baú do salão depois do chefe: Cripta de Neve.", pista: "No gelo há uma manhã presa.", sorteio: true, tema: "cripta_neve" },
   sudario_sombra: { destino: "coven", molde: "travessia", tarefa: "Cruzar a clareira sem ser visto pelas pedras.", pista: "As pedras olham.", sorteio: true },
   hino_guerra: { destino: "abadia", molde: "achar", tarefa: "Achar as três folhas do hino na capela afundada.", pista: "Falta uma estrofe no púlpito.", sorteio: false },
-  sentenca: { destino: "coven", molde: "nenhum", tarefa: "Abrir o baú do coven.", pista: "A pedra maior está riscada por dentro.", sorteio: false, surpresa: true, provisorio: true, destinoFinal: "tres_irmas" },
+  sentenca: { destino: "chefe_tres_irmas", molde: "nenhum", tarefa: "Vencer as Três Irmãs pela primeira vez.", pista: "As pedras são três. Alguém ainda falta.", sorteio: false, surpresa: true },
   lamento: { destino: "coven", molde: "ritmo", tarefa: "Responder ao lamento no tempo dele.", pista: "De madrugada alguém chora em três vozes.", sorteio: true, surpresa: true },
   ultimo_canto: { destino: "chefe_rei_sitiado", molde: "nenhum", tarefa: "Vencer o Rei Sitiado pela primeira vez.", pista: "Ninguém que ficou no castelo olhava para fora.", sorteio: false, surpresa: true },
   muralha_chamas: { destino: "academia", molde: "guardar", tarefa: "Segurar a porta da biblioteca contra ecos.", pista: "A porta da biblioteca tem marcas de fogo do lado de fora.", sorteio: false },

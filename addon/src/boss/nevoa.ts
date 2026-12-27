@@ -34,6 +34,8 @@ export interface Vigia {
   chefe: Entity;
   limites?: { min: Vector3; max: Vector3 };
   porta?: Porta;
+  /** chefes em grupo (as Três Irmãs): trocar a referência não reabre a névoa */
+  grupo?: boolean;
 }
 
 export const REGRAS = {
@@ -117,7 +119,7 @@ function puxa(f: Forma, p: Vector3, folga: number): Vector3 {
 /** chamado a cada passada da sala de chefe enquanto o chefe existe */
 export function vigiaArena(v: Vigia) {
   const A = arenas.get(v.siteId);
-  if (A && A.v.chefe.id === v.chefe.id) {
+  if (A && (v.grupo || A.v.chefe.id === v.chefe.id)) {
     A.v = v;
     A.forma = formaDoVigia(v);
     return;
@@ -267,7 +269,7 @@ function varre(A: Arena) {
   for (const e of world.getDimension("overworld").getEntities({ location: m, maxDistance: alcance })) {
     try {
       if (e.typeId === "minecraft:player" || e.id === A.v.chefe.id || !contem(f, e.location) || !isEnemy(e)) continue;
-      if (e.hasTag("fendas_boss_add") || e.hasTag("fendas_familiar") || e.typeId === "fendas:selo_ritual" || e.typeId.startsWith("fendas:npc")) continue;
+      if (e.hasTag("fendas_boss_add") || e.hasTag("fendas_irma") || e.hasTag("fendas_familiar") || e.typeId === "fendas:selo_ritual" || e.typeId.startsWith("fendas:npc")) continue;
       if (e.getComponent("minecraft:is_tamed") || (e.getComponent("minecraft:tameable") as { isTamed?: boolean } | undefined)?.isTamed) continue;
       if (e.nameTag && !e.hasTag("fendas_nomeado") && !nomeDoJogo(e)) continue;
       // Nomeados têm história e outros chefes têm luta própria: vão para fora, não somem
@@ -416,7 +418,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   if (!autor) return;
   for (const A of arenas.values()) {
     try {
-      const daLuta = (e: Entity) => e.id === A.v.chefe.id || (e.isValid && e.hasTag("fendas_boss_add") && contem(A.forma, e.location, 4));
+      const daLuta = (e: Entity) => e.id === A.v.chefe.id || (e.isValid && (e.hasTag("fendas_boss_add") || e.hasTag("fendas_irma")) && contem(A.forma, e.location, 4));
       const jogadorDaqui = (e: Entity) => e.typeId === "minecraft:player" && (A.dentro.has(e.id) || contem(A.forma, e.location, 1));
       // o ataque nativo dos ajudantes dá zero: encostar em alguém não é luta, e manteria a névoa fechada à toa
       if ((daLuta(ferido) && jogadorDaqui(autor)) || (ev.damage > 0 && daLuta(autor) && jogadorDaqui(ferido))) {
