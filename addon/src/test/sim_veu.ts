@@ -14,7 +14,7 @@ import { paraEfeitos } from "../magia/formas";
 import { MAX_NIVEL, Via, defineNivel, efeitoDe, textoDaMagia } from "../magia/maestria";
 import { reflexoTeste } from "../magia/reflexo";
 import { veuDe, veuTeste } from "../magia/veu";
-import { VEU, golpesDoVeu } from "../magia/veu_dados";
+import { VEU, golpesDoVeu, reservaDoVeu } from "../magia/veu_dados";
 import { ficha } from "../ui/ficha";
 import { linhaDaLoja } from "../ui/menu";
 import { palco, wait } from "./sim_poderes_shadar";
@@ -63,11 +63,11 @@ async function run() {
       await wait(2);
       return antes - T.vida(p);
     };
-    /** bate com golpes fortes até o véu cair e soma o que ele segurou */
-    const esvazia = async (e: Entity, semNada: number) => {
+    /** bate até o véu cair e soma o que ele segurou; `semNada` é a vida que o mesmo golpe tira sem véu */
+    const esvazia = async (e: Entity, semNada: number, forca = 12) => {
       let soma = 0, n = 0;
       while (veuDe(p) && n < 8) {
-        soma += semNada - (await golpe(e, 12));
+        soma += semNada - (await golpe(e, forca));
         n++;
       }
       return { soma, n };
@@ -126,7 +126,7 @@ async function run() {
       await nasce("paladino");
       check("paladino: não começa com o Véu", !getData(p).learned!.includes(VEU.id), `${getData(p).learned}`);
 
-      // ---- golpes por maestria, limite e teto ----
+      // ---- golpes, reserva e teto ----
       await nasce("mago");
       const d = getData(p);
       d.bonus.men = 40;
@@ -134,25 +134,38 @@ async function run() {
         await limpa();
         const e = await T.alvo(0, 6);
         defineNivel(p, VEU.id, n);
-        const semNada = await golpe(e, 12);
+        const golpes = golpesDoVeu(n), reserva = reservaDoVeu(n);
+        const [s8, s12, s14, s22] = [await golpe(e, 8), await golpe(e, 12), await golpe(e, 14), await golpe(e, 22)];
         await lanca(VEU.id);
-        check(`maestria ${n}: começa com ${golpesDoVeu(n)}`, veuDe(p)?.restam === golpesDoVeu(n), `${veuDe(p)?.restam}`);
-        // golpe fraco também gasta um
+        check(`maestria ${n}: começa com ${golpes} golpe(s) e ${reserva} de reserva`, veuDe(p)?.restam === golpes && veuDe(p)?.reserva === reserva, `${veuDe(p)?.restam} ${veuDe(p)?.reserva}`);
+        const oito = await golpe(e, 8);
+        check(`maestria ${n}: golpe de 8 no véu cheio não tira vida`, s8 > 0 && oito < 0.01, `sem ${s8.toFixed(2)}, com ${oito.toFixed(2)}`);
+
+        // golpes fracos: acabam os golpes antes da reserva, e cada um gasta um
+        await lanca(VEU.id);
         let segurados = 0;
         while (veuDe(p) && segurados < 6) {
-          const perdeu = await golpe(e, 1);
+          const perdeu = await golpe(e, 2);
           if (perdeu > 0.01) break;
           segurados++;
         }
-        const depois = await golpe(e, 1);
-        check(`maestria ${n}: quebra em ${golpesDoVeu(n)} golpe(s)`, segurados === golpesDoVeu(n) && !veuDe(p) && depois > 0, `segurou ${segurados}, depois ${depois}`);
-        check(`maestria ${n}: depois de quebrar a recarga é curta`, (getRT(p).cd.get(VEU.id) ?? 0) - now() <= VEU.cd, `${(getRT(p).cd.get(VEU.id) ?? 0) - now()}`);
-        check(`maestria ${n}: o texto diz os golpes`, textoDaMagia(VEU.id, n).includes(`segura ${golpesDoVeu(n)} golpe`), textoDaMagia(VEU.id, n));
+        const depois = await golpe(e, 2);
+        check(`maestria ${n}: golpes fracos rasgam em ${golpes}`, segurados === golpes && !veuDe(p) && depois > 0, `segurou ${segurados}, depois ${depois}`);
+        check(`maestria ${n}: depois de rasgar a recarga é curta`, (getRT(p).cd.get(VEU.id) ?? 0) - now() <= VEU.cd, `${(getRT(p).cd.get(VEU.id) ?? 0) - now()}`);
+        check(`maestria ${n}: o texto diz golpes e dano`, textoDaMagia(VEU.id, n).includes(`segura ${golpes} golpe`) && textoDaMagia(VEU.id, n).includes(`até ${reserva} de dano`), textoDaMagia(VEU.id, n));
 
         await lanca(VEU.id);
-        const primeiro = semNada - (await golpe(e, 12));
-        check(`maestria ${n}: cada golpe segura até ${VEU.limite}`, Math.abs(primeiro - VEU.limite) < 0.3, `sem ${semNada.toFixed(2)}, segurou ${primeiro.toFixed(2)}`);
+        const catorze = await golpe(e, 14);
+        check(`maestria ${n}: do golpe de 14 passa só o resto`, Math.abs(s14 - catorze - Math.min(reserva, s14)) < 0.3, `sem ${s14.toFixed(2)}, passou ${catorze.toFixed(2)}`);
         veuTeste.limpa();
+
+        await lanca(VEU.id);
+        const { soma } = await esvazia(e, s12);
+        check(`maestria ${n}: o total segurado é a reserva`, Math.abs(soma - reserva) < 0.3, `${soma.toFixed(2)} de ${reserva}`);
+
+        await lanca(VEU.id);
+        const enorme = await golpe(e, 22);
+        check(`maestria ${n}: um golpe enorme rasga tudo`, !veuDe(p) && Math.abs(s22 - enorme - reserva) < 0.3, `sem ${s22.toFixed(2)}, passou ${enorme.toFixed(2)}, restam ${veuDe(p)?.restam}`);
       }
 
       // o total segurado de verdade contra a Arcana de verdade, mesma maestria, mesmo catalisador e os dois caminhos
@@ -170,9 +183,10 @@ async function run() {
           await lanca(ARCANA);
           const arcana = escudoDe(p)?.max ?? 0;
           barreiraTeste.limpa();
-          const semNada = await golpe(e, 12);
+          // três golpes médios: o total com os três gastos
+          const semNada = await golpe(e, 5);
           await lanca(VEU.id);
-          const { soma, n } = await esvazia(e, semNada);
+          const { soma, n } = await esvazia(e, semNada, 5);
           check(`teto ${cat.slice(7)} caminho ${via}: o Véu segura menos que a Arcana`, n === 3 && soma > 0 && soma < arcana, `véu ${soma.toFixed(2)} em ${n}, arcana ${arcana.toFixed(2)}`);
         }
 
@@ -183,7 +197,7 @@ async function run() {
         for (let n = 1; n <= MAX_NIVEL; n++)
           for (const via of [undefined, "a", "b"] as (Via | undefined)[]) {
             const arcana = SKILLS[ARCANA].base * potenciaDe(p, c) * efeitoDe(ARCANA, n, via).poder;
-            const veu = golpesDoVeu(n) * VEU.limite;
+            const veu = reservaDoVeu(n);
             if (veu >= arcana) fura = `${c.id} m${n} ${via}: ${veu} >= ${arcana.toFixed(2)}`;
             if (!via) tabela.push(`${c.id.slice(7)} m${n}: véu ${veu} / arcana ${arcana.toFixed(1)}`);
           }
@@ -201,7 +215,7 @@ async function run() {
         await lanca(VEU.id);
         p.extinguishFire(true); // a descarga da sobrecarga queima: o fogo atrapalharia a conta
         const { soma } = await esvazia(e, semNada);
-        check("sobrecarga: o véu segura o mesmo", Math.abs(soma - VEU.limite) < 0.3, soma.toFixed(2));
+        check("sobrecarga: o véu segura o mesmo", Math.abs(soma - reservaDoVeu(1)) < 0.3, soma.toFixed(2));
       }
 
       // ---- golpes em sequência do mesmo ataque ----
@@ -221,11 +235,26 @@ async function run() {
         dealDamage(p, 3, e, "entityAttack");
         await wait(2);
         check("mesmo ataque: gasta um só", veuDe(p)?.restam === 1, `${veuDe(p)?.restam}`);
-        check("mesmo ataque: os dois juntos não passam do limite", Math.abs(h - T.vida(p) - (6 - VEU.limite)) < 0.3, `perdeu ${(h - T.vida(p)).toFixed(2)}`);
+        check("mesmo ataque: os dois saem da mesma reserva", h - T.vida(p) < 0.01 && Math.abs((veuDe(p)?.reserva ?? 0) - (reservaDoVeu(3) - 6)) < 0.3, `perdeu ${(h - T.vida(p)).toFixed(2)}, reserva ${veuDe(p)?.reserva}`);
         h = T.vida(p);
         dealDamage(p, 3, outro, "entityAttack");
         await wait(2);
         check("outro atacante gasta outro golpe", !veuDe(p) && h - T.vida(p) < 0.01, `${veuDe(p)?.restam} ${(h - T.vida(p)).toFixed(2)}`);
+      }
+
+      await limpa();
+      {
+        const e = await T.alvo(0, 6);
+        await lanca(VEU.id);
+        await wait(14);
+        T.cura();
+        await wait(3);
+        const h = T.vida(p);
+        dealDamage(p, 8, e, "entityAttack");
+        await wait(3);
+        dealDamage(p, 8, e, "entityAttack");
+        await wait(2);
+        check("mesmo ataque: a reserva acaba com fitas sobrando e o véu se rasga", !veuDe(p) && Math.abs(h - T.vida(p) - (16 - reservaDoVeu(3))) < 0.3, `perdeu ${(h - T.vida(p)).toFixed(2)}, restam ${veuDe(p)?.restam}`);
       }
 
       // ---- dano contínuo, vazio e /kill ----

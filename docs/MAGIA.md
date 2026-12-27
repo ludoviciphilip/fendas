@@ -207,15 +207,15 @@ origens compram no Mercador de Magia por 8 penas.
 
 - Sai com cajado, varinha, selo ou instrumento, sem exigir atributo. Custa 10 de mana e dura até quebrar ou 20 segundos.
 - Segura **golpes**: 1 no começo, 2 na maestria 3 e 3 na maestria 5. Um golpe fraco também gasta um.
-- Cada golpe segurado vai até **5 de dano**; o que passar fere. Vários golpes do mesmo atacante quase juntos contam como um só.
+- O véu inteiro aguenta **10 de dano** (12 na maestria 3, 14 na 5): cada golpe tira dele o que couber, e ele se rasga quando
+  acabam os golpes ou essa reserva. O que passar fere. Vários golpes do mesmo atacante quase juntos gastam um golpe só.
 - A recarga de 12 segundos só começa quando o véu cai.
 - Não segura fogo no corpo, veneno, fome, afogamento nem a queda no vazio. Não reflete. Não se soma com a Barreira Arcana,
   o Juramento da Luz nem a Bolha. O que ele segura inteiro não desfaz a magia que você está conjurando.
 - Catalisador, sobrecarga e caminho de maestria não fazem o véu segurar mais.
 - No quinto nível: **Constância** (recarga menor) ou **Fio Longo** (dura o dobro e custa menos mana).
 
-O limite de 5 existe para os três golpes somados (15) ficarem sempre abaixo da Barreira Arcana de quem tem a mesma maestria,
-mesmo com a varinha mais simples.
+A reserva (10, 12 e 14) fica sempre abaixo da Barreira Arcana de quem tem a mesma maestria, mesmo com a varinha mais simples.
 
 ## Maestria (feita em 25/12, à espera de teste)
 - Cinco níveis por magia, em `addon/src/magia/maestria.ts`. Máximo com uns 170 usos de uma magia média.
