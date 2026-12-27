@@ -372,6 +372,8 @@ não simplesmente comprando de um NPC, especialmente o mercado da fenda que é m
   Shadar-kai viram **Umbrais** (vivem entre a luz e a sombra), Feéricos viram **Serenos** (o orvalho da noite; Corte do Orvalho).
   **Mudapele**, **Forjados** e **Ventanos** ficam. Trocar só o que se lê, nunca os ids salvos no mundo.
 - **Ventanos precisam de corpo novo:** "o modelo deles é meio bunda, olhando são só humanos com outra roupa". Vale para NPC e jogador.
+  **Escolhido pelo Luis: o 2 da `folha_ventanos_novos.jpg`, "Feitos de vento"** (mármore com veios azuis que se desfaz em nuvem nos antebraços e
+  nas pernas, cabelo de vapor). A resolver: a nuvem tem de continuar visível com armadura e luvas.
 
 ## Magias com personalidade (pedido do Luis em 2026-12-27; aprovou as seis: "Curti todas, pode fazer as seis! Começa pelo Sapo")
 "a mágia fogo-fátuos é uma das mais divertidas e criativas que usei até então kkkk, seria legal mais magias diferentes assim".
