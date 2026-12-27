@@ -110,6 +110,8 @@ async function run() {
       for (let x = a.x0; x <= a.x1; x++)
         for (let z = a.z0; z <= a.z1; z++) {
           for (let dy = a.y0; dy <= a.y1; dy++) {
+            // o anel do poço é a única coisa na arena, e tem um bloco só
+            if (dy === a.y0 && COVEN.anel.some(([i, , k]) => i === x && k === z)) continue;
             const q = no({ dx: x, dy, dz: z });
             const t = tipo(q);
             if (!VAZIO.test(t) && t !== FOGO) ocupada.push(`${x},${dy},${z} ${t}`);
@@ -167,7 +169,8 @@ async function run() {
       check("baú: uma parte por jogador", um && !dois && outro && countItem(p, "minecraft:diamond") >= 2 && countItem(q, "minecraft:diamond") >= 2, `${um}/${dois}/${outro}`);
 
       // ---- fogo ----
-      const f = no(COVEN.centro);
+      const [fx, fy, fz] = COVEN.fogo[0];
+      const f = no({ dx: fx, dy: fy, dz: fz });
       const v = await cria("Curioso", { x: f.x + 0.5, y: f.y, z: f.z + 0.5 }, GameMode.Survival);
       const vida = () => v.getComponent("minecraft:health")!.currentValue;
       const antes = vida();
@@ -183,13 +186,17 @@ async function run() {
       // ---- noite de ritual ----
       check("o ritual segue a lua e a hora", ritualEm(18000, FASES_DE_RITUAL[0]) && !ritualEm(6000, FASES_DE_RITUAL[0]) && !ritualEm(18000, 2));
       const acesas = () => COVEN.velas.filter(([dx, dy, dz]) => dim.getBlock(no({ dx, dy, dz }))?.permutation.getState("lit") === true).length;
-      const altas = () => COVEN.fogoRitual.filter(([dx, dy, dz]) => tipo(no({ dx, dy, dz })) === FOGO).length;
+      const altas = () => COVEN.fogo.filter(([dx, dy, dz, , , n]) => {
+        const b = dim.getBlock(no({ dx, dy: dy + n - 1, dz }));
+        return b?.typeId === FOGO && b.permutation.getState("fendas:ritual" as any) === true;
+      }).length;
       check("de dia: velas apagadas e fogo baixo", !noiteDeRitual() && acesas() === 0 && altas() === 0, `${acesas()} velas, ${altas()} chamas`);
       ritualFingido.ligado = true;
       await wait(60);
-      check("noite de ritual liga", acesas() === COVEN.velas.length && altas() === COVEN.fogoRitual.length, `${acesas()}/${COVEN.velas.length} velas, ${altas()}/${COVEN.fogoRitual.length} chamas`);
+      check("noite de ritual liga", acesas() === COVEN.velas.length && altas() === COVEN.fogo.length, `${acesas()}/${COVEN.velas.length} velas, ${altas()}/${COVEN.fogo.length} chamas`);
 
       // ---- partículas ----
+      world.setTimeOfDay(18000); // com o luar, que só existe de noite
       for (const ritual of [false, true]) {
         // cada peça de luz tem duas vivas; brasas 2 e névoa 2
         const vivas = luzesDo(s, v.location, ritual).length * 2 + 4;

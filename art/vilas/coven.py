@@ -26,13 +26,14 @@ ENTRADAS = (0, -80, -152, 140)       # graus a partir da frente, horário (para 
 FOGO = "fendas:luz_fogo_coven"       # o nome começa em luz_: o mod já trata como vazio (mira, projétil, câmera)
 
 CHAO = {"grass_block": 24, "podzol": 30, "coarse_dirt": 24, "moss_block": 12, "dirt_with_roots": 10}
-PEDRA_PE = {"mossy_cobblestone": 36, "cobbled_deepslate": 28, "deepslate_bricks": 14, "moss_block": 12, "dark_prismarine": 10}
-PEDRA = {"mossy_cobblestone": 34, "mossy_stone_bricks": 20, "moss_block": 18, "cobbled_deepslate": 16, "dark_prismarine": 12}
-PEDRA_TOPO = {"mossy_cobblestone": 34, "mossy_stone_bricks": 30, "tuff_bricks": 14, "cobbled_deepslate": 12, "moss_block": 10}
-ARO = {"deepslate_tiles": 45, "polished_deepslate": 25, "cracked_deepslate_tiles": 20, "deepslate_bricks": 10}
-BEIRA = {"tuff_bricks": 40, "polished_tuff": 25, "mossy_stone_bricks": 25, "andesite": 10}
-FUNDO = {"deepslate_tiles": 34, "mossy_cobblestone": 26, "cobbled_deepslate": 24, "mossy_stone_bricks": 16}
-PANO = ("purple_wool", "black_wool", "purple_wool", "black_wool", "black_wool", "purple_terracotta", "gray_wool")
+# monólitos: uma pedra só, quase preta; o musgo entra depois, em manchas (veste_musgo)
+PRETA, ESCURA, CINZA, MUSGO, MUSGO_ESCURO = "blackstone", "cobbled_deepslate", "deepslate", "moss_block", "green_terracotta"
+PEDRA_PE = {"cobbled_deepslate": 45, "blackstone": 55}
+ARO = {"deepslate_tiles": 45, "blackstone": 35, "cracked_deepslate_tiles": 20}
+BEIRA = {"deepslate_tiles": 55, "blackstone": 25, "cracked_deepslate_tiles": 20}
+FUNDO = {"deepslate_tiles": 46, "cobbled_deepslate": 38, "mossy_cobblestone": 16}
+ANEL_PEDRA = {"deepslate": 45, "cobbled_deepslate": 30, "tuff": 25}
+PANO = ("black_wool", "blue_terracotta", "black_wool", "blue_terracotta", "black_wool")
 
 # (du, dv) do ponto de cada irmã e o monólito dela
 MONOLITOS = (("fundo", 1, 23), ("esquerda", -22, 14), ("direita", 22, 5))
@@ -74,6 +75,8 @@ class Mundo:
         self.r = random.Random(1531)
         self.velas = []
         self.lanternas = []
+        self.anel = []
+        self.musgo = self.pele = 0
 
     def x(self, u):
         return C - u
@@ -139,7 +142,17 @@ def chao(m):
             m.set(u, G, v, topo)
 
 
+# aberturas largas do anel (graus a partir da frente): as quatro trilhas e a direita
+ABERTURAS = ENTRADAS + (65,)
+
+
+def aberto(u, v):
+    g = angulo(u, v)
+    return any(abs((g - a + 180) % 360 - 180) < 13 for a in ABERTURAS)
+
+
 def poco(m):
+    m.anel = []
     for u in range(-13, 14):
         for v in range(-13, 14):
             d = dist_oito(u, v)
@@ -147,51 +160,60 @@ def poco(m):
                 m.set(u, 1, v, FUNDO)
                 m.set(u, 0, v, "deepslate")
                 if d > 7.2:
-                    m.g.slab(C - u, G, C + v, "mossy_stone_brick_slab" if m.r.random() < .7 else "mossy_cobblestone_slab")
+                    m.g.slab(C - u, G, C + v, "cobbled_deepslate_slab" if m.r.random() < .7 else "mossy_cobblestone_slab")
                 else:
                     m.set(u, G, v, "air")
             elif d <= 9.6:
-                m.set(u, G, v, BEIRA)                     # beirada clara, rente ao chão
-            elif d <= 11.6 and (d <= 10.6 or ruido(u, v, 1.4, 5) > .45):
-                m.set(u, G, v, ARO)                       # aro escuro em volta
+                m.set(u, G, v, BEIRA)                     # beirada rente ao chão: o degrau para sair
+            elif d <= 11.6:
+                m.set(u, G, v, ARO)
+                # pedras erguidas um bloco, fora da beirada, para se sair com um pulo de qualquer lado
+                if d <= 11.0 and not aberto(u, v):
+                    k = ruido(u, v, 1.3, 5)
+                    if k > .62:
+                        m.set(u, G + 1, v, ANEL_PEDRA)
+                    elif k > .18:
+                        m.set(u, G + 1, v, ANEL_PEDRA if (u + 2 * v) % 3 else "cobbled_deepslate_wall" if d > 10.2 else ANEL_PEDRA)
+                    else:
+                        m.g.slab(C - u, G + 1, C + v, "cobbled_deepslate_slab")
+                    m.anel.append((u, v))
     # estrado: miolo na altura do chão, com um degrau de meio bloco em volta
-    for u in range(-4, 5):
-        for v in range(-4, 5):
+    for u in range(-5, 6):
+        for v in range(-5, 6):
             d = dist_oito(u, v)
-            if d <= 2.4:
-                m.set(u, G, v, {"deepslate_bricks": 50, "mossy_stone_bricks": 30, "chiseled_deepslate": 8, "mossy_cobblestone": 20})
-            elif d <= 3.5:
-                m.g.slab(C - u, G, C + v, "deepslate_brick_slab" if m.r.random() < .5 else "mossy_stone_brick_slab")
+            if d <= 3.4:
+                m.set(u, G, v, {"deepslate_bricks": 50, "deepslate_tiles": 30, "chiseled_deepslate": 8, "cobbled_deepslate": 20})
+            elif d <= 4.5:
+                m.g.slab(C - u, G, C + v, "deepslate_brick_slab" if m.r.random() < .5 else "cobbled_deepslate_slab")
 
 
-# (u, andar acima do chão, v, grande)
-FOGOS = ((0, 1, 0, 1), (0, 2, 0, 1), (0, 3, 0, 1), (1, 1, 0, 1), (1, 2, 0, 0), (0, 1, 1, 1), (-1, 1, 0, 1), (-1, 2, 0, 0),
-         (0, 1, -1, 1), (2, 1, 2, 1), (-2, 1, 1, 1), (2, 1, -1, 1), (-1, 1, -2, 1), (-2, 1, -1, 0), (1, 1, 2, 0),
-         (3, 1, 0, 1), (-3, 1, -1, 1), (0, 1, 3, 0))
-# só na noite de ritual: o fogo cresce para cima e para os lados
-FOGOS_RITUAL = ((0, 4, 0, 1), (0, 5, 0, 1), (0, 6, 0, 0), (1, 3, 0, 1), (0, 2, 1, 1), (0, 3, 1, 0), (-1, 3, 0, 0),
-                (-1, 1, -1, 1), (1, 1, 1, 1), (1, 1, -2, 1), (0, 2, -1, 1), (-2, 2, 1, 0), (2, 2, 2, 0))
+# quatro fogueiras separadas sobre o estrado: (u, v, tamanho, fatias de altura na noite comum, fatias no ritual).
+# As fatias são blocos empilhados que desenham partes de UMA chama só (tamanhos em addon/scripts/gen_coven.py).
+FOGOS = ((0, 2, 3, 2, 3), (-3, 0, 2, 2, 3), (3, -1, 1, 2, 3), (0, -3, 0, 2, 2))
 
 
 def fogo(m):
-    for u, andar_, v, grande in FOGOS:
-        m.g.b[C - u, G + andar_, C + v] = (FOGO, (("fendas:alto", bool(grande)),))
+    for u, v, tam, n, _ in FOGOS:
+        for parte in range(n):
+            m.g.b[C - u, G + 1 + parte, C + v] = (FOGO, (("fendas:parte", parte), ("fendas:ritual", False), ("fendas:tam", tam)))
 
 
 # ====================================================================== monólitos
 # caixas (du0, du1, dv0, dv1, altura acima do chão); dv negativo = lado do fogo
 FORMAS = {
-    # corpo grosso até o meio, agulhas soltas de alturas diferentes no alto e um pé largo em degraus
-    "fundo": [(-4, 3, 0, 1, 10), (-3, 2, -1, 2, 12), (-2, 2, -1, 2, 15), (-2, 0, 0, 2, 20), (-1, 0, 0, 1, 25), (0, 0, 0, 1, 28), (0, 0, 1, 1, 29),
-              (-4, -3, -1, 1, 16), (-4, -4, 0, 1, 21), (3, 4, -1, 1, 13), (3, 3, 0, 0, 19),
-              (-5, -3, -3, -2, 7), (2, 4, -3, -2, 5), (-6, -5, -1, 2, 5), (5, 5, -1, 1, 4),
-              (-5, 4, 3, 3, 8), (-3, 2, 4, 4, 4), (-7, -6, 0, 1, 2), (-3, -2, -4, -4, 3)],
-    "esquerda": [(-3, 2, 0, 1, 9), (-3, 2, -1, 1, 7), (-2, 1, -1, 1, 11), (-1, 1, 0, 1, 16), (-1, 0, 0, 1, 20), (0, 0, 0, 1, 23), (0, 0, 1, 1, 24),
-                 (2, 3, -1, 0, 11), (3, 3, -1, -1, 16), (-4, -3, 0, 2, 9), (-4, -4, 1, 1, 14),
-                 (-2, 3, -2, -2, 5), (-4, 4, 2, 3, 5), (2, 4, -3, -2, 3), (-4, -3, -3, -2, 3), (-5, -5, -1, 1, 3)],
-    "direita": [(-2, 3, 0, 1, 8), (-2, 2, -1, 2, 7), (-1, 2, -1, 1, 9), (-1, 1, -1, 1, 13), (-1, 0, 0, 1, 17), (-1, -1, 0, 1, 20), (-1, -1, 1, 1, 22),
-                (2, 3, 0, 1, 12), (3, 3, 1, 1, 17), (-3, -2, -1, 0, 9), (-3, -3, -1, -1, 13),
-                (-2, 2, -2, -2, 5), (-3, 4, 2, 3, 5), (-4, -2, -3, -2, 3), (2, 3, -3, -3, 2), (4, 4, -1, 0, 3)],
+    # base larga em degraus de 2 a 3, fuste que afina, lascas soltas e uma ponta quebrada
+    "fundo": [(-8, 8, 0, 3, 2), (-7, 6, -2, 5, 3), (-6, 5, -1, 4, 6), (-4, 4, -1, 4, 9), (-3, 3, -1, 3, 12),
+              (-2, 2, 0, 3, 16), (-2, 1, 0, 2, 20), (-1, 1, 0, 2, 24), (0, 1, 0, 1, 27), (0, 0, 1, 1, 30),
+              (-5, -4, 0, 1, 16), (-4, -4, 1, 1, 19), (4, 4, 0, 1, 14), (3, 3, 1, 2, 18),
+              (-4, -2, -5, -4, 2), (2, 5, -4, -2, 4), (-6, -5, -3, -1, 4), (2, 3, -2, -1, 7), (-4, -3, -2, -1, 8)],
+    "esquerda": [(-6, 6, 0, 3, 2), (-5, 5, -2, 4, 3), (-4, 4, -1, 3, 5), (-3, 3, -1, 3, 8), (-2, 2, -1, 2, 11),
+                 (-2, 1, 0, 2, 15), (-1, 1, 0, 1, 18), (-1, 0, 0, 1, 21), (0, 0, 1, 1, 23),
+                 (3, 3, 0, 1, 14), (2, 2, 1, 1, 16), (-4, -3, 0, 1, 11), (-4, -4, 1, 1, 13),
+                 (-3, 0, -4, -3, 2), (1, 4, -3, -2, 3), (-5, -4, -2, 0, 4)],
+    "direita": [(-6, 6, 0, 3, 2), (-5, 4, -2, 4, 3), (-4, 3, -1, 3, 5), (-3, 3, -1, 2, 7), (-2, 2, -1, 2, 9),
+                (-1, 2, 0, 1, 12), (-1, 1, 0, 1, 14), (-1, 0, 0, 1, 16), (-1, -1, 1, 1, 17),
+                (2, 3, 0, 1, 11), (3, 3, 1, 1, 13), (-3, -3, 0, 1, 10),
+                (-1, 3, -4, -3, 2), (-4, -2, -3, -2, 3), (4, 5, -2, 0, 3)],
 }
 
 
@@ -205,40 +227,59 @@ def monolito(m, nome, cu, cv):
     topo = max(colunas.values())
     cheio = set()
     for (du, dv), h in colunas.items():
-        if h > 3:
-            h += r.choice((-1, 0, 0, 0, 1)) if h < topo else 0
+        if 4 < h < topo and r.random() < .18:
+            h -= 1                                          # quinas lascadas
         u, v = cu + du, cv + dv
         for y in range(G + 1, G + 1 + h):
-            f = y - G
-            m.set(u, y, v, PEDRA_PE if f <= 3 else PEDRA_TOPO if f > topo * .72 else PEDRA)
+            # uma pedra só: o tom muda em manchas grandes, não bloco a bloco
+            k = ruido(u + v * .6, y, 5.5, 31)
+            b = PRETA if y - G <= 2 or k < .6 else ESCURA if k < .84 else CINZA
+            m.set(u, y, v, b, **({"pillar_axis": "y"} if b == CINZA else {}))
             cheio.add((u, y, v))
-        m.set(u, 0, v, "deepslate")
+        m.set(u, 0, v, "deepslate", pillar_axis="y")
         m.set(u, 1, v, "cobbled_deepslate")
         m.set(u, G, v, PEDRA_PE)
         cima = G + 1 + h
         k = r.random()
-        if h > 3 and k < .28:
-            m.set(u, cima, v, "mossy_stone_brick_wall" if k < .14 else "mossy_cobblestone_wall")
-        elif k < .45:
-            m.g.slab(C - u, cima, C + v, "mossy_stone_brick_slab")
+        if h > 3 and k < .12:
+            m.set(u, cima, v, "blackstone_wall" if k < .06 else "cobbled_deepslate_wall")
+        elif h > 3 and k < .22:
+            m.g.slab(C - u, cima, C + v, "cobbled_deepslate_slab")
     # entulho ao pé
-    for du in range(-6, 7):
-        for dv in range(-5, 5):
+    for du in range(-10, 11):
+        for dv in range(-7, 8):
             u, v = cu + du, cv + dv
             if (du, dv) in colunas or (max(abs(u), abs(v)) <= ARENA) or ruido(u, v, 1.2, 8) < .68:
                 continue
             if any((du + a, dv + b) in colunas for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 m.set(u, G + 1, v, PEDRA_PE)
                 if r.random() < .35:
-                    m.g.slab(C - u, G + 2, C + v, "mossy_cobblestone_slab")
+                    m.g.slab(C - u, G + 2, C + v, "blackstone_slab")
+    veste_musgo(m, cheio)
     return cheio
+
+
+def veste_musgo(m, cheio):
+    """um quarto da superfície em manchas contínuas, mais nos degraus, escorrendo para baixo"""
+    viz = ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0))
+    pele = [p for p in cheio if any((p[0] + a, p[1] + b, p[2] + c) not in cheio for a, b, c in viz)]
+
+    def nota(p):
+        u, y, v = p
+        degrau = any((u, y + k, v) not in cheio for k in (1, 2, 3))     # perto de um topo
+        return ruido(u + v * .7, y * .65, 3.8, 21) * .65 + ruido(u, v, 4.5, 22) * .35 + (.14 if degrau else 0)
+    pele.sort(key=nota, reverse=True)
+    for u, y, v in pele[:int(len(pele) * .27)]:
+        m.set(u, y, v, MUSGO if ruido(u + v * .7, y * .65, 2.6, 41) > .66 else MUSGO_ESCURO)
+        m.musgo += 1
+    m.pele += len(pele)
 
 
 def nicho(m, cu, cv):
     """o vão na base da pedra do fundo, com o baú lá dentro"""
     for du in (-1, 0):
         for y in range(G + 1, G + 5):
-            for dv in range(-5, 1):
+            for dv in range(-9, 1):
                 m.set(cu + du, y, cv + dv, "air")
             m.set(cu + du, y, cv + 1, {"deepslate_tiles": 60, "polished_blackstone_bricks": 40})
         m.set(cu + du, G, cv - 1, ARO)
@@ -256,8 +297,8 @@ def velas(m, pedras):
     for (nome, cu, cv), cheio in zip(MONOLITOS, pedras):
         du, dv = -cu / math.hypot(cu, cv), -cv / math.hypot(cu, cv)
         livres = []
-        for u in range(cu - 7, cu + 8):
-            for v in range(cv - 7, cv + 8):
+        for u in range(cu - 9, cu + 10):
+            for v in range(cv - 9, cv + 10):
                 for y in range(G + 2, G + 22):
                     if not (m.vazio(u, y, v) and (u, y - 1, v) in cheio and m.get(u, y - 1, v) not in (None, "air")):
                         continue
@@ -352,7 +393,7 @@ def arco(m, graus):
 
 
 # ====================================================================== tendas
-ALTURA_PANO = (7, 6, 4, 3, 1)      # duas águas empinadas
+ALTURA_PANO = (6, 5, 4, 3, 2, 1)      # duas águas até o chão
 
 
 def tenda(m, cu, cv, eixo, boca):
@@ -362,35 +403,33 @@ def tenda(m, cu, cv, eixo, boca):
     cor = {}
 
     def pano(a, b):
-        k = ((a + 4) // 2, (b + 3 + (a > 0)) // 3)
+        k = ((a + 5) // 3, (b + 3 + (a > 0)) // 2)
         if k not in cor:
             cor[k] = r.choice(PANO)
         return cor[k]
     for b in range(-3, 4):
-        for a in range(-4, 5):
+        for a in range(-5, 6):
             alt = ALTURA_PANO[abs(a)]
-            for y in range(G + alt, G + (ALTURA_PANO[abs(a) + 1] if abs(a) < 4 else 1) - 1, -1):
-                if y > G:
-                    m.set(*no(a, y, b), pano(a, b))
-        for a in range(-3, 4):
-            for y in range(G + 1, G + ALTURA_PANO[abs(a)]):
-                if m.vazio(*no(a, y, b)):
-                    m.set(*no(a, y, b), "air")
-    fundo = -3 * boca
-    for a in range(-3, 4):                                    # empena do fundo
-        for y in range(G + 1, G + ALTURA_PANO[abs(a)]):
-            m.set(*no(a, y, fundo), pano(a + 9, fundo))
-    for b in (-4, -3, 3, 4):
-        for y in (G + 8, G + 9):
-            if abs(b) == 3 or y == G + 8:
-                m.set(*no(0, y, b), "dark_oak_fence")
-    for b in (-4, 4):
+            for y in (alt, alt - 1):
+                if y > 0:
+                    m.set(*no(a, G + y, b), pano(a, b))
+        for a in range(-4, 5):
+            for y in range(1, ALTURA_PANO[abs(a)] - 1):
+                m.set(*no(a, G + y, b), "air")
+    for a in range(-4, 5):                                    # empena do fundo e as abas da frente
+        for y in range(1, ALTURA_PANO[abs(a)] - 1):
+            m.set(*no(a, G + y, -3 * boca), pano(a + 11, -3 * boca))
+            if abs(a) >= 3:
+                m.set(*no(a, G + y, 3 * boca), pano(a + 11, 3 * boca))
+    for b in range(-3, 4):
         m.set(*no(0, G + 7, b), "dark_oak_fence")
-    for a in (-5, 5):
-        m.set(*no(a, G + 1, 3 * boca), "dark_oak_fence")
-        m.set(*no(a, G + 1, -3 * boca), "dark_oak_fence")
-    m.set(*no(0, G, -1 * boca), "purple_terracotta")
-    m.set(*no(0, G, 0), "purple_terracotta")
+    # mastro torto, para fora da boca
+    for a, y in ((0, 8), (1, 8), (1, 9), (1, 10), (2, 10), (2, 11)):
+        m.set(*no(a, G + y, 3 * boca), "dark_oak_fence")
+    for a, y in ((0, 8), (-1, 8), (-1, 9)):
+        m.set(*no(a, G + y, -3 * boca), "dark_oak_fence")
+    m.set(*no(0, G, -1 * boca), "blue_terracotta")
+    m.set(*no(0, G, 0), "blue_terracotta")
     m.set(*no(-2, G + 1, -2 * boca), "cauldron")
     m.set(*no(2, G + 1, -2 * boca), "bone_block", pillar_axis="y")
 
@@ -494,6 +533,7 @@ def mundo():
     chao(m)
     poco(m)
     pedras = [monolito(m, *q) for q in MONOLITOS]
+    m.pedras = set().union(*pedras)
     nicho(m, MONOLITOS[0][1], MONOLITOS[0][2])
     velas(m, pedras)
     for g in ENTRADAS:
@@ -617,9 +657,10 @@ def checar(m):
     erros += checar_peca(m.g)
 
     ocup = [(u, y, v, m.get(u, y, v)) for u in range(-ARENA, ARENA + 1) for v in range(-ARENA, ARENA + 1) for y in range(G + 1, G + 7)
-            if not (m.get(u, y, v) in (None, "air", FOGO))]
+            if not (m.get(u, y, v) in (None, "air", FOGO) or y == G + 1 and (u, v) in m.anel)]
     print(f"arena {2 * ARENA + 1}x{2 * ARENA + 1}, ocupados:", len(ocup), ocup[:8])
     erros += len(ocup)
+    print("anel do poço:", len(m.anel), "pedras de um bloco | musgo:", f"{m.musgo / m.pele:.0%}", "da superfície das pedras")
     sem_chao = [(u, v) for u in range(-ARENA, ARENA + 1) for v in range(-ARENA, ARENA + 1) if m.vazio(u, G, v) and m.vazio(u, G - 1, v)]
     print("arena sem piso:", len(sem_chao))
     erros += len(sem_chao)
@@ -642,7 +683,7 @@ def checar(m):
         falta = [k for k, q in pos.items() if q not in alc]
         print(f"caminho a pé da entrada {e}°, falhas:", falta)
         erros += len(falta)
-    print("velas:", len(m.velas), "| lanternas:", len(m.lanternas), "| fogos:", len(FOGOS), "+", len(FOGOS_RITUAL))
+    print("velas:", len(m.velas), "| lanternas:", len(m.lanternas), "| fogueiras:", len(FOGOS))
     fora = [p for p in g if math.hypot(C - p[0], p[2] - C) > PLANO]
     print("blocos fora do raio plano:", len(fora))
     erros += len(fora)
@@ -654,6 +695,17 @@ def rel(u, y, v):
     return {"dx": -u, "dy": y, "dz": v}
 
 
+def luar():
+    """um facho só, inclinado, que desce até o alto da pedra do centro"""
+    _, cu, cv = MONOLITOS[0]
+    topo = max(c[4] for c in FORMAS["fundo"])
+    d = (.36, -.93, 0)                                 # no jogo: x = -u, desce inclinado
+    meio = 15
+    pe = (-cu, G + topo - 13, cv - 3)
+    return {"dx": round(pe[0] - d[0] * meio, 2), "dy": round(pe[1] - d[1] * meio, 2), "dz": pe[2],
+            "rx": d[0], "ry": d[1], "rz": d[2], "meio": meio, "larg": 3.2}
+
+
 def faces(m):
     """onde a luz do fogo bate em cada pedra: [dx, dy, dz, nx, nz], meio bloco à frente da face que olha o fogo"""
     out = []
@@ -661,7 +713,7 @@ def faces(m):
         d = math.hypot(cu, cv)
         du, dv = cu / d, cv / d
         perto = d
-        for y in range(G + 4, G + 14):
+        for y in range(G + 6, G + 14):
             for lado in (-2, -1, 0, 1, 2):
                 for k in range(int(d) - 9, int(d) + 1):
                     u, v = round(du * k - dv * lado), round(dv * k + du * lado)
@@ -706,9 +758,11 @@ def exportar():
         "velas": [[-u, y, v] for u, y, v in m.velas],
         "lanternas": [[-u, y, v] for u, y, v in m.lanternas],
         "faces": faces(m),
-        # [dx, dy, dz, grande]
-        "fogo": [[-u, G + a, v, g] for u, a, v, g in FOGOS],
-        "fogoRitual": [[-u, G + a, v, g] for u, a, v, g in FOGOS_RITUAL],
+        # [dx, dy, dz, tamanho, blocos de altura na noite comum, no ritual]
+        "fogo": [[-u, G + 1, v, tam, n, r] for u, v, tam, n, r in FOGOS],
+        "anel": [[-u, G + 1, v] for u, v in m.anel],
+        # facho de luar sobre a pedra do centro: meio da faixa, direção (desce), meio comprimento e meia largura
+        "luar": luar(),
         # luz invisível: [dx, dy, dz, cor] com 0 = verde-água (do fogo), 1 = violeta (a névoa)
         "luzes": [[x, G + 6, z, 0] for x, z in ((7, 7), (-7, 7), (7, -7), (-7, -7))]
                  + [[-round(u), G + 7, round(v), 1] for u, v in (polar(g, 19) for g in range(20, 360, 45))]
@@ -719,7 +773,7 @@ def exportar():
         "/** ponto relativo ao centro; dy = camada do desenho (na = a camada do chão natural) */\n"
         "export interface Ponto { dx: number; dy: number; dz: number }\n"
         "export interface Caixa { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number }\n"
-        "export const COVEN: { tamanho: number[]; na: number; plano: number; raio: number; entrada: Ponto; entradas: Ponto[]; centro: Ponto; irmas: Ponto[]; monolitos: Ponto[]; bau: Ponto; guardas: (Ponto & { tipo: string })[]; arena: Caixa; velas: number[][]; lanternas: number[][]; faces: number[][]; fogo: number[][]; fogoRitual: number[][]; luzes: number[][] } = "
+        "export const COVEN: { tamanho: number[]; na: number; plano: number; raio: number; entrada: Ponto; entradas: Ponto[]; centro: Ponto; irmas: Ponto[]; monolitos: Ponto[]; bau: Ponto; guardas: (Ponto & { tipo: string })[]; arena: Caixa; velas: number[][]; lanternas: number[][]; faces: number[][]; fogo: number[][]; anel: number[][]; luar: { dx: number; dy: number; dz: number; rx: number; ry: number; rz: number; meio: number; larg: number }; luzes: number[][] } = "
         + json.dumps(dados, separators=(",", ":")) + ";\n")
 
     erros = checar(m)

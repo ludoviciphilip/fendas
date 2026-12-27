@@ -10,7 +10,7 @@ import { SUBZONA, reforcarLuzes } from "./atmosfera";
 import { pergaminhos } from "./castles";
 import { ILUMINA, PecaDeLuz, forcaDaLuz, iluminaPara } from "./luz";
 import { COVEN, type Ponto } from "./coven_dados";
-import { NOME_COVEN, noiteDeRitual } from "./coven_ritual";
+import { NOITE, NOME_COVEN, noiteDeRitual } from "./coven_ritual";
 import { ALCANCE, terreno } from "./coven_terreno";
 import { clearStaleSitesNear, registerDiscoverySite, registerRestoreHandler } from "./dungeons";
 import { placeBuilding } from "./estruturas";
@@ -192,11 +192,20 @@ export function vesteNoite(dim: Dimension, s: Sitio, ritual: boolean): number {
     b.setPermutation(b.permutation.withState("lit", ritual));
     n++;
   }
-  for (const [dx, dy, dz, grande] of COVEN.fogoRitual) {
-    const b = dim.getBlock(no(s.center, [dx, dy, dz]));
-    if (!b) continue;
-    if (ritual && b.isAir) b.setPermutation(BlockPermutation.resolve(FOGO, { "fendas:alto": !!grande } as any)), n++;
-    else if (!ritual && b.typeId === FOGO) b.setType("minecraft:air"), n++;
+  for (const [dx, dy, dz, tam, comum, noRitual] of COVEN.fogo) {
+    const quer = ritual ? noRitual : comum;
+    for (let parte = 0; parte < Math.max(comum, noRitual); parte++) {
+      const b = dim.getBlock(no(s.center, [dx, dy + parte, dz]));
+      // bloco de outra coisa (obra de alguém) fica como está
+      if (!b || !(b.isAir || b.typeId === FOGO)) continue;
+      if (parte >= quer) {
+        if (b.typeId === FOGO) b.setType("minecraft:air"), n++;
+        continue;
+      }
+      if (b.typeId === FOGO && b.permutation.getState("fendas:ritual" as any) === ritual && b.permutation.getState("fendas:parte" as any) === parte) continue;
+      b.setPermutation(BlockPermutation.resolve(FOGO, { "fendas:tam": tam, "fendas:parte": parte, "fendas:ritual": ritual } as any));
+      n++;
+    }
   }
   return n;
 }
@@ -207,6 +216,7 @@ const VERDE: [number, number, number, number] = [0.55, 1, 0.6, 0.9];
 const NEVOA_ROXA: [number, number, number, number] = [0.46, 0.28, 0.7, 0.08];
 /** quanto a noite de ritual aumenta a luz */
 const NO_RITUAL = 1.4;
+const LUAR_ALFA = 0.16;
 
 /** peças de luz para quem está em `de`: o fogo, o chão, as três pedras e duas fontes âmbar (no ritual, as velas) */
 export function luzesDo(s: Sitio, de: Vector3, ritual: boolean): PecaDeLuz[] {
@@ -220,6 +230,12 @@ export function luzesDo(s: Sitio, de: Vector3, ritual: boolean): PecaDeLuz[] {
     out.push({ id: "fendas:coven_parede", em: meio(pontoNoMundo(s.center, { dx, dy, dz })), alcance: PERTO.halo, alfa: 0.3, vars: { rx: 3.5, rz: 6 * g, dx: nx, dz: nz } });
   const fontes = ritual ? COVEN.monolitos.map((m) => meio(pontoNoMundo(s.center, { dx: m.dx, dy: COVEN.na + 6, dz: m.dz }))) : COVEN.lanternas.map((v) => meio(no(s.center, v)));
   const perto = fontes.sort((a, b) => Math.hypot(a.x - de.x, a.z - de.z) - Math.hypot(b.x - de.x, b.z - de.z)).slice(0, ritual ? 3 : 2);
+  // o luar: só em noite comum (no ritual as fontes das velas já enchem o teto de partículas)
+  const hora = world.getTimeOfDay();
+  if (!ritual && hora >= NOITE[0] && hora < NOITE[1]) {
+    const L = COVEN.luar;
+    out.push({ id: "fendas:abadia_feixe", em: meio(pontoNoMundo(s.center, L)), alcance: PERTO.halo, alfa: LUAR_ALFA, vars: { dx: L.rx, dy: L.ry, dz: L.rz, meio: L.meio, larg: L.larg } });
+  }
   // o brilho das velas vem um pouco para a frente, senão a pedra o esconde
   for (const em of perto)
     out.push({ id: "fendas:coven_ambar", em: { x: em.x, y: em.y + 0.3, z: em.z }, alcance: PERTO.luz, alfa: ritual ? 0.22 : 0.3, frente: ritual ? 4 : 0, vars: { rx: ritual ? 3 : 1.4, rz: ritual ? 3 : 1.4 } });

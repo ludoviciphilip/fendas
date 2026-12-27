@@ -7,7 +7,10 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 Antes, no mundo de teste: `scriptevent fendas:simcoven` e `scriptevent fendas:simcovenlugar`.
 - [ ] De longe as três pedras se acham? Parecem as do desenho, de dia e de noite?
 - [ ] O terreno em volta casa com a floresta, sem parede, buraco, árvore cortada ou água escorrendo?
-- [ ] O fogo verde: aparece como fogo, sem quadrado em volta? Dá para andar por dentro sem se queimar?
+- [ ] As quatro fogueiras: cada chama aparece inteira, sem emenda entre os blocos? No ritual cresce sem sobrar pedaço depois?
+  Sem quadrado em volta, sem cintilar, e dá para andar por dentro sem se queimar?
+- [ ] Poço: dá para sair de qualquer ponto? Os cultistas não prendem no anel de pedras?
+- [ ] Luar sobre a pedra do meio em noite comum: parece luz fraca, sem faixa de papel?
 - [ ] Luz: verde nas pedras e no chão, âmbar fraca nas lanternas. Parece luz, sem chapa solta no ar ao olhar de lado,
   sem piscar ao ficar parado? Forte demais ou fraca?
 - [ ] Noite de ritual: a diferença se nota na hora? A névoa roxa esconde inimigo ou atrapalha a mira?

@@ -7,14 +7,25 @@
     "category": "none"
    },
    "states": {
-    "fendas:alto": [
+    "fendas:tam": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "fendas:parte": [
+     0,
+     1,
+     2
+    ],
+    "fendas:ritual": [
      false,
      true
     ]
    }
   },
   "components": {
-   "minecraft:geometry": "geometry.fendas.fogo_coven",
+   "minecraft:geometry": "geometry.fendas.fogo_coven_0_0",
    "minecraft:material_instances": {
     "*": {
      "texture": "fendas_fogo_coven",
@@ -32,9 +43,123 @@
   },
   "permutations": [
    {
-    "condition": "q.block_state('fendas:alto') == true",
+    "condition": "q.block_state('fendas:tam') == 0 && q.block_state('fendas:parte') == 0 && q.block_state('fendas:ritual') == false",
     "components": {
-     "minecraft:geometry": "geometry.fendas.fogo_coven_alto"
+     "minecraft:geometry": "geometry.fendas.fogo_coven_0_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 0 && q.block_state('fendas:parte') == 1 && q.block_state('fendas:ritual') == false",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_0_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 1 && q.block_state('fendas:parte') == 0 && q.block_state('fendas:ritual') == false",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_1_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 1 && q.block_state('fendas:parte') == 1 && q.block_state('fendas:ritual') == false",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_1_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 2 && q.block_state('fendas:parte') == 0 && q.block_state('fendas:ritual') == false",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_2_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 2 && q.block_state('fendas:parte') == 1 && q.block_state('fendas:ritual') == false",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_2_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 3 && q.block_state('fendas:parte') == 0 && q.block_state('fendas:ritual') == false",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_3_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 3 && q.block_state('fendas:parte') == 1 && q.block_state('fendas:ritual') == false",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_3_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 3 && q.block_state('fendas:parte') == 2 && q.block_state('fendas:ritual') == false",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_3_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 0 && q.block_state('fendas:parte') == 0 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_0r_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 0 && q.block_state('fendas:parte') == 1 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_0r_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 1 && q.block_state('fendas:parte') == 0 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_1r_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 1 && q.block_state('fendas:parte') == 1 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_1r_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 1 && q.block_state('fendas:parte') == 2 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_1r_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 2 && q.block_state('fendas:parte') == 0 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_2r_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 2 && q.block_state('fendas:parte') == 1 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_2r_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 2 && q.block_state('fendas:parte') == 2 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_2r_2"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 3 && q.block_state('fendas:parte') == 0 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_3r_0"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 3 && q.block_state('fendas:parte') == 1 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_3r_1"
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:tam') == 3 && q.block_state('fendas:parte') == 2 && q.block_state('fendas:ritual') == true",
+    "components": {
+     "minecraft:geometry": "geometry.fendas.fogo_coven_3r_2"
     }
    }
   ]

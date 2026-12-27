@@ -452,4 +452,6 @@ Abadia e nascem em pântano, floresta escura, floresta e taiga. Dentro é seguro
 - **Para as chefes:** `coven_dados.ts` guarda o centro, o ponto de cada irmã (um à frente de cada pedra, na ordem
   fundo, esquerda, direita), o alto de cada pedra e a arena livre de 31x31. O fogo não tem colisão nem causa dano.
 - **Luz:** própria, por partículas (`world/luz.ts`): fogo, chão, face das três pedras e duas fontes âmbar.
-  No máximo 20 partículas vivas por jogador.
+  Um facho de luar sobre a pedra do centro em noite comum. No máximo 20 partículas vivas por jogador.
+- **Poço:** um bloco abaixo do chão, com degrau na beira e um anel de pedras de um bloco, com cinco aberturas largas.
+  É a única coisa dentro da arena de 31x31.

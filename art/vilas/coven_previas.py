@@ -16,6 +16,7 @@ from estr_comum import PREV, ROOT
 _s = importlib.util.spec_from_file_location("gen_coven", ROOT / "addon/scripts/gen_coven.py")
 GC = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(GC)
+sys.path.insert(0, str(ROOT / "addon/scripts"))
 CONCEITO = ROOT / "docs/concept/magia_mundo/coven_1_1.webp"
 
 m = C.mundo()
@@ -118,8 +119,8 @@ def luzes(b, ritual):
         elif formas(n, st) == [(0, 4, 0, 4, 0, 4)]:
             opaco[p] = True
     if ritual:
-        for u, a_, v, _ in C.FOGOS_RITUAL:
-            fontes["verde"].append(((u + MEIO, C.G + a_, v + MEIO), 15))
+        for u, v, *_ in C.FOGOS:
+            fontes["verde"].append(((u + MEIO, C.G + 2, v + MEIO), 15))
     for u, v in ((7, 7), (-7, 7), (7, -7), (-7, -7)):
         fontes["verde"].append(((u + MEIO, C.G + 6, v + MEIO), 15))
     for u, y, v in C.luz_das_pedras(m):
@@ -325,13 +326,12 @@ def quadro(olho, alvo, fov=70, larg=760, alt=430, dia=False, ritual=False):
             img[alvo_] = s[op, :3]
             dist[alvo_] = tt[alvo_]
 
-    chamas = list(C.FOGOS) + (list(C.FOGOS_RITUAL) if ritual else [])
-    quadros = [np.asarray(GC.quadro(k), np.float32) for k in range(3)]
-    for i, (u, a_, v, g) in enumerate(chamas):
-        h = 1.8 if g else .95
-        c = np.array([u + .5, C.G + a_ + h / 2, v + .5]) + desl
+    quadros = [np.asarray(GC.quadro(k), np.float32) for k in range(4)]
+    for i, (u, v, tam, _, _) in enumerate(C.FOGOS):
+        lf, h = (GC.RITUAL if ritual else GC.COMUM)[tam]
+        c = np.array([u + .5, C.G + 1 + h / 32, v + .5]) + desl
         for ang in (.785, -.785):
-            placa(c, (math.cos(ang), 0, math.sin(ang)), .62, (0, 1, 0), h / 2, quadros[i % 3], False, 1)
+            placa(c, (math.cos(ang), 0, math.sin(ang)), lf / 32, (0, 1, 0), h / 32, quadros[i % 4], False, 1)
     lado = np.cross([0, 1, 0], f)
     lado = lado / np.linalg.norm(lado) if np.linalg.norm(lado) > 1e-6 else np.array([1.0, 0, 0])
     alto = np.cross(f, lado)
@@ -345,6 +345,16 @@ def quadro(olho, alvo, fov=70, larg=760, alt=430, dia=False, ritual=False):
         u = -dx
         # nx, nz já estão no jogo (x = -u)
         placa(np.array([u + .5, y, v + .5]) + desl, (nz, 0, nx), 3.5, (0, 1, 0), 6 * g, parede, True, .3 * forca)
+    if not ritual and not dia:
+        L = C.luar()
+        d_ = np.array([-L["rx"], L["ry"], L["rz"]])
+        c = np.array([-L["dx"] + .5, L["dy"], L["dz"] + .5]) + desl
+        l_ = np.cross(d_, o - c)
+        l_ /= np.linalg.norm(l_)
+        import gen_abadia_luz
+        faixa = np.asarray(gen_abadia_luz.feixe(), np.float32)
+        # textura deitada: comprimento na horizontal
+        placa(c, d_, L["meio"], l_, L["larg"], faixa, True, .16 * 1.4)
     fontes = [(u, C.G + 6, v) for _, u, v in C.MONOLITOS] if ritual else m.lanternas
     for u, y, v in fontes:
         c = np.array([u + .5, y + .3, v + .5]) + desl

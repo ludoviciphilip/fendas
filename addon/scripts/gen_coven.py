@@ -18,10 +18,10 @@ VERDE_LUZ = "#7CFF8A"
 
 
 def quadro(k):
-    """três línguas de chama, miolo quase branco e borda verde escura; a volta fecha em QUADROS"""
+    """três línguas largas, miolo claro e borda verde escura; a volta fecha em QUADROS"""
     im = Image.new("RGBA", (L, L))
     f = 2 * math.pi * k / QUADROS
-    linguas = ((15.5, 30, 6.5, 0.0), (7.5, 19, 4.6, 2.1), (24, 22, 4.8, 4.2))
+    linguas = ((15.5, 31.5, 12, 0.0), (7, 24, 7.5, 2.1), (25, 27, 7.5, 4.2))
     for x in range(L):
         for y in range(L):
             alto = L - y - .5                       # 0 no chão
@@ -32,16 +32,16 @@ def quadro(k):
                     continue
                 t = alto / h2
                 centro = cx + math.sin(f * 1 + fase + t * 5.5) * 2.3 * t
-                larg = meia * (1 - t) ** .75 * (1.0 + .25 * math.sin(t * 9 - f + fase)) + .5
+                larg = meia * (1 - t) ** .6 * (1.0 + .2 * math.sin(t * 9 - f + fase)) + .5
                 d = abs(x + .5 - centro) / larg
                 if d < 1:
                     melhor = max(melhor, (1 - d) * .65 + (1 - t) * .45)
             if melhor <= 0:
                 continue
-            cor = (214, 255, 196) if melhor > .86 else (138, 250, 140) if melhor > .6 else (70, 214, 110) if melhor > .34 else (32, 134, 80)
+            cor = (214, 255, 196) if melhor > .95 else (138, 250, 140) if melhor > .66 else (70, 214, 110) if melhor > .34 else (32, 134, 80)
             im.putpixel((x, y), (*cor, 255))
     # fagulhas soltas acima das línguas
-    for i in range(5):
+    for i in range(3):
         x = 4 + (i * 11 + 3) % 25
         y = (26 - ((k * 4 + i * 7) % 24)) % L
         if im.getpixel((x, y))[3] == 0:
@@ -108,12 +108,39 @@ def le(p, vazio):
     return json.loads(p.read_text()) if p.exists() else vazio
 
 
-def geometria(ident, altura):
-    """duas chapas cruzadas em diagonal"""
-    face = {"uv": [0, 0], "uv_size": [16, 16]}
-    cubos = [{"origin": [-8, 0, 0], "size": [16, altura, 0], "pivot": [0, 0, 0], "rotation": [0, g, 0], "uv": {"north": face, "south": face}} for g in (45, -45)]
-    return {"description": {"identifier": ident, "texture_width": 16, "texture_height": 16, "visible_bounds_width": 3, "visible_bounds_height": 3,
+# tamanhos da chama em pixels (largura, altura), comum e de ritual. A chama passa de um bloco: ela é cortada em fatias
+# (uma por bloco, de baixo para cima) de no máximo 20 px, para nenhuma geometria passar do limite do bloco.
+COMUM = ((26, 28), (28, 34), (29, 40), (30, 46))
+RITUAL = ((34, 40), (36, 48), (38, 54), (40, 60))
+FATIA = 20
+
+
+def fatias(alt):
+    return math.ceil(alt / FATIA)
+
+
+def geometria(ident, larg, alt, parte):
+    """duas chapas cruzadas em diagonal com a fatia `parte` da chama (0 = a de baixo)"""
+    n = fatias(alt)
+    s = alt / n
+    face = {"uv": [0, round(16 * (n - 1 - parte) / n, 3)], "uv_size": [16, round(16 / n, 3)]}
+    # acima de 30 px de largura: duas chapas de 30 deslocadas no mesmo plano (um fio afastadas, para não cintilar)
+    lc = min(larg, 30)
+    desvios = ((0, 0),) if larg <= 30 else (((lc - larg) / 2, -.15), ((larg - lc) / 2, .15))
+    cubos = [{"origin": [round(-lc / 2 + dx, 3), round(parte * (s - 16), 3), dz], "size": [lc, round(s, 3), 0], "pivot": [0, 0, 0], "rotation": [0, g, 0],
+              "uv": {"north": face, "south": face}} for g in (45, -45) for dx, dz in desvios]
+    return {"description": {"identifier": ident, "texture_width": 16, "texture_height": 16, "visible_bounds_width": 3, "visible_bounds_height": 4,
                             "visible_bounds_offset": [0, 1, 0]}, "bones": [{"name": "fogo", "pivot": [0, 0, 0], "cubes": cubos}]}
+
+
+def formas():
+    """(tam, ritual, parte, geometria)"""
+    out = []
+    for ritual, tabela in ((False, COMUM), (True, RITUAL)):
+        for tam, (larg, alt) in enumerate(tabela):
+            for parte in range(fatias(alt)):
+                out.append((tam, ritual, parte, geometria(f"geometry.fendas.fogo_coven_{tam}{'r' if ritual else ''}_{parte}", larg, alt, parte)))
+    return out
 
 
 def main():
@@ -128,17 +155,19 @@ def main():
     fb = [e for e in le(RP / "textures/flipbook_textures.json", []) if e["atlas_tile"] != TEX]
     fb.append({"flipbook_texture": f"textures/blocks/{TEX}", "atlas_tile": TEX, "ticks_per_frame": 3, "blend_frames": False})
     w(RP / "textures/flipbook_textures.json", fb)
-    w(RP / "models/blocks/fogo_coven.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [
-        geometria("geometry.fendas.fogo_coven", 15), geometria("geometry.fendas.fogo_coven_alto", 29)]})
+    F = formas()
+    w(RP / "models/blocks/fogo_coven.geo.json", {"format_version": "1.21.0", "minecraft:geometry": [g for *_, g in F]})
     w(BP / "blocks/fogo_coven.json", {"format_version": "1.26.0", "minecraft:block": {
-        "description": {"identifier": ID, "menu_category": {"category": "none"}, "states": {"fendas:alto": [False, True]}},
+        "description": {"identifier": ID, "menu_category": {"category": "none"},
+                        "states": {"fendas:tam": [0, 1, 2, 3], "fendas:parte": [0, 1, 2], "fendas:ritual": [False, True]}},
         "components": {
-            "minecraft:geometry": "geometry.fendas.fogo_coven",
+            "minecraft:geometry": F[0][3]["description"]["identifier"],
             "minecraft:material_instances": {"*": {"texture": TEX, "render_method": "alpha_test", "ambient_occlusion": False, "face_dimming": False}},
             "minecraft:collision_box": False, "minecraft:selection_box": False,
             "minecraft:light_emission": 15, "minecraft:light_dampening": 0,
             "minecraft:destructible_by_mining": False, "minecraft:destructible_by_explosion": False},
-        "permutations": [{"condition": "q.block_state('fendas:alto') == true", "components": {"minecraft:geometry": "geometry.fendas.fogo_coven_alto"}}]}})
+        "permutations": [{"condition": f"q.block_state('fendas:tam') == {tam} && q.block_state('fendas:parte') == {parte} && q.block_state('fendas:ritual') == {str(ritual).lower()}",
+                          "components": {"minecraft:geometry": g["description"]["identifier"]}} for tam, ritual, parte, g in F]}})
     bj = le(RP / "blocks.json", {})
     bj[ID] = {"sound": "glass"}
     w(RP / "blocks.json", bj)
