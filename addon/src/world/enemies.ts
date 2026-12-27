@@ -89,6 +89,9 @@ interface EnemyAI {
 }
 
 const ENEMY_AI: Record<string, EnemyAI> = {
+  // magos do mundo (0.15.41): luta própria em world/magos.ts, com o passo e o estado deles; aqui só o registro
+  mago_brasa: { aggro: 22, hitAcao: 0, deathAcao: 0, moves: [], luta: () => {} },
+  mago_geada: { aggro: 22, hitAcao: 0, deathAcao: 0, moves: [], luta: () => {} },
   bandido_raso: {
     aggro: 18,
     hitAcao: 4,

@@ -1,0 +1,23 @@
+{
+  "entity": "mago_geada",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.mago_geada",
+  "animations": [
+    "idle",
+    "anda",
+    "conjura",
+    "solta",
+    "area",
+    "passo",
+    "quebra",
+    "morre"
+  ],
+  "anim_time_update": {
+    "anda": "query.modified_distance_moved * 0.362"
+  },
+  "textures": {
+    "color": "mago_geada",
+    "glow": "mago_geada_glow",
+    "mer": "mago_geada_mer"
+  }
+}

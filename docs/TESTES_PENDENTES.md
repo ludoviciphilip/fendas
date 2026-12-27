@@ -4,6 +4,20 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Magos do mundo (0.15.41; `scriptevent fendas:simmagos` e `simmagosluta` antes)
+Para chamar: `/fendas:teste` > "Magos do mundo". Para lutar: "Preparar para lutar" e sobrevivência.
+- [ ] Andarilho: tem personalidade, o humor funciona? Os recados de lugares ajudam a achar? Trocas e pedido dão no controle?
+- [ ] Andarilho: ao ser atacado, o sumiço se entende e não irrita?
+- [ ] Brasa e Geada: dá para aprender cada golpe vendo? Algum parece injusto ou não dá tempo de responder?
+- [ ] A barreira e o momento em que ela quebra se veem e se ouvem bem?
+- [ ] Força: sozinho e preparado dá para vencer, custando atenção? Em grupo fica fácil demais?
+- [ ] O muro e o chão aceso se veem bem (neve, areia, de noite)? O Switch aguenta com os cinco?
+- [ ] Os dois rivais brigando: é bonito de ver?
+- [ ] Os pés acompanham o chão quando andam (sem deslizar nem parar no meio do passo)?
+- [ ] Os efeitos saem da ponta do cajado? A queda ao morrer aparece inteira?
+- [ ] Portas, túneis e cavernas baixas: algum fica preso ou atravessa a cabeça no teto?
+- [ ] Jogando normalmente: algum apareceu? Cedo demais, raro demais, ou num lugar onde não devia?
+
 ## Livro Faminto, Sementes e Sombra (0.15.40; `scriptevent fendas:simlivro`, `simsementes`, `simsombra` e `simlicoes8` antes)
 No mundo de teste: `/fendas:magias travessas`, em sobrevivência. Cajado para o Livro e a Sombra, selo para as Sementes.
 - [ ] Livro: é gostoso de ver caçando? Fechar cedo ou deixar comer mais dá vontade de decidir? Tapa a mira em 1ª pessoa?

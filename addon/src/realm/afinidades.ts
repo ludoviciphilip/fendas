@@ -58,6 +58,9 @@ export const AFINIDADES: Record<string, Afin> = {
   guardia_favo: a(["fogo", "gelo"], ["sagrado"]),
   rainha_mel_cristal: a(["fogo", "gelo"], ["sagrado", "arcano"]),
   espectro_vento: a(["arcano", "sagrado"], ["tempestade", "distancia"]),
+  // magos do mundo
+  mago_brasa: a(["gelo"], ["fogo"]),
+  mago_geada: a(["fogo"], ["gelo"]),
   // chefes
   rei_sitiado: a(["sagrado", "tempestade"], ["fisico", "trevas"]),
   zefira: a(["trevas", "distancia"], ["tempestade", "sagrado"]),

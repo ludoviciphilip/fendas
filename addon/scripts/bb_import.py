@@ -150,6 +150,11 @@ def import_asset(bbmodel_path, manifest):
                         L[t] = [_n(kf[0])] + kf[1:]
                 print(f"  aviso: {entity_id}.{short}: {l} em fase com {r}, invertido", file=sys.stderr)
 
+    # ritmo pelo deslocamento de verdade: manifest "anim_time_update": {clipe: expressão}
+    for short, expr in manifest.get("anim_time_update", {}).items():
+        if short in raw_anims:
+            raw_anims[short]["anim_time_update"] = expr
+
     anim_json = {
         "format_version": anim_result.get("format_version", "1.8.0"),
         "animations": {

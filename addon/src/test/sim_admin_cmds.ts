@@ -48,7 +48,7 @@ export async function runSimAdminCmds(): Promise<void> {
   const p = await sim("TesteAdminCmds" + (system.currentTick % 1000), baseX, baseZ);
   try {
     // ---------------- fendas:invocar ----------------
-    check("ENEMY_KINDS tem os 12 inimigos", ENEMY_KINDS.length === 12, `tem ${ENEMY_KINDS.length}`);
+    check("ENEMY_KINDS tem os inimigos do mundo e os magos", ENEMY_KINDS.length >= 12 && ["mago_brasa", "mago_geada"].every((k) => ENEMY_KINDS.includes(k)), `tem ${ENEMY_KINDS.length}`);
     invocarInimigo(p as Player, "bandido_raso");
     await wait(10);
     const spawned = dim.getEntities({ tags: ["fendas_teste"], location: p.location, maxDistance: 6 }).filter(living);

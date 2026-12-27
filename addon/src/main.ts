@@ -85,6 +85,8 @@ import { mesmaExpedicao, startExpeditions } from "./dungeon/expedicao";
 import { ensureDaily, startQuests } from "./quests/quests";
 import { startChains } from "./quests/chains";
 import { NOMADE_TIPOS, invocaNomade, startNomades } from "./quests/nomades";
+import { invocaAndarilho, startAndarilho } from "./quests/andarilho";
+import { startMagos } from "./world/magos";
 import { startPlacement } from "./world/placement";
 import { ferreiro, kitArmaduras, startArmaduras } from "./realm/armaduras";
 import "./magia/lua_viuva";
@@ -931,6 +933,11 @@ async function irParaLocal(p: Player, tipo: string): Promise<void> {
 }
 
 function invocarInimigo(p: Player, inimigo: string): void {
+  if (inimigo === "mago_andarilho") {
+    invocaAndarilho(p);
+    msg(p, "§aNa estrada: o Andarilho");
+    return;
+  }
   if (NOMADE_TIPOS.includes(inimigo)) {
     msg(p, invocaNomade(p, inimigo) ? `§aNa estrada: ${inimigo}` : "§cSó no mundo normal. Para o reencontro, termine antes a história de um nômade.");
     return;
@@ -990,6 +997,8 @@ function start() {
   startQuests();
   startChains();
   startNomades();
+  startAndarilho();
+  startMagos();
   startPlacement();
   startBossNames();
   startVillages();
@@ -1050,7 +1059,7 @@ function start() {
     tryTech(ev.player);
   });
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
-    if (ev.target.typeId.startsWith("fendas:npc") || ev.target.typeId.startsWith("fendas:fam_") || ev.target.typeId === "minecraft:villager_v2" || ev.target.typeId === "minecraft:wandering_trader") return;
+    if (ev.target.typeId.startsWith("fendas:npc") || ev.target.typeId.startsWith("fendas:fam_") || ev.target.typeId === "minecraft:villager_v2" || ev.target.typeId === "minecraft:wandering_trader" || ev.target.typeId === "fendas:mago_andarilho") return;
     if (tryTech(ev.player)) ev.cancel = true;
   });
 

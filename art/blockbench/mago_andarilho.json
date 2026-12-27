@@ -1,0 +1,19 @@
+{
+  "entity": "mago_andarilho",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.mago_andarilho",
+  "animations": [
+    "idle",
+    "anda",
+    "conversa",
+    "some"
+  ],
+  "anim_time_update": {
+    "anda": "query.modified_distance_moved * 0.439"
+  },
+  "textures": {
+    "color": "mago_andarilho",
+    "glow": "mago_andarilho_glow",
+    "mer": "mago_andarilho_mer"
+  }
+}

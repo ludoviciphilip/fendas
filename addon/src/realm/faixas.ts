@@ -37,6 +37,8 @@ export const ALVOS: Record<string, [Faixa, number]> = {
   rainha_mel_cristal: ["elite", 280],
   rei_sitiado: ["lendario", 460],
   zefira: ["lendario", 420],
+  mago_brasa: ["elite", 130],
+  mago_geada: ["elite", 150],
 };
 export const faixaDoTipo = (kind: string): Faixa => ALVOS[kind]?.[0] ?? "comum";
 export function faixaDe(e: Entity): Faixa {
