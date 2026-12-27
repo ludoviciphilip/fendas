@@ -3,7 +3,7 @@
  * (world/academia_ensino.ts e abadia_ensino.ts) e o comando de teste começam por aqui.
  */
 import { Player, Vector3 } from "@minecraft/server";
-import { FONTE } from "../../build/fontes";
+import { Destino, FONTE } from "../../build/fontes";
 import { Molde, MISSOES, iniciar, registraMissao } from "../etapas";
 import { achar } from "./achar";
 import { SEM_LUGAR } from "./comum";
@@ -123,7 +123,7 @@ export function comecaLicao(p: Player, id: string, casa?: { key: string; no: (a:
 }
 
 /** para o /fendas:teste (ui/teste.ts): o que há para experimentar, sem os nomes do que é surpresa */
-export const missoesDeTeste = (): { id: string; rotulo: string }[] =>
-  [...MISSOES.values()].map((m) => ({ id: m.id, rotulo: FONTE[m.id]?.surpresa ? `Lição escondida (${FONTE[m.id].destino})` : m.nome }));
+export const missoesDeTeste = (): { id: string; rotulo: string; destino: Destino; surpresa: boolean }[] =>
+  [...MISSOES.values()].map((m) => ({ id: m.id, rotulo: FONTE[m.id]?.surpresa ? "Lição surpresa" : m.nome, destino: FONTE[m.id].destino, surpresa: !!FONTE[m.id]?.surpresa }));
 /** começa em modo de teste, onde a pessoa está (vale com a chave desligada) */
 export const testaMissao = (p: Player, id: string) => comecaLicao(p, id, undefined, true);

@@ -5,7 +5,9 @@
  * está guardado nunca é sobrescrito: vários testes seguidos voltam todos para o ponto de antes do primeiro.
  */
 import { CommandPermissionLevel, CustomCommandStatus, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
-import { learn, semRequisito } from "../build/memory";
+import { SKILLS, learn, semRequisito } from "../build/memory";
+import { Destino } from "../build/fontes";
+import { missoesDeTeste, testaMissao } from "../quests/moldes/licoes";
 import { CATALYSTS, mainhand } from "../build/scaling";
 import { desistir, iniciar as iniciaMissao, missaoDe } from "../quests/etapas";
 import { magiasDe } from "../magia/onde_aprende";
@@ -353,6 +355,64 @@ export function testaTravessia(p: Player): boolean {
   return !nao;
 }
 
+const LUGAR_DE_LICAO: [string, Destino[]][] = [
+  ["Academia", ["academia", "prova_final"]],
+  ["Observatório", ["observatorio"]],
+  ["Abadia", ["abadia"]],
+  ["Casa Torta (Zulmira)", ["casa_torta"]],
+  ["Casa do Toco (Vó Candeia)", ["casa_toco"]],
+  ["Palafita (Taboa)", ["palafita"]],
+  ["Coven", ["coven"]],
+  ["Mestres de vila", ["vila_shadar", "vila_feerico", "vila_ventano"]],
+  ["Guardas de vila", ["guarda"]],
+];
+const ARMA_DE_TESTE: Record<string, string> = {
+  sword: "minecraft:iron_sword", melee: "minecraft:iron_sword", axe: "minecraft:iron_axe", mace: "minecraft:mace", spear: "minecraft:iron_spear", bow: "minecraft:bow",
+  trident: "minecraft:trident", dagger: "fendas:adaga_ferro", katana: "fendas:katana_ferro", greatsword: "fendas:espadona_ferro", shortsword: "fendas:espada_curta_ferro", hatchet: "fendas:machadinha_ferro", gauntlet: "fendas:luvas_ferro",
+};
+const CATALISADOR: Record<string, string> = { milagre: "fendas:selo_sagrado", cancao: "fendas:violino_tempestade" };
+
+/** põe na mão sem sumir com o que estava nela */
+function naMao(p: Player, id: string, vaga = EquipmentSlot.Mainhand) {
+  const eq = p.getComponent("minecraft:equippable")!;
+  const tinha = eq.getEquipment(vaga);
+  if (tinha?.typeId === id) return;
+  eq.setEquipment(vaga, new ItemStack(id, 1));
+  const sobra = tinha && p.getComponent("minecraft:inventory")!.container.addItem(tinha);
+  if (sobra) p.dimension.spawnItem(sobra, p.location);
+}
+
+/** uma lição aqui mesmo, com a ferramenta na mão; o personagem de antes fica guardado */
+export function testaLicao(p: Player, id: string): boolean {
+  if (missaoDe(p)) desistir(p);
+  if (!guardaPersonagem(p)) return false;
+  semRequisito.add(p.id);
+  const d = getData(p);
+  d.learned = d.learned?.filter((x) => x !== id);
+  d.equip = d.equip?.filter((x) => x !== id);
+  d.conquistas = d.conquistas?.filter((x) => x !== id);
+  markDirty(p);
+  const m = SKILLS[id];
+  if (m.school === "tecnica") naMao(p, ARMA_DE_TESTE[m.weapon ?? "melee"] ?? "minecraft:iron_sword");
+  else if (id === "arma_mudada") {
+    naMao(p, "minecraft:iron_sword");
+    naMao(p, "fendas:cajado_aprendiz", EquipmentSlot.Offhand);
+  } else naMao(p, CATALISADOR[m.school] ?? "fendas:cajado_aprendiz");
+  enche(p);
+  const nao = testaMissao(p, id);
+  if (nao) msg(p, `§c${nao}`);
+  return !nao;
+}
+
+const menuLicoes = (p: Player) =>
+  escolhe(p, "Lições", "Começa aqui mesmo, num lugar aberto. Seu personagem de antes fica guardado: use Voltar para onde estava.", [
+    ...(missaoDe(p) ? [["Desistir da lição em curso", () => void desistir(p)] as Opcao] : []),
+    ...LUGAR_DE_LICAO.map(([nome, destinos]): Opcao => [nome, () => escolhe(p, nome, "Escolha a lição.", missoesDeTeste().filter((x) => destinos.includes(x.destino)).map((x): Opcao => [
+      x.rotulo,
+      () => (x.surpresa ? escolhe(p, "Lição surpresa", "§eIsto revela algo que era para descobrir jogando.", [["Começar assim mesmo", () => testaLicao(p, x.id)], ["Voltar", () => menuLicoes(p)]]) : testaLicao(p, x.id)),
+    ]))]),
+  ]);
+
 /** loja, Diário e fichas como ficarão com a chave ligada, só para quem pediu: nada do personagem nem do mundo muda */
 export function previaConquistas(p: Player, liga = !previa.has(p.id)) {
   if (liga) previa.add(p.id);
@@ -474,6 +534,7 @@ export function menuTeste(p: Player) {
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
     [ritualFingido.ligado ? "Parar de fingir a noite de ritual" : "Fingir noite de ritual", () => fingeRitual(p)],
     [missaoDe(p) ? "Desistir da missão" : "Missão de exemplo: travessia", () => testaTravessia(p)],
+    ["Lições (conquistar)", () => menuLicoes(p)],
     ["Prévia: conquistar em vez de comprar", () => menuPrevia(p)],
     ["Voltar para onde estava", () => voltar(p)],
   ]);
