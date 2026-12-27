@@ -2,8 +2,7 @@
 """Entidade da Nuvem de Estimação (magia/nuvem.ts move por script). Contrato com o modelo em docs/MAGIA.md.
 
 Enquanto não existir art/blockbench/nuvem_estimacao.bbmodel, o desenho é provisório (caixas cinzas feitas aqui).
-Com o modelo, este arquivo só faz a ligação: o bb_import.py, que roda depois, exporta geometria, textura e clipes.
-Se o manifesto do modelo tiver uma textura "cansada", ela entra quando fendas:cansada fica verdadeira.
+Com o modelo, nuvem_rp.py faz a ligação, e o bb_import.py, que roda depois, exporta geometria, textura e clipes.
 """
 import json
 import os
@@ -11,13 +10,13 @@ import struct
 import zlib
 from pathlib import Path
 
+import nuvem_rp
+
 HERE = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("FENDAS_ADDON_ROOT", HERE.parent))
 BP, RP = ROOT / "BP", ROOT / "RP"
 ARTE = HERE.parent.parent / "art" / "blockbench"
 NOME = "nuvem_estimacao"
-# fendas:estado 0..5 -> clipe
-CLIPES = ("idle", "surge", "chove", "incha", "raio", "some")
 
 
 def w(path, data):
@@ -54,34 +53,12 @@ w(BP / "entities" / f"{NOME}.json", {"format_version": "1.26.0", "minecraft:enti
         "minecraft:type_family": {"family": ["fendas_companheiro"]},
     }}})
 
-rc = f"controller.render.{NOME}"
-descricao = {"identifier": f"fendas:{NOME}", "materials": {"default": "entity_alphatest"}}
-controle = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}
-controladores = {rc: controle}
-
 if (ARTE / f"{NOME}.bbmodel").exists():
-    manifesto = ARTE / f"{NOME}.json"
-    dados = json.loads(manifesto.read_text()) if manifesto.exists() else {}
-    texturas = dados.get("textures", {})
-    descricao["geometry"] = {"default": dados.get("geometry_identifier", f"geometry.fendas.{NOME}")}
-    descricao["textures"] = {"default": f"textures/entity/{texturas.get('color', NOME)}"}
-    if "cansada" in texturas:
-        descricao["textures"]["cansada"] = f"textures/entity/{texturas['cansada']}"
-        controle["textures"] = ["query.property('fendas:cansada') ? Texture.cansada : Texture.default"]
-    if "glow" in texturas:
-        descricao["materials"]["glow"] = "entity_emissive_alpha"
-        descricao["textures"]["glow"] = f"textures/entity/{texturas['glow']}"
-        controladores[f"{rc}_glow"] = {"geometry": "Geometry.default", "materials": [{"*": "Material.glow"}], "textures": ["Texture.glow"]}
-    ac = f"controller.animation.{NOME}.estado"
-    w(RP / "animation_controllers" / f"{NOME}.ac.json", {"format_version": "1.10.0", "animation_controllers": {ac: {
-        "initial_state": "idle",
-        "states": {c: {"animations": [c], "blend_transition": .1, "transitions": [
-            {outro: f"query.property('fendas:estado') == {i}"} for i, outro in enumerate(CLIPES) if outro != c]}
-            for c in CLIPES}}}})
-    descricao["animations"] = {**{c: f"animation.fendas.{NOME}.{c}" for c in CLIPES}, "estado": ac}
-    descricao["scripts"] = {"animate": ["estado"]}
+    nuvem_rp.gera_rp(RP)
     aviso = "modelo do Blockbench"
 else:
+    rc = f"controller.render.{NOME}"
+    descricao = {"identifier": f"fendas:{NOME}", "materials": {"default": "entity_alphatest"}, "render_controllers": [rc]}
     geo = f"geometry.fendas.{NOME}_provisoria"
     caixa = lambda o, s: {"origin": o, "size": s, "uv": [0, 0]}
     w(RP / "models" / "entity" / f"{NOME}_provisoria.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
@@ -100,8 +77,7 @@ else:
     descricao["geometry"] = {"default": geo}
     descricao["textures"] = {"default": f"textures/entity/{NOME}_provisoria"}
     aviso = "visual provisório"
-
-descricao["render_controllers"] = list(controladores)
-w(RP / "render_controllers" / f"{NOME}.rc.json", {"format_version": "1.8.0", "render_controllers": controladores})
-w(RP / "entity" / f"{NOME}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": descricao}})
+    w(RP / "render_controllers" / f"{NOME}.rc.json", {"format_version": "1.8.0", "render_controllers": {
+        rc: {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}}})
+    w(RP / "entity" / f"{NOME}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": descricao}})
 print(f"nuvem de estimação: entidade e {aviso}")

@@ -13,12 +13,11 @@ No mundo de teste: `/fendas:magias ceu`, em sobrevivência, com cajado na mão.
 
 ## Nuvem de Estimação (0.15.38; `scriptevent fendas:simnuvem` antes)
 No mundo de teste: `/fendas:magias ceu` (desfaz com `/fendas:magias volta`), em sobrevivência, com cajado na mão.
-O desenho ainda é provisório (caixas cinzas), se o modelo definitivo não tiver entrado.
 - [ ] Ela tem cara de nuvem emburrada? A demora antes de ir é engraçada ou só atrasa?
 - [ ] Voa devagar na medida? Dá para acompanhar de olho, e ela não tapa o inimigo nem a mira em 1ª pessoa?
 - [ ] A chuva se vê sem poluir? Com várias nuvens ao mesmo tempo, o Switch aguenta?
 - [ ] O aviso do raio (inchar, resmungo, chiado) se percebe? O raio se vê e se ouve na medida?
-- [ ] Nos últimos 4 s dá para notar que ela cansou?
+- [ ] Nos últimos 4 s dá para notar que ela cansou (fica pálida)? E à noite, o corpo escuro se vê?
 - [ ] Em casa, caverna ou corredor baixo: ela desce sem ficar na sua cara?
 - [ ] Maestria 5 (`/fendas:maestria nuvem_estimacao 5`, escolha o caminho no Diário): o salto do Temporal se vê? A Companhia atrapalha andando atrás?
 - [ ] A força está boa para 30 de mana e 12 s, comparada ao Sapo e à Lança de Gelo?
