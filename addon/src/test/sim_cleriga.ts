@@ -1,4 +1,4 @@
-/** Luta da Clériga Corrompida: cada golpe acerta parado e erra pela saída certa; o ritual protege, cura e se parte. scriptevent fendas:simcleriga */
+/** Luta da Clériga Corrompida: cada golpe acerta parado e erra pela saída certa; o ritual protege, cura e se parte. scriptevent fendas:simcleriga (inteira), ou simclerigagolpes e simclerigaritual */
 import { BlockVolume, Entity, EntityTypes, GameMode, Player, system, world } from "@minecraft/server";
 import { LookDuration, spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { DANO, Golpe, LEQUE, PRISAO, REQUIEM, RITUAL, SELO, cleTeste, comeca, numSelos, ritual } from "../boss/cleriga";
@@ -12,9 +12,11 @@ import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 const PASSO = 0.216; // andar, em blocos por tick
-async function run() {
+/** "golpes" e "ritual" são as duas metades, para rodar ao mesmo tempo em servidores separados; sem nada, a luta inteira */
+async function run(parte?: "golpes" | "ritual") {
+  const nome = "cleriga" + (parte ? ` ${parte}` : "");
   let fails = 0;
-  const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simcleriga]", n, x));
+  const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", `[sim${nome}]`, n, x));
   const dim = world.getDimension("overworld");
   const [X, Y, Z] = [TEST_ZONE_X + 1700, 220, TEST_ZONE_Z + 500];
   const C = { x: X + 0.5, y: Y, z: Z + 0.5 };
@@ -107,6 +109,10 @@ async function run() {
         return conta("acerto:" + g);
       };
 
+      const acertos = (s: string) => conta("acerto:" + s);
+      const quando = (s: string, t0: number) => cleTeste.tempos.filter((x) => x[0] === s).map((x) => x[1] - t0);
+
+      if (parte !== "ritual") {
       // ---- parado apanha; esquivando, não; andando, não (os que se evitam andando) ----
       const casos: [Golpe, number, boolean][] = [["lancas", 8, false], ["espinhos", 6, false], ["varre", 2.5, false], ["chuva", 7, true], ["correntes", 7, true], ["dupla", 8, true], ["requiem", 6, false]];
       for (const [g, d, andando] of casos) {
@@ -136,8 +142,6 @@ async function run() {
       await espera();
 
       // ---- fases 1 e 2: cada variação, parado apanha e com a saída certa não ----
-      const acertos = (s: string) => conta("acerto:" + s);
-      const quando = (s: string, t0: number) => cleTeste.tempos.filter((x) => x[0] === s).map((x) => x[1] - t0);
       /** anda em volta dela e troca de lado a cada "agora" */
       const vaiVolta = () => {
         let a = Math.atan2(p.location.z - C.z, p.location.x - C.x);
@@ -290,6 +294,58 @@ async function run() {
         check(`correntes na fase 2 (${sai ? "esquivando depois de solto" : "parado"}): emendam com tempo de esquivar`, conta("emenda") === 1 && folga >= PRISAO + 12 && (sai ? feriu === 0 : feriu > 0), `folga ${folga}, ${feriu} acertos; ${F.join(",")}`);
       }
 
+      L.fase = 0;
+      fixa();
+
+      // ---- parede ----
+      caixa(-4, 0, -3, 4, 4, -3, "minecraft:stone");
+      for (const g of ["lancas", "espinhos", "correntes"] as Golpe[]) {
+        await poe(6);
+        comeca(e, L, g, p);
+        await espera();
+        check(`${g}: não atravessa parede`, conta("acerto:" + g) === 0, F.join(","));
+      }
+      caixa(-4, 0, -3, 4, 4, -3, "minecraft:air");
+
+      // ---- some e surge: chão de verdade, nunca dentro de parede, sempre com brecha ----
+      for (const [x, z] of [[4, 4], [-4, 4], [4, -4], [-4, -4], [0, 5], [5, 0], [-5, 0]]) caixa(x - 1, 0, z - 1, x + 1, 3, z + 1, "minecraft:stone");
+      let bons = 0;
+      let recarga = 1e9;
+      const ruins: string[] = [];
+      await poe(2);
+      for (let i = 0; i < 8; i++) {
+        F.length = 0;
+        const de = { ...e.location };
+        comeca(e, L, "some", p);
+        recarga = Math.min(recarga, (L.recarga.some ?? 0) - system.currentTick);
+        for (let k = 0; k < 40 && !conta("brecha"); k++) (await wait(2), cura());
+        const q = e.location;
+        const livreAqui = [0, 1, 2].every((k) => dim.getBlock({ x: q.x, y: q.y + 0.1 + k, z: q.z })?.isAir);
+        const piso = !dim.getBlock({ x: q.x, y: q.y - 0.5, z: q.z })?.isAir;
+        if (livreAqui && piso && distXZ(q, C) <= 11 && distXZ(q, de) > 1 && L.aberto) bons++;
+        else ruins.push(`(${(q.x - X).toFixed(1)}, ${(q.y - Y).toFixed(1)}, ${(q.z - Z).toFixed(1)}) livre ${livreAqui} piso ${piso} aberta ${L.aberto}`);
+        await espera();
+      }
+      check("some: surge sempre em lugar válido, dentro do salão e aberta", bons === 8, ruins.join(" | "));
+      check("some: no mínimo 12 s entre dois", recarga >= 240, `${recarga} ticks`);
+      caixa(-6, 0, -6, 6, 3, 6, "minecraft:air");
+
+      // ---- postura quebrada cancela ----
+      await poe(2.5);
+      comeca(e, L, "varre", p);
+      await wait(4);
+      getMarks(e).stunUntil = system.currentTick + 40;
+      await wait(32);
+      check("postura quebrada cancela o golpe", conta("acerto:varre") === 0, F.join(","));
+      getMarks(e).stunUntil = 0;
+
+      if (parte === "golpes") {
+        check("no máximo 16 efeitos vivos", cleTeste.maxVivos <= 16, `${cleTeste.maxVivos}`);
+        check("a luta nunca recomeça com alguém de pé", trocas === 0, `${trocas} vezes`);
+        return;
+      }
+      }
+
       // ---- a fase 3 mantém os tempos de sempre; nas outras a brecha pesa menos ----
       const mede = async (g: Golpe, fase: number) => {
         L.fase = fase;
@@ -335,48 +391,6 @@ async function run() {
       };
       const brechas1 = await solta_();
       check("luta solta na fase 1: há brecha, e pouca", brechas1 > 0.05 && brechas1 < 0.34, `${(brechas1 * 100).toFixed(0)}% do tempo`);
-
-      // ---- parede ----
-      caixa(-4, 0, -3, 4, 4, -3, "minecraft:stone");
-      for (const g of ["lancas", "espinhos", "correntes"] as Golpe[]) {
-        await poe(6);
-        comeca(e, L, g, p);
-        await espera();
-        check(`${g}: não atravessa parede`, conta("acerto:" + g) === 0, F.join(","));
-      }
-      caixa(-4, 0, -3, 4, 4, -3, "minecraft:air");
-
-      // ---- some e surge: chão de verdade, nunca dentro de parede, sempre com brecha ----
-      for (const [x, z] of [[4, 4], [-4, 4], [4, -4], [-4, -4], [0, 5], [5, 0], [-5, 0]]) caixa(x - 1, 0, z - 1, x + 1, 3, z + 1, "minecraft:stone");
-      let bons = 0;
-      let recarga = 1e9;
-      const ruins: string[] = [];
-      await poe(2);
-      for (let i = 0; i < 8; i++) {
-        F.length = 0;
-        const de = { ...e.location };
-        comeca(e, L, "some", p);
-        recarga = Math.min(recarga, (L.recarga.some ?? 0) - system.currentTick);
-        for (let k = 0; k < 40 && !conta("brecha"); k++) (await wait(2), cura());
-        const q = e.location;
-        const livreAqui = [0, 1, 2].every((k) => dim.getBlock({ x: q.x, y: q.y + 0.1 + k, z: q.z })?.isAir);
-        const piso = !dim.getBlock({ x: q.x, y: q.y - 0.5, z: q.z })?.isAir;
-        if (livreAqui && piso && distXZ(q, C) <= 11 && distXZ(q, de) > 1 && L.aberto) bons++;
-        else ruins.push(`(${(q.x - X).toFixed(1)}, ${(q.y - Y).toFixed(1)}, ${(q.z - Z).toFixed(1)}) livre ${livreAqui} piso ${piso} aberta ${L.aberto}`);
-        await espera();
-      }
-      check("some: surge sempre em lugar válido, dentro do salão e aberta", bons === 8, ruins.join(" | "));
-      check("some: no mínimo 12 s entre dois", recarga >= 240, `${recarga} ticks`);
-      caixa(-6, 0, -6, 6, 3, 6, "minecraft:air");
-
-      // ---- postura quebrada cancela ----
-      await poe(2.5);
-      comeca(e, L, "varre", p);
-      await wait(4);
-      getMarks(e).stunUntil = system.currentTick + 40;
-      await wait(32);
-      check("postura quebrada cancela o golpe", conta("acerto:varre") === 0, F.join(","));
-      getMarks(e).stunUntil = 0;
 
       const tira = async () => {
         if (L.rit) L.rit.curaEm = system.currentTick + 40; // a cura no mesmo tick estragaria a medida
@@ -581,8 +595,10 @@ async function run() {
     log("[simcleriga] limpeza falhou", String(x));
   }
   parar();
-  log(`===== SIM (cleriga) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
+  log(`===== SIM (${nome}) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   if (ev.id === "fendas:simcleriga") void run();
+  if (ev.id === "fendas:simclerigagolpes") void run("golpes");
+  if (ev.id === "fendas:simclerigaritual") void run("ritual");
 });
