@@ -58,6 +58,7 @@ import "./test/sim_curtas";
 import "./test/sim_luvas";
 import "./test/sim_encantos";
 import "./test/sim_artes";
+import "./test/sim_alq";
 import "./test/sim_estruturas";
 import "./test/sim_raras";
 import "./test/sim_masmorras";

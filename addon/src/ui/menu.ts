@@ -412,7 +412,9 @@ export function rumores(p: Player): string {
   const escola = nearbySites(p.location, { type: "academia_magia", regions: 2 }).sort((a, b) => a.dist - b.dist)[0];
   const abadia = nearbySites(p.location, { type: "abadia_alagada", regions: 2 })[0];
   const coven = nearbySites(p.location, { type: "coven", regions: 2 }).sort((a, b) => a.dist - b.dist)[0];
-  if (!near.length && !escola && !abadia && !coven) return "";
+  const alquimista = nearbySites(p.location, { type: "casa_alquimica", regions: 2 })[0];
+  const circulo = nearbySites(p.location, { type: "circulo_druida", regions: 2 })[0];
+  if (!near.length && !escola && !abadia && !coven && !alquimista && !circulo) return "";
   const rumo = (dx: number, dz: number) => {
     const a = (Math.atan2(dx, -dz) * 180) / Math.PI;
     const n = ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"];
@@ -427,6 +429,9 @@ export function rumores(p: Player): string {
   if (escola) out.push(`§7• §dAcademia de Magia§7 — ${escola.dist < 200 ? "aqui perto" : `~${Math.round(escola.dist / 100) * 100} blocos`} ao §f${rumo(escola.cx - p.location.x, escola.cz - p.location.z)}`);
   if (abadia) out.push(`§7• §b${NOME_ABADIA}§7 — dizem que um sino toca sobre a água, ${abadia.dist < 200 ? "aqui perto" : `a ~${Math.round(abadia.dist / 100) * 100} blocos`} ao §f${rumo(abadia.cx - p.location.x, abadia.cz - p.location.z)}`);
   if (coven) out.push(`§7• §2${NOME_COVEN}§7 — dizem que há fogo verde entre as árvores, ${coven.dist < 200 ? "aqui perto" : `a ~${Math.round(coven.dist / 100) * 100} blocos`} ao §f${rumo(coven.cx - p.location.x, coven.cz - p.location.z)}`);
+  const ate = (s: { cx: number; cz: number; dist: number }) => `${s.dist < 200 ? "aqui perto" : `a ~${Math.round(s.dist / 100) * 100} blocos`} ao §f${rumo(s.cx - p.location.x, s.cz - p.location.z)}`;
+  if (alquimista) out.push(`§7• §aCasa alquímica§7 — dizem que há fumaça colorida e uma roda d'água na mata, ${ate(alquimista)}`);
+  if (circulo) out.push(`§7• §2Círculo druida§7 — dizem que uma árvore vive as quatro estações de uma vez, ${ate(circulo)}`);
   return "§6Rumores de viajantes§r\n" + out.join("\n") + "\n\n";
 }
 

@@ -23,7 +23,7 @@ const sabe = (p: Player, id: string) => !!getData(p).learned?.includes(id) || te
 /** começo do registro do sítio descoberto (data.discoveries) de cada lugar */
 const SITIOS: Partial<Record<Fonte["destino"], string>> = {
   academia: "academia_magia", prova_final: "academia_magia", ala_ruinas: "academia_magia", observatorio: "academia_magia",
-  abadia: "abadia_alagada", casa_torta: "casa_bruxa_torta", casa_toco: "casa_bruxa_toco", palafita: "casa_bruxa_palafita",
+  abadia: "abadia_alagada", alquimista: "casa_alquimica", circulo_druida: "circulo_druida", casa_torta: "casa_bruxa_torta", casa_toco: "casa_bruxa_toco", palafita: "casa_bruxa_palafita",
   coven: "coven", acampamento: "acampamento_bandidos", forte: "forte_bandidos", castelo: "castelo_ruinas", torre: "torre_mago", masmorra: "dungeon_",
 };
 
@@ -52,7 +52,7 @@ export function deOnde(p: Player, id: string): string {
 
 /** quanto custa chegar lá: chefe e fim de masmorra ficam para depois */
 const PESO: Partial<Record<Fonte["destino"], number>> = {
-  guarda: 0, acampamento: 0, forte: 2, castelo: 3, masmorra: 3, torre: 2, coven: 2, observatorio: 3, ala_ruinas: 4, prova_final: 6,
+  guarda: 0, acampamento: 0, forte: 2, castelo: 3, masmorra: 3, torre: 2, coven: 2, circulo_druida: 2, observatorio: 3, ala_ruinas: 4, prova_final: 6,
 };
 const peso = (d: Fonte["destino"]) => (d.startsWith("chefe_") ? 8 : PESO[d] ?? 1);
 
