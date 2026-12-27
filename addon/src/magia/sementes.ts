@@ -31,8 +31,8 @@ export const SEMENTES = {
   /** sem ninguém por este tempo, vira flor */
   desiste: 120,
   raiz: 50,
-  cadaDano: 14,
-  dano: 0.35,
+  cadaDano: 24,
+  dano: 0.8,
   flor: 200,
   florCanteiro: 280,
   cura: 0.06,

@@ -41,7 +41,7 @@ async function run() {
       check("nenhum com duas", new Set(presas).size === presas.length, `${presas.length}`);
       check("prende os pés", L.some((e) => (e.getEffect("slowness")?.amplifier ?? 0) >= 200), L.map((e) => e.getEffect("slowness")?.amplifier).join("/"));
       await wait(SEMENTES.raiz + 10);
-      check("o dano é leve, ao longo do tempo", L.every((e) => B.de(e).length >= 3 && B.de(e).length <= 4), L.map((e) => B.de(e).length).join("/"));
+      check("o dano é leve, ao longo do tempo", L.every((e) => B.de(e).length >= 2 && B.de(e).length <= 3), L.map((e) => B.de(e).length).join("/"));
       check("o dano é do dono", L.every((e) => B.de(e).every((g) => g.de === p.id)));
       log("[simsementes] TABELA um alvo (o boneco tem dez vezes a vida):", (B.soma(L[1]) * 10).toFixed(0));
       // ---- as que sobraram viram flores ----
