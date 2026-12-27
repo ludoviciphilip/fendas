@@ -174,3 +174,7 @@ export function rebate(p: Player, raio: number, devolve: (pos: Vector3, dono?: E
 }
 
 export const activeProjectiles = () => list.length;
+/** tira do ar os tiros de um atirador que morreu ou sumiu */
+export function cancelaTiros(dono: string) {
+  for (let i = list.length - 1; i >= 0; i--) if (list[i].owner?.id === dono) list.splice(i, 1);
+}

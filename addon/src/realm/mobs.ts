@@ -96,6 +96,9 @@ export const MOBS: Record<string, MobKind> = {
   guardiao_gelo: { name: "Guardião de Gelo", type: "fendas:guardiao_gelo", hpmul: 1, dmgmul: 1.3, postmax: 340, xp: 75 },
   devorador_selva: { name: "Devorador da Selva", type: "fendas:devorador_selva", hpmul: 1, dmgmul: 1.3, postmax: 320, xp: 75 },
   rei_sitiado: { name: "O Rei Sitiado", type: "fendas:rei_sitiado", hpmul: 1, dmgmul: 1.4, postmax: 600, xp: 200 },
+  // magos soltos do mundo (world/magos.ts); o saque deles é dado lá, só a quem lutou
+  mago_brasa: { name: "Mago da Brasa", type: "fendas:mago_brasa", hpmul: 1, dmgmul: 1, postmax: 260, xp: 45 },
+  mago_geada: { name: "Mago da Geada", type: "fendas:mago_geada", hpmul: 1, dmgmul: 1, postmax: 280, xp: 45 },
   // ---------- v0.11: Bestiário próprio do Arquipélago (art_bestiario.py) — substitui os ----------
   // reskins vanilla (gaivoto/sentinela/andarilho/arqueiro_partido/enxame) nos rosters das ilhas.
   // hpmul/dmgmul ficam em 1 pelo mesmo motivo do roster do Overworld: HP/dano reais já vêm do BP

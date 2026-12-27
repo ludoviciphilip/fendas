@@ -14,6 +14,8 @@ import { magiasDe } from "../magia/onde_aprende";
 import { applyVigor, getRT, maxMp, maxSt, setClass } from "../combat/state";
 import { PlayerData, getData, markDirty, saveData } from "../core/data";
 import { log, msg } from "../core/util";
+import { invocaAndarilho } from "../quests/andarilho";
+import { spawnMob } from "../realm/mobs";
 import { FAMILIARES, Familiar, IDS, chamar, conquista } from "../magia/familiares";
 import { encerraForma } from "../races/formas";
 import { RACES, RACE_BY_ID } from "../races/defs";
@@ -522,6 +524,17 @@ function menuLuaVermelha(p: Player): unknown {
   ]);
 }
 
+/** chama um mago à frente; `duelo` põe os dois rivais um diante do outro */
+export function chamaMago(p: Player, qual: "mago_andarilho" | "mago_brasa" | "mago_geada" | "duelo") {
+  if (qual === "mago_andarilho") return void invocaAndarilho(p);
+  const v = p.getViewDirection();
+  const L = Math.hypot(v.x, v.z) || 1;
+  const a = (d: number, l: number) => ({ x: p.location.x + (v.x / L) * d - (v.z / L) * l, y: p.location.y, z: p.location.z + (v.z / L) * d + (v.x / L) * l });
+  if (qual !== "duelo") return void spawnMob(p.dimension, qual, a(10, 0), { tag: "fendas_teste" });
+  spawnMob(p.dimension, "mago_brasa", a(16, 6), { tag: "fendas_teste" });
+  spawnMob(p.dimension, "mago_geada", a(16, -6), { tag: "fendas_teste" });
+}
+
 export function menuTeste(p: Player) {
   const guardado = temPersonagemGuardado(p)
     ? "§bSeu personagem de antes está guardado.§r Voltar o devolve, e o que mudou depois se perde (os itens ficam)."
@@ -535,6 +548,12 @@ export function menuTeste(p: Player) {
     ["Preparar para lutar", () => preparaLuta(p)],
     ["Rainha da Lua", () => escolhe(p, "Rainha da Lua", "Veste o conjunto no modo escolhido. As peças que você usava vão para a mochila.", (["radiante", "sangue"] as const).map((m): Opcao => [NOME_MODO[m], () => vesteRainha(p, m)]))],
     ["Lua vermelha e lua cheia", () => menuLuaVermelha(p)],
+    ["Magos do mundo", () => escolhe(p, "Magos do mundo", "Aparece à sua frente. Para lutar, use antes Preparar para lutar, em sobrevivência.", [
+      ["Andarilho (pacífico)", () => chamaMago(p, "mago_andarilho")],
+      ["Mago da Brasa", () => chamaMago(p, "mago_brasa")],
+      ["Mago da Geada", () => chamaMago(p, "mago_geada")],
+      ["Os dois rivais", () => chamaMago(p, "duelo")],
+    ])],
     ["Kit do Bardo", () => kitBardo(p)],
     ["Ir à Academia mais próxima", () => levaAAcademia(p)],
     ["Liberar a prova da Academia", () => liberaProva(p)],

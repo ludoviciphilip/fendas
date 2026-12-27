@@ -7,6 +7,7 @@ import { log } from "../core/util";
 import { STEPS, currentStep } from "../quests/ato1";
 import { rumo } from "../quests/chains";
 import { encontrosDe } from "../quests/nomades";
+import { notasAndarilho } from "../quests/andarilho";
 import { NOME_PISTA, PISTA_DO_BOATO, leu, novidade, sabe } from "../quests/pistas";
 import { PISTAS_MUNDO, idDiario } from "../quests/pistas_mundo";
 import { decisoes } from "../quests/votacao";
@@ -90,7 +91,7 @@ function ceu(p: Player): Aba {
 }
 function estrada(p: Player): Aba {
   const h = paginaHistoria(p);
-  const e = encontrosDe(p).slice(0, ESTRELAS - (h ? 1 : 0));
+  const e = [...notasAndarilho(p), ...encontrosDe(p)].slice(0, ESTRELAS - (h ? 1 : 0));
   const hist: Estrela[] = h ? [{ id: h.id, nome: h.nome, luz: h.id ? "nova" : "acesa", figura: "dob1", texto: h.texto, sei: h.sei }] : [];
   return {
     nome: "Gente da estrada",
