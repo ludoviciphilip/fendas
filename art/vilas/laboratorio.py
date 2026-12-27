@@ -584,8 +584,8 @@ def tanque(c):
 
 def cascatas(c):
     """o líquido que endureceu ao vazar: duas cortinas largas da brecha até a beira da arena"""
-    lados = ((-1, ("cyan", "cyan", "lime", "cyan", "cyan", "lime"), "sea_lantern", (16, 18, 17, 14, 11, 7)),
-             (1, ("orange", "yellow", "orange", "yellow", "orange", "yellow"), "ochre_froglight", (14, 17, 16, 13, 10, 6)))
+    lados = ((-1, ("cyan", "cyan", "cyan", "light_blue", "cyan", "cyan"), "sea_lantern", (16, 18, 17, 14, 11, 7)),
+             (1, ("orange", "orange", "yellow", "orange", "orange", "orange"), "ochre_froglight", (14, 17, 16, 13, 10, 6)))
     for sinal, cores, luz, labios in lados:
         for i, cor in enumerate(cores):
             du = 3 + i
@@ -1054,10 +1054,10 @@ def chamines(c):
         base = P - 4
         for y in range(base, topo + 1):
             u = cu + para * (max(0, y - P) // passo)
-            offs = range(-1, 3) if y < base + (topo - base) * .86 else range(0, 3)
+            offs = range(-1, 3)
             boca = y >= topo - 1
             if boca:
-                offs = range(-1, 4)
+                offs = range(-2, 4)
             a0, a1 = offs[0], offs[-1]
             for a in offs:
                 for b in offs:
@@ -1352,7 +1352,7 @@ def checar(c):
     soltos_luz = luzes_invisiveis(c, alc)
     m["luzes_invisiveis"] = soltos_luz
     print("pontos de luz invisível para o código:", len(soltos_luz))
-    ocupadas = [p for p in soltos_luz if not c.vazio(*p)]
+    ocupadas = [p for p in soltos_luz + [q for q, _ in luzes_cristais(c)] if not c.vazio(*p)]
     crus = sorted({n for n, _ in c.g.b.values() if ("copper" in n or "lightning_rod" in n) and "waxed" not in n})
     neve = [n for n, _ in c.g.b.values() if "snow" in n]
     print("luz em célula ocupada:", len(ocupadas), "| cobre sem cera:", crus, "| neve:", len(neve))
@@ -1399,6 +1399,8 @@ def exportar():
         x, y = rel(a), rel(b)
         return {"de": {k: min(x[k], y[k]) for k in x}, "ate": {k: max(x[k], y[k]) for k in x}}
     m = c.m
+    for p in m["pocas"]:                       # a cascata pode ter coberto a beira de uma poça
+        p["celulas"] = [q for q in p["celulas"] if c.get(*q) == p["bloco"]]
     marcos = {
         "chests": [rel(c.baus["escondido"]), rel(c.baus["casinha"])], "boss": rel(m["chefe"]), "guards": [], "entrance": rel(m["entrada"]),
         "arena": {"centro": rel(m["centro"]), **caixa((AU0, G + 1, AV0), (AU1, P - 1, AV1)), "piso_dy": 0},
