@@ -128,6 +128,37 @@ def pedra(seed=0, bloco=(12, 9), base=2, moldura=True, fiada=False):
     return p
 
 
+GOLA_ALTA = [hexc(h) for h in ("24231f", "32312a", "403e34")]
+
+
+def meia_nicho(y):
+    """meia largura do vão do nicho em cada altura (arco em degraus)."""
+    for topo, meia in ((47.5, 5.2), (51.5, 4.6), (54.8, 3.7), (57.4, 2.5)):
+        if y < topo:
+            return meia
+    return 0.0
+
+
+def nicho(fora, x0, x1, y0, y1):
+    """pinta de sombra funda o que cai dentro do arco na face da frente; o resto é a pedra `fora`."""
+    fundo, sombra = hexc("222429"), hexc("131418")
+
+    def p(f, u, v, W, H):
+        if f == "north":
+            x = x1 - (u + .5) / W * (x1 - x0)
+            y = y1 - (v + .5) / H * (y1 - y0)
+            if abs(x) < meia_nicho(y):
+                return sombra if abs(x) > min(meia_nicho(y), meia_nicho(y + 1.6)) - 1.3 else fundo
+        return fora(f, u, v, W, H)
+    return p
+
+
+def arco_pedra(f, u, v, W, H):
+    if f == "north":
+        return PEDRA[4] if v == 0 else PEDRA[3]
+    return PEDRA[2] if f == "up" else PEDRA[1]
+
+
 def recorte_barra(base, dentes, borda=None):
     """barra rasgada: dentes recortados embaixo (alpha) nas quatro faces de lado."""
     def p(f, u, v, W, H):
@@ -172,20 +203,18 @@ def ouro_gasto(u, seed=0):
     return OURO[2] if r > .45 else OURO[1] if r > .15 else OURO[0]
 
 
-def gola(seed=0, dentro=0.0, meia=1.0):
-    """gola larga e escura com a borda dourada gasta embaixo."""
+def gola(seed=0, beira=False, alta=False):
+    """gola larga e escura; o ouro gasto fica só na beira de baixo."""
     def p(f, u, v, W, H):
         if f == "down":
             return ESTOLA[0]
         if f == "up":
-            if (v == 0 or u in (0, W - 1)) and rnd(u // 3, v // 3, seed) > .4:
-                return OURO[0]
-            return ESTOLA[2] if min(u, v, W - 1 - u) > 1 else ESTOLA[1]
-        x = abs((u + .5) / W * 2 * meia - meia)
-        if f in ("north", "south") and v == H - 1 and x > dentro - .3:
+            tom = GOLA_ALTA if alta else ESTOLA
+            return tom[2] if min(u, v, W - 1 - u, H - 1 - v) > 0 else tom[1]
+        if alta:
+            return GOLA_ALTA[2] if v == 0 else GOLA_ALTA[1] if v < H - 1 else ESTOLA[0]
+        if beira and v == H - 1:
             return OURO[3] if rnd(u // 2, seed) > .6 else OURO[2] if rnd(u // 2, seed, 3) > .12 else OURO[0]
-        if f == "north" and u in (0, W - 1) and v > 1:
-            return ouro_gasto(v, seed)
         return ESTOLA[2] if v == 0 else ESTOLA[1] if (u // 4 + seed) % 3 else ESTOLA[0]
     return p
 
@@ -229,20 +258,17 @@ def pele(seed=0, tom=None):
     return p
 
 
-def dedos(f, u, v, W, H):
-    """quatro dedos caídos sobre a quina do braço: três frestas escuras."""
-    if f in ("north", "south") and W >= 6:
-        if u in (W // 4, W // 2, W - 1 - W // 4):
-            return None if v >= H - 2 else PELE[0]
-        if v >= H - 1 and u in (0, W - 1):
-            return None
-    if f == "down":
-        return PELE[0]
-    if v == 0:
-        return PELE[3]
-    if v == int(H * .55):
-        return PELE[1]
-    return PELE[2] if f in ("north", "up") else PELE[1]
+def falange(seed=0):
+    """um dedo: claro em cima, a junta um tom abaixo; quem separa os dedos é o vão entre as caixas."""
+    def p(f, u, v, W, H):
+        if f == "down":
+            return PELE[0]
+        if f == "up":
+            return PELE[4]
+        if f in ("east", "west"):
+            return PELE[1]
+        return PELE[3] if v < H * .45 else PELE[2] if v < H - 1 else PELE[1]
+    return p
 
 
 def cabeca_pintada(fase):
@@ -455,8 +481,10 @@ SOBEM = (
                     (7.0, 58.8, 6.4), (3.8, 56.8, 6.2), (4.6, 53.8, 6.2)]),
     ("f3_d", None, [(-12, 21.6, -8), (-10.0, 23.4, -13.0), (-4.6, 26.0, -12.6), (1.0, 23.6, -12.6),
                     (6.6, 25.0, -12.4), (10.8, 29.4, -11), (13.4, 33.0, -9.0), (14.8, 31.0, -8.0)]),
+    ("f3_e", None, [(-8.5, 30, 12.2), (-11.4, 39.5, 10.4), (-11.2, 49.5, 8.0), (-8.2, 57.0, 6.4), (-2.6, 60.6, 5.9),
+                    (3.8, 60.4, 5.9), (8.6, 57.4, 6.0), (9.4, 53.2, 6.0)]),
 )
-GANCHO_F3 = ((-2.0, -1.8, .2), (2.0, -1.4, 0), (-1.8, 1.4, 0), (2.0, .6, 0))
+GANCHO_F3 = ((-2.0, -1.8, .2), (2.0, -1.4, 0), (-1.8, 1.4, 0), (2.0, .6, 0), (-1.9, -1.2, 0))
 LARG3 = (3.3, 3.0, 2.6, 2.25, 1.9, 1.6, 1.3)
 
 
@@ -535,18 +563,20 @@ def modelo():
         m.B(T, f"pe_pilar_{n}", *lados(6.4, 10.4, s), 24.2, 26.2, 7.2, 11.8, pedra(27 + s, base=3))
         m.B(T, f"capitel_{n}", *lados(6.0, 10.9, s), 52.6, 54.8, 6.8, 12.0, pedra(30 + s, base=3))
         m.B(T, f"imposta_{n}", *lados(6.4, 10.4, s), 54.8, 56.6, 7.2, 11.6, pedra(33 + s, base=2))
-        # moldura de dentro do arco
-        m.B(T, f"moldura_{n}", *lados(5.2, 6.7, s), 35.3, 52.0, 7.4, 8.2, pedra(36 + s, base=4), oculto=("south", "down"))
-        m.B(T, f"moldura_alta_{n}", *lados(3.4, 5.3, s), 52.0, 55.2, 7.4, 8.2, pedra(39 + s, base=4), oculto=("south",))
-    m.B(T, "moldura_topo", -3.4, 3.4, 55.2, 57.0, 7.4, 8.2, pedra(42, base=4), oculto=("south",))
+        # moldura em degraus do nicho
+        for nome, x0, x1, y0, y1 in (("moldura", 5.2, 6.7, 35.3, 47.8), ("moldura_b", 4.6, 6.4, 47.5, 51.8),
+                                     ("moldura_c", 3.7, 5.6, 51.5, 55.0), ("moldura_d", 2.4, 4.8, 54.8, 57.6)):
+            m.B(T, f"{nome}_{n}", *lados(x0, x1, s), y0, y1, 6.8, 8.2, arco_pedra,
+                oculto=("south",))
+    m.B(T, "moldura_topo", -3.4, 3.4, 57.4, 59.8, 6.8, 8.2, arco_pedra, oculto=("south",))
 
     def encosto(f, u, v, W, H):
         if f == "south":  # costas com tijolos
             return pedra(45, (8, 5), 2, moldura=False, fiada=True)(f, u, v, W, H)
         return pedra(47, (10, 8), base=1, moldura=False)(f, u, v, W, H)
-    m.B(T, "encosto", -6.8, 6.8, 24.2, 55.4, 8.2, 10.4, encosto, oculto=("down", "east", "west", "up"))
-    m.B(T, "arco_0", -7.6, 7.6, 55.4, 58.0, 7.8, 11.2, pedra(50, base=3))
-    m.B(T, "arco_1", -5.8, 5.8, 58.0, 60.2, 7.8, 11.2, pedra(53, base=3), oculto=("down",))
+    m.B(T, "encosto", -6.8, 6.8, 24.2, 55.4, 8.2, 10.4, nicho(encosto, -6.8, 6.8, 24.2, 55.4), oculto=("down", "east", "west", "up"))
+    m.B(T, "arco_0", -7.6, 7.6, 55.4, 58.0, 7.8, 11.2, nicho(pedra(50, base=3), -7.6, 7.6, 55.4, 58.0))
+    m.B(T, "arco_1", -5.8, 5.8, 58.0, 60.2, 7.8, 11.2, nicho(pedra(53, base=3), -5.8, 5.8, 58.0, 60.2), oculto=("down",))
     m.B(T, "arco_2", -3.6, 3.6, 60.2, 62.0, 7.8, 11.2, pedra(56, base=3), oculto=("down",))
 
     # ------------------------------------------------ o velho: colo, saia e estola
@@ -564,9 +594,16 @@ def modelo():
     TR = "tronco"
     m.B(TR, "peito", -4.8, 4.8, 36.0, 45.0, -.8, 4.6, pano(7, claro=-1), oculto=("down",))
     m.B(TR, "estola_peito", -2.2, 2.2, 36.8, 41.4, -1.3, -.8, estola(), oculto=("south", "down", "east", "west"))
-    m.B(TR, "gola_alta", -7.0, 7.0, 43.8, 46.4, -2.0, 5.2, gola(1, 5.4, 7.0))
-    m.B(TR, "gola_meio", -5.4, 5.4, 41.8, 43.8, -2.4, 4.8, gola(2, 3.2, 5.4), oculto=("up",))
-    m.B(TR, "gola_bico", -3.2, 3.2, 40.2, 41.8, -2.1, -.7, gola(3, 0.0, 3.2), oculto=("up", "south"))
+    # cada degrau são caixas cruzadas (contorno redondo visto de cima); as abas caem sobre os ombros
+    m.B(TR, "gola_ombro", -6.8, 6.8, 43.0, 44.8, -.9, 4.2, gola(1, True))
+    m.B(TR, "gola_volta", -5.8, 5.8, 42.9, 44.7, -2.1, 5.1, gola(2, True))
+    m.B(TR, "gola_frente", -4.2, 4.2, 42.8, 44.6, -2.8, 5.6, gola(6, True))
+    for s, n in ((1, "d"), (-1, "e")):
+        m.B(TR, f"gola_aba_{n}", *lados(6.2, 9.0, s), 42.6, 44.3, -.6, 3.9, gola(7, True))
+        m.cubes[-1].update(rot=[0, 0, -26 * s], pivot=[6.4 * s, 44.3, 1.6])
+    m.B(TR, "gola_alta", -5.6, 5.6, 44.6, 46.3, -.9, 4.1, gola(4, alta=True))
+    m.B(TR, "gola_colo", -4.2, 4.2, 44.5, 46.2, -2.2, 5.3, gola(5, alta=True))
+    m.B(TR, "gola_bico", -3.0, 3.0, 41.2, 43.0, -2.4, -.7, gola(3, True), oculto=("up", "south"))
     for s, n, num in ((1, "D", 0), (-1, "E", 1)):
         sh, el, ha = ([p[0] * s, p[1], p[2]] for p in (OMBRO, COTOVELO, PULSO))
         br, ab, mao, dedo = f"braco{n}", f"antebraco{n}", f"mao{n}", f"dedo{n}"
@@ -576,9 +613,13 @@ def modelo():
         m.seg(ab, ab, el, ha, 2.9, 3.0, pano(11 + num, claro=1), .4)
         m.seg(ab, f"punho_{n}", [a + (b - a) * .72 for a, b in zip(el, ha)], ha, 3.5, 3.5, pano(13 + num), .1)
         m.bone(mao, ab, ha)
-        m.B(mao, f"palma_{n}", ha[0] - 1.8, ha[0] + 1.8, 35.2, 37.3, -7.6, -4.4, pele(3 + num))
-        m.B(mao, f"dedos_{n}", ha[0] - 2.0, ha[0] + 2.0, 32.4, 36.7, -8.7, -7.5, dedos, oculto=("south",))
-        m.B(mao, f"polegar_{n}", *sorted((ha[0] - 2.5 * s, ha[0] - 1.6 * s)), 34.0, 36.2, -7.0, -5.0, pele(7 + num))
+        m.B(mao, f"palma_{n}", ha[0] - 1.5, ha[0] + 1.5, 35.35, 37.15, -7.5, -4.5, pele(3 + num))
+        # quatro dedos dobrados sobre a quina do braço do trono, com vão entre eles
+        for k, ponta in enumerate((34.3, 33.6, 33.5, 34.1)):
+            x = ha[0] + s * (-1.5 + k * .8)
+            m.B(mao, f"dedos_{n}{k}", *sorted((x, x + s * .6)), ponta, 36.75 - .12 * abs(k - 1), -8.75, -7.45,
+                falange(k), ppu=3)
+        m.B(mao, f"polegar_{n}", *sorted((ha[0] - 2.05 * s, ha[0] - 1.4 * s)), 34.55, 36.2, -6.8, -5.2, pele(7 + num))
         m.bone(dedo, mao, (ha[0] + .6 * s, 36.6, -7.5))
         # escondido dentro da palma; desliza para a frente quando aponta
         m.B(dedo, f"indicador_{n}", ha[0] + .1 * s - .55, ha[0] + .1 * s + .55, 35.7, 36.8, -7.4, -4.6, pele(9 + num))
@@ -604,7 +645,7 @@ def modelo():
     m.B("cabeca", "toco_a", -3.1, -1.5, 54.0, 55.6, 1.4, 3.0, cera(5), oculto=("down",))
     m.B("cabeca", "toco_b", 1.3, 2.7, 54.0, 56.4, 1.8, 3.2, cera(8), oculto=("down",))
     for k, (sx, sz) in enumerate(((5.6, -1.4), (-5.6, -1.4))):
-        m.B(TR, f"cera_ombro_{k}", sx - 1.6, sx + 1.6, 45.6, 47.0, sz - 1.4, sz + 2.6,
+        m.B(TR, f"cera_ombro_{k}", sx - 1.6, sx + 1.6, 44.7, 47.0, sz - 1.4, sz + 2.6,
             cera(11 + k, (1, .7, .6, 1, .65, .8, .55, 1)), oculto=("down",))
 
     # (osso pai, x, z, base, topo, largura)
@@ -636,7 +677,7 @@ def modelo():
         d = unit([q - p for p, q in zip(pts[-2], pts[-1])])
         fim = [a + b for a, b in zip(pts[-1], GANCHO_F3[i])]
         todos = list(pts) + [fim]
-        frames, normal = [], (1, 0, 0) if nome != "f3_d" else (0, 0, 1)
+        frames, normal = [], (1, 0, 0) if nome not in ("f3_d", "f3_e") else (0, 0, 1)
         for a, b in zip(todos, todos[1:]):
             d = unit([q - p for p, q in zip(a, b)])
             proj = [n - sum(x * y for x, y in zip(normal, d)) * c for n, c in zip(normal, d)]
@@ -649,6 +690,9 @@ def modelo():
             rots.append(mmul(mt(ant), R))
             ant = R
         ganchos = [(mmul(mt(frames[-2]), frames[-1]), math.dist(todos[-2], todos[-1]), 1.15)]
+        if nome == "f3_e":  # o caracol da ponta que cruza por cima
+            volta = quadro((-.5, 1.0, 0), (0, 0, 1))
+            ganchos.append((mmul(mt(frames[-2]), volta), 1.8, 1.0))
         cadeia(m, nome, T, pts[0], rots, LARG3, [math.dist(a, b) for a, b in zip(pts, pts[1:])], (0, 0, 0), 9 + i,
                ganchos)
     return m
@@ -1145,12 +1189,46 @@ def pinta_f3(m):
     img.save(K.HERE / "textures" / f"{STEM}_f3.png")
 
 
+# no entity_emissive_alpha o quanto um pixel brilha é 1 - alpha: 255 não brilha nada
+ALPHA_ACESO = 12
+LUZ_POR_VELA = 11 # alpha que cada vela acesa tira do rosto, da gola e da borda do nicho
+LUZ_EM = ("cranio_1", "cranio_2", "nariz_1", "nariz_2", "gola", "moldura")
+
+
+def pinta_luz(m):
+    """atlas do passe emissivo: chamas e olhos (reitor_glow) e, por cima, a luz quente das velas (_v1 a _v8)."""
+    rects, _ = D.pack(m)
+    pasta = K.HERE / "textures"
+    base = Image.open(pasta / f"{STEM}.png").convert("RGBA")
+    aceso = Image.open(pasta / f"{STEM}_glow.png").convert("RGBA")
+    aceso.putalpha(aceso.getchannel("A").point(lambda a: ALPHA_ACESO if a else 0))
+    aceso.save(pasta / f"{STEM}_glow.png")
+    for velas in range(1, 9):
+        img = aceso.copy()
+        for i, c in enumerate(m.cubes):
+            if not c["name"].startswith(LUZ_EM):
+                continue
+            for f in FACES:
+                if f in ("down", "south"):
+                    continue
+                x, y, w, h = rects[(i, f)]
+                for v in range(y, y + h):
+                    for u in range(x, x + w):
+                        r, g, b, a = base.getpixel((u, v))
+                        if a and not img.getpixel((u, v))[3]:
+                            img.putpixel((u, v), (min(255, round(r * 1.06)), g, round(b * .9), 255 - LUZ_POR_VELA * velas))
+        img.save(pasta / f"{STEM}_glow_v{velas}.png")
+    return aceso
+
+
 def gravar(m):
     K.write(m, CLIPES)
     pinta_f3(m)
+    aceso = pinta_luz(m)
     bb = K.HERE / f"{STEM}.bbmodel"
     doc = json.loads(bb.read_text())
     doc["visible_box"] = [8, 6, 1.5]
+    doc["textures"][1]["source"] = D.data_url(aceso)
     for anim in doc["animations"]:
         for a in anim["animators"].values():
             kfs = sorted((k for k in a["keyframes"] if k["channel"] == "rotation"), key=lambda k: k["time"])
