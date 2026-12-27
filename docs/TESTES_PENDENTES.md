@@ -3,6 +3,18 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Conquistar em vez de comprar (0.15.37)
+Vale para todos assim que a versão sobe. O que já foi aprendido continua seu.
+- [ ] Mercador da Fenda: ainda parece uma boa loja? O começo da sua origem está à mão? Falta algum item que você procurava?
+- [ ] Diário, "Missões e conquistas": as pistas dão vontade de procurar? São vagas demais ou entregam demais? Dá para navegar com o controle?
+- [ ] Ficha de uma habilidade que você não tem: "A aula pede" está claro?
+- [ ] Quem ensina recusa por falta de atributo ou de amizade: a fala ajuda a saber o que fazer? O trabalho da vila aparece na mesma conversa?
+- [ ] Reputação 20 para guardas e 40 para Mestres: rápido, lento ou certo?
+- [ ] Chefe vencido: a habilidade chega com um aviso bonito, sem cobrir a luta? Vencer de novo dá outra?
+- [ ] Masmorra: o baú surge no fundo do salão, num lugar bom? Só abre para quem venceu?
+- [ ] Acampamento, forte, castelo e torre: o primeiro baú dá o seu prêmio e o saque comum continua lá? E com um amigo que chegou depois?
+- [ ] No geral: ficou divertido ou trabalhoso demais montar o personagem? Alguma origem ficou para trás?
+
 ## Lições das bruxas, do coven, das vilas e dos guardas
 
 Antes: `scriptevent fendas:simlicoes1` a `simlicoes6` no mundo de teste, uma de cada vez. Para provar no jogo: `/fendas:teste` > "Lições (conquistar)"; "Voltar para onde estava" devolve o personagem.
@@ -21,7 +33,7 @@ Antes: `scriptevent fendas:simlicoes1` a `simlicoes6` no mundo de teste, uma de 
 
 ## Lições da Academia e da Abadia (`scriptevent fendas:simmoldes1`, `simmoldes2` e `simmoldes3` antes)
 
-As aulas pagas continuam iguais; as lições novas, por enquanto, só se experimentam pelo comando de teste.
+Substituem as aulas pagas. Penas de aula que não foi terminada voltam para a mochila ao falar com o Mestre.
 
 - [ ] Em cada lição: entende-se o que fazer só pelas falas? Leva de 2 a 10 minutos? Dá para fazer sozinho?
 - [ ] As magias emprestadas de verdade alcançam os alvos e as peças (projéteis, sopro, raio, mão de mana, ponte, flutuar, canto).
@@ -33,7 +45,7 @@ As aulas pagas continuam iguais; as lições novas, por enquanto, só se experim
 
 ## Sapo do Brejo (0.15.36; `scriptevent fendas:simsapo` antes)
 No mundo de teste: `/fendas:magias brejo` (desfaz com `/fendas:magias volta`), em sobrevivência, com cajado ou selo na mão.
-O modelo definitivo já está no add-on (o lobo provisório saiu).
+Para aprender de verdade: com a Taboa, na palafita.
 - [ ] O corpo parece o do desenho? A língua chega no alvo, o brilho se lê de dia e à noite, e de boca cheia dá para ver alguém espremido lá dentro?
 - [ ] O ritmo é engraçado? Dá para acompanhar: olha, língua, engole, incha, cospe? Alguma pausa sobra ou falta?
 - [ ] Os sons de sapo se ouvem e combinam?
