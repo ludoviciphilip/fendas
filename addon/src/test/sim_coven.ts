@@ -1,5 +1,7 @@
 /** Coven das Três Pedras no motor: obra, caminho das entradas, arena, pontos das irmãs, guardas, baú por jogador,
  *  fogo sem dano, noite de ritual, teto de partículas e Diário. scriptevent fendas:simcoven (SÓ no mundo de teste) */
+import { CONQUISTA, FONTE, porDestino } from "../build/fontes";
+import { temConquista } from "../quests/concede";
 import { Dimension, GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { living, log } from "../core/util";
@@ -167,6 +169,20 @@ async function run() {
       for (const e of guardas()) e.remove();
       const um = abreBau(p, s), dois = abreBau(p, s), outro = abreBau(q, s);
       check("baú: uma parte por jogador", um && !dois && outro && countItem(p, "minecraft:diamond") >= 2 && countItem(q, "minecraft:diamond") >= 2, `${um}/${dois}/${outro}`);
+
+      // ---- prêmio certo (chave ligada): quem já tinha levado o saque ainda recebe, uma vez ----
+      const certos = porDestino("coven").filter((id) => FONTE[id].molde === "nenhum");
+      check("desligada: o coven não anota conquista", !certos.some((id) => temConquista(p, id)));
+      const ligadaAntes = CONQUISTA.ligada;
+      CONQUISTA.ligada = true;
+      try {
+        const diamantes = countItem(p, "minecraft:diamond");
+        const veio = abreBau(p, s), outra = abreBau(p, s);
+        check("ligada: baú já levado ainda entrega o prêmio, sem repetir o saque", veio && !outra && certos.every((id) => temConquista(p, id)) && countItem(p, "minecraft:diamond") === diamantes, `${veio}/${outra}`);
+        check("ligada: cada um recebe o seu", abreBau(q, s) && certos.every((id) => temConquista(q, id)));
+      } finally {
+        CONQUISTA.ligada = ligadaAntes;
+      }
 
       // ---- fogo ----
       const [fx, fy, fz] = COVEN.fogo[0];

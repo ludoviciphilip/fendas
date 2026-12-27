@@ -288,10 +288,10 @@ export const atende: { mestre?: (p: Player, s: Sitio, nome: string) => void } = 
 // ---------------- baú do fundo ----------------
 export const bauDe = (s: Sitio) => pontoNoMundo(s.center, ABADIA.bau);
 const chaveBau = (s: Sitio) => `abadia_bau_${s.key}`;
-export function saqueDaAbadia(semente: string): ItemStack[] {
+export function saqueDaAbadia(semente: string, p?: Player): ItemStack[] {
   const r = rng(hashStr(semente));
   const item = (id: string, n: number) => new ItemStack(id, n);
-  return [...pergaminhos(r, 2), item("minecraft:diamond", r.int(3, 5)), item("fendas:pena_celeste", r.int(14, 22)), item("minecraft:golden_apple", r.int(1, 2)), item("fendas:pocao_cura_2", 1), item("fendas:pocao_cura_2", 1), item("minecraft:emerald", r.int(4, 8))];
+  return [...pergaminhos(r, 2, false, p), item("minecraft:diamond", r.int(3, 5)), item("fendas:pena_celeste", r.int(14, 22)), item("minecraft:golden_apple", r.int(1, 2)), item("fendas:pocao_cura_2", 1), item("fendas:pocao_cura_2", 1), item("minecraft:emerald", r.int(4, 8))];
 }
 /** guardas de pé na capela; mortos não voltam, então uma vez limpa ela fica limpa */
 export const guardasDePe = (dim: Dimension, s: Sitio) =>
@@ -311,7 +311,7 @@ export function abreBau(p: Player, s: Sitio): boolean {
   }
   const inv = p.getComponent("minecraft:inventory")?.container;
   if (!inv) return false;
-  for (const it of saqueDaAbadia(`${s.key}:${p.id}`)) {
+  for (const it of saqueDaAbadia(`${s.key}:${p.id}`, p)) {
     const sobra = inv.addItem(it);
     if (sobra) p.dimension.spawnItem(sobra, p.location);
   }
