@@ -651,7 +651,7 @@ Dano antes da faixa de elite, da dificuldade e da armadura:
 | Mago | Golpe | Aviso | Dano | Resposta |
 |---|---|---|---|---|
 | Brasa | leque de cinco bolas | cajado erguido 1,2 s | 6 (um por leque) | vãos, cobertura, esquiva, interromper |
-| Brasa | bola pesada que estoura | cajado erguido 1,6 s | 10 | sair de lado, cobertura, interromper |
+| Brasa | bola pesada que estoura | cajado erguido 1,6 s | 8,5 | sair de lado, cobertura, interromper |
 | Brasa | chão aceso sob até três alvos | cajado no chão, depois 1,2 s de brasa | 9 (um por vez) | sair da marca |
 | Brasa | investida quando a barreira cai | rugido e brasas 0,9 s | 9 | sair de lado no fim do preparo |
 | Geada | quatro lanças em sequência | cajado erguido 1 s, marca 0,9 s cada | 5 cada | não parar, teto em cima |

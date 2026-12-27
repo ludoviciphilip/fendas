@@ -45,7 +45,7 @@ export const GOLPES: Record<Golpe, Def> = {
 };
 export const DO_MAGO: Record<Mago, Golpe[]> = { mago_brasa: ["leque", "bola", "chao"], mago_geada: ["lancas", "sopro", "muro", "estouro"] };
 /** dano antes da faixa de elite, da dificuldade e da armadura */
-export const DANO = { leque: 6, bola: 10, chao: 9, investida: 9, lancas: 5, sopro: 2, muro: 3, estouro: 8 };
+export const DANO = { leque: 6, bola: 8.5, chao: 9, investida: 9, lancas: 5, sopro: 2, muro: 3, estouro: 8 };
 const COR: Record<Mago, RGBA> = { mago_brasa: COL.fogo, mago_geada: COL.gelo };
 const AGGRO = 22;
 const BARREIRA = 0.12; // fração da vida: cai com uns seis golpes de ferro
