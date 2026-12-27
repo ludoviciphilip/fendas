@@ -44,7 +44,11 @@ class Cena:
         raios = f[None, None] + r[None, None] * px[None, :, None] + cima[None, None] * py[:, None, None]
         img = np.tile(np.array(fundo or (FUNDO_NOITE if noite else FUNDO_DIA), np.float32), (alt, larg, 1))
         zb = np.full((alt, larg), 1e9)
-        for n, face, qo, qu, qv, sh, uv in self.quads:
+        # o vidro colorido é translúcido: desenha por último, do fundo para a frente, sem tampar o que há atrás
+        def longe(q):
+            return -np.linalg.norm(np.array(q[2], float) + (np.array(q[3]) + np.array(q[4])) / 2 - o)
+        ordem = [q for q in self.quads if "stained_glass" not in q[0]] + sorted((q for q in self.quads if "stained_glass" in q[0]), key=longe)
+        for n, face, qo, qu, qv, sh, uv in ordem:
             qo, qu, qv = np.array(qo, float), np.array(qu, float), np.array(qv, float)
             cantos = np.array([qo, qo + qu, qo + qv, qo + qu + qv]) - o
             z = cantos @ f
@@ -82,6 +86,7 @@ class Cena:
                 a1, a2 = a2, a1
             cor = T[(a2 * th).astype(int).clip(0, th - 1), (a1 * tw).astype(int).clip(0, tw - 1)]
             vidro = "glass" in n
+            translucido = "stained_glass" in n
             m &= cor[..., 3] > (100 if not vidro else 60)
             if not m.any():
                 continue
@@ -106,8 +111,12 @@ class Cena:
                 else:
                     rgb = rgb * sh * (.82 + .3 * l)
             parte = img[y0:y1, x0:x1]
-            parte[m] = rgb
-            zb[y0:y1, x0:x1][m] = t[m]
+            if translucido:
+                alfa = np.clip(cor[..., 3][m] / 255 * .72, 0, .9)[:, None]
+                parte[m] = parte[m] * (1 - alfa) + rgb * alfa
+            else:
+                parte[m] = rgb
+                zb[y0:y1, x0:x1][m] = t[m]
         return Image.fromarray(img.clip(0, 255).astype(np.uint8))
 
 

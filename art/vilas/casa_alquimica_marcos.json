@@ -1,12 +1,12 @@
 {
  "chests": [
   {
-   "dx": 3,
+   "dx": 4,
    "dy": 10,
-   "dz": 6
+   "dz": 2
   },
   {
-   "dx": 0,
+   "dx": -1,
    "dy": 1,
    "dz": 6
   }
@@ -14,66 +14,66 @@
  "boss": null,
  "guards": [],
  "entrance": {
-  "dx": 6,
+  "dx": 7,
   "dy": 1,
   "dz": -15
  },
  "porta": {
-  "dx": 3,
+  "dx": 4,
   "dy": 5,
   "dz": -3
  },
  "morador": {
-  "dx": -5,
+  "dx": -2,
   "dy": 5,
   "dz": 1
  },
  "loja": {
-  "dx": -2,
+  "dx": 1,
   "dy": 5,
-  "dz": -4
+  "dz": -2
  },
  "caldeirao": {
-  "dx": -2,
+  "dx": 0,
   "dy": 5,
   "dz": 1
  },
  "licao": {
   "de": {
-   "dx": -4,
+   "dx": -2,
    "dy": 5,
    "dz": -1
   },
   "ate": {
-   "dx": 0,
+   "dx": 2,
    "dy": 7,
    "dz": 3
   }
  },
  "estufa": {
-  "dx": 7,
+  "dx": 8,
   "dy": 5,
   "dz": 0
  },
  "plataforma": {
-  "dx": -11,
+  "dx": -12,
   "dy": 5,
-  "dz": 1
+  "dz": 0
  },
  "fumaca": [
   {
-   "dx": -14,
-   "dy": 17,
-   "dz": -1
+   "dx": -15,
+   "dy": 21,
+   "dz": 0
   },
   {
-   "dx": -16,
-   "dy": 18,
-   "dz": -2
+   "dx": -17,
+   "dy": 21,
+   "dz": 3
   },
   {
-   "dx": 2,
-   "dy": 23,
+   "dx": 4,
+   "dy": 26,
    "dz": 8
   }
  ],
@@ -82,53 +82,65 @@
   "verde",
   "cinza"
  ],
+ "espuma": [
+  {
+   "dx": -13,
+   "dy": 1,
+   "dz": -4
+  },
+  {
+   "dx": -7,
+   "dy": 1,
+   "dz": -6
+  }
+ ],
  "luzes": [
   {
-   "dx": 9,
-   "dy": 7,
+   "dx": 12,
+   "dy": 8,
    "dz": 1,
+   "cor": "violeta"
+  },
+  {
+   "dx": 10,
+   "dy": 7,
+   "dz": 4,
    "cor": "verde_agua"
   },
   {
    "dx": 11,
-   "dy": 8,
-   "dz": 0,
-   "cor": "violeta"
-  },
-  {
-   "dx": 6,
    "dy": 7,
-   "dz": 4,
-   "cor": "violeta"
-  },
-  {
-   "dx": 9,
-   "dy": 9,
-   "dz": 4,
+   "dz": -2,
    "cor": "verde_agua"
   },
   {
-   "dx": -2,
+   "dx": 7,
+   "dy": 8,
+   "dz": 5,
+   "cor": "violeta"
+  },
+  {
+   "dx": 0,
    "dy": 6,
    "dz": 1,
    "cor": "verde_agua"
   },
   {
-   "dx": -2,
-   "dy": 7,
-   "dz": -6,
+   "dx": 0,
+   "dy": 11,
+   "dz": -4,
    "cor": "ambar"
   },
   {
-   "dx": -14,
-   "dy": 7,
+   "dx": -15,
+   "dy": 8,
    "dz": -3,
    "cor": "ambar"
   },
   {
-   "dx": -8,
+   "dx": -7,
    "dy": 1,
-   "dz": -6,
+   "dz": -7,
    "cor": "espuma"
   }
  ]

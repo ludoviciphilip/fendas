@@ -200,8 +200,12 @@ def checar_base(c, nome, G):
     print("enfeites sem chão tirados:", tirados)
     erros += checar_peca(c.g)
     vaza = []
-    for (x, y, z), (n, _) in g.items():
+    for (x, y, z), (n, st) in g.items():
         if n != "minecraft:water":
+            continue
+        if dict(st).get("liquid_depth", 0):          # queda d'água: só vale se cair sobre água
+            if g.get((x, y - 1, z), (None,))[0] != "minecraft:water":
+                vaza.append((c.W - 1 - x, y, z, "queda sem água embaixo"))
             continue
         for q in ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1), (x, y - 1, z)):
             v = g.get(q)
@@ -254,7 +258,7 @@ def alcance(c, ini):
     return andar(vista_a_pe(c), (ini[0], float(ini[1]), ini[2]))
 
 
-LUZ = {"lantern": 15, "soul_lantern": 10, "shroomlight": 15, "campfire": 15, "pearlescent_froglight": 15, "verdant_froglight": 15,
+LUZ = {"lantern": 15, "purpur_block": 0, "soul_lantern": 10, "shroomlight": 15, "campfire": 15, "pearlescent_froglight": 15, "verdant_froglight": 15,
        "ochre_froglight": 15, "amethyst_cluster": 5, "brewing_stand": 1, "enchanting_table": 7, "sea_lantern": 15, "glowstone": 15}
 
 
