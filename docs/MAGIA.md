@@ -511,7 +511,7 @@ Devolvem a criatura visível e solta: fim do ciclo, sapo removido ou descarregad
 novo lançamento, erro, e uma varredura (ao carregar e a cada 5 s) depois de queda do servidor.
 
 ### Contrato com o modelo (não mudar)
-- Entidade `fendas:sapo_brejo`, caixa 1,4 x 1,1 bloco, frente em -z. `addon/scripts/gen_sapo.py`.
+- Entidade `fendas:sapo_brejo`, caixa de colisão 0,4 x 0,4 (para não parar golpes e flechas), corpo desenhado de cerca de 1,4 x 1,1 bloco, frente em -z. `addon/scripts/gen_sapo.py`.
 - `fendas:estado` (0 a 7): 0 `idle` (laço), 1 `surge` 0,8 s, 2 `pulo` 0,6 s (o script move o corpo), 3 `lingua` 0,7 s (toca em 0,3 s),
   4 `engole` 0,6 s, 5 `cheio` (laço, boca inchada), 6 `cospe` 0,7 s (solta em 0,25 s), 7 `some` 0,8 s.
 - `fendas:lingua` (0 a 9): comprimento da língua em blocos; a direção é a do corpo.

@@ -29,7 +29,7 @@ w(BP / "entities" / f"{NOME}.json", {"format_version": "1.26.0", "minecraft:enti
                                    "fendas:lingua": {"type": "float", "range": [0.0, 9.0], "default": 0.0, "client_sync": True}}},
     "components": {
         "minecraft:health": {"value": 20, "max": 20},
-        "minecraft:collision_box": {"width": 1.4, "height": 1.1},
+        "minecraft:collision_box": {"width": .4, "height": .4},  # pequena: não para o golpe nem a flecha do dono
         "minecraft:physics": {"has_gravity": False, "has_collision": False},
         "minecraft:movement": {"value": 0.0},
         "minecraft:knockback_resistance": {"value": 1.0},
