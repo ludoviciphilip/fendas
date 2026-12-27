@@ -156,6 +156,7 @@ export const NO_LUGAR: Record<string, NoLugar> = {
     ] }),
   },
   raizes_vivas: { base: { dx: centro.dx, dy: centro.dy, dz: centro.dz + 5 }, f: { x: 0, z: -1 } },
+  sementes_travessas: { base: { dx: centro.dx, dy: centro.dy, dz: centro.dz + 5 }, f: { x: 0, z: -1 } },
   dom_vida: { base: { dx: centro.dx, dy: centro.dy, dz: centro.dz - 5 }, f: { x: 0, z: 1 } },
 };
 const prontas = new Map<string, Missao>();

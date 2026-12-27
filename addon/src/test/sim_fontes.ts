@@ -37,7 +37,7 @@ function deAntes(id: string): string | undefined {
 }
 const precoDeAntes = (id: string) => (id === "veu_aprendiz" ? 8 : 15 + Math.max(0, Math.max(0, ...Object.values(SKILLS[id].req)) - 8) * 2);
 /** contagens de hoje */
-const HOJE = { suprema: 5, mercador: 19, milagre: 12, academia: 46 };
+const HOJE = { suprema: 5, mercador: 19, milagre: 13, academia: 48 };
 
 export function simFontes() {
   let fails = 0;

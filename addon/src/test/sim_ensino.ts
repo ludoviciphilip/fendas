@@ -112,10 +112,10 @@ async function run() {
   try {
     // ---- contagens ----
     const n = [magiasDe("mercador"), magiasDe("academia"), magiasDe("milagre"), magiasDe("suprema")].map((l) => l.length);
-    check("divisão 19/46/12/5 = 82", n.join("/") === "19/46/12/5", n.join("/"));
+    check("divisão 19/48/13/5 = 85", n.join("/") === "19/48/13/5", n.join("/"));
     check("as cinco supremas", [...magiasDe("suprema")].sort().join() === [...SUPREMAS].sort().join(), magiasDe("suprema").join());
     const excl = magiasDe("academia").filter(exclusiva);
-    check("12 exclusivas da Academia", excl.length === 12, excl.join());
+    check("13 exclusivas da Academia", excl.length === 13, excl.join());
 
     // ---- lojas ----
     nomesDaLoja();
@@ -134,7 +134,7 @@ async function run() {
 
     const X = TEST_ZONE_X + 14000, Z = TEST_ZONE_Z + 9000;
     const p = await cria("Andarilho", X, 250, Z);
-    check("Mestre Feérico vende os 12 milagres", magiasDe("milagre").every((id) => sellableSkills("feerico").some((s) => s.id === id)));
+    check("Mestre Feérico vende os 13 milagres", magiasDe("milagre").every((id) => sellableSkills("feerico").some((s) => s.id === id)));
     check("Mestre não vende exclusiva", tryBuyMestreSkill(p, "ventano", "explosao_arcana") !== "ok");
     const cat = linhasDaAcademia().map((i) => SHOP_FICHA[i]);
     check("Mercador da Academia só tem catalisadores e poções", cat.length > 4 && cat.every((id) => /cajado|selo|varinha|pocao|violino|tambores|sinos|harpa/.test(id)), cat.join());
@@ -214,7 +214,7 @@ async function run() {
       const id = "labareda";
       const tinha = penas(p); // o cajado entra na mão por cima de uma das pilhas
       check("sem atributo não começa nem cobra", (() => { getData(p).attr.int = 3; const r = E.comecaAula(p, s, id); getData(p).attr.int = 30; return r !== "ok" && tinha > 100 && penas(p) === tinha; })(), `${tinha}`);
-      check("o Mestre lista as 46", E.linhasDoMestre(p).length === 46, `${E.linhasDoMestre(p).length}`);
+      check("o Mestre lista as 48", E.linhasDoMestre(p).length === 48, `${E.linhasDoMestre(p).length}`);
       check("começa a aula e cobra", E.comecaAula(p, s, id) === "ok" && penas(p) === tinha - precoDaAula(id), `${tinha} -> ${penas(p)}`);
       check("a magia fica na mão só durante a aula", listada(p, id) && !getData(p).learned!.includes(id));
       const precisa = E.aulas.get(p.id)!.precisa;
@@ -358,7 +358,7 @@ async function run() {
       check("Diário: Academia só com direção e distância", !!linha && !/X |Z /.test(linha) && /ao /.test(linha), linha);
       // ---- chave ligada ----
       await poe(p);
-      await confereEnsinoLigado(p, { onde: "academia", key: s.key, no: (a) => pontoNoMundo(c, a) }, 18, check);
+      await confereEnsinoLigado(p, { onde: "academia", key: s.key, no: (a) => pontoNoMundo(c, a) }, 19, check);
       for (const e of dim.getEntities({ tags: [TAG_ACADEMIA], location: c, maxDistance: 100 })) e.remove();
     });
     clearForceSites();
