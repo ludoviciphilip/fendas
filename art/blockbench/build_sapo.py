@@ -46,8 +46,8 @@ class Sapo(K.Rig):
 
 
 # ================================================================ pintura
-PELE = ["0b120e", "17211b", "233128", "2f4136", "527361"]  # contorno, sombra, meio, luz, brilho molhado
-PINTA = ["7ca98a", "476453"]
+PELE = ["0e1712", "1e2b23", "2b3b31", "384b3f", "5f806e"]  # contorno, sombra, meio, luz, brilho molhado
+PINTA = ["8dba9a", "567562"]
 CLARO = ["5c8558", "84b478", "aedc9c", "cdf4b4"]
 BOCA = ["1c0609", "3a0e14", "5e1b23"]
 
@@ -155,6 +155,8 @@ def focinho():
         if f in ("north", "east", "west"):
             if v == H - 1:
                 return hexc(BOCA[0])
+            if v == H - 2:
+                return hexc(BOCA[1])
         if f == "north" and v == 1 and (W * .36 <= u < W * .36 + 2 or W * .6 <= u < W * .6 + 2):
             return hexc(PELE[0])  # narinas
         return base(f, u, v, W, H)
@@ -184,6 +186,10 @@ def olho():
     pal = {"o": "0a120c", "Y": "eef27e", "y": "cbdc4c", "g": "8c9e2e", "P": "10170a"}
 
     def p(f, u, v, W, H):
+        if f in ("east", "west"):
+            frente = u >= W - 2 if f == "east" else u <= 1
+            if frente and 2 <= v <= 4:
+                return lit(hexc("8c9e2e" if v == 4 else "eef27e" if v == 2 else "cbdc4c"))
         if f != "north":
             return base(f, u, v, W, H)
         ch = mapa[min(len(mapa) - 1, v * len(mapa) // H)][min(9, u * 10 // W)]
@@ -274,23 +280,22 @@ def recorte(mapa, pal):
     return p
 
 
-ROSTO = (".lllllll.",
-         "lmmmmmmml",
-         "lXmmmmmXl",
+# rosto redondo esmagado na pele: olhos apertados, nariz achatado, boca de susto
+ROSTO = ("..lllll..",
+         ".lmmmmml.",
          "lmXmmmXml",
-         "lXmmmmmXl",
-         "lmmmmmmml",
+         "lmmXmXmml",
+         "lmXmmmXml",
+         "lmmmXmmml",
          "lmmXXXmml",
-         "lmmXrXmml",
-         ".lllllll.")
-MAO = ("ll.ll.ll",
-       "mm.mm.mm",
-       "mm.mm.mm",
-       "mmmmmmmm",
-       "lmmmmmml",
-       ".mmmmmm.",
-       "..lmml..")
-ENGOLIDO = {"l": "f4ffd4", "m": "3d6e34", "X": "102612", "r": "8c3a46"}
+         ".lmXrXml.",
+         "..lllll..")
+MAO = ("m.m.m",
+       "m.m.m",
+       "mmmmm",
+       "lmmml",
+       ".lll.")
+ENGOLIDO = {"l": "f4ffd4", "m": "568c46", "X": "102612", "r": "8c3a46"}
 
 
 def bochecha(f, u, v, W, H):
@@ -360,8 +365,8 @@ def montado():
     m.bone("boch_l", "body", (-4.2, 5.0, -5.0))
     m.bone("aceso", "papo", (0, 3.8, -11.2))
     m.bone("calombo", "papo", (0, 3.8, -11.0))
-    m.bone("mao_r", "papo", (4.0, 4.7, -12.8))
-    m.bone("mao_l", "papo", (-4.0, 3.6, -12.8))
+    m.bone("mao_r", "papo", (3.4, 4.4, -13.2))
+    m.bone("mao_l", "papo", (-3.4, 3.6, -13.2))
     m.bone("lingua", "root", BOCA_P)
     m.bone("lingua_ponta", "root", BOCA_P)
     m.bone("cuspe", "root", (0, 8.0, -10.0))
@@ -377,7 +382,7 @@ def montado():
     b("body", "garupa", (-6.2, 3.0, 6.6), (6.2, 10.0, 8.8), pele(5))
     b("body", "anca", (-4.8, 3.2, 8.6), (4.8, 8.0, 10.2), pele(6))
     b("body", "garupa_alta", (-5.6, 9.8, 5.6), (5.6, 12.2, 7.8), pele(8))
-    b("body", "barriga", (-6.6, .9, -3.6), (6.6, 3.4, 8.0), ventre(claro(1), a=.95, b=.3, faixa=1))
+    b("body", "barriga", (-6.6, .9, -3.6), (6.6, 3.4, 8.0), ventre(claro(1), a=.75, b=.4, faixa=2))
     for s, n in ((1, "r"), (-1, "l")):
         x0, x1 = sorted((s * 7.1, s * 8.2))
         b("body", "flanco_" + n, (x0, 2.6, -1.8), (x1, 10.0, 5.6), pele(9 + s))
@@ -395,12 +400,12 @@ def montado():
         x0, x1 = sorted((s * 7.2, s * 8.1))
         b("head", "olho_lado_" + n, (x0, 11.2, -9.6), (x1, 13.2, -5.4), pele(15 + s, brilho=False))
         x0, x1 = sorted((s * 2.0, s * 7.7))
-        b("palp_" + n, "palpebra_" + n, (x0, 13.7, -11.2), (x1, 15.1, -7.8), palpebra)
+        b("palp_" + n, "palpebra_" + n, (x0, 13.7, -11.0), (x1, 15.1, -7.8), palpebra)
         x0, x1 = sorted((s * 6.1, s * 7.55))
         b("head", "canto_" + n, (x0, 7.9, -10.15), (x1, 9.2, -8.6), chato(BOCA[0]))
 
     # ---------------- queixo
-    b("jaw", "queixo", (-7.0, 6.8, -9.6), (7.0, 9.05, -2.0), ventre(queixo(), a=.7, b=.3, faixa=0))
+    b("jaw", "queixo", (-7.0, 6.8, -9.6), (7.0, 9.05, -2.0), ventre(queixo(), a=.4, b=.45, faixa=0))
     for s, n in ((1, "r"), (-1, "l")):
         x0, x1 = sorted((s * 6.9, s * 7.6))
         b("jaw", "beico_" + n, (x0, 7.2, -8.6), (x1, 8.7, -3.0), pele(31, brilho=False))
@@ -417,14 +422,14 @@ def montado():
     # três fatias (z), cada uma com uma caixa larga e outra alta: cantos em degraus
     fatias = ((-11.2, -5.0, ((6.8, 2.4, 5.6), (5.8, 1.4, 6.7), (4.4, .6, 7.6))),
               (-12.3, -11.2, ((5.6, 2.4, 5.6), (4.4, 1.5, 6.5), (3.2, 1.0, 7.0))),
-              (-13.2, -12.3, ((3.8, 2.7, 5.3), (2.6, 1.9, 6.1))))
+              (-13.2, -12.3, ((4.8, 2.5, 5.5), (3.0, 1.8, 6.2))))
     for i, (z0, z1, caixas) in enumerate(fatias):
         for j, (mx, y0, y1) in enumerate(caixas):
             d = .04 * j
             b("aceso", f"aceso{i}{j}", (-mx, y0, z0 - d), (mx, y1, z1 - d), bolha(-mx, mx, y0, y1))
     b("calombo", "rosto", (-2.25, 1.75, -13.55), (2.25, 6.25, -13.2), recorte(ROSTO, ENGOLIDO))
-    b("mao_r", "mao_r", (2.6, 3.5, -13.4), (5.4, 5.9, -12.3), recorte(MAO, ENGOLIDO))
-    b("mao_l", "mao_l", (-5.4, 2.4, -13.4), (-2.6, 4.8, -12.3), recorte(MAO, ENGOLIDO))
+    b("mao_r", "mao_r", (2.2, 3.2, -13.45), (4.7, 5.7, -13.0), recorte(MAO, ENGOLIDO))
+    b("mao_l", "mao_l", (-4.7, 2.3, -13.45), (-2.2, 4.8, -13.0), recorte(MAO, ENGOLIDO))
 
     # ---------------- verrugas: dois degraus, tamanhos variados, sem alinhar
     def calo(bone, nome, c, t, eixo, sai):
@@ -542,13 +547,13 @@ def pose_de(m, q, prev, chao=True):
         baixo = K.low_of(m, pose, lambda c: c["bone"] == "aceso") - q["rooty"]
         if chao and baixo < .1:
             pose["body"]["p"][1] += .1 - baixo
-    c, fase = q["cal"], q.get("fase", 0.0)
+    c, fase = min(q["cal"], max(0.0, (q["aceso"] - .6) / .4)), q.get("fase", 0.0)
     # o engolido: o rosto esfrega de um lado para o outro e as mãozinhas batem na pele, uma de cada vez
     pose["calombo"] = {"s": [c * (1 + .1 * S(fase * 2)), c * (1 - .1 * S(fase * 2)), c],
                        "p": [1.1 * S(fase), .5 * S(fase * 2 + 1), -.15 * abs(S(fase))], "r": [0, 0, 14 * S(fase)]}
     for n, sg, f0 in (("mao_r", 1, 0.0), ("mao_l", -1, math.pi)):
         bate = max(0.0, S(fase * 2 + f0))
-        pose[n] = {"s": [c * (1 + .18 * bate)] * 2 + [c], "p": [sg * .3 * S(fase + f0), .6 * S(fase * 2 + f0 + 1.2), -.25 * bate],
+        pose[n] = {"s": [c * (1 + .18 * bate)] * 2 + [c], "p": [sg * .2 * S(fase + f0), .55 * S(fase * 2 + f0 + 1.2), -.2 * bate],
                    "r": [0, 0, -sg * (16 + 18 * S(fase * 2 + f0))]}
     u = q["cusp"]
     pose["cuspe"] = {"s": [u] * 3, "p": [0, -q["cuspz"] * .35, -q["cuspz"]]}
@@ -652,8 +657,8 @@ def clipes(m):
                        (.083, {"cab": -5, "qx": 2, "rx": -4, "bz": -.6, "sy": .84, "sx": 1.12, "sz": 1.04, "pr": 1, "pl": 1, "boch": 1.25, "papo": 1.0}, "in"),
                        (.2, {"cab": 18, "qx": 0, "rx": 9, "bz": .6, "sy": 1.14, "sx": .94, "sz": .97, "boch": 1.6, "papo": .9}),
                        # o bolo desce para o papo
-                       (.34, {"cab": 2, "rx": -2, "sy": .86, "sx": 1.12, "papo": 1.5, "boch": 1.3, "cal": .8, "aceso": .6, "by": -.6}),
-                       (.46, {"papo": 1.26, "sy": 1.05, "sx": 1.02, "boch": 1.62}),
+                       (.34, {"cab": 2, "rx": -2, "sy": .86, "sx": 1.12, "papo": 1.5, "boch": 1.3, "cal": .0, "aceso": .65, "by": -.6}),
+                       (.46, {"papo": 1.26, "sy": 1.05, "sx": 1.02, "boch": 1.62, "aceso": 1.0, "cal": 1.0}),
                        (.6, {**cheio_base(), "rx": 0, "bz": 0, "sz": 1.0})))
         q["fase"] = 0.0
         return q
