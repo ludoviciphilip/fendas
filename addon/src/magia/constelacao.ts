@@ -317,8 +317,11 @@ function fecha(p: Player, s: Desenho, poder: number): boolean {
 }
 
 // ---------------- o lançamento ----------------
+/** quem usa o lançamento para outra coisa (a lição do observatório): sai o gesto, sem estrela nem desenho */
+export const semDesenho: { f?: (p: Player) => boolean } = {};
 function lanca(p: Player): boolean {
   const gratis = deGraca.delete(p.id);
+  if (semDesenho.f?.(p)) return true;
   const s = desenhos.get(p.id);
   const ponto = pontoMirado(p);
   const r = getRT(p);
