@@ -8,6 +8,7 @@ import { spawnMob } from "../realm/mobs";
 import { temConstrucao } from "./abadia";
 import { SUBZONA, reforcarLuzes } from "./atmosfera";
 import { pergaminhos } from "./castles";
+import { ILUMINA, PecaDeLuz, forcaDaLuz, iluminaPara } from "./luz";
 import { COVEN, type Ponto } from "./coven_dados";
 import { NOME_COVEN, noiteDeRitual } from "./coven_ritual";
 import { ALCANCE, terreno } from "./coven_terreno";
@@ -201,30 +202,55 @@ export function vesteNoite(dim: Dimension, s: Sitio, ritual: boolean): number {
 }
 
 /** distâncias, em blocos no plano: além delas nada é desenhado nem tocado */
-export const PERTO = { halo: 96, brasas: 48, som: 40 };
+export const PERTO = { halo: 96, luz: 64, brasas: 48, som: 40 };
 const VERDE: [number, number, number, number] = [0.55, 1, 0.6, 0.9];
-/** partículas e sons de um jogador; chamado a cada 10 passos de relógio (`volta` conta as chamadas).
- *  Devolve quantas partículas pediu. Vivas ao mesmo tempo: 2 do halo e até 6 brasas; no ritual, até 24. */
+const NEVOA_ROXA: [number, number, number, number] = [0.46, 0.28, 0.7, 0.08];
+/** quanto a noite de ritual aumenta a luz */
+const NO_RITUAL = 1.4;
+
+/** peças de luz para quem está em `de`: o fogo, o chão, as três pedras e duas fontes âmbar (no ritual, as velas) */
+export function luzesDo(s: Sitio, de: Vector3, ritual: boolean): PecaDeLuz[] {
+  const fogo = meio(pontoNoMundo(s.center, COVEN.centro));
+  const g = ritual ? 1.3 : 1;
+  const out: PecaDeLuz[] = [
+    { id: "fendas:coven_brilho", em: { x: fogo.x, y: fogo.y + (ritual ? 3 : 2), z: fogo.z }, alcance: PERTO.halo, alfa: 0.34, vars: { rx: 4 * g, rz: 4 * g } },
+    { id: "fendas:coven_poca", em: { x: fogo.x, y: fogo.y + 0.08, z: fogo.z }, alcance: PERTO.luz, alfa: 0.2, vars: { rx: 11 * g, rz: 11 * g } },
+  ];
+  for (const [dx, dy, dz, nx, nz] of COVEN.faces)
+    out.push({ id: "fendas:coven_parede", em: meio(pontoNoMundo(s.center, { dx, dy, dz })), alcance: PERTO.halo, alfa: 0.3, vars: { rx: 4.5, rz: 7 * g, dx: nx, dz: nz } });
+  const fontes = ritual ? COVEN.monolitos.map((m) => meio(pontoNoMundo(s.center, { dx: m.dx, dy: COVEN.na + 6, dz: m.dz }))) : COVEN.lanternas.map((v) => meio(no(s.center, v)));
+  const perto = fontes.sort((a, b) => Math.hypot(a.x - de.x, a.z - de.z) - Math.hypot(b.x - de.x, b.z - de.z)).slice(0, ritual ? 3 : 2);
+  // o brilho das velas vem um pouco para a frente, senão a pedra o esconde
+  for (const em of perto)
+    out.push({ id: "fendas:coven_ambar", em: { x: em.x, y: em.y + 0.3, z: em.z }, alcance: PERTO.luz, alfa: ritual ? 0.22 : 0.3, frente: ritual ? 4 : 0, vars: { rx: ritual ? 3 : 1.4, rz: ritual ? 3 : 1.4 } });
+  return out;
+}
+
+/** partículas e sons de um jogador; chamado a cada 10 ticks (`volta` conta as chamadas).
+ *  Devolve quantas partículas pediu. Vivas ao mesmo tempo: no máximo 20 (cada peça de luz tem duas). */
 export function efeitos(p: Player, s: Sitio, ritual: boolean, volta: number): number {
   const fogo = meio(pontoNoMundo(s.center, COVEN.centro));
   const longe = Math.hypot(p.location.x - fogo.x, p.location.z - fogo.z);
   if (longe > PERTO.halo) return 0;
   let n = 0;
-  const hora = world.getTimeOfDay();
-  const dia = !ritual && (hora < 12500 || hora > 23500);
-  // halo parado: renovado na metade da vida, sem piscar
-  if (volta % 4 === 0) fxFor([p], "fendas:coven_brilho", { x: fogo.x, y: fogo.y + 2, z: fogo.z }, { radius: 0, size: 1, life: 4, color: VERDE, ...{} }), n++;
+  if (volta % (ILUMINA.passo / 10) === 0) {
+    const forca = forcaDaLuz(world.getTimeOfDay(), world.getDynamicProperty("fendas:clima") === true, system.currentTick) * (ritual ? NO_RITUAL : 1);
+    n += iluminaPara(p, luzesDo(s, p.location, ritual), forca);
+  }
   if (longe > PERTO.brasas) return n;
   const em = (r: number, y: number): Vector3 => ({ x: fogo.x + (Math.random() - 0.5) * r, y: fogo.y + y, z: fogo.z + (Math.random() - 0.5) * r });
-  if (volta % 2 === 0 || ritual) fxFor([p], "fendas:mote", em(4, 1 + Math.random()), { color: VERDE, count: 1, speed: 0.25, life: dia ? 2 : 3 }), n++;
-  if (ritual) {
-    fxFor([p], "fendas:mote", em(3, 2 + Math.random() * 6), { color: VERDE, count: 2, speed: 0.4, life: 3 });
-    n += 2;
+  // brasas do fogo: 2 vivas; no ritual, 4
+  if (volta % 2 === 0 || ritual) fxFor([p], "fendas:mote", em(3, ritual ? 2 + Math.random() * 5 : 1 + Math.random()), { color: VERDE, count: 1, speed: ritual ? 0.4 : 0.25, life: 2 }), n++;
+  // névoa rasteira: larga, baixa e quase transparente, sempre além da arena (2 vivas)
+  if (volta % 8 === 0) {
+    const a = Math.random() * Math.PI * 2;
+    fxFor([p], "fendas:nevoa", { x: fogo.x + Math.cos(a) * 22, y: fogo.y + 0.6, z: fogo.z + Math.sin(a) * 22 }, { color: NEVOA_ROXA, count: 1, size: 3.2, radius: 5, life: 7, speed: 0.08 });
+    n++;
   }
   if (longe > PERTO.som) return n;
   if (volta % 6 === 0) p.playSound("block.campfire.crackle", { location: fogo, volume: ritual ? 2.5 : 1.2, pitch: 0.7 });
   if (ritual && volta % 12 === 0) p.playSound("block.beacon.ambient", { location: fogo, volume: 2.5, pitch: 0.55 });
-  if (ritual && volta % 30 === 15) p.playSound("mob.witch.ambient", { location: pontoNoMundo(s.center, COVEN.monolitos[(volta / 30) % 3 | 0]), volume: 3, pitch: 0.55 });
+  if (ritual && volta % 30 === 15) p.playSound("mob.witch.ambient", { location: pontoNoMundo(s.center, COVEN.monolitos[((volta - 15) / 30) % 3]), volume: 3, pitch: 0.55 });
   return n;
 }
 

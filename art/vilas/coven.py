@@ -165,11 +165,11 @@ def poco(m):
 
 
 # (u, andar acima do chão, v, grande)
-FOGOS = ((0, 1, 0, 1), (0, 2, 0, 1), (1, 1, 0, 1), (0, 1, 1, 1), (-1, 1, 0, 0), (0, 1, -1, 0),
-         (2, 1, 2, 1), (-2, 1, 1, 1), (2, 1, -1, 0), (-1, 1, -2, 0))
+FOGOS = ((0, 1, 0, 1), (0, 2, 0, 1), (0, 3, 0, 1), (1, 1, 0, 1), (1, 2, 0, 0), (0, 1, 1, 1), (-1, 1, 0, 1), (-1, 2, 0, 0),
+         (0, 1, -1, 1), (2, 1, 2, 1), (-2, 1, 1, 1), (2, 1, -1, 1), (-1, 1, -2, 1), (-2, 1, -1, 0), (1, 1, 2, 0))
 # só na noite de ritual: o fogo cresce para cima e para os lados
-FOGOS_RITUAL = ((0, 3, 0, 1), (0, 4, 0, 1), (1, 2, 0, 1), (0, 2, 1, 1), (-1, 2, 0, 0),
-                (-1, 1, -1, 1), (1, 1, 1, 0), (1, 1, -2, 1), (-2, 1, -1, 0))
+FOGOS_RITUAL = ((0, 4, 0, 1), (0, 5, 0, 1), (0, 6, 0, 0), (1, 3, 0, 1), (0, 2, 1, 1), (0, 3, 1, 0), (-1, 3, 0, 0),
+                (-1, 1, -1, 1), (1, 1, 1, 1), (1, 1, -2, 1), (0, 2, -1, 1), (-2, 2, 1, 0), (2, 2, 2, 0))
 
 
 def fogo(m):
@@ -653,6 +653,25 @@ def rel(u, y, v):
     return {"dx": -u, "dy": y, "dz": v}
 
 
+def faces(m):
+    """onde a luz do fogo bate em cada pedra: [dx, dy, dz, nx, nz], meio bloco à frente da face que olha o fogo"""
+    out = []
+    for _, cu, cv in MONOLITOS:
+        d = math.hypot(cu, cv)
+        du, dv = cu / d, cv / d
+        perto = d
+        for y in range(G + 4, G + 14):
+            for lado in (-2, -1, 0, 1, 2):
+                for k in range(int(d) - 9, int(d) + 1):
+                    u, v = round(du * k - dv * lado), round(dv * k + du * lado)
+                    if not m.vazio(u, y, v):
+                        perto = min(perto, k)
+                        break
+        k = perto - .9
+        out.append([round(-du * k, 2), G + 8, round(dv * k, 2), round(du, 3), round(-dv, 3)])
+    return out
+
+
 def exportar():
     m = mundo()
     for velho in (ROOT / "addon/BP/structures/fendas").glob("coven_*.mcstructure"):
@@ -684,6 +703,8 @@ def exportar():
         "guardas": [{**rel(u, G + 1, v), "tipo": k} for u, v, k in GUARDAS],
         "arena": {"x0": -ARENA, "y0": G + 1, "z0": -ARENA, "x1": ARENA, "y1": G + 6, "z1": ARENA},
         "velas": [[-u, y, v] for u, y, v in m.velas],
+        "lanternas": [[-u, y, v] for u, y, v in m.lanternas],
+        "faces": faces(m),
         # [dx, dy, dz, grande]
         "fogo": [[-u, G + a, v, g] for u, a, v, g in FOGOS],
         "fogoRitual": [[-u, G + a, v, g] for u, a, v, g in FOGOS_RITUAL],
@@ -697,7 +718,7 @@ def exportar():
         "/** ponto relativo ao centro; dy = camada do desenho (na = a camada do chão natural) */\n"
         "export interface Ponto { dx: number; dy: number; dz: number }\n"
         "export interface Caixa { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number }\n"
-        "export const COVEN: { tamanho: number[]; na: number; plano: number; raio: number; entrada: Ponto; entradas: Ponto[]; centro: Ponto; irmas: Ponto[]; monolitos: Ponto[]; bau: Ponto; guardas: (Ponto & { tipo: string })[]; arena: Caixa; velas: number[][]; fogo: number[][]; fogoRitual: number[][]; luzes: number[][] } = "
+        "export const COVEN: { tamanho: number[]; na: number; plano: number; raio: number; entrada: Ponto; entradas: Ponto[]; centro: Ponto; irmas: Ponto[]; monolitos: Ponto[]; bau: Ponto; guardas: (Ponto & { tipo: string })[]; arena: Caixa; velas: number[][]; lanternas: number[][]; faces: number[][]; fogo: number[][]; fogoRitual: number[][]; luzes: number[][] } = "
         + json.dumps(dados, separators=(",", ":")) + ";\n")
 
     erros = checar(m)

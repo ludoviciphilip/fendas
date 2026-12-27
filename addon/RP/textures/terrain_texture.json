@@ -117,6 +117,9 @@
   },
   "fendas_ponte_mana_fraca": {
    "textures": "textures/blocks/fendas_ponte_mana_fraca"
+  },
+  "fendas_fogo_coven": {
+   "textures": "textures/blocks/fendas_fogo_coven"
   }
  }
 }

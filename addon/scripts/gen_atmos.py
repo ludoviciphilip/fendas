@@ -79,6 +79,8 @@ NEBLINA = {
     "academia_ruina": ("#3B1F5E", 8, 90, .08, [.36, .18, .58], [.14, .24, .06]),
     "abadia": ("#26344E", 14, 125, .06, [.24, .32, .48], [.14, .10, .06]),
     "abadia_capela": ("#14505C", 8, 85, .075, [.16, .46, .52], [.20, .08, .06]),
+    "coven": ("#38245A", 16, 120, .055, [.30, .18, .52], [.14, .18, .06]),
+    "coven_ritual": ("#46296C", 12, 100, .07, [.36, .20, .60], [.15, .21, .06]),
 }
 for n, (cor, a, b, dens, sc, ab) in NEBLINA.items():
     ar = {"fog_start": a, "fog_end": b, "fog_color": cor, "render_distance_type": "fixed"}

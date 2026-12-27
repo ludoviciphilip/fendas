@@ -129,6 +129,8 @@ ATMOS.abadia = {
   motes: [{ id: "fendas:twinkle", cor: [0.7, 0.85, 1, 1], alto: 24, chance: 0.35, vida: 3, soNoite: true }],
   halos: [],
 };
+// o coven só usa a neblina: luz, brasas e baforadas são dele (world/coven.ts), dentro do teto de partículas
+ATMOS.coven = { halos: [] };
 /** trecho de um sítio com neblina própria: devolve o nome dela, ou undefined fora do trecho */
 export const SUBZONA: Record<string, (loc: Vector3, center: Vector3) => string | undefined> = {};
 

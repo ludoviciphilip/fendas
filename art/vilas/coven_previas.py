@@ -332,11 +332,25 @@ def quadro(olho, alvo, fov=70, larg=760, alt=430, dia=False, ritual=False):
         c = np.array([u + .5, C.G + a_ + h / 2, v + .5]) + desl
         for ang in (.785, -.785):
             placa(c, (math.cos(ang), 0, math.sin(ang)), .62, (0, 1, 0), h / 2, quadros[i % 3], False, 1)
-    halo = np.asarray(GC.halo(), np.float32)
     lado = np.cross([0, 1, 0], f)
     lado = lado / np.linalg.norm(lado) if np.linalg.norm(lado) > 1e-6 else np.array([1.0, 0, 0])
     alto = np.cross(f, lado)
-    placa(np.array([.5, C.G + 3.0, .5]) + desl, lado, 4.6 if ritual else 3.4, alto, 4.6 if ritual else 3.4, halo, True, (.45 if ritual else .30) * (.4 if dia else 1))
+    halo, poca, parede, ambar = (np.asarray(fn(), np.float32) for fn in GC.FOLHA)
+    # as mesmas peças e alfas de world/coven.ts (luzesDo), com a força da noite cheia
+    forca = (1.4 if ritual else 1) * (.35 if dia else 1)
+    g = 1.3 if ritual else 1
+    placa(np.array([.5, C.G + (4 if ritual else 3), .5]) + desl, lado, 4 * g, alto, 4 * g, halo, True, .34 * forca)
+    placa(np.array([.5, C.G + 1.1, .5]) + desl, (1, 0, 0), 11 * g, (0, 0, 1), 11 * g, poca, True, .2 * forca)
+    for dx, y, v, nx, nz in C.faces(m):
+        u = -dx
+        # nx, nz já estão no jogo (x = -u)
+        placa(np.array([u + .5, y, v + .5]) + desl, (nz, 0, nx), 4.5, (0, 1, 0), 7 * g, parede, True, .3 * forca)
+    fontes = [(u, C.G + 6, v) for _, u, v in C.MONOLITOS] if ritual else m.lanternas
+    for u, y, v in fontes:
+        c = np.array([u + .5, y + .3, v + .5]) + desl
+        if ritual:
+            c = c + (o - c) * (4 / np.linalg.norm(o - c))
+        placa(c, lado, 3 if ritual else 1.4, alto, 3 if ritual else 1.4, ambar, True, (.22 if ritual else .3) * forca)
     if ritual:
         rr = random.Random(3)
         for _ in range(26):
@@ -353,7 +367,7 @@ def quadro(olho, alvo, fov=70, larg=760, alt=430, dia=False, ritual=False):
     return Image.fromarray(np.clip(a + np.asarray(brilho) * .6, 0, 255).astype(np.uint8))
 
 
-CONC = ((0, 56, -70), (0, 10, 2), 52)
+CONC = ((0, 52, -84), (0, 11, 4), 50)
 
 
 def folha(nome, linhas, larg=1560):

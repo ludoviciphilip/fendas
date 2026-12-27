@@ -25,6 +25,7 @@ import { Modo, NOME_MODO, RAINHA, limpa, lua, rainhaTeste } from "../magia/rainh
 import { LUA_CEU, luaCeu } from "../magia/lua_ceu";
 import { kitArmaduras } from "../realm/armaduras";
 import { CASAS } from "../world/casas_bruxa";
+import { ritualFingido } from "../world/coven_ritual";
 import { ensureNearest, nearbySites } from "../world/placement";
 
 const PERSONAGEM = "fendas:teste_antes";
@@ -276,6 +277,18 @@ export async function levaACasaDeBruxa(p: Player) {
   if (p.isValid) enche(p);
 }
 
+export async function levaAoCoven(p: Player) {
+  guardaLugar(p);
+  await testeGanchos.irPara?.(p, "coven");
+  if (p.isValid) enche(p);
+}
+
+/** finge noite de ritual no coven (liga e desliga); a lua e a hora do mundo não mudam */
+export function fingeRitual(p: Player) {
+  ritualFingido.ligado = !ritualFingido.ligado;
+  msg(p, ritualFingido.ligado ? "§aNoite de ritual fingida: no coven o fogo cresce e as velas acendem em até 2 segundos." : "§7Acabou o fingimento: o coven volta a seguir a lua.");
+}
+
 export async function levaAAbadia(p: Player) {
   guardaLugar(p);
   await testeGanchos.irPara?.(p, "abadia_alagada");
@@ -418,6 +431,8 @@ export function menuTeste(p: Player) {
     ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Ir à Abadia mais próxima", () => levaAAbadia(p)],
     ["Ir à casa de bruxa mais próxima", () => levaACasaDeBruxa(p)],
+    ["Ir ao coven mais próximo", () => levaAoCoven(p)],
+    [ritualFingido.ligado ? "Parar de fingir a noite de ritual" : "Fingir noite de ritual", () => fingeRitual(p)],
     ["Voltar para onde estava", () => voltar(p)],
   ]);
 }

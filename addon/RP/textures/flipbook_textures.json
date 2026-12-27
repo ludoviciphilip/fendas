@@ -68,5 +68,11 @@
   "flipbook_texture": "textures/blocks/fendas_feixe_mar_6",
   "atlas_tile": "fendas_feixe_mar_6",
   "ticks_per_frame": 1
+ },
+ {
+  "flipbook_texture": "textures/blocks/fendas_fogo_coven",
+  "atlas_tile": "fendas_fogo_coven",
+  "ticks_per_frame": 3,
+  "blend_frames": false
  }
 ]

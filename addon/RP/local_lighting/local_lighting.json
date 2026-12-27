@@ -192,6 +192,10 @@
   "fendas:luz_sino": {
    "light_color": "#FFB347",
    "light_type": "static_light"
+  },
+  "fendas:luz_fogo_coven": {
+   "light_color": "#7CFF8A",
+   "light_type": "static_light"
   }
  }
 }

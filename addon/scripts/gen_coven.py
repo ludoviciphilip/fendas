@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Fogo verde do coven (bloco fendas:luz_fogo_coven) e o halo dele (partícula fendas:coven_brilho).
+"""Fogo verde do coven (bloco fendas:luz_fogo_coven) e a iluminação própria (quatro partículas, world/coven.ts).
 Roda no build.sh DEPOIS de gen_atmos.py e gen_feixe.py: acrescenta entradas ao que eles gravam.
 
 O fogo é cenário: sem colisão, sem caixa de seleção, sem dano e sem espalhar. O nome começa em luz_ de propósito,
@@ -7,6 +7,8 @@ para mira, projétil e câmera o tratarem como vazio."""
 import json, math, os
 from pathlib import Path
 from PIL import Image
+
+from gen_abadia_luz import particula
 
 ROOT = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
@@ -54,14 +56,47 @@ def tira():
     return im
 
 
-def halo():
+def pinta(fn):
     im = Image.new("RGBA", (64, 64))
     for y in range(64):
         for x in range(64):
-            r = math.hypot(x + .5 - 32, y + .5 - 32) / 31
-            if r < 1:
-                im.putpixel((x, y), (150, 255, 160, int(255 * (1 - r) ** 1.8)))
+            cor, a = fn((x + .5) / 32 - 1, (y + .5) / 32 - 1)
+            im.putpixel((x, y), (*cor, int(255 * max(0, min(1, a)))))
     return im
+
+
+def halo():
+    """clarão verde em volta do fogo"""
+    return pinta(lambda u, v: ((188, 255, 184) if math.hypot(u, v) < .3 else (104, 240, 130), max(0, 1 - math.hypot(u, v)) ** 1.7))
+
+
+def poca():
+    """luz no chão: aro largo que morre antes da borda, mais fraca no miolo para não cobrir quem luta"""
+    def f(u, v):
+        r = math.hypot(u, v)
+        return (96, 232, 128), max(0, 1 - r) ** .8 * (.55 + .45 * min(1, r / .5))
+    return pinta(f)
+
+
+def parede():
+    """o fogo lambendo a pedra: forte embaixo (v = 1), some para cima e para os lados"""
+    def f(u, v):
+        alto = (v + 1) / 2
+        veios = .82 + .18 * math.sin(u * 11 + math.sin(v * 4) * 1.7)
+        return (110, 244, 134), max(0, 1 - abs(u) ** 1.7) * alto ** 1.4 * min(1, (1 - alto) * 8 + .15) * veios
+    return pinta(f)
+
+
+def ambar():
+    return pinta(lambda u, v: ((255, 214, 140) if math.hypot(u, v) < .22 else (255, 158, 64), max(0, 1 - math.hypot(u, v)) ** 2.0))
+
+
+FOLHA = (halo, poca, parede, ambar)
+TEX_LUZ, LADO_LUZ = "textures/particle/fendas_coven_luz", (256, 64)
+PARTICULAS = (("coven_brilho", {"facing_camera_mode": "rotate_xyz"}),
+              ("coven_poca", {"facing_camera_mode": "emitter_transform_xz"}),
+              ("coven_parede", {"facing_camera_mode": "direction_z", "direction": {"mode": "custom_direction", "custom_direction": ["variable.dx", 0, "variable.dz"]}}),
+              ("coven_ambar", {"facing_camera_mode": "rotate_xyz"}))
 
 
 def w(p, o):
@@ -86,7 +121,6 @@ def main():
     (RP / "textures/particle").mkdir(parents=True, exist_ok=True)
     tira().save(RP / f"textures/blocks/{TEX}.png")
     w(RP / f"textures/blocks/{TEX}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": TEX, "metalness_emissive_roughness": [0, 190, 255]}})
-    halo().save(RP / "textures/particle/fendas_coven_brilho.png")
 
     tt = le(RP / "textures/terrain_texture.json", {"texture_data": {}})
     tt["texture_data"][TEX] = {"textures": f"textures/blocks/{TEX}"}
@@ -112,19 +146,15 @@ def main():
     ll["minecraft:local_light_settings"][ID] = {"light_color": VERDE_LUZ, "light_type": "static_light"}
     w(RP / "local_lighting/local_lighting.json", ll)
 
-    # halo parado no lugar: força em triângulo renovada na metade da vida, a soma de duas não muda (não pisca)
-    alfa = "variable.alfa * (1 - math.abs(2 * variable.particle_age / variable.particle_lifetime - 1))"
-    w(RP / "particles/coven_brilho.json", {"format_version": "1.10.0", "particle_effect": {
-        "description": {"identifier": "fendas:coven_brilho", "basic_render_parameters": {"material": "particles_add", "texture": "textures/particle/fendas_coven_brilho"}},
-        "components": {
-            "minecraft:emitter_lifetime_once": {"active_time": 0.05},
-            "minecraft:emitter_rate_instant": {"num_particles": 1},
-            "minecraft:emitter_shape_point": {},
-            "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.vida"},
-            "minecraft:particle_appearance_billboard": {"size": ["variable.raio", "variable.raio"], "facing_camera_mode": "rotate_xyz",
-                                                        "uv": {"texture_width": 64, "texture_height": 64, "uv": [0, 0], "uv_size": [64, 64]}},
-            "minecraft:particle_appearance_tinting": {"color": [1, 1, 1, alfa]}}}})
-    print("coven: fogo verde (bloco, textura, luz) e halo")
+    # pares que se cruzam: a soma das duas não muda, então não pisca (mesma receita da Abadia)
+    atlas = Image.new("RGBA", LADO_LUZ)
+    for i, fn in enumerate(FOLHA):
+        atlas.paste(fn(), (64 * i, 0))
+    atlas.save(RP / f"{TEX_LUZ}.png")
+    (RP / "particles").mkdir(parents=True, exist_ok=True)
+    for i, (nome, extra) in enumerate(PARTICULAS):
+        w(RP / f"particles/{nome}.json", particula(f"fendas:{nome}", [64 * i, 0], [64, 64], ["variable.rx", "variable.rz"], [1, 1, 1], extra, tex=TEX_LUZ, lado=LADO_LUZ))
+    print("coven: fogo verde (bloco, textura, luz) e", len(PARTICULAS), "partículas de luz")
 
 
 if __name__ == "__main__":

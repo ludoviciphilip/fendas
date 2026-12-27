@@ -91,5 +91,8 @@
  "fendas:luz_sino": {
   "textures": "fendas_vazio",
   "sound": "glass"
+ },
+ "fendas:luz_fogo_coven": {
+  "sound": "glass"
  }
 }

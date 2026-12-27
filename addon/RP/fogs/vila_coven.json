@@ -1,0 +1,50 @@
+{
+ "format_version": "1.21.90",
+ "minecraft:fog_settings": {
+  "description": {
+   "identifier": "fendas:vila_coven"
+  },
+  "distance": {
+   "air": {
+    "fog_start": 16,
+    "fog_end": 120,
+    "fog_color": "#38245A",
+    "render_distance_type": "fixed"
+   },
+   "weather": {
+    "fog_start": 16,
+    "fog_end": 120,
+    "fog_color": "#38245A",
+    "render_distance_type": "fixed"
+   }
+  },
+  "volumetric": {
+   "density": {
+    "air": {
+     "max_density": 0.055,
+     "zero_density_height": 320.0,
+     "max_density_height": 320.0
+    }
+   },
+   "media_coefficients": {
+    "air": {
+     "scattering": [
+      0.3,
+      0.18,
+      0.52
+     ],
+     "absorption": [
+      0.14,
+      0.18,
+      0.06
+     ]
+    }
+   },
+   "henyey_greenstein_g": {
+    "air": {
+     "henyey_greenstein_g": 0.45
+    }
+   }
+  }
+ }
+}

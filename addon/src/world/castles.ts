@@ -133,7 +133,7 @@ let locais: { t: number; v: { raceId: string; center: Vector3 }[] } = { t: -9999
 /** estruturas já construídas, para a atmosfera; relê o registro só a cada 5 s (são milhares de sítios) */
 export function estruturasProntas(): { raceId: string; center: Vector3 }[] {
   if (system.currentTick - locais.t > 100)
-    locais = { t: system.currentTick, v: structureSites({ includeForce: true }).filter((q) => q.status === "done" && q.center && (q.type in ESTRUTURAS || q.type === "academia_magia" || q.type === "abadia_alagada" || q.type.startsWith("dungeon_"))).map((q) => ({ raceId: ESTRUTURAS[q.type]?.arte ?? (q.type === "academia_magia" ? "academia" : q.type === "abadia_alagada" ? "abadia" : q.type.slice("dungeon_".length)), center: q.center! })) };
+    locais = { t: system.currentTick, v: structureSites({ includeForce: true }).filter((q) => q.status === "done" && q.center && (q.type in ESTRUTURAS || q.type === "academia_magia" || q.type === "abadia_alagada" || q.type === "coven" || q.type.startsWith("dungeon_"))).map((q) => ({ raceId: ESTRUTURAS[q.type]?.arte ?? (q.type === "academia_magia" ? "academia" : q.type === "abadia_alagada" ? "abadia" : q.type === "coven" ? "coven" : q.type.slice("dungeon_".length)), center: q.center! })) };
   return locais.v;
 }
 
