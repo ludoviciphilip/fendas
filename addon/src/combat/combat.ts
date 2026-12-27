@@ -430,6 +430,7 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
       if (isBehind(ap, target)) {
         mult *= d.cls === "assassino" ? 2.2 : 1.5;
         system.run(() => {
+          if (!target.isValid) return; // o alvo pode sumir no mesmo instante (velas do ritual)
           const c = { ...target.location, y: target.location.y + 1.2 };
           particle(target.dimension, "minecraft:critical_hit_emitter", c);
           fx(target.dimension, "fendas:burst", c, { color: COL.sangue, count: 16, speed: 4, size: 0.1 });
