@@ -1,8 +1,11 @@
 /**
  * Luta da Clériga Corrompida (chefe elite), pelas regras de docs/CHEFES.md: um ritual que precisa ser interrompido.
- * Fase 1, "você chega perto dela?": lanças de sombra, espinhos em linha, varrida de cajado e o véu (some e surge).
- * Fase 2 (60%), "o que você quebra primeiro?": o ritual. Enquanto houver selo ela quase não se fere e se cura.
- * Fase 3 (30%), "você aguenta a chuva?": o segundo e último ritual, depois chuva de lanças, correntes e lança dupla.
+ * Fase 1: lanças em ritmo quebrado (uma segurada, uma mirada adiante), espinhos em leque, varrida que pode voltar,
+ * véu que às vezes surge atacando e golpes emendados.
+ * Fase 2 (60%): o ritual, com dois selos atirando alternados (enquanto houver selo ela quase não se fere e se cura);
+ * depois, também as correntes e o réquiem (dois anéis).
+ * Fase 3 (30%): o segundo e último ritual, depois chuva de lanças, correntes e lança dupla. Aqui os golpes repetidos
+ * das fases anteriores voltam aos tempos simples (`duro` é só das duas primeiras).
  * Cada golpe é uma linha do tempo que morre se ela cair, mudar de fase ou quebrar a postura.
  */
 import { Block, Entity, Player, Vector3, system, world } from "@minecraft/server";
@@ -33,7 +36,7 @@ const ARENA = 9; // até onde ela se afasta do centro (salão de 21 x 21)
 const MAX_EFEITOS = 16;
 export const numSelos = (jogadores: number) => Math.min(6, 2 + Math.max(1, jogadores));
 
-export type Golpe = "lancas" | "espinhos" | "varre" | "some" | "chuva" | "correntes" | "dupla";
+export type Golpe = "lancas" | "espinhos" | "varre" | "some" | "chuva" | "correntes" | "dupla" | "requiem";
 interface Ritual {
   selos: Entity[];
   prazoEm: number; // 0 = os selos ainda não nasceram
@@ -42,7 +45,8 @@ interface Ritual {
   pulsoEm: number;
   roda: number; // de qual selo é a vez
   carregando: Set<string>;
-  alvos: Map<string, string>; // jogador -> selo que o está mirando (nunca dois)
+  alvos: Map<string, string>; // "jogador|voz" -> selo que o está mirando (nunca dois da mesma voz)
+  voz: number; // fase 2: os pulsos alternam entre duas vozes
   fim: boolean; // quebrado ou no prazo: os selos já não pulsam
   prazo: boolean;
 }
@@ -65,11 +69,27 @@ interface Luta {
   rit?: Ritual;
   rituais: number;
   bruto: Map<string, number>; // jogador -> quando levou o último golpe
+  elo?: number; // 1: este golpe veio emendado no anterior
 }
 const lutas = new Map<string, Luta>();
 /** o que aconteceu, para o teste */
-export const cleTeste = { lutas, feitos: [] as string[], pausa: false, semPulso: false, vivos: 0, maxVivos: 0 };
-const conta = (s: string) => void (cleTeste.feitos.length < 600 && cleTeste.feitos.push(s));
+export const cleTeste = {
+  lutas,
+  feitos: [] as string[],
+  tempos: [] as [string, number][],
+  pausa: false,
+  semPulso: false,
+  vivos: 0,
+  maxVivos: 0,
+  /** o sorteio das variações; o teste fixa o que quer provar */
+  fixo: {} as { segura?: number; revolta?: boolean; surge?: "nada" | "varre" | "lanca"; emenda?: boolean; voz?: number },
+};
+const conta = (s: string) => {
+  if (cleTeste.feitos.length < 600) cleTeste.feitos.push(s);
+  if (cleTeste.tempos.length < 600) cleTeste.tempos.push([s, now()]);
+};
+/** fases 1 e 2: versões exigentes dos golpes. A fase 3 usa os tempos simples */
+const duro = (L: Luta) => L.fase < 2;
 
 const reclamou = new Set<string>();
 function umaVez(chave: string, ...m: unknown[]) {
@@ -170,6 +190,7 @@ function volta(e: Entity, L: Luta) {
 }
 function cancela(e: Entity, L: Luta) {
   L.vez++;
+  L.elo = 0;
   L.aberto = false;
   L.golpe = undefined;
   L.ocupadoAte = 0;
@@ -186,8 +207,10 @@ function mira(e: Entity, L: Luta, alvo: Player, t0: number, bate: number, antes:
       guarda?.(up(alvo.location, 1));
     });
 }
-/** fim de golpe: a brecha do jogador */
-function fecha(e: Entity, L: Luta, t: number, brecha: number) {
+/** fim de golpe: a brecha do jogador. Com `emenda`, às vezes vem outro golpe no lugar dela */
+function fecha(e: Entity, L: Luta, t: number, brecha: number, emenda?: Player) {
+  if (emenda && duro(L) && !L.elo && (cleTeste.fixo.emenda ?? rand.next() < 0.3)) return segue(e, L, t, emenda);
+  if (L.elo) brecha += 10; // a sequência inteira paga uma brecha melhor
   em(e, L, t, () => {
     setAcao(e, 11);
     L.aberto = true;
@@ -198,9 +221,21 @@ function fecha(e: Entity, L: Luta, t: number, brecha: number) {
     L.aberto = false;
     L.golpe = undefined;
     setAcao(e, 0);
+    conta("fecha");
   });
   L.ocupadoAte = now() + t + brecha;
-  L.livreEm = L.ocupadoAte + (L.fase >= 1 ? 8 : 12);
+  L.livreEm = L.ocupadoAte + (duro(L) ? 6 : 8);
+}
+/** emenda outro golpe daqui a `t` ticks; o golpe novo tem o seu próprio aviso */
+function segue(e: Entity, L: Luta, t: number, alvo: Player) {
+  em(e, L, t, () => {
+    const a = living(alvo) ? alvo : porDistancia(e, alvos(e, 28))[0];
+    if (!a) return cancela(e, L);
+    const d = distXZ(a.location, e.location);
+    conta("emenda");
+    comeca(e, L, d <= 3.7 ? "varre" : d <= 13 && L.ultimo !== "espinhos" && rand.next() < 0.5 ? "espinhos" : "lancas", a, 1);
+  });
+  L.ocupadoAte = L.livreEm = now() + t + 200; // o golpe emendado acerta estes dois
 }
 
 // ======================= dano =======================
@@ -286,8 +321,70 @@ function lanca(e: Entity, L: Luta, para: Vector3, vel: number, dano: number, oqu
 }
 
 // ======================= golpes =======================
-/** três lanças lentas, cada uma mirada de novo: ande de lado ou esquive */
+/** o "agora": brilho na mão e estalo de metal, alguns ticks antes do golpe, já com a direção travada */
+function estalo(e: Entity, d: Vector3) {
+  const p = up(add(e.location, mul(d, 0.8)), 1.7);
+  ef(e, "enc_brilho", p, d, { tam: 1.3 });
+  fx(e.dimension, "fendas:twinkle", p, { color: OURO, count: 1, size: 0.4, life: 0.25 });
+  sound(e.dimension, "random.anvil_land", p, 0.5, 2);
+  conta("agora");
+}
+/** velocidade horizontal (blocos por tick) nos últimos passos anotados; salto de teleporte não conta */
+function velocidade(rasto: Vector3[]): Vector3 {
+  const u = rasto.slice(-6);
+  for (let i = 1; i < u.length; i++) if (distXZ(u[i - 1], u[i]) > 1) return { x: 0, y: 0, z: 0 };
+  if (u.length < 2) return { x: 0, y: 0, z: 0 };
+  const v = mul(sub(u[u.length - 1], u[0]), 1 / (u.length - 1));
+  const l = Math.hypot(v.x, v.z);
+  const k = l > 0.3 ? 0.3 / l : 1;
+  return { x: v.x * k, y: 0, z: v.z * k };
+}
+const VEL_LANCA = 0.9;
+/**
+ * Uma lança das fases 1 e 2: a pose começa em `s`, a mira trava 5 ticks antes de soltar, com o estalo.
+ * `adiante`: mira onde a pessoa VAI estar, pela velocidade dela na hora de travar. Mude de rumo no estalo.
+ */
+function arremesso(e: Entity, L: Luta, alvo: Player, s: number, solta: number, adiante: boolean) {
+  const trav_ = solta - 5;
+  let para = up(alvo.location, 1);
+  const rasto: Vector3[] = [];
+  em(e, L, s, () => {
+    setAcao(e, 5);
+    parada(e, solta - s + 4);
+    vira(e, L, rumo(e.location, alvo.location));
+    para = up(alvo.location, 1);
+    sound(e.dimension, "mob.evocation_illager.prepare_attack", e.location, 0.8, 1.3);
+    fx(e.dimension, "fendas:converge", up(e.location, 1.9), { color: VIOLETA, count: 10, radius: 0.8 });
+  });
+  for (let t = s; t <= trav_; t++)
+    em(e, L, t, () => {
+      if (!living(alvo)) return;
+      rasto.push({ ...alvo.location });
+      let q = alvo.location;
+      if (adiante && t === trav_) {
+        const v = velocidade(rasto);
+        for (let i = 0; i < 3; i++) q = add(alvo.location, mul(v, 5 + Math.max(0, distXZ(q, e.location) - 0.8) / VEL_LANCA));
+      }
+      vira(e, L, rumo(e.location, q));
+      para = up(q, 1);
+      if (t === trav_) estalo(e, L.dir);
+    });
+  em(e, L, solta - 2, () => setAcao(e, 6));
+  em(e, L, solta, () => lanca(e, L, para, VEL_LANCA, DANO.lanca, "lancas"));
+}
+/** três lanças. Fases 1 e 2: ritmo quebrado, uma segurada e a última mirada adiante. Fase 3: ritmo fixo e lentas */
 function lancas(e: Entity, L: Luta, alvo: Player) {
+  if (duro(L)) {
+    const segura = cleTeste.fixo.segura ?? rand.int(1, 2);
+    let s = 1;
+    let solta = 0;
+    for (let i = 0; i < 3; i++) {
+      solta = s + 12 + (i === segura ? rand.int(10, 16) : 0);
+      arremesso(e, L, alvo, s, solta, i === 2);
+      s = solta + 3;
+    }
+    return fecha(e, L, solta + 5, 20, alvo);
+  }
   for (let i = 0; i < 3; i++) {
     const s = i * 18 + 1;
     const solta = s + 12;
@@ -306,8 +403,15 @@ function lancas(e: Entity, L: Luta, alvo: Player) {
   }
   fecha(e, L, 54, 30);
 }
-/** espinhos correm pelo chão em linha reta: saia para o lado */
+const gira = (d: Vector3, graus: number): Vector3 => {
+  const a = (graus * Math.PI) / 180;
+  return { x: d.x * Math.cos(a) - d.z * Math.sin(a), y: 0, z: d.x * Math.sin(a) + d.z * Math.cos(a) };
+};
+export const LEQUE = 40; // graus entre as linhas de espinhos
+/** espinhos correm pelo chão. Fases 1 e 2: leque de três linhas, pare no vão entre elas. Fase 3: uma linha, saia para o lado */
 function espinhos(e: Entity, L: Luta, alvo: Player) {
+  const linhas = duro(L) ? [0, -LEQUE, LEQUE] : [0];
+  const leque = linhas.length > 1;
   em(e, L, 1, () => {
     setAcao(e, 1);
     parada(e, 40);
@@ -316,64 +420,87 @@ function espinhos(e: Entity, L: Luta, alvo: Player) {
   });
   for (const t of [6, 12, 18]) em(e, L, t, () => fx(e.dimension, "fendas:smoke", up(e.location, 0.2), { color: TREVA, count: 8, radius: 0.8, size: 0.5, speed: 0.6 }));
   mira(e, L, alvo, 1, 24, 6);
+  // a poeira sai do cajado nas três direções já travadas: os vãos aparecem antes de os espinhos nascerem
+  if (leque)
+    for (const t of [19, 22, 25])
+      em(e, L, t, () => {
+        for (const g of linhas) fx(e.dimension, "fendas:smoke", up(add(e.location, mul(gira(L.dir, g), 1.2 + (t - 19) * 0.3)), 0.2), { color: TREVA, count: 5, radius: 0.3, size: 0.4, speed: 0.3 });
+      });
   em(e, L, 24, () => {
     setAcao(e, 2);
     trava(e, L);
   });
   const ja = new Set<string>();
-  let ponta = { ...e.location };
-  let parou = false;
-  for (let k = 0; k < 10; k++)
-    em(e, L, 26 + k * 2, () => {
-      if (parou) return;
-      if (!k) {
-        ponta = chao(e.dimension, e.location);
-        conta("solta:espinhos");
-      }
-      const prox = chao(e.dimension, add(ponta, mul(L.dir, 1.4)));
-      if (Math.abs(prox.y - ponta.y) > 1.6 || !livre(e, up(ponta, 0.8), up(prox, 0.8))) return void (parou = true);
-      ponta = prox;
-      ef(e, "cle_espinhos", ponta, L.dir, { tam: 1.1 });
-      sound(e.dimension, "dig.stone", ponta, 0.7, 0.6 + k * 0.04);
-      for (const p of playersNear(e.dimension, ponta, 2.5)) {
-        if (!living(p) || ja.has(p.id) || distXZ(p.location, ponta) > 1.15 || p.location.y > ponta.y + 0.7 || p.location.y < ponta.y - 1.5) continue;
-        ja.add(p.id);
-        acerta(L, e, p, DANO.espinhos, L.dir, 0.4, 0.45, "espinhos");
-      }
-    });
-  fecha(e, L, 48, 40);
+  for (const graus of linhas) {
+    let ponta = { ...e.location };
+    let parou = false;
+    for (let k = 0; k < 10; k++)
+      em(e, L, 26 + k * 2, () => {
+        if (parou) return;
+        if (!k) {
+          ponta = chao(e.dimension, e.location);
+          if (!graus) conta("solta:espinhos");
+        }
+        const d = gira(L.dir, graus);
+        const prox = chao(e.dimension, add(ponta, mul(d, 1.4)));
+        if (Math.abs(prox.y - ponta.y) > 1.6 || !livre(e, up(ponta, 0.8), up(prox, 0.8))) return void (parou = true);
+        ponta = prox;
+        // no leque, uma malha a cada dois passos (maior): as três linhas cabem no teto de efeitos
+        if (!leque || k % 2 === 0) ef(e, "cle_espinhos", ponta, d, { tam: leque ? 1.5 : 1.1 });
+        else fx(e.dimension, "fendas:burst", up(ponta, 0.2), { color: VIOLETA, count: 5, speed: 2, size: 0.1 });
+        if (!graus) sound(e.dimension, "dig.stone", ponta, 0.7, 0.6 + k * 0.04);
+        for (const p of playersNear(e.dimension, ponta, 2.5)) {
+          if (!living(p) || ja.has(p.id) || distXZ(p.location, ponta) > 1.15 || p.location.y > ponta.y + 0.7 || p.location.y < ponta.y - 1.5) continue;
+          ja.add(p.id);
+          acerta(L, e, p, DANO.espinhos, d, 0.4, 0.45, "espinhos");
+        }
+      });
+  }
+  fecha(e, L, 48, leque ? 26 : 40, alvo);
 }
-/** varrida de cajado em quem cola: recue, passe para as costas ou esquive */
+/** o corte do cajado no tick `t`, na direção travada */
+function corte(e: Entity, L: Luta, t: number, rola: number) {
+  em(e, L, t, () => {
+    const d = trava(e, L);
+    ef(e, "cle_varre", up(add(e.location, mul(d, 1.2)), 1.2), d, { rola, tam: 1.3 });
+    sound(e.dimension, "item.trident.riptide_1", e.location, 0.8, 0.8);
+    conta("solta:varre");
+    for (const p of noLeque(e, d, 3.7, -0.15, 1)) acerta(L, e, p, DANO.varre, rumo(e.location, p.location), 1.2, 0.3, "varre");
+  });
+}
+/** varrida de cajado em quem cola: recue, passe para as costas ou esquive. Nas fases 1 e 2 ela às vezes volta */
 function varre(e: Entity, L: Luta, alvo: Player) {
+  const revolta = duro(L) && (cleTeste.fixo.revolta ?? rand.next() < 0.5);
   em(e, L, 1, () => {
     setAcao(e, 12);
-    parada(e, 24);
+    parada(e, revolta ? 38 : 24);
     vira(e, L, rumo(e.location, alvo.location));
     sound(e.dimension, "mob.wither.ambient", e.location, 0.6, 1.6);
     fx(e.dimension, "fendas:twinkle", up(e.location, 2), { color: OURO, count: 1, size: 0.4, life: 0.3 });
   });
   mira(e, L, alvo, 1, 13, 6);
   em(e, L, 11, () => (setAcao(e, 13), void trava(e, L)));
-  em(e, L, 13, () => {
-    const d = trava(e, L);
-    ef(e, "cle_varre", up(add(e.location, mul(d, 1.2)), 1.2), d, { rola: -15, tam: 1.3 });
-    sound(e.dimension, "item.trident.riptide_1", e.location, 0.8, 0.8);
-    conta("solta:varre");
-    for (const p of noLeque(e, d, 3.7, -0.15, 1)) acerta(L, e, p, DANO.varre, rumo(e.location, p.location), 1.2, 0.3, "varre");
-  });
-  fecha(e, L, 21, 30);
+  corte(e, L, 13, -15);
+  if (!revolta) return fecha(e, L, 21, duro(L) ? 14 : 30, alvo);
+  // a volta: arma de novo, segura mais que o primeiro e estala
+  em(e, L, 18, () => (setAcao(e, 12), void sound(e.dimension, "mob.wither.ambient", e.location, 0.5, 1.2)));
+  mira(e, L, alvo, 18, 29, 6);
+  em(e, L, 23, () => estalo(e, trava(e, L)));
+  em(e, L, 27, () => (setAcao(e, 13), void trava(e, L)));
+  corte(e, L, 29, 195);
+  fecha(e, L, 37, 24, alvo);
 }
-/** onde ela pode surgir: piso livre, à vista do alvo, a 4–7 dele e sem sair do salão */
-function ondeSurgir(e: Entity, L: Luta, ref: Vector3): Vector3 | undefined {
+/** onde ela pode surgir: piso livre, à vista do alvo, a `perto` dele e sem sair do salão */
+function ondeSurgir(e: Entity, L: Luta, ref: Vector3, perto = [5.5, 4.5, 6.5, 7], minimo = 3.5): Vector3 | undefined {
   const arena = e.hasTag("fendas_boss_arena");
   const a0 = rand.next() * Math.PI * 2;
-  for (const [centro, raios] of [[ref, [5.5, 4.5, 6.5, 7]], [L.casa, [6, 4, 8, 2, 0]]] as [Vector3, number[]][])
+  for (const [centro, raios] of [[ref, perto], [L.casa, [6, 4, 8, 2, 0]]] as [Vector3, number[]][])
     for (const r of raios)
       for (let i = 0; i < 12; i++) {
         const a = a0 + (i / 12) * Math.PI * 2;
         const q = lugar(e, add(centro, { x: Math.cos(a) * r, y: 0, z: Math.sin(a) * r }), ref.y);
         if (!q || (arena && distXZ(q, L.casa) > ARENA)) continue;
-        if (distXZ(q, ref) < 3.5 || distXZ(q, e.location) < 3 || !livre(e, up(ref, 1.6), up(q, 1.6))) continue;
+        if (distXZ(q, ref) < minimo || distXZ(q, e.location) < 3 || !livre(e, up(ref, 1.6), up(q, 1.6))) continue;
         return q;
       }
   return undefined;
@@ -415,10 +542,80 @@ function surgir(e: Entity, L: Luta, t: number, onde: () => Vector3 | undefined) 
   });
   return t + 14;
 }
+/** some e surge. Fases 1 e 2: às vezes já chega varrendo ou com uma lança curta (a fumaça avisa), às vezes não */
 function some(e: Entity, L: Luta, alvo: Player) {
+  const sorte = rand.next();
+  const surge = duro(L) ? (cleTeste.fixo.surge ?? (sorte < 0.35 ? "nada" : sorte < 0.7 ? "varre" : "lanca")) : "nada";
   const fora = sumir(e, L, 1);
-  const fim = surgir(e, L, fora + 8, () => ondeSurgir(e, L, living(alvo) ? alvo.location : e.location));
-  fecha(e, L, fim, 30);
+  const fim = surgir(e, L, fora + 8, () => {
+    const ref = living(alvo) ? alvo.location : e.location;
+    return surge === "varre" ? ondeSurgir(e, L, ref, [2.8, 2.5, 3.2], 2) : ondeSurgir(e, L, ref);
+  });
+  const chega = fim - 8; // o tick em que ela aparece
+  if (surge === "varre") {
+    em(e, L, chega + 3, () => {
+      setAcao(e, 12);
+      parada(e, 18);
+      sound(e.dimension, "mob.wither.ambient", e.location, 0.6, 1.6);
+    });
+    mira(e, L, alvo, chega, chega + 14, 5);
+    em(e, L, chega + 12, () => (setAcao(e, 13), void trava(e, L)));
+    corte(e, L, chega + 14, -15);
+    return fecha(e, L, chega + 22, 16);
+  }
+  if (surge === "lanca") {
+    arremesso(e, L, alvo, chega + 2, chega + 14, false);
+    return fecha(e, L, chega + 19, 16);
+  }
+  fecha(e, L, fim, duro(L) ? 14 : 30);
+}
+/** um anel de sombra que se abre a partir dela, a partir do tick `t0`: esquive quando chegar, pule ou fique além do alcance */
+function anel(e: Entity, L: Luta, t0: number, raio: number, dano: number, oque: string, forca = 1.2) {
+  const c = () => e.location;
+  const passos = Math.ceil(raio / RITUAL.passoOnda);
+  const ja = new Set<string>();
+  for (let k = 1; k <= passos; k++)
+    em(e, L, t0 + k, () => {
+      const r = Math.min(raio, k * RITUAL.passoOnda);
+      if (k % 2)
+        for (let i = 0; i < 20; i++) {
+          const a = (i / 20) * Math.PI * 2 + k * 0.1;
+          fx(e.dimension, "fendas:burst", add(c(), { x: Math.cos(a) * r, y: 0.3, z: Math.sin(a) * r }), { color: i % 5 ? VIOLETA : OURO, count: 2, speed: 1.5, size: 0.14 });
+        }
+      for (const p of alvos(e, r + 1)) {
+        const d = distXZ(p.location, c());
+        if (ja.has(p.id) || d > r) continue;
+        ja.add(p.id);
+        // já dentro do anel quando ele passou por ali, mas no ar ou esquivando: escapou
+        if (d < r - RITUAL.passoOnda * 2 || p.location.y > c().y + 0.6 || !livre(e, up(c(), 1.2), up(p.location, 1))) continue;
+        acerta(L, e, p, dano, rumo(c(), p.location), forca, 0.4, oque);
+      }
+    });
+  return passos;
+}
+export const REQUIEM = { raio: 8, primeiro: 24, segundo: 46 };
+/** só da fase 2: dois anéis curtos, cada um com o seu aviso */
+function requiem(e: Entity, L: Luta) {
+  const carrega = (t: number, tom: number) =>
+    em(e, L, t, () => {
+      setAcao(e, 3);
+      parada(e, 30);
+      sound(e.dimension, "mob.warden.sonic_charge", e.location, 1, tom);
+      fx(e.dimension, "fendas:converge", up(e.location, 1.5), { color: VIOLETA, count: 24, radius: 3 });
+    });
+  carrega(1, 1.3);
+  carrega(REQUIEM.primeiro + 8, 1.6);
+  for (const t of [REQUIEM.primeiro, REQUIEM.segundo]) {
+    em(e, L, t - 5, () => estalo(e, L.dir));
+    em(e, L, t, () => {
+      setAcao(e, 4);
+      conta("solta:requiem");
+      ef(e, "cle_onda", up(e.location, 0.1), CEU, { tam: 1.75 });
+      sound(e.dimension, "mob.warden.sonic_boom", e.location, 0.8, 1.2);
+    });
+    anel(e, L, t, REQUIEM.raio, DANO.pulso, "requiem", 0.4); // empurrão curto: o segundo anel ainda alcança
+  }
+  fecha(e, L, REQUIEM.segundo + Math.ceil(REQUIEM.raio / RITUAL.passoOnda), 34);
 }
 /** lanças caem onde a pessoa ESTAVA: continue andando */
 function chuva(e: Entity, L: Luta) {
@@ -452,7 +649,9 @@ function chuva(e: Entity, L: Luta) {
 /** corrente rasteira que prende por 1 s: ande de lado ou esquive */
 function correntes(e: Entity, L: Luta, alvo: Player) {
   let para = up(alvo.location, 1);
+  let vez = -1;
   em(e, L, 1, () => {
+    vez = L.vez;
     setAcao(e, 18);
     parada(e, 26);
     vira(e, L, rumo(e.location, alvo.location));
@@ -474,10 +673,16 @@ function correntes(e: Entity, L: Luta, alvo: Player) {
         p.clearVelocity();
         p.addEffect("slowness", PRISAO, { amplifier: 7, showParticles: false });
         for (const h of [0.3, 1, 1.6]) fx(p.dimension, "fendas:runes", up(p.location, h), { color: OURO, radius: 0.6, count: 6 });
+        // fase 2: quem foi preso ainda leva outro golpe, que só começa depois de solto
+        if (L.fase !== 1 || L.elo || L.vez !== vez || !(cleTeste.fixo.emenda ?? rand.next() < 0.6)) return;
+        L.vez++;
+        L.aberto = false;
+        setAcao(e, 0);
+        segue(e, L, PRISAO + 2, p);
       },
     });
   });
-  fecha(e, L, 23, 30);
+  fecha(e, L, 23, duro(L) ? 18 : 30);
 }
 /** duas lanças fortes, a segunda mirada depois da primeira */
 function dupla(e: Entity, L: Luta, alvo: Player) {
@@ -497,12 +702,13 @@ function dupla(e: Entity, L: Luta, alvo: Player) {
   fecha(e, L, 30, 40);
 }
 
-export function comeca(e: Entity, L: Luta, g: Golpe, alvo: Player) {
+export function comeca(e: Entity, L: Luta, g: Golpe, alvo: Player, elo = 0) {
   cancela(e, L);
+  L.elo = elo;
   L.golpe = g;
   L.ultimo = g;
   conta("usa:" + g);
-  const ate = ({ some: SOME_RECARGA, chuva: 220, correntes: 140, dupla: 100, espinhos: 90 } as Partial<Record<Golpe, number>>)[g];
+  const ate = ({ some: SOME_RECARGA, chuva: 220, correntes: 140, dupla: 100, espinhos: 90, requiem: 260 } as Partial<Record<Golpe, number>>)[g];
   if (ate) L.recarga[g] = now() + ate;
   if (g === "lancas") lancas(e, L, alvo);
   else if (g === "espinhos") espinhos(e, L, alvo);
@@ -510,6 +716,7 @@ export function comeca(e: Entity, L: Luta, g: Golpe, alvo: Player) {
   else if (g === "some") some(e, L, alvo);
   else if (g === "chuva") chuva(e, L);
   else if (g === "correntes") correntes(e, L, alvo);
+  else if (g === "requiem") requiem(e, L);
   else dupla(e, L, alvo);
 }
 
@@ -577,7 +784,7 @@ function nascemSelos(e: Entity, L: Luta, R: Ritual) {
 export function ritual(e: Entity, L: Luta) {
   cancela(e, L);
   if (L.rit) tiraSelos(L.rit);
-  const R: Ritual = (L.rit = { selos: [], prazoEm: 0, curado: 0, curaEm: 0, pulsoEm: 0, roda: 0, carregando: new Set(), alvos: new Map(), fim: false, prazo: false });
+  const R: Ritual = (L.rit = { selos: [], prazoEm: 0, curado: 0, curaEm: 0, pulsoEm: 0, roda: 0, voz: 0, carregando: new Set(), alvos: new Map(), fim: false, prazo: false });
   L.golpe = "ritual";
   L.rituais++;
   L.ocupadoAte = L.livreEm = now() + 1e7;
@@ -597,37 +804,43 @@ export function ritual(e: Entity, L: Luta) {
     nascemSelos(e, L, R);
   });
 }
-/** um selo de cada vez carrega e solta um pulso lento; ninguém é mirado por dois */
-function pulsa(e: Entity, L: Luta, R: Ritual) {
+/**
+ * Um selo carrega e solta um pulso lento; ninguém é mirado por dois da mesma voz.
+ * Voz 0: a lança de sombra. Voz 1 (só no primeiro ritual, alternada): o grilhão dourado, mais rápido e sem prender.
+ */
+function pulsa(e: Entity, L: Luta, R: Ritual, voz: number) {
   const vivos = R.selos.filter(living);
+  const malha = voz ? "cle_corrente" : "cle_lanca";
   for (let k = 0; k < vivos.length; k++) {
     const s = vivos[(R.roda + k) % vivos.length];
     if (R.carregando.has(s.id)) continue;
-    const alvo = porDistancia(s, playersNear(s.dimension, s.location, 18).filter((p) => living(p) && !R.alvos.has(p.id) && livre(e, s.location, up(p.location, 1))))[0];
+    const alvo = porDistancia(s, playersNear(s.dimension, s.location, 18).filter((p) => living(p) && !R.alvos.has(p.id + "|" + voz) && livre(e, s.location, up(p.location, 1))))[0];
     if (!alvo) continue;
+    const chave = alvo.id + "|" + voz;
     R.roda = (R.roda + k + 1) % vivos.length;
     R.carregando.add(s.id);
-    R.alvos.set(alvo.id, s.id);
+    R.alvos.set(chave, s.id);
     conta("carrega:" + alvo.id);
     const solta = () => {
       R.carregando.delete(s.id);
-      R.alvos.delete(alvo.id);
+      R.alvos.delete(chave);
     };
     const vale = () => L.rit === R && !R.fim && living(s) && living(e) && living(alvo);
     let para = up(alvo.location, 1);
-    sound(s.dimension, "block.enchanting_table.use", s.location, 1, 0.6);
+    sound(s.dimension, voz ? "block.amethyst_block.chime" : "block.enchanting_table.use", s.location, 1, voz ? 0.5 : 0.6);
     for (let t = 1; t <= 9; t++)
       system.runTimeout(() => {
         if (!vale()) return;
         para = up(alvo.location, 1);
-        if (t % 3 === 1) fx(s.dimension, "fendas:converge", up(s.location, 0.5), { color: VIOLETA, count: 8, radius: 0.9 });
+        if (t % 3 === 1) fx(s.dimension, "fendas:converge", up(s.location, 0.5), { color: voz ? OURO : VIOLETA, count: 8, radius: 0.9 });
       }, t);
     system.runTimeout(() => {
       if (!vale()) return solta();
       const de = up(s.location, 0.5);
       conta("pulso");
-      sound(s.dimension, "mob.vex.charge", de, 0.7, 0.7);
-      voo(L, e, de, norm(sub(para, de)), { vel: 0.35, dano: DANO.pulso, oque: "pulso", malha: "cle_lanca", tam: 0.6, fim: solta, vale: () => L.rit === R }); // o ritual acabou: a sombra no ar se desfaz
+      conta("pulso:" + voz);
+      sound(s.dimension, voz ? "random.anvil_use" : "mob.vex.charge", de, voz ? 0.4 : 0.7, voz ? 1.6 : 0.7);
+      voo(L, e, de, norm(sub(para, de)), { vel: voz ? 0.5 : 0.35, dano: DANO.pulso, oque: "pulso", malha, tam: 0.6, fim: solta, vale: () => L.rit === R }); // o ritual acabou: a sombra no ar se desfaz
     }, 14);
     return;
   }
@@ -674,25 +887,7 @@ function prazo(e: Entity, L: Luta, R: Ritual) {
     ef(e, "cle_onda", up(c(), 0.1), CEU, { tam: 2.4 });
     sound(e.dimension, "mob.warden.sonic_boom", c(), 1, 0.8);
   });
-  const passos = Math.ceil(RITUAL.raioOnda / RITUAL.passoOnda);
-  const ja = new Set<string>();
-  for (let k = 1; k <= passos; k++)
-    em(e, L, RITUAL.aviso + k, () => {
-      const r = Math.min(RITUAL.raioOnda, k * RITUAL.passoOnda);
-      if (k % 2)
-        for (let i = 0; i < 20; i++) {
-          const a = (i / 20) * Math.PI * 2 + k * 0.1;
-          fx(e.dimension, "fendas:burst", add(c(), { x: Math.cos(a) * r, y: 0.3, z: Math.sin(a) * r }), { color: i % 5 ? VIOLETA : OURO, count: 2, speed: 1.5, size: 0.14 });
-        }
-      for (const p of alvos(e, r + 1)) {
-        const d = distXZ(p.location, c());
-        if (ja.has(p.id) || d > r) continue;
-        ja.add(p.id);
-        // já dentro do anel quando ele passou por ali, mas no ar ou esquivando: escapou
-        if (d < r - RITUAL.passoOnda * 2 || p.location.y > c().y + 0.6 || !livre(e, up(c(), 1.2), up(p.location, 1))) continue;
-        acerta(L, e, p, DANO.onda, rumo(c(), p.location), 1.2, 0.4, "onda");
-      }
-    });
+  const passos = anel(e, L, RITUAL.aviso, RITUAL.raioOnda, DANO.onda, "onda");
   fecha(e, L, RITUAL.aviso + passos, 60);
 }
 /** conduz o ritual a cada passo da luta */
@@ -722,8 +917,10 @@ function cuidaRitual(e: Entity, L: Luta) {
   if (R.prazo) return;
   if (t >= R.prazoEm) return prazo(e, L, R);
   if (!cleTeste.semPulso && t >= R.pulsoEm) {
-    R.pulsoEm = t + 30;
-    pulsa(e, L, R);
+    // primeiro ritual: duas vozes em tempos alternados. Segundo: um pulso por vez, como sempre foi
+    const duas = L.fase === 1;
+    R.pulsoEm = t + (duas ? 20 : 30);
+    pulsa(e, L, R, duas ? (cleTeste.fixo.voz ?? R.voz++ % 2) : 0);
   }
 }
 
@@ -781,7 +978,7 @@ system.runInterval(() => {
   }
 }, 20);
 
-const SUBTITULOS = ["§7Você chega perto dela?", "§dO que você quebra primeiro?", "§eVocê aguenta a chuva?"];
+const SUBTITULOS = ["§7A vela ainda arde, sozinha.", "§dNinguém ouve estas preces.", "§eSó a noite responde."];
 function trocaFase(e: Entity, L: Luta, fase: number) {
   L.fase = fase;
   conta("fase" + (fase + 1));
@@ -803,9 +1000,10 @@ function escolhe(e: Entity, L: Luta, alvo: Player): Golpe | undefined {
   else op.push(["lancas", 1]);
   if (d <= 13 && pode("espinhos")) op.push(["espinhos", 3]);
   if (pode("some") && (d <= 4 || d > 9)) op.push(["some", 4]);
+  if (L.fase >= 1 && pode("correntes") && d <= 13) op.push(["correntes", 4]);
+  if (L.fase === 1 && pode("requiem") && d <= REQUIEM.raio) op.push(["requiem", 5]);
   if (L.fase >= 2) {
     if (pode("chuva")) op.push(["chuva", 6]);
-    if (pode("correntes") && d <= 13) op.push(["correntes", 4]);
     if (pode("dupla") && d > 3) op.push(["dupla", 4]);
   }
   const pesos = op.map(([g, w]) => [g, g === L.ultimo ? w * 0.3 : w] as [Golpe, number]);

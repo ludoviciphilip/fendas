@@ -1,7 +1,7 @@
 /** Luta da Clériga Corrompida: cada golpe acerta parado e erra pela saída certa; o ritual protege, cura e se parte. scriptevent fendas:simcleriga */
 import { BlockVolume, Entity, EntityTypes, GameMode, Player, system, world } from "@minecraft/server";
 import { LookDuration, spawnSimulatedPlayer } from "@minecraft/server-gametest";
-import { DANO, Golpe, PRISAO, RITUAL, SELO, cleTeste, comeca, numSelos, ritual } from "../boss/cleriga";
+import { DANO, Golpe, LEQUE, PRISAO, REQUIEM, RITUAL, SELO, cleTeste, comeca, numSelos, ritual } from "../boss/cleriga";
 import { getMarks } from "../combat/combat";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, setClass } from "../combat/state";
@@ -42,6 +42,8 @@ async function run() {
       p.addEffect("resistance", 20000, { amplifier: 3, showParticles: false });
       const cura = () => health(p)?.resetToMaxValue();
       cleTeste.pausa = cleTeste.semPulso = true;
+      const fixa = (o: typeof cleTeste.fixo = {}) => (cleTeste.fixo = { emenda: false, revolta: false, surge: "nada", ...o });
+      fixa();
       F.length = 0;
       // de noite nascem monstros na plataforma
       const varre = system.runInterval(() => {
@@ -67,6 +69,7 @@ async function run() {
         cura();
         await wait(3);
         F.length = 0;
+        cleTeste.tempos.length = 0;
       };
       const espera = async () => {
         for (let i = 0; i < 80 && system.currentTick < L.livreEm; i++) (await wait(3), cura());
@@ -93,7 +96,7 @@ async function run() {
       };
 
       // ---- parado apanha; esquivando, não; andando, não (os que se evitam andando) ----
-      const casos: [Golpe, number, boolean][] = [["lancas", 8, true], ["espinhos", 6, true], ["varre", 2.5, false], ["chuva", 7, true], ["correntes", 7, true], ["dupla", 8, true]];
+      const casos: [Golpe, number, boolean][] = [["lancas", 8, false], ["espinhos", 6, false], ["varre", 2.5, false], ["chuva", 7, true], ["correntes", 7, true], ["dupla", 8, true], ["requiem", 6, false]];
       for (const [g, d, andando] of casos) {
         const parado = await usa(g, d);
         check(`${g}: acerta quem fica parado`, parado > 0, F.slice(0, 12).join(","));
@@ -119,6 +122,207 @@ async function run() {
       for (let i = 0; i < 50; i++) (await wait(1), (preso = Math.max(preso, p.getEffect("slowness")?.duration ?? 0)));
       check("correntes: prendem por no máximo 1 s", preso > 0 && preso <= PRISAO, `${preso} ticks`);
       await espera();
+
+      // ---- fases 1 e 2: cada variação, parado apanha e com a saída certa não ----
+      const acertos = (s: string) => conta("acerto:" + s);
+      const quando = (s: string, t0: number) => cleTeste.tempos.filter((x) => x[0] === s).map((x) => x[1] - t0);
+      /** anda em volta dela e troca de lado a cada "agora" */
+      const vaiVolta = () => {
+        let a = Math.atan2(p.location.z - C.z, p.location.x - C.x);
+        const d = distXZ(p.location, C);
+        let lado = 1;
+        let vistos = 0;
+        return system.runInterval(() => {
+          if (conta("agora") > vistos) (vistos = conta("agora")), (lado = -lado);
+          a += (lado * PASSO) / d;
+          p.teleport({ x: C.x + Math.cos(a) * d, y: Y, z: C.z + Math.sin(a) * d });
+        }, 1);
+      };
+      for (const segura of [1, 2]) {
+        fixa({ segura });
+        await poe(8);
+        let t0 = system.currentTick;
+        comeca(e, L, "lancas", p);
+        await espera();
+        const soltas = quando("solta:lancas", t0);
+        const estalos = quando("agora", t0);
+        const passos = soltas.slice(1).map((t, i) => t - soltas[i]);
+        check(`lanças (segura a ${segura + 1}ª): ritmo irregular, nunca menos de 13 ticks`, soltas.length === 3 && Math.min(...passos) >= 13 && Math.abs(passos[0] - passos[1]) >= 8, soltas.join(" "));
+        check("lanças: estalo 5 ticks antes de cada uma", estalos.length === 3 && soltas.every((t, i) => Math.abs(t - estalos[i] - 5) <= 1), `${estalos.join(" ")} > ${soltas.join(" ")}`);
+        await usa("lancas", 8, anda);
+        const n = acertos("lancas");
+        check("lanças: andar sempre para o mesmo lado apanha em parte delas", n >= 1 && n < 3, `${n} acertos`);
+        await usa("lancas", 8, vaiVolta);
+        check("lanças: mudar de rumo no estalo escapa", acertos("lancas") === 0, `${acertos("lancas")} acertos; ${F.join(",")}`);
+      }
+      fixa();
+
+      // leque: o vão entre as linhas é seguro, as três linhas ferem
+      for (const [graus, fere] of [[LEQUE / 2, false], [-LEQUE / 2, false], [LEQUE, true], [-LEQUE, true]] as const) {
+        await poe(6);
+        comeca(e, L, "espinhos", p);
+        await wait(20); // a direção já travou
+        const a = (graus * Math.PI) / 180;
+        p.teleport({ x: C.x + Math.sin(a) * 6, y: Y, z: C.z - Math.cos(a) * 6 });
+        await espera();
+        check(`espinhos em leque: a ${graus} graus ${fere ? "a linha do lado fere" : "o vão é seguro"}`, acertos("espinhos") === (fere ? 1 : 0), F.join(","));
+      }
+
+      // varrida que volta
+      fixa({ revolta: true });
+      const volta_ = async (depois?: () => void, quandoMexe = 18) => {
+        await poe(2.5);
+        const t0 = system.currentTick;
+        comeca(e, L, "varre", p);
+        await wait(quandoMexe);
+        p.clearVelocity(); // o empurrão do primeiro não tira o parado do alcance
+        p.teleport({ x: X + 0.5, y: Y, z: Z - 2 });
+        depois?.();
+        await espera();
+        return quando("solta:varre", t0);
+      };
+      const soltasV = await volta_();
+      check("varre que volta: quem fica colado apanha duas vezes", acertos("varre") === 2, F.join(","));
+      check("varre que volta: o segundo tempo é outro", soltasV.length === 2 && Math.abs(soltasV[0] - 13) <= 1 && Math.abs(soltasV[1] - 29) <= 1, soltasV.join(" "));
+      await volta_(() => p.teleport({ x: X + 0.5, y: Y, z: Z - 5.5 }));
+      check("varre que volta: recuar depois do primeiro evita o segundo", acertos("varre") === 1, F.join(","));
+      await volta_(() => p.teleport({ x: X + 0.5, y: Y, z: Z + 3 }), 25);
+      check("varre que volta: passar para as costas depois de travada evita", acertos("varre") === 1, F.join(","));
+      await usa("varre", 2.5, esquivaSempre);
+      check("varre que volta: esquivar evita os dois", acertos("varre") === 0, F.join(","));
+      fixa();
+
+      // véu: às vezes chega atacando
+      const veu = async (surge: "nada" | "varre" | "lanca", saida?: "recua" | "esquiva" | "lado") => {
+        fixa({ surge });
+        await poe(2);
+        comeca(e, L, "some", p);
+        for (let i = 0; i < 40 && !conta("surgiu"); i++) await wait(1);
+        let id: number | undefined;
+        if (saida === "recua") {
+          await wait(8);
+          const dx = p.location.x - e.location.x;
+          const dz = p.location.z - e.location.z;
+          const l = Math.hypot(dx, dz) || 1;
+          p.teleport({ x: e.location.x + (dx / l) * 6, y: Y, z: e.location.z + (dz / l) * 6 });
+        }
+        if (saida === "esquiva") id = esquivaSempre();
+        if (saida === "lado") {
+          let a = Math.atan2(p.location.z - e.location.z, p.location.x - e.location.x);
+          const d = distXZ(p.location, e.location);
+          id = system.runInterval(() => p.teleport({ x: e.location.x + Math.cos((a += PASSO / d)) * d, y: Y, z: e.location.z + Math.sin(a) * d }), 1);
+        }
+        await espera();
+        if (id !== undefined) system.clearRun(id);
+        r.dodgeUntil = 0;
+        return acertos("varre") + acertos("lancas");
+      };
+      check("véu sem ataque: não fere", (await veu("nada")) === 0 && !conta("solta:varre") && !conta("solta:lancas"), F.join(","));
+      check("véu com varrida: acerta quem fica parado", (await veu("varre")) > 0, F.join(","));
+      check("véu com varrida: recuar evita", (await veu("varre", "recua")) === 0 && conta("solta:varre") === 1, F.join(","));
+      check("véu com varrida: esquivar evita", (await veu("varre", "esquiva")) === 0, F.join(","));
+      check("véu com lança: acerta quem fica parado", (await veu("lanca")) > 0, F.join(","));
+      check("véu com lança: andar de lado evita", (await veu("lanca", "lado")) === 0 && conta("solta:lancas") === 1, F.join(","));
+      check("véu com lança: esquivar evita", (await veu("lanca", "esquiva")) === 0, F.join(","));
+      fixa();
+
+      // réquiem: pular e sair do alcance
+      const pula = () => system.runInterval(() => p.teleport({ x: X + 0.5, y: Y + 1.3, z: Z - 5.5 }), 1);
+      const volta6 = () => system.runTimeout(() => (p.clearVelocity(), p.teleport({ x: X + 0.5, y: Y, z: Z - 5.5 })), 41);
+      await poe(6);
+      comeca(e, L, "requiem", p);
+      volta6();
+      await espera();
+      check("réquiem: dois anéis ferem quem fica parado", acertos("requiem") === 2, F.join(","));
+      await usa("requiem", 6, pula);
+      check("réquiem: pular evita", acertos("requiem") === 0, F.join(","));
+      await usa("requiem", REQUIEM.raio + 2);
+      check("réquiem: além do alcance não fere", acertos("requiem") === 0, F.join(","));
+
+      // emenda
+      fixa({ emenda: true });
+      await poe(2.5);
+      let t0 = system.currentTick;
+      comeca(e, L, "varre", p);
+      await espera();
+      await espera();
+      const emendadas = F.filter((x) => x.startsWith("usa:")).length;
+      check("emenda: dois golpes e uma só brecha", conta("emenda") === 1 && emendadas === 2 && conta("brecha") === 1, F.join(","));
+      const segundo = quando("emenda", t0)[0];
+      const golpe2 = cleTeste.tempos.find((x) => x[0].startsWith("solta:") && x[1] - t0 > segundo);
+      check("emenda: o segundo golpe tem o seu aviso (13 ticks ou mais)", !!golpe2 && golpe2[1] - t0 - segundo >= 12, `${golpe2 ? golpe2[1] - t0 - segundo : "nada"}`);
+      await usa("varre", 2.5, esquivaSempre);
+      check("emenda: esquivar evita os dois", !acertos("varre") && !acertos("espinhos") && !acertos("lancas"), F.join(","));
+
+      // correntes da fase 2: o golpe seguinte só chega depois de solto
+      await poe(7);
+      comeca(e, L, "correntes", p);
+      await espera();
+      check("correntes na fase 1: não emendam", acertos("correntes") === 1 && !conta("emenda"), F.join(","));
+      L.fase = 1;
+      for (const sai of [false, true]) {
+        await poe(7);
+        t0 = system.currentTick;
+        comeca(e, L, "correntes", p);
+        for (let i = 0; i < 40 && !conta("acerto:correntes"); i++) await wait(1);
+        const preso_ = system.currentTick - t0;
+        await wait(PRISAO);
+        const id = sai ? esquivaSempre() : undefined;
+        await espera();
+        await espera();
+        if (id !== undefined) system.clearRun(id);
+        r.dodgeUntil = 0;
+        const depois = cleTeste.tempos.find((x) => x[0].startsWith("solta:") && x[1] - t0 > preso_);
+        const folga = depois ? depois[1] - t0 - preso_ : -1;
+        const feriu = acertos("lancas") + acertos("espinhos") + acertos("varre");
+        check(`correntes na fase 2 (${sai ? "esquivando depois de solto" : "parado"}): emendam com tempo de esquivar`, conta("emenda") === 1 && folga >= PRISAO + 12 && (sai ? feriu === 0 : feriu > 0), `folga ${folga}, ${feriu} acertos; ${F.join(",")}`);
+      }
+
+      // ---- a fase 3 mantém os tempos de sempre; nas outras a brecha pesa menos ----
+      const mede = async (g: Golpe, fase: number) => {
+        L.fase = fase;
+        fixa();
+        await poe(g === "varre" || g === "some" ? 2.5 : 7);
+        const ini = system.currentTick;
+        comeca(e, L, g, p);
+        const livre = L.livreEm; // ainda provisório nos golpes com véu
+        for (let i = 0; i < 70 && !conta("fecha"); i++) (await wait(3), cura());
+        const abre = quando("brecha", ini)[0];
+        const fim = quando("fecha", ini)[0];
+        const total = L.livreEm - ini;
+        const soltas = cleTeste.tempos.filter((x) => x[0].startsWith("solta:")).map((x) => x[1] - ini);
+        await espera();
+        return { soltas, abre, fim, folga: total - fim, peso: (fim - abre) / total, livre };
+      };
+      const HOJE: [Golpe, number[], number, number][] = [["lancas", [13, 31, 49], 54, 84], ["espinhos", [26], 48, 88], ["varre", [13], 21, 51], ["some", [], 31, 61], ["correntes", [15], 23, 53], ["dupla", [15, 23], 30, 70]];
+      const perto_ = (a: number, b: number) => Math.abs(a - b) <= 1;
+      for (const [g, soltas, abre, fim] of HOJE) {
+        const m = await mede(g, 2);
+        const lista = g === "espinhos" ? m.soltas.slice(0, 1) : m.soltas;
+        check(`fase 3, ${g}: tempos de hoje`, lista.length === soltas.length && soltas.every((t, i) => perto_(lista[i], t)) && perto_(m.abre, abre) && perto_(m.fim, fim) && perto_(m.folga, 8), `soltas ${m.soltas.join(" ")}, brecha ${m.abre} a ${m.fim}, pausa ${m.folga}`);
+        if (g === "dupla") continue;
+        const n = await mede(g, 0);
+        check(`${g}: a brecha pesa menos nas fases 1 e 2, sem sumir`, n.peso > 0.1 && n.peso < m.peso - 0.03, `${(m.peso * 100).toFixed(0)}% > ${(n.peso * 100).toFixed(0)}%`);
+      }
+      L.fase = 0;
+      fixa();
+
+      /** 40 s de luta solta: fração do tempo com ela aberta */
+      const solta_ = async (vidaEm?: number) => {
+        await poe(5);
+        L.recarga = {};
+        cleTeste.fixo = {};
+        cleTeste.pausa = false;
+        let aberta = 0;
+        for (let i = 0; i < 800; i++) (await wait(1), L.aberto && aberta++, i % 3 || cura(), vidaEm && vida(vidaEm));
+        cleTeste.pausa = true;
+        await espera();
+        await espera();
+        fixa();
+        return aberta / 800;
+      };
+      const brechas1 = await solta_();
+      check("luta solta na fase 1: há brecha, e pouca", brechas1 > 0.05 && brechas1 < 0.34, `${(brechas1 * 100).toFixed(0)}% do tempo`);
 
       // ---- parede ----
       caixa(-4, 0, -3, 4, 4, -3, "minecraft:stone");
@@ -200,16 +404,32 @@ async function run() {
       F.length = 0;
       cleTeste.semPulso = false;
       let juntos = 0;
-      for (let i = 0; i < 90; i++) (await wait(1), cura(), (juntos = Math.max(juntos, L.rit?.alvos.size ?? 0)));
+      cleTeste.tempos.length = 0;
+      for (let i = 0; i < 150; i++) (await wait(1), cura(), (juntos = Math.max(juntos, L.rit?.alvos.size ?? 0)));
+      const quandoPulsa = cleTeste.tempos.filter((x) => x[0] === "pulso").map((x) => x[1]);
+      const entre = quandoPulsa.slice(1).map((t, i) => t - quandoPulsa[i]);
       check("pulso: acerta quem fica parado", conta("acerto:pulso") > 0, F.join(","));
-      check("pulso: nunca dois ao mesmo tempo na mesma pessoa", juntos === 1 && L.rit!.carregando.size <= 1, `${juntos}`);
+      check("pulso: duas vozes alternadas, no máximo uma de cada na mesma pessoa", conta("pulso:0") > 0 && conta("pulso:1") > 0 && juntos <= 2, `${juntos}; ${F.join(",")}`);
+      check("pulso: nunca dois saem juntos", entre.length > 0 && Math.min(...entre) >= 15, entre.join(" "));
       cleTeste.semPulso = true;
       await wait(70);
       F.length = 0;
-      // de lado em relação ao SELO que mira: andar em volta dela às vezes leva direto para ele
+      const esq_ = esquivaSempre();
+      cleTeste.semPulso = false;
+      for (let i = 0; i < 90; i++) (await wait(1), cura());
+      cleTeste.semPulso = true;
+      await wait(60);
+      system.clearRun(esq_);
+      r.dodgeUntil = 0;
+      check("pulso: esquivar evita as duas vozes", conta("pulso") > 0 && conta("acerto:pulso") === 0, F.join(","));
+      await wait(70);
+      // cada voz sozinha: de lado em relação ao SELO que mira (andar em volta dela às vezes leva direto para ele)
+      for (const voz of [0, 1]) {
+      cleTeste.fixo.voz = voz;
+      F.length = 0;
       let mirando = "";
       const volta = system.runInterval(() => {
-        mirando = L.rit?.alvos.get(p.id) ?? mirando;
+        mirando = L.rit?.alvos.get(p.id + "|" + voz) ?? mirando;
         const q = L.rit?.selos.find((x) => x.id === mirando);
         if (!q?.isValid) return;
         const dq = distXZ(p.location, q.location);
@@ -221,7 +441,9 @@ async function run() {
       cleTeste.semPulso = true;
       await wait(60);
       system.clearRun(volta);
-      check("pulso: andar de lado evita", conta("pulso") > 0 && conta("acerto:pulso") === 0, F.join(","));
+      check(`pulso ${voz}: andar de lado evita`, conta("pulso:" + voz) > 0 && conta("acerto:pulso") === 0, F.join(","));
+      }
+      fixa();
 
       // dois golpes leves por selo; a mira presa volta para ela
       lista = selos();
@@ -254,12 +476,25 @@ async function run() {
       for (let i = 0; i < 12; i++) (await wait(5), cura());
       check("levanta depois de 5 s e a luta segue", conta("levanta") === 1 && !L.aberto, F.join(","));
 
+      // depois do ritual a fase 2 tem golpes novos
+      const brechas2 = await solta_(0.4);
+      const usados = new Set(F.filter((x) => x.startsWith("usa:")));
+      check("fase 2 depois do ritual: correntes e réquiem, sem a chuva nem a dupla", L.fase === 1 && usados.has("usa:correntes") && usados.has("usa:requiem") && !usados.has("usa:chuva") && !usados.has("usa:dupla"), [...usados].join(" "));
+      check("luta solta na fase 2: há brecha, e pouca", brechas2 > 0.05 && brechas2 < 0.36, `${(brechas2 * 100).toFixed(0)}% do tempo`);
+
       // ---- fase 3: segundo ritual, o prazo e a onda ----
       F.length = 0;
       await poe(3);
       vida(0.25);
       await wait(70);
       check("a 30% começa o segundo ritual", L.fase === 2 && L.rituais === 2 && selos().length === 3, F.join(","));
+      L.rit!.prazoEm = system.currentTick + 100000;
+      F.length = 0;
+      cleTeste.semPulso = false;
+      for (let i = 0; i < 100; i++) (await wait(1), cura());
+      cleTeste.semPulso = true;
+      check("segundo ritual: um pulso por vez, como sempre", conta("pulso:0") > 0 && conta("pulso:1") === 0, F.join(","));
+      await wait(70);
       const onda = async (modo: "parado" | "esquiva" | "fuga" | "pulo") => {
         if (!L.rit) {
           ritual(e, L); // direto: o teste repete o ritual para provar cada saída
@@ -323,6 +558,7 @@ async function run() {
     log("ERRO [simcleriga]", String(x), (x as Error).stack ?? "");
   }
   cleTeste.pausa = cleTeste.semPulso = false;
+  cleTeste.fixo = {};
   try {
     for (const t of ["fendas_teste", "fendas_boss_add"]) for (const e of dim.getEntities({ tags: [t], location: C, maxDistance: 80 })) e.remove();
     for (const s of sims) (s as unknown as { disconnect(): void }).disconnect();
