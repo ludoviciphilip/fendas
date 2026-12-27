@@ -624,3 +624,41 @@ entre si, não como número do jogo.
 | Sementes Travessas | 28 | 12 s | 9 | 26 | até 5, e prende |
 | Sombra Desobediente (inimigo golpeando sem parar) | 45 | 20 s | 32 | 32 | um |
 | Sombra Desobediente (inimigo parado) | 45 | 20 s | 12 | 12 | um |
+
+## Magos do mundo (0.15.41)
+
+Pedido do Luis: magos soltos pelo mundo, uns pacíficos e outros hostis, cada um com cara de um domínio. Código:
+`world/magos.ts` (hostis), `quests/andarilho.ts` (pacífico), `scripts/gen_magos.py` (entidades e visual provisório, que
+cede quando houver `art/blockbench/<nome>.bbmodel`). Sims: `fendas:simmagos` e `fendas:simmagosluta`. No jogo:
+`/fendas:teste` > "Magos do mundo" ou `/fendas:invocar mago_andarilho | mago_brasa | mago_geada`.
+
+### Andarilho (pacífico)
+Raro, em estradas, campos e bosques, de dia ou de noite, um por dia de jogo no mundo. Conversa, conta de lugares ainda não
+achados (com rumo e distância), troca coisas pequenas por Penas (nunca magia), pede um favor curto (um por dia; vale
+quando ele reaparecer) e não se fere: atacado por um jogador, protesta e some. Vai embora sozinho depois de uns minutos.
+
+### Brasa e Geada (hostis)
+Elite de meio de jogo (vida 130 e 150, couraça 4, sem acompanhar o nível). Mantêm distância, são frágeis de perto, dão um
+passo curto (recarga longa) e têm barreira igual em regra à do jogador: engole o golpe, só a sobra passa. Sem barreira,
+golpe que tira vida desfaz a conjuração. Barreira quebrada: 3 s tontos e sem couraça; ela volta depois de uns 16 s.
+Fraquezas: Brasa ao gelo, Geada ao fogo. Nada de bloco: avisos, chão aceso, lanças e muro são partículas.
+
+Dano antes da faixa de elite, da dificuldade e da armadura:
+
+| Mago | Golpe | Aviso | Dano | Resposta |
+|---|---|---|---|---|
+| Brasa | leque de cinco bolas | cajado erguido 1,2 s | 6 (um por leque) | vãos, cobertura, esquiva, interromper |
+| Brasa | bola pesada que estoura | cajado erguido 1,6 s | 10 | sair de lado, cobertura, interromper |
+| Brasa | chão aceso sob até três alvos | cajado no chão, depois 1,2 s de brasa | 9 (um por vez) | sair da marca |
+| Brasa | investida quando a barreira cai | rugido e brasas 0,9 s | 9 | sair de lado no fim do preparo |
+| Geada | quatro lanças em sequência | cajado erguido 1 s, marca 0,9 s cada | 5 cada | não parar, teto em cima |
+| Geada | sopro que deixa lento | cajado erguido 1,2 s, direção travada | até 3 de 2 | sair do cone, cobertura, interromper |
+| Geada | muro curto de gelo | cajado no chão 0,8 s | 3 ao atravessar (até 3) | contornar; segura o que vem de longe |
+| Geada | estouro em volta | cajado no chão 0,8 s | 8 | recuar, esquivar, interromper |
+
+**Onde nascem:** Brasa em savana, deserto, ermos e pedregais; Geada no frio, na montanha e na taiga; dez vezes menos nas
+outras terras. Em média um a cada 20 minutos de exploração na terra deles (mais à noite), no máximo um por região e dois
+no mundo por dia de jogo, a 24 blocos ou mais de qualquer jogador, nunca a menos de 96 blocos de vila, casa de bruxa,
+Academia, Abadia, coven, casa alquímica ou círculo druida. Às vezes os dois rivais aparecem juntos e brigam.
+**Prêmio:** só se os jogadores fizeram boa parte da luta; cada um a até 32 blocos recebe Penas e ingredientes (com a regra
+de conquistar ligada, pode vir mais, conforme o registro).
