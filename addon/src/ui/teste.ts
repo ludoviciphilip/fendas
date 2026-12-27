@@ -36,6 +36,7 @@ import { ritualFingido } from "../world/coven_ritual";
 import { desperta } from "../boss/irmas";
 import { experimentoTeste, puxaAlavanca, ponto } from "../boss/experimento";
 import { LABORATORIO } from "../world/laboratorio_dados";
+import { reitorTeste } from "../boss/reitor";
 import { LAB_ID, temArte } from "../world/laboratorio";
 import { TAG_GUARDA_COVEN, covens } from "../world/coven";
 import { ensureNearest, nearbySites } from "../world/placement";
@@ -324,6 +325,18 @@ export function chamaExperimento(p: Player) {
   puxaAlavanca(p, ponto(s, LABORATORIO.alavanca));
 }
 
+/** salão de teste no chão plano onde você está: ele fica sentado adiante, com a vela na frente; é tocar nela */
+export function chamaReitor(p: Player) {
+  const s = { key: "teste", center: { x: Math.floor(p.location.x) + 0.5, y: Math.floor(p.location.y), z: Math.floor(p.location.z) + 9.5 } };
+  for (const L of [...reitorTeste.lutas.values()]) reitorTeste.acaba(L);
+  reitorTeste.sitios.length = 0;
+  reitorTeste.sitios.push(s);
+  reitorTeste.quieto.delete(s.key);
+  enche(p);
+  reitorTeste.cuida();
+  msg(p, "§7Ele está sentado logo adiante. Toque a vela para começar.");
+}
+
 export async function levaAoLaboratorio(p: Player) {
   msg(p, "§7Procurando um laboratório... §8(pode levar um minuto)");
   await testeGanchos.irPara?.(p, LAB_ID);
@@ -398,7 +411,6 @@ export function testaTravessia(p: Player): boolean {
 
 const LUGAR_DE_LICAO: [string, Destino[]][] = [
   ["Academia", ["academia", "prova_final"]],
-  ["Observatório", ["observatorio"]],
   ["Abadia", ["abadia"]],
   ["Casa Torta (Zulmira)", ["casa_torta"]],
   ["Casa do Toco (Vó Candeia)", ["casa_toco"]],
@@ -594,6 +606,8 @@ export function menuTeste(p: Player) {
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
     ["As Três Irmãs (coven pronto)", () => preparaIrmas(p)],
     ["O Experimento (em chão plano, aqui)", () => chamaExperimento(p)],
+    ["O Reitor (em chão plano, aqui)", () => chamaReitor(p)],
+    ["Ir à Academia (o Reitor fica na ala em ruínas)", () => testeGanchos.irPara?.(p, "academia_magia")],
     ...(temArte() ? [["Ir ao laboratório mais próximo", () => levaAoLaboratorio(p)] as [string, () => unknown]] : []),
     ["Ir ao alquimista mais próximo", () => levaAoEnsino(p, "casa_alquimica")],
     ["Ir ao círculo druida mais próximo", () => levaAoEnsino(p, "circulo_druida")],

@@ -105,6 +105,8 @@ export const MOBS: Record<string, MobKind> = {
   irma_triste: { name: "Dalvina", type: "fendas:irma_triste", hpmul: 1, dmgmul: 1, postmax: 200, xp: 0 },
   irma_majestosa: { name: "Belmira", type: "fendas:irma_majestosa", hpmul: 1, dmgmul: 1, postmax: 280, xp: 0 },
   // chefe que muda de elemento (boss/experimento.ts): quem o cria, derruba e premia é a própria luta
+  // chefe da ala em ruínas (boss/reitor.ts): quem o cria, derruba e premia é a própria luta
+  reitor: { name: "O Reitor", type: "fendas:reitor", hpmul: 1, dmgmul: 1, postmax: 340, xp: 0 },
   experimento: { name: "O Experimento", type: "fendas:experimento", hpmul: 1, dmgmul: 1, postmax: 320, xp: 0 },
   // ---------- v0.11: Bestiário próprio do Arquipélago (art_bestiario.py) — substitui os ----------
   // reskins vanilla (gaivoto/sentinela/andarilho/arqueiro_partido/enxame) nos rosters das ilhas.

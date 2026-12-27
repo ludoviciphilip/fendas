@@ -117,6 +117,7 @@ import { startCoven } from "./world/coven";
 import { startLaboratorio } from "./world/laboratorio";
 import { startIrmas } from "./boss/irmas";
 import { startExperimento } from "./boss/experimento";
+import { startReitor } from "./boss/reitor";
 import { startLugaresDeEnsino } from "./world/alq";
 import { startAlquimia } from "./quests/alquimia";
 import { startBruxas } from "./quests/bruxas";
@@ -1013,6 +1014,7 @@ function start() {
   startLaboratorio();
   startIrmas();
   startExperimento();
+  startReitor();
   startBruxas();
   startLugaresDeEnsino();
   startAlquimia();
