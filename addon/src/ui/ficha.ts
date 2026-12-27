@@ -26,6 +26,7 @@ const LORE_SKILL: Record<string, string> = {
   bosque: "A floresta não toma partido. Mas, se pedirem com educação, ela se inclina.",
   palma: "Os monges treinam batendo em sinos. O sino não quebra. O silêncio, sim.",
   fogo_fatuo: "Não siga as luzes do brejo. Mande-as.",
+  sapo_brejo: "Ele jura que foi sem querer. Todas as vezes.",
   maldicao: "Não é ódio. É um nome dito devagar demais.",
   lanca_raios: "O trovão vem depois, para contar aos outros.",
   giro_lamina: "Cercado é só um nome para quem tem inimigos em todas as direções certas.",
