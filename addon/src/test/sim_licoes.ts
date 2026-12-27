@@ -2,7 +2,7 @@
  * As lições das casas, do coven, das vilas e dos guardas (quests/moldes/licoes_casas.ts) e quem as oferece.
  * Para cada lição: errar volta, fazer certo conquista os dois que estão juntos, desistir e morrer limpam, tudo devolvido.
  * scriptevent fendas:simlicoes1 (casas Torta e do Toco e o alquimista), simlicoes2 (palafita e círculo druida), simlicoes3 (coven e Mestres),
- * simlicoes4 e simlicoes5 (guardas), simlicoes6 (as conversas, com a chave desligada e ligada) — SÓ no mundo de teste.
+ * simlicoes4 e simlicoes5 (guardas), simlicoes7 (nuvem e estrelas), simlicoes6 (as conversas, com a chave desligada e ligada) — SÓ no mundo de teste.
  * A magia solta é avisada ao motor como o jogo avisaria; a Maré é lançada de verdade.
  */
 import { Entity, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
@@ -26,6 +26,8 @@ import { calaNoRitual, falaComVoz } from "../world/coven_licoes";
 import { ritualFingido } from "../world/coven_ritual";
 import { golpeDoGuarda, licoesDoMestre } from "../world/vila_ensino";
 import { sellableSkills } from "../world/villages";
+import { INICIOS, estrela, rodadaDe } from "../quests/moldes/ceu_solto";
+import { paradaDe } from "../quests/moldes/nuvem_fujona";
 import { Cena, P, ate, fere, imita, olha, roda, solta, vai, vivo } from "./sim_moldes";
 import { palco, wait } from "./sim_poderes_shadar";
 
@@ -106,6 +108,59 @@ async function escondido(c: Cena) {
 const COZINHA: { d: number; w: number }[] = [{ d: 4, w: -3 }, { d: 6, w: 3 }, { d: 7, w: -3 }, { d: 4, w: 3 }, { d: 6, w: 0 }];
 
 const RESOLVE: Record<string, (c: Cena) => Promise<void>> = {
+  async nuvem_estimacao(c) {
+    const chega = async (dz = 1.2) => {
+      await ate(() => !vivo(c) || !c.t.m.voo?.length, 600);
+      const n: Entity = c.t.m.nuvem;
+      const base = paradaDe(c.t, Math.floor(c.t.n));
+      await vai(c, { x: n.location.x + dz, y: base.y, z: n.location.z }, { x: n.location.x + dz + 6, y: base.y + 1.6, z: n.location.z });
+    };
+    // em pé: banho, sem progresso
+    await chega();
+    await wait(40);
+    c.check("nuvem: em pé só rende banho", c.t.n === 0 && c.t.m.banhos > 0, `${c.t.n}/${c.t.m.banhos}`);
+    let correu = false;
+    for (let i = 0; i < 12 && vivo(c); i++) {
+      const parada = Math.floor(c.t.n);
+      await chega(parada === 4 ? 0.3 : 1.2);
+      await wait(40);
+      if (!vivo(c)) break;
+      if (parada === 1 && !correu) {
+        correu = true;
+        // passadas largas para lá e para cá, perto dela
+        const n: Entity = c.t.m.nuvem,
+          y = paradaDe(c.t, parada).y;
+        for (let k = 0; k < 12 && c.t.n > 0; k++) await vai(c, { x: n.location.x + (k % 2 ? 1.2 : 2.7), y, z: n.location.z });
+        await ate(() => !c.t.m.voo?.length, 600);
+        c.check("nuvem: correr assusta e volta uma parada", c.t.n === 0, `${c.t.n}`);
+        continue;
+      }
+      if (parada === 3) for (let k = 0; k < 3; k++) await abaixa(c);
+      else if (parada < 3) c.p.isSneaking = true;
+      await ate(() => !vivo(c) || c.t.n > parada, 300);
+      c.p.isSneaking = false;
+    }
+  },
+  async constelacao(c) {
+    let errou = false;
+    for (let i = 0; i < 30 && vivo(c); i++) {
+      await ate(() => !vivo(c) || (c.t.m.r === rodadaDe(c.t.n) && !!c.t.m.ordem && system.currentTick >= (c.t.m.pausa ?? 0)), 200);
+      if (!vivo(c)) break;
+      const r = rodadaDe(c.t.n),
+        presas = c.t.n - INICIOS[r],
+        ordem: number[] = c.t.m.ordem;
+      let i2 = ordem[presas % ordem.length];
+      const erra = !errou && presas === 1;
+      if (erra) i2 = ordem[(presas + 1) % ordem.length];
+      await vai(c, P(c, 0, 0), estrela(c.t, r, i2));
+      const antes = c.t.n;
+      await solta(c);
+      if (erra) {
+        errou = true;
+        c.check("estrelas: fora de ordem volta um trecho", c.t.n === antes - 1, `${antes} -> ${c.t.n}`);
+      }
+    }
+  },
   fio_destino: (c) => persegue(c, [[7, 0], [9, 7], [2, 8], [0, -7]]),
   farol: (c) => persegue(c, [[6, 0], [10, -5], [4, -8], [9, 5], [2, 7]]),
   async olho_distante(c) {
@@ -381,6 +436,7 @@ const GRUPOS: [string, number, () => string[]][] = [
   ["licoes3", 21200, () => [...porDestino("coven"), ...porDestino("vila_shadar"), ...porDestino("vila_feerico"), ...porDestino("vila_ventano")].filter((id) => RESOLVE[id])],
   ["licoes4", 21800, () => porDestino("guarda").slice(0, 7)],
   ["licoes5", 22800, () => porDestino("guarda").slice(7)],
+  ["licoes7", 23400, () => ["nuvem_estimacao", "constelacao"]],
 ];
 
 /** quem oferece: cada conversa com a chave desligada e ligada */

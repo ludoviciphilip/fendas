@@ -54,6 +54,8 @@ import "./classes/curtas";
 import "./classes/luvas";
 import "./magia/fatuo";
 import "./magia/sapo";
+import "./magia/nuvem";
+import "./magia/constelacao";
 import "./magia/elementos"; // antes de ui/menu: a loja lê os nomes ao carregar
 import "./magia/bardo_cancoes";
 import "./magia/luz_sombra";

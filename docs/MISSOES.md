@@ -98,6 +98,12 @@ Configuração e falas em `quests/moldes/licoes_casas.ts`; quem oferece, em `que
 - Testes: `fendas:simlicoes1` a `simlicoes6`; no jogo, `/fendas:teste`, "Lições (conquistar)".
 - Para ligar a chave: mudar `CONQUISTA.ligada` em `build/fontes.ts`, depois que lojas, baús e chefes das outras frentes estiverem conferidos no servidor.
 
+## Nuvem fujona e estrelas soltas (Academia)
+
+- `moldes/nuvem_fujona.ts` (molde `seguir`): cinco paradas, cada uma com um jeito de chegar; correr volta uma. Na Academia o percurso é fixo (`PERNAS`, conferido nas peças, sem porta), a partir do ponto `nuvem`; fora dela, um campo aberto.
+- `moldes/ceu_solto.ts` (molde `decifrar`): três, quatro e cinco estrelas em partículas; `semDesenho` (`magia/constelacao.ts`) faz o lançamento só escolher a estrela.
+- Sims: `fendas:simlicoes7` (as duas) e `fendas:simensino` (montam no lugar marcado do prédio).
+
 ## Arquivos de cada frente
 
 | Frente | Arquivos |

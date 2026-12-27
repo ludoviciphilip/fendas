@@ -10,8 +10,8 @@ export const TIPO_SERVO = "fendas:servo_ossos";
 export const TIPOS_FAMILIAR = ["fendas:fam_lobo", "fendas:fam_lume", "fendas:fam_vigia", "fendas:fam_gralha"] as const;
 /** golem da Rainha da Lua (magia/rainha_lua.ts): entra na limpeza como os demais */
 export const TIPO_GOLEM = "fendas:golem_lua";
-/** o Sapo do Brejo (magia/sapo.ts) */
-const NOSSOS: readonly string[] = [TIPO_SERVO, TIPO_GOLEM, "fendas:sapo_brejo", ...TIPOS_FAMILIAR];
+/** o Sapo do Brejo (magia/sapo.ts) e a Nuvem (magia/nuvem.ts) */
+const NOSSOS: readonly string[] = [TIPO_SERVO, TIPO_GOLEM, "fendas:sapo_brejo", "fendas:nuvem_estimacao", ...TIPOS_FAMILIAR];
 /** a névoa de chefe já poupa quem tem esta marca */
 export const MARCA = "fendas_familiar";
 

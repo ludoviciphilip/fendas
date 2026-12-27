@@ -37,7 +37,7 @@ function deAntes(id: string): string | undefined {
 }
 const precoDeAntes = (id: string) => (id === "veu_aprendiz" ? 8 : 15 + Math.max(0, Math.max(0, ...Object.values(SKILLS[id].req)) - 8) * 2);
 /** contagens de hoje */
-const HOJE = { suprema: 5, mercador: 19, milagre: 12, academia: 44 };
+const HOJE = { suprema: 5, mercador: 19, milagre: 12, academia: 46 };
 
 export function simFontes() {
   let fails = 0;
@@ -62,6 +62,10 @@ export function simFontes() {
     const oferecem = ["academia", "prova_final", "observatorio", "abadia", "casa_torta", "casa_toco", "palafita", "alquimista", "circulo_druida", "coven", "vila_shadar", "vila_feerico", "vila_ventano", "guarda"];
     const orfas = [...MISSOES.keys()].filter((id) => !oferecem.includes(FONTE[id]?.destino));
     check("toda missão tem quem a ofereça", !orfas.length, `${orfas.length}`);
+    // sem missão, só o que tem lugar próprio: loja, baú ou chefe
+    const lugares = ["mercador", "acampamento", "forte", "castelo", "masmorra", "torre", "ala_ruinas", "coven"];
+    const semFonte = skills.filter((id) => !MISSOES.has(id) && !lugares.includes(FONTE[id]?.destino) && !FONTE[id]?.destino.startsWith("chefe_"));
+    check("toda habilidade tem missão ou lugar", !semFonte.length, `${semFonte.length}`);
     for (const M of MISSOES.values()) check(`missão pronta bate com o registro: ${M.id}`, FONTE[M.id]?.molde === M.molde.id);
 
     for (const [origem, tres] of Object.entries(BASICO)) {
