@@ -116,6 +116,57 @@ ou esquivar) e ela recupera 12%.
 **Prêmio, por pessoa e por vitória:** uma Brasa das Três, Penas, diamantes, esmeraldas, experiência e, na primeira vez, o que o
 registro (`build/fontes.ts`) reserva a elas.
 
+## O Experimento (0.15.43; `fendas:simexperimento`, `simexpgolpes`)
+Código: `boss/experimento.ts` (luta), `boss/experimento_golpes.ts` (golpes), `world/laboratorio_dados.ts` (marcos da arena,
+**provisórios**: trocar pelos do `_marcos.json` da estrutura), `scripts/gen_experimento.py` (entidade, material e visual
+provisório, que cede a `art/blockbench/experimento.bbmodel`; `scripts/experimento_rp.py` é opcional). A estrutura ainda não
+está ligada ao mundo: testa-se por `/fendas:teste`, em chão plano.
+
+**Começo:** a alavanca da arena (no teste, o botão puxa). O tanque grande quebra e ele se ergue por 2,4 s, sem levar golpe.
+Arena 31 x 31 trancada pela névoa. Sem ninguém de pé por 10 s, ou 3 min sem ninguém se ferir, a luta se desfaz e a próxima
+tentativa é na hora, com vida cheia. Depois de um reinício o que sobrou é varrido. Nenhum bloco muda.
+
+**Elementos:** acorda no fogo; a primeira volta é fogo, gelo, raio; depois sorteia, sem repetir o atual. Cada um dura 35 s
+ou até perder 18% da vida. **Troca:** manca até a poça e bebe 5 s. Cada golpe atrasa um pouco; tirar 7% da vida nesse tempo
+(por trás, nas mangueiras, vale o triplo) ou quebrar a postura estraga a troca: cansa 4 s e tenta de novo 15 s depois.
+
+| Estado | Sofre mais com (+40%) | Resiste a | Cenário (quem só tem arma) |
+|---|---|---|---|
+| Fogo | gelo | fogo | levá-lo ao cristal de gelo |
+| Gelo | fogo (também gasta a casca depressa) | gelo | levá-lo ao cristal de fogo |
+| Raio | arcano e flechas | tempestade | levá-lo ao cristal de raio |
+| Mistura | | | |
+
+O cristal tira 6% da vida, cansa por 4 s e recarrega em 30 s.
+
+**Fases:** aos 60% um vidro racha (nenhum golpe pula o limite); daí em diante a figura às vezes trava o corpo antes de um
+golpe (brecha) e às vezes o corpo emenda outro sem descanso. Aos 25% tudo se mistura: golpes dos três, quase sem pausa,
+sofre 20% a mais, gasta a própria vida (até 8%) e trava a cada três golpes.
+
+**Vida:** 340 para uma pessoa, couraça de elite; cada pessoa a mais soma 70% de vida e 50% de postura (2: 578; 3: 816;
+4: 1054; 5: 1292; 6: 1530).
+
+Dano da tabela antes da faixa elite; com ferro completo no Difícil a conta dá uns 0,8 disto (estimativa; teto 16 = 13).
+
+| Elemento | Golpe | Aviso | Dano | Saída |
+|---|---|---|---|---|
+| Todos menos raio e mistura | Mangueiras em arco | 1,2 s | 10 | Costas, recuar, esquivar |
+| Todos | Pisada | 1,0 s | 11 | Sair de perto |
+| Fogo | Jato do tanque inclinado, deixa chão aceso | 1,2 s | 8, depois 2 por segundo | Lado, cobertura, esquivar |
+| Fogo | Avanço com rastro | 1,2 s | 12 | Lado, esquivar |
+| Fogo | Salto na marca | 1,5 s | 14 | Sair da marca |
+| Gelo | Cinco lascas em leque, deixam lento | 1,4 s | 9 | O vão entre elas, cobertura |
+| Gelo | Espinhos em linha, ficam e atrasam | 1,4 s | 12 | Lado, esquivar |
+| Gelo | Casca: sofre um quarto até gastar 7% da vida | 1,5 s | | Bater até quebrar; fogo ajuda |
+| Raio | Descarga, salta entre quem está a 4 blocos (e alcança quem voa) | 1,3 s | 10 | Sair do ponto, separar, esquivar |
+| Raio | Três marcas em ritmo, uma a cada 0,8 s | 1,2 s | 7 cada | Andar no ritmo |
+| Raio | Investida | 1,0 s | 11 | Lado, esquivar |
+
+Sozinho há um só efeito no chão por vez; em grupo, até três.
+
+**Prêmio, por pessoa e por vitória:** um Caco que Muda de Cor (material, ainda sem uso), Penas, diamantes, esmeraldas,
+experiência e o que o registro (`build/fontes.ts`) reserva a ele.
+
 ## Próximos (aprovados pelo Luis em 2026-12-23: "Li e adorei TUDO!!!")
 | Chefe | Ideia central | Fase que muda tudo |
 |---|---|---|
