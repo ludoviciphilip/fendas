@@ -61,6 +61,11 @@ export const AFINIDADES: Record<string, Afin> = {
   // magos do mundo
   mago_brasa: a(["gelo"], ["fogo"]),
   mago_geada: a(["fogo"], ["gelo"]),
+  // as Três Irmãs
+  irma_hag: a(["sagrado"], ["trevas"]),
+  irma_hag_brejo: a(["sagrado"], ["trevas"]),
+  irma_triste: a(["sagrado"], ["trevas"]),
+  irma_majestosa: a(["sagrado"], ["trevas"]),
   // chefe que muda de elemento: a fraqueza muda junto (chaveDe)
   experimento_vazio: a([], []),
   experimento_fogo: a(["gelo"], ["fogo"]),
