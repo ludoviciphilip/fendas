@@ -336,9 +336,10 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.32 | Iluminação das outras estruturas, como na Abadia: a Academia primeiro e com mais cuidado, depois as demais |
 | 0.15.33 | Ajustes do teste do Luis: artefato em 1ª pessoa, vida inicial por origem (mágicas com 18), dourado da estufa |
 | 0.15.34 | Barreira inicial das origens mágicas, com vida entre 14 e 18 (ver "Barreira inicial") |
-| 0.15.35 | Casa alquímica, laboratório em ruínas e círculo druida |
-| 0.15.36 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
-| 0.15.37 | Grimório, fases da lua e lugares de poder |
+| 0.15.35 | Clériga Corrompida: fases 1 e 2 mais difíceis; legendas de todos os chefes sem entregar a luta |
+| 0.15.36 | Casa alquímica, laboratório em ruínas e círculo druida |
+| 0.15.37 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
+| 0.15.38 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
 
