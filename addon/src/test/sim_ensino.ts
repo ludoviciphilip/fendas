@@ -73,7 +73,12 @@ export async function confereEnsinoLigado(p: Player, casa: CasaDeLicao, ids: num
     for (const x of l) {
       const res = pedeLicao(p, casa, x.id);
       if (res !== "ok") naoMontou.push(`${x.id}: ${res}`);
-      else log("[lição]", x.id, missaoDe(p)!.lugar);
+      else {
+        log("[lição]", x.id, missaoDe(p)!.lugar);
+        // estas duas têm lugar marcado no prédio: cair no plano B é erro
+        const marcado = ({ nuvem_estimacao: ":nuvem", constelacao: ":ceu" } as Record<string, string>)[x.id];
+        if (marcado) check(`${x.id}: monta no lugar marcado da Academia`, missaoDe(p)!.lugar.endsWith(marcado), missaoDe(p)!.lugar);
+      }
       await wait(10);
       desistir(p);
       await wait(4);
@@ -353,7 +358,7 @@ async function run() {
       check("Diário: Academia só com direção e distância", !!linha && !/X |Z /.test(linha) && /ao /.test(linha), linha);
       // ---- chave ligada ----
       await poe(p);
-      await confereEnsinoLigado(p, { onde: "academia", key: s.key, no: (a) => pontoNoMundo(c, a) }, 16, check);
+      await confereEnsinoLigado(p, { onde: "academia", key: s.key, no: (a) => pontoNoMundo(c, a) }, 18, check);
       for (const e of dim.getEntities({ tags: [TAG_ACADEMIA], location: c, maxDistance: 100 })) e.remove();
     });
     clearForceSites();
