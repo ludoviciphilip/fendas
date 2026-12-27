@@ -48,6 +48,9 @@ export const CONSTELA = {
   piso: 0.6,
   descanso: 200,
   queda: 0.6,
+  /** quanto além da linha ainda vale: para quem nunca foi pego e para quem já levou uma onda deste desenho */
+  beira: 0.5,
+  preso: 1.5,
   /** o baque das estrelas cadentes, sempre para o miolo do desenho */
   baque: 0.35,
   raioQueda: 2.5,
@@ -71,14 +74,14 @@ const plano = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
 // ---------------- geometria (no plano do chão) ----------------
 const lado = (a: Vector3, b: Vector3, q: Vector3) => (b.x - a.x) * (q.z - a.z) - (q.x - a.x) * (b.z - a.z);
 /** número de voltas diferente de zero: num desenho cruzado vale tudo o que o contorno de fora cerca */
-export function dentro(v: Vector3[], q: Vector3): boolean {
+export function dentro(v: Vector3[], q: Vector3, folga = CONSTELA.beira): boolean {
   let voltas = 0;
   for (let i = 0; i < v.length; i++) {
     const a = v[i], b = v[(i + 1) % v.length];
     const dx = b.x - a.x, dz = b.z - a.z;
-    // a beirada conta: meio bloco de folga
+    // a beirada conta
     const k = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-    if (Math.hypot(q.x - a.x - dx * k, q.z - a.z - dz * k) <= 0.5) return true;
+    if (Math.hypot(q.x - a.x - dx * k, q.z - a.z - dz * k) <= folga) return true;
     if (a.z <= q.z) {
       if (b.z > q.z && lado(a, b, q) > 0) voltas++;
     } else if (b.z <= q.z && lado(a, b, q) < 0) voltas--;
@@ -208,8 +211,12 @@ function mostra() {
 }
 
 // ---------------- fechar ----------------
-/** o tranco de cada golpe jogaria o alvo para fora do desenho, e a onda seguinte não o pegaria */
-const firma = (e: Entity) => void system.run(() => alive(e) && e.clearVelocity());
+/** segura o tranco do golpe na hora e no tick seguinte; o que ainda passar, a folga das ondas cobre */
+const firma = (e: Entity) => {
+  const para = () => void (alive(e) && e.clearVelocity());
+  para();
+  system.run(para);
+};
 /** depois de parado o tranco do jogo, um empurrão curto para o miolo; quem é forte nem se mexe */
 function baque(e: Entity, centro: Vector3) {
   firma(e);
@@ -244,6 +251,7 @@ function fecha(p: Player, s: Desenho, poder: number): boolean {
     for (const q of v) brilho(dim, q, 0.4, 0.5, FOGO);
     for (let i = 0; i < n; i++) linha(dim, v[i], v[(i + 1) % n], FOGO, 0.7, 0.1, 0.45);
   };
+  const marcados = new Set<string>();
   const onda = () => {
     acende();
     // brasas baixas espalhadas por dentro: poucas, para não esconder ninguém
@@ -255,7 +263,8 @@ function fecha(p: Player, s: Desenho, poder: number): boolean {
     }
     sound(dim, "mob.blaze.shoot", centro, 0.45, 1.5);
     for (const e of enemiesNear(dim, centro, alcance, p))
-      if (e.location.y >= baixo && e.location.y <= alto && dentro(v, e.location)) {
+      if (e.location.y >= baixo && e.location.y <= alto && dentro(v, e.location, marcados.has(e.id) ? CONSTELA.preso : CONSTELA.beira)) {
+        marcados.add(e.id);
         toca(p, e, { dominio: "arcano", dano, miudo: true }, centro);
         firma(e);
       }

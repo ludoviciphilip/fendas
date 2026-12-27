@@ -102,6 +102,8 @@ async function run() {
       check("cruzado vale pelo contorno de fora", dentro(cruz, { x: 0.7, y: 0, z: 2 }) && dentro(cruz, { x: 3.3, y: 0, z: 2 }) && !dentro(cruz, { x: 2, y: 0, z: 0.4 }) && areaDe(cruz) === 16, `${areaDe(cruz)}`);
       const penta: P[] = [0, 2, 4, 1, 3].map((k) => [Math.sin((k * 2 * Math.PI) / 5) * 5, Math.cos((k * 2 * Math.PI) / 5) * 5]);
       check("estrela cruzada de cinco: o miolo conta", dentro(v(penta), { x: 0, y: 0, z: 0 }));
+      const tri = v([[0, 0], [6, 0], [3, 6]]), rente = { x: 3, y: 0, z: -1.2 };
+      check("folga maior só para quem já foi pego", !dentro(tri, rente) && dentro(tri, rente, CONSTELA.preso) && !dentro(tri, { x: 3, y: 0, z: -1.8 }, CONSTELA.preso));
       check("figuras reconhecidas", !!figura(v(penta)) && !!figura(v([[0, 0], [6, 0], [3, 5.2]])) && !!figura(v([[0, 0], [3, 4], [0, 8], [-3, 4]])) && !figura(v([[0, 0], [9, 0], [1, 3]])) && !figura(cruz));
 
       // ---- três estrelas ----
@@ -131,7 +133,7 @@ async function run() {
       check("quem está fora não", de(fora).length === 0 && de(p).length === 0, `${resumo(fora)} dono ${resumo(p as unknown as Entity)}`);
       check("vida coerente", Math.abs(h0 - T.vida(em) - soma(em)) < 0.6, `${h0} - ${T.vida(em)} x ${soma(em)}`);
       const tres = real(em), andou3 = para();
-      check("as ondas não empurram", andou3 < 0.5, `andou ${andou3.toFixed(2)}`);
+      check("leva todas as ondas", de(em).length === 3, `${resumo(em)} andou ${andou3.toFixed(2)}`);
 
       // ---- seis estrelas: mais forte, e não passa de seis ----
       await limpa();
@@ -144,7 +146,7 @@ async function run() {
       const para6 = segue(em6);
       await fecha(SEIS);
       const andou6 = para6(), seis = real(em6);
-      check("mais estrelas, mais forte", de(em6).length === 3 && andou6 < 0.5 && seis > tres * 1.15, `3 estrelas ${tres.toFixed(1)}, 6 estrelas ${seis.toFixed(1)}, andou ${andou6.toFixed(2)}`);
+      check("mais estrelas, mais forte", de(em6).length === 3 && seis > tres * 1.15, `3 estrelas ${tres.toFixed(1)}, 6 estrelas ${seis.toFixed(1)}, andou ${andou6.toFixed(2)}`);
       log(`[simconstelacao] dano real por alvo sem couraça: 3 estrelas ${tres.toFixed(1)}, 6 estrelas ${seis.toFixed(1)}`);
 
       // ---- os mesmos desenhos contra couraça de lendário ----
@@ -170,7 +172,15 @@ async function run() {
       const paraB = segue(beira);
       await fecha(TRI);
       const andouB = paraB();
-      check("na beirada leva as três ondas", de(beira).length === 3 && andouB < 0.5, `${resumo(beira)} andou ${andouB.toFixed(2)}`);
+      check("na beirada leva todas as ondas", de(beira).length === 3, `${resumo(beira)} andou ${andouB.toFixed(2)}`);
+
+      // ---- quem nunca foi pego não ganha a folga maior ----
+      await limpa();
+      await desenha(TRI);
+      const rentinho = await T.alvo(0, 1.8);
+      golpes.clear();
+      await fecha(TRI);
+      check("um bloco fora da linha não é pego", de(rentinho).length === 0, resumo(rentinho));
 
       // ---- mirando na própria estrela, do jeito do controle ----
       await limpa();
