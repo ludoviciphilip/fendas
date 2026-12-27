@@ -5,7 +5,8 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 
 ## Sapo do Brejo (0.15.36; `scriptevent fendas:simsapo` antes)
 No mundo de teste: `/fendas:magias brejo` (desfaz com `/fendas:magias volta`), em sobrevivência, com cajado ou selo na mão.
-O sapo ainda está com um corpo provisório (um lobo grande): o modelo vem depois.
+O modelo definitivo já está no add-on (o lobo provisório saiu).
+- [ ] O corpo parece o do desenho? A língua chega no alvo, o brilho se lê de dia e à noite, e de boca cheia dá para ver alguém espremido lá dentro?
 - [ ] O ritmo é engraçado? Dá para acompanhar: olha, língua, engole, incha, cospe? Alguma pausa sobra ou falta?
 - [ ] Os sons de sapo se ouvem e combinam?
 - [ ] Engolido: o inimigo some de verdade, ou fica aparecendo arma, armadura ou pedaço dele na boca?
