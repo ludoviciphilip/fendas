@@ -121,7 +121,7 @@ def queixo():
                 return hexc(BOCA[0])
             return hexc(BOCA[2 if abs(u - (W - 1) / 2) < W * .22 else 1])
         if f in ("north", "east", "west") and v == 0:
-            return hexc(BOCA[1])
+            return hexc(CLARO[3])
         return base(f, u, v, W, H)
     return p
 
@@ -137,8 +137,6 @@ def focinho():
         if f in ("north", "east", "west"):
             if v == H - 1:
                 return hexc(BOCA[0])
-            if v == H - 2:
-                return hexc(BOCA[2])
         if f == "north" and v == 1 and (W * .36 <= u < W * .36 + 2 or W * .6 <= u < W * .6 + 2):
             return hexc(PELE[0])  # narinas
         return base(f, u, v, W, H)
@@ -230,16 +228,21 @@ def papo_frente(f, u, v, W, H):
 
 
 def aceso(anel):
-    """bolha do papo cheio: cada degrau para fora é mais claro."""
-    paleta = (("7ec46c", "96da7e", "a8ea88"), ("a8ea88", "bef692", "ccfc9a"), ("ccfc9a", "e0ffac", "f6ffd8"))[anel]
-
+    """bolha do papo cheio: o anel de fora leva sombra (dá o volume), o miolo acende."""
     def p(f, u, v, W, H):
+        borda = W > 3 and H > 3 and (u in (0, W - 1) or v in (0, H - 1))
+        if anel == 0:
+            if f == "up" or v == 0:
+                return hexc(CLARO[3])
+            return hexc(CLARO[1] if borda or f == "down" else CLARO[2])
         if f != "north":
-            return lit(hexc(paleta[0]))
-        if W > 3 and H > 3 and (u in (0, W - 1) and v in (0, H - 1)):
-            return lit(hexc(paleta[0]))
+            return lit(hexc("8fcf7a" if anel == 1 else "bdf08c"))
+        if borda:
+            return lit(hexc("9ede88" if anel == 1 else "cbfa9c"))
         d = redondo(u, v, W, H)
-        return lit(hexc(paleta[2 if d < .4 else 1 if d < .8 else 0]))
+        if anel == 1:
+            return lit(hexc("c8fa98" if d < .55 else "b4ee8c"))
+        return lit(hexc("fbffe2" if d < .35 else "eaffb8" if d < .65 else "dcffa4"))
     return p
 
 
@@ -342,6 +345,7 @@ def montado():
     # ---------------- cabeça de cima: focinho largo, torres dos olhos
     b("head", "focinho", (-7.3, 9.1, -10.0), (7.3, 11.6, -2.0), focinho())
     b("head", "testa", (-5.6, 11.4, -8.2), (5.6, 12.2, -1.8), pele(11))
+    b("head", "nuca", (-6.2, 11.3, -6.4), (6.2, 13.2, -1.6), pele(17))
     b("head", "nariz", (-2.2, 11.4, -9.8), (2.2, 12.0, -8.0), pele(12, pinta=False))
     for s, n in ((1, "r"), (-1, "l")):
         x0, x1 = sorted((s * 2.3, s * 7.4))
@@ -351,7 +355,7 @@ def montado():
         x0, x1 = sorted((s * 2.15, s * 7.55))
         b("palp_" + n, "palpebra_" + n, (x0, 13.4, -10.95), (x1, 14.9, -10.1), palpebra)
         x0, x1 = sorted((s * 6.1, s * 7.55))
-        b("head", "canto_" + n, (x0, 8.2, -10.15), (x1, 9.35, -8.6), chato(BOCA[1]))
+        b("head", "canto_" + n, (x0, 7.9, -10.15), (x1, 9.2, -8.6), chato(BOCA[0]))
         x0, x1 = sorted((s * 6.9, s * 7.9))
         b("head", "bochecha_alta_" + n, (x0, 9.6, -7.6), (x1, 11.2, -2.6), pele(15 + s, brilho=False))
 
@@ -370,10 +374,12 @@ def montado():
         b("papo", "papo_lado_" + n, (x0, 1.8, -9.4), (x1, 6.0, -4.0), claro(6))
         x0, x1 = sorted((s * 4.4, s * 6.6))
         b("boch_" + n, "bochecha_" + n, (x0, 3.6, -8.2), (x1, 6.9, -3.2), bochecha)
-    b("aceso", "aceso", (-5.0, 1.0, -11.5), (5.0, 6.6, -10.6), aceso(0))
-    b("aceso", "aceso_meio", (-4.0, .7, -12.1), (4.0, 7.0, -11.3), aceso(1))
-    b("aceso", "aceso_bico", (-2.7, 1.8, -12.7), (2.7, 5.8, -11.9), aceso(2))
-    b("calombo", "calombo", (-1.4, 2.5, -13.2), (1.4, 4.9, -12.2), calombo)
+    b("aceso", "aceso", (-6.4, 2.0, -11.0), (6.4, 5.6, -5.0), aceso(0))
+    b("aceso", "aceso_alto", (-5.4, 1.2, -12.0), (5.4, 6.6, -6.0), aceso(0))
+    b("aceso", "aceso_meio", (-4.2, .7, -13.0), (4.2, 7.1, -11.6), aceso(1))
+    b("aceso", "aceso_bico", (-2.8, 1.7, -14.0), (2.8, 6.0, -12.8), aceso(2))
+    b("calombo", "calombo", (-1.3, 2.7, -14.6), (1.3, 4.9, -13.7), calombo)
+    b("calombo", "calombo_pe", (.6, 1.8, -14.4), (2.4, 3.4, -13.6), calombo)
 
     # ---------------- verrugas (grandes com tampa, pequenas soltas)
     def grande(bone, nome, c, t, eixo, sai):
@@ -392,19 +398,19 @@ def montado():
         frm[eixo], to[eixo] = a, z
         m.box(bone, nome, frm, to, verruga())
 
-    grande("body", "v_topo_a", (2.4, 14.2, .4), 3.4, 1, 1)
+    grande("body", "v_topo_a", (2.4, 14.2, .4), 3.6, 1, 1)
     grande("body", "v_topo_b", (-4.5, 13.0, 3.6), 3.0, 1, 1)
-    grande("body", "v_costas", (-1.6, 8.6, 10.2), 3.0, 2, 1)
-    grande("body", "v_costas_alta", (3.6, 10.2, 8.8), 2.6, 2, 1)
-    grande("body", "v_lado_r", (8.2, 8.4, 1.0), 3.0, 0, 1)
-    grande("body", "v_lado_l", (-8.2, 8.6, 2.6), 3.0, 0, -1)
+    grande("body", "v_costas", (-1.6, 8.2, 10.2), 3.6, 2, 1)
+    grande("body", "v_costas_alta", (3.4, 10.2, 8.8), 3.0, 2, 1)
+    grande("body", "v_lado_r", (8.2, 9.0, 1.2), 3.6, 0, 1)
+    grande("body", "v_lado_l", (-8.2, 9.2, 2.4), 3.6, 0, -1)
     pequena("body", "v_topo_c", (-2.8, 14.2, -.2), 1.7, 1, 1)
     pequena("body", "v_topo_d", (.6, 14.2, 3.0), 1.4, 1, 1)
     pequena("head", "v_topo_e", (-1.0, 12.2, -5.6), 1.5, 1, 1)
-    pequena("body", "v_r1", (8.2, 6.6, 3.8), 1.6, 0, 1)
+    pequena("body", "v_r1", (8.2, 7.4, 4.4), 2.0, 0, 1)
     pequena("body", "v_r2", (8.2, 9.0, 4.4), 1.3, 0, 1)
-    pequena("body", "v_r3", (7.3, 10.2, -.8), 1.5, 0, 1)
-    pequena("body", "v_l1", (-8.2, 6.4, -.2), 1.6, 0, -1)
+    pequena("body", "v_r3", (7.3, 10.6, -1.0), 2.0, 0, 1)
+    pequena("body", "v_l1", (-8.2, 7.4, -.6), 2.0, 0, -1)
     pequena("body", "v_l2", (-8.2, 9.0, -.4), 1.3, 0, -1)
     pequena("body", "v_l3", (-7.3, 10.4, 5.0), 1.6, 0, -1)
     pequena("body", "v_s1", (.6, 4.8, 10.2), 1.5, 2, 1)
@@ -423,7 +429,7 @@ def montado():
             m.seg(lo, lo, j, c, 3.0 if tras else 2.7, 3.4 if tras else 2.8, pele(22 + tras, brilho=False, tom=1), ext=.5)
             m.cbox(lo, f"{pre}junta_{n}", j, (3.5, 3.0, 3.4) if tras else (3.0, 2.6, 3.0), pele(24, pinta=False, tom=1))
             if tras:  # a massa da coxa, saindo da anca
-                m.cbox(up, f"anca_{n}", [a[0] + s * .9, a[1] - .2, a[2] - .9], (3.6, 5.2, 5.4), pele(27, barriga=1, tom=1))
+                m.cbox(up, f"anca_{n}", [a[0] + s * .9, a[1] - .2, a[2] - .9], (4.0, 6.0, 6.4), pele(27, barriga=1, tom=1))
             x, z = c[0], c[2]
             fundo = 2.6 if tras else 1.0
             m.box(pe, f"{pre}palma_{n}", (x - 1.7, 0, z - (3.4 if tras else 1.4)), (x + 1.7, 1.5, z + (1.0 if tras else 1.2)), pele(26, pinta=False))
@@ -434,8 +440,8 @@ def montado():
 
     # ---------------- língua (1 bloco de comprimento: a escala z é o número de blocos) e ponta grossa
     y, z = BOCA_P[1], BOCA_P[2]
-    m.box("lingua", "lingua", (-1.7, y - .9, z - 16), (1.7, y + .7, z), lingua)
-    m.cbox("lingua_ponta", "lingua_bola", (0, y, z - 2.0), (5.0, 3.6, 4.2), ponta)
+    m.box("lingua", "lingua", (-1.9, y - 1.2, z - 16), (1.9, y + .9, z), lingua)
+    m.cbox("lingua_ponta", "lingua_bola", (0, y, z - 2.0), (5.6, 4.2, 4.4), ponta)
 
     # ---------------- cusparada
     for i, (x, yy, zz, t) in enumerate(((0, 8.0, -12.2, 2.4), (1.8, 8.9, -14.6, 1.6), (-2.2, 7.4, -15.0, 1.8), (.6, 6.3, -17.4, 1.3),
@@ -479,7 +485,8 @@ def pose_de(m, q, prev, chao=True):
             "head": {"r": [q["cab"], 0, q["cabz"]]}, "jaw": {"r": [q["qx"], 0, 0]},
             "papo": {"s": [q["papo"], q["papo"], q["papo"]]},
             "palp_r": {"s": [1, 1 + 1.6 * q["pr"], 1]}, "palp_l": {"s": [1, 1 + 1.6 * q["pl"], 1]},
-            "boch_r": {"s": [q["boch"]] * 3}, "boch_l": {"s": [q["boch"]] * 3}}
+            "boch_r": {"s": [q["boch"]] * 3, "p": [max(0, q["boch"] - 1) * 2.2, 0, 0]},
+            "boch_l": {"s": [q["boch"]] * 3, "p": [-max(0, q["boch"] - 1) * 2.2, 0, 0]}}
     if chao:  # o papo e a barriga não entram no chão: o tronco sobe o que faltar
         baixo = K.low_of(m, pose, lambda c: c["name"] in ("papo", "papo_frente", "papo_fundo", "barriga", "barriga_tras")) - q["rooty"]
         if baixo < .1:
@@ -544,8 +551,8 @@ def clipes(m):
         return q
 
     def surge(t):
-        q = trilha(t, ((0, {"rooty": -19, "rx": 28, "sy": 1.2, "sx": .88, "sz": .88, "fz": 2, "tz": 3}),
-                       (.1, {"rooty": -12}, "in"),
+        q = trilha(t, ((0, {"rooty": -31, "rx": 28, "sy": 1.2, "sx": .88, "sz": .88, "fz": 2, "tz": 3}),
+                       (.1, {"rooty": -19}, "in"),
                        (.28, {"rooty": 6.0, "rx": 16, "sy": 1.22, "sx": .9, "sz": .92, "fy": 1.5, "fz": -1.5, "fp": 25,
                               "ty": -3.0, "tz": 4.5, "tp": -55, "qx": -16, "cab": 10, "pr": 0, "pl": 0}, "out"),
                        (.44, {"rooty": 0, "rx": 0, "sy": .72, "sx": 1.18, "sz": 1.12, "by": -1.2, "fy": 0, "fz": -.6, "fp": 0,
@@ -630,8 +637,8 @@ def clipes(m):
                        (.34, {"rooty": 7.0, "rx": 2, "sy": 1.16, "sx": .92, "sz": .95, "by": 0, "pl": 1, "fy": 1.0, "ty": -2.0, "tz": 3.0, "tp": -40}, "out"),
                        # mergulha de cabeça
                        (.48, {"rooty": 3.0, "rx": -40, "sz": 1.12, "sy": 1.05, "fz": 3.0, "fy": 3.0, "ty": 2.0, "tz": 4.0, "tp": -70}),
-                       (.62, {"rooty": -9.0, "rx": -62}, "in"),
-                       (.8, {"rooty": -26.0, "rx": -70, "sx": .8, "sz": .9})))
+                       (.62, {"rooty": -15.0, "rx": -62}, "in"),
+                       (.8, {"rooty": -40.0, "rx": -70, "sx": .8, "sz": .9})))
         return q
 
     cozinha("idle", idle)
