@@ -700,6 +700,7 @@ def palafita():
         prateleira(c, x0 + 1, y, z, coisa)
     cama(c, x0 + 1, y, 21)
     c.set(13, y, 22, "barrel", facing_direction=1, open_bit=False)
+    c.lanterna(13, y + 1, 22, pendurada=False)   # a pendurada em (12, 21) se solta no jogo
     mesa(c, x1 - 1, y, 15)
     c.set(x1 - 1, y + 2, 15, "candle", candles=2, lit=True)
     c.set(17, y, 22, "composter")

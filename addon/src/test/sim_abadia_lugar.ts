@@ -12,9 +12,11 @@ const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r()
 const REGIOES = 12;
 const ETAPAS = ["plano", "aceitável"];
 
-async function run(tipo: string, nome: string) {
+/** parte: uma de várias medições; só a última linha do conjunto leva a marca que encerra o teste */
+async function run(tipo: string, nome: string, parte = false): Promise<boolean> {
   const marca = `[sim${nome}]`;
-  log(`===== SIM (${nome}) =====`);
+  const risco = parte ? "-----" : "=====";
+  log(`${risco} SIM (${nome}) ${risco}`);
   const dim = world.getDimension("overworld");
   const def = tipoDeEstrutura(tipo)!;
   const r = (def.footprint ?? 24) + 8;
@@ -56,13 +58,17 @@ async function run(tipo: string, nome: string) {
   }
   ETAPAS.forEach((nome, n) => log(`${marca} lugar ${nome}: ${achou[n]} de ${REGIOES} regiões`));
   log(regra >= REGIOES / 2 ? "OK  " : "FALHA", `${marca} a regra do jogo acha lugar em metade das regiões — ${regra} de ${REGIOES}, ${comBioma} com bioma`);
-  log(`===== SIM (${nome}) ${regra >= REGIOES / 2 ? "OK" : "FALHOU (1)"} =====`);
+  log(`${risco} SIM (${nome}) ${regra >= REGIOES / 2 ? "OK" : "FALHOU (1)"} ${risco}`);
+  return regra >= REGIOES / 2;
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   // uma casa de cada vez: cada uma nas mesmas 12 regiões
   if (ev.id === "fendas:simcasaslugar")
     (async () => {
-      for (const c of CASAS) await run(c.tipo, `casaslugar ${c.id}`).catch((e) => log("===== SIM (casaslugar) FALHOU", c.id, String(e)));
+      let ruins = 0;
+      for (const c of CASAS)
+        if (!(await run(c.tipo, `casaslugar ${c.id}`, true).catch((e) => (log("FALHA", c.id, String(e)), false)))) ruins++;
+      log(`===== SIM (casaslugar) ${ruins ? `FALHOU (${ruins})` : "OK"} =====`);
     })();
   if (ev.id === "fendas:simabadialugar") run(ABADIA_ID, "abadialugar").catch((e) => log("===== SIM (abadialugar) FALHOU", String(e)));
   if (ev.id === "fendas:simacademialugar") run(ACADEMIA_ID, "academialugar").catch((e) => log("===== SIM (academialugar) FALHOU", String(e)));

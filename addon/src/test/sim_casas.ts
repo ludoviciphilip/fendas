@@ -116,6 +116,9 @@ async function umaCasa(dim: Dimension, casa: Casa, k: number, check: Check, cria
       const posto = meio(no(P.moradora));
       check(`${casa.id}: moradora não sai do lugar`, Math.hypot(e.location.x - posto.x, e.location.z - posto.z) < 0.5);
     }
+    // com jogador no mundo mas longe, o jogo some com qualquer monstro: o do teste fica por perto
+    const sala = no(P.moradora);
+    const p = await cria("Sabia", meio({ x: sala.x - 1, y: sala.y, z: sala.z }));
     const nasce = dim.spawnEntity("minecraft:zombie", meio(no(P.moradora)));
     await wait(10);
     check(`${casa.id}: nada de monstro nasce dentro`, !nasce.isValid);
@@ -131,8 +134,6 @@ async function umaCasa(dim: Dimension, casa: Casa, k: number, check: Check, cria
     }
 
     // ---- loja ----
-    const sala = no(P.moradora);
-    const p = await cria("Sabia", meio({ x: sala.x - 1, y: sala.y, z: sala.z }));
     const artigos = LOJAS[casa.id]();
     const ruins = artigos.filter((a) => {
       try {
