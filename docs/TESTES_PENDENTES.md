@@ -3,6 +3,19 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Sapo do Brejo (0.15.36; `scriptevent fendas:simsapo` antes)
+No mundo de teste: `/fendas:magias brejo` (desfaz com `/fendas:magias volta`), em sobrevivência, com cajado ou selo na mão.
+O sapo ainda está com um corpo provisório (um lobo grande): o modelo vem depois.
+- [ ] O ritmo é engraçado? Dá para acompanhar: olha, língua, engole, incha, cospe? Alguma pausa sobra ou falta?
+- [ ] Os sons de sapo se ouvem e combinam?
+- [ ] Engolido: o inimigo some de verdade, ou fica aparecendo arma, armadura ou pedaço dele na boca?
+- [ ] O cuspe: o arco se vê e cai em cima dos outros? Alguém vai parar em lugar estranho (parede, água, buraco)?
+- [ ] Com chefe, elite ou Nomeado: ele só lambe e o alvo fica lento?
+- [ ] O corpo do sapo atrapalha bater ou atirar no que está atrás dele? E a mira travada?
+- [ ] Sair do jogo, morrer ou viajar com um bicho na boca: ele volta a aparecer e a se mexer?
+- [ ] A força está boa para uma magia média (35 de mana, 14 s), comparada aos Fogos-Fátuos e à Maldição?
+- [ ] Maestria 5 (`/fendas:maestria sapo_brejo 5`, escolha o caminho no Diário): Gula dá para sentir mais rápida? A poça do Lodo se vê?
+
 ## Clériga Corrompida mais difícil e legendas novas (0.15.35; `scriptevent fendas:simcleriga` antes)
 Em sobrevivência, sozinho e depois em grupo.
 - [ ] Fase 1: está difícil na medida? O que mata é erro seu, ou algo parece injusto?
