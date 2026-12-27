@@ -112,7 +112,7 @@ async function run() {
       await B.lanca();
       await wait(40);
       const q = meu()?.e.location;
-      check("sem inimigo, fica ao lado do dono", !!q && Math.hypot(q.x - p.location.x, q.z - p.location.z) < 3, q ? `${Math.hypot(q.x - p.location.x, q.z - p.location.z).toFixed(1)}` : "sumiu");
+      check("sem inimigo, fica ao lado do dono, a dois blocos ou mais e abaixo da mira", !!q && Math.hypot(q.x - p.location.x, q.z - p.location.z) >= 1.95 && Math.hypot(q.x - p.location.x, q.z - p.location.z) < 3.2 && q.y < p.getHeadLocation().y - 0.4 && q.y >= C.y + 0.5, q ? `${Math.hypot(q.x - p.location.x, q.z - p.location.z).toFixed(1)}` : "sumiu");
       check("e acaba no tempo", await acabou(), `${soltos().length}`);
 
       // ---- saídas ----

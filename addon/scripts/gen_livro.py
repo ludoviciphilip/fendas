@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Entidade do Livro Faminto (magia/livro.ts move por script). Contrato com o modelo em docs/MAGIA.md.
 
-Enquanto não existir art/blockbench/livro_faminto.bbmodel, o desenho e os clipes são provisórios (caixas feitas aqui).
-Com o modelo, o bb_import.py (que roda depois) exporta geometria, textura e clipes com os mesmos nomes.
+Aqui sai o BP. O lado visual do modelo vem de livro_rp.py (`livro_rp.gera_rp(RP)`), e o bb_import.py, que roda depois,
+exporta geometria, textura e clipes. Sem livro_rp.py, vale o desenho provisório feito aqui, em caixas.
 """
-from ent_leve import ARTE, RP, caixa, controlador, entidade, geometria, inteiro, osso, paleta, w
+import importlib.util
+
+from ent_leve import HERE, RP, caixa, controlador, entidade, geometria, inteiro, osso, paleta, w
 
 NOME = "livro_faminto"
 # fendas:estado 0..6 -> clipe
@@ -12,8 +14,7 @@ CLIPES = ("idle", "surge", "voa", "morde", "fecha", "estoura", "some")
 GULA = "query.property('fendas:gula')"
 
 entidade(NOME, {"fendas:estado": inteiro(6), "fendas:gula": inteiro(8)})
-tem = (ARTE / f"{NOME}.bbmodel").exists()
-if not tem:
+def provisorio():
     CAPA, FOLHA, DENTE, OLHO, PUPILA, FITA = range(6)
     # o livro é uma boca: duas capas presas atrás (+z), abrindo para a frente (-z)
     cima = [caixa([-7, 9, -6], [14, 2, 11], CAPA), caixa([-6, 7, -5], [12, 2, 9], FOLHA)]
@@ -55,16 +56,25 @@ if not tem:
     }
     w(RP / "animations" / f"{NOME}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.fendas.{NOME}.{k}": v for k, v in anim.items()}})
 
-ac = controlador(NOME, CLIPES)
-rc = f"controller.render.{NOME}"
-w(RP / "render_controllers" / f"{NOME}.rc.json", {"format_version": "1.8.0", "render_controllers": {rc: {
-    "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
-    "part_visibility": [{f"pagina_{i}": f"{GULA} >= {i}"} for i in range(1, 9)]}}})
-w(RP / "entity" / f"{NOME}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
-    "identifier": f"fendas:{NOME}", "materials": {"default": "entity_alphatest"},
-    "textures": {"default": f"textures/entity/{NOME}"}, "geometry": {"default": f"geometry.fendas.{NOME}"},
-    "animations": {**{c: f"animation.fendas.{NOME}.{c}" for c in CLIPES}, "estado": ac},
-    # quanto mais comeu, mais inchado
-    "scripts": {"animate": ["estado"], "scale": f"1 + {GULA} * 0.035"},
-    "render_controllers": [rc]}}})
-print(f"livro faminto: entidade e {'modelo do Blockbench' if tem else 'visual provisório'}")
+    ac = controlador(NOME, CLIPES)
+    rc = f"controller.render.{NOME}"
+    w(RP / "render_controllers" / f"{NOME}.rc.json", {"format_version": "1.8.0", "render_controllers": {rc: {
+        "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
+        "part_visibility": [{f"pagina_{i}": f"{GULA} >= {i}"} for i in range(1, 9)]}}})
+    w(RP / "entity" / f"{NOME}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+        "identifier": f"fendas:{NOME}", "materials": {"default": "entity_alphatest"},
+        "textures": {"default": f"textures/entity/{NOME}"}, "geometry": {"default": f"geometry.fendas.{NOME}"},
+        "animations": {**{c: f"animation.fendas.{NOME}.{c}" for c in CLIPES}, "estado": ac},
+        # quanto mais comeu, mais inchado
+        "scripts": {"animate": ["estado"], "scale": f"1 + {GULA} * 0.035"},
+        "render_controllers": [rc]}}})
+
+
+if importlib.util.find_spec("livro_rp") or (HERE / "livro_rp.py").exists():
+    import livro_rp
+
+    livro_rp.gera_rp(RP)
+    print("livro faminto: entidade e visual do modelo")
+else:
+    provisorio()
+    print("livro faminto: entidade e visual provisório")

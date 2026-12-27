@@ -14,7 +14,7 @@ import { ajusteDe, ajustes } from "./ajustes";
 import { defineConjuracao } from "./conjuracao";
 import { alcanca, pulso, toca } from "./formas";
 import { nivelDe } from "./maestria";
-import { nasce, some } from "./seguidores";
+import { chaoEm, nasce, some } from "./seguidores";
 import { aoPerderDono, firma, inimigoDe, plano, poeProp, vira, vivoPerto } from "./travessas";
 
 export const LIVRO_ID = "livro_faminto";
@@ -29,8 +29,8 @@ export const LIVRO = {
   vel: 0.34,
   busca: 14,
   longeDoDono: 28,
-  morde: 8,
-  impacto: 3,
+  morde: 9,
+  impacto: 5,
   /** pausa mastigando entre uma mordida e outra */
   mastiga: 20,
   mastigaGuloso: 10,
@@ -46,6 +46,9 @@ export const LIVRO = {
   /** páginas num mesmo inimigo: o resto passa raspando */
   porAlvo: 4,
   manaPorPagina: 3,
+  /** nunca mais perto do dono que isto (no plano), e sempre acima do chão */
+  afastado: 2,
+  doChao: 0.6,
   recarga: 280,
 };
 
@@ -113,9 +116,34 @@ function escolhe(s: Livro): Entity | undefined {
 
 const meio = (e: Entity) => up(e.location, Math.max(0.3, Math.min(1.3, e.getHeadLocation().y - e.location.y - 0.2)));
 
+/** o destino empurrado para longe da cara do dono e erguido do chão */
+function lugar(s: Livro, q: Vector3): Vector3 {
+  const o = s.p.location;
+  let dx = q.x - o.x,
+    dz = q.z - o.z;
+  const h = Math.hypot(dx, dz);
+  if (h < LIVRO.afastado) {
+    if (h < 0.1) {
+      const v = s.p.getViewDirection();
+      (dx = -v.z), (dz = v.x);
+    }
+    const k = LIVRO.afastado / (Math.hypot(dx, dz) || 1);
+    (dx *= k), (dz *= k);
+  }
+  const x = o.x + dx,
+    z = o.z + dz;
+  const chao = chaoEm(s.dim, x, q.y, z);
+  return { x, y: chao === undefined ? q.y : Math.max(q.y, chao + LIVRO.doChao), z };
+}
+/** a boca fica um pouco acima e à frente da origem */
+function boca(s: Livro): Vector3 {
+  const a = (s.e.getRotation().y * Math.PI) / 180;
+  return add(s.e.location, { x: -Math.sin(a) * 0.5, y: 0.35, z: Math.cos(a) * 0.5 });
+}
+
 function voa(s: Livro, para: Vector3, vel = LIVRO.vel) {
   const q = s.e.location,
-    d = sub(para, q);
+    d = sub(lugar(s, para), q);
   const l = Math.hypot(d.x, d.y, d.z);
   if (l < 0.05) return;
   s.e.teleport(add(q, mul(d, Math.min(1, vel / l))));
@@ -123,7 +151,8 @@ function voa(s: Livro, para: Vector3, vel = LIVRO.vel) {
 
 function morde(s: Livro) {
   const a = s.alvo;
-  if (!a || !vivoPerto(s.p, a, LIVRO.busca + 6) || plano(a.location, s.e.location) > 2.5) return;
+  // colado no dono, o livro morde de um pouco mais longe
+  if (!a || !vivoPerto(s.p, a, LIVRO.busca + 6) || plano(a.location, s.e.location) > LIVRO.afastado + 1) return;
   const onde = meio(a);
   s.mordido = a.id;
   if (s.gula < LIVRO.gula) poeProp(s.e, "fendas:gula", ++s.gula);
@@ -149,7 +178,7 @@ function pagina(dim: Dimension, de: Vector3, ate: Vector3) {
 /** leque: as páginas se repartem entre quem está perto; o que sobra voa para os lados */
 function estoura(s: Livro) {
   const n = s.gula;
-  const q = s.e.location;
+  const q = boca(s);
   flash(s.dim, q, 12, 3);
   fx(s.dim, "fendas:burst", q, { color: TINTA, count: 10, speed: 2.5, size: 0.11 });
   sound(s.dim, "item.book.page_turn", q, 1, 0.8);
@@ -231,15 +260,16 @@ function passo(s: Livro): boolean {
   if (!s.alvo) {
     const v = s.p.getViewDirection();
     const f = norm({ x: v.x || 0, y: 0, z: v.z || 0.01 });
-    // ao lado do ombro, fora da mira
-    voa(s, add(s.p.location, { x: -f.z * 1.5 - f.x * 0.4, y: 1.5, z: f.x * 1.5 - f.z * 0.4 }));
+    // ao lado, abaixo da mira e sem encostar no dono
+    voa(s, add(s.p.location, { x: -f.z * 2.1 + f.x * 0.6, y: 0.8, z: f.x * 2.1 + f.z * 0.6 }));
     poeProp(e, "fendas:estado", 0);
     return true;
   }
   poeProp(e, "fendas:estado", ESTADO.voa);
   const m = meio(s.alvo);
   vira(e, m);
-  const d = Math.hypot(m.x - e.location.x, m.y - e.location.y, m.z - e.location.z);
+  const junto = lugar(s, m);
+  const d = Math.hypot(junto.x - e.location.x, junto.y - e.location.y, junto.z - e.location.z);
   if (s.idade >= s.prox) {
     voa(s, m);
     if (d < 1.2) vai(s, "morde");
@@ -262,7 +292,7 @@ function solta(p: Player, dano: number): boolean {
   const dim = p.dimension;
   const v = p.getViewDirection();
   const f = norm({ x: v.x || 0, y: 0, z: v.z || 0.01 });
-  const onde = add(p.location, { x: f.x * 1.2 - f.z * 0.9, y: 1.3, z: f.z * 1.2 + f.x * 0.9 });
+  const onde = add(p.location, { x: f.x * 0.9 - f.z * 2, y: 0.9, z: f.z * 0.9 + f.x * 2 });
   const e = nasce(dim, TIPO_LIVRO, onde);
   if (!e) return false;
   const d = getData(p);
