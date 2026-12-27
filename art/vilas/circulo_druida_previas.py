@@ -48,7 +48,7 @@ def main(pasta, pre, quais):
             ("ao pe do morro | no alto do caminho", [j((32.5, G + 2.6, -6), (24, P + 9, 26)), j((26.5, P + 2.6, 8), (23, P + 6, 26))]),
             ("diante da porta | dentro da sala", [j((24.5, P + 2.6, 16.5), (24.5, P + 3, 28)), j((24.5, P + 2.6, 26.2), (24, P + 1.8, 34), True)]),
             ("clareira olhando a primavera | olhando o inverno", [j((27, P + 2.6, 13), (12, P + 14, 24)), j((21, P + 2.6, 15), (40, P + 10, 24))]),
-            ("agua e neve | sob o verao e o outono", [j((33, P + 4.5, 19), (33, P, 29)), j((24.5, P + 2.6, 10), (25, P + 24, 33))])])
+            ("agua e neve | sob o verao e o outono", [j((38.5, P + 5.5, 23), (31, P, 30)), j((24.5, P + 2.6, 10), (25, P + 24, 33))])])
 
 
 if __name__ == "__main__":
