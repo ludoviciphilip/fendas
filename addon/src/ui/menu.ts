@@ -7,6 +7,9 @@ import { Janela } from "./janela";
 import { confirmaCompra } from "./ficha";
 import { Linha, escolhe } from "./escolha";
 import { Estrela, diario } from "./diario";
+import { abaConquistas, comChave, telas } from "./conquistas";
+import { vendidas } from "../build/fontes";
+import { diarioMissao } from "../quests/etapas";
 import { ATTR_KEYS, ATTR_NAMES, AttrKey, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
 import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS, vidaDaOrigem } from "../classes/defs";
@@ -323,7 +326,9 @@ function paginaEu(p: Player) {
     estrelas: [
       item(d.pts > 0 ? `Atributos (${d.pts})` : "Atributos", () => attrMenu(p), d.pts > 0 ? "nova" : "acesa"),
       item(d.cls ? "Habilidades e Memória" : "Escolher Origem", () => (d.cls ? memoryMenu(p) : classMenu(p)), d.cls ? "acesa" : "nova"),
-      item("Missões do Quadro", () => questList(p, false)),
+      comChave(p)
+        ? { nome: "Missões e conquistas", luz: (diarioMissao(p) ? "nova" : "acesa") as Estrela["luz"], figura: "dcc2", texto, secao: () => abaConquistas(p, diarioMissao(p), () => questList(p, false)) }
+        : item("Missões do Quadro", () => questList(p, false)),
       item("Povos e reputação", () => povosMenu(p)),
       item("Ofícios", () => oficiosMenu(p, () => openDiario(p)), d.mestre ? "acesa" : "nova"),
       item("Opções", () => optionsMenu(p)),
@@ -347,6 +352,7 @@ export async function openDiario(p: Player): Promise<void> {
     .button("Opções", ICON.opcoes)
     .button("Como jogar", ICON.ajuda)
     .button("Gente da estrada", "textures/items/book_writable");
+  if (comChave(p)) f.button("Conquistas", "textures/items/book_writable");
   const res = await f.show(p);
   if (res.canceled || res.selection === undefined) return;
   switch (res.selection) {
@@ -371,6 +377,11 @@ export async function openDiario(p: Player): Promise<void> {
     case 8:
       await new Janela().title("Gente da estrada").body(notasEstrada(p)).button("§7Voltar").show(p);
       return openDiario(p);
+    case 9: {
+      const c = abaConquistas(p, diarioMissao(p), async () => {});
+      await new Janela().title(c.nome).body(c.estrelas.filter((e) => !e.abre).map((e) => `§e${e.nome}§r\n${e.texto}`).join("\n\n")).button("§7Voltar").show(p);
+      return openDiario(p);
+    }
   }
 }
 
@@ -731,7 +742,7 @@ async function learnedMenu(p: Player): Promise<void> {
   });
   const res = await new Janela()
     .title("Habilidades aprendidas")
-    .body((lines.length ? lines.join("\n\n") : "§7Nenhuma ainda.") + "\n\n§8Novas habilidades: Mercador do Santuário, Mestres das vilas, a Academia, missões e chefes.")
+    .body((lines.length ? lines.join("\n\n") : "§7Nenhuma ainda.") + (comChave(p) ? "\n\n§8O Mercador só tem o começo. O resto se conquista pelo mundo: veja as pistas no Diário." : "\n\n§8Novas habilidades: Mercador do Santuário, Mestres das vilas, a Academia, missões e chefes."))
     .button("§7Voltar")
     .show(p);
   void res;
@@ -814,7 +825,7 @@ async function helpMenu(p: Player): Promise<void> {
         "§7• Usar = lança a selecionada · Agachar + Usar = troca (cada item lembra a sua)",
         "§7• Espada, machado e maça: use mirando o chão ou o inimigo · Arco, lança e tridente: agachar + usar",
         "§7• Catalisador na mão secundária também lança, se a mão principal estiver vazia",
-        "§7• Sem classes: qualquer um aprende qualquer habilidade (Mercador, Mestres, Academia, chefes)",
+        comChave(p) ? "§7• Sem classes: qualquer um aprende qualquer habilidade, conquistando pelo mundo" : "§7• Sem classes: qualquer um aprende qualquer habilidade (Mercador, Mestres, Academia, chefes)",
         "§7• Para usar: atributos pedidos + §9cajado§7 (feitiços), §6selo§7 (milagres) ou qualquer um (encantamentos)",
         "§7• Memória: 3 vagas ativas (+1 nos níveis 10/20/30/40 e com Pedras da Memória); troque no Santuário ou perto de uma cama",
         "§7• Armas e catalisadores têm escalonamento E–S: veja no Diário",
@@ -933,7 +944,103 @@ const ehPocao = (id: string) => id.startsWith("fendas:pocao_");
 export const linhasDoSantuario = () => SHOP_FICHA.map((id, i) => (ehPocao(id) ? -1 : i)).filter((i) => i >= 0);
 /** linhas do Mercador da Academia: poções primeiro, depois os catalisadores do Santuário, aos mesmos preços */
 export const linhasDaAcademia = () => SHOP_FICHA.map((id, i) => (CATALYSTS[id] || ehPocao(id) ? i : -1)).filter((i) => i >= 0).sort((a, b) => Number(ehPocao(SHOP_FICHA[b])) - Number(ehPocao(SHOP_FICHA[a])));
+/** ataque, defesa e segunda opção de cada origem: o que o Mercador põe na frente com a chave ligada */
+export const BASICO_DA_ORIGEM: Record<string, string[]> = {
+  guerreiro: ["investida", "brado", "grito_guerra"],
+  mago: ["orbe", "veu_aprendiz", "brasa"],
+  paladino: ["investida", "escudo_fe", "luz"],
+  arqueiro: ["saraivada", "salto_falcao", "leque_flechas"],
+  assassino: ["leque_punhais", "veu_fumaca", "passo_sombrio"],
+  druida: ["fogo_fatuo", "veu_aprendiz", "bosque"],
+  monge: ["palma", "ossos_ferro", "gancho_ceu"],
+  bruxo: ["maldicao", "veu_aprendiz", "fogo_fatuo"],
+  feiticeiro: ["lanca_raios", "veu_aprendiz", "brasa"],
+  bardo: ["estrondo", "veu_aprendiz", "marcha_trovao"],
+};
+export const FALA_DO_MERCADOR = "\"Guardo só o começo de cada caminho. O resto não se vende: está pelo mundo, com quem ainda sabe fazer. Repare no que dizem.\"";
+
+export interface Prateleira {
+  nome: string;
+  icone: string;
+  linhas: number[];
+}
+/** com a chave ligada: só o básico em habilidades, todos os itens e as poções, separados por uso */
+export function prateleiras(p: Player): Prateleira[] {
+  nomesDaLoja();
+  const basicas = new Set(vendidas().map((id) => "skill:" + id));
+  const todas = SHOP_FICHA.map((_, i) => i).filter((i) => !SHOP_FICHA[i].startsWith("skill:") || basicas.has(SHOP_FICHA[i]));
+  const skill = (i: number) => (SHOP_FICHA[i].startsWith("skill:") ? SHOP_FICHA[i].slice(6) : "");
+  const cls = getData(p).cls;
+  const meu = (BASICO_DA_ORIGEM[cls] ?? []).map((id) => SHOP_FICHA.indexOf("skill:" + id)).filter((i) => i >= 0);
+  const vara = new Set<string>([...VARINHAS.map((v) => v.id), ...ARTEFATOS.map((a) => a.id)]);
+  const grupos: [string, string, (i: number) => boolean][] = [
+    ["Golpes e técnicas", "textures/items/cinza_guerra", (i) => SKILLS[skill(i)]?.school === "tecnica"],
+    ["Magias e canções", "textures/items/pergaminho", (i) => !!skill(i) && SKILLS[skill(i)].school !== "tecnica"],
+    ["Cajados e instrumentos", "textures/items/cajado_aprendiz", (i) => !!CATALYSTS[SHOP_FICHA[i]] && !vara.has(SHOP_FICHA[i])],
+    ["Varinhas e artefatos", "textures/items/varinha_aprendiz", (i) => vara.has(SHOP_FICHA[i])],
+    ["Vassouras", VASSOURAS[0].item.replace("fendas:", "textures/items/"), (i) => !!vassouraDoItem(SHOP_FICHA[i])],
+  ];
+  const resto = new Set(todas);
+  const out: Prateleira[] = meu.length ? [{ nome: `§eO começo do ${CLASS_BY_ID.get(cls)!.name}`, icone: CLASS_ICON[cls], linhas: meu }] : [];
+  for (const [nome, icone, e] of grupos) {
+    const linhas = todas.filter(e);
+    for (const i of linhas) resto.delete(i);
+    if (linhas.length) out.push({ nome, icone, linhas });
+  }
+  out.push({ nome: "Poções e viagem", icone: "textures/items/pocao_cura_1", linhas: [...resto].sort((a, b) => Number(ehPocao(SHOP_FICHA[b])) - Number(ehPocao(SHOP_FICHA[a]))) });
+  return out;
+}
+
+async function mercadorEnxuto(p: Player): Promise<void> {
+  let escolhida = 0;
+  for (;;) {
+    const grupos = prateleiras(p);
+    const f = new Janela()
+      .title("Mercador do Santuário")
+      .retrato("r0p0")
+      .foco(escolhida)
+      .body(`§f${FALA_DO_MERCADOR}§r\n\n§7Você tem ${HL(countItem(p, "fendas:pena_celeste") + " Penas Celestes")}§7.`);
+    for (const g of grupos) f.button(g.nome, g.icone);
+    const res = await f.show(p);
+    if (res.canceled || res.selection === undefined || !p.isValid) return;
+    escolhida = res.selection;
+    const g = grupos[escolhida];
+    let foco: number | undefined;
+    for (;;) {
+      const penas = countItem(p, "fendas:pena_celeste");
+      const j = new Janela().title(g.nome.replace(/§./g, "")).retrato("r0p0").foco(foco).body(`§7Você tem ${HL(penas + " Penas Celestes")}§7.`);
+      for (const [name, cost, icon] of g.linhas.map((i) => SHOP[i])) j.button(`${name}\n${penas >= cost ? "§2" : "§4"}${cost} penas`, icon);
+      j.button("§7Voltar");
+      const r = await j.show(p);
+      if (r.canceled || r.selection === undefined || !p.isValid) return;
+      if (r.selection >= g.linhas.length) break;
+      foco = r.selection;
+      await compra(p, g.linhas[foco]);
+      if (!p.isValid) return;
+    }
+  }
+}
+
+/** ficha, confirmação e entrega de uma linha da loja */
+async function compra(p: Player, i: number): Promise<void> {
+  const penas = countItem(p, "fendas:pena_celeste");
+  const [name, cost, , make] = SHOP[i];
+  const nv = vassouraDoItem(SHOP_FICHA[i])?.nivel ?? 0;
+  const nvInst = NIVEL_INSTRUMENTO[SHOP_FICHA[i]] ?? 0;
+  const cedo = getData(p).lvl < nv ? `Esta vassoura só obedece a quem chegou ao nível ${nv}.` : getData(p).lvl < nvInst ? `Este instrumento pede o nível ${nvInst}.` : "";
+  if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[i], cost, penas, cedo))) return;
+  let comprado: ItemStack | undefined;
+  try {
+    comprado = make(); // item que ainda não existe no pacote não pode custar penas
+  } catch {}
+  if (!comprado) return msg(p, "§7Este item ainda não está à venda.");
+  if (!takeItem(p, "fendas:pena_celeste", cost)) return msg(p, "§cPenas insuficientes.");
+  give(p, comprado);
+  msg(p, `§aComprou: ${name}`);
+}
+
 export async function shopMenu(p: Player, foco?: number, academia = false): Promise<void> {
+  if (!academia && comChave(p)) return mercadorEnxuto(p);
   nomesDaLoja();
   const linhas = academia ? linhasDaAcademia() : linhasDoSantuario();
   for (;;) {
@@ -943,31 +1050,13 @@ export async function shopMenu(p: Player, foco?: number, academia = false): Prom
     const res = await f.show(p);
     if (res.canceled || res.selection === undefined) return;
     foco = res.selection;
-    const i = linhas[foco];
-    const [name, cost, , make] = SHOP[i];
-    const nv = vassouraDoItem(SHOP_FICHA[i])?.nivel ?? 0;
-    const nvInst = NIVEL_INSTRUMENTO[SHOP_FICHA[i]] ?? 0;
-    const cedo = getData(p).lvl < nv ? `Esta vassoura só obedece a quem chegou ao nível ${nv}.` : getData(p).lvl < nvInst ? `Este instrumento pede o nível ${nvInst}.` : "";
-    if (!(await confirmaCompra(p, name.replace(/ §8.*/, ""), SHOP_FICHA[i], cost, penas, cedo))) {
-      if (!p.isValid) return;
-      continue;
-    }
-    let comprado: ItemStack | undefined;
-    try {
-      comprado = make(); // item que ainda não existe no pacote não pode custar penas
-    } catch {}
-    if (!comprado) {
-      msg(p, "§7Este item ainda não está à venda.");
-      continue;
-    }
-    if (!takeItem(p, "fendas:pena_celeste", cost)) {
-      msg(p, "§cPenas insuficientes.");
-      continue;
-    }
-    give(p, comprado);
-    msg(p, `§aComprou: ${name}`);
+    await compra(p, linhas[foco]);
+    if (!p.isValid) return;
   }
 }
+
+telas.loja = (p) => shopMenu(p);
+telas.diario = (p) => openDiario(p);
 
 // ---------------- Altar ----------------
 export async function altarMenu(p: Player) {
