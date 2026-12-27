@@ -22,6 +22,6 @@
     "mer": "irma_hag_mer"
   },
   "anim_time_update": {
-    "anda": "query.modified_distance_moved * 0.156"
+    "anda": "query.modified_distance_moved * 0.147"
   }
 }
