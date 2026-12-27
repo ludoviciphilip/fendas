@@ -244,13 +244,13 @@ function noite(): boolean {
 function particulas(p: Player, center: Vector3, race: string) {
   const A = ATMOS[race];
   const only = [p];
-  const at = (r: number, y: number): Vector3 => {
+  const at = (r: number, y: number, perto = 3): Vector3 => {
     const a = rand.next() * Math.PI * 2;
-    const d = 3 + rand.next() * r;
+    const d = perto + rand.next() * r;
     return { x: p.location.x + Math.cos(a) * d, y, z: p.location.z + Math.sin(a) * d };
   };
   const escuro = noite();
-  if (A.nevoa && (escuro || !A.nevoa.soNoite) && rand.chance(0.5)) fxFor(only, "fendas:nevoa", at(18, center.y + A.nevoa.tam * 0.95), { color: A.nevoa.cor, count: A.nevoa.n, size: A.nevoa.tam * 0.8, radius: 4, life: 7 });
+  if (A.nevoa && (escuro || !A.nevoa.soNoite) && rand.chance(0.5)) fxFor(only, "fendas:nevoa", at(14, center.y + A.nevoa.tam * 0.6, 9), { color: A.nevoa.cor, count: A.nevoa.n, size: A.nevoa.tam * 0.8, radius: 4, life: 7 });
   for (const m of A.motes ?? []) if ((escuro || !m.soNoite) && rand.chance(m.chance)) fxFor(only, m.id, at(16, center.y + rand.next() * m.alto), { color: m.cor, count: 1, speed: 0.15, life: m.vida });
   // brilho em volta das luzes: some com a distância e fica fraco de dia
   const P = pontosDe(race);

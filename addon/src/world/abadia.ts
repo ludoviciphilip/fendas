@@ -294,6 +294,23 @@ export function acendeSino(dim: Dimension, s: Sitio): void {
   }
 }
 
+const chavePetalas = (s: Sitio) => `abadia_petalas_${s.key}`;
+const petalasVistas = new Set<string>();
+/** abadias antigas tinham as pétalas de baixo apagadas: acende uma vez, só onde for ar atrás do vidro da rosácea */
+export function acendePetalas(dim: Dimension, s: Sitio): void {
+  if (petalasVistas.has(s.key)) return;
+  if (worldGet<boolean>(chavePetalas(s), false)) return void petalasVistas.add(s.key);
+  const pares = ABADIA.petalas.map(([dx, dy, dz]) => [bloco(dim, pontoNoMundo(s.center, { dx, dy, dz })), bloco(dim, pontoNoMundo(s.center, { dx, dy, dz: dz - 1 }))]);
+  if (pares.some(([b, v]) => !b || !v)) return;
+  try {
+    for (const [b, v] of pares) if (b!.isAir && v!.typeId === "minecraft:white_stained_glass") b!.setType("minecraft:sea_lantern");
+    worldSet(chavePetalas(s), true);
+    petalasVistas.add(s.key);
+  } catch (e) {
+    log("abadia: pétalas da rosácea falharam", String(e));
+  }
+}
+
 // ---------------- Mestre ----------------
 /** recoloca o Mestre se sumiu; só onde o chunk está carregado */
 export function cuidaMestre(dim: Dimension, s: Sitio) {
@@ -479,6 +496,7 @@ export function startAbadia() {
         prendeGuardas(dim, s);
         cuidaMestre(dim, s);
         acendeSino(dim, s);
+        acendePetalas(dim, s);
         if (desenha) {
           // o clima guardado por magia/lua_ceu.ts (o jogo não deixa ler o tempo)
           const forca = forcaDaLuz(world.getTimeOfDay(), world.getDynamicProperty("fendas:clima") === true, system.currentTick);
