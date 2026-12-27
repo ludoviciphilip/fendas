@@ -165,7 +165,12 @@ function gotas(s: Nuvem, chao: number) {
   }
 }
 
-const firma = (e: Entity) => void system.run(() => alive(e) && e.clearVelocity());
+/** nem gota nem raio empurram */
+const firma = (e: Entity) => {
+  const para = () => void (alive(e) && e.clearVelocity());
+  para();
+  system.run(para);
+};
 
 /** a chuva: fere de leve, molha, apaga fogo e atrasa quem está embaixo */
 function chove(s: Nuvem) {
@@ -178,7 +183,7 @@ function chove(s: Nuvem) {
     if (!vale(s, e) || !alcanca(s.dim, centro(s), e)) continue;
     s.chovidos.add(e.id);
     toca(s.p, e, { dominio: "agua", dano: s.dano * NUVEM.parteChuva, miudo: true }, q);
-    firma(e); // gota não empurra
+    firma(e);
     if (alive(e) && living(e)) efeitoHostil(e, "slowness", NUVEM.cadaChuva + 10, { amplifier: 0, showParticles: false });
   }
   barulho(s, "liquid.water", 0.35, 1.8);
@@ -205,11 +210,13 @@ function cai(s: Nuvem) {
   sound(s.dim, "ambient.weather.lightning.impact", alvo.location, 0.35, 1.6);
   // sem a reação do jogo entre molhados: o salto é o caminho Temporal
   toca(s.p, alvo, { dominio: "raio", dano: s.dano, postura: 8, semReacao: true }, s.e.location);
+  firma(alvo);
   if (!s.temporal) return;
   const outro = enemiesNear(s.dim, meio, NUVEM.salto, s.p).filter((e) => e.id !== alvo.id && isEnemyOuJogador(e) && vale(s, e) && tem(e, "molhado"))[0];
   if (!outro) return;
   risco(s, meio, up(outro.location, 1));
   toca(s.p, outro, { dominio: "raio", dano: s.dano * NUVEM.parteSalto, postura: 4, semReacao: true }, meio);
+  firma(outro);
 }
 
 // ---------------- voo ----------------
