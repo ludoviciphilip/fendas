@@ -1,5 +1,5 @@
 {
- "footprint": 46,
+ "footprint": 47,
  "ground": [
   {
    "block": "minecraft:podzol",
@@ -12,14 +12,14 @@
   {
    "id": "laboratorio_0_0_0",
    "dx": -19,
-   "dz": -18,
+   "dz": -19,
    "facing": 0,
    "dy": -6
   },
   {
    "id": "laboratorio_0_0_1",
    "dx": -19,
-   "dz": 14,
+   "dz": 13,
    "facing": 0,
    "dy": -6
   },
@@ -33,28 +33,28 @@
   {
    "id": "laboratorio_0_1_0",
    "dx": -28,
-   "dz": -10,
+   "dz": -11,
    "facing": 0,
    "dy": 26
   },
   {
    "id": "laboratorio_0_1_1",
    "dx": -18,
-   "dz": 13,
+   "dz": 12,
    "facing": 0,
    "dy": 26
   },
   {
    "id": "laboratorio_1_0_0",
    "dx": 13,
-   "dz": -18,
+   "dz": -19,
    "facing": 0,
    "dy": -6
   },
   {
    "id": "laboratorio_1_0_1",
    "dx": 13,
-   "dz": 14,
+   "dz": 13,
    "facing": 0,
    "dy": -6
   },
@@ -68,35 +68,49 @@
   {
    "id": "laboratorio_1_1_1",
    "dx": 13,
-   "dz": 18,
+   "dz": 17,
+   "facing": 0,
+   "dy": 26
+  },
+  {
+   "id": "laboratorio_1_1_2",
+   "dx": 23,
+   "dz": 31,
    "facing": 0,
    "dy": 26
   },
   {
    "id": "laboratorio_2_0_0",
    "dx": 32,
-   "dz": -17,
+   "dz": -16,
    "facing": 0,
    "dy": -6
   },
   {
    "id": "laboratorio_2_0_1",
    "dx": 32,
-   "dz": 14,
+   "dz": 13,
    "facing": 0,
    "dy": -6
   },
   {
    "id": "laboratorio_2_0_2",
-   "dx": 30,
+   "dx": 31,
    "dz": 31,
    "facing": 0,
    "dy": -6
   },
   {
    "id": "laboratorio_2_1_1",
+   "dx": 31,
+   "dz": 15,
+   "facing": 0,
+   "dy": 26
+  },
+  {
+   "id": "laboratorio_2_1_2",
    "dx": 32,
-   "dz": 20,
+   "dz": 29,
    "facing": 0,
    "dy": 26
   }

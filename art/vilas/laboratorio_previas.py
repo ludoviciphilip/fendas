@@ -10,12 +10,13 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import laboratorio as C
 import alq_previas as P
+import vila_kit
 from estr_comum import PREV
 
-P.BRILHA = P.BRILHA + ("stained_glass_brilho",)
+vila_kit.TINT["leaves"] = (50, 72, 52)          # prévia: folha de abeto é escura no jogo
 CONCEITO = Path("/mnt/jogos/fendas-trabalho/tmp_exp/concept/laboratorio.png")
-ALVO = (34, 21, 32)
-CAM = (-6, 33, 180, 36)         # yaw, pitch, distância, abertura: o ângulo do desenho
+ALVO = (34, 22, 34)
+CAM = (-6, 33, 195, 36)         # yaw, pitch, distância, abertura: o ângulo do desenho
 G, Y = C.G, C.P
 FUNDO = (58, 68, 82)
 
@@ -24,6 +25,14 @@ def main(pasta, pre, quais):
     pasta = Path(pasta)
     c = C.montar()
     cheia = P.Cena(c)
+    W = c.g.size[0]
+    for (u, y, v), _ in C.luzes_cristais(c):          # simula as fendas:luz dos feixes (marcos "luzes_cristais")
+        for a in range(-7, 8):
+            for b in range(-7, 8):
+                for d in range(-7, 8):
+                    x, yy, z = W - 1 - (u + a), y + b, v + d
+                    if 0 <= x < W and 0 <= yy < cheia.luz.shape[1] and 0 <= z < cheia.luz.shape[2]:
+                        cheia.luz[x, yy, z] = max(cheia.luz[x, yy, z], 14 - (abs(a) + abs(b) + abs(d)))
     olho = P.orbita(ALVO, *CAM[:3])
     if "silhueta" in quais:
         alvo = Image.open(CONCEITO).convert("L").convert("RGB").resize((760, 424))
