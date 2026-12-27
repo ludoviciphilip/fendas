@@ -361,39 +361,13 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
     }
     for (let i = 0; i < tries && !placed; i++) {
       if (i >= 5 && motivos.length >= 5 && motivos.every((m) => m.includes("ocean"))) break; // região é mar aberto
-      const jr = i ? rng(hashStr(id + ":try" + i)) : undefined;
-      const ox = rec.cx + (jr ? jr.int(-spread, spread) : 0);
-      const oz = rec.cz + (jr ? jr.int(-spread, spread) : 0);
+      const { x: ox, z: oz } = pontoDaTentativa(id, rec.cx, rec.cz, i, spread);
       // v0.11.8: o sítio pode estar fora dos chunks carregados pelo jogador (gatilho maior) —
       // carrega uma área temporária só pra sondar o terreno.
       const probe = async (): Promise<Vector3 | undefined> => {
-        const top = await stableTopmost(dim, ox, oz);
-        if (!top) return no("sem topo");
-        let biome = "";
-        try {
-          biome = dim.getBiome({ x: ox, y: top.y, z: oz }).id;
-        } catch {}
-        if (BAD_BIOME.some((b) => biome.includes(b) && !def.aceitaBiomas?.includes(b))) return no("bioma " + biome);
-        if (def.biomeAvoid?.some((b) => biome.includes(b))) return no("bioma evitado " + biome);
-        if (def.biomeSomente && !def.biomeSomente.some((b) => biome.includes(b))) return no("fora dos biomas " + biome);
-        const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
-        if (!prefers && i < Math.ceil(tries / 2)) return no("bioma não preferido " + biome); // última tentativa aceita qualquer terreno seco
-        // amostra o footprint+anel ANTES de nivelar: rejeita litoral/lago (água demais) e
-        // terreno íngreme demais (vira pilar/parede) — pede outra tentativa de posição em
-        // vez de nivelar em cima de um sítio ruim (causa raiz do bug "vila-pilar" do QA).
-        // v0.11.14: nada nasce colado em outra estrutura (um forte apareceu a 85 blocos de uma vila)
-        const perto = Object.values(loadSites()).find((q) => q.status === "done" && q.center && Math.hypot(q.center.x - ox, q.center.z - oz) < Math.max(def.afastamento ?? 0, TYPES.get(q.type)?.afastamento ?? 0, footprint + (TYPES.get(q.type)?.footprint ?? 24) + (def.group === "vila" || TYPES.get(q.type)?.group === "vila" ? 90 : 40)));
-        if (perto) return no(`perto demais de ${perto.type}`);
-        const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
-        if (!terrain) return no("sem amostra de terreno");
-        const ruim = terrenoRuim(def, terrain, i >= tries - 2, i < tries / 2); // as últimas tentativas aceitam mais desnível, e o terreno é nivelado
-        if (ruim) return no(`${ruim} ${biome}`);
-        // obra grande sem aplainar não pode cair em cima de ninguém
-        if (def.semNivelar && world.getAllPlayers().some((p) => isOverworld(p.dimension) && distXZ(p.location, { x: ox, y: 0, z: oz }) < footprint + 8)) return no("jogador no terreno");
-        const groundY = def.base?.(dim, ox, oz, terrain.medianY) ?? terrain.medianY;
-        if (groundY + (def.altura ?? 40) > 318) return no(`alto demais ${groundY}`);
-        const veto = def.recusa?.(dim, ox, groundY, oz);
-        if (veto) return no(veto);
+        const r = await avaliaPonto(def, dim, ox, oz, i, tries);
+        if (typeof r === "string") return no(r);
+        const groundY = r;
         const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
         await obra(center);
 
@@ -407,7 +381,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         await withArea(dim, "fendas_bioma_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - 4, y: 60, z: oz - 4 }, { x: ox + 4, y: 70, z: oz + 4 }, async () => {
           b = dim.getBiome({ x: ox, y: 64, z: oz }).id;
         });
-        if (!def.biomeSomente.some((s) => b.includes(s)) || BAD_BIOME.some((s) => b.includes(s) && !def.aceitaBiomas?.includes(s))) {
+        if (!biomaServe(def, b)) {
           no("fora dos biomas " + b);
           continue;
         }
@@ -636,6 +610,45 @@ export function startPlacement() {
       log("placement: tick falhou", String(e));
     }
   }, 60);
+}
+
+/** onde cai a tentativa `i` de uma região */
+export function pontoDaTentativa(id: string, cx: number, cz: number, i: number, espalha: number) {
+  const jr = i ? rng(hashStr(id + ":try" + i)) : undefined;
+  return { x: cx + (jr ? jr.int(-espalha, espalha) : 0), z: cz + (jr ? jr.int(-espalha, espalha) : 0) };
+}
+/** a espiada no bioma do centro, antes de carregar o terreno */
+export const biomaServe = (def: StructureTypeDef, b: string) =>
+  !!def.biomeSomente?.some((s) => b.includes(s)) && !BAD_BIOME.some((s) => b.includes(s) && !def.aceitaBiomas?.includes(s));
+/** as regras de um ponto candidato (com a área já carregada): a altura do chão, ou o motivo da recusa */
+export async function avaliaPonto(def: StructureTypeDef, dim: Dimension, ox: number, oz: number, i: number, tries: number): Promise<number | string> {
+  const footprint = def.footprint ?? 24;
+  const top = await stableTopmost(dim, ox, oz);
+  if (!top) return "sem topo";
+  let biome = "";
+  try {
+    biome = dim.getBiome({ x: ox, y: top.y, z: oz }).id;
+  } catch {}
+  if (BAD_BIOME.some((b) => biome.includes(b) && !def.aceitaBiomas?.includes(b))) return "bioma " + biome;
+  if (def.biomeAvoid?.some((b) => biome.includes(b))) return "bioma evitado " + biome;
+  if (def.biomeSomente && !def.biomeSomente.some((b) => biome.includes(b))) return "fora dos biomas " + biome;
+  const prefers = def.biomePrefer?.length ? def.biomePrefer.some((b) => biome.includes(b)) : true;
+  if (!prefers && i < Math.ceil(tries / 2)) return "bioma não preferido " + biome; // última tentativa aceita qualquer terreno seco
+  // amostra o footprint+anel ANTES de nivelar: rejeita litoral/lago (água demais) e
+  // terreno íngreme demais (vira pilar/parede) — pede outra tentativa de posição em
+  // vez de nivelar em cima de um sítio ruim (causa raiz do bug "vila-pilar" do QA).
+  // v0.11.14: nada nasce colado em outra estrutura (um forte apareceu a 85 blocos de uma vila)
+  const perto = Object.values(loadSites()).find((q) => q.status === "done" && q.center && Math.hypot(q.center.x - ox, q.center.z - oz) < Math.max(def.afastamento ?? 0, TYPES.get(q.type)?.afastamento ?? 0, footprint + (TYPES.get(q.type)?.footprint ?? 24) + (def.group === "vila" || TYPES.get(q.type)?.group === "vila" ? 90 : 40)));
+  if (perto) return `perto demais de ${perto.type}`;
+  const terrain = sampleTerrain(dim, ox, oz, footprint + 8);
+  if (!terrain) return "sem amostra de terreno";
+  const ruim = terrenoRuim(def, terrain, i >= tries - 2, i < tries / 2); // as últimas tentativas aceitam mais desnível, e o terreno é nivelado
+  if (ruim) return `${ruim} ${biome}`;
+  // obra grande sem aplainar não pode cair em cima de ninguém
+  if (def.semNivelar && world.getAllPlayers().some((p) => isOverworld(p.dimension) && distXZ(p.location, { x: ox, y: 0, z: oz }) < footprint + 8)) return "jogador no terreno";
+  const groundY = def.base?.(dim, ox, oz, terrain.medianY) ?? terrain.medianY;
+  if (groundY + (def.altura ?? 40) > 318) return `alto demais ${groundY}`;
+  return def.recusa?.(dim, ox, groundY, oz) || groundY;
 }
 
 /** Admin/teste: força a geração de um tipo de estrutura numa posição exata, ignorando

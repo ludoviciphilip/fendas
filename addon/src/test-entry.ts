@@ -38,6 +38,8 @@ import "./test/sim_irmas";
 import "./test/sim_irmasgolpes";
 import "./test/sim_experimento";
 import "./test/sim_expgolpes";
+import "./test/sim_expluta";
+import "./test/sim_labnasce";
 import "./test/sim_laboratorio";
 import "./test/sim_arenas";
 import "./test/sim_nevoa";

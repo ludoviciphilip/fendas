@@ -58,19 +58,19 @@ async function run() {
   try {
     if (!temArte()) throw new Error("a arte do laboratório não foi juntada (VILA_LAYOUTS)");
     // encosta nos dois sentidos: a frente mais alta que a obra, e mais baixa
-    for (const [nome, desloca, queda] of [["plano", 4000, 0], ["encosta", 4300, 14], ["encosta ao contrário", 4600, -14]] as const) {
+    for (const [nome, desloca, queda] of [["plano", 4000, 0], ["encosta", 4300, 24], ["encosta ao contrário", 4600, -24]] as const) {
       const encosta = queda !== 0;
       const X = TEST_ZONE_X + desloca,
         Z = TEST_ZONE_Z + 1700,
         G = 100;
       await withArea(dim, "simlab" + nome, { x: X - R, y: G - 30, z: Z - R }, { x: X + R, y: G + 50, z: Z + R }, async () => {
         await wait(20);
-        for (let y = G - 24; y < G + 30; y += 6) {
-          dim.fillBlocks(new BlockVolume({ x: X - R, y, z: Z - R }, { x: X + R - 1, y: Math.min(G + 29, y + 2), z: Z + R - 1 }), "minecraft:air");
-          dim.fillBlocks(new BlockVolume({ x: X - R, y: y + 3, z: Z - R }, { x: X + R - 1, y: Math.min(G + 29, y + 5), z: Z + R - 1 }), "minecraft:air");
-          await wait(1);
+        // o motor recusa preencher mais de 32768 blocos de uma vez: fatias de 2 camadas
+        for (let y = G - 24; y < G + 30; y += 2) {
+          dim.fillBlocks(new BlockVolume({ x: X - R, y, z: Z - R }, { x: X + R - 1, y: y + 1, z: Z + R - 1 }), "minecraft:air");
+          if ((y - G) % 6 === 0) await wait(1);
         }
-        // plano: um tablado em G. Encosta: o chão muda 14 blocos da frente para o fundo, em degraus
+        // plano: um tablado em G. Encosta: o chão muda 24 blocos da frente para o fundo, em degraus
         for (let z = Z - R; z < Z + R; z += 4) {
           const h = encosta ? G + Math.sign(queda) * 6 - Math.round(((z - (Z - R)) / (2 * R)) * queda) : G;
           dim.fillBlocks(new BlockVolume({ x: X - R, y: h - 1, z }, { x: X + R - 1, y: h, z: Math.min(Z + R - 1, z + 3) }), "minecraft:grass_block");
