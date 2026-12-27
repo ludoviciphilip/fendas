@@ -1,10 +1,10 @@
 /** O Reitor solto: cada fase varia os golpes dela, sem repetir o último nem o mesmo par em seguida, e pergunta de vez em
- *  quando, nunca duas juntas. scriptevent fendas:simreitorluta (SÓ no mundo de teste) */
-import { system } from "@minecraft/server";
+ *  quando, nunca duas juntas. No fim, mede (sem reprovar) quanto cada golpe tira de quem tem 16 de vida. scriptevent fendas:simreitorluta (SÓ no mundo de teste) */
+import { system, world } from "@minecraft/server";
 import { reitorTeste } from "../boss/reitor";
-import { REPERTORIO, registro } from "../boss/reitor_golpes";
-import { TETO, teto } from "../boss/irmas_golpes";
-import { health } from "../core/util";
+import { EST, GOLPES, REPERTORIO, TETO, particulas, registro } from "../boss/reitor_golpes";
+import { setClass } from "../combat/state";
+import { health, living, log } from "../core/util";
 import { ate, cura, palco, vesteFerro, wait } from "./reitor_util";
 
 async function run() {
@@ -46,7 +46,50 @@ async function run() {
       const perguntas = registro.filter((x) => x[0].startsWith("pergunta:"));
       check(`fase ${fase}: pergunta de vez em quando, nunca junto de outra coisa`, perguntas.length >= 1 && perguntas.every((x, i) => !i || x[1] - perguntas[i - 1][1] > 100) && !juntas, `${perguntas.length} perguntas, ${juntas} juntas`);
     }
-    check("partículas com teto", teto.maior <= TETO.chamadas, `${teto.maior}`);
+    check("partículas com teto, sem aviso cortado", particulas.maior <= TETO.aviso && Object.values(particulas.passos).every((s) => !s.avisos), `${particulas.maior}`);
+    // ---- o frágil: 16 de vida (o Mago no começo, sem ponto posto em Vigor) e ferro completo. Só mede, não reprova o dano ----
+    reitorTeste.pausa = true;
+    setClass(p, "mago");
+    vesteFerro(p);
+    await wait(20);
+    check("o boneco frágil tem 16 de vida", health(p)!.effectiveMax === 16, `${health(p)!.effectiveMax}`);
+    let maior = 0,
+      soma = 0;
+    // curado a cada acerto, para a soma inteira aparecer
+    const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
+      if (ev.hurtEntity.id !== p.id) return;
+      maior = Math.max(maior, ev.damage);
+      soma += ev.damage;
+      if (living(p)) health(p)!.resetToMaxValue();
+    });
+    let fase = 0;
+    for (const [f, golpes] of Object.entries(REPERTORIO)) {
+      for (const g of f === "3" ? [...golpes, "lanterna"] : golpes) {
+        if (Number(f) !== fase) {
+          reitorTeste.muda(L, (fase = Number(f)));
+          await ate(() => L.estado !== EST.muda, 80);
+          await wait(10);
+        }
+        const d = ["reguada", "batida", "eco", "chicote", "coroa"].includes(g) ? 2.5 : 7;
+        L.pergunta = undefined;
+        L.cantoEm = L.perguntaEm = system.currentTick + 100000;
+        await ate(() => system.currentTick >= L.ocupadaAte && !L.fila.length, 260);
+        L.e.teleport({ x: c.x, y: c.y, z: c.z + 3 });
+        p.teleport({ x: c.x + 0.3, y: c.y, z: c.z + 3 - d });
+        health(L.e)!.resetToMaxValue();
+        cura([p]);
+        await wait(12);
+        cura([p]);
+        await wait(2);
+        maior = soma = 0;
+        const t0 = system.currentTick;
+        reitorTeste.usa(L, g, p);
+        await ate(() => system.currentTick >= t0 + GOLPES[g].dura + 2, GOLPES[g].dura + 10);
+        log(`[simreitorluta] frágil ${g}: maior ${maior.toFixed(2)}, soma ${soma.toFixed(2)} de 16`);
+      }
+    }
+    world.afterEvents.entityHurt.unsubscribe(ouve);
+    check("o frágil foi medido vivo", living(p));
     check("um Reitor só", chefes().length === 1 && reitorTeste.lutas.has(s.key), `${chefes().length}`);
     reitorTeste.acaba(L);
     check("desfeita, nada sobra", !reitorTeste.lutas.has(s.key) && !L.e.isValid);

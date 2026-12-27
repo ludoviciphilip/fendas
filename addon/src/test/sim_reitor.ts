@@ -1,12 +1,13 @@
 /** O Reitor: a vela, o trono, névoa nas duas passagens, a Academia intacta, velas, canto, perguntas, três fases, volta com
  *  vida cheia, reinício, vitória com golpes comuns, prêmio por pessoa e nada sobrando. scriptevent fendas:simreitor
  *  (SÓ no mundo de teste) */
-import { GameMode, Player, Vector3, system } from "@minecraft/server";
+import { GameMode, Player, Vector3, system, world } from "@minecraft/server";
 import { CERA, Luta, REGRAS, Resposta, portasDe, reitorTeste, tocaVela, vidaPara } from "../boss/reitor";
 import { EST, registro } from "../boss/reitor_golpes";
 import { nevoaTeste } from "../boss/nevoa";
 import { CONQUISTA, porDestino } from "../build/fontes";
 import { getMarks } from "../combat/combat";
+import { setClass } from "../combat/state";
 import { dealDamage, distXZ, health, living, log } from "../core/util";
 import { temConquista } from "../quests/concede";
 import { countItem } from "../ui/menu";
@@ -174,6 +175,33 @@ async function run() {
       health(p)!.setCurrentValue(2);
       await pergunta("sair", () => {});
       check("errar nunca mata", living(p) && health(p)!.currentValue >= 0.99, `${health(p)!.currentValue}`);
+      // quem tem pouca vida e nenhuma armadura: Mago (16) e Feiticeiro (14)
+      for (const [origem, max] of [["mago", 16], ["feiticeiro", 14]] as const) {
+        setClass(p, origem);
+        await wait(20);
+        const h = () => health(p)!;
+        check(`${origem}: ${max} de vida`, h().effectiveMax === max, `${h().effectiveMax}`);
+        for (const de of [max, 6, 2, 1]) {
+          p.removeEffect("resistance");
+          await quieto(L);
+          h().setCurrentValue(de);
+          await wait(12);
+          h().setCurrentValue(de);
+          registro.length = 0;
+          let levou = 0;
+          const ouve = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === p.id && (levou += ev.damage)));
+          p.teleport({ x: c.x, y: c.y, z: c.z - 3 });
+          reitorTeste.pergunta(L, "agachar", p);
+          p.isSneaking = false;
+          await ate(() => !L.pergunta, 80);
+          await wait(4);
+          world.afterEvents.entityHurt.unsubscribe(ouve);
+          check(`${origem} com ${de}: errar ${de > 1 ? "dói e " : ""}não mata`, tem("resposta:errada") && living(p) && h().currentValue >= 0.99 && (de > 1 ? levou > 0 : levou === 0), `${de} -> ${h().currentValue.toFixed(2)}, levou ${levou.toFixed(2)}`);
+        }
+      }
+      setClass(p, "guerreiro");
+      await wait(20);
+      cura(gente);
       const vivos2 = system.runInterval(() => {
         for (const j of gente) if (living(j)) (health(j)!.resetToMaxValue(), j.addEffect("resistance", 100, { amplifier: 4, showParticles: false }));
       }, 5);
@@ -230,6 +258,7 @@ async function run() {
         }
         check("cai a golpes comuns, passando pelas três fases", L.caiu !== undefined && [1, 2, 3].every((f) => fases.has(f)), `${n} golpes, fases ${[...fases].join()}, vida ${L.e.isValid ? health(L.e)!.currentValue.toFixed(1) : "-"}`);
         await wait(4);
+        check("morre com uma vela para o clipe apagar", L.velas >= 1 && (L.e.getProperty("fendas:velas") as number) >= 1, `${L.velas}`);
         check("morre sem levar mais golpe", L.e.isValid && L.e.getProperty("fendas:estado") === EST.morre && (await golpeia(L, p, 100)) === 0);
         await wait(REGRAS.morre + 10);
         check("nada sobra", !luta() && chefes().length === 0 && !nevoaTeste.arenas.has(L.id), `${chefes().length}`);

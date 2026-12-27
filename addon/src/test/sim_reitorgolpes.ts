@@ -3,10 +3,9 @@
  *  (SÓ no mundo de teste) */
 import { Player, system, world } from "@minecraft/server";
 import { Luta, reitorTeste } from "../boss/reitor";
-import { EST, GOLPES, MEIO, REPERTORIO, Zona, registro } from "../boss/reitor_golpes";
-import { TETO, teto } from "../boss/irmas_golpes";
+import { EST, GOLPES, MEIO, REPERTORIO, TETO, Zona, particulas, registro } from "../boss/reitor_golpes";
 import { getRT } from "../combat/state";
-import { health } from "../core/util";
+import { health, log } from "../core/util";
 import { ate, cura, palco, vesteFerro, wait } from "./reitor_util";
 
 /** um ponto fora de tudo o que vai cair, ao alcance de um passo normal no tempo que resta */
@@ -126,7 +125,9 @@ async function run() {
       await ate(() => !L.pergunta, 80);
       await wait(4);
       check("a resposta errada dói dentro do teto", soma > 0 && soma <= 12.5, soma.toFixed(2));
-      check("partículas com teto", teto.maior <= TETO.chamadas, `${teto.maior}`);
+      for (const [g, s] of Object.entries(particulas.passos)) log(`[simreitorgolpes] partículas ${g || "fora de golpe"}: pico ${s.pico}, avisos cortados ${s.avisos}, enfeites cortados ${s.enfeites}`);
+      check("partículas com teto", particulas.maior <= TETO.aviso, `${particulas.maior}`);
+      check("nenhum aviso cortado", Object.values(particulas.passos).every((s) => !s.avisos));
       reitorTeste.acaba(L);
       check("desfeita, nada sobra", !reitorTeste.lutas.size && !L.e.isValid);
     } finally {
