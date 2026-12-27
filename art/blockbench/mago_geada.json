@@ -12,6 +12,9 @@
     "quebra",
     "morre"
   ],
+  "anim_time_update": {
+    "anda": "query.modified_distance_moved * 0.362"
+  },
   "textures": {
     "color": "mago_geada",
     "glow": "mago_geada_glow",

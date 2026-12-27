@@ -128,13 +128,14 @@ def clipe(nome, dur, laco):
     return {"loop": True if laco else "hold_on_last_frame", "animation_length": dur, "bones": ossos}
 
 
-def faz(nome, caixas, altura, clipes, comportamento, semente):
+def faz(nome, caixas, altura, clipes, comportamento, semente, largura):
     ident, lado = f"fendas:{nome}", 128
     w(BP / "entities" / f"{nome}.json", {"format_version": "1.26.0", "minecraft:entity": {
         "description": {"identifier": ident, "is_spawnable": False, "is_summonable": True, "is_experimental": False,
                         "properties": {"fendas:estado": {"type": "int", "range": [0, len(clipes) - 1], "default": 0, "client_sync": True}}},
         "components": {
-            "minecraft:collision_box": {"width": .6, "height": 2.0},
+            # altura 1,9 para todos: acima de 2 o teleporte do script não passa em vão de 2 blocos
+            "minecraft:collision_box": {"width": largura, "height": 1.9},
             "minecraft:physics": {},
             "minecraft:persistent": {},
             "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
@@ -180,7 +181,7 @@ def main():
         "minecraft:knockback_resistance": {"value": 1.0},
         "minecraft:fire_immune": {},
         "minecraft:type_family": {"family": ["npc_fendas"]},
-    }, 21)
+    }, 21, .8)
     # hostis: sem comportamento do jogo, quem anda e golpeia é o script (world/magos.ts)
     hostil = {
         "minecraft:health": {"value": 40, "max": 40},
@@ -188,8 +189,8 @@ def main():
         "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0},
     }
     familia = lambda n: {"minecraft:type_family": {"family": ["monster", "mob", "fendas_inimigo", "fendas_mago", n]}}
-    faz("mago_brasa", BRASA_C, 25, HOSTIL, {**hostil, **familia("mago_brasa"), "minecraft:fire_immune": {}}, 22)
-    faz("mago_geada", GEADA_C, 26, HOSTIL, {**hostil, **familia("mago_geada")}, 23)
+    faz("mago_brasa", BRASA_C, 25, HOSTIL, {**hostil, **familia("mago_brasa"), "minecraft:fire_immune": {}}, 22, .8)
+    faz("mago_geada", GEADA_C, 26, HOSTIL, {**hostil, **familia("mago_geada")}, 23, 1.2)
     print("magos: 3 entidades (visual provisório)")
 
 

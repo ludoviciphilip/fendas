@@ -8,6 +8,9 @@
     "conversa",
     "some"
   ],
+  "anim_time_update": {
+    "anda": "query.modified_distance_moved * 0.439"
+  },
   "textures": {
     "color": "mago_andarilho",
     "glow": "mago_andarilho_glow",
