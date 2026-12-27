@@ -1,0 +1,15 @@
+{
+  "entity": "guardiao_druida",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.guardiao_druida",
+  "animations": [
+    "idle",
+    "conversa",
+    "trabalha"
+  ],
+  "textures": {
+    "color": "guardiao_druida",
+    "glow": "guardiao_druida_glow",
+    "mer": "guardiao_druida_mer"
+  }
+}
