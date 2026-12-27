@@ -59,8 +59,16 @@ async function run() {
       const frac = () => h().currentValue / h().effectiveMax;
       const vida = (f: number) => h().setCurrentValue(h().effectiveMax * f);
       const selos = () => dim.getEntities({ type: SELO, location: C, maxDistance: 40 }).filter(living);
+      let trocas = 0;
       const poe = async (d: number) => {
         await wait(12);
+        // a luta não pode recomeçar no meio: quem estivesse jogando veria a vida dela voltar cheia
+        const atual = cleTeste.lutas.get(e.id);
+        if (atual !== L) {
+          trocas++;
+          console.warn(`[Fendas] simcleriga: a luta foi trocada no tick ${system.currentTick}; visto ${L.vistoEm}, nova ${atual ? "sim, visto " + atual.vistoEm : "não"}; vida ${h().currentValue}; jogador ${living(p)} a ${distXZ(p.location, e.location).toFixed(1)}; ${F.slice(-6).join(",")}`);
+          if (atual) L = atual;
+        }
         e.teleport(C);
         L.casa = { ...C };
         p.teleport({ x: X + 0.5, y: Y, z: Z + 0.5 - d });
@@ -527,6 +535,8 @@ async function run() {
       check("no máximo 16 efeitos vivos", cleTeste.maxVivos <= 16, `${cleTeste.maxVivos}`);
       cleTeste.pausa = true;
       await espera();
+
+      check("a luta nunca recomeça com alguém de pé", trocas === 0, `${trocas} vezes`);
 
       // ---- ninguém de pé: recomeça e os selos somem ----
       ritual(e, L);

@@ -965,7 +965,7 @@ function desfaz(id: string, L: Luta) {
 let ciclo = 0;
 system.runInterval(() => {
   // chefe removido (chunk descarregado, recolhido): os selos vão junto
-  for (const [id, L] of lutas) if (!L.e.isValid) desfaz(id, L);
+  for (const [id, L] of lutas) if (!L.e.isValid) (log("clériga: chefe sumiu do mundo, luta desfeita"), desfaz(id, L));
   // selo que sobrou de um mundo recarregado no meio do ritual
   if (++ciclo % 5) return;
   const meus = new Set([...lutas.values()].flatMap((L) => L.rit?.selos.map((s) => s.id) ?? []));
@@ -1021,10 +1021,12 @@ export function lutaCleriga(e: Entity, fase: number) {
     setAcao(e, 0); // o mundo pode ter recarregado no meio de um golpe
   }
   const t = now();
-  const sozinha = t - L.vistoEm > 200; // antes de atualizar: quem volta depois também a pega inteira
+  const antes = L.vistoEm;
+  const sozinha = t - antes > 200; // antes de atualizar: quem volta depois também a pega inteira
   if (alvo) L.vistoEm = t;
   if (sozinha) {
     conta("recomeça");
+    log("clériga: recomeça, sem ninguém por", t - antes, "ticks; alvo agora:", alvo ? "sim" : "não");
     volta(e, L);
     desfaz(e.id, L);
     esqueceChefe(e.id);
