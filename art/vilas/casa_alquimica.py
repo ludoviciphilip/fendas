@@ -927,7 +927,7 @@ def montar():
     A.abrir_ar(c, dentro_base, G + 1, G + 4)
     A.ligar(c)
     c.m.update(entrada=(9, G + 1, 0), porta=(12, F + 1, 12), porta_porao=(15, G + 1, 12), porta_estufa=(8, F + 1, 11),
-               morador=(18, F + 1, 16), loja=(15, F + 1, 13), licao=(14, F + 1, 14, 18, F + 3, 18),
+               morador=(17, F + 1, 16), loja=(15, F + 1, 13), licao=(14, F + 1, 14, 18, F + 3, 18),
                caldeirao=(16, F + 1, 16), estufa=(8, F + 1, 15), plataforma=(28, F + 1, 15), passarela=(31, F + 5, 17),
                quarto=(16, S + 1, 18), porao=(18, G + 1, 16), canteiro=(29, G + 2, 5))
     return c
