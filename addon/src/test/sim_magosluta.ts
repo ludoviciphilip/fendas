@@ -133,7 +133,7 @@ async function run() {
           passos.push(`${(b - barreiraDe(e)).toFixed(1)}@${d.toFixed(1)}`);
         }
         log("[simmagosluta] barreira, golpe a golpe (quanto tirou @ distância):", passos.join(" "));
-        check("barreira quebra com golpes e abre a janela", n >= 2 && n <= 10 && barreiraDe(e) <= 0 && Number(e.getProperty("fendas:estado")) === EST.quebra && couracaDe(e) === 0, `${n} golpes, couraça ${couracaDe(e)}`);
+        check("barreira quebra com golpes e abre a janela", n >= 2 && n <= 8 && !passos.some((x) => x.startsWith("-")) && barreiraDe(e) <= 0 && Number(e.getProperty("fendas:estado")) === EST.quebra && couracaDe(e) === 0, `${n} golpes, couraça ${couracaDe(e)}`);
         const antes = hp(), x0 = e.location.x;
         let avisou = false, andou = 0;
         for (let t = 0; t < 130; t += 2) {
@@ -223,7 +223,15 @@ async function run() {
         const e = await novo("mago_geada", 3.5);
         semBarreira(e);
         await espera(4);
-        for (let n = 0; n < 60 && e.isValid && !magosTeste.morrendo.has(e.id); n++) cura(), await bate(e);
+        let ultima = vida(e), tirou = 0, golpes = 0;
+        for (; golpes < 60 && e.isValid && !magosTeste.morrendo.has(e.id); golpes++) {
+          const v = vida(e);
+          cura(), await bate(e);
+          if (!magosTeste.morrendo.has(e.id)) tirou = Math.max(tirou, v - vida(e));
+          ultima = v;
+        }
+        // só cai quando o golpe tira mesmo o que resta: já caiu com vida sobrando, por ler a vida com o dano bruto descontado
+        check("não cai antes da hora", golpes >= 4 && ultima <= tirou * 1.5 + 0.5, `${golpes} golpes; tinha ${ultima.toFixed(1)}, cada golpe tira até ${tirou.toFixed(1)}`);
         const antes = penas(p);
         const caindo = e.isValid && Number(e.getProperty("fendas:estado")) === EST.morre;
         dealDamage(e, 500, p, "entityAttack");

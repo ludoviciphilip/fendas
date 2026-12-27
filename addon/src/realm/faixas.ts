@@ -39,6 +39,11 @@ export const ALVOS: Record<string, [Faixa, number]> = {
   zefira: ["lendario", 420],
   mago_brasa: ["elite", 130],
   mago_geada: ["elite", 150],
+  // as Três Irmãs: a vida para uma pessoa; o grupo cresce por boss/irmas.ts
+  irma_hag: ["elite", 120],
+  irma_hag_brejo: ["elite", 120],
+  irma_triste: ["elite", 80],
+  irma_majestosa: ["elite", 130],
 };
 export const faixaDoTipo = (kind: string): Faixa => ALVOS[kind]?.[0] ?? "comum";
 export function faixaDe(e: Entity): Faixa {

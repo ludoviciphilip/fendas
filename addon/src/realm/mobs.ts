@@ -99,6 +99,11 @@ export const MOBS: Record<string, MobKind> = {
   // magos soltos do mundo (world/magos.ts); o saque deles é dado lá, só a quem lutou
   mago_brasa: { name: "Mago da Brasa", type: "fendas:mago_brasa", hpmul: 1, dmgmul: 1, postmax: 260, xp: 45 },
   mago_geada: { name: "Mago da Geada", type: "fendas:mago_geada", hpmul: 1, dmgmul: 1, postmax: 280, xp: 45 },
+  // as Três Irmãs, chefes do coven (boss/irmas.ts): quem as cria, derruba e premia é a própria luta
+  irma_hag: { name: "Carminda", type: "fendas:irma_hag", hpmul: 1, dmgmul: 1, postmax: 260, xp: 0 },
+  irma_hag_brejo: { name: "Carminda do Brejo", type: "fendas:irma_hag_brejo", hpmul: 1, dmgmul: 1, postmax: 300, xp: 0 },
+  irma_triste: { name: "Dalvina", type: "fendas:irma_triste", hpmul: 1, dmgmul: 1, postmax: 200, xp: 0 },
+  irma_majestosa: { name: "Belmira", type: "fendas:irma_majestosa", hpmul: 1, dmgmul: 1, postmax: 280, xp: 0 },
   // ---------- v0.11: Bestiário próprio do Arquipélago (art_bestiario.py) — substitui os ----------
   // reskins vanilla (gaivoto/sentinela/andarilho/arqueiro_partido/enxame) nos rosters das ilhas.
   // hpmul/dmgmul ficam em 1 pelo mesmo motivo do roster do Overworld: HP/dano reais já vêm do BP

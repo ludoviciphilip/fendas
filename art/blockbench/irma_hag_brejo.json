@@ -1,0 +1,27 @@
+{
+  "entity": "irma_hag_brejo",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.irma_hag_brejo",
+  "animations": [
+    "idle",
+    "anda",
+    "observa",
+    "golpe1",
+    "golpe2",
+    "magia",
+    "solta",
+    "area",
+    "passo",
+    "cansada",
+    "luto",
+    "cai"
+  ],
+  "textures": {
+    "color": "irma_hag_brejo",
+    "glow": "irma_hag_brejo_glow",
+    "mer": "irma_hag_brejo_mer"
+  },
+  "anim_time_update": {
+    "anda": "query.modified_distance_moved * 0.295"
+  }
+}

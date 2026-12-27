@@ -9,7 +9,7 @@ import { CONQUISTA } from "../build/fontes";
 import { getMarks, hurtHooks } from "../combat/combat";
 import { cancelaTiros, launch } from "../combat/projectiles";
 import { getData, worldGet, worldSet } from "../core/data";
-import { COL, RGBA, dealDamage, distXZ, fx, isOverworld, living, log, msg, now, playersNear, rand, sound } from "../core/util";
+import { COL, RGBA, dealDamage, distXZ, fx, isOverworld, living, log, msg, now, playersNear, rand, sound, vidaNoGolpe } from "../core/util";
 import { MANTO, freios } from "../magia/freios";
 import { juntaSinal } from "../magia/sinais";
 import { conquista, temConquista } from "../quests/concede";
@@ -74,6 +74,8 @@ export interface Estado {
 }
 const estados = new Map<string, Estado>();
 const barreiras = new Map<string, number>();
+/** barreira zerada neste instante, com a quebra ainda por registrar: sem isto o passo do mago a enchia de novo */
+const quebrando = new Set<string>();
 const partes = new Map<string, number>();
 /** caindo (clipe "morre"): não anda, não golpeia, não leva mais golpe */
 const morrendo = new Set<string>();
@@ -491,7 +493,7 @@ function passo(e: Entity, tipo: Mago) {
   const s = estadoDe(e);
   const t = now();
   const cheia = barreiraCheia(e);
-  if (barreiraDe(e) <= 0 && Date.now() >= num(e, "fendas:barreira_volta", 0) && s.fase !== "quebra") {
+  if (barreiraDe(e) <= 0 && !quebrando.has(e.id) && Date.now() >= num(e, "fendas:barreira_volta", 0) && s.fase !== "quebra") {
     poeBarreira(e, cheia);
     sound(e.dimension, "block.amethyst_block.chime", e.location, 1, 0.7);
   }
@@ -798,11 +800,14 @@ export function startMagos() {
       const come = Math.min(b, ev.damage);
       const resta = b - come;
       poeBarreira(e, resta);
+      if (resta <= 0.001) quebrando.add(e.id);
       if (ev.damage - come <= 0.001) ev.cancel = true;
       else ev.damage -= come;
       const cheia = barreiraCheia(e);
+      const id = e.id;
       system.run(() => {
-        if (!living(e) || morrendo.has(e.id)) return;
+        quebrando.delete(id);
+        if (!living(e) || morrendo.has(id)) return;
         if (resta <= 0.001) return quebra(e);
         const c = { ...e.location, y: e.location.y + 1.2 };
         fx(e.dimension, "fendas:shards", c, { color: COR[tipo], count: 10, speed: 3, size: 0.11 });
@@ -813,8 +818,7 @@ export function startMagos() {
       });
       if (ev.cancel) return;
     }
-    const vida = e.getComponent("minecraft:health")?.currentValue ?? 0;
-    if (ev.damage < vida) return;
+    if (ev.damage < vidaNoGolpe(e)) return;
     ev.cancel = true;
     morrendo.add(e.id);
     system.run(() => cai(e, tipo, autor));

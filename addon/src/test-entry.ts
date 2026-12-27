@@ -34,6 +34,8 @@ import "./test/sim_rei";
 import "./test/sim_coop";
 import "./test/sim_capitao";
 import "./test/sim_cleriga";
+import "./test/sim_irmas";
+import "./test/sim_irmasgolpes";
 import "./test/sim_arenas";
 import "./test/sim_nevoa";
 import "./test/sim_guardiao";

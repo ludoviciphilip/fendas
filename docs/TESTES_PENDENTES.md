@@ -4,6 +4,18 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Três Irmãs (0.15.42; `scriptevent fendas:simcoven`, `simfontes`, `simirmas`, `simirmasgolpes` e `simirmasordens` antes)
+Para ir: `/fendas:teste` > "As Três Irmãs (coven pronto)", "Preparar para lutar", sobrevivência, e agachar junto ao fogo verde.
+- [ ] O gesto no fogo se entende? A maçã dourada como oferenda parece justa?
+- [ ] Dá para aprender cada golpe vendo? Algum parece injusto, ou dá tempo de menos para responder?
+- [ ] Sozinho e preparado: dá para vencer depois de algumas mortes? Fica longo demais?
+- [ ] Com o grupo: fica fácil, esponja, ou na medida? O Switch 2 aguenta com os cinco?
+- [ ] Três barras na tela atrapalham? Os nomes aparecem certos?
+- [ ] As três se reconhecem de longe e à noite? Os efeitos escondem alguma? (Visual provisório até os modelos.)
+- [ ] As falas têm o tom certo? Aparecem em boa hora, ou passam sem ninguém ler?
+- [ ] A névoa prende bem a arena, sem ninguém ficar preso depois?
+- [ ] Vale a pena lutar de novo?
+
 ## Magos do mundo (0.15.41; `scriptevent fendas:simmagos` e `simmagosluta` antes)
 Para chamar: `/fendas:teste` > "Magos do mundo". Para lutar: "Preparar para lutar" e sobrevivência.
 - [ ] Andarilho: tem personalidade, o humor funciona? Os recados de lugares ajudam a achar? Trocas e pedido dão no controle?
