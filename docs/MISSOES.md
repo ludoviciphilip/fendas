@@ -73,6 +73,27 @@ Tempos em passos do jogo (20 por segundo); `d` = à frente, `w` = à direita.
 - Conversa com os Mestres: `janelaLicoes`, `licoesDe`, `pedeLicao`, `devolvePenas` (`world/academia_ensino.ts`).
 - Testes: `fendas:simmoldes1`, `simmoldes2`, `simmoldes3`; a chave ligada é conferida no fim de `simensino` e `simabadia`.
 
+## Lições das casas, do coven, das vilas e dos guardas
+
+Configuração e falas em `quests/moldes/licoes_casas.ts`; quem oferece, em `quests/ensino.ts` (lista curta), `quests/bruxas.ts` (moradoras), `world/coven_licoes.ts` (Voz das Pedras) e `world/vila_ensino.ts` (Mestre e guarda). Tudo atrás de `CONQUISTA.ligada`.
+
+| Onde | Quem oferece | Lições |
+|---|---|---|
+| Casa Torta | Zulmira, "Me ensina alguma coisa?" | 3 |
+| Casa do Toco | Vó Candeia | 8 |
+| Palafita | Taboa | 7 |
+| Coven | Voz das Pedras, com os cultistas caídos e fora do ritual | 4 |
+| Vilas Shadar, Feérica e Ventana | o Mestre, a quem é Amigo | 4 |
+| Guarda de qualquer vila | "Me mostra um golpe", conforme a arma na mão | 13 |
+
+- Moldes e modos novos: `colher`, `preco`; `decifrar.ts` (`ninhos`, `mentiroso`, `mestres`), `duelo.ts` (`elo`), `guardar.ts` (`ferido`, `cozinha`, apoiados com falas próprias), `ritmo.ts` (`regencia`, `resposta`, `ninar`), `travessia.ts` (`boias`, `vigia`), `imitar` (quem mostra o movimento, arma exigida, disparo e magia como gesto), `resistir` (falas e puxão), `seguir` (figura, fio, voz).
+- `config.tablado`: sem chão livre, a lição monta um assoalho no ar livre por cima e o desfaz no fim.
+- A vela (`preco`) nunca deixa menos de 2 corações e devolve o que levou em qualquer saída.
+- Mestre de vila não vende pergaminho com a chave ligada; o dos outros povos manda ao guarda.
+- Quatro habilidades que já vêm de baú passaram a molde `nenhum`.
+- Testes: `fendas:simlicoes1` a `simlicoes5`; no jogo, `/fendas:teste`, "Lições (conquistar)".
+- Para ligar a chave: mudar `CONQUISTA.ligada` em `build/fontes.ts`, depois que lojas, baús e chefes das outras frentes estiverem conferidos no servidor.
+
 ## Arquivos de cada frente
 
 | Frente | Arquivos |
