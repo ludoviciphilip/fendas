@@ -32,8 +32,8 @@ export function move(e: Entity | undefined, pos: Vector3, dir?: Vector3, longe =
     if (dir) ajusta(e, dir, longe);
   } catch {} // destino fora do mundo carregado
 }
-/** leva o efeito junto de `onde` a cada tick; devolve quem o tira (também sai sozinho depois de `ticks`) */
-export function segue(e: Entity | undefined, onde: () => Vector3 | undefined, ticks: number): () => void {
+/** leva o efeito junto de `onde` a cada tick; devolve quem o tira (também sai sozinho depois de `ticks`). `vira` = guinada a copiar */
+export function segue(e: Entity | undefined, onde: () => Vector3 | undefined, ticks: number, vira?: () => number): () => void {
   if (!e) return () => {};
   let t = 0;
   let id: number | undefined = undefined;
@@ -51,7 +51,10 @@ export function segue(e: Entity | undefined, onde: () => Vector3 | undefined, ti
       q = undefined; // o alvo saiu do mundo
     }
     if (!q || !e.isValid || ++t > ticks) return fim();
-    move(e, q);
+    if (!vira) return move(e, q);
+    try {
+      e.teleport(q, { rotation: { x: 0, y: vira() } });
+    } catch {} // destino fora do mundo carregado
   }, 1);
   return fim;
 }

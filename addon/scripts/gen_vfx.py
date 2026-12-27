@@ -2159,9 +2159,11 @@ def main():
                 "visible_bounds_width": 100 if E.get("longo") else 14, "visible_bounds_height": 100 if E.get("longo") else 12, "visible_bounds_offset": [0, 2, 0]}, "bones": E["bones"]}]})
             rcs[f"controller.render.fendas_vfx_{n}"] = {
                 "arrays": {"textures": {"Array.q": [f"Texture.q{k}" for k in range(N)]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
-                "textures": [f"Array.q[math.mod(math.floor(query.life_time * {E['laco']}), {N})]" if "laco" in E else f"Array.q[math.min({N - 1}, math.floor(query.life_time * {round((N - 1) / (seg - .05), 2)}))]"]}
+                "textures": [f"Array.q[math.mod(math.floor(query.life_time * {E['laco']}), {N})]" if "laco" in E else f"Array.q[math.min({N - 1}, math.floor(query.life_time * {round((N - 1) / (seg - .05), 2)}))]"],
+                **({"ignore_lighting": True} if E.get("claro") else {})}
             anims[f"animation.fendas.vfx_{n}"] = {"loop": True, "animation_length": 10, "bones": E["anim"]}
-            cliente = {"materials": {"default": "entity_emissive_alpha"}, "textures": {f"q{k}": f"textures/entity/vfx/{n}_{k}" for k in range(N)},
+            # `material`: o Véu de Aprendiz pede meia transparência de verdade (entity_alphablend); os demais, pixel duro aceso
+            cliente = {"materials": {"default": E.get("material", "entity_emissive_alpha")}, "textures": {f"q{k}": f"textures/entity/vfx/{n}_{k}" for k in range(N)},
                        "render_controllers": [f"controller.render.fendas_vfx_{n}"]}
         grava(RP / f"entity/vfx_{n}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
             "identifier": f"fendas:vfx_{n}", "materials": cliente["materials"], "textures": cliente["textures"],

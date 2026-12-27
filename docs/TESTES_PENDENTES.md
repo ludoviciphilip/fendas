@@ -8,12 +8,14 @@ Antes, no mundo de teste: `scriptevent fendas:simveu`. Para começar do zero: `/
 `/fendas:maestria veu_aprendiz 3` (ou 5).
 - [ ] Mago, Feiticeiro, Bruxo, Druida e Bardo: o Véu já vem memorizado e sai com o que está no kit? No Bardo, tocar o violino
   e lançar o Véu não se atrapalham?
-- [ ] Em 3ª pessoa: parece um pano fino de aprendiz, mais simples que a Barreira Arcana? Dá para contar as fitas e ver
-  uma sumir a cada golpe? O estouro aparece no último?
-- [ ] Em 1ª pessoa: a mira fica livre, e o inimigo e a cor do artefato continuam à vista? As fitas passando embaixo ajudam
-  ou incomodam? De noite é forte demais?
+- [ ] Em 3ª pessoa: parece um véu de gaze, mais simples e frágil que a Barreira Arcana? Dá para contar as fitas douradas
+  nas costas e ver uma sumir a cada golpe? O estilhaço aparece no último?
+- [ ] O véu e as fitas viram junto com você, sem ficar para trás ao girar depressa ou ao andar de costas?
+- [ ] Olhando através do véu (e perto de água, neve ou chuva de magia): alguma coisa some ou pisca?
+- [ ] Em 1ª pessoa, olhando para a frente: o véu fica só na beirada de baixo da tela (também agachado)? De noite é forte
+  demais ou apagado demais?
 - [ ] Som de vidro fino e pano: suave, sem cansar?
-- [ ] Segurar até 5 de dano por golpe é pouco, muito ou certo? Os inimigos comuns passam muito disso?
+- [ ] O véu aguentar 10 de dano (até 14 na maestria 5) é pouco, muito ou certo? Segura um golpe de inimigo forte o bastante?
 - [ ] Mana 10 e recarga de 12 segundos depois de cair: o Véu fica de pé tempo demais ou de menos?
 
 ## Iluminação da Academia de Magia (0.15.32; vale nas já construídas, de noite e com Vibrant Visuals)
