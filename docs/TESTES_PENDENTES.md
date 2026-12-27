@@ -16,6 +16,7 @@ Em sobrevivência, sozinho e depois em grupo.
 - [ ] Fase 3: continua como antes?
 - [ ] Legendas novas de todos os chefes: o tom agrada? Alguma corta na tela?
 - [ ] Zéfira: sem a frase, dá para entender o escudo (fios de vento dos Brisantes) e os pilares (o do lado oposto chama)?
+- [ ] **Artefato em 1ª pessoa (0.15.34):** olhando para a frente ele aparece inteiro à esquerda, abaixo do meio da tela; olhando para baixo e para cima continua na tela.
 
 ## Véu de Aprendiz (0.15.34)
 Antes, no mundo de teste: `scriptevent fendas:simveu`. Para começar do zero: `/fendas:novo`; para subir a maestria:
