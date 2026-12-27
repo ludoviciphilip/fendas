@@ -123,7 +123,7 @@ impacto e alcance do corpo a corpo, medidos no modelo), `world/laboratorio.ts` (
 `scripts/gen_experimento.py` e `experimento_rp.py` (entidade). Sem a arte do laboratório o tipo de obra não é registrado.
 
 **Laboratório:** raro como o coven, em morro, floresta escura, taiga ou savana de altitude, nunca na neve; em encosta, rocha
-desce sob a base. Rumor no Diário, `/fendas:locais` e `/fendas:irpara laboratorio`. Dois baús, uma parte por pessoa.
+desce sob a base e o terreno diante da obra vira rampa, sem tocar na trilha que liga as duas escadas. Rumor no Diário, `/fendas:locais` e `/fendas:irpara laboratorio`. Dois baús, uma parte por pessoa.
 
 **Começo:** a alavanca perto do tanque (no teste, o botão puxa). O tanque grande quebra, ele se ergue por 2,4 s e vem andando
 até o piso, sem levar golpe no caminho. Depois de vencido, a alavanca do mundo só volta a responder em 10 min.

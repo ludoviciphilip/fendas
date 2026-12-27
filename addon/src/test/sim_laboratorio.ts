@@ -15,7 +15,7 @@ import { countItem } from "../ui/menu";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 import { ate, wait } from "./experimento_util";
 
-const R = 50;
+const R = 56;
 const LUZ = /^fendas:luz_/;
 /** o que não atrapalha os pés */
 const PASSA = /:air$|structure_void|light_block|^fendas:luz_|short_grass|tall_grass|fern|flower|vine|carpet|lever|snow_layer|candle|hanging_roots|cobweb|chain|fendas:corrente|torch|lantern|sign|button|pressure/;
@@ -26,7 +26,7 @@ function dePe(dim: Dimension, x: number, y: number, z: number): boolean {
   return PASSA.test(t(0)) && PASSA.test(t(1)) && !PASSA.test(t(-1)) && !/water|lava|fence|_wall$/.test(t(-1));
 }
 /** caminho a pé: sobe até um degrau, desce até 3; `fechado` = células que não se cruzam */
-async function anda(dim: Dimension, de: Vector3, ate_: (p: Vector3) => boolean, o: Vector3, fechado: (x: number, z: number) => boolean): Promise<Vector3 | undefined> {
+async function anda(dim: Dimension, de: Vector3, ate_: (p: Vector3) => boolean, o: Vector3, fechado: (x: number, z: number) => boolean, plano = false): Promise<Vector3 | undefined> {
   const visto = new Set<string>([`${de.x},${de.y},${de.z}`]);
   const fila: Vector3[] = [de];
   for (let i = 0; i < fila.length; i++) {
@@ -37,7 +37,7 @@ async function anda(dim: Dimension, de: Vector3, ate_: (p: Vector3) => boolean, 
       const x = p.x + dx,
         z = p.z + dz;
       if (Math.abs(x - o.x) > R - 2 || Math.abs(z - o.z) > R - 2 || fechado(x, z)) continue;
-      for (const dy of [1, 0, -1, -2, -3]) {
+      for (const dy of plano ? [0] : [1, 0, -1, -2, -3]) {
         const k = `${x},${p.y + dy},${z}`;
         if (visto.has(k) || !dePe(dim, x, p.y + dy, z)) continue;
         visto.add(k);
@@ -57,7 +57,9 @@ async function run() {
   const gente: Player[] = [];
   try {
     if (!temArte()) throw new Error("a arte do laboratório não foi juntada (VILA_LAYOUTS)");
-    for (const [nome, desloca, encosta] of [["plano", 4000, false], ["encosta", 4300, true]] as const) {
+    // encosta nos dois sentidos: a frente mais alta que a obra, e mais baixa
+    for (const [nome, desloca, queda] of [["plano", 4000, 0], ["encosta", 4300, 14], ["encosta ao contrário", 4600, -14]] as const) {
+      const encosta = queda !== 0;
       const X = TEST_ZONE_X + desloca,
         Z = TEST_ZONE_Z + 1700,
         G = 100;
@@ -68,9 +70,9 @@ async function run() {
           dim.fillBlocks(new BlockVolume({ x: X - R, y: y + 3, z: Z - R }, { x: X + R - 1, y: Math.min(G + 29, y + 5), z: Z + R - 1 }), "minecraft:air");
           await wait(1);
         }
-        // plano: um tablado em G. Encosta: o chão desce 14 blocos da frente para o fundo, em degraus
+        // plano: um tablado em G. Encosta: o chão muda 14 blocos da frente para o fundo, em degraus
         for (let z = Z - R; z < Z + R; z += 4) {
-          const h = encosta ? G + 6 - Math.round(((z - (Z - R)) / (2 * R)) * 14) : G;
+          const h = encosta ? G + Math.sign(queda) * 6 - Math.round(((z - (Z - R)) / (2 * R)) * queda) : G;
           dim.fillBlocks(new BlockVolume({ x: X - R, y: h - 1, z }, { x: X + R - 1, y: h, z: Math.min(Z + R - 1, z + 3) }), "minecraft:grass_block");
           await wait(1);
         }
@@ -101,12 +103,28 @@ async function run() {
         for (let z = Math.floor(t.z); z >= a.z + LABORATORIO.meio; z--) if (!dePe(dim, Math.floor(t.x), a.y, z)) trava.push(`${z - a.z}`);
         check(`${nome}: do tanque ao piso, nada no caminho dele`, !trava.length, trava.join());
         // caminho a pé e boca única
-        const chegada = em(OBRA.entrance);
+        const chegada = em(OBRA.entrance),
+          casinha = em(OBRA.entradaCasinha);
+        check(`${nome}: os pés das duas escadas livres`, dePe(dim, chegada.x, chegada.y, chegada.z) && dePe(dim, casinha.x, casinha.y, casinha.z), `${tipo(chegada)}, ${tipo(casinha)}`);
+        // a trilha de chão ao pé da serra: no nível do chão, sem sair da faixa da frente
+        const frente = o.z - OBRA.raio;
+        const trilha = await anda(dim, casinha, (p) => p.x === chegada.x && p.z === chegada.z, o, (_x, z) => z < frente || z > frente + 5, true);
+        check(`${nome}: a trilha liga as duas escadas, aberta`, !!trilha);
+        // quem vem de fora chega às duas
+        const fora = (() => {
+          const x = o.x,
+            z = frente - 13;
+          for (let y = o.y + 20; y > o.y - 20; y--) if (dePe(dim, x, y, z)) return { x, y, z };
+          return undefined;
+        })();
+        for (const [qual, alvo] of [["da frente", chegada], ["da casinha", casinha]] as const)
+          check(`${nome}: de fora se chega a pé à escada ${qual}`, !!fora && !!(await anda(dim, fora, (p) => Math.abs(p.x - alvo.x) <= 1 && Math.abs(p.z - alvo.z) <= 1 && p.y === alvo.y, o, () => false)));
         const noMeio = (p: Vector3) => Math.abs(p.x - a.x) <= 2 && Math.abs(p.z - a.z) <= 2 && p.y === a.y;
-        check(`${nome}: da entrada se chega à arena a pé`, !!(await anda(dim, chegada, noMeio, o, () => false)));
+        for (const [qual, alvo] of [["da frente", chegada], ["da casinha", casinha]] as const)
+          check(`${nome}: da escada ${qual} se chega à arena a pé`, !!(await anda(dim, alvo, noMeio, o, () => false)));
         const boca = { de: em(OBRA.boca.de), ate: em(OBRA.boca.ate) };
         const naBoca = (x: number, z: number) => x >= boca.de.x && x <= boca.ate.x && z >= boca.de.z - 1 && z <= boca.de.z;
-        const fuga = await anda(dim, { x: a.x, y: a.y, z: a.z }, (p) => Math.abs(p.x - chegada.x) <= 1 && Math.abs(p.z - chegada.z) <= 1, o, naBoca);
+        const fuga = await anda(dim, { x: a.x, y: a.y, z: a.z }, (p) => [chegada, casinha].some((q) => Math.abs(p.x - q.x) <= 1 && Math.abs(p.z - q.z) <= 1), o, naBoca);
         check(`${nome}: a boca é a única saída a pé`, !fuga, fuga ? `${fuga.x},${fuga.y},${fuga.z}` : "");
         // luzes
         let luzes = 0;

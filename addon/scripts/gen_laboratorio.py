@@ -57,7 +57,7 @@ def gera(m):
     obra = {"footprint": 47, "raio": 35, "fundo": -6,
             "arena": {"dx": c["dx"], "dy": 1, "dz": c["dz"]},
             "alavanca": {"dx": c["dx"] + alavanca["dx"], "dy": 1, "dz": c["dz"] + alavanca["dz"]},
-            "boca": boca, "saida": m["saida_tanque"], "entrance": m["entrance"], "chests": m["chests"],
+            "boca": boca, "saida": m["saida_tanque"], "entrance": m["entrance"], "entradaCasinha": m["entrada_casinha"], "chests": m["chests"],
             "coberturas": m["coberturas"], "celulas": celulas, "fumaca": m["fumaca"], "luzes": m["luzes"],
             "escuro": m["luzes_invisiveis"], "brilhos": m["luzes_cristais"]}
     j = lambda o: json.dumps(o, ensure_ascii=False, separators=(", ", ": "))
@@ -100,7 +100,10 @@ export const OBRA: {{
   alavanca: Ponto;
   boca: {{ de: Ponto; ate: Ponto }};
   saida: {{ de: Ponto; ate: Ponto }};
+  /** pé da escada da frente à esquerda */
   entrance: Ponto;
+  /** pé da escada da direita; uma trilha de chão liga as duas */
+  entradaCasinha: Ponto;
   chests: Ponto[];
   coberturas: {{ de: Ponto; ate: Ponto }}[];
   /** algumas células de cada poça, para as bolhas */

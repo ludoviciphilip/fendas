@@ -88,6 +88,42 @@ export function* calca(dim: Dimension, o: Vector3): Generator<void, number, void
   return n;
 }
 
+/** faixa na frente da obra, por onde se chega */
+export const RAMPA = 14;
+const MADEIRA = /_log$|_wood$|mushroom_stem/;
+/**
+ * As duas escadas e a trilha de chão que as liga ficam na primeira fileira do desenho: a frente de fora é alisada para se
+ * chegar a pé (nem paredão, nem degrau). Só mexe DIANTE da obra, nunca nela: a trilha não pode ser tapada.
+ */
+export function* rampa(dim: Dimension, o: Vector3): Generator<void, number, void> {
+  const R = OBRA.raio;
+  let n = 0,
+    colunas = 0;
+  for (let d = 1; d <= RAMPA; d++)
+    for (let x = o.x - R; x <= o.x + R - 1; x++) {
+      const z = o.z - R - d;
+      let topo: number;
+      try {
+        topo = dim.getTopmostBlock({ x, z })?.y ?? o.y;
+      } catch {
+        continue;
+      }
+      let y = topo;
+      for (let i = 0; i < 48; i++, y--) {
+        const tipo = bloco(dim, { x, y, z })?.typeId ?? "minecraft:stone";
+        if (!OCO.test(tipo) && !MADEIRA.test(tipo)) break;
+      }
+      const alvo = Math.min(o.y + d, Math.max(o.y - d, y));
+      try {
+        if (y > alvo) dim.fillBlocks(new BlockVolume({ x, y: alvo + 1, z }, { x, y: topo, z }), "minecraft:air");
+        else if (y < alvo) dim.fillBlocks(new BlockVolume({ x, y: y + 1, z }, { x, y: alvo, z }), "minecraft:dirt");
+        if (y !== alvo) (bloco(dim, { x, y: alvo, z })?.setType("minecraft:coarse_dirt"), n++);
+      } catch {}
+      if (++colunas % 60 === 0) yield;
+    }
+  return n;
+}
+
 const COR_LUZ: Record<string, string> = { verde: "fendas:luz_turquesa", laranja: "fendas:luz_ambar", ambar: "fendas:luz_ambar", gelo: "fendas:luz_fria", fogo: "fendas:luz_ambar", raio: "fendas:luz_ambar", arcano: "fendas:luz_violeta" };
 /** um bloco de luz invisível em cada marco que esteja no ar */
 function* acende(dim: Dimension, center: Vector3): Generator<void, number, void> {
@@ -152,6 +188,7 @@ function* construir(dim: Dimension, center: Vector3, siteId: string): Generator<
     yield;
   }
   const calcadas = yield* calca(dim, o);
+  yield* rampa(dim, o);
   // árvore cortada pela obra sai inteira
   yield* copasSoltas(dim, o, o.y, OBRA.raio + 8);
   const R = OBRA.raio;
