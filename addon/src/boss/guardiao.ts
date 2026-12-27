@@ -742,7 +742,7 @@ function cacando(L: Luta, d: number, t: number): boolean {
   return false;
 }
 
-const SUBTITULOS = ["§7Você respeita o peso?", "§bOnde você pisa?", "§fO gelo aguenta?"];
+const SUBTITULOS = ["§7O inverno não dorme.", "§bO frio guarda o que perdeu.", "§fNem a aurora o aquece."];
 function trocaFase(L: Luta, fase: number) {
   const e = L.e;
   if (fase) cancela(L);

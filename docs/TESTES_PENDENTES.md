@@ -4,6 +4,19 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Clériga Corrompida mais difícil e legendas novas (0.15.35; `scriptevent fendas:simcleriga` antes)
+Em sobrevivência, sozinho e depois em grupo.
+- [ ] Fase 1: está difícil na medida? O que mata é erro seu, ou algo parece injusto?
+- [ ] Lanças: o estalo e o brilho dão para ver e ouvir? Na segurada, a pose fica armada (sem voltar ao normal)? A lança mirada adiante se percebe?
+- [ ] Espinhos: as três linhas aparecem inteiras e o vão é claro, sem ter de adivinhar?
+- [ ] Varrida que volta: o segundo corte tem aviso suficiente?
+- [ ] Véu que chega atacando: a fumaça dá tempo de virar, principalmente na câmera clássica?
+- [ ] Golpes emendados: ainda sobra hora de bater? A brecha ficou curta demais?
+- [ ] Fase 2: os dois tiros dos selos se distinguem (violeta e dourado)? O dourado parece um projétil ou uma corrente solta?
+- [ ] Réquiem: os dois anéis se veem e se ouvem a tempo de pular? Correntes e o golpe seguinte: deu para escapar depois de solto?
+- [ ] Fase 3: continua como antes?
+- [ ] Legendas novas de todos os chefes: o tom agrada? Alguma corta na tela?
+- [ ] Zéfira: sem a frase, dá para entender o escudo (fios de vento dos Brisantes) e os pilares (o do lado oposto chama)?
 
 ## Véu de Aprendiz (0.15.34)
 Antes, no mundo de teste: `scriptevent fendas:simveu`. Para começar do zero: `/fendas:novo`; para subir a maestria:

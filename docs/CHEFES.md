@@ -13,6 +13,7 @@ Modelo: Rei Sitiado (`addon/src/boss/rei_sitiado.ts`, teste `fendas:simrei`).
 7. **Escudo ou ajudante tem prazo** e some com o chefe. Sem ninguém de pé por 10 s, a luta recomeça do início.
 8. Postura quebrada cancela o golpe em andamento.
 9. Efeito grande só em golpe grande. Quem esquiva não é empurrado.
+10. A legenda de fase é de clima, curta e sombria: não diz o que fazer nem o que vem.
 
 ## Porta de névoa (ideia do Luis, 2026-12-24)
 Como nos Souls: isolar a arena para inimigos de fora não entrarem no meio da luta.
@@ -34,6 +35,33 @@ Como nos Souls: isolar a arena para inimigos de fora não entrarem no meio da lu
 | 1, até 66% | Você sabe ler e esquivar? | Cortes em sequência, investida, corrente que puxa |
 | 2, até 33% | Você luta sem parar no lugar? | Pedras do cerco, onda que se pula, salto, investida dupla |
 | 3 | Quem você ataca primeiro? | Guardas que cortam o dano pela metade, investida tripla, três cortes, explosão final |
+
+## Clériga Corrompida (fases 1 e 2 refeitas na 0.15.35)
+Vida 170. Ritual que precisa ser interrompido. Tempos em ticks (20 = 1 s), contados do começo do golpe. Dano antes dos
+multiplicadores: lança, pulso, anel, chuva e corrente 8; espinhos, varrida e lança dupla 12; onda do prazo 14.
+
+**Fase 1 (até 60%): você lê o ritmo, ou só anda de lado?**
+| Golpe | Como é | Saída | Brecha |
+|---|---|---|---|
+| Lanças | Três, a 0,9 bloco por tick. A 2ª ou a 3ª é segurada por 10 a 16 ticks. Estalo e brilho 5 ticks antes de cada uma, com a mira já travada. A última mira onde você vai estar | Mudar de rumo ou parar no estalo; esquivar | 20 |
+| Espinhos | Leque de três linhas (0 e 40 graus); a poeira do cajado mostra as três antes | O vão entre as linhas; esquivar | 26 |
+| Varrida | Um corte no tick 13. Metade das vezes volta: estalo no 23 e segundo corte no 29 | Recuar, costas, esquivar | 14 (24 com a volta) |
+| Véu | Some e surge; às vezes só surge, às vezes já varre (14 ticks depois de aparecer) ou solta uma lança | Recuar da varrida, lado da lança, esquivar | 14 (16 com ataque) |
+
+Três vezes em dez, lanças, espinhos ou varrida emendam em outro golpe: não há brecha no meio, e a do segundo ganha 10 ticks.
+
+**Fase 2 (60% a 30%): o que você quebra, e como volta à luta?**
+- Ritual: os selos atiram em duas vozes alternadas, uma a cada 20 ticks: a lança de sombra (lenta) e o grilhão dourado
+  (mais rápido, não prende). Dois golpes quebram um selo; com selo de pé ela quase não se fere; prazo de 25 s.
+- Depois do ritual, os golpes da fase 1 e mais dois:
+
+| Golpe | Como é | Saída | Brecha |
+|---|---|---|---|
+| Correntes | Corrente rasteira no tick 15, prende 1 s. Se prender, às vezes emenda outro golpe 22 ticks depois, que só acerta com você já solto | Andar de lado, esquivar | 18 |
+| Réquiem | Dois anéis de sombra (ticks 24 e 46), raio 8, cada um com carga e estalo | Pular, esquivar, sair do alcance | 34 |
+
+**Fase 3 (até 30%): você aguenta a chuva?** Como antes: segundo ritual (um pulso por vez), chuva de lanças (brecha 40),
+correntes (30), lança dupla (40), lanças lentas em ritmo fixo (30), espinhos em linha (40), varrida (30) e véu (30).
 
 ## Próximos (aprovados pelo Luis em 2026-12-23: "Li e adorei TUDO!!!")
 | Chefe | Ideia central | Fase que muda tudo |

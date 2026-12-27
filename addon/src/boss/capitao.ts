@@ -1,7 +1,7 @@
 /**
  * Luta do Capitão Bandido (chefe elite), pelas regras de docs/CHEFES.md: um duelo sujo, rápido e com fintas.
- * Fase 1, "você cai na finta?": três cortes, finta, investida, recuo com punhal e aparar.
- * Fase 2 (55%), "quem você ataca primeiro?": areia nos olhos e um arqueiro que muda de telhado.
+ * Fase 1: três cortes, finta, investida, recuo com punhal e aparar.
+ * Fase 2 (55%): areia nos olhos e um arqueiro que muda de telhado.
  * Abaixo de 20%, uma vez: combo, finta e investida emendados, e ele fica ofegante.
  * Cada golpe é uma linha do tempo que morre se ele cair, mudar de fase ou quebrar a postura.
  */
@@ -711,7 +711,7 @@ function trocaFase(e: Entity, L: Luta, fase: number) {
   L.fase = fase;
   cancela(e, L);
   conta("fase" + (fase + 1));
-  for (const p of alvos(e, 40)) showTitle(p, "§6O Capitão Bandido", { subtitle: fase ? "§eQuem você ataca primeiro?" : "§7Você cai na finta?", fadeInDuration: 6, stayDuration: 40, fadeOutDuration: 12 });
+  for (const p of alvos(e, 40)) showTitle(p, "§6O Capitão Bandido", { subtitle: fase ? "§eJá não resta honra a perder." : "§7A estrada cobra o seu preço.", fadeInDuration: 6, stayDuration: 40, fadeOutDuration: 12 });
   if (!fase) {
     L.livreEm = now() + 20;
     return void sound(dim, "mob.vindicator.ambient", e.location, 1, 0.7);
