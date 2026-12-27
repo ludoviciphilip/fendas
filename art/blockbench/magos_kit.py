@@ -172,18 +172,25 @@ def mao_mundo(m, pose, side):
 def assenta(m, hand, ax):
     """o cajado corre na mão para a ponta de baixo nunca entrar no chão."""
     fundo = hand[1] - ax[1] * m.cajado_base
-    if fundo >= .5:
+    folga = getattr(m, "folga", .5)
+    if fundo >= folga:
         return hand
     if ax[1] > .35:
-        return [hand[i] + ax[i] * (.5 - fundo) / ax[1] for i in range(3)]
-    return [hand[0], hand[1] + .5 - fundo, hand[2]]
+        return [hand[i] + ax[i] * (folga - fundo) / ax[1] for i in range(3)]
+    return [hand[0], hand[1] + folga - fundo, hand[2]]
 
 
 def pose_de(m, q, prev):
     """parâmetros -> pose: tronco, pernas, braços e cajado (com a ponta de baixo nunca abaixo do chão)."""
     # agachar é descer o quadril (os pés ficam no chão), não a raiz
     q = dict(q, body_p=K.add(q["body_p"], q["root_p"]), root_p=[0, 0, 0])
+    # com os dois pés plantados, o que sobe é só o tronco: a perna esticada não alcança o chão de mais alto
+    sobe = 0.0
+    if q["rf"][1] <= 0 and q["lf"][1] <= 0 and q["body_p"][1] > 0:
+        sobe = q["body_p"][1]
+        q["body_p"] = [q["body_p"][0], 0.0, q["body_p"][2]]
     pose = K.body_pose(m, q, prev)
+    pose["body"]["p"] = [pose["body"]["p"][0], pose["body"]["p"][1] + sobe, pose["body"]["p"][2]]
     K.arm_pose(m, pose, prev, "right", q["rh"], q["rp"])
     hand = mao_mundo(m, pose, "right")
     ax = unit(q["ax"])

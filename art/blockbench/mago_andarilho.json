@@ -1,0 +1,16 @@
+{
+  "entity": "mago_andarilho",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.mago_andarilho",
+  "animations": [
+    "idle",
+    "anda",
+    "conversa",
+    "some"
+  ],
+  "textures": {
+    "color": "mago_andarilho",
+    "glow": "mago_andarilho_glow",
+    "mer": "mago_andarilho_mer"
+  }
+}
