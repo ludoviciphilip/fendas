@@ -1,0 +1,19 @@
+{
+  "entity": "livro_faminto",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.livro_faminto",
+  "animations": [
+    "idle",
+    "surge",
+    "voa",
+    "morde",
+    "fecha",
+    "estoura",
+    "some"
+  ],
+  "textures": {
+    "color": "livro_faminto",
+    "glow": "livro_faminto_glow",
+    "mer": "livro_faminto_mer"
+  }
+}
