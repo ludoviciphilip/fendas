@@ -32,6 +32,7 @@ const LORE_SKILL: Record<string, string> = {
   sapo_brejo: "Ele jura que foi sem querer. Todas as vezes.",
   nuvem_estimacao: "Não obedece. Só concorda, depois de um tempo.",
   constelacao: "Quem desenha no céu devagar costuma ser lido por ele.",
+  sombra_desobediente: "Ela obedece na maior parte das vezes. A parte menor é a que preocupa.",
   sementes_travessas: "Plante com carinho. Elas não vão ficar onde você plantou.",
   livro_faminto: "Não o deixe na mesma estante dos livros de receitas.",
   maldicao: "Não é ódio. É um nome dito devagar demais.",
