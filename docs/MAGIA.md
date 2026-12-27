@@ -424,3 +424,19 @@ Proposta para o mod (a confirmar com o Luis):
 - O Mestre também vende Poção de Cura Menor e Poção de Cura (não há água benta no mod).
 - Baú do fundo da capela: uma parte por jogador (2 pergaminhos, diamantes, Penas, poções, maçã dourada, esmeraldas).
 
+## Casas de bruxa (versão 0.15.30)
+Desenho aprovado: `docs/concept/magia_mundo/casa_bruxa_1_1.webp`, as três casas, uma moradora em cada. São mais comuns que a Academia e a
+Abadia e nascem em pântano, floresta escura, floresta e taiga. Dentro é seguro; fora, o brejo segue normal. As moradoras não morrem nem saem do lugar.
+
+| Casa | Moradora | Cobra | Vende | Pedido | Recompensa |
+|---|---|---|---|---|---|
+| Casa Torta | Zulmira (alta, ameixa e mostarda, corvo) | penas | pergaminhos de encantamento que o Mercador já vende (mesmo preço), Poção de Mana 3, três frascos 1 | 4 olhos de aranha | 8 penas, 1 Poção de Mana, 80 XP |
+| Casa do Toco | Vó Candeia (figura 6 da folha, chapéu de cogumelos e velas) | um pouco de vida | mana (25%), fôlego (20%), frascos e cogumelos (10%), pepitas e pó luminoso (20%) da vida máxima | 6 linhas | 8 penas, 1 Poção de Fôlego, 80 XP |
+| Palafita | Taboa (nova, ruiva, capa verde-água) | penas | Cura Menor 2, Fôlego 2, cogumelos, açúcar e maçãs 1 | vencer 3 aranhas ali perto | 6 penas, 2 Poções de Fôlego, 90 XP |
+
+- **Preço em vida:** avisado na fala, na loja e no botão de compra; três trocas por dia com cada jogador; nunca deixa menos de dois corações; sem
+  Poção de Cura (seria de graça). Não muda a vida máxima.
+- O caldeirão é só cenário; receitas ficam para a versão de Alquimia. As Três Irmãs não aparecem aqui.
+- Código: `art/vilas/casas_bruxa.py` (casas), `art/blockbench/build_bruxas.py` (moradoras), `world/casas_bruxa*.ts`, `quests/bruxas.ts`,
+  `world/luz.ts` (luz por partícula, a mesma da Abadia), `scripts/gen_bruxas.py` e `scripts/gen_casas_luz.py`.
+

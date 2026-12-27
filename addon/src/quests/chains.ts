@@ -55,6 +55,8 @@ export interface ChainDef {
   rewardRep?: { race: string; amount: number } | { race: string; amount: number }[];
   /** raça "dona" da cadeia, para listar/ofertar pelo posto de Missões daquela vila (ver villages.ts) */
   raceId?: string;
+  /** pedido fora de vila: como chamar o lugar, e sem recado no posto de Missões */
+  lugar?: string;
   /** falas ao iniciar/concluir, contadas no posto de Missões (as demais ficam em falas_vilas.ts) */
   dialogue?: { start?: string; end?: string };
 }
@@ -123,7 +125,7 @@ export function activeChainLines(p: Player): string[] {
     let onde = "";
     if (step.type === "kill" && s.loc) {
       const d = distXZ(p.location, s.loc);
-      onde = d > HUNT_RANGE ? ` §e(volte à vila: ${Math.round(d)} blocos ao ${rumo(s.loc.x - p.location.x, s.loc.z - p.location.z)}, X ${Math.round(s.loc.x)} Z ${Math.round(s.loc.z)})` : " §e(os alvos estão por perto)";
+      onde = d > HUNT_RANGE ? ` §e(volte ${def.lugar ?? "à vila"}: ${Math.round(d)} blocos ao ${rumo(s.loc.x - p.location.x, s.loc.z - p.location.z)}, X ${Math.round(s.loc.x)} Z ${Math.round(s.loc.z)})` : " §e(os alvos estão por perto)";
     }
     out.push(`§6${def.title}§7: ${step.text}${prog}${onde}`);
   }
@@ -157,6 +159,7 @@ function completeChain(p: Player, id: string, def: ChainDef) {
   for (const r of reps) addChainRep(p, r.race, r.amount);
   msg(p, `§a✔ Cadeia concluída: §f${def.title}§7! §a+${def.rewardXp} XP`);
   // o fim é ouvido numa conversa, nunca numa janela no meio da luta (quests/vila_conversa.ts)
+  if (def.lugar) return;
   st[id].recado = true;
   msg(p, "§7Passe no posto de Missões da vila: há um recado para você.");
 }

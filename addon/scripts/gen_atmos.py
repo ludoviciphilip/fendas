@@ -95,10 +95,11 @@ e["description"]["identifier"] = "fendas:nevoa"
 c.pop("minecraft:emitter_shape_sphere")
 c["minecraft:emitter_shape_box"] = {"half_dimensions": ["variable.radius ?? 3", 0.3, "variable.radius ?? 3"], "direction": ["math.random(-1, 1)", 0.05, "math.random(-1, 1)"]}
 c["minecraft:particle_initial_speed"] = "(variable.speed ?? 0.25) * math.random(0.5, 1)"
-c["minecraft:particle_initial_spin"] = {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-6, 6)"}
+# faixa larga e baixa, sem giro: quadrada, uma baforada sozinha parecia uma bola
+c.pop("minecraft:particle_initial_spin", None)
 c["minecraft:particle_lifetime_expression"] = {"max_lifetime": "(variable.life ?? 7) * math.random(0.8, 1.2)"}
 c["minecraft:particle_motion_dynamic"] = {}
 t = "(variable.size ?? 1.6) * (0.8 + 0.5 * variable.particle_age / variable.particle_lifetime)"
-c["minecraft:particle_appearance_billboard"]["size"] = [t, t]
+c["minecraft:particle_appearance_billboard"]["size"] = [f"2.1 * {t}", f"0.55 * {t}"]
 w(RP / "particles/nevoa.json", p)
 print(len(loc), "luzes,", len(NEBLINA), "neblinas")

@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:npc_bruxa_candeia",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/bruxa_candeia",
+        "glow": "textures/entity/bruxa_candeia_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.bruxa_candeia"
+      },
+      "animations": {
+        "idle": "animation.fendas.bruxa_candeia.idle",
+        "falar": "animation.fendas.bruxa_candeia.falar",
+        "mexer": "animation.fendas.bruxa_candeia.mexer",
+        "estado": "controller.animation.bruxa_candeia.estado"
+      },
+      "scripts": {
+        "animate": [
+          "estado"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.bruxa_candeia_base",
+        "controller.render.bruxa_candeia_glow"
+      ]
+    }
+  }
+}

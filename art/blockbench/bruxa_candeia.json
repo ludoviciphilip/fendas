@@ -1,0 +1,15 @@
+{
+  "entity": "bruxa_candeia",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.bruxa_candeia",
+  "animations": [
+    "idle",
+    "falar",
+    "mexer"
+  ],
+  "textures": {
+    "color": "bruxa_candeia",
+    "glow": "bruxa_candeia_glow",
+    "mer": "bruxa_candeia_mer"
+  }
+}

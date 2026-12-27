@@ -3,6 +3,19 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Casas de bruxa (0.15.30; `/fendas:teste` > Ir à casa de bruxa mais próxima)
+Antes, no mundo de teste: `scriptevent fendas:simcasas` e `scriptevent fendas:simcasaslugar` (em quantas de 12 regiões cada casa nasce).
+- [ ] As três casas parecem as do desenho, de dia e de noite? O gancho da torta, o topo quebrado do toco, o telhado da palafita.
+- [ ] O terreno em volta casa com o pântano, a floresta escura e a taiga, sem parede, buraco, árvore cortada ou água escorrendo?
+- [ ] Dentro dá para andar sem prender? Porta, escadas do toco e da palafita, caldeirão (não queima), cama.
+- [ ] Moradoras: tamanho, rosto, parado, falar e mexer no caldeirão. A colher fica dentro do caldeirão?
+- [ ] Toque no controle e no Switch: a conversa abre? Loja, pedido e o aviso do preço em vida estão claros?
+- [ ] Luz nova: mancha âmbar das janelas no chão, brilho do caldeirão, reflexo comprido das lanternas na água (deitado, no sentido da casa,
+  sem piscar nem afundar). Discreta de dia? Forte demais de noite?
+- [ ] Névoa baixa: parece névoa ou ainda parece bola? Fumaça das chaminés (e a do caldeirão dentro de casa atrapalha?).
+- [ ] Switch 2 e várias pessoas: alguma queda de quadros perto das casas?
+- [ ] A luz da Abadia continua igual (o código dela passou para um módulo comum).
+
 ## Iluminação da Abadia do Sino Baixo (0.15.29; vale nas já construídas, de noite e com Vibrant Visuals)
 - [ ] Feixes na nave: aparecem descendo da rosácea para o chão (e não subindo)? De lado e do altar parecem luz, sem retângulo nem faixa de papel? Fortes demais ou fracos?
 - [ ] Reflexo da flor no chão da nave e no tabuleiro da ponte: deitado, comprido no sentido da nave, sem tremer nem piscar ao ficar parado olhando um minuto.

@@ -24,6 +24,8 @@ import { Janela } from "./janela";
 import { Modo, NOME_MODO, RAINHA, limpa, lua, rainhaTeste } from "../magia/rainha_lua";
 import { LUA_CEU, luaCeu } from "../magia/lua_ceu";
 import { kitArmaduras } from "../realm/armaduras";
+import { CASAS } from "../world/casas_bruxa";
+import { ensureNearest, nearbySites } from "../world/placement";
 
 const PERSONAGEM = "fendas:teste_antes";
 const PROVA = "fendas:teste_prova";
@@ -260,6 +262,20 @@ export async function levaAAcademia(p: Player) {
   if (p.isValid) enche(p);
 }
 
+/** a casa de bruxa mais próxima, das três; se uma não achar terreno, tenta a seguinte */
+export async function levaACasaDeBruxa(p: Player) {
+  guardaLugar(p);
+  const perto = (tipo: string) => Math.min(Infinity, ...nearbySites(p.location, { type: tipo, regions: 2 }).map((s) => s.dist));
+  for (const tipo of CASAS.map((c) => c.tipo).sort((a, b) => perto(a) - perto(b))) {
+    if (!p.isValid) return;
+    msg(p, "§7Procurando uma casa de bruxa...");
+    if (!(await ensureNearest(tipo, p.location))) continue;
+    await testeGanchos.irPara?.(p, tipo);
+    break;
+  }
+  if (p.isValid) enche(p);
+}
+
 export async function levaAAbadia(p: Player) {
   guardaLugar(p);
   await testeGanchos.irPara?.(p, "abadia_alagada");
@@ -401,6 +417,7 @@ export function menuTeste(p: Player) {
     ["Ir à Academia mais próxima", () => levaAAcademia(p)],
     ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Ir à Abadia mais próxima", () => levaAAbadia(p)],
+    ["Ir à casa de bruxa mais próxima", () => levaACasaDeBruxa(p)],
     ["Voltar para onde estava", () => voltar(p)],
   ]);
 }
