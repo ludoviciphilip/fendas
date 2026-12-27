@@ -389,7 +389,7 @@ def enfeitar_rocha(m):
         elif q < .42:
             m.set(u, y, v, "moss_block")
         if y >= 9 and q > .56 and ruido(u, v, 2, 8) > .45 and livre(u, y + 1, v):
-            m.set(u, y + 1, v, "snow_layer", height=0, covered_bit=False)
+            m.set(u, y + 1, v, "white_carpet")
 
 
 def ocar(m):

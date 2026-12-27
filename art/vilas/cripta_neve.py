@@ -51,7 +51,7 @@ def guardiao(b, r, cx, z):
         b.stair(cx + s * 2, y + 5, z - 1, "cobbled_deepslate_stairs", "s")                           # escarcela
         b.stair(cx + s * 4, y + 10, z, "cobbled_deepslate_stairs", "w" if s > 0 else "e")
         put(b, x, y + 10, z, "snow")
-        put(b, cx + s * 2, y + 10, z, "snow_layer", height=2)
+        put(b, cx + s * 2, y + 10, z, "white_carpet")
         put(b, cx + s * 2, y + 1, z - 1, "cobbled_deepslate")
     b.set(cx, y + 7, z - 1, "polished_deepslate")        # punho
     b.set(cx - 1, y + 7, z - 1, "chiseled_deepslate")
@@ -66,9 +66,9 @@ def guardiao(b, r, cx, z):
     b.set(cx + 1, y + 11, z - 1, "deepslate_tile_wall")
     b.stair(cx, y + 11, z - 1, "deepslate_tile_stairs", "s", top=True)
     m(0, 12, 0, 0, 12, 1)
-    b.set(cx - 1, y + 12, z, "snow_layer", height=2)
-    b.set(cx + 1, y + 12, z, "snow_layer", height=2)
-    b.set(cx, y + 13, z, "snow_layer", height=1)
+    b.set(cx - 1, y + 12, z, "white_carpet")
+    b.set(cx + 1, y + 12, z, "white_carpet")
+    b.set(cx, y + 13, z, "white_carpet")
 
 
 def portal():
@@ -202,7 +202,7 @@ def portal():
                 if q > .9 and cheio(b.get(x, G, z)):
                     b.set(x, G + 1, z, "snow")
                 elif q > .3:
-                    b.set(x, G + 1, z, "snow_layer", height=r.randint(0, 3))
+                    b.set(x, G + 1, z, "white_carpet")
     return finalizar(b)
 
 
