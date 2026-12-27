@@ -68,6 +68,8 @@ export interface StructureTypeDef {
   aguaMax?: number;
   /** motivo para não construir neste ponto, visto só na hora da obra natural */
   recusa?: (dim: Dimension, x: number, y: number, z: number) => string | undefined;
+  /** mede o terreno sempre com área própria: a obra é maior do que o que o jogador costuma ter carregado */
+  sondaComArea?: boolean;
   /** onde o /fendas:irpara deixa o jogador */
   chegada?: (center: Vector3) => Vector3;
 }
@@ -411,7 +413,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         }
       }
       // terreno grande não cabe no que o jogador carregou: sonda sempre com área própria
-      if (footprint <= 40 && dim.isChunkLoaded({ x: ox, y: 64, z: oz })) got = await probe();
+      if (!def.sondaComArea && footprint <= 40 && dim.isChunkLoaded({ x: ox, y: 64, z: oz })) got = await probe();
       else {
         const pr = footprint + 8;
         await withArea(dim, "fendas_probe_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - pr, y: 0, z: oz - pr }, { x: ox + pr, y: 100, z: oz + pr }, async () => {

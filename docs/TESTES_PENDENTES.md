@@ -4,6 +4,16 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Casa alquímica e círculo druida (0.15.39; `scriptevent fendas:simalquimista` e `simdruida` antes)
+Para ir: `/fendas:teste` > "Ir ao alquimista mais próximo" ou "Ir ao círculo druida mais próximo".
+- [ ] De noite, os dois lugares têm o clima que você queria? Falta ou sobra luz? Compare com a Abadia e a Academia.
+- [ ] Fumaça rosa e verde, espuma da roda e brilho da estufa: bonitos, ou poluem a tela? Caem quadros no Switch 2 com os cinco juntos?
+- [ ] Árvore: pétalas, vaga-lumes, folhas e neve aparecem cada um no seu lado? A neve continua lá depois de alguns dias?
+- [ ] No terreno de verdade: a casa e o morro da árvore assentam bem, sem paredão, buraco embaixo ou água vazando? A roda fica na água?
+- [ ] Silvério e Aroeira: as falas têm personalidade? (O visual deles ainda é provisório.) Loja e pedido funcionam com o controle?
+- [ ] Lições na estufa, no caldeirão, na água do verão e na clareira: entende-se o que fazer? Ao acabar, o lugar volta como estava?
+- [ ] Depois de fechar e abrir o mundo: cada morador continua lá, um só, e os baús não quebram.
+- [ ] Na Casa do Toco e na Palafita, a fala que manda procurar o novo lugar ajuda?
 
 ## Constelação (0.15.38; `scriptevent fendas:simconstelacao` antes)
 No mundo de teste: `/fendas:magias ceu`, em sobrevivência, com cajado na mão.

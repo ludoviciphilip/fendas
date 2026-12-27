@@ -1,0 +1,27 @@
+{
+ "footprint": 19,
+ "ground": [
+  {
+   "block": "minecraft:podzol",
+   "weight": 1
+  }
+ ],
+ "paths": [],
+ "buildings": [],
+ "props": [
+  {
+   "id": "casa_alquimica_0_0_0",
+   "dx": -1,
+   "dz": 0,
+   "facing": 0,
+   "dy": -3
+  },
+  {
+   "id": "casa_alquimica_1_0_0",
+   "dx": 16,
+   "dz": 0,
+   "facing": 0,
+   "dy": -3
+  }
+ ]
+}

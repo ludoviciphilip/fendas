@@ -1,7 +1,7 @@
 /**
  * As lições das casas, do coven, das vilas e dos guardas (quests/moldes/licoes_casas.ts) e quem as oferece.
  * Para cada lição: errar volta, fazer certo conquista os dois que estão juntos, desistir e morrer limpam, tudo devolvido.
- * scriptevent fendas:simlicoes1 (casas Torta e do Toco), simlicoes2 (palafita), simlicoes3 (coven e Mestres),
+ * scriptevent fendas:simlicoes1 (casas Torta e do Toco e o alquimista), simlicoes2 (palafita e círculo druida), simlicoes3 (coven e Mestres),
  * simlicoes4 e simlicoes5 (guardas), simlicoes7 (nuvem e estrelas), simlicoes6 (as conversas, com a chave desligada e ligada) — SÓ no mundo de teste.
  * A magia solta é avisada ao motor como o jogo avisaria; a Maré é lançada de verdade.
  */
@@ -431,8 +431,8 @@ const prepara = (q: Player, id: string) => {
 };
 
 const GRUPOS: [string, number, () => string[]][] = [
-  ["licoes1", 20000, () => [...porDestino("casa_torta"), ...porDestino("casa_toco")]],
-  ["licoes2", 20600, () => porDestino("palafita")],
+  ["licoes1", 20000, () => [...porDestino("casa_torta"), ...porDestino("casa_toco"), ...porDestino("alquimista")]],
+  ["licoes2", 20600, () => [...porDestino("palafita"), ...porDestino("circulo_druida")]],
   ["licoes3", 21200, () => [...porDestino("coven"), ...porDestino("vila_shadar"), ...porDestino("vila_feerico"), ...porDestino("vila_ventano")].filter((id) => RESOLVE[id])],
   ["licoes4", 21800, () => porDestino("guarda").slice(0, 7)],
   ["licoes5", 22800, () => porDestino("guarda").slice(7)],

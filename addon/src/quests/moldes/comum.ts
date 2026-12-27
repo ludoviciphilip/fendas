@@ -60,6 +60,8 @@ export function area(d0: number, d1: number, w0: number, w1: number): P3[] {
 
 /** procura perto da origem um lugar em que tudo caiba só em ar: nada do que alguém construiu é trocado */
 export function acha(t: Tentativa, e: Espaco): boolean {
+  // num lugar de verdade o quadro é dado: quem confere o espaço é o cenário ao ser posto (só entra em ar)
+  if (t.m.fixo) return !!(t.m.q = t.m.fixo);
   return procura(t, e) || (!!(t.missao.config as { tablado?: boolean })?.tablado && tablado(t, e));
 }
 /** sem chão livre (brejo, casa apertada): um tablado de tábuas por cima, que sai junto com a cena */

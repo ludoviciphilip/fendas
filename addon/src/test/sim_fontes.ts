@@ -59,7 +59,7 @@ export function simFontes() {
     // o que sai de baú ou de chefe tem molde "nenhum"; todo o resto precisa de missão e de quem a ofereça
     const semMissao = fontes.filter((id) => FONTE[id].molde !== "nenhum" && !MISSOES.has(id));
     check("toda habilidade com molde tem missão", !semMissao.length, `${semMissao.length}`);
-    const oferecem = ["academia", "prova_final", "observatorio", "abadia", "casa_torta", "casa_toco", "palafita", "coven", "vila_shadar", "vila_feerico", "vila_ventano", "guarda"];
+    const oferecem = ["academia", "prova_final", "observatorio", "abadia", "casa_torta", "casa_toco", "palafita", "alquimista", "circulo_druida", "coven", "vila_shadar", "vila_feerico", "vila_ventano", "guarda"];
     const orfas = [...MISSOES.keys()].filter((id) => !oferecem.includes(FONTE[id]?.destino));
     check("toda missão tem quem a ofereça", !orfas.length, `${orfas.length}`);
     // sem missão, só o que tem lugar próprio: loja, baú ou chefe

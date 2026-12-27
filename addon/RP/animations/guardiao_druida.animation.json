@@ -1,0 +1,93 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.fendas.guardiao_druida.idle": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "body": {
+          "rotation": [
+            "math.sin(query.anim_time * 90) * 1.2",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time * 90) * 2",
+            "math.sin(query.anim_time * 90 + 60) * 6",
+            0
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            0,
+            0,
+            "2 + math.sin(query.anim_time * 90) * 2"
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            0,
+            0,
+            "-2 - math.sin(query.anim_time * 90) * 2"
+          ]
+        }
+      }
+    },
+    "animation.fendas.guardiao_druida.conversa": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time * 360) * 5",
+            0,
+            "math.sin(query.anim_time * 180) * 3"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-35 + math.sin(query.anim_time * 180) * 18",
+            0,
+            6
+          ]
+        }
+      }
+    },
+    "animation.fendas.guardiao_druida.trabalha": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "body": {
+          "rotation": [
+            "14 + math.sin(query.anim_time * 90) * 4",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            10,
+            "math.sin(query.anim_time * 90) * 8",
+            0
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-55 + math.sin(query.anim_time * 180) * 16",
+            "math.cos(query.anim_time * 180) * 16",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-20",
+            0,
+            -4
+          ]
+        }
+      }
+    }
+  }
+}

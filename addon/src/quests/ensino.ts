@@ -10,7 +10,8 @@ import { ABILITIES } from "../classes/abilities";
 import { getData } from "../core/data";
 import { msg } from "../core/util";
 import { temConquista } from "./concede";
-import { MISSOES, desistir, iniciar, missaoDe } from "./etapas";
+import { MISSOES, Opcoes, desistir, iniciar, missaoDe } from "./etapas";
+import { SEM_LUGAR } from "./moldes/comum";
 import { faltaParaAula } from "./requisitos";
 
 export type Mostra = (fala: string, respostas: string[]) => Promise<number>;
@@ -29,6 +30,8 @@ export interface Onde {
   frente?: { x: number; z: number };
   /** povo de quem ensina (vilas) */
   raca?: string;
+  /** onde a lição monta no lugar de verdade; se não couber, procura espaço em volta da origem */
+  noLugar?: (id: string) => Partial<Opcoes> | undefined;
 }
 
 const sabe = (p: Player, id: string) => !SKILLS[id].art && !!getData(p).learned?.includes(id);
@@ -49,7 +52,14 @@ export function licoesEm(p: Player, destinos: Destino[], raca?: string): Licao[]
 
 /** "ok" ou o motivo de não começar */
 export function pedeAula(p: Player, id: string, onde: Onde): string {
-  return iniciar(p, id, { lugar: onde.key, origem: onde.origem, frente: onde.frente, raca: onde.raca }) ?? "ok";
+  const base: Opcoes = { lugar: onde.key, origem: onde.origem, frente: onde.frente, raca: onde.raca };
+  const proprio = onde.noLugar?.(id);
+  if (proprio) {
+    const r = iniciar(p, id, { ...base, ...proprio });
+    // só vale procurar outro canto quando o problema é o lugar (alguém construiu ali)
+    if (r !== SEM_LUGAR) return r ?? "ok";
+  }
+  return iniciar(p, id, base) ?? "ok";
 }
 
 export interface Voz {

@@ -109,6 +109,8 @@ import { startAbadia } from "./world/abadia";
 import { startEnsinoAbadia } from "./world/abadia_ensino";
 import { startCasasBruxa } from "./world/casas_bruxa";
 import { startCoven } from "./world/coven";
+import { startLugaresDeEnsino } from "./world/alq";
+import { startAlquimia } from "./quests/alquimia";
 import { startBruxas } from "./quests/bruxas";
 import { chegadaDe, structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, aposPovo, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
@@ -994,6 +996,8 @@ function start() {
   startCasasBruxa();
   startCoven();
   startBruxas();
+  startLugaresDeEnsino();
+  startAlquimia();
   startEnsino();
   startConcede();
   startMissoes(); // depois do ensino: soma-se ao gancho das magias sem ritual

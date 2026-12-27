@@ -131,6 +131,9 @@ ATMOS.abadia = {
 };
 // o coven só usa a neblina: luz, brasas e baforadas são dele (world/coven.ts), dentro do teto de partículas
 ATMOS.coven = { halos: [] };
+// o mesmo na casa alquímica e no círculo druida (world/alq_luz.ts)
+ATMOS.casa_alquimica = { halos: [] };
+ATMOS.circulo_druida = { halos: [] };
 /** trecho de um sítio com neblina própria: devolve o nome dela, ou undefined fora do trecho */
 export const SUBZONA: Record<string, (loc: Vector3, center: Vector3) => string | undefined> = {};
 

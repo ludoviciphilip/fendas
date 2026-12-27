@@ -8,9 +8,9 @@ import { SKILLS } from "./memory";
 /** a chave única: desligada, lojas, aulas e baús seguem a regra antiga. Só os testes a mudam em execução */
 export const CONQUISTA = { ligada: true };
 
-export type Destino = "mercador" | "academia" | "abadia" | "casa_torta" | "casa_toco" | "palafita" | "coven" | "vila_shadar" | "vila_feerico" | "vila_ventano" | "guarda" | "acampamento" | "forte" | "castelo" | "masmorra" | "chefe_guardiao_gelo" | "chefe_devorador_selva" | "chefe_verme_dunas" | "chefe_cleriga_corrompida" | "chefe_rei_sitiado" | "chefe_capitao_bandido" | "chefe_zefira" | "prova_final" | "ala_ruinas" | "observatorio" | "torre";
+export type Destino = "mercador" | "academia" | "abadia" | "casa_torta" | "casa_toco" | "palafita" | "coven" | "vila_shadar" | "vila_feerico" | "vila_ventano" | "guarda" | "acampamento" | "forte" | "castelo" | "masmorra" | "chefe_guardiao_gelo" | "chefe_devorador_selva" | "chefe_verme_dunas" | "chefe_cleriga_corrompida" | "chefe_rei_sitiado" | "chefe_capitao_bandido" | "chefe_zefira" | "prova_final" | "ala_ruinas" | "observatorio" | "torre" | "alquimista" | "circulo_druida";
 /** o lugar planejado, quando o de hoje é provisório */
-export type DestinoFinal = Destino | "tres_irmas" | "alquimista" | "circulo_druida" | "reitor" | "experimento";
+export type DestinoFinal = Destino | "tres_irmas" | "reitor" | "experimento";
 export type MoldeId = "travessia" | "seguir" | "imitar" | "achar" | "guardar" | "mudar" | "duelo" | "ritmo" | "colher" | "decifrar" | "resistir" | "preco" | "nenhum";
 export type Tema = "cripta_neve" | "templo_selva" | "cripta_afundada" | "mina_deserto";
 
@@ -59,8 +59,8 @@ export const LUGARES: Record<DestinoFinal, { nome: string; pista: string }> = {
   observatorio: { nome: "Observatório da Academia", pista: "O relógio do observatório anda para trás uma hora por noite." },
   torre: { nome: "Torre do Mago", pista: "A luz da torre apagou, os livros não." },
   tres_irmas: { nome: "Três Irmãs", pista: "As pedras são três. Alguém ainda falta." },
-  alquimista: { nome: "Alquimista", pista: "Fumaça colorida numa chaminé: tem gente misturando o que não devia." },
-  circulo_druida: { nome: "Círculo druida", pista: "Há uma árvore que vive as quatro estações ao mesmo tempo." },
+  alquimista: { nome: "Casa alquímica (Silvério)", pista: "Fumaça colorida numa chaminé: tem gente misturando o que não devia." },
+  circulo_druida: { nome: "Círculo druida (Aroeira)", pista: "Há uma árvore que vive as quatro estações ao mesmo tempo." },
   reitor: { nome: "Reitor", pista: "O relógio do observatório anda para trás uma hora por noite." },
   experimento: { nome: "Experimento", pista: "Um frasco quebrado que muda de cor. O resto do tanque não está aqui." },
 };
@@ -174,12 +174,12 @@ export const FONTE: Record<string, Fonte> = {
   jato_dagua: { destino: "academia", molde: "mudar", tarefa: "Apagar o incêndio da estufa e girar a roda.", pista: "A estufa cheira a fumaça.", sorteio: true },
   labareda: { destino: "academia", molde: "mudar", tarefa: "Acender os braseiros do salão com um só sopro cada.", pista: "Há braseiros que ninguém acende há anos.", sorteio: true },
   trilha_gelo: { destino: "academia", molde: "travessia", tarefa: "Atravessar o lago congelando o caminho.", pista: "O lago perto da escola guarda um livro na outra margem.", sorteio: true },
-  bolha: { destino: "casa_toco", molde: "guardar", tarefa: "Levar um ovo pelo brejo dentro da bolha.", pista: "Algo frágil precisa cruzar a água.", sorteio: true, provisorio: true, destinoFinal: "alquimista" },
+  bolha: { destino: "alquimista", molde: "guardar", tarefa: "Levar uma galinha com o ovo pelo terreiro do Silvério, debaixo da bolha.", pista: "Um homem de casaco verde precisa levar um ovo sem que nada pingue nele.", sorteio: true },
   raio_saltador: { destino: "academia", molde: "decifrar", tarefa: "Achar a ordem dos para-raios pelo som.", pista: "Depois da chuva o telhado canta.", sorteio: false },
   rajada_fogo: { destino: "torre", molde: "nenhum", tarefa: "Derreter o gelo do laboratório.", pista: "Metade das anotações queimou.", sorteio: true, surpresa: true, provisorio: true, destinoFinal: "experimento" },
   jato_glacial: { destino: "torre", molde: "nenhum", tarefa: "Endurecer a lava para passar.", pista: "A outra metade congelou.", sorteio: true, surpresa: true, provisorio: true, destinoFinal: "experimento" },
   corrente_raios: { destino: "torre", molde: "nenhum", tarefa: "Fechar o circuito entre três hastes.", pista: "As hastes apontam umas para as outras.", sorteio: true, surpresa: true, provisorio: true, destinoFinal: "experimento" },
-  mare: { destino: "palafita", molde: "mudar", tarefa: "Levar a água do verão ao canteiro do inverno.", pista: "Uma das estações está seca.", sorteio: true, provisorio: true, destinoFinal: "circulo_druida" },
+  mare: { destino: "circulo_druida", molde: "mudar", tarefa: "Levar a água do verão ao canteiro do inverno, no círculo druida.", pista: "Uma das estações está seca.", sorteio: true },
   lanca_solar: { destino: "abadia", molde: "mudar", tarefa: "Abrir as janelas na ordem do sol.", pista: "Ao meio-dia um raio toca o chão.", sorteio: false },
   espelho_luz: { destino: "abadia", molde: "mudar", tarefa: "Levar a luz da rosácea ao fundo da cripta com reflexos.", pista: "A rosácea ilumina o lugar errado.", sorteio: true },
   farol: { destino: "casa_toco", molde: "seguir", tarefa: "Seguir o fogo-fátuo que foge, levando a própria luz.", pista: "Depois do escuro, uma luzinha foge do toco.", sorteio: true },
@@ -201,7 +201,7 @@ export const FONTE: Record<string, Fonte> = {
   lamento: { destino: "coven", molde: "ritmo", tarefa: "Responder ao lamento no tempo dele.", pista: "De madrugada alguém chora em três vozes.", sorteio: true, surpresa: true },
   ultimo_canto: { destino: "chefe_rei_sitiado", molde: "nenhum", tarefa: "Vencer o Rei Sitiado pela primeira vez.", pista: "Ninguém que ficou no castelo olhava para fora.", sorteio: false, surpresa: true },
   muralha_chamas: { destino: "academia", molde: "guardar", tarefa: "Segurar a porta da biblioteca contra ecos.", pista: "A porta da biblioteca tem marcas de fogo do lado de fora.", sorteio: false },
-  chuva_mansa: { destino: "casa_toco", molde: "mudar", tarefa: "Regar o canteiro seco e apagar a queimada.", pista: "O canteiro do alquimista morreu de sede.", sorteio: false, provisorio: true, destinoFinal: "alquimista" },
+  chuva_mansa: { destino: "alquimista", molde: "mudar", tarefa: "Na estufa do alquimista, apagar os fogareiros e regar os vasos secos.", pista: "Uma cúpula de vidro cheira a queimado.", sorteio: false },
   fogo_juizo: { destino: "chefe_verme_dunas", molde: "nenhum", tarefa: "Vencer o Verme das Dunas pela primeira vez.", pista: "A mina responde três batidas.", sorteio: false, surpresa: true },
   marca_destino: { destino: "masmorra", molde: "nenhum", tarefa: "Abrir o baú do salão depois do chefe: Templo da Selva.", pista: "O mural do templo marca um só.", sorteio: true, tema: "templo_selva" },
   punho_fe: { destino: "abadia", molde: "imitar", tarefa: "Repetir as três posições do Mestre.", pista: "O Mestre reza de punhos fechados.", sorteio: true },
@@ -209,8 +209,8 @@ export const FONTE: Record<string, Fonte> = {
   tempo_lento: { destino: "observatorio", molde: "ritmo", tarefa: "Agir entre as batidas do relógio.", pista: "O pêndulo atrasa quando você olha.", sorteio: false, surpresa: true, provisorio: true, destinoFinal: "reitor" },
   retroceder: { destino: "observatorio", molde: "decifrar", tarefa: "Desfazer três erros na ordem certa.", pista: "Há um vaso que se quebra toda noite.", sorteio: true, surpresa: true, provisorio: true, destinoFinal: "reitor" },
   apressar: { destino: "observatorio", molde: "travessia", tarefa: "Atravessar as portas antes que fechem.", pista: "As portas do corredor têm pressa.", sorteio: false, surpresa: true, provisorio: true, destinoFinal: "reitor" },
-  raizes_vivas: { destino: "palafita", molde: "guardar", tarefa: "Proteger a muda prendendo quem a ataca.", pista: "A muda nova não tem casca.", sorteio: true, provisorio: true, destinoFinal: "circulo_druida" },
-  dom_vida: { destino: "palafita", molde: "guardar", tarefa: "Curar o bicho ferido e levá-lo ao círculo.", pista: "Alguma coisa chora perto da raiz.", sorteio: true, surpresa: true, provisorio: true, destinoFinal: "circulo_druida" },
+  raizes_vivas: { destino: "circulo_druida", molde: "guardar", tarefa: "Proteger a muda na clareira do círculo, prendendo quem a ataca.", pista: "A muda nova não tem casca.", sorteio: true },
+  dom_vida: { destino: "circulo_druida", molde: "guardar", tarefa: "Curar o bicho ferido na clareira e levá-lo ao círculo.", pista: "Alguma coisa chora perto da raiz.", sorteio: true, surpresa: true },
   florescer: { destino: "chefe_devorador_selva", molde: "nenhum", tarefa: "Vencer o Devorador da Selva pela primeira vez.", pista: "O templo da selva mastiga.", sorteio: false, surpresa: true },
   miragens: { destino: "vila_ventano", molde: "decifrar", tarefa: "Achar o verdadeiro Mestre entre as cópias.", pista: "No alto da serra há três mestres.", sorteio: true, surpresa: true },
   veu_esquecido: { destino: "torre", molde: "nenhum", tarefa: "Abrir o primeiro baú de uma Torre do Mago.", pista: "A última página pede para ser esquecida.", sorteio: true },
@@ -219,9 +219,9 @@ export const FONTE: Record<string, Fonte> = {
   ponte_mana: { destino: "academia", molde: "travessia", tarefa: "Cruzar o vão da ala em ruínas.", pista: "Do outro lado do vão há uma estante inteira.", sorteio: true },
   mao_mana: { destino: "academia", molde: "mudar", tarefa: "Levar três pesos aos pratos certos sem tocar neles.", pista: "O bibliotecário não alcança a prateleira de cima.", sorteio: true },
   voar: { destino: "chefe_zefira", molde: "nenhum", tarefa: "Vencer Zéfira pela primeira vez.", pista: "Quem doma a tempestade ouve o que ela sabia.", sorteio: false, surpresa: true },
-  trocar_material: { destino: "casa_toco", molde: "colher", tarefa: "Trazer três amostras e transmutar no caldeirão.", pista: "O alquimista precisa de pedra que nunca viu sol.", sorteio: true, provisorio: true, destinoFinal: "alquimista" },
-  pele_pedra: { destino: "casa_toco", molde: "resistir", tarefa: "Beber o preparado e aguentar os golpes do boneco.", pista: "\"Vai doer menos do que parece.\"", sorteio: true, provisorio: true, destinoFinal: "alquimista" },
-  arma_mudada: { destino: "casa_toco", molde: "colher", tarefa: "Temperar o metal na água certa.", pista: "O metal lembra da forma que teve.", sorteio: true, provisorio: true, destinoFinal: "alquimista" },
+  trocar_material: { destino: "alquimista", molde: "colher", tarefa: "Reconhecer três amostras e levá-las ao caldeirão do alquimista.", pista: "O alquimista precisa de pedra que nunca viu sol.", sorteio: true },
+  pele_pedra: { destino: "alquimista", molde: "resistir", tarefa: "Tomar o preparado do Silvério e aguentar os golpes do espantalho.", pista: "\"Vai doer menos do que parece.\"", sorteio: true },
+  arma_mudada: { destino: "alquimista", molde: "colher", tarefa: "Temperar o metal no fogo, no frio e na trovoada, junto do caldeirão do alquimista.", pista: "O metal lembra da forma que teve.", sorteio: true },
   fio_destino: { destino: "casa_torta", molde: "seguir", tarefa: "Seguir o corvo até o que ele escondeu.", pista: "O corvo de Zulmira pegou o que não devia.", sorteio: true },
   olho_distante: { destino: "casa_torta", molde: "decifrar", tarefa: "Dizer o que há nos três ninhos sem subir.", pista: "Ela quer saber sem sair da cadeira.", sorteio: true },
   ler_inimigo: { destino: "casa_torta", molde: "decifrar", tarefa: "Apontar qual visitante mente.", pista: "Três bateram à porta. Só um tem sombra certa.", sorteio: true, surpresa: true },

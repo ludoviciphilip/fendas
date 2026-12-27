@@ -288,6 +288,13 @@ export async function levaAoCoven(p: Player) {
   if (p.isValid) enche(p);
 }
 
+/** até a casa alquímica ou o círculo druida mais próximo (constrói se ainda não existir) */
+export async function levaAoEnsino(p: Player, tipo: "casa_alquimica" | "circulo_druida") {
+  guardaLugar(p);
+  await testeGanchos.irPara?.(p, tipo);
+  if (p.isValid) enche(p);
+}
+
 /** finge noite de ritual no coven (liga e desliga); a lua e a hora do mundo não mudam */
 export function fingeRitual(p: Player) {
   ritualFingido.ligado = !ritualFingido.ligado;
@@ -363,6 +370,8 @@ const LUGAR_DE_LICAO: [string, Destino[]][] = [
   ["Casa do Toco (Vó Candeia)", ["casa_toco"]],
   ["Palafita (Taboa)", ["palafita"]],
   ["Coven", ["coven"]],
+  ["Alquimista (Silvério)", ["alquimista"]],
+  ["Círculo druida (Aroeira)", ["circulo_druida"]],
   ["Mestres de vila", ["vila_shadar", "vila_feerico", "vila_ventano"]],
   ["Guardas de vila", ["guarda"]],
 ];
@@ -532,6 +541,8 @@ export function menuTeste(p: Player) {
     ["Ir à Abadia mais próxima", () => levaAAbadia(p)],
     ["Ir à casa de bruxa mais próxima", () => levaACasaDeBruxa(p)],
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
+    ["Ir ao alquimista mais próximo", () => levaAoEnsino(p, "casa_alquimica")],
+    ["Ir ao círculo druida mais próximo", () => levaAoEnsino(p, "circulo_druida")],
     [ritualFingido.ligado ? "Parar de fingir a noite de ritual" : "Fingir noite de ritual", () => fingeRitual(p)],
     [missaoDe(p) ? "Desistir da missão" : "Missão de exemplo: travessia", () => testaTravessia(p)],
     ["Lições (conquistar)", () => menuLicoes(p)],

@@ -8,7 +8,7 @@
 import { Entity, Vector3 } from "@minecraft/server";
 import { sustentando } from "../../magia/conjuracao";
 import { Molde, Participante, Tentativa, diz, soma } from "../etapas";
-import { P3, SEM_LUGAR, acertou, acha, area, boneco, brilho, dist, estado, lider, meio, mira, molde, plano, poe, ponto, quadro, relativo, toca, troca, volta } from "./comum";
+import { P3, SEM_LUGAR, acertou, acha, area, bloco, boneco, brilho, dist, estado, lider, meio, mira, molde, plano, poe, ponto, quadro, relativo, toca, troca, volta } from "./comum";
 
 export interface Item extends P3 {
   nome: string;
@@ -42,7 +42,8 @@ const total = (k: Mudar) => (k.modo === "pecas" ? k.itens.reduce((n, i) => n + (
 function montaPecas(t: Tentativa, k: Extract<Mudar, { modo: "pecas" }>) {
   const c = k.comeco ?? { d: 0, w: 0 };
   if (!acha(t, { chao: [c, { d: c.d + 1, w: c.w }], ar: k.itens, leste: k.leste })) return SEM_LUGAR;
-  for (const i of k.itens) if (!poe(t, [ponto(quadro(t), i)], i.bloco, i.estados)) return SEM_LUGAR;
+  // peça que já está no lugar (a água do verão) não se monta nem se troca
+  for (const i of k.itens) if (!(i.bloco === i.depois && bloco(t.dim, ponto(quadro(t), i))?.typeId === i.bloco) && !poe(t, [ponto(quadro(t), i)], i.bloco, i.estados)) return SEM_LUGAR;
   t.m.feito = k.itens.map(() => 0);
 }
 
@@ -63,7 +64,7 @@ function muda(t: Tentativa, k: Extract<Mudar, { modo: "pecas" }>, n: number) {
   const i = k.itens[n],
     q = ponto(quadro(t), i);
   t.m.feito[n]++;
-  if (t.m.feito[n] >= (i.vezes ?? 1)) troca(t, q, i.depois, i.depoisEstados);
+  if (t.m.feito[n] >= (i.vezes ?? 1) && (i.bloco !== i.depois || i.depoisEstados)) troca(t, q, i.depois, i.depoisEstados);
   acertou(t, q);
   soma(t);
 }

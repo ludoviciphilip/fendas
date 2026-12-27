@@ -1,0 +1,52 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.guardiao_druida.estado": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "conversa": "query.property('fendas:estado') == 1"
+            },
+            {
+              "trabalha": "query.property('fendas:estado') == 2"
+            }
+          ]
+        },
+        "conversa": {
+          "animations": [
+            "conversa"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "idle": "query.property('fendas:estado') == 0"
+            },
+            {
+              "trabalha": "query.property('fendas:estado') == 2"
+            }
+          ]
+        },
+        "trabalha": {
+          "animations": [
+            "trabalha"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "idle": "query.property('fendas:estado') == 0"
+            },
+            {
+              "conversa": "query.property('fendas:estado') == 1"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
