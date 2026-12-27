@@ -77,6 +77,7 @@ export const FONTE: Record<string, Fonte> = {
   fogo_fatuo: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 15 },
   lanca_raios: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 17 },
   sapo_brejo: { destino: "palafita", molde: "guardar", tarefa: "Vigiar a cozinha da Taboa enquanto o sapo dela tenta engolir tudo, a começar pela colher.", pista: "A colher grande da Taboa sumiu, e o brejo arrotou.", sorteio: true },
+  nuvem_estimacao: { destino: "academia", molde: "seguir", tarefa: "Seguir uma nuvem fujona pelos corredores até ela aceitar companhia.", pista: "Choveu dentro da biblioteca, e só em cima de um aluno.", sorteio: true },
   giro_lamina: { destino: "acampamento", molde: "nenhum", tarefa: "Abrir o primeiro baú de um acampamento de bandidos; o que vem combina com a arma na mão.", pista: "Bandido guarda o que tomou de quem sabia lutar.", sorteio: true },
   investida: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 23 },
   pisotao: { destino: "forte", molde: "nenhum", tarefa: "Abrir o primeiro baú de um forte de bandidos.", pista: "O forte coleciona lâminas com nome.", sorteio: true },
