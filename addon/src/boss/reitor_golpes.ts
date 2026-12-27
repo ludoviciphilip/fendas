@@ -7,8 +7,9 @@ import { Entity, Player, Vector3 } from "@minecraft/server";
 import { chao } from "../classes/golpe_util";
 import { getRT } from "../combat/state";
 import { RGBA, add, dealDamage, distXZ, living, mul, now, sound, sub, up } from "../core/util";
-import { guinada, poe, rumo } from "./irmas_golpes";
-import { ALCANCE, IMPACTO, PONTAS, pontaEm, type Clipe } from "./reitor_pontas";
+import { fx } from "../core/util";
+import { guinada, rumo } from "./irmas_golpes";
+import { ALCANCE, ARCO, IMPACTO, PONTAS, pontaEm, type Ponta } from "./reitor_pontas";
 
 /** valores de fendas:estado (contrato do modelo) */
 export const EST = { idle: 0, anda: 1, acorda: 2, golpe1: 3, golpe2: 4, aponta: 5, solta: 6, area: 7, canaliza: 8, canta: 9, mergulha: 10, cansado: 11, corre: 12, muda: 13, morre: 14 } as const;
@@ -63,6 +64,26 @@ export const anota = (s: string, v?: number) => {
   if (registro.length < 4000) registro.push([s, now(), v]);
 };
 
+// ------------------------------------------------------------------ partículas
+/** pedidos por passo do jogo (Switch com seis pessoas): o que avisa usa o teto todo, o enfeite para antes */
+export const TETO = { aviso: 36, enfeite: 22 };
+/** por golpe: pico de pedidos num passo e quantos ficaram de fora */
+export const particulas = { golpe: "", passos: {} as Record<string, { pico: number; avisos: number; enfeites: number }>, maior: 0 };
+let passoFx = 0,
+  postas = 0,
+  pedidos = 0;
+function poeAte(teto: number, e: Entity, id: string, pos: Vector3, o: Parameters<typeof fx>[3]) {
+  if (passoFx !== now()) (passoFx = now()), (postas = pedidos = 0);
+  const s = (particulas.passos[particulas.golpe] ??= { pico: 0, avisos: 0, enfeites: 0 });
+  s.pico = Math.max(s.pico, ++pedidos);
+  if (postas >= teto) return void (teto === TETO.aviso ? s.avisos++ : s.enfeites++);
+  particulas.maior = Math.max(particulas.maior, ++postas);
+  fx(e.dimension, id, pos, o);
+}
+/** o que diz onde e quando cai, e o que voa */
+export const aviso = (e: Entity, id: string, pos: Vector3, o: Parameters<typeof fx>[3] = {}) => poeAte(TETO.aviso, e, id, pos, o);
+export const enfeite = (e: Entity, id: string, pos: Vector3, o: Parameters<typeof fx>[3] = {}) => poeAte(TETO.enfeite, e, id, pos, o);
+
 // ------------------------------------------------------------------ linha do tempo e corpo
 /** `solto` = não morre quando o golpe é cortado */
 export function em(C: Corpo, t: number, f: () => void, solto = false) {
@@ -85,7 +106,7 @@ export function vira(C: Corpo, para: Vector3) {
   C.dir = rumo(C.e.location, para);
   C.e.setRotation(guinada(C.dir));
 }
-export const ponta = (C: Corpo, clipe: Clipe): Vector3 => pontaEm(C.e.location, C.dir, clipe);
+export const ponta = (C: Corpo, qual: Ponta): Vector3 => pontaEm(C.e.location, C.dir, qual);
 export const solo = (C: Corpo, p: Vector3): Vector3 => chao(C.e.dimension, { x: p.x, y: C.chao, z: p.z }, 3);
 export function clareia(C: Corpo, p: Vector3, folga = 1.6): Vector3 {
   const x = Math.min(C.centro.x + MEIO.x - folga, Math.max(C.centro.x - MEIO.x + folga, p.x)),
@@ -103,7 +124,7 @@ export function acerta(C: Corpo, p: Player, dano: number, oque: string): boolean
   if (!dealDamage(p, dano, C.e.isValid ? C.e : undefined, "entityAttack")) return false;
   C.batido.set(p.id, now() + 10);
   anota("acerto:" + oque, dano);
-  poe(C.e, "fendas:burst", up(p.location, 1), { color: [0.85, 0.85, 0.8, 1], count: 6, speed: 3, size: 0.09 });
+  enfeite(C.e, "fendas:burst", up(p.location, 1), { color: [0.85, 0.85, 0.8, 1], count: 6, speed: 3, size: 0.09 });
   return true;
 }
 /** quem está no chão e dentro leva */
@@ -118,11 +139,11 @@ function zona(C: Corpo, ticks: number, oque: string, dentro: Zona["dentro"]) {
 function marca(C: Corpo, pos: Vector3, raio: number, cor: RGBA, n = 8) {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + now() * 0.05;
-    poe(C.e, "fendas:mote", up(solo(C, { x: pos.x + Math.cos(a) * raio, y: pos.y, z: pos.z + Math.sin(a) * raio }), 0.15), { color: cor, count: 1, size: 0.15, life: 0.4, speed: 0.1 });
+    aviso(C.e, "fendas:mote", up(solo(C, { x: pos.x + Math.cos(a) * raio, y: pos.y, z: pos.z + Math.sin(a) * raio }), 0.15), { color: cor, count: 1, size: 0.15, life: 0.4, speed: 0.1 });
   }
 }
 function risco(C: Corpo, o: Vector3, d: Vector3, de: number, ate: number, cor: RGBA, passo = 1.6) {
-  for (let r = de; r <= ate; r += passo) poe(C.e, "fendas:mote", up(solo(C, add(o, mul(d, r))), 0.15), { color: cor, count: 1, size: 0.13, life: 0.4, speed: 0.1 });
+  for (let r = de; r <= ate; r += passo) aviso(C.e, "fendas:mote", up(solo(C, add(o, mul(d, r))), 0.15), { color: cor, count: 1, size: 0.13, life: 0.4, speed: 0.1 });
 }
 const gira = (d: Vector3, graus: number): Vector3 => {
   const a = (graus * Math.PI) / 180;
@@ -141,6 +162,10 @@ function mira(C: Corpo, alvo: Player, trava: number) {
 }
 
 // ------------------------------------------------------------------ golpes
+/** no impacto de "area" as duas mãos batem no trono */
+function maos(C: Corpo, cor: RGBA) {
+  for (const m of ["maoD", "maoE"] as const) enfeite(C.e, "fendas:burst", ponta(C, m), { color: cor, count: 8, speed: 2, size: 0.14 });
+}
 export interface Golpe {
   /** quanto ele fica ocupado */
   dura: number;
@@ -154,23 +179,32 @@ export interface Golpe {
   faz: (C: Corpo, alvo: Player) => void;
 }
 
-/** a raiz da direita chicoteia o arco à frente dele */
-function arco(C: Corpo, alvo: Player, aviso: number, dano: number, oque: string, cor: RGBA): Zona["dentro"] {
-  mira(C, alvo, aviso - 8);
+/** a raiz da direita chicoteia: o arco sai do lado direito dele e cruza a frente */
+function arco(C: Corpo, alvo: Player, aviso_: number, dano: number, oque: string, cor: RGBA): Zona["dentro"] {
+  mira(C, alvo, aviso_ - 8);
   mostra(C, EST.idle);
   const dentro = (p: Vector3) => {
     const l = distXZ(p, C.e.location);
     if (l > ALCANCE.reguada) return false;
     const r = rumo(C.e.location, p);
-    return l < 1.3 || r.x * C.dir.x + r.z * C.dir.z >= -0.15;
+    const graus = (Math.atan2(C.dir.x * r.z - C.dir.z * r.x, C.dir.x * r.x + C.dir.z * r.z) * 180) / Math.PI;
+    return l < 1.3 || (graus >= ARCO.ate && graus <= ARCO.de);
   };
-  zona(C, aviso, oque, dentro);
-  for (let t = 1; t < aviso; t += 4) em(C, t, () => { for (let a = -90; a <= 90; a += 30) risco(C, C.e.location, gira(C.dir, a), ALCANCE.reguada, ALCANCE.reguada, cor); });
-  em(C, aviso - IMPACTO.golpe1, () => toca(C, EST.golpe1));
-  em(C, aviso, () => {
-    const q = ponta(C, "golpe1");
-    sound(C.e.dimension, "item.trident.riptide_1", q, 0.8, 0.7);
-    for (let a = -90; a <= 90; a += 20) poe(C.e, "fendas:smoke", up(add(C.e.location, mul(gira(C.dir, a), ALCANCE.reguada - 0.6)), 0.4), { color: cor, count: 3, radius: 0.3, size: 0.4, speed: 0.6 });
+  zona(C, aviso_, oque, dentro);
+  const PASSOS = 5,
+    grau = (i: number) => ARCO.de + ((ARCO.ate - ARCO.de) * i) / PASSOS;
+  for (let t = 1; t < aviso_; t += 4)
+    em(C, t, () => {
+      for (let i = 0; i <= PASSOS; i++) risco(C, C.e.location, gira(C.dir, grau(i)), ALCANCE.reguada, ALCANCE.reguada, cor);
+      // a raiz se arma do lado direito
+      enfeite(C.e, "fendas:converge", up(add(C.e.location, mul(gira(C.dir, ARCO.de), ALCANCE.reguada - 0.4)), 0.4), { color: cor, count: 4, radius: 0.6 });
+    });
+  em(C, aviso_ - IMPACTO.golpe1, () => toca(C, EST.golpe1));
+  // o rastro varre da direita para a esquerda, passando pela ponta no quadro do impacto
+  for (let i = 0; i <= PASSOS; i++)
+    em(C, aviso_ - 3 + i, () => enfeite(C.e, "fendas:smoke", up(add(C.e.location, mul(gira(C.dir, grau(i)), ALCANCE.reguada - 0.6)), 0.3), { color: cor, count: 3, radius: 0.3, size: 0.4, speed: 0.6 }));
+  em(C, aviso_, () => {
+    sound(C.e.dimension, "item.trident.riptide_1", ponta(C, "golpe1"), 0.8, 0.7);
     fere(C, dentro, dano, oque);
   });
   return dentro;
@@ -182,11 +216,11 @@ export const naPauta = (p: Vector3, z0: number) => {
   const m = (((p.z - z0 + PAUTA.passo / 2) % PAUTA.passo) + PAUTA.passo) % PAUTA.passo;
   return Math.abs(m - PAUTA.passo / 2) <= PAUTA.meia;
 };
-function desenhaPauta(C: Corpo, z0: number, cor: RGBA, i: number) {
+function desenhaPauta(C: Corpo, z0: number, cor: RGBA, i: number, por = aviso, entre = 5) {
   for (let z = z0 - PAUTA.passo * 6; z <= z0 + PAUTA.passo * 6; z += PAUTA.passo) {
     if (Math.abs(z - C.centro.z) > MEIO.z) continue;
-    for (let x = -MEIO.x + 1 + (i % 3); x <= MEIO.x - 1; x += 4)
-      poe(C.e, "fendas:mote", { x: C.centro.x + x, y: C.chao + 0.2, z }, { color: cor, count: 2, radius: 0.5, size: 0.16, life: 0.4, speed: 0.1 });
+    for (let x = -MEIO.x + 1 + (i % 3); x <= MEIO.x - 1; x += entre)
+      por(C.e, "fendas:mote", { x: C.centro.x + x, y: C.chao + 0.2, z }, { color: cor, count: 3, radius: 0.8, size: 0.18, life: 0.4, speed: 0.1 });
   }
 }
 
@@ -217,7 +251,7 @@ function corrida(C: Corpo, alvo: Player, aviso: number, vel: number, passos: num
       const q = clareia(C, add(antes, mul(d, vel)));
       if (distXZ(q, antes) < vel * 0.4) return void (parou = true);
       C.e.teleport(q);
-      poe(C.e, "fendas:smoke", up(antes, 0.3), { color: TREVA, count: 3, radius: 0.6, size: 0.5, speed: 0.3 });
+      enfeite(C.e, "fendas:smoke", up(antes, 0.3), { color: TREVA, count: 3, radius: 0.6, size: 0.5, speed: 0.3 });
       fere(C, (p) => distXZ(p, q) <= 1.6, DANO.investida, "investida", ja);
     });
   em(C, aviso + passos, () => mostra(C, EST.idle));
@@ -226,26 +260,27 @@ function corrida(C: Corpo, alvo: Player, aviso: number, vel: number, passos: num
 export const GOLPES: Record<string, Golpe> = {
   // ---------------- fase 1: luz, no ritmo de quem ensina ----------------
   reguada: { trava: 14, dura: 40, aviso: 22, longe: ALCANCE.reguada, peso: 6, faz: (C, alvo) => void arco(C, alvo, 22, DANO.reguada, "reguada", LUZ) },
-  /** o trono empina e bate: círculo à frente */
+  /** o trono empina e bate: círculo em volta da base */
   batida: {
     trava: 16,
     dura: 52,
     aviso: 28,
-    longe: PONTAS.golpe2[0] + ALCANCE.batida,
+    longe: PONTAS.base[0] + ALCANCE.batida,
     peso: 5,
     recarga: 70,
     faz: (C, alvo) => {
       mira(C, alvo, 16);
       mostra(C, EST.idle);
       sound(C.e.dimension, "block.anvil.use", C.e.location, 1, 0.4);
-      const dentro = (p: Vector3) => distXZ(p, ponta(C, "golpe2")) <= ALCANCE.batida;
+      const dentro = (p: Vector3) => distXZ(p, ponta(C, "base")) <= ALCANCE.batida;
       zona(C, 28, "batida", dentro);
-      for (let t = 1; t < 28; t += 4) em(C, t, () => marca(C, ponta(C, "golpe2"), ALCANCE.batida, COR_FASE[C.e.getProperty("fendas:fase") as number] ?? LUZ, 10));
+      for (let t = 1; t < 28; t += 4) em(C, t, () => marca(C, ponta(C, "base"), ALCANCE.batida, COR_FASE[C.e.getProperty("fendas:fase") as number] ?? LUZ, 10));
       em(C, 28 - IMPACTO.golpe2, () => toca(C, EST.golpe2));
       em(C, 28, () => {
-        const q = ponta(C, "golpe2");
+        const q = ponta(C, "beira");
         sound(C.e.dimension, "random.explode", q, 0.7, 0.8);
-        poe(C.e, "fendas:smoke", q, { color: [0.5, 0.45, 0.4, 0.8], count: 16, radius: 2, size: 0.7, speed: 1.2 });
+        enfeite(C.e, "fendas:smoke", ponta(C, "golpe2"), { color: [0.5, 0.45, 0.4, 0.8], count: 6, radius: 0.4, size: 0.5, speed: 0.8 });
+        enfeite(C.e, "fendas:smoke", q, { color: [0.5, 0.45, 0.4, 0.8], count: 16, radius: 2, size: 0.7, speed: 1.2 });
         fere(C, dentro, DANO.batida, "batida");
       });
     },
@@ -268,7 +303,7 @@ export const GOLPES: Record<string, Golpe> = {
             d = { ...C.dir };
           const naTrilha = (p: Vector3) => { const [r, l] = naLinha(o, d, p); return r > 0.5 && r <= 22 && l <= 0.8; };
           zona(C, 14, "licao", naTrilha);
-          for (let t = 1; t < 14; t += 3) em(C, t, () => { poe(C.e, "fendas:converge", ponta(C, "solta"), { color: LUZ, count: 5, radius: 0.8 }); risco(C, o, d, 2, 16, LUZ, 2.4); });
+          for (let t = 1; t < 14; t += 3) em(C, t, () => { enfeite(C.e, "fendas:converge", ponta(C, "solta"), { color: LUZ, count: 5, radius: 0.8 }); risco(C, o, d, 2, 16, LUZ, 2.4); });
           em(C, 14 - IMPACTO.solta, () => toca(C, EST.solta));
           em(C, 14, () => {
             sound(C.e.dimension, "item.trident.throw", ponta(C, "solta"), 1, 1.5);
@@ -278,7 +313,7 @@ export const GOLPES: Record<string, Golpe> = {
               em(C, i, () => {
                 const q = add(o, mul(d, i));
                 if (Math.abs(q.x - C.centro.x) > MEIO.x || Math.abs(q.z - C.centro.z) > MEIO.z) return;
-                poe(C.e, "fendas:burst", up(q, Math.max(1, PONTAS.solta[1] - i * 0.2)), { color: LUZ, count: 3, speed: 0.6, size: 0.22 });
+                aviso(C.e, "fendas:burst", up(q, Math.max(1, PONTAS.solta[1] - i * 0.2)), { color: LUZ, count: 3, speed: 0.6, size: 0.22 });
                 fere(C, (p) => { const [r, l] = naLinha(o, d, p); return Math.abs(r - i) <= 0.8 && l <= 0.8; }, DANO.licao, "licao", ja);
               }, true);
           });
@@ -299,12 +334,13 @@ export const GOLPES: Record<string, Golpe> = {
       const lugares = C.gente.map((p) => solo(C, clareia(C, p.location, 0.6)));
       const dentro = (p: Vector3) => lugares.some((q) => distXZ(p, q) <= 1.8);
       zona(C, 30, "colunas", dentro);
-      for (let t = 1; t < 30; t += 4) em(C, t, () => lugares.forEach((q) => marca(C, q, 1.8, LUZ, 6)));
+      for (let t = 1; t < 30; t += 4) em(C, t, () => lugares.forEach((q) => marca(C, q, 1.8, LUZ, Math.max(4, Math.min(8, Math.floor(30 / lugares.length))))));
       em(C, 30 - IMPACTO.area, () => toca(C, EST.area));
       em(C, 30, () => {
+        maos(C, LUZ);
         for (const q of lugares) {
           sound(C.e.dimension, "beacon.activate", q, 0.8, 1.6);
-          for (const h of [0.3, 1.5, 3, 4.5]) poe(C.e, "fendas:burst", up(q, h), { color: LUZ, count: 5, speed: 2, size: 0.18 });
+          for (const h of [0.3, 1.5, 3, 4.5]) enfeite(C.e, "fendas:burst", up(q, h), { color: LUZ, count: 5, speed: 2, size: 0.18 });
         }
         fere(C, dentro, DANO.colunas, "colunas");
       });
@@ -329,7 +365,7 @@ export const GOLPES: Record<string, Golpe> = {
         });
         em(C, cai, () => {
           sound(C.e.dimension, "note.bell", C.e.location, 3, 0.8 + k * 0.4);
-          for (let j = 0; j < 3; j++) desenhaPauta(C, z, [1, 1, 0.9, 1], j);
+          desenhaPauta(C, z, [1, 1, 0.9, 1], 1, enfeite, 8);
           fere(C, (p) => naPauta(p, z), DANO.pauta, "pauta");
         });
       }
@@ -349,13 +385,13 @@ export const GOLPES: Record<string, Golpe> = {
       const dentro = arco(C, alvo, 22, DANO.eco, "eco", GELO);
       em(C, 23, () => {
         zona(C, 29, "eco_volta", dentro);
-        for (let t = 1; t < 28; t += 4) em(C, t, () => { for (let a = -90; a <= 90; a += 30) risco(C, C.e.location, gira(C.dir, a), 1.5, ALCANCE.reguada, GELO); });
+        for (let t = 1; t < 28; t += 4) em(C, t, () => { for (let a = ARCO.de; a >= ARCO.ate; a -= 32) risco(C, C.e.location, gira(C.dir, a), 1.2, ALCANCE.reguada, GELO); });
         // o tique do relógio: três batidas, na terceira o gelo estoura
         for (const t of [5, 15, 25]) em(C, t, () => sound(C.e.dimension, "note.hat", C.e.location, 3, 0.7 + t / 40));
       });
       em(C, 52, () => {
         sound(C.e.dimension, "random.glass", C.e.location, 2, 0.6);
-        for (let a = -90; a <= 90; a += 30) for (const r of [1.5, ALCANCE.reguada - 0.4]) poe(C.e, "fendas:shards", up(add(C.e.location, mul(gira(C.dir, a), r)), 0.5), { color: GELO, count: 4, speed: 1.5, size: 0.17 });
+        for (let a = ARCO.de; a >= ARCO.ate; a -= 32) for (const r of [1.3, ALCANCE.reguada - 0.4]) enfeite(C.e, "fendas:shards", up(add(C.e.location, mul(gira(C.dir, a), r)), 0.5), { color: GELO, count: 4, speed: 1.5, size: 0.17 });
         fere(C, dentro, DANO.ecoVolta, "eco_volta");
       });
     },
@@ -394,7 +430,7 @@ export const GOLPES: Record<string, Golpe> = {
           const volta = s > len;
           const r = volta ? len * 2 - s : s;
           const q = add(o, mul(d, r));
-          if (k % 2 === 0) poe(C.e, "fendas:shards", up(solo(C, q), 1), { color: volta ? ARCANO : GELO, count: 5, radius: 0.3, size: 0.22, speed: 0.4 });
+          if (k % 2 === 0) aviso(C.e, "fendas:shards", up(solo(C, q), 1), { color: volta ? ARCANO : GELO, count: 5, radius: 0.3, size: 0.22, speed: 0.4 });
           if (volta && s - V <= len) sound(C.e.dimension, "random.anvil_land", q, 0.6, 1.8);
           fere(C, (p) => { const [ao, l] = naLinha(o, d, p); return Math.abs(ao - r) <= 0.9 && l <= 1.1; }, DANO.vaievem, volta ? "vaievem_volta" : "vaievem", volta ? voltas : idas);
         });
@@ -418,14 +454,14 @@ export const GOLPES: Record<string, Golpe> = {
       for (let t = 2; t < 36; t += 5)
         em(C, t, () => {
           for (const a of LEQUE) {
-            poe(C.e, "fendas:shards", up(add(C.e.location, mul(gira(C.dir, a), 1.6)), 2.4), { color: GELO, count: 2, speed: 0.1, size: 0.3 });
+            aviso(C.e, "fendas:shards", up(add(C.e.location, mul(gira(C.dir, a), 1.6)), 2.4), { color: GELO, count: 2, speed: 0.1, size: 0.3 });
             risco(C, C.e.location, gira(C.dir, a), 2, 12, GELO, 2.6);
           }
         });
       em(C, 36 - IMPACTO.solta, () => toca(C, EST.solta));
       em(C, 36, () => {
         sound(C.e.dimension, "random.glass", ponta(C, "solta"), 1.5, 1.4);
-        for (const a of LEQUE) for (let r = 2; r <= 12; r += 2.5) poe(C.e, "fendas:shards", up(solo(C, add(C.e.location, mul(gira(C.dir, a), r))), 0.8), { color: GELO, count: 3, speed: 2, size: 0.14 });
+        for (const a of LEQUE) for (let r = 2; r <= 12; r += 3.3) enfeite(C.e, "fendas:shards", up(solo(C, add(C.e.location, mul(gira(C.dir, a), r))), 0.8), { color: GELO, count: 3, speed: 2, size: 0.14 });
         for (const p of C.gente) if (nivel(C, p.location) && noLeque(p.location) && acerta(C, p, DANO.suspensas, "suspensas")) p.addEffect("slowness", 40, { amplifier: 1, showParticles: false });
       });
     },
@@ -453,9 +489,9 @@ export const GOLPES: Record<string, Golpe> = {
         for (let r = 1; r <= RELOGIO.raio; r += 1.3) {
           const q = add(C.centro, mul(d, r));
           if (Math.abs(r - vao) <= RELOGIO.vao || Math.abs(q.x - C.centro.x) > MEIO.x || Math.abs(q.z - C.centro.z) > MEIO.z) continue;
-          poe(C.e, "fendas:mote", { x: q.x, y: C.chao + 0.25, z: q.z }, { color: cor, count: 1, size: 0.3, life: 0.25, speed: 0.05 });
+          aviso(C.e, "fendas:mote", { x: q.x, y: C.chao + 0.25, z: q.z }, { color: cor, count: 1, size: 0.3, life: 0.25, speed: 0.05 });
         }
-        for (const r of [vao - RELOGIO.vao, vao + RELOGIO.vao]) poe(C.e, "fendas:burst", { ...add(C.centro, mul(d, r)), y: C.chao + 0.4 }, { color: LUZ, count: 2, speed: 0.3, size: 0.2 });
+        for (const r of [vao - RELOGIO.vao, vao + RELOGIO.vao]) aviso(C.e, "fendas:burst", { ...add(C.centro, mul(d, r)), y: C.chao + 0.4 }, { color: LUZ, count: 2, speed: 0.3, size: 0.2 });
       };
       anota("aviso:ponteiro");
       C.zonas.push({ ate: now() + 40 + RELOGIO.volta, oque: "ponteiro", dentro: (p) => Math.abs(distXZ(p, C.centro) - vao) > RELOGIO.vao });
@@ -500,7 +536,7 @@ export const GOLPES: Record<string, Golpe> = {
       for (let t = 1; t < 24; t += 3) em(C, t, () => marca(C, q, 1.6, TREVA, 7));
       em(C, 24, () => {
         sound(C.e.dimension, "mob.ravager.bite", q, 1.5, 0.6);
-        for (const h of [0.2, 0.8, 1.4]) poe(C.e, "fendas:smoke", up(q, h), { color: TREVA, count: 6, radius: 0.8, size: 0.5, speed: 0.4 });
+        for (const h of [0.2, 0.8, 1.4]) enfeite(C.e, "fendas:smoke", up(q, h), { color: TREVA, count: 6, radius: 0.8, size: 0.5, speed: 0.4 });
         for (const p of C.gente) if (nivel(C, p.location) && dentro(p.location) && acerta(C, p, DANO.garra, "garra")) p.addEffect("slowness", 30, { amplifier: 3, showParticles: false });
       });
     },
@@ -525,7 +561,7 @@ export const GOLPES: Record<string, Golpe> = {
           const q = solo(C, add(C.e.location, mul(C.dir, 1.6 + k * 2.2)));
           if (Math.abs(q.x - C.centro.x) > MEIO.x || Math.abs(q.z - C.centro.z) > MEIO.z) return;
           sound(C.e.dimension, "dig.wood", q, 1, 0.5);
-          for (const h of [0.3, 1.1]) poe(C.e, "fendas:smoke", up(q, h), { color: TREVA, count: 5, radius: 0.6, size: 0.5, speed: 0.6 });
+          for (const h of [0.3, 1.1]) enfeite(C.e, "fendas:smoke", up(q, h), { color: TREVA, count: 5, radius: 0.6, size: 0.5, speed: 0.6 });
           fere(C, (p) => distXZ(p, q) <= 1.4, DANO.espinheiro, "espinheiro", ja);
         });
     },
@@ -546,8 +582,9 @@ export const GOLPES: Record<string, Golpe> = {
       for (let t = 1; t < 28; t += 4) em(C, t, () => marca(C, C.e.location, ALCANCE.coroa, TREVA, 14));
       em(C, 28 - IMPACTO.area, () => toca(C, EST.area));
       em(C, 28, () => {
+        maos(C, TREVA);
         sound(C.e.dimension, "random.explode", C.e.location, 1, 0.5);
-        for (let a = 0; a < 360; a += 30) poe(C.e, "fendas:smoke", up(add(C.e.location, mul(gira({ x: 1, y: 0, z: 0 }, a), ALCANCE.coroa - 1.2)), 0.5), { color: TREVA, count: 5, radius: 0.6, size: 0.7, speed: 0.8 });
+        for (let a = 0; a < 360; a += 30) enfeite(C.e, "fendas:smoke", up(add(C.e.location, mul(gira({ x: 1, y: 0, z: 0 }, a), ALCANCE.coroa - 1.2)), 0.5), { color: TREVA, count: 5, radius: 0.6, size: 0.7, speed: 0.8 });
         fere(C, dentro, DANO.coroa, "coroa");
       });
     },
@@ -570,12 +607,12 @@ export const GOLPES: Record<string, Golpe> = {
         em(C, t, () => {
           if (t <= 13 && living(alvo)) (para = up(alvo.location, 0.9)), vira(C, alvo.location);
           const de = ponta(C, "solta");
-          for (let f = 0.15; f < 1; f += 0.2) poe(C.e, "fendas:mote", add(de, mul(sub(para, de), f)), { color: COR_FASE[C.e.getProperty("fendas:fase") as number] ?? LUZ, count: 1, size: 0.1, life: 0.12, speed: 0.2 });
+          for (let f = 0.15; f < 1; f += 0.2) aviso(C.e, "fendas:mote", add(de, mul(sub(para, de), f)), { color: COR_FASE[C.e.getProperty("fendas:fase") as number] ?? LUZ, count: 1, size: 0.1, life: 0.12, speed: 0.2 });
         });
       em(C, 24 - IMPACTO.solta, () => toca(C, EST.solta));
       em(C, 24, () => {
         sound(C.e.dimension, "item.trident.thunder", para, 0.6, 1.6);
-        poe(C.e, "fendas:burst", para, { color: LUZ, count: 16, speed: 5, size: 0.14 });
+        enfeite(C.e, "fendas:burst", para, { color: LUZ, count: 16, speed: 5, size: 0.14 });
         for (const p of C.gente) if (perto(p.location)) acerta(C, p, DANO.lanterna, "lanterna");
       });
     },

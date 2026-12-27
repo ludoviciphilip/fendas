@@ -15,9 +15,9 @@ import { spawnMob } from "../realm/mobs";
 import { TAG_GUARDA, academias, alaEmLuta, pontoNoMundo } from "../world/academia";
 import { ACADEMIA } from "../world/academia_dados";
 import { voando } from "./antiaereo";
-import { poe, rumo } from "./irmas_golpes";
+import { rumo } from "./irmas_golpes";
 import { Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
-import { COR_FASE, Corpo, DANO, EST, GOLPES, LUZ, MEIO, REPERTORIO, anota, clareia, em, mostra, ponta, solo, toca, vira } from "./reitor_golpes";
+import { COR_FASE, Corpo, DANO, EST, GOLPES, IMPACTO, LUZ, MEIO, REPERTORIO, anota, aviso, clareia, enfeite, particulas, em, mostra, ponta, solo, toca, vira } from "./reitor_golpes";
 
 export const TAG = "fendas_reitor";
 /** o Reitor sentado, à espera, e a vela diante dele */
@@ -30,6 +30,8 @@ export const REGRAS = {
   parada: 3600, // 3 min sem ninguém ferir ninguém
   vidaPorPessoa: 0.7,
   posturaPorPessoa: 0.5,
+  /** blocos por passo do jogo, por fase: o passo natural dos clipes "anda" (0,72 por segundo) e "corre" (2,5) */
+  passo: [0, 0.036, 0.036, 0.125],
   /** fração de vida em que começa a fase 2 e a 3 */
   fase2: 0.66,
   fase3: 0.3,
@@ -263,7 +265,7 @@ function acaba(L: Luta, venceu: boolean) {
   L.pergunta = undefined;
   abreNevoa(L.id, venceu ? "vitória" : "luta desfeita");
   if (L.e.isValid) {
-    if (!venceu) poe(L.e, "fendas:smoke", up(L.e.location, 1.5), { color: [0.3, 0.25, 0.4, 0.8], count: 20, radius: 1, size: 0.8, speed: 0.6 });
+    if (!venceu) enfeite(L.e, "fendas:smoke", up(L.e.location, 1.5), { color: [0.3, 0.25, 0.4, 0.8], count: 20, radius: 1, size: 0.8, speed: 0.6 });
     L.e.remove();
   }
   lutas.delete(L.key);
@@ -300,11 +302,12 @@ function morre(L: Luta) {
   L.pergunta = undefined;
   L.canto = undefined;
   anota("morre");
+  // o clipe "morre" apaga a última chama: tem de haver uma
+  acende(L, Math.max(1, L.velas));
   mostra(L, EST.morre);
-  acende(L, 0);
   sound(dimDe(L), "block.beacon.deactivate", L.e.location, 3, 0.5);
   for (let t = 6; t < REGRAS.morre; t += 10)
-    em(L, t, () => poe(L.e, "fendas:smoke", up(L.e.location, 2.5 - t / 40), { color: [0.3, 0.25, 0.4, 0.6], count: 6, radius: 0.8, size: 0.6, speed: 0.3 }));
+    em(L, t, () => enfeite(L.e, "fendas:smoke", up(L.e.location, 2.5 - t / 40), { color: [0.3, 0.25, 0.4, 0.6], count: 6, radius: 0.8, size: 0.6, speed: 0.3 }));
   em(L, 24, () => diz(L, "...Dispensados."));
   premia(L);
 }
@@ -331,6 +334,7 @@ export function usa(L: Luta, g: string, alvo: Player) {
   const G = GOLPES[g];
   corta(L);
   L.golpe = g;
+  particulas.golpe = g;
   L.historia = [g, ...L.historia].slice(0, 3);
   anota("usa:" + g);
   if (G.recarga) L.recarga[g] = now() + G.recarga;
@@ -376,7 +380,7 @@ function apaga(L: Luta): boolean {
   const q = ponta(L, "coroa");
   sound(dimDe(L), "random.fizz", L.e.location, 2, 1.3);
   sound(dimDe(L), "block.bell.hit", L.e.location, 2, 1.7);
-  poe(L.e, "fendas:smoke", q, { color: [0.75, 0.75, 0.78, 0.9], count: 10, radius: 0.4, size: 0.35, speed: 1.2 });
+  enfeite(L.e, "fendas:smoke", q, { color: [0.75, 0.75, 0.78, 0.9], count: 10, radius: 0.4, size: 0.35, speed: 1.2 });
   L.pergunta = undefined;
   ocupa(L, EST.cansado, REGRAS.janela, true);
   return true;
@@ -403,7 +407,7 @@ function conduzCanto(L: Luta) {
   }
   if (t % 10 === 0) {
     sound(dimDe(L), "note.harp", L.e.location, 4, 0.5 + ((REGRAS.canto - (C.ate - t)) / REGRAS.canto) * 0.9);
-    poe(L.e, "fendas:converge", ponta(L, "coroa"), { color: LUZ, count: 14, radius: 3 });
+    enfeite(L.e, "fendas:converge", ponta(L, "coroa"), { color: LUZ, count: 14, radius: 3 });
   }
   if (t < C.ate) return;
   L.canto = undefined;
@@ -414,7 +418,7 @@ function conduzCanto(L: Luta) {
   const teto = L.fase === 1 ? h.effectiveMax : h.effectiveMax * REGRAS.fase2;
   h.setCurrentValue((L.vida = Math.min(teto, L.vida + h.effectiveMax * REGRAS.cantoCura)));
   sound(dimDe(L), "fire.ignite", L.e.location, 3, 1);
-  poe(L.e, "fendas:burst", ponta(L, "coroa"), { color: LUZ, count: 12, speed: 2, size: 0.2 });
+  enfeite(L.e, "fendas:burst", ponta(L, "coroa"), { color: LUZ, count: 12, speed: 2, size: 0.2 });
   L.ocupadaAte = 0;
   L.livreEm = t + 20;
   mostra(L, EST.idle);
@@ -434,6 +438,7 @@ function pergunta(L: Luta, alvo: Player, tipo?: Resposta) {
   anota("aviso:pergunta");
   vira(L, alvo.location);
   toca(L, EST.aponta);
+  em(L, IMPACTO.aponta, () => enfeite(L.e, "fendas:burst", ponta(L, "aponta"), { color: COR_FASE[L.fase], count: 10, speed: 1.5, size: 0.14 }));
   sound(dimDe(L), "note.bass", L.e.location, 4, 0.6);
   sound(dimDe(L), "note.bell", alvo.location, 1.5, q === "parado" ? 0.7 : q === "sair" ? 1.1 : 1.5);
   showTitle(alvo, "§eVocê.", { subtitle: "§f" + PERGUNTAS[q], fadeInDuration: 0, stayDuration: 34, fadeOutDuration: 6 });
@@ -446,11 +451,11 @@ function sinal(L: Luta, q: Pergunta) {
   if (q.tipo === "sair")
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
-      poe(L.e, "fendas:mote", up(solo(L, { x: q.onde.x + Math.cos(a) * REGRAS.perguntaSaida, y: p.y, z: q.onde.z + Math.sin(a) * REGRAS.perguntaSaida }), 0.2), { color: [1, 0.85, 0.2, 1], count: 1, size: 0.22, life: 0.2, speed: 0.05 });
+      aviso(L.e, "fendas:mote", up(solo(L, { x: q.onde.x + Math.cos(a) * REGRAS.perguntaSaida, y: p.y, z: q.onde.z + Math.sin(a) * REGRAS.perguntaSaida }), 0.2), { color: [1, 0.85, 0.2, 1], count: 1, size: 0.22, life: 0.2, speed: 0.05 });
     }
-  else if (q.tipo === "parado") for (const d of [-0.6, 0.6]) for (const h of [0.2, 1.1, 2]) poe(L.e, "fendas:mote", { x: p.x + d, y: p.y + h, z: p.z }, { color: [1, 0.3, 0.2, 1], count: 1, size: 0.2, life: 0.2, speed: 0 });
+  else if (q.tipo === "parado") for (const d of [-0.6, 0.6]) for (const h of [0.2, 1.1, 2]) aviso(L.e, "fendas:mote", { x: p.x + d, y: p.y + h, z: p.z }, { color: [1, 0.3, 0.2, 1], count: 1, size: 0.2, life: 0.2, speed: 0 });
   // abaixar: uma barra que desce sobre a cabeça
-  else for (const d of [-0.7, -0.35, 0, 0.35, 0.7]) poe(L.e, "fendas:mote", { x: p.x + d, y: p.y + 1.6 + resta * 1.2, z: p.z }, { color: [0.3, 0.8, 1, 1], count: 1, size: 0.22, life: 0.2, speed: 0 });
+  else for (const d of [-0.7, -0.35, 0, 0.35, 0.7]) aviso(L.e, "fendas:mote", { x: p.x + d, y: p.y + 1.6 + resta * 1.2, z: p.z }, { color: [0.3, 0.8, 1, 1], count: 1, size: 0.22, life: 0.2, speed: 0 });
 }
 function conduzPergunta(L: Luta) {
   const q = L.pergunta!;
@@ -478,10 +483,13 @@ function conduzPergunta(L: Luta) {
   anota("resposta:errada");
   diz(L, "Errado.");
   sound(dimDe(L), "item.trident.thunder", q.alvo.location, 0.5, 1.8);
-  poe(L.e, "fendas:burst", up(q.alvo.location, 1), { color: COR_FASE[L.fase], count: 14, speed: 4, size: 0.16 });
-  L.cobrando = q.alvo.id;
-  dealDamage(q.alvo, DANO.errou, undefined, "magic");
-  L.cobrando = undefined;
+  enfeite(L.e, "fendas:burst", up(q.alvo.location, 1), { color: COR_FASE[L.fase], count: 14, speed: 4, size: 0.16 });
+  const cobra = Math.min(DANO.errou, (health(q.alvo)?.currentValue ?? 0) - 1);
+  if (cobra > 0) {
+    L.cobrando = q.alvo.id;
+    dealDamage(q.alvo, cobra, undefined, "magic");
+    L.cobrando = undefined;
+  }
   L.ocupadaAte = 0;
   L.livreEm = t + 24;
   mostra(L, EST.idle);
@@ -507,8 +515,8 @@ function muda(L: Luta, fase: number) {
   ocupa(L, EST.muda, 40);
   sound(dimDe(L), "random.fizz", L.e.location, 3, 0.6);
   sound(dimDe(L), "block.bell.hit", L.e.location, 4, 0.3);
-  poe(L.e, "fendas:smoke", ponta(L, "coroa"), { color: [0.7, 0.7, 0.75, 0.9], count: 20, radius: 0.6, size: 0.45, speed: 1.4 });
-  poe(L.e, "fendas:burst", up(L.e.location, 2), { color: COR_FASE[fase], count: 30, speed: 6, size: 0.2 });
+  enfeite(L.e, "fendas:smoke", ponta(L, "coroa"), { color: [0.7, 0.7, 0.75, 0.9], count: 20, radius: 0.6, size: 0.45, speed: 1.4 });
+  enfeite(L.e, "fendas:burst", up(L.e.location, 2), { color: COR_FASE[fase], count: 30, speed: 6, size: 0.2 });
   titulo(L, LEGENDA[fase]);
   diz(L, FALA[fase]);
 }
@@ -547,7 +555,7 @@ function conduz(L: Luta) {
   }
   const d = distXZ(alvo.location, L.e.location);
   let andou = false;
-  if (d > 2.6) andou = anda(L, add(alvo.location, mul(rumo(alvo.location, L.e.location), 2.2)), [0, 0.07, 0.09, 0.17][L.fase]);
+  if (d > 2.6) andou = anda(L, add(alvo.location, mul(rumo(alvo.location, L.e.location), 2.2)), REGRAS.passo[L.fase]);
   vira(L, alvo.location);
   mostra(L, andou ? (L.fase === 3 ? EST.corre : EST.anda) : EST.idle);
 }
@@ -578,16 +586,6 @@ function barraGuardas(L: Luta) {
     const posto = g.getDynamicProperty("fendas:acad_posto") as Vector3 | undefined;
     g.teleport(posto && !naArena(L.sitio, posto, 1) ? posto : { x: L.centro.x, y: L.chao, z: L.centro.z - MEIO.z - 3 });
     anota("guarda:fora");
-  }
-}
-
-/** pavios acesos sobre a cabeça e os ombros: de longe se conta */
-function pavios(L: Luta) {
-  const c = ponta(L, "coroa");
-  for (let i = 0; i < L.velas; i++) {
-    const lado = i < 4 ? 0.3 : 0.8;
-    const a = (i % 4) * (Math.PI / 2) + 0.4;
-    poe(L.e, "fendas:mote", { x: c.x + Math.cos(a) * lado, y: c.y - (i < 4 ? 0 : 0.8), z: c.z + Math.sin(a) * lado }, { color: [1, 0.7, 0.2, 1], count: 1, size: 0.16, life: 0.5, speed: 0.05 });
   }
 }
 
@@ -622,8 +620,7 @@ function passo(L: Luta) {
   const f = L.vida / h.effectiveMax;
   if (L.fase === 1 && f <= REGRAS.fase2 + 0.001) muda(L, 2);
   else if (L.fase === 2 && f <= REGRAS.fase3 + 0.001) muda(L, 3);
-  if (t % 10 === 0) pavios(L);
-  if (L.fase === 3 && t % 8 === 0) poe(L.e, "fendas:smoke", up(L.e.location, 0.4), { color: [0.2, 0.08, 0.3, 0.8], count: 4, radius: 1.2, size: 0.6, speed: 0.4 });
+  if (L.fase === 3 && t % 8 === 0) enfeite(L.e, "fendas:smoke", up(L.e.location, 0.4), { color: [0.2, 0.08, 0.3, 0.8], count: 4, radius: 1.2, size: 0.6, speed: 0.4 });
   if (t % 5 === 0) barraGuardas(L);
   corre(L);
   if (L.fim) return;
@@ -721,7 +718,7 @@ function cuidaSalas() {
         vela.nameTag = "§6Vela";
       } else if (distXZ(vela.location, velaDe(s)) > 0.3) vela.teleport(velaDe(s));
       vela.setProperty("fendas:acesa", luta || vazio ? 0 : 1);
-      if (!luta && !vazio && now() % 40 < 20) poe(vela, "fendas:mote", up(velaDe(s), 0.8), { color: LUZ, count: 2, size: 0.14, life: 0.8, speed: 0.1 });
+      if (!luta && !vazio && now() % 40 < 20) enfeite(vela, "fendas:mote", up(velaDe(s), 0.8), { color: LUZ, count: 2, size: 0.14, life: 0.8, speed: 0.1 });
       const [quem, ...mais] = sentados(dim, s);
       mais.forEach((e) => e.remove());
       if (luta || vazio) quem?.remove();
