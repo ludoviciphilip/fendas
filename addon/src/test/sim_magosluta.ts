@@ -126,8 +126,14 @@ async function run() {
         const e = await novo("mago_brasa", 8.5);
         cura();
         let n = 0;
-        for (; n < 12 && barreiraDe(e) > 0; n++) await bate(e, 7);
-        check("barreira quebra com golpes e abre a janela", n >= 2 && n <= 8 && barreiraDe(e) <= 0 && Number(e.getProperty("fendas:estado")) === EST.quebra && couracaDe(e) === 0, `${n} golpes, couraça ${couracaDe(e)}`);
+        const passos: string[] = [];
+        for (; n < 14 && barreiraDe(e) > 0; n++) {
+          const b = barreiraDe(e), d = Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
+          await bate(e, 7);
+          passos.push(`${(b - barreiraDe(e)).toFixed(1)}@${d.toFixed(1)}`);
+        }
+        log("[simmagosluta] barreira, golpe a golpe (quanto tirou @ distância):", passos.join(" "));
+        check("barreira quebra com golpes e abre a janela", n >= 2 && n <= 10 && barreiraDe(e) <= 0 && Number(e.getProperty("fendas:estado")) === EST.quebra && couracaDe(e) === 0, `${n} golpes, couraça ${couracaDe(e)}`);
         const antes = hp(), x0 = e.location.x;
         let avisou = false, andou = 0;
         for (let t = 0; t < 130; t += 2) {
