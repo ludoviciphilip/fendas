@@ -4,7 +4,7 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
-## Chefe do laboratório (0.15.43; `scriptevent fendas:simexperimento`, `simexpgolpes`, `simlaboratorio`, `simfontes`, `simfaixas` e `simmagos` antes)
+## Chefe do laboratório (0.15.43; `scriptevent fendas:simexperimento`, `simexpgolpes`, `simexpluta`, `simlaboratorio`, `simlabnasce`, `simfontes`, `simfaixas` e `simmagos` antes)
 Num lugar plano e livre (31 x 31): `/fendas:teste` > "Preparar para lutar", sobrevivência, depois "O Experimento".
 Nesse chão plano, poças, cristais e coberturas são invisíveis. No laboratório: `/fendas:irpara laboratorio` e a alavanca junto
 ao tanque.
