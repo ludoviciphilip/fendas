@@ -77,18 +77,30 @@ async function andar(dim: Dimension, ini: Vector3, c: Vector3): Promise<Set<stri
   return alc;
 }
 
+/** o que há na célula e embaixo dela, luz, bioma e a luz invisível mais próxima: para saber por que uma neve sumiu */
+function retratoDaNeve(dim: Dimension, p: Vector3): string {
+  try {
+    const nome = (y: number) => dim.getBlock({ x: p.x, y: p.y + y, z: p.z })?.typeId.replace("minecraft:", "");
+    return `${nome(0)} sobre ${nome(-1)}, luz ${dim.getLightLevel(p)}, céu ${dim.getSkyLightLevel(p)}, bioma ${dim.getBiome(p).id}`;
+  } catch (e) {
+    return `sem leitura: ${e}`;
+  }
+}
 /** água (parada e caindo), neve e folhas dentro da obra */
 async function conta(dim: Dimension, s: Sitio) {
   const P = s.lugar.planta;
   const o = pontoNoMundo(s.center, { dx: 0, dy: 0, dz: 0 });
-  const n = { agua: 0, neve: 0, blocosDeNeve: 0, folhas: 0 };
+  const n = { agua: 0, neve: 0, blocosDeNeve: 0, folhas: 0, ondeNeve: new Map<string, string>() };
   let i = 0;
   for (let x = P.x0 - 4; x < P.x0 + P.tamanho[0] + 4; x++)
     for (let z = P.z0 - 4; z < P.z0 + P.tamanho[2] + 4; z++) {
       for (let y = -P.fundo - 1; y < P.tamanho[1] - P.fundo; y++) {
         const t = dim.getBlock({ x: o.x + x, y: o.y + y, z: o.z + z })?.typeId ?? "";
         if (t.endsWith("water")) n.agua++;
-        else if (t === "minecraft:snow_layer") n.neve++;
+        else if (t === "minecraft:snow_layer") {
+          n.neve++;
+          n.ondeNeve.set(`${x},${y},${z}`, retratoDaNeve(dim, { x: o.x + x, y: o.y + y, z: o.z + z }));
+        }
         else if (t === "minecraft:snow") n.blocosDeNeve++;
         else if (t.endsWith("leaves") || t.endsWith("leaves_flowered")) n.folhas++;
       }
@@ -126,6 +138,13 @@ async function terreno(dim: Dimension, id: IdLugar, encosta: boolean, k: number,
     const depois = await conta(dim, s);
     check(`${nome}: a água fica parada`, depois.agua === antes.agua && antes.agua > 0, `${antes.agua} -> ${depois.agua}`);
     check(`${nome}: folhas ficam`, depois.folhas === antes.folhas && antes.folhas > (id === "circulo_druida" ? 100 : 20), `${antes.folhas} -> ${depois.folhas}`);
+    for (const [k, era] of antes.ondeNeve)
+      if (!depois.ondeNeve.has(k)) {
+        const [x, y, z] = k.split(",").map(Number);
+        const p = { x: o.x + x, y: o.y + y, z: o.z + z };
+        const perto = dim.getEntities({ location: p, maxDistance: 4 }).map((e) => e.typeId.replace("minecraft:", ""));
+        log(`[simdruida] ${nome}: neve sumiu em ${k}: era ${era}; agora ${retratoDaNeve(dim, p)}; perto: ${perto.join() || "ninguém"}`);
+      }
     if (id === "circulo_druida")
       check(`${nome}: a neve do inverno não derrete`, depois.neve === antes.neve && depois.blocosDeNeve === antes.blocosDeNeve && antes.neve > 20, `fina ${antes.neve} -> ${depois.neve}, blocos ${antes.blocosDeNeve} -> ${depois.blocosDeNeve}`);
     // caminho a pé
