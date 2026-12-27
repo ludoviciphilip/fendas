@@ -9,7 +9,7 @@ import { CONQUISTA } from "../build/fontes";
 import { getMarks, hurtHooks } from "../combat/combat";
 import { cancelaTiros, launch } from "../combat/projectiles";
 import { getData, worldGet, worldSet } from "../core/data";
-import { COL, RGBA, dealDamage, distXZ, fx, isOverworld, living, log, msg, now, playersNear, rand, sound } from "../core/util";
+import { COL, RGBA, dealDamage, distXZ, fx, isOverworld, living, log, msg, now, playersNear, rand, sound, vidaNoGolpe } from "../core/util";
 import { MANTO, freios } from "../magia/freios";
 import { juntaSinal } from "../magia/sinais";
 import { conquista, temConquista } from "../quests/concede";
@@ -813,8 +813,7 @@ export function startMagos() {
       });
       if (ev.cancel) return;
     }
-    const vida = e.getComponent("minecraft:health")?.currentValue ?? 0;
-    if (ev.damage < vida) return;
+    if (ev.damage < vidaNoGolpe(e)) return;
     ev.cancel = true;
     morrendo.add(e.id);
     system.run(() => cai(e, tipo, autor));
