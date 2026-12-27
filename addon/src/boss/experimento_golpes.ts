@@ -8,6 +8,7 @@ import { chao } from "../classes/golpe_util";
 import { getRT } from "../combat/state";
 import { RGBA, add, dealDamage, distXZ, living, mul, now, sound, sub, up } from "../core/util";
 import { LABORATORIO } from "../world/laboratorio_dados";
+import { ALCANCE, IMPACTO, PONTAS, QUEDA_DO_JATO, SAI_DO_CHAO, pontaEm, type Clipe } from "./experimento_pontas";
 import { guinada, poe, rumo } from "./irmas_golpes";
 
 /** valores de fendas:estado (contrato do modelo) */
@@ -15,12 +16,7 @@ export const EST = { idle: 0, anda: 1, desperta: 2, golpe1: 3, golpe2: 4, jorra:
 /** fendas:elemento */
 export const EL = { vazio: 0, fogo: 1, gelo: 2, raio: 3, misto: 4 } as const;
 export const NOME_EL = ["vazio", "fogo", "gelo", "raio", "misto"] as const;
-/** quando cada clipe bate, contado do começo dele */
-export const IMPACTO = { golpe1: 12, golpe2: 17, solta: 6, area: 24, salto: 22 } as const;
-/** de onde o efeito sai: [à frente, altura], em blocos, medido no contrato (46 px de altura, frente em -z) */
-export const PONTA = { pe: [1.1, 0.1], mangueira: [1.0, 0.7], boca: [0.9, 1.9], base: [0, 0.3] } as const;
-/** alcance do corpo a corpo, a partir do centro dele */
-export const ALCANCE = { pisada: 2.6, mangueira: 3.8 };
+export { ALCANCE, IMPACTO };
 
 /** dano antes da faixa (elite): com ferro completo no Difícil a conta dá uns 0,8 disto, então 16 é o teto */
 export const DANO = { pisada: 11, mangueira: 10, jato: 8, avanco: 12, salto: 14, lascas: 9, espinhos: 12, cadeia: 10, marcas: 7, investida: 11, gota: 2 };
@@ -97,11 +93,23 @@ export function vira(C: Corpo, para: Vector3) {
   C.dir = rumo(C.e.location, para);
   C.e.setRotation(guinada(C.dir));
 }
-export const ponta = (C: Corpo, q: readonly [number, number]): Vector3 => up(add(C.e.location, mul(C.dir, q[0])), q[1]);
+export const ponta = (C: Corpo, clipe: Clipe): Vector3 => pontaEm(C.e.location, C.dir, clipe);
 export const solo = (C: Corpo, p: Vector3): Vector3 => chao(C.e.dimension, { x: p.x, y: C.chao, z: p.z }, 3);
 export function clareia(C: Corpo, p: Vector3, folga = 1.6): Vector3 {
   const m = LABORATORIO.meio + 0.5 - folga;
-  return solo(C, { x: Math.min(C.centro.x + m, Math.max(C.centro.x - m, p.x)), y: C.chao, z: Math.min(C.centro.z + m, Math.max(C.centro.z - m, p.z)) });
+  let x = Math.min(C.centro.x + m, Math.max(C.centro.x - m, p.x)),
+    z = Math.min(C.centro.z + m, Math.max(C.centro.z - m, p.z));
+  // nunca em cima de uma cobertura: vai para a beira dela
+  for (const c of LABORATORIO.coberturas) {
+    const dx = x - (C.centro.x + c.dx),
+      dz = z - (C.centro.z + c.dz),
+      d = Math.hypot(dx, dz),
+      r = c.raio + 0.6;
+    if (d >= r) continue;
+    x = C.centro.x + c.dx + (d ? (dx / d) * r : r);
+    z = C.centro.z + c.dz + (d ? (dz / d) * r : 0);
+  }
+  return solo(C, { x, y: C.chao, z });
 }
 
 // ------------------------------------------------------------------ dano
@@ -237,28 +245,27 @@ export const GOLPES: Record<string, Golpe> = {
   pisada: {
     dura: 36,
     aviso: 20,
-    longe: 3.6,
+    longe: 2.2,
     peso: 6,
     faz: (C, alvo) => {
       mira(C, alvo, 12);
       mostra(C, EST.idle);
       sound(C.e.dimension, "block.anvil.use", C.e.location, 1, 0.5);
-      const o = { ...C.e.location };
-      zona(C, 20, "pisada", (p) => distXZ(p, o) <= ALCANCE.pisada + 0.4);
-      for (let t = 2; t < 20; t += 5) em(C, t, () => marca(C, C.e.location, ALCANCE.pisada, [0.7, 0.55, 0.4, 0.9]));
+      zona(C, 20, "pisada", (p) => distXZ(p, ponta(C, "golpe1")) <= ALCANCE.pisada);
+      for (let t = 2; t < 20; t += 4) em(C, t, () => marca(C, ponta(C, "golpe1"), ALCANCE.pisada, [0.7, 0.55, 0.4, 0.9]));
       em(C, 20 - IMPACTO.golpe1, () => toca(C, EST.golpe1));
       em(C, 20, () => {
-        const pe = ponta(C, PONTA.pe);
+        const pe = ponta(C, "golpe1");
         sound(C.e.dimension, "random.explode", pe, 0.5, 1.2);
         poe(C.e, "fendas:smoke", pe, { color: [0.45, 0.35, 0.25, 0.8], count: 14, radius: 1.6, size: 0.6, speed: 1.2 });
-        for (const p of C.gente) if (nivel(C, p.location) && distXZ(p.location, C.e.location) <= ALCANCE.pisada) acerta(C, p, DANO.pisada, "pisada");
+        for (const p of C.gente) if (nivel(C, p.location) && distXZ(p.location, pe) <= ALCANCE.pisada) acerta(C, p, DANO.pisada, "pisada");
       });
     },
   },
   mangueira: {
     dura: 42,
     aviso: 24,
-    longe: 4.6,
+    longe: ALCANCE.mangueira - 0.1,
     peso: 5,
     faz: (C, alvo) => {
       mira(C, alvo, 16);
@@ -268,14 +275,15 @@ export const GOLPES: Record<string, Golpe> = {
         const l = distXZ(p, C.e.location);
         if (l > ALCANCE.mangueira) return false;
         const r = rumo(C.e.location, p);
-        return l < 1.2 || r.x * C.dir.x + r.z * C.dir.z >= 0;
+        return l < 1.3 || r.x * C.dir.x + r.z * C.dir.z >= 0;
       };
       zona(C, 24, "mangueira", frente);
       for (let t = 2; t < 24; t += 5) em(C, t, () => { for (let a = -80; a <= 80; a += 32) risco(C, C.e.location, gira(C.dir, a), ALCANCE.mangueira, ALCANCE.mangueira, [0.7, 0.5, 0.3, 0.9]); });
       em(C, 24 - IMPACTO.golpe2, () => toca(C, EST.golpe2));
       em(C, 24, () => {
         sound(C.e.dimension, "item.trident.riptide_1", C.e.location, 1, 0.6);
-        for (let a = -80; a <= 80; a += 20) poe(C.e, "fendas:smoke", up(add(C.e.location, mul(gira(C.dir, a), 3.2)), PONTA.mangueira[1]), { color: [0.55, 0.35, 0.2, 0.8], count: 3, radius: 0.5, size: 0.4, speed: 0.8 });
+        const raio = distXZ(C.e.location, ponta(C, "golpe2"));
+        for (let a = -80; a <= 80; a += 20) poe(C.e, "fendas:smoke", up(add(C.e.location, mul(gira(C.dir, a), raio)), PONTAS.golpe2[1]), { color: [0.55, 0.35, 0.2, 0.8], count: 3, radius: 0.3, size: 0.4, speed: 0.6 });
         for (const p of C.gente) if (nivel(C, p.location) && frente(p.location)) acerta(C, p, DANO.mangueira, "mangueira");
       });
     },
@@ -296,14 +304,16 @@ export const GOLPES: Record<string, Golpe> = {
         return r > 0.3 && r <= 8 && l <= 0.7 + r * 0.22 && !coberto(C, C.e.location, p);
       };
       zona(C, 24, "jato", noJato);
-      for (let t = 2; t < 24; t += 4) em(C, t, () => { poe(C.e, "fendas:embers", ponta(C, PONTA.boca), { color: COR[1], count: 6, radius: 0.4, size: 0.16 }); for (const a of [-13, 0, 13]) risco(C, C.e.location, gira(C.dir, a), 2, 8, COR[1], 2); });
+      for (let t = 2; t < 24; t += 4) em(C, t, () => { poe(C.e, "fendas:embers", ponta(C, "jorra"), { color: COR[1], count: 6, radius: 0.4, size: 0.16 }); for (const a of [-13, 0, 13]) risco(C, C.e.location, gira(C.dir, a), 2, 8, COR[1], 2); });
       em(C, 14, () => mostra(C, EST.jorra));
       const ja = new Set<string>();
       for (let t = 24; t <= 52; t += 2)
         em(C, t, () => {
-          const de = ponta(C, PONTA.boca);
-          for (let r = 1; r <= 7; r += 1.5) poe(C.e, "fendas:embers", solo(C, add(C.e.location, mul(C.dir, r + 0.8))), { color: COR[1], count: 5, radius: 0.3 + r * 0.15, size: 0.22 });
-          poe(C.e, "fendas:burst", de, { color: COR[1], count: 6, speed: 4, size: 0.16 });
+          const de = ponta(C, "jorra");
+          const bate = solo(C, add(C.e.location, mul(C.dir, QUEDA_DO_JATO)));
+          for (let f = 0.25; f < 1; f += 0.25) poe(C.e, "fendas:embers", add(de, mul(sub(bate, de), f)), { color: COR[1], count: 3, radius: 0.15, size: 0.18 });
+          poe(C.e, "fendas:burst", bate, { color: COR[1], count: 6, speed: 3, size: 0.16 });
+          for (let r = 2.5; r <= 7; r += 1.5) poe(C.e, "fendas:embers", solo(C, add(C.e.location, mul(C.dir, r))), { color: COR[1], count: 5, radius: 0.3 + r * 0.15, size: 0.22 });
           for (const p of C.gente) if (!ja.has(p.id) && nivel(C, p.location) && noJato(p.location) && acerta(C, p, DANO.jato, "jato")) ja.add(p.id);
         });
       em(C, 54, () => {
@@ -331,11 +341,12 @@ export const GOLPES: Record<string, Golpe> = {
       for (let t = 1; t < 30; t += 4) em(C, t, () => marca(C, destino, RAIO, C.estado === EST.salto ? [1, 0.7, 0.3, 1] : [0.8, 0.6, 0.4, 0.9], 12));
       const INICIO = 30 - IMPACTO.salto;
       let de = { ...C.e.location };
-      em(C, INICIO, () => (toca(C, EST.salto), vira(C, destino), (de = { ...C.e.location })));
-      for (let t = 9; t <= IMPACTO.salto; t++)
+      let pouso = destino;
+      em(C, INICIO, () => (toca(C, EST.salto), vira(C, destino), (de = { ...C.e.location }), (pouso = clareia(C, sub(destino, mul(C.dir, PONTAS.salto[0]))))));
+      for (let t = SAI_DO_CHAO + 1; t <= IMPACTO.salto; t++)
         em(C, INICIO + t, () => {
-          const f = (t - 8) / (IMPACTO.salto - 8);
-          C.e.teleport(f >= 1 ? destino : { x: de.x + (destino.x - de.x) * f, y: destino.y + Math.sin(f * Math.PI) * 3, z: de.z + (destino.z - de.z) * f });
+          const f = (t - SAI_DO_CHAO) / (IMPACTO.salto - SAI_DO_CHAO);
+          C.e.teleport(f >= 1 ? pouso : { x: de.x + (pouso.x - de.x) * f, y: pouso.y + Math.sin(f * Math.PI) * 3, z: de.z + (pouso.z - de.z) * f });
         });
       em(C, 30, () => {
         sound(C.e.dimension, "random.explode", destino, 1, 0.7);
@@ -363,12 +374,13 @@ export const GOLPES: Record<string, Golpe> = {
       const LEQUE = [-50, -25, 0, 25, 50];
       const noLeque = (p: Vector3) => !coberto(C, C.e.location, p) && LEQUE.some((a) => { const [r, l] = naLinha(C.e.location, gira(C.dir, a), p); return r > 0.6 && r <= 12 && l <= 0.55; });
       zona(C, 28, "lascas", noLeque);
-      for (let t = 2; t < 28; t += 5) em(C, t, () => { poe(C.e, "fendas:converge", ponta(C, PONTA.boca), { color: COR[2], count: 8, radius: 1 }); for (const a of LEQUE) risco(C, C.e.location, gira(C.dir, a), 2, 12, COR[2], 2.4); });
+      for (let t = 2; t < 28; t += 5) em(C, t, () => { poe(C.e, "fendas:converge", ponta(C, "solta"), { color: COR[2], count: 8, radius: 1 }); for (const a of LEQUE) risco(C, C.e.location, gira(C.dir, a), 2, 12, COR[2], 2.4); });
       em(C, 28 - IMPACTO.solta, () => toca(C, EST.solta));
       em(C, 28, () => {
-        const de = ponta(C, PONTA.boca);
+        const de = ponta(C, "solta");
         sound(C.e.dimension, "random.glass", de, 1.5, 1.4);
-        for (const a of LEQUE) for (let r = 1; r <= 12; r += 2) poe(C.e, "fendas:shards", up(solo(C, add(C.e.location, mul(gira(C.dir, a), r))), 1.2), { color: COR[2], count: 3, speed: 2, size: 0.14 });
+        poe(C.e, "fendas:burst", de, { color: COR[2], count: 10, speed: 4, size: 0.14 });
+        for (const a of LEQUE) for (let r = 2; r <= 12; r += 2) poe(C.e, "fendas:shards", up(solo(C, add(C.e.location, mul(gira(C.dir, a), r))), Math.max(0.6, PONTAS.solta[1] - r * 0.12)), { color: COR[2], count: 3, speed: 2, size: 0.14 });
         for (const p of C.gente)
           if (nivel(C, p.location) && noLeque(p.location) && acerta(C, p, DANO.lascas, "lascas")) p.addEffect("slowness", 40, { amplifier: 1, showParticles: false });
       });
@@ -386,7 +398,7 @@ export const GOLPES: Record<string, Golpe> = {
       mostra(C, EST.idle);
       sound(C.e.dimension, "block.powder_snow.step", C.e.location, 2, 0.5);
       zona(C, 28, "espinhos", (p) => { const [r, l] = naLinha(C.e.location, C.dir, p); return r > 0.6 && r <= 13 && l <= 1.1; });
-      for (let t = 2; t < 28; t += 5) em(C, t, () => { for (const a of [-5, 5]) risco(C, C.e.location, gira(C.dir, a), 1.5, 13, COR[2], 1.6); });
+      for (let t = 2; t < 28; t += 5) em(C, t, () => { poe(C.e, "fendas:converge", ponta(C, "area"), { color: COR[2], count: 6, radius: 1 }); for (const a of [-5, 5]) risco(C, C.e.location, gira(C.dir, a), 1.5, 13, COR[2], 1.6); });
       em(C, 28 - IMPACTO.area, () => toca(C, EST.area));
       const pontos: Vector3[] = [];
       const ja = new Set<string>();
@@ -420,7 +432,7 @@ export const GOLPES: Record<string, Golpe> = {
       for (let t = 1; t < 26; t += 2)
         em(C, t, () => {
           if (t <= 16 && living(alvo)) (para = up(alvo.location, 0.9)), vira(C, alvo.location);
-          const de = ponta(C, PONTA.boca);
+          const de = ponta(C, "solta");
           for (let f = 0.15; f < 1; f += 0.2) poe(C.e, "fendas:mote", add(de, mul(sub(para, de), f)), { color: COR[3], count: 1, size: 0.09, life: 0.12, speed: 0.3 });
           if (t > 16) marca(C, para, 1.6, COR[3]);
           // o elo aparece entre quem está junto demais
@@ -446,18 +458,19 @@ export const GOLPES: Record<string, Golpe> = {
   },
   /** raio: três marcas em ritmo certo, cada uma onde você estava */
   marcas: {
-    dura: 72,
-    aviso: 24,
+    dura: 76,
+    aviso: 28,
     longe: 30,
     peso: 4,
     recarga: 120,
     faz: (C) => {
       mostra(C, EST.idle);
       sound(C.e.dimension, "block.bell.hit", C.e.location, 3, 1.6);
-      em(C, 24 - IMPACTO.area, () => toca(C, EST.area));
-      em(C, 60, () => cansa(C, 12));
+      for (let t = 1; t < 28; t += 4) em(C, t, () => poe(C.e, "fendas:converge", ponta(C, "area"), { color: COR[3], count: 6, radius: 1 }));
+      em(C, 28 - IMPACTO.area, () => toca(C, EST.area));
+      em(C, 64, () => cansa(C, 12));
       for (let k = 0; k < 3; k++) {
-        const cai = 24 + k * 16;
+        const cai = 28 + k * 16;
         em(C, cai - 23, () => {
           const lugares = C.gente.map((p) => solo(C, clareia(C, p.location, 0.6)));
           zona(C, 23, "marcas", (p) => lugares.some((q) => distXZ(p, q) <= 1.8));

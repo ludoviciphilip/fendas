@@ -15,7 +15,7 @@ import { spawnMob } from "../realm/mobs";
 import { Elemento, LABORATORIO, Marco } from "../world/laboratorio_dados";
 import { COR, Corpo, EL, EST, GOLPES, NOME_EL, REPERTORIO, anota, clareia, em, mostra, passaRastros, solo, toca, vira } from "./experimento_golpes";
 import { poe, rumo } from "./irmas_golpes";
-import { abreNevoa, registraForma, vigiaArena } from "./nevoa";
+import { Porta, abreNevoa, registraForma, vigiaArena } from "./nevoa";
 
 export const TAG = "fendas_experimento";
 export const CACO = "fendas:caco_cambiante";
@@ -29,6 +29,10 @@ export const REGRAS = {
   trocaVida: 0.18,
   /** bebendo: quanto tempo leva, quanto de vida tirada estraga, e o peso de acertar as mangueiras (por trás) */
   bebe: 100,
+  /** passo de quem sai do tanque */
+  sai: 0.14,
+  /** tanque quieto depois da vitória: 10 min */
+  quieto: 12000,
   estraga: 0.07,
   mangueiras: 3,
   atraso: 40,
@@ -57,7 +61,15 @@ export interface Sitio {
   key: string;
   /** centro da arena, na altura em que se pisa */
   center: Vector3;
+  /** o que conta como dentro, quando é mais que o quadrado livre (a obra de verdade) */
+  limites?: { x0: number; x1: number; z0: number; z1: number };
+  /** a boca da arena: a névoa fecha ali */
+  porta?: Porta;
 }
+/** quem sabe das arenas prontas no mundo (world/laboratorio.ts) */
+export const fontesDeSitios: (() => Sitio[])[] = [];
+/** depois de vencido, o tanque fica quieto um tempo (só nas arenas do mundo) */
+const quieto = new Map<string, number>();
 export const ponto = (s: Sitio, m: Marco): Vector3 => ({ x: s.center.x + m.dx, y: s.center.y + (m.dy ?? 0), z: s.center.z + m.dz });
 
 const VELOCIDADE: Record<number, number> = { 0: 0.1, 1: 0.13, 2: 0.08, 3: 0.18, 4: 0.16 };
@@ -96,6 +108,8 @@ export interface Luta extends Corpo {
   trocaEm: number;
   trocaNaVida: number;
   troca?: Troca;
+  /** ainda saindo do tanque grande */
+  entrando: boolean;
   estragadas: number;
   /** vida que a casca de gelo ainda aguenta */
   casca: number;
@@ -129,10 +143,20 @@ export const experimentoTeste = {
 };
 
 const dimDe = (L: { dimensao: string }) => world.getDimension(L.dimensao);
-const naArena = (s: Sitio, p: Vector3, folga = 0.5) =>
-  Math.abs(p.x - s.center.x) <= LABORATORIO.meio + folga && Math.abs(p.z - s.center.z) <= LABORATORIO.meio + folga && p.y > s.center.y - 4 && p.y < s.center.y + LABORATORIO.altura + 4;
+/** o retângulo em que a luta acontece, no mundo */
+export function caixaDe(s: Sitio) {
+  const m = LABORATORIO.meio + 0.5;
+  const l = s.limites ?? { x0: -m, x1: m, z0: -m, z1: m };
+  return { x0: s.center.x + l.x0, x1: s.center.x + l.x1, z0: s.center.z + l.z0, z1: s.center.z + l.z1 };
+}
+const naArena = (s: Sitio, p: Vector3) => {
+  const c = caixaDe(s);
+  return p.x >= c.x0 && p.x <= c.x1 && p.z >= c.z0 && p.z <= c.z1 && p.y > s.center.y - 4 && p.y < s.center.y + LABORATORIO.altura + 4;
+};
+/** dentro do quadrado livre, onde ele anda */
+const noPiso = (s: Sitio, p: Vector3, folga = 0) => Math.abs(p.x - s.center.x) <= LABORATORIO.meio + folga && Math.abs(p.z - s.center.z) <= LABORATORIO.meio + folga;
 const daArena = (s: Sitio, dimensao: string) =>
-  world.getDimension(dimensao).getPlayers({ location: s.center, maxDistance: LABORATORIO.meio * 2 }).filter((p) => living(p) && naArena(s, p.location));
+  world.getDimension(dimensao).getPlayers({ location: s.center, maxDistance: LABORATORIO.meio * 3 }).filter((p) => living(p) && naArena(s, p.location));
 
 function diz(L: Luta, texto: string) {
   anota("fala");
@@ -198,6 +222,7 @@ export function comeca(s: Sitio, dimensao = "overworld"): string | Luta {
     abertaAte: 0,
     intocavelAte: t + 48,
     golpes: 0,
+    entrando: true,
     recarga: {},
     trocaEm: 0,
     trocaNaVida: 0,
@@ -215,9 +240,7 @@ export function comeca(s: Sitio, dimensao = "overworld"): string | Luta {
   mostra(L, EST.desperta);
   vira(L, s.center);
   em(L, 48, () => mostra(L, EST.idle));
-  const c = s.center;
-  const m = LABORATORIO.meio + 0.5;
-  registraForma(L.id, { t: "caixa", x0: c.x - m, x1: c.x + m, z0: c.z - m, z1: c.z + m, y0: c.y - 3, y1: c.y + LABORATORIO.altura, chao: c.y });
+  registraForma(L.id, { t: "caixa", ...caixaDe(s), y0: s.center.y - 3, y1: s.center.y + LABORATORIO.altura, chao: s.center.y });
   vigia(L);
   // o tanque grande arrebenta
   sound(dim, "random.glass", tanque, 3, 0.5);
@@ -231,7 +254,7 @@ export function comeca(s: Sitio, dimensao = "overworld"): string | Luta {
 }
 
 function vigia(L: Luta) {
-  if (L.e.isValid) vigiaArena({ siteId: L.id, centro: L.centro, raio: LABORATORIO.meio + 3, chefe: L.e });
+  if (L.e.isValid) vigiaArena({ siteId: L.id, centro: L.centro, raio: LABORATORIO.meio + 3, chefe: L.e, porta: L.sitio.porta });
 }
 function acaba(L: Luta, venceu: boolean) {
   if (L.fim) return;
@@ -245,6 +268,7 @@ function acaba(L: Luta, venceu: boolean) {
     L.e.remove();
   }
   lutas.delete(L.key);
+  if (venceu) quieto.set(L.key, now() + REGRAS.quieto);
   anota(venceu ? "vitoria" : "desfeita");
   log("experimento:", venceu ? "parou" : "luta desfeita", L.key);
 }
@@ -277,6 +301,9 @@ function para(L: Luta) {
   L.rastros = [];
   anota("para");
   mostra(L, EST.para);
+  // o que havia dentro se apaga
+  L.elemento = EL.vazio;
+  L.e.setProperty("fendas:elemento", EL.vazio);
   sound(dimDe(L), "block.beacon.deactivate", L.e.location, 2, 0.5);
   for (let t = 4; t < 56; t += 8)
     em(L, t, () => poe(L.e, "fendas:smoke", up(L.e.location, 2.2 - t / 40), { color: [0.5, 0.55, 0.6, 0.6], count: 5, radius: 0.5, size: 0.5, speed: 0.3 }));
@@ -359,7 +386,13 @@ function anda(L: Luta, para: Vector3, vel: number): boolean {
   if (d < 0.4) return false;
   const r = rumo(o, q);
   const k = Math.min(vel, d);
-  L.e.teleport(solo(L, { x: o.x + r.x * k, y: L.chao, z: o.z + r.z * k }));
+  let p = clareia(L, { x: o.x + r.x * k, y: L.chao, z: o.z + r.z * k });
+  // de frente para uma cobertura: contorna
+  for (const a of [1.2, -1.2]) {
+    if (distXZ(o, p) >= k * 0.5) break;
+    p = clareia(L, { x: o.x + (r.x * Math.cos(a) - r.z * Math.sin(a)) * k, y: L.chao, z: o.z + (r.x * Math.sin(a) + r.z * Math.cos(a)) * k });
+  }
+  L.e.teleport(p);
   return true;
 }
 
@@ -486,13 +519,15 @@ function conduz(L: Luta) {
     return;
   }
   if (t < L.ocupadaAte) return;
+  if (L.entrando) return sai(L);
   if (L.troca) return conduzTroca(L);
   if (experimentoTeste.pausa) return void mostra(L, EST.idle);
   if (L.elemento !== EL.misto && (t >= L.trocaEm || L.vida <= L.trocaNaVida)) return comecaTroca(L);
   const alvo = [...L.gente].sort((a, b) => distXZ(a.location, L.e.location) - distXZ(b.location, L.e.location))[0];
   if (!alvo) return;
-  const voando = L.gente.find((p) => p.location.y > L.chao + 3.5);
-  if (voando && t >= L.livreEm) return usa(L, "cadeia", voando);
+  // quem voa ou se esconde na beira, fora do piso, o raio alcança
+  const longe = L.gente.find((p) => p.location.y > L.chao + 3.5 || !noPiso(L.sitio, p.location, 1.5));
+  if (longe && t >= L.livreEm && L.ultimo !== "cadeia") return usa(L, "cadeia", longe);
   if (t >= L.livreEm) {
     if (L.elemento === EL.gelo && !L.casca && t >= L.cascaEm && L.golpes >= 2) {
       L.cascaEm = t + REGRAS.cascaVolta;
@@ -510,9 +545,26 @@ function conduz(L: Luta) {
   }
   const d = distXZ(alvo.location, L.e.location);
   let andou = false;
-  if (d > 3) andou = anda(L, add(alvo.location, mul(rumo(alvo.location, L.e.location), 2.4)), VELOCIDADE[L.elemento]);
+  if (d > 2.1) andou = anda(L, add(alvo.location, mul(rumo(alvo.location, L.e.location), 1.7)), VELOCIDADE[L.elemento]);
   vira(L, alvo.location);
   mostra(L, andou ? EST.anda : EST.idle);
+}
+
+/** do tanque até o piso: enquanto não chega, nada o fere */
+function sai(L: Luta) {
+  const o = L.e.location;
+  if (noPiso(L.sitio, o, -1)) {
+    L.entrando = false;
+    L.livreEm = now() + 20;
+    return void mostra(L, EST.idle);
+  }
+  const m = LABORATORIO.meio - 2;
+  const alvo = { x: o.x + (L.centro.x - o.x) * 0.1, y: L.chao, z: Math.min(L.centro.z + m, Math.max(L.centro.z - m, o.z)) };
+  const r = rumo(o, alvo);
+  vira(L, alvo);
+  mostra(L, EST.anda);
+  L.e.teleport(solo(L, { x: o.x + r.x * REGRAS.sai, y: L.chao, z: o.z + r.z * REGRAS.sai }));
+  L.intocavelAte = now() + 2;
 }
 
 function corre(L: Luta) {
@@ -572,7 +624,7 @@ function passo(L: Luta) {
   passaRastros(L);
   cristais(L);
   const o = L.e.location;
-  if (!naArena(L.sitio, o, 0) || Math.abs(o.y - L.chao) > 4) L.e.teleport(clareia(L, o));
+  if (!L.entrando && (!noPiso(L.sitio, o, 0.5) || Math.abs(o.y - L.chao) > 4)) L.e.teleport(clareia(L, o));
   conduz(L);
   if (t >= L.vigiaEm) {
     L.vigiaEm = t + 10;
@@ -643,10 +695,10 @@ depoisDasBarreiras.push((ev) => {
 // ------------------------------------------------------------------ a alavanca
 /** alguém mexeu num bloco: se for a alavanca de uma arena, o tanque grande quebra */
 export function puxaAlavanca(p: Player, bloco: Vector3): boolean {
-  for (const s of experimentoTeste.sitios) {
+  for (const s of [...experimentoTeste.sitios, ...fontesDeSitios.flatMap((f) => f())]) {
     const a = ponto(s, LABORATORIO.alavanca);
     if (Math.floor(a.x) !== Math.floor(bloco.x) || Math.floor(a.y) !== Math.floor(bloco.y) || Math.floor(a.z) !== Math.floor(bloco.z)) continue;
-    const r = comeca(s, p.dimension.id);
+    const r = now() < (quieto.get(s.key) ?? 0) && !experimentoTeste.sitios.includes(s) ? "O tanque está quieto. Volte daqui a pouco." : comeca(s, p.dimension.id);
     if (typeof r === "string") msg(p, "§7" + r);
     return true;
   }

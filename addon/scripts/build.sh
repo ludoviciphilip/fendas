@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 # um por linha: numa corrente de && o `set -e` não para quando um do meio falha
 /usr/bin/python3 scripts/gen_dissidentes.py >/dev/null
 /usr/bin/python3 scripts/gen_vilas.py >/dev/null
+/usr/bin/python3 scripts/gen_laboratorio.py >/dev/null  # marcos do laboratório -> world/laboratorio_dados.ts
 /usr/bin/python3 scripts/gen_particles.py >/dev/null
 /usr/bin/python3 scripts/gen_player_anims.py >/dev/null
 /usr/bin/python3 scripts/bb_player_anims.py >/dev/null
