@@ -35,6 +35,8 @@ function aula(id: string, onde: Ancora[], nome: string, pede: string, fim: strin
 }
 
 // ---------------- Academia ----------------
+// a travessia se registra no próprio arquivo; aqui só o lugar em que costuma caber
+ONDE.set("trilha_gelo", ["patio", "estufa"]);
 aula("lanca_gelo", ["patio", "estufa", "sala"], "Onde ele vai estar", "Não mire no alvo. Mire no futuro dele.", "Agora o gelo chega antes.",
   duelo({ modo: "moveis", texto: "Acerte os ecos que correm: atire onde eles vão estar.", alvos: 4, distancia: 8, largura: 3 }));
 aula("teleporte", ["patio", "sala"], "O atrasado", "Aquele ali nunca usa a porta. Alcance-o do jeito dele.", "Chegou sem andar. É isso.",

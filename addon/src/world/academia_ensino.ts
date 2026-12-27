@@ -2,8 +2,13 @@
 // Aulas do Mestre de Feitiços, livros da biblioteca, prova final (Meteoro) e Tempestade no fundo da ala em ruínas.
 // As janelas só chamam as funções exportadas, que o fendas:simensino testa direto.
 // Nada da aula ou da prova é gravado além da aula paga: morte, saída, troca de dimensão e reinício acabam com o resto.
-import { BlockVolume, Dimension, Entity, EntityDamageCause, EquipmentSlot, Player, Vector3, system, world } from "@minecraft/server";
+import { BlockVolume, Dimension, Entity, EntityDamageCause, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { CONQUISTA, Destino, FONTE, porDestino } from "../build/fontes";
 import { SKILLS, learn, migrate, missingReq, semRequisito } from "../build/memory";
+import { temConquista } from "../quests/concede";
+import { MISSOES, desistir, missaoDe } from "../quests/etapas";
+import { comecaLicao } from "../quests/moldes/licoes";
+import { faltaParaAula } from "../quests/requisitos";
 import { CATALYSTS, catalystFor, mainhand } from "../build/scaling";
 import { ABILITIES } from "../classes/abilities";
 import { hurtHooks } from "../combat/combat";
@@ -14,7 +19,7 @@ import { aoSoltar } from "../magia/ajustes";
 import { TAG_ALVO, TAG_PROVA, emAula, saiuSemConjurar } from "../magia/aula";
 import { cancela, conjurandoQual, encerraSustentada, estaConjurando, sustentando } from "../magia/conjuracao";
 import { exclusiva, magiasDe, ondeAprende, precoDaAula } from "../magia/onde_aprende";
-import { forcaDe } from "../magia/forcas";
+import { FORCA_DE, forcaDe } from "../magia/forcas";
 import { daSuprema } from "../magia/supremas";
 import { spawnMob } from "../realm/mobs";
 import { confirmaCompra } from "../ui/ficha";
@@ -150,6 +155,7 @@ function bonecos(a: Aula) {
 /** "ok" ou o motivo de não começar; cobra só na primeira vez */
 export function comecaAula(p: Player, s: Sitio, id: string, casa: Casa = CASA_ACADEMIA): string {
   migrate(p);
+  if (CONQUISTA.ligada) return "§7Aqui não se cobra mais: peça a lição ao Mestre.";
   if (ondeAprende(id) !== casa.onde) return "§7O Mestre não ensina essa magia.";
   if (sabe(p, id)) return "§7Você já sabe essa magia.";
   if (aulas.has(p.id) || provas.has(p.id)) return "§7Termine primeiro o que começou.";
@@ -236,6 +242,7 @@ export function estadoProva(p: Player) {
 }
 
 export function comecaProva(p: Player, s: Sitio): string {
+  if (CONQUISTA.ligada) return "§7A prova agora é uma lição do Mestre.";
   const e = estadoProva(p);
   if (e.feita) return "§7Você já passou na prova.";
   if (!e.pode) return `§cAinda não: ${e.aprendidas}/${PROVA_MINIMO} magias da Academia${e.falta.length ? `; ${e.falta.join(", ")}` : ""}.`;
@@ -376,8 +383,117 @@ export function pegaTempestade(p: Player): boolean {
   return true;
 }
 
+// ---------------- lições (chave CONQUISTA ligada): quem ensina não cobra ----------------
+const DESTINOS: Record<Casa["onde"], Destino[]> = { academia: ["academia", "prova_final", "observatorio"], milagre: ["abadia"] };
+export interface Licao {
+  id: string;
+  /** o que aparece na lista: o nome, ou só a pista no que é surpresa */
+  rotulo: string;
+  surpresa: boolean;
+  falta: string[];
+}
+function faltaDaLicao(p: Player, id: string): string[] {
+  const out = faltaParaAula(p, id);
+  if (FONTE[id].destino === "prova_final" && !semRequisito.has(p.id)) {
+    const n = porDestino("academia").filter((x) => sabe(p, x) || temConquista(p, x)).length;
+    if (n < PROVA_MINIMO) out.push(`${PROVA_MINIMO} lições da Academia (${n}/${PROVA_MINIMO})`);
+  }
+  return out;
+}
+/** o que esta casa ainda tem a ensinar: primeiro o que já dá para tentar */
+export function licoesDe(p: Player, onde: Casa["onde"]): Licao[] {
+  migrate(p);
+  return DESTINOS[onde]
+    .flatMap((d) => porDestino(d))
+    .filter((id) => MISSOES.has(id) && !temConquista(p, id) && (!!SKILLS[id].art || !sabe(p, id)))
+    .map((id) => ({ id, surpresa: !!FONTE[id].surpresa, rotulo: FONTE[id].surpresa ? FONTE[id].pista : nomeDe(id), falta: faltaDaLicao(p, id) }))
+    .sort((a, b) => Number(!!a.falta.length) - Number(!!b.falta.length));
+}
+export interface CasaDeLicao {
+  onde: Casa["onde"];
+  key: string;
+  /** ponto do desenho no mundo */
+  no: (a: { dx: number; dy: number; dz: number }) => Vector3;
+}
+const RECUSA = "§o§7\"Ainda não. Volte quando puder sustentar o que pede.\"§r ";
+/** "ok" ou a fala de recusa */
+export function pedeLicao(p: Player, casa: CasaDeLicao, id: string): string {
+  if (!licoesDe(p, casa.onde).some((l) => l.id === id)) return "§7Essa lição não é daqui.";
+  const falta = faltaDaLicao(p, id);
+  if (falta.length) return `${RECUSA}§cFalta: ${falta.join(", ")}.`;
+  if (aulas.has(p.id) || provas.has(p.id)) return "§7Termine primeiro o que começou.";
+  const nao = comecaLicao(p, id, { key: `${casa.onde}:${casa.key}`, no: casa.no });
+  return nao ? `§7${nao}` : "ok";
+}
+
+export interface Rosto {
+  titulo: string;
+  retrato: string;
+  fala: string;
+}
+export async function janelaLicoes(p: Player, casa: CasaDeLicao, rosto: Rosto, extra?: { texto: string; abre: () => Promise<void> }): Promise<void> {
+  const linhas = licoesDe(p, casa.onde);
+  const t = missaoDe(p);
+  const botoes: { texto: string; faz: () => Promise<void> | void }[] = [];
+  if (extra) botoes.push({ texto: extra.texto, faz: extra.abre });
+  if (t) botoes.push({ texto: "§cDeixar a lição em curso", faz: () => void desistir(p) });
+  for (const l of linhas) {
+    const nome = l.surpresa ? `§d${l.rotulo}` : l.rotulo;
+    const estado = l.falta.length ? "§4ainda falta" : "§2pode tentar";
+    botoes.push({
+      texto: `${nome}\n${estado}`,
+      faz: async () => {
+        const c = new Janela().title("Lição").body(l.surpresa ? `§d${l.rotulo}${l.falta.length ? "\n\n§7Você ainda não está pronto." : ""}` : `§f${l.rotulo}\n§7${FONTE[l.id].tarefa}${l.falta.length ? `\n\n§cFalta: ${l.falta.join(", ")}.` : ""}`);
+        c.button(l.falta.length ? "§7Pedir assim mesmo" : "§aComeçar");
+        c.button("§7Voltar");
+        const r = await c.show(p);
+        if (!p.isValid || r.canceled) return;
+        if (r.selection !== 0) return janelaLicoes(p, casa, rosto, extra);
+        const res = pedeLicao(p, casa, l.id);
+        if (res !== "ok") msg(p, res);
+      },
+    });
+  }
+  const prontas = linhas.filter((l) => !l.falta.length).length;
+  const nova = new Janela().title(rosto.titulo).retrato(rosto.retrato).body(`§f"${rosto.fala}"\n§7Pode tentar agora: §f${prontas}§7. Ainda falta para: §f${linhas.length - prontas}§7.`);
+  for (const b of botoes) nova.button(b.texto);
+  nova.button("§7Voltar");
+  const r = await nova.show(p);
+  if (r.canceled || r.selection === undefined || !p.isValid) return;
+  await botoes[r.selection]?.faz();
+}
+
+/** quem pagou uma aula e não terminou recebe as Penas de volta, uma vez; a lição agora é de graça */
+export function devolvePenas(p: Player): number {
+  if (!CONQUISTA.ligada) return 0;
+  const d = getData(p);
+  const pagas = d.ensino?.pagas;
+  if (!pagas?.length) return 0;
+  // o preço do tempo em que se cobrava
+  const total = pagas.reduce((n, id) => {
+    const req = Math.max(0, ...Object.values(SKILLS[id]?.req ?? {}).map(Number));
+    const forte = FORCA_DE[id] === "forte" && SKILLS[id]?.school !== "milagre";
+    return n + Math.round((15 + Math.max(0, req - 8) * 2) * (forte ? 1.5 : 1));
+  }, 0);
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  if (!inv) return 0;
+  d.ensino!.pagas = [];
+  markDirty(p);
+  saveData(p);
+  for (let resta = total; resta > 0; resta -= 64) {
+    const sobra = inv.addItem(new ItemStack(PENA, Math.min(64, resta)));
+    if (sobra) p.dimension.spawnItem(sobra, p.location);
+  }
+  msg(p, `§aAs aulas não se cobram mais: §f${total} Penas Celestes§a voltaram para você.`);
+  return total;
+}
+
 // ---------------- janelas ----------------
 async function janelaMestre(p: Player, s: Sitio, nome: string, foco?: number): Promise<void> {
+  if (CONQUISTA.ligada) {
+    const rosto = { titulo: "Mestre de Feitiços", retrato: `r${RACE_BY_ID.get("shadar")!.idx}p1`, fala: "Aqui ninguém paga. Aprende quem faz." };
+    return janelaLicoes(p, { onde: "academia", key: s.key, no: (a) => pontoNoMundo(s.center, a) }, rosto);
+  }
   const linhas = linhasDoMestre(p);
   const e = estadoProva(p);
   const penas = countItem(p, PENA);
@@ -489,6 +605,15 @@ export function startEnsino() {
       encerraSustentada(p, "saida");
     });
   });
+
+  system.runInterval(() => {
+    for (const p of world.getAllPlayers())
+      try {
+        devolvePenas(p);
+      } catch (e) {
+        log("academia: devolução das penas", p.name, String(e));
+      }
+  }, 100);
 
   system.runInterval(() => {
     for (const a of [...aulas.values()]) {
