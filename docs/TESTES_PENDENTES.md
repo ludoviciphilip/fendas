@@ -4,6 +4,17 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Luz dos lugares (0.15.45; `scriptevent fendas:simluzes` e `simacademia` antes)
+Com o **Vibrant Visuals ligado**, de noite. `/fendas:irpara` com `castelo_ruinas`, `forte_bandidos`, `acampamento_bandidos`,
+`dungeon_cripta_neve`, `dungeon_cripta_afundada` e as `vila_<povo>` (vale em lugar já construído; a luz chega em uns 2 s).
+- [ ] Cada lugar tem um ou dois pontos que puxam o olhar, com o resto na penumbra? Algum ficou forte ou fraco demais?
+- [ ] A luz colorida dos pontos fortes projeta sombra? Aparece algum quadrado escuro ou sombra estranha onde ela nasce?
+- [ ] O feixe e os halos estouram com o brilho (bloom) ou ficam flutuando sem dono? De longe e voando, ficam no lugar?
+- [ ] Nas vilas a luz é discreta e combina com o povo?
+- [ ] Na luta, os avisos de golpe e o chefe continuam fáceis de ver?
+- [ ] O Switch 2 aguenta, com o grupo junto, numa vila e numa sala de chefe?
+- [ ] Academia e cripta da neve novas: os remendos brancos de neve continuam lá depois de um tempo?
+
 ## Chefe da ala em ruínas (0.15.44; `scriptevent fendas:simreitor`, `simreitorgolpes`, `simreitorluta`, `simfontes`, `simfaixas`, `simnevoa`, `simacademia`, `simmoldes1` e `simmoldes3` antes)
 Num lugar plano e livre (31 x 31): `/fendas:teste` > "Preparar para lutar", sobrevivência, depois "O Reitor" e tocar na vela.
 No mundo: "Ir à Academia" no mesmo menu, e atravessar a ala em ruínas.

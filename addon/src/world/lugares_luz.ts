@@ -119,6 +119,8 @@ export function reiniciaLuzLugares(): void {
 }
 AO_ACENDER.push(esqueceLuzLugar);
 
+/** onde tentar quando a célula pedida já está ocupada (os reforços de atmosfera.ts e o jogador chegam antes em obra pronta) */
+const VIZINHAS = [[0, 0, 0], [0, 1, 0], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, -1, 0]];
 /** põe os blocos de luz: uma vez, só onde for ar, à medida que os pedaços carregam. Devolve quantos pôs */
 export function acende(dim: Dimension, { chave: k, blocos }: Acender): number {
   if (!blocos.length || prontos.has(k)) return 0;
@@ -132,9 +134,13 @@ export function acende(dim: Dimension, { chave: k, blocos }: Acender): number {
   for (let i = 0; i < blocos.length; i++) {
     if (feitos.has(i)) continue;
     try {
-      const b = dim.getBlock(blocos[i]);
-      if (!b) continue;
-      if (b.isAir) b.setType(blocos[i].id), n++;
+      const q = blocos[i];
+      const perto = VIZINHAS.map(([x, y, z]) => dim.getBlock({ x: q.x + x, y: q.y + y, z: q.z + z }));
+      if (perto.some((b) => !b)) continue;
+      if (!perto.some((b) => b!.typeId === q.id)) {
+        const ar = perto.find((b) => b!.isAir);
+        if (ar) ar.setType(q.id), n++;
+      }
       feitos.add(i);
     } catch {
       // pedaço ainda não carregado: fica para a próxima volta
