@@ -289,6 +289,7 @@ def assar(m, nome, qfn, extra=None):
 def fecha(m, frames, alvo, dura, janela=.22):
     """o clipe que segura o último quadro pousa exatamente no começo do idle."""
     zero = {"r": 0.0, "p": 0.0, "s": 1.0}
+    voltas = {}  # osso -> múltiplos de 360, decididos uma vez no começo da janela
     for t, pose, q in frames:
         k = (t - (dura - janela)) / janela
         if k <= 0:
@@ -299,7 +300,9 @@ def fecha(m, frames, alvo, dura, janela=.22):
             for c in set(a) | set(b):
                 va, vb = a.get(c, [zero[c]] * 3), list(b.get(c, [zero[c]] * 3))
                 if c == "r":  # o mesmo giro escrito 360 graus adiante não precisa voltar
-                    vb = [y + 360 * round((x - y) / 360) if k < 1 else y for x, y in zip(va, vb)]
+                    off = voltas.setdefault(osso, [360 * round((x - y) / 360) for x, y in zip(va, vb)])
+                    if k < 1:
+                        vb = [y + o for y, o in zip(vb, off)]
                 a[c] = K.lerp(va, vb, k)
 
 
@@ -422,6 +425,15 @@ Irma.props_pano = {}
 def gravar(m, metais=(), ritmo=None):
     K.SIZE = D.SIZE = 256
     K.write(m, CLIPES, metais)
+    bb = K.HERE / f"{m.stem}.bbmodel"
+    doc = json.loads(bb.read_text())
+    for anim in doc["animations"]:
+        for a in anim["animators"].values():
+            kfs = sorted((k for k in a["keyframes"] if k["channel"] == "rotation"), key=lambda k: k["time"])
+            for k0, k1 in zip(kfs, kfs[1:]):
+                if max(abs(float(k0["data_points"][0][e]) - float(k1["data_points"][0][e])) for e in "xyz") > 180:
+                    k0["interpolation"] = "step"  # mesma pose escrita uma volta adiante: nunca interpolar
+    bb.write_text(json.dumps(doc, indent=1))
     p = K.HERE / f"{m.stem}.json"
     man = json.loads(p.read_text())
     if ritmo:

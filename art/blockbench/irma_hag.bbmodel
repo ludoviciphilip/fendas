@@ -82710,10 +82710,10 @@
        "channel": "rotation",
        "time": 0.9583,
        "color": -1,
-       "interpolation": "linear",
+       "interpolation": "step",
        "data_points": [
         {
-         "x": "-346.4",
+         "x": "-20.3",
          "y": "-333.21",
          "z": "-16.28"
         }

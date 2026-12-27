@@ -324,7 +324,7 @@ def modelo():
 
 # ================================================================ clipes
 BASE = I.guarda(RH, LH, head_r=[-4, 0, -3], rp=[1, -.5, .3], lp=[-1, -.5, .3], sopro=1.0, fs=1.0,
-                lx=0.0, lz=0.0, ldx=0.0, ldy=0.0, ldz=0.0, no_chao=0.0)
+                lx=0.0, lz=0.0, no_chao=0.0, um=0.0)
 
 
 def tr(keys, t):
@@ -410,10 +410,10 @@ def q_solta(t):
 def q_area(t):
     """ergue a lanterna alto e o véu se abre como duas asas."""
     junta = dict(root_p=[0, -2.0, 0], body_r=[-14, 0, 0], head_r=[-16, 0, 0], fs=.6, lx=4, **maos(0, 15.0, -6.0))
-    sobe = dict(body_r=[0, 0, 0], head_r=[0, 0, 0], lx=8, fs=1.4, abre=12, ldy=3.0, **maos(0, 24.0, -9.0, 3.0))
-    alto = dict(root_p=[0, .4, 0], body_r=[9, 0, 0], head_r=[20, 0, 0], lx=0, fs=2.4, abre=34, ldy=16.0, sopro=0,
-                rh=[9.6, 30.5, -5.0], lh=[-9.6, 30.5, -5.0], rp=[1, -.4, .2], lp=[-1, -.4, .2], rm=[30, 0, 20],
-                lm=[30, 0, -20])
+    sobe = dict(body_r=[0, 0, 0], head_r=[0, 0, 0], lx=8, fs=1.4, abre=12, um=.6, rh=[7.0, 26.0, -8.0], lh=[-7.0, 23.0, -7.0])
+    # a lanterna nunca sai da mão: sobe na direita, ao lado da cabeça, e a esquerda se abre
+    alto = dict(root_p=[0, .4, 0], body_r=[9, 0, 0], head_r=[18, 0, 6], lx=0, lz=0, fs=2.4, abre=34, um=1.0, sopro=0,
+                rh=[10.6, 32.6, -3.0], lh=[-12.0, 27.0, -3.0], rp=[1, -.5, .2], lp=[-1, -.5, .2], lm=[30, 0, -20])
     topo = dict(alto, body_r=[11, 0, 0], fs=3.0, abre=55)
     fica = dict(alto, fs=2.0, abre=40)
     return tr([(0, {}), (.26, junta, "io"), (.58, sobe, "io"), (.90, alto, "out"), (1.10, topo, "in"),
@@ -476,8 +476,10 @@ def lanterna(m, pose, q, t, nome):
     """a lanterna pende das mãos (ou fica no chão à frente) e a chama respira."""
     a, b = I.mao_mundo(m, pose, "right"), I.mao_mundo(m, pose, "left")
     R = D.euler((q.get("lx", 0.0), 0, q.get("lz", 0.0)))
-    alvo = [(a[0] + b[0]) / 2 + q.get("ldx", 0.0), (a[1] + b[1]) / 2 - .1 + q.get("ldy", 0.0),
-            (a[2] + b[2]) / 2 - .2 + q.get("ldz", 0.0)]
+    um = q.get("um", 0.0)  # 1 = pendurada só na mão direita
+    meio = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+    alvo = K.lerp(meio, a, um)
+    alvo = [alvo[0], alvo[1] - .1, alvo[2] - .2]
     solta = q.get("no_chao", 0.0)
     if solta > 0:
         alvo = K.lerp(alvo, [0.0, 8.8, -12.0 if nome == "cai" else -13.0], solta)
