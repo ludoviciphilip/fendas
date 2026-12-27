@@ -83,6 +83,7 @@ import "./test/sim_sapo";
 import "./test/sim_nuvem";
 import "./test/sim_constelacao";
 import "./test/sim_livro";
+import "./test/sim_sementes";
 import "./test/sim_transmuta";
 import "./test/sim_necromancia";
 import "./test/sim_familiares";

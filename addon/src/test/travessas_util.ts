@@ -1,5 +1,6 @@
 /** Apoio comum de simlivro, simsementes e simsombra: registro de golpes, lançamento pelo caminho de verdade e limpeza. */
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
+import { SKILLS } from "../build/memory";
 import { castSelected } from "../classes/abilities";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getRT, maxMp, maxSt } from "../combat/state";
@@ -51,10 +52,11 @@ export function bancada(T: Palco, id: string, encerra: (dono: string) => void, e
   const prepara = () => {
     const d = getData(p),
       r = getRT(p);
-    eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:cajado_erudito", 1));
+    const selo = SKILLS[id].school === "milagre";
+    eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack(selo ? "fendas:selo_sagrado" : "fendas:cajado_erudito", 1));
     d.learned = [...new Set([...(d.learned ?? []), id])];
     d.equip = [id];
-    d.abilSel = { ...(d.abilSel ?? {}), cajado: id };
+    d.abilSel = { ...(d.abilSel ?? {}), [selo ? "selo" : "cajado"]: id };
     Object.assign(r, { mp: maxMp(d), st: maxSt(d), exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0 });
     return r;
   };
