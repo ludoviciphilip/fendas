@@ -77,15 +77,16 @@ async function run() {
       const e = await T.alvo(0, 6);
       await B.lanca();
       await B.ate(() => (meu()?.gula ?? 0) >= 2, 140);
-      const antes = B.soma(e),
-        s = meu(),
-        gula = s?.gula ?? 0;
+      const s = meu();
       const fechou = await B.lanca(() => meu()?.fase === "fecha" || meu()?.fase === "estoura");
+      // conta só as páginas: ele ainda pode morder enquanto o segundo gesto termina
+      const antes = B.soma(e),
+        gula = s?.gula ?? 0;
       check("lançar de novo fecha sem gastar mana", fechou.mana <= 0.5 && meu() === s && soltos().length === 1, `mana ${fechou.mana.toFixed(1)}, livros ${soltos().length}`);
       check("a recarga conta do primeiro lançamento", fechou.cd > 100 && fechou.cd < LIVRO.recarga, `${fechou.cd}`);
       check("fecha logo e some", await acabou(80), `${meu()?.fase}`);
       await wait(20);
-      check("menos comida, menos páginas", B.soma(e) > antes && B.soma(e) - antes < a.total - a.comido + 0.5, `gula ${gula}: ${(B.soma(e) - antes).toFixed(1)} x cheio ${(a.total - a.comido).toFixed(1)}`);
+      check("menos comida, menos páginas", B.soma(e) > antes && gula < a.mordidas && B.soma(e) - antes < (a.total - a.comido) * 0.85, `gula ${gula}: ${(B.soma(e) - antes).toFixed(2)} x cheio ${(a.total - a.comido).toFixed(2)}`);
 
       // ---- dois inimigos, e o travado ----
       await B.limpa();

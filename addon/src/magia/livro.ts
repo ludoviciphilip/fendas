@@ -34,7 +34,7 @@ export const LIVRO = {
   /** pausa mastigando entre uma mordida e outra */
   mastiga: 20,
   mastigaGuloso: 10,
-  mordida: 0.75,
+  mordida: 0.5,
   gula: 8,
   fecha: 16,
   estoura: 8,
@@ -43,9 +43,9 @@ export const LIVRO = {
   voo: 6,
   alcancePagina: 9,
   pagina: 0.35,
-  /** páginas num mesmo inimigo: o resto passa raspando */
-  porAlvo: 4,
-  manaPorPagina: 3,
+  /** páginas num mesmo inimigo: todas contam, senão engordar o livro contra um só não valeria a pena */
+  porAlvo: 8,
+  manaPorPagina: 2,
   /** nunca mais perto do dono que isto (no plano), e sempre acima do chão */
   afastado: 2,
   doChao: 0.6,
