@@ -1,98 +1,28 @@
 #!/usr/bin/python3
-"""O Reitor (chefe da ala em ruínas da Academia): entidade, vela diante do trono, material que ele deixa e um visual
-PROVISÓRIO em caixas.
+"""O Reitor (chefe da ala em ruínas da Academia): entidade, vela diante do trono e material que ele deixa.
 
-Roda no build.sh ANTES do bb_import: quando existir art/blockbench/reitor.bbmodel com o reitor.json ao lado, o bb_import
-grava por cima geometria, clipes e texturas. O que o bb_import não sabe fazer (materiais e render controllers) é do
-modelo: scripts/reitor_rp.py (gera_rp(RP)); com o modelo e esse arquivo, o provisório cede inteiro.
+Roda no build.sh ANTES do bb_import. O visual dele é do modelo (art/blockbench/reitor.bbmodel + reitor.json): geometria,
+clipes, textura, _mer e texture_set vêm do bb_import; materiais, textura da fase 3 e render controllers, do reitor_rp.py.
+Aqui só se declara quem usa o quê: nada do que o modelo entrega é gravado por cima.
 
-Contrato (entidade fendas:reitor): 62 px de altura, frente para -z.
-  fendas:estado -> 0 idle, 1 anda, 2 acorda, 3 golpe1, 4 golpe2, 5 aponta, 6 solta, 7 area, 8 canaliza, 9 canta,
-                   10 mergulha, 11 cansado, 12 corre, 13 muda, 14 morre
-  fendas:fase   -> 1 a 3
-  fendas:velas  -> 0 a 8, quantas acesas
+Contrato (entidade fendas:reitor): frente para -z.
+  fendas:estado -> o índice do clipe na lista "animations" do reitor.json (0 idle ... 14 morre)
+  fendas:fase   -> 1 a 3 (rosto, olhos e raízes)
+  fendas:velas  -> 0 a 8, quantas acesas (apagam da 8 para a 1)
 """
 import json
 from pathlib import Path
 
 from PIL import Image
 
+import reitor_rp
 from gen_magos import BP, RP, empacota, pinta, w
 
-try:
-    import reitor_rp
-except ImportError:
-    reitor_rp = None
-
 NOME = "reitor"
-# nome: (duração, laço), na ordem de fendas:estado
-CLIPES = {"idle": (4.0, True), "anda": (2.0, True), "acorda": (2.6, False), "golpe1": (1.0, False), "golpe2": (1.4, False),
-          "aponta": (1.2, False), "solta": (0.7, False), "area": (1.8, False), "canaliza": (2.0, True), "canta": (2.0, True),
-          "mergulha": (1.6, False), "cansado": (2.0, True), "corre": (0.6, True), "muda": (2.0, False), "morre": (3.5, False)}
+MANIFESTO = json.loads((Path(__file__).resolve().parents[2] / "art/blockbench" / f"{NOME}.json").read_text(encoding="utf-8"))
+CLIPES = MANIFESTO["animations"]  # na ordem de fendas:estado
 
-PEDRA, PEDRA_2, MANTO, OURO, PELE, SOMBRA = (92, 92, 100), (64, 64, 72), (34, 38, 58), (150, 124, 62), (128, 112, 104), (14, 10, 22)
-CERA, PAVIO, FOGO, AZUL, VIOLETA = (232, 220, 176), (50, 40, 36), (255, 168, 40), (130, 230, 255), (190, 90, 255)
-
-# onde cada vela fica: (x, y da base, z, altura): coroa primeiro, ombros depois
-VELAS = [(-1, 52, -1, 8), (-4, 52, -3, 5), (2, 52, -3, 5), (-4, 52, 2, 6), (2, 52, 2, 6), (-10, 40, -2, 5), (8, 40, -2, 5), (-8, 40, 1, 7)]
-
-CAIXAS = [
-    # raízes
-    ("raiz_e", [-15, 0, -4], [3, 9, 3], SOMBRA), ("raiz_e", [-11, 6, -2], [8, 4, 4], SOMBRA), ("raiz_e", [-14, 0, 6], [3, 8, 3], SOMBRA),
-    ("raiz_d", [12, 0, -4], [3, 9, 3], SOMBRA), ("raiz_d", [3, 6, -2], [8, 4, 4], SOMBRA), ("raiz_d", [11, 0, 6], [3, 8, 3], SOMBRA),
-    ("raiz_f", [-3, 0, -12], [3, 3, 9], SOMBRA), ("raiz_f", [-2, 3, -5], [4, 7, 4], SOMBRA),
-    # trono
-    ("trono", [-14, 10, -10], [28, 4, 20], PEDRA_2), ("trono", [-12, 14, -8], [24, 10, 16], PEDRA), ("trono", [-13, 14, 6], [26, 46, 4], PEDRA_2),
-    ("trono", [-16, 14, 5], [4, 50, 5], PEDRA), ("trono", [12, 14, 5], [4, 50, 5], PEDRA), ("trono", [-9, 60, 6], [18, 3, 3], PEDRA),
-    ("trono", [-13, 24, -8], [4, 7, 14], PEDRA), ("trono", [9, 24, -8], [4, 7, 14], PEDRA),
-    # o velho sentado
-    ("corpo", [-6, 24, -2], [12, 16, 8], MANTO), ("corpo", [-6, 24, -9], [12, 4, 7], MANTO), ("corpo", [-6, 14, -10], [12, 11, 3], MANTO),
-    ("corpo", [-2, 14, -10.4], [4, 24, 1], OURO), ("corpo", [-9, 37, -3], [18, 3, 9], OURO),
-    ("cabeca", [-4, 40, -4], [8, 12, 8], PELE), ("cabeca", [-1, 43, -5], [2, 3, 1], PELE),
-    ("olhos_fechados", [-3, 46, -4.3], [2, 1, 0.3], PAVIO), ("olhos_fechados", [1, 46, -4.3], [2, 1, 0.3], PAVIO),
-    ("olhos_azuis", [-3, 46, -4.4], [2, 1, 0.3], AZUL, True), ("olhos_azuis", [1, 46, -4.4], [2, 1, 0.3], AZUL, True),
-    ("olhos_violeta", [-3, 46, -4.4], [2, 1, 0.3], VIOLETA, True), ("olhos_violeta", [1, 46, -4.4], [2, 1, 0.3], VIOLETA, True),
-    ("braco_d", [-12, 29, -8], [5, 4, 10], MANTO), ("braco_d", [-12, 31, -11], [4, 3, 3], PELE),
-    ("braco_e", [7, 29, -8], [5, 4, 10], MANTO), ("braco_e", [8, 31, -11], [4, 3, 3], PELE),
-]
-for i, (x, y, z, h) in enumerate(VELAS, 1):
-    CAIXAS += [(f"toco{i}", [x, y, z], [2, h, 2], CERA), (f"vela{i}", [x + .5, y + h, z + .5], [1, 3, 1], FOGO, True)]
-
-PIVOS = {"root": [0, 0, 0], "trono": [0, 14, 0], "corpo": [0, 24, 2], "cabeca": [0, 40, 0], "braco_d": [-9, 33, 1],
-         "braco_e": [9, 33, 1], "raiz_d": [6, 10, 0], "raiz_e": [-6, 10, 0], "raiz_f": [0, 10, -3]}
-PAIS = {"trono": "root", "corpo": "trono", "cabeca": "corpo", "braco_d": "corpo", "braco_e": "corpo", "raiz_d": "root",
-        "raiz_e": "root", "raiz_f": "root"}
-# o que mora na cabeça e nos ombros
-for _n in ["olhos_fechados", "olhos_azuis", "olhos_violeta"] + [f"{a}{i}" for i in range(1, 9) for a in ("toco", "vela")]:
-    num = int(_n[-1]) if _n[-1].isdigit() else 1
-    PIVOS[_n] = [0, 40, 0]
-    PAIS[_n] = "corpo" if num > 5 and _n[-1].isdigit() else "cabeca"
-
-
-def clipe(c, dur, laco):
-    """poses simples, só para o gesto se ler enquanto o modelo não chega (o braço direito dele fica em -x)"""
-    rot = lambda x, y=0, z=0: {"rotation": [x, y, z]}
-    k = lambda canal, quadros: {canal: {f"{t}": v for t, v in quadros}}
-    s = "math.sin(query.anim_time * 90)"
-    r = "math.sin(query.anim_time * 180)"
-    ossos = {
-        "idle": {"corpo": rot(f"{s} * 1.2"), "raiz_d": rot(0, f"{s} * 4"), "raiz_e": rot(0, f"-{s} * 4")},
-        "anda": {"root": {"position": [0, f"math.abs({r}) * 1.2", 0]}, "raiz_d": rot(f"{r} * 16"), "raiz_e": rot(f"-{r} * 16")},
-        "acorda": {"cabeca": k("rotation", [(0.0, [18, 0, 0]), (1.6, [18, 0, 0]), (2.6, [0, 0, 0])]), "root": k("position", [(0.0, [0, -8, 0]), (1.4, [0, -8, 0]), (2.6, [0, 0, 0])])},
-        "golpe1": {"raiz_d": k("rotation", [(0.0, [0, 0, 0]), (0.45, [-40, -70, 0]), (0.6, [-10, 80, 0]), (1.0, [0, 0, 0])]), "corpo": k("rotation", [(0.0, [0, 0, 0]), (0.45, [-6, -10, 0]), (0.6, [6, 12, 0]), (1.0, [0, 0, 0])])},
-        "golpe2": {"root": k("rotation", [(0.0, [0, 0, 0]), (0.65, [-22, 0, 0]), (0.9, [10, 0, 0]), (1.4, [0, 0, 0])]), "raiz_f": k("rotation", [(0.0, [0, 0, 0]), (0.65, [-50, 0, 0]), (0.9, [10, 0, 0]), (1.4, [0, 0, 0])])},
-        "aponta": {"braco_d": k("rotation", [(0.0, [0, 0, 0]), (0.5, [-55, 0, 0])]), "cabeca": k("rotation", [(0.0, [0, 0, 0]), (0.5, [8, 0, 0])])},
-        "solta": {"braco_d": k("rotation", [(0.0, [-20, 0, 0]), (0.18, [-85, 0, 30]), (0.3, [-50, 0, -10]), (0.7, [0, 0, 0])])},
-        "area": {"braco_d": k("rotation", [(0.0, [0, 0, 0]), (0.9, [-110, 0, 25]), (1.2, [-10, 0, 0]), (1.8, [0, 0, 0])]), "braco_e": k("rotation", [(0.0, [0, 0, 0]), (0.9, [-110, 0, -25]), (1.2, [-10, 0, 0]), (1.8, [0, 0, 0])])},
-        "canaliza": {"braco_d": rot(f"-45 + {r} * 3", 0, 25), "braco_e": rot(f"-45 + {r} * 3", 0, -25)},
-        "canta": {"cabeca": rot(f"-14 + {r} * 4"), "braco_d": rot(-25, 0, 18), "braco_e": rot(-25, 0, -18)},
-        "mergulha": {"raiz_d": k("position", [(0.0, [0, 0, 0]), (0.6, [0, -9, 0]), (1.0, [0, -9, 0]), (1.2, [0, 3, 0]), (1.6, [0, 0, 0])]), "raiz_e": k("position", [(0.0, [0, 0, 0]), (0.6, [0, -9, 0]), (1.0, [0, -9, 0]), (1.2, [0, 3, 0]), (1.6, [0, 0, 0])])},
-        "cansado": {"root": rot(f"14 + {r} * 1.5", 0, 6), "cabeca": rot(22), "braco_d": rot(15, 0, -12)},
-        "corre": {"root": {"rotation": [10, 0, 0], "position": [0, "math.abs(math.sin(query.anim_time * 600)) * 2", 0]}, "raiz_d": rot("math.sin(query.anim_time * 600) * 34"), "raiz_e": rot("-math.sin(query.anim_time * 600) * 34")},
-        "muda": {"root": k("position", [(0.0, [0, 0, 0]), (1.0, [0, 5, 0]), (2.0, [0, 0, 0])]), "cabeca": k("rotation", [(0.0, [0, 0, 0]), (0.8, [-20, 0, 0]), (2.0, [0, 0, 0])])},
-        "morre": {"root": k("rotation", [(0.0, [0, 0, 0]), (2.0, [18, 0, 10]), (3.5, [24, 0, 12])]), "cabeca": k("rotation", [(0.0, [0, 0, 0]), (1.6, [30, 0, 0])]), "raiz_d": k("scale", [(0.0, [1, 1, 1]), (3.0, [0.2, 0.3, 0.2])]), "raiz_e": k("scale", [(0.0, [1, 1, 1]), (3.0, [0.2, 0.3, 0.2])])},
-    }[c]
-    return {"loop": True if laco else "hold_on_last_frame", "animation_length": dur, "bones": ossos}
+PEDRA_2, CERA, PAVIO, FOGO = (64, 64, 72), (232, 220, 176), (50, 40, 36), (255, 168, 40)
 
 
 def geometria(ident, caixas, pivos, pais, lado, largura, altura):
@@ -136,35 +66,18 @@ def entidade():
         "events": {"fendas:luta": {"add": {"component_groups": ["fendas:luta"]}}},
     }})
     ac = f"controller.animation.{NOME}.estado"
-    nomes = list(CLIPES)
     w(RP / "animation_controllers" / f"{NOME}.ac.json", {"format_version": "1.10.0", "animation_controllers": {ac: {
-        "initial_state": nomes[0],
-        "states": {c: {"animations": [c], "blend_transition": .1, "transitions": [
-            {outro: f"query.property('fendas:estado') == {i}"} for i, outro in enumerate(nomes) if outro != c]} for c in nomes}}}})
+        "initial_state": CLIPES[0],
+        "states": {c: {"animations": [c], "blend_transition": .15, "transitions": [
+            {outro: f"query.property('fendas:estado') == {i}"} for i, outro in enumerate(CLIPES) if outro != c]} for c in CLIPES}}}})
     descricao = {
         "identifier": ident,
-        "geometry": {"default": f"geometry.fendas.{NOME}"},
-        "animations": {**{c: f"animation.fendas.{NOME}.{c}" for c in nomes}, "estado": ac},
+        "geometry": {"default": MANIFESTO["geometry_identifier"]},
+        "animations": {**{c: f"animation.fendas.{NOME}.{c}" for c in CLIPES}, "estado": ac},
         "scripts": {"animate": ["estado"]},
     }
-    modelo = (Path(__file__).resolve().parents[2] / "art/blockbench" / f"{NOME}.bbmodel").exists()
-    if reitor_rp:
-        descricao.update(reitor_rp.gera_rp(RP))
-    else:
-        rc = f"controller.render.{NOME}"
-        controle = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}
-        if not modelo:  # as velas e os olhos do provisório seguem as propriedades
-            controle["part_visibility"] = [{"*": True}] + [{f"vela{i}": f"query.property('fendas:velas') >= {i}"} for i in range(1, 9)] + [
-                {"olhos_fechados": "query.property('fendas:fase') == 1"}, {"olhos_azuis": "query.property('fendas:fase') == 2"},
-                {"olhos_violeta": "query.property('fendas:fase') == 3"}]
-        w(RP / "render_controllers" / f"{NOME}.rc.json", {"format_version": "1.8.0", "render_controllers": {rc: controle}})
-        descricao.update({"materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/{NOME}"}, "render_controllers": [rc]})
+    descricao.update(reitor_rp.gera_rp(RP))
     w(RP / "entity" / f"{NOME}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": descricao}})
-    uvs, geo = geometria(f"geometry.fendas.{NOME}", CAIXAS, PIVOS, PAIS, 256, 4, 5)
-    w(RP / "models/entity" / f"{NOME}.geo.json", geo)
-    w(RP / "animations" / f"{NOME}.animation.json", {"format_version": "1.8.0", "animations": {
-        f"animation.fendas.{NOME}.{c}": clipe(c, *v) for c, v in CLIPES.items()}})
-    imagens(NOME, CAIXAS, uvs, 256, 44)
 
 
 def vela():
@@ -190,7 +103,8 @@ def vela():
               ("chama", [-1, 13, -1], [2, 4, 2], FOGO, True)]
     uvs, geo = geometria(f"geometry.fendas.{nome}", caixas, {"root": [0, 0, 0], "chama": [0, 13, 0]}, {}, 64, 1, 1.5)
     w(RP / "models/entity" / f"{nome}.geo.json", geo)
-    imagens(nome, caixas, uvs, 64, 45)
+    (RP / "textures/entity").mkdir(parents=True, exist_ok=True)
+    pinta(caixas, uvs, 64, False, 45).save(RP / f"textures/entity/{nome}.png")
     rc = f"controller.render.{nome}"
     w(RP / "render_controllers" / f"{nome}.rc.json", {"format_version": "1.8.0", "render_controllers": {rc: {
         "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
@@ -227,7 +141,7 @@ def main():
     entidade()
     vela()
     material()
-    print("reitor: entidade, vela, material e visual provisório")
+    print("reitor: entidade, vela e material")
 
 
 if __name__ == "__main__":
