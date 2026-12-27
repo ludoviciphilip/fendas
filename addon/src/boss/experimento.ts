@@ -48,7 +48,12 @@ export const REGRAS = {
   cristalVolta: 600,
   casca: 0.25,
   cascaVida: 0.07,
-  cascaVolta: 500,
+  cascaVolta: 420,
+  /** a casca que ninguém quebra derrete sozinha */
+  cascaDura: 240,
+  /** no gelo, depois de dois golpes de longe ele vem até você (no máximo por este tempo) */
+  aproxima: 110,
+  passoAproxima: 0.13,
 };
 export const vidaPara = (n: number) => 1 + REGRAS.vidaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
 const posturaPara = (n: number) => 1 + REGRAS.posturaPorPessoa * (Math.min(6, Math.max(1, n)) - 1);
@@ -104,6 +109,12 @@ export interface Luta extends Corpo {
   golpe?: string;
   ultimo?: string;
   golpes: number;
+  /** os últimos golpes, do mais novo ao mais velho */
+  historia: string[];
+  ultimoPerto?: string;
+  /** até quando insiste em chegar perto */
+  aproximaAte?: number;
+  cascaAte: number;
   recarga: Record<string, number>;
   trocaEm: number;
   trocaNaVida: number;
@@ -222,6 +233,8 @@ export function comeca(s: Sitio, dimensao = "overworld"): string | Luta {
     abertaAte: 0,
     intocavelAte: t + 48,
     golpes: 0,
+    historia: [],
+    cascaAte: 0,
     entrando: true,
     recarga: {},
     trocaEm: 0,
@@ -333,6 +346,9 @@ export function usa(L: Luta, g: string, alvo: Player) {
   corta(L);
   L.golpe = L.ultimo = g;
   L.golpes++;
+  L.historia = [g, ...L.historia].slice(0, 3);
+  L.aproximaAte = undefined;
+  if (PERTO.includes(g)) L.ultimoPerto = g;
   anota("usa:" + g);
   if (G.recarga) L.recarga[g] = now() + G.recarga;
   G.faz(L, alvo);
@@ -357,6 +373,7 @@ function cobre(L: Luta) {
   em(L, 30, () => {
     const h = health(L.e)!;
     L.casca = h.effectiveMax * REGRAS.cascaVida;
+    L.cascaAte = now() + REGRAS.cascaDura;
     anota("casca", L.casca);
     sound(dimDe(L), "random.glass", L.e.location, 1, 0.5);
   });
@@ -370,11 +387,28 @@ function quebraCasca(L: Luta) {
   ocupa(L, EST.cansado, 50, true);
 }
 
+const PERTO = ["pisada", "mangueira"];
+const DE_LONGE = ["lascas", "espinhos"];
+/** no gelo, depois de dois golpes de longe ele quer o corpo a corpo */
+function querPerto(L: Luta): boolean {
+  if (L.elemento !== EL.gelo || !DE_LONGE.includes(L.historia[0]) || !DE_LONGE.includes(L.historia[1])) return false;
+  L.aproximaAte ??= now() + REGRAS.aproxima;
+  return now() < L.aproximaAte;
+}
 function escolheGolpe(L: Luta, alvo: Player): string | undefined {
   const d = distXZ(alvo.location, L.e.location);
-  const op = REPERTORIO[L.elemento].filter((g) => now() >= (L.recarga[g] ?? 0) && d <= GOLPES[g].longe);
-  const peso = (g: string) => GOLPES[g].peso * (g === L.ultimo ? 0.25 : 1);
-  let s = rand.next() * op.reduce((a, g) => a + peso(g), 0);
+  let op = REPERTORIO[L.elemento].filter((g) => now() >= (L.recarga[g] ?? 0) && d <= GOLPES[g].longe);
+  if (querPerto(L)) {
+    op = op.filter((g) => PERTO.includes(g));
+    const outro = op.filter((g) => g !== L.ultimoPerto);
+    if (outro.length) op = outro;
+  }
+  // nada de repetir o último, nem o mesmo par em seguida; se não sobrar nada há 2 s, vale o que houver
+  const [a, b, c] = L.historia;
+  const novo = op.filter((g) => g !== a && !(g === b && a === c));
+  if (novo.length || now() < L.livreEm + 40) op = novo;
+  const peso = (g: string) => GOLPES[g].peso;
+  let s = rand.next() * op.reduce((x, g) => x + peso(g), 0);
   for (const g of op) if ((s -= peso(g)) <= 0) return g;
   return undefined;
 }
@@ -545,7 +579,7 @@ function conduz(L: Luta) {
   }
   const d = distXZ(alvo.location, L.e.location);
   let andou = false;
-  if (d > 2.1) andou = anda(L, add(alvo.location, mul(rumo(alvo.location, L.e.location), 1.7)), VELOCIDADE[L.elemento]);
+  if (d > 2.1) andou = anda(L, add(alvo.location, mul(rumo(alvo.location, L.e.location), 1.7)), querPerto(L) ? REGRAS.passoAproxima : VELOCIDADE[L.elemento]);
   vira(L, alvo.location);
   mostra(L, andou ? EST.anda : EST.idle);
 }
@@ -618,6 +652,11 @@ function passo(L: Luta) {
     if (t % 20 === 0 && L.vida > h.effectiveMax * REGRAS.gastaAte) h.setCurrentValue((L.vida = Math.max(h.effectiveMax * REGRAS.gastaAte, L.vida - h.effectiveMax * REGRAS.gasta)));
     if (t % 5 === 0) poe(L.e, "fendas:burst", up(L.e.location, 1.9), { color: COR[1 + ((t / 5) % 3 | 0)], count: 6, speed: 4, size: 0.14 });
   } else if (t % 6 === 0) poe(L.e, "fendas:mote", up(L.e.location, 2), { color: COR[L.elemento], count: 4, size: 0.2, life: 0.4, speed: 0.6 });
+  if (L.casca && t >= L.cascaAte) {
+    L.casca = 0;
+    anota("casca:derrete");
+    poe(L.e, "fendas:shards", up(L.e.location, 1.2), { color: COR[2], count: 12, radius: 0.8, speed: 1, size: 0.12 });
+  }
   if (L.casca && t % 8 === 0) poe(L.e, "fendas:shards", up(L.e.location, 1.3), { color: COR[2], count: 6, radius: 1.1, speed: 0.2, size: 0.18 });
   corre(L);
   if (L.fim) return;

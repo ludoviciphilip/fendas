@@ -1,5 +1,5 @@
 /** O Experimento golpe a golpe: todos avisam antes de ferir, esquivar evita, dá para sair a pé, nada passa de 13 de vida
- *  com ferro completo, sozinho fica um efeito no chão por vez e as partículas têm teto.
+ *  com ferro completo, sozinho fica um efeito no chão por vez e as partículas têm teto. A luta solta fica no simexpluta.
  *  scriptevent fendas:simexpgolpes (SÓ no mundo de teste) */
 import { Player, system, world } from "@minecraft/server";
 import { Luta, experimentoTeste } from "../boss/experimento";
@@ -23,6 +23,9 @@ function temSaida(L: Luta, z: Zona, p: Player): boolean {
     }
   return false;
 }
+
+/** o que cada um pode tirar de um guerreiro com ferro completo no Difícil (os outros: 13) */
+const TETO_DE: Record<string, number> = { salto: 12.5, avanco: 11.5, espinhos: 11.5, pisada: 10.5, investida: 10.5 };
 
 /** golpe -> [elemento em que se testa, distância do boneco] */
 const CASOS: [string, number, number][] = [
@@ -92,7 +95,7 @@ async function run() {
         check(`${g}: acerta quem fica parado`, !!a.feriu, `vida ${vida().currentValue.toFixed(1)}; ${registro.slice(0, 6).map((x) => x[0]).join(",")}`);
         const antes = a.feriu && a.aviso ? a.feriu[1] - a.aviso[1] : -1;
         check(`${g}: avisa antes de ferir`, antes >= 16, `${antes} ticks`);
-        check(`${g}: no máximo 13 por golpe com ferro completo`, a.dano <= 13, `maior ${a.dano.toFixed(1)}`);
+        check(`${g}: com ferro completo, até ${TETO_DE[g] ?? 13}`, a.dano <= (TETO_DE[g] ?? 13), `tabela ${DANO[g as keyof typeof DANO]}, tirou ${a.dano.toFixed(1)}`);
         check(`${g}: ficar parado não mata de vida cheia`, a.soma < vida().effectiveMax, `soma ${a.soma.toFixed(1)} de ${vida().effectiveMax}`);
         check(`${g}: sempre há saída a pé`, zonas > 0 && semSaida === 0, `${zonas} avisos, ${semSaida} sem saída`);
         check(`${g}: clipes sem repetir colado`, a.estados.every((v, i) => v !== a.estados[i - 1]), a.estados.join());
@@ -102,8 +105,6 @@ async function run() {
       }
       esquiva = false;
       check("todo golpe do repertório foi medido", [...new Set(Object.values(REPERTORIO).flat())].every((g) => CASOS.some((x) => x[0] === g)));
-      // faixa elite (x1,35), Difícil (x1,5) e ferro completo (x0,4): a conta que o sim não faz sozinho
-      check("pela conta do Difícil, nenhum passa de 13", Object.values(DANO).every((v) => v * 1.35 * 1.5 * 0.4 <= 13), JSON.stringify(DANO));
       // o corpo a corpo não passa do que está desenhado
       for (const [g, longe] of [["mangueira", ALCANCE.mangueira + 0.5], ["pisada", ALCANCE.pisada + 1.3]] as const) {
         const a = await um(g, EL.fogo, longe);
@@ -120,26 +121,6 @@ async function run() {
       experimentoTeste.usa(L, "avanco", p);
       await wait(GOLPES.avanco.dura + 8);
       check("sozinho fica um efeito no chão por vez", L.rastros.length === 1 && registro.filter((x) => x[0].startsWith("efeito:")).every((x) => x[2] === 1), `${L.rastros.length}`);
-      // luta solta: cada elemento usa o que é dele
-      experimentoTeste.pausa = false;
-      for (const el of [EL.fogo, EL.gelo, EL.raio, EL.misto]) {
-        experimentoTeste.define(L, el);
-        L.racha = el === EL.misto ? 2 : 1;
-        L.recarga = {};
-        registro.length = 0;
-        // sorteio por peso, e o gelo é lento: menos de 35 s às vezes mostra só dois
-        const fim = system.currentTick + 700;
-        while (system.currentTick < fim) {
-          cura([p]);
-          health(L.e)!.resetToMaxValue();
-          L.trocaEm = system.currentTick + 100000;
-          L.trocaNaVida = 0;
-          if (Math.hypot(p.location.x - L.e.location.x, p.location.z - L.e.location.z) > 9) p.teleport({ x: L.e.location.x, y: c.y, z: L.e.location.z - 4 });
-          await wait(20);
-        }
-        const usados = new Set(registro.filter((x) => x[0].startsWith("usa:")).map((x) => x[0].slice(4)));
-        check(`${NOME_EL[el]}: varia os golpes na luta solta, só os do estado`, usados.size >= 3 && [...usados].every((g) => REPERTORIO[el].includes(g) || g === "cadeia"), registro.filter((x) => x[0].startsWith("usa:") || x[0] === "hesita" || x[0] === "aviso:casca").map((x) => x[0].replace("usa:", "")).join());
-      }
       check("partículas com teto", teto.maior <= TETO.chamadas, `${teto.maior}`);
       check("impactos dentro dos clipes do contrato", IMPACTO.golpe1 === 12 && IMPACTO.golpe2 === 17 && IMPACTO.solta === 6 && IMPACTO.area === 24 && IMPACTO.salto === 22 && EST.para === 13);
       // queda da postura do golpe em andamento não deixa resto

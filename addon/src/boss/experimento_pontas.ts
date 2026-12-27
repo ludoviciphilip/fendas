@@ -15,10 +15,10 @@ export const SAI_DO_CHAO = 8;
 export const PONTAS: Record<Clipe, [number, number, number]> = {
   golpe1: [0.74, 0, 0.45], // pé direito
   golpe2: [2.15, 0.12, 0.19], // ponta da mangueira
-  solta: [0.97, 1.49, 0], // boca do tanque
-  area: [0.75, 1.27, 0],
+  solta: [0.97, 1.48, 0], // boca do tanque
+  area: [0.75, 1.26, 0],
   salto: [0.33, 0, 0], // os pés, na queda
-  jorra: [0.91, 1.26, 0], // boca, inclinado
+  jorra: [0.9, 1.25, 0], // boca, inclinado
 };
 /** onde o que ele despeja bate no chão */
 export const QUEDA_DO_JATO = 1.39;

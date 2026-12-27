@@ -18,8 +18,13 @@ export const EL = { vazio: 0, fogo: 1, gelo: 2, raio: 3, misto: 4 } as const;
 export const NOME_EL = ["vazio", "fogo", "gelo", "raio", "misto"] as const;
 export { ALCANCE, IMPACTO };
 
-/** dano antes da faixa (elite): com ferro completo no Difícil a conta dá uns 0,8 disto, então 16 é o teto */
-export const DANO = { pisada: 11, mangueira: 10, jato: 8, avanco: 12, salto: 14, lascas: 9, espinhos: 12, cadeia: 10, marcas: 7, investida: 11, gota: 2 };
+/**
+ * Dano de tabela. O que o jogador perde NÃO é proporcional a ele: elite (x1,35), Difícil (x1,5) e Vigor entram antes da
+ * armadura do jogo, que protege menos quanto maior o golpe. Medido no servidor com ferro completo (guerreiro):
+ * 8 vira 8,7; 9 vira 10,3; 10 vira 11,9; 11 vira 13,7; 12 vira 15,5; 14 vira 19,5. Alvos do simexpgolpes: salto até 12,5,
+ * avanço e espinhos até 11,5, pisada e investida até 10,5, o resto até 13.
+ */
+export const DANO = { pisada: 8.7, mangueira: 10, jato: 8, avanco: 9.2, salto: 9.8, lascas: 9, espinhos: 9.2, cadeia: 10, marcas: 7, investida: 8.7, gota: 2 };
 
 export const COR: Record<number, RGBA> = {
   0: [0.6, 0.62, 0.66, 0.8],
