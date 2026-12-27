@@ -368,8 +368,10 @@ não simplesmente comprando de um NPC, especialmente o mercado da fenda que é m
 
 ## Vilarejos vivos e nomes dos povos (ideia do Luis em 2026-12-27; versão futura, sem número)
 - Mais variações de NPC, movimentos e rotina, e talvez vilas maiores.
-- Nomes autorais. Ele gosta de Mudapele e Forjados ("icônicos"); acha estranho os humanos serem Herdeiros; os Feéricos "são muito legais,
-  mas acho que precisam de um nome diferente"; Shadar-kai também muda. Pode rever todos. Só trocar depois de ele aprovar os nomes.
+- **Nomes aprovados pelo Luis em 2026-12-27 ("Perfeito, adorei os nomes!"):** humanos viram **Lareiros** (o povo que mantém o fogo aceso),
+  Shadar-kai viram **Umbrais** (vivem entre a luz e a sombra), Feéricos viram **Serenos** (o orvalho da noite; Corte do Orvalho).
+  **Mudapele**, **Forjados** e **Ventanos** ficam. Trocar só o que se lê, nunca os ids salvos no mundo.
+- **Ventanos precisam de corpo novo:** "o modelo deles é meio bunda, olhando são só humanos com outra roupa". Vale para NPC e jogador.
 
 ## Magias com personalidade (pedido do Luis em 2026-12-27; aprovou as seis: "Curti todas, pode fazer as seis! Começa pelo Sapo")
 "a mágia fogo-fátuos é uma das mais divertidas e criativas que usei até então kkkk, seria legal mais magias diferentes assim".
@@ -377,7 +379,10 @@ O que ela tem: age sozinha depois de lançada, tem trajeto próprio à vista, es
 Propostas: 1 Nuvem de Estimação, 2 Sapo do Brejo, 3 Livro Faminto, 4 Sombra Desobediente, 5 Constelação, 6 Sementes Travessas.
 
 **Clériga (Luis, 2026-12-27):** o dano fica como está; ela não é para o nível 1. "precisam dar uma grindada antes, minerar fazer ao menos um
-full-iron, se preparar". **Chefes Reitor e Experimento:** aprovados. **Sapo:** desenho 2, Luz do brejo.
+full-iron, se preparar". **Chefes Reitor e Experimento:** aprovados.
+
+**Desenhos escolhidos pelo Luis em 2026-12-27** (`folha_sapo.jpg` e `folha_magia_{npcs,chefes,vivas}.jpg`): Sapo 2; Alquimista 2; Magos do mundo
+os três ("cada um parece de um domínio diferente"); Reitor 3; Experimento 3; Nuvem 1; Livro 1.
 
 ## Rebalanceamento das origens (depois dos escudos do Combat update 3)
 Decisão do Luis em 2026-12-27: rever todas as origens de uma vez, "definindo bem o propósito inicial de cada uma".
