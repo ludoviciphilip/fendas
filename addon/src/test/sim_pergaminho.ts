@@ -5,6 +5,7 @@ import { SKILLS, learn, scrollSkill } from "../build/memory";
 import { habilidadeDoPergaminho } from "../build/pergaminho";
 import { getData } from "../core/data";
 import { log } from "../core/util";
+import { CONQUISTA, sorteaveis } from "../build/fontes";
 import { onItemUse } from "../main";
 import { RACE_SCHOOL, testaBauDoMestre } from "../world/villages";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
@@ -15,19 +16,22 @@ async function run() {
   const dim = world.getDimension("overworld");
   const p = spawnSimulatedPlayer({ dimension: dim, x: TEST_ZONE_X, y: 200, z: TEST_ZONE_Z }, "Andarilho" + (system.currentTick % 1000), GameMode.Creative) as unknown as Player;
   const pos = { x: TEST_ZONE_X + 2, y: 200, z: TEST_ZONE_Z };
+  const chave = CONQUISTA.ligada;
   try {
     await new Promise<void>((r) => system.runTimeout(() => r(), 60));
-    for (const raca of Object.keys(RACE_SCHOOL)) {
+    for (const [ligada, raca] of [false, true].flatMap((l) => Object.keys(RACE_SCHOOL).map((r) => [l, r] as const))) {
+      CONQUISTA.ligada = ligada;
       const maus: string[] = [];
       const vistas = new Set<string>();
       for (let i = 0; i < 20; i++) {
         const its = testaBauDoMestre(dim, pos, raca, i).filter((x) => x.typeId === "fendas:pergaminho");
         const id = scrollSkill(its[0]);
-        if (its.length !== 1 || !id || SKILLS[id]?.school !== RACE_SCHOOL[raca]) maus.push(`${i}: ${its.length} ${id}`);
+        if (its.length !== 1 || !id || SKILLS[id]?.school !== RACE_SCHOOL[raca] || (ligada && !sorteaveis("pergaminho").includes(id))) maus.push(`${i}: ${its.length} ${id}`);
         else vistas.add(id);
       }
-      check(`baú do mestre ${raca}`, !maus.length, maus.join(" | ") || [...vistas].join(", "));
+      check(`baú do mestre ${raca}, chave ${ligada ? "ligada" : "desligada"}`, !maus.length, maus.join(" | ") || [...vistas].join(", "));
     }
+    CONQUISTA.ligada = chave;
     const inv = p.getComponent("minecraft:inventory")!.container!;
     const antes = [...(getData(p).learned ?? [])];
     p.selectedSlotIndex = 0;
@@ -43,6 +47,7 @@ async function run() {
     fails++;
     log("ERRO [simpergaminho]", String(e));
   }
+  CONQUISTA.ligada = chave;
   try {
     dim.setBlockType(pos, "minecraft:air");
   } catch {}
