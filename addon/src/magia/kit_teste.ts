@@ -8,6 +8,7 @@ import { VARINHAS } from "./varinhas_dados";
 import { daVassouras } from "./vassouras_dados";
 
 export const DOMINIOS: Record<string, string[]> = {
+  brejo: ["sapo_brejo", "fogo_fatuo", "maldicao"],
   elementos: ["labareda", "muralha_chamas", "brasa", "jato_dagua", "bolha", "chuva_mansa", "trilha_gelo", "raio_saltador"],
   continuas: ["rajada_fogo", "jato_glacial", "corrente_raios", "mare", "coluna_aurora"],
   realidade: ["ponte_mana", "mao_mana", "flutuar", "voar"],

@@ -53,6 +53,7 @@ export const SKILLS: Record<string, SkillMeta> = {
   maldicao: { school: "encantamento", req: { fe: 8, int: 4 }, base: 1.8 },
   fogo_fatuo: { school: "encantamento", req: { fe: 8, int: 4 }, base: 5 },
   lanca_raios: { school: "encantamento", req: { int: 9 }, base: 11 },
+  sapo_brejo: { school: "encantamento", req: { fe: 12, int: 6 }, base: 7 },
   // v0.9 — técnicas vêm de Cinzas de Guerra (presas à arma, não ocupam vaga)
   giro_lamina: { school: "tecnica", req: { for: 10, des: 10 }, weapon: "melee", base: 6, art: true },
   investida: { school: "tecnica", req: { for: 12 }, weapon: "melee", base: 7, art: true },
