@@ -160,8 +160,11 @@ function pontosDe(race: string) {
   return c ?? [];
 }
 
+/** quem também quer saber que uma obra acabou de assentar (world/lugares_luz.ts) */
+export const AO_ACENDER: ((center: Vector3, race: string) => void)[] = [];
 /** acende as luzes coloridas depois da obra: só em ar, subindo até 5 blocos se o ponto estiver ocupado */
 export function acenderVila(dim: Dimension, center: Vector3, race: string): number {
+  for (const f of AO_ACENDER) f(center, race);
   const cx = Math.round(center.x - 0.5), cz = Math.round(center.z - 0.5), gy = Math.round(center.y) - 1;
   let n = 0;
   for (const p of pontosDe(race)) {

@@ -118,6 +118,15 @@ function puxa(f: Forma, p: Vector3, folga: number): Vector3 {
   return { x: f.x + dx * k, y, z: f.z + dz * k };
 }
 
+/** há um chefe vivo numa arena com o centro a até `r` blocos (no plano) de `p`: a luz dali enfraquece */
+export function lutaPerto(p: Vector3, r: number): boolean {
+  for (const A of arenas.values()) {
+    const c = A.v.centro;
+    if (A.v.chefe.isValid && living(A.v.chefe) && Math.hypot(c.x - p.x, c.z - p.z) <= r && Math.abs(c.y - p.y) <= 24) return true;
+  }
+  return false;
+}
+
 /** chamado a cada passada da sala de chefe enquanto o chefe existe */
 export function vigiaArena(v: Vigia) {
   const A = arenas.get(v.siteId);

@@ -28,6 +28,7 @@ import { aplicaCorpo } from "../realm/corpos";
 import { LAIRS } from "../realm/arquipelago";
 import { Janela } from "./janela";
 import { previa, telas } from "./conquistas";
+import { PECAS, mostraBrilho, recolheBrilho } from "./brilho_compara";
 import { Modo, NOME_MODO, RAINHA, limpa, lua, rainhaTeste } from "../magia/rainha_lua";
 import { LUA_CEU, luaCeu } from "../magia/lua_ceu";
 import { kitArmaduras } from "../realm/armaduras";
@@ -481,6 +482,14 @@ const menuPrevia = (p: Player) =>
     [previa.has(p.id) ? "Desligar a prévia" : "Ligar a prévia", () => previaConquistas(p)],
   ]);
 
+const menuBrilho = (p: Player) =>
+  escolhe(p, "Comparar brilho", "Cada peça aparece em três versões, A, B e C. Veja à noite, com o Vibrant Visuals, sem luz na mão.", [
+    ["Todas em volta de mim", () => mostraBrilho(p)],
+    ["Uma peça na minha frente", () => escolhe(p, "Comparar brilho", "Escolha a peça.", Object.entries(PECAS).map(([k, [nome]]): Opcao => [nome, () => mostraBrilho(p, k)]))],
+    ["Fazer meia-noite", () => (world.setTimeOfDay(18000), menuBrilho(p))],
+    ["Tirar e dizer o que era cada letra", () => recolheBrilho(p)],
+  ]);
+
 // ======================= janela =======================
 type Opcao = [string, () => unknown];
 async function escolhe(p: Player, titulo: string, corpo: string, opcoes: Opcao[]) {
@@ -584,6 +593,7 @@ export function menuTeste(p: Player) {
     ? "§bSeu personagem de antes está guardado.§r Voltar o devolve, e o que mudou depois se perde (os itens ficam)."
     : "O que mudar o seu personagem guarda como ele está antes.";
   return escolhe(p, "Testes", guardado, [
+    ["Comparar brilho", () => menuBrilho(p)],
     ["Provação", () => provacoes(p)],
     ["Poderes", () => poderes(p)],
     ["Encantador", () => levaAoEncantador(p)],
