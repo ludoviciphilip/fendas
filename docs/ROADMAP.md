@@ -334,11 +334,25 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.30 | Casas de bruxa: três casas, uma moradora diferente em cada, já com iluminação própria |
 | 0.15.31 | Coven: três pedras em volta do fogo verde, já com iluminação própria (as Três Irmãs vêm com os chefes) |
 | 0.15.32 | Iluminação das outras estruturas, como na Abadia: a Academia primeiro e com mais cuidado, depois as demais |
-| 0.15.33 | Casa alquímica, laboratório em ruínas e círculo druida |
-| 0.15.34 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
-| 0.15.35 | Grimório, fases da lua e lugares de poder |
+| 0.15.33 | Ajustes do teste do Luis: artefato em 1ª pessoa, vida inicial por origem (mágicas com 18), dourado da estufa |
+| 0.15.34 | Barreira inicial das origens mágicas, com vida entre 14 e 18 (ver "Barreira inicial") |
+| 0.15.35 | Casa alquímica, laboratório em ruínas e círculo druida |
+| 0.15.36 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
+| 0.15.37 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
+
+## Barreira inicial (pedido do Luis em 2026-12-27; vai na 0.15.34)
+"as classes mágicas começaram com entre 14-18 de vida, mas já começarem com uma barreira mágica simples, que tanka só um hit
+antes de quebrar", com maestria "para irem tankando cada vez mais hits". A Barreira Arcana de hoje "é um bom teto ou muito perto".
+Proposta, a equilibrar no teste:
+- Mago, Feiticeiro, Bruxo, Druida e Bardo já começam com ela aprendida e preparada. O Paladino não: segue com a vida alta.
+- Vida no nível 1: Feiticeiro 14, Mago e Bardo 16, Druida e Bruxo 18.
+- Segura 1 golpe; na maestria 3, 2 golpes; na maestria 5, 3 golpes. Cada golpe segurado tem limite de dano, e o que passar fere.
+- O total sempre fica abaixo da Barreira Arcana, e as duas não se somam.
+
+## Rebalanceamento das origens (depois dos escudos do Combat update 3)
+Decisão do Luis em 2026-12-27: rever todas as origens de uma vez, "definindo bem o propósito inicial de cada uma".
 
 ## Criação de magias e magia proibida (depois da Alquimia; número a definir)
 Aprovadas pelo Luis em 2026-12-25; criar a própria magia é a ideia que mais o fascinou. Detalhes em `docs/MAGIA.md`.
