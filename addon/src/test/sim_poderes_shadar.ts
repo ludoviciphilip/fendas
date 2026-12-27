@@ -83,6 +83,7 @@ async function monta(nome: string, raca: string, C: Vector3, check: (n: string, 
   };
   const alvo = async (x: number, z: number, chefe = false): Promise<Entity> => {
     const e = spawnMob(dim, chefe ? "capitao_bandido" : "sentinela", em(x, z), { tag: "fendas_teste", hpmul: 10 })!;
+    if (!e.nameTag) e.nameTag = "Boneco"; // sem nome, o jogo pode recolher o bicho no meio do teste
     for (const k of ["head", "chest", "legs", "feet"]) e.runCommand(`replaceitem entity @s slot.armor.${k} 0 air`);
     e.addEffect("slowness", 4000, { amplifier: 10, showParticles: false });
     e.addEffect("weakness", 4000, { amplifier: 10, showParticles: false });

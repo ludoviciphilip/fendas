@@ -38,6 +38,9 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_familiares.py >/dev/null  # 0.15: familiares e servos (antes do bb_import)
 /usr/bin/python3 scripts/gen_sapo.py >/dev/null  # 0.15.36: Sapo do Brejo (antes do bb_import)
 /usr/bin/python3 scripts/gen_nuvem.py >/dev/null  # 0.15.38: Nuvem de Estimação (antes do bb_import)
+/usr/bin/python3 scripts/gen_sombra.py >/dev/null  # 0.15.40: Sombra Desobediente (antes do bb_import)
+/usr/bin/python3 scripts/gen_sementes.py >/dev/null  # 0.15.40: Sementes Travessas
+/usr/bin/python3 scripts/gen_livro.py >/dev/null  # 0.15.40: Livro Faminto (antes do bb_import)
 /usr/bin/python3 scripts/gen_bruxas.py >/dev/null  # moradoras das casas de bruxa (antes do bb_import)
 /usr/bin/python3 scripts/gen_alq_npcs.py >/dev/null  # alquimista e guardiã: visual provisório (antes do bb_import, que o substitui)
 /usr/bin/python3 scripts/bb_import.py >/dev/null  # importa modelos Blockbench (art/blockbench/<id>.bbmodel) por cima dos geradores acima

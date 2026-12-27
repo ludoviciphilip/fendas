@@ -12,7 +12,7 @@ import { ajusteDe } from "../magia/ajustes";
 import { amaldicoa, sofre } from "../magia/bencaos";
 import { cancela, conjuracaoDe, conjuracaoTeste, encerraSustentada, estaConjurando, noRitmo } from "../magia/conjuracao";
 import { paraEfeitos } from "../magia/formas";
-import { MAX_NIVEL, PONTOS, defineNivel, efeitoDe, ehMagia, escolheVia, maestriaTeste, nivelDe, pontosDe } from "../magia/maestria";
+import { MAX_NIVEL, PONTOS, caminhosDe, defineNivel, efeitoDe, ehMagia, escolheVia, maestriaTeste, nivelDe, pontosDe } from "../magia/maestria";
 import { kitArmaduras, conjuntoDe } from "../realm/armaduras";
 import { CONJUNTOS } from "../realm/armaduras_dados";
 import { CICLO_MAX, CONJUNCAO, RAIZ_TEMPO, armMagiaTeste } from "../realm/armaduras_magia";
@@ -59,6 +59,7 @@ async function run() {
       check("cinco níveis e pontos crescentes", PONTOS.length === MAX_NIVEL && PONTOS.every((x, i) => !i || x > PONTOS[i - 1]));
       check("florescer: a recarga despenca", efeitoDe("florescer", 5).recarga < 0.3, efeitoDe("florescer", 5).recarga.toFixed(2));
       check("técnica de arma não tem maestria", !ehMagia("brado") && ehMagia("orbe"));
+      check("as três travessas têm caminhos próprios", ["livro_faminto", "sementes_travessas", "sombra_desobediente"].map((i) => caminhosDe(i).a.nome).join() === "Guloso,Praga,Rancor");
 
       // ---- pontos só com inimigo por perto ----
       await limpa();

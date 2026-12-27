@@ -57,9 +57,9 @@ function brota(e: Entity, preso: () => boolean) {
   }, 11);
 }
 
-function enraiza(e: Entity) {
+export function enraiza(e: Entity, max = RAIZ_DURA) {
   if (!living(e)) return;
-  if (e.typeId === "minecraft:player") return efeitoHostil(e, "slowness", RAIZ_DURA, { amplifier: 250, showParticles: false });
+  if (e.typeId === "minecraft:player") return efeitoHostil(e, "slowness", max, { amplifier: 250, showParticles: false });
   if (chefe(e)) {
     e.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
     const ate = now() + 60;
@@ -67,9 +67,9 @@ function enraiza(e: Entity) {
     return;
   }
   if (presos.has(e.id) || now() < (imunes.get(e.id) ?? 0)) return;
-  const dura = forte(e) ? RAIZ_DURA / 2 : RAIZ_DURA;
+  const dura = forte(e) ? max / 2 : max;
   presos.set(e.id, { e, ponto: { ...e.location }, ate: now() + dura });
-  imunes.set(e.id, now() + dura + RAIZ_FOLGA);
+  imunes.set(e.id, now() + dura + (max < RAIZ_DURA ? 40 : RAIZ_FOLGA));
   e.addEffect("slowness", dura, { amplifier: 250, showParticles: false });
   brota(e, () => presos.has(e.id));
   sound(e.dimension, "dig.grass", e.location, 1, 0.6);

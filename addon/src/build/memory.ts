@@ -56,6 +56,9 @@ export const SKILLS: Record<string, SkillMeta> = {
   sapo_brejo: { school: "encantamento", req: { fe: 12, int: 6 }, base: 7 },
   nuvem_estimacao: { school: "feitico", req: { int: 12 }, base: 8 },
   constelacao: { school: "feitico", req: { int: 16 }, base: 9 },
+  sombra_desobediente: { school: "encantamento", req: { fe: 14, int: 10 }, base: 8 },
+  sementes_travessas: { school: "milagre", req: { fe: 12 }, base: 6 },
+  livro_faminto: { school: "feitico", req: { int: 14 }, base: 8 },
   // v0.9 — técnicas vêm de Cinzas de Guerra (presas à arma, não ocupam vaga)
   giro_lamina: { school: "tecnica", req: { for: 10, des: 10 }, weapon: "melee", base: 6, art: true },
   investida: { school: "tecnica", req: { for: 12 }, weapon: "melee", base: 7, art: true },

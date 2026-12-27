@@ -14,6 +14,7 @@ import { resistir } from "./resistir";
 import { ninar, regencia, resposta } from "./ritmo";
 import { seguir } from "./seguir";
 import { boias, vigia } from "./travessia";
+import { sementesFujonas, sombraTeimosa } from "./licoes_travessas";
 
 /** `tablado`: sem chão livre (brejo, mata fechada), a lição monta um assoalho por cima */
 function licao(id: string, nome: string, pede: string, fim: string, molde: Molde, emprestada = true) {
@@ -100,6 +101,9 @@ licao("raizes_vivas", "A muda sem casca", "Esta muda é filha da árvore velha e
 licao("dom_vida", "O que chora na raiz", "Alguma coisa chora perto das raízes. Dê um pouco de si e traga para o círculo. O que der, volta: a árvore garante.", "Parou de chorar. Você sabe dar sem se perder.",
   ferido({ texto: "Cure a raposa com o Dom da Vida e leve-a até o círculo.", nome: "§6Raposa ferida", vezes: 3, alcance: 6 }));
 
+licao("sementes_travessas", "As fujonas do canteiro", "Eu virei as costas um instante e o canteiro saiu andando. Traga as cinco, e sem pisar em nenhuma.", "Cinco. Plantadas outra vez, e já planejando a próxima fuga. Leve um punhado do temperamento delas.",
+  sementesFujonas(), false);
+
 // ---------------- Coven ----------------
 licao("poco_sombra", "O centro do círculo", "Três puxam. Uma fica. Abra o seu próprio fundo e ele segura você.", "Ficou. Poucos ficam.",
   resistir({ texto: "Fique no centro e abra o Poço de Sombra quando puxarem.", mestre: "§5Sombra das Pedras", golpes: 5, aviso: 70, folga: 70, raio: 2.3, puxa: 0.3,
@@ -120,6 +124,9 @@ licao("acalanto", "Quem não dorme", "Há muitas luas aquele ali não fecha o ol
   ninar({ texto: "Toque o Acalanto quando a raposa bocejar; antes disso ela se assusta.", nome: "§6Raposa insone", vezes: 4, alerta: 90, bocejo: 60 }));
 licao("miragens", "Três mestres", "Somos três e só um paga o almoço. Ache-me com os seus próprios truques.", "Sou eu mesmo. Acho.",
   mestres({ texto: "Solte as Miragens, repare em quem pisa o chão e abaixe ao lado dele.", nome: "§dMestre", raca: 4, vezes: 3 }));
+
+licao("sombra_desobediente", "A sombra que diz não", "Sombra que obedece sempre não serve para lutar. A sua está se fazendo de difícil: ótimo. Convença-a.", "Ela aceitou. Por enquanto. Nunca peça duas vezes.",
+  sombraTeimosa(), false);
 
 // ---------------- guardas: copiar o golpe ----------------
 export interface Golpe {

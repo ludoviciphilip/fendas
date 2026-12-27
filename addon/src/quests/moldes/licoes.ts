@@ -13,6 +13,7 @@ import { decifrar } from "./decifrar";
 import { duelo } from "./duelo";
 import { guardar } from "./guardar";
 import { imitar } from "./imitar";
+import { grimorio, sementesFujonas, sombraTeimosa } from "./licoes_travessas";
 import { mudar } from "./mudar";
 import { resistir } from "./resistir";
 import { ritmo } from "./ritmo";
@@ -90,6 +91,9 @@ aula("nuvem_estimacao", ["nuvem"], "A nuvem emburrada", "Choveu dentro da biblio
   nuvemFujona(), false);
 aula("constelacao", ["ceu", "cupula"], "Estrelas soltas", "Caíram do mapa e não voltam sozinhas. Repare em como piscam.", "O teto está no lugar. Por hoje.",
   ceuSolto());
+
+aula("livro_faminto", ["nuvem", "sala", "patio"], "O grimório fugido", "Um grimório pulou da estante e está com fome. Dê o que ele pede, do jeito que der, e devolva-o inteiro.", "Voltou para a prateleira, arrotando latim. Pode ficar com o gênio dele.",
+  grimorio(), false);
 
 // ---------------- Abadia ----------------
 aula("julgamento", ["claustro", "nave"], "Quem pisa", "Julgue só um. Antes, olhe para o chão.", "Julgou sem pressa. Bem.",

@@ -2,7 +2,7 @@
  * As lições das casas, do coven, das vilas e dos guardas (quests/moldes/licoes_casas.ts) e quem as oferece.
  * Para cada lição: errar volta, fazer certo conquista os dois que estão juntos, desistir e morrer limpam, tudo devolvido.
  * scriptevent fendas:simlicoes1 (casas Torta e do Toco e o alquimista), simlicoes2 (palafita e círculo druida), simlicoes3 (coven e Mestres),
- * simlicoes4 e simlicoes5 (guardas), simlicoes7 (nuvem e estrelas), simlicoes6 (as conversas, com a chave desligada e ligada) — SÓ no mundo de teste.
+ * simlicoes4 e simlicoes5 (guardas), simlicoes7 (nuvem e estrelas), simlicoes8 (grimório, sementes e sombra), simlicoes6 (as conversas, com a chave desligada e ligada) — SÓ no mundo de teste.
  * A magia solta é avisada ao motor como o jogo avisaria; a Maré é lançada de verdade.
  */
 import { Entity, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
@@ -416,6 +416,123 @@ const RESOLVE: Record<string, (c: Cena) => Promise<void>> = {
     }
   },
   garra_sombra: (c) => imita(c),
+  async livro_faminto(c) {
+    const pratos: Ponto[] = [[6, -3], [7, 0], [6, 3]];
+    const livro = () => (c.t.m.livro as Entity).location;
+    let errou = false;
+    for (let i = 0; i < 12 && vivo(c) && c.t.n < 3; i++) {
+      await ate(() => !vivo(c) || c.t.m.rodada === Math.floor(c.t.n), 80);
+      const n = Math.floor(c.t.n);
+      const k = !errou ? (c.t.m.certa + 1) % 3 : c.t.m.certa;
+      if (n === 1) await ate(() => system.currentTick % 120 >= 72 && system.currentTick % 120 < 80, 260);
+      await vai(c, P(c, pratos[k][0] - 1, pratos[k][1]));
+      await abaixa(c);
+      if (!errou) {
+        errou = true;
+        c.check("grimório: prato errado não conta", c.t.n === 0 && !c.t.m.leva, `${c.t.n}`);
+        continue;
+      }
+      if (!c.t.m.leva) continue;
+      await vai(c, { x: livro().x + 1.5, y: livro().y - 1, z: livro().z });
+      await abaixa(c);
+    }
+    c.check("grimório: comeu as três refeições", !vivo(c) || c.t.n === 3, `${c.t.n}`);
+    await vai(c, P(c, 2, -4));
+    for (let i = 0; i < 4 && vivo(c); i++) {
+      c.p.isSneaking = true;
+      await wait(100);
+      c.p.isSneaking = false;
+      await wait(10);
+    }
+  },
+  async sementes_travessas(c) {
+    const e = () => c.t.m.semente as Entity | undefined;
+    const junto = async (dx = 1.2) => {
+      const q = e()!.location;
+      await vai(c, { x: q.x + dx, y: q.y, z: q.z }, { x: q.x + dx + 6, y: q.y + 1.6, z: q.z });
+    };
+    const nova = (n: number) => ate(() => !vivo(c) || (c.t.m.i === n && !!e()?.isValid), 100);
+    await nova(0);
+    await junto();
+    await wait(10);
+    c.check("sementes: a medrosa foge de quem chega de pé", c.t.n === 0, `${c.t.n}`);
+    for (let n = 0; n < 5 && vivo(c); n++) {
+      await nova(n);
+      for (let tenta = 0; tenta < 4 && vivo(c) && c.t.n === n; tenta++) {
+        if (n === 0) {
+          c.p.isSneaking = true;
+          await wait(8);
+          await junto();
+          await wait(12);
+          c.p.isSneaking = false;
+          await wait(8);
+        } else if (n === 1) {
+          await junto();
+          await abaixa(c);
+        } else if (n === 2) {
+          const q = e()!.location;
+          await vai(c, { x: q.x + 1, y: q.y + 1.2, z: q.z });
+          await wait(12);
+        } else if (n === 3) {
+          await junto();
+          await wait(8);
+          const alvo = P(c, 4, 0);
+          for (let k = 0; k < 20 && vivo(c) && c.t.n === n; k++) {
+            const q = c.p.location;
+            const d = Math.hypot(alvo.x - q.x, alvo.z - q.z) || 1;
+            await vai(c, { x: q.x + ((alvo.x - q.x) / d) * Math.min(0.8, d), y: alvo.y, z: q.z + ((alvo.z - q.z) / d) * Math.min(0.8, d) });
+            await wait(6);
+          }
+        } else {
+          await junto();
+          await wait(90);
+          await abaixa(c);
+        }
+      }
+      c.check(`sementes: fujona ${n + 1} pega`, !vivo(c) || c.t.n > n, `${c.t.n}`);
+    }
+  },
+  async sombra_desobediente(c) {
+    // conquistada a lição, a sombra vai embora: fica valendo o último lugar dela
+    let onde = P(c, 5, 0);
+    const s = () => {
+      const e = c.t.m.sombra as Entity | undefined;
+      if (e?.isValid) onde = { ...e.location };
+      return onde;
+    };
+    const perto = async (d: number) => vai(c, P(c, 5 - d, 0), { ...s(), y: s().y + 1 });
+    const etapa = (n: number) => ate(() => !vivo(c) || c.t.m.i === n, 100);
+    await etapa(0);
+    await perto(3);
+    for (let i = 0; i < 3; i++) await abaixa(c);
+    await etapa(1);
+    c.check("sombra: três reverências", !vivo(c) || c.t.n === 1, `${c.t.n}`);
+    await vai(c, P(c, -4, 0));
+    await etapa(2);
+    c.check("sombra: afastar-se a traz", !vivo(c) || c.t.n === 2, `${c.t.n}`);
+    await vai(c, P(c, 0, 0), { ...s(), y: s().y + 1 });
+    c.p.isSneaking = true;
+    await wait(40);
+    c.check("sombra: olhando ela não imita", c.t.n === 2, `${c.t.n}`);
+    await olha(c, P(c, -10, 0, 1));
+    await etapa(3);
+    c.p.isSneaking = false;
+    await wait(12);
+    c.check("sombra: de costas e abaixado ela imita", !vivo(c) || c.t.n === 3, `${c.t.n}`);
+    for (let i = 0; i < 4 && vivo(c); i++) {
+      await vai(c, P(c, 0, 0), { ...s(), y: s().y + 1 });
+      for (const g of ["salto", "abaixar", "salto"]) {
+        if (!vivo(c)) break;
+        if (g === "abaixar") await abaixa(c);
+        else {
+          await vai(c, P(c, 0, 0, 1.2), { ...s(), y: s().y + 1 });
+          await wait(6);
+          await vai(c, P(c, 0, 0), { ...s(), y: s().y + 1 });
+          await wait(8);
+        }
+      }
+    }
+  },
 };
 for (const id of Object.keys(GOLPES_DE_GUARDA)) RESOLVE[id] = (c) => imita(c);
 
@@ -432,11 +549,12 @@ const prepara = (q: Player, id: string) => {
 
 const GRUPOS: [string, number, () => string[]][] = [
   ["licoes1", 20000, () => [...porDestino("casa_torta"), ...porDestino("casa_toco"), ...porDestino("alquimista")]],
-  ["licoes2", 20600, () => [...porDestino("palafita"), ...porDestino("circulo_druida")]],
-  ["licoes3", 21200, () => [...porDestino("coven"), ...porDestino("vila_shadar"), ...porDestino("vila_feerico"), ...porDestino("vila_ventano")].filter((id) => RESOLVE[id])],
+  ["licoes2", 20600, () => [...porDestino("palafita"), ...porDestino("circulo_druida").filter((id) => id !== "sementes_travessas")]],
+  ["licoes3", 21200, () => [...porDestino("coven"), ...porDestino("vila_shadar"), ...porDestino("vila_feerico"), ...porDestino("vila_ventano")].filter((id) => RESOLVE[id] && id !== "sombra_desobediente")],
   ["licoes4", 21800, () => porDestino("guarda").slice(0, 7)],
   ["licoes5", 22800, () => porDestino("guarda").slice(7)],
   ["licoes7", 23400, () => ["nuvem_estimacao", "constelacao"]],
+  ["licoes8", 26400, () => ["livro_faminto", "sementes_travessas", "sombra_desobediente"]],
 ];
 
 /** quem oferece: cada conversa com a chave desligada e ligada */

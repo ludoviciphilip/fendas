@@ -66,6 +66,9 @@ export const LUGARES: Record<DestinoFinal, { nome: string; pista: string }> = {
 };
 
 export const FONTE: Record<string, Fonte> = {
+  sombra_desobediente: { destino: "vila_shadar", molde: "imitar", tarefa: "Convencer a própria sombra, que se recusa a imitar você.", pista: "Um Mestre Shadar-kai discute em voz baixa com o chão.", sorteio: false },
+  sementes_travessas: { destino: "circulo_druida", molde: "colher", tarefa: "Juntar de volta as sementes que fugiram do canteiro da Aroeira.", pista: "No círculo druida, o canteiro amanheceu vazio e cheio de pegadinhas.", sorteio: true },
+  livro_faminto: { destino: "academia", molde: "colher", tarefa: "Alimentar o grimório que fugiu da estante, do jeito que ele quiser, ou passar a perna nele.", pista: "Há uma estante mordida na biblioteca.", sorteio: true },
   brado: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 15 },
   orbe: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 19 },
   luz: { destino: "mercador", molde: "nenhum", tarefa: "Comprar do Mercador da Fenda, no Santuário.", pista: "", sorteio: true, preco: 15 },
