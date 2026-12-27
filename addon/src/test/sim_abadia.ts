@@ -84,6 +84,9 @@ export async function confereAbadiaLigada(p: Player, casa: CasaDeLicao, ids: num
     for (const k of Object.keys(d.attr)) (d.attr as Record<string, number>)[k] = n;
   };
   try {
+    // o resto da sim usa o modo livre; aqui a regra dos atributos tem de valer
+    semRequisito.delete(p.id);
+    desistir(p);
     check("chave desligada: nada volta a quem pagou", ((d.ensino = { pagas: ["bencao_amparo"] }), !devolvePenas(p) && d.ensino.pagas!.length === 1));
     CONQUISTA.ligada = true;
     d.learned = [];
@@ -100,6 +103,7 @@ export async function confereAbadiaLigada(p: Player, casa: CasaDeLicao, ids: num
     check("surpresa aparece só como a pista", l.every((x) => (x.surpresa ? x.rotulo === FONTE[x.id].pista : x.rotulo !== FONTE[x.id].pista)));
     const nao = pedeLicao(p, casa, l[0].id);
     check("recusa com fala própria, sem começar", nao !== "ok" && nao.includes("Ainda não") && !missaoDe(p) && pena() === voltou, nao);
+    desistir(p);
     atributos(60);
     l = licoesDe(p, casa.onde);
     const falta = l.filter((x) => x.falta.length).map((x) => x.id);
@@ -111,6 +115,7 @@ export async function confereAbadiaLigada(p: Player, casa: CasaDeLicao, ids: num
     for (const x of l) {
       const res = pedeLicao(p, casa, x.id);
       if (res !== "ok") naoMontou.push(`${x.id}: ${res}`);
+      else log("[lição]", x.id, missaoDe(p)!.lugar);
       await wait(10);
       desistir(p);
       await wait(4);
