@@ -3,7 +3,7 @@
  * cair, mudar de forma ou perder a postura. Os perigos que ficam no chão (poça, chuva, luzes, anéis) são só memória e
  * partículas, então nunca sobra bloco nem entidade. Tempos em ticks (20 = 1 s); `impactos` são contados do começo do golpe.
  */
-import { Entity, EquipmentSlot, Player, Vector3, system } from "@minecraft/server";
+import { Entity, Player, Vector3 } from "@minecraft/server";
 import { getRT } from "../combat/state";
 import { RGBA, add, dealDamage, distXZ, fx, living, mul, norm, now, rand, sound, sub, up } from "../core/util";
 
@@ -12,8 +12,9 @@ export type Papel = "principal" | "apoio" | "observa" | "final";
 /** valores de fendas:estado (contrato dos modelos) */
 export const EST = { idle: 0, anda: 1, observa: 2, golpe1: 3, golpe2: 4, magia: 5, solta: 6, area: 7, passo: 8, cansada: 9, luto: 10, cai: 11 } as const;
 
-/** dano antes da faixa: o mesmo degrau da Clériga (leve 7 a 8, forte 12, no máximo 14). `gota` é o contínuo, por segundo */
-export const DANO = { bracada: 10, torta: 12, caldo: 6, patada: 12, pancada: 14, garrafa: 8, lamento: 8, luz: 7, lanterna: 7, fogo: 12, galhada: 10, julgamento: 14, cetro: 10, raio: 10, onda: 14, gota: 2, pingo: 1 };
+/** dano antes da faixa: o mesmo degrau da Clériga (leve 7 a 8, forte 12, no máximo 14). Golpe que acerta várias vezes
+ *  soma menos que uma vida com ferro completo. `gota` é o contínuo, por segundo */
+export const DANO = { bracada: 10, torta: 12, caldo: 6, patada: 12, pancada: 14, garrafa: 7, lamento: 8, luz: 7, lanterna: 7, fogo: 12, galhada: 7, julgamento: 14, cetro: 10, raio: 10, onda: 14, gota: 2, pingo: 1 };
 export const TETO = { pocas: 3, luzes: 6, chuvas: 2, chamadas: 36 };
 
 export interface Irma {
@@ -598,14 +599,5 @@ export function passaPerigos(C: Cena, origem: Entity) {
       }
     }
     return true;
-  });
-}
-
-/** armadura de ferro completa, para o teste vestir o boneco */
-export function vesteFerro(p: Player) {
-  const eq = p.getComponent("minecraft:equippable");
-  if (!eq) return;
-  system.run(() => {
-    for (const [s, id] of [[EquipmentSlot.Head, "iron_helmet"], [EquipmentSlot.Chest, "iron_chestplate"], [EquipmentSlot.Legs, "iron_leggings"], [EquipmentSlot.Feet, "iron_boots"]] as const) p.runCommand(`replaceitem entity @s slot.armor.${s === EquipmentSlot.Head ? "head" : s === EquipmentSlot.Chest ? "chest" : s === EquipmentSlot.Legs ? "legs" : "feet"} 0 ${id}`);
   });
 }

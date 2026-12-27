@@ -33,6 +33,8 @@ import { LUA_CEU, luaCeu } from "../magia/lua_ceu";
 import { kitArmaduras } from "../realm/armaduras";
 import { CASAS } from "../world/casas_bruxa";
 import { ritualFingido } from "../world/coven_ritual";
+import { desperta } from "../boss/irmas";
+import { TAG_GUARDA_COVEN, covens } from "../world/coven";
 import { ensureNearest, nearbySites } from "../world/placement";
 
 const PERSONAGEM = "fendas:teste_antes";
@@ -295,6 +297,17 @@ export async function levaAoEnsino(p: Player, tipo: "casa_alquimica" | "circulo_
   guardaLugar(p);
   await testeGanchos.irPara?.(p, tipo);
   if (p.isValid) enche(p);
+}
+
+/** leva ao coven, tira os cultistas e deixa o fogo acordado: falta só agachar junto dele */
+export async function preparaIrmas(p: Player) {
+  await levaAoCoven(p);
+  if (!p.isValid) return;
+  const s = covens(true).sort((a, b) => Math.hypot(a.center.x - p.location.x, a.center.z - p.location.z) - Math.hypot(b.center.x - p.location.x, b.center.z - p.location.z))[0];
+  if (!s) return msg(p, "§cNão achei um coven. Tente de novo daqui a pouco.");
+  for (const e of p.dimension.getEntities({ tags: [TAG_GUARDA_COVEN], location: s.center, maxDistance: 90 })) e.remove();
+  desperta(s, true);
+  msg(p, "§aCoven limpo e fogo acordado. §7Entre, fique em sobrevivência e agache junto ao fogo verde.");
 }
 
 /** finge noite de ritual no coven (liga e desliga); a lua e a hora do mundo não mudam */
@@ -560,6 +573,7 @@ export function menuTeste(p: Player) {
     ["Ir à Abadia mais próxima", () => levaAAbadia(p)],
     ["Ir à casa de bruxa mais próxima", () => levaACasaDeBruxa(p)],
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
+    ["As Três Irmãs (coven pronto)", () => preparaIrmas(p)],
     ["Ir ao alquimista mais próximo", () => levaAoEnsino(p, "casa_alquimica")],
     ["Ir ao círculo druida mais próximo", () => levaAoEnsino(p, "circulo_druida")],
     [ritualFingido.ligado ? "Parar de fingir a noite de ritual" : "Fingir noite de ritual", () => fingeRitual(p)],
