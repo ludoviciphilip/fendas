@@ -10,7 +10,7 @@
 // aqui porque dungeons.ts carrega antes (ver main.ts) e castles.ts importa deste módulo.
 import { MATERIAL_POR_VITORIA, materialDoChefe } from "../realm/armaduras";
 import { MATERIAIS_CHEFE } from "../realm/armaduras_dados";
-import { BlockPermutation, BlockVolume, Dimension, Entity, ItemStack, Vector3, system, world } from "@minecraft/server";
+import { BlockPermutation, BlockVolume, Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { isOverworld, COL, broadcast, distXZ, fx, hashStr, living, log, msg, now, playersNear, rng, showTitle, sound } from "../core/util";
 import { getData, markDirty, worldGet, worldSet } from "../core/data";
 import { registerStructureType, structureSites, forceGenerateStructure } from "./placement";
@@ -25,12 +25,14 @@ import { abreNevoa, esqueceArena, vigiaArena } from "../boss/nevoa";
 import { ABILITIES } from "../classes/abilities";
 import { makeAsh, makeScroll, propriaDe, SKILLS } from "../build/memory";
 import { saiEmPergaminho } from "../magia/onde_aprende";
-import { premioSupremo } from "../magia/supremas";
+import { cinzasPara, listaDoLugar, pergaminhosPara, premioDoBau, premioDoChefe, premioSupremo } from "../magia/supremas";
+import { CONQUISTA, type Tema } from "../build/fontes";
+import { primeiraVez } from "../quests/concede";
 import { CUSTOM_WEAPONS } from "../build/scaling";
 import { premioDoArtefato } from "../magia/artefatos_dados";
 import { premioDaVarinha } from "../magia/varinhas_dados";
 import { buildLayout } from "./estruturas";
-import { CELL, H, DIRS, QUEDA_SALAO, SALAO_RAIO, TEMAS_SALAO, arenaDe, distMinima, examina, limitesDe, montaAndar, obraSalao, planejaSalao, portaDe, volumes, type Dir, type DRoom, type Porta, type RoomType, type Salao } from "./arenas";
+import { CELL, H, DIRS, MEIO, QUEDA_SALAO, SALAO_RAIO, TEMAS_SALAO, arenaDe, distMinima, examina, limitesDe, montaAndar, obraSalao, planejaSalao, portaDe, volumes, type Dir, type DRoom, type Porta, type RoomType, type Salao } from "./arenas";
 import { awaitJob, withArea } from "../realm/arquipelago";
 import { acenderVila, reforcarLuzes } from "./atmosfera";
 import { MARCOS, VILA_LAYOUTS, type Marco } from "./vila_layouts";
@@ -250,17 +252,18 @@ export function especialDe(kind: string, ganhas: string[], R: { next(): number }
   return de[Math.min(de.length - 1, Math.floor(R.next() * de.length))];
 }
 
-export function randomRareReward(R: ReturnType<typeof rng>): ItemStack {
+/** com a chave ligada, Cinza e pergaminho saem só do que o registro deixa sortear, de preferência o que `p` não tem */
+export function randomRareReward(R: ReturnType<typeof rng>, p?: Player): ItemStack {
   const roll = R.next();
   if (roll < 0.35) {
     const ids = Object.keys(CUSTOM_WEAPONS).filter((id) => !propriaDe(id)); // as especiais têm lugar próprio
     return new ItemStack(R.pick(ids), 1);
   } else if (roll < 0.7) {
-    const artIds = Object.keys(SKILLS).filter((id) => SKILLS[id].art);
+    const artIds = CONQUISTA.ligada ? cinzasPara(p) : Object.keys(SKILLS).filter((id) => SKILLS[id].art);
     const id = R.pick(artIds.length ? artIds : Object.keys(SKILLS));
     return makeAsh(id, ABILITIES.get(id)?.name ?? id);
   } else {
-    const ids = Object.keys(SKILLS).filter((id) => saiEmPergaminho(id));
+    const ids = CONQUISTA.ligada ? pergaminhosPara(p) : Object.keys(SKILLS).filter((id) => saiEmPergaminho(id));
     const id = R.pick(ids);
     return makeScroll(id, ABILITIES.get(id)?.name ?? id);
   }
@@ -285,7 +288,7 @@ function startBossDeathHook() {
       const R = rng((hashStr(id) ^ now()) >>> 0);
       for (const p of players) {
         const Rp = rng((hashStr(id + p.id) ^ now()) >>> 0);
-        const premio = [randomRareReward(Rp)];
+        const premio = [randomRareReward(Rp, p)];
         const dados = getData(p);
         const arma = especialDe(site.kind, dados.especiais ?? [], Rp);
         if (arma) {
@@ -309,17 +312,108 @@ function startBossDeathHook() {
           msg(p, `§6Um saber raro: §f${suprema.nameTag}`);
         }
         rewardItems(p, premio);
-        try {
-          showTitle(p, "§6Área conquistada", { subtitle: `§7${site.label} derrotado — a área poderá ser refeita em alguns dias`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
-        } catch {}
+        // o aviso da conquista (quests/concede.ts) toma o lugar do título da área
+        const conquistou = CONQUISTA.ligada && premioDoChefe(p, site.kind);
+        if (!conquistou)
+          try {
+            showTitle(p, "§6Área conquistada", { subtitle: `§7${site.label} derrotado — a área poderá ser refeita em alguns dias`, fadeInDuration: 10, stayDuration: 50, fadeOutDuration: 15 });
+          } catch {}
         sound(theDim, "random.levelup", p.location, 1, 1.1);
       }
       void R;
+      const tema = CONQUISTA.ligada ? temaDe(id) : undefined;
+      if (tema && players.length) {
+        for (const p of players) if (!venceuAqui(p, id)) primeiraVez(p, marcaVitoria(id));
+        const morte = { ...loc };
+        system.run(() => poeBauDoFundo(id, site.arena, morte));
+      }
       if (players.length) broadcast(`§6${players.map((p) => p.name).join(", ")} derrotaram ${site.label}!`);
       fx(theDim, "fendas:ring", { ...loc, y: loc.y + 0.2 }, { color: COL.sagrado, radius: 5, count: 40 });
     }
   });
 }
+
+// ---------------- o baú do fundo do salão (só com a chave ligada) ----------------
+/** nasce quando o guardião cai e fica no lugar: quem o venceu leva uma habilidade do tema, uma vez */
+const temaDe = (siteId: string) => THEMES.find((t) => siteId.startsWith(t.id + ":"));
+const marcaVitoria = (siteId: string) => "v" + hashStr(siteId).toString(36);
+const venceuAqui = (p: Player, siteId: string) => !!getData(p).premios?.includes(marcaVitoria(siteId));
+const bausDoFundo = () => worldGet<Record<string, Vector3>>("dungeon_bau_fundo", {});
+export const bauDoFundoDe = (siteId: string): Vector3 | undefined => bausDoFundo()[siteId];
+
+/** encostado na parede do fundo, fora do caminho da luta; na sala antiga, num canto */
+function* lugaresDoBau(siteId: string, arena: Vector3, morte: Vector3): Generator<Vector3> {
+  const m = marcaSalao(siteId);
+  if (m?.estado === "feito") {
+    const S = m.salao!;
+    for (const v of [MEIO, MEIO - 1])
+      for (const u of [4, -4, 7, -7, 0]) yield { x: S.cx - u * S.dz + v * S.dx, y: S.y + 1, z: S.cz + u * S.dx + v * S.dz };
+  }
+  for (const de of [arena, morte])
+    for (const r of [3, 2, 1, 0])
+      for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) yield { x: Math.floor(de.x) + dx * r, y: Math.floor(de.y), z: Math.floor(de.z) + dz * r };
+}
+
+export function poeBauDoFundo(siteId: string, arena: Vector3, morte: Vector3): Vector3 | undefined {
+  const d = dim();
+  const todos = bausDoFundo();
+  try {
+    let q: Vector3 | undefined = todos[siteId];
+    if (q && d.getBlock(q)?.typeId === "minecraft:chest") return q;
+    q = undefined;
+    for (const c of lugaresDoBau(siteId, arena, morte)) {
+      const b = d.getBlock(c), chao = d.getBlock({ x: c.x, y: c.y - 1, z: c.z });
+      if (!b?.isAir || !chao || chao.isAir || chao.isLiquid) continue;
+      b.setType("minecraft:chest");
+      q = c;
+      break;
+    }
+    if (!q) {
+      log("salão: sem lugar para o baú do fundo", siteId);
+      return undefined;
+    }
+    todos[siteId] = q;
+    worldSet("dungeon_bau_fundo", todos);
+    fx(d, "fendas:column", { x: q.x + 0.5, y: q.y + 1, z: q.z + 0.5 }, { color: COL.sagrado, radius: 0.5, count: 14, speed: 1.6 });
+    for (const p of playersNear(d, q, 32)) msg(p, "§eUm baú surgiu no fundo do salão.");
+    return q;
+  } catch (e) {
+    log("salão: baú do fundo falhou", siteId, String(e));
+    return undefined;
+  }
+}
+
+const bauDoFundoEm = (q: Vector3) => Object.entries(bausDoFundo()).find(([, b]) => b.x === q.x && b.y === q.y && b.z === q.z)?.[0];
+
+export function abreBauDoFundo(p: Player, siteId: string): "habilidade" | "compensacao" | "ja" | "fora" {
+  const tema = temaDe(siteId);
+  if (!tema || !venceuAqui(p, siteId)) {
+    msg(p, "§7O baú não cede: só leva algo daqui quem venceu o guardião.");
+    return "fora";
+  }
+  const r = premioDoBau(p, "m" + hashStr(siteId).toString(36), listaDoLugar("masmorra", tema.id.slice("dungeon_".length) as Tema));
+  if (r === "ja") msg(p, "§7Não há mais nada seu aqui.");
+  return r;
+}
+
+const ehBauDoFundo = (b: { typeId: string; location: Vector3; dimension: Dimension }) =>
+  CONQUISTA.ligada && b.typeId === "minecraft:chest" && isOverworld(b.dimension) ? bauDoFundoEm(b.location) : undefined;
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  const siteId = ehBauDoFundo(ev.block);
+  if (!siteId) return;
+  ev.cancel = true;
+  const p = ev.player;
+  if (ev.isFirstEvent) system.run(() => void (p.isValid && abreBauDoFundo(p, siteId)));
+});
+world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+  if (ehBauDoFundo(ev.block)) ev.cancel = true;
+});
+world.beforeEvents.explosion.subscribe((ev) => {
+  if (!CONQUISTA.ligada) return;
+  const todos = ev.getImpactedBlocks();
+  const fica = todos.filter((b) => !ehBauDoFundo(b));
+  if (fica.length !== todos.length) ev.setImpactedBlocks(fica);
+});
 
 function discoveryTick() {
   for (const p of world.getAllPlayers()) {
@@ -712,6 +806,11 @@ function* digShaft(dim: Dimension, at: Vector3, yFloor: number, yRoof: number, y
   // camisa de pedra no trecho entre os dois andares: sem terra, água ou caverna aparecendo
   if (yFloor - 1 >= yRoof) box(dim, { x: x - 2, y: yRoof, z: z - 1 }, { x: x + 2, y: yFloor - 1, z: z + 1 }, P.wall);
   box(dim, { x: x - 2, y: yBottom + 1, z }, { x: x - 2, y: yRoof, z }, P.accent); // coluna que segura a escada na sala
+  // placa de armadilha em cima do poço cairia como item solto
+  for (let k = x - 1; k <= x + 1; k++)
+    try {
+      if (dim.getBlock({ x: k, y: yFloor + 1, z })?.typeId === "minecraft:stone_pressure_plate") dim.setBlockType({ x: k, y: yFloor + 1, z }, "minecraft:air");
+    } catch {}
   box(dim, { x: x - 1, y: yBottom + 1, z }, { x: x + 1, y: yFloor, z }, "minecraft:air");
   const ladder = BlockPermutation.resolve("minecraft:ladder", { facing_direction: 5 }); // apoiada no bloco a oeste
   for (let y = yFloor; y > yBottom; y--) {

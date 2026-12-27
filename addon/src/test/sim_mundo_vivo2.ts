@@ -10,6 +10,8 @@ import { getData, markDirty } from "../core/data";
 import { killHooks } from "../realm/mobs";
 import { clearForceSites, forceGenerateStructure, SPAWN_PROTECT_DIST } from "../world/placement";
 import { allVillages, RACE_SCHOOL, tryBuyMestreSkill, tryBuyRaceShopItem } from "../world/villages";
+import { sellableSkills } from "../world/villages";
+import { CONQUISTA } from "../build/fontes";
 import { chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import { RACE_BY_ID } from "../races/defs";
 import { SKILLS } from "../build/memory";
@@ -114,8 +116,13 @@ export async function runSimVila2(): Promise<void> {
       const skillId = Object.keys(SKILLS).find((id) => SKILLS[id].school === school && !SKILLS[id].art);
       if (skillId) {
         const beforeScroll = countItemLocal(p, "fendas:pergaminho");
+        const chave = CONQUISTA.ligada;
+        CONQUISTA.ligada = false;
         const boughtScroll = tryBuyMestreSkill(p, race, skillId);
         check(`mestre ${race} vende pergaminho da escola (${school})`, boughtScroll === "ok" && countItemLocal(p, "fendas:pergaminho") > beforeScroll, boughtScroll);
+        CONQUISTA.ligada = true;
+        check(`chave ligada: mestre ${race} não vende`, !sellableSkills(race).length && tryBuyMestreSkill(p, race, skillId) !== "ok");
+        CONQUISTA.ligada = chave;
       }
 
       // ---------------- cadeia de missões da vila ----------------

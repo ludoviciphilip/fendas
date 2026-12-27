@@ -34,11 +34,17 @@ async function run() {
         check(`${id}: nasce`, false);
         continue;
       }
-      const visto = new Set<number>();
+      const visto = new Set<number>(),
+        intrusos = new Set<string>();
       let dano = 0, perto = 99, antes = hp(), voo = 0;
       for (let t = 0; t < 240 && !(dano && visto.has(3)); t += 2) {
         await wait(2);
         if (!living(e)) break;
+        for (const x of dim.getEntities({ families: ["monster"], location: o, maxDistance: 40 }))
+          if (x.id !== e.id && !x.hasTag("fendas_teste")) {
+            intrusos.add(x.typeId);
+            x.remove();
+          }
         voo = Math.max(voo, activeProjectiles());
         visto.add(Number(e.getProperty("fendas:acao")));
         perto = Math.min(perto, distXZ(e.location, p.location));
@@ -47,8 +53,11 @@ async function run() {
         antes = h;
         if (h < 10) p.getComponent("minecraft:health")?.resetToMaxValue(), (antes = hp());
       }
+      const lugar = (x: Entity | Player) => [x.location.x - o.x, x.location.y, x.location.z - o.z].map((v) => v.toFixed(1)).join();
+      const fim = living(e) ? `a ${distXZ(e.location, p.location).toFixed(1)} do alvo; ele em ${lugar(e)}, alvo em ${lugar(p)}` : "morreu";
+      if (intrusos.size) log("[simdissidentes] intrusos varridos:", id, [...intrusos].join());
       check(`${id}: chega ao alcance`, perto <= d.range + 0.6, perto.toFixed(1));
-      check(`${id}: prepara, golpeia e se recupera`, visto.has(3) && ([1, 2].every((q) => visto.has(q)) || [9, 10].every((q) => visto.has(q))), [...visto].join(","));
+      check(`${id}: prepara, golpeia e se recupera`, visto.has(3) && ([1, 2].every((q) => visto.has(q)) || [9, 10].every((q) => visto.has(q))), `${[...visto].join(",")} — ${fim}`);
       check(`${id}: acerta o jogador`, dano > 0, `dano ${dano.toFixed(1)} de ${d.dmg}, projéteis ${voo}`);
       if (living(e)) e.applyDamage(9999);
       await wait(4);

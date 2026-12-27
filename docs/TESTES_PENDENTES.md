@@ -5,9 +5,49 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
 
+## Conquistar em vez de comprar (0.15.37)
+Vale para todos assim que a versão sobe. O que já foi aprendido continua seu.
+- [ ] Mercador da Fenda: ainda parece uma boa loja? O começo da sua origem está à mão? Falta algum item que você procurava?
+- [ ] Diário, "Missões e conquistas": as pistas dão vontade de procurar? São vagas demais ou entregam demais? Dá para navegar com o controle?
+- [ ] Ficha de uma habilidade que você não tem: "A aula pede" está claro?
+- [ ] Quem ensina recusa por falta de atributo ou de amizade: a fala ajuda a saber o que fazer? O trabalho da vila aparece na mesma conversa?
+- [ ] Reputação 20 para guardas e 40 para Mestres: rápido, lento ou certo?
+- [ ] Chefe vencido: a habilidade chega com um aviso bonito, sem cobrir a luta? Vencer de novo dá outra?
+- [ ] Masmorra: o baú surge no fundo do salão, num lugar bom? Só abre para quem venceu?
+- [ ] Acampamento, forte, castelo e torre: o primeiro baú dá o seu prêmio e o saque comum continua lá? E com um amigo que chegou depois?
+- [ ] No geral: ficou divertido ou trabalhoso demais montar o personagem? Alguma origem ficou para trás?
+
+## Lições das bruxas, do coven, das vilas e dos guardas
+
+Antes: `scriptevent fendas:simlicoes1` a `simlicoes6` no mundo de teste, uma de cada vez. Para provar no jogo: `/fendas:teste` > "Lições (conquistar)"; "Voltar para onde estava" devolve o personagem.
+
+- [ ] Em cada lugar, entende-se o que fazer só pelas falas? Cada lição leva de 2 a 10 minutos e dá para fazer sozinho?
+- [ ] A lição do sapo com a Taboa: tem graça? O sapo pula, estica a língua, engorda e cospe na hora certa? Ele fica de pé (não some)?
+- [ ] O corvo, o fogo-fátuo e a voz do mangue: dá para achar e acompanhar? A voz realmente não se vê?
+- [ ] As pedras que abrem os olhos e as lanternas: o aviso chega a tempo? Fica justo?
+- [ ] As amostras da Vó e as três águas: dá para distinguir no Switch 2?
+- [ ] Guardas: "Me mostra um golpe" com várias armas. Vê-se o movimento do guarda? Parece treino? Os golpes são diferentes entre si?
+- [ ] Gestos com o controle: abaixar perto de coisas, saltar, golpe de cada lado, olhar para cima.
+- [ ] No brejo e em lugar apertado: a lição aparece sobre um assoalho e tudo some no fim, sem buraco nem sobra.
+- [ ] Nas casas e nas vilas de verdade: nada construído muda, nenhum morador se machuca, a reputação não cai.
+- [ ] No coven: a voz aparece depois de vencer os cultistas, some na noite de ritual e a lição em curso acaba com aviso.
+- [ ] Com outra pessoa: quem entra junto ganha junto. Morrer ou sair no meio não deixa nada para trás.
+
+## Lições da Academia e da Abadia (`scriptevent fendas:simmoldes1`, `simmoldes2` e `simmoldes3` antes)
+
+Substituem as aulas pagas. Penas de aula que não foi terminada voltam para a mochila ao falar com o Mestre.
+
+- [ ] Em cada lição: entende-se o que fazer só pelas falas? Leva de 2 a 10 minutos? Dá para fazer sozinho?
+- [ ] As magias emprestadas de verdade alcançam os alvos e as peças (projéteis, sopro, raio, mão de mana, ponte, flutuar, canto).
+- [ ] Gestos com o controle no Switch 2: abaixar, saltar, golpe no alto, olhar para cima e para baixo, golpe de cada lado.
+- [ ] Textos e brilhos legíveis no Switch 2; nada cobre a mira em primeira pessoa.
+- [ ] Na Academia e na Abadia de verdade: cada lição encontra espaço, e ao acabar o lugar volta como estava.
+- [ ] Com outra pessoa: quem entra junto ganha junto.
+- [ ] Morrer, sair do jogo e se afastar no meio: nada fica para trás.
+
 ## Sapo do Brejo (0.15.36; `scriptevent fendas:simsapo` antes)
 No mundo de teste: `/fendas:magias brejo` (desfaz com `/fendas:magias volta`), em sobrevivência, com cajado ou selo na mão.
-O modelo definitivo já está no add-on (o lobo provisório saiu).
+Para aprender de verdade: com a Taboa, na palafita.
 - [ ] O corpo parece o do desenho? A língua chega no alvo, o brilho se lê de dia e à noite, e de boca cheia dá para ver alguém espremido lá dentro?
 - [ ] O ritmo é engraçado? Dá para acompanhar: olha, língua, engole, incha, cospe? Alguma pausa sobra ou falta?
 - [ ] Os sons de sapo se ouvem e combinam?
@@ -18,7 +58,7 @@ O modelo definitivo já está no add-on (o lobo provisório saiu).
 - [ ] Sair do jogo, morrer ou viajar com um bicho na boca: ele volta a aparecer e a se mexer?
 - [ ] A força está boa para uma magia média (35 de mana, 14 s), comparada aos Fogos-Fátuos e à Maldição?
 - [ ] Maestria 5 (`/fendas:maestria sapo_brejo 5`, escolha o caminho no Diário): Gula dá para sentir mais rápida? A poça do Lodo se vê?
-
+- [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
 ## Clériga Corrompida mais difícil e legendas novas (0.15.35; `scriptevent fendas:simcleriga` antes)
 Em sobrevivência, sozinho e depois em grupo.
 - [ ] Fase 1: está difícil na medida? O que mata é erro seu, ou algo parece injusto?

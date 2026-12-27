@@ -82,6 +82,14 @@ export interface PlayerData {
   discoveries?: string[];
   /** Academia: aulas pagas e não concluídas, livros achados por academia, supremas já entregues */
   ensino?: { pagas?: string[]; livros?: Record<string, number[]>; supremas?: string[] };
+  /** habilidades já conquistadas, por id (quests/concede.ts) */
+  conquistas?: string[];
+  /** marcas de "primeira vez" (1º baú, 1ª vitória), chaves curtas */
+  premios?: string[];
+  /** Cinzas conquistadas que esperam vaga na mochila */
+  entregas?: string[];
+  /** missão aceita e ainda não cumprida (quests/etapas.ts); a tentativa em si vive só na memória */
+  missao?: string;
   /** armas especiais já ganhas de chefes de área */
   especiais?: string[];
   /** armaduras: aparências liberadas ("ferro:elmo") e a escolhida por peça ("nada" = escondida) */
@@ -173,6 +181,8 @@ function migrate(d: any): PlayerData {
   out.attr = { ...f.attr, ...(d.attr || {}) };
   out.bonus = { ...f.bonus, ...(d.bonus || {}) };
   out.v = DATA_VERSION;
+  for (const k of ["conquistas", "premios", "entregas"]) if (out[k] !== undefined && !Array.isArray(out[k])) delete out[k];
+  if (out.missao !== undefined && typeof out.missao !== "string") delete out.missao;
   return out;
 }
 
