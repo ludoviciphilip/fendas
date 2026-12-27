@@ -115,7 +115,8 @@ async function run() {
     // ---- lojas ----
     nomesDaLoja();
     const vendidas = SHOP_FICHA.filter((x) => x.startsWith("skill:")).map((x) => x.slice(6));
-    const devem = CONQUISTA.ligada ? vendidasNoRegistro() : Object.keys(SKILLS).filter((id) => SKILLS[id].school === "tecnica" || ondeAprende(id) === "mercador");
+    // a loja é montada ao carregar o jogo, com a chave como estava
+    const devem = chaveDoJogo ? vendidasNoRegistro() : Object.keys(SKILLS).filter((id) => SKILLS[id].school === "tecnica" || ondeAprende(id) === "mercador");
     check("Mercador do Santuário: só o que a regra manda", [...vendidas].sort().join() === [...devem].sort().join(), `${vendidas.length}/${devem.length}`);
     const maus: string[] = [];
     for (const r of RACES) {
