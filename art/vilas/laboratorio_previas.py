@@ -69,11 +69,16 @@ def main(pasta, pre, quais):
         def j(o, a, fov=80, noite=True):
             return cheia.quadro(o, a, fov, 760, 480, noite=noite, fundo=FUNDO)
         P.folha(pasta / f"{pre}lab_jogador.png", [
-            ("chegada, do chao | topo da escada de chegada", [j((62, G + 2.6, -8), (50, Y, 16)), j((59, Y + 2.6, 12), (30, Y - 2, 30))]),
-            ("passarela da frente: a arena antes de descer | passarela do fundo", [j((38, Y + 2.6, 5.5), (33, G, 34)), j((48, Y + 2.6, 39.5), (20, G + 2, 16))]),
+            ("chegada, do chao | topo da escada de chegada", [j((1, G + 2.6, -6), (18, Y, 8)), j((17.5, Y + 2.6, 9), (36, Y - 4, 34))]),
+            ("passarela da frente: a arena antes de descer | passarela do fundo", [j((38, Y + 2.6, 5.5), (33, G, 34)), j((49, Y + 2.6, 37.5), (34, G + 8, 48))]),
             ("centro da arena: para o tanque | para a boca", [j((35, G + 2.6, 22), (35, G + 9, 49), 90), j((35, G + 2.6, 28), (35, G + 5, 4), 90)]),
             ("centro da arena: para a esquerda | para a direita", [j((36, G + 2.6, 24), (8, G + 9, 34), 90), j((34, G + 2.6, 24), (62, G + 9, 30), 90)]),
             ("descida | saindo da boca", [j((20.8, Y + 2.6, 2.8), (31, G, 3)), j((35, G + 2.6, 3), (35, G + 3, 40))])])
+    if "tanque" in quais:
+        def j(o, a):
+            return cheia.quadro(o, a, 78, 760, 760, noite=True, fundo=FUNDO)
+        P.folha(pasta / f"{pre}lab_tanque.png", [("do centro da arena para o tanque | de mais atras",
+                                                  [j((36.5, G + 2.6, 24.5), (36.5, G + 15, 44)), j((36.5, G + 2.6, 12), (36.5, G + 13, 44))])], larg=1500)
     if "salas" in quais:
         def j(o, a):
             return cheia.quadro(o, a, 85, 760, 500, noite=True, fundo=FUNDO)

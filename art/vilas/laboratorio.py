@@ -89,7 +89,7 @@ DIST = _distancias()
 # passarelas: (u0, u1, v0, v1, altura do tabuleiro)
 TRECHOS = [(55, 60, 11, 13, P), (53, 55, 11, 14, P), (52, 54, 15, 20, P + 1), (52, 54, 21, 27, P), (54, 56, 22, 26, P),     # direita
            (53, 55, 28, 30, P), (54, 56, 31, 31, P + 1), (55, 57, 32, 37, P + 2), (54, 56, 38, 38, P + 1), (50, 55, 37, 39, P),
-           (44, 49, 36, 38, P), (42, 43, 37, 39, P), (30, 41, 38, 40, P), (24, 29, 37, 39, P), (16, 23, 38, 40, P),        # fundo
+           (48, 49, 36, 38, P), (16, 22, 38, 40, P), (23, 23, 39, 40, P),      # fundo: partida diante do tanque
            (15, 17, 34, 37, P), (14, 16, 33, 33, P - 1), (12, 16, 31, 32, P - 2), (12, 14, 22, 30, P - 2),           # esquerda
            (12, 16, 20, 21, P - 2), (14, 16, 19, 19, P - 1), (15, 17, 16, 18, P), (16, 18, 4, 16, P),
            (16, 20, 2, 4, P), (19, 22, 4, 7, P),
@@ -164,7 +164,7 @@ class Lab(A.Grade):
 
 
 # ====================================================================== terreno
-PROTEGIDO = [(3, 30, 40, 58), (42, 64, 41, 60), (55, 69, 14, 35), (55, 63, 0, 14), (15, 45, 0, 8), (3, 26, 60, 68)]
+PROTEGIDO = [(3, 30, 40, 58), (42, 64, 41, 60), (55, 69, 14, 35), (55, 63, 0, 14), (6, 16, 0, 6), (15, 45, 0, 8), (3, 26, 60, 68)]
 
 
 def borda_q(u, v):
@@ -214,7 +214,7 @@ def altura(u, v):
             h = G + 3 + int(n * 2.5)
     if 16 <= u <= 18 and 2 <= v <= 4:
         h = P - 1
-    if (19 <= u <= 27 or 43 <= u <= 56) and v == 41:
+    if (19 <= u <= 24 or 48 <= u <= 56) and v == 41:
         h = P - 1
     if 28 <= u <= 44 and 40 <= v <= 46 and not no_tanque(u, v, .6):
         h = G if abs(u - TU) <= 2 else G + 3 + int(col * 5)
@@ -235,6 +235,8 @@ def altura(u, v):
                 h = G + 2 + int(col * 5) - max(0, v - 65)
     if abs(u - TU) <= 2 and 40 <= v <= 46:                      # o corredor da saída do tanque
         h = G
+    if 25 <= u <= 47 and 39 <= v <= 43 and not no_tanque(u, v, .6):      # nada alto diante do tanque
+        h = min(h, G + 4)
     if (u, v) in TABULEIRO:
         h = min(h, TABULEIRO[u, v] - (1 if v <= 4 or 3 <= u <= 27 and v >= 40 else 4))
     elif DIST.get((u, v), 9) <= 4 and not (3 <= u <= 27 and 42 <= v <= 57):
@@ -361,9 +363,8 @@ DECK = {"dark_oak_slab": 38, "waxed_weathered_cut_copper_slab": 8, "mud_brick_sl
 
 def trilho(c, u, v, h):
     c.set(u, h + 1, v, "dark_oak_fence")
-    if (u * 3 + v) % 19 == 0:
-        c.set(u, h + 2, v, "dark_oak_fence")
-        c.set(u, h + 3, v, "lantern", hanging=False)
+    if (u * 3 + v) % 38 == 0:
+        c.set(u, h + 2, v, "lantern", hanging=False)
 
 
 def pernas(c, u, v, h):
@@ -383,6 +384,7 @@ def passarelas(c):
     for (u, v), h in sorted(cel.items()):
         if (u, v) in escada:
             c.stair(u, h, v, "dark_oak_stairs", escada[u, v])
+            c.slab(u, h - 1, v, "waxed_weathered_cut_copper_slab", cima=True)     # longarina sob o degrau
         else:
             b = c.r.choices(list(DECK), list(DECK.values()))[0]
             c.slab(u, h, v, b, cima=True)
@@ -405,7 +407,7 @@ def passarelas(c):
         fora = [q for q in viz if q not in cel and c.vazio(q[0], h + 1, q[1])]        # parede ao lado já segura
         if not fora:
             continue
-        aberto = (19 <= u <= 20 and v <= 3) or (58 <= u <= 60 and v == 11) or (u == 56 and 23 <= v <= 26) \
+        aberto = (19 <= u <= 20 and v <= 3) or (u == 16 and 2 <= v <= 4) or (58 <= u <= 60 and v == 11) or (u == 56 and 23 <= v <= 26) \
             or (20 <= u <= 22 and v >= 41) or (9 <= u <= 11 and v >= 41) or (u == 21 and v in (2, 3))
         if aberto:
             continue
@@ -417,7 +419,7 @@ def passarelas(c):
         trilho(c, u, v, h)
     # pernas de treliça: sempre fora do 31x31
     pares = [((15, 8), (15, 14)), ((11, 22), (11, 30)), ((14, 36), (14, 39)), ((56, 11), (56, 16)),
-             ((58, 33), (58, 37)), ((44, 40), (50, 40)), ((24, 40), (30, 40)), ((30, 7), (30, 8)),
+             ((58, 33), (58, 37)), ((48, 40), (51, 40)), ((20, 40), (23, 40)), ((30, 7), (30, 8)),
              ((60, 14), (55, 14)), ((20, 7), (19, 7))]
     for a, b in pares:
         hs = []
@@ -513,6 +515,38 @@ def escadas(c):
     c.set(30, G + 3, 3, "soul_lantern", hanging=False)
     c.set(30, G + 1, 3, "polished_blackstone_bricks")
     c.set(30, G + 2, 3, "polished_blackstone_brick_wall")
+
+
+def acesso_esquerdo(c):
+    """a segunda escada, na frente à esquerda, e a trilha de chão que liga as duas rente à serra"""
+    chao = {"polished_blackstone_bricks": 60, "cobbled_deepslate": 25, "tuff": 15}
+    trilha = [(u, 0) for u in range(6, 59)] + [(u, v) for u in (6, 7) for v in range(1, 6)]
+    for u, v in trilha:
+        for y in range(G):
+            if c.vazio(u, y, v):
+                c.set(u, y, v, ROCHA)
+        c.set(u, G, v, chao)
+        for y in range(G + 1, G + 5):
+            c.set(u, y, v, "air")
+    for u in range(16, 57):                                       # o pé da serra: da trilha não se trepa nela
+        for y in range(G, G + 4):
+            c.set(u, y, 1, ROCHA_ESC)
+    for k in range(8):
+        u = 8 + k
+        for v in (2, 3, 4):
+            for y in range(G, G + 1 + k):
+                c.set(u, y, v, ROCHA)
+            c.stair(u, G + 1 + k, v, "polished_blackstone_brick_stairs", "+u")
+            for y in range(G + 2 + k, G + 6 + k):
+                c.set(u, y, v, "air")
+        for v in (1, 5):
+            for y in range(G, G + 2 + k):
+                c.set(u, y, v, ROCHA_ESC)
+            c.set(u, G + 2 + k, v, CERCA)
+    for v in (1, 5):
+        c.set(7, G + 1, v, "polished_blackstone_bricks")
+        c.set(7, G + 2, v, "polished_blackstone_brick_wall")
+        c.set(7, G + 3, v, "lantern", hanging=False)
 
 
 # ====================================================================== tanque
@@ -1077,7 +1111,7 @@ def canos(c):
     c.cano((45, G + 12, 50), (53, G + 12, 50))
     c.junta((53, G + 12, 50))
     c.cano((53, P + 2, 50), (53, G + 11, 50))
-    for u, v, topo in ((44, 45, G + 21), (27, 43, G + 20)):
+    for u, v, topo in ((51, 45, G + 21), (22, 43, G + 20)):
         for y in range(P, topo):
             c.set(u, y, v, "waxed_oxidized_copper" if y % 5 else "waxed_exposed_chiseled_copper")
         c.junta((u, topo, v))
@@ -1101,59 +1135,67 @@ def canos(c):
                 c.slab(u, G + 1, v, "cobbled_deepslate_slab" if c.r.random() < .6 else "blackstone_slab")
 
 
-def lamina(c, u, y, v, du, dv, alto, grosso, cor):
-    """prisma inclinado: 3x3 (ou 2x2) na base, afina até a ponta; a face da esquerda é a clara"""
+def lamina(c, u, y, v, du, dv, alto, base, cor):
+    """prisma reto: uma direção só, seção que só diminui (3x3, 2x2) e ponta de 1 bloco com 2 de altura.
+    A face esquerda num tom, o resto no vizinho. Devolve as células."""
     corpo, clara = CRISTAL[cor]
-    a, b = u, v
-    for k in range(alto):
-        f = k / (alto - 1)
-        lado = (3 if f < .56 else 2 if f < .84 else 1) if grosso == 3 else (2 if f < .72 else 1)
-        na, nb = u + int(round(du * k)), v + int(round(dv * k))
-        offs = {3: (-1, 0, 1), 2: (0, 1), 1: (0,)}[lado]
-        if lado == 1 and k and (na, nb) != (a, b):
-            c.set(na, y + k - 1, b, corpo)
-            c.set(na, y + k - 1, nb, corpo)
-        a, b = na, nb
-        for x in offs:
-            for z in offs:
-                c.set(a + x, y + k, b + z, clara if x == offs[0] else corpo)
-    return (a, y + alto - 1, b)
+    cel, ant = {}, []
+    for k in range(alto - 2):
+        lado = 3 if base == 3 and k < (alto - 2) * .7 else 2
+        x0 = int(math.floor(u + du * k - (lado - 1) / 2 + .5))
+        z0 = int(math.floor(v + dv * k - (lado - 1) / 2 + .5))
+        ant = [(x, z) for x in range(x0, x0 + lado) for z in range(z0, z0 + lado)]
+        for x, z in ant:
+            cel[x, y + k, z] = clara if x == x0 else corpo
+    xs, zs = sorted({p[0] for p in ant}), sorted({p[1] for p in ant})
+    px, pz = xs[0] if du < 0 else xs[-1], zs[0] if dv < 0 else zs[-1]      # a ponta segue para o lado da inclinação
+    for k in range(alto - 2, alto):
+        cel[px, y + k, pz] = corpo
+    for p, b in cel.items():
+        c.set(*p, b)
+    return cel
 
 
 def feixe(c, u, y, v, cor, laminas):
-    """5 a 7 lâminas do mesmo pé, em leque; a maior por último, na frente"""
-    for a in (-1, 0, 1):                                         # o pé cravado no que houver embaixo
-        for b in (-1, 0, 1):
-            t = c.topo_de(u + a, v + b, y - 1)
-            for q in range(max(t + 1, y - 5), y):
-                c.set(u + a, q, v + b, CRISTAL[cor][0])
-            c.set(u + a, y, v + b, CRISTAL[cor][0])
-    fins = [lamina(c, u + x, y, v + z, du, dv, alto, gr, cor) for x, z, du, dv, alto, gr in laminas]
-    us = [u - 2, u + 2] + [p[0] for p in fins]
-    vs = [v - 2, v + 2] + [p[2] for p in fins]
-    c.m["cristais"].append(dict(elemento="raio" if cor == "arcano" else cor, cor=cor,
-                                de=(min(us), y, min(vs)), ate=(max(us), max(p[1] for p in fins), max(vs))))
+    """lâminas do mesmo pé, muito abertas e de alturas bem diferentes; a maior por último"""
+    pe = {(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)}
+    for x, z, *_ in laminas:                                     # o calço de rocha até o pé de cada lâmina
+        pe |= {(a, 0) for a in range(min(0, x), max(0, x) + 2)} | {(x, b) for b in range(min(0, z), max(0, z) + 1)}
+    for a, b in sorted(pe):
+        t = c.topo_de(u + a, v + b, y - 1)
+        for q in range(max(t + 1, y - 5), y):
+            c.set(u + a, q, v + b, ROCHA_ESC)
+        if abs(a) <= 1 and abs(b) <= 1:
+            c.set(u + a, y, v + b, ROCHA_ESC)
+    fins = [lamina(c, u + x, y, v + z, du, dv, alto, base, cor) for x, z, du, dv, alto, base in laminas]
+    # folga entre as metades de cima (para conferir)
+    altos = [[p for p in f if p[1] >= y + (max(q[1] for q in f) - y) * .5 + 1] for f in fins]
+    folga = min(max(abs(a[i] - b[i]) for i in range(3)) for n, f in enumerate(altos) for g in altos[n + 1:] for a in f for b in g)
+    tudo = [p for f in fins for p in f]
+    c.m["cristais"].append(dict(elemento="raio" if cor == "arcano" else cor, cor=cor, folga=folga,
+                                de=(min(p[0] for p in tudo), y, min(p[2] for p in tudo)),
+                                ate=(max(p[0] for p in tudo), max(p[1] for p in tudo), max(p[2] for p in tudo))))
 
 
 def leque(alto, k=1.0):
-    n = lambda x: max(5, int(round(x * alto / 13)))
-    return [(0, 2, .05, .2 * k, n(11), 3), (-2, 1, -.34 * k, .12, n(10), 3), (3, 1, .42 * k, .05, n(9), 3),
-            (-3, -1, -.55 * k, -.2, n(7), 3), (2, -2, .3 * k, -.42 * k, n(7), 3), (0, 0, -.1, -.06, alto, 3)]
+    n = lambda f: max(6, int(round(f * alto)))
+    return [(-4, -3, -.8 * k, -.25, n(.5), 2), (4, -3, .85 * k, -.25, n(.46), 2), (-4, 1, -.45 * k, .15, n(.77), 3),
+            (4, 1, .5 * k, .15, n(.66), 3), (0, 0, 0, 0, alto, 3)]
 
 
 def cristais(c):
-    feixe(c, 7, P + 14, 49, "arcano", leque(13, .9))                 # roxo no telhado da torre
-    feixe(c, 16, P + 14, 54, "fogo", leque(12, .8))                  # vermelho no meio do prédio
-    feixe(c, 25, P + 13, 56, "gelo", leque(12, .7))             # ciano junto do tanque
-    for y in range(P - 1, G + 17):                               # agulha de rocha atrás do tanque
+    feixe(c, 6, P + 14, 48, "arcano", leque(14, .9))                # roxo no telhado da torre
+    feixe(c, 15, P + 14, 54, "fogo", leque(13, .9))                 # vermelho no meio do prédio
+    feixe(c, 25, P + 13, 60, "gelo", leque(13, .85))                 # ciano junto do tanque
+    for y in range(P - 1, G + 17):                                   # agulha de rocha à direita do tanque
         r = 2 if y < G + 13 else 1
         for a in range(-r, r + 1):
             for b in range(-r, r + 1):
-                if abs(a) + abs(b) <= r + 1 and c.vazio(50 + a, y, 43 + b):
-                    c.set(50 + a, y, 43 + b, ROCHA_ESC)
-    feixe(c, 50, G + 17, 43, "raio", leque(10, .8))
-    feixe(c, 6, c.topo_de(6, 29) + 1, 29, "arcano", leque(11, .65))   # encosta da esquerda
-    feixe(c, 8, c.topo_de(8, 17) + 1, 17, "gelo", leque(10, .7))
+                if abs(a) + abs(b) <= r + 1 and c.vazio(56 + a, y, 43 + b):
+                    c.set(56 + a, y, 43 + b, ROCHA_ESC)
+    feixe(c, 56, G + 17, 43, "raio", leque(14, 1.0))
+    feixe(c, 6, c.topo_de(6, 29) + 1, 29, "arcano", leque(12, .8))   # encosta da esquerda
+    feixe(c, 7, c.topo_de(7, 17) + 1, 17, "gelo", leque(11, .7))
 
 
 def brotos(c):
@@ -1163,8 +1205,7 @@ def brotos(c):
         u = (AU0 - k) if lado < 0 else (AU1 + k)
         u += 1 if lado < 0 else -1
         u = min(u, AU0 - 2) if lado < 0 else max(u, AU1 + 2)
-        feixe(c, u, G + 1, v, cor, [(0, 1, 0, .3, 5, 2), (lado, 0, .5 * lado, 0, 5, 2), (0, -1, 0, -.35, 4, 2),
-                                    (lado, 1, .3 * lado, .45, 3, 2), (0, 0, .1 * lado, 0, 7, 2)])
+        feixe(c, u, G + 1, v, cor, [(0, -2, 0, -.75, 4, 2), (0, 2, 0, .75, 5, 2), (0, 0, 0, 0, 9, 2)])
 
 
 def mato(c):
@@ -1174,8 +1215,8 @@ def mato(c):
             if not c.vazio(u, y, v):
                 return y
         return -1
-    for u, v, alt in ((3, 9, 9), (7, 3, 7), (2, 24, 11), (4, 37, 8), (66, 6, 9), (67, 47, 12), (63, 62, 10), (52, 65, 8),
-                      (43, 67, 11), (11, 4, 6), (64, 56, 7), (4, 15, 8)):
+    for u, v, alt in ((3, 9, 9), (2, 24, 11), (4, 37, 8), (66, 6, 9), (67, 47, 12), (63, 62, 10), (52, 65, 8),
+                      (43, 67, 11), (64, 56, 7), (4, 15, 8)):
         base = base_de(u, v)
         if base < 0 or base > P:
             continue
@@ -1188,7 +1229,7 @@ def mato(c):
                 for b in range(-r, r + 1):
                     if abs(a) + abs(b) <= r + (r > 1) and c.vazio(u + a, base + k, v + b) and (u + a, v + b) not in TABULEIRO:
                         c.set(u + a, base + k, v + b, "spruce_leaves")
-    for u, v, alt in ((9, 9, 6), (1, 31, 8), (68, 9, 7), (49, 3, 4), (66, 63, 9), (47, 63, 6), (5, 5, 5)):
+    for u, v, alt in ((9, 9, 6), (1, 31, 8), (68, 9, 7), (49, 3, 4), (66, 63, 9), (47, 63, 6)):
         base = base_de(u, v)
         if base < 0 or base > P:
             continue
@@ -1256,7 +1297,12 @@ def guarda(c):
             break
         print("  guarda em", sorted(ruins))
         for u, y, v in sorted(ruins):
-            c.set(u, y, v, "dark_oak_fence")
+            if 25 <= u <= 47 and 39 <= v <= 43:
+                vidro = "cyan_stained_glass" if u < TU else "orange_stained_glass"
+                for k in (0, 1):
+                    c.set(u, y + k, v, vidro)
+            else:
+                c.set(u, y, v, "dark_oak_fence")
             total += 1
     c.m["guarda"] = total
     return total
@@ -1272,8 +1318,10 @@ def montar():
     furos(c)
     passarelas(c)
     escadas(c)
+    acesso_esquerdo(c)
     casinha(c)
     interiores(c)
+    c.vela(6, P + 1, 44, 2)
     tanque(c)
     cascatas(c)
     chamines(c)
@@ -1283,12 +1331,12 @@ def montar():
     coberturas(c)
     mato(c)
     livra_passarelas(c)
-    c.m.update(entrada=(59, G + 1, 1))
+    c.m.update(entrada=(7, G + 1, 3))
     print("parapeitos partidos colocados pela guarda:", guarda(c))
     A.abrir_ar(c, dentro_base, G + 1, P + 8)
     A.ligar(c)
-    c.m.update(entrada=(59, G + 1, 1), centro=(ACU, G + 1, ACV), chefe=(TU, G + 1, TV), casinha_porta=(57, P + 1, 24),
-               mirante=(21, P + 1, 5), mirante_fundo=(35, P + 1, 39), sala_torre=(10, P + 1, 47), escritorio=(10, P + 7, 49),
+    c.m.update(entrada=(7, G + 1, 3), entrada_casinha=(59, G + 1, 1), centro=(ACU, G + 1, ACV), chefe=(TU, G + 1, TV), casinha_porta=(57, P + 1, 24),
+               mirante=(21, P + 1, 5), mirante_fundo=(20, P + 1, 39), sala_torre=(10, P + 1, 47), escritorio=(10, P + 7, 49),
                oficina=(21, P + 1, 49), escondido=(24, P + 1, 55))
     return c
 
@@ -1317,9 +1365,10 @@ def checar(c):
     tapa = [(u, y, v, c.get(u, y, v)) for u in range(a[0], b[0] + 1) for y in range(a[1], b[1] + 1) for v in range(a[2], TV + 1) if not c.vazio(u, y, v)]
     print("saída do tanque 5x6 livre:", not tapa, tapa[:6])
     erros += len(tapa)
+    print("cristais, folga entre as pontas:", [(g["cor"], g["folga"]) for g in m["cristais"]])
     # caminho a pé
     alc = A.alcance(c, m["entrada"])
-    alvos = {k: m[k] for k in ("centro", "chefe", "casinha_porta", "mirante", "mirante_fundo", "sala_torre", "escritorio", "oficina", "escondido")}
+    alvos = {k: m[k] for k in ("entrada_casinha", "centro", "chefe", "casinha_porta", "mirante", "mirante_fundo", "sala_torre", "escritorio", "oficina", "escondido")}
     for k, (u, y, v) in alvos.items():
         if (u, float(y), v) not in alc:
             print("ERRO sem caminho até", k, (u, y, v), sorted(h for x, h, z in alc if (x, z) == (u, v)))
@@ -1343,6 +1392,12 @@ def checar(c):
     atalho = (ACU, float(G + 1), ACV) in alt
     print("arena alcançável sem a descida da passarela:", atalho)
     erros += atalho
+    # nada na frente do tanque, de cima a baixo (só as cascatas)
+    frente = [(u, y, v, c.get(u, y, v)) for u in range(25, 48) for v in range(AV1 + 1, TV - 8) for y in range(G + 6, TOPO_TANQUE + 1)
+              if not c.vazio(u, y, v) and "glass" not in c.get(u, y, v) and "froglight" not in c.get(u, y, v) and c.get(u, y, v) != "sea_lantern"]
+    deck = [(u, v) for u, v in TABULEIRO if 25 <= u <= 47 and v >= 30]
+    print(f"frente do tanque: blocos na frente {len(frente)}, passarela no trecho {len(deck)}", frente[:8])
+    erros += len(frente) + len(deck)
     # luz nos interiores
     caixas = [(6, P + 1, 44, 14, P + 4, 54), (6, P + 7, 44, 14, P + 9, 54), (16, P + 1, 46, 26, P + 3, 52), (17, P + 1, 54, 26, P + 3, 56),
               (58, P + 1, 18, 67, P + 5, 30)]
@@ -1402,7 +1457,7 @@ def exportar():
     for p in m["pocas"]:                       # a cascata pode ter coberto a beira de uma poça
         p["celulas"] = [q for q in p["celulas"] if c.get(*q) == p["bloco"]]
     marcos = {
-        "chests": [rel(c.baus["escondido"]), rel(c.baus["casinha"])], "boss": rel(m["chefe"]), "guards": [], "entrance": rel(m["entrada"]),
+        "chests": [rel(c.baus["escondido"]), rel(c.baus["casinha"])], "boss": rel(m["chefe"]), "guards": [], "entrance": rel(m["entrada"]), "entrada_casinha": rel(m["entrada_casinha"]),
         "arena": {"centro": rel(m["centro"]), **caixa((AU0, G + 1, AV0), (AU1, P - 1, AV1)), "piso_dy": 0},
         "saida_tanque": caixa(*m["saida"]),
         "bocas": [caixa((BOCA[0], G + 1, 6), (BOCA[1], G + 5, 6))],
