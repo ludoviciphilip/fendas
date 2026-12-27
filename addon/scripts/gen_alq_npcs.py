@@ -135,7 +135,7 @@ def faz(nome, caixas, semente):
     ac = f"controller.animation.{nome}.estado"
     w(RP / "animation_controllers" / f"{nome}.ac.json", {"format_version": "1.10.0", "animation_controllers": {ac: {
         "initial_state": CLIPES[0],
-        "states": {c: {"animations": [c], "blend_transition": .2, "transitions": [
+        "states": {c: {"animations": [c], "blend_transition": .6 if nome == "guardiao_druida" else .2, "transitions": [
             {outro: f"query.property('fendas:estado') == {i}"} for i, outro in enumerate(CLIPES) if outro != c]} for c in CLIPES}}}})
     w(RP / "render_controllers" / f"{nome}.rc.json", {"format_version": "1.8.0", "render_controllers": {
         f"controller.render.{nome}_{camada}": {"geometry": "Geometry.default", "materials": [{"*": f"Material.{mat}"}], "textures": [f"Texture.{mat}"]}

@@ -192,27 +192,26 @@ def mapa_face(linhas, pal, base, so=("north",)):
     return p
 
 
-# rosto 14 x 16 px (u = 0 é a direita dela): sobrancelhas retas, branco por fora, boca fechada
+# rosto 13 x 15 px (u = 0 é a direita dela): olhos semicerrados (pálpebra baixa, 1 px de branco), boca pequena
 ROSTO = [
-    "..............",
-    "..............",
-    "..............",
-    "..............",
-    "..............",
-    "..............",
-    "..ll......ll..",
-    "..bbbb..bbbb..",
-    "..wwii..iiww..",
-    "..wwii..iiww..",
-    "..............",
-    "c............c",
-    "c...mmmmmm...c",
-    "c....aaaa....c",
-    "cc..........cc",
-    "dc..........cd",
+    ".............",
+    ".............",
+    ".............",
+    ".............",
+    ".............",
+    ".............",
+    ".............",
+    "..bbb...bbb..",
+    "..ppp...ppp..",
+    "..wii...iiw..",
+    ".............",
+    "c...........c",
+    "c....mmm....c",
+    "cc.........cc",
+    "dc.........cd",
 ]
-PAL_ROSTO = {"b": "63432e", "w": "e6d8c0", "i": "452c1d", "m": "6a4232", "a": "9e755a", "l": "c49b7c",
-             "c": "8f6a4d", "d": "75543c"}
+PAL_ROSTO = {"b": "714e37", "p": "a37a5d", "w": "dcc8ac", "i": "4a3020", "m": "835844",
+             "c": "96714f", "d": "7e5b41"}
 
 # decote 14 x 13 px: quadrado, debrum de linho com o biquinho do desenho
 DECOTE = [
@@ -236,8 +235,15 @@ def modelo():
     m.bone("saia", "root", (0, 7.5, 0))
     m.bone("barra", "saia", (0, 7.6, 0))
     m.bone("cintura", "saia", (0, 15.0, 0))
-    m.bone("body", "cintura", (0, 16.4, 0))
-    m.bone("head", "body", (0, 23.2, 0))
+    m.bone("lombar", "cintura", (0, 16.2, 0))
+    m.bone("body", "lombar", (0, 17.2, 0))
+    m.bone("pescoco", "body", (0, 22.6, 0))
+    m.bone("head", "pescoco", (0, 23.6, 0))
+    # panturrilhas sob a saia: guardadas dentro da barra, saem para trás quando ela se ajoelha
+    m.bone("dobra", "root", (0, 4.6, 0))
+    m.bone("dobra_alta", "root", (0, 5.8, 0))
+    m.bone("cauda", "root", (0, 5.5, .15))
+    m.bone("avental", "saia", (0, 15.0, -3.4))
     for lado, s in (("right", 1), ("left", -1)):
         m.bone(lado + "Arm", "body", (s * 4.3, 21.6, 0), (0, 0, s * 12))
         m.bone(lado + "Forearm", lado + "Arm", (s * 4.8, 16.8, 0))
@@ -263,10 +269,14 @@ def modelo():
       pano(VERDE, ((.18, 0, .5), (.52, 0, .45), (.84, 0, .5)), barra=4, seed=1))
     B("saia", "saia_alta", (-3.8, 7.6, -3.0), (3.8, 15.2, 3.25),
       pano(VERDE, ((.12, .15, 1), (.36, .45, 1), (.66, .3, 1), (.86, .1, 1))))
-    B("saia", "avental", (-2.75, 5.4, -3.95), (2.75, 15.0, -2.95),
+    B("avental", "avental", (-2.75, 5.4, -3.95), (2.75, 15.0, -2.95),
       pano(LINHO, ((.22, .2, .9), (.68, .4, 1)), seed=3, trama=True))
-    B("cintura", "miolo", (-3.0, 14.0, -2.4), (3.0, 17.6, 2.65), pano(VERDE))
-    B("cintura", "faixa", (-3.85, 14.8, -3.2), (3.85, 16.4, 3.45), pano(LINHO, ((.3, 0, 1), (.72, 0, 1)), seed=5))
+    B("cintura", "miolo", (-3.05, 13.8, -2.45), (3.05, 17.2, 2.7), pano(VERDE))
+    B("lombar", "lombo", (-3.0, 14.9, -2.4), (3.0, 18.3, 2.65), pano(VERDE, ((.3, 0, 1), (.7, 0, 1))))
+    B("dobra", "saia_dobra", (-4.0, 3.5, -2.6), (4.0, 6.1, 3.2), pano(VERDE, ((.2, 0, 1), (.55, 0, 1), (.82, 0, 1)), barra=2, seed=4))
+    B("dobra_alta", "saia_dobra_alta", (-3.6, 4.8, -2.4), (3.6, 6.8, 3.0), pano(VERDE, ((.3, 0, 1), (.66, 0, 1))))
+    B("cauda", "saia_cauda", (-3.7, 4.2, -3.1), (3.7, 6.8, 3.4), pano(VERDE, ((.25, 0, 1), (.7, 0, 1))))
+    B("saia", "faixa", (-3.85, 14.8, -3.2), (3.85, 16.4, 3.45), pano(LINHO, ((.3, 0, 1), (.72, 0, 1)), seed=5))
     # ---------------- corpete, ombros, pescoço
     verde_peito = pano(VERDE, ((.14, .55, 1), (.82, .55, 1)))
 
@@ -287,7 +297,7 @@ def modelo():
     B("body", "corpete", (-3.25, 16.3, -2.7), (3.25, 22.8, 2.85), corpete)
     for s, n in ((1, "d"), (-1, "e")):
         L("body", f"alca_{n}", s, 1.8, 3.3, 22.5, 23.3, -2.8, 2.95, pano(VERDE))
-    B("body", "pescoco", (-1.35, 22.3, -1.3), (1.35, 24.0, 1.2), casca(PELE, (), 4))
+    B("pescoco", "pescoco", (-1.35, 22.3, -1.3), (1.35, 24.0, 1.2), casca(PELE, (), 4))
 
     # ---------------- braços: manga curta de linho, casca, mãos de galho
     for lado, s, n in (("right", 1, "d"), ("left", -1, "e")):
@@ -309,9 +319,9 @@ def modelo():
 
     # ---------------- cabeça
     pele = casca(ROSTO_TOM, (("east", .1, .55, 3, 4), ("west", .5, .6, 3, 4)), 0)
-    B("head", "cabeca", (-3.2, 23.2, -3.25), (3.2, 31.2, 2.9), mapa_face(ROSTO, PAL_ROSTO, pele))
-    B("head", "nariz", (-.45, 25.5, -3.75), (.45, 27.3, -3.15),
-      mapa_face(["la", "la", "la", "aa"], {"l": "c49b7c", "a": "96704f"}, casca(ROSTO_TOM)))
+    B("head", "cabeca", (-3.25, 23.7, -3.25), (3.25, 31.2, 2.9), mapa_face(ROSTO, PAL_ROSTO, pele))
+    B("head", "nariz", (-.4, 25.8, -3.65), (.4, 27.1, -3.15),
+      mapa_face(["la", "la", "aa"], {"l": "c49b7c", "a": "96704f"}, casca(ROSTO_TOM)))
 
     # nuca: madeira com veios
     B("head", "nuca", (-3.55, 24.4, 2.5), (3.55, 31.4, 3.45), casca(GALHO, (("south", .15, .2, 2, 6), ("south", .6, .45, 2, 6), ("south", .42, .1, 2, 3)), 6))
@@ -319,7 +329,7 @@ def modelo():
     # metade verde (+X): musgo no alto, escorrendo pela lateral em degraus
     B("head", "musgo_topo", (.1, 30.7, -3.6), (3.8, 32.3, 3.6), moita(0, (("up", 2, 4), ("up", 5, 10))))
     B("head", "musgo_crista", (.8, 32.1, -2.8), (2.8, 32.75, -.4), moita(1, (("north", 1, 0),)))
-    B("head", "musgo_franja2", (.3, 29.2, -4.05), (2.8, 31.7, -3.15), moita(1, (("north", 1, 3),)))
+    B("head", "musgo_franja2", (-.1, 28.7, -4.05), (2.8, 31.7, -3.15), moita(1, (("north", 1, 3),), ((.08, .92), (.55, .99))))
     B("head", "musgo_franja3", (2.6, 26.9, -3.85), (3.95, 31.9, -2.6), moita(3, (("north", 0, 5),), ((.9, .72), (.9, .95), (.05, .97))))
     B("head", "musgo_lado", (3.2, 27.0, -2.9), (4.05, 31.4, 1.2), moita(2, (("east", 2, 3), ("east", 6, 6))))
     B("head", "musgo_lado_tras", (3.1, 28.4, 1.0), (3.9, 31.6, 3.3), moita(0))
@@ -329,12 +339,13 @@ def modelo():
         m.cbox("head", f"florzinha{i}", c, (.9, .9, .9), botao(i, i < 1))
 
     # metade nua (-X): casca, e neve só por cima
-    B("head", "casca_topo", (-3.75, 29.7, -3.5), (.2, 31.7, 3.4), casca(GALHO, (), 1))
-    B("head", "casca_testa", (-3.65, 28.3, -3.65), (-1.9, 30.0, -3.0), casca(GALHO, (), 3))
+    B("head", "casca_topo", (-3.75, 29.0, -3.5), (.2, 31.7, 3.4), casca(GALHO, (), 1))
+    B("head", "casca_testa", (-3.65, 28.1, -3.65), (-1.9, 29.3, -3.0), casca(GALHO, (), 3))
     B("head", "casca_lado", (-3.85, 26.8, -2.6), (-3.2, 30.6, 3.1), casca(GALHO, (("west", .2, .1, 2, 4), ("west", .7, .4, 2, 3)), 4))
     B("head", "neve_topo", (-3.85, 31.65, -3.6), (.15, 32.55, 2.4), neve(0))
     B("head", "neve_monte", (-2.6, 32.45, -2.6), (-.2, 33.0, .4), neve(1))
-    B("head", "neve_beira", (-3.9, 30.9, -3.75), (-2.5, 31.75, -2.6), neve(2))
+    B("head", "neve_beira", (-3.9, 30.1, -3.75), (-2.3, 31.75, -2.6), neve(2))
+    B("head", "neve_testa", (-2.4, 30.8, -3.75), (.15, 31.75, -3.0), neve(3))
 
     # neve na nuca (lado nu): beirais, só o que está por cima
     B("head", "neve_nuca", (-3.6, 31.25, 2.3), (.1, 32.05, 3.75), neve(1))
@@ -552,12 +563,20 @@ def trabalha(m, t, prev):
     a = TAU * t / 2
     pausa = curva(t, [(4.8, 0), (5.7, 1), (6.6, 1), (7.6, 0)])
     mexe = 1 - pausa
-    queda = 5.3 - .4 * pausa
+    queda = 6.1 - .3 * pausa
+    sopro = math.sin(a - .5)
     pose = {"saia": {"p": [0, -queda, 0]},
-            "barra": {"s": [1.16, (7.6 - queda) / 4.3, 1.16]},  # a barra assenta no chão
-            "cintura": {"r": [-30 + 8 * pausa - 1.2 * math.sin(a), 0, 0]},
-            "body": {"r": [-41 + 14 * pausa - 1.8 * math.sin(a - .5), 2.5 * math.sin(a / 2) * mexe, 0]},
-            "head": {"r": [31 - 12 * pausa + 2 * math.sin(a - 1.0), -4 * math.sin(a / 2) + 6 * pausa, 4 * pausa]}}
+            "barra": {"s": [1.2, (7.6 - queda) / 4.3, 1.14], "p": [0, 0, .4]},  # a barra assenta no chão
+            "avental": {"r": [1.5, 0, 0], "s": [1, (15.0 - queda - .15) / (9.6 * .99), 1]},
+            "cauda": {"r": [48, 0, 0], "p": [0, .7, 3.0], "s": [1.08, 1, 1.05]},
+            "dobra": {"p": [0, -3.5, 4.3], "s": [1.22, 1, 1]},
+            "dobra_alta": {"p": [0, -2.3, 3.4], "s": [1.14, 1.5, 1]},
+            # a curva das costas é repartida: quadril, lombo, peito e pescoço
+            "cintura": {"r": [-15 + 4 * pausa - .5 * math.sin(a), 0, 0]},
+            "lombar": {"r": [-19 + 6 * pausa - .7 * sopro, 0, 0]},
+            "body": {"r": [-24 + 8 * pausa - 1.2 * sopro, 2.5 * math.sin(a / 2) * mexe, 0]},
+            "pescoco": {"r": [-9 + 3 * pausa, 0, 0]},
+            "head": {"r": [35 - 13 * pausa + 2 * math.sin(a - 1.0), -4 * math.sin(a / 2) + 6 * pausa, 4 * pausa]}}
     for lado, s in (("right", 1), ("left", -1)):
         ang = a + (0 if s > 0 else math.pi)
         sobe = max(0, math.sin(ang))
