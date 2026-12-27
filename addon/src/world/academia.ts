@@ -227,15 +227,7 @@ function* construir(dim: Dimension, center: Vector3, siteId: string): Generator<
   limpaGente(dim, center);
   let guardas = 0;
   const key = chave(center);
-  M.guards.forEach((m, i) => {
-    const pos = meio(pontoNoMundo(center, m));
-    const e = spawnMob(dim, GUARDA[ACADEMIA.guardas[i]] ?? "cultista_iniciado", pos, { tag: TAG_GUARDA });
-    if (!e) return;
-    e.addTag(TAG_ACADEMIA);
-    e.addTag(tagDe(key));
-    e.setDynamicProperty("fendas:acad_posto", pos);
-    guardas++;
-  });
+  M.guards.forEach((_, i) => void (poeGuarda(dim, center, i) && guardas++));
   registrar(center, siteId);
   // o capim e as flores que a obra arrancou soltam itens alguns ticks depois; só os de planta, para não levar nada de jogador
   for (const espera of [10, 40, 80]) {
@@ -254,6 +246,41 @@ function* construir(dim: Dimension, center: Vector3, siteId: string): Generator<
 function registrar(center: Vector3, siteId: string) {
   registerDiscoverySite(siteId, "Academia de Magia", { ...pontoNoMundo(center, ACADEMIA.entrada) });
   cache.t = -9999;
+}
+
+// ---------------- guardas da ala ----------------
+export const REGRAS_GUARDA = { volta: 6000, longe: 20 };
+/** alas com o chefe acordado: nelas nenhum guarda volta */
+export const alaEmLuta = new Set<string>();
+/** desde quando cada posto está vazio (só memória) */
+export const postosVazios = new Map<string, number>();
+export const postoDe = (center: Vector3, i: number) => meio(pontoNoMundo(center, MARCOS[ARTE].guards[i]));
+function poeGuarda(dim: Dimension, center: Vector3, i: number): boolean {
+  const pos = postoDe(center, i);
+  const e = spawnMob(dim, GUARDA[ACADEMIA.guardas[i]] ?? "cultista_iniciado", pos, { tag: TAG_GUARDA });
+  if (!e) return false;
+  e.addTag(TAG_ACADEMIA);
+  e.addTag(tagDe(chave(center)));
+  e.setDynamicProperty("fendas:acad_posto", pos);
+  return true;
+}
+/** posto vazio há 5 minutos, sem luta no salão e sem ninguém por perto: o guarda volta */
+export function renasceGuardas(dim: Dimension, s: Sitio): number {
+  if (alaEmLuta.has(s.key)) return 0;
+  const R = ACADEMIA.ruina, b = base(s.center);
+  // com a ala meio descarregada um guarda pode só estar fora de vista
+  for (const x of [R.x0, R.x1]) for (const z of [R.z0, R.z1]) if (!dim.isChunkLoaded({ x: b.x + x, y: b.y + ACADEMIA.piso, z: b.z + z })) return 0;
+  const vivos = dim.getEntities({ tags: [tagDe(s.key), TAG_GUARDA] }).map((e) => e.getDynamicProperty("fendas:acad_posto") as Vector3 | undefined);
+  let n = 0;
+  MARCOS[ARTE].guards.forEach((_, i) => {
+    const pos = postoDe(s.center, i), k = `${s.key}:${i}`;
+    if (vivos.some((v) => v && Math.hypot(v.x - pos.x, v.y - pos.y, v.z - pos.z) < 0.5)) return void postosVazios.delete(k);
+    const desde = postosVazios.get(k) ?? system.currentTick;
+    postosVazios.set(k, desde);
+    if (system.currentTick - desde < REGRAS_GUARDA.volta || dim.getPlayers({ location: pos, maxDistance: REGRAS_GUARDA.longe }).length) return;
+    if (poeGuarda(dim, s.center, i)) postosVazios.delete(k), n++;
+  });
+  return n;
 }
 
 // ---------------- moradores (os do mod, por enquanto sem modelo próprio) ----------------
@@ -421,6 +448,7 @@ export function startAcademia() {
         if (!dim.isChunkLoaded(s.center)) continue;
         if (perto.length) acendeAcademia(dim, s);
         prendeGuardas(dim, s);
+        if (perto.length) renasceGuardas(dim, s);
         cuidaMoradores(dim, s);
         // roxo só na ruína: fagulhas que sobem dentro dela
         const c = ACADEMIA.ruina, b = base(s.center);

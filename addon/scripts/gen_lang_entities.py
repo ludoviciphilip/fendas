@@ -17,7 +17,7 @@ EXTRA = {"fendas:npc": "Morador", "fendas:zefira": "Zéfira, a Rainha da Tempest
          "fendas:fam_lobo": "Cria da Penumbra", "fendas:fam_lume": "Lume do Orvalho", "fendas:fam_vigia": "Pequeno Vigia",
          "fendas:fam_gralha": "Gralha do Vento", "fendas:servo_ossos": "Servo de Ossos", "fendas:golem_lua": "Golem de Gelo", "fendas:sapo_brejo": "Sapo do Brejo", "fendas:nuvem_estimacao": "Nuvem de Estimação", "fendas:sombra_desobediente": "Sombra Desobediente", "fendas:semente_travessa": "Semente Travessa", "fendas:livro_faminto": "Livro Faminto", "fendas:miragem": "Miragem",
          "fendas:npc_bruxa_zulmira": "Zulmira", "fendas:npc_bruxa_candeia": "Vó Candeia", "fendas:npc_bruxa_taboa": "Taboa",
-         "fendas:npc_alquimista": "Silvério", "fendas:npc_guardiao_druida": "Aroeira"}
+         "fendas:npc_alquimista": "Silvério", "fendas:npc_guardiao_druida": "Aroeira", "fendas:reitor_vela": "Vela"}
 
 ids = []
 for f in sorted((ROOT / "BP" / "entities").glob("*.json")):

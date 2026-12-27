@@ -1,0 +1,31 @@
+{
+  "entity": "reitor",
+  "generator": "gen_reitor",
+  "geometry_identifier": "geometry.fendas.reitor",
+  "animations": [
+    "idle",
+    "anda",
+    "acorda",
+    "golpe1",
+    "golpe2",
+    "aponta",
+    "solta",
+    "area",
+    "canaliza",
+    "canta",
+    "mergulha",
+    "cansado",
+    "corre",
+    "muda",
+    "morre"
+  ],
+  "textures": {
+    "color": "reitor",
+    "glow": "reitor_glow",
+    "mer": "reitor_mer"
+  },
+  "anim_time_update": {
+    "anda": "query.modified_distance_moved * 0.349",
+    "corre": "query.modified_distance_moved * 0.1"
+  }
+}

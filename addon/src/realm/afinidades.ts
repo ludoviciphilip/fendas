@@ -72,6 +72,10 @@ export const AFINIDADES: Record<string, Afin> = {
   experimento_gelo: a(["fogo"], ["gelo"]),
   experimento_raio: a(["arcano", "distancia"], ["tempestade"]),
   experimento_misto: a([], []),
+  // o chefe troca de escola a cada fase, e a fraqueza vai junto (chaveDe)
+  reitor: a(["trevas"], ["arcano", "sagrado"]),
+  reitor_2: a(["fogo"], ["gelo"]),
+  reitor_3: a(["sagrado"], ["trevas"]),
   // chefes
   rei_sitiado: a(["sagrado", "tempestade"], ["fisico", "trevas"]),
   zefira: a(["trevas", "distancia"], ["tempestade", "sagrado"]),
@@ -81,6 +85,10 @@ const NADA = a([], []);
 export function chaveDe(e: Entity): string {
   const k = e.getDynamicProperty("fendas:kind");
   const chave = typeof k === "string" ? k : e.typeId.replace(/^\w+:/, "");
+  if (chave === "reitor") {
+    const fase = e.getProperty("fendas:fase") as number;
+    return fase > 1 ? "reitor_" + fase : chave;
+  }
   if (chave !== "experimento") return chave;
   return "experimento_" + (["vazio", "fogo", "gelo", "raio", "misto"][e.getProperty("fendas:elemento") as number] ?? "vazio");
 }

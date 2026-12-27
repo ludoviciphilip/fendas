@@ -34,6 +34,8 @@ export interface Vigia {
   chefe: Entity;
   limites?: { min: Vector3; max: Vector3 };
   porta?: Porta;
+  /** mais de uma passagem: uma cortina em cada */
+  portas?: Porta[];
   /** chefes em grupo (as Três Irmãs): trocar a referência não reabre a névoa */
   grupo?: boolean;
 }
@@ -186,10 +188,12 @@ function fecha(A: Arena, gente: Player[]) {
   somNaArena(A, "respawn_anchor.charge", 1, 0.5);
 }
 
+const passagens = (v: Vigia): Porta[] => v.portas ?? (v.porta ? [v.porta] : []);
+
 /** alguém em cima da linha onde a cortina vai aparecer */
 function noVao(A: Arena, p: Player): boolean {
-  const q = p.location, porta = A.v.porta;
-  if (porta) return q.x > porta.min.x - 0.4 && q.x < porta.max.x + 1.4 && q.z > porta.min.z - 0.4 && q.z < porta.max.z + 1.4 && q.y >= porta.min.y - 1 && q.y <= porta.max.y;
+  const q = p.location, portas = passagens(A.v);
+  if (portas.length) return portas.some((porta) => q.x > porta.min.x - 0.4 && q.x < porta.max.x + 1.4 && q.z > porta.min.z - 0.4 && q.z < porta.max.z + 1.4 && q.y >= porta.min.y - 1 && q.y <= porta.max.y);
   return contem(A.forma, q, 0.8) && !contem(A.forma, q, -0.8);
 }
 
@@ -269,7 +273,7 @@ function varre(A: Arena) {
   for (const e of world.getDimension("overworld").getEntities({ location: m, maxDistance: alcance })) {
     try {
       if (e.typeId === "minecraft:player" || e.id === A.v.chefe.id || !contem(f, e.location) || !isEnemy(e)) continue;
-      if (e.hasTag("fendas_boss_add") || e.hasTag("fendas_irma") || e.hasTag("fendas_familiar") || e.typeId === "fendas:selo_ritual" || e.typeId.startsWith("fendas:npc")) continue;
+      if (e.hasTag("fendas_boss_add") || e.hasTag("fendas_irma") || e.hasTag("fendas_familiar") || e.hasTag("fendas_acad_guard") || e.typeId === "fendas:selo_ritual" || e.typeId.startsWith("fendas:npc")) continue;
       if (e.getComponent("minecraft:is_tamed") || (e.getComponent("minecraft:tameable") as { isTamed?: boolean } | undefined)?.isTamed) continue;
       if (e.nameTag && !e.hasTag("fendas_nomeado") && !nomeDoJogo(e)) continue;
       // Nomeados têm história e outros chefes têm luta própria: vão para fora, não somem
@@ -319,11 +323,14 @@ function bordaPerto(f: Forma, p: Vector3): Faixa[] {
 function cortina(A: Arena, todos: Player[]) {
   const t = now();
   const quer = new Map<string, Faixa>();
-  const porta = A.v.porta;
-  if (porta) {
-    const pos = { x: (porta.min.x + porta.max.x + 1) / 2, y: porta.min.y, z: (porta.min.z + porta.max.z + 1) / 2 };
-    if (todos.some((p) => isOverworld(p.dimension) && Math.hypot(p.location.x - pos.x, p.location.z - pos.z) < 40))
-      quer.set("porta", { chave: "porta", pos, normal: porta.eixo === "x" ? { x: 0, y: 0, z: 1 } : { x: 1, y: 0, z: 0 }, tam: 1, d: 0 });
+  const portas = passagens(A.v);
+  if (portas.length) {
+    portas.forEach((porta, i) => {
+      const pos = { x: (porta.min.x + porta.max.x + 1) / 2, y: porta.min.y, z: (porta.min.z + porta.max.z + 1) / 2 };
+      const chave = i ? `porta${i}` : "porta";
+      if (todos.some((p) => isOverworld(p.dimension) && Math.hypot(p.location.x - pos.x, p.location.z - pos.z) < 40))
+        quer.set(chave, { chave, pos, normal: porta.eixo === "x" ? { x: 0, y: 0, z: 1 } : { x: 1, y: 0, z: 0 }, tam: 1, d: 0 });
+    });
   } else {
     const perto: Faixa[] = [];
     for (const p of todos) if (isOverworld(p.dimension)) perto.push(...bordaPerto(A.forma, p.location).slice(0, 3));

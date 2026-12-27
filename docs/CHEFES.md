@@ -176,6 +176,47 @@ partir dele. Quem voa ou fica na beira, fora do piso, é alcançado pela descarg
 **Prêmio, por pessoa e por vitória:** um Caco que Muda de Cor (material, ainda sem uso), Penas, diamantes, esmeraldas,
 experiência e o que o registro (`build/fontes.ts`) reserva a ele.
 
+## O Reitor, ala em ruínas da Academia (0.15.44; `fendas:simreitor`, `simreitorgolpes`, `simreitorluta`)
+Código: `boss/reitor.ts` (luta), `boss/reitor_golpes.ts` (golpes), `boss/reitor_pontas.ts` (impactos e de onde sai cada
+efeito); `scripts/gen_reitor.py` (entidades e material; o visual é `art/blockbench/reitor.bbmodel` + `scripts/reitor_rp.py`).
+Anda a 0,72 bloco/s nas fases 1 e 2 e corre a 2,5 na 3, o passo dos clipes. Colisão 1,6 x 1,9 (trono de 1,5 de largura).
+
+**Começo:** ele está sentado no salão do fundo, imóvel e intocável, com uma vela acesa diante do trono. Tocar na vela começa
+a luta. A névoa fecha as duas passagens; os guardas da ala ficam fora do salão. Sem ninguém de pé por 10 s, ou 3 min sem
+ninguém se ferir, ele volta a sentar com vida cheia. Vencido, o trono fica vazio por 10 min. Nada é gravado.
+
+**Vida:** 400 sozinho, +70% por pessoa a mais (até 6), postura +50%. Elite (couraça 4). Uma escola por fase, e a fraqueza
+muda junto: trevas, depois fogo, depois sagrado.
+
+**Velas:** 8 na fase 1, 4 na fase 2, nenhuma na 3. Golpe forte (carregado, técnica, ou 3% da vida de uma vez) ou postura
+quebrada apaga uma (no mínimo 5 na fase 1, 1 na fase 2; uma a cada 10 s) e abre 3 s de brecha. Cada vela apagada na fase
+o faz sofrer 6% a mais. Ele canta 5 s para reacender uma e recuperar 3%; tirar 3,5% da vida no canto, ou quebrar a
+postura, o interrompe.
+
+**Pergunta:** de tempos em tempos aponta para uma pessoa (título só para ela, sinal sobre a cabeça, 2 s para responder):
+"Parado.", "Para fora." (do círculo) ou "Abaixe-se.". Certo: 4 s de brecha. Errado: dano mágico que nunca mata.
+
+Tempos em ticks (20 = 1 s). Dano de tabela / esperado com ferro completo (medido no mundo falso).
+
+| Fase | Golpe | Aviso | Dano | Saída |
+|---|---|---|---|---|
+| 1, até 66% (luz) | Raiz em arco | 22 | 9,2 / 11,2 | recuar ou ir para as costas |
+| | Trono que bate | 28 | 9,7 / 12,0 | sair do círculo em volta dele (raio 3) |
+| | Três esferas em compasso | 22, a cada 16 | 4,8 / 4,6 cada (13,8) | um passo de lado a cada uma |
+| | Colunas de luz | 30 | 9 / 10,8 | sair do lugar |
+| | Faixas no chão, duas levas | 30 e 26 | 7 / 7,6 (uma só acerta) | ir para o vão e voltar |
+| 2, até 30% (tempo e gelo) | Arco que repete atrasado | 22 e 52 | 7 e 6,5 / 14,5 somados | não voltar antes da terceira batida |
+| | Trono que bate | 28 | 9,7 / 12,0 | sair do círculo |
+| | Lâmina que vai e volta | 24 | 6,5 / 6,9 por passada (13,7) | sair da linha |
+| | Estilhaços parados no ar | 36 | 9 / 10,8 | o vão entre as linhas |
+| | Ponteiro do relógio | 40, uma volta em 130 | 9,7 / 12,0 | ir para a distância do vão |
+| 3 (trevas) | Arco rápido | 16 | 9 / 10,8 | recuar |
+| | Mão de raízes | 24 | 8 / 9,2 (prende um pouco) | sair da marca |
+| | Raízes em linha | 24 | 9,2 / 11,2 | andar de lado |
+| | Investida do trono | 20 | 9,7 / 12,0 | andar de lado |
+| | Raízes em volta | 28 | 9,5 / 11,7 | sair de perto |
+| Voando | Luz que sobe | 24 | 8 / 9,2 | mudar de rumo ou esquivar |
+
 ## Próximos (aprovados pelo Luis em 2026-12-23: "Li e adorei TUDO!!!")
 | Chefe | Ideia central | Fase que muda tudo |
 |---|---|---|
