@@ -3,6 +3,19 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Coven das Três Pedras (`/fendas:teste` > Ir ao coven mais próximo; depois Fingir noite de ritual)
+Antes, no mundo de teste: `scriptevent fendas:simcoven` e `scriptevent fendas:simcovenlugar`.
+- [ ] De longe as três pedras se acham? Parecem as do desenho, de dia e de noite?
+- [ ] O terreno em volta casa com a floresta, sem parede, buraco, árvore cortada ou água escorrendo?
+- [ ] O fogo verde: aparece como fogo, sem quadrado em volta? Dá para andar por dentro sem se queimar?
+- [ ] Luz: verde nas pedras e no chão, âmbar fraca nas lanternas. Parece luz, sem chapa solta no ar ao olhar de lado,
+  sem piscar ao ficar parado? Forte demais ou fraca?
+- [ ] Noite de ritual: a diferença se nota na hora? A névoa roxa esconde inimigo ou atrapalha a mira?
+- [ ] Cultistas: quantidade boa para uma pessoa? Eles ficam na clareira?
+- [ ] Baú na pedra do fundo: recusa com cultista de pé e abre depois; o segundo jogador também recebe.
+- [ ] Sons (estalo do fogo; zumbido e risada no ritual): volume bom?
+- [ ] Switch 2 e várias pessoas: alguma queda de quadros?
+
 ## Casas de bruxa (0.15.30; `/fendas:teste` > Ir à casa de bruxa mais próxima)
 Antes, no mundo de teste: `scriptevent fendas:simcasas` e `scriptevent fendas:simcasaslugar` (em quantas de 12 regiões cada casa nasce).
 - [ ] As três casas parecem as do desenho, de dia e de noite? O gancho da torta, o topo quebrado do toco, o telhado da palafita.
