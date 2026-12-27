@@ -14,6 +14,9 @@ A entidade BP precisa das propriedades fendas:estado (int 0 a 14), fendas:fase (
 fendas:velas (int 0 a 8), todas com "client_sync": true.
 
 Velas: a vela n arde enquanto velas >= n; apagam da 8 para a 1 (a mais alta, por último).
+Luz à noite: o passe emissivo troca de textura com o número de velas (reitor_glow_v1 a v8 somam uma luz quente
+fraca no rosto, na gola e na borda do nicho); com 0 velas ou na fase 3 fica reitor_glow (só chamas e olhos).
+
 No clipe "morre" a última chama se apaga pelo próprio clipe: o script deve deixar velas em 1 até o fim dele.
 """
 import json
@@ -38,7 +41,7 @@ def gera_rp(rp):
     rp = Path(rp)
     destino = rp / "textures" / "entity"
     destino.mkdir(parents=True, exist_ok=True)
-    for suf in ("", "_glow", "_f3"):
+    for suf in ["", "_glow", "_f3"] + [f"_glow_v{n}" for n in range(1, 9)]:
         shutil.copyfile(ARTE / f"{NOME}{suf}.png", destino / f"{NOME}{suf}.png")
 
     def controlador(material, textura):
@@ -47,12 +50,15 @@ def gera_rp(rp):
 
     base = f"controller.render.{NOME}"
     controladores = {f"{base}_base": controlador("default", "Array.tex[" + FASE + " == 3 ? 1 : 0]"),
-                     f"{base}_glow": controlador("glow", "Texture.glow")}
+                     f"{base}_glow": controlador("glow", f"Array.luz[{FASE} == 3 ? 0 : {VELAS}]")}
     controladores[f"{base}_base"]["arrays"] = {"textures": {"Array.tex": ["Texture.default", "Texture.f3"]}}
+    luz = ["Texture.glow"] + [f"Texture.glow_v{n}" for n in range(1, 9)]
+    controladores[f"{base}_glow"]["arrays"] = {"textures": {"Array.luz": luz}}
     arq = rp / "render_controllers" / f"{NOME}.rc.json"
     arq.parent.mkdir(parents=True, exist_ok=True)
     arq.write_text(json.dumps({"format_version": "1.10.0", "render_controllers": controladores}, indent=2) + "\n")
     return {"materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"},
             "textures": {"default": f"textures/entity/{NOME}", "f3": f"textures/entity/{NOME}_f3",
-                         "glow": f"textures/entity/{NOME}_glow"},
+                         "glow": f"textures/entity/{NOME}_glow",
+                         **{f"glow_v{n}": f"textures/entity/{NOME}_glow_v{n}" for n in range(1, 9)}},
             "render_controllers": list(controladores)}
