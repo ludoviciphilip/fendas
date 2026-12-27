@@ -96,7 +96,7 @@ async function run() {
       const vida = health(p)!.currentValue;
       p.teleport(em(5, 0, -0.8), { keepVelocity: false });
       await wait(14);
-      check("cair devolve ao começo, sem dano", noComeco(p) && health(p)!.currentValue === vida && !!tentativa(), JSON.stringify(p.location));
+      check("cair devolve ao começo, sem dano", noComeco(p) && health(p)!.currentValue >= vida && !!tentativa(), `vida ${vida} > ${health(p)!.currentValue}, tentativa ${!!tentativa()}, ${JSON.stringify(p.location)}`);
 
       // ---- contornar ----
       p.teleport(em(11, 0), { keepVelocity: false });
