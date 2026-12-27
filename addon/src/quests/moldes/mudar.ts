@@ -80,9 +80,9 @@ function usouPecas(t: Tentativa, q: Participante, k: Extract<Mudar, { modo: "pec
     return diz(t, "§7Fora de ordem: tudo se fecha de novo.");
   }
   if (k.itens[alvo[0]].par !== undefined) {
-    const par = k.itens[alvo[0]].par;
-    const irmas = k.itens.map((i, n) => (i.par === par ? n : -1)).filter((n) => n >= 0);
-    if (!irmas.every((n) => alvo.includes(n))) return diz(t, "§7Um sopro só tem de pegar as duas do par. Ache de onde.", q);
+    // basta um par inteiro dentro do sopro, o mais centrado primeiro
+    const irmas = alvo.map((n) => k.itens.map((i, j) => (i.par === k.itens[n].par ? j : -1)).filter((j) => j >= 0)).find((l) => l.every((j) => alvo.includes(j)));
+    if (!irmas) return diz(t, "§7Um sopro só tem de pegar as duas do par. Ache de onde.", q);
     for (const n of irmas) muda(t, k, n);
     return;
   }
