@@ -640,7 +640,9 @@ quando ele reaparecer) e não se fere: atacado por um jogador, protesta e some. 
 ### Brasa e Geada (hostis)
 Elite de meio de jogo (vida 130 e 150, couraça 4, sem acompanhar o nível). Mantêm distância, são frágeis de perto, dão um
 passo curto (recarga longa) e têm barreira igual em regra à do jogador: engole o golpe, só a sobra passa. Sem barreira,
-golpe que tira vida desfaz a conjuração. Barreira quebrada: 3 s tontos e sem couraça; ela volta depois de uns 16 s.
+golpe que tira vida desfaz a conjuração. A barreira
+vale 12% da vida (uns seis golpes de espada de ferro); cada golpe engolido soa, brilha e mostra quanto falta.
+Ao morrer, o mago cai no clipe "morre" (prêmio na hora, sem levar mais golpes) e some depois. Barreira quebrada: 3 s tontos e sem couraça; ela volta depois de uns 16 s.
 Fraquezas: Brasa ao gelo, Geada ao fogo. Nada de bloco: avisos, chão aceso, lanças e muro são partículas.
 
 Dano antes da faixa de elite, da dificuldade e da armadura:

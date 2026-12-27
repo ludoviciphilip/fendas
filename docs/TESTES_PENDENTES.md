@@ -13,6 +13,9 @@ Para chamar: `/fendas:teste` > "Magos do mundo". Para lutar: "Preparar para luta
 - [ ] Força: sozinho e preparado dá para vencer, custando atenção? Em grupo fica fácil demais?
 - [ ] O muro e o chão aceso se veem bem (neve, areia, de noite)? O Switch aguenta com os cinco?
 - [ ] Os dois rivais brigando: é bonito de ver?
+- [ ] Os pés acompanham o chão quando andam (sem deslizar nem parar no meio do passo)?
+- [ ] Os efeitos saem da ponta do cajado? A queda ao morrer aparece inteira?
+- [ ] Portas, túneis e cavernas baixas: algum fica preso ou atravessa a cabeça no teto?
 - [ ] Jogando normalmente: algum apareceu? Cedo demais, raro demais, ou num lugar onde não devia?
 
 ## Livro Faminto, Sementes e Sombra (0.15.40; `scriptevent fendas:simlivro`, `simsementes`, `simsombra` e `simlicoes8` antes)
