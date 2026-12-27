@@ -130,6 +130,9 @@ async function run() {
   let fails = 0;
   const check = (n: string, ok: boolean, x = "") => (ok || fails++, log(ok ? "OK  " : "FALHA", "[simabadia]", n, x ? "— " + x : ""));
   log("===== SIM (abadia) =====");
+  // as conferências de antes das lições valem com a chave desligada; o fim de cada sim confere a ligada
+  const chaveDoJogo = CONQUISTA.ligada;
+  CONQUISTA.ligada = false;
   const dim = world.getDimension("overworld");
   const gente: Player[] = [];
   const cria = async (nome: string, x: number, y: number, z: number) => {
@@ -382,6 +385,7 @@ async function run() {
     } catch {}
   }
   clearForceSites();
+  CONQUISTA.ligada = chaveDoJogo;
   log(`===== SIM (abadia) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {

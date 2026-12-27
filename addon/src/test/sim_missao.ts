@@ -83,7 +83,10 @@ async function run() {
 
     try {
       for (const q of [p, T.amigo.p]) esquece(q);
-      check("com a chave desligada, só o comando de teste começa", !CONQUISTA.ligada && !!iniciar(p, MAGIA, { ...opcoes, teste: false }) && !tentativa());
+      const chave = CONQUISTA.ligada;
+      CONQUISTA.ligada = false;
+      check("com a chave desligada, só o comando de teste começa", !!iniciar(p, MAGIA, { ...opcoes, teste: false }) && !tentativa());
+      CONQUISTA.ligada = chave;
 
       // ---- o que a aula pede: atributos da habilidade e reputação com o povo de quem ensina ----
       {
