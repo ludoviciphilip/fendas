@@ -6,7 +6,7 @@
  */
 import { Entity, system } from "@minecraft/server";
 import { Molde, Tentativa, diz, soma } from "../etapas";
-import { SEM_LUGAR, acertou, acha, area, boneco, golpes, lider, meio, molde, move, ponto, quadro, some, toca, volta } from "./comum";
+import { SEM_LUGAR, acertou, acha, area, boneco, golpes, lider, meio, mira, molde, move, poe, ponto, quadro, some, tira, toca, volta } from "./comum";
 
 export type Duelo =
   | { modo: "moveis"; texto: string; alvos: number; distancia: number; largura: number }
@@ -115,6 +115,57 @@ export function duelo(k: Duelo): Molde {
           acertos.clear();
         }
         if (t.n < meta) juntar(t, k);
+      }
+    },
+  });
+}
+
+/** dois ecos, um preso atrás das grades: amarre-os com o elo e fira o de fora para derrubar o de dentro */
+export function elo(k: { texto: string; rodadas: number; ligado: number }): Molde {
+  const LUGARES = [{ d: 6, w: -2 }, { d: 6, w: 2 }];
+  const grades = (p: { d: number; w: number }) => [0, 1].flatMap((y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([d, w]) => ({ d: p.d + d, w: p.w + w, y })));
+  const limpa = (t: Tentativa) => {
+    for (const e of (t.m.ecos ?? []) as Entity[]) some(t, e);
+    for (const p of LUGARES) for (const g of grades(p)) tira(t, ponto(quadro(t), g));
+    t.m.ecos = [];
+  };
+  return molde({
+    id: "duelo",
+    texto: k.texto,
+    meta: k.rodadas,
+    monta(t) {
+      if (!acha(t, { chao: [{ d: 0, w: 0 }, ...area(5, 7, -4, 4)] })) return SEM_LUGAR;
+    },
+    usou(t, q) {
+      const alvo = ((t.m.ecos ?? []) as Entity[]).some((e) => e.isValid && mira(q.p, { ...e.location, y: e.location.y + 1.2 }, 20, 14));
+      if (!alvo) return diz(t, "§7O elo não pegou em ninguém. Olhe para um eco.", q);
+      t.m.ate = system.currentTick + k.ligado;
+      for (const e of t.m.ecos as Entity[]) toca(t, "note.harp", e.location, 0.7);
+      diz(t, "§dOs dois estão ligados. Fira o que você alcança.");
+    },
+    passo(t, q) {
+      if (t.n >= k.rodadas) return;
+      if (lider(t, q) && (t.m.rodada !== Math.floor(t.n) || (t.m.ecos as Entity[]).some((e) => !e.isValid))) {
+        limpa(t);
+        t.m.rodada = Math.floor(t.n);
+        t.m.ate = 0;
+        const preso = Math.floor(Math.random() * 2);
+        poe(t, grades(LUGARES[preso]).map((g) => ponto(quadro(t), g)), "minecraft:iron_bars");
+        t.m.ecos = [eco(t, LUGARES[1 - preso].d, LUGARES[1 - preso].w, "§dEco solto"), eco(t, LUGARES[preso].d, LUGARES[preso].w, "§5Eco preso")];
+        golpes(t, q);
+      }
+      for (const g of golpes(t, q)) {
+        if (!g.fisico) continue;
+        if (g.alvo !== t.m.ecos[0]?.id) continue;
+        if (system.currentTick > (t.m.ate ?? 0)) {
+          diz(t, "§7Sem o elo, só esse sentiu, e riu. Amarre os dois primeiro.", q);
+          continue;
+        }
+        for (const e of t.m.ecos as Entity[]) if (e.isValid) acertou(t, e.location);
+        t.m.rodada = -1;
+        limpa(t);
+        soma(t);
+        return;
       }
     },
   });

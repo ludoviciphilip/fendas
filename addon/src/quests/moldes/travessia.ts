@@ -3,10 +3,10 @@
  * usa a água que houver no lugar ou monta um tanque no chão, e devolve os blocos no fim. Cair leva de volta ao começo,
  * sem dano. Serve de exemplo para os outros moldes (docs/MISSOES.md).
  */
-import { Block, Dimension, Vector3, system } from "@minecraft/server";
+import { Block, BlockPermutation, Dimension, Vector3, system } from "@minecraft/server";
 import { emCenario, poeCenario, temporario, tiraCenario } from "../../magia/temporarios";
 import { Molde, Participante, Sinais, Tentativa, diz, registraMissao, soma } from "../etapas";
-import { P3, SEM_LUGAR, acertou, acha as achaLivre, area, brilho, lider, meio, molde, poe, ponto, quadro, relativo, tira, toca } from "./comum";
+import { P3, SEM_LUGAR, acertou, acha as achaLivre, area, bloco, brilho, lider, meio, molde, poe, ponto, quadro, relativo, tira, toca } from "./comum";
 
 export interface Travessia {
   largura: number;
@@ -31,13 +31,6 @@ const INTOCAVEL = /chest|barrel|furnace|smoker|shulker|hopper|dropper|dispenser|
 const celula = (c: Pick<Cena, "base" | "f" | "s">, d: number, w: number, y = 0): Vector3 => ({ x: c.base.x + c.f.x * d + c.s.x * w, y: c.base.y + y, z: c.base.z + c.f.z * d + c.s.z * w });
 export const comecoDe = (c: Cena): Vector3 => ({ x: c.base.x + 0.5, y: c.base.y, z: c.base.z + 0.5 });
 
-const bloco = (dim: Dimension, q: Vector3): Block | undefined => {
-  try {
-    return dim.getBlock(q);
-  } catch {
-    return undefined; // fora do mundo carregado
-  }
-};
 const solido = (b: Block | undefined) => !!b && !b.isAir && !b.isLiquid;
 const livre = (b: Block | undefined) => !!b && (b.isAir || b.typeId.startsWith("minecraft:light_block"));
 const fonte = (b: Block) => b.typeId === AGUA && b.permutation.getState("liquid_depth") === 0;
@@ -261,6 +254,124 @@ export function travessiaNoAr(k: NoAr): Molde {
       toca(t, "random.door_open", ponto(quadro(t), { d: k.portas[0].d, w: 0 }), 0.8);
     },
     passo: (t, q, s) => passoNoAr(t, q, s, k),
+  });
+}
+
+/** pedras soltas sobre o vão: quem demora em cima afunda; a lanterna espera na outra margem */
+export function boias(k: { texto: string; pedras: { d: number; w: number }[]; peso: number; volta: number }): Molde {
+  const fundo = k.pedras[k.pedras.length - 1].d + 3;
+  const margem = { d: fundo, w: k.pedras[k.pedras.length - 1].w };
+  return molde({
+    id: "travessia",
+    texto: k.texto,
+    meta: 1,
+    comeco: { d: 0, w: 0, y: ALTO },
+    monta(t) {
+      const lado = Math.max(2, ...k.pedras.map((p) => Math.abs(p.w) + 1));
+      const ar: P3[] = [];
+      for (let y = 0; y <= ALTO + 2; y++) ar.push(...placa(0, fundo + 1, y, -lado, lado));
+      if (!achaLivre(t, { ar })) return SEM_LUGAR;
+      const c = quadro(t);
+      const blocos = [...placa(0, 1, ALTO - 1), ...placa(fundo - 1, fundo + 1, ALTO - 1, margem.w - 1, margem.w + 1), ...k.pedras.map((p) => ({ ...p, y: ALTO - 1 }))];
+      if (!poe(t, blocos.map((p) => ponto(c, p)), "minecraft:spruce_planks")) return SEM_LUGAR;
+      if (!poe(t, [ponto(c, { d: fundo + 1, w: margem.w, y: ALTO })], "minecraft:lantern")) return SEM_LUGAR;
+    },
+    passo(t, q, s) {
+      const c = quadro(t),
+        r = relativo(c, s.pos);
+      t.m.pedras ??= k.pedras.map(() => ({ desde: 0, some: 0 }));
+      if (lider(t, q)) {
+        k.pedras.forEach((p, i) => {
+          const x = t.m.pedras[i];
+          if (x.some && s.agora >= x.some + k.volta) {
+            if (poe(t, [ponto(c, { ...p, y: ALTO - 1 })], "minecraft:spruce_planks")) x.some = x.desde = 0;
+          } else if (!x.some && x.desde && s.agora >= x.desde + k.peso) {
+            tira(t, ponto(c, { ...p, y: ALTO - 1 }));
+            x.some = s.agora;
+            toca(t, "random.splash", ponto(c, p), 1.2, 0.6);
+          }
+        });
+        brilho(t, { ...meio(ponto(c, { d: fundo + 1, w: margem.w, y: ALTO })), y: c.base.y + ALTO + 0.8 });
+      }
+      if (s.pos.y < c.base.y + ALTO - 1.2 && r.d > 1) return cai(t, q, meio(ponto(c, { d: 0, w: 0, y: ALTO })), "§7Tchibum imaginário. De volta à margem.");
+      const i = k.pedras.findIndex((p) => Math.hypot(r.d - p.d, r.w - p.w) <= 0.8);
+      if (i >= 0 && s.noChao && !t.m.pedras[i].desde) t.m.pedras[i].desde = s.agora;
+      if (s.noChao && r.d >= fundo - 0.8 && Math.abs(r.w - margem.w) <= 1.6 && Math.abs(r.y - ALTO) < 0.6 && !q.m.fim) {
+        q.m.fim = true;
+        acertou(t, s.pos);
+        soma(t);
+      }
+    },
+  });
+}
+
+/**
+ * Um corredor vigiado. "olhos": pedras que abrem os olhos de tempos em tempos; "lanternas": acendem em quem passa.
+ * A magia emprestada esconde por alguns segundos; quem é visto volta ao começo, sem dano.
+ */
+export function vigia(k: { modo: "olhos" | "lanternas"; texto: string; comprimento: number; escondido: number; cada: number; aberto: number }): Molde {
+  const L = k.comprimento;
+  const postos = Array.from({ length: Math.floor((L - 2) / 3) }, (_, i) => ({ d: 3 + i * 3, w: i % 2 ? 2 : -2 }));
+  const luz = (t: Tentativa, i: number, lit: boolean) => bloco(t.dim, ponto(quadro(t), { ...postos[i], y: 1 }))?.setPermutation(BlockPermutation.resolve("minecraft:copper_bulb", { lit } as any));
+  return molde({
+    id: "travessia",
+    texto: k.texto,
+    meta: 1,
+    monta(t) {
+      if (!achaLivre(t, { chao: area(0, L + 1, -2, 2) })) return SEM_LUGAR;
+      const c = quadro(t);
+      for (const p of postos) {
+        if (!poe(t, [ponto(c, p)], k.modo === "olhos" ? "minecraft:polished_blackstone_wall" : "minecraft:dark_oak_fence")) return SEM_LUGAR;
+        if (!poe(t, [ponto(c, { ...p, y: 1 })], k.modo === "olhos" ? "minecraft:chiseled_polished_blackstone" : "minecraft:copper_bulb")) return SEM_LUGAR;
+      }
+    },
+    usou(t, q) {
+      q.m.ate = system.currentTick + k.escondido;
+    },
+    passo(t, q, s) {
+      const c = quadro(t),
+        r = relativo(c, s.pos),
+        coberto = s.agora < (q.m.ate ?? 0),
+        dentro = r.d > 1.2 && r.d < L - 0.2;
+      const volta = (texto: string) => {
+        q.m.coberto = false;
+        q.m.ate = 0;
+        cai(t, q, meio(ponto(c, { d: 0, w: 0 })), texto);
+      };
+      if (dentro && Math.abs(r.w) > 2.4) return volta("§7Por fora do caminho não vale.");
+      if (k.modo === "olhos") {
+        const fase = s.agora % k.cada;
+        const aberto = fase >= k.cada - k.aberto;
+        if (lider(t, q)) {
+          if (fase >= k.cada - k.aberto - 24 && fase < k.cada - k.aberto - 20) diz(t, "§eAs pedras vão abrir os olhos.");
+          if (aberto) for (const p of postos) brilho(t, { ...meio(ponto(c, p)), y: c.base.y + 2.3 }, [0.4, 1, 0.5, 0.95]);
+        }
+        if (aberto && dentro) {
+          if (!coberto) return volta("§7As pedras viram você. Do começo.");
+          q.m.coberto = true;
+        }
+      } else if (dentro) {
+        const i = postos.findIndex((p) => Math.hypot(r.d - p.d, r.w - p.w) <= 2.6);
+        if (i >= 0) {
+          if (!coberto) {
+            luz(t, i, true);
+            t.m.apaga = { i, em: s.agora + 30 };
+            return volta("§7Uma lanterna acendeu. Do começo.");
+          }
+          q.m.coberto = true;
+        }
+      }
+      if (lider(t, q) && t.m.apaga && s.agora >= t.m.apaga.em) {
+        luz(t, t.m.apaga.i, false);
+        t.m.apaga = undefined;
+      }
+      if (r.d >= L - 0.2 && Math.abs(r.w) <= 2.4 && !q.m.fim) {
+        if (!q.m.coberto) return volta(k.modo === "olhos" ? "§7Elas dormiam: assim não conta. Cruze debaixo do olhar." : "§7Assim não conta: passe coberto entre elas.");
+        q.m.fim = true;
+        acertou(t, s.pos);
+        soma(t);
+      }
+    },
   });
 }
 

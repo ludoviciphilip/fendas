@@ -3,10 +3,13 @@
  * de novo. Só pede o que o controle faz: abaixar, saltar, golpear (de um lado, no ar ou em série) e olhar.
  */
 import { system } from "@minecraft/server";
+import { weaponOk } from "../../build/memory";
+import { mainhand, weaponKind } from "../../build/scaling";
+import { RACE_BY_ID } from "../../races/defs";
 import { Molde, Participante, Sinais, Tentativa, diz, soma } from "../etapas";
 import { SEM_LUGAR, acertou, acha, area, boneco, golpes, lider, meio, molde, ponto, quadro, relativo, toca } from "./comum";
 
-export type Gesto = "abaixar" | "saltar" | "ceu" | "chao" | "golpe" | "golpe_ar" | "golpe_esquerda" | "golpe_direita" | "golpe_atras" | "dois_golpes" | "tres_golpes";
+export type Gesto = "abaixar" | "saltar" | "ceu" | "chao" | "golpe" | "golpe_ar" | "golpe_esquerda" | "golpe_direita" | "golpe_atras" | "dois_golpes" | "tres_golpes" | "tiro" | "lancar";
 
 const FALA: Record<Gesto, string> = {
   abaixar: "Abaixe e segure um instante",
@@ -20,6 +23,8 @@ const FALA: Record<Gesto, string> = {
   golpe_atras: "Golpe por trás",
   dois_golpes: "Dois golpes, e pare",
   tres_golpes: "Três golpes, e pare",
+  tiro: "Acerte um disparo",
+  lancar: "Solte a magia",
 };
 
 export interface Imitar {
@@ -29,6 +34,13 @@ export interface Imitar {
   rodadas: Gesto[][];
   /** os golpes só valem de mãos vazias */
   maoVazia?: boolean;
+  /** um povo (índice da aparência): alguém de verdade mostra o movimento ao lado do boneco */
+  guia?: { raca: number; nome: string };
+  /** por rodada: o movimento que o guia faz (clipe do projeto) e o que ele diz */
+  clipes?: string[];
+  falas?: string[];
+  /** os golpes só valem com este tipo de arma na mão (como em SKILLS.weapon) */
+  arma?: string;
 }
 
 /** quanto dura a demonstração de cada gesto, e o silêncio que encerra a tentativa de repetir */
@@ -56,7 +68,15 @@ function feitos(t: Tentativa, q: Participante, s: Sinais, k: Imitar): Gesto[] {
   for (const g of Object.keys(agora) as (keyof typeof agora)[]) if (agora[g] && !antes[g]) out.push(g);
   q.m.antes = agora;
   for (const h of golpes(t, q)) {
-    if (!h.fisico) continue;
+    if (!h.fisico && !(k.arma && h.tiro)) continue;
+    if (k.arma && !weaponOk(k.arma, weaponKind(mainhand(q.p)))) {
+      diz(t, "§7Com a arma certa na mão.", q);
+      continue;
+    }
+    if (h.tiro) {
+      out.push("tiro");
+      continue;
+    }
     if (k.maoVazia && s.mao) {
       diz(t, "§7De mãos vazias.", q);
       continue;
@@ -64,6 +84,8 @@ function feitos(t: Tentativa, q: Participante, s: Sinais, k: Imitar): Gesto[] {
     const r = relativo(quadro(t), s.pos);
     out.push(!s.noChao ? "golpe_ar" : r.d > M.d + 0.8 ? "golpe_atras" : r.w > 1 ? "golpe_direita" : r.w < -1 ? "golpe_esquerda" : "golpe");
   }
+  if (q.m.lancou) out.push("lancar");
+  q.m.lancou = false;
   return out;
 }
 
@@ -77,6 +99,15 @@ export function imitar(k: Imitar): Molde {
     monta(t) {
       if (!acha(t, { chao: area(0, M.d + 2, -2, 2) })) return SEM_LUGAR;
       t.m.mestre = boneco(t, meio(ponto(quadro(t), M)), k.mestre);
+      if (k.guia) {
+        const g = boneco(t, meio(ponto(quadro(t), { d: 3, w: -2 })), k.guia.nome, "fendas:npc");
+        g.triggerEvent(`fendas:set_raca_${RACE_BY_ID.get(t.raca ?? "")?.idx ?? k.guia.raca}`);
+        g.triggerEvent("fendas:set_papel_5");
+        t.m.guia = g;
+      }
+    },
+    usou(t, q) {
+      q.m.lancou = true;
     },
     passo(t, q, s) {
       if (t.n >= k.rodadas.length) return;
@@ -87,6 +118,8 @@ export function imitar(k: Imitar): Molde {
         t.m.rodada = rodada;
         mostra(t, seq);
         t.m.demo.em += 20;
+        if (k.falas?.[rodada]) diz(t, `§6${k.falas[rodada]}`);
+        t.m.demo.em += k.falas ? 40 : 0;
       }
       const demo = t.m.demo;
       if (!demo) return;
@@ -97,6 +130,8 @@ export function imitar(k: Imitar): Molde {
           const g: Gesto | undefined = demo.seq[demo.i];
           t.m.mestre.nameTag = g ? `§e${FALA[g]}` : k.mestre;
           diz(t, g ? `§e${demo.i + 1}. ${FALA[g]}` : "§aSua vez.");
+          const clipe = k.clipes?.[rodada];
+          if (g && clipe && t.m.guia?.isValid && (golpe(g) || g === "tiro")) t.m.guia.playAnimation(`animation.fendas.${clipe}`);
           if (g) toca(t, golpe(g) ? "game.player.attack.strong" : "note.hat", onde, 1 + demo.i * 0.1);
           else for (const x of t.gente.values()) x.m.ate = s.agora + ESFRIA;
         }
