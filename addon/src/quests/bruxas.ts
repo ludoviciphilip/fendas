@@ -13,6 +13,7 @@ import { ficha } from "../ui/ficha";
 import { Janela } from "../ui/janela";
 import { countItem, takeItem, vende } from "../ui/menu";
 import { PLANTAS } from "../world/casas_bruxa_dados";
+import { rumoDe } from "./rumo";
 import { IdCasa, Sitio, TAG_CASA, casasProntas, pontoNoMundo, poeFalando } from "../world/casas_bruxa";
 import { CHAINS, chainState, registerChain, startChain, tryCollectTurnIn } from "./chains";
 
@@ -33,7 +34,7 @@ export interface Artigo {
   parte?: number;
   entrega: () => ItemStack;
 }
-const item = (nome: string, id: string, n: number, icone: string, preco: { penas?: number; parte?: number }, sobre = ""): Artigo => ({
+export const item = (nome: string, id: string, n: number, icone: string, preco: { penas?: number; parte?: number }, sobre = ""): Artigo => ({
   nome: n > 1 ? `${nome} (${n})` : nome,
   icone: `textures/${icone}`,
   ficha: id,
@@ -41,7 +42,7 @@ const item = (nome: string, id: string, n: number, icone: string, preco: { penas
   ...preco,
   entrega: () => new ItemStack(id, n),
 });
-const pocao = (nome: string, t: string, preco: { penas?: number; parte?: number }) => item(nome, `fendas:pocao_${t}`, 1, `items/pocao_${t}`, preco);
+export const pocao = (nome: string, t: string, preco: { penas?: number; parte?: number }) => item(nome, `fendas:pocao_${t}`, 1, `items/pocao_${t}`, preco);
 
 /** magias da linha da Bruxa (encantamentos) que o Mercador do Santuário também vende, ao mesmo preço */
 export const magiasDaBruxa = () => Object.keys(SKILLS).filter((id) => SKILLS[id].school === "encantamento" && !SKILLS[id].art && ondeAprende(id) === "mercador");
@@ -93,16 +94,16 @@ function velas(s: Sitio): Velas {
 export const velasRestantes = (p: Player, s: Sitio) => VELAS_POR_DIA - (velas(s).n[p.id] ?? 0);
 
 /** por que não dá para comprar agora ("" = dá) */
-export function impede(p: Player, s: Sitio, a: Artigo): string {
+export function impede(p: Player, s: Sitio | undefined, a: Artigo): string {
   if (a.parte === undefined) {
     const falta = (a.penas ?? 0) - countItem(p, PENA);
     return falta > 0 ? `Faltam ${falta} Penas Celestes.` : "";
   }
-  if (velasRestantes(p, s) <= 0) return "A Vó não tira mais nada de você hoje. Volte amanhã.";
+  if (velasRestantes(p, s!) <= 0) return "A Vó não tira mais nada de você hoje. Volte amanhã.";
   return vidaDe(p).currentValue - custoEmVida(p, a) < VIDA_MINIMA ? "Sua vida está baixa demais para pagar isto." : "";
 }
 /** cobra e entrega; devolve o motivo quando não vende */
-export function compra(p: Player, s: Sitio, a: Artigo): string {
+export function compra(p: Player, s: Sitio | undefined, a: Artigo): string {
   const nao = impede(p, s, a);
   if (nao) return nao;
   let it: ItemStack;
@@ -116,9 +117,9 @@ export function compra(p: Player, s: Sitio, a: Artigo): string {
   } else {
     const custo = custoEmVida(p, a);
     vidaDe(p).setCurrentValue(vidaDe(p).currentValue - custo);
-    const v = velas(s);
+    const v = velas(s!);
     v.n[p.id] = (v.n[p.id] ?? 0) + 1;
-    worldSet(chaveVelas(s), v);
+    worldSet(chaveVelas(s!), v);
     p.playSound("item.trident.hit", { pitch: 0.6, volume: 0.5 });
   }
   const sobra = p.getComponent("minecraft:inventory")?.container?.addItem(it);
@@ -126,17 +127,17 @@ export function compra(p: Player, s: Sitio, a: Artigo): string {
   return "";
 }
 
-async function abreLoja(p: Player, s: Sitio) {
-  const artigos = LOJAS[s.casa.id]();
+/** `s` só é preciso em quem cobra vida (a Vó Candeia) */
+export async function abreLoja(p: Player, quem: string, artigos: Artigo[], s?: Sitio) {
   let foco: number | undefined;
   for (;;) {
     if (!p.isValid) return;
-    const emVida = s.casa.id === "toco";
+    const emVida = s?.casa.id === "toco";
     const penas = countItem(p, PENA);
     const corpo = emVida
-      ? `§7Aqui não se paga com penas: se paga com um pouco de vida, que volta com o descanso. Hoje ela ainda faz §e${velasRestantes(p, s)}§7 de ${VELAS_POR_DIA} trocas com você.`
+      ? `§7Aqui não se paga com penas: se paga com um pouco de vida, que volta com o descanso. Hoje ela ainda faz §e${velasRestantes(p, s!)}§7 de ${VELAS_POR_DIA} trocas com você.`
       : `§7Você tem §e${penas} Penas Celestes§7.`;
-    const f = new Janela().foco(foco).title(`Loja de ${s.casa.moradora}`).body(corpo);
+    const f = new Janela().foco(foco).title(`Loja de ${quem}`).body(corpo);
     for (const a of artigos) f.button(`${a.nome}\n${impede(p, s, a) ? "§4" : "§2"}${a.parte === undefined ? `${a.penas} penas` : `custa ${coracoes(custoEmVida(p, a))}`}`, a.icone);
     f.button("§7Voltar");
     const r = await f.show(p);
@@ -258,6 +259,21 @@ function lugarDaLicao(s: Sitio): Onde {
   return { key: `casa:${s.key}`, origem: { x: de.x + 0.5, y: de.y, z: de.z - 2.5 }, frente: { x: 0, z: -1 } };
 }
 
+/** o que a casa ensinava e agora é de outro lugar: a moradora diz para que lado fica */
+const MUDOU: Partial<Record<IdCasa, { para: "alquimista" | "circulo_druida"; tipo: string; fala: (onde: string) => string }>> = {
+  toco: { para: "alquimista", tipo: "casa_alquimica", fala: (o) => `§7\"Mistura e têmpera é com o Silvério, o das plantas. ${o}.\"` },
+  palafita: { para: "circulo_druida", tipo: "circulo_druida", fala: (o) => `§7\"Coisa de raiz e de maré grande é com a Aroeira, da árvore. ${o}.\"` },
+};
+export function comRumor(p: Player, casa: IdCasa): Voz {
+  const v = VOZES[casa],
+    m = MUDOU[casa];
+  if (!m || !licoesEm(p, [m.para]).length) return v;
+  const onde = rumoDe(p, m.tipo);
+  if (!onde) return v;
+  const extra = `\n\n${m.fala(onde)}`;
+  return { ...v, oi: v.oi + extra, nada: v.nada + extra };
+}
+
 export type Mostra = (fala: string, respostas: string[]) => Promise<number>;
 const falando = new Set<string>();
 
@@ -285,12 +301,12 @@ export async function falaComBruxa(p: Player, s: Sitio, mostra?: Mostra): Promis
       const r = await m(fala, ["Ver o que você tem", ...(assunto ? [assunto] : []), ...licao, "§7Até mais"]);
       if (r < 0 || !p.isValid) return;
       if (licao.length && r === (assunto ? 2 : 1)) {
-        if (await conversaLicoes(p, m, () => licoesEm(p, [DESTINO[s.casa.id]]), VOZES[s.casa.id], lugarDaLicao(s))) return;
+        if (await conversaLicoes(p, m, () => licoesEm(p, [DESTINO[s.casa.id]]), comRumor(p, s.casa.id), lugarDaLicao(s))) return;
         continue;
       }
       if (r === 0) {
         if (mostra) return;
-        return void (await abreLoja(p, s));
+        return void (await abreLoja(p, s.casa.moradora, LOJAS[s.casa.id](), s));
       }
       if (!assunto || r !== 1) return;
       if (!st) {

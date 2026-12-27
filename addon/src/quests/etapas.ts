@@ -273,11 +273,14 @@ export interface Opcoes {
   raca?: string;
   /** comando de teste: vale com a chave desligada */
   teste?: boolean;
+  /** a mesma missão montada num lugar de verdade: o quadro é fixo e a cena usa o que já está lá */
+  missao?: Missao;
+  quadro?: { base: Vector3; f: { x: number; z: number }; s: { x: number; z: number } };
 }
 
 /** começa (ou entra em) uma tentativa; devolve o motivo quando não pode */
 export function iniciar(p: Player, id: string, o: Opcoes): string | undefined {
-  const M = MISSOES.get(id);
+  const M = o.missao ?? MISSOES.get(id);
   if (!M) return "Essa missão não existe.";
   if (!CONQUISTA.ligada && !o.teste) return "Essa missão ainda não está aberta.";
   if (missaoDe(p)) return "Você já está numa tentativa.";
@@ -303,7 +306,7 @@ export function iniciar(p: Player, id: string, o: Opcoes): string | undefined {
       gente: new Map(),
       e: 0,
       n: 0,
-      m: {},
+      m: o.quadro ? { fixo: o.quadro } : {},
       fim: system.currentTick + M.molde.dura,
       raca: o.raca,
     };

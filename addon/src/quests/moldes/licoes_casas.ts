@@ -38,33 +38,13 @@ licao("ler_inimigo", "Três à porta", "Bateram três. Um deles quer meu bule. L
 // ---------------- Casa do Toco (Vó Candeia) ----------------
 licao("dreno", "A vela da Vó", "Dê um tiquinho de você para a chama. Depois a sombra foge com ela, e você toma de volta.", "Acesa. E você inteiro, como prometi.",
   preco({ texto: "Abaixe junto da vela para dar um coração; tome de volta acertando a sombra com o Dreno.", passos: 3, custo: 2 }));
-licao("bolha", "O ovo do outro lado", "Quem entende de mistura não mora por aqui, então vai nós mesmos. A galinha leva o ovo; as goteiras, você segura.", "Ovo inteiro. A galinha não vai agradecer, eu agradeço por ela.",
-  guardar({ modo: "peregrino", texto: "Quando o galho estalar, vá para aquele lado da galinha e solte a Bolha.", trechos: 4, espera: 90, janela: 90, alcance: 6, quem: "§eGalinha com o ovo", figura: "minecraft:chicken",
-    falas: { aviso: "§eUm galho pinga pesado à", cedo: "§7A bolha estourou antes da goteira. Espere o galho estalar.", cedeu: "§7Ploc na cabeça da galinha. Ela volta um trecho, ofendida." } }));
 licao("farol", "A luzinha fujona", "Aquela ali só conversa com quem leva a própria luz. Vá, e não assopre.", "Voltou para o toco. Gostou de você.",
   seguir({ texto: "Acenda o Farol e vá atrás do fogo-fátuo, ponto por ponto.", nome: "§eFogo-fátuo", figura: "minecraft:allay", comMagia: true, lembra: true, chegada: 2.5,
     recusa: "§7Ele apaga e finge que é vaga-lume. Acenda a sua luz.", marcos: [{ d: 6, w: 0 }, { d: 10, w: -5 }, { d: 4, w: -8 }, { d: 9, w: 5 }, { d: 2, w: 7 }] }));
 const canteiro = (w: number) => ({ d: 9, w, nome: "Canteiro", bloco: "minecraft:coarse_dirt", depois: "minecraft:moss_block", apos: 3 });
 const queimada = (w: number) => ({ d: 6, w, nome: "Fogo", bloco: "minecraft:campfire", depois: "minecraft:campfire", depoisEstados: { extinguished: true } });
-licao("chuva_mansa", "O canteiro seco", "Primeiro o que arde, depois o que tem sede. Chuva que grita não rega: chuva mansa.", "Cheiro de terra molhada. Fazia tempo.",
-  mudar({ modo: "pecas", texto: "Com a Chuva Mansa, apague os três fogos; depois regue os três canteiros.", alcance: 12, graus: 10, itens: [queimada(-4), queimada(0), queimada(4), canteiro(-4), canteiro(0), canteiro(4)] }));
 const TRES = [{ d: 6, w: -4 }, { d: 8, w: 0 }, { d: 6, w: 4 }];
-licao("trocar_material", "Três amostras", "Para trocar uma coisa em outra, primeiro aprenda o que é parente do quê. Traga o que eu pedir.", "Pedra, barro e lenha. Agora você enxerga a família das coisas.",
-  colher({ texto: "Abaixe junto da amostra certa para pegar, e junto do caldeirão para pôr.", como: "abaixar", lugares: TRES, caldeirao: { d: 3, w: 0 }, rodadas: [
-    { pede: "Pedra que nunca viu sol.", opcoes: [{ bloco: "minecraft:cobblestone", coberta: true }, { bloco: "minecraft:cobblestone" }, { bloco: "minecraft:cobblestone" }] },
-    { pede: "Terra que ainda guarda a água.", opcoes: [{ bloco: "minecraft:mud" }, { bloco: "minecraft:coarse_dirt" }, { bloco: "minecraft:sand" }] },
-    { pede: "A lenha mais escura da mesa.", opcoes: [{ bloco: "minecraft:dark_oak_planks" }, { bloco: "minecraft:birch_planks" }, { bloco: "minecraft:oak_planks" }] },
-  ] }), false);
 const AGUAS = [{ bloco: "minecraft:magma" }, { bloco: "minecraft:blue_ice" }, { bloco: "minecraft:lightning_rod" }];
-licao("arma_mudada", "A têmpera", "Metal tem memória. Mostre a ele o fogo, o frio e a trovoada, nessa ordem, e ele aprende a mudar.", "Ele lembra. Você também vai lembrar.",
-  colher({ texto: "Arma numa mão, cajado na outra: lance junto da água certa e depois no caldeirão.", como: "lancar", lugares: TRES, caldeirao: { d: 3, w: 0 }, rodadas: [
-    { pede: "Primeiro o que queima.", opcoes: [AGUAS[0], AGUAS[1], AGUAS[2]] },
-    { pede: "Agora o que endurece de frio.", opcoes: [AGUAS[1], AGUAS[0], AGUAS[2]] },
-    { pede: "Por fim o que chama o trovão.", opcoes: [AGUAS[2], AGUAS[0], AGUAS[1]] },
-  ] }));
-licao("pele_pedra", "Vai doer menos", "Beba isto. Não pergunte. Quando o boneco levantar o braço, vire pedra e não arrede.", "Nem um arranhão. O boneco é que vai sentir amanhã.",
-  resistir({ texto: "Fique no círculo e solte a Pele de Pedra quando o golpe for avisado.", mestre: "§6Boneco da Vó", golpes: 5, aviso: 70, folga: 80, raio: 1.8,
-    falas: { cedo: "§7Cedo: a pedra amolece antes do golpe.", vem: "§eO boneco levanta o braço. Vire pedra.", passou: "§7Acertou o ar onde você devia estar. Dentro do círculo, de pedra, na hora." } }));
 licao("ultimo_suspiro", "O velório", "Ele não quer ir, e o galo demora. Cada vez que ele suspirar, segure o suspiro. Eu não velo sozinha.", "O galo cantou. Agora ele descansa, e eu também.",
   guardar({ modo: "sineiro", texto: "Quando o morto suspirar, solte o Último Suspiro perto dele.", vezes: 5, espera: 110, janela: 80, alcance: 6, quem: "§7Seu Lindolfo", peca: "minecraft:candle",
     falas: { aviso: "§eEle suspira fundo...", cedo: "§7Ele nem se mexeu. Espere o suspiro.", cedeu: "§7Ele sentou no caixão e pediu café. A Vó o deita de volta." } }));
@@ -81,20 +61,44 @@ licao("sapo_brejo", "Geraldo está com fome", "A colher grande sumiu, o brejo ar
 licao("abraco_mare", "A lanterna do fundo", "Caiu uma lanterna do outro lado, e a maré puxa quem para. Não pare.", "Pegou. E nem molhou o pavio.",
   boias({ texto: "Atravesse pelas tábuas soltas até a lanterna. Quem demora em cima afunda.", peso: 40, volta: 60, pedras: [{ d: 3, w: 0 }, { d: 5, w: 2 }, { d: 7, w: 1 }, { d: 9, w: -1 }, { d: 11, w: 0 }] }), false);
 const horta = (w: number) => ({ d: 8, w, nome: "Canteiro", bloco: "minecraft:coarse_dirt", depois: "minecraft:moss_block", apos: 1, vezes: 2 });
-licao("mare", "O verão e o inverno", "Um tanque sobra, um canteiro falta. Leve a água de um para o outro, sem pressa e sem balde.", "O inverno bebeu. Meus cogumelos mandam lembranças.",
-  mudar({ modo: "pecas", texto: "Solte a Maré no tanque do verão; depois corra a água nos canteiros secos.", alcance: 10, graus: 14, continua: true, itens: [
-    { d: 4, w: -5, nome: "Tanque", bloco: "minecraft:cauldron", depois: "minecraft:barrel" }, horta(-3), horta(0), horta(3),
-  ] }));
 licao("maldicao_silencio", "A voz no mangue", "Tem alguma coisa aí falando com a minha voz. A minha! Ache pelo ouvido e cale.", "Silêncio. Agora só sobra uma de mim, e já é muito.",
   seguir({ texto: "Ache a voz pelo som e lance a Maldição do Silêncio olhando para ela.", nome: "§5A outra Taboa", figura: "minecraft:husk", voz: ["Cadê a minha colher?", "Cuidado com o terceiro degrau!", "Minhas botas primeiro.", "Acho que está firme. Acho."], chegada: 2,
     marcos: [{ d: 9, w: 3 }, { d: 4, w: -8 }, { d: 11, w: -2 }, { d: 2, w: 9 }] }));
-licao("raizes_vivas", "A muda sem casca", "Essa muda é nova, não aguenta um cutucão. Quem vier, prenda no lugar. O druida que cuide depois, quando aparecer um.", "Criou casca de tanto susto.",
-  guardar({ modo: "porta", texto: "Não deixe os ecos chegarem à muda: acerte-os com as Raízes Vivas.", levas: [2, 3, 4], comprimento: 10, passo: 0.15, peca: "minecraft:azalea",
-    falas: { vem: "§eVêm roer a muda.", chegou: "§7Roeram uma folha. Ela brota de novo, e eles voltam." } }));
-licao("dom_vida", "O que chora na raiz", "Alguma coisa chora ali. Dê um pouco de si e traga para o círculo. A sua parte volta, eu garanto.", "Três pelos e nenhum gemido. Você serve para isso.",
-  ferido({ texto: "Cure a raposa com o Dom da Vida e leve-a até o círculo.", nome: "§6Raposa ferida", vezes: 3, alcance: 6 }));
 licao("coro_hipnotico", "O coral do brejo", "Meus sapos cantam fora do tom e eu não durmo. Reja. Um, dois, três, e é sua vez.", "Afinados! Vão desafinar amanhã, mas hoje eu durmo.",
   regencia({ texto: "Espere os três coaxarem e solte o Coro Hipnótico no quarto tempo.", vezes: 4, batida: 20, janela: 34 }));
+
+// ---------------- Casa alquímica (Silvério) ----------------
+licao("bolha", "O ovo do outro lado", "A galinha leva o ovo. As árvores pingam. Ovo frio não nasce. Você segura o que cai.", "Inteiro. Vai nascer.",
+  guardar({ modo: "peregrino", texto: "Quando o galho estalar, vá para aquele lado da galinha e solte a Bolha.", trechos: 4, espera: 90, janela: 90, alcance: 6, quem: "§eGalinha do Silvério", figura: "minecraft:chicken",
+    falas: { aviso: "§eUm galho pinga pesado à", cedo: "§7A bolha estourou antes da goteira. Espere o galho estalar.", cedeu: "§7Pingou nela. Voltou um trecho, sem pressa de perdoar." } }));
+licao("chuva_mansa", "O canteiro seco", "Fogo primeiro. Sede depois. Chuva que grita não rega.", "...Elas beberam.",
+  mudar({ modo: "pecas", texto: "Com a Chuva Mansa, apague os três fogos; depois regue os três canteiros.", alcance: 12, graus: 10, itens: [queimada(-4), queimada(0), queimada(4), canteiro(-4), canteiro(0), canteiro(4)] }));
+licao("trocar_material", "Três amostras", "Antes de mudar uma coisa, saiba de quem ela é parente. Três. Caldeirão.", "Pedra, barro, lenha. Agora você vê a família.",
+  colher({ texto: "Abaixe junto da amostra certa para pegar, e junto do caldeirão para pôr.", como: "abaixar", lugares: TRES, caldeirao: { d: 3, w: 0 }, rodadas: [
+    { pede: "Pedra que nunca viu sol.", opcoes: [{ bloco: "minecraft:cobblestone", coberta: true }, { bloco: "minecraft:cobblestone" }, { bloco: "minecraft:cobblestone" }] },
+    { pede: "Terra que ainda guarda a água.", opcoes: [{ bloco: "minecraft:mud" }, { bloco: "minecraft:coarse_dirt" }, { bloco: "minecraft:sand" }] },
+    { pede: "A lenha mais escura da mesa.", opcoes: [{ bloco: "minecraft:dark_oak_planks" }, { bloco: "minecraft:birch_planks" }, { bloco: "minecraft:oak_planks" }] },
+  ] }), false);
+licao("arma_mudada", "A têmpera", "Metal é semente dura. Pede calor, frio e susto. Nessa ordem.", "Ele lembrou. Não deixe esquecer.",
+  colher({ texto: "Arma numa mão, cajado na outra: lance junto da água certa e depois no caldeirão.", como: "lancar", lugares: TRES, caldeirao: { d: 3, w: 0 }, rodadas: [
+    { pede: "Primeiro o que queima.", opcoes: [AGUAS[0], AGUAS[1], AGUAS[2]] },
+    { pede: "Agora o que endurece de frio.", opcoes: [AGUAS[1], AGUAS[0], AGUAS[2]] },
+    { pede: "Por fim o que chama o trovão.", opcoes: [AGUAS[2], AGUAS[0], AGUAS[1]] },
+  ] }));
+licao("pele_pedra", "Vai doer menos", "Beba. Não pergunte. Era musgo, a maior parte. Braço do espantalho sobe, você vira pedra.", "Sem marca. O musgo era bom.",
+  resistir({ texto: "Fique no círculo e solte a Pele de Pedra quando o golpe for avisado.", mestre: "§2Espantalho do Silvério", golpes: 5, aviso: 70, folga: 80, raio: 1.8,
+    falas: { cedo: "§7Cedo: a pedra amolece antes do golpe.", vem: "§eO espantalho levanta o braço. Vire pedra.", passou: "§7Acertou o ar onde você devia estar. Dentro do círculo, de pedra, na hora." } }));
+
+// ---------------- Círculo druida (Aroeira) ----------------
+licao("mare", "O verão e o inverno", "O verão sobra, o inverno tem sede. Aqui ninguém carrega balde: leve a água de um ao outro.", "O inverno bebeu. A árvore sentiu dos dois lados.",
+  mudar({ modo: "pecas", texto: "Solte a Maré no tanque do verão; depois corra a água nos canteiros secos.", alcance: 10, graus: 14, continua: true, itens: [
+    { d: 4, w: -5, nome: "Tanque", bloco: "minecraft:cauldron", depois: "minecraft:barrel" }, horta(-3), horta(0), horta(3),
+  ] }));
+licao("raizes_vivas", "A muda sem casca", "Esta muda é filha da árvore velha e ainda não tem casca. Quem vier roer, segure pelo pé. Segure, não arranque.", "Criou casca. E ninguém precisou morrer por isso.",
+  guardar({ modo: "porta", texto: "Não deixe os ecos chegarem à muda: acerte-os com as Raízes Vivas.", levas: [2, 3, 4], comprimento: 10, passo: 0.15, peca: "minecraft:azalea",
+    falas: { vem: "§eVêm roer a muda.", chegou: "§7Roeram uma folha. Ela brota de novo, e eles voltam." } }));
+licao("dom_vida", "O que chora na raiz", "Alguma coisa chora perto das raízes. Dê um pouco de si e traga para o círculo. O que der, volta: a árvore garante.", "Parou de chorar. Você sabe dar sem se perder.",
+  ferido({ texto: "Cure a raposa com o Dom da Vida e leve-a até o círculo.", nome: "§6Raposa ferida", vezes: 3, alcance: 6 }));
 
 // ---------------- Coven ----------------
 licao("poco_sombra", "O centro do círculo", "Três puxam. Uma fica. Abra o seu próprio fundo e ele segura você.", "Ficou. Poucos ficam.",

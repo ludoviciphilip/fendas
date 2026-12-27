@@ -3,7 +3,7 @@
  * não perde nada além de um passo. A escolha se faz abaixando junto da peça ou soltando a magia emprestada junto dela.
  */
 import { Molde, Participante, Tentativa, diz, soma } from "../etapas";
-import { P3, SEM_LUGAR, acertou, acha, brilho, lider, meio, molde, plano, poe, ponto, quadro, tira, toca, volta } from "./comum";
+import { P3, SEM_LUGAR, acertou, acha, bloco, brilho, lider, meio, molde, plano, poe, ponto, quadro, tira, toca, volta } from "./comum";
 
 export interface Opcao {
   bloco: string;
@@ -69,7 +69,9 @@ export function colher(k: Colher): Molde {
     meta: k.rodadas.length,
     monta(t) {
       if (!acha(t, { chao: [{ d: 0, w: 0 }, ...k.lugares, k.caldeirao], ar: k.lugares.map((p) => ({ ...p, y: 2 })) })) return SEM_LUGAR;
-      if (!poe(t, [ponto(quadro(t), k.caldeirao)], "minecraft:cauldron")) return SEM_LUGAR;
+      // um caldeirão de verdade no lugar certo serve como está
+      const cal = ponto(quadro(t), k.caldeirao);
+      if (bloco(t.dim, cal)?.typeId !== "minecraft:cauldron" && !poe(t, [cal], "minecraft:cauldron")) return SEM_LUGAR;
     },
     usou(t, q) {
       if (k.como === "lancar" && t.n < k.rodadas.length) escolhe(t, q, k);
