@@ -5,7 +5,7 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 
 ## Lições das bruxas, do coven, das vilas e dos guardas
 
-Antes: `scriptevent fendas:simlicoes1` a `simlicoes5` no mundo de teste, uma de cada vez. Para provar no jogo: `/fendas:teste` > "Lições (conquistar)"; "Voltar para onde estava" devolve o personagem.
+Antes: `scriptevent fendas:simlicoes1` a `simlicoes6` no mundo de teste, uma de cada vez. Para provar no jogo: `/fendas:teste` > "Lições (conquistar)"; "Voltar para onde estava" devolve o personagem.
 
 - [ ] Em cada lugar, entende-se o que fazer só pelas falas? Cada lição leva de 2 a 10 minutos e dá para fazer sozinho?
 - [ ] A lição do sapo com a Taboa: tem graça? O sapo pula, estica a língua, engorda e cospe na hora certa? Ele fica de pé (não some)?

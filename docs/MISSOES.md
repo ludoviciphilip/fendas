@@ -91,7 +91,7 @@ Configuração e falas em `quests/moldes/licoes_casas.ts`; quem oferece, em `que
 - A vela (`preco`) nunca deixa menos de 2 corações e devolve o que levou em qualquer saída.
 - Mestre de vila não vende pergaminho com a chave ligada; o dos outros povos manda ao guarda.
 - Quatro habilidades que já vêm de baú passaram a molde `nenhum`.
-- Testes: `fendas:simlicoes1` a `simlicoes5`; no jogo, `/fendas:teste`, "Lições (conquistar)".
+- Testes: `fendas:simlicoes1` a `simlicoes6`; no jogo, `/fendas:teste`, "Lições (conquistar)".
 - Para ligar a chave: mudar `CONQUISTA.ligada` em `build/fontes.ts`, depois que lojas, baús e chefes das outras frentes estiverem conferidos no servidor.
 
 ## Arquivos de cada frente

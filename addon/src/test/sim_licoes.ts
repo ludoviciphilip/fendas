@@ -2,7 +2,7 @@
  * As lições das casas, do coven, das vilas e dos guardas (quests/moldes/licoes_casas.ts) e quem as oferece.
  * Para cada lição: errar volta, fazer certo conquista os dois que estão juntos, desistir e morrer limpam, tudo devolvido.
  * scriptevent fendas:simlicoes1 (casas Torta e do Toco), simlicoes2 (palafita), simlicoes3 (coven e Mestres),
- * simlicoes4 (guardas), simlicoes5 (as conversas, com a chave desligada e ligada) — SÓ no mundo de teste.
+ * simlicoes4 e simlicoes5 (guardas), simlicoes6 (as conversas, com a chave desligada e ligada) — SÓ no mundo de teste.
  * A magia solta é avisada ao motor como o jogo avisaria; a Maré é lançada de verdade.
  */
 import { Entity, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
@@ -375,12 +375,13 @@ const GRUPOS: [string, number, () => string[]][] = [
   ["licoes1", 20000, () => [...porDestino("casa_torta"), ...porDestino("casa_toco")]],
   ["licoes2", 20600, () => porDestino("palafita")],
   ["licoes3", 21200, () => [...porDestino("coven"), ...porDestino("vila_shadar"), ...porDestino("vila_feerico"), ...porDestino("vila_ventano")].filter((id) => RESOLVE[id])],
-  ["licoes4", 21800, () => porDestino("guarda")],
+  ["licoes4", 21800, () => porDestino("guarda").slice(0, 7)],
+  ["licoes5", 22800, () => porDestino("guarda").slice(7)],
 ];
 
 /** quem oferece: cada conversa com a chave desligada e ligada */
 async function conversas() {
-  await palco("licoes5", "herdeiro", 22400, async (T) => {
+  await palco("licoes6", "herdeiro", 22400, async (T) => {
     const { check, p, amigo, C } = T;
     const dim = world.getDimension("overworld");
     const antes = CONQUISTA.ligada;
@@ -503,7 +504,7 @@ async function conversas() {
       CONQUISTA.ligada = antes;
       ritualFingido.ligado = false;
       desistir(p);
-      log("[simlicoes5] fim", dim.id);
+      log("[simlicoes6] fim", dim.id);
     }
   });
 }
@@ -511,5 +512,5 @@ async function conversas() {
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   const g = GRUPOS.find(([nome]) => ev.id === `fendas:sim${nome}`);
   if (g) void roda(g[0], g[1], g[2](), { resolve: RESOLVE, prepara, cada: false });
-  if (ev.id === "fendas:simlicoes5") void conversas().catch((e) => log("ERRO [simlicoes5]", String(e), (e as Error).stack ?? ""));
+  if (ev.id === "fendas:simlicoes6") void conversas().catch((e) => log("ERRO [simlicoes6]", String(e), (e as Error).stack ?? ""));
 });
