@@ -65,8 +65,9 @@ async function run() {
       r.cd.delete(SAPO_ID);
       Object.assign(r, { mp: maxMp(d), st: maxSt(d), exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0 });
       const antes = r.mp;
+      const velho = meu(); // lançando de novo, o que vale é o sapo novo
       castSelected(p);
-      await ate(() => !!meu(), conjuracaoDe(SAPO_ID).tempo + 12);
+      await ate(() => !!meu() && meu() !== velho, conjuracaoDe(SAPO_ID).tempo + 12);
       return { mana: antes - r.mp, cd: (r.cd.get(SAPO_ID) ?? 0) - now() };
     };
     const engoliu = (e: Entity) => ate(() => !!sapoTeste.presos.has(e.id) && !!e.getEffect("invisibility"), 160);
@@ -165,7 +166,9 @@ async function run() {
         return x;
       };
       let x = await preparado();
+      const primeiro = meu();
       await lanca();
+      check("lançar de novo: o sapo é outro", !!meu() && meu() !== primeiro);
       check("lançar de novo: devolve o engolido", solto(x), retrato(x));
       check("lançar de novo: um sapo só", sapos().length === 1, `${sapos().length}`);
 
