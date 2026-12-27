@@ -542,3 +542,10 @@ Aprovado: "uma nuvenzinha emburrada persegue um inimigo, chove nele e, já molha
 - A chuva e o raio são partículas, não modelo. `addon/scripts/gen_nuvem.py` desenha um provisório enquanto não houver
   `art/blockbench/nuvem_estimacao.bbmodel`.
 
+## Constelação (0.15.38)
+Feitiço forte de preparação (`magia/constelacao.ts`, `fendas:simconstelacao`, `/fendas:magias ceu`). Cada lançamento curto prende uma estrela no
+ponto mirado, a até 16 blocos e na altura do peito; 8 de mana cada. De 3 a 6 estrelas, mirar de novo na primeira (com folga) e lançar fecha o
+desenho, sem custo: três ondas queimam quem está dentro, mais fortes a cada estrela. Área acima de 90 blocos quadrados divide o dano (nunca abaixo
+de 60%). As estrelas apagam 12 s depois da última e devolvem metade da mana; levar dano não apaga, morrer sim. Figuras reconhecidas dão um bônus
+pequeno e um nome na tela: a lista é surpresa, fica só no código. Maestria 5: **Cadente** (as estrelas caem nos vértices) ou **Firmamento** (quem é
+companheiro dentro do desenho recupera um pouco de mana). Descanso de 10 s depois de fechar.

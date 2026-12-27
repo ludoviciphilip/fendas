@@ -53,8 +53,13 @@ const CAMINHOS_NUVEM: Record<Via, { nome: string; desc: string }> = {
   a: { nome: "Temporal", desc: "O raio salta para outro inimigo molhado que esteja perto." },
   b: { nome: "Companhia", desc: "Dura mais e, sem inimigo, segue você e apaga o fogo que o pegar." },
 };
+/** a Constelação (magia/constelacao.ts) */
+const CAMINHOS_CONSTELA: Record<Via, { nome: string; desc: string }> = {
+  a: { nome: "Cadente", desc: "Ao fechar, as estrelas caem sobre os pontos do desenho." },
+  b: { nome: "Firmamento", desc: "Companheiros dentro do desenho recuperam um pouco de mana." },
+};
 /** magias cujos caminhos mudam o que elas fazem: o próprio módulo os lê */
-const PROPRIOS: Record<string, Record<Via, { nome: string; desc: string }>> = { sapo_brejo: CAMINHOS_SAPO, nuvem_estimacao: CAMINHOS_NUVEM };
+const PROPRIOS: Record<string, Record<Via, { nome: string; desc: string }>> = { sapo_brejo: CAMINHOS_SAPO, nuvem_estimacao: CAMINHOS_NUVEM, constelacao: CAMINHOS_CONSTELA };
 export const caminhosDe = (id: string) => (id === VEU.id ? CAMINHOS_VEU : (PROPRIOS[id] ?? CAMINHOS[temForca(id) ? "forca" : "uso"]));
 
 export const pontosDe = (d: PlayerData, id: string) => d.maestria?.[id]?.xp ?? 0;
@@ -119,14 +124,16 @@ export const sobe: { f?: (p: Player, id: string, n: number) => void } = {};
 
 export function pontosDoUso(p: Player, id: string): number {
   let soma = 0;
+  // cada estrela é um lançamento: ensina pouco, senão um desenho valeria várias magias fortes
+  const ganho = id === "constelacao" ? 1 : GANHO[forcaDe(id)];
   for (const e of enemiesNear(p.dimension, p.location, 24) as Entity[]) {
     if (!isEnemy(e) || !living(e)) continue;
     const k = `${p.id}:${id}:${e.id}`;
     const ja = ensinou.get(k) ?? 0;
     // chefe e inimigo forte ensinam o dobro e não se esgotam
-    if (forte(e)) return GANHO[forcaDe(id)] * 2;
+    if (forte(e)) return ganho * 2;
     if (soma || ja >= POR_INIMIGO) continue;
-    soma = GANHO[forcaDe(id)];
+    soma = ganho;
     ensinou.set(k, ja + soma);
   }
   if (soma || !FORA_DE_LUTA.has(id)) return soma;

@@ -3,6 +3,14 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Constelação (0.15.38; `scriptevent fendas:simconstelacao` antes)
+No mundo de teste: `/fendas:magias ceu`, em sobrevivência, com cajado na mão.
+- [ ] Prender as estrelas em sequência é gostoso, ou demora demais entre uma e outra no meio da luta?
+- [ ] Fechar o desenho mirando na primeira estrela é fácil no controle? O anel dourado avisa bem?
+- [ ] As linhas se veem sem esconder os inimigos? E de dia, na neve?
+- [ ] O som subindo a cada estrela ajuda a saber quantas já foram?
+- [ ] A força compensa a preparação? E tente desenhos diferentes: o céu reconhece alguns.
+
 ## Nuvem de Estimação (0.15.38; `scriptevent fendas:simnuvem` antes)
 No mundo de teste: `/fendas:magias ceu` (desfaz com `/fendas:magias volta`), em sobrevivência, com cajado na mão.
 O desenho ainda é provisório (caixas cinzas), se o modelo definitivo não tiver entrado.

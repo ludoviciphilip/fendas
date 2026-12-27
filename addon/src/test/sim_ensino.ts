@@ -43,10 +43,10 @@ async function run() {
   try {
     // ---- contagens ----
     const n = [magiasDe("mercador"), magiasDe("academia"), magiasDe("milagre"), magiasDe("suprema")].map((l) => l.length);
-    check("divisão 19/45/12/5 = 81", n.join("/") === "19/45/12/5", n.join("/"));
+    check("divisão 19/46/12/5 = 82", n.join("/") === "19/46/12/5", n.join("/"));
     check("as cinco supremas", [...magiasDe("suprema")].sort().join() === [...SUPREMAS].sort().join(), magiasDe("suprema").join());
     const excl = magiasDe("academia").filter(exclusiva);
-    check("11 exclusivas da Academia", excl.length === 11, excl.join());
+    check("12 exclusivas da Academia", excl.length === 12, excl.join());
 
     // ---- lojas ----
     nomesDaLoja();
@@ -144,7 +144,7 @@ async function run() {
       const id = "labareda";
       const tinha = penas(p); // o cajado entra na mão por cima de uma das pilhas
       check("sem atributo não começa nem cobra", (() => { getData(p).attr.int = 3; const r = E.comecaAula(p, s, id); getData(p).attr.int = 30; return r !== "ok" && tinha > 100 && penas(p) === tinha; })(), `${tinha}`);
-      check("o Mestre lista as 45", E.linhasDoMestre(p).length === 45, `${E.linhasDoMestre(p).length}`);
+      check("o Mestre lista as 46", E.linhasDoMestre(p).length === 46, `${E.linhasDoMestre(p).length}`);
       check("começa a aula e cobra", E.comecaAula(p, s, id) === "ok" && penas(p) === tinha - precoDaAula(id), `${tinha} -> ${penas(p)}`);
       check("a magia fica na mão só durante a aula", listada(p, id) && !getData(p).learned!.includes(id));
       const precisa = E.aulas.get(p.id)!.precisa;
