@@ -133,7 +133,7 @@ async function run() {
           passos.push(`${(b - barreiraDe(e)).toFixed(1)}@${d.toFixed(1)}`);
         }
         log("[simmagosluta] barreira, golpe a golpe (quanto tirou @ distância):", passos.join(" "));
-        check("barreira quebra com golpes e abre a janela", n >= 2 && n <= 10 && barreiraDe(e) <= 0 && Number(e.getProperty("fendas:estado")) === EST.quebra && couracaDe(e) === 0, `${n} golpes, couraça ${couracaDe(e)}`);
+        check("barreira quebra com golpes e abre a janela", n >= 2 && n <= 8 && !passos.some((x) => x.startsWith("-")) && barreiraDe(e) <= 0 && Number(e.getProperty("fendas:estado")) === EST.quebra && couracaDe(e) === 0, `${n} golpes, couraça ${couracaDe(e)}`);
         const antes = hp(), x0 = e.location.x;
         let avisou = false, andou = 0;
         for (let t = 0; t < 130; t += 2) {
