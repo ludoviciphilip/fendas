@@ -200,6 +200,23 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
   Sapo, Filtro da Mentira, Lágrima da Lua). Poção forte cobra um preço; mistura errada também dá resultado; bruxas do mundo ensinam receitas
   em troca de favores. O suporte continua com as poções do Minecraft.
 
+## Véu de Aprendiz (pedido do Luis, 27/12; versão 0.15.34)
+A primeira barreira das origens mágicas. Mago, Feiticeiro, Bruxo, Druida e Bardo já começam com ela aprendida e memorizada;
+o Paladino não. Quem já tinha um personagem dessas origens também recebe (se não houver vaga, fica só aprendida). As outras
+origens compram no Mercador de Magia por 8 penas.
+
+- Sai com cajado, varinha, selo ou instrumento, sem exigir atributo. Custa 10 de mana e dura até quebrar ou 20 segundos.
+- Segura **golpes**: 1 no começo, 2 na maestria 3 e 3 na maestria 5. Um golpe fraco também gasta um.
+- Cada golpe segurado vai até **5 de dano**; o que passar fere. Vários golpes do mesmo atacante quase juntos contam como um só.
+- A recarga de 12 segundos só começa quando o véu cai.
+- Não segura fogo no corpo, veneno, fome, afogamento nem a queda no vazio. Não reflete. Não se soma com a Barreira Arcana,
+  o Juramento da Luz nem a Bolha. O que ele segura inteiro não desfaz a magia que você está conjurando.
+- Catalisador, sobrecarga e caminho de maestria não fazem o véu segurar mais.
+- No quinto nível: **Constância** (recarga menor) ou **Fio Longo** (dura o dobro e custa menos mana).
+
+O limite de 5 existe para os três golpes somados (15) ficarem sempre abaixo da Barreira Arcana de quem tem a mesma maestria,
+mesmo com a varinha mais simples.
+
 ## Maestria (feita em 25/12, à espera de teste)
 - Cinco níveis por magia, em `addon/src/magia/maestria.ts`. Máximo com uns 170 usos de uma magia média.
 - **Luis:** "entre 140 usos e 200 parece bom, mas talvez precise de rebalanceamento no futuro porque eu estimo que esse mod será longo".
@@ -248,7 +265,7 @@ Sete conjuntos. Onde ele deu um número só, vale para o corte feminino e o masc
 - **Onde se aprende cada magia (Luis, 25/12, noite):** "seria legal deixar só alguns com o mercador e colocar outros para aprender na academia
   de magia, fica mais consistente com a lore e o world building, além de ser mais legal e incentivar a exploração". Entra JUNTO com a Academia,
   nunca antes: tirar da loja sem ter onde aprender trava o jogo. Quem já aprendeu não perde nada.
-  - **Aprovado pelo Luis** ("pode seguir com essa divisão sim, concordo com as supremas!"), sobre as 72 magias: **Mercador** 16 (exigência até 10, mais Barreira Arcana e Escudo de Fé);
+  - **Aprovado pelo Luis** ("pode seguir com essa divisão sim, concordo com as supremas!"), sobre as 72 magias: **Mercador** 16 (exigência até 10, mais Barreira Arcana e Escudo de Fé) e, desde a 0.15.34, o Véu de Aprendiz;
     **Academia** 39 feitiços e encantamentos, sendo 10 fortes só lá; **milagres** 12 com os Mestres Feéricos e, depois, na Abadia;
     **supremas** 5 fora de qualquer loja: conquista (prova da Academia, ala em ruínas, chefes).
   - Os Mestres das vilas continuam ensinando as médias da escola do povo. Pergaminhos de baú continuam, sem as supremas e sem as 10 fortes exclusivas.

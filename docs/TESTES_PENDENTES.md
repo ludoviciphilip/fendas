@@ -3,6 +3,19 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Véu de Aprendiz (0.15.34)
+Antes, no mundo de teste: `scriptevent fendas:simveu`. Para começar do zero: `/fendas:novo`; para subir a maestria:
+`/fendas:maestria veu_aprendiz 3` (ou 5).
+- [ ] Mago, Feiticeiro, Bruxo, Druida e Bardo: o Véu já vem memorizado e sai com o que está no kit? No Bardo, tocar o violino
+  e lançar o Véu não se atrapalham?
+- [ ] Em 3ª pessoa: parece um pano fino de aprendiz, mais simples que a Barreira Arcana? Dá para contar as fitas e ver
+  uma sumir a cada golpe? O estouro aparece no último?
+- [ ] Em 1ª pessoa: a mira fica livre, e o inimigo e a cor do artefato continuam à vista? As fitas passando embaixo ajudam
+  ou incomodam? De noite é forte demais?
+- [ ] Som de vidro fino e pano: suave, sem cansar?
+- [ ] Segurar até 5 de dano por golpe é pouco, muito ou certo? Os inimigos comuns passam muito disso?
+- [ ] Mana 10 e recarga de 12 segundos depois de cair: o Véu fica de pé tempo demais ou de menos?
+
 ## Iluminação da Academia de Magia (0.15.32; vale nas já construídas, de noite e com Vibrant Visuals)
 Antes, no mundo de teste: `scriptevent fendas:simacademia`.
 - [ ] De longe (do ângulo do seu print): a cúpula é a primeira coisa que se vê? O clarão e a coluna de luar aparecem a que distância, e somem de repente?
