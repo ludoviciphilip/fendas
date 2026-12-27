@@ -4,6 +4,7 @@ import { log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
 import { ABADIA_ID } from "../world/abadia";
 import { ACADEMIA_ID } from "../world/academia";
+import { CASAS } from "../world/casas_bruxa";
 import { sampleTerrain, terrenoRuim, tipoDeEstrutura } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -12,6 +13,7 @@ const REGIOES = 12;
 const ETAPAS = ["plano", "aceitável"];
 
 async function run(tipo: string, nome: string) {
+  const marca = `[sim${nome}]`;
   log(`===== SIM (${nome}) =====`);
   const dim = world.getDimension("overworld");
   const def = tipoDeEstrutura(tipo)!;
@@ -50,13 +52,18 @@ async function run(tipo: string, nome: string) {
     }
     if (bom) comBioma++;
     if (serve) regra++;
-    log(`[simabadialugar] região ${k}: ${biomas} pontos no bioma | total/geral/morro/água: ${medidas.join("; ")}`);
+    log(`${marca} região ${k}: ${biomas} pontos no bioma | total/geral/morro/água: ${medidas.join("; ")}`);
   }
-  ETAPAS.forEach((nome, n) => log(`[simabadialugar] lugar ${nome}: ${achou[n]} de ${REGIOES} regiões`));
-  log(regra >= REGIOES / 2 ? "OK  " : "FALHA", `[simabadialugar] a regra do jogo acha lugar em metade das regiões — ${regra} de ${REGIOES}, ${comBioma} com bioma`);
+  ETAPAS.forEach((nome, n) => log(`${marca} lugar ${nome}: ${achou[n]} de ${REGIOES} regiões`));
+  log(regra >= REGIOES / 2 ? "OK  " : "FALHA", `${marca} a regra do jogo acha lugar em metade das regiões — ${regra} de ${REGIOES}, ${comBioma} com bioma`);
   log(`===== SIM (${nome}) ${regra >= REGIOES / 2 ? "OK" : "FALHOU (1)"} =====`);
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  // uma casa de cada vez: cada uma nas mesmas 12 regiões
+  if (ev.id === "fendas:simcasaslugar")
+    (async () => {
+      for (const c of CASAS) await run(c.tipo, `casaslugar ${c.id}`).catch((e) => log("===== SIM (casaslugar) FALHOU", c.id, String(e)));
+    })();
   if (ev.id === "fendas:simabadialugar") run(ABADIA_ID, "abadialugar").catch((e) => log("===== SIM (abadialugar) FALHOU", String(e)));
   if (ev.id === "fendas:simacademialugar") run(ACADEMIA_ID, "academialugar").catch((e) => log("===== SIM (academialugar) FALHOU", String(e)));
 });
