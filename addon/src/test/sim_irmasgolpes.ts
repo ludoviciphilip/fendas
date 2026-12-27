@@ -211,6 +211,10 @@ async function run(parte: "golpes" | "ordens") {
         await wait(40);
         registro.length = 0;
         const [a, b, c] = chave.split(",") as Qual[];
+        if (typeof l === "string") {
+          check(`${chave}: começa`, false, l);
+          break;
+        }
         let ok = await derruba(l, a, p, dim, s);
         ok = ok && (await derruba(l, b, p, dim, s));
         const u = irma(l, c);
@@ -225,7 +229,7 @@ async function run(parte: "golpes" | "ordens") {
           check(`${chave}: o ritual acende as velas`, velas().length >= 2, String(velas().length));
           const meia = health(u.e)!.currentValue;
           if (n === 0) {
-            await derrubaVelas(p, velas);
+            await derrubaVelas(p, velas, check);
             await wait(20);
             check(`${chave}: quebrar as velas interrompe`, !l.ritual && registro.some((x) => x[0] === "ritual:quebrado") && u.abertaAte > system.currentTick);
           } else {
@@ -244,11 +248,13 @@ async function run(parte: "golpes" | "ordens") {
     }
   });
 }
-async function derrubaVelas(p: Player, velas: () => import("@minecraft/server").Entity[]) {
-  await ate(() => {
+async function derrubaVelas(p: Player, velas: () => import("@minecraft/server").Entity[], check: (n: string, ok: boolean, x?: string) => void) {
+  for (let volta = 1; volta <= 2; volta++) {
     for (const v of velas()) if (living(v)) v.applyDamage(1, { cause: "entityAttack" as any, damagingEntity: p });
-    return velas().filter(living).length === 0;
-  }, 200, 12);
+    await wait(12);
+    if (volta === 1) check("um golpe não apaga a vela", velas().filter(living).length > 0);
+  }
+  check("dois golpes apagam cada vela", velas().filter(living).length === 0, String(velas().filter(living).length));
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   if (ev.id === "fendas:simirmasgolpes") void run("golpes");

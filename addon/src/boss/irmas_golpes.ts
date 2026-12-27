@@ -22,6 +22,8 @@ export const TETO = { pocas: 3, luzes: 6, chuvas: 2, chamadas: 36 };
 export interface Irma {
   q: Qual;
   e: Entity;
+  /** vida dela, lida fora do evento de dano (dentro dele o motor mente) */
+  vida: number;
   brejo: boolean;
   caida: boolean;
   papel: Papel;
@@ -315,7 +317,7 @@ function arremesso(C: Cena, I: Irma, alvo: Player, clipe: number, cai: number, r
 }
 
 export const GOLPES: Record<string, Golpe> = {
-  bracada: corte("golpe1", 18, 2.2, -0.1, DANO.bracada, "bracada", "block.wood.break", 0.5),
+  bracada: corte("golpe1", 18, 2.36, -0.1, DANO.bracada, "bracada", "block.wood.break", 0.5),
   /** o golpe atrasado: chama o brejo por muito tempo antes de descer */
   torta: { ...corte("golpe2", 34, 3.3, 0.2, DANO.torta, "torta", "mob.witch.ambient", 0.6, 1.5, EST.magia), peso: 4 },
   caldo: {

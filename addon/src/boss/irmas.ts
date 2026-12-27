@@ -7,10 +7,10 @@
  */
 import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA } from "../build/fontes";
-import { getMarks, hurtHooks } from "../combat/combat";
+import { depoisDasBarreiras, getMarks } from "../combat/combat";
 import { addXp } from "../combat/state";
 import { saveData, worldGet, worldSet } from "../core/data";
-import { add, distXZ, fx, hashStr, health, living, log, msg, mul, now, rand, rng, showTitle, sound, up } from "../core/util";
+import { add, distXZ, fx, golpeAgora, hashStr, health, living, log, msg, mul, now, rand, rng, showTitle, sound, up } from "../core/util";
 import { premioDoChefe } from "../magia/supremas";
 import { spawnMob } from "../realm/mobs";
 import { guardasDePe, covens, meio, pontoNoMundo, type Sitio } from "../world/coven";
@@ -96,6 +96,8 @@ export const irmasTeste = {
   acaba: (L: Luta) => acaba(L, false),
   usa: (L: Luta, q: Qual, g: string, alvo: Player) => usa(L, L.irmas.find((i) => i.q === q)!, g, alvo),
   salta: (L: Luta, q: Qual, para: Vector3) => salta(L, L.irmas.find((i) => i.q === q)!, para),
+  /** o que o gancho decidiu no último golpe numa irmã, para o teste dizer por que um golpe não contou */
+  golpe: undefined as undefined | { q: Qual; motivo: string; papel: Papel; fase: string; bruto: number; dano: number; vida: number },
   /** como se o servidor tivesse reiniciado: a memória some, as entidades ficam */
   esquece: () => lutas.clear(),
   varre: () => varre(),
@@ -179,7 +181,7 @@ export function comeca(s: Sitio): string | Luta {
       for (const i of L.irmas) i.e.remove();
       return "Algo calou as pedras.";
     }
-    const I: Irma = { q, e, brejo: false, caida: false, papel: papeis[q], vez: 0, livreEm: now() + 50, ocupadaAte: 0, abertaAte: 0, veuAte: 0, intocavelAte: now() + 30, recarga: {}, herdou: [], dir: { x: 0, y: 0, z: -1 }, posto, estado: -1 };
+    const I: Irma = { q, e, vida: health(e)!.currentValue, brejo: false, caida: false, papel: papeis[q], vez: 0, livreEm: now() + 50, ocupadaAte: 0, abertaAte: 0, veuAte: 0, intocavelAte: now() + 30, recarga: {}, herdou: [], dir: { x: 0, y: 0, z: -1 }, posto, estado: -1 };
     mostra(I, EST.idle);
     vira(I, L.fogo);
     fx(dim, "fendas:smoke", up(posto, 1), { color: [0.1, 0.25, 0.12, 0.8], count: 18, radius: 0.8, size: 0.7, speed: 0.6 });
@@ -282,6 +284,7 @@ function viraBrejo(L: Luta, I: Irma) {
     if (!e) return;
     const h = health(e)!;
     h.setCurrentValue(Math.max(1, h.effectiveMax * f));
+    I.vida = h.currentValue;
     if (velha.isValid) velha.remove();
     I.e = e;
     I.estado = -1;
@@ -335,7 +338,7 @@ function cai(L: Luta, I: Irma) {
     u.papel = "final";
     // a última queima o que resta: a fase final é curta
     const h = health(u.e);
-    if (h && h.currentValue > h.effectiveMax * REGRAS.ultimaNoMaximo) h.setCurrentValue(h.effectiveMax * REGRAS.ultimaNoMaximo);
+    if (h && h.currentValue > h.effectiveMax * REGRAS.ultimaNoMaximo) h.setCurrentValue((u.vida = h.effectiveMax * REGRAS.ultimaNoMaximo));
     titulo(L, SOZINHA[u.q]);
   }
   vigia(L);
@@ -418,7 +421,7 @@ function cuidaRitual(L: Luta, I: Irma) {
     tiraSelos(L);
     L.ritual = undefined;
     const h = health(I.e)!;
-    h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * REGRAS.cura));
+    h.setCurrentValue((I.vida = Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * REGRAS.cura)));
     sound(I.e.dimension, "mob.warden.sonic_boom", L.fogo, 1.5, 0.8);
     for (const q of pontas(I, "area")) poe(I.e, "fendas:burst", q, { color: VERDE, count: 12, speed: 3, size: 0.14 });
     L.perigos = [];
@@ -639,7 +642,8 @@ function passo(L: Luta) {
   for (const I of vivas(L)) {
     if (!I.e.isValid) continue;
     const h = health(I.e)!;
-    const f = h.currentValue / h.effectiveMax;
+    I.vida = h.currentValue;
+    const f = I.vida / h.effectiveMax;
     if (I.q === "hag" && !I.brejo && f <= REGRAS.brejoEm + 0.001) viraBrejo(L, I);
     else if (I.papel === "final" && !L.ritualFeito && f <= REGRAS.ritualEm + 0.001 && !(I.q === "hag" && !I.brejo)) comecaRitual(L, I);
     else if (h.currentValue <= 1.001) {
@@ -662,24 +666,44 @@ function passo(L: Luta) {
 }
 
 // ------------------------------------------------------------------ dano nelas
-hurtHooks.push((ev) => {
+/**
+ * Roda por último, com o dano já fechado. NÃO ler a vida da entidade aqui: dentro do beforeEvents o motor já a entrega com
+ * o dano BRUTO descontado, e o piso de cada fase virava "golpe zero" (ninguém as matava). A vida é `I.vida`, lida fora do
+ * evento a cada tick e descontada aqui golpe a golpe.
+ */
+depoisDasBarreiras.push((ev) => {
+  if (!lutas.size) return;
   const alvo = ev.hurtEntity;
-  if (!lutas.size || !alvo.hasTag(TAG_IRMA)) {
-    if (ev.damageSource.damagingEntity?.hasTag(TAG_IRMA)) for (const L of lutas.values()) L.ultimoDano = now();
-    return;
-  }
+  const autor = ev.damageSource.damagingEntity;
   const causa = ev.damageSource.cause as string;
   if (causa === "override" || causa === "selfDestruct" || causa === "void") return;
+  // as velas do ritual caem em dois golpes, com a arma que for
+  if (alvo.hasTag(TAG_SELO)) {
+    const h = autor?.typeId === "minecraft:player" ? health(alvo) : undefined;
+    if (h) ev.damage = h.effectiveMax / 2 + 0.01;
+    return;
+  }
+  if (!alvo.hasTag(TAG_IRMA)) {
+    if (autor?.hasTag(TAG_IRMA)) for (const L of lutas.values()) L.ultimoDano = now();
+    return;
+  }
   for (const L of lutas.values()) {
     const I = L.irmas.find((i) => i.e.id === alvo.id);
     if (!I) continue;
     const t = now();
-    if (I.caida || t < I.intocavelAte || ev.damageSource.damagingEntity?.hasTag(TAG_IRMA)) return void (ev.cancel = true);
+    const nota = (motivo: string) =>
+      (irmasTeste.golpe = { q: I.q, motivo, papel: I.papel, fase: L.ritual ? "ritual" : I.brejo ? "brejo" : "primeira", bruto: golpeAgora.bruto, dano: ev.cancel ? 0 : ev.damage, vida: I.vida });
+    if (I.caida || t < I.intocavelAte || autor?.hasTag(TAG_IRMA)) {
+      ev.cancel = true;
+      return void nota(I.caida ? "recusado: caindo" : t < I.intocavelAte ? `recusado: intocável por mais ${I.intocavelAte - t}` : "recusado: veio de uma irmã");
+    }
     L.ultimoDano = t;
-    if (I.papel === "observa") ev.damage *= REGRAS.observando;
-    if (t < I.veuAte) ev.damage *= REGRAS.veu;
-    if (L.ritual?.selos.some(living) && I.papel === "final") ev.damage *= REGRAS.guarda;
-    else if (t < I.abertaAte) ev.damage *= 1.25;
+    const porque: string[] = [];
+    const vezes = (n: number, motivo: string) => ((ev.damage *= n), porque.push(motivo));
+    if (I.papel === "observa") vezes(REGRAS.observando, "observando");
+    if (t < I.veuAte) vezes(REGRAS.veu, "véu");
+    if (L.ritual?.selos.some(living) && I.papel === "final") vezes(REGRAS.guarda, "velas de pé");
+    else if (t < I.abertaAte) vezes(1.25, "brecha");
     // um golpe na da lanterna desfaz o véu (ou o interrompe)
     if (I.q === "triste" && (I.golpe === "veu" || L.irmas.some((o) => o.veuAte > t))) {
       for (const o of L.irmas) o.veuAte = 0;
@@ -687,17 +711,21 @@ hurtHooks.push((ev) => {
       system.run(() => {
         if (L.fim || I.caida || !I.e.isValid || I.golpe !== "veu") return;
         corta(L, I);
-        I.estado = -1;
         mostra(I, EST.cansada);
         I.abertaAte = I.ocupadaAte = I.livreEm = now() + 40;
         em(L, I, 40, () => mostra(I, EST.idle));
       });
     }
-    const h = health(alvo)!;
+    const max = health(alvo)!.effectiveMax;
     let piso = 1;
-    if (I.q === "hag" && !I.brejo) piso = h.effectiveMax * REGRAS.brejoEm;
-    else if (I.papel === "final" && !L.ritualFeito) piso = h.effectiveMax * REGRAS.ritualEm;
-    if (ev.damage > h.currentValue - piso) ev.damage = Math.max(0, h.currentValue - piso);
+    if (I.q === "hag" && !I.brejo) piso = max * REGRAS.brejoEm;
+    else if (I.papel === "final" && !L.ritualFeito) piso = max * REGRAS.ritualEm;
+    if (ev.damage > I.vida - piso) {
+      ev.damage = Math.max(0, I.vida - piso);
+      porque.push("segurado no piso da fase");
+    }
+    nota("aceito" + (porque.length ? ": " + porque.join(", ") : ""));
+    I.vida -= ev.damage;
     return;
   }
 });

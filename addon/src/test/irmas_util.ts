@@ -88,18 +88,30 @@ export function vesteFerro(p: Player) {
 export const irma = (L: Luta, q: Qual) => L.irmas.find((i) => i.q === q)!;
 export const cura = (ps: Player[]) => ps.forEach((p) => living(p) && health(p)!.resetToMaxValue());
 
-/** derruba uma irmã a golpes (a primeira forma muda antes; a última passa pelo ritual, quebrando as velas) */
+/** um golpe como o de um jogador, contado no registro: vida antes e depois, papel, fase e o que o gancho decidiu */
+export async function golpeia(L: Luta, q: Qual, p: Player, dano: number): Promise<{ antes: number; depois: number }> {
+  const I = irma(L, q);
+  const vida = () => (I.e.isValid ? health(I.e)!.currentValue : 0);
+  const antes = vida();
+  irmasTeste.golpe = undefined;
+  const aplicou = I.e.isValid && dealDamage(I.e, dano, p, "entityAttack");
+  const depois = vida();
+  const g = (irmasTeste as { golpe?: { motivo: string; bruto: number; dano: number; vida: number } }).golpe;
+  log(
+    `[golpe] ${q} vida ${antes.toFixed(2)} -> ${depois.toFixed(2)}, papel ${I.papel}, ${I.brejo ? "brejo" : "primeira forma"}${L.ritual ? ", em ritual" : ""}${I.caida ? ", caída" : ""}, pedido ${dano}, aplicou ${aplicou},`,
+    g ? `${g.motivo}; bruto ${g.bruto.toFixed(1)}, passou ${g.dano.toFixed(2)}, vida no gancho ${g.vida.toFixed(2)}` : "não chegou ao gancho das irmãs (motor ou outro gancho)",
+  );
+  return { antes, depois };
+}
+
+/** derruba uma irmã a golpes comuns, um a cada 12 ticks; as velas do ritual caem no caminho */
 export async function derruba(L: Luta, q: Qual, p: Player, dim: Palco["dim"], s: Sitio): Promise<boolean> {
   const I = irma(L, q);
-  return ate(
-    () => {
-      cura([p]);
-      if (I.caida) return true;
-      for (const v of dim.getEntities({ type: SELO, location: s.center, maxDistance: 40 })) if (living(v)) dealDamage(v, 100000, p, "magic");
-      if (I.e.isValid) dealDamage(I.e, 100000, p, "magic");
-      return I.caida;
-    },
-    900,
-    6,
-  );
+  for (let t = 0; t < 900 && !I.caida; t += 12) {
+    cura([p]);
+    for (const v of dim.getEntities({ type: SELO, location: s.center, maxDistance: 40 })) if (living(v)) dealDamage(v, 8, p, "entityAttack");
+    await golpeia(L, q, p, 60);
+    await wait(12);
+  }
+  return I.caida;
 }

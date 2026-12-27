@@ -7,7 +7,7 @@ import { CONQUISTA, porDestino } from "../build/fontes";
 import { distXZ, health, living } from "../core/util";
 import { temConquista } from "../quests/concede";
 import { countItem } from "../ui/menu";
-import { ate, cura, derruba, irma, palco, wait } from "./irmas_util";
+import { ate, cura, derruba, golpeia, irma, palco, wait } from "./irmas_util";
 
 async function run() {
   const chave = CONQUISTA.ligada;
@@ -93,7 +93,7 @@ async function run() {
       const meio = irmasTeste.comeca(s);
       if (typeof meio !== "string") {
         await wait(40);
-        await derruba(meio, "triste", p, dim, s);
+        check("uma irmã cai a golpes", await derruba(meio, "triste", p, dim, s));
         irmasTeste.esquece();
         irmasTeste.varre();
         await wait(10);
@@ -107,6 +107,16 @@ async function run() {
         check(`vitória ${volta}: começa`, typeof r !== "string", String(r));
         if (typeof r === "string") break;
         await wait(40);
+        if (volta === "1") {
+          // a vida de verdade desce, e um golpe maior que o que resta ainda derruba
+          const um = await golpeia(r, ordem[0], p, 20);
+          check("um golpe comum tira vida", um.depois < um.antes && um.depois > 0, `${um.antes.toFixed(1)} -> ${um.depois.toFixed(1)}`);
+          health(irma(r, ordem[0]).e)!.setCurrentValue(3);
+          await wait(14);
+          await golpeia(r, ordem[0], p, 40);
+          await wait(2);
+          check("golpe maior que a vida que resta derruba", irma(r, ordem[0]).caida);
+        }
         for (const qual of ordem) {
           check(`vitória ${volta}: ${qual} cai`, await derruba(r, qual, p, dim, s));
           cura(gente);

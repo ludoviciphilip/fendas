@@ -73,6 +73,9 @@ dourada ou uma Brasa das Três na mão. Paga a oferenda, o fogo fica acordado at
 Arena 31 x 31 trancada pela névoa. Sem ninguém de pé por 10 s, ou 3 min sem ninguém se ferir, elas somem e a próxima
 tentativa é com vida cheia. Depois de um reinício o que sobrou é varrido.
 
+**Dano:** o piso de cada fase (metade da vida da Carminda, o ritual, a queda) usa a vida lida fora do evento de dano: dentro
+do `beforeEvents` o motor a entrega já com o dano bruto descontado.
+
 **Saída sempre:** sozinho há no máximo um efeito na arena (anel, luz, chuva ou poça) por vez; em grupo, até 3 poças, 6
 luzes e 2 chuvas.
 
