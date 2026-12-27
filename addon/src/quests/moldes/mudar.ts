@@ -168,6 +168,8 @@ export function mudar(k: Mudar): Molde {
       else if (k.modo === "luz") usouLuz(t, q, k);
     },
     passo(t, q) {
+      // o fogo da lição nunca queima quem a faz
+      if (k.modo === "pecas" && k.itens.some((i) => i.bloco === "minecraft:campfire")) q.p.addEffect("fire_resistance", 60, { showParticles: false });
       if (!lider(t, q)) return;
       if (k.modo === "levar") passoPesos(t, k);
       else if (k.modo === "luz") {
