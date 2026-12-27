@@ -1,0 +1,135 @@
+{
+ "chests": [
+  {
+   "dx": 3,
+   "dy": 10,
+   "dz": 6
+  },
+  {
+   "dx": 0,
+   "dy": 1,
+   "dz": 6
+  }
+ ],
+ "boss": null,
+ "guards": [],
+ "entrance": {
+  "dx": 6,
+  "dy": 1,
+  "dz": -15
+ },
+ "porta": {
+  "dx": 3,
+  "dy": 5,
+  "dz": -3
+ },
+ "morador": {
+  "dx": -5,
+  "dy": 5,
+  "dz": 1
+ },
+ "loja": {
+  "dx": -2,
+  "dy": 5,
+  "dz": -4
+ },
+ "caldeirao": {
+  "dx": -2,
+  "dy": 5,
+  "dz": 1
+ },
+ "licao": {
+  "de": {
+   "dx": -4,
+   "dy": 5,
+   "dz": -1
+  },
+  "ate": {
+   "dx": 0,
+   "dy": 7,
+   "dz": 3
+  }
+ },
+ "estufa": {
+  "dx": 7,
+  "dy": 5,
+  "dz": 0
+ },
+ "plataforma": {
+  "dx": -11,
+  "dy": 5,
+  "dz": 1
+ },
+ "fumaca": [
+  {
+   "dx": -14,
+   "dy": 17,
+   "dz": -1
+  },
+  {
+   "dx": -16,
+   "dy": 18,
+   "dz": -2
+  },
+  {
+   "dx": 2,
+   "dy": 23,
+   "dz": 8
+  }
+ ],
+ "fumaca_cor": [
+  "rosa",
+  "verde",
+  "cinza"
+ ],
+ "luzes": [
+  {
+   "dx": 9,
+   "dy": 7,
+   "dz": 1,
+   "cor": "verde_agua"
+  },
+  {
+   "dx": 11,
+   "dy": 8,
+   "dz": 0,
+   "cor": "violeta"
+  },
+  {
+   "dx": 6,
+   "dy": 7,
+   "dz": 4,
+   "cor": "violeta"
+  },
+  {
+   "dx": 9,
+   "dy": 9,
+   "dz": 4,
+   "cor": "verde_agua"
+  },
+  {
+   "dx": -2,
+   "dy": 6,
+   "dz": 1,
+   "cor": "verde_agua"
+  },
+  {
+   "dx": -2,
+   "dy": 7,
+   "dz": -6,
+   "cor": "ambar"
+  },
+  {
+   "dx": -14,
+   "dy": 7,
+   "dz": -3,
+   "cor": "ambar"
+  },
+  {
+   "dx": -8,
+   "dy": 1,
+   "dz": -6,
+   "cor": "espuma"
+  }
+ ]
+}
