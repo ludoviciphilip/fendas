@@ -1379,6 +1379,103 @@ têm página própria: <a href="dissidentes.html">Dissidentes</a>.</p>
     return pages
 
 
+# --------------------------------------------------------------------------------------
+# Conquistar em vez de comprar: o "como conseguir" sai de addon/src/build/fontes.ts.
+# Só vale com a chave CONQUISTA.ligada (ou FENDAS_CONQUISTA=1, para conferir antes). Habilidade surpresa não aparece
+# nas páginas de magias e técnicas, e a montagem para se alguma vazar.
+# --------------------------------------------------------------------------------------
+def ler_fontes() -> tuple[bool, dict, dict]:
+    t = read(ADDON / "src" / "build" / "fontes.ts") or ""
+    chave = re.search(r"export const CONQUISTA = \{ ligada: (true|false) \}", t)
+    if not chave:
+        raise SystemExit("wiki: não achei a chave CONQUISTA em fontes.ts")
+    ligada = chave.group(1) == "true" or os.environ.get("FENDAS_CONQUISTA") == "1"
+    str_ = r'"((?:[^"\\]|\\.)*)"'
+    lugares = {k: n for k, n, _ in re.findall(rf"^  (\w+): \{{ nome: {str_}, pista: {str_} \}},$", t, re.M)}
+    fontes = {}
+    for ident, corpo in re.findall(r"^  (\w+): \{ (destino: .*) \},$", t, re.M):
+        campos = dict(re.findall(rf"\b(destino|tarefa|pista): {str_}", corpo))
+        campos = {k: v.replace('\\"', '"') for k, v in campos.items()}
+        preco = re.search(r"\bpreco: (\d+)", corpo)
+        fontes[ident] = dict(campos, preco=int(preco.group(1)) if preco else None,
+                             sorteio="sorteio: true" in corpo, surpresa="surpresa: true" in corpo)
+    return ligada, fontes, lugares
+
+
+def como_conquistar(f: dict, lugares: dict, cinza: bool) -> str:
+    if f["destino"] == "mercador":
+        return f'<p class="leva">Vendida pelo Mercador do Santuário: {f["preco"] + (10 if cinza else 0)} Penas.</p>'
+    sorte = " Também pode sair ao acaso em baús." if f["sorteio"] else ""
+    return spoiler("Como conseguir", f'<p><strong>{html.escape(lugares[f["destino"]])}.</strong> {html.escape(f["tarefa"])}{sorte}</p>')
+
+
+def _trocar(pages: dict, slug: str, padrao: str, novo: str, oque: str):
+    titulo, corpo = pages[slug]
+    corpo, n = re.subn(padrao, lambda _: novo, corpo, count=1, flags=re.S)
+    if n != 1:
+        raise SystemExit(f"wiki: não achei para trocar em {slug}: {oque}")
+    pages[slug] = (titulo, corpo)
+
+
+def aplicar_conquistas(pages: dict, j, fontes: dict, lugares: dict):
+    faltam = sorted(set(j.skills) ^ set(fontes))
+    if faltam:
+        raise SystemExit(f"wiki: registro e habilidades não batem: {faltam}")
+    for slug in ("magias", "tecnicas"):
+        titulo, corpo = pages[slug]
+
+        def cartao(m):
+            ident, miolo = m.group(1), m.group(2)
+            f = fontes.get(ident)
+            if not f:  # técnica própria de arma e magia de conjunto: não se aprendem
+                return m.group(0)
+            if f["surpresa"]:
+                return '<article class="card magia"><h3>Conquista a descobrir</h3><p class="leva">Procure pelo mundo.</p></article>'
+            como = como_conquistar(f, lugares, j.skills[ident]["art"])
+            if slug == "magias":
+                miolo, n = re.subn(r'<p class="leva">Onde aprender: .*?</p>', lambda _: como, miolo, flags=re.S)
+            else:
+                miolo, n = re.subn(r"\s*No Mercador: \d+ Penas\.</p>", lambda _: "</p>" + como, miolo)
+            if n != 1:
+                raise SystemExit(f"wiki: cartão sem lugar para o como conseguir: {ident}")
+            return f'<article class="card magia" data-magia="{ident}">{miolo}</article>'
+
+        pages[slug] = (titulo, re.sub(r'<article class="card magia" data-magia="(\w+)">(.*?)</article>', cartao, corpo, flags=re.S))
+
+    _trocar(pages, "magias", r'<h2 id="onde">.*?(?=<(?:div|p|nav) class="chips|<h2 id="dom-)',
+            '<h2 id="onde">Onde aprender</h2>\n<p>O Mercador do Santuário só vende o começo de cada caminho. O resto se conquista '
+            'explorando e jogando: no jogo, o Diário dá pistas. Cada cartão guarda o caminho escondido, para quem quiser olhar.</p>\n', "tabela de onde aprender")
+    _trocar(pages, "receitas", r"Mercador, mestres das vilas, masmorras, expedições e a Academia de Magia",
+            "Baús e expedições. O Mercador só vende o começo de cada caminho", "linha do pergaminho")
+    _trocar(pages, "receitas", r"Mercador, mestres das vilas, masmorras e chefes", "Conquistas pelo mundo, baús e o Mercador (só as primeiras)", "linha da Cinza")
+    _trocar(pages, "magia", r"<li><strong>Aulas:</strong>.*?</li>",
+            "<li><strong>Aulas:</strong> quem ensina pede uma prova, sem cobrar Penas, e os atributos da magia.</li>", "aulas da Academia")
+    _trocar(pages, "magia", r"<li><strong>Ala em ruínas:</strong>.*?</li>", "<li><strong>Ala em ruínas:</strong> tem guardas e baús.</li>", "ala em ruínas")
+    conferir_surpresas(pages, j, fontes, lugares)
+
+
+def conferir_surpresas(pages: dict, j, fontes: dict, lugares: dict):
+    """Para a montagem se uma surpresa vazar: nome nas páginas de habilidades, tarefa ou pista em qualquer página,
+    ou o nome junto do lugar no mesmo parágrafo, item ou linha."""
+    limpo = lambda s: html.unescape(re.sub(r"<[^>]+>", " ", s))
+    surpresas = {i: f for i, f in fontes.items() if f["surpresa"]}
+    abertas = [f for f in fontes.values() if not f["surpresa"]]
+    repetidas = {v for f in abertas for v in (f["tarefa"], f.get("pista"))}
+    nome = lambda i: re.compile(rf"(?<![\wÀ-ú]){re.escape(j.hab[i]['name'])}(?![\wÀ-ú])")
+    vazou = []
+    for slug, (_, corpo) in pages.items():
+        texto = limpo(corpo)
+        blocos = [limpo(b) for b in re.findall(r"<(?:p|li|tr)\b[^>]*>.*?</(?:p|li|tr)>", corpo, re.S)]
+        for i, f in surpresas.items():
+            if slug in ("magias", "tecnicas") and (nome(i).search(texto) or f'"{i}"' in corpo):
+                vazou.append(f"{slug}: {i} (nome)")
+            vazou += [f"{slug}: {i} (texto do registro)" for v in (f["tarefa"], f.get("pista")) if v and v not in repetidas and v in texto]
+            lugar = lugares[f["destino"]].removeprefix("Chefe: ")
+            vazou += [f"{slug}: {i} (nome e lugar: {b.strip()[:90]})" for b in blocos if nome(i).search(b) and lugar in b]
+    if vazou:
+        raise SystemExit("wiki: surpresa vazando, montagem parada:\n - " + "\n - ".join(sorted(set(vazou))))
+
+
 def build_search_index(pages: dict):
     entries = []
     for slug, (title, body) in pages.items():
@@ -1418,6 +1515,9 @@ def main():
                npc_portraits=npc_portraits, boss_renders=boss_renders, boss_lore=boss_lore)
 
     pages = build_pages(ctx)
+    ligada, fontes, lugares = ler_fontes()
+    if ligada:
+        aplicar_conquistas(pages, ctx["jogo"], fontes, lugares)
     search_entries = build_search_index(pages)
     (OUT / "search-index.json").write_text(json.dumps(search_entries, ensure_ascii=False), encoding="utf-8")
 
