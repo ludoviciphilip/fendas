@@ -1,0 +1,15 @@
+{
+  "entity": "alquimista",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.alquimista",
+  "animations": [
+    "idle",
+    "conversa",
+    "trabalha"
+  ],
+  "textures": {
+    "color": "alquimista",
+    "glow": "alquimista_glow",
+    "mer": "alquimista_mer"
+  }
+}
