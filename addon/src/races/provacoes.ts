@@ -7,6 +7,7 @@
  * os poderes registrarem antes de classes/abilities existir.
  * Teste: scriptevent fendas:simprovacoes
  */
+import { CONQUISTA } from "../build/fontes";
 import {
   CommandPermissionLevel,
   CustomCommandParamType,
@@ -1289,6 +1290,8 @@ async function assunto(p: Player, q: Quem, raca: string, mostra: Mostra, S: () =
 export const provaNaVila = (p: Player, q: QuemFala, mostra: Mostra, S: () => Sinais = () => sinais(p)): Promise<boolean> =>
   assunto(p, { tag: q.tag, nome: q.name, papel: q.role }, q.raceId, mostra, S);
 
+const verOficio = () => (CONQUISTA.ligada ? "Falar de lições" : "Ver pergaminhos");
+
 /** quem é Mestre na vila. true = seguir para os pergaminhos */
 export async function mestreDaVila(p: Player, q: QuemFala, mostra?: Mostra, S: () => Sinais = () => sinais(p)): Promise<boolean> {
   const d = getData(p);
@@ -1298,14 +1301,14 @@ export async function mestreDaVila(p: Player, q: QuemFala, mostra?: Mostra, S: (
   const E = estadoDe(p);
   if (E) {
     const def = PROVA_POR_ID(E.id)!;
-    const r = await m(`"${def.pede}"\n\n${textoDe(def.etapas[E.e], E)}`, ["Sigo nela", "Ver pergaminhos"]);
+    const r = await m(`"${def.pede}"\n\n${textoDe(def.etapas[E.e], E)}`, ["Sigo nela", verOficio()]);
     return r === 1;
   }
   const def = proxima(p);
   if (!def) return true;
   const cedo = requisitos(p, def.id);
-  if (cedo.length) return (await m(`"Ainda não. Quem chega cedo demais volta quebrado, ou não volta."\n\n§7Antes da próxima provação: ${cedo.join("; ")}.`, ["Vou me preparar", "Ver pergaminhos"])) === 1;
-  const r = await m(`"${def.pede}"`, ["Aceito a provação", "Ver pergaminhos", "§7Agora não"]);
+  if (cedo.length) return (await m(`"Ainda não. Quem chega cedo demais volta quebrado, ou não volta."\n\n§7Antes da próxima provação: ${cedo.join("; ")}.`, ["Vou me preparar", verOficio()])) === 1;
+  const r = await m(`"${def.pede}"`, ["Aceito a provação", verOficio(), "§7Agora não"]);
   if (r !== 0 || !p.isValid) return r === 1;
   const nao = iniciar(p, def.id, p.location);
   await m(nao ?? `${textoDe(def.etapas[0], estadoDe(p)!)}\n\n§7O Diário guarda o caminho, na página dos poderes do povo.`, ["Combinado"]);

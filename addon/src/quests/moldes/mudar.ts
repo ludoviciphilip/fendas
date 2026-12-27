@@ -33,7 +33,7 @@ export interface Peso {
   tapete: string;
 }
 export type Mudar =
-  | { modo: "pecas"; texto: string; itens: Item[]; ordem?: boolean; alcance: number; graus: number; leste?: boolean; comeco?: P3 }
+  | { modo: "pecas"; texto: string; itens: Item[]; ordem?: boolean; alcance: number; graus: number; leste?: boolean; comeco?: P3; continua?: boolean }
   | { modo: "levar"; texto: string; pesos: Peso[] }
   | { modo: "luz"; texto: string; espelhos: P3[]; fundo: P3 };
 
@@ -164,10 +164,17 @@ export function mudar(k: Mudar): Molde {
     comeco: k.modo === "pecas" ? k.comeco : undefined,
     monta: (t) => (k.modo === "pecas" ? montaPecas(t, k) : k.modo === "levar" ? montaPesos(t, k) : montaLuz(t, k)),
     usou(t, q) {
-      if (k.modo === "pecas") usouPecas(t, q, k);
+      if (k.modo === "pecas") {
+        if (!k.continua) usouPecas(t, q, k);
+      }
       else if (k.modo === "luz") usouLuz(t, q, k);
     },
-    passo(t, q) {
+    passo(t, q, s) {
+      // magia que corre (a Maré): enquanto durar, muda o que se olha, uma vez por segundo
+      if (k.modo === "pecas" && k.continua && sustentando(q.p) === t.missao.magia && s.agora >= (q.m.jorra ?? 0) && t.n < total(k)) {
+        q.m.jorra = s.agora + 20;
+        usouPecas(t, q, k);
+      }
       // o fogo da lição nunca queima quem a faz
       if (k.modo === "pecas" && k.itens.some((i) => i.bloco === "minecraft:campfire")) q.p.addEffect("fire_resistance", 60, { showParticles: false });
       if (!lider(t, q)) return;

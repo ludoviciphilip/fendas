@@ -22,7 +22,7 @@ import { Boneco, palco, wait } from "./sim_poderes_shadar";
 type T = Parameters<Parameters<typeof palco>[3]>[0];
 type Check = T["check"];
 
-interface Cena {
+export interface Cena {
   T: T;
   p: Player;
   t: Tentativa;
@@ -30,30 +30,30 @@ interface Cena {
   id: string;
 }
 
-const P = (c: Cena, d: number, w: number, y = 0) => meio(ponto(quadro(c.t), { d, w, y }));
-const olha = async (c: Cena, q: Vector3) => {
+export const P = (c: Cena, d: number, w: number, y = 0) => meio(ponto(quadro(c.t), { d, w, y }));
+export const olha = async (c: Cena, q: Vector3) => {
   (c.p as unknown as SimulatedPlayer).lookAtLocation(q, LookDuration.Continuous);
   await wait(4);
 };
 /** vai até o ponto (no chão do cenário) e olha */
-const vai = async (c: Cena, onde: Vector3, para?: Vector3) => {
+export const vai = async (c: Cena, onde: Vector3, para?: Vector3) => {
   c.p.teleport(onde, { keepVelocity: false });
   await wait(4);
   if (para) await olha(c, para);
 };
-const solta = async (c: Cena) => {
+export const solta = async (c: Cena) => {
   for (const f of aoSoltar) f(c.p, c.id);
   await wait(6);
 };
-const fere = async (c: Cena, e: Entity, causa = "magic") => {
+export const fere = async (c: Cena, e: Entity, causa = "magic") => {
   if (e?.isValid) dealDamage(e, 5, c.p, causa);
   await wait(1);
 };
-const ate = async (f: () => boolean, limite = 600) => {
+export const ate = async (f: () => boolean, limite = 600) => {
   for (let i = 0; i < limite && !f(); i += 4) await wait(4);
   return f();
 };
-const vivo = (c: Cena) => missaoTeste.tentativas.has(c.t);
+export const vivo = (c: Cena) => missaoTeste.tentativas.has(c.t);
 const sobras = () => world.getDimension("overworld").getEntities({ tags: ["fendas_missao"] }).length;
 const limpo = () => !missaoTeste.tentativas.size && !temporariosTeste.cenario.size && !sobras();
 
@@ -329,7 +329,7 @@ const RESOLVE: Record<string, (c: Cena) => Promise<void>> = {
   },
 };
 
-async function imita(c: Cena) {
+export async function imita(c: Cena) {
   const M = { d: 4, w: 0 };
   const bate = async (lado: string, noAr = false) => {
     const [d, w] = lado === "golpe_esquerda" ? [4, -2] : lado === "golpe_direita" ? [4, 2] : lado === "golpe_atras" ? [6, 0] : [2, 0];
@@ -360,6 +360,14 @@ async function imita(c: Cena) {
         await wait(8);
       }
       await wait(28);
+    } else if (g === "lancar") await solta(c);
+    else if (g === "tiro") {
+      // o disparo de verdade: uma flecha que acerta o boneco
+      await vai(c, P(c, 2, 0), P(c, M.d, M.w, 1));
+      const flecha = world.getDimension("overworld").spawnEntity("minecraft:arrow", P(c, 3, 0, 2));
+      if (c.t.m.mestre?.isValid) c.t.m.mestre.applyDamage(3, { damagingProjectile: flecha, damagingEntity: c.p });
+      if (flecha.isValid) flecha.remove();
+      await wait(8);
     } else await bate(g, g === "golpe_ar");
     await wait(8);
   };
@@ -406,7 +414,19 @@ function esquece(q: Player, id: string) {
   q.getComponent("minecraft:equippable")!.setEquipment(EquipmentSlot.Mainhand, undefined);
 }
 
-async function roda(nome: string, dx: number, ids: string[]) {
+export interface Roteiro {
+  resolve?: Record<string, (c: Cena) => Promise<void>>;
+  /** o que pôr na mão antes de cada lição */
+  prepara?: (q: Player, id: string) => void;
+  /** desistir e morrer em toda lição, não só na primeira de cada molde */
+  cada?: boolean;
+}
+export async function roda(nome: string, dx: number, ids: string[], R: Roteiro = {}) {
+  const resolve = R.resolve ?? RESOLVE;
+  const zera = (q: Player, id: string) => {
+    esquece(q, id);
+    R.prepara?.(q, id);
+  };
   await palco(nome, "herdeiro", dx, async (T) => {
     const { check, p, amigo, C } = T;
     const dim = world.getDimension("overworld");
@@ -420,10 +440,10 @@ async function roda(nome: string, dx: number, ids: string[]) {
     try {
       for (const id of ids) {
         const M = MISSOES.get(id)!;
-        for (const q of [p, amigo.p]) esquece(q, id);
+        for (const q of [p, amigo.p]) zera(q, id);
         T.cura();
 
-        if (!vistos.has(M.molde.id)) {
+        if (R.cada || !vistos.has(M.molde.id)) {
           vistos.add(M.molde.id);
           await comeca(T.eu, id);
           check(`${M.molde.id}: desistir limpa`, desistir(p) && limpo(), `${temporariosTeste.cenario.size} blocos, ${sobras()} bonecos`);
@@ -432,7 +452,7 @@ async function roda(nome: string, dx: number, ids: string[]) {
           await wait(20);
           check(`${M.molde.id}: morrer limpa e não dá nada`, !living(p) && limpo() && !temConquista(p, id), `${temporariosTeste.cenario.size} blocos, ${sobras()} bonecos`);
           await T.renasce(T.eu, 0, 0);
-          esquece(p, id);
+          zera(p, id);
         }
 
         const antes = health(p)!.currentValue;
@@ -445,7 +465,7 @@ async function roda(nome: string, dx: number, ids: string[]) {
         check(`${id}: o segundo entra junto`, !junto && missaoDe(amigo.p) === t, junto ?? "");
         amigo.p.teleport(meio(ponto(quadro(t), { d: -2, w: 0 })), { keepVelocity: false });
         await wait(12);
-        await RESOLVE[id]({ T, p, t, check, id });
+        await resolve[id]({ T, p, t, check, id });
         await ate(() => !missaoTeste.tentativas.has(t), 100);
         check(`${id}: conquista para os dois`, temConquista(p, id) && temConquista(amigo.p, id), `etapa ${t.n}/${t.missao.molde.etapas[0].meta}`);
         desistir(p);

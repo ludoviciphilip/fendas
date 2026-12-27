@@ -68,6 +68,8 @@ export interface Tentativa<C = any> {
   /** anotações do molde sobre a cena */
   m: Record<string, any>;
   fim: number;
+  /** povo de quem ensina (vilas) */
+  raca?: string;
 }
 
 export interface Etapa<C = any> {
@@ -303,6 +305,7 @@ export function iniciar(p: Player, id: string, o: Opcoes): string | undefined {
       n: 0,
       m: {},
       fim: system.currentTick + M.molde.dura,
+      raca: o.raca,
     };
     tentativas.add(nova);
     let nao: string | undefined;

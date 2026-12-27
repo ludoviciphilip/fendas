@@ -13,6 +13,10 @@ export interface Resistir {
   aviso: number;
   folga: number;
   raio: number;
+  /** falas no lugar das do juramento */
+  falas?: { cedo: string; vem: string; passou: string };
+  /** a cada tanto o círculo puxa para fora (força do empurrão) */
+  puxa?: number;
 }
 
 export function resistir(k: Resistir): Molde {
@@ -26,9 +30,19 @@ export function resistir(k: Resistir): Molde {
     },
     usou(t, q) {
       q.m.jurou = system.currentTick;
-      if (!t.m.golpe) diz(t, "§7Cedo: o juramento vai rachar antes do golpe.", q);
+      if (!t.m.golpe) diz(t, k.falas?.cedo ?? "§7Cedo: o juramento vai rachar antes do golpe.", q);
     },
     passo(t, q) {
+      // o puxão é leve e não fere: basta andar de volta
+      if (k.puxa && t.m.golpe && system.currentTick % 20 < 4) {
+        const c0 = meio(ponto(quadro(t), { d: 0, w: 0 }));
+        const x = q.p.location.x - c0.x || 0.1,
+          z = q.p.location.z - c0.z,
+          n = Math.hypot(x, z);
+        try {
+          q.p.applyKnockback({ x: (x / n) * k.puxa, z: (z / n) * k.puxa }, 0.05);
+        } catch {}
+      }
       if (!lider(t, q) || t.n >= k.golpes) return;
       const c = quadro(t),
         centro = meio(ponto(c, { d: 0, w: 0 })),
@@ -40,7 +54,7 @@ export function resistir(k: Resistir): Molde {
         if (agora < (t.m.em ??= agora + k.folga)) return;
         t.m.golpe = agora;
         move(t, t.m.mestre, meio(ponto(c, lados[(t.m.vez = (t.m.vez ?? 0) + 1) % lados.length])));
-        diz(t, "§eO golpe vem. Erga o juramento.");
+        diz(t, k.falas?.vem ?? "§eO golpe vem. Erga o juramento.");
         toca(t, "random.anvil_use", t.m.mestre.location, 0.6);
         return;
       }
@@ -52,7 +66,7 @@ export function resistir(k: Resistir): Molde {
       if (firme) {
         acertou(t, centro);
         soma(t);
-      } else volta(t, "§7O golpe passou. Dentro do círculo, com o juramento erguido no aviso.");
+      } else volta(t, k.falas?.passou ?? "§7O golpe passou. Dentro do círculo, com o juramento erguido no aviso.");
     },
   });
 }

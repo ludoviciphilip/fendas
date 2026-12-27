@@ -101,6 +101,8 @@ import { startConcede } from "./quests/concede";
 import { startMissoes } from "./quests/etapas";
 import "./quests/moldes/travessia";
 import "./quests/moldes/licoes";
+import "./quests/moldes/licoes_casas";
+import { startCovenLicoes } from "./world/coven_licoes";
 import { startAbadia } from "./world/abadia";
 import { startEnsinoAbadia } from "./world/abadia_ensino";
 import { startCasasBruxa } from "./world/casas_bruxa";
@@ -993,6 +995,7 @@ function start() {
   startEnsino();
   startConcede();
   startMissoes(); // depois do ensino: soma-se ao gancho das magias sem ritual
+    startCovenLicoes();
   startEnemyAi();
   startEnemySpawning();
   startAmbient();

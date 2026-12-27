@@ -1,6 +1,7 @@
 // Conversa com moradores, guardas e postos de Missões das vilas, na tela de diálogo (ui/dialogo.ts).
 // As regras das missões continuam em chains.ts; aqui se decide o que cada NPC diz e o que o jogador pode responder.
 import { Player, Vector3 } from "@minecraft/server";
+import { CONQUISTA } from "../build/fontes";
 import { getData, markDirty } from "../core/data";
 import { falaSobreMortos } from "../magia/reacao_mortos";
 import { distXZ, hashStr, log, rand } from "../core/util";
@@ -136,8 +137,10 @@ async function moradorOuGuarda(p: Player, q: QuemFala, mostra: Mostra) {
     const temas = falaCom(p, q.tag, q.raceId).slice(0, 2);
     const extra = temaDaVila(p, q);
     const n = temas.length + (extra ? 1 : 0);
-    const r = await mostra(corpo, [...temas.map((id) => FALAS[id]?.passos[chainState(p, id)!.step]?.pergunta ?? `Sobre "${CHAINS.get(id)!.title}"`), ...(extra ? [extra.botao] : []), "O que se conta por aqui?", "§7Até mais"]);
-    if (r < 0 || !p.isValid || r === n + 1) return;
+    const golpe = q.role === "guarda" && CONQUISTA.ligada && ganchos.golpe ? 1 : 0;
+    const r = await mostra(corpo, [...temas.map((id) => FALAS[id]?.passos[chainState(p, id)!.step]?.pergunta ?? `Sobre "${CHAINS.get(id)!.title}"`), ...(extra ? [extra.botao] : []), "O que se conta por aqui?", ...(golpe ? ["Me mostra um golpe"] : []), "§7Até mais"]);
+    if (r < 0 || !p.isValid || r === n + 1 + golpe) return;
+    if (golpe && r === n + 1) return ganchos.golpe!(p, q, mostra);
     if (extra && r === temas.length) {
       extra.ouviu();
       corpo = `"${extra.fala}"`;
@@ -181,12 +184,17 @@ async function postoDeMissoes(p: Player, q: QuemFala, mostra: Mostra) {
   await mostra(lembrete(p, alvo, def), ["§7Até mais"]);
 }
 
+/** o trabalho que a vila tem, para quem foi recusado por falta de confiança */
+export const trabalhoDaVila = (p: Player, q: QuemFala, mostra: Mostra) => postoDeMissoes(p, q, mostra);
+
 const falando = new Set<string>();
 /** as provações (races/provacoes.ts) entram aqui; este arquivo não as importa, para não fechar um ciclo */
 export const ganchos: {
   vila?: (p: Player, q: QuemFala, mostra: Mostra) => Promise<boolean>;
   /** true = seguir para os pergaminhos */
   mestre?: (p: Player, q: QuemFala) => Promise<boolean>;
+  /** com a chave CONQUISTA ligada o guarda mostra um golpe (world/vila_ensino.ts) */
+  golpe?: (p: Player, q: QuemFala, mostra: Mostra) => Promise<void>;
 } = {};
 
 /** quem é Mestre: a provação vem antes da loja. true = abrir a loja */

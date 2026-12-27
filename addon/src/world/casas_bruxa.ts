@@ -157,7 +157,7 @@ export function cuidaMoradora(dim: Dimension, s: Sitio, jogadores: Player[] = []
 /** o que não fica dentro de casa; companheiros, alvos de aula e testes ficam */
 export function intruso(e: Entity): boolean {
   if (e.typeId === "minecraft:player" || e.typeId.startsWith("fendas:npc")) return false;
-  if ([TAG_ALVO, TAG_PROVA, MARCA, "fendas_teste"].some((t) => e.hasTag(t))) return false;
+  if ([TAG_ALVO, TAG_PROVA, MARCA, "fendas_missao", "fendas_teste"].some((t) => e.hasTag(t))) return false;
   return e.hasTag("fendas_mob") || (e.typeId.startsWith("minecraft:") && e.matches({ families: ["monster"] }));
 }
 /** quem entrou andando volta para fora, sem morrer: chefe ou alvo de missão não some */

@@ -60,6 +60,30 @@ export function area(d0: number, d1: number, w0: number, w1: number): P3[] {
 
 /** procura perto da origem um lugar em que tudo caiba só em ar: nada do que alguém construiu é trocado */
 export function acha(t: Tentativa, e: Espaco): boolean {
+  return procura(t, e) || (!!(t.missao.config as { tablado?: boolean })?.tablado && tablado(t, e));
+}
+/** sem chão livre (brejo, casa apertada): um tablado de tábuas por cima, que sai junto com a cena */
+function tablado(t: Tentativa, e: Espaco): boolean {
+  if (!e.chao?.length) return false;
+  const todos = [...e.chao, ...(e.ar ?? [])];
+  const ds = todos.map((p) => p.d),
+    ws = todos.map((p) => p.w);
+  const piso = area(Math.min(...ds) - 1, Math.max(...ds) + 1, Math.min(...ws) - 1, Math.max(...ws) + 1);
+  const v = t.frente;
+  const f = Math.abs(v.x) > Math.abs(v.z) ? { x: Math.sign(v.x), z: 0 } : { x: 0, z: Math.sign(v.z) || 1 };
+  const s = { x: -f.z, z: f.x };
+  const o = { x: Math.floor(t.origem.x), y: Math.floor(t.origem.y + 0.1), z: Math.floor(t.origem.z) };
+  const vago = (p: Vector3) => livre(bloco(t.dim, p)) && !emCenario(t.dim, p) && !temporario(t.dim, p);
+  for (const dy of [1, 2, 3, 4, 6, 8]) {
+    const q: Quadro = { base: { x: o.x, y: o.y + dy, z: o.z }, f, s };
+    const cabe = piso.every((p) => [-1, 0, 1].every((y) => vago(ponto(q, { ...p, y })))) && todos.every((p) => vago(ponto(q, p)));
+    if (!cabe) continue;
+    t.m.q = q;
+    return poe(t, piso.map((p) => ponto(q, { ...p, y: -1 })), "minecraft:spruce_planks");
+  }
+  return false;
+}
+function procura(t: Tentativa, e: Espaco): boolean {
   const v = t.frente;
   const f0 = e.leste ? { x: 1, z: 0 } : Math.abs(v.x) > Math.abs(v.z) ? { x: Math.sign(v.x), z: 0 } : { x: 0, z: Math.sign(v.z) || 1 };
   const frentes = e.leste ? [f0] : [f0, { x: -f0.z, z: f0.x }, { x: f0.z, z: -f0.x }, { x: -f0.x, z: -f0.z }];
@@ -150,6 +174,8 @@ export interface Golpe {
   alvo: string;
   /** golpe de arma ou de mão; o resto é magia */
   fisico: boolean;
+  /** flecha ou outro projétil */
+  tiro: boolean;
   quando: number;
   /** quem golpeou estava fora do chão na hora */
   noAr?: boolean;
@@ -173,7 +199,7 @@ hurtHooks.push((ev) => {
   if (!t || !alvo.hasTag(`fendas_missao:${t.num}`)) return;
   const fila: Golpe[] = (t.m.golpes ??= []);
   const c = ev.damageSource.cause;
-  const g: Golpe = { quem: de.id, alvo: alvo.id, fisico: c === EntityDamageCause.entityAttack, quando: system.currentTick, noAr: !(de as Player).isOnGround && !(de as Player).isInWater };
+  const g: Golpe = { quem: de.id, alvo: alvo.id, fisico: c === EntityDamageCause.entityAttack, tiro: c === EntityDamageCause.projectile, quando: system.currentTick, noAr: !(de as Player).isOnGround && !(de as Player).isInWater };
   if (!fila.some((x) => x.quem === g.quem && x.alvo === g.alvo && g.quando - x.quando < 6)) fila.push(g);
 });
 
@@ -217,6 +243,8 @@ export interface Peca {
   /** a magia emprestada saiu */
   usou?: (t: Tentativa, q: Participante) => void;
   limpa?: (t: Tentativa) => void;
+  /** uma pessoa saiu: devolver o que se tirou dela */
+  sai?: (t: Tentativa, q: Participante) => void;
 }
 export const SEM_LUGAR = "Não há espaço livre aqui para montar a lição. Tente num lugar mais aberto.";
 
@@ -228,6 +256,7 @@ export function molde(k: Peca): Molde {
     dura: 20 * 60 * (k.minutos ?? 10),
     raio: 64,
     prepara: (t) => k.monta(t),
+    sai: k.sai,
     chega(t, q) {
       const c = quadro(t);
       q.p.teleport(meio(ponto(c, k.comeco ?? { d: 0, w: 0 })), { facingLocation: meio(ponto(c, k.olha ?? { d: 6, w: 0, y: 1 })) });

@@ -3,6 +3,22 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Lições das bruxas, do coven, das vilas e dos guardas
+
+Antes: `scriptevent fendas:simlicoes1` a `simlicoes6` no mundo de teste, uma de cada vez. Para provar no jogo: `/fendas:teste` > "Lições (conquistar)"; "Voltar para onde estava" devolve o personagem.
+
+- [ ] Em cada lugar, entende-se o que fazer só pelas falas? Cada lição leva de 2 a 10 minutos e dá para fazer sozinho?
+- [ ] A lição do sapo com a Taboa: tem graça? O sapo pula, estica a língua, engorda e cospe na hora certa? Ele fica de pé (não some)?
+- [ ] O corvo, o fogo-fátuo e a voz do mangue: dá para achar e acompanhar? A voz realmente não se vê?
+- [ ] As pedras que abrem os olhos e as lanternas: o aviso chega a tempo? Fica justo?
+- [ ] As amostras da Vó e as três águas: dá para distinguir no Switch 2?
+- [ ] Guardas: "Me mostra um golpe" com várias armas. Vê-se o movimento do guarda? Parece treino? Os golpes são diferentes entre si?
+- [ ] Gestos com o controle: abaixar perto de coisas, saltar, golpe de cada lado, olhar para cima.
+- [ ] No brejo e em lugar apertado: a lição aparece sobre um assoalho e tudo some no fim, sem buraco nem sobra.
+- [ ] Nas casas e nas vilas de verdade: nada construído muda, nenhum morador se machuca, a reputação não cai.
+- [ ] No coven: a voz aparece depois de vencer os cultistas, some na noite de ritual e a lição em curso acaba com aviso.
+- [ ] Com outra pessoa: quem entra junto ganha junto. Morrer ou sair no meio não deixa nada para trás.
+
 ## Lições da Academia e da Abadia (`scriptevent fendas:simmoldes1`, `simmoldes2` e `simmoldes3` antes)
 
 As aulas pagas continuam iguais; as lições novas, por enquanto, só se experimentam pelo comando de teste.

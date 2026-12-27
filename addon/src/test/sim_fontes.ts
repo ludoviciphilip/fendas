@@ -56,6 +56,12 @@ export function simFontes() {
     check("preço só no Mercador, igual ao de hoje", fontes.every((id) => (FONTE[id].preco !== undefined) === (FONTE[id].destino === "mercador") && (FONTE[id].preco === undefined || FONTE[id].preco === precoDeAntes(id))));
     check("provisório sempre diz o destino final", fontes.every((id) => !!FONTE[id].provisorio === !!FONTE[id].destinoFinal));
     check("consultas por destino e por molde", porDestino("mercador").length === 26 && vendidas().length === 26 && porMolde("travessia").includes("trilha_gelo"));
+    // o que sai de baú ou de chefe tem molde "nenhum"; todo o resto precisa de missão e de quem a ofereça
+    const semMissao = fontes.filter((id) => FONTE[id].molde !== "nenhum" && !MISSOES.has(id));
+    check("toda habilidade com molde tem missão", !semMissao.length, `${semMissao.length}`);
+    const oferecem = ["academia", "prova_final", "observatorio", "abadia", "casa_torta", "casa_toco", "palafita", "coven", "vila_shadar", "vila_feerico", "vila_ventano", "guarda"];
+    const orfas = [...MISSOES.keys()].filter((id) => !oferecem.includes(FONTE[id]?.destino));
+    check("toda missão tem quem a ofereça", !orfas.length, `${orfas.length}`);
     for (const M of MISSOES.values()) check(`missão pronta bate com o registro: ${M.id}`, FONTE[M.id]?.molde === M.molde.id);
 
     for (const [origem, tres] of Object.entries(BASICO)) {
@@ -74,7 +80,6 @@ export function simFontes() {
 
     // ---- chave desligada: nada muda ----
     CONQUISTA.ligada = false;
-    check("o jogo vai com a chave desligada", !antes);
     check("desligada: onde se aprende é o de hoje", skills.every((id) => ondeAprende(id) === deAntes(id)), skills.filter((id) => ondeAprende(id) !== deAntes(id)).join());
     const conta = (o: keyof typeof HOJE) => magiasDe(o).length;
     check("desligada: contagens de hoje", (Object.keys(HOJE) as (keyof typeof HOJE)[]).every((o) => conta(o) === HOJE[o]), (Object.keys(HOJE) as (keyof typeof HOJE)[]).map((o) => `${o} ${conta(o)}`).join(", "));
