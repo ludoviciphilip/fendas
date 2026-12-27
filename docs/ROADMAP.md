@@ -333,17 +333,18 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.29 | Iluminação da Abadia: feixes da rosácea na nave, reflexo da flor no chão e na ponte, luz fraca no sino da torre |
 | 0.15.30 | Casas de bruxa: três casas, uma moradora diferente em cada, já com iluminação própria |
 | 0.15.31 | Coven: três pedras em volta do fogo verde, já com iluminação própria (as Três Irmãs vêm com os chefes) |
-| 0.15.32 | Iluminação das outras estruturas, como na Abadia: a Academia primeiro e com mais cuidado (as demais ficaram para a 0.15.41) |
+| 0.15.32 | Iluminação das outras estruturas, como na Abadia: a Academia primeiro e com mais cuidado (as demais ficaram para a 0.15.42) |
 | 0.15.33 | Ajustes do teste do Luis: artefato em 1ª pessoa, vida inicial por origem (mágicas com 18), dourado da estufa |
 | 0.15.34 | Barreira inicial das origens mágicas, com vida entre 14 e 18 (ver "Barreira inicial") |
 | 0.15.35 | Clériga Corrompida: fases 1 e 2 mais difíceis; legendas de todos os chefes sem entregar a luta |
 | 0.15.36 | Magia Sapo do Brejo |
-| 0.15.37 | Magias Nuvem de Estimação e Constelação |
-| 0.15.38 | Casa alquímica, laboratório em ruínas e círculo druida |
-| 0.15.39 | Magias Livro Faminto, Sombra Desobediente e Sementes Travessas |
-| 0.15.40 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
-| 0.15.41 | Luz do castelo, do forte, das criptas, do acampamento e das vilas: um ou dois pontos fortes em cada |
-| 0.15.42 | Grimório, fases da lua e lugares de poder |
+| 0.15.37 | Conquistar em vez de comprar: magias, técnicas e canções vêm de missões, aulas, masmorras e chefes |
+| 0.15.38 | Magias Nuvem de Estimação e Constelação |
+| 0.15.39 | Casa alquímica, laboratório em ruínas e círculo druida |
+| 0.15.40 | Magias Livro Faminto, Sombra Desobediente e Sementes Travessas |
+| 0.15.41 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas (Três Irmãs, Reitor, Experimento) |
+| 0.15.42 | Luz do castelo, do forte, das criptas, do acampamento e das vilas: um ou dois pontos fortes em cada |
+| 0.15.43 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
 
@@ -356,10 +357,27 @@ Proposta, a equilibrar no teste:
 - Segura 1 golpe; na maestria 3, 2 golpes; na maestria 5, 3 golpes. Cada golpe segurado tem limite de dano, e o que passar fere.
 - O total sempre fica abaixo da Barreira Arcana, e as duas não se somam.
 
+## Conquistar em vez de comprar (pedido do Luis em 2026-12-27; vai na 0.15.37)
+"queria muito que as skills, magias, canções etc fossem coisas que nós conseguissêmos, ao menos as mais legais ou a maioria, explorando o
+mundo, matando bosses, como recompensas em dungeons, fazendo quests (como estudar na academia, com a bruxa, com o alquimista [...]) [...]
+não simplesmente comprando de um NPC, especialmente o mercado da fenda que é meio sem-sal."
+- **Mercador da Fenda:** só o básico de cada origem, para ninguém começar travado, além de itens, poções e ingredientes.
+- **Academia, bruxas e alquimista:** missão ou aula própria para cada magia, sem pagar penas.
+- **Resto:** baús de masmorra, chefes, lugares do mundo e as vilas. Vale também para técnicas e canções.
+- Nada sai da loja antes de existir o novo lugar; quem já aprendeu não perde nada; cada uma precisa de pista no Diário.
+
+## Vilarejos vivos e nomes dos povos (ideia do Luis em 2026-12-27; versão futura, sem número)
+- Mais variações de NPC, movimentos e rotina, e talvez vilas maiores.
+- Nomes autorais. Ele gosta de Mudapele e Forjados ("icônicos"); acha estranho os humanos serem Herdeiros; os Feéricos "são muito legais,
+  mas acho que precisam de um nome diferente"; Shadar-kai também muda. Pode rever todos. Só trocar depois de ele aprovar os nomes.
+
 ## Magias com personalidade (pedido do Luis em 2026-12-27; aprovou as seis: "Curti todas, pode fazer as seis! Começa pelo Sapo")
 "a mágia fogo-fátuos é uma das mais divertidas e criativas que usei até então kkkk, seria legal mais magias diferentes assim".
 O que ela tem: age sozinha depois de lançada, tem trajeto próprio à vista, escolhe alvos e muda conforme a situação.
 Propostas: 1 Nuvem de Estimação, 2 Sapo do Brejo, 3 Livro Faminto, 4 Sombra Desobediente, 5 Constelação, 6 Sementes Travessas.
+
+**Clériga (Luis, 2026-12-27):** o dano fica como está; ela não é para o nível 1. "precisam dar uma grindada antes, minerar fazer ao menos um
+full-iron, se preparar". **Chefes Reitor e Experimento:** aprovados. **Sapo:** desenho 2, Luz do brejo.
 
 ## Rebalanceamento das origens (depois dos escudos do Combat update 3)
 Decisão do Luis em 2026-12-27: rever todas as origens de uma vez, "definindo bem o propósito inicial de cada uma".
