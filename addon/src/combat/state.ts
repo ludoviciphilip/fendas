@@ -242,8 +242,8 @@ export function spendMp(p: Player, amount: number): boolean {
  */
 export function vidaMaxima(d: PlayerData): number {
   const c = CLASS_BY_ID.get(d.cls);
-  const vig = c ? total(d, "vig") : d.attr.vig + d.bonus.vig;
-  return Math.max(14, 2 * Math.floor(((c?.vida ?? 20) + 2 * (vig - 1)) / 2));
+  if (!c) return 20;
+  return Math.max(14, 2 * Math.floor((c.vida + 2 * (total(d, "vig") - 1)) / 2));
 }
 export const CORPOS = [14, 16, 18, 20, 22];
 export function partesDaVida(max: number): { corpo: number; niveis: number } {
@@ -300,10 +300,23 @@ function trocaDeVida(p: Player, s: { cheia: boolean; repete: boolean }) {
     const has = p.getEffect("health_boost");
     const corpoAgora = h.effectiveMax - (has ? 4 * (has.amplifier + 1) : 0);
     const mudaCorpo = corpoAgora !== corpo;
-    if (mudaCorpo) p.triggerEvent(`fendas:vida_${corpo}`);
-    // o bônus maior substitui o menor sem tirá-lo; trocando o corpo ele é posto de novo, sobre o máximo novo
+    // o bônus maior substitui o menor sem tirá-lo; trocando o corpo ele sai antes
     if (has && (mudaCorpo || !niveis || has.amplifier > niveis - 1)) p.removeEffect("health_boost");
-    if (niveis) p.addEffect("health_boost", 20000000, { amplifier: niveis - 1, showParticles: false });
+    if (mudaCorpo) p.triggerEvent(`fendas:vida_${corpo}`);
+    // o corpo novo só entra no fim do tick e apaga o bônus que já estiver no atributo: o bônus espera por ele
+    const poe = () => {
+      if (niveis && p.isValid) p.addEffect("health_boost", 20000000, { amplifier: niveis - 1, showParticles: false });
+    };
+    const espera = mudaCorpo ? 2 : 0;
+    if (espera)
+      system.runTimeout(() => {
+        try {
+          poe();
+        } catch (e) {
+          log("vida: bônus não entrou", p.name, String(e));
+        }
+      }, espera);
+    else poe();
     const acerta = () => {
       const v = p.isValid ? p.getComponent("minecraft:health") : undefined;
       if (!v || v.currentValue <= 0) return undefined;
@@ -318,15 +331,17 @@ function trocaDeVida(p: Player, s: { cheia: boolean; repete: boolean }) {
       } catch (e) {
         log("vida: não acertei", p.name, String(e));
       }
-    }, 1);
+    }, espera + 1);
     system.runTimeout(() => {
       try {
         const v = acerta();
         if (v && v.effectiveMax !== vidaMaxima(getData(p))) {
-          // o atributo guardado não acompanhou: tira o corpo, para a próxima tentativa pô-lo do zero
+          // o atributo guardado não acompanhou: tira o corpo e o bônus e tenta já do zero (três vezes no máximo)
           teimoso.set(p.id, (teimoso.get(p.id) ?? 0) + 1);
           log("vida: máximo não bateu", p.name, `${v.effectiveMax} em vez de ${max}`);
+          p.removeEffect("health_boost");
           p.triggerEvent("fendas:vida_limpa");
+          if ((teimoso.get(p.id) ?? 0) < 3) s.repete = true;
         } else teimoso.delete(p.id);
       } catch (e) {
         log("vida: não conferi", p.name, String(e));
@@ -335,7 +350,7 @@ function trocaDeVida(p: Player, s: { cheia: boolean; repete: boolean }) {
         acaba();
         if (repete && p.isValid) applyVigor(p);
       }
-    }, 3);
+    }, espera + 3);
   } catch (e) {
     log("vida: falhou a troca", p.name, String(e));
     acaba();

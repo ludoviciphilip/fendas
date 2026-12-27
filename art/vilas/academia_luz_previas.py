@@ -23,7 +23,7 @@ FEIXE = arr(gen_abadia_luz.feixe())
 JANELA = arr(gen_casas_luz.pinta(gen_casas_luz.janela))
 TEXS = {"acad_brilho": ATL[0:64, 0:64], "acad_chao": ATL[0:64, 0:64], "acad_aro": ATL[0:128, 64:192], "acad_reflexo_aro": ATL[0:128, 64:192],
         "acad_feixe": FEIXE, "casa_janela": JANELA,
-        "acad_lume": ATL[64:128, 0:64], "acad_pes": ATL[192:256, 0:64]}
+        "acad_lume": ATL[64:128, 0:64], "acad_tubo": ATL[128:192, 192:256], "acad_pes": ATL[192:256, 0:64]}
 
 m = A.mundo()
 S = 2
@@ -275,8 +275,9 @@ def quadro(olho, alvo, fov=80, larg=760, alt=430, luzes=True, forca=1.0):
             usadas += 1
             tipo, V, alfa = q["id"].split(":")[1], q["vars"], q["alfa"]
             tinta = (V.get("cr", 1), V.get("cg", 1), V.get("cb", 1))
-            if q.get("fila"):
-                alfa *= 1 - .6 * (olho[2] - em[2]) ** 2 / max(1, (olho[0] - em[0]) ** 2 + (olho[2] - em[2]) ** 2)
+            if q.get("fila") or q.get("ponta"):
+                c4 = ((olho[2] - em[2]) / np.linalg.norm(olho - em)) ** 4
+                alfa *= c4 if q.get("ponta") else 1 - .5 * c4
             if q.get("aro"):
                 k = max(.7, 1 - q["aro"] / max(1, abs(olho[2] - em[2])))
                 em = olho + (em - olho) * k
@@ -284,7 +285,7 @@ def quadro(olho, alvo, fov=80, larg=760, alt=430, luzes=True, forca=1.0):
             if q.get("linha") and q.get("frente"):
                 k = min(.5, q["frente"] / np.linalg.norm(olho - em))
                 em = em + (olho - em) * k
-                V = {**V, "rx": V["rx"] * (1 - k), "rz": V["rz"] * (1 - k)}
+                V = {n: val * (1 - k) if n in ("rx", "rz", "meio", "larg") else val for n, val in V.items()}
             elif q.get("frente"):
                 k = q["frente"] / longe
                 em = em + np.array([(olho[0] - em[0]) * k, 0, (olho[2] - em[2]) * k])
@@ -292,6 +293,11 @@ def quadro(olho, alvo, fov=80, larg=760, alt=430, luzes=True, forca=1.0):
                 soma(TEXS[tipo], em, lado, V["rx"], np.cross(f, lado) if np.cross(f, lado)[1] > 0 else -np.cross(f, lado), V["rz"], alfa, tinta)
             elif tipo == "acad_aro":
                 soma(TEXS[tipo], em, (1, 0, 0), V["rx"], (0, 1, 0), V["rz"], alfa, tinta)
+            elif tipo == "acad_tubo":
+                e = np.array([-V["dx"], V["dy"], V["dz"]], float)
+                para = olho - em
+                para -= e * (para @ e)
+                soma(TEXS[tipo], em, e, V["meio"], np.cross(para / np.linalg.norm(para), e), V["larg"], alfa, tinta)
             elif tipo == "acad_feixe":
                 e = np.array([-V["dx"], V["dy"], V["dz"]])
                 para = olho - em
