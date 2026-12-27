@@ -3,7 +3,7 @@ import { Entity, EntityDamageCause, EquipmentSlot, ItemStack, system, world } fr
 import { SKILLS, canUse, migrate, originKit } from "../build/memory";
 import { CATALYSTS, fits, potenciaDe } from "../build/scaling";
 import { abilitiesFor, castSelected, handSet } from "../classes/abilities";
-import { getRT, maxMp, maxSt, setClass } from "../combat/state";
+import { total, applyVigor, getRT, maxMp, maxSt, setClass } from "../combat/state";
 import { getData } from "../core/data";
 import { dealDamage, log, now } from "../core/util";
 import { bardoTeste, tocar } from "../magia/bardo";
@@ -39,6 +39,13 @@ async function run() {
       await T.poe(T.amigo, -12, -12);
       await wait(12);
     };
+    /** inimigo cujo golpe de N chega como N: desconta os 50% a mais do Difícil e o que o Vigor reduz */
+    const alvo = async (x: number, z: number) => {
+      const e = await T.alvo(x, z);
+      const red = Math.min(0.25, 0.01 * (total(getData(p), "vig") - 1));
+      e.setDynamicProperty("fendas:dmgmul", 1 / (1.5 * (1 - red)));
+      return e;
+    };
     /** lança a magia escolhida pelo caminho de verdade e espera a conjuração */
     const lanca = async (id: string) => {
       const d = getData(p), r = getRT(p), hs = handSet(p)!;
@@ -58,6 +65,7 @@ async function run() {
       T.cura();
       await wait(3);
       const antes = T.vida(p);
+      if (antes <= 0) check("o boneco está vivo para a medida", false);
       if (causa === EntityDamageCause.entityAttack) dealDamage(p, dano, de!, "entityAttack");
       else p.applyDamage(dano, { cause: causa });
       await wait(2);
@@ -84,7 +92,10 @@ async function run() {
         else if (it.typeId.startsWith("fendas:artefato_")) eq.setEquipment(EquipmentSlot.Offhand, it);
       }
       migrate(p);
-      await wait(5);
+      // vida de sobra para as medidas: no nível 1 um golpe de 22 mataria o boneco
+      d.bonus.vig = 14;
+      applyVigor(p);
+      await wait(20);
       return d;
     };
 
@@ -132,7 +143,7 @@ async function run() {
       d.bonus.men = 40;
       for (let n = 1; n <= MAX_NIVEL; n++) {
         await limpa();
-        const e = await T.alvo(0, 6);
+        const e = await alvo(0, 6);
         defineNivel(p, VEU.id, n);
         const golpes = golpesDoVeu(n), reserva = reservaDoVeu(n);
         const [s8, s12, s14, s22] = [await golpe(e, 8), await golpe(e, 12), await golpe(e, 14), await golpe(e, 22)];
@@ -173,7 +184,7 @@ async function run() {
       for (const cat of ["fendas:cajado_aprendiz", "fendas:varinha_aprendiz"])
         for (const via of ["a", "b"] as Via[]) {
           await limpa();
-          const e = await T.alvo(0, 6);
+          const e = await alvo(0, 6);
           mao(cat);
           for (const id of [VEU.id, ARCANA]) {
             d.learned = [...new Set([...d.learned!, id])];
@@ -208,7 +219,7 @@ async function run() {
       await limpa();
       await nasce("feiticeiro");
       {
-        const e = await T.alvo(0, 6);
+        const e = await alvo(0, 6);
         const semNada = await golpe(e, 12);
         getRT(p).overcharge = 5;
         getRT(p).overchargeDecay = now() + 400;
@@ -224,7 +235,7 @@ async function run() {
       defineNivel(p, VEU.id, 3);
       await limpa();
       {
-        const e = await T.alvo(0, 6), outro = await T.alvo(2, 6);
+        const e = await alvo(0, 6), outro = await alvo(2, 6);
         await lanca(VEU.id);
         await wait(14);
         T.cura();
@@ -244,7 +255,7 @@ async function run() {
 
       await limpa();
       {
-        const e = await T.alvo(0, 6);
+        const e = await alvo(0, 6);
         await lanca(VEU.id);
         await wait(14);
         T.cura();
@@ -260,7 +271,7 @@ async function run() {
       // ---- dano contínuo, vazio e /kill ----
       await limpa();
       {
-        const e = await T.alvo(0, 6);
+        const e = await alvo(0, 6);
         await lanca(VEU.id);
         const cheio = veuDe(p)?.restam;
         for (const causa of [EntityDamageCause.fireTick, EntityDamageCause.starve, EntityDamageCause.wither, EntityDamageCause.drowning, EntityDamageCause.magic, EntityDamageCause.void]) {
@@ -278,7 +289,7 @@ async function run() {
       // ---- não desfaz a conjuração ----
       await limpa();
       {
-        const e = await T.alvo(0, 6);
+        const e = await alvo(0, 6);
         await lanca(VEU.id);
         const d2 = getData(p);
         d2.attr.int = 40;
