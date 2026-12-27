@@ -239,12 +239,12 @@ export function efeitos(p: Player, s: Sitio, ritual: boolean, volta: number): nu
   }
   if (longe > PERTO.brasas) return n;
   const em = (r: number, y: number): Vector3 => ({ x: fogo.x + (Math.random() - 0.5) * r, y: fogo.y + y, z: fogo.z + (Math.random() - 0.5) * r });
-  // brasas do fogo: 2 vivas; no ritual, 4
-  if (volta % 2 === 0 || ritual) fxFor([p], "fendas:mote", em(3, ritual ? 2 + Math.random() * 5 : 1 + Math.random()), { color: VERDE, count: 1, speed: ritual ? 0.4 : 0.25, life: 2 }), n++;
+  // brasas do fogo: 2 vivas (no ritual sobem mais alto)
+  if (volta % 2 === 0) fxFor([p], "fendas:mote", em(3, ritual ? 2 + Math.random() * 5 : 1 + Math.random()), { color: VERDE, count: 1, speed: ritual ? 0.4 : 0.25, life: 2 }), n++;
   // névoa rasteira: larga, baixa e quase transparente, sempre além da arena (2 vivas)
   if (volta % 8 === 0) {
     const a = Math.random() * Math.PI * 2;
-    fxFor([p], "fendas:nevoa", { x: fogo.x + Math.cos(a) * 22, y: fogo.y + 0.6, z: fogo.z + Math.sin(a) * 22 }, { color: NEVOA_ROXA, count: 1, size: 3.2, radius: 5, life: 7, speed: 0.08 });
+    fxFor([p], "fendas:nevoa", { x: fogo.x + Math.cos(a) * 22, y: fogo.y + 0.6, z: fogo.z + Math.sin(a) * 22 }, { color: NEVOA_ROXA, count: 1, size: 3.2, radius: 5, life: 6, speed: 0.08 });
     n++;
   }
   if (longe > PERTO.som) return n;

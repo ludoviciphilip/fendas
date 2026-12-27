@@ -90,6 +90,8 @@ import "./test/sim_academia";
 import "./test/sim_ensino";
 import "./test/sim_abadia";
 import "./test/sim_abadia_lugar";
+import "./test/sim_coven";
+import "./test/sim_coven_lugar";
 import "./test/sim_casas";
 import { pvpGanchos } from "./combat/pvp";
 
