@@ -4,9 +4,14 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
-## Chefe do laboratório (0.15.43; `scriptevent fendas:simexperimento`, `simexpgolpes`, `simfontes` e `simfaixas` antes)
+## Chefe do laboratório (0.15.43; `scriptevent fendas:simexperimento`, `simexpgolpes`, `simlaboratorio`, `simfontes`, `simfaixas`, `simmagos` e `simraras` antes)
 Num lugar plano e livre (31 x 31): `/fendas:teste` > "Preparar para lutar", sobrevivência, depois "O Experimento".
-O visual é provisório até o modelo chegar, e a arena de verdade ainda não existe (poças e cristais são só brilhos).
+Nesse chão plano, poças, cristais e coberturas são invisíveis. No laboratório: `/fendas:irpara laboratorio` e a alavanca junto
+ao tanque.
+- [ ] Os gestos batem com o que fere (pé, mangueira, boca do tanque)? A espera antes de cada golpe dá para ler?
+- [ ] O laboratório nasce no mundo, e assenta bem na encosta? Dá para achar pelo rumor?
+- [ ] Ele sai bem do tanque quebrado? Alguma cobertura o prende?
+- [ ] Fumaça, bolhas e vapor ficam bons, sem pesar no Switch 2?
 - [ ] Dá para aprender cada golpe vendo e ouvindo? Algum parece injusto, ou dá tempo de menos?
 - [ ] Os três elementos parecem lutas diferentes?
 - [ ] Sozinho e preparado: dá para vencer depois de algumas mortes? Fica longo demais?

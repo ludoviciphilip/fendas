@@ -116,13 +116,17 @@ ou esquivar) e ela recupera 12%.
 **Prêmio, por pessoa e por vitória:** uma Brasa das Três, Penas, diamantes, esmeraldas, experiência e, na primeira vez, o que o
 registro (`build/fontes.ts`) reserva a elas.
 
-## O Experimento (0.15.43; `fendas:simexperimento`, `simexpgolpes`)
-Código: `boss/experimento.ts` (luta), `boss/experimento_golpes.ts` (golpes), `world/laboratorio_dados.ts` (marcos da arena,
-**provisórios**: trocar pelos do `_marcos.json` da estrutura), `scripts/gen_experimento.py` (entidade, material e visual
-provisório, que cede a `art/blockbench/experimento.bbmodel`; `scripts/experimento_rp.py` é opcional). A estrutura ainda não
-está ligada ao mundo: testa-se por `/fendas:teste`, em chão plano.
+## O Experimento (0.15.43; `fendas:simexperimento`, `simexpgolpes`, `simlaboratorio`)
+Código: `boss/experimento.ts` (luta), `boss/experimento_golpes.ts` (golpes), `boss/experimento_pontas.ts` (pontas, quadro do
+impacto e alcance do corpo a corpo, medidos no modelo), `world/laboratorio.ts` (a obra no mundo),
+`world/laboratorio_dados.ts` (**gerado** por `scripts/gen_laboratorio.py` do `art/vilas/laboratorio_marcos.json`),
+`scripts/gen_experimento.py` e `experimento_rp.py` (entidade). Sem a arte do laboratório o tipo de obra não é registrado.
 
-**Começo:** a alavanca da arena (no teste, o botão puxa). O tanque grande quebra e ele se ergue por 2,4 s, sem levar golpe.
+**Laboratório:** raro como o coven, em morro, floresta escura, taiga ou savana de altitude, nunca na neve; em encosta, rocha
+desce sob a base. Rumor no Diário, `/fendas:locais` e `/fendas:irpara laboratorio`. Dois baús, uma parte por pessoa.
+
+**Começo:** a alavanca perto do tanque (no teste, o botão puxa). O tanque grande quebra, ele se ergue por 2,4 s e vem andando
+até o piso, sem levar golpe no caminho. Depois de vencido, a alavanca do mundo só volta a responder em 10 min.
 Arena 31 x 31 trancada pela névoa. Sem ninguém de pé por 10 s, ou 3 min sem ninguém se ferir, a luta se desfaz e a próxima
 tentativa é na hora, com vida cheia. Depois de um reinício o que sobrou é varrido. Nenhum bloco muda.
 
@@ -159,10 +163,11 @@ Dano da tabela antes da faixa elite; com ferro completo no Difícil a conta dá 
 | Gelo | Espinhos em linha, ficam e atrasam | 1,4 s | 12 | Lado, esquivar |
 | Gelo | Casca: sofre um quarto até gastar 7% da vida | 1,5 s | | Bater até quebrar; fogo ajuda |
 | Raio | Descarga, salta entre quem está a 4 blocos (e alcança quem voa) | 1,3 s | 10 | Sair do ponto, separar, esquivar |
-| Raio | Três marcas em ritmo, uma a cada 0,8 s | 1,2 s | 7 cada | Andar no ritmo |
+| Raio | Três marcas em ritmo, uma a cada 0,8 s | 1,4 s | 7 cada | Andar no ritmo |
 | Raio | Investida | 1,0 s | 11 | Lado, esquivar |
 
-Sozinho há um só efeito no chão por vez; em grupo, até três.
+Sozinho há um só efeito no chão por vez; em grupo, até três. A pisada pega 1,4 bloco em volta do pé e as mangueiras, 2,9 a
+partir dele. Quem voa ou fica na beira, fora do piso, é alcançado pela descarga.
 
 **Prêmio, por pessoa e por vitória:** um Caco que Muda de Cor (material, ainda sem uso), Penas, diamantes, esmeraldas,
 experiência e o que o registro (`build/fontes.ts`) reserva a ele.

@@ -47,6 +47,7 @@ import { notasEstrada } from "../quests/nomades";
 import { repBar } from "../races/reputation";
 import { falta, poderesDe, trocaDeRaca } from "../races/poderes";
 import { nearbySites } from "../world/placement";
+import { LAB_ID, LAB_NOME, temArte } from "../world/laboratorio";
 import { ondeAprende, precoDaMagia } from "../magia/onde_aprende";
 import { maestriaMenu } from "./maestria";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_EXTRA, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
@@ -414,7 +415,8 @@ export function rumores(p: Player): string {
   const coven = nearbySites(p.location, { type: "coven", regions: 2 }).sort((a, b) => a.dist - b.dist)[0];
   const alquimista = nearbySites(p.location, { type: "casa_alquimica", regions: 2 })[0];
   const circulo = nearbySites(p.location, { type: "circulo_druida", regions: 2 })[0];
-  if (!near.length && !escola && !abadia && !coven && !alquimista && !circulo) return "";
+  const lab = temArte() ? nearbySites(p.location, { type: LAB_ID, regions: 2 }).sort((a, b) => a.dist - b.dist)[0] : undefined;
+  if (!near.length && !escola && !abadia && !coven && !alquimista && !circulo && !lab) return "";
   const rumo = (dx: number, dz: number) => {
     const a = (Math.atan2(dx, -dz) * 180) / Math.PI;
     const n = ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"];
@@ -432,6 +434,7 @@ export function rumores(p: Player): string {
   const ate = (s: { cx: number; cz: number; dist: number }) => `${s.dist < 200 ? "aqui perto" : `a ~${Math.round(s.dist / 100) * 100} blocos`} ao §f${rumo(s.cx - p.location.x, s.cz - p.location.z)}`;
   if (alquimista) out.push(`§7• §aCasa alquímica§7 — dizem que há fumaça colorida e uma roda d'água na mata, ${ate(alquimista)}`);
   if (circulo) out.push(`§7• §2Círculo druida§7 — dizem que uma árvore vive as quatro estações de uma vez, ${ate(circulo)}`);
+  if (lab) out.push(`§7• §3${LAB_NOME}§7 — dizem que três chaminés ainda fumegam num morro sem ninguém, ${ate(lab)}`);
   return "§6Rumores de viajantes§r\n" + out.join("\n") + "\n\n";
 }
 

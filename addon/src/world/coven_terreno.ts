@@ -85,8 +85,7 @@ export function* terreno(dim: Dimension, c: Vector3, g: number): Generator<void,
 }
 
 /** folha natural a mais de 6 blocos de qualquer tronco, e cipó sem nada ao lado, saem */
-export function* copasSoltas(dim: Dimension, c: Vector3, g: number): Generator<void, number, void> {
-  const R = PLANO + SOBRA;
+export function* copasSoltas(dim: Dimension, c: Vector3, g: number, R = PLANO + SOBRA): Generator<void, number, void> {
   const T = troncos(), F = copas();
   const chave = (p: Vector3) => `${p.x},${p.y},${p.z}`;
   const folhas = new Map<string, Vector3>();

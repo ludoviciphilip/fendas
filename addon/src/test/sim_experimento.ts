@@ -65,7 +65,8 @@ async function run() {
       q.teleport({ x: c.x, y: c.y, z: c.z - 20 });
       await wait(20);
       check("quem sai é devolvido", Math.abs(q.location.z - c.z) <= 16, (q.location.z - c.z).toFixed(1));
-      await ate(() => system.currentTick > L.intocavelAte, 80);
+      await ate(() => !L.entrando && system.currentTick > L.intocavelAte, 300);
+      check("sai do tanque e chega ao piso", !L.entrando && Math.abs(L.e.location.z - c.z) <= LABORATORIO.meio, (L.e.location.z - c.z).toFixed(1));
       // ---- trocas ----
       experimentoTeste.pausa = false;
       const vistos = [L.elemento];
@@ -191,7 +192,7 @@ async function run() {
         const r = experimentoTeste.comeca(s);
         check(`vitória com ${NOME_EL[e]}: começa`, typeof r !== "string", String(r));
         if (typeof r === "string") break;
-        await ate(() => system.currentTick > r.intocavelAte, 80);
+        await ate(() => !r.entrando && system.currentTick > r.intocavelAte, 300);
         experimentoTeste.pausa = true;
         experimentoTeste.define(r, e);
         await wait(4);
@@ -205,7 +206,7 @@ async function run() {
         }
         check(`vitória com ${NOME_EL[e]}: cai a golpes comuns`, r.caiu !== undefined, `${k} golpes, vida ${r.e.isValid ? health(r.e)!.currentValue.toFixed(1) : "-"}`);
         await wait(4);
-        check(`vitória com ${NOME_EL[e]}: para, sem levar mais golpe`, r.e.isValid && r.e.getProperty("fendas:estado") === EST.para && (await golpeia(r, p, 100)) === 0);
+        check(`vitória com ${NOME_EL[e]}: para, apagado, sem levar mais golpe`, r.e.isValid && r.e.getProperty("fendas:estado") === EST.para && r.e.getProperty("fendas:elemento") === EL.vazio && (await golpeia(r, p, 100)) === 0);
         await wait(80);
         experimentoTeste.pausa = false;
         n++;

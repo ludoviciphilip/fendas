@@ -3,7 +3,8 @@
  *  scriptevent fendas:simexpgolpes (SÓ no mundo de teste) */
 import { Player, system, world } from "@minecraft/server";
 import { Luta, experimentoTeste } from "../boss/experimento";
-import { DANO, EL, EST, GOLPES, IMPACTO, NOME_EL, REPERTORIO, Zona, registro } from "../boss/experimento_golpes";
+import { ALCANCE, DANO, EL, EST, GOLPES, IMPACTO, NOME_EL, REPERTORIO, Zona, registro } from "../boss/experimento_golpes";
+import { PONTAS } from "../boss/experimento_pontas";
 import { TETO, teto } from "../boss/irmas_golpes";
 import { getRT } from "../combat/state";
 import { health, living } from "../core/util";
@@ -25,7 +26,7 @@ function temSaida(L: Luta, z: Zona, p: Player): boolean {
 
 /** golpe -> [elemento em que se testa, distância do boneco] */
 const CASOS: [string, number, number][] = [
-  ["pisada", EL.fogo, 2], ["mangueira", EL.fogo, 3], ["jato", EL.fogo, 5], ["avanco", EL.fogo, 7], ["salto", EL.fogo, 7],
+  ["pisada", EL.fogo, 2], ["mangueira", EL.fogo, 2.5], ["jato", EL.fogo, 5], ["avanco", EL.fogo, 7], ["salto", EL.fogo, 7],
   ["lascas", EL.gelo, 6], ["espinhos", EL.gelo, 6], ["cadeia", EL.raio, 7], ["marcas", EL.raio, 6], ["investida", EL.raio, 7],
 ];
 
@@ -48,7 +49,7 @@ async function run() {
       if (typeof r === "string") return;
       const L: Luta = r;
       experimentoTeste.pausa = true;
-      await wait(60);
+      await ate(() => !L.entrando && system.currentTick > L.intocavelAte, 300);
       let esquiva = false;
       let semSaida = 0,
         zonas = 0;
@@ -103,6 +104,12 @@ async function run() {
       check("todo golpe do repertório foi medido", [...new Set(Object.values(REPERTORIO).flat())].every((g) => CASOS.some((x) => x[0] === g)));
       // faixa elite (x1,35), Difícil (x1,5) e ferro completo (x0,4): a conta que o sim não faz sozinho
       check("pela conta do Difícil, nenhum passa de 13", Object.values(DANO).every((v) => v * 1.35 * 1.5 * 0.4 <= 13), JSON.stringify(DANO));
+      // o corpo a corpo não passa do que está desenhado
+      for (const [g, longe] of [["mangueira", ALCANCE.mangueira + 0.5], ["pisada", ALCANCE.pisada + 1.3]] as const) {
+        const a = await um(g, EL.fogo, longe);
+        check(`${g}: além do corpo desenhado não acerta`, a.golpes === 0, `a ${longe.toFixed(1)}: ${a.golpes}`);
+      }
+      check("a mangueira alcança o que a ponta alcança", ALCANCE.mangueira <= 3 && ALCANCE.mangueira > PONTAS.golpe2[0], `${ALCANCE.mangueira}`);
       // sozinho, um efeito no chão por vez
       L.rastros = [];
       registro.length = 0;
@@ -120,7 +127,8 @@ async function run() {
         L.racha = el === EL.misto ? 2 : 1;
         L.recarga = {};
         registro.length = 0;
-        const fim = system.currentTick + 500;
+        // sorteio por peso, e o gelo é lento: menos de 35 s às vezes mostra só dois
+        const fim = system.currentTick + 700;
         while (system.currentTick < fim) {
           cura([p]);
           health(L.e)!.resetToMaxValue();
@@ -130,7 +138,7 @@ async function run() {
           await wait(20);
         }
         const usados = new Set(registro.filter((x) => x[0].startsWith("usa:")).map((x) => x[0].slice(4)));
-        check(`${NOME_EL[el]}: varia os golpes na luta solta, só os do estado`, usados.size >= 3 && [...usados].every((g) => REPERTORIO[el].includes(g) || g === "cadeia"), `${[...usados].join()}; na arena ${L.gente.length}, de pé ${experimentoTeste.lutas.has(s.key)}`);
+        check(`${NOME_EL[el]}: varia os golpes na luta solta, só os do estado`, usados.size >= 3 && [...usados].every((g) => REPERTORIO[el].includes(g) || g === "cadeia"), registro.filter((x) => x[0].startsWith("usa:") || x[0] === "hesita" || x[0] === "aviso:casca").map((x) => x[0].replace("usa:", "")).join());
       }
       check("partículas com teto", teto.maior <= TETO.chamadas, `${teto.maior}`);
       check("impactos dentro dos clipes do contrato", IMPACTO.golpe1 === 12 && IMPACTO.golpe2 === 17 && IMPACTO.solta === 6 && IMPACTO.area === 24 && IMPACTO.salto === 22 && EST.para === 13);
