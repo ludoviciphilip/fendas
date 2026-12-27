@@ -1,55 +1,69 @@
 # Brilho noturno
 
-O grupo joga com o **Vibrant Visuals** (VV). A correção do alpha fica para quem jogar sem ele.
-**Nada aqui foi confirmado no jogo.** O teste é `/fendas:teste` → Comparar brilho.
+O grupo joga com o **Vibrant Visuals** (VV). A 0.15.46 faz acender o que ficava apagado. **Nada dela foi confirmado no
+jogo ainda.** O teste é `/fendas:teste` → Comparar brilho. Quem aplica é `addon/scripts/brilho.py`, último passo do `build.sh`.
 
-## Como o brilho funciona no VV
+## A regra em uso (inferida, sem outra prova)
 
-Documentação:
+Com duas camadas no mesmo lugar (base `entity_alphatest` e passe `entity_emissive_alpha`), **parece** valer o MER da
+BASE. Explica as oito peças vistas em 27/12; não há documentação que diga isso, e o teste foi em manequim. Se uma peça
+tratada continuar apagada, é a regra que precisa ser revista.
 
-- O emissivo vem do mapa MER/MERS do `texture_set`: verde 0 não emite, 255 emite ao máximo; vermelho é metal,
-  azul é rugosidade. Vale para mobs, itens e partículas.
-  (Microsoft Learn, *Overview of Physically Based Rendering* e *Texture Sets Introduction*)
-- Textura sem `texture_set` usa o padrão de `pbr/global.json`; o exemplo de atores é `[0, 0, 255, 0]`: não emite.
-  (Microsoft Learn, *Light Sources*)
-- A Mojang, no `bedrock-samples`, faz as DUAS coisas nos olhos: alpha baixo na cor e verde no MERS
-  (enderman alpha 3 / verde 32; blaze 90 / 6 a 15; phantom 18 / 64; o warden usa alpha 255).
+## O que mudou na 0.15.46
 
-Hipóteses, sem fonte que confirme:
+A base ganha `texture_set` com verde só onde o passe desenha. O `brilho.py` confere isso nos arquivos gravados e para o
+build se falhar. Nenhuma cor muda.
 
-- H1: o alpha do passe `entity_emissive_alpha` não muda nada no VV. Os arquivos da Mojang não decidem.
-- H2: o passe de brilho, desenhado sobre a base e sem `texture_set`, troca o MER daqueles pixels pelo padrão
-  (verde 0) e apaga o emissivo que a base tinha. Se for verdade, criaturas, moradores e armas acesas estão hoje
-  apagadas no VV.
-
-A amostra dá MER às duas camadas (passe e base), o que serve com H2 verdadeira ou falsa.
-
-## Níveis (`addon/scripts/brilho.py`)
-
-| nível | verde do MER | alpha (sem VV) | serve a |
+| grupo | texturas | verde na base | passe e alpha |
 |---|---|---|---|
-| fraco | 40 | 182 | magia grande ou de área, que não pode esconder inimigo |
-| médio | 100 | 109 | arma na mão em 1ª pessoa, armadura, brilho em muita área, traço de magia |
-| forte | 200 | 12 | olho, cristal, runa, núcleo: poucos pixels |
+| armaduras com passe (cortes e peles) | 33 | 100 | MER igual ao da base; alpha médio (só conta sem VV) |
+| Experimento (já aprovado) | 7 | 100 | como na amostra |
+| Aroeira (`guardiao_druida`) | 1 | 40 | MER 40; alpha, cor, metal e rugosidade como eram |
+| Semente Travessa, Sombra Desobediente, vela do Reitor | 3 | 200, 100, 200 | MER igual; alpha do nível (na vela, só a chama) |
+| artefatos flutuantes, Lua no jogador, formas, vassouras | 21 | artefato e lua 100; formas 200; vassouras 200 (a da lua 100) | não mudam |
+| artes dos artefatos (`vfx/art_*` e `tiro_art_*`) | 10 | 255, o que o passe já pedia | não mudam |
 
-Os verdes são proposta: hoje o projeto usa 160 a 255, e a Mojang 5 a 64. Metal e rugosidade por material
-estão em `AMOSTRA` (cristal liso, ouro e cobre metálicos, gelo polido).
+**Voltaram ao original:** morador forjado, magia nova, Clériga, guardião de gelo, cajado erudito e magia raio. Nenhuma
+outra magia teve o brilho mexido.
 
-## Cuidados
+**Material das armaduras** (`MATERIAL_ARMADURA`): só vira metal o que é chapa, ouro, latão, bronze ou prata pela cor;
+capa, saia, cauda e fitas nunca (vem da geometria), menos na Sol Morto, que fica igual à amostra aprovada. Pano, couro,
+pedra, osso e folha ficam com o material de sempre (metal 0, rugosidade 255). Gelo e cristal ficam lisos, sem metal. O
+pixel que brilha fica com rugosidade 40.
 
-- (a) textura usada também por passe opaco: baixar o alpha abriria buracos. O script recusa.
-- (b) pixel preto: fica com alpha 255 e verde 0.
-- (c) efeito que muda com o tempo: cada quadro é tratado à parte; alpha intermediário não muda.
-- (d) `entity_alphablend` é transparência de verdade: o alpha nunca é mexido. O script recusa.
-- (e) MER: só o das peças da amostra muda. O resto fica como está.
-- (f) geradores e `bb_import.py` regravam tudo; por isso o `brilho.py` é o último passo do `build.sh`.
-- (g) alpha intermediário feito de propósito (Reitor, armas especiais, Zéfira etc.) fica como está.
+**No jogador de verdade:** a armadura é desenhada pela entidade do jogador (`fendas_armaduras.rc.json`, gerado por
+`gen_armaduras.py`): base com `Material.default` e brilho com `arm_luz`, na mesma geometria. São os mesmos PNG do
+manequim, e o `texture_set` fica ao lado do PNG, então o tratamento chega lá. Conferido no pacote gerado (33 de 33);
+o efeito no jogador só o jogo confirma.
+
+## Duvidosas (não mexidas)
+
+- **Olhos e marcas dos povos no jogador** (`corpo/*_olho*_glow`, `corpo/*_luz*`): a camada acesa é uma cabeça um fio
+  maior (0,06 px) que a opaca de baixo. Não é o mesmo lugar, e pela regra deve valer o MER dela. Se os olhos não
+  acenderem no escuro, é este o caso.
+- **Reitor com velas** (`reitor_glow_v1` a `v8`): olhos e chamas emitem (base 160); a luz quente fraca no rosto, na gola
+  e no nicho não, porque ali a base tem verde 0. A base é uma só para qualquer número de velas, então não dá para dar
+  verde a ela sem acender também com as velas apagadas.
+- **Aroeira não estava zerada:** no pacote completo a base dela já tinha verde 26 nos 17 pixels do brilho (a lista
+  antiga dizia o contrário). Foi a 40; a diferença pode ser pequena.
+- Auréolas, camadas de luz do jogador, pontas de cajado, selo e varinha e a Rainha da Lua no céu têm geometria própria,
+  sem base por baixo: não se encaixam.
+
+## Níveis
+
+| nível | verde do MER | alpha (sem VV) |
+|---|---|---|
+| médio | 100 | 109 |
+| forte | 200 | 12 |
+
+Pixel preto do passe fica com alpha 255 e verde 0. Textura usada também por passe opaco ou `entity_alphablend` não tem o
+alpha mexido (o script recusa). Alpha intermediário feito de propósito fica como está.
 
 ## Chave da comparação
 
-Cada peça aparece em A, B e C. v = como era; m = só o MER novo; n = MER novo e alpha novo (o que o build entrega).
-Clériga A=v B=n C=m. Experimento A=n B=v C=m. Forjado A=m B=v C=n. Guardião A=n B=m C=v.
-Cajado A=v B=m C=n. Armadura A=m B=n C=v. Nova A=n B=v C=m. Raio A=v B=n C=m.
+A = como era, B = nova (o que o build entrega), C = nova com verde 200, embaralhadas:
+netherite A=nova B=mais forte C=como era. Astrônomo (corte feminino) A=como era B=nova C=mais forte.
+Rainha da Lua (corte feminino) A=mais forte B=como era C=nova. Aroeira A=nova B=como era C=mais forte.
 
 ## Resultado no jogo (Luis, 27/12, Vibrant Visuals, à noite)
 
@@ -67,15 +81,11 @@ Cajado A=v B=m C=n. Armadura A=m B=n C=v. Nova A=n B=v C=m. Raio A=v B=n C=m.
   `texture_set` fica apagada mesmo com o passe em 255. É o caso das armaduras e das que não emitem em lugar nenhum.
 - Baixar o verde das magias não agradou: não aplicar às 4169 no máximo.
 
-## Estado de cada textura emissiva, antes da amostra
+## Histórico: estado antes da amostra (0.15.45)
 
-Gerado com `brilho.py --lista` sobre um addon completo. "G" é o verde médio nos pixels que o passe desenha.
-"Base" é a textura de baixo, de mesmo desenho. Ordem: os problemas primeiro. O nível é sugestão pelo nome e
-tamanho. Attachables desenhados só por controladores do jogo não aparecem.
-
-- 10 texturas: A: passe sem MER e a base não emite: apagado no VV
-- 129 texturas: A: passe sem MER, base emite
-- 4169 texturas: C: no máximo e uniforme (pode ofuscar)
+Gerado antes de qualquer correção; não descreve o pacote de hoje, e a linha da Aroeira está errada (ver acima).
+`brilho.py --lista X.md`, sobre um addon gerado, escreve o estado atual. "G" é o verde médio nos pixels que o passe
+desenha. "Base" é a textura de baixo, de mesmo desenho.
 
 | textura (sob textures/entity/) | MER do passe | MER da base | diagnóstico VV | nível | cuidados |
 |---|---|---|---|---|---|

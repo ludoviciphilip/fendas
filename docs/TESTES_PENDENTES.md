@@ -4,6 +4,17 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Brilho no escuro (0.15.46; `scriptevent fendas:simbrilho` antes)
+**Vibrant Visuals ligado**, de noite, num lugar escuro e sem luz na mão. `/fendas:teste` > Comparar brilho: quatro peças
+em A, B e C. A chave sai no botão de tirar; olhe antes de abrir.
+- [ ] Em cada peça: quais letras acendem, e qual está melhor?
+- [ ] Vestindo (`/fendas:armaduras`), em terceira pessoa: a armadura acende em você como no manequim? Vale para qualquer
+  conjunto com detalhe aceso, nos dois cortes.
+- [ ] O metal das armaduras ficou convincente? Algum pano ou couro parece metal?
+- [ ] Artefato na mão, vassouras, formas e a lua no corpo: acendem agora? Algum ofusca ou atrapalha a mira?
+- [ ] A Aroeira continua do jeito que você gosta?
+- [ ] Morador forjado e magia nova voltaram a como você preferia?
+
 ## Luz dos lugares (0.15.45; `scriptevent fendas:simluzes` e `simacademia` antes)
 Com o **Vibrant Visuals ligado**, de noite. `/fendas:irpara` com `castelo_ruinas`, `forte_bandidos`, `acampamento_bandidos`,
 `dungeon_cripta_neve`, `dungeon_cripta_afundada` e as `vila_<povo>` (vale em lugar já construído; a luz chega em uns 2 s).
