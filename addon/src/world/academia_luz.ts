@@ -8,7 +8,7 @@ import { PecaDeLuz } from "./luz";
 import { LUZ_BLOCOS, LUZ_PECAS, OBSERVATORIO, type PecaAcademia } from "./academia_luz_dados";
 
 /** peças ao mesmo tempo por jogador; cada uma tem duas partículas vivas (teto do pedido: 24) */
-export const MAX_PECAS = 11;
+export const MAX_PECAS = 12;
 /** distância no plano além da qual nada é desenhado */
 export const ALCANCE_LUZ = Math.max(...LUZ_PECAS.map((q) => q.alcance)) + 80;
 /** durante a prova do observatório os feixes de dentro enfraquecem, para não cobrir os ecos */
@@ -30,22 +30,30 @@ function noSalao(center: Vector3, loc: Vector3): boolean {
 /** as peças que um jogador em `loc` vê: a cúpula primeiro, o anel depois, e então as mais perto, até MAX_PECAS */
 export function pecasDaAcademia(center: Vector3, loc: Vector3, emProva = false): { q: PecaAcademia; peca: PecaDeLuz }[] {
   const dentro = noSalao(center, loc);
-  const vistas: { q: PecaAcademia; em: Vector3; longe: number }[] = [];
+  const vistas: { q: PecaAcademia; em: Vector3; longe: number; vez: number }[] = [];
   for (const q of LUZ_PECAS) {
     if (q.dentro && !dentro) continue;
     const em = ondeFica(center, q);
     const longe = Math.hypot(loc.x - em.x, loc.z - em.z);
     if (longe > q.alcance || (q.de && longe < q.de)) continue;
-    vistas.push({ q, em, longe });
+    // telhado: a água do outro lado fica escondida pela própria abóbada
+    if (q.lado && (loc.x - em.x) * q.lado + q.eixo! < 0) continue;
+    // a poça ao pé da lanterna, junto do jogador, passa à frente do enfeite distante
+    vistas.push({ q, em, longe, vez: q.perto && longe < q.perto ? 1.5 : q.grupo });
   }
-  vistas.sort((a, b) => a.q.grupo - b.q.grupo || a.longe - b.longe);
+  vistas.sort((a, b) => a.vez - b.vez || a.longe - b.longe);
   return vistas.slice(0, MAX_PECAS).map(({ q, em }) => {
     const vars = { ...q.vars };
     // o aro é uma chapa em pé: vira a face para quem olha e sai um pouco à frente das pedras do anel
     if (q.aro) {
       const lado = loc.z >= em.z ? 1 : -1;
       vars.dz = lado;
-      em = { x: em.x, y: em.y, z: em.z + lado * q.aro };
+      // encolhe em direção ao olho: sai à frente das pedras sem mudar de tamanho na vista
+      const olho = { x: loc.x, y: loc.y + 1.62, z: loc.z };
+      const k = Math.max(0.7, 1 - q.aro / Math.max(1, Math.abs(olho.z - em.z)));
+      em = { x: olho.x + (em.x - olho.x) * k, y: olho.y + (em.y - olho.y) * k, z: olho.z + (em.z - olho.z) * k };
+      vars.rx *= k;
+      vars.rz *= k;
     }
     const alfa = emProva && q.dentro ? q.alfa * NA_PROVA : q.alfa;
     return { q, peca: { id: q.id, em, alcance: q.alcance + 4, alfa, vars, longe: q.longe, frente: q.frente } };

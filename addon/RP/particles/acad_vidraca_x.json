@@ -27,7 +27,7 @@
     "facing_camera_mode": "emitter_transform_xz",
     "uv": {
      "texture_width": 256,
-     "texture_height": 192,
+     "texture_height": 256,
      "uv": [
       0,
       128

@@ -6,10 +6,11 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 ## Iluminação da Academia de Magia (0.15.32; vale nas já construídas, de noite e com Vibrant Visuals)
 Antes, no mundo de teste: `scriptevent fendas:simacademia`.
 - [ ] De longe (do ângulo do seu print): a cúpula é a primeira coisa que se vê? O clarão e a coluna de luar aparecem a que distância, e somem de repente?
-- [ ] Anel: o aro se desenha no céu junto das pedras, ou parece uma argola solta? Forte demais? De lado ele some (é esperado)?
-- [ ] Estufa: dourado por dentro do vidro, sem parecer bola na frente. As vidraças no chão estão deitadas e no sentido das paredes?
+- [ ] Anel: a luz parece sair das pedras partidas (falhas nos mesmos lugares), sem virar argola de neon? Andando em volta, o brilho não escorrega das pedras? De lado ele some (é esperado).
+- [ ] Estufa de longe: o volume inteiro, com o telhado de vidro, parece uma lanterna dourada? O brilho do telhado fica deitado no vidro, sem chapa solta no ar?
+- [ ] Ponte: as poças âmbar saem do pé das lanternas, macias, sem tremer.
 - [ ] Salão do observatório: os três feixes descem da cúpula para o chão (e não sobem)? Na prova, os ecos e a mira ficam livres?
-- [ ] Manchas âmbar na escada, no portão, na ponte e nas portas: discretas, sem tremer nem afundar no chão.
+- [ ] Manchas âmbar na escada, no portão e nas portas: discretas, sem tremer nem afundar no chão.
 - [ ] Ruína: o violeta só um pouco mais forte.
 - [ ] Sem piscar ao ficar parado um minuto, sem retângulo visível; de dia, discreto. Professor e alvo de aula continuam à vista.
 - [ ] Os blocos de luz novos aparecem (cúpula e anel mais claros) depois de chegar perto de uma Academia antiga.

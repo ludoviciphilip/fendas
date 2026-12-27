@@ -33,7 +33,7 @@
     "facing_camera_mode": "rotate_xyz",
     "uv": {
      "texture_width": 256,
-     "texture_height": 192,
+     "texture_height": 256,
      "uv": [
       0,
       0

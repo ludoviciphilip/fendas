@@ -84,13 +84,13 @@ def plano(u, v, rx, rz, y):
     return True
 
 
-def chao(nome_, grupo, ident, u, v, rx, rz, alto, c, alfa, alcance, folga=3, vars_=None):
+def chao(nome_, grupo, ident, u, v, rx, rz, alto, c, alfa, alcance, folga=3, vars_=None, **extra):
     """acha o lugar plano mais perto de (u, v) para o retângulo de meias medidas rx, rz"""
     perto = sorted(((du, dv) for du in range(-folga, folga + 1) for dv in range(-folga, folga + 1)), key=lambda q: (abs(q[0]) + abs(q[1]), q))
     for du, dv in perto:
         y = piso_em(u + du, v + dv, alto)
         if y is not None and plano(u + du, v + dv, rx, rz, y):
-            peca(nome_, grupo, ident, u + du, y + 1.06, v + dv, alcance, alfa, {"rx": rx, "rz": rz, **cor(c), **(vars_ or {})}, chao=True)
+            peca(nome_, grupo, ident, u + du, y + 1.06, v + dv, alcance, alfa, {"rx": rx, "rz": rz, **cor(c), **(vars_ or {})}, chao=True, **extra)
             return
     ERROS.append(f"sem piso plano para {nome_} em ({u}, {v})")
 
@@ -108,13 +108,24 @@ chao("salao_luar", 0, "acad_chao", TU, TV, 2.5, 2.5, TOPO, LUAR, .20, 24, folga=
 
 # ---------------- 2. anel flutuante ----------------
 ACU, ACY, ACV, AR = 61, P + 37, 42, 13.0
-peca("anel_aro", 1, "acad_aro", ACU, ACY + .5, ACV, 230, .22, {"rx": AR * 64 / 52, "rz": AR * 64 / 52, **cor(LUAR)}, longe=True, aro=2.6)
-chao("anel_reflexo", 2, "acad_reflexo_aro", 42, 42, 3.0, 3.0, P + 2, LUAR, .17, 48, folga=6)
+ANEL_MEIO = 19                                                    # meia largura da textura, em blocos (aro + halo)
+# (a, b) = bloco do anel visto de frente, em blocos a partir do centro, no sentido de u e de y
+ANEL_CELULAS = sorted({(u - ACU, y - ACY) for u, y, v in m.soltos
+                       if abs(v - ACV) <= 3 and AR - 2.9 <= math.hypot(u - ACU, y - ACY) <= AR + 2.4 and nome(u, y, v)})
+peca("anel_aro", 1, "acad_aro", ACU, ACY + .5, ACV, 230, .12, {"rx": ANEL_MEIO, "rz": ANEL_MEIO, **cor(LUAR)}, longe=True, aro=2.6)
+chao("anel_reflexo", 5, "acad_reflexo_aro", 42, 42, 3.0, 3.0, P + 2, LUAR, .17, 48, folga=6)
 
 # ---------------- 3. estufa ----------------
-brilho("estufa_halo", 2, 52, P + 6, 26, 10.0, OURO, .30, 190, frente=15, de=24)
+brilho("estufa_halo", 3, 52, P + 6, 26, 10.5, OURO, .42, 190, frente=15, de=24)
 for k, v in enumerate((19, 26, 33)):                             # o ouro por dentro do vidro, visto também de longe
-    brilho(f"estufa_miolo{k}", 2, 52, P + 7.4, v, 5.4, OURO, .44, 180)
+    brilho(f"estufa_miolo{k}", 4, 52, P + 10.4, v, 6.4, OURO, .32, 180)
+# mantos deitados sobre o vidro da abóbada, por todo o comprimento: um de cada lado (só o de quem olha) e o da cumeeira
+EV, ER, EY = 26, 7.9, P + 4                                       # meio do comprimento, raio do manto e eixo da abóbada
+for lado in (-1, 1):                                              # lado em x do mundo (u cresce para o outro lado)
+    s45 = math.sqrt(.5)
+    peca(f"estufa_telhado{'o' if lado < 0 else 'l'}", 3, "acad_manto", 52 - lado * ER * s45, EY + ER * s45 + .5, EV, 190, .60,
+         {"rx": 12.0, "rz": 4.6, "dx": lado * s45, "dy": s45, **cor(OURO)}, longe=True, de=22, lado=lado, eixo=round(ER * s45, 2))
+peca("estufa_cume", 3, "acad_manto_z", 52, EY + ER + .9, EV, 190, .46, {"rx": 5.4, "rz": 12.0, **cor(OURO)}, longe=True, de=22)
 for nome_, u, v, rz in (("estufa_dir", 60.5, 22, 6), ("estufa_esq0", 43, 20, 4), ("estufa_esq1", 43, 32, 4)):
     chao(nome_, 2, "acad_vidraca_z", u, v, 1.0, rz, P + 2, OURO, .62, 56, vars_={"corte": 25.6 * rz / 2})
 chao("estufa_tras", 2, "acad_vidraca_x", 52, 38.5, 6, .9, P + 2, OURO, .62, 56, vars_={"corte": 25.6 * 3})
@@ -123,14 +134,17 @@ chao("estufa_tras", 2, "acad_vidraca_x", 52, 38.5, 6, .9, P + 2, OURO, .62, 56, 
 AMBAR = (1.0, 0.69, 0.33)
 for nome_, u, v, rx, rz, alto in (
         ("escada_pe", 48, 2, 1.5, 1.5, 3), ("escada_alto", 13, 17, 1.5, 1.5, P + 1), ("portao", 13, 20, 1.8, 1.6, P + 1),
-        ("ponte_perto", -1, 18, 2.5, 1.5, P), ("ponte_longe", -8, 18, 2.5, 1.5, P), ("porta_salao", 22, 41, 1.8, 1.8, P + 2),
+        ("porta_salao", 22, 41, 1.8, 1.8, P + 2),
         ("porta_observatorio", 28, 56, 1.5, 1.5, P + 2), ("porta_biblioteca", 38, 63, 1.8, 1.3, P + 2),
         ("porta_aula", 55, 63, 1.8, 1.0, P + 2), ("porta_dormitorio", 48, 50, 1.4, 1.8, P + 2)):
-    chao(nome_, 2, "casa_janela", u, v, rx, rz, alto, AMBAR, .40, 40)
+    chao(nome_, 5, "casa_janela", u, v, rx, rz, alto, AMBAR, .40, 40)
+
+for k, u in enumerate((-9, -4, 1)):                              # as lanternas da mureta ficam em v = 16 e 20
+    chao(f"ponte_pe{k}", 5, "acad_pes", u, 18, .9, 1.5, P, AMBAR, .27, 40, folga=0, perto=18)
 
 # ---------------- 5. ala em ruínas: reforço leve ----------------
-brilho("ruina_halo", 2, 81, P + 6, 29, 7.0, ROXO, .24, 170, frente=9, de=22)
-chao("ruina_chao", 2, "acad_chao", 81, 34, 3.0, 2.0, P + 2, ROXO, .24, 40)
+brilho("ruina_halo", 5, 81, P + 6, 29, 7.0, ROXO, .24, 170, frente=9, de=22)
+chao("ruina_chao", 5, "acad_chao", 81, 34, 3.0, 2.0, P + 2, ROXO, .24, 40)
 
 # ---------------- blocos de luz novos (postos pelo script, só em ar) ----------------
 BLOCOS = []                                                       # (u, y, v, cor: 0 âmbar, 1 violeta, 2 fria)
@@ -175,6 +189,8 @@ for graus in range(0, 360, 15):
 
 for u, v in ((50, 19), (54, 19), (50, 23), (54, 23), (50, 28), (54, 28), (50, 32), (54, 32)):             # estufa: dourado junto da abóbada
     bloco(u, P + 8, v, 0, ((u, P + 7, v), (u + 1, P + 7, v)))
+for u, y, v in [(52 + k, P + 10, v) for k in (-7, 7) for v in (18, 24, 30, 35)] + [(52, P + 13, v) for v in (21, 33)]:
+    bloco(u, y, v, 0, ((u, y + 1, v),))
 for u, y, v in ((77, P + 8, 29), (85, P + 8, 29), (81, P + 11, 30)):   # ruína: três pontos, leve
     bloco(u, y, v, 1, ((u, y + 1, v), (u, y, v + 1)))
 
@@ -211,13 +227,16 @@ def conferir():
 
 
 def exportar():
+    (Path(__file__).resolve().parent / "academia_anel.json").write_text(json.dumps({"meio": ANEL_MEIO, "celulas": ANEL_CELULAS}, separators=(",", ":")) + "\n")
     blocos = [[A.U0 - u - A.CX, y, v - A.CZ, c] for u, y, v, c in BLOCOS]
     (ROOT / "addon/src/world/academia_luz_dados.ts").write_text(
         "// GERADO por art/vilas/academia_luz.py: não editar à mão.\n"
-        "/** peça de luz da Academia: ponto relativo ao centro (contínuo); grupo: 0 cúpula, 1 anel, 2 o resto (quem passa do teto sai pelo grupo e pela distância) */\n"
+        "/** peça de luz da Academia: ponto relativo ao centro (contínuo); grupo = prioridade: 0 cúpula, 1 anel, 2 vidraças no chão, 3 telhado, 4 miolo da estufa, 5 o resto */\n"
         "export interface PecaAcademia {\n"
         "  nome: string; grupo: number; id: string; x: number; y: number; z: number; alcance: number; alfa: number;\n"
         "  vars: Record<string, number>; longe?: boolean; frente?: number; de?: number; dentro?: boolean; chao?: boolean; aro?: number;\n"
+        "  /** telhado da estufa: só o lado de quem olha (x), a `eixo` blocos do eixo; `perto`: passa na frente quando o jogador está junto */\n"
+        "  lado?: number; eixo?: number; perto?: number;\n"
         "}\n"
         f"export const OBSERVATORIO = {json.dumps(dict(zip(('x', 'z'), mundo_xz(TU, TV)), y=TOPO + 1, raio=A.TR + 1))};\n"
         f"export const LUZ_PECAS: PecaAcademia[] = {json.dumps(PECAS, ensure_ascii=False, separators=(',', ':'))};\n"

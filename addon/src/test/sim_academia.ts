@@ -151,10 +151,12 @@ async function run() {
       check("no máximo 24 partículas vivas da luz por jogador", maior <= 24 && maior > 0, `${maior} em ${onde}`);
       const nomes = (loc: Vector3) => pecasDaAcademia(c, loc).map((q) => q.q.nome);
       const longe = nomes({ x: base.x, y: base.y + 60, z: base.z - 150 });
-      check("de longe: cúpula, anel e estufa", ["cupula_halo", "cupula_coluna", "anel_aro", "estufa_halo"].every((n) => longe.includes(n)), longe.join(","));
+      check("de longe: cúpula, anel e estufa", ["cupula_halo", "cupula_coluna", "anel_aro", "estufa_halo", "estufa_cume"].every((n) => longe.includes(n)), longe.join(","));
       const salao = pontoNoMundo(c, ACADEMIA.centroObservatorio);
       const dentro = nomes({ x: salao.x + 2, y: salao.y, z: salao.z });
       check("no observatório: três feixes e o luar no chão", ["salao_feixe0", "salao_feixe1", "salao_feixe2", "salao_luar"].every((n) => dentro.includes(n)), dentro.join(","));
+      const ponte = nomes(ondeFica(c, LUZ_PECAS.find((q) => q.nome === "ponte_pe1")!));
+      check("na ponte: as três poças ao pé das lanternas", ["ponte_pe0", "ponte_pe1", "ponte_pe2"].every((n) => ponte.includes(n)), ponte.join(","));
       check("nada quando longe", !pecasDaAcademia(c, { x: c.x + 400, y: c.y + 20, z: c.z }).length);
     };
 

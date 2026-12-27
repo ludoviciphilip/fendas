@@ -1,18 +1,21 @@
 #!/usr/bin/python3
 """Iluminação da Academia (world/academia_luz.ts): textura e as partículas. Roda no build.sh.
 
-Textura 256x192, toda branca (a cor vem de cada peça): halo 64x64, aro 128x128, vidraças em pé (32x128) e deitadas
-(128x32). Tudo some antes da borda. Os feixes reaproveitam a textura da Abadia (gen_abadia_luz.py).
+Textura 256x256, toda branca (a cor vem de cada peça): halo 64x64, aro 128x128 (tirado dos blocos do anel), vidraças
+em pé (32x128) e deitadas (128x32), manto do telhado nos dois sentidos e as poças ao pé das lanternas. Tudo some antes da borda. Os feixes reaproveitam a textura da Abadia (gen_abadia_luz.py).
 As partículas de longe (brilho, aro, feixe) nascem nos olhos de quem vê, com deslocamento, como o sino da Abadia."""
 import json
 import math
+from pathlib import Path
 
 from PIL import Image, ImageFilter
 
 from gen_abadia_luz import RP, TEX as TEX_ABADIA, TH as ABADIA_TH, TW as ABADIA_TW, particula, suave
 
 TEX = "textures/particle/fendas_acad_luz"
-LADO = (256, 192)
+LADO = (256, 256)
+# os blocos do anel vistos de frente (art/vilas/academia_luz.py): a luz sai das pedras que existem
+ANEL = Path(__file__).resolve().parents[2] / "art/vilas/academia_anel.json"
 
 
 def pinta(w, h, fn):
@@ -30,13 +33,43 @@ def halo(u, v):
     return 0 if r >= .97 else .6 * (1 - r / .97) ** 1.5 + .4 * max(0, 1 - r / .45) ** 1.4
 
 
-def aro(u, v):
-    """anel em r = 52/64: fio claro, véu dos dois lados, um pouco desigual como pedra quebrada"""
-    r = math.hypot(u, v)
-    d = abs(r - 52 / 64)
-    a = math.atan2(v, u)
-    forca = .82 + .18 * math.sin(a * 3 + 1) * math.sin(a * 7)
-    return (math.exp(-(d / .045) ** 2) * .85 + math.exp(-(d / .12) ** 2) * .4) * forca * (1 - suave(.93, .99, r))
+def aro():
+    """luar nas pedras partidas: os blocos do anel borrados largo, com as mesmas falhas e força desigual, sem fio"""
+    d = json.loads(ANEL.read_text())
+    meio, px = d["meio"], 4
+    n = meio * 2 * px
+    im = Image.new("L", (n, n), 0)
+    for a, b in d["celulas"]:                                    # a = u - centro (direita), b = y - centro (alto)
+        x, y = (a + meio) * px, (meio - b) * px
+        im.paste(255, (x - px // 2, y - px // 2, x + px // 2, y + px // 2))
+    perto = im.filter(ImageFilter.GaussianBlur(px * .9)).load()
+    largo = im.filter(ImageFilter.GaussianBlur(px * 2.2)).load()
+    bruto = []
+    for y in range(n):
+        for x in range(n):
+            dx, dy = (x + .5) / px - meio, meio - (y + .5) / px
+            t = math.atan2(dy, dx)
+            forca = .66 + .22 * math.sin(t * 3 + 1.3) + .16 * math.sin(t * 7 + .4) + .1 * math.sin(dx * .9) * math.sin(dy * 1.1 + 2)
+            beira = 1 - suave(.86, .99, max(abs(dx), abs(dy)) / meio)
+            bruto.append((perto[x, y] * .45 + largo[x, y] * .75) * max(.18, forca) * beira)
+    topo = max(bruto)
+    out = Image.new("RGBA", (n, n), (255, 255, 255, 0))
+    out.putdata([(255, 255, 255, int(255 * q / topo)) for q in bruto])
+    return out.resize((128, 128), Image.BILINEAR)
+
+
+def manto(u, v):
+    """brilho de telhado de vidro: comprido e cheio no eixo u, com as vidraças mal marcadas, macio em toda a borda"""
+    a = (1 - suave(.5, .98, abs(u))) * (1 - suave(0, .98, abs(v)))
+    return a * (.84 + .16 * math.cos(u * math.pi * 5.5))
+
+
+def pes(u, v):
+    """duas poças que saem das lanternas, uma de cada ponta (eixo v), alongadas para o meio e macias"""
+    def pe(t):                                                   # t: 0 ao pé da lanterna, cresce para o meio
+        larg = .95 - .4 * min(1, t)
+        return (1 - suave(0, 1.15, t)) * suave(-.02, .2, t) * max(0, 1 - (u / larg) ** 2) ** 1.5
+    return max(pe((v + 1) * .95), pe((1 - v) * .95))
 
 
 def vidraca(largo, comprido):
@@ -60,7 +93,11 @@ def fileira():
 def atlas():
     im = Image.new("RGBA", LADO, (255, 255, 255, 0))
     im.paste(pinta(64, 64, halo), (0, 0))
-    im.paste(pinta(128, 128, aro), (64, 0))
+    im.paste(aro(), (64, 0))
+    m = pinta(64, 64, manto)
+    im.paste(m, (0, 64))
+    im.paste(m.transpose(Image.ROTATE_90), (192, 128))
+    im.paste(pinta(64, 64, pes), (0, 192))
     f = fileira()
     im.paste(f, (192, 0))
     im.paste(f.transpose(Image.ROTATE_90), (0, 128))
@@ -86,6 +123,11 @@ def particulas():
                            {"facing_camera_mode": "lookat_direction", "direction": {"mode": "custom_direction", "custom_direction": ["variable.dx", "variable.dy", "variable.dz"]}},
                            DESLOCA, ["variable.meio", "variable.larg"], TEX_ABADIA, (ABADIA_TW, ABADIA_TH), [.68, .80, 1]),
         "acad_chao": nova("acad_chao", [0, 0], [64, 64], deitada),
+        # deitado na água do telhado (a normal vem em variable.dx/dy): o comprimento corre ao longo da estufa
+        "acad_manto": nova("acad_manto", [0, 64], [64, 64],
+                           {"facing_camera_mode": "direction_z", "direction": {"mode": "custom_direction", "custom_direction": ["variable.dx", "variable.dy", 0]}}, DESLOCA),
+        "acad_manto_z": nova("acad_manto_z", [192, 128], [64, 64], deitada, DESLOCA),
+        "acad_pes": nova("acad_pes", [0, 192], [64, 64], deitada),
         "acad_reflexo_aro": nova("acad_reflexo_aro", [64, 0], [128, 128], deitada),
         # `corte` = quantos px da fileira usar (25,6 por vidraça de 4 blocos)
         "acad_vidraca_z": nova("acad_vidraca_z", [192, 0], [32, "variable.corte"], deitada),

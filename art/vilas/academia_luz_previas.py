@@ -22,7 +22,8 @@ ATL = arr(gen_academia_luz.atlas())
 FEIXE = arr(gen_abadia_luz.feixe())
 JANELA = arr(gen_casas_luz.pinta(gen_casas_luz.janela))
 TEXS = {"acad_brilho": ATL[0:64, 0:64], "acad_chao": ATL[0:64, 0:64], "acad_aro": ATL[0:128, 64:192], "acad_reflexo_aro": ATL[0:128, 64:192],
-        "acad_feixe": FEIXE, "casa_janela": JANELA}
+        "acad_feixe": FEIXE, "casa_janela": JANELA,
+        "acad_manto": ATL[64:128, 0:64], "acad_manto_z": ATL[128:192, 192:256], "acad_pes": ATL[192:256, 0:64]}
 
 m = A.mundo()
 S = 2
@@ -156,9 +157,11 @@ def escolhe(olho):
         longe = math.hypot(olho[0] - em[0], olho[2] - em[2])
         if longe > q["alcance"] or (q.get("de") and longe < q["de"]):
             continue
-        vistas.append((q["grupo"], longe, len(vistas), q, em))
+        if q.get("lado") and (em[0] - olho[0]) * q["lado"] + q["eixo"] < 0:       # u da prévia é espelhado
+            continue
+        vistas.append((1.5 if q.get("perto") and longe < q["perto"] else q["grupo"], longe, len(vistas), q, em))
     vistas.sort(key=lambda t: t[:3])
-    return [(q, em, longe) for _, longe, _, q, em in vistas[:11]]
+    return [(q, em, longe) for _, longe, _, q, em in vistas[:12]]
 
 
 def quadro(olho, alvo, fov=80, larg=760, alt=430, luzes=True, forca=1.0):
@@ -273,7 +276,9 @@ def quadro(olho, alvo, fov=80, larg=760, alt=430, luzes=True, forca=1.0):
             tipo, V, alfa = q["id"].split(":")[1], q["vars"], q["alfa"]
             tinta = (V.get("cr", 1), V.get("cg", 1), V.get("cb", 1))
             if q.get("aro"):
-                em = em + (0, 0, q["aro"] if olho[2] >= em[2] else -q["aro"])
+                k = max(.7, 1 - q["aro"] / max(1, abs(olho[2] - em[2])))
+                em = olho + (em - olho) * k
+                V = {**V, "rx": V["rx"] * k, "rz": V["rz"] * k}
             if q.get("frente"):
                 k = q["frente"] / longe
                 em = em + np.array([(olho[0] - em[0]) * k, 0, (olho[2] - em[2]) * k])
@@ -281,6 +286,8 @@ def quadro(olho, alvo, fov=80, larg=760, alt=430, luzes=True, forca=1.0):
                 soma(TEXS[tipo], em, lado, V["rx"], np.cross(f, lado) if np.cross(f, lado)[1] > 0 else -np.cross(f, lado), V["rz"], alfa, tinta)
             elif tipo == "acad_aro":
                 soma(TEXS[tipo], em, (1, 0, 0), V["rx"], (0, 1, 0), V["rz"], alfa, tinta)
+            elif tipo == "acad_manto":
+                soma(TEXS[tipo], em, (0, 0, 1), V["rx"], (V["dx"], V["dy"], 0), V["rz"], alfa, tinta)
             elif tipo == "acad_feixe":
                 e = np.array([-V["dx"], V["dy"], V["dz"]])
                 para = olho - em
