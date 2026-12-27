@@ -17,7 +17,7 @@ import { guardasDePe, covens, meio, pontoNoMundo, type Sitio } from "../world/co
 import { COVEN } from "../world/coven_dados";
 import { noiteDeRitual } from "../world/coven_ritual";
 import { BREJO, CHEGADA, COR, FINAIS, LUTO, NOMES, SOZINHA } from "./irmas_falas";
-import { APOIO, Cena, DANO, DE, EST, GOLPES, HERANCA, Irma, PALIDO, Papel, Qual, VERDE, anota, clareia, em, mostra, passaPerigos, poe, registro, rumo, vira } from "./irmas_golpes";
+import { APOIO, Cena, DANO, DE, EST, GOLPES, HERANCA, Irma, PALIDO, Papel, Qual, VERDE, alcanceDe, anota, clareia, efeito, em, formaDe, mostra, passaPerigos, poe, pontas, registro, rumo, solo, sozinho, toca, vira } from "./irmas_golpes";
 import { abreNevoa, registraForma, vigiaArena } from "./nevoa";
 
 export const TAG_IRMA = "fendas_irma";
@@ -56,7 +56,7 @@ function ajusta(e: Entity, de: number, para: number) {
 const TIPO: Record<Qual, string> = { hag: "irma_hag", triste: "irma_triste", maj: "irma_majestosa" };
 const ORDEM: Qual[] = ["hag", "triste", "maj"];
 /** distância que cada uma gosta de manter do alvo */
-const DISTANCIA: Record<string, number> = { hag: 4, brejo: 3, triste: 11, maj: 7 };
+const DISTANCIA: Record<string, number> = { hag: 3, brejo: 2.5, triste: 11, maj: 7 };
 const VELOCIDADE: Record<string, number> = { hag: 0.12, brejo: 0.09, triste: 0.1, maj: 0.09 };
 
 interface Ritual {
@@ -95,6 +95,7 @@ export const irmasTeste = {
   comeca: (s: Sitio) => comeca(s),
   acaba: (L: Luta) => acaba(L, false),
   usa: (L: Luta, q: Qual, g: string, alvo: Player) => usa(L, L.irmas.find((i) => i.q === q)!, g, alvo),
+  salta: (L: Luta, q: Qual, para: Vector3) => salta(L, L.irmas.find((i) => i.q === q)!, para),
   /** como se o servidor tivesse reiniciado: a memória some, as entidades ficam */
   esquece: () => lutas.clear(),
   varre: () => varre(),
@@ -156,6 +157,7 @@ export function comeca(s: Sitio): string | Luta {
     gente: [],
     marcados: [],
     batido: new Map(),
+    zonas: [],
     grupo: 1,
     trocaEm: now() + REGRAS.troca,
     ordem: [],
@@ -251,11 +253,12 @@ function corta(L: Luta, I: Irma) {
   I.golpe = undefined;
   I.ocupadaAte = 0;
   L.marcados = L.marcados.filter((m) => m.q !== I.q);
+  L.zonas = L.zonas.filter((z) => z.q !== I.q);
 }
 /** pose longa sem golpe (luto, rugido) */
 function ocupa(L: Luta, I: Irma, estado: number, t: number) {
   corta(L, I);
-  mostra(I, estado);
+  toca(L, I, estado);
   I.ocupadaAte = I.livreEm = now() + t;
   em(L, I, t, () => mostra(I, EST.idle));
 }
@@ -344,15 +347,13 @@ function comecaRitual(L: Luta, I: Irma) {
   corta(L, I);
   L.ritualFeito = true;
   L.perigos = [];
+  L.zonas = [];
   anota("ritual");
   const lugar = clareia(L, add(L.fogo, { x: 0, y: 0, z: 2.5 }));
   I.intocavelAte = now() + 20;
   I.ocupadaAte = I.livreEm = now() + 100000;
-  mostra(I, EST.passo);
-  em(L, I, 6, () => {
-    I.e.teleport(lugar);
-    vira(I, L.fogo);
-  });
+  desliza(L, I, lugar);
+  em(L, I, 10, () => vira(I, L.fogo));
   em(L, I, 14, () => {
     mostra(I, EST.magia);
     sound(I.e.dimension, "block.end_portal.spawn", L.fogo, 0.8, 1.4);
@@ -401,14 +402,16 @@ function cuidaRitual(L: Luta, I: Irma) {
   if (t >= R.luzEm && L.gente.length) {
     R.luzEm = t + 90;
     anota("aviso:luz");
-    L.perigos.push({ tipo: "luz", dona: I.q, pos: clareia(L, L.fogo), raio: 0.8, nasce: t + 24, ate: t + 160, dano: DANO.luz, vel: 0.1, alvo: L.gente[rand.int(0, L.gente.length - 1)].id });
+    efeito(L, { tipo: "luz", dona: I.q, pos: clareia(L, L.fogo), raio: 0.8, nasce: t + 24, ate: t + 160, dano: DANO.luz, vel: 0.1, alvo: L.gente[rand.int(0, L.gente.length - 1)].id });
   }
   if (t < R.prazoEm) return;
   // prazo: aviso longo, uma onda a partir do fogo e um pouco de vida de volta
   R.fechando = true;
   anota("ritual:completo");
   anota("aviso:onda");
-  mostra(I, EST.area);
+  // segura conjurando e só então ergue: o fogo estoura no impacto do clipe
+  mostra(I, EST.magia);
+  em(L, I, 18, () => toca(L, I, EST.area));
   sound(I.e.dimension, "mob.warden.sonic_charge", L.fogo, 2, 0.8);
   for (let k = 0; k < 40; k += 6) em(L, I, k, () => poe(I.e, "fendas:converge", up(L.fogo, 1.5), { color: VERDE, count: 24, radius: 3.5 }));
   em(L, I, 40, () => {
@@ -417,7 +420,9 @@ function cuidaRitual(L: Luta, I: Irma) {
     const h = health(I.e)!;
     h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * REGRAS.cura));
     sound(I.e.dimension, "mob.warden.sonic_boom", L.fogo, 1.5, 0.8);
-    L.perigos.push({ tipo: "anel", dona: I.q, pos: { x: L.fogo.x, y: L.chao, z: L.fogo.z }, raio: 12, nasce: now(), ate: now() + 30, dano: DANO.onda, vel: 0.5, ja: new Set() });
+    for (const q of pontas(I, "area")) poe(I.e, "fendas:burst", q, { color: VERDE, count: 12, speed: 3, size: 0.14 });
+    L.perigos = [];
+    efeito(L, { tipo: "anel", dona: I.q, pos: solo(L, L.fogo), raio: 12, nasce: now(), ate: now() + 30, dano: DANO.onda, vel: 0.5, ja: new Set() });
     mostra(I, EST.cansada);
     I.abertaAte = I.ocupadaAte = I.livreEm = now() + 60;
     em(L, I, 60, () => mostra(I, EST.idle));
@@ -425,7 +430,6 @@ function cuidaRitual(L: Luta, I: Irma) {
 }
 
 // ------------------------------------------------------------------ condução
-const forma = (I: Irma) => (I.q === "hag" && I.brejo ? "brejo" : I.q);
 const passoDe = (L: Luta) => (L.gente.length > 1 ? REGRAS.folga : REGRAS.folgaSo);
 
 /** o golpe, se couber sem cair junto de outro */
@@ -438,7 +442,6 @@ export function usa(L: Luta, I: Irma, g: string, alvo: Player) {
   corta(L, I);
   I.golpe = g;
   I.ultimo = g;
-  I.estado = -1;
   anota("usa:" + I.q + ":" + g);
   for (const o of G.impactos) {
     L.marcados.push({ t: now() + o, q: I.q });
@@ -457,12 +460,14 @@ export function usa(L: Luta, I: Irma, g: string, alvo: Player) {
 }
 function escolheGolpe(L: Luta, I: Irma, alvo: Player): string | undefined {
   const d = distXZ(alvo.location, I.e.location);
-  let pool = I.papel === "apoio" ? APOIO[forma(I)] : [...DE[forma(I)], ...I.herdou.map((q) => HERANCA[q])];
+  let pool = I.papel === "apoio" ? APOIO[formaDe(I)] : [...DE[formaDe(I)], ...I.herdou.map((q) => HERANCA[q])];
   if (I.papel === "apoio") pool = [...pool, ...I.herdou.map((q) => HERANCA[q])];
   const op = [...new Set(pool)].filter((g) => {
     const G = GOLPES[g];
     if (g === "veu" && !L.irmas.some((o) => o !== I && !o.caida)) return false;
-    return now() >= (I.recarga[g] ?? 0) && d <= (G.longe ?? 99) && d >= (G.perto ?? 0) && cabe(L, I, g);
+    // sozinho, o que fica na arena só entra com ela limpa
+    if (G.efeito && sozinho(L) && (L.perigos.length || L.irmas.some((o) => o !== I && o.golpe && GOLPES[o.golpe].efeito))) return false;
+    return now() >= (I.recarga[g] ?? 0) && d <= (G.corpo ? alcanceDe(I, G) + 0.8 : (G.longe ?? 99)) && d >= (G.perto ?? 0) && cabe(L, I, g);
   });
   const peso = (g: string) => GOLPES[g].peso * (g === I.ultimo ? 0.3 : 1);
   let s = rand.next() * op.reduce((a, g) => a + peso(g), 0);
@@ -479,27 +484,34 @@ function anda(L: Luta, I: Irma, para: Vector3, vel: number): boolean {
   const r = rumo(o, q);
   const k = Math.min(vel, d);
   let prox = { x: o.x + r.x * k, y: L.chao, z: o.z + r.z * k };
-  // o fogo e o poço ficam no meio: contorna em vez de atravessar
-  const f = distXZ(prox, L.fogo);
-  if (f < 3 && distXZ(q, L.fogo) > 3) {
+  // o fogo fica no meio: contorna em vez de atravessar
+  if (distXZ(prox, L.fogo) < 3 && distXZ(q, L.fogo) > 3) {
     const u = rumo(L.fogo, prox);
     prox = { x: L.fogo.x + u.x * 3, y: L.chao, z: L.fogo.z + u.z * 3 };
   }
-  I.e.teleport(prox);
+  I.e.teleport(solo(L, prox));
   return true;
+}
+/** o clipe 'passo': parada no começo, o deslocamento entre 0,1 e 0,45 s, e o pouso */
+function desliza(L: Luta, I: Irma, q: Vector3) {
+  toca(L, I, EST.passo);
+  const de = { ...I.e.location };
+  for (let t = 2; t <= 9; t++)
+    em(L, I, t, () => {
+      const f = (t - 1) / 8;
+      I.e.teleport(f < 1 ? { x: de.x + (q.x - de.x) * f, y: Math.max(de.y, q.y), z: de.z + (q.z - de.z) * f } : q);
+    });
 }
 /** some num passo de sombra e reaparece em `para` */
 function salta(L: Luta, I: Irma, para: Vector3) {
   corta(L, I);
-  I.estado = -1;
-  mostra(I, EST.passo);
   anota("passo:" + I.q);
   I.ocupadaAte = I.livreEm = now() + 16;
   const q = clareia(L, para);
   sound(I.e.dimension, "mob.endermen.portal", I.e.location, 1, 0.7);
   poe(I.e, "fendas:smoke", up(q, 0.6), { color: [0.3, 0.35, 0.55, 0.7], count: 14, radius: 0.7, size: 0.6, speed: 0.5 });
-  em(L, I, 9, () => I.e.teleport(q));
-  em(L, I, 14, () => mostra(I, EST.idle));
+  desliza(L, I, q);
+  em(L, I, 13, () => mostra(I, EST.idle));
 }
 /** o ponto da arena mais longe de toda a gente */
 function refugio(L: Luta, I: Irma): Vector3 {
@@ -546,7 +558,7 @@ function conduz(L: Luta, I: Irma) {
     if (g) return usa(L, I, g, vez);
   }
   // sem golpe agora: busca a distância que gosta
-  const quer = I.papel === "apoio" ? Math.max(9, DISTANCIA[forma(I)]) : DISTANCIA[forma(I)];
+  const quer = I.papel === "apoio" ? Math.max(9, DISTANCIA[formaDe(I)]) : DISTANCIA[formaDe(I)];
   const d = distXZ(alvo.location, I.e.location);
   let andou = false;
   if (d > quer + 0.5) {
@@ -554,8 +566,8 @@ function conduz(L: Luta, I: Irma) {
       I.recarga.passo = t + 100;
       return salta(L, I, add(alvo.location, mul(rumo(alvo.location, I.e.location), quer)));
     }
-    andou = anda(L, I, add(alvo.location, mul(rumo(alvo.location, I.e.location), quer)), VELOCIDADE[forma(I)]);
-  } else if (d < quer - 3) andou = anda(L, I, add(I.e.location, mul(rumo(alvo.location, I.e.location), 2)), VELOCIDADE[forma(I)] * 0.6);
+    andou = anda(L, I, add(alvo.location, mul(rumo(alvo.location, I.e.location), quer)), VELOCIDADE[formaDe(I)]);
+  } else if (d < quer - 3) andou = anda(L, I, add(I.e.location, mul(rumo(alvo.location, I.e.location), 2)), VELOCIDADE[formaDe(I)] * 0.6);
   vira(I, alvo.location);
   mostra(I, andou ? EST.anda : EST.idle);
 }
