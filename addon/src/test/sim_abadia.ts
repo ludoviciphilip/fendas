@@ -13,7 +13,7 @@ import { magiasDe, precoDaAula } from "../magia/onde_aprende";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
 import { countItem, rumores } from "../ui/menu";
-import { ABADIA_ID, NOME_ABADIA, Sitio, TAG_ABADIA, TAG_GUARDA_ABADIA, TAG_MESTRE, abreBau, acendeSino, areaPacifica, bauDe, cuidaMestre, forcaDaLuz, naCaixa, pecasDeLuz, pontoNoMundo, prendeGuardas, temConstrucao } from "../world/abadia";
+import { ABADIA_ID, NOME_ABADIA, Sitio, TAG_ABADIA, TAG_GUARDA_ABADIA, TAG_MESTRE, abreBau, acendePetalas, acendeSino, areaPacifica, bauDe, cuidaMestre, forcaDaLuz, naCaixa, pecasDeLuz, pontoNoMundo, prendeGuardas, temConstrucao } from "../world/abadia";
 import { ABADIA, type Caixa } from "../world/abadia_dados";
 import { CASA_ABADIA, TAG_FERIDO, comecaNaAbadia, vendePocao } from "../world/abadia_ensino";
 import * as E from "../world/academia_ensino";
@@ -176,6 +176,11 @@ async function run() {
 
       // ---- iluminação da rosácea e do sino ----
       acendeSino(dim, s);
+      const apagadas = () => ABADIA.petalas.filter(([dx, dy, dz]) => tipo(no({ dx, dy, dz })) !== "minecraft:sea_lantern").length;
+      check("rosácea nasce inteira acesa", ABADIA.petalas.length > 20 && apagadas() === 0, `${apagadas()} de ${ABADIA.petalas.length} apagadas`);
+      for (const [dx, dy, dz] of ABADIA.petalas) dim.setBlockType(no({ dx, dy, dz }), "minecraft:air");
+      acendePetalas(dim, s);
+      check("rosácea antiga acende de novo", apagadas() === 0, `${apagadas()} apagadas`);
       const luzSino = tipo(no(ABADIA.luzSino));
       check("luz fraca sob o sino", luzSino === "fendas:luz_sino" && tipo(no(ABADIA.sino)) === "minecraft:bell", `${luzSino} sob ${tipo(no(ABADIA.sino))}`);
       const cel = (x: number, y: number, z: number) => ({ x: b.x + Math.floor(x), y: b.y + Math.floor(y), z: b.z + Math.floor(z) });

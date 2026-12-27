@@ -380,6 +380,14 @@ VIDRO = {"c": ("sea_lantern", "sea_lantern"), "P": ("white_stained_glass", "sea_
          "g": ("light_blue_stained_glass", "blue_concrete"), ".": ("polished_blackstone", "polished_blackstone")}
 
 
+def fundo_rosacea():
+    """(u, y, bloco) da camada acesa atrás do vidro"""
+    for du in range(-7, 8):
+        for dy in range(-7, 8):
+            if math.hypot(du, dy) <= ROSA_R - .7:
+                yield 50 + du, ROSA_Y + dy, VIDRO[FLOR[abs(dy)][abs(du)]][1]
+
+
 def fachada(m):
     v = NV0
     # torres de canto da fachada
@@ -451,6 +459,10 @@ def fachada(m):
 
 def interior(m):
     m.ar(NU0 + 1, PISO + 1, NV0 + 1, NU1 - 1, NEAVE - 1, NV1 - 1)
+    # escavar a nave levava junto o fundo aceso das pétalas de baixo
+    for u, y, b in fundo_rosacea():
+        if y < NEAVE:
+            m.set(u, y, NV0 + 1, b)
     for u in range(NU0 + 1, NU1):
         for v in range(NV0 + 1, NV1):
             m.set(u, PISO, v, "polished_andesite" if (u // 2 + v // 2) % 2 else "stone_bricks")
@@ -1161,6 +1173,7 @@ def exportar():
         **{k: rel(m, *m.marcos[k]) for k in ("mestre", "ferido", "bau", "chefe", "altar")},
         "bonecos": [rel(m, *m.marcos["boneco1"]), rel(m, *m.marcos["boneco2"])],
         "rosacea": rel(m, 50, ROSA_Y, NV0 - 2),
+        "petalas": [list(rel(m, u, y, NV0 + 1).values()) for u, y, b in fundo_rosacea() if y < NEAVE and b == "sea_lantern"],
         "sino": rel(m, *m.sino),
         # o bloco de luz âmbar fica no ar logo abaixo do sino (índice 3 das cores)
         "luzSino": rel(m, m.sino[0], m.sino[1] - 1, m.sino[2]),
@@ -1185,7 +1198,7 @@ def exportar():
         "export interface Feixe { x: number; y: number; z: number; dx: number; dy: number; dz: number; meio: number; larg: number; alfa: number }\n"
         "export interface Reflexo { x: number; y: number; z: number; rx: number; rz: number; alfa: number }\n"
         "export interface Caixa { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number }\n"
-        "export const ABADIA: { tamanho: number[]; na: number; raio: number; entrada: Ponto; mestre: Ponto; ferido: Ponto; bau: Ponto; chefe: Ponto; altar: Ponto; bonecos: Ponto[]; rosacea: Ponto; sino: Ponto; luzSino: Ponto; brilhoSino: Brilho; haloSino: { raio: number; alfa: number; frente: number; de: number }; feixes: Feixe[]; reflexos: Reflexo[]; guardas: (Ponto & { tipo: string })[]; capela: Caixa; arena: Caixa; luzes: number[][] } = "
+        "export const ABADIA: { tamanho: number[]; na: number; raio: number; entrada: Ponto; mestre: Ponto; ferido: Ponto; bau: Ponto; chefe: Ponto; altar: Ponto; bonecos: Ponto[]; rosacea: Ponto; petalas: number[][]; sino: Ponto; luzSino: Ponto; brilhoSino: Brilho; haloSino: { raio: number; alfa: number; frente: number; de: number }; feixes: Feixe[]; reflexos: Reflexo[]; guardas: (Ponto & { tipo: string })[]; capela: Caixa; arena: Caixa; luzes: number[][] } = "
         + json.dumps(dados, separators=(",", ":")) + ";\n")
 
     erros = checar(m)
