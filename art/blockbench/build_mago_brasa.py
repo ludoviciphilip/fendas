@@ -344,7 +344,7 @@ def extra(m, pose, q, t):
     orb = q.get("orb", 0.0)
     if orb > 0:
         mao = G.mao_mundo(m, pose, "left")
-        K.place(m, pose, {}, "orbe", G.eixo_R([0, 1, 0], 360 * t), [mao[0] - .3 * orb, mao[1] + 2.8 * orb, mao[2] - .6 * orb])
+        K.place(m, pose, {}, "orbe", G.eixo_R([0, 1, 0], 30 * math.sin(TAU * t / .8)), [mao[0] - .3 * orb, mao[1] + 2.8 * orb, mao[2] - .6 * orb])
         v = round(1 + .7 * orb + .25 * math.sin(TAU * 5 * t), 3)
         pose["orbe"]["s"] = [v, v, v]
 

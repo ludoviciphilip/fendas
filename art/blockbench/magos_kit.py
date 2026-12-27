@@ -256,7 +256,7 @@ def pano_vivo(m, frames, loop, clip):
         def vel(i, e):
             return (at(i + 1)[e] - at(i - 1)[e]) / (2 * dt)
 
-        fx, fz, abre = [], [], []
+        fx, fz = [], []
         for i in range(n):
             q = fs[i][2]
             inc, lat = _inclina(W[i][pai][0])
@@ -268,7 +268,12 @@ def pano_vivo(m, frames, loop, clip):
             x = max(-35, min(35, .55 * vz + .03 * az)) - vento
             z = max(-20, min(20, .35 * vx + .02 * ax)) + lat * .7
             a = q.get("abre", 0.0) + max(0, -vy) * .7
-            if tipo == "frente":
+            if tipo == "barba":
+                # a barba pende do queixo sem entrar no peito (que é do tronco)
+                corpo = _inclina(W[i]["body"][0])[0]
+                x = max(inc * .9, corpo - inc, 0) + max(0, x) * .7 + a * .4
+                z = z - lat * .2
+            elif tipo == "frente":
                 x = inc * .95 + x * .5 + a * .55
             elif tipo == "tras":
                 x = (inc * .55 if inc > 40 else min(inc * .5, 6)) + x - a * .25
@@ -287,10 +292,10 @@ def pano_vivo(m, frames, loop, clip):
                 k = TAU * t / m.duras[clip]
                 sopro = {"idle": 1.3, "quebra": 2.0, "conjura": 4.0}[clip]
                 voltas = 2 if clip != "conjura" else 3
-                x += sopro * math.sin(voltas * k + {"frente": 0, "tras": 2.2, "lado": 1.1}[tipo]) * (-1 if tipo == "tras" else 1)
+                x += sopro * math.sin(voltas * k + {"frente": 0, "tras": 2.2, "lado": 1.1, "barba": .6}[tipo]) * (-1 if tipo == "tras" else 1)
                 z += .5 * sopro * math.sin(voltas * k + 1.7 + lado)
             # as pernas empurram o pano da frente e o de trás
-            if tipo in ("frente", "tras") and inc < 40:
+            if tipo in ("frente", "tras") and pai == "body" and inc < 40:
                 pernas = []
                 for side in ("right", "left"):
                     M = W[i][f"{side}Leg"][0]  # ângulo da coxa: + = para a frente
