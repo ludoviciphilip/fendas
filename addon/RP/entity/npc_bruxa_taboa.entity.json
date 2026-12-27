@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "fendas:npc_bruxa_taboa",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/bruxa_taboa",
+        "glow": "textures/entity/bruxa_taboa_glow"
+      },
+      "geometry": {
+        "default": "geometry.fendas.bruxa_taboa"
+      },
+      "animations": {
+        "idle": "animation.fendas.bruxa_taboa.idle",
+        "falar": "animation.fendas.bruxa_taboa.falar",
+        "mexer": "animation.fendas.bruxa_taboa.mexer",
+        "estado": "controller.animation.bruxa_taboa.estado"
+      },
+      "scripts": {
+        "animate": [
+          "estado"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.bruxa_taboa_base",
+        "controller.render.bruxa_taboa_glow"
+      ]
+    }
+  }
+}

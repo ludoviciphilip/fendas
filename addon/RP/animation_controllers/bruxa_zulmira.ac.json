@@ -1,0 +1,52 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.bruxa_zulmira.estado": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "falar": "query.property('fendas:estado') == 1"
+            },
+            {
+              "mexer": "query.property('fendas:estado') == 2"
+            }
+          ]
+        },
+        "falar": {
+          "animations": [
+            "falar"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "idle": "query.property('fendas:estado') == 0"
+            },
+            {
+              "mexer": "query.property('fendas:estado') == 2"
+            }
+          ]
+        },
+        "mexer": {
+          "animations": [
+            "mexer"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "idle": "query.property('fendas:estado') == 0"
+            },
+            {
+              "falar": "query.property('fendas:estado') == 1"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
