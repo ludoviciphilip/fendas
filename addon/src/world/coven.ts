@@ -217,7 +217,7 @@ export function luzesDo(s: Sitio, de: Vector3, ritual: boolean): PecaDeLuz[] {
     { id: "fendas:coven_poca", em: { x: fogo.x, y: fogo.y + 0.08, z: fogo.z }, alcance: PERTO.luz, alfa: 0.2, vars: { rx: 11 * g, rz: 11 * g } },
   ];
   for (const [dx, dy, dz, nx, nz] of COVEN.faces)
-    out.push({ id: "fendas:coven_parede", em: meio(pontoNoMundo(s.center, { dx, dy, dz })), alcance: PERTO.halo, alfa: 0.3, vars: { rx: 4.5, rz: 7 * g, dx: nx, dz: nz } });
+    out.push({ id: "fendas:coven_parede", em: meio(pontoNoMundo(s.center, { dx, dy, dz })), alcance: PERTO.halo, alfa: 0.3, vars: { rx: 3.5, rz: 6 * g, dx: nx, dz: nz } });
   const fontes = ritual ? COVEN.monolitos.map((m) => meio(pontoNoMundo(s.center, { dx: m.dx, dy: COVEN.na + 6, dz: m.dz }))) : COVEN.lanternas.map((v) => meio(no(s.center, v)));
   const perto = fontes.sort((a, b) => Math.hypot(a.x - de.x, a.z - de.z) - Math.hypot(b.x - de.x, b.z - de.z)).slice(0, ritual ? 3 : 2);
   // o brilho das velas vem um pouco para a frente, senão a pedra o esconde

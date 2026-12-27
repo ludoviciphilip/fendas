@@ -26,9 +26,9 @@ ENTRADAS = (0, -80, -152, 140)       # graus a partir da frente, horário (para 
 FOGO = "fendas:luz_fogo_coven"       # o nome começa em luz_: o mod já trata como vazio (mira, projétil, câmera)
 
 CHAO = {"grass_block": 24, "podzol": 30, "coarse_dirt": 24, "moss_block": 12, "dirt_with_roots": 10}
-PEDRA_PE = {"mossy_cobblestone": 34, "cobbled_deepslate": 24, "deepslate_bricks": 16, "mossy_stone_bricks": 18, "tuff": 8}
-PEDRA = {"mossy_stone_bricks": 38, "mossy_cobblestone": 38, "moss_block": 14, "cracked_stone_bricks": 6, "cobblestone": 4}
-PEDRA_TOPO = {"mossy_stone_bricks": 40, "stone_bricks": 14, "cracked_stone_bricks": 14, "mossy_cobblestone": 28, "moss_block": 6}
+PEDRA_PE = {"mossy_cobblestone": 36, "cobbled_deepslate": 28, "deepslate_bricks": 14, "moss_block": 12, "dark_prismarine": 10}
+PEDRA = {"mossy_cobblestone": 34, "mossy_stone_bricks": 20, "moss_block": 18, "cobbled_deepslate": 16, "dark_prismarine": 12}
+PEDRA_TOPO = {"mossy_cobblestone": 34, "mossy_stone_bricks": 30, "tuff_bricks": 14, "cobbled_deepslate": 12, "moss_block": 10}
 ARO = {"deepslate_tiles": 45, "polished_deepslate": 25, "cracked_deepslate_tiles": 20, "deepslate_bricks": 10}
 BEIRA = {"tuff_bricks": 40, "polished_tuff": 25, "mossy_stone_bricks": 25, "andesite": 10}
 FUNDO = {"deepslate_tiles": 34, "mossy_cobblestone": 26, "cobbled_deepslate": 24, "mossy_stone_bricks": 16}
@@ -166,7 +166,8 @@ def poco(m):
 
 # (u, andar acima do chão, v, grande)
 FOGOS = ((0, 1, 0, 1), (0, 2, 0, 1), (0, 3, 0, 1), (1, 1, 0, 1), (1, 2, 0, 0), (0, 1, 1, 1), (-1, 1, 0, 1), (-1, 2, 0, 0),
-         (0, 1, -1, 1), (2, 1, 2, 1), (-2, 1, 1, 1), (2, 1, -1, 1), (-1, 1, -2, 1), (-2, 1, -1, 0), (1, 1, 2, 0))
+         (0, 1, -1, 1), (2, 1, 2, 1), (-2, 1, 1, 1), (2, 1, -1, 1), (-1, 1, -2, 1), (-2, 1, -1, 0), (1, 1, 2, 0),
+         (3, 1, 0, 1), (4, 1, 0, 0), (-3, 1, -1, 1), (-4, 1, -1, 0), (0, 1, 3, 1), (-1, 1, 3, 0))
 # só na noite de ritual: o fogo cresce para cima e para os lados
 FOGOS_RITUAL = ((0, 4, 0, 1), (0, 5, 0, 1), (0, 6, 0, 0), (1, 3, 0, 1), (0, 2, 1, 1), (0, 3, 1, 0), (-1, 3, 0, 0),
                 (-1, 1, -1, 1), (1, 1, 1, 1), (1, 1, -2, 1), (0, 2, -1, 1), (-2, 2, 1, 0), (2, 2, 2, 0))
@@ -181,14 +182,14 @@ def fogo(m):
 # caixas (du0, du1, dv0, dv1, altura acima do chão); dv negativo = lado do fogo
 FORMAS = {
     # corpo grosso até o meio, agulhas soltas de alturas diferentes no alto e um pé largo em degraus
-    "fundo": [(-2, 2, -1, 2, 15), (-2, 0, 0, 2, 20), (-1, 0, 0, 1, 25), (0, 0, 0, 1, 28), (0, 0, 1, 1, 29),
+    "fundo": [(-4, 3, 0, 1, 10), (-3, 2, -1, 2, 12), (-2, 2, -1, 2, 15), (-2, 0, 0, 2, 20), (-1, 0, 0, 1, 25), (0, 0, 0, 1, 28), (0, 0, 1, 1, 29),
               (-4, -3, -1, 1, 16), (-4, -4, 0, 1, 21), (3, 4, -1, 1, 13), (3, 3, 0, 0, 19),
               (-5, -3, -3, -2, 7), (2, 4, -3, -2, 5), (-6, -5, -1, 2, 5), (5, 5, -1, 1, 4),
               (-5, 4, 3, 3, 8), (-3, 2, 4, 4, 4), (-7, -6, 0, 1, 2), (-3, -2, -4, -4, 3)],
-    "esquerda": [(-2, 1, -1, 1, 11), (-1, 1, 0, 1, 16), (-1, 0, 0, 1, 20), (0, 0, 0, 1, 23), (0, 0, 1, 1, 24),
+    "esquerda": [(-3, 2, 0, 1, 9), (-3, 2, -1, 1, 7), (-2, 1, -1, 1, 11), (-1, 1, 0, 1, 16), (-1, 0, 0, 1, 20), (0, 0, 0, 1, 23), (0, 0, 1, 1, 24),
                  (2, 3, -1, 0, 11), (3, 3, -1, -1, 16), (-4, -3, 0, 2, 9), (-4, -4, 1, 1, 14),
                  (-2, 3, -2, -2, 5), (-4, 4, 2, 3, 5), (2, 4, -3, -2, 3), (-4, -3, -3, -2, 3), (-5, -5, -1, 1, 3)],
-    "direita": [(-1, 2, -1, 1, 9), (-1, 1, -1, 1, 13), (-1, 0, 0, 1, 17), (-1, -1, 0, 1, 20), (-1, -1, 1, 1, 22),
+    "direita": [(-2, 3, 0, 1, 8), (-2, 2, -1, 2, 7), (-1, 2, -1, 1, 9), (-1, 1, -1, 1, 13), (-1, 0, 0, 1, 17), (-1, -1, 0, 1, 20), (-1, -1, 1, 1, 22),
                 (2, 3, 0, 1, 12), (3, 3, 1, 1, 17), (-3, -2, -1, 0, 9), (-3, -3, -1, -1, 13),
                 (-2, 2, -2, -2, 5), (-3, 4, 2, 3, 5), (-4, -2, -3, -2, 3), (2, 3, -3, -3, 2), (4, 4, -1, 0, 3)],
 }
@@ -361,7 +362,7 @@ def tenda(m, cu, cv, eixo, boca):
     cor = {}
 
     def pano(a, b):
-        k = (a, (b + a) // 2)
+        k = ((a + 4) // 2, (b + 3 + (a > 0)) // 3)
         if k not in cor:
             cor[k] = r.choice(PANO)
         return cor[k]
@@ -668,7 +669,7 @@ def faces(m):
                         perto = min(perto, k)
                         break
         k = perto - .9
-        out.append([round(-du * k, 2), G + 8, round(dv * k, 2), round(du, 3), round(-dv, 3)])
+        out.append([round(-du * k, 2), G + 7, round(dv * k, 2), round(du, 3), round(-dv, 3)])
     return out
 
 

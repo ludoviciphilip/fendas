@@ -344,7 +344,7 @@ def quadro(olho, alvo, fov=70, larg=760, alt=430, dia=False, ritual=False):
     for dx, y, v, nx, nz in C.faces(m):
         u = -dx
         # nx, nz já estão no jogo (x = -u)
-        placa(np.array([u + .5, y, v + .5]) + desl, (nz, 0, nx), 4.5, (0, 1, 0), 7 * g, parede, True, .3 * forca)
+        placa(np.array([u + .5, y, v + .5]) + desl, (nz, 0, nx), 3.5, (0, 1, 0), 6 * g, parede, True, .3 * forca)
     fontes = [(u, C.G + 6, v) for _, u, v in C.MONOLITOS] if ritual else m.lanternas
     for u, y, v in fontes:
         c = np.array([u + .5, y + .3, v + .5]) + desl
