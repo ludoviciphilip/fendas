@@ -13,12 +13,16 @@ import { magiasDe, precoDaAula } from "../magia/onde_aprende";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
 import { countItem, rumores } from "../ui/menu";
-import { ABADIA_ID, NOME_ABADIA, Sitio, TAG_ABADIA, TAG_GUARDA_ABADIA, TAG_MESTRE, abreBau, acendePetalas, acendeSino, areaPacifica, bauDe, cuidaMestre, forcaDaLuz, naCaixa, pecasDeLuz, pontoNoMundo, prendeGuardas, temConstrucao } from "../world/abadia";
+import { ABADIA_ID, NOME_ABADIA, Sitio, TAG_ABADIA, TAG_GUARDA_ABADIA, TAG_MESTRE, abreBau, acendePetalas, acendeSino, areaPacifica, bauDe, cuidaMestre, forcaDaLuz, meio, naCaixa, pecasDeLuz, pontoNoMundo, prendeGuardas, temConstrucao } from "../world/abadia";
 import { ABADIA, type Caixa } from "../world/abadia_dados";
 import { CASA_ABADIA, TAG_FERIDO, comecaNaAbadia, vendePocao } from "../world/abadia_ensino";
 import * as E from "../world/academia_ensino";
 import { clearForceSites, forceGenerateStructure, sampleTerrain, terrenoRuim, tipoDeEstrutura } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
+import { CONQUISTA, FONTE } from "../build/fontes";
+import { temporariosTeste } from "../magia/temporarios";
+import { desistir, missaoDe } from "../quests/etapas";
+import { CasaDeLicao, comecaAula, devolvePenas, licoesDe, pedeLicao } from "../world/academia_ensino";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 const PASSA = /:air$|water|luz_|carpet|short_grass|fern|dry_grass|waterlily|lily_pad|candle/;
@@ -68,6 +72,58 @@ async function andar(dim: Dimension, ini: Vector3, c: Vector3): Promise<Set<stri
     if (++i % 150 === 0) await wait(1);
   }
   return alc;
+}
+
+/** a casa com a chave CONQUISTA ligada: a lista do Mestre, a recusa, as Penas devolvidas e cada lição montada no prédio */
+export async function confereAbadiaLigada(p: Player, casa: CasaDeLicao, ids: number, check: (n: string, ok: boolean, x?: string) => void) {
+  const antes = CONQUISTA.ligada;
+  const d = getData(p);
+  const limpo = { ...d.attr };
+  const pena = () => countItem(p, "fendas:pena_celeste");
+  const atributos = (n: number) => {
+    for (const k of Object.keys(d.attr)) (d.attr as Record<string, number>)[k] = n;
+  };
+  try {
+    check("chave desligada: nada volta a quem pagou", ((d.ensino = { pagas: ["bencao_amparo"] }), !devolvePenas(p) && d.ensino.pagas!.length === 1));
+    CONQUISTA.ligada = true;
+    d.learned = [];
+    d.equip = [];
+    delete d.conquistas;
+    p.getComponent("minecraft:inventory")!.container!.clearAll();
+    const voltou = devolvePenas(p);
+    check("chave ligada: as Penas da aula não terminada voltam", voltou > 0 && pena() === voltou, `${voltou} / ${pena()}`);
+    check("e só uma vez", !devolvePenas(p) && pena() === voltou);
+    atributos(0);
+    let l = licoesDe(p, casa.onde);
+    check("a lista tem todas as lições da casa", l.length === ids, `${l.length}`);
+    check("sem atributos, tudo ainda falta", l.every((x) => x.falta.length));
+    check("surpresa aparece só como a pista", l.every((x) => (x.surpresa ? x.rotulo === FONTE[x.id].pista : x.rotulo !== FONTE[x.id].pista)));
+    const nao = pedeLicao(p, casa, l[0].id);
+    check("recusa com fala própria, sem começar", nao !== "ok" && nao.includes("Ainda não") && !missaoDe(p) && pena() === voltou, nao);
+    atributos(60);
+    l = licoesDe(p, casa.onde);
+    const falta = l.filter((x) => x.falta.length).map((x) => x.id);
+    check("com os atributos, o que dá para tentar vem antes", l.slice(0, l.length - falta.length).every((x) => !x.falta.length), falta.join());
+    check("a prova final pede repertório", casa.onde === "milagre" || falta.join() === "meteoro", falta.join());
+    check("a aula paga não existe mais", comecaAula(p, { key: casa.key, center: p.location }, "bencao_amparo") !== "ok" && pena() === voltou);
+    const naoMontou: string[] = [];
+    semRequisito.add(p.id);
+    for (const x of l) {
+      const res = pedeLicao(p, casa, x.id);
+      if (res !== "ok") naoMontou.push(`${x.id}: ${res}`);
+      await wait(10);
+      desistir(p);
+      await wait(4);
+    }
+    semRequisito.delete(p.id);
+    check("toda lição monta na casa", !naoMontou.length, naoMontou.join(" | "));
+    check("e não sobra bloco nem boneco", !temporariosTeste.cenario.size && !world.getDimension("overworld").getEntities({ tags: ["fendas_missao"] }).length, `${temporariosTeste.cenario.size}`);
+  } finally {
+    CONQUISTA.ligada = antes;
+    semRequisito.delete(p.id);
+    desistir(p);
+    Object.assign(d.attr, limpo);
+  }
 }
 
 async function run() {
@@ -309,6 +365,10 @@ async function run() {
       check("baú: uma parte por jogador", um && !dois && outro && countItem(p, "minecraft:diamond") >= 3 && countItem(q, "minecraft:diamond") >= 3, `${um}/${dois}/${outro}`);
 
       check("Diário aponta a Abadia", rumores(p).includes(NOME_ABADIA), rumores(p).split("\n").filter((l) => l.includes(NOME_ABADIA)).join());
+      // ---- chave ligada ----
+      p.teleport(meio(pontoNoMundo(c, ABADIA.mestre)));
+      await wait(10);
+      await confereAbadiaLigada(p, { onde: "milagre", key: s.key, no: (a) => pontoNoMundo(c, a) }, 11, check);
       for (const e of dim.getEntities({ tags: [TAG_ABADIA], location: c, maxDistance: 100 })) e.remove();
     });
   } catch (e) {
