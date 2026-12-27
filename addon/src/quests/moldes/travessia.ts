@@ -3,9 +3,10 @@
  * usa a água que houver no lugar ou monta um tanque no chão, e devolve os blocos no fim. Cair leva de volta ao começo,
  * sem dano. Serve de exemplo para os outros moldes (docs/MISSOES.md).
  */
-import { Block, Dimension, Vector3 } from "@minecraft/server";
+import { Block, Dimension, Vector3, system } from "@minecraft/server";
 import { emCenario, poeCenario, temporario, tiraCenario } from "../../magia/temporarios";
-import { Molde, Tentativa, diz, registraMissao, soma } from "../etapas";
+import { Molde, Participante, Sinais, Tentativa, diz, registraMissao, soma } from "../etapas";
+import { P3, SEM_LUGAR, acertou, acha as achaLivre, area, brilho, lider, meio, molde, poe, ponto, quadro, relativo, tira, toca } from "./comum";
 
 export interface Travessia {
   largura: number;
@@ -27,13 +28,7 @@ const GELO = "minecraft:frosted_ice";
 const INTOCAVEL = /chest|barrel|furnace|smoker|shulker|hopper|dropper|dispenser|brewing|crafter|_bed$|door|sign|frame|rail|portal|command|structure|jigsaw|spawner|banner|skull|head|beacon|lectern|jukebox|bedrock|ice|leaves/;
 
 /** ponto a `d` blocos à frente e `w` ao lado da base */
-const ponto = (c: Pick<Cena, "base" | "f" | "s">, d: number, w: number, y = 0): Vector3 => ({ x: c.base.x + c.f.x * d + c.s.x * w, y: c.base.y + y, z: c.base.z + c.f.z * d + c.s.z * w });
-/** posição em relação à base: quanto avançou e quanto está de lado */
-function relativo(c: Cena, q: Vector3) {
-  const dx = q.x - (c.base.x + 0.5),
-    dz = q.z - (c.base.z + 0.5);
-  return { d: dx * c.f.x + dz * c.f.z, w: dx * c.s.x + dz * c.s.z };
-}
+const celula = (c: Pick<Cena, "base" | "f" | "s">, d: number, w: number, y = 0): Vector3 => ({ x: c.base.x + c.f.x * d + c.s.x * w, y: c.base.y + y, z: c.base.z + c.f.z * d + c.s.z * w });
 export const comecoDe = (c: Cena): Vector3 => ({ x: c.base.x + 0.5, y: c.base.y, z: c.base.z + 0.5 });
 
 const bloco = (dim: Dimension, q: Vector3): Block | undefined => {
@@ -52,18 +47,18 @@ function mede(dim: Dimension, c: Pick<Cena, "base" | "f" | "s">, k: Travessia): 
   const h = Math.floor(k.largura / 2),
     L = k.comprimento;
   const encher: Block[] = [];
-  const chao = (d: number, w: number) => bloco(dim, ponto(c, d, w, -1));
-  const vago = (d: number, w: number) => livre(bloco(dim, ponto(c, d, w))) && livre(bloco(dim, ponto(c, d, w, 1)));
+  const chao = (d: number, w: number) => bloco(dim, celula(c, d, w, -1));
+  const vago = (d: number, w: number) => livre(bloco(dim, celula(c, d, w))) && livre(bloco(dim, celula(c, d, w, 1)));
   // as duas margens
   for (const d of [0, L + 1]) for (let w = -h; w <= h; w++) if (!solido(chao(d, w)) || !vago(d, w)) return undefined;
   for (let d = 1; d <= L; d++)
     for (let w = -h; w <= h; w++) {
       const b = chao(d, w);
-      const q = ponto(c, d, w, -1);
+      const q = celula(c, d, w, -1);
       if (!b || !vago(d, w) || emCenario(dim, q) || temporario(dim, q)) return undefined;
       if (fonte(b)) continue;
       // o tanque precisa de fundo, e nada de valor vira água
-      if (!solido(b) || INTOCAVEL.test(b.typeId) || !solido(bloco(dim, ponto(c, d, w, -2)))) return undefined;
+      if (!solido(b) || INTOCAVEL.test(b.typeId) || !solido(bloco(dim, celula(c, d, w, -2)))) return undefined;
       encher.push(b);
     }
   // água que a missão põe tem de ficar presa pelos lados; um lago de verdade já se segura
@@ -104,7 +99,7 @@ export const TRAVESSIA: Molde<Travessia> = {
   },
   chega(t, q) {
     const c: Cena = t.m.cena;
-    const fim = ponto(c, t.missao.config.comprimento + 1, 0);
+    const fim = celula(c, t.missao.config.comprimento + 1, 0);
     q.p.teleport(comecoDe(c), { facingLocation: { x: fim.x + 0.5, y: fim.y + 1, z: fim.z + 0.5 } });
   },
   etapas: [
@@ -148,6 +143,126 @@ export const TRAVESSIA: Molde<Travessia> = {
     }
   },
 };
+
+// ---------------- travessias sem água: o obstáculo montado no ar ou em portas ----------------
+export type NoAr =
+  /** duas margens altas e nada no meio */
+  | { modo: "vao"; texto: string; vao: number }
+  /** degraus soltos, um mais alto que o outro */
+  | { modo: "degraus"; texto: string; degraus: P3[] }
+  /** grades com passagem em lados diferentes, que se abrem com a magia e fecham uma depois da outra */
+  | { modo: "portas"; texto: string; portas: { d: number; w: number }[]; tempo: number; intervalo: number };
+
+const ALTO = 3;
+const placa = (d0: number, d1: number, y: number, w0 = -1, w1 = 1): P3[] => area(d0, d1, w0, w1).map((p) => ({ ...p, y }));
+
+function montaNoAr(t: Tentativa, k: NoAr): string | undefined {
+  if (k.modo === "portas") {
+    const fim = k.portas[k.portas.length - 1].d + 2;
+    if (!achaLivre(t, { chao: area(0, fim, -2, 2) })) return SEM_LUGAR;
+    fecha(t, k);
+    return undefined;
+  }
+  const blocos =
+    k.modo === "vao"
+      ? [...placa(0, 1, ALTO - 1), ...placa(k.vao + 2, k.vao + 3, ALTO - 1)]
+      : [...placa(0, 1, 0), ...k.degraus.flatMap((p) => area(p.d - 1, p.d + 1, p.w - 1, p.w + 1).map((q) => ({ ...q, y: p.y! - 1 })))];
+  const altura = k.modo === "vao" ? ALTO + 2 : Math.max(...k.degraus.map((p) => p.y!)) + 2;
+  const fundo = k.modo === "vao" ? k.vao + 3 : Math.max(...k.degraus.map((p) => p.d)) + 1;
+  const lado = k.modo === "vao" ? 1 : Math.max(1, ...k.degraus.map((p) => Math.abs(p.w) + 1));
+  const ar: P3[] = [];
+  for (let y = 0; y <= altura; y++) ar.push(...placa(0, fundo, y, -lado, lado));
+  if (!achaLivre(t, { ar })) return SEM_LUGAR;
+  const c = quadro(t);
+  return poe(t, blocos.map((p) => ponto(c, p)), k.modo === "vao" ? "minecraft:deepslate_tiles" : "minecraft:chiseled_deepslate") ? undefined : SEM_LUGAR;
+}
+
+const grade = (t: Tentativa, p: { d: number; w: number }) => [0, 1].flatMap((y) => [-2, -1, 0, 1, 2].map((w) => ({ ...ponto(quadro(t), { d: p.d, w, y }), vao: w === p.w })));
+/** fecha a grade inteira (a passagem volta a ser grade) */
+function fecha(t: Tentativa, k: Extract<NoAr, { modo: "portas" }>, i?: number) {
+  for (const p of i === undefined ? k.portas : [k.portas[i]]) for (const g of grade(t, p)) poe(t, [g], "minecraft:iron_bars");
+}
+function abre(t: Tentativa, p: { d: number; w: number }) {
+  for (const g of grade(t, p)) if (g.vao) tira(t, g);
+}
+
+function passoNoAr(t: Tentativa, q: Participante, s: Sinais, k: NoAr) {
+  const c = quadro(t);
+  const r = relativo(c, s.pos);
+  if (k.modo === "vao") {
+    if (s.pos.y < c.base.y + ALTO - 1.2 && r.d > 1) return cai(t, q, meio(ponto(c, { d: 0, w: 0, y: ALTO })), "§7Caiu no vão. De volta à margem.");
+    if (s.noChao && r.d >= k.vao + 1.4 && Math.abs(r.w) <= 1.6 && Math.abs(r.y - ALTO) < 0.6) q.m.fim = true;
+  } else if (k.modo === "degraus") {
+    const i = q.m.degrau ?? 0,
+      p = k.degraus[i];
+    if (!p) return;
+    const de = i ? k.degraus[i - 1] : { d: 0, w: 0, y: 1 };
+    // rede de segurança: quem despenca do último degrau pousa de leve e volta a ele
+    if (r.y < de.y! - 1.5) {
+      q.p.addEffect("slow_falling", 40, { showParticles: false });
+      return cai(t, q, meio(ponto(c, de)), "§7Caiu. De volta ao último degrau.");
+    }
+    brilho(t, { ...meio(ponto(c, p)), y: c.base.y + p.y! + 0.6 });
+    if (s.noChao && Math.hypot(r.d - p.d, r.w - p.w) <= 1 && Math.abs(r.y - p.y!) < 0.4) {
+      q.m.degrau = i + 1;
+      acertou(t, s.pos, 1 + i * 0.15);
+      if (q.m.degrau === k.degraus.length) q.m.fim = true;
+    }
+  } else {
+    if (lider(t, q) && t.m.fechaEm) {
+      k.portas.forEach((p, i) => {
+        const em = t.m.fechaEm[i];
+        if (!em || s.agora < em) return;
+        // ninguém fica preso dentro da grade
+        if ([...t.gente.values()].some((x) => Math.abs(relativo(c, x.p.location).d - p.d) < 0.8)) return;
+        fecha(t, k, i);
+        t.m.fechaEm[i] = 0;
+      });
+    }
+    const i = q.m.porta ?? 0;
+    const p = k.portas[i];
+    const antes = q.m.d ?? r.d;
+    q.m.d = r.d;
+    if (p && antes <= p.d && r.d > p.d) {
+      if (Math.abs(r.w) <= 2.6) {
+        q.m.porta = i + 1;
+        acertou(t, s.pos, 1 + i * 0.15);
+      } else diz(t, "§7Pela porta, não por fora.", q);
+    }
+    const fim = k.portas[k.portas.length - 1].d;
+    if ((q.m.porta ?? 0) === k.portas.length && r.d >= fim + 0.8) q.m.fim = true;
+    else if (t.m.fechaEm && t.m.fechaEm.every((v: number) => !v) && r.d > 1) {
+      q.m.porta = 0;
+      cai(t, q, meio(ponto(c, { d: 0, w: 0 })), "§7As portas fecharam. Do começo.");
+      q.m.d = 0;
+    }
+  }
+  if (q.m.fim && !q.m.contou) {
+    q.m.contou = true;
+    soma(t);
+  }
+}
+function cai(t: Tentativa, q: Participante, para: Vector3, texto: string) {
+  q.p.teleport(para, { keepVelocity: false });
+  diz(t, texto, q);
+}
+
+export function travessiaNoAr(k: NoAr): Molde {
+  return molde({
+    id: "travessia",
+    texto: k.texto,
+    meta: 1,
+    monta: (t) => montaNoAr(t, k),
+    comeco: k.modo === "vao" ? { d: 0, w: 0, y: ALTO } : { d: 0, w: 0, y: k.modo === "degraus" ? 1 : 0 },
+    usou(t) {
+      if (k.modo !== "portas") return;
+      for (const p of k.portas) abre(t, p);
+      t.m.fechaEm = k.portas.map((_, i) => system.currentTick + k.tempo + i * k.intervalo);
+      toca(t, "random.door_open", ponto(quadro(t), { d: k.portas[0].d, w: 0 }), 0.8);
+    },
+    passo: (t, q, s) => passoNoAr(t, q, s, k),
+  });
+}
 
 registraMissao<Travessia>({
   id: "trilha_gelo",
