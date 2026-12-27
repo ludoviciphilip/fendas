@@ -333,13 +333,17 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.29 | Iluminação da Abadia: feixes da rosácea na nave, reflexo da flor no chão e na ponte, luz fraca no sino da torre |
 | 0.15.30 | Casas de bruxa: três casas, uma moradora diferente em cada, já com iluminação própria |
 | 0.15.31 | Coven: três pedras em volta do fogo verde, já com iluminação própria (as Três Irmãs vêm com os chefes) |
-| 0.15.32 | Iluminação das outras estruturas, como na Abadia: a Academia primeiro e com mais cuidado, depois as demais |
+| 0.15.32 | Iluminação das outras estruturas, como na Abadia: a Academia primeiro e com mais cuidado (as demais ficaram para a 0.15.41) |
 | 0.15.33 | Ajustes do teste do Luis: artefato em 1ª pessoa, vida inicial por origem (mágicas com 18), dourado da estufa |
 | 0.15.34 | Barreira inicial das origens mágicas, com vida entre 14 e 18 (ver "Barreira inicial") |
 | 0.15.35 | Clériga Corrompida: fases 1 e 2 mais difíceis; legendas de todos os chefes sem entregar a luta |
-| 0.15.36 | Casa alquímica, laboratório em ruínas e círculo druida |
-| 0.15.37 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
-| 0.15.38 | Grimório, fases da lua e lugares de poder |
+| 0.15.36 | Magia Sapo do Brejo |
+| 0.15.37 | Magias Nuvem de Estimação e Constelação |
+| 0.15.38 | Casa alquímica, laboratório em ruínas e círculo druida |
+| 0.15.39 | Magias Livro Faminto, Sombra Desobediente e Sementes Travessas |
+| 0.15.40 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas |
+| 0.15.41 | Luz do castelo, do forte, das criptas, do acampamento e das vilas: um ou dois pontos fortes em cada |
+| 0.15.42 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
 
@@ -352,7 +356,7 @@ Proposta, a equilibrar no teste:
 - Segura 1 golpe; na maestria 3, 2 golpes; na maestria 5, 3 golpes. Cada golpe segurado tem limite de dano, e o que passar fere.
 - O total sempre fica abaixo da Barreira Arcana, e as duas não se somam.
 
-## Magias com personalidade (pedido do Luis em 2026-12-27; ele ainda vai escolher)
+## Magias com personalidade (pedido do Luis em 2026-12-27; aprovou as seis: "Curti todas, pode fazer as seis! Começa pelo Sapo")
 "a mágia fogo-fátuos é uma das mais divertidas e criativas que usei até então kkkk, seria legal mais magias diferentes assim".
 O que ela tem: age sozinha depois de lançada, tem trajeto próprio à vista, escolhe alvos e muda conforme a situação.
 Propostas: 1 Nuvem de Estimação, 2 Sapo do Brejo, 3 Livro Faminto, 4 Sombra Desobediente, 5 Constelação, 6 Sementes Travessas.
