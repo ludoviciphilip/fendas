@@ -5,6 +5,24 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
 
+## Constelação (0.15.38; `scriptevent fendas:simconstelacao` antes)
+No mundo de teste: `/fendas:magias ceu`, em sobrevivência, com cajado na mão.
+- [ ] Prender as estrelas em sequência é gostoso, ou demora demais entre uma e outra no meio da luta?
+- [ ] Fechar o desenho mirando na primeira estrela é fácil no controle? O anel dourado avisa bem?
+- [ ] As linhas se veem sem esconder os inimigos? E de dia, na neve?
+- [ ] O som subindo a cada estrela ajuda a saber quantas já foram?
+- [ ] A força compensa a preparação? E tente desenhos diferentes: o céu reconhece alguns.
+## Nuvem de Estimação (0.15.38; `scriptevent fendas:simnuvem` antes)
+No mundo de teste: `/fendas:magias ceu` (desfaz com `/fendas:magias volta`), em sobrevivência, com cajado na mão.
+- [ ] Ela tem cara de nuvem emburrada? A demora antes de ir é engraçada ou só atrasa?
+- [ ] Voa devagar na medida? Dá para acompanhar de olho, e ela não tapa o inimigo nem a mira em 1ª pessoa?
+- [ ] A chuva se vê sem poluir? Com várias nuvens ao mesmo tempo, o Switch aguenta?
+- [ ] O aviso do raio (inchar, resmungo, chiado) se percebe? O raio se vê e se ouve na medida?
+- [ ] Nos últimos 4 s dá para notar que ela cansou (fica pálida)? E à noite, o corpo escuro se vê?
+- [ ] Em casa, caverna ou corredor baixo: ela desce sem ficar na sua cara?
+- [ ] Maestria 5 (`/fendas:maestria nuvem_estimacao 5`, escolha o caminho no Diário): o salto do Temporal se vê? A Companhia atrapalha andando atrás?
+- [ ] A força está boa para 30 de mana e 12 s, comparada ao Sapo e à Lança de Gelo?
+
 ## Conquistar em vez de comprar (0.15.37)
 Vale para todos assim que a versão sobe. O que já foi aprendido continua seu.
 - [ ] Mercador da Fenda: ainda parece uma boa loja? O começo da sua origem está à mão? Falta algum item que você procurava?
@@ -32,6 +50,18 @@ Antes: `scriptevent fendas:simlicoes1` a `simlicoes6` no mundo de teste, uma de 
 - [ ] Nas casas e nas vilas de verdade: nada construído muda, nenhum morador se machuca, a reputação não cai.
 - [ ] No coven: a voz aparece depois de vencer os cultistas, some na noite de ritual e a lição em curso acaba com aviso.
 - [ ] Com outra pessoa: quem entra junto ganha junto. Morrer ou sair no meio não deixa nada para trás.
+
+## Nuvem fujona e estrelas soltas (0.15.38; `scriptevent fendas:simlicoes7` e `simensino` antes)
+Peça as duas lições ao Mestre da Academia. Para provar sem os requisitos: `/fendas:teste` > "Lições (conquistar)".
+
+- [ ] A nuvem: tem graça? Dá para entender o que cada parada quer só pelas falas? O quanto é irritante correr sem querer?
+- [ ] Com o controle no Switch 2: andar, andar devagar e correr se distinguem bem? Abaixar perto dela funciona?
+- [ ] Ela voa pelos corredores sem atravessar parede nem sumir, e a chuva dela se vê? A cara pálida aparece quando cansa?
+- [ ] O percurso na Academia de verdade: dá para seguir sem precisar abrir porta? Dura quanto?
+- [ ] As estrelas: dá para ver a ordem em que piscam, de dia e de noite, sob a cúpula? O som ajuda?
+- [ ] Mirar numa estrela com o controle é fácil? Cinco estrelas é demais?
+- [ ] O desenho fechando se vê? As estrelas cabem na sala sem atravessar a parede?
+- [ ] Com duas pessoas: as duas ganham. Morrer ou sair no meio: não sobra nuvem.
 
 ## Lições da Academia e da Abadia (`scriptevent fendas:simmoldes1`, `simmoldes2` e `simmoldes3` antes)
 
@@ -214,9 +244,7 @@ Antes, no mundo de teste: `scriptevent fendas:simcasas` e `scriptevent fendas:si
 
 ## 0.15.22: Academia, varinhas, estrada, câmera e mira
 - [ ] Academia: chegada, pontes, interiores, travamento ao aparecer, luz à noite.
-- [ ] Aula: comprar, lançar a magia, sair no meio e repetir sem pagar. Os dois em aula ao mesmo tempo.
 - [ ] Três livros na biblioteca, para cada jogador.
-- [ ] Prova final: 2, 3 e 3 inimigos, só magia. Difícil demais sozinho? Fácil demais?
 - [ ] Tempestade no baú da ala em ruínas, uma para cada um.
 - [ ] Poções no Mercador de Magia: preço bom?
 - [ ] Varinha em 1ª pessoa: ela se mexe? Rastro na cor certa? Barreira dá para perceber? Mão secundária?
@@ -797,7 +825,7 @@ Para ir: `/fendas:teste` > "Ir à Abadia mais próxima" (ou `/fendas:irpara abad
 - [ ] O lago: margem natural, sem parede de água, sem água escorrendo, sem bloco solto em volta.
 - [ ] À noite: rosácea clara, capela ciano, nave e ponte iluminadas; neblina baixa sem tapar demais.
 - [ ] Sino distante de tempos em tempos (volume e distância agradam?).
-- [ ] Mestre no claustro (arco à esquerda da nave): janela, aula de um milagre de proteção, do Dom da Vida e de um que fere; poções.
+- [ ] Mestre no claustro (arco à esquerda da nave): a lista de lições se lê bem; poções.
 - [ ] Capela: luta com água na cintura, guardas não saem nem renascem; baú no fundo dá a parte de cada um uma vez e não quebra.
 - [ ] No Switch 2: engasgo ao gerar a obra e ao chegar.
 

@@ -26,7 +26,7 @@ import { ajusteDe, seguraMagia } from "./ajustes";
 import { golpeAbsorvido } from "./barreiras";
 import { CATALYSTS } from "../build/scaling";
 import { varinhaDe } from "./varinhas_dados";
-import { Forca, TEMPOS, forcaDe } from "./forcas";
+import { Forca, TEMPOS, ritualDe } from "./forcas";
 import { flash, lightNear } from "../core/light";
 import { COL, RGBA, fx, living, log, now, norm, sound, vidaNoGolpe } from "../core/util";
 import { apaga, brilha, startBrilho } from "./brilho";
@@ -74,7 +74,7 @@ const PROPRIAS = new Map<string, Conjuracao>();
 export const defineConjuracao = (id: string, c: Conjuracao) => void PROPRIAS.set(id, c);
 /** tempo de conjuração já com maestria e armadura; nunca instantâneo */
 export const noRitmo = (tempo: number, ritmo = 1) => Math.max(Math.min(4, tempo), Math.round(tempo * ritmo));
-export function conjuracaoDe(id: string, forca: Forca = forcaDe(id)): Required<Conjuracao> {
+export function conjuracaoDe(id: string, forca: Forca = ritualDe(id)): Required<Conjuracao> {
   return { ...PADRAO, cor: CORES[id] ?? PADRAO.cor, ...PROPRIAS.get(id), tempo: TEMPOS[forca] };
 }
 
@@ -262,7 +262,7 @@ function acompanha() {
  * A mana só sai em `soltar`.
  */
 export function conjura(p: Player, id: string, soltar: () => boolean, falhou: () => void, o: { nome?: string; raca?: boolean; ritmo?: number } = {}) {
-  const forca: Forca = o.raca ? "raca" : forcaDe(id);
+  const forca: Forca = o.raca ? "raca" : ritualDe(id);
   const c = conjuracaoDe(id, forca);
   c.tempo = noRitmo(c.tempo, o.ritmo);
   const eu: Andamento = { id, nome: o.nome ?? id, p, forca, t0: now(), tempo: c.tempo, itens: itensDe(p), falhou };

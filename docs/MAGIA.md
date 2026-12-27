@@ -519,3 +519,33 @@ novo lançamento, erro, e uma varredura (ao carregar e a cada 5 s) depois de que
   em molang conforme `fendas:lingua`.
 - Gula encurta os tempos de língua, engole e cheio; os clipes podem ser cortados um pouco antes do fim.
 
+## Nuvem de Estimação (0.15.38)
+Aprovado: "uma nuvenzinha emburrada persegue um inimigo, chove nele e, já molhado, solta um raio. Se ele morrer, ela procura outro."
+
+- Feitiço, Inteligência 12, 30 de mana, recarga de 12 s, fica 14 s. **Onde se aprende: na Academia**, na lição da nuvem fujona. Teste: `/fendas:magias ceu`.
+- Demora um instante a obedecer, voa devagar até o alvo (o travado primeiro, depois o monstro mais perto) e para em cima dele.
+  Sozinha só escolhe monstro; o resto, só com a mira travada. Sem ninguém por 3 s, vai embora.
+- **Chuva:** fere de leve a cada segundo quem está embaixo, molha, deixa um pouco lento e apaga o fogo.
+- **Raio:** depois de uns 2 s de chuva, e de novo a cada pouco mais de 2 s. Incha e reclama antes. Em quem já veio molhado de outra magia,
+  vem antes. É efeito nosso: não põe fogo nem transforma bicho.
+- **Cansada:** nos últimos 4 s a chuva afina e não começa raio novo.
+- Lugar baixo: ela desce junto do teto, e nunca fica na frente dos olhos de quem joga.
+- Maestria 5: **Temporal** (o raio salta para outro molhado a até 6 blocos) ou **Companhia** (fica 18 s; sem inimigo, segue o dono e apaga o
+  fogo nele).
+- Os molhados combinam com o resto: a Lança de Gelo congela quem está na chuva.
+
+### Contrato com o modelo (não mudar)
+- Entidade `fendas:nuvem_estimacao`, frente em -z, corpo de cerca de 1,2 x 0,8 bloco, caixa de colisão 0,2 x 0,2, sem gravidade.
+- `fendas:estado` (0 a 5): 0 `idle` (laço), 1 `surge` 0,6 s, 2 `chove` (laço), 3 `incha` 0,6 s (aviso do raio), 4 `raio` 0,4 s, 5 `some` 0,8 s.
+- `fendas:cansada` (verdadeiro nos últimos 4 s de vida): o modelo troca para uma cara pálida e cansada. Se o manifesto do modelo tiver a
+  textura `cansada`, `gen_nuvem.py` já a troca sozinho.
+- A chuva e o raio são partículas, não modelo. `addon/scripts/gen_nuvem.py` desenha um provisório enquanto não houver
+  `art/blockbench/nuvem_estimacao.bbmodel`.
+
+## Constelação (0.15.38)
+Feitiço forte de preparação (`magia/constelacao.ts`, `fendas:simconstelacao`, `/fendas:magias ceu`). Cada lançamento curto prende uma estrela no
+ponto mirado, a até 16 blocos e na altura do peito; 8 de mana cada. De 3 a 6 estrelas, mirar de novo na primeira (com folga) e lançar fecha o
+desenho, sem custo: três ondas queimam quem está dentro, mais fortes a cada estrela. Área acima de 90 blocos quadrados divide o dano (nunca abaixo
+de 60%). As estrelas apagam 12 s depois da última e devolvem metade da mana; levar dano não apaga, morrer sim. Figuras reconhecidas dão um bônus
+pequeno e um nome na tela: a lista é surpresa, fica só no código. As ondas quase não empurram, e quem já levou uma continua valendo até um pouco além da linha (1,5 bloco); sair andando ou esquivando ainda escapa. Maestria 5: **Cadente** (as estrelas caem nos vértices, com um baque leve para o miolo) ou **Firmamento** (quem é
+companheiro dentro do desenho recupera um pouco de mana). Descanso de 10 s depois de fechar.

@@ -48,7 +48,19 @@ const CAMINHOS_SAPO: Record<Via, { nome: string; desc: string }> = {
   a: { nome: "Gula", desc: "Dá mais uma abocanhada e engole mais depressa." },
   b: { nome: "Lodo", desc: "O lodo fere mais e por mais tempo, e onde o cuspido cai fica uma poça." },
 };
-export const caminhosDe = (id: string) => (id === VEU.id ? CAMINHOS_VEU : id === "sapo_brejo" ? CAMINHOS_SAPO : CAMINHOS[temForca(id) ? "forca" : "uso"]);
+/** a Nuvem de Estimação (magia/nuvem.ts) */
+const CAMINHOS_NUVEM: Record<Via, { nome: string; desc: string }> = {
+  a: { nome: "Temporal", desc: "O raio salta para outro inimigo molhado que esteja perto." },
+  b: { nome: "Companhia", desc: "Dura mais e, sem inimigo, segue você e apaga o fogo que o pegar." },
+};
+/** a Constelação (magia/constelacao.ts) */
+const CAMINHOS_CONSTELA: Record<Via, { nome: string; desc: string }> = {
+  a: { nome: "Cadente", desc: "Ao fechar, as estrelas caem sobre os pontos do desenho." },
+  b: { nome: "Firmamento", desc: "Companheiros dentro do desenho recuperam um pouco de mana." },
+};
+/** magias cujos caminhos mudam o que elas fazem: o próprio módulo os lê */
+const PROPRIOS: Record<string, Record<Via, { nome: string; desc: string }>> = { sapo_brejo: CAMINHOS_SAPO, nuvem_estimacao: CAMINHOS_NUVEM, constelacao: CAMINHOS_CONSTELA };
+export const caminhosDe = (id: string) => (id === VEU.id ? CAMINHOS_VEU : (PROPRIOS[id] ?? CAMINHOS[temForca(id) ? "forca" : "uso"]));
 
 export const pontosDe = (d: PlayerData, id: string) => d.maestria?.[id]?.xp ?? 0;
 export function nivelDe(d: PlayerData, id: string): number {
@@ -67,7 +79,7 @@ export function efeitoDe(id: string, n: number, via?: Via): Ajuste {
     if (n >= MAX_NIVEL && via === "b") a.mana *= 0.65;
     return a;
   }
-  if (n < MAX_NIVEL || !via || id === "sapo_brejo") return a; // o sapo lê o caminho sozinho
+  if (n < MAX_NIVEL || !via || PROPRIOS[id]) return a; // essas leem o caminho sozinhas
   if (temForca(id)) {
     if (via === "a") a.poder *= 1.2;
     else (a.tempo *= 0.65), (a.mana *= 0.85), (a.recarga *= 0.8);
@@ -86,6 +98,7 @@ export function textoDaMagia(id: string, n: number, via?: Via): string {
   const t = textoEfeito(efeitoDe(id, n, via));
   if (id === "sapo_brejo")
     return [t, n >= 3 && "uma abocanhada a mais", n >= MAX_NIVEL && via === "a" && "outra abocanhada, e engole mais depressa", n >= MAX_NIVEL && via === "b" && "lodo mais forte e poça"].filter((x) => x && x !== "sem bônus ainda").join(", ") || t;
+  if (PROPRIOS[id] && n >= MAX_NIVEL && via) return [t !== "sem bônus ainda" && t, PROPRIOS[id][via].nome].filter(Boolean).join(", ");
   if (id !== VEU.id) return t;
   return [seguraTexto(n), t !== "sem bônus ainda" && t, n >= MAX_NIVEL && via === "b" && "dura o dobro"].filter(Boolean).join(", ");
 }
@@ -111,14 +124,16 @@ export const sobe: { f?: (p: Player, id: string, n: number) => void } = {};
 
 export function pontosDoUso(p: Player, id: string): number {
   let soma = 0;
+  // cada estrela é um lançamento: ensina pouco, senão um desenho valeria várias magias fortes
+  const ganho = id === "constelacao" ? 1 : GANHO[forcaDe(id)];
   for (const e of enemiesNear(p.dimension, p.location, 24) as Entity[]) {
     if (!isEnemy(e) || !living(e)) continue;
     const k = `${p.id}:${id}:${e.id}`;
     const ja = ensinou.get(k) ?? 0;
     // chefe e inimigo forte ensinam o dobro e não se esgotam
-    if (forte(e)) return GANHO[forcaDe(id)] * 2;
+    if (forte(e)) return ganho * 2;
     if (soma || ja >= POR_INIMIGO) continue;
-    soma = GANHO[forcaDe(id)];
+    soma = ganho;
     ensinou.set(k, ja + soma);
   }
   if (soma || !FORA_DE_LUTA.has(id)) return soma;
