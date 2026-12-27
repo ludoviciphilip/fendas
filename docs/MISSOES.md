@@ -1,0 +1,54 @@
+# Missões e conquistas: contrato das frentes
+
+Habilidade se conquista jogando. Esta é a base comum; com a chave desligada, lojas, aulas e baús seguem a regra antiga.
+
+## Registro (`addon/src/build/fontes.ts`)
+
+Uma entrada em `FONTE` por habilidade que se aprende: `destino`, `molde`, `tarefa` e `pista` (texto de jogador), `sorteio`, `preco` (só no Mercador), `tema` (masmorra), `surpresa`, `provisorio` e `destinoFinal`. `LUGARES` dá o nome e o rumor de cada lugar. Importa só `build/memory.ts`.
+
+- Consultas: `porDestino(d)`, `porMolde(m)`, `sorteaveis("cinza" | "pergaminho")`, `vendidas()`.
+- Entrada com `surpresa`: fora da wiki, das mensagens, dos commits e das listas de teste (a tarefa e a pista também).
+- `destino` é onde funciona hoje; `destinoFinal`, o planejado.
+- **Chave única:** `CONQUISTA.ligada`. `ondeAprende`, `saiEmPergaminho` e `precoDaMagia` (`magia/onde_aprende.ts`) passam por ela. Ligada, `ondeAprende` responde `"missao"` para o que não é loja nem aula, e sorteio nunca dá forte, suprema nem prêmio de chefe.
+- A chave só é ligada no mesmo commit em que os novos lugares funcionam. A loja é montada ao carregar o jogo, então ligar é mudar o código, não um comando.
+- Quem sorteia Cinza (`world/dungeons.ts`, `boss/zefira.ts`) ainda sorteia todas: passar a usar `saiEmPergaminho`/`sorteaveis("cinza")`.
+
+## Conquista (`addon/src/quests/concede.ts`)
+
+- `conquista(p, id)`: uma vez por jogador; aprende a magia ou dá a Cinza, avisa e salva. Cinza sem vaga na mochila espera em `data.entregas` e chega sozinha.
+- `temConquista(p, id)`; `primeiraVez(p, chave)` para "1º baú de cada lugar" e "1ª vitória" (chave curta, por jogador); `premioEmPergaminho(p, id)` é o que as supremas usam.
+- Campos em `core/data.ts`: `conquistas`, `premios`, `entregas`, `missao`. Todos zeram no `recomeca`.
+
+## Motor (`addon/src/quests/etapas.ts`)
+
+- `registraMissao({ id, nome, pede, fim, molde, config, magia? })`: `id` é o da habilidade; uma missão por habilidade.
+- `iniciar(p, id, { lugar, origem?, frente?, teste? })` devolve o motivo quando não pode. `desistir(p)`, `missaoDe(p)`, `diarioMissao(p)`.
+- Mesmo `lugar`: a mesma missão entra junto (até `vagas`); o resto ouve que está ocupado. Quem está junto no fim ganha.
+- Morte, saída, troca de dimensão, afastamento (`raio`), tempo (`dura`), reinício ou erro encerram só a tentativa.
+
+### Escrever um molde (`quests/moldes/<nome>.ts`; exemplo: `travessia.ts`)
+
+`Molde`: `id`, `vagas`, `dura`, `raio`, `prepara(t)` (monta; devolve o motivo se não couber), `chega(t, q)`, `sai?(t, q)`, `limpa(t)` (aguenta cena pela metade) e `etapas`, cada uma com `texto`, `meta`, `entra?(t)`, `passo?(t, q, sinais)` (a cada 4 ticks, por pessoa) e `sinal?(t, q, fato)`.
+
+- Fatos: `usou`, `ferido`, `bateu`, `matou` (só alvo marcado), `colocou`.
+- Avanço: `soma(t)`; aviso: `diz(t, texto, q?)`; alvo: `marca(t, entidade)`. Estado da cena em `t.m`, da pessoa em `q.m`.
+- Blocos: `poeCenario`/`tiraCenario` (`magia/temporarios.ts`), nunca `setType` solto. A magia age por cima do cenário e ele volta mesmo assim.
+- Magia emprestada: o motor empresta e recolhe; quem tenta precisa dos atributos dela.
+- Alvo que é monstro em zona pacífica (Academia, Abadia): a varredura do lugar precisa poupar quem tem a marca `fendas_missao`.
+- Importe o arquivo do molde no `main.ts`, depois de `quests/etapas`.
+
+## Arquivos de cada frente
+
+| Frente | Arquivos |
+|---|---|
+| A: lojas, Diário, ficha, wiki | `ui/menu.ts`, `ui/ficha.ts`, `ui/diario.ts`, `ui/teste.ts`, `build/pergaminho.ts`, `site/build_wiki.py`, `test/sim_lojas.ts`, `test/sim_pergaminho.ts`, `test/sim_veu.ts` |
+| B: aulas e missões | `quests/moldes/*.ts`, `quests/bruxas.ts`, `world/academia_ensino.ts`, `world/abadia_ensino.ts`, `world/casas_bruxa.ts`, `world/villages.ts` (Mestre e guarda), `test/sim_ensino.ts`, `sim_abadia.ts`, `sim_casas.ts`, `sim_mundo_vivo*.ts` |
+| C: chefes e estruturas | `world/dungeons.ts`, `world/castles.ts`, `world/academia.ts`, `world/abadia.ts`, `world/coven.ts`, `magia/supremas.ts`, `boss/zefira.ts`, `test/sim_dungeons.ts`, `sim_coven.ts`, `sim_masmorras.ts` |
+
+`build/fontes.ts`, `quests/concede.ts`, `quests/etapas.ts`, `core/data.ts`, `quests/vila_conversa.ts` e `races/provacoes.ts` são da base: as frentes usam.
+
+Na troca das aulas (frente B): quem pagou e não terminou (`data.ensino.pagas`) recebe as Penas de volta uma vez e a aula sai de graça.
+
+## Testes
+
+`fendas:simfontes` (registro e chave) e `fendas:simmissao` (motor, travessia e conquista). No jogo: `/fendas:teste`, "Missão de exemplo: travessia".
