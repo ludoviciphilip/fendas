@@ -1,10 +1,13 @@
-/** Comparar brilho: o botão coloca e tira tudo, os manequins não ferem nem apanham, nenhum bloco muda, somem sozinhos e
- *  não ficam depois de um reinício. scriptevent fendas:simbrilho (SÓ no mundo de teste) */
+/** Comparar brilho: a regra da luz nas armaduras (tabela medida pelo brilho.py), o botão coloca e tira tudo, os manequins
+ *  não ferem nem apanham, nenhum bloco muda, somem sozinhos e não ficam depois de um reinício.
+ *  scriptevent fendas:simbrilho (SÓ no mundo de teste) */
 import { BlockVolume, Entity, GameMode, Player, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { health, log } from "../core/util";
 import { withArea } from "../realm/arquipelago";
+import { CONJUNTOS } from "../realm/armaduras_dados";
 import { PECAS, esqueceBrilho, mostraBrilho, poeBrilho, recolheBrilho, tiraBrilho, varreBrilho } from "../ui/brilho_compara";
+import { ARMADURAS_BRILHO } from "../ui/brilho_dados";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
@@ -16,6 +19,18 @@ async function run() {
   const [X, Y, Z] = [TEST_ZONE_X + 400, 180, TEST_ZONE_Z + 1700];
   const gente: Player[] = [];
   log("----- sim brilho começou -----");
+
+  // a regra: toda base de armadura com passe de brilho tem verde no MER, e nenhum pixel fora do brilho emite
+  const medidas = Object.entries(ARMADURAS_BRILHO);
+  const ruins = (f: (m: [number, number, number]) => boolean) => medidas.filter(([, m]) => !f(m)).map(([k, m]) => `${k} ${m.join("/")}`).join(", ");
+  check("há armaduras medidas", medidas.length >= 33, `${medidas.length}`);
+  const semVerde = ruins(([brilho, emitem]) => brilho > 0 && emitem === brilho);
+  check("toda base de armadura com brilho emite onde o brilho desenha", !semVerde, semVerde);
+  const vaza = ruins(([, , fora]) => fora === 0);
+  check("nenhum pixel fora do brilho emite", !vaza, vaza);
+  const desenhos = medidas.map(([k]) => k.replace(/(_cristal|_sangue)?(_[23])?(_f)?$/, ""));
+  check("cada medida é de um conjunto do jogo", desenhos.every((d) => d in CONJUNTOS), desenhos.filter((d) => !(d in CONJUNTOS)).join(", "));
+
   try {
     await withArea(dim, "simbrilho", { x: X - 24, y: Y - 2, z: Z - 24 }, { x: X + 24, y: Y + 8, z: Z + 24 }, async () => {
       await wait(20);
@@ -51,7 +66,7 @@ async function run() {
       recolheBrilho(p);
       await wait(5);
       check("o outro botão tira tudo", meus().length === 0, `${meus().length}`);
-      mostraBrilho(p, "guardiao");
+      mostraBrilho(p, "aroeira");
       await wait(5);
       check("uma peça só", meus().length === 3, `${meus().length}`);
       tiraBrilho(p.id);

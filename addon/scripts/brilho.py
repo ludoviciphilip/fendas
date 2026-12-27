@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""brilho.py -- o quanto cada peça acende à noite.
+"""brilho.py -- o que acende à noite no Vibrant Visuals.
 
-Dois caminhos, ambos aplicados só nas peças de AMOSTRA:
+Regra INFERIDA de oito peças vistas no jogo (Luis, 27/12; docs/BRILHO.md), sem outra prova: com duas camadas no mesmo
+lugar (base e passe emissivo), vale o MER da BASE. Base sem verde fica apagada, mesmo com o passe em 255.
 
-1. Vibrant Visuals (o que o dono usa): quem manda é o MER do texture_set (verde = emissivo, vermelho = metal,
-   azul = rugosidade). Cada passe de brilho ganha texture_set próprio e a base ganha metal/rugosidade por material.
-2. Sem Vibrant Visuals: no material entity_emissive_alpha o pixel brilha na proporção da TRANSPARÊNCIA
-   (Bedrock Wiki, visuals/glowing-texture): 12 brilha cheio, 255 é superfície comum, 0 é descartado.
+Por isso cada entrada de TRATAMENTO dá à base um MER com verde só onde o passe desenha. Onde a peça foi aprovada com o
+tratamento completo, o passe também ganha o mesmo MER e o alpha do nível (serve a quem joga sem Vibrant Visuals: no
+entity_emissive_alpha o pixel brilha na proporção da transparência; 12 brilha cheio, 255 é superfície comum).
+Nenhuma cor muda.
 
 É o ÚLTIMO passo do build.sh: os geradores e o bb_import regravam as texturas e este script aplica por cima.
-Também escreve os manequins fendas:brilho_<peça>_a/_b/_c do /fendas:teste → Comparar brilho.
+Também escreve os manequins fendas:brilho_<peça>_a/_b/_c do /fendas:teste → Comparar brilho e src/ui/brilho_dados.ts.
 
   brilho.py                aplica em FENDAS_ADDON_ROOT (ou addon/)
   brilho.py --lista X.md   só escreve a lista do estado das texturas (rode sobre um addon gerado, sem brilho)
@@ -26,33 +27,81 @@ from PIL import Image
 
 ADDON = Path(os.environ["FENDAS_ADDON_ROOT"]) if os.environ.get("FENDAS_ADDON_ROOT") else Path(__file__).resolve().parent.parent
 RP, BP = ADDON / "RP", ADDON / "BP"
-
-# nível -> (intensidade do alpha, verde do MER). Na Mojang os olhos ficam em 5 a 64 (enderman 32, phantom 64).
-NIVEIS = {"fraco": (0.3, 40), "medio": (0.6, 100), "forte": (1.0, 200)}
+ENT = "textures/entity/"
 # abaixo disto o pixel é "preto": fica em 255 e não emite, porque aceso é quase igual e com alpha baixo arriscaria sumir
 ESCURO = 24
 ALPHA_CHEIO = 12
-ANTES, SO_MER = "textures/entity/brilho_antes/", "textures/entity/brilho_mer/"
+# intensidade do alpha do passe (só sem Vibrant Visuals). 0.3 só existe para desfazer a amostra da 0.15.45
+ALFA_MEDIO, ALFA_FORTE = 0.6, 1.0
+ALFAS = (0.3, ALFA_MEDIO, ALFA_FORTE)
+ANTES, FORTE = ENT + "brilho_antes/", ENT + "brilho_forte/"
+VELHAS = (ENT + "brilho_mer/",)  # pasta da amostra anterior
 MARCA = "_mer_b"  # nome dos MER daqui: é como se sabe que o texture_set no lugar já é nosso
+VERDE_FORTE = 200  # a letra "mais forte" da comparação
 
-# peça -> nível, passes de brilho (globs sob textures/entity/) e material da base: (onde, metal, rugosidade)
-# onde: brilho (pixels que acendem), metal (já metálicos), quente (ouro/cobre/latão), placa (cinza), vidro (translúcido)
-AMOSTRA = {
-    "cleriga": {"nivel": "forte", "texturas": ["cleriga_corrompida_glow"], "material": [("brilho", None, 30)]},
-    "experimento": {"nivel": "medio", "texturas": ["experimento*_glow"], "mer_de": "experimento",
-                    "material": [("quente", 255, 90), ("vidro", 0, 20), ("brilho", 0, 30)]},
-    "forjado": {"nivel": "medio", "texturas": ["npc/forjado_r1_glow"], "material": [("metal", None, 70), ("brilho", None, 30)]},
-    "guardiao": {"nivel": "forte", "texturas": ["guardiao_gelo_glow"], "material": [("tudo", None, 100), ("brilho", None, 20)]},
-    "cajado": {"nivel": "medio", "texturas": ["armas/cajado_erudito_fx"], "base": ["armas/cajado_erudito"],
-               "material": [("quente", 255, 80)]},
-    "armadura": {"nivel": "medio", "texturas": ["armaduras/sol_morto_glow", "armaduras/sol_morto_f_glow"],
-                 "material": [("placa", 180, 120), ("quente", 255, 70), ("brilho", None, 40)]},
-    "nova": {"nivel": "fraco", "texturas": ["vfx/mg_nova_*"], "material": []},
-    "raio": {"nivel": "medio", "texturas": ["vfx/mg_raio_liga_*"], "material": []},
+# ------------------------------------------------------------------ material da base: (onde, metal, rugosidade)
+# Fora das regras a base fica em metal 0 e rugosidade 255, o mesmo que o jogo usa sem texture_set.
+# "pano": capa, saia, cauda e fitas nunca viram metal (vem da geometria, não da cor).
+OURO = ("ouro", 220, 80)
+PRATA = ("prata", 220, 75)
+MATERIAL_ARMADURA = {
+    "netherite": [("chapa", 180, 110)],
+    # aprovada no jogo pelo dono: não mexer
+    "sol_morto": [("placa", 180, 120), ("quente", 255, 70)],
+    "catedral": [OURO],                        # marfim é pano; ouro velho é metal
+    "colosso": [("bronze", 200, 110)],         # pedra fosca, faixas de bronze
+    "coracao_bosque": [],                      # galhos e folhas
+    "dragao": [],                              # osso e escama
+    "inverno": [("gelo", 0, 50)],              # gelo polido; marinho e pelo são pano
+    "opera_tempestade": [PRATA],               # casaca de pano com prata
+    "pistoleiro": [("latao", 220, 90)],        # couro e pano não viram metal
+    "rainha_lua": [PRATA, ("gelo", 0, 40)],    # prata das fases da lua, cristal liso
+    "rainha_lua_cristal": [PRATA, ("gelo", 0, 40)],
+    "rainha_lua_sangue": [PRATA, ("gelo", 0, 40)],
+    "astronomo": [("latao", 220, 90)],         # aros de latão
+    "bruxa_pantano": [],                       # pano
+    "vidraca": [],                             # pano e pedra; o vidro é o próprio brilho
+    "viuva_lua": [PRATA],                      # beiras de prata
+    # cortes femininos da Rainha: o vestido é pano claro (nunca metal); o cristal é liso
+    "rainha_lua_f": [("gelo", 0, 40)],
+    "rainha_lua_cristal_f": [("gelo", 0, 40)],
+    "rainha_lua_sangue_f": [],
 }
-# letra A, B, C de cada peça -> v: como era, m: só o MER novo, n: MER novo e alpha novo (o que o build entrega)
-ORDEM = {"cleriga": "vnm", "experimento": "nvm", "forjado": "mvn", "guardiao": "nmv",
-         "cajado": "vmn", "armadura": "mnv", "nova": "nvm", "raio": "vnm"}
+
+# ------------------------------------------------------------------ o que é tratado
+# verde: emissivo na base onde o passe desenha. alfa: None = passe fica como o gerador fez.
+# passe: o passe também ganha o MER. origem: de qual base emprestar o MER quando a variante não tem.
+
+
+def _t(texturas, verde, alfa=None, passe=False, **k):
+    return dict({"texturas": texturas, "verde": verde, "alfa": alfa, "passe": passe}, **k)
+
+
+TRATAMENTO = {
+    # pedido do dono: o mesmo tratamento aprovado na Sol Morto, em todas as armaduras com passe de brilho
+    "armaduras": _t(["armaduras/*_glow"], 100, ALFA_MEDIO, True),
+    # a base não emitia em lugar nenhum
+    "experimento": _t(["experimento*_glow"], 100, ALFA_MEDIO, True, origem="experimento"),
+    "aroeira": _t(["guardiao_druida_glow"], 40, None, True),  # adorada: discreto, sem mudar cor nem material
+    "semente": _t(["semente_travessa_glow"], 200, ALFA_FORTE, True),
+    "sombra": _t(["sombra_desobediente_glow"], 100, ALFA_MEDIO, True),
+    # mesma causa, antes classificadas como "no máximo" (o passe tinha MER, a base não): só a base muda
+    "artefatos": _t(["artefatos/*_luz"], 100),
+    "lua": _t(["lua/lua_?_luz"], 100),
+    "formas": _t(["formas/*_glow"], 200),
+    "vassouras": _t(["vassouras/vassoura_bruxa_luz", "vassouras/vassoura_vento_luz"], 200),
+    "vassoura_lua": _t(["vassouras/vassoura_lua_luz"], 100),
+    # magia: o nível que o passe já pedia, igual ao das outras magias
+    "artes": _t(["vfx/art_*_luz", "vfx/tiro_art_*_luz"], 255),
+}
+# passe único (sem base): o emissivo vai só nos pixels do osso indicado. (geometria, osso, verde, alfa)
+SOZINHAS = {"reitor_vela": ("reitor_vela", "chama", 200, ALFA_FORTE)}
+
+# ------------------------------------------------------------------ comparação no jogo
+# letra A, B, C de cada peça -> v: como era, n: novo (o que o build entrega), f: novo com verde 200
+ORDEM = {"netherite": "nfv", "astronomo": "vnf", "rainha": "fvn", "aroeira": "nvf"}
+COMPARA_ARMADURA = {"netherite": "netherite", "astronomo": "astronomo_f", "rainha": "rainha_lua_f"}
+DRUIDA = "guardiao_druida"
 
 
 def alvo(intensidade):
@@ -61,25 +110,33 @@ def alvo(intensidade):
     return round(255 - intensidade * (255 - ALPHA_CHEIO))
 
 
-def brilho(img, intensidade):
-    """devolve a textura com o alpha do nível. Só muda pixel 100% opaco e não preto: cor, pixel vazio e alpha
-    intermediário (feito de propósito) ficam como estão, e nenhum pixel desenhado vira 0."""
+def pixels(img):
+    return zip(*[iter(img.tobytes())] * 4)
+
+
+def mascara_de(img):
+    return [a > 0 and max(r, g, b) >= ESCURO for r, g, b, a in pixels(img)]
+
+
+def brilho(img, intensidade, mascara=None):
+    """devolve a textura com o alpha do nível. Só muda pixel 100% opaco e não preto (e dentro da máscara, se houver):
+    cor, pixel vazio e alpha intermediário (feito de propósito) ficam como estão, e nenhum pixel desenhado vira 0."""
     a = alvo(intensidade)
     out = img.convert("RGBA").copy()
     px = out.load()
     for y in range(out.height):
         for x in range(out.width):
             r, g, b, al = px[x, y]
-            if al == 255 and max(r, g, b) >= ESCURO:
+            if al == 255 and max(r, g, b) >= ESCURO and (mascara is None or mascara[y * out.width + x]):
                 px[x, y] = (r, g, b, a)
     return out
 
 
 def _derivada(cur, orig):
-    """cur é orig já passado por brilho() em algum nível? (rodar duas vezes, ou trocar o nível sem regerar)"""
+    """cur é orig já passado por brilho() em algum nível?"""
     if cur.size != orig.size:
         return False
-    alvos = {alvo(i) for i, _ in NIVEIS.values()}
+    alvos = {alvo(i) for i in ALFAS}
     a, b = cur.tobytes(), orig.tobytes()
     return all(a[i:i + 3] == b[i:i + 3] and (a[i + 3] == b[i + 3] or (b[i + 3] == 255 and a[i + 3] in alvos))
                for i in range(0, len(a), 4))
@@ -152,6 +209,18 @@ def noutra(pasta, p):
     return RP / (pasta + p.relative_to(RP / "textures/entity").as_posix())
 
 
+def base_de(p):
+    base = p.with_name(re.sub(r"_(glow|luz)$", "", p.stem) + ".png")
+    if base == p or not base.exists():
+        raise SystemExit(f"brilho: {rel_de(p)} não tem a textura de base")
+    return base
+
+
+def armaduras():
+    """nome do desenho -> (passe, base) de toda armadura com passe de brilho"""
+    return {p.stem[:-5]: (p, base_de(p)) for p in arquivos(TRATAMENTO["armaduras"]["texturas"])}
+
+
 # ------------------------------------------------------------------ MER (Vibrant Visuals)
 def le_mer(p, tam):
     """o MER do texture_set ao lado de p, como imagem RGB; None se não houver"""
@@ -171,19 +240,21 @@ def le_mer(p, tam):
     return im if im.size == tam else im.resize(tam, Image.NEAREST)
 
 
+def grava_mer(p, mer):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    mer.save(p.parent / f"{p.stem}{MARCA}.png")
+    grava(p.with_suffix(".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {
+        "color": p.stem, "metalness_emissive_roughness": p.stem + MARCA}})
+
+
 def guarda_original(p):
-    """copia p (cor e texture_set) para brilho_antes. O texture_set só é copiado enquanto ainda for o do gerador."""
+    """copia p (cor e texture_set) para brilho_antes. Chame depois de limpa(), com p ainda como o gerador deixou."""
     copia = noutra(ANTES, p)
     copia.parent.mkdir(parents=True, exist_ok=True)
-    cur = Image.open(p).convert("RGBA")
-    if not (copia.exists() and _derivada(cur, Image.open(copia).convert("RGBA"))):
-        cur.save(copia)
-    ts, ts_c = p.with_suffix(".texture_set.json"), copia.with_suffix(".texture_set.json")
-    if ts.exists() and MARCA in ts.read_text():
-        return copia
-    ts_c.unlink(missing_ok=True)
-    if ts.exists():
-        shutil.copyfile(ts, ts_c)
+    shutil.copyfile(p, copia)
+    ts = p.with_suffix(".texture_set.json")
+    if ts.exists() and MARCA not in ts.read_text():
+        shutil.copyfile(ts, copia.with_suffix(".texture_set.json"))
         for k, v in le(ts)["minecraft:texture_set"].items():
             if k != "color" and isinstance(v, str):
                 for e in (".tga", ".png"):
@@ -192,191 +263,260 @@ def guarda_original(p):
     return copia
 
 
-def grava_mer(p, mer):
-    mer.save(p.parent / f"{p.stem}{MARCA}.png")
-    grava(p.with_suffix(".texture_set.json"), {"format_version": "1.16.100", "minecraft:texture_set": {
-        "color": p.stem, "metalness_emissive_roughness": p.stem + MARCA}})
+def limpa():
+    """tira o que uma rodada anterior deixou numa árvore não regerada: devolve os originais guardados (inclusive os da
+    amostra da 0.15.45: forjado, nova, clériga, guardião, cajado, raio) e apaga manequins e cópias"""
+    antes = RP / ANTES
+    for copia in sorted(antes.rglob("*.png")) if antes.is_dir() else []:
+        p = RP / "textures/entity" / copia.relative_to(antes)
+        if copia.stem.endswith((MARCA, "_mer")) or not p.exists():
+            continue
+        if _derivada(Image.open(p).convert("RGBA"), Image.open(copia).convert("RGBA")):
+            shutil.copyfile(copia, p)
+        ts, ts_c = p.with_suffix(".texture_set.json"), copia.with_suffix(".texture_set.json")
+        if ts.exists() and MARCA in ts.read_text():
+            (p.parent / f"{p.stem}{MARCA}.png").unlink(missing_ok=True)
+            if ts_c.exists():
+                shutil.copyfile(ts_c, ts)
+            else:
+                ts.unlink()
+    for pasta in (ANTES, FORTE) + VELHAS:
+        shutil.rmtree(RP / pasta, ignore_errors=True)
+    for p in [*(RP / "entity").glob("brilho_*.entity.json"), *(BP / "entities").glob("brilho_*.json")]:
+        p.unlink()
 
 
-def _onde(nome, c, m, aceso):
-    if nome == "tudo":
-        return True
-    if nome == "brilho":
-        return aceso
-    if nome == "metal":
-        return m[0] > 0
-    if nome == "vidro":
-        return c[3] < 255
+# ------------------------------------------------------------------ material
+def _onde(nome, c):
     h, s, v = colorsys.rgb_to_hsv(c[0] / 255, c[1] / 255, c[2] / 255)
     if nome == "quente":
         return 0.03 <= h <= 0.16 and s > 0.45 and v > 0.3
     if nome == "placa":
         return s < 0.3 and v < 0.45
+    if nome == "chapa":  # o metal quase preto da netherite; o forro e a capa são mais escuros
+        return s < 0.3 and 0.17 <= v < 0.5
+    if nome == "ouro":
+        return 0.085 <= h <= 0.16 and s > 0.42 and v > 0.4
+    if nome == "latao":  # couro marrom tem matiz mais baixo (0.06)
+        return 0.085 <= h <= 0.16 and s > 0.4 and v > 0.38
+    if nome == "bronze":
+        return 0.04 <= h <= 0.12 and s > 0.45 and v > 0.3
+    if nome == "prata":
+        return s < 0.22 and v > 0.58
+    if nome == "gelo":
+        return 0.48 <= h <= 0.64 and 0.08 <= s <= 0.6 and v > 0.72
     raise ValueError(nome)
 
 
-def material(cor, mer, mascara, regras, verde):
-    """aplica as regras sobre o MER; onde o passe de brilho acende, o verde é o do nível"""
+def pano_de(nome, tam):
+    """pixels do atlas que são só de capa, saia, cauda e fitas"""
+    pano = bytearray(tam[0] * tam[1])
+    for f in (RP / "models/entity/armaduras").glob(f"{nome}_*.geo.json"):
+        if f.name[len(nome) + 1:-len(".geo.json")] not in ("elmo", "peito", "calca", "bota"):
+            continue
+        for osso in le(f)["minecraft:geometry"][0]["bones"]:
+            if not re.match(r"capa|saia|cauda|fita", osso["name"]):
+                continue
+            for cubo in osso.get("cubes", []):
+                for face in cubo["uv"].values():
+                    (u, v), (w, h) = face["uv"], face["uv_size"]
+                    for y in range(int(min(v, v + h)), int(max(v, v + h))):
+                        for x in range(int(min(u, u + w)), int(max(u, u + w))):
+                            pano[y * tam[0] + x] = 1
+    return pano
+
+
+def material(cor, mer, mascara, regras, verde, rug_brilho=None, pano=None):
+    """regras de metal e rugosidade sobre o MER; onde o passe acende, o verde é `verde`"""
     out = bytearray(mer.tobytes())
-    for i, c in enumerate(zip(*[iter(cor.tobytes())] * 4)):
+    for i, c in enumerate(pixels(cor)):
         if not c[3]:
             continue
-        aceso = mascara is not None and mascara[i]
-        m = out[3 * i:3 * i + 3]
         for onde, metal, rug in regras:
-            if _onde(onde, c, m, aceso):
-                if metal is not None:
-                    out[3 * i] = metal
-                if rug is not None:
-                    out[3 * i + 2] = rug
-        if aceso:
+            if _onde(onde, c) and not (metal and pano and pano[i]):
+                out[3 * i], out[3 * i + 2] = metal, rug
+        if mascara[i]:
             out[3 * i + 1] = verde
+            if rug_brilho is not None:
+                out[3 * i + 2] = rug_brilho
     return Image.frombytes("RGB", cor.size, bytes(out))
 
 
-def mascara_de(img):
-    return [a > 0 and max(r, g, b) >= ESCURO for r, g, b, a in zip(*[iter(img.tobytes())] * 4)]
+def _so_verde(mer, mascara, verde):
+    r, _, b = mer.split()
+    g = Image.new("L", mer.size)
+    g.putdata([verde if m else 0 for m in mascara])
+    return Image.merge("RGB", (r, g, b))
+
+
+def _sem_outro_uso(uso, p):
+    outros = {m for m in uso.get(rel_de(p), set()) if "emissive" not in m}
+    if outros:
+        # passe base ou alphablend: baixar o alpha abriria buraco ou mudaria a transparência
+        raise SystemExit(f"brilho: {rel_de(p)} também é desenhada com {sorted(outros)}")
+
+
+def mascara_osso(geometria, osso, img):
+    """pixels desenhados nas caixas (box uv) do osso"""
+    dentro = bytearray(img.width * img.height)
+    for b in le(RP / f"models/entity/{geometria}.geo.json")["minecraft:geometry"][0]["bones"]:
+        if b["name"] != osso:
+            continue
+        for c in b["cubes"]:
+            (u, v), (w, h, d) = c["uv"], (int(n) for n in c["size"])
+            for y in range(v, v + d + h):
+                for x in range(u, u + 2 * (w + d)):
+                    dentro[y * img.width + x] = 1
+    out = [bool(d and m) for d, m in zip(dentro, mascara_de(img))]
+    if not any(out):
+        raise SystemExit(f"brilho: o osso {osso} de {geometria} não desenha nada")
+    return out
 
 
 def aplica():
+    """devolve [(grupo, passe, base, máscara, verde)]"""
     uso = usos()
-    feitas = {}
-    for peca, cfg in AMOSTRA.items():
-        intensidade, verde = NIVEIS[cfg["nivel"]]
-        bases = arquivos(cfg.get("base", []))
+    feitas = []
+    for grupo, cfg in TRATAMENTO.items():
+        emprestado = None
+        if "origem" in cfg:  # lido antes de qualquer escrita
+            o = RP / f"textures/entity/{cfg['origem']}.png"
+            emprestado = le_mer(o, Image.open(o).size)
         for p in arquivos(cfg["texturas"]):
-            rel = rel_de(p)
-            outros = {m for m in uso.get(rel, set()) if "emissive" not in m}
-            if outros:
-                # passe base ou alphablend: baixar o alpha abriria buraco ou mudaria a transparência
-                raise SystemExit(f"brilho: {rel} também é desenhada com {sorted(outros)}")
-            copia = guarda_original(p)
-            orig = Image.open(copia).convert("RGBA")
-            mascara = mascara_de(orig)
-            # passe de brilho: emite onde há desenho; metal e rugosidade iguais aos da base por baixo
-            base = p.with_name(re.sub(r"_glow$", "", p.stem) + ".png")
-            mer_passe = Image.new("RGB", orig.size, (0, 0, 255))
-            if p.stem.endswith("_glow") and base.exists() and Image.open(base).size == orig.size:
-                antes_base = guarda_original(base)
-                mer = le_mer(antes_base, orig.size)
-                if mer is None and "mer_de" in cfg:
-                    mer = le_mer(guarda_original(base.with_name(cfg["mer_de"] + ".png")), orig.size)
-                if mer is None:
-                    mer = Image.new("RGB", orig.size, (0, 0, 255))
-                mer = material(Image.open(antes_base).convert("RGBA"), mer, mascara, cfg["material"], verde)
-                grava_mer(base, mer)
-                mer_passe = mer
-            r, _, b = mer_passe.split()
-            g = Image.new("L", orig.size)
-            g.putdata([verde if m else 0 for m in mascara])
-            grava_mer(p, Image.merge("RGB", (r, g, b)))
-            novo = brilho(orig, intensidade)
-            novo.save(p)
-            # a versão "só Vibrant": alpha de antes, MER novo
-            so = noutra(SO_MER, p)
-            so.parent.mkdir(parents=True, exist_ok=True)
-            orig.save(so)
-            grava_mer(so, Image.merge("RGB", (r, g, b)))
-            alfas = novo.getchannel("A").tobytes()
-            feitas[rel] = (cfg["nivel"], alfas.count(alvo(intensidade)), alfas.count(255))
-        for p in bases:  # base sem passe próprio com o mesmo desenho (cajado): só material
-            copia = guarda_original(p)
-            cor = Image.open(copia).convert("RGBA")
-            mer = le_mer(copia, cor.size) or Image.new("RGB", cor.size, (0, 0, 255))
-            grava_mer(p, material(cor, mer, None, cfg["material"], verde))
+            base = base_de(p)
+            img = Image.open(p).convert("RGBA")
+            cor = Image.open(base).convert("RGBA")
+            if img.size != cor.size:
+                raise SystemExit(f"brilho: {rel_de(p)} e a base têm tamanhos diferentes")
+            mascara = mascara_de(img)
+            mer = le_mer(base, cor.size) or (emprestado and emprestado.copy()) or Image.new("RGB", cor.size, (0, 0, 255))
+            if grupo == "armaduras":
+                nome = p.stem[:-5]
+                desenho = re.sub(r"(_[23])?(_f)?$", "", nome)
+                if desenho not in MATERIAL_ARMADURA:
+                    raise SystemExit(f"brilho: a armadura {nome} tem brilho e não tem material em MATERIAL_ARMADURA")
+                sol = desenho == "sol_morto"
+                mer = material(cor, mer, mascara, MATERIAL_ARMADURA.get(nome, MATERIAL_ARMADURA[desenho]), cfg["verde"], 40,
+                               None if sol else pano_de(nome, cor.size))
+            else:
+                mer = material(cor, mer, mascara, [], cfg["verde"])
+            grava_mer(base, mer)
+            if cfg["passe"]:
+                grava_mer(p, _so_verde(mer, mascara, cfg["verde"]))
+            if cfg["alfa"] is not None:
+                _sem_outro_uso(uso, p)
+                brilho(img, cfg["alfa"]).save(p)
+            feitas.append((grupo, p, base, mascara, cfg["verde"]))
+    for nome, (geometria, osso, verde, alfa) in SOZINHAS.items():
+        p = RP / f"textures/entity/{nome}.png"
+        img = Image.open(p).convert("RGBA")
+        mascara = mascara_osso(geometria, osso, img)
+        grava_mer(p, _so_verde(Image.new("RGB", img.size, (0, 0, 255)), mascara, verde))
+        _sem_outro_uso(uso, p)
+        brilho(img, alfa, mascara).save(p)
+        feitas.append((nome, p, p, mascara, verde))
     return feitas
 
 
+def confere(feitas):
+    """a regra, medida nos arquivos gravados: a base emite em todo pixel que o passe desenha sobre ela, e em nenhum
+    outro. Devolve {armadura: (pixels do brilho, deles emitindo na base, pixels fora emitindo)}"""
+    tabela = {}
+    for grupo, p, base, mascara, _ in feitas:
+        cor = Image.open(base).convert("RGBA")
+        mer = le_mer(base, cor.size)
+        if mer is None:
+            raise SystemExit(f"brilho: {rel_de(base)} ficou sem MER")
+        verde = mer.getchannel("G").tobytes()
+        alfa = cor.getchannel("A").tobytes()
+        debaixo = sum(1 for i, m in enumerate(mascara) if m and alfa[i])
+        emitem = sum(1 for i, m in enumerate(mascara) if m and alfa[i] and verde[i])
+        fora = sum(1 for i, m in enumerate(mascara) if not m and verde[i])
+        # o Experimento herda o verde que a base de origem já tinha (aprovado assim no jogo)
+        if emitem != debaixo or not emitem or (fora and grupo != "experimento"):
+            raise SystemExit(f"brilho: {rel_de(base)}: {emitem}/{debaixo} do brilho emitem, {fora} fora")
+        if grupo == "armaduras":
+            tabela[p.stem[:-5]] = (debaixo, emitem, fora)
+    return tabela
+
+
+def grava_dados(tabela):
+    """o que o simbrilho confere no jogo (ele não lê PNG)"""
+    linhas = "".join(f"  {k}: [{a}, {b}, {c}],\n" for k, (a, b, c) in sorted(tabela.items()))
+    texto = ("// Gerado por scripts/brilho.py. Não editar.\n"
+             "/** armadura -> [pixels do passe de brilho, deles com verde no MER da base, pixels fora do brilho com verde] */\n"
+             f"export const ARMADURAS_BRILHO: Record<string, [number, number, number]> = {{\n{linhas}}};\n")
+    f = ADDON / "src/ui/brilho_dados.ts"
+    if f.parent.is_dir() and (not f.exists() or f.read_text() != texto):
+        f.write_text(texto)
+
+
 # ------------------------------------------------------------------ manequins para comparar no jogo
+def guarda_comparacao():
+    """originais (letra "como era") das peças comparadas; antes de aplica()"""
+    todas = armaduras()
+    pares = [todas[n] for n in COMPARA_ARMADURA.values()]
+    d = RP / f"textures/entity/{DRUIDA}_glow.png"
+    pares.append((d, base_de(d)))
+    for par in pares:
+        for p in par:
+            guarda_original(p)
+    return pares
+
+
+def faz_fortes(pares):
+    """cópias do que o build entrega, com verde 200 no lugar do verde do nível"""
+    for p, base in pares:
+        for t in (p, base):
+            f = noutra(FORTE, t)
+            f.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(t, f)
+            mer = le_mer(t, Image.open(t).size)
+            r, g, b = mer.split()
+            grava_mer(f, Image.merge("RGB", (r, g.point(lambda v: VERDE_FORTE if v else 0), b)))
+
+
 def _versao(texturas, v):
-    """v: tudo de antes; m: brilho com MER novo e alpha de antes (a base já é a nova); n: o que o build entrega"""
-    passes = {rel_de(p) for c in AMOSTRA.values() for p in arquivos(c["texturas"])}
-
-    def troca(t):
-        if v == "v" and (RP / (ANTES + t[len("textures/entity/"):] + ".png")).exists():
-            return ANTES + t[len("textures/entity/"):]
-        if v == "m" and t in passes:
-            return SO_MER + t[len("textures/entity/"):]
-        return t
-
-    return {k: troca(t) for k, t in texturas.items()}
-
-
-def _pico(globs):
-    """o quadro com mais pixels desenhados"""
-    return rel_de(max(arquivos(globs), key=lambda p: sum(Image.open(p).convert("RGBA").getchannel("A").histogram()[1:])))
-
-
-def _cliente(nome):
-    return le(RP / f"entity/{nome}.entity.json")["minecraft:client_entity"]["description"]
-
-
-def _criatura(nome):
-    d = dict(_cliente(nome))
-    d.pop("spawn_egg", None)
-    # só o repouso, igual em todos
-    scripts = {k: v for k, v in d.get("scripts", {}).items() if k != "animate"}
-    if "idle" in d.get("animations", {}):
-        scripts["animate"] = ["idle"]
-    d["scripts"] = scripts
-    return d
+    """v: como era; n: o que o build entrega; f: o mesmo com verde 200"""
+    pasta = {"v": ANTES, "n": ENT, "f": FORTE}[v]
+    out = {k: pasta + t[len(ENT):] for k, t in texturas.items()}
+    faltam = [t for t in out.values() if not (RP / (t + ".png")).exists()]
+    if faltam:
+        raise SystemExit(f"brilho: comparação sem textura: {faltam}")
+    return out
 
 
 def pecas():
-    """peça -> (descrição do cliente sem identificador, altura, propriedades, componentes)"""
-    peca = "controller.render.brilho_peca"
-    rcs = {peca: {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}}
-    out = {}
-    out["cleriga"] = (_criatura("cleriga_corrompida"), 2.6, {"fendas:acao": [0, 21, 0]}, {})
-    # elemento 1 (fogo): o frasco aceso mostra mais brilho que o vazio
-    out["experimento"] = (_criatura("experimento"), 3.3, {"fendas:estado": [0, 13, 0], "fendas:elemento": [0, 4, 1], "fendas:racha": [0, 2, 0]}, {})
-    out["forjado"] = (_criatura("npc"), 2.2, {}, {"minecraft:variant": {"value": 5}, "minecraft:mark_variant": {"value": 1}})
-    out["guardiao"] = (_criatura("guardiao_gelo"), 3.7, {"fendas:acao": [0, 30, 0]}, {})
-
-    cajado = le(RP / "attachables/cajado_erudito.json")["minecraft:attachable"]["description"]
-    out["cajado"] = ({
-        "materials": {"default": "entity_alphatest", "fx": "entity_emissive_alpha"},
-        "textures": {k: cajado["textures"][k] for k in ("default", "fx")},
-        "geometry": {k: cajado["geometry"][k] for k in ("default", "fx")},
-        "animations": {k: cajado["animations"][k] for k in ("repouso", "quadros")},
-        "scripts": {"animate": ["repouso", "quadros"]},
-        "render_controllers": [peca, "controller.render.fendas_foco_fx"],
-    }, 2.4, {}, {})
-
-    d = {"materials": {"default": "entity_alphatest", "luz": "entity_emissive_alpha"},
-         "textures": {"default": "textures/entity/armaduras/sol_morto", "luz": "textures/entity/armaduras/sol_morto_glow"},
-         "geometry": {}, "render_controllers": []}
-    for p in ("elmo", "peito", "calca", "bota"):
-        d["geometry"][p] = f"geometry.fendas.arm_sol_morto_{p}"
-        for camada, mat, tex in (("", "default", "default"), ("_luz", "luz", "luz")):
-            rc = f"controller.render.brilho_{p}{camada}"
-            rcs[rc] = {"geometry": f"Geometry.{p}", "materials": [{"*": f"Material.{mat}"}], "textures": [f"Texture.{tex}"]}
-            d["render_controllers"].append(rc)
-    out["armadura"] = (d, 2.4, {}, {})
-
-    # o raio nasce deitado para voar; em pé cabe ao lado dos outros
-    grava(RP / "animations/brilho_compara.animation.json", {"format_version": "1.8.0", "animations": {
-        "animation.fendas.brilho_em_pe": {"loop": True, "bones": {"deita": {"rotation": [-90, 0, 0]}}}}})
-    for k, efeito, tam, altura in (("nova", "vfx_mg_nova", 0.2, 1.6), ("raio", "vfx_mg_raio_liga", 0.6, 2.6)):
-        e = _cliente(efeito)
-        out[k] = ({"materials": e["materials"], "textures": {"default": _pico(AMOSTRA[k]["texturas"])},
-                   "geometry": e["geometry"], "scripts": {"scale": str(tam)}, "render_controllers": [peca]}, altura, {}, {})
-    out["raio"][0]["animations"] = {"em_pe": "animation.fendas.brilho_em_pe"}
-    out["raio"][0]["scripts"]["animate"] = ["em_pe"]
+    """peça -> (descrição do cliente sem identificador, altura)"""
+    rcs, out = {}, {}
+    for peca, i in COMPARA_ARMADURA.items():
+        d = {"materials": {"default": "entity_alphatest", "luz": "entity_emissive_alpha"},
+             "textures": {"default": f"{ENT}armaduras/{i}", "luz": f"{ENT}armaduras/{i}_glow"},
+             "geometry": {}, "render_controllers": []}
+        for p in ("elmo", "peito", "calca", "bota"):
+            d["geometry"][p] = f"geometry.fendas.arm_{i}_{p}"
+            for camada, mat, tex in (("", "default", "default"), ("_luz", "luz", "luz")):
+                rc = f"controller.render.brilho_{p}{camada}"
+                rcs[rc] = {"geometry": f"Geometry.{p}", "materials": [{"*": f"Material.{mat}"}], "textures": [f"Texture.{tex}"]}
+                d["render_controllers"].append(rc)
+        out[peca] = (d, 2.4)
+    d = dict(le(RP / f"entity/npc_{DRUIDA}.entity.json")["minecraft:client_entity"]["description"])
+    d.pop("spawn_egg", None)
+    d["scripts"] = {"animate": ["idle"]}  # só o repouso, igual nas três
+    out["aroeira"] = (d, 2.4)
     grava(RP / "render_controllers/brilho_compara.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
+    (RP / "animations/brilho_compara.animation.json").unlink(missing_ok=True)  # o raio em pé da amostra anterior
     return out
 
 
 def comparacao():
     ids = []
-    for peca, (desc, altura, props, extras) in pecas().items():
+    for peca, (desc, altura) in pecas().items():
         for letra, versao in zip("abc", ORDEM[peca]):
             ident = f"fendas:brilho_{peca}_{letra}"
             d = dict(desc, identifier=ident, textures=_versao(desc["textures"], versao))
             grava(RP / f"entity/brilho_{peca}_{letra}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": d}})
             descricao = {"identifier": ident, "is_spawnable": False, "is_summonable": True, "is_experimental": False}
-            if props:
-                descricao["properties"] = {k: {"type": "int", "range": [lo, hi], "default": ini, "client_sync": True} for k, (lo, hi, ini) in props.items()}
             # sem IA, sem física, sem dano e sem acerto: é só um manequim
             comp = {"minecraft:type_family": {"family": ["fendas_brilho", "inanimate"]},
                     "minecraft:collision_box": {"width": 0.1, "height": altura},
@@ -387,164 +527,43 @@ def comparacao():
                     "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]},
                     "minecraft:knockback_resistance": {"value": 1.0},
                     "minecraft:nameable": {"always_show": True, "allow_name_tag_renaming": False},
-                    "minecraft:fire_immune": {}, **extras}
+                    "minecraft:fire_immune": {}}
             grava(BP / f"entities/brilho_{peca}_{letra}.json", {"format_version": "1.21.60", "minecraft:entity": {"description": descricao, "components": comp}})
             ids.append(ident)
     return ids
 
 
 # ------------------------------------------------------------------ lista do estado de cada textura
-AREA = r"onda|explosao|nova|chuva|muralha|estandarte|nevoa|aura|circulo|zona|campo|lua_cheia|sol|veu|domo|funil|moinho|meteoro|pilar"
-
-
-def nivel_sugerido(rel, vivos):
-    n = rel[len("textures/entity/"):]
-    if n.startswith("vfx/"):
-        return "fraco" if re.search(AREA, n) else "médio"
-    if n.startswith(("armas/", "armaduras/", "aureolas/", "luvas/")):
-        return "médio"
-    return "forte" if "olho" in n or vivos < 1500 else "médio"
-
-
 def _estado(p, tam, acesos):
     """(texto, verde médio nos pixels acesos ou None) do MER ao lado de p"""
-    ts = p.with_suffix(".texture_set.json")
     mer = le_mer(p, tam)
     if mer is None:
         return "sem texture_set", None
     g = mer.getchannel("G").tobytes()
     media = round(sum(g[i] for i in acesos) / max(1, len(acesos)))
     cobre = round(100 * sum(1 for i in acesos if g[i]) / max(1, len(acesos)))
-    v = le(ts)["minecraft:texture_set"].get("metalness_emissive_roughness")
-    if isinstance(v, list):
-        return f"uniforme G {v[1]}", media
     return f"mapa G {media} em {cobre}%", media
 
 
 def lista(saida):
-    linhas, conta = {}, {}
+    linhas = {}
     for rel, mats in sorted(usos().items()):
         p = RP / (rel + ".png")
         if not any("emissive" in m for m in mats) or not p.exists():
             continue
         im = Image.open(p).convert("RGBA")
-        px = list(zip(*[iter(im.tobytes())] * 4))
-        acesos = [i for i, t in enumerate(px) if t[3] and max(t[:3]) >= ESCURO]
+        acesos = [i for i, m in enumerate(mascara_de(im)) if m]
         if not acesos:
             continue
-        proprio, g = _estado(p, im.size, acesos)
-        base = p.with_name(re.sub(r"_glow(_v\d)?$", "", p.stem) + ".png")
+        proprio, _ = _estado(p, im.size, acesos)
+        base = p.with_name(re.sub(r"_(glow|luz)(_v\d)?$", "", p.stem) + ".png")
         da_base = "-"
-        g_base = None
         if base != p and base.exists() and Image.open(base).size == im.size:
-            da_base, g_base = _estado(base, im.size, acesos)
-            mer = le_mer(base, im.size)
-            if mer is not None:
-                lisos = [n for n, c in zip(("metal", "rugosidade"), (mer.getchannel("R"), mer.getchannel("B"))) if len(set(c.tobytes())) == 1]
-                if lisos:
-                    da_base += f"; {' e '.join(lisos)} uniforme"
-        if g is None:
-            diag = "A: passe sem MER" + (", base emite" if g_base else " e a base não emite: apagado no VV")
-        elif g == 0:
-            diag = "A: emissivo zerado"
-        elif g < 32:
-            diag = "B: emissivo fraco"
-        elif proprio.startswith("uniforme") and g >= 250:
-            diag = "C: no máximo e uniforme (pode ofuscar)"
-        else:
-            diag = "-"
-        chave = re.sub(r"_\d+$", "", rel) if "/vfx/" in rel else rel
-        if chave in linhas:
-            linhas[chave]["q"] += 1
-            continue
-        cuidados = []
-        outros = sorted(m for m in mats if "emissive" not in m)
-        if outros:
-            cuidados.append(f"(a/d) também é {', '.join(outros)}")
-        escuros = sum(1 for t in px if t[3] and max(t[:3]) < ESCURO)
-        if escuros:
-            cuidados.append(f"(b) {escuros} px pretos")
-        meio = sum(1 for t in px if 0 < t[3] < 255)
-        if meio:
-            cuidados.append(f"(g) {meio} px com alpha intermediário")
-        linhas[chave] = {"q": 1, "rel": rel, "proprio": proprio, "base": da_base, "diag": diag,
-                         "nivel": nivel_sugerido(rel, len(acesos)), "cuidados": "; ".join(cuidados) or "-"}
-    feitas = {rel_de(p): c["nivel"] for c in AMOSTRA.values() for p in arquivos(c["texturas"])}
-    L = []
-    for chave, e in sorted(linhas.items(), key=lambda kv: (kv[1]["diag"] == "-", kv[1]["diag"], kv[0])):
-        nome = chave[len("textures/entity/"):] + (f" ({e['q']} quadros)" if e["q"] > 1 else "")
-        nivel = "amostra: " + feitas[e["rel"]] if e["rel"] in feitas else e["nivel"]
-        L.append(f"| {nome} | {e['proprio']} | {e['base']} | {e['diag']} | {nivel} | {e['cuidados']} |")
-        conta[e["diag"]] = conta.get(e["diag"], 0) + e["q"]
-    resumo = "\n".join(f"- {n} texturas: {d if d != '-' else 'sem problema aparente nos números'}" for d, n in sorted(conta.items()))
-    Path(saida).write_text(CABECA.replace("RESUMO", resumo) + "\n".join(L) + "\n")
+            da_base = _estado(base, im.size, acesos)[0]
+        linhas.setdefault(re.sub(r"_\d+$", "", rel) if "/vfx/" in rel else rel, [0, proprio, da_base])[0] += 1
+    L = [f"| {k[len(ENT):]}{f' ({q} quadros)' if q > 1 else ''} | {a} | {b} |" for k, (q, a, b) in sorted(linhas.items())]
+    Path(saida).write_text("| textura | MER do passe | MER da base |\n|---|---|---|\n" + "\n".join(L) + "\n")
     return len(L)
-
-
-CABECA = """# Brilho noturno
-
-O grupo joga com o **Vibrant Visuals** (VV). A correção do alpha fica para quem jogar sem ele.
-**Nada aqui foi confirmado no jogo.** O teste é `/fendas:teste` → Comparar brilho.
-
-## Como o brilho funciona no VV
-
-Documentação:
-
-- O emissivo vem do mapa MER/MERS do `texture_set`: verde 0 não emite, 255 emite ao máximo; vermelho é metal,
-  azul é rugosidade. Vale para mobs, itens e partículas.
-  (Microsoft Learn, *Overview of Physically Based Rendering* e *Texture Sets Introduction*)
-- Textura sem `texture_set` usa o padrão de `pbr/global.json`; o exemplo de atores é `[0, 0, 255, 0]`: não emite.
-  (Microsoft Learn, *Light Sources*)
-- A Mojang, no `bedrock-samples`, faz as DUAS coisas nos olhos: alpha baixo na cor e verde no MERS
-  (enderman alpha 3 / verde 32; blaze 90 / 6 a 15; phantom 18 / 64; o warden usa alpha 255).
-
-Hipóteses, sem fonte que confirme:
-
-- H1: o alpha do passe `entity_emissive_alpha` não muda nada no VV. Os arquivos da Mojang não decidem.
-- H2: o passe de brilho, desenhado sobre a base e sem `texture_set`, troca o MER daqueles pixels pelo padrão
-  (verde 0) e apaga o emissivo que a base tinha. Se for verdade, criaturas, moradores e armas acesas estão hoje
-  apagadas no VV.
-
-A amostra dá MER às duas camadas (passe e base), o que serve com H2 verdadeira ou falsa.
-
-## Níveis (`addon/scripts/brilho.py`)
-
-| nível | verde do MER | alpha (sem VV) | serve a |
-|---|---|---|---|
-| fraco | 40 | 182 | magia grande ou de área, que não pode esconder inimigo |
-| médio | 100 | 109 | arma na mão em 1ª pessoa, armadura, brilho em muita área, traço de magia |
-| forte | 200 | 12 | olho, cristal, runa, núcleo: poucos pixels |
-
-Os verdes são proposta: hoje o projeto usa 160 a 255, e a Mojang 5 a 64. Metal e rugosidade por material
-estão em `AMOSTRA` (cristal liso, ouro e cobre metálicos, gelo polido).
-
-## Cuidados
-
-- (a) textura usada também por passe opaco: baixar o alpha abriria buracos. O script recusa.
-- (b) pixel preto: fica com alpha 255 e verde 0.
-- (c) efeito que muda com o tempo: cada quadro é tratado à parte; alpha intermediário não muda.
-- (d) `entity_alphablend` é transparência de verdade: o alpha nunca é mexido. O script recusa.
-- (e) MER: só o das peças da amostra muda. O resto fica como está.
-- (f) geradores e `bb_import.py` regravam tudo; por isso o `brilho.py` é o último passo do `build.sh`.
-- (g) alpha intermediário feito de propósito (Reitor, armas especiais, Zéfira etc.) fica como está.
-
-## Chave da comparação
-
-Cada peça aparece em A, B e C. v = como era; m = só o MER novo; n = MER novo e alpha novo (o que o build entrega).
-Clériga A=v B=n C=m. Experimento A=n B=v C=m. Forjado A=m B=v C=n. Guardião A=n B=m C=v.
-Cajado A=v B=m C=n. Armadura A=m B=n C=v. Nova A=n B=v C=m. Raio A=v B=n C=m.
-
-## Estado de cada textura emissiva, antes da amostra
-
-Gerado com `brilho.py --lista` sobre um addon completo. "G" é o verde médio nos pixels que o passe desenha.
-"Base" é a textura de baixo, de mesmo desenho. Ordem: os problemas primeiro. O nível é sugestão pelo nome e
-tamanho. Attachables desenhados só por controladores do jogo não aparecem.
-
-RESUMO
-
-| textura (sob textures/entity/) | MER do passe | MER da base | diagnóstico VV | nível | cuidados |
-|---|---|---|---|---|---|
-"""
 
 
 def confere_chave():
@@ -552,7 +571,7 @@ def confere_chave():
     ts = ADDON / "src/ui/brilho_compara.ts"
     if not ts.exists():
         return
-    no_jogo = dict(re.findall(r'^  (\w+): \["[^"]+", "([vmn]{3})"', ts.read_text(), re.M))
+    no_jogo = dict(re.findall(r'^  (\w+): \["[^"]+", "([vnf]{3})"', ts.read_text(), re.M))
     if no_jogo != ORDEM:
         raise SystemExit(f"brilho: PECAS do brilho_compara.ts não bate com ORDEM: {no_jogo}")
 
@@ -562,11 +581,16 @@ def main():
     if "--lista" in sys.argv:
         print("lista:", lista(sys.argv[sys.argv.index("--lista") + 1]), "linhas")
         return
+    limpa()
+    pares = guarda_comparacao()
     feitas = aplica()
+    tabela = confere(feitas)
+    grava_dados(tabela)
+    faz_fortes(pares)
     ids = comparacao()
-    for rel, (nivel, mudados, mantidos) in feitas.items():
-        print(f"brilho: {rel} {nivel}: {mudados} px com alpha do nível, {mantidos} em 255")
-    print(f"brilho: {len(feitas)} passes, {len(ids)} manequins")
+    for grupo in [*TRATAMENTO, *SOZINHAS]:
+        print(f"brilho: {grupo}: {sum(1 for f in feitas if f[0] == grupo)} texturas")
+    print(f"brilho: {len(tabela)} armaduras conferidas, {len(feitas)} no total, {len(ids)} manequins")
 
 
 if __name__ == "__main__":

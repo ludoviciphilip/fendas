@@ -1,27 +1,23 @@
 /**
- * /fendas:teste → Comparar brilho: cada peça da amostra em três versões lado a lado, com A, B e C por cima: como era,
- * só com o MER novo (Vibrant Visuals) e com MER e alpha novos. Os manequins (fendas:brilho_<peça>_a/_b/_c, gerados por
+ * /fendas:teste → Comparar brilho: cada peça em três versões lado a lado, com A, B e C por cima: como era, a nova (o que o
+ * build entrega) e a nova mais forte (verde 200). Os manequins (fendas:brilho_<peça>_a/_b/_c, gerados por
  * scripts/brilho.py) não têm IA, física nem dano. Nenhum bloco muda. Somem pelo botão, depois de 5 minutos, quando quem
  * pediu sai, e qualquer sobra de antes de um reinício sai ao carregar.
  */
 import { Entity, Player, system, world } from "@minecraft/server";
 import { log, msg } from "../core/util";
 
-/** nome, o que é cada letra (igual à ORDEM do brilho.py: v antes, m só MER, n MER e alpha) e a distância entre elas */
+/** nome, o que é cada letra (igual à ORDEM do brilho.py: v como era, n novo, f mais forte) e a distância entre elas */
 export const PECAS: Record<string, [string, string, number]> = {
-  cleriga: ["Clériga", "vnm", 2],
-  experimento: ["Experimento", "nvm", 2],
-  forjado: ["Morador forjado", "mvn", 1.5],
-  guardiao: ["Guardião de gelo", "nmv", 3.2],
-  cajado: ["Cajado erudito", "vmn", 1.4],
-  armadura: ["Armadura Sol Morto", "mnv", 1.7],
-  nova: ["Magia: nova", "nvm", 2.3],
-  raio: ["Magia: raio", "vnm", 1.4],
+  netherite: ["Armadura de netherite", "nfv", 1.7],
+  astronomo: ["Armadura do Astrônomo", "vnf", 1.7],
+  rainha: ["Armadura da Rainha da Lua", "fvn", 1.8],
+  aroeira: ["Aroeira", "nvf", 1.8],
 };
 export const LETRAS = ["a", "b", "c"] as const;
 export const DURA = 6000;
 const FAMILIA = "fendas_brilho";
-const VERSAO: Record<string, string> = { v: "como era", m: "só Vibrant", n: "Vibrant e alpha" };
+const VERSAO: Record<string, string> = { v: "como era", n: "nova", f: "nova mais forte" };
 
 const postos = new Map<string, { ids: Entity[]; some: number }>();
 const vivos = new Set<string>();
