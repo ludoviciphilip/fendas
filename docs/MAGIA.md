@@ -582,6 +582,8 @@ jogador. Entre jogadores valem as regras de PvP.
   abaixo da mira.
 - Lançar de novo não gasta mana: ele se fecha, treme e estoura em tantas páginas quantas mordidas deu (até 8), repartidas entre quem
   estiver perto. A recarga conta do primeiro lançamento.
+- As mordidas são fracas e as páginas pesam: todas contam, mesmo contra um inimigo só. Fechar cedo rende menos.
+- Maestria 5, no servidor contra um alvo: Guloso 46, Bibliotecário 32. ⚖ conferir o Guloso em jogo.
 - Maestria 5: **Guloso** (mastiga depressa, morde mais) ou **Bibliotecário** (as páginas voltam e cada acerto devolve um pouco de mana).
 - Contrato com o modelo: entidade `fendas:livro_faminto`, `fendas:estado` 0 a 6 (idle, surge, voa, morde, fecha, estoura, some) e
   `fendas:gula` 0 a 8. `scripts/gen_livro.py` faz o BP e chama `livro_rp.gera_rp` quando o arquivo existe; sem ele, desenho provisório.
@@ -618,7 +620,7 @@ entre si, não como número do jogo.
 | Nuvem de Estimação | 30 | 12 s | 16 | 16 | um por vez |
 | Constelação (3 estrelas) | 8 por estrela | 10 s após fechar | 20 | 59 | quem estiver dentro |
 | Corrente de Raios | 16 + por segundo | 2 s | 41 (35 de mana) | 75 | até 3 |
-| Livro Faminto | 35 | 14 s | 30 | 34 | até 8 páginas |
+| Livro Faminto (medido no servidor) | 35 | 14 s | 26 | não medido; as páginas se repartem | até 8 páginas |
 | Sementes Travessas | 28 | 12 s | 9 | 26 | até 5, e prende |
 | Sombra Desobediente (inimigo golpeando sem parar) | 45 | 20 s | 32 | 32 | um |
 | Sombra Desobediente (inimigo parado) | 45 | 20 s | 12 | 12 | um |
