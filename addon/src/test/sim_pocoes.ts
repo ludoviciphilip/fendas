@@ -18,6 +18,7 @@ async function run() {
   const p = spawnSimulatedPlayer({ dimension: dim, x: X, y: Y, z: Z }, "Cacador" + (now() % 1000), GameMode.Survival) as unknown as Player;
   try {
     await wait(40);
+    getData(p).cls = "assassino"; // sem origem a vida é sempre 20, e o Vigor não conta
     getData(p).bonus.vig = 18;
     getRT(p).vigorApplied = -1;
     applyVigor(p);

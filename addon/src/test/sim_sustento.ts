@@ -20,6 +20,7 @@ async function run() {
   try {
     await wait(40);
     // pelo Vigor, e não por efeito solto: o mod recalcula o bônus e tiraria o efeito
+    getData(p).cls = "assassino"; // sem origem a vida é sempre 20, e o Vigor não conta
     getData(p).bonus.vig = 18;
     getRT(p).vigorApplied = -1;
     applyVigor(p);
