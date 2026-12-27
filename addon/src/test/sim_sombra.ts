@@ -18,6 +18,25 @@ async function run() {
     const B = bancada(T, SOMBRA_ID, encerraSombra, meu);
     const sorteioAntes = sorteio.f;
     const acabou = () => B.ate(() => !meu() && !soltas().length, SOMBRA.dura + 60);
+    /** anota o tick de cada troca de clipe da sombra */
+    const grava = () => {
+      const trocas: { t: number; e: unknown }[] = [];
+      const olho = system.runInterval(() => {
+        const v = meu()?.e;
+        const e = v?.isValid ? v.getProperty("fendas:estado") : undefined;
+        if (!trocas.length || trocas[trocas.length - 1].e !== e) trocas.push({ t: system.currentTick, e });
+      }, 1);
+      const de = (e: number) => trocas.filter((x) => x.e === e);
+      return {
+        para: () => system.clearRun(olho),
+        inicio: (e: number) => de(e)[0]?.t ?? -999,
+        ultimo: (e: number) => de(e).at(-1)?.t ?? -999,
+        duracao: (e: number) => {
+          const i = trocas.findIndex((x) => x.e === e);
+          return i < 0 || !trocas[i + 1] ? 0 : trocas[i + 1].t - trocas[i].t;
+        },
+      };
+    };
     const maestria = (via?: "a" | "b") => {
       const d = getData(p);
       d.maestria = undefined;
@@ -97,13 +116,23 @@ async function run() {
       sorteio.f = () => 0.05;
       const d = await T.alvo(0, 7);
       await lanca(d);
-      let debochou = false;
-      const olho = system.runInterval(() => {
-        if (meu()?.e.getProperty("fendas:estado") === 3) debochou = true;
-      }, 1);
+      const fita = grava();
       await B.ate(() => B.de(d).length > 0, 120);
-      system.clearRun(olho);
-      check("debocha e fere do mesmo jeito", debochou && Math.abs((B.de(d)[0]?.dano ?? 0) - fraco) < fraco * 0.3 + 0.01, `${debochou} ${B.de(d)[0]?.dano}`);
+      await wait(SOMBRA.deboche + 8);
+      fita.para();
+      const deboche = fita.duracao(3);
+      check("debocha e fere do mesmo jeito", deboche > 0 && Math.abs((B.de(d)[0]?.dano ?? 0) - fraco) < fraco * 0.3 + 0.01, `${deboche} ${B.de(d)[0]?.dano}`);
+      check("o soco sobe antes do dano e o deboche cabe inteiro", Math.abs(B.de(d)[0].t - fita.inicio(2) - SOMBRA.resposta) <= 2 && deboche >= SOMBRA.deboche - 2, `${B.de(d)[0].t - fita.inicio(2)} ${deboche}`);
+
+      // ---- golpe atrasado: o braço também espera ----
+      await B.limpa();
+      sorteio.f = () => 0.18;
+      const l = await T.alvo(0, 7);
+      await lanca(l);
+      const tarde = grava();
+      await B.ate(() => B.de(l).length > 0, 120);
+      tarde.para();
+      check("atrasado: o clipe começa 0,4 s antes do dano", Math.abs((B.de(l)[0]?.t ?? 0) - tarde.inicio(2) - SOMBRA.resposta) <= 2, `${(B.de(l)[0]?.t ?? 0) - tarde.inicio(2)}`);
       sorteio.f = () => 0.9;
 
       // ---- morre o inimigo ----
@@ -132,12 +161,16 @@ async function run() {
         await lanca(x);
         await wait(SOMBRA.surge + 2);
         golpeDele(x, 12);
+        const fita = grava();
         await acabou();
-        return B.de(x).at(-1)?.dano ?? 0;
+        fita.para();
+        const ultimo = B.de(x).at(-1);
+        return { dano: ultimo?.dano ?? 0, antes: (ultimo?.t ?? 0) - fita.ultimo(2) };
       };
       const normal = await fim(),
         rancor = await fim("a");
-      check("Rancor: o último golpe vale pelo maior dele", rancor > normal * 1.8, `${rancor.toFixed(2)} x ${normal.toFixed(2)}`);
+      check("Rancor: o último golpe vale pelo maior dele", rancor.dano > normal.dano * 1.8, `${rancor.dano.toFixed(2)} x ${normal.dano.toFixed(2)}`);
+      check("Rancor: o braço sobe antes do dano", Math.abs(rancor.antes - SOMBRA.resposta) <= 2, `${rancor.antes}`);
 
       // ---- relançar e saídas ----
       await B.limpa();

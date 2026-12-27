@@ -31,6 +31,8 @@ export const SOMBRA = {
   /** do golpe do inimigo ao dela */
   resposta: 8,
   atraso: 18,
+  /** o clipe do deboche inteiro (0,8 s), depois do soco; o soco seguinte o interrompe */
+  deboche: 16,
   /** nunca mais depressa que isto */
   cadencia: 20,
   /** sem o inimigo golpear por este tempo, ela soca de leve neste ritmo */
@@ -62,8 +64,10 @@ export interface Sombra {
   maior: number;
   visto?: number;
   ultimoVisto: number;
-  /** golpe armado: quando sai e quanto fere */
-  golpe?: { em: number; dano: number };
+  /** golpe armado: quando sai, quanto fere e o clipe que ainda não começou (o impacto do desenho é 0,4 s depois do início) */
+  golpe?: { em: number; dano: number; clipe?: number };
+  /** terminado o soco, caçoa */
+  deboche?: boolean;
   prox: number;
   total: number;
   /** fim do gesto em curso */
@@ -146,12 +150,17 @@ function arma(s: Sombra, dano: number) {
   const errado = r >= 0.24 && r < 0.36;
   const debocha = r < 0.12;
   const em = s.idade + (atrasa ? SOMBRA.atraso : SOMBRA.resposta);
-  s.golpe = { em, dano };
+  s.golpe = { em, dano, clipe: errado ? 5 : 2 };
+  s.deboche = debocha;
   s.prox = em + SOMBRA.cadencia - SOMBRA.resposta;
-  if (debocha) {
-    gesto(s, 3, SOMBRA.resposta);
-    sound(s.dim, "mob.witch.ambient", s.e.location, 0.4, 1.7);
-  } else gesto(s, errado ? 5 : 2, em - s.idade + 4);
+  comeca(s);
+}
+/** começa o clipe do golpe armado na hora em que o impacto do desenho cai junto com o dano */
+function comeca(s: Sombra) {
+  const g = s.golpe;
+  if (!g || g.clipe === undefined || s.idade < g.em - SOMBRA.resposta) return;
+  gesto(s, g.clipe, g.em - s.idade + 4);
+  g.clipe = undefined;
 }
 
 function proximo(s: Sombra): Entity | undefined {
@@ -181,11 +190,16 @@ function passo(s: Sombra): boolean {
   segue(s);
   if (s.gesto && s.idade >= s.gesto) {
     s.gesto = 0;
-    poeProp(s.e, "fendas:estado", 0);
+    if (s.deboche && !s.golpe) {
+      s.deboche = false;
+      gesto(s, 3, SOMBRA.deboche);
+      sound(s.dim, "mob.witch.ambient", s.e.location, 0.4, 1.7);
+    } else poeProp(s.e, "fendas:estado", 0);
   }
   if (s.idade < SOMBRA.surge) return true;
   if (s.idade % 8 === 0) fx(s.dim, "fendas:mote", up(s.e.location, 0.3), { color: BREU, count: 2, speed: 0.3, size: 0.09 });
   if (s.golpe) {
+    comeca(s);
     if (s.idade >= s.golpe.em) {
       bate(s, s.golpe.dano);
       s.golpe = undefined;
@@ -196,8 +210,15 @@ function passo(s: Sombra): boolean {
   const sobra = SOMBRA.total[c] * s.dano - s.total;
   // o último golpe do Rancor vale pelo maior que o inimigo deu
   if (s.rancor && s.idade >= s.dura - 16) {
+    // espera o soco anterior baixar o braço, para o clipe recomeçar
+    if (s.gesto && s.e.getProperty("fendas:estado") === 2 && s.idade < s.dura - 9) return true;
     s.rancor = false;
-    bate(s, Math.max(s.dano * SOMBRA.fraco * 2, Math.min(s.dano * SOMBRA.teto[c] * 2, s.maior * SOMBRA.copia)));
+    s.deboche = false;
+    const dano = Math.max(s.dano * SOMBRA.fraco * 2, Math.min(s.dano * SOMBRA.teto[c] * 2, s.maior * SOMBRA.copia));
+    // o dano espera o braço descer, sem passar do fim da sombra
+    const em = Math.min(s.idade + SOMBRA.resposta, s.dura - 1);
+    if (em <= s.idade) bate(s, dano);
+    else s.golpe = { em, dano };
     gesto(s, 2, 12);
     return true;
   }
