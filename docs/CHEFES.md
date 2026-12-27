@@ -178,7 +178,8 @@ experiência e o que o registro (`build/fontes.ts`) reserva a ele.
 
 ## O Reitor, ala em ruínas da Academia (0.15.44; `fendas:simreitor`, `simreitorgolpes`, `simreitorluta`)
 Código: `boss/reitor.ts` (luta), `boss/reitor_golpes.ts` (golpes), `boss/reitor_pontas.ts` (impactos e de onde sai cada
-efeito); `scripts/gen_reitor.py` (entidades, material e visual provisório, que cede ao `.bbmodel`).
+efeito); `scripts/gen_reitor.py` (entidades e material; o visual é `art/blockbench/reitor.bbmodel` + `scripts/reitor_rp.py`).
+Anda a 0,72 bloco/s nas fases 1 e 2 e corre a 2,5 na 3, o passo dos clipes. Colisão 1,6 x 1,9 (trono de 1,5 de largura).
 
 **Começo:** ele está sentado no salão do fundo, imóvel e intocável, com uma vela acesa diante do trono. Tocar na vela começa
 a luta. A névoa fecha as duas passagens; os guardas da ala ficam fora do salão. Sem ninguém de pé por 10 s, ou 3 min sem
@@ -200,7 +201,7 @@ Tempos em ticks (20 = 1 s). Dano de tabela / esperado com ferro completo (medido
 | Fase | Golpe | Aviso | Dano | Saída |
 |---|---|---|---|---|
 | 1, até 66% (luz) | Raiz em arco | 22 | 9,2 / 11,2 | recuar ou ir para as costas |
-| | Trono que bate | 28 | 9,7 / 12,0 | sair do círculo à frente |
+| | Trono que bate | 28 | 9,7 / 12,0 | sair do círculo em volta dele (raio 3) |
 | | Três esferas em compasso | 22, a cada 16 | 4,8 / 4,6 cada (13,8) | um passo de lado a cada uma |
 | | Colunas de luz | 30 | 9 / 10,8 | sair do lugar |
 | | Faixas no chão, duas levas | 30 e 26 | 7 / 7,6 (uma só acerta) | ir para o vão e voltar |
