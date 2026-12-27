@@ -333,18 +333,21 @@ Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, �
 | 0.15.29 | Iluminação da Abadia: feixes da rosácea na nave, reflexo da flor no chão e na ponte, luz fraca no sino da torre |
 | 0.15.30 | Casas de bruxa: três casas, uma moradora diferente em cada, já com iluminação própria |
 | 0.15.31 | Coven: três pedras em volta do fogo verde, já com iluminação própria (as Três Irmãs vêm com os chefes) |
-| 0.15.32 | Iluminação das outras estruturas, como na Abadia: a Academia primeiro e com mais cuidado (as demais ficaram para a 0.15.42) |
+| 0.15.32 | Iluminação das outras estruturas, como na Abadia: a Academia primeiro e com mais cuidado (as demais ficaram para a 0.15.45) |
 | 0.15.33 | Ajustes do teste do Luis: artefato em 1ª pessoa, vida inicial por origem (mágicas com 18), dourado da estufa |
 | 0.15.34 | Barreira inicial das origens mágicas, com vida entre 14 e 18 (ver "Barreira inicial") |
 | 0.15.35 | Clériga Corrompida: fases 1 e 2 mais difíceis; legendas de todos os chefes sem entregar a luta |
 | 0.15.36 | Magia Sapo do Brejo |
 | 0.15.37 | Conquistar em vez de comprar: magias, técnicas e canções vêm de missões, aulas, masmorras e chefes |
 | 0.15.38 | Magias Nuvem de Estimação e Constelação |
-| 0.15.39 | Casa alquímica, laboratório em ruínas e círculo druida |
+| 0.15.39 | Casa alquímica e círculo druida (o laboratório em ruínas vai com o Experimento, na 0.15.43) |
 | 0.15.40 | Magias Livro Faminto, Sombra Desobediente e Sementes Travessas |
-| 0.15.41 | Magos do mundo, pacíficos e hostis, e os chefes das estruturas (Três Irmãs, Reitor, Experimento) |
-| 0.15.42 | Luz do castelo, do forte, das criptas, do acampamento e das vilas: um ou dois pontos fortes em cada; trocar a neve fina da Academia por tapete branco (derrete fora de bioma de neve) |
-| 0.15.43 | Grimório, fases da lua e lugares de poder |
+| 0.15.41 | Magos do mundo, pacíficos e hostis |
+| 0.15.42 | As Três Irmãs, chefes do coven |
+| 0.15.43 | O Experimento e o laboratório em ruínas, a arena dele |
+| 0.15.44 | O Reitor |
+| 0.15.45 | Luz do castelo, do forte, das criptas, do acampamento e das vilas: um ou dois pontos fortes em cada; trocar a neve fina da Academia por tapete branco (derrete fora de bioma de neve) |
+| 0.15.46 | Grimório, fases da lua e lugares de poder |
 
 A ordem pode mudar se um ponto depender de aprovação de desenho.
 
