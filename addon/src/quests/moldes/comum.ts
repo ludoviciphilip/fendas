@@ -151,6 +151,8 @@ export interface Golpe {
   /** golpe de arma ou de mão; o resto é magia */
   fisico: boolean;
   quando: number;
+  /** quem golpeou estava fora do chão na hora */
+  noAr?: boolean;
 }
 /** tira da fila os golpes desta pessoa */
 export function golpes(t: Tentativa, q: Participante): Golpe[] {
@@ -171,7 +173,7 @@ hurtHooks.push((ev) => {
   if (!t || !alvo.hasTag(`fendas_missao:${t.num}`)) return;
   const fila: Golpe[] = (t.m.golpes ??= []);
   const c = ev.damageSource.cause;
-  const g: Golpe = { quem: de.id, alvo: alvo.id, fisico: c === EntityDamageCause.entityAttack, quando: system.currentTick };
+  const g: Golpe = { quem: de.id, alvo: alvo.id, fisico: c === EntityDamageCause.entityAttack, quando: system.currentTick, noAr: !(de as Player).isOnGround && !(de as Player).isInWater };
   if (!fila.some((x) => x.quem === g.quem && x.alvo === g.alvo && g.quando - x.quando < 6)) fila.push(g);
 });
 

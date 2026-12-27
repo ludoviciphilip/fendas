@@ -34,6 +34,8 @@ export interface Imitar {
 /** quanto dura a demonstração de cada gesto, e o silêncio que encerra a tentativa de repetir */
 export const MOSTRA = 30;
 export const ESFRIA = 200;
+/** depois de tocar o chão, o golpe ainda vale como "no alto" por este tempo */
+const FOLGA_DO_SALTO = 10;
 const M = { d: 4, w: 0 };
 const golpe = (g: Gesto) => g.includes("golpe");
 
@@ -48,10 +50,11 @@ function errou(t: Tentativa, q: Participante, seq: Gesto[], por: string) {
 }
 
 /** o que a pessoa acabou de fazer (cada gesto conta uma vez, ao começar) */
-function feitos(t: Tentativa, q: Participante, s: Sinais, k: Imitar): Gesto[] {
+function feitos(t: Tentativa, q: Participante, s: Sinais, k: Imitar, quer?: Gesto): Gesto[] {
   const out: Gesto[] = [];
   const v = q.p.getViewDirection();
-  const agora = { abaixar: s.agachado, saltar: !s.noChao && !s.naAgua, ceu: v.y > 0.75, chao: v.y < -0.75 };
+  const agora = { abaixar: s.agachado, saltar: !s.noChao && !s.naAgua, ceu: v.y > 0.65, chao: v.y < -0.65 };
+  if (agora.saltar) q.m.voo = s.agora;
   const antes = q.m.antes ?? agora;
   for (const g of Object.keys(agora) as (keyof typeof agora)[]) if (agora[g] && !antes[g]) out.push(g);
   q.m.antes = agora;
@@ -62,7 +65,9 @@ function feitos(t: Tentativa, q: Participante, s: Sinais, k: Imitar): Gesto[] {
       continue;
     }
     const r = relativo(quadro(t), s.pos);
-    out.push(!s.noChao ? "golpe_ar" : r.d > M.d + 0.8 ? "golpe_atras" : r.w > 1 ? "golpe_direita" : r.w < -1 ? "golpe_esquerda" : "golpe");
+    // o alto só importa quando é o que se pede; nos outros golpes vale o lado, mesmo pulando
+    const alto = quer === "golpe_ar" && (h.noAr || s.agora - (q.m.voo ?? -Infinity) <= FOLGA_DO_SALTO);
+    out.push(alto ? "golpe_ar" : r.d > M.d + 0.8 ? "golpe_atras" : r.w > 1 ? "golpe_direita" : r.w < -1 ? "golpe_esquerda" : "golpe");
   }
   return out;
 }
@@ -103,12 +108,14 @@ export function imitar(k: Imitar): Molde {
         feitos(t, q, s, k); // o que se faz durante a demonstração não conta
         return;
       }
-      for (const g of feitos(t, q, s, k)) {
+      for (const g of feitos(t, q, s, k, seq[q.m.i ?? 0])) {
         const i = q.m.i ?? 0,
           quer = seq[i];
         if (!quer) return;
         // o salto vem antes do golpe no alto, e a postura não atrapalha quem vai golpear
         if (golpe(quer) && !golpe(g)) continue;
+        // olhar em volta nunca é erro
+        if ((g === "ceu" || g === "chao") && g !== quer) continue;
         const serie = quer === "dois_golpes" ? 2 : quer === "tres_golpes" ? 3 : 0;
         if (serie) {
           if (!golpe(g)) return errou(t, q, seq, "Era uma série de golpes.");

@@ -261,6 +261,12 @@ export function travessiaNoAr(k: NoAr): Molde {
       toca(t, "random.door_open", ponto(quadro(t), { d: k.portas[0].d, w: 0 }), 0.8);
     },
     passo: (t, q, s) => passoNoAr(t, q, s, k),
+    // o chão da lição some no fim (ou na desistência): quem está em cima desce de leve
+    limpa(t) {
+      if (k.modo === "portas" || !quadro(t)) return;
+      for (const p of t.dim.getPlayers({ location: quadro(t).base, maxDistance: 32 }))
+        if (p.location.y > quadro(t).base.y + 0.5) p.addEffect("slow_falling", 100, { showParticles: false });
+    },
   });
 }
 

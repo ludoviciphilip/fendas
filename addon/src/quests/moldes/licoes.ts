@@ -25,6 +25,10 @@ export const ANCORAS = {
   observatorio: { dx: 20, dy: 52, dz: 17 },
   claustro: { dx: 30, dy: 5, dz: 18 },
   nave: { dx: 0, dy: 5, dz: 8 },
+  // pontos conferidos no desenho da Academia para as lições que pedem mais chão
+  cupula: { dx: 19, dy: 52, dz: 18 },
+  salao: { dx: 6, dy: 20, dz: 32 },
+  galeria: { dx: 10, dy: 20, dz: 30 },
 } as const;
 export type Ancora = keyof typeof ANCORAS;
 export const ONDE = new Map<string, Ancora[]>();
@@ -41,8 +45,8 @@ aula("lanca_gelo", ["patio", "estufa", "sala"], "Onde ele vai estar", "Não mire
   duelo({ modo: "moveis", texto: "Acerte os ecos que correm: atire onde eles vão estar.", alvos: 4, distancia: 8, largura: 3 }));
 aula("teleporte", ["patio", "sala"], "O atrasado", "Aquele ali nunca usa a porta. Alcance-o do jeito dele.", "Chegou sem andar. É isso.",
   seguir({ texto: "Alcance o aprendiz usando o Passo Arcano. Andando ele não espera.", nome: "§dAprendiz atrasado", comMagia: true, chegada: 2.5, marcos: [{ d: 6, w: 0 }, { d: 10, w: 4 }, { d: 6, w: 8 }, { d: 2, w: 4 }, { d: 9, w: -4 }] }));
-aula("explosao_arcana", ["patio", "estufa"], "O cristal que zumbe", "Uma explosão por um eco é desperdício. Espere a companhia chegar.", "Muitos de uma vez, e o cristal inteiro.",
-  guardar({ modo: "cristal", texto: "Proteja o cristal: cada explosão precisa pegar um grupo.", levas: [3, 4, 4, 5], distancia: 8, passo: 0.2, juntos: 2 }));
+aula("explosao_arcana", ["cupula", "patio", "estufa"], "O cristal que zumbe", "Uma explosão por um eco é desperdício. Espere a companhia chegar.", "Muitos de uma vez, e o cristal inteiro.",
+  guardar({ modo: "cristal", texto: "Proteja o cristal: cada explosão precisa pegar um grupo.", levas: [3, 4, 4, 5], distancia: 6, passo: 0.2, juntos: 2 }));
 aula("flores_aco", ["patio", "sala"], "Pétala por pétala", "O corte vem de onde ele não olha. Repare nos lados.", "Floresceu.",
   imitar({ texto: "Veja o espadachim-aluno e golpeie dos mesmos lados, na ordem.", mestre: "§6Espadachim-aluno", rodadas: [["golpe_esquerda", "golpe_direita"], ["golpe_direita", "golpe_atras", "golpe_esquerda"], ["golpe_atras", "golpe", "golpe_esquerda", "golpe_atras", "golpe_direita"]] }), false);
 aula("jato_dagua", ["estufa", "patio"], "A estufa em brasa", "Primeiro o que queima. Depois o que está parado.", "A roda voltou a cantar.",
@@ -67,13 +71,13 @@ aula("mao_mana", ["patio", "sala"], "Os três pesos", "Se suas mãos tocarem, n�
     { nome: "§9Peso azul", de: { d: 4, w: 0 }, prato: { d: 8, w: -3 }, tapete: "minecraft:blue_carpet" },
     { nome: "§ePeso amarelo", de: { d: 4, w: 4 }, prato: { d: 7, w: 0, y: 2 }, tapete: "minecraft:yellow_carpet" },
   ] }));
-aula("meteoro", ["observatorio", "patio"], "A prova final", "Três levas. Uma pedra para cada. Paciência é a matéria.", "Aprovado. Cuide de onde ela cai.",
-  duelo({ modo: "juntar", texto: "Cada leva só cai inteira: acerte o meteoro quando os ecos se juntarem.", levas: [2, 3, 3], raio: 5, ciclo: 200, junto: 60 }));
+aula("meteoro", ["salao", "observatorio", "patio"], "A prova final", "Três levas. Uma pedra para cada. Paciência é a matéria.", "Aprovado. Cuide de onde ela cai.",
+  duelo({ modo: "juntar", texto: "Cada leva só cai inteira: acerte o meteoro quando os ecos se juntarem.", levas: [2, 3, 3], raio: 4, ciclo: 200, junto: 60 }));
 aula("tempo_lento", ["observatorio", "patio"], "Entre as batidas", "O relógio não dá espaço. Faça o espaço.", "Há muito tempo entre um tique e outro.",
   ritmo({ modo: "entre", texto: "Engrosse o tempo e golpeie o pêndulo no silêncio entre as batidas.", vezes: 5, depressa: 8, devagar: 50, dura: 200 }));
 aula("retroceder", ["observatorio", "patio"], "Três erros", "Desfaça como quem anda para trás: o fim primeiro.", "Nada quebrado. Desta vez.",
   decifrar({ modo: "vasos", texto: "Conserte do último ao primeiro: toque o vaso, afaste-se e retroceda até ele.", canto: 240, longe: 4, pecas: [{ d: 7, w: -4 }, { d: 9, w: 0 }, { d: 7, w: 4 }] }));
-aula("apressar", ["observatorio", "patio"], "As portas com pressa", "Elas abrem quando você corre por dentro. Não pare.", "Passou antes de elas pensarem.",
+aula("apressar", ["galeria", "observatorio", "patio"], "As portas com pressa", "Elas abrem quando você corre por dentro. Não pare.", "Passou antes de elas pensarem.",
   travessiaNoAr({ modo: "portas", texto: "Apresse-se e atravesse as três grades antes que se fechem.", portas: [{ d: 4, w: -2 }, { d: 8, w: 2 }, { d: 12, w: -2 }], tempo: 45, intervalo: 30 }));
 
 // ---------------- Abadia ----------------

@@ -333,10 +333,13 @@ async function imita(c: Cena) {
   const M = { d: 4, w: 0 };
   const bate = async (lado: string, noAr = false) => {
     const [d, w] = lado === "golpe_esquerda" ? [4, -2] : lado === "golpe_direita" ? [4, 2] : lado === "golpe_atras" ? [6, 0] : [2, 0];
-    await vai(c, P(c, d, w, noAr ? 1.2 : 0), P(c, M.d, M.w, 1));
+    await vai(c, P(c, d, w), P(c, M.d, M.w, 1));
+    if (noAr) {
+      (c.p as unknown as SimulatedPlayer).jump();
+      await wait(3);
+    }
     await fere(c, c.t.m.mestre, "entityAttack");
     await wait(8);
-    if (noAr) await vai(c, P(c, d, w));
   };
   const faz = async (g: string) => {
     if (g === "abaixar") {
@@ -432,6 +435,7 @@ async function roda(nome: string, dx: number, ids: string[]) {
           esquece(p, id);
         }
 
+        const antes = health(p)!.currentValue;
         const nao = await comeca(T.eu, id);
         const t = missaoDe(p);
         check(`${id}: monta e começa`, !nao && !!t, nao ?? "");
@@ -448,7 +452,9 @@ async function roda(nome: string, dx: number, ids: string[]) {
         desistir(amigo.p);
         await wait(12);
         check(`${id}: blocos e bonecos devolvidos`, limpo(), `${temporariosTeste.cenario.size} blocos, ${sobras()} bonecos`);
-        check(`${id}: ninguém perde vida`, health(p)!.currentValue >= health(p)!.effectiveMax, `${health(p)!.currentValue}`);
+        await wait(40); // o tempo de uma queda, se o chão da lição sumiu debaixo dos pés
+        const depois = health(p)!.currentValue;
+        check(`${id}: ninguém perde vida`, depois >= antes - 0.01, `antes ${antes}, depois ${depois}`);
       }
     } finally {
       for (const q of [p, amigo.p]) if (q.isValid) desistir(q);
