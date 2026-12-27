@@ -37,6 +37,9 @@ async function foto(dim: Dimension, de: Vector3, ate: Vector3): Promise<Map<stri
   return out;
 }
 const difere = (a: Map<string, string>, b: Map<string, string>) => [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k));
+/** o que mudou, com o nome dos blocos: mostra se foi luz ou cenário */
+const mostra = (a: Map<string, string>, b: Map<string, string>, ks = difere(a, b)) =>
+  `${ks.length}: ` + ks.slice(0, 4).map((k) => `${k} ${(a.get(k) ?? "ar").slice(0, 60)} -> ${(b.get(k) ?? "ar").slice(0, 60)}`).join(" | ");
 const luzNossa = (v?: string) => !!v?.startsWith("fendas:luz_");
 const conta = (f: Map<string, string>, re: RegExp) => [...f.values()].filter((v) => re.test(v)).length;
 
@@ -71,9 +74,9 @@ async function modos(dim: Dimension, check: (n: string, ok: boolean, x?: string)
 
       const antes = await vai("antes");
       const focos = /^fendas:luz_foco_(?!apagada)/;
-      check(`${nome}: antes apaga os focos novos e só eles`, conta(atual, focos) > 0 && conta(antes, focos) === 0 && difere(atual, antes).every((k) => atual.get(k)!.startsWith("fendas:luz_foco_") && antes.get(k)!.startsWith(FOCO_APAGADO)) && !soLuz(antes).length, `${conta(atual, focos)} focos, ${difere(atual, antes).length} trocados`);
+      check(`${nome}: antes apaga os focos novos e só eles`, conta(atual, focos) > 0 && conta(antes, focos) === 0 && difere(atual, antes).every((k) => !!atual.get(k)?.startsWith("fendas:luz_foco_") && !!antes.get(k)?.startsWith(FOCO_APAGADO)) && !soLuz(antes).length, `${conta(atual, focos)} focos, ${difere(atual, antes).length} trocados`);
       let f = await vai("atual");
-      check(`${nome}: antes e volta fica idêntico`, !difere(atual, f).length, difere(atual, f).slice(0, 3).join(" | "));
+      check(`${nome}: antes e volta fica idêntico`, !difere(atual, f).length, mostra(atual, f));
 
       const contraste = await vai("contraste");
       const apag = conta(contraste, /^fendas:luz_(?!foco)\w+_apagada/), fracas = conta(contraste, /^fendas:luz_\w+_baixa/);
@@ -81,7 +84,7 @@ async function modos(dim: Dimension, check: (n: string, ok: boolean, x?: string)
       check(`${nome}: ${nome === "forte" ? "ao lado de fonte forte apaga" : "ao lado de fonte fraca só enfraquece"}`, nome === "forte" ? apag > 0 : fracas > 0, `${apag} / ${fracas}`);
       f = await vai("antes");
       f = await vai("atual");
-      check(`${nome}: contraste, antes e atual fica idêntico`, !difere(atual, f).length, difere(atual, f).slice(0, 3).join(" | "));
+      check(`${nome}: contraste, antes e atual fica idêntico`, !difere(atual, f).length, mostra(atual, f));
 
       // construção do jogador no lugar de uma luz apagada ou fraca, e de um foco
       const alvo = (await vai("contraste"));
@@ -95,7 +98,7 @@ async function modos(dim: Dimension, check: (n: string, ok: boolean, x?: string)
         f = await vai(m);
         ok &&= !!f.get(kr)?.startsWith("minecraft:oak_planks") && !!f.get(kf)?.startsWith("minecraft:torch");
       }
-      check(`${nome}: bloco e tocha de jogador ficam`, ok && difere(atual, f).every((k) => k === kr || k === kf), difere(atual, f).join(" | "));
+      check(`${nome}: bloco e tocha de jogador ficam`, ok && difere(atual, f).every((k) => k === kr || k === kf), mostra(atual, f));
       em(kr).setType(atual.get(kr)!.split("{")[0]);
       em(kf).setType(atual.get(kf)!.split("{")[0]);
 
@@ -122,14 +125,14 @@ async function modos(dim: Dimension, check: (n: string, ok: boolean, x?: string)
       cuidaModo(dim, s, salas);
       await wait(L.places.length + 20);
       f = await foto(dim, de, ate);
-      check(`${nome}: depois de reiniciar, completa o modo guardado`, !difere(inteiro, f).length, difere(inteiro, f).slice(0, 3).join(" | "));
+      check(`${nome}: depois de reiniciar, completa o modo guardado`, !difere(inteiro, f).length, mostra(inteiro, f));
 
       // obra refeita volta ao atual e reacende o que sobrou
       esqueceLuzLugar(c, nome);
       cuidaModo(dim, s, salas);
       await wait(L.places.length + 20);
       f = await foto(dim, de, ate);
-      check(`${nome}: obra refeita volta ao atual`, modoDe(s) === "atual" && !difere(atual, f).length, difere(atual, f).slice(0, 3).join(" | "));
+      check(`${nome}: obra refeita volta ao atual`, modoDe(s) === "atual" && !difere(atual, f).length, mostra(atual, f));
       check(`${nome}: botão acha o lugar de perto e avisa de longe`, lugarPerto(c, [s], salas) === s && !lugarPerto({ x: c.x + 500, y: c.y, z: c.z }, [s], salas));
 
       dim.fillBlocks(new BlockVolume({ x: de.x, y: b.y, z: de.z }, { x: ate.x, y: b.y, z: ate.z }), "minecraft:air");
@@ -245,7 +248,16 @@ async function run() {
         esquece();
       });
     }
-    await modos(dim, check, X, Y, Z);
+    // grama que se espalha e fogo que apaga mudam o cenário sozinhos: param enquanto se compara bloco a bloco
+    const ritmo = world.gameRules.randomTickSpeed, fogo = world.gameRules.doFireTick;
+    world.gameRules.randomTickSpeed = 0;
+    world.gameRules.doFireTick = false;
+    try {
+      await modos(dim, check, X, Y, Z);
+    } finally {
+      world.gameRules.randomTickSpeed = ritmo;
+      world.gameRules.doFireTick = fogo;
+    }
   } catch (e) {
     fails++;
     log("ERRO [simluzes]", String(e), (e as Error)?.stack ?? "");
