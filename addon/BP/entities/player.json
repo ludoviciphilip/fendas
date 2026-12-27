@@ -578,6 +578,36 @@
       }
     },
     "component_groups": {
+      "fendas:vida_14": {
+        "minecraft:health": {
+          "value": 14,
+          "max": 14
+        }
+      },
+      "fendas:vida_16": {
+        "minecraft:health": {
+          "value": 16,
+          "max": 16
+        }
+      },
+      "fendas:vida_18": {
+        "minecraft:health": {
+          "value": 18,
+          "max": 18
+        }
+      },
+      "fendas:vida_20": {
+        "minecraft:health": {
+          "value": 20,
+          "max": 20
+        }
+      },
+      "fendas:vida_22": {
+        "minecraft:health": {
+          "value": 22,
+          "max": 22
+        }
+      },
       "minecraft:add_raid_omen": {
         "minecraft:spell_effects": {
           "add_effects": [
@@ -616,6 +646,92 @@
       }
     },
     "events": {
+      "fendas:vida_14": {
+        "remove": {
+          "component_groups": [
+            "fendas:vida_16",
+            "fendas:vida_18",
+            "fendas:vida_20",
+            "fendas:vida_22"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "fendas:vida_14"
+          ]
+        }
+      },
+      "fendas:vida_16": {
+        "remove": {
+          "component_groups": [
+            "fendas:vida_14",
+            "fendas:vida_18",
+            "fendas:vida_20",
+            "fendas:vida_22"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "fendas:vida_16"
+          ]
+        }
+      },
+      "fendas:vida_18": {
+        "remove": {
+          "component_groups": [
+            "fendas:vida_14",
+            "fendas:vida_16",
+            "fendas:vida_20",
+            "fendas:vida_22"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "fendas:vida_18"
+          ]
+        }
+      },
+      "fendas:vida_20": {
+        "remove": {
+          "component_groups": [
+            "fendas:vida_14",
+            "fendas:vida_16",
+            "fendas:vida_18",
+            "fendas:vida_22"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "fendas:vida_20"
+          ]
+        }
+      },
+      "fendas:vida_22": {
+        "remove": {
+          "component_groups": [
+            "fendas:vida_14",
+            "fendas:vida_16",
+            "fendas:vida_18",
+            "fendas:vida_20"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "fendas:vida_22"
+          ]
+        }
+      },
+      "fendas:vida_limpa": {
+        "remove": {
+          "component_groups": [
+            "fendas:vida_14",
+            "fendas:vida_16",
+            "fendas:vida_18",
+            "fendas:vida_20",
+            "fendas:vida_22"
+          ]
+        }
+      },
       "minecraft:clear_add_raid_omen": {
         "add": {
           "component_groups": [
