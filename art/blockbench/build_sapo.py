@@ -280,22 +280,23 @@ def recorte(mapa, pal):
     return p
 
 
-# rosto redondo esmagado na pele: olhos apertados, nariz achatado, boca de susto
+# rosto esmagado na pele, como num vidro: olhos apertados, nariz achatado e claro, boca amassada
 ROSTO = ("..lllll..",
          ".lmmmmml.",
-         "lmXmmmXml",
+         "lXXmmmXXl",
          "lmmXmXmml",
-         "lmXmmmXml",
-         "lmmmXmmml",
-         "lmmXXXmml",
-         ".lmXrXml.",
+         "lXXmmmXXl",
+         "lmmlllmml",
+         "lmlXlXlml",
+         "lmmlllmml",
+         ".mXXXXXm.",
          "..lllll..")
 MAO = ("m.m.m",
        "m.m.m",
        "mmmmm",
        "lmmml",
        ".lll.")
-ENGOLIDO = {"l": "f4ffd4", "m": "568c46", "X": "102612", "r": "8c3a46"}
+ENGOLIDO = {"l": "f4ffd4", "m": "8f9c62", "X": "243018", "r": "8c3a46"}
 
 
 def bochecha(f, u, v, W, H):
@@ -427,7 +428,7 @@ def montado():
         for j, (mx, y0, y1) in enumerate(caixas):
             d = .04 * j
             b("aceso", f"aceso{i}{j}", (-mx, y0, z0 - d), (mx, y1, z1 - d), bolha(-mx, mx, y0, y1))
-    b("calombo", "rosto", (-2.25, 1.75, -13.55), (2.25, 6.25, -13.2), recorte(ROSTO, ENGOLIDO))
+    b("calombo", "rosto", (-2.25, 1.6, -13.55), (2.25, 6.6, -13.2), recorte(ROSTO, ENGOLIDO))
     b("mao_r", "mao_r", (2.2, 3.2, -13.45), (4.7, 5.7, -13.0), recorte(MAO, ENGOLIDO))
     b("mao_l", "mao_l", (-4.7, 2.3, -13.45), (-2.2, 4.8, -13.0), recorte(MAO, ENGOLIDO))
 
