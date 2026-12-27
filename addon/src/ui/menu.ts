@@ -9,7 +9,7 @@ import { Linha, escolhe } from "./escolha";
 import { Estrela, diario } from "./diario";
 import { ATTR_KEYS, ATTR_NAMES, AttrKey, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg, playersNear, showTitle } from "../core/util";
-import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS } from "../classes/defs";
+import { CLASSES, CLASS_BY_ID, UNLOCK_LEVELS, vidaDaOrigem } from "../classes/defs";
 import { ABILITIES, FUTURE_NAMES } from "../classes/abilities";
 import "../magia/elementos"; // a loja lê os nomes ao carregar
 import "../magia/bardo_cancoes";
@@ -524,7 +524,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
         pagina: 6,
         paginas: 2,
         corpo: pagina && ab ? `§7Primeira habilidade§r\n${OURO(ab.name)}\n${ab.desc}\n${custoDe(ab)}` : [
-          Object.entries(q.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} §a+${v}§r`).join("   "),
+          [`§cVida ${vidaDaOrigem(q)}§r`, ...Object.entries(q.attrs).map(([k, v]) => `${OURO(ATTR_NAMES[k as AttrKey])} §a+${v}§r`)].join("   "),
           `${OURO(q.passive.split(": ")[0])}\n${q.passive.slice(q.passive.indexOf(":") + 2)}`,
         ].join("\n"),
         linhas: CLASSES.map((c2, k): Linha => [c2.name, `textures/ui/fendas/fig_org${k}`]),
@@ -555,7 +555,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
   const conf = await new Janela()
     .title(c.color + c.name)
     .body(
-      `§o${c.fantasy}§r\n\n${T("Papel")} ${c.role}\n${T("Atributos iniciais")} ${Object.entries(c.attrs)
+      `§o${c.fantasy}§r\n\n${T("Papel")} ${c.role}\n${T("Vida inicial")} ${vidaDaOrigem(c)}\n${T("Atributos iniciais")} ${Object.entries(c.attrs)
         .map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} +${v}`)
         .join(", ")}\n\n${T("Passiva")} ${c.passive}\n\n${T("Habilidade inicial")} ${HL(a?.name ?? "")}\n§7${a?.desc}\n§7Kit: ${(ORIGIN_KIT[c.id] ?? []).map((x) => x.replace(/^\w+:/, "")).join(", ") || "mãos vazias"}\n§7Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} · Recarga ${(a!.cd / 20).toFixed(0)} s`
     )

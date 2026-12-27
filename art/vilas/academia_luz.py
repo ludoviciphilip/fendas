@@ -116,16 +116,15 @@ peca("anel_aro", 1, "acad_aro", ACU, ACY + .5, ACV, 230, .12, {"rx": ANEL_MEIO, 
 chao("anel_reflexo", 5, "acad_reflexo_aro", 42, 42, 3.0, 3.0, P + 2, LUAR, .17, 48, folga=6)
 
 # ---------------- 3. estufa ----------------
-brilho("estufa_halo", 3, 52, P + 6, 26, 10.5, OURO, .42, 190, frente=15, de=24)
-for k, v in enumerate((19, 26, 33)):                             # o ouro por dentro do vidro, visto também de longe
-    brilho(f"estufa_miolo{k}", 4, 52, P + 10.4, v, 6.4, OURO, .32, 180)
-# mantos deitados sobre o vidro da abóbada, por todo o comprimento: um de cada lado (só o de quem olha) e o da cumeeira
-EV, ER, EY = 26, 7.9, P + 4                                       # meio do comprimento, raio do manto e eixo da abóbada
-for lado in (-1, 1):                                              # lado em x do mundo (u cresce para o outro lado)
-    s45 = math.sqrt(.5)
-    peca(f"estufa_telhado{'o' if lado < 0 else 'l'}", 3, "acad_manto", 52 - lado * ER * s45, EY + ER * s45 + .5, EV, 190, .60,
-         {"rx": 12.0, "rz": 4.6, "dx": lado * s45, "dy": s45, **cor(OURO)}, longe=True, de=22, lado=lado, eixo=round(ER * s45, 2))
-peca("estufa_cume", 3, "acad_manto_z", 52, EY + ER + .9, EV, 190, .46, {"rx": 5.4, "rz": 12.0, **cor(OURO)}, longe=True, de=22)
+# dois tubos de luz deitados no eixo da abóbada (um baixo e largo, um alto junto do telhado): giram para quem olha em torno do eixo e
+# acendem frente, meio e fundo por igual, sem se somar num miolo. `linha`: vêm à frente pela linha de visão, encolhendo na mesma medida
+# (luz.ts). De ponta o tubo some de comprido: ele enfraquece (`fila`) e dois redondos entram no lugar (`ponta`)
+for nome_, y, larg, alfa in (("estufa_tubo", P + 5.6, 6.0, .18), ("estufa_tubo_alto", P + 8.6, 4.2, .17)):
+    peca(nome_, 3, "acad_tubo", 52, y, 26, 190, alfa, {"dx": 0, "dy": 0, "dz": 1, "meio": 12.0, "larg": larg, **cor(OURO)},
+         longe=True, frente=20, linha=True, fila=True, **({} if nome_.endswith("alto") else {"de": 18}))   # o alto também se vê de dentro
+for k, (v, y, r) in enumerate(((21.0, P + 5.8, 6.4), (31.0, P + 7.6, 5.6))):        # um baixo, um alto
+    peca(f"estufa_ponta{k}", 4, "acad_lume", 52, y, v, 190, .14, {"rx": r, "rz": r, **cor(OURO)},
+         longe=True, frente=20, de=18, linha=True, ponta=True)
 for nome_, u, v, rz in (("estufa_dir", 60.5, 22, 6), ("estufa_esq0", 43, 20, 4), ("estufa_esq1", 43, 32, 4)):
     chao(nome_, 2, "acad_vidraca_z", u, v, 1.0, rz, P + 2, OURO, .62, 56, vars_={"corte": 25.6 * rz / 2})
 chao("estufa_tras", 2, "acad_vidraca_x", 52, 38.5, 6, .9, P + 2, OURO, .62, 56, vars_={"corte": 25.6 * 3})
@@ -234,7 +233,7 @@ def exportar():
         "/** peça de luz da Academia: ponto relativo ao centro (contínuo); grupo = prioridade: 0 cúpula, 1 anel, 2 vidraças no chão, 3 telhado, 4 miolo da estufa, 5 o resto */\n"
         "export interface PecaAcademia {\n"
         "  nome: string; grupo: number; id: string; x: number; y: number; z: number; alcance: number; alfa: number;\n"
-        "  vars: Record<string, number>; longe?: boolean; frente?: number; de?: number; dentro?: boolean; chao?: boolean; aro?: number;\n"
+        "  vars: Record<string, number>; longe?: boolean; frente?: number; de?: number; linha?: boolean; fila?: boolean; ponta?: boolean; dentro?: boolean; chao?: boolean; aro?: number;\n"
         "  /** telhado da estufa: só o lado de quem olha (x), a `eixo` blocos do eixo; `perto`: passa na frente quando o jogador está junto */\n"
         "  lado?: number; eixo?: number; perto?: number;\n"
         "}\n"

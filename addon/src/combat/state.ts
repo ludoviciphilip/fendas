@@ -1,9 +1,9 @@
 import type { Golpe } from "./golpes";
-import { EntityDamageCause, Player, world , system } from "@minecraft/server";
+import { EntityDamageCause, EntityHurtAfterEvent, Player, world , system } from "@minecraft/server";
 import { ATTR_KEYS, AttrKey, PlayerData, getData, markDirty, worldGet } from "../core/data";
 import { CLASS_BY_ID } from "../classes/defs";
 import { actNow, playAct, playHold } from "./anim";
-import { COL, fx, msg, now, particle, sound, showTitle } from "../core/util";
+import { COL, fx, log, msg, now, particle, sound, showTitle } from "../core/util";
 import { RACE_BY_ID } from "../races/defs";
 
 /** estado em tempo real (não persistido) */
@@ -235,33 +235,126 @@ export function spendMp(p: Player, amount: number): boolean {
   return false;
 }
 
-/** `cheia`: ao renascer, a vida volta completa. Fora disso, tirar e pôr o bônus não pode custar vida (o jogo corta em 20) */
+/**
+ * Vida máxima (0.15.33): a base da origem (ClassDef.vida) e +2 por ponto de Vigor. O health_boost só soma de 4 em 4 e não desce de
+ * 20, então o resto vem do próprio corpo do jogador: um component_group `fendas:vida_N` (BP/entities/player.json) com N de 14 a 22.
+ * Sem origem, 20 (o povo ainda não conta).
+ */
+export function vidaMaxima(d: PlayerData): number {
+  const c = CLASS_BY_ID.get(d.cls);
+  if (!c) return 20;
+  return Math.max(14, 2 * Math.floor((c.vida + 2 * (total(d, "vig") - 1)) / 2));
+}
+export const CORPOS = [14, 16, 18, 20, 22];
+export function partesDaVida(max: number): { corpo: number; niveis: number } {
+  const corpo = max < 20 ? max : 20 + ((max - 20) % 4);
+  return { corpo, niveis: (max - corpo) / 4 };
+}
+
+/** trocas em curso: um segundo pedido no meio não pode anotar a vida já mexida pela primeira */
+const trocando = new Map<string, { cheia: boolean; repete: boolean }>();
+/** quantas vezes seguidas o jogo não aceitou o máximo pedido (personagem antigo): depois de 3, só tenta de novo ao reentrar */
+const teimoso = new Map<string, number>();
+
+/** `cheia`: ao renascer, a vida volta completa. Fora disso, trocar o bônus não cura, não mata e não corta a vida */
 export function applyVigor(p: Player, cheia = false) {
-  const d = getData(p);
+  const em = trocando.get(p.id);
+  if (em) {
+    em.cheia ||= cheia;
+    em.repete = true;
+    return;
+  }
   const r = getRT(p);
-  const extraHp = 2 * (total(d, "vig") - 1);
-  const levels = Math.floor(extraHp / 4); // cada nível de Health Boost = +4 HP
+  const h = p.getComponent("minecraft:health");
+  if (!h) return;
+  const max = vidaMaxima(getData(p));
+  const { niveis } = partesDaVida(max);
   const has = p.getEffect("health_boost");
-  if (r.vigorApplied === levels && (levels === 0 || (has && has.amplifier === levels - 1))) return;
-  r.vigorApplied = levels;
-  const antes = p.getComponent("minecraft:health")?.currentValue ?? 0;
-  // trocar o bônus pode baixar a vida por um instante; o que um golpe tirar nesse meio-tempo não volta
-  let levou = 0;
-  const ouve = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === p.id && (levou += ev.damage)));
-  system.runTimeout(() => {
-    world.afterEvents.entityHurt.unsubscribe(ouve);
-    try {
-      const h = p.getComponent("minecraft:health");
-      if (!h || h.currentValue <= 0) return;
-      const quer = Math.min(h.effectiveMax, cheia ? h.effectiveMax : antes - levou);
-      if (quer > h.currentValue) h.setCurrentValue(quer);
-    } catch {}
-  }, 2);
+  if (r.vigorApplied === -1) teimoso.delete(p.id);
+  const certo = h.effectiveMax === max && (niveis ? has?.amplifier === niveis - 1 : !has);
+  if (!cheia && r.vigorApplied !== -1 && (certo || (teimoso.get(p.id) ?? 0) >= 3)) return;
+  r.vigorApplied = max;
+  const s = { cheia, repete: false };
+  trocando.set(p.id, s);
+  // no tick seguinte: os golpes anteriores já estão na vida lida, e os de depois são ouvidos uma vez só
+  system.run(() => trocaDeVida(p, s));
+}
+
+function trocaDeVida(p: Player, s: { cheia: boolean; repete: boolean }) {
+  let ouve: ((ev: EntityHurtAfterEvent) => void) | undefined;
+  const acaba = () => {
+    if (ouve) world.afterEvents.entityHurt.unsubscribe(ouve);
+    trocando.delete(p.id);
+  };
   try {
-    // o bônus maior substitui o menor sem precisar tirá-lo: sem isto a vida caía a 20, e um golpe forte matava
-    if (!levels || (has && has.amplifier > levels - 1)) p.removeEffect("health_boost");
-    if (levels > 0) p.addEffect("health_boost", 20000000, { amplifier: levels - 1, showParticles: false });
-  } catch {}
+    const h = p.isValid ? p.getComponent("minecraft:health") : undefined;
+    if (!h || h.currentValue <= 0) {
+      if (p.isValid) getRT(p).vigorApplied = -1; // morto: o renascer (ou a próxima volta) aplica
+      return acaba();
+    }
+    const antes = h.currentValue;
+    let levou = 0;
+    ouve = world.afterEvents.entityHurt.subscribe((ev) => void (ev.hurtEntity.id === p.id && (levou += ev.damage)));
+    const max = vidaMaxima(getData(p));
+    const { corpo, niveis } = partesDaVida(max);
+    const has = p.getEffect("health_boost");
+    const corpoAgora = h.effectiveMax - (has ? 4 * (has.amplifier + 1) : 0);
+    const mudaCorpo = corpoAgora !== corpo;
+    // o bônus maior substitui o menor sem tirá-lo; trocando o corpo ele sai antes
+    if (has && (mudaCorpo || !niveis || has.amplifier > niveis - 1)) p.removeEffect("health_boost");
+    if (mudaCorpo) p.triggerEvent(`fendas:vida_${corpo}`);
+    // o corpo novo só entra no fim do tick e apaga o bônus que já estiver no atributo: o bônus espera por ele
+    const poe = () => {
+      if (niveis && p.isValid) p.addEffect("health_boost", 20000000, { amplifier: niveis - 1, showParticles: false });
+    };
+    const espera = mudaCorpo ? 2 : 0;
+    if (espera)
+      system.runTimeout(() => {
+        try {
+          poe();
+        } catch (e) {
+          log("vida: bônus não entrou", p.name, String(e));
+        }
+      }, espera);
+    else poe();
+    const acerta = () => {
+      const v = p.isValid ? p.getComponent("minecraft:health") : undefined;
+      if (!v || v.currentValue <= 0) return undefined;
+      // a troca mexe na vida atual para cima (corpo novo) ou para baixo (bônus): volta ao que era, menos o que um golpe tirou
+      const quer = Math.max(1, Math.min(v.effectiveMax, (s.cheia ? v.effectiveMax : antes) - levou));
+      if (Math.abs(quer - v.currentValue) > 0.001) v.setCurrentValue(quer);
+      return v;
+    };
+    system.runTimeout(() => {
+      try {
+        acerta();
+      } catch (e) {
+        log("vida: não acertei", p.name, String(e));
+      }
+    }, espera + 1);
+    system.runTimeout(() => {
+      try {
+        const v = acerta();
+        if (v && v.effectiveMax !== vidaMaxima(getData(p))) {
+          // o atributo guardado não acompanhou: tira o corpo e o bônus e tenta já do zero (três vezes no máximo)
+          teimoso.set(p.id, (teimoso.get(p.id) ?? 0) + 1);
+          log("vida: máximo não bateu", p.name, `${v.effectiveMax} em vez de ${max}`);
+          p.removeEffect("health_boost");
+          p.triggerEvent("fendas:vida_limpa");
+          if ((teimoso.get(p.id) ?? 0) < 3) s.repete = true;
+        } else teimoso.delete(p.id);
+      } catch (e) {
+        log("vida: não conferi", p.name, String(e));
+      } finally {
+        const repete = s.repete;
+        acaba();
+        if (repete && p.isValid) applyVigor(p);
+      }
+    }, espera + 3);
+  } catch (e) {
+    log("vida: falhou a troca", p.name, String(e));
+    acaba();
+  }
 }
 
 // ---------- XP / nível ----------

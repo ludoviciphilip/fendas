@@ -35,7 +35,8 @@ export function pecasDaAcademia(center: Vector3, loc: Vector3, emProva = false):
     if (q.dentro && !dentro) continue;
     const em = ondeFica(center, q);
     const longe = Math.hypot(loc.x - em.x, loc.z - em.z);
-    if (longe > q.alcance || (q.de && longe < q.de)) continue;
+    // `linha`: a distância mínima é a reta até os olhos, senão quem voa bem em cima perde a luz
+    if (longe > q.alcance || (q.de && (q.linha ? Math.hypot(longe, loc.y + 1.62 - em.y) : longe) < q.de)) continue;
     // telhado: a água do outro lado fica escondida pela própria abóbada
     if (q.lado && (loc.x - em.x) * q.lado + q.eixo! < 0) continue;
     // a poça ao pé da lanterna, junto do jogador, passa à frente do enfeite distante
@@ -55,8 +56,10 @@ export function pecasDaAcademia(center: Vector3, loc: Vector3, emProva = false):
       vars.rx *= k;
       vars.rz *= k;
     }
-    const alfa = emProva && q.dentro ? q.alfa * NA_PROVA : q.alfa;
-    return { q, peca: { id: q.id, em, alcance: q.alcance + 4, alfa, vars, longe: q.longe, frente: q.frente } };
+    // estufa: quanto se olha de ponta (ao longo de z, o eixo dela). Os tubos enfraquecem e os redondos das pontas entram
+    const c4 = q.fila || q.ponta ? ((loc.z - em.z) / Math.max(1, Math.hypot(loc.x - em.x, loc.y + 1.62 - em.y, loc.z - em.z))) ** 4 : 0;
+    const alfa = q.alfa * (emProva && q.dentro ? NA_PROVA : 1) * (q.ponta ? c4 : 1 - 0.5 * c4);
+    return { q, peca: { id: q.id, em, alcance: q.alcance + 4, alfa, vars, longe: q.longe, frente: q.frente, linha: q.linha } };
   });
 }
 

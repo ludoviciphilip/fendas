@@ -3,6 +3,28 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Três ajustes (0.15.33)
+Antes, no mundo de teste: `scriptevent fendas:simvida` e `scriptevent fendas:simacademia`.
+
+Artefato na outra mão (câmera em primeira pessoa):
+- [ ] Só de entrar no jogo, o artefato aparece no canto de baixo, à esquerda, sem precisar baixar a câmera? Mande um print.
+- [ ] Ele continua no mesmo lugar com o cajado, o violino, o Emblema e de mãos vazias na mão principal? Lutando de mãos vazias?
+- [ ] Depois de usar a Forma Bestial e voltar ao normal ele reaparece no lugar? Durante a forma ele some?
+- [ ] Ele ainda gira, flutua, faz o golpe e some enquanto o desenho grande do ataque está em cena?
+- [ ] Se ainda estiver fora do lugar: print olhando para a frente e outro com a câmera baixada, mostrando onde ele está.
+
+Vida inicial:
+- [ ] Mago, Feiticeiro, Bardo, Druida e Bruxo começam com 18; Arqueiro, Assassino e Monge com 24; Guerreiro e Paladino com 32
+  (o povo pode somar um pouco). Cada ponto de Vigor soma 2.
+- [ ] No seu personagem antigo a vida máxima mudou para o número certo, sem curar nem machucar ao entrar?
+- [ ] Sair e entrar mantém a vida que estava; renascer volta com ela cheia.
+- [ ] A tela de escolher origem mostra a vida e o texto cabe?
+
+Estufa da Academia, de noite:
+- [ ] De longe e voando alto (como no seu print) a estufa parece uma lanterna dourada, sem mancha solta fora do telhado?
+- [ ] Do chão e de lado: o dourado fica dentro dela? Forte ou fraco demais? Algum brilho cortado ao meio?
+- [ ] Cúpula, sino da Abadia, casas e coven continuam como você aprovou.
+
 ## Iluminação da Academia de Magia (0.15.32; vale nas já construídas, de noite e com Vibrant Visuals)
 Antes, no mundo de teste: `scriptevent fendas:simacademia`.
 - [ ] De longe (do ângulo do seu print): a cúpula é a primeira coisa que se vê? O clarão e a coluna de luar aparecem a que distância, e somem de repente?

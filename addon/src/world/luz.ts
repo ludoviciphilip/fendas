@@ -35,6 +35,9 @@ export interface PecaDeLuz {
   /** halo: quanto vem na direção de quem olha, e a partir de que distância aparece */
   frente?: number;
   de?: number;
+  /** o deslocamento segue a linha de visão inteira (altura junto, distância em 3D) e o tamanho encolhe na mesma medida: a luz
+   * não sai do lugar na tela, vista de cima ou de longe. Sem isto, vale o empurrão só no plano (peças já aprovadas) */
+  linha?: boolean;
   /** visível de longe: o emissor nasce nos olhos e o deslocamento (variable.ox/oy/oz) leva a luz até o lugar */
   longe?: boolean;
 }
@@ -44,11 +47,12 @@ export function iluminaPara(p: Player, pecas: PecaDeLuz[], forca: number): numbe
   const olho = p.getHeadLocation();
   for (const q of pecas) {
     const longe = Math.hypot(olho.x - q.em.x, olho.z - q.em.z);
-    if (longe > q.alcance || (q.de && longe < q.de)) continue;
-    const vem = q.frente ? q.frente / longe : 0;
-    const em = { x: q.em.x + (olho.x - q.em.x) * vem, y: q.em.y, z: q.em.z + (olho.z - q.em.z) * vem };
+    const reto = q.linha ? Math.hypot(longe, olho.y - q.em.y) : longe;
+    if (longe > q.alcance || (q.de && reto < q.de)) continue;
+    const vem = q.frente ? Math.min(q.linha ? 0.5 : Infinity, q.frente / reto) : 0;
+    const em = { x: q.em.x + (olho.x - q.em.x) * vem, y: q.em.y + (q.linha ? (olho.y - q.em.y) * vem : 0), z: q.em.z + (olho.z - q.em.z) * vem };
     const m = new MolangVariableMap();
-    for (const [k, v] of Object.entries(q.vars)) m.setFloat(`variable.${k}`, v);
+    for (const [k, v] of Object.entries(q.vars)) m.setFloat(`variable.${k}`, q.linha && (k === "rx" || k === "rz" || k === "meio" || k === "larg") ? v * (1 - vem) : v);
     m.setFloat("variable.alfa", q.alfa * forca);
     m.setFloat("variable.vida", ILUMINA.vida);
     // o sino se vê de longe: o emissor fica nos olhos (sempre carregado) e o deslocamento leva a luz até a torre
