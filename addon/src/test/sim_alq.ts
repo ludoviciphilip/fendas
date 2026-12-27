@@ -122,7 +122,6 @@ async function terreno(dim: Dimension, id: IdLugar, encosta: boolean, k: number,
       }
     });
     check(`${nome}: preenchido por baixo`, !soltas, String(soltas));
-    // o entorno não vira parede: fora da obra o degrau não passa de um por bloco, contado da obra
     await wait(300);
     const depois = await conta(dim, s);
     check(`${nome}: a água fica parada`, depois.agua === antes.agua && antes.agua > 0, `${antes.agua} -> ${depois.agua}`);
