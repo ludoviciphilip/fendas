@@ -6,7 +6,7 @@
 import { SKILLS } from "./memory";
 
 /** a chave única: desligada, lojas, aulas e baús seguem a regra antiga. Só os testes a mudam em execução */
-export const CONQUISTA = { ligada: false };
+export const CONQUISTA = { ligada: true };
 
 export type Destino = "mercador" | "academia" | "abadia" | "casa_torta" | "casa_toco" | "palafita" | "coven" | "vila_shadar" | "vila_feerico" | "vila_ventano" | "guarda" | "acampamento" | "forte" | "castelo" | "masmorra" | "chefe_guardiao_gelo" | "chefe_devorador_selva" | "chefe_verme_dunas" | "chefe_cleriga_corrompida" | "chefe_rei_sitiado" | "chefe_capitao_bandido" | "chefe_zefira" | "prova_final" | "ala_ruinas" | "observatorio" | "torre";
 /** o lugar planejado, quando o de hoje é provisório */
