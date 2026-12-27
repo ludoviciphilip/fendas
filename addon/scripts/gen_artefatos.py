@@ -146,6 +146,9 @@ def recuo_molang():
 # 1ª pessoa, na calibração do ver_primeira.py: fração da altura da tela a partir do centro (x, y), altura na tela e distância (px)
 CANTO = {"off_hand": (-.60, -.29, .075), "main_hand": (.46, -.24, .18)}
 FUNDO = 18.0
+# no cliente tudo o que se segura aparece mais baixo que na calibração: 0,18 a 0,21 da altura da tela, medido em varinha, violino,
+# tambores e artefato (dois personagens, 26 e 27/12). CANTO é onde se QUER ver; o desvio entra aqui
+DESVIO = .21
 # formas de corpo inteiro (gen_formas.INTEIRAS): o modelo solto não herda a escala 0 que elas dão ao leftItem, então ele mesmo se esconde
 INTEIRAS = (1, 3, 5, 8, 9)
 NA_MAO_3P = (.55, (-6.0, 12.0, -3.0))   # escala e centro na mão principal, em 3ª pessoa (pose parada)
@@ -157,7 +160,7 @@ def mira_tela(mao, altura_modelo):
     """(centro no mundo da 1ª pessoa, escala) para o modelo aparecer no canto pedido"""
     u, v, alto = CANTO[mao]
     d = FUNDO
-    alvo = GA._CAM + np.array([u * d / .803, v * d / .803, d])
+    alvo = GA._CAM + np.array([u * d / .803, (v + DESVIO) * d / .803, d])
     return alvo, alto * d / (.803 * altura_modelo)
 
 
