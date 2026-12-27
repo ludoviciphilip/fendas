@@ -493,7 +493,13 @@ const RESOLVE: Record<string, (c: Cena) => Promise<void>> = {
     }
   },
   async sombra_desobediente(c) {
-    const s = () => (c.t.m.sombra as Entity).location;
+    // conquistada a lição, a sombra vai embora: fica valendo o último lugar dela
+    let onde = P(c, 5, 0);
+    const s = () => {
+      const e = c.t.m.sombra as Entity | undefined;
+      if (e?.isValid) onde = { ...e.location };
+      return onde;
+    };
     const perto = async (d: number) => vai(c, P(c, 5 - d, 0), { ...s(), y: s().y + 1 });
     const etapa = (n: number) => ate(() => !vivo(c) || c.t.m.i === n, 100);
     await etapa(0);

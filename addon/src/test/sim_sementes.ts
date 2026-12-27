@@ -46,6 +46,7 @@ async function run() {
       log("[simsementes] TABELA um alvo (o boneco tem dez vezes a vida):", (B.soma(L[1]) * 10).toFixed(0));
       // ---- as que sobraram viram flores ----
       await B.ate(() => flores().length === 2, SEMENTES.desiste + 40);
+      await wait(3); // a propriedade só vale no instante seguinte
       check("as duas sem ninguém viram flor", flores().length === 2 && flores().every((x) => x.e.getProperty("fendas:estado") === 2), `${flores().length}`);
       // ---- cura ----
       const h = health(p)!;
