@@ -41,12 +41,12 @@ MAOS = ("palma", "antebraco", "lant")
 # metade direita (10 colunas) + coluna do meio; a outra metade é o espelho
 MEIO_ROSTO = [
     "hhhhhhhhhh h", "hhhhhhhhhh h", "hhhhhhhhhs s", "hhhhhhhsss s", "hhhhhsssss s", "hhhsssssss s",
-    "hhhsssssss s", "hhssssssss s", "hhssssssss s", "hhssssbbbs s", "hhbbbbssss s", "hhsddddddS s",
-    "hhswkKkwSs s", "hhsSSSSSSs s", "hhsscccsss s", "hhssssssss n", "hhssssssss n", "hhsssssSnn n",
+    "hhhsssssss s", "hhssssssss s", "hhsssbbbbs s", "hhbbbbbsss s", "hhssSSSSSs s", "hhssdddddS s",
+    "hhsswkKkws s", "hhsswkkkws s", "hhssSSSSSs s", "hhsscccsss s", "hhssssssss n", "hhsssssSnn n",
     "hhssssssll l", "hhSssssSss s", "hhSSSSSSSS S",
 ]
 ROSTO = [m[:10] + m[11] + m[:10][::-1] for m in MEIO_ROSTO]
-PAL = {"h": "211e29", "s": "efe0d8", "S": "d8c6c0", "b": "57505e", "d": "453f4e", "w": "dde0e2", "k": "8296a5",
+PAL = {"h": "211e29", "s": "efe0d8", "S": "d8c6c0", "b": "57505e", "d": "453f4e", "w": "eef1f2", "k": "8296a5",
        "K": "4c5d6e", "c": "d3c0c2", "n": "cdb4ae", "l": "a87a80"}
 
 
@@ -134,20 +134,19 @@ def vestido(r=AZUL, barra=True, dentes=None, centro=None, seed=0):
 
 
 def corpete(f, u, v, W, H):
-    """decote quadrado, pala e a faixa clara que desce do peito."""
+    """decote redondo com orla discreta e a faixa clara que abre de leve do peito para a cintura."""
     if f in ("up", "down"):
         return AZUL[2 if f == "up" else 0]
     cor = mistura(AZUL[2], AZUL[1], .5) if u in (0, W - 1) else AZUL[2]
     if f == "north":
         d = abs(u + .5 - W / 2)
-        if v < 4 and d < 3.5:
-            return PELE[2 if d < 2.5 else 1]
-        if v < 5 and d < 4.5:
-            return AZUL[3]
-        if v == 8 and d < 6:
-            return FUNDO[2]
-        if v > 8 and d < 2.5:
-            cor = CLARO[2 if d < 1.5 else 1]
+        fundo = 4.4 * math.sqrt(max(0.0, 1 - (d / 4.6) ** 2))  # curva do decote
+        if v + .5 < fundo:
+            return PELE[2 if v + 1.7 < fundo else 1]
+        if v - .6 < fundo and d < 4.8:
+            return mistura(AZUL[2], AZUL[3], .7)
+        if v > 6 and d < .8 + (v - 6) * .28:
+            cor = mistura(AZUL[2], CLARO[2], .5 if d < 1.2 else .3)
     else:
         cor = dobra(AZUL, u, W, v, 1)
     if v == H - 1:

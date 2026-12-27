@@ -137,13 +137,47 @@ def retalho(base, pontos):
     return p
 
 
+def mistura(a, b, k):
+    return tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+
+
+def dentro(pontos, x, y):
+    r = False
+    for (ax, ay), (bx, by) in zip(pontos, pontos[1:] + pontos[:1]):
+        if (ay > y) != (by > y) and x < ax + (bx - ax) * (y - ay) / (by - ay):
+            r = not r
+    return r
+
+
 def xale(seed=0, pontos=(), dentes=(0, 2, 1, 3, 0, 1, 2, 0)):
+    """pano do xale com manchas suaves e remendos irregulares: pontos = (face, rampa, polígono em frações da face).
+    Sem moldura: só sombra na borda de baixo do remendo e dois ou três pontos de linha soltos."""
     base = manchado(XALE, XALE, seed, 2, dentes)
 
-    def liso_(f, u, v, W, H):
+    def p(f, u, v, W, H):
         c = base(f, u, v, W, H)
-        return XALE[2] if c == XALE[1] and W > 6 and (u + v // 5 + seed) % 3 else c
-    return retalho(liso_, pontos)
+        if c is None:
+            return None
+        if c in XALE[1:]:  # manchas largas e de pouco contraste no lugar dos quadrados
+            n = math.sin(u * .55 + seed * 1.7) + math.sin(v * .41 + u * .23 + seed) + math.sin((u - v) * .31 + seed * 2.9)
+            c = mistura(XALE[2], XALE[1], .55) if n < -1.0 else mistura(XALE[2], XALE[3], .4) if n > 1.3 else XALE[2]
+            if W > 3 and u in (0, W - 1):
+                c = XALE[1]
+        for k, (face, r, poli) in enumerate(pontos):
+            if face != f:
+                continue
+            def cai(a, b):
+                return dentro(poli, (a + .5) / W, (b + .5) / H)
+            if cai(u, v):
+                if not cai(u, v + 1):
+                    return r[0]
+                if not cai(u + 1, v):
+                    return r[1]
+                return r[3] if not cai(u, v - 1) else r[2]
+            if (u * 2 + v + k) % 5 == 0 and (cai(u - 1, v) or cai(u, v + 1)):
+                return XALE[0]
+        return c
+    return p
 
 
 def caimento(base, s, alto, baixo):
@@ -221,7 +255,9 @@ def modelo():
         arm, fore, hand = side + "Arm", side + "Forearm", side + "Hand"
         m.barra(arm, f"braco_{n}", (s * 4.4, 32.9, -.1), (s * 6.95, 25.1, .5), 1.5, 1.6, manga(2))
         m.barra(arm, f"ombro_xale_{n}", (s * 4.4, 33.4, 0), (s * 6.0, 28.4, .3), 2.9, 5.0,
-                xale(3, (("east" if s > 0 else "west", .2, .28, 7, 7, RETALHO if s > 0 else OLIVA),),
+                xale(3, ((("east", OLIVA, [(.1, .2), (.62, .14), (.78, .34), (.5, .46), (.18, .4)]),
+                  ) if s > 0 else (("west", RETALHO, [(.12, .08), (.8, .14), (.9, .34), (.55, .5), (.3, .42)]),
+                                   ("north", RETALHO, [(.3, .06), (1, .1), (1, .36), (.62, .44), (.4, .28)]))),
                      (1, 3, 5, 7, 8, 6, 4, 2, 0, 1)), ext=.2)
         m.barra(fore, f"antebraco_{n}", (s * 6.85, 25.6, .5), (s * 9.25, 17.6, -.8), 1.35, 1.45, manga(4, True))
         m.barra(arm, f"cotovelo_{n}", (s * 6.65, 26.2, .45), (s * 6.95, 24.7, .5), 1.85, 1.95, manga(6), ext=.1)
@@ -250,15 +286,21 @@ def modelo():
 
     # xale: ombros caídos em triângulo, duas abas que se fecham no broche e a ponta das costas
     for s, n in ((1, "d"), (-1, "e")):
-        ped = ((("north", .16, .39, 6, 6, RETALHO),) if s > 0 else
-               (("north", .4, .44, 7, 5, RETALHO), ("north", .66, .14, 4, 3, OLIVA)))
+        ped = ((("north", RETALHO, [(.24, .66), (.47, .7), (.53, .83), (.4, .92), (.33, .84), (.2, .83)]),
+                ("north", OLIVA, [(.24, .28), (.46, .22), (.6, .31), (.52, .47), (.38, .43), (.27, .48)])) if s > 0 else
+               (("north", RETALHO, [(.6, .2), (.93, .33), (.95, .55), (.7, .53), (.56, .66), (.44, .8), (.18, .7),
+                                    (.3, .55), (.27, .45), (.46, .4)]),))
         m.L("body", f"xale_frente_{n}", s, .1, 6.7, 25.2, 34.0, -3.2, -2.7,
             caimento(xale(4 + s, ped, (0, 1, 3, 2, 4, 1, 0, 2)), s, lambda t: max(0, t - .18) * .55,
-                     lambda t: max(.04, .52 - t * .75) if t < .7 else (t - .7) * .55))
+                     lambda t: max(.04, .52 - t * .75) if t < .7 else (t - .7) * .55), ppu=3)
         m.L("body", f"xale_ombro_{n}", s, 1.9, 6.7, 33.0, 33.75, -3.0, 3.1,
-            xale(1, (("up", .45, .2, 6, 5, RETALHO if s < 0 else OLIVA),), ()), rot=(0, 0, -17), piv=(1.9, 33.7, 0))
+            xale(1, (("up", RETALHO, [(.1, .2), (.75, .05), (.9, .6), (.55, .8), (.2, .65)]) if s < 0 else
+                     ("up", OLIVA, [(.2, .3), (.6, .15), (.8, .55), (.45, .75), (.15, .6)]),), ()),
+            rot=(0, 0, -17), piv=(1.9, 33.7, 0))
         m.L("body", f"xale_lado_{n}", s, 5.9, 6.35, 26.4, 32.3, -3.1, 3.2,
-            xale(6, (("east" if s > 0 else "west", .2, .2, 7, 6, RETALHO if s > 0 else OLIVA),), (0, 1, 3, 4, 3, 2, 0, 1)))
+            xale(6, (("east", OLIVA, [(.2, .15), (.65, .22), (.6, .5), (.3, .45)]) if s > 0 else
+                     ("west", RETALHO, [(.25, .05), (.75, .2), (.85, .45), (.5, .6), (.3, .4)]),),
+                 (0, 1, 3, 4, 3, 2, 0, 1)))
         # gola larga dobrada em volta do pescoço
         m.L("body", f"gola_frente_{n}", s, .05, 4.1, 31.3, 34.0, -3.8, -3.1, gola, rot=(0, 0, 30),
             piv=(.2, 32.0, -3.4))
@@ -267,9 +309,13 @@ def modelo():
     m.B("body", "broche", -.75, .75, 31.3, 32.9, -3.9, -3.3, metal(MADEIRA))
     m.pano_osso("capa", (0, 33.8, 2.6), "capa", pai="body")
     m.box("capa", "xale_costas", (-6.6, 23.2, 2.8), (6.6, 34.2, 3.35),
-          caimento(xale(7, (("south", .12, .22, 9, 8, RETALHO), ("south", .56, .4, 8, 9, OLIVA)),
+          caimento(xale(7, (("south", RETALHO, [(.07, .25), (.33, .15), (.43, .31), (.53, .6), (.4, .72), (.24, .68), (.19, .48),
+                                      (.06, .42)]),
+                         ("south", RETALHO, [(.62, .65), (.76, .6), (.81, .72), (.71, .83), (.59, .79)]),
+                         ("south", OLIVA, [(.66, .24), (.84, .21), (.92, .37), (.78, .47), (.7, .4), (.62, .38)])),
                         (0, 2, 4, 1, 3, 5, 2, 1, 3, 0)), 0, lambda t: max(0, t - .3) * .45,
                    lambda t: .03 + t * .34), (-3, 0, 0), (0, 34.2, 3.05))
+    m.cubes[-1]["ppu"] = 3
 
     # ---------------- saia e avental
     m.B("quadril", "saia_miolo", -2.6, 2.6, 14.0, 26.0, -1.55, 1.55, tec(SOMBRA))
