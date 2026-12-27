@@ -363,6 +363,8 @@ mundo, matando bosses, como recompensas em dungeons, fazendo quests (como estuda
 não simplesmente comprando de um NPC, especialmente o mercado da fenda que é meio sem-sal."
 - **Mercador da Fenda:** só o básico de cada origem, para ninguém começar travado, além de itens, poções e ingredientes.
 - **Academia, bruxas e alquimista:** missão ou aula própria para cada magia, sem pagar penas.
+- **Requisitos das aulas (Luis):** "tanto de relacionamento com a raça quanto de atributos (por exemplo, para aprender magia X é preciso 12 de
+  inteligência e 8 de fé, então para fazer a aula, vc também precisa disso)".
 - **Resto:** baús de masmorra, chefes, lugares do mundo e as vilas. Vale também para técnicas e canções.
 - Nada sai da loja antes de existir o novo lugar; quem já aprendeu não perde nada; cada uma precisa de pista no Diário.
 
