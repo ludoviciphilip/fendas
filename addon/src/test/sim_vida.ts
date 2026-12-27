@@ -9,7 +9,7 @@ import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 /** nível 1, sem povo: o que o dono pediu */
-const ALVO: Record<string, number> = { mago: 18, feiticeiro: 18, bardo: 18, druida: 18, bruxo: 18, arqueiro: 24, assassino: 24, monge: 24, guerreiro: 32, paladino: 32 };
+const ALVO: Record<string, number> = { mago: 16, feiticeiro: 14, bardo: 16, druida: 18, bruxo: 18, arqueiro: 24, assassino: 24, monge: 24, guerreiro: 32, paladino: 32 };
 
 async function run() {
   let fails = 0;

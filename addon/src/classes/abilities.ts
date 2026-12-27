@@ -1271,9 +1271,9 @@ export function abilitiesFor(p: Player, hs = handSet(p)): Ability[] {
   for (const id of equip) {
     const m = SKILLS[id];
     if (!m) continue;
-    if (hs.set === "cajado" && (m.school === "feitico" || m.school === "encantamento")) push(id);
-    else if (hs.set === "selo" && (m.school === "milagre" || m.school === "encantamento")) push(id);
-    else if (hs.set === "instrumento" && m.school === "cancao") push(id);
+    if (hs.set === "cajado" && (m.school === "feitico" || m.school === "encantamento" || m.school === "aprendiz")) push(id);
+    else if (hs.set === "selo" && (m.school === "milagre" || m.school === "encantamento" || m.school === "aprendiz")) push(id);
+    else if (hs.set === "instrumento" && (m.school === "cancao" || m.school === "aprendiz")) push(id);
     else if (hs.set === "arma" && m.school === "tecnica" && m.weapon !== "fists" && weaponOk(m.weapon, hs.kind)) push(id);
     else if (hs.set === "emblema" && m.school === "tecnica" && m.weapon === "fists") push(id);
   }

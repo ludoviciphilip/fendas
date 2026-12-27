@@ -6,6 +6,7 @@ import { total } from "../combat/state";
 import { ABILITIES } from "../classes/abilities";
 import { SKILLS, WEAPON_NAMES, propriaDe } from "../build/memory";
 import { MAX_NIVEL, ehMagia, nivelDe } from "../magia/maestria";
+import { VEU, seguraTexto } from "../magia/veu_dados";
 import { VARINHA, VARINHAS, varinhaDe } from "../magia/varinhas_dados";
 import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, bonusArma, fmtScaling, potenciaDe } from "../build/scaling";
 import { Janela } from "./janela";
@@ -138,6 +139,7 @@ const LORE_SKILL: Record<string, string> = {
   garra_sombra: "A sua sombra tem mãos. As dos outros também.",
   manto_sombra: "Debaixo dele ninguém o vê. Há dias em que nem você.",
   poco_sombra: "Não tem fundo. Os que perguntaram ainda estão descendo.",
+  veu_aprendiz: "Remendado, torto e transparente. Foi o primeiro que deu certo, e ninguém joga fora o primeiro.",
   barreira_arcana: "Vidro não era. O primeiro mago a chamar aquilo de vidro aprendeu na segunda pancada.",
   juramento_luz: "Quem jura fica na frente. O juramento não diz por quanto tempo.",
   coluna_aurora: "Por onde os anjos subiram, a luz ainda lembra o caminho de volta.",
@@ -274,13 +276,19 @@ const chaveLore = (o: string) => (o.startsWith("chave:") || o === "fendas:chave_
 const H = (t: string) => `§6${t}§r`;
 const recarga = (cd: number) => `${Math.round(cd / 2) / 10}`.replace(".", ",") + " s";
 
+/** o Véu cresce em golpes: a ficha mostra o nível de agora e o próximo que muda */
+function veuNaFicha(n: number): string[] {
+  const prox = VEU.golpes.findIndex((g, i) => i >= n && g > VEU.golpes[n - 1]) + 1;
+  return [`${H(`Na maestria ${n}:`)} ${seguraTexto(n)}.`, ...(prox ? [`${H(`Na maestria ${prox}:`)} ${seguraTexto(prox)}.`] : [])];
+}
+
 function fichaSkill(p: Player, id: string): string {
   const a = ABILITIES.get(id);
   const m = SKILLS[id];
   if (!a || !m) return "";
   const d = getData(p);
   const req = (Object.entries(m.req) as [AttrKey, number][]).map(([k, v]) => `${total(d, k) >= v ? "§a" : "§c"}${ATTR_NAMES[k]} ${v} §7(você: ${total(d, k)})`);
-  const usa = m.school === "tecnica" ? (WEAPON_NAMES[m.weapon ?? ""] ?? m.weapon ?? "qualquer arma") : m.school === "cancao" ? "instrumento na mão principal" : m.school === "feitico" ? "cajado na mão" : m.school === "milagre" ? "selo na mão" : "cajado ou selo na mão";
+  const usa = m.school === "tecnica" ? (WEAPON_NAMES[m.weapon ?? ""] ?? m.weapon ?? "qualquer arma") : m.school === "aprendiz" ? "cajado, varinha, selo ou instrumento na mão" : m.school === "cancao" ? "instrumento na mão principal" : m.school === "feitico" ? "cajado na mão" : m.school === "milagre" ? "selo na mão" : "cajado ou selo na mão";
   return [
     `§7§o${LORE_SKILL[id] ?? ""}§r`,
     "",
@@ -288,7 +296,8 @@ function fichaSkill(p: Player, id: string): string {
     "",
     `${H("Tipo:")} ${SCHOOL_NAME[m.school]}§r, ${usa}`,
     `${H("Custo:")} ${a.mp ? a.mp + " de mana" : (a.st ?? 0) + " de stamina"}   ${H("Recarga:")} ${recarga(a.cd)}`,
-    `${H("Exige:")} ${req.join("§r, ")}`,
+    `${H("Exige:")} ${req.length ? req.join("§r, ") : "nenhum atributo"}`,
+    ...(id === VEU.id ? ["", ...veuNaFicha(d.learned?.includes(id) ? nivelDe(d, id) : 1)] : []),
     ...(m.art ? ["", "§7Grave numa arma compatível. Não ocupa vaga de habilidade."] : []),
     ...(!m.art && d.learned?.includes(id) ? ["", `§eVocê já conhece esta habilidade.${ehMagia(id) ? ` Maestria ${nivelDe(d, id)} de ${MAX_NIVEL}.` : ""}`] : []),
   ].join("\n");

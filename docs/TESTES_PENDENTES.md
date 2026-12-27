@@ -3,6 +3,23 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+- [ ] **Artefato em 1ª pessoa (0.15.34):** olhando para a frente ele aparece inteiro à esquerda, abaixo do meio da tela; olhando para baixo e para cima continua na tela.
+
+## Véu de Aprendiz (0.15.34)
+Antes, no mundo de teste: `scriptevent fendas:simveu`. Para começar do zero: `/fendas:novo`; para subir a maestria:
+`/fendas:maestria veu_aprendiz 3` (ou 5).
+- [ ] Mago, Feiticeiro, Bruxo, Druida e Bardo: o Véu já vem memorizado e sai com o que está no kit? No Bardo, tocar o violino
+  e lançar o Véu não se atrapalham?
+- [ ] Em 3ª pessoa: parece um véu de gaze, mais simples e frágil que a Barreira Arcana? Dá para contar as fitas douradas
+  nas costas e ver uma sumir a cada golpe? O estilhaço aparece no último?
+- [ ] O véu e as fitas viram junto com você, sem ficar para trás ao girar depressa ou ao andar de costas?
+- [ ] Olhando através do véu (e perto de água, neve ou chuva de magia): alguma coisa some ou pisca?
+- [ ] Em 1ª pessoa, olhando para a frente: o véu fica só na beirada de baixo da tela (também agachado)? De noite é forte
+  demais ou apagado demais?
+- [ ] Som de vidro fino e pano: suave, sem cansar?
+- [ ] O véu aguentar 10 de dano (até 14 na maestria 5) é pouco, muito ou certo? Segura um golpe de inimigo forte o bastante?
+- [ ] Mana 10 e recarga de 12 segundos depois de cair: o Véu fica de pé tempo demais ou de menos?
+
 ## Três ajustes (0.15.33)
 Antes, no mundo de teste: `scriptevent fendas:simvida` e `scriptevent fendas:simacademia`.
 
@@ -14,7 +31,7 @@ Artefato na outra mão (câmera em primeira pessoa):
 - [ ] Se ainda estiver fora do lugar: print olhando para a frente e outro com a câmera baixada, mostrando onde ele está.
 
 Vida inicial:
-- [ ] Mago, Feiticeiro, Bardo, Druida e Bruxo começam com 18; Arqueiro, Assassino e Monge com 24; Guerreiro e Paladino com 32
+- [ ] Com o Véu (0.15.34): Feiticeiro começa com 14, Mago e Bardo com 16, Druida e Bruxo com 18; Arqueiro, Assassino e Monge com 24; Guerreiro e Paladino com 32
   (o povo pode somar um pouco). Cada ponto de Vigor soma 2.
 - [ ] No seu personagem antigo a vida máxima mudou para o número certo, sem curar nem machucar ao entrar?
 - [ ] Sair e entrar mantém a vida que estava; renascer volta com ela cheia.

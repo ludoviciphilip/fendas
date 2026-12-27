@@ -3,6 +3,7 @@
 // precisa dos atributos pedidos e, nas magias, do catalisador certo na mão (cajado/selo).
 // Vagas ativas: 3 + níveis 10/20/30/40 + Pedras da Memória (até 4). Trocar só em Santuário ou cama.
 import { makeArtefato } from "../magia/artefatos_dados";
+import { VEU } from "../magia/veu_dados";
 import { ItemStack, Player, system } from "@minecraft/server";
 import { ATTR_NAMES, AttrKey, PlayerData, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg } from "../core/util";
@@ -222,6 +223,8 @@ export const SKILLS: Record<string, SkillMeta> = {
   osso_guardiao: { school: "encantamento", req: { int: 9, fe: 10 }, base: 0 },
   erguer_ossos: { school: "encantamento", req: { int: 12, fe: 12 }, base: 3 },
   ultimo_suspiro: { school: "encantamento", req: { int: 14, fe: 14 }, base: 0 },
+  // Véu de Aprendiz (magia/veu.ts): qualquer catalisador, sem atributo; não tem força que cresça, cresce em golpes
+  veu_aprendiz: { school: "aprendiz", req: {}, base: 0 },
   // canções do Bardo (magia/bardo_cancoes.ts)
   estrondo: { school: "cancao", req: { fe: 8, des: 8 }, base: 8 },
   marcha_trovao: { school: "cancao", req: { fe: 8 }, base: 0 },
@@ -242,8 +245,14 @@ export const ORIGIN_SKILL: Record<string, string> = {
   feiticeiro: "lanca_raios",
   bardo: "estrondo",
 };
-/** segunda magia de quem precisa de duas para lutar desde o começo */
-export const ORIGIN_EXTRA: Record<string, string> = { bruxo: "fogo_fatuo", bardo: "marcha_trovao" };
+/** o que a origem começa sabendo além da primeira: a segunda magia de quem precisa dela para lutar e o Véu das mágicas */
+export const ORIGIN_EXTRA: Record<string, string[]> = {
+  mago: [VEU.id],
+  feiticeiro: [VEU.id],
+  druida: [VEU.id],
+  bruxo: ["fogo_fatuo", VEU.id],
+  bardo: ["marcha_trovao", VEU.id],
+};
 /** kit da origem (até 4, que é o que a tela mostra): arma ou catalisador, apoio e poções */
 export const ORIGIN_KIT: Record<string, string[]> = {
   guerreiro: ["minecraft:iron_sword", "minecraft:shield", "fendas:pocao_cura_1", "fendas:pocao_folego"],
@@ -273,9 +282,9 @@ export function slots(d: PlayerData) {
 export function migrate(p: Player) {
   const d = getData(p);
   if (d.learned) {
-    // quem já era Bruxo antes da 0.15.20 recebe a segunda magia
-    const extra = ORIGIN_EXTRA[d.cls];
-    if (extra && !d.learned.includes(extra)) {
+    // quem já existia recebe o que a origem passou a ensinar: aprende, e memoriza se houver vaga
+    for (const extra of ORIGIN_EXTRA[d.cls] ?? []) {
+      if (d.learned.includes(extra)) continue;
       d.learned.push(extra);
       if ((d.equip ??= []).length < slots(d)) d.equip.push(extra);
       markDirty(p);
@@ -286,10 +295,11 @@ export function migrate(p: Player) {
   d.equip = [];
   d.memStones = 0;
   const s = ORIGIN_SKILL[d.cls];
-  if (s) {
-    d.learned.push(s);
-    d.equip.push(s);
-  }
+  if (s)
+    for (const id of [s, ...(ORIGIN_EXTRA[d.cls] ?? [])]) {
+      d.learned.push(id);
+      d.equip.push(id);
+    }
   // quem já jogava ganha o catalisador da origem (sem ele as magias não saem mais)
   if (d.cls && !d.originKit) {
     d.originKit = true;
@@ -342,7 +352,7 @@ export function canUse(p: Player, id: string): { why: string; power: number } {
   if (m.school === "racial") return { why: "", power: 1 };
   const c = catalystFor(p, m.school);
   if (!c) {
-    const need = m.school === "cancao" ? "um §binstrumento" : m.school === "feitico" ? "um §9cajado§7 ou §9varinha" : m.school === "milagre" ? "um §6selo sagrado" : "um §9cajado§7, §9varinha§7 ou §6selo";
+    const need = m.school === "aprendiz" ? "um §9cajado§7, §9varinha§7, §6selo§7 ou §binstrumento" : m.school === "cancao" ? "um §binstrumento" : m.school === "feitico" ? "um §9cajado§7 ou §9varinha" : m.school === "milagre" ? "um §6selo sagrado" : "um §9cajado§7, §9varinha§7 ou §6selo";
     return { why: `§7Precisa de ${need}§7 na mão${m.school === "cancao" ? " principal" : " (principal ou secundária)"}.`, power: 1 };
   }
   return { why: "", power: c.mult };

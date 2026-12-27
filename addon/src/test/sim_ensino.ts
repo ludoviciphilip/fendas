@@ -43,7 +43,7 @@ async function run() {
   try {
     // ---- contagens ----
     const n = [magiasDe("mercador"), magiasDe("academia"), magiasDe("milagre"), magiasDe("suprema")].map((l) => l.length);
-    check("divisão 18/43/12/5 = 78", n.join("/") === "18/43/12/5", n.join("/"));
+    check("divisão 19/43/12/5 = 79", n.join("/") === "19/43/12/5", n.join("/"));
     check("as cinco supremas", [...magiasDe("suprema")].sort().join() === [...SUPREMAS].sort().join(), magiasDe("suprema").join());
     const excl = magiasDe("academia").filter(exclusiva);
     check("11 exclusivas da Academia", excl.length === 11, excl.join());
@@ -52,7 +52,7 @@ async function run() {
     nomesDaLoja();
     const vendidas = SHOP_FICHA.filter((x) => x.startsWith("skill:")).map((x) => x.slice(6));
     const devem = Object.keys(SKILLS).filter((id) => SKILLS[id].school === "tecnica" || ondeAprende(id) === "mercador");
-    check("Mercador do Santuário: técnicas, Cinzas e as 18", vendidas.join() === devem.join(), `${vendidas.length}/${devem.length}`);
+    check("Mercador do Santuário: técnicas, Cinzas e as 19", vendidas.join() === devem.join(), `${vendidas.length}/${devem.length}`);
     const maus: string[] = [];
     for (const r of RACES) {
       const escola = RACE_SCHOOL[r.id];
