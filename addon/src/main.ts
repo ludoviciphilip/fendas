@@ -58,6 +58,7 @@ import "./magia/bardo_cancoes";
 import "./magia/luz_sombra";
 import "./magia/bencaos";
 import "./magia/barreiras_magias";
+import "./magia/veu";
 import "./magia/selos";
 import "./magia/continuas";
 import { arenaTempo } from "./magia/tempo";

@@ -13,7 +13,7 @@ export const DOMINIOS: Record<string, string[]> = {
   realidade: ["ponte_mana", "mao_mana", "flutuar", "voar"],
   luz: ["lanca_solar", "espelho_luz", "farol", "garra_sombra", "manto_sombra", "poco_sombra"],
   bencaos: ["bencao_forca", "bencao_amparo", "bencao_vigilia", "maldicao_peso", "maldicao_silencio", "maldicao_elo"],
-  barreiras: ["barreira_arcana", "juramento_luz"],
+  barreiras: ["barreira_arcana", "juramento_luz", "veu_aprendiz"],
   selos: ["coluna_aurora", "sudario_sombra", "hino_guerra", "sentenca", "lamento", "ultimo_canto"],
   necromancia: ["erguer_ossos", "osso_guardiao", "ultimo_suspiro"],
   tempo: ["tempo_lento", "retroceder", "apressar"],
@@ -41,7 +41,7 @@ export function magiasDeTeste(p: Player, dominio = ""): boolean {
     msg(p, "§aSua memória voltou a ser a de antes do teste.");
     return true;
   }
-  // vários de uma vez: "barreiras elementos"; as duas barreiras vêm sempre, para testar a defesa junto
+  // vários de uma vez: "barreiras elementos"; as barreiras vêm sempre, para testar a defesa junto
   const nomes = nome.split(/[\s,+]+/).filter(Boolean);
   const vale = nomes.length > 0 && nomes.every((n) => DOMINIOS[n]);
   const ids = vale ? [...new Set([...nomes, "barreiras"].flatMap((n) => DOMINIOS[n]))].filter((id) => SKILLS[id]) : undefined;

@@ -142,7 +142,7 @@ function offhand(p: Player) {
 }
 
 // ---------------- catalisadores ----------------
-export type School = "tecnica" | "feitico" | "milagre" | "encantamento" | "cancao" | "racial";
+export type School = "tecnica" | "feitico" | "milagre" | "encantamento" | "cancao" | "racial" | "aprendiz";
 export const SCHOOL_NAME: Record<School, string> = {
   tecnica: "§eTécnica",
   feitico: "§9Feitiço",
@@ -150,6 +150,7 @@ export const SCHOOL_NAME: Record<School, string> = {
   encantamento: "§dEncantamento",
   cancao: "§bCanção",
   racial: "§aRacial",
+  aprendiz: "§fMagia de Aprendiz",
 };
 export interface Catalyst {
   id: string;
@@ -176,8 +177,9 @@ export const CATALYSTS: Record<string, Catalyst> = {
   // varinhas: catalisador próprio de uma mão (números em magia/varinhas_dados.ts)
   ...Object.fromEntries(VARINHAS.map((v): [string, Catalyst] => [v.id, { id: v.id, name: v.name, kind: "varinha", sc: v.sc }])),
 };
-/** feitiço → cajado; milagre → selo; encantamento → qualquer um */
+/** feitiço → cajado; milagre → selo; encantamento → qualquer um; de aprendiz → qualquer um, instrumento também */
 export function fits(c: Catalyst, school: School) {
+  if (school === "aprendiz") return true;
   if (c.kind === "instrumento" || school === "cancao") return c.kind === "instrumento" && school === "cancao";
   if (school === "feitico") return c.kind !== "selo";
   if (school === "milagre") return c.kind === "selo";

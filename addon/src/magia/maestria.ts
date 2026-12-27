@@ -10,6 +10,7 @@ import { enemiesNear, fx, isEnemy, living, now, sound, up } from "../core/util";
 import { Ajuste, ajustes, aoSoltar } from "./ajustes";
 import { forte } from "./estados";
 import { Forca, forcaDe } from "./forcas";
+import { VEU, seguraTexto } from "./veu_dados";
 
 export type Via = "a" | "b";
 export const MAX_NIVEL = 5;
@@ -24,7 +25,7 @@ const CALMA = 400;
 /** recarga que cai muito mais que as outras (pedido do Luis) */
 const RECARGA: Record<string, number> = { florescer: 0.19 };
 
-export const ehMagia = (id: string) => ["feitico", "milagre", "encantamento", "cancao"].includes(SKILLS[id]?.school);
+export const ehMagia = (id: string) => ["feitico", "milagre", "encantamento", "cancao", "aprendiz"].includes(SKILLS[id]?.school);
 /** magia cuja força cresce; as outras melhoram em mana e recarga */
 export const temForca = (id: string) => (SKILLS[id]?.base ?? 0) > 0;
 export const CAMINHOS: Record<"forca" | "uso", Record<Via, { nome: string; desc: string }>> = {
@@ -37,7 +38,12 @@ export const CAMINHOS: Record<"forca" | "uso", Record<Via, { nome: string; desc:
     b: { nome: "Leveza", desc: "Conjura em 40% menos tempo e custa 35% menos mana." },
   },
 };
-export const caminhosDe = (id: string) => CAMINHOS[temForca(id) ? "forca" : "uso"];
+/** o Véu cresce em golpes; os caminhos dele não mexem no quanto segura */
+const CAMINHOS_VEU: Record<Via, { nome: string; desc: string }> = {
+  a: { nome: "Constância", desc: "A recarga cai 40%." },
+  b: { nome: "Fio Longo", desc: "O véu dura o dobro do tempo e custa 35% menos mana." },
+};
+export const caminhosDe = (id: string) => (id === VEU.id ? CAMINHOS_VEU : CAMINHOS[temForca(id) ? "forca" : "uso"]);
 
 export const pontosDe = (d: PlayerData, id: string) => d.maestria?.[id]?.xp ?? 0;
 export function nivelDe(d: PlayerData, id: string): number {
@@ -50,6 +56,12 @@ export function efeitoDe(id: string, n: number, via?: Via): Ajuste {
   const k = n - 1;
   const a: Ajuste = temForca(id) ? { tempo: 1, mana: 1 - 0.03 * k, poder: 1 + 0.06 * k, recarga: 1 - 0.04 * k } : { tempo: 1, mana: 1 - 0.03 * k, poder: 1, recarga: 1 - 0.07 * k };
   if (RECARGA[id]) a.recarga = 1 - RECARGA[id] * k;
+  if (id === VEU.id) {
+    a.recarga = 1;
+    if (n >= MAX_NIVEL && via === "a") a.recarga = 0.6;
+    if (n >= MAX_NIVEL && via === "b") a.mana *= 0.65;
+    return a;
+  }
   if (n < MAX_NIVEL || !via) return a;
   if (temForca(id)) {
     if (via === "a") a.poder *= 1.2;
@@ -63,6 +75,12 @@ const pc = (x: number) => `${Math.round(Math.abs(x - 1) * 100)}%`;
 export function textoEfeito(a: Ajuste): string {
   const t = [a.poder > 1.001 && `${pc(a.poder)} mais forte`, a.tempo < 0.999 && `conjura em ${pc(a.tempo)} menos tempo`, a.mana < 0.999 && `${pc(a.mana)} menos mana`, a.recarga < 0.999 && `recarga ${pc(a.recarga)} menor`].filter(Boolean);
   return t.length ? t.join(", ") : "sem bônus ainda";
+}
+/** o efeito de um nível, com o que só esta magia tem (o Véu conta golpes) */
+export function textoDaMagia(id: string, n: number, via?: Via): string {
+  const t = textoEfeito(efeitoDe(id, n, via));
+  if (id !== VEU.id) return t;
+  return [seguraTexto(n), t !== "sem bônus ainda" && t, n >= MAX_NIVEL && via === "b" && "dura o dobro"].filter(Boolean).join(", ");
 }
 
 const ensinou = new Map<string, number>();

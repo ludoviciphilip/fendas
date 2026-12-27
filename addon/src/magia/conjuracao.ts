@@ -396,7 +396,7 @@ export function encerraNoGolpe(p: Player): boolean {
 }
 
 /** dano que não é golpe: não desfaz magia */
-const PARADO = new Set(["fire", "fireTick", "lava", "magma", "campfire", "soulCampfire", "drowning", "starve", "wither", "temperature", "freezing", "contact", "suffocation", "selfDestruct", "override", "void"]);
+export const PARADO = new Set(["fire", "fireTick", "lava", "magma", "campfire", "soulCampfire", "drowning", "starve", "wither", "temperature", "freezing", "contact", "suffocation", "selfDestruct", "override", "void"]);
 /** vida antes do primeiro golpe de cada tick: escudo que engole o golpe inteiro deixa a vida como estava */
 const vidaAntes = new Map<string, { vida: number; tick: number }>();
 const vidaDe = (e: Entity) => e.getComponent("minecraft:health")?.currentValue ?? 0;
