@@ -13,7 +13,7 @@ src = SRC.read_text(encoding="utf-8") + (SRC.parent.parent / "world" / "dissiden
 for m in re.finditer(r'name:\s*"([^"]+)"\s*,\s*type:\s*"(fendas:[a-z_0-9]+)"', src):
     names.setdefault(m.group(2), m.group(1))
 EXTRA = {"fendas:npc": "Morador", "fendas:zefira": "Zéfira, a Rainha da Tempestade",
-         "fendas:selo_ritual": "Selo do Ritual",
+         "fendas:selo_ritual": "Selo do Ritual", "fendas:mago_andarilho": "Andarilho",
          "fendas:fam_lobo": "Cria da Penumbra", "fendas:fam_lume": "Lume do Orvalho", "fendas:fam_vigia": "Pequeno Vigia",
          "fendas:fam_gralha": "Gralha do Vento", "fendas:servo_ossos": "Servo de Ossos", "fendas:golem_lua": "Golem de Gelo", "fendas:sapo_brejo": "Sapo do Brejo", "fendas:nuvem_estimacao": "Nuvem de Estimação", "fendas:sombra_desobediente": "Sombra Desobediente", "fendas:semente_travessa": "Semente Travessa", "fendas:livro_faminto": "Livro Faminto", "fendas:miragem": "Miragem",
          "fendas:npc_bruxa_zulmira": "Zulmira", "fendas:npc_bruxa_candeia": "Vó Candeia", "fendas:npc_bruxa_taboa": "Taboa",
