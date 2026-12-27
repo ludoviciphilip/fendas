@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "BP", ROOT / "RP"
-VERSION = [0, 15, 31]
+VERSION = [0, 15, 32]
 MIN_ENGINE = [1, 26, 70]
 
 uf = ROOT / "scripts" / "uuids.json"

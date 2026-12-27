@@ -3,6 +3,19 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## Iluminação da Academia de Magia (0.15.32; vale nas já construídas, de noite e com Vibrant Visuals)
+Antes, no mundo de teste: `scriptevent fendas:simacademia`.
+- [ ] De longe (do ângulo do seu print): a cúpula é a primeira coisa que se vê? O clarão e a coluna de luar aparecem a que distância, e somem de repente?
+- [ ] Anel: o aro se desenha no céu junto das pedras, ou parece uma argola solta? Forte demais? De lado ele some (é esperado)?
+- [ ] Estufa: dourado por dentro do vidro, sem parecer bola na frente. As vidraças no chão estão deitadas e no sentido das paredes?
+- [ ] Salão do observatório: os três feixes descem da cúpula para o chão (e não sobem)? Na prova, os ecos e a mira ficam livres?
+- [ ] Manchas âmbar na escada, no portão, na ponte e nas portas: discretas, sem tremer nem afundar no chão.
+- [ ] Ruína: o violeta só um pouco mais forte.
+- [ ] Sem piscar ao ficar parado um minuto, sem retângulo visível; de dia, discreto. Professor e alvo de aula continuam à vista.
+- [ ] Os blocos de luz novos aparecem (cúpula e anel mais claros) depois de chegar perto de uma Academia antiga.
+- [ ] Switch 2 e várias pessoas: alguma queda de quadros?
+- [ ] A luz da Abadia, das casas e do coven continua igual.
+
 ## Coven das Três Pedras (`/fendas:teste` > Ir ao coven mais próximo; depois Fingir noite de ritual)
 Antes, no mundo de teste: `scriptevent fendas:simcoven` e `scriptevent fendas:simcovenlugar`.
 - [ ] De longe as três pedras se acham? Parecem as do desenho, de dia e de noite?

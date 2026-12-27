@@ -9,6 +9,8 @@ import { ACADEMIA, type Caixa } from "../world/academia_dados";
 import { clearForceSites, forceGenerateStructure, testaRetomada } from "../world/placement";
 import { MARCOS, VILA_LAYOUTS } from "../world/vila_layouts";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
+import { acendeAcademia, blocosDeLuz, ondeFica, pecasDaAcademia } from "../world/academia_luz";
+import { LUZ_PECAS } from "../world/academia_luz_dados";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 const [W, H, D] = ACADEMIA.tamanho;
@@ -113,7 +115,50 @@ async function run() {
   const moradores = () => dim.getEntities({ tags: [TAG_ACADEMIA], location: c, maxDistance: 100 }).filter((e) => e.typeId === "fendas:npc");
   const guardas = () => dim.getEntities({ tags: [TAG_GUARDA], location: c, maxDistance: 100 }).filter(living);
 
-  const confere = async (fase: string) => {
+    // ---- luz da Academia (0.15.32): blocos no lugar, reflexos sobre piso, pontos no ar e teto de partículas ----
+    const confereLuz = (fase: string) => {
+      acendeAcademia(dim, sitio);
+      const blocos = blocosDeLuz(c);
+      const apagados = blocos.filter((p) => !tipo(p).startsWith("fendas:luz_"));
+      check(`${fase}: blocos de luz novos no lugar`, !apagados.length, `${blocos.length - apagados.length}/${blocos.length} ${apagados.slice(0, 3).map((p) => `${tipo(p)}@${p.x},${p.y},${p.z}`).join(" ")}`);
+      const semPiso: string[] = [], tapados: string[] = [];
+      for (const q of LUZ_PECAS) {
+        const em = ondeFica(c, q);
+        if (q.chao) {
+          const y = Math.floor(em.y);
+          for (let x = Math.floor(em.x - q.vars.rx + 0.01); x <= Math.floor(em.x + q.vars.rx - 0.01); x++)
+            for (let z = Math.floor(em.z - q.vars.rz + 0.01); z <= Math.floor(em.z + q.vars.rz - 0.01); z++) {
+              const chao = tipo({ x, y: y - 1, z }), cima = tipo({ x, y, z });
+              if (PASSA.test(chao) || NAO_PISA.test(chao) || !PASSA.test(cima)) semPiso.push(`${q.nome}:${chao}/${cima}`);
+            }
+        } else if (!q.aro) {
+          const p = { x: Math.floor(em.x), y: Math.floor(em.y), z: Math.floor(em.z) };
+          if (!/:air$|luz_/.test(tipo(p))) tapados.push(`${q.nome}:${tipo(p)}`);
+        }
+      }
+      check(`${fase}: reflexos sobre piso`, !semPiso.length, `${semPiso.length} ${semPiso.slice(0, 4).join(" ")}`);
+      check(`${fase}: pontos de luz no ar`, !tapados.length, tapados.join(" "));
+    };
+    const confereTeto = () => {
+      let maior = 0, onde = "";
+      for (let dx = -110; dx <= 110; dx += 5)
+        for (let dz = -110; dz <= 110; dz += 5)
+          for (const dy of [2, ACADEMIA.piso + 2, ACADEMIA.centroObservatorio.dy + 1]) {
+            const loc = { x: base.x + dx + 0.5, y: base.y + dy, z: base.z + dz + 0.5 };
+            const n = pecasDaAcademia(c, loc).length * 2;
+            if (n > maior) (maior = n), (onde = `${dx},${dy},${dz}`);
+          }
+      check("no máximo 24 partículas vivas da luz por jogador", maior <= 24 && maior > 0, `${maior} em ${onde}`);
+      const nomes = (loc: Vector3) => pecasDaAcademia(c, loc).map((q) => q.q.nome);
+      const longe = nomes({ x: base.x, y: base.y + 60, z: base.z - 150 });
+      check("de longe: cúpula, anel e estufa", ["cupula_halo", "cupula_coluna", "anel_aro", "estufa_halo"].every((n) => longe.includes(n)), longe.join(","));
+      const salao = pontoNoMundo(c, ACADEMIA.centroObservatorio);
+      const dentro = nomes({ x: salao.x + 2, y: salao.y, z: salao.z });
+      check("no observatório: três feixes e o luar no chão", ["salao_feixe0", "salao_feixe1", "salao_feixe2", "salao_luar"].every((n) => dentro.includes(n)), dentro.join(","));
+      check("nada quando longe", !pecasDaAcademia(c, { x: c.x + 400, y: c.y + 20, z: c.z }).length);
+    };
+
+    const confere = async (fase: string) => {
     cuidaMoradores(dim, sitio);
     await wait(10);
     const alc = new Map<string, Vector3>();
@@ -189,6 +234,8 @@ async function run() {
   await withArea(dim, "simacad", de, ate, async () => {
     await wait(60);
     await confere("obra");
+    confereLuz("obra");
+    confereTeto();
 
     // ---- guardas presos e zona pacífica ----
     const g = guardas()[0];
@@ -217,6 +264,7 @@ async function run() {
   await withArea(dim, "simacad", de, ate, async () => {
     await wait(60);
     await confere("retomada");
+    confereLuz("retomada");
     for (const e of dim.getEntities({ tags: [TAG_ACADEMIA], location: c, maxDistance: 100 })) e.remove();
   });
   clearForceSites();
