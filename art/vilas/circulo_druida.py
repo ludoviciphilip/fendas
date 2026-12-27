@@ -238,9 +238,10 @@ def verao_inverno(c):
             for y in range(k + 1, k + 4):
                 c.set(u, y, v, "air")
             c.set(u, k, v, "snow" if (u + v) % 3 else "packed_ice")
-            alt = c.r.choice((0, 0, 0, 1))
-            if (u + v) % 3:  # neve fina não se sustenta sobre gelo: o jogo a apaga aos poucos
-                c.set(u, k + 1, v, "snow_layer", height=alt, covered_bit=False)
+            c.r.choice((0, 0, 0, 1))  # mantém o sorteio do resto da obra
+            # no Bedrock a neve fina derrete em todo bioma onde não neva, com qualquer luz: aqui ela é tapete branco
+            if (u + v) % 3:
+                c.set(u, k + 1, v, "white_carpet")
     for u, v, alt in ((34, 32, 2), (31, 33, 1)):
         for y in range(1, alt + 1):
             c.set(u, topo(c, u, v) + y, v, "packed_ice")
@@ -388,7 +389,7 @@ def inverno(c):
                     if t > .76:
                         c.set(u, y + 1, v, "snow")
                     elif t > .36:
-                        c.set(u, y + 1, v, "snow_layer", height=c.r.choice((0, 1, 1, 2)), covered_bit=False)
+                        c.r.choice((0, 1, 1, 2)), c.set(u, y + 1, v, "white_carpet")
                 break
     c.m["inverno"] = (38, P + 7, 23)
 
@@ -694,8 +695,8 @@ def checar(c):
     escuros = A.cantos_escuros(c, [(TX - 3, P + 1, TV - 6, TX + 3, P + 4, TV + 3)], minimo=7)
     print("cantos escuros (<7) na sala:", len(escuros), escuros[:8])
     erros += len(escuros)
-    solta = [(x, y, z) for (x, y, z), (n, _) in c.g.b.items() if n.endswith("snow_layer") and c.g.b.get((x, y - 1, z), ("air", ()))[0].split(":")[-1] in ("air", "ice", "packed_ice", "blue_ice")]
-    print("neve fina sem apoio:", len(solta), solta[:6])
+    solta = [p for p, (n, _) in c.g.b.items() if n.endswith("snow_layer")]
+    print("neve que derreteria:", len(solta), solta[:6])
     erros += len(solta)
     folhas = [y for (x, y, z), (n, _) in c.g.b.items() if "leaves" in n or "snow" in n]
     madeira = [y for (x, y, z), (n, _) in c.g.b.items() if n.endswith("_wood")]
