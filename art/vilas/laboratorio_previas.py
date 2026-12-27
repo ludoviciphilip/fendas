@@ -14,8 +14,8 @@ from estr_comum import PREV
 
 P.BRILHA = P.BRILHA + ("stained_glass_brilho",)
 CONCEITO = Path("/mnt/jogos/fendas-trabalho/tmp_exp/concept/laboratorio.png")
-ALVO = (34, 15, 31)
-CAM = (-6, 33, 168, 36)         # yaw, pitch, distância, abertura: o ângulo do desenho
+ALVO = (34, 21, 32)
+CAM = (-6, 33, 180, 36)         # yaw, pitch, distância, abertura: o ângulo do desenho
 G, Y = C.G, C.P
 FUNDO = (58, 68, 82)
 
@@ -60,11 +60,11 @@ def main(pasta, pre, quais):
         def j(o, a, fov=80, noite=True):
             return cheia.quadro(o, a, fov, 760, 480, noite=noite, fundo=FUNDO)
         P.folha(pasta / f"{pre}lab_jogador.png", [
-            ("chegada, do chao | topo da escada de chegada", [j((50, G + 2.6, -9), (48, Y, 14)), j((59, Y + 2.6, 12), (30, Y - 2, 30))]),
+            ("chegada, do chao | topo da escada de chegada", [j((62, G + 2.6, -8), (50, Y, 16)), j((59, Y + 2.6, 12), (30, Y - 2, 30))]),
             ("passarela da frente: a arena antes de descer | passarela do fundo", [j((38, Y + 2.6, 5.5), (33, G, 34)), j((48, Y + 2.6, 39.5), (20, G + 2, 16))]),
             ("centro da arena: para o tanque | para a boca", [j((35, G + 2.6, 22), (35, G + 9, 49), 90), j((35, G + 2.6, 28), (35, G + 5, 4), 90)]),
             ("centro da arena: para a esquerda | para a direita", [j((36, G + 2.6, 24), (8, G + 9, 34), 90), j((34, G + 2.6, 24), (62, G + 9, 30), 90)]),
-            ("descida | saindo da boca", [j((19.5, Y + 2.6, 3), (30, G, 3)), j((35, G + 2.6, 3), (35, G + 3, 40))])])
+            ("descida | saindo da boca", [j((20.8, Y + 2.6, 2.8), (31, G, 3)), j((35, G + 2.6, 3), (35, G + 3, 40))])])
     if "salas" in quais:
         def j(o, a):
             return cheia.quadro(o, a, 85, 760, 500, noite=True, fundo=FUNDO)

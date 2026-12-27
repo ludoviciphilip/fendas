@@ -317,7 +317,7 @@ def passarelas(c):
         for y in range(G + 1, P):
             c.set(u, y, 40, "mangrove_log", pillar_axis="y")
     # mãos-francesas
-    for u in (20, 23):
+    for u in (20,):
         c.stair(u, P - 2, 7, "waxed_exposed_cut_copper_stairs", "+u" if u % 2 else "-u", cima=True)
 
 
@@ -437,10 +437,10 @@ def tanque(c):
             elif y > quebra:
                 b = None
             elif v > TV + 1 and h <= 17 + int(A.ruido(u, 1, 2, 65) * 5):
-                b = "polished_blackstone_bricks" if (y + u) % 5 else OXI
+                b = "polished_blackstone_bricks"
             else:
                 borda = v < TV - 2 and any(brecha(u + a, y + q, v) for a, q in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                b = "white_stained_glass" if borda or A.ruido(u * 2 + v, y, 2.5, 64) > .62 else VIDRO_TANQUE
+                b = "white_stained_glass" if borda or (abs(u - TU) == 5 and v < TV) else "glass" if (y + u) % 9 == 0 else VIDRO_TANQUE
             if b:
                 c.set(u, y, v, b)
         # montantes de cobre
@@ -488,6 +488,35 @@ def escorridos(c):
     for u, v, cor, y in ():
         for q in range(G + 1, G + y):
             c.set(u, q, v, cor + "_stained_glass")
+
+
+def paredoes(c):
+    """as faces da arena: pilastras, faixas e um friso de cobre, sem avançar no piso livre"""
+    faces = [(18, v) for v in range(8, 41)] + [(52, v) for v in range(8, 41)] + [(u, 41) for u in list(range(19, 28)) + list(range(43, 52))]
+    for u, v in faces:
+        i = v if u in (18, 52) else u
+        for y in range(G + 1, P):
+            t = A.ruido(i * 1.3, y * 1.6, 2.4, 91)
+            b = "deepslate_bricks" if t > .62 else "cracked_deepslate_bricks" if t > .52 else "cobbled_deepslate" if t > .34 else "tuff" if t > .22 else "blackstone"
+            if i % 6 == 2:
+                b = "polished_blackstone_bricks" if y != G + 4 else "waxed_chiseled_copper"
+            if y == P - 1:
+                b = "waxed_exposed_cut_copper" if t > .4 else "waxed_oxidized_cut_copper"
+            c.set(u, y, v, b)
+
+
+def cascata(c):
+    """o morro partido sob o tanque: degraus dos dois lados da boca, com o líquido escorrendo por cima"""
+    luz = {"lime": "verdant_froglight", "light_blue": "sea_lantern", "yellow": "ochre_froglight", "orange": "shroomlight"}
+    degraus = {27: (2, 4, None), 28: (3, 6, "light_blue"), 29: (4, 9, "light_blue"), 30: (3, 8, "lime"), 31: (2, 5, None), 32: (0, 3, None),
+               38: (0, 3, None), 39: (2, 5, None), 40: (4, 9, "yellow"), 41: (3, 8, "yellow"), 42: (2, 6, "orange"), 43: (1, 3, None)}
+    for u, (h0, h1, cor) in degraus.items():
+        for v, h in ((40, h0), (41, h1)):
+            for y in range(G + 1, G + h + 1):
+                c.set(u, y, v, cor + "_stained_glass" if cor else ROCHA_ESC)
+            if h and cor:
+                c.set(u, G, v, cor + "_stained_glass")
+                c.set(u, G - 1, v, luz[cor])
 
 
 # ====================================================================== prédio
@@ -705,9 +734,17 @@ def interiores(c):
     for u in (8, 9, 11, 12):                                       # quadros: molduras na parede do fundo
         for k in (1, 2):
             c.set(u, y + k, 55, "stripped_spruce_log" if (u + k) % 2 else "brown_terracotta", **({"pillar_axis": "z"} if (u + k) % 2 else {}))
+    for u in (9, 10, 11):
+        c.slab(u, y, 52, "dark_oak_slab", cima=True)
+    c.frascos(9, y + 1, 52)
+    c.set(10, y + 1, 52, "white_carpet")
+    c.frascos(11, y + 1, 52)
+    for v in (48, 49, 50):
+        c.set(14, y, v, "bookshelf")
+        c.set(14, y + 1, v, "bookshelf") if v != 49 else c.set(14, y + 1, v, "decorated_pot")
     for u in range(8, 13):
-        for v in (50, 51, 52):
-            c.set(u, y, v, "red_carpet" if (u, v) == (10, 51) else "purple_carpet")
+        for v in (49, 50, 51):
+            c.set(u, y, v, "red_carpet" if u in (8, 12) or v in (49, 51) else "brown_carpet")
     c.barril(6, y, 54)
     c.barril(6, y, 53)
     c.vela(6, y + 1, 53, 1)
@@ -827,7 +864,7 @@ def casinha(c):
                 continue
             for v in range(v0 - 1, v1 + 2):
                 ponta = v in (v0 - 1, v1 + 1)
-                b = "spruce_planks" if ponta else {"dark_oak_planks": 30, "deepslate_tiles": 55, "polished_blackstone_bricks": 15}
+                b = "stripped_spruce_wood" if ponta else {"dark_oak_planks": 30, "deepslate_tiles": 55, "polished_blackstone_bricks": 15}
                 c.set(u, topo, v, b)
                 if d < meio:
                     c.set(u, topo - 1, v, b)
@@ -887,6 +924,24 @@ def casinha(c):
                 c.set(u, y, v, "brown_carpet")
     for u, v in ((59, 22), (65, 22), (59, 28), (65, 28), (62, 25), (66, 18), (65, 25)):
         c.set(u, y0 + 6, v, "lantern", hanging=True)
+    for u in (61, 62, 63):                                        # lareira apagada, panela ainda no fogo
+        c.set(u, y + 1, 30, "cobblestone_slab")
+        c.slab(u, y + 1, 30, "cobblestone_slab", cima=True)
+    for u in (61, 63):
+        c.set(u, y, 30, "stone_bricks")
+        c.set(u, y + 1, 30, "stone_bricks")
+    c.set(62, y, 30, "campfire", extinguished=True, **{"minecraft:cardinal_direction": "north"})
+    for k in (2, 3, 4, 5):
+        c.set(62, y + k, 30, "stone_brick_wall" if k > 2 else "stone_bricks")
+    for u in (60, 61):                                            # a mesa posta que ninguém terminou
+        c.slab(u, y, 24, "spruce_slab", cima=True)
+    c.vela(60, y + 1, 24, 0)
+    c.set(61, y + 1, 24, "flower_pot")
+    c.stair(60, y, 23, "spruce_stairs", "-v")
+    c.stair(62, y, 24, "spruce_stairs", "+u")
+    for v in (18, 19):                                            # armário escancarado
+        for k in (0, 1, 2):
+            c.barril(67, y + k, v - 0, 4) if not (k == 1 and v == 19) else c.set(67, y + k, v, "bookshelf")
     # escoras de madeira sob a casa (a rocha já segura; as escoras são o desenho)
     for v in (19, 25, 31):
         for y in range(G + 1, P):
@@ -957,8 +1012,11 @@ def cristal(c, u, y, v, du, dv, alto, grosso, elemento):
     miolo, casca, ponta = CRISTAL[elemento]
     a, b = u, v
     for k in range(alto):
-        a = u + int(round(du * k))
-        b = v + int(round(dv * k))
+        na, nb = u + int(round(du * k)), v + int(round(dv * k))
+        if k and (na, nb) != (a, b):
+            c.set(na, y + k - 1, b, casca)
+            c.set(na, y + k - 1, nb, casca)
+        a, b = na, nb
         f = k / max(1, alto - 1)
         if grosso >= 3 and f < .6:
             cel = [(0, 0), (1, 0), (0, 1), (1, 1), (-1, 0), (0, -1)]
@@ -994,8 +1052,8 @@ def cristais(c):
     med = [(0, 0, .05, -.1, 10, 2), (-2, 0, -.55, 0, 7, 2), (3, 0, .5, -.1, 7, 2), (0, -2, .1, -.5, 4, 1)]
     peq = [(0, 0, 0, -.1, 6, 2), (-1, 1, -.55, 0, 4, 1), (2, 0, .55, 0, 4, 1)]
     grupo(c, 6, 49, "arcano", big, y=P + 15)          # roxo no telhado da torre
-    grupo(c, 18, 55, "fogo", big, y=P + 13)           # vermelho no meio do prédio
-    grupo(c, 26, 56, "gelo", big, y=P + 13)           # ciano junto do tanque
+    grupo(c, 19, 51, "fogo", big, y=P + 16)           # vermelho no meio do prédio
+    grupo(c, 26, 54, "gelo", big, y=P + 15)           # ciano junto do tanque
     grupo(c, 6, 33, "arcano", med)                    # encosta da esquerda
     grupo(c, 11, 28, "fogo", med)
     grupo(c, 11, 19, "raio", peq)
@@ -1004,7 +1062,7 @@ def cristais(c):
     grupo(c, 46, 49, "raio", med, y=G + 20)           # amarelo atrás do tanque
     for y in range(P - 1, G + 20):
         for a in (45, 46, 47):
-            for b in (49, 50):
+            for b in (47, 48, 49, 50):
                 if c.vazio(a, y, b):
                     c.set(a, y, b, ROCHA_ESC)
     grupo(c, 66, 40, "arcano", peq)
@@ -1049,6 +1107,8 @@ def montar():
     interiores(c)
     tanque(c)
     escorridos(c)
+    paredoes(c)
+    cascata(c)
     chamines(c)
     canos(c)
     cristais(c)
@@ -1113,6 +1173,11 @@ def checar(c):
     soltos_luz = luzes_invisiveis(c, alc)
     m["luzes_invisiveis"] = soltos_luz
     print("pontos de luz invisível para o código:", len(soltos_luz))
+    ocupadas = [p for p in soltos_luz if not c.vazio(*p)]
+    crus = sorted({n for n, _ in c.g.b.values() if ("copper" in n or "lightning_rod" in n) and "waxed" not in n})
+    neve = [n for n, _ in c.g.b.values() if "snow" in n]
+    print("luz em célula ocupada:", len(ocupadas), "| cobre sem cera:", crus, "| neve:", len(neve))
+    erros += len(ocupadas) + len(crus) + len(neve)
     return erros
 
 
