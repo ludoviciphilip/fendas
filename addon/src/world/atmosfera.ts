@@ -160,6 +160,14 @@ function pontosDe(race: string) {
   return c ?? [];
 }
 
+/** células onde acenderVila pode ter posto luz desenhada (não é reforço) */
+export function halosDe(center: Vector3, race: string): Set<string> {
+  const cx = Math.round(center.x - 0.5), cz = Math.round(center.z - 0.5), gy = Math.round(center.y) - 1;
+  const out = new Set<string>();
+  for (const p of pontosDe(race)) if (p.h.luz) for (let k = 0; k < 6; k++) out.add(`${cx + p.dx},${gy + p.y + k},${cz + p.dz}`);
+  return out;
+}
+
 /** quem também quer saber que uma obra acabou de assentar (world/lugares_luz.ts) */
 export const AO_ACENDER: ((center: Vector3, race: string) => void)[] = [];
 /** acende as luzes coloridas depois da obra: só em ar, subindo até 5 blocos se o ponto estiver ocupado */
@@ -188,7 +196,8 @@ export function acenderVila(dim: Dimension, center: Vector3, race: string): numb
 // uma fendas:luz_* (força 15, invisível, mesma cor) no ar ao lado. A disposição das peças não muda. ----
 const VELAS = ["", "white_", "orange_", "magenta_", "light_blue_", "yellow_", "lime_", "pink_", "gray_", "light_gray_", "cyan_", "purple_", "blue_", "brown_", "green_", "red_", "black_"].map((c) => `minecraft:${c}candle`);
 const COBRE = ["", "exposed_", "weathered_", "oxidized_"].flatMap((c) => [c, "waxed_" + c]).flatMap((c) => [`minecraft:${c}copper_bulb`, `minecraft:${c}copper_lantern`]);
-const FRACAS: Record<string, string> = {};
+/** fonte fraca -> o reforço que ela ganha (world/lugares_luz.ts usa para reconhecer os reforços) */
+export const FRACAS: Record<string, string> = {};
 for (const [luz, ids] of [
   ["fendas:luz_teal", ["soul_lantern", "soul_torch", "soul_campfire"]],
   ["fendas:luz_violeta", ["amethyst_cluster", "large_amethyst_bud", "crying_obsidian"]],
@@ -203,7 +212,7 @@ const LUZES = ["teal", "violeta", "turquesa", "fria", "ambar"].map((c) => "fenda
 const REFORCO_DIST = 4;
 
 /** a luz está acesa? (vela/lâmpada apagada, fogueira extinta e pepino morto não contam) */
-function acesa(b: Block): boolean {
+export function acesa(b: Block): boolean {
   const st = b.permutation.getAllStates();
   return st.lit !== false && st.extinguished !== true && st.dead_bit !== true;
 }

@@ -122,5 +122,49 @@
  "fendas:luz_foco_violeta_fraco": {
   "textures": "fendas_vazio",
   "sound": "glass"
+ },
+ "fendas:luz_foco_apagada": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_ambar_baixa": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_ambar_apagada": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_fria_baixa": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_fria_apagada": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_turquesa_baixa": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_turquesa_apagada": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_violeta_baixa": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_violeta_apagada": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_teal_baixa": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_teal_apagada": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
  }
 }
