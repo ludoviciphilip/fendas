@@ -23,6 +23,7 @@ import { aplicaCabelo } from "../realm/cabelos";
 import { aplicaCorpo } from "../realm/corpos";
 import { LAIRS } from "../realm/arquipelago";
 import { Janela } from "./janela";
+import { previa, telas } from "./conquistas";
 import { Modo, NOME_MODO, RAINHA, limpa, lua, rainhaTeste } from "../magia/rainha_lua";
 import { LUA_CEU, luaCeu } from "../magia/lua_ceu";
 import { kitArmaduras } from "../realm/armaduras";
@@ -352,6 +353,19 @@ export function testaTravessia(p: Player): boolean {
   return !nao;
 }
 
+/** loja, Diário e fichas como ficarão com a chave ligada, só para quem pediu: nada do personagem nem do mundo muda */
+export function previaConquistas(p: Player, liga = !previa.has(p.id)) {
+  if (liga) previa.add(p.id);
+  else previa.delete(p.id);
+  msg(p, liga ? "§ePrévia ligada só para você. §7Mercador, Diário e fichas mostram a regra nova. Comprar gasta Penas de verdade. Aulas, baús e chefes seguem como antes." : "§7Prévia desligada.");
+}
+const menuPrevia = (p: Player) =>
+  escolhe(p, "Conquistar", "Vale só para você, até o mundo fechar.", [
+    ["Ver o Mercador novo", () => (previaConquistas(p, true), telas.loja?.(p))],
+    ["Ver o Diário novo", () => (previaConquistas(p, true), telas.diario?.(p))],
+    [previa.has(p.id) ? "Desligar a prévia" : "Ligar a prévia", () => previaConquistas(p)],
+  ]);
+
 // ======================= janela =======================
 type Opcao = [string, () => unknown];
 async function escolhe(p: Player, titulo: string, corpo: string, opcoes: Opcao[]) {
@@ -460,6 +474,7 @@ export function menuTeste(p: Player) {
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
     [ritualFingido.ligado ? "Parar de fingir a noite de ritual" : "Fingir noite de ritual", () => fingeRitual(p)],
     [missaoDe(p) ? "Desistir da missão" : "Missão de exemplo: travessia", () => testaTravessia(p)],
+    ["Prévia: conquistar em vez de comprar", () => menuPrevia(p)],
     ["Voltar para onde estava", () => voltar(p)],
   ]);
 }
