@@ -102,10 +102,10 @@ class Jogo:
             g = self.geos.get(d.get("geometry", {}).get("default"))
             if g and any(b["name"].lower() in ("rightitem", "leftitem") for b in g["bones"]): yield f.stem, d
 
-    def cena(self, d, clipe=None, t=0.0, punho=0.0, so=None):
+    def cena(self, d, clipe=None, t=0.0, punho=0.0, so=None, extra=None, comeco=""):
         """polígonos (profundidade, pontos na tela, cor) do item na mão principal; `clipe` = golpe do jogador no instante t"""
         v = {"context.is_first_person": 1.0, "context.item_slot": "main_hand", "variable.is_first_person": 1.0,
-             "variable.fendas_punho": punho, "variable.attack_time": 0.0}
+             "variable.fendas_punho": punho, "variable.attack_time": 0.0, **(extra or {})}
         g = self.geos[d["geometry"]["default"]]
         tex = np.asarray(Image.open(self.rp / (d["textures"]["default"] + ".png")).convert("RGBA")).astype(float)
         esc = (tex.shape[1] / g["description"]["texture_width"], tex.shape[0] / g["description"]["texture_height"])
@@ -148,7 +148,7 @@ class Jogo:
 
         polys = []
         for n, b in ossos.items():
-            if so and not n.endswith(so): continue
+            if (so and not n.endswith(so)) or not n.startswith(comeco): continue
             for c in b.get("cubes", []):
                 M, T = mundo(n)
                 o, s, inf = np.array(c["origin"], float), np.array(c["size"], float), c.get("inflate", 0)
