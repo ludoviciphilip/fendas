@@ -32,7 +32,6 @@ PEDRA_PE = {"cobbled_deepslate": 45, "blackstone": 55}
 ARO = {"deepslate_tiles": 45, "blackstone": 35, "cracked_deepslate_tiles": 20}
 BEIRA = {"deepslate_tiles": 55, "blackstone": 25, "cracked_deepslate_tiles": 20}
 FUNDO = {"deepslate_tiles": 46, "cobbled_deepslate": 38, "mossy_cobblestone": 16}
-ANEL_PEDRA = {"deepslate": 45, "cobbled_deepslate": 30, "tuff": 25}
 PANO = ("black_wool", "blue_terracotta", "black_wool", "blue_terracotta", "black_wool")
 
 # (du, dv) do ponto de cada irmã e o monólito dela
@@ -167,15 +166,10 @@ def poco(m):
                 m.set(u, G, v, BEIRA)                     # beirada rente ao chão: o degrau para sair
             elif d <= 11.6:
                 m.set(u, G, v, ARO)
-                # pedras erguidas um bloco, fora da beirada, para se sair com um pulo de qualquer lado
+                # anel de meio bloco: fica no meio da arena das chefes, então se atravessa correndo, sem pular
                 if d <= 11.0 and not aberto(u, v):
                     k = ruido(u, v, 1.3, 5)
-                    if k > .62:
-                        m.set(u, G + 1, v, ANEL_PEDRA)
-                    elif k > .18:
-                        m.set(u, G + 1, v, ANEL_PEDRA if (u + 2 * v) % 3 else "cobbled_deepslate_wall" if d > 10.2 else ANEL_PEDRA)
-                    else:
-                        m.g.slab(C - u, G + 1, C + v, "cobbled_deepslate_slab")
+                    m.g.slab(C - u, G + 1, C + v, "blackstone_slab" if k > .62 else "cobbled_deepslate_slab" if k > .18 else "mossy_cobblestone_slab")
                     m.anel.append((u, v))
     # estrado: miolo na altura do chão, com um degrau de meio bloco em volta
     for u in range(-5, 6):
@@ -660,7 +654,7 @@ def checar(m):
             if not (m.get(u, y, v) in (None, "air", FOGO) or y == G + 1 and (u, v) in m.anel)]
     print(f"arena {2 * ARENA + 1}x{2 * ARENA + 1}, ocupados:", len(ocup), ocup[:8])
     erros += len(ocup)
-    print("anel do poço:", len(m.anel), "pedras de um bloco | musgo:", f"{m.musgo / m.pele:.0%}", "da superfície das pedras")
+    print("anel do poço:", len(m.anel), "lajes | musgo:", f"{m.musgo / m.pele:.0%}", "da superfície das pedras")
     sem_chao = [(u, v) for u in range(-ARENA, ARENA + 1) for v in range(-ARENA, ARENA + 1) if m.vazio(u, G, v) and m.vazio(u, G - 1, v)]
     print("arena sem piso:", len(sem_chao))
     erros += len(sem_chao)

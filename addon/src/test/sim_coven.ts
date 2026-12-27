@@ -110,10 +110,10 @@ async function run() {
       for (let x = a.x0; x <= a.x1; x++)
         for (let z = a.z0; z <= a.z1; z++) {
           for (let dy = a.y0; dy <= a.y1; dy++) {
-            // o anel do poço é a única coisa na arena, e tem um bloco só
-            if (dy === a.y0 && COVEN.anel.some(([i, , k]) => i === x && k === z)) continue;
             const q = no({ dx: x, dy, dz: z });
             const t = tipo(q);
+            // o anel do poço é a única coisa na arena, e tem meio bloco: ninguém tropeça nele
+            if (dy === a.y0 && /_slab$/.test(t) && COVEN.anel.some(([i, , k]) => i === x && k === z)) continue;
             if (!VAZIO.test(t) && t !== FOGO) ocupada.push(`${x},${dy},${z} ${t}`);
           }
           const chao = [0, -1].some((h) => !VAZIO.test(tipo(no({ dx: x, dy: COVEN.na + h, dz: z }))));
