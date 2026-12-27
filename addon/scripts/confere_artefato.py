@@ -12,6 +12,9 @@ sys.path.insert(0, str(AQUI))
 from confere_1a_pessoa import Jogo, W, H
 
 ELEMENTOS = ("fogo", "gelo", "raio", "sombra", "arcano")
+# altura do corpo do Fendas (scripts.scale: povo e altura) sobre os 0,9375 da calibração; corpo 0 vale 1. Não se sabe se a escala
+# vale em 1ª pessoa, então o artefato tem de caber na tela nos dois casos
+ESCALAS = (.88, .92, .94, .96, 1.0, 1.06)
 CLIPES = (None, "hold_f_guard", "channel", "roar")   # os que mais arrastavam o braço esquerdo
 
 
@@ -19,9 +22,9 @@ def inteiras():
     return tuple(int(x) for x in re.search(r"^INTEIRAS = \(([^)]*)\)", (AQUI / "gen_formas.py").read_text(), re.M)[1].split(","))
 
 
-def pontos(jogo, d, clipe=None, t=0.0, forma=0):
+def pontos(jogo, d, clipe=None, t=0.0, forma=0, escala=1.0):
     v = {"context.item_slot": "off_hand", "query.life_time": t, "variable.fendas_art_a": 1.0, "variable.fendas_art_forma": float(forma)}
-    polys = jogo.cena(d, clipe, min(t, 0.4) if clipe else t, extra=v, comeco="art_e_")
+    polys = jogo.cena(d, clipe, min(t, 0.4) if clipe else t, extra=v, comeco="art_e_", escala=escala)
     # escala 0 junta os vértices num ponto: não é desenho
     return [q for _, p, _ in polys if max(x for x, _ in p) - min(x for x, _ in p) > .01 or max(y for _, y in p) - min(y for _, y in p) > .01 for q in p]
 
@@ -50,6 +53,10 @@ def confere(jogo):
             x, y = [a for a, _ in p], [b for _, b in p]
             if min(x) < 0 or max(x) > W or min(y) < 0 or max(y) > H:
                 falhas.append(f"{nome}: fora da tela 16:9 em t={k / 4}: x {min(x) / W:.2f}..{max(x) / W:.2f}, y {min(y) / H:.2f}..{max(y) / H:.2f}"); break
+        for escala in ESCALAS:
+            p = pontos(jogo, d, t=0.4, escala=escala)
+            if not p or min(x for x, _ in p) < 0 or max(x for x, _ in p) > W or min(y for _, y in p) < 0 or max(y for _, y in p) > H:
+                falhas.append(f"{nome}: fora da tela com o corpo na escala {escala}")
         for c in CLIPES[1:]:
             if parado and f"animation.fendas.{c}" in jogo.anims and pontos(jogo, d, c, t=0.4) != pontos(jogo, d, t=0.4):
                 falhas.append(f"{nome}: o clipe {c} do jogador mexe o artefato")

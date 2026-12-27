@@ -102,7 +102,7 @@ class Jogo:
             g = self.geos.get(d.get("geometry", {}).get("default"))
             if g and any(b["name"].lower() in ("rightitem", "leftitem") for b in g["bones"]): yield f.stem, d
 
-    def cena(self, d, clipe=None, t=0.0, punho=0.0, so=None, extra=None, comeco=""):
+    def cena(self, d, clipe=None, t=0.0, punho=0.0, so=None, extra=None, comeco="", escala=1.0):
         """polígonos (profundidade, pontos na tela, cor) do item na mão principal; `clipe` = golpe do jogador no instante t"""
         v = {"context.is_first_person": 1.0, "context.item_slot": "main_hand", "variable.is_first_person": 1.0,
              "variable.fendas_punho": punho, "variable.attack_time": 0.0, **(extra or {})}
@@ -155,7 +155,7 @@ class Jogo:
                 o, s = o - inf, s + 2 * inf
                 p = np.array([[o[0] + s[0] * i, o[1] + s[1] * j, o[2] + s[2] * k] for i in (0, 1) for j in (0, 1) for k in (0, 1)])
                 if c.get("rotation"): p = (p - c["pivot"]) @ R(c["rotation"]).T + c["pivot"]
-                w = p @ M.T + T - CAM
+                w = (p @ M.T + T) * escala - CAM
                 if w[:, 2].min() < 1: continue
                 xy = np.column_stack([W / 2 + FOCO * H * w[:, 0] / w[:, 2], H / 2 - FOCO * H * w[:, 1] / w[:, 2]])
                 uvs = c.get("uv", {})
