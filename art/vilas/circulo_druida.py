@@ -270,7 +270,7 @@ GALHOS = {
     "primavera": ([(22, P + 6, 29), (18, P + 10, 27), (13, P + 13, 26), (8, P + 18, 25)], 2.4, .8),
     "verao": ([(23, P + 7, 31), (20, P + 13, 33), (18, P + 19, 34), (19, P + 25, 33)], 2.4, .8),
     "outono": ([(26, P + 7, 31), (30, P + 13, 32), (33, P + 19, 33), (36, P + 25, 31)], 2.4, .7),
-    "inverno": ([(27, P + 5, 29), (31, P + 9, 27), (36, P + 11, 25), (43, P + 14, 23)], 2.2, .5),
+    "inverno": ([(27, P + 5, 29), (32, P + 9, 27), (39, P + 11, 25), (46, P + 13, 23)], 1.9, .3),
 }
 
 
@@ -314,27 +314,32 @@ def primavera(c):
 
 def verao(c):
     f = [("oak_leaves", 60), ("dark_oak_leaves", 25), ("jungle_leaves", 15)]
-    for centro, r in (((19, P + 28, 33), (6.6, 3.0, 5)), ((14, P + 26, 32), (3.4, 2.4, 3.6)), ((24, P + 27, 34), (3.0, 2.4, 3.2)),
-                      ((17, P + 30, 33), (3.2, 2.0, 3.0)), ((22, P + 30, 32), (2.6, 2.0, 2.6)), ((13, P + 23, 32), (2.4, 2.0, 2.6)),
-                      ((21, P + 25, 30), (2.8, 2.0, 2.4))):
+    # cinco nuvens separadas, cada uma na ponta do seu ramo e em altura própria
+    nuvens = (((19, P + 30, 33), (4.0, 2.4, 3.8)),      # a de cima
+              ((11, P + 26, 32), (3.6, 2.2, 3.4)),      # esquerda
+              ((25, P + 26, 35), (3.2, 2.1, 3.2)),      # direita, atrás
+              ((16, P + 21, 32), (3.2, 1.9, 3.0)),      # baixa, na frente
+              ((24, P + 22, 29), (2.6, 1.8, 2.4)))      # pequena, junto do tronco
+    for centro, r in nuvens:
+        cu, cy, cv = centro
+        c.galho([(19, P + 20, 34), ((19 + cu) / 2, cy - 2, (34 + cv) / 2), (cu, cy - 1, cv)], .5, .3)
         bola(c, centro, *r, f, 61)
-    # cipós: cortinas de folha que pendem da copa
-    pendem = [(u, v) for u in range(12, 30) for v in range(27, 39)]
-    c.r.shuffle(pendem)
-    pendem.sort(key=lambda p: p[1] > 30)
-    n = 0
-    for u, v in pendem:
-        ys = [y for y in range(P + 19, P + 30) if (c.get(u, y, v) or "").endswith("leaves")]
-        if not ys or n >= 70:
-            continue
-        borda_ = any(not (c.get(u + a, ys[0], v + b) or "").endswith("leaves") for a, b in ((1, 0), (-1, 0), (0, -1)))
-        if not borda_ and c.r.random() < .75:
-            continue
-        for k in range(1, c.r.randint(4, 10)):
-            if not c.vazio(u, ys[0] - k, v):
-                break
-            c.set(u, ys[0] - k, v, "oak_leaves" if k % 3 else "jungle_leaves")
-        n += 1
+    # cipós: cortinas compridas e separadas penduradas na barriga de cada nuvem
+    for (cu, cy, cv), (rx, ry, rz) in nuvens:
+        pendem = [(u, v) for u in range(int(cu - rx), int(cu + rx) + 1) for v in range(int(cv - rz), int(cv + rz) + 1)]
+        c.r.shuffle(pendem)
+        usados = []
+        for u, v in pendem:
+            if len(usados) >= 5 or any(abs(u - a) + abs(v - b) < 3 for a, b in usados):
+                continue
+            ys = [y for y in range(int(cy - ry) - 1, int(cy) + 2) if (c.get(u, y, v) or "").endswith("leaves")]
+            if not ys:
+                continue
+            usados.append((u, v))
+            for k in range(1, c.r.randint(6, 12)):
+                if ys[0] - k <= P + 8 or not c.vazio(u, ys[0] - k, v):
+                    break
+                c.set(u, ys[0] - k, v, "oak_leaves" if k % 4 else "jungle_leaves")
     c.m["verao"] = (19, P + 17, 30)
 
 
@@ -352,8 +357,8 @@ def outono(c):
 
 def inverno(c):
     # prateleiras chatas de pinheiro, separadas, com neve em cima
-    pratos = (((32, P + 12, 26), 2.8, 2.6), ((37, P + 15, 23), 3.6, 3.0), ((44, P + 16, 23), 3.4, 3.0), ((40, P + 9, 18), 3.0, 2.6),
-              ((42, P + 20, 30), 3.0, 2.6), ((35, P + 19, 27), 2.4, 2.2), ((45, P + 11, 27), 2.4, 2.2), ((36, P + 7, 20), 2.0, 1.8))
+    pratos = (((33, P + 12, 26), 2.4, 2.2), ((39, P + 14, 23), 3.0, 2.6), ((46, P + 15, 23), 2.2, 2.4), ((42, P + 9, 18), 2.6, 2.2),
+              ((44, P + 18, 30), 2.6, 2.4), ((36, P + 19, 27), 2.2, 2.0), ((46, P + 10, 28), 1.8, 2.0), ((38, P + 7, 20), 1.8, 1.6))
     apoios = []
     for (x, y, z), (n, _) in c.g.b.items():
         u, v = W - 1 - x, z
@@ -383,17 +388,6 @@ def inverno(c):
                     elif t > .36:
                         c.set(u, y + 1, v, "snow_layer", height=c.r.choice((0, 1, 1, 2)), covered_bit=False)
                 break
-    # blocos e pingentes de gelo
-    for u, y, v, n in ((32, P + 11, 26, 2), (37, P + 14, 23, 3), (44, P + 15, 22, 2), (40, P + 8, 18, 3), (45, P + 10, 27, 2),
-                       (42, P + 19, 30, 2), (36, P + 6, 20, 2)):
-        for k in range(8):
-            if c.get(u, y + 1 - k, v) not in (None, "air"):
-                continue
-            if c.vazio(u, y + 2 - k, v):
-                continue
-            for j in range(max(1, n - 1)):
-                c.set(u, y + 1 - k - j, v, "packed_ice")
-            break
     c.m["inverno"] = (38, P + 7, 23)
 
 

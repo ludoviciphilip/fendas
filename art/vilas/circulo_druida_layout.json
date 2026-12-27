@@ -25,14 +25,14 @@
   },
   {
    "id": "circulo_druida_0_1_0",
-   "dx": -7,
+   "dx": -6,
    "dz": 4,
    "facing": 0,
    "dy": 28
   },
   {
    "id": "circulo_druida_0_1_1",
-   "dx": -6,
+   "dx": -5,
    "dz": 11,
    "facing": 0,
    "dy": 28
@@ -60,8 +60,8 @@
   },
   {
    "id": "circulo_druida_1_1_1",
-   "dx": 11,
-   "dz": 11,
+   "dx": 12,
+   "dz": 10,
    "facing": 0,
    "dy": 28
   }

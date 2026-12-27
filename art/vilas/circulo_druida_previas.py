@@ -22,7 +22,7 @@ def main(pasta, pre, quais):
     cheia = P_.Cena(c)
     if "conceito" in quais:
         alvo = Image.open(CONCEITO).convert("RGB").resize((1100, 614))
-        cam = P_.orbita(ALVO, -4, 19, 122)
+        cam = P_.orbita(ALVO, -4, 19, 136)
         dia = cheia.quadro(cam, ALVO, 39, 1100, 614, fundo=(108, 112, 120))
         noite = cheia.quadro(cam, ALVO, 39, 1100, 614, noite=True)
         P_.folha(pasta / f"{pre}druida_conceito.png", [("DESENHO  |  CONSTRUCAO", [alvo, dia]), ("construcao de noite", [noite])])
