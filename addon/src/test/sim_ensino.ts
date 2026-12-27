@@ -24,9 +24,65 @@ import { randomRareReward } from "../world/dungeons";
 import { clearForceSites, forceGenerateStructure } from "../world/placement";
 import { RACE_SCHOOL, sellableSkills, tryBuyMestreSkill } from "../world/villages";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
+import { CONQUISTA, FONTE } from "../build/fontes";
+import { temporariosTeste } from "../magia/temporarios";
+import { desistir, missaoDe } from "../quests/etapas";
+import { CasaDeLicao, comecaAula, devolvePenas, licoesDe, pedeLicao } from "../world/academia_ensino";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 const SUPREMAS = ["meteoro", "tempestade", "florescer", "bencao_vigilia", "ultimo_canto"];
+
+/** a casa com a chave CONQUISTA ligada: a lista do Mestre, a recusa, as Penas devolvidas e cada lição montada no prédio */
+export async function confereEnsinoLigado(p: Player, casa: CasaDeLicao, ids: number, check: (n: string, ok: boolean, x?: string) => void) {
+  const antes = CONQUISTA.ligada;
+  const d = getData(p);
+  const limpo = { ...d.attr };
+  const pena = () => countItem(p, "fendas:pena_celeste");
+  const atributos = (n: number) => {
+    for (const k of Object.keys(d.attr)) (d.attr as Record<string, number>)[k] = n;
+  };
+  try {
+    check("chave desligada: nada volta a quem pagou", ((d.ensino = { pagas: ["labareda"] }), !devolvePenas(p) && d.ensino.pagas!.length === 1));
+    CONQUISTA.ligada = true;
+    d.learned = [];
+    d.equip = [];
+    delete d.conquistas;
+    p.getComponent("minecraft:inventory")!.container!.clearAll();
+    const voltou = devolvePenas(p);
+    check("chave ligada: as Penas da aula não terminada voltam", voltou > 0 && pena() === voltou, `${voltou} / ${pena()}`);
+    check("e só uma vez", !devolvePenas(p) && pena() === voltou);
+    atributos(0);
+    let l = licoesDe(p, casa.onde);
+    check("a lista tem todas as lições da casa", l.length === ids, `${l.length}`);
+    check("sem atributos, tudo ainda falta", l.every((x) => x.falta.length));
+    check("surpresa aparece só como a pista", l.every((x) => (x.surpresa ? x.rotulo === FONTE[x.id].pista : x.rotulo !== FONTE[x.id].pista)));
+    const nao = pedeLicao(p, casa, l[0].id);
+    check("recusa com fala própria, sem começar", nao !== "ok" && nao.includes("Ainda não") && !missaoDe(p) && pena() === voltou, nao);
+    atributos(60);
+    l = licoesDe(p, casa.onde);
+    const falta = l.filter((x) => x.falta.length).map((x) => x.id);
+    check("com os atributos, o que dá para tentar vem antes", l.slice(0, l.length - falta.length).every((x) => !x.falta.length), falta.join());
+    check("a prova final pede repertório", casa.onde === "milagre" || falta.join() === "meteoro", falta.join());
+    check("a aula paga não existe mais", comecaAula(p, { key: casa.key, center: p.location }, "labareda") !== "ok" && pena() === voltou);
+    const naoMontou: string[] = [];
+    semRequisito.add(p.id);
+    for (const x of l) {
+      const res = pedeLicao(p, casa, x.id);
+      if (res !== "ok") naoMontou.push(`${x.id}: ${res}`);
+      await wait(10);
+      desistir(p);
+      await wait(4);
+    }
+    semRequisito.delete(p.id);
+    check("toda lição monta na casa", !naoMontou.length, naoMontou.join(" | "));
+    check("e não sobra bloco nem boneco", !temporariosTeste.cenario.size && !world.getDimension("overworld").getEntities({ tags: ["fendas_missao"] }).length, `${temporariosTeste.cenario.size}`);
+  } finally {
+    CONQUISTA.ligada = antes;
+    semRequisito.delete(p.id);
+    desistir(p);
+    Object.assign(d.attr, limpo);
+  }
+}
 
 async function run() {
   let fails = 0;
@@ -286,6 +342,9 @@ async function run() {
       // ---- rumores ----
       const linha = rumores(p).split("\n").find((l) => l.includes("Academia")) ?? "";
       check("Diário: Academia só com direção e distância", !!linha && !/X |Z /.test(linha) && /ao /.test(linha), linha);
+      // ---- chave ligada ----
+      await poe(p);
+      await confereEnsinoLigado(p, { onde: "academia", key: s.key, no: (a) => pontoNoMundo(c, a) }, 16, check);
       for (const e of dim.getEntities({ tags: [TAG_ACADEMIA], location: c, maxDistance: 100 })) e.remove();
     });
     clearForceSites();

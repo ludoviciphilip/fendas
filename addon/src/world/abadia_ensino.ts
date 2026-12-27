@@ -4,6 +4,7 @@
 // A prática combina com o milagre: proteger não pede alvo, o Dom da Vida cura um peregrino ferido,
 // e só os que ferem ganham bonecos.
 import { Entity, Player, system } from "@minecraft/server";
+import { CONQUISTA } from "../build/fontes";
 import { hashStr, isOverworld, log, msg } from "../core/util";
 import { TAG_ALVO, emAula, feridoNaAula } from "../magia/aula";
 import { RACE_BY_ID } from "../races/defs";
@@ -12,7 +13,7 @@ import { Janela } from "../ui/janela";
 import { countItem, linhaDaLoja } from "../ui/menu";
 import { NOME_ABADIA, Sitio, TAG_ABADIA, atende, meio, pacificaEm, pontoNoMundo } from "./abadia";
 import { ABADIA } from "./abadia_dados";
-import { Aula, Casa, comecaAula, linhasDoMestre } from "./academia_ensino";
+import { Aula, Casa, comecaAula, janelaLicoes, linhasDoMestre } from "./academia_ensino";
 
 const PENA = "fendas:pena_celeste";
 export const TAG_FERIDO = "fendas_abad_ferido";
@@ -104,6 +105,16 @@ export function vendePocao(p: Player, id: string): boolean {
 const FALAS = ["A água sobe devagar. O sino ainda toca.", "Quem vigia aqui fala baixo.", "Cuide de quem está ao seu lado; a noite é comprida."];
 
 async function janela(p: Player, s: Sitio, nome: string, foco?: number): Promise<void> {
+  if (CONQUISTA.ligada) {
+    const rosto = { titulo: "Mestre da Abadia", retrato: `r${RACE_BY_ID.get("feerico")!.idx}p1`, fala: FALAS[hashStr(s.key) % FALAS.length] };
+    return janelaLicoes(p, { onde: "milagre", key: s.key, no: (a) => pontoNoMundo(s.center, a) }, rosto, {
+      texto: "§cPoções de cura",
+      abre: async () => {
+        await pocoes(p);
+        if (p.isValid) return janela(p, s, nome);
+      },
+    });
+  }
   const linhas = linhasDoMestre(p, CASA_ABADIA);
   const penas = countItem(p, PENA);
   const fala = FALAS[hashStr(s.key) % FALAS.length];
