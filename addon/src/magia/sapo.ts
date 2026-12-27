@@ -11,7 +11,7 @@ import { hurtHooks } from "../combat/combat";
 import { lockTarget } from "../combat/lockon";
 import { efeitoHostil, podeFerir } from "../combat/pvp";
 import { getData } from "../core/data";
-import { RGBA, add, alive, dealDamage, enemiesNear, fx, isEnemy, line, living, log, msg, mul, norm, sound, sub, up, vidaNoGolpe } from "../core/util";
+import { RGBA, add, alive, dealDamage, enemiesNear, fx, isEnemy, living, log, msg, mul, norm, sound, sub, up, vidaNoGolpe } from "../core/util";
 import { faixaDe } from "../realm/faixas";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
@@ -426,7 +426,6 @@ function passo(s: Sapo): boolean {
         vira(s, alvo.location);
         const d = plano(e.location, alvo.location);
         e.setProperty("fendas:lingua", Math.min(9, (d * s.t) / SAPO.toca));
-        line(s.dim, "fendas:mote", boca(s), lerp(boca(s), up(alvo.location, 0.9), s.t / SAPO.toca), 0.5, { color: LINGUA, size: 0.12, life: 0.1, speed: 0 });
         if (s.t === SAPO.toca) {
           if (d > SAPO.lingua + 1 || !alcanca(s.dim, up(e.location, 0.8), alvo)) return (vai(s, "olha"), true);
           if (engolivel(alvo)) prende(s, alvo);
@@ -440,7 +439,6 @@ function passo(s: Sapo): boolean {
         const q = lerp(x.origem, boca(s), k);
         if (!carrega(s, q)) return (fimDoCiclo(), true);
         e.setProperty("fendas:lingua", Math.min(9, plano(e.location, q)));
-        line(s.dim, "fendas:mote", boca(s), up(q, 0.6), 0.5, { color: LINGUA, size: 0.12, life: 0.1, speed: 0 });
       } else e.setProperty("fendas:lingua", Math.max(0, Math.min(9, plano(e.location, alvo.isValid ? alvo.location : e.location) * (1 - (s.t - SAPO.toca) / (dur(SAPO.puxa) - SAPO.toca)))));
       if (s.t < dur(SAPO.puxa)) break;
       if (!s.preso) return (fimDoCiclo(), true);

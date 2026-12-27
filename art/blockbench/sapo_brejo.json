@@ -1,0 +1,20 @@
+{
+  "entity": "sapo_brejo",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.sapo_brejo",
+  "animations": [
+    "idle",
+    "surge",
+    "pulo",
+    "lingua",
+    "engole",
+    "cheio",
+    "cospe",
+    "some"
+  ],
+  "textures": {
+    "color": "sapo_brejo",
+    "glow": "sapo_brejo_glow",
+    "mer": "sapo_brejo_mer"
+  }
+}
