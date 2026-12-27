@@ -56,9 +56,9 @@ export function pecasDaAcademia(center: Vector3, loc: Vector3, emProva = false):
       vars.rx *= k;
       vars.rz *= k;
     }
-    // peças em fila ao longo de z: de ponta elas se somam no mesmo ponto da tela
-    const ponta = q.fila ? Math.abs(loc.z - em.z) / Math.max(1, Math.hypot(loc.x - em.x, loc.z - em.z)) : 0;
-    const alfa = q.alfa * (emProva && q.dentro ? NA_PROVA : 1) * (1 - 0.6 * ponta * ponta);
+    // estufa: quanto se olha de ponta (ao longo de z, o eixo dela). Os tubos enfraquecem e os redondos das pontas entram
+    const c4 = q.fila || q.ponta ? ((loc.z - em.z) / Math.max(1, Math.hypot(loc.x - em.x, loc.y + 1.62 - em.y, loc.z - em.z))) ** 4 : 0;
+    const alfa = q.alfa * (emProva && q.dentro ? NA_PROVA : 1) * (q.ponta ? c4 : 1 - 0.5 * c4);
     return { q, peca: { id: q.id, em, alcance: q.alcance + 4, alfa, vars, longe: q.longe, frente: q.frente, linha: q.linha } };
   });
 }

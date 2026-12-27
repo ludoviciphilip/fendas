@@ -52,7 +52,7 @@ export function iluminaPara(p: Player, pecas: PecaDeLuz[], forca: number): numbe
     const vem = q.frente ? Math.min(q.linha ? 0.5 : Infinity, q.frente / reto) : 0;
     const em = { x: q.em.x + (olho.x - q.em.x) * vem, y: q.em.y + (q.linha ? (olho.y - q.em.y) * vem : 0), z: q.em.z + (olho.z - q.em.z) * vem };
     const m = new MolangVariableMap();
-    for (const [k, v] of Object.entries(q.vars)) m.setFloat(`variable.${k}`, q.linha && (k === "rx" || k === "rz") ? v * (1 - vem) : v);
+    for (const [k, v] of Object.entries(q.vars)) m.setFloat(`variable.${k}`, q.linha && (k === "rx" || k === "rz" || k === "meio" || k === "larg") ? v * (1 - vem) : v);
     m.setFloat("variable.alfa", q.alfa * forca);
     m.setFloat("variable.vida", ILUMINA.vida);
     // o sino se vê de longe: o emissor fica nos olhos (sempre carregado) e o deslocamento leva a luz até a torre
