@@ -43,7 +43,12 @@ const CAMINHOS_VEU: Record<Via, { nome: string; desc: string }> = {
   a: { nome: "Constância", desc: "A recarga cai 40%." },
   b: { nome: "Fio Longo", desc: "O véu dura o dobro do tempo e custa 35% menos mana." },
 };
-export const caminhosDe = (id: string) => (id === VEU.id ? CAMINHOS_VEU : CAMINHOS[temForca(id) ? "forca" : "uso"]);
+/** o Sapo do Brejo (magia/sapo.ts) cresce em força; no quinto os caminhos mudam o que ele faz */
+const CAMINHOS_SAPO: Record<Via, { nome: string; desc: string }> = {
+  a: { nome: "Gula", desc: "Dá mais uma abocanhada e engole mais depressa." },
+  b: { nome: "Lodo", desc: "O lodo fere mais e por mais tempo, e onde o cuspido cai fica uma poça." },
+};
+export const caminhosDe = (id: string) => (id === VEU.id ? CAMINHOS_VEU : id === "sapo_brejo" ? CAMINHOS_SAPO : CAMINHOS[temForca(id) ? "forca" : "uso"]);
 
 export const pontosDe = (d: PlayerData, id: string) => d.maestria?.[id]?.xp ?? 0;
 export function nivelDe(d: PlayerData, id: string): number {
@@ -62,7 +67,7 @@ export function efeitoDe(id: string, n: number, via?: Via): Ajuste {
     if (n >= MAX_NIVEL && via === "b") a.mana *= 0.65;
     return a;
   }
-  if (n < MAX_NIVEL || !via) return a;
+  if (n < MAX_NIVEL || !via || id === "sapo_brejo") return a; // o sapo lê o caminho sozinho
   if (temForca(id)) {
     if (via === "a") a.poder *= 1.2;
     else (a.tempo *= 0.65), (a.mana *= 0.85), (a.recarga *= 0.8);
@@ -79,6 +84,8 @@ export function textoEfeito(a: Ajuste): string {
 /** o efeito de um nível, com o que só esta magia tem (o Véu conta golpes) */
 export function textoDaMagia(id: string, n: number, via?: Via): string {
   const t = textoEfeito(efeitoDe(id, n, via));
+  if (id === "sapo_brejo")
+    return [t, n >= 3 && "uma abocanhada a mais", n >= MAX_NIVEL && via === "a" && "outra abocanhada, e engole mais depressa", n >= MAX_NIVEL && via === "b" && "lodo mais forte e poça"].filter((x) => x && x !== "sem bônus ainda").join(", ") || t;
   if (id !== VEU.id) return t;
   return [seguraTexto(n), t !== "sem bônus ainda" && t, n >= MAX_NIVEL && via === "b" && "dura o dobro"].filter(Boolean).join(", ");
 }

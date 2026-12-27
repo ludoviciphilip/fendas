@@ -472,3 +472,50 @@ Abadia e nascem em pântano, floresta escura, floresta e taiga. Dentro é seguro
   Um facho de luar sobre a pedra do centro em noite comum. No máximo 20 partículas vivas por jogador.
 - **Poço:** um bloco abaixo do chão, com degrau na beira e um anel de pedras de um bloco, com cinco aberturas largas.
   É a única coisa dentro da arena de 31x31.
+
+## Sapo do Brejo (0.15.36)
+Pedido do Luis: "a mágia fogo-fátuos é uma das mais divertidas e criativas que usei até então, seria legal mais magias diferentes assim".
+Aprovado: "um sapo enorme puxa um inimigo com a língua, engole e cospe em cima dos outros. Os grandes demais ele só lambe, e ficam lentos."
+
+- Encantamento, Fé 12 e Inteligência 6, 35 de mana, recarga de 14 s. **Onde se aprende: na Academia** (23 penas). Como toda magia média
+  de encantamento, os Mestres das vilas dessa escola também a ensinam e ela sai em pergaminho. A Taboa não a vende (a loja dela é só de
+  poções e ingredientes). Não entra no kit inicial. Teste: `/fendas:magias brejo`.
+- Academia passa a ensinar 44 (80 magias na divisão).
+- Ciclo: olha, salta se precisar (até 4 blocos), língua (até 8), engole, incha, cospe. Duas abocanhadas (três a partir da maestria 3).
+  Fica em campo de 10 a 15 s e mergulha. Um por jogador.
+- Alvo: o travado primeiro, depois o monstro mais perto do sapo; não repete o mesmo se houver outro. Jogador, bicho e morador só se a
+  mira estiver travada neles, e só levam lambida.
+- **Só lambe** (dano leve e lentidão de 3 s): jogador, elite, "perigoso", lendário, chefe, Nomeado, ajudante de chefe, selo, montaria ou
+  quem está montado, grandes do jogo e creeper (explodiria na boca).
+- Dano (antes de atributos, catalisador e maestria): cuspido 7 na queda + 1,4 por segundo de lodo por 5 s; quem está a 3 blocos da queda,
+  4,2 + 0,7 por segundo por 3 s; lambida 3,5.
+- Maestria: **Gula** (mais uma abocanhada, engole 30% mais depressa) ou **Lodo** (lodo 60% mais forte e 2 s mais longo; poça de 2 blocos
+  por 5 s onde o cuspido cai, sem mudar bloco).
+
+| Por lançamento | Mana | Recarga | Um inimigo | Três juntos |
+|---|---|---|---|---|
+| Fogos-Fátuos | 24 | 3 s | 15 | 30 |
+| Maldição Definhante (8 s, até 6 alvos) | 25 | 2,5 s | 14 | 43 (86 com seis) |
+| Sapo, 2 abocanhadas | 35 | 14 s | 22 | 53 |
+| Sapo, 3 (maestria 3) | 35 | 14 s | ~33 | 76 |
+| Sapo, Gula / Lodo | 35 | 14 s | — | 99 / 117 |
+
+A Maldição ainda dá 15% a mais de dano do grupo. O sapo é a magia média que se lança e deixa trabalhando; não substitui as duas rápidas.
+Números do sapo medidos no ensaio sem servidor, sem atributos nem o bônus de força da maestria; fátuos e maldição são a conta do código.
+
+### Como o engolir funciona
+O inimigo nunca é apagado: é a mesma criatura, com a mesma vida e marcas. Ela é marcada (marca gravada nela, com o lugar de onde saiu e os
+efeitos que já tinha), fica lenta e fraca ao máximo, é puxada até a boca, fica invisível e é levada ali. O golpe dela não fere ninguém.
+Se um golpe fosse matá-la, sai primeiro e morre fora, por conta do dono do sapo (experiência e saque normais).
+Devolvem a criatura visível e solta: fim do ciclo, sapo removido ou descarregado, dono morto, fora do jogo, em outra dimensão ou longe,
+novo lançamento, erro, e uma varredura (ao carregar e a cada 5 s) depois de queda do servidor.
+
+### Contrato com o modelo (não mudar)
+- Entidade `fendas:sapo_brejo`, caixa de colisão 0,4 x 0,4 (para não parar golpes e flechas), corpo desenhado de cerca de 1,4 x 1,1 bloco, frente em -z. `addon/scripts/gen_sapo.py`.
+- `fendas:estado` (0 a 7): 0 `idle` (laço), 1 `surge` 0,8 s, 2 `pulo` 0,6 s (o script move o corpo), 3 `lingua` 0,7 s (toca em 0,3 s),
+  4 `engole` 0,6 s, 5 `cheio` (laço, boca inchada), 6 `cospe` 0,7 s (solta em 0,25 s), 7 `some` 0,8 s.
+- `fendas:lingua` (0 a 9): comprimento da língua em blocos; a direção é a do corpo.
+- Modelo e clipes: `art/blockbench/build_sapo.py`. A língua é do modelo: `gen_sapo.py` escala o osso `lingua` e leva `lingua_ponta`
+  em molang conforme `fendas:lingua`.
+- Gula encurta os tempos de língua, engole e cheio; os clipes podem ser cortados um pouco antes do fim.
+
