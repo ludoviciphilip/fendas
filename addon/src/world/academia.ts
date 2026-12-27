@@ -14,6 +14,9 @@ import { connectChains, localToVila, placeBuilding } from "./estruturas";
 import { acenderVila, reforcarLuzes, SUBZONA } from "./atmosfera";
 import { pergaminhos } from "./castles";
 import { TAG_ALVO, TAG_PROVA } from "../magia/aula";
+import { ILUMINA, forcaDaLuz, iluminaPara } from "./luz";
+import { ALCANCE_LUZ, acendeAcademia, ondeFica, pecasDaAcademia } from "./academia_luz";
+import { OBSERVATORIO } from "./academia_luz_dados";
 import { MARCOS, VILA_LAYOUTS } from "./vila_layouts";
 import { ACADEMIA, type Caixa, type Ponto } from "./academia_dados";
 
@@ -197,7 +200,7 @@ function* construir(dim: Dimension, center: Vector3, siteId: string): Generator<
   }
   const fundo = yield* raiz(dim, c);
   const degraus = yield* escadaDeFora(dim, center);
-  const n = (yield* luzes(dim, c)) + acenderVila(dim, center, ARTE) + (yield* reforcarLuzes(dim, center, L));
+  const n = (yield* luzes(dim, c)) + acenderVila(dim, center, ARTE) + (yield* reforcarLuzes(dim, center, L)) + acendeAcademia(dim, { key: chave(center), center }, true);
   let baus = 0;
   for (let i = 0; i < M.chests.length; i++) {
     const p = pontoNoMundo(center, M.chests[i]);
@@ -369,7 +372,23 @@ registerStructureType({
 });
 registerRestoreHandler(ACADEMIA_ID, registrar);
 
+/** desenha a luz para quem está ao alcance (também de longe); devolve quantas peças pediu */
+export function ilumina(dim: Dimension, s: Sitio, jogadores: Player[]): number {
+  const perto = jogadores.filter((p) => Math.hypot(p.location.x - s.center.x, p.location.z - s.center.z) < ALCANCE_LUZ);
+  if (!perto.length) return 0;
+  // o clima guardado por magia/lua_ceu.ts (o jogo não deixa ler o tempo)
+  const forca = forcaDaLuz(world.getTimeOfDay(), world.getDynamicProperty("fendas:clima") === true, system.currentTick);
+  let emProva = false;
+  try {
+    emProva = dim.getEntities({ tags: [TAG_PROVA], location: ondeFica(s.center, OBSERVATORIO), maxDistance: 16 }).length > 0;
+  } catch {}
+  let n = 0;
+  for (const p of perto) n += iluminaPara(p, pecasDaAcademia(s.center, p.location, emProva).map((q) => q.peca), forca);
+  return n;
+}
+
 export function startAcademia() {
+  let volta = 0;
   world.afterEvents.entitySpawn.subscribe((ev) => {
     const e = ev.entity;
     // as marcas de quem nasce (guarda, companheiro, teste) chegam logo depois do evento
@@ -393,10 +412,14 @@ export function startAcademia() {
   system.runInterval(() => {
     const dim = world.getDimension("overworld");
     const jogadores = world.getAllPlayers().filter((p) => isOverworld(p.dimension));
+    const desenha = volta++ % (ILUMINA.passo / 10) === 0;
     for (const s of academias()) {
       try {
         const perto = jogadores.filter((p) => Math.hypot(p.location.x - s.center.x, p.location.z - s.center.z) < 110);
+        // a luz se vê de longe, com o miolo da Academia ainda descarregado
+        if (desenha) ilumina(dim, s, jogadores);
         if (!dim.isChunkLoaded(s.center)) continue;
+        if (perto.length) acendeAcademia(dim, s);
         prendeGuardas(dim, s);
         cuidaMoradores(dim, s);
         // roxo só na ruína: fagulhas que sobem dentro dela

@@ -35,6 +35,8 @@ export interface PecaDeLuz {
   /** halo: quanto vem na direção de quem olha, e a partir de que distância aparece */
   frente?: number;
   de?: number;
+  /** visível de longe: o emissor nasce nos olhos e o deslocamento (variable.ox/oy/oz) leva a luz até o lugar */
+  longe?: boolean;
 }
 /** desenha para um jogador o que está ao alcance dele; devolve quantas partículas pediu */
 export function iluminaPara(p: Player, pecas: PecaDeLuz[], forca: number): number {
@@ -50,7 +52,7 @@ export function iluminaPara(p: Player, pecas: PecaDeLuz[], forca: number): numbe
     m.setFloat("variable.alfa", q.alfa * forca);
     m.setFloat("variable.vida", ILUMINA.vida);
     // o sino se vê de longe: o emissor fica nos olhos (sempre carregado) e o deslocamento leva a luz até a torre
-    const sino = q.id === "fendas:abadia_sino";
+    const sino = q.longe || q.id === "fendas:abadia_sino";
     if (sino) {
       m.setFloat("variable.ox", em.x - olho.x);
       m.setFloat("variable.oy", em.y - olho.y);
