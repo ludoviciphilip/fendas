@@ -10,6 +10,8 @@ import { VEU, seguraTexto } from "../magia/veu_dados";
 import { VARINHA, VARINHAS, varinhaDe } from "../magia/varinhas_dados";
 import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, bonusArma, fmtScaling, potenciaDe } from "../build/scaling";
 import { Janela } from "./janela";
+import { comChave, deOnde } from "./conquistas";
+import { FONTE } from "../build/fontes";
 
 const LORE_SKILL: Record<string, string> = {
   brado: "Antes da primeira espada, houve o primeiro grito.",
@@ -283,6 +285,13 @@ function veuNaFicha(n: number): string[] {
   return [`${H(`Na maestria ${n}:`)} ${seguraTexto(n)}.`, ...(prox ? [`${H(`Na maestria ${prox}:`)} ${seguraTexto(prox)}.`] : [])];
 }
 
+// ===================== PONTO DE LIGAÇÃO DA JUNÇÃO =====================
+// Trocar o corpo por `return pedidosDaAula(id);` (quests/requisitos.ts). Vazio, a linha "A aula pede" não aparece.
+function aulaPede(_id: string): string[] {
+  return [];
+}
+// =======================================================================
+
 function fichaSkill(p: Player, id: string): string {
   const a = ABILITIES.get(id);
   const m = SKILLS[id];
@@ -290,6 +299,7 @@ function fichaSkill(p: Player, id: string): string {
   const d = getData(p);
   const req = (Object.entries(m.req) as [AttrKey, number][]).map(([k, v]) => `${total(d, k) >= v ? "§a" : "§c"}${ATTR_NAMES[k]} ${v} §7(você: ${total(d, k)})`);
   const usa = m.school === "tecnica" ? (WEAPON_NAMES[m.weapon ?? ""] ?? m.weapon ?? "qualquer arma") : m.school === "aprendiz" ? "cajado, varinha, selo ou instrumento na mão" : m.school === "cancao" ? "instrumento na mão principal" : m.school === "feitico" ? "cajado na mão" : m.school === "milagre" ? "selo na mão" : "cajado ou selo na mão";
+  const origem = comChave(p) ? deOnde(p, id) : "";
   return [
     `§7§o${LORE_SKILL[id] ?? ""}§r`,
     "",
@@ -298,6 +308,9 @@ function fichaSkill(p: Player, id: string): string {
     `${H("Tipo:")} ${SCHOOL_NAME[m.school]}§r, ${usa}`,
     `${H("Custo:")} ${a.mp ? a.mp + " de mana" : (a.st ?? 0) + " de stamina"}   ${H("Recarga:")} ${recarga(a.cd)}`,
     `${H("Exige:")} ${req.length ? req.join("§r, ") : "nenhum atributo"}`,
+    ...(origem ? ["", `${H("De onde vem:")} ${origem}`] : []),
+    // surpresa não diz o que pede, e o que o Mercador vende não tem aula
+    ...(origem && !FONTE[id].surpresa && FONTE[id].destino !== "mercador" && aulaPede(id).length ? [`${H("A aula pede:")} ${aulaPede(id).join(", ")}`] : []),
     ...(id === VEU.id ? ["", ...veuNaFicha(d.learned?.includes(id) ? nivelDe(d, id) : 1)] : []),
     ...(m.art ? ["", "§7Grave numa arma compatível. Não ocupa vaga de habilidade."] : []),
     ...(!m.art && d.learned?.includes(id) ? ["", `§eVocê já conhece esta habilidade.${ehMagia(id) ? ` Maestria ${nivelDe(d, id)} de ${MAX_NIVEL}.` : ""}`] : []),
