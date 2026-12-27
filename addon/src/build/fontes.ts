@@ -8,7 +8,7 @@ import { SKILLS } from "./memory";
 /** a chave única: desligada, lojas, aulas e baús seguem a regra antiga. Só os testes a mudam em execução */
 export const CONQUISTA = { ligada: true };
 
-export type Destino = "mercador" | "academia" | "abadia" | "casa_torta" | "casa_toco" | "palafita" | "coven" | "vila_shadar" | "vila_feerico" | "vila_ventano" | "guarda" | "acampamento" | "forte" | "castelo" | "masmorra" | "chefe_guardiao_gelo" | "chefe_devorador_selva" | "chefe_verme_dunas" | "chefe_cleriga_corrompida" | "chefe_rei_sitiado" | "chefe_capitao_bandido" | "chefe_zefira" | "chefe_tres_irmas" | "prova_final" | "ala_ruinas" | "observatorio" | "torre" | "alquimista" | "circulo_druida";
+export type Destino = "mercador" | "academia" | "abadia" | "casa_torta" | "casa_toco" | "palafita" | "coven" | "vila_shadar" | "vila_feerico" | "vila_ventano" | "guarda" | "acampamento" | "forte" | "castelo" | "masmorra" | "chefe_guardiao_gelo" | "chefe_devorador_selva" | "chefe_verme_dunas" | "chefe_cleriga_corrompida" | "chefe_rei_sitiado" | "chefe_capitao_bandido" | "chefe_zefira" | "chefe_tres_irmas" | "chefe_experimento" | "prova_final" | "ala_ruinas" | "observatorio" | "torre" | "alquimista" | "circulo_druida";
 /** o lugar planejado, quando o de hoje é provisório */
 export type DestinoFinal = Destino | "reitor" | "experimento";
 export type MoldeId = "travessia" | "seguir" | "imitar" | "achar" | "guardar" | "mudar" | "duelo" | "ritmo" | "colher" | "decifrar" | "resistir" | "preco" | "nenhum";
@@ -63,6 +63,7 @@ export const LUGARES: Record<DestinoFinal, { nome: string; pista: string }> = {
   circulo_druida: { nome: "Círculo druida (Aroeira)", pista: "Há uma árvore que vive as quatro estações ao mesmo tempo." },
   reitor: { nome: "Reitor", pista: "O relógio do observatório anda para trás uma hora por noite." },
   experimento: { nome: "Experimento", pista: "Um frasco quebrado que muda de cor. O resto do tanque não está aqui." },
+  chefe_experimento: { nome: "Chefe: Experimento", pista: "Um frasco quebrado que muda de cor. O resto do tanque não está aqui." },
 };
 
 export const FONTE: Record<string, Fonte> = {
@@ -179,9 +180,9 @@ export const FONTE: Record<string, Fonte> = {
   trilha_gelo: { destino: "academia", molde: "travessia", tarefa: "Atravessar o lago congelando o caminho.", pista: "O lago perto da escola guarda um livro na outra margem.", sorteio: true },
   bolha: { destino: "alquimista", molde: "guardar", tarefa: "Levar uma galinha com o ovo pelo terreiro do Silvério, debaixo da bolha.", pista: "Um homem de casaco verde precisa levar um ovo sem que nada pingue nele.", sorteio: true },
   raio_saltador: { destino: "academia", molde: "decifrar", tarefa: "Achar a ordem dos para-raios pelo som.", pista: "Depois da chuva o telhado canta.", sorteio: false },
-  rajada_fogo: { destino: "torre", molde: "nenhum", tarefa: "Derreter o gelo do laboratório.", pista: "Metade das anotações queimou.", sorteio: true, surpresa: true, provisorio: true, destinoFinal: "experimento" },
-  jato_glacial: { destino: "torre", molde: "nenhum", tarefa: "Endurecer a lava para passar.", pista: "A outra metade congelou.", sorteio: true, surpresa: true, provisorio: true, destinoFinal: "experimento" },
-  corrente_raios: { destino: "torre", molde: "nenhum", tarefa: "Fechar o circuito entre três hastes.", pista: "As hastes apontam umas para as outras.", sorteio: true, surpresa: true, provisorio: true, destinoFinal: "experimento" },
+  rajada_fogo: { destino: "chefe_experimento", molde: "nenhum", tarefa: "Vencer o Experimento pela primeira vez.", pista: "Um frasco quebrado que muda de cor. O resto do tanque não está aqui.", sorteio: false, surpresa: true },
+  jato_glacial: { destino: "chefe_experimento", molde: "nenhum", tarefa: "Vencer o Experimento pela primeira vez.", pista: "Um frasco quebrado que muda de cor. O resto do tanque não está aqui.", sorteio: false, surpresa: true },
+  corrente_raios: { destino: "chefe_experimento", molde: "nenhum", tarefa: "Vencer o Experimento pela primeira vez.", pista: "Um frasco quebrado que muda de cor. O resto do tanque não está aqui.", sorteio: false, surpresa: true },
   mare: { destino: "circulo_druida", molde: "mudar", tarefa: "Levar a água do verão ao canteiro do inverno, no círculo druida.", pista: "Uma das estações está seca.", sorteio: true },
   lanca_solar: { destino: "abadia", molde: "mudar", tarefa: "Abrir as janelas na ordem do sol.", pista: "Ao meio-dia um raio toca o chão.", sorteio: false },
   espelho_luz: { destino: "abadia", molde: "mudar", tarefa: "Levar a luz da rosácea ao fundo da cripta com reflexos.", pista: "A rosácea ilumina o lugar errado.", sorteio: true },

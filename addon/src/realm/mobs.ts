@@ -104,6 +104,8 @@ export const MOBS: Record<string, MobKind> = {
   irma_hag_brejo: { name: "Carminda do Brejo", type: "fendas:irma_hag_brejo", hpmul: 1, dmgmul: 1, postmax: 300, xp: 0 },
   irma_triste: { name: "Dalvina", type: "fendas:irma_triste", hpmul: 1, dmgmul: 1, postmax: 200, xp: 0 },
   irma_majestosa: { name: "Belmira", type: "fendas:irma_majestosa", hpmul: 1, dmgmul: 1, postmax: 280, xp: 0 },
+  // chefe que muda de elemento (boss/experimento.ts): quem o cria, derruba e premia é a própria luta
+  experimento: { name: "O Experimento", type: "fendas:experimento", hpmul: 1, dmgmul: 1, postmax: 320, xp: 0 },
   // ---------- v0.11: Bestiário próprio do Arquipélago (art_bestiario.py) — substitui os ----------
   // reskins vanilla (gaivoto/sentinela/andarilho/arqueiro_partido/enxame) nos rosters das ilhas.
   // hpmul/dmgmul ficam em 1 pelo mesmo motivo do roster do Overworld: HP/dano reais já vêm do BP

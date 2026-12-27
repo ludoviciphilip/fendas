@@ -44,6 +44,8 @@ export const ALVOS: Record<string, [Faixa, number]> = {
   irma_hag_brejo: ["elite", 120],
   irma_triste: ["elite", 80],
   irma_majestosa: ["elite", 130],
+  // para uma pessoa; o grupo cresce por boss/experimento.ts
+  experimento: ["elite", 340],
 };
 export const faixaDoTipo = (kind: string): Faixa => ALVOS[kind]?.[0] ?? "comum";
 export function faixaDe(e: Entity): Faixa {

@@ -61,6 +61,12 @@ export const AFINIDADES: Record<string, Afin> = {
   // magos do mundo
   mago_brasa: a(["gelo"], ["fogo"]),
   mago_geada: a(["fogo"], ["gelo"]),
+  // chefe que muda de elemento: a fraqueza muda junto (chaveDe)
+  experimento_vazio: a([], []),
+  experimento_fogo: a(["gelo"], ["fogo"]),
+  experimento_gelo: a(["fogo"], ["gelo"]),
+  experimento_raio: a(["arcano", "distancia"], ["tempestade"]),
+  experimento_misto: a([], []),
   // chefes
   rei_sitiado: a(["sagrado", "tempestade"], ["fisico", "trevas"]),
   zefira: a(["trevas", "distancia"], ["tempestade", "sagrado"]),
@@ -69,7 +75,9 @@ const MORTO_VIVO = a(["sagrado", "fogo"], ["trevas"]);
 const NADA = a([], []);
 export function chaveDe(e: Entity): string {
   const k = e.getDynamicProperty("fendas:kind");
-  return typeof k === "string" ? k : e.typeId.replace(/^\w+:/, "");
+  const chave = typeof k === "string" ? k : e.typeId.replace(/^\w+:/, "");
+  if (chave !== "experimento") return chave;
+  return "experimento_" + (["vazio", "fogo", "gelo", "raio", "misto"][e.getProperty("fendas:elemento") as number] ?? "vazio");
 }
 export function afinidadeDe(e: Entity): Afin {
   return AFINIDADES[chaveDe(e)] ?? (e.matches({ families: ["undead"] }) ? MORTO_VIVO : NADA);
