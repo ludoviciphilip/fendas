@@ -7,13 +7,13 @@ import { LOJAS, PEDIDOS, PENA, VELAS_POR_DIA, VIDA_MINIMA, compra, custoEmVida, 
 import { chainSpawnTag, chainState, startChain } from "../quests/chains";
 import { withArea } from "../realm/arquipelago";
 import { countItem } from "../ui/menu";
-import { CASAS, Casa, Sitio, TAG_MORADORA, cuidaMoradora, dentroDe, expulsa, meio, naCaixa, pecasDaCasa, pontoNoMundo } from "../world/casas_bruxa";
+import { CASAS, Casa, Sitio, TAG_MORADORA, cuidaMoradora, dentroDe, expulsa, varreNeve, meio, naCaixa, pecasDaCasa, pontoNoMundo } from "../world/casas_bruxa";
 import { NA, PLANTAS } from "../world/casas_bruxa_dados";
 import { clearForceSites, forceGenerateStructure } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
-const PASSA = /:air$|water|luz_|carpet|_door|short_grass|fern|deadbush|hanging_roots|waterlily|lily_pad|candle|_mushroom$|orchid|allium/;
+const PASSA = /:air$|snow_layer|water|luz_|carpet|_door|short_grass|fern|deadbush|hanging_roots|waterlily|lily_pad|candle|_mushroom$|orchid|allium/;
 const NAO_PISA = /_fence$|_wall$/;
 const LUZ = /lantern|shroomlight|candle|campfire|fendas:luz_/;
 
@@ -119,6 +119,11 @@ async function umaCasa(dim: Dimension, casa: Casa, k: number, check: Check, cria
     // com jogador no mundo mas longe, o jogo some com qualquer monstro: o do teste fica por perto
     const sala = no(P.moradora);
     const p = await cria("Sabia", meio({ x: sala.x - 1, y: sala.y, z: sala.z }));
+    const canto = { x: sala.x - 1, y: sala.y, z: sala.z };
+    const antesDaNeve = tipo(canto);
+    dim.setBlockType(canto, "minecraft:snow_layer");
+    varreNeve(dim, s);
+    check(`${casa.id}: neve não fica dentro de casa`, !tipo(canto).endsWith("snow_layer"), `${antesDaNeve} -> ${tipo(canto)}`);
     const nasce = dim.spawnEntity("minecraft:zombie", meio(no(P.moradora)));
     await wait(10);
     check(`${casa.id}: nada de monstro nasce dentro`, !nasce.isValid);

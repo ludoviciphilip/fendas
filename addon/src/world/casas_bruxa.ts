@@ -2,7 +2,7 @@
 // Desenho em art/vilas/casas_bruxa.py (uma peça por casa + casas_bruxa_dados.ts). Aqui fica o jogo:
 // colocação, moradora, casa segura por dentro, fumaça e névoa baixa, e a luz por partícula.
 // Falas, loja e pedido em quests/bruxas.ts.
-import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
+import { BlockVolume, Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { fxFor, isOverworld, log, rand, zonasSemSpawn } from "../core/util";
 import { MARCA } from "../magia/seguidores";
 import { TAG_ALVO, TAG_PROVA } from "../magia/aula";
@@ -172,6 +172,16 @@ export function expulsa(dim: Dimension, s: Sitio): number {
   return n;
 }
 
+/** a neve do jogo às vezes assenta debaixo do telhado: dentro de casa (e na soleira) ela sai */
+export function varreNeve(dim: Dimension, s: Sitio): void {
+  const { dentro: d, porta } = PLANTAS[s.casa.id];
+  const de = pontoNoMundo(s.center, { dx: d.x0, dy: d.y0, dz: Math.min(d.z0, porta.dz - 1) });
+  const ate = pontoNoMundo(s.center, { dx: d.x1, dy: d.y1, dz: d.z1 });
+  try {
+    dim.fillBlocks(new BlockVolume(de, ate), "minecraft:air", { blockFilter: { includeTypes: ["minecraft:snow_layer"] }, ignoreChunkBoundErrors: true });
+  } catch {}
+}
+
 // ---------------- luz e ar ----------------
 const PARTICULA = ["fendas:casa_janela", "fendas:casa_brasa", "fendas:casa_reflexo"];
 /** até onde a luz de uma casa se desenha, no plano */
@@ -247,7 +257,10 @@ export function startCasasBruxa() {
           const pecas = pecasDaCasa(s);
           for (const p of perto) iluminaPara(p, pecas, forca);
         }
-        if (sopra) for (const p of perto) nevoa(p, s);
+        if (sopra) {
+          varreNeve(dim, s);
+          for (const p of perto) nevoa(p, s);
+        }
       } catch (e) {
         log("casa de bruxa:", String(e));
       }

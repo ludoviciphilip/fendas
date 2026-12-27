@@ -210,6 +210,7 @@ async function run() {
       check("longe não há nada", efeitos(v, s, true, 0) === 0);
 
       ritualFingido.ligado = false;
+      world.setTimeOfDay(6000); // a noite do luar pode cair numa lua de ritual de verdade
       await wait(60);
       check("noite de ritual desliga", acesas() === 0 && altas() === 0, `${acesas()} velas, ${altas()} chamas`);
       check("Diário aponta o coven", rumores(p).includes(NOME_COVEN), rumores(p).split("\n").filter((l) => l.includes(NOME_COVEN)).join());
