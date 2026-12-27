@@ -1,0 +1,19 @@
+{
+  "entity": "nuvem_estimacao",
+  "generator": "art_enemies",
+  "geometry_identifier": "geometry.fendas.nuvem_estimacao",
+  "animations": [
+    "idle",
+    "surge",
+    "chove",
+    "incha",
+    "raio",
+    "some",
+    "cansada"
+  ],
+  "textures": {
+    "color": "nuvem_estimacao",
+    "glow": "nuvem_estimacao_glow",
+    "mer": "nuvem_estimacao_mer"
+  }
+}
