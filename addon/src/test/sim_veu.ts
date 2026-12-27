@@ -1,0 +1,321 @@
+/** Véu de Aprendiz: a barreira das origens mágicas. scriptevent fendas:simveu (SÓ no mundo de teste) */
+import { Entity, EntityDamageCause, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
+import { SKILLS, canUse, migrate, originKit } from "../build/memory";
+import { CATALYSTS, fits, potenciaDe } from "../build/scaling";
+import { abilitiesFor, castSelected, handSet } from "../classes/abilities";
+import { getRT, maxMp, maxSt, setClass } from "../combat/state";
+import { getData } from "../core/data";
+import { dealDamage, log, now } from "../core/util";
+import { bardoTeste, tocar } from "../magia/bardo";
+import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
+import { cancela, conjuracaoDe, estaConjurando } from "../magia/conjuracao";
+import { bolhaDe } from "../magia/elementos";
+import { paraEfeitos } from "../magia/formas";
+import { MAX_NIVEL, Via, defineNivel, efeitoDe, textoDaMagia } from "../magia/maestria";
+import { reflexoTeste } from "../magia/reflexo";
+import { veuDe, veuTeste } from "../magia/veu";
+import { VEU, golpesDoVeu } from "../magia/veu_dados";
+import { ficha } from "../ui/ficha";
+import { linhaDaLoja } from "../ui/menu";
+import { palco, wait } from "./sim_poderes_shadar";
+
+const ORIGENS = ["mago", "feiticeiro", "bruxo", "druida", "bardo"];
+const ARCANA = "barreira_arcana";
+
+async function run() {
+  await palco("veu", "herdeiro", 14600, async (T) => {
+    const { check, p, C } = T;
+    const eq = p.getComponent("minecraft:equippable")!;
+    const mao = (id: string) => eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack(id, 1));
+
+    const limpa = async () => {
+      cancela(p, "esquiva");
+      T.limpa();
+      paraEfeitos();
+      barreiraTeste.limpa();
+      veuTeste.limpa();
+      bolhaDe(p)?.sai(false);
+      await T.poe(T.eu, 0, 0);
+      await T.poe(T.amigo, -12, -12);
+      await wait(12);
+    };
+    /** lança a magia escolhida pelo caminho de verdade e espera a conjuração */
+    const lanca = async (id: string) => {
+      const d = getData(p), r = getRT(p), hs = handSet(p)!;
+      if (!d.equip!.includes(id)) d.equip = [id, ...d.equip!];
+      d.abilSel = { ...(d.abilSel ?? {}), [hs.set]: id };
+      r.cd.delete(id);
+      Object.assign(r, { mp: maxMp(d), st: maxSt(d), exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0 });
+      const antes = r.mp;
+      castSelected(p);
+      await wait(conjuracaoDe(id).tempo + 3);
+      return antes - r.mp;
+    };
+    /** golpe de um inimigo; devolve a vida perdida (a vida volta ao cheio antes) */
+    const golpe = async (de: Entity | undefined, dano: number, causa: EntityDamageCause = EntityDamageCause.entityAttack) => {
+      // passa a janela de "mesmo ataque" e a de invulnerabilidade do jogo, e espera a vida parar de subir
+      await wait(14);
+      T.cura();
+      await wait(3);
+      const antes = T.vida(p);
+      if (causa === EntityDamageCause.entityAttack) dealDamage(p, dano, de!, "entityAttack");
+      else p.applyDamage(dano, { cause: causa });
+      await wait(2);
+      return antes - T.vida(p);
+    };
+    /** bate com golpes fortes até o véu cair e soma o que ele segurou */
+    const esvazia = async (e: Entity, semNada: number) => {
+      let soma = 0, n = 0;
+      while (veuDe(p) && n < 8) {
+        soma += semNada - (await golpe(e, 12));
+        n++;
+      }
+      return { soma, n };
+    };
+    /** personagem novo da origem, no nível 1, com o kit nas mãos */
+    const nasce = async (cls: string) => {
+      setClass(p, cls);
+      const d = getData(p);
+      Object.assign(d, { learned: undefined, equip: undefined, maestria: undefined, abilSel: undefined, originKit: true });
+      eq.setEquipment(EquipmentSlot.Mainhand, undefined);
+      eq.setEquipment(EquipmentSlot.Offhand, undefined);
+      for (const it of originKit(cls)) {
+        if (CATALYSTS[it.typeId]) eq.setEquipment(EquipmentSlot.Mainhand, it);
+        else if (it.typeId.startsWith("fendas:artefato_")) eq.setEquipment(EquipmentSlot.Offhand, it);
+      }
+      migrate(p);
+      await wait(5);
+      return d;
+    };
+
+    try {
+      // ---- as cinco origens ----
+      for (const cls of ORIGENS) {
+        await limpa();
+        const d = await nasce(cls);
+        const kit = eq.getEquipment(EquipmentSlot.Mainhand)?.typeId ?? "";
+        check(`${cls}: começa sabendo e com o Véu memorizado`, !!d.learned?.includes(VEU.id) && !!d.equip?.includes(VEU.id), `${d.learned} / ${d.equip}`);
+        check(`${cls}: o kit (${kit}) lista o Véu`, abilitiesFor(p).some((a) => a.id === VEU.id), abilitiesFor(p).map((a) => a.id).join());
+        check(`${cls}: sem atributo que falte`, !canUse(p, VEU.id).why, canUse(p, VEU.id).why);
+        const gasto = await lanca(VEU.id);
+        check(`${cls}: lança com o próprio kit e paga a mana`, veuDe(p)?.restam === 1 && gasto > VEU.mana * 0.5, `restam ${veuDe(p)?.restam}, mana ${gasto.toFixed(1)}`);
+        check(`${cls}: a recarga só conta depois do véu`, (getRT(p).cd.get(VEU.id) ?? 0) - now() > VEU.dura, `${(getRT(p).cd.get(VEU.id) ?? 0) - now()}`);
+        check(`${cls}: não abre reflexo`, !reflexoTeste.abertas.has(p.id));
+
+        if (cls === "bardo") {
+          // o violino toca pelo clique e lança pelo botão de usar: um não pode atrapalhar o outro
+          bardoTeste.compasso.clear();
+          getRT(p).livreEm = 0;
+          tocar(p, false);
+          await wait(6);
+          check("bardo: toca o acorde com o véu de pé", !!bardoTeste.compasso.get(p.id) && !!veuDe(p));
+          veuTeste.limpa();
+          getRT(p).cd.clear();
+          d.abilSel = { ...(d.abilSel ?? {}), instrumento: VEU.id };
+          castSelected(p);
+          const antes = bardoTeste.compasso.get(p.id)?.t;
+          await wait(1);
+          tocar(p, false);
+          check("bardo: clique durante a conjuração não toca nem a desfaz", estaConjurando(p) && bardoTeste.compasso.get(p.id)?.t === antes);
+          await wait(8);
+          check("bardo: o véu sai depois do clique ignorado", !!veuDe(p));
+        }
+      }
+
+      await limpa();
+      await nasce("paladino");
+      check("paladino: não começa com o Véu", !getData(p).learned!.includes(VEU.id), `${getData(p).learned}`);
+
+      // ---- golpes por maestria, limite e teto ----
+      await nasce("mago");
+      const d = getData(p);
+      d.bonus.men = 40;
+      for (let n = 1; n <= MAX_NIVEL; n++) {
+        await limpa();
+        const e = await T.alvo(0, 6);
+        defineNivel(p, VEU.id, n);
+        const semNada = await golpe(e, 12);
+        await lanca(VEU.id);
+        check(`maestria ${n}: começa com ${golpesDoVeu(n)}`, veuDe(p)?.restam === golpesDoVeu(n), `${veuDe(p)?.restam}`);
+        // golpe fraco também gasta um
+        let segurados = 0;
+        while (veuDe(p) && segurados < 6) {
+          const perdeu = await golpe(e, 1);
+          if (perdeu > 0.01) break;
+          segurados++;
+        }
+        const depois = await golpe(e, 1);
+        check(`maestria ${n}: quebra em ${golpesDoVeu(n)} golpe(s)`, segurados === golpesDoVeu(n) && !veuDe(p) && depois > 0, `segurou ${segurados}, depois ${depois}`);
+        check(`maestria ${n}: depois de quebrar a recarga é curta`, (getRT(p).cd.get(VEU.id) ?? 0) - now() <= VEU.cd, `${(getRT(p).cd.get(VEU.id) ?? 0) - now()}`);
+        check(`maestria ${n}: o texto diz os golpes`, textoDaMagia(VEU.id, n).includes(`segura ${golpesDoVeu(n)} golpe`), textoDaMagia(VEU.id, n));
+
+        await lanca(VEU.id);
+        const primeiro = semNada - (await golpe(e, 12));
+        check(`maestria ${n}: cada golpe segura até ${VEU.limite}`, Math.abs(primeiro - VEU.limite) < 0.3, `sem ${semNada.toFixed(2)}, segurou ${primeiro.toFixed(2)}`);
+        veuTeste.limpa();
+      }
+
+      // o total segurado de verdade contra a Arcana de verdade, mesma maestria, mesmo catalisador e os dois caminhos
+      d.attr.int = 12;
+      for (const cat of ["fendas:cajado_aprendiz", "fendas:varinha_aprendiz"])
+        for (const via of ["a", "b"] as Via[]) {
+          await limpa();
+          const e = await T.alvo(0, 6);
+          mao(cat);
+          for (const id of [VEU.id, ARCANA]) {
+            d.learned = [...new Set([...d.learned!, id])];
+            defineNivel(p, id, MAX_NIVEL);
+            d.maestria![id].via = via;
+          }
+          await lanca(ARCANA);
+          const arcana = escudoDe(p)?.max ?? 0;
+          barreiraTeste.limpa();
+          const semNada = await golpe(e, 12);
+          await lanca(VEU.id);
+          const { soma, n } = await esvazia(e, semNada);
+          check(`teto ${cat.slice(7)} caminho ${via}: o Véu segura menos que a Arcana`, n === 3 && soma > 0 && soma < arcana, `véu ${soma.toFixed(2)} em ${n}, arcana ${arcana.toFixed(2)}`);
+        }
+
+      // a conta para todo catalisador que lança a Arcana, no INT mínimo dela (o pior caso)
+      const tabela: string[] = [];
+      let fura = "";
+      for (const c of Object.values(CATALYSTS).filter((c) => fits(c, "feitico")))
+        for (let n = 1; n <= MAX_NIVEL; n++)
+          for (const via of [undefined, "a", "b"] as (Via | undefined)[]) {
+            const arcana = SKILLS[ARCANA].base * potenciaDe(p, c) * efeitoDe(ARCANA, n, via).poder;
+            const veu = golpesDoVeu(n) * VEU.limite;
+            if (veu >= arcana) fura = `${c.id} m${n} ${via}: ${veu} >= ${arcana.toFixed(2)}`;
+            if (!via) tabela.push(`${c.id.slice(7)} m${n}: véu ${veu} / arcana ${arcana.toFixed(1)}`);
+          }
+      log("[simveu] tabela", tabela.join(" | "));
+      check("teto: abaixo da Arcana em todo catalisador, nível e caminho", !fura, fura);
+
+      // ---- sobrecarga não aumenta o véu ----
+      await limpa();
+      await nasce("feiticeiro");
+      {
+        const e = await T.alvo(0, 6);
+        const semNada = await golpe(e, 12);
+        getRT(p).overcharge = 5;
+        getRT(p).overchargeDecay = now() + 400;
+        await lanca(VEU.id);
+        p.extinguishFire(true); // a descarga da sobrecarga queima: o fogo atrapalharia a conta
+        const { soma } = await esvazia(e, semNada);
+        check("sobrecarga: o véu segura o mesmo", Math.abs(soma - VEU.limite) < 0.3, soma.toFixed(2));
+      }
+
+      // ---- golpes em sequência do mesmo ataque ----
+      await nasce("mago");
+      getData(p).bonus.men = 40;
+      defineNivel(p, VEU.id, 3);
+      await limpa();
+      {
+        const e = await T.alvo(0, 6), outro = await T.alvo(2, 6);
+        await lanca(VEU.id);
+        await wait(14);
+        T.cura();
+        await wait(3);
+        let h = T.vida(p);
+        dealDamage(p, 3, e, "entityAttack");
+        await wait(3);
+        dealDamage(p, 3, e, "entityAttack");
+        await wait(2);
+        check("mesmo ataque: gasta um só", veuDe(p)?.restam === 1, `${veuDe(p)?.restam}`);
+        check("mesmo ataque: os dois juntos não passam do limite", Math.abs(h - T.vida(p) - (6 - VEU.limite)) < 0.3, `perdeu ${(h - T.vida(p)).toFixed(2)}`);
+        h = T.vida(p);
+        dealDamage(p, 3, outro, "entityAttack");
+        await wait(2);
+        check("outro atacante gasta outro golpe", !veuDe(p) && h - T.vida(p) < 0.01, `${veuDe(p)?.restam} ${(h - T.vida(p)).toFixed(2)}`);
+      }
+
+      // ---- dano contínuo, vazio e /kill ----
+      await limpa();
+      {
+        const e = await T.alvo(0, 6);
+        await lanca(VEU.id);
+        const cheio = veuDe(p)?.restam;
+        for (const causa of [EntityDamageCause.fireTick, EntityDamageCause.starve, EntityDamageCause.wither, EntityDamageCause.drowning, EntityDamageCause.magic, EntityDamageCause.void]) {
+          const perdeu = await golpe(e, 2, causa);
+          check(`${causa}: passa direto e não gasta o véu`, perdeu > 0 && veuDe(p)?.restam === cheio, `perdeu ${perdeu}, restam ${veuDe(p)?.restam}`);
+        }
+        T.cura();
+        const antes = T.vida(p);
+        p.addEffect("fatal_poison", 60, { amplifier: 1 });
+        await wait(50);
+        p.removeEffect("fatal_poison");
+        check("veneno: fere e não gasta o véu", T.vida(p) < antes && veuDe(p)?.restam === cheio, `${antes} -> ${T.vida(p)}, restam ${veuDe(p)?.restam}`);
+      }
+
+      // ---- não desfaz a conjuração ----
+      await limpa();
+      {
+        const e = await T.alvo(0, 6);
+        await lanca(VEU.id);
+        const d2 = getData(p);
+        d2.attr.int = 40;
+        d2.learned = [...new Set([...d2.learned!, "meteoro"])];
+        d2.equip = [VEU.id, "meteoro"];
+        d2.abilSel = { ...(d2.abilSel ?? {}), [handSet(p)!.set]: "meteoro" };
+        await wait(14);
+        Object.assign(getRT(p), { mp: maxMp(d2) });
+        getRT(p).cd.delete("meteoro");
+        castSelected(p);
+        await wait(8);
+        const era = estaConjurando(p);
+        dealDamage(p, 3, e, "entityAttack");
+        await wait(3);
+        check("golpe segurado inteiro não desfaz a conjuração", era && estaConjurando(p), `${era} ${estaConjurando(p)}`);
+        cancela(p, "esquiva");
+      }
+
+      // ---- não se soma ----
+      await limpa();
+      {
+        const d2 = getData(p);
+        d2.attr.int = 20;
+        d2.learned = [...new Set([...d2.learned!, ARCANA, "bolha"])];
+        for (const outra of [ARCANA, "bolha"]) {
+          const de = () => (outra === ARCANA ? !!escudoDe(p) : !!bolhaDe(p));
+          await lanca(VEU.id);
+          await lanca(outra);
+          check(`${outra} toma o lugar do véu`, de() && !veuDe(p), `${de()} ${!!veuDe(p)}`);
+          await lanca(VEU.id);
+          check(`o véu toma o lugar de ${outra}`, !de() && !!veuDe(p), `${de()} ${!!veuDe(p)}`);
+        }
+        veuDe(p)!.ate = now() + 4;
+        await wait(12);
+        check("o véu some quando o tempo acaba", !veuDe(p));
+      }
+
+      // ---- personagem que já existia ----
+      for (const cls of ORIGENS) {
+        setClass(p, cls);
+        const d2 = getData(p);
+        d2.learned = ["orbe"];
+        d2.equip = ["orbe"];
+        migrate(p);
+        check(`${cls} antigo: aprende e memoriza`, d2.learned.includes(VEU.id) && d2.equip.includes(VEU.id) && d2.equip[0] === "orbe", `${d2.learned} / ${d2.equip}`);
+        d2.learned = ["orbe", "luz", "bosque"];
+        d2.equip = ["orbe", "luz", "bosque"];
+        d2.memStones = 0;
+        migrate(p);
+        migrate(p);
+        check(`${cls} antigo sem vaga: só aprende, uma vez`, d2.learned.filter((x) => x === VEU.id).length === 1 && d2.equip.join() === "orbe,luz,bosque", `${d2.learned} / ${d2.equip}`);
+      }
+
+      // ---- loja e ficha ----
+      check("Mercador: o Véu é barato", linhaDaLoja(`skill:${VEU.id}`)?.preco === VEU.preco, `${linhaDaLoja(`skill:${VEU.id}`)?.preco}`);
+      getData(p).maestria = undefined;
+      const texto = ficha(p, `skill:${VEU.id}`);
+      check("ficha: mostra os golpes de agora e do próximo", texto.includes("segura 1 golpe") && texto.includes("segura 2 golpes"), JSON.stringify(texto));
+    } finally {
+      barreiraTeste.limpa();
+      veuTeste.limpa();
+      log("[simveu] fim dos casos em", world.getDimension("overworld").id, C.x);
+    }
+  });
+}
+
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (ev.id === "fendas:simveu") void run().catch((e) => log("ERRO [simveu]", String(e), (e as Error).stack ?? ""));
+});

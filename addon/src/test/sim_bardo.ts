@@ -64,11 +64,11 @@ async function run() {
     d.equip = undefined;
     const kit = originKit("bardo").map((i) => i.typeId);
     check("kit: violino e poções", kit[0] === "fendas:violino_tempestade" && kit.length === 4, kit.join());
-    d.learned = [ORIGIN_SKILL.bardo, ORIGIN_EXTRA.bardo];
+    d.learned = [ORIGIN_SKILL.bardo, ORIGIN_EXTRA.bardo[0]];
     d.equip = [...d.learned];
     mao("fendas:violino_tempestade");
-    check("origem usa as duas canções do começo", !canUse(p, ORIGIN_SKILL.bardo).why && !canUse(p, ORIGIN_EXTRA.bardo).why, `${canUse(p, "estrondo").why} ${canUse(p, "marcha_trovao").why}`);
-    check("instrumento lista só canções", abilitiesFor(p).map((a) => a.id).join() === "estrondo,marcha_trovao", abilitiesFor(p).map((a) => a.id).join());
+    check("origem usa as duas canções do começo", !canUse(p, ORIGIN_SKILL.bardo).why && !canUse(p, ORIGIN_EXTRA.bardo[0]).why, `${canUse(p, "estrondo").why} ${canUse(p, "marcha_trovao").why}`);
+    check("instrumento lista só canções", abilitiesFor(p).map((a) => a.id).join() === "estrondo,marcha_trovao,veu_aprendiz", abilitiesFor(p).map((a) => a.id).join());
     const cat = CATALYSTS["fendas:violino_tempestade"];
     const cheio = potenciaDe(p, cat);
     d.cls = "guerreiro";

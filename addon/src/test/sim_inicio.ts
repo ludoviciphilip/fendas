@@ -124,8 +124,8 @@ async function run() {
     d.learned = ["maldicao"];
     d.equip = ["maldicao"];
     migrate(p);
-    check("Bruxo antigo recebe a segunda magia, uma vez só", (migrate(p), d.learned.join() === "maldicao,fogo_fatuo" && d.equip.join() === "maldicao,fogo_fatuo"), `${d.learned} / ${d.equip}`);
-    check("a origem consegue usar as duas", !canUse(p, "maldicao").why && !canUse(p, ORIGIN_EXTRA.bruxo).why, `${canUse(p, "maldicao").why} ${canUse(p, "fogo_fatuo").why}`);
+    check("Bruxo antigo recebe a segunda magia, uma vez só", (migrate(p), d.learned.join() === "maldicao,fogo_fatuo,veu_aprendiz" && d.equip.join() === "maldicao,fogo_fatuo,veu_aprendiz"), `${d.learned} / ${d.equip}`);
+    check("a origem consegue usar as duas", !canUse(p, "maldicao").why && !canUse(p, ORIGIN_EXTRA.bruxo[0]).why, `${canUse(p, "maldicao").why} ${canUse(p, "fogo_fatuo").why}`);
 
     // ---- penas ----
     const MUNDO = ["bandido_raso", "bandido_arqueiro", "cultista_iniciado", "fanatico_adaga", "alcateia_sombra", "verme_dunas", "urso_musgo", "aranha_mata", "capitao_bandido", "cleriga_corrompida", "guardiao_gelo", "devorador_selva", "rei_sitiado"];
