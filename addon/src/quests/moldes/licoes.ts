@@ -80,12 +80,6 @@ aula("mao_mana", ["patio", "sala"], "Os três pesos", "Se suas mãos tocarem, n�
   ] }));
 aula("meteoro", ["salao", "observatorio", "patio"], "A prova final", "Três levas. Uma pedra para cada. Paciência é a matéria.", "Aprovado. Cuide de onde ela cai.",
   duelo({ modo: "juntar", texto: "Cada leva só cai inteira: acerte o meteoro quando os ecos se juntarem.", levas: [2, 3, 3], raio: 4, ciclo: 200, junto: 60 }));
-aula("tempo_lento", ["observatorio", "patio"], "Entre as batidas", "O relógio não dá espaço. Faça o espaço.", "Há muito tempo entre um tique e outro.",
-  ritmo({ modo: "entre", texto: "Engrosse o tempo e golpeie o pêndulo no silêncio entre as batidas.", vezes: 5, depressa: 8, devagar: 50, dura: 200 }));
-aula("retroceder", ["observatorio", "patio"], "Três erros", "Desfaça como quem anda para trás: o fim primeiro.", "Nada quebrado. Desta vez.",
-  decifrar({ modo: "vasos", texto: "Conserte do último ao primeiro: toque o vaso, afaste-se e retroceda até ele.", canto: 240, longe: 4, pecas: [{ d: 7, w: -4 }, { d: 9, w: 0 }, { d: 7, w: 4 }] }));
-aula("apressar", ["galeria", "observatorio", "patio"], "As portas com pressa", "Elas abrem quando você corre por dentro. Não pare.", "Passou antes de elas pensarem.",
-  travessiaNoAr({ modo: "portas", texto: "Apresse-se e atravesse as três grades antes que se fechem.", portas: [{ d: 4, w: -2 }, { d: 8, w: 2 }, { d: 12, w: -2 }], tempo: 45, intervalo: 30 }));
 
 aula("nuvem_estimacao", ["nuvem"], "A nuvem emburrada", "Choveu dentro da biblioteca e só num aluno. Ache a culpada e faça amizade. Sem correr!", "Ela é sua. Guarde os livros num lugar alto.",
   nuvemFujona(), false);

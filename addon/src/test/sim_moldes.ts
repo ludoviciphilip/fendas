@@ -485,7 +485,7 @@ export async function roda(nome: string, dx: number, ids: string[], R: Roteiro =
 }
 
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
-  if (ev.id === "fendas:simmoldes1") void roda("moldes1", 18200, ["jato_dagua", "labareda", "lanca_solar", "mao_mana", "espelho_luz", "lanca_gelo", "meteoro", "julgamento", "explosao_arcana", "muralha_chamas", "bencao_forca", "bencao_amparo", "raio_saltador", "retroceder"]);
+  if (ev.id === "fendas:simmoldes1") void roda("moldes1", 18200, ["jato_dagua", "labareda", "lanca_solar", "mao_mana", "espelho_luz", "lanca_gelo", "meteoro", "julgamento", "explosao_arcana", "muralha_chamas", "bencao_forca", "bencao_amparo", "raio_saltador"]);
   if (ev.id === "fendas:simmoldes2") void roda("moldes2", 18800, ["teleporte", "flores_aco", "martelo_juizo", "combo_cem_maos", "punho_fe"]);
-  if (ev.id === "fendas:simmoldes3") void roda("moldes3", 19400, ["hino_guerra", "juramento_luz", "tempo_lento", "canto_abrigo", "flutuar", "ponte_mana", "apressar"]);
+  if (ev.id === "fendas:simmoldes3") void roda("moldes3", 19400, ["hino_guerra", "juramento_luz", "canto_abrigo", "flutuar", "ponte_mana"]);
 });

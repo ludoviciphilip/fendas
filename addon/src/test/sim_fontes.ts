@@ -80,6 +80,8 @@ export function simFontes() {
 
     check("o chefe que muda de elemento entrega as três que o esperavam", porDestino("chefe_experimento").length === 3 && fontes.every((id) => FONTE[id].destinoFinal !== "experimento"), `${porDestino("chefe_experimento").length}`);
 
+    check("o Reitor entrega as três que o esperavam", porDestino("chefe_reitor").length === 3, `${porDestino("chefe_reitor").length}`);
+
     // o que é de um chefe só sai dele: nem missão, nem sorteio, nem mago, nem origem
     const fixas = [...Object.values(PREMIO_MAGO).map((m) => m.habilidade), ...Object.values(ORIGIN_SKILL), ...Object.values(ORIGIN_EXTRA).flat(), "meteoro"];
     const vaza = skills.filter((id) => chefe(id) && (MISSOES.has(id) || FONTE[id].molde !== "nenhum" || FONTE[id].sorteio || !!FONTE[id].destinoFinal || fixas.includes(id)));

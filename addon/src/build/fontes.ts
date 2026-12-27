@@ -8,9 +8,9 @@ import { SKILLS } from "./memory";
 /** a chave única: desligada, lojas, aulas e baús seguem a regra antiga. Só os testes a mudam em execução */
 export const CONQUISTA = { ligada: true };
 
-export type Destino = "mercador" | "academia" | "abadia" | "casa_torta" | "casa_toco" | "palafita" | "coven" | "vila_shadar" | "vila_feerico" | "vila_ventano" | "guarda" | "acampamento" | "forte" | "castelo" | "masmorra" | "chefe_guardiao_gelo" | "chefe_devorador_selva" | "chefe_verme_dunas" | "chefe_cleriga_corrompida" | "chefe_rei_sitiado" | "chefe_capitao_bandido" | "chefe_zefira" | "chefe_tres_irmas" | "chefe_experimento" | "prova_final" | "ala_ruinas" | "observatorio" | "torre" | "alquimista" | "circulo_druida";
+export type Destino = "mercador" | "academia" | "abadia" | "casa_torta" | "casa_toco" | "palafita" | "coven" | "vila_shadar" | "vila_feerico" | "vila_ventano" | "guarda" | "acampamento" | "forte" | "castelo" | "masmorra" | "chefe_guardiao_gelo" | "chefe_devorador_selva" | "chefe_verme_dunas" | "chefe_cleriga_corrompida" | "chefe_rei_sitiado" | "chefe_capitao_bandido" | "chefe_zefira" | "chefe_tres_irmas" | "chefe_experimento" | "chefe_reitor" | "prova_final" | "ala_ruinas" | "observatorio" | "torre" | "alquimista" | "circulo_druida";
 /** o lugar planejado, quando o de hoje é provisório */
-export type DestinoFinal = Destino | "reitor" | "experimento";
+export type DestinoFinal = Destino | "experimento";
 export type MoldeId = "travessia" | "seguir" | "imitar" | "achar" | "guardar" | "mudar" | "duelo" | "ritmo" | "colher" | "decifrar" | "resistir" | "preco" | "nenhum";
 export type Tema = "cripta_neve" | "templo_selva" | "cripta_afundada" | "mina_deserto";
 
@@ -61,7 +61,7 @@ export const LUGARES: Record<DestinoFinal, { nome: string; pista: string }> = {
   chefe_tres_irmas: { nome: "Chefe: Três Irmãs", pista: "As pedras são três. Alguém ainda falta." },
   alquimista: { nome: "Casa alquímica (Silvério)", pista: "Fumaça colorida numa chaminé: tem gente misturando o que não devia." },
   circulo_druida: { nome: "Círculo druida (Aroeira)", pista: "Há uma árvore que vive as quatro estações ao mesmo tempo." },
-  reitor: { nome: "Reitor", pista: "O relógio do observatório anda para trás uma hora por noite." },
+  chefe_reitor: { nome: "Chefe: Reitor", pista: "O relógio do observatório anda para trás uma hora por noite." },
   experimento: { nome: "Experimento", pista: "Um frasco quebrado que muda de cor. O resto do tanque não está aqui." },
   chefe_experimento: { nome: "Chefe: Experimento", pista: "Um frasco quebrado que muda de cor. O resto do tanque não está aqui." },
 };
@@ -210,9 +210,9 @@ export const FONTE: Record<string, Fonte> = {
   marca_destino: { destino: "masmorra", molde: "nenhum", tarefa: "Abrir o baú do salão depois do chefe: Templo da Selva.", pista: "O mural do templo marca um só.", sorteio: true, tema: "templo_selva" },
   punho_fe: { destino: "abadia", molde: "imitar", tarefa: "Repetir as três posições do Mestre.", pista: "O Mestre reza de punhos fechados.", sorteio: true },
   combo_cem_maos: { destino: "abadia", molde: "imitar", tarefa: "Copiar o golpe do Mestre da Abadia.", pista: "O sino toca baixo onde a água subiu. Quem vigia lá ainda ensina.", sorteio: true },
-  tempo_lento: { destino: "observatorio", molde: "ritmo", tarefa: "Agir entre as batidas do relógio.", pista: "O pêndulo atrasa quando você olha.", sorteio: false, surpresa: true, provisorio: true, destinoFinal: "reitor" },
-  retroceder: { destino: "observatorio", molde: "decifrar", tarefa: "Desfazer três erros na ordem certa.", pista: "Há um vaso que se quebra toda noite.", sorteio: true, surpresa: true, provisorio: true, destinoFinal: "reitor" },
-  apressar: { destino: "observatorio", molde: "travessia", tarefa: "Atravessar as portas antes que fechem.", pista: "As portas do corredor têm pressa.", sorteio: false, surpresa: true, provisorio: true, destinoFinal: "reitor" },
+  tempo_lento: { destino: "chefe_reitor", molde: "nenhum", tarefa: "Vencer o Reitor.", pista: "O pêndulo atrasa quando você olha.", sorteio: false, surpresa: true },
+  retroceder: { destino: "chefe_reitor", molde: "nenhum", tarefa: "Vencer o Reitor.", pista: "Há um vaso que se quebra toda noite.", sorteio: false, surpresa: true },
+  apressar: { destino: "chefe_reitor", molde: "nenhum", tarefa: "Vencer o Reitor.", pista: "As portas do corredor têm pressa.", sorteio: false, surpresa: true },
   raizes_vivas: { destino: "circulo_druida", molde: "guardar", tarefa: "Proteger a muda na clareira do círculo, prendendo quem a ataca.", pista: "A muda nova não tem casca.", sorteio: true },
   dom_vida: { destino: "circulo_druida", molde: "guardar", tarefa: "Curar o bicho ferido na clareira e levá-lo ao círculo.", pista: "Alguma coisa chora perto da raiz.", sorteio: true, surpresa: true },
   florescer: { destino: "chefe_devorador_selva", molde: "nenhum", tarefa: "Vencer o Devorador da Selva pela primeira vez.", pista: "O templo da selva mastiga.", sorteio: false, surpresa: true },
