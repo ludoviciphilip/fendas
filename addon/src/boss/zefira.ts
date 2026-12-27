@@ -1,8 +1,10 @@
 import { flash } from "../core/light";
 import { SKILLS, makeAsh } from "../build/memory";
 import { ABILITIES } from "../classes/abilities";
-function randomAsh() {
-  const arts = Object.keys(SKILLS).filter((k) => SKILLS[k].art);
+import { CONQUISTA } from "../build/fontes";
+import { cinzasPara, premioDoChefe } from "../magia/supremas";
+function randomAsh(p: Player) {
+  const arts = CONQUISTA.ligada ? cinzasPara(p) : Object.keys(SKILLS).filter((k) => SKILLS[k].art);
   const id = arts[Math.floor(Math.random() * arts.length)];
   return makeAsh(id, ABILITIES.get(id)?.name ?? id);
 }
@@ -469,7 +471,10 @@ function onDeath(dead: Entity) {
   const legs: Legendary[] = ["lamina", "arco", "cajado", "asa"];
   for (const p of players) {
     addXp(p, 1500, "Zéfira");
-    rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), new ItemStack("fendas:pedra_memoria", 1), randomAsh(), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
+    rewardItems(p, [new ItemStack("fendas:pena_celeste", 40), new ItemStack("fendas:coracao_tempestade", 1), new ItemStack("fendas:pedra_memoria", 1), randomAsh(p), makeLegendary(legs[Math.floor(Math.random() * legs.length)]), makeKey(3)]);
+    const ganhou = CONQUISTA.ligada ? premioDoChefe(p, "zefira") : undefined;
+    // o título da vitória cobre o da conquista na hora; o nome volta quando ele sai
+    if (ganhou) system.runTimeout(() => p.isValid && showTitle(p, SKILLS[ganhou].art ? "§6Cinza de Guerra" : "§bHabilidade conquistada", { subtitle: `§f${ABILITIES.get(ganhou)?.name ?? ganhou}`, fadeInDuration: 8, stayDuration: 50, fadeOutDuration: 12 }), 115);
     try {
       showTitle(p, "§6Tempestade Domada", { subtitle: first ? "§eA Era II começou: nível máximo 35" : "§7Zéfira voltará", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
     } catch {}

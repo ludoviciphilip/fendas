@@ -3,8 +3,10 @@
 // Acampamento de Bandidos. Desenhadas a partir dos concepts em art/vilas/<nome>.py; aqui fica só o jogo:
 // saque, guardas, chefe e descoberta, nos pontos de art/vilas/<nome>_marcos.json (MARCOS).
 // Reaproveita a infra de sala-de-chefe/descoberta de world/dungeons.ts.
-import { Dimension, ItemStack, Vector3, system } from "@minecraft/server";
-import { hashStr, log, rng } from "../core/util";
+import { Dimension, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
+import { hashStr, isOverworld, log, rng } from "../core/util";
+import { CONQUISTA, type Destino } from "../build/fontes";
+import { listaDoLugar, preferidas, premioDoBau } from "../magia/supremas";
 import { registerStructureType, structureSites } from "./placement";
 import { spawnMob } from "../realm/mobs";
 import { ABILITIES } from "../classes/abilities";
@@ -38,9 +40,14 @@ interface Estrutura {
 const item = (id: string, n: number) => new ItemStack(id, n);
 const bandido = (r: R, _i: number, alto: boolean) => (alto || r.chance(0.3) ? "bandido_arqueiro" : "bandido_raso");
 
-/** `comExclusivas`: só o baú da ala em ruínas da Academia. Supremas nunca saem */
-export function pergaminhos(r: R, n: number, comExclusivas = false): ItemStack[] {
-  const ids = Object.keys(SKILLS).filter((id) => (SKILLS[id].school === "feitico" || SKILLS[id].school === "encantamento") && saiEmPergaminho(id, comExclusivas));
+/** `comExclusivas`: só o baú da ala em ruínas da Academia. Supremas nunca saem.
+ *  `p`: dono de um baú pessoal; com a chave ligada, vem primeiro o que ele ainda não tem */
+export function pergaminhos(r: R, n: number, comExclusivas = false, p?: Player): ItemStack[] {
+  let ids = Object.keys(SKILLS).filter((id) => (SKILLS[id].school === "feitico" || SKILLS[id].school === "encantamento") && saiEmPergaminho(id, comExclusivas));
+  if (CONQUISTA.ligada && p) {
+    const novas = preferidas(p, ids);
+    if (novas.length >= n) ids = novas;
+  }
   const out = new Set<string>();
   while (out.size < Math.min(n, ids.length)) out.add(r.pick(ids));
   return [...out].map((id) => makeScroll(id, ABILITIES.get(id)?.name ?? id));
@@ -136,6 +143,53 @@ export function estruturasProntas(): { raceId: string; center: Vector3 }[] {
     locais = { t: system.currentTick, v: structureSites({ includeForce: true }).filter((q) => q.status === "done" && q.center && (q.type in ESTRUTURAS || q.type === "academia_magia" || q.type === "abadia_alagada" || q.type === "coven" || q.type.startsWith("dungeon_"))).map((q) => ({ raceId: ESTRUTURAS[q.type]?.arte ?? (q.type === "academia_magia" ? "academia" : q.type === "abadia_alagada" ? "abadia" : q.type === "coven" ? "coven" : q.type.slice("dungeon_".length)), center: q.center! })) };
   return locais.v;
 }
+
+// ---------------- prêmio certo no baú (só com a chave ligada) ----------------
+/** o saque comum continua de quem pegar; além dele, o 1º baú de cada lugar entrega a cada pessoa a sua habilidade */
+const DESTINO_DO_BAU: Record<string, Destino> = { acampamento_bandidos: "acampamento", forte_bandidos: "forte", castelo_ruinas: "castelo", torre_mago: "torre" };
+export interface BauDePremio {
+  pos: Vector3;
+  destino: Destino;
+  /** marca curta do lugar, a mesma depois de reiniciar */
+  lugar: string;
+}
+let baus: { t: number; v: BauDePremio[] } = { t: -9999, v: [] };
+export function bausDePremio(agora = false): BauDePremio[] {
+  if (agora || system.currentTick - baus.t > 100)
+    baus = {
+      t: system.currentTick,
+      v: structureSites({ includeForce: true })
+        .filter((q) => q.status === "done" && q.center && DESTINO_DO_BAU[q.type])
+        .flatMap((q) => {
+          const lugar = "b" + hashStr(`${q.type}:${Math.round(q.center!.x)},${Math.round(q.center!.z)}`).toString(36);
+          return MARCOS[ESTRUTURAS[q.type].arte].chests.map((m) => ({ pos: marcoPos(q.center!, m), destino: DESTINO_DO_BAU[q.type], lugar }));
+        }),
+    };
+  return baus.v;
+}
+/** vale com o baú já vazio: o prêmio não está dentro dele */
+export const abreBauDePremio = (p: Player, b: BauDePremio) => premioDoBau(p, b.lugar, listaDoLugar(b.destino));
+
+const bauEm = (b: { typeId: string; location: Vector3; dimension: Dimension }) =>
+  CONQUISTA.ligada && b.typeId === "minecraft:chest" && isOverworld(b.dimension) ? bausDePremio().find((q) => q.pos.x === b.location.x && q.pos.y === b.location.y && q.pos.z === b.location.z) : undefined;
+// sem cancelar: o baú abre como sempre
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  if (!ev.isFirstEvent) return;
+  const q = bauEm(ev.block);
+  if (!q) return;
+  const p = ev.player;
+  system.run(() => void (p.isValid && abreBauDePremio(p, q)));
+});
+// o baú do prêmio não se quebra, para ninguém ficar sem o seu
+world.beforeEvents.playerBreakBlock.subscribe((ev) => {
+  if (bauEm(ev.block)) ev.cancel = true;
+});
+world.beforeEvents.explosion.subscribe((ev) => {
+  if (!CONQUISTA.ligada) return;
+  const todos = ev.getImpactedBlocks();
+  const fica = todos.filter((b) => !bauEm(b));
+  if (fica.length !== todos.length) ev.setImpactedBlocks(fica);
+});
 
 for (const [id, E] of Object.entries(ESTRUTURAS)) {
   const L = VILA_LAYOUTS[E.arte];

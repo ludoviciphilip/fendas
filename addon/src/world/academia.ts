@@ -320,7 +320,7 @@ export const ATENDE: Record<string, (p: Player, s: Sitio, nome: string) => void>
 /** o que a zona pacífica apaga: inimigo do mod ou monstro do jogo; guardas, companheiros e testes ficam */
 function intruso(e: Entity): boolean {
   if (e.typeId === "minecraft:player" || e.typeId === "fendas:npc") return false;
-  if ([TAG_GUARDA, TAG_ALVO, TAG_PROVA, MARCA, "fendas_teste", "fendas_nomeado"].some((t) => e.hasTag(t))) return false;
+  if ([TAG_GUARDA, TAG_ALVO, TAG_PROVA, MARCA, "fendas_missao", "fendas_teste", "fendas_nomeado"].some((t) => e.hasTag(t))) return false;
   return e.hasTag("fendas_mob") || (e.typeId.startsWith("minecraft:") && e.matches({ families: ["monster"] }));
 }
 

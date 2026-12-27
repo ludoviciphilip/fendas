@@ -53,6 +53,8 @@ import { awaitJob, withArea } from "../realm/arquipelago";
 import { CHAINS } from "../quests/chains";
 import "../quests/side_quests"; // registra as missões das vilas
 import { falaNaVila, mestreDaVila, papelDe, saudacao } from "../quests/vila_conversa";
+import { CONQUISTA } from "../build/fontes";
+import { licoesDoMestre } from "./vila_ensino";
 
 // ---------------- prédios pluggáveis ----------------
 export interface BuildingDef {
@@ -1833,6 +1835,8 @@ export async function raceShopMenu(p: Player, raceId: string, foco?: number): Pr
 
 /** magias: nunca as supremas nem as exclusivas da Academia; o resto da escola do povo, básicas inclusive */
 export function sellableSkills(raceId: string) {
+  // conquistar em vez de comprar: o Mestre ensina (world/vila_ensino.ts)
+  if (CONQUISTA.ligada) return [];
   const school = RACE_SCHOOL[raceId];
   return Object.entries(SKILLS)
     .filter(([id, m]) => m.school === school && !m.art && saiEmPergaminho(id))
@@ -1886,7 +1890,7 @@ function handleInteract(p: Player, rec: VillageRecord, post: VillagePost) {
   else {
     const q = { tag: post.tag, name: post.name, role: post.role, raceId: rec.raceId, center: rec.center };
     if (post.role !== "mestre") void falaNaVila(p, q);
-    else mestreDaVila(p, q).then((loja) => (loja ? mestreMenu(p, rec.raceId) : undefined)).catch((e) => log("villages: form mestre falhou", String(e)));
+    else mestreDaVila(p, q).then((loja) => (!loja ? undefined : CONQUISTA.ligada ? licoesDoMestre(p, q) : mestreMenu(p, rec.raceId))).catch((e) => log("villages: form mestre falhou", String(e)));
   }
 }
 

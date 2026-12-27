@@ -10,6 +10,8 @@ import { getData, markDirty } from "../core/data";
 import { killHooks } from "../realm/mobs";
 import { clearForceSites, forceGenerateStructure, SPAWN_PROTECT_DIST } from "../world/placement";
 import { allVillages, RACE_SCHOOL, tryBuyMestreSkill, tryBuyRaceShopItem } from "../world/villages";
+import { sellableSkills } from "../world/villages";
+import { CONQUISTA } from "../build/fontes";
 import { chainState, startChain, tryCollectTurnIn, tryTalkAdvance } from "../quests/chains";
 import { RACE_BY_ID } from "../races/defs";
 import { SKILLS } from "../build/memory";
@@ -125,8 +127,14 @@ export async function runSimVila(): Promise<void> {
     const school = RACE_SCHOOL.herdeiro;
     const skillId = Object.keys(SKILLS).find((id) => SKILLS[id].school === school && !SKILLS[id].art);
     if (skillId) {
+      // os dois estados da chave: vende pergaminho, ou só ensina
+      const chave = CONQUISTA.ligada;
+      CONQUISTA.ligada = false;
       const boughtScroll = tryBuyMestreSkill(p, "herdeiro", skillId);
       check("mestre vende pergaminho da escola da raça", boughtScroll === "ok" && countItemLocal(p, "fendas:pergaminho") > beforeScroll, boughtScroll);
+      CONQUISTA.ligada = true;
+      check("chave ligada: o mestre não vende mais pergaminho", !sellableSkills("herdeiro").length && tryBuyMestreSkill(p, "herdeiro", skillId) !== "ok");
+      CONQUISTA.ligada = chave;
     }
 
     // ---------------- cadeia de missões de exemplo (programático) ----------------

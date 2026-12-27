@@ -28,6 +28,8 @@ export interface Estrela {
   sei?: () => string;
   /** abre um menu em vez de mostrar anotação */
   abre?: () => Promise<void>;
+  /** troca a primeira aba por uma seção, na mesma tela; o ícone da aba volta */
+  secao?: () => Aba;
   id?: string;
 }
 export interface Aba {
@@ -198,13 +200,14 @@ export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: nu
   const e = estrelas[sel];
   const texto = sei && e.sei ? e.sei() : e.texto;
   const pags = paginas(texto);
-  const cabeca = e.abre ? "" : `§7${a[aba].nome}§r\n`;
+  const menu = e.abre || e.secao;
+  const cabeca = menu ? "" : `§7${a[aba].nome}§r\n`;
   if ((foco > 5 && foco < 13 && !estrelas[foco - 6]) || (foco === 15 && (!PAGINAS || pags.length < 2))) foco = 6 + sel;
   const icone = (i: number): [string, string] => ["", `${T}dia_aba${i}${i === aba ? "b" : "a"}`];
   const b: [string, string?][] = [0, 1, 2, 3, 4, 5].map(icone);
   for (let i = 0; i < ESTRELAS; i++) {
     const q = estrelas[i];
-    b.push(q ? [(q.luz === "apagada" ? "§7" : "") + q.nome, `${T}dia_estrela_${i === sel && !q.abre ? "c" : q.luz === "apagada" ? "a" : q.luz === "nova" ? "d" : "b"}`] : ["-"]);
+    b.push(q ? [(q.luz === "apagada" ? "§7" : "") + q.nome, `${T}dia_estrela_${i === sel && !q.abre && !q.secao ? "c" : q.luz === "apagada" ? "a" : q.luz === "nova" ? "d" : "b"}`] : ["-"]);
   }
   b.push([e.sei ? (sei ? "Voltar à anotação" : "O que eu sei") : "-"], ["Fechar"], [PAGINAS && pags.length > 1 ? `Página ${(pag % pags.length) + 1} de ${pags.length}` : "-"]);
   for (let i = 0; i < ESTRELAS - 1; i++) {
@@ -213,7 +216,7 @@ export function monta(a: Aba[], aba: number, sel: number, sei: boolean, foco: nu
   }
   b.push(icone(6));
   b[foco] = [FOCO + "§r" + b[foco][0], b[foco][1]];
-  return { titulo: "fdia:" + e.figura + (e.abre ? a[aba].nome : e.luz === "apagada" ? "Uma estrela apagada" : e.nome), corpo: clareia(cabeca + (PAGINAS ? pags[pag % pags.length] : texto)), botoes: b.map(([t, i]) => [clareia(t), i]) };
+  return { titulo: "fdia:" + e.figura + (menu ? a[aba].nome : e.luz === "apagada" ? "Uma estrela apagada" : e.nome), corpo: clareia(cabeca + (PAGINAS ? pags[pag % pags.length] : texto)), botoes: b.map(([t, i]) => [clareia(t), i]) };
 }
 
 const onde = new Map<string, [aba: number, sel: number]>();
@@ -224,8 +227,9 @@ export async function diario(p: Player, eu: () => Aba): Promise<void> {
   let foco = 6 + sel;
   let sei = false;
   let pag = 0;
+  let secao: (() => Aba) | undefined;
   for (;;) {
-    const a = abas(p, eu());
+    const a = abas(p, secao ? secao() : eu());
     sel = Math.min(sel, a[aba].estrelas.length - 1);
     onde.set(pid, [aba, sel]);
     const t = monta(a, aba, sel, sei, foco, pag);
@@ -250,6 +254,7 @@ export async function diario(p: Player, eu: () => Aba): Promise<void> {
     pag = 0;
     if (s < 6 || s === 22) {
       aba = Math.min(s, 6);
+      secao = undefined;
       sel = 0;
       sei = false;
       foco = s;
@@ -264,6 +269,11 @@ export async function diario(p: Player, eu: () => Aba): Promise<void> {
       sei = false;
       onde.set(pid, [aba, sel]);
       if (e.abre) return e.abre();
+      if (e.secao) {
+        secao = e.secao;
+        sel = 0;
+        foco = 6;
+      }
     } else if (s === 13) {
       sei = !sei;
       foco = 13;

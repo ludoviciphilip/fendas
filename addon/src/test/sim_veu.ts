@@ -16,7 +16,7 @@ import { reflexoTeste } from "../magia/reflexo";
 import { veuDe, veuTeste } from "../magia/veu";
 import { VEU, golpesDoVeu, reservaDoVeu } from "../magia/veu_dados";
 import { ficha } from "../ui/ficha";
-import { linhaDaLoja } from "../ui/menu";
+import { SHOP_FICHA, linhaDaLoja, prateleiras } from "../ui/menu";
 import { palco, wait } from "./sim_poderes_shadar";
 
 const ORIGENS = ["mago", "feiticeiro", "bruxo", "druida", "bardo"];
@@ -345,6 +345,7 @@ async function run() {
 
       // ---- loja e ficha ----
       check("Mercador: o Véu é barato", linhaDaLoja(`skill:${VEU.id}`)?.preco === VEU.preco, `${linhaDaLoja(`skill:${VEU.id}`)?.preco}`);
+      check("Mercador enxuto (chave ligada) ainda vende o Véu", prateleiras(p).some((g) => g.linhas.some((i) => SHOP_FICHA[i] === `skill:${VEU.id}`)));
       getData(p).maestria = undefined;
       const texto = ficha(p, `skill:${VEU.id}`);
       check("ficha: mostra os golpes de agora e do próximo", texto.includes("segura 1 golpe") && texto.includes("segura 2 golpes"), JSON.stringify(texto));

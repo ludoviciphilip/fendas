@@ -3,6 +3,9 @@
 // terreno, cultistas de guarda (não voltam depois de mortos), baú por jogador e a noite de ritual (só visual e som).
 import { BlockPermutation, Dimension, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
+import { CONQUISTA, FONTE, porDestino } from "../build/fontes";
+import { escolhe } from "../magia/supremas";
+import { conquista } from "../quests/concede";
 import { fxFor, hashStr, isOverworld, log, msg, rng, zonasSemSpawn } from "../core/util";
 import { spawnMob } from "../realm/mobs";
 import { temConstrucao } from "./abadia";
@@ -131,18 +134,25 @@ function registrar(center: Vector3, siteId: string) {
 // ---------------- baú da pedra do fundo ----------------
 export const bauDe = (s: Sitio) => pontoNoMundo(s.center, COVEN.bau);
 const chaveBau = (s: Sitio) => `coven_bau_${s.key}`;
-export function saqueDoCoven(semente: string): ItemStack[] {
+export function saqueDoCoven(semente: string, p?: Player): ItemStack[] {
   const r = rng(hashStr(semente));
   const item = (id: string, n: number) => new ItemStack(id, n);
-  return [...pergaminhos(r, 2), item("minecraft:diamond", r.int(2, 4)), item("fendas:pena_celeste", r.int(12, 20)), item("minecraft:golden_apple", 1), item("fendas:pocao_cura_2", 1), item("minecraft:emerald", r.int(4, 8))];
+  return [...pergaminhos(r, 2, false, p), item("minecraft:diamond", r.int(2, 4)), item("fendas:pena_celeste", r.int(12, 20)), item("minecraft:golden_apple", 1), item("fendas:pocao_cura_2", 1), item("minecraft:emerald", r.int(4, 8))];
 }
 /** guardas de pé; mortos não voltam, então uma vez limpo o coven fica limpo */
 export const guardasDePe = (dim: Dimension, s: Sitio) =>
   dim.getEntities({ tags: [tagDe(s.key), TAG_GUARDA_COVEN] }).filter((e) => ((e.getComponent("minecraft:health") as { currentValue: number } | undefined)?.currentValue ?? 0) > 0).length;
+/** o prêmio certo do baú: o que o registro dá no coven sem pedir missão. Vale para quem já tinha levado o saque */
+function premioDoCoven(p: Player): boolean {
+  if (!CONQUISTA.ligada) return false;
+  const id = escolhe(p, porDestino("coven").filter((i) => FONTE[i].molde === "nenhum"));
+  return !!id && conquista(p, id);
+}
 /** cada jogador leva a sua parte uma vez, com o coven limpo; true se entregou */
 export function abreBau(p: Player, s: Sitio): boolean {
   const ja = worldGet<string[]>(chaveBau(s), []);
   if (ja.includes(p.id)) {
+    if (premioDoCoven(p)) return true;
     msg(p, "§7Não há mais nada seu aqui.");
     return false;
   }
@@ -154,12 +164,13 @@ export function abreBau(p: Player, s: Sitio): boolean {
   }
   const inv = p.getComponent("minecraft:inventory")?.container;
   if (!inv) return false;
-  for (const it of saqueDoCoven(`${s.key}:${p.id}`)) {
+  for (const it of saqueDoCoven(`${s.key}:${p.id}`, p)) {
     const sobra = inv.addItem(it);
     if (sobra) p.dimension.spawnItem(sobra, p.location);
   }
   worldSet(chaveBau(s), [...ja, p.id]);
   msg(p, "§6O baú guardava uma parte para você.");
+  premioDoCoven(p);
   p.playSound("random.chestopen");
   return true;
 }

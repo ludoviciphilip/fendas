@@ -92,9 +92,12 @@ async function run() {
         return !!inv && inv.emptySlotsCount < inv.size;
       });
       check(`${arte}: baú escondido com itens`, baus.length === M.chests.length);
-      const site = bossSiteNearXZ(c.x, c.z, 80);
-      check(`${arte}: chefe registrado`, site?.kind === T.miniboss, site?.kind);
+      const site = bossSiteNearXZ(c.x, c.z, 130); // o salão pode ficar a uns 85 blocos do centro em cada eixo
+      const longe = site ?? bossSiteNearXZ(c.x, c.z, 400);
+      check(`${arte}: chefe registrado`, site?.kind === T.miniboss, longe ? `${longe.kind} a ${Math.round(Math.hypot(longe.arena.x - c.x, longe.arena.z - c.z))} blocos (${longe.siteId})` : "nenhum por perto");
       if (!site) return;
+      // planta comprida demais para a área carregada pelo teste: o caminho a pé fica para outra planta
+      if (Math.max(Math.abs(site.arena.x - c.x), Math.abs(site.arena.z - c.z)) > 50) return log("AVISO [simmasmorras]", arte, "salão longe demais para medir o caminho nesta planta");
       const fl = (v: Vector3) => ({ x: Math.floor(v.x), y: Math.floor(v.y), z: Math.floor(v.z) });
       const land = marcoPos(c, M.landing!);
       const fora = marcoPos(c, { ...M.entrance, dz: M.entrance.dz - 2 });
