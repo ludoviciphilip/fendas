@@ -58,8 +58,13 @@ const CAMINHOS_CONSTELA: Record<Via, { nome: string; desc: string }> = {
   a: { nome: "Cadente", desc: "Ao fechar, as estrelas caem sobre os pontos do desenho." },
   b: { nome: "Firmamento", desc: "Companheiros dentro do desenho recuperam um pouco de mana." },
 };
+/** Livro Faminto (magia/livro.ts) */
+const CAMINHOS_LIVRO: Record<Via, { nome: string; desc: string }> = {
+  a: { nome: "Guloso", desc: "Mastiga depressa: morde mais vezes e engorda antes." },
+  b: { nome: "Bibliotecário", desc: "As páginas voltam para você, e cada acerto devolve um pouco de mana." },
+};
 /** magias cujos caminhos mudam o que elas fazem: o próprio módulo os lê */
-const PROPRIOS: Record<string, Record<Via, { nome: string; desc: string }>> = { sapo_brejo: CAMINHOS_SAPO, nuvem_estimacao: CAMINHOS_NUVEM, constelacao: CAMINHOS_CONSTELA };
+const PROPRIOS: Record<string, Record<Via, { nome: string; desc: string }>> = { sapo_brejo: CAMINHOS_SAPO, nuvem_estimacao: CAMINHOS_NUVEM, constelacao: CAMINHOS_CONSTELA, livro_faminto: CAMINHOS_LIVRO };
 export const caminhosDe = (id: string) => (id === VEU.id ? CAMINHOS_VEU : (PROPRIOS[id] ?? CAMINHOS[temForca(id) ? "forca" : "uso"]));
 
 export const pontosDe = (d: PlayerData, id: string) => d.maestria?.[id]?.xp ?? 0;
