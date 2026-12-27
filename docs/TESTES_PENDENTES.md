@@ -49,6 +49,18 @@ Antes: `scriptevent fendas:simlicoes1` a `simlicoes6` no mundo de teste, uma de 
 - [ ] No coven: a voz aparece depois de vencer os cultistas, some na noite de ritual e a lição em curso acaba com aviso.
 - [ ] Com outra pessoa: quem entra junto ganha junto. Morrer ou sair no meio não deixa nada para trás.
 
+## Nuvem fujona e estrelas soltas (0.15.38; `scriptevent fendas:simlicoes7` e `simensino` antes)
+Peça as duas lições ao Mestre da Academia. Para provar sem os requisitos: `/fendas:teste` > "Lições (conquistar)".
+
+- [ ] A nuvem: tem graça? Dá para entender o que cada parada quer só pelas falas? O quanto é irritante correr sem querer?
+- [ ] Com o controle no Switch 2: andar, andar devagar e correr se distinguem bem? Abaixar perto dela funciona?
+- [ ] Ela voa pelos corredores sem atravessar parede nem sumir, e a chuva dela se vê? A cara pálida aparece quando cansa?
+- [ ] O percurso na Academia de verdade: dá para seguir sem precisar abrir porta? Dura quanto?
+- [ ] As estrelas: dá para ver a ordem em que piscam, de dia e de noite, sob a cúpula? O som ajuda?
+- [ ] Mirar numa estrela com o controle é fácil? Cinco estrelas é demais?
+- [ ] O desenho fechando se vê? As estrelas cabem na sala sem atravessar a parede?
+- [ ] Com duas pessoas: as duas ganham. Morrer ou sair no meio: não sobra nuvem.
+
 ## Lições da Academia e da Abadia (`scriptevent fendas:simmoldes1`, `simmoldes2` e `simmoldes3` antes)
 
 Substituem as aulas pagas. Penas de aula que não foi terminada voltam para a mochila ao falar com o Mestre.
@@ -230,9 +242,7 @@ Antes, no mundo de teste: `scriptevent fendas:simcasas` e `scriptevent fendas:si
 
 ## 0.15.22: Academia, varinhas, estrada, câmera e mira
 - [ ] Academia: chegada, pontes, interiores, travamento ao aparecer, luz à noite.
-- [ ] Aula: comprar, lançar a magia, sair no meio e repetir sem pagar. Os dois em aula ao mesmo tempo.
 - [ ] Três livros na biblioteca, para cada jogador.
-- [ ] Prova final: 2, 3 e 3 inimigos, só magia. Difícil demais sozinho? Fácil demais?
 - [ ] Tempestade no baú da ala em ruínas, uma para cada um.
 - [ ] Poções no Mercador de Magia: preço bom?
 - [ ] Varinha em 1ª pessoa: ela se mexe? Rastro na cor certa? Barreira dá para perceber? Mão secundária?
@@ -813,7 +823,7 @@ Para ir: `/fendas:teste` > "Ir à Abadia mais próxima" (ou `/fendas:irpara abad
 - [ ] O lago: margem natural, sem parede de água, sem água escorrendo, sem bloco solto em volta.
 - [ ] À noite: rosácea clara, capela ciano, nave e ponte iluminadas; neblina baixa sem tapar demais.
 - [ ] Sino distante de tempos em tempos (volume e distância agradam?).
-- [ ] Mestre no claustro (arco à esquerda da nave): janela, aula de um milagre de proteção, do Dom da Vida e de um que fere; poções.
+- [ ] Mestre no claustro (arco à esquerda da nave): a lista de lições se lê bem; poções.
 - [ ] Capela: luta com água na cintura, guardas não saem nem renascem; baú no fundo dá a parte de cada um uma vez e não quebra.
 - [ ] No Switch 2: engasgo ao gerar a obra e ao chegar.
 

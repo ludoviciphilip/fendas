@@ -522,7 +522,7 @@ novo lançamento, erro, e uma varredura (ao carregar e a cada 5 s) depois de que
 ## Nuvem de Estimação (0.15.38)
 Aprovado: "uma nuvenzinha emburrada persegue um inimigo, chove nele e, já molhado, solta um raio. Se ele morrer, ela procura outro."
 
-- Feitiço, Inteligência 12, 30 de mana, recarga de 12 s, fica 14 s. **Onde se aprende: na Academia** (23 penas). Teste: `/fendas:magias ceu`.
+- Feitiço, Inteligência 12, 30 de mana, recarga de 12 s, fica 14 s. **Onde se aprende: na Academia**, na lição da nuvem fujona. Teste: `/fendas:magias ceu`.
 - Demora um instante a obedecer, voa devagar até o alvo (o travado primeiro, depois o monstro mais perto) e para em cima dele.
   Sozinha só escolhe monstro; o resto, só com a mira travada. Sem ninguém por 3 s, vai embora.
 - **Chuva:** fere de leve a cada segundo quem está embaixo, molha, deixa um pouco lento e apaga o fogo.
