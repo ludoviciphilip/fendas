@@ -6,6 +6,8 @@
  */
 import { CommandPermissionLevel, CustomCommandStatus, EquipmentSlot, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { learn, semRequisito } from "../build/memory";
+import { CATALYSTS, mainhand } from "../build/scaling";
+import { desistir, iniciar as iniciaMissao, missaoDe } from "../quests/etapas";
 import { magiasDe } from "../magia/onde_aprende";
 import { applyVigor, getRT, maxMp, maxSt, setClass } from "../combat/state";
 import { PlayerData, getData, markDirty, saveData } from "../core/data";
@@ -326,6 +328,30 @@ export function kitBardo(p: Player): boolean {
   return true;
 }
 
+/** a missão de exemplo do motor (travessia com a Trilha de Gelo), aqui mesmo; um segundo operador perto entra junto */
+export function testaTravessia(p: Player): boolean {
+  if (missaoDe(p)) return desistir(p);
+  if (!guardaPersonagem(p)) return false;
+  semRequisito.add(p.id);
+  const d = getData(p);
+  d.learned = d.learned?.filter((x) => x !== "trilha_gelo");
+  d.equip = d.equip?.filter((x) => x !== "trilha_gelo");
+  d.conquistas = d.conquistas?.filter((x) => x !== "trilha_gelo");
+  markDirty(p);
+  // o cajado entra na mão sem sumir com o que estava nela
+  if (!CATALYSTS[mainhand(p)?.typeId ?? ""]) {
+    const eq = p.getComponent("minecraft:equippable")!;
+    const tinha = eq.getEquipment(EquipmentSlot.Mainhand);
+    eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("fendas:cajado_aprendiz", 1));
+    const sobra = tinha && p.getComponent("minecraft:inventory")!.container.addItem(tinha);
+    if (sobra) p.dimension.spawnItem(sobra, p.location);
+  }
+  enche(p);
+  const nao = iniciaMissao(p, "trilha_gelo", { lugar: "teste:travessia", teste: true });
+  if (nao) msg(p, `§c${nao}`);
+  return !nao;
+}
+
 // ======================= janela =======================
 type Opcao = [string, () => unknown];
 async function escolhe(p: Player, titulo: string, corpo: string, opcoes: Opcao[]) {
@@ -433,6 +459,7 @@ export function menuTeste(p: Player) {
     ["Ir à casa de bruxa mais próxima", () => levaACasaDeBruxa(p)],
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
     [ritualFingido.ligado ? "Parar de fingir a noite de ritual" : "Fingir noite de ritual", () => fingeRitual(p)],
+    [missaoDe(p) ? "Desistir da missão" : "Missão de exemplo: travessia", () => testaTravessia(p)],
     ["Voltar para onde estava", () => voltar(p)],
   ]);
 }
