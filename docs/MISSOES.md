@@ -75,13 +75,17 @@ Tempos em passos do jogo (20 por segundo); `d` = à frente, `w` = à direita.
 
 ## Lições das casas, do coven, das vilas e dos guardas
 
-Configuração e falas em `quests/moldes/licoes_casas.ts`; quem oferece, em `quests/ensino.ts` (lista curta), `quests/bruxas.ts` (moradoras), `world/coven_licoes.ts` (Voz das Pedras) e `world/vila_ensino.ts` (Mestre e guarda). Tudo atrás de `CONQUISTA.ligada`.
+Nos dois lugares novos a lição monta nos pontos da obra (estufa, caldeirão da sala, água do verão e canteiro, clareira); se alguém construiu ali, procura espaço em volta. Quem ainda procurar uma delas na Casa do Toco ou na Palafita ouve para que lado fica a nova casa.
+
+Configuração e falas em `quests/moldes/licoes_casas.ts`; quem oferece, em `quests/ensino.ts` (lista curta), `quests/bruxas.ts` (moradoras), `quests/alquimia.ts` (Silvério e Aroeira, com as lições montadas no lugar de verdade), `world/coven_licoes.ts` (Voz das Pedras) e `world/vila_ensino.ts` (Mestre e guarda). Tudo atrás de `CONQUISTA.ligada`.
 
 | Onde | Quem oferece | Lições |
 |---|---|---|
 | Casa Torta | Zulmira, "Me ensina alguma coisa?" | 3 |
-| Casa do Toco | Vó Candeia | 8 |
-| Palafita | Taboa | 7 |
+| Casa do Toco | Vó Candeia | 3 |
+| Palafita | Taboa | 4 |
+| Casa alquímica | Silvério, "Pode me ensinar?" | 5 |
+| Círculo druida | Aroeira, "Me ensina o que a árvore sabe?" | 3 |
 | Coven | Voz das Pedras, com os cultistas caídos e fora do ritual | 4 |
 | Vilas Shadar, Feérica e Ventana | o Mestre, a quem é Amigo | 4 |
 | Guarda de qualquer vila | "Me mostra um golpe", conforme a arma na mão | 13 |

@@ -473,6 +473,27 @@ Abadia e nascem em pântano, floresta escura, floresta e taiga. Dentro é seguro
 - **Poço:** um bloco abaixo do chão, com degrau na beira e um anel de pedras de um bloco, com cinco aberturas largas.
   É a única coisa dentro da arena de 31x31.
 
+## Casa alquímica e círculo druida (versão 0.15.39)
+Dois lugares pacíficos para aprender magia. Não são de povo nenhum e não pedem reputação.
+
+| Lugar | Quem mora | Onde nasce | Raridade | Vende | Pedido |
+|---|---|---|---|---|---|
+| Casa alquímica | Silvério (fala pouco, entende mais de plantas que de gente) | floresta, bétulas, floresta escura, taiga, pântano e prado | como uma casa de bruxa | poções de cura e de mana, ingredientes e frascos | 8 canas-de-açúcar |
+| Círculo druida | Aroeira, guardiã da árvore | floresta, bétulas, floresta escura, taiga, prado e planície | como o coven | poções de cura menor e de fôlego, mudas, farinha de osso, bagas e mel | 8 farinhas de osso |
+
+- **Clima:** lugares frios ficam de fora, para a água não congelar e o verão da árvore não sumir debaixo de neve.
+- **Terreno:** a obra é preenchida por baixo; em volta, só se corta ou ergue o que passaria de um degrau por bloco.
+- **Lições:** Silvério usa o caldeirão da sala e a estufa; Aroeira, a clareira, a água do verão e o canteiro do inverno.
+- **Ar:** fumaça rosa e verde do alambique e espuma da roda; pétalas, vaga-lumes (à noite), folhas e neve nas quatro copas.
+  Poucos pontos fortes de luz. Tudo só perto e com limite por jogador.
+- **Baús:** uma parte por jogador, não quebram. Sem receitas de alquimia: ficam para outra versão.
+- **Como achar:** rumores em Povos; `/fendas:locais` e `/fendas:irpara casa_alquimica` ou `circulo_druida`;
+  no `/fendas:teste`, "Ir ao alquimista mais próximo" e "Ir ao círculo druida mais próximo".
+- **Modelo dos moradores (visual provisório):** quando existirem `art/blockbench/alquimista.bbmodel` e
+  `guardiao_druida.bbmodel` (com o `.json` ao lado), o modelo entra no lugar do provisório. Alturas: ele 34 px, ela 31 px;
+  clipes `idle`, `conversa` e `trabalha`. Detalhes no alto de `scripts/gen_alq_npcs.py`.
+- Código: `world/alq*.ts`, `quests/alquimia.ts`, `scripts/gen_alq_luz.py`, `scripts/gen_alq_npcs.py`.
+
 ## Sapo do Brejo (0.15.36)
 Pedido do Luis: "a mágia fogo-fátuos é uma das mais divertidas e criativas que usei até então, seria legal mais magias diferentes assim".
 Aprovado: "um sapo enorme puxa um inimigo com a língua, engole e cospe em cima dos outros. Os grandes demais ele só lambe, e ficam lentos."
