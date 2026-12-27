@@ -93,7 +93,8 @@ async function run() {
       });
       check(`${arte}: baú escondido com itens`, baus.length === M.chests.length);
       const site = bossSiteNearXZ(c.x, c.z, 80);
-      check(`${arte}: chefe registrado`, site?.kind === T.miniboss, site?.kind);
+      const longe = site ?? bossSiteNearXZ(c.x, c.z, 400);
+      check(`${arte}: chefe registrado`, site?.kind === T.miniboss, longe ? `${longe.kind} a ${Math.round(Math.hypot(longe.arena.x - c.x, longe.arena.z - c.z))} blocos (${longe.siteId})` : "nenhum por perto");
       if (!site) return;
       const fl = (v: Vector3) => ({ x: Math.floor(v.x), y: Math.floor(v.y), z: Math.floor(v.z) });
       const land = marcoPos(c, M.landing!);
