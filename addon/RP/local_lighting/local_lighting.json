@@ -196,6 +196,34 @@
   "fendas:luz_fogo_coven": {
    "light_color": "#7CFF8A",
    "light_type": "static_light"
+  },
+  "fendas:luz_foco_ambar": {
+   "light_color": "#FFB347",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_fria": {
+   "light_color": "#A9D8FF",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_turquesa": {
+   "light_color": "#3FF0B8",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_ambar_fraco": {
+   "light_color": "#FFB347",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_fria_fraco": {
+   "light_color": "#A9D8FF",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_turquesa_fraco": {
+   "light_color": "#3FF0B8",
+   "light_type": "point_light"
+  },
+  "fendas:luz_foco_violeta_fraco": {
+   "light_color": "#9A4DFF",
+   "light_type": "point_light"
   }
  }
 }

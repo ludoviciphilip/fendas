@@ -49,6 +49,8 @@ import { VilaLayout, buildLayout, localToVila } from "./estruturas";
 import { VILA_LAYOUTS } from "./vila_layouts";
 import { estruturasProntas } from "./castles";
 import { acenderVila, reforcarLuzes, startAtmosfera } from "./atmosfera";
+import { startLuzLugares } from "./lugares_luz";
+import { saloesFeitos } from "./dungeons";
 import { awaitJob, withArea } from "../realm/arquipelago";
 import { CHAINS } from "../quests/chains";
 import "../quests/side_quests"; // registra as missões das vilas
@@ -1903,6 +1905,7 @@ export function startVillages() {
   system.runInterval(ensureNpcs, 20);
   system.runInterval(ambientTick, 30);
   startAtmosfera(() => [...villages(), ...estruturasProntas()]);
+  startLuzLugares(() => [...villages(), ...estruturasProntas()], saloesFeitos);
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     const tags = ev.target.getTags();
     const roleTag = tags.find((t) => t.startsWith("vila_role:"));

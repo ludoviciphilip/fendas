@@ -94,5 +94,33 @@
  },
  "fendas:luz_fogo_coven": {
   "sound": "glass"
+ },
+ "fendas:luz_foco_ambar": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_fria": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_turquesa": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_ambar_fraco": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_fria_fraco": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_turquesa_fraco": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_violeta_fraco": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
  }
 }

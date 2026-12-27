@@ -1,5 +1,5 @@
 /** Luz por partículas (nasceu na Abadia): pares que se cruzam, orientadas no mundo, por jogador e por distância. */
-import { MolangVariableMap, Player, Vector3 } from "@minecraft/server";
+import { MolangVariableMap, Player, Vector3, system } from "@minecraft/server";
 
 /** partículas só de quem está perto (scripts/gen_abadia_luz.py, gen_casas_luz.py).
  * Cada peça tem duas partículas vivas, que se cruzam: a soma das duas não muda, então não pisca. */
@@ -41,8 +41,17 @@ export interface PecaDeLuz {
   /** visível de longe: o emissor nasce nos olhos e o deslocamento (variable.ox/oy/oz) leva a luz até o lugar */
   longe?: boolean;
 }
-/** desenha para um jogador o que está ao alcance dele; devolve quantas partículas pediu */
-export function iluminaPara(p: Player, pecas: PecaDeLuz[], forca: number): number {
+/** último pedido de cada construção a cada jogador, para o teto valer também entre vizinhas */
+const pedidos = new Map<string, Map<string, { t: number; n: number }>>();
+/** peças que as construções (menos `fora`) têm vivas agora para um jogador */
+export function pecasEmUso(jogador: string, fora?: string): number {
+  let n = 0;
+  for (const [fonte, q] of pedidos.get(jogador) ?? []) if (fonte !== fora && system.currentTick - q.t <= ILUMINA.passo + 10) n += q.n;
+  return n;
+}
+/** desenha para um jogador o que está ao alcance dele; devolve quantas partículas pediu.
+ * `fonte`: quem pede (por padrão, o prefixo do id da peça: acad, abadia, casa, coven, alq) */
+export function iluminaPara(p: Player, pecas: PecaDeLuz[], forca: number, fonte = pecas[0]?.id.split(/[:_]/)[1] ?? ""): number {
   let n = 0;
   const olho = p.getHeadLocation();
   for (const q of pecas) {
@@ -66,6 +75,11 @@ export function iluminaPara(p: Player, pecas: PecaDeLuz[], forca: number): numbe
       p.spawnParticle(q.id, sino ? olho : em, m);
       n++;
     } catch {}
+  }
+  if (n) {
+    let q = pedidos.get(p.id);
+    if (!q) pedidos.set(p.id, (q = new Map()));
+    q.set(fonte, { t: system.currentTick, n });
   }
   return n;
 }

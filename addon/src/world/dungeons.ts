@@ -509,6 +509,14 @@ function* comArea(dim: Dimension, id: string, vols: [Vector3, Vector3][], obra: 
   return ok;
 }
 
+/** salões de chefe já abertos, para a luz deles (world/lugares_luz.ts) */
+export function saloesFeitos(): { tema: string; salao: Salao }[] {
+  return [...bossSites.keys()].flatMap((id) => {
+    const m = marcaSalao(id), t = temaDe(id);
+    return t && m?.estado === "feito" ? [{ tema: t.id.slice("dungeon_".length), salao: m.salao! }] : [];
+  });
+}
+
 function registraChefe(siteId: string, theme: DungeonTheme, arena: Vector3, radius: number) {
   registerBossSite({ siteId, kind: theme.miniboss, label: theme.displayName, arena, radius, hpBoost: theme.hpBoost });
   worldSet("dungeon_arena:" + siteId, arena); // para o chefe continuar existindo depois de reiniciar o servidor

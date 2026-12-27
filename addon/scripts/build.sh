@@ -54,6 +54,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_atmos.py >/dev/null  # v0.11.14: luz colorida, neblina e névoa das vilas
 /usr/bin/python3 scripts/gen_feixe.py >/dev/null  # v0.12.10: coluna de luz das construções
 /usr/bin/python3 scripts/gen_coven.py >/dev/null  # fogo verde do coven e a luz dele
+/usr/bin/python3 scripts/gen_focos.py >/dev/null  # luz pontual colorida dos lugares (Vibrant Visuals), depois do gen_atmos
 /usr/bin/python3 scripts/gen_corrente.py >/dev/null  # v0.11.16: corrente que conecta no que está pendurado e nos postes
 /usr/bin/python3 scripts/gen_race_parts.py RP >/dev/null  # v0.10: peças de raça no modelo (opção B)
 /usr/bin/python3 scripts/gen_armaduras.py >/dev/null  # v0.13.36: armaduras (depois do gen_race_parts)
