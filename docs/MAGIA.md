@@ -515,7 +515,7 @@ novo lançamento, erro, e uma varredura (ao carregar e a cada 5 s) depois de que
 - `fendas:estado` (0 a 7): 0 `idle` (laço), 1 `surge` 0,8 s, 2 `pulo` 0,6 s (o script move o corpo), 3 `lingua` 0,7 s (toca em 0,3 s),
   4 `engole` 0,6 s, 5 `cheio` (laço, boca inchada), 6 `cospe` 0,7 s (solta em 0,25 s), 7 `some` 0,8 s.
 - `fendas:lingua` (0 a 9): comprimento da língua em blocos; a direção é a do corpo.
-- Com `art/blockbench/sapo_brejo.bbmodel` (mais o manifesto `.json`, clipes com esses nomes curtos) o visual provisório (a Cria da Penumbra
-  aumentada) sai sozinho. O script também desenha a língua com partículas rosa: tirar quando o modelo a esticar bem.
+- Modelo e clipes: `art/blockbench/build_sapo.py`. A língua é do modelo: `gen_sapo.py` escala o osso `lingua` e leva `lingua_ponta`
+  em molang conforme `fendas:lingua`.
 - Gula encurta os tempos de língua, engole e cheio; os clipes podem ser cortados um pouco antes do fim.
 

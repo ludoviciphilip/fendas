@@ -192,9 +192,9 @@ def verruga(topo=False):
         canto = u in (0, W - 1) and v in (0, H - 1)
         if f == "down":
             return hexc("1d4a2c")
+        if W > 5 and H > 5 and canto:
+            return hexc(PELE[2])
         if f == "up":
-            if W > 3 and H > 3 and canto:
-                return hexc("2f7a44")
             if 1 <= u <= max(1, W * .45) and 1 <= v <= max(1, H * .45):
                 return lit(hexc("e2ffd4"))
             if W > 3 and H > 3 and (u in (0, W - 1) or v in (0, H - 1)):
@@ -303,8 +303,8 @@ def membrana(f, u, v, W, H):
 
 # ================================================================ modelo
 # pontos do lado direito (+X): (raiz, junta, ponta) das pernas
-FRENTE = ((6.8, 7.2, -5.0), (9.6, 4.3, -3.8), (8.5, 1.1, -7.8))
-TRAS = ((6.4, 6.0, 5.4), (9.4, 7.0, .2), (9.0, 1.2, 6.4))
+FRENTE = ((6.8, 7.2, -4.6), (9.6, 4.4, -4.0), (8.7, 1.1, -7.0))
+TRAS = ((6.4, 6.0, 5.8), (9.5, 7.6, 1.4), (9.0, 1.2, 6.0))
 BOCA_P = (0, 8.9, -5.0)  # raiz da língua
 
 
@@ -402,16 +402,16 @@ def montado():
     grande("body", "v_topo_b", (-4.5, 13.0, 3.6), 3.0, 1, 1)
     grande("body", "v_costas", (-1.6, 8.2, 10.2), 3.6, 2, 1)
     grande("body", "v_costas_alta", (3.4, 10.2, 8.8), 3.0, 2, 1)
-    grande("body", "v_lado_r", (8.2, 9.0, 1.2), 3.6, 0, 1)
-    grande("body", "v_lado_l", (-8.2, 9.2, 2.4), 3.6, 0, -1)
+    grande("body", "v_lado_r", (8.2, 8.8, 1.4), 3.2, 0, 1)
+    grande("body", "v_lado_l", (-8.2, 9.0, 2.0), 3.2, 0, -1)
     pequena("body", "v_topo_c", (-2.8, 14.2, -.2), 1.7, 1, 1)
     pequena("body", "v_topo_d", (.6, 14.2, 3.0), 1.4, 1, 1)
     pequena("head", "v_topo_e", (-1.0, 12.2, -5.6), 1.5, 1, 1)
-    pequena("body", "v_r1", (8.2, 7.4, 4.4), 2.0, 0, 1)
-    pequena("body", "v_r2", (8.2, 9.0, 4.4), 1.3, 0, 1)
-    pequena("body", "v_r3", (7.3, 10.6, -1.0), 2.0, 0, 1)
-    pequena("body", "v_l1", (-8.2, 7.4, -.6), 2.0, 0, -1)
-    pequena("body", "v_l2", (-8.2, 9.0, -.4), 1.3, 0, -1)
+    pequena("body", "v_r1", (8.2, 6.4, 5.0), 1.8, 0, 1)
+    pequena("body", "v_r2", (8.2, 10.8, 4.8), 1.4, 0, 1)
+    pequena("body", "v_r3", (7.3, 10.9, -1.8), 1.6, 0, 1)
+    pequena("body", "v_l1", (-8.2, 6.4, -1.0), 1.8, 0, -1)
+    pequena("body", "v_l2", (-8.2, 10.8, -1.4), 1.4, 0, -1)
     pequena("body", "v_l3", (-7.3, 10.4, 5.0), 1.6, 0, -1)
     pequena("body", "v_s1", (.6, 4.8, 10.2), 1.5, 2, 1)
     pequena("body", "v_s2", (3.2, 6.6, 10.2), 1.3, 2, 1)
@@ -426,7 +426,7 @@ def montado():
             m.bone(pe, lo, c)
             tras = pre == "t"
             m.seg(up, up, a, j, 4.0 if tras else 3.2, 4.8 if tras else 3.3, pele(20 + tras, tom=1), ext=1.0 if tras else .6)
-            m.seg(lo, lo, j, c, 3.0 if tras else 2.7, 3.4 if tras else 2.8, pele(22 + tras, brilho=False, tom=1), ext=.5)
+            m.seg(lo, lo, j, c, 3.4 if tras else 2.7, 3.8 if tras else 2.8, pele(22 + tras, brilho=False, tom=1), ext=.5)
             m.cbox(lo, f"{pre}junta_{n}", j, (3.5, 3.0, 3.4) if tras else (3.0, 2.6, 3.0), pele(24, pinta=False, tom=1))
             if tras:  # a massa da coxa, saindo da anca
                 m.cbox(up, f"anca_{n}", [a[0] + s * .9, a[1] - .2, a[2] - .9], (4.0, 6.0, 6.4), pele(27, barriga=1, tom=1))
