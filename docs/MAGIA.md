@@ -665,3 +665,30 @@ no mundo por dia de jogo, a 24 blocos ou mais de qualquer jogador, nunca a menos
 Academia, Abadia, coven, casa alquímica ou círculo druida. Às vezes os dois rivais aparecem juntos e brigam.
 **Prêmio:** só se os jogadores fizeram boa parte da luta; cada um a até 32 blocos recebe Penas e ingredientes (com a regra
 de conquistar ligada, pode vir mais, conforme o registro).
+
+## Grimório, fases da lua e lugares de poder (0.15.47)
+Proposta de trabalho de 27/12, a confirmar com o Luis. Números a medir nos sims antes de publicar.
+
+**Grimório** (livro que abre no ar; desenho em aprovação)
+- Item de todos, como o Diário, sem ocupar a mão na luta. Quatro partes: magias que você já sabe, onde ficam as pistas das outras,
+  combinações entre amigos e, quando a Alquimia chegar, receitas.
+- Uma combinação só aparece escrita depois de feita uma vez, ou depois de achar a página dela.
+- **Páginas perdidas:** em baús de masmorra e lugares do mundo. Dão conhecimento (combinação, pista, história), nunca poder exclusivo
+  por sorte. Cada jogador acha a sua; nada se perde ao morrer.
+- Não repete o que o Diário já mostra: o Diário fica com missões, povos e lugares.
+
+**Fases da lua** (só à noite, no mundo comum; ninguém fica mais fraco)
+| Lua | Favorece |
+|---|---|
+| cheia | luz, milagres e canções |
+| minguante | água, gelo e tempo |
+| nova | sombra, necromancia e maldições |
+| crescente | fogo, raio e vida |
+- Reforço pequeno: 10% menos mana e efeito 10% mais longo ou mais largo. Sem dano direto, como já é na Rainha da Lua, e sem somar
+  com o reforço de lua cheia dela.
+- Aviso curto ao anoitecer, só para quem tem magia favorecida, e a fase escrita no Grimório.
+
+**Lugares de poder** (quatro na primeira leva: fogo, gelo, raio e sombra; desenhos em aprovação)
+- Perto do centro a mana volta mais rápido, e a magia daquele elemento gasta menos. Vale para todos, também em duelo.
+- Um mago hostil guarda o lugar (Brasa e Geada já existem). Vencido, o lugar fica livre por um tempo e depois volta a ser disputado.
+- Raros, com pista no Diário. Nada muda em construção de jogador.
