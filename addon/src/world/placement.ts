@@ -13,7 +13,7 @@ import { BiomeTypes, BlockVolume, Dimension, Vector3, system, world } from "@min
 import { isOverworld, log, hashStr, rng, distXZ } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
 import { withArea, awaitJob } from "../realm/arquipelago";
-import { erroDeCarga, legivel } from "../core/area";
+import { erroDeCarga, legivel, testeArea } from "../core/area";
 import { temConstrucao } from "../core/construcao";
 import { apoiado } from "./estruturas";
 
@@ -512,7 +512,7 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
         got = center;
       };
       // o que o jogador já carregou se mede na hora: pedir a área de novo dobrava o tempo de uma vila nascer
-      if (!def.sondaComArea && legivel(dim, de, ate)) await mede();
+      if (!def.sondaComArea && !testeArea.falha && !testeArea.atraso && legivel(dim, de, ate)) await mede();
       else await withArea(dim, "fendas_probe_" + sufixo, de, ate, mede, { exige: true, limite: CARGA });
       return got;
     };
