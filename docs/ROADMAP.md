@@ -4,6 +4,29 @@
 > Regras que valem para tudo: só APIs estáveis no mundo real; nada que apague o mundo; conteúdo testado no
 > servidor de teste (`fendas-teste`, porta 19142) antes de ir para o mundo real.
 
+## Polimento da magia (pedido do Luis em 28/12, antes da Alquimia)
+
+Retorno do teste da 0.15.47. Um ponto por versão; a ordem pode mudar com as respostas dele.
+
+1. **Defeitos:** véu e bolha ficam para trás quando o jogador anda; Grimório parado no ar; Guardião da Tormenta não ataca;
+   Pranteadora sem animação de ataque e sem feitiço visível; casas de bruxa e coven não encontram terreno.
+2. **Chefes e inimigos que usam magia:** efeitos quadro a quadro como os do jogador (guardiões, magos do mundo, Reitor,
+   Irmãs, Experimento, Devorador, Zéfira, Clériga). Guardiões e Reitor mais difíceis: o Reitor caiu para um Feiticeiro
+   nível 5, sem atributos, sem acertar nenhum golpe.
+3. **Lugares de poder:** vencer o guardião ativa o lugar, que solta um feixe de luz para o céu; quem venceu leva o bônus
+   no mundo todo até o próximo guardião aparecer. No de sombra, maldições e necromancia também contam (decidido).
+4. **Começo e maestria:** classes mágicas com menos mana e menos stamina; as outras sem mana. Recarga maior no nível 1 e
+   na maestria 1; a maestria máxima precisa fazer diferença. Varinha e cajado bem mais distantes entre si.
+   Conferir a escala de dano do nível 1 ao 20, também contra as outras classes.
+5. **Papéis:** Mago, golpes de mana, orbes e área; Bruxa, maldições, controle de grupo e dano por segundo; Feiticeiro,
+   elemental e dano explosivo em um alvo; Druida e Bardo, suporte, vida, reforço dos aliados e enfraquecimento dos inimigos.
+6. **Magias de ataque direto:** refazer as fracas, sobretudo as elementais. Referências dele: Raio Saltador, Fogo-fátuo,
+   maldições e Realidade.
+7. **Mais artefatos criativos** e **traje clássico de mago**, com chapéu pontudo azul ou roxo.
+
+**Ideias a encaixar:** bússola mínima na tela (norte, sul, leste, oeste); gancho de escalada para as classes corpo a
+corpo; atualização de combate à distância junto dos escudos.
+
 ## Onde estamos
 
 | Versão | Tema | Status |
