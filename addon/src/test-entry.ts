@@ -128,3 +128,4 @@ const BONECO = /^(Sim_[A-Za-z]+|Arena|Cacador|Questeiro|Andarilho|Camera|Duelist
 pvpGanchos.padrao = (p) => !BONECO.test(p.name);
 import "./test/sim_luzes";
 import "./test/sim_favores";
+import "./test/sim_lugarespoder";

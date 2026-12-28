@@ -43,6 +43,7 @@ import { TAG_GUARDA_COVEN, covens } from "../world/coven";
 import { ensureNearest, nearbySites } from "../world/placement";
 import { type ModoLuz, lugarPerto, modoDe, mudaModo } from "../world/lugares_luz";
 import { NOME_FASE, NOME_GRUPO, fingeLua, grupoDaFase, textoDaLua } from "../magia/favores";
+import { devolveGuardiao, venceGuardiao } from "../world/lugares_poder";
 
 const PERSONAGEM = "fendas:teste_antes";
 const PROVA = "fendas:teste_prova";
@@ -632,6 +633,10 @@ export function menuTeste(p: Player) {
     ["Rainha da Lua", () => escolhe(p, "Rainha da Lua", "Veste o conjunto no modo escolhido. As peças que você usava vão para a mochila.", (["radiante", "sangue"] as const).map((m): Opcao => [NOME_MODO[m], () => vesteRainha(p, m)]))],
     ["Lua vermelha e lua cheia", () => menuLuaVermelha(p)],
     ["Fases da lua (magias)", () => menuFases(p)],
+    ["Lugar de poder mais próximo", () => escolhe(p, "Lugar de poder", "Vale para o lugar construído mais próximo.", [
+      ["Vencer o guardião", () => msg(p, venceGuardiao(p))],
+      ["Devolver o guardião", () => msg(p, devolveGuardiao(p))],
+    ])],
     ["Magos do mundo", () => escolhe(p, "Magos do mundo", "Aparece à sua frente. Para lutar, use antes Preparar para lutar, em sobrevivência.", [
       ["Andarilho (pacífico)", () => chamaMago(p, "mago_andarilho")],
       ["Mago da Brasa", () => chamaMago(p, "mago_brasa")],

@@ -24,6 +24,9 @@ export function ajusteDe(p: Player, id: string): Ajuste {
 /** quanto quem lança alarga a área das magias de forma (formas.ts) */
 export const areaDaMagia: ((p: Player) => number)[] = [];
 export const escalaArea = (p: Player) => areaDaMagia.reduce((a, f) => a * f(p), 1);
+/** quanto a mana volta mais depressa (world/lugares_poder.ts) */
+export const regenMana: ((p: Player) => number)[] = [];
+export const fatorRegen = (p: Player) => regenMana.reduce((a, f) => a * f(p), 1);
 /** linhas a mais nas Opções do Diário (ui/menu.ts) */
 export const opcoesExtras: ((p: Player) => [string, () => void] | undefined)[] = [];
 /** a magia saiu de verdade (depois da conjuração, com a mana paga) */

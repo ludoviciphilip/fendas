@@ -148,6 +148,7 @@ import { definePvp, podeFerir, pvpGanchos } from "./combat/pvp";
 import { startVassouras } from "./magia/vassouras";
 import { daVassouras } from "./magia/vassouras_dados";
 import { startFavores } from "./magia/favores";
+import { startLugaresPoder } from "./world/lugares_poder";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -1005,6 +1006,7 @@ function start() {
   startAndarilho();
   startMagos();
   startFavores();
+  startLugaresPoder();
   startPlacement();
   startBossNames();
   startVillages();

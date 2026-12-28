@@ -58,6 +58,7 @@ import {
 import { predatorMult } from "../oficios/oficios";
 import { formaDe, golpeDeForma } from "../races/formas";
 import { hud } from "../ui/hud";
+import { fatorRegen } from "../magia/ajustes";
 
 
 // ---------------- configuração ⚖ ----------------
@@ -976,7 +977,7 @@ export function startCombat() {
           if (p.hasTag("fendas_sem_folego")) rate *= 0.7;
           r.st = Math.min(ms, r.st + rate);
         }
-        if (!r.sustenta && !r.voando && !manaDoGolem.has(d)) r.mp = Math.min(mm, r.mp + mpRegenPerSec(d, t - r.lastCombat < 120) / 10);
+        if (!r.sustenta && !r.voando && !manaDoGolem.has(d)) r.mp = Math.min(mm, r.mp + (mpRegenPerSec(d, t - r.lastCombat < 120) * fatorRegen(p)) / 10);
         if (r.st > ms) r.st = ms;
         if (p.isOnGround) r.airDashUsed = false; // libera outra investida aérea ao pisar no chão
         else tryMantle(p); // detecta borda à frente enquanto sobe de um pulo
