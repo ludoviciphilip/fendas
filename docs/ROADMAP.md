@@ -67,6 +67,44 @@ Combat Update 3, depois de decidir o que acontece com esses chefes no pós-Zéfi
 missão dela, nunca da loja. Fica pousado no jogador e voa para bicar ou distrair o inimigo. Entra na 0.15.53, com os
 artefatos; precisa de desenho para o Luis escolher.
 
+**Desenhos escolhidos para a 0.15.53 (Luis, 28/12; folhas em `docs/concept/v1553`, opções da esquerda para a direita):**
+Tempo 1 (ampulheta), Maldição 1 (boneco), Música 1 (caixinha), Vida 3 (flor na gaiola), Destino 1 (cartas), Almas 1 e 3
+(lanterna e máscara, dois artefatos). Destino 2 (dados) e 3 (moeda) ficam guardados para artefatos futuros. Traje de mago:
+os TRÊS, masculino e feminino. Pássaro 2 (azul-escuro, chapéu e chave).
+
+**Presságio (aprovado pelo Luis em 28/12, entra na 0.15.51):** oitavo atributo e único novo. Força e duração de maldições,
+venenos e outros efeitos ao longo do tempo; familiares e invocações; artefatos de sorte; um pouco mais de chance de item
+raro. Tecnologia não ganha atributo próprio.
+
+**Autarca (aprovado pelo Luis em 28/12):** origem de magia e tecnologia, inspirada na imponência do Dr. Destino, com nome,
+visual e história próprios. Soberano de armadura e capa que conjura pelas manoplas. Intelecto e Força. Poderes-base: Manopla
+(raio que cresce enquanto segura), Decreto (gravidade põe de joelhos; chefe só perde postura), Efígie (réplica recebe o golpe
+forte e explode), Usurpar (copia o último feitiço que o acertou), Soberania (levita com as duas manoplas). Preço: a magia
+aquece o núcleo; quente bate mais forte, passando do limite fica lento e exposto. Os poderes também se conquistam numa
+fortaleza com chefe próprio. Os poderes-base podem crescer.
+
+**Desenhos do Autarca escolhidos (Luis, 28/12; folhas em `docs/concept/autarca`, da esquerda para a direita):** trajes e
+manoplas 1 (Trono) e 2 (Observatório), os dois. O 3 (Fornalha) vira o chefe da fortaleza: um rival que levou o núcleo longe
+demais. A Efígie acompanha o traje usado e precisa ser quase idêntica a ele, com juntas à mostra e olhos vazios (no desenho
+saiu com elmo de cavaleiro). Sugestão ainda sem resposta: juntar ao Trono o capuz da versão feminina.
+
+**Trajes do Autarca (decidido em 28/12):** nenhuma origem começa com armadura, e o Autarca também não (Luis). Observatório se
+conquista vencendo a Fornalha. Entre os dois muda só o visual: núcleo, manoplas, raio e Efígie acompanham o traje. Progressão
+aprovada pelo Luis em 28/12: ele começa só com uma manopla gasta, no nível do primeiro catalisador das outras origens; o Trono se conquista
+antes da Fornalha, por missão e forja; o calor do núcleo fica na manopla, para a origem funcionar sem a armadura. **Tecnologia (Luis, 28/12):** não precisa nem deve ser um Create; o escopo
+se define com ele ao abrir o update.
+
+**Cor da magia (ideia do Luis, 28/12, a avaliar):** quem usa magia escolhe a cor dominante das magias de mana pura (orbes e
+afins). Fogo, gelo, raio, vida, maldição e outras com cor própria não mudam, porque a cor avisa o que vem. Caminho provável:
+paletas prontas trocadas no gerador, com a textura escolhida por propriedade do efeito. Primeiro uma amostra de uma magia em
+seis cores, junto da 0.15.52, para ele julgar o visual e nós o peso do pacote.
+
+**Ordem nova (Luis, 28/12): a base do mod fica pronta antes dos reinos.** Combate à distância e Tecnologia vêm ANTES do
+Arquipélago. Proposta de números: a 0.15 termina com a Alquimia, na 0.15.54; 0.16 Combat update 3 (escudos, armas à distância, gancho, ajuste
+geral de chefes e origens); 0.17 Tecnologia, com o Autarca; 0.18 Arquipélago Vivo; 0.19 Segundo Reino; 0.20 Mundo que reage.
+Os títulos e as menções antigas abaixo ainda usam a numeração anterior (Arquipélago 0.16, Segundo Reino 0.17, Mundo que
+reage 0.18): vale esta ordem.
+
 **Andamento (28/12, 04h):** o Luis deixou o PC ligado para seguir a fila da 0.15 sem ele. Uma versão por vez no servidor de
 teste, só com testes aprovados e servidor vazio. O que depende de escolha dele (desenhos do pássaro, do traje de mago e
 dos artefatos) espera a volta.
@@ -371,7 +409,7 @@ Versão só de magia, depois do combate e antes do Arquipélago, que já nasce p
 - **Magia no mundo (ideia do Luis, 2026-12-25):** academia de magia, casas de bruxas, covens e centros alquímicos; NPCs mágicos pacíficos e
   hostis; chefes novos em algumas dessas estruturas. Detalhes em `docs/MAGIA.md`.
 
-## Alquimia (versão menor, entre a 0.15 e a 0.16; número a definir)
+## Alquimia (subversão da 0.15, logo depois da 0.15.53; decidido com o Luis em 28/12)
 Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, óleos, frascos e poções de bruxa. Detalhes em `docs/MAGIA.md`.
 
 ## Fila da 0.15: um ponto por subversão (pedido do Luis em 2026-12-25)
