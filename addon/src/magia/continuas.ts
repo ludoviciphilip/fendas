@@ -20,6 +20,7 @@ import { Feixe, marca, solta } from "./duelo";
 import { aponta, inclina, liga, move, solto, tira, yawDe } from "./efeitos";
 import { congela, retira } from "./estados";
 import { alcanca, toca } from "./formas";
+import { larga } from "./favores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 export const PASSO_DANO = 12;
@@ -118,8 +119,8 @@ function jorra(p: Player, id: string, c: Continua): boolean {
         const v = sub(preso, boca);
         longe = Math.hypot(v.x, v.y, v.z);
         dir = norm(v);
-      } else longe = Math.max(1, rayReach(q, boca, dir, c.alcance));
-      const choque = marca({ chave: q.id, dim, boca, dir, longe: c.alcance, forca: forcaNoDuelo(q, id), fator: fatorNoDuelo(q), inimigo: false, fim: (v, r) => fimDoDuelo(q, v, r) });
+      } else longe = Math.max(1, rayReach(q, boca, dir, larga(q, id, c.alcance)));
+      const choque = marca({ chave: q.id, dim, boca, dir, longe: larga(q, id, c.alcance), forca: forcaNoDuelo(q, id), fator: fatorNoDuelo(q), inimigo: false, fim: (v, r) => fimDoDuelo(q, v, r) });
       if (choque) {
         const v = sub(choque, boca);
         longe = Math.max(0.5, Math.hypot(v.x, v.y, v.z));
@@ -220,18 +221,19 @@ export const presoDe = (p: Player) => presos.get(p.id);
 /** o alvo seguro continua enquanto vivo, à vista e à frente; senão o da mira, senão o mais alinhado */
 function alvoDaCorrente(p: Player, boca: Vector3): Entity | undefined {
   const dir = aimDir(p);
+  const alcance = larga(p, "corrente_raios", CORRENTE_ALCANCE);
   const alinhado = (e: Entity) => {
     const q = sub(up(e.location, 0.9), boca);
     const d = Math.hypot(q.x, q.y, q.z) || 1;
-    return d <= CORRENTE_ALCANCE && alcanca(p.dimension, boca, e) ? (q.x * dir.x + q.y * dir.y + q.z * dir.z) / d : -1;
+    return d <= alcance && alcanca(p.dimension, boca, e) ? (q.x * dir.x + q.y * dir.y + q.z * dir.z) / d : -1;
   };
   const atual = presos.get(p.id);
   if (atual && alive(atual) && living(atual) && alinhado(atual) > 0.6) return atual;
-  const mira = eyeRay(p, CORRENTE_ALCANCE);
+  const mira = eyeRay(p, alcance);
   const novo =
     mira && alinhado(mira) > 0.6
       ? mira
-      : enemiesNear(p.dimension, boca, CORRENTE_ALCANCE, p)
+      : enemiesNear(p.dimension, boca, alcance, p)
           .filter((e) => living(e))
           .map((e) => ({ e, a: alinhado(e) }))
           .filter((x) => x.a > 0.9)

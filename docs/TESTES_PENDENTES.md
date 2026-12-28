@@ -17,6 +17,20 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - [ ] O Grimório abre transformado em fera.
 
 - [x] **Artefato em 1ª pessoa (0.15.34):** confirmado em 27/12. "eu até gostei poluí menos a tela e ainda fica bonitinho": manter pequeno, no canto inferior esquerdo.
+## Fases da lua e lugares de poder (0.15.47; `scriptevent fendas:simfavores` e `simlugarespoder` antes)
+**Lua.** `/fendas:teste` > "Fases da lua (magias)" finge a fase de noite sem mudar a hora do mundo; "Desligar o fingimento" volta.
+- [ ] O aviso ao anoitecer aparece uma vez, curto, e só com magia favorecida preparada?
+- [ ] O custo na ficha da magia bate com a mana que sai da barra, com e sem a lua?
+- [ ] Os 10% a mais de alcance ou duração incomodam ou passam despercebidos?
+- [ ] Lua vermelha e reforço da Rainha da Lua continuam como antes?
+
+**Lugares de poder** (precisam das obras). `/fendas:irpara lugar_fogo` (e `lugar_gelo`, `lugar_raio`, `lugar_sombra`), em sobrevivência.
+- [ ] O guardião aparece, fica no lugar e a luta é justa? (fogo e gelo: os magos; raio: Guardião da Tormenta; sombra: Guardiã da Sombra)
+- [ ] Vencido, dá para sentir a mana voltando mais depressa? Os avisos de entrar e sair incomodam?
+- [ ] `/fendas:teste` > "Lugar de poder mais próximo": vencer e devolver o guardião.
+- [ ] O boato no Diário (Povos) ajuda a achar o lugar?
+- [ ] Guardião vencido não reaparece na sua cara depois dos dois dias (só sem ninguém a menos de 24 blocos).
+
 ## Brilho no escuro (0.15.46; `scriptevent fendas:simbrilho` antes)
 **Vibrant Visuals ligado**, de noite, num lugar escuro e sem luz na mão. `/fendas:teste` > Comparar brilho: quatro peças
 em A, B e C. A chave sai no botão de tirar; olhe antes de abrir.

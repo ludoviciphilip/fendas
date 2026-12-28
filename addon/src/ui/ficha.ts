@@ -13,6 +13,7 @@ import { Janela } from "./janela";
 import { comChave, deOnde } from "./conquistas";
 import { FONTE } from "../build/fontes";
 import { pedidosDaAula } from "../quests/requisitos";
+import { custoMana } from "../classes/abilities";
 
 const LORE_SKILL: Record<string, string> = {
   brado: "Antes da primeira espada, houve o primeiro grito.",
@@ -305,7 +306,7 @@ function fichaSkill(p: Player, id: string): string {
     a.desc,
     "",
     `${H("Tipo:")} ${SCHOOL_NAME[m.school]}§r, ${usa}`,
-    `${H("Custo:")} ${a.mp ? a.mp + " de mana" : (a.st ?? 0) + " de stamina"}   ${H("Recarga:")} ${recarga(a.cd)}`,
+    `${H("Custo:")} ${a.mp ? String(Math.round(custoMana(p, a) * 10) / 10).replace(".", ",") + " de mana" : (a.st ?? 0) + " de stamina"}   ${H("Recarga:")} ${recarga(a.cd)}`,
     `${H("Exige:")} ${req.length ? req.join("§r, ") : "nenhum atributo"}`,
     ...(origem ? ["", `${H("De onde vem:")} ${origem}`] : []),
     // surpresa não diz o que pede, e o que o Mercador vende não tem aula

@@ -9,6 +9,7 @@ import { vfx } from "../core/vfx";
 import { defineConjuracao } from "./conjuracao";
 import { alcanca, toca } from "./formas";
 import { viajante } from "./vfx_segue";
+import { larga } from "./favores";
 
 const VERDE: RGBA = [0.45, 1, 0.55, 0.9];
 /** ⚖ */
@@ -22,7 +23,7 @@ function alvos(p: Player): Entity[] {
     const l = Math.hypot(d.x, d.y, d.z) || 1;
     return { e, l, cos: (d.x * v.x + d.y * v.y + d.z * v.z) / l };
   };
-  return enemiesNear(p.dimension, p.location, FATUO.alcance, p)
+  return enemiesNear(p.dimension, p.location, larga(p, "fogo_fatuo", FATUO.alcance), p)
     .filter((e) => alive(e) && living(e))
     .map(nota)
     .filter((n) => n.e.id === t?.id || (n.cos > 0.6 && alcanca(p.dimension, olho, n.e)))
