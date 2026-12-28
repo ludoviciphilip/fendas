@@ -101,15 +101,15 @@ async function run() {
       check("ritmo: clique cedo demais não dispara", nele(a.e).filter((g) => g.causa === "magic").length === 1, JSON.stringify(nele(a.e)));
       await fixa(a);
       golpes = [];
-      await clica(14);
+      await clica(20);
       await clica(30);
-      check("ritmo: depois de 12 ticks dispara de novo", nele(a.e).filter((g) => g.causa === "magic").length === 2, JSON.stringify(nele(a.e)));
+      check("ritmo: depois de 18 ticks dispara de novo", nele(a.e).filter((g) => g.causa === "magic").length === 2, JSON.stringify(nele(a.e)));
 
       // ---- golpes seguidos reiniciam o movimento ----
       await pronto("gelo");
       await clica(3);
       const g1 = peca();
-      await wait(11);
+      await wait(17);
       await clica(3);
       check("o golpe seguinte usa o outro par e recomeça", g1 >= 6 && peca() >= 6 && peca() !== g1, `${g1} -> ${peca()}`);
 
