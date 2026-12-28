@@ -17,6 +17,7 @@ import gen_armas as G
 import conj_aura as CJ
 import barreira_camada as BC
 import efeitos_camada as EC
+import passaro_camada as PC
 
 ADDON = G.ADDON
 RP = ADDON / "RP"
@@ -626,6 +627,11 @@ def main():
     lista += l_ef
     liga_bar = {**liga_bar, **liga_ef}
     a_bar = {**a_bar, **a_ef}
+    # ---- o Trinco no ombro (magia/passaro.ts)
+    l_pas, a_pas, liga_pas = PC.corpo(V, D, rcs, RP, ADDON, COM_ARMA)
+    lista += l_pas
+    liga_bar = {**liga_bar, **liga_pas}
+    a_bar = {**a_bar, **a_pas}
     D["scripts"]["pre_animation"] = [x for x in D["scripts"]["pre_animation"] if "variable.fendas_cj_" not in x and "variable.fendas_jr" not in x]
     D["scripts"]["pre_animation"] += CJ.relogio()
     # há quanto tempo o jorro está aberto: ele cresce ao nascer

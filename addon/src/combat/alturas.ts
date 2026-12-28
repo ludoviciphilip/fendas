@@ -22,6 +22,7 @@ export const ALTURA_MOD: Record<string, number> = {
   "fendas:fam_gralha": 1.11,
   "fendas:fam_lobo": 1.22,
   "fendas:fam_lume": 1.06,
+  "fendas:fam_passaro": 0.66,
   "fendas:fam_vigia": 0.95,
   "fendas:fanatico_adaga": 1.86,
   "fendas:gaivoto": 1.58,

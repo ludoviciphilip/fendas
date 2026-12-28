@@ -52,6 +52,11 @@ if hud < 9: erros.append(f"conjuração em 1ª pessoa só em {hud} catalisadores
 # efeitos longos no corpo (efeitos_camada.py)
 for n in ("ossos", "hino", "pedrinhas", "forca", "amparo", "asas", "halo", "egide", "pressa"):
     if f"fendas_luz_ef_{n}" not in D["animations"] or f"controller.render.fendas_luz_ef_{n}" not in usados: erros.append(f"falta a camada do efeito: {n}")
+# o Trinco no ombro (passaro_camada.py)
+for n in ("lugar", "ombro", "grasna"):
+    if f"fendas_luz_pas_{n}" not in D["animations"]: erros.append(f"falta a animação do Trinco no ombro: {n}")
+for n in ("", "_glow"):
+    if f"controller.render.fendas_luz_pas{n}" not in usados: erros.append(f"jogador não desenha o Trinco no ombro{n}")
 # barreiras: camada no corpo e, em 1ª pessoa, nos attachables dos catalisadores
 for n in ("veu", "bolha", "arcana", "jura"):
     if f"fendas_luz_{n}" not in D["animations"]: erros.append(f"falta a camada da barreira: {n}")
