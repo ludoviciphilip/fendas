@@ -175,6 +175,7 @@ async function run() {
       empunha(espada());
       const seco = await bate(sent);
       const secoM = await bate(morto);
+      await bate(bovino); // o primeiro golpe num bicho desavisado sai crítico
       const secoV = await bate(bovino);
       await bebe("fendas:oleo_fogo");
       const armada = cont(p).getItem(0)!;

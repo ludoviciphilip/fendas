@@ -614,7 +614,8 @@ async function conversas() {
         h.setCurrentValue(VIDA_MINIMA + 1);
         p.teleport(meio(ponto(quadro(t), { d: 2, w: 0 })), { keepVelocity: false });
         p.isSneaking = true;
-        await wait(12);
+        // a vida volta sozinha: sem segurar, ela passava do preço no meio da espera e a vela aceitava, com razão
+        for (let i = 0; i < 12; i++) (h.setCurrentValue(VIDA_MINIMA + 1), await wait(1));
         p.isSneaking = false;
         check("vela: fraco demais, ela recusa", h.currentValue >= VIDA_MINIMA + 1 && !t.m.sombra, `${h.currentValue}`);
         h.setCurrentValue(20);
