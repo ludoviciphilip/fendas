@@ -66,7 +66,7 @@ correntes (30), lança dupla (40), lanças lentas em ritmo fixo (30), espinhos e
 ## As Três Irmãs, coven (0.15.42; `fendas:simirmas`, `simirmasgolpes`, `simirmasordens`)
 Carminda (a assustadora), Dalvina (a triste) e Belmira (a majestosa). Código: `boss/irmas.ts` (luta), `boss/irmas_golpes.ts`
 (golpes), `boss/irmas_pontas.ts` (de onde cada efeito sai, medido nos modelos; o alcance do corpo a corpo vem daí),
-`boss/irmas_falas.ts`; modelos em `art/blockbench/irma_*`, por cima do provisório de `scripts/gen_irmas.py`.
+`boss/irmas_falas.ts`; efeitos quadro a quadro `ir_*` no fim de `scripts/gen_vfx.py`; modelos em `art/blockbench/irma_*`, por cima do provisório de `scripts/gen_irmas.py`.
 
 **Começo:** sem cultista de pé, agachar 3 s junto ao fogo verde. Vale na noite de ritual (lua cheia ou nova) ou com uma maçã
 dourada ou uma Brasa das Três na mão. Paga a oferenda, o fogo fica acordado até a vitória: tentar de novo não custa nada.
@@ -80,7 +80,16 @@ do `beforeEvents` o motor a entrega já com o dano bruto descontado.
 luzes e 2 chuvas.
 
 **Ritmo:** com três vivas, uma principal ataca, outra apoia e a terceira observa na pedra (sofre 60% menos ali); trocam a
-cada 18 s. Golpes de irmãs diferentes nunca caem a menos de 1,5 s um do outro sozinho (0,8 s em grupo).
+cada 18 s (a troca só espera uma investida em curso). Golpes de irmãs diferentes nunca caem a menos de 1,5 s um do outro
+sozinho (0,8 s em grupo), e nunca há três agindo juntas. O apoio rodeia o alvo de longe.
+
+**Investidas (0.15.49):** só a que lidera (principal ou a última), quando o alvo está a mais de 3,5 blocos; nunca duas ao
+mesmo tempo, no mínimo 3 s entre uma e outra, 7,5 s de recarga para cada, e nenhum golpe marcado de outra irmã a menos de
+2,2 s do impacto (o mesmo vale entre dois golpes de 12 ou mais). Depois de cada uma ela fica 1 s parada (brecha). Quem lidera anda a 3,0 a 3,4 blocos/s (o jogador anda a
+4,3): quem alcança é a investida.
+
+**Aviso no chão:** ao contrário da regra 3, os feitiços e as investidas marcam a área real (pedido do Luis: efeitos como os
+das magias do jogador). Os golpes de braço continuam avisando só com pose e som.
 
 **Vida (uma pessoa):** Carminda 120 (a mesma barra nas duas formas), Dalvina 80, Belmira 130, com a couraça de elite. Cada
 pessoa a mais soma 70% de vida e 50% de postura (2: x1,7; 3: x2,4; 5: x3,8; 6: x4,5). A última de pé entra com no máximo 60%
@@ -106,12 +115,35 @@ Dano antes dos multiplicadores (faixa elite). Com ferro completo no Difícil, a 
 | Belmira | Galhada sob os pés, três vezes | 1,2 s cada | 7 | Não parar |
 | Belmira | Julgamento | 1,5 s | 14 | Sair da marca |
 | Belmira | Golpe de cetro | 0,9 s | 10 | Recuar, esquivar |
+| Carminda | **Salto** e braçada no aro | 1,8 s | 10 | Sair do aro, esquivar |
+| Do brejo | **Mergulho** na lama e emerge | 2,1 s | 12 | Sair do aro, esquivar |
+| Dalvina | **Névoa**: atravessa e varre | 1,8 s | 7 | Sair do aro, esquivar |
+| Belmira | **Galhada** em avanço pela faixa | 1,3 s | 10 | Passo de lado, esquivar |
 | Qualquer | Raio contra quem voa | 1,4 s | 10 | Mudar de rumo, esquivar |
 
 Quando uma cai, as outras ganham o golpe marcante dela (Carminda: braçada; Dalvina: lamento; Belmira: galhada). A ordem das
 duas primeiras quedas e quem fica decidem as falas do fim (seis finais). A última, aos 25%, tenta um ritual no fogo: de duas
 a quatro velas em volta (dois golpes cada). Quebrando todas em 20 s ela cansa por 6 s; senão vem uma onda do fogo (14, pular
 ou esquivar) e ela recupera 12%.
+
+**Nível recomendado (proposta, 0.15.49): 18 com ferro completo; 15 com diamante completo.** É a faixa elite ("justo no
+nível 20"). Nível 5 sem armadura, como no relato de 28/12, morre em dois golpes de 10.
+
+Golpes até morrer, por vida máxima (16: mago sem Vigor; 30: Guerreiro novo; 44: Vigor 13, por volta do nível 15 a 18).
+Ferro: curva medida no servidor com outros chefes elite no Difícil, guerreiro. Diamante: **estimativa** por fórmula, sem
+medida. Nada disso foi medido nesta luta.
+
+| Dano de tabela (golpes) | Ferro, por golpe | 16 / 30 / 44 | Diamante, por golpe | 16 / 30 / 44 |
+|---|---|---|---|---|
+| 6 (caldo) | 6 | 3 / 5 / 8 | 2,9 | 6 / 11 / 16 |
+| 7 (lanterna, névoa, luz, garrafa, galhada brotando) | 7,3 | 3 / 5 / 7 | 3,6 | 5 / 9 / 13 |
+| 8 (lamento) | 8,7 | 2 / 4 / 6 | 4,4 | 4 / 7 / 10 |
+| 10 (braçada, salto, cetro, avanço, raio) | 11,9 | 2 / 3 / 4 | 6,1 | 3 / 5 / 8 |
+| 12 (golpe torto, patada, mergulho, fogo) | 15,5 | 2 / 2 / 3 | 8,1 | 2 / 4 / 6 |
+| 14 (pancada, julgamento, onda do ritual) | 19,5 | 1 / 2 / 3 | 10,3 | 2 / 3 / 5 |
+
+**Tempo de luta:** 330 de vida somada (a última entra com no máximo 60%), couraça 4, quem observa sofre 40%. Estimativa,
+não medida: 2 a 4 minutos sozinho no nível recomendado.
 
 **Prêmio, por pessoa e por vitória:** uma Brasa das Três, Penas, diamantes, esmeraldas, experiência e, na primeira vez, o que o
 registro (`build/fontes.ts`) reserva a elas.

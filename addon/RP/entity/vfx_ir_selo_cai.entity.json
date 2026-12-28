@@ -1,0 +1,38 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_ir_selo_cai",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/ir_selo_cai_0",
+    "q1": "textures/entity/vfx/ir_selo_cai_1",
+    "q2": "textures/entity/vfx/ir_selo_cai_2",
+    "q3": "textures/entity/vfx/ir_selo_cai_3",
+    "q4": "textures/entity/vfx/ir_selo_cai_4",
+    "q5": "textures/entity/vfx/ir_selo_cai_5",
+    "q6": "textures/entity/vfx/ir_selo_cai_6",
+    "q7": "textures/entity/vfx/ir_selo_cai_7",
+    "q8": "textures/entity/vfx/ir_selo_cai_8",
+    "q9": "textures/entity/vfx/ir_selo_cai_9"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_ir_selo_cai"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_ir_selo_cai"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_ir_selo_cai"
+   ]
+  }
+ }
+}

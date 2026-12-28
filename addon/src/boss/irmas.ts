@@ -1,5 +1,5 @@
 /**
- * As Três Irmãs, chefes do coven (regras de docs/CHEFES.md). Uma principal ataca, outra apoia, a terceira observa na
+ * As Três Irmãs, chefes do coven (regras de docs/CHEFES.md). Uma principal ataca e vai para cima (investidas), outra apoia de longe, a terceira observa na
  * pedra dela, e trocam. Cada uma tem a própria vida; quem cai deixa um golpe para as outras, e a ordem das quedas muda
  * o fim. A última queima o que resta e tenta um ritual no fogo verde, que o grupo pode interromper.
  * A luta começa com o coven limpo, agachando junto ao fogo. Os golpes estão em boss/irmas_golpes.ts.
@@ -8,6 +8,7 @@
 import { Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { CONQUISTA } from "../build/fontes";
 import { depoisDasBarreiras, getMarks } from "../combat/combat";
+import { apaga } from "../core/vfx";
 import { addXp } from "../combat/state";
 import { saveData, worldGet, worldSet } from "../core/data";
 import { add, distXZ, fx, golpeAgora, hashStr, health, living, log, msg, mul, now, rand, rng, showTitle, sound, up } from "../core/util";
@@ -17,7 +18,7 @@ import { guardasDePe, covens, meio, pontoNoMundo, type Sitio } from "../world/co
 import { COVEN } from "../world/coven_dados";
 import { noiteDeRitual } from "../world/coven_ritual";
 import { BREJO, CHEGADA, COR, FINAIS, LUTO, NOMES, SOZINHA } from "./irmas_falas";
-import { APOIO, Cena, DANO, DE, EST, GOLPES, HERANCA, Irma, PALIDO, Papel, Qual, VERDE, alcanceDe, anota, clareia, efeito, em, formaDe, mostra, passaPerigos, poe, pontas, registro, rumo, solo, sozinho, toca, vira } from "./irmas_golpes";
+import { APOIO, Cena, DANO, DE, EST, GOLPES, HERANCA, INVESTIDA, Irma, PALIDO, Papel, Qual, VERDE, alcanceDe, anota, arte, clareia, efeito, em, formaDe, limpaDesenhos, mostra, passaPerigos, poe, pontas, registro, rumo, solo, sozinho, toca, vira } from "./irmas_golpes";
 import { abreNevoa, registraForma, vigiaArena } from "./nevoa";
 
 export const TAG_IRMA = "fendas_irma";
@@ -35,6 +36,8 @@ export const REGRAS = {
   /** distância mínima entre dois golpes cheios de irmãs diferentes: sozinho e em grupo */
   folgaSo: 30,
   folga: 16,
+  /** em volta de uma investida (e entre dois golpes grandes), nada marcado de outra irmã por 2 s */
+  folgaInvestida: 44,
   vidaPorPessoa: 0.7,
   posturaPorPessoa: 0.5,
   brejoEm: 0.5,
@@ -58,6 +61,10 @@ const ORDEM: Qual[] = ["hag", "triste", "maj"];
 /** distância que cada uma gosta de manter do alvo */
 const DISTANCIA: Record<string, number> = { hag: 3, brejo: 2.5, triste: 11, maj: 7 };
 const VELOCIDADE: Record<string, number> = { hag: 0.12, brejo: 0.09, triste: 0.1, maj: 0.09 };
+/** quem lidera chega mais perto e anda mais depressa (ainda abaixo do passo do jogador: quem alcança é a investida) */
+const DIST_LIDER: Record<string, number> = { hag: 2.5, brejo: 2.2, triste: 4, maj: 3.5 };
+const VEL_LIDER: Record<string, number> = { hag: 0.17, brejo: 0.15, triste: 0.15, maj: 0.15 };
+const lidera = (I: Irma) => I.papel === "principal" || I.papel === "final";
 
 interface Ritual {
   selos: Entity[];
@@ -81,6 +88,8 @@ export interface Luta extends Cena {
   /** irmãs caindo ou mudando de forma: entidade que sai depois do clipe */
   saindo: { e: Entity; em: number }[];
   vigiaEm: number;
+  /** a próxima investida de qualquer uma delas só depois disto */
+  investeEm: number;
   fim?: boolean;
 }
 
@@ -168,6 +177,8 @@ export function comeca(s: Sitio): string | Luta {
     ritualFeito: false,
     saindo: [],
     vigiaEm: 0,
+    investeEm: now() + 90,
+    desenhos: new Map(),
   };
   L.gente = daArena(L);
   L.grupo = Math.max(1, Math.min(6, L.gente.length));
@@ -181,10 +192,10 @@ export function comeca(s: Sitio): string | Luta {
       for (const i of L.irmas) i.e.remove();
       return "Algo calou as pedras.";
     }
-    const I: Irma = { q, e, vida: health(e)!.currentValue, brejo: false, caida: false, papel: papeis[q], vez: 0, livreEm: now() + 50, ocupadaAte: 0, abertaAte: 0, veuAte: 0, intocavelAte: now() + 30, recarga: {}, herdou: [], dir: { x: 0, y: 0, z: -1 }, posto, estado: -1 };
+    const I: Irma = { q, e, vida: health(e)!.currentValue, brejo: false, caida: false, papel: papeis[q], vez: 0, livreEm: now() + 50, ocupadaAte: 0, abertaAte: 0, veuAte: 0, intocavelAte: now() + 30, recarga: {}, herdou: [], dir: { x: 0, y: 0, z: -1 }, posto, estado: -1, avisos: [] };
     mostra(I, EST.idle);
     vira(I, L.fogo);
-    fx(dim, "fendas:smoke", up(posto, 1), { color: [0.1, 0.25, 0.12, 0.8], count: 18, radius: 0.8, size: 0.7, speed: 0.6 });
+    arte(I, `splash_${q}`, posto, 1.6);
     L.irmas.push(I);
   }
   lutas.set(s.key, L);
@@ -212,12 +223,14 @@ function acaba(L: Luta, venceu: boolean) {
   L.fim = true;
   L.fila = [];
   L.perigos = [];
+  limpaDesenhos(L, true);
+  for (const I of L.irmas) I.avisos.splice(0).forEach(apaga);
   tiraSelos(L);
   abreNevoa(L.id, venceu ? "vitória" : "luta desfeita");
   for (const I of L.irmas) {
     if (!I.e.isValid) continue;
     if (venceu) continue; // a última ainda está caindo
-    fx(I.e.dimension, "fendas:smoke", up(I.e.location, 1.2), { color: [0.1, 0.25, 0.12, 0.8], count: 20, radius: 1, size: 0.8, speed: 0.6 });
+    arte(I, `splash_${I.q}`, I.e.location, 2);
     I.e.remove();
   }
   if (!venceu) {
@@ -251,9 +264,12 @@ function premia(L: Luta) {
 // ------------------------------------------------------------------ quedas e formas
 const vivas = (L: Luta) => L.irmas.filter((i) => !i.caida);
 function corta(L: Luta, I: Irma) {
+  // cortada no meio do salto ou do mergulho: volta ao chão
+  if ((I.golpe === "salto" || I.golpe === "mergulho") && I.e.isValid) I.e.teleport(solo(L, I.e.location));
   I.vez++;
   I.golpe = undefined;
   I.ocupadaAte = 0;
+  I.avisos.splice(0).forEach(apaga);
   L.marcados = L.marcados.filter((m) => m.q !== I.q);
   L.zonas = L.zonas.filter((z) => z.q !== I.q);
 }
@@ -292,11 +308,12 @@ function viraBrejo(L: Luta, I: Irma) {
     vira(I, L.gente[0]?.location ?? L.fogo);
     vigia(L);
     sound(e.dimension, "mob.ravager.roar", e.location, 1.5, 0.5);
-    for (let k = 0; k < 3; k++) poe(e, "fendas:smoke", up(e.location, 0.5 + k * 0.7), { color: BREJO_COR, count: 14, radius: 1.2, size: 0.8, speed: 0.8 });
+    arte(I, "splash_hag", e.location, 3);
+    arte(I, "onda_hag", up(e.location, 0.1), 1);
+    arte(I, "ossos", e.location, 2);
     fala(L, "hag", BREJO);
   });
 }
-const BREJO_COR: [number, number, number, number] = [0.25, 0.3, 0.1, 0.8];
 
 function cai(L: Luta, I: Irma) {
   if (I.caida) return;
@@ -309,6 +326,7 @@ function cai(L: Luta, I: Irma) {
     I.estado = -1;
     mostra(I, EST.cai);
     sound(I.e.dimension, "mob.witch.death", I.e.location, 1.6, 0.7);
+    arte(I, `clarao_${I.q}`, up(I.e.location, 1.4), 2.5);
     L.saindo.push({ e: I.e, em: now() + 36 });
   }
   const restam = vivas(L);
@@ -372,6 +390,8 @@ function comecaRitual(L: Luta, I: Irma) {
       s.nameTag = "§2Vela das Irmãs";
       s.setDynamicProperty("fendas:posto", up(q, 0.8));
       R.selos.push(s);
+      arte(I, "aviso_maj", up(q, 0.05), 0.9);
+      arte(I, "labareda", q, 1, rumo(q, L.fogo));
     }
     R.prazoEm = now() + REGRAS.prazo;
     anota("selos", R.selos.length);
@@ -387,6 +407,9 @@ function cuidaRitual(L: Luta, I: Irma) {
     if (!living(s)) continue;
     const q = s.getDynamicProperty("fendas:posto") as Vector3;
     if (distXZ(s.location, q) > 0.2) s.teleport(q);
+    // o selo e a chama de cada vela se renovam enquanto ela está de pé
+    if (t % 70 === 0) arte(I, "aviso_maj", up(q, 0.05), 0.9);
+    if (t % 24 === 0) arte(I, `clarao_maj`, up(q, 0.6), 1.2);
     if (t % 6 === 0) poe(I.e, "fendas:streak", up(q, 0.4), { color: VERDE, dir: rumo(q, L.fogo), radius: 1.5, size: 0.07, life: 0.4 });
   }
   if (!R.selos.some(living)) {
@@ -416,14 +439,15 @@ function cuidaRitual(L: Luta, I: Irma) {
   mostra(I, EST.magia);
   em(L, I, 18, () => toca(L, I, EST.area));
   sound(I.e.dimension, "mob.warden.sonic_charge", L.fogo, 2, 0.8);
-  for (let k = 0; k < 40; k += 6) em(L, I, k, () => poe(I.e, "fendas:converge", up(L.fogo, 1.5), { color: VERDE, count: 24, radius: 3.5 }));
+  for (let k = 1; k < 40; k += 8) em(L, I, k, () => arte(I, "splash_maj", L.fogo, 1.5 + k / 20));
   em(L, I, 40, () => {
     tiraSelos(L);
     L.ritual = undefined;
     const h = health(I.e)!;
     h.setCurrentValue((I.vida = Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * REGRAS.cura)));
     sound(I.e.dimension, "mob.warden.sonic_boom", L.fogo, 1.5, 0.8);
-    for (const q of pontas(I, "area")) poe(I.e, "fendas:burst", q, { color: VERDE, count: 12, speed: 3, size: 0.14 });
+    for (const q of pontas(I, "area")) arte(I, `clarao_${I.q}`, q, 1.8);
+    arte(I, "selo_cai", L.fogo, 2.5);
     L.perigos = [];
     efeito(L, { tipo: "anel", dona: I.q, pos: solo(L, L.fogo), raio: 12, nasce: now(), ate: now() + 30, dano: DANO.onda, vel: 0.5, ja: new Set() });
     mostra(I, EST.cansada);
@@ -438,7 +462,20 @@ const passoDe = (L: Luta) => (L.gente.length > 1 ? REGRAS.folga : REGRAS.folgaSo
 /** o golpe, se couber sem cair junto de outro */
 function cabe(L: Luta, I: Irma, g: string): boolean {
   const folga = passoDe(L);
-  return GOLPES[g].impactos.every((o) => L.marcados.every((m) => m.q === I.q || Math.abs(m.t - (now() + o)) >= folga));
+  const G = GOLPES[g];
+  // com a troca no meio de um golpe, três poderiam agir juntas
+  if (L.irmas.filter((o) => o !== I && o.golpe).length >= 2) return false;
+  return G.impactos.every((o) => L.marcados.every((m) => m.q === I.q || Math.abs(m.t - (now() + o)) >= (G.investida || m.investida || (G.grande && m.grande) ? REGRAS.folgaInvestida : folga)));
+}
+export const investindo = (L: Luta) => L.irmas.some((o) => !!o.golpe && !!GOLPES[o.golpe].investida);
+/** a líder vai para cima quando o alvo está ao alcance e nenhuma outra investida corre */
+function investida(L: Luta, I: Irma, alvo: Player): string | undefined {
+  if (!lidera(I) || now() < L.investeEm || investindo(L)) return undefined;
+  const g = INVESTIDA[formaDe(I)];
+  const G = GOLPES[g];
+  const d = distXZ(alvo.location, I.e.location);
+  if (now() < (I.recarga[g] ?? 0) || d < G.perto! || d > G.longe! || Math.abs(alvo.location.y - L.chao) > 3 || !cabe(L, I, g)) return undefined;
+  return g;
 }
 export function usa(L: Luta, I: Irma, g: string, alvo: Player) {
   const G = GOLPES[g];
@@ -447,10 +484,14 @@ export function usa(L: Luta, I: Irma, g: string, alvo: Player) {
   I.ultimo = g;
   anota("usa:" + I.q + ":" + g);
   for (const o of G.impactos) {
-    L.marcados.push({ t: now() + o, q: I.q });
+    L.marcados.push({ t: now() + o, q: I.q, investida: G.investida, grande: G.grande });
     anota("impacto:" + I.q + ":" + g, now() + o);
   }
   if (G.recarga) I.recarga[g] = now() + G.recarga;
+  if (G.investida) {
+    anota("investida:" + I.q);
+    L.investeEm = now() + G.dura + 60;
+  }
   G.faz(L, I, alvo);
   // sozinha no fim, o descanso é curto; no apoio, é longo
   const descanso = I.papel === "final" ? 10 : I.papel === "apoio" ? (L.gente.length > 1 ? 70 : 130) : 16;
@@ -549,7 +590,7 @@ function conduz(L: Luta, I: Irma) {
   }
   if (irmasTeste.pausa) return void mostra(I, EST.idle);
   // a da lanterna não deixa chegar perto de graça
-  if (I.q === "triste" && I.papel !== "final" && distXZ(alvo.location, I.e.location) < 4.5 && t >= (I.recarga.passo ?? 0)) {
+  if (I.q === "triste" && I.papel === "apoio" && distXZ(alvo.location, I.e.location) < 4.5 && t >= (I.recarga.passo ?? 0)) {
     I.recarga.passo = t + (L.gente.length > 1 ? 140 : 220);
     return salta(L, I, refugio(L, I));
   }
@@ -557,11 +598,12 @@ function conduz(L: Luta, I: Irma) {
   if (voando && t >= I.livreEm && t >= (I.recarga.raio ?? 0) && cabe(L, I, "raio")) return usa(L, I, "raio", voando);
   if (t >= I.livreEm) {
     const vez = L.gente.length > 1 && rand.next() < 0.45 ? L.gente[rand.int(0, L.gente.length - 1)] : alvo;
-    const g = escolheGolpe(L, I, vez);
+    const g = investida(L, I, vez) ?? escolheGolpe(L, I, vez);
     if (g) return usa(L, I, g, vez);
   }
   // sem golpe agora: busca a distância que gosta
-  const quer = I.papel === "apoio" ? Math.max(9, DISTANCIA[formaDe(I)]) : DISTANCIA[formaDe(I)];
+  const quer = I.papel === "apoio" ? Math.max(9, DISTANCIA[formaDe(I)]) : lidera(I) ? DIST_LIDER[formaDe(I)] : DISTANCIA[formaDe(I)];
+  const vel = lidera(I) ? VEL_LIDER[formaDe(I)] : VELOCIDADE[formaDe(I)];
   const d = distXZ(alvo.location, I.e.location);
   let andou = false;
   if (d > quer + 0.5) {
@@ -569,19 +611,26 @@ function conduz(L: Luta, I: Irma) {
       I.recarga.passo = t + 100;
       return salta(L, I, add(alvo.location, mul(rumo(alvo.location, I.e.location), quer)));
     }
-    andou = anda(L, I, add(alvo.location, mul(rumo(alvo.location, I.e.location), quer)), VELOCIDADE[formaDe(I)]);
-  } else if (d < quer - 3) andou = anda(L, I, add(I.e.location, mul(rumo(alvo.location, I.e.location), 2)), VELOCIDADE[formaDe(I)] * 0.6);
+    andou = anda(L, I, add(alvo.location, mul(rumo(alvo.location, I.e.location), quer)), vel);
+  } else if (d < quer - 3) andou = anda(L, I, add(I.e.location, mul(rumo(alvo.location, I.e.location), 2)), vel * 0.6);
+  else if (I.papel === "apoio") {
+    // no apoio ela rodeia, em vez de esperar parada
+    const r = rumo(alvo.location, I.e.location);
+    const lado = I.q === "maj" ? -1 : 1;
+    andou = anda(L, I, add(I.e.location, { x: -r.z * lado * 2, y: 0, z: r.x * lado * 2 }), 0.05);
+  }
   vira(I, alvo.location);
   mostra(I, andou ? EST.anda : EST.idle);
 }
 
 function troca(L: Luta) {
   const v = vivas(L);
-  if (v.length < 2 || v.some((i) => i.golpe || i.ocupadaAte > now())) return;
+  // só espera a investida em curso: esperar todas paradas atrasava a troca e uma irmã ficava sem liderar
+  if (v.length < 2 || investindo(L)) return;
   const papeis: Papel[] = v.length === 3 ? ["principal", "apoio", "observa"] : ["principal", "apoio"];
   for (const I of v) {
     I.papel = papeis[(papeis.indexOf(I.papel) + 1) % papeis.length];
-    I.livreEm = now() + 30;
+    I.livreEm = Math.max(I.ocupadaAte, now() + 30);
   }
   L.trocaEm = now() + REGRAS.troca;
   anota("troca:" + v.map((i) => i.q + "=" + i.papel).join(","));
@@ -622,7 +671,7 @@ function passo(L: Luta) {
       if (L.fim) return;
     }
   }
-  L.marcados = L.marcados.filter((m) => m.t > t - 40);
+  L.marcados = L.marcados.filter((m) => m.t > t - 60);
   const fila = L.fila;
   L.fila = [];
   const depois: typeof fila = [];
@@ -677,6 +726,11 @@ depoisDasBarreiras.push((ev) => {
   const autor = ev.damageSource.damagingEntity;
   const causa = ev.damageSource.cause as string;
   if (causa === "override" || causa === "selfDestruct" || causa === "void") return;
+  // o corpo anda pelo script (e mergulha na lama): bloco em volta não a fere
+  if (causa === "suffocation" && alvo.hasTag(TAG_IRMA)) {
+    ev.cancel = true;
+    return;
+  }
   // as velas do ritual caem em dois golpes, com a arma que for
   if (alvo.hasTag(TAG_SELO)) {
     const h = autor?.typeId === "minecraft:player" ? health(alvo) : undefined;
