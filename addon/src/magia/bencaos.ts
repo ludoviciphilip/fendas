@@ -9,7 +9,7 @@ import { flash } from "../core/light";
 import { estadoHud } from "../ui/estado_hud";
 import { vfx, type Vfx } from "../core/vfx";
 import { COL, RGBA, alive, dealDamage, enemiesNear, fx, living, log, msg, norm, now, playersNear, sound, sub, up, vidaNoGolpe } from "../core/util";
-import { esticaRuim } from "./ajustes";
+import { duraPraga, herdaPraga, novaPraga } from "./passivas";
 import { defineConjuracao } from "./conjuracao";
 import { forte } from "./estados";
 import { projetil } from "./formas";
@@ -177,17 +177,17 @@ export const ELO_PARTE = 0.4;
 export const ELO_ALCANCE = 8;
 /** o jogo descarta golpes muito próximos: o elo junta o dano e entrega em parcelas */
 const ELO_CADA = 12;
-const malditos = new Map<string, { e: Entity; ate: Partial<Record<Maldicao, number>>; dono?: Player }>();
+const malditos = new Map<string, { e: Entity; ate: Partial<Record<Maldicao, number>>; dono?: Player; pulos?: number }>();
 const elos = new Map<string, { a: Entity; b: Entity; dono: Player; ate: number; junto: number }>();
 
 export function sofre(e: Entity, m: Maldicao): boolean {
   return now() < (malditos.get(e.id)?.ate[m] ?? 0);
 }
-export function amaldicoa(e: Entity, m: Maldicao, dono?: Player) {
+export function amaldicoa(e: Entity, m: Maldicao, dono?: Player, resta?: number) {
   if (!living(e) || e.typeId === "minecraft:player") return;
   let x = malditos.get(e.id);
   if (!x) malditos.set(e.id, (x = { e, ate: {} }));
-  const dura = esticaRuim(dono, luaDura(dono, `maldicao_${m}`, MALDICAO_DURA[m]));
+  const dura = resta ?? duraPraga(dono, luaDura(dono, `maldicao_${m}`, MALDICAO_DURA[m]));
   x.ate[m] = now() + dura;
   if (dono) x.dono = dono;
   if (m === "peso") e.addEffect("slowness", dura, { amplifier: forte(e) ? 0 : 2, showParticles: false });
@@ -263,7 +263,7 @@ function corrente(a: Entity, x: { b: Entity }) {
 }
 export function liga(dono: Player, a: Entity, b: Entity) {
   if (!living(a) || !living(b) || a.id === b.id) return;
-  const x = { a, b, dono, ate: now() + esticaRuim(dono, luaDura(dono, "maldicao_elo", ELO_DURA)), junto: 0 };
+  const x = { a, b, dono, ate: now() + duraPraga(dono, luaDura(dono, "maldicao_elo", ELO_DURA)), junto: 0 };
   elos.set(a.id, x);
   corrente(a, x);
   sound(a.dimension, "random.anvil_use", a.location, 0.2, 0.6);
@@ -325,11 +325,16 @@ function aoCair(ev: Parameters<(typeof hurtHooks)[number]>[0]) {
   system.run(() => salva(alvo as Player));
 }
 
-function passaAdiante(dono: Player, morto: Entity, ate: Partial<Record<Maldicao, number>>) {
+function passaAdiante(dono: Player, morto: Entity, ate: Partial<Record<Maldicao, number>>, pulos = 0) {
   try {
     const m = (Object.keys(ate) as Maldicao[]).filter((k) => now() < ate[k]!);
-    const o = m.length ? herdeiro.f?.(dono, morto.id, morto.location) : undefined;
-    if (o) for (const k of m) amaldicoa(o, k, dono);
+    if (!m.length) return;
+    const doConjunto = herdeiro.f?.(dono, morto.id, morto.location);
+    const o = doConjunto ?? herdaPraga(dono, morto.id, morto.location, pulos, (x) => !malditos.has(x.id));
+    if (!o) return;
+    for (const k of m) amaldicoa(o, k, dono, doConjunto ? undefined : ate[k]! - now());
+    const x = malditos.get(o.id);
+    if (x) x.pulos = pulos + 1;
   } catch (e) {
     log("maldição não passou adiante", String(e));
   }
@@ -424,7 +429,7 @@ function inicia() {
     if (ev.deadEntity.typeId === "minecraft:player") camada(ev.deadEntity as Player, BENCAO, 0);
     const x = malditos.get(id);
     malditos.delete(id);
-    if (x?.dono?.isValid) passaAdiante(x.dono, ev.deadEntity, x.ate);
+    if (x?.dono?.isValid) passaAdiante(x.dono, ev.deadEntity, x.ate, x.pulos);
     // o golpe que matou o primeiro alvo do elo ainda passa na próxima parcela
     for (const [k, x] of elos) if (x.b.id === id) elos.delete(k);
   });

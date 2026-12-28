@@ -81,10 +81,6 @@ export function buildHudString(p: Player): string | undefined {
     const ready = r.cd.get(a.id) ?? 0;
     resto += `${a.racial ? G.racial : G.ready} ${t < ready ? `§7${a.name} §c${Math.ceil((ready - t) / 20)}s` : `§f${a.name}`}  `;
   }
-  if (d.cls === "feiticeiro" && r.overcharge > 0) {
-    const n = Math.max(0, Math.min(5, r.overcharge));
-    resto += G.ocFull.repeat(n) + G.ocEmpty.repeat(5 - n) + " ";
-  }
   if (t < r.beastUntil) resto += `${G.beast}§2Fera `;
   for (const linha of estadoHud) resto += linha(p);
   const lt = lockTarget(p);

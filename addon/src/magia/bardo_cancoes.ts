@@ -16,6 +16,7 @@ import { tocaEfeito } from "./bardo_efeitos";
 import { brilha } from "./brilho";
 import { aura, defineConjuracao, encerraSustentada, estaConjurando, semAura, sustenta, sustentando } from "./conjuracao";
 import { dura, larga } from "./favores";
+import { coroDe } from "./passivas";
 
 export const CANCOES = {
   alcance: 12,
@@ -31,8 +32,8 @@ export const CANCOES = {
 export const bardoGanchos: { conjunto: (p: Player) => string } = { conjunto: () => "" };
 export const danoDoSom = (p: Player) => (bardoGanchos.conjunto(p) === "opera_tempestade" ? 1.15 : 1);
 export const posturaDoSom = (p: Player) => (bardoGanchos.conjunto(p) === "carrilhao" ? 1.35 : 1);
-export const controleDoSom = (p: Player) => (bardoGanchos.conjunto(p) === "fiandeira" ? 1.3 : 1);
-const manaDaCancao = (p: Player) => (bardoGanchos.conjunto(p) === "fiandeira" ? 0.75 : 1);
+export const controleDoSom = (p: Player) => (bardoGanchos.conjunto(p) === "fiandeira" ? 1.3 : 1) * coroDe(p);
+const manaDaCancao = (p: Player) => (bardoGanchos.conjunto(p) === "fiandeira" ? 0.75 : 1) * (2 - coroDe(p));
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const dano = (p: Player, id: string) => SKILLS[id].base * potencia() * danoDoSom(p);

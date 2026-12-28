@@ -255,7 +255,8 @@ export const ORIGIN_SKILL: Record<string, string> = {
 /** o que a origem começa sabendo além da primeira: a segunda magia de quem precisa dela para lutar e o Véu das mágicas */
 export const ORIGIN_EXTRA: Record<string, string[]> = {
   mago: [VEU.id],
-  feiticeiro: [VEU.id],
+  // um segundo elemento, para trocar entre os dois e carregar o golpe
+  feiticeiro: ["brasa", VEU.id],
   druida: [VEU.id],
   bruxo: ["fogo_fatuo", VEU.id],
   bardo: ["marcha_trovao", VEU.id],
