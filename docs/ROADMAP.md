@@ -84,7 +84,7 @@ aquece o núcleo; quente bate mais forte, passando do limite fica lento e expost
 fortaleza com chefe próprio. Os poderes-base podem crescer.
 
 **Ordem nova (Luis, 28/12): a base do mod fica pronta antes dos reinos.** Combate à distância e Tecnologia vêm ANTES do
-Arquipélago. Proposta de números: fim da 0.15 e Alquimia; 0.16 Combat update 3 (escudos, armas à distância, gancho, ajuste
+Arquipélago. Proposta de números: a 0.15 termina com a Alquimia, na 0.15.54; 0.16 Combat update 3 (escudos, armas à distância, gancho, ajuste
 geral de chefes e origens); 0.17 Tecnologia, com o Autarca; 0.18 Arquipélago Vivo; 0.19 Segundo Reino; 0.20 Mundo que reage.
 Os títulos e as menções antigas abaixo ainda usam a numeração anterior (Arquipélago 0.16, Segundo Reino 0.17, Mundo que
 reage 0.18): vale esta ordem.
@@ -393,7 +393,7 @@ Versão só de magia, depois do combate e antes do Arquipélago, que já nasce p
 - **Magia no mundo (ideia do Luis, 2026-12-25):** academia de magia, casas de bruxas, covens e centros alquímicos; NPCs mágicos pacíficos e
   hostis; chefes novos em algumas dessas estruturas. Detalhes em `docs/MAGIA.md`.
 
-## Alquimia (versão menor, entre a 0.15 e a 0.16; número a definir)
+## Alquimia (subversão da 0.15, logo depois da 0.15.53; decidido com o Luis em 28/12)
 Decidida com o Luis em 2026-12-25: caldeirão, receitas descobertas, elixires, óleos, frascos e poções de bruxa. Detalhes em `docs/MAGIA.md`.
 
 ## Fila da 0.15: um ponto por subversão (pedido do Luis em 2026-12-25)
