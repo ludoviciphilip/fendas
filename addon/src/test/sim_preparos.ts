@@ -2,6 +2,7 @@
 import { BlockVolume, Entity, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
 import { migrate, semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
+import { getMarks } from "../combat/combat";
 import { definePvp } from "../combat/pvp";
 import { getRT, maxMp } from "../combat/state";
 import { getData } from "../core/data";
@@ -61,6 +62,8 @@ async function run() {
     /** golpe do jogador, fora da janela do anterior; devolve a vida tirada, na escala do jogador */
     const bate = async (e: Entity, dano = 10) => {
       await wait(14);
+      // postura quebrada fere mais: sem zerar, o bicho fraco media 1,5 vez a cada dois golpes
+      Object.assign(getMarks(e), { post: 0, stunUntil: 0 });
       health(e)!.resetToMaxValue();
       const antes = vida(e);
       dealDamage(e, dano, p, "entityAttack");
@@ -305,10 +308,10 @@ async function run() {
       const a0 = vida(p);
       p.applyDamage(8, { cause: "fall" as never });
       check("sapo: a queda não fere", vida(p) >= a0, `${a0} -> ${vida(p)}`);
-      p.teleport({ x: C.x, y: Y + 6, z: C.z });
-      await wait(3);
-      p.teleport({ x: C.x, y: Y, z: C.z });
-      await wait(8);
+      p.teleport({ x: C.x, y: Y + 6, z: C.z }, { keepVelocity: false });
+      await wait(5);
+      for (let i = 0; i < 60 && !p.isOnGround; i++) await wait(1); // cai de verdade
+      await wait(4);
       check("sapo: lodo onde cai", zonas.some((x) => x.qual === "lodo"));
       estadoDe(p).bruxa!.resta = 10;
       await wait(15);
