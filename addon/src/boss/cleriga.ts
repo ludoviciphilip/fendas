@@ -550,6 +550,8 @@ function varre(e: Entity, L: Luta, alvo: Player) {
 }
 /** onde ela pode surgir: piso livre, à vista do alvo, a `perto` dele e sem sair do salão */
 function ondeSurgir(e: Entity, L: Luta, ref: Vector3, perto = [5.5, 4.5, 6.5, 7], minimo = 3.5): Vector3 | undefined {
+  // quem caiu num buraco (ou voou) não a leva junto: ela surge perto de onde a luta acontece
+  if (Math.abs(ref.y - L.casa.y) > 8) ref = L.casa;
   const arena = e.hasTag("fendas_boss_arena");
   const a0 = rand.next() * Math.PI * 2;
   for (const [centro, raios] of [[ref, perto], [L.casa, [6, 4, 8, 2, 0]]] as [Vector3, number[]][])
