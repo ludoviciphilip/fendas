@@ -4,6 +4,7 @@
  * Relógio trocado (`fingeLua`): a hora do mundo não muda.
  * scriptevent fendas:simfavores
  */
+import { CAJADO } from "../magia/varinhas_dados";
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { SKILLS, semRequisito } from "../build/memory";
 import { ABILITIES, castSelected, custoMana } from "../classes/abilities";
@@ -12,7 +13,7 @@ import { getData } from "../core/data";
 import { alive } from "../core/util";
 import { ativaLua, encerraLua } from "../magia/lua_viuva";
 import { ajusteDe } from "../magia/ajustes";
-import { conjuracaoDe, encerraSustentada, cancela, sustentando } from "../magia/conjuracao";
+import { noRitmo, conjuracaoDe, encerraSustentada, cancela, sustentando } from "../magia/conjuracao";
 import { LUA, SEM_LUA, TABELA, avisaAoAnoitecer, avisadosTeste, desconto, descontoDoLugar, dura, favoresTeste, fingeLua, grupoDaFase, larga, lua, luaDaMagia, reforcoDaRainha, textoDaLua } from "../magia/favores";
 import { paraEfeitos } from "../magia/formas";
 import { palco, wait } from "./sim_poderes_shadar";
@@ -79,7 +80,7 @@ async function run() {
         const antes = r.mp;
         const mostrado = custoMana(p, ABILITIES.get(id)!);
         castSelected(p);
-        await wait(conjuracaoDe(id).tempo + 4);
+        await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 4);
         return { pago: antes - r.mp, mostrado };
       };
       for (const [id, item, favor, outra] of [
@@ -171,6 +172,7 @@ async function run() {
 
       // ---- Rainha da Lua: vale o maior ----
       fingeLua(5);
+      eq.setEquipment(EquipmentSlot.Mainhand, undefined); // sem o alcance do cajado na conta
       reforcoDaRainha.f = () => true;
       check("com o reforço da Rainha a área de forma não soma", larga(p, "labareda", 10) === 10, String(larga(p, "labareda", 10)));
       check("fora das formas e na duração segue valendo", perto(larga(p, "lanca_raios", 10), 11) && dura(p, "bosque", 100) === 110);

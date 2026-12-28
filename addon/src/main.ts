@@ -31,7 +31,8 @@ import { startCameraArma } from "./combat/camera_arma";
 import { alternaCameraTrava, medeMouse, startCameraAcao } from "./combat/camera_acao";
 import { startLockOn } from "./combat/lockon";
 import { playAct } from "./combat/anim";
-import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, levelCap, xpToNext } from "./combat/state";
+import { applyVigor, dropRT, getRT, maxMp, maxSt, addXp, xpToNext } from "./combat/state";
+import { startXp } from "./combat/xp";
 import { startWeaponFx } from "./combat/weaponfx";
 import { PROPRIAS, SKILLS, MAX_STONES, ashSkill, engrave, learn, migrate, missingReq, semRequisito } from "./build/memory";
 import { habilidadeDoPergaminho } from "./build/pergaminho";
@@ -205,7 +206,7 @@ system.beforeEvents.startup.subscribe((ev) => {
     (origin, lvl: number) =>
       asPlayer(origin, (p) => {
         const d = getData(p);
-        const target = Math.max(1, Math.min(levelCap(), Math.floor(lvl)));
+        const target = Math.max(1, Math.min(999, Math.floor(lvl)));
         if (target <= d.lvl) {
           d.lvl = target;
           d.xp = 0;
@@ -1042,6 +1043,7 @@ function start() {
   startReactions();
   startAbilities();
   startMobs();
+  startXp();
   startFaixas();
   startRealm();
   startLairs();

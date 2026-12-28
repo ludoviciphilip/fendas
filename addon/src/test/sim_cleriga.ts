@@ -47,12 +47,39 @@ async function run(parte?: "golpes" | "ritual") {
       const fixa = (o: typeof cleTeste.fixo = {}) => (cleTeste.fixo = { emenda: false, revolta: false, surge: "nada", ...o });
       fixa();
       F.length = 0;
-      // de noite nascem monstros na plataforma
+      // de noite nascem monstros na plataforma; e urso-polar, que não é "monster", já empurrou o boneco para fora dela
       const varre = system.runInterval(() => {
-        for (const m of dim.getEntities({ families: ["monster"], location: C, maxDistance: 45 })) if (!m.hasTag("fendas_teste") && !m.hasTag("fendas_boss_add")) m.remove();
+        // duas buscas: os inimigos do mod são "monster" e não "mob"; os bichos do Minecraft, o contrário
+        for (const familia of ["monster", "mob"])
+          for (const m of dim.getEntities({ families: [familia], excludeTypes: ["minecraft:player"], location: C, maxDistance: 45 }))
+            if ((familia === "monster" || m.typeId.startsWith("minecraft:")) && !m.hasTag("fendas_teste") && !m.hasTag("fendas_boss_add")) m.remove();
       }, 2);
-      parar = () => system.clearRun(varre);
       const e = spawnMob(dim, "cleriga_corrompida", C, { tag: "fendas_teste" })!;
+      // diário: se ela ficar sem ninguém, ou se algo de fora mexer na luta, o log diz o quê
+      let fora = false;
+      const onde = (x: { x: number; y: number; z: number }) => `${(x.x - X).toFixed(1)} ${(x.y - Y).toFixed(1)} ${(x.z - Z).toFixed(1)}`;
+      const nota = (...x: unknown[]) => log("[simcleriga] DIÁRIO", system.currentTick, ...x);
+      const vigia = system.runInterval(() => {
+        const ok = p.isValid && living(p) && p.dimension.id === e.dimension?.id && Math.hypot(p.location.x - C.x, p.location.z - C.z) <= 28;
+        if (ok !== fora) return;
+        fora = !ok;
+        nota(ok ? "o boneco voltou" : "SEM O BONECO", p.isValid ? `vida ${health(p)?.currentValue} em ${onde(p.location)} modo ${p.getGameMode()}` : "inválido");
+      }, 1);
+      const quem = (x?: { typeId: string }) => x?.typeId ?? "ninguém";
+      const feriu_ = world.afterEvents.entityHurt.subscribe((ev) => {
+        const autor = ev.damageSource.damagingEntity;
+        if (ev.hurtEntity.id === p.id && autor?.id !== e.id) nota("boneco levou", ev.damage.toFixed(1), ev.damageSource.cause, "de", quem(autor), "por", quem(ev.damageSource.damagingProjectile));
+        if (ev.hurtEntity.id === e.id && autor?.id !== p.id) nota("ela levou", ev.damage.toFixed(1), ev.damageSource.cause, "de", quem(autor), "por", quem(ev.damageSource.damagingProjectile));
+      });
+      const morreu_ = world.afterEvents.entityDie.subscribe((ev) => {
+        if (ev.deadEntity.id === p.id) nota("BONECO MORREU", ev.damageSource.cause, "de", quem(ev.damageSource.damagingEntity));
+      });
+      parar = () => {
+        system.clearRun(varre);
+        system.clearRun(vigia);
+        world.afterEvents.entityHurt.unsubscribe(feriu_);
+        world.afterEvents.entityDie.unsubscribe(morreu_);
+      };
       e.addTag("fendas_boss_arena");
       await wait(45);
       let L = cleTeste.lutas.get(e.id)!;
@@ -327,6 +354,17 @@ async function run(parte?: "golpes" | "ritual") {
         await espera();
       }
       check("some: surge sempre em lugar válido, dentro do salão e aberta", bons === 8, ruins.join(" | "));
+      // quem caiu num buraco não a leva junto
+      caixa(-1, -21, -1, 1, -21, 1, "minecraft:stone");
+      F.length = 0;
+      p.teleport({ x: X + 0.5, y: Y - 20, z: Z + 0.5 });
+      await wait(5);
+      comeca(e, L, "some", p);
+      for (let k = 0; k < 40 && !conta("brecha"); k++) (await wait(2), cura());
+      check("some: não vai atrás de quem caiu", p.location.y < Y - 15 && Math.abs(e.location.y - Y) < 1.5, `ela ${(e.location.y - Y).toFixed(1)}, boneco ${(p.location.y - Y).toFixed(1)}`);
+      caixa(-1, -21, -1, 1, -21, 1, "minecraft:air");
+      await poe(2);
+      await espera();
       check("some: no mínimo 12 s entre dois", recarga >= 240, `${recarga} ticks`);
       caixa(-6, 0, -6, 6, 3, 6, "minecraft:air");
 

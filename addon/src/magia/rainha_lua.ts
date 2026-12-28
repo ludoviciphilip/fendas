@@ -10,6 +10,7 @@ import { playAct } from "../combat/anim";
 import { cliqueHooks, hurtHooks } from "../combat/combat";
 import { aimDir } from "../combat/lockon";
 import { efeitoHostil, podeFerirNoGolpe } from "../combat/pvp";
+import { forcaDeEfeito } from "../combat/pressagio";
 import { getRT, manaDoGolem, maxMp, spendSt, total } from "../combat/state";
 import { getData, markDirty } from "../core/data";
 import { VFX_DURA } from "../core/vfx_dados";
@@ -414,7 +415,7 @@ function pensa(g: Golem) {
       g.golpe = now() + RAINHA.golem.cadencia;
       e.setRotation({ x: 0, y: (Math.atan2(e.location.x - alvo.location.x, alvo.location.z - e.location.z) * 180) / Math.PI });
       estado(e, 2);
-      fere(p, alvo, RAINHA.golem.dano + RAINHA.golem.porInt * total(getData(p), "int"));
+      fere(p, alvo, (RAINHA.golem.dano + RAINHA.golem.porInt * total(getData(p), "int")) * forcaDeEfeito(p));
       if (!forte(alvo)) provoca(alvo, e); // chefe leva o golpe e continua atrás de quem estava
       sound(e.dimension, "mob.irongolem.hit", e.location, 0.6, 1.4);
       return;

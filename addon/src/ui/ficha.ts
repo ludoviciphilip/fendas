@@ -4,10 +4,11 @@ import { ItemStack, Player } from "@minecraft/server";
 import { ATTR_NAMES, AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
 import { ABILITIES } from "../classes/abilities";
-import { SKILLS, WEAPON_NAMES, propriaDe } from "../build/memory";
-import { MAX_NIVEL, ehMagia, nivelDe } from "../magia/maestria";
+import { SKILLS, WEAPON_NAMES, propriaDe, reqDe } from "../build/memory";
+import { MAX_NIVEL, ehMagia, nivelDe, textoFoco, textoProximo } from "../magia/maestria";
 import { VEU, seguraTexto } from "../magia/veu_dados";
-import { VARINHA, VARINHAS, varinhaDe } from "../magia/varinhas_dados";
+import { ajusteDe } from "../magia/ajustes";
+import { VARINHAS, varinhaDe } from "../magia/varinhas_dados";
 import { CATALYSTS, CUSTOM_WEAPONS, SCHOOL_NAME, bonusArma, fmtScaling, potenciaDe } from "../build/scaling";
 import { Janela } from "./janela";
 import { comChave, deOnde } from "./conquistas";
@@ -286,6 +287,14 @@ const chaveLore = (o: string) => (o.startsWith("chave:") || o === "fendas:chave_
 const H = (t: string) => `§6${t}§r`;
 const recarga = (cd: number) => `${Math.round(cd / 2) / 10}`.replace(".", ",") + " s";
 
+/** o que o próximo nível de maestria melhora e o que muda entre varinha e cajado */
+function fichaMaestria(id: string, n: number): string[] {
+  const foco = textoFoco(id);
+  // o Véu tem as linhas próprias dele, com os golpes de cada nível
+  const prox = id === VEU.id ? "" : textoProximo(id, n);
+  return [...(prox ? [`${H(`Na maestria ${n + 1}:`)} ${prox}.`] : []), ...(foco ? [foco] : [])];
+}
+
 /** o Véu cresce em golpes: a ficha mostra o nível de agora e o próximo que muda */
 function veuNaFicha(n: number): string[] {
   const prox = VEU.golpes.findIndex((g, i) => i >= n && g > VEU.golpes[n - 1]) + 1;
@@ -297,7 +306,7 @@ function fichaSkill(p: Player, id: string): string {
   const m = SKILLS[id];
   if (!a || !m) return "";
   const d = getData(p);
-  const req = (Object.entries(m.req) as [AttrKey, number][]).map(([k, v]) => `${total(d, k) >= v ? "§a" : "§c"}${ATTR_NAMES[k]} ${v} §7(você: ${total(d, k)})`);
+  const req = reqDe(d, id).map(([k, v]) => `${total(d, k) >= v ? "§a" : "§c"}${ATTR_NAMES[k]} ${v} §7(você: ${total(d, k)})`);
   const usa = m.school === "tecnica" ? (WEAPON_NAMES[m.weapon ?? ""] ?? m.weapon ?? "qualquer arma") : m.school === "aprendiz" ? "cajado, varinha, selo ou instrumento na mão" : m.school === "cancao" ? "instrumento na mão principal" : m.school === "feitico" ? "cajado na mão" : m.school === "milagre" ? "selo na mão" : "cajado ou selo na mão";
   const origem = comChave(p) ? deOnde(p, id) : "";
   return [
@@ -306,7 +315,8 @@ function fichaSkill(p: Player, id: string): string {
     a.desc,
     "",
     `${H("Tipo:")} ${SCHOOL_NAME[m.school]}§r, ${usa}`,
-    `${H("Custo:")} ${a.mp ? String(Math.round(custoMana(p, a) * 10) / 10).replace(".", ",") + " de mana" : (a.st ?? 0) + " de stamina"}   ${H("Recarga:")} ${recarga(a.cd)}`,
+    `${H("Custo:")} ${a.mp ? String(Math.round(custoMana(p, a) * 10) / 10).replace(".", ",") + " de mana" : (a.st ?? 0) + " de stamina"}   ${H("Recarga:")} ${recarga(a.mp ? a.cd * ajusteDe(p, id).recarga : a.cd)}`,
+    ...(a.mp && ehMagia(id) ? fichaMaestria(id, d.learned?.includes(id) ? nivelDe(d, id) : 1) : []),
     `${H("Exige:")} ${req.length ? req.join("§r, ") : "nenhum atributo"}`,
     ...(origem ? ["", `${H("De onde vem:")} ${origem}`] : []),
     // surpresa não diz o que pede, e o que o Mercador vende não tem aula
@@ -338,9 +348,10 @@ function fichaItem(p: Player, id: string): string {
       `${H("Escala com:")} ${fmtScaling(cat.sc)}`,
       `${H("Potência nas suas mãos:")} ${potenciaDe(p, cat).toFixed(2).replace(".", ",")}x`
     );
+    if (cat.kind === "cajado") out.push("Lento e pesado: demora mais para conjurar e recarregar, mas as magias médias e fortes saem bem mais fortes e alcançam mais longe.");
     const v = varinhaDe(id);
     if (v) {
-      out.push(`Uma mão. Conjura ${Math.round((1 - VARINHA.tempo) * 100)}% mais depressa que um cajado, com ${Math.round((1 - VARINHA.poder) * 100)}% menos força.`);
+      out.push("Uma mão. Conjura e recarrega bem mais depressa que um cajado e gasta menos mana, mas fere menos nas magias médias e fortes. Melhor nas magias leves e de movimento.");
       if (v.efeito) out.push(v.efeito);
       if (v.chefeNome) out.push(`Também é o prêmio da primeira vitória contra ${v.chefeNome}.`);
     }

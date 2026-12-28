@@ -24,7 +24,7 @@ import {
   sound,
   sub,
   up, naMira } from "../core/util";
-import { getRT, maxMp, maxSt, spendMp, spendSt, total, naVassoura } from "../combat/state";
+import { custoPossivel, getRT, maxMp, maxSt, spendMp, spendSt, total, naVassoura } from "../combat/state";
 import { addPostureExt, aoEsquivar, getMarks, hurtHooks } from "../combat/combat";
 import { playAct as anim } from "../combat/anim";
 import { launch } from "../combat/projectiles";
@@ -43,9 +43,11 @@ import { aponta, liga, move, segue, solto, tira } from "../magia/efeitos";
 import { soltaSinal } from "../magia/sinais";
 import { startTemporarios } from "../magia/temporarios";
 import { ajusteDe, soltou } from "../magia/ajustes";
+import { cdDe } from "../magia/maestria";
 import { herdeiro } from "../magia/herdeiro";
 import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
+import { DE_PRESSAGIO, forcaDeEfeito } from "../combat/pressagio";
 import { esticaRuim } from "../magia/ajustes";
 import { CATALYSTS, catalystFor, fits, mainhand, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
@@ -448,7 +450,7 @@ def({
     anim(p, "cast_forward");
     const dim = p.dimension;
     const dura = esticaRuim(p, 160);
-    const golpe = SKILLS.maldicao.base * P();
+    const golpe = SKILLS.maldicao.base * P() * forcaDeEfeito(p);
     const centro = { ...t.location };
     const perto = enemiesNear(dim, centro, larga(p, "maldicao", MALDICAO_RAIO), p)
       .filter((e) => e.id !== t.id && alive(e))
@@ -1465,12 +1467,15 @@ export function castSelected(p: Player) {
 }
 
 nomeDaMagia.f = (id) => A.get(id)?.name;
+cdDe.f = (id) => A.get(id)?.cd;
 /** o que a magia custa de verdade nas mãos de `p`: catalisador, maestria, armadura, lua e lugar de poder */
 export function custoMana(p: Player, a: Ability): number {
-  if (!a.mp || a.racial) return a.mp ?? 0;
+  if (!a.mp) return 0;
+  if (a.racial) return custoPossivel(getData(p), a.mp);
   const m = PROPRIAS[a.id] ? undefined : SKILLS[a.id];
   const doFoco = m && m.school !== "tecnica" ? (catalystFor(p, m.school)?.cat.costMult ?? 1) : 1;
-  return a.mp * doFoco * ajusteDe(p, a.id).mana;
+  const custo = a.mp * doFoco * ajusteDe(p, a.id).mana;
+  return !m || emAula.get(p.id) === a.id ? custoPossivel(getData(p), custo) : custo;
 }
 
 export function startAbilities() {

@@ -1,5 +1,6 @@
 /** Magia da 0.15: Transmutação e Adivinhação.
  *  scriptevent fendas:simtransmuta (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { BlockPermutation, EnchantmentType, EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { castSelected } from "../classes/abilities";
@@ -9,7 +10,7 @@ import { camOcupada } from "../core/camera";
 import { getData } from "../core/data";
 import { dealDamage, distXZ, health, living, log } from "../core/util";
 import { adivinhaTeste, destino, leitura } from "../magia/adivinhacao";
-import { conjuracaoDe } from "../magia/conjuracao";
+import { noRitmo, conjuracaoDe } from "../magia/conjuracao";
 import { paraEfeitos } from "../magia/formas";
 import { ganchos } from "../magia/ganchos_adivinha";
 import { GRUPOS, POR_VEZ, modeloOlhado, rende, tipoMudado, transmutaTeste } from "../magia/transmutacao";
@@ -76,7 +77,7 @@ async function run() {
       r.cd.delete(id);
       const antes = r.mp;
       castSelected(p);
-      await wait(conjuracaoDe(id).tempo + extra);
+      await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + extra);
       return antes - r.mp;
     };
     const cajado = () => {

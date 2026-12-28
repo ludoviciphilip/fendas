@@ -7,7 +7,7 @@
 import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { atRestPlace, semRequisito } from "../build/memory";
 import { hurtHooks } from "../combat/combat";
-import { getRT, maxMp, maxSt, total } from "../combat/state";
+import { custoPossivel, getRT, maxMp, maxSt, total } from "../combat/state";
 import { getData, markDirty } from "../core/data";
 import { RGBA, add, alive, basisFromYaw, dealDamage, distXZ, fx, health, isOverworld, living, log, msg, mul, now, rand, sound, up, vidaNoGolpe } from "../core/util";
 import { spawnMob } from "../realm/mobs";
@@ -86,10 +86,10 @@ const CARNE = new Set(["beef", "cooked_beef", "porkchop", "cooked_porkchop", "mu
 const ficha = (p: Player) => (getData(p).familiares ??= { meus: [], caidos: {}, presa: 0 });
 export const tem = (p: Player, k: Familiar) => !!getData(p).familiares?.meus.includes(k);
 
-/** força do bônus: Fé manda, Intelecto ajuda um pouco */
+/** força do bônus: Fé ou Presságio (o maior) manda, Intelecto ajuda um pouco */
 export function potenciaDe(p: Player): number {
   const d = getData(p);
-  return Math.min(1.6, 1 + 0.02 * Math.max(0, total(d, "fe") - 10) + 0.01 * Math.max(0, total(d, "int") - 5));
+  return Math.min(1.6, 1 + 0.02 * Math.max(0, Math.max(total(d, "fe"), total(d, "pre")) - 10) + 0.01 * Math.max(0, total(d, "int") - 5));
 }
 
 export function conquista(p: Player, k: Familiar) {
@@ -148,10 +148,11 @@ function recolhe(dono: string) {
 export function impedimento(p: Player, k: Familiar): string | undefined {
   const d = getData(p);
   if (!tem(p, k)) return "Ele ainda não segue você.";
-  if (!semRequisito.has(p.id) && (total(d, "fe") < REGRA.req.fe || total(d, "int") < REGRA.req.int)) return `Pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int}.`;
+  // o Presságio vale no lugar da Fé ou do Intelecto
+  if (!semRequisito.has(p.id) && (Math.max(total(d, "fe"), total(d, "pre")) < REGRA.req.fe || Math.max(total(d, "int"), total(d, "pre")) < REGRA.req.int)) return `Pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int}, ou Presságio ${REGRA.req.fe}.`;
   const resta = (d.familiares!.caidos[k] ?? 0) - Date.now();
   if (resta > 0) return `Ainda se recompõe: espere ${Math.ceil(resta / 1000)} segundos.`;
-  if (getRT(p).mp < REGRA.mana) return "Falta mana para chamar.";
+  if (getRT(p).mp < custoPossivel(getData(p), REGRA.mana)) return "Falta mana para chamar.";
   return undefined;
 }
 
@@ -164,7 +165,7 @@ export function chamar(p: Player, k: Familiar): boolean {
   const f = ficha(p);
   if (!poe(p, k)) return false;
   const r = getRT(p);
-  r.mp -= REGRA.mana;
+  r.mp -= custoPossivel(getData(p), REGRA.mana);
   if (f.caidos[k] !== undefined) {
     delete f.caidos[k];
     f.presa = Math.min(REGRA.teto, f.presa + REGRA.presa);
@@ -630,7 +631,7 @@ export function textoFamiliares(p: Player): string {
     return `§d${d.nome}§r (${onde}§r)\n§7${d.papel}`;
   });
   const presa = f?.presa ? `§b${Math.round(f.presa * 100)}% da sua mana máxima estão presos. Durma, ou descanse perto de uma cama ou no Santuário.§r\n\n` : "";
-  return `${presa}§7Um de cada vez. Chamar pede Fé ${REGRA.req.fe}, Intelecto ${REGRA.req.int} e um pouco de mana; a força do bônus cresce com a Fé.\n\n${linhas.join("\n\n")}`;
+  return `${presa}§7Um de cada vez. Chamar pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int} (ou Presságio ${REGRA.req.fe}) e um pouco de mana; a força do bônus cresce com a Fé ou o Presságio.\n\n${linhas.join("\n\n")}`;
 }
 
 export async function paginaDeFamiliares(p: Player): Promise<void> {

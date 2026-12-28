@@ -69,7 +69,7 @@ async function run() {
       await B.limpa();
       const e = await T.alvo(0, 7);
       const c = await lanca(e);
-      check("cobra mana e recarga", c.mana > 33 && c.mana <= 46 && c.cd > 320 && c.cd <= 400, `mana ${c.mana.toFixed(1)}, recarga ${c.cd}`);
+      check("cobra mana e recarga", c.mana > 33 && c.mana <= 46 && c.cd > 560 && c.cd <= 644, `mana ${c.mana.toFixed(1)}, recarga ${c.cd}`);
       check("nasce uma sombra, perto do inimigo", soltas().length === 1 && !!meu() && Math.hypot(meu()!.e.location.x - e.location.x, meu()!.e.location.z - e.location.z) < 2.5, `${soltas().length}`);
       check("com silhueta e tamanho", meu()?.e.getProperty("fendas:forma") === 0 && Number(meu()?.e.getProperty("fendas:porte")) > 0.5);
       await acabou();

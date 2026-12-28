@@ -71,7 +71,7 @@ const ritmo = new Map<string, Ritmo>();
 
 export function danoDeGarra(p: Player, g: Garras): number {
   const d = getData(p);
-  return g.base + g.porForca * total(d, "for") + g.porNivel * d.lvl;
+  return g.base + g.porForca * total(d, "for") + g.porNivel * (Math.min(d.lvl, 35) + 0.25 * Math.max(0, d.lvl - 35));
 }
 /** dano de script, "físico": arma na mão, encantamento e escalonamento não contam */
 function rasga(p: Player, e: Entity, dano: number, postura: number, empurra: number) {

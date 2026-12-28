@@ -1,7 +1,7 @@
 import { HudElement, HudVisibility, Player, world } from "@minecraft/server";
 import { estadoHud } from "./estado_hud";
 import { getData } from "../core/data";
-import { ganhoXp, getRT, levelCap, maxMp, maxSt, exhausted, xpToNext } from "../combat/state";
+import { ganhoXp, getRT, maxMp, maxSt, exhausted, xpToNext } from "../combat/state";
 import { selectedFor } from "../classes/abilities";
 import { now, hudTitleSuppressed, vidaEfetiva } from "../core/util";
 import { lockTarget } from "../combat/lockon";
@@ -94,10 +94,13 @@ export function buildHudString(p: Player): string | undefined {
       resto += `§c◎ ${v ? v.atual + "♥" : ""} `;
     } catch {}
 
-  // XP: o quanto falta e, por alguns segundos, o que acabou de entrar
-  const teto = d.lvl >= levelCap();
+  // XP: o quanto falta e, por alguns segundos, o que acabou de entrar; números grandes em milhares para caber
   const g = ganhoXp.get(p.id);
-  const xp = teto ? "XP no limite" : `XP ${Math.floor(d.xp)}/${xpToNext(d.lvl)}${g && t < g.ate ? ` +${g.soma}` : ""}`;
+  const falta = xpToNext(d.lvl);
+  const mil = (n: number) => (falta < 10000 ? `${Math.floor(n)}` : `${(Math.floor(n / 100) / 10).toFixed(1).replace(".", ",")}k`);
+  const ganho = g && t < g.ate ? ` +${g.soma >= 10000 ? `${Math.floor(g.soma / 1000)}k` : g.soma}` : "";
+  const base = `XP ${mil(d.xp)}/${mil(falta)}`;
+  const xp = (base + ganho).length <= 20 ? base + ganho : base;
   const nv = d.lvl > 9 && d.lvl < 100 ? `Nv ${d.lvl}` : `Nv${d.lvl}`; // comprimento ímpar centraliza no campo de 7
   return (
     HUD_MARK +
@@ -113,7 +116,7 @@ export function buildHudString(p: Player): string | undefined {
     campo(`Mana ${Math.round(r.mp)}/${Math.round(mpMax)}`, 16) +
     campo(`Stamina ${Math.round(r.st)}/${Math.round(stMax)}`, 16) +
     campo(nv.padStart(nv.length + ((7 - nv.length) >> 1)), 7) +
-    (teto ? nivel(1, 1) : nivel(d.xp, xpToNext(d.lvl))) +
+    nivel(d.xp, falta) +
     campo(xp, 20) +
     rumoDe(p, d.bussola !== false) +
     (resto || " ")

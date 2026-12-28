@@ -18,6 +18,7 @@ import { conquista, temConquista } from "../quests/concede";
 import { couracaDe } from "../realm/faixas";
 import { rewardItems, spawnMob } from "../realm/mobs";
 import { nearAnyVillage, nearWorldSpawn, pickSpawnSpot } from "./enemies";
+import { lutaPerto } from "../boss/nevoa";
 import { TAG_GUARDA } from "./guardioes";
 import { structureSites } from "./placement";
 import { allVillages } from "./villages";
@@ -747,7 +748,7 @@ interface Dia {
   regioes: string[];
 }
 export function lugarDeMago(loc: Vector3): boolean {
-  if (nearWorldSpawn(loc) || nearAnyVillage(loc)) return false;
+  if (nearWorldSpawn(loc) || nearAnyVillage(loc) || lutaPerto(loc, 64)) return false;
   if (allVillages().some((v) => distXZ(loc, v.center) < LONGE_DE_LUGAR)) return false;
   return !structureSites().some((s) => PACIFICOS.test(s.type) && distXZ(loc, s.center ?? { x: s.cx, y: 0, z: s.cz }) < LONGE_DE_LUGAR);
 }

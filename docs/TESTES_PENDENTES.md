@@ -3,6 +3,24 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.51, parte A: nível, XP e Presságio (`scriptevent fendas:simnivel` e `simpressagio` antes)
+- [ ] Subir além do 20 (`/fendas:nivel 150`): barra, "Nv150" e XP em milhares cabem na HUD no PC e no Switch 2?
+- [ ] Diário, Atributos: as oito linhas aparecem sem rolar na tela menor? Desfazer e Voltar se alcançam no controle?
+- [ ] Em grupo: quem só curou ou apoiou ganhou XP; quem ficou parado não ganhou.
+- [ ] Gerador de masmorra rende pouco; ficar matando no mesmo lugar avisa uma vez e melhora ao mudar de lugar.
+- [ ] Jogar normal, defender vila e fazer masmorra: o XP em algum momento pareceu cortado sem motivo?
+- [ ] Personagem já salvo: ficha igual, Presságio 1, magias de antes continuam saindo.
+- [ ] Bruxo novo: as duas magias do começo saem e a força parece a de antes?
+
+## 0.15.51, parte B: mana, maestria, varinha e cajado (`scriptevent fendas:simcomeco` antes)
+
+- [ ] Personagem novo de classe mágica: a mana acaba cedo demais? Três esquivas seguidas saem? Entre uma magia e outra ainda há o que fazer?
+- [ ] Guerreiro e companhia: Véu e poder de povo ainda saem com a barra pequena; a barra de mana curta aparece direito na tela.
+- [ ] `/fendas:maestria <magia> 1` e depois `5`: a diferença é sentida na espera, no custo e na força?
+- [ ] Mesma magia com varinha e com cajado: a varinha parece bem mais rápida e o cajado bem mais forte e largo?
+- [ ] Ficha da magia e Diário > Maestria: as linhas do próximo nível e de varinha/cajado cabem no PC e no Switch?
+- [ ] Clériga, chuva de lanças: o aro fica no chão até o golpe cair.
+
 ## 0.15.50, parte A (`scriptevent fendas:simlugarespoder`, `simbussola` e `simhud` antes)
 - [ ] Vencer um guardião (ou o botão de vencer no `/fendas:teste`): o feixe sobe do lugar? Ver os quatro, de dia e de noite, com Vibrant Visuals; a base assenta na obra?
 - [ ] Afastar-se em linha reta: até quantos blocos se vê o feixe, no PC e no Switch 2? Há salto, buraco ou feixe duplo perto dos 60? Morro na frente tapa direito?

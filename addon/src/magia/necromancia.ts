@@ -3,6 +3,7 @@ import { Dimension, Entity, Player, Vector3, system, world } from "@minecraft/se
 import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, overchargeMult, potencia } from "../classes/abilities";
 import { hurtHooks } from "../combat/combat";
+import { forcaDeEfeito } from "../combat/pressagio";
 import { total } from "../combat/state";
 import { getData } from "../core/data";
 import { vfx } from "../core/vfx";
@@ -180,8 +181,9 @@ def({
   cd: 900,
   cast: (p) => {
     const d = getData(p);
-    const quantos = total(d, "int") + total(d, "fe") >= SERVO.doisCom ? 2 : 1;
-    if (!ergue(p, SKILLS.erguer_ossos.base * potencia() * overchargeMult(p).mult, quantos)) {
+    const pre = total(d, "pre");
+    const quantos = Math.max(total(d, "int"), pre) + Math.max(total(d, "fe"), pre) >= SERVO.doisCom ? 2 : 1;
+    if (!ergue(p, SKILLS.erguer_ossos.base * potencia() * overchargeMult(p).mult * forcaDeEfeito(p), quantos)) {
       msg(p, "§7A terra não responde: já há ossos demais de pé.");
       return false;
     }

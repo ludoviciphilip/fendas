@@ -1,5 +1,6 @@
 /** Abadia Alagada no motor: obra encaixada no terreno, água sem vazar, caminho a pé, luz, Mestre e aulas,
  *  zona de paz, guardas presos à capela, baú por jogador e Diário. scriptevent fendas:simabadia (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { BlockVolume, Dimension, EquipmentSlot, GameMode, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { semRequisito } from "../build/memory";
@@ -8,7 +9,7 @@ import { getRT, maxMp } from "../combat/state";
 import { getData } from "../core/data";
 import { living, log } from "../core/util";
 import { TAG_ALVO } from "../magia/aula";
-import { conjuracaoDe } from "../magia/conjuracao";
+import { noRitmo, conjuracaoDe } from "../magia/conjuracao";
 import { magiasDe, precoDaAula } from "../magia/onde_aprende";
 import { withArea } from "../realm/arquipelago";
 import { spawnMob } from "../realm/mobs";
@@ -326,7 +327,7 @@ async function run() {
         getRT(p).mp = maxMp(getData(p));
         getRT(p).cd.delete(id);
         castSelected(p);
-        await wait(conjuracaoDe(id).tempo + 25);
+        await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 25);
       };
       prepara(p);
       const penas = countItem(p, "fendas:pena_celeste");

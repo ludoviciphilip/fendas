@@ -28,7 +28,8 @@ import "../magia/tempo";
 import "../magia/vida";
 import "../magia/ilusao";
 import { paginaFamiliares } from "./gancho_familiares";
-import { applyVigor, getRT, maxMp, maxSt, setClass, total, xpToNext, levelCap } from "../combat/state";
+import { applyVigor, getRT, maxMp, maxSt, setClass, total, xpToNext } from "../combat/state";
+import { ATTR_MAX } from "../combat/curva";
 import { claimQuest, ensureDaily, questProgressText, rerollQuest } from "../quests/quests";
 import { KeyInfo, MODIFIERS, makeKey, readKey } from "../core/items";
 import { SANT } from "../realm/arquipelago";
@@ -50,6 +51,7 @@ import { nearbySites } from "../world/placement";
 import { LAB_ID, LAB_NOME, temArte } from "../world/laboratorio";
 import { ondeAprende, precoDaMagia } from "../magia/onde_aprende";
 import { maestriaMenu } from "./maestria";
+import { recargaInicial } from "../magia/maestria";
 import { ashSkill, engrave, makeAsh, weaponArt, weaponOk, MAX_STONES, ORIGIN_EXTRA, ORIGIN_KIT, ORIGIN_SKILL, SKILLS, WEAPON_NAMES, atRestPlace, learn, makeScroll, migrate, missingReq, originKit, slots } from "../build/memory";
 import { VARINHAS } from "../magia/varinhas_dados";
 import { CATALYSTS, SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, weaponKind, weaponScaling } from "../build/scaling";
@@ -307,7 +309,7 @@ function ficha(p: Player) {
     `${T("Povo")} ${race ? race.color + race.name : "§7nenhum (use o Emblema)"}`,
     `${T("Origem")} ${c ? c.color + c.name : "§7nenhuma (use o Emblema)"}   ${T("Memória")} ${(d.equip ?? []).length}/${slots(d)}`,
     weaponLine(p),
-    `${T("Nível")} ${d.lvl}/${levelCap()}   ${d.lvl >= levelCap() ? "§7limite atual" : `§eFaltam ${Math.max(1, Math.ceil(xpToNext(d.lvl) - d.xp))} XP§r para o nível ${d.lvl + 1} §7(${Math.floor(d.xp)}/${xpToNext(d.lvl)})`}${d.rest > 0 ? `   §d(descanso: +${Math.floor(d.rest)})` : ""}`,
+    `${T("Nível")} ${d.lvl}   §eFaltam ${Math.max(1, Math.ceil(xpToNext(d.lvl) - d.xp))} XP§r para o nível ${d.lvl + 1} §7(${Math.floor(d.xp)}/${xpToNext(d.lvl)})${d.rest > 0 ? `   §d(descanso: +${Math.floor(d.rest)})` : ""}`,
     `${T("Recursos")} §cVida §7— §lST§r ${Math.floor(r.st)}/${maxSt(d)}   §lMP§r ${Math.floor(r.mp)}/${maxMp(d)}`,
     "",
     ATTR_KEYS.map((k) => `§7${ATTR_NAMES[k]}: §f${total(d, k)}`).join("  "),
@@ -466,6 +468,7 @@ const ATTR_EFEITO: Record<AttrKey, string> = {
   des: "armas leves e arcos",
   int: "feitiços",
   fe: "milagres",
+  pre: "maldições e invocações",
 };
 const num = (x: number) => x.toFixed(1).replace(".", ",");
 /** o que o atributo faz; se a arma na mão escala com ele, o dano de agora e o do próximo ponto */
@@ -478,7 +481,7 @@ function efeitoAttr(p: Player, k: AttrKey): string {
 /** gasta 1 ponto livre no atributo; false se não há ponto */
 export function gastaPonto(p: Player, k: AttrKey): boolean {
   const d = getData(p);
-  if (d.pts <= 0) return false;
+  if (d.pts <= 0 || total(d, k) >= ATTR_MAX) return false;
   d.pts--;
   d.bonus[k]++;
   markDirty(p);
@@ -504,7 +507,7 @@ async function attrMenu(p: Player): Promise<void> {
     const f = new Janela().compacta().foco(foco).title(d.pts > 0 ? `Atributos: ${d.pts} ${d.pts === 1 ? "ponto" : "pontos"}` : "Atributos: sem pontos");
     for (const k of ATTR_KEYS) {
       const n = feitos.filter((q) => q === k).length;
-      f.button(`${ATTR_NAMES[k]} §e${total(d, k)}${n ? ` §a(+${n})` : ""}§7  ${efeitoAttr(p, k)}`);
+      f.button(`${ATTR_NAMES[k]} §e${total(d, k)}${n ? ` §a(+${n})` : ""}§7  ${total(d, k) >= ATTR_MAX ? "no máximo" : efeitoAttr(p, k)}`);
     }
     const ult = feitos[feitos.length - 1];
     f.button(ult ? `Desfazer: ${ATTR_NAMES[ult]} -1` : "§7Desfazer").button("§7Voltar ao Diário");
@@ -583,7 +586,7 @@ export async function classMenu(p: Player, free = false): Promise<void> {
     .body(
       `§o${c.fantasy}§r\n\n${T("Papel")} ${c.role}\n${T("Vida inicial")} ${vidaDaOrigem(c)}\n${T("Atributos iniciais")} ${Object.entries(c.attrs)
         .map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} +${v}`)
-        .join(", ")}\n\n${T("Passiva")} ${c.passive}\n\n${T("Habilidade inicial")} ${HL(a?.name ?? "")}\n§7${a?.desc}${(ORIGIN_EXTRA[c.id] ?? []).length ? `\n§7Também começa com: §f${ORIGIN_EXTRA[c.id].map((x) => ABILITIES.get(x)?.name ?? x).join(", ")}` : ""}\n§7Kit: ${(ORIGIN_KIT[c.id] ?? []).map((x) => x.replace(/^\w+:/, "")).join(", ") || "mãos vazias"}\n§7Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} · Recarga ${(a!.cd / 20).toFixed(0)} s`
+        .join(", ")}\n\n${T("Passiva")} ${c.passive}\n\n${T("Habilidade inicial")} ${HL(a?.name ?? "")}\n§7${a?.desc}${(ORIGIN_EXTRA[c.id] ?? []).length ? `\n§7Também começa com: §f${ORIGIN_EXTRA[c.id].map((x) => ABILITIES.get(x)?.name ?? x).join(", ")}` : ""}\n§7Kit: ${(ORIGIN_KIT[c.id] ?? []).map((x) => x.replace(/^\w+:/, "")).join(", ") || "mãos vazias"}\n§7Custo: ${a?.mp ? a.mp + " mana" : a?.st + " stamina"} · Recarga ${((a!.cd * (a!.mp ? recargaInicial(a!.id) : 1)) / 20).toFixed(0)} s`
     )
     .button1("§aEscolher")
     .button2("§7Voltar")

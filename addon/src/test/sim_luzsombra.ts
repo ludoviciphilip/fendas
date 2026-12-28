@@ -1,5 +1,6 @@
 /** Magia da 0.15: Luz, Sombra, Bênçãos e Maldições.
  *  scriptevent fendas:simluzsombra (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
 import { ABILITIES, castSelected } from "../classes/abilities";
@@ -9,7 +10,7 @@ import { getData } from "../core/data";
 import { dealDamage, health, living, log } from "../core/util";
 import { BENCAO, LAMPEJO } from "../core/camadas";
 import { MAX_BENCAOS, VIGILIA_VIDA, abencoa, bencaosTeste, sofre, temBencao } from "../magia/bencaos";
-import { conjuracaoDe } from "../magia/conjuracao";
+import { noRitmo, conjuracaoDe } from "../magia/conjuracao";
 import { estadosTeste } from "../magia/estados";
 import { paraEfeitos } from "../magia/formas";
 import { MANTO, freios } from "../magia/freios";
@@ -34,7 +35,7 @@ async function run() {
       r.cd.delete(id);
       const antes = r.mp;
       castSelected(p);
-      await wait(conjuracaoDe(id).tempo + extra);
+      await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + extra);
       const gasto = antes - r.mp;
       check(`${id}: cobra mana`, Math.abs(gasto - ABILITIES.get(id)!.mp!) < 6, `${gasto.toFixed(1)} de ${ABILITIES.get(id)!.mp}`);
     };

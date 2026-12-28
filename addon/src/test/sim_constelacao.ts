@@ -1,4 +1,5 @@
 /** Constelação (magia/constelacao.ts). scriptevent fendas:simconstelacao (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { castSelected } from "../classes/abilities";
@@ -7,7 +8,7 @@ import { getData } from "../core/data";
 import { dealDamage, log, now } from "../core/util";
 import { vidaExtra } from "../combat/combat";
 import { passa } from "../realm/faixas";
-import { cancela, conjuracaoDe, estaConjurando } from "../magia/conjuracao";
+import { noRitmo, cancela, conjuracaoDe, estaConjurando } from "../magia/conjuracao";
 import { CONSTELA, CONSTELACAO_ID, apagaDesenho, areaDe, constelaTeste, dentro, figura } from "../magia/constelacao";
 import { paraEfeitos } from "../magia/formas";
 import { defineNivel, escolheVia } from "../magia/maestria";
@@ -80,7 +81,7 @@ async function run() {
       Object.assign(r, { mp: mana ?? maxMp(d), st: maxSt(d), exhaustedUntil: 0, dodgeUntil: 0, livreEm: 0 });
       const antes = r.mp;
       castSelected(p);
-      await wait(conjuracaoDe(CONSTELACAO_ID).tempo + 5);
+      await wait(noRitmo(conjuracaoDe(CONSTELACAO_ID).tempo, CAJADO.tempo) + 5);
       return antes - r.mp;
     };
     const desenha = async (L: P[]) => {
@@ -190,7 +191,7 @@ async function run() {
       getRT(p).cd.delete(CONSTELACAO_ID);
       getRT(p).mp = 0;
       castSelected(p);
-      await wait(conjuracaoDe(CONSTELACAO_ID).tempo + 5);
+      await wait(noRitmo(conjuracaoDe(CONSTELACAO_ID).tempo, CAJADO.tempo) + 5);
       check("olhar a estrela fecha, mesmo sem mana", !meu(), `${quantas()}`);
       await wait(60);
 

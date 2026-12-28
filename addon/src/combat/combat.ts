@@ -395,7 +395,8 @@ function resolveGolpe(ev: EntityHurtBeforeEvent) {
       const mainhand = ap.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
       if (danoDoMod.agora && r.jaCalculado !== undefined) ev.damage = r.jaCalculado; // senão a armadura descontaria duas vezes
       let base = ev.damage;
-      if (d.cls === "monge" && !mainhand) base = Math.max(base, 6) * (1 + 0.02 * (total(d, "des") - 1));
+      // acima de 40 cresce um quarto: multiplica o bônus de arma, que também cresce
+      if (d.cls === "monge" && !mainhand) base = Math.max(base, 6) * (1 + 0.02 * Math.min(total(d, "des") - 1, 39) + 0.005 * Math.max(0, total(d, "des") - 40));
       ev.damage = base;
       // de perto, o dano chega antes do evento do clique: sem isto, pesado, sequência e contra-ataque saíam sem bônus
       if (!danoDoMod.agora && t - r.cliqueEm > 1) clique(ap, mainhand, true);

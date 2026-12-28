@@ -3,6 +3,7 @@
  * de meio segundo, ou o jogo o descarta.
  */
 import { Entity, Player, system } from "@minecraft/server";
+import { forcaDeEfeito } from "../combat/pressagio";
 import { flash } from "../core/light";
 import { alive, dealDamage, enemiesNear, living, sound, up } from "../core/util";
 import { escalaArea } from "./ajustes";
@@ -21,6 +22,7 @@ function reserva(chave: string, ticks: number): boolean {
 /** brasa presa no alvo: `vezes` queimaduras de `dano` */
 export function queima(p: Player, e: Entity, dano: number, vezes = 3) {
   if (!vale(p, e) || !reserva(`${p.id}|${e.id}|brasa`, vezes * 15)) return;
+  dano *= forcaDeEfeito(p);
   segue(solto(e.dimension, "mg_brasa", e.location, 0.8), () => (alive(e) ? e.location : undefined), vezes * 15);
   for (let k = 1; k <= vezes; k++)
     system.runTimeout(() => {

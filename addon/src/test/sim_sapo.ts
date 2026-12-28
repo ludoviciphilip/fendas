@@ -1,4 +1,5 @@
 /** Sapo do Brejo (magia/sapo.ts). scriptevent fendas:simsapo (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { castSelected } from "../classes/abilities";
@@ -6,7 +7,7 @@ import { getRT, maxMp, maxSt } from "../combat/state";
 import { lockTarget, toggleLock } from "../combat/lockon";
 import { getData } from "../core/data";
 import { dealDamage, log, now } from "../core/util";
-import { cancela, conjuracaoDe } from "../magia/conjuracao";
+import { noRitmo, cancela, conjuracaoDe } from "../magia/conjuracao";
 import { paraEfeitos } from "../magia/formas";
 import { defineNivel } from "../magia/maestria";
 import { SAPO, SAPO_ID, TIPO_SAPO, encerraSapo, engolivel, sapoTeste } from "../magia/sapo";
@@ -67,7 +68,7 @@ async function run() {
       const antes = r.mp;
       const velho = meu(); // lançando de novo, o que vale é o sapo novo
       castSelected(p);
-      await ate(() => !!meu() && meu() !== velho, conjuracaoDe(SAPO_ID).tempo + 12);
+      await ate(() => !!meu() && meu() !== velho, noRitmo(conjuracaoDe(SAPO_ID).tempo, CAJADO.tempo) + 12);
       return { mana: antes - r.mp, cd: (r.cd.get(SAPO_ID) ?? 0) - now() };
     };
     const engoliu = (e: Entity) => ate(() => !!sapoTeste.presos.has(e.id) && !!e.getEffect("invisibility"), 160);
@@ -81,7 +82,7 @@ async function run() {
       const id = e.id, h0 = T.vida(e);
       golpes.clear();
       const c = await lanca();
-      check("cobra mana e recarga", c.mana > 20 && c.cd > 240 && c.cd <= 280, `mana ${c.mana.toFixed(1)}, recarga ${c.cd}`);
+      check("cobra mana e recarga", c.mana > 20 && c.cd > 340 && c.cd <= 392, `mana ${c.mana.toFixed(1)}, recarga ${c.cd}`);
       check("o sapo nasce, um só", sapos().length === 1 && !!meu(), `${sapos().length}`);
       check("nível 1: duas abocanhadas", meu()?.max === 2, `${meu()?.max}`);
       check("puxa e engole", await engoliu(e), retrato(e));

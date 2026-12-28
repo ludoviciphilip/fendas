@@ -1332,7 +1332,7 @@
     "type": "panel",
     "size": [
       "100%",
-      22
+      20
     ],
     "controls": [
       {
@@ -1355,7 +1355,7 @@
           "$pressed_button_name": "button.form_button_click",
           "size": [
             "100%",
-            20
+            18
           ],
           "$button_focus_precedence": 0,
           "bindings": [
@@ -1528,7 +1528,7 @@
           "$pressed_button_name": "button.form_button_click",
           "size": [
             "100%",
-            20
+            18
           ],
           "$button_focus_precedence": 10,
           "bindings": [

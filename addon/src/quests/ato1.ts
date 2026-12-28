@@ -53,7 +53,7 @@ export function currentStep(p: Player): number {
 export function ato1Text(p: Player): string {
   const cur = currentStep(p);
   const lines = STEPS.map((s, i) => (i < cur ? `§a✔ §7${s.title}` : i === cur ? `§e➜ §f§l${s.title}§r\n   §7${s.how}` : `§8• ${s.title}`));
-  if (cur >= STEPS.length) lines.push("\n§6Ato I concluído! §7A Era II está aberta (nível máximo 35).");
+  if (cur >= STEPS.length) lines.push("\n§6Ato I concluído! §7A Era II está aberta.");
   return lines.join("\n");
 }
 

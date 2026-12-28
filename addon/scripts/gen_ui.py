@@ -233,9 +233,9 @@ def botao(foco):
 def compacta(j):
     """mesma janela com linhas baixas e sem texto (Atributos, Opções)"""
     c = json.loads(json.dumps(j).replace("fjan_", "fcmp_").replace(MARCA_J, MARCA_C))
-    c["fcmp_botao"]["size"][1] = 22
+    c["fcmp_botao"]["size"][1] = 20  # oito atributos sem rolar na menor tela
     for n in ("fcmp_clique", "fcmp_clique_foco"):
-        c[n]["controls"][0]["botao@common.button"]["size"][1] = 20
+        c[n]["controls"][0]["botao@common.button"]["size"][1] = 18
     some = {"bindings": [{"binding_name": "#form_text"}, ve("(not (#form_text = ''))", "#visible")]}
     for item in c["fcmp_lista"]["controls"][:2]:
         next(iter(item.values())).update(some)
@@ -347,6 +347,10 @@ def lateral(j):
     sombra, painel = c["fcri_conteudo"]["controls"]
     sombra["sombra"]["alpha"] = 0
     painel["janela"].update(size=[200, "96%"], max_size=[200, 400], offset=[-6, 0], **canto("right_middle"))
+    # o criador mantém as linhas de sempre
+    c["fcri_botao"]["size"][1] = 22
+    for n in ("fcri_clique", "fcri_clique_foco"):
+        c[n]["controls"][0]["botao@common.button"]["size"][1] = 20
     return c
 
 

@@ -10,6 +10,7 @@ import { enemiesNear, fx, isEnemy, living, now, sound, up } from "../core/util";
 import { Ajuste, ajustes, aoSoltar } from "./ajustes";
 import { forte } from "./estados";
 import { Forca, forcaDe } from "./forcas";
+import { pesoDe } from "./varinhas_dados";
 import { VEU, seguraTexto } from "./veu_dados";
 
 export type Via = "a" | "b";
@@ -22,8 +23,34 @@ const POR_INIMIGO = 12;
 /** servem fora de luta: aprendem devagar também sem inimigo */
 const FORA_DE_LUTA = new Set("florescer chuva_mansa farol ponte_mana mao_mana flutuar voar trocar_material fio_destino olho_distante teleporte luz bosque dom_vida veu_esquecido".split(" "));
 const CALMA = 400;
-/** recarga que cai muito mais que as outras (pedido do Luis) */
+/**
+ * ⚖ O que cada nível vale (0.15.51). `recarga` é a parte da recarga do nível 1 que sobra: no quinto, a metade.
+ */
+export const NIVEIS = {
+  poder: [0.85, 0.93, 1.01, 1.1, 1.2],
+  mana: [1, 0.94, 0.88, 0.82, 0.75],
+  tempo: [1, 0.96, 0.93, 0.89, 0.85],
+  recarga: [1, 0.875, 0.75, 0.625, 0.5],
+};
+/**
+ * Recarga no nível 1, em vezes a recarga de base: magia de recarga curta (até `curta` ticks) dobra; as longas esperam
+ * 40% mais (nunca menos que uma curta no limite); suprema, 20% mais.
+ */
+export const RECARGA_1 = { curta: 100, vezesCurta: 2, vezesLonga: 1.4, vezesSuprema: 1.2 };
+/** o Véu conta a recarga depois de cair; a dele começa menos comprida */
+export const RECARGA_VEU = [1.5, 1.3, 1.1, 0.95, 0.75];
+/** regra própria: já despenca muito mais que as outras (pedido do Luis) */
 const RECARGA: Record<string, number> = { florescer: 0.19 };
+/** preenchido por classes/abilities.ts: a recarga de base da magia, em ticks */
+export const cdDe: { f?: (id: string) => number | undefined } = {};
+/** quantas vezes a recarga de base a magia espera no nível 1 */
+export function recargaInicial(id: string): number {
+  // a Constelação conta a espera depois de fechar o desenho (CONSTELA.descanso), não a de cada estrela
+  const cd = id === "constelacao" ? 200 : (cdDe.f?.(id) ?? RECARGA_1.curta);
+  if (forcaDe(id) === "suprema") return RECARGA_1.vezesSuprema;
+  if (cd <= RECARGA_1.curta) return RECARGA_1.vezesCurta;
+  return Math.max(RECARGA_1.vezesLonga, (RECARGA_1.vezesCurta * RECARGA_1.curta) / cd);
+}
 
 export const ehMagia = (id: string) => ["feitico", "milagre", "encantamento", "cancao", "aprendiz"].includes(SKILLS[id]?.school);
 /** magia cuja força cresce; as outras melhoram em mana e recarga */
@@ -86,11 +113,11 @@ export function nivelDe(d: PlayerData, id: string): number {
 }
 export function efeitoDe(id: string, n: number, via?: Via): Ajuste {
   const k = n - 1;
-  const a: Ajuste = temForca(id) ? { tempo: 1, mana: 1 - 0.03 * k, poder: 1 + 0.06 * k, recarga: 1 - 0.04 * k } : { tempo: 1, mana: 1 - 0.03 * k, poder: 1, recarga: 1 - 0.07 * k };
+  const a: Ajuste = { tempo: NIVEIS.tempo[k], mana: NIVEIS.mana[k], poder: temForca(id) ? NIVEIS.poder[k] : 1, recarga: recargaInicial(id) * NIVEIS.recarga[k] };
   if (RECARGA[id]) a.recarga = 1 - RECARGA[id] * k;
   if (id === VEU.id) {
-    a.recarga = 1;
-    if (n >= MAX_NIVEL && via === "a") a.recarga = 0.6;
+    a.recarga = RECARGA_VEU[k];
+    if (n >= MAX_NIVEL && via === "a") a.recarga *= 0.6;
     if (n >= MAX_NIVEL && via === "b") a.mana *= 0.65;
     return a;
   }
@@ -108,14 +135,43 @@ export function textoEfeito(a: Ajuste): string {
   const t = [a.poder > 1.001 && `${pc(a.poder)} mais forte`, a.tempo < 0.999 && `conjura em ${pc(a.tempo)} menos tempo`, a.mana < 0.999 && `${pc(a.mana)} menos mana`, a.recarga < 0.999 && `recarga ${pc(a.recarga)} menor`].filter(Boolean);
   return t.length ? t.join(", ") : "sem bônus ainda";
 }
+/** o que o nível `n` ganhou em cima do nível 1: é o que as telas mostram */
+export function ganhoSobre1(id: string, n: number, via?: Via): Ajuste {
+  const e = efeitoDe(id, n, via), um = efeitoDe(id, 1);
+  return { tempo: e.tempo / um.tempo, mana: e.mana / um.mana, poder: e.poder / um.poder, recarga: e.recarga / um.recarga };
+}
 /** o efeito de um nível, com o que só esta magia tem (o Véu conta golpes) */
 export function textoDaMagia(id: string, n: number, via?: Via): string {
-  const t = textoEfeito(efeitoDe(id, n, via));
+  const t = textoEfeito(ganhoSobre1(id, n, via));
   if (id === "sapo_brejo")
     return [t, n >= 3 && "uma abocanhada a mais", n >= MAX_NIVEL && via === "a" && "outra abocanhada, e engole mais depressa", n >= MAX_NIVEL && via === "b" && "lodo mais forte e poça"].filter((x) => x && x !== "sem bônus ainda").join(", ") || t;
   if (PROPRIOS[id] && n >= MAX_NIVEL && via) return [t !== "sem bônus ainda" && t, PROPRIOS[id][via].nome].filter(Boolean).join(", ");
   if (id !== VEU.id) return t;
   return [seguraTexto(n), t !== "sem bônus ainda" && t, n >= MAX_NIVEL && via === "b" && "dura o dobro"].filter(Boolean).join(", ");
+}
+
+/** o que o nível seguinte melhora em cima do atual, em palavras; vazio no último */
+export function textoProximo(id: string, n: number): string {
+  if (n >= MAX_NIVEL) return "";
+  const a = efeitoDe(id, n), b = efeitoDe(id, n + 1);
+  const passo = textoEfeito({ tempo: b.tempo / a.tempo, mana: b.mana / a.mana, poder: b.poder / a.poder, recarga: b.recarga / a.recarga });
+  const c = caminhosDe(id);
+  return [
+    id === VEU.id && seguraTexto(n + 1),
+    passo !== "sem bônus ainda" && passo,
+    id === "sapo_brejo" && n + 1 === 3 && "uma abocanhada a mais",
+    n + 1 === MAX_NIVEL && `e você escolhe um caminho: ${c.a.nome} ou ${c.b.nome}`,
+  ].filter(Boolean).join(", ");
+}
+
+/** a diferença entre varinha e cajado nesta magia, em palavras; vazio para o que não sai por eles */
+export function textoFoco(id: string): string {
+  const escola = SKILLS[id]?.school;
+  if (!escola || !["feitico", "encantamento", "aprendiz"].includes(escola)) return "";
+  const peso = pesoDe(id);
+  if (peso === "leve") return "§7Magia leve, boa de varinha: sai bem mais rápido, volta antes e gasta menos mana. No cajado ela demora mais e quase não ganha força.";
+  if (peso === "constante") return "§7No cajado fere mais enquanto dura. Na varinha volta antes e gasta menos mana, ferindo um pouco menos.";
+  return "§7No cajado sai bem mais forte e alcança mais longe, mas demora. Na varinha sai rápido, volta antes e gasta menos mana, ferindo menos.";
 }
 
 const ensinou = new Map<string, number>();

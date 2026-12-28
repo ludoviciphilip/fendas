@@ -357,7 +357,7 @@ export function encerraSustentada(p: Player, motivo: Motivo = "vontade"): boolea
   if (motivo !== "saida") {
     const r = getRT(p);
     r.sustenta = undefined;
-    r.cd.set(v.id, now() + (v.def.recarga ?? 20));
+    r.cd.set(v.id, now() + Math.round((v.def.recarga ?? 20) * ajusteDe(v.p, v.id).recarga));
     if (v.def.gesto) semAura(v.p);
     if (v.def.gesto && motivo !== "esquiva") gesto(v.p, "conj_fim", 10);
   }

@@ -12,7 +12,7 @@ export const VEU = {
   golpes: [1, 1, 2, 2, 3],
   /**
    * Dano que o véu inteiro aguenta em cada nível, somando os golpes; não escala com catalisador nem sobrecarga.
-   * ⚖ Teto: abaixo da Barreira Arcana mais fraca na mesma maestria (varinha, INT 12: ~12,4 / 13,9 / 15,4).
+   * ⚖ Teto: abaixo da Barreira Arcana mais fraca na mesma maestria (varinha, INT 12: ~11,2 / 13,3 / 15,8).
    */
   reserva: [10, 10, 12, 12, 14],
 };

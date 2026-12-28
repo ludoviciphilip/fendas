@@ -1,4 +1,5 @@
 /** Onde se aprende cada magia e o ensino na Academia. scriptevent fendas:simensino (SÓ no mundo de teste) */
+import { CAJADO } from "../magia/varinhas_dados";
 import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { SimulatedPlayer, spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { SKILLS, learn, scrollSkill, semRequisito } from "../build/memory";
@@ -8,7 +9,7 @@ import { getRT, maxMp } from "../combat/state";
 import { getData } from "../core/data";
 import { dealDamage, log, rng } from "../core/util";
 import { TAG_ALVO } from "../magia/aula";
-import { conjuracaoDe } from "../magia/conjuracao";
+import { noRitmo, conjuracaoDe } from "../magia/conjuracao";
 import { forcaDe } from "../magia/forcas";
 import { exclusiva, magiasDe, ondeAprende, precoDaAula } from "../magia/onde_aprende";
 import { premioSupremo } from "../magia/supremas";
@@ -188,7 +189,7 @@ async function run() {
       };
       const prepara = (q: Player) => {
         const d = getData(q);
-        d.attr.int = d.attr.fe = d.attr.men = 30;
+        d.attr.int = d.attr.fe = d.attr.men = d.attr.pre = 30;
         d.learned = [];
         d.equip = [];
         d.ensino = undefined;
@@ -203,7 +204,7 @@ async function run() {
       const lanca = async (q: Player, id: string) => {
         getRT(q).mp = maxMp(getData(q));
         castSelected(q);
-        await wait(conjuracaoDe(id).tempo + 8);
+        await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + 8);
       };
       const listada = (q: Player, id: string) => abilitiesFor(q).some((a) => a.id === id);
       const penas = (q: Player) => countItem(q, "fendas:pena_celeste");
