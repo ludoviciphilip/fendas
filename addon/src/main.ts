@@ -114,6 +114,7 @@ import { startAbadia } from "./world/abadia";
 import { startEnsinoAbadia } from "./world/abadia_ensino";
 import { startCasasBruxa } from "./world/casas_bruxa";
 import { startCoven } from "./world/coven";
+import { startObraDePoder } from "./world/lugares_poder_obra";
 import { startLaboratorio } from "./world/laboratorio";
 import { startIrmas } from "./boss/irmas";
 import { startExperimento } from "./boss/experimento";
@@ -1024,6 +1025,7 @@ function start() {
   startEnsinoAbadia();
   startCasasBruxa();
   startCoven();
+  startObraDePoder();
   startLaboratorio();
   startIrmas();
   startExperimento();

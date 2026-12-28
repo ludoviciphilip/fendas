@@ -1,0 +1,68 @@
+{
+ "format_version": "1.26.0",
+ "minecraft:block": {
+  "description": {
+   "identifier": "fendas:gelo_manso",
+   "menu_category": {
+    "category": "none"
+   },
+   "states": {
+    "fendas:fase": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  "components": {
+   "minecraft:geometry": "minecraft:geometry.full_block",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "fendas_gelo_manso_0",
+     "render_method": "opaque"
+    }
+   },
+   "minecraft:destructible_by_mining": {
+    "seconds_to_destroy": 2
+   },
+   "minecraft:map_color": "#3a2030",
+   "minecraft:display_name": "Gelo manso"
+  },
+  "permutations": [
+   {
+    "condition": "q.block_state('fendas:fase') == 1",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "fendas_gelo_manso_1",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fase') == 2",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "fendas_gelo_manso_2",
+       "render_method": "opaque"
+      }
+     }
+    }
+   },
+   {
+    "condition": "q.block_state('fendas:fase') == 3",
+    "components": {
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "fendas_gelo_manso_3",
+       "render_method": "opaque"
+      }
+     }
+    }
+   }
+  ]
+ }
+}
