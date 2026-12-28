@@ -107,9 +107,10 @@ class M:
             if k in (0, len(perfil) - 1) and len(perfil) > 1:       # as pontas: uma caixa só
                 self.b(0, y, 0, d * .84, a, d * .84, mm, osso)
             else:                                                    # o miolo: cruz de duas, mais o enchimento na barriga
-                self.b(0, y, 0, d, a, d * .6, mm, osso)
+                fundo = mm + "*" if liq else mm              # reflexo só na da frente: nas três, os pedaços formavam um "E"
+                self.b(0, y, 0, d, a, d * .6, fundo, osso)
                 self.b(0, y + .11, 0, d * .6, a, d, mm, osso)
-                if a >= 1: self.b(0, y - .11, 0, d * .83, a, d * .83, mm, osso)
+                if a >= 1: self.b(0, y - .11, 0, d * .83, a, d * .83, fundo, osso)
             y += a
 
     def aro8(self, y, r, a, t, m, osso=None):
@@ -433,6 +434,7 @@ FACES = ("north", "south", "east", "west", "up", "down")
 
 def pinta(nm, w, a, face):
     """(rgba a x w, luz própria a x w)"""
+    liso, nm = nm.endswith("*"), nm.rstrip("*")
     cores, desenho, _, _, luz = MATS[nm]
     linha, sombra, base, claro = (np.array(c, float) for c in cores)
     px = np.zeros((a, w, 4)); px[..., :3] = base; px[..., 3] = 255
@@ -474,7 +476,7 @@ def pinta(nm, w, a, face):
     elif desenho == "redondo":
         px[..., :3] = sombra
         if face == "up": px[..., :3] = sombra * .6 + base * .4
-        if face == "north" and w >= 6 and a >= 4: px[1:max(2, a - 1), 1, :3] = base; px[1, 1, :3] = claro
+        if face == "north" and w >= 6 and a >= 4 and not liso: px[1:max(2, a - 1), 1, :3] = base; px[1, 1, :3] = claro
     elif desenho == "chapado":
         if a >= 3 and w >= 3: px[0, :, :3] = claro; px[-1, :, :3] = sombra
     elif desenho == "cortica":
@@ -516,7 +518,7 @@ def atlas(C):
             for f, (du, dv) in zip(FACES, ((e, a), (e, a), (w, a), (w, a), (e, w), (e, w))):
                 pw, pa = max(1, int(round(du * tx))), max(1, int(round(dv * tx)))
                 px, lz = pinta(c["mat"], pw, pa, f)
-                k = (pw, pa, MATS[c["mat"]][2:4], px.tobytes(), lz.tobytes())
+                k = (pw, pa, MATS[c["mat"].rstrip("*")][2:4], px.tobytes(), lz.tobytes())
                 vistos.setdefault(k, (px, lz)); chaves.append(k)
         lugar, x, y, alt = {}, 0, 0, 0
         for k in sorted(vistos, key=lambda k: (-k[1], -k[0])):
