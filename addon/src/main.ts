@@ -153,6 +153,7 @@ import { daVassouras } from "./magia/vassouras_dados";
 import { startFavores, textoDaLua } from "./magia/favores";
 grimorioGanchos.lua = textoDaLua;
 import { startLugaresPoder } from "./world/lugares_poder";
+import { startGuardioes } from "./world/guardioes";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -1017,6 +1018,7 @@ function start() {
   startMagos();
   startFavores();
   startLugaresPoder();
+  startGuardioes();
   startPlacement();
   startBossNames();
   startVillages();

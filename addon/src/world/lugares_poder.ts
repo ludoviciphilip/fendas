@@ -13,6 +13,7 @@ import { descontoDoLugar } from "../magia/favores";
 import type { Dominio } from "../magia/formas";
 import { sinalDe } from "../magia/sinais";
 import { rewardItems, spawnMob } from "../realm/mobs";
+import { PROP_POSTO, TAG_GUARDA } from "./guardioes";
 import { LUGARES_PODER } from "./lugares_poder_dados";
 import { SiteRecord, nearbySites, structureSites } from "./placement";
 
@@ -34,7 +35,7 @@ export const LUGAR = {
   /** passos desde o último golpe para alguém ainda estar em luta */
   luta: 200,
 };
-export const TAG_GUARDA = "fendas_guarda_lugar";
+export { TAG_GUARDA };
 const PROP = "fendas:lugar";
 
 /** quem guarda cada elemento; raio e sombra reaproveitam o inimigo que mais combina (não há modelo próprio). O hpmul
@@ -128,6 +129,7 @@ function chama(s: Sitio): Entity | undefined {
   if (!g) return undefined;
   const e = spawnMob(world.getDimension("overworld"), g.kind, postoDe(s), { tag: TAG_GUARDA, hpmul: g.hpmul, dmgmul: g.dmgmul, name: g.nome, couraca: g.premio ? 3 : undefined });
   e?.setDynamicProperty(PROP, s.chave);
+  e?.setDynamicProperty(PROP_POSTO, postoDe(s));
   return e;
 }
 
@@ -169,6 +171,8 @@ function cuida(s: Sitio, ps: Player[]) {
     sumico.delete(s.chave);
     if (E.guarda !== guarda.id) grava(s.chave, { ...E, guarda: guarda.id, visto: true });
     if (caindo(guarda)) return venceu(s);
+    // guardião que nasceu antes da corrente existir
+    if (!guarda.getDynamicProperty(PROP_POSTO)) guarda.setDynamicProperty(PROP_POSTO, posto);
     if (distXZ(guarda.location, posto) > LUGAR.corrente || Math.abs(guarda.location.y - posto.y) > 8) guarda.tryTeleport(posto);
     return;
   }
