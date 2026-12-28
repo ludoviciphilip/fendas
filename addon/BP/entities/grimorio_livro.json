@@ -25,6 +25,15 @@
      "default": 0,
      "client_sync": true
     },
+    "fendas:folha": {
+     "type": "int",
+     "range": [
+      0,
+      4
+     ],
+     "default": 0,
+     "client_sync": true
+    },
     "fendas:inclina": {
      "type": "float",
      "range": [

@@ -11,6 +11,14 @@ No mundo atual, sem criar outro: as regiões recusadas antes voltam a ser examin
 - [ ] `/fendas:irpara lugar_gelo` e `academia_magia` também chegam?
 - [ ] Jogando sem comandos: andando por pântano, floresta escura ou taiga, aparece alguma casa? O jogo engasga enquanto procura?
 
+## 0.15.48, parte A: Véu, Bolha e o Grimório com vida (`scriptevent fendas:simveu` e `fendas:simgrimorio` antes)
+- [ ] Véu e Bolha andando, correndo, pulando e girando, em 3ª pessoa: ficam no corpo, sem arrastar? Também no amigo que recebeu a bolha.
+- [ ] 1ª pessoa com cajado, varinha ou selo na mão: fitas (3, 2, 1) e o aro da bolha nos cantos de baixo, sem tapar a mira. Sem catalisador não aparece nada: faz falta?
+- [ ] Somem no fim, ao trocar de barreira, morrer, sair e voltar e mudar de dimensão (a troca de dimensão agora encerra a barreira).
+- [ ] O estalo de golpe do véu e o estouro continuam bons (esses ainda ficam onde nasceram, por menos de 1 s).
+- [ ] Grimório parado: flutua, balança, fitas e beiradas das páginas se mexem. Pouco ou demais?
+- [ ] "Virar a folha" e entrar numa seção viram a folha para um lado; "Folha anterior" e "Voltar", para o outro. Dá para ver?
+
 ## Grimório e páginas perdidas (0.15.47; `scriptevent fendas:simgrimorio` antes)
 `/fendas:teste` > Grimório e páginas. Quem já joga ganha o livro sozinho ao entrar. Use o item para abrir.
 - [ ] Em 1ª pessoa: o livro surge à esquerda, abre e a janela fica à direita? Tapa a mira ou o texto? Grande ou pequeno demais?

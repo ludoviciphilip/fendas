@@ -185,204 +185,866 @@
    "bones": {
     "raiz": {
      "rotation": [
-      "query.property('fendas:inclina')",
-      0,
-      0
+      "query.property('fendas:inclina') + math.sin(query.life_time * 83) * 2.5",
+      "math.sin(query.life_time * 47) * 4.0",
+      "math.sin(query.life_time * 71) * 3.0"
      ],
      "position": [
+      "math.sin(query.life_time * 57) * 0.9",
+      "math.sin(query.life_time * 104) * 3.2",
+      0
+     ]
+    },
+    "pag_e": {
+     "rotation": [
       0,
-      "math.sin(query.life_time * 90) * 0.6",
+      "-math.max(0.0, math.sin(query.life_time * 97) + 0.45 * math.sin(query.life_time * 263)) * 11.0",
+      0
+     ]
+    },
+    "pag_d": {
+     "rotation": [
+      0,
+      "math.max(0.0, math.sin(query.life_time * 113 + 140) + 0.45 * math.sin(query.life_time * 229)) * 11.0",
       0
      ]
     },
     "f_vermelha_0": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 40) * 2",
+      "math.sin(query.life_time * 120 + 40) * 4",
       0,
-      "math.sin(query.life_time * 100 + 0) * 3"
+      "math.sin(query.life_time * 150 + 0) * 6"
      ]
     },
     "f_vermelha_1": {
      "rotation": [
-      "math.sin(query.life_time * 80 + -15) * 3",
+      "math.sin(query.life_time * 120 + -15) * 6",
       0,
-      "math.sin(query.life_time * 100 + -55) * 4"
+      "math.sin(query.life_time * 150 + -55) * 8"
      ]
     },
     "f_vermelha_2": {
      "rotation": [
-      "math.sin(query.life_time * 80 + -70) * 4",
+      "math.sin(query.life_time * 120 + -70) * 8",
       0,
-      "math.sin(query.life_time * 100 + -110) * 5"
+      "math.sin(query.life_time * 150 + -110) * 10"
      ]
     },
     "f_vermelha_3": {
      "rotation": [
-      "math.sin(query.life_time * 80 + -125) * 5",
+      "math.sin(query.life_time * 120 + -125) * 10",
       0,
-      "math.sin(query.life_time * 100 + -165) * 6"
+      "math.sin(query.life_time * 150 + -165) * 12"
      ]
     },
     "f_vermelha_4": {
      "rotation": [
-      "math.sin(query.life_time * 80 + -180) * 5",
+      "math.sin(query.life_time * 120 + -180) * 10",
       0,
-      "math.sin(query.life_time * 100 + -220) * 6"
+      "math.sin(query.life_time * 150 + -220) * 13"
      ]
     },
     "f_turquesa_0": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 107) * 2",
+      "math.sin(query.life_time * 120 + 107) * 4",
       0,
-      "math.sin(query.life_time * 100 + 67) * 3"
+      "math.sin(query.life_time * 150 + 67) * 6"
      ]
     },
     "f_turquesa_1": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 52) * 3",
+      "math.sin(query.life_time * 120 + 52) * 6",
       0,
-      "math.sin(query.life_time * 100 + 12) * 4"
+      "math.sin(query.life_time * 150 + 12) * 8"
      ]
     },
     "f_turquesa_2": {
      "rotation": [
-      "math.sin(query.life_time * 80 + -3) * 4",
+      "math.sin(query.life_time * 120 + -3) * 8",
       0,
-      "math.sin(query.life_time * 100 + -43) * 5"
+      "math.sin(query.life_time * 150 + -43) * 10"
      ]
     },
     "f_turquesa_3": {
      "rotation": [
-      "math.sin(query.life_time * 80 + -58) * 5",
+      "math.sin(query.life_time * 120 + -58) * 10",
       0,
-      "math.sin(query.life_time * 100 + -98) * 6"
+      "math.sin(query.life_time * 150 + -98) * 12"
      ]
     },
     "f_laranja_0": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 174) * 2",
+      "math.sin(query.life_time * 120 + 174) * 4",
       0,
-      "math.sin(query.life_time * 100 + 134) * 3"
+      "math.sin(query.life_time * 150 + 134) * 6"
      ]
     },
     "f_laranja_1": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 119) * 3",
+      "math.sin(query.life_time * 120 + 119) * 6",
       0,
-      "math.sin(query.life_time * 100 + 79) * 4"
+      "math.sin(query.life_time * 150 + 79) * 8"
      ]
     },
     "f_laranja_2": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 64) * 4",
+      "math.sin(query.life_time * 120 + 64) * 8",
       0,
-      "math.sin(query.life_time * 100 + 24) * 5"
+      "math.sin(query.life_time * 150 + 24) * 10"
      ]
     },
     "f_laranja_3": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 9) * 5",
+      "math.sin(query.life_time * 120 + 9) * 10",
       0,
-      "math.sin(query.life_time * 100 + -31) * 6"
+      "math.sin(query.life_time * 150 + -31) * 12"
      ]
     },
     "f_azul_0": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 241) * 2",
+      "math.sin(query.life_time * 120 + 241) * 4",
       0,
-      "math.sin(query.life_time * 100 + 201) * 3"
+      "math.sin(query.life_time * 150 + 201) * 6"
      ]
     },
     "f_azul_1": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 186) * 3",
+      "math.sin(query.life_time * 120 + 186) * 6",
       0,
-      "math.sin(query.life_time * 100 + 146) * 4"
+      "math.sin(query.life_time * 150 + 146) * 8"
      ]
     },
     "f_azul_2": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 131) * 4",
+      "math.sin(query.life_time * 120 + 131) * 8",
       0,
-      "math.sin(query.life_time * 100 + 91) * 5"
+      "math.sin(query.life_time * 150 + 91) * 10"
      ]
     },
     "f_azul_3": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 76) * 5",
+      "math.sin(query.life_time * 120 + 76) * 10",
       0,
-      "math.sin(query.life_time * 100 + 36) * 6"
+      "math.sin(query.life_time * 150 + 36) * 12"
      ]
     },
     "f_azul_4": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 21) * 5",
+      "math.sin(query.life_time * 120 + 21) * 10",
       0,
-      "math.sin(query.life_time * 100 + -19) * 6"
+      "math.sin(query.life_time * 150 + -19) * 13"
      ]
     },
     "f_amarela_0": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 308) * 2",
+      "math.sin(query.life_time * 120 + 308) * 4",
       0,
-      "math.sin(query.life_time * 100 + 268) * 3"
+      "math.sin(query.life_time * 150 + 268) * 6"
      ]
     },
     "f_amarela_1": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 253) * 3",
+      "math.sin(query.life_time * 120 + 253) * 6",
       0,
-      "math.sin(query.life_time * 100 + 213) * 4"
+      "math.sin(query.life_time * 150 + 213) * 8"
      ]
     },
     "f_amarela_2": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 198) * 4",
+      "math.sin(query.life_time * 120 + 198) * 8",
       0,
-      "math.sin(query.life_time * 100 + 158) * 5"
+      "math.sin(query.life_time * 150 + 158) * 10"
      ]
     },
     "f_amarela_3": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 143) * 5",
+      "math.sin(query.life_time * 120 + 143) * 10",
       0,
-      "math.sin(query.life_time * 100 + 103) * 6"
+      "math.sin(query.life_time * 150 + 103) * 12"
      ]
     },
     "f_turquesa2_0": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 375) * 2",
+      "math.sin(query.life_time * 120 + 375) * 4",
       0,
-      "math.sin(query.life_time * 100 + 335) * 3"
+      "math.sin(query.life_time * 150 + 335) * 6"
      ]
     },
     "f_turquesa2_1": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 320) * 3",
+      "math.sin(query.life_time * 120 + 320) * 6",
       0,
-      "math.sin(query.life_time * 100 + 280) * 4"
+      "math.sin(query.life_time * 150 + 280) * 8"
      ]
     },
     "f_turquesa2_2": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 265) * 4",
+      "math.sin(query.life_time * 120 + 265) * 8",
       0,
-      "math.sin(query.life_time * 100 + 225) * 5"
+      "math.sin(query.life_time * 150 + 225) * 10"
      ]
     },
     "f_turquesa2_3": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 210) * 5",
+      "math.sin(query.life_time * 120 + 210) * 10",
       0,
-      "math.sin(query.life_time * 100 + 170) * 6"
+      "math.sin(query.life_time * 150 + 170) * 12"
      ]
     },
     "f_turquesa2_4": {
      "rotation": [
-      "math.sin(query.life_time * 80 + 155) * 5",
+      "math.sin(query.life_time * 120 + 155) * 10",
       0,
-      "math.sin(query.life_time * 100 + 115) * 6"
+      "math.sin(query.life_time * 150 + 115) * 13"
      ]
+    }
+   }
+  },
+  "animation.fendas.grimorio_livro.parado": {
+   "loop": true,
+   "bones": {
+    "vira0": {
+     "scale": 0
+    }
+   }
+  },
+  "animation.fendas.grimorio_livro.folha_frente_a": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.6,
+   "bones": {
+    "vira0": {
+     "rotation": {
+      "0": [
+       0,
+       32.0,
+       0
+      ],
+      "0.075": [
+       0,
+       36.98,
+       0
+      ],
+      "0.15": [
+       0,
+       50.12,
+       0
+      ],
+      "0.225": [
+       0,
+       68.7,
+       0
+      ],
+      "0.3": [
+       0,
+       90.0,
+       0
+      ],
+      "0.375": [
+       0,
+       111.3,
+       0
+      ],
+      "0.45": [
+       0,
+       129.88,
+       0
+      ],
+      "0.525": [
+       0,
+       143.02,
+       0
+      ],
+      "0.6": [
+       0,
+       148.0,
+       0
+      ]
+     },
+     "scale": {
+      "0": 1,
+      "0.6": {
+       "pre": 1,
+       "post": 0
+      }
+     }
+    },
+    "vira1": {
+     "rotation": {
+      "0": [
+       0,
+       -0.0,
+       0
+      ],
+      "0.075": [
+       0,
+       -9.18,
+       0
+      ],
+      "0.15": [
+       0,
+       -16.97,
+       0
+      ],
+      "0.225": [
+       0,
+       -22.17,
+       0
+      ],
+      "0.3": [
+       0,
+       -24.0,
+       0
+      ],
+      "0.375": [
+       0,
+       -22.17,
+       0
+      ],
+      "0.45": [
+       0,
+       -16.97,
+       0
+      ],
+      "0.525": [
+       0,
+       -9.18,
+       0
+      ],
+      "0.6": [
+       0,
+       -0.0,
+       0
+      ]
+     }
+    },
+    "vira2": {
+     "rotation": {
+      "0": [
+       0,
+       -0.0,
+       0
+      ],
+      "0.075": [
+       0,
+       -9.18,
+       0
+      ],
+      "0.15": [
+       0,
+       -16.97,
+       0
+      ],
+      "0.225": [
+       0,
+       -22.17,
+       0
+      ],
+      "0.3": [
+       0,
+       -24.0,
+       0
+      ],
+      "0.375": [
+       0,
+       -22.17,
+       0
+      ],
+      "0.45": [
+       0,
+       -16.97,
+       0
+      ],
+      "0.525": [
+       0,
+       -9.18,
+       0
+      ],
+      "0.6": [
+       0,
+       -0.0,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.grimorio_livro.folha_frente_b": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.6,
+   "bones": {
+    "vira0": {
+     "rotation": {
+      "0": [
+       0,
+       32.0,
+       0
+      ],
+      "0.075": [
+       0,
+       36.98,
+       0
+      ],
+      "0.15": [
+       0,
+       50.12,
+       0
+      ],
+      "0.225": [
+       0,
+       68.7,
+       0
+      ],
+      "0.3": [
+       0,
+       90.0,
+       0
+      ],
+      "0.375": [
+       0,
+       111.3,
+       0
+      ],
+      "0.45": [
+       0,
+       129.88,
+       0
+      ],
+      "0.525": [
+       0,
+       143.02,
+       0
+      ],
+      "0.6": [
+       0,
+       148.0,
+       0
+      ]
+     },
+     "scale": {
+      "0": 1,
+      "0.6": {
+       "pre": 1,
+       "post": 0
+      }
+     }
+    },
+    "vira1": {
+     "rotation": {
+      "0": [
+       0,
+       -0.0,
+       0
+      ],
+      "0.075": [
+       0,
+       -9.18,
+       0
+      ],
+      "0.15": [
+       0,
+       -16.97,
+       0
+      ],
+      "0.225": [
+       0,
+       -22.17,
+       0
+      ],
+      "0.3": [
+       0,
+       -24.0,
+       0
+      ],
+      "0.375": [
+       0,
+       -22.17,
+       0
+      ],
+      "0.45": [
+       0,
+       -16.97,
+       0
+      ],
+      "0.525": [
+       0,
+       -9.18,
+       0
+      ],
+      "0.6": [
+       0,
+       -0.0,
+       0
+      ]
+     }
+    },
+    "vira2": {
+     "rotation": {
+      "0": [
+       0,
+       -0.0,
+       0
+      ],
+      "0.075": [
+       0,
+       -9.18,
+       0
+      ],
+      "0.15": [
+       0,
+       -16.97,
+       0
+      ],
+      "0.225": [
+       0,
+       -22.17,
+       0
+      ],
+      "0.3": [
+       0,
+       -24.0,
+       0
+      ],
+      "0.375": [
+       0,
+       -22.17,
+       0
+      ],
+      "0.45": [
+       0,
+       -16.97,
+       0
+      ],
+      "0.525": [
+       0,
+       -9.18,
+       0
+      ],
+      "0.6": [
+       0,
+       -0.0,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.grimorio_livro.folha_tras_a": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.6,
+   "bones": {
+    "vira0": {
+     "rotation": {
+      "0": [
+       0,
+       148.0,
+       0
+      ],
+      "0.075": [
+       0,
+       143.02,
+       0
+      ],
+      "0.15": [
+       0,
+       129.88,
+       0
+      ],
+      "0.225": [
+       0,
+       111.3,
+       0
+      ],
+      "0.3": [
+       0,
+       90.0,
+       0
+      ],
+      "0.375": [
+       0,
+       68.7,
+       0
+      ],
+      "0.45": [
+       0,
+       50.12,
+       0
+      ],
+      "0.525": [
+       0,
+       36.98,
+       0
+      ],
+      "0.6": [
+       0,
+       32.0,
+       0
+      ]
+     },
+     "scale": {
+      "0": 1,
+      "0.6": {
+       "pre": 1,
+       "post": 0
+      }
+     }
+    },
+    "vira1": {
+     "rotation": {
+      "0": [
+       0,
+       0.0,
+       0
+      ],
+      "0.075": [
+       0,
+       9.18,
+       0
+      ],
+      "0.15": [
+       0,
+       16.97,
+       0
+      ],
+      "0.225": [
+       0,
+       22.17,
+       0
+      ],
+      "0.3": [
+       0,
+       24.0,
+       0
+      ],
+      "0.375": [
+       0,
+       22.17,
+       0
+      ],
+      "0.45": [
+       0,
+       16.97,
+       0
+      ],
+      "0.525": [
+       0,
+       9.18,
+       0
+      ],
+      "0.6": [
+       0,
+       0.0,
+       0
+      ]
+     }
+    },
+    "vira2": {
+     "rotation": {
+      "0": [
+       0,
+       0.0,
+       0
+      ],
+      "0.075": [
+       0,
+       9.18,
+       0
+      ],
+      "0.15": [
+       0,
+       16.97,
+       0
+      ],
+      "0.225": [
+       0,
+       22.17,
+       0
+      ],
+      "0.3": [
+       0,
+       24.0,
+       0
+      ],
+      "0.375": [
+       0,
+       22.17,
+       0
+      ],
+      "0.45": [
+       0,
+       16.97,
+       0
+      ],
+      "0.525": [
+       0,
+       9.18,
+       0
+      ],
+      "0.6": [
+       0,
+       0.0,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "animation.fendas.grimorio_livro.folha_tras_b": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.6,
+   "bones": {
+    "vira0": {
+     "rotation": {
+      "0": [
+       0,
+       148.0,
+       0
+      ],
+      "0.075": [
+       0,
+       143.02,
+       0
+      ],
+      "0.15": [
+       0,
+       129.88,
+       0
+      ],
+      "0.225": [
+       0,
+       111.3,
+       0
+      ],
+      "0.3": [
+       0,
+       90.0,
+       0
+      ],
+      "0.375": [
+       0,
+       68.7,
+       0
+      ],
+      "0.45": [
+       0,
+       50.12,
+       0
+      ],
+      "0.525": [
+       0,
+       36.98,
+       0
+      ],
+      "0.6": [
+       0,
+       32.0,
+       0
+      ]
+     },
+     "scale": {
+      "0": 1,
+      "0.6": {
+       "pre": 1,
+       "post": 0
+      }
+     }
+    },
+    "vira1": {
+     "rotation": {
+      "0": [
+       0,
+       0.0,
+       0
+      ],
+      "0.075": [
+       0,
+       9.18,
+       0
+      ],
+      "0.15": [
+       0,
+       16.97,
+       0
+      ],
+      "0.225": [
+       0,
+       22.17,
+       0
+      ],
+      "0.3": [
+       0,
+       24.0,
+       0
+      ],
+      "0.375": [
+       0,
+       22.17,
+       0
+      ],
+      "0.45": [
+       0,
+       16.97,
+       0
+      ],
+      "0.525": [
+       0,
+       9.18,
+       0
+      ],
+      "0.6": [
+       0,
+       0.0,
+       0
+      ]
+     }
+    },
+    "vira2": {
+     "rotation": {
+      "0": [
+       0,
+       0.0,
+       0
+      ],
+      "0.075": [
+       0,
+       9.18,
+       0
+      ],
+      "0.15": [
+       0,
+       16.97,
+       0
+      ],
+      "0.225": [
+       0,
+       22.17,
+       0
+      ],
+      "0.3": [
+       0,
+       24.0,
+       0
+      ],
+      "0.375": [
+       0,
+       22.17,
+       0
+      ],
+      "0.45": [
+       0,
+       16.97,
+       0
+      ],
+      "0.525": [
+       0,
+       9.18,
+       0
+      ],
+      "0.6": [
+       0,
+       0.0,
+       0
+      ]
+     }
     }
    }
   }

@@ -49,6 +49,21 @@ for f in sorted((RP / "attachables").glob("*.json")):
     for q in set(re.findall(r"q\.property\('([^']+)'\)", json.dumps(d["scripts"]))):
         if not P.get(q, {}).get("client_sync"): erros.append(f"{f.name}: propriedade {q} não chega ao cliente")
 if hud < 9: erros.append(f"conjuração em 1ª pessoa só em {hud} catalisadores")
+# véu e bolha: camada no corpo e, em 1ª pessoa, nos attachables dos catalisadores
+for n in ("veu", "bolha"):
+    if f"fendas_luz_{n}" not in D["animations"]: erros.append(f"falta a camada da barreira: {n}")
+br = 0
+for f in sorted((RP / "attachables").glob("*.json")):
+    d = json.loads(f.read_text())["minecraft:attachable"]["description"]
+    if "br" not in d.get("geometry", {}): continue
+    br += 1
+    if d["geometry"]["br"] not in geos: erros.append(f"{f.name}: geometria da barreira")
+    for n, t in d["textures"].items():
+        if n.startswith("br_") and not (RP / (t + ".png")).exists(): erros.append(f"{f.name}: textura {t}")
+    if d["animations"].get("br_anda") not in anims: erros.append(f"{f.name}: animação da barreira")
+    for r in ("veu", "bolha"):
+        if f"controller.render.fendas_br_{r}" not in rcs_todos: erros.append(f"falta controller.render.fendas_br_{r}")
+if br != hud: erros.append(f"barreira em 1ª pessoa em {br} de {hud} catalisadores")
 # um canal ou tempo que o jogo não conhece faz ele recusar o arquivo inteiro, sem avisar (as formas ficaram paradas na 0.14.0)
 for f in sorted((RP / "animations").glob("*.json")):
     for k, a in json.loads(f.read_text()).get("animations", {}).items():

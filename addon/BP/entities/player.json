@@ -233,6 +233,15 @@
           "default": false,
           "client_sync": true
         },
+        "fendas:barreira": {
+          "type": "int",
+          "range": [
+            0,
+            4
+          ],
+          "default": 0,
+          "client_sync": true
+        },
         "fendas:lua": {
           "type": "int",
           "range": [

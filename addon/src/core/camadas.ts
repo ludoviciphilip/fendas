@@ -16,6 +16,22 @@ export const CONJ_T = "fendas:conj_t";
 /** magia contínua presa ao corpo: 0 = nada, 1 a 4 = tipo seguindo o olhar, 5 a 8 = o mesmo tipo na direção de `jorro_x/y` */
 export const JORRO = "fendas:jorro";
 
+/** barreira desenhada no corpo (véu ou bolha, que não se somam): 0 = nada, 1 a 3 = fitas do Véu, 4 = bolha */
+export const BARREIRA = "fendas:barreira";
+export const BARREIRA_BOLHA = 4;
+
+/** quem acendeu: a saída de uma barreira não apaga o desenho da que tomou o lugar dela */
+const donos = new Map<string, "veu" | "bolha">();
+export function barreira(p: Player, dono: "veu" | "bolha", v: number) {
+  if (v > 0) donos.set(p.id, dono);
+  else if (donos.has(p.id) && donos.get(p.id) !== dono) return;
+  else donos.delete(p.id);
+  // sem comparar antes: getProperty só muda no tick seguinte, e apagar e acender no mesmo tick perderia o segundo
+  try {
+    if (p.isValid) p.setProperty(BARREIRA, v);
+  } catch {}
+}
+
 export function camada(p: Player, prop: string, v: number) {
   try {
     if (p.isValid && p.getProperty(prop) !== v) p.setProperty(prop, v);
@@ -53,4 +69,5 @@ system.runInterval(() => {
 world.afterEvents.playerSpawn.subscribe((ev) => {
   if (!ev.initialSpawn) return;
   for (const q of [AURA, BENCAO, LAMPEJO, VOO, CONJ, CONJ_T, JORRO]) camada(ev.player, q, 0);
+  barreira(ev.player, donos.get(ev.player.id) ?? "veu", 0);
 });
