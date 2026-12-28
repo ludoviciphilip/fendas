@@ -10,6 +10,7 @@ import { conjuracaoDe, encerraSustentada, estaConjurando, sustentando } from "..
 import { EL, brasas, cravadas_, estaCravada, prisoes } from "../magia/elementais";
 import { cargaDe } from "../magia/continuas";
 import { atinge, estadosTeste, tem } from "../magia/estados";
+import { larga } from "../magia/favores";
 import { paraEfeitos } from "../magia/formas";
 import { devolveBlocos } from "../magia/temporarios";
 import { palco, wait } from "./sim_poderes_shadar";
@@ -72,6 +73,9 @@ async function run() {
       await wait(1);
     };
     const zde = (e: Entity) => e.location.z - C.z;
+    /** diário: onde está, quanto tem de vida e quando apanhou */
+    const nota = (que: string, ...es: Entity[]) =>
+      log("[simelementais] DIÁRIO", que, "t", now(), "mana", getRT(p).mp.toFixed(0), "segura", sustentando(p) ?? "nada", ...es.map((e) => (e.isValid ? `| ${(e.location.x - C.x).toFixed(1)} ${(e.location.y - C.y).toFixed(1)} ${zde(e).toFixed(1)} vida ${health(e)?.currentValue.toFixed(2)}/${health(e)?.effectiveMax} nome ${e.nameTag} golpes ${golpes.filter((x) => x.em === e.id).map((x) => `${x.dano.toFixed(1)}@${x.t}`).join(" ")}` : "| sumiu")));
 
     try {
       await T.poe(amigo, -12, -12);
@@ -173,10 +177,12 @@ async function run() {
       await T.olha(a);
       await lanca("lanca_gelo", 14);
       const l0 = de(a)[0] ?? 0;
+      nota("lança cravada", a, viz);
       check("lança: fica cravada", estaCravada(p, a) && l0 > 0, txt(de(a)));
       golpes.length = 0;
       await bate(a, l0 + 4);
       await wait(16);
+      nota("lança partida", a, viz);
       check("lança: outro golpe a parte em estilhaços", !estaCravada(p, a) && maior(de(a)) > l0 * 1.05 && de(viz).length >= 1, `alvo ${txt(de(a))}, vizinho ${txt(de(viz))}`);
       await limpa();
       a = await alvo(0, 6);
@@ -252,10 +258,18 @@ async function run() {
 
       // ---- Maré: a onda corre sozinha ----
       await limpa();
-      a = await alvo(0, 13.8);
+      prepara("mare");
+      const jato = larga(p, "mare", 8) + 2.8, corre = larga(p, "mare", EL.mare.longe) + 3.6; // boca e grossura; saída e raio
+      const meio = Math.min(18, (jato + corre) / 2);
+      a = await alvo(0, meio);
       await T.olha({ x: C.x, y: C.y + 1.2, z: C.z + 12 });
-      await lanca("mare", 50);
-      check("maré: o jorro não chega lá", sustentando(p) === "mare" && !de(a).length, txt(de(a)));
+      nota("maré antes", a);
+      await lanca("mare", 10);
+      for (let i = 0; i < 8; i++) {
+        nota("maré", a);
+        await wait(5);
+      }
+      check("maré: o jorro não chega lá", sustentando(p) === "mare" && !de(a).length, `${txt(de(a))}; jato ${jato.toFixed(1)}, alvo ${meio.toFixed(1)}, onda ${corre.toFixed(1)}`);
       encerraSustentada(p, "vontade");
       await wait(30);
       check("maré: ao soltar, a onda corre, fere e molha", de(a).length === 1 && tem(a, "molhado"), txt(de(a)));
@@ -294,12 +308,11 @@ async function run() {
       await limpa();
       a = await alvo(0, 8);
       await T.olha(a);
-      const sorte = Math.random;
-      Math.random = () => 0;
-      try {
-        await lanca("tempestade", 90);
-      } finally {
-        Math.random = sorte;
+      // sem mexer na sorte: zerada, ela chamava nômade e bandos do mundo para cima do teste. Metade dos raios já procura o alvo
+      await lanca("tempestade", 5);
+      for (let i = 0; i < 9; i++) {
+        nota("tempestade", a);
+        await wait(10);
       }
       const tp = de(a);
       check("tempestade: o último raio é muito maior", tp.length >= 3 && maior(tp) > tp[0] * 2.5, txt(tp));
