@@ -111,7 +111,13 @@ const alturaDoChao = (dim: Dimension, q: Vector3): Vector3 => {
   } catch {}
   return q;
 };
-const efeitoVisual = (dim: Dimension, nome: string, q: Vector3, tam = 1): Entity | undefined => vfx(dim, nome as Vfx, q, { x: 0, y: 0, z: 1 }, { tam });
+const efeitoVisual = (dim: Dimension, nome: string, q: Vector3, tam = 1, dir: Vector3 = { x: 0, y: 0, z: 1 }): Entity | undefined => vfx(dim, nome as Vfx, q, dir, { tam });
+/** o modelo do frasco no ar acompanha o arco (só o desenho: negativo = para cima) */
+const inclinaVoo = (e: Entity | undefined, v: Vector3) => {
+  try {
+    if (e?.isValid) e.setProperty("fendas:inclina", Math.max(-90, Math.min(90, (-Math.atan2(v.y, Math.hypot(v.x, v.z)) * 180) / Math.PI)));
+  } catch {}
+};
 
 // ================================ estado do jogador ================================
 interface Ativo {
@@ -588,7 +594,10 @@ export function arremessa(p: Player, qual: Frasco, f: number) {
   const d = p.getViewDirection();
   const v = NUM.arremesso.velocidade;
   const pos = { x: h.x + d.x * 0.6, y: h.y - 0.2 + d.y * 0.6, z: h.z + d.z * 0.6 };
-  voando.push({ p, qual, f, dim: p.dimension, pos, vel: { x: d.x * v, y: d.y * v + 0.18, z: d.z * v }, t: 0, e: efeitoVisual(p.dimension, `pr_voa_${qual}`, pos) });
+  const vel = { x: d.x * v, y: d.y * v + 0.18, z: d.z * v };
+  const e = efeitoVisual(p.dimension, `pr_voa_${qual}`, pos, 1, vel);
+  inclinaVoo(e, vel);
+  voando.push({ p, qual, f, dim: p.dimension, pos, vel, t: 0, e });
   playAct(p, "arte_arremesso");
   sound(p.dimension, "random.bow", p.location, 0.6, 0.55);
 }
@@ -614,6 +623,7 @@ function passoVoo() {
         q.pos = n;
         q.vel.y -= NUM.arremesso.queda;
         q.e?.isValid && q.e.teleport(n);
+        inclinaVoo(q.e, q.vel);
         if (++q.t >= NUM.arremesso.limite) bate = n;
       }
     } catch (e) {

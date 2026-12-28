@@ -146,3 +146,4 @@ import "./test/sim_elementais";
 import "./test/sim_papeis";
 import "./test/sim_alquimia";
 import "./test/sim_preparos";
+import "./test/sim_frascos";
