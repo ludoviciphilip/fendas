@@ -155,6 +155,8 @@ import { startFavores, textoDaLua } from "./magia/favores";
 grimorioGanchos.lua = textoDaLua;
 import { startLugaresPoder } from "./world/lugares_poder";
 import { startGuardioes } from "./world/guardioes";
+import { startCaldeirao } from "./magia/caldeirao";
+import "./magia/caldeirao_tela";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -1033,6 +1035,7 @@ function start() {
   startTrajes();
   startSustento();
   startPocoes();
+  startCaldeirao();
   startEncantador();
   startNecromancia((p, n) => {
     const r = getRT(p);
