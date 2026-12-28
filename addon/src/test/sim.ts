@@ -149,6 +149,7 @@ async function testBuild(p: SimulatedPlayer) {
   check("selo não serve para feitiço", !!canUse(p, "orbe").why);
   d.attr.fe = 20;
   d.attr.int = 5;
+  d.attr.pre = 20;
   check("selo serve para encantamento (maldição)", !canUse(p, "maldicao").why, canUse(p, "maldicao").why);
   eq.setEquipment(EquipmentSlot.Mainhand, new ItemStack("minecraft:iron_sword", 1));
   d.attr.for = 1;

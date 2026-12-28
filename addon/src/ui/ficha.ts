@@ -4,7 +4,7 @@ import { ItemStack, Player } from "@minecraft/server";
 import { ATTR_NAMES, AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
 import { ABILITIES } from "../classes/abilities";
-import { SKILLS, WEAPON_NAMES, propriaDe } from "../build/memory";
+import { SKILLS, WEAPON_NAMES, propriaDe, reqDe } from "../build/memory";
 import { MAX_NIVEL, ehMagia, nivelDe } from "../magia/maestria";
 import { VEU, seguraTexto } from "../magia/veu_dados";
 import { VARINHA, VARINHAS, varinhaDe } from "../magia/varinhas_dados";
@@ -297,7 +297,7 @@ function fichaSkill(p: Player, id: string): string {
   const m = SKILLS[id];
   if (!a || !m) return "";
   const d = getData(p);
-  const req = (Object.entries(m.req) as [AttrKey, number][]).map(([k, v]) => `${total(d, k) >= v ? "§a" : "§c"}${ATTR_NAMES[k]} ${v} §7(você: ${total(d, k)})`);
+  const req = reqDe(d, id).map(([k, v]) => `${total(d, k) >= v ? "§a" : "§c"}${ATTR_NAMES[k]} ${v} §7(você: ${total(d, k)})`);
   const usa = m.school === "tecnica" ? (WEAPON_NAMES[m.weapon ?? ""] ?? m.weapon ?? "qualquer arma") : m.school === "aprendiz" ? "cajado, varinha, selo ou instrumento na mão" : m.school === "cancao" ? "instrumento na mão principal" : m.school === "feitico" ? "cajado na mão" : m.school === "milagre" ? "selo na mão" : "cajado ou selo na mão";
   const origem = comChave(p) ? deOnde(p, id) : "";
   return [

@@ -1,6 +1,7 @@
 /** Milagres e encantamentos de selo: Coluna de Aurora, Sudário, Hino, Sentença, Lamento e Último Canto. */
 import { Entity, Player, Vector3, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
+import { forcaDeEfeito } from "../combat/pressagio";
 import { ABILITIES, Ability, afterSpell, eyeRay, overchargeMult, potencia, targetPoint } from "../classes/abilities";
 import { hurtHooks } from "../combat/combat";
 import { aimDir } from "../combat/lockon";
@@ -150,7 +151,7 @@ def({
   cd: 320,
   cast: (p) => {
     const dim = p.dimension;
-    const forca = dano(p, "sudario_sombra");
+    const forca = dano(p, "sudario_sombra") * forcaDeEfeito(p);
     const dir = chao(aimDir(p));
     const de = add(p.location, mul(dir, 1.6));
     const passos = Math.ceil((larga(p, "sudario_sombra", SUDARIO_ALCANCE) - 1.6) / SUDARIO_VEL);
@@ -363,7 +364,7 @@ def({
   cd: 260,
   cast: (p) => {
     const dim = p.dimension;
-    const forca = dano(p, "lamento");
+    const forca = dano(p, "lamento") * forcaDeEfeito(p);
     const c = { ...p.location };
     const pegos = new Set<string>();
     const alcance = larga(p, "lamento", LAMENTO_RAIO);

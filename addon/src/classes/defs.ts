@@ -108,7 +108,7 @@ export const CLASSES: ClassDef[] = [
     role: "Dano ao longo do tempo / maldições",
     fantasy: "Pactos e maldições.",
     magic: true,
-    attrs: { fe: 7, men: 5, vig: 5, int: 3 },
+    attrs: { fe: 4, pre: 5, men: 5, vig: 5, int: 1 },
     vida: 8,
     passive: "Pacto: Sem mana, você paga as magias com vida: 2 de vida valem 10 de mana. Cada amaldiçoado que morre devolve 5 de mana.",
     abilities: ["maldicao", "dreno", "servo", "pacto_final"],

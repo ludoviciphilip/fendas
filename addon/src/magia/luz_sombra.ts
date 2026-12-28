@@ -1,5 +1,6 @@
 /** Milagres de Luz (FÉ) e encantamentos de Sombra (INT+FÉ): ataque, defesa e uso fora de luta. */
 import { Entity, Player, Vector3, system, world } from "@minecraft/server";
+import { forcaDeEfeito } from "../combat/pressagio";
 import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, overchargeMult, potencia, targetPoint } from "../classes/abilities";
 import { hurtHooks } from "../combat/combat";
@@ -277,7 +278,7 @@ def({
   cast: (p) => {
     const dim = p.dimension;
     const c = targetPoint(p, 18);
-    const ok = area(p, { dominio: "sombra", dano: dano(p, "poco_sombra") }, {
+    const ok = area(p, { dominio: "sombra", dano: dano(p, "poco_sombra") * forcaDeEfeito(p) }, {
       centro: c,
       raio: larga(p, "poco_sombra", POCO_RAIO),
       aviso: 10,

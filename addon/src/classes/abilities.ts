@@ -46,6 +46,7 @@ import { ajusteDe, soltou } from "../magia/ajustes";
 import { herdeiro } from "../magia/herdeiro";
 import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
+import { DE_PRESSAGIO, forcaDeEfeito } from "../combat/pressagio";
 import { esticaRuim } from "../magia/ajustes";
 import { CATALYSTS, catalystFor, fits, mainhand, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
@@ -448,7 +449,7 @@ def({
     anim(p, "cast_forward");
     const dim = p.dimension;
     const dura = esticaRuim(p, 160);
-    const golpe = SKILLS.maldicao.base * P();
+    const golpe = SKILLS.maldicao.base * P() * forcaDeEfeito(p);
     const centro = { ...t.location };
     const perto = enemiesNear(dim, centro, larga(p, "maldicao", MALDICAO_RAIO), p)
       .filter((e) => e.id !== t.id && alive(e))

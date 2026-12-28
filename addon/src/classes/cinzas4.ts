@@ -14,6 +14,7 @@ import { mao } from "../combat/golpes";
 import { aimDir, lockTarget } from "../combat/lockon";
 import { launch } from "../combat/projectiles";
 import { getRT, maxSt } from "../combat/state";
+import { forcaDeEfeito } from "../combat/pressagio";
 import { TIROS, maoQuente } from "../combat/tiro_dados";
 import { speedTrail } from "../combat/trails";
 import { getData } from "../core/data";
@@ -444,7 +445,7 @@ def({
     ocupa(p, 15);
     for (const k of [3, 5, 7, 9]) depois(p, k, () => fx(dim, "fendas:mote", em(p.location, p.getViewDirection().x * 0.8, 1.2, p.getViewDirection().z * 0.8), { color: VENENO, count: 8, radius: 0.35, speed: 0.6 }));
     depois(p, 9, () => {
-      veneno.set(p.id, { ate: now() + 300, dano: d });
+      veneno.set(p.id, { ate: now() + 300, dano: d * forcaDeEfeito(p) });
       vfx(dim, "onda_veneno", up(p.location, 1), Z, { tam: 0.45 });
       sound(dim, "random.potion.brewed", p.location, 0.8, 0.8);
       for (let k = 10; k < 300; k += 10)

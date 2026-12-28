@@ -5,25 +5,20 @@ import { VARINHA, VARINHAS } from "../magia/varinhas_dados";
 import { EquipmentSlot, ItemStack, Player } from "@minecraft/server";
 import { AttrKey, getData } from "../core/data";
 import { total } from "../combat/state";
+import { curvaArma, curve } from "../combat/curva";
 
 export type Letter = "E" | "D" | "C" | "B" | "A" | "S" | "S+";
 export const COEF: Record<Letter, number> = { E: 0.3, D: 0.55, C: 0.8, B: 1.0, A: 1.25, S: 1.5, "S+": 1.75 };
 export const LETTER_COLOR: Record<Letter, string> = { E: "§7", D: "§f", C: "§a", B: "§b", A: "§d", S: "§6", "S+": "§c" };
 export type Scaling = Partial<Record<AttrKey, Letter>>;
 
-/** curva com cortes suaves: rende bem até 20, metade até 40, quase nada depois */
-export function curve(attr: number) {
-  const p = Math.max(0, attr - 1);
-  return Math.min(p, 19) * 0.025 + Math.max(0, Math.min(p, 39) - 19) * 0.0125 + Math.max(0, p - 39) * 0.004;
-}
+export { curve, curvaArma };
 export function scaleBonus(p: Player, sc: Scaling): number {
   const d = getData(p);
   let b = 0;
   for (const [k, L] of Object.entries(sc) as [AttrKey, Letter][]) b += COEF[L] * curve(total(d, k));
   return b;
 }
-/** armas: cada ponto até 20 vale 60% mais que nas magias; dali em diante, o mesmo de antes (0.13.27) */
-export const curvaArma = (attr: number) => curve(attr) + Math.min(Math.max(0, attr - 1), 19) * 0.015;
 export function bonusArma(p: Player, sc: Scaling): number {
   const d = getData(p);
   let b = 0;
@@ -31,7 +26,7 @@ export function bonusArma(p: Player, sc: Scaling): number {
   return b;
 }
 export function fmtScaling(sc: Scaling): string {
-  const NAMES: Record<string, string> = { vig: "VIG", fol: "FOL", men: "MEN", for: "FOR", des: "DES", int: "INT", fe: "FÉ" };
+  const NAMES: Record<string, string> = { vig: "VIG", fol: "FOL", men: "MEN", for: "FOR", des: "DES", int: "INT", fe: "FÉ", pre: "PRE" };
   const parts = (Object.entries(sc) as [AttrKey, Letter][]).map(([k, L]) => `${NAMES[k]} ${LETTER_COLOR[L]}${L}§r`);
   return parts.length ? parts.join("  ") : "§7—";
 }
@@ -188,19 +183,25 @@ export function fits(c: Catalyst, school: School) {
 }
 /** instrumento nas mãos de quem não é Bardo */
 export const NAO_BARDO = 0.75;
-/** quanto o catalisador multiplica nas mãos de quem segura; a varinha é mais fraca que o cajado de mesmas letras */
-export const potenciaDe = (p: Player, c: Catalyst) => (1 + scaleBonus(p, c.sc)) * (c.kind === "varinha" ? VARINHA.poder : 1) * (c.kind === "instrumento" && getData(p).cls !== "bardo" ? NAO_BARDO : 1);
+/** quanto o catalisador multiplica nas mãos de quem segura; a varinha é mais fraca que o cajado de mesmas letras.
+ *  `pressagio`: nas magias desse tema, Intelecto e Fé valem no mínimo o que o Presságio vale (nunca enfraquece) */
+export function potenciaDe(p: Player, c: Catalyst, pressagio = false) {
+  const d = getData(p);
+  let b = 0;
+  for (const [k, L] of Object.entries(c.sc) as [AttrKey, Letter][]) b += COEF[L] * curve(pressagio && (k === "int" || k === "fe") ? Math.max(total(d, k), total(d, "pre")) : total(d, k));
+  return (1 + b) * (c.kind === "varinha" ? VARINHA.poder : 1) * (c.kind === "instrumento" && d.cls !== "bardo" ? NAO_BARDO : 1);
+}
 /** melhor catalisador nas mãos para a escola, com o multiplicador de potência */
-export function catalystFor(p: Player, school: School): { cat: Catalyst; mult: number } | undefined {
+export function catalystFor(p: Player, school: School, pressagio = false): { cat: Catalyst; mult: number } | undefined {
   let best: { cat: Catalyst; mult: number } | undefined;
   // varinha na mão principal é escolha de quem joga: ela lança, mesmo com algo mais forte na outra
   const na = mainhand(p);
   const v = na ? CATALYSTS[na.typeId] : undefined;
-  if (v?.kind === "varinha" && fits(v, school)) return { cat: v, mult: potenciaDe(p, v) };
+  if (v?.kind === "varinha" && fits(v, school)) return { cat: v, mult: potenciaDe(p, v, pressagio) };
   for (const it of [mainhand(p), offhand(p)]) {
     const c = it ? CATALYSTS[it.typeId] : undefined;
     if (!c || !fits(c, school)) continue;
-    const m = potenciaDe(p, c);
+    const m = potenciaDe(p, c, pressagio);
     if (!best || m > best.mult) best = { cat: c, mult: m };
   }
   return best;

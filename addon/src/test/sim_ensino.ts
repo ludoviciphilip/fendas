@@ -188,7 +188,7 @@ async function run() {
       };
       const prepara = (q: Player) => {
         const d = getData(q);
-        d.attr.int = d.attr.fe = d.attr.men = 30;
+        d.attr.int = d.attr.fe = d.attr.men = d.attr.pre = 30;
         d.learned = [];
         d.equip = [];
         d.ensino = undefined;

@@ -1,8 +1,8 @@
 import { Player, world } from "@minecraft/server";
 import { log } from "./util";
 
-export type AttrKey = "vig" | "fol" | "men" | "for" | "des" | "int" | "fe";
-export const ATTR_KEYS: AttrKey[] = ["vig", "fol", "men", "for", "des", "int", "fe"];
+export type AttrKey = "vig" | "fol" | "men" | "for" | "des" | "int" | "fe" | "pre";
+export const ATTR_KEYS: AttrKey[] = ["vig", "fol", "men", "for", "des", "int", "fe", "pre"];
 export const ATTR_NAMES: Record<AttrKey, string> = {
   vig: "Vigor",
   fol: "Fôlego",
@@ -11,6 +11,7 @@ export const ATTR_NAMES: Record<AttrKey, string> = {
   des: "Destreza",
   int: "Intelecto",
   fe: "Fé",
+  pre: "Presságio",
 };
 
 export interface Quest {
@@ -53,6 +54,8 @@ export interface PlayerData {
   lvl: number;
   xp: number;
   pts: number;
+  /** magias já aprendidas quando o Presságio chegou (0.15.51): não passam a exigi-lo */
+  preLivre?: string[];
   attr: Record<AttrKey, number>;
   bonus: Record<AttrKey, number>; // pontos distribuídos pelo jogador (separados da base da classe)
   rest: number;
@@ -142,11 +145,11 @@ export interface PlayerData {
   necro?: { dia: string; hoje: Record<string, number>; devido: Record<string, number>; avisado?: boolean };
 }
 
-export const DATA_VERSION = 1;
+export const DATA_VERSION = 2;
 const KEY = "fendas:p";
 
-const base = (): Record<AttrKey, number> => ({ vig: 3, fol: 3, men: 3, for: 3, des: 3, int: 3, fe: 3 });
-const zero = (): Record<AttrKey, number> => ({ vig: 0, fol: 0, men: 0, for: 0, des: 0, int: 0, fe: 0 });
+const base = (): Record<AttrKey, number> => ({ vig: 3, fol: 3, men: 3, for: 3, des: 3, int: 3, fe: 3, pre: 3 });
+const zero = (): Record<AttrKey, number> => ({ vig: 0, fol: 0, men: 0, for: 0, des: 0, int: 0, fe: 0, pre: 0 });
 
 export function freshData(): PlayerData {
   return {
@@ -184,6 +187,12 @@ function migrate(d: any): PlayerData {
   const out = { ...f, ...d };
   out.attr = { ...f.attr, ...(d.attr || {}) };
   out.bonus = { ...f.bonus, ...(d.bonus || {}) };
+  // ficha de antes do Presságio: quem tem origem começa com 1, como qualquer atributo sem afinidade; nada mais muda
+  if (d.attr && d.attr.pre === undefined) {
+    if (out.cls) out.attr.pre = 1;
+    // antes do 0.8 não havia lista de aprendidas: o Bruxo já tinha as duas dele
+    out.preLivre = Array.isArray(d.learned) ? [...d.learned] : ["maldicao", "fogo_fatuo"];
+  }
   out.v = DATA_VERSION;
   for (const k of ["conquistas", "premios", "entregas"]) if (out[k] !== undefined && !Array.isArray(out[k])) delete out[k];
   if (out.missao !== undefined && typeof out.missao !== "string") delete out.missao;

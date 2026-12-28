@@ -7,6 +7,7 @@ import { VEU } from "../magia/veu_dados";
 import { ItemStack, Player, system } from "@minecraft/server";
 import { ATTR_NAMES, AttrKey, PlayerData, getData, markDirty } from "../core/data";
 import { DIM_ARQ, distXZ, msg } from "../core/util";
+import { DE_PRESSAGIO } from "../combat/pressagio";
 import { total } from "../combat/state";
 import { CLASS_BY_ID } from "../classes/defs";
 import { CATALYSTS, School, catalystFor, weaponKind, mainhand } from "./scaling";
@@ -50,8 +51,8 @@ export const SKILLS: Record<string, SkillMeta> = {
   passo_sombrio: { school: "tecnica", req: { des: 9 }, base: 0 },
   bosque: { school: "milagre", req: { fe: 8 }, base: 0 },
   palma: { school: "tecnica", req: { des: 7 }, weapon: "fists", base: 8 },
-  maldicao: { school: "encantamento", req: { fe: 8, int: 4 }, base: 1.8 },
-  fogo_fatuo: { school: "encantamento", req: { fe: 8, int: 4 }, base: 5 },
+  maldicao: { school: "encantamento", req: { fe: 5, pre: 6 }, base: 1.8 },
+  fogo_fatuo: { school: "encantamento", req: { fe: 5, pre: 6 }, base: 5 },
   lanca_raios: { school: "encantamento", req: { int: 9 }, base: 11 },
   sapo_brejo: { school: "encantamento", req: { fe: 12, int: 6 }, base: 7 },
   nuvem_estimacao: { school: "feitico", req: { int: 12 }, base: 8 },
@@ -180,15 +181,15 @@ export const SKILLS: Record<string, SkillMeta> = {
   bencao_amparo: { school: "milagre", req: { fe: 13 }, base: 0 },
   bencao_vigilia: { school: "milagre", req: { fe: 20 }, base: 0 },
   maldicao_peso: { school: "encantamento", req: { int: 9, fe: 7 }, base: 0 },
-  maldicao_silencio: { school: "encantamento", req: { int: 14, fe: 10 }, base: 0 },
-  maldicao_elo: { school: "encantamento", req: { int: 14, fe: 12 }, base: 0 },
+  maldicao_silencio: { school: "encantamento", req: { int: 14, fe: 6, pre: 6 }, base: 0 },
+  maldicao_elo: { school: "encantamento", req: { int: 14, fe: 8, pre: 6 }, base: 0 },
   // Barreiras (magia/barreiras_magias.ts: base = dano que seguram) e selos (magia/selos.ts)
   barreira_arcana: { school: "feitico", req: { int: 12 }, base: 12 },
   juramento_luz: { school: "milagre", req: { fe: 18 }, base: 20 },
   coluna_aurora: { school: "milagre", req: { fe: 22 }, base: 4 },
   sudario_sombra: { school: "encantamento", req: { int: 12, fe: 12 }, base: 3 },
   hino_guerra: { school: "milagre", req: { fe: 16 }, base: 0 },
-  sentenca: { school: "encantamento", req: { int: 14, fe: 14 }, base: 10 },
+  sentenca: { school: "encantamento", req: { int: 14, fe: 10, pre: 8 }, base: 10 },
   lamento: { school: "encantamento", req: { int: 12, fe: 14 }, base: 3 },
   ultimo_canto: { school: "milagre", req: { fe: 30 }, base: 22 },
   muralha_chamas: { school: "feitico", req: { int: 18 }, base: 7 },
@@ -197,7 +198,7 @@ export const SKILLS: Record<string, SkillMeta> = {
   // técnicas a ARMAS (weaponArt); um milagre não tem arma própria pra gravar — vira
   // Pergaminho (vendido pelo Mestre Feérico, escola milagre) em vez de drop de chefe.
   fogo_juizo: { school: "milagre", req: { fe: 20, int: 6 }, base: 10 },
-  marca_destino: { school: "encantamento", req: { int: 12, fe: 12 }, base: 0 },
+  marca_destino: { school: "encantamento", req: { int: 12, fe: 8, pre: 6 }, base: 0 },
   punho_fe: { school: "milagre", req: { fe: 14 }, base: 8 },
   // [v0.11] Combo das Cem Mãos: mesmo motivo — técnica de punho não tem item de arma
   // pra gravar a Cinza (Emblema não conta como "arma" pra weaponKind/weaponArt); vira
@@ -227,7 +228,7 @@ export const SKILLS: Record<string, SkillMeta> = {
   ler_inimigo: { school: "encantamento", req: { int: 12, fe: 10 }, base: 0 },
   // v0.15 — Necromancia (magia/necromancia.ts)
   osso_guardiao: { school: "encantamento", req: { int: 9, fe: 10 }, base: 0 },
-  erguer_ossos: { school: "encantamento", req: { int: 12, fe: 12 }, base: 3 },
+  erguer_ossos: { school: "encantamento", req: { int: 12, fe: 8, pre: 8 }, base: 3 },
   ultimo_suspiro: { school: "encantamento", req: { int: 14, fe: 14 }, base: 0 },
   // Véu de Aprendiz (magia/veu.ts): qualquer catalisador, sem atributo; não tem força que cresça, cresce em golpes
   veu_aprendiz: { school: "aprendiz", req: {}, base: 0 },
@@ -334,12 +335,16 @@ export function learn(p: Player, id: string): boolean {
   return true;
 }
 
+/** o que a magia pede deste personagem: quem já a sabia antes do Presságio não precisa dele */
+export function reqDe(d: PlayerData, id: string): [AttrKey, number][] {
+  return (Object.entries(SKILLS[id]?.req ?? {}) as [AttrKey, number][]).filter(([k]) => k !== "pre" || !d.preLivre?.includes(id));
+}
 export function missingReq(p: Player, id: string): string[] {
   const m = SKILLS[id];
   if (!m) return [];
   const d = getData(p);
   const out: string[] = [];
-  for (const [k, v] of Object.entries(m.req) as [AttrKey, number][]) if (total(d, k) < v) out.push(`${ATTR_NAMES[k]} ${total(d, k)}/${v}`);
+  for (const [k, v] of reqDe(d, id)) if (total(d, k) < v) out.push(`${ATTR_NAMES[k]} ${total(d, k)}/${v}`);
   return out;
 }
 /** modo de teste (/fendas:livre): quem está aqui usa técnicas e magias sem os atributos; some ao reiniciar */
@@ -356,7 +361,7 @@ export function canUse(p: Player, id: string): { why: string; power: number } {
     return { why: "", power: 1 };
   }
   if (m.school === "racial") return { why: "", power: 1 };
-  const c = catalystFor(p, m.school);
+  const c = catalystFor(p, m.school, DE_PRESSAGIO.has(id));
   if (!c) {
     const need = m.school === "aprendiz" ? "um §9cajado§7, §9varinha§7, §6selo§7 ou §binstrumento" : m.school === "cancao" ? "um §binstrumento" : m.school === "feitico" ? "um §9cajado§7 ou §9varinha" : m.school === "milagre" ? "um §6selo sagrado" : "um §9cajado§7, §9varinha§7 ou §6selo";
     return { why: `§7Precisa de ${need}§7 na mão${m.school === "cancao" ? " principal" : " (principal ou secundária)"}.`, power: 1 };

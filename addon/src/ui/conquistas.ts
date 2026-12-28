@@ -3,11 +3,11 @@
 // Importa pouco de propósito: a ficha é lida por quase todo o jogo.
 import { ItemStack, Player } from "@minecraft/server";
 import { CONQUISTA, FONTE, Fonte, LUGARES } from "../build/fontes";
-import { ORIGIN_KIT, SKILLS } from "../build/memory";
+import { ORIGIN_KIT, SKILLS, reqDe } from "../build/memory";
 import { weaponKind } from "../build/scaling";
 import { ABILITIES } from "../classes/abilities";
 import { CLASS_BY_ID } from "../classes/defs";
-import { levelCap, total } from "../combat/state";
+import { total } from "../combat/state";
 import { ATTR_NAMES, AttrKey, PlayerData, getData } from "../core/data";
 import { temConquista } from "../quests/concede";
 import type { Aba, Estrela } from "./diario";
@@ -76,9 +76,10 @@ const QUASE = 4;
 function nota(p: Player, d: PlayerData, tem: Set<string>, id: string): number {
   const f = FONTE[id];
   const m = SKILLS[id];
-  const req = Object.entries(m.req) as [AttrKey, number][];
+  const req = reqDe(d, id);
   const falta = req.reduce((n, [k, v]) => n + Math.max(0, v - total(d, k)), 0);
-  const livres = (d.pts ?? 0) + 2 * Math.max(0, levelCap() - d.lvl);
+  // sem limite de nível, "ao alcance" é o que dez níveis (ou chegar ao 20) pagam
+  const livres = (d.pts ?? 0) + 2 * Math.max(10, 20 - d.lvl);
   const origem = CLASS_BY_ID.get(d.cls)?.attrs ?? {};
   const afim = req.length ? req.reduce((n, [k]) => n + (origem[k] ?? 0), 0) / req.length : 0;
   const semArma = m.art && m.weapon && m.weapon !== "melee" && !tem.has(m.weapon);
@@ -126,7 +127,7 @@ export function pistasDe(p: Player, quantas = 4): Pista[] {
     const m = SKILLS[id];
     const nome = varias ? RUMOR[f.destino] ?? (m.school === "tecnica" ? "Um golpe" : "Uma magia") : ABILITIES.get(id)?.name ?? "Um rumor";
     const lugar = lugarDe(p, id);
-    const falta = varias ? [] : (Object.entries(m.req) as [AttrKey, number][]).filter(([k, v]) => total(d, k) < v).map(([k, v]) => `${ATTR_NAMES[k]} ${v}`);
+    const falta = varias ? [] : reqDe(d, id).filter(([k, v]) => total(d, k) < v).map(([k, v]) => `${ATTR_NAMES[k]} ${v}`);
     out.push({
       id,
       nome,
