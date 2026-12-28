@@ -15,7 +15,7 @@ import { LAR_ESPECIAIS } from "../world/dungeons";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
-const TODOS = 24;
+const TODOS = 30;
 
 async function run() {
   let fails = 0;
@@ -71,7 +71,7 @@ async function run() {
 
     // ---- corpo e cortes femininos: muda só o desenho
     const comF = ids.filter((id) => CONJUNTOS[id].fem?.length);
-    check("os vinte especiais e as sete comuns têm corte feminino", comF.length === 27, comF.join(","));
+    check("os vinte especiais, os três trajes e as sete comuns têm corte feminino", comF.length === 30, comF.join(","));
     const visuais = { rei_sitiado: [1, 2], vidraca: [2, 2], bruxa_pantano: [3, 3] } as Record<string, number[]>;
     const errados = ids.filter((id) => visuaisDe(id, "m").length !== (visuais[id]?.[0] ?? 1) || visuaisDe(id, "f").length !== (visuais[id]?.[1] ?? 1));
     check("cada conjunto tem os visuais certos", !errados.length, errados.join(","));

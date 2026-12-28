@@ -97,7 +97,7 @@
           "type": "int",
           "range": [
             0,
-            63
+            95
           ],
           "default": 0,
           "client_sync": true
@@ -106,7 +106,7 @@
           "type": "int",
           "range": [
             0,
-            63
+            95
           ],
           "default": 0,
           "client_sync": true
@@ -115,7 +115,7 @@
           "type": "int",
           "range": [
             0,
-            63
+            95
           ],
           "default": 0,
           "client_sync": true
@@ -124,7 +124,7 @@
           "type": "int",
           "range": [
             0,
-            63
+            95
           ],
           "default": 0,
           "client_sync": true

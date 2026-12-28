@@ -14,6 +14,7 @@ import { saveData } from "../core/data";
 import { add, dealDamage, distXZ, golpeAgora, hashStr, health, living, log, msg, mul, now, rand, rng, showTitle, sound, up, vidaNoGolpe } from "../core/util";
 import { apaga as tiraDesenho } from "../core/vfx";
 import { premioDoChefe } from "../magia/supremas";
+import { premioDoReitor } from "../realm/trajes";
 import { leva } from "../magia/vfx_segue";
 import { spawnMob } from "../realm/mobs";
 import { TAG_GUARDA, academias, alaEmLuta, pontoNoMundo } from "../world/academia";
@@ -330,6 +331,7 @@ function premia(L: Luta) {
     msg(p, "§6A §eCera que Não Esfria§6 ficou na sua mão.");
     if (CONQUISTA.ligada) premioDoChefe(p, "reitor");
     entregaDoLugar(p, "reitor");
+    premioDoReitor(p);
     saveData(p);
     anota("premio:" + p.id);
   }

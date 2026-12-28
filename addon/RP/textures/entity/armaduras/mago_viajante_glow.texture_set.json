@@ -1,0 +1,7 @@
+{
+ "format_version": "1.16.100",
+ "minecraft:texture_set": {
+  "color": "mago_viajante_glow",
+  "metalness_emissive_roughness": "mago_viajante_glow_mer_b"
+ }
+}

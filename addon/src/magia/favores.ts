@@ -86,8 +86,10 @@ export const favorecida = (p: Player, id: string): boolean => {
 export const reforcoDaRainha: { f?: (p: Player) => boolean } = {};
 /** world/lugares_poder.ts: fração de mana que o lugar tira desta magia */
 export const descontoDoLugar: { f?: (p: Player, id: string) => number } = {};
-/** lua e lugar somados, até o teto */
-export const desconto = (p: Player, id: string): number => Math.min(LUA.teto, (favorecida(p, id) ? LUA.desconto : 0) + (descontoDoLugar.f?.(p, id) ?? 0));
+/** realm/trajes.ts: a roupa do Astrônomo soma um pouco, dentro do mesmo teto */
+export const descontoDaRoupa: { f?: (p: Player, id: string) => number } = {};
+/** lua, lugar e roupa somados, até o teto */
+export const desconto = (p: Player, id: string): number => Math.min(LUA.teto, (favorecida(p, id) ? LUA.desconto : 0) + (descontoDoLugar.f?.(p, id) ?? 0) + (descontoDaRoupa.f?.(p, id) ?? 0));
 ajustes.push((p, id, a) => void (a.mana *= 1 - desconto(p, id)));
 
 // ---------------- duração e alcance ----------------

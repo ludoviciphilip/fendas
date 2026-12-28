@@ -1,0 +1,47 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "fendas:arm_mago_viajante_calca",
+   "menu_category": {
+    "category": "equipment",
+    "group": "minecraft:itemGroup.name.leggings"
+   }
+  },
+  "components": {
+   "minecraft:icon": "fendas_arm_mago_viajante_calca",
+   "minecraft:display_name": {
+    "value": "Vestes do Viajante"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:rarity": "rare",
+   "minecraft:wearable": {
+    "slot": "slot.armor.legs",
+    "protection": 3
+   },
+   "minecraft:durability": {
+    "max_durability": 210
+   },
+   "minecraft:enchantable": {
+    "slot": "armor_legs",
+    "value": 12
+   },
+   "minecraft:repairable": {
+    "repair_items": [
+     {
+      "items": [
+       "minecraft:purple_wool"
+      ],
+      "repair_amount": 210
+     },
+     {
+      "items": [
+       "minecraft:leather"
+      ],
+      "repair_amount": 70
+     }
+    ]
+   }
+  }
+ }
+}

@@ -62,6 +62,10 @@ MATERIAL_ARMADURA = {
     "bruxa_pantano": [],                       # pano
     "vidraca": [],                             # pano e pedra; o vidro é o próprio brilho
     "viuva_lua": [PRATA],                      # beiras de prata
+    # trajes de mago: só o fio de ouro e a prata dos fechos viram metal; o pano fica fosco
+    "mago_astronomo": [OURO, PRATA], "mago_astronomo_f": [OURO],
+    "mago_viajante": [PRATA], "mago_viajante_f": [PRATA],
+    "mago_arquimago": [OURO], "mago_arquimago_f": [OURO],
     # cortes femininos da Rainha: o vestido é pano claro (nunca metal); o cristal é liso
     "rainha_lua_f": [("gelo", 0, 40)],
     "rainha_lua_cristal_f": [("gelo", 0, 40)],
