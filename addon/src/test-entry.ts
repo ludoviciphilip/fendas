@@ -140,3 +140,4 @@ import "./test/sim_bussola";
 import "./test/sim_guardioes";
 import "./test/sim_bioma";
 import "./test/sim_elementais";
+import "./test/sim_papeis";

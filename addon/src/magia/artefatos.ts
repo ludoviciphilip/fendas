@@ -29,22 +29,24 @@ import { efeitoHostil } from "../combat/pvp";
 import { chao } from "../classes/golpe_util";
 
 // ---------------- ⚖ números ----------------
-export const RITMO_TIRO = 12;
-export const RITMO_FORMA = 26;
+export const RITMO_TIRO = 18;
+export const RITMO_FORMA = 30;
+/** fôlego de cada golpe comum (menos que o de uma arma: o golpe sai num passo que dá para manter) */
+export const FOLEGO_GOLPE = { tiro: 6, forma: 10 };
 const DURA_FORMA = 18;
 export const GOLPE_EM = 9; // 0,45 s: o momento do golpe no desenho
 const ALCANCE_TIRO = 18;
 /** dano antes do cajado: golpe leve e quarto golpe de uma espada de ferro */
-const DANO_TIRO = 7;
-const DANO_FORMA = 10.5;
-const DANO_CHICOTE = 8;
+const DANO_TIRO = 4.8;
+const DANO_FORMA = 7.5;
+const DANO_CHICOTE = 6;
 const PARTE_SALTO = 0.7;
 /** quanto cada forma alcança, e até onde o clique a escolhe no lugar do projétil */
 const ALCANCE: Record<ElementoArtefato, number> = { fogo: 4.5, gelo: 3.8, raio: 5, sombra: 4, arcano: 3 };
 const PERTO = 4.5;
 /** Centelha do Aprendiz: fração do dano dos outros de longe, e o pulso de perto (fere menos, mas afasta) */
-const CENTELHA_TIRO = 0.7;
-const CENTELHA_PULSO = 6;
+const CENTELHA_TIRO = 0.9;
+const CENTELHA_PULSO = 7;
 const CENTELHA_EMPURRA = 0.9;
 /** mana que cada golpe comum gasta; sem ela o golpe ainda sai, com parte do dano e sem o efeito do elemento */
 export const CUSTO = { tiro: 3, forma: 5, centelha: 2, semMana: 0.5 };
@@ -56,7 +58,7 @@ const SAI_EM = 2;
 const AVANCO = 7;
 const SEGURA = 16; // 0,8 s
 /** ataque forte: custo, preparo, descanso, dano antes do cajado, postura, raio em volta do alvo e tamanho do desenho */
-export const FORTE = { mana: 35, preparo: 18, ritmo: 100, dano: 20, postura: 38, raio: 2.8, tam: 1.7 };
+export const FORTE = { mana: 35, preparo: 18, ritmo: 100, dano: 17, postura: 38, raio: 2.8, tam: 1.7 };
 /** maestria: acertos para valer um ponto, e quanto um mesmo inimigo comum ensina (bem menos que uma magia) */
 const ACERTOS_POR_PONTO = 8;
 const PONTOS_POR_INIMIGO = 2;
@@ -228,6 +230,7 @@ function atira(p: Player, a: Artefato, cheio: boolean, alvo?: Entity): boolean {
       dano: DANO_TIRO * (a.el === "arcano" ? CENTELHA_TIRO : 1) * (cheio ? 1 : CUSTO.semMana) * potencia(p, a.el),
       postura: 8,
       semElemento: !cheio,
+      semFoco: true,
       aoTocar: (e) => {
         if (pago || !p.isValid) return;
         pago = true;
@@ -335,7 +338,7 @@ function golpeia(p: Player, a: Artefato, cheio: boolean, dir: Vector3, mira?: En
   const k = potencia(p, a.el) * (cheio ? 1 : CUSTO.semMana);
   let pago = false;
   const fere = (e: Entity, dano: number, postura: number, origem: Vector3 = p.location) => {
-    toca(p, e, { dominio: a.el, dano: dano * k, postura, semElemento: !cheio }, origem);
+    toca(p, e, { dominio: a.el, dano: dano * k, postura, semElemento: !cheio, semFoco: true }, origem);
     if (!pago) {
       pago = true;
       acertou(p, a.el, e);
@@ -433,7 +436,7 @@ function golpeiaForte(p: Player, a: Artefato, onde: Vector3, mira?: Entity) {
   // o raio salta mais longe, mas para poucos
   const L = a.el === "raio" ? [principal, ...perto(6).filter((e) => e.id !== principal.id).slice(0, 3)] : pegos;
   L.forEach((e, i) => {
-    toca(p, e, { dominio: a.el, dano: FORTE.dano * k * (i ? 0.7 : 1), postura: i ? FORTE.postura / 2 : FORTE.postura }, onde);
+    toca(p, e, { dominio: a.el, dano: FORTE.dano * k * (i ? 0.7 : 1), postura: i ? FORTE.postura / 2 : FORTE.postura, semFoco: true }, onde);
     if (a.el === "raio" && i) for (let j = 1; j < 6; j++) fx(dim, "fendas:mote", add(centro, mul(sub(up(e.location, 1), centro), j / 6)), { color: COL.raio, count: 2, speed: 0.3, size: 0.12 });
     acumula(p, a.el, e);
   });
@@ -555,7 +558,7 @@ function ataca(p: Player, agachado: boolean) {
   if (!(perto ? transforma(p, a, cheio, perto) : atira(p, a, cheio, longe))) return;
   cobra(p, custo, cheio);
   move(p, a, perto ? "forma" : "tiro");
-  spendSt(p, COST.light);
+  spendSt(p, perto ? FOLEGO_GOLPE.forma : FOLEGO_GOLPE.tiro);
   const passo = CATALYSTS[mainhand(p)?.typeId ?? ""]?.kind === "varinha" ? VARINHA.artefatoRitmo : 1;
   livre.set(p.id, now() + Math.round((perto ? RITMO_FORMA : RITMO_TIRO) * passo));
 }

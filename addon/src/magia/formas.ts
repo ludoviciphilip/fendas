@@ -8,6 +8,7 @@ import { aimDir } from "../combat/lockon";
 import { addPostureExt } from "../combat/combat";
 import { launch } from "../combat/projectiles";
 import { escalaArea } from "./ajustes";
+import { focoNoAlvo } from "./passivas";
 import { COL, RGBA, add, alive, dealDamage, enemiesNear, fx, living, log, mul, norm, now, sub, up } from "../core/util";
 import type { Tipo } from "../realm/afinidades";
 import { Elemento, atinge } from "./estados";
@@ -38,13 +39,15 @@ export interface Golpe {
   aoTocar?: (alvo: Entity) => void;
   /** vezes o dano neste alvo (queima-roupa, metal) */
   mult?: (alvo: Entity) => number;
+  /** golpe que não é magia lançada (artefato): não gasta a carga do Feiticeiro */
+  semFoco?: boolean;
 }
 
 /** o efeito encostou: dano com o tipo certo, depois estado e reação */
 export function toca(p: Player, alvo: Entity, g: Golpe, de: Vector3 = p.location) {
   if (!alive(alvo) || !living(alvo)) return;
   const d = DOMINIOS[g.dominio];
-  const dano = g.dano * (g.mult?.(alvo) ?? 1);
+  const dano = g.dano * (g.mult?.(alvo) ?? 1) * (g.dano > 0 && !g.semFoco ? focoNoAlvo(p, alvo, g.dominio) : 1);
   if (dano > 0 && dealDamage(alvo, dano, p, "magic", d.tipo, g.miudo) && g.postura) addPostureExt(alvo, g.postura);
   if (d.elemento && !g.semElemento) atinge(alvo, d.elemento, p, dano, { semReacao: g.semReacao });
   if (g.empurra && alive(alvo)) {

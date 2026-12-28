@@ -920,3 +920,38 @@ sobrecarga soma por cima. No PvP cada golpe continua limitado a 45% da vida.
 | Maré | 2 → 2 | 4 → 9 | 190 → 379 | 19% → 39% |
 
 Guerreiro nível 20 com espada de ferro: 982 por minuto.
+
+## Papéis das origens mágicas (0.15.52, pedido do Luis em 28/12)
+
+A passiva dá afinidade, não exclusividade: qualquer um aprende qualquer magia. Regras em `magia/passivas.ts` (`PASSIVAS`), prova em
+`fendas:simpapeis`.
+
+| Origem | Passiva | Teto | Começo |
+|---|---|---|---|
+| Mago | Orbe e Explosão Arcana ecoam num anel maior; 2+ alvos devolvem mana | até metade do custo | Orbe |
+| Bruxo | maldições duram 40% mais e pulam quando o alvo morre | 2 pulos, só o tempo que faltava; 10 de mana por maldição | Definhante (agora com lentidão), Fogos-Fátuos |
+| Feiticeiro | trocar de elemento ou esperar 8 s carrega x1,6 num alvo | um alvo por carga | Lança de Raios e **Brasa** (nova; salvos recebem) |
+| Druida | cura e bênção sobram 8% + regeneração para o mais ferido | 1 vez por pessoa a cada 10 s | Bosque |
+| Bardo | canções desafinam (inimigo fere 15% menos); com amigos, controle maior e menos mana | não soma; até 3 amigos | Marcha, Estrondo |
+
+A Sobrecarga (Feiticeiro) e a Raízes (Druida) saíram.
+
+**Cura e barreira.** Luz, Barreira Arcana, Juramento de Luz, Bolha e Último Canto partem de 100% de força (100, 105, 110, 115, 120%);
+o dano segue em 85%. Recarga própria: Luz 12 s no nível 1 e 9 s no quinto (era 21 e 10,5); Bosque 14 e 10,8 s (era 25 e 12,6).
+
+### Golpe básico do artefato
+Ritmo de longe 12 → 18 ticks e de perto 26 → 30; fôlego 12 → 6 (longe) e 10 (perto); dano de longe 7 → 4,8 (Centelha 70% → 90% dele),
+de perto 10,5 → 7,5, chicote 8 → 6, pulso da Centelha 6 → 7, forte 20 → 17. Mana por golpe não mudou.
+
+Um minuto num inimigo sem couraça, Mago nível 1, medido no mundo de mentira em node (não no servidor), com fôlego e mana; entre
+parênteses, a parte do Guerreiro com espada de ferro (617, conta da 0.15.51). Queimadura e golpe forte ficam fora.
+
+| Foco e artefato | Antes, longe | Antes, perto | Depois, longe | Depois, perto |
+|---|---|---|---|---|
+| Cajado, Centelha | 410 (66%) | 355 (58%) | 373 (60%) | 361 (59%) |
+| Cajado, Fogo | 586 (95%) | 634 (103%) | 414 (67%) | 392 (64%) |
+| Varinha, Centelha | 348 (56%) | 315 (51%) | 316 (51%) | 361 (59%) |
+| Varinha, Fogo | 498 (81%) | 559 (91%) | 351 (57%) | 396 (64%) |
+
+No terceiro minuto, sem mana, o Fogo cai para 309 a 349.
+

@@ -49,7 +49,7 @@ import { herdeiro } from "../magia/herdeiro";
 import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { DE_PRESSAGIO, forcaDeEfeito } from "../combat/pressagio";
-import { esticaRuim } from "../magia/ajustes";
+import { antesDaMagia, duraPraga, ecoArcano, herdaPraga, morreuMaldito, novaPraga } from "../magia/passivas";
 import { CATALYSTS, catalystFor, fits, mainhand, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
 import { dura, larga, nomeDaMagia } from "../magia/favores";
@@ -141,32 +141,12 @@ export function isFated(e: Entity): boolean {
   const until = fateMarks.get(e.id);
   return until !== undefined && now() < until;
 }
-export function overchargeMult(p: Player) {
-  const d = getData(p);
-  if (d.cls !== "feiticeiro") return { mult: 1, crit: false };
-  const r = getRT(p);
-  const crit = r.overcharge >= 5;
-  return { mult: (1 + 0.12 * r.overcharge) * (crit ? 1.5 : 1), crit };
+/** A Sobrecarga saiu na 0.15.52: o Feiticeiro agora carrega um golpe num alvo só (magia/passivas.ts, no toque da magia).
+ *  As duas funções ficam, neutras, porque as magias ainda as chamam. */
+export function overchargeMult(_p: Player) {
+  return { mult: 1, crit: false };
 }
-export function afterSpell(p: Player) {
-  const d = getData(p);
-  if (d.cls !== "feiticeiro") return;
-  const r = getRT(p);
-  if (r.overcharge >= 5) {
-    r.overcharge = 0;
-    try {
-      p.setOnFire(2, true);
-    } catch {}
-    fx(p.dimension, "fendas:burst", up(p.location, 1), { color: COL.sobrecarga, count: 40, speed: 6 });
-    msg(p, "§dSobrecarga liberada!");
-  } else r.overcharge++;
-  r.overchargeDecay = now() + 80;
-  // orbes de sobrecarga orbitando o feiticeiro
-  for (let i = 0; i < r.overcharge; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    fx(p.dimension, "fendas:orb", { x: p.location.x + Math.cos(a) * 0.8, y: p.location.y + 1.2, z: p.location.z + Math.sin(a) * 0.8 }, { color: COL.sobrecarga, size: 0.2, life: 0.5 });
-  }
-}
+export function afterSpell(_p: Player) {}
 // ---------- zonas (Bosque Vivo) ----------
 interface Zone {
   dim: Dimension;
@@ -215,11 +195,10 @@ def({
   cd: 30,
   cast: (p) => {
     anim(p, "cast_forward");
-    const d = getData(p);
     const head = p.getHeadLocation();
     const dir = aimDir(p);
-    const { mult, crit } = overchargeMult(p);
-    const color = crit ? COL.sobrecarga : COL.arcano;
+    const { mult } = overchargeMult(p);
+    const color = COL.arcano;
     const dmg = SKILLS.orbe.base * P() * mult;
     const dim = p.dimension;
     // o astrolábio acompanha o projétil, que persegue o alvo
@@ -248,9 +227,8 @@ def({
         flash(dim, pos, 15, 6);
         sound(dim, "random.explode", pos, 0.35, 1.7);
         sound(dim, "mob.allay.item_given", pos, 1, 0.6);
-        let n = 0;
-        for (const e of enemiesNear(dim, pos, 3, p)) if (dealDamage(e, dmg, p, "magic", "arcano")) n++;
-        if (n >= 3 && d.cls === "mago") getRT(p).mp += 2;
+        const pegos = enemiesNear(dim, pos, 3, p).filter((e) => dealDamage(e, dmg, p, "magic", "arcano"));
+        ecoArcano(p, dim, pos, 3, dmg, pegos, custoMana(p, A.get("orbe")!));
       },
     });
     sound(dim, "mob.evocation_illager.cast_spell", p.location, 0.5, 1.6);
@@ -416,8 +394,13 @@ def({
 const MALDICAO_RAIO = 4;
 const MALDICAO_MAX = 6;
 const definhando = new Map<string, number>();
-/** marca o alvo e tira um pouco de vida por segundo; lançar de novo recomeça, não soma */
-function definha(p: Player, e: Entity, dura: number, golpe: number) {
+/** quantas vezes a maldição de cada um já pulou, e o quanto ela fere */
+const pragas = new Map<string, { pulos: number; golpe: number }>();
+/** marca o alvo, deixa-o lento e tira um pouco de vida por segundo; lançar de novo recomeça, não soma */
+function definha(p: Player, e: Entity, dura: number, golpe: number, pulos = 0) {
+  if (pragas.size > 300) pragas.clear();
+  pragas.set(e.id, { pulos, golpe });
+  e.addEffect("slowness", dura, { amplifier: 0, showParticles: false });
   const m = getMarks(e);
   const dim = e.dimension;
   m.cursedUntil = now() + dura;
@@ -439,7 +422,7 @@ function definha(p: Player, e: Entity, dura: number, golpe: number) {
 def({
   id: "maldicao",
   name: "Maldição Definhante",
-  desc: "Amaldiçoa o alvo e quem estiver a até 4 blocos dele. Por 8 segundos, eles perdem vida e recebem 15% mais dano do grupo. Quem morrer assim explode em sombras.",
+  desc: "Amaldiçoa o alvo e quem estiver a até 4 blocos dele. Por 8 segundos, eles ficam lentos, perdem vida e recebem 15% mais dano do grupo. Quem morrer assim explode em sombras.",
   mp: 25,
   cd: 50,
   cast: (p) => {
@@ -450,7 +433,8 @@ def({
     }
     anim(p, "cast_forward");
     const dim = p.dimension;
-    const dura = esticaRuim(p, 160);
+    const dura = duraPraga(p, 160);
+    novaPraga(p);
     const golpe = SKILLS.maldicao.base * P() * forcaDeEfeito(p);
     const centro = { ...t.location };
     const perto = enemiesNear(dim, centro, larga(p, "maldicao", MALDICAO_RAIO), p)
@@ -963,7 +947,9 @@ def({
       solto(dim, "mg_nova", c);
       fx(dim, "fendas:burst", up(c, 1), { color: COL.arcano, count: 16, speed: 8, size: 0.12 });
       flash(dim, up(c, 1), 15, 5);
-      for (const e of enemiesNear(dim, c, 5, p)) {
+      const pegos = enemiesNear(dim, c, 5, p);
+      ecoArcano(p, dim, { ...c }, 5, dmg, pegos, custoMana(p, A.get("explosao_arcana")!));
+      for (const e of pegos) {
         dealDamage(e, dmg, p, "magic", "arcano");
         const dd = norm(sub(e.location, c));
         try {
@@ -1458,12 +1444,16 @@ export function castSelected(p: Player) {
         }
         curPower = power;
         let ok2 = false;
+        const desfazCarga = antesDaMagia(p, a.id);
         try {
           ok2 = a.cast(p);
         } catch (e) {
           console.warn("[Fendas] erro na habilidade", a.id, String(e));
         }
-        if (!ok2) return false;
+        if (!ok2) {
+          desfazCarga();
+          return false;
+        }
         if (mpCost) spendMp(p, mpCost);
         if (a.st) spendSt(p, a.st);
         r.cd.set(a.id, now() + recarga);
@@ -1563,12 +1553,17 @@ export function startAbilities() {
       return;
     }
     soltaSinal(dim, up(loc, 1), { x: 0, y: 0, z: 1 }, "maldicao", 4);
-    const o = owner && herdeiro.f?.(owner, e.id, loc);
-    if (o) {
-      definha(owner, o, 160, SKILLS.maldicao.base);
+    const praga = pragas.get(e.id) ?? { pulos: 0, golpe: SKILLS.maldicao.base };
+    pragas.delete(e.id);
+    if (owner) {
+      // o conjunto da Bruxa do Pântano recomeça a maldição; a passiva do Bruxo passa só o tempo que faltava
+      const doConjunto = herdeiro.f?.(owner, e.id, loc);
+      const sobra = m.cursedUntil - now();
+      const o = doConjunto ?? (sobra > 20 ? herdaPraga(owner, e.id, loc, praga.pulos, (x) => getMarks(x).cursedUntil <= now()) : undefined);
+      if (o) definha(owner, o, doConjunto ? 160 : sobra, praga.golpe, praga.pulos + 1);
     }
     fx(dim, "fendas:burst", up(loc, 1), { color: COL.sombra, count: 14, speed: 5 });
     for (const o of enemiesNear(dim, loc, 3, owner)) if (alive(o)) dealDamage(o, 4, owner);
-    if (owner) getRT(owner).mp = Math.min(maxMp(getData(owner)), getRT(owner).mp + 5);
+    if (owner) morreuMaldito(owner);
   });
 }

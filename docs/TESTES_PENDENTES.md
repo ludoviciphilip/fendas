@@ -12,6 +12,13 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - Conferir se o dano forte ficou bom contra chefe (Lança de Raios, Lança de Gelo, Labareda perto do Guerreiro por minuto).
 - Cor da Orbe: olhar `docs/concept/magia_mundo/amostra_cor_orbe.png` e decidir (não está no jogo).
 
+## 0.15.52, parte B: papéis das origens (`scriptevent fendas:simpapeis`, `simveu`, `simartefatos` e `simcomeco` antes)
+- [ ] Telas de origem e ficha: as frases novas cabem no PC e no Switch 2?
+- [ ] Feiticeiro (agora com Brasa): o aviso "Magia carregada", as esferas e o estouro no alvo dão para ver em 1ª pessoa?
+- [ ] Mago: o eco do Orbe aparece? Bruxo: a maldição pulando é percebida?
+- [ ] Druida e Bardo em grupo: a ajuda é sentida? Luz e Bosque voltam a tempo desde o nível 1?
+- [ ] Artefato (longe e perto): ficou lento ou chato? O fôlego dá para manter?
+
 ## 0.15.51, parte A: nível, XP e Presságio (`scriptevent fendas:simnivel` e `simpressagio` antes)
 - [ ] Subir além do 20 (`/fendas:nivel 150`): barra, "Nv150" e XP em milhares cabem na HUD no PC e no Switch 2?
 - [ ] Diário, Atributos: as oito linhas aparecem sem rolar na tela menor? Desfazer e Voltar se alcançam no controle?

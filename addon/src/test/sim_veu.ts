@@ -218,18 +218,15 @@ async function run() {
       log("[simveu] tabela", tabela.join(" | "));
       check("teto: abaixo da Arcana em todo catalisador, nível e caminho", !fura, fura);
 
-      // ---- sobrecarga não aumenta o véu ----
+      // ---- a carga do Feiticeiro não aumenta o véu ----
       await limpa();
       await nasce("feiticeiro");
       {
         const e = await alvo(0, 6);
         const semNada = await golpe(e, 12);
-        getRT(p).overcharge = 5;
-        getRT(p).overchargeDecay = now() + 400;
         await lanca(VEU.id);
-        p.extinguishFire(true); // a descarga da sobrecarga queima: o fogo atrapalharia a conta
         const { soma } = await esvazia(e, semNada);
-        check("sobrecarga: o véu segura o mesmo", Math.abs(soma - reservaDoVeu(1)) < 0.3, soma.toFixed(2));
+        check("feiticeiro: o véu segura o mesmo", Math.abs(soma - reservaDoVeu(1)) < 0.3, soma.toFixed(2));
       }
 
       // ---- golpes em sequência do mesmo ataque ----

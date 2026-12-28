@@ -977,19 +977,8 @@ export function startCombat() {
         if (r.st > ms) r.st = ms;
         if (p.isOnGround) r.airDashUsed = false; // libera outra investida aérea ao pisar no chão
         else tryMantle(p); // detecta borda à frente enquanto sobe de um pulo
-        if (d.cls === "feiticeiro" && r.overcharge > 0 && t >= r.overchargeDecay) {
-          r.overcharge--;
-          r.overchargeDecay = t + 80;
-        }
         if (k % 2 === 0) hud(p);
         if (k % 50 === 0) applyVigor(p);
-        if (d.cls === "druida" && k % 20 === 0) {
-          const b = p.dimension.getBlock({ x: p.location.x, y: p.location.y - 1, z: p.location.z });
-          if (b && (b.typeId.includes("grass") || b.typeId.includes("leaves") || b.typeId.includes("moss"))) {
-            const h = p.getComponent("minecraft:health");
-            if (h && h.currentValue < h.effectiveMax) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 1));
-          }
-        }
       } catch {}
     }
   }, 2);

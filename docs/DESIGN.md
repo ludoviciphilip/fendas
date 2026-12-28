@@ -191,7 +191,8 @@ Cada classe tem: **papel**, **atributos iniciais** (soma 20 pontos extras sobre 
 ### 4.2 Mago — *controle e área*
 - **Papel:** dano mágico em área, controle. **Recurso:** mana.
 - **Atributos:** MEN 7, INT 9, FOL 2, VIG 2.
-- **Passiva — Erudição:** +25% de regeneração de mana; magias que acertam 3+ alvos devolvem 10% do custo. **[v0.1]** (o +50 de mana já vem de toda classe mágica)
+- **Passiva — Ressonância [v0.15.52]:** Orbe e Explosão Arcana ecoam num anel 2 blocos maior (metade do dano, sem repetir em quem já levou); com 2+
+  alvos devolvem 4 de mana por alvo além do primeiro, nunca mais que metade do custo. Segue com +25% de regeneração de mana.
 - **Nv1 — Orbe Arcana** (20 mana, 1,5 s): projétil teleguiado leve que explode (3 blocos, sem quebrar blocos), dano 4 + 0,5×INT.
 - Nv5 Lança de Gelo (lentidão) · Nv10 Teleporte Curto · Nv15 Meteoro (canalizado, enorme).
 
@@ -219,7 +220,8 @@ Cada classe tem: **papel**, **atributos iniciais** (soma 20 pontos extras sobre 
 ### 4.6 Druida — *a natureza como arma e remédio*
 - **Papel:** suporte/cura em área, invocações. **Recurso:** mana.
 - **Atributos:** FE 7, MEN 6, VIG 4, FOL 3.
-- **Passiva — Raízes:** regenera vida lentamente pisando em grama/folhas; plantações crescem ao seu redor.
+- **Passiva — Seiva [v0.15.52]:** depois de magia de vida ou bênção, o mais ferido a até 12 blocos (pode ser o próprio) recebe 8% da vida e
+  regeneração por 6 s; a mesma pessoa só a cada 10 s. Ninguém ferido, nada. (A Raízes, de regenerar na grama, saiu.)
 - **Nv1 — Bosque Vivo** (35 mana, 18 s): cria um círculo de 5 blocos por 8 s que dá Regeneração II a aliados e Lentidão a inimigos.
 - Nv5 Chamado da Matilha (2 lobos espirituais) · Nv10 Espinhos · Nv15 Forma de Urso.
 
@@ -233,19 +235,27 @@ Cada classe tem: **papel**, **atributos iniciais** (soma 20 pontos extras sobre 
 ### 4.8 Bruxo — *pactos e maldições*
 - **Papel:** dano ao longo do tempo, dreno de vida, debuffs. **Recurso:** mana **e vida**.
 - **Atributos [v0.15.51]:** PRE 5, FE 4, MEN 5, VIG 5, INT 1.
-- **Passiva — Pacto:** quando a mana acaba, magias consomem vida (2 de vida = 10 de mana). Inimigos amaldiçoados que morrem devolvem 5 de mana.
+- **Passiva — Pacto [v0.15.52]:** sem mana, magias consomem vida (2 de vida = 10 de mana). Maldições duram 40% mais e, quando o amaldiçoado
+  morre, passam a outro a até 6 blocos com o tempo que faltava (dois pulos no máximo). Cada morte devolve 5 de mana, até 10 por maldição lançada.
+  A Maldição Definhante também deixa lento.
 - **Nv1 — Maldição Definhante** (25 mana, 6 s): marca o alvo por 8 s: Wither, recebe +15% de dano do grupo, e ao morrer explode em sombras.
 - Nv5 Dreno de Alma · Nv10 Servo Sombrio · Nv15 Pacto Final.
 
 ### 4.9 Feiticeiro — *poder bruto, risco bruto*
-- **Papel:** dano mágico explosivo, alto risco. **Recurso:** mana + **Sobrecarga**.
+- **Papel:** magia elemental, dano explosivo em um alvo. **Recurso:** mana.
 - **Atributos:** INT 8, MEN 6, FOL 3, VIG 3.
-- **Passiva — Sangue Arcano:** cada magia aumenta a Sobrecarga em 1 (máx. 5). Cada ponto dá +12% de dano mágico; em 5, a próxima magia é crítica **e** queima você levemente. Sobrecarga cai 1 a cada 4 s.
+- **Passiva — Sangue Arcano [v0.15.52]:** magia de fogo, água, gelo ou raio sai **carregada** se for de elemento diferente da anterior ou se
+  passaram 8 s: ×1,6 no primeiro inimigo que ela tocar, e só nele. Sustentadas, canções e artefatos não contam. Começa também com Brasa.
+  (A Sobrecarga saiu.)
 - **Nv1 — Lança de Raios** (25 mana, 2 s): raio instantâneo em linha (16 blocos), atravessa alvos. Dano 5 + 0,6×INT.
 - Nv5 Explosão Arcana · Nv10 Pele de Mana (mana absorve dano) · Nv15 Tempestade.
 
 **Mago × Feiticeiro × Bruxo** — para não parecerem a mesma coisa:
-Mago = **controle e área, eficiente**; Feiticeiro = **dano em rajada, autodestrutivo**; Bruxo = **dano lento, maldições, paga com vida**.
+Mago = **mana, orbes e área**; Feiticeiro = **elementos, um alvo**; Bruxo = **maldições, controle e dano contínuo**;
+Druida e Bardo = **suporte**. A origem dá afinidade, não exclusividade.
+
+**Bardo — Virtuose [v0.15.52]:** cantar desafina por 5 s os inimigos a até 8 blocos (ferem 15% menos, não soma); cada amigo a até 12 blocos
+(máx. 3) alonga o controle em 15% e barateia as sustentadas em 15%.
 
 ### 4.10 Sinergias de grupo (o motivo de existirem 9)
 - Guerreiro provoca → Assassino ataca pelas costas (crítico ×2,2).
