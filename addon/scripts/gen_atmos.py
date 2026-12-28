@@ -39,6 +39,8 @@ for i, cor in LUZES.items():
     loc["fendas:" + i] = {"light_color": cor, "light_type": "static_light"}
 loc["fendas:feixe"] = loc["fendas:feixe_base"] = {"light_color": "#7A2BFF", "light_type": "static_light"}
 loc["fendas:feixe_mar"] = loc["fendas:feixe_mar_base"] = {"light_color": "#2BE0D0", "light_type": "static_light"}
+for _el, _cor in {"fogo": "#FF7A2A", "gelo": "#6FD6F0", "raio": "#9A4DFF", "sombra": "#6B52B0"}.items():
+    loc[f"fendas:feixe_lp_{_el}_base"] = {"light_color": _cor, "light_type": "static_light"}
 w(RP / "local_lighting/local_lighting.json", {"format_version": "1.21.120", "minecraft:local_light_settings": loc})
 
 # ---- blocos de luz invisíveis ----

@@ -351,12 +351,21 @@ def animacoes():
     clipes = [("abre", abre), ("fecha", fecha), ("boia", boia), ("parado", {"loop": True, "bones": {"vira0": {"position": [0, 0, 0]}}})]
     # duas cópias de cada sentido: duas viradas seguidas trocam de estado e o clipe recomeça
     clipes += [(f"folha_{s}_{p}", virada(s == "tras")) for s in ("frente", "tras") for p in "ab"]
+    clipes = [(n, do_cliente(c)) for n, c in clipes]
     return {f"animation.fendas.{NOME}.{k}": v for k, v in clipes}
 
 
 VIRA_DURA = 0.9
 VIRA_GIRO = 180 - 2 * ABERTO  # da página direita até a esquerda, contado a partir da capa direita
 CURVA = 34  # graus que cada pedaço de fora atrasa no meio do caminho
+def do_cliente(clipe):
+    """instante com ponto e valor em lista: com "0" ou escala solta o cliente recusa o arquivo todo (scripts/confere_clipes.py)"""
+    for canais in clipe["bones"].values():
+        for canal, v in canais.items():
+            if isinstance(v, dict): canais[canal] = {str(float(t)): q if isinstance(q, list) else [q] * 3 for t, q in v.items()}
+    return clipe
+
+
 # (fração do tempo, fração do caminho, altura acima da página): sobe logo, demora nas duas posições em que a folha
 # se vê de frente, passa depressa pelo ponto em que ficaria de lado e só então pousa e some por dentro
 VIRADA = ((0.0, 0.0, -FUNDO), (0.07, 0.02, ERGUE), (0.2, 0.17, ERGUE), (0.34, 0.31, ERGUE), (0.45, 0.41, ERGUE),

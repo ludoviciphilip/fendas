@@ -25798,8 +25798,31 @@
    "loop": true,
    "animation_length": 10,
    "bones": {
-    "raiz": {
-     "scale": 1.0
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "gira": {
+     "rotation": [
+      "query.life_time * 760.0",
+      0,
+      "math.sin(query.life_time * 400.0) * 14.0"
+     ]
+    },
+    "rastro": {
+     "scale": [
+      "1.0",
+      "1.0",
+      "math.min(1.0, query.life_time * 7.0)"
+     ],
+     "position": [
+      0,
+      "math.sin(query.life_time * 900.0) * 0.25",
+      0
+     ]
     }
    }
   },
@@ -25807,8 +25830,31 @@
    "loop": true,
    "animation_length": 10,
    "bones": {
-    "raiz": {
-     "scale": 1.0
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "gira": {
+     "rotation": [
+      "query.life_time * 760.0",
+      0,
+      "math.sin(query.life_time * 400.0) * 14.0"
+     ]
+    },
+    "rastro": {
+     "scale": [
+      "1.0",
+      "1.0",
+      "math.min(1.0, query.life_time * 7.0)"
+     ],
+     "position": [
+      0,
+      "math.sin(query.life_time * 900.0) * 0.25",
+      0
+     ]
     }
    }
   },
@@ -25816,8 +25862,31 @@
    "loop": true,
    "animation_length": 10,
    "bones": {
-    "raiz": {
-     "scale": 1.0
+    "mira": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    },
+    "gira": {
+     "rotation": [
+      "query.life_time * 760.0",
+      0,
+      "math.sin(query.life_time * 400.0) * 14.0"
+     ]
+    },
+    "rastro": {
+     "scale": [
+      "1.0",
+      "1.0",
+      "math.min(1.0, query.life_time * 7.0)"
+     ],
+     "position": [
+      0,
+      "math.sin(query.life_time * 900.0) * 0.25",
+      0
+     ]
     }
    }
   },

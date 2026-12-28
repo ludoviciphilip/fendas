@@ -3,6 +3,27 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.55: Grimório e janelas
+- [ ] Grimório: o livro abre as capas, balança, mexe as fitas e vira a folha ao clicar?
+- [ ] Abrir e fechar várias vezes a loja da Taboa e de outros NPCs: alguma janela ainda vem vazia?
+
+## 0.15.55: feixe dos lugares de poder preso na torre (`scriptevent fendas:simlugarespoder` antes)
+- [ ] Andar, correr e girar olhando o feixe de longe: um só, parado na torre?
+- [ ] Até que distância aparece com a sua distância de visão? E no Switch 2?
+- [ ] As quatro cores se leem de dia e à noite? O feixe ficou mais fino que o antigo: incomoda?
+- [ ] Guardião de volta: o feixe some.
+## 0.15.55, frascos em 3D (`scriptevent fendas:simfrascos` antes; ainda não rodou em servidor)
+
+- Receber: `/fendas:teste` > Preparos da Alquimia (os treze). Poções: kit inicial, loja ou o kit de teste (cura média, mana e fôlego); a menor e a maior vêm da loja ou da receita.
+- [ ] 1ª pessoa (PC, controle, Switch 2): cada frasco fica pequeno no canto de baixo, sem tocar a mira? O líquido brilha e o vidro se lê no Vibrant Visuals, sem sumir nem sair furado?
+- [ ] Beber: a rolha salta, o frasco vira para a boca e o nível desce até o fim? O movimento do próprio jogo briga com o nosso (frasco some da tela, vira demais)? Soltar no meio volta tudo ao normal?
+- [ ] Óleo: o pincel sai do pote e passa; com o gesto de pincel do jogo junto, fica bom ou treme demais?
+- [ ] Borra: a tigela inclina e o caldo baixa?
+- [ ] Balanço do líquido ao andar e ao virar; anel dos elixires girando; penduricalhos das poções de bruxa.
+- [ ] 3ª pessoa (F5): tamanho na mão, em pé, sem entrar no corpo; bebendo, o gargalo vai para a boca?
+- [ ] Arremesso: o frasco gira no ar, acompanha o arco e deixa o rastro da cor?
+- [ ] No chão e em moldura aparece o ícone novo (o modelo é só na mão). Ícones legíveis no inventário.
+
 ## 0.15.54, Alquimia no caldeirão (`scriptevent fendas:simalquimia` e `simdiario` antes, já com os itens dos preparos no pacote)
 - [ ] Caldeirão com água sobre fogueira, fogo e magma: mão vazia abre a janela no PC, no controle e no Switch 2?
 - [ ] Balde, garrafa, tinta e armadura de couro continuam como no jogo; agachado nada abre.

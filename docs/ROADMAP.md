@@ -121,6 +121,16 @@ largo em degraus, do branco à cor da arma, que fica no ar e se desfaz (golpe co
 número de dano saltando do alvo, opcional; arma lançada que fica girando no alvo e volta, com o jogador livre para se mexer;
 foice como tipo próprio (hoje só existe a Ceifadora do Inverno, entre as alabardas).
 
+**Segundo vídeo do mesmo jogo (Voxelia é um jogo próprio, não um mod; youtube.com/watch?v=WbyhQS00frs; as quatro
+aprovadas pelo Luis em 28/12 para a 0.16; começar pelo clarão branco, o corte no cenário e o vulto):** golpe forte que bate no chão ou na parede deixa um corte que some em poucos segundos (só efeito, nunca
+muda bloco); alvo que cede no impacto (entorta e volta), mais nos grandes e no golpe final; esquiva que deixa um vulto pixelado na
+cor do povo ou da classe; chefe que muda o rosto ao trocar de fase.
+
+**Frascos em 3D (pedido do Luis, 28/12, depois de aprovar os artefatos em jogo):** os 18 frascos (5 poções, 12 preparos e a Borra)
+são só ícone hoje. Modelo de caixas na mão, no arremesso e com gesto de beber, pincelar e lançar, mantendo a silhueta por família.
+Estilo aprovado: mistura (desenhos em `docs/concept/v1555`). Boticário nas 5 poções, nos 3 óleos e nos 3 frascos de arremesso;
+celestial nos 2 elixires; bruxaria nos 4 frascos de bruxa e na Borra. Sai na 0.15.55.
+
 **Trailer e devlog (pedido do Luis, 28/12):** cenas gravadas no jogo, com câmera de cinema e sem HUD. As gravações de 27 e 28/12
 são de teste (1ª pessoa, HUD, moldura da área de trabalho, sem som) e quase não servem.
 Decidido: trailer de 60 a 90 s e devlog de 3 a 5 min, em português com legenda em inglês, horizontal e vertical; o devlog

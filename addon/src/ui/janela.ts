@@ -2,6 +2,7 @@
 // Aparece quando o título começa com MARCA + retrato de 4 letras. Com "janelas padrão" nas Opções, sai o formulário normal do jogo.
 import { Player } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { abreForm } from "./abre";
 import { getData } from "../core/data";
 
 const MARCA = "fjan:"; // só ASCII: o binding do cliente compara este texto
@@ -68,7 +69,7 @@ export class Janela {
       const txt = (!padrao && n === this.focado ? FOCO + "§r" : "") + cor(t);
       i ? f.button(txt, i) : f.button(txt);
     });
-    const r = await f.show(p);
+    const r = await abreForm(p, f);
     return { canceled: r.canceled, selection: r.selection, ocupado: r.cancelationReason === "UserBusy" };
   }
 }

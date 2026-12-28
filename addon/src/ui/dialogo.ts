@@ -4,6 +4,7 @@
 import { semPct } from "./janela";
 import { Player } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { abreForm } from "./abre";
 import { getData } from "../core/data";
 import { log } from "../core/util";
 
@@ -136,7 +137,7 @@ async function mostra(p: Player, titulo: string, corpo: string, respostas: strin
   const f = new ActionFormData().title(titulo).body(semPct(corpo));
   for (const r of respostas) f.button(semPct(r));
   try {
-    const res = await f.show(p);
+    const res = await abreForm(p, f);
     return res.canceled || res.selection === undefined ? -1 : res.selection;
   } catch (e) {
     log("conversa interrompida", String(e));

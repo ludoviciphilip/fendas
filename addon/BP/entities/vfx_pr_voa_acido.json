@@ -24,6 +24,24 @@
      ],
      "default": 1.0,
      "client_sync": true
+    },
+    "fendas:inclina": {
+     "type": "float",
+     "range": [
+      -90.0,
+      90.0
+     ],
+     "default": 0.0,
+     "client_sync": true
+    },
+    "fendas:longe": {
+     "type": "float",
+     "range": [
+      0.0,
+      64.0
+     ],
+     "default": 40.0,
+     "client_sync": true
     }
    }
   },

@@ -1,0 +1,82 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "fendas:frasco_nevoa",
+   "materials": {
+    "default": "entity_alphatest",
+    "glow": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/frascos/frasco_nevoa",
+    "glow": "textures/entity/frascos/frasco_nevoa_glow"
+   },
+   "geometry": {
+    "default": "geometry.fendas_frasco_frasco_nevoa"
+   },
+   "animations": {
+    "lado": "animation.fendas_frasco.lado",
+    "primeira": "animation.fendas_frasco.primeira_arremesso",
+    "terceira": "animation.fendas_frasco.terceira_arremesso",
+    "vivo": "animation.fendas_frasco.vivo"
+   },
+   "scripts": {
+    "initialize": [
+     "v.fendas_fr_dt = 0.0;",
+     "v.fendas_fr_usa = 0.0;",
+     "v.fendas_fr_p = 0.0;",
+     "v.fendas_fr_w = 0.0;",
+     "v.fendas_fr_h = 0.0;",
+     "v.fendas_fr_tampa = 0.0;",
+     "v.fendas_fr_boca = 0.0;",
+     "v.fendas_fr_gole = 0.0;",
+     "v.fendas_fr_saca = 0.0;",
+     "v.fendas_fr_passa = 0.0;",
+     "v.fendas_fr_vai = 0.0;",
+     "v.fendas_fr_yaw = 0.0;",
+     "v.fendas_fr_yaw0 = 0.0;",
+     "v.fendas_fr_dy = 0.0;",
+     "v.fendas_fr_mv = 0.0;",
+     "v.fendas_fr_vel = 0.0;",
+     "v.fendas_fr_a = 0.0;"
+    ],
+    "pre_animation": [
+     "v.fendas_fr_dt = math.min(query.delta_time, 0.05);",
+     "v.fendas_fr_usa = (c.item_slot == 'main_hand' && query.main_hand_item_use_duration > 0.0) ? 1.0 : 0.0;",
+     "v.fendas_fr_p = v.fendas_fr_usa > 0.5 ? math.clamp((query.main_hand_item_max_duration - query.main_hand_item_use_duration + query.frame_alpha) / math.max(1.0, query.main_hand_item_max_duration), 0.0, 1.0) : v.fendas_fr_p;",
+     "v.fendas_fr_w = math.clamp(v.fendas_fr_w + (v.fendas_fr_usa > 0.5 ? 9.0 : -6.0) * v.fendas_fr_dt, 0.0, 1.0);",
+     "v.fendas_fr_p = v.fendas_fr_w > 0.0 ? v.fendas_fr_p : 0.0;",
+     "v.fendas_fr_h = math.clamp(v.fendas_fr_p / 0.15, 0.0, 1.0);",
+     "v.fendas_fr_tampa = v.fendas_fr_h * v.fendas_fr_h * (3.0 - 2.0 * v.fendas_fr_h) * v.fendas_fr_w;",
+     "v.fendas_fr_h = math.clamp((v.fendas_fr_p - 0.1) / 0.22, 0.0, 1.0);",
+     "v.fendas_fr_boca = v.fendas_fr_h * v.fendas_fr_h * (3.0 - 2.0 * v.fendas_fr_h) * v.fendas_fr_w;",
+     "v.fendas_fr_gole = math.clamp((v.fendas_fr_p - 0.3) / 0.65, 0.0, 1.0) * v.fendas_fr_w;",
+     "v.fendas_fr_h = math.clamp(v.fendas_fr_p / 0.2, 0.0, 1.0);",
+     "v.fendas_fr_saca = v.fendas_fr_h * v.fendas_fr_h * (3.0 - 2.0 * v.fendas_fr_h) * v.fendas_fr_w;",
+     "v.fendas_fr_passa = math.clamp((v.fendas_fr_p - 0.2) / 0.75, 0.0, 1.0);",
+     "v.fendas_fr_vai = math.sin(v.fendas_fr_passa * 1080.0 - 90.0) * v.fendas_fr_saca;",
+     "v.fendas_fr_yaw = c.owning_entity -> q.body_y_rotation;",
+     "v.fendas_fr_dy = math.clamp(math.mod(v.fendas_fr_yaw - v.fendas_fr_yaw0 + 540.0, 360.0) - 180.0, -15.0, 15.0);",
+     "v.fendas_fr_yaw0 = v.fendas_fr_yaw;",
+     "v.fendas_fr_mv = math.clamp((c.owning_entity -> q.modified_move_speed) * 4.0, 0.0, 1.0);",
+     "v.fendas_fr_vel = math.clamp(v.fendas_fr_vel + (-90.0 * v.fendas_fr_a - 5.0 * v.fendas_fr_vel + 420.0 * v.fendas_fr_mv * math.sin(query.life_time * 560.0)) * v.fendas_fr_dt - v.fendas_fr_dy * 3.0, -200.0, 200.0);",
+     "v.fendas_fr_a = math.clamp(v.fendas_fr_a + v.fendas_fr_vel * v.fendas_fr_dt, -9.0, 9.0);"
+    ],
+    "animate": [
+     "lado",
+     {
+      "primeira": "context.is_first_person == 1.0"
+     },
+     {
+      "terceira": "context.is_first_person == 1.0 ? 0.0 : 1.0"
+     },
+     "vivo"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.item_default",
+    "controller.render.fendas_frasco_glow"
+   ]
+  }
+ }
+}

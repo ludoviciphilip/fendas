@@ -33,7 +33,15 @@ def onda(x, y, s):
 CORES = {
     "": (((112, 24, 255), (88, 92, 0)), ((96, 14, 255), (40, 26, 0)), ((84, 8, 246), (26, 16, 0))),
     "_mar": (((40, 206, 196), (120, 49, 56)), ((14, 158, 158), (30, 46, 44)), ((6, 120, 132), (18, 34, 32))),
+    # lugares de poder (world/lugares_poder_feixe.ts)
+    "_lp_fogo": (((242, 112, 42), (13, 128, 134)), ((194, 58, 20), (48, 60, 22)), ((124, 28, 16), (60, 24, 8))),
+    "_lp_gelo": (((111, 214, 240), (122, 37, 15)), ((47, 154, 200), (64, 60, 40)), ((28, 90, 134), (24, 50, 50))),
+    "_lp_raio": (((154, 77, 255), (85, 147, 0)), ((100, 40, 216), (54, 37, 39)), ((52, 24, 138), (48, 16, 78))),
+    "_lp_sombra": (((107, 82, 176), (131, 158, 79)), ((61, 36, 120), (46, 46, 56)), ((34, 18, 63), (28, 20, 50))),
 }
+# os dos lugares de poder são leves: três forças em vez de sete, e só a base (12 blocos) acende o que está em volta
+FORCAS_LP = [0, 0, 3, 3, 3, 5, 5]
+forca_de = lambda suf, i: FORCAS_LP[i] if suf.startswith("_lp") else i
 
 
 def quadro(k, f, cor):
@@ -59,13 +67,14 @@ def main():
     fb = []
     for suf, cor in CORES.items():
         for i, f in enumerate(FORCA):
+            if forca_de(suf, i) != i: continue
             n = f"fendas_feixe{suf}_{i}"
             tira = Image.new("RGBA", (T, T * QUADROS))
             for k in range(QUADROS): tira.paste(quadro(k, f, cor), (0, k * T))
             tira.save(RP / f"textures/blocks/{n}.png")
             w(RP / f"textures/blocks/{n}.texture_set.json", {"format_version": "1.16.100", "minecraft:texture_set": {"color": n, "metalness_emissive_roughness": [0, 150, 255]}})
             tt["texture_data"][n] = {"textures": f"textures/blocks/{n}"}
-            fb.append({"flipbook_texture": f"textures/blocks/{n}", "atlas_tile": n, "ticks_per_frame": 1})
+            fb.append({"flipbook_texture": f"textures/blocks/{n}", "atlas_tile": n, "ticks_per_frame": 2 if suf.startswith("_lp") else 1})
     w(RP / "textures/terrain_texture.json", tt)
     w(RP / "textures/flipbook_textures.json", fb)
     geos = []
@@ -97,7 +106,7 @@ def main():
                          "bones": [{"name": "feixe", "pivot": [0, 0, 0], "cubes": cubos}]})
     w(RP / "models/blocks/feixe.geo.json", {"format_version": "1.21.0", "minecraft:geometry": geos})
     for suf in CORES:
-        mat = lambda i: {"*": {"texture": f"fendas_feixe{suf}_{i}", "render_method": "blend", "ambient_occlusion": False, "face_dimming": False}}
+        mat = lambda i: {"*": {"texture": f"fendas_feixe{suf}_{forca_de(suf, i)}", "render_method": "blend", "ambient_occlusion": False, "face_dimming": False}}
         w(BP / f"blocks/feixe{suf}.json", {"format_version": "1.26.0", "minecraft:block": {
             "description": {"identifier": f"fendas:feixe{suf}", "menu_category": {"category": "none"}, "states": {"fendas:fase": [0, 1, 2, 3], "fendas:fraco": list(range(7))}},
             "components": {"minecraft:geometry": "geometry.fendas.feixe_0", "minecraft:material_instances": mat(0),
@@ -106,6 +115,9 @@ def main():
             "permutations": [{"condition": f"q.block_state('fendas:fase') == {k}", "components": {"minecraft:geometry": f"geometry.fendas.feixe_{k}"}} for k in range(1, 4)]
                             + [{"condition": f"q.block_state('fendas:fraco') == {i}", "components": {"minecraft:material_instances": mat(i)}} for i in range(1, 7)]}})
         base = json.loads((BP / f"blocks/feixe{suf}.json").read_text())["minecraft:block"]
+        if suf.startswith("_lp"):
+            alto = json.loads((BP / f"blocks/feixe{suf}.json").read_text()); alto["minecraft:block"]["components"]["minecraft:light_emission"] = 0
+            w(BP / f"blocks/feixe{suf}.json", alto)
         base["description"] |= {"identifier": f"fendas:feixe{suf}_base", "states": {"fendas:fase": [0, 1, 2, 3], "fendas:abre": list(range(ABRE))}}
         base["components"]["minecraft:geometry"] = "geometry.fendas.feixe_base_0_0"
         base["permutations"] = [{"condition": f"q.block_state('fendas:abre') == {b} && q.block_state('fendas:fase') == {k}", "components": {"minecraft:geometry": f"geometry.fendas.feixe_base_{b}_{k}"}}
