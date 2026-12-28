@@ -1,0 +1,113 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.fendas.lp_feixe_fogo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "feixe": {
+     "scale": [
+      "1.0 + math.sin(query.life_time * 130.0) * 0.07",
+      "math.min(1.0, query.life_time * 0.7)",
+      "1.0 + math.sin(query.life_time * 130.0) * 0.07"
+     ]
+    },
+    "anel": {
+     "rotation": [
+      0,
+      "query.life_time * 20",
+      0
+     ]
+    },
+    "coroa": {
+     "rotation": [
+      0,
+      "query.life_time * -40",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.lp_feixe_gelo": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "feixe": {
+     "scale": [
+      "1.0 + math.sin(query.life_time * 130.0) * 0.07",
+      "math.min(1.0, query.life_time * 0.7)",
+      "1.0 + math.sin(query.life_time * 130.0) * 0.07"
+     ]
+    },
+    "anel": {
+     "rotation": [
+      0,
+      "query.life_time * 9",
+      0
+     ]
+    },
+    "coroa": {
+     "rotation": [
+      0,
+      "query.life_time * -18",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.lp_feixe_raio": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "feixe": {
+     "scale": [
+      "1.0 + math.sin(query.life_time * 130.0) * 0.07",
+      "math.min(1.0, query.life_time * 0.7)",
+      "1.0 + math.sin(query.life_time * 130.0) * 0.07"
+     ]
+    },
+    "anel": {
+     "rotation": [
+      0,
+      "query.life_time * 45",
+      0
+     ]
+    },
+    "coroa": {
+     "rotation": [
+      0,
+      "query.life_time * -90",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.lp_feixe_sombra": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "feixe": {
+     "scale": [
+      "1.0 + math.sin(query.life_time * 130.0) * 0.07",
+      "math.min(1.0, query.life_time * 0.7)",
+      "1.0 + math.sin(query.life_time * 130.0) * 0.07"
+     ]
+    },
+    "anel": {
+     "rotation": [
+      0,
+      "query.life_time * -24",
+      0
+     ]
+    },
+    "coroa": {
+     "rotation": [
+      0,
+      "query.life_time * 48",
+      0
+     ]
+    }
+   }
+  }
+ }
+}
