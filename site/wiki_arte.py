@@ -684,7 +684,9 @@ def classificar(key: str, mobs, chefes, dados, grupos, races, vilas, info) -> tu
         if m.group(1) in ARQ_NOMES:
             return "arquipelago", f"Criaturas: {ARQ_NOMES[m.group(1)]}", ""
     if m := re.match(r"(?:turn_)?arma_(\w+?)(?:_[ab])?(?:_1)?$", key):
-        return "armas", re.sub(r"^(armas|espada) (\w+)$", r"\1 de \2", m.group(1).replace("_", " ")).replace("maca", "maça").replace("lanca", "lança").replace("runico", "rúnico").capitalize(), ""
+        return "armas", re.sub(r"^(armas|espada) (\w+)$", r"\1 de \2", m.group(1).replace("_", " ")).replace("maca", "maça").replace("lanca", "lança").replace("runico", "rúnico").capitalize() \
+            .replace("Espada de celeste", "Espada Celeste").replace("Lança ventos", "Lança dos Ventos") \
+            .replace("Maça aurora", "Maça da Aurora").replace("Machado rúnico", "Machado Rúnico"), ""
     if key in AV_NOMES:
         return ("chefes" if key.startswith("av_boss") else "arquipelago"), AV_NOMES[key], "Em produção"
     _warn(f"concept sem categoria/legenda: {key} (vai para 'Outros')")
