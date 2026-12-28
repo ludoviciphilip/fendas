@@ -41,9 +41,22 @@ async function run() {
     mede(a, b, c);
     // golpes no alvo: um golpe avulso no fim já reprovou a rodada sem dizer de quem era
     const golpes: string[] = [];
+    let ultimaMagia = 0;
+    // o alvo às vezes cai no fim (28/12): anota quando sai do lugar e quem está perto dele
+    const onde = { ...a.e.location };
+    const rota: string[] = [];
+    const segue = system.runInterval(() => {
+      if (!a.e.isValid || rota.length > 24) return;
+      const l = a.e.location;
+      if (Math.hypot(l.x - onde.x, l.z - onde.z) < 0.6 && Math.abs(l.y - onde.y) < 0.4) return;
+      const perto = a.e.dimension.getEntities({ location: l, maxDistance: 5 }).filter((e) => e.id !== a.e.id).map((e) => e.typeId.split(":")[1]);
+      const piso = a.e.dimension.getBlock({ x: l.x, y: C.y - 1, z: l.z })?.typeId ?? "?";
+      rota.push(`${system.currentTick} ${(l.x - C.x).toFixed(1)},${(l.y - C.y).toFixed(1)},${(l.z - C.z).toFixed(1)} piso ${piso} perto ${perto.join("+") || "-"}`);
+    }, 2);
     const ouve = world.afterEvents.entityHurt.subscribe((ev) => {
       if (ev.hurtEntity.id !== a.e.id) return;
       const q = ev.damageSource;
+      if (q.cause === "magic") ultimaMagia = system.currentTick;
       golpes.push(`${system.currentTick}:${ev.damage.toFixed(2)} ${q.cause} ${q.damagingEntity?.typeId ?? "-"} ${q.damagingProjectile?.typeId ?? "-"}`);
     });
     check("maldição: lança", !!ABILITIES.get("maldicao")!.cast(p));
@@ -52,11 +65,14 @@ async function run() {
     await wait(60);
     const cedo = perdeu(a);
     await wait(125);
-    const total = perdeu(a);
+    const total = perdeu(a), medido = system.currentTick;
     check("maldição: fere os dois ao longo do tempo", cedo > 0 && total > cedo * 1.8 && perdeu(b) > 0 && perdeu(c) === 0, `${cedo} ${total} ${perdeu(b)} ${perdeu(c)}`);
     await wait(30);
     world.afterEvents.entityHurt.unsubscribe(ouve);
-    check("maldição: acaba", perdeu(a) === total, `${perdeu(a)} golpes no alvo: ${golpes.join(" | ")}`);
+    system.clearRun(segue);
+    if (rota.length) log("[siminicio] ALVO SAIU DO LUGAR", rota.join(" | "));
+    // só dano mágico é da Maldição: queda ou intruso aparece na lista, mas não é ela que não acabou
+    check("maldição: acaba", ultimaMagia > 0 && ultimaMagia <= medido && getMarks(a.e).cursedUntil <= system.currentTick, `${perdeu(a)} golpes no alvo: ${golpes.join(" | ")}`);
 
     // inimigo do mod nasce sempre adulto
     await pronto();
