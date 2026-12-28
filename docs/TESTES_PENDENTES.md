@@ -35,11 +35,11 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 - Servidor de teste: `scriptevent fendas:simtrajes` e `simarmaduras` (no node só a primeira passou).
 - Vestir: `/fendas:armaduras mago_astronomo f` (ou `m`), `mago_viajante`, `mago_arquimago`.
 - [ ] Os seis cortes em 3ª pessoa: andar, correr, agachar, sentar, vassoura e montaria; com cabelo, orelhas, chifres e asas.
-- [ ] Montado, a boca da saia vira para a frente (como nos outros vestidos): incomoda? O manto longo do Astrônomo entra no chão?
+- [ ] Montado, a boca da saia vira para a frente (como nos outros vestidos): incomoda? O manto longo do Cartógrafo entra no chão?
 - [ ] No escuro (Vibrant Visuals): bordados, galões e o anel acendem sem ofuscar? Ícones legíveis no inventário.
 - [ ] Encantar e juntar duas peças na bigorna; consertar (lã, couro, pena celeste).
 - [ ] Costurar o traje do Viajante na bancada; achar peças em baú de masmorra, casa de bruxa, torre e Academia.
-- [ ] Vencer um lugar de poder (peça do Astrônomo) e o Reitor duas vezes (conjunto do Arquimago).
+- [ ] Vencer um lugar de poder (peça do Cartógrafo) e o Reitor duas vezes (conjunto do Arquimago).
 
 ## 0.15.53, parte C: familiar do ombro (`scriptevent fendas:simpassaro`, `simpassaromissao`, `simfamiliares` e `simcorpo` antes)
 - [ ] Casa Torta, falar com Zulmira: o pedido se entende sem explicação? Os sons se ouvem bem no PC e no Switch 2?

@@ -749,17 +749,17 @@ function passo(L: Luta) {
     if (t - L.caiu >= REGRAS.morre) acaba(L, true);
     return;
   }
-  if (!L.e.isValid || !living(L.e)) return acaba(L, false); // tirado do mundo por fora da luta
+  if (!L.e.isValid || !living(L.e)) return void (log("reitor: sumiu ou morreu por fora da luta"), acaba(L, false)); // tirado do mundo por fora da luta
   L.gente = daArena(L.sitio, L.dimensao);
   if (!L.gente.length) {
     L.pergunta = undefined;
     L.vazioDesde ??= t;
-    if (t - L.vazioDesde >= REGRAS.abandono) acaba(L, false);
+    if (t - L.vazioDesde >= REGRAS.abandono) log("reitor: ninguém de pé na arena por", t - L.vazioDesde, "ticks"), acaba(L, false);
     return;
   }
   L.vazioDesde = undefined;
   for (const p of L.gente) L.participantes.add(p.id);
-  if (t - L.ultimoDano >= REGRAS.parada) return acaba(L, false);
+  if (t - L.ultimoDano >= REGRAS.parada) return void (log("reitor: luta parada"), acaba(L, false));
   if (L.gente.length > L.grupo && L.grupo < 6) {
     const n = Math.min(6, L.gente.length);
     ajusta(L.e, L.grupo, n);

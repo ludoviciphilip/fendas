@@ -52,7 +52,7 @@ ESPECIAIS = {
 # (src/realm/trajes.ts), não no ferreiro. id: (número, nome, complemento das peças, o que conserta na bigorna)
 TECIDO = (2, 4, 3, 1)
 TRAJES = {
-    "mago_astronomo": (62, "Astrônomo da Meia-Noite", "da Meia-Noite", ["fendas:pena_celeste", "minecraft:blue_wool"]),
+    "mago_astronomo": (62, "Cartógrafo da Meia-Noite", "da Meia-Noite", ["fendas:pena_celeste", "minecraft:blue_wool"]),
     "mago_viajante": (63, "Mago Viajante", "do Viajante", ["minecraft:purple_wool", "minecraft:leather"]),
     "mago_arquimago": (64, "Arquimago da Corte", "do Arquimago", ["fendas:pena_celeste", "minecraft:purple_wool"]),
 }

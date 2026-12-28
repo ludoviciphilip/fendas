@@ -175,7 +175,8 @@ export function impedimento(p: Player, k: Familiar): string | undefined {
   const d = getData(p);
   if (!tem(p, k)) return "Ele ainda não segue você.";
   // o Presságio vale no lugar da Fé ou do Intelecto
-  if (!semRequisito.has(p.id) && (Math.max(total(d, "fe"), total(d, "pre")) < REGRA.req.fe || Math.max(total(d, "int"), total(d, "pre")) < REGRA.req.int)) return `Pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int}, ou Presságio ${REGRA.req.fe}.`;
+  // Trinco é prêmio de missão: quem o conquistou chama sem atributo nenhum (decisão do Luis, 28/12)
+  if (k !== "passaro" && !semRequisito.has(p.id) && (Math.max(total(d, "fe"), total(d, "pre")) < REGRA.req.fe || Math.max(total(d, "int"), total(d, "pre")) < REGRA.req.int)) return `Pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int}, ou Presságio ${REGRA.req.fe}.`;
   const resta = (d.familiares!.caidos[k] ?? 0) - Date.now();
   if (resta > 0) return `Ainda se recompõe: espere ${Math.ceil(resta / 1000)} segundos.`;
   if (getRT(p).mp < custoPossivel(getData(p), REGRA.mana)) return "Falta mana para chamar.";
@@ -662,7 +663,7 @@ export function textoFamiliares(p: Player): string {
     return `§d${d.nome}§r (${onde}§r)\n§7${d.papel}`;
   });
   const presa = f?.presa ? `§b${Math.round(f.presa * 100)}% da sua mana máxima estão presos. Durma, ou descanse perto de uma cama ou no Santuário.§r\n\n` : "";
-  return `${presa}§7Um de cada vez. Chamar pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int} (ou Presságio ${REGRA.req.fe}) e um pouco de mana; a força do bônus cresce com a Fé ou o Presságio.\n\n${linhas.join("\n\n")}`;
+  return `${presa}§7Um de cada vez. Chamar pede Fé ${REGRA.req.fe} e Intelecto ${REGRA.req.int} (ou Presságio ${REGRA.req.fe}), menos o Trinco, e um pouco de mana; a força do bônus cresce com a Fé ou o Presságio.\n\n${linhas.join("\n\n")}`;
 }
 
 export async function paginaDeFamiliares(p: Player): Promise<void> {
