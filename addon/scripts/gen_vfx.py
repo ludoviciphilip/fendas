@@ -2252,6 +2252,392 @@ EFEITOS["gd_erupcao"] = dict(quadros=coluna(pal=BRASA, seed=975), tam=(96, 64), 
                              anim={"raiz": {"scale": 1.0}, "a": giro(160), "b": giro(-240)})
 
 
+# ================ INÍCIO: As Três Irmãs (ir_, 0.15.49): caldeirão e gosma, água e lanterna, fogo verde e selos ================
+IR_GOSMA = h("fcffd8 d4f066 98c22e 5e8a1c 36521a 1c2a10")
+IR_OSSO = h("fffdf0 efe4c6 cdbd96 9a8766 62513c 332a20")
+IR_LANT = h("ffffff eef6ff c4daf8 8fb0e0 5a74ae 2a3866")
+IR_AGUA = h("f2fdff c2ecf8 7ac4e0 3f8cc0 27598c 16304f")
+IR_FOGO = h("ffffff e8ffc0 90ff66 2edc58 128c46 073a2a")
+IR_SELO = h("ffffff fff4bc e8d25a 8cd446 2c8c46 0e3c2c")
+
+
+def _ir_vazio(W, H=None):
+    return Image.new("RGBA", (W, H or W))
+
+
+def ir_bolhas(N=10, T=48, pal=IR_GOSMA, seed=1101, n=11, laco=False):
+    """bolhas que incham, sobem um pouco e estouram em respingos; com `laco`, o ciclo fecha"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    cx, cy = rng.uniform(.14, .86, n) * T, rng.uniform(.35, .84, n) * T
+    R, fase = rng.uniform(.06, .15, n) * T, rng.random(n)
+    quadros = []
+    for k in range(N if laco else N - 1):
+        c = np.zeros((T, T))
+        for i in range(n):
+            t = (k / N + fase[i]) % 1 if laco else min(1, max(0, k / (N - 2) * 1.5 - fase[i] * .5))
+            if t <= 0 or (not laco and t >= 1):
+                continue
+            r = R[i] * (.35 + .9 * min(1, t / .75))
+            py = cy[i] - t * T * .18
+            d = np.hypot(x - cx[i], y - py)
+            if t < .75:
+                c = np.where(d <= r, np.where(d > r - 1.6, .62, .3), c)
+                c = np.where(np.hypot(x - cx[i] + r * .4, y - py + r * .4) <= max(1, r * .28), 1, c)
+            else:  # estourou: respingos em volta
+                a = np.arctan2(y - py, x - cx[i])
+                c = np.where((np.abs(d - r * (1 + (t - .75) * 2.4)) < 1.2) & (((a * 6 / 6.283) % 1) < .45), .8, c)
+        quadros.append(pinta(c, pal))
+    return quadros if laco else quadros + [_ir_vazio(T)]
+
+
+def ir_splash(N=9, T=64, pal=IR_GOSMA, seed=1102, gotas=14):
+    """pancada de líquido: a coroa sobe do chão (base da textura) e as gotas caem em arco"""
+    rng = np.random.default_rng(seed)
+    vx, vy = rng.uniform(-1, 1, gotas), rng.uniform(.6, 1.25, gotas)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        c = np.zeros((T, T))
+        alt = (1 - y / T)
+        crista = (.34 * math.sin(math.pi * min(1, t * 1.25))) * (.6 + .4 * np.sin(x * .55 + k) ** 2)
+        meio = np.abs(x - T / 2) / (T / 2)
+        c = np.where((alt < crista * (1 - meio ** 2)) & (meio < .25 + t * .75), np.clip(.9 - alt * 1.6 - t * .35, .05, 1), 0)
+        for i in range(gotas):
+            gx = T / 2 + vx[i] * t * T * .46
+            gy = T - 4 - (vy[i] * 2.1 * t - 1.7 * t * t) * T * .75
+            r = 4.2 * (1 - t * .7)
+            c = np.maximum(c, np.where(np.hypot(x - gx, (y - gy) * .75) < r, np.clip(.95 - np.hypot(x - gx + 1, y - gy + 1) / 9 - t * .2, .1, 1), 0))
+        quadros.append(pinta(c, pal))
+    return quadros + [_ir_vazio(T)]
+
+
+def ir_ossos(N=10, T=64, seed=1103, n=7):
+    """ossos que saltam da terra girando e se enterram de novo"""
+    rng = np.random.default_rng(seed)
+    vx, vy = rng.uniform(-1, 1, n), rng.uniform(.55, 1.15, n)
+    ang, gira = rng.uniform(0, 6.28, n), rng.uniform(-7, 7, n)
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        im = Image.new("L", (T, T), 0)
+        d = ImageDraw.Draw(im)
+        for i in range(n):
+            gx = T / 2 + vx[i] * (.15 + t * .8) * T * .42
+            gy = T - 6 - (vy[i] * 2.3 * t - 2.0 * t * t) * T * .7
+            a = ang[i] + gira[i] * t
+            L = 9 if i % 3 else 12
+            p, q = (gx - math.cos(a) * L / 2, gy - math.sin(a) * L / 2), (gx + math.cos(a) * L / 2, gy + math.sin(a) * L / 2)
+            d.line([p, q], fill=200, width=3)
+            for e in (p, q):
+                for s in (-1, 1):
+                    ex, ey = e[0] - math.sin(a) * 1.8 * s, e[1] + math.cos(a) * 1.8 * s
+                    d.ellipse([ex - 2, ey - 2, ex + 2, ey + 2], fill=245)
+        quadros.append(pinta(np.asarray(im) / 255.0 * (1 - max(0, t - .7) * 1.6), IR_OSSO))
+    return quadros + [_ir_vazio(T)]
+
+
+def ir_aro(pal, motivo, T=96, N=8):
+    """aviso no chão: a borda de fora É o limite da área; o desenho de dentro diz de quem é o golpe"""
+    y, x = np.mgrid[0:T, 0:T] + .5
+    u, v = (x - T / 2) / (T / 2), (y - T / 2) / (T / 2)
+    r = np.hypot(u, v)
+    a = (np.arctan2(v, u) / (2 * np.pi)) % 1
+    quadros = []
+    for k in range(N):
+        t = k / N
+        c = np.where((r <= 1) & (r > .93), .92, 0)
+        c = np.where((r <= .93) & (r > .89), .2, c)
+        if motivo == "bolha":
+            for i in range(10):
+                ang = (i / 10 + t / 10) * 2 * np.pi
+                R = .055 + .035 * ((i * 3 + k) % 4) / 3
+                d = np.hypot(u - np.cos(ang) * .76, v - np.sin(ang) * .76)
+                c = np.where(d < R, np.where(d > R - .03, .75, .35), c)
+                c = np.where(np.hypot(u - np.cos(ang) * .76 + .02, v - np.sin(ang) * .76 + .02) < .022, 1, c)
+            c = np.maximum(c, np.where((np.abs(r - .38 - .06 * np.sin(a * 37.7 + t * 6.283)) < .025), .55, 0))
+        elif motivo == "agua":
+            for i in range(3):
+                R = ((i + t) / 3) * .84
+                c = np.maximum(c, np.where((np.abs(r - R) < .016) & (((a * 16 + i * .5) % 1) < .7), .75 - R * .4, 0))
+            for i in range(8):  # gotas caindo na roda
+                ang = (i / 8 + .06) * 2 * np.pi
+                q = .72 - .08 * ((t + i * .37) % 1)
+                c = np.where(np.hypot(u - np.cos(ang) * q, v - np.sin(ang) * q) < .035, .95, c)
+        else:  # selo nobre: dois aros, runas, estrela de sete pontas e a galhada no meio
+            c = np.maximum(c, np.where((np.abs(r - .7) < .022) | (np.abs(r - .55) < .012), .7, 0))
+            gl = ((a * 14 - t) % 1)
+            c = np.maximum(c, np.where((r > .73) & (r < .86) & (gl > .3) & (gl < .62) & ((((r * 40).astype(int) + (a * 90).astype(int)) % 3) > 0), .6, 0))
+            im = Image.new("L", (T, T), 0)
+            d = ImageDraw.Draw(im)
+            P = [(T / 2 + math.cos(i / 7 * 6.283 + t * .9) * T * .27, T / 2 + math.sin(i / 7 * 6.283 + t * .9) * T * .27) for i in range(7)]
+            for i in range(7):
+                d.line([P[i], P[(i + 3) % 7]], fill=120, width=1)
+            m = T / 2
+            for s in (-1, 1):
+                d.line([(m, m + 10), (m + s * 6, m), (m + s * 8, m - 12)], fill=235, width=2)
+                d.line([(m + s * 6, m), (m + s * 13, m - 4)], fill=235, width=2)
+                d.line([(m + s * 7.5, m - 8), (m + s * 3, m - 13)], fill=235, width=1)
+            c = np.maximum(c, np.asarray(im) / 255.0)
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def ir_trilho(pal, W, H, motivo, N=6):
+    """aviso em faixa: as duas bordas SÃO os limites; marcas correm para a frente (alto da textura)"""
+    y, x = np.mgrid[0:H, 0:W] + .5
+    d = np.abs(x - W / 2) / (W / 2)
+    quadros = []
+    for k in range(N):
+        c = np.where(d > 1 - 3 / W, .92, 0)
+        c = np.where((d <= 1 - 3 / W) & (d > 1 - 5 / W), .2, c)
+        seta = (y + k * 16 / N - np.abs(x - W / 2) * .8 * -1) % 16
+        c = np.maximum(c, np.where((seta < 2.2) & (d < .62), .65, 0))
+        if motivo == "brasa":
+            c = np.maximum(c, np.where((d < .12) & (((x.astype(int) + y.astype(int) + k) % 3) == 0), .9, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def ir_chama(N=8, W=24, H=48, pal=IR_FOGO, seed=1104):
+    """labareda que brota, ondula e se solta do chão"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    alt = 1 - y / H
+    corta = rng.random((H, W))
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        sobe = suave(0, .25, t + .1) * (1 - .25 * t)
+        solta = suave(.55, 1, t)
+        meio = W / 2 + np.sin(alt * 9 - k * 1.7) * 3.2 * alt
+        larg = (W / 2 - 2) * np.clip(1 - alt / np.maximum(sobe, .01), 0, 1) ** .55
+        dd = np.abs(x - meio)
+        c = np.where((dd <= larg) & (alt >= solta * .6) & (corta >= solta * .75), np.clip(1.15 - dd / np.maximum(larg, 1) * .7 - alt * .7, .06, 1), 0)
+        quadros.append(pinta(c, pal))
+    return quadros + [_ir_vazio(W, H)]
+
+
+def ir_galhos(N=10, W=64, H=64, seed=1105):
+    """galhada e raízes que rompem o chão, abrem as pontas e afundam"""
+    rng = np.random.default_rng(seed)
+    ramos = []
+    def ramo(x0, y0, a, L, g, ini):
+        x1, y1 = x0 + math.sin(a) * L, y0 - math.cos(a) * L
+        ramos.append((x0, y0, x1, y1, g, ini))
+        if L > 9:
+            for s in (-1, 1):
+                ramo(x1, y1, a + s * rng.uniform(.35, .75), L * rng.uniform(.55, .72), max(1, g - 1), ini + .22)
+    for x0, a in ((20, -.45), (32, .03), (44, .5)):
+        ramo(x0, H, a, rng.uniform(20, 27), 5, 0)
+    madeira, claro, verde = h("3a2614 6a4a28")[0], h("9a7440")[0], h("a8ff70")[0]
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        sobe = suave(0, .35, t + .12) * 1.5
+        afunda = int(H * .8 * suave(.7, 1, t))
+        im = Image.new("RGBA", (W, H))
+        d = ImageDraw.Draw(im)
+        for x0, y0, x1, y1, g, ini in ramos:
+            p = min(1, max(0, (sobe - ini) / .4))
+            if p <= 0:
+                continue
+            fim = (x0 + (x1 - x0) * p, y0 + (y1 - y0) * p + afunda)
+            d.line([(x0, y0 + afunda), fim], fill=madeira + (255,), width=g)
+            d.line([(x0 + 1, y0 + afunda), (fim[0] + 1, fim[1])], fill=claro + (255,), width=1)
+            if g <= 3:
+                d.rectangle([fim[0] - 1, fim[1] - 1, fim[0] + 1, fim[1] + 1], fill=verde + (255,))
+        quadros.append(im)
+    return quadros + [_ir_vazio(W, H)]
+
+
+def ir_lanterna_luz(N=8, T=32):
+    """a luz perdida: uma lanterna de papel apagado com chama fria e um rabicho; o ciclo fecha"""
+    y, x = np.mgrid[0:T, 0:T] + .5
+    quadros = []
+    for k in range(N):
+        f = k / N * 2 * np.pi
+        dy = 1.5 * math.sin(f)
+        r = np.hypot(x - T / 2, (y - 13 - dy) * .9)
+        c = np.where(r < 9, np.where(r > 7.4, .42, .6 - r / 40), 0)
+        c = np.maximum(c, np.where(np.hypot((x - T / 2) * 1.5, y - 13 - dy + math.sin(f * 2)) < 5.5, 1, 0))
+        c = np.where((r < 9) & (np.abs(x - T / 2 - 4.5) < .8), .28, c)
+        c = np.where((r < 9) & (np.abs(x - T / 2 + 4.5) < .8), .28, c)
+        c = np.where((np.abs(y - 3.5 - dy) < 1.5) & (np.abs(x - T / 2) < 4), .2, c)
+        rabo = (y > 22 + dy) & (np.abs(x - T / 2 - np.sin(y * .7 - f) * 3) < 2.4 * (1 - (y - 22) / 12))
+        c = np.where(rabo, .55, c)
+        quadros.append(pinta(c, IR_LANT))
+    return quadros
+
+
+def ir_garoa(N=8, W=128, H=96, seed=1106):
+    """cortina de chuva em volta de um cilindro: riscos finos que caem (o ciclo fecha), bem vazada"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W]
+    ativo = np.arange(W) % 5 == 0
+    fase, tam = rng.random(W), rng.integers(10, 22, W)
+    quadros = []
+    for k in range(N):
+        p = (y - (k / N + fase[x]) * 48) % 48
+        c = np.where(ativo[x] & (p < tam[x]), np.clip(p / tam[x], .2, 1), 0)
+        c = np.where(ativo[x] & (y > H - 4), .9, c)
+        quadros.append(pinta(c * .9, IR_AGUA))
+    return quadros
+
+
+def ir_nevoa_vulto(N=8, T=48, seed=1107):
+    """o vulto de névoa: fiapos pálidos que rodam sem nunca fechar uma parede (o ciclo fecha)"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    fios = [(rng.uniform(.1, .9) * T, rng.uniform(.2, .9) * T, rng.uniform(5, 11), rng.random()) for _ in range(9)]
+    quadros = []
+    for k in range(N):
+        c = np.zeros((T, T))
+        for cx, cy, r, fase in fios:
+            f = (k / N + fase) * 2 * np.pi
+            d = np.hypot((x - cx - math.cos(f) * 4) * .6, y - cy - math.sin(f) * 3)
+            c = np.maximum(c, np.where((d < r * .55) & (((x.astype(int) + y.astype(int) * 2) % 3) > 0), .75 - d / r * .6, 0))
+        quadros.append(pinta(c, IR_LANT))
+    return quadros
+
+
+def ir_pocao(N=8, T=64, seed=1109):
+    """a poça: gosma cheia de borda irregular (até o limite da área), com bolhas estourando em cima (o ciclo fecha)"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    r = np.hypot(x - T / 2, y - T / 2) / (T / 2)
+    a = np.arctan2(y - T / 2, x - T / 2)
+    borda = .93 + .07 * np.sin(a * 9 + 1) * np.sin(a * 4)
+    bolhas = ir_bolhas(N, T, IR_GOSMA, seed + 1, 12, laco=True)
+    quadros = []
+    for k in range(N):
+        f = k / N * 2 * np.pi
+        mancha = np.sin(x * .33 + math.cos(f) * 1.5) * np.sin(y * .29 + math.sin(f) * 1.5)
+        c = np.where(r <= borda, np.where(r > borda - .08, .72, np.where(mancha > .35, .42, .25)), 0)
+        im = pinta(c, IR_GOSMA)
+        cima = bolhas[k].copy()
+        cima.putalpha(Image.fromarray(np.where(r < .78, np.asarray(cima)[..., 3], 0).astype(np.uint8)))
+        im.alpha_composite(cima)
+        quadros.append(im)
+    return quadros
+
+
+def ir_caldeirao(N=8, T=32):
+    """o caldeirão: ferro preto, três pés, a borda cheia de gosma que borbulha (o ciclo fecha)"""
+    bolhas = ir_bolhas(N, T, IR_GOSMA, 1108, 6, laco=True)
+    quadros = []
+    for k in range(N):
+        im = Image.new("RGBA", (T, T))
+        d = ImageDraw.Draw(im)
+        d.pieslice([4, 6, T - 5, T - 4], 0, 180, fill=(34, 32, 40, 255))
+        d.rectangle([4, 16, T - 5, 18], fill=(34, 32, 40, 255))
+        d.rectangle([3, 15, T - 4, 17], fill=(88, 84, 96, 255))
+        for px in (8, T // 2, T - 9):
+            d.line([(px, T - 6), (px, T - 1)], fill=(52, 50, 60, 255), width=3)
+        d.ellipse([5, 13, T - 6, 17], fill=(150, 196, 46, 255))
+        im.alpha_composite(bolhas[k].resize((T - 10, 13), Image.NEAREST), (5, 1))
+        quadros.append(im)
+    return quadros
+
+
+def ir_garrafa(N=8, W=32, H=32):
+    """garrafa de gosma girando no ar"""
+    base = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(base)
+    d.ellipse([10, 13, 22, 27], fill=(120, 170, 40, 255), outline=(28, 42, 16, 255))
+    d.rectangle([14, 7, 18, 14], fill=(170, 210, 190, 255), outline=(28, 42, 16, 255))
+    d.rectangle([14, 4, 18, 7], fill=(150, 112, 70, 255))
+    d.rectangle([13, 17, 15, 21], fill=(252, 255, 216, 255))
+    return [base.rotate(-k * 360 / N, Image.NEAREST) for k in range(N)]
+
+
+def ir_anel(pal, seed, T=128, N=8):
+    """o anel que se abre: borda cheia na frente e fiapos atrás; quem faz crescer é a escala da entidade"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    r = np.hypot(x - T / 2, y - T / 2) / (T / 2)
+    a = (np.arctan2(y - T / 2, x - T / 2) / (2 * np.pi)) % 1
+    ruido = rng.random((24, 180))
+    quadros = []
+    for k in range(N):
+        n = ruido[(np.clip(r, 0, .999) * 24).astype(int), ((a + k / N / 9) % 1 * 180).astype(int)]
+        c = np.where((r <= 1) & (r > .95), .95, 0)
+        c = np.maximum(c, np.where((r <= .95) & (r > .82) & (n > (.95 - r) * 6), .55, 0))
+        quadros.append(pinta(c, pal))
+    return quadros
+
+
+def _ir_chao(nome, larg, comp, W, H, y=.5, ini=0.0, pai="raiz"):
+    """folha deitada que começa `ini` px à frente da entidade e vai `comp` px adiante (frente = -Z)"""
+    return {"name": nome, "parent": pai, "pivot": [0, y, 0],
+            "cubes": [{"origin": [-larg / 2, y, -ini - comp], "size": [larg, 0, comp], "uv": {"up": {"uv": [W, H], "uv_size": [-W, -H]}}}]}
+
+
+def _ir_cruz(larg, alt, W, H, n=2, z=0, pre="p", y=0):
+    return [pe(f"{pre}{i}", larg, alt, W, H, i * 180 / n, (0, y, z)) for i in range(n)]
+
+
+_IR = {"raiz": {"scale": 1.0}}
+
+
+def _ir(nome, quadros, tam, dura, bones, anim=None, laco=None, longo=False):
+    E = dict(quadros=quadros, tam=tam, dura=dura, bones=[RAIZ] + bones, anim=anim or _IR)
+    if laco:
+        E["laco"] = laco
+    if longo:
+        E["longo"] = True
+    EFEITOS[f"ir_{nome}"] = E
+
+
+# clarão ao soltar, impacto e aviso redondo de cada irmã (aviso: lado 32 px = 2 blocos, então `tam` = raio do golpe)
+_ir("clarao_hag", ir_bolhas(8, 48, IR_GOSMA, 1111, 9), (48, 48), 9, _ir_cruz(20, 20, 48, 48, 3, y=-10))
+_ir("clarao_triste", gd_estrela(8, 32, IR_LANT, 1112, 6, anel=True), (32, 32), 9, _ir_cruz(22, 22, 32, 32, 3, y=-11))
+_ir("clarao_maj", ir_chama(7, 24, 32, IR_FOGO, 1113), (24, 32), 9, _ir_cruz(14, 20, 24, 32, 3, y=-7))
+_ir("splash_hag", ir_splash(9, 64, IR_GOSMA, 1114), (64, 64), 12, _ir_cruz(34, 34, 64, 64, 3))
+_ir("splash_triste", ir_splash(9, 64, IR_AGUA, 1115, 18), (64, 64), 12, _ir_cruz(30, 34, 64, 64, 3))
+_ir("splash_maj", coluna(N=9, W=96, H=64, seed=1116, pal=IR_FOGO), (96, 64), 12, [aro("a", 9, 30, 0, 96, 64, 12, "raiz"), aro("b", 15, 14, 0, 96, 64, 12, "raiz")],
+    {"raiz": {"scale": 1.0}, "a": giro(220), "b": giro(-300)})
+for _n, _p, _m in (("hag", IR_GOSMA, "bolha"), ("triste", IR_LANT, "agua"), ("maj", IR_SELO, "selo")):
+    _ir(f"aviso_{_n}", ir_aro(_p, _m), (96, 96), 80, [plano("a", 32, 96, y=.4, pai="raiz")], laco=10)
+    # o anel de lamento (e a onda do ritual): raio 1 bloco na malha, cresce 10 blocos por segundo, como o golpe
+    _ir(f"anel_{_n}", ir_anel(_p, 1120 + len(_m)), (128, 128), 34,
+        [_ir_chao("a", 32, 32, 128, 128, 1.0, -16), _ir_chao("b", 31, 31, 128, 128, 6.0, -15.5)],  # duas folhas dão corpo à onda
+        {"raiz": {"scale": ["math.max(0.1, math.min(14.0, query.life_time * 10.0))", "1.0", "math.max(0.1, math.min(14.0, query.life_time * 10.0))"]}},
+        laco=8, longo=True)
+# ossos, garra e onda da Hag
+_ir("ossos", ir_ossos(), (64, 64), 16, _ir_cruz(34, 34, 64, 64, 3))
+_ir("garra", lua(N=9, T=112, arco=170, seed=1130, pal=IR_GOSMA, grosso=.5), (112, 112), 9,
+    [plano("a", 62, 112, (0, 0, 0), 0, "raiz"), plano("b", 46, 112, (0, 0, 0), 3, "raiz"), plano("c", 31, 112, (0, 0, 0), 6, "raiz")])
+_ir("onda_hag", onda(pal=IR_GOSMA, seed=1131), (128, 128), 12, [plano("a", 128, 128, y=1, pai="raiz"), plano("b", 100, 128, (0, 40, 0), 4, "raiz")], {"raiz": giro(80)})
+_ir("caldeirao", ir_caldeirao(), (32, 32), 44, _ir_cruz(19, 19, 32, 32, 2, y=-2),
+    {"raiz": {"scale": "math.min(1.0, 0.3 + query.life_time * 4.0)"}}, laco=10)
+_ir("poca", ir_pocao(), (64, 64), 132, [plano("a", 32, 64, y=.3, pai="raiz")], laco=6)
+_ir("bolhas", ir_bolhas(8, 48, IR_GOSMA, 1132, 9, laco=True), (48, 48), 132, _ir_cruz(22, 14, 48, 48, 3), laco=8)
+_ir("garrafa", ir_garrafa(), (32, 32), 40, _ir_cruz(17, 17, 32, 32, 2, y=-8), laco=14)
+_ir("caldo", ir_bolhas(8, 48, IR_GOSMA, 1133, 7, laco=True), (48, 48), 40, _ir_cruz(17, 17, 48, 48, 3, y=-8), laco=12)
+# Triste: lanterna, lamento, chuva, véu, névoa
+_ir("varre", lua(N=9, T=112, arco=230, seed=1140, pal=IR_LANT, grosso=.36), (112, 112), 10, [plano("a", 76, 112, pai="raiz"), plano("b", 62, 112, (5, 0, 3), 2, "raiz")])
+_ir("luz", ir_lanterna_luz(), (32, 32), 200, _ir_cruz(16, 16, 32, 32, 2, y=-8), laco=10)
+_ir("chuva", ir_garoa(), (128, 96), 182, [aro("a", 16, 56, 0, 128, 96, 16, "raiz"), aro("b", 9, 56, 4, 128, 96, 16, "raiz")],
+    {"raiz": {"scale": 1.0}, "a": giro(20), "b": giro(-30)}, laco=14)
+_ir("veu", faixa(seed=1141, pal=IR_LANT), FAIXA, 164, [aro("a", 13, 6, 2, *FAIXA, pai="raiz"), aro("b", 11, 5, 40, *FAIXA, pai="raiz")],
+    {"raiz": {"scale": 1.0}, "a": giro(140), "b": giro(-200)}, laco=10)
+_ir("nevoa", ir_nevoa_vulto(), (48, 48), 30, _ir_cruz(26, 36, 48, 48, 3), laco=14)
+# Majestosa: fogo verde em faixa, galhada, selo
+_ir("braco", ir_trilho(IR_FOGO, 24, 192, "brasa"), (24, 192), 36, [_ir_chao("a", 28.8, 216, 24, 192, .4, 8)], laco=8, longo=True)
+_ir("labareda", ir_chama(9, 24, 48, IR_FOGO, 1150), (24, 48), 12,
+    [b for i, z in enumerate(range(16, 224, 24)) for b in _ir_cruz(20, 30 - (i % 2) * 6, 24, 48, 2, -z, f"f{i}_")], longo=True)
+_ir("trilho", ir_trilho(IR_SELO, 32, 32, "selo"), (32, 32), 34, [_ir_chao("a", 38.4, 32, 32, 32, .4, -16)], laco=8)
+_ir("galhos", ir_galhos(), (64, 64), 22, _ir_cruz(46, 40, 64, 64, 3))
+_ir("galhada", ir_galhos(N=8, seed=1151), (64, 64), 16, [pe("a", 30, 22, 64, 64, 0, (0, 30, -12)), pe("b", 30, 22, 64, 64, 90, (0, 30, -12))])
+_ir("selo_cai", coluna(N=10, W=96, H=64, seed=1152, pal=IR_SELO), (96, 64), 14, [aro("a", 14, 60, 0, 96, 64, 12, "raiz"), aro("b", 7, 84, 0, 96, 64, 12, "raiz")],
+    {"raiz": {"scale": 1.0}, "a": giro(150), "b": giro(-260)})
+_ir("cetro", lua(N=9, T=112, arco=200, seed=1153, pal=IR_FOGO, grosso=.34), (112, 112), 10, [plano("a", 70, 112, pai="raiz"), plano("b", 56, 112, (5, 0, 3), 2, "raiz")])
+EFEITOS["ir_raio"] = _cle_voa([cometa(pal=IR_FOGO, seed=1154 + j)[0].transpose(Image.FLIP_TOP_BOTTOM) for j in range(5)], 16, 52, 32, 96, 24)
+# ================ FIM: As Três Irmãs (ir_) ================
+
+
 def main():
     TEX.mkdir(parents=True, exist_ok=True)
     rcs, anims, dura = {}, {}, {}
