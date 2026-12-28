@@ -56,6 +56,8 @@ import { CATALYSTS, SCHOOL_NAME, bonusArma, catalystFor, fmtScaling, mainhand, w
 import { ARTEFATOS, CENTELHA, PRECO_ARTEFATO, makeArtefato } from "../magia/artefatos_dados";
 import { aoTrocarPovo, aparenciaFeita, criador } from "./criador";
 import { VASSOURAS, makeVassoura, vassouraDoItem } from "../magia/vassouras_dados";
+import { custoMana } from "../classes/abilities";
+import { lugarMaisProximo } from "../world/lugares_poder";
 
 // ---------------- paleta § (storm blues / branco / dourado) ----------------
 // Mantemos texto curto e consistente: §b título/realce frio, §e/§6 destaque quente,
@@ -416,7 +418,8 @@ export function rumores(p: Player): string {
   const alquimista = nearbySites(p.location, { type: "casa_alquimica", regions: 2 })[0];
   const circulo = nearbySites(p.location, { type: "circulo_druida", regions: 2 })[0];
   const lab = temArte() ? nearbySites(p.location, { type: LAB_ID, regions: 2 }).sort((a, b) => a.dist - b.dist)[0] : undefined;
-  if (!near.length && !escola && !abadia && !coven && !alquimista && !circulo && !lab) return "";
+  const poder = lugarMaisProximo(p.location);
+  if (!near.length && !escola && !abadia && !coven && !alquimista && !circulo && !lab && !poder) return "";
   const rumo = (dx: number, dz: number) => {
     const a = (Math.atan2(dx, -dz) * 180) / Math.PI;
     const n = ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"];
@@ -435,6 +438,7 @@ export function rumores(p: Player): string {
   if (alquimista) out.push(`§7• §aCasa alquímica§7 — dizem que há fumaça colorida e uma roda d'água na mata, ${ate(alquimista)}`);
   if (circulo) out.push(`§7• §2Círculo druida§7 — dizem que uma árvore vive as quatro estações de uma vez, ${ate(circulo)}`);
   if (lab) out.push(`§7• §3${LAB_NOME}§7 — dizem que três chaminés ainda fumegam num morro sem ninguém, ${ate(lab)}`);
+  if (poder) out.push(`§7• §5Lugar de poder§7 — ${poder.boato}, ${ate(poder)}`);
   return "§6Rumores de viajantes§r\n" + out.join("\n") + "\n\n";
 }
 
@@ -626,7 +630,7 @@ function skillLine(p: Player, id: string): string {
   if (!a || !meta) return id;
   const miss = missingReq(p, id);
   const req = Object.entries(meta.req).map(([k, v]) => `${ATTR_NAMES[k as keyof typeof ATTR_NAMES]} ${v}`).join(", ");
-  return `${miss.length ? "§c" : "§a"}${a.name}§r  ${SCHOOL_NAME[meta.school]}§r\n§8Requer ${req || "nada"}${meta.weapon ? " · " + (WEAPON_NAMES[meta.weapon] ?? meta.weapon) : ""} · ${a.mp ? a.mp + " mana" : a.st + " stamina"}`;
+  return `${miss.length ? "§c" : "§a"}${a.name}§r  ${SCHOOL_NAME[meta.school]}§r\n§8Requer ${req || "nada"}${meta.weapon ? " · " + (WEAPON_NAMES[meta.weapon] ?? meta.weapon) : ""} · ${a.mp ? Math.round(custoMana(p, a) * 10) / 10 + " mana" : a.st + " stamina"}`;
 }
 
 /** v0.9: gravar Cinza de Guerra numa arma da barra rápida */
@@ -1110,6 +1114,7 @@ export function starterKit(p: Player) {
   system.runTimeout(() => {
     give(p, new ItemStack("fendas:emblema", 1));
     give(p, new ItemStack("fendas:diario", 1));
+    give(p, new ItemStack("fendas:grimorio", 1));
     give(p, new ItemStack("fendas:fragmento_fenda", 1));
     give(p, makeKey(1));
     msg(p, "§b§lBem-vindo às Fendas.§r §7Você recebeu o §fEmblema§7 (povo, classe e habilidades), o §fDiário§7 (ficha e missões), um §fFragmento de Fenda§7 (viagem ao Arquipélago) e uma §fChave de Expedição§7.");

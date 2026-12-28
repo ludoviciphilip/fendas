@@ -53,6 +53,15 @@ def cheio(n):
     return not any(k in s for k in ("stairs", "slab", "fence", "_wall", "trapdoor", "carpet", "lantern", "candle", "bud", "cluster", "fern", "grass_", "short_grass", "seagrass"))
 
 
+def cai(s):
+    return s in ("sand", "red_sand", "gravel", "suspicious_sand", "suspicious_gravel") or s.endswith("_concrete_powder")
+
+
+def segura(n):
+    """apoio de bloco que cai: cheio() aceita fogueira, caldeirão, escada de mão e baú, que o viram item"""
+    return cheio(n) and not any(k in n for k in ("campfire", "cauldron", "ladder", "torch", "chest", "pressure_plate", "web", "luz_", "end_rod", "chain"))
+
+
 def cipo(b, x, y, z, apoio, n=1, ymin=1):
     """apoio = lado onde está o bloco que segura; desce n blocos enquanto a célula estiver livre"""
     bit, (dx, dz) = {"s": (1, (0, 1)), "w": (2, (-1, 0)), "n": (4, (0, -1)), "e": (8, (1, 0))}[apoio]
@@ -155,8 +164,8 @@ def checar(b, principal=False, guardas=()):
         apoio_baixo = cheio(baixo) or bool(baixo) and (baixo.endswith(("_fence", "_wall")) or baixo == "minecraft:iron_chain")
         if s in ("gravel", "powder_snow", "ice", "frosted_ice", "lava", "mob_spawner", "scaffolding") or "suspicious" in s or "command" in s or "redstone" in s:
             erros.append(f"proibido {s} {(x, y, z)}")
-        if s in ("sand", "red_sand") and not (y > 0 and cheio(baixo)):
-            erros.append(f"areia sem apoio {(x, y, z)}")
+        if cai(s) and not (y > 0 and segura(baixo)):
+            erros.append(f"bloco que cai sem apoio {s} {(x, y, z)} sobre {baixo}")
         if "leaves" in s and not st.get("persistent_bit"):
             erros.append(f"folha que decai {(x, y, z)}")
         if (s in ("rail", "snow_layer") or s.endswith("carpet")) and not cheio(baixo):

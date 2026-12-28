@@ -27,6 +27,8 @@ import { aplicaCabelo } from "../realm/cabelos";
 import { aplicaCorpo } from "../realm/corpos";
 import { LAIRS } from "../realm/arquipelago";
 import { Janela } from "./janela";
+import { GRIMORIO, makePage } from "../magia/grimorio";
+import { PAGINAS } from "../magia/grimorio_paginas";
 import { previa, telas } from "./conquistas";
 import { PECAS, mostraBrilho, recolheBrilho } from "./brilho_compara";
 import { Modo, NOME_MODO, RAINHA, limpa, lua, rainhaTeste } from "../magia/rainha_lua";
@@ -42,6 +44,9 @@ import { LAB_ID, temArte } from "../world/laboratorio";
 import { TAG_GUARDA_COVEN, covens } from "../world/coven";
 import { ensureNearest, nearbySites } from "../world/placement";
 import { type ModoLuz, lugarPerto, modoDe, mudaModo } from "../world/lugares_luz";
+import { NOME_FASE, NOME_GRUPO, fingeLua, grupoDaFase, textoDaLua } from "../magia/favores";
+import { devolveGuardiao, venceGuardiao } from "../world/lugares_poder";
+import { IDS_DE_LUGAR, TIPOS_DE_LUGAR } from "../world/lugares_poder_obra";
 
 const PERSONAGEM = "fendas:teste_antes";
 const PROVA = "fendas:teste_prova";
@@ -511,6 +516,23 @@ export function menuLuz(p: Player): unknown {
     }]));
 }
 
+/** o Grimório e uma página de cada tipo (combinação, dica e história); o que já houver na mochila não se repete */
+export function kitGrimorio(p: Player, tipo?: "c" | "d" | "h") {
+  if (!tipo) return void (da(p, GRIMORIO), msg(p, "§aGrimório entregue. §7Use-o para abrir."));
+  const pg = PAGINAS.filter((q) => q.id.startsWith(tipo + "_"));
+  const falta = pg.find((q) => !getData(p).grimorio?.paginas?.includes(q.id)) ?? pg[0];
+  const sobra = p.getComponent("minecraft:inventory")!.container.addItem(makePage(falta.id));
+  if (sobra) p.dimension.spawnItem(sobra, p.location);
+  msg(p, `§aPágina entregue: §f${falta.titulo}`);
+}
+const menuGrimorio = (p: Player) =>
+  escolhe(p, "Grimório", "As páginas entram no seu Grimório quando usadas.", [
+    ["Receber o Grimório", () => kitGrimorio(p)],
+    ["Página de combinação", () => kitGrimorio(p, "c")],
+    ["Página de dica", () => kitGrimorio(p, "d")],
+    ["Página de história", () => kitGrimorio(p, "h")],
+  ]);
+
 // ======================= janela =======================
 type Opcao = [string, () => unknown];
 async function escolhe(p: Player, titulo: string, corpo: string, opcoes: Opcao[]) {
@@ -598,6 +620,12 @@ function menuLuaVermelha(p: Player): unknown {
   ]);
 }
 
+/** finge a fase, de noite, sem mexer na hora do mundo */
+function menuFases(p: Player): unknown {
+  const volta = (fase?: number) => (fingeLua(fase), msg(p, fase === undefined ? "§7Acabou o fingimento: vale o céu de verdade." : "§aFingindo de noite (a hora do mundo não muda)."), msg(p, textoDaLua(p)));
+  return escolhe(p, "Fases da lua", textoDaLua(p), [...NOME_FASE.map((n, i): Opcao => [`${n}: ${NOME_GRUPO[grupoDaFase(i)]}`, () => volta(i)]), ["Desligar o fingimento", () => volta()]]);
+}
+
 /** chama um mago à frente; `duelo` põe os dois rivais um diante do outro */
 export function chamaMago(p: Player, qual: "mago_andarilho" | "mago_brasa" | "mago_geada" | "duelo") {
   if (qual === "mago_andarilho") return void invocaAndarilho(p);
@@ -614,6 +642,7 @@ export function menuTeste(p: Player) {
     ? "§bSeu personagem de antes está guardado.§r Voltar o devolve, e o que mudou depois se perde (os itens ficam)."
     : "O que mudar o seu personagem guarda como ele está antes.";
   return escolhe(p, "Testes", guardado, [
+    ["Grimório e páginas", () => menuGrimorio(p)],
     ["Comparar brilho", () => menuBrilho(p)],
     ["Comparar luz do lugar", () => menuLuz(p)],
     ["Provação", () => provacoes(p)],
@@ -624,6 +653,11 @@ export function menuTeste(p: Player) {
     ["Preparar para lutar", () => preparaLuta(p)],
     ["Rainha da Lua", () => escolhe(p, "Rainha da Lua", "Veste o conjunto no modo escolhido. As peças que você usava vão para a mochila.", (["radiante", "sangue"] as const).map((m): Opcao => [NOME_MODO[m], () => vesteRainha(p, m)]))],
     ["Lua vermelha e lua cheia", () => menuLuaVermelha(p)],
+    ["Fases da lua (magias)", () => menuFases(p)],
+    ["Lugar de poder mais próximo", () => escolhe(p, "Lugar de poder", "Vale para o lugar construído mais próximo.", [
+      ["Vencer o guardião", () => msg(p, venceGuardiao(p))],
+      ["Devolver o guardião", () => msg(p, devolveGuardiao(p))],
+    ])],
     ["Magos do mundo", () => escolhe(p, "Magos do mundo", "Aparece à sua frente. Para lutar, use antes Preparar para lutar, em sobrevivência.", [
       ["Andarilho (pacífico)", () => chamaMago(p, "mago_andarilho")],
       ["Mago da Brasa", () => chamaMago(p, "mago_brasa")],
@@ -635,6 +669,10 @@ export function menuTeste(p: Player) {
     ["Liberar a prova da Academia", () => liberaProva(p)],
     ["Ir à Abadia mais próxima", () => levaAAbadia(p)],
     ["Ir à casa de bruxa mais próxima", () => levaACasaDeBruxa(p)],
+    ["Lugares de poder", () => escolhe(p, "Lugares de poder", "Leva ao mais próximo; se ainda não existir, ele é construído.", IDS_DE_LUGAR.map((id): Opcao => [TIPOS_DE_LUGAR[id].nome, () => {
+      guardaLugar(p);
+      return testeGanchos.irPara?.(p, id);
+    }]))],
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
     ["As Três Irmãs (coven pronto)", () => preparaIrmas(p)],
     ["O Experimento (em chão plano, aqui)", () => chamaExperimento(p)],

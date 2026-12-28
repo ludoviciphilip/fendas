@@ -114,6 +114,7 @@ import { startAbadia } from "./world/abadia";
 import { startEnsinoAbadia } from "./world/abadia_ensino";
 import { startCasasBruxa } from "./world/casas_bruxa";
 import { startCoven } from "./world/coven";
+import { startObraDePoder } from "./world/lugares_poder_obra";
 import { startLaboratorio } from "./world/laboratorio";
 import { startIrmas } from "./boss/irmas";
 import { startExperimento } from "./boss/experimento";
@@ -144,9 +145,14 @@ import { ARTEFATOS, makeArtefato } from "./magia/artefatos_dados";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
+import { abreGrimorio, grimorioGanchos } from "./ui/grimorio";
+import { usaPagina } from "./magia/grimorio";
 import { definePvp, podeFerir, pvpGanchos } from "./combat/pvp";
 import { startVassouras } from "./magia/vassouras";
 import { daVassouras } from "./magia/vassouras_dados";
+import { startFavores, textoDaLua } from "./magia/favores";
+grimorioGanchos.lua = textoDaLua;
+import { startLugaresPoder } from "./world/lugares_poder";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -754,6 +760,12 @@ export function onItemUse(p: Player, typeId: string) {
       if (p.isSneaking) alternaCamera(p);
       else void openDiario(p);
       break;
+    case "fendas:grimorio":
+      void abreGrimorio(p);
+      break;
+    case "fendas:pagina_perdida":
+      usaPagina(p);
+      break;
     case "fendas:pergaminho": {
       const inv = p.getComponent("minecraft:inventory")?.container;
       const it = inv?.getItem(p.selectedSlotIndex);
@@ -1003,6 +1015,8 @@ function start() {
   startNomades();
   startAndarilho();
   startMagos();
+  startFavores();
+  startLugaresPoder();
   startPlacement();
   startBossNames();
   startVillages();
@@ -1011,6 +1025,7 @@ function start() {
   startEnsinoAbadia();
   startCasasBruxa();
   startCoven();
+  startObraDePoder();
   startLaboratorio();
   startIrmas();
   startExperimento();

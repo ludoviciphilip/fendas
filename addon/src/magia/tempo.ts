@@ -12,6 +12,7 @@ import { forte } from "./estados";
 import { area } from "./formas";
 import { freios } from "./freios";
 import { junto, rumoDe, segue, tira } from "./vfx_segue";
+import { dura } from "./favores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const AMBAR: RGBA = [1, 0.82, 0.45, 0.9];
@@ -56,11 +57,12 @@ def({
     const c = targetPoint(p, 16);
     const zona = { dim: dim.id, c: up(c, 1), r: LENTO_RAIO, fator: (q: { owner?: Entity }) => (q.owner?.isValid && chefe(q.owner) ? 0.75 : 0.35) };
     let aberta = false;
+    const tempo = dura(p, "tempo_lento", LENTO_DURA);
     const ok = area(p, { dominio: "luz", dano: 0 }, {
       centro: c,
       raio: LENTO_RAIO,
       aviso: 8,
-      dura: LENTO_DURA,
+      dura: tempo,
       cada: 5,
       visual: (q, t) => {
         if (!aberta) {
@@ -73,7 +75,7 @@ def({
             sound(dim, "beacon.deactivate", q, 0.6, 0.6);
             tira(esfera);
             vfx(dim, "mg_relogio_fim", up(q, 1.4), p.isValid ? rumoDe(q, p.location) : { x: 0, y: 0, z: 1 });
-          }, LENTO_DURA);
+          }, tempo);
           flash(dim, up(q, 1.2), 12, 6);
         }
         // grãos quase parados no ar, como areia presa: o meio fica limpo
@@ -171,10 +173,10 @@ export const PRESSA_ALCANCE = 8;
 const SEM_PRESSA = new Set(["apressar", "retroceder"]);
 const apressados = new Map<string, number>();
 
-function apressa(q: Player) {
-  apressados.set(q.id, now() + PRESSA_DURA);
+function apressa(q: Player, ticks: number) {
+  apressados.set(q.id, now() + ticks);
   const atual = q.getEffect("speed");
-  if (!atual || atual.amplifier === 0) q.addEffect("speed", PRESSA_DURA, { amplifier: 0, showParticles: false });
+  if (!atual || atual.amplifier === 0) q.addEffect("speed", ticks, { amplifier: 0, showParticles: false });
 }
 
 defineConjuracao("apressar", { tempo: 12, gesto: "cast_raise", cor: AMBAR, som: "beacon.activate", tom: 1.9 });
@@ -187,7 +189,7 @@ def({
   cast: (p) => {
     const dim = p.dimension;
     for (const q of playersNear(dim, p.location, PRESSA_ALCANCE).filter((q) => living(q))) {
-      apressa(q);
+      apressa(q, dura(p, "apressar", PRESSA_DURA));
       junto(q, "mg_pressa");
       system.runTimeout(() => {
         if (q.isValid) flash(q.dimension, up(q.location, 1), 11, 4);

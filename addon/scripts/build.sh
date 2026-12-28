@@ -42,6 +42,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_sombra.py >/dev/null  # 0.15.40: Sombra Desobediente (antes do bb_import)
 /usr/bin/python3 scripts/gen_sementes.py >/dev/null  # 0.15.40: Sementes Travessas
 /usr/bin/python3 scripts/gen_livro.py >/dev/null  # 0.15.40: Livro Faminto (antes do bb_import)
+/usr/bin/python3 scripts/gen_grimorio.py >/dev/null  # 0.15.47: o livro que flutua e os ícones do Grimório e das páginas
 /usr/bin/python3 scripts/gen_bruxas.py >/dev/null  # moradoras das casas de bruxa (antes do bb_import)
 /usr/bin/python3 scripts/gen_alq_npcs.py >/dev/null  # alquimista e guardiã: visual provisório (antes do bb_import, que o substitui)
 /usr/bin/python3 scripts/gen_magos.py >/dev/null  # magos do mundo: visual provisório (antes do bb_import)
@@ -55,6 +56,7 @@ npx esbuild src/main.ts --bundle --format=esm --target=es2022 \
 /usr/bin/python3 scripts/gen_feixe.py >/dev/null  # v0.12.10: coluna de luz das construções
 /usr/bin/python3 scripts/gen_coven.py >/dev/null  # fogo verde do coven e a luz dele
 /usr/bin/python3 scripts/gen_focos.py >/dev/null  # luz pontual colorida dos lugares (Vibrant Visuals), depois do gen_atmos
+/usr/bin/python3 scripts/gen_lugares_poder.py >/dev/null  # lugares de poder: brasa, veio, gelo manso, focos e partículas (depois do gen_focos)
 /usr/bin/python3 scripts/gen_corrente.py >/dev/null  # v0.11.16: corrente que conecta no que está pendurado e nos postes
 /usr/bin/python3 scripts/gen_race_parts.py RP >/dev/null  # v0.10: peças de raça no modelo (opção B)
 /usr/bin/python3 scripts/gen_armaduras.py >/dev/null  # v0.13.36: armaduras (depois do gen_race_parts)

@@ -49,6 +49,7 @@ import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } fro
 import { esticaRuim } from "../magia/ajustes";
 import { CATALYSTS, catalystFor, fits, mainhand, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
+import { dura, larga, nomeDaMagia } from "../magia/favores";
 
 export interface Ability {
   id: string;
@@ -265,7 +266,7 @@ def({
     const dim = p.dimension;
     const amt = SKILLS.luz.base * P();
     let asas = 0;
-    for (const a of playersNear(dim, p.location, 6)) {
+    for (const a of playersNear(dim, p.location, larga(p, "luz", 6))) {
       heal(a, amt);
       a.removeEffect("poison");
       a.removeEffect("wither");
@@ -365,7 +366,7 @@ def({
   cast: (p) => {
     anim(p, "slam");
     const dim = p.dimension;
-    zones.push({ dim, c: { ...p.location }, r: 5, until: now() + 160, owner: p.id });
+    zones.push({ dim, c: { ...p.location }, r: 5, until: now() + dura(p, "bosque", 160), owner: p.id });
     aponta(dim, "mg_bosque", p.location, { x: 0, y: 0, z: 1 });
     fx(dim, "fendas:leaves", up(p.location, 1), { color: COL.natureza, count: 30, radius: 2, speed: 2 });
     sound(dim, "block.azalea_leaves.place", p.location, 1, 0.8);
@@ -447,7 +448,7 @@ def({
     const dura = esticaRuim(p, 160);
     const golpe = SKILLS.maldicao.base * P();
     const centro = { ...t.location };
-    const perto = enemiesNear(dim, centro, MALDICAO_RAIO, p)
+    const perto = enemiesNear(dim, centro, larga(p, "maldicao", MALDICAO_RAIO), p)
       .filter((e) => e.id !== t.id && alive(e))
       .sort((a, b) => dist(a.location, centro) - dist(b.location, centro));
     line(dim, "fendas:mote", p.getHeadLocation(), up(centro, 1), 0.6, { color: COL.maldicao, size: 0.1, life: 0.5, speed: 0.1 });
@@ -473,7 +474,7 @@ def({
     const dmg = SKILLS.lanca_raios.base * P() * mult;
     const head = p.getHeadLocation();
     const dir = aimDir(p);
-    const reach = rayReach(p, head, dir, 16);
+    const reach = rayReach(p, head, dir, larga(p, "lanca_raios", 16));
     for (const e of enemiesAlong(dim, head, dir, reach, 1.2, p)) {
       toca(p, e, { dominio: "raio", dano: dmg });
       solto(dim, "relampago", e.location, 1.1);
@@ -677,7 +678,7 @@ def({
       pos: add(head, mul(dir, 0.9)),
       vel: mul(dir, 1.6),
       owner: p,
-      ttl: 30,
+      ttl: Math.round(larga(p, "lanca_gelo", 30)),
       radius: 0.55,
       particle: "",
       pierce: true,
@@ -743,6 +744,7 @@ def({
     const c = targetPoint(p, 30);
     const { mult } = overchargeMult(p);
     const dmg = SKILLS.meteoro.base * P() * mult;
+    const raio = larga(p, "meteoro", 4.5);
     solto(dim, "fenda_terra", c, 2);
     const start = { x: c.x - 7, y: c.y + 20, z: c.z - 7 };
     const steps = 30;
@@ -768,7 +770,7 @@ def({
         }, k * 15);
       fx(dim, "fendas:embers", up(c, 0.5), { count: 20, radius: 2 });
       for (let k = 0; k < 4; k++) system.runTimeout(() => flash(dim, up(c, 1.5), k % 2 ? 8 : 15, 3), k * 3);
-      for (const e of enemiesNear(dim, c, 4.5, p)) {
+      for (const e of enemiesNear(dim, c, raio, p)) {
         const f = 1 - Math.min(0.6, Math.hypot(e.location.x - c.x, e.location.z - c.z) / 8);
         toca(p, e, { dominio: "fogo", dano: dmg * f });
         try {
@@ -799,13 +801,14 @@ def({
     const t = eyeRay(p, 22);
     const c = t ? { ...t.location } : targetPoint(p, 22);
     const dmg = SKILLS.julgamento.base * P();
+    const raio = larga(p, "julgamento", 2);
     solto(dim, "mg_julgamento", c);
     system.runTimeout(() => {
       solto(dim, "pilar_ouro", c);
       soltaSinal(dim, up(c, 1), { x: 0, y: 0, z: 1 }, "luz", 3);
       fx(dim, "fendas:twinkle", up(c, 1), { color: [1, 0.95, 0.7, 1], size: 0.3, life: 0.6, radius: 1.2 });
       flash(dim, up(c, 1), 15, 6);
-      for (const e of enemiesNear(dim, c, 2, p)) {
+      for (const e of enemiesNear(dim, c, raio, p)) {
         let dm = dmg;
         try {
           if (e.matches({ families: ["undead"] })) dm *= 1.5;
@@ -830,8 +833,8 @@ def({
     const dim = p.dimension;
     let escudos = 0;
     for (const a of playersNear(dim, p.location, 8)) {
-      a.addEffect("absorption", 300, { amplifier: 1, showParticles: false });
-      a.addEffect("resistance", 120, { amplifier: 0, showParticles: false });
+      a.addEffect("absorption", dura(p, "escudo_fe", 300), { amplifier: 1, showParticles: false });
+      a.addEffect("resistance", dura(p, "escudo_fe", 120), { amplifier: 0, showParticles: false });
       if (escudos++ < 3) segue(solto(dim, "mg_egide", a.location), () => (a.isValid ? a.location : undefined), 30);
     }
     flash(dim, up(p.location, 1.5), 13, 5);
@@ -848,7 +851,7 @@ def({
   mp: 20,
   cd: 100,
   cast: (p) => {
-    const t = eyeRay(p, 12);
+    const t = eyeRay(p, larga(p, "dreno", 12));
     if (!t) {
       msg(p, "§7Nenhum alvo à vista.");
       return false;
@@ -899,7 +902,7 @@ def({
         solto(dim, "mg_choque", at, 1.4);
         fx(dim, "fendas:burst", up(at, 0.3), { color: COL.raio, count: 16, speed: 5, size: 0.08 });
         flash(dim, up(at, 1), 15, 3);
-        for (const e of enemiesNear(dim, at, 1.6, p)) toca(p, e, { dominio: "raio", dano: dmg });
+        for (const e of enemiesNear(dim, at, larga(p, "tempestade", 1.6), p)) toca(p, e, { dominio: "raio", dano: dmg });
         sound(dim, "ambient.weather.lightning.impact", at, 0.5, 1.2);
       }, 6 + k * 10);
     afterSpell(p);
@@ -998,8 +1001,9 @@ def({
     anim(p, "cast_forward");
     const dim = p.dimension;
     const m = getMarks(t);
-    m.markedUntil = now() + 50;
-    congela(t, p, 50);
+    const preso = dura(p, "prisao_gelo", 50);
+    m.markedUntil = now() + preso;
+    congela(t, p, preso);
     const estouro = SKILLS.prisao_gelo.base * P();
     system.runTimeout(() => {
       if (!p.isValid || !alive(t)) return;
@@ -1007,7 +1011,7 @@ def({
       flash(dim, up(t.location, 1), 13, 4);
       sound(dim, "random.glass", t.location, 1, 0.7);
       dealDamage(t, estouro, p, "magic", "gelo");
-    }, 50);
+    }, preso);
     fx(dim, "fendas:mist", up(t.location, 1), { color: COL.gelo, size: 1.1, speed: 0.1, life: 1.2 });
     for (let k = 0; k < 10; k++) fx(dim, "fendas:shards", up(t.location, 0.4 + (k % 4) * 0.5), { color: COL.gelo, count: 2, speed: 0.05, radius: 0.5 });
     fx(dim, "fendas:glow", up(t.location, 1), { color: [0.7, 0.95, 1, 0.6], size: 1.8, life: 0.4 });
@@ -1041,7 +1045,7 @@ def({
       }
       const head = p.getHeadLocation();
       const dir = aimDir(p);
-      const reach = rayReach(p, head, dir, 10);
+      const reach = rayReach(p, head, dir, larga(p, "fogo_juizo", 10));
       const end = add(head, mul(dir, reach));
       const boca = add(head, add(mul(dir, 0.6), { x: 0, y: -0.45, z: 0 }));
       const vai = sub(end, boca);
@@ -1383,7 +1387,6 @@ export function castSelected(p: Player) {
   }
   // v0.8: requisitos de atributo + catalisador; potência = escalonamento do catalisador (magias) ou da arma (técnicas)
   let power = 1;
-  let costMult = 1;
   if (!a.racial) {
     const u = canUse(p, a.id);
     if (u.why) {
@@ -1394,7 +1397,6 @@ export function castSelected(p: Player) {
     if (PROPRIAS[a.id] || meta?.school === "tecnica") power = weaponMult(p);
     else if (meta) {
       power = u.power;
-      costMult = catalystFor(p, meta.school)?.cat.costMult ?? 1;
     }
   }
   // maestria e armadura de mago mexem só em magia
@@ -1402,7 +1404,7 @@ export function castSelected(p: Player) {
   power *= aj?.poder ?? 1;
   const recarga = Math.round(a.cd * (aj?.recarga ?? 1));
   curPower = power;
-  let mpCost = (a.mp ?? 0) * costMult * (aj?.mana ?? 1);
+  let mpCost = custoMana(p, a);
   if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
     p.onScreenDisplay.setActionBar("§bMana insuficiente");
     return;
@@ -1419,6 +1421,8 @@ export function castSelected(p: Player) {
       () => {
         r.cd.delete(a.id);
         if (formaDe(p)?.def.semTecnicas) return false; // mudou de pele durante o ritual
+        // a noite pode ter caído, ou quem conjura ter entrado num lugar de poder, durante o ritual
+        mpCost = custoMana(p, a);
         if (mpCost && r.mp < mpCost && d.cls !== "bruxo") {
           p.onScreenDisplay.setActionBar("§bMana insuficiente");
           return false;
@@ -1457,6 +1461,15 @@ export function castSelected(p: Player) {
   r.cd.set(a.id, t + a.cd);
   r.lastCombat = t;
   saiuSemConjurar.f?.(p, a.id);
+}
+
+nomeDaMagia.f = (id) => A.get(id)?.name;
+/** o que a magia custa de verdade nas mãos de `p`: catalisador, maestria, armadura, lua e lugar de poder */
+export function custoMana(p: Player, a: Ability): number {
+  if (!a.mp || a.racial) return a.mp ?? 0;
+  const m = PROPRIAS[a.id] ? undefined : SKILLS[a.id];
+  const doFoco = m && m.school !== "tecnica" ? (catalystFor(p, m.school)?.cat.costMult ?? 1) : 1;
+  return a.mp * doFoco * ajusteDe(p, a.id).mana;
 }
 
 export function startAbilities() {

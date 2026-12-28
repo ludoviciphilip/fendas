@@ -13,6 +13,7 @@ import { forte } from "./estados";
 import { area, aura, projetil, toca } from "./formas";
 import { MANTO } from "./freios";
 import { junto, leva, rumoDe, segue, tira, viajante } from "./vfx_segue";
+import { dura, larga } from "./favores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const dano = (p: Player, id: string) => SKILLS[id].base * potencia() * overchargeMult(p).mult;
@@ -33,7 +34,7 @@ def({
     let lanca: ((q: Vector3) => void) | undefined;
     const ok = projetil(p, { dominio: "luz", dano: dano(p, "lanca_solar"), postura: 45 }, {
       vel: 1.8,
-      vida: 18,
+      vida: Math.round(larga(p, "lanca_solar", 18)),
       raio: 0.7,
       atravessa: true,
       rastro: (q, dir) => {
@@ -97,7 +98,7 @@ def({
     const placas: (Entity | undefined)[] = [];
     const ok = aura(p, { dominio: "luz", dano: 0 }, {
       raio: 0,
-      dura: ESPELHO_DURA,
+      dura: dura(p, "espelho_luz", ESPELHO_DURA),
       cada: 1,
       visual: (c, t) => {
         const a = t * 0.3;
@@ -150,7 +151,7 @@ def({
     let luz: Entity | undefined;
     const ok = aura(p, { dominio: "luz", dano: 0 }, {
       raio: 0,
-      dura: FAROL_DURA,
+      dura: dura(p, "farol", FAROL_DURA),
       cada: 4,
       visual: (_, t) => {
         const q = onde();
@@ -197,7 +198,7 @@ def({
     let saiu = false;
     const ok = area(p, { dominio: "sombra", dano: dano(p, "garra_sombra"), postura: 20 }, {
       centro: c,
-      raio: 1.6,
+      raio: larga(p, "garra_sombra", 1.6),
       aviso: GARRA_AVISO,
       dura: 6,
       cada: 2,
@@ -236,9 +237,10 @@ def({
   cd: 500,
   cast: (p) => {
     const dim = p.dimension;
-    mantos.set(p.id, { p, desde: now(), ate: now() + MANTO_DURA });
+    const tempo = dura(p, "manto_sombra", MANTO_DURA);
+    mantos.set(p.id, { p, desde: now(), ate: now() + tempo });
     p.addTag(MANTO);
-    p.addEffect("invisibility", MANTO_DURA, { showParticles: false });
+    p.addEffect("invisibility", tempo, { showParticles: false });
     junto(p, "mg_manto");
     sound(dim, "mob.endermen.portal", p.location, 0.5, 0.5);
     afterSpell(p);
@@ -277,7 +279,7 @@ def({
     const c = targetPoint(p, 18);
     const ok = area(p, { dominio: "sombra", dano: dano(p, "poco_sombra") }, {
       centro: c,
-      raio: POCO_RAIO,
+      raio: larga(p, "poco_sombra", POCO_RAIO),
       aviso: 10,
       dura: POCO_DURA,
       cada: 5,

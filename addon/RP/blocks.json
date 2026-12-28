@@ -166,5 +166,45 @@
  "fendas:luz_teal_apagada": {
   "textures": "fendas_vazio",
   "sound": "glass"
+ },
+ "fendas:brasa_fenda": {
+  "sound": "stone"
+ },
+ "fendas:veio_raio": {
+  "sound": "stone"
+ },
+ "fendas:gelo_manso": {
+  "sound": "glass"
+ },
+ "fendas:gelo_alto": {
+  "sound": "glass"
+ },
+ "fendas:luz_foco_brasa": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_geada": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_raio": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_lua": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_breu": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_geada_fraca": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
+ },
+ "fendas:luz_foco_lua_fraca": {
+  "textures": "fendas_vazio",
+  "sound": "glass"
  }
 }

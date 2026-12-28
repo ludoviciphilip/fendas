@@ -1,0 +1,36 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:grimorio_livro",
+   "materials": {
+    "default": "entity_alphatest",
+    "luz": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/entity/grimorio_livro",
+    "luz": "textures/entity/grimorio_livro_luz"
+   },
+   "geometry": {
+    "default": "geometry.fendas.grimorio_livro"
+   },
+   "animations": {
+    "abre": "animation.fendas.grimorio_livro.abre",
+    "fecha": "animation.fendas.grimorio_livro.fecha",
+    "boia": "animation.fendas.grimorio_livro.boia",
+    "estado": "controller.animation.grimorio_livro"
+   },
+   "scripts": {
+    "animate": [
+     "boia",
+     "estado"
+    ],
+    "scale": "query.property('fendas:tam') * 0.48"
+   },
+   "render_controllers": [
+    "controller.render.grimorio_livro",
+    "controller.render.grimorio_livro_luz"
+   ]
+  }
+ }
+}

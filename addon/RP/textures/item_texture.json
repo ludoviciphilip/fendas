@@ -5,6 +5,12 @@
   "fendas_emblema": {
    "textures": "textures/items/emblema"
   },
+  "fendas_grimorio": {
+   "textures": "textures/items/grimorio"
+  },
+  "fendas_pagina_perdida": {
+   "textures": "textures/items/pagina_perdida"
+  },
   "fendas_diario": {
    "textures": "textures/items/diario"
   },

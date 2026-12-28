@@ -15,6 +15,7 @@ import { alcanca, projetil, pulso, toca } from "./formas";
 import { freios } from "./freios";
 import { registraSinal } from "./sinais";
 import { junto, porte, viajante } from "./vfx_segue";
+import { dura, larga } from "./favores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const dano = (p: Player, id: string) => SKILLS[id].base * potencia() * overchargeMult(p).mult;
@@ -51,6 +52,7 @@ def({
     const forca = dano(p, "coluna_aurora");
     const em = { ...targetPoint(p, 14) };
     const c = { em };
+    const raio = larga(p, "coluna_aurora", COLUNA_RAIO);
     const feito = new Map<string, number>();
     let e: Entity | undefined;
     let t = 0;
@@ -78,7 +80,7 @@ def({
         move(e, em);
         if (t % 10 === 0) lightNear(dim, up(em, 1.5), 14, 12);
         if (t % 40 === 0) sound(dim, "beacon.ambient", em, 0.9, 1.6);
-        const dentro = (x: Entity) => Math.hypot(x.location.x - em.x, x.location.z - em.z) <= COLUNA_RAIO && x.location.y - em.y > -1.5 && x.location.y - em.y < 5;
+        const dentro = (x: Entity) => Math.hypot(x.location.x - em.x, x.location.z - em.z) <= raio && x.location.y - em.y > -1.5 && x.location.y - em.y < 5;
         for (const alvo2 of enemiesNear(dim, em, 6)) {
           if (!dentro(alvo2) || now() < (feito.get(alvo2.id) ?? 0)) continue;
           feito.set(alvo2.id, now() + 12);
@@ -150,7 +152,7 @@ def({
     const forca = dano(p, "sudario_sombra");
     const dir = chao(aimDir(p));
     const de = add(p.location, mul(dir, 1.6));
-    const passos = Math.ceil((SUDARIO_ALCANCE - 1.6) / SUDARIO_VEL);
+    const passos = Math.ceil((larga(p, "sudario_sombra", SUDARIO_ALCANCE) - 1.6) / SUDARIO_VEL);
     const pegos = new Set<string>();
     let veu: Entity | undefined;
     let onde = de;
@@ -243,7 +245,7 @@ def({
     for (const q of playersNear(dim, p.location, HINO_ALCANCE)) {
       if (!living(q)) continue;
       cala(q.id, false);
-      const c: Coro = { p: q, ate: now() + HINO_DURA, vozes: 0 };
+      const c: Coro = { p: q, ate: now() + dura(p, "hino_guerra", HINO_DURA), vozes: 0 };
       hinos.set(q.id, c);
       sinos(c);
       vfx(dim, "mg_hino_sobe", q.location, FRENTE);
@@ -326,7 +328,8 @@ def({
   mp: 30,
   cd: 320,
   cast: (p) => {
-    if (!eyeRay(p, 18)) {
+    const longe = larga(p, "sentenca", 18);
+    if (!eyeRay(p, longe)) {
       msg(p, "§7Nenhum alvo à vista.");
       return false;
     }
@@ -335,7 +338,7 @@ def({
     let voo: ((q: Vector3) => void) | undefined;
     const ok = projetil(p, { dominio: "sombra", dano: 0, aoTocar: (e) => condena(p, e, base) }, {
       vel: 1.4,
-      vida: 16,
+      vida: Math.round(larga(p, "sentenca", 16)),
       raio: 0.8,
       rastro: (q, dir) => {
         (voo ??= viajante(dim, "mg_sent_voa", q, dir))(q);
@@ -366,8 +369,9 @@ def({
     const forca = dano(p, "lamento");
     const c = { ...p.location };
     const pegos = new Set<string>();
-    const ok = pulso(p, Math.ceil(LAMENTO_RAIO / LAMENTO_VEL) + 1, 1, (t) => {
-      const r = Math.min(LAMENTO_RAIO, (t + 1) * LAMENTO_VEL);
+    const alcance = larga(p, "lamento", LAMENTO_RAIO);
+    const ok = pulso(p, Math.ceil(alcance / LAMENTO_VEL) + 1, 1, (t) => {
+      const r = Math.min(alcance, (t + 1) * LAMENTO_VEL);
       for (const e of enemiesNear(dim, c, r + 0.4, p)) {
         if (pegos.has(e.id) || !alcanca(dim, up(c, 1.4), e)) continue;
         pegos.add(e.id);
@@ -410,7 +414,8 @@ def({
     const dim = p.dimension;
     const forca = dano(p, "ultimo_canto");
     const c = { ...p.location };
-    const alvos = enemiesNear(dim, c, CANTO_RAIO)
+    const raio = larga(p, "ultimo_canto", CANTO_RAIO);
+    const alvos = enemiesNear(dim, c, raio)
       .filter((e) => Math.abs(e.location.y - c.y) <= 6)
       .sort((a, b) => Math.hypot(a.location.x - c.x, a.location.z - c.z) - Math.hypot(b.location.x - c.x, b.location.z - c.z))
       .slice(0, CANTO_ALVOS);
@@ -432,7 +437,7 @@ def({
         sound(dim, "block.bell.hit", x.e.location, 0.6, 1.4);
       }
       if (t === CANTO_ESPERA)
-        for (const a of playersNear(dim, c, CANTO_RAIO)) {
+        for (const a of playersNear(dim, c, raio)) {
           if (!living(a)) continue;
           const h = a.getComponent("minecraft:health");
           if (h) cura(a, h.effectiveMax * CANTO_CURA);

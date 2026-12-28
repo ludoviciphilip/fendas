@@ -2,7 +2,7 @@ import { ItemStack, Player, system, world } from "@minecraft/server";
 import { msg } from "./util";
 
 /** Itens essenciais do Fendas ficam com o jogador ao morrer (ItemStack.keepOnDeath). */
-const ESSENTIAL = new Set(["fendas:emblema", "fendas:diario", "fendas:fragmento_fenda"]);
+const ESSENTIAL = new Set(["fendas:emblema", "fendas:diario", "fendas:grimorio", "fendas:fragmento_fenda"]);
 const LEGEND_MARKS = ["fendas:lamina", "fendas:arco", "fendas:cajado", "fendas:asa"];
 
 export function isSoulbound(it: ItemStack): boolean {
@@ -34,10 +34,10 @@ function has(p: Player, id: string) {
   return false;
 }
 
-/** devolve Emblema/Diário se o jogador ficou sem eles (perdidos antes da correção, lava, vazio…) */
+/** devolve Emblema/Diário/Grimório (quem já jogava ganha o seu aqui) se o jogador ficou sem eles (perdidos antes da correção, lava, vazio…) */
 export function restoreEssentials(p: Player, quiet = false) {
   const back: string[] = [];
-  for (const [id, name] of [["fendas:emblema", "Emblema"], ["fendas:diario", "Diário"]] as const) {
+  for (const [id, name] of [["fendas:emblema", "Emblema"], ["fendas:diario", "Diário"], ["fendas:grimorio", "Grimório"]] as const) {
     if (has(p, id)) continue;
     const it = new ItemStack(id, 1);
     it.keepOnDeath = true;

@@ -15,6 +15,9 @@ import { projetil } from "./formas";
 import { freios } from "./freios";
 import { herdeiro } from "./herdeiro";
 import { estica, junto, porte, rumoDe, segue, tira, viajante } from "./vfx_segue";
+import { dura } from "./favores";
+/** a duração com a lua, quando há quem lançou */
+const luaDura = (dono: Player | undefined, id: string, ticks: number) => (dono?.isValid ? dura(dono, id, ticks) : ticks);
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const ALVORADA: RGBA = [1, 0.72, 0.45, 0.95];
@@ -69,7 +72,7 @@ estadoHud.push((p) =>
     .join(""),
 );
 
-export function abencoa(p: Player, b: Bencao): boolean {
+export function abencoa(p: Player, b: Bencao, tempo = BENCAOS[b].dura): boolean {
   if (b === "vigilia" && Date.now() < Number(p.getDynamicProperty(CHAVE_DESCANSO) ?? 0)) return false;
   let m = bencaos.get(p.id);
   if (!m) bencaos.set(p.id, (m = new Map()));
@@ -80,7 +83,7 @@ export function abencoa(p: Player, b: Bencao): boolean {
     m.delete(velha);
     msg(p, `§7A ${BENCAOS[velha].nome} deu lugar a outra.`);
   }
-  m.set(b, now() + BENCAOS[b].dura);
+  m.set(b, now() + tempo);
   // quem deu lugar a outra já foi avisado: não anunciar também como terminada
   mostradas.set(p.id, bitsDe(p));
   camada(p, BENCAO, bitsDe(p));
@@ -93,7 +96,7 @@ function concede(p: Player, b: Bencao): boolean {
   const grupo = playersNear(dim, p.location, ALCANCE_GRUPO).filter((q) => living(q));
   let n = 0;
   for (const q of grupo) {
-    if (!abencoa(q, b)) continue;
+    if (!abencoa(q, b, dura(p, `bencao_${b}`, BENCAOS[b].dura))) continue;
     n++;
     if (b === "forca") junto(q, "mg_forca");
     else if (b === "amparo") junto(q, "mg_amparo");
@@ -188,7 +191,7 @@ export function amaldicoa(e: Entity, m: Maldicao, dono?: Player) {
   if (!living(e) || e.typeId === "minecraft:player") return;
   let x = malditos.get(e.id);
   if (!x) malditos.set(e.id, (x = { e, ate: {} }));
-  const dura = esticaRuim(dono, MALDICAO_DURA[m]);
+  const dura = esticaRuim(dono, luaDura(dono, `maldicao_${m}`, MALDICAO_DURA[m]));
   x.ate[m] = now() + dura;
   if (dono) x.dono = dono;
   if (m === "peso") e.addEffect("slowness", dura, { amplifier: forte(e) ? 0 : 2, showParticles: false });
@@ -264,7 +267,7 @@ function corrente(a: Entity, x: { b: Entity }) {
 }
 export function liga(dono: Player, a: Entity, b: Entity) {
   if (!living(a) || !living(b) || a.id === b.id) return;
-  const x = { a, b, dono, ate: now() + esticaRuim(dono, ELO_DURA), junto: 0 };
+  const x = { a, b, dono, ate: now() + esticaRuim(dono, luaDura(dono, "maldicao_elo", ELO_DURA)), junto: 0 };
   elos.set(a.id, x);
   corrente(a, x);
   sound(a.dimension, "random.anvil_use", a.location, 0.2, 0.6);

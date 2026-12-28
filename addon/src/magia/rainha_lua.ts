@@ -25,6 +25,7 @@ import { alcanca } from "./formas";
 import { forcaDe } from "./forcas";
 import { outraLua, tiposDe } from "./lua_viuva";
 import { TIPO_GOLEM, chaoEm, estado, golpeNoCompanheiro, golpesDePerto, inimigoDeCompanheiro, iscas, nasce, passo, provoca, some, startSeguidores, tomba } from "./seguidores";
+import { lua, reforcoDaRainha } from "./favores";
 
 export type Modo = "radiante" | "sangue";
 export const NOME_MODO: Record<Modo, string> = { radiante: "Lua Radiante", sangue: "Lua de Sangue" };
@@ -99,11 +100,7 @@ export function viraLua(p: Player): boolean {
 }
 
 // ---------------- lua cheia ----------------
-/** o que se lê do céu; os testes trocam as funções */
-export const lua = {
-  fase: (): number => world.getMoonPhase(),
-  hora: (): number => world.getTimeOfDay(),
-};
+export { lua };
 /** reforço da noite de lua cheia: nada aqui é dano direto */
 export const CHEIA = { inicio: 13000, fim: 23000, area: 1.35, estrela: 360, mana: 5, golemSofre: 0.6 };
 export const noiteDeLuaCheia = (): boolean => {
@@ -112,6 +109,7 @@ export const noiteDeLuaCheia = (): boolean => {
 };
 /** o conjunto está reforçado agora */
 export const reforcada = (p: Player): boolean => !!modoDe(p) && isOverworld(p.dimension) && noiteDeLuaCheia();
+reforcoDaRainha.f = (p) => reforcada(p);
 const duraEstrela = (p: Player) => (reforcada(p) ? CHEIA.estrela : RAINHA.estrela.dura);
 
 const cheias = new Set<string>();

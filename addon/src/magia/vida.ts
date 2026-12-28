@@ -13,6 +13,7 @@ import { alcanca, area } from "./formas";
 import { freios } from "./freios";
 import { estica, junto, porte, rumoDe, tira } from "./vfx_segue";
 import { efeitoHostil } from "../combat/pvp";
+import { larga } from "./favores";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const VERDE: RGBA = [0.45, 0.85, 0.35, 0.95];
@@ -99,7 +100,7 @@ def({
       },
       {
         centro: c,
-        raio: RAIZ_RAIO,
+        raio: larga(p, "raizes_vivas", RAIZ_RAIO),
         aviso: 10,
         dura: 6,
         cada: 2,
@@ -134,7 +135,7 @@ function amigoNaMira(p: Player): Player | undefined {
   const dir = p.getViewDirection();
   let melhor: Player | undefined;
   let nota = 0.85; // abertura de uns 30 graus
-  for (const q of playersNear(p.dimension, p.location, DOM_ALCANCE)) {
+  for (const q of playersNear(p.dimension, p.location, larga(p, "dom_vida", DOM_ALCANCE))) {
     if (q.id === p.id || !living(q) || falta(q) < 0.02 || !alcanca(p.dimension, olho, q)) continue;
     const d = norm(sub(up(q.location, 0.9), olho));
     const n = d.x * dir.x + d.y * dir.y + d.z * dir.z;

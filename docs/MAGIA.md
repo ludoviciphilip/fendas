@@ -695,3 +695,15 @@ de conquistar ligada, pode vir mais, conforme o registro).
 - Perto do centro a mana volta mais rápido, e a magia daquele elemento gasta menos. Vale para todos, também em duelo.
 - Um mago hostil guarda o lugar (Brasa e Geada já existem). Vencido, o lugar fica livre por um tempo e depois volta a ser disputado.
 - Raros, com pista no Diário. Nada muda em construção de jogador.
+
+### Números implementados (0.15.47; a confirmar em jogo)
+- **Lua:** noite de 13000 a 23000, mundo comum. 10% menos mana; +10% de duração ou alcance/largura. Com o lugar de poder,
+  o desconto soma até 25%. Na lua cheia, o alargamento da Rainha da Lua (35%) vale sozinho nas magias de forma.
+  Tabela em `addon/src/magia/favores.ts` (`TABELA` e `SEM_LUA`).
+- **Lugares:** até 20 blocos do centro, mana volta 50% mais depressa e a magia do elemento (o do sinal de conjuração) gasta
+  20% menos. Vencido, fica livre 48000 passos (dois dias do jogo).
+- **Guardiões:** fogo `mago_brasa`, gelo `mago_geada`, raio `espectro_vento` (vida x2,2, cerca de 130), sombra
+  `desbotado_pranteadora` (vida x4,5, cerca de 140). Aparece com alguém a até 48; volta só sem ninguém a menos de 24 e sem
+  luta; não passa de 14 blocos do posto.
+- **Prêmio:** magos, o de sempre (`world/magos.ts`); raio e sombra, 3 a 5 Penas e 1 a 2 fragmentos de ametista ou pérolas
+  do Ender por jogador a até 32 blocos.

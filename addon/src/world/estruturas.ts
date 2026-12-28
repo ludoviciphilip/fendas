@@ -84,6 +84,33 @@ function noise(x: number, z: number, seed: number): number {
   return Math.min(0.999, Math.max(0, t * 0.76 + h(x, z, 5) * 0.24));
 }
 
+/** blocos que caem, e o vizinho de tom que os substitui onde não há apoio */
+const CAI = /^minecraft:(sand|red_sand|gravel|suspicious_sand|suspicious_gravel|\w+_concrete_powder)$/;
+const firme = (id: string) => (id.includes("red_sand") ? "minecraft:red_sandstone" : id.includes("gravel") ? "minecraft:andesite" : "minecraft:sandstone");
+/** só o que com certeza é cubo inteiro: na dúvida o bloco de cima vira pedra, que não cai */
+const SEGURA = /(?<!pointed_drip)(stone|sandstone|deepslate|granite|diorite|andesite|tuff|calcite|basalt|dirt|grass_block|podzol|mycelium|moss_block|terracotta|hardened_clay|clay|mud|bricks|planks|concrete|obsidian|_ore|packed_ice|blue_ice|:snow)$/;
+
+/** o que pôr em (x,y,z) sem virar item solto: areia sobre caverna ou planta cai, e a peça colocada ticks depois
+ *  esmaga o bloco no ar. Coluna natural de areia solta embaixo ganha um pé de pedra antes de ser mexida. */
+export function apoiado(dim: Dimension, x: number, y: number, z: number, id: string): string {
+  if (!CAI.test(id)) return id;
+  try {
+    let k = y - 1;
+    let sob = dim.getBlock({ x, y: k, z })?.typeId ?? "";
+    let pe = "";
+    while (CAI.test(sob)) {
+      pe = sob;
+      sob = dim.getBlock({ x, y: --k, z })?.typeId ?? "";
+    }
+    if (SEGURA.test(sob)) return id;
+    if (!pe) return firme(id);
+    dim.setBlockType({ x, y: k + 1, z }, firme(pe));
+    return id;
+  } catch {
+    return firme(id);
+  }
+}
+
 /** monta a vila inteira: chão, trilhas, construções, objetos, árvores, baús e vegetação rasteira */
 export function* buildLayout(
   dim: Dimension,
@@ -94,7 +121,7 @@ export function* buildLayout(
   const cx = Math.round(center.x - 0.5), cz = Math.round(center.z - 0.5), gy = Math.round(center.y) - 1;
   const set = (x: number, y: number, z: number, id: string) => {
     try {
-      dim.setBlockType({ x, y, z }, id);
+      dim.setBlockType({ x, y, z }, apoiado(dim, x, y, z, id));
     } catch {}
   };
   const total = L.ground.reduce((a, g) => a + (g[1] as number), 0);

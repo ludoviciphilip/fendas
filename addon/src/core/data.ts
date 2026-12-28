@@ -106,6 +106,8 @@ export interface PlayerData {
   corte?: "m" | "f";
   /** conjunto com mais de um visual: qual aparece (0 = o primeiro) */
   visual?: Record<string, number>;
+  /** Grimório: páginas lidas, combinações já feitas e o dia do último sorteio de página por lugar. Fora da lista FICA */
+  grimorio?: { paginas?: string[]; combos?: string[]; baus?: Record<string, number> };
   /** v0.11: partículas ambiente de bioma (world/ambient.ts) ligadas/desligadas em Opções */
   ambient?: boolean;
   /** conversas na janela padrão do Minecraft em vez da tela do Fendas (Opções) */

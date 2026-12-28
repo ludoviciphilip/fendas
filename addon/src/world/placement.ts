@@ -13,6 +13,7 @@ import { BlockVolume, Dimension, Vector3, system, world } from "@minecraft/serve
 import { isOverworld, log, hashStr, rng, distXZ } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
 import { withArea, awaitJob } from "../realm/arquipelago";
+import { apoiado } from "./estruturas";
 
 export const DEFAULT_REGION_SIZE = 1500;
 export const DEFAULT_TRIGGER_RADIUS = 160;
@@ -189,7 +190,7 @@ async function stableTopmost(dim: Dimension, x: number, z: number) {
 // ---------------- chão "de verdade": ignora água/folhagem/troncos/plantas/camada de neve ----------------
 const IGNORE_SURFACE_SUBSTR = [
   "water", "leaves", "log", "sapling", "snow_layer", "vine", "lily_pad", "kelp", "seagrass",
-  "bamboo", "sugar_cane", "flower", "tall_grass", "short_grass", "fern", "dead_bush", "mushroom",
+  "bamboo", "sugar_cane", "flower", "tall_grass", "short_grass", "fern", "deadbush", "dry_grass", "mushroom",
   "crop", "wheat", "carrots", "potatoes", "beetroots", "torch", "campfire", "fire", "web", "scaffolding",
   "coral", "sea_pickle", "ice", // gelo flutuante de rio/oceano não conta como "chão"
 ];
@@ -314,7 +315,7 @@ function* flatten(dim: Dimension, base: Vector3, r: number, desert = false): Gen
         if (natY + 1 <= targetY - 4) dim.fillBlocks(new BlockVolume({ x, y: natY + 1, z }, { x, y: targetY - 4, z }), sub);
         const subFrom = Math.max(natY + 1, targetY - 3);
         if (subFrom <= targetY - 1) dim.fillBlocks(new BlockVolume({ x, y: subFrom, z }, { x, y: targetY - 1, z }), sub);
-        dim.setBlockType({ x, y: targetY, z }, top);
+        dim.setBlockType({ x, y: targetY, z }, apoiado(dim, x, targetY, z, top));
       } catch {}
       if (++n % 40 === 0) yield;
     }

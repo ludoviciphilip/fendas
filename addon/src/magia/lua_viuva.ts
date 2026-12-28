@@ -12,6 +12,7 @@ import { danoDoMod, fx, living, log, now, sound, up } from "../core/util";
 import { Tipo, tiposDoGolpe } from "../realm/afinidades";
 import { PECAS, conjuntoDe, itemDe } from "../realm/armaduras";
 import { cancela, conjurandoQual, defineConjuracao } from "./conjuracao";
+import { dura } from "./favores";
 
 /** números da magia (a força "suprema", em forcas.ts, dá o tempo de canto) */
 export const LUA = {
@@ -61,7 +62,7 @@ const barra = (p: Player, t: string) => {
 };
 
 export function ativaLua(p: Player) {
-  ativas.set(p.id, { p, fim: now() + LUA.dura, dim: p.dimension.id, avisou: false });
+  ativas.set(p.id, { p, fim: now() + dura(p, LUA.id, LUA.dura), dim: p.dimension.id, avisou: false });
   camada(p, PROP, CHEIA);
 }
 
