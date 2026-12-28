@@ -53,7 +53,7 @@ export const SKILLS: Record<string, SkillMeta> = {
   palma: { school: "tecnica", req: { des: 7 }, weapon: "fists", base: 8 },
   maldicao: { school: "encantamento", req: { fe: 5, pre: 6 }, base: 1.8 },
   fogo_fatuo: { school: "encantamento", req: { fe: 5, pre: 6 }, base: 5 },
-  lanca_raios: { school: "encantamento", req: { int: 9 }, base: 11 },
+  lanca_raios: { school: "encantamento", req: { int: 9 }, base: 12 },
   sapo_brejo: { school: "encantamento", req: { fe: 12, int: 6 }, base: 7 },
   nuvem_estimacao: { school: "feitico", req: { int: 12 }, base: 8 },
   constelacao: { school: "feitico", req: { int: 16 }, base: 9 },
@@ -255,7 +255,8 @@ export const ORIGIN_SKILL: Record<string, string> = {
 /** o que a origem começa sabendo além da primeira: a segunda magia de quem precisa dela para lutar e o Véu das mágicas */
 export const ORIGIN_EXTRA: Record<string, string[]> = {
   mago: [VEU.id],
-  feiticeiro: [VEU.id],
+  // um segundo elemento, para trocar entre os dois e carregar o golpe
+  feiticeiro: ["brasa", VEU.id],
   druida: [VEU.id],
   bruxo: ["fogo_fatuo", VEU.id],
   bardo: ["marcha_trovao", VEU.id],

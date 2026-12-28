@@ -21,8 +21,6 @@ export interface RT {
   weakUntil: number;
   lastSneak: number;
   freeDodgeAt: number;
-  overcharge: number;
-  overchargeDecay: number;
   cd: Map<string, number>;
   /** magia sustentada em curso (magia/conjuracao.ts): a mana não volta enquanto durar */
   sustenta?: string;
@@ -88,8 +86,6 @@ export function getRT(p: Player): RT {
       weakUntil: 0,
       lastSneak: -100,
       freeDodgeAt: 0,
-      overcharge: 0,
-      overchargeDecay: 0,
       cd: new Map(),
       vigorApplied: -1,
       lastY: 0,

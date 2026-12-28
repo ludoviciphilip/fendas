@@ -17921,6 +17921,168 @@
      "scale": 1.0
     }
    }
+  },
+  "animation.fendas.vfx_el_brasa_presa": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": "1.0 + math.sin(query.life_time * 420.0) * 0.08"
+    }
+   }
+  },
+  "animation.fendas.vfx_el_salto": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "deita": {
+     "rotation": [
+      "query.property('fendas:inclina')",
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_el_estouro_brasa": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_branca": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_lambe": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_cheio": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_meteoro": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_cravada": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_estilhaco": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_racha1": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_racha2": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_racha3": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_baque": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_onda": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
+  },
+  "animation.fendas.vfx_el_carga": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    },
+    "a": {
+     "rotation": [
+      0,
+      "query.life_time * 320",
+      0
+     ]
+    },
+    "b": {
+     "rotation": [
+      0,
+      "query.life_time * -420",
+      0
+     ]
+    }
+   }
+  },
+  "animation.fendas.vfx_el_trovao": {
+   "loop": true,
+   "animation_length": 10,
+   "bones": {
+    "raiz": {
+     "scale": 1.0
+    }
+   }
   }
  }
 }

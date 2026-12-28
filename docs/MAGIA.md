@@ -872,3 +872,86 @@ varinha 0,8x no dano e no intervalo.
 | 20 | 69,1 | 23,8 | 982 |
 
 A conta das magias é de um alvo só: área, saltos e vários inimigos somam por cima. O golpe básico do artefato não entra.
+
+## Elementais com ideia própria (0.15.52)
+
+Cada magia de ataque direto faz uma coisa sozinha depois de lançada. Código em `magia/elementais.ts` (os números em `EL`),
+efeitos `el_*` no fim de `gen_vfx.py`, sim `fendas:simelementais`. Nada põe bloco no mundo nem quebra construção.
+
+| Magia | A ideia |
+|---|---|
+| Cone de Labareda | queima-roupa: até 3 blocos a chama sai branca, dobra o dano e joga para trás |
+| Brasa Viva | gruda (ou espera no chão e pula); cada golpe forte a alimenta, no terceiro estoura; água apaga |
+| Muralha de Chamas | ninguém passa: quem encosta é jogado de volta (chefes atravessam queimando) |
+| Rajada de Fogo | fornalha: segurando, o sopro cresce e esquenta até o dobro |
+| Jato d'Água | jogado contra a parede, o alvo leva um segundo baque |
+| Lança de Gelo | fica cravada; o próximo golpe a parte em estilhaços |
+| Prisão de Gelo | golpes fracos racham e somam no estouro; um golpe forte quebra na hora |
+| Jato Glacial | congela e, insistindo, parte o gelo num golpe pesado |
+| Trilha de Gelo | o frio prende o inimigo molhado perto |
+| Lança de Raios | entorta até quem está molhado ou de metal e fere metade a mais |
+| Corrente de Raios | junta carga; soltando de propósito, um trovão cai no alvo (levar golpe perde) |
+| Maré | ao soltar, o que sobrou corre em onda, apagando fogo e derrubando |
+| Meteoro | guiado pelo olhar enquanto cai; em cheio, o triplo |
+| Tempestade | os raios procuram molhados e metal; o último, enorme, cai em quem mais apanhou |
+
+Reações usadas: água apaga a brasa e chama o raio; golpe de qualquer magia parte a lança, alimenta a brasa e racha a prisão.
+
+### Dano num alvo, antes → depois (nível 20, maestria 5, melhor foco)
+
+Conta das fórmulas do jogo, não medida em luta. "Bem jogada" supõe a condição da magia cumprida (queima-roupa, três golpes
+na brasa, parede, segunda lança, golpe forte na prisão, alvo molhado, meteoro em cheio, sustentadas seguradas). Feiticeiro com
+sobrecarga soma por cima. No PvP cada golpe continua limitado a 45% da vida.
+
+| Magia | Golpe base | Por conjuração bem jogada | Por minuto | % do Guerreiro |
+|---|---|---|---|---|
+| Cone de Labareda | 14 → 14 | 26 → 45 | 568 → 995 | 58% → 101% |
+| Brasa Viva | 4 → 4 | 7 → 73 | 80 → 878 | 8% → 89% |
+| Jato d'Água | 8 → 8 | 13 → 32 | 399 → 958 | 41% → 98% |
+| Lança de Gelo | 13 → 13 | 42 → 66 | 631 → 991 | 64% → 101% |
+| Prisão de Gelo | 14 → 14 | 19 → 50 | 136 → 353 | 14% → 36% |
+| Lança de Raios | 11 → 12 | 36 → 58 | 640 → 1048 | 65% → 107% |
+| Meteoro | 30 → 30 | 69 → 208 | 208 → 624 | 21% → 64% |
+| Tempestade | 9 → 9 | 83 → 156 | 249 → 468 | 25% → 48% |
+| Muralha de Chamas | 7 → 7 | 16 → 16 | 65 → 65 | 7% → 7% |
+| Rajada de Fogo | 3 → 3 | 6 → 11 | 226 → 383 | 23% → 39% |
+| Jato Glacial | 2.5 → 2.5 | 5 → 7 | 202 → 283 | 21% → 29% |
+| Corrente de Raios | 2.8 → 2.8 | 6 → 11 | 197 → 354 | 20% → 36% |
+| Maré | 2 → 2 | 4 → 9 | 190 → 379 | 19% → 39% |
+
+Guerreiro nível 20 com espada de ferro: 982 por minuto.
+
+## Papéis das origens mágicas (0.15.52, pedido do Luis em 28/12)
+
+A passiva dá afinidade, não exclusividade: qualquer um aprende qualquer magia. Regras em `magia/passivas.ts` (`PASSIVAS`), prova em
+`fendas:simpapeis`.
+
+| Origem | Passiva | Teto | Começo |
+|---|---|---|---|
+| Mago | Orbe e Explosão Arcana ecoam num anel maior; 2+ alvos devolvem mana | até metade do custo | Orbe |
+| Bruxo | maldições duram 40% mais e pulam quando o alvo morre | 2 pulos, só o tempo que faltava; 10 de mana por maldição | Definhante (agora com lentidão), Fogos-Fátuos |
+| Feiticeiro | trocar de elemento ou esperar 8 s carrega x1,6 num alvo | um alvo por carga | Lança de Raios e **Brasa** (nova; salvos recebem) |
+| Druida | cura e bênção sobram 8% + regeneração para o mais ferido | 1 vez por pessoa a cada 10 s | Bosque |
+| Bardo | canções desafinam (inimigo fere 15% menos); com amigos, controle maior e menos mana | não soma; até 3 amigos | Marcha, Estrondo |
+
+A Sobrecarga (Feiticeiro) e a Raízes (Druida) saíram.
+
+**Cura e barreira.** Luz, Barreira Arcana, Juramento de Luz, Bolha e Último Canto partem de 100% de força (100, 105, 110, 115, 120%);
+o dano segue em 85%. Recarga própria: Luz 12 s no nível 1 e 9 s no quinto (era 21 e 10,5); Bosque 14 e 10,8 s (era 25 e 12,6).
+
+### Golpe básico do artefato
+Ritmo de longe 12 → 18 ticks e de perto 26 → 30; fôlego 12 → 6 (longe) e 10 (perto); dano de longe 7 → 4,8 (Centelha 70% → 90% dele),
+de perto 10,5 → 7,5, chicote 8 → 6, pulso da Centelha 6 → 7, forte 20 → 17. Mana por golpe não mudou.
+
+Um minuto num inimigo sem couraça, Mago nível 1, medido no mundo de mentira em node (não no servidor), com fôlego e mana; entre
+parênteses, a parte do Guerreiro com espada de ferro (617, conta da 0.15.51). Queimadura e golpe forte ficam fora.
+
+| Foco e artefato | Antes, longe | Antes, perto | Depois, longe | Depois, perto |
+|---|---|---|---|---|
+| Cajado, Centelha | 410 (66%) | 355 (58%) | 373 (60%) | 361 (59%) |
+| Cajado, Fogo | 586 (95%) | 634 (103%) | 414 (67%) | 392 (64%) |
+| Varinha, Centelha | 348 (56%) | 315 (51%) | 316 (51%) | 361 (59%) |
+| Varinha, Fogo | 498 (81%) | 559 (91%) | 351 (57%) | 396 (64%) |
+
+No terceiro minuto, sem mana, o Fogo cai para 309 a 349.
+

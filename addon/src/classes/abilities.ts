@@ -37,8 +37,9 @@ import { flash, lightAt } from "../core/light";
 import { brilha } from "../magia/brilho";
 import { cancela, conjura, conjuracaoDe, noRitmo, encerraNoGolpe, encerraSustentada, estaConjurando, impede, startConjuracao, sustentando } from "../magia/conjuracao";
 import { congela, startEstados } from "../magia/estados";
-import { toca } from "../magia/formas";
-import { estilhaco, marcaRaio } from "../magia/segundo";
+import { alcanca, toca } from "../magia/formas";
+import { marcaRaio } from "../magia/segundo";
+import { EL, condutor, crava, meteoroGuiado, racha } from "../magia/elementais";
 import { aponta, liga, move, segue, solto, tira } from "../magia/efeitos";
 import { soltaSinal } from "../magia/sinais";
 import { startTemporarios } from "../magia/temporarios";
@@ -48,7 +49,7 @@ import { herdeiro } from "../magia/herdeiro";
 import { emAula, saiuSemConjurar } from "../magia/aula";
 import { PROPRIAS, SKILLS, propriaDe, canUse, migrate, weaponArt, weaponOk } from "../build/memory";
 import { DE_PRESSAGIO, forcaDeEfeito } from "../combat/pressagio";
-import { esticaRuim } from "../magia/ajustes";
+import { antesDaMagia, duraPraga, ecoArcano, herdaPraga, morreuMaldito, novaPraga } from "../magia/passivas";
 import { CATALYSTS, catalystFor, fits, mainhand, weaponKind, weaponMult } from "../build/scaling";
 import { efeitoHostil } from "../combat/pvp";
 import { dura, larga, nomeDaMagia } from "../magia/favores";
@@ -140,32 +141,12 @@ export function isFated(e: Entity): boolean {
   const until = fateMarks.get(e.id);
   return until !== undefined && now() < until;
 }
-export function overchargeMult(p: Player) {
-  const d = getData(p);
-  if (d.cls !== "feiticeiro") return { mult: 1, crit: false };
-  const r = getRT(p);
-  const crit = r.overcharge >= 5;
-  return { mult: (1 + 0.12 * r.overcharge) * (crit ? 1.5 : 1), crit };
+/** A Sobrecarga saiu na 0.15.52: o Feiticeiro agora carrega um golpe num alvo só (magia/passivas.ts, no toque da magia).
+ *  As duas funções ficam, neutras, porque as magias ainda as chamam. */
+export function overchargeMult(_p: Player) {
+  return { mult: 1, crit: false };
 }
-export function afterSpell(p: Player) {
-  const d = getData(p);
-  if (d.cls !== "feiticeiro") return;
-  const r = getRT(p);
-  if (r.overcharge >= 5) {
-    r.overcharge = 0;
-    try {
-      p.setOnFire(2, true);
-    } catch {}
-    fx(p.dimension, "fendas:burst", up(p.location, 1), { color: COL.sobrecarga, count: 40, speed: 6 });
-    msg(p, "§dSobrecarga liberada!");
-  } else r.overcharge++;
-  r.overchargeDecay = now() + 80;
-  // orbes de sobrecarga orbitando o feiticeiro
-  for (let i = 0; i < r.overcharge; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    fx(p.dimension, "fendas:orb", { x: p.location.x + Math.cos(a) * 0.8, y: p.location.y + 1.2, z: p.location.z + Math.sin(a) * 0.8 }, { color: COL.sobrecarga, size: 0.2, life: 0.5 });
-  }
-}
+export function afterSpell(_p: Player) {}
 // ---------- zonas (Bosque Vivo) ----------
 interface Zone {
   dim: Dimension;
@@ -214,11 +195,10 @@ def({
   cd: 30,
   cast: (p) => {
     anim(p, "cast_forward");
-    const d = getData(p);
     const head = p.getHeadLocation();
     const dir = aimDir(p);
-    const { mult, crit } = overchargeMult(p);
-    const color = crit ? COL.sobrecarga : COL.arcano;
+    const { mult } = overchargeMult(p);
+    const color = COL.arcano;
     const dmg = SKILLS.orbe.base * P() * mult;
     const dim = p.dimension;
     // o astrolábio acompanha o projétil, que persegue o alvo
@@ -247,9 +227,8 @@ def({
         flash(dim, pos, 15, 6);
         sound(dim, "random.explode", pos, 0.35, 1.7);
         sound(dim, "mob.allay.item_given", pos, 1, 0.6);
-        let n = 0;
-        for (const e of enemiesNear(dim, pos, 3, p)) if (dealDamage(e, dmg, p, "magic", "arcano")) n++;
-        if (n >= 3 && d.cls === "mago") getRT(p).mp += 2;
+        const pegos = enemiesNear(dim, pos, 3, p).filter((e) => dealDamage(e, dmg, p, "magic", "arcano"));
+        ecoArcano(p, dim, pos, 3, dmg, pegos, custoMana(p, A.get("orbe")!));
       },
     });
     sound(dim, "mob.evocation_illager.cast_spell", p.location, 0.5, 1.6);
@@ -415,8 +394,13 @@ def({
 const MALDICAO_RAIO = 4;
 const MALDICAO_MAX = 6;
 const definhando = new Map<string, number>();
-/** marca o alvo e tira um pouco de vida por segundo; lançar de novo recomeça, não soma */
-function definha(p: Player, e: Entity, dura: number, golpe: number) {
+/** quantas vezes a maldição de cada um já pulou, e o quanto ela fere */
+const pragas = new Map<string, { pulos: number; golpe: number }>();
+/** marca o alvo, deixa-o lento e tira um pouco de vida por segundo; lançar de novo recomeça, não soma */
+function definha(p: Player, e: Entity, dura: number, golpe: number, pulos = 0) {
+  if (pragas.size > 300) pragas.clear();
+  pragas.set(e.id, { pulos, golpe });
+  e.addEffect("slowness", dura, { amplifier: 0, showParticles: false });
   const m = getMarks(e);
   const dim = e.dimension;
   m.cursedUntil = now() + dura;
@@ -438,7 +422,7 @@ function definha(p: Player, e: Entity, dura: number, golpe: number) {
 def({
   id: "maldicao",
   name: "Maldição Definhante",
-  desc: "Amaldiçoa o alvo e quem estiver a até 4 blocos dele. Por 8 segundos, eles perdem vida e recebem 15% mais dano do grupo. Quem morrer assim explode em sombras.",
+  desc: "Amaldiçoa o alvo e quem estiver a até 4 blocos dele. Por 8 segundos, eles ficam lentos, perdem vida e recebem 15% mais dano do grupo. Quem morrer assim explode em sombras.",
   mp: 25,
   cd: 50,
   cast: (p) => {
@@ -449,7 +433,8 @@ def({
     }
     anim(p, "cast_forward");
     const dim = p.dimension;
-    const dura = esticaRuim(p, 160);
+    const dura = duraPraga(p, 160);
+    novaPraga(p);
     const golpe = SKILLS.maldicao.base * P() * forcaDeEfeito(p);
     const centro = { ...t.location };
     const perto = enemiesNear(dim, centro, larga(p, "maldicao", MALDICAO_RAIO), p)
@@ -466,7 +451,7 @@ def({
 def({
   id: "lanca_raios",
   name: "Lança de Raios",
-  desc: "Um raio em linha reta, de 16 blocos, que atravessa os alvos e salta entre os molhados. Causa 11 de dano, mais com um cajado ou selo melhor, e marca quem atingir para um segundo choque.",
+  desc: "Um raio de 16 blocos que procura água e metal: ele se entorta para pegar quem está molhado ou de armadura de metal perto da mira, e fere esses com metade a mais. Causa 12 de dano e marca quem atingir para um segundo choque.",
   mp: 25,
   cd: 40,
   cast: (p) => {
@@ -479,10 +464,27 @@ def({
     const head = p.getHeadLocation();
     const dir = aimDir(p);
     const reach = rayReach(p, head, dir, larga(p, "lanca_raios", 16));
-    for (const e of enemiesAlong(dim, head, dir, reach, 1.2, p)) {
-      toca(p, e, { dominio: "raio", dano: dmg });
-      solto(dim, "relampago", e.location, 1.1);
-      marcaRaio(p, e, dmg * 0.4);
+    const naLinha = enemiesAlong(dim, head, dir, reach, 1.2, p);
+    // o que conduz, um pouco fora da linha, puxa o raio até lá
+    const desvio = enemiesNear(dim, add(head, mul(dir, reach / 2)), reach / 2 + 2, p)
+      .filter((e) => {
+        if (naLinha.some((x) => x.id === e.id) || !living(e) || !condutor(e)) return false;
+        const q = sub(up(e.location, 0.9), head);
+        const l = Math.hypot(q.x, q.y, q.z) || 1;
+        return l <= reach + 1 && (q.x * dir.x + q.y * dir.y + q.z * dir.z) / l > EL.raio.desvio && alcanca(dim, head, e);
+      })
+      .sort((a, b) => dist(a.location, head) - dist(b.location, head))
+      .slice(0, EL.raio.extras);
+    for (const e of [...naLinha, ...desvio]) {
+      const peso = condutor(e) ? EL.raio.conduz : 1;
+      if (desvio.includes(e)) {
+        const q = sub(up(e.location, 0.9), head);
+        const ao = Math.max(1, q.x * dir.x + q.y * dir.y + q.z * dir.z - 2);
+        liga(dim, "mg_raio_liga", add(head, mul(dir, ao)), up(e.location, 0.9));
+      }
+      toca(p, e, { dominio: "raio", dano: dmg, mult: () => peso });
+      solto(dim, "relampago", e.location, peso > 1 ? 1.6 : 1.1);
+      marcaRaio(p, e, dmg * peso * 0.4);
     }
     // o eixo sai um pouco abaixo do olho, para não cobrir a mira
     const start = add(head, add(mul(dir, 0.8), { x: 0, y: -0.35, z: 0 }));
@@ -664,7 +666,7 @@ export function telegraph(dim: Dimension, c: Vector3, r: number, col: RGBA, tick
 def({
   id: "lanca_gelo",
   name: "Lança de Gelo",
-  desc: "Projétil rápido que atravessa inimigos, os deixa lentos e congela os molhados. Causa 13 de dano, e o gelo cravado se parte e fere quem está perto. Melhora com o cajado.",
+  desc: "Uma lança rápida que atravessa inimigos, deixa lento e congela os molhados. Ela fica cravada no primeiro: o próximo golpe nele a parte em estilhaços: um segundo golpe no alvo, ainda mais forte que a lança, e um pouco em quem está perto. Causa 13 de dano. Melhora com o cajado.",
   mp: 22,
   cd: 50,
   cast: (p) => {
@@ -677,6 +679,7 @@ def({
     const boca = add(head, mul(dir, 0.9));
     aponta(dim, "mg_lanca_gelo", boca, dir, rayReach(p, boca, dir, 48));
     let marcas = 0;
+    let cravada = false;
     launch({
       dim,
       pos: add(head, mul(dir, 0.9)),
@@ -698,7 +701,8 @@ def({
           t.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
           toca(p, t, { dominio: "gelo", dano: dmg });
           solto(dim, "mg_estilhaca", up(t.location, 1), 1.5);
-          estilhaco(p, t, dmg * 0.4);
+          if (!cravada) crava(p, t, dmg);
+          cravada = true;
         }
         sound(dim, "random.glass", pos, 0.5, 1.6);
       },
@@ -739,7 +743,7 @@ def({
 def({
   id: "meteoro",
   name: "Meteoro",
-  desc: "Invoca um meteoro sobre o alvo: um aviso curto e uma explosão de 4 blocos que incendeia e deixa o chão em brasa. Causa 30 de dano, menos nas bordas, e a brasa ainda queima. Melhora com o cajado.",
+  desc: "Chama um meteoro que você guia enquanto cai: ele segue o seu olhar, ou o alvo travado. Quem ele pega em cheio leva o triplo. Ao bater, explode em 4 blocos, incendeia e deixa o chão em brasa. Causa 30 de dano, menos nas bordas. Melhora com o cajado.",
   mp: 60,
   cd: 600,
   cast: (p) => {
@@ -750,18 +754,12 @@ def({
     const dmg = SKILLS.meteoro.base * P() * mult;
     const raio = larga(p, "meteoro", 4.5);
     solto(dim, "fenda_terra", c, 2);
-    const start = { x: c.x - 7, y: c.y + 20, z: c.z - 7 };
-    const steps = 30;
-    // a rocha é levada pelo próprio cliente e chega junto com o dano
-    const queda = sub(add(c, { x: 0, y: 0.5, z: 0 }), start);
-    aponta(dim, "mg_meteoro", start, norm(queda), Math.hypot(queda.x, queda.y, queda.z));
-    for (let k = 0; k <= steps; k += 3)
-      system.runTimeout(() => {
-        const pos = add(start, mul(queda, k / steps));
-        fx(dim, "fendas:smoke", pos, { color: [0.2, 0.15, 0.12, 0.7], count: 1, size: 0.6, radius: 0.3 });
-        lightAt(dim, pos, 14, 4);
-      }, k);
-    system.runTimeout(() => {
+    meteoroGuiado(p, c, () => targetPoint(p, 30), (c) => {
+      // em cheio: só o inimigo mais perto do ponto onde ela bateu
+      const cheio = enemiesNear(dim, c, EL.meteoro.cheio, p)
+        .filter((e) => living(e))
+        .sort((a, b) => dist(a.location, c) - dist(b.location, c))[0];
+      if (cheio) solto(dim, "el_cheio", up(cheio.location, 1), 1.6);
       solto(dim, "mg_erupcao", c, 2);
       solto(dim, "explosao", up(c, 1), 3.2);
       for (const [dx, dz] of [[0, 0], [1.8, 1], [-1.6, 1.4], [0.4, -2]]) {
@@ -775,7 +773,7 @@ def({
       fx(dim, "fendas:embers", up(c, 0.5), { count: 20, radius: 2 });
       for (let k = 0; k < 4; k++) system.runTimeout(() => flash(dim, up(c, 1.5), k % 2 ? 8 : 15, 3), k * 3);
       for (const e of enemiesNear(dim, c, raio, p)) {
-        const f = 1 - Math.min(0.6, Math.hypot(e.location.x - c.x, e.location.z - c.z) / 8);
+        const f = e.id === cheio?.id ? EL.meteoro.mult : 1 - Math.min(0.6, Math.hypot(e.location.x - c.x, e.location.z - c.z) / 8);
         toca(p, e, { dominio: "fogo", dano: dmg * f });
         try {
           e.setOnFire(4, true);
@@ -785,7 +783,7 @@ def({
       }
       sound(dim, "random.explode", c, 1.2, 0.7);
       sound(dim, "mob.blaze.shoot", c, 1, 0.5);
-    }, steps);
+    });
     sound(dim, "mob.ghast.fireball", p.location, 0.8, 0.6);
     afterSpell(p);
     return true;
@@ -883,7 +881,7 @@ def({
 def({
   id: "tempestade",
   name: "Tempestade",
-  desc: "Por 4 segundos, 8 raios grandes caem em volta do alvo, alguns direto nos inimigos, e saltam entre os molhados. Cada um causa 9 de dano, mais com um cajado melhor.",
+  desc: "Por 4 segundos, 8 raios grandes caem em volta do alvo. Eles procuram primeiro os molhados e os de metal, e o último, enorme, cai em quem mais apanhou. Cada um causa 9 de dano, mais com um cajado melhor.",
   mp: 55,
   cd: 500,
   cast: (p) => {
@@ -893,19 +891,37 @@ def({
     const { mult } = overchargeMult(p);
     const dmg = SKILLS.tempestade.base * P() * mult;
     aponta(dim, "mg_nuvem_raio", { ...c, y: c.y + 12.6 }, { x: 0, y: 0, z: 1 });
+    const levou = new Map<string, { e: Entity; n: number }>();
     for (let k = 0; k < 8; k++)
       system.runTimeout(() => {
         if (!p.isValid) return;
+        if (k === 7) {
+          const pior = [...levou.values()].filter((x) => alive(x.e) && living(x.e)).sort((a, b) => b.n - a.n)[0]?.e ?? enemiesNear(dim, c, 6, p).find((e) => living(e));
+          if (pior) {
+            const at = { ...pior.location };
+            solto(dim, "el_trovao", at, 2);
+            solto(dim, "mg_choque", at, 2.4);
+            flash(dim, up(at, 1), 15, 6);
+            sound(dim, "ambient.weather.thunder", at, 0.8, 1.3);
+            toca(p, pior, { dominio: "raio", dano: dmg * EL.tempestade.grande });
+            return;
+          }
+        }
         const a = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random()) * 4;
         // um sim, um não, num inimigo: a suprema não pode errar todos num alvo sozinho
-        const perto = k % 2 ? [] : enemiesNear(dim, c, 4.5, p);
+        const perto = k % 2 ? [] : enemiesNear(dim, c, 4.5, p).sort((a, b) => Number(condutor(b)) - Number(condutor(a)));
         const at = perto.length ? { ...perto[(k / 2) % perto.length].location } : { x: c.x + Math.cos(a) * r, y: c.y, z: c.z + Math.sin(a) * r };
         solto(dim, "relampago", at, 1.8);
         solto(dim, "mg_choque", at, 1.4);
         fx(dim, "fendas:burst", up(at, 0.3), { color: COL.raio, count: 16, speed: 5, size: 0.08 });
         flash(dim, up(at, 1), 15, 3);
-        for (const e of enemiesNear(dim, at, larga(p, "tempestade", 1.6), p)) toca(p, e, { dominio: "raio", dano: dmg });
+        for (const e of enemiesNear(dim, at, larga(p, "tempestade", 1.6), p)) {
+          const x = levou.get(e.id) ?? { e, n: 0 };
+          x.n++;
+          levou.set(e.id, x);
+          toca(p, e, { dominio: "raio", dano: dmg });
+        }
         sound(dim, "ambient.weather.lightning.impact", at, 0.5, 1.2);
       }, 6 + k * 10);
     afterSpell(p);
@@ -931,7 +947,9 @@ def({
       solto(dim, "mg_nova", c);
       fx(dim, "fendas:burst", up(c, 1), { color: COL.arcano, count: 16, speed: 8, size: 0.12 });
       flash(dim, up(c, 1), 15, 5);
-      for (const e of enemiesNear(dim, c, 5, p)) {
+      const pegos = enemiesNear(dim, c, 5, p);
+      ecoArcano(p, dim, { ...c }, 5, dmg, pegos, custoMana(p, A.get("explosao_arcana")!));
+      for (const e of pegos) {
         dealDamage(e, dmg, p, "magic", "arcano");
         const dd = norm(sub(e.location, c));
         try {
@@ -992,7 +1010,7 @@ def({
 def({
   id: "prisao_gelo",
   name: "Prisão de Gelo",
-  desc: "Congela um alvo por um instante e ele recebe mais dano; ao fim o gelo estoura e causa 14 de dano. Elites e chefes só ficam muito lentos. Fogo derrete o gelo.",
+  desc: "Prende um alvo no gelo por 4 segundos, e ele recebe mais dano. Cada golpe racha o gelo e aumenta o estouro do fim; um golpe forte o quebra na hora, com muito mais dano. Causa 14 de dano. Elites e chefes não ficam parados, mas o gelo racha do mesmo jeito.",
   mp: 30,
   cd: 320,
   cast: (p) => {
@@ -1004,17 +1022,11 @@ def({
     anim(p, "cast_forward");
     const dim = p.dimension;
     const m = getMarks(t);
-    const preso = dura(p, "prisao_gelo", 50);
+    const preso = dura(p, "prisao_gelo", EL.prisao.dura);
     m.markedUntil = now() + preso;
     congela(t, p, preso);
-    const estouro = SKILLS.prisao_gelo.base * P();
-    system.runTimeout(() => {
-      if (!p.isValid || !alive(t)) return;
-      solto(dim, "mg_estilhaca", up(t.location, 1), 2.2);
-      flash(dim, up(t.location, 1), 13, 4);
-      sound(dim, "random.glass", t.location, 1, 0.7);
-      dealDamage(t, estouro, p, "magic", "gelo");
-    }, preso);
+    const { mult } = overchargeMult(p);
+    racha(p, t, SKILLS.prisao_gelo.base * P() * mult, preso);
     fx(dim, "fendas:mist", up(t.location, 1), { color: COL.gelo, size: 1.1, speed: 0.1, life: 1.2 });
     for (let k = 0; k < 10; k++) fx(dim, "fendas:shards", up(t.location, 0.4 + (k % 4) * 0.5), { color: COL.gelo, count: 2, speed: 0.05, radius: 0.5 });
     fx(dim, "fendas:glow", up(t.location, 1), { color: [0.7, 0.95, 1, 0.6], size: 1.8, life: 0.4 });
@@ -1432,12 +1444,16 @@ export function castSelected(p: Player) {
         }
         curPower = power;
         let ok2 = false;
+        const desfazCarga = antesDaMagia(p, a.id);
         try {
           ok2 = a.cast(p);
         } catch (e) {
           console.warn("[Fendas] erro na habilidade", a.id, String(e));
         }
-        if (!ok2) return false;
+        if (!ok2) {
+          desfazCarga();
+          return false;
+        }
         if (mpCost) spendMp(p, mpCost);
         if (a.st) spendSt(p, a.st);
         r.cd.set(a.id, now() + recarga);
@@ -1537,12 +1553,17 @@ export function startAbilities() {
       return;
     }
     soltaSinal(dim, up(loc, 1), { x: 0, y: 0, z: 1 }, "maldicao", 4);
-    const o = owner && herdeiro.f?.(owner, e.id, loc);
-    if (o) {
-      definha(owner, o, 160, SKILLS.maldicao.base);
+    const praga = pragas.get(e.id) ?? { pulos: 0, golpe: SKILLS.maldicao.base };
+    pragas.delete(e.id);
+    if (owner) {
+      // o conjunto da Bruxa do Pântano recomeça a maldição; a passiva do Bruxo passa só o tempo que faltava
+      const doConjunto = herdeiro.f?.(owner, e.id, loc);
+      const sobra = m.cursedUntil - now();
+      const o = doConjunto ?? (sobra > 20 ? herdaPraga(owner, e.id, loc, praga.pulos, (x) => getMarks(x).cursedUntil <= now()) : undefined);
+      if (o) definha(owner, o, doConjunto ? 160 : sobra, praga.golpe, praga.pulos + 1);
     }
     fx(dim, "fendas:burst", up(loc, 1), { color: COL.sombra, count: 14, speed: 5 });
     for (const o of enemiesNear(dim, loc, 3, owner)) if (alive(o)) dealDamage(o, 4, owner);
-    if (owner) getRT(owner).mp = Math.min(maxMp(getData(owner)), getRT(owner).mp + 5);
+    if (owner) morreuMaldito(owner);
   });
 }

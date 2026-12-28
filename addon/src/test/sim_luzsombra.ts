@@ -3,7 +3,7 @@
 import { CAJADO } from "../magia/varinhas_dados";
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import { semRequisito } from "../build/memory";
-import { ABILITIES, castSelected } from "../classes/abilities";
+import { ABILITIES, castSelected, custoMana } from "../classes/abilities";
 import { getRT, maxMp } from "../combat/state";
 import { launch } from "../combat/projectiles";
 import { getData } from "../core/data";
@@ -33,11 +33,12 @@ async function run() {
       d.abilSel = { ...(d.abilSel ?? {}), selo: id };
       r.mp = maxMp(d);
       r.cd.delete(id);
-      const antes = r.mp;
+      const antes = r.mp, preco = custoMana(p, ABILITIES.get(id)!);
       castSelected(p);
       await wait(noRitmo(conjuracaoDe(id).tempo, CAJADO.tempo) + extra);
       const gasto = antes - r.mp;
-      check(`${id}: cobra mana`, Math.abs(gasto - ABILITIES.get(id)!.mp!) < 6, `${gasto.toFixed(1)} de ${ABILITIES.get(id)!.mp}`);
+      check(`${id}: cobra mana`, gasto <= preco + 0.5 && gasto > preco * 0.75, // no fim da espera, parte da mana já voltou
+        `${gasto.toFixed(1)} de ${preco.toFixed(1)} (cheio ${ABILITIES.get(id)!.mp})`);
     };
     const limpa = async () => {
       desfazManto(p);

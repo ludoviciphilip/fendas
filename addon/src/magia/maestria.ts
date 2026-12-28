@@ -32,6 +32,11 @@ export const NIVEIS = {
   tempo: [1, 0.96, 0.93, 0.89, 0.85],
   recarga: [1, 0.875, 0.75, 0.625, 0.5],
 };
+/** cura e barreira (0.15.52): não começam enfraquecidas, senão o apoio não ajuda no começo */
+export const APOIO = new Set(["luz", "barreira_arcana", "juramento_luz", "bolha", "ultimo_canto"]);
+export const PODER_APOIO = [1, 1.05, 1.1, 1.15, 1.2];
+/** as primeiras magias de quem cura: recarga própria, curta desde o nível 1 (vezes a recarga de base, por nível) */
+export const RECARGA_APOIO: Record<string, number[]> = { luz: [0.8, 0.75, 0.7, 0.65, 0.6], bosque: [0.78, 0.73, 0.69, 0.64, 0.6] };
 /**
  * Recarga no nível 1, em vezes a recarga de base: magia de recarga curta (até `curta` ticks) dobra; as longas esperam
  * 40% mais (nunca menos que uma curta no limite); suprema, 20% mais.
@@ -113,7 +118,8 @@ export function nivelDe(d: PlayerData, id: string): number {
 }
 export function efeitoDe(id: string, n: number, via?: Via): Ajuste {
   const k = n - 1;
-  const a: Ajuste = { tempo: NIVEIS.tempo[k], mana: NIVEIS.mana[k], poder: temForca(id) ? NIVEIS.poder[k] : 1, recarga: recargaInicial(id) * NIVEIS.recarga[k] };
+  const a: Ajuste = { tempo: NIVEIS.tempo[k], mana: NIVEIS.mana[k], poder: temForca(id) ? (APOIO.has(id) ? PODER_APOIO : NIVEIS.poder)[k] : 1, recarga: recargaInicial(id) * NIVEIS.recarga[k] };
+  if (RECARGA_APOIO[id]) a.recarga = RECARGA_APOIO[id][k];
   if (RECARGA[id]) a.recarga = 1 - RECARGA[id] * k;
   if (id === VEU.id) {
     a.recarga = RECARGA_VEU[k];
