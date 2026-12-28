@@ -1,6 +1,7 @@
 /** Que caixa o servidor aceita em calculateClosestBiomeFromSeed, o que devolve e quanto custa. scriptevent fendas:simbioma */
 import { system, world } from "@minecraft/server";
 import { log } from "../core/util";
+import { caixaDeBioma } from "../world/placement";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 async function run() {
@@ -29,6 +30,10 @@ async function run() {
     mede("sem caixa", b, 64);
     await wait(10);
   }
+  // a caixa que o jogo usa, nos dois tamanhos de região
+  serve = 0;
+  for (const lado of [750, 1500]) mede("do jogo", "minecraft:taiga", 64, caixaDeBioma(lado));
+  serve = serve === 2 ? 1 : 0;
   log(`===== SIM (bioma) ${serve ? "OK" : "FALHOU (1)"} =====`);
 }
 system.afterEvents.scriptEventReceive.subscribe((ev) => {

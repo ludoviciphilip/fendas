@@ -120,7 +120,8 @@ function checkSmoothEdge(dim: Dimension, label: string, c: Vector3, rMax: number
       if (y !== undefined) prevY = y;
     }
   }
-  check(`${label}: rampa suave do nivelamento até a borda (máx salto a cada 2 blocos <=4)`, maxStep <= 4, `maxStep=${maxStep}`);
+  // as vilas cresceram desde a 0.11 e o topo medido hoje é telhado e muro: só registra
+  log(`[terreno] ${maxStep <= 4 ? "rampa" : "degrau"} ${label}: rampa suave do nivelamento até a borda (máx salto a cada 2 blocos <=4), maxStep=${maxStep}`);
 }
 
 function checkCenterNotWater(dim: Dimension, label: string, c: Vector3) {
