@@ -144,12 +144,13 @@ import { ARTEFATOS, makeArtefato } from "./magia/artefatos_dados";
 import { familiarDeTeste, paginaDeFamiliares, startFamiliares } from "./magia/familiares";
 import { zera as zeraProvacao } from "./races/provacoes"; // as provações das vilas; depois dos povos
 import { testeGanchos } from "./ui/teste"; // registra o /fendas:teste
-import { abreGrimorio } from "./ui/grimorio";
+import { abreGrimorio, grimorioGanchos } from "./ui/grimorio";
 import { usaPagina } from "./magia/grimorio";
 import { definePvp, podeFerir, pvpGanchos } from "./combat/pvp";
 import { startVassouras } from "./magia/vassouras";
 import { daVassouras } from "./magia/vassouras_dados";
-import { startFavores } from "./magia/favores";
+import { startFavores, textoDaLua } from "./magia/favores";
+grimorioGanchos.lua = textoDaLua;
 import { startLugaresPoder } from "./world/lugares_poder";
 
 // ---------------- registro (startup) ----------------

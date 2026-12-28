@@ -83,6 +83,7 @@ async function run() {
     const pistas = pistasPorDescobrir(p);
     const segredos = Object.values(FONTE).filter((f) => f.surpresa).map((f) => f.pista);
     check("há pistas e nenhuma é de surpresa", pistas.length > 0 && !pistas.some((x) => segredos.includes(x)), String(pistas.length));
+    const luaDoJogo = grimorioGanchos.lua;
     delete grimorioGanchos.lua;
     check("sem gancho não há lua", !monta(p, { parte: "indice" }).botoes.some((b) => b.vai.parte === "lua"));
     grimorioGanchos.lua = () => "Lua de teste.";
@@ -107,7 +108,7 @@ async function run() {
       const t = monta(p, { parte: "combos", folha: 1 }, { parte: "combos" });
       return t.botoes[t.foco]?.texto === "Virar a folha" || t.botoes[t.foco]?.texto === "Folha anterior";
     })());
-    delete grimorioGanchos.lua;
+    grimorioGanchos.lua = luaDoJogo;
 
     // o livro no ar
     await T.poe(T.eu, 0, 0);
