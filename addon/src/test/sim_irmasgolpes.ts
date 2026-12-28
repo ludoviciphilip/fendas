@@ -185,6 +185,15 @@ async function run(parte: "golpes" | "ordens") {
       await wait(90);
       check("vira a do brejo", hag.brejo);
       for (const c of [["hag", "patada", 3], ["hag", "pancada", 3], ["hag", "garrafas", 6], ["hag", "mergulho", 8]] as [Qual, string, number][]) await prova(c);
+      // cortada no meio do mergulho, ela não fica dentro do chão
+      L.marcados = [];
+      irmasTeste.usa(L, "hag", "mergulho", p);
+      await wait(18);
+      const fundo = irma(L, "hag").e.location.y;
+      irmasTeste.usa(L, "hag", "patada", p);
+      await wait(2);
+      check("mergulho cortado: ela volta à tona", fundo < L.chao - 0.8 && Math.abs(irma(L, "hag").e.location.y - L.chao) < 0.6, `${(fundo - L.chao).toFixed(1)} -> ${(irma(L, "hag").e.location.y - L.chao).toFixed(1)}`);
+      await wait(50);
       check("o dano declarado fica no degrau da Clériga", Math.max(...Object.values(DANO)) <= 14, String(Math.max(...Object.values(DANO))));
 
       // ---- luta solta: nunca três, e dois nunca caem juntos ----
@@ -240,6 +249,9 @@ async function run(parte: "golpes" | "ordens") {
       let junto = 999;
       for (const a of quedas) for (const b of quedas) if (a.q !== b.q && INVESTIDAS.includes(a.g)) junto = Math.min(junto, Math.abs(a.t - b.t));
       check("nada de outra irmã cai a menos de 2 s de uma investida", junto >= 40, `${junto} ticks`);
+      let dois = 999;
+      for (const a of quedas) for (const b of quedas) if (a.q !== b.q && GOLPES[a.g].grande && GOLPES[b.g].grande) dois = Math.min(dois, Math.abs(a.t - b.t));
+      check("dois golpes grandes de irmãs diferentes nunca caem em 2 s", dois >= 40, `${dois} ticks`);
       check("partículas com teto", teto.maior <= TETO.chamadas, String(teto.maior));
       irmasTeste.acaba(l2);
       system.clearRun(roda);

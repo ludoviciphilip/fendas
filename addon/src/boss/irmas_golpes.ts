@@ -80,7 +80,7 @@ export interface Cena {
   /** gente viva dentro da arena neste tick */
   gente: Player[];
   /** quando cada golpe cheio cai, para dois nunca caírem juntos */
-  marcados: { t: number; q: Qual; investida?: boolean }[];
+  marcados: { t: number; q: Qual; investida?: boolean; grande?: boolean }[];
   batido: Map<string, number>;
   /** onde um golpe marcado vai cair, até quando (quem está fora escapa) */
   zonas: Zona[];
@@ -277,6 +277,8 @@ export interface Golpe {
   efeito?: boolean;
   /** vai para cima: só a irmã que lidera, e nunca duas ao mesmo tempo */
   investida?: boolean;
+  /** golpe de 12 ou mais: outro grande, de outra irmã, não cai nos 2 s em volta */
+  grande?: boolean;
   peso: number;
   recarga?: number;
   faz: (C: Cena, I: Irma, alvo: Player) => void;
@@ -429,6 +431,7 @@ export const GOLPES: Record<string, Golpe> = {
   },
   /** a do brejo afunda na lama (as costas ficam de fora), corre até o alvo e emerge esmagando: saia do aro */
   mergulho: {
+    grande: true,
     impactos: [42],
     dura: 66,
     perto: 3.5,
@@ -577,7 +580,7 @@ export const GOLPES: Record<string, Golpe> = {
   },
   bracada: corte("golpe1", 18, 2.36, -0.1, DANO.bracada, "bracada", "block.wood.break", 0.5),
   /** o golpe atrasado: chama o brejo por muito tempo antes de descer */
-  torta: { ...corte("golpe2", 34, 3.3, 0.2, DANO.torta, "torta", "mob.witch.ambient", 0.6, 1.5, EST.magia), peso: 4 },
+  torta: { ...corte("golpe2", 34, 3.3, 0.2, DANO.torta, "torta", "mob.witch.ambient", 0.6, 1.5, EST.magia), peso: 4, grande: true },
   caldo: {
     impactos: [42],
     dura: 36,
@@ -592,8 +595,9 @@ export const GOLPES: Record<string, Golpe> = {
       arremesso(C, I, alvo, 14, 42, 2.2, DANO.caldo, "caldo", "caldo");
     },
   },
-  patada: corte("golpe1", 18, 2.4, 0, DANO.patada, "patada", "mob.ravager.ambient", 1.2),
+  patada: { ...corte("golpe1", 18, 2.4, 0, DANO.patada, "patada", "mob.ravager.ambient", 1.2), grande: true },
   pancada: {
+    grande: true,
     impactos: [24],
     dura: 62,
     longe: 5,
@@ -727,6 +731,7 @@ export const GOLPES: Record<string, Golpe> = {
   },
   /** fogo verde em cruz, e depois na diagonal: fique entre as linhas */
   fogo: {
+    grande: true,
     impactos: [36, 62],
     dura: 70,
     longe: 16,
@@ -807,6 +812,7 @@ export const GOLPES: Record<string, Golpe> = {
   },
   /** julgamento: a luz marca cada um e desce onde a marca ficou */
   julgamento: {
+    grande: true,
     impactos: [32],
     dura: 66,
     longe: 24,

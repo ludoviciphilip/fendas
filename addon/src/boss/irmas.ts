@@ -36,7 +36,7 @@ export const REGRAS = {
   /** distância mínima entre dois golpes cheios de irmãs diferentes: sozinho e em grupo */
   folgaSo: 30,
   folga: 16,
-  /** em volta do impacto de uma investida, nenhum golpe marcado de outra irmã por 2 s: a soma ali nunca cresce */
+  /** em volta de uma investida (e entre dois golpes grandes), nada marcado de outra irmã por 2 s */
   folgaInvestida: 44,
   vidaPorPessoa: 0.7,
   posturaPorPessoa: 0.5,
@@ -264,6 +264,8 @@ function premia(L: Luta) {
 // ------------------------------------------------------------------ quedas e formas
 const vivas = (L: Luta) => L.irmas.filter((i) => !i.caida);
 function corta(L: Luta, I: Irma) {
+  // cortada no meio do salto ou do mergulho: volta ao chão
+  if ((I.golpe === "salto" || I.golpe === "mergulho") && I.e.isValid) I.e.teleport(solo(L, I.e.location));
   I.vez++;
   I.golpe = undefined;
   I.ocupadaAte = 0;
@@ -463,7 +465,7 @@ function cabe(L: Luta, I: Irma, g: string): boolean {
   const G = GOLPES[g];
   // com a troca no meio de um golpe, três poderiam agir juntas
   if (L.irmas.filter((o) => o !== I && o.golpe).length >= 2) return false;
-  return G.impactos.every((o) => L.marcados.every((m) => m.q === I.q || Math.abs(m.t - (now() + o)) >= (G.investida || m.investida ? REGRAS.folgaInvestida : folga)));
+  return G.impactos.every((o) => L.marcados.every((m) => m.q === I.q || Math.abs(m.t - (now() + o)) >= (G.investida || m.investida || (G.grande && m.grande) ? REGRAS.folgaInvestida : folga)));
 }
 export const investindo = (L: Luta) => L.irmas.some((o) => !!o.golpe && !!GOLPES[o.golpe].investida);
 /** a líder vai para cima quando o alvo está ao alcance e nenhuma outra investida corre */
@@ -482,7 +484,7 @@ export function usa(L: Luta, I: Irma, g: string, alvo: Player) {
   I.ultimo = g;
   anota("usa:" + I.q + ":" + g);
   for (const o of G.impactos) {
-    L.marcados.push({ t: now() + o, q: I.q, investida: G.investida });
+    L.marcados.push({ t: now() + o, q: I.q, investida: G.investida, grande: G.grande });
     anota("impacto:" + I.q + ":" + g, now() + o);
   }
   if (G.recarga) I.recarga[g] = now() + G.recarga;
@@ -702,8 +704,6 @@ function passo(L: Luta) {
     // nunca fora da arena nem dentro do chão
     const o = I.e.location;
     if (!naArena(L, o, 0) || Math.abs(o.y - L.chao) > 3) I.e.teleport(clareia(L, o));
-    // mergulho cortado no meio: ela volta à tona
-    else if (I.golpe !== "mergulho" && o.y < solo(L, o).y - 0.5) I.e.teleport(solo(L, o));
     conduz(L, I);
     if (I.veuAte > t && t % 8 === 0) poe(I.e, "fendas:mote", up(I.e.location, 2.3), { color: PALIDO, count: 3, size: 0.18, life: 0.4, speed: 0.4 });
   }
