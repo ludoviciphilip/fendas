@@ -52,6 +52,7 @@ async function run() {
       const t0 = now();
       while (now() - t0 < ticks) {
         await durante?.(now() - t0);
+        antes = Math.max(antes, vida()); // a cura não esconde o golpe seguinte
         await wait(1);
         const v = vida();
         if (v < antes) {
@@ -124,7 +125,7 @@ async function run() {
       const solta = await mede(30 * S, () => {
         const q = s();
         if (q.fase === "preparo" && q.inicio !== inicio) (inicio = q.inicio), usados.push(q.quer!);
-        if (vida() < 10) cura();
+        if (living(p)) cura();
       });
       check(`${tipo}: usa todos na luta`, DO_GUARDA[tipo].every((g) => usados.includes(g)), usados.join(","));
       check(`${tipo}: não repete o golpe em seguida`, usados.every((g, i) => !i || g !== usados[i - 1]), usados.join(","));
@@ -211,10 +212,11 @@ async function run() {
           const dz = [8, 3, 5, 3][Math.floor(t / 100) % 4];
           vai(e.location.x - C.x, e.location.z - C.z + dz);
         }
-        if (vida() < 10) cura();
+        if (living(p)) cura();
       });
       check(`${tipo}: usa todos na luta`, DO_MAGO[tipo].every((g) => usados.has(g)), [...usados].join(","));
       check(`${tipo}: fere na luta solta`, solta.total >= 30, `${solta.total.toFixed(1)} em 120 s, ${vezes} conjurações`);
+      check(`${tipo}: o boneco chegou vivo ao fim`, living(p), vida().toFixed(1));
       tira(e);
       cura();
     }

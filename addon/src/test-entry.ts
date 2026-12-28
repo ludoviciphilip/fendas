@@ -132,3 +132,4 @@ import "./test/sim_grimorio";
 import "./test/sim_favores";
 import "./test/sim_lugarespoder";
 import "./test/sim_guardioes";
+import "./test/sim_bioma";
