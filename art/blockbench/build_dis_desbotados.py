@@ -1258,28 +1258,31 @@ def pranteadora_anims(m):
     rest = merge(rest, shards(rest), hang_(7 * math.sin(-1)),
                  flow(3 * math.sin(-1.2), -4 * math.sin(-1.2), 3 + 3 * math.sin(-1.6), -4 - 4 * math.sin(-1.6)), {"dust": P(0, .6 * math.sin(-1.4), 0)})
 
-    # windup: recolhe as mãos junto ao peito, sobe e arqueia; estilhaços giram alto
-    pull = arms((.75, -.35, .55), (-.05, .55, -.83), (-.75, -.35, .55), (.05, .55, -.83))
-    wind = merge({"root": P(0, 3.0, 0), "body": RP((13, 0, 0), (0, 0, 1.2)), "head": R(12)}, pull)
+    # windup: os dois braços sobem acima da cabeça, abertos em V (lê de frente, de onde o jogador olha), e o corpo arqueia
+    pull = arms((.82, .57, .05), (.22, .97, .02), (-.82, .57, .05), (-.22, .97, .02))
+    wind = merge({"root": P(0, 3.6, 0), "body": RP((15, 0, 0), (0, 0, 1.2)), "head": R(16)}, pull)
     start = merge(wind, shards(wind, 540, 2.6, 1.6, -1.0), hang_(-12), flow(8, -4, 14, 12),
                   {"dust": RP((0, 60, 0), (0, 2.2, 0)), "dust_head": P(.6, 1.6, .6)})
     early = merge({"root": P(0, -.6, 0), "body": R(-6), "head": R(-10)}, UP(-2))
     half = merge({"root": P(0, 2.0, 0), "body": RP((8, 0, 0), (0, 0, .6)), "head": R(8)},
-                 arms((.9, -.3, .1), (.2, .8, -.55), (-.9, -.3, .1), (-.2, .8, -.55)))
+                 arms((1, .05, -.1), (.55, .83, -.1), (-1, .05, -.1), (-.55, .83, -.1)))
     clip(m, "windup", 1.0, [
         (0, rest),
         (.2, merge(early, shards(early, 60, -.8, -.6), hang_(5), flow(-3, 3, 0, -3))),
         (.55, merge(half, shards(half, 250, 2.0, 2.2), hang_(-6), flow(5, -3, 9, 7), {"dust": RP((0, 30, 0), (0, 1.2, 0))})),
         (.85, start), (1.0, start)], ground=None, lag={"skirtF": .05, "skirtB": .06, "hairB": .07, "pend_tail": .07})
-    cast = arms((.42, -.28, -.86), (.02, .12, -1), (-.42, -.28, -.86), (-.02, .12, -1))
-    fwd = merge({"root": P(0, 1.2, 0), "body": RP((-18, 0, 0), (0, 0, -2.4)), "head": R(14)}, cast)
+    # golpe: os braços desabam para os lados e para baixo, o tronco se dobra por cima deles
+    cast = arms((.86, -.42, -.3), (.62, -.6, -.5), (-.86, -.42, -.3), (-.62, -.6, -.5))
+    fwd = merge({"root": P(0, -.8, 0), "body": RP((-30, 0, 0), (0, 0, -2.4)), "head": R(22)}, cast)
     end = merge(fwd, shards(fwd, 810, -4.0, -3.6, 11.0), hang_(30), flow(-6, -34, 12, -26),
                 {"dust": RP((0, 90, 0), (0, .6, 1.6)), "dust_head": P(.4, .6, 1.4)})
     clip(m, "attack", .3, [
         (0, start),
         (.1, merge(fwd, shards(fwd, 650, -1.0, 0, 3.0), hang_(18), flow(0, -20, 14, -12))),
-        (.2, merge(end, {"body": RP((-22, 0, 0), (0, 0, -3.0))})), (.3, end)], lag={"skirtB": .03, "hairB": .04})
-    back = merge({"root": P(0, .4, 0), "body": R(-4), "head": R(4)}, UP(-1))
+        (.2, merge(end, {"body": RP((-34, 0, 0), (0, 0, -3.0))})), (.3, end)], lag={"skirtB": .03, "hairB": .04})
+    # volta: exausta, os braços pendem (é a abertura para bater)
+    back = merge({"root": P(0, -.6, 0), "body": R(-12), "head": R(-8)},
+                 arms((.4, -.91, -.05), (.12, -.99, -.1), (-.4, -.91, -.05), (-.12, -.99, -.1)))
     clip(m, "recovery", .6, [
         (0, end),
         (.15, merge(end, shards(fwd, 860, -4.5, -3.0, 9.0), hang_(-18), flow(2, -12, 5, -6))),

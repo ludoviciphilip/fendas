@@ -9,10 +9,12 @@
 // Outros módulos (ex.: world/villages.ts) chamam registerStructureType() com um
 // gerador build() que constrói o que quiserem no centro escolhido; placement.ts só
 // cuida de ONDE e QUANDO gerar (grade, distância do spawn, bioma, nivelamento do chão).
-import { BlockVolume, Dimension, Vector3, system, world } from "@minecraft/server";
+import { BiomeTypes, BlockVolume, Dimension, Vector3, system, world } from "@minecraft/server";
 import { isOverworld, log, hashStr, rng, distXZ } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
 import { withArea, awaitJob } from "../realm/arquipelago";
+import { erroDeCarga, legivel, testeArea } from "../core/area";
+import { temConstrucao } from "../core/construcao";
 import { apoiado } from "./estruturas";
 
 export const DEFAULT_REGION_SIZE = 1500;
@@ -69,6 +71,8 @@ export interface StructureTypeDef {
   aguaMax?: number;
   /** motivo para não construir neste ponto, visto só na hora da obra natural */
   recusa?: (dim: Dimension, x: number, y: number, z: number) => string | undefined;
+  /** o comando de teste pode erguer fora do bioma (nunca a geração natural) */
+  testeForaDoBioma?: boolean;
   /** mede o terreno sempre com área própria: a obra é maior do que o que o jogador costuma ter carregado */
   sondaComArea?: boolean;
   /** onde o /fendas:irpara deixa o jogador */
@@ -82,6 +86,10 @@ export interface SiteRecord {
   status: "pending" | "generating" | "done" | "skipped";
   /** regra do terreno que valia na última tentativa */
   regra?: number;
+  /** versão da busca que fez a recusa (ver BUSCA) */
+  busca?: number;
+  /** ponto do bioma exigido, achado pela semente antes de carregar terreno */
+  alvo?: { x: number; z: number };
   cx: number;
   cz: number;
   center?: Vector3;
@@ -93,6 +101,15 @@ const TYPES = new Map<string, StructureTypeDef>();
 export function registerStructureType(def: StructureTypeDef) {
   TYPES.set(def.id, def);
 }
+/** só para os sims: tira o tipo de mentira e os registros dele depois do teste */
+export function esqueceTipoDeTeste(id: string) {
+  TYPES.delete(id);
+  const all = loadSites();
+  for (const k of Object.keys(all)) if (all[k].type === id) delete all[k];
+  saveSites(all);
+}
+/** só para os sims: finge a resposta da semente sobre onde fica um bioma */
+export const testeBusca: { biomas?: string[]; localizar?: (de: Vector3, bioma: string) => Vector3 | undefined } = {};
 
 function overworld(): Dimension {
   return world.getDimension("overworld");
@@ -165,6 +182,12 @@ const MAX_HEIGHT_SPREAD = 16;
 
 function wait(t: number): Promise<void> {
   return new Promise((r) => system.runTimeout(() => r(), t));
+}
+
+/** bioma na superfície (em y 64 fixo saíam biomas de caverna debaixo do pântano) */
+export function biomaDaSuperficie(dim: Dimension, x: number, z: number): string {
+  const top = dim.getTopmostBlock({ x, z });
+  return dim.getBiome({ x, y: Math.max(63, Math.min(top?.y ?? 63, 318)), z }).id;
 }
 
 /** chunks recém-carregados às vezes ainda não terminaram de gerar terreno e devolvem o
@@ -322,91 +345,264 @@ function* flatten(dim: Dimension, base: Vector3, r: number, desert = false): Gen
   }
 }
 
-async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.id, rec.rx, rec.rz)) {
+// ---------------- busca do lugar ----------------
+/** muda quando o modo de procurar muda: toda região recusada pelo modo antigo é examinada de novo */
+const BUSCA = 2;
+/** quantas vezes por sessão uma região pode falhar por carregamento, e o intervalo entre elas */
+const MAX_FALHAS = 3;
+const ESPERA_FALHA = 1200;
+/** espera de cada tentativa de carregar um terreno na busca (ticks) */
+const CARGA = 160;
+
+const falhas = new Map<string, { n: number; ate: number }>();
+/** pontos já recusados pelo terreno: a busca interrompida continua de onde parou */
+const vistos = new Map<string, Set<string>>();
+/** recusados só pela regra exigente de relevo: voltam com a folgada no fim */
+const reservas = new Map<string, { x: number; z: number }[]>();
+/** pontos que a busca de um jogador mede numa região antes de passar à próxima */
+const PONTOS_POR_VEZ = 6;
+export const podeTentar = (id: string) => {
+  const f = falhas.get(id);
+  return !f || (f.n < MAX_FALHAS && system.currentTick >= f.ate);
+};
+
+export interface Prazo {
+  /** tick e relógio em que a busca tem de parar */
+  tick: number;
+  ms: number;
+}
+export const prazoDe = (ticks: number): Prazo => ({ tick: system.currentTick + ticks, ms: Date.now() + ticks * 53 });
+const venceu = (p?: Prazo) => !!p && (system.currentTick >= p.tick || Date.now() >= p.ms);
+
+export type Motivo = "sem_bioma" | "sem_terreno" | "carga" | "tempo";
+/** um pedido do jogador faz a geração natural em curso largar a vez */
+let pedidoUrgente = 0;
+
+/** biomas do jogo que servem a um tipo (biomeSomente usa pedaços de nome) */
+function biomasDe(def: StructureTypeDef): string[] {
+  if (testeBusca.biomas) return testeBusca.biomas;
+  try {
+    return BiomeTypes.getAll()
+      .map((b) => b.id)
+      .filter((b) => biomaServe(def, b) && !def.biomeAvoid?.some((x) => b.includes(x)) && !/crimson|warped|the_end|hell|_caves|soulsand|basalt/.test(b))
+      .sort();
+  } catch {
+    return [];
+  }
+}
+/** a semente diz onde fica o bioma, sem carregar nada (API estável desde @minecraft/server 2.9.0) */
+export const sabeLocalizar = (def: StructureTypeDef) =>
+  !!def.biomeSomente && typeof (overworld() as Partial<Dimension>).calculateClosestBiomeFromSeed === "function" && biomasDe(def).length > 0;
+
+type Ponto = { x: number; z: number };
+/** o servidor recusa caixa com menos de 128 de altura ("Invalid bounding box y size", medido no simbioma) */
+export const caixaDeBioma = (lado: number): Vector3 => ({ x: lado, y: 256, z: lado });
+/** em volta do achado (que costuma ser a beirada do bioma) */
+const EM_VOLTA = [[0, 0], [32, 32], [-32, -32], [32, -32], [-32, 32], [80, 0], [-80, 0], [0, 80], [0, -80]] as const;
+
+/**
+ * Os pontos a examinar numa região, sempre na mesma ordem para a mesma semente. Com bioma exigido,
+ * parte de onde a semente diz que ele está; sem a API (ou se ela falhar), o sorteio antigo.
+ * Devolve `true` no fim quando o bioma não existe na região.
+ */
+async function* pontos(def: StructureTypeDef, rec: SiteRecord, id: string, tries: number, spread: number, prazo?: Prazo): AsyncGenerator<Ponto, boolean, void> {
+  if (sabeLocalizar(def)) {
+    const dim = overworld();
+    const size = def.regionSize ?? DEFAULT_REGION_SIZE;
+    const sp = worldSpawnXZ();
+    const x0 = rec.rx * size, z0 = rec.rz * size, m = Math.round(size * 0.05);
+    const dentro = (p: Ponto) => p.x >= x0 + m && p.x < x0 + size - m && p.z >= z0 + m && p.z < z0 + size - m && Math.hypot(p.x - sp.x, p.z - sp.z) >= (def.minDistFromSpawn ?? SPAWN_PROTECT_DIST);
+    const dados = new Set<string>();
+    const novo = (p: Ponto) => {
+      const k = `${Math.floor(p.x / 24)},${Math.floor(p.z / 24)}`;
+      if (!dentro(p) || dados.has(k)) return false;
+      dados.add(k);
+      return true;
+    };
+    let n = 0, achou = false, erros = 0;
+    if (rec.alvo && novo(rec.alvo)) {
+      achou = true;
+      n++;
+      yield rec.alvo;
+    }
+    // o meio da região (cobre tudo) e depois o meio de cada quarto, para achar outras manchas
+    const origens = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.75], [0.25, 0.75], [0.75, 0.25]];
+    const biomas = biomasDe(def);
+    for (let o = 0; o < origens.length && n < tries; o++) {
+      const de = { x: Math.floor(x0 + size * origens[o][0]), y: 64, z: Math.floor(z0 + size * origens[o][1]) };
+      const lado = o ? size / 2 : size;
+      const achados: Ponto[] = [];
+      for (const b of biomas) {
+        if (venceu(prazo)) return false;
+        try {
+          const h = testeBusca.localizar ? testeBusca.localizar(de, b) : dim.calculateClosestBiomeFromSeed(de, b, { boundingSize: caixaDeBioma(lado) });
+          if (h) achados.push({ x: Math.floor(h.x), z: Math.floor(h.z) });
+        } catch (e) {
+          if (!erros++) log("placement: busca de bioma falhou", b, String(e));
+        }
+        await wait(1); // a conta é cara: uma por tick
+      }
+      if (!o && erros >= biomas.length) break;
+      achados.sort((a, b) => Math.hypot(a.x - rec.cx, a.z - rec.cz) - Math.hypot(b.x - rec.cx, b.z - rec.cz));
+      for (const [dx, dz] of EM_VOLTA)
+        for (const h of achados) {
+          const p = { x: h.x + dx, z: h.z + dz };
+          if (n >= tries || !novo(p)) continue;
+          achou = true;
+          n++;
+          yield p;
+        }
+    }
+    if (erros < biomas.length) return !achou;
+  }
+  for (let i = 0; i < tries; i++) yield pontoDaTentativa(id, rec.cx, rec.cz, i, spread);
+  return false;
+}
+
+/** raio carregado para medir um ponto: tem de cobrir o que as recusas leem */
+const raioDeSonda = (def: StructureTypeDef) => Math.max((def.footprint ?? 24) + FLATTEN_RING + 3, 26);
+
+async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.id, rec.rx, rec.rz), prazo?: Prazo, porVez = Infinity): Promise<Motivo | "ok" | "adiada"> {
+  const urgencia = pedidoUrgente;
+  const parar = () => venceu(prazo) || (!prazo && pedidoUrgente !== urgencia);
   rec.status = "generating";
   rec.regra = def.regra;
   putSite(id, rec);
   const dim = overworld();
   const footprint = def.footprint ?? 24;
   const motivos: string[] = [];
+  let motivo: Motivo | "ok" | "adiada" = "sem_terreno";
   try {
     const sp = worldSpawnXZ();
     if (!rec.obra && Math.hypot(rec.cx - sp.x, rec.cz - sp.z) < (def.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) {
       rec.status = "skipped";
+      rec.busca = BUSCA;
       putSite(id, rec);
       log(`placement: ${id} -> skipped (perto do spawn)`);
-      return;
+      return motivo;
     }
     let placed = false;
-    const no = (m: string) => (motivos.push(m), undefined);
+    // erro de carregamento e jogador no caminho são passageiros: a região continua valendo
+    let cargas = 0, ocupado = 0, interrompida = false, adiada = false, sondados = 0;
     // vilas são raras (1 por região): procuram mais longe antes de desistir da região
     const tries = def.tentativas ?? (def.group === "vila" ? 14 : 6);
     const spread = def.espalha ?? (def.group === "vila" ? 200 : footprint * 2);
     const R = Math.max(footprint + 11, def.loadRadius ?? 0); // árvores e rochedos da borda passam do terreno nivelado
-    const areaId = "fendas_struct_" + id.replace(/[^a-z0-9]/gi, "_");
+    const sufixo = id.replace(/[^a-z0-9]/gi, "_");
     const obra = async (center: Vector3) => {
       const chao = { x: Math.floor(center.x), y: Math.round(center.y) - 1, z: Math.floor(center.z) };
-      await withArea(dim, areaId, { x: chao.x - R, y: chao.y - 10, z: chao.z - R }, { x: chao.x + R, y: chao.y + 24, z: chao.z + R }, async () => {
-        if (!dim.isChunkLoaded(center)) throw new Error("área de geração não carregou");
+      await withArea(dim, "fendas_struct_" + sufixo, { x: chao.x - R, y: chao.y - 10, z: chao.z - R }, { x: chao.x + R, y: chao.y + 24, z: chao.z + R }, async () => {
         if (def.semNivelar) {
           rec.obra = center;
           putSite(id, rec);
         } else await awaitJob(flatten(dim, chao, footprint, dim.getBiome(center).id.includes("desert")));
         await awaitJob(def.build(dim, center, id));
-      });
+      }, { exige: true, limite: CARGA });
+    };
+    /** mede um ponto; devolve o centro se construiu, ou o motivo da recusa */
+    const sonda = async (p: Ponto, i: number): Promise<Vector3 | string> => {
+      let got: Vector3 | string = "sem amostra de terreno";
+      const pr = raioDeSonda(def);
+      const de = { x: p.x - pr, y: 0, z: p.z - pr }, ate = { x: p.x + pr, y: 100, z: p.z + pr };
+      const mede = async () => {
+        const r = await avaliaPonto(def, dim, p.x, p.z, i, tries);
+        if (typeof r === "string") return void (got = r);
+        const center = { x: p.x + 0.5, y: r + 1, z: p.z + 0.5 };
+        await obra(center);
+        got = center;
+      };
+      // o que o jogador já carregou se mede na hora: pedir a área de novo dobrava o tempo de uma vila nascer
+      if (!def.sondaComArea && !testeArea.falha && !testeArea.atraso && legivel(dim, de, ate)) await mede();
+      else await withArea(dim, "fendas_probe_" + sufixo, de, ate, mede, { exige: true, limite: CARGA });
+      return got;
     };
     if (rec.obra) {
       await obra(rec.obra);
       rec.center = rec.obra;
       placed = true;
     }
-    for (let i = 0; i < tries && !placed; i++) {
-      if (i >= 5 && motivos.length >= 5 && motivos.every((m) => m.includes("ocean"))) break; // região é mar aberto
-      const { x: ox, z: oz } = pontoDaTentativa(id, rec.cx, rec.cz, i, spread);
-      // v0.11.8: o sítio pode estar fora dos chunks carregados pelo jogador (gatilho maior) —
-      // carrega uma área temporária só pra sondar o terreno.
-      const probe = async (): Promise<Vector3 | undefined> => {
-        const r = await avaliaPonto(def, dim, ox, oz, i, tries);
-        if (typeof r === "string") return no(r);
-        const groundY = r;
-        const center = { x: ox + 0.5, y: groundY + 1, z: oz + 0.5 };
-        await obra(center);
-
-        return center;
-      };
-      let got: Vector3 | undefined;
-      try {
-      // bioma exigido: espia com uma área mínima antes de carregar o terreno inteiro
-      if (def.biomeSomente) {
-        let b = "";
-        await withArea(dim, "fendas_bioma_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - 4, y: 60, z: oz - 4 }, { x: ox + 4, y: 70, z: oz + 4 }, async () => {
-          b = dim.getBiome({ x: ox, y: 64, z: oz }).id;
-        });
-        if (!biomaServe(def, b)) {
-          no("fora dos biomas " + b);
+    let semBioma = false;
+    if (!placed) {
+      const ja = vistos.get(id) ?? new Set<string>();
+      vistos.set(id, ja);
+      const fonte = pontos(def, rec, id, tries, spread, prazo);
+      const reserva = reservas.get(id) ?? [];
+      reservas.set(id, reserva);
+      let fim = false;
+      for (let i = 0; !placed; i++) {
+        if (parar()) {
+          interrompida = true;
+          break;
+        }
+        if (!def.biomeSomente && i >= 5 && motivos.length >= 5 && motivos.every((m) => m.includes("ocean"))) break; // região é mar aberto
+        let p: Ponto | undefined;
+        if (!fim) {
+          const q = await fonte.next();
+          if (q.done) (fim = true), (semBioma = q.value);
+          else p = q.value;
+        }
+        const folga = !p;
+        p ??= reserva.shift();
+        if (!p) break;
+        const k = `${p.x},${p.z}`;
+        if (!folga && ja.has(k)) continue;
+        if (sondados++ >= porVez) {
+          if (folga) reserva.unshift(p);
+          adiada = true;
+          break;
+        }
+        const n = folga ? Math.max(i, tries - 1) : i;
+        let r: Vector3 | string | undefined;
+        for (let v = 0; v < 2 && r === undefined; v++) {
+          try {
+            r = await sonda(p, n);
+          } catch (e) {
+            if (!erroDeCarga(e)) r = String(e).slice(0, 60);
+            else if (v || rec.obra || parar()) break;
+          }
+        }
+        if (r === undefined || r === "sem topo" || r === "sem amostra de terreno") {
+          cargas++;
+          if (rec.obra) break; // a obra já começou ali: retoma no mesmo lugar, nunca em outro
           continue;
         }
+        if (typeof r !== "string") {
+          rec.center = r;
+          placed = true;
+          break;
+        }
+        motivos.push(r);
+        if (r === "jogador no terreno") ocupado++;
+        else {
+          if (!folga && n < tries / 2 && (r.startsWith("desnível") || r.startsWith("bioma não preferido"))) reserva.push(p);
+          ja.add(k);
+        }
       }
-      // terreno grande não cabe no que o jogador carregou: sonda sempre com área própria
-      if (!def.sondaComArea && footprint <= 40 && dim.isChunkLoaded({ x: ox, y: 64, z: oz })) got = await probe();
-      else {
-        const pr = footprint + 8;
-        await withArea(dim, "fendas_probe_" + id.replace(/[^a-z0-9]/gi, "_"), { x: ox - pr, y: 0, z: oz - pr }, { x: ox + pr, y: 100, z: oz + pr }, async () => {
-          got = await probe();
-        });
-      }
-      } catch (e) {
-        no(String(e).slice(0, 60)); // chunk que não carregou a tempo: tenta outro ponto em vez de perder a região
-      }
-      if (!got) continue;
-      const center = got;
-      rec.center = center;
-      placed = true;
+      await fonte.return(false);
     }
-    rec.status = placed ? "done" : "skipped";
+    if (placed) (rec.status = "done"), (motivo = "ok");
+    else if (interrompida || cargas || ocupado || adiada) {
+      rec.status = "pending";
+      motivo = interrompida ? "tempo" : cargas || ocupado ? "carga" : "adiada";
+    } else {
+      rec.status = "skipped";
+      motivo = semBioma ? "sem_bioma" : "sem_terreno";
+      if (semBioma) motivos.push("o bioma não existe nesta região");
+    }
+    if (cargas) motivos.push(`${cargas} ponto(s) sem carregar`);
   } catch (e) {
     log("placement: falha ao gerar", id, String(e));
-    rec.status = "skipped";
+    rec.status = erroDeCarga(e) ? "pending" : "skipped";
+    motivo = erroDeCarga(e) ? "carga" : "sem_terreno";
+  }
+  if (rec.status === "skipped") rec.busca = BUSCA;
+  if (motivo === "carga") {
+    const f = falhas.get(id);
+    falhas.set(id, { n: (f?.n ?? 0) + 1, ate: system.currentTick + ESPERA_FALHA });
+  } else if (rec.status !== "pending") {
+    falhas.delete(id);
+    vistos.delete(id);
+    reservas.delete(id);
   }
   putSite(id, rec);
   if (rec.status === "done" && rec.center) {
@@ -416,14 +612,32 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
       log("placement: onDone falhou", id, String(e));
     }
   }
-  log(`placement: ${id} -> ${rec.status}${motivos.length && rec.status === "skipped" ? " [" + [...new Set(motivos)].join("; ") + "]" : ""}${rec.center ? ` @ ${Math.round(rec.center.x)},${Math.round(rec.center.y)},${Math.round(rec.center.z)}` : ""}`);
+  log(`placement: ${id} -> ${rec.status}${motivos.length && rec.status !== "done" ? " [" + [...new Set(motivos)].join("; ") + "]" : ""}${rec.center ? ` @ ${Math.round(rec.center.x)},${Math.round(rec.center.y)},${Math.round(rec.center.z)}` : ""}`);
+  return motivo;
 }
 
-/** recusada por uma regra de terreno antiga: volta a valer */
+/** recusada por uma regra ou por um modo de procurar antigos: volta a valer. Obra começada nunca se refaz. */
 function reabre(def: StructureTypeDef, rec: SiteRecord): boolean {
-  if (def.group || rec.status !== "skipped" || rec.regra === def.regra) return false;
+  if (rec.status !== "skipped" || rec.obra || (rec.regra === def.regra && rec.busca === BUSCA)) return false;
+  // no grupo (vilas), só o povo dono da região: os outros ficaram de fora por sorteio, não por terreno
+  if (def.group && groupOwner(def.group, rec.rx, rec.rz) !== def.id) return false;
   rec.status = "pending";
   return true;
+}
+
+let mirando = false;
+/** jogador na região: a semente já diz onde está o bioma, e é perto dali que a obra nasce */
+async function mira(def: StructureTypeDef, rec: SiteRecord) {
+  const id = key(def.id, rec.rx, rec.rz);
+  const fonte = pontos(def, { ...rec, alvo: undefined }, id, 1, 0);
+  const q = await fonte.next();
+  await fonte.return(false);
+  const atual = loadSites()[id];
+  if (!atual || atual.status !== "pending") return;
+  if (!q.done) atual.alvo = q.value;
+  else if (q.value) Object.assign(atual, { status: "skipped", regra: def.regra, busca: BUSCA });
+  else return;
+  putSite(id, atual);
 }
 
 const generatingNow = new Set<string>();
@@ -453,8 +667,16 @@ function tick() {
             dirty = true;
           }
           if (reabre(def, rec)) dirty = true;
-          if (rec.status !== "pending") continue;
-          if (distXZ(loc, { x: rec.obra?.x ?? rec.cx, y: 0, z: rec.obra?.z ?? rec.cz }) > trig) continue;
+          if (rec.status !== "pending" || !podeTentar(id)) continue;
+          if (def.biomeSomente && !rec.alvo && !rec.obra && !mirando && distXZ(loc, { x: rec.cx, y: 0, z: rec.cz }) <= Math.max(trig, size * 0.6) && sabeLocalizar(def)) {
+            mirando = true;
+            void mira(def, rec)
+              .catch((e) => log("placement: mira falhou", id, String(e)))
+              .finally(() => (mirando = false));
+            continue;
+          }
+          const em = rec.obra ?? rec.alvo ?? { x: rec.cx, z: rec.cz };
+          if (distXZ(loc, { x: em.x, y: 0, z: em.z }) > trig) continue;
           if (def.group) {
             const owner = groupOwner(def.group, rx, rz);
             if (owner && owner !== def.id) {
@@ -466,7 +688,7 @@ function tick() {
             if (!owner) {
               let biome = "";
               try {
-                if (dim.isChunkLoaded({ x: rec.cx, y: 64, z: rec.cz })) biome = dim.getBiome({ x: rec.cx, y: 64, z: rec.cz }).id;
+                if (dim.isChunkLoaded({ x: rec.cx, y: 64, z: rec.cz })) biome = biomaDaSuperficie(dim, rec.cx, rec.cz);
               } catch {}
               if (!biome) {
                 // v0.11.8: candidato fora dos chunks carregados — espia o bioma com uma área temporária
@@ -475,15 +697,12 @@ function tick() {
                   generatingNow.add(gk);
                   const c = { x: rec.cx, z: rec.cz };
                   void withArea(dim, "fendas_peek_" + `${def.group}_${rx}_${rz}`.replace(/[^a-z0-9_]/gi, "_"), { x: c.x - 4, y: 60, z: c.z - 4 }, { x: c.x + 4, y: 70, z: c.z + 4 }, async () => {
-                    let b = "";
-                    try {
-                      b = dim.getBiome({ x: c.x, y: 64, z: c.z }).id;
-                    } catch {}
+                    const b = biomaDaSuperficie(dim, c.x, c.z); // sem carregar, não sorteia povo nenhum
                     const siblings = [...TYPES.values()].filter((d) => d.group === def.group);
                     const matches = b ? siblings.filter((d) => d.biomePrefer?.some((x) => b.includes(x))) : [];
                     const pool = matches.length ? matches : siblings;
                     if (!groupOwner(def.group!, rx, rz)) setGroupOwner(def.group!, rx, rz, rng(hashStr(`${getSalt()}:groupowner:${def.group}:${rx},${rz}`)).pick(pool).id);
-                  })
+                  }, { exige: true })
                     .catch(() => {})
                     .finally(() => generatingNow.delete(gk));
                 }
@@ -518,52 +737,170 @@ function tick() {
   if (dirty) saveSites(sites);
 }
 
+export interface Busca {
+  center?: Vector3;
+  motivo: "ok" | Motivo | "ocupado";
+  /** regiões examinadas até o fim e, dessas, quantas não tinham o bioma */
+  regioes: number;
+  semBioma: number;
+  /** alcance aproximado do que foi examinado, em blocos */
+  alcance: number;
+}
+/** um pedido de jogador não passa disto (ticks: 70 s) */
+export const LIMITE_BUSCA = 1400;
+
 /** v0.11.10 (/fendas:irpara): acha o sítio mais próximo do tipo; se nenhum foi construído ainda, constrói o
  *  candidato NATURAL mais próximo (mesma grade), pra não nascer outra estrutura por cima depois. */
-export async function ensureNearest(typeId: string, loc: { x: number; z: number }): Promise<Vector3 | undefined> {
+export async function procuraSitio(typeId: string, loc: { x: number; z: number }, prazo: Prazo = prazoDe(LIMITE_BUSCA), andamento?: (regioes: number) => void): Promise<Busca> {
+  const res: Busca = { motivo: "sem_terreno", regioes: 0, semBioma: 0, alcance: 0 };
   const def = TYPES.get(typeId);
-  if (!def) return undefined;
+  if (!def) return res;
   const size = def.regionSize ?? DEFAULT_REGION_SIZE;
   const sp = worldSpawnXZ();
   const sibs = def.group ? [...TYPES.values()].filter((d) => d.group === def.group) : [def];
   const prx = regionOf(loc.x, size);
   const prz = regionOf(loc.z, size);
   const list: { rec: SiteRecord; d: number }[] = [];
+  const feitos: { center: Vector3; d: number }[] = [];
   const sites = loadSites();
+  // os construídos, inclusive os de teste, que não ocupam a vaga da região
+  for (const [id, r] of Object.entries(sites))
+    if (r.type === typeId && r.status === "done" && r.center && !id.includes(":force:")) feitos.push({ center: r.center, d: Math.hypot(r.center.x - loc.x, r.center.z - loc.z) });
+  feitos.sort((a, b) => a.d - b.d);
+  if (feitos.length) return { ...res, center: feitos[0].center, motivo: "ok" };
   for (let rx = prx - 3; rx <= prx + 3; rx++) {
     for (let rz = prz - 3; rz <= prz + 3; rz++) {
       const rec = sites[key(typeId, rx, rz)] ?? candidateFor(typeId, rx, rz, size, def.group);
       reabre(def, rec);
-      const at = rec.center ?? { x: rec.cx, z: rec.cz };
-      const d = Math.hypot(at.x - loc.x, at.z - loc.z);
-      if (rec.status === "done") list.push({ rec, d });
-      else if (rec.status === "pending") {
-        const owner = def.group ? groupOwner(def.group, rx, rz) : typeId;
-        if (owner && owner !== typeId) continue;
-        if (Math.hypot(rec.cx - sp.x, rec.cz - sp.z) < (def.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) continue;
-        list.push({ rec, d });
-      }
+      if (rec.status !== "pending") continue;
+      const owner = def.group ? groupOwner(def.group, rx, rz) : typeId;
+      if (owner && owner !== typeId) continue;
+      if (Math.hypot(rec.cx - sp.x, rec.cz - sp.z) < (def.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) continue;
+      list.push({ rec, d: Math.hypot(rec.cx - loc.x, rec.cz - loc.z) });
     }
   }
   list.sort((a, b) => a.d - b.d);
-  const done = list.find((l) => l.rec.status === "done" && l.rec.center);
-  if (done) return done.rec.center;
-  for (const { rec } of list.slice(0, def.biomeSomente ? 16 : 5)) {
-    for (let i = 0; building && i < 60; i++) await wait(20);
-    if (building) return undefined;
+  // sem a semente para dizer onde há bioma, cada região é cara: só as mais próximas
+  const fila = list.slice(0, sabeLocalizar(def) ? list.length : def.biomeSomente ? 16 : 5);
+  pedidoUrgente++;
+  let carga = false;
+  const vistas = new Set<string>();
+  // região com muito terreno ruim volta para o fim da fila, para não gastar o prazo sozinha
+  for (let n = 0; n < fila.length; n++) {
+    const { rec, d } = fila[n];
+    for (let i = 0; building && !venceu(prazo); i++) await wait(10);
+    if (venceu(prazo)) return { ...res, motivo: building ? "ocupado" : "tempo", regioes: vistas.size };
     building = key(typeId, rec.rx, rec.rz);
+    vistas.add(building);
+    andamento?.(vistas.size);
+    let m: Motivo | "ok" | "adiada";
     try {
       if (def.group) {
         setGroupOwner(def.group, rec.rx, rec.rz, typeId);
         for (const o of sibs) if (o.id !== typeId) putSite(key(o.id, rec.rx, rec.rz), { ...rec, type: o.id, status: "skipped" });
       }
-      await tryGenerate(def, rec);
+      // a geração natural pode ter chegado antes enquanto esperávamos a vez
+      const atual = loadSites()[building];
+      if (atual?.status === "done" && atual.center) return { ...res, center: atual.center, motivo: "ok" };
+      m = await tryGenerate(def, rec, building, prazo, PONTOS_POR_VEZ);
     } finally {
       building = undefined;
     }
-    if (rec.center) return rec.center;
+    if (rec.center) return { ...res, center: rec.center, motivo: "ok" };
+    res.alcance = Math.max(res.alcance, Math.round(d));
+    if (m === "tempo") return { ...res, motivo: "tempo", regioes: vistas.size };
+    if (m === "adiada") {
+      fila.push({ rec, d });
+      continue;
+    }
+    res.regioes++;
+    if (m === "sem_bioma") res.semBioma++;
+    if (m === "carga") carga = true;
   }
-  return undefined;
+  res.motivo = carga ? "carga" : res.regioes && res.semBioma === res.regioes ? "sem_bioma" : "sem_terreno";
+  return res;
+}
+export async function ensureNearest(typeId: string, loc: { x: number; z: number }, prazo?: Prazo): Promise<Vector3 | undefined> {
+  return (await procuraSitio(typeId, loc, prazo)).center;
+}
+
+export const podeForcar = (typeId: string) => !!TYPES.get(typeId)?.testeForaDoBioma;
+
+/** SÓ para teste (/fendas:irpara <tipo> forcar e /fendas:teste): ergue no terreno próximo que passa nas
+ *  regras de água, relevo e construção, em qualquer bioma seco ou pântano. A geração natural não usa isto. */
+export async function constroiParaTeste(typeId: string, loc: { x: number; z: number }, prazo: Prazo = prazoDe(LIMITE_BUSCA)): Promise<Vector3 | undefined> {
+  const real = TYPES.get(typeId);
+  if (!real || !podeForcar(typeId)) return undefined;
+  const def: StructureTypeDef = { ...real, biomeSomente: undefined, biomePrefer: undefined };
+  const dim = overworld();
+  const tries = def.tentativas ?? 14;
+  const pr = raioDeSonda(def);
+  pedidoUrgente++;
+  while (building && !venceu(prazo)) await wait(10);
+  if (building) return undefined;
+  building = typeId + ":teste";
+  try {
+    // primeiro a regra de relevo do tipo; se nada servir, o dobro da folga
+    for (const folga of [1, 2]) {
+      const d: StructureTypeDef = { ...def, mioloMax: def.mioloMax && [def.mioloMax[0] * folga, def.mioloMax[1] * folga], altoMax: def.altoMax && def.altoMax * folga };
+      for (let raio = 150; raio <= 900; raio += 150) {
+        for (let a = 0; a < 8; a++) {
+          if (venceu(prazo) && folga > 1) return undefined;
+          if (venceu({ tick: prazo.tick - LIMITE_BUSCA / 3, ms: Infinity }) && folga === 1) break;
+          const x = Math.floor(loc.x + Math.cos((a * Math.PI) / 4) * raio);
+          const z = Math.floor(loc.z + Math.sin((a * Math.PI) / 4) * raio);
+          let center: Vector3 | undefined;
+          const id = `${typeId}:teste:${x},${z}`;
+          try {
+            await withArea(dim, "fendas_probe_teste", { x: x - pr, y: 0, z: z - pr }, { x: x + pr, y: 100, z: z + pr }, async () => {
+              const r = await avaliaPonto(d, dim, x, z, tries - 1, tries);
+              if (typeof r === "string") return;
+              const c = { x: x + 0.5, y: r + 1, z: z + 0.5 };
+              await awaitJob(d.build(dim, c, id));
+              center = c;
+            }, { exige: true, limite: CARGA });
+          } catch (e) {
+            log("teste: ponto não serviu", id, String(e));
+          }
+          if (!center) continue;
+          putSite(id, { type: typeId, rx: 0, rz: 0, status: "done", cx: x, cz: z, center });
+          try {
+            def.onDone?.(center, id);
+          } catch (e) {
+            log("placement: onDone falhou", id, String(e));
+          }
+          log(`placement: ${id} -> done (teste, fora do bioma) @ ${x},${Math.round(center.y)},${z}`);
+          return center;
+        }
+      }
+    }
+    return undefined;
+  } finally {
+    building = undefined;
+  }
+}
+
+/** só para os sims: examina uma região como a geração natural faria; `antigo` grava antes uma recusa de versão anterior */
+export async function testaRegiao(typeId: string, rx: number, rz: number): Promise<SiteRecord | undefined> {
+  const def = TYPES.get(typeId);
+  if (!def) return undefined;
+  const id = key(typeId, rx, rz);
+  const rec = loadSites()[id] ?? candidateFor(typeId, rx, rz, def.regionSize ?? DEFAULT_REGION_SIZE, def.group);
+  reabre(def, rec);
+  if (rec.status !== "pending") return rec;
+  while (building) await wait(10);
+  building = id;
+  try {
+    await tryGenerate(def, rec, id);
+  } finally {
+    building = undefined;
+  }
+  return loadSites()[id];
+}
+/** só para os sims: uma recusa gravada pela versão anterior (sem a marca da busca) */
+export function testaRecusaAntiga(typeId: string, rx: number, rz: number) {
+  const def = TYPES.get(typeId)!;
+  putSite(key(typeId, rx, rz), { ...candidateFor(typeId, rx, rz, def.regionSize ?? DEFAULT_REGION_SIZE, def.group), status: "skipped", regra: def.regra });
 }
 
 export function structureGroup(typeId: string): string | undefined {
@@ -626,10 +963,8 @@ export async function avaliaPonto(def: StructureTypeDef, dim: Dimension, ox: num
   const footprint = def.footprint ?? 24;
   const top = await stableTopmost(dim, ox, oz);
   if (!top) return "sem topo";
-  let biome = "";
-  try {
-    biome = dim.getBiome({ x: ox, y: top.y, z: oz }).id;
-  } catch {}
+  // na superfície; se não der para ler, o erro sobe: não carregar nunca é recusa de terreno
+  const biome = dim.getBiome({ x: ox, y: Math.max(63, Math.min(top.y, 318)), z: oz }).id;
   if (BAD_BIOME.some((b) => biome.includes(b) && !def.aceitaBiomas?.includes(b))) return "bioma " + biome;
   if (def.biomeAvoid?.some((b) => biome.includes(b))) return "bioma evitado " + biome;
   if (def.biomeSomente && !def.biomeSomente.some((b) => biome.includes(b))) return "fora dos biomas " + biome;
@@ -649,6 +984,8 @@ export async function avaliaPonto(def: StructureTypeDef, dim: Dimension, ox: num
   if (def.semNivelar && world.getAllPlayers().some((p) => isOverworld(p.dimension) && distXZ(p.location, { x: ox, y: 0, z: oz }) < footprint + 8)) return "jogador no terreno";
   const groundY = def.base?.(dim, ox, oz, terrain.medianY) ?? terrain.medianY;
   if (groundY + (def.altura ?? 40) > 318) return `alto demais ${groundY}`;
+  // quem aplaina nunca passa por cima do que alguém ergueu
+  if (!def.recusa && temConstrucao(dim, ox, groundY, oz, footprint + (def.semNivelar ? 0 : FLATTEN_RING))) return "há construção no terreno";
   return def.recusa?.(dim, ox, groundY, oz) || groundY;
 }
 
@@ -784,8 +1121,8 @@ export function nearbySites(loc: Vector3, opts: { group?: string; type?: string;
       if (Math.hypot(cand.cx - sp.x, cand.cz - sp.z) < (d0.minDistFromSpawn ?? SPAWN_PROTECT_DIST)) continue;
       let type: string | undefined = d0.group ? groupOwner(d0.group, rx, rz) : d0.id;
       let status = "pending";
-      let cx = cand.cx;
-      let cz = cand.cz;
+      let cx = sites[key(type ?? d0.id, rx, rz)]?.alvo?.x ?? cand.cx;
+      let cz = sites[key(type ?? d0.id, rx, rz)]?.alvo?.z ?? cand.cz;
       for (const d of defs) {
         const r = sites[key(d.id, rx, rz)];
         if (r?.status === "done") {

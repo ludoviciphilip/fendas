@@ -27,12 +27,14 @@ export async function runSimNatural() {
     await wait(80);
     check("candidatos registrados só de estar no mundo", structureSites().some((s) => Math.abs(s.cx - bx) < 4000), `${structureSites().length} registros`);
     const targets = nearbySites({ x: bx, y: 0, z: bz }, { group: "vila", regions: 1 }).filter((t) => t.status === "pending").slice(0, 3);
-    let ok = 0;
+    /** a região foi examinada e o terreno não serve: não é falha da geração */
+    const recusada = (t: { cx: number; cz: number }) => !nearbySites({ x: t.cx, y: 0, z: t.cz }, { group: "vila", regions: 1 }).some((s) => Math.hypot(s.cx - t.cx, s.cz - t.cz) < 420);
+    let ok = 0, recusadas = 0;
     for (const t of targets) {
       const n0 = allVillages().length;
       const t0 = system.currentTick;
       p.teleport({ x: t.cx - 240, y: 180, z: t.cz }, { dimension: ow }); // chega perto, sem passar por cima
-      while (system.currentTick - t0 < 2400 && allVillages().length === n0) await wait(20);
+      while (system.currentTick - t0 < 2400 && allVillages().length === n0 && !recusada(t)) await wait(20);
       const v = allVillages()[n0];
       if (v) {
         ok++;
@@ -61,9 +63,10 @@ export async function runSimNatural() {
         check(`vila ${v.raceId}: ninguém no telhado`, roof.length === 0, roof.map((q) => q.role + "@" + Math.round(q.pos.y - v.center.y)).join(","));
         log("[simnatural] postos", v.posts.map((q) => `${q.role}@${Math.round(q.pos.y - v.center.y)} carregado=${ow.isChunkLoaded(q.pos)}`).join(" "), "| jogador", Math.round(p.location.x), Math.round(p.location.y), Math.round(p.location.z), "| npcs perto", ow.getEntities({ type: "fendas:npc", location: v.center, maxDistance: 60 }).length);
         check(`vila ${v.raceId} nasceu ao chegar a 240 blocos`, npcs.length > 0, `${Math.round((system.currentTick - t0) / 20)} s, ${npcs.length} NPCs, dist. do ponto ${Math.round(Math.hypot(v.center.x - t.cx, v.center.z - t.cz))}`);
-      } else log("[simnatural] sem vila em", t.cx, t.cz, "bioma", (() => { try { return ow.getBiome({ x: t.cx - 240, y: 64, z: t.cz }).id; } catch { return "?"; } })());
+      } else if (recusada(t)) recusadas++, log("[simnatural] terreno recusado (mar, por exemplo) em", t.cx, t.cz);
+      else log("[simnatural] sem vila em", t.cx, t.cz, "bioma", (() => { try { return ow.getBiome({ x: t.cx - 240, y: 64, z: t.cz }).id; } catch { return "?"; } })());
     }
-    check("ao menos 2 de 3 regiões geram vila", ok >= Math.min(2, targets.length), `${ok}/${targets.length}`);
+    check("ao menos 2 de 3 regiões geram vila", ok >= Math.min(2, targets.length - recusadas), `${ok}/${targets.length}, ${recusadas} recusada(s) pelo terreno`);
     const c0 = { ...p.location };
     await irParaLocal(p, "vila_shadar");
     await wait(20);

@@ -10,12 +10,15 @@ import { getMarks, hurtHooks } from "../combat/combat";
 import { cancelaTiros, launch } from "../combat/projectiles";
 import { getData, worldGet, worldSet } from "../core/data";
 import { COL, RGBA, dealDamage, distXZ, fx, isOverworld, living, log, msg, now, playersNear, rand, sound, vidaNoGolpe } from "../core/util";
+import { apaga, vfx } from "../core/vfx";
+import { avisoNoChao, bola, clarao, estouro } from "../magia/feiticos";
 import { MANTO, freios } from "../magia/freios";
 import { juntaSinal } from "../magia/sinais";
 import { conquista, temConquista } from "../quests/concede";
 import { couracaDe } from "../realm/faixas";
 import { rewardItems, spawnMob } from "../realm/mobs";
 import { nearAnyVillage, nearWorldSpawn, pickSpawnSpot } from "./enemies";
+import { TAG_GUARDA } from "./guardioes";
 import { structureSites } from "./placement";
 import { allVillages } from "./villages";
 
@@ -229,6 +232,12 @@ function aro(dim: Dimension, c: Vector3, r: number, cor: RGBA, n = 10) {
     fx(dim, "fendas:mote", { x: c.x + Math.cos(a) * r, y: c.y + 0.15, z: c.z + Math.sin(a) * r }, { color: cor, count: 1, speed: 0.2, size: 0.11 });
   }
 }
+/** aro no chão com o raio real, que sai sozinho quando o golpe cai */
+function marca(dim: Dimension, pos: Vector3, el: "fogo" | "gelo", raio: number, ticks: number) {
+  const a = avisoNoChao(dim, pos, el, raio);
+  system.runTimeout(() => apaga(a), ticks);
+}
+const EL: Record<Mago, "fogo" | "gelo"> = { mago_brasa: "fogo", mago_geada: "gelo" };
 function apagaSinal(s: Estado) {
   try {
     s.sinal?.remove();
@@ -258,13 +267,13 @@ export function conjura(e: Entity, golpe: Golpe, alvo: Entity): void {
   s.atingidos = new Set();
   s.fase = d.conjura ? "conjura" : "area";
   s.ate = now() + (d.conjura || 24);
-  s.recargas[golpe] = now() + d.recarga;
+  s.recargas[golpe] = now() + d.recarga * (e.hasTag(TAG_GUARDA) ? 0.6 : 1);
   vira(e, s.dir);
   apagaSinal(s);
   s.sinal = juntaSinal(e.dimension, d.conjura ? mao(e, s.dir) : ponta(e, s.dir, PONTA_AREA[tipo]), s.dir, tipo === "mago_brasa" ? "fogo" : "gelo");
   poe(e, d.conjura ? EST.conjura : EST.area);
   sound(e.dimension, tipo === "mago_brasa" ? "mob.blaze.breathe" : "mob.evocation_illager.prepare_attack", e.location, 1, golpe === "bola" || golpe === "muro" ? 0.7 : 1.2);
-  if (golpe === "estouro") aro(e.dimension, e.location, 4.5, COR[tipo], 24);
+  if (golpe === "estouro") marca(e.dimension, e.location, "gelo", 4.5, 18);
 }
 /** a conjuração se desfaz: golpe que tirou vida, barreira quebrada, postura, silêncio */
 function desfaz(e: Entity, s: Estado, pausa = 40) {
@@ -325,21 +334,29 @@ function tiro(e: Entity, alvo: Entity | undefined, dir: Vector3, dano: number, v
   const atingidos = s.atingidos;
   const cor = COR[tipoDe(e)!];
   const dim = e.dimension;
+  const el = EL[tipoDe(e)!];
+  const v = { x: dir.x * vel, y: (dy / d) * vel, z: dir.z * vel };
+  const leva = bola(dim, el, origem, v, explode ? 1.8 : 1);
   launch({
     dim,
     pos: origem,
-    vel: { x: dir.x * vel, y: (dy / d) * vel, z: dir.z * vel },
+    vel: v,
     owner: e,
     ttl: 50,
     radius: raio,
     particle: "",
-    trail: (pos) => fx(dim, explode ? "fendas:flame" : "fendas:mote", pos, { color: cor, count: explode ? 4 : 2, speed: 0.2, size: explode ? 0.35 : 0.18 }),
+    trail: (pos) => {
+      leva(pos);
+      fx(dim, explode ? "fendas:flame" : "fendas:mote", pos, { color: cor, count: explode ? 3 : 1, speed: 0.2, size: explode ? 0.3 : 0.14 });
+    },
     hits: "jogadores",
     tambem: alvo && alvo.typeId !== "minecraft:player" ? alvo.id : undefined,
     onHit: (pos, t) => {
       if (!living(e)) return;
       let quem = t ? [t] : [];
+      estouro(dim, pos, el, explode ? explode / 0.9 : 0.8);
       if (explode) {
+        vfx(dim, "gd_erupcao", { x: pos.x, y: pos.y - 0.9, z: pos.z }, dir, { tam: 1.2 });
         fx(dim, "fendas:burst", pos, { color: cor, count: 30, speed: 5, size: 0.16 });
         sound(dim, "random.explode", pos, 0.6, 1.4);
         quem = vitimas(dim, { x: pos.x, y: pos.y - 0.9, z: pos.z }, explode, e);
@@ -358,8 +375,9 @@ function solta(e: Entity, s: Estado) {
   const g = s.golpe!;
   apagaSinal(s);
   const tipo = tipoDe(e)!;
-  if (GOLPES[g].conjura) fx(e.dimension, "fendas:burst", ponta(e, s.dir, PONTA_SOLTA), { color: COR[tipo], count: 10, speed: 2.5, size: 0.12 });
+  if (GOLPES[g].conjura) clarao(e.dimension, ponta(e, s.dir, PONTA_SOLTA), EL[tipo], 1.2);
   else {
+    clarao(e.dimension, ponta(e, s.dir, PONTA_AREA[tipo]), EL[tipo], 1.6);
     // o clarão na ponta do cajado e a base dele batendo no chão
     const alto = ponta(e, s.dir, PONTA_AREA[tipo]);
     fx(e.dimension, "fendas:burst", alto, { color: COR[tipo], count: 14, speed: 3, size: 0.14 });
@@ -374,7 +392,10 @@ function solta(e: Entity, s: Estado) {
     sound(e.dimension, "mob.ghast.fireball", e.location, 1, 0.7);
   } else if (g === "chao") {
     const marcas = [t, ...vitimas(e.dimension, e.location, 18, e).filter((v) => v.id !== t?.id)].filter((v): v is Entity => !!v).slice(0, 3);
-    for (const v of marcas) perigo(e, "chao", v.location, { quando: now() + 24, ja: s.atingidos });
+    for (const v of marcas) {
+      perigo(e, "chao", v.location, { quando: now() + 24, ja: s.atingidos });
+      marca(e.dimension, v.location, "fogo", 2, 24);
+    }
     sound(e.dimension, "fire.ignite", e.location, 1, 0.7);
   } else if (g === "lancas") {
     if (t) perigo(e, "fila", t.location, { alvo: t.id, restam: 4 });
@@ -382,6 +403,11 @@ function solta(e: Entity, s: Estado) {
     s.fase = "sopro";
     s.ate = now() + 30;
     perigo(e, "sopro", e.location, { dir: { ...s.dir }, quando: now() + 30 });
+    for (const i of [0, 8, 16, 22]) {
+      const boca = ponta(e, s.dir, PONTA_SOLTA);
+      const dir = { ...s.dir };
+      system.runTimeout(() => void (living(e) && estadoDe(e).fase === "sopro" && vfx(e.dimension, "jato_gelo", boca, dir, { tam: 0.9 })), i);
+    }
     sound(e.dimension, "mob.enderdragon.flap", e.location, 1, 0.6);
   } else if (g === "muro") {
     const d = t ? distXZ(t.location, e.location) : 8;
@@ -391,8 +417,8 @@ function solta(e: Entity, s: Estado) {
   } else if (g === "estouro") {
     for (const v of vitimas(e.dimension, e.location, 4.5, e))
       if (fere(v, DANO.estouro, e)) v.addEffect("slowness", 60, { amplifier: 1, showParticles: false });
-    aro(e.dimension, e.location, 2.5, COL.gelo, 16);
-    aro(e.dimension, e.location, 4.5, COL.branco, 24);
+    vfx(e.dimension, "onda_gelo", e.location, s.dir, { tam: 4.5 / 4 });
+    estouro(e.dimension, { ...e.location, y: e.location.y + 1 }, "gelo", 1.6);
     sound(e.dimension, "random.glass", e.location, 1, 0.5);
   }
 }
@@ -427,6 +453,9 @@ function anda1Perigo(q: Perigo, e: Entity): boolean {
     const v = q.alvo ? world.getEntity(q.alvo) : undefined;
     if (v && living(v) && v.dimension.id === q.dim) {
       perigo(e, "lanca", v.location, { quando: t + 18 });
+      marca(dim, v.location, "gelo", 1.3, 18);
+      const alto = { ...v.location };
+      system.runTimeout(() => vfx(dim, "gd_cai_gelo", alto, q.dir, {}), 4);
       sound(dim, "block.amethyst_block.chime", v.location, 1, 1.6);
     }
     q.quando = t + 12;
@@ -434,9 +463,6 @@ function anda1Perigo(q: Perigo, e: Entity): boolean {
   }
   if (q.tipo === "lanca") {
     if (t < q.quando) {
-      const falta = (q.quando - t) / 18;
-      aro(dim, q.pos, 1.3, COL.gelo, 7);
-      fx(dim, "fendas:shards", { x: q.pos.x, y: q.pos.y + 1 + falta * 4, z: q.pos.z }, { color: COL.gelo, count: 2, speed: 0.3, size: 0.18 });
       return true;
     }
     // teto em cima: a lança se quebra lá (dá para se abrigar)
@@ -444,16 +470,19 @@ function anda1Perigo(q: Perigo, e: Entity): boolean {
     for (let dy = 2; dy <= 5 && !teto; dy++) teto = livre(dim, q.pos.x, q.pos.y + dy, q.pos.z) === false;
     fx(dim, "fendas:shards", { ...q.pos, y: q.pos.y + (teto ? 3 : 0.3) }, { color: COL.gelo, count: 14, speed: 4, size: 0.14 });
     sound(dim, "random.glass", q.pos, 0.8, 1.3);
+    estouro(dim, { ...q.pos, y: q.pos.y + (teto ? 3 : 0.5) }, "gelo", 1);
+    if (!teto) vfx(dim, "cristal", q.pos, q.dir, { tam: 0.8 });
     if (!teto) for (const v of vitimas(dim, q.pos, 1.3, e)) fere(v, DANO.lancas, e);
     return false;
   }
   if (q.tipo === "chao") {
     if (t < q.quando) {
       po(dim, { ...q.pos, y: q.pos.y + 0.1 }, COL.fogo, 3 + Math.round((1 - (q.quando - t) / 24) * 8), 1.6, 0.1);
-      aro(dim, q.pos, 2, COL.alerta, 8);
       return true;
     }
-    fx(dim, "fendas:flame", { ...q.pos, y: q.pos.y + 0.6 }, { color: COL.fogo, count: 26, radius: 1.6, size: 0.45, speed: 2.5 });
+    vfx(dim, "gd_erupcao", q.pos, q.dir, { tam: 1.4 });
+    estouro(dim, { ...q.pos, y: q.pos.y + 0.6 }, "fogo", 1.4);
+    fx(dim, "fendas:flame", { ...q.pos, y: q.pos.y + 0.6 }, { color: COL.fogo, count: 10, radius: 1.6, size: 0.3, speed: 2.5 });
     sound(dim, "mob.ghast.fireball", q.pos, 0.8, 0.9);
     for (const v of vitimas(dim, q.pos, 2, e)) if (!q.ja!.has(v.id) && fere(v, DANO.chao, e)) q.ja!.add(v.id);
     return false;
@@ -470,7 +499,8 @@ function anda1Perigo(q: Perigo, e: Entity): boolean {
   };
   if (q.tipo === "muro") {
     const lado = { x: -q.dir.z, z: q.dir.x };
-    if ((t - q.nasce) % 6 === 0)
+    if ((t - q.nasce) % 22 === 0) for (let k = -2; k <= 2; k += 1) vfx(dim, "cristal", { x: q.pos.x + lado.x * k, y: q.pos.y, z: q.pos.z + lado.z * k }, q.dir, { tam: 1 });
+    if ((t - q.nasce) % 12 === 0)
       for (let k = -2.5; k <= 2.5; k += 1) fx(dim, "fendas:shards", { x: q.pos.x + lado.x * k, y: q.pos.y + 0.3 + Math.abs(k % 2) * 0.5, z: q.pos.z + lado.z * k }, { color: COL.gelo, count: 3, speed: 0.4, size: 0.2 });
     for (const v of vitimas(dim, q.pos, 3.5, e)) if (noMuro(q, v.location) < 0.7) toca(v, DANO.muro, 20, 3, 40);
     return true;
@@ -526,6 +556,8 @@ function passo(e: Entity, tipo: Mago) {
       if (t < s.ate) return;
       s.fase = "investida";
       s.ate = t + 12;
+      vfx(e.dimension, "onda_brasa", e.location, s.dir, { tam: 0.5 });
+      clarao(e.dimension, { ...e.location, y: e.location.y + 1 }, "fogo", 1.4);
       poe(e, EST.passo);
       sound(e.dimension, "mob.blaze.shoot", e.location, 1, 0.6);
       return;
@@ -575,7 +607,7 @@ function passo(e: Entity, tipo: Mago) {
         if ((s.fase as Fase) === "sopro") return;
       }
       if (t < s.ate) return;
-      desfaz(e, s, rand.int(24, 44));
+      desfaz(e, s, e.hasTag(TAG_GUARDA) ? rand.int(20, 28) : rand.int(24, 44));
       return;
     }
     case "sopro":

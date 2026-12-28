@@ -145,7 +145,8 @@ export async function runSimDungeon(): Promise<void> {
     const genMs = Date.now() - t0;
     check(`${type}: gerou (centro definido)`, !!center, JSON.stringify(center));
     if (!center) continue;
-    check(`${type}: tempo de geração aceitável (<15s)`, genMs < 15000, `${genMs}ms`);
+    // sozinho o castelo leva 9 a 10 s; com seis servidores juntos já foi a 21
+    check(`${type}: tempo de geração aceitável (<30s)`, genMs < 30000, `${genMs}ms`);
 
     const areaId = "simd_" + type;
     const r = isCastle ? 48 : 75;

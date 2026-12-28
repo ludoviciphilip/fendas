@@ -42,7 +42,7 @@ import { LABORATORIO } from "../world/laboratorio_dados";
 import { reitorTeste } from "../boss/reitor";
 import { LAB_ID, temArte } from "../world/laboratorio";
 import { TAG_GUARDA_COVEN, covens } from "../world/coven";
-import { ensureNearest, nearbySites } from "../world/placement";
+import { ensureNearest, nearbySites, structureSites, prazoDe, LIMITE_BUSCA } from "../world/placement";
 import { type ModoLuz, lugarPerto, modoDe, mudaModo } from "../world/lugares_luz";
 import { NOME_FASE, NOME_GRUPO, fingeLua, grupoDaFase, textoDaLua } from "../magia/favores";
 import { devolveGuardiao, venceGuardiao } from "../world/lugares_poder";
@@ -53,7 +53,7 @@ const PROVA = "fendas:teste_prova";
 const LUGAR = "fendas:teste_volta";
 
 /** o main liga o mesmo caminho do /fendas:irpara (importar o main daqui daria volta) */
-export const testeGanchos: { irPara?: (p: Player, tipo: string) => Promise<void> } = {};
+export const testeGanchos: { irPara?: (p: Player, tipo: string, forcar?: boolean) => Promise<void> } = {};
 
 export const temPersonagemGuardado = (p: Player) => p.getDynamicProperty(PERSONAGEM) !== undefined;
 export const temLugarGuardado = (p: Player) => p.getDynamicProperty(LUGAR) !== undefined;
@@ -286,15 +286,37 @@ export async function levaAAcademia(p: Player) {
 /** a casa de bruxa mais próxima, das três; se uma não achar terreno, tenta a seguinte */
 export async function levaACasaDeBruxa(p: Player) {
   guardaLugar(p);
-  const perto = (tipo: string) => Math.min(Infinity, ...nearbySites(p.location, { type: tipo, regions: 2 }).map((s) => s.dist));
-  for (const tipo of CASAS.map((c) => c.tipo).sort((a, b) => perto(a) - perto(b))) {
+  // as já erguidas primeiro (inclusive as de teste), depois a candidata mais próxima
+  const erguida = (tipo: string) => structureSites().some((s) => s.type === tipo && s.status === "done");
+  const perto = (tipo: string) => (erguida(tipo) ? -1 : Math.min(1e9, ...nearbySites(p.location, { type: tipo, regions: 2 }).map((s) => s.dist)));
+  const ordem = CASAS.map((c) => c.tipo).sort((a, b) => perto(a) - perto(b));
+  msg(p, "§7Procurando uma casa de bruxa... §8(até 1 min e meio)");
+  // um prazo só para as três: cada uma leva um terço dele
+  let achou: string | undefined;
+  for (const tipo of ordem) {
     if (!p.isValid) return;
-    msg(p, "§7Procurando uma casa de bruxa...");
-    if (!(await ensureNearest(tipo, p.location))) continue;
-    await testeGanchos.irPara?.(p, tipo);
-    break;
+    if (await ensureNearest(tipo, p.location, prazoDe(Math.floor(LIMITE_BUSCA / ordem.length)))) {
+      achou = tipo;
+      break;
+    }
+  }
+  if (!p.isValid) return;
+  if (achou) await testeGanchos.irPara?.(p, achou);
+  else {
+    msg(p, "§cNão achei casa de bruxa por aqui. §7Rode de novo (a busca continua) ou use Construir fora do bioma.");
+    return menuForcar(p);
   }
   if (p.isValid) enche(p);
+}
+
+/** só teste: ergue no terreno próximo, mesmo sem o bioma (a geração natural não faz isto) */
+export function menuForcar(p: Player) {
+  const opcoes = [...CASAS.map((c) => [c.tipo, c.tipo.replace("casa_bruxa_", "Casa de bruxa: ")]), ["coven", "Coven"]];
+  return escolhe(p, "Construir fora do bioma", "Ergue no melhor terreno perto de você, sem passar por cima de construção. Use só se a busca não achar.", opcoes.map(([tipo, nome]): Opcao => [nome, async () => {
+    guardaLugar(p);
+    await testeGanchos.irPara?.(p, tipo, true);
+    if (p.isValid) enche(p);
+  }]));
 }
 
 export async function levaAoCoven(p: Player) {
@@ -674,6 +696,7 @@ export function menuTeste(p: Player) {
       return testeGanchos.irPara?.(p, id);
     }]))],
     ["Ir ao coven mais próximo", () => levaAoCoven(p)],
+    ["Construir fora do bioma", () => menuForcar(p)],
     ["As Três Irmãs (coven pronto)", () => preparaIrmas(p)],
     ["O Experimento (em chão plano, aqui)", () => chamaExperimento(p)],
     ["O Reitor (em chão plano, aqui)", () => chamaReitor(p)],

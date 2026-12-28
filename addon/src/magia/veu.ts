@@ -3,23 +3,23 @@
  * (10 a 14), os dois pela maestria: rasga quando um dos dois acaba, e o que passar fere. Não escala com catalisador nem sobrecarga, não reflete e não se soma com as outras barreiras.
  * Dano contínuo (fogo no corpo, veneno, fome...) não gasta nem é segurado.
  */
-import { Entity, Player, system, world } from "@minecraft/server";
+import { Player, system, world } from "@minecraft/server";
 import { ABILITIES, Ability, afterSpell } from "../classes/abilities";
 import { getRT } from "../combat/state";
+import { barreira } from "../core/camadas";
 import { getData } from "../core/data";
 import { flash } from "../core/light";
-import { vfx, type Vfx } from "../core/vfx";
+import { vfx } from "../core/vfx";
 import { RGBA, basisFromYaw, fx, living, log, now, sound, up } from "../core/util";
 import { ajusteDe, aoSoltar } from "./ajustes";
 import { aoTrocarBarreira, registraBarreira, trocaBarreira, type Golpe } from "./barreiras";
 import { PARADO, defineConjuracao } from "./conjuracao";
-import { segue } from "./efeitos";
 import { nivelDe } from "./maestria";
 import { registraSinal } from "./sinais";
 import { VEU, golpesDoVeu, reservaDoVeu } from "./veu_dados";
 
 const PEROLA: RGBA = [0.86, 0.91, 1, 0.9];
-/** as fitas ficam nas costas do modelo: o efeito nasce e anda virado como quem o veste */
+/** os efeitos soltos (golpe, estouro) nascem virados como quem os veste: as fitas ficam nas costas */
 const frente = (p: Player) => basisFromYaw(p.getRotation().y).fwd;
 
 interface Veu {
@@ -29,8 +29,6 @@ interface Veu {
   reserva: number;
   rasgado?: boolean;
   ate: number;
-  e?: Entity;
-  solta?: () => void;
 }
 const veus = new Map<string, Veu>();
 /** o ataque que está sendo segurado: o resto dele não gasta outro golpe, só o que sobrou da reserva */
@@ -39,11 +37,8 @@ export const veuDe = (p: Player) => veus.get(p.id);
 
 const ignora = (g: Golpe) => PARADO.has(g.causa) || (g.causa === "magic" && !g.autor); // o veneno chega como "magic" sem autor
 
-function desenha(s: Veu) {
-  s.solta?.();
-  s.e = vfx(s.p.dimension, `mg_veu_${s.restam}` as Vfx, s.p.location, frente(s.p));
-  s.solta = segue(s.e, () => (s.p.isValid ? s.p.location : undefined), Math.max(1, s.ate - now()), () => s.p.getRotation().y);
-}
+/** o véu é camada no próprio jogador (scripts/gen_aura.py): anda junto com o corpo; o número diz as fitas */
+const desenha = (p: Player, fitas: number) => barreira(p, "veu", fitas);
 
 /** a recarga conta a partir de agora: chamada quando o véu cai antes da hora */
 function recarrega(p: Player) {
@@ -56,7 +51,7 @@ export function desfazVeu(p: Player, cedo = true) {
   const s = veus.get(p.id);
   if (!s) return;
   veus.delete(p.id);
-  s.solta?.();
+  desenha(p, 0);
   if (!p.isValid) return;
   if (cedo) recarrega(p);
   if (living(p)) sound(p.dimension, "dig.cloth", p.location, 0.5, 1.5);
@@ -79,12 +74,12 @@ function segurou(s: Veu) {
   sound(dim, "dig.cloth", p.location, 0.6, 1.3);
   if (inteiro) {
     vfx(dim, "mg_veu_golpe", p.location, frente(p));
-    desenha(s);
+    desenha(p, s.restam);
     aviso(p, `§fVéu: §7resta${s.restam === 1 ? "" : "m"} ${s.restam} golpe${s.restam === 1 ? "" : "s"}, até ${Math.ceil(s.reserva)} de dano.`);
     return;
   }
   s.rasgado = true;
-  s.solta?.();
+  if (!veus.has(p.id)) desenha(p, 0); // um véu novo erguido no meio disso fica
   vfx(dim, "mg_veu_estoura", p.location, frente(p));
   sound(dim, "random.glass", p.location, 0.5, 1.7);
   flash(dim, up(p.location, 1), 9, 3);
@@ -123,7 +118,6 @@ registraBarreira("veu", (p, dano, g) => {
 aoTrocarBarreira("veu", (p) => desfazVeu(p));
 
 export function ergueVeu(p: Player) {
-  veus.get(p.id)?.solta?.();
   veus.delete(p.id);
   janelas.delete(p.id);
   trocaBarreira(p, "veu");
@@ -133,7 +127,7 @@ export function ergueVeu(p: Player) {
   const longo = n >= 5 && d.maestria?.[VEU.id]?.via === "b";
   const s: Veu = { p, restam: golpesDoVeu(n), reserva: reservaDoVeu(n), ate: now() + VEU.dura * (longo ? 2 : 1) };
   veus.set(p.id, s);
-  desenha(s);
+  desenha(p, s.restam);
 }
 
 defineConjuracao(VEU.id, { gesto: "cast_raise", cor: PEROLA, som: "block.amethyst_block.chime", tom: 1.7 });
@@ -169,11 +163,9 @@ world.afterEvents.worldLoad.subscribe(() =>
       for (const s of veus.values())
         try {
           if (!s.p.isValid || !living(s.p)) {
-            s.solta?.();
+            desenha(s.p, 0);
             veus.delete(s.p.id);
           } else if (now() >= s.ate) desfazVeu(s.p, false);
-          // o desenho sai sozinho junto com o chunk, na troca de dimensão ou no fim da entidade
-          else if (s.e && !s.e.isValid) desenha(s);
         } catch (e) {
           log("véu falhou", String(e));
         }
@@ -182,8 +174,8 @@ world.afterEvents.worldLoad.subscribe(() =>
       const e = ev.deadEntity;
       if (e.typeId === "minecraft:player") desfazVeu(e as Player);
     });
+    world.afterEvents.playerDimensionChange.subscribe((ev) => desfazVeu(ev.player));
     world.afterEvents.playerLeave.subscribe((ev) => {
-      veus.get(ev.playerId)?.solta?.();
       veus.delete(ev.playerId);
       janelas.delete(ev.playerId);
     });

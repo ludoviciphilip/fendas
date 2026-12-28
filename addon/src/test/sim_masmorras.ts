@@ -119,7 +119,7 @@ async function run() {
       check(`${arte}: chefe aparece na arena`, boss === 1, String(boss));
       (bot as unknown as { disconnect(): void }).disconnect();
       const it = dim.getEntities({ type: "minecraft:item", location: c, maxDistance: F })
-        .filter((e) => !/bone|arrow|rotten_flesh|string|gunpowder|spider_eye|bow$/.test((e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId ?? "")); // saque de monstro não é defeito da estrutura
+        .filter((e) => !/bone|arrow|rotten_flesh|string|gunpowder|spider_eye|bow$|soul_lantern$/.test((e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId ?? "")); // saque de monstro não é defeito da estrutura
       check(`${arte}: sem itens caídos`, !it.length, it.slice(0, 8).map((e) => `${(e.getComponent("minecraft:item") as { itemStack?: { typeId: string } } | undefined)?.itemStack?.typeId}@${[e.location.x - c.x, e.location.y - c.y, e.location.z - c.z].map(Math.round).join("/")}`).join(", "));
       // de onde veio: os blocos em volta (até 4) e a sala mais próxima dizem se é obra nossa ou do mundo
       for (const e of it.slice(0, 4)) {

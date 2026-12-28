@@ -17,8 +17,7 @@ import {
   EquipmentSlot,
   Player,
   system,
-  world,
-} from "@minecraft/server";
+  world, Vector3 } from "@minecraft/server";
 import { DIM_ARQ, DIM_EXP, isOverworld, alive, log, msg, norm, sub, showTitle, sound } from "./core/util";
 import { flushDirty, forget, getData, markDirty, saveData } from "./core/data";
 import { startCombat } from "./combat/combat";
@@ -122,7 +121,7 @@ import { startReitor } from "./boss/reitor";
 import { startLugaresDeEnsino } from "./world/alq";
 import { startAlquimia } from "./quests/alquimia";
 import { startBruxas } from "./quests/bruxas";
-import { chegadaDe, structureSites, ensureNearest, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
+import { chegadaDe, structureSites, procuraSitio, constroiParaTeste, podeForcar, prazoDe, LIMITE_BUSCA, Busca, Prazo, structureGroup, registeredTypeIds, findSafeStandY, SiteRecord } from "./world/placement";
 import { ashMenu, adminRaceMenu, altarMenu, classMenu, firstRaceMenu, aposPovo, openDiario, questList, shopMenu, starterKit } from "./ui/menu";
 import { runSelfTest } from "./test/selftest";
 import "./races/poderes_mudapele"; // um arquivo por povo (races/poderes.ts)
@@ -153,6 +152,7 @@ import { daVassouras } from "./magia/vassouras_dados";
 import { startFavores, textoDaLua } from "./magia/favores";
 grimorioGanchos.lua = textoDaLua;
 import { startLugaresPoder } from "./world/lugares_poder";
+import { startGuardioes } from "./world/guardioes";
 
 // ---------------- registro (startup) ----------------
 system.beforeEvents.startup.subscribe((ev) => {
@@ -498,11 +498,12 @@ system.beforeEvents.startup.subscribe((ev) => {
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
       mandatoryParameters: [{ name: "tipo", type: CustomCommandParamType.String }],
+      optionalParameters: [{ name: "forcar", type: CustomCommandParamType.String }],
     },
-    (origin, tipo: string) => {
+    (origin, tipo: string, forcar?: string) => {
       const p = origin.sourceEntity;
       if (p?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Use dentro do jogo." };
-      system.run(() => void irParaLocal(p as Player, tipo));
+      system.run(() => void irParaLocal(p as Player, tipo, forcar === "forcar"));
       return { status: CustomCommandStatus.Success };
     }
   );
@@ -919,19 +920,56 @@ async function reconstruirVila(p: Player): Promise<void> {
   }
 }
 
-async function irParaLocal(p: Player, tipo: string): Promise<void> {
+const procurando = new Set<string>();
+/** por que a busca falhou, em palavras de jogador */
+function explicaBusca(tipo: string, b: Busca): string {
+  const onde = `${b.regioes} região(ões), até ~${b.alcance} blocos`;
+  if (b.motivo === "sem_bioma") return `§cEste mundo não tem o bioma de "${tipo}" por aqui §7(${onde}). Ande para longe e tente de novo.`;
+  if (b.motivo === "sem_terreno") return `§cHá o bioma, mas nenhum terreno serviu para "${tipo}" §7(${onde}; água, relevo ou construção).`;
+  if (b.motivo === "carga") return `§eParte do terreno não carregou e "${tipo}" não saiu. §7Rode de novo daqui a pouco: nada foi descartado.`;
+  if (b.motivo === "ocupado") return "§eOutra obra está em andamento. §7Tente de novo em um minuto.";
+  return `§eAinda não achei "${tipo}" no tempo desta busca §7(${b.regioes} região(ões) vistas). Rode de novo: ela continua de onde parou.`;
+}
+
+async function irParaLocal(p: Player, tipo: string, forcar = false, prazo: Prazo = prazoDe(LIMITE_BUSCA)): Promise<void> {
   const known = registeredTypeIds();
   if (!known.includes(tipo)) {
     msg(p, `§ctipo desconhecido "${tipo}". Válidos: §7${known.join(", ")}`);
     return;
   }
+  if (forcar && !podeForcar(tipo)) {
+    msg(p, `§c"${tipo}" não pode ser erguido fora do bioma (só as casas de bruxa e o coven).`);
+    return;
+  }
+  if (procurando.has(p.id)) {
+    msg(p, "§eJá estou procurando para você. Espere o resultado.");
+    return;
+  }
+  procurando.add(p.id);
   const ow = world.getDimension("overworld");
   const from = isOverworld(p.dimension) ? p.location : world.getDefaultSpawnLocation();
-  msg(p, `§7Procurando "${tipo}"... §8(se ainda não existir, construo agora: até 1 min)`);
-  const center = await ensureNearest(tipo, from);
+  msg(p, forcar ? `§7Erguendo "${tipo}" no melhor terreno perto de você, mesmo fora do bioma... §8(até 1 min e meio)` : `§7Procurando "${tipo}"... §8(se ainda não existir, construo agora: até 1 min e meio)`);
+  const t0 = system.currentTick;
+  let regiao = 1;
+  const aviso = system.runInterval(() => {
+    if (p.isValid) msg(p, `§8... ainda procurando "${tipo}" (${Math.round((system.currentTick - t0) / 20)} s, região ${regiao})`);
+  }, 300);
+  let center: Vector3 | undefined;
+  let busca: Busca | undefined;
+  try {
+    if (forcar) center = await constroiParaTeste(tipo, from, prazo);
+    else center = (busca = await procuraSitio(tipo, from, prazo, (n) => (regiao = n))).center;
+  } catch (e) {
+    log("irpara falhou", tipo, String(e));
+  } finally {
+    system.clearRun(aviso);
+    procurando.delete(p.id);
+  }
   if (!p.isValid) return;
   if (!center) {
-    msg(p, `§cnão achei terreno bom para "${tipo}" aqui perto. Tente de novo mais longe.`);
+    msg(p, busca ? explicaBusca(tipo, busca) : `§cnão consegui erguer "${tipo}" aqui perto. Tente num lugar mais plano e seco.`);
+    if (busca && podeForcar(tipo) && (busca.motivo === "sem_bioma" || busca.motivo === "sem_terreno"))
+      msg(p, `§7Para ver mesmo assim (só teste): §f/fendas:irpara ${tipo} forcar§7, ou em /fendas:teste > Construir fora do bioma.`);
     return;
   }
   // nunca teleporta pro MEIO da estrutura: acha o topo sólido de verdade (ignora água/
@@ -1017,6 +1055,7 @@ function start() {
   startMagos();
   startFavores();
   startLugaresPoder();
+  startGuardioes();
   startPlacement();
   startBossNames();
   startVillages();

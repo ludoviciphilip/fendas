@@ -9,6 +9,7 @@ import { dealDamage, log, now } from "../core/util";
 import { bardoTeste, tocar } from "../magia/bardo";
 import { barreiraTeste, escudoDe } from "../magia/barreiras_magias";
 import { cancela, conjuracaoDe, estaConjurando } from "../magia/conjuracao";
+import { BARREIRA } from "../core/camadas";
 import { bolhaDe } from "../magia/elementos";
 import { paraEfeitos } from "../magia/formas";
 import { MAX_NIVEL, Via, defineNivel, efeitoDe, textoDaMagia } from "../magia/maestria";
@@ -112,6 +113,7 @@ async function run() {
         check(`${cls}: lança com o próprio kit e paga a mana`, veuDe(p)?.restam === 1 && gasto > VEU.mana * 0.5, `restam ${veuDe(p)?.restam}, mana ${gasto.toFixed(1)}`);
         check(`${cls}: a recarga só conta depois do véu`, (getRT(p).cd.get(VEU.id) ?? 0) - now() > VEU.dura, `${(getRT(p).cd.get(VEU.id) ?? 0) - now()}`);
         check(`${cls}: não abre reflexo`, !reflexoTeste.abertas.has(p.id));
+        check(`${cls}: o véu é camada no corpo, com 1 fita`, p.getProperty(BARREIRA) === 1, `${p.getProperty(BARREIRA)}`);
 
         if (cls === "bardo") {
           // o violino toca pelo clique e lança pelo botão de usar: um não pode atrapalhar o outro
@@ -319,12 +321,13 @@ async function run() {
           await lanca(VEU.id);
           await lanca(outra);
           check(`${outra} toma o lugar do véu`, de() && !veuDe(p), `${de()} ${!!veuDe(p)}`);
+          check(`${outra}: o desenho no corpo troca`, p.getProperty(BARREIRA) === (outra === "bolha" ? 4 : 0), `${p.getProperty(BARREIRA)}`);
           await lanca(VEU.id);
           check(`o véu toma o lugar de ${outra}`, !de() && !!veuDe(p), `${de()} ${!!veuDe(p)}`);
         }
         veuDe(p)!.ate = now() + 4;
         await wait(12);
-        check("o véu some quando o tempo acaba", !veuDe(p));
+        check("o véu some quando o tempo acaba", !veuDe(p) && p.getProperty(BARREIRA) === 0, `${p.getProperty(BARREIRA)}`);
       }
 
       // ---- personagem que já existia ----

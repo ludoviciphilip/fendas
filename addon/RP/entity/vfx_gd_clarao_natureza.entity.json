@@ -1,0 +1,35 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_gd_clarao_natureza",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/gd_clarao_natureza_0",
+    "q1": "textures/entity/vfx/gd_clarao_natureza_1",
+    "q2": "textures/entity/vfx/gd_clarao_natureza_2",
+    "q3": "textures/entity/vfx/gd_clarao_natureza_3",
+    "q4": "textures/entity/vfx/gd_clarao_natureza_4",
+    "q5": "textures/entity/vfx/gd_clarao_natureza_5",
+    "q6": "textures/entity/vfx/gd_clarao_natureza_6"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_gd_clarao_natureza"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_gd_clarao_natureza"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_gd_clarao_natureza"
+   ]
+  }
+ }
+}

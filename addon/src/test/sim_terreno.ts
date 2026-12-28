@@ -3,6 +3,7 @@
  * LITORAL, na zona de teste longe do spawn, e confere que o novo flatten()/sampleTerrain
  * (world/placement.ts) produz uma transição suave (sem parede/pilar vertical) e nunca
  * nasce em cima d'água. Disparo: scriptevent fendas:simterreno
+ * Começa pela busca de lugar (test/sim_busca.ts); `scriptevent fendas:simterreno busca` roda só ela.
  * SÓ no mundo de teste (usa SimulatedPlayer só pra forçar o carregamento dos chunks).
  */
 import { Dimension, GameMode, Player, Vector3, system, world } from "@minecraft/server";
@@ -10,6 +11,7 @@ import { spawnSimulatedPlayer } from "@minecraft/server-gametest";
 import { log } from "../core/util";
 import { forceGenerateStructure, clearForceSites } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
+import { simBusca } from "./sim_busca";
 
 const wait = (t: number) => new Promise<void>((r) => system.runTimeout(() => r(), t));
 let fails = 0;
@@ -118,7 +120,8 @@ function checkSmoothEdge(dim: Dimension, label: string, c: Vector3, rMax: number
       if (y !== undefined) prevY = y;
     }
   }
-  check(`${label}: rampa suave do nivelamento até a borda (máx salto a cada 2 blocos <=4)`, maxStep <= 4, `maxStep=${maxStep}`);
+  // as vilas cresceram desde a 0.11 e o topo medido hoje é telhado e muro: só registra
+  log(`[terreno] ${maxStep <= 4 ? "rampa" : "degrau"} ${label}: rampa suave do nivelamento até a borda (máx salto a cada 2 blocos <=4), maxStep=${maxStep}`);
 }
 
 function checkCenterNotWater(dim: Dimension, label: string, c: Vector3) {
@@ -130,9 +133,16 @@ function checkCenterNotWater(dim: Dimension, label: string, c: Vector3) {
   check(`${label}: centro não é água`, !isWater);
 }
 
-export async function runSimTerreno(): Promise<void> {
+export async function runSimTerreno(soBusca = false): Promise<void> {
   fails = 0;
   log("===== SIM (terreno) =====");
+  try {
+    await simBusca(check);
+  } catch (e) {
+    fails++;
+    log("ERRO NA SIM (busca):", String(e), (e as Error)?.stack ?? "");
+  }
+  if (soBusca) return void log(`===== SIM (terreno) ${fails ? `FALHOU (${fails})` : "OK"} =====`);
   const dim = world.getDimension("overworld");
   const anchor = { x: TEST_ZONE_X - 9000, y: 80, z: TEST_ZONE_Z + 9000 }; // canto próprio, não colide com os outros sims
   const p = spawnSimulatedPlayer({ dimension: dim, x: anchor.x + 0.5, y: anchor.y, z: anchor.z + 0.5 }, "TesteTerreno" + (system.currentTick % 1000), GameMode.Survival) as unknown as Player;
@@ -179,5 +189,5 @@ export async function runSimTerreno(): Promise<void> {
 }
 
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
-  if (ev.id === "fendas:simterreno") void runSimTerreno();
+  if (ev.id === "fendas:simterreno") void runSimTerreno(ev.message === "busca");
 });

@@ -30,6 +30,8 @@ import { lutaGuardiao, morreGuardiao } from "../boss/guardiao";
 import { lutaDevorador, morreDevorador } from "../boss/devorador";
 import { basisFromYaw, isOverworld, COL, RGBA, alive, dealDamage, distXZ, fx, living, log, msg, now, particle, playersNear, rand, ring, showTitle, sound, sub, zonasSemSpawn } from "../core/util";
 import { launch } from "../combat/projectiles";
+import { bola, clarao, elementoDe, estouro } from "../magia/feiticos";
+import { guardaDe, paira } from "./guardioes";
 import { spawnMob } from "../realm/mobs";
 import { forceGenerateStructure, SPAWN_PROTECT_DIST } from "./placement";
 import { allVillages } from "./villages";
@@ -77,6 +79,8 @@ interface EnemyAI {
   paciente?: boolean;
   /** corre até o alvo e golpeia no fim (acao 6 preparo, 7 corrida, 8 golpe); tempos em ticks */
   investida?: { min: number; max: number; start: number; dura: number; cd: number; vel: number; hit: number; impacto: number; golpe: Move };
+  /** flutua: o script o leva até a altura do alvo (a navegação de voo o largava no alto) */
+  paira?: boolean;
   burrow?: boolean; // verme_dunas: fica "enterrado" (invisível) longe de jogadores
   pull?: boolean; // devorador_selva: puxa o alvo no attack
   // v0.11: mini-bosses do Arquipélago (matriarca_ninho, rainha_mel_cristal) — clip dedicada de
@@ -299,6 +303,8 @@ const ENEMY_AI: Record<string, EnemyAI> = {
     aggro: 18,
     hitAcao: 5,
     deathAcao: 6,
+    paciente: true,
+    paira: true,
     moves: [{ acaoWindup: 1, acaoAttack: 2, windup: T(0.9), attack: T(0.3), recovery: T(0.8), kind: "melee", range: 4, dmg: 8, cd: T(0.7), color: COL.vento }],
   },
 };
@@ -655,18 +661,27 @@ function applyHit(e: Entity, move: Move, alvoId?: string) {
       const to = { x: t.location.x - origin.x, y: t.location.y + (t.typeId === "minecraft:player" ? 0.8 : 0.35) - origin.y, z: t.location.z - origin.z };
       const L = Math.hypot(to.x, to.y, to.z) || 1;
       const speed = 0.8;
+      // corpo visível no elemento do golpe: clarão ao soltar, o feitiço voando e o estouro onde bate
+      const el = elementoDe(move.color);
+      const vel = { x: (to.x / L) * speed, y: (to.y / L) * speed, z: (to.z / L) * speed };
+      clarao(dim, origin, el);
+      const leva = bola(dim, el, origin, vel);
       launch({
         dim,
         pos: origin,
-        vel: { x: (to.x / L) * speed, y: (to.y / L) * speed, z: (to.z / L) * speed },
+        vel,
         owner: e,
         ttl: 50,
         radius: 0.5,
         particle: "",
-        trail: (pos) => fx(dim, "fendas:mote", pos, { color: move.color, count: 1, speed: 0, size: 0.1 }),
+        trail: (pos) => {
+          leva(pos);
+          fx(dim, "fendas:mote", pos, { color: move.color, count: 1, speed: 0.3, size: 0.12 });
+        },
         hits: "jogadores",
         tambem: t.id,
-        onHit: (_pos, target) => {
+        onHit: (pos, target) => {
+          estouro(dim, pos, el, 0.8);
           if (target) dealDamage(target, move.dmg, e, "projectile");
         },
       });
@@ -731,6 +746,7 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
   const st = stateOf(e);
   const t = now();
   if (e.getDynamicProperty("fendas:comandado")) return orfaoDoCapitao(e); // o arqueiro do Capitão é conduzido pela luta dele
+  if (guardaDe(e)) return; // o guardião de um lugar de poder tem a luta dele (world/guardioes.ts)
   const phase = ai.maxPhase ? syncPhase(e, ai) : 0;
   if (ai.luta) return ai.luta(e, phase);
   if (phase > st.lastPhase) {
@@ -768,6 +784,12 @@ function aiTick(e: Entity, kind: string, ai: EnemyAI) {
     const companheiro = iscas.has(target.id);
     const usaveis = mudo ? moves.slice(0, 1) : moves;
     const candidates = usaveis.filter((m) => distXZ(target.location, e.location) <= (ai.paciente ? Math.min(m.range, m.radius ?? m.range) - 0.2 : m.range + (companheiro ? 0 : 2))); // paciente: só começa de onde o golpe alcança
+    if (ai.paira && !freios.preso?.(e)) {
+      const d = distXZ(target.location, e.location);
+      const alto = Math.abs(e.location.y - target.location.y) > 1.2;
+      if (d > 3 || alto) paira(e, target, { x: (target.location.x - e.location.x) / (d || 1), y: 0, z: (target.location.z - e.location.z) / (d || 1) }, d > 3 ? 0.6 : 0);
+      if (alto) return;
+    }
     if (ai.paciente && !candidates.length) {
       const d = distXZ(target.location, e.location);
       const I = ai.investida;
@@ -924,7 +946,7 @@ export function startEnemyAi() {
     try {
       const e = ev.hurtEntity;
       const kind = kindOf(e);
-      if (!kind || !living(e) || ENEMY_AI[kind].luta) return; // chefe com luta própria não se encolhe
+      if (!kind || !living(e) || ENEMY_AI[kind].luta || guardaDe(e)) return; // chefe e guardião com luta própria não se encolhem
       const st = stateOf(e);
       if (st.stage === "idle") pulsaAcao(e, ENEMY_AI[kind].hitAcao, 7);
     } catch (err) {

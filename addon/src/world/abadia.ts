@@ -2,6 +2,7 @@
 // Desenho em art/vilas/abadia.py (peças de até 32³ + abadia_dados.ts). Aqui fica o jogo:
 // lago encaixado no terreno sem vazar, luzes, Mestre, guardas presos à capela, baú por jogador,
 // zona sem inimigos (tudo, menos a capela afundada), sino e vaga-lumes.
+import { temConstrucao as temObra } from "../core/construcao";
 import { BlockTypes, BlockVolume, Dimension, Entity, ItemStack, Player, Vector3, system, world } from "@minecraft/server";
 import { worldGet, worldSet } from "../core/data";
 import { fxFor, hashStr, isOverworld, log, msg, rng, zonasSemSpawn } from "../core/util";
@@ -88,23 +89,7 @@ function altura(dim: Dimension, x: number, z: number, mediana: number): number {
   ys.sort((a, b) => a - b);
   return Math.max(NIVEL_DO_MAR, ys[Math.floor(ys.length * 0.3)]);
 }
-const DE_JOGADOR = [
-  ...["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo"].flatMap((m) => [`minecraft:${m}_planks`, `minecraft:${m}_fence`, `minecraft:${m}_door`, `minecraft:${m}_stairs`, `minecraft:${m}_slab`]),
-  ...["crafting_table", "chest", "trapped_chest", "barrel", "furnace", "lit_furnace", "blast_furnace", "smoker", "bed", "torch", "ladder", "glass", "glass_pane", "farmland", "rail", "hopper", "wooden_door", "fence_gate", "cobblestone_wall", "stone_bricks", "enchanting_table", "anvil"].map((m) => "minecraft:" + m),
-];
-/** há construção (de jogador ou do jogo) no terreno da obra? */
-export function temConstrucao(dim: Dimension, x: number, y: number, z: number, r = RAIO + 8): boolean {
-  // um id que o jogo não tem faria a busca inteira falhar
-  const procurados = DE_JOGADOR.filter((id) => !!BlockTypes.get(id));
-  for (let ax = x - r; ax <= x + r; ax += 29)
-    for (let az = z - r; az <= z + r; az += 29) {
-      try {
-        const v = new BlockVolume({ x: ax, y: y - 4, z: az }, { x: Math.min(x + r, ax + 28), y: y + 20, z: Math.min(z + r, az + 28) });
-        if (dim.getBlocks(v, { includeTypes: procurados }, true).getCapacity() > 0) return true;
-      } catch {}
-    }
-  return false;
-}
+export const temConstrucao = (dim: Dimension, x: number, y: number, z: number, r = RAIO + 8) => temObra(dim, x, y, z, r);
 
 // ---------------- obra ----------------
 const COR_LUZ = ["fendas:luz_ambar", "fendas:luz_teal", "fendas:luz_fria", "fendas:luz_sino"];

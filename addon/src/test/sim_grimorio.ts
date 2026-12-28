@@ -6,7 +6,7 @@ import { getData, worldGet, worldSet } from "../core/data";
 import { restoreEssentials } from "../core/soulbound";
 import { log } from "../core/util";
 import { COMBINADAS, aoCombinar } from "../magia/combinadas";
-import { ABRE, FECHA, GRIMORIO, LIVRO, PAGINA_ITEM, abertos, abreBau, achadas, faltam, faseDaCapa, fechaLivro, lugarDoLivro, makePage, obraEm, paginaDoItem, sobeLivro, sorteio, usaPagina } from "../magia/grimorio";
+import { ABRE, FECHA, GRIMORIO, LIVRO, PAGINA_ITEM, abertos, abreBau, achadas, faltam, faseDaCapa, fechaLivro, lugarDoLivro, makePage, obraEm, paginaDoItem, sobeLivro, sorteio, usaPagina, viraFolha } from "../magia/grimorio";
 import { PAGINA, PAGINAS } from "../magia/grimorio_paginas";
 import { recomeca } from "../races/poderes";
 import { combinacoes, grimorioGanchos, monta, pistasPorDescobrir, type Onde } from "../ui/grimorio";
@@ -127,6 +127,13 @@ async function run() {
     const agora = abertos.get(p.id)!.e.location, q = lugarDoLivro(p).pos;
     check("acompanha quem anda", Math.hypot(agora.x - q.x, agora.y - q.y, agora.z - q.z) < 0.3);
     check("a lua da capa segue a fase", [0, 2, 4, 6].map(faseDaCapa).join() === "0,1,2,3");
+    const folha = async (volta: boolean) => {
+      viraFolha(p, volta);
+      await wait(2);
+      return abertos.get(p.id)!.e.getProperty("fendas:folha") as number;
+    };
+    const serie = [await folha(false), await folha(false), await folha(true), await folha(true)];
+    check("a folha vira no sentido certo, com número novo a cada vez", serie[0] <= 2 && serie[1] <= 2 && serie[2] >= 3 && serie[3] >= 3 && serie[0] !== serie[1] && serie[2] !== serie[3], serie.join());
     fechaLivro(p);
     await wait(FECHA + 3);
     check("fecha e some", !abertos.has(p.id) && !p.dimension.getEntities({ type: LIVRO, location: C, maxDistance: 30 }).length);
