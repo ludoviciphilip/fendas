@@ -3,6 +3,15 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.49: o Reitor difícil e com efeitos
+
+Em sobrevivência, ala em ruínas da Academia, tocando a vela. Provado só no mundo falso; no jogo falta ver:
+- os avisos no chão: tamanho igual ao que fere, o arco do lado certo (direita dele para a esquerda), réguas sem piscar;
+- efeitos de dia e de noite, no Vibrant Visuals: não escondem o chefe nem o aviso;
+- ele correndo nas fases 1 e 2 (os pés deslizam?) e a folheada (o salto incomoda?);
+- se o estalo do tempo falso se ouve e se vê; se as brechas dão para bater;
+- a dificuldade: quantas mortes até aprender, quanto dura a luta, o FPS no Switch 2.
+
 ## Achar as casas de bruxa e o coven (0.15.48; `scriptevent fendas:simterreno busca` antes)
 No mundo atual, sem criar outro: as regiões recusadas antes voltam a ser examinadas.
 - [ ] `/fendas:irpara casa_bruxa_torta` (e `casa_bruxa_toco`, `casa_bruxa_palafita`, `coven`): avisa que está procurando e responde em até 1 min e meio? Chegou? A casa ficou bem assentada no terreno?
