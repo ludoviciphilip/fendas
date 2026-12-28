@@ -13,7 +13,7 @@ import { BiomeTypes, BlockVolume, Dimension, Vector3, system, world } from "@min
 import { isOverworld, log, hashStr, rng, distXZ } from "../core/util";
 import { worldGet, worldSet } from "../core/data";
 import { withArea, awaitJob } from "../realm/arquipelago";
-import { erroDeCarga } from "../core/area";
+import { erroDeCarga, legivel } from "../core/area";
 import { temConstrucao } from "../core/construcao";
 import { apoiado } from "./estruturas";
 
@@ -395,6 +395,8 @@ export const sabeLocalizar = (def: StructureTypeDef) =>
   !!def.biomeSomente && typeof (overworld() as Partial<Dimension>).calculateClosestBiomeFromSeed === "function" && biomasDe(def).length > 0;
 
 type Ponto = { x: number; z: number };
+/** o servidor recusa caixa com menos de 128 de altura ("Invalid bounding box y size", medido no simbioma) */
+export const caixaDeBioma = (lado: number): Vector3 => ({ x: lado, y: 256, z: lado });
 /** em volta do achado (que costuma ser a beirada do bioma) */
 const EM_VOLTA = [[0, 0], [32, 32], [-32, -32], [32, -32], [-32, 32], [80, 0], [-80, 0], [0, 80], [0, -80]] as const;
 
@@ -433,7 +435,7 @@ async function* pontos(def: StructureTypeDef, rec: SiteRecord, id: string, tries
       for (const b of biomas) {
         if (venceu(prazo)) return false;
         try {
-          const h = testeBusca.localizar ? testeBusca.localizar(de, b) : dim.calculateClosestBiomeFromSeed(de, b, { boundingSize: { x: lado, y: 64, z: lado } });
+          const h = testeBusca.localizar ? testeBusca.localizar(de, b) : dim.calculateClosestBiomeFromSeed(de, b, { boundingSize: caixaDeBioma(lado) });
           if (h) achados.push({ x: Math.floor(h.x), z: Math.floor(h.z) });
         } catch (e) {
           if (!erros++) log("placement: busca de bioma falhou", b, String(e));
@@ -501,13 +503,17 @@ async function tryGenerate(def: StructureTypeDef, rec: SiteRecord, id = key(def.
     const sonda = async (p: Ponto, i: number): Promise<Vector3 | string> => {
       let got: Vector3 | string = "sem amostra de terreno";
       const pr = raioDeSonda(def);
-      await withArea(dim, "fendas_probe_" + sufixo, { x: p.x - pr, y: 0, z: p.z - pr }, { x: p.x + pr, y: 100, z: p.z + pr }, async () => {
+      const de = { x: p.x - pr, y: 0, z: p.z - pr }, ate = { x: p.x + pr, y: 100, z: p.z + pr };
+      const mede = async () => {
         const r = await avaliaPonto(def, dim, p.x, p.z, i, tries);
         if (typeof r === "string") return void (got = r);
         const center = { x: p.x + 0.5, y: r + 1, z: p.z + 0.5 };
         await obra(center);
         got = center;
-      }, { exige: true, limite: CARGA });
+      };
+      // o que o jogador já carregou se mede na hora: pedir a área de novo dobrava o tempo de uma vila nascer
+      if (!def.sondaComArea && legivel(dim, de, ate)) await mede();
+      else await withArea(dim, "fendas_probe_" + sufixo, de, ate, mede, { exige: true, limite: CARGA });
       return got;
     };
     if (rec.obra) {
