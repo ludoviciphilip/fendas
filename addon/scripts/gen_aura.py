@@ -15,6 +15,7 @@ sys.path[:0] = [str(AQUI), str(AQUI.parent.parent / "art/armas")]
 import gen_vfx as V
 import gen_armas as G
 import conj_aura as CJ
+import barreira_camada as BC
 
 ADDON = G.ADDON
 RP = ADDON / "RP"
@@ -616,6 +617,9 @@ def main():
             {"geometries": {"Array.g": [geo(f"jorro_{n}", jorro_geo(n)) for n in JORROS]},
              "textures": {"Array.t": [f"Texture.fendas_luz_{n}_{k}" for n in JORROS for k in range(8)]}})
     D["scripts"].setdefault("pre_animation", [])
+    # ---- véu e bolha
+    l_bar, a_bar, liga_bar = BC.corpo(V, D, rcs, grava_geo, esqueleto)
+    lista += l_bar
     D["scripts"]["pre_animation"] = [x for x in D["scripts"]["pre_animation"] if "variable.fendas_cj_" not in x and "variable.fendas_jr" not in x]
     D["scripts"]["pre_animation"] += CJ.relogio()
     # há quanto tempo o jorro está aberto: ele cresce ao nascer
@@ -623,6 +627,7 @@ def main():
     canim = {"animation.fendas.camada_jorro": jorro_anim(P),
              "animation.fendas.camada_conj": {"loop": True, "bones": A3},
              "animation.fendas.camada_conj_quadros": {"loop": True, "animation_length": CICLO, "bones": M3.quadros}}
+    canim.update(a_bar)
     (RP / "animation_controllers/fendas_conj.ac.json").unlink(missing_ok=True)
 
     G.grava(RP / "render_controllers/fendas_camadas.rc.json", {"format_version": "1.10.0", "render_controllers": rcs})
@@ -632,6 +637,9 @@ def main():
     for nome, cond in (("quadros", f"!variable.is_first_person && {algo}"), ("gira", f"!variable.is_first_person && ({P('bencao')} > 0 || {P('voo')} > 0)"),
                        ("lampejo", f"!variable.is_first_person && {P('bencao_age')} > 0")):
         D["animations"][f"fendas_luz_{nome}"] = f"animation.fendas.camada_{nome}"
+        D["scripts"]["animate"].append({f"fendas_luz_{nome}": cond})
+    for nome, (anim, cond) in liga_bar.items():
+        D["animations"][f"fendas_luz_{nome}"] = anim
         D["scripts"]["animate"].append({f"fendas_luz_{nome}": cond})
     D["animations"]["fendas_luz_jorro"] = "animation.fendas.camada_jorro"
     D["scripts"]["animate"].append({"fendas_luz_jorro": f"!variable.is_first_person && {P('jorro')} > 0"})
@@ -648,6 +656,7 @@ def main():
         f"export const AURA_PADRAO = {NC - 1};\n"
         f"export const AURA_ITENS: Record<string, number> = {j({i: k for k, (_, l) in enumerate(C) for i in l})};\n")
     print("conjuração em 1ª pessoa:", CJ.attachables(G, RP, DOM), "catalisadores")
+    print("barreiras em 1ª pessoa:", BC.primeira_pessoa(G, RP), "catalisadores")
     print("camadas:", NC, "comprimentos de arma,", len(ESTILOS), "estilos,", len(rcs), "desenhos")
 
 

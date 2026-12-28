@@ -1,5 +1,5 @@
 /** Feitiços de Fogo, Água, Gelo e Raio (cajado, Intelecto), montados sobre formas, estados e conjuração. */
-import { Block, BlockPermutation, Player, Vector3, system } from "@minecraft/server";
+import { Block, BlockPermutation, Player, Vector3, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, eyeRay, overchargeMult, potencia, rayReach, targetPoint } from "../classes/abilities";
 import { playAct as anim } from "../combat/anim";
@@ -7,7 +7,8 @@ import { aimDir } from "../combat/lockon";
 import { flash, lightAt } from "../core/light";
 import { COL, add, enemiesNear, fx, living, msg, mul, norm, now, playersNear, sound, up, naMira } from "../core/util";
 import type { Entity } from "@minecraft/server";
-import { aponta, liga, segue, solto, tira } from "./efeitos";
+import { aponta, liga, solto, tira } from "./efeitos";
+import { BARREIRA_BOLHA, barreira } from "../core/camadas";
 import { soltaSinal } from "./sinais";
 import { defineConjuracao, sustenta } from "./conjuracao";
 import { aoTrocarBarreira, quebrou, registraBarreira, trocaBarreira } from "./barreiras";
@@ -212,6 +213,11 @@ registraBarreira("bolha", (p, dano) => {
   return 0;
 });
 aoTrocarBarreira("bolha", (p) => bolhas.get(p.id)?.sai(false));
+// quem está dentro morreu, saiu ou mudou de dimensão: a bolha acaba
+const larga_ = (id: string) => bolhas.get(id)?.sai(false);
+world.afterEvents.entityDie.subscribe((ev) => larga_(ev.deadEntity.id));
+world.afterEvents.playerDimensionChange.subscribe((ev) => larga_(ev.player.id));
+world.afterEvents.playerLeave.subscribe((ev) => larga_(ev.playerId));
 
 defineConjuracao("bolha", { gesto: "cast_raise", cor: AGUA, som: "bubble.up", tom: 1 });
 def({
@@ -230,10 +236,9 @@ def({
       }
     const tempo = dura(p, "bolha", BOLHA_DURA);
     const b: Bolha = { resto: forca(p, "bolha"), ate: now() + tempo, sai: () => {} };
-    let desfaz = () => {};
     const acaba = (estoura: boolean) => {
       if (bolhas.get(quem.id) === b) bolhas.delete(quem.id);
-      desfaz();
+      barreira(quem, "bolha", 0);
       if (!quem.isValid) return;
       retira(quem, "bolha");
       if (!estoura) return;
@@ -250,7 +255,7 @@ def({
       acaba(estoura);
     };
     bolhas.set(quem.id, b);
-    desfaz = segue(solto(dim, "mg_bolha", quem.location), () => (living(quem) && quem.dimension.id === dim.id ? quem.location : undefined), tempo);
+    barreira(quem, "bolha", BARREIRA_BOLHA); // camada no próprio protegido: anda junto com o corpo
     quem.addEffect("water_breathing", 600, { amplifier: 0, showParticles: false });
     aplica(quem, "bolha", p, tempo);
     retira(quem, "chamas");
