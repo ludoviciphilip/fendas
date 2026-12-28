@@ -33,6 +33,16 @@ Retorno do teste da 0.15.47. Um ponto por versão; a ordem pode mudar com as res
 lugares de poder e bússola; 0.15.51 mana, stamina, recarga, maestria, varinha e cajado; 0.15.52 papéis das classes e
 magias elementais; 0.15.53 artefatos e traje de mago.
 
+**Portal do Arquipélago (decidido em 28/12, abre a 0.16):** o Arquipélago passa a ser acessado mais à frente, por um portal
+montado pelos jogadores. A chave se faz com pedaços de três chefes do Overworld, à escolha do grupo. Aceso, vale para o
+grupo todo. Moldura com pedra luminosa e um bloco próprio; o Fragmento de Fenda acende o portal em vez de ser passagem.
+Antes disso, os serviços do Santuário (ferreiro, encantador, mercador, troca de povo) precisam existir no Overworld.
+
+**Nível (proposta, falta o Luis confirmar):** sem limite de nível; cada atributo vai até 99. Ele não quer teto baixo, nem
+99 de nível, por causa do fim de jogo. XP cai quando o inimigo está muito abaixo do jogador; repetir o mesmo lugar rende
+cada vez menos; ninguém ganha XP parado. Zéfira libera conteúdo, não níveis; o 5º poder passa a exigir a vitória sobre ela.
+A curva dos atributos depois de 40 precisa render mais, senão os níveis altos não servem para nada.
+
 **Ideias a encaixar:** bússola mínima na tela (norte, sul, leste, oeste); gancho de escalada para as classes corpo a
 corpo; atualização de combate à distância junto dos escudos.
 
