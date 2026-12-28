@@ -1,5 +1,5 @@
 /** Barreiras: seguram o dano para a magia longa sair. Saem quase na hora e não se acumulam: a nova toma o lugar. */
-import { Entity, Player, system, world } from "@minecraft/server";
+import { Player, system, world } from "@minecraft/server";
 import { SKILLS } from "../build/memory";
 import { ABILITIES, Ability, afterSpell, overchargeMult, potencia } from "../classes/abilities";
 import { flash } from "../core/light";
@@ -7,7 +7,7 @@ import { vfx, type Vfx } from "../core/vfx";
 import { COL, RGBA, fx, living, log, msg, now, playersNear, sound, up, naMira } from "../core/util";
 import { aoTrocarBarreira, quebrou, registraBarreira, trocaBarreira } from "./barreiras";
 import { defineConjuracao } from "./conjuracao";
-import { segue, tira } from "./efeitos";
+import { BARREIRA_ARCANA, BARREIRA_JURA, barreira } from "../core/camadas";
 import { registraSinal } from "./sinais";
 import { dura } from "./favores";
 
@@ -16,9 +16,9 @@ const def = (a: Ability) => ABILITIES.set(a.id, a);
 export type TipoBarreira = "barreira_arcana" | "juramento_luz";
 export const BARREIRA_DURA: Record<TipoBarreira, number> = { barreira_arcana: 240, juramento_luz: 320 };
 export const JURAMENTO_ALCANCE = 8;
-const ARTE: Record<TipoBarreira, { fases: Vfx[]; golpe: Vfx; fim: Vfx; cor: RGBA; nome: string }> = {
-  barreira_arcana: { fases: ["mg_barr_1", "mg_barr_2", "mg_barr_3"], golpe: "mg_barr_golpe", fim: "mg_barr_estoura", cor: COL.arcanoClaro, nome: "Barreira Arcana" },
-  juramento_luz: { fases: ["mg_jura_1", "mg_jura_2", "mg_jura_3"], golpe: "mg_jura_golpe", fim: "mg_jura_estoura", cor: COL.sagrado, nome: "Juramento da Luz" },
+const ARTE: Record<TipoBarreira, { base: number; golpe: Vfx; fim: Vfx; cor: RGBA; nome: string }> = {
+  barreira_arcana: { base: BARREIRA_ARCANA, golpe: "mg_barr_golpe", fim: "mg_barr_estoura", cor: COL.arcanoClaro, nome: "Barreira Arcana" },
+  juramento_luz: { base: BARREIRA_JURA, golpe: "mg_jura_golpe", fim: "mg_jura_estoura", cor: COL.sagrado, nome: "Juramento da Luz" },
 };
 
 interface Escudo {
@@ -29,17 +29,12 @@ interface Escudo {
   golpes: number;
   ate: number;
   fase: number;
-  e?: Entity;
-  solta?: () => void;
 }
 const escudos = new Map<string, Escudo>();
 export const escudoDe = (p: Player) => escudos.get(p.id);
 
-function desenha(s: Escudo) {
-  s.solta?.();
-  s.e = vfx(s.p.dimension, ARTE[s.tipo].fases[s.fase], s.p.location, { x: 0, y: 0, z: 1 });
-  s.solta = segue(s.e, () => (s.p.isValid ? s.p.location : undefined), Math.max(1, s.ate - now()));
-}
+/** camada no próprio protegido: anda junto com o corpo */
+const desenha = (s: Escudo) => barreira(s.p, "placas", ARTE[s.tipo].base + s.fase);
 
 /** tira o escudo; `estoura` = partiu-se, senão só se apaga */
 export function desfazBarreira(id: string, estoura = false) {
@@ -47,8 +42,8 @@ export function desfazBarreira(id: string, estoura = false) {
   if (!s) return;
   escudos.delete(id);
   try {
-    s.solta?.();
     if (!s.p.isValid) return;
+    barreira(s.p, "placas", 0);
     const a = ARTE[s.tipo];
     const dim = s.p.dimension;
     if (estoura) {
@@ -160,23 +155,16 @@ world.afterEvents.worldLoad.subscribe(() =>
   system.run(() => {
     system.runInterval(() => {
       for (const [id, s] of escudos)
-        if (!s.p.isValid || !living(s.p)) {
-          s.solta?.();
-          escudos.delete(id);
-        } else if (now() >= s.ate) desfazBarreira(id);
-        // o desenho sai sozinho junto com o chunk ou na troca de dimensão
-        else if (s.e && !s.e.isValid) desenha(s);
+        if (!s.p.isValid || !living(s.p) || now() >= s.ate) desfazBarreira(id);
     }, 5);
     world.afterEvents.entityDie.subscribe((ev) => {
       const e = ev.deadEntity;
       if (e.typeId !== "minecraft:player") return;
-      escudos.get(e.id)?.solta?.();
-      escudos.delete(e.id);
+      desfazBarreira(e.id);
     });
-    world.afterEvents.playerLeave.subscribe((ev) => {
-      escudos.get(ev.playerId)?.e && tira(escudos.get(ev.playerId)!.e);
-      escudos.delete(ev.playerId);
-    });
+    world.afterEvents.playerLeave.subscribe((ev) => void escudos.delete(ev.playerId));
+    // como o Véu e a Bolha: a troca de dimensão encerra a barreira
+    world.afterEvents.playerDimensionChange.subscribe((ev) => desfazBarreira(ev.player.id));
   })
 );
 

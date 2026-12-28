@@ -1,9 +1,10 @@
-/** As Três Irmãs, golpe a golpe: todos avisam antes de ferir, esquivar evita, ferro completo nunca morre de vida cheia e
+/** As Três Irmãs, golpe a golpe: todos avisam antes de ferir, esquivar evita, sair a pé escapa, cada um tem o seu desenho,
+ *  as investidas vão para cima (nunca duas juntas), ferro completo nunca morre de vida cheia e
  *  nunca três ao mesmo tempo (fendas:simirmasgolpes). As seis ordens de queda terminam (fendas:simirmasordens).
  *  SÓ no mundo de teste. */
 import { Player, system, world } from "@minecraft/server";
 import { Luta, REGRAS, irmasTeste } from "../boss/irmas";
-import { DANO, EST, GOLPES, Qual, TETO, Zona, registro, teto } from "../boss/irmas_golpes";
+import { DANO, EST, GOLPES, Qual, TETO, Zona, desenhado, registro, teto } from "../boss/irmas_golpes";
 import { IMPACTO } from "../boss/irmas_pontas";
 import { FINAIS } from "../boss/irmas_falas";
 import { getRT } from "../combat/state";
@@ -16,8 +17,25 @@ const CLIPES_DE: Record<string, string[]> = {
   bracada: ["golpe1"], torta: ["golpe2"], caldo: ["solta"], lanterna: ["golpe1"], lamento: ["area"], luzes: ["solta"], chuva: ["solta"],
   fogo: ["solta", "solta"], galhada: ["golpe1", "golpe2", "golpe1"], julgamento: ["area"], cetro: ["golpe1"], raio: ["solta"],
   patada: ["golpe1"], pancada: ["area"], garrafas: ["solta", "solta", "solta"],
+  salto: ["golpe1"], mergulho: ["area"], nevoa: ["golpe1"], galhos: [],
 };
-const DIRETO = ["bracada", "torta", "lanterna", "fogo", "galhada", "julgamento", "cetro", "raio", "patada", "pancada"];
+const DIRETO = ["bracada", "torta", "lanterna", "fogo", "galhada", "julgamento", "cetro", "raio", "patada", "pancada", "salto", "mergulho", "nevoa"];
+
+const INVESTIDAS = ["salto", "mergulho", "nevoa", "galhos"];
+/** um passo a pé (0,2 bloco) para o ponto mais perto fora de todas as marcas; parado se já está fora */
+function sai(L: Luta, p: Player) {
+  const o = p.location;
+  if (L.zonas.every((z) => !z.dentro(o))) return;
+  for (let r = 0.3; r <= 8; r += 0.3)
+    for (let k = 0; k < 24; k++) {
+      const c = Math.cos((k / 24) * Math.PI * 2),
+        s = Math.sin((k / 24) * Math.PI * 2);
+      const q = { x: o.x + c * r, y: o.y, z: o.z + s * r };
+      const a = L.arena;
+      if (q.x < a.x0 + 0.3 || q.x > a.x1 - 0.3 || q.z < a.z0 + 0.3 || q.z > a.z1 - 0.3) continue;
+      if (L.zonas.every((z) => !z.dentro(q))) return p.teleport({ x: o.x + c * 0.2, y: o.y, z: o.z + s * 0.2 });
+    }
+}
 
 /** dá para sair a pé do que vai cair? procura um ponto fora, ao alcance do tempo que resta, sem poça nem chuva */
 function temSaida(L: Luta, z: Zona, p: Player): boolean {
@@ -57,12 +75,16 @@ async function run(parte: "golpes" | "ordens") {
       await wait(60);
       let esquiva = false;
       let voa = false;
+      let aPe = false;
       const roda = system.runInterval(() => {
+        if (aPe && living(p)) sai(L, p);
         if (esquiva) getRT(p).dodgeUntil = system.currentTick + 5;
-        if (voa && living(p)) p.teleport({ x: fogo.x, y: fogo.y + 6, z: fogo.z - 5 });
+        // quem voa muda de rumo quando a linha trava: aí o teste não o segura mais no lugar
+        if (voa && living(p) && !(aPe && L.zonas.length)) p.teleport({ x: fogo.x, y: fogo.y + 6, z: fogo.z - 5 });
       }, 1);
 
       /** um golpe isolado: a irmã a 3 blocos do fogo, o boneco a `d` dela */
+      let chegou = 99;
       const um = async (q: Qual, g: string, d: number) => {
         const I = irma(L, q);
         I.papel = "principal";
@@ -81,8 +103,16 @@ async function run(parte: "golpes" | "ordens") {
         cura([p]);
         registro.length = 0;
         maior = soma = 0;
+        desenhado.length = 0;
+        L.investeEm = 0;
+        chegou = 99;
+        const segue = system.runInterval(() => {
+          const e = irma(L, q).e;
+          if (e.isValid) chegou = Math.min(chegou, Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z));
+        }, 1);
         irmasTeste.usa(L, q, g, p);
         await wait(Math.max(GOLPES[g].dura, g === "luzes" || g === "chuva" ? 120 : g === "lamento" ? 70 : 0) + 12);
+        system.clearRun(segue);
         const feriu = registro.find((x) => x[0].startsWith("acerto:") || x[0].startsWith("gota:"));
         const aviso = registro.find((x) => x[0].startsWith("aviso:"));
         const meus = registro.filter((x) => x[0] === "estado:" + q);
@@ -93,11 +123,18 @@ async function run(parte: "golpes" | "ordens") {
         return { clipes: clipes.map((x) => NOME[x[2]!]), noQuadro, feriu, aviso, dano: maior, soma, golpes: registro.filter((x) => x[0].startsWith("acerto:")).length };
       };
       if (parte === "golpes") {
-      const casos: [Qual, string, number][] = [["hag", "bracada", 3], ["hag", "torta", 4], ["hag", "caldo", 6], ["triste", "lanterna", 2], ["triste", "lamento", 6], ["triste", "luzes", 4], ["triste", "chuva", 6], ["maj", "fogo", 6], ["maj", "galhada", 6], ["maj", "julgamento", 6], ["maj", "cetro", 2.5], ["maj", "raio", 8]];
+      const casos: [Qual, string, number][] = [["hag", "bracada", 3], ["hag", "torta", 4], ["hag", "caldo", 6], ["triste", "lanterna", 2], ["triste", "lamento", 6], ["triste", "luzes", 4], ["triste", "chuva", 6], ["maj", "fogo", 6], ["maj", "galhada", 6], ["maj", "julgamento", 6], ["maj", "cetro", 2.5], ["maj", "raio", 8], ["hag", "salto", 8], ["triste", "nevoa", 9], ["maj", "galhos", 8]];
       const prova = async ([q, g, d]: [Qual, string, number]) => {
         voa = g === "raio";
         esquiva = false;
         const a = await um(q, g, d);
+        check(`${g}: desenha com efeito quadro a quadro`, desenhado.length > 0, [...new Set(desenhado)].join());
+        if (INVESTIDAS.includes(g)) {
+          const e = irma(L, q).e.location;
+          const perto = chegou; // o golpe empurra quem apanha: vale o mais perto que ela chegou
+          check(`${g}: vai para cima (de ${d} blocos acaba perto)`, q === "maj" ? perto < d : perto <= 3, `${perto.toFixed(1)} blocos`);
+          check(`${g}: acaba no chão, não afundada`, Math.abs(e.y - L.chao) < 0.6, (e.y - L.chao).toFixed(2));
+        }
         check(`${g}: acerta quem fica parado`, !!a.feriu, `vida ${vida().currentValue.toFixed(1)}, na arena ${L.gente.length}; ${registro.slice(0, 6).map((x) => x[0]).join(",")}`);
         const antes = a.feriu && a.aviso ? a.feriu[1] - a.aviso[1] : -1;
         check(`${g}: avisa antes de ferir`, antes >= 14, `${antes} ticks`);
@@ -108,6 +145,13 @@ async function run(parte: "golpes" | "ordens") {
         const b = await um(q, g, d);
         check(`${g}: esquivar evita`, b.golpes === 0, `${b.golpes} golpes`);
         esquiva = false;
+        // os que marcam uma área: andando para fora dela quando a marca aparece, escapa
+        if (!["lamento", "luzes", "chuva"].includes(g)) {
+          aPe = true;
+          const c = await um(q, g, d);
+          check(`${g}: sair a pé da área escapa`, c.golpes === 0 && !!c.aviso, `${c.golpes} golpes`);
+          aPe = false;
+        }
         voa = false;
       };
       for (const c of casos) await prova(c);
@@ -147,7 +191,16 @@ async function run(parte: "golpes" | "ordens") {
       await ate(() => hag.brejo && hag.e.typeId.endsWith("brejo"), 120);
       await wait(90);
       check("vira a do brejo", hag.brejo);
-      for (const c of [["hag", "patada", 3], ["hag", "pancada", 3], ["hag", "garrafas", 6]] as [Qual, string, number][]) await prova(c);
+      for (const c of [["hag", "patada", 3], ["hag", "pancada", 3], ["hag", "garrafas", 6], ["hag", "mergulho", 8]] as [Qual, string, number][]) await prova(c);
+      // cortada no meio do mergulho, ela não fica dentro do chão
+      L.marcados = [];
+      irmasTeste.usa(L, "hag", "mergulho", p);
+      await wait(18);
+      const fundo = irma(L, "hag").e.location.y;
+      irmasTeste.usa(L, "hag", "patada", p);
+      await wait(2);
+      check("mergulho cortado: ela volta à tona", fundo < L.chao - 0.8 && Math.abs(irma(L, "hag").e.location.y - L.chao) < 0.6, `${(fundo - L.chao).toFixed(1)} -> ${(irma(L, "hag").e.location.y - L.chao).toFixed(1)}`);
+      await wait(50);
       check("o dano declarado fica no degrau da Clériga", Math.max(...Object.values(DANO)) <= 14, String(Math.max(...Object.values(DANO))));
 
       // ---- luta solta: nunca três, e dois nunca caem juntos ----
@@ -165,7 +218,9 @@ async function run(parte: "golpes" | "ordens") {
         zonas = 0,
         semSaida = "";
       const vistas = new Set<Zona>();
+      let duas = 0;
       const olha = system.runInterval(() => {
+        duas = Math.max(duas, l2.irmas.filter((x) => x.golpe && INVESTIDAS.includes(x.golpe)).length);
         maisEfeitos = Math.max(maisEfeitos, l2.perigos.length);
         for (const z of l2.zonas) {
           if (vistas.has(z)) continue;
@@ -189,12 +244,21 @@ async function run(parte: "golpes" | "ordens") {
       system.clearRun(olha);
       check("sozinho: nunca mais de um efeito na arena", maisEfeitos === 1, String(maisEfeitos));
       check("todo golpe marcado deixa saída a pé", zonas >= 15 && !semSaida, `${zonas} marcas; ${semSaida}`);
-      const quedas = registro.filter((x) => x[0].startsWith("impacto:")).map((x) => ({ q: x[0].split(":")[1], t: x[2]! }));
+      const quedas = registro.filter((x) => x[0].startsWith("impacto:")).map((x) => ({ q: x[0].split(":")[1], g: x[0].split(":")[2], t: x[2]! }));
       let perto = 999;
       for (const a of quedas) for (const b of quedas) if (a.q !== b.q) perto = Math.min(perto, Math.abs(a.t - b.t));
       check("na luta solta elas atacam", quedas.length >= 8 && new Set(quedas.map((x) => x.q)).size >= 2, `${quedas.length} golpes`);
       check("nunca três ao mesmo tempo", juntas <= 2, String(juntas));
+      const idas = registro.filter((x) => x[0].startsWith("investida:"));
+      check("na luta solta a líder vai para cima (90 s)", idas.length >= 5, `${idas.length} investidas, ${new Set(idas.map((x) => x[0])).size} irmãs`);
+      check("nunca duas investidas ao mesmo tempo", duas === 1, String(duas));
       check("golpes de irmãs diferentes nunca caem juntos", perto >= REGRAS.folgaSo, `${perto} ticks`);
+      let junto = 999;
+      for (const a of quedas) for (const b of quedas) if (a.q !== b.q && INVESTIDAS.includes(a.g)) junto = Math.min(junto, Math.abs(a.t - b.t));
+      check("nada de outra irmã cai a menos de 2 s de uma investida", junto >= 40, `${junto} ticks`);
+      let dois = 999;
+      for (const a of quedas) for (const b of quedas) if (a.q !== b.q && GOLPES[a.g].grande && GOLPES[b.g].grande) dois = Math.min(dois, Math.abs(a.t - b.t));
+      check("dois golpes grandes de irmãs diferentes nunca caem em 2 s", dois >= 40, `${dois} ticks`);
       check("partículas com teto", teto.maior <= TETO.chamadas, String(teto.maior));
       irmasTeste.acaba(l2);
       system.clearRun(roda);

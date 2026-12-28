@@ -385,3 +385,16 @@ export function dealDamage(target: Entity, amount: number, source?: Entity, caus
     danoDoMod.miudo = antes.miudo;
   }
 }
+
+/** os ganchos de dano rodam depois da vida extra: dano somado ali precisa ser dividido por ela, ou sai multiplicado nos fortes */
+export function vidaExtra(e: Entity): number {
+  const v = e.getDynamicProperty("fendas:hpmul");
+  return typeof v === "number" && v > 0 ? v : 1;
+}
+/** vida como o jogador a sente: a nativa vezes a vida extra (faixa, grupo, fase) */
+export function vidaEfetiva(e: Entity): { atual: number; max: number } | undefined {
+  const h = e.getComponent("minecraft:health");
+  if (!h) return undefined;
+  const x = vidaExtra(e);
+  return { atual: Math.ceil(Math.max(0, h.currentValue) * x), max: Math.round(h.effectiveMax * x) };
+}

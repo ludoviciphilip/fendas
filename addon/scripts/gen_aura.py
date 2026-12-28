@@ -16,6 +16,7 @@ import gen_vfx as V
 import gen_armas as G
 import conj_aura as CJ
 import barreira_camada as BC
+import efeitos_camada as EC
 
 ADDON = G.ADDON
 RP = ADDON / "RP"
@@ -620,6 +621,11 @@ def main():
     # ---- véu e bolha
     l_bar, a_bar, liga_bar = BC.corpo(V, D, rcs, grava_geo, esqueleto)
     lista += l_bar
+    # ---- efeitos longos (ossos, hino, bênçãos, pressa...), vários ao mesmo tempo
+    l_ef, a_ef, liga_ef = EC.corpo(V, D, rcs, grava_geo, esqueleto)
+    lista += l_ef
+    liga_bar = {**liga_bar, **liga_ef}
+    a_bar = {**a_bar, **a_ef}
     D["scripts"]["pre_animation"] = [x for x in D["scripts"]["pre_animation"] if "variable.fendas_cj_" not in x and "variable.fendas_jr" not in x]
     D["scripts"]["pre_animation"] += CJ.relogio()
     # há quanto tempo o jorro está aberto: ele cresce ao nascer

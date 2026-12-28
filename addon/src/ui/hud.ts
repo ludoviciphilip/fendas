@@ -3,7 +3,7 @@ import { estadoHud } from "./estado_hud";
 import { getData } from "../core/data";
 import { ganhoXp, getRT, levelCap, maxMp, maxSt, exhausted, xpToNext } from "../combat/state";
 import { selectedFor } from "../classes/abilities";
-import { now, hudTitleSuppressed } from "../core/util";
+import { now, hudTitleSuppressed, vidaEfetiva } from "../core/util";
 import { lockTarget } from "../combat/lockon";
 
 /**
@@ -72,8 +72,8 @@ export function buildHudString(p: Player): string | undefined {
   const lt = lockTarget(p);
   if (lt)
     try {
-      const h = lt.getComponent("minecraft:health");
-      resto += `§c◎ ${h ? Math.ceil(h.currentValue) + "♥" : ""} `;
+      const v = vidaEfetiva(lt);
+      resto += `§c◎ ${v ? v.atual + "♥" : ""} `;
     } catch {}
 
   // XP: o quanto falta e, por alguns segundos, o que acabou de entrar

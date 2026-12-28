@@ -10,7 +10,8 @@ import { RGBA, basisFromYaw, fx, living, log, msg, now, sound, up } from "../cor
 import { TIPO_NOME, Tipo } from "../realm/afinidades";
 import { defineConjuracao } from "./conjuracao";
 import { aura, pulso } from "./formas";
-import { junto, tira } from "./vfx_segue";
+import { junto } from "./vfx_segue";
+import { acende, apaga } from "../core/camadas";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const PEDRA: RGBA = [0.56, 0.54, 0.5, 1];
@@ -36,7 +37,6 @@ def({
   cd: 400,
   cast: (p) => {
     const dim = p.dimension;
-    let pedras_: Entity | undefined;
     const ok = aura(p, nada, {
       raio: 0,
       dura: PEDRA_DURA,
@@ -47,7 +47,7 @@ def({
       },
       fim: () => {
         pedras.delete(p.id);
-        tira(pedras_);
+        apaga(p, "pedrinhas");
         if (!p.isValid || !living(p)) return;
         vfx(p.dimension, "mg_pedra_quebra", p.location, p.getViewDirection());
         sound(p.dimension, "dig.stone", p.location, 0.9, 0.8);
@@ -57,7 +57,7 @@ def({
     pedras.set(p.id, now() + PEDRA_DURA);
     p.addEffect("slowness", PEDRA_DURA, { amplifier: 0, showParticles: false });
     junto(p, "mg_placas");
-    pedras_ = junto(p, "mg_pedrinhas", 0, { enquanto: () => empedrado(p.id) });
+    acende(p, "pedrinhas", PEDRA_DURA, { enquanto: () => empedrado(p.id) });
     system.runTimeout(() => {
       if (!p.isValid) return;
       sound(p.dimension, "random.anvil_land", p.location, 0.25, 0.6);

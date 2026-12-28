@@ -321,7 +321,7 @@ async function run() {
           await lanca(VEU.id);
           await lanca(outra);
           check(`${outra} toma o lugar do véu`, de() && !veuDe(p), `${de()} ${!!veuDe(p)}`);
-          check(`${outra}: o desenho no corpo troca`, p.getProperty(BARREIRA) === (outra === "bolha" ? 4 : 0), `${p.getProperty(BARREIRA)}`);
+          check(`${outra}: o desenho no corpo troca`, p.getProperty(BARREIRA) === (outra === "bolha" ? 4 : 5), `${p.getProperty(BARREIRA)}`);
           await lanca(VEU.id);
           check(`o véu toma o lugar de ${outra}`, !de() && !!veuDe(p), `${de()} ${!!veuDe(p)}`);
         }

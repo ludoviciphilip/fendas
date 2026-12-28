@@ -12,6 +12,7 @@ import { estica, junto, porte, rumoDe, tira } from "./vfx_segue";
 import { usouNecromancia } from "./reacao_mortos";
 import { MARCA, TIPO_SERVO, chaoEm, estado, golpeNoCompanheiro, golpesDePerto, inimigoDeCompanheiro, iscas, nasce, passo, provoca, startSeguidores, tomba } from "./seguidores";
 import { dura } from "./favores";
+import { acende, conta as contaNoCorpo } from "../core/camadas";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const OSSO: RGBA = [0.82, 0.9, 0.78, 0.9];
@@ -112,19 +113,13 @@ function pensa(s: Servo) {
 }
 
 // ---------------- osso que protege ----------------
-const guardas = new Map<string, { p: Player; ate: number; golpes: number; ossos?: Entity }>();
+const guardas = new Map<string, { p: Player; ate: number; golpes: number }>();
 /** quantas peças de osso o desenho mostra */
-const conta = (g: { golpes: number; ossos?: Entity }) => {
-  try {
-    g.ossos?.setProperty("fendas:longe", g.golpes);
-  } catch {}
-};
+const mostraOssos = (g: { p: Player; golpes: number }) => contaNoCorpo(g.p, "ossos", g.golpes);
 export function protege(quem: Player, tempo = GUARDA.dura) {
-  tira(guardas.get(quem.id)?.ossos);
-  const g: { p: Player; ate: number; golpes: number; ossos?: Entity } = { p: quem, ate: now() + tempo, golpes: GUARDA.golpes };
+  const g = { p: quem, ate: now() + tempo, golpes: GUARDA.golpes };
   guardas.set(quem.id, g);
-  g.ossos = junto(quem, "mg_ossos", 0, { enquanto: () => guardas.get(quem.id) === g && g.golpes > 0 && living(quem) });
-  conta(g);
+  acende(quem, "ossos", tempo, { valor: g.golpes, enquanto: () => guardas.get(quem.id) === g && g.golpes > 0 && living(quem) });
 }
 
 // ---------------- último suspiro ----------------
@@ -277,7 +272,7 @@ export function startNecromancia(devolveMana: (p: Player, n: number) => void) {
         ev.damage *= 1 - GUARDA.corta;
         // antes do evento não se cria nem se muda entidade
         system.run(() => {
-          conta(g);
+          mostraOssos(g);
           if (g.p.isValid) vfx(g.p.dimension, "mg_osso_quebra", up(g.p.location, porte(g.p)), g.p.getViewDirection(), { tam: 0.8 });
         });
         return;

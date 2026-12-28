@@ -1,0 +1,64 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.vfx_ir_braco",
+    "texture_width": 24,
+    "texture_height": 192,
+    "visible_bounds_width": 100,
+    "visible_bounds_height": 100,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "a",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      0.4,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -14.4,
+        0.4,
+        -224
+       ],
+       "size": [
+        28.8,
+        0,
+        216
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          24,
+          192
+         ],
+         "uv_size": [
+          -24,
+          -192
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

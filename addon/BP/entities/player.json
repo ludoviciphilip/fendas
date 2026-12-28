@@ -237,7 +237,16 @@
           "type": "int",
           "range": [
             0,
-            4
+            10
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "fendas:efeitos": {
+          "type": "int",
+          "range": [
+            0,
+            8191
           ],
           "default": 0,
           "client_sync": true

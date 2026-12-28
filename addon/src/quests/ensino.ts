@@ -84,10 +84,14 @@ const faltaReputacao = (l: Licao) => l.falta.some((f) => f.startsWith("ser "));
 /** oferta de uma lição: o que é, o que falta e o começo. true = a conversa acabou */
 export async function oferece(p: Player, m: Mostra, l: Licao, voz: Voz, onde: Onde, trabalho?: Trabalho): Promise<boolean> {
   const M = MISSOES.get(l.id)!;
-  const sobre = l.surpresa ? `§d${l.rotulo}` : `§6${l.rotulo}§r\n"${M.pede}"\n§7${FONTE[l.id].tarefa}`;
+  const nome = l.surpresa ? `§d${l.rotulo}§r` : `§6${l.rotulo}§r`;
+  const historia = l.surpresa ? "" : `"${M.pede}"\n§7${FONTE[l.id].tarefa}`;
+  const sobre = historia ? `${nome}\n${historia}` : nome;
   if (l.falta.length) {
     const rep = !!trabalho && faltaReputacao(l);
-    const r = await m(`${voz.cedo}${rep ? ` ${trabalho!.fala}` : ""}\n\n${sobre}\n\n§cFalta: ${l.falta.join(", ")}.`, [...(rep ? [trabalho!.botao] : []), "Voltar"]);
+    // fala curta, nome e o que falta primeiro (cabem na primeira tela); o convite de trabalho e a história vêm depois
+    const depois = [rep ? trabalho!.fala : "", historia].filter(Boolean).join("\n\n");
+    const r = await m(`${voz.cedo}\n${nome}\n§cFalta: ${l.falta.join(", ")}.§r${depois ? `\n\n${depois}` : ""}`, [...(rep ? [trabalho!.botao] : []), "Voltar"]);
     if (rep && r === 0 && p.isValid) {
       await trabalho!.abre();
       return true;

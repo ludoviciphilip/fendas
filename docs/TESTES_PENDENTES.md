@@ -3,6 +3,36 @@
 Lista única do que só o Luis consegue confirmar jogando (visual, controle, som, ritmo). Sem spoilers.
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
+## 0.15.49, parte A (`scriptevent fendas:simpaginas` e `fendas:simcorpo` antes)
+- [ ] Mira travada num guardião: o número ao lado de ◎ é a vida cheia (132, não 32) e desce junto com os golpes? Igual ao Ler Inimigo?
+- [ ] Grimório: "Virar a folha" e "Folha anterior" mostram uma folha curva atravessando o livro (0,9 s)? Com o livro parado não sobra folha à vista?
+- [ ] Lição sem requisito (ex.: Taboa): "Falta" aparece na primeira tela, abaixo do nome; a história vem em "Continuar". Nas outras conversas nada fica cortado, no PC e no Switch?
+- [ ] Zulmira, Candeia, Taboa, Silvério e Aroeira têm retrato na conversa (a Voz das Pedras fica com a estrela).
+- [ ] Barreira Arcana, Juramento, ossos, pedrinhas, hino, auréola, égide, Força, Amparo, asas e Pressa: correndo em 3ª pessoa ficam no corpo? Também no amigo. Dois ao mesmo tempo (barreira e bênção) aparecem?
+- [ ] 1ª pessoa com catalisador: placas da barreira nos cantos de baixo, mira livre. Os outros efeitos agora não aparecem em 1ª pessoa: faz falta?
+- [ ] Somem no fim, ao trocar de barreira, morrer, sair e voltar e mudar de dimensão (a troca de dimensão agora também encerra a Arcana e o Juramento).
+
+## 0.15.49: o Reitor difícil e com efeitos
+
+Em sobrevivência, ala em ruínas da Academia, tocando a vela. Provado só no mundo falso; no jogo falta ver:
+- os avisos no chão: tamanho igual ao que fere, o arco do lado certo (direita dele para a esquerda), réguas sem piscar;
+- efeitos de dia e de noite, no Vibrant Visuals: não escondem o chefe nem o aviso;
+- ele correndo nas fases 1 e 2 (os pés deslizam?) e a folheada (o salto incomoda?);
+- se o estalo do tempo falso se ouve e se vê; se as brechas dão para bater;
+- a dificuldade: quantas mortes até aprender, quanto dura a luta, o FPS no Switch 2.
+
+## Três Irmãs: feitiços com efeito e investidas (0.15.49; `scriptevent fendas:simirmas`, `simirmasgolpes` e `simirmasordens` antes)
+
+Em sobrevivência, `/fendas:teste` > Ir ao coven mais próximo, limpar os cultistas e agachar junto ao fogo verde.
+- [ ] Cada feitiço aparece com efeito (Carminda: bolhas, caldeirão, ossos; Dalvina: água e lanterna; Belmira: fogo verde,
+      galhos e selos), sem esconder quem ataca. Ver de dia e de noite, com Vibrant Visuals.
+- [ ] O aro ou a faixa no chão bate com onde o golpe pega.
+- [ ] Ficar longe de quem lidera: Carminda salta, a do brejo afunda (as costas de fora) e emerge, Dalvina atravessa como
+      névoa, Belmira avança pela faixa. Dá para sair de cada uma? O mergulho não trava nem machuca ela?
+- [ ] O anel de lamento cresce no mesmo passo do dano; a chuva e as luzes acompanham o lugar certo.
+- [ ] Os passos dela andando mais depressa não parecem escorregar.
+- [ ] No Switch: sem queda de quadros com a chuva, o fogo em cruz e as poças.
+
 ## Achar as casas de bruxa e o coven (0.15.48; `scriptevent fendas:simterreno busca` antes)
 No mundo atual, sem criar outro: as regiões recusadas antes voltam a ser examinadas.
 - [ ] `/fendas:irpara casa_bruxa_torta` (e `casa_bruxa_toco`, `casa_bruxa_palafita`, `coven`): avisa que está procurando e responde em até 1 min e meio? Chegou? A casa ficou bem assentada no terreno?

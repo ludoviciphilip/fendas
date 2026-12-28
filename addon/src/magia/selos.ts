@@ -16,6 +16,7 @@ import { freios } from "./freios";
 import { registraSinal } from "./sinais";
 import { junto, porte, viajante } from "./vfx_segue";
 import { dura, larga } from "./favores";
+import { acende, apaga } from "../core/camadas";
 
 const def = (a: Ability) => ABILITIES.set(a.id, a);
 const dano = (p: Player, id: string) => SKILLS[id].base * potencia() * overchargeMult(p).mult;
@@ -199,8 +200,6 @@ interface Coro {
   p: Player;
   ate: number;
   vozes: number;
-  e?: Entity;
-  solta?: () => void;
 }
 const hinos = new Map<string, Coro>();
 export const hinoDe = (p: Player) => hinos.get(p.id);
@@ -208,15 +207,13 @@ export const hinoMult = (vozes: number) => 1 + HINO_BASE + HINO_PASSO * vozes;
 
 /** os sinos sobre a cabeça: um, mais um por voz ganha */
 function sinos(c: Coro) {
-  c.solta?.();
-  c.e = aponta(c.p.dimension, "mg_hino_coro", c.p.location, FRENTE, c.vozes + 1);
-  c.solta = segue(c.e, () => (c.p.isValid ? c.p.location : undefined), Math.max(1, c.ate - now()));
+  acende(c.p, "hino", Math.max(1, c.ate - now()), { valor: c.vozes + 1 });
 }
 function cala(id: string, mostra = true) {
   const c = hinos.get(id);
   if (!c) return;
   hinos.delete(id);
-  c.solta?.();
+  apaga(c.p, "hino");
   if (mostra && c.p.isValid) {
     vfx(c.p.dimension, "mg_hino_fim", c.p.location, FRENTE);
     msg(c.p, "§7O hino se calou.");
@@ -525,7 +522,6 @@ function inicia() {
       for (const [id, c] of hinos)
         if (!c.p.isValid) cala(id, false);
         else if (t >= c.ate) cala(id);
-        else if (c.e && !c.e.isValid) sinos(c);
       for (const [id, ate] of cegos) if (t >= ate) cegos.delete(id);
       for (const [id, f] of fracos) if (t >= f.ate) fracos.delete(id);
     }),

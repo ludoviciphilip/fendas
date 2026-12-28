@@ -1,9 +1,9 @@
 /** O Reitor golpe a golpe: todos avisam antes de ferir, parado apanha, há saída a pé, esquivar evita, o dano com ferro
- *  completo fica no teto, sobra um efeito de área por vez e as partículas têm teto. scriptevent fendas:simreitorgolpes
+ *  completo fica no teto, os tempos falsos têm sinal, nenhuma sequência parada mata quem tem 32, sobra um efeito de área por vez e as partículas têm teto. scriptevent fendas:simreitorgolpes
  *  (SÓ no mundo de teste) */
 import { Player, system, world } from "@minecraft/server";
 import { Luta, reitorTeste } from "../boss/reitor";
-import { EST, GOLPES, MEIO, REPERTORIO, TETO, Zona, particulas, registro } from "../boss/reitor_golpes";
+import { CADEIAS, EST, GOLPES, MEIO, REPERTORIO, TETO, Zona, particulas, registro } from "../boss/reitor_golpes";
 import { getRT } from "../combat/state";
 import { health, log } from "../core/util";
 import { ate, cura, palco, vesteFerro, wait } from "./reitor_util";
@@ -12,20 +12,24 @@ import { ate, cura, palco, vesteFerro, wait } from "./reitor_util";
 function saida(L: Luta, p: Player) {
   const o = p.location;
   const vivas = L.zonas.filter((z) => z.ate > system.currentTick);
-  const anda = 0.2 * Math.max(0, Math.min(...vivas.map((z) => z.ate - system.currentTick)));
-  for (let r = 0; r <= anda; r += 0.3)
+  // o tempo que vale é o das áreas em que se está; fora de todas, o da próxima a cair
+  const sobre = vivas.filter((z) => z.dentro(o));
+  const anda = 0.2 * Math.max(0, Math.min(...(sobre.length ? sobre : vivas).map((z) => z.ate - system.currentTick)));
+  for (let r = 0; r <= anda; r += 0.1)
     for (let k = 0; k < 32; k++) {
-      const q = { x: o.x + Math.cos((k / 32) * Math.PI * 2) * r, y: o.y, z: o.z + Math.sin((k / 32) * Math.PI * 2) * r };
+      const em = (r: number) => ({ x: o.x + Math.cos((k / 32) * Math.PI * 2) * r, y: o.y, z: o.z + Math.sin((k / 32) * Math.PI * 2) * r });
+      const q = em(r);
       if (Math.abs(q.x - L.centro.x) > MEIO.x - 0.5 || Math.abs(q.z - L.centro.z) > MEIO.z - 0.5) continue;
       // o ponteiro pede o raio do vão, não sair de um lugar antes da hora
-      if (vivas.every((z) => !z.dentro(q))) return q;
+      // na beirada exata o arredondamento da posição ainda conta como dentro: pede 5 cm de folga
+      if (vivas.every((z) => !z.dentro(q) && (!r || !z.dentro(em(r - 0.05))))) return q;
     }
   return undefined;
 }
 
 /** golpe -> [fase em que se testa, distância do boneco à frente dele] */
 const CASOS: [string, number, number][] = [
-  ["reguada", 1, 2.5], ["batida", 1, 2.5], ["licao", 1, 7], ["colunas", 1, 7], ["pauta", 1, 7],
+  ["reguada", 1, 2.5], ["falsa", 1, 2.5], ["batida", 1, 2.5], ["licao", 1, 7], ["colunas", 1, 7], ["pauta", 1, 7], ["folheada", 1, 9], ["ditado", 1, 9],
   ["eco", 2, 2.5], ["vaievem", 2, 7], ["suspensas", 2, 6], ["ponteiro", 2, 7],
   ["chicote", 3, 2.5], ["garra", 3, 6], ["espinheiro", 3, 6], ["investida", 3, 7], ["coroa", 3, 2.5],
   ["lanterna", 3, 8],
@@ -84,7 +88,12 @@ async function run() {
         check(`${g}: parado apanha`, soma > 0, `${soma.toFixed(2)}`);
         check(`${g}: avisa antes de ferir`, registro.some((x) => x[0].startsWith("aviso:")) && primeiro - t0 >= G.aviso - 1 && G.aviso >= 16, `${primeiro - t0} de ${G.aviso}`);
         check(`${g}: dano no teto`, maior <= 12.5 && soma <= 16, `um ${maior.toFixed(2)}, soma ${soma.toFixed(2)}, vida ${vida().effectiveMax}`);
-        check(`${g}: não deixa nada no chão`, !L.zonas.some((z) => z.ate > system.currentTick + 2) && !L.fila.length, `${L.zonas.length} zonas, ${L.fila.length} passos`);
+        await ate(() => !L.fila.length, 80);
+        check(`${g}: não deixa nada no chão`, !L.zonas.some((z) => z.ate > system.currentTick + 2) && !L.fila.length && !L.marcas.length, `${L.zonas.length} zonas, ${L.fila.length} passos, ${L.marcas.length} desenhos`);
+        if (g === "falsa" || g === "suspensas") {
+          const s = registro.find((x) => x[0] === "sinal");
+          check(`${g}: o tempo falso tem sinal antes de ferir`, !!s && primeiro - s[1] >= 8, s ? `${primeiro - s[1]} passos` : "sem sinal");
+        }
         // saída a pé: a cada aviso novo, anda para onde nada cai
         await prepara();
         const vistas = new Set<Zona>();
@@ -113,6 +122,31 @@ async function run() {
         }
         r.dodgeUntil = 0;
         check(`${g}: esquivar evita`, soma === 0, `${soma.toFixed(2)}`);
+      }
+      // cada sequência, parado do começo ao fim
+      for (const f of [1, 2, 3]) {
+        reitorTeste.muda(L, f);
+        await ate(() => L.estado !== EST.muda, 80);
+        await wait(10);
+        for (const cadeia of CADEIAS[f]) {
+          L.pergunta = undefined;
+          L.cantoEm = L.perguntaEm = system.currentTick + 100000;
+          await ate(() => system.currentTick >= L.ocupadaAte && !L.fila.length, 300);
+          L.e.teleport({ x: c.x, y: c.y, z: c.z + 3 });
+          p.teleport({ x: c.x + 0.3, y: c.y, z: c.z + 0.5 });
+          health(L.e)!.resetToMaxValue();
+          cura([p]);
+          await wait(14);
+          cura([p]);
+          await wait(2);
+          maior = soma = 0;
+          reitorTeste.pausa = false;
+          L.castigoEm = system.currentTick + 100000;
+          reitorTeste.cadeia(L, cadeia, p);
+          await ate(() => !L.seq.length && system.currentTick >= L.ocupadaAte - 1, 500, 1);
+          reitorTeste.pausa = true;
+          check(`sequência ${cadeia.join("+")}: fere e não mata quem tem 32`, soma > 0 && soma < 32, soma.toFixed(2));
+        }
       }
       // a resposta errada também respeita o teto
       await ate(() => system.currentTick >= L.ocupadaAte && !L.fila.length, 260);

@@ -1,0 +1,35 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_rt_clarao_arcano",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/rt_clarao_arcano_0",
+    "q1": "textures/entity/vfx/rt_clarao_arcano_1",
+    "q2": "textures/entity/vfx/rt_clarao_arcano_2",
+    "q3": "textures/entity/vfx/rt_clarao_arcano_3",
+    "q4": "textures/entity/vfx/rt_clarao_arcano_4",
+    "q5": "textures/entity/vfx/rt_clarao_arcano_5",
+    "q6": "textures/entity/vfx/rt_clarao_arcano_6"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_rt_clarao_arcano"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_rt_clarao_arcano"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_rt_clarao_arcano"
+   ]
+  }
+ }
+}

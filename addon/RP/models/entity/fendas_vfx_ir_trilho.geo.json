@@ -1,0 +1,64 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.fendas.vfx_ir_trilho",
+    "texture_width": 32,
+    "texture_height": 32,
+    "visible_bounds_width": 14,
+    "visible_bounds_height": 12,
+    "visible_bounds_offset": [
+     0,
+     2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "raiz",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "a",
+     "parent": "raiz",
+     "pivot": [
+      0,
+      0.4,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -19.2,
+        0.4,
+        -16
+       ],
+       "size": [
+        38.4,
+        0,
+        32
+       ],
+       "uv": {
+        "up": {
+         "uv": [
+          32,
+          32
+         ],
+         "uv_size": [
+          -32,
+          -32
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

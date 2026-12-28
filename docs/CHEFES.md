@@ -66,7 +66,7 @@ correntes (30), lança dupla (40), lanças lentas em ritmo fixo (30), espinhos e
 ## As Três Irmãs, coven (0.15.42; `fendas:simirmas`, `simirmasgolpes`, `simirmasordens`)
 Carminda (a assustadora), Dalvina (a triste) e Belmira (a majestosa). Código: `boss/irmas.ts` (luta), `boss/irmas_golpes.ts`
 (golpes), `boss/irmas_pontas.ts` (de onde cada efeito sai, medido nos modelos; o alcance do corpo a corpo vem daí),
-`boss/irmas_falas.ts`; modelos em `art/blockbench/irma_*`, por cima do provisório de `scripts/gen_irmas.py`.
+`boss/irmas_falas.ts`; efeitos quadro a quadro `ir_*` no fim de `scripts/gen_vfx.py`; modelos em `art/blockbench/irma_*`, por cima do provisório de `scripts/gen_irmas.py`.
 
 **Começo:** sem cultista de pé, agachar 3 s junto ao fogo verde. Vale na noite de ritual (lua cheia ou nova) ou com uma maçã
 dourada ou uma Brasa das Três na mão. Paga a oferenda, o fogo fica acordado até a vitória: tentar de novo não custa nada.
@@ -80,7 +80,16 @@ do `beforeEvents` o motor a entrega já com o dano bruto descontado.
 luzes e 2 chuvas.
 
 **Ritmo:** com três vivas, uma principal ataca, outra apoia e a terceira observa na pedra (sofre 60% menos ali); trocam a
-cada 18 s. Golpes de irmãs diferentes nunca caem a menos de 1,5 s um do outro sozinho (0,8 s em grupo).
+cada 18 s (a troca só espera uma investida em curso). Golpes de irmãs diferentes nunca caem a menos de 1,5 s um do outro
+sozinho (0,8 s em grupo), e nunca há três agindo juntas. O apoio rodeia o alvo de longe.
+
+**Investidas (0.15.49):** só a que lidera (principal ou a última), quando o alvo está a mais de 3,5 blocos; nunca duas ao
+mesmo tempo, no mínimo 3 s entre uma e outra, 7,5 s de recarga para cada, e nenhum golpe marcado de outra irmã a menos de
+2,2 s do impacto (o mesmo vale entre dois golpes de 12 ou mais). Depois de cada uma ela fica 1 s parada (brecha). Quem lidera anda a 3,0 a 3,4 blocos/s (o jogador anda a
+4,3): quem alcança é a investida.
+
+**Aviso no chão:** ao contrário da regra 3, os feitiços e as investidas marcam a área real (pedido do Luis: efeitos como os
+das magias do jogador). Os golpes de braço continuam avisando só com pose e som.
 
 **Vida (uma pessoa):** Carminda 120 (a mesma barra nas duas formas), Dalvina 80, Belmira 130, com a couraça de elite. Cada
 pessoa a mais soma 70% de vida e 50% de postura (2: x1,7; 3: x2,4; 5: x3,8; 6: x4,5). A última de pé entra com no máximo 60%
@@ -106,12 +115,35 @@ Dano antes dos multiplicadores (faixa elite). Com ferro completo no Difícil, a 
 | Belmira | Galhada sob os pés, três vezes | 1,2 s cada | 7 | Não parar |
 | Belmira | Julgamento | 1,5 s | 14 | Sair da marca |
 | Belmira | Golpe de cetro | 0,9 s | 10 | Recuar, esquivar |
+| Carminda | **Salto** e braçada no aro | 1,8 s | 10 | Sair do aro, esquivar |
+| Do brejo | **Mergulho** na lama e emerge | 2,1 s | 12 | Sair do aro, esquivar |
+| Dalvina | **Névoa**: atravessa e varre | 1,8 s | 7 | Sair do aro, esquivar |
+| Belmira | **Galhada** em avanço pela faixa | 1,3 s | 10 | Passo de lado, esquivar |
 | Qualquer | Raio contra quem voa | 1,4 s | 10 | Mudar de rumo, esquivar |
 
 Quando uma cai, as outras ganham o golpe marcante dela (Carminda: braçada; Dalvina: lamento; Belmira: galhada). A ordem das
 duas primeiras quedas e quem fica decidem as falas do fim (seis finais). A última, aos 25%, tenta um ritual no fogo: de duas
 a quatro velas em volta (dois golpes cada). Quebrando todas em 20 s ela cansa por 6 s; senão vem uma onda do fogo (14, pular
 ou esquivar) e ela recupera 12%.
+
+**Nível recomendado (proposta, 0.15.49): 18 com ferro completo; 15 com diamante completo.** É a faixa elite ("justo no
+nível 20"). Nível 5 sem armadura, como no relato de 28/12, morre em dois golpes de 10.
+
+Golpes até morrer, por vida máxima (16: mago sem Vigor; 30: Guerreiro novo; 44: Vigor 13, por volta do nível 15 a 18).
+Ferro: curva medida no servidor com outros chefes elite no Difícil, guerreiro. Diamante: **estimativa** por fórmula, sem
+medida. Nada disso foi medido nesta luta.
+
+| Dano de tabela (golpes) | Ferro, por golpe | 16 / 30 / 44 | Diamante, por golpe | 16 / 30 / 44 |
+|---|---|---|---|---|
+| 6 (caldo) | 6 | 3 / 5 / 8 | 2,9 | 6 / 11 / 16 |
+| 7 (lanterna, névoa, luz, garrafa, galhada brotando) | 7,3 | 3 / 5 / 7 | 3,6 | 5 / 9 / 13 |
+| 8 (lamento) | 8,7 | 2 / 4 / 6 | 4,4 | 4 / 7 / 10 |
+| 10 (braçada, salto, cetro, avanço, raio) | 11,9 | 2 / 3 / 4 | 6,1 | 3 / 5 / 8 |
+| 12 (golpe torto, patada, mergulho, fogo) | 15,5 | 2 / 2 / 3 | 8,1 | 2 / 4 / 6 |
+| 14 (pancada, julgamento, onda do ritual) | 19,5 | 1 / 2 / 3 | 10,3 | 2 / 3 / 5 |
+
+**Tempo de luta:** 330 de vida somada (a última entra com no máximo 60%), couraça 4, quem observa sofre 40%. Estimativa,
+não medida: 2 a 4 minutos sozinho no nível recomendado.
 
 **Prêmio, por pessoa e por vitória:** uma Brasa das Três, Penas, diamantes, esmeraldas, experiência e, na primeira vez, o que o
 registro (`build/fontes.ts`) reserva a elas.
@@ -179,43 +211,81 @@ experiência e o que o registro (`build/fontes.ts`) reserva a ele.
 ## O Reitor, ala em ruínas da Academia (0.15.44; `fendas:simreitor`, `simreitorgolpes`, `simreitorluta`)
 Código: `boss/reitor.ts` (luta), `boss/reitor_golpes.ts` (golpes), `boss/reitor_pontas.ts` (impactos e de onde sai cada
 efeito); `scripts/gen_reitor.py` (entidades e material; o visual é `art/blockbench/reitor.bbmodel` + `scripts/reitor_rp.py`).
-Anda a 0,72 bloco/s nas fases 1 e 2 e corre a 2,5 na 3, o passo dos clipes. Colisão 1,6 x 1,9 (trono de 1,5 de largura).
+Os passos estão em `REGRAS`. Colisão 1,6 x 1,9 (trono de 1,5 de largura).
 
 **Começo:** ele está sentado no salão do fundo, imóvel e intocável, com uma vela acesa diante do trono. Tocar na vela começa
 a luta. A névoa fecha as duas passagens; os guardas da ala ficam fora do salão. Sem ninguém de pé por 10 s, ou 3 min sem
 ninguém se ferir, ele volta a sentar com vida cheia. Vencido, o trono fica vazio por 10 min. Nada é gravado.
 
-**Vida:** 400 sozinho, +70% por pessoa a mais (até 6), postura +50%. Elite (couraça 4). Uma escola por fase, e a fraqueza
-muda junto: trevas, depois fogo, depois sagrado.
+**Vida:** 900 sozinho (era 400), +70% por pessoa a mais (até 6), postura +50%. Elite (couraça 4). Uma escola por fase, e a
+fraqueza muda junto: trevas, depois fogo, depois sagrado.
 
-**Velas:** 8 na fase 1, 4 na fase 2, nenhuma na 3. Golpe forte (carregado, técnica, ou 3% da vida de uma vez) ou postura
+**Velas:** 8 na fase 1, 4 na fase 2, nenhuma na 3. Golpe forte (carregado, técnica, ou 1,5% da vida de uma vez: 13,5 sozinho) ou postura
 quebrada apaga uma (no mínimo 5 na fase 1, 1 na fase 2; uma a cada 10 s) e abre 3 s de brecha. Cada vela apagada na fase
-o faz sofrer 6% a mais. Ele canta 5 s para reacender uma e recuperar 3%; tirar 3,5% da vida no canto, ou quebrar a
+o faz sofrer 6% a mais. Ele canta 5 s para reacender uma e recuperar 3%; tirar 2% da vida no canto, ou quebrar a
 postura, o interrompe.
 
-**Pergunta:** de tempos em tempos aponta para uma pessoa (título só para ela, sinal sobre a cabeça, 2 s para responder):
-"Parado.", "Para fora." (do círculo) ou "Abaixe-se.". Certo: 4 s de brecha. Errado: dano mágico que nunca mata.
+**Pergunta:** de tempos em tempos aponta para uma pessoa (título só para ela, sinal em giz sobre a cabeça, 2 s para
+responder): "Parado.", "Para fora." (do círculo) ou "Abaixe-se.". Certo: 4 s de brecha. Errado: dano mágico que nunca mata.
 
-Tempos em ticks (20 = 1 s). Dano de tabela / esperado com ferro completo (medido no mundo falso).
+**Como ele luta (0.15.49):**
+- **Persegue.** Perto anda (1,4 a 2 blocos/s); a mais de 6 blocos corre (3,4 a 4,8; o jogador anda a 4,3 e corre a 5,6).
+  Continua vindo enquanto conjura as páginas, as colunas e o ditado.
+- **Alcança.** `folheada` some em páginas e reaparece junto, batendo num círculo; `ditado` marca o chão três vezes em quem
+  fica longe (a primeira e a última onde a pessoa vai estar, a do meio onde está).
+- **Mira adiantada** (pela velocidade medida): 2ª e 3ª páginas, 2ª leva de colunas, ditado, folheada, lâmina, estilhaços,
+  mãos, raízes em linha e investida. Saída: mudar de rumo, parar ou esquivar depois que o aviso trava.
+- **Sequências** de 2 ou 3 golpes (45% das vezes na fase 1, 55% na 2, 70% na 3). No fim de uma, e depois de trono que bate,
+  pauta, relógio e raízes em volta, ele para com estrelas sobre a cabeça e sofre 25% a mais (1,3 a 1,8 s).
+- **Tempos falsos:** `falsa` (ergue o dedo, segura, estala e só então bate, 12 passos depois) e os estilhaços parados
+  (partem 8 passos depois do estalo, em tempo que muda).
+- **Castigo:** curar 4 ou mais de uma vez a menos de 16 blocos, ou ficar 7 s na mesma distância (ou sempre longe), chama um
+  golpe de aproximação ou o ditado (no máximo um a cada 13 s).
 
-| Fase | Golpe | Aviso | Dano | Saída |
+**Aviso no chão:** aqui há desenho no chão do tamanho real da área (pedido do Luis em 0.15.49; exceção à regra 3).
+
+**O que cada fase pede:** 1, ler o compasso e não correr em linha reta; 2, esperar o estalo e a terceira batida antes de
+voltar; 3, emendar saídas sem respiro.
+
+Tempos em ticks (20 = 1 s). Dano de tabela / com ferro completo (curva medida no mundo falso).
+
+| Fase | Golpe | Aviso | Dano / ferro | Saída |
 |---|---|---|---|---|
-| 1, até 66% (luz) | Raiz em arco | 22 | 9,2 / 11,2 | recuar ou ir para as costas |
-| | Trono que bate | 28 | 9,7 / 12,0 | sair do círculo em volta dele (raio 3) |
-| | Três esferas em compasso | 22, a cada 16 | 4,8 / 4,6 cada (13,8) | um passo de lado a cada uma |
-| | Colunas de luz | 30 | 9 / 10,8 | sair do lugar |
-| | Faixas no chão, duas levas | 30 e 26 | 7 / 7,6 (uma só acerta) | ir para o vão e voltar |
-| 2, até 30% (tempo e gelo) | Arco que repete atrasado | 22 e 52 | 7 e 6,5 / 14,5 somados | não voltar antes da terceira batida |
-| | Trono que bate | 28 | 9,7 / 12,0 | sair do círculo |
-| | Lâmina que vai e volta | 24 | 6,5 / 6,9 por passada (13,7) | sair da linha |
-| | Estilhaços parados no ar | 36 | 9 / 10,8 | o vão entre as linhas |
-| | Ponteiro do relógio | 40, uma volta em 130 | 9,7 / 12,0 | ir para a distância do vão |
-| 3 (trevas) | Arco rápido | 16 | 9 / 10,8 | recuar |
-| | Mão de raízes | 24 | 8 / 9,2 (prende um pouco) | sair da marca |
+| todas | Folheada (reaparece e bate, raio 3) | 30 | 7,5 / 8,4 | sair do círculo, esquivar |
+| todas | Ditado (3 marcas, raio 1,7; acerta uma vez) | 22 cada | 8,5 / 10 | mudar de rumo |
+| 1, até 66% | Raiz em arco | 22 | 9,2 / 11,2 | recuar ou ir para as costas |
+| | Tempo falso (mesmo arco) | 40 a 54 | 9,2 / 11,2 | esperar o estalo |
+| | Trono que bate | 28 | 9,7 / 12 | sair do círculo |
+| | Três páginas em compasso | 22, a cada 16 | 4,8 / 4,6 cada (13,8) | um passo de lado a cada uma |
+| | Colunas de luz, duas levas | 30 | 6,8 / 7,3 cada (14,6) | sair e mudar de rumo |
+| | Pauta, duas levas | 30 e 26 | 7 / 7,6 (uma só acerta) | ir para o vão e voltar |
+| 2, até 30% | Arco que repete atrasado | 22 e 52 | 7 e 6,5 (14,5) | não voltar antes da terceira batida |
+| | Lâmina que vai e volta | 24 | 6,5 / 6,9 por passada (13,8) | sair da linha |
+| | Estilhaços parados | 36 a 52 | 9 / 10,8 | o vão entre as réguas |
+| | Relógio (e duas lascas) | 40, uma volta em 130 | 9,7 / 12 e 4 / 3,8 | a distância do vão |
+| 3 | Arco rápido / tempo falso | 16 / 40 a 54 | 9 / 10,8 | recuar / esperar o estalo |
+| | Três mãos (acerta uma vez) | 24 | 8 / 9,2, prende pouco | continuar saindo |
 | | Raízes em linha | 24 | 9,2 / 11,2 | andar de lado |
-| | Investida do trono | 20 | 9,7 / 12,0 | andar de lado |
+| | Investida do trono | 20 | 9,7 / 12 | andar de lado |
 | | Raízes em volta | 28 | 9,5 / 11,7 | sair de perto |
 | Voando | Luz que sobe | 24 | 8 / 9,2 | mudar de rumo ou esquivar |
+
+Parado do começo ao fim de qualquer sequência, o ferro completo perde de 19 a 28,4 de 32 (`fendas:simreitorgolpes`).
+
+**Nível recomendado: 18 (de 15 a 20), ferro completo.** Golpes até cair, com 32 de vida:
+
+| Golpe recebido | Ferro | Diamante (estimativa: 60% do ferro) |
+|---|---|---|
+| Mais forte (trono, investida, ponteiro: 12) | 3 | 5 |
+| Comum (arco, coroa, raízes: 11) | 3 | 5 |
+| Aproximação (folheada: 8,4) | 4 | 7 |
+| Leve (página: 4,6) | 7 | 12 |
+| Sequências inteiras paradas (19 a 28) | 2 | 2 a 3 |
+
+**Tempo de luta (conta, não medido no jogo).** Mago de nível 15 a 20: tiro de cajado 7 x 1,54 = 10,8, couraça tira 2 (magia
+fura metade) = 8,8 a cada 0,6 s = 14,7 por segundo com mana, uns 10 depois que ela acaba. Atirando metade do tempo: 6 a 8
+por segundo com velas e brechas. Com 400 de vida a luta durava 50 a 65 s (abaixo de 2 min); com 900, **de 1min50 a
+2min30**. Guerreiro de ferro (6,5 por golpe a cada 0,5 s, 40% do tempo): uns 3 min. O diamante do nível 15+ encurta.
 
 ## Próximos (aprovados pelo Luis em 2026-12-23: "Li e adorei TUDO!!!")
 | Chefe | Ideia central | Fase que muda tudo |

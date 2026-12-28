@@ -13,7 +13,7 @@ import { COVEN } from "./coven_dados";
 import { noiteDeRitual } from "./coven_ritual";
 
 export const TAG_VOZ = "fendas_coven_voz";
-const VOZ: Voz = {
+export const VOZ_COVEN: Voz = {
   oi: "§5\"Três pedras, e nenhuma vende nada. Fique, e aprenda.\"",
   nada: "§5\"Não temos mais o que dizer a você.\"",
   cedo: "§5\"Você ainda não aguenta ouvir isto.\"",
@@ -51,7 +51,7 @@ export async function falaComVoz(p: Player, s: Sitio, mostra?: Mostra): Promise<
   if (noiteDeRitual()) return void (await m("§5\"Hoje as pedras são deles. Volte quando o fogo baixar.\"", ["Vou embora"]));
   if (guardasDePe(p.dimension, s)) return void (await m("§5\"Com os encapuzados de pé não se ensina nada. Cale-os primeiro.\"", ["Entendi"]));
   const origem = meio(pontoNoMundo(s.center, { dx: 0, dy: COVEN.entrada.dy, dz: -18 }));
-  await conversaLicoes(p, m, () => licoesEm(p, ["coven"]), VOZ, { key: chave(s), origem, frente: { x: 0, z: -1 } });
+  await conversaLicoes(p, m, () => licoesEm(p, ["coven"]), VOZ_COVEN, { key: chave(s), origem, frente: { x: 0, z: -1 } });
 }
 
 /** o ritual começou: a lição ali acaba, sem perda */

@@ -1,0 +1,33 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "fendas:vfx_rt_cai_tinta",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "q0": "textures/entity/vfx/rt_cai_tinta_0",
+    "q1": "textures/entity/vfx/rt_cai_tinta_1",
+    "q2": "textures/entity/vfx/rt_cai_tinta_2",
+    "q3": "textures/entity/vfx/rt_cai_tinta_3",
+    "q4": "textures/entity/vfx/rt_cai_tinta_4"
+   },
+   "geometry": {
+    "default": "geometry.fendas.vfx_rt_cai_tinta"
+   },
+   "animations": {
+    "vive": "animation.fendas.vfx_rt_cai_tinta"
+   },
+   "scripts": {
+    "scale": "query.property('fendas:tam')",
+    "animate": [
+     "vive"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.fendas_vfx_rt_cai_tinta"
+   ]
+  }
+ }
+}

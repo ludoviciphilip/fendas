@@ -1,7 +1,8 @@
 #!/usr/bin/python3
-"""Véu de Aprendiz e Bolha como camada no PRÓPRIO jogador (chamado por gen_aura.py). Uma entidade teleportada pelo
+"""Barreiras (Véu de Aprendiz, Bolha, Barreira Arcana e Juramento da Luz) como camada no PRÓPRIO jogador (chamado por gen_aura.py). Uma entidade teleportada pelo
 servidor ficava 1 a 2 blocos atrás de quem andava. O desenho é o mesmo de art/vfx (gen_vfx já gravou os quadros); o
-script só diz qual mostrar por `fendas:barreira` (core/camadas.ts): 0 nada, 1 a 3 fitas do Véu, 4 bolha.
+script só diz qual mostrar por `fendas:barreira` (core/camadas.ts): 0 nada, 1 a 3 fitas do Véu, 4 bolha, 5 a 7 as
+placas da Barreira Arcana (conforme racham) e 8 a 10 os arcos do Juramento.
 
 1ª pessoa: a camada do corpo não aparece. Com um catalisador na mão, o attachable dele desenha nos cantos de baixo da
 tela as fitas (ou o aro da bolha), pelo mesmo caminho do HUD da conjuração (conj_aura.py): o meio fica livre."""
@@ -15,6 +16,10 @@ MAE = "c.owning_entity -> q.property('fendas:barreira')"
 NV, NB = 8, 12                   # quadros do pano do véu e do aro da bolha
 TAM = (208, 44)                  # atlas do véu: pano + fita
 FITA_UV = ((200, 0), (8, 44))
+# nome, efeito em art/vfx, primeiro número da propriedade, forma (largura/altura) do desenho
+PLACAS = (("arcana", "mg_barr", 5, 32 / 48), ("jura", "mg_jura", 8, 40 / 64))
+NP = 8                           # quadros de cada fase das placas
+QUADROS_P = f"math.mod(math.floor(q.life_time * 8), {NP})"
 QUADROS_V = f"math.mod(math.floor(q.life_time * 6), {NV})"
 QUADROS_B = f"math.mod(math.floor(q.life_time * 10), {NB})"
 
@@ -74,6 +79,20 @@ def corpo(V, D, rcs, grava_geo, esqueleto):
                "textures": [f"Array.t[math.mod(math.floor(query.life_time * {bolha['laco']}), {NB})]"]}
     lista.append({rc: f"{ve} && {P} == 4"})
 
+    for nome, efeito, base, _ in PLACAS:
+        fases = [V.EFEITOS[f"{efeito}_{n}"] for n in (1, 2, 3)]
+        assert all(len(E["quadros"]) == NP for E in fases), "quadros mudaram"
+        texs = []
+        for n in (1, 2, 3):
+            texs += texturas(f"{nome}{n}", f"{efeito}_{n}", NP)
+        rc = f"controller.render.fendas_luz_{nome}"
+        rcs[rc] = {"arrays": {"textures": {"Array.t": texs}}, "geometry": geo(nome, fases[0]["tam"], _ossos(fases[0], f"b{nome}_")),
+                   "materials": [{"*": "Material.fendas_luz"}],
+                   "textures": [f"Array.t[math.clamp({P} - {base}, 0, 2) * {NP} + math.mod(math.floor(query.life_time * {fases[0]['laco']}), {NP})]"]}
+        lista.append({rc: f"{ve} && {P} >= {base} && {P} <= {base + 2}"})
+        anims[f"animation.fendas.camada_{nome}"] = {"loop": True, "bones": _anim(fases[0], f"b{nome}_", "variable.fendas_br")}
+        liga[nome] = (f"animation.fendas.camada_{nome}", f"!variable.is_first_person && {P} >= {base} && {P} <= {base + 2}")
+
     anims["animation.fendas.camada_veu"] = {"loop": True, "bones": _anim(veus[0], "bv_", "variable.fendas_br")}
     anims["animation.fendas.camada_bolha"] = {"loop": True, "bones": _anim(bolha, "bb_")}
     liga["veu"] = ("animation.fendas.camada_veu", f"!variable.is_first_person && {P} >= 1 && {P} <= 3")
@@ -114,6 +133,11 @@ def _hud(G, A, esquerda):
     # mas o UV é proporcional ao tamanho declarado (208x44): a imagem inteira numa placa quadrada
     for i, sx in enumerate((-1.0, 1.0)):
         placa(f"br_b{i}", sx, -1.45, .9, (0, 0), TAM, 1.0)
+    # placas e arcos: um em cada canto de baixo, abaixo da mira
+    for nome, _, _, forma in PLACAS:
+        for i, sx in enumerate((-.9, .9)):
+            placa(f"br_{nome}{i}", sx, -1.08, .5, (0, 0), TAM, forma)
+            anims[f"br_{nome}{i}{suf}"] = {"position": [0, f"math.sin(q.life_time * 150 + {i * 180}) * 0.15", 0]}
     liga = "context.is_first_person == 1.0 && " + (
         "c.item_slot == 'main_hand'" if not esquerda else
         "c.item_slot == 'off_hand' && !(c.owning_entity -> q.is_item_name_any('slot.weapon.mainhand', 0, {itens}))")
@@ -151,12 +175,18 @@ def primeira_pessoa(G, RP):
         for k in range(NB):
             d["textures"][f"br_b{k}"] = f"textures/entity/vfx/mg_bolha_{k}"
         d["animations"]["br_anda"] = an
+        for p, efeito, _, _ in PLACAS:
+            for f in range(3):
+                for k in range(NP):
+                    d["textures"][f"br_{p}{f * NP + k}"] = f"textures/entity/vfx/{efeito}_{f + 1}_{k}"
         sc = d["scripts"]
         sc["pre_animation"] = [x for x in sc.get("pre_animation", []) if "v.fendas_br" not in x] + [f"v.fendas_br = {MAE};"]
         sc["animate"] = [x for x in sc["animate"] if x != "br_anda"] + ["br_anda"]
-        d["render_controllers"] = [r for r in d["render_controllers"] if not (isinstance(r, dict) and (rv in r or rb in r))] + [
+        d["render_controllers"] = [r for r in d["render_controllers"] if not (isinstance(r, dict) and any(x.startswith("controller.render.fendas_br_") for x in r))] + [
             {rv: "context.is_first_person == 1.0 && v.fendas_br >= 1 && v.fendas_br <= 3"},
-            {rb: "context.is_first_person == 1.0 && v.fendas_br == 4"}]
+            {rb: "context.is_first_person == 1.0 && v.fendas_br == 4"}] + [
+            {f"controller.render.fendas_br_{p}": f"context.is_first_person == 1.0 && v.fendas_br >= {base} && v.fendas_br <= {base + 2}"}
+            for p, _, base, _ in PLACAS]
         G.grava(ap, a)
     G.grava(RP / "render_controllers/fendas_br.rc.json", {"format_version": "1.10.0", "render_controllers": {
         rv: {"arrays": {"textures": {"Array.v": [f"Texture.br_v{k}" for k in range(NV)]}}, "geometry": "Geometry.br",
@@ -164,5 +194,9 @@ def primeira_pessoa(G, RP):
              "part_visibility": [{"*": False}] + [{f"br_f{i}*": f"v.fendas_br > {i}"} for i in range(3)]},
         rb: {"arrays": {"textures": {"Array.b": [f"Texture.br_b{k}" for k in range(NB)]}}, "geometry": "Geometry.br",
              "materials": [{"*": "Material.br_luz"}], "textures": [f"Array.b[{QUADROS_B}]"],
-             "part_visibility": [{"*": False}, {"br_b*": True}]}}})
+             "part_visibility": [{"*": False}, {"br_b*": True}]},
+        **{f"controller.render.fendas_br_{p}": {
+            "arrays": {"textures": {"Array.p": [f"Texture.br_{p}{k}" for k in range(3 * NP)]}}, "geometry": "Geometry.br",
+            "materials": [{"*": "Material.br_luz"}], "textures": [f"Array.p[math.clamp(v.fendas_br - {base}, 0, 2) * {NP} + {QUADROS_P}]"],
+            "part_visibility": [{"*": False}, {f"br_{p}*": True}]} for p, _, base, _ in PLACAS}}})
     return len(focos)
