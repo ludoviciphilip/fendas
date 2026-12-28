@@ -4,7 +4,7 @@ Lista única do que só o Luis consegue confirmar jogando (visual, controle, som
 Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir antes). Marcar com [x] e anotar o que ele disse.
 
 ## 0.15.53, parte C: familiar do ombro (`scriptevent fendas:simpassaro`, `simpassaromissao`, `simfamiliares` e `simcorpo` antes)
-- [ ] Casa Torta, falar com Zulmira: o pedido se entende sem explicação? Dá para achar pelo som (no PC e no Switch 2)?
+- [ ] Casa Torta, falar com Zulmira: o pedido se entende sem explicação? Os sons se ouvem bem no PC e no Switch 2?
 - [ ] No ombro em 3ª pessoa: acompanha correr, pular, girar e agachar? Entra em armadura, capa ou cabelo? Flutua com alguma ombreira?
 - [ ] Na hora de levantar voo e de pousar: pisca, duplica ou pula de lugar?
 - [ ] Em luta, em 1ª pessoa: ele atrapalha a mira? A distração é percebida?
