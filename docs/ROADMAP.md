@@ -63,7 +63,13 @@ usam magia (Clériga, Experimento, Devorador, Zéfira) vêm em seguida.
 para ele, medidos com ferro e com diamante completos. Vai num ajuste geral, na 0.15.51 com a mudança dos níveis ou no
 Combat Update 3, depois de decidir o que acontece com esses chefes no pós-Zéfira.
 
-**Familiar novo:** um pássaro no ombro, no estilo do que a bruxa da casa torta carrega.
+**Familiar novo (decidido em 28/12):** um pássaro no ombro, no estilo do que a bruxa da casa torta carrega. Vem de uma
+missão dela, nunca da loja. Fica pousado no jogador e voa para bicar ou distrair o inimigo. Entra na 0.15.53, com os
+artefatos; precisa de desenho para o Luis escolher.
+
+**Andamento (28/12, 04h):** o Luis deixou o PC ligado para seguir a fila da 0.15 sem ele. Uma versão por vez no servidor de
+teste, só com testes aprovados e servidor vazio. O que depende de escolha dele (desenhos do pássaro, do traje de mago e
+dos artefatos) espera a volta.
 
 **Ideias a encaixar:** bússola mínima na tela (norte, sul, leste, oeste); gancho de escalada para as classes corpo a
 corpo; atualização de combate à distância junto dos escudos.
