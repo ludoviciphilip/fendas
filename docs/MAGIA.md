@@ -700,7 +700,7 @@ de conquistar ligada, pode vir mais, conforme o registro).
 - **Lua:** noite de 13000 a 23000, mundo comum. 10% menos mana; +10% de duração ou alcance/largura. Com o lugar de poder,
   o desconto soma até 25%. Na lua cheia, o alargamento da Rainha da Lua (35%) vale sozinho nas magias de forma.
   Tabela em `addon/src/magia/favores.ts` (`TABELA` e `SEM_LUA`).
-- **Lugares:** até 14 blocos do centro, mana volta 50% mais depressa e a magia do elemento (o do sinal de conjuração) gasta
+- **Lugares:** até 20 blocos do centro, mana volta 50% mais depressa e a magia do elemento (o do sinal de conjuração) gasta
   20% menos. Vencido, fica livre 48000 passos (dois dias do jogo).
 - **Guardiões:** fogo `mago_brasa`, gelo `mago_geada`, raio `espectro_vento` (vida x2,2, cerca de 130), sombra
   `desbotado_pranteadora` (vida x4,5, cerca de 140). Aparece com alguém a até 48; volta só sem ninguém a menos de 24 e sem

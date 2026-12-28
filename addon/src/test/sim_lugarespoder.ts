@@ -85,7 +85,7 @@ async function run() {
       // ---- o efeito, no lugar de fogo ----
       const s = poeSitio("lugar_fogo");
       await T.poe(T.eu, 0, 0);
-      check("o lugar vencido vale a até 14 do centro", !!lugarDe(p));
+      check("o lugar vencido vale perto do centro", !!lugarDe(p));
       await T.poe(T.eu, 0, -15);
       check("a 15 já não vale", !lugarDe(p));
       await T.poe(T.eu, 0, 0);
