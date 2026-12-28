@@ -1,4 +1,5 @@
 /** Papéis das origens mágicas (0.15.52): passivas, tetos, magias iniciais e golpe do artefato. scriptevent fendas:simpapeis (SÓ no mundo de teste) */
+import { efeitoEm } from "../realm/afinidades";
 import { Entity, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { ORIGIN_EXTRA, ORIGIN_SKILL, SKILLS, missingReq, semRequisito } from "../build/memory";
 import { ABILITIES, castSelected, custoMana } from "../classes/abilities";
@@ -171,14 +172,16 @@ async function run() {
       b = await T.alvo(4, 6);
       const toque = async (e: Entity, dominio: "fogo" | "raio", semFoco = false) => {
         await wait(12);
+        health(e)!.resetToMaxValue(); // a soma dos toques passava da vida dele
         const h = T.vida(e);
         toca(p, e, { dominio, dano: 100, semElemento: true, semFoco });
         await wait(1);
         return perdeu(e, h);
       };
-      const base = await toque(a, "fogo");
-      const vezes = (x: number) => x / base;
-      const carregado = (x: number) => Math.abs(vezes(x) - PASSIVAS.feiticeiro.mult) < 0.05;
+      // o boneco é morto-vivo, fraco a fogo: cada elemento se compara com a própria base
+      const base = await toque(a, "fogo"), baseRaio = await toque(a, "raio");
+      const vezes = (x: number, b0 = baseRaio) => x / b0;
+      const carregado = (x: number, b0 = baseRaio) => Math.abs(vezes(x, b0) - PASSIVAS.feiticeiro.mult) < 0.05;
       const comum = (x: number) => Math.abs(vezes(x) - 1) < 0.05;
       check("feiticeiro: esperando, está pronta", cargaPronta(p) && base > 0, `${base}`);
       antesDaMagia(p, "lanca_raios");
@@ -189,10 +192,10 @@ async function run() {
       antesDaMagia(p, "lanca_raios");
       check("feiticeiro: repetir o elemento sem esperar não carrega", comum(await toque(a, "raio")));
       antesDaMagia(p, "brasa");
-      check("feiticeiro: trocar de elemento carrega", carregado(await toque(a, "fogo")));
+      check("feiticeiro: trocar de elemento carrega", carregado(await toque(a, "fogo"), base));
       await wait(PASSIVAS.feiticeiro.espera);
       antesDaMagia(p, "brasa");
-      check("feiticeiro: esperar carrega de novo", carregado(await toque(b, "fogo")));
+      check("feiticeiro: esperar carrega de novo", carregado(await toque(b, "fogo"), base));
       const desfaz = antesDaMagia(p, "lanca_raios");
       desfaz();
       check("feiticeiro: magia que não sai não gasta a carga", passivaTeste.cargas.get(p.id)?.elemento === "fogo");
@@ -302,7 +305,7 @@ async function run() {
             health(a)!.resetToMaxValue();
             ultima = T.vida(a);
           }
-          const dpm = soma;
+          const dpm = soma / efeitoEm(a, [nome === "fogo" ? "fogo" : nome === "gelo" ? "gelo" : "arcano"]).mult; // sem a fraqueza do boneco
           check(`artefato ${nome} ${onde}: abaixo do Guerreiro, sem ficar inútil`, dpm > GUERREIRO * 0.4 && dpm <= GUERREIRO * teto, `${dpm.toFixed(0)} por minuto (${((100 * dpm) / GUERREIRO).toFixed(0)}%), mana ${r().mp.toFixed(0)}`);
         }
       }
