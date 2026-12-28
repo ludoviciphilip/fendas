@@ -5,7 +5,7 @@ Servidor de teste: `192.168.100.100`, porta `19142` (o IP pode mudar; conferir a
 
 ## 0.15.55, frascos em 3D (`scriptevent fendas:simfrascos` antes; ainda não rodou em servidor)
 
-- Receber: `/fendas:teste` > Preparos da Alquimia; as poções vêm do mesmo menu (kit de poções) ou da loja.
+- Receber: `/fendas:teste` > Preparos da Alquimia (os treze). Poções: kit inicial, loja ou o kit de teste (cura média, mana e fôlego); a menor e a maior vêm da loja ou da receita.
 - [ ] 1ª pessoa (PC, controle, Switch 2): cada frasco fica pequeno no canto de baixo, sem tocar a mira? O líquido brilha e o vidro se lê no Vibrant Visuals, sem sumir nem sair furado?
 - [ ] Beber: a rolha salta, o frasco vira para a boca e o nível desce até o fim? O movimento do próprio jogo briga com o nosso (frasco some da tela, vira demais)? Soltar no meio volta tudo ao normal?
 - [ ] Óleo: o pincel sai do pote e passa; com o gesto de pincel do jogo junto, fica bom ou treme demais?
