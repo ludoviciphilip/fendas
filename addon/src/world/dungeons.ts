@@ -772,6 +772,8 @@ export function* buildDRoom(dim: Dimension, floorOrigin: Vector3, y: number, r: 
   const c = { x: o.x + Math.floor(CELL / 2), y: o.y, z: o.z + Math.floor(CELL / 2) };
   switch (r.type) {
     case "armadilha":
+      // o piso da sala tem um bloco só, com caverna possível embaixo: placa e areia suspeita caíam
+      box(dim, { x: c.x - 1, y: o.y - 1, z: c.z - 1 }, { x: c.x + 1, y: o.y - 1, z: c.z + 1 }, P.wall);
       if (R.chance(0.5)) {
         box(dim, { x: c.x - 1, y: o.y, z: c.z - 1 }, { x: c.x + 1, y: o.y, z: c.z + 1 }, theme.trapBlock);
       } else {
