@@ -2140,6 +2140,118 @@ def modulos():
 modulos()
 
 
+# ---------------- guardiões e conjuradores (gd_, 0.15.48): aviso no chão, clarão, corpo, rastro e impacto por elemento ----------------
+GD_PAL = {"fogo": BRASA, "gelo": GELO, "sombra": TREVAS, "sangue": SANGUE, "natureza": VENENO, "sagrado": OURO, "vento": ESPECTRO,
+          "alma": MAR, "feerico": FLOR, "alerta": CREPUSCULO, "raio": RAIO}
+
+
+def gd_estrela(N, T, pal, seed, pontas=8, anel=False):
+    """estrela de luz que estoura e se desfaz; com `anel`, o aro de choque abre junto"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:T, 0:T] + .5
+    dx, dy = x - T / 2, y - T / 2
+    r, a = np.hypot(dx, dy) / (T / 2), np.arctan2(dy, dx)
+    comp = .6 + .4 * rng.random(pontas)
+    setor = ((a / (2 * np.pi) + .5) * pontas).astype(int) % pontas
+    fino = np.abs(np.sin(a * pontas / 2 + .3))
+    ruido = rng.random((T, T))
+    quadros = []
+    for k in range(N - 1):
+        t = k / max(1, N - 2)
+        abre, some = min(1, .35 + t * 1.4), suave(.4, 1, t)
+        raio = comp[setor] * abre * (.3 + .7 * fino ** 2.5)
+        calor = np.where(r < raio, np.clip(1.15 - r / np.maximum(raio, .01) * .8 - some * .5, .05, 1), 0)
+        calor = np.maximum(calor, np.where(r < .24 * (1 - some), 1, 0))
+        if anel:
+            calor = np.maximum(calor, np.where(np.abs(r - abre * .9) < .07 * (1 - some * .6), .65 - some * .3, 0))
+        quadros.append(pinta(np.where(ruido < some * .7, 0, calor), pal))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def gd_aro(pal, T=64, N=8):
+    """aviso no chão: a borda de fora É o limite da área; dentro, um pontilhado que pulsa e marcas que giram"""
+    y, x = np.mgrid[0:T, 0:T] + .5
+    r = np.hypot(x - T / 2, y - T / 2) / (T / 2)
+    a = np.arctan2(y - T / 2, x - T / 2) / (2 * np.pi)
+    quadros = []
+    for k in range(N):
+        t = k / N
+        calor = np.where((r <= 1) & (r > .9), .95, 0)                                   # a borda, sempre inteira
+        calor = np.where((r <= .9) & (r > .84), .25, calor)                              # contorno escuro por dentro
+        calor = np.maximum(calor, np.where((r < .84) & (r > .7) & (((a * 8 + t) % 1) < .28), .7, 0))
+        pulso = np.abs(r - (.15 + .6 * t)) < .035
+        calor = np.maximum(calor, np.where(pulso & (((a * 24) % 1) < .6), .55, 0))
+        calor = np.maximum(calor, np.where((r < .12) & (((x.astype(int) + y.astype(int)) % 2) == 0), .9, 0))
+        quadros.append(pinta(calor, pal))
+    return quadros
+
+
+def gd_lanca(N=5, W=24, H=96, seed=971):
+    """lança de sombra: ponta em losango, haste e fiapos; de cima (ponta) para baixo (cauda)"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:H, 0:W] + .5
+    u = np.abs(x - W / 2)
+    quadros = []
+    for k in range(N):
+        ponta = np.where(y < 16, y / 16 * 11, np.clip(11 * (1 - (y - 16) / 14), 0, 11))
+        calor = np.where((u < ponta) & (y < 30), np.clip(1.1 - u / np.maximum(ponta, 1) * .75, .1, 1), 0)
+        calor = np.maximum(calor, np.where((u < 2.2) & (y >= 26) & (y < 74), np.clip(.95 - (y - 26) / 90 - u * .18, .1, 1), 0))
+        onda_ = np.abs(x - W / 2 - np.sin(y * .28 + k * 1.3) * 6)
+        calor = np.maximum(calor, np.where((onda_ < 1.6) & (y > 30) & (rng.random((H, W)) > (y - 30) / 70), .5, 0))
+        quadros.append(pinta(calor, TREVAS))
+    return quadros
+
+
+def gd_maos(N=12, T=64):
+    """três mãos de sombra brotam do chão (a base é o chão), fecham e afundam"""
+    quadros = []
+    for k in range(N - 1):
+        t = k / (N - 2)
+        sobe = suave(0, .35, t + .08) * (1 - suave(.7, 1, t))
+        fecha = suave(.3, .6, t)
+        im = Image.new("L", (T, T), 0)
+        d = ImageDraw.Draw(im)
+        for cx, alt, inc in ((15, 40, -5), (33, 56, 2), (50, 36, 6)):
+            topo = T - alt * sobe
+            px = cx + inc * sobe
+            d.line([(cx, T), (px, topo + 12)], fill=110, width=7)
+            d.line([(cx, T), (px, topo + 12)], fill=190, width=3)
+            d.ellipse([px - 6, topo + 6, px + 6, topo + 17], fill=150)
+            for i, ang in enumerate((-1.0, -.35, .3, .95)):
+                a = ang * (1 - .75 * fecha)
+                meio = (px + math.sin(a) * 9, topo + 9 - math.cos(a) * 9)
+                fim = (meio[0] + math.sin(a * (1 - 2 * fecha)) * 7, meio[1] - math.cos(a * (1 - 2 * fecha)) * 7)
+                d.line([(px + (i - 1.5) * 3, topo + 9), meio], fill=170, width=3)
+                d.line([meio, fim], fill=235, width=2)
+        d.ellipse([3, T - 7, T - 4, T + 6], fill=int(120 * min(1, sobe * 2)))
+        quadros.append(pinta(np.asarray(im) / 255.0, TREVAS))
+    return quadros + [Image.new("RGBA", (T, T))]
+
+
+def _gd_cruz(lado, T, n=3, y=None):
+    y = -lado / 2 if y is None else y
+    return [pe(f"p{i}", lado, lado, T, T, i * 180 / n, (0, y, 0)) for i in range(n)]
+
+
+for _i, (_n, _p) in enumerate(GD_PAL.items()):
+    EFEITOS[f"gd_bola_{_n}"] = _cle_voa([cometa(pal=_p, seed=900 + _i * 5 + j)[0].transpose(Image.FLIP_TOP_BOTTOM) for j in range(5)], 18, 52, 32, 96, 56)
+    EFEITOS[f"gd_clarao_{_n}"] = dict(quadros=gd_estrela(7, 32, _p, 930 + _i), tam=(32, 32), dura=7, bones=[RAIZ] + _gd_cruz(18, 32), anim={"raiz": {"scale": 1.0}})
+    EFEITOS[f"gd_estouro_{_n}"] = dict(quadros=gd_estrela(9, 48, _p, 950 + _i, 11, anel=True), tam=(48, 48), dura=10, bones=[RAIZ] + _gd_cruz(26, 48),
+                                       anim={"raiz": {"scale": 1.0}})
+for _n in ("raio", "vento", "sombra", "fogo", "gelo"):
+    # lado 32 px = 2 blocos: com `tam` igual ao raio do golpe, a borda cai exatamente no limite
+    EFEITOS[f"gd_aviso_{_n}"] = dict(quadros=gd_aro(GD_PAL[_n]), laco=10, tam=(64, 64), dura=80, bones=[RAIZ, plano("a", 32, 64, y=.4, pai="raiz")],
+                                     anim={"raiz": {"scale": 1.0}})
+EFEITOS["gd_lanca"] = _cle_voa(gd_lanca(), 16, 60, 24, 96, 56)
+EFEITOS["gd_maos"] = dict(quadros=gd_maos(), tam=(64, 64), dura=22, bones=[RAIZ] + [pe(f"p{i}", 30, 30, 64, 64, i * 60, (0, -1, 0)) for i in range(3)],
+                          anim={"raiz": {"scale": 1.0}})
+EFEITOS["gd_onda_sombra"] = {**EFEITOS["onda"], "quadros": onda(pal=TREVAS, seed=972), "dura": 14}
+EFEITOS["gd_veu"] = {**EFEITOS["funil"], "quadros": faixa(seed=973, pal=ESPECTRO), "dura": 12}
+EFEITOS["gd_cai_gelo"] = {**EFEITOS["cle_cai"], "quadros": cometa(pal=GELO, seed=974)}
+EFEITOS["gd_erupcao"] = dict(quadros=coluna(pal=BRASA, seed=975), tam=(96, 64), dura=12, bones=[RAIZ, aro("a", 22, 44, 0, 96, 64, 12, "raiz"), aro("b", 12, 58, 0, 96, 64, 12, "raiz")],
+                             anim={"raiz": {"scale": 1.0}, "a": giro(160), "b": giro(-240)})
+
+
 def main():
     TEX.mkdir(parents=True, exist_ok=True)
     rcs, anims, dura = {}, {}, {}

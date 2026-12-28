@@ -19,6 +19,16 @@ No mundo atual, sem criar outro: as regiões recusadas antes voltam a ser examin
 - [ ] Grimório parado: flutua, balança, fitas e beiradas das páginas se mexem. Pouco ou demais?
 - [ ] "Virar a folha" e entrar numa seção viram a folha para um lado; "Folha anterior" e "Voltar", para o outro. Dá para ver?
 
+## Guardiões e feitiços dos inimigos (0.15.48; `scriptevent fendas:simguardioes` antes)
+`/fendas:teste` > Lugares de poder, ou `/fendas:irpara lugar_raio` (e sombra, fogo, gelo). Em sobrevivência.
+- [ ] Tormenta: persegue na sua altura? Garra (braços no alto), raio (aro no chão) e avanço (some, o aro marca onde volta): dá para escapar de cada um?
+- [ ] Sombra: os braços sobem e desabam ao conjurar? Lança, lamento (aro grande em volta dela) e mãos (lentidão curta) se leem?
+- [ ] O corpo anda liso ou aos trancos? Animação de sumir e voltar da Tormenta aparece?
+- [ ] O aro do chão bate com onde o golpe pega? Aparece sobre grama alta, neve e degrau?
+- [ ] Magos da Brasa e da Geada: feitiços com corpo, sem esconder o mago.
+- [ ] Arqueiros, cultistas e outros atiradores: o tiro agora se vê de dia e de noite?
+- [ ] Dificuldade: mata quem fica parado? Quanto dura a luta no seu nível? Algum golpe injusto?
+
 ## Grimório e páginas perdidas (0.15.47; `scriptevent fendas:simgrimorio` antes)
 `/fendas:teste` > Grimório e páginas. Quem já joga ganha o livro sozinho ao entrar. Use o item para abrir.
 - [ ] Em 1ª pessoa: o livro surge à esquerda, abre e a janela fica à direita? Tapa a mira ou o texto? Grande ou pequeno demais?
