@@ -3,6 +3,7 @@
 // Quem votou em quê não é salvo nem escrito no log.
 import { Player, Vector3, system, world } from "@minecraft/server";
 import { ActionFormData, uiManager } from "@minecraft/server-ui";
+import { abreForm } from "../ui/abre";
 import { worldGet, worldSet } from "../core/data";
 import { broadcast, dist, log, msg, showTitle, sound, todayKey } from "../core/util";
 import { FOCO, clareia } from "../ui/janela";
@@ -110,7 +111,7 @@ export function montaTela(pergunta: string, corpo: string, op: Opcao[], sel: num
 async function mostra(p: Player, t: ReturnType<typeof montaTela>): Promise<number | undefined> {
   const f = new ActionFormData().title(t.titulo).body(t.corpo);
   for (const [txt, ic] of t.botoes) ic ? f.button(txt, ic) : f.button(txt);
-  const r = await f.show(p);
+  const r = await abreForm(p, f);
   return r.canceled ? undefined : r.selection;
 }
 const PAUSA = 20 * 10;

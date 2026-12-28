@@ -2,6 +2,7 @@
 // Os botões têm lugar fixo pelo índice; os que vêm depois de "voltar" só levam texto e ícone para a tela.
 import { Player } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { abreForm } from "./abre";
 import { FOCO, clareia } from "./janela";
 
 export type Linha = [texto: string, icone?: string];
@@ -37,7 +38,7 @@ export async function escolhe(p: Player, tipo: "povo" | "origem", inicial: numbe
     poe([t.voltar]);
     t.dados.forEach((l, n) => poe(l, virou && n === t.pagina));
     virou = false;
-    const r = await f.show(p);
+    const r = await abreForm(p, f);
     if (!p.isValid || r.canceled || r.selection === undefined || r.selection === t.linhas.length + 1) return -1;
     if (r.selection === t.linhas.length) return i;
     if (r.selection < t.linhas.length) i = r.selection;

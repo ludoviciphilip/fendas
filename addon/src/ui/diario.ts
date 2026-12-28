@@ -3,6 +3,7 @@
 import { ARTEFATOS } from "../magia/artefatos_dados";
 import { Player } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { abreForm } from "./abre";
 import { getData } from "../core/data";
 import { log } from "../core/util";
 import { STEPS, currentStep } from "../quests/ato1";
@@ -257,7 +258,7 @@ export async function diario(p: Player, eu: () => Aba): Promise<void> {
     const id = a[aba].estrelas[sel].id;
     let r;
     try {
-      r = await f.show(p);
+      r = await abreForm(p, f);
     } catch (e) {
       return log("diário interrompido", String(e));
     }

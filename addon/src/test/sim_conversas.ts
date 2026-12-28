@@ -8,6 +8,7 @@ import { FALAS } from "../quests/falas_vilas";
 import { RACE_CHAIN_ORDER } from "../quests/side_quests";
 import { QuemFala, falaFinal, falaInicial, falaNaVila } from "../quests/vila_conversa";
 import { killHooks } from "../realm/mobs";
+import { PAUSA, abreForm } from "../ui/abre";
 import { ensureNearest } from "../world/placement";
 import { TEST_ZONE_X, TEST_ZONE_Z } from "./testzone";
 
@@ -32,6 +33,17 @@ async function run() {
       if (/undefined|requer|Recado de (um?|a|o) .*Recado/.test(falaInicial(def) + falaFinal(def))) maus.push(def.id + " texto");
     }
     check("falas completas", !maus.length, maus.join(", "));
+
+    // uma janela nunca abre no instante em que a anterior fechou: o cliente ainda a está tirando da tela
+    await wait(PAUSA + 2);
+    const abriu: number[] = [];
+    const f = { show: async () => void abriu.push(system.currentTick) };
+    const t0 = system.currentTick;
+    await abreForm(p, f);
+    await abreForm(p, f);
+    await abreForm(p, { show: () => Promise.reject(new Error("de propósito")) }).catch(() => {});
+    await abreForm(p, f);
+    check("janelas: a primeira abre na hora, as seguintes esperam, até depois de erro", abriu.length === 3 && abriu[0] === t0 && abriu[1] - abriu[0] >= PAUSA && abriu[2] - abriu[1] >= 2 * PAUSA, abriu.map((t) => t - t0).join());
 
     const vistas: string[] = [];
     /** responde sempre a primeira opção, menos as de "conversa fiada"; `fecha` simula sair da tela */
