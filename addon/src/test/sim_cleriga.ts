@@ -47,9 +47,10 @@ async function run(parte?: "golpes" | "ritual") {
       const fixa = (o: typeof cleTeste.fixo = {}) => (cleTeste.fixo = { emenda: false, revolta: false, surge: "nada", ...o });
       fixa();
       F.length = 0;
-      // de noite nascem monstros na plataforma
+      // de noite nascem monstros na plataforma; e urso-polar, que não é "monster", já empurrou o boneco para fora dela
       const varre = system.runInterval(() => {
-        for (const m of dim.getEntities({ families: ["monster"], location: C, maxDistance: 45 })) if (!m.hasTag("fendas_teste") && !m.hasTag("fendas_boss_add")) m.remove();
+        for (const m of dim.getEntities({ families: ["mob"], excludeTypes: ["minecraft:player"], location: C, maxDistance: 45 }))
+          if ((m.typeId.startsWith("minecraft:") || m.matches({ families: ["monster"] })) && !m.hasTag("fendas_teste") && !m.hasTag("fendas_boss_add")) m.remove();
       }, 2);
       const e = spawnMob(dim, "cleriga_corrompida", C, { tag: "fendas_teste" })!;
       // diário: se ela ficar sem ninguém, ou se algo de fora mexer na luta, o log diz o quê
@@ -351,6 +352,17 @@ async function run(parte?: "golpes" | "ritual") {
         await espera();
       }
       check("some: surge sempre em lugar válido, dentro do salão e aberta", bons === 8, ruins.join(" | "));
+      // quem caiu num buraco não a leva junto
+      caixa(-1, -21, -1, 1, -21, 1, "minecraft:stone");
+      F.length = 0;
+      p.teleport({ x: X + 0.5, y: Y - 20, z: Z + 0.5 });
+      await wait(5);
+      comeca(e, L, "some", p);
+      for (let k = 0; k < 40 && !conta("brecha"); k++) (await wait(2), cura());
+      check("some: não vai atrás de quem caiu", p.location.y < Y - 15 && Math.abs(e.location.y - Y) < 1.5, `ela ${(e.location.y - Y).toFixed(1)}, boneco ${(p.location.y - Y).toFixed(1)}`);
+      caixa(-1, -21, -1, 1, -21, 1, "minecraft:air");
+      await poe(2);
+      await espera();
       check("some: no mínimo 12 s entre dois", recarga >= 240, `${recarga} ticks`);
       caixa(-6, 0, -6, 6, 3, 6, "minecraft:air");
 
