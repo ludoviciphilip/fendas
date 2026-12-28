@@ -222,9 +222,11 @@ def cantos(x_fora, sinal):
 
 
 PAG_Z = -4.24        # um fio à frente da página de cima
-VIRA_Z = -4.66       # a folha que vira passa por cima das fitas deitadas
 VIRA_SEG = 3         # pedaços, para a folha curvar no ar
-VIRA_LARG = 3.75
+VIRA_LARG = 3.25     # curta o bastante para caber dentro do miolo dos dois lados
+# A folha nunca some por escala: parada, ela fica DENTRO do maço de folhas (atrás da página), onde não se vê.
+FUNDO = 0.6          # quanto abaixo da face da página ela fica escondida
+ERGUE = 0.5          # quanto acima ela passa (as fitas deitadas saltam 0,35)
 
 
 def orelha(nome, pai, topo, a, b, dobra):
@@ -238,7 +240,9 @@ def orelha(nome, pai, topo, a, b, dobra):
 
 
 def folha_que_vira():
-    """a folha inteira, presa na costura: só aparece enquanto vira (clipes folha_*)"""
+    """a folha inteira, presa na costura e filha da capa direita: em repouso está escondida dentro das folhas.
+
+    `vira` gira (na costura); `vira0` sobe e desce pela normal da folha; `vira1` e `vira2` fazem a curva."""
     linhas = pagina(1)
 
     def solta(x, y, w, h):
@@ -248,13 +252,14 @@ def folha_que_vira():
         return linhas(x, y, w, h)
 
     f = pinta(12, 18, solta, "vira")
-    out, pai = [], "livro"
+    z = DOBRA + FUNDO
+    out, pai = [osso("vira", [0, 0, DOBRA], (), "capa_d")], "vira"
     for i in range(VIRA_SEG):
         x = i * VIRA_LARG
         uv = {"uv": [f["uv"][0] + i * 4, f["uv"][1]], "uv_size": [4, f["uv_size"][1]]}
         verso = {"uv": [uv["uv"][0] + 4, uv["uv"][1]], "uv_size": [-4, uv["uv_size"][1]]}
-        out.append(osso(f"vira{i}", [x, 0, VIRA_Z], [{"origin": [x, -8.6, VIRA_Z], "size": [VIRA_LARG, 17.4, 0],
-                                                      "uv": {"north": uv, "south": verso}}], pai))
+        out.append(osso(f"vira{i}", [x, 0, z], [{"origin": [x, -8.45, z], "size": [VIRA_LARG, 17.1, 0],
+                                                 "uv": {"north": uv, "south": verso}}], pai))
         pai = f"vira{i}"
     return out
 
@@ -342,26 +347,44 @@ def animacoes():
             ossos[f"f_{nome}_{i}"] = {"rotation": [f"math.sin(query.life_time * 120 + {fase + 40}) * {min(4 + 2 * i, 10)}",
                                                    0, f"math.sin(query.life_time * 150 + {fase}) * {min(6 + 2 * i, 13)}"]}
     boia = {"loop": True, "bones": ossos}
-    clipes = [("abre", abre), ("fecha", fecha), ("boia", boia), ("parado", {"loop": True, "bones": {"vira0": {"scale": 0}}})]
+    # "parado" não move nada: a geometria em repouso já é a folha escondida
+    clipes = [("abre", abre), ("fecha", fecha), ("boia", boia), ("parado", {"loop": True, "bones": {"vira0": {"position": [0, 0, 0]}}})]
     # duas cópias de cada sentido: duas viradas seguidas trocam de estado e o clipe recomeça
     clipes += [(f"folha_{s}_{p}", virada(s == "tras")) for s in ("frente", "tras") for p in "ab"]
     return {f"animation.fendas.{NOME}.{k}": v for k, v in clipes}
 
 
-VIRA_DURA = 0.6
+VIRA_DURA = 0.9
+VIRA_GIRO = 180 - 2 * ABERTO  # da página direita até a esquerda, contado a partir da capa direita
+CURVA = 34  # graus que cada pedaço de fora atrasa no meio do caminho
+# (fração do tempo, fração do caminho, altura acima da página): sobe logo, demora nas duas posições em que a folha
+# se vê de frente, passa depressa pelo ponto em que ficaria de lado e só então pousa e some por dentro
+VIRADA = ((0.0, 0.0, -FUNDO), (0.07, 0.02, ERGUE), (0.2, 0.17, ERGUE), (0.34, 0.31, ERGUE), (0.45, 0.41, ERGUE),
+          (0.55, 0.59, ERGUE), (0.66, 0.69, ERGUE), (0.8, 0.83, ERGUE), (0.93, 0.98, ERGUE), (1.0, 1.0, -FUNDO))
 
 
 def virada(volta):
-    """a folha sai de uma página (ângulo da capa), passa de pé pela frente e deita na outra; a ponta atrasa"""
-    de, ate = (180 - ABERTO, ABERTO) if volta else (ABERTO, 180 - ABERTO)
-    sinal = 1 if volta else -1
-    passos = [i / 8 for i in range(9)]
+    """a folha sai de uma página, passa curvada pela frente de quem lê e deita na outra; só rotação e posição em
+    listas de 3 (os formatos que já funcionam no jogo), sem escala e sem quadro com pre/post"""
     t = lambda u: round(u * VIRA_DURA, 4)
-    suave = lambda u: u * u * (3 - 2 * u)
-    ossos = {"vira0": {"rotation": chaves((t(u), [0, round(de + (ate - de) * suave(u), 2), 0]) for u in passos),
-                       "scale": {"0": 1, f"{VIRA_DURA:g}": {"pre": 1, "post": 0}}}}
-    for i in range(1, VIRA_SEG):
-        ossos[f"vira{i}"] = {"rotation": chaves((t(u), [0, round(sinal * 24 * math.sin(math.pi * u), 2), 0]) for u in passos)}
+    giro, sobe = [], []
+    dobras = [[] for _ in range(1, VIRA_SEG)]
+    for u, c, alto in VIRADA:
+        c = 1 - c if volta else c
+        ang = VIRA_GIRO * c
+        giro.append((t(u), [0, round(ang, 2), 0]))
+        # a normal aponta para dentro da página direita no começo e para fora dela do lado esquerdo
+        na_esquerda = c > 0.5
+        p = alto if na_esquerda else -alto
+        sobe.append((t(u), [0, 0, round(p - FUNDO, 2)]))
+        # o atraso nunca leva a ponta para dentro da página de onde a folha saiu
+        folga = (VIRA_GIRO - ang) if volta else ang
+        curva = min(CURVA * math.sin(math.pi * u), folga / (VIRA_SEG - 1))
+        for d in dobras:
+            d.append((t(u), [0, round(curva if volta else -curva, 2), 0]))
+    ossos = {"vira": {"rotation": chaves(giro)}, "vira0": {"position": chaves(sobe)}}
+    for i, d in enumerate(dobras, 1):
+        ossos[f"vira{i}"] = {"rotation": chaves(d)}
     return {"loop": "hold_on_last_frame", "animation_length": VIRA_DURA, "bones": ossos}
 
 
